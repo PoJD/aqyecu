@@ -42,12 +42,41 @@ only with a checkout of canfuel at `../canfuel`** (or where `CANFUEL` points).
   cylinder oracle against `cylscan.py`.
 - CI checks both repositories out side by side and takes canfuel's `main`.
 
-**The unfiltered captures** recorded before 17/12/2026 are in canfuel's
-release `raw-captures` until `tools/move_raw_captures.py` has been run on
-the laptop (it moves each to this repository's release and proves it by
-SHA-256; the script is deleted after, and this paragraph with it). This
-repository's own release `raw-captures` exists (created 17/12/2026 from the
-laptop); new captures go there.
+### Left over from the split — the next laptop session does this, unasked
+
+Only the laptop can (a cloud session can neither run `gh release` nor see
+the laptop's folders). **Not during a drive or a flash**: at the start of
+the next laptop session that has a few idle minutes, or when the maintainer
+says. Each step that is done is deleted from this list in the same commit;
+when the list is empty, this whole section goes.
+
+1. **canfuel beside this repository.** If `../canfuel` does not exist:
+   `git clone https://github.com/PoJD/canfuel ../canfuel`. If the laptop's
+   canfuel checkout is somewhere else, tell the maintainer where and set
+   `CANFUEL` to it for the session (he decides whether to move it). Then
+   `git -C ../canfuel pull --ff-only`, and prove the link:
+   `python tools/canlog.py test/fixtures/01_ign_only.txt` prints a summary.
+2. **The unfiltered captures out of canfuel's release.**
+   `python tools/move_raw_captures.py --dry-run`, then without `--dry-run`
+   (62 files, about 690 MB down and up; it can be stopped and run again).
+   It ends with either *all N assets are in PoJD/aqyecu and match* or a
+   list of the ones that do not. **Report that line to the maintainer.**
+3. **Only if every asset matched, and only on his word in that session**:
+   `gh release delete raw-captures --repo PoJD/canfuel --yes` (the tag too:
+   `git -C ../canfuel push origin :refs/tags/raw-captures`). Never
+   otherwise — it is the only copy of anything that did not match.
+4. **Then, in one commit here**: delete `tools/move_raw_captures.py` and
+   this section; in canfuel's `CLAUDE.md` delete the parenthesis about
+   `tools/move_raw_captures.py` in its opening note, commit and push there.
+5. **The old canfuel checkout's leftovers**: `git -C ../canfuel status
+   --short` — after its pull, anything untracked under `docs/engine-health/`,
+   `ecu/`, `docs/audit/` or `test/fixtures/` (a capture or a VCDS log never
+   committed) is told to the maintainer, never deleted.
+
+Until step 2 is done, an unfiltered capture recorded before 17/12/2026 is
+fetched from `https://github.com/PoJD/canfuel/releases/download/raw-captures/<file>.gz`;
+new captures go to this repository's release `raw-captures` (created
+17/12/2026 from the laptop).
 
 ---
 
