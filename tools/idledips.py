@@ -1,0 +1,1592 @@
+#!/usr/bin/env python3
+"""Count transient dips of engine speed against its own one-second median.
+
+This is the measurement behind S1 and S3 in docs/engine-health/open.md. It
+exists as a tool rather than as a number typed into prose because the first
+pass at it was an ad-hoc script that was not kept, and a later reconstruction
+of it disagreed with the published counts by two events -- small, but nobody
+could tell which of the two was right, which is the whole failure mode the
+"numbers in prose" rules in CLAUDE.md are about.
+
+What it measures, and why it is this and not the maximum
+--------------------------------------------------------
+
+The symptom is a small event *repeating*, not one large excursion, so the
+question is how often engine speed leaves its own recent baseline and by how
+much. For every 0x280 frame the median of all samples within +/- 0.5 s is
+taken as the baseline, and a sample sitting THRESHOLD rpm or more below it
+opens a dip; the dip closes on the first sample that is not. One dip is one
+event however many consecutive samples it spans, which is what makes the
+counts comparable between logs of different length.
+
+A rolling median rather than a mean or a fixed idle speed: the baseline has to
+survive both the warm-up ramp, where idle falls from about 930 to 800 rpm over
+five minutes, and the dips themselves. A median of roughly ninety samples does
+both, and needs no sort to be defensible -- unlike the firmware, this runs on
+a laptop.
+
+Three instruments, and why there are three
+------------------------------------------
+
+`dips()` is the measurement. `dips_cheap()` asks the same question in a shape
+a PIC18F25K80 could answer live -- a first-order baseline, a latch, an idle
+gate -- and is the one whose numbers the before-repair prediction was written
+against (12.1 and 11.6 a minute cold and at 85 C of oil, predicted ~0 after;
+the repair did not reach it, docs/engine-health/refuted.md A1).
+
+`roughness()` does not count at all. It GRADES the idle, because a count past
+a threshold has no resolution below the threshold and a repaired engine reads
+zero for ever -- `--roughness --bands` shows that the band carrying the
+contrast is 10-20 rpm, just under TRIP_RPM. It is the instrument on the bus,
+as the idle grade of frame 0x604 (docs/firmware/frames.md).
+
+Both sets of constants are frozen; the comments above them say why, and they
+are the only parts of this file that must not be re-tuned.
+
+**`roughness()` is in the firmware now**, as the idle grade on frame 0x604,
+and this file is its oracle the way tools/replay.py is the oracle for the rest
+of the core: `replay.py --host-build` diffs the C against it over every
+timestamped fixture, exactly. So is `start_fields()`, for the start fields of
+the same frame. The count, `dips_cheap()`, stays here and not on the bus: a
+threshold has no resolution below itself, and it is still the instrument that
+was correlated with the ECU's own misfire counter. The bus carries the trend;
+a capture carries the diagnosis.
+
+Two things the firmware has to get right and both are easy to get wrong, and
+both are tested on both sides: the grade steps once per CHANGE of the speed
+field while the baseline steps once per FRAME, and the settle timer restarts
+on an excursion rather than merely elapsing. The docstring of `dips_cheap()`
+has the measurement behind the second.
+
+Usage
+-----
+
+    python idledips.py                       # the before-repair idle table
+    python idledips.py FILE [FILE ...]       # one line per log
+    python idledips.py --from 50 --to 360 FILE
+    python idledips.py --thresholds 15,20,25 FILE
+    python idledips.py --depths FILE          # how deep each dip was
+    python idledips.py --segments             # the update rate of 0x280's rpm
+    python idledips.py --degrees              # ...as crank angle. 180 deg
+    python idledips.py --roughness            # grade the idle instead
+    python idledips.py --cylinders           # per-cylinder structure, or none
+    python idledips.py --roughness --hist     # ...the raw material, as a shape
+    python idledips.py --roughness --bands    # ...where the grade comes from
+    python idledips.py --roughness --deadbands  # ...the contrast against it
+    python idledips.py --roughness --windows 60 FILE
+"""
+
+from __future__ import annotations
+
+import argparse
+import bisect
+import math
+import os
+import statistics
+import sys
+
+import canlog
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+FIXTURES = os.path.join(HERE, os.pardir, "test", "fixtures")
+
+#: The logs the published table is built from, with the window each is read
+#: over. None means the whole log. 18 starts after the cold-start flare has
+#: settled -- the ramp from 300 to 1450 rpm is not idle and no baseline can
+#: describe it.
+#:
+#: 17 is a drive and is in the table on purpose, as the control. The median
+#: detector has no idle gate and reports 72 events a minute over it, which is
+#: gearchanges and nothing else; the cheap detector finds 7.7 s of settled idle
+#: in six minutes and counts none. Neither number is about combustion -- the
+#: row is here so that the difference between "measures idle" and "measures
+#: engine speed" stays visible in the output rather than only in this comment.
+TABLE = (
+    ("09_idle_60s_z1.txt", None, None),
+    ("11_idle_noac_z1.txt", None, None),
+    ("12_idle_ac_z1.txt", None, None),
+    ("17_drive_property_z1.txt", None, None),
+    ("18_coldstart_z1.txt", 50.0, 360.0),
+)
+
+WINDOW_S = 0.5  # half-width of the median window
+
+
+def series(path: str):
+    """Engine speed, oil and coolant against time in seconds.
+
+    Also returns the samples the cheap detector needs, which is the same 0x280
+    stream with the two gate inputs attached: road speed carried forward from
+    0x1A0 through its validity rule, and the throttle byte.
+    """
+    frames = canlog.parse_file(path)
+    if not frames or frames[0].ts_ms is None:
+        raise SystemExit(
+            f"{path}: no adapter timestamps. Only the _z1 logs can be read "
+            f"for this -- see test/fixtures/README.md."
+        )
+    t0 = frames[0].ts_ms
+    rpm, oil, clt, gated = [], [], [], []
+    speed_mmh = 0
+    for f in frames:
+        t = (f.ts_ms - t0) / 1000.0
+        if f.can_id == 0x1A0 and len(f.data) >= 4:
+            # docs/firmware/can-decoding.md trap 1: the gate is not an equality.
+            if (f.data[1] & 0x40) != 0 and (f.data[1] & 0x03) == 0:
+                speed_mmh = (f.data[2] | (f.data[3] << 8)) * 5
+        elif f.can_id == 0x280 and len(f.data) >= 8:
+            rpm_q4 = f.data[2] | (f.data[3] << 8)
+            rpm.append((t, rpm_q4 / 4.0))
+            gated.append((t, rpm_q4, f.data[5], speed_mmh))
+        elif f.can_id == 0x420 and len(f.data) >= 4 and f.data[3] != 0xFF:
+            oil.append((t, canlog.oil_c(f.data[3])))
+        elif f.can_id == 0x288 and len(f.data) >= 2:
+            clt.append((t, f.data[1] * 0.75 - 48.0))
+    return rpm, oil, clt, gated
+
+
+def dips(rpm, threshold, t_from=None, t_to=None):
+    """Dip events: (time of the deepest sample, depth in rpm)."""
+    seg = [
+        (t, r)
+        for t, r in rpm
+        if (t_from is None or t >= t_from) and (t_to is None or t < t_to)
+    ]
+    times = [t for t, _ in seg]
+    values = [r for _, r in seg]
+    events = []
+    inside, deepest, at = False, 0.0, 0.0
+    for t, r in seg:
+        lo = bisect.bisect_left(times, t - WINDOW_S)
+        hi = bisect.bisect_right(times, t + WINDOW_S)
+        depth = statistics.median(values[lo:hi]) - r
+        if depth >= threshold:
+            if not inside:
+                inside, deepest, at = True, depth, t
+            elif depth > deepest:
+                deepest, at = depth, t
+        elif inside:
+            events.append((at, deepest))
+            inside = False
+    if inside:
+        events.append((at, deepest))
+    span = (seg[-1][0] - seg[0][0]) if len(seg) > 1 else 0.0
+    return events, span
+
+
+def depths(rpm, threshold, t_from=None, t_to=None):
+    """The depth of every dip, deepest first. The counts say how often the
+    engine stumbles; this says how hard, which is what the energy argument in
+    docs/engine-health/open.md (S1) is written against."""
+    ev, span = dips(rpm, threshold, t_from, t_to)
+    return sorted((d for _, d in ev), reverse=True), span
+
+
+#: Engine speed on 0x280 does not change every frame. These are the bands the
+#: interval between changes is reported over, against the firing interval of a
+#: four-stroke four at the middle of each -- see segments() below.
+SEGMENT_BANDS = ((700, 900), (900, 1200), (1200, 1800), (1800, 2600), (2600, 4000))
+
+#: Narrower bands for the crank-angle reading, which is the sharper one and
+#: wants the resolution. The top band is above where the frame period stops
+#: being able to carry 180 deg, and is in the table to show it breaking.
+DEGREE_BANDS = ((600, 900), (900, 1200), (1200, 1500), (1500, 1800),
+                (1800, 2200), (2200, 2600), (2600, 3200), (3200, 4500))
+
+CYLINDERS = 4  # firing events per two revolutions
+
+
+def firing_interval_s(rpm_value):
+    """Seconds between power strokes of a four-stroke four at this speed."""
+    return 120.0 / (rpm_value * CYLINDERS)
+
+
+def segment_degrees(rpm, bands=DEGREE_BANDS, cap_s=0.5, min_rpm=400.0):
+    """The same gaps, expressed as CRANK ANGLE instead of as time.
+
+    This is the measurement that says what the ECU is really doing, and it is
+    stronger than comparing the gap against a firing interval. A gap that is
+    a constant number of crank DEGREES across the whole speed range is a
+    statement about the engine's geometry; a gap that merely happens to sit
+    near the firing interval at one speed is a coincidence waiting to be
+    read as a mechanism.
+
+    degrees = gap[s] x (rpm/60)[rev/s] x 360 = gap x rpm x 6.
+
+    Returns (band, n, median gap, median degrees) per band. The scatter is
+    the 10.4 ms frame grid quantising the gap, not the engine wandering: at
+    800 rpm 180 deg is 37.5 ms and only multiples of the frame period can be
+    observed, so the median lands on 39.
+    """
+    changes = [(t, r) for i, (t, r) in enumerate(rpm) if i and r != rpm[i - 1][1]]
+    rows = []
+    for i in range(len(changes) - 1):
+        dt = changes[i + 1][0] - changes[i][0]
+        r = changes[i][1]
+        if 0.0 < dt < cap_s and r >= min_rpm:
+            rows.append((r, dt, dt * r * 6.0))
+    out = []
+    for lo, hi in bands:
+        g = [x for x in rows if lo <= x[0] < hi]
+        if len(g) >= 30:
+            out.append((lo, hi, len(g),
+                        statistics.median(x[1] for x in g),
+                        statistics.median(x[2] for x in g)))
+    return out
+
+
+def segments(rpm, bands=SEGMENT_BANDS, cap_s=0.5):
+    """How often the engine-speed field actually changes, per rpm band.
+
+    0x280 goes out every 10 ms but its speed field holds a value for several
+    frames, and how long it holds tracks the firing interval rather than the
+    frame period. Returns (band, n, median gap, firing interval at the band
+    centre) so the two can be read side by side.
+
+    Gaps longer than cap_s are dropped: they are the engine stopping or the
+    log ending, not an update interval.
+    """
+    changes = [(t, r) for i, (t, r) in enumerate(rpm) if i and r != rpm[i - 1][1]]
+    gaps = [(changes[i + 1][0] - changes[i][0], changes[i][1])
+            for i in range(len(changes) - 1)]
+    out = []
+    for lo, hi in bands:
+        g = sorted(d for d, r in gaps if lo <= r < hi and d < cap_s)
+        if g:
+            out.append((lo, hi, len(g), statistics.median(g),
+                        firing_interval_s((lo + hi) / 2.0)))
+    return out
+
+
+# --- the cheap detector -----------------------------------------------------
+#
+# The median detector above is the measurement. This one is the same question
+# asked in a shape a PIC18F25K80 could answer in real time, and it exists so
+# that the numbers quoted for the next drive are the numbers a firmware would
+# produce rather than ones only a laptop can.
+#
+# ⚠ THESE CONSTANTS ARE FROZEN, and the reason is not superstition. They were
+# fitted against one rough engine (09 at 85 C, 18 from cold) and two smooth
+# readings of the same engine (11 and 12 at 73 C). New injectors, plugs and
+# leads are fitted the week after 18 was recorded, and if they cure the idle
+# there will never again be a rough engine to fit anything against -- at which
+# point ANY threshold reads zero and a detector tuned to read zero measures
+# nothing at all. So they are fixed before the repair, and the reading
+# afterwards is taken with them unchanged. The prediction they pinned down is
+# in the module docstring; the idle was not cured, so they stay frozen to keep
+# readings comparable across the repair.
+#
+# Every operation is one a PIC18 does cheaply: the shift is 8, which on this
+# part is byte selection and therefore free, where a shift of 5 is a rotate
+# loop (CLAUDE.md, and docs/firmware/optimisation.md). There is no division, no
+# multiplication and no loop -- which also means no backward branch for
+# tools/cycles.py to have to account for, if it ever does move into src/.
+
+EWMA_SHIFT = 8       # baseline time constant 256/94 Hz = 2.7 s
+TRIP_RPM = 20        # a dip opens this far below the baseline
+REARM_RPM = 10       # ...and does not re-arm until it comes back this close
+SETTLE_S = 3.0       # ignore this long after idle begins; see below
+GATE_SPEED_MMH = 100  # STANDSTILL_MMH in src/config.h
+GATE_THROTTLE = 38    # THROTTLE_REST in src/config.h
+
+
+def dips_cheap(gated, t_from=None, t_to=None, shift=EWMA_SHIFT,
+               trip_rpm=TRIP_RPM, rearm_rpm=REARM_RPM, settle_s=SETTLE_S):
+    """Dip events and settled idle seconds, the way firmware would count them.
+
+    The baseline is a first-order filter rather than a median -- the same
+    substitution docs/firmware/optimisation.md section 8 made for the tank, and for the
+    same reason: "is this sample well below where the signal has been" needs no
+    sort. A filter can be dragged down by the dip itself, which a median
+    cannot, so the excursion is latched and does not re-arm until engine speed
+    has come back within REARM_RPM.
+
+    SETTLE_S is not tidiness either. Coming to a stop, engine speed falls from
+    driving speed to idle over a second or two and the lagging baseline reads
+    the whole descent as one long dip: without the delay, 17_drive_property_z1
+    reports thirteen events in its 25 s of standstill, and with it, none.
+
+    ⚠ **The delay alone is not enough, and the fixtures hide that.** A fixed
+    three seconds is shorter than the baseline needs to fall from where the
+    gate opens to idle: seeded at the 1054 rpm that is the highest of the 24
+    gate openings measured in 17_drive_property_z1, it is still 130 rpm high
+    when the delay expires and books one spurious event. **17 does not show
+    it only because its stops are too short to reach the delay at all** -- and
+    the post-repair drive's idles were three to five minutes long, where every
+    one of them would contribute a false count against a prediction of zero. So the
+    timer is *restarted* by any excursion past the trip threshold that happens
+    before counting has begun: counting starts after SETTLE_S of quiet, not
+    SETTLE_S of elapsed time. It costs one comparison that is already computed.
+    """
+    trip = int(trip_rpm * 4)        # samples are in 0.25 rpm units, as on the bus
+    rearm = int(rearm_rpm * 4)
+    base = None
+    armed = True
+    idle_since = None
+    prev_t = None
+    idle_s = 0.0
+    events = []
+    for t, rpm_q4, throttle, speed_mmh in gated:
+        if (t_from is not None and t < t_from) or (t_to is not None and t >= t_to):
+            continue
+        if speed_mmh > GATE_SPEED_MMH or throttle > GATE_THROTTLE or rpm_q4 == 0:
+            base, armed, idle_since, prev_t = None, True, None, None
+            continue
+        if idle_since is None:
+            idle_since = t
+        if base is None:
+            base = rpm_q4 << shift
+        baseline = base >> shift
+        below = baseline - rpm_q4
+        settled = (t - idle_since) >= settle_s
+        if not settled and below >= trip:
+            idle_since = t              # not quiet yet -- start the delay again
+        if settled:
+            if prev_t is not None:
+                idle_s += t - prev_t
+            if armed and below >= trip:
+                events.append((t, below / 4.0))
+                armed = False
+            elif not armed and below <= rearm:
+                armed = True
+        prev_t = t
+        base += rpm_q4 - baseline
+    return events, idle_s
+
+
+# --- the roughness measure --------------------------------------------------
+#
+# The cheap detector above COUNTS events past a threshold. This one grades the
+# idle instead, and it exists because the count has a floor it cannot see
+# under: TRIP_RPM is 20 rpm, and `--roughness --bands` shows that on the rough
+# fixtures only 2-3 % of the deviation lives at steps of 20 rpm or more while
+# 26-29 % of it sits in the 10-20 rpm band the count throws away. A healthy
+# engine that dips 5 rpm now and then reads exactly zero events for ever, and
+# a channel that reads zero for ever cannot say whether anything is improving.
+#
+# What it measures, and what it does NOT measure
+# ----------------------------------------------
+#
+# The step between one firing event and the next, dead-banded and averaged.
+# ⚠ **It is not a sub-threshold dip counter and must not be sold as one.** At
+# 26.5 firing events a second, one 5 rpm dip a minute contributes about 0.001
+# rpm to an average of 0.78 -- invisible. What the number responds to is the
+# ordinary cycle-to-cycle consistency of the whole idle, which is a different
+# quantity from "how many stumbles were there" and happens to separate this
+# engine's recorded states better.
+#
+# Why the step and not the deviation from a baseline
+# --------------------------------------------------
+#
+# A first-order baseline lags, so during the warm-up ramp -- idle falling from
+# about 930 to 800 rpm -- it sits permanently above the signal and manufactures
+# a one-sided deviation of about 1.2 rpm out of nothing. Against dips of 20 rpm
+# that is noise; against a healthy floor of a few rpm it is most of the answer.
+# The step between consecutive values is immune: the same ramp is 0.004 rpm per
+# 10 ms sample.
+#
+# ⚠ THE STEP IS TAKEN ONCE PER CHANGE OF THE FIELD, NOT ONCE PER FRAME
+# (docs/firmware/can-decoding.md trap 6), and this is the opposite of what
+# dips_cheap() does. The two are not inconsistent:
+# dips_cheap()'s EWMA is a TIME constant and has to be stepped on the clock,
+# while this one is an average PER FIRING EVENT and has to be stepped on the
+# event. 0x280 holds its speed field for three to four frames at idle (see
+# `--segments`), and the hold length moves with engine speed -- so stepping
+# this one per frame makes the answer depend on idle speed through the hold
+# ratio, which is an artefact and not combustion.
+#
+# ⚠ THESE CONSTANTS ARE FROZEN FOR THE SAME REASON THE ONES ABOVE ARE, and the
+# reason is stronger here, not weaker: the anchor of the scale is the engine
+# before the repair, and that engine no longer exists. test_idledips.py has a
+# test whose only job is to fail if somebody changes them.
+#
+# The deadband is 3 rpm because the contrast between the recorded rough and
+# smooth states climbs with it -- 1.58x at 0, 2.20x at 2, 2.72x at 3, 4.17x at
+# 5 -- while the smooth reading falls toward zero and takes the resolution with
+# it (0.05 rpm at a deadband of 8). 3 keeps 2.72x with the smooth state still
+# at 0.78 rpm, well clear of the floor. `--roughness --deadbands` prints it.
+
+ROUGH_DEADBAND_RPM = 3   # steps smaller than this are the idle's own noise
+ROUGH_SHIFT = 8          # EWMA over 256 firing events = 9.7 s at a warm idle
+ROUGH_OUT_SHIFT = 5      # accumulator >> 5 is the reported unit, 1/32 rpm
+
+#: The 100 point of the 0-100 index, in ROUGH_OUT_SHIFT counts.
+#:
+#: MEASURED: `09_idle_60s_z1` at 85 C and the whole warm-up of
+#: `18_coldstart_z1` both give 2.12 rpm -- two independent recordings of the
+#: engine before the repair, agreeing to three figures.
+#:
+#: DECIDED: the anchor is 64 counts = 2.00 rpm rather than the measured 68 =
+#: 2.12, because 100/64 is a multiply by 25 and a shift of 4 where 100/68 is a
+#: division, and because the 6 % that costs is inside the 13 % spread the
+#: anchor itself shows between 10 s windows of a steady idle. A scaling factor
+#: we choose is one we may choose to be convenient; see CLAUDE.md and
+#: docs/firmware/optimisation.md section 11.
+IDLE_ROUGH_100 = 64
+IDLE_INDEX_MAX = 200     # above 100 means worse than the engine was; clamp here
+
+
+def roughness(gated, t_from=None, t_to=None, deadband_rpm=ROUGH_DEADBAND_RPM,
+              shift=ROUGH_SHIFT, settle_s=SETTLE_S):
+    """Grade the idle. Returns (mean_rpm, ewma_counts, n_events, idle_s).
+
+    ``mean_rpm`` is the exact mean of the dead-banded step over the window and
+    is what the tables are quoted from. ``ewma_counts`` is the same quantity
+    the way firmware would carry it -- an integer accumulator, stepped by
+    shifts and adds only -- in units of 1/32 rpm, which is the byte that would
+    go on the bus. The two agree to a few per cent on a steady idle, and
+    test_idledips.py holds that.
+
+    The gate and the settle rule are dips_cheap()'s, deliberately: a
+    roughness measured over a different set of samples than the count would
+    not be comparable with it. ``idle_s`` is returned so that a test can prove
+    the two agree rather than assert that they do.
+    """
+    dead = deadband_rpm * 4          # samples are 0.25 rpm, as on the bus
+    trip = int(TRIP_RPM * 4)
+    base = None
+    idle_since = None
+    prev_rpm = None
+    prev_t = None
+    idle_s = 0.0
+    acc = 0
+    steps = []
+    for t, rpm_q4, throttle, speed_mmh in gated:
+        if (t_from is not None and t < t_from) or (t_to is not None and t >= t_to):
+            continue
+        if speed_mmh > GATE_SPEED_MMH or throttle > GATE_THROTTLE or rpm_q4 == 0:
+            base, idle_since, prev_rpm, prev_t = None, None, None, None
+            continue
+        if idle_since is None:
+            idle_since = t
+        if base is None:
+            base = rpm_q4 << EWMA_SHIFT
+        baseline = base >> EWMA_SHIFT
+        below = baseline - rpm_q4
+        settled = (t - idle_since) >= settle_s
+        if not settled and below >= trip:
+            idle_since = t
+        if settled:
+            if prev_t is not None:
+                idle_s += t - prev_t
+            if prev_rpm is not None and rpm_q4 != prev_rpm:
+                step = abs(rpm_q4 - prev_rpm) - dead
+                if step < 0:
+                    step = 0
+                steps.append(step)
+                acc += step - (acc >> shift)
+            prev_t = t
+        if prev_rpm is None or rpm_q4 != prev_rpm:
+            prev_rpm = rpm_q4
+        if not settled:
+            prev_t = t
+        base += rpm_q4 - baseline
+    mean_rpm = (sum(steps) / len(steps) / 4.0) if steps else 0.0
+    return mean_rpm, acc >> ROUGH_OUT_SHIFT, len(steps), idle_s
+
+
+# --- the misfire estimate ---------------------------------------------------
+#
+# `Misfires` and `MisfAvg` on 0x604 (docs/firmware/frames.md), added 4/11/2026
+# at the owner's request: a number that reads ZERO whenever VCDS 014 has not
+# counted in the last minute, so that he need not connect VCDS to know. It is
+# dips_cheap() -- the same gate, settle rule, baseline, TRIP_RPM and REARM_RPM,
+# frozen since before the repair -- counted into a sliding window of the last
+# MISF_WINDOW_S seconds of settled idle, plus a total for the start.
+#
+# Why these and not a finer detector (docs/firmware/can-decoding.md question 11, *Misfires*):
+# over every capture with a 014 log beside it, warm, at a standing idle, no
+# moment had 014 counting in the previous minute with this window at zero
+# (TRIP_RPM 20; 0.4 % at 22, 13 % at 25), and it read zero in about 28 % of
+# the moments 014 was silent. Per single event it misses most of 014's
+# counts -- the ECU times each cylinder off its own crank sensor, the bus
+# carries one recomputed speed per 180 deg -- so it is a minute counter or
+# nothing. ⚠ It is NOT 014 and is not sold as one: a misfire estimate, at a
+# standing idle only. Driving, a missed stroke barely moves engine speed in
+# gear, and 014's few road counts could not be told from noise.
+#
+# The window advances one bucket per whole second of settled idle, counted on
+# the same millisecond idle clock the firmware keeps, so it holds still while
+# the car moves and the display keeps the last minute of idle.
+
+MISF_WINDOW_S = 60       # buckets of one second of settled idle
+MISF_TOTAL_MAX = 65535   # the start's count saturates here (uint16)
+MISF_AVG_SCALE = 600     # MisfAvg in 0.1 events per minute: total * 600 / s
+
+
+def misfires(gated, t_from=None, t_to=None, trip_rpm=TRIP_RPM,
+             rearm_rpm=REARM_RPM, settle_s=SETTLE_S):
+    """The firmware's misfire estimate, line for line with compute.c.
+
+    Returns (window_sum, total, idle_ms): the events in the last
+    MISF_WINDOW_S seconds of settled idle, the events since t_from, and the
+    settled idle in whole milliseconds as the firmware's clock counts it.
+    """
+    trip = int(trip_rpm * 4)
+    rearm = int(rearm_rpm * 4)
+    base = None
+    idle_since = None
+    prev_t = None
+    idle_s = 0.0
+    armed = True
+    buckets = [0] * MISF_WINDOW_S
+    idx = 0
+    wsum = 0
+    filled = 0
+    next_ms = 1000
+    total = 0
+    for t, rpm_q4, throttle, speed_mmh in gated:
+        if (t_from is not None and t < t_from) or (t_to is not None and t >= t_to):
+            continue
+        if speed_mmh > GATE_SPEED_MMH or throttle > GATE_THROTTLE or rpm_q4 == 0:
+            base, idle_since, prev_t = None, None, None
+            armed = True
+            continue
+        if idle_since is None:
+            idle_since = t
+        if base is None:
+            base = rpm_q4 << EWMA_SHIFT
+        baseline = base >> EWMA_SHIFT
+        below = baseline - rpm_q4
+        settled = (t - idle_since) >= settle_s
+        if not settled and below >= trip:
+            idle_since = t
+        if settled:
+            if prev_t is not None:
+                idle_s += t - prev_t
+            if round(idle_s * 1000.0) >= next_ms:
+                next_ms += 1000
+                idx = idx + 1 if idx + 1 < MISF_WINDOW_S else 0
+                if filled >= MISF_WINDOW_S - 1:
+                    wsum -= buckets[idx]
+                else:
+                    filled += 1
+                buckets[idx] = 0
+            if armed and below >= trip:
+                armed = False
+                if buckets[idx] < 255:
+                    buckets[idx] += 1
+                    wsum += 1
+                if total < MISF_TOTAL_MAX:
+                    total += 1
+            elif not armed and below <= rearm:
+                armed = True
+            prev_t = t
+        if not settled:
+            prev_t = t
+        base += rpm_q4 - baseline
+    return wsum, total, round(idle_s * 1000.0)
+
+
+# --- each cylinder's share, 0x605 --------------------------------------------
+#
+# Cyl1-Cyl4, CylWeak and CylBlocks on 0x605 (docs/firmware/frames.md), added
+# 22/11/2026 at the owner's request: tools/cylscan.py's reading of each
+# cylinder's share of a standing idle, cut down to what the firmware can carry
+# and made causal. src/config.h, 0x605, argues every constant; they are copied
+# here, and test_idledips.py holds this against cylscan.deviation() on the
+# captures. This is the oracle replay.py --host-build diffs compute.c against.
+
+CYL_STROKE_PH = 120000     # rpm_q4 x ms in one stroke
+CYL_HALF_PH = 60000
+CYL_PLL_SHIFT = 4
+CYL_MAX_DT_MS = 200
+CYL_MAX_SKIP = 3
+CYL_STEP_CLAMP_Q4 = 400
+CYL_BLOCK_STROKES = 512
+CYL_WHEEL_Q16 = 142
+CYL_K = (3943, -1178, 352, -105)
+CYL_NAME_MARGIN = 768
+CYL_D_MAX = 380000
+CYL_UNKNOWN = 255
+
+
+def _cyl_finish(sums, rpm_sum):
+    """(bytes for cylinders 1-4, weak 1-4, named) from one block's sums --
+    cyl_finish() in compute.c."""
+    off = CYL_STEP_CLAMP_Q4 * (CYL_BLOCK_STROKES // 4)
+    p = [x - off for x in sums]
+    s2 = 0
+    for q in (1, 2, 3):
+        if p[q] > p[s2]:
+            s2 = q
+    second = max(p[q] for q in range(4) if q != s2)
+    named = p[s2] - second >= CYL_NAME_MARGIN
+    tot = sum(p)
+    w = ((rpm_sum >> 8) * CYL_WHEEL_Q16) >> 8
+    d = []
+    for o in range(4):
+        q = 4 * p[(s2 + o) & 3] - tot
+        v = q + w if o & 1 else q - w
+        d.append(max(-CYL_D_MAX, min(CYL_D_MAX, v)))
+    f = [d[1], d[2], d[3], d[0]]          # cylinders 1, 3, 4, 2
+
+    def out(k):
+        t = sum(CYL_K[j] * f[(k + j) & 3] for j in range(4))
+        t += (128 << 20) + (1 << 19)
+        return 0 if t < 0 else min(t >> 20, 254)
+
+    dev = [out(0), out(3), out(1), out(2)]   # cylinders 1, 2, 3, 4
+    weak = 0
+    for q in (1, 2, 3):
+        if dev[q] < dev[weak]:
+            weak = q
+    return dev, weak + 1, named
+
+
+def cylinders(gated, t_from=None, t_to=None, settle_s=SETTLE_S):
+    """The firmware's cylinder frame, line for line with compute.c.
+
+    Returns (dev, weak, blocks, named): the bytes for cylinders 1-4 (0.5 %
+    of a stroke, 128 the four's mean) and the weakest, as the last finished
+    block left them -- 255 before the first -- the number of blocks, and
+    whether the last one's strongest slot stood the margin clear.
+    cylinder_blocks() gives the block-by-block series."""
+    res = _cylinders(gated, t_from, t_to, settle_s)
+    if not res:
+        return [CYL_UNKNOWN] * 4, CYL_UNKNOWN, 0, False
+    _, dev, weak, named = res[-1]
+    return dev, weak, min(len(res), 254), named
+
+
+def cylinder_blocks(gated, t_from=None, t_to=None, settle_s=SETTLE_S):
+    """[(t, dev, weak, named)] for every finished block, in order."""
+    return _cylinders(gated, t_from, t_to, settle_s)
+
+
+def _cylinders(gated, t_from, t_to, settle_s):
+    trip = int(TRIP_RPM * 4)
+    base = idle_since = prev_ms = prev_rpm = None
+    st = {"lock": 0, "ph": 0, "rprev": 0, "rcur": 0, "slot": 0,
+          "sums": [0, 0, 0, 0], "rs": 0, "n": 0}
+    blocks = []
+
+    def drop():
+        st["lock"] = 0
+        st["sums"] = [0, 0, 0, 0]
+        st["rs"] = 0
+        st["n"] = 0
+
+    def anchor(rq):
+        st["lock"], st["ph"], st["rcur"], st["slot"] = 1, CYL_HALF_PH, rq, 0
+
+    def commit(t, slot, now_q4, before_q4, r_q4):
+        step = max(-CYL_STEP_CLAMP_Q4, min(CYL_STEP_CLAMP_Q4, now_q4 - before_q4))
+        st["sums"][slot & 3] += step + CYL_STEP_CLAMP_Q4
+        st["rs"] += r_q4
+        st["n"] += 1
+        if st["n"] >= CYL_BLOCK_STROKES:
+            dev, weak, named = _cyl_finish(st["sums"], st["rs"])
+            blocks.append((t, dev, weak, named))
+            st["n"] = 0
+            st["sums"] = [0, 0, 0, 0]
+            st["rs"] = 0
+
+    for t, rpm_q4, throttle, speed_mmh in gated:
+        if (t_from is not None and t < t_from) or (t_to is not None and t >= t_to):
+            continue
+        ms = round(t * 1000.0)
+        if speed_mmh > GATE_SPEED_MMH or throttle > GATE_THROTTLE or rpm_q4 == 0:
+            base, idle_since, prev_ms, prev_rpm = None, None, None, None
+            drop()
+            continue
+        if idle_since is None:
+            idle_since = t
+        if base is None:
+            base = rpm_q4 << EWMA_SHIFT
+        baseline = base >> EWMA_SHIFT
+        settled = (t - idle_since) >= settle_s
+        if not settled and baseline - rpm_q4 >= trip:
+            idle_since = t
+        if settled:
+            dt = ms - prev_ms if prev_ms is not None else 0
+            changed = prev_rpm is not None and rpm_q4 != prev_rpm
+            if dt > CYL_MAX_DT_MS:
+                drop()
+            if st["lock"] == 0:
+                if changed:
+                    anchor(rpm_q4)
+            else:
+                st["ph"] += rpm_q4 * dt
+                if changed:
+                    m = 0
+                    while st["ph"] >= CYL_STROKE_PH and m <= CYL_MAX_SKIP:
+                        st["ph"] -= CYL_STROKE_PH
+                        m += 1
+                    if m > CYL_MAX_SKIP:
+                        drop()
+                        anchor(rpm_q4)
+                    else:
+                        if m == 0:
+                            st["rcur"] = rpm_q4
+                        else:
+                            if st["lock"] == 2:
+                                commit(t, st["slot"], st["rcur"], st["rprev"], st["rcur"])
+                            for j in range(1, m):
+                                commit(t, st["slot"] + j, st["rcur"], st["rcur"], st["rcur"])
+                            st["rprev"], st["rcur"] = st["rcur"], rpm_q4
+                            st["slot"] = (st["slot"] + m) & 3
+                            st["lock"] = 2
+                        ph = st["ph"]
+                        if ph >= CYL_HALF_PH:
+                            e = ph - CYL_HALF_PH
+                            st["ph"] = CYL_HALF_PH + e - (e >> CYL_PLL_SHIFT)
+                        else:
+                            e = CYL_HALF_PH - ph
+                            st["ph"] = CYL_HALF_PH - (e - (e >> CYL_PLL_SHIFT))
+        else:
+            drop()
+        prev_ms = ms
+        if prev_rpm is None or rpm_q4 != prev_rpm:
+            prev_rpm = rpm_q4
+        base += rpm_q4 - baseline
+    return blocks
+
+
+def misf_avg(total, idle_ms):
+    """MisfAvg, 0.1 events per minute of settled idle, as compute.c rounds it;
+    None (the firmware's 255) with less than a second of idle."""
+    s = idle_ms // 1000
+    if s == 0:
+        return None
+    v = (total * MISF_AVG_SCALE + s // 2) // s
+    return 254 if v > 254 else v
+
+
+def idle_index(counts):
+    """The 0-200 index from a roughness byte. 100 = the engine before the repair.
+
+    One multiply by 25 and a shift of 4 -- a uint8 x uint8 product, which is
+    the one multiplication this part does in a single cycle. No division.
+    """
+    idx = (counts * 25) >> 4
+    return IDLE_INDEX_MAX if idx > IDLE_INDEX_MAX else idx
+
+
+# --- the start ----------------------------------------------------------------
+#
+# The oracle for the start detector in src/compute.c, the way roughness() is
+# the oracle for the grade: same integer arithmetic, same clock (the frames'
+# own millisecond timestamps), so the two must agree EXACTLY and
+# `replay.py --host-build` holds them to it over every timestamped fixture.
+#
+# Three raw components and no index -- docs/firmware/frames.md, 0x604, says why the
+# index ships empty. Each is 255 when it is not known.
+#
+# ⚠ A START IS ONLY MEASURED IF IT WAS SEEN FROM STANDSTILL. The crank clock
+# starts at the first 0x280 with engine speed above zero that FOLLOWS one at
+# exactly zero. A converter that powers up with the crank already turning --
+# the key turned straight through, or persist_load() still scanning -- would
+# otherwise start its clock late and report a crank shorter than the real one,
+# which reads as a GOOD start. That is the one wrong answer that is believed,
+# so the rule is stricter than "first sample below START_FIRED_RPM": it wants
+# to have seen the engine stopped.
+
+START_FIRED_RPM = 400      # first firing; a decision, see src/config.h
+START_DIP_MS = 2000        # the fall-back after first firing is looked for this long
+START_CRANK_SHIFT = 5      # StartCrank unit: 2**5 ms = 32 ms, a shift and not a /50
+START_INVALID = 255
+START_SAT = 254            # 255 is "not known", so the fields saturate below it
+
+_STOPPED, _CRANKING, _DIPWIN, _RUNNING, _UNKNOWN = range(5)
+
+
+def start_fields(frames):
+    """(crank, dip, clt) for the last start in a log, each 255 if not known.
+
+    crank  crank to first firing, in units of 2**START_CRANK_SHIFT ms
+    dip    first-firing rpm minus the lowest rpm in the START_DIP_MS after it
+    clt    coolant at first firing, in C + 50 -- 255 if no 0x288 had arrived
+
+    Engine speed in whole rpm is the quarter-rpm field shifted down by two,
+    truncating, exactly as src/decode.c's decode_rpm() does.
+    """
+    phase = _UNKNOWN
+    clt_raw = None
+    t0 = fire_t = fire_rpm = low = 0
+    crank = dip = clt = START_INVALID
+    for f in frames:
+        if f.can_id == 0x288 and len(f.data) >= 2:
+            clt_raw = None if f.data[1] == 0xFF else f.data[1]
+            continue
+        if f.can_id != 0x280 or len(f.data) < 8 or f.ts_ms is None:
+            continue
+        t = f.ts_ms
+        rpm_q4 = f.data[2] | (f.data[3] << 8)
+        rpm = rpm_q4 >> 2
+        if rpm_q4 == 0:
+            if phase == _DIPWIN:
+                dip = min(fire_rpm, START_SAT)      # stalled: fell all the way
+            phase = _STOPPED
+            continue
+        if phase == _UNKNOWN:
+            phase = _RUNNING                        # already turning: not seen
+            continue
+        if phase == _STOPPED:
+            phase, t0 = _CRANKING, t
+            crank = dip = clt = START_INVALID
+        if phase == _CRANKING:
+            if rpm >= START_FIRED_RPM:
+                crank = min((t - t0) >> START_CRANK_SHIFT, START_SAT)
+                clt = START_INVALID if clt_raw is None else (clt_raw * 75 + 200) // 100
+                phase, fire_t, fire_rpm, low = _DIPWIN, t, rpm, rpm
+            continue
+        if phase == _DIPWIN:
+            if t - fire_t >= START_DIP_MS:
+                dip = min(fire_rpm - low, START_SAT)
+                phase = _RUNNING
+            elif rpm < low:
+                low = rpm
+    return crank, dip, clt
+
+
+def last_start_s(frames):
+    """Seconds from the first frame to the last start, or None if none seen.
+
+    A start is what start_fields() and the firmware's start_watch() call one:
+    the first non-zero 0x280 after a zero one, never the first frame of a log
+    that opens with the engine already turning.
+    """
+    phase = _UNKNOWN
+    t_start = None
+    for f in frames:
+        if f.can_id != 0x280 or len(f.data) < 8 or f.ts_ms is None:
+            continue
+        if (f.data[2] | (f.data[3] << 8)) == 0:
+            phase = _STOPPED
+        elif phase == _UNKNOWN:
+            phase = _RUNNING
+        elif phase == _STOPPED:
+            phase, t_start = _RUNNING, f.ts_ms
+    if t_start is None:
+        return None
+    return (t_start - frames[0].ts_ms) / 1000.0
+
+
+# --- the drive's warm idles, 0x606 --------------------------------------------
+#
+# DrvIdleS, DrvHealth, DrvMisf, DrvWeak and DrvWeakCyl on 0x606
+# (docs/firmware/frames.md), the owner's request of 22/11/2026. A drive is one
+# power-up, so this runs over the WHOLE log, through every engine restart, the
+# way compute.c's idle_grade() and start_watch() do: a restart clears the grade,
+# the idle clock, the misfire window and the cylinder block, and nothing of the
+# drive's sums. Everything 0x604 and 0x605 do is redone here frame by frame
+# because the drive's figures are taken from inside them; test_idledips.py holds
+# the parts against roughness(), misfires() and cylinders().
+
+HIST_WARM_OIL_C = 85             # src/config.h HIST_WARM_OIL_C100 / 100
+IDLE_CONVERGE_S = 30             # src/config.h, the same name
+
+
+def drive_summary(frames):
+    """(idle_s, health, misf, weak, weak_cyl) -- 0x606 at the end of the
+    log, 255 where not known -- from a timestamped log's frames."""
+    trip, rearm = TRIP_RPM * 4, REARM_RPM * 4
+    speed = 0
+    oil = None
+    phase = _UNKNOWN
+    in_gate = False
+    base = idle_since = prev_ms = prev_rpm = None
+    rough = idle_ms = 0
+    next_ms = 1000
+    armed = True
+    warm_ms = hsum = hn = misf = wsum = wn = 0
+    wcount = [0, 0, 0, 0]
+    cyl = {"lock": 0, "ph": 0, "rprev": 0, "rcur": 0, "slot": 0,
+           "sums": [0, 0, 0, 0], "rs": 0, "n": 0}
+
+    def drop():
+        cyl.update(lock=0, sums=[0, 0, 0, 0], rs=0, n=0)
+
+    def commit(slot, now_q4, before_q4, r_q4, warm):
+        nonlocal wsum, wn
+        step = max(-CYL_STEP_CLAMP_Q4, min(CYL_STEP_CLAMP_Q4, now_q4 - before_q4))
+        cyl["sums"][slot & 3] += step + CYL_STEP_CLAMP_Q4
+        cyl["rs"] += r_q4
+        cyl["n"] += 1
+        if cyl["n"] >= CYL_BLOCK_STROKES:
+            dev, weak, _ = _cyl_finish(cyl["sums"], cyl["rs"])
+            if warm:
+                wsum += dev[weak - 1]
+                wn += 1
+                wcount[weak - 1] += 1
+            cyl.update(n=0, sums=[0, 0, 0, 0], rs=0)
+
+    def anchor(rq):
+        cyl.update(lock=1, ph=CYL_HALF_PH, rcur=rq, slot=0)
+
+    def cyl_frame(rq, dt, changed, warm):
+        if dt > CYL_MAX_DT_MS:
+            drop()
+        if cyl["lock"] == 0:
+            if changed:
+                anchor(rq)
+            return
+        cyl["ph"] += rq * dt
+        if not changed:
+            return
+        m = 0
+        while cyl["ph"] >= CYL_STROKE_PH and m <= CYL_MAX_SKIP:
+            cyl["ph"] -= CYL_STROKE_PH
+            m += 1
+        if m > CYL_MAX_SKIP:
+            drop()
+            anchor(rq)
+            return
+        if m == 0:
+            cyl["rcur"] = rq
+        else:
+            if cyl["lock"] == 2:
+                commit(cyl["slot"], cyl["rcur"], cyl["rprev"], cyl["rcur"], warm)
+            for j in range(1, m):
+                commit(cyl["slot"] + j, cyl["rcur"], cyl["rcur"], cyl["rcur"], warm)
+            cyl["rprev"], cyl["rcur"] = cyl["rcur"], rq
+            cyl["slot"] = (cyl["slot"] + m) & 3
+            cyl["lock"] = 2
+        ph = cyl["ph"]
+        if ph >= CYL_HALF_PH:
+            e = ph - CYL_HALF_PH
+            cyl["ph"] = CYL_HALF_PH + e - (e >> CYL_PLL_SHIFT)
+        else:
+            e = CYL_HALF_PH - ph
+            cyl["ph"] = CYL_HALF_PH - (e - (e >> CYL_PLL_SHIFT))
+
+    for f in frames:
+        d = f.data
+        if f.can_id == 0x1A0 and len(d) >= 4:
+            if (d[1] & 0x40) != 0 and (d[1] & 0x03) == 0:
+                speed = (d[2] | (d[3] << 8)) * 5
+            continue
+        if f.can_id == 0x420 and len(d) >= 4:
+            oil = None if d[3] == 0xFF else d[3] - 60
+            continue
+        if f.can_id != 0x280 or len(d) < 8 or f.ts_ms is None:
+            continue
+        now = f.ts_ms
+        rq = d[2] | (d[3] << 8)
+        # start_watch(): only the reset matters here
+        if rq == 0:
+            phase = _STOPPED
+        elif phase == _UNKNOWN:
+            phase = _RUNNING
+        elif phase == _STOPPED:
+            phase = _RUNNING
+            rough = idle_ms = 0
+            next_ms = 1000
+            armed = True
+            drop()
+        # idle_grade()
+        if speed > GATE_SPEED_MMH or d[5] > GATE_THROTTLE or rq == 0:
+            in_gate = False
+            prev_ms = prev_rpm = None
+            armed = True
+            drop()
+            continue
+        if not in_gate:
+            in_gate = True
+            idle_since = now
+            base = rq << EWMA_SHIFT
+        baseline = base >> EWMA_SHIFT
+        settled = now - idle_since >= round(SETTLE_S * 1000)
+        if not settled and baseline >= rq + trip:
+            idle_since = now
+        warm = oil is not None and oil >= HIST_WARM_OIL_C
+        if settled:
+            cyl_frame(rq, now - prev_ms if prev_ms is not None else 0,
+                      prev_rpm is not None and rq != prev_rpm, warm)
+            if prev_ms is not None:
+                idle_ms += now - prev_ms
+                if warm:
+                    warm_ms += now - prev_ms
+            if idle_ms >= next_ms:
+                next_ms += 1000
+                if warm and idle_ms >= IDLE_CONVERGE_S * 1000:
+                    hsum += min((min(rough >> ROUGH_OUT_SHIFT, 254) * 25) >> 4,
+                                IDLE_INDEX_MAX)
+                    hn += 1
+            if armed and baseline >= rq + trip:
+                armed = False
+                if warm:
+                    misf += 1
+            elif not armed and baseline <= rq + rearm:
+                armed = True
+            if prev_rpm is not None and rq != prev_rpm:
+                step = max(abs(rq - prev_rpm) - ROUGH_DEADBAND_RPM * 4, 0)
+                rough += step - (rough >> ROUGH_SHIFT)
+        else:
+            drop()
+        prev_ms = now
+        if prev_rpm is None or rq != prev_rpm:
+            prev_rpm = rq
+        base += rq - baseline
+
+    def rnd(num, den):
+        return (num + den // 2) // den
+
+    secs = warm_ms // 1000
+    q = 0
+    for i in (1, 2, 3):
+        if wcount[i] > wcount[q]:
+            q = i
+    return (min(secs, 65535),
+            min(rnd(hsum, hn), 254) if hn else 255,
+            min(rnd(misf * MISF_AVG_SCALE, secs), 254) if secs else 255,
+            min(rnd(wsum, wn), 254) if wn else 255,
+            q + 1 if wn else 255)
+
+
+def health_summary(path):
+    """What `replay.py --host-build` compares against test/build/replay_host.
+
+    The grade is roughness() from the last start to the end of the log, which
+    is what the firmware computes: a new start clears its grade (compute.c,
+    start_watch()). Over a log with one start or none that is the whole log.
+    idle_ms is its settled idle rounded to the millisecond the firmware counts
+    in. Empty for a log with no timestamps.
+    """
+    frames = canlog.parse_file(path, fix_doubled=os.path.basename(path).startswith("02"))
+    if not frames or frames[0].ts_ms is None:
+        return {}
+    gated = series(path)[3]
+    t0 = last_start_s(frames)
+    _, counts, _, idle_s = roughness(gated, t_from=t0)
+    wsum, total, _ = misfires(gated, t_from=t0)
+    crank, dip, clt = start_fields(frames)
+    dev, weak, blocks, named = cylinders(gated, t_from=t0)
+    return {"idle_rough": counts, "idle_ms": round(idle_s * 1000.0),
+            "misf_window": wsum, "misf_total": total,
+            "start_crank": crank, "start_dip": dip, "start_clt": clt,
+            "cyl1": dev[0], "cyl2": dev[1], "cyl3": dev[2], "cyl4": dev[3],
+            "cyl_weak": weak, "cyl_blocks": blocks, "cyl_named": int(named),
+            **dict(zip(("drv_idle_s", "drv_health", "drv_misf", "drv_weak",
+                        "drv_weak_cyl"), drive_summary(frames)))}
+
+
+# --- per-cylinder structure ------------------------------------------------
+#
+# Each update is one 180 deg window (docs/firmware/can-decoding.md trap 6), and the cylinders
+# take turns, so a cylinder that differs from its neighbours repeats every FOUR
+# windows -- 720 deg, one full four-stroke cycle, the same cylinder coming
+# round. That is a PERIOD in the sequence, and a period is testable.
+#
+#   one cylinder differing            -> period 4  (f = 0.25 cycles/window)
+#   two differing, OPPOSITE in order  -> period 2  (f = 0.50)
+#   two differing, ADJACENT in order  -> period 4, with a period-2 component
+#   all four differing EQUALLY        -> NO period at all
+#
+# ⚠ THE LAST LINE IS THE IMPORTANT ONE. This method is blind by construction to
+# four cylinders that are equally bad: the governor holds the mean speed and
+# nothing periodic is left. "It is all four together" is the one hypothesis
+# that cannot be confirmed or refuted here.
+#
+# ⚠ AND IT NAMES NO CYLINDER. Which slot is which cylinder needs camshaft phase
+# (not on this bus) and the firing order (not sourced anywhere in this repo).
+# Worse, the ABSOLUTE PHASE IS LOST at every missed update, so slot 0 of one
+# run is not slot 0 of the next -- which is why every statistic below is
+# computed WITHIN a run and only then combined.
+
+CYL_BREAK_HOLD = 6   # a hold this long is a missed window: the phase slips
+CYL_DETREND = 21     # centred moving average, removing the governor's wander.
+                     # ⚠ NOT a multiple of 4: a length-4k moving average
+                     # annihilates period 4 exactly, which would delete the
+                     # signal being looked for. At 21 the attenuation is ~5 %.
+CYL_BLOCK = 64       # periodogram block. A power of two so that f = 0.25 and
+                     # f = 0.50 fall exactly on bins 16 and 32 rather than
+                     # leaking between two.
+
+
+def cylinder_runs(gated, t_from=None, t_to=None):
+    """Sequences of one engine-speed value per 180 deg window.
+
+    Broken wherever a hold of CYL_BREAK_HOLD frames or more says a window was
+    never observed -- two consecutive windows quantising to the same 0.25 rpm
+    value. Each break loses the cylinder phase, so the runs cannot be pooled.
+    """
+    out, cur, prev, hold = [], [], None, 0
+    for s in _settled_stream(gated, t_from, t_to):
+        if s is None:
+            if len(cur) > 40:
+                out.append(cur)
+            cur, prev, hold = [], None, 0
+            continue
+        if prev is None:
+            prev, hold = s, 1
+            continue
+        if s == prev:
+            hold += 1
+            continue
+        if hold >= CYL_BREAK_HOLD:
+            if len(cur) > 40:
+                out.append(cur)
+            cur = []
+        cur.append(prev / 4.0)
+        prev, hold = s, 1
+    if len(cur) > 40:
+        out.append(cur)
+    return out
+
+
+def _detrend(v, w=CYL_DETREND):
+    h = w // 2
+    return [v[i] - sum(v[i - h:i + h + 1]) / w for i in range(h, len(v) - h)]
+
+
+def slot_means(run):
+    """The four phase-slot means of one run, in rpm, deviation from its mean.
+
+    One slot is one cylinder. WHICH one is unknowable, and it differs between
+    runs, so these are a shape and never a name.
+
+    Returns (means, spread, se, n, sd_true).
+
+    ⚠ ``spread`` -- the plain max minus min -- is BIASED UPWARD and must not be
+    compared between recordings of different length. Four means of pure noise
+    still have a range: about 2.06 standard errors for four draws, so a run
+    whose slot means carry +-1.4 rpm of noise shows nearly 3 rpm of "spread"
+    from an engine whose cylinders are identical. The shorter the run, the
+    bigger the bias, so comparing a short recording against a long one this way
+    manufactures a difference.
+
+    ``sd_true`` is the unbiased one and is the figure to quote: the variance
+    between the slot means minus the variance the noise puts there,
+    ``var(means) - mean(SE^2)``, floored at zero and square-rooted. It is what
+    the rough-against-smooth comparison in docs/engine-health/refuted.md A5 rests on.
+    """
+    d = _detrend(run)
+    slots = [[] for _ in range(4)]
+    for i, x in enumerate(d):
+        slots[i % 4].append(x)
+    if min(len(x) for x in slots) < 8:
+        return None
+    means = [statistics.mean(x) for x in slots]
+    se = statistics.mean(statistics.stdev(x) / math.sqrt(len(x)) for x in slots)
+    se2 = statistics.mean((statistics.stdev(x) ** 2) / len(x) for x in slots)
+    sd_true = math.sqrt(max(0.0, statistics.pvariance(means) - se2))
+    return means, max(means) - min(means), se, len(d), sd_true
+
+
+def period_power(runs, freq, block=CYL_BLOCK, half=5):
+    """Power at `freq` against the MEDIAN of the neighbouring bins.
+
+    A ratio rather than an absolute, and against the local continuum rather
+    than the whole spectrum, because the idle governor puts a great deal of
+    power at low frequency and none of that is per-cylinder. Returns
+    (ratio, n_blocks); check it against a control frequency where nothing is
+    expected before believing any of it.
+    """
+    blocks = []
+    for r in runs:
+        d = _detrend(r)
+        for start in range(0, len(d) - block + 1, block // 2):
+            blocks.append(d[start:start + block])
+    if len(blocks) < 3:
+        return None, len(blocks)
+    acc = [0.0] * (block // 2)
+    for b in blocks:
+        m = sum(b) / block
+        x = [v - m for v in b]
+        for k in range(1, block // 2 + 1):
+            w = 2.0 * math.pi * k / block
+            re = sum(v * math.cos(w * i) for i, v in enumerate(x))
+            im = sum(v * math.sin(w * i) for i, v in enumerate(x))
+            acc[k - 1] += (re * re + im * im) / block
+    sp = [v / len(blocks) for v in acc]
+    c = int(round(freq * block)) - 1
+    near = [sp[i] for i in range(max(0, c - half), min(len(sp), c + half + 1))
+            if abs(i - c) > 1]
+    med = statistics.median(near)
+    return (sp[c] / med if med else 0.0), len(blocks)
+
+
+def step_hist(gated, t_from=None, t_to=None, edges=None):
+    """How often each size of step between firing events happens.
+
+    Returns (percentages, n). This is the distribution the grade summarises,
+    and it is the answer to "what is actually being measured": not an event,
+    not a threshold, but the SHAPE of this table compressed into one number.
+    """
+    if edges is None:
+        edges = ((0, 2), (2, 4), (4, 6), (6, 10), (10, 15), (15, 25),
+                 (25, 10 ** 9))
+    steps = _settled_steps(gated, t_from, t_to)
+    n = len(steps)
+    if not n:
+        return [0.0] * len(edges), 0
+    return ([100.0 * sum(1 for d in steps if lo * 4 <= d < hi * 4) / n
+             for lo, hi in edges], n)
+
+
+def _settled_stream(gated, t_from=None, t_to=None):
+    """The settled-idle samples in q4, with None marking a break in the gate.
+
+    One walk of dips_cheap()'s gate and settle rule, shared by everything that
+    needs those samples, so there is one definition of "settled idle" and not
+    three that can drift.
+    """
+    trip = int(TRIP_RPM * 4)
+    base = None
+    idle_since = None
+    for t, rpm_q4, throttle, speed_mmh in gated:
+        if (t_from is not None and t < t_from) or (t_to is not None and t >= t_to):
+            continue
+        if speed_mmh > GATE_SPEED_MMH or throttle > GATE_THROTTLE or rpm_q4 == 0:
+            base, idle_since = None, None
+            yield None
+            continue
+        if idle_since is None:
+            idle_since = t
+        if base is None:
+            base = rpm_q4 << EWMA_SHIFT
+        baseline = base >> EWMA_SHIFT
+        below = baseline - rpm_q4
+        settled = (t - idle_since) >= SETTLE_S
+        if not settled and below >= trip:
+            idle_since = t
+        if settled:
+            yield rpm_q4
+        base += rpm_q4 - baseline
+
+
+def _settled_steps(gated, t_from=None, t_to=None):
+    """|step| in q4 units, once per change of the field, over settled idle.
+
+    The gate and the settle rule are dips_cheap()'s; roughness() walks the
+    same samples and test_idledips.py proves the two agree.
+    """
+    trip = int(TRIP_RPM * 4)
+    base = None
+    idle_since = None
+    prev_rpm = None
+    out = []
+    for t, rpm_q4, throttle, speed_mmh in gated:
+        if (t_from is not None and t < t_from) or (t_to is not None and t >= t_to):
+            continue
+        if speed_mmh > GATE_SPEED_MMH or throttle > GATE_THROTTLE or rpm_q4 == 0:
+            base, idle_since, prev_rpm = None, None, None
+            continue
+        if idle_since is None:
+            idle_since = t
+        if base is None:
+            base = rpm_q4 << EWMA_SHIFT
+        baseline = base >> EWMA_SHIFT
+        below = baseline - rpm_q4
+        settled = (t - idle_since) >= SETTLE_S
+        if not settled and below >= trip:
+            idle_since = t
+        if settled and prev_rpm is not None and rpm_q4 != prev_rpm:
+            out.append(abs(rpm_q4 - prev_rpm))
+        if prev_rpm is None or rpm_q4 != prev_rpm:
+            prev_rpm = rpm_q4
+        base += rpm_q4 - baseline
+    return out
+
+
+def rough_bands(gated, t_from=None, t_to=None, deadband_rpm=ROUGH_DEADBAND_RPM):
+    """What share of the dead-banded sum each size of step contributes.
+
+    This is the argument for grading rather than counting, in numbers: the
+    band that carries the discrimination is 10-20 rpm, and TRIP_RPM sits just
+    above it.
+    """
+    dead = deadband_rpm * 4
+    edges = ((3, 5), (5, 10), (10, 20), (20, 10 ** 9))
+    prev_rpm = None
+    base = None
+    idle_since = None
+    total = 0
+    parts = [0] * len(edges)
+    trip = int(TRIP_RPM * 4)
+    for t, rpm_q4, throttle, speed_mmh in gated:
+        if (t_from is not None and t < t_from) or (t_to is not None and t >= t_to):
+            continue
+        if speed_mmh > GATE_SPEED_MMH or throttle > GATE_THROTTLE or rpm_q4 == 0:
+            base, idle_since, prev_rpm = None, None, None
+            continue
+        if idle_since is None:
+            idle_since = t
+        if base is None:
+            base = rpm_q4 << EWMA_SHIFT
+        baseline = base >> EWMA_SHIFT
+        below = baseline - rpm_q4
+        settled = (t - idle_since) >= SETTLE_S
+        if not settled and below >= trip:
+            idle_since = t
+        if settled and prev_rpm is not None and rpm_q4 != prev_rpm:
+            d = abs(rpm_q4 - prev_rpm)
+            step = max(0, d - dead)
+            total += step
+            for i, (lo, hi) in enumerate(edges):
+                if lo * 4 <= d < hi * 4:
+                    parts[i] += step
+                    break
+        if prev_rpm is None or rpm_q4 != prev_rpm:
+            prev_rpm = rpm_q4
+        base += rpm_q4 - baseline
+    if not total:
+        return total, [0.0] * len(edges)
+    return total / 4.0, [100.0 * p / total for p in parts]
+
+
+def _last(seq, t):
+    vals = [v for tt, v in seq if tt <= t]
+    return vals[-1] if vals else float("nan")
+
+
+def report(path, thresholds, t_from, t_to, label=None, depths_too=False):
+    rpm, oil, clt, gated = series(path)
+    counts, span = [], 0.0
+    for thr in thresholds:
+        ev, span = dips(rpm, thr, t_from, t_to)
+        counts.append(ev)
+    cheap, idle_s = dips_cheap(gated, t_from, t_to)
+    seg = [
+        r
+        for t, r in rpm
+        if (t_from is None or t >= t_from) and (t_to is None or t < t_to)
+    ]
+    end = t_to if t_to is not None else rpm[-1][0]
+    cells = "  ".join(
+        "%4d (%5.1f/min)" % (len(ev), len(ev) * 60 / span if span else 0)
+        for ev in counts
+    )
+    cells += "  | %4d (%5.1f/min) in %5.1fs" % (
+        len(cheap), len(cheap) * 60 / idle_s if idle_s > 1 else 0.0, idle_s)
+    print(
+        "%-26s %6.1fs  %5.0f rpm  %s  oil %5.2f  clt %6.2f"
+        % (
+            label or os.path.basename(path),
+            span,
+            sum(seg) / len(seg) if seg else 0,
+            cells,
+            _last(oil, end),
+            _last(clt, end),
+        )
+    )
+    if depths_too:
+        for thr, ev in zip(thresholds, counts):
+            print("    >=%d rpm: %s" % (
+                thr, " ".join("%.1f" % d for d in
+                              sorted((d for _, d in ev), reverse=True))))
+    return counts
+
+
+#: The rough and the smooth recordings, as the contrast is quoted from them.
+#: Both rough logs are the engine BEFORE the injectors, plugs and leads; both
+#: smooth ones are the same engine, the same week, at 73 C. ⚠ So the contrast
+#: below is between temperature states of one engine and NOT between a sick
+#: engine and a well one -- no recording of a well one exists yet. What it
+#: establishes is the scale's 100 point; whether the index separates sick from
+#: well is still open: the post-repair idle was not healthy either.
+ROUGH_LOGS = ("09_idle_60s_z1.txt", "18_coldstart_z1.txt")
+SMOOTH_LOGS = ("11_idle_noac_z1.txt", "12_idle_ac_z1.txt")
+
+
+def _window(path, t_from, t_to):
+    for name, lo, hi in TABLE:
+        if os.path.basename(path) == name:
+            return (lo if t_from is None else t_from,
+                    hi if t_to is None else t_to)
+    return t_from, t_to
+
+
+def _cylinders_main(paths, args):
+    print("Power at a frequency against the MEDIAN of its neighbouring bins.")
+    print("f=0.25 is period 4 = one cylinder; f=0.50 is period 2 = two opposite")
+    print("ones. 0.20 and 0.30 are controls: nothing should be there.\n")
+    print("%-26s %6s %8s %8s %8s %8s" % (
+        "log", "blocks", "f=0.25", "f=0.50", "f=0.20", "f=0.30"))
+    for path in paths:
+        lo, hi = _window(path, args.t_from, args.t_to)
+        runs = cylinder_runs(series(path)[3], lo, hi)
+        r25, n = period_power(runs, 0.25)
+        if r25 is None:
+            print("%-26s %6d  -- too little settled idle to test --"
+                  % (os.path.basename(path), n))
+            continue
+        print("%-26s %6d %7.1fx %7.1fx %7.1fx %7.1fx" % (
+            os.path.basename(path), n, r25,
+            period_power(runs, 0.50)[0],
+            period_power(runs, 0.20)[0],
+            period_power(runs, 0.30)[0]))
+
+    print("\nThe four phase slots of each long run, in rpm about its own mean.")
+    print("⚠ One slot is one cylinder, but WHICH is unknowable and it differs")
+    print("between runs -- a shape, never a name.\n")
+    print("%-26s %7s  %-30s %8s %9s" % (
+        "log", "windows", "slots (rpm)", "spread", "sd_true"))
+    print("⚠ 'spread' is biased upward by noise and is NOT comparable between")
+    print("  recordings; 'sd_true' has that subtracted and is the one to use.\n")
+    summary = {}
+    for path in paths:
+        lo, hi = _window(path, args.t_from, args.t_to)
+        runs = sorted(cylinder_runs(series(path)[3], lo, hi),
+                      key=len, reverse=True)
+        for i, r in enumerate(runs):
+            got = slot_means(r)
+            if got is None or got[3] < 80:
+                continue
+            means, spread, se, n, sd_true = got
+            summary.setdefault(os.path.basename(path), []).append(sd_true)
+            if i < 3:
+                print("%-26s %7d  %-30s %6.2f %8.2f" % (
+                    os.path.basename(path), n,
+                    " ".join("%+6.2f" % v for v in means), spread, sd_true))
+    if summary:
+        print("\n%-26s %7s %9s   %s" % ("log", "runs", "mean sd_true", "range"))
+        for name, v in summary.items():
+            print("%-26s %7d %9.2f rpm   %.2f - %.2f" % (
+                name, len(v), statistics.mean(v), min(v), max(v)))
+    return 0
+
+
+def _roughness_main(paths, args):
+    if args.deadbands:
+        print("deadband   rough %-18s smooth %-17s contrast"
+              % ("(" + ", ".join(n[:2] for n in ROUGH_LOGS) + ")",
+                 "(" + ", ".join(n[:2] for n in SMOOTH_LOGS) + ")"))
+        cache = {n: series(os.path.join(FIXTURES, n))[3]
+                 for n in ROUGH_LOGS + SMOOTH_LOGS}
+        for k in (0, 1, 2, 3, 5, 8):
+            def mean_of(names):
+                vals = []
+                for n in names:
+                    lo, hi = _window(n, None, None)
+                    vals.append(roughness(cache[n], lo, hi, deadband_rpm=k)[0])
+                return sum(vals) / len(vals)
+            r, c = mean_of(ROUGH_LOGS), mean_of(SMOOTH_LOGS)
+            print("  %2d rpm      %7.3f rpm              %7.3f rpm          %5.2fx"
+                  % (k, r, c, (r / c) if c else 0.0))
+        return 0
+
+    if args.hist:
+        # What the grade is a summary OF. --bands says where the SUM comes
+        # from; this says how often each size of step happens at all, which
+        # is the shape a reader can actually picture. The rough pair and the
+        # smooth pair each agree with themselves and differ from each other
+        # in the 6-15 rpm columns -- everything else is much the same.
+        edges = ((0, 2), (2, 4), (4, 6), (6, 10), (10, 15), (15, 25),
+                 (25, 10 ** 9))
+        print("%-26s %7s  %s" % ("log", "events",
+              "  ".join("%5s" % ("%d-%d" % e if e[1] < 10 ** 9 else ">%d" % e[0])
+                        for e in edges)))
+        for path in paths:
+            lo, hi = _window(path, args.t_from, args.t_to)
+            hist, n = step_hist(series(path)[3], lo, hi, edges)
+            if n < 50:
+                continue
+            print("%-26s %7d  %s" % (os.path.basename(path), n,
+                  "  ".join("%4.1f%%" % h for h in hist)))
+        return 0
+
+    if args.bands:
+        print("%-26s %9s   %s" % ("log", "sum", "share of it by size of step"))
+        print("%-26s %9s   %7s %7s %7s %7s"
+              % ("", "", "3-5", "5-10", "10-20", ">=20"))
+        for path in paths:
+            lo, hi = _window(path, args.t_from, args.t_to)
+            total, parts = rough_bands(series(path)[3], lo, hi)
+            print("%-26s %7.0f rpm   %6.1f%% %6.1f%% %6.1f%% %6.1f%%"
+                  % (os.path.basename(path), total, *parts))
+        return 0
+
+    print("%-26s %8s %7s %8s %7s %6s  %s"
+          % ("log", "idle", "events", "mean", "byte", "index", "oil / clt"))
+    for path in paths:
+        lo, hi = _window(path, args.t_from, args.t_to)
+        rpm, oil, clt, gated = series(path)
+        spans = [(lo, hi)]
+        if args.windows:
+            t0 = gated[0][0] if gated else 0.0
+            start = lo if lo is not None else t0
+            end = hi if hi is not None else (gated[-1][0] if gated else 0.0)
+            spans = [(w, min(w + args.windows, end))
+                     for w in _frange(start, end, args.windows)]
+        for a, b in spans:
+            mean_rpm, counts, n, idle_s = roughness(gated, a, b)
+            if n < 50:
+                continue
+            print("%-26s %7.1fs %7d %6.3f rpm %7d %6d  oil %5.1f  clt %5.1f"
+                  % (os.path.basename(path) if len(spans) == 1
+                     else "  %.0f-%.0f s" % (a, b),
+                     idle_s, n, mean_rpm, counts, idle_index(counts),
+                     _last(oil, b if b is not None else 1e9),
+                     _last(clt, b if b is not None else 1e9)))
+    return 0
+
+
+def _frange(start, end, step):
+    t = start
+    while t < end:
+        yield t
+        t += step
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("files", nargs="*", help="logs to read (default: the table)")
+    ap.add_argument("--thresholds", default="20,15", help="rpm, comma separated")
+    ap.add_argument("--from", dest="t_from", type=float, default=None)
+    ap.add_argument("--to", dest="t_to", type=float, default=None)
+    ap.add_argument("--depths", action="store_true",
+                    help="print the depth of every dip instead of counting them")
+    ap.add_argument("--segments", action="store_true",
+                    help="print how often 0x280's engine-speed field changes")
+    ap.add_argument("--degrees", action="store_true",
+                    help="...and the same gaps as crank angle, which is sharper")
+    ap.add_argument("--roughness", action="store_true",
+                    help="grade the idle instead of counting events")
+    ap.add_argument("--bands", action="store_true",
+                    help="with --roughness: where the sum comes from, by step size")
+    ap.add_argument("--deadbands", action="store_true",
+                    help="with --roughness: the contrast against the deadband")
+    ap.add_argument("--cylinders", action="store_true",
+                    help="look for per-cylinder structure: period 4 = one, 2 = two")
+    ap.add_argument("--hist", action="store_true",
+                    help="with --roughness: how often each size of step happens")
+    ap.add_argument("--windows", type=float, default=None, metavar="S",
+                    help="with --roughness: split each log into windows of S seconds")
+    args = ap.parse_args(argv)
+
+    paths = args.files or [os.path.join(FIXTURES, n) for n, _, _ in TABLE]
+
+    if args.degrees:
+        print("%-26s %11s %6s %10s %11s" % (
+            "log", "rpm band", "n", "update", "crank angle"))
+        for path in paths:
+            for lo, hi, n, gap, deg in segment_degrees(series(path)[0]):
+                print("%-26s %5d-%-5d %6d %8.1f ms %8.0f deg" % (
+                    os.path.basename(path), lo, hi, n, gap * 1000, deg))
+        return 0
+
+    if args.segments:
+        print("%-26s %11s %6s %10s %10s" % (
+            "log", "rpm band", "n", "update", "one firing"))
+        for path in paths:
+            for lo, hi, n, gap, firing in segments(series(path)[0]):
+                print("%-26s %5d-%-5d %6d %8.1f ms %7.1f ms" % (
+                    os.path.basename(path), lo, hi, n, gap * 1000, firing * 1000))
+        return 0
+
+    if args.cylinders:
+        return _cylinders_main(paths, args)
+
+    if args.roughness:
+        return _roughness_main(paths, args)
+
+    thresholds = [int(x) for x in args.thresholds.split(",")]
+    header = "  ".join("%15s" % ("dips >=%d rpm" % t) for t in thresholds)
+    print("%-26s %7s  %9s  %s  | %s"
+          % ("log", "span", "mean", header, "cheap detector, over settled idle"))
+
+    if args.files:
+        for path in args.files:
+            report(path, thresholds, args.t_from, args.t_to, depths_too=args.depths)
+    else:
+        for name, lo, hi in TABLE:
+            report(os.path.join(FIXTURES, name), thresholds, lo, hi,
+                   depths_too=args.depths)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
