@@ -45,12 +45,9 @@ only with a checkout of canfuel at `../canfuel`** (or where `CANFUEL` points).
 **The unfiltered captures** recorded before 17/12/2026 are in canfuel's
 release `raw-captures` until `tools/move_raw_captures.py` has been run on
 the laptop (it moves each to this repository's release and proves it by
-SHA-256; the script is deleted after). **This repository's release
-`raw-captures` may not exist yet** — a cloud session cannot create one: a
-laptop session that uploads a capture creates it first (`gh release create
-raw-captures --title "Raw CAN captures" --notes "Unfiltered CAN captures,
-gzip"`) or runs the script, which does. Whoever finds both done removes
-this paragraph.
+SHA-256; the script is deleted after, and this paragraph with it). This
+repository's own release `raw-captures` exists (created 17/12/2026 from the
+laptop); new captures go there.
 
 `docs/audit/` and `.claude/settings.json` (which denies Claude's edits
 under `docs/audit/` and allows the artifact tools the owner's page needs)
