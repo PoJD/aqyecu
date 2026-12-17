@@ -583,6 +583,29 @@ RECIPES["fuel34b-adv8-swing6-throttle-gate-wot2"] = dict(
            **WOT2_CELLS})
 
 
+# The whole range by cell (the owner, 17/12 night, third word: "no
+# knock anywhere", and the image written before the drive home;
+# plan.md Part 2, *`wot3`*). `gate`'s 020 by cell
+# (tools/knockscan.py --cells): at full throttle 1.0 knock a 10 s on
+# the row at 5,000 rpm's stretch (4,800-5,300 rpm, five in 50 s on
+# three fields), 0.3 on the row at 5,600's, none on 4,600's, 4.4 from
+# 5,900 rpm; one knock in 13 minutes under load below 4,800 rpm. So
+# wot2's cap at the top, and the row at 5,000 rpm two steps back by
+# the rule for the rows (over 0.6 a 10 s): +2 +4 +4 +2 on load
+# 120-150 becomes 0 +2 +2 0. The rows at 4,600 and 5,600 rpm stay.
+WOT3_STEPS = dict(WOT2_STEPS)
+WOT3_STEPS[5000] = ((130, 140), (60, 58), (2, 2))
+WOT3_CELLS = {
+    SPARK_MAP_DATA + 16 * SPARK_MAP_RPM.index(rpm) + SPARK_MAP_LOAD.index(load):
+        (old, old + step)
+    for rpm, (loads, olds, steps) in WOT3_STEPS.items()
+    for load, old, step in zip(loads, olds, steps)}
+RECIPES["fuel34b-adv8-swing6-throttle-gate-wot3"] = dict(
+    RECIPES["fuel34b-adv8-swing6-throttle-gate"],
+    cells={**RECIPES["fuel34b-adv8-swing6-throttle-gate"]["cells"],
+           **WOT3_CELLS})
+
+
 def shaped(orig, name):
     """A shaped image by RECIPES[name]; returns (image, changes).
 

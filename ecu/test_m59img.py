@@ -578,6 +578,38 @@ class Shaped(unittest.TestCase):
             new = [left] + [o + s for o, s in zip(olds, steps)] + [right]
             self.assertEqual(new, sorted(new, reverse=True), rpm)
 
+    def test_wot3_takes_two_steps_back_at_5000_rpm_and_keeps_wot2s_top(self):
+        # plan.md Part 2, *`wot3`*: wot2, and the row at 5,000 rpm at
+        # 0 +2 +2 0 on load 120-150 where `-wot` has +2 +4 +4 +2
+        d = m59img.SPARK_MAP_DATA
+        kept = "fuel34b-adv8-swing6-throttle-gate"
+        wot2, _ = m59img.shaped(self.orig, kept + "-wot2")
+        img, _ = m59img.shaped(self.orig, kept + "-wot3")
+        differ = [a for a in range(len(img)) if img[a] != wot2[a]
+                  and not m59img.BALANCE[0] <= a < m59img.BALANCE[1]]
+        row = d + 16 * 12
+        self.assertEqual(differ, [row + 10, row + 11, row + 12, row + 13])
+        self.assertEqual([img[row + c] - self.orig[row + c]
+                          for c in (10, 11, 12, 13)], [0, 2, 2, 0])
+        self.assertEqual([wot2[row + c] - img[row + c]
+                          for c in (10, 11, 12, 13)], [2, 2, 2, 2])
+        self.sums_kept(img)
+        self.assertEqual(
+            m59img.verify(self.orig, img, 0, recipe=kept + "-wot3"), [])
+        self.assertTrue(
+            m59img.verify(self.orig, wot2, 0, recipe=kept + "-wot3"))
+
+    def test_wot3_keeps_each_row_falling_with_load(self):
+        beside = {4600: (65, 56), 5600: (69, 56),
+                  6200: (78, 68), 6520: (81, 68)}
+        for rpm, (loads, olds, steps) in m59img.WOT3_STEPS.items():
+            if rpm == 5000:        # load 110 .. 160, the original's beside
+                new = [66, 63] + [o + s for o, s in zip(olds, steps)] + [57, 55]
+            else:
+                left, right = beside[rpm]
+                new = [left] + [o + s for o, s in zip(olds, steps)] + [right]
+            self.assertEqual(new, sorted(new, reverse=True), rpm)
+
     def test_wot_keeps_each_row_falling_with_load(self):
         # more load never asks for more spark: each row's new cells
         # between the original's cells either side of them (read off the
