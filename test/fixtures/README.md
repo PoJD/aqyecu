@@ -11,6 +11,13 @@ corpus-wide tests need not parse every fixture on every run. A new fixture
 is added to it with `python tools/fixturesummary.py --write`; CI reads every
 fixture again and refuses a summary that no longer matches.
 
+The corpus has lived in this repository since 17/12/2026; before that it
+was `github.com/PoJD/canfuel`'s, which keeps copies of a frozen set for the
+firmware's tests (`01`–`20`, `24`, `31`, `35`, `50`, `54`, `59`, `idle.txt`).
+The tools named `tools/canlog.py`, `tools/replay.py`, `tools/idledips.py`,
+`tools/usbtin_capture.py` and `tools/fixturesummary.py` are canfuel's, read
+from its checkout (`tools/sibling.py`); `docs/firmware/…` is canfuel's too.
+
 ## ⚠ Read this before using any timestamp
 
 **Only the `_z1` logs have trustworthy time.** They were recorded

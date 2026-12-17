@@ -10,21 +10,53 @@ recordings (`test/fixtures/`) and the independent auditor's reviews
 The **converter firmware** that puts consumption, torque and the idle figures
 on the display is the sibling repository `github.com/PoJD/canfuel`; this
 repository was split out of it on 17/12/2026 so that canfuel holds only the
-firmware. **Anything here that names `docs/firmware/…`, `src/…`, `mplab/…` or
-`test/*.c` means that path in `canfuel`.** The two may refer to each other
+firmware. **Anything here that names `docs/firmware/…`, `src/…`, `mplab/…`,
+`test/*.c` or a tool that is not in `tools/` here (`b7scan.py`,
+`busload.py`, `bench_test.py`, `flash.py`, `checkdocs.py` …) means that path
+in `canfuel`.** The two may refer to each other
 freely. History before the split is canfuel's (`git log` there, up to
 `9eff23b`).
 
-⚠ **The split is in progress** (first pass 17/12/2026: everything was copied
-as it stood, so that a drive could be flashed and recorded from here). Until
-the second pass is finished: `tools/` still carries the firmware's own tools
-(`replay.py`, `checkdocs.py`, `cycles.py`, `flash.py` …) — they are canfuel's
-and are not maintained here; the unfiltered captures before 17/12/2026 are
-still in canfuel's release `raw-captures`. **This repository's own release
-`raw-captures` may not exist yet** (a cloud session cannot create one): the
-first laptop session that uploads a capture creates it first —
-`gh release create raw-captures --title "Raw CAN captures" --notes
-"Unfiltered CAN captures, gzip"` — and removes this sentence.
+## The sibling checkout — canfuel beside this repository, always pulled
+
+**The tools this repository shares with the firmware exist once, in canfuel**
+(*the maintainer*, 17/12/2026): `canlog.py`, `idledips.py`, `replay.py`,
+`torquesim.py`, `usbtin_capture.py`, `coastscan.py`, `fixturesummary.py` and
+`fixturecache.py`. Each has a two-line file of its name in `tools/` here that
+becomes canfuel's module (`tools/sibling.py` says how), so `import canlog`
+and `python tools/canlog.py --states FILE` work as they always did — **but
+only with a checkout of canfuel at `../canfuel`** (or where `CANFUEL` points).
+
+- **Every session starts by bringing canfuel to its `main`**, before any
+  tool is run, on the laptop and in the cloud alike:
+  `git -C ../canfuel pull --ff-only` (no checkout yet: `git clone
+  https://github.com/PoJD/canfuel ../canfuel`; a cloud session attaches the
+  repository first). Then this repository to its own `main`.
+- **A shared tool is changed in canfuel, never here**, by canfuel's rules
+  (its `CLAUDE.md`, its tests, its CI), and pushed there before the change
+  here that needs it. The two-line files are never edited.
+- `tools/test_canlog.py`, `test_coastscan.py` and `test_fixturesummary.py`
+  run canfuel's modules over **this** corpus (`sibling.py` points their
+  `FIXTURES` here); canfuel keeps reduced copies over the frozen set of
+  captures it kept. `tools/test_idledips_cylscan.py` holds canfuel's
+  cylinder oracle against `cylscan.py`.
+- CI checks both repositories out side by side and takes canfuel's `main`.
+
+**The unfiltered captures** recorded before 17/12/2026 are in canfuel's
+release `raw-captures` until `tools/move_raw_captures.py` has been run on
+the laptop (it moves each to this repository's release and proves it by
+SHA-256; the script is deleted after). **This repository's release
+`raw-captures` may not exist yet** — a cloud session cannot create one: a
+laptop session that uploads a capture creates it first (`gh release create
+raw-captures --title "Raw CAN captures" --notes "Unfiltered CAN captures,
+gzip"`) or runs the script, which does. Whoever finds both done removes
+this paragraph.
+
+`docs/audit/` and `.claude/settings.json` (which denies Claude's edits
+under `docs/audit/` and allows the artifact tools the owner's page needs)
+**are copied from canfuel by the maintainer**, not by Claude: the auditor's
+directory is not Claude's to create. Until they are here, the reviews are
+read in canfuel, `docs/audit/engine-health/`.
 
 ---
 
@@ -76,7 +108,11 @@ agree beats a tidy log.
 ```
 cd tools && for t in test_*.py; do echo "$t: $(python3 -m unittest ${t%.py} 2>&1 | tail -1)"; done
 cd ecu   && python -m unittest discover -p "test_*.py"
+python tools/fixturesummary.py --check      # every fixture against summary.json
 ```
+
+The firmware's own gates (the C suite, `replay.py --host-build`,
+`checkdocs.py`, XC8) are canfuel's and run there.
 
 - **In a cloud container, never run the Python suite in one process**:
   `unittest discover` over `tools/` was killed for memory (exit 137,
@@ -256,6 +292,8 @@ itself is not finished.
   (`git show 7c69883:docs/engine-health.md`); nothing cites it.
 
 ### Sessions at the car — who runs what
+
+**Bring canfuel to its `main` first** (*The sibling checkout*): the recorder and the minute table are read from it.
 
 **Find out where you are running first.** The maintainer's Windows laptop has
 VCDS and the USBtin; a cloud container has neither, and then he is usually on
@@ -469,5 +507,4 @@ python tools/altfactor.py LOG... [--image original.bin]   # the ECU's cap on the
 python tools/vcds_log.py --faults FILE
 python tools/injscope.py cal --volts V | capture --label X --out-dir D | read FILE...   # the LHT00SU1 under sigrok (6r), Windows
 python tools/torquesim.py FILE --start S --out X.html   # 0x601's Torque, Power and Pedal, the old gate against the rule's tuning model, a page to play; --summary, every knob an option
-python tools/flash.py --mode loopback | --preserve-eeprom | --identify | --dry-run
 ```

@@ -1,0 +1,49 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  tools:
+    name: tools and the corpus (Python)
+    runs-on: ubuntu-latest
+    steps:
+      # Two checkouts side by side, as on the desk: tools/sibling.py reads the
+      # tools this repository shares with the converter firmware (canlog.py,
+      # idledips.py, replay.py ...) from ../canfuel. Its main is taken, not a
+      # pinned commit, so a change there that breaks a tool here shows on the
+      # next push or on a manual run of this workflow.
+      - uses: actions/checkout@v4
+        with:
+          path: aqyecu
+
+      - uses: actions/checkout@v4
+        with:
+          repository: PoJD/canfuel
+          path: canfuel
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      # CANFUEL_FULL_CORPUS=1: every fixture is read again and must give the
+      # facts test/fixtures/summary.json stores (fixturesummary.py). Locally
+      # the corpus-wide tests read only new or changed fixtures.
+      - name: tests for the tools
+        working-directory: aqyecu/tools
+        env:
+          CANFUEL_FULL_CORPUS: '1'
+        run: python -m unittest discover -p 'test_*.py' -v
+
+      - name: tests for the engine ECU's image tools (ecu/)
+        working-directory: aqyecu/ecu
+        run: python -m unittest discover -p 'test_*.py' -v
+
+      - name: summary of every fixture
+        working-directory: aqyecu
+        run: |
+          for f in test/fixtures/*.txt; do
+            python tools/canlog.py "$f" | head -5
+          done
