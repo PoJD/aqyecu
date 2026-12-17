@@ -164,6 +164,7 @@ RULE_AGAIN = frozenset()
 #: such entries, one a run (`named_202()` reads either form).
 #: `85`: one minute at 01:18:39, seven minutes after the cut of 4.
 #: `86`: two minutes in each of its two warm stops, 12:17:18 and 13:00:35.
+#: `87`: two minutes at 17:48:54, a minute into the five-minute stop.
 NAMED_202 = {
     "85_image_z1.txt": (4379.339, 2, -0.48, -0.20,
                         "vcds-image-wheel-202-203-204.csv"),
@@ -171,6 +172,8 @@ NAMED_202 = {
                         "vcds-gate-stop-202-203-204.csv"),
                        (6254.2, 4, -0.45, -0.18,
                         "vcds-gate-work-202-203-204.csv")),
+    "87_wot3_z1.txt": (3897.46, 4, -0.47, -0.23,
+                       "vcds-wot3-202-203-204.csv"),
 }
 
 

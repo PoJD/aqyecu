@@ -26,7 +26,7 @@ row here says where it went. Marks as in `open.md`: *owner*, *general*
 
 ---
 
-## Where it stands — 17 December 2026
+## Where it stands — 17 December 2026, evening
 
 *Condensed 9/12/2026 at the owner's request: the dated paragraphs of
 1/12–8/12 are folded into what they showed; each reading stays in *The
@@ -192,6 +192,17 @@ factory's part-load factor from 1 (about 1.5–3 % of 1's fuel above
 the idle's rows), at most about 0.8 points of the four's — not the
 4.7 points the cell rose. One drive; watched. No cause moved: the
 ranking is unchanged.
+
+**17/12 evening, `wot3`** (`87`, the same fuel and gate, only the
+spark's top and its row at 5,000 rpm moved; *The readings*): **−4.7 /
++6.3** after about 70 minutes from the reset with only five minutes at
+a warm stop — the idle cell where `85` and `86` ended, the part-load
+cell high again on a drive with nineteen pulls. **032 read 0.0 / 0.0
+before the write**, where `86` had ended at −5.5 / +8.6 and nothing
+had been written: the black cable had been in with the ignition on and
+the ECU in boot mode (*reasoned*, not proven: that start cleared it);
+the read before a write now comes before the cable goes in. No cause
+moved: the ranking is unchanged.
 
 **Ranked** (*The causes, ranked*; **agreed with the owner, 28/11**,
 unchanged since):
@@ -438,6 +449,7 @@ date; the files `test/fixtures/vcds/vcds-*-032*.csv`):
 | 16/12 night | **0.0 / 0.0** (21:03, before `alt2`'s start, the engine off; the owner's clear after `alt1`) **→ −4.7 / +7.0** (21:27, at the end of `alt2`, 2,160–2,360 rpm) **→ −7.0 / +7.0** (23:03, before `alt3`'s start, the engine off) **→ −7.8 / +7.0** (23:34:51, driving, 2,550 rpm) | **`alt2` and `alt3`, `fuel134-adv8.bin`, nothing changed** (`83`, `84`): there and back, about half an hour each, no warm stop and no cut; `alt3` opened with a 10-minute standing idle on part-warm oil (to 69 °C, coolant 92 °C); seven pulls by the bus' count in each, **the meter high** (b7 186). 055's learnt air −1.26 g/s through `alt2`, −1.26 → −1.49 g/s through `alt3`. **006.4 −23.4 → −26.6 % (`alt2`), −26.6 → −18.8 % (`alt3`)**. The cell's step from −4.7 to −7.0 lies between `alt2`'s last reading and `alt3`'s first; no sample between them dates it (A010.5) |
 | 17/12 night | reset (the write of `fuel134-adv8-swing6-throttle.bin`, 16/12 before midnight) **0.0 / 0.0** (00:07, before the start) **→ −4.7 / +3.9** (01:13:30, the warm idle after the stop and the cut of 4, intake air 51 °C) **→ −5.5 / +3.9** (01:56:43, driving, at "konec") | **`image`, `fuel134-adv8-swing6-throttle.bin`** (`85`): the lambda gains at 6 / 20 and the throttle model fitted to the body; the pulls (the meter high on all, b7 192), a 47-minute warm stop, the cut of 4, a last stop with every load on for five minutes. 055's learnt air −1.14 g/s at the stop's end, −0.88 at the end. **006.4 −10.2 → −1.6 %**. **The part-load cell at +3.9 where `alt1`–`alt3` ended at +7.0 to +8.6**: before the fit the load stood on the ECU's cap at 35–50° of throttle with the loop closed (37 % of such samples on `alt2`, the controller adding 1.9 % there) and the cell learnt the controller's make-up; on `85` no such sample stands on the cap and the controller's mean is within ±1.2 % in every band of throttle (`ecu/README.md`, *Full throttle on the fitted model*). `81`'s +3.9 was a reset's first drive with few capped samples (9 %) |
 | 17/12 | reset (the write of `fuel34b-adv8-swing6-throttle-gate-wot.bin`, 11:01) **0.0 / 0.0** (11:20, the engine running before the drive) **→ −5.5 / +8.6** (13:29:56, the stop at work, the engine idling, intake air 54 °C) | **`gate`, `fuel34b-adv8-swing6-throttle-gate-wot.bin`** (`86`): the factor on 3 and 4 alone at 134 (the sum 524), the gate at 26, the spark's corner; the crank wheel relearnt, sixteen pulls (all high), a 32-minute warm stop, the drive to work and a 32-minute stop there; the engine cover refitted with the dipstick out for a minute or so about 22 minutes before the reading. 055 −0.02 / −1.31 g/s. **006.4 −1.6 %** at the end. The idle cell as `85`'s; the part-load cell at the top of its range |
+| 17/12 evening | **−5.5 / +8.6** (`86`'s end, 13:29:56) → **0.0 / 0.0** (16:22, before the write of `fuel34b-adv8-swing6-throttle-gate-wot3.bin` — **after the black cable had been in with the ignition on, the ECU in boot mode**; no write had been made yet) → reset (the write, about 16:30–16:40) **→ −4.7 / +6.3** (17:51:55–17:52:16, the end of a five-minute stop, the engine idling) | **`wot3`, `fuel34b-adv8-swing6-throttle-gate-wot3.bin`** (`87`): `gate`'s fuel and gate, the spark's top capped at 29° and its row at 5,000 rpm two steps back; the crank wheel relearnt, nineteen pulls by the bus' count (all high, b7 193), **a five-minute stop only** (*the owner*: no time), oil 98 °C. 055 −0.15 / −1.14 g/s. **006.4 −10.2 % before, −1.6 % at the end**, as on `85`. **The zero before the write is not a reset by the write**: *reasoned*, the boot-mode start on the black cable cleared it (not proven); from now on the reading before a write comes before the cable goes in. The idle cell within its range, the part-load cell high again (+6.3) |
 
 ## What the data say
 

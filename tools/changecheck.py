@@ -294,6 +294,14 @@ LOGS = {
     # end, the engine idling (read with --until: the owner refitted the
     # engine cover, the dipstick out, from about 6,640 s)
     "86": ("gate-",),
+    # wot3: fuel34b-adv8-swing6-throttle-gate-wot3.bin (gate-wot's top
+    # capped at 29 deg, the row at 5,000 rpm two steps back) over
+    # gate-wot.bin, the adaptations reset by the flash; 032 055 006
+    # before (in boot mode), 014 003 204 through the crank wheel's
+    # relearning, 020 003 006 through the pulls, 014 003 020 on to the
+    # stop; a five-minute stop (no time for 25), 202 203 204 in it, 032
+    # 055 006 at its end
+    "87": ("wot3-",),
 }
 #: Captures whose warm stop 014 could not count on: the write had forgotten
 #: the crank wheel's adaptation and the drive before the stop had not

@@ -110,7 +110,7 @@ other, and a third that is not the engine at all**. Of a typical warm
    3 gives less than the others at every warm idle since at least
    August: a floor of about −6 to −9 % of a stroke that swells over
    minutes to −20 to −28 % and falls back. Its weak strokes are **the
-   misfires group 014 counts** — 80 % of them are 3's over the last 30 days (to 16/12, `55`–`82`: 3 80, 4 9, 1 4, 2 7 %; `66` none, the reset's; `changecheck.py share014`; the fuel factor's `76` and `78`, 3 fed, are not in it — nothing names their stops, and by the crank wheel's pair their rises went to pair 1/4). This is list B
+   misfires group 014 counts** — 79 % of them are 3's over the last 30 days (to 17/12, `55`–`87`: 3 79, 4 9, 1 4, 2 7 %; `66` none, the reset's; `changecheck.py share014`; the fuel factor's `76` and `78`, 3 fed, are not in it — nothing names their stops, and by the crank wheel's pair their rises went to pair 1/4). This is list B
    in `open.md`; fixed, the grade would drop to roughly 38–46
    (*reasoned*).
 3. **A — the common part, about 38.** A small unevenness on all four
@@ -3982,3 +3982,47 @@ model*; `lambda-adaptation.md`.
 
 Read in `open.md` S1, *`gate` read*, S3, S4, S8, H23; `plan.md` Part
 2, *`fuel34b`*, *The spark at the top*.
+
+## 17 December 2026, evening — `wot3`, the first drive on `fuel34b-adv8-swing6-throttle-gate-wot3.bin`
+
+- **Repairs:** **`fuel34b-adv8-swing6-throttle-gate-wot3.bin` written
+  over `fuel34b-adv8-swing6-throttle-gate-wot.bin`** (about
+  16:30–16:40, the black cable, `--slow` after two slow-init failures,
+  the default ecuflash; SHA-256 `69cc4028…8707`, the checksum matched):
+  the spark map's rows at 6,200 and 6,520 rpm capped at 29.0° on load
+  110–140, its row at 5,000 rpm two steps back on load 130 and 140; the
+  fuel, the gate, the swing and the throttle model as before. Every
+  adaptation reset. The no-communication codes cleared and 098 by the
+  owner.
+- **Tests:** the laptop session, the MFD out (`87`; 16:44–17:52). 032
+  055 006 before the write (0 / 0: the ECU had been in boot mode on
+  the cable); **014 003 204** through the crank wheel's relearning
+  (204.1 `00010000` at about 16:50:30); **020 003 006** through the
+  pulls (oil 90 °C at 17:00; the queue, then the motorway) and **014
+  003 020** on; nineteen pulls by the bus' count; **a five-minute stop**
+  (*the owner*: no time for 25), **202 203 204** for two minutes in it;
+  032 055 006 and the fault memory at the end. No injector unplugged.
+- **Changes after:**
+  - *measured:* **020 at full throttle: one knock in 212 s** — field 2
+    at 5,860 rpm (3.0 °CA); **none from 5,900 rpm in 31 s over eight
+    pulls** (`gate` 4.4 a 10 s), none at 4,800–5,300 rpm in 38 s (1.0),
+    0.2 a 10 s at 5,300–5,900 (0.3), none under 4,800; two knocks
+    under load below 4,800 rpm in 52 minutes. **003.4 at full throttle
+    flat from 6,200 rpm, at 30.75°** — 1.75° over the map's 29.0 by
+    `ecu/README.md`'s rule (*not known* why); 21.2 / 24.3 / 27.6 /
+    30.3° by band from 4,500 rpm (`gate` 22.8 / 24.9 / 28.2 / 33.0).
+    The intake air 9–32 °C. The stop, named by 202: **1 −1.9, 3 −0.8,
+    4 +0.9, 2 +1.8 %**; the grade 50, the common part 3.09 rpm rms;
+    014's one rise there on 4. The lamp only at the bulb check, no
+    fault stored. 032 **0 / 0 → −4.7 / +6.3**; 006.4 −10.2 → −1.6 %.
+    The oil 109 °C at most through the pulls (`86` 108; 104–111 on
+    every drive with pulls since 21/10). The cranking 768 ms.
+  - *felt:* the pull cleaner, a hair less power about 5,500 rpm, the
+    same above; the sound above 6,000 rpm hard to tell at speed, no
+    answer pull by pull; the oil seemed to him to stay cooler.
+  - *not known:* why 003.4 reads 1.75° over the cap at the top; whether
+    the quiet holds in air of 20 °C (the intake air was 9 °C at the
+    top's pulls); the warm stop of 25 minutes on this image.
+
+Read in `open.md` S1, S4, S8; `plan.md` Part 2, *The spark at the
+top*, *`wot3` read*.

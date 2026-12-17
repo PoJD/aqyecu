@@ -19,34 +19,15 @@ The plan as it stood before that, every item with its full steps:
 
 # Part 1 — what to do
 
-## Next — `fuel34b…gate-wot3` written before the drive home, then the drive home by the protocol
+## Next — `wot3` stays; its warm stop of 25 minutes on a captured drive
 
-`fuel34b-adv8-swing6-throttle-gate-wot3` (built 17/12 night, SHA-256
-`69cc4028…8707`): the top capped at 29°, the row at 5,000 rpm two
-steps back, the rest as the image in the ECU.
-1. **Before the write: 032 055 006 for 20 s and the fault memory.**
-2. **The write on the laptop with `--slow`**, `--recipe
-   fuel34b-adv8-swing6-throttle-gate-wot3`, the black cable; the
-   cable out, the ignition off a minute; 098 by hand.
-3. **The capture from before the ignition. On the way out VCDS 014
-   003 204** and **the crank wheel relearned**: in 4th or 5th from
-   about 2,700 to under 1,500 rpm, no pedal, no clutch, no brake, a
-   few times — **until 204.1 shows a 1 as its fifth digit from the
-   right** (`xxx1xxxx`; the session says when).
-4. **From then to the end of the warm stop the engine is not switched
-   off.** VCDS **020 003 006**; **six full-throttle pulls in 3rd**,
-   the oil at 90 °C or over, where it is safe: **the first three from
-   about 1,500 rpm, lifted at about 5,800; the last three from about
-   3,000 rpm, carried to about 6,300**. After each of the last three
-   he says whether the sound above 6,000 rpm was there. **A pull that
-   sounds clearly worse than on the drive to work is lifted, and none
-   is carried past 5,800 rpm after it.**
-5. Then VCDS **014 003 020**; **the warm stop of 25 minutes**, then
-   **202 203 204 for two minutes** — the engine left idling and
+`fuel34b-adv8-swing6-throttle-gate-wot3` stays in the ECU.
+1. **The next captured drive by the protocol** (below), VCDS **014
+   003 020** throughout: the pulls, **the warm stop of 25 minutes**,
+   then **202 203 204 for two minutes** — the engine left idling and
    nothing touched from the stop's first minute to the end of those
    two. No injector is unplugged.
-6. 032 055 006 for 20 s and the fault memory at the end.
-7. **020 with the pulls once more on the first captured drive at
+2. **020 with the pulls once more on the first captured drive at
    about 20 °C outside or over.**
 
 ## Every captured drive with a warm stop from now on — 202 in place of the cut
@@ -61,8 +42,7 @@ steps back, the rest as the image in the ECU.
 
 ## Between the sessions — the image in the ECU
 
-`fuel34b-adv8-swing6-throttle-gate-wot3.bin` once it is written
-(`…gate-wot.bin` until then).
+`fuel34b-adv8-swing6-throttle-gate-wot3.bin` (written 17/12 evening).
 1. **The MFD back in**; after each drive its pages photographed into
    the display's album, as before.
 2. The fault memory read at each session with VCDS; **any P0301–P0304
@@ -141,7 +121,8 @@ cleaner's label wins on the product's own limits.
 
 One captured drive, the laptop session, the MFD out (*the owner*,
 29/11):
-1. 032 and 055 for 20 s and the fault memory, cold, before the start.
+1. 032 and 055 for 20 s and the fault memory, cold, before the start
+   — **before a write, before the black cable goes in**.
 2. The USBtin capture from before the ignition, **VCDS 014 001 003
    throughout** unless the step names other groups.
 3. A drive of at least 20 minutes to oil 90 °C, with a motorway stretch
@@ -2320,9 +2301,10 @@ which has the code. One thing corrected: why the gate bites.*
 
 ## The spark at the top — why, how it is built and how it is read
 
-**Where this section ends, 17/12 night**: `wot3` — the top capped
+**Where this section ends, 17/12 evening**: `wot3` — the top capped
 at 29°, the row at 5,000 rpm two steps back — written before the
-drive home (*`wot3`*, below). How it got there, in the night's
+drive home and **read on it: one knock in 212 s of full throttle,
+nothing steps, `wot3` stays** (*`wot3` read*, below). How it got there, in the night's
 order:
 
 **Read again 17/12 night, at the owner's objection: the corner stays
@@ -2506,6 +2488,51 @@ twelve cells of the map apart from the image in the ECU):
   a 10 s gives a step, a stretch with under 40 s over this drive is
   not judged, and no step is added before two drives in air of
   20 °C or over.
+
+**`wot3` read** (`87`, 17/12 evening, the drive home; `open.md` S4,
+*`wot3` read*; 52 minutes of 020 beside 003 on two logs, nineteen
+pulls by the bus' count, all high; the intake air 9–32 °C, 9 °C in
+the pulls to the top):
+- **The knock, by `--cells`, a 10 s of full throttle**: 4,800–5,300
+  rpm **none in 38 s** (forecast fields 1–3 silent, field 4
+  0.4–1.0: met, field 4 better); 5,300–5,900 rpm **0.2** (one knock,
+  field 2 at 5,860 rpm, in 47 s; forecast 0.5 or under: met); **from
+  5,900 rpm none in 31 s over eight pulls** (forecast under 1, field 2
+  in one pull at most: met); 4,300–4,800 none (met); under 4,800 rpm
+  with the control awake **two knocks in the drive** (field 1 at 1,500
+  rpm, field 3 at 2,940; forecast two or fewer: met); none under 3,800
+  rpm at full throttle in 58 s (met). **The "against it" of the
+  forecast did not happen**: the top went quiet when the spark went,
+  so what 020 counted there was knock (*reasoned*).
+- **The spark, 003.4 at full throttle**: 21.2 / 24.3 / 27.6 / 30.3°
+  at 4,500–5,000 / –5,500 / –6,000 rpm and over (forecast 22.6 / 23.9
+  / 26.8 / 29 or under, each within 0.7°): **met at 5,000–5,500 only**
+  — 1.4° under at 4,500–5,000, 0.8° over at 5,500–6,000, and **flat at
+  30.75° from 6,200 rpm**, 1.75° over the cap's 29.0 by `ecu/README.md`'s
+  rule. The cap's shape is there — the line stops climbing at 6,200 —
+  its level is not. *Not known* why; VCDS shows the angle in steps of
+  0.75° that 29.0 is not on, and `A6` from 003's air may stand a column
+  off the ECU's own load at the map's ends (*reasoned*). The knock is
+  gone at the angle the engine ran, so nothing waits on it; the cap's
+  height is the owner's to set again if he wants 29.0 as read.
+- **By the rule nothing steps**: no row's stretch is over 0.3 a 10 s
+  (the row at 5,000 rpm's 38 s is under the 40 s judged, and quiet);
+  **`wot3` stays**, and a step is added nowhere before two drives in
+  air of 20 °C or over (Part 1, *Next*, step 2).
+- **His ear** (*the owner*, 17/12 evening): the pull cleaner, a hair
+  less power about 5,500 rpm, the same above; the sound above 6,000
+  rpm hard to tell at speed, no answer pull by pull. The torque the
+  acceleration needs over b7's 0.97, median of fifteen pulls (`gate`
+  0.90; `drivescan.py --pulls`).
+- **The idle, untouched by the image**: `changecheck.py check 87
+  --expect d2= d1= cover014= fuel_lh= rpm= advance= air= --before 86
+  --record wot3` — all seven as predicted, on a five-minute stop (the
+  25 minutes are Part 1's next drive).
+- **032 read 0 / 0 before the write** although `86` had ended at
+  −5.5 / +8.6 and nothing had been written: the black cable had been
+  in with the ignition on, the ECU in boot mode (*reasoned*, not
+  proven); so the protocol's reading before a write comes before the
+  cable goes in (Part 1, *The protocol after every change*, step 1).
 
 **Which cylinder a field is — an unplugged injector cannot show it**
 (*the owner*, 17/12 night: verify it, with an injector alone if that
@@ -2977,12 +3004,16 @@ ranking is.
   the image that keeps the fuel without the unrest; the seat as on
   `72` — the slow swing is felt from a few degrees early, and the
   choice is between the original and `stagez-10.bin`.
-- **`fuel34b…gate-wot3` — predicted 17/12 night, before the write**:
-  *The spark at the top*, *`wot3`* (`--expect d2= d1= cover014=
-  fuel_lh= rpm= advance= air= --before 86 --record wot3`; the spark
-  about 1° under `gate`'s to 6,000 rpm and at or under 29° above;
-  by `--cells` 0.5 knocks a 10 s or under on the rows at 5,000 and
-  5,600 rpm, under 1 from 5,900 rpm).
+- **`fuel34b…gate-wot3` — read 17/12 evening** (`87`;
+  `changecheck.py check 87 --expect d2= d1= cover014= fuel_lh= rpm=
+  advance= air= --before 86 --record wot3`): all seven as predicted;
+  by `--cells` the knock under every forecast figure (none from 5,900
+  rpm, 0.2 a 10 s at 5,300–5,900, none at 4,800–5,300); the spark at
+  the top flat at 30.75°, not at or under 29° — *The spark at the
+  top*, *`wot3` read*. **Stays.** *Predicted 17/12 night, before the
+  write*: the spark about 1° under `gate`'s to 6,000 rpm and at or
+  under 29° above; by `--cells` 0.5 knocks a 10 s or under on the
+  rows at 5,000 and 5,600 rpm, under 1 from 5,900 rpm.
 - **`fuel34b-adv8-swing6-throttle-gate-wot` — read 17/12** (`86`;
   `changecheck.py check 86 --expect d2+ d1- weak23- weak14+ cover014+
   fuel_lh= rpm= advance= air= --before 85 --record`): `d2+ d1-
