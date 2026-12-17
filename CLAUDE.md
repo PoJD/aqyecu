@@ -312,6 +312,19 @@ his phone. Check the platform and for a VCDS install; if unclear, ask once.
   every change*) and **only times it, unasked**: says when the oil
   reaches 90 °C that the pulls are due, and from the bus when the warm
   stop has run its 25 minutes — no reading of the figures there.
+- **On the laptop, no `sleep` and no blocking wait** (*the maintainer*,
+  17/12/2026, during the write of `ecu11`): while a wait blocks, his
+  messages from the car only queue. Anything long — the ECU write, the
+  capture, `minutetable.py`, `vcds_log.py` — runs in the background and is
+  followed with the Monitor tool, which reports as it happens: **the
+  write's progress every 5 % and any error at once**, the minute table
+  as it prints. A `sleep` only by exception, and then a few seconds.
+- **The ECU write session at the car** (*the maintainer*, 14/12/2026):
+  `flash_m59.py write … --recipe NAME --slow` with the black cable (every
+  write since `ecu8` used `--slow`; `ecu11`'s first try without it failed
+  at the wake, nothing erased), its progress every 5 % by Monitor; then
+  the cable out, ignition OFF a minute; he clears the "no communication"
+  codes and runs 098 by hand, ignition off and on; no read-back.
 - **A laptop session ends fast and does no desk work** (*the maintainer*,
   12/11 night, after waiting nearly ten minutes at the laptop). On the
   laptop Claude **only runs the tools and gets the recordings to GitHub**:
