@@ -8,7 +8,7 @@ reached). The criteria were fixed in plan.md BEFORE the test was run, so
 that the result cannot be read to fit; this file implements them and prints
 a verdict rather than a table to be interpreted. That step and its
 criteria (3.3) have since left plan.md, which was condensed on 20/10/2026;
-they are in `canfuel's git show d327332:docs/engine-health/plan.md`, and this file
+they are in canfuel's `git show d327332:docs/engine-health/plan.md`, and this file
 is now where the criteria live.
 
 What it does
@@ -67,7 +67,7 @@ Dips at an ordinary idle, outside the cuts, are not read here: `--pairs`,
 slipped and with the crank wheel's alternation left in, and put about 40 %
 of the dips on cylinder 3 where it carries 60-75 % of the weak strokes and
 80 % of what group 014 counts. cylscan.py reads them now; the old modes are
-in `canfuel's git show f16bfd8:tools/cutscan.py`.
+in canfuel's `git show f16bfd8:tools/cutscan.py`.
 """
 
 from __future__ import annotations

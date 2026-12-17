@@ -27,11 +27,13 @@ over a success line), 3 cancelled, 4 no verdict line.
           `ecuflash kwp info`: shows whether the ECU answers in its write
           session (pin 43 reached through OBD 13). Nothing written.
 `write` : switch ON before the ignition, ignition on, engine off.
-          `ecuflash kwp write full --layout 29F200`. Only the original image
-          or a Stage Z image (lowered, or raised with --advance) that passes
-          `m59img.py verify` (NefMoto's own
-          preparation included) is written; anything else is refused before
-          the cable is opened.
+          `ecuflash kwp write full --layout 29F200`. Only the original image,
+          a Stage Z image (lowered, or raised with --advance) or a shaped
+          image (--recipe NAME, m59img.RECIPES) that passes `m59img.py
+          verify` (NefMoto's own preparation included) is written; anything
+          else is refused before the cable is opened. The maintainer's
+          session uses --recipe and --slow (CLAUDE.md, *The ECU write
+          session at the car*).
 """
 
 import argparse
@@ -262,8 +264,10 @@ def main(argv=None):
             return 1
         if ok:
             print("\nthe tool says the write SUCCEEDED.")
-            after_power("switch OFF, ignition ON, then `read --expect "
-                        f"{a.image}` to see what the ECU holds")
+            after_power("the cable out, ignition ON; the owner clears the "
+                        "no-communication codes and runs 098 by hand (no "
+                        "read-back: ecu/README.md; `read --expect "
+                        f"{a.image}` only if a doubt asks for it)")
             return 0
         if CANCELLED in out:
             print("\nthe tool CANCELLED before erasing (a prompt -f did not "

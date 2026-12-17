@@ -129,7 +129,8 @@ NEAR_CAP_PCT = 97.0
 FIT_MIN_RPM, FIT_B9, FIT_MIN_SLOPE, FIT_MIN_N, FIT_PASSES = 1500, (18, 120), 0.6, 30, 6
 #: `--check`: the speeds and angles judged, the fewest samples of a cell and
 #: of a bin of the window, and the limits of their medians (decisions of
-#: 16/12, `docs/engine-health/plan.md` Part 1, *Before the write*).
+#: 16/12, `docs/engine-health/plan.md` Part 2, *The throttle model's fit
+#: — why, and how it is built*).
 CHECK_MIN_RPM, CHECK_DEG = 1800, (10.0, 45.0)
 CHECK_CELL_N, CHECK_CELL = 8, (0.93, 1.07)
 CHECK_BIN_N, CHECK_BIN = 20, (0.90, 1.05)

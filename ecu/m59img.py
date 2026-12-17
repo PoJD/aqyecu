@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""The engine ECU's flash image: read it, check it, and make Stage Z.
+"""The engine ECU's flash image: read it, check it, and build Stage Z and
+the shaped images (`RECIPES`) from the original.
 
 Not the canfuel firmware: this is the car's own engine ECU (Bosch Motronic
 M5.9.2, VW 06A 906 018 EJ, software 1037352075, AM29F200, 256 KB). See
@@ -38,7 +39,8 @@ IDENT = (0xBF06, 0xBF7A)
 EXPECTED_SW = b"1037352075"
 EXPECTED_PART = b"06A906018EJ"
 
-# The original image (the tuner's file of 3/11/2026, in the ECU since then).
+# The original image (the tuner's file of 3/11/2026): every image here is
+# built from it, and it is the one image that may be written unchanged.
 ORIGINAL_SHA256 = (
     "4b7b4682e54b42b218525de32c5785ceea13eb08f4ed27d0e72572b7d330ca8f")
 
@@ -46,9 +48,7 @@ ORIGINAL_SHA256 = (
 # count, column count, and the highest row in rpm that Stage Z lowers.
 # The rows' rpm are the axes as axis() reads them since 14/12/2026 (README,
 # *How an axis is stored*): 0x0B850 600/760/960/1280/1800/3000/4000 and
-# 0x0B87B 600/720/960/1280/1360/1520/1600. Until then the same rows were
-# labelled 160..9640 and 120..9640 and the limits read 1200 and 1000:
-# the rows changed are the same, and so is every image.
+# 0x0B87B 600/720/960/1280/1360/1520/1600.
 RPM_PER_UNIT = 40                  # axis type 164, fitted to VCDS 003
 DEG_PER_STEP = 0.75                # ignition, fitted to VCDS 003
 DEG_OFFSET = -25.0
@@ -159,8 +159,7 @@ def axis(img, o):
     each next point one step on, and the last step is used for nothing
     else (ecu/README.md, *How an axis is stored*: measured on `70`, on the
     idle speed against the coolant, and seen in the round figures every
-    axis then gives). Until 14/12/2026 this returned the running sum of
-    the steps, which names every row one place and a constant off.
+    axis then gives).
     """
     if o + 2 > len(img):
         return None
@@ -264,8 +263,8 @@ def stagez(orig, steps, idle_only=False):
 
 # --------------------------------------------------------------- shaped
 
-#: The shaped images (docs/engine-health/plan.md Part 2, *`ecu7` and
-#: `ecu8`*: why each cell). A recipe is a base -- None for the original,
+#: The shaped images (docs/engine-health/plan.md Part 2, each under its
+#: own name: why each cell). A recipe is a base -- None for the original,
 #: or Stage Z's `steps` -- then rows of 0x0B850 set to absolute values
 #: (rpm -> value, all four load columns alike) and, optionally, the four
 #: idle-speed curves set to absolute values. The builder refuses a cell
@@ -386,7 +385,7 @@ RECIPES = {
         + [(FUEL_MAP_DATA + a, (o, 138)) for a, o in enumerate(
             (130, 129, 128, 128, 128, 128, 128, 128,
              130, 130, 130, 129, 129, 129, 128, 128))])),
-    # fuel134b (one of the owner's options after `79`, plan.md Part 1):
+    # fuel134b (one of the owner's options after `79`):
     # the mask of fuel134, the rows at 134 -- 2 about -3.4 % after the
     # loop, what it held on `77` and `78`, and 1, 3, 4 +1.1 %; the sum 530
     # (plan.md Part 2, *The choice after `fuel134`*).
@@ -434,8 +433,8 @@ RECIPES = {
 # 11 -> 6 and the jump 35 -> 20 -- 6 / 20 act where 10 / 34 did, their
 # ratio kept (34 x 16 / 10 = 54 updates, 20 x 16 / 6 = 53), since the
 # ramp sets the swing's height and the ratio its period (README, *The
-# lambda controller*, *The cycle at the idle*). Not on the car without
-# the owner's word.
+# lambda controller*, *The cycle at the idle*). In every image the car
+# has run since `85`.
 RECIPES["fuel134-adv8-swing6"] = dict(
     RECIPES["fuel134-adv8-swing"],
     cells={**RECIPES["fuel134-adv8-swing"]["cells"],
@@ -443,19 +442,19 @@ RECIPES["fuel134-adv8-swing6"] = dict(
            **{LAMBDA_JUMP_DATA + a: (35, 20) for a in range(2)}})
 # The altitude factor held (16/12, at the desk; plan.md Part 2, *The
 # throttle model's fit*): the same nine cells on either image the swing's
-# drive may keep. Not on the car without the owner's word.
+# drive may keep. Never written: the model's fit took its place.
 for _kept in ("fuel134-adv8", "fuel134-adv8-swing"):
     RECIPES[_kept + "-alt"] = dict(
         RECIPES[_kept], cells={**RECIPES[_kept]["cells"], **ALTITUDE_HOLD})
 # The throttle model fitted to the body of 2/10 (the owner, 16/12: the
 # map brought to the body, the adaptation left working), alone and on
 # each image the swing's cells may go with: `remap` is applied to both
-# twins. Not on the car before plan.md's step names the image.
+# twins. `fuel134-adv8-swing6-throttle` was written 17/12 (`85`).
 for _kept in ("fuel134-adv8", "fuel134-adv8-swing", "fuel134-adv8-swing6"):
     RECIPES[_kept + "-throttle"] = dict(RECIPES[_kept], remap=THROTTLE_REMAP)
-# The image the car runs, with misfire detection's load gate at the idle
-# (17/12; plan.md Part 1, *Next*): written whichever fuel
-# the next image carries, never alone.
+# That image with misfire detection's load gate at the idle (17/12; plan.md
+# Part 2, *Misfire detection's load gate*): never written alone; every
+# image since `86` carries it.
 RECIPES["fuel134-adv8-swing6-throttle-gate"] = dict(
     RECIPES["fuel134-adv8-swing6-throttle"],
     cells={**RECIPES["fuel134-adv8-swing6-throttle"]["cells"],
@@ -465,7 +464,7 @@ RECIPES["fuel134-adv8-swing6-throttle-gate"] = dict(
 # swing, throttle model and gate, the factor on 3 and 4 alone (mask 06)
 # at 134 -- after the loop 3 and 4 +2.3 %, 1 and 2 -2.3 %, where the
 # image before has 1, 3, 4 +1.8 % and 2 -5.5 %. 134 and not 133: the
-# code keeps 2 x floor(m / 2). Not on the car without the owner's word.
+# code keeps 2 x floor(m / 2). The fuel of every image since `86`.
 RECIPES["fuel34b-adv8-swing6-throttle-gate"] = dict(
     RECIPES["fuel134-adv8-swing6-throttle-gate"],
     cells={**RECIPES["fuel134-adv8-swing6-throttle-gate"]["cells"],
@@ -502,8 +501,8 @@ def _balance(img, delta):
 # fell 2.2 / 3.4 / 5.2 / 1.5 deg at 4,500-5,000 / -5,500 / -6,000 rpm
 # and over (`81` against `85`). The corner gives back 2.2 / 3.0 / 3.0 /
 # 1.5 of that: the capped days' spark to 5,500 rpm and 2 deg under it
-# above, where cylinders 4 and 2 were retarding in half of their
-# samples (open.md S4).
+# above, where 020's fields 4 and 2 (cylinders 2 and 3 by the code) were
+# retarding in half of their samples (open.md S4).
 #
 # Each row's steps stand on the columns its own pulls read (the owner,
 # 17/12 night, before the write: "move the corner to 130-150"). `85`'s
@@ -519,8 +518,8 @@ def _balance(img, delta):
 # under 4,700 it would add spark where 4 retards on every drive; as it
 # is the pulls gain 0.25 deg at 4,000-4,500 rpm (0.75 at most), which
 # the row at 4,000, untouched, fades to nothing. Columns to 110 below
-# 6,000 rpm and from 160 are left. A decision on eight 020 logs, none
-# of them on the fitted model, to be read on 020 again.
+# 6,000 rpm and from 160 are left. Read on 020 on `86` (*`gate` read*);
+# its top was then capped (`wot2`, `wot3` below).
 SPARK_MAP = 0x0B72C
 SPARK_MAP_DATA = 0x0B750
 SPARK_MAP_RPM = (720, 1000, 1400, 1800, 2000, 2600, 3000, 3200, 3600,
@@ -541,10 +540,9 @@ WOT_CELLS = {
         (old, old + step)
     for rpm, (loads, olds, steps) in WOT_STEPS.items()
     for load, old, step in zip(loads, olds, steps)}
-# The next image (the owner, 17/12 evening: the map is the next step,
-# with the top's spark in it): the factor on 3 and 4 at 134, the gate
-# and the spark's corner; and the same on the fuel the car runs now,
-# the image to fall back on if the fuel on 3 and 4 reads worse.
+# The owner, 17/12 evening: the factor on 3 and 4 at 134, the gate and the
+# spark's corner -- `fuel34b-...-gate-wot`, written 17/12 at 11:01 and read
+# on `86`; and the same on fuel134's fuel, the fall-back never needed.
 for _kept in ("fuel34b-adv8-swing6-throttle-gate",
               "fuel134-adv8-swing6-throttle-gate"):
     RECIPES[_kept + "-wot"] = dict(
@@ -566,6 +564,7 @@ for _kept in ("fuel34b-adv8-swing6-throttle-gate",
 # 2.25 deg under the original at 6,200 rpm, 8.25 to 2.25 under it at
 # 6,520, so the full-throttle line climbs from 27.8 deg at 5,600 rpm
 # to 29 at 6,200 and stays there. The rows to 5,600 rpm are `gate`'s.
+# Built, never written: `wot3` went in its place the same night.
 WOT_CAP = 68
 WOT2_STEPS = {
     4600: WOT_STEPS[4600],
@@ -595,6 +594,7 @@ RECIPES["fuel34b-adv8-swing6-throttle-gate-wot2"] = dict(
 # wot2's cap at the top, and the row at 5,000 rpm two steps back by
 # the rule for the rows (over 0.6 a 10 s): +2 +4 +4 +2 on load
 # 120-150 becomes 0 +2 +2 0. The rows at 4,600 and 5,600 rpm stay.
+# Written 17/12 about 16:30 and in the ECU since (`87`, *`wot3` read*).
 WOT3_STEPS = dict(WOT2_STEPS)
 WOT3_STEPS[5000] = ((130, 140), (60, 58), (2, 2))
 WOT3_CELLS = {

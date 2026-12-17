@@ -477,7 +477,8 @@ def _num(x):
     return None if x is None or x != x else x
 
 
-#: The figures that need cylinder names (cylscan's strongest slot).
+#: The figures that need cylinder names (`cylscan`: a cut, block 202, or the
+#: strongest slot up to `75`).
 BY_NAME = ("floor_grade", "swell_grade", "common", "floor_share",
            "swell_share", "longest_floor", "floor_d3", "deepest", "weak3",
            "weak_others", "d1", "d3", "d4", "d2", "swells_h", "swell_depth",

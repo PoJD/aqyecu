@@ -230,7 +230,7 @@ class StageZ(unittest.TestCase):
 
 
 class Shaped(unittest.TestCase):
-    """The shaped images of plan.md, *`ecu7` and `ecu8`*."""
+    """The shaped images, `m59img.RECIPES`."""
 
     def setUp(self):
         self.orig = synthetic()
