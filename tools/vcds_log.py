@@ -199,11 +199,22 @@ class Vcds:
             time.sleep(2)
         blocks = self.win(T_BLOCKS)
         for (edit, start), g in zip(GROUP_EDITS, groups):
-            self.wait_enabled(blocks, start)
-            blocks.child_window(control_id=edit, class_name="Edit").set_edit_text(g)
-            time.sleep(0.3)
-            self.click("blocks", blocks, start)
-            time.sleep(2.5)
+            field = blocks.child_window(control_id=edit, class_name="Edit")
+            # 17/12/2026: the first field kept VCDS's 000 when the window
+            # had just opened, so each field is read back and set again.
+            for attempt in range(1, 4):
+                self.wait_enabled(blocks, start)
+                field.set_edit_text(g)
+                time.sleep(0.3)
+                self.click("blocks", blocks, start)
+                time.sleep(2.5)
+                shown = field.window_text().strip()
+                if shown.isdigit() and int(shown) == int(g):
+                    break
+                log("group field %d shows %r, not %s (try %d of 3)"
+                    % (edit, shown, g, attempt))
+            else:
+                raise RuntimeError("group field %d would not take %s" % (edit, g))
         return blocks
 
     def read_faults(self):
