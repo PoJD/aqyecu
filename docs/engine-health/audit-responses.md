@@ -1355,6 +1355,28 @@ the stability within a drive stay apart, as written under H23.
 be made by hand from `cutscan.read_vcds`, `cylscan.align` and
 `drivescan.pulls`, and the tool written from it.
 
+**After `gate`, 17/12/2026 night — for the next review** (no finding
+of the audit's; said here because it touches A011.3 and A011.4's
+rule): the first reading by that rule gave "back by half" (2 above
+half of the samples above 6,000 rpm, 6.0 °CA twice). *The owner*
+objected — nothing heard, the car pulled to the top, the retard up
+there was always seen — and the rule's sample shares were
+**withdrawn as a trigger**. Checked: the knock control read in the
+original image (`ecu/README.md`, *Knock control*: one knock is one
+step of 3.0 °CA from 5,000 rpm, given back 0.75 °CA about every two
+seconds, so a share of samples counts each knock four to six times);
+every 020 log since 21/10 counted by rises (`tools/knockscan.py`,
+`tools/test_knockscan.py`; `open.md` S4, *By events*): from 5,900
+rpm `gate` 4.8 rises a 10 s against 0–7.4 on the original map's
+days, at 5,300–5,900 rpm 0.3 against 0–4.9. The tool is by 020's
+own samples and 003's throttle, not yet set on the bus. **And a
+reading that needs a second pair of eyes**: the code keeps the four
+knock slots in firing order and blocks 020, 022, 023 and 026 show
+them unre-ordered, so by the listing and the sensor table at
+`0x6C02` fields 1 to 4 are cylinders 1, 3, 4, 2 — against VCDS's
+label and every document here until now; put to the owner, not
+settled, nothing renamed (`open.md` S4, *Which cylinder a field is*).
+
 ### A011.5 — Verify learned state before the scored stop: **accepted**
 
 **Checked** in the original: `0x125CF` stores `FC` to `C012` and

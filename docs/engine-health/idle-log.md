@@ -3957,14 +3957,21 @@ model*; `lambda-adaptation.md`.
     (recognition on 100 % of both stops; 1.0 rises a minute at the
     first, 1 11, 3 8, 4 7, 2 0; 34 at work, 3 27); the gate's new band
     clean. **020 above 6,000 rpm: 2 in 18 of 20 samples, to 6.0 °CA**;
-    quiet below (0.5–1.1 °CA summed) — **by the rule the corner goes
-    back by half**. The grade 40 (3rd of 57), the common part 2.79 rpm
+    quiet below (0.5–1.1 °CA summed) — "back by half" by the rule as
+    written, **withdrawn 17/12 night**: counted as knocks (rises), 12
+    in 25 s from 5,900 rpm, 9 of them field 2's, inside what the
+    original map gave on its days; 2 in 64 s at 5,300–5,900 rpm. The
+    grade 40 (3rd of 57), the common part 2.79 rpm
     rms (`85` 3.58). The lamp only at the bulb check, no fault stored.
     032 **0 / 0 → −5.5 / +8.6**; 006.4 −1.6 %. The cranking 1,184 ms.
   - *felt:* the first stop calm; the stop at work slightly worse,
-    "could be chance"; the gate's change visible at the idle.
-  - *not known:* whether 2's retard above 6,000 rpm is the corner's or
-    the day's (one drive, cool air); the pulls as felt.
+    "could be chance"; the gate's change visible at the idle. **The
+    pulls** (*the owner*, 17/12 night): the car drove well and pulled
+    to the top, nothing heard as knock, much like the earlier maps.
+  - *not known:* whether field 2's knock on the climb past 5,950 rpm
+    in every pull is the corner's or the day's (one drive, cool air;
+    the drive home reads it again); **which cylinder 020's fields
+    are** — by the code 1, 3, 4, 2, not 1 to 4 (`open.md` S4).
 
 Read in `open.md` S1, *`gate` read*, S3, S4, S8, H23; `plan.md` Part
 2, *`fuel34b`*, *The spark at the top*.

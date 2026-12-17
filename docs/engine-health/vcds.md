@@ -44,9 +44,9 @@ was first recorded counted from the wrong end and corrected on 28/9/2026.
 | **006** | engine speed · load · **intake air temperature** · altitude correction factor | the volumetric-efficiency bracket in `docs/firmware/frames.md`; **the only group that shows D's inputs beside the load field** — 006.4 is `C00D`, 100 × (`C00D` − 128) / 128 % (−35.2 % throughout `loop1`, 16/12), 006.3 the intake air `9A` at 1.5 °C a step (two values of `9A` each), so `tools/loadaxis.py` rebuilds D and recovers `A6` (`ecu/README.md`, *The load field*). Logged with 003 as `loop1`; the air at the sensor rose 24 → 58 °C over a 25-minute warm stop |
 | **010** | engine speed · **relative load** · throttle · advance | the load reference (0 °C, 1013 hPa) |
 | **014** | engine speed · load · **misfire count** · detection state | the idle misfires (S3). **The load field** (014.2, and 002.2, 005.2, 006.2, 010.2 …) is 256 × `A6` / D in the code — the lambda gain maps' load axis `A6` scaled by a moving D, not `A6` (`ecu/README.md`, *The lambda controller*). **Not comparable between days as a load**: D moved from about 117 (`81`, 15/12, *reasoned* from 003) to 95–99 (`loop1`, 16/12) with `C00D`, and within a stop with the intake air. **D is also the cap on the load: a field at 99.5 % is the load cut off at it** (`open.md` H23, *The low state is the load's cap*; `tools/altfactor.py`) |
-| **020** | ignition retard of **all four cylinders** in one group | knock control per cylinder (S4); replaces 022 + 023 and frees a slot |
-| **022 / 023** | ignition retard per cylinder, 1–2 and 3–4 | the first cylinder-4 log |
-| **026** | **knock sensor voltage per cylinder**, *amplifier factor included* | S5. Not the raw signal: the ECU scales each cylinder |
+| **020** | ignition retard of **all four cylinders** in one group | knock control per cylinder (S4); replaces 022 + 023 and frees a slot. **The four fields are the ECU's knock slots as it keeps them, in firing order — by the code cylinders 1, 3, 4, 2, not 1 to 4** (read 17/12/2026, `ecu/README.md`, *Knock control*; not checked on the car; `open.md` S4, *Which cylinder a field is*). One knock is one step — 3.0 °CA from 5,000 rpm, 4.5 at 2,520–5,000 — given back 0.75 °CA about every 2 s, so a log is read by its rises (`tools/knockscan.py`), not by the share of samples that show a retard |
+| **022 / 023** | ignition retard per cylinder, 1–2 and 3–4 by the label | the first cylinder-4 log. By the code 022 shows the knock slots 0 and 1 and 023 slots 2 and 3 — cylinders 1 and 3, then 4 and 2 (as 020, above) |
+| **026** | **knock sensor voltage per cylinder**, *amplifier factor included* | S5. Not the raw signal: the ECU scales each cylinder — each field is its slot's reference level, the gain in it. The fields are the slots of 020, and **fields 1 and 4 are on knock sensor 1, fields 2 and 3 on sensor 2** (the code's table at `0x6C02`, 17/12/2026) |
 | **032** | lambda adaptations, idle and part load | the rich trim that was the MAF (S9); slightly negative at idle since (`open.md` H16; `refuted.md` C21) |
 | **055 / 056** | idle regulator, its adaptation, target idle speed | 055 logged once, on the cold start of 11/9 (`vcds-coldstart-014-055.csv`): regulator −0.46 → −0.08 g/s as the engine warmed, adaptation **−0.73 g/s** throughout, load-state bits `0000`. The cold-start baseline for the sessions of 3–4/10 (`open.md` S3). **In the code** (16/12, `ecu/README.md`, *Who else reads it*): 055.2 is `CEA8` and 055.3 `C4CE`, both centred, and the idle air they correct is multiplied by 128 / the altitude factor after them — the same g/s shown moves 1.45 times the air at a factor of 0.70 or below (`open.md` H23, *What the factor reaches*) |
 | **070** | evaporative valve test | TEV OK (27/9, the old valve, lambda deviation 0.0 %; **14/11, the new one: the valve to 23.4 %, the lambda controller to −7.8 %, 0.24 g/s**; **15/11, run by the ECU itself on a drive: 39.1 %, +7.8 %, 0.08 g/s**; **read as a measuring block, field 1 is the ECU's own purge**, *070 on this ECU* below) — the valve opens; whether it seals it cannot show (`refuted.md` A6, `open.md` H16). P0440 stored 6/11 (S21). *This said "purge ruled out" until 6/11.* |
@@ -243,7 +243,13 @@ finding:**
 - ⚠ **020 and 026 are not in this ECU's label file** — it defines 022/023 for
   the retard. They are on Ross-Tech's general list and this ECU answers them
   (both were logged in September 2026), so the fields are read without a
-  label and without a specification.
+  label and without a specification. **Read in the code 17/12/2026**
+  (`ecu/README.md`, *Knock control*): neither group re-orders the
+  ECU's four knock slots, which run in firing order — fields 1 to 4
+  are cylinders 1, 3, 4, 2 by the listing and by which pair each
+  sensor hears, where block 202's handlers do re-order theirs. The
+  label's "1–2" and "3–4" for 022 / 023 are then slots, not
+  cylinders. *Not checked on the car.*
 
 **What is not there, looked up rather than assumed:**
 

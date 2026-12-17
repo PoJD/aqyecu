@@ -893,6 +893,100 @@ three (`docs/engine-health/plan.md` Part 2, *`fuel34b`*).
   weights' range. A code patch that is wrong can stop the engine
   running; the flash itself is rewritten over the same cable.
 
+## Knock control — read 17/12/2026
+
+Read in the original image with `m96dis.py` at *the owner's* question
+(17/12 night: is the retard above 6,000 rpm normal, and what does one
+knock cost?); the remap's bytes here are the original's. What it means
+for the car is `docs/engine-health/open.md` S4 and S5 and
+`docs/engine-health/plan.md`, *The spark at the top*;
+`tools/knockscan.py` counts 020 by it.
+
+- **Four slots, in the order the cylinders fire.** The routine run at
+  every ignition (`0x0F5A0`–`0x0FAE0`) takes its slot from the
+  cylinder counter, register `3E` — set to 0 or 2 where the code
+  synchronises it (`0x0DD84`, on two bits of a status byte; the
+  camshaft's phase, *reasoned*) and stepped by one at every segment,
+  0 to 3 (`0x0DB5F`; the same counter picks the coil pair, `09 06 09
+  06` at `0x056A`): slot = (`3E` − 2) mod 4
+  (`0x0F68F`), kept in `D2AB`, doubled as the index of every per-slot
+  array, and not written again before the retard is stored
+  (`0x0FAA0`). So successive slots are successive cylinders in the
+  firing order 1-3-4-2; no table re-orders them.
+- **Which slot is which cylinder — by the sensors.** The table at
+  `0x6C02` (words `2 4 4 2`) gives each slot its knock sensor as a bit:
+  slots 0 and 3 are on sensor 1, slots 1 and 2 on sensor 2 (`0x0FA8A`,
+  `0x11AFA`, `0x11C00`). Sensor n's fault is entry `0x69` + n
+  (`0x11B64`) of the fault table at `0x7460` (five bytes an entry):
+  `0x6A` is **P0327**, `0x6B` **P0332** — knock sensor 1 (G61) and 2
+  (G66). With G61 on cylinders 1 and 2 and G66 on 3 and 4 (*general*:
+  each sits on the block between its pair), slots 0 and 3 are
+  cylinders 1 and 2 in one order or the other, and the firing order
+  leaves one answer: **slots 0 to 3 are cylinders 1, 3, 4, 2**.
+- **VCDS shows the slots as they stand.** 020's selectors `25 27 29
+  2B` (`0x2E223`…) read the retard bytes `CDF7` + 0 / 2 / 4 / 6; 022
+  shows engine speed, load and slots 0 and 1, 023 the same and slots
+  2 and 3; 026's selectors `26 28 2A 2C` (`0x2D9D4`…) read the word
+  `CDB4` + 0 / 2 / 4 / 6 shifted right by 3 — each slot's reference
+  level, the gain `CDC6` in it. **Block 202 is re-ordered and these
+  are not**: its handlers read the roughness words `CBF0`, `CBF6`,
+  `CBF2`, `CBF4` for fields 1 to 4, the misfire code's index being the
+  same firing order from cylinder 1 (and 202's fields were checked on
+  the car against a cut, `docs/engine-health/vcds.md`). **So by the
+  code 020's and 026's fields 1 to 4 are cylinders 1, 3, 4, 2, and
+  022 shows 1 and 3, 023 4 and 2** — where VCDS's label for 022 / 023
+  says cylinders 1–2 and 3–4, and every document here read field n as
+  cylinder n until 17/12. **Not checked on the car**: it rests on the
+  listing and on which pair each sensor hears. What would check it:
+  one knock sensor's plug off for a pull (its two fields go to the
+  substitute retard and its code is stored), or 026 in neutral with
+  one injector off.
+- **What counts as a knock** (`0x0F7F2`–`0x0F826`): the window's
+  integrator against the slot's own reference level (`CDCE`, a slow
+  mean): a knock when integrator − integrator × f / 256 exceeds the
+  reference, f from a table of ten rows of engine speed (0 / 840 /
+  1,440 / 2,040 / 2,760 / 3,440 / 4,280 / 5,120 / 5,880 / 6,200 rpm,
+  the row held, not interpolated) by five noise classes, **one table
+  a slot** (`0xA01F`, `0xA051`, `0xA083`, `0xA0B5`) — or when the
+  integrator passes 179 outright. In the first column the threshold
+  is 2.7–3.3 times the reference, the same for all four slots to
+  1,440 rpm and apart above: **the last row, from 6,200 rpm, is lower
+  for slots 0 and 1** (×2.72 and ×2.88, against ×2.88 and ×3.12 the
+  row before), a little for slot 3 (×3.12 against ×3.20) and not for
+  slot 2 (×3.32); from 5,120 rpm slot 0 is the most easily tripped
+  and slot 2 the least. In a transient the reference is raised by a
+  quarter.
+- **What a knock costs** (`0x0F8BE`–`0x0FAAA`; the parameters by a
+  ten-point axis of engine speed — 760 / 1,480 / 1,720 / 2,000 / 2,520
+  / 3,000 / 4,000 / 5,000 / 5,520 / 6,200 rpm — set at
+  `0x11815`–`0x119B9`): **one step of the slot's retard, 4 map steps
+  (3.0 °CA) below 2,520 rpm and from 5,000 rpm, 6 (4.5 °CA) between**;
+  given back one map step (0.75 °CA) after 4 × n ignitions of that
+  cylinder without a knock, n = 4 … 33 rising with speed — **2.1–2.5 s
+  a step at every speed**. The most a slot may hold is 20 steps
+  (15 °CA), and no more than 6–14 steps from the four slots' mean.
+  A second, faster part answers transients (`CE06`: added at a tip-in,
+  gone in a few ignitions). The control works only above a load `A6`
+  of 50. **So one knock at the top is 3.0 °CA on its cylinder for
+  about two seconds and some of it for eight** — four to six samples
+  of a VCDS log of three groups.
+- **It remembers by region** (`0x217EC`–`0x21961`; the map `C472`, 80
+  bytes: five regions of engine speed from 0 / 960 / 2,000 / 3,200 /
+  5,000 rpm, four of load with edges at `A6` 80 / 100 / 120 — 90 /
+  120 / 150 in the lowest — for each slot). A knock stores the retard
+  it met plus two steps if that is more than the cell holds; the cell
+  comes down a step at a time with the slow give-back; **on entering
+  a region the cell's value is put into the retard at once** and then
+  decays on a faster count until the first knock there. That is the
+  single-sample jump of 8–15 °CA on a tip-in (S4): a stored value put
+  back, not that many knocks. Above 6,000 rpm the pulls' load, `A6`
+  about 121, stands on the edge between two regions.
+- **A sensor judged faulty** (flags `92.6`, `92.7`) gives its two
+  slots the largest retard of the others plus 6 steps (`D29D`).
+- *Not known*: where in the crank's turn the window opens and closes;
+  the gain's steps; whether clearing the fault memory empties `C472`
+  (a write of the flash does, with every adaptation).
+
 ## The procedure
 
 **Where pin 43 is**: a pin of the ECU's **harness connector**, not a point

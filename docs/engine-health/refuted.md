@@ -317,7 +317,12 @@ the retard is within VW's 0–15 °CA either way.
 The pair is the crank-symmetric one: pistons 1 and 4 move together, so a noise
 once per crank revolution lands in both windows. The ratio is the same fired
 and unfired, at every speed. How this engine's sensors hear its crank, not a
-fault. Only 4's excess over 1 is open (`open.md` S5).
+fault. Only 4's excess over 1 is open (`open.md` S5). **17/12/2026, read in
+the code** (`ecu/README.md`, *Knock control*): 026's fields 1 and 4 are the
+two knock slots on sensor 1 and fields 2 and 3 the two on sensor 2 — the
+split is the two sensors, each with its own level and gain, whichever
+cylinders the fields are (by the code 1 and 2 against 3 and 4, not 1 and 4
+against 2 and 3). Still no fault; the reason given above is superseded.
 
 ### B3. "An exhaust leak ticking at cylinder 4's runner is what knock control hears" — measured
 
