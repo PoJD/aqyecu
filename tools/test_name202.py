@@ -128,5 +128,30 @@ class TheMinuteOf17December(unittest.TestCase):
         self.assertTrue(all(x is None for x in bare.SLOT2))
 
 
+    def test_two_runs_of_one_capture_are_named_each_by_its_own_202(self):
+        """`86`: 202 logged in both warm stops, 43 minutes of driving apart.
+        Each entry names its own standing run in cylscan; drivescan's
+        count, held through the drive, puts both registered strokes on the
+        same slot of 2 -- the two namings agree, and a slip of the count
+        between them would have left the run unnamed."""
+        cap = "86_gate_z1.txt"
+        entries = cylscan.named_202(cap)
+        self.assertEqual(len(entries), 2)
+        runs = [r for r in cylscan.idle_runs(cylscan.read(os.path.join(FIX, cap)))
+                if r.by_202]
+        self.assertEqual(len(runs), 2)
+        for (t, cyl, *_), run in zip(entries, runs):
+            self.assertTrue(run.T[1] <= t <= run.T[-1])
+        drive = drivescan.Drive(drivescan.read(os.path.join(FIX, cap)))
+        named = drive._name_by_202(drivescan.read(os.path.join(FIX, cap)))
+        self.assertEqual(len(named), 1)
+        self.assertEqual(len({s for s, x in zip(drive.SEG, drive.SLOT2)
+                              if x is not None}), 1)
+
+    def test_one_entry_or_several_read_alike(self):
+        self.assertEqual(cylscan.named_202("85_image_z1.txt"),
+                         [cylscan.NAMED_202["85_image_z1.txt"]])
+        self.assertEqual(cylscan.named_202("no_such_z1.txt"), [])
+
 if __name__ == "__main__":
     unittest.main()

@@ -160,11 +160,27 @@ RULE_AGAIN = frozenset()
 #: run that holds the second is named by it, for its whole length (the
 #: count is phase-locked); a run a cut names keeps the cut's names, and
 #: `test_name202.py` holds the two to each other where a capture has both.
+#: A capture whose 202 named more than one standing run holds a tuple of
+#: such entries, one a run (`named_202()` reads either form).
 #: `85`: one minute at 01:18:39, seven minutes after the cut of 4.
+#: `86`: two minutes in each of its two warm stops, 12:17:18 and 13:00:35.
 NAMED_202 = {
     "85_image_z1.txt": (4379.339, 2, -0.48, -0.20,
                         "vcds-image-wheel-202-203-204.csv"),
+    "86_gate_z1.txt": ((3656.798, 3, -0.45, -0.12,
+                        "vcds-gate-stop-202-203-204.csv"),
+                       (6254.2, 4, -0.45, -0.18,
+                        "vcds-gate-work-202-203-204.csv")),
 }
+
+
+def named_202(name):
+    """`NAMED_202`'s entries for a capture, as a list: one entry, or each
+    of a tuple of them; [] for a capture 202 named nothing on."""
+    v = NAMED_202.get(name)
+    if not v:
+        return []
+    return list(v) if isinstance(v[0], (tuple, list)) else [v]
 #: A cylinder is out where a slot's mean step over `CUT_SLOT_STROKES` of its
 #: own strokes is below `CUT_STEP_RPM`; that many cycles each side are left
 #: out with it.
@@ -452,8 +468,7 @@ def idle_runs(data, min_s=MIN_RUN_S):
         (c0, c1), cylinder = known
         for run in out:
             run.name_by_cut(c0, c1, cylinder)
-    by_202 = NAMED_202.get(name)
-    if by_202:
+    for by_202 in named_202(name):
         for run in out:
             run.name_by_stroke(by_202[0], by_202[1])
     return out

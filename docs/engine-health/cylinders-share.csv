@@ -54,4 +54,5 @@ cap,kind,n_warm,n_floor,n_swell,a1,a3,a3_floor,a3_swell,a4,a2,b1,b3,b4,b2,event_
 83,capture,0,0,0,,,,,,,,,,,,
 84,capture,0,0,0,,,,,,,,,,,,
 85,capture,90,90,0,10.29,1.42,1.42,,2.33,-12.51,2.11,2.63,2.24,2.93,17/12 image: fuel134-adv8-swing6-throttle,17/12 mapa: fuel134-adv8-swing6-throttle
+86,capture,127,127,0,-2.33,-1.84,-1.84,,1.98,-0.29,2.62,2.58,2.14,2.05,17/12 gate: fuel34b-adv8-swing6-throttle-gate-wot,17/12 mapa: fuel34b-adv8-swing6-throttle-gate-wot
 45,gas,5,0,0,1.31,-17.30,,,-2.80,1.62,1.21,1.98,1.45,0.55,,

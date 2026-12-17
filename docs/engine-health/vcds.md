@@ -270,7 +270,7 @@ generically. Logged as `--groups 202 203 204`, or two of them beside
 |---|---|---|
 | **202.1–202.4** | each cylinder's last roughness, cylinders 1 to 4, signed; VCDS shows it in "/s" | ±2 to ±4 at a warm idle |
 | **203.1** | the crank wheel's residual | 0.0004 unlearnt |
-| **203.2** | a count that runs down while the wheel is learnt | 317 unlearnt, 0 learnt |
+| **203.2** | a count that runs down while the wheel is learnt — **not always to 0 with a band learnt**: on `86` 419 at the warm stop (204.1 `00010000`), 0 at work (`00110000`, a second band learnt on the way) | 317 unlearnt, 0 learnt |
 | **204.1** | **what is learnt**, eight binary digits: the high four the bands of engine speed — **the fifth digit from the right is the idle's band, 1,520–2,520 rpm** — the low four a state that flickers and is no band | `00000000` after a write; `00000001` and `00000010` coming and going, then `00010001` (the band learnt, 441.8 s into the log on the way home), `00110001` |
 | **204.2–204.4** | the segment corrections, °crank | −0.039, 0.000, 0.000 unlearnt |
 
@@ -282,7 +282,9 @@ fifth digit from the right** (`xxx1xxxx`; the code tests bit 0 of
 `C012`, which 204.1 shows shifted four places — the audit's A011.5;
 a `00000001` is not a learnt band). A stop is scored for 014 only
 where that digit stood before it. What the low four digits and the
-fields of 203 mean beyond this is not known.
+fields of 203 mean beyond this is not known. On `86` (17/12) 203.1
+read 0.0000, 203.3–203.4 1,174 / 994 at the warm stop and 479 / 457 at
+work, constant through each two-minute log.
 
 **202 names the cylinders with no injector unplugged** (17/12/2026,
 at *the owner's* question; `tools/name202.py`). The ECU knows each

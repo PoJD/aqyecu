@@ -19,19 +19,16 @@ The plan as it stood before that, every item with its full steps:
 
 # Part 1 — what to do
 
-## Next — the image `fuel34b-adv8-swing6-throttle-gate-wot`
+## Next — `fuel34b…gate` with half the spark's corner
 
-Confirmed by the owner, 17/12 evening, and again that night after the
-audit's A011: the spark's full-throttle corner stays in this image —
-**and on his word after that, moved onto the columns of load the
-pulls read** (Part 2, *The spark at the top*); no further drive on
-the image in the ECU is asked for first.
-1. **Build and verify on the laptop** (`--recipe
-   fuel34b-adv8-swing6-throttle-gate-wot`, **218 cells from the
-   original, SHA-256 `e16cf98e…3d82`** — *not* `f9f57f23…d5fc`, the
-   corner as first built, which was never written), the write over
-   the image in the ECU, 098 by hand.
-2. **Before the start: 032 055 204 for 20 s and the fault memory.**
+By the two rules written before `gate`'s write (Part 2, *Fuel and
+spark, decided apart*): the fuel stays, the spark's corner goes back
+by half. **The recipe is built on the owner's word**, with how a
+one-step cell halves (Part 2, *The spark at the top*, *`gate` read*).
+1. **Build and verify** the recipe, then **the write on the laptop
+   with `--slow`** over the image in the ECU, the black cable, 098 by
+   hand.
+2. **Before the start: 032 055 006 for 20 s and the fault memory.**
 3. **The captured drive by the protocol. On the way out VCDS 014 003
    204** and **the crank wheel relearned**: in 4th or 5th from about
    2,700 to under 1,500 rpm, no pedal, no clutch, no brake, a few
@@ -49,8 +46,7 @@ the image in the ECU is asked for first.
    unplugged.
 7. 032 055 006 for 20 s and the fault memory at the end.
 8. **020 rides with the pulls of every captured drive on this image**
-   until two drives have read the rule (Part 2, *The spark at the
-   top*).
+   until two drives have read the rule.
 9. **020 with the pulls once more on the first captured drive at
    about 20 °C outside or over.**
 
@@ -66,11 +62,12 @@ the image in the ECU is asked for first.
 
 ## Until it is written — the image in the ECU
 
-`fuel134-adv8-swing6-throttle.bin` stays until the next image goes on.
-1. **The MFD back in**; after each drive its pages photographed into
+`fuel34b-adv8-swing6-throttle-gate-wot.bin` stays until the next image
+goes on.
+1. **No full-throttle pull past about 6,000 rpm.**
+2. **The MFD back in**; after each drive its pages photographed into
    the display's album, as before.
-2. **Cylinder 2 is watched** (Part 2, *Which image stays*, *Cylinder
-   2*): the fault memory read at each session, **any return of P0302
+3. The fault memory read at each session with VCDS; **any P0301–P0304
    said to him at once, the lamp lit or not**; a cylinder is named
    only in a run that a cut or 202 names (A008.3).
 
@@ -181,8 +178,8 @@ below, and the drives after Step 2 read 032's idle cell back in its
 band (−6.3 after the fourth, −5.5 after the fifth, 10/12;
 `refuted.md` C27); `first3` (014 003 020) **left the plan 17/12**:
 the low state it was to log 020 in was the cap on the load, gone with
-the throttle model's fit, and 020 now rides with the next image's
-pulls (*The spark at the top*). What follows is the reading as written for the
+the throttle model's fit, and 020 rode with `gate`'s pulls and rides
+with every image's after it (*The spark at the top*). What follows is the reading as written for the
 three.
 
 **The owner's decision** (8/12 evening, after Step 1's drive): the MFD
@@ -255,6 +252,16 @@ nothing is predicted.**
   read the same figures from the raw frames (`idledips.py`).
 
 ## `fuel34b` — the four cylinders by pair: confirmed 17/12 evening (*the owner*), with the spark at the top
+
+**Read 17/12 on `gate` (`86`): the fuel stays.** Over the warm stop's
+first 25 minutes, named by 202 (`open.md` S1, *`gate` read*): 1 −1.1,
+3 −0.6, 4 +0.2, 2 +1.6 %; minutes 21–25 2 −0.4, 3 −0.6; nothing under
+−3 % for five minutes; pair 1/4 3.16, pair 2/3 2.16, all four 2.66
+weak strokes a thousand. Every "against" clear, so **stays**. Of the
+figures written below, 4 alone is outside them (+0.2 under its +1 to
++8); 1 inside at its edge (−1.1 against −8 to −1). The `--expect`:
+`d2+ d1- cover014+ fuel_lh= rpm= advance= air=` as predicted,
+`weak23- weak14+` not shown, as written.
 
 *For the owner's question after `85`: a way to level the cylinders at
 the idle, without 3's swells and without 2's dropouts; the recipe to
@@ -2237,6 +2244,12 @@ well** the list-A form of H13 adds `common-@H13` (`open.md` A2). 032,
 
 ## Misfire detection's load gate — why, and how it is read
 
+**Read 17/12 on `gate` (`86`), the first of the two drives**
+(`open.md` S3, *`gate`*): recognition on through 100 % of both stops;
+the new band 9 rises over 464 s with 1 unmatched on the bus, and 15
+over 550 s with none; the shared band 17 and 19 rises, 4 and 3
+unmatched. Not "goes back"; the next captured drive is the second.
+
 *Read on the laptop, 17/12 at night, from the original image with
 `ecu/m96dis.py`; **checked in the cloud the same day, address by
 address, and written into `ecu/README.md`, *Misfire detection***,
@@ -2308,6 +2321,46 @@ which has the code. One thing corrected: why the gate bites.*
   to change).
 
 ## The spark at the top — why, how it is built and how it is read
+
+**Read 17/12 on `gate` (`86`; `open.md` S4): back by half.** Every
+020 sample on the bus by its log's own offset, the throttle on the
+floor and the engine above 4,700 rpm: 53 / 78 / 20 samples in the
+three bands from 12 / 9 / 3 pulls, so all three read. Summed 1.1 /
+0.5 / 4.7 °CA, none near 12; **above 6,000 rpm 2 retards in 18 of 20
+samples** and **2 reads 6.0 °CA twice** (once at 5,058 rpm right after
+a pull to 6,264 and its upshift, once at 6,073) — two of the rule's
+"back by half" at once. 1 under a third everywhere. Nothing heard
+reported; **his word on the pulls asked for**. 003.4 by band 23.3 /
+24.8 / 27.8 / 33.0° (predicted 24.0 / 25.5 / 27.3 / 33.8, less the
+retard). **With the fuel staying, the table gives `fuel34b…gate` +
+half the corner.**
+
+**Half the corner, proposed** (*reasoned*, 17/12; the recipe is built
+on his word): every step halved **downwards**, so a one-step cell goes
+back to the map's own — 4,600 rpm 0 / 1 / 1 at load 120 / 130 / 140;
+5,000 and 5,600 rpm 1 / 2 / 2 / 1 at 120–150; 6,200 and 6,520 rpm 0 /
+1 / 1 / 0 at 110–140. At the pulls' loads about **+1.1 / +1.5 / +1.4 /
++0.75°** by band against the original, where the image now gives
++2.25 / +3.0 / +2.9 / +1.5. Rounding up instead would leave the
+6,200 and 6,520 rpm rows, where 2 retarded, at +1.1° — more than half
+of what they have now. *An alternative his to weigh*: the rows to
+5,600 rpm read quiet, so the rule's "half" everywhere gives back
+spark where nothing retarded; the rule as written is followed unless
+he changes it.
+
+**Its prediction** (*reasoned*, 17/12, before any build):
+`changecheck.py check NN --expect d2= d1= cover014= fuel_lh= rpm=
+advance= air= --before 86 --record NAME` — the fuel, the gate and the
+idle untouched (the corner is off idle); the warm stop's first 25
+minutes by the rule of *`fuel34b`*, *How it is scored*, as the fuel's
+second reading. **The spark**: 003.4's medians at full throttle about
+**22.9 / 24.0 / 25.8 / 33.0°** by band, each within a step and less
+the retard; 020 above 6,000 rpm: **2 in under half the samples, no
+cylinder but 4 at 6 °CA twice, summed under 5** — read by the same
+rule; to 6,000 rpm as on `gate` or quieter. **Against it**: 2 above
+6,000 rpm still in over half the samples — then the corner's top two
+rows are this engine's knock limit for 2 at that load and go back to
+the map's own.
 
 *The owner*, 17/12: `85`'s pulls felt less willing above about 5,000
 rpm; the part-load cell no longer above +5 — did the fit take fuel
@@ -2670,7 +2723,17 @@ ranking is.
   the image that keeps the fuel without the unrest; the seat as on
   `72` — the slow swing is felt from a few degrees early, and the
   choice is between the original and `stagez-10.bin`.
-- **`fuel34b-adv8-swing6-throttle-gate-wot` — confirmed 17/12
+- **`fuel34b…gate` with half the corner — its prediction written
+  17/12 before any build**: *The spark at the top*, *Its prediction*
+  (`--expect d2= d1= cover014= fuel_lh= rpm= advance= air= --before
+  86`).
+- **`fuel34b-adv8-swing6-throttle-gate-wot` — read 17/12** (`86`;
+  `changecheck.py check 86 --expect d2+ d1- weak23- weak14+ cover014+
+  fuel_lh= rpm= advance= air= --before 85 --record`): `d2+ d1-
+  cover014+ fuel_lh= rpm= advance= air=` as predicted, `weak23-
+  weak14+` not shown; the fuel **stays**, the spark **back by half**,
+  the gate not back (*`fuel34b`*, *The spark at the top*, *Misfire
+  detection's load gate*). **Confirmed 17/12
   evening, its predictions written before any write**: the fuel's,
   *`fuel34b` — the four cylinders by pair*, above (`--expect d2+ d1-
   weak23- weak14+ cover014+ fuel_lh= rpm= advance= air= --before 85`;

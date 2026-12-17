@@ -177,6 +177,22 @@ the cell's settled value is the next days'). With the factor near
 (above); nothing stored on this drive. No cause moved: the ranking is
 unchanged.
 
+**17/12, `gate`** (`86`, the first drive on
+`fuel34b-adv8-swing6-throttle-gate-wot.bin`, the factor on 3 and 4
+alone; *The readings*): **−5.5 / +8.6** at the end of about two hours
+from the reset, 45 minutes of it at a warm idle. The idle cell where
+`85`'s ended, not "a point or two less negative" as `plan.md` reckoned
+from the factors' sum (524 against 542, 3.4 % less fuel written in at
+the idle) — **that prediction missed**: the loop took the factor's sum
+out without the cell moving. **The part-load cell back at +8.6**, the
+top of its range, on a drive with no cap: so `85`'s +3.9 was more a
+reset's first, short reading than the cap's clipping gone — *the
+reading of 17/12 above is weakened*. *Reasoned*: mask `06` takes the
+factory's part-load factor from 1 (about 1.5–3 % of 1's fuel above
+the idle's rows), at most about 0.8 points of the four's — not the
+4.7 points the cell rose. One drive; watched. No cause moved: the
+ranking is unchanged.
+
 **Ranked** (*The causes, ranked*; **agreed with the owner, 28/11**,
 unchanged since):
 1. **M1 fuel from the oil through the crankcase ventilation** — fuel
@@ -421,6 +437,7 @@ date; the files `test/fixtures/vcds/vcds-*-032*.csv`):
 | 16/12 midday → evening | reset (the owner's clear of the fault memory on arriving, after `loop1`'s reading; reported in the afternoon) **→ 0.0 / 0.0** (16:30:08, before `alt1`'s start, the engine off: the reset read) **→ −7.0 / +8.6** (18:18:10, driving home after the stop and the cut of 4, 2,550 rpm) | **`alt1`, `fuel134-adv8.bin`, nothing changed** (`82`): a part-warm start (coolant 34.5 °C), queues and town, fifteen pulls by the bus' count, **the meter high** (b7 182, at the cap's edge), **a 57-minute warm stop** (oil 101 °C, the intake air to 67 °C), then injector 4 cut for about 48 s; no 033; the tank full. 055 −1.53 g/s learnt before the start (kept through the clear), −0.76 / −1.32 g/s at the end. **006.4 −34.4 % before the start and −22.7 % at the end** — the altitude factor moved 12 points through the drive and the idle cell learnt its usual figure beside it |
 | 16/12 night | **0.0 / 0.0** (21:03, before `alt2`'s start, the engine off; the owner's clear after `alt1`) **→ −4.7 / +7.0** (21:27, at the end of `alt2`, 2,160–2,360 rpm) **→ −7.0 / +7.0** (23:03, before `alt3`'s start, the engine off) **→ −7.8 / +7.0** (23:34:51, driving, 2,550 rpm) | **`alt2` and `alt3`, `fuel134-adv8.bin`, nothing changed** (`83`, `84`): there and back, about half an hour each, no warm stop and no cut; `alt3` opened with a 10-minute standing idle on part-warm oil (to 69 °C, coolant 92 °C); seven pulls by the bus' count in each, **the meter high** (b7 186). 055's learnt air −1.26 g/s through `alt2`, −1.26 → −1.49 g/s through `alt3`. **006.4 −23.4 → −26.6 % (`alt2`), −26.6 → −18.8 % (`alt3`)**. The cell's step from −4.7 to −7.0 lies between `alt2`'s last reading and `alt3`'s first; no sample between them dates it (A010.5) |
 | 17/12 night | reset (the write of `fuel134-adv8-swing6-throttle.bin`, 16/12 before midnight) **0.0 / 0.0** (00:07, before the start) **→ −4.7 / +3.9** (01:13:30, the warm idle after the stop and the cut of 4, intake air 51 °C) **→ −5.5 / +3.9** (01:56:43, driving, at "konec") | **`image`, `fuel134-adv8-swing6-throttle.bin`** (`85`): the lambda gains at 6 / 20 and the throttle model fitted to the body; the pulls (the meter high on all, b7 192), a 47-minute warm stop, the cut of 4, a last stop with every load on for five minutes. 055's learnt air −1.14 g/s at the stop's end, −0.88 at the end. **006.4 −10.2 → −1.6 %**. **The part-load cell at +3.9 where `alt1`–`alt3` ended at +7.0 to +8.6**: before the fit the load stood on the ECU's cap at 35–50° of throttle with the loop closed (37 % of such samples on `alt2`, the controller adding 1.9 % there) and the cell learnt the controller's make-up; on `85` no such sample stands on the cap and the controller's mean is within ±1.2 % in every band of throttle (`ecu/README.md`, *Full throttle on the fitted model*). `81`'s +3.9 was a reset's first drive with few capped samples (9 %) |
+| 17/12 | reset (the write of `fuel34b-adv8-swing6-throttle-gate-wot.bin`, 11:01) **0.0 / 0.0** (11:20, the engine running before the drive) **→ −5.5 / +8.6** (13:29:56, the stop at work, the engine idling, intake air 54 °C) | **`gate`, `fuel34b-adv8-swing6-throttle-gate-wot.bin`** (`86`): the factor on 3 and 4 alone at 134 (the sum 524), the gate at 26, the spark's corner; the crank wheel relearnt, sixteen pulls (all high), a 32-minute warm stop, the drive to work and a 32-minute stop there; the engine cover refitted with the dipstick out for a minute or so about 22 minutes before the reading. 055 −0.02 / −1.31 g/s. **006.4 −1.6 %** at the end. The idle cell as `85`'s; the part-load cell at the top of its range |
 
 ## What the data say
 

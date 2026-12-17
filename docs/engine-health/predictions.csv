@@ -147,3 +147,12 @@ fuel134-adv8-swing6-throttle,85,2026-12-17,,weak14,=,1.25,1.13,0.02,hit
 fuel134-adv8-swing6-throttle,85,2026-12-17,,weak23,-,6.48,7.47,-0.12,not shown
 fuel134-adv8-swing6-throttle,85,2026-12-17,,weak3,-,5.71,8.90,-0.47,not shown
 fuel134-adv8-swing6-throttle,85,2026-12-17,,wot_b7,+,191.9,159.7,5.05,hit
+fuel34b-adv8-swing6-throttle-gate-wot,86,2026-12-17,,advance,=,9.27,9.83,-1.05,hit
+fuel34b-adv8-swing6-throttle-gate-wot,86,2026-12-17,,air,=,2.834,2.895,-0.69,hit
+fuel34b-adv8-swing6-throttle-gate-wot,86,2026-12-17,,cover014,+,100.0,73.5,19.86,hit
+fuel34b-adv8-swing6-throttle-gate-wot,86,2026-12-17,,d1,-,-0.90,9.52,-3.35,hit
+fuel34b-adv8-swing6-throttle-gate-wot,86,2026-12-17,,d2,+,1.47,-12.33,2.60,hit
+fuel34b-adv8-swing6-throttle-gate-wot,86,2026-12-17,,fuel_lh,=,0.992,0.961,0.40,hit
+fuel34b-adv8-swing6-throttle-gate-wot,86,2026-12-17,,rpm,=,797.9,797.0,0.19,hit
+fuel34b-adv8-swing6-throttle-gate-wot,86,2026-12-17,,weak14,+,3.02,1.25,0.28,not shown
+fuel34b-adv8-swing6-throttle-gate-wot,86,2026-12-17,,weak23,-,1.87,6.48,-0.56,not shown

@@ -284,6 +284,16 @@ LOGS = {
     # 202 203 204, then 014 203 204 and 004 014 204 on the way home, 032
     # 055 at the end while driving
     "85": ("image-",),
+    # gate: fuel34b-adv8-swing6-throttle-gate-wot.bin (the factor on 3 and
+    # 4 alone at 134, misfire detection's gate at 26, the spark's
+    # full-throttle corner) over fuel134-adv8-swing6-throttle.bin, the
+    # adaptations reset by the flash; 032 055 204 before, 014 003 204
+    # through the crank wheel's relearning, 014 003 020 through the pulls
+    # and the warm stop, 202 203 204 at its end; 014 003 020 on the way to
+    # work and at the stop there, 202 203 204 in it; 032 055 006 at the
+    # end, the engine idling (read with --until: the owner refitted the
+    # engine cover, the dipstick out, from about 6,640 s)
+    "86": ("gate-",),
 }
 #: Captures whose warm stop 014 could not count on: the write had forgotten
 #: the crank wheel's adaptation and the drive before the stop had not

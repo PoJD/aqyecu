@@ -140,7 +140,7 @@ class AgainstTheFixtures(unittest.TestCase):
     def test_a_log_without_timestamps_is_skipped_rather_than_guessed_at(self):
         self.assertEqual(samples(os.path.join(FIXTURES, "03_drive.txt")), [])
 
-    def test_the_corpus_holds_2402_overrun_fuel_cuts(self):
+    def test_the_corpus_holds_2485_overrun_fuel_cuts(self):
         """Four in 17_drive_property_z1, 72 in the hour of 19, 33 in 24,
         17 and 15 in the two halves of session A, 25 and 26, and 13 and 26
         in the two halves of its second run, 27 and 28, 22 in session B,
@@ -179,12 +179,14 @@ class AgainstTheFixtures(unittest.TestCase):
         (fuel134-adv8's second drive, nothing changed), and 42 and 23 in
         alt2's and alt3's, 83 and 84 (its third and fourth, there and
         back the same night), and 63 in image's, 85, the first drive on
-        fuel134-adv8-swing6-throttle.
+        fuel134-adv8-swing6-throttle, and 83 in gate's, 86, the first on
+        fuel34b-adv8-swing6-throttle-gate-wot (the crank wheel relearnt on
+        the overrun).
 
         Counted per log, so a change to the detector shows where it moved
         rather than only that the total did.
         """
-        self.assertEqual(self.total, 2402)
+        self.assertEqual(self.total, 2485)
         self.assertEqual(self.per_log, {"17_drive_property_z1.txt": 4,
                                         "19_postfix_drive_z1.txt": 72,
                                         "24_mafswap_drive_z1.txt": 33,
@@ -241,7 +243,8 @@ class AgainstTheFixtures(unittest.TestCase):
                                         "82_alt1_z1.txt": 60,
                                         "83_alt2_z1.txt": 42,
                                         "84_alt3_z1.txt": 23,
-                                        "85_image_z1.txt": 63})
+                                        "85_image_z1.txt": 63,
+                                        "86_gate_z1.txt": 83})
 
     def test_the_cut_does_not_engage_the_moment_the_pedal_comes_up(self):
         """0.41-16.66 s after the lift across the corpus, never at once.

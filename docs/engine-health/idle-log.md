@@ -3926,3 +3926,45 @@ Read in `open.md` S1, *`alt2` and `alt3` read*, S3, H23, *`alt2` and
 Read in `open.md` S1, *`image` read*, S3, H23, *`image` read*;
 `ecu/README.md`, *Misfire detection* and *Full throttle on the fitted
 model*; `lambda-adaptation.md`.
+
+## 17 December 2026 — `gate`, the first drive on `fuel34b-adv8-swing6-throttle-gate-wot.bin`
+
+- **Repairs:** **`fuel34b-adv8-swing6-throttle-gate-wot.bin` written
+  over `fuel134-adv8-swing6-throttle.bin`** (11:01, the black cable,
+  `--slow` after a first try without it failed at the wake with nothing
+  erased; 218 cells, SHA-256 `e16cf98e…3d82`, the checksum matched):
+  the fuel factor on 3 and 4 alone at 134 (mask `06`), misfire
+  detection's load gate at 26, and the spark's full-throttle corner
+  (nineteen cells, up to 3°). Every adaptation reset. The
+  no-communication codes cleared and 098 by the owner. **The engine
+  cover refitted** by the owner at about 13:07–13:08:30, the dipstick
+  out briefly.
+- **Tests:** the laptop session, the MFD out (`86`; 11:17–13:30). 032
+  055 204 before; **014 003 204** through the crank wheel's relearning
+  (204.1 `00010001` at about 11:29); **014 003 020** through the
+  pulls (sixteen by the bus' count) and **a 32-minute warm stop**;
+  **202 203 204** for two minutes at its end; 014 003 020 on the
+  40-minute drive to work and **at a second 32-minute stop there**,
+  202 203 204 in it; 032 055 006 and the fault memory at the end. No
+  injector unplugged.
+- **Changes after:**
+  - *measured:* **the four cylinders level** — over the first stop's
+    first 25 minutes, named by 202, **1 −1.1, 3 −0.6, 4 +0.2, 2
+    +1.6 %** (`85` +8.2 / +1.0 / +1.7 / −10.8); pair 2/3's weak strokes
+    **2.2 a thousand** (7.1), pair 1/4's 3.2 (1.4), all four 2.7 (4.2)
+    — **by the rule the fuel stays**. At the second stop 3 −3.1 %, its
+    weak strokes 7.5 a thousand. **014 counting from the start**
+    (recognition on 100 % of both stops; 1.0 rises a minute at the
+    first, 1 11, 3 8, 4 7, 2 0; 34 at work, 3 27); the gate's new band
+    clean. **020 above 6,000 rpm: 2 in 18 of 20 samples, to 6.0 °CA**;
+    quiet below (0.5–1.1 °CA summed) — **by the rule the corner goes
+    back by half**. The grade 40 (3rd of 57), the common part 2.79 rpm
+    rms (`85` 3.58). The lamp only at the bulb check, no fault stored.
+    032 **0 / 0 → −5.5 / +8.6**; 006.4 −1.6 %. The cranking 1,184 ms.
+  - *felt:* the first stop calm; the stop at work slightly worse,
+    "could be chance"; the gate's change visible at the idle.
+  - *not known:* whether 2's retard above 6,000 rpm is the corner's or
+    the day's (one drive, cool air); the pulls as felt.
+
+Read in `open.md` S1, *`gate` read*, S3, S4, S8, H23; `plan.md` Part
+2, *`fuel34b`*, *The spark at the top*.

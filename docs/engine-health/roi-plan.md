@@ -443,11 +443,12 @@ answer of its own from that drive. **Done 17/12** (`85`; `plan.md`
 Part 2, *After a change*): the swing's gauge met, the fit's first
 and third met (006.4 −1.6 %, every pull high), its second — the
 factor standing still — read on 006 after the next image's write
-(its morning's drive dropped, 17/12 evening); so 5 stays behind that
+(its morning's drive dropped, 17/12 evening; `gate`, `86`, read 006.4
+−1.6 % at its end again, the start's 006 not logged); so 5 stays behind that
 reading and A is not built. **The fuel factor moved to 3 and 4 at
-134 left this review for `plan.md` on 17/12 evening** (Part 1,
-*Next*, confirmed by the owner, with the spark's full-throttle
-corner); a factor for each cylinder stays behind it, a change to the
+134 left this review for `plan.md` on 17/12 evening** (confirmed by
+the owner, with the spark's full-throttle corner; **done and read
+17/12**, `gate`: the four level, the fuel stays); a factor for each cylinder stays behind it, a change to the
 ECU's code.
 **Unchanged**: Stage 1 and the soak in the spring remain the best
 return for cylinder 3 itself.

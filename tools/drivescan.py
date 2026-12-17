@@ -411,11 +411,11 @@ class Drive:
             # the engine run that a cut names, or block 202 where there
             # is no cut (`cylscan.NAMED_202`), keeps its names; a drive
             # with neither reads unnamed here.
-            named = self.cut or self._name_by_202(data)
-            seg = named[0] if named else None
-            self.SLOT2 = [x if s == seg else None
+            named = [self.cut] if self.cut else self._name_by_202(data)
+            segs = {x[0] for x in named}
+            self.SLOT2 = [x if s in segs else None
                           for s, x in zip(self.SEG, self.SLOT2)]
-            self.idles = [x for x in self.idles if x[4] == seg]
+            self.idles = [x for x in self.idles if x[4] in segs]
 
     def _name_by_cut(self, data):
         """The owner's injector cut names the engine run that holds it
@@ -447,25 +447,30 @@ class Drive:
         return seg, slot2
 
     def _name_by_202(self, data):
-        """Block 202's names for the engine run that holds the stroke
-        `name202.py --bind` registered (`cylscan.NAMED_202`): that stroke
-        is its cylinder's, and the count carries the names from the run's
-        first stroke to its last, as a cut's are. (segment, the slot of
-        2), or None -- the stroke must be one of this count's own."""
-        known = cylscan.NAMED_202.get(data.get("file"))
-        if not known or not self.T:
-            return None
-        t, cyl = known[0], known[1]
-        i = bisect.bisect_left(self.T, t)
-        j = min((q for q in (i - 1, i) if 0 <= q < len(self.T)),
-                key=lambda q: abs(self.T[q] - t))
-        if abs(self.T[j] - t) > NAMED_STROKE_S:
-            return None
-        slot2 = (self.K[j] - (2, 1, 3, 4).index(cyl)) % 4
-        seg = self.SEG[j]
-        self.SLOT2 = [slot2 if s == seg else x
-                      for s, x in zip(self.SEG, self.SLOT2)]
-        return seg, slot2
+        """Block 202's names for each engine run that holds a stroke
+        `name202.py --bind` registered (`cylscan.NAMED_202`, one entry or
+        several): that stroke is its cylinder's, and the count carries the
+        names from the run's first stroke to its last, as a cut's are.
+        [(segment, the slot of 2)] -- a stroke must be one of this count's
+        own, and a run two entries name apart is named by neither."""
+        if not self.T:
+            return []
+        found = {}
+        for known in cylscan.named_202(data.get("file")):
+            t, cyl = known[0], known[1]
+            i = bisect.bisect_left(self.T, t)
+            j = min((q for q in (i - 1, i) if 0 <= q < len(self.T)),
+                    key=lambda q: abs(self.T[q] - t))
+            if abs(self.T[j] - t) > NAMED_STROKE_S:
+                continue
+            found.setdefault(self.SEG[j], set()).add(
+                (self.K[j] - (2, 1, 3, 4).index(cyl)) % 4)
+        named = [(seg, slots.pop()) for seg, slots in found.items()
+                 if len(slots) == 1]
+        for seg, slot2 in named:
+            self.SLOT2 = [slot2 if s == seg else x
+                          for s, x in zip(self.SEG, self.SLOT2)]
+        return named
 
     def _idle_slot(self, t0, t1, K, T, R):
         """(slot of the strongest cylinder, its margin) over one idle."""

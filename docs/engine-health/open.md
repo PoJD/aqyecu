@@ -41,7 +41,7 @@ bytes on 0x604 are one of the instruments (`docs/firmware/frames.md`).
 
 ---
 
-## Where it stands — 17 December 2026 (**`image` read**, the first drive on `fuel134-adv8-swing6-throttle.bin`: the swing's gauge met at 0.78 %, 006.4 from −10.2 to −1.6 %, every pull high, 2 not worse by the rule and still the weak one at −12 %; **014 read zero because a write forgets the crank wheel** — misfire detection read in the code, its load gate at the idle to go into the next image; **the pulls after the fit**: more fuel and a richer mixture, the spark 3.5–5° later at the true load; **the four cylinders read against their fuel as one model**, and the next image proposed on it — the factor on 3 and 4 at 134 with the gate; **17/12 evening, the owner: that image is the next step, with the spark's full-throttle corner in it and 020 read after it — built as `fuel34b-adv8-swing6-throttle-gate-wot`; S8, the top end, reopened; the cylinders named from block 202 from now on**; **17/12 night, the audit's A011 answered before the write, all six findings accepted in their facts: the pulls stand at load 137–141 and not 120–128, so the corner as built gives about half of the spark back below 6,000 rpm; 202's names are bound to their run and nothing after `75` is named by its strongest stroke; the rules for the fuel, the spark and the gate made exhaustive — and the owner keeps the spark's corner in this image against the audit's advice to try it apart; then, on his word and before the write, the corner moved onto the columns of load the pulls read — +2.25 / +3.0 / +2.9 / +1.5° by band, 218 cells, `e16cf98e…3d82`**; the state of 16/12, every step of that day, is `git show ca2afc4:docs/engine-health/open.md`)
+## Where it stands — 17 December 2026 (**`gate` read**, the first drive on `fuel34b-adv8-swing6-throttle-gate-wot.bin` (`86`): **by the rule written before it the fuel stays** — over the warm stop's first 25 minutes, named by 202, 1 −1.1, 3 −0.6, 4 +0.2, 2 +1.6 % against `85`'s +8.2 / +1.0 / +1.7 / −10.8, pair 2/3's weak strokes 2.2 a thousand against 7.1, pair 1/4's 3.2 against 1.4; misfire detection on through 100 % of both stops, the gate's new band clean; **the spark's corner goes back by half by its rule** — above 6,000 rpm cylinder 2 retarded in 18 of 20 samples, to 6.0 °CA twice, the bands to 6,000 rpm quiet (0.5–1.1 °CA summed); so the next image is `fuel34b…gate` with half the corner (`plan.md`, *Fuel and spark, decided apart*); before it, **`image` read**, the first drive on `fuel134-adv8-swing6-throttle.bin`: the swing's gauge met at 0.78 %, 006.4 from −10.2 to −1.6 %, every pull high, 2 not worse by the rule and still the weak one at −12 %; **014 read zero because a write forgets the crank wheel** — misfire detection read in the code, its load gate at the idle to go into the next image; **the pulls after the fit**: more fuel and a richer mixture, the spark 3.5–5° later at the true load; **the four cylinders read against their fuel as one model**, and the next image proposed on it — the factor on 3 and 4 at 134 with the gate; **17/12 evening, the owner: that image is the next step, with the spark's full-throttle corner in it and 020 read after it — built as `fuel34b-adv8-swing6-throttle-gate-wot`; S8, the top end, reopened; the cylinders named from block 202 from now on**; **17/12 night, the audit's A011 answered before the write, all six findings accepted in their facts: the pulls stand at load 137–141 and not 120–128, so the corner as built gives about half of the spark back below 6,000 rpm; 202's names are bound to their run and nothing after `75` is named by its strongest stroke; the rules for the fuel, the spark and the gate made exhaustive — and the owner keeps the spark's corner in this image against the audit's advice to try it apart; then, on his word and before the write, the corner moved onto the columns of load the pulls read — +2.25 / +3.0 / +2.9 / +1.5° by band, 218 cells, `e16cf98e…3d82`**; the state of 16/12, every step of that day, is `git show ca2afc4:docs/engine-health/open.md`)
 
 *What was done and measured, day by day, is `idle-log.md`; each result
 is in the evidence of its symptom and hypotheses below. This section
@@ -60,9 +60,9 @@ under load (8/12). **S26, the squeal from the engine bay, closed
 10/12 and reopened 11/12** (heard again at a warm idle). **S8, the
 top end, closed 4/10 and reopened 17/12** (*the owner*: the pulls
 less willing above about 5,000 rpm since the throttle model's fit;
-the spark there 3.5–5° later at the true load — the next image gives
-2.2–3° of it back, its corner moved onto the load the pulls have, and
-020 is read on it).
+the spark there 3.5–5° later at the true load — `gate` gave 2.2–3°
+of it back, and 020 read it: 2 retarding above 6,000 rpm, so the
+corner goes back by half by its rule; S4, S8).
 **Hypotheses settled** (`refuted.md` §C): H3 (C28),
 H9, H10, H11 (C32), H14 (C23, C33), H15, H16 (C30), H17, H19, H21
 (C31), **H24, the timing belt (C34, 8/12)**, and the forms C25 (the
@@ -307,7 +307,8 @@ H12 became a symptom, S30 (*the owner*, 2/12).
   model), every one of 24 pulls high (b7 192, the load field 79–84 %);
   whether the factor now stands still is read on 006 after the next
   image's write (its own morning's drive dropped, *the owner*, 17/12
-  evening).
+  evening): **`gate` (`86`) ended at −1.6 % again**, its start not
+  read with 006 — the next session's start and end read it.
 - **014 after a write counts nothing until the crank wheel is learnt
   again, and since the spark went 8 steps earlier its load gate cuts
   detection out at the warm idle** (17/12, read in the code and on
@@ -319,7 +320,10 @@ H12 became a symptom, S30 (*the owner*, 2/12).
   27–33 with the smaller charge of the earlier spark (recognition on
   for 31–74 % of the stops on the four +8 images, 98–100 % before).
   The throttle model's fit changed the scale 014.2 shows the load on,
-  not the load.
+  not the load. **The gate at 26 on `gate` (`86`)**: recognition on
+  through 100 % of both stops, the wheel learnt before them, 014
+  counting about a rise a minute; the new band's rises matched by
+  the bus but one (S3).
 - **What was measured of the two states before that** (H23): eight of seventeen
   drives on the original map read 13–17 % less air at full throttle
   while the car pulls the same: the reading low, not the air; **only
@@ -376,9 +380,10 @@ H12 became a symptom, S30 (*the owner*, 2/12).
   later.
 - **The top end**: **S8** the pulls less willing above about 5,000
   rpm since the throttle model's fit (reopened 17/12) — the spark
-  3.5–5° later at the true load; the next image gives 2.2–3° of it
-  back (its corner moved onto the load the pulls have, 137–141 to
-  5,500 rpm, *the owner*, 17/12 night; S8) and 020 is read on it.
+  3.5–5° later at the true load; `gate` (`86`) gave 2.2–3° of it back
+  and 020 read it: quiet to 6,000 rpm, **2 retarding above 6,000 in
+  18 of 20 samples** — by its rule the corner goes back by half (S4,
+  S8); his word on the pulls asked for (S8).
 - **The mixture**: S19 P0172 once, and 032's split — **ranked in
   `lambda-adaptation.md`**: the idle cell −4 to −9 % on every settled
   reading before the garage, −0.8 to −2.3 on the five since its
@@ -395,7 +400,9 @@ H12 became a symptom, S30 (*the owner*, 2/12).
   part-load cell +2 to +9.4 % (**+3.9 on `81`**, the third lowest of
   41 last readings; **+8.6 on `alt1`**, with one other the highest
   of 42; **+3.9 on `85`** — the cap's clipping at a half-open
-  throttle gone with the fit, `lambda-adaptation.md`).
+  throttle gone with the fit, `lambda-adaptation.md`); **`86`** (the
+  write's reset, about two hours, 45 minutes of warm idle): **−5.5 /
+  +8.6**, the part-load cell back to the top of its range, watched.
 - **The drive**: **S30** a jerk at a crawl and on moving off, the
   driveline's play; S12 the speed wandering at a held pedal, a hopping
   at a light pedal.
@@ -431,7 +438,8 @@ put a drive fault above a valve; **15/12 night, after `81`
 neither change (`plan.md` Part 2); **16/12, the cap found: unchanged**
 — **H23 reworded the same day** (*the owner*): the ECU's throttle
 model against the throttle body of 2/10, its place kept; *The idle's
-candidates, ranked*):
+candidates, ranked*; **17/12, after `gate`: unchanged** — the four
+level when the pairs are fed alike, as S1's model of the pairs holds):
 the symptom is **each cylinder's margin of stable combustion at the
 factory's idle** — 1 H13 deposits, each cylinder in its own measure;
 2 H1 a valve of 3 that does not seat cleanly (a seat that dilutes; a
@@ -443,7 +451,53 @@ leak ahead of the converter, H18 the stem seals, H22 the ECU's supply
 below the injectors', H23 the ECU's throttle model against the new
 throttle body.
 
-**Last done** (`idle-log.md`, 17/12 night): **`image`, the first
+**Last done** (`idle-log.md`, 17/12): **`gate`, the first drive on
+`fuel34b-adv8-swing6-throttle-gate-wot.bin`** (`86`; written 11:01
+with `--slow`, every adaptation reset; the crank wheel relearnt on the
+way out, 204.1 `00010001` at about 11:29; VCDS 014 003 020, sixteen
+full-throttle pulls by the bus' count, all high; **a 32-minute warm
+stop with two minutes of 202 203 204 at its end**, the drive to work,
+**a second 32-minute stop there with 202 again**; no injector
+unplugged). **Its prediction read** (`changecheck.py check 86
+--expect d2+ d1- weak23- weak14+ cover014+ fuel_lh= rpm= advance=
+air= --before 85 --record`; the warm windows to 6,640 s): `d2+`,
+`d1-`, `cover014+` **as predicted** (2 +1.5 % against −12.3, 1 −0.9
+against +9.5, recognition on 100 % against 74), `fuel_lh= rpm=
+advance= air=` as predicted (0.99 l/h, 798 rpm, 9.3°, 2.83 g/s),
+`weak23-` and `weak14+` not shown (out of one drive's reach, as
+written). **The fuel's rule** (`plan.md` Part 2, *How it is scored*;
+the stop's first 25 minutes, named by 202): **1 −1.1, 3 −0.6, 4
++0.2, 2 +1.6 %**; minutes 21–25 2 −0.4, 3 −0.6; no cylinder under
+−3 % for five minutes; weak strokes a thousand **pair 1/4 3.16, pair
+2/3 2.16, all four 2.66** (`85` 1.40 / 7.07 / 4.24) — **stays**. Of
+the figures written: 2, 3, their sum, 1, both pairs and all four
+inside; **4 +0.2 % under its +1 to +8**. **Named by 202 alone, by
+the three checks** (S1, *`gate` read*): r −0.45 against −0.12 and
+−0.18, the halves on the same stroke, the wheel's pair agreeing at
+the first stop; drivescan's count, held through the drive, puts the
+two stops' names on the same slot. **The spark's rule** (S4, `gate`):
+read in all three bands (53 / 78 / 20 samples from 12 / 9 / 3
+pulls); summed 1.1 / 0.5 / 4.7 °CA, none at 12; **above 6,000 rpm 2
+retards in 90 % of the samples, and 2 reads 6.0 °CA twice** —
+**back by half**. 003.4 at full throttle 23.3 / 24.8 / 27.8 / 33.0°
+by band (predicted 24.0 / 25.5 / 27.3 / 33.8, less the retard).
+**The gate** (S3): on through both stops; in its new band (014.2
+17–19.5 %) 9 and 15 rises over 464 and 550 s, 1 and 0 with no weak
+stroke on the bus — not its "goes back". **014 by cylinder**: 26
+rises at the first stop, 1 11, 3 8, 4 7, 2 0; 34 at work, 3 27. The
+second stop: 3 −3.4, 4 +4.2 % over its first 25 minutes, 3's weak
+strokes 7.5 a thousand — 3 weaker there from its first minute; a step
+at about 6,460 s (1 down 2–3, 4 up 3 points), three minutes **before**
+the engine cover was refitted (the door at 6,643 s), so not the
+dipstick's. The lamp only at the bulb check; no fault stored at any
+read. 032 **0 / 0 → −5.5 / +8.6**; 006.4 −1.6 % at the end (the fit's
+gauge 1 met again). The cranking 1,184 ms (`85` 704), the first start
+after the write, watched. *Felt* (*owner*): the first stop calm; the
+stop at work slightly worse, "could be chance"; fewer 014 counts and
+even cylinders matter to him more than the absolute IdleHealth.
+**The ranking unchanged** (one drive; it reads the four's levels as
+the pairs' fuel, which the model of S1 already holds). **The drive
+before** (`idle-log.md`, 17/12 night): **`image`, the first
 drive on `fuel134-adv8-swing6-throttle.bin`** (`85`; the write 16/12
 before midnight, every adaptation reset; VCDS 014 033 003, 24
 full-throttle pulls by the bus' count, a 47-minute warm stop with
@@ -856,9 +910,19 @@ oil down a stem); floor and swell are one mechanism. The ranking's
 order is kept; the review's odds moved with it (`roi-plan.md`).
 
 **Next** (`plan.md`; *the owner*: only confirmed steps, 12/12):
-**the next image, `fuel34b-adv8-swing6-throttle-gate-wot`**
-(*the owner*, 17/12 evening; `plan.md` Part 1, *Next*; built and
-verified at the desk, 218 cells, SHA-256 `e16cf98e…3d82`): the image in the ECU with **the
+**by the two rules written before `gate`'s write, `fuel34b…gate`
+with half the spark's corner** (`plan.md` Part 1, *Next*; Part 2,
+*Fuel and spark, decided apart*: the fuel stays, the spark goes back
+by half) — the same fuel and gate, every step of the corner halved;
+**the recipe is built on the owner's word**, the halving of its
+one-step cells his to settle (down, to none, is proposed: then the
+rows at 6,200 and 6,520 rpm give +0.75° where 2 retarded, and the
+rows to 5,600 rpm about +1.1–1.5°). One captured drive by the same
+protocol, 020 with the pulls again (two drives read before any second
+step). **Until then no full-throttle pull past about 6,000 rpm.**
+**The record of the step before**: **`fuel34b-adv8-swing6-throttle-gate-wot`**
+(*the owner*, 17/12 evening; written 17/12 at 11:01 and read the same
+day, *Last done*; 218 cells, SHA-256 `e16cf98e…3d82`): the image with **the
 fuel factor on 3 and 4 alone at 134** — after the loop 3 and 4
 +2.3 %, 1 and 2 −2.3 %, the pairs fed alike as on `78` at three
 fifths of its step, 3 above today's +1.8 % — **misfire detection's
@@ -1971,6 +2035,41 @@ stroke's work against the four's mean, warm:
   evening); the pulls not as willing above about 5,000 rpm (S8,
   reopened at his word the same evening; H23, *The pulls after the
   fit*).
+- **`gate` read** (`86`, 17/12, read in the cloud the same day;
+  **`fuel34b-adv8-swing6-throttle-gate-wot.bin`'s first drive**, the
+  factor on 3 and 4 alone at 134, every adaptation reset; the tank
+  about 35 l). **Two warm stops, each named by its own two minutes of
+  202** (`name202.py`, both by the three checks; `cylscan.NAMED_202`
+  holds the two, *Naming the cylinder*): the first 2,029–3,939 s
+  (r −0.45, the next −0.12, the halves −0.50 / −0.48 on the same
+  stroke, the wheel's pair agreeing), the second at work 6,052 s to
+  the end (r −0.45, the next −0.18, the halves −0.44 / −0.46; the
+  wheel's pair not read) — and drivescan's count, held through the
+  43 minutes of driving between, puts both on the same slot.
+  **The first stop by 202's names** (`cylscan.py --minutes`, the run
+  whole): **1 −0.8, 3 −0.6, 4 +0.2, 2 +1.1 %**; weak strokes a
+  thousand 1 4.8, 3 2.7, 4 1.3, 2 1.0 — **the four within 3 % of each
+  other in every five minutes**, 2 between +4 and −1 %, no swell of 3
+  (its deepest half minute −5.4 %); **the first 25 minutes** (the
+  rule's window): 1 −1.1, 3 −0.6, 4 +0.2, 2 +1.6 %, pair 1/4 3.16
+  (63 of 19,949), pair 2/3 2.16 (43), all four 2.66 a thousand. **1
+  now has the most weak strokes** (47 of the 106 in the window) and
+  the lowest level — the cost the model put on 1, a third of the size
+  it forecast (−5 % by the model, −1.1 read). **The second stop**
+  (after a calmer 40-minute drive): **1 −1.4, 3 −3.1, 4 +4.5, 2 −0.1
+  %**, 3's weak strokes 7.5 a thousand — 3 weaker from its first
+  minute (−3.6 to −4.6 % for six minutes), a step at about 6,460 s
+  that took 1 down and 4 up by 2–3 points, and at about 7,690 s 2 to
+  −6 % and 1 to +2 % for the last four minutes (1+4 against 2+3 +6 /
+  −6 % on the laptop's minute table at 13:26). **The step at 6,460 s
+  is not the engine cover**: the owner refitted it with the dipstick
+  out at about 13:07–13:08:30, the driver's door open 6,643–6,713 s,
+  three minutes after the step, and nothing moved at the door
+  (`changecheck.py add --until 6640` keeps the window before it).
+  The grade 40 (3rd of 57), the common part 2.79 rpm rms (`85`
+  3.58, a shift of −2.9: "moved — to watch, better"), the slow swing
+  3.93. *Felt* (*owner*): the first stop calm, the stop at work
+  slightly worse — as the second stop's 3 reads.
 - **The four against their fuel** (17/12, the cloud, for *the owner's*
   question how to level the cylinders without 3's swells or 2's
   dropouts; every stop a cut names, and `78` turned by 360° as the
@@ -1987,6 +2086,7 @@ stroke's work against the four's mean, warm:
   | the same, the spark +8 (`81`) | as `79` | +7.9 / −5.7 / +4.8 / −6.9 | +6.3 · −6.3 |
   | the same (`82`) | as `79` | +12.3 / +0.2 / +1.2 / −13.7 | +6.8 · −6.8 |
   | the same, the swing and the fit (`85`) | as `79` | +9.0 / +0.5 / +2.2 / −11.7 | +5.6 · −5.6 |
+  | **`fuel34b`, 134 on 3, 4, by 202** (`86`, the first stop; *added after the table was read*) | −2.3 / +2.3 / +2.3 / −2.3 | −0.8 / −0.6 / +0.2 / +1.1 | **−0.3 · +0.3** |
 
   **A pair's level follows the pair's fuel** (*measured*, seven
   stops): pair 1/4's fuel over pair 2/3's by 1.6 % on the original and
@@ -3332,6 +3432,25 @@ only on a drive whose state is known, which takes a few pulls in 3rd or
   4 9, 1 4, 2 7 %** of 22,320 counts (*until then* 3 70, 4 13, 1 10,
   2 7 % of 25,668, with the 3,348 of `76` and `78` on the old rule's
   names).
+  **`gate`** (`86`, 17/12, the gate at 26, the wheel learnt at about
+  11:29 before both stops, the engine never switched off): recognition
+  on **through 100 % of both stops**. **At the first stop 26 rises in
+  25 minutes** (1.04 a minute; `changecheck.py` 1.10 counts a minute
+  of the window), by 202's names **1 11, 3 8, 4 7, 2 0** — 1 first,
+  with 1 the cylinder with the most weak strokes on the bus; **at
+  work 34 rises, 3 27, 1 6, 4 1** (the standing log set by its header
+  and trimmed on the idle, 6,376.1 s; by engine speed alone it locks
+  1,300 s out). **The gate's own reading** (`plan.md` Part 2,
+  *Misfire detection's load gate*; each rise by 014.2 of the sample
+  before it): in the band only the new gate counts (17–19.5 %) **9
+  rises over 464 s, 1 with no weak stroke on the bus**, and 15 over
+  550 s, none without; in the band both count 17 over 1,041 s (4
+  without) and 19 over 965 s (3 without) — the new band's rate 1.2
+  and 1.6 a minute against 1.0 and 1.2: no more than the shared
+  band's twice, and far from three unmatched rises. One drive of the
+  two the rule needs. `share014` (the last 30 days to 17/12, `55`–`86`
+  with `76`–`78` and `83`–`85` holding no named standing rise): **3
+  79, 4 9, 1 4, 2 7 %** of 22,752 counts.
 - **Misfire detection in the code** (17/12; the laptop at the car,
   checked in the cloud; `ecu/README.md`, *Misfire detection*). Three
   things decide whether 014 counts, and none is the engine's:
@@ -3644,6 +3763,7 @@ retard):
 | 1/12 night (`58`) | 4 1 of 29 | none | 4 38 % |
 | 2/12 (`62`, eight pulls) | **4 28 %, to 9.0** | 4 26 % | **none in 24** |
 | 10/12 (the drive home, VCDS only, thirteen pulls, all high) | 4 5 %, to 2.2 | none in 27 | 4 16 %, to 4.5 |
+| **17/12 (`86`, `gate`: the corner +2.25–3° to 6,000 rpm, +1.5° above; the bus' throttle, not 014.2, sixteen pulls, all high)** | — | 4 21 %, 2 15 % (to 6.0), 1, 3 under 5 % | **5,300–6,000: 4 17 %, 2 8 %, 1 4 %; above 6,000: 2 90 % (to 6.0), 1 30 %, 4 25 %** |
 
 - **4's retard at 3,000–4,700 rpm stays on every drive**; **the top
   band's retard on 2 and 3 comes and goes between drives** with nothing
@@ -3681,6 +3801,28 @@ retard):
   same lower load and the same extra advance, with the fuel reckoned
   on the cut load besides; whether 020's retard follows the cap pull
   by pull is not read.
+- **`gate` (`86`, 17/12), the first 020 on the fitted model and on the
+  spark's corner** (`plan.md` Part 2, *The spark at the top*, its rule;
+  every 020 sample set on the bus by its log's own offset, 768.4 and
+  3,810.9 s, kept where the bus' throttle is on the floor and the
+  engine above 4,700 rpm; 151 samples, none unpaired; 5–10 °C outside):
+  **4,700–5,300 rpm** 53 samples from 12 pulls, 4 in 21 %, 2 in 15 %
+  (6.0 °CA once, the sample after a pull to 6,264 rpm and its upshift),
+  1 and 3 under 5 %, **1.1 °CA summed**; **5,300–6,000** 78 from 9, 4
+  17 %, 2 8 %, 1 4 %, 3 once, **0.5 summed**; **above 6,000** 20 from 3
+  pulls, **2 in 18 of 20** (2.2–5.2 °CA, 6.0 once at 6,073 rpm on the
+  way to work), 1 30 %, 4 25 %, 3 once, **4.7 summed**; no cylinder
+  near 12. 1, which lost its factor at full load in this image, in
+  under a third everywhere. **By the rule: read in all three bands;
+  2 above half the samples above 6,000 and 2 at 6 °CA twice — back by
+  half.** *Reasoned*: the bands to 6,000 rpm are as quiet as the high
+  drives before (0.0–1.4 summed above 5,300), so the step there is
+  borne; above 6,000 it is 2 again, as on the capped days, on a
+  richer mixture and cool air — the row's own +1.5° and the band's
+  load (`A6` about 121) are where the knock limit sits for 2. 003.4's
+  medians by band 23.3 / 24.8 / 27.8 / 33.0° against 24.0 / 25.5 /
+  27.3 / 33.8 predicted (less the retard) — the corner reached the
+  engine. *Felt*: not reported.
 - **2 is the strongest cylinder at a warm idle**, which makes its retard
   at the limiter odd (*the owner*) — but **not odd for knock** (*general*):
   the cylinder that fills and burns best makes the highest peak
@@ -3779,6 +3921,13 @@ left so) — and
 **020 is logged through its pulls**, because on the capped days the
 knock control was taking that advance back from 4 and 2 above 5,300
 rpm (S4). The rule it is read by is written there before the write.
+**Read on `gate`** (`86`, 17/12; S4): the corner reached the engine
+(003.4 23.3 / 24.8 / 27.8 / 33.0° by band, about a degree under the
+forecast, the knock control's share included); quiet to 6,000 rpm,
+**2 retarding above 6,000 in 18 of 20 samples — by the rule the
+corner goes back by half** in the next image; the torque by the
+acceleration not read for it. **His word on the pulls is asked for**:
+the seat opened this symptom.
 
 **It closes** when he says the pulls are back and 020 has read
 inside the rule on two drives — or when he takes the top end as it
@@ -6145,6 +6294,15 @@ on every VCDS log that holds a load field and 003, the code *read* in
   the end. The idle's load field 20.3 % where it read about 30: the
   scale (D follows the factor), not the charge — the air 2.90 g/s as
   `81`'s.
+- **`gate` read** (`86`, 17/12; the fitted model's second image, its
+  write resetting the factor again; 032 055 204 before, 032 055 006 at
+  the end with the engine idling): **006.4 −1.6 % at the end**, as on
+  `85` — the fit's gauge (1) met on a second write; gauge (2), the
+  factor between a session's start and end, has no 006 at the start
+  of this one (the start read 204 for the wheel) and is read at the
+  next. **Every pull high** (b7 191–194, sixteen by the bus' count),
+  the air a stroke at 3,000–4,500 rpm 515 mg. 055 −0.02 / −1.31 g/s
+  at the end; the intake 54 °C.
 - **The pulls after the fit** (17/12, for *the owner's* report that
   `85`'s pulls felt less willing above about 5,000 rpm and his
   question whether the fit took fuel away under load; the bus and 003
@@ -7052,6 +7210,19 @@ diagnosis); the first such drive is read by `name202.py`'s three
 checks — not against what five cuts found on the image in the ECU,
 which the next image is predicted to change — and a cut is asked for
 only where 202 names nothing.
+**The first such drive, `gate` (`86`, 17/12), was named twice by 202
+alone**: two minutes in each of its two warm stops, both by the three
+checks (r −0.45 against −0.12 and −0.18; the halves on the same stroke
+to 0.07 s; the wheel's pair agreeing where it read). **`NAMED_202`
+holds a tuple of entries for a capture with more than one named
+run** (`cylscan.named_202()`); **and the two agree with each other**:
+drivescan's count, held through the 43 minutes of driving between the
+stops, puts both bound strokes on the same slot of 2 — two namings
+made apart, 2,600 s apart, a check neither could give alone
+(`test_name202.py`; a run two entries name apart would be named by
+neither). 202 read with the wheel learnt (204.1 `00010000` and
+`00110000`): 203.2 not zero at the first (419) though the band was
+learnt (`vcds.md`).
 
 **The leads' order on the coil** (*owner-read off the car, 1/10/2026*):
 **1, 4, 2, 3, clockwise from the top tower** — 1 and 4 side by side, 2 and 3
