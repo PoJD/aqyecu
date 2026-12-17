@@ -3363,6 +3363,33 @@ left every hypothesis's fit table the same day; the ranking, re-read
 without it, unchanged — it was a mark for H8 (✔), H0, H22 and H23 (~),
 none of which it ranked.
 
+**Read on the bus after closing** (17/12 evening, *the owner's* question;
+a scratch scan of `60`–`87`, each capture alone; gears by km/h per 1,000
+rpm; the closed-throttle rest at 0x280 b5 35 on every capture). Three
+drives on the fitted model (`85`–`87`) against twenty-four before
+(`60`–`84`, the same throttle body):
+
+| | before: median (range) | `85` / `86` / `87` |
+|---|---|---|
+| 0.4-s windows in 2nd at 8–35 km/h holding an idle-switch flick | 20 % (12–34) | 15 / 10.5 / 17 |
+| the engine speed about its 0.4-s trend in those windows, rpm rms | 8.8 (7.2–12.6) | 7.3 / 6.6 / 8.8 |
+| the same without a flick | 5.8 (4.8–8.2) | 5.9 / 5.8 / 5.4 |
+| flick over none | 1.5 (1.18–2.46) | 1.24 / 1.14 / 1.63 |
+| a light, steady pedal (b5 36–75 held within 4 counts for 2 s, 3rd–5th, 1,400–2,600 rpm), rpm rms about the 0.4-s trend | 3.98 (3.39–4.79) | 3.20 / 3.94 / 3.42 |
+| b7 at the flick, open less rest, median | −1.4 (−2.3 to −0.2) | +0.3 / 0.0 / −0.9 |
+
+**The direction he feels, the size not shown**: the flicks fewer and the
+engine swinging less with them on two of the three, the light pedal's
+scatter at or under the bottom of the range on two, the torque step at the
+flick smaller on all three — every figure inside the range of the drives
+before, and each drive's driving decides how often it crawls in 2nd. The
+wandering at a held pedal (4-s windows, the pedal within 2 counts, over 30
+km/h) reads nothing: too few windows a drive and as many high as low.
+*Reasoned*: the flick's step is the load the ECU reckons at the reopening,
+which the fit made the air the engine takes (S12 above, *Since the image of
+16/12*) — a smaller step is what the fit would give; three drives do not
+make it a measurement, and the symptom stays closed on his word.
+
 *Condensed 2/12/2026 at the owner's request; the full text, S20's
 included, is in `git show fc201d5:docs/engine-health/open.md`, this
 heading. One symptom since 25/11* (*the owner's decision*: S20, the speed
