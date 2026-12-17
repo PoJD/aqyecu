@@ -20,11 +20,8 @@ as it stood, so that a drive could be flashed and recorded from here). Until
 the second pass is finished: `tools/` still carries the firmware's own tools
 (`replay.py`, `checkdocs.py`, `cycles.py`, `flash.py` …) — they are canfuel's
 and are not maintained here; the unfiltered captures before 17/12/2026 are
-still in canfuel's release `raw-captures`. **This repository's own release
-`raw-captures` may not exist yet** (a cloud session cannot create one): the
-first laptop session that uploads a capture creates it first —
-`gh release create raw-captures --title "Raw CAN captures" --notes
-"Unfiltered CAN captures, gzip"` — and removes this sentence.
+still in canfuel's release `raw-captures`. This repository's own release `raw-captures` exists (created 17/12/2026
+from the laptop); new captures go there.
 
 ---
 
