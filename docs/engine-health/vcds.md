@@ -41,7 +41,7 @@ was first recorded counted from the wrong end and corrected on 28/9/2026.
 | **002** | engine speed · load · injection time · **mass air flow** | full-load air and load; b6 of 0x288 is injection time |
 | **003** | engine speed · **mass air flow** · throttle angle · ignition advance | mass air flow is not on the CAN bus; the idle advance shows the idle control working. **003.2 is reckoned from the load after the ECU's cap** (register `4E` from `CA90` × engine speed; `ecu/README.md`, *The altitude factor, the throttle model and the cap*; the audit's A008.4): with a load field at 99.5 % in the same log it is the cap's air, not the meter's |
 | **004** | engine speed · **ECM supply voltage** (spec 12.0–14.5 V) · coolant · intake air temperature | the ECM's own view of its supply: the voltage-drop tests in `open.md` H4 |
-| **006** | engine speed · load · **intake air temperature** · altitude correction factor | the volumetric-efficiency bracket in `docs/firmware/frames.md`; **the only group that shows D's inputs beside the load field** — 006.4 is `C00D`, 100 × (`C00D` − 128) / 128 % (−35.2 % throughout `loop1`, 16/12), 006.3 the intake air `9A` at 1.5 °C a step (two values of `9A` each), so `tools/loadaxis.py` rebuilds D and recovers `A6` (`ecu/README.md`, *The load field*). Logged with 003 as `loop1`; the air at the sensor rose 24 → 58 °C over a 25-minute warm stop |
+| **006** | engine speed · load · **intake air temperature** · altitude correction factor | the volumetric-efficiency bracket in [`docs/firmware/frames.md`](https://github.com/PoJD/canfuel/blob/main/docs/firmware/frames.md); **the only group that shows D's inputs beside the load field** — 006.4 is `C00D`, 100 × (`C00D` − 128) / 128 % (−35.2 % throughout `loop1`, 16/12), 006.3 the intake air `9A` at 1.5 °C a step (two values of `9A` each), so `tools/loadaxis.py` rebuilds D and recovers `A6` (`ecu/README.md`, *The load field*). Logged with 003 as `loop1`; the air at the sensor rose 24 → 58 °C over a 25-minute warm stop |
 | **010** | engine speed · **relative load** · throttle · advance | the load reference (0 °C, 1013 hPa) |
 | **014** | engine speed · load · **misfire count** · detection state | the idle misfires (S3). **The load field** (014.2, and 002.2, 005.2, 006.2, 010.2 …) is 256 × `A6` / D in the code — the lambda gain maps' load axis `A6` scaled by a moving D, not `A6` (`ecu/README.md`, *The lambda controller*). **Not comparable between days as a load**: D moved from about 117 (`81`, 15/12, *reasoned* from 003) to 95–99 (`loop1`, 16/12) with `C00D`, and within a stop with the intake air. **D is also the cap on the load: a field at 99.5 % is the load cut off at it** (`open.md` H23, *The low state is the load's cap*; `tools/altfactor.py`) |
 | **020** | ignition retard of **all four cylinders** in one group | knock control per cylinder (S4); replaces 022 + 023 and frees a slot. **The four fields are the ECU's knock slots as it keeps them, in firing order — by the code cylinders 1, 3, 4, 2, not 1 to 4** (read 17/12/2026, `ecu/README.md`, *Knock control*; taken as it stands at the owner's word — the code over the label, no check on the car; `open.md` S4, *Which cylinder a field is*). One knock is one step — 3.0 °CA from 5,000 rpm, 4.5 at 2,520–5,000 — given back 0.75 °CA about every 2 s, so a log is read by its rises (`tools/knockscan.py`), not by the share of samples that show a retard. Under a load `A6` of 50 the group shows 0 whatever a cylinder still holds, and a value that appears for one sample as the throttle opens is a stored retard shown again, not a knock (`knockscan.py --cells` tells them apart) |
@@ -260,9 +260,9 @@ finding:**
   070, 077, 098–100 — and every temperature in them is coolant (001, 004, 077,
   099, 100), intake air (004, 006) or catalytic converter (034, 046). So
   `OilTemp` on 0x420 cannot be cross-checked against the ECU
-  (`docs/firmware/can-decoding.md` question 10).
+  ([`docs/firmware/can-decoding.md`](https://github.com/PoJD/canfuel/blob/main/docs/firmware/can-decoding.md) question 10).
 - **No torque in Nm.** Looked for in 2026 and not there; the scale came from
-  the full-throttle plateau instead (`docs/firmware/can-decoding.md`
+  the full-throttle plateau instead ([`docs/firmware/can-decoding.md`](https://github.com/PoJD/canfuel/blob/main/docs/firmware/can-decoding.md)
   question 8).
 
 ### 202, 203, 204 — misfire detection's own figures (found 17/12/2026)
@@ -380,7 +380,7 @@ looks — the controller following (−3.9, then −7.8 %) and the flow 0.10,
   needs, 001 field 4, was not read: 001 was not logged beside it.
   Until 15/11 this entry said the block had not been read this way.
 - **On the bus** a basic setting is 0x480 b1 bit 5 (the ECU cutting the
-  A/C compressor, `docs/firmware/can-decoding.md`): set from the moment
+  A/C compressor, [`docs/firmware/can-decoding.md`](https://github.com/PoJD/canfuel/blob/main/docs/firmware/can-decoding.md)): set from the moment
   a group is engaged in basic settings, whether or not its test starts.
 
 **Basic settings is not the output test**, and the two are easy to confuse.

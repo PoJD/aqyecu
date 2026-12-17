@@ -12,7 +12,7 @@ What one stroke looks like
 --------------------------
 
 0x280's engine speed is recomputed once per 180 deg of crank, one power
-stroke (docs/firmware/can-decoding.md trap 6). **A stroke that gives nothing
+stroke (canfuel's docs/firmware/can-decoding.md trap 6). **A stroke that gives nothing
 is one step, not two**: on `43`'s cut on injector 4 the dead slot reads one
 step of about -24 rpm, and the next window +17 (docs/engine-health/open.md,
 S1, *How many strokes make a dip*). So two losing steps in a row are two

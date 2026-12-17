@@ -79,7 +79,7 @@ def samples(path):
     for f in frames:
         t = (f.ts_ms - t0) / 1000.0
         if f.can_id == 0x1A0 and len(f.data) >= 4:
-            # docs/firmware/can-decoding.md trap 1: the gate is not an equality.
+            # canfuel's docs/firmware/can-decoding.md trap 1: the gate is not an equality.
             if (f.data[1] & 0x40) and not (f.data[1] & 0x03):
                 speed_mmh = (f.data[2] | (f.data[3] << 8)) * 5
         elif f.can_id == 0x420 and len(f.data) >= 4 and f.data[3] != 0xFF:

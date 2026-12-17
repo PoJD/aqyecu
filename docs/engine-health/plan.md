@@ -12,8 +12,8 @@ records it**, and the file is deleted when it is empty.
 drive and every VCDS session, and every test kept "by opportunity" or
 "one day", live in `open.md`, *The plan, the routine, and what is kept for later*.
 The plan as it stood before that, every item with its full steps:
-`git show fc201d5:docs/engine-health/plan.md`; before the condensing of
-20/10, `git show d327332:docs/engine-health/plan.md`.
+canfuel's [`fc201d5:docs/engine-health/plan.md`](https://github.com/PoJD/canfuel/blob/fc201d5/docs/engine-health/plan.md); before the condensing of
+20/10, canfuel's [`d327332:docs/engine-health/plan.md`](https://github.com/PoJD/canfuel/blob/d327332/docs/engine-health/plan.md).
 
 ---
 
@@ -531,7 +531,7 @@ owner felt as calmer on `73`, "no jerking in the seat" — **costs fuel
 and fine steps; earlier spark** — the display's best grade, `72` — **a
 larger slow swing** he felt as unrest. Which matters more is his
 (*decision*, 14/12: not a step of the investigation; the series' text
-as it stood, `git show 8a72062:docs/engine-health/plan.md`): **he kept
+as it stood, canfuel's [`8a72062:docs/engine-health/plan.md`](https://github.com/PoJD/canfuel/blob/8a72062/docs/engine-health/plan.md)): **he kept
 `stagez-10.bin`** (14/12), `ecu4` to be seen after its days — and
 the same day decided against driving on it: **`ecu7` straight away**
 (*the owner*, 14/12), `ecu4` not run. **`ecu7` read 14/12** (`74`,
@@ -1986,7 +1986,7 @@ standing-idle window takes 860 — `idledips.py`'s lowest bands 700–900
 and 600–900 rpm, `cylscan.py` 550–1,150 (its resting throttle from
 700–900), `livewatch.py`, `misfshare.py` and `weakcontext.py`
 600–1,000 — and the converter's idle gate is standstill and the pedal
-at rest, no engine speed (`src/config.h`, *The idle gate*); the torque
+at rest, no engine speed ([`src/config.h`](https://github.com/PoJD/canfuel/blob/main/src/config.h), *The idle gate*); the torque
 rule shows a hard zero standing at any speed. **What does not carry
 over is every figure in rpm** (*reasoned*: a weak stroke's slice of
 energy is a dip of about 1/speed): `IdleHealth` and the grade (in rpm
@@ -2045,7 +2045,7 @@ does not stay**, and `ecu8` builds on `stagez-10.bin`. 014 9.5 a
 minute at the stop, the most of any drive with the meter high (0.5–5.1
 before); its rises while driving at a light pedal (17, 51 an hour)
 inside the original's 33–96 an hour — the series' images had 5–20.
-The prediction as it stood: `git show 76487c5:docs/engine-health/plan.md`.
+The prediction as it stood: canfuel's [`76487c5:docs/engine-health/plan.md`](https://github.com/PoJD/canfuel/blob/76487c5/docs/engine-health/plan.md).
 
 **`ecu8` read** (14/12 evening, `75`; *measured*, `changecheck.py
 check 75 --before 73 --record "ecu8 idle 860"`, the band spectrum in
@@ -2067,7 +2067,7 @@ coolant 101.9 °C and the oil 106 °C at the stop, both the highest of
 47**. So `idle860-z10.bin` earns nothing its fuel and heat pay for;
 **the proposal was `stagez-10.bin` back**; the owner chose `ecu9`
 (*Which image stays*).
-The prediction as it stood: `git show f2665c6:docs/engine-health/plan.md`.
+The prediction as it stood: canfuel's [`f2665c6:docs/engine-health/plan.md`](https://github.com/PoJD/canfuel/blob/f2665c6/docs/engine-health/plan.md).
 
 ## `calm1` — why, and how it is read
 
@@ -2123,8 +2123,7 @@ chambers and inlet ports through the plug holes and the runners, the
 upper intake off — **in place of the cleaner drawn in through a vacuum
 hose** (GM's way, `open.md` 6s, in the plan since 8/12), **with no
 leak-down or other reading before it** (*the owner*: the readings
-skipped, the repair aimed at 3's valves). What it was: `git show
-58982d9:docs/engine-health/plan.md`.
+skipped, the repair aimed at 3's valves). What it was: canfuel's [`58982d9:docs/engine-health/plan.md`](https://github.com/PoJD/canfuel/blob/58982d9/docs/engine-health/plan.md).
 
 **Why this way** (*reasoned*, the review): drawn in at 2,000 rpm the
 cleaner goes to all four as a mist, most of it burnt or blown out as
@@ -2935,8 +2934,7 @@ ranking is.
   mechanism ran, a few per cent and not the fifth reckoned; the cover's
   `weak3- misf014- swell_share- grade-@H1` not shown, inside the range,
   though the stop had no swell at all (`idle-log.md`, 12/12; `open.md`
-  S1, *On Stage Z*). The prediction and its reasons: `git show
-  ca9ab29:docs/engine-health/plan.md`, *After a change*; the session,
+  S1, *On Stage Z*). The prediction and its reasons: canfuel's [`ca9ab29:docs/engine-health/plan.md`](https://github.com/PoJD/canfuel/blob/ca9ab29/docs/engine-health/plan.md), *After a change*; the session,
   *`ecu0`, `ecu1` and `ecu2`*, the same. **`ecu2b`, Stage Z's second
   drive** (`69`, 13/12, `67`'s `--expect` again, `--record "ecu2 Stage
   Z 4 steps, second drive"`): `advance-` and `rpm=` met again (0.3°);
@@ -2945,11 +2943,11 @@ ranking is.
   **`67`'s calm stop did not repeat**: a swell from the fifth minute to
   −25 %, then 17 minutes unbroken on the floor; the slow swing the
   lowest of 40 (`idle-log.md`, 13/12; `open.md` S1, *On Stage Z*).
-  The text as it stood: `git show d8cbf35:docs/engine-health/plan.md`;
-  *Step 2's three drives*, `git show 0f4f552:docs/engine-health/plan.md`.
+  The text as it stood: canfuel's [`d8cbf35:docs/engine-health/plan.md`](https://github.com/PoJD/canfuel/blob/d8cbf35/docs/engine-health/plan.md);
+  *Step 2's three drives*, canfuel's [`0f4f552:docs/engine-health/plan.md`](https://github.com/PoJD/canfuel/blob/0f4f552/docs/engine-health/plan.md).
 - **The spark series** (12–14/12), each image read against the one
   before it (`changecheck.py check NN --record`; the predictions as
-  they stood, `git show 8a72062:docs/engine-health/plan.md`; the three
+  they stood, canfuel's [`8a72062:docs/engine-health/plan.md`](https://github.com/PoJD/canfuel/blob/8a72062/docs/engine-health/plan.md); the three
   images of every row, not in the plan, predicted 14/12 in the cloud
   before `changecheck.py` read them, from that file's table *What each
   image does* and nothing measured since — the laptop's rough figures

@@ -103,7 +103,7 @@ import canlog  # noqa: E402
 import cutscan  # noqa: E402
 import cylscan  # noqa: E402
 
-#: 0x280's period (docs/firmware/can-decoding.md, Trap 6): one frame a
+#: 0x280's period (canfuel's docs/firmware/can-decoding.md, Trap 6): one frame a
 #: stroke at 30 / FRAME_S rpm.
 FRAME_S = 0.01065
 #: The timing of a value's change corrects the phase below this, the
@@ -188,7 +188,7 @@ CAR_ENGINE_J = 0.22
 CAR_WHEELS_J = 3.6
 CAR_WHEEL_R_M = 0.316
 AIR_KG_M3 = 1.2
-#: The firmware's drag line in b7 counts and its scale (src/config.h,
+#: The firmware's drag line in b7 counts and its scale (canfuel's src/config.h,
 #: DRAG_TORQUE_*, TORQUE_CNM_PER_BIT).
 DRAG_B7_BASE = 9.11
 DRAG_B7_PER_RPM = 0.6905 / 106.0

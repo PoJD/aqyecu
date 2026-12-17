@@ -2,7 +2,7 @@
 """Tests for fixturesummary.py -- and the check that its stored summary is
 the corpus's.
 
-The corpus-wide tests (test_canlog, test_coastscan, test_bench_test) read
+The corpus-wide tests (test_canlog, test_coastscan) read
 test/fixtures/summary.json instead of parsing every fixture. That is only
 as good as the summary, so this file holds it to the corpus:
 

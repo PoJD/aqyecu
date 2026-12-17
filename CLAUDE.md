@@ -8,14 +8,11 @@ recordings (`test/fixtures/`) and the independent auditor's reviews
 (`docs/audit/`).
 
 The **converter firmware** that puts consumption, torque and the idle figures
-on the display is the sibling repository `github.com/PoJD/canfuel`; this
-repository was split out of it on 17/12/2026 so that canfuel holds only the
-firmware. **Anything here that names `docs/firmware/…`, `src/…`, `mplab/…`,
-`test/*.c` or a tool that is not in `tools/` here (`b7scan.py`,
-`busload.py`, `bench_test.py`, `flash.py`, `checkdocs.py` …) means that path
-in `canfuel`.** The two may refer to each other
-freely. History before the split is canfuel's (`git log` there, up to
-`9eff23b`).
+on the display is the sibling repository
+[`canfuel`](https://github.com/PoJD/canfuel), which this repository was split
+out of on 17/12/2026; its history before the split is there (up to
+[`9eff23b`](https://github.com/PoJD/canfuel/commit/9eff23b)). A path of canfuel's named here (`docs/firmware/…`, `src/…`) is a
+link into it in a document and "canfuel's …" in a comment; keep new ones so.
 
 ## The sibling checkout — canfuel beside this repository, always pulled
 
@@ -78,8 +75,8 @@ docs/audit/       the independent auditor's, read-only to Claude (below)
 ⚠ **The VCDS label file is deliberately not kept here** (Ross-Tech's,
 commercial). This project keeps its own summary of the blocks it uses, in
 `docs/engine-health/vcds.md`; the owner's copy (06A-906-018-AQY, Czech) is
-in his private artifact *VCDS label 06A-906-018-AQY* (find it with the
-Artifact tool's `action: "list"`), never copied here. **Where the label
+in his private artifact *VCDS label 06A-906-018-AQY* (find it with
+`list_artifacts`), never copied here. **Where the label
 and the ECU's code disagree, the code is trusted** (*the maintainer*,
 17/12/2026): the fields of 020, 022/023 and 026 are cylinders 1, 3, 4, 2
 (`ecu/README.md`, *Knock control*), not 1 to 4 as the label has them.
@@ -104,9 +101,7 @@ The firmware's own gates (the C suite, `replay.py --host-build`,
 - **In a cloud container, never run the Python suite in one process**:
   `unittest discover` over `tools/` was killed for memory (exit 137,
   *the maintainer*, 14/12: it has happened several times). Run it file
-  by file, in the background:
-  `cd tools && for t in test_*.py; do echo "$t: $(python3 -m unittest
-  ${t%.py} 2>&1 | tail -1)"; done`.
+  by file, in the background, as the first line above does.
 - **The corpus-wide tests read `test/fixtures/summary.json`, not the
   corpus** (*the maintainer*, 15/12: the suite had outgrown the time and
   the memory). `tools/fixturesummary.py` keeps each fixture's facts under
@@ -208,7 +203,7 @@ in the same commit.** He must never have to ask for it. The pass:
 7. Then `grep -n -i "not yet\|next \|tonight\|postpon\|waits\|until"` over
    the folder and read each hit.
 8. **The owner's private page *Pořadí hypotéz volnoběhu*** (Czech; find it
-   with the Artifact tool's `action: "list"`, `read` it, update and publish
+   with `list_artifacts`, `read_artifact` it, update and publish
    to the same URL): whenever the ranking, a hypothesis's for and against,
    its test or `plan.md`'s order of tests changes, the page is republished
    in the same session, with its "stav k" date (*the maintainer, 4/11/2026*).
@@ -266,7 +261,7 @@ itself is not finished.
   (*12/10*). The full VIN is in his private claude.ai artifact *New Beetle
   VIN*; **the photo album** (Google Photos, every repair since 6/2026) is in
   the private artifact *New Beetle Photo Album* with how to page it from a
-  cloud session — find both with the Artifact tool's `action: "list"`, never
+  cloud session — find both with `list_artifacts`, never
   copy either into a file here. **Whenever he says something is in the
   album, look at it at once, unasked** — every frame of that series, by its
   time — and report what the photos show (*the maintainer*, 26/11). **The ECU's two whole flash images** (the
@@ -276,7 +271,7 @@ itself is not finished.
   is *Beetle AQY remap diff*. **Never commit either image** (VW/Bosch
   software, and the repository is public).
 - The dated log before `open.md` lives only in git
-  (`git show 7c69883:docs/engine-health.md`); nothing cites it.
+  (canfuel's [`7c69883:docs/engine-health.md`](https://github.com/PoJD/canfuel/blob/7c69883/docs/engine-health.md)); nothing cites it.
 
 ### Sessions at the car — who runs what
 
@@ -453,7 +448,7 @@ his phone. Check the platform and for a VCDS install; if unclear, ask once.
 - **The A/C, the parking brake, the brake pedal, the lights, the
   engine lamp and the driver's door are on the bus**, and the odometer
   in an unfiltered capture (`tools/canlog.py --states`;
-  `docs/firmware/can-decoding.md`, *The bus byte by byte*): read them
+  [`docs/firmware/can-decoding.md`](https://github.com/PoJD/canfuel/blob/main/docs/firmware/can-decoding.md), *The bus byte by byte*): read them
   from the capture, never ask him for them (*the maintainer*, 10/11).
   He reports only what the bus lacks — the blower, the seat heater, the
   hazard lights.

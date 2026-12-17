@@ -12,7 +12,7 @@ The ratio
 
 Over a window, the fuel the ECU's own counter adds up (0x480, microlitres)
 divided by the injection-time byte integrated over the intake strokes in the
-same window (0x288 b6 times strokes; docs/firmware/can-decoding.md
+same window (0x288 b6 times strokes; canfuel's docs/firmware/can-decoding.md
 question 3). On a warm standing idle it sits at **0.30-0.32** in every
 capture on the new MAF and in every August capture on the old one, and it
 does not move with the oil from 71 C up.
@@ -80,7 +80,7 @@ def windows(path):
         elif f.can_id == 0x420 and len(d) >= 4:
             oil = canlog.oil_c(d[3])
         elif f.can_id == 0x1A0 and len(d) >= 4:
-            # docs/firmware/can-decoding.md trap 1
+            # canfuel's docs/firmware/can-decoding.md trap 1
             if (d[1] & 0x40) and not (d[1] & 0x03):
                 speed = (d[2] | (d[3] << 8)) * 5
         elif f.can_id == 0x480 and len(d) >= 4:

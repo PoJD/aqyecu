@@ -21,9 +21,9 @@ normal for this engine, the file is deleted.
 **The full text this file was condensed from** — every alignment,
 every table session by session, every argument and its corrections — is
 in git: **on 2/12/2026** (*Where it stands*, every symptom, and the plan's
-routine moved here) `git show fc201d5:docs/engine-health/open.md`; on
-20/10/2026 `git show d327332:docs/engine-health/open.md`. The dated log
-before it: `git show 7c69883:docs/engine-health.md`. Nothing in the tree
+routine moved here) canfuel's [`fc201d5:docs/engine-health/open.md`](https://github.com/PoJD/canfuel/blob/fc201d5/docs/engine-health/open.md); on
+20/10/2026 canfuel's [`d327332:docs/engine-health/open.md`](https://github.com/PoJD/canfuel/blob/d327332/docs/engine-health/open.md). The dated log
+before it: canfuel's [`7c69883:docs/engine-health.md`](https://github.com/PoJD/canfuel/blob/7c69883/docs/engine-health.md). Nothing in the tree
 depends on any of them.
 
 **Rules for this file.** A hypothesis that is refuted, or a symptom that
@@ -37,18 +37,18 @@ list changes, every fit table gains or loses the column in the same commit
 and the ranked list is re-read.
 
 ⚠ **Nothing here changes a constant in `src/`.** `IdleHealth` and the start
-bytes on 0x604 are one of the instruments (`docs/firmware/frames.md`).
+bytes on 0x604 are one of the instruments ([`docs/firmware/frames.md`](https://github.com/PoJD/canfuel/blob/main/docs/firmware/frames.md)).
 
 ---
 
-## Where it stands — 17 December 2026, evening (**`wot3` read** (`87`, the drive home on `fuel34b-adv8-swing6-throttle-gate-wot3.bin`): **at full throttle one knock in 212 s** — field 2 at 5,860 rpm; **none from 5,900 rpm over eight pulls** (`gate` 4.4 a 10 s), none at 4,800–5,300 rpm (1.0), none under 4,800 — the knock forecast met or better, in intake air of 9 °C at the top; **003.4 at the top flat at 30.75°** — the cap as the ECU computes it: the code adds a curve on engine speed, 3 steps from 6,000 rpm, that the map's fitted rule (less 22.0°) averages away, so a cell of 68 is 30.75° there, not 29.0 (read 17/12 night; S4); the idle's seven forecasts met, the five-minute stop named by 202 at 1 −1.9, 3 −0.8, 4 +0.9, 2 +1.8 %; **by the rule nothing steps — `wot3` stays**, the 25-minute warm stop on it and 020 at 20 °C still to come; the oil not cooler through the pulls (109 °C, 104–111 on every drive with pulls), his question; 032 read 0 / 0 before the write after the cable's boot mode; the ranking unchanged; **S8, the top end, closed at his word** — the pulls back, and 4.6 s held at the limiter in 3rd (6,220–6,340 rpm, 003.4 30.8°) with 020 at zero on every field; the sound above 6,000 rpm, he says, probably the engine's own noise at those revs (`refuted.md` D3); **S12, the drive's unevenness, closed at his word** — since the throttle model's fit it no longer happens to him, "maybe placebo"; its column left the fit tables, the ranking unchanged (`refuted.md` D18); S30, the driveline's jerk, still there and not pursued. Before it, 17/12 night: **`wot3` written before the drive home** — the top capped at 29°, the row at 5,000 rpm two steps back, nothing added: the owner's aim is no knock anywhere over the whole range, on this car and this petrol; 020's fields are named by the code, cylinders 1, 3, 4, 2, taken as it stands at his word, and the sound above 6,000 rpm is part of S4 and S8; **the hypotheses brought to the code's order the same night — the top's knock is cylinder 3's, the idle's weak cylinder, September's retard cylinder 2's, the strongest; H5 is cylinder 2's window on G61; the ranking's order unchanged**; the row at 5,000 rpm knocked on cylinder 2 about once a 10 s of full throttle on the maps before the fit too, at the original's spark, so `wot3` was not expected to silence it (on `87` it was silent, 38 s). How the night got there — the spark's corner was to stay for the drive home, at the owner's objection: he heard nothing, the car pulled to the top, and the retard up there was always seen; read again in the code and by events — one knock is one 3 °CA step given back over eight seconds, so "18 of 20 samples" was a few knocks — the image knocks no more than the original map did to 5,900 rpm, and above it 020's field 2 knocks on the climb past 5,950 rpm as it did on the original, only in every pull; **the drive home logs 020 003 006 through six pulls, three lifted at 5,800 rpm and three carried to the top**; **his aim, said the same night: this car on this petrol is the yardstick, not the original map — no knock above 6,000 rpm at all — and on reflection the engine does not sound quite healthy to him up there**, so `wot2` was built (the rows at 6,200 and 6,520 rpm capped at 29°, 2.25–8.25° under the original); **his third word: no knock anywhere, the whole range of engine speed, and which cylinder knocks does not matter**; read by cell (`knockscan.py --cells`), the image in the ECU knocks at full throttle from about 5,000 rpm and nowhere else — 13 minutes under load below 4,800 rpm, one knock — and before the fit the low and middle speeds stood on field 4's limit, so nothing is added lower down and the row at 5,000 rpm comes back with the top — `wot3`; **the code keeps 020's fields in firing order — by it fields 1 to 4 are cylinders 1, 3, 4, 2** — not checked on the car, at his word: it changes nothing on the map (S4); **`gate` read**, the first drive on `fuel34b-adv8-swing6-throttle-gate-wot.bin` (`86`): **by the rule written before it the fuel stays** — over the warm stop's first 25 minutes, named by 202, 1 −1.1, 3 −0.6, 4 +0.2, 2 +1.6 % against `85`'s +8.2 / +1.0 / +1.7 / −10.8, pair 2/3's weak strokes 2.2 a thousand against 7.1, pair 1/4's 3.2 against 1.4; misfire detection on through 100 % of both stops, the gate's new band clean; the spark's corner read "back by half" by its rule as written — above 6,000 rpm field 2 retarding in 18 of 20 samples, to 6.0 °CA twice, the bands to 6,000 rpm quiet (0.5–1.1 °CA summed) — a reading withdrawn the same night (above); before it, **`image` read**, the first drive on `fuel134-adv8-swing6-throttle.bin`: the swing's gauge met at 0.78 %, 006.4 from −10.2 to −1.6 %, every pull high, 2 not worse by the rule and still the weak one at −12 %; **014 read zero because a write forgets the crank wheel** — misfire detection read in the code, its load gate at the idle to go into the next image; **the pulls after the fit**: more fuel and a richer mixture, the spark 3.5–5° later at the true load; **the four cylinders read against their fuel as one model**, and the next image proposed on it — the factor on 3 and 4 at 134 with the gate; **17/12 evening, the owner: that image is the next step, with the spark's full-throttle corner in it and 020 read after it — built as `fuel34b-adv8-swing6-throttle-gate-wot`; S8, the top end, reopened; the cylinders named from block 202 from now on**; **17/12 night, the audit's A011 answered before the write, all six findings accepted in their facts: the pulls stand at load 137–141 and not 120–128, so the corner as built gives about half of the spark back below 6,000 rpm; 202's names are bound to their run and nothing after `75` is named by its strongest stroke; the rules for the fuel, the spark and the gate made exhaustive — and the owner keeps the spark's corner in this image against the audit's advice to try it apart; then, on his word and before the write, the corner moved onto the columns of load the pulls read — +2.25 / +3.0 / +2.9 / +1.5° by band, 218 cells, `e16cf98e…3d82`**; the state of 16/12, every step of that day, is `git show ca2afc4:docs/engine-health/open.md`)
+## Where it stands — 17 December 2026, evening (**`wot3` read** (`87`, the drive home on `fuel34b-adv8-swing6-throttle-gate-wot3.bin`): **at full throttle one knock in 212 s** — field 2 at 5,860 rpm; **none from 5,900 rpm over eight pulls** (`gate` 4.4 a 10 s), none at 4,800–5,300 rpm (1.0), none under 4,800 — the knock forecast met or better, in intake air of 9 °C at the top; **003.4 at the top flat at 30.75°** — the cap as the ECU computes it: the code adds a curve on engine speed, 3 steps from 6,000 rpm, that the map's fitted rule (less 22.0°) averages away, so a cell of 68 is 30.75° there, not 29.0 (read 17/12 night; S4); the idle's seven forecasts met, the five-minute stop named by 202 at 1 −1.9, 3 −0.8, 4 +0.9, 2 +1.8 %; **by the rule nothing steps — `wot3` stays**, the 25-minute warm stop on it and 020 at 20 °C still to come; the oil not cooler through the pulls (109 °C, 104–111 on every drive with pulls), his question; 032 read 0 / 0 before the write after the cable's boot mode; the ranking unchanged; **S8, the top end, closed at his word** — the pulls back, and 4.6 s held at the limiter in 3rd (6,220–6,340 rpm, 003.4 30.8°) with 020 at zero on every field; the sound above 6,000 rpm, he says, probably the engine's own noise at those revs (`refuted.md` D3); **S12, the drive's unevenness, closed at his word** — since the throttle model's fit it no longer happens to him, "maybe placebo"; its column left the fit tables, the ranking unchanged (`refuted.md` D18); S30, the driveline's jerk, still there and not pursued. Before it, 17/12 night: **`wot3` written before the drive home** — the top capped at 29°, the row at 5,000 rpm two steps back, nothing added: the owner's aim is no knock anywhere over the whole range, on this car and this petrol; 020's fields are named by the code, cylinders 1, 3, 4, 2, taken as it stands at his word, and the sound above 6,000 rpm is part of S4 and S8; **the hypotheses brought to the code's order the same night — the top's knock is cylinder 3's, the idle's weak cylinder, September's retard cylinder 2's, the strongest; H5 is cylinder 2's window on G61; the ranking's order unchanged**; the row at 5,000 rpm knocked on cylinder 2 about once a 10 s of full throttle on the maps before the fit too, at the original's spark, so `wot3` was not expected to silence it (on `87` it was silent, 38 s). How the night got there — the spark's corner was to stay for the drive home, at the owner's objection: he heard nothing, the car pulled to the top, and the retard up there was always seen; read again in the code and by events — one knock is one 3 °CA step given back over eight seconds, so "18 of 20 samples" was a few knocks — the image knocks no more than the original map did to 5,900 rpm, and above it 020's field 2 knocks on the climb past 5,950 rpm as it did on the original, only in every pull; **the drive home logs 020 003 006 through six pulls, three lifted at 5,800 rpm and three carried to the top**; **his aim, said the same night: this car on this petrol is the yardstick, not the original map — no knock above 6,000 rpm at all — and on reflection the engine does not sound quite healthy to him up there**, so `wot2` was built (the rows at 6,200 and 6,520 rpm capped at 29°, 2.25–8.25° under the original); **his third word: no knock anywhere, the whole range of engine speed, and which cylinder knocks does not matter**; read by cell (`knockscan.py --cells`), the image in the ECU knocks at full throttle from about 5,000 rpm and nowhere else — 13 minutes under load below 4,800 rpm, one knock — and before the fit the low and middle speeds stood on field 4's limit, so nothing is added lower down and the row at 5,000 rpm comes back with the top — `wot3`; **the code keeps 020's fields in firing order — by it fields 1 to 4 are cylinders 1, 3, 4, 2** — not checked on the car, at his word: it changes nothing on the map (S4); **`gate` read**, the first drive on `fuel34b-adv8-swing6-throttle-gate-wot.bin` (`86`): **by the rule written before it the fuel stays** — over the warm stop's first 25 minutes, named by 202, 1 −1.1, 3 −0.6, 4 +0.2, 2 +1.6 % against `85`'s +8.2 / +1.0 / +1.7 / −10.8, pair 2/3's weak strokes 2.2 a thousand against 7.1, pair 1/4's 3.2 against 1.4; misfire detection on through 100 % of both stops, the gate's new band clean; the spark's corner read "back by half" by its rule as written — above 6,000 rpm field 2 retarding in 18 of 20 samples, to 6.0 °CA twice, the bands to 6,000 rpm quiet (0.5–1.1 °CA summed) — a reading withdrawn the same night (above); before it, **`image` read**, the first drive on `fuel134-adv8-swing6-throttle.bin`: the swing's gauge met at 0.78 %, 006.4 from −10.2 to −1.6 %, every pull high, 2 not worse by the rule and still the weak one at −12 %; **014 read zero because a write forgets the crank wheel** — misfire detection read in the code, its load gate at the idle to go into the next image; **the pulls after the fit**: more fuel and a richer mixture, the spark 3.5–5° later at the true load; **the four cylinders read against their fuel as one model**, and the next image proposed on it — the factor on 3 and 4 at 134 with the gate; **17/12 evening, the owner: that image is the next step, with the spark's full-throttle corner in it and 020 read after it — built as `fuel34b-adv8-swing6-throttle-gate-wot`; S8, the top end, reopened; the cylinders named from block 202 from now on**; **17/12 night, the audit's A011 answered before the write, all six findings accepted in their facts: the pulls stand at load 137–141 and not 120–128, so the corner as built gives about half of the spark back below 6,000 rpm; 202's names are bound to their run and nothing after `75` is named by its strongest stroke; the rules for the fuel, the spark and the gate made exhaustive — and the owner keeps the spark's corner in this image against the audit's advice to try it apart; then, on his word and before the write, the corner moved onto the columns of load the pulls read — +2.25 / +3.0 / +2.9 / +1.5° by band, 218 cells, `e16cf98e…3d82`**; the state of 16/12, every step of that day, is canfuel's [`ca2afc4:docs/engine-health/open.md`](https://github.com/PoJD/canfuel/blob/ca2afc4/docs/engine-health/open.md))
 
 *What was done and measured, day by day, is `idle-log.md`; each result
 is in the evidence of its symptom and hypotheses below. This section
 holds only the current state. Condensed again 9/12/2026 at the owner's
 request, with the sixth research; the version before it, every reading
-of 2–8/12 spelled out, is `git show d8cbf35:docs/engine-health/open.md`
-(and before 2/12, `git show fc201d5:docs/engine-health/open.md`).*
+of 2–8/12 spelled out, is canfuel's [`d8cbf35:docs/engine-health/open.md`](https://github.com/PoJD/canfuel/blob/d8cbf35/docs/engine-health/open.md)
+(and before 2/12, canfuel's [`fc201d5:docs/engine-health/open.md`](https://github.com/PoJD/canfuel/blob/fc201d5/docs/engine-health/open.md)).*
 
 **Closed**, in `refuted.md` §D: **S12 the drive's unevenness (17/12
 evening, at his word: since the throttle model's fit it no longer
@@ -1108,7 +1108,7 @@ of this file.
 ### S1. Unsettled idle — engine speed fluctuates
 
 *Condensed 2/12/2026 at the owner's request; every reading, session table
-and argument as they stood is in `git show fc201d5:docs/engine-health/open.md`,
+and argument as they stood is in canfuel's [`fc201d5:docs/engine-health/open.md`](https://github.com/PoJD/canfuel/blob/fc201d5/docs/engine-health/open.md),
 under the same headings. The captures' figures are `captures.csv`
 (`tools/changecheck.py`), the display's drives `display.csv`, the days
 `idle-log.md`.*
@@ -1141,7 +1141,7 @@ about 38–46; the provider's gas gave 14–29 with 3 still short. The
 calmest floor stops read 36–45, the old MAF 113.
 
 **What one dip is worth.** 0x280 is recomputed once per 180° of crank,
-so a dip is one cylinder's stroke (`docs/firmware/can-decoding.md` trap
+so a dip is one cylinder's stroke ([`docs/firmware/can-decoding.md`](https://github.com/PoJD/canfuel/blob/main/docs/firmware/can-decoding.md) trap
 5); a stroke that gives nothing costs 33–57 rpm, the typical dip is
 20–22 — a partial burn. **The dip is the failed combustion itself**, the
 recovery the idle governor. **How many strokes make a dip**: one weak
@@ -1235,7 +1235,7 @@ loads, each about 45 s, three rounds; *measured*, an ad-hoc script on
 (6.7), 4 −8.0 % beside it**. So the electrical loads raise the charge
 by a tenth to a fifth and 3 does no better (within the stop's swell),
 and only the A/C reaches the charge where 3's weak strokes thin — a
-charge no spark map can make at idle (`roi-plan.md`, *Stage Z*): the
+charge no spark map can make at idle (`roi-plan.md`, *The ECU's images*): the
 A/C's calm may be its charge or its mode, not told apart.
 
 **Temperature.** Roughest cold, calmest hot, every session (*general*:
@@ -2446,7 +2446,7 @@ switching — so it is not a second reading of the charge.
   all four**, not a reading of the crank wheel; a swell of −25 % burns
   some 2.5 % more fuel. The same is why the slow swing follows 3.
 - **3 against the spark, sharpened** (the prediction of 13/12,
-  `plan.md` as of `8a72062`, *The spark series*; **read 14/12 in
+  `plan.md` as of [`8a72062`](https://github.com/PoJD/canfuel/commit/8a72062), *The spark series*; **read 14/12 in
   *The spark series read*, below: −0.13 ± 0.09 a degree, the slow
   burn settled against**): **a dilution** (a fixed residual or leak in a larger
   charge) moves 3's floor from −6.9 to −6.3 % at 8 later and −7.3 at
@@ -2493,7 +2493,7 @@ away.)
 - **Not a slow burn on 3.** A burn on 3 some 4.5° behind the others'
   would have put its floor at about −10 % at −4.4° and −4 % at +9.8°;
   it read −7.0 and −8.5. The test the series was built for (`plan.md`
-  as of `8a72062`, *The spark series*) answers it: **H13's slow-burn form for 3 settled
+  as of [`8a72062`](https://github.com/PoJD/canfuel/commit/8a72062), *The spark series*) answers it: **H13's slow-burn form for 3 settled
   against** (`refuted.md` C37). **A dilution fits** (its −0.08 a degree
   inside the error) **but so does nothing** — the series could not tell
   those two apart, as `plan.md` said before it ran.
@@ -2856,7 +2856,7 @@ scratch scripts, not kept as tools).
     stroke (b7 41), and that is what thins 3's weak strokes and ends a
     swell (*Load smooths it*). So the images do not overturn "load
     smooths it": they show that the charge a spark map can make is not
-    that load, and what it costs — which `roi-plan.md`, *Stage Z*, had
+    that load, and what it costs — which `roi-plan.md`'s *Stage Z* had
     reckoned by 13/12.
   - **3's floor has lost both readings it was given on 17/11** (*The
     floor and the common part read apart*: fuel short by a fixed
@@ -3204,7 +3204,7 @@ aligned (`50`); a phone at the tailpipe beside a capture would.
 ### S3. Misfires counted by the ECU at idle
 
 *Condensed 2/12/2026 at the owner's request; every session's counts and
-tables as they stood are in `git show fc201d5:docs/engine-health/open.md`,
+tables as they stood are in canfuel's [`fc201d5:docs/engine-health/open.md`](https://github.com/PoJD/canfuel/blob/fc201d5/docs/engine-health/open.md),
 under the same headings.*
 
 **VCDS group 014**, 12–120 against VW's 0–5, on every drive since it was
@@ -3787,7 +3787,7 @@ only on a drive whose state is known, which takes a few pulls in 3rd or
 ### S4. Knock retard on 020's field 4 (cylinder 2 by the code) — near the limiter on field 2 (cylinder 3) beside it — and cylinder 4 a little short under load
 
 *Condensed 2/12/2026 at the owner's request; every log's figures as they
-stood are in `git show fc201d5:docs/engine-health/open.md`, this heading.
+stood are in canfuel's [`fc201d5:docs/engine-health/open.md`](https://github.com/PoJD/canfuel/blob/fc201d5/docs/engine-health/open.md), this heading.
 Widened 12/11 (the owner's decision) by 2 at the limiter and by what 4
 gives under load.*
 
@@ -4213,7 +4213,7 @@ planned.
 
 ### S14. Bangs from the exhaust on a downshift without a blip
 
-*Condensed 2/12/2026; the full text in `git show fc201d5:docs/engine-health/open.md`.*
+*Condensed 2/12/2026; the full text in canfuel's [`fc201d5:docs/engine-health/open.md`](https://github.com/PoJD/canfuel/blob/fc201d5/docs/engine-health/open.md).*
 *Owner*, 4/10: on a downshift **without a throttle blip** a series of
 small bangs, 1–2 s after the clutch comes up; with a blip almost never;
 warm; more muffled since the joint behind the converter was sealed.
@@ -4261,7 +4261,7 @@ not shown.
 **032's idle cell — every reading, what the data say and its causes
 ranked — is `lambda-adaptation.md` since 28/11**; this entry keeps P0172
 (*condensed 2/12/2026; the full text and the reading table as they
-stood in `git show fc201d5:docs/engine-health/open.md`*).
+stood in canfuel's [`fc201d5:docs/engine-health/open.md`](https://github.com/PoJD/canfuel/blob/fc201d5/docs/engine-health/open.md)*).
 
 **16556 / P0172, bank 1 too rich, 35-00**, found on the night of 24/10,
 **the first since 5/2019**, in the same window as **the one bad start**
@@ -4296,7 +4296,7 @@ earth (`refuted.md` C27).
 
 *Closed 9/11 as the hydrogen clean's own sound (`refuted.md` D11) and
 reopened 11/11 night at the owner's decision; condensed 2/12/2026, the
-readings in `git show fc201d5:docs/engine-health/open.md`.* **Heard warm
+readings in canfuel's [`fc201d5:docs/engine-health/open.md`](https://github.com/PoJD/canfuel/blob/fc201d5/docs/engine-health/open.md).* **Heard warm
 with no clean**, after a hard motorway run, "the same pattern, only
 quieter" (*owner*). **Read** (12/11): in the 2–12 kHz envelope the
 once-per-cycle rhythm stands about 7 times the median, **one of the four
@@ -4318,7 +4318,7 @@ tappet check (*Kept for later*, 9).
 ### Other — not symptoms, but they touch this file
 
 **Oil temperature.** 0x420's `OilTemp` is `raw − 60` °C
-(`docs/firmware/can-decoding.md` question 10). A bias moves both sides of
+([`docs/firmware/can-decoding.md`](https://github.com/PoJD/canfuel/blob/main/docs/firmware/can-decoding.md) question 10). A bias moves both sides of
 every comparison alike.
 
 **The remap.** The ECU (VW `06A 906 018 EJ`, Bosch `0 261 206 327`) was
@@ -4474,7 +4474,7 @@ jerks, but that really is the driveline's play"), out of S12, whose
 first part it was. **No hypothesis**: the cause is named in the
 symptom, plain to the owner, so H12 (driveline play) became this
 symptom the same day; its entry as it stood is in
-`git show 0150ac1:docs/engine-health/open.md`, the heading *H12*.
+canfuel's [`0150ac1:docs/engine-health/open.md`](https://github.com/PoJD/canfuel/blob/0150ac1/docs/engine-health/open.md), the heading *H12*.
 
 **17/12** (*owner*, `85`; `refuted.md` D18, S12): the
 tip-in cleaner and the hesitation after an upshift gone on the image
@@ -6800,8 +6800,7 @@ hour's weather at Ruzyně from Open-Meteo's archive):
   193.
 - **The fuel follows it about half-way**: on the original map the low
   drives 49.3 µl a stroke against 53.8 (−8 %) at b7 −13 %. The counter
-  agrees with the pump to 0.6 % over a tank (`docs/firmware/
-  fuel-check.md`), and it shows **the remap's leaner top**: the
+  agrees with the pump to 0.6 % over a tank ([`docs/firmware/fuel-check.md`](https://github.com/PoJD/canfuel/blob/main/docs/firmware/fuel-check.md)), and it shows **the remap's leaner top**: the
   original map's high drives 7 % more fuel than the remap's at the
   same b7, where C33 has the remap taking 3–7 % away — so the method
   reads a few per cent.
@@ -6836,8 +6835,8 @@ hour's weather at Ruzyně from Open-Meteo's archive):
   0x280 b5 at every pull of the seventeen drives on the original map,
   003's plate on `53`, `63`, `66`, and the loop against b7 and b5 on
   `49`, `53`, `54`, `63`). **The throttle is on its stop in both
-  states**: b5 a median of 218 (the stop, `docs/firmware`'s pedal
-  calibration) at the low pulls and at the high; of 71 low pulls 42
+  states**: b5 a median of 218 (the stop, canfuel's pedal
+  calibration, [`frames.md`](https://github.com/PoJD/canfuel/blob/main/docs/firmware/frames.md)) at the low pulls and at the high; of 71 low pulls 42
   hold 218 for nine-tenths of their seconds or more, of 43 high pulls
   16 — the low pulls the deeper if anything — and `65`'s ten low pulls,
   `56`'s seven and `66`'s five sit on 218 throughout at b7 151–172;
@@ -6888,7 +6887,7 @@ hour's weather at Ruzyně from Open-Meteo's archive):
 
 **So the lower figure is the wrong one** (*measured* as above; the
 rated 170 Nm and 85 kW set b7's scale at 185–191 on `19`, and the road
-confirmed it at 0.95, `docs/firmware/frames.md`, *The scale*): the
+confirmed it at 0.95, [`docs/firmware/frames.md`](https://github.com/PoJD/canfuel/blob/main/docs/firmware/frames.md), *The scale*): the
 engine takes the same air in both states, and the reading of it is
 13–17 % low at full throttle in the low one. **What it costs**: the
 fuel follows half-way, so full throttle in the low state runs about
@@ -6956,8 +6955,7 @@ datasheet here*), so tenths of a volt would not move it: such a
 contact would have to lose whole volts, which would rather show as
 dropouts. The renewed plug (8ae, 2/12) neither made nor cured it:
 low on 3/11, 12/11, 26/11 and 1/12 before it, both states after it.
-**Step 4 as written** (dropped 16/12; `git show
-d177ba4:docs/engine-health/plan.md`) read the earth's drop and the pins at rest and
+**Step 4 as written** (dropped 16/12; canfuel's [`d177ba4:docs/engine-health/plan.md`](https://github.com/PoJD/canfuel/blob/d177ba4/docs/engine-health/plan.md)) read the earth's drop and the pins at rest and
 at 3,000 rpm in neutral, about a tenth of a pull's flow, so a supply
 that sags only at a large flow would have passed it unseen (*reasoned*); kept
 as it was (*the owner*, 9/12). **A meter on a lead into the cabin during
@@ -7274,8 +7272,7 @@ ECU after all; *reasoned* from the figures above, nothing new measured):
     showed stands — no meter curve among the five tables.
 - **What would decide it** *(decided another way 16/12: the states
   are the ECU's cap, *The low state is the load's cap*; Step 4, cited
-  here, left the plan the same day, `git show
-  d177ba4:docs/engine-health/plan.md`)*: **the meter's voltage beside 003 at a warm
+  here, left the plan the same day, canfuel's [`d177ba4:docs/engine-health/plan.md`](https://github.com/PoJD/canfuel/blob/d177ba4/docs/engine-health/plan.md))*: **the meter's voltage beside 003 at a warm
   idle, standing, in each state** — Step 4's point 3 (the signal against
   003) done on two days, the state read off 003 itself (3.05–3.10 g/s
   low, 3.16–3.38 high) and the drive's pulls: the voltage about 20 mV
@@ -7479,7 +7476,7 @@ dip shares said, and what stands*, below; S1, *Every stroke named*; S3,
   with 3 at −7 % or deeper, 88 % at −7 to −5 and 56 % at −5 to −3
   (ad-hoc script, not kept). A wrong name there swaps 2 with 3 and 1 with
   4, so 3's own value is one of the two middle readings and the strong
-  slot is 1 or 4 (`docs/firmware/frames.md`, 0x605). **`65`'s stop** (*the owner's question*, 8/12 night: `livewatch`'s
+  slot is 1 or 4 ([`docs/firmware/frames.md`](https://github.com/PoJD/canfuel/blob/main/docs/firmware/frames.md), 0x605). **`65`'s stop** (*the owner's question*, 8/12 night: `livewatch`'s
   lines unnamed from the tenth minute while "3" read −12 to −24 % and
   "4" +13 to +15.5 %, a slip by a slot suspected; *ad-hoc script, not
   kept*): **one stroke count through all 28.7 minutes**, named by its
@@ -7657,7 +7654,7 @@ drives, `19`–`50`; warm (oil 80 °C and over).*
 - **D. Whether b7's maxima are a healthy engine's** (`--pulls`). b7
   cannot say: it is the ECU's model from air and spark, and its scale
   here was *set* so that the full-throttle plateau reads the rated
-  torque (`docs/firmware/frames.md`, *The scale*). **The car's own
+  torque ([`docs/firmware/frames.md`](https://github.com/PoJD/canfuel/blob/main/docs/firmware/frames.md), *The scale*). **The car's own
   acceleration can**: 76 full-throttle pulls in 3rd and 4th, each
   second's acceleration turned into crank torque against b7 less the
   drag line × 1.06. **The car's mass is the registration
@@ -7836,7 +7833,7 @@ on each firing slot** — `cutscan.py --shares`, `--name` and `--pairs`,
 slot on the same count. **Removed 12/11 at the owner's decision**: the
 count slipped and the crank wheel's alternation was left in (*The
 count that does not slip*, above). Their tables, capture by capture,
-are in git (`git show 296a5d7:docs/engine-health/open.md`, the
+are in git (canfuel's [`296a5d7:docs/engine-health/open.md`](https://github.com/PoJD/canfuel/blob/296a5d7/docs/engine-health/open.md), the
 subsections *One cylinder or two* and *The dips keep to one slot*);
 nothing here rests on them. What they concluded, against `cylscan.py`
 (S1, *Every stroke named*; warm unless said):
@@ -8272,8 +8269,8 @@ with every change here (`CLAUDE.md`, the currency pass). Re-read after
 every test and whenever the symptom list changes. **Each cell says why the
 hypothesis stands where it does now and what is left to settle it**; how
 it got there — every re-read and every move up or down, 14/10–15/11 — is
-in git (`git show 1780e07:docs/engine-health/open.md`, this section; the
-re-reads before 12/11, `git show 296a5d7:docs/engine-health/open.md`).
+in git (canfuel's [`1780e07:docs/engine-health/open.md`](https://github.com/PoJD/canfuel/blob/1780e07/docs/engine-health/open.md), this section; the
+re-reads before 12/11, canfuel's [`296a5d7:docs/engine-health/open.md`](https://github.com/PoJD/canfuel/blob/296a5d7/docs/engine-health/open.md)).
 
 **One list since 15/12** (*agreed with the owner*, below, *One list*);
 **two lists 12/11–15/12** (*the owner's decision*, the lists proposed by
@@ -8287,8 +8284,7 @@ a form in each until 17/11. List B before list A (*agreed with the
 owner*, 12/11): S3 and the grade's swings are B's.
 
 **How it got here, 17/11–8/12** (each re-read *agreed with the owner*;
-the full text of every re-read is in `git show
-d8cbf35:docs/engine-health/open.md`, this section): **17/11** the lower
+the full text of every re-read is in canfuel's [`d8cbf35:docs/engine-health/open.md`](https://github.com/PoJD/canfuel/blob/d8cbf35/docs/engine-health/open.md), this section): **17/11** the lower
 gasket and the injector swap took H3 and H7's injector 3 out of list B
 (`refuted.md` C28, C29) and H16 out of A (C30); the fourth research put
 H1 above H13 and H0 above the belt. **1/12** H11 left A (C32); the belt
@@ -8537,7 +8533,7 @@ drive by the protocol (Step 1, the belt, the pump and the alternator, done
 8/12 and read on `63`; Step 2 on `66`). Everything
 below is routine or kept for later; none of it is a step until the
 owner puts it into the plan. The full steps of each item, as they stood
-on 2/12, are in `git show fc201d5:docs/engine-health/plan.md`, under its
+on 2/12, are in canfuel's [`fc201d5:docs/engine-health/plan.md`](https://github.com/PoJD/canfuel/blob/fc201d5/docs/engine-health/plan.md), under its
 number.
 
 **A higher idle was tried, 12/10, and does not help**: raised to 830 rpm
@@ -8557,7 +8553,7 @@ rose slightly; put back the same day (`refuted.md` D9).
   lengthened to read it; MisfAvg too whenever StartCrank shows a value.
   One state because every load on read calm every time and 014 counted
   nothing in it (*the owner*, 28/10); `Misfires` is an estimate of 014
-  off the bus (`docs/firmware/can-decoding.md`, question 11).
+  off the bus ([`docs/firmware/can-decoding.md`](https://github.com/PoJD/canfuel/blob/main/docs/firmware/can-decoding.md), question 11).
 - **The engine lamp**: **flashing** — ease off at once, stop where
   safe, engine off, into the chat (the ECU's converter-damage rate, the
   one real converter risk); **steady** — drive on, the memory read when

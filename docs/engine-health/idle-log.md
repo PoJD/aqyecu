@@ -30,9 +30,9 @@ repair fixed it** — several were done together, adaptations were reset
 along the way, and the instruments changed twice.
 
 *All dates are 2026. Condensed 20/10/2026 (the full version is
-`git show d327332:docs/engine-health/idle-log.md`) and restructured
+canfuel's [`d327332:docs/engine-health/idle-log.md`](https://github.com/PoJD/canfuel/blob/d327332/docs/engine-health/idle-log.md)) and restructured
 28/10/2026 into the three lines above (the version before is
-`git show c3d8760:docs/engine-health/idle-log.md`).*
+canfuel's [`c3d8760:docs/engine-health/idle-log.md`](https://github.com/PoJD/canfuel/blob/c3d8760/docs/engine-health/idle-log.md)).*
 
 ---
 
@@ -189,7 +189,7 @@ compares with nothing.
   is two recordings on the old parts**: the 60 s warm idle of 11/8 at 85 °C
   of oil (`09`) and the five-minute cold warm-up of 11/9 (`18`), both 106 on
   this scale. And **dips ≥ 20 rpm a minute** (`tools/idledips.py`).
-  **Neither reproduces 014** (`docs/firmware/can-decoding.md` question 11).
+  **Neither reproduces 014** ([`docs/firmware/can-decoding.md`](https://github.com/PoJD/canfuel/blob/main/docs/firmware/can-decoding.md) question 11).
 
 ---
 
@@ -416,7 +416,7 @@ on, warm or cold.
 Against its own 100 the idle had not measurably improved.
 
 **The starts measured from the capture** (`tools/idledips.py`;
-`docs/firmware/frames.md`, *The start*). ⚠ Only a near-stall or a crank
+[`docs/firmware/frames.md`](https://github.com/PoJD/canfuel/blob/main/docs/firmware/frames.md), *The start*). ⚠ Only a near-stall or a crank
 past 1.2 s counts on its own.
 
 | | stand | coolant | crank to first firing | `StartDip` |
@@ -566,7 +566,7 @@ at the dips that could be read. The hiss heard again, cold: S11 reopened.
 **The gauge warm**: about 19 inHg at idle, 22 steady at 2490 rpm, 22½–23 on
 each release; no flick of 0.1 inHg in 78 readable seconds, none at seven
 readable dips. **The display's `OilTemp` moved to `raw − 60`** the same
-evening; every oil figure since is on it (`docs/firmware/can-decoding.md`
+evening; every oil figure since is on it ([`docs/firmware/can-decoding.md`](https://github.com/PoJD/canfuel/blob/main/docs/firmware/can-decoding.md)
 question 10).
 
 ## 16/10 — 014 against the A/C
@@ -708,7 +708,7 @@ control** (0x1A0 reading inferred from this one event); not a symptom
   - *measured:* **no tick, no miss, no lamp** all day; `IdleHealth` 70–80
     part-warm and warm, everyday state — no change; `Power` about 87 kW
     above 5000 rpm; the first tank 9.9 l/100 km off the pump
-    (`docs/firmware/fuel-check.md`); in the cold capture `IdleHealth`
+    ([`docs/firmware/fuel-check.md`](https://github.com/PoJD/canfuel/blob/main/docs/firmware/fuel-check.md)); in the cold capture `IdleHealth`
     123–131 for the first five minutes, 87–104 from oil 73 °C;
   - *felt:* pulls well, perhaps better (the owner calls it possibly
     placebo);
@@ -975,7 +975,7 @@ after about 10 hours in the garage, was clean (`open.md` S7).
 - **Repairs:** 50.16 l of OMV MaxxMotion 100plus at 155,193 km, no cleaner; the Verva and
   44K tank run down to 2.2 l indicated (`vehicle-history.md`).
 - **Tests:** the cold start, plain; the four figures before the nozzle
-  (`docs/firmware/fuel-check.md`, *The fill of 2026-10-29*); the
+  ([`docs/firmware/fuel-check.md`](https://github.com/PoJD/canfuel/blob/main/docs/firmware/fuel-check.md), *The fill of 2026-10-29*); the
   afternoon's start; 032 and 055 at about 200 km on the new oil.
 - **Changes after:**
   - *measured:* the afternoon's start `StartCrank` 0.80 s, `StartDip`
@@ -993,7 +993,7 @@ before the fill. How long parked and the display's figures not given.
 
 **The tank**: 438 km by the odometer, **11.45 l/100 km off the pump**;
 the converter's fuel within 0.6 % of the pump's, its distance 1.2 % over
-the odometer (`fuel-check.md`). **The idle at its end no calmer**: about
+the odometer ([`docs/firmware/fuel-check.md`](https://github.com/PoJD/canfuel/blob/main/docs/firmware/fuel-check.md)). **The idle at its end no calmer**: about
 70 everyday on 27/10, 70–100 on 28/10 (`open.md` S1).
 
 ## 30/10 — the first starts on OMV
@@ -2184,7 +2184,7 @@ first did (`open.md` S1, the display table and *The swell's shape*).
 
 `CylNamed` clear on the shallow floor is the naming at work, not a fault:
 the strongest slot is called 2 only when it stands clear, and with 3
-nearly level 3's slot comes as close as 2's (`docs/firmware/frames.md`,
+nearly level 3's slot comes as close as 2's ([`docs/firmware/frames.md`](https://github.com/PoJD/canfuel/blob/main/docs/firmware/frames.md),
 0x605). −26.5 % is the deepest read on the display; the captures reach
 −27 to −30 (`open.md` S1, the display table and *The swell's shape*).
 
@@ -2238,7 +2238,7 @@ earth and on the same tank, read 3 at −2 to −4.5 % and `IdleHealth`
 32–50. 3's swells came as before. What the earth may have changed is
 032's idle cell (`refuted.md` C27). The owner's "1 the strongest, 3 and 4
 alternating as the weakest" is partly the naming: the blocks where 4 read
-+9 % had `CylNamed` clear (`docs/firmware/frames.md`, 0x605). Recorded
++9 % had `CylNamed` clear ([`docs/firmware/frames.md`](https://github.com/PoJD/canfuel/blob/main/docs/firmware/frames.md), 0x605). Recorded
 as one stop, not as a change of S1 (*agreed with the owner*, 25/11).
 
 ## 25–26 November 2026 night — both probes' sockets on new terminals (8e, its wiring)
@@ -2476,7 +2476,7 @@ probes' harness; the meter's plug parts (8ae) expected 1/12 (*owner*).
 fuel after; the cluster's trip 0.3 km at 156,962 km (16:55), zeroed at
 the fill. 0x607 at each power-up held the drive before as the EEPROM
 had it — the station drive as 84 / 13.8 / not known, written early in
-its minute of idle (`docs/firmware/frames.md`, 0x606). The new rear
+its minute of idle ([`docs/firmware/frames.md`](https://github.com/PoJD/canfuel/blob/main/docs/firmware/frames.md), 0x606). The new rear
 probe goes in that night (*owner*). `open.md` S1, the display table.
 
 ## 30 November 2026 night — the new rear probe (8e)
@@ -2712,7 +2712,7 @@ yet held (`plan.md` 8f).
 `hist_save()` writes a drive's first record at its first second of warm
 idle, before the grade has converged, and the next only five minutes
 later, so a drive with less warm idle than that leaves its first second
-(`src/config.h`, 0x606; the station drive of 30/11 the same). The
+([`src/config.h`](https://github.com/PoJD/canfuel/blob/main/src/config.h), 0x606; the station drive of 30/11 the same). The
 captured drives between, the MFD and the converter out, cannot touch it. The rough start that
 settles is S1's (*After high revs, and the rough start of a warm stop*),
 not a new symptom. One display drive after 8ae against two before it
@@ -2723,7 +2723,7 @@ watched until a second drive repeats it. `open.md` S1.
 ## 2–3 December 2026 night — the first drive on firmware 2.0, pulls from 80 °C of oil
 
 - **Tests:** a drive on the MFD after the converter's firmware 2.0 (flashed about
-  23:19, `docs/firmware/flashing.md`), no capture, no VCDS; photographs
+  23:19, [`docs/firmware/flashing.md`](https://github.com/PoJD/canfuel/blob/main/docs/firmware/flashing.md)), no capture, no VCDS; photographs
   and a 13-second video of the display (the display's album
   23:56–00:16); **pulls begun at about 80 °C of oil** instead of 90
   (*owner*), then a warm stop.
@@ -3037,7 +3037,7 @@ beside the ECU; **leaves, twigs and dirt in the frame beside the ECU's
 tray**, a dried tide mark on the floor under them. **Part of Step 2's
 repair, not a symptom** (*the owner's decision*, 10/12). **The black box
 beside the ECU is not identified**: not a gearbox's control unit (0x488
-reads no automatic gearbox, `docs/firmware/can-decoding.md`), and it
+reads no automatic gearbox, [`docs/firmware/can-decoding.md`](https://github.com/PoJD/canfuel/blob/main/docs/firmware/can-decoding.md)), and it
 carries no label; left as it is (*the owner*, 10/12). **The ECU's two
 connectors clean and dry inside** (*the owner*, 10/12). Why it matters: the earth point by the ECU, in the
 same bay, was found green with verdigris on 16/11 (`open.md` H22, *Water
@@ -3189,8 +3189,7 @@ read normally (`open.md` S1, *The rough start of a warm stop*).
 
 The tuner's original and the ECU agree byte for byte, so Stage Z could
 be built on the original image. How the read was done and what it
-cannot read is `ecu/README.md`; the session as planned, `git show
-a87e557:docs/engine-health/plan.md`, *`ecu0`, `ecu1` and `ecu2`*.
+cannot read is `ecu/README.md`; the session as planned, canfuel's [`a87e557:docs/engine-health/plan.md`](https://github.com/PoJD/canfuel/blob/a87e557/docs/engine-health/plan.md), *`ecu0`, `ecu1` and `ecu2`*.
 
 ## 12 December 2026 night — `ecu2`: the original written back, then Stage Z at 4 steps; its captured drive
 
@@ -3293,7 +3292,7 @@ The two drives on Stage Z 4 now read one point of the spark series:
 the swell is there as on the original map, the slow swing is lower on
 both (the felt "smaller rocking"), 3's floor −7.6 and −5.7 %. Read in
 `open.md` *Where it stands*, S1 (*On Stage Z*), S3 and `plan.md`,
-*The spark series* (as of `8a72062`).
+*The spark series* (as of [`8a72062`](https://github.com/PoJD/canfuel/commit/8a72062)).
 
 ## 13 December 2026 evening — `ecu3`, the idle's spark 8 steps later in the idle rows only
 

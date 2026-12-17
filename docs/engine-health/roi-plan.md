@@ -89,11 +89,8 @@ face loses to the deposit. Floor and swell are one mechanism.
 independent review of the whole folder; the review's own order is
 quoted where it differs). The stages below keep their text.
 
-1. **`fuel3`** — the ECU's per-cylinder fuel factor given to 3 alone
-   (`ecu/README.md`, *The per-cylinder fuel factor*): 0 Kč, one write
-   and one captured drive, and it parts B1 from B2 on "is 3 short of
-   fuel", which no reading so far could. **Taken into `plan.md` as the
-   next step** (*the owner*, 14/12 night).
+1. **`fuel3`** — done 14–15/12, and the fuel factor series after it
+   (`plan.md`; the factor on 3 and 4 at 134 stays).
 2. **0b**, the pulse pickup on the gauge's tee (200–500 Kč): the one
    step that reads 3's valve with nothing taken off; it answers what
    `fuel3` leaves (a 3 unmoved by fuel). The review agrees: "one of the
@@ -248,66 +245,17 @@ burnt or worn seat face, which needs the head off — and the leak-down
 after says which it was. Not worth doing before Stage 1 has named the
 valve.
 
-### Stage Z — done 12/12, and the spark series after it (13–14/12)
+### The ECU's images — done 12–17/12
 
-**Written 12/12 at 4 steps** (`plan.md`'s `ecu2`; `idle-log.md`,
-12/12): the idle's spark 3° later as planned, **its charge up about
-4 %, not "about a fifth"** (the air and the fuel each 3.8 %, read 13/12
-against December's long stops: `open.md` S1, *What Stage Z 4 changed,
-measured*) — the figure this section gave had no reckoning behind it,
-and at the idle's 4° before top dead centre three degrees cost only a
-few per cent of the charge's work. b7 fell 2 % and 014's load did not
-move, so the larger charge the cover counted on (3's weak strokes
-gone above b7 25 and with the A/C) was not made; 8 steps later was
-reckoned at 7–11 % and gave 12 % (`71`), 10 later 16 % (`73`); the
-first drive's warm stop had no swell, the stops after it swelled
-again, and the second drive's (`69`, 13/12) swelled in its first ten
-minutes. **The spark series** (13–14/12, −4.4° to +9.8° at the warm
-stop; `open.md` S1, *The spark series read*) left 3's floor where it
-was — the slow burn on 3 settled against (`refuted.md` C37) — and
-moved the governor and the others; the owner kept `stagez-10.bin`
-(14/12; `plan.md`, *Which image stays*), then tried `steep.bin`
-(`ecu7`, `74`), not kept, and the idle at 860 rpm (`ecu8`, `75`), no
-calmer; `ecu9`, 4 earlier, next (14/12 evening). **What the series
-says of the charge** (14/12 night; `open.md` S1, *The spark series,
-cylinder by cylinder*): 12–16 % more air left 3 where it was, as
-`53`'s electrical loads had; the charge that helps is the A/C's, twice
-the work a stroke, out of any image's reach — so an image tunes the
-idle around 3 and is no step towards 3's cause. The section
-as it stood — the case, the lambda controller's answer, doing it at
-home, the tables found in the image: `git show
-ca9ab29:docs/engine-health/roi-plan.md`; the tables and the tools stay
-in `ecu/README.md`.
-
-### Stage Z further — what else the ECU could hide (14/12, *the owner's question*)
-
-**Moved into `plan.md`** (*the owner*, 14/12): the steep spark (`ecu7`,
-`0x0B850` alone tilted about the idle) and the idle speed at 860 rpm
-(`ecu8`) — the steps in Part 1, the images cell by cell and their
-predictions in Part 2, *`ecu8` — why*. **`ecu7` done and read 14/12**
-(`74`; `plan.md`, *`ecu7` read*): the slow swing calmer, a faster swing
-at 2–3.5 Hz and the seat worse — not kept; `ecu8` on `stagez-10.bin`'s
-spark. **`ecu8` done and read 14/12 evening** (`75`; `plan.md`,
-*`ecu8` read*): the 860 rpm idle as calm as `73`, in the seat and on
-the bus, for a seventh more fuel and a hotter stop — `stagez-10.bin`
-back proposed. What they rest on:
-`ecu/README.md`, *How an axis is stored* (the image's axes read anew;
-the warm idle runs on `0x0B850`, with the A/C on too (`75`); where
-`0x0B87B` runs is not known) and
-`open.md` S1, *`70` read as what it was*.
-
-**Left here, not proposed.** *The steep spark about `stagez-10.bin`'s
-level* — `ecu7` has been felt (`74`): the tilt past `70`'s moved the
-swing to where the seat feels it worse, so a steeper `stagez-10.bin`
-is not worth asking; *a gentler tilt*, no steeper than `70`'s, is the
-only form left, and it rests on one 8.5-minute stop. *The lambda loop
-at idle* — its lean half holds twice the weak strokes of its rich half
-(`open.md` S1), so a loop held a little rich or swinging less at idle
-would be the aim; its tables are not identified in this image, and
-finding them is the work the spark tables took (a change, then 001 and
-033 at the warm stop). *The misfire detection's threshold* — it would
-quiet 014 and nothing else; S3 closes on what 3 does, not on what the
-ECU counts (`open.md`, *When S3 closes*).
+Stage Z and the spark series, `ecu7` and `ecu8`, the fuel factor series,
+the lambda loop's swing, the throttle model's fit, misfire detection's
+load gate and the spark at the top all went into `plan.md` and are done
+(`idle-log.md`, 12–17/12; `ecu/README.md`); the image in the ECU is
+`fuel34b-adv8-swing6-throttle-gate-wot3`. What they said of 3 (`open.md`
+S1, *The spark series, cylinder by cylinder*): 12–16 % more air left it
+where it was, so an image tunes the idle around 3 and is no step towards
+3's cause. These two sections as they stood before: canfuel's
+[`9eff23b:docs/engine-health/roi-plan.md`](https://github.com/PoJD/canfuel/blob/9eff23b/docs/engine-health/roi-plan.md).
 
 ### The repairs beyond it, with no reading first (10/12, *the owner's question*)
 
@@ -463,17 +411,6 @@ return for cylinder 3 itself.
   mixture does not move when 3's deficit comes and goes, so no reading
   of that wire can explain it, and the ECU's plug off costs the
   adaptations and days of a blind 014.
-- **`first3`'s 020** (S4): it reads cylinder 4's knock window, which
-  cannot touch 3. Worth doing for S4's own sake, not for the idle's.
-  ⚠ **17/12 night**: `first3` left the plan, and by the ECU's code
-  020's fields run in firing order — field 4 is cylinder 2 and
-  field 2, the one that knocks at the top, cylinder 3 (`open.md` S4,
-  *Which cylinder a field is*; taken as it stands at the owner's
-  word, 17/12 night), so
-  "cannot touch 3" no longer stands as written.
-  *(Step 4, the meter's plug from behind, stood here until 16/12: the
-  owner dropped it once the two states proved the ECU's cap, `refuted.md`
-  C38.)*
 - **8u the rail's gauge, 8af the supply's cables, 8ag the breather, 8e's
   checks, H2's leak, H8's throttle** — list A or the mixture; none can
   pick a cylinder.

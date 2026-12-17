@@ -58,7 +58,7 @@ maintainer decides; a disputed finding keeps both views until he does.
 
 ## A001 — Can the planned test recognize an improvement? (`fuel134b` against `79`)
 
-Review of 15/12/2026 at `541c4ee6`; read at `main` `1c77829`, where
+Review of 15/12/2026 at [`541c4ee6`](https://github.com/PoJD/canfuel/commit/541c4ee6); read at `main` [`1c77829`](https://github.com/PoJD/canfuel/commit/1c77829), where
 `tools/changecheck.py`'s `noise()`, `compare()` and `outcome()` and the
 `79` rows of `captures.csv` and `cylinders-share.csv` are unchanged since
 the reviewed revision. No capture after `79` exists yet, so nothing was
@@ -124,7 +124,7 @@ overrule.
 
 ### A001, the closing note — the five-minute rule on unrounded, uncut minutes: **accepted**
 
-`latest.md` at `e7f82a5` closes A001.1 and A001.2 and adds: compare the
+`latest.md` at [`e7f82a5`](https://github.com/PoJD/canfuel/commit/e7f82a5) closes A001.1 and A001.2 and adds: compare the
 unrounded deviation with −10 % for five consecutive full minutes before
 the cut; `cylscan.py` prints −10.04 and −9.96 both as −10.0; exclude any
 window crossing the cut.
@@ -150,7 +150,7 @@ unrounded minutes under −10 %. The owner's page brought to the same.
 
 ## A002 — Drive 80, `fuel134b` (review of 15/12/2026 at `65013956`)
 
-Read at `main` `7e9e8ff` (the review's own commit on top of the
+Read at `main` [`7e9e8ff`](https://github.com/PoJD/canfuel/commit/7e9e8ff) (the review's own commit on top of the
 reviewed revision; nothing else changed). The review's replay
 (`python3 -I docs/audit/engine-health/A002.py`, output to the
 scratchpad) reproduces every figure it quotes; independently, the real
@@ -195,9 +195,9 @@ the five-minute rule partly reads 3 recovering.
 
 ---
 
-## A003 — Spark and lambda test order (review of 15/12/2026 at `56cfc5b`)
+## A003 — Spark and lambda test order (review of 15/12/2026 at [`56cfc5b`](https://github.com/PoJD/canfuel/commit/56cfc5b))
 
-Read at `main` `ff808a8` (the review's own commit on top of the
+Read at `main` [`ff808a8`](https://github.com/PoJD/canfuel/commit/ff808a8) (the review's own commit on top of the
 reviewed revision; nothing else changed).
 
 ### A003.1 — Isolate the comfort effect of four earlier steps on 138: **accepted in part; the order is the owner's**
@@ -268,9 +268,9 @@ swing with a spark change is not planned.
 
 ---
 
-## A004 — What the lambda comparison can predict (review of 15/12/2026 at `f951f8e`)
+## A004 — What the lambda comparison can predict (review of 15/12/2026 at [`f951f8e`](https://github.com/PoJD/canfuel/commit/f951f8e))
 
-Read at `main` `6f676e9` (the review's own commit on top of the
+Read at `main` [`6f676e9`](https://github.com/PoJD/canfuel/commit/6f676e9) (the review's own commit on top of the
 reviewed revision; nothing else changed).
 
 ### A004.1 — Qualify the 14 % estimate and track cylinder 2 separately: **accepted**
@@ -312,10 +312,10 @@ first, any loop change alone against the image that stays) is unchanged.
 
 ---
 
-## A005 — Drive 81 on `fuel134-adv8` (review of 16/12/2026 at `ce0a6c6`)
+## A005 — Drive 81 on `fuel134-adv8` (review of 16/12/2026 at [`ce0a6c6`](https://github.com/PoJD/canfuel/commit/ce0a6c6))
 
-Read at `main` `34c76c3` (the review's own commit on top of `ce0a6c6`
-and the test restructuring `97c6c8d`, which touched no engine-health
+Read at `main` [`34c76c3`](https://github.com/PoJD/canfuel/commit/34c76c3) (the review's own commit on top of [`ce0a6c6`](https://github.com/PoJD/canfuel/commit/ce0a6c6)
+and the test restructuring [`97c6c8d`](https://github.com/PoJD/canfuel/commit/97c6c8d), which touched no engine-health
 tool but `coastscan.py`'s reading of a file). The review's script was
 run read-only (`python3 -I docs/audit/engine-health/A005.py`) and
 reproduces every figure it quotes; each was then re-derived with the
@@ -407,9 +407,9 @@ follows for the lambda loop or the plan.
 
 ---
 
-## A006 — Warm idle, common fuel correction and cylinder balance (review of 16/12/2026 at `ff8270b`)
+## A006 — Warm idle, common fuel correction and cylinder balance (review of 16/12/2026 at [`ff8270b`](https://github.com/PoJD/canfuel/commit/ff8270b))
 
-Read at `main` `bc8a4e4` (the review's own commit on top of `9868ab5`;
+Read at `main` [`bc8a4e4`](https://github.com/PoJD/canfuel/commit/bc8a4e4) (the review's own commit on top of [`9868ab5`](https://github.com/PoJD/canfuel/commit/9868ab5);
 nothing else changed). Both scripts were run read-only:
 `A006.py 79 80 81` reproduces every figure of A006.1 and
 `A006_rom.py` on the owner's two images (SHA-256 checked against the
@@ -581,9 +581,9 @@ for, the three in that order as a proposal for the owner; Part 2 gains
 *The lambda loop in the code* with the reasons; `open.md` *Where it
 stands* and *Next* point there. No recipe is written yet.
 
-## A007 — Reply to Claude on A006 (review of 16/12/2026 at `22c8cb2`)
+## A007 — Reply to Claude on A006 (review of 16/12/2026 at [`22c8cb2`](https://github.com/PoJD/canfuel/commit/22c8cb2))
 
-Read at `main` `74cf7b5` (the review's commit; `22c8cb2` and `main`
+Read at `main` [`74cf7b5`](https://github.com/PoJD/canfuel/commit/74cf7b5) (the review's commit; [`22c8cb2`](https://github.com/PoJD/canfuel/commit/22c8cb2) and `main`
 differ in nothing the findings touch). `A007.py` run read-only from
 the root (`python3 -I`, output to the scratchpad): every figure of
 A007.1 and A007.2 reproduced to the stroke. Each was then re-derived
@@ -712,14 +712,14 @@ corrected with the instruction that sets it and the old figure named;
 the gains say `0xA82F` reads 64 only if `CF70` stays at 0.90 or above,
 assumed, not read, and why VCDS cannot read it; `plan.md` Part 2, *The
 gain's other input*, the same with what it costs (both gains up to
-83/64 larger below 0.90). The commit summary of `52989cb` is clarified
+83/64 larger below 0.90). The commit summary of [`52989cb`](https://github.com/PoJD/canfuel/commit/52989cb) is clarified
 here: 032.2 is `C825`; the gain's input is `CF70`.
 
 ---
 
 ## A008 — `loop1`, `alt1` and the proposed calibration tests (review of 16/12/2026 at `2770549`)
 
-Read at `main` `2c9e155` (the review's commit; nothing else lies
+Read at `main` [`2c9e155`](https://github.com/PoJD/canfuel/commit/2c9e155) (the review's commit; nothing else lies
 between it and `2770549`). `alt1` had not been pushed and the swing
 image not written, so everything below was settled before either is
 read. `A008.py` run read-only from the root (`python3 -I`), without
@@ -947,7 +947,7 @@ term (the product on the cap 0.716, the cap clearing at about 0.75,
 `open.md` H23); the mark set against the reading of the code, a pull
 on the cap with 006.4 above −20 %, was not met. *`alt1`*'s section
 left `plan.md` with the step (the plan's rule); as it stood:
-`git show 4d79b31:docs/engine-health/plan.md`.
+canfuel's [`4d79b31:docs/engine-health/plan.md`](https://github.com/PoJD/canfuel/blob/4d79b31/docs/engine-health/plan.md).
 
 ### A008, *Verified scope* — "half the samples cross 30": **accepted**
 
@@ -957,9 +957,9 @@ half the samples pass". Corrected where it stood; the two cells a
 map stay, for `81`'s stop a count or two higher (*reasoned*). The
 image's hash and the 61 cells were not touched.
 
-## A009 — `alt1`, the throttle fit and the combined decision (review of 16/12/2026 at `7d3fadd`)
+## A009 — `alt1`, the throttle fit and the combined decision (review of 16/12/2026 at [`7d3fadd`](https://github.com/PoJD/canfuel/commit/7d3fadd))
 
-Read at `main` `0ce0105` during `alt3`, on the laptop, at the
+Read at `main` [`0ce0105`](https://github.com/PoJD/canfuel/commit/0ce0105) during `alt3`, on the laptop, at the
 maintainer's word; the image of both not written, `alt3`'s log not
 opened. The findings were re-derived with the project's own tools and
 scripts of my own; what was not run here is said in its entry.
@@ -1055,7 +1055,7 @@ its rise is in the same band; `open.md`'s light-pedal sentence is
 provisional, 1's "chance 1 of 28" with it. The standing idle's rows
 (34, 40, 28 on 3; 72 on 2) stand.
 
-## A010 — `alt2` and `alt3` before the write (reviewed `fd1f2579`; answered 17/12/2026)
+## A010 — `alt2` and `alt3` before the write (reviewed [`fd1f2579`](https://github.com/PoJD/canfuel/commit/fd1f2579); answered 17/12/2026)
 
 Read after `85`'s reading was written (the review reached `main`
 during that session). `A010.py` run read-only from the repository
@@ -1126,7 +1126,7 @@ counts inside the spread between drives, put down to neither half.
 them around the snapshots; `lambda-adaptation.md` no longer dates the
 cell's step from −4.7 to −7.0 inside `alt2`'s last minutes.
 
-## A011 — Drive 85 and the next image (reviewed `0c604e54`; answered 17/12/2026 night, before the write)
+## A011 — Drive 85 and the next image (reviewed [`0c604e54`](https://github.com/PoJD/canfuel/commit/0c604e54); answered 17/12/2026 night, before the write)
 
 Read before the image was written (*the owner*, 17/12 night: "the
 flash is not done yet"). `A011.py` run read-only from the repository

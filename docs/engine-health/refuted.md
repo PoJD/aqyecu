@@ -6,14 +6,14 @@ questions that were simply answered. It exists because each entry here was a
 plausible idea once, and plausible ideas come back: read this before
 proposing a cause.
 
-The same two rules as `docs/firmware/refuted.md`, which covers the firmware, the board and
+The same two rules as [`docs/firmware/refuted.md`](https://github.com/PoJD/canfuel/blob/main/docs/firmware/refuted.md), which covers the firmware, the board and
 the toolchain: **only settled things go in**, and **nothing is deleted**. If
 new evidence un-refutes an entry, say so inside the entry and move the
 hypothesis back to `open.md`.
 
 The entries are short on purpose. The full reasoning behind them was the
 long version of `open.md`, which is in git:
-`git show 7c69883:docs/engine-health.md`.
+canfuel's [`7c69883:docs/engine-health.md`](https://github.com/PoJD/canfuel/blob/7c69883/docs/engine-health.md).
 
 **Strength of each refutation**, because they are not all equal:
 
@@ -591,7 +591,7 @@ seats, and the pump's check valve is not needed as an explanation** — it was
 never measured, so "not needed" is the strength of this, not "refuted". A
 residual fall of 74 rpm on a cold engine has no healthy reference to be
 judged against; `StartDip` over many mornings is the instrument
-(`docs/firmware/frames.md`, 0x604).
+([`docs/firmware/frames.md`](https://github.com/PoJD/canfuel/blob/main/docs/firmware/frames.md), 0x604).
 
 ### C4. "The historical full-load misfire and warning lamp" — answered
 
@@ -709,7 +709,7 @@ three seconds" until then). The label `(celkovy)` is wrong.
 ### C11. "The engine is down on power" / "the torque display under-reads" — answered
 
 The torque scale was measured off the full-throttle plateau and the firmware
-now ships it (`docs/firmware/can-decoding.md` question 8). The low peak on the display was
+now ships it ([`docs/firmware/can-decoding.md`](https://github.com/PoJD/canfuel/blob/main/docs/firmware/can-decoding.md) question 8). The low peak on the display was
 the old scale, not the engine.
 
 ### C12. "A warm idle that feels calmer is evidence" — method
@@ -1712,10 +1712,10 @@ on the new valve).
 moving with the purge's state in a log of 070 beside it.
 
 **The entry as it stood in `open.md` until 17/11** (condensed the same
-day; the long form in `git show 5e1ddf2:docs/engine-health/open.md`):
+day; the long form in canfuel's [`5e1ddf2:docs/engine-health/open.md`](https://github.com/PoJD/canfuel/blob/5e1ddf2/docs/engine-health/open.md)):
 
 *Condensed 17/11*; the owner's readings of 12/11, the slug variant, the
-pulses against the dips and every drive's figures are in `git show 5e1ddf2:docs/engine-health/open.md`, this
+pulses against the dips and every drive's figures are in canfuel's [`5e1ddf2:docs/engine-health/open.md`](https://github.com/PoJD/canfuel/blob/5e1ddf2/docs/engine-health/open.md), this
 heading.
 
 | S1 | S1s | S2 | S3 | S4 | S5 | S11 | S12 | S14 | S19 | S20 | S22 |
@@ -1799,7 +1799,7 @@ off idle changing at a light load after work on the probes' wiring.
 (S1 ~, S12 ~, S19 ~, the rest —), every for and against, *Found at the
 harness*, *Why a probe's fault shows most at a light load*, *8h, the
 loads at a warm stop*, *Opened*, *The drive after the sockets* and *The
-captured drive on the sockets* — is in `git show 1c9d9b8:docs/engine-health/open.md`,
+captured drive on the sockets* — is in canfuel's [`1c9d9b8:docs/engine-health/open.md`](https://github.com/PoJD/canfuel/blob/1c9d9b8/docs/engine-health/open.md),
 the heading *H21*.
 
 ### C32. "Both lambda probes read alike off true — the front one rich in the idle's cool exhaust, so the idle's true mixture lean" (`open.md` H11) — replaced
@@ -1841,9 +1841,9 @@ reads stoichiometric.
 (S1 ~, S2 ~, S3 ~, S12 ~, S14 ~, S19 ~, S29 ~, the rest —), *What is
 left: the idle-only form*, *How a probe can read rich at idle only*,
 *Both probes replaced, 10/11*, *The rear probe's trim, and the idle*
-and *8e read, 1/12* — is in `git show cd6675e:docs/engine-health/open.md`,
+and *8e read, 1/12* — is in canfuel's [`cd6675e:docs/engine-health/open.md`](https://github.com/PoJD/canfuel/blob/cd6675e/docs/engine-health/open.md),
 the heading *H11*; the full text before 17/11's condensing in
-`git show 5e1ddf2:docs/engine-health/open.md`.
+canfuel's [`5e1ddf2:docs/engine-health/open.md`](https://github.com/PoJD/canfuel/blob/5e1ddf2/docs/engine-health/open.md).
 
 ### C33. "The remap of 6/2018 makes cylinder 4's knock retard or S19's part-load cell" (`open.md` H14, its full-load half) — replaced
 
@@ -1965,7 +1965,7 @@ there was no dynamometer.
 
 **The pulls of the second drive, 3/11 evening** (`43`,
 `vcds-step5b-pull-014-003-020.csv`; the pull in 4th asked for the
-converter, `docs/firmware/can-decoding.md` question 8): two in 4th from
+converter, [`docs/firmware/can-decoding.md`](https://github.com/PoJD/canfuel/blob/main/docs/firmware/can-decoding.md) question 8): two in 4th from
 2,250–2,380 rpm to 5,760 at 91–97 °C of oil, then full-throttle runs in
 2nd–5th at 101–105 °C. **The pulls in 4th were short of air**: 33.6 g/s
 at 2,400, 66 at 4,500, 74 at 5,000 and **flat at 75–76 g/s from 5,000
@@ -2052,7 +2052,7 @@ putting the cam's edge off the crank's by a tooth.
 **The entry as it stood in `open.md` until 8/12** — the fit table, the
 marks of 8i, VW's references, the torque curve, the hearsay, the
 garage and the captured drive after it — is in
-`git show dd9fb38:docs/engine-health/open.md`, the heading *H24*; its
+canfuel's [`dd9fb38:docs/engine-health/open.md`](https://github.com/PoJD/canfuel/blob/dd9fb38/docs/engine-health/open.md), the heading *H24*; its
 row A1 in *The idle's candidates, ranked* the same.
 
 ### C35. "The air mass meter's low state is warm air drawn in — the reading right, the air thinner" (`open.md` H23, its intake form) — measured
@@ -2132,7 +2132,7 @@ with 003 at full throttle and not at part throttle** would.
 ### C37. "Cylinder 3 burns slowly — its burn some degrees behind the others', so the late idle spark costs it most and earlier spark would mend it" (`open.md` H13, its slow-burn form for 3) — measured
 
 **Believed:** 12–13/12 (`open.md` S1, *Charge or burn* and *What Stage
-Z 4 changed, measured*; `plan.md`, *The spark series*, as of `8a72062`): deposit in 3's
+Z 4 changed, measured*; `plan.md`, *The spark series*, as of [`8a72062`](https://github.com/PoJD/canfuel/commit/8a72062)): deposit in 3's
 chamber slowing its early burn, the form of H13 that reads as a burn
 about 4.5° behind the others' — the size that gives 3's floor of −6.9 %
 at the original's lever. It would move 3's floor with the spark's
@@ -2209,7 +2209,7 @@ speed while 014.2 reads below 99 %.
 
 Moved out of `open.md` when it was condensed, 20/10/2026. Each was closed at
 the owner's decision; the full entries, with every measurement, are in
-`git show d327332:docs/engine-health/open.md`. **Heard or seen again → it
+canfuel's [`d327332:docs/engine-health/open.md`](https://github.com/PoJD/canfuel/blob/d327332/docs/engine-health/open.md). **Heard or seen again → it
 reopens in `open.md`.**
 
 ### D1. S6 — the exhaust is not tight — closed 12/10/2026
@@ -2260,7 +2260,7 @@ H16; deposits wetted by the cleaner, H13) is in the full entry. **Not
 the cause**: the hose of 25/10, the oil of 26/10, the cable and pedal of
 27/10, the clearing of 24/10 night (all after the first bad start); the
 plugs and leads of 21/10 (clean starts until 24/10). The full entry, every
-start with its figures: `git show 3a8121f:docs/engine-health/open.md`,
+start with its figures: canfuel's [`3a8121f:docs/engine-health/open.md`](https://github.com/PoJD/canfuel/blob/3a8121f/docs/engine-health/open.md),
 S7. **Another bad start on OMV → S7 reopens**, on the engine or the map
 (H14, H7) — with one thing to read first: **5–6 l of the same OMV from a
 can, filled 8/9 and so about eight weeks old, went in on 31/10** after
@@ -2646,7 +2646,7 @@ sample a second): **99–106.5 °C, rising and falling smoothly in steps
 of 1.5 °C over cycles of about a minute**, no jump — the radiator
 fan's cycle (S1, *The radiator fan's cycle*), not a dropout. **Against
 every capture**: the MFD's coolant is 0x288 b1, the ECU's own reading
-(`docs/firmware/can-decoding.md`); **over all 41 `_z1` fixtures it
+([`docs/firmware/can-decoding.md`](https://github.com/PoJD/canfuel/blob/main/docs/firmware/can-decoding.md)); **over all 41 `_z1` fixtures it
 never read above 102.8 °C**, and at warm stops it cycles between 92–97
 and 100.5 (*an ad-hoc script, not kept*). **So 11/11 night read about
 6 °C higher than any capture before** — the cycle at 99–106.5 in VCDS,
@@ -2664,7 +2664,7 @@ by the ECU from G62 or by its own switch in the radiator. **The
 cluster has no coolant needle** (*owner*: a blue lamp below about
 62 °C, a red one when too hot or, flashing, when the coolant is low);
 **its own sender**, a separate circuit, reads on 0x420 b4
-(`docs/firmware/can-decoding.md`, question 10; 8.6–9.7 °C under the
+([`docs/firmware/can-decoding.md`](https://github.com/PoJD/canfuel/blob/main/docs/firmware/can-decoding.md), question 10; 8.6–9.7 °C under the
 ECU's on `47`, H21, *A second, on the bus*): a fault in G62's ECU
 circuit alone steps their difference, which a capture reads.
 
@@ -2743,7 +2743,7 @@ it, 139 steps in 3,481 intervals. **The MFD at 22:33 on 11/11** (the
 album, a 72 s video of the display at that stop, read once a second):
 CLT 100–106, **flicking by 1–3 °C from one second to the next** (104
 106 104 105 104 106), OilTemp a steady 100 — the same dither on 0x288,
-where 0x288's step is 0.75 °C (`docs/firmware/can-decoding.md`), so
+where 0x288's step is 0.75 °C ([`docs/firmware/can-decoding.md`](https://github.com/PoJD/canfuel/blob/main/docs/firmware/can-decoding.md)), so
 it is the signal, not the rounding. **Read** (*reasoned*): before the
 cleaning G62's reading was noisy at every sample and 4–6 °C high; after
 it, quiet and on its old plateau. **The film did all three — the
@@ -3141,7 +3141,7 @@ new one (the old valve under the gauge declined 11/11, *the owner*) —
 **14/11, the first drive: −9.4 / +7.8 % before, −8.6 / +7.8 % after;
 15/11, the gentle second: −9.4 / +5.5 %** — the idle cell not moved
 by the valve (H16, *What decides it*).
-⚠ 0x288 b2 bit 5 (*not looked into* in `docs/firmware/can-decoding.md`)
+⚠ 0x288 b2 bit 5 (*not looked into* in [`docs/firmware/can-decoding.md`](https://github.com/PoJD/canfuel/blob/main/docs/firmware/can-decoding.md))
 is set in the captures with the lamp lit and clear in `41` with P0172
 stored — perhaps the ECU's lamp request; not decoded, nothing rests on
 it.
@@ -3318,7 +3318,7 @@ was read as possibly this alternator size's normal (*reasoned*, 27/11).
 battery with every consumer on — H22 and `lambda-adaptation.md` M3, the
 earth by the ECU (`plan.md` Step 2) and the supply branch (8af). Its
 column in the fit tables (✔ for H22, ~ for H4) went with it. The full
-entry, every reading since 26/9: `git show dd9fb38:docs/engine-health/open.md`,
+entry, every reading since 26/9: canfuel's [`dd9fb38:docs/engine-health/open.md`](https://github.com/PoJD/canfuel/blob/dd9fb38/docs/engine-health/open.md),
 the heading *S25*. **Seen again with the usual loads → it reopens.**
 **Since** (*owner*, 11/12 evening): **14.5 V on the MFD** at a warm
 idle after the drive home with every consumer off — never seen on the
@@ -3347,7 +3347,7 @@ squeal heard before is gone. **Which part it was is not known**: the
 owner allows the pump or the alternator itself as well as the belt; all
 three were renewed together. It stood outside the fit tables (no
 hypothesis here is of the belt or its pulleys), so no column goes. The
-full entry: `git show 2754a61:docs/engine-health/open.md`, the heading
+full entry: canfuel's [`2754a61:docs/engine-health/open.md`](https://github.com/PoJD/canfuel/blob/2754a61/docs/engine-health/open.md), the heading
 *S26*. **Heard again → it reopens**, and then the compressor, the
 steering pump and the ribbed belt's tensioner are what is left.
 
@@ -3391,7 +3391,7 @@ which the fit made the air the engine takes (S12 above, *Since the image of
 make it a measurement, and the symptom stays closed on his word.
 
 *Condensed 2/12/2026 at the owner's request; the full text, S20's
-included, is in `git show fc201d5:docs/engine-health/open.md`, this
+included, is in canfuel's [`fc201d5:docs/engine-health/open.md`](https://github.com/PoJD/canfuel/blob/fc201d5/docs/engine-health/open.md), this
 heading. One symptom since 25/11* (*the owner's decision*: S20, the speed
 wandering, joined it; each hypothesis kept the stronger of its two
 marks, the ranking unchanged). **The jerk at a crawl left it for S30 on
@@ -3427,7 +3427,7 @@ with it** (*measured*, 3/12; ad-hoc scans over `tools/torquesim.py`'s
 `load()`, every `_z1` capture). **The owner, 2–3/12 night** (the
 display's video, 00:09): at a crawl he feels the car jerking at the
 moments the display's pedal flicks 0–6 % — the flick firmware 2.0
-smooths on the display (`docs/firmware/frames.md`, *The pedal*); the
+smooths on the display ([`docs/firmware/frames.md`](https://github.com/PoJD/canfuel/blob/main/docs/firmware/frames.md), *The pedal*); the
 engine still gets it.
 - **A switch, not the plate**: 0x280 b5 never takes a value between
   its rest and the first step — 35, then 45 and up on the new throttle

@@ -47,7 +47,7 @@ mean is printed beside, for the drift every moment shares.
     counter's rate (0x480), as per cent of their level; 0x280 b1, b4 and
     b7 (the inner torque with and without external interventions and
     the driver's demand by opendbc's names, b7's 1.06 Nm a count
-    measured -- docs/firmware/can-decoding.md, *The bus byte by byte*);
+    measured -- canfuel's docs/firmware/can-decoding.md, *The bus byte by byte*);
     and the strokes themselves, the weak stroke's own cylinder and the
     other three, each as its residual (`cylscan`'s E) averaged over
     `STROKE_WIN_S` either side. At idle b1, b4, b7 and b6 move in steps

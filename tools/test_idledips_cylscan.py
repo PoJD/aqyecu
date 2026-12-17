@@ -2,7 +2,7 @@
 """The firmware's cylinder oracle against the measurement it was cut down from.
 
 `idledips.py` is canfuel's (`sibling.py`): `cylinders()` and `drive_summary()`
-are the oracle `compute.c` is diffed against for frames 0x605 and 0x606, and
+are the oracle canfuel's `compute.c` is diffed against for frames 0x605 and 0x606, and
 canfuel's own `test_idledips.py` holds them to `src/config.h`. Their constants
 were **derived from `cylscan.py`**, which lives here -- so the three tests
 that hold the two together live here too, where both can be seen. They were

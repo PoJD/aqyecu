@@ -31,7 +31,7 @@ row here says where it went. Marks as in `open.md`: *owner*, *general*
 *Condensed 9/12/2026 at the owner's request: the dated paragraphs of
 1/12–8/12 are folded into what they showed; each reading stays in *The
 readings* and its drive in `idle-log.md`. The section as it stood:
-`git show d8cbf35:docs/engine-health/lambda-adaptation.md`.*
+canfuel's [`d8cbf35:docs/engine-health/lambda-adaptation.md`](https://github.com/PoJD/canfuel/blob/d8cbf35/docs/engine-health/lambda-adaptation.md).*
 
 **What is seen** (*The readings*, *What the data say*): the idle cell
 **−0.8 to −14.8 %, median −6.3 % (to 7/12), at every end-of-drive

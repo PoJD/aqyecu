@@ -220,7 +220,7 @@ every-row images — `stagez-8.bin` (`ecu3c`), `advance-8.bin` (+8,
 `ecu5c`) and `stagez-10.bin` (−10, `ecu6`; the one kept, *the owner*,
 14/12), the last two built at the
 car with `stagez ... --steps 8 --advance` and `--steps 10`, `verify`
-passing (their SHA-256 in the laptop's commit of 14/12, `b2cd18e`);
+passing (their SHA-256 in the laptop's commit of 14/12, [`b2cd18e`](https://github.com/PoJD/canfuel/commit/b2cd18e));
 they are not in the private artifact.
 
 **Why it is safe to drive** (*reasoned*; no datasheet settles it): the

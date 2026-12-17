@@ -17,7 +17,7 @@ Three readings, all over a warm standing idle:
     the same is done at random idle moments as the control. Channels:
     engine speed averaged over one engine cycle (so that the period-4
     structure of 0x280 averages out), injection time (0x288 b6,
-    docs/firmware/can-decoding.md question 3) and indicated torque
+    canfuel's docs/firmware/can-decoding.md question 3) and indicated torque
     (0x280 b7). What it can show is a change *before* the dip that the
     control does not have.
 

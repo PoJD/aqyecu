@@ -12,7 +12,7 @@ firmware against them.
 
 Every number below was measured from these specific files, not copied from
 the specification. Where measurement and specification disagree it is noted
-at the test and in docs/firmware/can-decoding.md.
+at the test and in canfuel's docs/firmware/can-decoding.md.
 """
 
 from __future__ import annotations
@@ -255,7 +255,7 @@ class TestFixtureContent(unittest.TestCase):
                 "86_gate_z1.txt", "87_wot3_z1.txt"}
     ACCEPTED_IDS = {0x1A0, 0x280, 0x288, 0x320, 0x420, 0x480}
     #: From 10/11/2026 the filter keeps 0x520 as well, for the odometer
-    #: (the maintainer's request; docs/firmware/can-decoding.md, *The bus
+    #: (the maintainer's request; canfuel's docs/firmware/can-decoding.md, *The bus
     #: byte by byte*). Fixtures cut before it carry the six alone.
     KEPT_FROM_10_11 = {0x520}
 
@@ -270,7 +270,7 @@ class TestFixtureContent(unittest.TestCase):
     SWITCH_OFF_IDS = {0x000, 0x058, 0x078, 0x143B7BA}
 
     def test_regular_id_set(self):
-        """Exactly 14 IDs are broadcast periodically -- see docs/firmware/can-decoding.md.
+        """Exactly 14 IDs are broadcast periodically -- see canfuel's docs/firmware/can-decoding.md.
 
         Exceptions: 0x520 is slow enough that it misses short logs, the
         one-shot IDs are not periodic frames at all, the filtered logs carry
@@ -311,7 +311,7 @@ class TestFixtureContent(unittest.TestCase):
         being reconnected by hand, and two in 20, 56 ms apart, when VCDS was
         disconnected and reconnected on purpose to test exactly this. Every
         other log with VCDS attached -- 11 to 17, 21 to 23 -- has none, so it
-        is the reconnection and not the attachment. docs/firmware/can-decoding.md has
+        is the reconnection and not the attachment. canfuel's docs/firmware/can-decoding.md has
         the test and the reasoning.
         """
         hits = self.rare(0x200)
@@ -331,7 +331,7 @@ class TestFixtureContent(unittest.TestCase):
         """0x5D0 b0 is zero everywhere in the corpus except twice, and both
 
         exceptions sit within 90 ms of a 0x200 frame. That pairing is the only
-        claim docs/firmware/can-decoding.md makes about either identifier, and it is
+        claim canfuel's docs/firmware/can-decoding.md makes about either identifier, and it is
         worth pinning because it rests on a byte being constant across every
         recording -- which is exactly the kind of statement a new fixture can
         quietly falsify.
@@ -451,7 +451,7 @@ class TestFixtureContent(unittest.TestCase):
         self.assertAlmostEqual(clt("01_ign_only.txt"), 100.50, places=2)
 
     def test_counter_bit15_is_a_sticky_wrap_flag(self):
-        """Bit 15 is NOT constantly 1, contrary to what docs/sensors.md claims.
+        """Bit 15 is NOT constantly 1, contrary to what mfd15's docs/sensors.md claims.
 
         Measured across every log: bit 15 stays zero from ignition on until the
         15-bit counter first wraps, and is then permanently one.
@@ -466,7 +466,7 @@ class TestFixtureContent(unittest.TestCase):
         second copy appears to reset the flag back to zero.
 
         Sticky within one engine run: when the engine stops with the ignition
-        still on, the whole word drops to zero (docs/firmware/can-decoding.md
+        still on, the whole word drops to zero (canfuel's docs/firmware/can-decoding.md
         trap 2) and the flag starts again. 26_sessionA_warm_z1 is the one log
         that holds that, its last 35 s, so each run is checked on its own.
         """
@@ -496,7 +496,7 @@ class TestFixtureContent(unittest.TestCase):
         The specification (BOOTSTRAP section 3) quotes 13247 -> 22622 over
         15.9 s. The end matches, the start does not -- the first sample in the
         file is 12870. The difference of 377 ul is a handful of early frames.
-        See docs/firmware/can-decoding.md, question 2 -- resolved, and confirmed exactly.
+        See canfuel's docs/firmware/can-decoding.md, question 2 -- resolved, and confirmed exactly.
         """
         vals = self.counter("07_accel.txt")
         self.assertEqual(vals[0], 12870)
@@ -619,7 +619,7 @@ class TestFixtureContent(unittest.TestCase):
         for the 7.6 s VCDS read the brake unit's (03) fault memory with the
         engine off. Accepting it is a decision, not a finding: its speed word
         reads a standstill, which the car was, and a diagnostic session at
-        the brake unit is a standstill's (docs/firmware/can-decoding.md,
+        the brake unit is a standstill's (canfuel's docs/firmware/can-decoding.md,
         trap 1). Pinned here: should 0xC0 ever carry a speed, it is caught.
         """
         for name, facts in self.facts.items():
@@ -727,7 +727,7 @@ class TestFuelRates(unittest.TestCase):
 
         The 5 % gap is not in the data but in the assumed 0x480 period -- at
         51.9 ms it would come out at exactly 958. The log has no timestamps, so
-        only a measurement on the live bus can settle it. See docs/firmware/can-decoding.md.
+        only a measurement on the live bus can settle it. See canfuel's docs/firmware/can-decoding.md.
         """
         total, n, _ = self.counter_total("05_rev3000.txt")
         self.assertEqual(total, 1940)

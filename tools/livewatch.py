@@ -78,7 +78,7 @@ import canlog
 import idledips
 
 WINDOW_S = 60.0   # the IdleHealth window; one minute, as the line is read
-STANDSTILL_MMH = 100   # oilwatch.py's and src/config.h's: 0x1A0 reads 5 at rest
+STANDSTILL_MMH = 100   # oilwatch.py's and canfuel's src/config.h's: 0x1A0 reads 5 at rest
 
 
 def stop_start(gated):

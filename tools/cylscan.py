@@ -106,7 +106,7 @@ FIRING_ORDER = (1, 3, 4, 2)
 PLL_GAIN = 0.05
 PLL_LEAD_STROKES = 0.75
 #: The idle gate: engine speed, the pedal within one count of its rest, the
-#: car standing (STANDSTILL_MMH in src/config.h).
+#: car standing (STANDSTILL_MMH in canfuel's src/config.h).
 IDLE_RPM = (550.0, 1150.0)
 GATE_SPEED_MMH = 100
 #: A run shorter than this is not read; a frame gap longer than this ends it.

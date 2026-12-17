@@ -7,12 +7,12 @@ investigated — what each job found and each test showed — is
 `refuted.md`. **A permanent document**: it outlives `open.md`.
 
 The full previous version, with the reasoning since moved out:
-`git show d327332:docs/engine-health/vehicle-history.md`.
+canfuel's [`d327332:docs/engine-health/vehicle-history.md`](https://github.com/PoJD/canfuel/blob/d327332/docs/engine-health/vehicle-history.md).
 
 ⚠ **Provenance.** Distances and service dates are the **owner's
 records**, not measurements by this project; anything derived here is
 marked *(derived)*. The fuel bought at the pump is
-`docs/firmware/fuel-check.md`.
+[`docs/firmware/fuel-check.md`](https://github.com/PoJD/canfuel/blob/main/docs/firmware/fuel-check.md).
 
 ---
 
@@ -183,7 +183,7 @@ Owner-supplied from service records or from his own work.
 | **Charcoal canister `1HM 201 801 B`**, its housing `171 201 813`, `3KD`, `PP5`, Mexico (*read off it*, 11/11/2026, the album 18:06–18:23; *this said "`… 201 813`, first group not clear" until then*): **found bypassed** — the line from the tank joined straight to the line to N80, the canister's port open (*owner*, 11/11/2026, the album); sound — dry inside, passes, holds with its top ports closed; the line across its top the mould's (the album, 18:55) | **before the owner's time**, not known | — |
 | **Vent valve at the top of the filler neck, VW `1C0 201 756`** (*read off it*, 11/11/2026): **works** — passes as fitted, closed upside down (*owner*; *this said "stuck closed" briefly, the first test had it upside down*) | **the car's**, not known | — |
 | Heater replacement, dashboard dismantled | **summer 2026, before 11/8**; **battery out for more than a week**, every ECM adaptation restarted | — |
-| Small hose, secondary-air combination valve to the intake ahead of the MAF | torn off in the heater work; fault **16795 / P0411** photographed **11/8/2026 16:39**, the same screen reading the fault memory cleared (the album); refitted that day or a few days after. **The engine lamp was lit for it with the engine running in every capture before the clear** (`01`–`07`, 153,029–153,031 km) **and out in every one after** (`09`–`17`, 153,032 km) — read off the bus 10/11 (0x480 b1 bit 3, `docs/firmware/can-decoding.md`) | — |
+| Small hose, secondary-air combination valve to the intake ahead of the MAF | torn off in the heater work; fault **16795 / P0411** photographed **11/8/2026 16:39**, the same screen reading the fault memory cleared (the album); refitted that day or a few days after. **The engine lamp was lit for it with the engine running in every capture before the clear** (`01`–`07`, 153,029–153,031 km) **and out in every one after** (`09`–`17`, 153,032 km) — read off the bus 10/11 (0x480 b1 bit 3, [`docs/firmware/can-decoding.md`](https://github.com/PoJD/canfuel/blob/main/docs/firmware/can-decoding.md)) | — |
 | Catalytic converter, **flex pipe**, silencer, exhaust gaskets: flex pipe to the tail | **10/9/2026** *(previously 10/2017)*; the old converter found blocked (below). The new front pipe is universal; its lambda boss, **ahead of the converter, behind the front probe**, is closed by **an old lambda probe with its leads cut off short** (`photos/exhaust-blanked-boss-2026-10-12.jpg`; *this said only "blanked-off" until the photo*). The front probe sits **on the manifold**. The manifold-to-front-pipe joint **remade by the garage in this work**, and once before (date not recorded). Rear probe cable re-routed and tied up by the owner 12/10/2026 (`photos/rear-probe-2026-10-12.jpg`, `photos/exhaust-joint-2026-10-12-on-4.jpg`); the converter `photos/converter-2026-10-12.jpg` | ~0 |
 | Rear shock absorbers, A/C recharge, minor items | 17/9/2026 | ~0 |
 | Upper intake manifold gasket, **Elring `271.230`** (= VW `06A 129 717`, matched to the VIN by the shop) | **17/9/2026 at the garage**, then **23/9 by the owner**; packaging dated 17/9/2026, Carvo s.r.o. (*read off the photo*). *This row used to give one fitting.* New ones again 2/10, 4/10 and 10/10 (rows below) | ~0 |

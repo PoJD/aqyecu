@@ -86,7 +86,7 @@ import canlog
 # chosen from is measured: group 014 aligned on engine speed to the captures
 # beside it, standing idle with detection `aktivováno` only, binned by oil
 # temperature (S3, *How often 014 counts, by oil temperature*, in
-# `git show d327332:docs/engine-health/open.md`). On 24, the car as it now is -- new MAF, adaptations fresh
+# `canfuel's git show d327332:docs/engine-health/open.md`). On 24, the car as it now is -- new MAF, adaptations fresh
 # after a disconnect, which is also what the job leaves -- the counter moved
 # 20 times a minute at 56-60 C and 10 times a minute at 68-72 C, and the
 # longest quiet stretch of active idle was 57 s.
@@ -138,8 +138,8 @@ SLOPE_WINDOW_S = 240.0
 #: Below this the rate is noise, not a climb, and nothing is predicted from it.
 SLOPE_FLOOR_C_PER_MIN = 0.07
 
-STANDSTILL_MMH = 100   # src/config.h, and docs/firmware/can-decoding.md trap 1
-THROTTLE_REST = 38     # src/config.h
+STANDSTILL_MMH = 100   # canfuel's src/config.h, and canfuel's docs/firmware/can-decoding.md trap 1
+THROTTLE_REST = 38     # canfuel's src/config.h
 
 
 def oil_c(byte):

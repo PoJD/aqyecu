@@ -14,7 +14,8 @@ Bosch Motronic M5.9.2.
 The converter firmware that shows consumption, torque and the idle figures on
 the dashboard display is the sibling repository
 [canfuel](https://github.com/PoJD/canfuel), which this repository was split
-out of on 17/12/2026; paths such as `docs/firmware/…` and `src/…` mentioned
-here are canfuel's.
+out of on 17/12/2026. The tools the two share (the capture parser, the idle
+grade, the recorder …) live only there: clone it beside this one
+(`../canfuel`), as `tools/sibling.py` expects.
 
 Licensed under the Apache License 2.0 (`LICENSE`).
