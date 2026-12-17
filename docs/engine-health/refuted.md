@@ -303,6 +303,14 @@ kept and cleaned, a new one being too slow to come.*
 
 ## B. The cylinder 4 knock window
 
+*17/12/2026: "cylinder 4" in this section is 020's and 026's field 4,
+which by the ECU's code is **cylinder 2's**, on G61 with cylinder 1
+(`open.md` S4, *Which cylinder a field is*; the code taken as it
+stands, the owner). The entries are left as written, by field. B1's
+neutral test settles 026's level with no load (S5); the retard under
+load is read as knock since 17/12 (`open.md` S4, *The whole map by
+cell*).*
+
 ### B1. "Cylinder 4 really knocks" — measured
 
 **Refuted by:** the neutral test (25/9). Standing in neutral with a tenth of

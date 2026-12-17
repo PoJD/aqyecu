@@ -2449,10 +2449,28 @@ twelve cells of the map apart from the image in the ECU):
   (no knock in 18 s) and 5,600 rpm (0.3 a 10 s) stay; nothing is
   added anywhere (*The whole map by cell*).
 - **What is given up**: the second drive on the image in the ECU.
-  The rule was to be applied to both drives pooled; it now stands
-  on `gate`'s five knocks in 50 s, and the drive home reads the new
-  image. At 5,000–5,300 rpm half of what the corner gave S8 goes
-  back.
+  The rule was to be applied to both of its drives pooled; it is
+  applied on `gate`'s five knocks in 50 s, and the drive home reads
+  the new image. At 5,000–5,300 rpm half of what the corner gave S8
+  goes back.
+- **The drives before the fit are not left out — they say the row
+  knocked before the corner** (*the owner's question*, 17/12 night:
+  were there not several drives with 020 on the older maps, and did
+  this image change only the top? It changed the rows at 4,600,
+  5,000 and 5,600 rpm as well — the corner, +1 to +4 steps — so
+  "one drive" was one drive *at this spark*; *this section read
+  until then as if `gate` were all there is*). At 4,800–5,300 rpm
+  and full throttle the six earlier logs with 020 and 003 hold 95 s
+  and **ten knocks, all on field 4 (cylinder 2), 1.0 a 10 s, at
+  22.5° on four of them** — the original map's spark, 2.3° under
+  `gate`'s (`open.md` S4, *The row at 5,000 rpm before the fit*).
+  `gate`: field 4 three in 49 s, fields 1 and 2 one each. They are
+  not pooled with `gate` into the rule: the fit changed the load
+  and the mixture at full throttle, and under 4,800 rpm the knock
+  fell sixfold with it — the rate of one state does not carry to
+  the other. **What they do say: two steps back take out what the
+  corner added (the knocks on cylinders 1 and 3); cylinder 2's knock
+  on this row is older than the corner and is likely to stay.**
 - **Predicted, before the write** (*reasoned*): `changecheck.py check
   NN --expect d2= d1= cover014= fuel_lh= rpm= advance= air= --before
   86 --record wot3` — the fuel, the gate and the idle untouched.
@@ -2460,7 +2478,11 @@ twelve cells of the map apart from the image in the ECU):
   at 4,500–5,000 / 5,000–5,500 / 5,500–6,000 rpm** (`gate` 23.3 /
   24.8 / 27.8; each within 0.7°) and **at or under 29° from 6,000
   rpm** (`gate` 33.0). **020 by `--cells`, knocks a 10 s of full
-  throttle**: 4,800–5,300 rpm **0.5 or under** (`gate` 1.0);
+  throttle**: 4,800–5,300 rpm **fields 1, 2 and 3 silent, field 4
+  between 0.4 and 1.0** (`gate` 0.6 on field 4 and 1.0 on all four;
+  before the fit 1.0 on field 4 at the original's spark — *"0.5 or
+  under on all four" until the earlier drives were read beside it*:
+  that was more than two steps can promise);
   5,300–5,900 rpm 0.5 or under (0.3); **from 5,900 rpm under 1**
   (`gate` 4.4), field 2 in one of the three pulls carried there at
   most; 4,300–4,800 rpm none; **under 4,800 rpm with the control
@@ -2471,9 +2493,12 @@ twelve cells of the map apart from the image in the ECU):
   220 s). **Against it**: from 5,900 rpm still over 2.5 a 10 s at
   29° — then it is not the spark's knock: the cap goes back to the
   map's own and the noise is looked for at the engine (the valve
-  gear, the sensor); 4,800–5,300 rpm still over 0.6 — the row at
-  5,000 rpm goes to the original's and the row at 4,600 is looked
-  at. **His ear**: the sound above 6,000 rpm, said after each of
+  gear, the sensor); 4,800–5,300 rpm still over 0.3 on a stretch of 40 s or more —
+  by the rule the row at 5,000 rpm goes further down, one step over
+  0.3 and two over 0.6, **under the original's on load 130–150 if
+  need be** (his aim is no knock, not the original map), and the
+  row at 4,600 is looked at; a knock on field 1 or 2 there again
+  and the corner's last two steps go as well. **His ear**: the sound above 6,000 rpm, said after each of
   the three pulls carried there — gone with the knock, and it was
   knock he heard. **006.3, the intake air, at each pull**: a pull
   made in air well above the others' is said apart.

@@ -41,7 +41,7 @@ bytes on 0x604 are one of the instruments (`docs/firmware/frames.md`).
 
 ---
 
-## Where it stands — 17 December 2026, night (**`wot3` is written before the drive home** — the top capped at 29°, the row at 5,000 rpm two steps back, nothing added: the owner's aim is no knock anywhere over the whole range, on this car and this petrol; 020's fields are named by the code, cylinders 1, 3, 4, 2, taken as it stands at his word, and the sound above 6,000 rpm is part of S4 and S8. How the night got there — the spark's corner was to stay for the drive home, at the owner's objection: he heard nothing, the car pulled to the top, and the retard up there was always seen; read again in the code and by events — one knock is one 3 °CA step given back over eight seconds, so "18 of 20 samples" was a few knocks — the image knocks no more than the original map did to 5,900 rpm, and above it 020's field 2 knocks on the climb past 5,950 rpm as it did on the original, only in every pull; **the drive home logs 020 003 006 through six pulls, three lifted at 5,800 rpm and three carried to the top**; **his aim, said the same night: this car on this petrol is the yardstick, not the original map — no knock above 6,000 rpm at all — and on reflection the engine does not sound quite healthy to him up there**, so `wot2` was built (the rows at 6,200 and 6,520 rpm capped at 29°, 2.25–8.25° under the original); **his third word: no knock anywhere, the whole range of engine speed, and which cylinder knocks does not matter**; read by cell (`knockscan.py --cells`), the image in the ECU knocks at full throttle from about 5,000 rpm and nowhere else — 13 minutes under load below 4,800 rpm, one knock — and before the fit the low and middle speeds stood on field 4's limit, so nothing is added lower down and the row at 5,000 rpm comes back with the top — `wot3`; **the code keeps 020's fields in firing order — by it fields 1 to 4 are cylinders 1, 3, 4, 2** — not checked on the car, at his word: it changes nothing on the map (S4); **`gate` read**, the first drive on `fuel34b-adv8-swing6-throttle-gate-wot.bin` (`86`): **by the rule written before it the fuel stays** — over the warm stop's first 25 minutes, named by 202, 1 −1.1, 3 −0.6, 4 +0.2, 2 +1.6 % against `85`'s +8.2 / +1.0 / +1.7 / −10.8, pair 2/3's weak strokes 2.2 a thousand against 7.1, pair 1/4's 3.2 against 1.4; misfire detection on through 100 % of both stops, the gate's new band clean; the spark's corner read "back by half" by its rule as written — above 6,000 rpm field 2 retarding in 18 of 20 samples, to 6.0 °CA twice, the bands to 6,000 rpm quiet (0.5–1.1 °CA summed) — a reading withdrawn the same night (above); before it, **`image` read**, the first drive on `fuel134-adv8-swing6-throttle.bin`: the swing's gauge met at 0.78 %, 006.4 from −10.2 to −1.6 %, every pull high, 2 not worse by the rule and still the weak one at −12 %; **014 read zero because a write forgets the crank wheel** — misfire detection read in the code, its load gate at the idle to go into the next image; **the pulls after the fit**: more fuel and a richer mixture, the spark 3.5–5° later at the true load; **the four cylinders read against their fuel as one model**, and the next image proposed on it — the factor on 3 and 4 at 134 with the gate; **17/12 evening, the owner: that image is the next step, with the spark's full-throttle corner in it and 020 read after it — built as `fuel34b-adv8-swing6-throttle-gate-wot`; S8, the top end, reopened; the cylinders named from block 202 from now on**; **17/12 night, the audit's A011 answered before the write, all six findings accepted in their facts: the pulls stand at load 137–141 and not 120–128, so the corner as built gives about half of the spark back below 6,000 rpm; 202's names are bound to their run and nothing after `75` is named by its strongest stroke; the rules for the fuel, the spark and the gate made exhaustive — and the owner keeps the spark's corner in this image against the audit's advice to try it apart; then, on his word and before the write, the corner moved onto the columns of load the pulls read — +2.25 / +3.0 / +2.9 / +1.5° by band, 218 cells, `e16cf98e…3d82`**; the state of 16/12, every step of that day, is `git show ca2afc4:docs/engine-health/open.md`)
+## Where it stands — 17 December 2026, night (**`wot3` is written before the drive home** — the top capped at 29°, the row at 5,000 rpm two steps back, nothing added: the owner's aim is no knock anywhere over the whole range, on this car and this petrol; 020's fields are named by the code, cylinders 1, 3, 4, 2, taken as it stands at his word, and the sound above 6,000 rpm is part of S4 and S8; **the hypotheses brought to the code's order the same night — the top's knock is cylinder 3's, the idle's weak cylinder, September's retard cylinder 2's, the strongest; H5 is cylinder 2's window on G61; the ranking's order unchanged**; the row at 5,000 rpm knocked on cylinder 2 about once a 10 s of full throttle on the maps before the fit too, at the original's spark, so `wot3` is not expected to silence it. How the night got there — the spark's corner was to stay for the drive home, at the owner's objection: he heard nothing, the car pulled to the top, and the retard up there was always seen; read again in the code and by events — one knock is one 3 °CA step given back over eight seconds, so "18 of 20 samples" was a few knocks — the image knocks no more than the original map did to 5,900 rpm, and above it 020's field 2 knocks on the climb past 5,950 rpm as it did on the original, only in every pull; **the drive home logs 020 003 006 through six pulls, three lifted at 5,800 rpm and three carried to the top**; **his aim, said the same night: this car on this petrol is the yardstick, not the original map — no knock above 6,000 rpm at all — and on reflection the engine does not sound quite healthy to him up there**, so `wot2` was built (the rows at 6,200 and 6,520 rpm capped at 29°, 2.25–8.25° under the original); **his third word: no knock anywhere, the whole range of engine speed, and which cylinder knocks does not matter**; read by cell (`knockscan.py --cells`), the image in the ECU knocks at full throttle from about 5,000 rpm and nowhere else — 13 minutes under load below 4,800 rpm, one knock — and before the fit the low and middle speeds stood on field 4's limit, so nothing is added lower down and the row at 5,000 rpm comes back with the top — `wot3`; **the code keeps 020's fields in firing order — by it fields 1 to 4 are cylinders 1, 3, 4, 2** — not checked on the car, at his word: it changes nothing on the map (S4); **`gate` read**, the first drive on `fuel34b-adv8-swing6-throttle-gate-wot.bin` (`86`): **by the rule written before it the fuel stays** — over the warm stop's first 25 minutes, named by 202, 1 −1.1, 3 −0.6, 4 +0.2, 2 +1.6 % against `85`'s +8.2 / +1.0 / +1.7 / −10.8, pair 2/3's weak strokes 2.2 a thousand against 7.1, pair 1/4's 3.2 against 1.4; misfire detection on through 100 % of both stops, the gate's new band clean; the spark's corner read "back by half" by its rule as written — above 6,000 rpm field 2 retarding in 18 of 20 samples, to 6.0 °CA twice, the bands to 6,000 rpm quiet (0.5–1.1 °CA summed) — a reading withdrawn the same night (above); before it, **`image` read**, the first drive on `fuel134-adv8-swing6-throttle.bin`: the swing's gauge met at 0.78 %, 006.4 from −10.2 to −1.6 %, every pull high, 2 not worse by the rule and still the weak one at −12 %; **014 read zero because a write forgets the crank wheel** — misfire detection read in the code, its load gate at the idle to go into the next image; **the pulls after the fit**: more fuel and a richer mixture, the spark 3.5–5° later at the true load; **the four cylinders read against their fuel as one model**, and the next image proposed on it — the factor on 3 and 4 at 134 with the gate; **17/12 evening, the owner: that image is the next step, with the spark's full-throttle corner in it and 020 read after it — built as `fuel34b-adv8-swing6-throttle-gate-wot`; S8, the top end, reopened; the cylinders named from block 202 from now on**; **17/12 night, the audit's A011 answered before the write, all six findings accepted in their facts: the pulls stand at load 137–141 and not 120–128, so the corner as built gives about half of the spark back below 6,000 rpm; 202's names are bound to their run and nothing after `75` is named by its strongest stroke; the rules for the fuel, the spark and the gate made exhaustive — and the owner keeps the spark's corner in this image against the audit's advice to try it apart; then, on his word and before the write, the corner moved onto the columns of load the pulls read — +2.25 / +3.0 / +2.9 / +1.5° by band, 218 cells, `e16cf98e…3d82`**; the state of 16/12, every step of that day, is `git show ca2afc4:docs/engine-health/open.md`)
 
 *What was done and measured, day by day, is `idle-log.md`; each result
 is in the evidence of its symptom and hypotheses below. This section
@@ -4025,11 +4025,36 @@ retard):
   the cap (its divisor moves with speed and throttle), and every
   rise was counted, the values put back and the re-entries with the
   knocks.
-- **2 is the strongest cylinder at a warm idle**, which makes its retard
-  at the limiter odd (*the owner*) — but **not odd for knock** (*general*):
-  the cylinder that fills and burns best makes the highest peak
-  pressure, so it knocks first after 4; 3, which gives least, retards
-  least. Odd only for a fault in 4's window (H5).
+- **The two that knock, by their real cylinders** (17/12 night, the
+  fields by the code; *this bullet read until then that 2, the
+  strongest at a warm idle, retards at the limiter after 4 and that
+  3, which gives least, retards least — written with field 2 taken
+  for cylinder 2*): **the field that has retarded since September
+  is cylinder 2's, the strongest cylinder at a warm idle** — not odd
+  for knock (*general*: the cylinder that fills and burns best makes
+  the highest peak pressure and knocks first). **The field that
+  knocks at the top is cylinder 3's, the idle's weak cylinder** (S1,
+  S3) — odd by that reasoning, and what fits it is something of 3's
+  own: the most deposit of the four (the borescope's 3 > 4 > 2 > 1;
+  H13: compression and hot spots), or a valve of 3 that runs hot
+  because it does not seat cleanly (H1; *general*, weak). **Cylinder
+  4 (field 3) and cylinder 1 almost never retard.** Not shown: 3
+  knocks only from about 5,900 rpm, where no other reading of this
+  project looks at it.
+- **The row at 5,000 rpm before the fit** (17/12 night;
+  `knockscan.py --cells` log by log, 003.4's median by a scratch
+  script, not kept): at 4,800–5,300 rpm and full throttle the six
+  logs with 020 and 003 before the throttle model's fit hold **95 s
+  and ten knocks, every one on field 4 (cylinder 2) — 1.0 a 10 s**,
+  at a spark of 22.5° on four of them (`step2c` 7 s 1, `step2-home`
+  23 s 1, `step4` 3 s none, `step5a` 43 s 5) and 23.3–24.8° on two
+  (`step6b` 9 s 1, `step5b` 10 s 2). `gate`, at 24.8°, **49 s and
+  five: one on field 1, one on field 2, three on field 4**. So the
+  knock on this row is **older than the corner and is cylinder 2's**
+  — about one a 10 s of full throttle at the original map's spark;
+  what the corner's +2.3° added there is the knock on cylinders 1
+  and 3, one each (*reasoned*: two events). Cylinder 2's own rate is
+  not shown to have moved (3 in 49 s against 10 in 95 s).
 - **Not the rev limiter** (12/11): the retard starts at 5,300–5,500 rpm
   while the engine still climbs freely, comes cylinder by cylinder in
   0.75° steps, and the limiter sits at about 6,300 rpm.
@@ -4042,21 +4067,21 @@ where 020 reads no retard, so the retard is not all of it. At idle 1
 less 4 about +3 to +5 % since the VW leads (+10 before; S1, *The long
 view of 1 and 4*).
 
-**Why 4, and why the other way round from 3** (*reasoned*): **it is
-not the other way round** — 4 is a share short at every load, 3 an
-amount short only at a small charge; two things, not one cause with two
-signs. For 4, three readings: **real knock from the crust on 4's crown**
-(H13; against as the whole: 4 is short where it does not retard, and
-the clean of 9/11 was followed by more retard); **4 fills or burns a
-few per cent less** (the crust round its inlet seat, runner 4's gasket
-edge, less lift; on its own it would make 4 the least likely to knock);
-**something mechanical at 4 that does both** — a valve, lifter or lobe
-that lifts short, is heard in 4's window with no load (S5) and ticks
-once a cycle (S22): the one reading that takes S4, S5 and the 2–4 %
-together, H5 with a part named; against it, 2 beside 4 at the limiter.
-**What would tell**: the stethoscope above each cylinder hot and VW's
-tappet check, on 4 as well as 3 (*Kept for later*, 9); 026 in neutral
-after any work on 4's valve gear; 8w (G66, 4's spells at a warm stop).
+**Why 4, and why the other way round from 3** (*reasoned*; the real
+cylinder 4, from the bus): **it is not the other way round** — 4 is a
+share short at every load, 3 an amount short only at a small charge;
+two things, not one cause with two signs. **Since 17/12 night the
+retard is no part of it**: by the code the field that retards is
+cylinder 2's, and cylinder 4's own (field 3) almost never moves. What
+is left for 4: **it fills or burns a few per cent less** (the crust
+round its inlet seat, runner 4's gasket edge, less lift) — which also
+makes it the least likely to knock, as 020 has it. *Until 17/12 this
+paragraph had three readings: real knock from the crust on 4's crown;
+4 filling less; and something mechanical at 4 that does both and is
+heard in its window (S5, S22) — the first and the third stood on
+field 4 being cylinder 4.* **What would tell**: the stethoscope above
+each cylinder hot and VW's tappet check, on 4 as well as 3 (*Kept for
+later*, 9).
 
 **In the hypotheses** (12/11; no fit-table symbol changed): H5 stays,
 weakened at the top; H13 and H14 stay (H14 closed 2/12, `refuted.md` C33; the middle band is not the
@@ -4064,6 +4089,24 @@ remap's); H6 fits that S4 changes between logs; the shared sender earth
 is against (`refuted.md` C26); H1 nothing — 3 retards least. **The
 idle's ranking is untouched**: S4 is outside it (*owner's decision*,
 9/10).
+
+**In the hypotheses, 17/12 night — the fields by the code** (*the
+owner*: yes, bring the hypotheses to it; no fit-table symbol
+changed): **H5 is now cylinder 2's window, on G61** — the sensor 1
+and 2 share — not 4's on G66; it keeps S4, S5 and S17, and loses
+what tied it to cylinder 4: the 2019 P0304, lead 4's loose end
+(`refuted.md` C24), the 2–4 % 4 is short, the tick (S22). **H13
+gains the top's knock on 3**, the cylinder with the most deposit,
+and loses "knock on 4": 4, the second dirtiest, does not retard, and
+2, which retards most, is third — so the deposit's order gives the
+top's knock and not September's retard. **H1**: a valve of 3 that
+does not seat runs hot and can set the charge off at full load
+(*general*, weak) — a possible for, where it had nothing. **H20**:
+water in a cylinder holds knock down (*general*) — weakly against
+on 3. **H6** as before. **The idle's ranking is untouched in its
+order** (S4 is outside it); **what is new is a link**: the idle's
+weak cylinder is the one that knocks at the top (*How the symptoms
+relate*).
 
 ### S5. 026's field 4 (cylinder 2 by the code) reads high (knock sensor voltage)
 
@@ -4306,8 +4349,8 @@ Step 1: nothing else found** (8/12, *the owner*; how far they looked
 not reported). He suspects one link between S17, S14 and S5 ("only
 guesses"). *Reasoned*: a flex whose liner or braid has broken rattles in
 this way through a band, and one cracked through leaks between the
-probes (H2); a part vibrating near the engine reaches G66 through the
-block (H5), and S5's 4-over-1 peak sat at 2,000–2,700 rpm on 26/11, the
+probes (H2); a part vibrating near the engine reaches a knock sensor through the
+block (H5; S5's field is on G61 by the code), and S5's field-4-over-1 peak sat at 2,000–2,700 rpm on 26/11, the
 band S17 was heard in. 014 counts about 2.3 times as often at
 2,000–2,400 rpm on the road (p about 0.005, 6/11) — a candidate link,
 not shown.
@@ -4579,9 +4622,9 @@ crank pulley's damper fine by eye. **Tests**: none planned;
 | S14 ↔ S2 | **likely one mechanism** (*owner*), **in doubt since 27/11** | a misfire's charge burning in the exhaust, loud when the fuel cut adds air; but S14 goes on through the fuel cut at a steady slow rhythm, and the owner hears it somewhat differently from S2 (S14) |
 | S14 ↔ S17 | **possible** (*owner*, 27/11) | both from the exhaust; S14's rhythm, slower than the engine's cycle, could be S17's part at a lower frequency, loudest when the engine brakes downhill in 2nd (S14) |
 | S14 ↔ S3 | **possible** | 014 is blind on the overrun, so it cannot be aligned |
-| S4 ↔ S5 | **very likely one thing** | same window, same speeds; S5 needs no combustion |
-| S8 ↔ S4 | **one trade** (17/12, *reasoned*) | the spark the top end lost with the throttle model's fit is the spark the knock control was taking back from 4 and 2 above 5,300 rpm on the capped days (S4, *Against the meter's two states*); 020 on `gate` read both (S4, *By events*: the spark back, the knock no more than on the original map) |
-| S4/S5 ↔ S1/S3 | **none measured** | no retard and no 026 signal at idle; 014's misfires sat on 3 and 4 until the VW leads and on 3 since (S3, *What 014 counts, by cylinder*; *this said "all four alike since" until 12/11*), and lead 4's end was the loosest (`refuted.md` C24) |
+| S4 ↔ S5 | **very likely one thing** | same window — field 4's, cylinder 2's by the code (17/12), on G61 — same speeds; S5 needs no combustion |
+| S8 ↔ S4 | **one trade** (17/12, *reasoned*) | the spark the top end lost with the throttle model's fit is the spark the knock control was taking back from cylinders 2 and 3 (fields 4 and 2) above 5,300 rpm on the capped days (S4, *Against the meter's two states*); 020 on `gate` read both (S4, *By events*: the spark back, the knock no more than on the original map) |
+| S4/S5 ↔ S1/S3 | **possible through cylinder 3** (17/12, *reasoned*; "none measured" until then) | by the code the knock from about 5,900 rpm is cylinder 3's (020's field 2), the cylinder of the idle's deficit and of 014's misfires; both fit the most deposit of the four (H13) or a valve of 3 (H1), neither shown. Still no retard and no 026 signal at idle, and the field that has retarded since September is cylinder 2's, the strongest at idle. *Until 17/12 this row set 014's misfires on 3 and 4 before the VW leads and lead 4's loose end (`refuted.md` C24) beside "cylinder 4's" retard — field 4 is cylinder 2.* |
 | S19 ↔ the bad start of 24/10 | **suspected one event** (*owner*) | same window, both what a cylinder flooded while standing gives (S19) |
 | S30 ↔ S3 | **possible, weak** (*reasoned*) | 014 counted seven single misfires on `47`, each in a window holding a moving-off; the owner reads the jerk as the driveline's play (S30) |
 | S3 on the road ↔ S17, S5 | **possible, one engine-speed band** (6/11) | 014's road episodes at 21–32 % load: 2000–2400 rpm about twice 1600–1800 and 2400–2600 (S17); the bus shows no stroke-to-stroke roughness peak there |
@@ -4590,8 +4633,10 @@ crank pulley's damper fine by eye. **Tests**: none planned;
 | S29 ↔ S1/S3 | **none** (1/12, measured) | the rear's dips go the other way to 3's deficit and its weak strokes, and nothing with 014 (S29) |
 | S29 ↔ S17 | **possible** (*reasoned*) | a flex cracked through between the front probe and the converter would draw air at idle (H2's second zone) |
 
-**Two clusters**: **the idle** (S1, S2, S3, S14) and **the cylinder 4
-window** (S4, S5), with S17 perhaps beside it and **S8, the top
+**Two clusters**: **the idle** (S1, S2, S3, S14) and **the knock
+window of field 4 — cylinder 2 by the code, "the cylinder 4 window"
+until 17/12** (S4, S5; S4's knock at the top is cylinder 3's and
+touches the idle's cluster through it), with S17 perhaps beside it and **S8, the top
 end, tied to it through the spark** (17/12). S11 sits beside the idle, unplaced; S19 beside
 it, the trims. S29, the rear probe at idle,
 beside the exhaust (S17). *S23, the new rear probe's
@@ -4674,8 +4719,9 @@ four would read the same; no healthy AQY says which.
 - **Against:** 014 reads 12–120 against VW's 0–5; the old converter burned
   through; the misfires and the steady deficit are 3's (S1, *Every
   stroke named*; S3), and P0303 has been stored four times (18/10, after
-  `43`'s cut, 12/11 and 16/11 without one); the 2019 P0304 and the noisy knock
-  window are 4's; the inside of 3 and 4 is worse. *This said "the dips
+  `43`'s cut, 12/11 and 16/11 without one); the 2019 P0304 is 4's and
+  the top's knock 3's (S4; *"the noisy knock window is 4's" until
+  17/12 — it is cylinder 2's by the code*); the inside of 3 and 4 is worse. *This said "the dips
   sit on 3 and 4" until 12/11.*
 - **For, 12/11: about an eighth of `IdleHealth` is the crank wheel's own
   alternation** (S1, *A steady pattern over the cylinders*) — no
@@ -5255,18 +5301,28 @@ is left: VCDS 004 (the ECM's supply) beside 014.
 VW's TSB 01-08-27 (the coil's ground wire, US sister engines) is the joint to
 look at first if the spark side ever comes back.
 
-### H5. Something in cylinder 4's knock window that is not combustion (S4, S5)
+### H5. Something in cylinder 2's knock window — 020's and 026's field 4 — that is not combustion (S4, S5)
 
-The ECU books anything at cylinder 4's crank angle to cylinder 4: G66, its
-torque or connector; a loose ancillary part buzzing in a speed band; **an arc
-at lead 4's plug end** (`refuted.md` C24). Injector 4's click is settled against (B7).
+*"Cylinder 4's knock window" until 17/12 night: by the ECU's code
+field 4 is cylinder 2's, heard by G61, the sensor it shares with
+cylinder 1 (S4, *Which cylinder a field is*; the code taken as it
+stands, the owner).* The ECU books anything in cylinder 2's window to
+cylinder 2: **G61**, its torque or connector; a loose ancillary part
+buzzing in a speed band. **For S5 only** — 026 high with no load.
+**Against it for S4** (17/12): the retard comes at tip-ins and on
+pulls, on the cylinder that burns best, and the knocks under 4,800
+rpm fell from 5.4 to under one a 10 minutes with the throttle
+model's fit, which touched nothing mechanical (S4, *The whole map by
+cell*) — what real knock does. *Dropped with the renaming*: an arc at
+lead 4's plug end (`refuted.md` C24) and injector 4's click (B7,
+settled against) were cylinder 4's and say nothing of this window.
 
 | S1 | S1s | S2 | S3 | S4 | S5 | S11 | S12 | S14 | S17 | S19 | S22 | S29 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | — | — | — | — | ✔ | ✔ | — | — | — | ✔ | — | — | — |
 
 **Tests** — *Kept for later*, 8w since 15/11 (*the owner*; not scheduled from
-9/10): G66's torque and connector; S17's resonance placed by a slow
+9/10): **G61's** torque and connector (G66's until 17/12; G66 hears 3 and 4); S17's resonance placed by a slow
 sweep in neutral to about 3,500 rpm, the flex first (asked of the
 garage at Step 1, 8/12, which found nothing else; *the owner*, 27/11); after the VW leads, the neutral 026 holds and a 020
 drive against `vcds/vcds-step2c-020-026-003.csv`.
@@ -5708,7 +5764,10 @@ hard use burns them off (*general*).
   worse — so their extra deposit reads as **years of poorer combustion on 3
   and 4**, from something that touches those two only (`refuted.md` C24). Once there, the
   deposit adds to it: a flake under a seat (18/10, `refuted.md` D10), heat and compression for
-  knock on 4 (S4).
+  knock — **on 3 from about 5,900 rpm** (S4; 17/12, the fields by the
+  code: *"knock on 4" until then*). **Against the deposit as S4's
+  whole**: 4, the second dirtiest, almost never retards, and 2, third
+  in the order, is the one that has retarded since September.
 - **The inlet side, 7/11** (*the owner's reading*, H1): the crust at the
   seat ring's edge in the ports of 3 and 4, a lump standing out of it on
   3, 1 and 2 thin and even. **What the clean of 9/11 can reach**
@@ -8473,6 +8532,19 @@ less fuel than the mean and 2 was the weak one for half the stop**:
 2's margin is a few per cent as well, not large (S1, *`fuel134`
 read*). Read with the owner before the order moves; nothing reordered.
 
+**Re-read 17/12 night, 020's fields by the code — the order
+unchanged** (*the owner*: bring the hypotheses to it). The knock from
+about 5,900 rpm is cylinder 3's and September's retard cylinder 2's
+(S4, *In the hypotheses, 17/12 night*). **H13, already first, gains
+it**: the cylinder with the most deposit is the idle's weak one and
+the one that knocks at the top — and it does not get September's
+retard, which is on 2, third in the deposit's order. **H1** gains a
+weak possible (a valve that does not seat runs hot); **H20** a weak
+against (water holds knock down); H4, H0 and the rest say nothing of
+knock. S4 stays outside the list (*the owner's decision*, 9/10) and
+no reading of the idle moved. `changecheck.py score` unchanged (H0
+5 / 0 / 2, H1 3 / 3 / 8, H13 0 / 1 / 8, H4 2 / 0 / 0).
+
 | rank | hypothesis | what it explains, cylinder by cylinder | against | the next reading |
 |---|---|---|---|---|
 | 1 | **H13** deposits, each cylinder in its own measure | 3 and 4 the dirtiest (the borescope's 3 > 4 > 2 > 1) and the two most fuel-sensitive; a fuel response on 3 and on 1/4; 032's negative idle cell (CARB's case: one valve's deposit, the probe over-reading, the loop leaning all four); the common part as the kernel's scatter at a lean margin | `58`'s 32 level minutes; the hydrogen clean and the cleaners moved nothing; the valve backs only lacquered; causality perhaps the other way | `fuel134` read (`79`: 1 and 4 need their share together, 2 at −5.5 % and 3 at +1.8 % at their margins — the margin, not the cause); Step 3's soak of 3 and 4, a leak-down before it, both read on the original |
@@ -8681,10 +8753,13 @@ rose slightly; put back the same day (`refuted.md` D9).
   photographed close on their firing ends in firing order, plug 3
   beside the others — **rides with `plan.md` Step 3**, where they come
   out anyway (10/12 evening).
-- **8w, the cylinder 4 knock window** (S4, S5, H5; *the owner*, 15/11):
-  G66's connector looked into and its bolt torqued to VW's figure; 020
-  logged with 014 through a warm stop of ten minutes or more, for 4's
-  spells. Its exhaust part (S17) was asked of the garage at Step 1,
+- **8w, field 4's knock window — cylinder 2's by the code** (S4, S5,
+  H5; *the owner*, 15/11, as "the cylinder 4 knock window"): **G61's**
+  connector looked into and its bolt torqued to VW's figure (*G66's
+  until 17/12*: by the code field 4 is on G61 with cylinder 1). *Its
+  second part — 020 with 014 through a warm stop, for 4's spells —
+  left 17/12: 020 reads nothing under the load gate, so nothing at
+  idle, and the field is not cylinder 4's.* Its exhaust part (S17) was asked of the garage at Step 1,
   which found nothing else (8/12).
 - **8ag, the breather test** (`lambda-adaptation.md` M1; *the owner*,
   28/11): after a short cold drive, warm, VCDS 001 and 032 logging, the

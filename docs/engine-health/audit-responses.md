@@ -1401,8 +1401,11 @@ knocks) and is replaced where it stood. **Then, the same night, at
 his word**: the image is written before the drive home, not after —
 **`fuel34b-adv8-swing6-throttle-gate-wot3`** (`69cc4028…8707`),
 `wot2`'s cap and the row at 5,000 rpm two steps back, the rule
-applied on `gate` alone (one drive; `plan.md` Part 2, *`wot3`*,
-says what is given up and what is predicted); the fields are named
+applied on `gate` alone (one drive at this spark; the six logs
+before the fit read beside it the same night — the row knocked on
+field 4 about once a 10 s of full throttle at the original's spark
+too, so the two steps are not expected to silence it; `plan.md`
+Part 2, *`wot3`*, says what is given up and what is predicted); the fields are named
 by the code from now on, the code trusted over VCDS's label, with
 no check on the car; the sound above 6,000 rpm is part of S4 and
 S8.
