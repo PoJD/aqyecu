@@ -188,6 +188,18 @@ class ShareTest(unittest.TestCase):
         self.assertAlmostEqual(pct[3], 85.0)
         self.assertIsNone(cc.share014([{"cap": "1"}]))
 
+    def test_share014_ends_on_the_factory_fuel_mask(self):
+        # the owner, 18/12: from `76` the fuel factor masks 3's fault
+        rows = [{"cap": "75", "date": "2026-12-14", "rises014_3": "90",
+                 "rises014_4": "10", "rises014_1": "0", "rises014_2": "0"},
+                {"cap": "76", "date": "2026-12-15", "rises014_3": "0",
+                 "rises014_4": "100", "rises014_1": "0", "rises014_2": "0"}]
+        pct, total, caps, d0, d1 = cc.share014(rows)
+        self.assertEqual((total, caps, d1), (100.0, ["75"], "2026-12-14"))
+        self.assertAlmostEqual(pct[3], 90.0)
+        pct, total, caps, _, _ = cc.share014(rows, last_cap=None)
+        self.assertEqual(caps, ["75", "76"])
+
 
 class PhasesTest(unittest.TestCase):
 

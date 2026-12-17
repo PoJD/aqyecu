@@ -110,7 +110,7 @@ other, and a third that is not the engine at all**. Of a typical warm
    3 gives less than the others at every warm idle since at least
    August: a floor of about −6 to −9 % of a stroke that swells over
    minutes to −20 to −28 % and falls back. Its weak strokes are **the
-   misfires group 014 counts** — 69 % of them are 3's over the last 30 days (to 17/12, `55`–`87`: 3 69, 4 15, 1 9, 2 8 %; `66` none, the reset's; `changecheck.py share014`; the fuel factor's `76` and `78`, 3 fed, named by the camshaft's mark since 18/12: their rises are 4's and 1's). This is list B
+   misfires group 014 counts** — 85 % of them are 3's over the 30 days to 14/12, the last capture on the factory fuel mask (`52`–`75`: 3 85, 4 10, 1 4, 2 1 %; `changecheck.py share014`, frozen there since 18/12 — from `76` the fuel factor feeds 3 and masks its fault, and those captures' rises go to 4 and 1). This is list B
    in `open.md`; fixed, the grade would drop to roughly 38–46
    (*reasoned*).
 3. **A — the common part, about 38.** A small unevenness on all four

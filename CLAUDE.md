@@ -412,9 +412,13 @@ his phone. Check the platform and for a VCDS install; if unclear, ask once.
   median alone (`66`, 10/12: the median said low, the last eleven
   pulls were high). **014's share by cylinder is quoted as the last 30
   days pooled** (`share014`, *the maintainer*, 29/11), with its end date,
-  and every current statement of it — `open.md` *Where it stands*,
-  `idle-log.md`'s picture, the owner's page — is brought to it at each
-  capture; a figure in a dated reading stays as it was. **A change is read on its prediction**; a figure
+  **frozen at the last capture on the factory fuel mask, `75`**
+  (`SHARE_LAST_CAP`, *the maintainer*, 18/12: from `76` the per-cylinder
+  fuel factor feeds 3 and masks the fault the share shows) — a capture
+  on a fuel image has its rises read on their own, never pooled into
+  it; every current statement of it — `open.md` *Where it stands*,
+  `idle-log.md`'s picture, the owner's page — says so; a figure in a
+  dated reading stays as it was. **A change is read on its prediction**; a figure
   nobody predicted that leaves its range is only watched until a second
   drive repeats it. **Every change on the car gets one captured drive by
   `plan.md`'s protocol** (*The protocol after every change*: the pulls, a

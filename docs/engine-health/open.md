@@ -171,9 +171,10 @@ owner*: "the only method"; *Naming the cylinder*): the ECU sends the
 frames after cylinder 4's stroke late, on every image. The strongest
 slot, the cut and 202 are retired as ways to name; the stored tables
 were read again by it, and `76`, `77`, `78` and `84` have figures by
-name again. **014's standing rises by cylinder, the last 30 days to
-17/12 (`55`–`87`, `76` and `78` now in): 3 69, 4 15, 1 9, 2 8 %** of
-26,460. **The converter** names 0x605's cylinders the same way and
+name again. **014's standing rises by cylinder are quoted frozen at the
+last capture on the factory fuel mask** (18/12, *the owner*: from `76`
+the fuel factor feeds 3 and masks its fault): **the 30 days to 14/12
+(`52`–`75`): 3 85, 4 10, 1 4, 2 1 %** of 20,856. **The converter** names 0x605's cylinders the same way and
 shows them at every idling stroke, crawling included (canfuel, not yet
 flashed).
 
@@ -214,11 +215,12 @@ the load, 16/12)**; H4's form, the coil 2 and 3 share, set aside 17/12
   idle since 24/9 on the factory's fuel, swelling over minutes to −20
   to −28 % and falling back in under a minute; level once for 32
   minutes (`58`) and for minutes at a time since (`65`). Most weak
-  strokes and **69 % of 014's standing rises are 3's** (the last 30
-  days to 17/12, `55`–`87`: 3 69, 4 15, 1 9, 2 8 %; `changecheck.py
-  share014`; `76` and `78` in since 18/12, named by the camshaft's
-  mark: their rises are 4's and 1's — `76` 4 1,752 of 2,292, `78` 1
-  1,020 of 1,116 — the pair 1/4 the wheel had given, S3) **against about 50 % for the same pick at moments 3–11 s
+  strokes and **85 % of 014's standing rises are 3's** (the 30 days
+  to 14/12, `52`–`75`, the last capture on the factory fuel mask: 3
+  85, 4 10, 1 4, 2 1 %; `changecheck.py share014`, frozen there since
+  18/12, *the owner*; on the fuel factor's images from `76` the rises
+  go elsewhere — `76` 4 1,752 of 2,292, `78` 1 1,020 of 1,116, named by
+  the camshaft's mark — and are read capture by capture, S3) **against about 50 % for the same pick at moments 3–11 s
   away**: the rises lean on 3 by some 35 points, which names it, but
   that is not the share of misfires that are 3's (S3, *What 014
   counts, by cylinder*). On the fuel images, by the cut's names: `79` 3
@@ -1759,10 +1761,15 @@ count are 014's reading**, and a drive that never counts is no zero
   52 %**, `70`–`75` **85 against 51 %** — a lean on 3 of some 35 points
   over what the pick gives anyway, not a share of misfires: how many of
   014's counts are 3's own is *not known* from the bus and 014 alone.
-  **`share014`, the last 30 days to 17/12 (`55`–`87`): 3 69, 4 15, 1
-  9, 2 8 %** of 26,460 counts — `76` and `78` in since 18/12, named by
-  the camshaft's mark (`76` 4 1,752 of 2,292, `78` 1 1,020 of 1,116;
-  before, nothing named them, A011.1: 3 79, 4 9, 1 4, 2 7 % of 22,764).
+  **`share014`, frozen at the last capture on the factory fuel mask
+  (18/12, *the owner*): the 30 days to 14/12 (`52`–`75`): 3 85, 4 10, 1
+  4, 2 1 %** of 20,856 counts. From `76` the per-cylinder fuel factor
+  feeds 3 and masks the fault the share is quoted to show, so the
+  fuel images' rises are read capture by capture, not pooled: the 30
+  days to 17/12 over them (`55`–`87`) gave 3 69, 4 15, 1 9, 2 8 % of
+  26,460, `76`'s and `78`'s named by the camshaft's mark (`76` 4 1,752
+  of 2,292, `78` 1 1,020 of 1,116); before the mark named them, A011.1,
+  3 79, 4 9, 1 4, 2 7 % of 22,764.
   By capture since the fuel factor (S1, *The fuel factor series, read by pair*),
   the rises at the stop:
   - **`79`** (`fuel134`, named by the cut of 4): **3 32, 2 21, 4 4, 1 1**

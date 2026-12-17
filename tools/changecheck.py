@@ -448,6 +448,11 @@ FIELDS = ("cap", "date") + KEYS + RISES + ("wot_pulls", "event_en", "event_cs")
 #: The share quoted in the documents: every capture of the last this many
 #: days, pooled (the owner, 29/11).
 SHARE_DAYS = 30
+#: ... frozen at the last capture on the factory fuel mask (the owner,
+#: 18/12): from `76` (`fuel3`, 15/12) the per-cylinder fuel factor feeds
+#: 3 and masks the very fault 014's share is quoted to show, so the
+#: quoted share ends here; a later capture's rises are read on their own.
+SHARE_LAST_CAP = "75"
 #: The phases of the longest stop, seconds into it: the floor's minutes
 #: and the swells' (the protocol's stop is 25 minutes), and the share of
 #: a phase's windows that must be read for it to count.
@@ -1362,11 +1367,23 @@ def check(rows, cap, expect=(), lang="en", out=sys.stdout, hyp="",
     return got, outcomes
 
 
-def share014(rows, to=None, days=SHARE_DAYS):
+def _cap_no(cap):
+    try:
+        return int(str(cap).split("_")[0])
+    except ValueError:
+        return None
+
+
+def share014(rows, to=None, days=SHARE_DAYS, last_cap=SHARE_LAST_CAP):
     """({cylinder: per cent of 014's standing rises}, rises, captures, first
-    date, last date) pooled over the captures dated within `days` up to `to`
-    (the latest capture's date by default)."""
+    date, last date) pooled over the captures dated within `days` up to `to`,
+    none after `last_cap` (`SHARE_LAST_CAP`; None for every capture). `to`
+    is by default the date of the latest capture pooled."""
     dated = [r for r in rows if r.get("date")]
+    if last_cap is not None:
+        end = _cap_no(last_cap)
+        dated = [r for r in dated
+                 if _cap_no(r["cap"]) is not None and _cap_no(r["cap"]) <= end]
     if not dated:
         return None
     to = to or max(r["date"] for r in dated)
@@ -1572,9 +1589,13 @@ def main(argv=None):
                         "docs/engine-health/predictions.csv under this change")
     sub.add_parser("score", help="each hypothesis's predictions so far")
     sh = sub.add_parser("share014", help="014's rises by cylinder, the last "
-                        f"{SHARE_DAYS} days pooled")
-    sh.add_argument("--to", help="YYYY-MM-DD; the latest capture's date by default")
+                        f"{SHARE_DAYS} days pooled up to capture "
+                        f"{SHARE_LAST_CAP}, the last on the factory fuel mask")
+    sh.add_argument("--to", help="YYYY-MM-DD; the latest pooled capture's date by default")
     sh.add_argument("--days", type=int, default=SHARE_DAYS)
+    sh.add_argument("--last-cap", default=SHARE_LAST_CAP,
+                    help=f"the last capture pooled (default {SHARE_LAST_CAP}); "
+                         "'all' for every capture")
     r = sub.add_parser("render", help="the figure")
     r.add_argument("--lang", choices=("en", "cs"), default="en")
     r.add_argument("--out", default=os.path.join(HERE, "..", "docs",
@@ -1606,7 +1627,8 @@ def main(argv=None):
         score()
         return 0
     if args.cmd == "share014":
-        got = share014(load(), args.to, args.days)
+        last = None if args.last_cap == "all" else args.last_cap
+        got = share014(load(), args.to, args.days, last)
         if got is None:
             raise SystemExit("no 014 rises in that span")
         pct, total, caps, d0, d1 = got
