@@ -950,7 +950,8 @@ for the car is `docs/engine-health/open.md` S4 and S5 and
   off does not**: 026's levels follow engine speed, not the charge —
   the same on a shut throttle as under load (25/9 and 9/10, the logs
   with 026 beside 003; `docs/engine-health/plan.md`, *The spark at
-  the top*).
+  the top*). **Left unchecked at the owner's word** (17/12/2026
+  night): which cylinder knocks changes nothing on the one spark map.
 - **What counts as a knock** (`0x0F7F2`–`0x0F826`): the window's
   integrator against the slot's own reference level (`CDCE`, a slow
   mean): a knock when integrator − integrator × f / 256 exceeds the
@@ -990,7 +991,14 @@ for the car is `docs/engine-health/open.md` S4 and S5 and
   decays on a faster count until the first knock there. That is the
   single-sample jump of 8–15 °CA on a tip-in (S4): a stored value put
   back, not that many knocks. Above 6,000 rpm the pulls' load, `A6`
-  about 121, stands on the edge between two regions.
+  about 121, stands on the edge between two regions. **In the logs**
+  (`tools/knockscan.py --cells`, 17/12 night): under the load gate
+  020 shows 0 whatever a slot holds, so a cylinder's remaining
+  retard reappears as the throttle opens (71 such rises on fields 1
+  and 4 in the 163 minutes logged before the fit, against 36
+  knocks), and a value put back is gone by the next sample of a
+  three-group log; **only a rise the next sample still holds is a
+  knock**.
 - **A sensor judged faulty** (flags `92.6`, `92.7`) gives its two
   slots the largest retard of the others plus 6 steps (`D29D`).
 - *Not known*: where in the crank's turn the window opens and closes;

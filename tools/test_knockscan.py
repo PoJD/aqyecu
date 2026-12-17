@@ -22,13 +22,13 @@ HEAD = ("Ctvrtek,17,Prosinec,2026,11:30:09:64014-VCID:0,VCDS verze\r\n"
 def _log(rows, second="003"):
     """A VCDS log of 020 beside 003 (rpm, air, throttle, advance) or 014
     (rpm, load, count, recognition). rows: (t, rpm, throttle or load,
-    [retard 1..4])."""
+    [retard 1..4]) and, for 003, the air in g/s if not 100."""
     out = [HEAD, f",Skupina A:,'{second},,,,Skupina B:,'020\r\n",
            ",,a,b,c,d,,e,f,g,h\r\n", ",CAS,,,,,CAS,,,,\r\n",
            "Znaceni,ZNACKA, /min,,,,ZNACKA,*,*,*,*\r\n"]
-    for t, rpm, x, r in rows:
+    for t, rpm, x, r, *air in rows:
         if second == "003":
-            a = f"{rpm},100.0,{x},25.5"
+            a = f"{rpm},{air[0] if air else 100.0},{x},25.5"
         else:
             a = f"{rpm},{x},0,aktivovano"
         out.append(f",{t:.2f},{a},{t + 0.2:.2f},"
@@ -163,6 +163,121 @@ class Gate(unittest.TestCase):
         knockscan.report("x", "y", self.pooled, [], out=out)
         self.assertIn("by 020's field 1 2 3 4 -- cylinders 1 3 4 2",
                       out.getvalue())
+
+
+def _air(rpm, a6):
+    """003's air, g/s, that puts the engine at load a6."""
+    return round(a6 * rpm / (knockscan.AIR_A6 * 1000.0), 2)
+
+
+class Cells(unittest.TestCase):
+    """--cells: the whole map, a knock told from a retard put back."""
+
+    def _cells(self, rows):
+        with tempfile.TemporaryDirectory() as d:
+            p = os.path.join(d, "log.csv")
+            with open(p, "w", encoding="cp1250", newline="") as fh:
+                fh.write(_log(rows))
+            return knockscan.cells(knockscan.read_load(p))
+
+    def _rows(self, retard4, a6, rpm=3000):
+        # 0.9 s apart, as a log of three groups is.
+        return [(0.9 * i, rpm, 30.0, [0, 0, 0, r], _air(rpm, a))
+                for i, (r, a) in enumerate(zip(retard4, a6))]
+
+    def test_a_knock_is_held_by_the_next_sample(self):
+        # 4.5 degCA at 3,000 rpm and load 80, given back a step later on.
+        seconds, rises, events = self._cells(self._rows(
+            [0, 0, 0, 4.5, 4.5, 3.7, 3.7], [80] * 7))
+        cell = (3, 2)                       # 2,600-3,200 rpm, A6 70-90
+        self.assertEqual(rises["knock"], {cell: [0, 0, 0, 1]})
+        self.assertEqual(rises["put back"], {})
+        self.assertEqual(rises["re-entry"], {})
+        self.assertAlmostEqual(seconds[cell], 5.4, places=1)
+        self.assertEqual([e[3] for e in events], [4])
+
+    def test_a_value_gone_by_the_next_sample_was_put_back(self):
+        # 8.2 for one sample with the load steady: the region's stored
+        # retard, not a knock.
+        _, rises, _ = self._cells(self._rows(
+            [0, 0, 0, 8.2, 0, 0, 0], [80] * 7))
+        self.assertEqual(rises["knock"], {})
+        self.assertEqual(rises["put back"], {(3, 2): [0, 0, 0, 1]})
+
+    def test_a_rise_as_the_throttle_opens_is_a_re_entry(self):
+        # Under the gate 020 shows 0; the first loaded sample shows what
+        # the cylinder still held.
+        _, rises, _ = self._cells(self._rows(
+            [0, 0, 0, 3.0, 3.0, 2.2, 2.2], [20, 20, 20, 80, 80, 80, 80]))
+        self.assertEqual(rises["knock"], {})
+        self.assertEqual(rises["re-entry"], {(3, 2): [0, 0, 0, 1]})
+
+    def test_a_knock_just_before_the_lift_is_a_knock(self):
+        # The retard reads 0 once the load is gone: that is the lift, not
+        # a value put back.
+        _, rises, _ = self._cells(self._rows(
+            [0, 0, 0, 3.0, 0, 0], [80, 80, 80, 80, 20, 20]))
+        self.assertEqual(rises["knock"], {(3, 2): [0, 0, 0, 1]})
+        self.assertEqual(rises["put back"], {})
+
+    def test_the_seconds_follow_the_load(self):
+        seconds, _, _ = self._cells(self._rows(
+            [0] * 6, [20, 20, 20, 120, 120, 120], rpm=5000))
+        self.assertAlmostEqual(seconds[(7, 0)], 1.8, places=1)
+        self.assertAlmostEqual(seconds[(7, 4)], 2.7, places=1)
+
+    def test_a_log_without_003_is_refused(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = os.path.join(d, "log.csv")
+            with open(p, "w", encoding="cp1250", newline="") as fh:
+                fh.write(_log([(0.0, 5000, 99.5, [0, 0, 0, 0])], second="014"))
+            with self.assertRaises(SystemExit):
+                knockscan.read_load(p)
+
+
+class GateCells(unittest.TestCase):
+    """`gate`'s three logs by cell: what open.md S4 and plan.md quote."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.parts = [knockscan.cells(knockscan.read_load(
+            os.path.join(VCDS, f"vcds-{n}-014-003-020.csv")))
+            for n in ("gate-way", "gate-work", "gate")]
+        cls.seconds, cls.rises = knockscan.pool_cells(cls.parts)
+
+    def _total(self, kind):
+        return [sum(n[c] for n in self.rises[kind].values()) for c in range(4)]
+
+    def test_the_rises_by_kind(self):
+        self.assertEqual(self._total("knock"), [2, 10, 1, 7])
+        self.assertEqual(self._total("put back"), [0, 0, 0, 1])
+        self.assertEqual(self._total("re-entry"), [0, 2, 2, 3])
+
+    def test_the_knocks_stand_at_full_throttle_from_4800_rpm(self):
+        k = self.rises["knock"]
+        self.assertEqual(k[(7, 5)], [1, 1, 0, 3])     # 4,800-5,300, A6 130+
+        self.assertEqual(k[(9, 4)], [1, 9, 1, 1])     # 5,900+, A6 110-130
+        self.assertEqual(sorted(c for c in k if c[0] == 8),   # 5,300-5,900
+                         [(8, 4), (8, 5)])
+        low = {c: n for c, n in k.items() if c[0] <= 6}
+        self.assertEqual(low, {(1, 1): [0, 0, 0, 1]})  # 1,880 rpm, A6 57
+
+    def test_under_4800_rpm_the_control_listened_for_13_minutes(self):
+        s = sum(v for (i, j), v in self.seconds.items() if i <= 6 and j >= 1)
+        self.assertAlmostEqual(s / 60, 13.1, delta=0.2)
+        # full throttle on the row at 5,000 rpm's stretch, and at the top
+        self.assertAlmostEqual(self.seconds[(7, 5)], 50, delta=2)
+        self.assertAlmostEqual(self.seconds[(9, 4)], 27, delta=2)
+        self.assertAlmostEqual(sum(self.seconds.values()) / 60, 110.0, delta=0.5)
+
+    def test_the_report_names_the_kinds(self):
+        out = io.StringIO()
+        knockscan.report_cells("gate", self.seconds, self.rises, out=out)
+        text = out.getvalue()
+        self.assertIn("5,900 and over", text)
+        self.assertIn("1/9/1/1", text)
+        for kind in knockscan.KINDS:
+            self.assertIn(kind, text)
 
 
 if __name__ == "__main__":

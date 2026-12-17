@@ -1387,7 +1387,17 @@ the image in the ECU; the rows to 5,600 rpm are read by rises a
 (`plan.md` Part 2, *The spark at the top*). The field order: an
 unplugged injector cannot show it (026's levels are the same on a
 shut throttle as under load, 25/9 and 9/10); one knock sensor's
-plug off in neutral can — asked of him, in no step.
+plug off in neutral can — **not done, at his word**: which cylinder
+knocks changes nothing on the map, and his aim is no knock anywhere
+over the whole range. **Read by cell for that**
+(`knockscan.py --cells`, `open.md` S4, *The whole map by cell*): a
+rise is a knock only when the control was awake before it and the
+next sample holds it — on `gate` 20 knocks in 110 min, all but one
+at full throttle from 4,800 rpm; the row at 5,000 rpm now has a
+rule of its own (`plan.md` Part 2). The off-full-throttle table
+written earlier that night was wrong (the load field times a
+constant is not `A6`; stored retards put back were counted as
+knocks) and is replaced where it stood.
 
 ### A011.5 — Verify learned state before the scored stop: **accepted**
 

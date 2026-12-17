@@ -3976,7 +3976,9 @@ model*; `lambda-adaptation.md`.
     `wot2` takes the spark out there); whether field 2's knock on the climb past 5,950 rpm
     in every pull is the corner's or the day's (one drive, cool air;
     the drive home reads it again); **which cylinder 020's fields
-    are** — by the code 1, 3, 4, 2, not 1 to 4 (`open.md` S4).
+    are** — by the code 1, 3, 4, 2, not 1 to 4 (`open.md` S4; left
+    unchecked at his word the same night: it changes nothing on the
+    map).
 
 Read in `open.md` S1, *`gate` read*, S3, S4, S8, H23; `plan.md` Part
 2, *`fuel34b`*, *The spark at the top*.

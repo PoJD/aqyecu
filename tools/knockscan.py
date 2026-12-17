@@ -54,8 +54,33 @@ What it does not know: the intake air's temperature (006.3 where the log
 has it is printed), the fuel, and whether a rise is a knock or a noise the
 sensor took for one.
 
+**The whole map, `--cells`** (the owner, 17/12/2026 night: no knock
+anywhere, the whole range of engine speed). Every pair of 020 samples
+goes to a cell of engine speed by load, the load being the spark map's
+own `A6` from 003's air (`AIR_A6`): the seconds spent there, and the
+rises, each told apart by what the samples around it show --
+
+* **a knock**: the control was awake about the sample before (`A6` at
+  `GATE_A6` or over in every sample of 003 within `LOW_S` of it) and the
+  next sample still holds the retard to within one 0.75 degCA step
+  (`KEEP_DEG`) -- the slow give-back of a detected knock. A rise with no
+  next sample, or with the load gone under the gate about the next one
+  (the lift), counts here;
+* **put back**: gone, or down by more than a step, by the next sample.
+  The control keeps a retard for each region of speed and load and puts
+  it into the cylinder at once on entering the region, then lets it go
+  on a faster count (ecu/README.md, *Knock control*): a value put back,
+  not a knock heard now;
+* **re-entry**: the load stood under the gate about the sample before,
+  where 020 shows 0 whatever the cylinder still holds -- the throttle
+  opening after a gear change or an overrun. A knock on the tip-in
+  itself hides here.
+
+A rise is counted in the cell of the sample that shows it.
+
     python knockscan.py test/fixtures/vcds/vcds-gate-014-003-020.csv
     python knockscan.py --events LOG...        # every rise with its speed and spark
+    python knockscan.py --cells LOG...         # seconds and knocks by speed and load
 """
 from __future__ import annotations
 
@@ -83,6 +108,27 @@ TIPIN_S = 1.5
 #: control*): the slots run in firing order from cylinder 1. Printed
 #: beside the fields, never used to count.
 FIELD_CYLINDER = (1, 3, 4, 2)
+#: 003's air to the spark map's load: A6 = AIR_A6 x g/s / rpm x 1000.
+#: 003's air is the ECU's own load times the engine speed (ecu/README.md,
+#: *The load field*); `loadaxis.py --air` fits 7.79 and 8.12 on `alt1` and
+#: `loop1`, and `gate`'s pulls give 8.06-8.21 against the load the spark
+#: map shows them at (140 / 137 / 132 / 121 by band).
+AIR_A6 = 8.0
+#: The knock control works only above this load (ecu/README.md).
+GATE_A6 = 50.0
+#: A knock's retard comes back one 0.75 degCA step in 2.1-2.5 s; a value
+#: put back on entering a region is gone faster.
+KEEP_DEG = 0.8
+#: 003's samples this near a 020 sample say whether the load stood under
+#: the gate about then.
+LOW_S = 1.0
+#: --cells: band edges of engine speed (rpm) and of load (A6); the first
+#: band of each is everything under its first edge. From 3,800 rpm the
+#: edges stand halfway between the spark map's rows (4,000 / 4,600 /
+#: 5,000 / 5,600 / 6,200), so each band is one row's own stretch.
+CELL_RPM = (1400, 2000, 2600, 3200, 3800, 4300, 4800, 5300, 5900)
+CELL_A6 = (50, 70, 90, 110, 130)
+KINDS = ("knock", "put back", "re-entry")
 #: Groups whose first field is engine speed.
 RPM_GROUPS = ("003", "014", "006", "001", "004")
 LOAD_GROUPS = ("014", "006")
@@ -281,6 +327,126 @@ def pool(parts, bands=BANDS):
     return rows
 
 
+def read_load(path):
+    """[(t, rpm, A6, [retard 1..4], lowest A6)]: every 020 sample that has
+    an engine speed and 003's air beside it. A6 is that of 003's sample
+    nearest in time; the lowest is over 003's samples within `LOW_S` of
+    the 020 sample -- the groups are read in turn, about a second apart,
+    and a throttle shut between two of them shows in only one."""
+    v = cutscan.read_vcds(path)
+    if "020" not in v or "003" not in v:
+        raise SystemExit(f"{path}: --cells needs 020 beside 003")
+    rpm = sorted(x for g in RPM_GROUPS if g in v for x in _series(v[g], 0))
+    load = [(t, AIR_A6 * a / n * 1000.0)
+            for (t, n), (_, a) in zip(_series(v["003"], 0), _series(v["003"], 1))
+            if n >= 300]
+    ts = [t for t, _ in load]
+    out = []
+    for t, f in v["020"]:
+        r = [_f(x) for x in f[:4]]
+        n = _interp(rpm, t)
+        a = _nearest(load, t)
+        if len(r) < 4 or None in r or n is None or a is None:
+            continue
+        near = load[bisect.bisect_left(ts, t - LOW_S):
+                    bisect.bisect_right(ts, t + LOW_S)]
+        out.append((t, n, a, r, min([x for _, x in near] + [a])))
+    return out
+
+
+def _cell(rpm, a6):
+    return (bisect.bisect_right(CELL_RPM, rpm), bisect.bisect_right(CELL_A6, a6))
+
+
+def cells(samples):
+    """(seconds, rises, events): seconds[cell] spent there; rises[kind][cell]
+    = [n by field 1..4], kind one of `KINDS`; events = [(t, rpm, A6, field,
+    rise, retard after, the next sample's or None, kind)]. A cell is
+    (index into CELL_RPM, index into CELL_A6), 0 under the first edge."""
+    seconds = {}
+    rises = {k: {} for k in KINDS}
+    events = []
+    for i in range(1, len(samples)):
+        p, q = samples[i - 1], samples[i]
+        dt = q[0] - p[0]
+        if dt > MAX_GAP_S:
+            continue
+        here = _cell(q[1], q[2])
+        seconds[here] = seconds.get(here, 0.0) + dt
+        nxt = samples[i + 1] if i + 1 < len(samples) else None
+        if nxt is not None and (nxt[0] - q[0] > MAX_GAP_S or nxt[4] < GATE_A6):
+            nxt = None
+        for c in range(4):
+            d = q[3][c] - p[3][c]
+            if d < RISE_DEG:
+                continue
+            if p[4] < GATE_A6:
+                kind = "re-entry"
+            elif nxt is not None and nxt[3][c] < q[3][c] - KEEP_DEG:
+                kind = "put back"
+            else:
+                kind = "knock"
+            rises[kind].setdefault(here, [0] * 4)[c] += 1
+            events.append((q[0], q[1], q[2], c + 1, d, q[3][c],
+                           None if nxt is None else nxt[3][c], kind))
+    return seconds, rises, events
+
+
+def pool_cells(parts):
+    """One (seconds, rises) from several logs' (seconds, rises, events)."""
+    seconds = {}
+    rises = {k: {} for k in KINDS}
+    for sec, ris, _ in parts:
+        for cell, s in sec.items():
+            seconds[cell] = seconds.get(cell, 0.0) + s
+        for k in KINDS:
+            for cell, n in ris[k].items():
+                tot = rises[k].setdefault(cell, [0] * 4)
+                for c in range(4):
+                    tot[c] += n[c]
+    return seconds, rises
+
+
+def _edges(edges, i, unit=""):
+    if i == 0:
+        return f"under {edges[0]:,}{unit}"
+    if i == len(edges):
+        return f"{edges[-1]:,}{unit} and over"
+    return f"{edges[i - 1]:,}-{edges[i]:,}{unit}"
+
+
+def report_cells(name, seconds, rises, events=(), out=sys.stdout):
+    total = sum(seconds.values())
+    print(f"{name}: {total / 60:.1f} min of 020 beside 003 -- seconds in each "
+          "cell, then the knocks by 020's field 1/2/3/4", file=out)
+    print("  (fields 1 2 3 4 are cylinders "
+          + " ".join(str(c) for c in FIELD_CYLINDER)
+          + f" by the code's reading, not checked on the car; A6 = {AIR_A6:g}"
+          f" x 003's g/s / rpm x 1000; the control is deaf under A6 "
+          f"{GATE_A6:g})", file=out)
+    w = 17
+    print("  " + f"{'rpm / A6':17s}"
+          + "".join(f"{_edges(CELL_A6, j):{w}s}"
+                    for j in range(len(CELL_A6) + 1)), file=out)
+    for i in range(len(CELL_RPM) + 1):
+        line = f"{_edges(CELL_RPM, i):17s}"
+        for j in range(len(CELL_A6) + 1):
+            s = seconds.get((i, j), 0.0)
+            n = rises["knock"].get((i, j))
+            cell = f"{s:5.0f}" if s else "    -"
+            if n:
+                cell += " " + "/".join(str(x) for x in n)
+            line += f"{cell:{w}s}"
+        print("  " + line.rstrip(), file=out)
+    for k in KINDS:
+        tot = [sum(n[c] for n in rises[k].values()) for c in range(4)]
+        print(f"  {k:9s} " + " ".join(f"{x:3d}" for x in tot), file=out)
+    for t, rpm, a6, fld, d, after, nxt, kind in events:
+        then = "the log ends or the load is gone" if nxt is None else f"then {nxt:.1f}"
+        print(f"    {t:8.1f} s  {rpm:5.0f} rpm  A6 {a6:3.0f}  field {fld}  "
+              f"+{d:.1f} to {after:.1f} degCA, {then}  {kind}", file=out)
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(
         description="VCDS group 020 through the pulls: the knock control's "
@@ -292,7 +458,19 @@ def main(argv=None):
     ap.add_argument("--bands", type=int, nargs="+", default=list(BANDS),
                     metavar="RPM", help="band edges, rpm (default: "
                     + " ".join(str(b) for b in BANDS) + ")")
+    ap.add_argument("--cells", action="store_true",
+                    help="the whole map: seconds and knocks by engine speed "
+                         "and load (A6 from 003's air), a knock told from a "
+                         "stored retard put back; with --events every rise")
     args = ap.parse_args(argv)
+    if args.cells:
+        parts = [cells(read_load(path)) for path in args.logs]
+        for path, (sec, ris, events) in zip(args.logs, parts):
+            report_cells(os.path.basename(path), sec, ris,
+                         events if args.events else ())
+        if len(parts) > 1:
+            report_cells(f"all {len(parts)} logs", *pool_cells(parts))
+        return 0
     bands = tuple(sorted(args.bands))
     parts = []
     for path in args.logs:

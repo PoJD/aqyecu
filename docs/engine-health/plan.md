@@ -26,9 +26,10 @@ stays (*the owner*, 17/12 night).
 1. **Before the start: 032 055 006 for 20 s and the fault memory.**
 2. **The capture from before the ignition; VCDS 020 003 006** from
    the start.
-3. **Six full-throttle pulls in 3rd from about 3,000 rpm**, the oil
-   at 90 °C or over, where it is safe: **the first three lifted at
-   about 5,800 rpm, the last three carried to about 6,300**. After
+3. **Six full-throttle pulls in 3rd**, the oil at 90 °C or over,
+   where it is safe: **the first three from about 1,500 rpm, lifted
+   at about 5,800; the last three from about 3,000 rpm, carried to
+   about 6,300**. After
    each of the last three he says whether the sound above 6,000 rpm
    was there. **A pull that sounds clearly worse than on the drive to
    work is lifted, and none is carried past 5,800 rpm after it.**
@@ -39,7 +40,7 @@ stays (*the owner*, 17/12 night).
 
 `fuel34b-adv8-swing6-throttle-gate-wot2` (built 17/12 night, SHA-256
 `5ddb00cf…87f1`). **If the drive home's reading changes its rows to
-5,600 rpm** (Part 2, *`wot2`*, the band rule), the cloud session
+5,600 rpm** (Part 2, *`wot2`*, the rule for the rows), the cloud session
 says so before the write, with the new recipe and its SHA.
 1. **The write on the laptop with `--slow`** over the image in the
    ECU, the black cable, 098 by hand.
@@ -2383,7 +2384,13 @@ engine does not sound quite healthy to him** — not what he would
 call classic pinking, but probably it, sounding different at those
 revs (`open.md` S4, S8; whether that is a symptom of its own is his
 to say). The spark further down — where the engine spends its time —
-is in question too, for consumption more than for power.
+is in question too, for consumption more than for power. **His
+third word, later the same night**: which cylinder knocks does not
+matter, it changes nothing on the map — **no knock anywhere, and
+the whole range of engine speed made right**, even where that is
+consumption more than power. So the order of 020's fields is not
+checked on the car (below), and the map is read cell by cell (*The
+whole map by cell*).
 
 **`wot2` — built 17/12 night on that aim, written after the drive
 home** (`ecu/m59img.py`, `WOT2_STEPS`;
@@ -2414,15 +2421,27 @@ eight cells of the map apart from the image in the ECU):
 - **It is also the test of what the sound and the rises are**: real
   knock goes when the spark goes; a noise the sensor takes for knock
   (the valve gear at those revs) does not.
-- **The band rule for the rows to 5,600 rpm** (*proposed*, on the
-  aim; applied by the cloud session to `gate` and the drive home
-  pooled, before the write): steady rises (tip-ins and the lift left
-  out) of all four fields a 10 s of full throttle — **4,700–5,300
-  rpm over 1.0: the rows at 4,600 and 5,000 rpm one step back on
-  their cells, over 2.5 two; 5,300–5,900 rpm the same for the row at
-  5,600; under 0.3 in both: nothing, and no step is added** — `gate`
-  alone reads 1.1 and 0.2. A band with under 40 s of full throttle is
-  not judged.
+- **The rule for the rows to 5,600 rpm** (*proposed*, on the aim —
+  "no knock anywhere"; applied by the cloud session to `gate` and
+  the drive home pooled, before the write): **knocks** as
+  `knockscan.py --cells` tells them (a rise the next sample holds;
+  values put back and re-entries left out), all four fields, a 10 s
+  of full throttle, **each row on its own stretch — the row at 4,600
+  rpm on 4,300–4,800 rpm, the row at 5,000 on 4,800–5,300, the row at
+  5,600 on 5,300–5,900: over 0.3 a 10 s one step (0.75°) out of the
+  row's cells on load 120–150, over 0.6 two, over 1.2 three, over 2.4
+  four; at 0.3 or under nothing, and no step is added.** A knock
+  rate about halves with each step (*general*; a decision, checked
+  by the drive after), and 0.3 is one knock in a drive's half-minute
+  on a row — not told from none. `gate` alone reads **none in 18 s,
+  1.0 in 50 s (five knocks on fields 1, 2 and 4) and 0.3 in 66 s**:
+  if the drive home repeats it, **the row at 5,000 rpm gives back
+  two of its steps** (+2 +4 +4 +2 becomes 0 +2 +2 0), part of what
+  the corner gave S8 at 5,000–5,300 rpm — said to him before the
+  write. A stretch with under 40 s of full throttle over both drives
+  is not judged. *Until his third word this rule stepped the rows
+  at 4,600 and 5,000 rpm back together at over 1.0 rises a 10 s on
+  4,700–5,300 rpm, two steps over 2.5.*
 - **Predicted, before the write** (*reasoned*): `changecheck.py check
   NN --expect d2= d1= cover014= fuel_lh= rpm= advance= air= --before
   <the drive home> --record wot2` — the fuel, the gate and the idle
@@ -2444,29 +2463,59 @@ barely open throttle (5 g/s) against 2.6 / 1.3 / 1.5 / 3.1 under load
 (19 g/s) on 25/9, the same on 9/10 and in neutral — so a cylinder
 that does not burn reads as one that does (`refuted.md` B2 said it of
 the ratio), and 020 needs load, which is not asked of three
-cylinders. **What does show it** (not in Part 1; his word is asked):
+cylinders. **What would show it** (not in Part 1):
 **one knock sensor's plug off, the warm engine held at about 2,500
 rpm in neutral for half a minute with VCDS 026** — the two fields
 that sensor serves fall to the floor at once, and P0327 or P0332 is
 stored. By the code the sensor at cylinders 1–2 (G61) takes fields
 1 and 4 and stores P0327; the label's order would take fields 1 and
-2. The plug back, the code read and cleared by him (032 055 read
-first, as always).
+2. **Not done, at his word** (17/12 night, later): which cylinder
+knocks changes nothing on the map — one spark map serves all four
+— so the order stays unchecked and no step holds the test.
 
-**The spark lower down — read at his question, nothing proposed**
-(*measured* on every 020 log, off full throttle, 1,500–3,600 rpm, the
-load `A6` taken from the load field — × 1.03 before the fit, × 1.54
-on it; `open.md` S4): **under `A6` 50 the knock control does not
-work**, so nothing tells where the limit is, and a map made for 95
-RON stands there on best torque, not on knock (*general*) — 100 RON
-buys nothing. **At `A6` 50–90**, where the car pulls in a high gear,
-**field 4 knocked 12 times in 34 minutes before the fit (3.5 a 10
-min) and once in 11 minutes on `gate`**; at `A6` over 90, 14 in 7
-minutes (fields 4 and 1) and once in a minute and a half. So the map
-there already stands on this car's knock limit, on one cylinder —
-**by his aim there is nothing to add, and whether a step should come
-out waits for the drive home's 020** (logged through the whole
-drive) to say if `gate`'s quiet is the fitted model's or the day's.
+**The whole map by cell — his aim read over every speed and load**
+(*measured* 17/12 night, `tools/knockscan.py --cells`; `open.md` S4,
+*The whole map by cell*, holds the table). Each pair of 020 samples
+goes to a cell of engine speed by the spark map's load `A6` (003's
+air: `A6` = 8.0 × g/s / rpm × 1000), and **a rise counts as a knock
+only when the control was awake before it and the next sample still
+holds it**; a value gone by the next sample is the region's stored
+retard put back, a rise as the throttle opens what the cylinder
+still held (`ecu/README.md`, *Knock control*).
+- **On the image in the ECU** (`gate`, 110 min): **under 4,800 rpm,
+  13.1 minutes with the control awake, one knock**; at full throttle
+  none on the rows at 4,000 and 4,600 rpm (19 s and 18 s), **1.0 a
+  10 s on the row at 5,000 rpm** (4,800–5,300 rpm, 50 s), 0.3 on the
+  row at 5,600 (66 s), **4.4 from 5,900 rpm** (27 s, field 2 nine of
+  twelve).
+- **Before the fit** (seven logs, 163 min): under 4,800 rpm above
+  the gate **5.4 knocks a 10 min**, field 4 eleven of sixteen — the
+  low and middle speeds stood on this car's knock limit, on one
+  field, at the spark the map still holds there (*reasoned*: under
+  the cap the fit does not move `A6`); `gate`'s quiet is the cool
+  air's and the repairs' since, not a spark that could bear more.
+- **So, for "the whole range"** (*reasoned*): **out** — the top
+  (`wot2`) and the row at 5,000 rpm by the rule above; **nothing
+  added anywhere** — where the control listens the map is at this
+  car's limit less a step or two in winter air and on it in warm
+  air, and best torque lies beyond the knock limit there on any
+  petrol this engine is sold for (*general*), so "no knock" and
+  "best consumption" are the same line: a step under the limit;
+  **under `A6` 50 untouched** — the control is deaf there, a map
+  made for 95 RON stands on best torque and not on knock at light
+  load (*general*), and nothing on the car can show half a per cent
+  of consumption from a degree of spark.
+- **What would let a step be added later**: two captured drives in
+  air of 20 °C or over with no knock in a cell of `A6` 90 and over —
+  then one step there, read on the next drive; Part 1's drive at
+  20 °C is the first of them.
+- **The drive home's part**: its first three pulls start from about
+  1,500 rpm, so the full-throttle line is read from the bottom —
+  `gate` holds 38 s of it under 3,800 rpm.
+*This section read, earlier the same night, 12 knocks in 34 minutes
+at `A6` 50–90 before the fit and one in 11 on `gate`*: the load
+field times a constant is not `A6` away from the cap, and every rise
+was counted as a knock (`open.md` S4 says the same).
 
 **Other changes to the ECU, thought through at the owner's question —
 none proposed for the next image** (*reasoned*, 17/12 night):
@@ -2474,20 +2523,21 @@ none proposed for the next image** (*reasoned*, 17/12 night):
   where the top takes 3.0 (four bytes at `0xA1C5`), on the field
   that has retarded there since September: making it 3.0 would give
   that cylinder back a third of what each knock takes for its eight
-  to thirteen seconds. Not before it is known which cylinder the
-  field is and why it knocks; the thresholds themselves are left
-  alone.
+  to thirteen seconds. Not proposed: by his aim the map goes under
+  the knock limit, where the size of the answer no longer matters;
+  the thresholds themselves are left alone.
 - **The mixture at full throttle**: not without a wideband probe —
   the front probe only says "rich".
-- **The spark at part load**: read above (*The spark lower down*) —
-  nothing to add; a step out at `A6` over 50 only if the drive home
-  shows field 4 knocking there again.
+- **The spark at part load**: read above (*The whole map by cell*)
+  — nothing to add; a step out of a cell under 4,800 rpm only if the
+  drive home shows knocks there again (two or more in one cell).
 - **The idle**: nothing further (*the owner*: it probably cannot be
   moved more); the fuel factor, the swing and the gate stay.
 
 **What the drive home is asked** (*written 17/12 night, before it*;
-`knockscan.py` on its 020 003 006 and 014 003 020; three pulls in
-3rd lifted at about 5,800 rpm, three carried to about 6,300):
+`knockscan.py`, by bands and `--cells`, on its 020 003 006 and 014
+003 020; three pulls in 3rd from about 1,500 rpm lifted at about
+5,800, three from about 3,000 carried to about 6,300):
 - **Field 2 from 5,900 rpm**: a rise in **two or more of the three
   pulls** carried there, the first between 5,900 and 6,250 rpm —
   then twice seen. In none — `gate`'s were the day's (the launch
@@ -2496,14 +2546,18 @@ none proposed for the next image** (*reasoned*, 17/12 night):
 - **His ear against the rises**: the sound said after each of those
   three pulls — heard where field 2 rose and not where it did not,
   and it is knock he hears.
-- **5,300–5,900 rpm** under 1 rise a 10 s, as on `gate` (0.3);
-  **4,700–5,300 rpm** under 2.5 (`gate` 1.7 with its tip-ins, the
-  original's days 0.4–4.3) — both then go through `wot2`'s band
-  rule, pooled with `gate`.
-- **Off full throttle, 1,500–3,600 rpm, `A6` 50–90**: under 1.5
-  rises a 10 min, as on `gate` (0.9) — then the fitted model's part
-  load is as good as quiet; 3 or over, as before the fit (3.5), and
-  field 4's cylinder still knocks there.
+- **The rows by `--cells`**: 4,800–5,300 rpm **0.6–1.5 knocks a
+  10 s** (`gate` 1.0) — then twice seen, and the row at 5,000 rpm
+  goes through `wot2`'s rule pooled with `gate`; 5,300–5,900 rpm at
+  0.5 or under (`gate` 0.3); 4,300–4,800 rpm none.
+- **Under 4,800 rpm with the control awake**: two knocks or fewer
+  in the whole drive (`gate` one in 13 min) — the fitted model's
+  part load is quiet; five or more a 10 min, as before the fit
+  (5.4), and the autumn's knock is back.
+- **The pulls from 1,500 rpm**: no knock under 3,800 rpm at full
+  throttle (`gate`: none in 38 s; before the fit five in 220 s) —
+  a knock there in two of the three pulls, and the rows under 3,800
+  rpm are looked at before the write.
 - **006.3, the intake air, at each pull**, and 006.2 for the load
   column each row is read at: a pull made with the intake air well
   above the others' is said apart.
