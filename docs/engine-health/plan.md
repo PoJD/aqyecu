@@ -19,42 +19,28 @@ The plan as it stood before that, every item with its full steps:
 
 # Part 1 — what to do
 
-## Next — the drive home on the image in the ECU, 020 through the pulls
+## Next — `fuel34b…gate-wot3` written before the drive home, then the drive home by the protocol
 
-Nothing is written before it: `fuel34b-adv8-swing6-throttle-gate-wot.bin`
-stays (*the owner*, 17/12 night).
-1. **Before the start: 032 055 006 for 20 s and the fault memory.**
-2. **The capture from before the ignition; VCDS 020 003 006** from
-   the start.
-3. **Six full-throttle pulls in 3rd**, the oil at 90 °C or over,
-   where it is safe: **the first three from about 1,500 rpm, lifted
-   at about 5,800; the last three from about 3,000 rpm, carried to
-   about 6,300**. After
-   each of the last three he says whether the sound above 6,000 rpm
-   was there. **A pull that sounds clearly worse than on the drive to
-   work is lifted, and none is carried past 5,800 rpm after it.**
-4. After the pulls VCDS **014 003 020** to the end.
-5. 032 055 006 for 20 s and the fault memory at the end.
-
-## Then — `fuel34b…gate-wot2`: the corner's top capped at 29°, under the original
-
-`fuel34b-adv8-swing6-throttle-gate-wot2` (built 17/12 night, SHA-256
-`5ddb00cf…87f1`). **If the drive home's reading changes its rows to
-5,600 rpm** (Part 2, *`wot2`*, the rule for the rows), the cloud session
-says so before the write, with the new recipe and its SHA.
-1. **The write on the laptop with `--slow`** over the image in the
-   ECU, the black cable, 098 by hand.
-2. **Before the start: 032 055 006 for 20 s and the fault memory.**
-3. **The captured drive by the protocol. On the way out VCDS 014 003
-   204** and **the crank wheel relearned**: in 4th or 5th from about
-   2,700 to under 1,500 rpm, no pedal, no clutch, no brake, a few
-   times — **until 204.1 shows a 1 as its fifth digit from the right**
-   (`xxx1xxxx`; the session says when).
+`fuel34b-adv8-swing6-throttle-gate-wot3` (built 17/12 night, SHA-256
+`69cc4028…8707`): the top capped at 29°, the row at 5,000 rpm two
+steps back, the rest as the image in the ECU.
+1. **Before the write: 032 055 006 for 20 s and the fault memory.**
+2. **The write on the laptop with `--slow`**, `--recipe
+   fuel34b-adv8-swing6-throttle-gate-wot3`, the black cable; the
+   cable out, the ignition off a minute; 098 by hand.
+3. **The capture from before the ignition. On the way out VCDS 014
+   003 204** and **the crank wheel relearned**: in 4th or 5th from
+   about 2,700 to under 1,500 rpm, no pedal, no clutch, no brake, a
+   few times — **until 204.1 shows a 1 as its fifth digit from the
+   right** (`xxx1xxxx`; the session says when).
 4. **From then to the end of the warm stop the engine is not switched
-   off.** VCDS **020 003 006**; **six full-throttle pulls in 3rd from
-   about 3,000 rpm, each carried to about 6,300 rpm**, the oil at
-   90 °C or over, where it is safe; after each he says whether the
-   sound above 6,000 rpm was there.
+   off.** VCDS **020 003 006**; **six full-throttle pulls in 3rd**,
+   the oil at 90 °C or over, where it is safe: **the first three from
+   about 1,500 rpm, lifted at about 5,800; the last three from about
+   3,000 rpm, carried to about 6,300**. After each of the last three
+   he says whether the sound above 6,000 rpm was there. **A pull that
+   sounds clearly worse than on the drive to work is lifted, and none
+   is carried past 5,800 rpm after it.**
 5. Then VCDS **014 003 020**; **the warm stop of 25 minutes**, then
    **202 203 204 for two minutes** — the engine left idling and
    nothing touched from the stop's first minute to the end of those
@@ -75,8 +61,8 @@ says so before the write, with the new recipe and its SHA.
 
 ## Between the sessions — the image in the ECU
 
-`fuel34b-adv8-swing6-throttle-gate-wot.bin` stays until `wot2` is
-written.
+`fuel34b-adv8-swing6-throttle-gate-wot3.bin` once it is written
+(`…gate-wot.bin` until then).
 1. **The MFD back in**; after each drive its pages photographed into
    the display's album, as before.
 2. The fault memory read at each session with VCDS; **any P0301–P0304
@@ -2334,6 +2320,11 @@ which has the code. One thing corrected: why the gate bites.*
 
 ## The spark at the top — why, how it is built and how it is read
 
+**Where this section ends, 17/12 night**: `wot3` — the top capped
+at 29°, the row at 5,000 rpm two steps back — written before the
+drive home (*`wot3`*, below). How it got there, in the night's
+order:
+
 **Read again 17/12 night, at the owner's objection: the corner stays
 for the drive home, and "back by half" is withdrawn.** *The owner*:
 the car pulled to the top, nothing heard, much like the earlier maps;
@@ -2370,7 +2361,8 @@ Checked three ways (`open.md` S4, *By events*):
 
 **020's fields are named as fields here**: by the code they are
 cylinders 1, 3, 4, 2, not 1 to 4 (`open.md` S4, *Which cylinder a
-field is* — put to the owner 17/12 night, not settled); the text
+field is* — taken as it stands at the owner's word, 17/12 night:
+the code over the label, no check on the car); the text
 below this section's first part, written before, says "cylinder n"
 for field n.
 
@@ -2392,8 +2384,8 @@ consumption more than power. So the order of 020's fields is not
 checked on the car (below), and the map is read cell by cell (*The
 whole map by cell*).
 
-**`wot2` — built 17/12 night on that aim, written after the drive
-home** (`ecu/m59img.py`, `WOT2_STEPS`;
+**`wot2` — built 17/12 night on that aim; never written, `wot3`
+below holds it** (`ecu/m59img.py`, `WOT2_STEPS`;
 `fuel34b-adv8-swing6-throttle-gate-wot2`, SHA-256 `5ddb00cf…87f1`;
 eight cells of the map apart from the image in the ECU):
 - **The cells**: the rows at 6,200 and 6,520 rpm **capped at 68
@@ -2422,8 +2414,8 @@ eight cells of the map apart from the image in the ECU):
   knock goes when the spark goes; a noise the sensor takes for knock
   (the valve gear at those revs) does not.
 - **The rule for the rows to 5,600 rpm** (*proposed*, on the aim —
-  "no knock anywhere"; applied by the cloud session to `gate` and
-  the drive home pooled, before the write): **knocks** as
+  "no knock anywhere"; applied to `gate` alone for `wot3`, at his
+  word, and from then on to the drives on an image pooled): **knocks** as
   `knockscan.py --cells` tells them (a rise the next sample holds;
   values put back and re-entries left out), all four fields, a 10 s
   of full throttle, **each row on its own stretch — the row at 4,600
@@ -2435,24 +2427,60 @@ eight cells of the map apart from the image in the ECU):
   by the drive after), and 0.3 is one knock in a drive's half-minute
   on a row — not told from none. `gate` alone reads **none in 18 s,
   1.0 in 50 s (five knocks on fields 1, 2 and 4) and 0.3 in 66 s**:
-  if the drive home repeats it, **the row at 5,000 rpm gives back
-  two of its steps** (+2 +4 +4 +2 becomes 0 +2 +2 0), part of what
-  the corner gave S8 at 5,000–5,300 rpm — said to him before the
-  write. A stretch with under 40 s of full throttle over both drives
-  is not judged. *Until his third word this rule stepped the rows
+  so **the row at 5,000 rpm gives back two of its steps** (+2 +4 +4
+  +2 becomes 0 +2 +2 0; `wot3`), part of what the corner gave S8 at
+  5,000–5,300 rpm. A stretch with under 40 s of full throttle is
+  not judged. *Until his third word this rule stepped the rows
   at 4,600 and 5,000 rpm back together at over 1.0 rises a 10 s on
   4,700–5,300 rpm, two steps over 2.5.*
+
+**`wot3` — the rule applied on `gate` alone, written before the
+drive home** (*the owner*, 17/12 night, his fourth word: since which
+cylinder is which does not bear on the flash, write the map made
+right over the whole range now, before the way home; no knock
+sensor test, no check of the order — the code is trusted over the
+label. `ecu/m59img.py`, `WOT3_STEPS`;
+`fuel34b-adv8-swing6-throttle-gate-wot3`, SHA-256 `69cc4028…8707`;
+twelve cells of the map apart from the image in the ECU):
+- **The cells**: `wot2`'s eight at the top, and **the row at 5,000
+  rpm at 63 / 62 / 60 / 57 on load 120–150** — the original's 63 /
+  60 / 58 / 57 with +2 on 130 and 140, where the image in the ECU
+  has 65 / 64 / 62 / 59: **1.5° out of each**. The rows at 4,600 rpm
+  (no knock in 18 s) and 5,600 rpm (0.3 a 10 s) stay; nothing is
+  added anywhere (*The whole map by cell*).
+- **What is given up**: the second drive on the image in the ECU.
+  The rule was to be applied to both drives pooled; it now stands
+  on `gate`'s five knocks in 50 s, and the drive home reads the new
+  image. At 5,000–5,300 rpm half of what the corner gave S8 goes
+  back.
 - **Predicted, before the write** (*reasoned*): `changecheck.py check
   NN --expect d2= d1= cover014= fuel_lh= rpm= advance= air= --before
-  <the drive home> --record wot2` — the fuel, the gate and the idle
-  untouched. **The spark**: 003.4 at full throttle as on `gate` to
-  5,600 rpm and **at or under 29° from 6,000 rpm**. **020**: field 2
-  from 5,900 rpm **under 1 rise a 10 s** (`gate` 3.6), in two pulls
-  of six at most; the bands below as on the drive home. **Against
-  it**: field 2 still over 2.5 a 10 s at 29° — then it is not the
-  spark's knock: the cap goes back to the map's own and the noise is
-  looked for at the engine (the valve gear, the sensor). *His ear*,
-  if he says it: the sound above 6,000 rpm gone or not.
+  86 --record wot3` — the fuel, the gate and the idle untouched.
+  **The spark**: 003.4 at full throttle about **22.6 / 23.9 / 26.8°
+  at 4,500–5,000 / 5,000–5,500 / 5,500–6,000 rpm** (`gate` 23.3 /
+  24.8 / 27.8; each within 0.7°) and **at or under 29° from 6,000
+  rpm** (`gate` 33.0). **020 by `--cells`, knocks a 10 s of full
+  throttle**: 4,800–5,300 rpm **0.5 or under** (`gate` 1.0);
+  5,300–5,900 rpm 0.5 or under (0.3); **from 5,900 rpm under 1**
+  (`gate` 4.4), field 2 in one of the three pulls carried there at
+  most; 4,300–4,800 rpm none; **under 4,800 rpm with the control
+  awake two knocks or fewer in the drive** (`gate` one in 13 min;
+  five or more a 10 min, as before the fit, and the autumn's knock
+  is back); **no knock under 3,800 rpm at full throttle** in the
+  pulls from 1,500 rpm (`gate` none in 38 s, before the fit five in
+  220 s). **Against it**: from 5,900 rpm still over 2.5 a 10 s at
+  29° — then it is not the spark's knock: the cap goes back to the
+  map's own and the noise is looked for at the engine (the valve
+  gear, the sensor); 4,800–5,300 rpm still over 0.6 — the row at
+  5,000 rpm goes to the original's and the row at 4,600 is looked
+  at. **His ear**: the sound above 6,000 rpm, said after each of
+  the three pulls carried there — gone with the knock, and it was
+  knock he heard. **006.3, the intake air, at each pull**: a pull
+  made in air well above the others' is said apart.
+- **The next step is by the same rule**: a row's stretch over 0.3
+  a 10 s gives a step, a stretch with under 40 s over this drive is
+  not judged, and no step is added before two drives in air of
+  20 °C or over.
 
 **Which cylinder a field is — an unplugged injector cannot show it**
 (*the owner*, 17/12 night: verify it, with an injector alone if that
@@ -2471,7 +2499,10 @@ stored. By the code the sensor at cylinders 1–2 (G61) takes fields
 1 and 4 and stores P0327; the label's order would take fields 1 and
 2. **Not done, at his word** (17/12 night, later): which cylinder
 knocks changes nothing on the map — one spark map serves all four
-— so the order stays unchecked and no step holds the test.
+— and **the code is trusted over the label**, which has misled
+before and does not fit this ECU's behaviour: no knock sensor test,
+no check of the order; the documents name the fields' cylinders by
+the code (1, 3, 4, 2) from now on.
 
 **The whole map by cell — his aim read over every speed and load**
 (*measured* 17/12 night, `tools/knockscan.py --cells`; `open.md` S4,
@@ -2495,7 +2526,8 @@ still held (`ecu/README.md`, *Knock control*).
   the cap the fit does not move `A6`); `gate`'s quiet is the cool
   air's and the repairs' since, not a spark that could bear more.
 - **So, for "the whole range"** (*reasoned*): **out** — the top
-  (`wot2`) and the row at 5,000 rpm by the rule above; **nothing
+  (`wot2`'s cap) and the row at 5,000 rpm by the rule above —
+  both in `wot3`; **nothing
   added anywhere** — where the control listens the map is at this
   car's limit less a step or two in winter air and on it in warm
   air, and best torque lies beyond the knock limit there on any
@@ -2509,7 +2541,7 @@ still held (`ecu/README.md`, *Knock control*).
   air of 20 °C or over with no knock in a cell of `A6` 90 and over —
   then one step there, read on the next drive; Part 1's drive at
   20 °C is the first of them.
-- **The drive home's part**: its first three pulls start from about
+- **The drive's part**: its first three pulls start from about
   1,500 rpm, so the full-throttle line is read from the bottom —
   `gate` holds 38 s of it under 3,800 rpm.
 *This section read, earlier the same night, 12 knocks in 34 minutes
@@ -2529,40 +2561,16 @@ none proposed for the next image** (*reasoned*, 17/12 night):
 - **The mixture at full throttle**: not without a wideband probe —
   the front probe only says "rich".
 - **The spark at part load**: read above (*The whole map by cell*)
-  — nothing to add; a step out of a cell under 4,800 rpm only if the
-  drive home shows knocks there again (two or more in one cell).
+  — nothing to add; a step out of a cell under 4,800 rpm only if a
+  drive shows knocks there again (two or more in one cell).
 - **The idle**: nothing further (*the owner*: it probably cannot be
   moved more); the fuel factor, the swing and the gate stay.
 
-**What the drive home is asked** (*written 17/12 night, before it*;
-`knockscan.py`, by bands and `--cells`, on its 020 003 006 and 014
-003 020; three pulls in 3rd from about 1,500 rpm lifted at about
-5,800, three from about 3,000 carried to about 6,300):
-- **Field 2 from 5,900 rpm**: a rise in **two or more of the three
-  pulls** carried there, the first between 5,900 and 6,250 rpm —
-  then twice seen. In none — `gate`'s were the day's (the launch
-  after the stop, the fuel); `wot2`'s cap is then his to keep or
-  drop.
-- **His ear against the rises**: the sound said after each of those
-  three pulls — heard where field 2 rose and not where it did not,
-  and it is knock he hears.
-- **The rows by `--cells`**: 4,800–5,300 rpm **0.6–1.5 knocks a
-  10 s** (`gate` 1.0) — then twice seen, and the row at 5,000 rpm
-  goes through `wot2`'s rule pooled with `gate`; 5,300–5,900 rpm at
-  0.5 or under (`gate` 0.3); 4,300–4,800 rpm none.
-- **Under 4,800 rpm with the control awake**: two knocks or fewer
-  in the whole drive (`gate` one in 13 min) — the fitted model's
-  part load is quiet; five or more a 10 min, as before the fit
-  (5.4), and the autumn's knock is back.
-- **The pulls from 1,500 rpm**: no knock under 3,800 rpm at full
-  throttle (`gate`: none in 38 s; before the fit five in 220 s) —
-  a knock there in two of the three pulls, and the rows under 3,800
-  rpm are looked at before the write.
-- **006.3, the intake air, at each pull**, and 006.2 for the load
-  column each row is read at: a pull made with the intake air well
-  above the others' is said apart.
-The thresholds are proposed (*reasoned*, from one drive and the
-original's days), his to change; nothing is built on them alone.
+**What the drive home was to be asked on the image in the ECU**
+(written 17/12 night; the drive is now `wot3`'s, and its figures are
+in *`wot3`*, above): field 2 from 5,900 rpm in two or more of three
+pulls, his ear against the rises, the rows by `--cells`, the part
+load under 4,800 rpm, the pulls from 1,500 rpm.
 
 **`gate` as first read, 17/12** (kept; the reading above replaces
 its conclusion): 53 / 78 / 20 samples in the three bands from 12 / 9
@@ -2731,8 +2739,9 @@ the rule says whichever of the two made it.
 change; **amended 17/12 night, before the write** — A011.3, A011.4).
 **Withdrawn as a trigger 17/12 night, after `gate`** (*the owner*;
 the top of this section): its shares of samples count a knock's
-decay, so its "stays" and "back by half" decide nothing any more; the
-drive home is read by events, and the next image is his decision.
+decay, so its "stays" and "back by half" decide nothing any more;
+020 is read by events and by cell, and the image that followed is
+`wot3` (*`wot3`*, above).
 Kept as it stood:
 - **The samples**: every 020 sample set on the bus by its own time —
   each part of a log by its own fitted offset (`cylscan.align`; `85`'s
@@ -2791,8 +2800,8 @@ images without the corner exist (`fuel34b-adv8-swing6-throttle-gate`,
 `9e93476a…35af`) and are what goes on if the corner is taken out
 whole (pinking heard on the half step, or two drives unread).
 **17/12 night**: the fuel's row "stays" stands; the spark's columns
-went with the rule — no half-corner recipe is built, and what the
-corner becomes is decided after the drive home.
+went with the rule — no half-corner recipe is built; the corner
+became `wot3` the same night.
 
 **020 has no bus signal**: the retard is seen only in VCDS, so "020
 with the pulls" is in Part 1's steps for every captured drive on
@@ -2943,15 +2952,12 @@ ranking is.
   the image that keeps the fuel without the unrest; the seat as on
   `72` — the slow swing is felt from a few degrees early, and the
   choice is between the original and `stagez-10.bin`.
-- **`fuel34b…gate-wot2` — predicted 17/12 night, before the write**:
-  *The spark at the top*, *`wot2`* (`--expect d2= d1= cover014=
-  fuel_lh= rpm= advance= air= --before <the drive home> --record
-  wot2`; the spark at or under 29° from 6,000 rpm, field 2 under 1
-  rise a 10 s from 5,900 rpm).
-- **The drive home on `fuel34b…gate-wot`, nothing changed — what it
-  is asked, written 17/12 night before it**: *The spark at the top*,
-  *What the drive home is asked* (020 by events; `changecheck.py
-  check NN` with no `--expect`, the image being the same).
+- **`fuel34b…gate-wot3` — predicted 17/12 night, before the write**:
+  *The spark at the top*, *`wot3`* (`--expect d2= d1= cover014=
+  fuel_lh= rpm= advance= air= --before 86 --record wot3`; the spark
+  about 1° under `gate`'s to 6,000 rpm and at or under 29° above;
+  by `--cells` 0.5 knocks a 10 s or under on the rows at 5,000 and
+  5,600 rpm, under 1 from 5,900 rpm).
 - **`fuel34b-adv8-swing6-throttle-gate-wot` — read 17/12** (`86`;
   `changecheck.py check 86 --expect d2+ d1- weak23- weak14+ cover014+
   fuel_lh= rpm= advance= air= --before 85 --record`): `d2+ d1-

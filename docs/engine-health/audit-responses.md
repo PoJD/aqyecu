@@ -1397,7 +1397,15 @@ at full throttle from 4,800 rpm; the row at 5,000 rpm now has a
 rule of its own (`plan.md` Part 2). The off-full-throttle table
 written earlier that night was wrong (the load field times a
 constant is not `A6`; stored retards put back were counted as
-knocks) and is replaced where it stood.
+knocks) and is replaced where it stood. **Then, the same night, at
+his word**: the image is written before the drive home, not after —
+**`fuel34b-adv8-swing6-throttle-gate-wot3`** (`69cc4028…8707`),
+`wot2`'s cap and the row at 5,000 rpm two steps back, the rule
+applied on `gate` alone (one drive; `plan.md` Part 2, *`wot3`*,
+says what is given up and what is predicted); the fields are named
+by the code from now on, the code trusted over VCDS's label, with
+no check on the car; the sound above 6,000 rpm is part of S4 and
+S8.
 
 ### A011.5 — Verify learned state before the scored stop: **accepted**
 

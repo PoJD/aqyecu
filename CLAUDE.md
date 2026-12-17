@@ -79,7 +79,10 @@ docs/audit/       the independent auditor's, read-only to Claude (below)
 commercial). This project keeps its own summary of the blocks it uses, in
 `docs/engine-health/vcds.md`; the owner's copy (06A-906-018-AQY, Czech) is
 in his private artifact *VCDS label 06A-906-018-AQY* (find it with the
-Artifact tool's `action: "list"`), never copied here.
+Artifact tool's `action: "list"`), never copied here. **Where the label
+and the ECU's code disagree, the code is trusted** (*the maintainer*,
+17/12/2026): the fields of 020, 022/023 and 026 are cylinders 1, 3, 4, 2
+(`ecu/README.md`, *Knock control*), not 1 to 4 as the label has them.
 
 **Work directly on `main`** — no branches, no pull requests; if a harness
 hands you a branch, merge it into `main` and push `main`. CI is the review.
@@ -495,7 +498,7 @@ python tools/swellscan.py --series --falls FILE   # cylinder 3's swell and the c
 python tools/swellscan.py --floors FILE...   # floor and swell: shares, the longest floor, grade, dips, weak strokes; a pooled line
 python tools/misfshare.py LOG...     # 014 at a standing idle, log by log: share, episodes, the longest silence
 python tools/dipshape.py FILE...     # one weak firing per dip or several
-python tools/knockscan.py LOG... [--events] [--cells]   # VCDS 020 through the pulls: the knock control's retard counted as rises (one knock = one step, then its decay), by field and rpm band; --cells: the whole map, seconds and knocks by engine speed and load (003's air), a knock told from a stored retard put back; fields 1-4 are cylinders 1, 3, 4, 2 by the ECU's code, not checked on the car (the owner, 17/12: it changes nothing on the map)
+python tools/knockscan.py LOG... [--events] [--cells]   # VCDS 020 through the pulls: the knock control's retard counted as rises (one knock = one step, then its decay), by field and rpm band; --cells: the whole map, seconds and knocks by engine speed and load (003's air), a knock told from a stored retard put back; fields 1-4 are cylinders 1, 3, 4, 2 by the ECU's code (the owner, 17/12: the code is trusted over VCDS's label, no check on the car)
 python tools/changecheck.py add FILE [--event-en .. --event-cs .. --until S]; check NN [--expect KEY+@H KEY-@H KEY=@H --record CHANGE]; score; share014; render [--lang cs --out X]   # every capture against every one since 24/9, ~60 figures
 python tools/displaylog.py fetch LINK --out DIR; add --time T --drv-health H --drv-misf M --drv-weak W --drv-min N; compare [--at DATE]   # the display's drive summaries from his photographs
 python tools/weakcontext.py --bus FILE...   # 6 s before to 4 s after every weak stroke, 3's and the others', less random moments; --strokes, --coupling, --split CH, --vcds (the logs SESSIONS lists, set and trimmed on the idle), --spark (003's advance against engine speed), --phase (the strokes against the lambda loop's swing), --svg OUT [--lang cs]

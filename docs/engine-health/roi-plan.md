@@ -466,9 +466,10 @@ return for cylinder 3 itself.
 - **`first3`'s 020** (S4): it reads cylinder 4's knock window, which
   cannot touch 3. Worth doing for S4's own sake, not for the idle's.
   ⚠ **17/12 night**: `first3` left the plan, and by the ECU's code
-  020's fields run in firing order — field 4 would be cylinder 2 and
+  020's fields run in firing order — field 4 is cylinder 2 and
   field 2, the one that knocks at the top, cylinder 3 (`open.md` S4,
-  *Which cylinder a field is*; put to the owner, not settled), so
+  *Which cylinder a field is*; taken as it stands at the owner's
+  word, 17/12 night), so
   "cannot touch 3" no longer stands as written.
   *(Step 4, the meter's plug from behind, stood here until 16/12: the
   owner dropped it once the two states proved the ECU's cap, `refuted.md`

@@ -870,7 +870,15 @@ spark map at that load is later.**
   load 110–140, 2.25–8.25° under the original** — *the owner*'s aim
   after `gate` (this car is the yardstick: no knock above 6,000 rpm,
   where 020's field 2 knocked on the original map too;
-  `docs/engine-health/plan.md`, *The spark at the top*, *`wot2`*).
+  `docs/engine-health/plan.md`, *The spark at the top*, *`wot2`*);
+  never written.
+  **`fuel34b-adv8-swing6-throttle-gate-wot3`** (built 17/12 night,
+  SHA-256 `69cc4028…8707`; `WOT3_STEPS`; *the owner*: written before
+  the drive home): `wot2`'s cap and **the row at 5,000 rpm at 63 /
+  62 / 60 / 57 on load 120–150** — two steps under the image in the
+  ECU, the original's with +2 on 130 and 140 — where `gate` knocked
+  1.0 a 10 s at full throttle by cell (`tools/knockscan.py --cells`;
+  *`wot3`* in the same section of the plan).
 
 ### A factor for each cylinder — fits the loop's own bytes; a design, not built
 
@@ -950,8 +958,10 @@ for the car is `docs/engine-health/open.md` S4 and S5 and
   off does not**: 026's levels follow engine speed, not the charge —
   the same on a shut throttle as under load (25/9 and 9/10, the logs
   with 026 beside 003; `docs/engine-health/plan.md`, *The spark at
-  the top*). **Left unchecked at the owner's word** (17/12/2026
-  night): which cylinder knocks changes nothing on the one spark map.
+  the top*). **Left unchecked, and taken as read here, at the
+  owner's word** (17/12/2026 night): which cylinder knocks changes
+  nothing on the one spark map, and the code is trusted over the
+  label, which does not fit this ECU.
 - **What counts as a knock** (`0x0F7F2`–`0x0F826`): the window's
   integrator against the slot's own reference level (`CDCE`, a slow
   mean): a knock when integrator − integrator × f / 256 exceeds the
