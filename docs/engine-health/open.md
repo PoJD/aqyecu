@@ -292,8 +292,11 @@ the load, 16/12)**; H4's form, the coil 2 and 3 share, set aside 17/12
   without a cut**: VCDS block 202 against the bus' strokes gave the
   cut's names on `85` (*Naming the cylinder*; `tools/name202.py`);
   202's names are bound to their run, and nothing after `75` is named
-  by its strongest stroke (A011). The A/C's charge still helps 3 beyond
-  any map.
+  by its strongest stroke (A011). **The bus names them by itself**
+  (17/12: one stroke in four sends its frames late, cylinder 4's in
+  every one of 297 named stops; `tools/cammark.py`, *Naming the
+  cylinder*) — not used by the tools until the owner says. The A/C's
+  charge still helps 3 beyond any map.
 - **What 3's swells follow: nothing measured** (the sixth research,
   9/12; S1, *From the beginning*): over nineteen long stops neither the
   temperature, the date nor high revs before the stop stands (t 1.1,
@@ -4342,7 +4345,7 @@ lead does not hold on the factor itself (*The idle against the
 factor*).
 ## Naming the cylinder
 
-The bus carries no cylinder identification and 014 has no per-cylinder
+No byte on the bus identifies the cylinder and 014 has no per-cylinder
 counter. What names cylinders:
 
 - **The injector cuts** (one connector off at a warm idle), which mark
@@ -4364,6 +4367,28 @@ counter. What names cylinders:
   cylinder by name, set against the bus' strokes; on `85`'s one minute
   of it, the names of the cut of 4 (r −0.48, every other naming above
   −0.21).
+- **The camshaft's mark in the frames' timing — found 17/12, from the
+  bus alone, on any image; not yet what the tools name by**
+  (`tools/cammark.py`; canfuel's
+  [`docs/firmware/can-decoding.md`](https://github.com/PoJD/canfuel/blob/main/docs/firmware/can-decoding.md),
+  *The camshaft's mark*; *the owner's* question: is anything on the bus
+  that names them?). The ECU sends 0x280 about every 10 ms, and once in
+  720° it sends late: from the frame that brings cylinder 4's speed to
+  the second frame after it is 20.1 ms, in the other three strokes
+  19.2. **358 standing runs of 30 s and more, `09` to `87`: the late
+  stroke stands 0.60–1.14 ms clear in every one, and is cylinder 4's in
+  all 297 that have a name of their own** — the five cuts (`79`–`82`,
+  `85`), 202's three stops (`86` twice, `87`) and the 289 the strongest
+  stroke named through `75`; nothing in it looks at which cylinder is
+  strong. **It names the 61 runs nothing named** — every stop of `76`,
+  `77`, `78`, `83`, `84`, the other stops of `79`–`82` and `85`–`87`
+  and one of `59` — and a stop in about 20 s (windows of 512 strokes: 99.1 % clear, all 4,389
+  right). Why the ECU does it is *not known*; it is its program's
+  doing, so a cut or 202 beside it still says something it cannot say
+  of itself. **`cylscan` does not name by it**: whether it replaces
+  202's two minutes in the warm stop, and whether the figures by name
+  withdrawn from `76` and `78` are read again by it, is *the owner's*
+  to decide.
 - **Off idle** the names are carried through a whole drive by one
   stroke count (*Off idle*, below; `tools/drivescan.py`).
 

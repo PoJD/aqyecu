@@ -487,6 +487,7 @@ python tools/idledips.py --roughness FILE
 python tools/afterpull.py FILE       # the warm idle after high revs
 python tools/cylscan.py --minutes FILE   # every stroke on its cylinder; --vcds LOG: 014 by cylinder (--offset S: a standing log, by its header)
 python tools/name202.py FILE LOG --base S [--bind]   # a VCDS log of 202 beside the capture names the stop's cylinders, no cut; --bind: the line for cylscan.NAMED_202
+python tools/cammark.py FILE...      # the camshaft's mark: cylinder 4's stroke from the timing of 0x280's frames, every standing run against its own name (a cut, 202, the rule); --windows N, --rounds [--shuffled]: the converter's shape
 python tools/cylshare.py add FILE --event-en ".." --event-cs ".."; render [--lang cs --out X]   # the cylinder figure, one capture at a time
 python tools/drivescan.py FILE          # the same through a whole drive: 3 less 2, 1 less 4 by speed and load; --weak, --vcds LOG, --count, --pulls
 python tools/swellscan.py --series --falls FILE   # cylinder 3's swell and the common part; --corr over many
