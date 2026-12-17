@@ -5,8 +5,9 @@ Synthetic streams hold the three rules the reading rests on: the stroke
 count does not slip across held values and missing frames, the crank
 wheel's alternation is taken out, and a stroke's loss is gathered back from
 the slot before its own. Two real captures hold what the corpus is read by:
-the injector cut names cylinder 4 where the strongest slot named cylinder 2,
-group 014's rises fall on cylinder 3, and the overrun shows the wheel.
+the camshaft's mark names the cylinders whichever is strong (the slot an
+injector cut of 4 kills is its cylinder 4), group 014's rises fall on
+cylinder 3, and the overrun shows the wheel.
 """
 
 from __future__ import annotations
@@ -52,7 +53,29 @@ def pattern_run(p, strokes=2000, rpm=800.0):
         if k % 4 == 3:
             level = rpm          # p sums to nothing; keep rounding out
         ev.append((k * 30.0 / rpm, level, k))
-    return Run(ev)
+    return named(Run(ev))
+
+
+def named(run, slot2=0):
+    """A synthetic run with no frames to carry the mark, named by the
+    pattern it was built from."""
+    run.slot2, run.margin = slot2, 1.0
+    return run
+
+
+def marked(frames, late=3):
+    """`stream()`'s frames with the camshaft's mark put in: after every
+    fourth change of the speed -- the one that brings stroke `late` of
+    each four -- the next frame comes 0.6 ms late and the one after 0.9."""
+    out = [list(x) for x in frames]
+    k = -1
+    for i in range(1, len(out) - 2):
+        if frames[i][1] != frames[i - 1][1]:
+            k += 1
+            if k % 4 == late:
+                out[i + 1][0] += 0.0006
+                out[i + 2][0] += 0.0009
+    return [tuple(x) for x in out]
 
 
 class Counting(unittest.TestCase):
@@ -109,47 +132,6 @@ class Deviation(unittest.TestCase):
         for c in FIRING_ORDER:
             self.assertAlmostEqual(got[c], 100.0 * d[c] / STROKE_RPM, delta=0.4)
 
-    def test_the_wheel_alone_names_nothing(self):
-        # four equal cylinders: slots 2 and 3 are both the strongest
-        run = pattern_run(self.steps({1: 0.0, 3: 0.0, 4: 0.0, 2: 0.0}))
-        self.assertFalse(run.named)
-
-    def phases_run(self, phases, rpm=800.0):
-        """A Run of `pattern_run`'s kind through several phases, each
-        (strokes, deviations by cylinder)."""
-        level, ev, k = rpm, [], 0
-        for n, d in phases:
-            p = self.steps(d, rpm)
-            for _ in range(n):
-                level += p[k % 4]
-                if k % 4 == 3:
-                    level = rpm
-                ev.append((k * 30.0 / rpm, level, k))
-                k += 1
-        return Run(ev)
-
-    def test_a_weak_start_names_an_even_floor_after_it(self):
-        # `58`'s stop: 3 weak for its first minutes, then level for the
-        # rest -- the whole run's margin is too small, its first windows
-        # name it
-        even = {1: 0.0, 3: 0.0, 4: 0.0, 2: 0.0}
-        run = self.phases_run([(2000, {1: 1.0, 3: -4.0, 4: 0.0, 2: 3.0}),
-                               (8000, even)])
-        self.assertTrue(run.named)
-        self.assertTrue(run.by_windows)
-        i0 = 2400
-        got = deviation(run, i0)
-        for c in FIRING_ORDER:
-            self.assertAlmostEqual(got[c], 0.0, delta=0.4)
-        self.assertLess(deviation(run, 1, 1990)[3], -9.0)
-
-    def test_windows_that_disagree_name_nothing(self):
-        # a weak 3 at the start, a weak 1 later: one slot cannot hold both
-        run = self.phases_run([(2000, {1: 1.0, 3: -4.0, 4: 0.0, 2: 3.0}),
-                               (4000, {1: -4.0, 3: 3.0, 4: 0.0, 2: 1.0}),
-                               (6000, {1: 0.0, 3: 0.0, 4: 0.0, 2: 0.0})])
-        self.assertFalse(run.named)
-
     def test_a_weak_three_is_not_read_as_a_weak_four(self):
         # `46`'s shape: 3 gives 10 % less, 4 hardly less, 2 and 1 more
         d = {1: 1.2, 3: -3.5, 4: -0.9, 2: 3.2}
@@ -174,16 +156,60 @@ class Deviation(unittest.TestCase):
             if k % 400 == 202:              # cylinder 3's slot (2, 1, 3, 4)
                 r = level - 20.0
             ev.append((k * 0.0375, r, k))
-        run = Run(ev)
+        run = named(Run(ev))
         w, n = weak(run)
         self.assertEqual(w[3], 10)
         self.assertEqual(w[1] + w[2] + w[4], 0)
 
 
-class NamedByAKnownCut(unittest.TestCase):
-    """`KNOWN_CUTS`: on an image that moves the fuel factor the strongest
-    slot is not 2 (`79`: 1 the strongest), and the owner's cut of one
-    injector names the run instead."""
+class NamedByTheMark(unittest.TestCase):
+    """The camshaft's mark: the stroke whose frames come late is cylinder
+    4's, whichever cylinder is strong."""
+
+    #: about `85`'s warm stop, in rpm of step: 1 +8 %, 2 -11 % -- the
+    #: largest raw step is 3's, which the old rule called 2
+    D = {1: 2.8, 3: 0.5, 4: 0.6, 2: -3.9}
+
+    def data(self, late):
+        steps = Deviation.steps(None, self.D)
+        level, rpm = 800.0, []
+        for k in range(2400):
+            level = 800.0 if k % 4 == 3 else level + steps[k % 4]
+            rpm.append(level)
+        frames = stream(rpm)
+        if late is not None:
+            frames = marked(frames, late)
+        return {"e": frames, "fuel": [], "oil": [], "ac": [],
+                "file": "99_x_z1.txt"}
+
+    def test_the_late_stroke_names_four_and_the_rest_follow(self):
+        # the stream's first change brings the second stroke's speed,
+        # cylinder 1's: the change that brings 4's is the third of four
+        run, = cylscan.idle_runs(self.data(late=2))
+        self.assertTrue(run.named)
+        self.assertGreater(run.margin, 0.5)
+        got = deviation(run)
+        for c in FIRING_ORDER:
+            self.assertAlmostEqual(got[c], 100.0 * self.D[c] / STROKE_RPM,
+                                   delta=0.5)
+
+    def test_the_names_move_with_the_late_stroke_not_the_strong_one(self):
+        # the same engine, the mark one stroke on: every name moves one
+        # stroke on with it
+        base, = cylscan.idle_runs(self.data(late=2))
+        run, = cylscan.idle_runs(self.data(late=3))
+        self.assertTrue(run.named)
+        self.assertEqual((run.slot2 - base.slot2) % 4, 1)
+
+    def test_no_late_stroke_is_no_name(self):
+        run, = cylscan.idle_runs(self.data(late=None))
+        self.assertFalse(run.named)
+        self.assertLess(run.margin, cylscan.NAMED_MS)
+
+
+class KnownCut(unittest.TestCase):
+    """`KNOWN_CUTS`: the owner's cuts of injector 4 on the images that
+    move the fuel factor -- a record the mark is held to."""
 
     def run_with_cut(self, d, cut_cyl, strokes=6000, cut_from=5000, cut_len=600):
         steps = Deviation.steps(None, d)
@@ -198,37 +224,23 @@ class NamedByAKnownCut(unittest.TestCase):
             if k % 4 == 3:
                 level = 800.0
             ev.append((k * 30.0 / 800.0, level, k))
-        return Run(ev), cut_from * 30.0 / 800.0, (cut_from + cut_len) * 30.0 / 800.0
+        return named(Run(ev))
 
-    def test_the_cut_names_a_run_whose_strongest_slot_is_not_two(self):
-        # 1 the strongest, 2 the weakest: the rule would call 1 "2"
+    def test_the_dead_slot_is_the_cut_cylinder_and_stays_out_of_the_figures(self):
+        # 1 the strongest, 2 the weakest
         d = {1: 3.0, 3: -1.0, 4: 1.0, 2: -3.0}
-        run, t0, t1 = self.run_with_cut(d, 4)
-        self.assertTrue(run.name_by_cut(t0 + 2.0, t1 - 2.0, 4))
-        self.assertTrue(run.by_cut and run.named)
+        run = self.run_with_cut(d, 4)
         self.assertEqual(cylscan.cut_cylinder(run), 4)
         got = deviation(run, 1, int(4900))
         self.assertEqual(max(got, key=got.get), 1)
         self.assertEqual(min(got, key=got.get), 2)
         self.assertAlmostEqual(got[1], 100.0 * 3.0 / STROKE_RPM, delta=0.5)
 
-    def test_an_interval_outside_the_run_names_nothing(self):
-        d = {1: 3.0, 3: -1.0, 4: 1.0, 2: -3.0}
-        run, t0, t1 = self.run_with_cut(d, 4)
-        slot2 = run.slot2
-        self.assertFalse(run.name_by_cut(t1 + 1000.0, t1 + 1010.0, 4))
-        self.assertEqual(run.slot2, slot2)
-        self.assertFalse(run.by_cut)
-
-    def test_no_dead_slot_names_nothing(self):
-        d = {1: 3.0, 3: -1.0, 4: 1.0, 2: -3.0}
-        run, t0, t1 = self.run_with_cut(d, 4)
-        self.assertFalse(run.name_by_cut(10.0, 40.0, 4))
-
-    def test_79s_cut_of_four_names_its_warm_stop(self):
+    def test_79s_cut_of_four_is_four_by_the_mark(self):
         data = cylscan.read(os.path.join(FIXTURES, "79_fuel134_z1.txt"))
         run = max(cylscan.idle_runs(data), key=lambda r: r.T[-1] - r.T[0])
-        self.assertTrue(run.by_cut)
+        self.assertTrue(run.named)
+        self.assertEqual(run.known_cut, 4)
         self.assertEqual(cylscan.cut_cylinder(run), 4)
         got = deviation(run)
         # 1 the strongest, as the factor on 1, 3 and 4 against 2 predicts
@@ -250,88 +262,6 @@ class NamedByAKnownCut(unittest.TestCase):
         under = [m for m in range(29)
                  if deviation(run, *run.span(t0 + 60.0 * m, t0 + 60.0 * m + 60.0))[2] < -10.0]
         self.assertEqual(under, list(range(21, 29)))
-
-
-class NamedByBlock202OrNotAtAll(unittest.TestCase):
-    """The audit's A011.1: on an image that moves the fuel factor the
-    strongest slot is whichever cylinder the image and the wheel make it,
-    so a run is named by a cut, by 202's stroke, or not at all."""
-
-    #: about `85`'s warm stop, in rpm of step: 1 +8 %, 2 -11 %
-    D = {1: 2.8, 3: 0.5, 4: 0.6, 2: -3.9}
-
-    def stop(self):
-        return pattern_run(Deviation.steps(None, self.D))
-
-    def test_the_rule_ends_with_75(self):
-        self.assertFalse(cylscan.rule_void("75_idle860_z1.txt"))
-        self.assertTrue(cylscan.rule_void("76_fuel3_z1.txt"))
-        self.assertTrue(cylscan.rule_void("86_next_z1.txt"))
-        self.assertTrue(cylscan.rule_void("123_later_z1.txt"))
-        self.assertFalse(cylscan.rule_void(None))
-        self.assertFalse(cylscan.rule_void("idle_z1.txt"))
-
-    def test_the_rule_would_put_2s_name_on_3(self):
-        # as on `85`'s first 25 minutes: 3's raw step is the largest
-        run = self.stop()
-        self.assertTrue(run.named)
-        self.assertEqual(run.slot2, 2)             # 3's slot of 2, 1, 3, 4
-        self.assertLess(deviation(run)[3], -8.0)   # 2's deficit, called 3's
-        run.rule_void = True
-        self.assertFalse(run.named)
-
-    def test_one_stroke_names_the_run_whichever_cylinder_is_strong(self):
-        for i in (400, 401, 402, 403):
-            run = self.stop()
-            run.rule_void = True
-            self.assertTrue(run.name_by_stroke(run.T[i] + 0.004,
-                                               (2, 1, 3, 4)[i % 4]))
-            self.assertTrue(run.by_202 and run.named)
-            self.assertEqual(run.slot2, 0)
-            got = deviation(run)
-            for c in FIRING_ORDER:
-                self.assertAlmostEqual(got[c], 100.0 * self.D[c] / STROKE_RPM,
-                                       delta=0.4)
-
-    def test_a_stroke_outside_the_run_names_nothing(self):
-        run = self.stop()
-        run.rule_void = True
-        self.assertFalse(run.name_by_stroke(run.T[-1] + 60.0, 2))
-        self.assertFalse(run.by_202 or run.named)
-
-    def test_a_cut_keeps_its_names(self):
-        run = self.stop()
-        run.by_cut = True
-        slot2 = run.slot2
-        self.assertFalse(run.name_by_stroke(run.T[400], 4))
-        self.assertEqual(run.slot2, slot2)
-
-    def test_the_registry_names_the_run_that_holds_its_stroke(self):
-        steps = Deviation.steps(None, self.D)
-        level, rpm = 800.0, []
-        for k in range(2400):
-            level = 800.0 if k % 4 == 3 else level + steps[k % 4]
-            rpm.append(level)
-        data = {"e": stream(rpm), "fuel": [], "oil": [], "ac": []}
-        runs = cylscan.idle_runs(dict(data, file="75_x_z1.txt"))
-        self.assertTrue(len(runs) == 1 and runs[0].named)       # the rule
-        name = "86_x_z1.txt"
-        runs = cylscan.idle_runs(dict(data, file=name))
-        self.assertFalse(runs[0].named)                         # no guess
-        t = runs[0].T[300]
-        for c in FIRING_ORDER:
-            cylscan.NAMED_202[name] = (t, c, -0.5, -0.2, "x.csv")
-            try:
-                run = cylscan.idle_runs(dict(data, file=name))[0]
-            finally:
-                del cylscan.NAMED_202[name]
-            self.assertTrue(run.by_202 and run.named)
-            self.assertEqual(run.cyl(300), c)
-        cylscan.NAMED_202[name] = (t + 600.0, 2, -0.5, -0.2, "x.csv")
-        try:
-            self.assertFalse(cylscan.idle_runs(dict(data, file=name))[0].named)
-        finally:
-            del cylscan.NAMED_202[name]
 
 
 class Corpus(unittest.TestCase):

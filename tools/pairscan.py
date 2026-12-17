@@ -181,14 +181,15 @@ def rates(data, run=None, skip=0.0, seconds=None, before_cut=False):
 def rates_by_cut(data, run=None, skip=0.0):
     """`rates(before_cut=True)` for a stop the wheel cannot read (no clean
     overrun before it: `80`, whose last one was an hour of queue earlier)
-    but that the owner's own injector cut names (`cylscan.KNOWN_CUTS`): the
-    pairs taken from the cut's names over the same interval, up to
+    but that holds the owner's own injector cut (`cylscan.KNOWN_CUTS`): the
+    pairs taken from the run's names over the same interval, up to
     `CUT_CLEAR_S` before the cut. On `79`, where both read, the two agree
     to the stroke. {"1/4": x, "2/3": y}; no `settled`, there is no tracker
-    to vary. Raises `Unreadable` where the stop holds no named cut."""
+    to vary. Raises `Unreadable` where the stop holds no such cut."""
     r = run if run is not None else longest_stop(data)
     require(r is not None, "no standing idle")
-    require(r.by_cut and any(r.cut), "the stop is not named by a cut")
+    require(r.known_cut and r.named and any(r.cut),
+            "the stop holds no known cut")
     first = r.T[r.cut.index(True)] - CUT_CLEAR_S
     seconds = (first - (r.T[1] + skip)) // 30 * 30
     x, y, lo, hi = interval(r, skip, seconds)

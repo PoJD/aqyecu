@@ -49,35 +49,30 @@ class Synthetic(unittest.TestCase):
         run = cylscan.Run.__new__(cylscan.Run)
         for slot in range(4):
             run.slot2 = cammark.slot2_of(slot)
-            self.assertEqual(run.cyl(slot), cammark.MARK_CYLINDER)
+            self.assertEqual(run.cyl(slot), cylscan.MARK_CYLINDER)
 
 
 class OnTheCaptures(unittest.TestCase):
-    def runs(self, name):
-        data = cylscan.read(os.path.join(FIX, name))
-        return [(run, cammark.mark(cammark.spans(data, run)))
-                for run in cylscan.idle_runs(data)]
-
-    def test_20_the_rule_and_the_mark_agree(self):
-        (run, (slot, margin, _)), = self.runs("20_postfix_final_z1.txt")
+    def test_20_is_named_with_two_the_strongest(self):
+        """The original image: the mark's cylinder 2 is the strongest
+        stroke, the rule every capture through `75` was named by."""
+        data = cylscan.read(os.path.join(FIX, "20_postfix_final_z1.txt"))
+        run, = cylscan.idle_runs(data)
         self.assertTrue(run.named)
-        self.assertEqual(cammark.slot2_of(slot), run.slot2)
-        self.assertGreater(margin, 0.7)
+        self.assertGreater(run.margin, 0.7)
+        d = cylscan.deviation(run)
+        self.assertEqual(max(d, key=d.get), 2)
 
-    def test_87_block_202_and_the_mark_agree_and_every_stop_is_named(self):
-        """The stop 202 names holds the same cylinders by the mark, and the
-        four short stops no rule names (an image that moves the fuel
-        between cylinders) are named by it."""
-        runs = self.runs("87_wot3_z1.txt")
-        by_202 = [(r, m) for r, m in runs if r.by_202]
-        self.assertEqual(len(by_202), 1)
-        run, (slot, margin, _) = by_202[0]
-        self.assertEqual(cammark.slot2_of(slot), run.slot2)
-        self.assertGreater(margin, 0.7)
-        others = [m for r, m in runs if not r.by_202]
-        self.assertEqual(len(others), 4)
-        for slot, margin, _ in others:
-            self.assertGreaterEqual(margin, cammark.NAMED_MS)
+    def test_85_the_cut_of_four_is_four_by_the_mark(self):
+        """An image that feeds the cylinders differently: the slot that
+        goes dead when the owner pulls injector 4 is the mark's cylinder
+        4, and every standing run of the drive is named."""
+        path = os.path.join(FIX, "85_image_z1.txt")
+        self.assertEqual(cammark.report(path, out=open(os.devnull, "w")),
+                         (4, 4, 0))
+        data = cylscan.read(path)
+        run, = [r for r in cylscan.idle_runs(data) if r.known_cut]
+        self.assertEqual(cylscan.cut_cylinder(run), 4)
 
 
 if __name__ == "__main__":

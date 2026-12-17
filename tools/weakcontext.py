@@ -319,14 +319,8 @@ class Capture:
         #: VCDS and the governor on an unnamed stop too)
         self.all_runs = cylscan.idle_runs(self.data)
         self.runs = [r for r in self.all_runs if r.named]
-        #: the runs a VCDS log is set on the bus by. An offset needs no
-        #: names: through `75` it is the named runs, as every published
-        #: figure was read; after it (`cylscan.RULE_UNTIL`) only a cut or
-        #: a log of 202 names a run, and a capture with neither would
-        #: lose its logs whole, so there it is every run.
-        self.align_runs = (self.all_runs
-                           if cylscan.rule_void(os.path.basename(path))
-                           else self.runs)
+        #: the runs a VCDS log is set on the bus by
+        self.align_runs = self.runs
         self._moments = None
         self._grid = None
 

@@ -17,7 +17,6 @@ import fixturecache  # noqa: F401 -- before any canlog import; see its docstring
 import io
 import os
 import unittest
-from unittest import mock
 
 import cylscan
 import drivescan
@@ -56,22 +55,29 @@ def strokes(n=8400, weak3=4.0, wheel=cylscan.WHEEL_ALT):
 
 def stream(stroke_rpm_values, jitter=True):
     """0x280 samples (t, rpm, throttle, speed) on the frame grid: each
-    stroke's value shown from its end on, the pedal at rest at idle."""
+    stroke's value shown from its end on, the pedal at rest at idle --
+    and the camshaft's mark: after the frame that brings cylinder 4's
+    speed the next two come 0.6 and 0.9 ms late (`cylscan.mark`)."""
     edges, t = [], 0.0
     for r in stroke_rpm_values:
         t += 30.0 / r
         edges.append(t)
-    out, k, n = [], 0, 0
+    out, ks, k, n = [], [], 0, 0
     t = edges[0]
     while t < edges[-1]:
         while k + 1 < len(edges) and edges[k + 1] <= t:
             k += 1
         r = stroke_rpm_values[k]
-        out.append((t, r, 35 if r < 1000.0 else 80, 0))
+        out.append([t, r, 35 if r < 1000.0 else 80, 0])
+        ks.append(k)
         n += 1
         # the adapter stamps a frame 2 ms early or late now and then
         t += FRAME_S + (((n * 7) % 5 - 2) * 0.001 if jitter else 0.0)
-    return out
+    for i in range(1, len(out) - 2):
+        if ks[i] != ks[i - 1] and ORDER[ks[i] % 4] == 4 and out[i][1] < 1000.0:
+            out[i + 1][0] += 0.0006
+            out[i + 2][0] += 0.0009
+    return [tuple(x) for x in out]
 
 
 def slot_of_two(e, k, t0, t1):
@@ -150,48 +156,29 @@ class Reading(unittest.TestCase):
         self.assertGreater(sum(off[True]) / len(off[True]), 3.0)
         self.assertLess(sum(off[False]) / len(off[False]), -3.0)
 
-    def test_an_injector_cut_names_the_run_whatever_slot_is_strongest(self):
+    def test_the_mark_names_the_run_whatever_slot_is_strongest(self):
         # an image that feeds 1, 3 and 4: cylinder 1 the strongest at idle,
         # 2 the weakest; at the last idle injector 4 off for a while
-        def values(cut):
-            out = []
-            for k in range(8400):
-                base = profile(k)
-                c = ORDER[k % 4]
-                r = base * (1.0 + 0.5 * cylscan.WHEEL_ALT * WHEEL[c])
-                if base < 1000.0:
-                    r += {1: 4.0, 2: -4.0, 3: 0.0, 4: 0.0}[c] / 2.0
-                    if cut and c == 4 and 7600 <= k < 8000:
-                        r -= 15.0
-                out.append(round(r * 4.0) / 4.0)
-            return out
-
-        def strongest(d):
-            """The cylinder, by the drive's names, of the first idle's
-            largest steps."""
-            sums = {c: [0.0, 0] for c in (1, 2, 3, 4)}
-            for i in range(101, 1000):
-                if d.K[i] - d.K[i - 1] == 1:
-                    s = sums[d.cyl(i)]
-                    s[0] += d.R[i] - d.R[i - 1]
-                    s[1] += 1
-            return max(sums, key=lambda c: sums[c][0] / max(sums[c][1], 1))
-
-        ruled = Drive(self.data(values(False)))
-        self.assertIsNone(ruled.cut)
-        self.assertEqual(strongest(ruled), 2)      # the rule: one cylinder on
-        vals = values(True)
-        t = [0.0]
-        for r in vals:
-            t.append(t[-1] + 30.0 / r)
-        data = dict(self.data(vals), file="synthetic_cut.txt")
-        with mock.patch.dict(cylscan.KNOWN_CUTS,
-                             {"synthetic_cut.txt": ((t[7620], t[7980]), 4)}):
-            d = Drive(data)
-        self.assertIsNotNone(d.cut)
+        out = []
+        for k in range(8400):
+            base = profile(k)
+            c = ORDER[k % 4]
+            r = base * (1.0 + 0.5 * cylscan.WHEEL_ALT * WHEEL[c])
+            if base < 1000.0:
+                r += {1: 4.0, 2: -4.0, 3: 0.0, 4: 0.0}[c] / 2.0
+                if c == 4 and 7600 <= k < 8000:
+                    r -= 15.0
+            out.append(round(r * 4.0) / 4.0)
+        d = Drive(self.data(out))
         self.assertNotIn(None, d.SLOT2[100:-100])
-        # the whole run is named, the first idle too: its strongest is 1
-        self.assertEqual(strongest(d), 1)
+        # the first idle's largest steps are cylinder 1's by the names
+        sums = {c: [0.0, 0] for c in (1, 2, 3, 4)}
+        for i in range(101, 1000):
+            if d.K[i] - d.K[i - 1] == 1:
+                x = sums[d.cyl(i)]
+                x[0] += d.R[i] - d.R[i - 1]
+                x[1] += 1
+        self.assertEqual(max(sums, key=lambda c: sums[c][0] / max(sums[c][1], 1)), 1)
         # and the strokes that fall through the cut are 4's
         dead = [d.cyl(i) for i in range(1, len(d.K))
                 if d.K[i] - d.K[i - 1] == 1 and d.R[i] < 1000.0

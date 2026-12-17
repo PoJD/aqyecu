@@ -379,18 +379,14 @@ his phone. Check the platform and for a VCDS install; if unclear, ask once.
   deficit and weak strokes minute by minute against the others' — and
   `--vcds` with the session's 014 log, 014's rises by cylinder;
   reported to him and added to `open.md` S1, *Every stroke named*, and
-  S3, *What 014 counts, by cylinder*. **No injector cut is asked for to
-  name cylinders**: the strongest slot names them, and a cut ends a
-  swell of cylinder 3's. **On an image that moves the fuel factor
-  between cylinders** the strongest slot is not 2: there **two
-  minutes of VCDS 202 203 204 in the warm stop name them**
-  (`tools/name202.py`; *the maintainer*, 17/12: no reaching into the
-  engine for a diagnosis), and a cut of 4 (*the maintainer*, 15/12)
-  is asked for only where 202 names nothing. **`name202.py --bind`
-  comes before anything is read by cylinder**: its line goes into
-  `cylscan.NAMED_202`, and from capture `76` on a run with neither
-  that nor a cut has no names (`cylscan.RULE_UNTIL`; the audit's
-  A011.1) — never fall back on the strongest slot.
+  S3, *What 014 counts, by cylinder*. **The camshaft's mark names
+  the cylinders, and nothing else does** (*the maintainer*, 18/12:
+  `cylscan.mark()`; the ECU sends the frames after cylinder 4's
+  stroke late; `plan.md`, *The camshaft's mark names the
+  cylinders*): no injector cut, no VCDS 202 is asked for to name
+  them, on any image; a run the mark does not name has no names —
+  never fall back on the strongest slot. `cammark.py` on a capture
+  with a cut or 202 sets the mark against it, as a check.
 - **Then, every time, the cylinder figure** (*the maintainer*, 18/11):
   `tools/cylshare.py add` on the new capture only (`--event-en` /
   `--event-cs` when something was changed since the last capture),
@@ -486,8 +482,7 @@ python tools/replay.py --every 100 FILE
 python tools/idledips.py --roughness FILE
 python tools/afterpull.py FILE       # the warm idle after high revs
 python tools/cylscan.py --minutes FILE   # every stroke on its cylinder; --vcds LOG: 014 by cylinder (--offset S: a standing log, by its header)
-python tools/name202.py FILE LOG --base S [--bind]   # a VCDS log of 202 beside the capture names the stop's cylinders, no cut; --bind: the line for cylscan.NAMED_202
-python tools/cammark.py FILE...      # the camshaft's mark: cylinder 4's stroke from the timing of 0x280's frames, every standing run against its own name (a cut, 202, the rule); --windows N, --rounds [--shuffled]: the converter's shape
+python tools/cammark.py FILE...      # the camshaft's mark: cylinder 4's stroke from the timing of 0x280's frames, every standing run, and against a cut where the capture has one (`KNOWN_CUTS`); --windows N, --rounds [--shuffled]: the converter's shape
 python tools/cylshare.py add FILE --event-en ".." --event-cs ".."; render [--lang cs --out X]   # the cylinder figure, one capture at a time
 python tools/drivescan.py FILE          # the same through a whole drive: 3 less 2, 1 less 4 by speed and load; --weak, --vcds LOG, --count, --pulls
 python tools/swellscan.py --series --falls FILE   # cylinder 3's swell and the common part; --corr over many

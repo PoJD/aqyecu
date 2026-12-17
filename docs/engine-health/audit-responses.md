@@ -1211,6 +1211,18 @@ local object that nothing else saw. **Applied**:
   point held for the published history as well, not only for the
   next drive (`open.md`, *Naming the cylinder*).
 
+**Superseded 18/12/2026** (*the owner*: the camshaft's mark the only
+way to name): `RULE_UNTIL`, `NAMED_202`, `name202.py` and the cut as a
+name are gone. Every run is named by `cylscan.mark()` — the slot whose
+two frames after its change of speed come late is cylinder 4's —
+which agrees with the cut on `85` (`test_cammark`,
+`test_85_the_cut_of_four_is_four_by_the_mark`) and with every cut and
+every 202 log of the corpus, and looks at no cylinder's strength: the
+finding's point (no name from the expected pattern, none lost on the
+way to the scoring code) holds, by another route. `drivescan.py` and
+`weakcontext.py` follow it (`open.md`, *Naming the cylinder*;
+`plan.md` Part 2, *The camshaft's mark names the cylinders*).
+
 ### A011.2 — The forecast uses the wrong part of the spark table: **accepted; the second map's weight measured**
 
 **Checked**: the map's load axis is type 166, the address of `A6`.

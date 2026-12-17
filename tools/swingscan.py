@@ -58,9 +58,9 @@ rate -- **an association within a stop, not the result of a change**
 (A006.1). On a capture with a cut it reads to the padded cut mask
 (A005.2's scope), on any other every named run whole.
 
-A capture listed in `cylscan.KNOWN_CUTS` is read on the run its cut names
-alone; any other on every named run (`cylscan.py`'s rule, sound only on
-the factory's fuel factor). Its logs are `weakcontext.SESSIONS`' and
+A capture listed in `cylscan.KNOWN_CUTS` is read on the run that holds
+its cut alone; any other on every named run (`cylscan.py`, the
+camshaft's mark). Its logs are `weakcontext.SESSIONS`' and
 `EXTRA_SESSIONS`'. Standard library only.
 """
 
@@ -277,7 +277,7 @@ def capture_series(nn):
         return None
     cap = wc.Capture(fs[0])
     cut = os.path.basename(fs[0]) in cylscan.KNOWN_CUTS
-    runs = [r for r in cap.runs if getattr(r, "by_cut", False)] if cut \
+    runs = [r for r in cap.runs if getattr(r, "known_cut", None)] if cut \
         else cap.runs
     logs = wc.SESSIONS.get(nn, ()) + EXTRA_SESSIONS.get(nn, ())
     dets = []
@@ -463,7 +463,7 @@ def cmd_command(nns, min_seconds=0.0):
             continue
         cap, runs, dets = got
         for run in runs:
-            stop = run.T[run.cut.index(True)] if getattr(run, "by_cut", False) \
+            stop = run.T[run.cut.index(True)] if getattr(run, "known_cut", None) \
                 and True in run.cut else run.T[-1]
             if stop - run.T[0] < min_seconds:
                 continue

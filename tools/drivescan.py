@@ -19,22 +19,12 @@ reason cylscan.py gives for itself.
    `TIMING_MAX_RPM` and that parity above it. The integral carries the
    count; the parity only has to keep it from drifting by one. Every named
    standing idle of a capture then finds cylinder 2 on the same slot
-   (`--count`). **An engine run that holds one of the owner's injector
-   cuts (`cylscan.KNOWN_CUTS`) is named by the cut instead**, from its
-   first stroke to its last: the dead slot is the cut cylinder's. On an
-   image that moves the fuel factor between cylinders 2 is not the
-   strongest cylinder (`79`-`82`: 1 is), **so from `76` on
-   (`cylscan.RULE_UNTIL`) only the cut's engine run is named and a drive
-   with no cut has no names here** (the audit's A011.1) -- **unless
-   block 202 named its warm stop** (`cylscan.NAMED_202`): the stroke
-   `name202.py --bind` registered names its whole engine run in this
-   count too, as a cut would, and a cut wins where both exist.
-   As it read before that: The rule here takes the largest
-   raw step, the wheel's alternation in it, and that was still 2's on
-   `79`, `80` and `81` -- the cut's names and the rule's are the same
-   there -- but on `82`, with 2 at -14 %, no slot stood
-   `cylscan.NAME_MARGIN_RPM` clear and the drive had no names at all
-   until the cut gave them (16/12/2026).
+   (`--count`). **The names are the camshaft's mark's** (`cylscan.mark`,
+   18/12/2026): each standing idle of `NAME_IDLE_S` is named on this
+   count's own strokes by the stroke whose frames come late, cylinder
+   4's, and an engine run is named where its idles agree. Until then a
+   run was named by its idles' strongest slot being cylinder 2, by an
+   injector cut or by VCDS block 202; `git log` keeps those.
 
 2. **Only two differences are free of the wheel.** On the overrun, where
    nothing burns, the alternation is `cylscan.WHEEL_ALT` up to about
@@ -67,7 +57,7 @@ default     3 less 2 and 1 less 4 by engine speed and load (b7), warm, in
             cylinder of the weakest stroke before it, beside the same pick
             in windows `CONTROL_S` before and after -- the most uneven
             cylinder wins that pick by chance, so only the excess counts.
-``--count`` the check of 1: the slot the strongest cylinder has at each
+``--count`` the check of 1: the slot cylinder 2 has by the mark at each
             named standing idle through the capture.
 ``--cylinders`` each cylinder by itself, band by band in finer steps of
             load: its level against the four's mean (below `LEVEL_MAX_RPM`,
@@ -129,13 +119,9 @@ STALL_RPM = 300.0
 #: from stop to stop in 38 of 38 drives up to about 2,850 rpm on the timing
 #: alone and slipped in 16 of 28 above 3,000.
 UNAIDED_MAX_RPM = 2850.0
-#: A standing idle names the cylinders if it is this long and its strongest
-#: slot stands cylscan.NAME_MARGIN_RPM clear.
+#: A standing idle names the cylinders if it is this long and the mark's
+#: late stroke stands cylscan.NAMED_MS clear.
 NAME_IDLE_S = 30.0
-#: The stroke `cylscan.NAMED_202` registers is one of cylscan's own; this
-#: count finds it by its time, and takes nothing further from it than a
-#: quarter of the shortest stroke an idle has (37 ms at 800 rpm).
-NAMED_STROKE_S = 0.009
 #: Strokes are read in windows of this many; a window needs this many of
 #: them seen (above 2,820 rpm not every stroke reaches the bus) and this
 #: many of each cylinder.
@@ -366,11 +352,12 @@ class Drive:
     """One capture, every stroke on its index: K, T, R (rpm), and for each
     the bus beside it -- B7, THR, V (km/h), CUT (the fuel counter standing),
     OIL -- and SLOT2, the slot (index mod 4) of cylinder 2 where the
-    stretch is named, else None; `cut`, (segment, the slot of 2) where
-    an injector cut named a run, else None."""
+    stretch is named, else None."""
 
     def __init__(self, data, parity=True):
         e = data["e"]
+        self._e = e
+        self._ts = cylscan.frame_ms(data)
         k, seg = track_drive(e)
         self.idle_spans = _idle_spans(data)
         self.sign = None
@@ -404,87 +391,25 @@ class Drive:
             self.CUT.append(bool(fuel) and fuel[hi][1] == fuel[lo][1])
             self.OIL.append(cylscan._at(data["oil"], t))
         self.idles = self._name()
-        self.cut = self._name_by_cut(data)
-        if cylscan.rule_void(data.get("file")):
-            # an image that moves the fuel factor: the strongest slot names
-            # nothing (`cylscan.RULE_UNTIL`, the audit's A011.1), so only
-            # the engine run that a cut names, or block 202 where there
-            # is no cut (`cylscan.NAMED_202`), keeps its names; a drive
-            # with neither reads unnamed here.
-            named = [self.cut] if self.cut else self._name_by_202(data)
-            segs = {x[0] for x in named}
-            self.SLOT2 = [x if s in segs else None
-                          for s, x in zip(self.SEG, self.SLOT2)]
-            self.idles = [x for x in self.idles if x[4] in segs]
-
-    def _name_by_cut(self, data):
-        """The owner's injector cut names the engine run that holds it
-        (`cylscan.KNOWN_CUTS`), whatever its idles' strongest slot says:
-        the slot whose strokes do nothing through the cut is the cut
-        cylinder's. (segment, the slot of 2), or None."""
-        known = cylscan.KNOWN_CUTS.get(data.get("file"))
-        if not known:
-            return None
-        (t0, t1), cyl = known
-        a, b = bisect.bisect_left(self.T, t0), bisect.bisect_left(self.T, t1)
-        if b - a < 4 * cylscan.CUT_SLOT_STROKES or self.SEG[a] != self.SEG[b - 1]:
-            return None
-        sums, cnt = [0.0] * 4, [0] * 4
-        for i in range(a + 1, b):
-            if self.K[i] - self.K[i - 1] == 1:
-                sums[self.K[i] % 4] += self.R[i] - self.R[i - 1]
-                cnt[self.K[i] % 4] += 1
-        if min(cnt) < cylscan.CUT_SLOT_STROKES // 2:
-            return None
-        means = [x / c for x, c in zip(sums, cnt)]
-        dead = min(range(4), key=lambda q: means[q])
-        if means[dead] > cylscan.CUT_STEP_RPM:
-            return None
-        slot2 = (dead - (2, 1, 3, 4).index(cyl)) % 4
-        seg = self.SEG[a]
-        self.SLOT2 = [slot2 if s == seg else x
-                      for s, x in zip(self.SEG, self.SLOT2)]
-        return seg, slot2
-
-    def _name_by_202(self, data):
-        """Block 202's names for each engine run that holds a stroke
-        `name202.py --bind` registered (`cylscan.NAMED_202`, one entry or
-        several): that stroke is its cylinder's, and the count carries the
-        names from the run's first stroke to its last, as a cut's are.
-        [(segment, the slot of 2)] -- a stroke must be one of this count's
-        own, and a run two entries name apart is named by neither."""
-        if not self.T:
-            return []
-        found = {}
-        for known in cylscan.named_202(data.get("file")):
-            t, cyl = known[0], known[1]
-            i = bisect.bisect_left(self.T, t)
-            j = min((q for q in (i - 1, i) if 0 <= q < len(self.T)),
-                    key=lambda q: abs(self.T[q] - t))
-            if abs(self.T[j] - t) > NAMED_STROKE_S:
-                continue
-            found.setdefault(self.SEG[j], set()).add(
-                (self.K[j] - (2, 1, 3, 4).index(cyl)) % 4)
-        named = [(seg, slots.pop()) for seg, slots in found.items()
-                 if len(slots) == 1]
-        for seg, slot2 in named:
-            self.SLOT2 = [slot2 if s == seg else x
-                          for s, x in zip(self.SEG, self.SLOT2)]
-        return named
 
     def _idle_slot(self, t0, t1, K, T, R):
-        """(slot of the strongest cylinder, its margin) over one idle."""
+        """(slot of cylinder 2, the mark's margin in ms) over one idle:
+        the camshaft's mark on this count's own strokes
+        (`cylscan.mark`)."""
         a, b = bisect.bisect_left(T, t0 + 2.0), bisect.bisect_left(T, t1 - 1.0)
-        sums, cnt = [0.0] * 4, [0] * 4
+        strokes = []
         for i in range(a + 1, b):
-            if K[i] - K[i - 1] == 1:
-                sums[K[i] % 4] += R[i] - R[i - 1]
-                cnt[K[i] % 4] += 1
-        if min(cnt) < 100:
+            if K[i] - K[i - 1] != 1:
+                continue
+            # only a stroke whose first frame brought a new speed: the
+            # mark is measured from that frame
+            j = bisect.bisect_left(self._ts, T[i] * 1000.0 - 0.5)
+            if 0 < j < len(self._e) and self._e[j][1] != self._e[j - 1][1]:
+                strokes.append((K[i], T[i]))
+        late, margin, _ = cylscan.mark(cylscan.spans(self._ts, strokes))
+        if late is None:
             return None, 0.0
-        means = [x / c for x, c in zip(sums, cnt)]
-        order = sorted(range(4), key=lambda q: means[q])
-        return order[-1], means[order[-1]] - means[order[-2]]
+        return cylscan.slot2_of(late), margin
 
     def _sign_from_idle(self, e, k, seg):
         """The parity's sign from the first named idle, where no window
@@ -501,7 +426,7 @@ class Drive:
             if not T or t1 > T[-1]:
                 break
             slot, margin = self._idle_slot(t0, t1, K, T, R)
-            if slot is not None and margin >= cylscan.NAME_MARGIN_RPM:
+            if slot is not None and margin >= cylscan.NAMED_MS:
                 return 1 if slot % 2 == 0 else -1
         return None
 
@@ -515,7 +440,7 @@ class Drive:
             if b - a < 400 or self.SEG[a] != self.SEG[b - 1]:
                 continue
             slot, margin = self._idle_slot(t0, t1, self.K, self.T, self.R)
-            if slot is not None and margin >= cylscan.NAME_MARGIN_RPM:
+            if slot is not None and margin >= cylscan.NAMED_MS:
                 idles.append((t0, t1, slot, margin, self.SEG[a]))
         by_seg = {}
         for x in idles:
@@ -1054,7 +979,7 @@ def main(argv=None):
     ap.add_argument("--vcds", metavar="LOG",
                     help="a VCDS log with group 014 taken beside the (one) capture")
     ap.add_argument("--count", action="store_true",
-                    help="the slot of the strongest cylinder at every idle")
+                    help="the slot of cylinder 2, by the mark, at every idle")
     ap.add_argument("--pulls", action="store_true",
                     help="full throttle: acceleration against b7")
     ap.add_argument("--cylinders", action="store_true",

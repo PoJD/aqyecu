@@ -73,7 +73,7 @@ class Fuel134(unittest.TestCase):
 
     def test_the_wheels_pairs_agree_with_the_cuts_names(self):
         run = pairscan.longest_stop(self.data)
-        self.assertTrue(run.by_cut)
+        self.assertEqual(run.known_cut, 4)
         x, y, lo, hi = pairscan.interval(run, 0.0, 1710.0)
         a, b, e, _ = pairscan.coast_events(self.data, x, y)
         signs = pairscan.phase_signs(run, e, b, x, y, lo, hi,
@@ -102,7 +102,7 @@ class Fuel134b(unittest.TestCase):
             pairscan.rates(self.data, before_cut=True)
 
     def test_the_pairs_by_the_cuts_names(self):
-        self.assertTrue(pairscan.longest_stop(self.data).by_cut)
+        self.assertEqual(pairscan.longest_stop(self.data).known_cut, 4)
         r = pairscan.rates_by_cut(self.data)
         self.assertAlmostEqual(r["1/4"], 1.82, delta=0.01)
         self.assertAlmostEqual(r["2/3"], 4.92, delta=0.01)
@@ -138,43 +138,36 @@ class Scatter(unittest.TestCase):
                       "   3.53", out.getvalue())
 
 
-class Unnamed(unittest.TestCase):
+class NamedByTheMark(unittest.TestCase):
     """`77`: an image that moves the fuel factor, with neither a cut nor
-    a log of 202 — nothing in it is named (`cylscan.RULE_UNTIL`; until
-    the audit's A011.1 the short stops around its 25-minute warm stop
-    were, by the strongest slot), and it is read for what needs no
-    names."""
+    a log of 202. From the audit's A011.1 to 18/12/2026 nothing in it was
+    named; the camshaft's mark names every stop of it (`cylscan.mark`),
+    the 25-minute warm stop with them."""
 
     @classmethod
     def setUpClass(cls):
         cls.named = swellscan.Capture(_path("77_fuel13_z1.txt"))
         cls.all = swellscan.Capture(_path("77_fuel13_z1.txt"), unnamed=True)
 
-    def test_nothing_is_named_and_the_long_stop_is_kept_when_asked(self):
-        longest = max(r.T[-1] - r.T[0] for r in self.all.runs)
-        self.assertGreater(longest, 1400.0)
-        self.assertFalse(any(r.named for r in self.all.runs))
-        self.assertEqual(len(self.named.runs), 0)
+    def test_every_stop_is_named_the_long_one_too(self):
+        longest = max(self.all.runs, key=lambda r: r.T[-1] - r.T[0])
+        self.assertGreater(longest.T[-1] - longest.T[0], 1400.0)
+        self.assertTrue(all(r.named for r in self.all.runs))
+        self.assertGreater(longest.margin, 0.6)
+        self.assertEqual(len(self.named.runs), len(self.all.runs))
 
-    def test_no_figure_by_name_is_read(self):
+    def test_the_figures_by_name_are_read(self):
         f = swellscan.floors(swellscan.floor_rows(swellscan.stops(self.all)))
         self.assertGreater(f["minutes"], 20.0)
-        self.assertEqual(f["named_minutes"], 0.0)
-        self.assertIsNone(
-            swellscan.floors(swellscan.floor_rows(swellscan.stops(self.named))))
-        for k in ("d1", "d3", "d4", "d2", "floor_share", "weak3"):
-            self.assertTrue(math.isnan(f[k]), msg=k)
-        self.assertFalse(math.isnan(f["weak_all"]))
-        self.assertFalse(math.isnan(f["grade"]))
-
-    def test_changecheck_writes_no_figure_by_name(self):
-        # changecheck.NAMED_SHARE: 3.5 named minutes of 28 would read the
-        # short stops around the long one as the drive's
+        self.assertEqual(f["named_minutes"], f["minutes"])
+        for k in ("d1", "d3", "d4", "d2", "floor_share", "weak3",
+                  "weak_all", "grade"):
+            self.assertFalse(math.isnan(f[k]), msg=k)
         out = changecheck.idle_part(self.all)
         self.assertGreater(out["idle_min"], 20.0)
-        self.assertIn("weak_all", out)
-        for k in changecheck.BY_NAME:
-            self.assertNotIn(k, out)
+        for k in ("d1", "d3", "d4", "d2", "weak3"):
+            self.assertIn(k, out)
+
 
 
 if __name__ == "__main__":

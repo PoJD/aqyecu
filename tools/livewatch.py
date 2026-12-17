@@ -21,11 +21,12 @@ zero:
   line: the events in the last minute of settled idle, the stop's total, and
   MisfAvg (events per minute of settled idle).
 * **Each cylinder's share** -- `idledips.cylinder_blocks()`, the converter's
-  0x605 line for line: the last finished block of the stop (512 strokes,
-  about 19 s at a warm idle), each cylinder's share of a stroke against the
-  four's mean in per cent, the weakest, and whether the strongest slot named
-  them. Once a line, not once a block (*the owner*, 26/11/2026: so the driver
-  knows whether cylinder 3's swell is on as the MFD would have shown it).
+  0x605 line for line over the stop: its last figure (a running mean of up
+  to 512 strokes, about 19 s at a warm idle), each cylinder's share of a
+  stroke against the four's mean in per cent, the weakest, all named by
+  the camshaft's mark (no figure without a name). Once a line, not once a
+  figure (*the owner*, 26/11/2026: so the driver knows whether cylinder
+  3's swell is on as the MFD would have shown it).
 
 ⚠ **These are the oracle's numbers over one stop, not the converter's over a
 trip.** The converter clears its grade at a start, not at a stop, so a
@@ -161,11 +162,11 @@ def fmt(s, clock):
 def fmt_cyl(cyl):
     """The cylinder part of the line: 0x605 as the display would show it."""
     if cyl is None:
-        return "  | cylinders: no block yet"
+        return "  | cylinders: no figure yet"
     shares = " ".join(f"{i + 1}:{v:+.1f}%" for i, v in enumerate(cyl["share_pct"]))
     return (f"  | cylinders {shares}, weakest {cyl['weak']}"
             f"{'' if cyl['named'] else ' (not named)'}"
-            f", block {cyl['blocks']} {cyl['age_s']:.0f} s ago")
+            f", figure {cyl['blocks']} {cyl['age_s']:.0f} s ago")
 
 
 def once(path, window_s=WINDOW_S):

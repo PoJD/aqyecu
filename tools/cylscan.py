@@ -51,22 +51,23 @@ default     every standing idle run (warm ones, or ``--all``): each
             idle, the same steps by cylinder -- which cylinders read high,
             and that nothing else is left where nothing burns.
 
-How a cylinder gets its name: a run that holds one of the owner's own
-injector cuts listed in `KNOWN_CUTS` is named by it -- the dead slot is the
-cylinder pulled. With no such cut, **the strongest slot
-is cylinder 2** -- true at every injector cut in the corpus (`31`, `41`,
-`43`, `44`, `46`) -- and the firing order 1-3-4-2 names the rest. A run
-whose strongest slot does not stand `NAME_MARGIN_RPM` clear over its whole
-length is named from its minute-long windows when every window that stands
-clear agrees (`NAME_WINDOW_STROKES`: a stop whose first minutes after the
-pulls name it, then an even floor), and is otherwise reported unnamed.
-**That rule ends with capture `75`**: from `76` on the ECU carries an
-image that moves the fuel factor between cylinders, the strongest slot
-is whichever cylinder the image feeds, and a run is named only by a cut
-(`KNOWN_CUTS`) or by VCDS block 202 (`NAMED_202`, `name202.py --bind`) --
-any other run of such a capture is unnamed, never guessed (`RULE_UNTIL`;
-the audit's A011.1: `85`'s first 25 minutes read 2 at -10.8 % by the cut
-and 3 at -10.8 % by the rule, the pairs' totals the same either way).
+How a cylinder gets its name: **by the camshaft's mark, and by nothing
+else** (the owner, 18/12/2026). The ECU sends 0x280 about every 10 ms,
+and once in 720 degrees of crank it sends late: from the frame that
+brings cylinder 4's speed to the second frame after it is 20.1 ms, in
+the other three strokes 19.2 (`spans`, `mark`; canfuel's
+docs/firmware/can-decoding.md, *The camshaft's mark*). The stroke whose
+mean span is the longest is cylinder 4's and the firing order 1-3-4-2
+names the rest; a run is named when it stands `NAMED_MS` over the next.
+Nothing in it looks at which cylinder is strong, so it holds on an image
+that feeds the cylinders differently. Found 17/12/2026 and held on
+every standing run of every capture then in the corpus (358 of `09` to
+`87`): against the five injector cuts of `79`-`85` (`KNOWN_CUTS`, which
+is kept as the record of where a cut is and a check, `cammark.py`),
+against VCDS block 202 on `86` and `87`, and against the rule it
+replaces -- "the strongest slot is cylinder 2", true on every image up
+to `75` and on none after. That rule, the cuts as names and 202's
+names (`name202.py`) are gone; `git log` keeps them.
 
     python cylscan.py FILE [FILE ...]
     python cylscan.py --minutes FILE
@@ -112,27 +113,28 @@ GATE_SPEED_MMH = 100
 #: A run shorter than this is not read; a frame gap longer than this ends it.
 MIN_RUN_S = 30.0
 MAX_GAP_S = 0.1
-#: The strongest slot has to stand this far above the next for a name.
-NAME_MARGIN_RPM = 1.5
-#: A run whose whole length does not name it is read in windows of this many
-#: strokes (about a minute at idle); where every window that stands
-#: `NAME_WINDOW_MARGIN_RPM` clear gives the same slot, that slot names the
-#: whole run -- the count is phase-locked, so a slot stays its cylinder
-#: through a run. The window's margin is above the wheel's own alternation
-#: (`WHEEL_ALT` x idle, about 1.7 rpm), which on an even floor makes 2's or
-#: 3's slot the strongest by itself. A decision (1/12/2026, `58`): 3's weak
-#: first minutes after the pulls name the stop, and the even floor after
-#: them would otherwise unname the whole of it.
-NAME_WINDOW_STROKES = 1600
-NAME_WINDOW_MARGIN_RPM = 2.0
-#: The owner's own injector cuts on images that move the fuel factor
-#: between cylinders, where the strongest slot is not 2 (CLAUDE.md, *Sessions
-#: at the car*; `docs/engine-health/plan.md`, *`fuel134`*): the capture's
-#: file name -> ((from, to) in capture seconds inside the cut, the cylinder
-#: pulled). A run that holds the interval is named by its dead slot, for the
-#: whole run (the count is phase-locked); other runs of the capture keep the
-#: rule. `79`, `80`, `81`: injector 4's connector off at the end of the warm stop, 15/12;
-#: `82`: the same, 16/12; `85`: the same, 17/12.
+#: The camshaft's mark. The stroke whose frames come late is the one
+#: opened by this cylinder's speed.
+MARK_CYLINDER = 4
+#: A span of this many ms or more holds a lost frame and is left out (two
+#: frames are about 20 ms; with one lost, about 30).
+LOST_MS = 25.0
+#: The late stroke has to stand this far over the next for a name (a
+#: decision: of 4,431 windows of 512 strokes 99.1 % stood this clear, all
+#: of them right; whole runs stand 0.60 to 1.14 ms clear).
+NAMED_MS = 0.30
+#: The frame that carried a stroke's change is looked for this close to
+#: the stroke's time (the adapter's clock is whole milliseconds).
+SAME_FRAME_MS = 0.6
+#: Fewer spans than this in any slot are not read.
+MIN_SPANS = 16
+#: The owner's own injector cuts on the images that move the fuel factor
+#: between cylinders (15-17/12/2026, when the strongest slot had stopped
+#: naming and the mark was not yet found): the capture's file name ->
+#: ((from, to) in capture seconds inside the cut, the cylinder pulled).
+#: **A record and a check, not a name**: the run that holds the interval
+#: carries the cylinder in `Run.known_cut`, for the tools that stop a
+#: reading at the cut, and `cammark.py` holds the mark's dead slot to it.
 KNOWN_CUTS = {
     "79_fuel134_z1.txt": ((4346.0, 4382.0), 4),
     # `80`: injector 4 off about 6,229.5-6,283.5 s, the end of the warm stop
@@ -145,45 +147,6 @@ KNOWN_CUTS = {
     # 25 minutes and the three minutes of 033 alone
     "85_image_z1.txt": ((3882.0, 3920.0), 4),
 }
-#: The last capture the strongest-slot rule names: `76` is the first on an
-#: image that moves the fuel factor between cylinders, and every capture
-#: since is on one. A later capture is read by the rule again only when it
-#: is listed in `RULE_AGAIN` (the car back on the original's mask, `05`).
-#: A capture is known by the number its file name opens with; a capture
-#: with no name (a test's own data) is read by the rule.
-RULE_UNTIL = 75
-RULE_AGAIN = frozenset()
-#: VCDS block 202's names (`tools/name202.py --bind` prints the entry; the
-#: audit's A011.1): the capture's file name -> (the capture's second of one
-#: stroke of the standing run 202 was logged in, that stroke's cylinder,
-#: the naming's mean correlation, the next naming's, the VCDS log). The
-#: run that holds the second is named by it, for its whole length (the
-#: count is phase-locked); a run a cut names keeps the cut's names, and
-#: `test_name202.py` holds the two to each other where a capture has both.
-#: A capture whose 202 named more than one standing run holds a tuple of
-#: such entries, one a run (`named_202()` reads either form).
-#: `85`: one minute at 01:18:39, seven minutes after the cut of 4.
-#: `86`: two minutes in each of its two warm stops, 12:17:18 and 13:00:35.
-#: `87`: two minutes at 17:48:54, a minute into the five-minute stop.
-NAMED_202 = {
-    "85_image_z1.txt": (4379.339, 2, -0.48, -0.20,
-                        "vcds-image-wheel-202-203-204.csv"),
-    "86_gate_z1.txt": ((3656.798, 3, -0.45, -0.12,
-                        "vcds-gate-stop-202-203-204.csv"),
-                       (6254.2, 4, -0.45, -0.18,
-                        "vcds-gate-work-202-203-204.csv")),
-    "87_wot3_z1.txt": (3897.46, 4, -0.47, -0.23,
-                       "vcds-wot3-202-203-204.csv"),
-}
-
-
-def named_202(name):
-    """`NAMED_202`'s entries for a capture, as a list: one entry, or each
-    of a tuple of them; [] for a capture 202 named nothing on."""
-    v = NAMED_202.get(name)
-    if not v:
-        return []
-    return list(v) if isinstance(v[0], (tuple, list)) else [v]
 #: A cylinder is out where a slot's mean step over `CUT_SLOT_STROKES` of its
 #: own strokes is below `CUT_STEP_RPM`; that many cycles each side are left
 #: out with it.
@@ -205,12 +168,10 @@ OVERRUN_RPM = (1300.0, 2500.0)
 WHEEL_WINDOW = 40
 #: `--wheel`, the names: an overrun is linked to the standing idle that
 #: begins within `LINK_S` of its end, if that idle gives `LINK_IDLE_SAMPLES`
-#: frames under `LINK_IDLE_RPM` and its strongest slot stands
-#: `LINK_MARGIN_RPM` clear.
+#: frames under `LINK_IDLE_RPM` and the mark names it.
 LINK_S = 45.0
 LINK_IDLE_RPM = 950.0
 LINK_IDLE_SAMPLES = 1400
-LINK_MARGIN_RPM = 2.0
 
 
 # --- reading ----------------------------------------------------------------
@@ -298,83 +259,35 @@ class Run:
                 self.T[i] = self.T[i - 1] + 30.0 / self.R[i - 1]
         self.S = [None] + [self.R[i] - self.R[i - 1] for i in range(1, n)]
         self.cut = _cut_mask(self.S)
-        self.slot2, self.margin = _strongest(self.S, self.cut)
-        self.by_windows = False
-        self.by_cut = False
-        self.by_202 = False
-        #: True on a capture the strongest-slot rule does not name
-        #: (`rule_void`): the run is named by a cut or by 202, or not at all.
-        self.rule_void = False
-        if self.margin < NAME_MARGIN_RPM:
-            self._name_by_windows()
+        #: the stroke index of cylinder 2, mod 4, and how far the mark's
+        #: late stroke stood over the next, ms; no name until
+        #: `name_by_mark()` gives one
+        self.slot2, self.margin = 0, 0.0
+        #: the cylinder the owner pulled, where the run holds a cut of
+        #: `KNOWN_CUTS`
+        self.known_cut = None
         self.E = _residual(self.T, self.S, self.cut)
 
-    def _name_by_windows(self):
-        """`NAME_WINDOW_STROKES`: name the run from the windows that stand
-        clear, when they all agree; the margin is then the least of theirs."""
-        w = NAME_WINDOW_STROKES
-        clear = []
-        for i0 in range(0, len(self.S) - w + 1, w):
-            q, m = _strongest(self.S[i0:i0 + w], self.cut[i0:i0 + w])
-            if m >= NAME_WINDOW_MARGIN_RPM:
-                clear.append(((q + i0) % 4, m))
-        if clear and len({q for q, _ in clear}) == 1:
-            self.slot2 = clear[0][0]
-            self.margin = min(m for _, m in clear)
-            self.by_windows = True
+    def name_by_mark(self, ts):
+        """Name the run by the camshaft's mark; `ts` is every 0x280
+        frame's time in ms (`frame_ms`). True when it stands clear."""
+        strokes = [(i, self.T[i]) for i in range(2, len(self.T) - 1)
+                   if not self.cut[i]]
+        slot, self.margin, _ = mark(spans(ts, strokes))
+        if slot is None:
+            return False
+        self.slot2 = slot2_of(slot)
+        return self.named
 
-    def name_by_cut(self, t0, t1, cylinder):
-        """Name the run by a known cut: the slot whose steps between t0 and
-        t1 are the lowest is `cylinder`. The margin is the dead slot's
-        distance below the next lowest. False where the run does not hold
-        the interval or no slot is out."""
-        if not (self.T[1] <= t0 < t1 <= self.T[-1]):
-            return False
-        sums, cnt = [0.0] * 4, [0] * 4
-        i0, i1 = self.span(t0, t1)
-        for i in range(max(i0, 1), i1):
-            if self.S[i] is not None:
-                sums[i % 4] += self.S[i]
-                cnt[i % 4] += 1
-        if min(cnt) == 0:
-            return False
-        means = [a / c for a, c in zip(sums, cnt)]
-        order = sorted(range(4), key=lambda q: means[q])
-        dead = order[0]
-        if means[dead] >= CUT_STEP_RPM:
-            return False
-        offset = (2, 1, 3, 4).index(cylinder)
-        self.slot2 = (dead - offset) % 4
-        self.margin = means[order[1]] - means[dead]
-        self.by_windows = False
-        self.by_cut = True
-        return True
-
-    def name_by_stroke(self, t, cylinder):
-        """Name the run by one stroke whose cylinder is known -- block
-        202's naming, bound to the run by the stroke nearest capture
-        second `t` (`NAMED_202`). False where the run does not hold `t`
-        or a cut has named it already."""
-        if self.by_cut or not (self.T[1] <= t <= self.T[-1]):
-            return False
-        i = bisect.bisect_left(self.T, t, 1)
-        if i >= len(self.T) or (i > 1 and t - self.T[i - 1] <= self.T[i] - t):
-            i -= 1
-        self.slot2 = (i - (2, 1, 3, 4).index(cylinder)) % 4
-        self.by_windows = False
-        self.by_202 = True
-        return True
+    def holds(self, t0, t1):
+        return self.T[1] <= t0 < t1 <= self.T[-1]
 
     def __len__(self):
         return len(self.R)
 
     @property
     def named(self):
-        if self.by_202:
-            return True
-        if self.rule_void and not self.by_cut:
-            return False
-        return self.margin >= NAME_MARGIN_RPM
+        return self.margin >= NAMED_MS
 
     def cyl(self, i):
         """The cylinder whose stroke index i is: slot2 is 2, then 1, 3, 4."""
@@ -403,17 +316,53 @@ def _cut_mask(S):
     return mask
 
 
-def _strongest(S, cut):
+# --- the camshaft's mark ----------------------------------------------------
+
+def frame_ms(data):
+    """Every 0x280 frame's time in ms, kept on `data`."""
+    ts = data.get("_ts280")
+    if ts is None:
+        ts = data["_ts280"] = [x[0] * 1000.0 for x in data["e"]]
+    return ts
+
+
+def spans(ts, strokes):
+    """[(stroke index, span ms)] for `strokes`, [(index, the time in s of
+    the frame that carried its change)]: from that frame to the second
+    frame after it, where the change was seen in a frame of its own and
+    no frame was lost between."""
+    out = []
+    for i, t in strokes:
+        t *= 1000.0
+        a = bisect.bisect_left(ts, t - SAME_FRAME_MS)
+        if a + 2 >= len(ts) or abs(ts[a] - t) > SAME_FRAME_MS:
+            continue                    # a held value: no frame of its own
+        d = ts[a + 2] - ts[a]
+        if d < LOST_MS:
+            out.append((i, d))
+    return out
+
+
+def mark(sp):
+    """(slot, margin ms, [mean span of each slot]) from `spans()`'s list:
+    the stroke index mod 4 whose mean span is the longest -- cylinder
+    `MARK_CYLINDER`'s -- and how far it stands over the next;
+    (None, 0.0, [None] * 4) with too few spans."""
     sums, cnt = [0.0] * 4, [0] * 4
-    for i, s in enumerate(S):
-        if s is not None and not cut[i]:
-            sums[i % 4] += s
-            cnt[i % 4] += 1
-    if min(cnt) == 0:
-        return 0, 0.0
-    means = [a / c for a, c in zip(sums, cnt)]
-    order = sorted(range(4), key=lambda q: means[q])
-    return order[-1], means[order[-1]] - means[order[-2]]
+    for i, d in sp:
+        sums[i % 4] += d
+        cnt[i % 4] += 1
+    if min(cnt) < MIN_SPANS:
+        return None, 0.0, [None] * 4
+    means = [x / c for x, c in zip(sums, cnt)]
+    order = sorted(range(4), key=lambda q: -means[q])
+    return order[0], means[order[0]] - means[order[1]], means
+
+
+def slot2_of(slot):
+    """The stroke index of cylinder 2, mod 4, where the late slot is
+    `slot`."""
+    return (slot - (2, 1, 3, 4).index(MARK_CYLINDER)) % 4
 
 
 def _residual(T, S, cut):
@@ -462,33 +411,13 @@ def idle_runs(data, min_s=MIN_RUN_S):
             if len(ev) > 100:
                 out.append(Run(ev))
         i = j + 1
-    name = data.get("file")
-    void = rule_void(name)
+    ts = frame_ms(data)
+    known = KNOWN_CUTS.get(data.get("file"))
     for run in out:
-        run.rule_void = void
-    known = KNOWN_CUTS.get(name)
-    if known:
-        (c0, c1), cylinder = known
-        for run in out:
-            run.name_by_cut(c0, c1, cylinder)
-    for by_202 in named_202(name):
-        for run in out:
-            run.name_by_stroke(by_202[0], by_202[1])
+        run.name_by_mark(ts)
+        if known and run.holds(*known[0]):
+            run.known_cut = known[1]
     return out
-
-
-def rule_void(name):
-    """True for a capture the strongest-slot rule does not name: one after
-    `RULE_UNTIL` by the number its file name opens with, not listed in
-    `RULE_AGAIN`. A capture without a numbered name is read by the rule."""
-    if not name or name in RULE_AGAIN:
-        return False
-    digits = ""
-    for ch in name:
-        if not ch.isdigit():
-            break
-        digits += ch
-    return bool(digits) and int(digits) > RULE_UNTIL
 
 
 # --- what each cylinder gives -----------------------------------------------
@@ -697,7 +626,7 @@ def wheel_windows(data):
 def wheel_named(data):
     """({cylinder: [step / rpm, ...]}, overruns linked): the overrun's steps
     by cylinder, for every overrun that runs into a standing idle within
-    `LINK_S` in one stroke count -- the idle's strongest slot names the
+    `LINK_S` in one stroke count -- the idle's mark names the
     cylinders, the overrun's strokes before it keep the names. With
     nothing burning, what each cylinder's slot reads is the wheel's and
     nothing else: +WHEEL_ALT for 2 and 3, -WHEEL_ALT for 1 and 4."""
@@ -718,18 +647,12 @@ def wheel_named(data):
         t_idle = after[idle[0]][0] + 2.0
         seq = _steps(track(e, i0, i1 + idle[-1] + 1))
         tk = {ev[2]: ev[0] for ev in track(e, i0, i1 + idle[-1] + 1)}
-        sums, cnt = [0.0] * 4, [0] * 4
-        for k, s, r in seq:
-            if tk[k] >= t_idle and r < LINK_IDLE_RPM:
-                sums[k % 4] += s
-                cnt[k % 4] += 1
-        if min(cnt) < 60:
+        late, margin, _ = mark(spans(frame_ms(data),
+                                     [(k, tk[k]) for k, _, r in seq
+                                      if tk[k] >= t_idle and r < LINK_IDLE_RPM]))
+        if late is None or margin < NAMED_MS:
             continue
-        means = [a / c for a, c in zip(sums, cnt)]
-        order = sorted(range(4), key=lambda q: means[q])
-        if means[order[-1]] - means[order[-2]] < LINK_MARGIN_RPM:
-            continue
-        slot2 = order[-1]
+        slot2 = slot2_of(late)
         linked += 1
         for win in _detrended([x for x in seq if tk[x[0]] <= b]):
             for k, res, r in win:
@@ -761,8 +684,8 @@ def report(path, data, runs, show_all=False, minutes=False, out=sys.stdout):
         if t1 - t0 < 60.0 or (not show_all and (oil is None or oil < WARM_OIL_C)):
             continue
         if not run.named:
-            print(f"  {t0:7.0f} s  {t1 - t0:5.0f} s  not named: the strongest "
-                  f"slot only {run.margin:.1f} rpm clear", file=out)
+            print(f"  {t0:7.0f} s  {t1 - t0:5.0f} s  not named: the mark's "
+                  f"late stroke only {run.margin:.2f} ms clear", file=out)
             continue
         d = deviation(run)
         if d is None:

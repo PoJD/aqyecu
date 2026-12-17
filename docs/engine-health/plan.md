@@ -24,21 +24,10 @@ canfuel's [`fc201d5:docs/engine-health/plan.md`](https://github.com/PoJD/canfuel
 `fuel34b-adv8-swing6-throttle-gate-wot3` stays in the ECU.
 1. **The next captured drive by the protocol** (below), VCDS **014
    003 020** throughout: the pulls, **the warm stop of 25 minutes**,
-   then **202 203 204 for two minutes** — the engine left idling and
-   nothing touched from the stop's first minute to the end of those
-   two. No injector is unplugged.
+   the engine left idling and nothing touched from the stop's first
+   minute to its end. No injector is unplugged; no 202.
 2. **020 with the pulls once more on the first captured drive at
    about 20 °C outside or over.**
-
-## Every captured drive with a warm stop from now on — 202 in place of the cut
-
-1. **In the warm stop, after its 25 minutes, the capture running:
-   VCDS 202 203 204 for two minutes** (`--groups 202 203 204
-   --seconds 120`), then the drive's groups again. **The engine left
-   idling and nothing touched from the stop's first minute to the end
-   of those two. No injector is unplugged.**
-2. A cut of 4 is asked for only if the cloud session says 202 named
-   nothing on that drive.
 
 ## Between the sessions — the image in the ECU
 
@@ -47,7 +36,7 @@ canfuel's [`fc201d5:docs/engine-health/plan.md`](https://github.com/PoJD/canfuel
    the display's album, as before.
 2. The fault memory read at each session with VCDS; **any P0301–P0304
    said to him at once, the lamp lit or not**; a cylinder is named
-   only in a run that a cut or 202 names (A008.3).
+   only in a run the camshaft's mark names (A008.3).
 
 ## Later, no date — `calm1`, a gentle drive and a long stop
 
@@ -218,7 +207,7 @@ owner expected). **Nothing else is changed, so nothing is predicted.**
 ## `fuel34b` — the four cylinders by pair: confirmed 17/12 evening (*the owner*), with the spark at the top
 
 **Read 17/12 on `gate` (`86`): the fuel stays.** Over the warm stop's
-first 25 minutes, named by 202 (`open.md` S1, *`gate` read*): 1 −1.1,
+first 25 minutes, named by 202 and by the mark alike (`open.md` S1, *`gate` read*): 1 −1.1,
 3 −0.6, 4 +0.2, 2 +1.6 %; minutes 21–25 2 −0.4, 3 −0.6; nothing under
 −3 % for five minutes; pair 1/4 3.16, pair 2/3 2.16, all four 2.66
 weak strokes a thousand. Every "against" clear, so **stays**. Of the
@@ -300,17 +289,17 @@ next step is the factor for each cylinder (*the rule made exhaustive
 and the image that follows set by both readings: "How it is scored"
 below and* The spark at the top, *17/12 night*). **The names**: this
 image moves the factor between cylinders, so the strongest slot names
-nothing — two minutes of 202 in the warm stop name them (*202 in
-place of the cut*, below), a cut of 4 only if 202 names nothing.
+nothing; the camshaft's mark names them, on any image (*The camshaft's
+mark names the cylinders*, below).
 
 **How it is scored — amended 17/12 night, before the write** (the
 audit's A011.6 and A011.1, accepted, `audit-responses.md`; the
 prediction above stays as first written, and its ranges stand):
 - **The window** is the first 25 uninterrupted minutes of the warm
-  stop, from its first engine-speed step, on both drives; 202's two
-  minutes and whatever follows are outside it. **`85`'s first 25
-  minutes** (2,051–3,551 s of the capture; the cut's names, and
-  202's, which are the same): **1 +8.2, 3 +1.0, 4 +1.7, 2 −10.8 %**;
+  stop, from its first engine-speed step, on both drives; whatever follows
+  is outside it. **`85`'s first 25
+  minutes** (2,051–3,551 s of the capture; the mark's names, the
+  cut's and 202's, which are the same): **1 +8.2, 3 +1.0, 4 +1.7, 2 −10.8 %**;
   weak strokes a thousand **pair 1/4 1.40** (28 of 19,935), **pair
   2/3 7.07** (141), all four 4.24. The figures quoted in the
   prediction (−11.7, 6.5, 1.2, 3.9) are `captures.csv`'s — 2's level
@@ -335,14 +324,16 @@ prediction above stays as first written, and its ranges stand):
 - **Stays** — none of those, and 2 and 3 both at −8 % or over in
   minutes 21–25.
 - **Undecided** — everything else: 2 or 3 ending between −10 and
-  −8 %; or **no names** (202 names nothing by `name202.py`'s three
-  checks, and no cut) — then only the pairs are read, pair 1/4 at 6.0
-  or over still reads against the image, anything else is undecided.
-  An undecided drive changes no image; the next captured drive
-  repeats the stop with a cut of 4 at its end.
+  −8 %; or **no names** (the mark names no run of the stop: on the
+  corpus it named 354 of 358) — then only the pairs are read, pair
+  1/4 at 6.0 or over still reads against the image, anything else is
+  undecided. An undecided drive changes no image; the next captured
+  drive repeats the stop.
 - **014's rate and 014 by cylinder are read only where 204.1 showed
   the wheel's first band learnt before the stop**, the engine not
-  switched off since (*Misfire detection's load gate*); otherwise
+  switched off since (*Misfire detection's load gate*); 204 is no
+  longer logged in the stop (18/12, with 202), so unless a drive logs
+  it
   recognition's cover and the bus' figures are read and the rate is
   left out, as on `85`.
 
@@ -370,43 +361,22 @@ on the owner's word, and after this image has shown whether the model
 holds. **A richer mean** (the bias map) stays where *The three, and
 their order* left it: not measurable on a narrow-band probe.
 
-## 202 in place of the cut — why, and how it is read
+## The camshaft's mark names the cylinders — why
 
-*The owner*, 17/12: no reaching into the engine to pull a connector
-for a diagnosis. Block 202 is the ECU's roughness of each cylinder by
-name, and on `85`'s one minute of it the bus' strokes fit it under
-one naming only, the cut's (`vcds.md`, *202, 203, 204*; `open.md`,
-*Naming the cylinder*). **Read**: `tools/name202.py CAPTURE LOG
---base S --bind` (S the log's header clock on the capture's time).
-**"Named" needs three things, none of which looks at which cylinder
-is strong** (the audit's A011.1, accepted 17/12 night): the whole
-log's naming at r −0.30 or under with every other above −0.25; each
-half of the log, on its own, picking the same naming on the same
-clock to 0.10 s (a half need not pass the two limits: `85`'s halves
-read −0.46 and −0.57 with their runners-up at −0.28 and −0.26); and
-the crank wheel's pair on the overrun before the stop
-(`pairscan.py`), where it reads, putting 1 and 4 on the strokes 202
-puts them on. `85` passes all three. **Then the names are bound to
-the run**: `--bind` prints one stroke of the run and its cylinder,
-that line goes into `cylscan.NAMED_202`, and every tool that reads
-the stop through `cylscan.idle_runs()` — the minutes, the weak
-strokes, the shares, 014 by cylinder, `changecheck.py` — has 202's
-names, for the run that holds that stroke and no other. **So the two
-minutes of 202 are logged in the same unbroken idle as the 25
-minutes they name** (Part 1). **"Not named"** binds nothing: the
-stop has the pairs' figures only, and a cut is asked for on the next
-drive. **And with neither a cut nor 202 a run of any capture from
-`76` on has no names at all** (`cylscan.RULE_UNTIL`): the old rule,
-the strongest stroke is 2's, would read `85`'s first 25 minutes with
-2's deficit on 3 (+1.7 / −10.8 / +8.2 / +1.0 for 1, 3, 4, 2 where
-the cut and 202 give +8.2 / +1.0 / +1.7 / −10.8). `drivescan.py`'s
-count through the drive takes the same stroke and names its whole
-engine run, as a cut does. **Two minutes, not one**: one minute's
-halves pick the naming but pass the limits only together. **No veto
-by the expected pattern** (A011.1): an image predicted to change which
-cylinder is strong would otherwise throw out its own names. *Not
-known*: what 202 reads with the wheel learnt (`85`'s minute was
-unlearnt) — the first drive shows it, by the three checks.
+*The owner*, 18/12: the mark is from now on the only way a cylinder is
+named; the strongest-slot rule, the cut and block 202 are retired as
+ways to name (`open.md`, *Naming the cylinder*). The ECU sends the two
+0x280 frames after cylinder 4's change of engine speed late; on every
+standing idle of every timestamped capture, `09` to `87`, that slot was
+cylinder 4 wherever a run had a name of its own (5 cuts, 3 logs of
+202, 289 runs by the old rule), on every image. `cylscan.py` names
+every run by it (`cylscan.mark()`), `drivescan.py` every engine run;
+`cammark.py` sets it against a cut or 202 where a capture has one,
+as a check, not a name. **No 202, no cut is asked for to name
+cylinders**, and no control drive (*the owner*: the whole corpus is
+the check). *Not known*: why the ECU does it — an image that changed
+its code, not its maps, could move it; a run the mark does not name
+has no names.
 
 ## Which image stays — why, and how it is read
 
@@ -427,7 +397,7 @@ the cylinder and nothing else — not when, how often, or which of
 014's rises were its; so **any return is said to the owner at once,
 the lamp lit or not**. 014's rises are counted **at a standing idle
 and off it, each over the time recognition was on**. A rise is named
-only in a run a cut or 202 names (*The cut of 4*, below; `open.md`
+only in a run the camshaft's mark names (*The cut of 4*, below; `open.md`
 S3, *The four fuel drives whole, by cylinder*; the wheel names only
 the pair, `pairscan.py`).
 
@@ -850,9 +820,9 @@ short: it reaches 133 at 1,480–2,000 rpm and 132 on its last row,
 3, the grade 45–65, 2 not the weak one, the fuel 1.05–1.12 l/h;
 **against**: pair 1/4 still 6–9 per 1000 (`open.md`, *One list*, H13).
 
-**The cut of 4** (*the owner's decision*, 15/12; **since 17/12 block
-202 names the stop instead and the cut is the fall-back**, *202 in
-place of the cut*): on an image that moves the fuel factor
+**The cut of 4** (*the owner's decision*, 15/12; **since 18/12 the
+camshaft's mark names every stop and no cut is asked for**, *The
+camshaft's mark names the cylinders*): on an image that moves the fuel factor
 `cylscan.py`'s rule (the strongest slot is 2) does not name the
 cylinders, and the wheel names only the pair; one injector cut names
 them for the whole standing run it falls in — the dead slot is 4, the
@@ -934,8 +904,9 @@ unfed stayed weak; 014 counted nothing in 22 minutes of the warm stop
 **Watch**: `cylscan.py` named the cylinders by the strongest slot as
 2, only 2.2 rpm clear on `76`; with fuel moved between cylinders the
 naming may slip, so the figures that need no names are read beside
-the named ones (since 17/12 no run from `76` on is named without a
-cut or 202, *202 in place of the cut*).
+the named ones (since 18/12 every run is named by the camshaft's mark,
+which agreed with every cut and every 202 log; *The camshaft's mark
+names the cylinders*).
 
 (the full text before 18/12: [plan.md at b511687](https://github.com/PoJD/aqyecu/blob/b511687/docs/engine-health/plan.md))
 
