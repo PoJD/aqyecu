@@ -2512,12 +2512,15 @@ the pulls to the top):
   / 26.8 / 29 or under, each within 0.7°): **met at 5,000–5,500 only**
   — 1.4° under at 4,500–5,000, 0.8° over at 5,500–6,000, and **flat at
   30.75° from 6,200 rpm**, 1.75° over the cap's 29.0 by `ecu/README.md`'s
-  rule. The cap's shape is there — the line stops climbing at 6,200 —
-  its level is not. *Not known* why; VCDS shows the angle in steps of
-  0.75° that 29.0 is not on, and `A6` from 003's air may stand a column
-  off the ECU's own load at the map's ends (*reasoned*). The knock is
-  gone at the angle the engine ran, so nothing waits on it; the cap's
-  height is the owner's to set again if he wants 29.0 as read.
+  rule. The cap's shape is there — the line stops climbing at 6,200.
+  **Its level is the code's, read 17/12 night** (`ecu/README.md`,
+  *What 003.4 is, by the code*): the ECU adds a curve on engine speed
+  to the map, 3 steps from 6,000 rpm, that the rule's −22.0° averages
+  away; 0.75 × (68 + 33 − 60) is 30.75°, every sample there to the
+  step. So the forecast's 29 was the rule's error, not the car's; the
+  knock is gone at the angle the engine ran, so nothing waits on it.
+  29.25° would be cells of 66 — the owner's to set only if he wants
+  it.
 - **By the rule nothing steps**: no row's stretch is over 0.3 a 10 s
   (the row at 5,000 rpm's 38 s is under the 40 s judged, and quiet);
   **`wot3` stays**, and a step is added nowhere before two drives in
@@ -3016,8 +3019,9 @@ ranking is.
   advance= air= --before 86 --record wot3`): all seven as predicted;
   by `--cells` the knock under every forecast figure (none from 5,900
   rpm, 0.2 a 10 s at 5,300–5,900, none at 4,800–5,300); the spark at
-  the top flat at 30.75°, not at or under 29° — *The spark at the
-  top*, *`wot3` read*. **Stays.** *Predicted 17/12 night, before the
+  the top flat at 30.75°, not at or under 29° — the cap as the ECU
+  computes it, the forecast's rule 1.75° low there (*The spark at the
+  top*, *`wot3` read*). **Stays.** *Predicted 17/12 night, before the
   write*: the spark about 1° under `gate`'s to 6,000 rpm and at or
   under 29° above; by `--cells` 0.5 knocks a 10 s or under on the
   rows at 5,000 and 5,600 rpm, under 1 from 5,900 rpm.

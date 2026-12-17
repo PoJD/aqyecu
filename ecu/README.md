@@ -845,7 +845,35 @@ spark map at that load is later.**
   above — and +0.25° at 4,000–4,500 rpm (0.75 at most; the cell at
   4,600 rpm and load 150 is left for that). **003.4 at full
   throttle is this map alone**: 0.75 × the map at (engine speed,
-  `A6`) less 22.0°, 0.63° rms over `85`'s 362 samples from 3,000 rpm.
+  `A6`) less 22.0°, 0.63° rms over `85`'s 362 samples from 3,000 rpm
+  — a fit, and **at a flat cap from 6,000 rpm 1.75° low**.
+  **What 003.4 is, by the code** (read 17/12 night, for `wot3`'s
+  30.75° at the top where the fit gave 29.0): selector 4
+  (`0x2D973`) shows register `7F`, the last cylinder's ignition
+  byte, as **0.75 × (96 − `7F`) °BTDC** (KWP type 4, a = 75, b =
+  `7F` + 31). `7F` is `80` — the common angle `7E` reached by a
+  ramp of a few ignitions (`0x0EFEB`–`0x0F0BB`) — plus that
+  cylinder's knock retard (`CDF7`, 020's byte) and terms that stand
+  at zero warm and steady (`0x0F1DA`–`0x0F305`; the per-gear term's
+  targets at `0x7FDE` are all 0). `7E` (`0x210DD`–`0x211F3`) is 156
+  − `D3F9` − `D401`, every other term at its neutral 30 or 60 in
+  this calibration; `D401` is this map (`0x20F85`–`0x21097`; the
+  intake-air map `0x0BAAA` added to it takes up to 2 steps off at
+  1,000–4,000 rpm in warm air and nothing from 5,000 rpm), and
+  **`D3F9` a curve on engine speed, `0x0B6A6`: 30 / 31 / 32 / 33 at
+  640 / 2,000 / 4,000 / 6,000 rpm**. So **003.4 = 0.75 × (map +
+  curve − 60), less the cylinder's knock retard**, each lookup
+  floored to a whole step (`0x03C47`, `0x03CC9`): the map's less
+  20.25° from 6,000 rpm, less 21.0° at 4,000. On `87` every
+  full-throttle sample from 6,200 rpm reads 30.75° = 0.75 × (68 + 33
+  − 60) exactly (13 of 13, four pulls and the limiter), and so do
+  5,900–6,100 rpm, where the map stands flat; below 5,800 rpm the
+  samples read 1–2 steps under it at full throttle and about one at
+  part throttle, on `85`, `86` and `87` alike (020 at 0) — *not
+  known*: `A6` from 003's air against the ECU's own, the sample
+  taken behind a climbing map, or the intake-air map (*reasoned*).
+  The fit's −22.0° is that average below 6,000 rpm; **on the cap
+  from 6,000 rpm a cell of 68 is 30.75°, and 29.25° would be 66**.
   **The code can blend a second map in** — `0x20F99`–`0x20FD4`: slot
   `0x0440` is this map, slot `0x0448` the map at `0x0B986` (same
   axes), mixed by the weight `D08D` (written at `0x1971E`, a ratio
@@ -866,8 +894,9 @@ spark map at that load is later.**
   the knock control's retard, cylinder 4's above all (S4).
   **`fuel34b-adv8-swing6-throttle-gate-wot2`** (built 17/12 night,
   SHA-256 `5ddb00cf…87f1`; `WOT2_STEPS`): the same corner to 5,600
-  rpm with **the rows at 6,200 and 6,520 rpm capped at 68 (29.0°) on
-  load 110–140, 2.25–8.25° under the original** — *the owner*'s aim
+  rpm with **the rows at 6,200 and 6,520 rpm capped at 68 (29.0° by
+  the fit; 30.75° as the ECU computes it, above) on load 110–140,
+  2.25–8.25° under the original** — *the owner*'s aim
   after `gate` (this car is the yardstick: no knock above 6,000 rpm,
   where 020's field 2 knocked on the original map too;
   `docs/engine-health/plan.md`, *The spark at the top*, *`wot2`*);

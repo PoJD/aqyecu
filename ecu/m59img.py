@@ -559,7 +559,9 @@ for _kept in ("fuel34b-adv8-swing6-throttle-gate",
 # and on the original map on most days, with 003.4 at 30 deg or more
 # at the sample that shows it; the knock control then holds that
 # cylinder 3-5 deg back. So the rows at 6,200 and 6,520 rpm are capped
-# at 68 (29.0 deg) on the columns the pulls read there (load 110-140;
+# at 68 (29.0 deg by the fit; 30.75 as the ECU computes it, with the
+# curve on engine speed it adds: ecu/README.md, *What 003.4 is, by the
+# code*) on the columns the pulls read there (load 110-140;
 # the original's 6,200 rpm row already stands at 68 on 140): 5.25 to
 # 2.25 deg under the original at 6,200 rpm, 8.25 to 2.25 under it at
 # 6,520, so the full-throttle line climbs from 27.8 deg at 5,600 rpm

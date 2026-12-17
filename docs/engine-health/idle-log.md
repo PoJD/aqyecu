@@ -4013,7 +4013,9 @@ Read in `open.md` S1, *`gate` read*, S3, S4, S8, H23; `plan.md` Part
     30.8°, the torque 0x280 b1 171 → 122–128 there); two knocks
     under load below 4,800 rpm in 52 minutes. **003.4 at full throttle
     flat from 6,200 rpm, at 30.75°** — 1.75° over the map's 29.0 by
-    `ecu/README.md`'s rule (*not known* why); 21.2 / 24.3 / 27.6 /
+    `ecu/README.md`'s rule, the cap as the ECU computes it (the code
+    adds a curve on engine speed the rule averages away; read 17/12
+    night, `ecu/README.md`, *What 003.4 is, by the code*); 21.2 / 24.3 / 27.6 /
     30.3° by band from 4,500 rpm (`gate` 22.8 / 24.9 / 28.2 / 33.0).
     The intake air 9–32 °C. The stop, named by 202: **1 −1.9, 3 −0.8,
     4 +0.9, 2 +1.8 %**; the grade 50, the common part 3.09 rpm rms;
@@ -4030,7 +4032,7 @@ Read in `open.md` S1, *`gate` read*, S3, S4, S8, H23; `plan.md` Part
     the throttle model's fit, "maybe placebo" (D18) — while S30, the
     driveline's jerk, is still there, not pursued; the oil seemed to
     him to stay cooler.
-  - *not known:* why 003.4 reads 1.75° over the cap at the top; whether
+  - *not known:* whether
     the quiet holds in air of 20 °C (the intake air was 9 °C at the
     top's pulls); the warm stop of 25 minutes on this image.
 
