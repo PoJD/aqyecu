@@ -877,6 +877,9 @@ both):
   floor (26–28 of 3–6° at 2,000 rpm), under the term's dead band of 6
   a pass, and the injection time held through every flick (S12, `50`).
   Predicted so in the `--expect`: the tip-ins read, the flicks unmoved.
+  **The owner, 17/12 evening**: since the fit the hopping no longer
+  happens to him ("maybe placebo") and S12 is closed (`refuted.md`
+  D18); the driveline's jerk (S30) is still there, not pursued.
 - **The fit's risk, to be checked on the first drive**: a tip-in gone
   lean (a hesitation, weak strokes in the second after the pedal moves).
 - **The cap clears the engine under it**: at 0.96 and an intake air

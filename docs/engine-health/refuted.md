@@ -3351,6 +3351,103 @@ full entry: `git show 2754a61:docs/engine-health/open.md`, the heading
 *S26*. **Heard again → it reopens**, and then the compressor, the
 steering pump and the ribbed belt's tensioner are what is left.
 
+### D18. S12 — the drive's unevenness: the speed wandering at a held pedal, a hopping at a light pedal — closed 17/12/2026
+**Closed at the owner's word, 17/12 evening**, after `wot3`: since the
+throttle model was fitted (`fuel134-adv8-swing6-throttle`, written 16/12)
+it no longer happens to him — "maybe placebo". Not measured either way:
+nothing on the bus was read for it after the fit; the reading that put it
+on the new throttle body's idle switch and the ECU's load at a light pedal
+is below, as it stood. The jerk at a crawl, the driveline's play, left it
+for S30 on 2/12 and stays open, not pursued (*the owner*). Its column
+left every hypothesis's fit table the same day; the ranking, re-read
+without it, unchanged — it was a mark for H8 (✔), H0, H22 and H23 (~),
+none of which it ranked.
+
+*Condensed 2/12/2026 at the owner's request; the full text, S20's
+included, is in `git show fc201d5:docs/engine-health/open.md`, this
+heading. One symptom since 25/11* (*the owner's decision*: S20, the speed
+wandering, joined it; each hypothesis kept the stronger of its two
+marks, the ranking unchanged). **The jerk at a crawl left it for S30 on
+2/12** (*the owner's decision*: the driveline's play); S12's marks
+re-read on it and kept, the hopping and the wandering carrying them.
+
+**Since the image of 16/12** (*owner*, 17/12, `85`, the first drive
+on the lambda loop's smaller swing and the fitted throttle model;
+recorded here at his word, 17/12 evening): **the tip-in cleaner, and
+the hesitation after an upshift with the pedal floored again gone**.
+*Felt*, one drive; nothing on the bus measures it. *Reasoned*: the
+load is no longer clipped at the cap as the throttle reopens — on
+`85` the load field touched its top only in the first sample after
+each reopening, where before the fit it stood there through the pull
+— so the fuel after a gearchange is reckoned on the air the engine
+takes (H23, *The pulls after the fit*). The hopping and the wandering
+were not named in it: *not known* whether they changed; the display's
+days on the next image say.
+
+**The hopping at a light pedal** (*owner*, 25/11): a small hopping at a
+light, steady pedal, like a bad lambda probe but milder. **Off idle the
+stroke-to-stroke scatter is largest at a light pedal and the same on all
+four** (*Off idle*, F) — the common part, not 3 — and **the same after
+the probes' sockets were renewed** (`55`, `refuted.md` C31). At the
+owner's "teď" on 26/11 (21–25 km/h, 1,615–1,960 rpm) **the pedal sat at
+its rest 80 % of the time, touching 49–57 about once a second**, no 014
+rise, no cylinder of its own: the edge where the ECU passes between its
+closed-throttle control and part load (*reasoned*). **What would tell**:
+the hopping with the pedal held clearly off its rest, with "teď".
+
+**The edge is the throttle body's idle switch, and the engine swings
+with it** (*measured*, 3/12; ad-hoc scans over `tools/torquesim.py`'s
+`load()`, every `_z1` capture). **The owner, 2–3/12 night** (the
+display's video, 00:09): at a crawl he feels the car jerking at the
+moments the display's pedal flicks 0–6 % — the flick firmware 2.0
+smooths on the display (`docs/firmware/frames.md`, *The pedal*); the
+engine still gets it.
+- **A switch, not the plate**: 0x280 b5 never takes a value between
+  its rest and the first step — 35, then 45 and up on the new throttle
+  body; 38, then 44 and up on the original (`17`, `19`, `24`). The ECU
+  holds the rest value while the idle switch is closed (*general*: this
+  throttle body carries one; not from a datasheet). **The new throttle
+  body (2/10) is new with its switch, and its switch clicks audibly;
+  the original's never clicked** (*owner*, 3/12: he took it as worn).
+- **At a crawl it flicks in a rhythm, and the engine swings with it**:
+  runs of four or more flicks 0.3–0.5 s apart, mostly in 2nd, on every
+  capture with driving since 25; b7 swings 5–8 Nm and engine speed tens
+  of rpm in step (`50` at 14 km/h: b5 35 ↔ 55 every 0.39 s, b7 31 ↔ 39,
+  1,926 ↔ 1,951 rpm). **The engine's speed about its trend over 0.4 s in
+  2nd is 1.3–1.8 times as unsteady while the switch flicks** (rms 9.0
+  against 5.6 on `47`, 10.0 / 5.6 on `50`, 8.5 / 6.0 on `55`, 10.2 / 8.0
+  on `62`) — a loop through the driver's foot: the torque step moves the
+  car, the foot moves on the pedal, the switch flips again (*reasoned*).
+- **The new throttle body flicks far more often**: 11–20 % of 0.4-s
+  windows in 2nd at 8–35 km/h since 2/10, 0–0.5 % on the original's
+  three captures with driving — three drives with little 2nd gear (46,
+  277, 109 s), so a lead, not a measurement. The new switch opens 10 raw
+  counts above rest where the original opened 6; the cable was taken up
+  1–2/10 and slackened 27/10 (`vehicle-history.md`).
+- **Not a fuel cut** (*measured*, 3/12, `50` at 841–843 s): the
+  injection time (0x288 b6) holds at 43–45 through every flick; only b7
+  swings. The forums' form — a switch stuck closed above the overrun
+  cut's engine speed, the fuel cut on and off (*general*, VW forums of
+  older cable-throttle engines, no AQY source found) — is not what this
+  car does. What the ECU changes at the flick (the advance, most likely,
+  *reasoned*) is not on the bus; 003 logged at a crawl would show it.
+- **No test** (*the owner's decision*, 3/12: he lives with it; the
+  switch's flicking is not the idle's).
+
+**The speed wandering at a held pedal** (S20 until 25/11): hard to hold
+the speed steady since the job of 1–2/10, which fitted the new throttle
+(Pierburg `7.03703.13.0`) and took up the cable's slack; seen also
+during the EPR flush of 26/10 (soft: the stick, P0507 and 055's
+learning were in it). **The pedal works the throttle by a cable**, so
+what wanders is the plate or the engine's torque at it. **A held plate
+holds the car on every throttle** (`42`, 3/11), and since the pedal was
+greased (27/10) the plate is held as still as on the old throttle — **this
+part lives in the pedal, the cable and the plate**, a little better since
+(*owner*, 28/10). Not S1: above idle with the pedal held.
+
+**To catch any of it**: "teď" in the chat at once on a captured drive;
+the capture reads the stroke, the load, the pedal and the cylinder.
+
 ### D9. "A higher idle quiets the misfires" — measured, 12/10/2026
 The specified idle raised from 780 to 830 rpm, the ECU's limit (VW's
 procedure, login 01283): 014 kept counting and `IdleHealth` rose slightly with

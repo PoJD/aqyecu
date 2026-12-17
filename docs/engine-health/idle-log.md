@@ -4025,11 +4025,14 @@ Read in `open.md` S1, *`gate` read*, S3, S4, S8, H23; `plan.md` Part
     same above; the sound above 6,000 rpm hard to tell at speed, no
     answer pull by pull — afterwards, *the owner*: he can hardly tell
     a difference, probably the engine's general noise at those revs,
-    and **S8 is closed** at his word (`refuted.md` D3); the oil seemed
-    to him to stay cooler.
+    and **S8 is closed** at his word (`refuted.md` D3); **S12 closed**
+    too at his word — the drive's unevenness no longer happens since
+    the throttle model's fit, "maybe placebo" (D18) — while S30, the
+    driveline's jerk, is still there, not pursued; the oil seemed to
+    him to stay cooler.
   - *not known:* why 003.4 reads 1.75° over the cap at the top; whether
     the quiet holds in air of 20 °C (the intake air was 9 °C at the
     top's pulls); the warm stop of 25 minutes on this image.
 
-Read in `open.md` S1, S4; `refuted.md` D3 (S8); `plan.md` Part 2,
+Read in `open.md` S1, S4, S30; `refuted.md` D3 (S8), D18 (S12); `plan.md` Part 2,
 *The spark at the top*, *`wot3` read*.

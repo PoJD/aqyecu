@@ -41,7 +41,7 @@ bytes on 0x604 are one of the instruments (`docs/firmware/frames.md`).
 
 ---
 
-## Where it stands — 17 December 2026, evening (**`wot3` read** (`87`, the drive home on `fuel34b-adv8-swing6-throttle-gate-wot3.bin`): **at full throttle one knock in 212 s** — field 2 at 5,860 rpm; **none from 5,900 rpm over eight pulls** (`gate` 4.4 a 10 s), none at 4,800–5,300 rpm (1.0), none under 4,800 — the knock forecast met or better, in intake air of 9 °C at the top; **003.4 at the top flat at 30.75°**, 1.75° over the cap by the map's rule (*not known* why; S4); the idle's seven forecasts met, the five-minute stop named by 202 at 1 −1.9, 3 −0.8, 4 +0.9, 2 +1.8 %; **by the rule nothing steps — `wot3` stays**, the 25-minute warm stop on it and 020 at 20 °C still to come; the oil not cooler through the pulls (109 °C, 104–111 on every drive with pulls), his question; 032 read 0 / 0 before the write after the cable's boot mode; the ranking unchanged; **S8, the top end, closed at his word** — the pulls back, and 4.6 s held at the limiter in 3rd (6,220–6,340 rpm, 003.4 30.8°) with 020 at zero on every field; the sound above 6,000 rpm, he says, probably the engine's own noise at those revs (`refuted.md` D3). Before it, 17/12 night: **`wot3` written before the drive home** — the top capped at 29°, the row at 5,000 rpm two steps back, nothing added: the owner's aim is no knock anywhere over the whole range, on this car and this petrol; 020's fields are named by the code, cylinders 1, 3, 4, 2, taken as it stands at his word, and the sound above 6,000 rpm is part of S4 and S8; **the hypotheses brought to the code's order the same night — the top's knock is cylinder 3's, the idle's weak cylinder, September's retard cylinder 2's, the strongest; H5 is cylinder 2's window on G61; the ranking's order unchanged**; the row at 5,000 rpm knocked on cylinder 2 about once a 10 s of full throttle on the maps before the fit too, at the original's spark, so `wot3` was not expected to silence it (on `87` it was silent, 38 s). How the night got there — the spark's corner was to stay for the drive home, at the owner's objection: he heard nothing, the car pulled to the top, and the retard up there was always seen; read again in the code and by events — one knock is one 3 °CA step given back over eight seconds, so "18 of 20 samples" was a few knocks — the image knocks no more than the original map did to 5,900 rpm, and above it 020's field 2 knocks on the climb past 5,950 rpm as it did on the original, only in every pull; **the drive home logs 020 003 006 through six pulls, three lifted at 5,800 rpm and three carried to the top**; **his aim, said the same night: this car on this petrol is the yardstick, not the original map — no knock above 6,000 rpm at all — and on reflection the engine does not sound quite healthy to him up there**, so `wot2` was built (the rows at 6,200 and 6,520 rpm capped at 29°, 2.25–8.25° under the original); **his third word: no knock anywhere, the whole range of engine speed, and which cylinder knocks does not matter**; read by cell (`knockscan.py --cells`), the image in the ECU knocks at full throttle from about 5,000 rpm and nowhere else — 13 minutes under load below 4,800 rpm, one knock — and before the fit the low and middle speeds stood on field 4's limit, so nothing is added lower down and the row at 5,000 rpm comes back with the top — `wot3`; **the code keeps 020's fields in firing order — by it fields 1 to 4 are cylinders 1, 3, 4, 2** — not checked on the car, at his word: it changes nothing on the map (S4); **`gate` read**, the first drive on `fuel34b-adv8-swing6-throttle-gate-wot.bin` (`86`): **by the rule written before it the fuel stays** — over the warm stop's first 25 minutes, named by 202, 1 −1.1, 3 −0.6, 4 +0.2, 2 +1.6 % against `85`'s +8.2 / +1.0 / +1.7 / −10.8, pair 2/3's weak strokes 2.2 a thousand against 7.1, pair 1/4's 3.2 against 1.4; misfire detection on through 100 % of both stops, the gate's new band clean; the spark's corner read "back by half" by its rule as written — above 6,000 rpm field 2 retarding in 18 of 20 samples, to 6.0 °CA twice, the bands to 6,000 rpm quiet (0.5–1.1 °CA summed) — a reading withdrawn the same night (above); before it, **`image` read**, the first drive on `fuel134-adv8-swing6-throttle.bin`: the swing's gauge met at 0.78 %, 006.4 from −10.2 to −1.6 %, every pull high, 2 not worse by the rule and still the weak one at −12 %; **014 read zero because a write forgets the crank wheel** — misfire detection read in the code, its load gate at the idle to go into the next image; **the pulls after the fit**: more fuel and a richer mixture, the spark 3.5–5° later at the true load; **the four cylinders read against their fuel as one model**, and the next image proposed on it — the factor on 3 and 4 at 134 with the gate; **17/12 evening, the owner: that image is the next step, with the spark's full-throttle corner in it and 020 read after it — built as `fuel34b-adv8-swing6-throttle-gate-wot`; S8, the top end, reopened; the cylinders named from block 202 from now on**; **17/12 night, the audit's A011 answered before the write, all six findings accepted in their facts: the pulls stand at load 137–141 and not 120–128, so the corner as built gives about half of the spark back below 6,000 rpm; 202's names are bound to their run and nothing after `75` is named by its strongest stroke; the rules for the fuel, the spark and the gate made exhaustive — and the owner keeps the spark's corner in this image against the audit's advice to try it apart; then, on his word and before the write, the corner moved onto the columns of load the pulls read — +2.25 / +3.0 / +2.9 / +1.5° by band, 218 cells, `e16cf98e…3d82`**; the state of 16/12, every step of that day, is `git show ca2afc4:docs/engine-health/open.md`)
+## Where it stands — 17 December 2026, evening (**`wot3` read** (`87`, the drive home on `fuel34b-adv8-swing6-throttle-gate-wot3.bin`): **at full throttle one knock in 212 s** — field 2 at 5,860 rpm; **none from 5,900 rpm over eight pulls** (`gate` 4.4 a 10 s), none at 4,800–5,300 rpm (1.0), none under 4,800 — the knock forecast met or better, in intake air of 9 °C at the top; **003.4 at the top flat at 30.75°**, 1.75° over the cap by the map's rule (*not known* why; S4); the idle's seven forecasts met, the five-minute stop named by 202 at 1 −1.9, 3 −0.8, 4 +0.9, 2 +1.8 %; **by the rule nothing steps — `wot3` stays**, the 25-minute warm stop on it and 020 at 20 °C still to come; the oil not cooler through the pulls (109 °C, 104–111 on every drive with pulls), his question; 032 read 0 / 0 before the write after the cable's boot mode; the ranking unchanged; **S8, the top end, closed at his word** — the pulls back, and 4.6 s held at the limiter in 3rd (6,220–6,340 rpm, 003.4 30.8°) with 020 at zero on every field; the sound above 6,000 rpm, he says, probably the engine's own noise at those revs (`refuted.md` D3); **S12, the drive's unevenness, closed at his word** — since the throttle model's fit it no longer happens to him, "maybe placebo"; its column left the fit tables, the ranking unchanged (`refuted.md` D18); S30, the driveline's jerk, still there and not pursued. Before it, 17/12 night: **`wot3` written before the drive home** — the top capped at 29°, the row at 5,000 rpm two steps back, nothing added: the owner's aim is no knock anywhere over the whole range, on this car and this petrol; 020's fields are named by the code, cylinders 1, 3, 4, 2, taken as it stands at his word, and the sound above 6,000 rpm is part of S4 and S8; **the hypotheses brought to the code's order the same night — the top's knock is cylinder 3's, the idle's weak cylinder, September's retard cylinder 2's, the strongest; H5 is cylinder 2's window on G61; the ranking's order unchanged**; the row at 5,000 rpm knocked on cylinder 2 about once a 10 s of full throttle on the maps before the fit too, at the original's spark, so `wot3` was not expected to silence it (on `87` it was silent, 38 s). How the night got there — the spark's corner was to stay for the drive home, at the owner's objection: he heard nothing, the car pulled to the top, and the retard up there was always seen; read again in the code and by events — one knock is one 3 °CA step given back over eight seconds, so "18 of 20 samples" was a few knocks — the image knocks no more than the original map did to 5,900 rpm, and above it 020's field 2 knocks on the climb past 5,950 rpm as it did on the original, only in every pull; **the drive home logs 020 003 006 through six pulls, three lifted at 5,800 rpm and three carried to the top**; **his aim, said the same night: this car on this petrol is the yardstick, not the original map — no knock above 6,000 rpm at all — and on reflection the engine does not sound quite healthy to him up there**, so `wot2` was built (the rows at 6,200 and 6,520 rpm capped at 29°, 2.25–8.25° under the original); **his third word: no knock anywhere, the whole range of engine speed, and which cylinder knocks does not matter**; read by cell (`knockscan.py --cells`), the image in the ECU knocks at full throttle from about 5,000 rpm and nowhere else — 13 minutes under load below 4,800 rpm, one knock — and before the fit the low and middle speeds stood on field 4's limit, so nothing is added lower down and the row at 5,000 rpm comes back with the top — `wot3`; **the code keeps 020's fields in firing order — by it fields 1 to 4 are cylinders 1, 3, 4, 2** — not checked on the car, at his word: it changes nothing on the map (S4); **`gate` read**, the first drive on `fuel34b-adv8-swing6-throttle-gate-wot.bin` (`86`): **by the rule written before it the fuel stays** — over the warm stop's first 25 minutes, named by 202, 1 −1.1, 3 −0.6, 4 +0.2, 2 +1.6 % against `85`'s +8.2 / +1.0 / +1.7 / −10.8, pair 2/3's weak strokes 2.2 a thousand against 7.1, pair 1/4's 3.2 against 1.4; misfire detection on through 100 % of both stops, the gate's new band clean; the spark's corner read "back by half" by its rule as written — above 6,000 rpm field 2 retarding in 18 of 20 samples, to 6.0 °CA twice, the bands to 6,000 rpm quiet (0.5–1.1 °CA summed) — a reading withdrawn the same night (above); before it, **`image` read**, the first drive on `fuel134-adv8-swing6-throttle.bin`: the swing's gauge met at 0.78 %, 006.4 from −10.2 to −1.6 %, every pull high, 2 not worse by the rule and still the weak one at −12 %; **014 read zero because a write forgets the crank wheel** — misfire detection read in the code, its load gate at the idle to go into the next image; **the pulls after the fit**: more fuel and a richer mixture, the spark 3.5–5° later at the true load; **the four cylinders read against their fuel as one model**, and the next image proposed on it — the factor on 3 and 4 at 134 with the gate; **17/12 evening, the owner: that image is the next step, with the spark's full-throttle corner in it and 020 read after it — built as `fuel34b-adv8-swing6-throttle-gate-wot`; S8, the top end, reopened; the cylinders named from block 202 from now on**; **17/12 night, the audit's A011 answered before the write, all six findings accepted in their facts: the pulls stand at load 137–141 and not 120–128, so the corner as built gives about half of the spark back below 6,000 rpm; 202's names are bound to their run and nothing after `75` is named by its strongest stroke; the rules for the fuel, the spark and the gate made exhaustive — and the owner keeps the spark's corner in this image against the audit's advice to try it apart; then, on his word and before the write, the corner moved onto the columns of load the pulls read — +2.25 / +3.0 / +2.9 / +1.5° by band, 218 cells, `e16cf98e…3d82`**; the state of 16/12, every step of that day, is `git show ca2afc4:docs/engine-health/open.md`)
 
 *What was done and measured, day by day, is `idle-log.md`; each result
 is in the evidence of its symptom and hypotheses below. This section
@@ -50,7 +50,9 @@ request, with the sixth research; the version before it, every reading
 of 2–8/12 spelled out, is `git show d8cbf35:docs/engine-health/open.md`
 (and before 2/12, `git show fc201d5:docs/engine-health/open.md`).*
 
-**Closed**, in `refuted.md` §D: S6 the exhaust joint behind the
+**Closed**, in `refuted.md` §D: **S12 the drive's unevenness (17/12
+evening, at his word: since the throttle model's fit it no longer
+happens, "maybe placebo"; D18)**, S6 the exhaust joint behind the
 converter, S7 the cold start (the fuel), S9 the rich
 trim, S10 the oil leak at the back of the head, S13 the throttle's
 routine, S15 the sputter, S16 the tick in neutral, S18 cylinder 3 out
@@ -405,8 +407,8 @@ H12 became a symptom, S30 (*the owner*, 2/12).
   write's reset, about two hours, 45 minutes of warm idle): **−5.5 /
   +8.6**, the part-load cell back to the top of its range, watched.
 - **The drive**: **S30** a jerk at a crawl and on moving off, the
-  driveline's play; S12 the speed wandering at a held pedal, a hopping
-  at a light pedal.
+  driveline's play — still there, not pursued (*the owner*, 17/12
+  evening).
 - **S22** a tick once per engine cycle, warm, and in waves at about
   2,400 rpm in neutral; **S28** oil leaking at the oil cooler's line; **S17** a
   resonance and a metal knock on the exhaust; **S29** the rear probe
@@ -4198,93 +4200,6 @@ lower joint** (`refuted.md` C28). Left: the throttle's own air past the
 nearly shut plate (*general*) or a leak ahead of the probe (H2). No test
 planned.
 
-### S12. The drive's unevenness — the speed wandering at a held pedal, a hopping at a light pedal
-
-*Condensed 2/12/2026 at the owner's request; the full text, S20's
-included, is in `git show fc201d5:docs/engine-health/open.md`, this
-heading. One symptom since 25/11* (*the owner's decision*: S20, the speed
-wandering, joined it; each hypothesis kept the stronger of its two
-marks, the ranking unchanged). **The jerk at a crawl left it for S30 on
-2/12** (*the owner's decision*: the driveline's play); S12's marks
-re-read on it and kept, the hopping and the wandering carrying them.
-
-**Since the image of 16/12** (*owner*, 17/12, `85`, the first drive
-on the lambda loop's smaller swing and the fitted throttle model;
-recorded here at his word, 17/12 evening): **the tip-in cleaner, and
-the hesitation after an upshift with the pedal floored again gone**.
-*Felt*, one drive; nothing on the bus measures it. *Reasoned*: the
-load is no longer clipped at the cap as the throttle reopens — on
-`85` the load field touched its top only in the first sample after
-each reopening, where before the fit it stood there through the pull
-— so the fuel after a gearchange is reckoned on the air the engine
-takes (H23, *The pulls after the fit*). The hopping and the wandering
-were not named in it: *not known* whether they changed; the display's
-days on the next image say.
-
-**The hopping at a light pedal** (*owner*, 25/11): a small hopping at a
-light, steady pedal, like a bad lambda probe but milder. **Off idle the
-stroke-to-stroke scatter is largest at a light pedal and the same on all
-four** (*Off idle*, F) — the common part, not 3 — and **the same after
-the probes' sockets were renewed** (`55`, `refuted.md` C31). At the
-owner's "teď" on 26/11 (21–25 km/h, 1,615–1,960 rpm) **the pedal sat at
-its rest 80 % of the time, touching 49–57 about once a second**, no 014
-rise, no cylinder of its own: the edge where the ECU passes between its
-closed-throttle control and part load (*reasoned*). **What would tell**:
-the hopping with the pedal held clearly off its rest, with "teď".
-
-**The edge is the throttle body's idle switch, and the engine swings
-with it** (*measured*, 3/12; ad-hoc scans over `tools/torquesim.py`'s
-`load()`, every `_z1` capture). **The owner, 2–3/12 night** (the
-display's video, 00:09): at a crawl he feels the car jerking at the
-moments the display's pedal flicks 0–6 % — the flick firmware 2.0
-smooths on the display (`docs/firmware/frames.md`, *The pedal*); the
-engine still gets it.
-- **A switch, not the plate**: 0x280 b5 never takes a value between
-  its rest and the first step — 35, then 45 and up on the new throttle
-  body; 38, then 44 and up on the original (`17`, `19`, `24`). The ECU
-  holds the rest value while the idle switch is closed (*general*: this
-  throttle body carries one; not from a datasheet). **The new throttle
-  body (2/10) is new with its switch, and its switch clicks audibly;
-  the original's never clicked** (*owner*, 3/12: he took it as worn).
-- **At a crawl it flicks in a rhythm, and the engine swings with it**:
-  runs of four or more flicks 0.3–0.5 s apart, mostly in 2nd, on every
-  capture with driving since 25; b7 swings 5–8 Nm and engine speed tens
-  of rpm in step (`50` at 14 km/h: b5 35 ↔ 55 every 0.39 s, b7 31 ↔ 39,
-  1,926 ↔ 1,951 rpm). **The engine's speed about its trend over 0.4 s in
-  2nd is 1.3–1.8 times as unsteady while the switch flicks** (rms 9.0
-  against 5.6 on `47`, 10.0 / 5.6 on `50`, 8.5 / 6.0 on `55`, 10.2 / 8.0
-  on `62`) — a loop through the driver's foot: the torque step moves the
-  car, the foot moves on the pedal, the switch flips again (*reasoned*).
-- **The new throttle body flicks far more often**: 11–20 % of 0.4-s
-  windows in 2nd at 8–35 km/h since 2/10, 0–0.5 % on the original's
-  three captures with driving — three drives with little 2nd gear (46,
-  277, 109 s), so a lead, not a measurement. The new switch opens 10 raw
-  counts above rest where the original opened 6; the cable was taken up
-  1–2/10 and slackened 27/10 (`vehicle-history.md`).
-- **Not a fuel cut** (*measured*, 3/12, `50` at 841–843 s): the
-  injection time (0x288 b6) holds at 43–45 through every flick; only b7
-  swings. The forums' form — a switch stuck closed above the overrun
-  cut's engine speed, the fuel cut on and off (*general*, VW forums of
-  older cable-throttle engines, no AQY source found) — is not what this
-  car does. What the ECU changes at the flick (the advance, most likely,
-  *reasoned*) is not on the bus; 003 logged at a crawl would show it.
-- **No test** (*the owner's decision*, 3/12: he lives with it; the
-  switch's flicking is not the idle's).
-
-**The speed wandering at a held pedal** (S20 until 25/11): hard to hold
-the speed steady since the job of 1–2/10, which fitted the new throttle
-(Pierburg `7.03703.13.0`) and took up the cable's slack; seen also
-during the EPR flush of 26/10 (soft: the stick, P0507 and 055's
-learning were in it). **The pedal works the throttle by a cable**, so
-what wanders is the plate or the engine's torque at it. **A held plate
-holds the car on every throttle** (`42`, 3/11), and since the pedal was
-greased (27/10) the plate is held as still as on the old throttle — **this
-part lives in the pedal, the cable and the plate**, a little better since
-(*owner*, 28/10). Not S1: above idle with the pedal held.
-
-**To catch any of it**: "teď" in the chat at once on a captured drive;
-the capture reads the stroke, the load, the pedal and the cylinder.
-
 ### S14. Bangs from the exhaust on a downshift without a blip
 
 *Condensed 2/12/2026; the full text in `git show fc201d5:docs/engine-health/open.md`.*
@@ -4550,10 +4465,11 @@ symptom, plain to the owner, so H12 (driveline play) became this
 symptom the same day; its entry as it stood is in
 `git show 0150ac1:docs/engine-health/open.md`, the heading *H12*.
 
-**17/12** (*owner*, `85`; S12, *Since the image of 16/12*): the
+**17/12** (*owner*, `85`; `refuted.md` D18, S12): the
 tip-in cleaner and the hesitation after an upshift gone on the image
 with the fitted throttle model; **the jerk at a crawl was not named
-in it** — *not known* whether it changed.
+in it**. **17/12 evening** (*the owner*): the jerk and the driveline
+are still there — **not pursued**; S12 closed beside it.
 
 **The jerk** (*owner*, reopened 10/11; its earlier forms, play and a
 sticking pedal, closed in `refuted.md` D6): now and then, creeping
@@ -4627,7 +4543,7 @@ Each lists what it explains, what speaks against it, and the test that
 settles it. ✔ fits, ~ fits weakly, ✘ does not fit, — says nothing.
 
 **The columns are the open symptoms that bear on the engine**: S1, S2, S3,
-S4, S5, S11, **S12** (reopened 10/11 night, the jerk at a crawl, which
+S4, S5, S11, S12 (**its column dropped 17/12 evening, when it closed** at the owner's word, `refuted.md` D18; reopened 10/11 night, the jerk at a crawl, which
 left it for S30 on 2/12; since
 25/11 with S20, added 26/10, merged into it, each row keeping the
 stronger of its two marks), S14, S19; S21 (added 6/11, its column dropped when it
@@ -4686,9 +4602,9 @@ and temperature (a fifth more cold): a constant answering to the
 charge alone, as an engine's own scatter does. A fixed fault on all
 four would read the same; no healthy AQY says which.
 
-| S1 | S1s | S2 | S3 | S4 | S5 | S11 | S12 | S14 | S17 | S19 | S22 | S29 |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| ~ | ~ | ~ | ✘ | — | ~ | — | ~ | ✘ | — | ✘ | ~ | — |
+| S1 | S1s | S2 | S3 | S4 | S5 | S11 | S14 | S17 | S19 | S22 | S29 |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| ~ | ~ | ~ | ✘ | — | ~ | — | ✘ | — | ✘ | ~ | — |
 
 - **Against:** 014 reads 12–120 against VW's 0–5; the old converter burned
   through; the misfires and the steady deficit are 3's (S1, *Every
@@ -4843,9 +4759,9 @@ or debris holds its valve a hair open, which costs compression and misses
 at a small charge and is covered by load — the case this hypothesis is
 about. The valve is closed by its spring; the lifter only removes the gap.
 
-| S1 | S1s | S2 | S3 | S4 | S5 | S11 | S12 | S14 | S17 | S19 | S22 | S29 |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| ✔ | ✔ | ✔ | ✔ | ~ | ~ | — | ~ | ~ | — | — | ✔ | — |
+| S1 | S1s | S2 | S3 | S4 | S5 | S11 | S14 | S17 | S19 | S22 | S29 |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| ✔ | ✔ | ✔ | ✔ | ~ | ~ | — | ~ | — | — | ✔ | — |
 
 - **9/11, after the clean** (S1, *The clean of 9/11*; S22): 3's swell
   gone at stop 7 and its floor kept (−8 to −9 %), the swell back a day
@@ -4993,9 +4909,9 @@ At idle the exhaust pulses dip below atmospheric and a crack draws air in.
   air there reaches neither a cylinder nor the front probe, so the fit
   below is the first zone's.
 
-| S1 | S1s | S2 | S3 | S4 | S5 | S11 | S12 | S14 | S17 | S19 | S22 | S29 |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| ~ | ~ | ✔ | ~ | ✘ | ✘ | ✔ | ~ | ✔ | ~ | ✘ | ~ | ~ |
+| S1 | S1s | S2 | S3 | S4 | S5 | S11 | S14 | S17 | S19 | S22 | S29 |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| ~ | ~ | ✔ | ~ | ✘ | ✘ | ✔ | ✔ | ~ | ✘ | ~ | ~ |
 
 - **For:** the puff (S2), the hiss (S11), air for S14's bangs; a 26-year-old
   manifold that has lived through years of misfires; **for the second zone,
@@ -5133,9 +5049,9 @@ plus to the ECU's supply pin and from the battery's minus to the ECU's
 earth, then to the fuse box's input — tenths of a volt on either side
 names the side.
 
-| S1 | S1s | S2 | S3 | S4 | S5 | S11 | S12 | S14 | S17 | S19 | S22 | S29 |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| ~ | ~ | ~ | ~ | ~ | ~ | — | ✔ | ~ | — | ✘ | — | — |
+| S1 | S1s | S2 | S3 | S4 | S5 | S11 | S14 | S17 | S19 | S22 | S29 |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| ~ | ~ | ~ | ~ | ~ | ~ | — | ~ | — | ✘ | — | — |
 
 - **9/11** (S1, *The clean of 9/11*): 3's floor kept after the clean,
   its swell gone for a day: for 3's own circuit in the floor (its supply side and coil since measured sound, 6m of 17/11; the control wire is 6n's); with
@@ -5291,9 +5207,9 @@ cell*) — what real knock does. *Dropped with the renaming*: an arc at
 lead 4's plug end (`refuted.md` C24) and injector 4's click (B7,
 settled against) were cylinder 4's and say nothing of this window.
 
-| S1 | S1s | S2 | S3 | S4 | S5 | S11 | S12 | S14 | S17 | S19 | S22 | S29 |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| — | — | — | — | ✔ | ✔ | — | — | — | ✔ | — | — | — |
+| S1 | S1s | S2 | S3 | S4 | S5 | S11 | S14 | S17 | S19 | S22 | S29 |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| — | — | — | — | ✔ | ✔ | — | — | ✔ | — | — | — |
 
 **Tests** — *Kept for later*, 8w since 15/11 (*the owner*; not scheduled from
 9/10): **G61's** torque and connector (G66's until 17/12; G66 hears 3 and 4); S17's resonance placed by a slow
@@ -5334,9 +5250,9 @@ neither the loop's regulation nor the injection time, so it is not
 3's fuel. The rail's pressure: the common part is the same after high
 revs as after none and the same on every day, within 5 %.
 
-| S1 | S1s | S2 | S3 | S4 | S5 | S11 | S12 | S14 | S17 | S19 | S22 | S29 |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| ~ | ~ | ~ | ~ | — | — | — | ~ | ~ | — | ✔ | ~ | — |
+| S1 | S1s | S2 | S3 | S4 | S5 | S11 | S14 | S17 | S19 | S22 | S29 |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| ~ | ~ | ~ | ~ | — | — | — | ~ | — | ✔ | ~ | — |
 
 - **3 the one cylinder throughout, P0303 four times** (S1, *Every
   stroke named*; S3) — one injector in reach by the cylinder; 25/10
@@ -5474,9 +5390,9 @@ cleared the injector form (`refuted.md` C29).
 
 ### H8. Idle air control and the throttle body
 
-| S1 | S1s | S2 | S3 | S4 | S5 | S11 | S12 | S14 | S17 | S19 | S22 | S29 |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| ~ | ~ | — | ~ | — | — | — | ✔ | — | — | — | — | — |
+| S1 | S1s | S2 | S3 | S4 | S5 | S11 | S14 | S17 | S19 | S22 | S29 |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| ~ | ~ | — | ~ | — | — | — | — | — | — | — | — |
 
 **The throttle body's plug** (8/12 late evening, *owner*; the album
 22:25–22:45, `idle-log.md`): its rear wire seal crumbled black round
@@ -5511,14 +5427,14 @@ or below, and the pre-control over-serves every step by 1.29;
 **whether that gain is in the swings is not shown** (the regulator
 holds through 3's swells, below; the slow swing does not follow the
 factor on the captures). The model's load replaces the meter's only on
-a fault or a collapsing reading at a wide throttle, so S12 ~ at a
-light pedal has no path from it in the code.
+a fault or a collapsing reading at a wide throttle, so S12 (closed 17/12 evening) had no path from it in the code at a
+light pedal.
 
 **Against, the swell** (15/11, S1, *8h's plain idle and its loads*):
 the idle regulator (055 field 2) holds through cylinder 3's swells and
 falls on 18 warm stops, r 0.02 within a stop.
 
-**For: S12's wandering speed (S20 until 25/11), by its timing** (*owner*, 26/10): the speed has been hard
+**For: S12's wandering speed (S20 until 25/11; S12 closed 17/12 evening, `refuted.md` D18), by its timing** (*owner*, 26/10): the speed has been hard
 to hold at a steady pedal since the job of 1–2/10, which fitted this
 throttle and took up its cable's slack. Not measured; a capture with the
 throttle held still would show whether the plate or the engine moves.
@@ -5680,9 +5596,9 @@ clean and not told apart from it.
 3000 rpm for at least nine years (*owner*). Gentle use builds deposits where
 hard use burns them off (*general*).
 
-| S1 | S1s | S2 | S3 | S4 | S5 | S11 | S12 | S14 | S17 | S19 | S22 | S29 |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| ✔ | ✔ | ~ | ✔ | ~ | — | — | ~ | ~ | — | ~ | ~ | — |
+| S1 | S1s | S2 | S3 | S4 | S5 | S11 | S14 | S17 | S19 | S22 | S29 |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| ✔ | ✔ | ~ | ✔ | ~ | — | — | ~ | — | ~ | ~ | — |
 
 - **11/11, the second research**: the clean's relief lasted a day
   (`47`), and **no source gives seat deposit forming again in a day** —
@@ -5848,9 +5764,9 @@ oil run down the valve guide, and the intake's vacuum, highest at idle,
 draws it into the cylinder, where it costs combustion; under load the
 vacuum falls, the flow stops, and what collected burns away.
 
-| S1 | S1s | S2 | S3 | S4 | S5 | S11 | S12 | S14 | S17 | S19 | S22 | S29 |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| ~ | ✘ | — | ~ | — | — | — | — | — | — | — | — | — |
+| S1 | S1s | S2 | S3 | S4 | S5 | S11 | S14 | S17 | S19 | S22 | S29 |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| ~ | ✘ | — | ~ | — | — | — | — | — | — | — | — |
 
 - **For: the shape of 26/10**, worse after idling and gentle driving,
   calmer after work, the calm lasting — what oil collecting at a small
@@ -5945,9 +5861,9 @@ gasket or a hairline in the head next to 3 enters where the cylinder's
 pressure is lowest, at idle vacuum, and steams the charge — a misfire
 at idle on that cylinder, eased by load, and a plug kept clean.
 
-| S1 | S1s | S2 | S3 | S4 | S5 | S11 | S12 | S14 | S17 | S19 | S22 | S29 |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| ~ | ~ | ~ | ~ | — | — | — | — | ~ | — | — | — | — |
+| S1 | S1s | S2 | S3 | S4 | S5 | S11 | S14 | S17 | S19 | S22 | S29 |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| ~ | ~ | ~ | ~ | — | — | — | ~ | — | — | — | — |
 
 - **For:** one cylinder at idle; load helps (a higher manifold pressure
   draws less in, *reasoned*); **plug 3 the cleanest** of the 10/10 set
@@ -6002,15 +5918,14 @@ idle cell learns, and it takes fuel away there (−6 to −9 %, S19). Main
 beam took 0.07 V off the battery and 0.54–0.63 V off 004 (15/11, H4),
 so a load would widen the gap and enrich more (*reasoned*).
 
-| S1 | S1s | S2 | S3 | S4 | S5 | S11 | S12 | S14 | S17 | S19 | S22 | S29 |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| — | — | — | — | — | — | — | ~ | — | — | ✔ | — | — |
+| S1 | S1s | S2 | S3 | S4 | S5 | S11 | S14 | S17 | S19 | S22 | S29 |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| — | — | — | — | — | — | — | — | — | ✔ | — | — |
 
 - **For:** 004 sits 0.4–0.5 V under the battery with no large load
   (13.1 against 13.57 V, 15/11) and loses most of a load's step on the
   way (S25); 032's idle cell is additive and negative, as a fixed
-  over-allowance at short pulses would make it; S12 ~ where a load or
-  the pulse changes at a crawl.
+  over-allowance at short pulses would make it.
 - **Against:** it acts on all four alike, so **it does not pick 3**
   (S1, S3); whether M5.9.2 corrects the delay from its own supply pins
   is *not known* (the manual and the flash images not read for it);
@@ -6240,9 +6155,9 @@ mixture**, and a reading off by a few per cent now — a contact, the
 earth — would reach 032 (S19; `lambda-adaptation.md` M2) and, in its
 measure, the idle's hunt.
 
-| S1 | S1s | S2 | S3 | S4 | S5 | S11 | S12 | S14 | S17 | S19 | S22 | S29 |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| ~ | — | — | — | — | — | — | ~ | — | — | ✔ | — | — |
+| S1 | S1s | S2 | S3 | S4 | S5 | S11 | S14 | S17 | S19 | S22 | S29 |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| ~ | — | — | — | — | — | — | — | — | ✔ | — | — |
 
 - **For:** 24/9's calmer idle and its reading above; the meter's own
   reading **4–6 % lower on all three logs since 8y** cleaned the plug and
@@ -6253,8 +6168,7 @@ measure, the idle's hunt.
   the wires undamaged — the plug, not the wiring, was worn (felt, not
   measured: no resistance read across it); the swap of 24/9 renewed the meter's half of
   every contact too, so its change was a contact's as well as a
-  sensor's (*reasoned*). S12 ~: the same model sets the torque at a
-  crawl.
+  sensor's (*reasoned*).
 - **Against:** **no flicker and no drift** on the bus, before or after
   8y (C2, 28/11); the ECU's injection the same for every cylinder to
   0.2 %, so not 3 (C2); **since 8y nothing in b7 (21–25) or the slow
@@ -8563,7 +8477,7 @@ list C for 3's floor apart from its swell — the floor reads as A's in
 |---|---|---|---|
 | A1 | **H0** normal for this engine | A common part that no repair, day or drive has moved, and that answers only to the charge, is what an engine's own scatter looks like; a fixed fault reads the same, and no healthy AQY says which. Against: 014 far above VW's 0–5 — but that is 3's, list B. **17/11, the fourth research**: still no healthy M5.9.2 log found; it gains only as the belt loses | 014 on a healthy AQY, VCDS only (a capture is not obtainable) |
 | A2 | **H13** deposits on all four, each in its own measure (the common part's form; *added 8/12 at the owner's question*) | **The borescope** (19–20/10): a thin layer on every crown, a crust on 4's bowl edge, 3's breaking up — ports and chambers **3 > 4 > 2 > 1**; **each cylinder's stroke-to-stroke scatter 3 > 4 ≈ 1 > 2** at every capture (S1, *Every stroke named*; `cylinders-share.csv`), and each its own floor on 3's floor (3 −9.7, 4 −4.4, 1 +1.6, 2 +2.8 %; 18/11) — nearly the deposit's order; nine years seldom above 3,000 rpm (*owner*), where deposit builds (*general*); the common part is the flame kernel's scatter at the lowest load, which the bottled gas's faster burn took nearly all of (9/11), and chamber deposit can slow and unsettle an early burn (*general*, not measured here). **Against**: no cleaner moved it — the DFI can, Liqui Moly, two 44K Platinum tanks, the hydrogen — flat at 2.6–3.2 rpm rms since 24/9 and flat with the date (S1, *From the beginning*); the inlet valves' backs carry only lacquer, so not the mixture's preparation at the valve; H0 reads the same. A cleaner too weak for the chamber's hard layer reads as both. **13/12, weakly against the slow-burn form**: Stage Z 4's 15–22 % stronger lever left the common part where it was, so it is more how much of a charge burns than when (S1, *What Stage Z 4 changed, measured*) — a deposit that only slows the early burn would have grown with the lever. **14/12, the spark series**: **the common part followed the spark** — −0.046 rpm rms a degree of advance, about +25 % from +9.8° to −4.4° while the lever grew some 2½ times: part of it the burn's timing or the edge of stability at a late spark, most of it not (S1, *The spark series read*); a deposit's slow early burn on all four, weakly for. **14/12 night, cylinder by cylinder**: the late spark roughened 4 by over a quarter, 1 by a fifth, 2 by a seventh and 3 by a twentieth — not the deposit's order (3 > 4 > 2 > 1), so the "weakly for" does not hold by cylinder (S1, *The spark series, cylinder by cylinder*). Its form for 3 is B2 | `plan.md` Step 3, repair A, in the spring — reaches list A only if 1 and 2 are soaked as well as 3 and 4: then `--expect common-@H13`, the scatter's order 3 > 4 ≈ 1 > 2 kept |
-| A3 | **H8** throttle and idle control | The air and the idle regulation act on all four alike, and S12's wandering speed (S20 until 25/11) dates from this throttle (*owner*). Against: 055's two fields sum to the same correction at every warm idle (27/10), so a reset or the A/C gives no more air; the advance's scatter does not go with the common part (003, 12/11); 014 does not follow 055's learnt value (`refuted.md` C19); the regulator holds through 3's swells on 18 stops (15/11) | no test left for the idle; S12's wandering speed keeps it |
+| A3 | **H8** throttle and idle control | The air and the idle regulation act on all four alike, and S12's wandering speed (S20 until 25/11) dated from this throttle (*owner*; S12 closed 17/12 evening, no longer felt since the throttle model's fit, D18). Against: 055's two fields sum to the same correction at every warm idle (27/10), so a reset or the A/C gives no more air; the advance's scatter does not go with the common part (003, 12/11); 014 does not follow 055's learnt value (`refuted.md` C19); the regulator holds through 3's swells on 18 stops (15/11) | no test left for the idle; S12's wandering speed keeps it |
 | A4 | **H7** the rail's pressure | A hot rail after a hot drive fits the time of the rough start, not its one cylinder; S19 fits it (shared with H16 until 17/11, `refuted.md` C30). Against: the regulator answers its reference (`refuted.md` C20); a high base pressure does not fit 032's positive part load; **17/11**: nor a return restriction, which would pull both cells negative (S19, *re-reckoned*); the common part is the same after high revs as after none; never gauged | a rail gauge (*Kept for later*, 8u): 2.5 bar at idle, 3.0 with the regulator's hose off, 2.0 or more ten minutes after switching off (`vcds.md`) |
 | A5 | **H2** a leak ahead of the converter | Widened 10/11 to the zone between the probes (the joint, the flex, the plugged boss), which gives a lean rear probe at idle but not 032 or the dips; S2, S11 and S14's air; **27/11** S17's knock on the exhaust, the flex behind the manifold suspected (*owner*; weak, a rattle is not a leak). Against: the cold tailpipe and smoke tests found nothing; the visible manifold has no soot and no holes (31/10); 032's idle cell takes fuel away, where air ahead of the front probe would add it; the front loop holds through 3's swell; the rear probe's sinking was the old probe's; cannot pick a cylinder. Untested: a crack open only hot, the part under the heat shield | none planned (the warm tailpipe test dropped 15/11, *the owner*) |
 | A6 | **H18** oil past the stem seals | All four alike: worse after idling, calm after a working drive; for one valve it is the swell's second reading (list B's matter, S1, *The swell's shape*). **For, 17/11**: a brown liquid stood round the backs of inlet valves 2, 3 and 4 with the manifold off, there before the wash (*owner*) — the first direct sight of oil at the valves, though the old joint left the same and it does not pick 3; **17/11 (`54`)**: the joint new and the swell as before, so the joint's oil was not it (`refuted.md` C28). Against: it does not grow with the time into a stop; **no blue smoke ever**, the plugs dry; **17/11**: 3 no worse in the first seconds after a coast-down, the deepest vacuum **10/12 evening**: the one-valve form on 3 weaker — the vacuum and the oil's supply are steady through `58`'s 32 level minutes | the oil level on the fresh oil (*Routine*, the oil level); the plugs at `plan.md` Step 3 (8v) |
@@ -8657,9 +8571,8 @@ rose slightly; put back the same day (`refuted.md` D9).
   after; two or three full-throttle pulls once the oil is at 90 °C; no
   injector cut (`tools/cylscan.py` names the cylinders); **"konec"**
   into the chat ends it; a stop of about five minutes when Claude asks
-  for one; **"teď"** at once at a hard jerk at a crawl (S30) or the hopping
-  at a light pedal (S12: only the time lets a capture be read at that
-  moment).
+  for one; **"teď"** at once at a hard jerk at a crawl (S30: only the time lets a capture be read at
+  that moment).
 - **The oil level about every 500 km** (6i; H18, S28): level ground, at
   least 5 minutes standing, the dipstick photographed with the
   odometer; any top-up in litres. A falling level reads oil burnt (H18)
