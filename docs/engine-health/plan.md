@@ -2521,7 +2521,11 @@ the pulls to the top):
   air of 20 °C or over (Part 1, *Next*, step 2).
 - **His ear** (*the owner*, 17/12 evening): the pull cleaner, a hair
   less power about 5,500 rpm, the same above; the sound above 6,000
-  rpm hard to tell at speed, no answer pull by pull. The torque the
+  rpm hard to tell at speed, no answer pull by pull — afterwards
+  probably the engine's general noise at those revs, and S8 closed
+  at his word (`refuted.md` D3). **The limiter**: 3rd held there
+  4.6 s on purpose at 6,220–6,340 rpm, 020 at zero on every field,
+  003.4 30.8°. The torque the
   acceleration needs over b7's 0.97, median of fifteen pulls (`gate`
   0.90; `drivescan.py --pulls`).
 - **The idle, untouched by the image**: `changecheck.py check 87

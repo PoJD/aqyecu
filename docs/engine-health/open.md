@@ -41,7 +41,7 @@ bytes on 0x604 are one of the instruments (`docs/firmware/frames.md`).
 
 ---
 
-## Where it stands — 17 December 2026, evening (**`wot3` read** (`87`, the drive home on `fuel34b-adv8-swing6-throttle-gate-wot3.bin`): **at full throttle one knock in 212 s** — field 2 at 5,860 rpm; **none from 5,900 rpm over eight pulls** (`gate` 4.4 a 10 s), none at 4,800–5,300 rpm (1.0), none under 4,800 — the knock forecast met or better, in intake air of 9 °C at the top; **003.4 at the top flat at 30.75°**, 1.75° over the cap by the map's rule (*not known* why; S4); the idle's seven forecasts met, the five-minute stop named by 202 at 1 −1.9, 3 −0.8, 4 +0.9, 2 +1.8 %; **by the rule nothing steps — `wot3` stays**, the 25-minute warm stop on it and 020 at 20 °C still to come; the oil not cooler through the pulls (109 °C, 104–111 on every drive with pulls), his question; 032 read 0 / 0 before the write after the cable's boot mode; the ranking unchanged. Before it, 17/12 night: **`wot3` written before the drive home** — the top capped at 29°, the row at 5,000 rpm two steps back, nothing added: the owner's aim is no knock anywhere over the whole range, on this car and this petrol; 020's fields are named by the code, cylinders 1, 3, 4, 2, taken as it stands at his word, and the sound above 6,000 rpm is part of S4 and S8; **the hypotheses brought to the code's order the same night — the top's knock is cylinder 3's, the idle's weak cylinder, September's retard cylinder 2's, the strongest; H5 is cylinder 2's window on G61; the ranking's order unchanged**; the row at 5,000 rpm knocked on cylinder 2 about once a 10 s of full throttle on the maps before the fit too, at the original's spark, so `wot3` was not expected to silence it (on `87` it was silent, 38 s). How the night got there — the spark's corner was to stay for the drive home, at the owner's objection: he heard nothing, the car pulled to the top, and the retard up there was always seen; read again in the code and by events — one knock is one 3 °CA step given back over eight seconds, so "18 of 20 samples" was a few knocks — the image knocks no more than the original map did to 5,900 rpm, and above it 020's field 2 knocks on the climb past 5,950 rpm as it did on the original, only in every pull; **the drive home logs 020 003 006 through six pulls, three lifted at 5,800 rpm and three carried to the top**; **his aim, said the same night: this car on this petrol is the yardstick, not the original map — no knock above 6,000 rpm at all — and on reflection the engine does not sound quite healthy to him up there**, so `wot2` was built (the rows at 6,200 and 6,520 rpm capped at 29°, 2.25–8.25° under the original); **his third word: no knock anywhere, the whole range of engine speed, and which cylinder knocks does not matter**; read by cell (`knockscan.py --cells`), the image in the ECU knocks at full throttle from about 5,000 rpm and nowhere else — 13 minutes under load below 4,800 rpm, one knock — and before the fit the low and middle speeds stood on field 4's limit, so nothing is added lower down and the row at 5,000 rpm comes back with the top — `wot3`; **the code keeps 020's fields in firing order — by it fields 1 to 4 are cylinders 1, 3, 4, 2** — not checked on the car, at his word: it changes nothing on the map (S4); **`gate` read**, the first drive on `fuel34b-adv8-swing6-throttle-gate-wot.bin` (`86`): **by the rule written before it the fuel stays** — over the warm stop's first 25 minutes, named by 202, 1 −1.1, 3 −0.6, 4 +0.2, 2 +1.6 % against `85`'s +8.2 / +1.0 / +1.7 / −10.8, pair 2/3's weak strokes 2.2 a thousand against 7.1, pair 1/4's 3.2 against 1.4; misfire detection on through 100 % of both stops, the gate's new band clean; the spark's corner read "back by half" by its rule as written — above 6,000 rpm field 2 retarding in 18 of 20 samples, to 6.0 °CA twice, the bands to 6,000 rpm quiet (0.5–1.1 °CA summed) — a reading withdrawn the same night (above); before it, **`image` read**, the first drive on `fuel134-adv8-swing6-throttle.bin`: the swing's gauge met at 0.78 %, 006.4 from −10.2 to −1.6 %, every pull high, 2 not worse by the rule and still the weak one at −12 %; **014 read zero because a write forgets the crank wheel** — misfire detection read in the code, its load gate at the idle to go into the next image; **the pulls after the fit**: more fuel and a richer mixture, the spark 3.5–5° later at the true load; **the four cylinders read against their fuel as one model**, and the next image proposed on it — the factor on 3 and 4 at 134 with the gate; **17/12 evening, the owner: that image is the next step, with the spark's full-throttle corner in it and 020 read after it — built as `fuel34b-adv8-swing6-throttle-gate-wot`; S8, the top end, reopened; the cylinders named from block 202 from now on**; **17/12 night, the audit's A011 answered before the write, all six findings accepted in their facts: the pulls stand at load 137–141 and not 120–128, so the corner as built gives about half of the spark back below 6,000 rpm; 202's names are bound to their run and nothing after `75` is named by its strongest stroke; the rules for the fuel, the spark and the gate made exhaustive — and the owner keeps the spark's corner in this image against the audit's advice to try it apart; then, on his word and before the write, the corner moved onto the columns of load the pulls read — +2.25 / +3.0 / +2.9 / +1.5° by band, 218 cells, `e16cf98e…3d82`**; the state of 16/12, every step of that day, is `git show ca2afc4:docs/engine-health/open.md`)
+## Where it stands — 17 December 2026, evening (**`wot3` read** (`87`, the drive home on `fuel34b-adv8-swing6-throttle-gate-wot3.bin`): **at full throttle one knock in 212 s** — field 2 at 5,860 rpm; **none from 5,900 rpm over eight pulls** (`gate` 4.4 a 10 s), none at 4,800–5,300 rpm (1.0), none under 4,800 — the knock forecast met or better, in intake air of 9 °C at the top; **003.4 at the top flat at 30.75°**, 1.75° over the cap by the map's rule (*not known* why; S4); the idle's seven forecasts met, the five-minute stop named by 202 at 1 −1.9, 3 −0.8, 4 +0.9, 2 +1.8 %; **by the rule nothing steps — `wot3` stays**, the 25-minute warm stop on it and 020 at 20 °C still to come; the oil not cooler through the pulls (109 °C, 104–111 on every drive with pulls), his question; 032 read 0 / 0 before the write after the cable's boot mode; the ranking unchanged; **S8, the top end, closed at his word** — the pulls back, and 4.6 s held at the limiter in 3rd (6,220–6,340 rpm, 003.4 30.8°) with 020 at zero on every field; the sound above 6,000 rpm, he says, probably the engine's own noise at those revs (`refuted.md` D3). Before it, 17/12 night: **`wot3` written before the drive home** — the top capped at 29°, the row at 5,000 rpm two steps back, nothing added: the owner's aim is no knock anywhere over the whole range, on this car and this petrol; 020's fields are named by the code, cylinders 1, 3, 4, 2, taken as it stands at his word, and the sound above 6,000 rpm is part of S4 and S8; **the hypotheses brought to the code's order the same night — the top's knock is cylinder 3's, the idle's weak cylinder, September's retard cylinder 2's, the strongest; H5 is cylinder 2's window on G61; the ranking's order unchanged**; the row at 5,000 rpm knocked on cylinder 2 about once a 10 s of full throttle on the maps before the fit too, at the original's spark, so `wot3` was not expected to silence it (on `87` it was silent, 38 s). How the night got there — the spark's corner was to stay for the drive home, at the owner's objection: he heard nothing, the car pulled to the top, and the retard up there was always seen; read again in the code and by events — one knock is one 3 °CA step given back over eight seconds, so "18 of 20 samples" was a few knocks — the image knocks no more than the original map did to 5,900 rpm, and above it 020's field 2 knocks on the climb past 5,950 rpm as it did on the original, only in every pull; **the drive home logs 020 003 006 through six pulls, three lifted at 5,800 rpm and three carried to the top**; **his aim, said the same night: this car on this petrol is the yardstick, not the original map — no knock above 6,000 rpm at all — and on reflection the engine does not sound quite healthy to him up there**, so `wot2` was built (the rows at 6,200 and 6,520 rpm capped at 29°, 2.25–8.25° under the original); **his third word: no knock anywhere, the whole range of engine speed, and which cylinder knocks does not matter**; read by cell (`knockscan.py --cells`), the image in the ECU knocks at full throttle from about 5,000 rpm and nowhere else — 13 minutes under load below 4,800 rpm, one knock — and before the fit the low and middle speeds stood on field 4's limit, so nothing is added lower down and the row at 5,000 rpm comes back with the top — `wot3`; **the code keeps 020's fields in firing order — by it fields 1 to 4 are cylinders 1, 3, 4, 2** — not checked on the car, at his word: it changes nothing on the map (S4); **`gate` read**, the first drive on `fuel34b-adv8-swing6-throttle-gate-wot.bin` (`86`): **by the rule written before it the fuel stays** — over the warm stop's first 25 minutes, named by 202, 1 −1.1, 3 −0.6, 4 +0.2, 2 +1.6 % against `85`'s +8.2 / +1.0 / +1.7 / −10.8, pair 2/3's weak strokes 2.2 a thousand against 7.1, pair 1/4's 3.2 against 1.4; misfire detection on through 100 % of both stops, the gate's new band clean; the spark's corner read "back by half" by its rule as written — above 6,000 rpm field 2 retarding in 18 of 20 samples, to 6.0 °CA twice, the bands to 6,000 rpm quiet (0.5–1.1 °CA summed) — a reading withdrawn the same night (above); before it, **`image` read**, the first drive on `fuel134-adv8-swing6-throttle.bin`: the swing's gauge met at 0.78 %, 006.4 from −10.2 to −1.6 %, every pull high, 2 not worse by the rule and still the weak one at −12 %; **014 read zero because a write forgets the crank wheel** — misfire detection read in the code, its load gate at the idle to go into the next image; **the pulls after the fit**: more fuel and a richer mixture, the spark 3.5–5° later at the true load; **the four cylinders read against their fuel as one model**, and the next image proposed on it — the factor on 3 and 4 at 134 with the gate; **17/12 evening, the owner: that image is the next step, with the spark's full-throttle corner in it and 020 read after it — built as `fuel34b-adv8-swing6-throttle-gate-wot`; S8, the top end, reopened; the cylinders named from block 202 from now on**; **17/12 night, the audit's A011 answered before the write, all six findings accepted in their facts: the pulls stand at load 137–141 and not 120–128, so the corner as built gives about half of the spark back below 6,000 rpm; 202's names are bound to their run and nothing after `75` is named by its strongest stroke; the rules for the fuel, the spark and the gate made exhaustive — and the owner keeps the spark's corner in this image against the audit's advice to try it apart; then, on his word and before the write, the corner moved onto the columns of load the pulls read — +2.25 / +3.0 / +2.9 / +1.5° by band, 218 cells, `e16cf98e…3d82`**; the state of 16/12, every step of that day, is `git show ca2afc4:docs/engine-health/open.md`)
 
 *What was done and measured, day by day, is `idle-log.md`; each result
 is in the evidence of its symptom and hypotheses below. This section
@@ -58,13 +58,13 @@ with a tick, S21 P0440 and the summer overpressure, S23 the new rear
 probe's signal at zero, S24 the coolant reading, S25 the supply at idle
 under load (8/12). **S26, the squeal from the engine bay, closed
 10/12 and reopened 11/12** (heard again at a warm idle). **S8, the
-top end, closed 4/10 and reopened 17/12** (*the owner*: the pulls
-less willing above about 5,000 rpm since the throttle model's fit;
-the spark there 3.5–5° later at the true load — `gate` gave 2.2–3°
-of it back; *the owner*, 17/12 night: it pulls to the top again; 020
-by events no worse than on the original map; `wot3`, the top capped,
-read on the drive home 17/12 evening: no knock from 5,900 rpm, the
-pull cleaner to him; S4, S8).
+top end, closed 4/10, reopened 17/12 and closed again 17/12 evening
+at his word** (`refuted.md` D3: the pulls less willing above about
+5,000 rpm since the throttle model's fit, the spark there given back
+by `gate` and `wot3`; on `wot3` no knock from 5,900 rpm and none in
+4.6 s held at the limiter in 3rd, the pull cleaner to him; the sound
+above 6,000 rpm, he says, probably the engine's own noise at those
+revs).
 **Hypotheses settled** (`refuted.md` §C): H3 (C28),
 H9, H10, H11 (C32), H14 (C23, C33), H15, H16 (C30), H17, H19, H21
 (C31), **H24, the timing belt (C34, 8/12)**, and the forms C25 (the
@@ -379,33 +379,12 @@ H12 became a symptom, S30 (*the owner*, 2/12).
   nothing, 8/12).
 - **The knock control's field 4 — cylinder 2 by the code**: S4
   retard on field 4 (field 2, cylinder 3, beside it at the limiter
-  and in every pull to the top on `gate`), with the sound above
-  6,000 rpm; S5 field 4 high in 026 in neutral; 8w kept for later.
+  and in every pull to the top on `gate`; none from 5,900 rpm on
+  `wot3`); S5 field 4 high in 026 in neutral; 8w kept for later.
   **The fields run in firing order — 1, 3, 4, 2 — and the code is
   taken as it stands** (*the owner*, 17/12 night: trusted over
   VCDS's label, no check on the car; S4, *Which cylinder a field
   is*). *Until 17/12 this read "the cylinder 4 knock window".*
-- **The top end**: **S8** the pulls less willing above about 5,000
-  rpm since the throttle model's fit (reopened 17/12) — the spark
-  3.5–5° later at the true load; `gate` (`86`) gave 2.2–3° of it back
-  and *the owner* says it pulls to the top again (17/12 night; on
-  reflection the engine does not sound quite healthy to him above
-  about 6,000 rpm); 020 by events: no more knock than on the original
-  map to 5,900 rpm, field 2 on the climb past 5,950 rpm in five pulls
-  of six — the corner stays for the drive home, the rule's "back by
-  half" withdrawn (S4, *By events*; S8). **His second word**: above
-  about 6,000 rpm it does not sound quite healthy, and the aim is no
-  knock there at all (S4, *The owner's aim*; the sound is part of
-  S4 and S8, his decision). **His third word**: no knock anywhere,
-  the whole range. By cell the image knocks at full throttle on the
-  row at 5,000 rpm's stretch (4,800–5,300 rpm, 1.0 a 10 s) and from
-  5,900 rpm (4.4), and nowhere under 4,800 rpm (S4, *The whole map
-  by cell*). **So `wot3` is written before the drive home** (his
-  fourth word): the top capped at 29°, the row at 5,000 rpm two
-  steps back, nothing added below. **Read on it** (`87`, 17/12
-  evening): one knock in 212 s of full throttle, none from 5,900 rpm
-  over eight pulls; 003.4 flat at 30.75° at the top; `wot3` stays
-  (S4, *`wot3` read*).
 - **The mixture**: S19 P0172 once, and 032's split — **ranked in
   `lambda-adaptation.md`**: the idle cell −4 to −9 % on every settled
   reading before the garage, −0.8 to −2.3 on the five since its
@@ -943,8 +922,9 @@ first captured drive at about 20 °C outside or over** — no step is
 added before two such drives. **Open with him**: 003.4 at the top
 reads 30.75°, not the cap's 29.0 (S4, *`wot3` read*) — the cap's
 height on the map or as read; the knock is gone at it either way.
-**Closed by him** (17/12 night): the sound above 6,000 rpm is part of
-S4 and S8; which cylinder 020's fields are is taken from the code and
+**Closed by him**: S8, the top end (17/12 evening, `refuted.md` D3 —
+the sound above 6,000 rpm, he says, probably the engine's own noise
+at those revs); which cylinder 020's fields are is taken from the code and
 not checked on the car (S4).
 **The record of the step before**: **`fuel34b…gate-wot3`** (written
 17/12 about 16:30–16:40 before the drive home, `69cc4028…8707`; read
@@ -2068,7 +2048,8 @@ stroke's work against the four's mean, warm:
   tip-in cleaner and **the hesitation after an upshift with the pedal
   floored again gone** (recorded in S12 and S30 at his word, 17/12
   evening); the pulls not as willing above about 5,000 rpm (S8,
-  reopened at his word the same evening; H23, *The pulls after the
+  reopened at his word the same evening, closed again after `wot3`,
+  `refuted.md` D3; H23, *The pulls after the
   fit*).
 - **`gate` read** (`86`, 17/12, read in the cloud the same day;
   **`fuel34b-adv8-swing6-throttle-gate-wot.bin`'s first drive**, the
@@ -3797,7 +3778,7 @@ only on a drive whose state is known, which takes a few pulls in 3rd or
   in neutral to about 3,500 rpm twice (`55`, `62`) — two stops, not a
   rule; watched.
 
-### S4. Knock retard on 020's field 4 (cylinder 2 by the code) — near the limiter on field 2 (cylinder 3) beside it, with a sound above 6,000 rpm — and cylinder 4 a little short under load
+### S4. Knock retard on 020's field 4 (cylinder 2 by the code) — near the limiter on field 2 (cylinder 3) beside it — and cylinder 4 a little short under load
 
 *Condensed 2/12/2026 at the owner's request; every log's figures as they
 stood are in `git show fc201d5:docs/engine-health/open.md`, this heading.
@@ -3813,9 +3794,11 @@ it stands at the owner's word** — the code is trusted over VCDS's
 label, which has misled before and does not fit this ECU; no check
 on the car is planned. The text below was written by field and is
 left so; what 4 gives under load, from the bus, is the real
-cylinder 4. **The sound above about 6,000 rpm at full throttle is
-part of this symptom and of S8** (*the owner*, 17/12 night), not one
-of its own.
+cylinder 4. **The sound above about 6,000 rpm at full throttle** was
+part of this symptom and of S8 from 17/12 night; **on 17/12 evening,
+after `wot3`, *the owner*: he can hardly tell it apart, probably the
+engine's general noise at those revs** — so it is no longer read
+here, and S8 is closed (`refuted.md` D3).
 
 **What is seen.** Groups 020 and 022/023: cylinder 4 retards in steps up
 to 13.5–15 °CA, on tip-ins after a coast or a gearchange and on hard
@@ -4014,7 +3997,9 @@ retard):
   spark (`plan.md` Part 2, *`wot2`*, *`wot3`*). **On `87` the rises
   at the top went with the spark** — none from 5,900 rpm over eight
   pulls — so it was knock; his ear could not tell the sound at speed
-  (*`wot3` read*, below). **His third
+  (*`wot3` read*, below). **17/12 evening, his word**: he can hardly
+  tell a difference — probably the engine's general noise at those
+  revs; with S8 closed it is no longer part of this symptom. **His third
   word, the same night**: no knock anywhere, and the whole range of
   engine speed made right, even where that is consumption more than
   power; which cylinder knocks does not matter to him.
@@ -4201,100 +4186,6 @@ depends on the day — a part resonating with temperature, or the engine's
 own noise at the speeds held — more than at a sensor's contact. One
 sweep: watched; the garage at Step 1 (8/12) found nothing else
 (*the owner*: "jinak nic"; `idle-log.md`).
-
-### S8. Less willing above about 5,000 rpm at full throttle, and not quite healthy to the ear above 6,000 — reopened 17/12/2026
-
-*Closed 4/10 as "loses breath above 5000 rpm" (`refuted.md` D3: after
-the hard drive of 4/10 the car pulled better at the top); reopened
-17/12 evening at the owner's word.*
-
-**What is felt** (*owner*, 17/12, `85`, the first drive on the fitted
-throttle model): the pulls less willing above about 5,000 rpm,
-"weaker again".
-
-**What is measured** (H23, *The pulls after the fit*; `ecu/README.md`,
-*Full throttle on the fitted model*): **not less fuel** — the most a
-stroke of any drive and the richest front probe; **the spark 3.5–5°
-later** at 4,500–6,000 rpm than on the days with the load on the cap
-(21.8 / 22.5 / 24.4° against `81`'s 24.0 / 25.9 / 29.6°), the map
-read at the load the engine has; the torque the acceleration needs
-0–5 % under `81`'s above 5,000 rpm, inside what the bus tells apart.
-So the seat has a mechanism and the bus no figure for its size.
-
-**The cause is read in the map, not one the hypotheses differ on**:
-until 16/12 the ECU's cap on the load made the pulls read the spark
-map one to two columns to the left; the fit ended that. **No column
-is added to the fit tables** and the idle's ranking is untouched —
-like S4 it stands outside it; H23's entry carries the reading.
-
-**What is done about it** (*the owner*, 17/12 evening; `plan.md` Part
-1, *Next*, Part 2, *The spark at the top*): the next image raises
-nineteen cells of the main spark map — up to 3° at 4,600–6,520 rpm,
-each row on the columns of load its pulls read; **at the pulls' own
-load, `A6` 137–141 to 5,500 rpm and 121 above 6,000, they add +2.25 /
-+3.0 / +2.9 / +1.5° by band: `81`'s spark to 5,500 rpm and 2° under
-it above** (*the owner*, 17/12 night, before the write: the corner
-moved onto those columns; *as first built*, on the columns 110–140
-for a load of 120–128 the pulls do not have, it gave +1.1 / +2.0 /
-+2.4 / +1.6° — the audit's A011.2 — and the audit asked that it be
-left so) — and
-**020 is logged through its pulls**, because on the capped days the
-knock control was taking that advance back from 4 and 2 above 5,300
-rpm (S4). The rule it is read by is written there before the write.
-**Read on `gate`** (`86`, 17/12; S4): the corner reached the engine
-(003.4 23.3 / 24.8 / 27.8 / 33.0° by band, about a degree under the
-forecast, the knock control's share included); quiet to 6,000 rpm,
-2 retarding above 6,000 in 18 of 20 samples — "back by half" by the
-rule as written, **withdrawn 17/12 night**. **His word** (*the
-owner*, 17/12 night): the car drove well and pulled to the top,
-nothing heard, much like the earlier maps; he will not have spark
-taken out of the whole corner for a retard that was always there at
-the top, and had meant to ask for more. **Read again by events** (S4,
-*By events*; the knock control in the code): to 5,900 rpm the image
-knocks no more than the original map did, and from there it is field
-2 on the climb past 5,950 rpm, as on the original, only in every pull
-— so **the corner stays for the drive home**, which logs 020 through
-six pulls, three from about 1,500 rpm lifted at about 5,800 and
-three carried to about 6,300 (`plan.md` Part 1, *Next*; what was proposed then — the
-top two rows back to the map's own and a little more at 5,000–5,600
-rpm — is dropped). **His second word the same night**: the aim
-is this car on this petrol, not the original map — no knock above
-6,000 rpm at all — and on reflection **the engine does not sound
-quite healthy to him above about 6,000 rpm** (S4, *The owner's aim*).
-So **`wot2` was built** — the rows at 6,200 and 6,520 rpm capped at
-29°, under the original, the rest of the corner kept; nothing is
-added at 5,000–5,600 rpm. **His third word**: no knock anywhere. By
-cell (S4, *The whole map by cell*) `gate` knocked on the row at
-5,000 rpm's stretch too — 4,800–5,300 rpm, five knocks in 50 s on
-three fields. **His fourth**: the map made right over the whole
-range is written before the drive home — **`wot3`**
-(`69cc4028…8707`): `wot2`'s cap and **the row at 5,000 rpm two of
-the corner's steps back** (`plan.md` Part 2, the rule, *`wot3`*),
-half of what the corner gave this symptom at 5,000–5,300 rpm. **The
-sound above about 6,000 rpm is part of this symptom and of S4** (his
-decision). The torque by the acceleration not read.
-**Read on `wot3`** (`87`, 17/12 evening; S4, *`wot3` read*): **one
-knock in 212 s of full throttle, none from 5,900 rpm over eight
-pulls** — the knock went with the spark, so it was knock (*reasoned*,
-as written before the write); 003.4 flat at 30.75° from 6,200 rpm.
-*The owner*: the pull cleaner, a hair less power about 5,500 rpm, the
-same above; the sound above 6,000 rpm hard to tell at speed. The
-torque the acceleration needs over b7's 0.97 (median of fifteen pulls;
-`gate` 0.90), 0.85–0.91 at 5,000–6,000 rpm and 0.76 above 6,000 in
-3rd — inside what the bus tells apart (`drivescan.py --pulls`).
-
-**It closes** when he says the pulls are back and the sound above
-6,000 rpm gone — said 17/12 night for `gate`'s pulls to about 6,000
-rpm —
-and 020 has been read on two drives, by events since 17/12 night —
-or when he takes the top end as it is. **020 has now been read on
-two drives** (`86`, `87`) and he found `wot3`'s pull cleaner; whether
-the sound above 6,000 rpm is gone he could not tell at speed — so the
-symptom stands until he says it. **Those two drives are winter's**: 5–10 °C outside in the week of
-the write (*the owner*, 17/12), the kindest air for knock, so 020
-rides with the pulls once more on the first captured drive at about
-20 °C or over (`plan.md` Part 1, *Next*, step 2) — a reading of the
-map's margin, not a condition for closing this.
 
 ### S11. A hiss at the back of the engine at a warm idle
 
@@ -4707,7 +4598,6 @@ crank pulley's damper fine by eye. **Tests**: none planned;
 | S14 ↔ S17 | **possible** (*owner*, 27/11) | both from the exhaust; S14's rhythm, slower than the engine's cycle, could be S17's part at a lower frequency, loudest when the engine brakes downhill in 2nd (S14) |
 | S14 ↔ S3 | **possible** | 014 is blind on the overrun, so it cannot be aligned |
 | S4 ↔ S5 | **very likely one thing** | same window — field 4's, cylinder 2's by the code (17/12), on G61 — same speeds; S5 needs no combustion |
-| S8 ↔ S4 | **one trade** (17/12, *reasoned*) | the spark the top end lost with the throttle model's fit is the spark the knock control was taking back from cylinders 2 and 3 (fields 4 and 2) above 5,300 rpm on the capped days (S4, *Against the meter's two states*); 020 on `gate` read both (S4, *By events*: the spark back, the knock no more than on the original map) |
 | S4/S5 ↔ S1/S3 | **possible through cylinder 3** (17/12, *reasoned*; "none measured" until then) | by the code the knock from about 5,900 rpm is cylinder 3's (020's field 2), the cylinder of the idle's deficit and of 014's misfires; both fit the most deposit of the four (H13) or a valve of 3 (H1), neither shown. Still no retard and no 026 signal at idle, and the field that has retarded since September is cylinder 2's, the strongest at idle. *Until 17/12 this row set 014's misfires on 3 and 4 before the VW leads and lead 4's loose end (`refuted.md` C24) beside "cylinder 4's" retard — field 4 is cylinder 2.* |
 | S19 ↔ the bad start of 24/10 | **suspected one event** (*owner*) | same window, both what a cylinder flooded while standing gives (S19) |
 | S30 ↔ S3 | **possible, weak** (*reasoned*) | 014 counted seven single misfires on `47`, each in a window holding a moving-off; the owner reads the jerk as the driveline's play (S30) |
@@ -4720,8 +4610,8 @@ crank pulley's damper fine by eye. **Tests**: none planned;
 **Two clusters**: **the idle** (S1, S2, S3, S14) and **the knock
 window of field 4 — cylinder 2 by the code, "the cylinder 4 window"
 until 17/12** (S4, S5; S4's knock at the top is cylinder 3's and
-touches the idle's cluster through it), with S17 perhaps beside it and **S8, the top
-end, tied to it through the spark** (17/12). S11 sits beside the idle, unplaced; S19 beside
+touches the idle's cluster through it), with S17 perhaps beside it (S8, the top end, tied
+to it through the spark, closed 17/12 evening, `refuted.md` D3). S11 sits beside the idle, unplaced; S19 beside
 it, the trims. S29, the rear probe at idle,
 beside the exhaust (S17). *S23, the new rear probe's
 signal, stood apart until it closed 12/11 (`refuted.md` D13).* **S26**,

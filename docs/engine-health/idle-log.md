@@ -4002,11 +4002,15 @@ Read in `open.md` S1, *`gate` read*, S3, S4, S8, H23; `plan.md` Part
   003 020** on; nineteen pulls by the bus' count; **a five-minute stop**
   (*the owner*: no time for 25), **202 203 204** for two minutes in it;
   032 055 006 and the fault memory at the end. No injector unplugged.
+  **3rd held on the limiter on purpose** (*the owner*, said after):
+  4.6 s at 6,220–6,340 rpm, 2,710–2,715 s.
 - **Changes after:**
   - *measured:* **020 at full throttle: one knock in 212 s** — field 2
     at 5,860 rpm (3.0 °CA); **none from 5,900 rpm in 31 s over eight
     pulls** (`gate` 4.4 a 10 s), none at 4,800–5,300 rpm in 38 s (1.0),
-    0.2 a 10 s at 5,300–5,900 (0.3), none under 4,800; two knocks
+    0.2 a 10 s at 5,300–5,900 (0.3), none under 4,800; **none on the
+    limiter** (020 at 0.0 on every field through the 4.6 s, 003.4
+    30.8°, the torque 0x280 b1 171 → 122–128 there); two knocks
     under load below 4,800 rpm in 52 minutes. **003.4 at full throttle
     flat from 6,200 rpm, at 30.75°** — 1.75° over the map's 29.0 by
     `ecu/README.md`'s rule (*not known* why); 21.2 / 24.3 / 27.6 /
@@ -4019,10 +4023,13 @@ Read in `open.md` S1, *`gate` read*, S3, S4, S8, H23; `plan.md` Part
     every drive with pulls since 21/10). The cranking 768 ms.
   - *felt:* the pull cleaner, a hair less power about 5,500 rpm, the
     same above; the sound above 6,000 rpm hard to tell at speed, no
-    answer pull by pull; the oil seemed to him to stay cooler.
+    answer pull by pull — afterwards, *the owner*: he can hardly tell
+    a difference, probably the engine's general noise at those revs,
+    and **S8 is closed** at his word (`refuted.md` D3); the oil seemed
+    to him to stay cooler.
   - *not known:* why 003.4 reads 1.75° over the cap at the top; whether
     the quiet holds in air of 20 °C (the intake air was 9 °C at the
     top's pulls); the warm stop of 25 minutes on this image.
 
-Read in `open.md` S1, S4, S8; `plan.md` Part 2, *The spark at the
-top*, *`wot3` read*.
+Read in `open.md` S1, S4; `refuted.md` D3 (S8); `plan.md` Part 2,
+*The spark at the top*, *`wot3` read*.

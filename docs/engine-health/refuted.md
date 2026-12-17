@@ -2277,11 +2277,100 @@ on OMV so far. **Felt clean** (*owner*): a slight dip heard, which he
 takes as normal; nothing near a stall, which is what the bad starts did.
 S7 stays closed.
 
-### D3. S8 — "loses breath above 5000 rpm" — closed 4/10/2026 (reopened 17/12/2026, `open.md` S8)
+### D3. S8 — "loses breath above 5000 rpm" — closed 4/10/2026; reopened 17/12/2026 as "less willing above about 5,000 rpm at full throttle, and not quite healthy to the ear above 6,000", closed again 17/12/2026 evening
 On the hard drive of 4/10 (`28`) b7 eased from 185 to 181 between 4,000 and
 6,000 rpm rather than dropping, and the car pulled better at the top. Its
 criterion — a held pull in 4th to 6,000 rpm with the display's `Power` — was
 met only in part.
+
+**Reopened 17/12 evening at the owner's word, closed again at his word the
+same evening** (after `wot3`, `87`): the pulls are back, and **the sound
+above 6,000 rpm he can hardly tell apart — probably the engine's general
+noise at those revs**; he took the top end as it is. **On `87` he held 3rd
+on the limiter on purpose**: 4.6 s at 6,220–6,340 rpm (capture 2,710.2–
+2,714.8 s, the throttle floored; the ECU's torque 0x280 b1 down from 171
+to 122–128 at 6,355 rpm, the limiter's intervention), 003.4 flat at 30.8°
+in VCDS, **020 at 0.0 on all four fields throughout** (`vcds-wot3-014-
+003-020.csv`, 388–392 s) — the knock control heard nothing at the limiter.
+Whether the top end has its margin in warm air is read on 020 once more at
+about 20 °C (`open.md` S4; `plan.md` Part 1), a reading of the map, not
+of this symptom. What stood under the symptom while it was open:
+
+**What is felt** (*owner*, 17/12, `85`, the first drive on the fitted
+throttle model): the pulls less willing above about 5,000 rpm,
+"weaker again".
+
+**What is measured** (H23, *The pulls after the fit*; `ecu/README.md`,
+*Full throttle on the fitted model*): **not less fuel** — the most a
+stroke of any drive and the richest front probe; **the spark 3.5–5°
+later** at 4,500–6,000 rpm than on the days with the load on the cap
+(21.8 / 22.5 / 24.4° against `81`'s 24.0 / 25.9 / 29.6°), the map
+read at the load the engine has; the torque the acceleration needs
+0–5 % under `81`'s above 5,000 rpm, inside what the bus tells apart.
+So the seat has a mechanism and the bus no figure for its size.
+
+**The cause is read in the map, not one the hypotheses differ on**:
+until 16/12 the ECU's cap on the load made the pulls read the spark
+map one to two columns to the left; the fit ended that. **No column
+is added to the fit tables** and the idle's ranking is untouched —
+like S4 it stands outside it; H23's entry carries the reading.
+
+**What is done about it** (*the owner*, 17/12 evening; `plan.md` Part
+1, *Next*, Part 2, *The spark at the top*): the next image raises
+nineteen cells of the main spark map — up to 3° at 4,600–6,520 rpm,
+each row on the columns of load its pulls read; **at the pulls' own
+load, `A6` 137–141 to 5,500 rpm and 121 above 6,000, they add +2.25 /
++3.0 / +2.9 / +1.5° by band: `81`'s spark to 5,500 rpm and 2° under
+it above** (*the owner*, 17/12 night, before the write: the corner
+moved onto those columns; *as first built*, on the columns 110–140
+for a load of 120–128 the pulls do not have, it gave +1.1 / +2.0 /
++2.4 / +1.6° — the audit's A011.2 — and the audit asked that it be
+left so) — and
+**020 is logged through its pulls**, because on the capped days the
+knock control was taking that advance back from 4 and 2 above 5,300
+rpm (S4). The rule it is read by is written there before the write.
+**Read on `gate`** (`86`, 17/12; S4): the corner reached the engine
+(003.4 23.3 / 24.8 / 27.8 / 33.0° by band, about a degree under the
+forecast, the knock control's share included); quiet to 6,000 rpm,
+2 retarding above 6,000 in 18 of 20 samples — "back by half" by the
+rule as written, **withdrawn 17/12 night**. **His word** (*the
+owner*, 17/12 night): the car drove well and pulled to the top,
+nothing heard, much like the earlier maps; he will not have spark
+taken out of the whole corner for a retard that was always there at
+the top, and had meant to ask for more. **Read again by events** (S4,
+*By events*; the knock control in the code): to 5,900 rpm the image
+knocks no more than the original map did, and from there it is field
+2 on the climb past 5,950 rpm, as on the original, only in every pull
+— so **the corner stays for the drive home**, which logs 020 through
+six pulls, three from about 1,500 rpm lifted at about 5,800 and
+three carried to about 6,300 (`plan.md` Part 1, *Next*; what was proposed then — the
+top two rows back to the map's own and a little more at 5,000–5,600
+rpm — is dropped). **His second word the same night**: the aim
+is this car on this petrol, not the original map — no knock above
+6,000 rpm at all — and on reflection **the engine does not sound
+quite healthy to him above about 6,000 rpm** (S4, *The owner's aim*).
+So **`wot2` was built** — the rows at 6,200 and 6,520 rpm capped at
+29°, under the original, the rest of the corner kept; nothing is
+added at 5,000–5,600 rpm. **His third word**: no knock anywhere. By
+cell (S4, *The whole map by cell*) `gate` knocked on the row at
+5,000 rpm's stretch too — 4,800–5,300 rpm, five knocks in 50 s on
+three fields. **His fourth**: the map made right over the whole
+range is written before the drive home — **`wot3`**
+(`69cc4028…8707`): `wot2`'s cap and **the row at 5,000 rpm two of
+the corner's steps back** (`plan.md` Part 2, the rule, *`wot3`*),
+half of what the corner gave this symptom at 5,000–5,300 rpm. **The
+sound above about 6,000 rpm is part of this symptom and of S4** (his
+decision). The torque by the acceleration not read.
+**Read on `wot3`** (`87`, 17/12 evening; S4, *`wot3` read*): **one
+knock in 212 s of full throttle, none from 5,900 rpm over eight
+pulls** — the knock went with the spark, so it was knock (*reasoned*,
+as written before the write); 003.4 flat at 30.75° from 6,200 rpm.
+*The owner*: the pull cleaner, a hair less power about 5,500 rpm, the
+same above; the sound above 6,000 rpm hard to tell at speed. The
+torque the acceleration needs over b7's 0.97 (median of fifteen pulls;
+`gate` 0.90), 0.85–0.91 at 5,000–6,000 rpm and 0.76 above 6,000 in
+3rd — inside what the bus tells apart (`drivescan.py --pulls`).
+
 
 ### D4. S9 — the rich lambda trim — closed 4/10/2026
 032 at −16.4 / −13.3 % on the old MAF, −3.1 / +4.7 % on the new one and near
