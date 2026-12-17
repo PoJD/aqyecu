@@ -49,12 +49,6 @@ SHA-256; the script is deleted after, and this paragraph with it). This
 repository's own release `raw-captures` exists (created 17/12/2026 from the
 laptop); new captures go there.
 
-`docs/audit/` and `.claude/settings.json` (which denies Claude's edits
-under `docs/audit/` and allows the artifact tools the owner's page needs)
-**are copied from canfuel by the maintainer**, not by Claude: the auditor's
-directory is not Claude's to create. Until they are here, the reviews are
-read in canfuel, `docs/audit/engine-health/`.
-
 ---
 
 ## Language and address
