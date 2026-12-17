@@ -19,9 +19,12 @@ freely. History before the split is canfuel's (`git log` there, up to
 as it stood, so that a drive could be flashed and recorded from here). Until
 the second pass is finished: `tools/` still carries the firmware's own tools
 (`replay.py`, `checkdocs.py`, `cycles.py`, `flash.py` …) — they are canfuel's
-and are not maintained here; the captures before `86` and the unfiltered
-captures before 17/12/2026 are still in canfuel (`test/fixtures/`, its
-release `raw-captures`).
+and are not maintained here; the unfiltered captures before 17/12/2026 are
+still in canfuel's release `raw-captures`. **This repository's own release
+`raw-captures` may not exist yet** (a cloud session cannot create one): the
+first laptop session that uploads a capture creates it first —
+`gh release create raw-captures --title "Raw CAN captures" --notes
+"Unfiltered CAN captures, gzip"` — and removes this sentence.
 
 ---
 
