@@ -3967,8 +3967,13 @@ model*; `lambda-adaptation.md`.
   - *felt:* the first stop calm; the stop at work slightly worse,
     "could be chance"; the gate's change visible at the idle. **The
     pulls** (*the owner*, 17/12 night): the car drove well and pulled
-    to the top, nothing heard as knock, much like the earlier maps.
-  - *not known:* whether field 2's knock on the climb past 5,950 rpm
+    to the top, nothing heard as knock, much like the earlier maps;
+    **on reflection the same night: above about 6,000 rpm the engine
+    does not sound quite healthy to him — not classic pinking, but
+    probably it, sounding different at those revs.**
+  - *not known:* whether that sound is the knock 020 counts there
+    (the drive home sets his ear against the rises, pull by pull;
+    `wot2` takes the spark out there); whether field 2's knock on the climb past 5,950 rpm
     in every pull is the corner's or the day's (one drive, cool air;
     the drive home reads it again); **which cylinder 020's fields
     are** — by the code 1, 3, 4, 2, not 1 to 4 (`open.md` S4).

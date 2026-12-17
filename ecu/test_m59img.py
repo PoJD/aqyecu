@@ -535,6 +535,49 @@ class Shaped(unittest.TestCase):
             self.assertTrue(
                 m59img.verify(self.orig, base, 0, recipe=kept + "-wot"))
 
+    def test_wot2_caps_the_two_top_rows_and_keeps_the_rest_of_the_corner(self):
+        # plan.md Part 2, *The spark at the top*, *`wot2`*: the rows at
+        # 6,200 and 6,520 rpm at 68 (29.0 deg) on load 110-140, under
+        # the original; the rows to 5,600 rpm as `-wot` has them
+        d = m59img.SPARK_MAP_DATA
+        kept = "fuel34b-adv8-swing6-throttle-gate"
+        base, _ = m59img.shaped(self.orig, kept)
+        wot, _ = m59img.shaped(self.orig, kept + "-wot")
+        img, _ = m59img.shaped(self.orig, kept + "-wot2")
+        differ = [a for a in range(len(img)) if img[a] != base[a]
+                  and not m59img.BALANCE[0] <= a < m59img.BALANCE[1]]
+        self.assertEqual(differ, sorted(m59img.WOT2_CELLS))
+        cols = {}
+        for a in differ:
+            cols.setdefault((a - d) // 16, []).append((a - d) % 16)
+        self.assertEqual(cols, {11: [10, 11, 12], 12: [10, 11, 12, 13],
+                                13: [10, 11, 12, 13], 14: [9, 10, 11],
+                                15: [9, 10, 11, 12]})
+        for a in differ:
+            row = (a - d) // 16
+            if row >= 14:
+                self.assertEqual(img[a], m59img.WOT_CAP)
+                self.assertLess(img[a], self.orig[a])
+            else:
+                self.assertEqual(img[a], wot[a])
+        # the cell `-wot` raised at 6,200 rpm and load 140 is the
+        # original's again, which is the cap already
+        at = d + 16 * 14 + 12
+        self.assertEqual((img[at], self.orig[at]), (68, 68))
+        self.sums_kept(img)
+        self.assertEqual(
+            m59img.verify(self.orig, img, 0, recipe=kept + "-wot2"), [])
+        self.assertTrue(
+            m59img.verify(self.orig, wot, 0, recipe=kept + "-wot2"))
+
+    def test_wot2_keeps_each_row_falling_with_load(self):
+        beside = {4600: (65, 56), 5000: (66, 55), 5600: (69, 56),
+                  6200: (78, 68), 6520: (81, 68)}
+        for rpm, (loads, olds, steps) in m59img.WOT2_STEPS.items():
+            left, right = beside[rpm]
+            new = [left] + [o + s for o, s in zip(olds, steps)] + [right]
+            self.assertEqual(new, sorted(new, reverse=True), rpm)
+
     def test_wot_keeps_each_row_falling_with_load(self):
         # more load never asks for more spark: each row's new cells
         # between the original's cells either side of them (read off the

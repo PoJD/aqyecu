@@ -551,6 +551,38 @@ for _kept in ("fuel34b-adv8-swing6-throttle-gate",
         RECIPES[_kept], cells={**RECIPES[_kept]["cells"], **WOT_CELLS})
 
 
+# The corner's top, capped (the owner, 17/12 night, after `gate`'s 020
+# was read by events: "this car is the yardstick, not the original map
+# -- if the original knocked above 6,000 rpm, take it out there too";
+# plan.md Part 2, *The spark at the top*, *`wot2`*). From about 5,950
+# rpm 020's field 2 knocked in five of `gate`'s six pulls to the top,
+# and on the original map on most days, with 003.4 at 30 deg or more
+# at the sample that shows it; the knock control then holds that
+# cylinder 3-5 deg back. So the rows at 6,200 and 6,520 rpm are capped
+# at 68 (29.0 deg) on the columns the pulls read there (load 110-140;
+# the original's 6,200 rpm row already stands at 68 on 140): 5.25 to
+# 2.25 deg under the original at 6,200 rpm, 8.25 to 2.25 under it at
+# 6,520, so the full-throttle line climbs from 27.8 deg at 5,600 rpm
+# to 29 at 6,200 and stays there. The rows to 5,600 rpm are `gate`'s.
+WOT_CAP = 68
+WOT2_STEPS = {
+    4600: WOT_STEPS[4600],
+    5000: WOT_STEPS[5000],
+    5600: WOT_STEPS[5600],
+    6200: ((110, 120, 130), (75, 73, 71), (-7, -5, -3)),
+    6520: ((110, 120, 130, 140), (79, 76, 74, 71), (-11, -8, -6, -3)),
+}
+WOT2_CELLS = {
+    SPARK_MAP_DATA + 16 * SPARK_MAP_RPM.index(rpm) + SPARK_MAP_LOAD.index(load):
+        (old, old + step)
+    for rpm, (loads, olds, steps) in WOT2_STEPS.items()
+    for load, old, step in zip(loads, olds, steps)}
+RECIPES["fuel34b-adv8-swing6-throttle-gate-wot2"] = dict(
+    RECIPES["fuel34b-adv8-swing6-throttle-gate"],
+    cells={**RECIPES["fuel34b-adv8-swing6-throttle-gate"]["cells"],
+           **WOT2_CELLS})
+
+
 def shaped(orig, name):
     """A shaped image by RECIPES[name]; returns (image, changes).
 

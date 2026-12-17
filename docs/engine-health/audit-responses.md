@@ -1376,6 +1376,18 @@ them unre-ordered, so by the listing and the sensor table at
 `0x6C02` fields 1 to 4 are cylinders 1, 3, 4, 2 — against VCDS's
 label and every document here until now; put to the owner, not
 settled, nothing renamed (`open.md` S4, *Which cylinder a field is*).
+**The same night, the owner's aim** — this car on this petrol is the
+yardstick, not the original map; no knock above 6,000 rpm at all;
+and on reflection the engine does not sound quite healthy to him up
+there: **`fuel34b-adv8-swing6-throttle-gate-wot2` is built**, the
+rows at 6,200 and 6,520 rpm capped at 29.0° on load 110–140
+(2.25–8.25° under the original), written after one more drive on
+the image in the ECU; the rows to 5,600 rpm are read by rises a
+10 s of steady full throttle over both drives, not by sample shares
+(`plan.md` Part 2, *The spark at the top*). The field order: an
+unplugged injector cannot show it (026's levels are the same on a
+shut throttle as under load, 25/9 and 9/10); one knock sensor's
+plug off in neutral can — asked of him, in no step.
 
 ### A011.5 — Verify learned state before the scored stop: **accepted**
 

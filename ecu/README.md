@@ -864,6 +864,13 @@ spark map at that load is later.**
   `768c2be3…c1e7` (*the first layout's images, never written:*
   219 cells, `f9f57f23…d5fc` and `feed2440…4f7b`). 020 is logged through the first drive's pulls —
   the knock control's retard, cylinder 4's above all (S4).
+  **`fuel34b-adv8-swing6-throttle-gate-wot2`** (built 17/12 night,
+  SHA-256 `5ddb00cf…87f1`; `WOT2_STEPS`): the same corner to 5,600
+  rpm with **the rows at 6,200 and 6,520 rpm capped at 68 (29.0°) on
+  load 110–140, 2.25–8.25° under the original** — *the owner*'s aim
+  after `gate` (this car is the yardstick: no knock above 6,000 rpm,
+  where 020's field 2 knocked on the original map too;
+  `docs/engine-health/plan.md`, *The spark at the top*, *`wot2`*).
 
 ### A factor for each cylinder — fits the loop's own bytes; a design, not built
 
@@ -938,9 +945,12 @@ for the car is `docs/engine-health/open.md` S4 and S5 and
   says cylinders 1–2 and 3–4, and every document here read field n as
   cylinder n until 17/12. **Not checked on the car**: it rests on the
   listing and on which pair each sensor hears. What would check it:
-  one knock sensor's plug off for a pull (its two fields go to the
-  substitute retard and its code is stored), or 026 in neutral with
-  one injector off.
+  one knock sensor's plug off with 026 logged in neutral (its two
+  fields fall to the floor and its code is stored). **An injector
+  off does not**: 026's levels follow engine speed, not the charge —
+  the same on a shut throttle as under load (25/9 and 9/10, the logs
+  with 026 beside 003; `docs/engine-health/plan.md`, *The spark at
+  the top*).
 - **What counts as a knock** (`0x0F7F2`–`0x0F826`): the window's
   integrator against the slot's own reference level (`CDCE`, a slow
   mean): a knock when integrator − integrator × f / 256 exceeds the
