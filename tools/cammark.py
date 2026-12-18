@@ -121,8 +121,7 @@ def windows(path, size):
 #: The converter's shape: each slot's first `ROUND_SPANS` spans of a round
 #: are summed, the rounds' sums added up, and the run is named when the
 #: largest total stands over the next by `ROUND_FLOOR_MS` and by
-#: `ROUND_SLOPE_MS` a round (canfuel's docs/firmware/ideas.md, *0x605 named
-#: by the camshaft's mark*). The mark is about 56 ms a round and a round's
+#: `ROUND_SLOPE_MS` a round (canfuel's docs/firmware/frames.md, *0x605*). The mark is about 56 ms a round and a round's
 #: scatter between two slots about 15 (a span's is 1.35 ms); the slope is
 #: half the mark and the floor five times the scatter, so that a bus with
 #: no mark is not named by chance: with a floor of 40 ms alone a third of

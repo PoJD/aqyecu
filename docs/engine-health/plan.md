@@ -1029,7 +1029,7 @@ figures only (003), there being no pulls.
 a repair read after Stage Z is read with the captures after `ecu2` as
 its baseline, or on the original written back before it.
 
-**The owner's decision** (10/12 evening, after `roi-plan.md`): Step 3
+**The owner's decision** (10/12 evening, after the review of 10/12, `../proposals.md`): Step 3
 is **repair A** — the cleaner soaked in the chambers and inlet ports
 through the plug holes and the runners, the upper intake off — **in
 place of the cleaner drawn in through a vacuum hose**, **with no
@@ -1042,7 +1042,7 @@ chamber roof, both valves' heads and the edges of their seats** and on
 the inlet valve's back, where the crust of the port photos sits
 (`open.md` H1, 7/11) — **the place a valve of 3 that does not close
 cleanly would be cured** (the review's odds about 65 % for that cause,
-`roi-plan.md`; chamber deposit about 10 %). **Filled to the plug's
+`../proposals.md`; chamber deposit about 10 %). **Filled to the plug's
 thread** with the piston at the top on compression, because a soak at
 mid-stroke lies on the crown only (`open.md` H1, *How the seat is
 reached*). **3 and 4 first** (the ports and chambers rank 3 > 4 > 2 >
@@ -1056,7 +1056,7 @@ found. **Which product**: the owner's choice; the label wins.
 **What it cannot mend** (*reasoned*): a seat face burnt or worn, a
 guide worn, a tappet that sticks (the review's ~8 %), oil down a stem,
 coolant — those want the camshaft out or the head off
-(`roi-plan.md`, *The repairs beyond it*).
+(`../proposals.md`, *The repairs beyond it*).
 
 **The top-ups, a reading at no cost** (*decided*): the chamber stands
 at the plug's thread with both valves shut, so what it loses goes past
@@ -1088,7 +1088,7 @@ at a warm standing idle and came back inside after about 13 minutes
 on an idle air adaptation that has relearnt.
 
 **What mending 3 would give, measured** (`58`, 3 level for 32 minutes;
-`roi-plan.md`): the grade about 36–42 instead of 61–67, 014 about 0.3 a
+`../proposals.md`): the grade about 36–42 instead of 61–67, 014 about 0.3 a
 minute instead of 3–5 — **not by itself the zero of *When S3 closes***.
 
 **Predicted before it is made** (`changecheck.py check NN --expect
@@ -1857,7 +1857,7 @@ ranking is.
   floor, the weak strokes and 014 at a standing idle are predicted
   unmoved by the fit; **if they move with the swing's gauge unmoved,
   that is the image's, and no proof that the factor reaches the
-  misfires** (`roi-plan.md`, step A; A009.7). **The three minutes of
+  misfires** (`../proposals.md`, C4; A009.7). **The three minutes of
   033 alone** carry no engine speed: checked standing on the bus, then
   `swingscan.py shape LOG --standing` (A009.5); never in the 25
   minutes' figure, which is `shape LOG --from S --to S+1500` (`81`:

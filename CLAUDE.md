@@ -70,7 +70,19 @@ tools/            Python, standard library unless noted below
 test/fixtures/    recordings from the car; README.md documents every one
 docs/engine-health/  the car's own engine
 docs/audit/       the independent auditor's, read-only to Claude (below)
+docs/proposals.md what could be done next, in one list (below)
 ```
+
+**`docs/proposals.md` is the one list of what could be done next**
+(*the maintainer*, 18/12/2026) — on the car, in the ECU, in the tools, in
+the converter and on its board: it replaced `docs/engine-health/roi-plan.md`
+here, canfuel's `docs/firmware/ideas.md` and kicad's
+`canfuel/docs/revision-b.md`. **A proposal, never the plan**: an item is a
+step only once he names it. One that is done leaves it for the document
+that describes it, one taken into `plan.md` leaves it too, one declined
+moves to its *Declined, settled or tried* with the reason. **A new idea —
+whichever of the three repositories it is for — goes there and nowhere
+else.**
 
 ⚠ **The VCDS label file is deliberately not kept here** (Ross-Tech's,
 commercial). This project keeps its own summary of the blocks it uses, in
@@ -129,7 +141,6 @@ The firmware's own gates (the C suite, `replay.py --host-build`,
 | `vehicle-history.md` | the service book: parts, dates, distances, nothing more | permanent |
 | `vcds.md` | the VCDS blocks used, their specifications, how to record them | permanent |
 | `lambda-adaptation.md` | 032's negative idle cell: every reading, what the data say, its causes ranked; opens with *Where it stands* | ends |
-| `roi-plan.md` | the next steps for S1 and S3 ordered by cost against what they settle — a review (10/12/2026), **a proposal, never the plan**; a step done or declined leaves it | ends |
 | `audit-responses.md` | the response to every finding of the independent audit (`docs/audit/engine-health/`), by its ID: accepted, disputed or open, the evidence, where it was applied | permanent |
 
 ### Independent audit — `docs/audit/engine-health/` (*the maintainer*, 15/12/2026)
@@ -158,9 +169,8 @@ rules are standing:
    its reasoning on data**: what was run, what it gave, why that
    settles it or what would.
 5. **An accepted finding is applied by the project's usual rules**: the
-   document, the tool and the test it touches, the currency pass, the
-   owner's page if the ranking or a test changes — in the same commit
-   as its response.
+   document, the tool and the test it touches, the currency pass — in
+   the same commit as its response.
 6. **The responses live outside `docs/audit/`**, in
    `docs/engine-health/audit-responses.md`, under the review's ID and
    the finding's (`A001.1`), so the auditor finds them on the next
@@ -200,21 +210,17 @@ in the same commit.** He must never have to ask for it. The pass:
    H7, H11, H22, H23 or S19 — its readings table, the evidence of every cause
    it touches, *Where it stands* and the ranking are updated in the
    same commit, unasked; a ranking change is agreed with him.
-7. Then `grep -n -i "not yet\|next \|tonight\|postpon\|waits\|until"` over
+7. **`docs/proposals.md`**: a proposal that was done, taken into `plan.md`
+   or declined since has left its place there; none is described as
+   waiting for something that has happened.
+8. Then `grep -n -i "not yet\|next \|tonight\|postpon\|waits\|until"` over
    the folder and read each hit.
-8. **The owner's private page *Pořadí hypotéz volnoběhu*** (Czech; find it
-   with `list_artifacts`, `read_artifact` it, update and publish
-   to the same URL): whenever the ranking, a hypothesis's for and against,
-   its test or `plan.md`'s order of tests changes, the page is republished
-   in the same session, with its "stav k" date (*the maintainer, 4/11/2026*).
-   **Its header carries only the latest change** — one dated line of what
-   this republish changed, replacing the one before, never a running log
-   (*the maintainer*, 17/11); older states are the page's version history.
-   A hypothesis or test that leaves the page is deleted from it, not hidden.
-   It mirrors `open.md`, *The idle's candidates, ranked*, and `plan.md`; it
-   is never the source. **Updating it needs no prompt** (*the maintainer*,
-   10/11): `.claude/settings.json` allows reading artifacts and
-   `edit_version`; use them for this page, not for anything else.
+
+**No page outside the repository mirrors the folder** (*the maintainer*,
+18/12/2026: his private page *Pořadí hypotéz volnoběhu* is deleted, and
+the rules for keeping it with it). `open.md`, *The idle's candidates,
+ranked*, and `plan.md` are the only place the ranking and the order of
+tests are kept; no artifact is published or edited for them.
 
 **The pass applies to its own edits**: what it changes is checked the same
 way before the commit. A commit that leaves the folder inconsistent with
@@ -392,9 +398,8 @@ his phone. Check the platform and for a VCDS install; if unclear, ask once.
 - **Then, every time, the cylinder figure** (*the maintainer*, 18/11):
   `tools/cylshare.py add` on the new capture only (`--event-en` /
   `--event-cs` when something was changed since the last capture),
-  `cylshare.py render` for `cylinders-share.svg`, and `render --lang cs`
-  into the scratchpad for the owner's page, whose *Válec po válci*
-  figure is replaced with it. The old captures are not read again:
+  `cylshare.py render` for `cylinders-share.svg`. The old captures are
+  not read again:
   `docs/engine-health/cylinders-share.csv` keeps their rows.
 - **Then, every time, the capture against every capture since 24/9**
   (*the maintainer*, 29/11): its line in `tools/changecheck.py`'s
@@ -405,11 +410,10 @@ his phone. Check the platform and for a VCDS install; if unclear, ask once.
   `--record` with the change's name** — reported to him, the predicted
   figures first, read on the shift against the captures before the
   change; `score` beside the ranking whenever it is re-read; `render` for
-  `docs/engine-health/captures.svg` and `render --lang cs` into the
-  scratchpad for the owner's page, whose *Před a po změnách* figure is
-  replaced with it. **`check` prints the air mass meter's state** (b7
-  at full throttle, `wot_b7`): it is reported with every drive (*the
-  maintainer*, 9/12), since 014 reads differently in its two states —
+  `docs/engine-health/captures.svg`. **`check` prints the air mass
+  meter's state** (b7 at full throttle, `wot_b7`): it is reported with
+  every drive (*the maintainer*, 9/12), since 014 reads differently in
+  its two states —
   **pull by pull** (`wot_pulls`) when the drive read both, never the
   median alone (`66`, 10/12: the median said low, the last eleven
   pulls were high). **014's share by cylinder is quoted as the last 30
@@ -419,7 +423,7 @@ his phone. Check the platform and for a VCDS install; if unclear, ask once.
   fuel factor feeds 3 and masks the fault the share shows) — a capture
   on a fuel image has its rises read on their own, never pooled into
   it; every current statement of it — `open.md` *Where it stands*,
-  `idle-log.md`'s picture, the owner's page — says so; a figure in a
+  `idle-log.md`'s picture — says so; a figure in a
   dated reading stays as it was. **A change is read on its prediction**; a figure
   nobody predicted that leaves its range is only watched until a second
   drive repeats it. **Every change on the car gets one captured drive by

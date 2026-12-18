@@ -7,7 +7,7 @@ exists for the ECU's image changes: first **Stage Z**, the idle's ignition
 taken later so that the idle governor holds 780 rpm on more air, then the
 **shaped images** — the idle-speed curves, the per-cylinder fuel factor,
 the lambda swing, the throttle model and full throttle
-(`docs/engine-health/roi-plan.md`, *The ECU's images — done 12–17/12*).
+(`docs/proposals.md`, *The ECU's images — done 12–17/12*).
 
 **No image ever enters the repository** — not the original, not the remap,
 not a Stage Z image (VW/Bosch software; the repository is public).
@@ -90,7 +90,8 @@ out of the image by their own structure (`m59img.py tables`). What a table
   cold fast idle or the idle under a load would each look like that
   (*reasoned*); on the original the two tables hold the same 39 wherever
   the recordings reach, so none of them tells. Stage Z changes both;
-  an image that changed one alone would say (`docs/engine-health/roi-plan.md`,
+  an image that changed one alone would say (canfuel's
+  [`9eff23b:docs/engine-health/roi-plan.md`](https://github.com/PoJD/canfuel/blob/9eff23b/docs/engine-health/roi-plan.md),
   *Stage Z*). **Where the code chooses between them** (an independent
   review's disassembly, 14/12/2026; the bytes checked in the original
   image): a pointer list at `0x899C` holds `0xB850` then `0xB87B`

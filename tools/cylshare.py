@@ -5,8 +5,8 @@ capture, so that a new capture is added without reading the old ones again.
 `docs/engine-health/cylinders-share.csv` holds one row a capture; `add`
 reads only the captures it is given and puts their rows in (replacing a row
 of the same capture), `render` draws `cylinders-share.svg` from the file
-alone. The figure sits in `idle-log.md` and, in Czech, on the owner's page
-*Pořadí hypotéz volnoběhu* (`render --lang cs`).
+alone. The figure sits in `idle-log.md`; `render --lang cs` draws it in
+Czech.
 
 Panel A, each cylinder's work per stroke against the mean of 1, 2 and 4, %
 (`cylscan.deviation()` over `swellscan.py`'s 30 s windows, warm, the A/C

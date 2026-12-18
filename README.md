@@ -10,6 +10,8 @@ Bosch Motronic M5.9.2.
 - `tools/` — recording a drive (CAN bus, VCDS) and reading it.
 - `test/fixtures/` — the recordings.
 - `docs/audit/` — an independent auditor's reviews of the investigation.
+- `docs/proposals.md` — what could be done next, in one list: on the car,
+  in the ECU, in the tools, in the converter and on its board.
 
 The converter firmware that shows consumption, torque and the idle figures on
 the dashboard display is the sibling repository

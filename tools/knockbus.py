@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """The knock control's retard through the pulls, from the bus alone.
 
-Written 18/12/2026 at the owner's request (canfuel's
-docs/firmware/ideas.md: could the converter show an approximation of VCDS
-block 020 without VCDS?). A first look the same day read the *mean* of
+Written 18/12/2026 at the owner's request: could the converter show an
+approximation of VCDS block 020 without VCDS? (canfuel's
+docs/firmware/frames.md, *The knock control's retard through a pull*.) A first look the same day read the *mean* of
 0x280's b4 - b1 through a pull, found half a bit, and declined it. Frame by
 frame it is not half a bit.
 
