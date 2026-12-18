@@ -302,6 +302,10 @@ LOGS = {
     # stop; a five-minute stop (no time for 25), 202 203 204 in it, 032
     # 055 006 at its end
     "87": ("wot3-",),
+    # wot3b: the second captured drive on the same image, nothing changed;
+    # 032 055 cold before, 014 003 020 through the pulls and the
+    # 25-minute warm stop, 033 036 037 at its end, 032 055 warm
+    "88": ("wot3b-",),
 }
 #: Captures whose warm stop 014 could not count on: the write had forgotten
 #: the crank wheel's adaptation and the drive before the stop had not

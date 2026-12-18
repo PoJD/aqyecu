@@ -19,18 +19,12 @@ canfuel's [`fc201d5:docs/engine-health/plan.md`](https://github.com/PoJD/canfuel
 
 # Part 1 — what to do
 
-## Next — `wot3` stays; its warm stop of 25 minutes on a captured drive
+## Next — `wot3` stays; 020 with the pulls at about 20 °C
 
 `fuel34b-adv8-swing6-throttle-gate-wot3` stays in the ECU.
-1. **The next captured drive by the protocol** (below), VCDS **014
-   003 020** throughout: the pulls, **the warm stop of 25 minutes**,
-   the engine left idling and nothing touched from the stop's first
-   minute to its end. No injector is unplugged; no 202.
-2. **When the 25 minutes are over, the engine still idling: VCDS 033
-   036 037 for three minutes** as measuring blocks — never 037 under
-   basic settings — before 032 and 055.
-3. **020 with the pulls once more on the first captured drive at
-   about 20 °C outside or over.**
+1. **020 with the pulls once more on the first captured drive at about
+   20 °C outside or over**, by the protocol (below), VCDS **014 003
+   020** throughout.
 
 ## Between the sessions — the image in the ECU
 
@@ -753,6 +747,31 @@ without taking the converter's mixture off the middle. **What would
 change this**: 036.1 at warm stops lying low most of the time with
 037.3 at a limit — the rear loop wanting richer than it can reach.
 
+**Read 18/12 on `wot3b`** (`88`; 033 036 037 as measuring blocks for
+three minutes, 37 minutes into the warm stop, the everyday state):
+- **036.1, the rear probe**: 0.085–0.745 V, **median 0.535 V, over
+  0.63 V in 39 % of the samples** — the highest-lying of the six
+  warm-idle logs of 036 on file (medians 0.14–0.59 V, at most 13 %
+  over 0.63 V); still swinging with the front (`open.md` S29).
+- **037.3, the integrator: 0.0 in every sample.** How VCDS scales
+  `C86D` into its milliseconds is *not read*, so 0.0 is either the
+  count at or next to zero or a field that shows nothing outside basic
+  settings; **either way not at a limit**.
+- **What the proportional part sees** (*reasoned*: the samples through
+  the curve at `0xA9B3`, their mean against the set point 113; the
+  samples are 0.9 s apart, so it is the level, not the cycle's
+  average): **149 — asking richer, as at every warm idle logged**
+  (`56`'s stop 148, 18/11 147, the November stops 177 and 201): the
+  rear loop already holds the idle a little rich of what the map
+  alone would, and on this drive by the least margin of the five.
+- **So the condition above is not met**: the rear probe does not lie
+  low, and the integrator is nowhere near ±127. **A richer bias at the
+  idle stays unproposed.** The idle that would want it is not there
+  either: the stop's mean is calm (the grade 40) and its fault is one
+  cylinder's, 3 −3.6 % against 4 +2.3 % — a common shift of the mean
+  feeds all four alike and leaves the split; a per-cylinder factor
+  (*A factor for each cylinder*) is the lever for that.
+
 ## `fuel134-adv8` — the owner's order, why, and how it is read
 
 **The order** (*the owner*, 15/12 night): **138 stays** as the fuel
@@ -1199,6 +1218,11 @@ well** the list-A form of H13 adds `common-@H13` (`open.md` A2). 032,
 the new band 9 rises over 464 s with 1 unmatched on the bus, and 15
 over 550 s with none; the shared band 17 and 19 rises, 4 and 3
 unmatched. Not "goes back"; the next captured drive is the second.
+**Read 18/12 on `wot3b` (`88`), the second** (`open.md` S3): the
+stop's 38 minutes, recognition on 100 %; the new band 20 rises over
+1,134 s, 4 unmatched; the shared band 18 over 1,065 s, 3 unmatched —
+1.06 against 1.01 a minute. Three or more unmatched, but not at twice
+the shared band's rate, and not on both drives: **the gate stays**.
 
 *The code*: `ecu/README.md`, *Misfire detection* (checked in the cloud
 17/12, address by address).
@@ -1430,7 +1454,7 @@ top):
 - **By the rule nothing steps**: no row's stretch is over 0.3 a 10 s
   (the row at 5,000 rpm's 38 s is under the 40 s judged, and quiet);
   **`wot3` stays**, and a step is added nowhere before two drives in
-  air of 20 °C or over (Part 1, *Next*, step 2).
+  air of 20 °C or over (Part 1, *Next*).
 - **His ear** (*the owner*, 17/12 evening): the pull cleaner, a hair
   less power about 5,500 rpm, the same above; the sound above 6,000
   rpm probably the engine's general noise at those revs, and S8 closed
@@ -1441,12 +1465,49 @@ top):
 - **The idle, untouched by the image**: `changecheck.py check 87
   --expect d2= d1= cover014= fuel_lh= rpm= advance= air= --before 86
   --record wot3` — all seven as predicted, on a five-minute stop (the
-  25 minutes are Part 1's next drive).
+  25 minutes came with `88`, *`wot3b` read* below).
 - **032 read 0 / 0 before the write** although `86` had ended at
   −5.5 / +8.6: the black cable had been in with the ignition on, the
   ECU in boot mode (*reasoned*, not proven); so the protocol's reading
   before a write comes before the cable goes in (Part 1, *The protocol
   after every change*, step 1).
+
+**`wot3b` read** (`88`, 18/12 night, about 1 °C outside; `open.md` S4,
+*`wot3b` read*; 62 minutes of 020 beside 003, twelve pulls, all high;
+no 006 in the log, so the intake air is not read — the outside air
+about 8 °C under `87`'s):
+- **The knock, by `--cells`, a 10 s of full throttle**: 4,800–5,300
+  rpm **two knocks on field 4 in 57 s, 0.35** (4.5 °CA each at
+  4,960–5,000 rpm; one more rise there a value put back); 5,300–5,900
+  **0.15** (one, field 4, 3.0 °CA at 5,360); **from 5,900 rpm none in
+  34 s over eight pulls**; none under 4,800 at full throttle; two
+  knocks under 4,800 rpm with the control awake (field 3 cold, and
+  field 4's 6.0 °CA at 2,320 rpm on a part-throttle tip-in off a
+  lugging engine, `A6` 54 — not the pull *the owner* took it for).
+  Against `wot3`'s own forecast (field 4 at 0.4–1.0 on the row at
+  5,000 rpm, the rest silent) every figure is met or better.
+- **The row at 5,000 rpm against the rule** ("a row's stretch of 40 s
+  or more over 0.3 a 10 s gives a step"): **on this drive alone 0.35 —
+  over by a single knock** (one fewer and it reads 0.18); **pooled over
+  `wot3`'s two drives 2 in 95 s, 0.21 — under**. The rule did not say
+  whether a drive is judged alone or the image's drives together (on
+  `gate-wot` it was to pool both).
+- **The cloud's view** (*reasoned*; the owner decides): **no write for
+  this alone.** The knock on this row is cylinder 2's, older than the
+  corner (1.0 a 10 s on the original's spark, 0.6 on `gate`), and it
+  is now a third of that; the control takes 4.5 °CA from one cylinder
+  for about eight seconds and gives it back. A write resets every
+  adaptation — the crank wheel, 014's counting, 032 — for 0.75 °CA on
+  one row. **If he wants the row quiet** (his aim: no knock anywhere),
+  the step is one (0.75 °CA) at 5,000 rpm on load 130–150, carried in
+  the next image written for any other reason; the rule's next reading
+  is the 20 °C drive.
+- **The spark, 003.4 at full throttle**: 22.2 / 24.0 / 27.8 / 30.0° at
+  4,500–5,000 / –5,500 / –6,000 rpm and over (`87` 21.2 / 24.3 / 27.6 /
+  30.3).
+- **The idle**: `changecheck.py check 88 --before 87` (no change, no
+  `--expect`): nothing outside its range; the grade 40, 3 on its floor
+  all 38 minutes, `longest unbroken floor` moved, better.
 
 **Which cylinder a field is — an unplugged injector cannot show it**
 (*measured* 17/12 night on the three logs with 026 beside 003): 026's

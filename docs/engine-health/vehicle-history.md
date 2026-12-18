@@ -94,6 +94,7 @@ symptom in `docs/` is dated after it, with a working lamp.
 | At 17 Dec 2026, night | **157,804 → 157,844 km**, `image`'s captured drive, its warm stop, the cut of 4 and the way home to a last stop (the bus, 0x520, capture `85`) |
 | At 17 Dec 2026 | **157,845 → 157,899 km**, `gate`'s captured drive, its warm stop, the drive to work and the stop there (the bus, 0x520, capture `86`) |
 | At 17 Dec 2026, evening | **157,900 → 157,945 km**, `wot3`'s captured drive home, its pulls and a five-minute stop (the bus, 0x520, capture `87`) |
+| At 18 Dec 2026, night | **157,945 → 157,979 km**, `wot3b`'s captured drive, its pulls and the 38-minute warm stop (the bus, 0x520, capture `88`) |
 | **Covered in ownership** | **29,800 km over 9.1 years** (to 12 Nov 2026), about 3,300 km a year *(derived)* |
 
 Odometer at the start of each year, from the owner's expense sheet

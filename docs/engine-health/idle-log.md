@@ -4037,3 +4037,32 @@ Read in `open.md` S1, *`gate` read*, S3, S4, S8, H23; `plan.md` Part
 
 Read in `open.md` S1, S4, S30; `refuted.md` D3 (S8), D18 (S12); `plan.md` Part 2,
 *The spark at the top*, *`wot3` read*.
+
+## 18 December 2026, night — `wot3b`, the 25-minute warm stop on `fuel34b-adv8-swing6-throttle-gate-wot3.bin`
+
+- **Tests:** the laptop session, the MFD out (`88`; 01:15–02:27, about
+  1 °C outside). 032 055 cold with the ignition on; **014 003 020**
+  through the drive, the pulls (oil 89 °C at 01:31, six pulls
+  01:32–01:39 by the owner's count, twelve by the bus') and **the warm
+  stop of 25 minutes and more** in the everyday state, nothing touched
+  (from about 01:44); **033 036 037** as measuring blocks for three
+  minutes at 02:21, 37 minutes into the stop; 032 055 warm and the fault
+  memory at the end. No injector unplugged, no 202.
+- **Changes after:**
+  - *measured:* the stop's first 25 minutes, named by the camshaft's
+    mark: **1 −1.5, 3 −3.6, 4 +2.3, 2 +2.9 %**; pair 1/4 3.5, pair 2/3
+    4.0 weak strokes a thousand — the fuel stays by its rule; **the
+    grade 40, 3 on its floor all 38 minutes with no swell**, 014 1.04 a
+    minute, 38 rises, 76 % on 3; the gate's second drive — it stays.
+    **020**: none from 5,900 rpm; **two knocks on cylinder 2 at
+    4,960–5,000 rpm in 57 s (0.35 a 10 s)** and one at 5,360; 6.0 °CA
+    on cylinder 2 at 2,320 rpm on a part-throttle tip-in off a lugging
+    engine. 036.1 median 0.535 V, over 0.63 V 39 % of the time; 037.3
+    0.0. No fault stored; the lamp only at the bulb check. 032 **−4.7 /
+    +6.3 cold → −3.1 / +5.5 warm**.
+  - *not known:* whether the row at 5,000 rpm is quiet in air of 20 °C;
+    how VCDS scales 037.3.
+
+Read in `open.md` S1, S3, S4, S29; `plan.md` Part 2, *The spark at the
+top* (*`wot3b` read*), *A richer mean through the bias map*, *Misfire
+detection's load gate*.

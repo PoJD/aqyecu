@@ -94,7 +94,28 @@ code's order the same night**: the top's knock is cylinder 3's, the
 idle's weak cylinder; September's retard cylinder 2's, the strongest;
 H5 is cylinder 2's window on G61; **the ranking's order unchanged**.
 
-**Last done — `wot3` read** (`87`, the drive home 17/12 evening, VCDS
+**Last done — `wot3b` read** (`88`, 18/12 night, about 1 °C outside,
+nothing changed; VCDS 014 003 020 throughout, 033 036 037 after the
+stop; no fault at any read; the lamp only at the bulb check). **The
+25-minute warm stop, named by the camshaft's mark: 1 −1.5, 3 −3.6, 4
++2.3, 2 +2.9 %** over its first 25 minutes, pair 1/4 3.5 and pair 2/3
+4.0 weak strokes a thousand — **the fuel stays by its rule** — and the
+calmest stop on file by several measures: the grade 40 (4th of 59), 3
+on its floor all 38 minutes with no swell (the longest floor of 59),
+014 1.04 a minute, 76 % of its rises on 3 (S1, S3). **The gate's second
+drive: it stays** (S3). **The knock** (S4, *`wot3b` read*): the top
+silent again (none from 5,900 rpm, none at 4,300–4,800); **the row at
+5,000 rpm two knocks on cylinder 2 in 57 s, 0.35 a 10 s — one knock
+over the rule's 0.3 on this drive, under it over the image's two
+(0.21)**: the owner decides whether it takes a step. The 6.0 °CA he saw
+at about 2,300 rpm was a part-throttle tip-in off a lugging engine,
+not a pull. **The rear loop at the idle** (S29; `plan.md` Part 2, *A
+richer mean through the bias map*): the rear probe over 0.63 V in 39 %
+of the samples, 037.3 at 0.0 — **not the loop wanting richer than it
+can reach; a richer bias at the idle stays unproposed**. 032 −4.7 /
++6.3 cold, −3.1 / +5.5 warm. **The ranking unchanged.**
+
+**Before it — `wot3` read** (`87`, the drive home 17/12 evening, VCDS
 020 003 006; a five-minute stop with 202): **at full throttle
 one knock in 212 s** — field 2 at 5,860 rpm; **none from 5,900 rpm
 over eight pulls** (`gate` 4.4 a 10 s), none at 4,800–5,300 rpm (1.0),
@@ -111,8 +132,8 @@ is, by the code*; S4, *`wot3` read*). The knock is gone at 30.75°;
 29.25° would be cells of 66, his only if he wants it. **By the rule
 written before it** (`plan.md` Part 2, *`wot3` read*) no row's stretch
 is over 0.3 knocks a 10 s of full throttle, so **nothing steps —
-`wot3` stays**; the 25-minute warm stop on it and 020 at about 20 °C
-are still to come. The idle's seven forecasts met (`changecheck.py
+`wot3` stays**; the 25-minute warm stop came with `88`, 020 at about
+20 °C is still to come. The idle's seven forecasts met (`changecheck.py
 check 87`); **the five-minute stop named by 202: 1 −1.9, 3 −0.8, 4
 +0.9, 2 +1.8 %**. The oil not cooler through the pulls (109 °C; 104–111
 on every drive with pulls), his question. 032 read 0 / 0 before the
@@ -285,6 +306,7 @@ the load, 16/12)**; H4's form, the coil 2 and 3 share, set aside 17/12
   | `85` | `image` | +9.5 | +1.9 | +0.9 | −12.3 | the cut |
   | `86` | `gate` (first 25 min) | −1.1 | +0.2 | −0.6 | +1.6 | 202 |
   | `87` | `wot3` (five minutes) | −1.9 | +0.9 | −0.8 | +1.8 | 202 |
+  | `88` | `wot3b` (first 25 min) | −1.5 | +2.3 | −3.6 | +2.9 | the mark |
 
   **A pair's level follows the pair's fuel**, about 3 to 3.5 points of
   level for each per cent; the pairs stood level on the images that fed
@@ -436,16 +458,13 @@ the converter, H18 the stem seals, H22 the ECU's supply below the
 injectors', H23 the ECU's throttle model against the new throttle body.
 
 **Next** (`plan.md` Part 1; *the owner*: only confirmed steps, 12/12):
-**`wot3` stays in the ECU.** **The next captured drive by the protocol**,
-VCDS **014 003 020** throughout: the pulls, **the warm stop of 25
-minutes** (`87`'s was five), the engine left idling and nothing touched
-from the stop's first minute to its end; **no 202, no injector
-unplugged** — the camshaft's mark names the cylinders (18/12). **When
-the 25 minutes are over, 033 036 037 for three minutes** as measuring
-blocks: what the rear loop asks at the idle (`plan.md` Part 2, *A
-richer mean through the bias map*). **020 with the pulls once more on the first captured
+**`wot3` stays in the ECU**; its 25-minute warm stop and 033 036 037
+came with `88`. **020 with the pulls once more on the first captured
 drive at about 20 °C outside or over** — no step is added before two
-such drives. Between sessions the MFD back in, its pages photographed
+such drives. **Whether the row at 5,000 rpm takes a step back on
+`88`'s count** (one knock over the rule on that drive alone, under it
+on the two pooled) **is the owner's word**; until he gives it nothing
+is written. Between sessions the MFD back in, its pages photographed
 after each drive; the fault memory read at each VCDS session, **any
 P0301–P0304 said to him at once, the lamp lit or not** (A008.3).
 
@@ -1072,7 +1091,22 @@ stroke's work against the four's mean, warm:
   4 2.0, 2 0.5 (23 in all); pair 1/4 3.0, pair 2/3 2.8 by the wheel —
   `gate`'s first stop's order again. The grade 50, the common part 3.09,
   the slow swing 3.94, inside their ranges. Nothing here reads the fuel
-  apart from `gate`: the 25 minutes still to come.
+  apart from `gate`: the 25 minutes came with `88` (below).
+- **`wot3b` read** (`88`, 18/12 night, about 1 °C outside; nothing
+  changed since `87`). **The 25-minute warm stop**, oil 98–99 °C,
+  every stroke named by the camshaft's mark (no cut, no 202): **its
+  first 25 minutes 1 −1.5, 3 −3.6, 4 +2.3, 2 +2.9 %**, minutes 21–25
+  3 −4.1, 2 +1.7; weak strokes a thousand **pair 1/4 3.5, pair 2/3
+  4.0, all four 3.7** (1 45, 3 68, 4 24, 2 11). **By the fuel's rule
+  (`plan.md` Part 2, *How it is scored*) every "against" is clear —
+  stays**. Over the whole 38 minutes 3 sat −3 to −6 % and drifted
+  down by about a point, 4 rose from about +1 to +5, 2 fell from
+  about +4 to +1: 3 under the others' mean throughout, never under
+  −6.0 % for a minute. **The calmest stop on file by several
+  measures** (`changecheck.py check 88`): the grade 40 (4th of 59),
+  **3 on its floor for all 38 minutes, no swell — the longest unbroken
+  floor of 59**, the common part 2.72 rpm rms, 014 1.04 a minute (8th
+  of 49), the fuel 0.98 l/h at 797 rpm. *Felt*: not asked.
 - **The four against their fuel** (17/12, for *the owner's* question how
   to level the cylinders; every stop a cut names, `78` turned by 360°;
   `captures.csv`'s levels over the longest warm stop). After the loop a
@@ -1811,12 +1845,24 @@ count are 014's reading**, and a drive that never counts is no zero
     needs.
   - **`wot3`** (`87`, 17/12 evening, the same gate; the wheel learnt at
     about 16:50:30): **no 014 at the five-minute stop** (202 203 204 and
-    032 055 006 there), so the stop is not read and **the gate's second
-    drive is still to come**. One rise in the stop's first 26 s, on 4;
+    032 055 006 there), so the stop is not read; **the gate's second
+    drive came with `88`** (below). One rise in the stop's first 26 s, on 4;
     through the queues and idles 014 rose 12 at a time and fell back
     within a minute, recognition on — the four at a standing idle 1 2,
     3 1, 4 1, 2 0, the six moving under 1,200 rpm 3 5, 1 1 (the pick
     5 s around: 3 3 of 7).
+  - **`wot3b`** (`88`, 18/12 night; the wheel learnt since `87`, no
+    write between): **the gate's second drive.** The stop's 38 minutes
+    (to 3,975 s), recognition on 100 %: **the new band 20 rises over
+    1,134 s, 4 with no weak stroke on the bus; the shared band 18 over
+    1,065 s, 3 without** — 1.06 and 1.01 a minute. The new band's three
+    or more unmatched rises are there, its rate twice the shared band's
+    is not: **by the rule (`plan.md` Part 2, *Misfire detection's load
+    gate*) the gate stays**, on both drives. **014 by cylinder** (`cylscan.py
+    --vcds`, named by the mark): **38 rises at a standing idle, 3 29, 1
+    6, 4 2, 2 1 — 76 % on 3** (74 % of those with a weak stroke of
+    12 rpm or more); a rise always 12 counts. Read on its own, not pooled
+    into the frozen 30 days (a fuel image).
 - **Misfire detection in the code** (17/12; `ecu/README.md`, *Misfire
   detection*). Three things decide whether 014 counts, and none is the
   engine's: **the crank wheel must be learnt** — on the overrun fuel cut
@@ -2246,6 +2292,45 @@ retard — each knock's decay counted several times, *By events* below):
   17/12 evening). So by the rule (`plan.md` Part 2, *`wot3` read*)
   **nothing steps; `wot3` stays**, and 020 rides once more at about
   20 °C.
+  **`wot3b` read** (`88`, 18/12 night, about 1 °C outside; 62 min of
+  020 beside 003 on one log, twelve pulls, all high): **by `--cells`
+  ten rises in all — five knocks, one value put back, four
+  re-entries** — every knock on field 4 (cylinder 2) but one, field
+  3's 0.7 °CA cold.
+
+  | full throttle (003's throttle 80° and over) | s | pulls | knocks 1 / 2 / 3 / 4 | a 10 s | `87` | forecast |
+  |---|---|---|---|---|---|---|
+  | 1,500–3,800 rpm | 23 | 5 | none | 0 | 0 | none |
+  | 3,800–4,300 | 14 | 6 | none | 0 | 0 | — |
+  | 4,300–4,800 (the row at 4,600) | 23 | 7 | none | 0 | 0 | none |
+  | 4,800–5,300 (5,000) | 57 | 12 | 0 / 0 / 0 / 2 (and one put back) | **0.35** | 0 in 38 s | 1, 2, 3 silent; 4 0.4–1.0 |
+  | 5,300–5,900 (5,600) | 67 | 10 | 0 / 0 / 0 / 1 | 0.15 | 0.2 | 0.5 or under |
+  | 5,900 and over (6,200, 6,520) | 34 | 8 | none | **0** | 0 | under 1 |
+
+  The two on the row at 5,000 rpm are 4.5 °CA each at 4,960–5,000 rpm
+  (`A6` 136–137, 003.4 18.8–22.5°), the one at 5,600 3.0 °CA at 5,360
+  rpm; each decays in the four to eight samples the code gives it.
+  **Over `wot3`'s two drives the row at 5,000 rpm holds 2 knocks in 95
+  s, 0.21 a 10 s**; the top silent in 65 s over sixteen pulls. 003.4 at
+  full throttle 22.2 / 24.0 / 27.8 / 30.0° by band from 4,500 rpm
+  (`87` 21.2 / 24.3 / 27.6 / 30.3). **Under 4,800 rpm with the control
+  awake two knocks** (forecast two or fewer): field 3 0.7 °CA at 2,360
+  rpm cold, and **field 4 6.0 °CA at 2,320 rpm, `A6` 54** (940.8 s of
+  the log, about 1,069 s of the capture, 01:33:36) — **not at full
+  throttle**: the throttle at 19.5°, 15.6 g/s, 014.2 36 %, engine speed
+  climbing from 800 to 2,320 rpm in 4.5 s after a near-stall in gear
+  (014 rose 12 at 800–840 rpm just before), the throttle shut the next
+  second; what was left of it shows as 3.0 °CA twelve seconds on. That
+  is the 6.0 *the owner* saw live and took for a slow climb uphill at
+  full throttle: by 003 it was a part-throttle tip-in off a lugging
+  engine (*reasoned*: two 3.0 °CA steps under 2,520 rpm, or a stored
+  value put back; the next sample's lift hides which). **By the rule
+  as written** (`plan.md` Part 2, *The spark at the top*: a row's
+  stretch of 40 s or more over 0.3 a 10 s gives a step) **the row at
+  5,000 rpm is over it by one knock on this drive alone (0.35 in 57
+  s) and under it pooled over the image's two (0.21)**; the rule did
+  not say which — **the owner's to decide** (`plan.md` Part 2, *`wot3b`
+  read*).
 - **The row at 5,000 rpm before the fit** (17/12 night;
   `knockscan.py --cells` log by log, 003.4's median by a scratch
   script, not kept): at 4,800–5,300 rpm and full throttle the six
@@ -2576,6 +2661,14 @@ owner's catalyst check, 046, with the new rear probe (his, never
 Claude's); 036 beside 033 at a captured warm stop with a minute at
 2,000 rpm in neutral. S17's flex was asked of the garage at Step 1,
 which found nothing else (8/12).
+**`wot3b`** (`88`, 18/12 night, 033 036 037 as measuring blocks for
+three minutes, 37 minutes into the warm stop): the rear **0.085–0.745
+V, median 0.535 V, over 0.63 V in 39 % of the samples** and jumping by
+more than 0.3 V between half of them — the same swing as `56`, and the
+highest-lying of the six warm-idle logs of 036 on file (medians
+0.14–0.59 V, at most 13 % over 0.63 V). 037.3, the rear loop's
+integrator, **0.0 throughout**. What it says of the rear trim:
+`plan.md` Part 2, *A richer mean through the bias map*.
 
 ### S30. The driveline's play — a jerk at a crawl and on moving off
 
