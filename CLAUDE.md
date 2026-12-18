@@ -447,7 +447,9 @@ his phone. Check the platform and for a VCDS install; if unclear, ask once.
   private artifact *New Beetle Photo Album*. `tools/displaylog.py fetch
   LINK --out <scratchpad>` downloads the photographs not yet read; each is
   looked at and its drive written with `add` (a figure that does not read
-  is left out, never guessed; DrvIdleMin from the live page); `compare`
+  is left out, never guessed, and so is "not known" — from the
+  converter's 3.0 a figure under the row's range, −1, −64.5 on the
+  deviations, which `add` drops itself; DrvIdleMin from the live page); `compare`
   beside every `changecheck.py check` after a change, the drives before
   against the drives after.
 - **When Claude drives VCDS, it may only read**: measuring blocks, logging,

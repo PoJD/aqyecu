@@ -50,5 +50,21 @@ class DataTest(unittest.TestCase):
         self.assertLess(z, -dl.Z_MOVED)
 
 
+class NotKnownTest(unittest.TestCase):
+
+    def test_the_display_s_not_known_is_left_out(self):
+        """From the converter's 3.0 "not known" is a figure under the row's
+        range: -1, -64.5 on the deviations. Not a reading; a real 0 is."""
+        self.assertEqual(dl.reading("drv_health", -1.0), "")
+        self.assertEqual(dl.reading("drv_knocks", -1.0), "")
+        self.assertEqual(dl.reading("drv_weak", -64.5), "")
+        self.assertEqual(dl.reading("drv_weak", -1.0), "-1")
+        self.assertEqual(dl.reading("drv_knocks", 0.0), "0")
+        self.assertEqual(dl.reading("drv_retard", 0.0), "0")
+        self.assertEqual(dl.reading("drv_misf", None), "")
+        self.assertEqual(set(dl.NOT_KNOWN) | {"time", "drv_min", "note"},
+                         set(dl.FIELDS))
+
+
 if __name__ == "__main__":
     unittest.main()

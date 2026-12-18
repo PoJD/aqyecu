@@ -22,7 +22,9 @@ display's own minimum and maximum, not read.
     the repository**: it is the owner's, like the repairs' album.
 ``add --time T --drv-health H --drv-misf M --drv-weak W --drv-min N [...]``
     One drive's row into `DATA`, read off the photographs by the session;
-    a figure that does not read is left out, never guessed. Replaces a row
+    a figure that does not read is left out, never guessed, and so is one
+    the display shows as "not known" (`NOT_KNOWN`: -1, -64.5 on the
+    deviations, from the converter's 3.0). Replaces a row
     of the same time. From the converter's 3.0 also `--drv-retard`,
     `--drv-knocks`, `--prv-knocks` (the knock control through the pulls).
 ``compare [--at YYYY-MM-DD[THH:MM]]``
@@ -58,8 +60,17 @@ FIELDS = ("time", "drv_min", "drv_health", "drv_misf", "drv_weak", "weak_cyl",
           "prv_knocks", "note")
 #: From the converter's version 3.0 (18/12/2026) the summary page also
 #: shows DrvRetard (the drive's largest knock retard through a pull, in
-#: bits; 15 = no pull read), DrvKnocks and PrvKnocks (255 = not known):
-#: written as read, never compared here -- they follow how hard he drove.
+#: bits), DrvKnocks and PrvKnocks: written as read, never compared here --
+#: they follow how hard he drove.
+#: "Not known" on the display, from the converter's version 3.0: a figure
+#: under the row's range (canfuel's docs/firmware/frames.md, *Not known on
+#: 0x604 to 0x607*) -- -1 on every row here but the deviations, -64.5 on
+#: those. Such a figure is not a reading: `add` leaves it out. (Before 3.0
+#: it was 255, 25.5 and +63.5; no photograph before 3.0 holds one.)
+NOT_KNOWN = {"drv_health": -1.0, "drv_misf": -1.0, "drv_weak": -64.5,
+             "weak_cyl": -1.0, "prv_health": -1.0, "prv_misf": -1.0,
+             "prv_weak": -64.5, "drv_retard": -1.0, "drv_knocks": -1.0,
+             "prv_knocks": -1.0}
 #: The figures compared: (key, label, better: -1 lower, +1 higher).
 FIGURES = (("drv_health", "DrvHealth", -1), ("drv_misf", "DrvMisf", -1),
            ("drv_weak", "DrvWeak, the weakest cylinder %", 1))
@@ -170,6 +181,14 @@ def compare(rows, at):
     return out
 
 
+def reading(key, value):
+    """A figure as `add` writes it: empty where none was read, or where the
+    display said "not known" (`NOT_KNOWN`)."""
+    if value is None or NOT_KNOWN.get(key) == value:
+        return ""
+    return f"{value:g}"
+
+
 def last_change(path=CAPTURES):
     """The date of the last capture that comes first after a change."""
     if not os.path.exists(path):
@@ -202,8 +221,7 @@ def main(argv=None):
         t = args.time[:16]
         rec = {"time": t, "note": args.note}
         for k in FIELDS[1:-1]:
-            v = getattr(args, k)
-            rec[k] = "" if v is None else (f"{v:g}")
+            rec[k] = reading(k, getattr(args, k))
         rows = [r for r in rows if r["time"] != t] + [rec]
         save(rows)
         return 0
