@@ -1904,6 +1904,9 @@ ignition on only, not with the engine running: find out why and propose
 a fix"; then, on the proposal: **a frame the USBtin loses is no loss —
 the converter loses none** (the adapter's older transceiver and small
 buffers; seen on the bench in the summer) — and to build it at once.
+(*Read in canfuel's source the same night, `../docs/proposals.md`, F2*:
+none of a burst — the PIC's receiver is a FIFO of eight in hardware —
+and three or four of the frame at each write of its EEPROM.)
 
 - **The recipe**: `fuel34b-adv8-swing6-throttle-gate-wot3-tel2` —
   **`…-tel` byte for byte** (what runs before the start stays as the car

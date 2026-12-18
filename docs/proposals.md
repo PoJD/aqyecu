@@ -690,11 +690,49 @@ frames out. Proposed, in canfuel, by its rules:
 - **the document corrected**: 0x480's period is 10 ms, and what a
   capture shows of it is what the adapter took in — more of 0x480 when
   another unit's frame stands just before the burst (26 % against 6.5 %);
-- ***not checked*: what the converter's own receiver takes of the
-  burst** — whether the PIC loses 0x480's frames as the adapter does.
-  The fuel counter is read by its differences, so a lost frame costs no
-  fuel; a figure that counts frames or takes one frame's value would
-  show it. Read from the firmware's source, no car needed;
+- **what the converter's own receiver takes of the burst — read from
+  the firmware's source and documents, 18/12 night** (*the owner's*
+  question at the write of `…-wot3-tel2`: "the converter really loses
+  none?"): **none of a burst; some at each EEPROM write; and the
+  margin its document counts is the adapter's, not the bus's.**
+  - **A burst costs it nothing** (canfuel's
+    [`timing.md`](https://github.com/PoJD/canfuel/blob/main/docs/firmware/timing.md),
+    *What is actually lost, and when*; `src/hal_can.c`): the PIC's CAN
+    module takes frames off the wire in hardware into a FIFO of eight
+    (Mode 2), whatever the program is doing, so the ECU's three
+    accepted frames back to back — four with 0x6B0 — are four of
+    eight. The adapter's loss of "the third of a burst" (canfuel's
+    [`frames.md`](https://github.com/PoJD/canfuel/blob/main/docs/firmware/frames.md),
+    *The frames are spaced out*: the summer's bench, both USBtins) is
+    the adapter's. **Never counted on the car**: nothing on the bus let
+    a lost frame be counted until 0x6B0's own counter; an overflow
+    outside a write latches `UNHEALTHY` in 0x603 (JP1), which is
+    clear on a drive but for the display's set-up — and once on
+    18/12 morning, its moment not known (`idle-log.md`).
+  - **It loses frames while it writes its EEPROM, by design**: the
+    loop stands 40–48 ms, the FIFO fills and the rest is dropped —
+    about three of 0x280 a write, and of 0x6B0 about three or four,
+    one of each page; the trip record at most three times a minute,
+    the drive record every five minutes, **neither in a full-throttle
+    pull** (version 3.0). The frame's counter shows each.
+  - **The margin is thinner than `timing.md` has it** (*measured*,
+    `88`, the accepted traffic rebuilt with 0x288 and 0x480 behind
+    every 0x280): the document counts 357 frames a second — the
+    captures', where the adapter has dropped three quarters of 0x480
+    and a fifth of 0x288 — and has the FIFO's eight buffers at 22.4 ms
+    of traffic. **On the bus it is about 445 to 470 a second, 17 to
+    18 ms; with 0x6B0 about 540 to 570, 14 to 15 ms** (canfuel's
+    `spec-3.0.md` has 457 and 17.5 ms). What decides is nine frames
+    inside one pass of the loop: they arrive within 6.5 ms at the
+    least and within 8.5 ms in one moment in a thousand now, within
+    6.2 and 7.5 ms with 0x6B0. **The worst ordinary pass, 7.7 ms,
+    still fits** (a frame lost from one such pass in a thousand with
+    0x6B0, none now); **the pass "at the limit", 11.7 ms, would lose a
+    frame from 4 % of the moments it could start at now and from 16 to
+    27 % with 0x6B0.** Proposed, in canfuel: `timing.md`'s rates and
+    the FIFO's row recounted on the bus's own traffic, with the
+    re-cut's shorter pass (E9: 0x280 no longer drives the stroke
+    tracker) — before version 3.0 takes a seventh identifier in;
 - ***not checked*: the adapter with a filter set** (its acceptance
   mask), so that only the identifiers a capture keeps fill its two
   buffers — whether it then loses less of the burst. One capture of a
