@@ -3438,17 +3438,19 @@ make it a measurement, and the symptom stays closed on his word.
 **The hesitation after an upshift, read on the bus** (18/12, *the
 owner's* question: whether the large retards `knockbus.py` reads as the
 throttle opens are the engine "not wanting to go for a second or two"
-after a gear change with the pedal floored again — and that it came at
-high revs too, where the traction control, `idle-log.md`'s reading of
-one event on 21/10 (`40`), cannot be it. A scratch scan, not kept, of every
-`_z1` capture, each alone). A reopening: 0x280's throttle byte under 80
+after a gear change with the pedal floored again — and that it came
+**in the higher gears too, 4th and 5th, where the car never spins a
+wheel** and the traction control, `idle-log.md`'s reading of one event
+on 21/10 (`40`), cannot be it (*his word*, 18/12; this said "at high
+revs too" until he put it right the same day). A scratch scan, not
+kept, of every `_z1` capture, each alone). A reopening: 0x280's throttle byte under 80
 within the four seconds before, then 205 or over for 2.3 s on end —
 **413 of them**.
 - **Not the traction control**: its request (0x1A0 b0 bit 0) stands in
   **3 of the 413** — `40` at 3,575.6 s, `67` at 1,608.5 s, `82` at
-  2,446.4 s — each in 2nd gear after a 1→2 change. In 3rd to 5th,
-  never. *The owner is right*: at high revs in the higher gears it was
-  not that.
+  2,446.4 s — each in 2nd gear after a 1→2 change: 3 of the 123 in
+  2nd, **none of the 148 in 3rd, none of the 142 in 4th and 5th**. *The
+  owner is right*: in the higher gears it was never that.
 - **Not the knock control**: b4 − b1 over the first second after the
   reopening has a median of 0.6 bit, and the 68 reopenings where it
   averages four bits or more gain speed as the other 329 do (the first
@@ -3474,6 +3476,16 @@ within the four seconds before, then 205 or over for 2.3 s on end —
   drives the same way: 13, 7, 7 and 6 reopenings, half a second or
   more in 1, 0, 1 and 0. In every gear and at every speed: 15 % or more
   missing in 35 of 345 before the fit, in none of 65 since.
+- **In 4th and 5th alone — where he feels it** (18/12): before the fit
+  113 reopenings, **half a second or more in 28, 0.75 s or more in 13,
+  15 % or more of the first second missing in 22** — every one of them
+  with the engine at 4,000 rpm or over in the new gear (22 of 61 in
+  4th, 6 of 19 in 5th; 8 of 50 in 3rd), **none of the 33 below 4,000
+  rpm**: it follows an upshift taken from high revs. The four longest
+  on file are all there: `66` 1.18 s, `65` 1.10 s and `62` 1.08 s in
+  4th, `53` 1.04 s in 5th. Since the fit 29 reopenings in 4th and 5th:
+  one of half a second or more (0.66 s, in 5th), none with 15 %
+  missing.
 - **And the car does not pull while it is low**: the first second's
   gain in km/h over the second second's is 0.96 (quartiles 0.86–1.02)
   with under 5 % missing (66 reopenings), 0.89 at 5–15 % (54), **0.80

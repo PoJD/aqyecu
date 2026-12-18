@@ -136,12 +136,13 @@ since 8/12 — faded before the fit, with what not known. **The
 hesitation after an upshift with the pedal floored again** (`refuted.md`
 D18, *The hesitation after an upshift, read on the bus*): **neither the
 traction control** (its request in 3 of 413 full-throttle reopenings,
-each a 1→2 change) **nor the knock control**; the ECU's own torque
-byte came back slowly after the plate opened — half a second or more
-in 36 of 130 reopenings in 3rd to 5th from 4,000 rpm before the
-throttle model's fit, to 1.2 s, the car gaining less speed meanwhile —
-and **in 2 of 33 since, none with 15 % of the first second's torque
-missing**: what he felt on `85`, measured. S12 stays closed.
+each a 1→2 change; none of 142 in 4th and 5th, where *the owner* feels
+it) **nor the knock control**; the ECU's own torque byte came back
+slowly after the plate opened — half a second or more in 36 of 130
+reopenings in 3rd to 5th from 4,000 rpm before the throttle model's
+fit, to 1.2 s, the car gaining less speed meanwhile — and **in 2 of 33
+since, none with 15 % of the first second's torque missing**: what he
+felt on `85`, measured. S12 stays closed.
 
 **Before it — `wot3` read** (`87`, the drive home 17/12 evening, VCDS
 020 003 006; a five-minute stop with 202): **at full throttle
@@ -2808,10 +2809,12 @@ four alike** — a load reversal through the driveline, not a cylinder.
 decision*, 16/11): its torque request twice since September, both at a
 full-throttle 1→2 change with real wheelspin; a misfire cannot fool it
 (it takes torque away). **Counted 18/12** (*the owner*: the hesitation
-after an upshift came at high revs too, where it cannot be the traction
-control — right): its request stands in **3 of the 413 full-throttle
-reopenings** on file (`40` at 3,575.6 s, `67` at 1,608.5 s, `82` at
-2,446.4 s), **each in 2nd gear after a 1→2 change, none in 3rd to 5th**;
+after an upshift came in 4th and 5th too, where the car never spins a
+wheel and it cannot be the traction control — right): its request
+stands in **3 of the 413 full-throttle reopenings** on file (`40` at
+3,575.6 s, `67` at 1,608.5 s, `82` at 2,446.4 s), **each in 2nd gear
+after a 1→2 change — none of the 148 in 3rd, none of the 142 in 4th
+and 5th**;
 the hesitation itself is in `refuted.md` D18, *The hesitation after an
 upshift, read on the bus*.
 
