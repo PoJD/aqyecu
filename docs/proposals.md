@@ -70,10 +70,11 @@ the converter's version 3.0 before it is flashed.
 1. **C1 first — the ECU's own figures on the bus.** It is a step now:
    read, designed and — at his word on the design — built as a recipe
    at the desk the same night (`ecu/README.md`, *The ECU's own figures
-   on the bus*), and its write named the same night — a start and a
-   standing check against VCDS (`plan.md` Part 1, *Next*). If it works
-   it stands in for VCDS on an everyday drive and names the cylinders
-   outright.
+   on the bus*) and **written that night (`89`): the frame comes with
+   the ignition on alone**. Its fix, `…-wot3-tel2`, was built the same
+   night and its write is the step (`plan.md` Part 1, *Next*). If it
+   works it stands in for VCDS on an everyday drive and names the
+   cylinders outright.
 2. **E1**: he orders the larger PIC; days off.
 3. **A1 and A2 — the recordings with the intake on — not now**: they do
    not draw him for the moment. They stay proposals.
@@ -312,14 +313,18 @@ designed the frame that night (`ecu/README.md`, *The ECU's own figures
 on the bus*: 0x6B0 from a free message object, four pages, 404 bytes of
 code), and at his word built it as the recipe
 `fuel34b-adv8-swing6-throttle-gate-wot3-tel` with `tools/ecuframe.py`
-to read the frame; **the write a step since the same night** —
-`plan.md` Part 1, *Next*: a start and a standing check of the frame
-against VCDS, in the shape he gave it; what the frame stands in for,
-how sure it is and why a start decides, Part 2, *The ECU's own figures
-on the bus*.
+to read the frame. **Written 18/12 night (`89`): the frame's bytes are
+right, and it comes with the ignition on alone** — its code stood in
+the loop the ECU runs before the start (`ecu/README.md`, *The first
+write*). **The fix, `…-wot3-tel2`, built the same night at his word**
+(*The fix*: the same frame from the running engine's pass, one changed
+jump), **its write the step** — `plan.md` Part 1, *Next*: the start,
+and a standing check of the frame against VCDS; what the frame stands
+in for and how sure it is, Part 2, *The ECU's own figures on the bus*.
 
 **Proposed with it** (*the desk*, 18/12 night, *reasoned*): **one
-ordinary captured drive on `…-wot3-tel`, no VCDS and no protocol**,
+ordinary captured drive on the image that sends the frame with the
+engine running (`…-wot3-tel2`), no VCDS and no protocol**,
 before the converter's version that reads the frame is flashed — the
 laptop left capturing on the way on from the standing check would do.
 The standing leaves three things unread: how many frames the adapter
@@ -571,7 +576,9 @@ ranking.
 ### E9. Version 3.0 re-cut: the converter reads the ECU's frame — specified 18/12 night
 
 *New 18/12 night, at the owner's request: a proposal, built only at his
-word once `…-wot3-tel` is confirmed on the car (C1).* Where 0x6B0 holds
+word once the frame is confirmed on the car with the engine running
+(C1: `…-wot3-tel` sends it with the ignition on alone, `89`;
+`…-wot3-tel2` is the fix).* Where 0x6B0 holds
 a figure the converter now estimates, it reads it instead, and what
 nothing watches any more leaves the frames. **Sizes are the build's
 own** (canfuel `02e5e1a`, XC8 v4.00, 32,594 of 32,768 bytes; each

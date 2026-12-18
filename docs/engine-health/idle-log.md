@@ -4098,3 +4098,40 @@ a cylinder (canfuel's
 [`frames.md`](https://github.com/PoJD/canfuel/blob/main/docs/firmware/frames.md),
 0x605). 0x603 latched `UNHEALTHY` once in the first drive (the error
 counters at 0 when read); its moment is not known.
+
+## 18 December 2026, late night — `…-wot3-tel` written: the ECU's own frame, with the ignition on alone
+
+- **Repairs:** the ECU reflashed by the owner with
+  `fuel34b-adv8-swing6-throttle-gate-wot3-tel.bin` — `wot3`'s maps as
+  they were and the code that sends the frame 0x6B0; every adaptation
+  reset by the write.
+- **Tests:** the laptop session in the garage, the MFD out, not driven
+  (`89`; the capture from about 22:51, the ignition already on).
+  **014 003 020** 22:52:03–22:57:07 through the start (about 22:52:57)
+  and 129 s of a cold idle; the key off and on again; 032 055 at 22:58
+  with the engine off; the fault memory of the engine ECU four times.
+  No reading before the write (left out at his word), no 202 033 036,
+  no drive.
+- **Changes after:**
+  - *measured:* the frame on the bus **with the ignition on and the
+    engine stopped** — about 88 a second, four pages, its bytes as VCDS
+    shows them (020's four fields, 014.4, 032 0.0 / 0.0) — and **not
+    one with the engine running**: the last 54 ms after the crank first
+    turned. The engine as on `wot3`: the crank to the first firing
+    736 ms, the idle 969 rpm falling to about 800 as it warmed, no
+    misfire counted, the lamp out at the start; the fault memory empty.
+  - *felt:* nothing reported.
+  - *not known:* every figure of the change's prediction (no warm
+    standing idle); the frame with the engine running, until
+    `…-wot3-tel2`.
+
+The frame's code stood in the loop the ECU runs from its reset until
+the crank turns, which the desk had taken for its main loop; with the
+engine running it runs another program. The fix — the same frame from
+the running engine's pass, `…-wot3-tel2` — was built the same night at
+his word. Two faults of the reader were found on the capture and
+corrected (032.1 a signed byte; the status byte's bit says "not
+counting").
+
+Read in `ecu/README.md`, *The first write*, *The fix*; `plan.md` Part 2,
+*The ECU's own figures on the bus*.

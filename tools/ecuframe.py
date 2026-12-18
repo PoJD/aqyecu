@@ -2,14 +2,15 @@
 """The ECU's own frame, 0x6B0, read from a capture.
 
 Written 18/12/2026 with the recipe that makes the engine ECU send it
-(`ecu/m59img.py`, the recipes ending in `-tel`; `ecu/README.md`, *The
-ECU's own figures on the bus*). The frame's bytes are described once, in
+(`ecu/m59img.py`, the recipes ending in `-tel` and `-tel2`; `ecu/README.md`,
+*The ECU's own figures on the bus*). The frame's bytes are described once, in
 `ecu/m59tel.py`'s `LAYOUT`, and this tool reads them through it: nothing
 about the frame is written down a second time here.
 
 **What the frame is.** Eight bytes, one frame for each of the ECU's own
 bursts (0x280, 0x288, 0x480, 0x488: every 10 ms), sent about 5 ms after
-the burst. b0 is the ECU's burst counter, 0 to 15; its two low bits name
+the burst before the engine starts -- on `...-tel` then alone (`89`) --
+and from `...-tel2` at the start of the running engine's next pass. b0 is the ECU's burst counter, 0 to 15; its two low bits name
 the page, so each page comes every 40 ms:
 
     page 0   the last roughness of cylinders 1 and 3 (VCDS 202), a status
@@ -28,9 +29,11 @@ the page, so each page comes every 40 ms:
   more than one is frames lost; none is a frame sent twice) and against
   0x280, of which the adapter loses none; and **when the frame was
   sent**: milliseconds after the ECU's burst on the adapter's clock, and
-  page 0's own time in the pass. The design's rule is 4.9 to 5.4 ms after
-  the send routine's call; a frame within 2 ms of a burst is one the
-  adapter mostly loses.
+  page 0's own time in the pass. Before the start the rule is 4.9 to
+  5.4 ms after the send routine's call; with the engine running the
+  frame is asked for at the pass's start (the time reads 0, or negative
+  in a pass the ECU started early). A frame within 2 ms of a burst is
+  one the adapter mostly loses.
 * **the roughness, one value an evaluation.** The ECU evaluates the four
   cylinders together once in 720 degrees and the status byte counts the
   evaluations (0 to 7): a frame that shows the count it showed before
@@ -819,7 +822,8 @@ def _by_ms(counts):
 def report(name, rows, bursts, out=sys.stdout):
     if not rows:
         print(f"{name}: no 0x{CAN_ID:03X} frame -- the ECU's image is not "
-              "one that sends it (m59img.py, the recipes ending in -tel), "
+              "one that sends it (m59img.py, the recipes ending in -tel "
+              "and -tel2), "
               "or the capture was filtered without it", file=out)
         return
     c = caught(rows, bursts)

@@ -23,10 +23,17 @@ row here says where it went. Marks as in `open.md`: *owner*, *general*
 
 ---
 
-## Where it stands — 18 December 2026, night
+## Where it stands — 18 December 2026, late night
 
 *Each reading is in *The readings*, its drive in `idle-log.md`. (The
 full text before 18/12: [lambda-adaptation.md at b511687](https://github.com/PoJD/aqyecu/blob/b511687/docs/engine-health/lambda-adaptation.md).)*
+
+**The cells were reset once more on 18/12 late night** (the write of
+`…-wot3-tel`, `89`: 0.0 / 0.0 after two minutes of a cold idle, no
+reading before it), **and the next write, `…-wot3-tel2`, resets them
+again**: the next end-of-drive reading is a reset's first drive. From
+that image on the ECU's own frame carries both cells with the engine
+running, on every capture.
 
 **What is seen** (*The readings*, *What the data say*): the idle cell
 **−0.8 to −14.8 %, median −6.3 % (to 7/12), at every end-of-drive
@@ -318,6 +325,7 @@ date; the files `test/fixtures/vcds/vcds-*-032*.csv`):
 | 17/12 | reset (the write of `fuel34b-adv8-swing6-throttle-gate-wot.bin`, 11:01) **0.0 / 0.0** (11:20, the engine running before the drive) **→ −5.5 / +8.6** (13:29:56, the stop at work, the engine idling, intake air 54 °C) | **`gate`, `fuel34b-adv8-swing6-throttle-gate-wot.bin`** (`86`): the factor on 3 and 4 alone at 134 (the sum 524), the gate at 26, the spark's corner; the crank wheel relearnt, sixteen pulls (all high), a 32-minute warm stop, the drive to work and a 32-minute stop there; the engine cover refitted with the dipstick out for a minute or so about 22 minutes before the reading. 055 −0.02 / −1.31 g/s. **006.4 −1.6 %** at the end. The idle cell as `85`'s; the part-load cell at the top of its range |
 | 17/12 evening | **−5.5 / +8.6** (`86`'s end, 13:29:56) → **0.0 / 0.0** (16:22, before the write of `fuel34b-adv8-swing6-throttle-gate-wot3.bin` — **after the black cable had been in with the ignition on, the ECU in boot mode**; no write had been made yet) → reset (the write, about 16:30–16:40) **→ −4.7 / +6.3** (17:51:55–17:52:16, the end of a five-minute stop, the engine idling) | **`wot3`, `fuel34b-adv8-swing6-throttle-gate-wot3.bin`** (`87`): `gate`'s fuel and gate, the spark's top capped at 29° and its row at 5,000 rpm two steps back; the crank wheel relearnt, nineteen pulls by the bus' count (all high, b7 193), **a five-minute stop only** (*the owner*: no time), oil 98 °C. 055 −0.15 / −1.14 g/s. **006.4 −10.2 % before, −1.6 % at the end**, as on `85`. **The zero before the write is not a reset by the write**: *reasoned*, the boot-mode start on the black cable cleared it (not proven); from now on the reading before a write comes before the cable goes in. The idle cell within its range, the part-load cell high again (+6.3) |
 | 18/12 night | **−4.7 / +6.3** (01:16:26, cold, the ignition on) **→ −3.1 / +5.5** (02:25:50, the end of the warm stop, the engine idling) | **`wot3b`, the same image** (`88`): the second drive on it, nothing changed; twelve pulls (all high), **the warm stop of 38 minutes**, oil 98–99 °C, about 1 °C outside. 055 −1.07 / −1.17 g/s. 033 036 037 at the stop: 033.1 mean −0.3 %, the rear probe median 0.535 V (over 0.63 V 39 %), 037.3 0.0. The idle cell within its range, nearer zero after the hot idle |
+| 18/12 late night | *no reading before the write* (left out at the owner's word; the last is `88`'s −3.1 / +5.5, and two drives on the MFD since) → reset (the write of `fuel34b-adv8-swing6-throttle-gate-wot3-tel.bin`, done by 22:51) **→ 0.0 / 0.0** (22:58:04, the ignition on, the engine off, after 129 s of a cold idle) | **`…-wot3-tel`, the write** (`89`): `wot3`'s maps and the ECU's own frame; not driven, no warm idle, so the cells had nothing to learn from. 055 0.00 g/s. **The frame carries both cells** (0x6B0's page 1: 0 and 0 in every frame, as VCDS) — 032.1 as a signed byte about nought. Not a reading of the mixture. |
 
 ## What the data say
 

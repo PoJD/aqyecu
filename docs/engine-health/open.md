@@ -94,7 +94,12 @@ code's order the same night**: the top's knock is cylinder 3's, the
 idle's weak cylinder; September's retard cylinder 2's, the strongest;
 H5 is cylinder 2's window on G61; **the ranking's order unchanged**.
 
-**Last done — `wot3b` read** (`88`, 18/12 night, about 1 °C outside,
+**Last done — `…-wot3-tel` written** (`89`, 18/12 late night, in the
+garage, not driven; no map changed): the engine as on `wot3` over 129 s
+of a cold idle, no fault, the lamp only at the bulb check — **and the
+ECU's own frame on the bus with the ignition on alone** (**Next**,
+below); nothing of the idle read, no warm stop. **Before it — `wot3b`
+read** (`88`, 18/12 night, about 1 °C outside,
 nothing changed; VCDS 014 003 020 throughout, 033 036 037 after the
 stop; no fault at any read; the lamp only at the bulb check). **The
 25-minute warm stop, named by the camshaft's mark: 1 −1.5, 3 −3.6, 4
@@ -501,27 +506,29 @@ the converter, H18 the stem seals, H22 the ECU's supply below the
 injectors', H23 the ECU's throttle model against the new throttle body.
 
 **Next** (`plan.md` Part 1; *the owner*: only confirmed steps, 12/12):
-**the write of the ECU's own figures on the bus — a step since 18/12
-night**
-(*the owner* named it 18/12 evening; read, designed and — at his word
-on the design — built at the desk the same night, `ecu/README.md`,
-*The ECU's own figures on the bus*): the CAN controller has seven
-message objects free and bank 5 ends in 1,790 erased bytes, so the ECU
-can send a frame of its own, 0x6B0, four pages of the cells 202, 020,
-033, 032 and the misfire counts by cylinder, one for each of its
-bursts, by 404 bytes of code and two changed calls. It is the recipe
-`fuel34b-adv8-swing6-throttle-gate-wot3-tel` — `wot3` and that code,
-no map changed — with `tools/ecuframe.py` to read the frame;
-desk-checked, **never run on the ECU**. **Its write is the session
-that comes first** (*the owner*, 18/12 night; `plan.md` Part 1, *Next*),
-in the shape he gave it: the ignition on with the engine off, the
-start, then a standing idle of about ten minutes — by the garage or at
-the shopping centre — the engine left running while the laptop session
-sets the frame against VCDS field by field (`ecuframe.py --vcds`) and
-tells him; **no protocol drive**. An ECU that sends no frame or an
-engine that does not hold its idle gets `…-wot3` written back. He
-drives on from there, the converter's reading of the frame begun in
-canfuel beside it. After it:
+**the write of `…-wot3-tel2`, the ECU's own frame with the engine
+running — a step since 18/12 night.** The frame was *the owner's*
+choice of 18/12 evening; the desk read the image, designed it and — at
+his word — built it as the recipe
+`fuel34b-adv8-swing6-throttle-gate-wot3-tel` (`ecu/README.md`, *The
+ECU's own figures on the bus*: 0x6B0 from a free message object, four
+pages of the cells 202, 020, 033, 032 and the misfire counts by
+cylinder; no map changed), and **he wrote it the same night (`89`):
+the engine starts and runs as on `wot3`, the frame's bytes agree with
+VCDS, and the frame comes with the ignition on alone — none with the
+engine running.** Why (*The first write* there): the ECU runs one loop
+from its reset until the crank turns and another program after it, and
+both changed calls stood in the first. **The fix is built**
+(`…-wot3-tel2`, *The fix*: `…-tel` byte for byte and the one jump into
+the running engine's pass turned to a second copy of the frame's code;
+*the owner*: a frame the USBtin loses is no loss), **its write the
+session that comes first** (`plan.md` Part 1, *Next*): the ignition on
+with the engine off, the start — does the frame go on — then the
+standing check against VCDS field by field (`ecuframe.py --vcds`), that
+night or at the next session; **no protocol drive**. An engine that
+does not hold its idle on it gets `…-tel` written back. The converter's
+reading of the frame is specified in canfuel beside it
+(`../proposals.md`, E9). After it:
 **`wot3`'s maps stay in the ECU**, with the frame's code or without;
 its 25-minute warm stop and 033 036 037 came with `88`. **020 with the pulls once more on the first captured
 drive at about 20 °C outside or over** — no step is added before two
@@ -641,9 +648,12 @@ VCDS shows in 014, 202, 020, 033 and 032 and the ECU's cylinder counter,
 sent in a frame by a change to the ECU's code — **at the desk first**,
 which read the image the same night and put a design to him (a frame
 of its own, 0x6B0; `ecu/README.md`, *The ECU's own figures on the bus*);
-**he agreed it, it was built that night as a recipe, and he named its
-write a step the same night** — a start and a standing check against
-VCDS, no protocol drive (`plan.md` Part 1, *Next*).
+**he agreed it, it was built that night as a recipe and written the
+same night** (`89`): the frame comes with the ignition on and stops
+when the engine starts — the code stood in the loop the ECU runs
+before the start; **`…-wot3-tel2`, built at his word the same night,
+sends it from the running engine's pass, and its write is the step**
+(`plan.md` Part 1, *Next*).
 The recordings with the intake on are not for now; the larger PIC he
 orders. Nothing on the car and nothing in the ranking changed.
 
@@ -1189,6 +1199,13 @@ stroke's work against the four's mean, warm:
   **3 on its floor for all 38 minutes, no swell — the longest unbroken
   floor of 59**, the common part 2.72 rpm rms, 014 1.04 a minute (8th
   of 49), the fuel 0.98 l/h at 797 rpm. *Felt*: not asked.
+- **`wot3tel` read** (`89`, 18/12 late night; the write of
+  `…-wot3-tel`, **no map changed**; not driven; VCDS 014 003 020). **No
+  warm stop**: 129 s of an idle from a cold start (coolant 28 °C to
+  51 °C), so no minute is read. The one run, named by the camshaft's
+  mark: 1 +2.8, 3 −3.5, 4 −7.0, 2 +7.6 % — a cold idle, 4 the
+  weakest; `IdleHealth` 51 over it, not the everyday state. The ECU's own roughness by cylinder was not in the capture:
+  the frame stopped at the start (`ecu/README.md`, *The first write*).
 - **The four against their fuel** (17/12, for *the owner's* question how
   to level the cylinders; every stop a cut names, `78` turned by 360°;
   `captures.csv`'s levels over the longest warm stop). After the loop a
@@ -1818,7 +1835,8 @@ count are 014's reading**, and a drive that never counts is no zero
   after 100 evaluations — 200 crank revolutions; **and beside it a
   plain count for each cylinder** (`CC06` …, cleared every 1,000
   revolutions), which VCDS does not show on this car (015 and 016 are
-  not answered) and the ECU's own frame would carry (`plan.md` Part 1).
+  not answered) and the ECU's own frame carries (0x6B0's page 3; with
+  the engine running from `…-wot3-tel2` on, `plan.md` Part 1).
 - **What it costs the converter** (*reasoned*): a misfire rate f heats it
   by about f × 2,500 K — **this car's idle 6–25 K, 33 K at the worst
   minute**, against the hundreds that melt a substrate. Not limited for
@@ -1952,6 +1970,11 @@ count are 014's reading**, and a drive that never counts is no zero
     6, 4 2, 2 1 — 76 % on 3** (74 % of those with a weak stroke of
     12 rpm or more); a rise always 12 counts. Read on its own, not pooled
     into the frozen 30 days (a fuel image).
+  - **`wot3tel`** (`89`, 18/12 late night; the write of `…-wot3-tel`,
+    the wheel's adaptation gone with it): **no rise of 014 in 129 s of
+    a cold idle** — recognition off throughout (014.4, and the frame's
+    own bit before the start), as after every write until band 1 is
+    learnt. Not a reading of the misfires.
 - **Misfire detection in the code** (17/12; `ecu/README.md`, *Misfire
   detection*). Three things decide whether 014 counts, and none is the
   engine's: **the crank wheel must be learnt** — on the overrun fuel cut
@@ -5483,9 +5506,10 @@ request*) **and every proposal since, in one list** (18/12):
 `../proposals.md` — beside this section, not part of the plan.
 
 **The order of work is `plan.md`**, and since 2/12 it holds only
-confirmed steps (*the owner*): **the write of `…-wot3-tel`, the ECU's
-own figures on the bus** (named 18/12 evening, read, designed and built
-that night, its write a step the same night: a start and a standing
+confirmed steps (*the owner*): **the write of `…-wot3-tel2`, the ECU's
+own figures on the bus with the engine running** (`…-wot3-tel`, written
+18/12 night, sends the frame with the ignition on alone, `89`; the fix
+built the same night, its write a step: the start and a standing
 check; `plan.md` Part 1, *Next*);
 **`fuel34b…gate-wot3` stays** (written 17/12 evening, read on `87` and,
 with its warm stop of 25 minutes, on `88`) — 020 with the pulls once

@@ -252,10 +252,11 @@ shaped image sets the cells its recipe names — the first ones **rows of
 `0x0B850`** and **the four idle-speed curves** (`0x0A283`, `0x0A28D`,
 `0x0A297`, `0x0A2A1`, data six bytes on), the later ones the fuel factor,
 the swing, the throttle model and the full-throttle cells — on the original
-or on a Stage Z base. The recipes live in `m59img.RECIPES` (24 of them:
+or on a Stage Z base. The recipes live in `m59img.RECIPES` (25 of them:
 `steep` and the `idle860-…` pair, the `fuel…` family and its `-adv…`,
-`-swing…` and `-throttle-gate…` variants, and `…-wot3-tel`, the one that
-changes **code** — *The ECU's own figures on the bus*, *The build*; the
+`-swing…` and `-throttle-gate…` variants, and `…-wot3-tel` and
+`…-wot3-tel2`, the two that change **code** — *The ECU's own figures on
+the bus*, *The build*, *The fix*; the
 `--recipe` choices of `m59img.py shaped` and `flash_m59.py write` list
 them), and nothing else is built:
 
@@ -1078,9 +1079,9 @@ three (`docs/engine-health/plan.md` Part 2, *`fuel34b`*).
   it overwrote `F1`, the map's value, inside the loop — the form
   above keeps it in `FC` and puts it back.
 - **Not built, and not on the car**: it is a change to the ECU's
-  **code** — the first designed; the first built is the frame of *The
-  ECU's own figures on the bus* (18/12, not written) — and nothing here
-  has run either. Before it is built: that
+  **code** — the first designed; the first built and written is the
+  frame of *The ECU's own figures on the bus* (18/12 night, `89`: its
+  code ran before the start alone) — and nothing here has run. Before it is built: that
   `FC`/`FD` and `F0`/`F1` are free where the loop uses them (the
   original leaves the map's value in `F1` and the mask in `FC`), that
   `0x048A`+i is read nowhere expecting exactly `0x80` for "no factor"
@@ -1685,8 +1686,9 @@ ORIGINAL` prints the listing above and runs every check below again):
   register layout, object 10's data byte is taken as plain memory, and
   that object 9 sends as objects 1 to 4 do rests on giving it their
   bytes.
-- **Where the burst stands in the pass and how long a pass runs**: page
-  0's b7 and the first capture measure both. The rule does not need
+- **Where the burst stands in the pass and how long a pass runs**
+  (*measured since, for the pass that matters — the running engine's:
+  The first write*): page 0's b7 and the first capture measure both. The rule does not need
   them, but a pass that ends within a millisecond or two of the next
   burst — at 5,000 rpm and over, where passes run over — sends the frame
   where the adapter loses it; how often, the first pulls show.

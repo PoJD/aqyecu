@@ -260,7 +260,7 @@ class TestFixtureContent(unittest.TestCase):
     #: byte by byte*). Fixtures cut before it carry the six alone.
     KEPT_FROM_10_11 = {0x520}
     #: From the first capture on an image that sends it (a recipe of
-    #: ecu/m59img.py ending in `-tel`; plan.md, 18/12/2026) the filter
+    #: ecu/m59img.py ending in `-tel` or `-tel2`; plan.md, 18/12/2026) the filter
     #: keeps the ECU's own frame as well, read by tools/ecuframe.py: `89`
     #: is the first.
     KEPT_WITH_THE_ECUS_FRAME = {0x6B0}
