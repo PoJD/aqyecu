@@ -11,9 +11,6 @@ markdown table, transposed (one row per quantity, so it fits a phone):
   slot's share of the last 0x605 block with the weakest; while driving
   these rows are left out and the table says so;
 - the fuel flow over the last minute from the bus (replay.walk);
-- the air mass meter's state now: the last full-throttle pull's, read as
-  changecheck.py reads each pull, and the last ten pulls' letters, at the
-  end of the idle rows at a standstill and after the driving rows;
 - VCDS's last row: load, air mass, throttle, spark advance, the lambda
   loop and probe, and block 014's total, which flips between its count
   and zero, so the minute's non-zero rows, their maximum and the first
@@ -31,11 +28,9 @@ of 180 degrees, which swaps them.
 Run it under a monitor from the capture's start, never plain livewatch.py.
 """
 import argparse
-import bisect
 import glob
 import os
 import re
-import statistics
 import subprocess
 import sys
 import time
@@ -43,8 +38,6 @@ import time
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import canlog  # noqa: E402
-import changecheck  # noqa: E402
-import drivescan  # noqa: E402
 import replay  # noqa: E402
 
 LIVEWATCH = os.path.join(HERE, "livewatch.py")
@@ -73,9 +66,6 @@ LABELS = {
         "s014_v": "active in {a}/{n} rows; total non-zero in {z} rows, max {mx}",
         "first014": "014 first non-zero", "first014_v": "{v} at {clock}",
         "never": "not yet", "vcds": "VCDS", "norow": "no row yet",
-        "mafst": "air mass meter", "maf_none": "no full-throttle pull yet",
-        "maf_v": "{state} (last pull b7 {b7}); last {n} of {total} pulls: {seq}",
-        "maf_low": "LOW", "maf_high": "HIGH", "maf_between": "between",
     },
     "cs": {
         "stop": "**stání**", "left": "{m} min (do {t} min zbývá {l} min)",
@@ -99,9 +89,6 @@ LABELS = {
         "s014_v": "aktivováno v {a}/{n} řádcích; celkový nenulový v {z} řádcích, max {mx}",
         "first014": "014 poprvé", "first014_v": "{v} v {clock}",
         "never": "zatím ne", "vcds": "VCDS", "norow": "zatím žádný řádek",
-        "mafst": "stav MAF", "maf_none": "zatím žádný tah na plný plyn",
-        "maf_v": "{state} (poslední tah b7 {b7}); posledních {n} z {total} tahů: {seq}",
-        "maf_low": "NÍZKÝ", "maf_high": "VYSOKÝ", "maf_between": "mezi",
     },
 }
 
@@ -135,28 +122,6 @@ def read_frames(capture):
             if f is not None:
                 frames.append(f)
     return frames
-
-
-def maf_line(frames, L, lang, last=10):
-    """The air mass meter's state now: the last full-throttle pull's, read
-    as changecheck.py reads each pull (`wot_pulls`), and the last `last`
-    pulls' letters (the owner, 15/12/2026: current, not the drive's
-    median)."""
-    rows = drivescan.pulls(drivescan.read(None, frames))
-    by = {}
-    for number, rpm, kph, _, _, byte in rows:
-        gear = 1 + bisect.bisect_right(drivescan.GEAR_EDGES, kph)
-        if gear in (3, 4) and changecheck.WOT_B7_RPM[0] <= rpm < changecheck.WOT_B7_RPM[1]:
-            by.setdefault(number, []).append(
-                byte - changecheck.WOT_B7_SLOPE * (rpm - changecheck.WOT_B7_AT) / 1000.0)
-    pulls = [statistics.median(v) for _, v in sorted(by.items())
-             if len(v) >= changecheck.WOT_B7_PULL_S]
-    if not pulls:
-        return L["maf_none"]
-    seq = "".join(changecheck.PULL_LETTERS[changecheck.maf_state(b)] for b in pulls)
-    return L["maf_v"].format(state=L["maf_" + changecheck.maf_state(pulls[-1])],
-                             b7=f"{pulls[-1]:.0f}", seq=seq[-last:],
-                             n=min(last, len(seq)), total=len(seq))
 
 
 def fuel_line(frames, L, lang):
@@ -231,7 +196,7 @@ def read_vcds(csv):
     return values, summary
 
 
-def table(lw, fuel, vcds, s014, L, lang, stop_min, pairs=False, maf=None):
+def table(lw, fuel, vcds, s014, L, lang, stop_min, pairs=False):
     """At a standstill the idle's rows first, then temperatures, engine
     speed and fuel; while driving temperatures, engine speed, speed and
     fuel. The rest (VCDS) after, the time always on top."""
@@ -279,14 +244,10 @@ def table(lw, fuel, vcds, s014, L, lang, stop_min, pairs=False, maf=None):
         rows.append((L["ih"], L["ih_v"].format(v=st.group(2), e=st.group(4), s=st.group(3))))
         rows.append((L["misf"], L["misf_v"].format(m=st.group(5), s=st.group(6), a=num(lang, st.group(7)))))
         rows += r014()
-        if maf:
-            rows.append((L["mafst"], maf))
         rows += [temps, speed_rpm, (L["fuel"], fuel)]
     else:
         rows += [temps, speed_rpm, (L["speed"], f"{kmh} km/h"), (L["fuel"], fuel),
                  (L["mode"], L["driving"])]
-        if maf:
-            rows.append((L["mafst"], maf))
     if vcds:
         for key in ("load", "maf", "throttle", "spark"):
             if key in vcds:
@@ -329,14 +290,10 @@ def main(argv=None):
         except Exception as e:  # a half-written line must not end the watch
             frames, fuel = None, "? (%s)" % e
         try:
-            maf = maf_line(frames, L, a.lang) if frames else None
-        except Exception as e:
-            maf = "? (%s)" % e
-        try:
             vcds, s014 = read_vcds(a.vcds)
         except Exception:
             vcds, s014 = None, None
-        print(table(lw, fuel, vcds, s014, L, a.lang, a.stop_min, a.pairs, maf), flush=True)
+        print(table(lw, fuel, vcds, s014, L, a.lang, a.stop_min, a.pairs), flush=True)
         if a.once:
             return 0
         time.sleep(a.every)
