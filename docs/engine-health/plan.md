@@ -19,21 +19,13 @@ canfuel's [`fc201d5:docs/engine-health/plan.md`](https://github.com/PoJD/canfuel
 
 # Part 1 — what to do
 
-## The ECU's own figures on the bus — the owner's word, then the build
+## The ECU's own figures on the bus — built; the write at his word
 
-The desk read the image and designed the frame on 18/12 (`ecu/README.md`,
-*The ECU's own figures on the bus*). **Nothing is built into `m59img.py`
-and nothing is written to the ECU before his word** on:
-1. the frame: identifier 0x6B0 from a message object of its own, 0x488
-   left as it is;
-2. its four pages byte by byte, and any cell left out that he wants in;
-3. the rule — one frame for each of the ECU's own bursts, about 5 ms
-   after it — and the two calls it changes.
-
-At his word, at the desk: the patch as a recipe of `m59img.py` on top of
-the image then in the ECU, its bytes held by `test_m59img.py`; a reader
-of the frame in `tools/`. The write is named by him apart, with its
-`--expect` written then.
+`fuel34b-adv8-swing6-throttle-gate-wot3-tel` is a recipe of `m59img.py`
+(18/12 night, at his word): `wot3` as it is in the ECU, and the code
+that sends the frame 0x6B0. **Nothing is written to the ECU before he
+names the write.** The session it would be and its prediction are
+written down for it (Part 2).
 
 ## Next — `wot3` stays; 020 with the pulls at about 20 °C
 
@@ -282,10 +274,10 @@ bus*):
   missing in the millisecond of a burst and under 1 % from 3 ms after
   it.
 
-**A frame of its own, not 0x488's bytes** (the desk's proposal; *the
-owner's* word of 18/12 evening was for 0x488 — "nothing in the car is
-known to read the seven, and the image before can always be written
-back" — and stands until he says). With an object free the question of
+**A frame of its own, not 0x488's bytes** (the desk's proposal, **agreed
+by him 18/12 night** with the word to build it; his word of the evening
+had been for 0x488 — "nothing in the car is known to read the seven, and
+the image before can always be written back"). With an object free the question of
 who reads 0x488 need not be asked at all: 0x6B0 is an identifier
 nothing on the bus sends, the highest of them, so it delays no other
 frame; it carries eight bytes where 0x488 had seven; and 0x488 goes out
@@ -343,16 +335,60 @@ the reading, are in git):
   174 bytes free, the new reading cannot stand beside the old — it
   takes its place in one version, or waits for the larger PIC.
 
-**How it would be read, once built** (not a step yet): the image
-changes no map, so its prediction is that no figure of `changecheck.py`
-leaves its range. One captured drive by the protocol with VCDS 014 003
-020 beside it: the frame's bytes against VCDS's samples — the same
-cells, so they agree to the count or the patch is wrong — its own
-counter for what the adapter lost, page 0's last byte for where in the
-pass it went, the cylinder counter against the camshaft's mark, the
-other units' fault memories after the drive, and 204.1
-before the warm stop (a write forgets the wheel). The converter and the
-TRI file change only after that drive.
+**Built 18/12 night, at his word** ("build it as a recipe in
+`m59img.py`"): the recipe `fuel34b-adv8-swing6-throttle-gate-wot3-tel`,
+SHA-256 `dd047d82…0274` — `wot3`'s 215 cells as they are and 408 bytes
+of code. `m59img.py verify` passes it, the tests hold its bytes against
+the listing and run the desk's checks, and `tools/ecuframe.py` reads the
+frame (`ecu/README.md`, *The build*). **Not written**: the write is a
+step when he names it, and a write he declines costs nothing — `wot3`
+stays as it is.
+
+**The session the write would be** (not a step yet: the usual write
+session — CLAUDE.md, *The ECU write session at the car* — and the
+protocol, with these added):
+
+- **The first start decides.** An engine that does not start, or does
+  not hold its idle, gets `…-wot3` written back in the same session and
+  nothing else is tried.
+- **The capture's filter keeps 0x6B0** (`grep -E
+  '^t(1A0|280|288|320|420|480|520|6B0)'`), from that capture on.
+- **One captured drive by the protocol, VCDS 014 003 020 throughout**,
+  the pulls included, and **204.1 read once before the warm stop** (a
+  write forgets the wheel, and the frame's own bit is set against it).
+- **The fault memory of every control unit after the drive**, not the
+  engine's alone: he runs that scan by hand.
+- The display stays out until the drive is read; **the converter and
+  the TRI file change only after it**.
+
+**Predicted before the write** (*reasoned*, 18/12 night):
+`changecheck.py check NN --expect d2= d1= cover014= fuel_lh= rpm=
+advance= air= --before 87-88 --record tel` — the image changes no map,
+so the idle, the fuel and the spark stand where `wot3`'s two drives
+left them (014's cover once band 1 is learnt, as after every write).
+**The frame**, by `tools/ecuframe.py`:
+
+- **in the capture whenever 0x280 is, 98 % or more of 0x280's frames
+  at the idle and at part load**; fewer in the pulls, by an amount
+  nothing predicts; **none sent twice**;
+- **4 to 7 ms after 0x280** on the adapter's clock for nine in ten;
+- **VCDS's own cells, to the count**: 020's four fields are the frame's
+  four retards at every sample (fields 1 to 4 are cylinders 1, 3, 4, 2),
+  014.4 its counting bit, 204.1's fifth digit from the right its band
+  bit, and at the idle 014.3 rises by twelve for each misfire the four
+  counts add;
+- **0x280 as before**: its pass 10.00 ms on the adapter's clock, the
+  camshaft's mark found by `cammark.py` as before — and the cylinder
+  the mark names weak the one whose count and roughness the frame shows
+  (*the ECU's cylinder counter against the crank is read here, once*);
+- **no code stored in any control unit.**
+
+**Against it**: the engine not starting or not holding its idle (the
+image before it goes back); no frame, or cells that disagree with
+VCDS's by more than a count — the patch is wrong, `…-wot3` goes back and
+the desk finds out why; a code in another unit that names the engine
+ECU or the bus — his decision whether the frame stays; a figure of the
+`--expect` out of its range on two drives.
 
 ## `fuel34b` — the four cylinders by pair: confirmed 17/12 evening (*the owner*), with the spark at the top
 
@@ -504,7 +540,9 @@ half of the next image.
 factor for each cylinder*; read 17/12): the factor's loop rewritten
 inside its own 28 bytes to weigh the map for each cylinder from four
 bytes of erased flash — the levelled split above, with nothing traded.
-**It is a change to the ECU's code, the first**; a design read back
+**It is a change to the ECU's code** (the first designed; the first
+built is the frame of 18/12, *The ECU's own figures on the bus*, and
+none has run on the ECU); a design read back
 through the disassembler, not built, with three things to prove first
 (the registers free, `0x80` as "no factor", the weights' range). Only
 on the owner's word, and after this image has shown whether the model
@@ -1919,6 +1957,12 @@ ranking is.
   than on the original — the image that keeps the fuel without the
   unrest; the seat as on `72` — the choice is between the original and
   `stagez-10.bin`.
+- **`…-wot3-tel`, the ECU's own figures on the bus — built 18/12
+  night, not written, not a step until he names the write**:
+  `changecheck.py check NN --expect d2= d1= cover014= fuel_lh= rpm=
+  advance= air= --before 87-88 --record tel`, the image changing no
+  map; the frame's own predictions and what counts against it in *The
+  ECU's own figures on the bus*, above.
 - **`fuel34b…gate-wot3` — read 17/12 evening** (`87`;
   `changecheck.py check 87 --expect d2= d1= cover014= fuel_lh= rpm=
   advance= air= --before 86 --record wot3`): all seven as predicted;

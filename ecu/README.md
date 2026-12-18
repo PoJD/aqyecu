@@ -22,7 +22,9 @@ SHA-256; every image is checked against it before use.
 | `flash_m59.py` | drives NefMoto's `ecuflash.exe` on the laptop: `check`, `read`, `probe`, `write`, each guarded and logged |
 | `m96dis.py` | a small MCS-96 disassembler: a listing of any range of an image, or every instruction that names an address (`--xref`); reads only |
 | `lambdasim.py` | the front lambda controller's update as the listing reads, against a pure delay: what a step of the bias is worth; holds no ECU code and reads no image |
-| `test_m59img.py`, `test_flash_m59.py`, `test_m96dis.py`, `test_lambdasim.py` | the tests, on a synthetic image, a fake `ecuflash`, hand-built instruction bytes and the controller's model (CI runs them) |
+| `m59tel.py` | the ECU's own frame, 0x6B0: its layout (the one description every reader works from), the source of the 404 bytes that make the ECU send it, and their desk checks; holds no ECU code |
+| `m96asm.py` | what `m59tel.py` is written with: an assembler for the 22 MCS-96 instruction forms it uses, and an interpreter of them for the desk checks |
+| `test_m59img.py`, `test_flash_m59.py`, `test_m96dis.py`, `test_lambdasim.py`, `test_m59tel.py` | the tests, on a synthetic image, a fake `ecuflash`, hand-built instruction bytes, the controller's model and the frame's code run at the desk (CI runs them) |
 
 ## The tables — read off the image, no definition behind them
 
@@ -250,11 +252,12 @@ shaped image sets the cells its recipe names — the first ones **rows of
 `0x0B850`** and **the four idle-speed curves** (`0x0A283`, `0x0A28D`,
 `0x0A297`, `0x0A2A1`, data six bytes on), the later ones the fuel factor,
 the swing, the throttle model and the full-throttle cells — on the original
-or on a Stage Z base. The recipes live in `m59img.RECIPES` (23 of them:
+or on a Stage Z base. The recipes live in `m59img.RECIPES` (24 of them:
 `steep` and the `idle860-…` pair, the `fuel…` family and its `-adv…`,
-`-swing…` and `-throttle-gate…` variants; the `--recipe` choices of
-`m59img.py shaped` and `flash_m59.py write` list them), and nothing else is
-built:
+`-swing…` and `-throttle-gate…` variants, and `…-wot3-tel`, the one that
+changes **code** — *The ECU's own figures on the bus*, *The build*; the
+`--recipe` choices of `m59img.py shaped` and `flash_m59.py write` list
+them), and nothing else is built:
 
 ```
 python m59img.py shaped original.bin steep.bin --recipe steep
@@ -1074,8 +1077,10 @@ three (`docs/engine-health/plan.md` Part 2, *`fuel34b`*).
   assembled and read back through `m96dis.py` at the desk (17/12);
   it overwrote `F1`, the map's value, inside the loop — the form
   above keeps it in `FC` and puts it back.
-- **Not built, and not on the car**: it is the first change to the
-  ECU's **code**; nothing here has run it. Before it is built: that
+- **Not built, and not on the car**: it is a change to the ECU's
+  **code** — the first designed; the first built is the frame of *The
+  ECU's own figures on the bus* (18/12, not written) — and nothing here
+  has run either. Before it is built: that
   `FC`/`FD` and `F0`/`F1` are free where the loop uses them (the
   original leaves the map's value in `F1` and the mask in `FC`), that
   `0x048A`+i is read nowhere expecting exactly `0x80` for "no factor"
@@ -1275,16 +1280,18 @@ canfuel's [`docs/firmware/frames.md`](https://github.com/PoJD/canfuel/blob/main/
 - *Not known*: which term makes the two bits; what `D25A` and the table
   `0464` limit b4 by; the scale in `FD`.
 
-## The ECU's own figures on the bus — read 18/12/2026; a design, not built
+## The ECU's own figures on the bus — read and built 18/12/2026; not written
 
 Read in the original image with `m96dis.py` at *the owner's* word (18/12
 evening; `docs/engine-health/plan.md`, *The ECU's own figures on the
 bus*): can the ECU itself send the cells VCDS shows in 014, 202, 020, 033
 and 032, and its cylinder counter, in a frame? **It can: a frame of its
 own, 0x6B0, from a message object the CAN controller has free, by 404
-bytes of code in erased flash and two changed calls.** Nothing of it is in
-`m59img.py`, no image was kept and nothing was written to the ECU: the
-design waits for his word (`plan.md` Part 1).
+bytes of code in erased flash and two changed calls.** He agreed the
+design the same night ("build it as a recipe in `m59img.py`"), and it is
+the recipe **`fuel34b-adv8-swing6-throttle-gate-wot3-tel`** (*The build*,
+below). **Nothing has been written to the ECU**: the write is his to
+name (`plan.md` Part 1).
 
 ### What the image says
 
@@ -1610,9 +1617,8 @@ bytes the ECU gives its own sent frames.
 ```
 
 **What the desk checked** (with a small assembler and an interpreter of
-these 22 opcodes, written for it in the session's scratchpad and not
-kept: every byte is in the listing above, and the two come into `ecu/`
-with the build):
+these 22 opcodes — `m96asm.py` since the build; `python m59tel.py --image
+ORIGINAL` prints the listing above and runs every check below again):
 
 - **The bytes read back through `m96dis.py`** are the 94 instructions
   above, and both hooks read as the calls they are meant to be. **Every
@@ -1637,11 +1643,12 @@ with the build):
   (`0x140C6`), and `F6` is what every trampoline — `068E1` first —
   overwrites before it reads it. Patch B keeps `F0` on the stack.
 - **The checksum**, on today's recipe (`fuel34b-adv8-swing6-throttle-
-  gate-wot3`) with the patch on it, built in the scratchpad and deleted:
-  stored and computed `0xA808`; NefMoto would write the file unchanged;
-  92 of the balance block's 257 bytes used; 568 bytes differ from the
-  recipe's image — the balance block, the two calls' four bytes, the
-  patch — and no cell of the recipe is among them.
+  gate-wot3`) with the patch on it: stored and computed `0xA808`;
+  NefMoto would write the file unchanged; 92 of the balance block's 257
+  bytes used; 568 bytes differ from the recipe's image — the balance
+  block, the two calls' four bytes, the patch — and no cell of the
+  recipe is among them. The desk's image and the recipe's are the same
+  file (*The build*).
 
 **What it could not:**
 
@@ -1666,6 +1673,19 @@ with the build):
   processor's own one-time memory and is started by pin 43, whatever the
   flash holds (*The procedure*; *reasoned* there too). It has not been
   tried on an ECU whose flash holds a program that hangs.
+- **Every check of the flash there may be.** Two routines were found
+  that sum it, both over the same ranges against the same word
+  `0xBF00`: the wait's (above) and one in bank 9 (`0x24B74`–`0x24C0B`,
+  its flags in `D375`; what calls it was *not traced*). The image keeps
+  that sum. **The four bytes after the word, `0xBF02`–`0xBF05` (`36 33
+  71 D5`), are named by no instruction found** and are not a sum of the
+  image's bytes or 16-bit words, an XOR of its words or a CRC-32 over
+  any range that starts and ends on a 256-byte boundary (tried, every
+  such range; the 16-bit matches are as many as chance gives). Every
+  image so far changed the calibration and left them alone, and the ECU
+  stored nothing; **this is the first that changes the program**, and a
+  check of the program alone that was not found would show on it first
+  (*reasoned*: none is known).
 - *Not traced*: `D361`'s bit 3; `C040`'s bits; `3E`'s phase against the
   crank (set once against the camshaft's mark on the first capture);
   what refuses 015 and 016. *Not looked at*: the converter's side,
@@ -1695,13 +1715,57 @@ with the build):
   and at part load: from 0x1A0's count. In the pulls less, by an amount
   the first capture gives.
 
-**What building it takes** (not done; `plan.md` Part 1): the patch and
-its two hooks as a recipe of `m59img.py` on top of the image in the ECU
-— code bytes beside the cells, the assembler's output fixed as bytes and
-checked against the listing above by `test_m59img.py`, `verify` taught
-that these 408 bytes may differ — and a reader for the frame in `tools/`.
-The image changes no map; a write forgets the adaptations and the crank
-wheel as every write does.
+### The build — 18/12/2026 night; not written
+
+*The owner's* word on the design: "build it as a recipe in `m59img.py`".
+
+- **The recipe**: `fuel34b-adv8-swing6-throttle-gate-wot3-tel` — the
+  image in the ECU, `…-wot3`, every cell as it is, and the frame's code:
+  **215 cells and 408 bytes of code** (the 404 at `0x17910`–`0x17AA3`
+  and the two calls' four changed bytes). A recipe carries code as
+  `code`, beside its `cells`: `shaped` asks of each byte the original's
+  value — erased flash under the patch, the two calls as the factory
+  wrote them — and refuses the image otherwise; the code's bytes are
+  balanced with the cells in one pass over `0x0BD00`–`0x0BE00`.
+  **SHA-256 `dd047d82…0274`**, built from the owner's original in the
+  session's scratchpad, verified and deleted; byte for byte the image
+  the desk checked the design on.
+  ```
+  python m59img.py shaped original.bin tel.bin --recipe fuel34b-adv8-swing6-throttle-gate-wot3-tel
+  python m59img.py verify original.bin tel.bin --recipe fuel34b-adv8-swing6-throttle-gate-wot3-tel
+  ```
+- **`verify` on a recipe with code** runs every check it runs on the
+  others — the size, the ident, the word at `0xBF00` unchanged and equal
+  to the sum computed, the whole image's 16-bit byte sum, no NefMoto
+  marker, NefMoto's write leaving the file as it is, the image equal to
+  a fresh build, no byte changed outside the recipe's cells, its code
+  and the balance block — **but one**: the byte sum of `0x0000`–`0xBFFF`
+  alone. The code stands above the calibration and is balanced inside
+  it, so that sum moves (`0x7E44` on this image). Nothing found reads
+  it: the ECU's and NefMoto's sum both run on over the banks.
+- **The bytes are fixed in `m59img.py`** (`TELEMETRY_PATCH`,
+  `TELEMETRY_HOOKS`), so nothing reaches an image out of an assembler
+  unseen. Their source is `m59tel.py`: the frame's layout (`LAYOUT`, the
+  one description the code is built from and every reader decodes
+  through), `build()`, the desk's runs (`checks()`). `test_m59tel.py`
+  holds the assembled bytes against `m59img.py`'s and against the
+  listing above, and runs the desk's checks; `test_m59img.py` holds the
+  recipe: every cell of `…-wot3` unchanged, the code where it belongs,
+  one byte wrong or one beside it refused, the original's calls and
+  erased flash asked for, nothing NefMoto takes for its hole.
+- **The reader**: `tools/ecuframe.py` — what the adapter caught by the
+  frame's own counter and against 0x280, when the frame was sent, and
+  by cylinder the roughness an evaluation, the misfires counted and the
+  knock control's retard; `--minutes`, `--dump`. Its tests make their
+  frames with `m59tel.encode()`, which `test_m59tel.py` holds against
+  the patch's own bytes on every page. **No capture holds the frame
+  yet.**
+- **For the write, when he names it** (`plan.md` Part 2, *The ECU's own
+  figures on the bus*, has the session and its prediction): the image
+  changes no map; a write forgets the adaptations and the crank wheel as
+  every write does; **the fixture's filter keeps 0x6B0 from that capture
+  on**; and an engine that does not start on it gets `…-wot3` written
+  back and nothing else tried.
 
 ## The procedure
 

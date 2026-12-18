@@ -87,6 +87,10 @@ def synthetic():
     # and the reset value's high byte
     for a, (old, _) in m59img.ALTITUDE_HOLD.items():
         img[a] = old
+    # the frame of the ECU's own figures: the two calls it turns, and
+    # erased flash where its code goes
+    for a, (old, _) in m59img.TELEMETRY_CODE.items():
+        img[a] = old
     ident = (b"06A906018EJ 2.0l R4/2V  MOTR HS V040261206327"
              b"1037352075/M5.92/")
     img[m59img.IDENT[0]:m59img.IDENT[0] + len(ident)] = ident
@@ -681,6 +685,72 @@ class Shaped(unittest.TestCase):
                                hashlib.sha256(bytes(other)).hexdigest()):
             with self.assertRaises(ValueError):
                 m59img.shaped(bytes(other), "fuel3")
+
+    def test_the_frame_is_code_on_wot3_and_changes_no_cell(self):
+        # ecu/README.md, *The ECU's own figures on the bus*: 404 bytes in
+        # bank 5's erased flash and two of the main loop's calls
+        kept = "fuel34b-adv8-swing6-throttle-gate-wot3"
+        base, _ = m59img.shaped(self.orig, kept)
+        img, _ = m59img.shaped(self.orig, kept + "-tel")
+        lo, hi = m59img.BALANCE
+        differ = [a for a in range(len(img)) if img[a] != base[a]
+                  and not lo <= a < hi]
+        at, n = m59img.TELEMETRY_AT, len(m59img.TELEMETRY_PATCH)
+        self.assertEqual((at, n), (0x17910, 404))
+        self.assertEqual(differ, [0x140C4, 0x140C5, 0x14481, 0x14482]
+                         + list(range(at, at + n)))
+        self.assertEqual(img[at:at + n], m59img.TELEMETRY_PATCH)
+        self.assertEqual(img[0x140C3:0x140C6], bytes.fromhex("EF4A38"))
+        self.assertEqual(img[0x14480:0x14483], bytes.fromhex("EF1036"))
+        self.assertEqual(img[at + n], self.orig[at + n])
+        self.sums_kept(img)
+        self.assertEqual(
+            m59img.verify(self.orig, img, 0, recipe=kept + "-tel"), [])
+        # each is refused as the other
+        self.assertTrue(m59img.verify(self.orig, base, 0, recipe=kept + "-tel"))
+        self.assertTrue(m59img.verify(self.orig, img, 0, recipe=kept))
+
+    def test_code_is_balanced_in_the_calibration_whose_own_sum_moves(self):
+        # the patch stands above 0xC000 and is balanced below it: the sum
+        # the ECU and NefMoto check is kept (sums_kept), the calibration's
+        # alone cannot be -- asked of every image without code, not of this
+        kept = "fuel34b-adv8-swing6-throttle-gate-wot3"
+        cal = lambda i: m59img.byte_sum(i, 0, m59img.CAL_END) & 0xFFFF  # noqa: E731
+        base, _ = m59img.shaped(self.orig, kept)
+        img, _ = m59img.shaped(self.orig, kept + "-tel")
+        self.assertEqual(cal(base), cal(self.orig))
+        self.assertNotEqual(cal(img), cal(self.orig))
+        code = sum(new - old for old, new in m59img.TELEMETRY_CODE.values())
+        self.assertEqual((cal(img) - cal(self.orig) + code) & 0xFFFF, 0)
+
+    def test_the_frames_code_is_refused_with_a_byte_wrong_or_one_beside_it(self):
+        name = "fuel34b-adv8-swing6-throttle-gate-wot3-tel"
+        img, _ = m59img.shaped(self.orig, name)
+        at, n = m59img.TELEMETRY_AT, len(m59img.TELEMETRY_PATCH)
+        for a in (at + 7, 0x140C4, at + n, 0x140C6):
+            bad = bytearray(img)
+            bad[a] ^= 0x01
+            self.assertTrue(m59img.verify(self.orig, bytes(bad), 0,
+                                          recipe=name), hex(a))
+
+    def test_the_frames_code_asks_for_the_originals_calls_and_erased_flash(self):
+        name = "fuel34b-adv8-swing6-throttle-gate-wot3-tel"
+        for a in (0x140C3, 0x14481, m59img.TELEMETRY_AT + 100):
+            other = bytearray(self.orig)
+            other[a] ^= 0x10
+            with mock.patch.object(m59img, "ORIGINAL_SHA256",
+                                   hashlib.sha256(other).hexdigest()):
+                with self.assertRaises(ValueError) as e:
+                    m59img.shaped(bytes(other), name)
+            self.assertIn(f"0x{a:05X}", str(e.exception))
+
+    def test_the_frames_code_holds_nothing_nefmoto_takes_for_the_hole(self):
+        # hole_end() takes the first `00 1F` followed by `65 .. .. F4`
+        # for the ECU's checksum routine; the patch stands before it
+        blank = bytearray(b"\xff" * m59img.SIZE)
+        for a, (_, new) in m59img.TELEMETRY_CODE.items():
+            blank[a] = new
+        self.assertEqual(m59img.hole_end(blank), (0x2020, None, None))
 
     def test_verify_tells_the_recipes_apart(self):
         img, _ = m59img.shaped(self.orig, "steep")

@@ -608,6 +608,49 @@ RECIPES["fuel34b-adv8-swing6-throttle-gate-wot3"] = dict(
            **WOT3_CELLS})
 
 
+# The ECU's own figures on the bus (the owner, 18/12 night: "build it as
+# a recipe in m59img.py"; ecu/README.md, *The ECU's own figures on the
+# bus*; plan.md Part 2 of that name). **Code, not cells**: 404 bytes of
+# this project's own in the erased flash that ends bank 5, and two of the
+# main loop's calls turned to them -- the wait's (0x140C3) and the send
+# routine's (0x14480). They make the ECU send a frame of its own, 0x6B0,
+# after each of its bursts: each cylinder's roughness, knock retard and
+# misfire count, the lambda controller, both probes, both adaptations.
+# No map is changed. **The bytes are fixed here**, so that nothing
+# reaches an image out of an assembler unseen: m59tel.py holds their
+# source and the frame's layout, test_m59tel.py holds the two together
+# and both against the README's listing. A recipe carries them as
+# `code`: applied and balanced like cells, but outside the calibration,
+# so the sum of 0x0000-0xBFFF alone is not kept (verify()).
+# Built 18/12/2026; not written.
+TELEMETRY_AT = 0x17910
+TELEMETRY_PATCH = bytes.fromhex(
+    "B301DED0F69B0197E8F6D703E7C26FA3019A1FF07B01A7E8F19914F1D3EEB301"
+    "90E8F73FF72FB1D6F7C70192E8F7C70193E800C70194E800C70195E800B188F7"
+    "C70196E8F7B155F7C70191E8F7B195F7C70190E8F7A3019A1FF06836F00806F0"
+    "B1FBF7C70191E8F7C70197E8F631F602208E38F64DA301F0CBF6C70198E8F6C7"
+    "0199E8F7A301F2CBF6C7019AE8F6C7019BE8F7B301ADCBF6903EF6B301F8CBF7"
+    "7180F790F7F6B30112C0F730F7039140F6C7019CE8F6C7019DE8A6C7019EE8F0"
+    "20B6A301F4CBF6C70198E8F6C70199E8F7A301F6CBF6C7019AE8F6C7019BE8F7"
+    "B3010DC0F6C7019CE8F6B30129C8F6C7019DE8F6B30125C8F6C7019EE8F62078"
+    "38F634B301F7CDF6C70198E8F6B301F9CDF6C70199E8F6B301FBCDF6C7019AE8"
+    "F6B301FDCDF6C7019BE8F6B30116C8F6C7019EE8F62032B30106CCF6C70198E8"
+    "F6B30108CCF6C70199E8F6B3010ACCF6C7019AE8F6B3010CCCF6C7019BE8F6B3"
+    "0117C8F6C7019EE8F6A30102C8F6C7019CE8F6C7019DE8F7B1E6F6C70191E8F6"
+    "E74E6EC8F0A3019A1FF0C701A7E8F1CCF0E78EDE")
+#: file offset: (the original's call, the call to the patch)
+TELEMETRY_HOOKS = {
+    0x140C3: (bytes.fromhex("EF1BA8"), bytes.fromhex("EF4A38")),
+    0x14480: (bytes.fromhex("EFAF14"), bytes.fromhex("EF1036")),
+}
+TELEMETRY_CODE = {
+    **{TELEMETRY_AT + i: (0xFF, b) for i, b in enumerate(TELEMETRY_PATCH)},
+    **{a + i: (old[i], new[i])
+       for a, (old, new) in TELEMETRY_HOOKS.items() for i in range(3)}}
+RECIPES["fuel34b-adv8-swing6-throttle-gate-wot3-tel"] = dict(
+    RECIPES["fuel34b-adv8-swing6-throttle-gate-wot3"], code=TELEMETRY_CODE)
+
+
 def shaped(orig, name):
     """A shaped image by RECIPES[name]; returns (image, changes).
 
@@ -647,7 +690,8 @@ def shaped(orig, name):
             if tuple(orig[d:d + 4]) != IDLE_CURVE_ORIG:
                 raise ValueError(f"0x{d:05X}: not the original idle curve")
             img[d:d + 4] = bytes(rec["idle"])
-    for a, (old, new) in rec.get("cells", {}).items():
+    for a, (old, new) in {**rec.get("cells", {}),
+                          **rec.get("code", {})}.items():
         if orig[a] != old:
             raise ValueError(f"0x{a:05X} holds {orig[a]}, not the "
                              f"original's {old}")
@@ -677,6 +721,7 @@ def shaped_cells(name):
         for o in IDLE_CURVES:
             allowed.update(range(o + 6, o + 10))
     allowed.update(rec.get("cells", {}))
+    allowed.update(rec.get("code", {}))
     if rec.get("remap"):
         n = THROTTLE_SIZE
         for data in THROTTLE_MODELS.values():
@@ -692,8 +737,14 @@ def ident(img):
 
 def verify(orig, img, steps, idle_only=False, recipe=None):
     """Every check a Stage Z image -- or, with `recipe`, a shaped image --
-    must pass. Returns a list of failures."""
+    must pass. Returns a list of failures.
+
+    A recipe with `code` changes bytes above the calibration and balances
+    them in the block inside it: the sum the ECU and NefMoto check (0xBF00)
+    and the whole image's are kept, the calibration's own is not and is
+    not asked."""
     bad = []
+    code = RECIPES[recipe].get("code") if recipe in RECIPES else None
     if len(img) != SIZE:
         bad.append(f"size {len(img)}, not {SIZE}")
         return bad
@@ -703,7 +754,7 @@ def verify(orig, img, steps, idle_only=False, recipe=None):
         bad.append("software number missing")
     if (byte_sum(img) & 0xFFFF) != (byte_sum(orig) & 0xFFFF):
         bad.append("16-bit byte sum of the whole image differs")
-    if (byte_sum(img, 0, CAL_END) & 0xFFFF) != (
+    if not code and (byte_sum(img, 0, CAL_END) & 0xFFFF) != (
             byte_sum(orig, 0, CAL_END) & 0xFFFF):
         bad.append("16-bit byte sum of 0x0000-0xBFFF differs")
     if m59_sum(img) != stored_sum(img):
@@ -899,9 +950,15 @@ def main(argv=None):
             return 1
         with open(a.out, "wb") as f:
             f.write(img)
-        print(f"{a.recipe}: {len(changes)} cells changed")
-        for addr, old, new in changes:
+        code = RECIPES[a.recipe].get("code", {})
+        cells = [c for c in changes if c[0] not in code]
+        print(f"{a.recipe}: {len(cells)} cells changed")
+        for addr, old, new in cells:
             print(f"  0x{addr:05X}: {old:3d} -> {new:3d}")
+        if code:
+            at = [c[0] for c in changes if c[0] in code]
+            print(f"and {len(at)} bytes of code, 0x{min(at):05X} to "
+                  f"0x{max(at):05X} (m59tel.py prints them as instructions)")
         for o, *_ in IGN_TABLES:
             print_table(img, o, show_deg=True)
         for o in IDLE_CURVES:

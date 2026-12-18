@@ -68,10 +68,11 @@ the converter's version 3.0 before it is flashed.
 **What the owner took from it, the same evening:**
 
 1. **C1 first — the ECU's own figures on the bus.** It is a step now:
-   read and designed at the desk the same night (`ecu/README.md`, *The
-   ECU's own figures on the bus*), and `plan.md` Part 1 waits for his
-   word on the design before anything is built. If it works it stands
-   in for VCDS on an everyday drive and names the cylinders outright.
+   read, designed and — at his word on the design — built as a recipe
+   at the desk the same night (`ecu/README.md`, *The ECU's own figures
+   on the bus*); `plan.md` Part 1 waits for him to name the write. If
+   it works it stands in for VCDS on an everyday drive and names the
+   cylinders outright.
 2. **E1**: he orders the larger PIC; days off.
 3. **A1 and A2 — the recordings with the intake on — not now**: they do
    not draw him for the moment. They stay proposals.
@@ -308,8 +309,11 @@ estimate**, read off its odds (*The review of 10/12*).
 *The owner*, 18/12/2026 evening: a step. The desk read the image and
 designed the frame that night (`ecu/README.md`, *The ECU's own figures
 on the bus*: 0x6B0 from a free message object, four pages, 404 bytes of
-code); what is next is `plan.md` Part 1, *The ECU's own figures on the
-bus*; what it stands in for and how sure it is, Part 2 of the same name.
+code), and at his word built it as the recipe
+`fuel34b-adv8-swing6-throttle-gate-wot3-tel` with `tools/ecuframe.py`
+to read the frame; **not written** — what is next is `plan.md` Part 1,
+*The ECU's own figures on the bus*; what it stands in for, how sure it
+is and what the write would be, Part 2 of the same name.
 
 ### C2. A factor for each cylinder
 
@@ -318,7 +322,9 @@ cylinder*): the per-cylinder fuel factor's loop gives every masked
 cylinder one value, and the four want three; 27 bytes in its place read a
 weight for each. On `88` 3 stands at −3.6 % and 2 at +2.9 % on the one
 value there is. It is the same kind of change as C1 — **in one image with
-it, the risk of a first code change is paid once** (*reasoned*).
+it, the risk of a first code change is paid once** (*reasoned*). *C1 was
+built 18/12 night without it, as designed; this would be a recipe on
+top of it, or of its own.*
 
 ### C3. S12 traced in the code
 
