@@ -3396,7 +3396,12 @@ full entry: canfuel's [`2754a61:docs/engine-health/open.md`](https://github.com/
 *S26*. **Heard again → it reopens**, and then the compressor, the
 steering pump and the ribbed belt's tensioner are what is left.
 
-### D18. S12 — the drive's unevenness: the speed wandering at a held pedal, a hopping at a light pedal — closed 17/12/2026
+### D18. S12 — the drive's unevenness: the speed wandering at a held pedal, a hopping at a light pedal — closed 17/12/2026 (reopened 18/12/2026 as the hesitation after an upshift alone, `open.md` S12)
+**Reopened 18/12 at the owner's decision**: the hesitation after an
+upshift with the pedal floored again still happens now and then, less
+often; the hopping and the wandering stay closed here. What follows
+stays as it was.
+
 **Closed at the owner's word, 17/12 evening**, after `wot3`: since the
 throttle model was fitted (`fuel134-adv8-swing6-throttle`, written 16/12)
 it no longer happens to him — "maybe placebo". Not measured either way:
@@ -3442,8 +3447,8 @@ after a gear change with the pedal floored again — and that it came
 **in the higher gears too, 4th and 5th, where the car never spins a
 wheel** and the traction control, `idle-log.md`'s reading of one event
 on 21/10 (`40`), cannot be it (*his word*, 18/12; this said "at high
-revs too" until he put it right the same day). A scratch scan, not
-kept, of every `_z1` capture, each alone). A reopening: 0x280's throttle byte under 80
+revs too" until he put it right the same day). A scan of every `_z1`
+capture, each alone, kept the same day as `tools/tipinscan.py`). A reopening: 0x280's throttle byte under 80
 within the four seconds before, then 205 or over for 2.3 s on end —
 **413 of them**.
 - **Not the traction control**: its request (0x1A0 b0 bit 0) stands in
@@ -3504,7 +3509,8 @@ within the four seconds before, then 205 or over for 2.3 s on end —
   running behind the air for up to a second; the fit made that load
   the air the engine takes (below, *Since the image of 16/12*). Which
   part of the old model lagged is not read in the code. **So what he
-  felt on `85` is measured, on four drives; the symptom stays closed.**
+  felt on `85` is measured, on four drives** — and he still feels it
+  now and then (18/12): S12 reopened in this form.
 
 *Condensed 2/12/2026 at the owner's request; the full text, S20's
 included, is in canfuel's [`fc201d5:docs/engine-health/open.md`](https://github.com/PoJD/canfuel/blob/fc201d5/docs/engine-health/open.md), this

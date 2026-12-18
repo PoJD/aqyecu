@@ -429,6 +429,15 @@ his phone. Check the platform and for a VCDS install; if unclear, ask once.
   he made on his own is read on what the hypotheses it touches predict,
   written down before the capture is read. The `--event-en` / `--event-cs`
   of the first capture after it name the change, from `idle-log.md`.
+- **Then, every time, the knock control and the reopenings from the
+  bus** (*the maintainer*, 18/12): `tools/knockbus.py` on the capture
+  (with `--vcds` and the session's 020 log when there is one) — every
+  pull's retard in bits and its knocks, reported to him with the drive
+  and added to `open.md` S4, *The pulls 020 never rode*; and
+  `tools/tipinscan.py` — every full-throttle reopening after a lift,
+  the slow ones (half a second or more for the ECU's torque to come
+  back) by gear and engine speed, set against any "teď" he sent, in
+  S12.
 - **The display's drives, every cloud session, unasked** (*the
   maintainer*, 29/11): he photographs the MFD after each drive into a
   shared album of its own (three pages; the summary page — DrvHealth,
@@ -495,6 +504,7 @@ python tools/misfshare.py LOG...     # 014 at a standing idle, log by log: share
 python tools/dipshape.py FILE...     # one weak firing per dip or several
 python tools/knockscan.py LOG... [--events] [--cells]   # VCDS 020 through the pulls: the knock control's retard counted as rises (one knock = one step, then its decay), by field and rpm band; --cells: the whole map, seconds and knocks by engine speed and load (003's air), a knock told from a stored retard put back; fields 1-4 are cylinders 1, 3, 4, 2 by the ECU's code (the owner, 17/12: the code is trusted over VCDS's label, no check on the car)
 python tools/knockbus.py FILE... [--vcds LOG... --offset S...] [--frames T0 T1]   # the knock control's retard through the pulls from the bus alone: 0x280's b4 - b1 frame by frame (b1 carries the computed cylinder's own spark, b4 the four's mean retard; ecu/README.md, *The torque bytes of 0x280*), a pull's largest retard in bits (about degCA at 4,700-5,900 rpm) and its knocks, a floor; --vcds: beside 020, pull by pull; no cylinder named, blind above ~5,900 rpm on the original calibration; the converter keeps the same rule from its version 3.0 (PullRetard, DrvRetard, DrvKnocks; test_knockbus.py holds the two together)
+python tools/tipinscan.py FILE... [--slow]   # every full-throttle reopening after a lift: how long the ECU's torque (0x280 b7) takes to come back, the share of the first second missing, gear, rpm, the traction control's request, b4 - b1 (open.md S12)
 python tools/changecheck.py add FILE [--event-en .. --event-cs .. --until S]; check NN [--expect KEY+@H KEY-@H KEY=@H --record CHANGE]; score; share014; render [--lang cs --out X]   # every capture against every one since 24/9, ~60 figures
 python tools/displaylog.py fetch LINK --out DIR; add --time T --drv-health H --drv-misf M --drv-weak W --drv-min N; compare [--at DATE]   # the display's drive summaries from his photographs
 python tools/weakcontext.py --bus FILE...   # 6 s before to 4 s after every weak stroke, 3's and the others', less random moments; --strokes, --coupling, --split CH, --vcds (the logs SESSIONS lists, set and trimmed on the idle), --spark (003's advance against engine speed), --phase (the strokes against the lambda loop's swing), --svg OUT [--lang cs]
