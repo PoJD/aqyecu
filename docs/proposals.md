@@ -604,6 +604,18 @@ them).
 (the investigation's figure, continuous with 88 captures) named by the
 ECU, or replaced by the ECU's roughness 202 by cylinder (about −4 KB
 more and the dearest work off every 0x280 frame, but another quantity).
+**The owner leans to 202** (18/12 night). *Measured* the same night, the
+mean of each field of the three 202 logs against the stroke share of
+the same stop (`85`'s `image-wheel`, `86`'s first stop, `87`'s
+five-minute stop; a higher roughness a weaker cylinder): r −0.99 on
+`85`, where cylinder 2 stood at −12 %, the four in the same order;
+−0.26 and −0.71 on `86` and `87`, the four within ±2 %; −0.93 pooled.
+VCDS shows only the word's high byte (steps of 1.8 in its scale, a
+spread of about 1.7 a sample), so two minutes cannot sort four
+cylinders that close; the frame carries the whole word and nearly every
+evaluation (*reasoned*). The first capture with 0x6B0 sets the frame's
+means against `cylscan.py` stop by stop before the layout is fixed.
+The investigation keeps its stroke share from the captures either way.
 **A specification is written once everything here is settled**, before
 anything is built (the owner, 18/12 night).
 
