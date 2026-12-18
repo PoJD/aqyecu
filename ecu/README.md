@@ -1176,6 +1176,90 @@ for the car is `docs/engine-health/open.md` S4 and S5 and
   the gain's steps; whether clearing the fault memory empties `C472`
   (a write of the flash does, with every adaptation).
 
+## The torque bytes of 0x280 — read 18/12/2026
+
+Read in the original image with `m96dis.py` at *the owner's* question
+(18/12: can the knock control's retard through a pull be had from the bus
+alone, as an approximation of VCDS 020?). **It can: 0x280's b1 follows the
+spark each cylinder is really given, its own knock retard in it, and b4
+does not.** `tools/knockbus.py` reads the pulls by it; what the converter
+could do with it is canfuel's
+[`docs/firmware/ideas.md`](https://github.com/PoJD/canfuel/blob/main/docs/firmware/ideas.md)
+and [`can-decoding.md`](https://github.com/PoJD/canfuel/blob/main/docs/firmware/can-decoding.md),
+*The knock control's retard on 0x280*.
+
+- **Where the frame is built.** The CAN controller is memory-mapped at
+  `0xE800`; its message objects are set up at `0x16473`–`0x164C1` from the
+  table at `0x0680` (eight bytes an entry: 0x280, 0x288, 0x480, 0x488
+  sent; 0x440, 0x1A0, 0x320, 0x050 received). 0x280's eight bytes are
+  written at `0x159C9`–`0x15A63`, to `E817`…`E81E`: b0 the flags; **b1
+  from the word `CEF6`**; b2–b3 the engine speed word `CA8C`; **b4 from
+  `CEE8`**; b5 from `D376` (the throttle byte); b6 from `CEFA` (the
+  friction torque); b7 from `CEE6` (the driver's wish). The torque words
+  go through one routine (`0x163EC`): ÷ 20, × 256 ÷ a scale in register
+  `FD`, held at `0xFE`.
+- **Both torques are one map's value times an efficiency of the spark**
+  (`0x2852D`–`0x28703`, run with the spark's own calculation). The map
+  (slot `0x0356`, at `0xAACC`: twelve rows of engine speed, 800 to 6,200
+  rpm, by nine of the load `A6`, 20 to 160) × 20 is the torque at the
+  best spark, `CEF2`. A second map on the same axes (slot `0x0358`, at
+  `0xAB51`) is **the spark the ECU holds to be the best**, `D359`: its
+  value + 30 less a curve on engine speed (`D3F9`: slot `0x0418`, 30 at
+  640 rpm to 33 at 6,000), in the spark's own steps of 0.75 °CA, larger
+  being later. The efficiency is a curve (slot `0x035A`, at `0xABD6`) on
+  **how many steps the spark stands after that optimum, held at nought
+  where it stands before it**:
+
+  | steps after the optimum | 0 | 4 | 8 | 12 | 16 | 20 | 24 | 28 | 32 | 40 | 56 |
+  |---|---|---|---|---|---|---|---|---|---|---|---|
+  | °CA | 0 | 3 | 6 | 9 | 12 | 15 | 18 | 21 | 24 | 30 | 42 |
+  | efficiency, of 255 | 255 | 254 | 251 | 246 | 240 | 231 | 220 | 207 | 190 | 153 | 79 |
+
+- **b1 takes the spark of the cylinder being computed.** `CEF6` is `CEF2`
+  times the curve at register `7F` − `D359`. `7F` is the spark angle the
+  ignition routine has just finished for its slot (`0x0F0BB`–`0x0F504`,
+  kept by slot in `D3F5`): the base spark `80` and on it the slot's own
+  terms — **the knock control's retard of that slot, `CDF7`** (the byte
+  020 shows; *Knock control*), with the others. So b1 is rewritten at
+  every ignition for the cylinder then computed, and a frame carries
+  whichever came last. (Otherwise `CEF6` is nought with flag `98.0` —
+  the overrun fuel cut, by the captures; the smaller of `CF04` and the
+  driver's wish under flags `C4.5` and `D363.0` or `C0FA.2`; and less
+  an eighth for every count of register `9E`.)
+- **b4 takes the base spark and the four slots' mean retard.** `CEE8` is
+  `CEF2` times the same curve at `80` + `D2B9` − `D359`, and `D2B9` is the
+  sum of the four slots' slow retards (`CDEE` + 0 / 2 / 4 / 6; `0x1195E`–
+  `0x1199A`) divided by four. It carries no slot's fast part (`CE06`) and
+  none of the other per-slot terms, and is then limited by a table on
+  `D25A` (`0464`).
+- **So b4 − b1 is one cylinder's own retard against the mean of the
+  four, in torque**: the cylinder that knocked reads under b4 by what
+  its retard costs on the curve, on the one frame in four that carries
+  it; the three that did not read level or a bit or two over (the mean
+  holds a quarter of the knocker's retard, theirs none). Both are
+  truncated to whole bits of the bus's scale.
+- **What a retard is worth in bits depends on where the map's spark
+  stands on the curve.** From the optimum the first 3 °CA cost 0.4 %, 3
+  to 6 another 1.2 %, 6 to 9 another 2.0 %; before the optimum nothing
+  shows at all. **Measured against 020** (`tools/knockbus.py --vcds`, the
+  captures of 17–18/12 on `gate-wot` and `wot3`): **about one bit a
+  degree at 4,700–5,900 rpm** (3.0 °CA reads 3, 4.5 reads 5, 1.5 reads
+  2), less above 6,000 rpm on `gate-wot` (3 to 5 °CA read 2, once
+  nothing). **On the original calibration nothing shows above about
+  5,900 rpm** (`49`, `55`: three slots at 3–4.5 °CA in 020 and b1 is b4
+  in every frame) — *reasoned*, not read off the tables: its spark there
+  stands before `D359`, where the curve is held at its top.
+- **What else the difference holds, in a pull** (*measured*, 0x280's
+  frames with the throttle byte at 205 or more): nought in 99.7–100 %
+  of the frames at 3,600–5,900 rpm with 020 at zero; **two bits on every
+  cylinder alike** in runs about 3,000–3,400 rpm, about 4,750–5,000 rpm
+  and from 6,000 rpm on `wot3` — a term of `7F` that is not in `80` +
+  `D2B9`, *not traced* (the per-slot spark term `D3CD`, the transient
+  `D2A3`, `D40D`); 41–46 on the rev limiter; 40 to 110 in a gear change
+  or under the traction control; b1 nought in the fuel cut.
+- *Not known*: which term makes the two bits; what `D25A` and the table
+  `0464` limit b4 by; the scale in `FD`.
+
 ## The procedure
 
 **Where pin 43 is**: a pin of the ECU's **harness connector**, not a point
