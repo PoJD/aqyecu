@@ -501,6 +501,11 @@ the converter, H18 the stem seals, H22 the ECU's supply below the
 injectors', H23 the ECU's throttle model against the new throttle body.
 
 **Next** (`plan.md` Part 1; *the owner*: only confirmed steps, 12/12):
+**at the desk first, the ECU's own figures on the bus** (*the owner*,
+18/12 evening) — the original image read for where 0x488 is filled,
+whether the CAN controller has an object free and where a patch could
+stand, then a proposal to him, byte by byte, with how sure it is;
+nothing built and nothing written before his word. On the car:
 **`wot3` stays in the ECU**; its 25-minute warm stop and 033 036 037
 came with `88`. **020 with the pulls once more on the first captured
 drive at about 20 °C outside or over** — no step is added before two
@@ -614,9 +619,14 @@ symptom, not the cause; what holds the work up is that nothing reads
 cylinder 3 with the intake on, that data come only with the laptop, and
 the converter's full program memory. Its proposals — the crank wheel's
 teeth and the manifold's pulses recorded on a sound card first (A1, A2)
-— are one list there, *agreed with the owner* as a review; **none is a
-step until he names it**, and nothing on the car, in the ranking or in
-`plan.md` changed.
+— are one list there, *agreed with the owner* as a review. **He named
+one the same evening: the ECU's own figures on the bus** — the cells
+VCDS shows in 014, 202, 020, 033 and 032 and the ECU's cylinder counter,
+sent in a frame by a change to the ECU's code — **at the desk first**
+(`plan.md` Part 1, *At the desk, first*: where the ECU fills 0x488 and
+what it could carry, then a proposal to him before anything is built).
+The recordings with the intake on are not for now; the larger PIC he
+orders. Nothing on the car and nothing in the ranking changed.
 
 ---
 
@@ -5445,7 +5455,10 @@ request*) **and every proposal since, in one list** (18/12):
 `../proposals.md` — beside this section, not part of the plan.
 
 **The order of work is `plan.md`**, and since 2/12 it holds only
-confirmed steps (*the owner*): **`fuel34b…gate-wot3` stays** (written and
+confirmed steps (*the owner*): **at the desk first, the ECU's own
+figures on the bus** (18/12 evening; `plan.md` Part 1, *At the desk,
+first* — a proposal to him before anything is built);
+**`fuel34b…gate-wot3` stays** (written and
 read 17/12 evening, `87`) — **its warm stop of 25 minutes on the next
 captured drive**, 202 203 204 at its end, and 020 with the pulls on the
 first captured drive at about 20 °C (`plan.md` Part 1, *Next*); `calm1`,

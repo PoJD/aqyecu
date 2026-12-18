@@ -60,24 +60,35 @@ the spring (`plan.md` Step 3) and for a drive at about 20 °C.
 3. **The converter's program memory is full**: 174 bytes free of 32,768 at
    version 3.0 (canfuel's `README.md`, its generated block).
 
-**The order the review would take** (*agreed with the owner*, 18/12/2026,
-with the review's conclusions in full; **which items become steps is
-agreed with him next**):
+**The order the review proposed** (18/12/2026; *agreed with the owner*
+as a review, its conclusions in full): E1 with A1 and A2 first, then D1,
+then C1 at the desk, then the choice between C1 and D2; E2 and E3 with
+the converter's version 3.0 before it is flashed.
 
-1. **E1**, the larger PIC, and beside it **A1 with A2** — one recording
-   that reads 3's compression, its burn and its valves with the intake on,
-   before the spring's session;
-2. **D1**, the stub for the USBtin;
-3. **C1 at the desk** — where the ECU fills 0x488 and what it could carry;
-4. then the choice between **C1** and **D2** on what the desk shows.
+**What the owner took from it, the same evening:**
 
-**E2 and E3 go with the converter's version 3.0, before it is flashed**:
-the TRI file and the drive record change with it anyway. The spring's
-session (*B*) and `plan.md`'s steps stand as they were.
+1. **C1 first — the ECU's own figures on the bus.** It is a step now:
+   `plan.md` Part 1, *At the desk, first*, with a proposal to him before
+   anything is built. If it works it stands in for VCDS on an everyday
+   drive and names the cylinders outright.
+2. **E1**: he orders the larger PIC; days off.
+3. **A1 and A2 — the recordings with the intake on — not now**: they do
+   not draw him for the moment. They stay proposals.
+4. **E2 and E4 are held on C1**: the ECU's own count and its cylinder
+   counter would take their place. E3 waits with them — the layout of
+   0x605 and 0x606 changes with whatever the ECU sends.
+
+The rest stands as proposed; the spring's session (*B*) and `plan.md`'s
+other steps stand as they were.
 
 ---
 
 ## A. Cylinder 3's cause, read with the intake on
+
+*The owner*, 18/12/2026 evening: **not now** — these do not draw him for
+the moment, and the ECU's own figures come first (`plan.md` Part 1, *At
+the desk, first*; what they stand in for of 6r and of the harness checks,
+and what they do not, is its Part 2). They stay proposals.
 
 ### A1. The crank wheel's teeth, recorded on a sound card
 
@@ -291,34 +302,11 @@ estimate**, read off its odds (*The review of 10/12*).
 
 ## C. The engine ECU — its code and its images
 
-### C1. The ECU's own figures on the bus, in 0x488's unused bytes
+### C1. The ECU's own figures on the bus — taken into the plan, 18/12
 
-*New 18/12.* 0x488 is `ff ff ff 8d ff ff ff ff` in every capture, byte 3
-the altitude correction (canfuel's `can-decoding.md`, *What is NOT on the
-bus*). Where the ECU builds a frame is known: the CAN controller at
-`0xE800`, its message objects set up from the table at `0x0680`, 0x280's
-bytes written at `0x159C9`–`0x15A63` (`ecu/README.md`, *The torque bytes
-of 0x280*).
-
-- **What.** The code that fills 0x488 changed to send cells the ECU
-  already keeps: each slot's knock retard (`CDF7`, what 020 shows), the
-  misfire counts (014), each cylinder's roughness (202), the lambda
-  controller and its adaptation (033, 032), the slot the ECU is on, the
-  altitude factor (006.4).
-- **What it gives.** What only VCDS shows today — a sample every 0.9 s of
-  three groups, with the laptop — in every capture at the frame's own rate,
-  and through the converter on the display on every drive. The converter's
-  estimates (`Misfires`, the camshaft's mark, b4 − b1) could give way to
-  the ECU's own figures and hand their program memory back.
-- **Against.** It is a change to the ECU's **code**, as C2 is: nothing
-  here has run one, and a patch that is wrong can stop the engine (the
-  flash is rewritten over the same cable). **Who on this car reads 0x488
-  is *not known***; a module that does would see the bytes change. 014
-  over CAN from the ECU as it stands is settled as not possible (canfuel's
-  `refuted.md` B13) — this is another road, the ECU changed.
-- **First, at the desk only**: where 0x488's bytes are written and from
-  what (`m96dis.py` on the original image); then his decision. *Not
-  checked*: the image was not read for this on 18/12.
+*The owner*, 18/12/2026 evening: a step. Its instructions are `plan.md`
+Part 1, *At the desk, first*; what it would send, what it stands in for
+and how sure it is, Part 2, *The ECU's own figures on the bus*.
 
 ### C2. A factor for each cylinder
 
@@ -426,7 +414,9 @@ the same and more with no program memory (*reasoned*).
 
 ### E1. A PIC18F26K80 in the same socket
 
-*New 18/12.* **64 K of program memory against 32 K**, the same 28 pins,
+*New 18/12; the owner orders the part (18/12 evening), days off — the
+port waits for it.* **64 K of program memory against 32 K**, the same 28
+pins,
 RAM and EEPROM (DS39977C Table 1-1, *Device Features for the PIC18F2XK80*;
 the SPDIP part is in the same datasheet's packaging section). What
 changes: `DEVICE` in canfuel's `mplab/Makefile`, `tools/flash.py`, the CI
@@ -437,7 +427,9 @@ size.
 
 ### E2. `Misfires` by the ECU's own rule — a change
 
-*New 18/12.* `Misfires`, `MisfAvg` and the drive's `Misf` count dips of
+*New 18/12. **Held** (the owner, 18/12 evening): the ECU's own count on
+the bus would take this figure's place (`plan.md` Part 1, *At the desk,
+first*).* `Misfires`, `MisfAvg` and the drive's `Misf` count dips of
 20 rpm and more. **Against 014 they no longer read its level**
 (*measured* 18/12 from `engine-health/captures.csv`, `misf606` against
 `misf014` on the 43 captures that have both with recognition on for 95 %
@@ -462,7 +454,8 @@ touched (*Declined*). Needs E1 or E7.
 
 ### E3. The drive's cylinders, each by its own mean — a change
 
-*New 18/12.* `Weak` on 0x606 sums **the weakest cylinder of each figure**
+*New 18/12. Waits with E2: what the ECU sends decides the frames'
+layout.* `Weak` on 0x606 sums **the weakest cylinder of each figure**
 (canfuel's `src/compute.c`). The lowest of four noisy values is below the
 mean even when the four are level (*general*): while 3 stood at −10 % that
 was nothing; with the four inside ±3 % the figure leans low, most in a
@@ -474,7 +467,8 @@ say.
 
 ### E4. The cylinders' names held through a drive — a change
 
-*New 18/12.* After driving above 2,400 rpm the converter learns the name
+*New 18/12. **Held** as E2 is: the ECU's cylinder counter on the bus
+would name them outright.* After driving above 2,400 rpm the converter learns the name
 again from nothing, about ten seconds of idle (canfuel's `frames.md`,
 *0x605*). `tools/drivescan.py` carries the count through whole drives by
 the wheel's own alternation — 124 standing idles in sixteen captures, none

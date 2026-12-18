@@ -19,6 +19,42 @@ canfuel's [`fc201d5:docs/engine-health/plan.md`](https://github.com/PoJD/canfuel
 
 # Part 1 — what to do
 
+## At the desk, first — the ECU's own figures on the bus
+
+A cloud session (*the owner*, 18/12 evening); **nothing at the car and
+nothing written to the ECU**.
+1. The original image into the scratchpad, checked by its SHA-256, read
+   with `ecu/m96dis.py`. Found, and written into `ecu/README.md`:
+   - where 0x488's eight bytes are written, from which cells, and how
+     often each of the ECU's four frames is sent (0x488's gaps from an
+     unfiltered capture of the `raw-captures` release);
+   - the table at `0x0680` and the set-up at `0x16473`–`0x164C1`: how
+     many message objects the controller has, which are free, what one
+     more takes;
+   - erased flash a patch can stand in, in the bank of the routine that
+     would call it, and what the checksum and the balance block ask of
+     it;
+   - for each of these, its cell, size, scale and how often it is
+     renewed:
+     - the cylinder counter (register `3E`);
+     - each cylinder's roughness (`CBF0`, `CBF6`, `CBF2`, `CBF4`), the
+       counts 014 shows, whether detection is counting, the crank
+       wheel's learnt bands (`C012`), the segment's time as the ECU
+       measures it;
+     - each slot's knock retard (`CDF7` + 0 / 2 / 4 / 6) and reference
+       level (`CDB4` + 0 / 2 / 4 / 6);
+     - the lambda controller (`C802`), the front and the rear probe as
+       the ECU reads them (`C816`, `C817`), the two adaptations (`C829`,
+       `C825`);
+     - the load `A6`, the air a revolution (register `4E`), the altitude
+       factor (`C00D`).
+2. **The proposal, to the owner**: the frame or frames byte by byte —
+   identifier, cell, scale, how often; the patch instruction by
+   instruction and its size; what the desk checked and what it could
+   not; how sure it is.
+3. **Nothing is built into `m59img.py` and nothing is written to the
+   ECU before his word on 2.**
+
 ## Next — `wot3` stays; 020 with the pulls at about 20 °C
 
 `fuel34b-adv8-swing6-throttle-gate-wot3` stays in the ECU, the row at
@@ -202,6 +238,128 @@ owner expected). **Nothing else is changed, so nothing is predicted.**
   states — **the warm intake settled** (`refuted.md` C35).
 - **The display** is out, so these drives have no 0x606; the captures
   read the same figures from the raw frames (`idledips.py`).
+
+## The ECU's own figures on the bus — why, and how sure
+
+*The owner's choice*, 18/12/2026 evening, from the review of that day
+(`../proposals.md`, where this was C1): of everything it proposed, this
+first. The recordings with the intake on (A1, A2 there) do not draw him
+for now and stay proposals; the larger PIC (E1) he orders, days off.
+
+**Why.** What names a cylinder, counts its misfires and shows its knock
+is in the ECU already, and reaches us only through VCDS: three groups
+in a sample every 0.9 s, with the laptop in the car and the display
+out. The same cells sent in a frame would be in every capture at the
+frame's own rate and — read by the converter — on the display on every
+drive. The converter's own estimates could then give way: the
+camshaft's mark (the ECU's counter names the cylinder outright),
+`Misfires` (the ECU's count and each cylinder's roughness;
+`../proposals.md` E2 and E4 fall away if this works), b4 − b1 (each
+slot's retard as 020 shows it) — and their program memory comes back
+(*reasoned*; how much is counted when the frame's layout is fixed).
+
+**What it stands in for, and what it does not** (*reasoned*):
+
+- **VCDS 014, 202, 020, 026, 033 and 032 on an everyday drive**: the
+  same cells, so yes, and at every frame. The fault memory, and any cell
+  not put in the frame, stay VCDS's.
+- **The cylinders' names**: yes, outright.
+- **"Is the probes' harness sound"** (`open.md`, kept for later: 8e's
+  checks, 6n's wires): **in part**. The frame carries each probe **as
+  the ECU reads it**, after the harness and the ECU's own input: a
+  dropout or a noise the ECU sees would stand in every frame through a
+  swell and a floor, where VCDS shows one sample in 0.9 s. It cannot
+  tell the harness from the probe, and a joint that does not change the
+  reading stays unseen. Those checks stay kept for later; a clean
+  reading takes most of the reason for them away.
+- **The crank sensor** (6r; `../proposals.md` A1): **in part**. The
+  ECU's segment time is one figure for 180° of crank — what 0x280's
+  engine speed is made from, but the ECU's own count, with the wheel's
+  adaptation beside it. It is not every tooth: 3's compression against
+  its burn (A1) is not in it.
+
+**What is read already** (`ecu/README.md`): how a frame is built — the
+CAN controller at `0xE800`, its objects set up from the table at
+`0x0680`, 0x280's bytes written one by one from named cells (*The
+torque bytes of 0x280*); the cylinder counter and each slot's retard
+and reference level (*Knock control*); each cylinder's roughness and
+the wheel's learnt bands (*Misfire detection*); the lambda controller,
+both probes, both adaptations, the load and the altitude factor (*The
+lambda controller*). **What is not** — Part 1's questions: where 0x488
+is built and how often it goes out (the ECU's frames stand on a 10 ms
+grid; canfuel's
+[`can-decoding.md`](https://github.com/PoJD/canfuel/blob/main/docs/firmware/can-decoding.md));
+whether the controller has an object free; where a patch can stand; the
+cells of 014's counts and of the segment's time.
+
+**0x488's bytes, or a frame of its own.** 0x488 is `ff ff ff 8d ff ff
+ff ff` in every capture: seven bytes of 255 that the dbc gives to an
+automatic gearbox this car does not have, and byte 3 the altitude
+correction, left alone. *The owner* (18/12 evening): nothing in the car
+is known to read the seven, and the image before can always be written
+back. **Whether another unit on the bus reads any of them is *not
+known***; after the first write the warning lamps and the other units'
+fault memories are looked at. A frame of its own, on an identifier
+nothing sends or listens to (not 0x600–0x607, the converter's), would
+leave that question out and carry eight bytes — if the controller has
+an object free, which the desk settles.
+
+**A first sketch of the frame** (*reasoned*, before the code is read;
+the desk's proposal replaces it) — 0x488's seven bytes, each frame
+carrying the cylinder the ECU has just computed:
+
+| byte | what | VCDS |
+|---|---|---|
+| 0 | the cylinder counter (2 bits); detection counting; the wheel's band 1 learnt | — ; 014.4; 204.1 |
+| 1 | that cylinder's roughness, held at 255 | 202 |
+| 2 | the misfire count, its low byte | 014 |
+| 3 | *the altitude correction, as it is* | — |
+| 4 | that slot's knock retard | 020 |
+| 5 | the lambda controller, its high byte (`C803`) | 033.1 |
+| 6 | the front probe (`C816`) | 033.2 |
+| 7 | the rear probe (`C817`); by turns with 032's two cells if an index fits | 036.1; 032 |
+
+**How sure** (*reasoned*: estimates made before the desk's reading,
+which is there to put what the code says in their place):
+
+- **That the desk finds where 0x488 is filled, the cells and room for a
+  patch: about nine in ten.** 0x280's frame and the object table were
+  read the same way on 18/12; most of the cells are addresses in
+  `ecu/README.md` already; the image has erased flash (the remap wrote
+  into 257 bytes of it). What could stand against it: no erased flash
+  in the bank of the routine that fills the frame, or a frame filled
+  somewhere that runs too seldom.
+- **That the first image written sends the right bytes with the engine
+  running as before: about three in four.** The patch as sketched is
+  loads and stores in a straight line — two of them indexed by the
+  cylinder counter, no loop, no branch — called from a routine that
+  runs every pass. What can be wrong is a register it must not touch,
+  the bank, or the call's way back; each is read back through
+  `m96dis.py` before a write. But **nothing here has ever run a change
+  to the ECU's code**: the factor for each cylinder was assembled at
+  the desk and not written (`ecu/README.md`, *A factor for each
+  cylinder*).
+- **What failing costs.** Wrong bytes cost nothing: the seven read 255
+  today and nothing here uses them. An engine that does not run is put
+  back by writing the image before it, in the write session pin 43
+  selects — its loader is not in the flash a write erases (*reasoned*;
+  `ecu/README.md`, *The procedure*). **That has not been tried on an
+  ECU whose code does not run**: every write so far was to one that
+  ran. So the likely worst is an evening at the car; the unlikely one —
+  an ECU that will not take a write — is why the patch is kept this
+  small and read back instruction by instruction.
+- **That the converter can then drop its own arithmetic** follows from
+  the two above. On today's PIC, with 174 bytes free, the new reading
+  cannot stand beside the old: it takes its place in one version, or
+  waits for the larger PIC.
+
+**How it would be read, once built** (not a step yet): the image
+changes no map, so its prediction is that no figure of `changecheck.py`
+leaves its range. One captured drive by the protocol with VCDS 014 003
+020 beside it: the frame's bytes against VCDS's samples — the same
+cells, so they agree to the count or the patch is wrong — and 204.1
+before the warm stop (a write forgets the wheel). The converter and the
+TRI file change only after that drive.
 
 ## `fuel34b` — the four cylinders by pair: confirmed 17/12 evening (*the owner*), with the spark at the top
 
