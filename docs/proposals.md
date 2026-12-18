@@ -544,8 +544,11 @@ read on 18/12.
 
 *New 18/12, the other way to E1.* The start's figures on 0x604 (S7 closed
 26/9; the cranking time is still read from captures), 0x603's diagnostics
-and `FuelCntRaw` could give their bytes back. *Not measured*: how many —
-it takes a build with XC8.
+and `FuelCntRaw` could give their bytes back. *Measured* 18/12 night
+on canfuel `02e5e1a` with XC8 v4.00 (the map's function sizes; E9 has
+the table): the start's watch about 1.1 KB, 0x603 about 0.5 KB, the
+fast arithmetic of canfuel's `optimisation.md` §4 and §5 1,230 bytes
+(a build with plain `/` and `*`: 32,594 → 31,364).
 
 ### E8. Sensors on the display's own inputs — no change to the converter
 
@@ -562,6 +565,53 @@ in the TRI file.
 Written as worth doing only if those questions were still open after the
 timing belt; the belt is done (8/12), S19 is watched, H7 stands low in the
 ranking.
+
+### E9. Version 4.0: the converter reads the ECU's frame — a change
+
+*New 18/12 night, at the owner's request: a proposal, built only at his
+word once `…-wot3-tel` is confirmed on the car (C1).* Where 0x6B0 holds
+a figure the converter now estimates, it reads it instead, and what
+nothing watches any more leaves the frames. **Sizes are the build's
+own** (canfuel `02e5e1a`, XC8 v4.00, 32,594 of 32,768 bytes; each
+function's size from the map, so a removal is an estimate within a
+few tens of bytes; *measured* where it says so).
+
+| out | what replaces it | about |
+|---|---|---|
+| the start: StartCrank, StartDip, StartClt (0x604 b4–b6, `start_watch`) | nothing (S7 closed 26/9; the owner, 18/12) | −1.1 KB |
+| the camshaft's mark (`cyl_mark_round`, `cyl_mark_add`) | the ECU's cylinder counter, page 0 status bits 1–0, set on the stroke count by the one fixed step `ecuframe.py --bus` finds | −0.9 KB, +0.2 KB |
+| the dips as misfires: Misfires, MisfAvg, the drive's Misf (`idle_grade`'s window, `compute_misf_avg`) | the ECU's own counts by cylinder, page 3, their rises (in E2's place) | −1.0 KB |
+| the retard from b4 − b1 (`knock_frame`, `knock_step`) | the four retards of page 2, by cylinder | −0.4 KB |
+| 0x603 (JP1 only) and VddConv, if the owner no longer reads them | nothing | −0.5 and −0.35 KB |
+
+**In**: 0x6B0 accepted by a seventh hardware filter and decoded (its
+counter, the pages, a lost frame seen); misfires a minute by cylinder at
+idle and their drive's sum; the largest retard of a pull and of the
+drive, by cylinder; 032.1 and 032.2 live and at the drive's end in the
+drive record — the reading `lambda-adaptation.md` now has only from VCDS
+(*reasoned*: about 2–2.5 KB with the frames' assembly). **IdleHealth
+stays as it is** (E2's *Declined*). The frames' layouts, the TRI and the
+EEPROM record change together: version 4.0, and the first power-up finds
+no previous drive, as at 3.0.
+
+**Open for the owner**: 0x605's Cyl1–Cyl4 kept as the stroke share
+(the investigation's figure, continuous with 88 captures) named by the
+ECU, or replaced by the ECU's roughness 202 by cylinder (about −4 KB
+more and the dearest work off every 0x280 frame, but another quantity);
+whether 0x603 and VddConv go.
+
+**The fast arithmetic as a reserve** (canfuel's `optimisation.md` §4,
+§5): plain `/` and `*` free 1,230 bytes (*measured*: 830 the division,
+400 the multiplication) and change no figure — the divisors are exact.
+What it costs is time: a division about 1,030 cycles against 300, a
+multiplication 850 against 140; by §4 and §5's own figures the 0x600
+gather goes from about 3 to about 6.5 ms of its 25 ms slot and the worst
+pass from about 8 to about 12 ms, against a receive FIFO of 22 ms at
+today's traffic and about 17.5 ms with 0x6B0's hundred frames a second
+added (*reasoned*); taking `cyl_track`'s work off 0x280 would give some
+of it back. Not needed by the tally above; E1's 64 KB part makes it moot.
+Needs: C1 confirmed, and a capture with 0x6B0 under load in canfuel's
+fixtures for the oracle.
 
 ---
 
