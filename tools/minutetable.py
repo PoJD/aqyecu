@@ -8,7 +8,8 @@ markdown table, transposed (one row per quantity, so it fits a phone):
   (--stop-min, the protocol's 25), only while the car stands;
 - oil, coolant, engine speed, speed (livewatch.py --once);
 - at a standstill IdleHealth, its EWMA, Misfires, MisfAvg and every
-  slot's share of the last 0x605 block with the weakest; while driving
+  cylinder's share of the idle with the weakest, as livewatch.py reads
+  it (the converter's 0x605 rule since its 2.1); while driving
   these rows are left out and the table says so;
 - the fuel flow over the last minute from the bus (replay.walk);
 - VCDS's last row: load, air mass, throttle, spark advance, the lambda
@@ -16,12 +17,12 @@ markdown table, transposed (one row per quantity, so it fits a phone):
   and zero, so the minute's non-zero rows, their maximum and the first
   non-zero reading of the log are given too.
 
-The slots are named as livewatch.py names them; on an image that moves the
-fuel factor between cylinders the names are not settled (CLAUDE.md), and
---pairs prints only the sums 1+4 and 2+3. A block whose strongest slot did
-not name the cylinders is printed as pairs whatever the flag says. The
-pairs survive a mistake of 360 degrees in the naming (two slots), not one
-of 180 degrees, which swaps them.
+The cylinders are named by the camshaft's mark, as livewatch.py names them
+(canfuel's idledips.py; on any image, since 18/12/2026). --pairs prints only
+the sums 1+4 and 2+3, when they are wanted; a figure livewatch.py marks as
+unnamed would be printed as pairs whatever the flag says. The pairs survive
+a mistake of 360 degrees in the naming (two slots), not one of 180 degrees,
+which swaps them.
 
     python tools/minutetable.py CAPTURE "C:/.../name 14-33-3 YY-MM-DD.CSV" --lang cs
 
@@ -272,9 +273,9 @@ def main(argv=None):
     ap.add_argument("--every", type=float, default=60.0, help="seconds between tables")
     ap.add_argument("--once", action="store_true", help="one table and exit")
     ap.add_argument("--pairs", action="store_true",
-                    help="only the pair sums 1+4 and 2+3, never single slots: for an "
-                         "image that moves the fuel factor between cylinders, where the "
-                         "strongest slot may not be 2 (unnamed blocks get pairs anyway)")
+                    help="only the pair sums 1+4 and 2+3, never single cylinders "
+                         "(the cylinders are named by the camshaft's mark; an "
+                         "unnamed figure gets pairs anyway)")
     a = ap.parse_args(argv)
     try:
         sys.stdout.reconfigure(encoding="utf-8")

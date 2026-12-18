@@ -40,7 +40,7 @@ class Fuel3(unittest.TestCase):
         self.assertTrue(r["settled"])
 
     def test_the_pairs_hold_cylscans_names_here(self):
-        # 76's stop is named (the strongest slot 2.2 rpm clear): cylscan's 1
+        # 76's stop is named (by the camshaft's mark): cylscan's 1
         # and 4 fall on the wheel's 1/4 half, whichever of the pair is which
         run = pairscan.longest_stop(self.data)
         x, y, lo, hi = pairscan.interval(run)

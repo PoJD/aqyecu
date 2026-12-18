@@ -3,9 +3,11 @@
 **Nothing here touches the converter.** This folder is about the car's own
 engine control unit: Bosch Motronic M5.9.2, VW `06A 906 018 EJ`, hardware
 `0 261 206 327`, software `1037352075`, an AM29F200 flash of 256 KB. It
-exists for one change, **Stage Z** (`docs/engine-health/roi-plan.md`,
-*Stage Z — the symptom without the cause*): the idle's ignition taken later
-so that the idle governor holds 780 rpm on more air.
+exists for the ECU's image changes: first **Stage Z**, the idle's ignition
+taken later so that the idle governor holds 780 rpm on more air, then the
+**shaped images** — the idle-speed curves, the per-cylinder fuel factor,
+the lambda swing, the throttle model and full throttle
+(`docs/engine-health/roi-plan.md`, *The ECU's images — done 12–17/12*).
 
 **No image ever enters the repository** — not the original, not the remap,
 not a Stage Z image (VW/Bosch software; the repository is public).
@@ -17,7 +19,7 @@ SHA-256; every image is checked against it before use.
 | file | what |
 | --- | --- |
 | `m59img.py` | reads an image: ident, checksums, every table, one table, a comparison; builds Stage Z and the shaped images and verifies them |
-| `flash_m59.py` | drives NefMoto's `ecuflash.exe` on the laptop: `check`, `read`, `write`, each guarded and logged |
+| `flash_m59.py` | drives NefMoto's `ecuflash.exe` on the laptop: `check`, `read`, `probe`, `write`, each guarded and logged |
 | `m96dis.py` | a small MCS-96 disassembler: a listing of any range of an image, or every instruction that names an address (`--xref`); reads only |
 | `lambdasim.py` | the front lambda controller's update as the listing reads, against a pure delay: what a step of the bias is worth; holds no ECU code and reads no image |
 | `test_m59img.py`, `test_flash_m59.py`, `test_m96dis.py`, `test_lambdasim.py` | the tests, on a synthetic image, a fake `ecuflash`, hand-built instruction bytes and the controller's model (CI runs them) |
@@ -241,11 +243,15 @@ spark.
 **Asked by the owner** (14/12): `ecu7` and `ecu8`
 (`docs/engine-health/plan.md`, Part 2, *`ecu8` — why*, which has
 every cell and why). Stage Z moves every cell by the same steps; a
-shaped image sets **rows of `0x0B850` to given values** and, if asked,
-**the four idle-speed curves** (`0x0A283`, `0x0A28D`, `0x0A297`,
-`0x0A2A1`, data six bytes on), on the original or on a Stage Z base.
-The recipes live in `m59img.RECIPES` — `steep`, `idle860-steep`,
-`idle860-z10` — and nothing else is built:
+shaped image sets the cells its recipe names — the first ones **rows of
+`0x0B850`** and **the four idle-speed curves** (`0x0A283`, `0x0A28D`,
+`0x0A297`, `0x0A2A1`, data six bytes on), the later ones the fuel factor,
+the swing, the throttle model and the full-throttle cells — on the original
+or on a Stage Z base. The recipes live in `m59img.RECIPES` (23 of them:
+`steep` and the `idle860-…` pair, the `fuel…` family and its `-adv…`,
+`-swing…` and `-throttle-gate…` variants; the `--recipe` choices of
+`m59img.py shaped` and `flash_m59.py write` list them), and nothing else is
+built:
 
 ```
 python m59img.py shaped original.bin steep.bin --recipe steep
@@ -1183,7 +1189,7 @@ Read in the original image with `m96dis.py` at *the owner's* question
 alone, as an approximation of VCDS 020?). **It can: 0x280's b1 follows the
 spark each cylinder is really given, its own knock retard in it, and b4
 does not.** `tools/knockbus.py` reads the pulls by it, and **the converter
-shows it from its version 3.0** (`PullRetard`, `DrvRetard`, `DrvKnocks`):
+shows it from its version 3.0** (cut 18/12, not yet flashed) (`PullRetard`, `DrvRetard`, `DrvKnocks`):
 canfuel's [`docs/firmware/frames.md`](https://github.com/PoJD/canfuel/blob/main/docs/firmware/frames.md),
 *The knock control's retard through a pull*, and
 [`can-decoding.md`](https://github.com/PoJD/canfuel/blob/main/docs/firmware/can-decoding.md),
@@ -1392,7 +1398,10 @@ only with the ignition OFF. Decided here:
 **Since the bridge is in the black cable** (14/12, *the owner*, fixed
 for every write from `ecu8` on; `docs/engine-health/plan.md` Part 1
 carries it step by step): steps 2–5 below were the first writes'
-proof and are not repeated. A write session is: **the write**, its
+proof and are not repeated. A write session is: **the write**,
+`python flash_m59.py write IMAGE --orig original.bin --out DIR --recipe
+NAME --slow` (every write since `ecu8` used `--slow`; `ecu11`'s first try
+without it failed at the wake, nothing erased), its
 progress followed live (`flash_m59.py` passes ecuflash's output and
 its log on as they arrive); no 032 055 and no fault memory before it,
 **no read-back after** (the write verifies its own checksum; the

@@ -15,8 +15,12 @@ The corpus has lived in this repository since 17/12/2026; before that it
 was `github.com/PoJD/canfuel`'s, which keeps copies of a frozen set for the
 firmware's tests (`01`–`20`, `24`, `31`, `35`, `50`, `54`, `59`, `idle.txt`).
 The tools named `tools/canlog.py`, `tools/replay.py`, `tools/idledips.py`,
-`tools/usbtin_capture.py` and `tools/fixturesummary.py` are canfuel's, read
-from its checkout (`tools/sibling.py`).
+`tools/torquesim.py`, `tools/usbtin_capture.py`, `tools/coastscan.py`,
+`tools/fixturesummary.py` and `tools/fixturecache.py` are canfuel's, read
+from its checkout (`tools/sibling.py`). **The naming of the cylinders in a
+row is the naming as it stood when the row was written**: up to 18/12/2026
+`cylscan.py` named a stop by an injector cut, VCDS 202 or the strongest slot;
+since then by the camshaft's mark alone (`cylscan.mark()`).
 
 ## ⚠ Read this before using any timestamp
 

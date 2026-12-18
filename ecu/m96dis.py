@@ -214,6 +214,9 @@ def listing(img, start, end):
 
 
 def main(argv):
+    if not argv or argv[0] in ("-h", "--help"):
+        print(__doc__)
+        return
     img = open(argv[0], "rb").read()
     if argv[1] == "--xref":
         want = [int(a, 16) for a in argv[2:]]

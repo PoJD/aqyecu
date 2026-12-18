@@ -950,9 +950,9 @@ stroke's work against the four's mean, warm:
 - **The fuel factor series, read by pair** (15/12; `pairscan.py`,
   `scatterscan.py`, `changecheck.py` `weak14` / `weak23`). The ECU's
   per-cylinder fuel factor moved fuel between cylinders (`plan.md`,
-  *`fuel3`*, *`fuel13`*, *`fuel34`*), and **`cylscan.py`'s naming does
-  not survive it**: it takes the strongest slot for 2, true on the
-  original only (`77` unnamed; `78` the strongest slot jumping inside
+  *`fuel3`*, *`fuel13`*, *`fuel34`*), and **`cylscan.py`'s naming of
+  then did not survive it**: it took the strongest slot for 2, true on the
+  original only (it names by the camshaft's mark since 18/12) (`77` unnamed; `78` the strongest slot jumping inside
   pair 2/3 and once onto 1/4). **The wheel names the pair, never the
   cylinder within it**, so the series is read by pair. Weak strokes per
   1000 of each pair's own, the longest warm stop:
@@ -1111,7 +1111,7 @@ stroke's work against the four's mean, warm:
   first drive**, the factor on 3 and 4 alone at 134, every adaptation
   reset). **Two warm stops, each named by its own two minutes of 202**
   (`name202.py`, the three checks; `cylscan.NAMED_202`, *Naming the
-  cylinder*). **The
+  cylinder*; both removed on 18/12 for the camshaft's mark, in git). **The
   first stop by 202's names**: **1 −0.8, 3 −0.6, 4 +0.2, 2 +1.1 %**;
   weak a thousand 1 4.8, 3 2.7, 4 1.3, 2 1.0 — **the four within 3 % of
   each other in every five minutes**, no swell of 3 (deepest half minute

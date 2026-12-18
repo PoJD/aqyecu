@@ -759,7 +759,7 @@ def load(path):
 
 
 def main(argv=None):
-    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap = argparse.ArgumentParser(description=" ".join(__doc__.split("\n\n")[0].split()))
     sub = ap.add_subparsers(dest="cmd", required=True)
     s = sub.add_parser("info"); s.add_argument("file")
     s = sub.add_parser("tables"); s.add_argument("file")

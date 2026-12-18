@@ -54,7 +54,11 @@ def steady_advance(path):
 
 
 def main(argv=None):
-    paths = (argv if argv is not None else sys.argv[1:]) or sorted(
+    argv = argv if argv is not None else sys.argv[1:]
+    if argv[:1] in (["-h"], ["--help"]):
+        print(__doc__)
+        return
+    paths = argv or sorted(
         glob.glob(os.path.join(HERE, "..", "test", "fixtures", "vcds", "*003*.csv")))
     for path in paths:
         for label, v in steady_advance(path).items():

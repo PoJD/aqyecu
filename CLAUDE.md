@@ -374,7 +374,8 @@ his phone. Check the platform and for a VCDS install; if unclear, ask once.
   said at once, and its time dates the fault the memory does not.
 - **Then, every time, each cylinder by name** (*the maintainer*,
   12/11; `cutscan.py --shares` did this until then, on a stroke count
-  that slipped, and was removed): `tools/cylscan.py --minutes` on the
+  that slipped, and the option was removed — `cutscan.py` stays, for
+  the cut reading, `read_vcds` and `align`): `tools/cylscan.py --minutes` on the
   capture — cylinder 3's
   deficit and weak strokes minute by minute against the others' — and
   `--vcds` with the session's 014 log, 014's rises by cylinder;
@@ -386,7 +387,8 @@ his phone. Check the platform and for a VCDS install; if unclear, ask once.
   cylinders*): no injector cut, no VCDS 202 is asked for to name
   them, on any image; a run the mark does not name has no names —
   never fall back on the strongest slot. `cammark.py` on a capture
-  with a cut or 202 sets the mark against it, as a check.
+  with an injector cut (`cylscan.KNOWN_CUTS`) sets the mark against
+  it, as a check.
 - **Then, every time, the cylinder figure** (*the maintainer*, 18/11):
   `tools/cylshare.py add` on the new capture only (`--event-en` /
   `--event-cs` when something was changed since the last capture),
@@ -492,7 +494,7 @@ Windows) are the only third-party dependencies (`injscope.py` calls
 ```
 python tools/usbtin_capture.py --seconds 60 --out idle_z1.txt
 python tools/minutetable.py idle_z1.txt "C:/.../name 14-33-3 YY-MM-DD.CSV" --lang cs   # the minute table sent to him at the car
-python tools/livewatch.py idle_z1.txt   # a line a minute: temperatures; IdleHealth, Misfires at a stop; --maf: 8ah's two minutes, from the bus
+python tools/livewatch.py idle_z1.txt   # a line a minute: temperatures; IdleHealth, Misfires and the cylinders' shares at a stop; --maf: 8ah's two minutes, from the bus
 python tools/canlog.py FILE          # per-ID summary; --dump --id 0x480; --states
 python tools/replay.py --every 100 FILE
 python tools/idledips.py --roughness FILE
@@ -517,4 +519,5 @@ python tools/altfactor.py LOG... [--image original.bin]   # the ECU's cap on the
 python tools/vcds_log.py --faults FILE
 python tools/injscope.py cal --volts V | capture --label X --out-dir D | read FILE...   # the LHT00SU1 under sigrok (6r), Windows
 python tools/torquesim.py FILE --start S --out X.html   # 0x601's Torque, Power and Pedal, the old gate against the rule's tuning model, a page to play; --summary, every knob an option
+# also in tools/, each saying what it does in its docstring and --help: cutscan.py (an injector cut read; read_vcds, align), pairscan.py (1/4 or 2/3 from the crank wheel's halves), scatterscan.py, dipcontext.py, s3align.py (014 against the dips), fuelratio.py, idleadvance.py, oilwatch.py, coastscan.py (canfuel's)
 ```

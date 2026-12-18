@@ -275,7 +275,7 @@ class Corpus(unittest.TestCase):
         run = max(self.runs, key=len)
         self.assertGreater(run.T[-1] - run.T[1], 600.0)
         self.assertTrue(run.named)
-        # named by its strongest slot being cylinder 2; the cut was on 4
+        # named (by the camshaft's mark since 18/12); the cut was on 4
         self.assertEqual(cylscan.cut_cylinder(run), 4)
 
     def test_cylinder_three_gives_the_least_and_has_the_weak_strokes(self):

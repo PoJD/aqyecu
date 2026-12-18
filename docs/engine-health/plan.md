@@ -823,7 +823,7 @@ short: it reaches 133 at 1,480–2,000 rpm and 132 on its last row,
 **The cut of 4** (*the owner's decision*, 15/12; **since 18/12 the
 camshaft's mark names every stop and no cut is asked for**, *The
 camshaft's mark names the cylinders*): on an image that moves the fuel factor
-`cylscan.py`'s rule (the strongest slot is 2) does not name the
+`cylscan.py`'s rule of then (the strongest slot is 2) did not name the
 cylinders, and the wheel names only the pair; one injector cut names
 them for the whole standing run it falls in — the dead slot is 4, the
 stroke after it 2, two after it 1 (its pair), three after it 3 (the

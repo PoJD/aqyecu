@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Which pair of cylinders, 1/4 or 2/3, every phase of a standing idle is,
 read off the crank wheel's halves on the overrun before it -- without
-`cylscan.py`'s rule that the strongest slot is 2.
+the rule `cylscan.py` named by until 18/12/2026, that the strongest slot
+is 2 (it names by the camshaft's mark since).
 
 The two halves of the G28 wheel are not equal: on a fuel cut one half reads
 systematically fast and the other slow, and the halves fall on the pairs 1/4
