@@ -600,11 +600,11 @@ pages himself in any case); the frames' layouts are free to follow.
 **0x603 and VddConv stay** (the owner, 18/12 night: he still reads
 them).
 
-**Open for the owner**: 0x605's Cyl1–Cyl4 kept as the stroke share
+**Was open for the owner**: 0x605's Cyl1–Cyl4 kept as the stroke share
 (the investigation's figure, continuous with 88 captures) named by the
 ECU, or replaced by the ECU's roughness 202 by cylinder (about −4 KB
 more and the dearest work off every 0x280 frame, but another quantity).
-**The owner leans to 202** (18/12 night). *Measured* the same night, the
+**Decided: the ECU's roughness 202 by cylinder** (*the owner*, 18/12 night: the comparison with the drives before is given up on the display, new correlations are built from this change on); the stroke share's code (`cyl_track` and all it calls) leaves the converter. *Measured* the same night, the
 mean of each field of the three 202 logs against the stroke share of
 the same stop (`85`'s `image-wheel`, `86`'s first stop, `87`'s
 five-minute stop; a higher roughness a weaker cylinder): r −0.99 on
