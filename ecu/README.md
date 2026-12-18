@@ -1182,10 +1182,11 @@ Read in the original image with `m96dis.py` at *the owner's* question
 (18/12: can the knock control's retard through a pull be had from the bus
 alone, as an approximation of VCDS 020?). **It can: 0x280's b1 follows the
 spark each cylinder is really given, its own knock retard in it, and b4
-does not.** `tools/knockbus.py` reads the pulls by it; what the converter
-could do with it is canfuel's
-[`docs/firmware/ideas.md`](https://github.com/PoJD/canfuel/blob/main/docs/firmware/ideas.md)
-and [`can-decoding.md`](https://github.com/PoJD/canfuel/blob/main/docs/firmware/can-decoding.md),
+does not.** `tools/knockbus.py` reads the pulls by it, and **the converter
+shows it from its version 3.0** (`PullRetard`, `DrvRetard`, `DrvKnocks`):
+canfuel's [`docs/firmware/frames.md`](https://github.com/PoJD/canfuel/blob/main/docs/firmware/frames.md),
+*The knock control's retard through a pull*, and
+[`can-decoding.md`](https://github.com/PoJD/canfuel/blob/main/docs/firmware/can-decoding.md),
 *The knock control's retard on 0x280*.
 
 - **Where the frame is built.** The CAN controller is memory-mapped at

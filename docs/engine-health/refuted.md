@@ -3435,6 +3435,65 @@ which the fit made the air the engine takes (S12 above, *Since the image of
 16/12*) — a smaller step is what the fit would give; three drives do not
 make it a measurement, and the symptom stays closed on his word.
 
+**The hesitation after an upshift, read on the bus** (18/12, *the
+owner's* question: whether the large retards `knockbus.py` reads as the
+throttle opens are the engine "not wanting to go for a second or two"
+after a gear change with the pedal floored again — and that it came at
+high revs too, where the traction control, `idle-log.md`'s reading of
+one event on 21/10 (`40`), cannot be it. A scratch scan, not kept, of every
+`_z1` capture, each alone). A reopening: 0x280's throttle byte under 80
+within the four seconds before, then 205 or over for 2.3 s on end —
+**413 of them**.
+- **Not the traction control**: its request (0x1A0 b0 bit 0) stands in
+  **3 of the 413** — `40` at 3,575.6 s, `67` at 1,608.5 s, `82` at
+  2,446.4 s — each in 2nd gear after a 1→2 change. In 3rd to 5th,
+  never. *The owner is right*: at high revs in the higher gears it was
+  not that.
+- **Not the knock control**: b4 − b1 over the first second after the
+  reopening has a median of 0.6 bit, and the 68 reopenings where it
+  averages four bits or more gain speed as the other 329 do (the first
+  second's km/h over the second second's 0.96 against 0.95; in 3rd to
+  5th from 4,000 rpm 0.89 against 0.91, 42 and 108 of them). The large
+  retard as the plate opens is real — one cylinder's, `open.md` S4, *The
+  pulls 020 never rode* — and costs that cylinder's share only.
+- **What shows: the ECU's own torque comes back slowly.** 0x280's b7 —
+  and b1 and b4 with it, so the load, not the spark — against its own
+  level 1.5–2.5 s after the plate is open: the time until it holds 95 %
+  of that level for five frames, and the share of the first second's
+  torque under it. In 3rd to 5th from 4,000 rpm, no traction request:
+
+  | | reopenings (drives) | to 95 %, median | 0.5 s or more | 0.75 s or more | the longest | 15 % or more of the first second missing | the most |
+  |---|---|---|---|---|---|---|---|
+  | the remap (`19`–`40`, to 21/10) | 16 (8) | 0.29 s | 3 | 0 | 0.64 s | 2 | 19 % |
+  | the original and the images on its throttle model (`42`–`84`, 3/11–16/12) | 114 (29) | 0.31 s | **33** | **14** | **1.18 s** (`66`, 1,194.6 s) | **29** | 30 % (`62`, 1,372.8 s) |
+  | the fitted throttle model (`85`–`88`) | 33 (4) | **0.04 s** | 2 | 0 | 0.66 s | **0** | 14 % |
+
+  The fit against everything before on the original: z 3.4 on the time
+  and 4.7 on the share missing (a rank test); the remap against the
+  original, no difference (z −0.2 and 0.6). Each of the fit's four
+  drives the same way: 13, 7, 7 and 6 reopenings, half a second or
+  more in 1, 0, 1 and 0. In every gear and at every speed: 15 % or more
+  missing in 35 of 345 before the fit, in none of 65 since.
+- **And the car does not pull while it is low**: the first second's
+  gain in km/h over the second second's is 0.96 (quartiles 0.86–1.02)
+  with under 5 % missing (66 reopenings), 0.89 at 5–15 % (54), **0.80
+  (0.39–0.87) at 15 % and over (30)**. `55` at 1,290.2 s, 3rd → 4th
+  at about 6,200 rpm and 125 km/h: b7 114–116 through the first half
+  second, 138, then 172 from 0.75 s on, the speed standing at 125 km/h
+  for 0.6 s; `60` at 1,208.0 s, the same change: 100, 102, 134, then
+  151 from 0.5 s, the speed standing for 0.4 s. The clutch is home
+  from the first frame on both (26.4 km/h a 1,000 rpm).
+- **How long**: of the 33 slow ones 26 took 0.5–0.9 s and seven
+  0.9–1.2 s, the longest on file — "about a second or two" in the seat
+  (*owner*).
+- *Reasoned*: the plate is at its stop from the first frame, so the lag
+  is not in the pedal, the cable or the plate — it is the load the ECU
+  reckons after a reopening, which fuel and spark are both read from,
+  running behind the air for up to a second; the fit made that load
+  the air the engine takes (below, *Since the image of 16/12*). Which
+  part of the old model lagged is not read in the code. **So what he
+  felt on `85` is measured, on four drives; the symptom stays closed.**
+
 *Condensed 2/12/2026 at the owner's request; the full text, S20's
 included, is in canfuel's [`fc201d5:docs/engine-health/open.md`](https://github.com/PoJD/canfuel/blob/fc201d5/docs/engine-health/open.md), this
 heading. One symptom since 25/11* (*the owner's decision*: S20, the speed
@@ -3447,7 +3506,9 @@ re-read on it and kept, the hopping and the wandering carrying them.
 on the lambda loop's smaller swing and the fitted throttle model;
 recorded here at his word, 17/12 evening): **the tip-in cleaner, and
 the hesitation after an upshift with the pedal floored again gone**.
-*Felt*, one drive; nothing on the bus measures it. *Reasoned*: the
+*Felt*, one drive; nothing on the bus had been read for it then —
+**read 18/12** (*The hesitation after an upshift, read on the bus*,
+above). *Reasoned*: the
 load is no longer clipped at the cap as the throttle reopens — on
 `85` the load field touched its top only in the first sample after
 each reopening, where before the fit it stood there through the pull

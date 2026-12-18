@@ -123,6 +123,26 @@ morning, to work on the MFD**: `DrvHealth` 51, 7.4 a minute, the
 weakest −3.5 % over 3.0 minutes of idle — too short for `compare`. **The
 ranking unchanged.**
 
+**Read since from the bus alone** (18/12, *the owner's* questions; no
+drive, nothing changed on the car). **The knock control's retard
+through the pulls** (`tools/knockbus.py`; S4, *The pulls 020 never
+rode*): on the images of 12–16/12 a retard in 28 of 33 pulls with the
+load on its cap against 6 of 40 at the true load — **the cap's extra
+spark was being taken back**; `85`, the fit's first drive, 14 knocks in
+26 pulls, seven of them from 5,900 rpm; `wot3`'s two drives 8 in 31,
+none from 5,900 rpm; the large retard as the plate opens (ten bits and
+more) in 16 of 88 pulls to 17/11, 2 of 62 to 2/12 and once in 292
+since 8/12 — faded before the fit, with what not known. **The
+hesitation after an upshift with the pedal floored again** (`refuted.md`
+D18, *The hesitation after an upshift, read on the bus*): **neither the
+traction control** (its request in 3 of 413 full-throttle reopenings,
+each a 1→2 change) **nor the knock control**; the ECU's own torque
+byte came back slowly after the plate opened — half a second or more
+in 36 of 130 reopenings in 3rd to 5th from 4,000 rpm before the
+throttle model's fit, to 1.2 s, the car gaining less speed meanwhile —
+and **in 2 of 33 since, none with 15 % of the first second's torque
+missing**: what he felt on `85`, measured. S12 stays closed.
+
 **Before it — `wot3` read** (`87`, the drive home 17/12 evening, VCDS
 020 003 006; a five-minute stop with 202): **at full throttle
 one knock in 212 s** — field 2 at 5,860 rpm; **none from 5,900 rpm
@@ -209,10 +229,17 @@ version 2.1, on the car since 18/12): named at a standing stop, often
 not in a crawl that follows driving over 2,400 rpm — the name is
 learnt again from nothing, about ten seconds of idle (canfuel's
 [`frames.md`](https://github.com/PoJD/canfuel/blob/main/docs/firmware/frames.md), 0x605).
+**Its version 3.0** (cut 18/12, not yet flashed) adds the knock
+control's retard through the pulls, by `knockbus.py`'s rule:
+`PullRetard` and `DrvRetard`, the largest of the last pull and of the
+drive in bits, and `DrvKnocks` / `PrvKnocks`, the drive's count and the
+previous drive's (S4, *The pulls 020 never rode*).
 
 **Closed**, in `refuted.md` §D: **S12 the drive's unevenness** (17/12
 evening, at his word: since the throttle model's fit it no longer
-happens, "maybe placebo"; its column left the fit tables; D18), **S8
+happens, "maybe placebo"; its column left the fit tables; D18 — its
+hesitation after an upshift read on the bus 18/12: the ECU's torque
+slow to come back after the plate opened, gone with the fit), **S8
 the top end** (closed 4/10, reopened and closed again 17/12 at his
 word, D3: on `wot3` no knock from 5,900 rpm, none at the limiter, the
 pull cleaner to him; the sound above 6,000 rpm, he says, probably the
@@ -2123,7 +2150,9 @@ retard — each knock's decay counted several times, *By events* below):
   the ECU's cap on the load since 16/12** (H23, *The low state is the
   load's cap*) — **has not been logged with 020 and will not be**:
   `first3` left the plan 17/12 with the cap itself (`plan.md` Part 2,
-  *The spark at the top*).
+  *The spark at the top*). **Read from the bus instead, 18/12** (*The
+  pulls 020 never rode*, below): a retard in 28 of 33 pulls on the
+  cap against 6 of 40 at the true load, on the images of 12–16/12.
 - **`gate` (`86`, 17/12), the first 020 on the fitted model and on the
   spark's corner** (`plan.md` Part 2, *The spark at the top*; every 020
   sample set on the bus by its log's own offset, 768.4 and 3,810.9 s;
@@ -2357,6 +2386,75 @@ retard — each knock's decay counted several times, *By events* below):
   what the corner's +2.3° added there is the knock on cylinders 1
   and 3, one each (*reasoned*: two events). Cylinder 2's own rate is
   not shown to have moved (3 in 49 s against 10 in 95 s).
+- **The pulls 020 never rode, read from the bus** (18/12, *the owner's*
+  request; `tools/knockbus.py`: 0x280's b4 − b1 frame by frame, one
+  cylinder's retard a frame that stands over both its neighbours, in
+  **bits** of the ECU's torque byte — about °CA at 4,700–5,900 rpm on
+  the images of 17/12, more bits a degree the further the spark stands
+  from the ECU's optimum; a retard that grows by two bits counts as
+  another knock; no cylinder named; `ecu/README.md`, *The torque bytes
+  of 0x280*. Beside 020 on `86`–`88` it has a knock in 12 of the 13
+  pulls 020 shows 1.4 °CA or more in and in none of the 33 clean ones;
+  on the original's spark it is blind from about 5,900 rpm. **The
+  converter shows the same from its version 3.0** — `PullRetard`,
+  `DrvRetard`, `DrvKnocks`, cut 18/12 and not yet flashed; canfuel's
+  [`frames.md`](https://github.com/PoJD/canfuel/blob/main/docs/firmware/frames.md), *The knock control's retard through a pull*.)
+  Every pull of `42`–`88`, 442 of them, each read from a second of
+  full throttle on; a pull's state — the load on its cap or not — by
+  `changecheck.py`'s rule on b7 wherever it holds two seconds in 3rd
+  or 4th at 3,500–5,300 rpm (a scratch scan over `knockbus.scan()`,
+  not kept):
+  - **The low state knocked: the cap's extra spark was taken back.**
+    On the images of 12–16/12 (`67`–`84`: the original's spark at
+    full throttle, five days' weather) **a retard in 28 of the 33
+    pulls on the cap and in 6 of the 40 at the true load** — 1.55
+    against 0.34 knocks a 10 s; at 4,800–5,300 rpm 2.2 against none
+    in 79 s, at 5,300–5,900 1.9 against 0.8. On the original itself
+    (`42`–`66`) 45 of 66 against 19 of 38. **`81`, every classed pull
+    on the cap** and the spark 3.5–5° earlier than the map at the
+    true load (H23, *The pulls after the fit*): **a retard in 14 of
+    its 16 pulls, 40 knocks in 211 s**, 2 to 6 bits; `83` and `84`,
+    the same image at the true load: none in 7 pulls, one pull in 7.
+    So what was left open there — whether the knock control allowed
+    the low state's spark — is answered: **it did not**; and what the
+    two states' 020 showed on four drives against four (*Against the
+    meter's two states*, above) stands on 73 pulls of one week.
+  - **The fitted model, drive by drive** (every classed pull at the
+    true load). **`85`** — the fit alone, the original's spark, 020
+    not logged — **a retard in 10 of 26 pulls, 14 knocks in 335 s**:
+    5 at 4,800–5,300 rpm (0.4 a 10 s), 2 at 5,300–5,900, **7 from
+    5,900 rpm in 36 s**, the largest 8 bits at 5,350 rpm — the top
+    knocked before the corner was put there. `86` (`gate`) 8 of 16
+    pulls, 14 knocks in 164 s (at the top a floor: 4 from 5,900 rpm
+    where 020 has twelve). **`wot3`'s two drives (`87`, `88`) 4 of 31
+    pulls, 8 knocks in 401 s: none from 5,900 rpm in 72 s, none under
+    4,800 in 122 s**, five on the row at 5,000 rpm in 84 s, all on
+    `88` — three retards, two of them grown in two steps, where 020
+    has two knocks and a value put back.
+  - **The large retard as the plate opens has faded since 17/11.**
+    Ten bits and more, to 26 — a stored retard put back as the
+    full-load region is entered (*reasoned*: `ecu/README.md`, *Knock
+    control*, *It remembers by region*; 14 of the 18 stand in the
+    first half second read, one more as the engine crosses 5,000 rpm,
+    a region's edge; all at 4,200–5,500 rpm): **16 of 88 pulls on
+    eight of the nine drives of 3–17/11** (`42`–`54`; `54` alone
+    seven), **2 of 62 on 26/11–2/12** (`55`–`62`), **one of 219 on
+    8–16/12** (`80`, 10 bits at 4,760 rpm), **none of 73 on the fitted
+    model**; at the true load alone 8 of 31 pulls to 2/12 and none of
+    88 since, so not the load's state. 020 has the same (the table
+    above: field 4 to 9.0–12.7 °CA at 3,000–4,700 rpm on the drives to
+    2/12, to 2.2 on 10/12; under 4,800 rpm one knock in 13 minutes on
+    `gate` against 5.4 a 10 minutes on the logs before). **What it
+    went with is not known**: the frost (daily means of 2–7 °C on the
+    drives to 17/11, under zero from 24/11 to 2/12 — but `86`, at
+    5–10 °C again, holds none in 16 pulls); the repairs in between
+    (the probes' sockets, the earth point C on 4/12, Step 1 on 8/12);
+    the battery off, the ECU unplugged or written every day or two
+    from 4/12, each emptying what the control keeps by region — which
+    on 3/11 did not stop `42`, the first drive after the write,
+    holding two within the hour; and from `85` the fit. **Whether it
+    is back once an image has stayed for weeks, the display's
+    `DrvRetard` would show with no VCDS.**
 - **Not the rev limiter** (12/11): the retard starts at 5,300–5,500 rpm
   while the engine still climbs freely, comes cylinder by cylinder in
   0.75° steps, and the limiter sits at about 6,300 rpm.
@@ -2709,7 +2807,13 @@ four alike** — a load reversal through the driveline, not a cylinder.
 **The traction control** (*a note to S12, now S30's*, *the owner's
 decision*, 16/11): its torque request twice since September, both at a
 full-throttle 1→2 change with real wheelspin; a misfire cannot fool it
-(it takes torque away).
+(it takes torque away). **Counted 18/12** (*the owner*: the hesitation
+after an upshift came at high revs too, where it cannot be the traction
+control — right): its request stands in **3 of the 413 full-throttle
+reopenings** on file (`40` at 3,575.6 s, `67` at 1,608.5 s, `82` at
+2,446.4 s), **each in 2nd gear after a 1→2 change, none in 3rd to 5th**;
+the hesitation itself is in `refuted.md` D18, *The hesitation after an
+upshift, read on the bus*.
 
 **What H12 held** (kept here): **not the idle's dips** — the MAF swap
 halved the dips; play repeats every 360°, the pairs 1+4 and 2+3, while
@@ -3194,7 +3298,12 @@ load. **Against it for S4** (17/12): the retard comes at tip-ins and on
 pulls, on the cylinder that burns best, and the knocks under 4,800 rpm
 fell from 5.4 to under one a 10 minutes with the throttle model's fit,
 which touched nothing mechanical (S4, *The whole map by cell*) — real
-knock. Lead 4's plug end (`refuted.md` C24) and injector 4's click (B7)
+knock. **18/12, from the bus** (S4, *The pulls 020 never rode*): the
+large retard as the plate opens had faded weeks before the fit — 16 of
+88 pulls to 17/11, 2 of 62 on 26/11–2/12, one of 219 on 8–16/12 — so
+that fall is not shown to be the fit's, and this argument loses that
+leg; the tip-ins and the best-burning cylinder stand. Lead 4's plug
+end (`refuted.md` C24) and injector 4's click (B7)
 were cylinder 4's and say nothing of this window.
 
 | S1 | S1s | S2 | S3 | S4 | S5 | S11 | S14 | S17 | S19 | S22 | S29 |
@@ -3210,7 +3319,14 @@ holds and a 020 drive against `vcds/vcds-step2c-020-026-003.csv`.
 ### H6. Knock control relearning after the battery disconnects
 
 Explains how S4 changed between logs, not S5. **Test:** 020 + 026 after a few
-hundred km without a disconnect.
+hundred km without a disconnect. **18/12, from the bus** (S4, *The pulls
+020 never rode*): the large retard as the plate opens — a stored value
+put back — faded from 17/11 on and has stood once in 292 pulls since
+8/12, through which the battery was off or the ECU written every day or
+two; but a reset alone does not make it go: `42`, the first drive after
+the write of 3/11, held two within the hour. **What would show it**: the
+converter's `DrvRetard` over the weeks `wot3` stays, once its version
+3.0 is in.
 
 ### H7. Fuel delivery at idle: rail pressure, one injector
 
@@ -4019,7 +4135,11 @@ on every VCDS log with a load field and 003, the code *read* in
   5,000 rpm — within the method's resolution (36 l more fuel aboard).
   So the low state's pulls ran on about 4° more advance than
   calibrated, near λ 1, at most a few per cent stronger at the top;
-  whether knock control allowed it, not known (020 never logged then).
+  whether knock control allowed it was not known then (020 never
+  logged) — **read from the bus 18/12: it did not** (a retard in 14 of
+  `81`'s 16 pulls, 40 knocks in 211 s; on `67`–`84` 28 of 33 pulls on
+  the cap against 6 of 40 at the true load; S4, *The pulls 020 never
+  rode*).
   *Reasoned*: the fit took nothing away. **17/12 evening** (*the
   owner*): **S8 reopened**; the spark there goes back 2.2–3° in the
   next image (the corner moved onto the pulls' load, 17/12 night),
