@@ -1290,8 +1290,9 @@ own, 0x6B0, from a message object the CAN controller has free, by 404
 bytes of code in erased flash and two changed calls.** He agreed the
 design the same night ("build it as a recipe in `m59img.py`"), and it is
 the recipe **`fuel34b-adv8-swing6-throttle-gate-wot3-tel`** (*The build*,
-below). **Nothing has been written to the ECU**: the write is his to
-name (`plan.md` Part 1).
+below). **Nothing has been written to the ECU**: the write is a step
+of his since the same night (`plan.md` Part 1, *Next*: the ignition on,
+a start, a standing idle with the frame set against VCDS).
 
 ### What the image says
 
@@ -1756,16 +1757,28 @@ ORIGINAL` prints the listing above and runs every check below again):
 - **The reader**: `tools/ecuframe.py` — what the adapter caught by the
   frame's own counter and against 0x280, when the frame was sent, and
   by cylinder the roughness an evaluation, the misfires counted and the
-  knock control's retard; `--minutes`, `--dump`. Its tests make their
-  frames with `m59tel.encode()`, which `test_m59tel.py` holds against
-  the patch's own bytes on every page. **No capture holds the frame
-  yet.**
-- **For the write, when he names it** (`plan.md` Part 2, *The ECU's own
-  figures on the bus*, has the session and its prediction): the image
-  changes no map; a write forgets the adaptations and the crank wheel as
-  every write does; **the fixture's filter keeps 0x6B0 from that capture
-  on**; and an engine that does not start on it gets `…-wot3` written
-  back and nothing else tried.
+  knock control's retard; `--minutes`, `--dump`. **`--vcds LOG…` sets
+  the frame against VCDS field by field** — 202's four fields (1.82 a
+  count of the roughness word's high byte, cylinders 1 to 4), 020's
+  (0.75 ° a count, cylinders 1, 3, 4, 2), 033.1 and 033.2, 036.1 and
+  037.2, 032's two, 006.4, 014.4 and 204.1's fifth digit — each log set
+  on the capture by its own values where they move, by its header's
+  clock or engine speed where they do not; a cell that holds must be
+  among the frame's values at VCDS's sample, one that moves within
+  their range, and the exit is 1 unless every field agrees. Its tests
+  make their frames with `m59tel.encode()`, which `test_m59tel.py`
+  holds against the patch's own bytes on every page. **No capture
+  holds the frame until the write**, and the reader's windows are the
+  desk's until one does.
+- **For the write** (a step since 18/12 night; `plan.md` Part 1, *Next*,
+  is the session and Part 2, *The ECU's own figures on the bus*, why a
+  start decides and its prediction): the image changes no map; a write
+  forgets the adaptations and the crank wheel as every write does; the
+  ECU sends its frames with the ignition on, so the frame is looked for
+  before the starter turns; **the fixture's filter keeps 0x6B0 from
+  that capture on**; and an ECU that sends no frame, or an engine that
+  does not start or hold its idle on it, gets `…-wot3` written back and
+  nothing else tried.
 
 ## The procedure
 

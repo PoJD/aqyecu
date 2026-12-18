@@ -303,5 +303,226 @@ class Reports(unittest.TestCase):
                 self.assertEqual(ecuframe.main([empty]), 1)
 
 
+# --- against VCDS ---------------------------------------------------------
+
+def _jump(b, salt, n):
+    """A value 0 to n - 1 that jumps about from one b to the next and
+    does not come round (a multiplicative hash)."""
+    return (((b + salt) * 2654435761) & 0xFFFFFFFF) * n >> 32
+
+
+def engine(k):
+    """The ECU's cells at burst k of a warm idle: an evaluation every 150
+    ms with a roughness that jumps about, the controller swinging on a
+    slow drift, the probes following it."""
+    b = k // 15
+    swing = abs((k % 160) - 80) - 40 + (abs((k % 2300) - 1150) - 575) // 20
+    return {"batch": b & 7, "cyl": k & 3, "counting": k >= 900, "band1": True,
+            "load": 30, "pass": 96,
+            "rough1": 256 * (_jump(b, 1, 7) - 3) + 17,
+            "rough2": 256 * (_jump(b, 2, 5) - 2) + 200,
+            "rough3": 256 * (_jump(b, 3, 9) - 4) + 90,
+            "rough4": 256 * (_jump(b, 4, 6) - 3) + 31,
+            "altitude": 126, "adapt_add": 121, "adapt_mul": 139,
+            "lambda": 0x8000 + 20 * swing,
+            "front": 38 + 80 + swing, "rear": 38 + 130 + _jump(k // 70, 5, 4)}
+
+
+#: group -> what VCDS would print of `engine()`'s cells
+SHOWN = {
+    "202": lambda c: [f"{1.8229 * (c[f'rough{n}'] >> 8):.1f}" for n in (1, 2, 3, 4)],
+    "014": lambda c: ["800", "20.3", "0",
+                      "aktivováno" if c["counting"] else "deaktiv."],
+    "033": lambda c: [f"{100 * ((c['lambda'] >> 8) - 128) / 128:.1f}",
+                      f"{0.005 * (c['front'] - 38):.3f}", " ", " "],
+    "036": lambda c: [f"{0.005 * (c['rear'] - 38):.3f}", "R1-S2 OK", " ", " "],
+    "032": lambda c: [f"{100 * (c['adapt_add'] - 128) / 128:.1f}",
+                      f"{100 * (c['adapt_mul'] - 128) / 128:.1f}", " ", " "],
+    "006": lambda c: ["800", "20.3", "54.0",
+                      f"{100 * (c['altitude'] - 128) / 128:.1f}"],
+    "020": lambda c: ["0.0", "0.0", "0.0", "0.0"],
+    "204": lambda c: ["00010000" if c["band1"] else "00000000",
+                      "-0.049", "0.000", "0.000"],
+}
+
+
+def vcds_log(path, groups, starts_at, seconds, clock="01:00:00", shown=SHOWN,
+             cells=engine):
+    """A log as VCDS writes it: its time 0 is `starts_at` s of the capture,
+    a sample of each group every 0.9 s, the groups 0.3 s apart."""
+    lines = [f"Pátek,18,Prosinec,2026,{clock}:64014-VCID:0,VCDS verze: test",
+             "06A 906 018 EJ,,2.0l R4/2V  MOTR HS V04,", "",
+             "," + ",,,,".join(f"Skupina {chr(65 + i)}:,'{g}"
+                               for i, g in enumerate(groups)),
+             ",,labels", ",ČAS", "Značení,ZNAČKA"]
+    t = 0.01
+    while t < seconds:
+        row = [""]
+        for i, g in enumerate(groups):
+            tv = t + 0.3 * i
+            row += [f"{tv:.2f}"] + shown[g](cells(int((tv + starts_at) * 100)))
+        lines.append(",".join(row))
+        t += 0.9
+    with open(path, "w", encoding="cp1250", newline="") as fh:
+        fh.write("\r\n".join(lines) + "\r\n")
+    return path
+
+
+class AgainstVcds(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.rows, cls.bursts = rows_of(capture(9000, engine))    # 90 s
+        cls.dir = tempfile.TemporaryDirectory()
+        cls.addClassCleanup(cls.dir.cleanup)
+
+    def log(self, name, *args, **kw):
+        return vcds_log(os.path.join(self.dir.name, name), *args, **kw)
+
+    def fields(self, logs, given=()):
+        return ecuframe.against_vcds(self.rows, self.bursts, logs, given)
+
+    def test_a_log_is_set_by_its_own_values_and_every_field_agrees(self):
+        path = self.log("a.csv", ("202", "014", "033"), 23.47, 50)
+        (_, offset, how, fields), = self.fields([path])
+        self.assertAlmostEqual(offset, 23.47, delta=0.06)
+        self.assertIn("its own values", how)
+        self.assertEqual([(c.group, c.field) for c in fields],
+                         [("202", 1), ("202", 2), ("202", 3), ("202", 4),
+                          ("033", 1), ("033", 2), ("014", 4)])
+        for c in fields:
+            self.assertGreaterEqual(c.share, 0.95, c)
+            self.assertGreaterEqual(c.n, 50)
+            self.assertTrue(c.agrees, c)
+        by = {(c.group, c.field): c for c in fields}
+        self.assertLess(by[("202", 3)].chance, 0.8)  # elsewhere it does not
+        self.assertLess(by[("033", 1)].chance, 0.8)
+        self.assertIsNone(by[("202", 3)].median)     # a held cell has none
+        self.assertLess(abs(by[("033", 2)].median), 1.0)
+
+    def test_two_cylinders_changed_over_disagree(self):
+        swapped = dict(SHOWN)
+        swapped["202"] = lambda c: [SHOWN["202"](c)[i] for i in (0, 2, 1, 3)]
+        path = self.log("swap.csv", ("202", "014", "033"), 23.47, 50, shown=swapped)
+        (_, offset, _, fields), = self.fields([path], given=[23.47])
+        by = {(c.group, c.field): c for c in fields}
+        self.assertEqual([by[("202", n)].agrees for n in (1, 2, 3, 4)],
+                         [True, False, False, True])
+        self.assertLess(by[("202", 2)].share, 0.7)
+
+    def test_a_scales_zero_off_is_named(self):
+        off = dict(SHOWN)
+        off["033"] = lambda c: [SHOWN["033"](c)[0],
+                                f"{0.005 * (c['front'] - 38 + 30):.3f}", " ", " "]
+        path = self.log("zero.csv", ("202", "014", "033"), 23.47, 50, shown=off)
+        (_, _, _, fields), = self.fields([path], given=[23.47])
+        front = [c for c in fields if (c.group, c.field) == ("033", 2)][0]
+        self.assertLess(front.share, ecuframe.AGREES)
+        self.assertFalse(front.agrees)
+        self.assertAlmostEqual(front.median, 30, delta=1.5)
+        # six counts: every sample still inside what the frame showed
+        # about it, and the median says so all the same
+        off["033"] = lambda c: [SHOWN["033"](c)[0],
+                                f"{0.005 * (c['front'] - 38 + 6):.3f}", " ", " "]
+        path = self.log("zero6.csv", ("202", "014", "033"), 23.47, 50, shown=off)
+        (_, _, _, fields), = self.fields([path], given=[23.47])
+        front = [c for c in fields if (c.group, c.field) == ("033", 2)][0]
+        self.assertAlmostEqual(front.median, 6, delta=1.0)
+        self.assertFalse(front.agrees)
+        # a held cell: the shift that would make it agree is named
+        off = dict(SHOWN)
+        off["032"] = lambda c: [f"{100 * (c['adapt_add'] - 128 + 2) / 128:.1f}",
+                                SHOWN["032"](c)[1], " ", " "]
+        path = self.log("add2.csv", ("006", "032", "204"), 30.0, 20, shown=off)
+        (_, _, _, fields), = self.fields([path], given=[30.0])
+        add = [c for c in fields if (c.group, c.field) == ("032", 1)][0]
+        self.assertEqual((add.agrees, add.shift), (False, 2))
+
+    def test_a_log_nothing_moves_in_goes_by_its_headers_clock(self):
+        a = self.log("a.csv", ("202", "014", "033"), 23.47, 30, clock="01:00:00")
+        b = self.log("b.csv", ("006", "032", "204"), 60.47, 20, clock="01:00:37")
+        (_, off_a, _, _), (_, off_b, how, fields) = self.fields([a, b])
+        self.assertEqual(how, "its header's clock")
+        self.assertAlmostEqual(off_b - off_a, 37.0, delta=0.05)
+        self.assertEqual([(c.group, c.field) for c in fields],
+                         [("032", 1), ("032", 2), ("006", 4), ("204", 1)])
+        self.assertTrue(all(c.share == 1.0 and c.agrees for c in fields))
+
+    def test_the_rear_probe_brings_a_clock_set_log_to_its_place(self):
+        """The header's clock is whole seconds; 036 moves little, and what
+        it moves is used to set the log within them."""
+        a = self.log("a.csv", ("202", "014", "033"), 23.47, 30, clock="01:00:00")
+        b = self.log("b.csv", ("006", "032", "036"), 60.87, 25, clock="01:00:37")
+        _, (_, off_b, how, fields) = self.fields([a, b])
+        self.assertAlmostEqual(off_b, 60.87, delta=0.3)
+        rear = [c for c in fields if (c.group, c.field) == ("036", 1)][0]
+        self.assertTrue(rear.agrees)
+
+    def test_a_log_that_agrees_anywhere_is_not_set_by_its_values(self):
+        path = self.log("c.csv", ("014", "003", "020"), 30.0, 30,
+                        shown={**SHOWN, "003": lambda c: ["800", "2.8", "5.6", "9.0"]})
+        (_, offset, how, fields), = self.fields([path])
+        self.assertIsNone(offset)
+        self.assertEqual(fields, [])
+        (_, offset, how, fields), = self.fields([path], given=[30.0])
+        self.assertEqual((offset, how), (30.0, "given"))
+        self.assertEqual({(c.group, c.field) for c in fields},
+                         {("020", 1), ("020", 2), ("020", 3), ("020", 4), ("014", 4)})
+        self.assertTrue(all(c.share == 1.0 for c in fields))
+
+    def test_a_log_that_runs_past_the_captures_end_is_still_set(self):
+        """At the car both files are still being written."""
+        path = self.log("late.csv", ("202", "014", "033"), 60.0, 40)
+        (_, offset, how, fields), = self.fields([path])
+        self.assertAlmostEqual(offset, 60.0, delta=0.06)
+        self.assertTrue(all(c.agrees for c in fields), fields)
+
+    def test_the_report_and_the_exit_code(self):
+        good = self.log("a.csv", ("202", "014", "033"), 23.47, 50)
+        out = io.StringIO()
+        self.assertTrue(ecuframe.report_vcds("x_z1.txt", self.rows, self.bursts,
+                                             [good], out=out))
+        text = out.getvalue()
+        self.assertRegex(text, r"a\.csv: capture = VCDS \+23\.4[5-9] s, by its own values")
+        self.assertIn("202.3  cylinder 3's roughness", text)
+        self.assertIn("every field of VCDS's that the frame carries agrees", text)
+        self.assertNotIn("DISAGREES", text)
+        swapped = dict(SHOWN)
+        swapped["202"] = lambda c: [SHOWN["202"](c)[i] for i in (0, 2, 1, 3)]
+        bad = self.log("swap.csv", ("202", "014", "033"), 23.47, 50, shown=swapped)
+        out = io.StringIO()
+        self.assertFalse(ecuframe.report_vcds("x_z1.txt", self.rows, self.bursts,
+                                              [bad], [23.47], out=out))
+        self.assertIn("DISAGREES", out.getvalue())
+        self.assertIn("NOT every field agrees", out.getvalue())
+        unset = self.log("c.csv", ("014", "003", "020"), 30.0, 30,
+                         shown={**SHOWN, "003": lambda c: ["800", "2.8", "5.6", "9.0"]})
+        out = io.StringIO()
+        self.assertFalse(ecuframe.report_vcds("x_z1.txt", self.rows, self.bursts,
+                                              [unset], out=out))
+        self.assertIn("NOT SET on the capture", out.getvalue())
+
+    def test_vcds_counts_reads_its_scales(self):
+        cells = ecuframe.VCDS_CELLS
+        self.assertEqual([cells[("202", 1)][2](x) for x in ("-3.6", "0.0", "5.5", "12.8")],
+                         [-2, 0, 3, 7])
+        self.assertEqual(cells[("202", 1)][3](-300), -2)       # the word's high byte
+        self.assertEqual([cells[("033", 1)][2](x) for x in ("-2.3", "0.8", "3.1")],
+                         [-3, 1, 4])
+        self.assertEqual(cells[("033", 1)][3](0x8400), 4)
+        self.assertEqual(cells[("033", 2)][2]("0.705"), 141)
+        self.assertEqual(cells[("033", 2)][3](179), 141)
+        self.assertEqual([cells[("020", 2)][2](x) for x in ("0.8", "2.3", "4.5")],
+                         [1, 3, 6])
+        self.assertEqual((cells[("032", 1)][2]("-5.5"), cells[("032", 2)][2]("8.6")),
+                         (-7, 11))
+        self.assertEqual(cells[("006", 4)][2]("-1.6"), -2)
+        self.assertEqual([cells[("014", 4)][2](x) for x in ("aktivováno", "deaktiv.")],
+                         [1, 0])
+        self.assertEqual([cells[("204", 1)][2](x) for x in ("00010000", "00000001")],
+                         [1, 0])
+        self.assertEqual(ecuframe.vcds_counts([(1.0, ["x", "0.8"]), (2.0, ["", "1.6"])],
+                                              1, cells[("033", 1)][2]), [])
+
+
 if __name__ == "__main__":
     unittest.main()

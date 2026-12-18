@@ -70,9 +70,10 @@ the converter's version 3.0 before it is flashed.
 1. **C1 first — the ECU's own figures on the bus.** It is a step now:
    read, designed and — at his word on the design — built as a recipe
    at the desk the same night (`ecu/README.md`, *The ECU's own figures
-   on the bus*); `plan.md` Part 1 waits for him to name the write. If
-   it works it stands in for VCDS on an everyday drive and names the
-   cylinders outright.
+   on the bus*), and its write named the same night — a start and a
+   standing check against VCDS (`plan.md` Part 1, *Next*). If it works
+   it stands in for VCDS on an everyday drive and names the cylinders
+   outright.
 2. **E1**: he orders the larger PIC; days off.
 3. **A1 and A2 — the recordings with the intake on — not now**: they do
    not draw him for the moment. They stay proposals.
@@ -311,9 +312,23 @@ designed the frame that night (`ecu/README.md`, *The ECU's own figures
 on the bus*: 0x6B0 from a free message object, four pages, 404 bytes of
 code), and at his word built it as the recipe
 `fuel34b-adv8-swing6-throttle-gate-wot3-tel` with `tools/ecuframe.py`
-to read the frame; **not written** — what is next is `plan.md` Part 1,
-*The ECU's own figures on the bus*; what it stands in for, how sure it
-is and what the write would be, Part 2 of the same name.
+to read the frame; **the write a step since the same night** —
+`plan.md` Part 1, *Next*: a start and a standing check of the frame
+against VCDS, in the shape he gave it; what the frame stands in for,
+how sure it is and why a start decides, Part 2, *The ECU's own figures
+on the bus*.
+
+**Proposed with it** (*the desk*, 18/12 night, *reasoned*): **one
+ordinary captured drive on `…-wot3-tel`, no VCDS and no protocol**,
+before the converter's version that reads the frame is flashed — the
+laptop left capturing on the way on from the standing check would do.
+The standing leaves three things unread: how many frames the adapter
+loses in the pulls, when a pass of the ECU's loop runs over its 10 ms;
+the four retards with a knock in them (at an idle all read zero), which
+`knockbus.py` checks from the same capture; and the misfire counts by
+cylinder once the wheel's band 1 is learnt on the overruns, against the
+camshaft's mark. It would also give the converter's tests real frames
+under load. Nothing about the engine waits for it.
 
 ### C2. A factor for each cylinder
 

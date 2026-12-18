@@ -501,7 +501,8 @@ the converter, H18 the stem seals, H22 the ECU's supply below the
 injectors', H23 the ECU's throttle model against the new throttle body.
 
 **Next** (`plan.md` Part 1; *the owner*: only confirmed steps, 12/12):
-**the ECU's own figures on the bus — built, the write at his word**
+**the write of the ECU's own figures on the bus — a step since 18/12
+night**
 (*the owner* named it 18/12 evening; read, designed and — at his word
 on the design — built at the desk the same night, `ecu/README.md`,
 *The ECU's own figures on the bus*): the CAN controller has seven
@@ -511,10 +512,18 @@ can send a frame of its own, 0x6B0, four pages of the cells 202, 020,
 bursts, by 404 bytes of code and two changed calls. It is the recipe
 `fuel34b-adv8-swing6-throttle-gate-wot3-tel` — `wot3` and that code,
 no map changed — with `tools/ecuframe.py` to read the frame;
-desk-checked, **never run on the ECU and not written before he names
-the write**. On the car:
-**`wot3` stays in the ECU**; its 25-minute warm stop and 033 036 037
-came with `88`. **020 with the pulls once more on the first captured
+desk-checked, **never run on the ECU**. **Its write is the session
+that comes first** (*the owner*, 18/12 night; `plan.md` Part 1, *Next*),
+in the shape he gave it: the ignition on with the engine off, the
+start, then a standing idle of about ten minutes — by the garage or at
+the shopping centre — the engine left running while the laptop session
+sets the frame against VCDS field by field (`ecuframe.py --vcds`) and
+tells him; **no protocol drive**. An ECU that sends no frame or an
+engine that does not hold its idle gets `…-wot3` written back. He
+drives on from there, the converter's reading of the frame begun in
+canfuel beside it. After it:
+**`wot3`'s maps stay in the ECU**, with the frame's code or without;
+its 25-minute warm stop and 033 036 037 came with `88`. **020 with the pulls once more on the first captured
 drive at about 20 °C outside or over** — no step is added before two
 such drives; **the row at 5,000 rpm stays as it is** (*the owner*,
 18/12 night, on `88`'s one knock over the rule alone, under it pooled):
@@ -632,8 +641,9 @@ VCDS shows in 014, 202, 020, 033 and 032 and the ECU's cylinder counter,
 sent in a frame by a change to the ECU's code — **at the desk first**,
 which read the image the same night and put a design to him (a frame
 of its own, 0x6B0; `ecu/README.md`, *The ECU's own figures on the bus*);
-**he agreed it and it was built that night as a recipe, not written**
-(`plan.md` Part 1: the write at his word).
+**he agreed it, it was built that night as a recipe, and he named its
+write a step the same night** — a start and a standing check against
+VCDS, no protocol drive (`plan.md` Part 1, *Next*).
 The recordings with the intake on are not for now; the larger PIC he
 orders. Nothing on the car and nothing in the ranking changed.
 
@@ -5473,10 +5483,10 @@ request*) **and every proposal since, in one list** (18/12):
 `../proposals.md` — beside this section, not part of the plan.
 
 **The order of work is `plan.md`**, and since 2/12 it holds only
-confirmed steps (*the owner*): **the ECU's own figures on the bus —
-built as a recipe, the write at his word** (named 18/12 evening, read,
-designed and built that night; `plan.md` Part 1 — nothing is written
-before he names it);
+confirmed steps (*the owner*): **the write of `…-wot3-tel`, the ECU's
+own figures on the bus** (named 18/12 evening, read, designed and built
+that night, its write a step the same night: a start and a standing
+check; `plan.md` Part 1, *Next*);
 **`fuel34b…gate-wot3` stays** (written 17/12 evening, read on `87` and,
 with its warm stop of 25 minutes, on `88`) — 020 with the pulls once
 more on the

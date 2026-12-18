@@ -57,6 +57,24 @@ the retard's slots stand in the order 1, 3, 4, 2 in its memory (read in
 its code, `ecu/README.md`), and are printed here as 1, 2, 3, 4. No
 camshaft's mark is needed, and the mark can be checked against them.
 
+**Against VCDS** (`--vcds`): the frame's cells are the ones VCDS shows --
+202's four fields the four roughness words' high bytes, 020's the four
+retards (fields 1 to 4 are cylinders 1, 3, 4, 2), 033.1 the lambda
+controller's high byte, 033.2 and 036.1 the two probes, 032's two the
+adaptations, 006.4 the altitude factor, 014.4 the counting bit, 204.1's
+fifth digit from the right the band's -- so a log beside the capture
+checks the frame field by field. A sample of VCDS **agrees** when its
+value is one the frame showed within `WINDOW_S` of it (for the
+controller and the probes, which move between two frames: between the
+smallest and the largest it showed, and their median difference from
+the frame at the same moment within `MEDIAN_COUNTS`), and a field agrees
+with `AGREES` of its samples; beside each stands what a wrong moment of
+the same log gives, the share chance alone reaches. **A log is set on the capture by
+its own values** where a field of it moves (202, 033, 036: the offset at
+which most samples agree, searched over the whole capture), else by its
+header's clock against a log that was, else by engine speed
+(`cutscan.align`: a driving log), or by `--offset`.
+
 What it cannot say: anything the adapter lost; an evaluation between two
 frames of a page; the threshold a roughness was compared with (the map's
 value is not in the frame).
@@ -65,6 +83,12 @@ value is not in the frame).
     python tools/ecuframe.py --minutes FILE...   minute by minute
     python tools/ecuframe.py --dump FILE [--page N] [--from S] [--to S]
                                                  the frames themselves, decoded
+    python tools/ecuframe.py FILE --vcds LOG... [--offset S...]
+                                                 the frame against VCDS, field by field;
+                                                 exit 1 unless every field agrees
+
+A capture still being written reads as far as it goes, so the same
+commands serve at the car.
 """
 from __future__ import annotations
 
@@ -94,6 +118,69 @@ FRESH_S = 0.06
 CYLINDERS = (1, 2, 3, 4)
 #: `--dump`: the figures that stand either side of nought.
 SIGNED = {"rough", "lambda", "adapt_add", "adapt_mul"}
+
+#: `--vcds`: a sample of VCDS may read what the frame showed this long
+#: before it to this long after (a page comes every 40 ms, an evaluation
+#: lasts 150 ms at the idle, and VCDS stamps a sample when it has it).
+WINDOW_S = 0.12
+#: ... and, for a field that falls short, the wider window printed beside.
+WIDE_S = 0.3
+#: A field agrees with this share of its samples -- and, a cell that moves
+#: between two frames, with its median difference within this many counts.
+AGREES = 0.9
+MEDIAN_COUNTS = 1.5
+#: A log is set by its own values when this share agrees at the best offset,
+#: and that is this much more than agrees elsewhere in the log (a field
+#: that seldom moves -- 020 on a drive -- agrees nearly anywhere).
+SET_BY_VALUES = 0.8
+STANDS_OUT = 0.15
+#: The search's grid (a page's period) and the samples it takes of a field.
+GRID_S = 0.04
+SEARCH_SAMPLES = 60
+#: "What chance gives": the same samples this far from where they belong.
+ELSEWHERE_S = (7.3, -9.1, 13.7)
+
+
+def _steps(step, zero=0):
+    """VCDS's text -> whole counts of `step`."""
+    return lambda text: round(float(text) / step) + zero
+
+
+def _state(word):
+    return lambda text: int(text.strip().lower().startswith(word))
+
+
+#: (VCDS group, field 1-4) -> (the frame's field, what it is, VCDS's text
+#: -> counts, the frame's raw value -> the same counts, held). `held`: the
+#: cell keeps a value between two frames, so a sample must equal one the
+#: frame showed; otherwise it lies between two. 202 shows 1.82 a count
+#: (-3.6, -1.8, 0.0, 1.8, 3.6, 5.5 in the logs of 17/12).
+VCDS_CELLS = {
+    ("202", 1): ("rough1", "cylinder 1's roughness", _steps(1.82), lambda v: v >> 8, True),
+    ("202", 2): ("rough2", "cylinder 2's roughness", _steps(1.82), lambda v: v >> 8, True),
+    ("202", 3): ("rough3", "cylinder 3's roughness", _steps(1.82), lambda v: v >> 8, True),
+    ("202", 4): ("rough4", "cylinder 4's roughness", _steps(1.82), lambda v: v >> 8, True),
+    ("020", 1): ("retard1", "cylinder 1's retard", _steps(0.75), int, True),
+    ("020", 2): ("retard3", "cylinder 3's retard", _steps(0.75), int, True),
+    ("020", 3): ("retard4", "cylinder 4's retard", _steps(0.75), int, True),
+    ("020", 4): ("retard2", "cylinder 2's retard", _steps(0.75), int, True),
+    ("033", 1): ("lambda", "the lambda controller", _steps(100 / 128),
+                 lambda v: (v >> 8) - 128, False),
+    ("033", 2): ("front", "the front probe", _steps(0.005), lambda v: v - 38, False),
+    ("036", 1): ("rear", "the rear probe", _steps(0.005), lambda v: v - 38, False),
+    ("037", 2): ("rear", "the rear probe", _steps(0.005), lambda v: v - 38, False),
+    ("032", 1): ("adapt_add", "the additive adaptation", _steps(100 / 128),
+                 lambda v: v - 128, True),
+    ("032", 2): ("adapt_mul", "the multiplicative adaptation", _steps(100 / 128),
+                 lambda v: v - 128, True),
+    ("006", 4): ("altitude", "the altitude factor", _steps(100 / 128),
+                 lambda v: v - 128, True),
+    ("014", 4): ("counting", "misfire detection counting", _state("aktiv"), int, True),
+    ("204", 1): ("band1", "the crank wheel's band 1 learnt",
+                 lambda text: int(text.strip()[-5] == "1"), int, True),
+}
+#: Groups whose first field is the engine speed, for a log no value sets.
+RPM_GROUPS = ("014", "003", "001")
 
 Row = collections.namedtuple("Row", "t counter page fields")
 
@@ -272,6 +359,287 @@ def figures(rows, bursts):
     )
 
 
+# --- against VCDS ---------------------------------------------------------
+
+def vcds_counts(samples, field, to_counts):
+    """[(t, counts)] of one field of a group's samples; a cell that does
+    not read is left out."""
+    out = []
+    for t, cells in samples:
+        try:
+            out.append((t, to_counts(cells[field - 1])))
+        except (ValueError, IndexError):
+            continue
+    return out
+
+
+def frame_counts(rows, name, to_counts):
+    return [(t, to_counts(v)) for t, v in series(rows, name)]
+
+
+def agreement(samples, frame, offset, held, window=WINDOW_S, shift=0):
+    """(agreeing, compared) of VCDS's `samples` moved by `offset` onto the
+    frame's [(t, counts)]: a sample agrees with a value the frame showed
+    within `window` of it (`held`), or lying between the smallest and the
+    largest it showed, give or take its largest step between two frames
+    there. A sample with no frame near is not compared.
+    `shift` is added to the frame's counts (a scale's zero, tried when a
+    field falls short)."""
+    times = [t for t, _ in frame]
+    ok = n = 0
+    for t, v in samples:
+        a = bisect.bisect_left(times, t + offset - window)
+        b = bisect.bisect_right(times, t + offset + window)
+        if a == b:
+            continue
+        near = [frame[k][1] + shift for k in range(a, b)]
+        n += 1
+        if held:
+            ok += v in near
+        else:                            # it may turn between two frames
+            step = max([abs(q - p) for p, q in zip(near, near[1:])] + [1])
+            ok += min(near) - step <= v <= max(near) + step
+    return ok, n
+
+
+def median_difference(samples, frame, offset):
+    """The median of VCDS's counts less the frame's at the same moment
+    (between its two frames either side, no more than 0.1 s apart); None
+    with fewer than five such samples. For a cell that moves between two
+    frames: a scale's zero that is off shows here, where the samples one
+    by one still fall inside what the frame showed."""
+    times = [t for t, _ in frame]
+    diffs = []
+    for t, v in samples:
+        k = bisect.bisect_right(times, t + offset)
+        if 0 < k < len(frame) and times[k] - times[k - 1] <= 0.1:
+            (t0, v0), (t1, v1) = frame[k - 1], frame[k]
+            diffs.append(v - (v0 + (v1 - v0) * (t + offset - t0) / (t1 - t0)))
+    return statistics.median(diffs) if len(diffs) >= 5 else None
+
+
+def _share(pairs, offset):
+    """(the agreeing share of a log's fields at `offset`, the samples
+    compared); (0.0, 0) unless half of every field's samples have a frame
+    near."""
+    ok = n = 0
+    for samples, frame, held in pairs:
+        a, b = agreement(samples, frame, offset, held)
+        if b < len(samples) / 2:
+            return 0.0, 0
+        ok, n = ok + a, n + b
+    return (ok / n if n else 0.0), n
+
+
+def own_offset(pairs, span):
+    """(offset, agreeing share) at which a log's own values agree best
+    with the frame's, over a capture `span` seconds long; None with
+    nothing that moves to go by. `pairs`: [(VCDS's samples, the frame's
+    counts, held)] of its fields."""
+    pairs = [p for p in pairs
+             if p[1] and len({v for _, v in p[0]}) >= 3]
+    if not pairs:
+        return None
+    n_grid = int(span / GRID_S) + 2
+    j_hi = max(round(p[0][-1][0] / GRID_S) for p in pairs) + 1
+    pad = j_hi + 1                       # a log may overhang either end
+    fields = []
+    for samples, frame, _ in pairs:
+        times = [t for t, _ in frame]
+        lo = [1 << 30] * (n_grid + 2 * pad)
+        hi = [-(1 << 30)] * (n_grid + 2 * pad)
+        for i in range(n_grid):
+            a = bisect.bisect_left(times, i * GRID_S - WINDOW_S)
+            b = bisect.bisect_right(times, i * GRID_S + WINDOW_S)
+            if a < b:
+                near = [frame[k][1] for k in range(a, b)]
+                lo[i + pad], hi[i + pad] = min(near), max(near)
+        take = samples[::max(1, len(samples) // SEARCH_SAMPLES)]
+        fields.append((lo, hi, [round(t / GRID_S) + pad for t, _ in take],
+                       [v for _, v in take]))
+    scores = []
+    for o in range(-j_hi, n_grid):
+        score = 0
+        for lo, hi, js, vs in fields:
+            for j, v in zip(js, vs):
+                low, high = lo[j + o], hi[j + o]
+                if low <= v <= high:
+                    score += 1
+                elif low <= high:        # a frame there, and another value
+                    score -= 1
+        scores.append((score, o))
+    scores.sort(reverse=True)
+    tops = []
+    for score, o in scores:
+        if all(abs(o - q) * GRID_S >= 1.0 for q in tops):
+            tops.append(o)
+            if len(tops) == 5:
+                break
+    best = max((_share(pairs, o * GRID_S + k * 0.01), -abs(k), o * GRID_S + k * 0.01)
+               for o in tops for k in range(-10, 11))
+    (share, _), _, offset = best
+    # the middle of the stretch of offsets that agree as well: a sample
+    # agrees for as long as the window reaches its value
+    edge = {}
+    for way in (-1, 1):
+        k = 0
+        while k < 30 and _share(pairs, offset + way * (k + 1) * 0.01)[0] >= share - 0.01:
+            k += 1
+        edge[way] = offset + way * k * 0.01
+    offset = round((edge[-1] + edge[1]) / 2, 2)
+    share = _share(pairs, offset)[0]
+    elsewhere = max(_share(pairs, offset + d)[0] for d in ELSEWHERE_S)
+    if share - elsewhere < STANDS_OUT:
+        return None                      # as good anywhere: it tells nothing
+    return offset, share
+
+
+def refined(pairs, offset, reach):
+    """`offset` moved by up to `reach` seconds to where the log's fields
+    agree best; as it was when nothing in the log tells."""
+    steps = int(reach / 0.02)
+    best = max((_share(pairs, offset + k * 0.02), -abs(k), offset + k * 0.02)
+               for k in range(-steps, steps + 1))
+    return best[2]
+
+
+def set_logs(rows, bursts, logs, given=()):
+    """Each VCDS log set on the capture: [(path, its groups, the seconds
+    to add to its time or None, how)], `how` one of "given", "its own
+    values (N % agree)", "its header's clock", "engine speed", or why not."""
+    import cutscan
+    import weakcontext
+    span = max(rows[-1].t if rows else 0.0, bursts[-1][0] if bursts else 0.0)
+
+    def clock(path):
+        try:
+            return weakcontext.header_clock(path)
+        except (OSError, SystemExit):
+            return None
+
+    out, anchors = [], []
+    for k, path in enumerate(logs):
+        groups = cutscan.read_vcds(path)
+        pairs = [(vcds_counts(groups[g], f, to_v), frame_counts(rows, name, to_f), held)
+                 for (g, f), (name, _, to_v, to_f, held) in VCDS_CELLS.items()
+                 if g in groups]
+        pairs = [p for p in pairs if p[0] and p[1]]
+        entry = [path, groups, None, "nothing in it sets it on the capture", pairs]
+        if k < len(given) and given[k] is not None:
+            entry[2:4] = given[k], "given"
+        else:
+            found = own_offset(pairs, span)
+            if found and found[1] >= SET_BY_VALUES:
+                entry[2:4] = found[0], f"its own values ({100 * found[1]:.0f} % agree)"
+        if entry[2] is not None and clock(path) is not None:
+            anchors.append((clock(path), entry[2]))
+        out.append(entry)
+    for e in out:                        # a driving log: by engine speed
+        if e[2] is not None:
+            continue
+        rpm = sorted((t, float(cells[0])) for g in RPM_GROUPS
+                     for t, cells in e[1].get(g, ())
+                     if cells and cells[0].strip().isdigit())
+        if rpm and max(r for _, r in rpm) - min(r for _, r in rpm) >= 500:
+            try:
+                e[2:4] = (refined(e[4], cutscan.align(rpm, bursts[::5]), 1.0),
+                          "engine speed")
+            except SystemExit:
+                continue
+            if clock(e[0]) is not None:
+                anchors.append((clock(e[0]), e[2]))
+    for e in out:                        # the rest: by the laptop's clock
+        c = clock(e[0])
+        if e[2] is None and anchors and c is not None:
+            delta, off0 = min((((c - c0 + 43200) % 86400 - 43200, off0)
+                               for c0, off0 in anchors), key=lambda x: abs(x[0]))
+            e[2:4] = refined(e[4], off0 + delta, 2.0), "its header's clock"
+    return [tuple(e[:4]) for e in out]
+
+
+Compared = collections.namedtuple(
+    "Compared", "group field what n share wide chance shift median agrees")
+
+
+def against_vcds(rows, bursts, logs, given=()):
+    """[(path, offset, how, [Compared])]: for each field of a log that the
+    frame carries, the samples compared, the share that agrees, the share
+    within `WIDE_S`, what chance gives (the same samples elsewhere in the
+    log), the shift of the frame's counts that would make a held cell
+    agree (or None), a moving cell's median difference in counts, and the
+    verdict."""
+    out = []
+    for path, groups, offset, how in set_logs(rows, bursts, logs, given):
+        fields = []
+        for (g, f), (name, what, to_v, to_f, held) in VCDS_CELLS.items():
+            if g not in groups or offset is None:
+                continue
+            samples = vcds_counts(groups[g], f, to_v)
+            frame = frame_counts(rows, name, to_f)
+            ok, n = agreement(samples, frame, offset, held)
+            if not n:
+                continue
+            wide_ok, wide_n = agreement(samples, frame, offset, held, WIDE_S)
+            chance = [agreement(samples, frame, offset + d, held) for d in ELSEWHERE_S]
+            chance = [a / b for a, b in chance if b >= n / 2]
+            shift = median = None
+            if held:
+                if ok / n < AGREES:
+                    tried = max((agreement(samples, frame, offset, held, shift=d)[0],
+                                 -abs(d), d) for d in range(-8, 9) if d)
+                    if tried[0] / n >= AGREES:
+                        shift = tried[2]
+            else:
+                median = median_difference(samples, frame, offset)
+            agrees = ok / n >= AGREES and (median is None or abs(median) <= MEDIAN_COUNTS)
+            fields.append(Compared(g, f, what, n, ok / n, wide_ok / wide_n,
+                                   max(chance) if chance else None, shift,
+                                   median, agrees))
+        out.append((path, offset, how, fields))
+    return out
+
+
+def report_vcds(name, rows, bursts, logs, given=(), out=sys.stdout):
+    """Prints the frame against the logs; True when every field compared
+    agrees and every log could be set."""
+    if not rows:
+        report(name, rows, bursts, out)
+        return False
+    good = True
+    compared = 0
+    for path, offset, how, fields in against_vcds(rows, bursts, logs, given):
+        log = os.path.basename(path)
+        if offset is None:
+            print(f"{log}: NOT SET on the capture ({how}); give --offset", file=out)
+            good = False
+            continue
+        print(f"{log}: capture = VCDS {offset:+.2f} s, by {how}", file=out)
+        if not fields:
+            print("  no field of it is in the frame, or no frame beside it", file=out)
+        for c in fields:
+            compared += 1
+            line = (f"  {c.group}.{c.field}  {c.what:32s} {c.n:5d} samples  "
+                    f"{100 * c.share:5.1f} % agree  (elsewhere in the log "
+                    + ("-" if c.chance is None else f"{100 * c.chance:.0f} %") + ")  ")
+            if c.median is not None:
+                line += f"median {c.median:+.1f} counts  "
+            if c.agrees:
+                line += "agrees"
+            else:
+                good = False
+                line += f"DISAGREES ({100 * c.wide:.0f} % within {WIDE_S} s"
+                if c.shift is not None:
+                    line += f"; agrees with the frame's counts {c.shift:+d}"
+                line += ")"
+            print(line, file=out)
+    if not compared:
+        good = False
+    print(f"{name}: " + ("every field of VCDS's that the frame carries agrees"
+                         if good else "NOT every field agrees -- see above"),
+          file=out)
+    return good
+
+
 # --- reports --------------------------------------------------------------
 
 def _quantile(values, q):
@@ -444,7 +812,21 @@ def main(argv=None):
                     help="--dump: from this second of the capture")
     ap.add_argument("--to", dest="t1", type=float, metavar="S",
                     help="--dump: to this second")
+    ap.add_argument("--vcds", nargs="+", metavar="LOG", default=[],
+                    help="VCDS logs beside the capture (one FILE): the frame "
+                         "against their fields; exit 1 unless every one agrees")
+    ap.add_argument("--offset", nargs="+", type=float, metavar="S", default=[],
+                    help="--vcds: seconds to add to each LOG's time for the "
+                         "capture's, in their order; else each is set by its "
+                         "own values, its header's clock or engine speed")
     a = ap.parse_args(argv)
+    if a.vcds:
+        if len(a.files) != 1:
+            ap.error("--vcds reads one capture")
+        rows, bursts = read(a.files[0])
+        good = report_vcds(os.path.basename(a.files[0]), rows, bursts, a.vcds,
+                           a.offset, out=sys.stdout)
+        return 0 if good else 1
     found = False
     for path in a.files:
         rows, bursts = read(path)
