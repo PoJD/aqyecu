@@ -568,7 +568,7 @@ Written as worth doing only if those questions were still open after the
 timing belt; the belt is done (8/12), S19 is watched, H7 stands low in the
 ranking.
 
-### E9. Version 4.0: the converter reads the ECU's frame — a change
+### E9. Version 3.0 re-cut: the converter reads the ECU's frame — specified 18/12 night
 
 *New 18/12 night, at the owner's request: a proposal, built only at his
 word once `…-wot3-tel` is confirmed on the car (C1).* Where 0x6B0 holds
@@ -593,18 +593,37 @@ drive, by cylinder; 032.1 and 032.2 live and at the drive's end in the
 drive record — the reading `lambda-adaptation.md` now has only from VCDS
 (*reasoned*: about 2–2.5 KB with the frames' assembly). **IdleHealth
 stays as it is** (E2's *Declined*). The frames' layouts, the TRI and the
-EEPROM record change together: version 4.0, and the first power-up finds
+EEPROM record change together: **still version 3.0** (the owner, 18/12 night: the 3.0 cut that day went neither into the car nor into the MFD), and the first power-up finds
 no previous drive, as at 3.0. **The TRI's sensors are laid out anew,
 in a logical order** (the owner, 18/12 night: he redraws the display's
 pages himself in any case); the frames' layouts are free to follow.
 **0x603 and VddConv stay** (the owner, 18/12 night: he still reads
 them).
 
-**Open for the owner**: 0x605's Cyl1–Cyl4 kept as the stroke share
+**Was open for the owner**: 0x605's Cyl1–Cyl4 kept as the stroke share
 (the investigation's figure, continuous with 88 captures) named by the
 ECU, or replaced by the ECU's roughness 202 by cylinder (about −4 KB
 more and the dearest work off every 0x280 frame, but another quantity).
-**The owner leans to 202** (18/12 night). *Measured* the same night, the
+**Decided: the ECU's roughness 202 by cylinder** (*the owner*, 18/12 night: the comparison with the drives before is given up on the display, new correlations are built from this change on); the stroke share's code (`cyl_track` and all it calls) leaves the converter. **The owner's answers of the
+same night**: the roughness is read at every engine speed, standing or
+driving, so it can be watched at any time; 0x605 as today, each
+cylinder the mean of its 202 over the last second, sent every second
+with no longer window and no delay; the summaries (CylWeak, the drive's
+Weak and WeakCyl) at idle only, **each cylinder by its own mean** (E3,
+which this settles); **the ECU's scale** — the word / 256, units of the
+misfire threshold (4–5 at a warm idle), shown with two decimals
+(whether VCDS's steps of 1.8 are that scale times 1.8 is read off the
+first capture by `ecuframe.py --vcds`); misfires by cylinder a minute
+at idle and the drive's sum whenever detection counts; the retard's
+largest of a pull and of the drive with its cylinder, and the drive's
+knocks; **the lambda figures at 10 a second like 0x600** — a frame of
+their own every 100 ms: the controller (033.1) as a mean of its 100 ms,
+the two probes, 032.1 and 032.2 — 032's two also at the drive's end in
+the drive record. *Reasoned*: a second holds about six evaluations at
+800 rpm, and a single one scatters about 0.9 of a unit (half VCDS's
+1.7 if its 1.8 is the factor), so a one-second figure wanders by about
+±0.4 while the four stood within about 1 of each other at `86` and
+`87`; the drive's means sort them. *Measured* the same night, the
 mean of each field of the three 202 logs against the stroke share of
 the same stop (`85`'s `image-wheel`, `86`'s first stop, `87`'s
 five-minute stop; a higher roughness a weaker cylinder): r −0.99 on
@@ -616,8 +635,7 @@ cylinders that close; the frame carries the whole word and nearly every
 evaluation (*reasoned*). The first capture with 0x6B0 sets the frame's
 means against `cylscan.py` stop by stop before the layout is fixed.
 The investigation keeps its stroke share from the captures either way.
-**A specification is written once everything here is settled**, before
-anything is built (the owner, 18/12 night).
+**The specification is canfuel's [`docs/firmware/spec-3.0.md`](https://github.com/PoJD/canfuel/blob/main/docs/firmware/spec-3.0.md)** (18/12 night): the frames, the rules, the questions still open and the captured drive that answers them; nothing built before his word.
 
 **The fast arithmetic as a reserve** (canfuel's `optimisation.md` §4,
 §5): plain `/` and `*` free 1,230 bytes (*measured*: 830 the division,
