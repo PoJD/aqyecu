@@ -604,7 +604,26 @@ them).
 (the investigation's figure, continuous with 88 captures) named by the
 ECU, or replaced by the ECU's roughness 202 by cylinder (about −4 KB
 more and the dearest work off every 0x280 frame, but another quantity).
-**Decided: the ECU's roughness 202 by cylinder** (*the owner*, 18/12 night: the comparison with the drives before is given up on the display, new correlations are built from this change on); the stroke share's code (`cyl_track` and all it calls) leaves the converter. *Measured* the same night, the
+**Decided: the ECU's roughness 202 by cylinder** (*the owner*, 18/12 night: the comparison with the drives before is given up on the display, new correlations are built from this change on); the stroke share's code (`cyl_track` and all it calls) leaves the converter. **The owner's answers of the
+same night**: the roughness is read at every engine speed, standing or
+driving, so it can be watched at any time; 0x605 as today, each
+cylinder the mean of its 202 over the last second, sent every second
+with no longer window and no delay; the summaries (CylWeak, the drive's
+Weak and WeakCyl) at idle only, **each cylinder by its own mean** (E3,
+which this settles); **the ECU's scale** — the word / 256, units of the
+misfire threshold (4–5 at a warm idle), shown with two decimals
+(whether VCDS's steps of 1.8 are that scale times 1.8 is read off the
+first capture by `ecuframe.py --vcds`); misfires by cylinder a minute
+at idle and the drive's sum whenever detection counts; the retard's
+largest of a pull and of the drive with its cylinder, and the drive's
+knocks; **the lambda figures at 10 a second like 0x600** — a frame of
+their own every 100 ms: the controller (033.1) as a mean of its 100 ms,
+the two probes, 032.1 and 032.2 — 032's two also at the drive's end in
+the drive record. *Reasoned*: a second holds about six evaluations at
+800 rpm, and a single one scatters about 0.9 of a unit (half VCDS's
+1.7 if its 1.8 is the factor), so a one-second figure wanders by about
+±0.4 while the four stood within about 1 of each other at `86` and
+`87`; the drive's means sort them. *Measured* the same night, the
 mean of each field of the three 202 logs against the stroke share of
 the same stop (`85`'s `image-wheel`, `86`'s first stop, `87`'s
 five-minute stop; a higher roughness a weaker cylinder): r −0.99 on
