@@ -116,9 +116,12 @@ can reach; a richer bias at the idle is dropped** (*the owner*, 18/12
 night: the gain next to nothing). 032 −4.7 /
 +6.3 cold, −3.1 / +5.5 warm. **The drive home after it on the MFD**,
 the first on the converter's version 2.1 (the cylinders named by the
-camshaft's mark): `DrvHealth` 45, 3.7 a minute, 3 −4.5 % over 9.9
-minutes of idle, the cylinders' page 3 weakest and 4 strongest, as the
-capture names them (`display.csv`). **The ranking unchanged.**
+camshaft's mark): `DrvHealth` 45, 4.1 a minute, 3 −4.5 % over 9.9
+minutes of idle (its final figures), the cylinders' page 3 weakest and
+4 strongest, as the capture names them (`display.csv`); **18/12
+morning, to work on the MFD**: `DrvHealth` 51, 7.4 a minute, the
+weakest −3.5 % over 3.0 minutes of idle — too short for `compare`. **The
+ranking unchanged.**
 
 **Before it — `wot3` read** (`87`, the drive home 17/12 evening, VCDS
 020 003 006; a five-minute stop with 202): **at full throttle
@@ -201,8 +204,11 @@ name again. **014's standing rises by cylinder are quoted frozen at the
 last capture on the factory fuel mask** (18/12, *the owner*: from `76`
 the fuel factor feeds 3 and masks its fault): **the 30 days to 14/12
 (`52`–`75`): 3 85, 4 10, 1 4, 2 1 %** of 20,856. **The converter** names 0x605's cylinders the same way and
-shows them at every idling stroke, crawling included (canfuel, not yet
-flashed).
+shows them at every idling stroke, crawling included (canfuel's
+version 2.1, on the car since 18/12): named at a standing stop, often
+not in a crawl that follows driving over 2,400 rpm — the name is
+learnt again from nothing, about ten seconds of idle (canfuel's
+[`frames.md`](https://github.com/PoJD/canfuel/blob/main/docs/firmware/frames.md), 0x605).
 
 **Closed**, in `refuted.md` §D: **S12 the drive's unevenness** (17/12
 evening, at his word: since the throttle model's fit it no longer

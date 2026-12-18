@@ -4077,3 +4077,24 @@ next to nothing (`refuted.md` C39).
 Read in `open.md` S1, S3, S4, S29; `plan.md` Part 2, *The spark at the
 top* (*`wot3b` read*), *Misfire detection's load gate*; `refuted.md` C39 (the richer bias,
 dropped the same night).
+
+## 18 December 2026, morning — two drives on the MFD, version 2.1 in a crawl
+
+- **Tests:** two drives on the MFD (home to a hobby market, then about
+  ten minutes on to work), the cylinders' page photographed in crawls
+  and at the end; nothing on the car changed.
+- **Changes after:**
+  - *measured:* the drive to work `DrvHealth` 51, 7.4 a minute, the
+    weakest −3.5 % over 3.0 minutes of idle; the first drive stored no
+    record (too little warm idle); the drive home of 02:52 final at
+    45 / 4.1 / −4.5 (`display.csv`). In a crawl `CylNamed` often 0 and
+    young figures to −13 / +21 %; at the stops named, as before.
+  - *felt:* nothing new reported.
+
+The crawl is the converter's, not the engine's: the name is lost
+whenever the engine passes 2,400 rpm and is learnt again in about ten
+seconds of idle, and a figure made just after rests on sixteen strokes
+a cylinder (canfuel's
+[`frames.md`](https://github.com/PoJD/canfuel/blob/main/docs/firmware/frames.md),
+0x605). 0x603 latched `UNHEALTHY` once in the first drive (the error
+counters at 0 when read); its moment is not known.
