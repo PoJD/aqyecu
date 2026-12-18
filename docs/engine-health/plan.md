@@ -26,7 +26,10 @@ canfuel's [`fc201d5:docs/engine-health/plan.md`](https://github.com/PoJD/canfuel
    003 020** throughout: the pulls, **the warm stop of 25 minutes**,
    the engine left idling and nothing touched from the stop's first
    minute to its end. No injector is unplugged; no 202.
-2. **020 with the pulls once more on the first captured drive at
+2. **When the 25 minutes are over, the engine still idling: VCDS 033
+   036 037 for three minutes** as measuring blocks — never 037 under
+   basic settings — before 032 and 055.
+3. **020 with the pulls once more on the first captured drive at
    about 20 °C outside or over.**
 
 ## Between the sessions — the image in the ECU
@@ -718,8 +721,22 @@ lopsided swing: against what 6 / 20 was built for (`open.md` S1, *The
 swing measured*), and with more carbon monoxide at the idle for the
 converter (*general*). The factory's own largest cell is +9.
 
-**How it would be read, if ever** (nothing here is a step; Part 1 has
-none): **036.1 and 037.3 at a warm stop, read-only** — 037.3 is the
+**The reading of what the rear loop asks today** (*the owner*, 18/12:
+added to Part 1, *Next*, item 2): **033, 036 and 037 for three minutes
+at the end of the warm stop**, as measuring blocks — 037 is a basic
+setting block in the label, and under basic settings it runs its test;
+read as a measuring block it only shows its fields. After the 25
+minutes, so the stop's own log (014 003 020) and its figures are whole.
+**Read on**: 037.3, the integrator's count and whether it stands still
+through the three minutes (the code says it does at the idle); 036.1's
+share of the time under and over 0.63 V; 033.1's mean beside them. **No
+`--expect`**: it changes nothing on the car and predicts no figure of
+`changecheck.py`; it says what the idle's count is before anyone
+thinks of editing the map. Not asked again once read, unless the map
+is ever edited.
+
+**How an edit would be read, if ever** (no step for it; no image is
+proposed): **036.1 and 037.3 at a warm stop, read-only** — 037.3 is the
 rear loop's integrator itself (`C86D`), 036.1 the probe it steers by; a
 rear probe that sits over 0.63 V through the stop is a mean gone rich,
 one that keeps falling to 0.1–0.2 V is not. They give the direction,

@@ -440,7 +440,10 @@ injectors', H23 the ECU's throttle model against the new throttle body.
 VCDS **014 003 020** throughout: the pulls, **the warm stop of 25
 minutes** (`87`'s was five), the engine left idling and nothing touched
 from the stop's first minute to its end; **no 202, no injector
-unplugged** — the camshaft's mark names the cylinders (18/12). **020 with the pulls once more on the first captured
+unplugged** — the camshaft's mark names the cylinders (18/12). **When
+the 25 minutes are over, 033 036 037 for three minutes** as measuring
+blocks: what the rear loop asks at the idle (`plan.md` Part 2, *A
+richer mean through the bias map*). **020 with the pulls once more on the first captured
 drive at about 20 °C outside or over** — no step is added before two
 such drives. Between sessions the MFD back in, its pages photographed
 after each drive; the fault memory read at each VCDS session, **any
