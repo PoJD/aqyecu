@@ -5456,8 +5456,9 @@ slightly; put back the same day (`refuted.md` D9).
 
 - **The display after every drive with the MFD in**: each of its three
   pages photographed into its own album, the summary page above all
-  (*the owner*, 25/11 and 29/11); read in every cloud session
-  (`tools/displaylog.py`).
+  (*the owner*, 25/11 and 29/11; from the converter's version 3.0 it
+  carries DrvRetard and DrvKnocks too, *the owner*, 18/12); read in
+  every cloud session (`tools/displaylog.py`).
 - **`IdleHealth` and `Misfires` only in the everyday state** (blower 1,
   one seat heater on 2, the lights on; *the owner*, 8/11), at warm stops
   that come anyway (oil 95–100 °C, neutral, no throttle), with the oil

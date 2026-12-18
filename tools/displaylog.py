@@ -23,7 +23,8 @@ display's own minimum and maximum, not read.
 ``add --time T --drv-health H --drv-misf M --drv-weak W --drv-min N [...]``
     One drive's row into `DATA`, read off the photographs by the session;
     a figure that does not read is left out, never guessed. Replaces a row
-    of the same time.
+    of the same time. From the converter's 3.0 also `--drv-retard`,
+    `--drv-knocks`, `--prv-knocks` (the knock control through the pulls).
 ``compare [--at YYYY-MM-DD[THH:MM]]``
     Drives before the moment against drives after it (by default the last
     change of docs/engine-health/captures.csv): the median of each figure,
@@ -53,7 +54,12 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(HERE, "..", "docs", "engine-health", "display.csv")
 CAPTURES = os.path.join(HERE, "..", "docs", "engine-health", "captures.csv")
 FIELDS = ("time", "drv_min", "drv_health", "drv_misf", "drv_weak", "weak_cyl",
-          "prv_health", "prv_misf", "prv_weak", "note")
+          "prv_health", "prv_misf", "prv_weak", "drv_retard", "drv_knocks",
+          "prv_knocks", "note")
+#: From the converter's version 3.0 (18/12/2026) the summary page also
+#: shows DrvRetard (the drive's largest knock retard through a pull, in
+#: bits; 15 = no pull read), DrvKnocks and PrvKnocks (255 = not known):
+#: written as read, never compared here -- they follow how hard he drove.
 #: The figures compared: (key, label, better: -1 lower, +1 higher).
 FIGURES = (("drv_health", "DrvHealth", -1), ("drv_misf", "DrvMisf", -1),
            ("drv_weak", "DrvWeak, the weakest cylinder %", 1))
