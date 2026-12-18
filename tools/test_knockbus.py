@@ -4,6 +4,7 @@ import fixturecache  # noqa: F401  (first: it memoises canlog.parse_file)
 import os
 import unittest
 
+import idledips
 import knockbus
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -132,6 +133,82 @@ class Against020(unittest.TestCase):
         pull, largest, rises = next(g for g in got if 1410 < g[0].t0 < 1420)
         self.assertEqual((largest, rises), (4.5, 5))
         self.assertEqual((pull.spikes, pull.knocks), (3, 0))
+
+
+class TheConverter(unittest.TestCase):
+    """canfuel's firmware keeps this rule from version 3.0: 0x605 b6 and
+    Knocks on 0x606 (its docs/firmware/frames.md, *The knock control's
+    retard through a pull*). `idledips.KnockTrack` is the oracle its C is
+    held against, frame for frame; here that oracle is held against
+    `scan()`, so the tool that reads a drive beside 020 and the figure on
+    the display cannot drift apart."""
+
+    @staticmethod
+    def converter(rows):
+        k = idledips.KnockTrack()
+        for _, _, throttle, b1, b4 in rows:
+            k.frame(throttle, b1, b4)
+        return k
+
+    def same(self, rows):
+        """(DrvRetard, PullRetard, Knocks) by the converter, each checked
+        against `scan()` with no pull left out."""
+        pulls, events = knockbus.scan(rows, shortest=0)
+        k = self.converter(rows)
+        if not pulls:
+            return k.drv_bits, k.pull_bits, k.knocks
+        top = idledips.KNOCK_NIBBLE_MAX
+        self.assertEqual(k.knocks, min(len(events), idledips.KNOCK_COUNT_MAX))
+        self.assertEqual(k.knocks, sum(p.knocks for p in pulls))
+        self.assertEqual(k.drv_bits, min(max(p.retard for p in pulls), top))
+        self.assertEqual(k.pull_bits, min(pulls[-1].retard, top))
+        return k.drv_bits, k.pull_bits, k.knocks
+
+    def test_the_constants_are_one_rule(self):
+        self.assertEqual(
+            (idledips.KNOCK_PULL_THROTTLE, idledips.KNOCK_HOLD_FRAMES,
+             -idledips.KNOCK_D_BIAS,
+             idledips.KNOCK_D_SPAN - idledips.KNOCK_D_BIAS,
+             idledips.KNOCK_SPIKE, idledips.KNOCK_GAIN, idledips.KNOCK_CEIL,
+             idledips.KNOCK_PRESENT, idledips.KNOCK_STEP),
+            (knockbus.PULL_THROTTLE, knockbus.HOLD_FRAMES, knockbus.D_MIN,
+             knockbus.D_MAX, knockbus.SPIKE, knockbus.GAIN, knockbus.CEIL,
+             knockbus.PRESENT, knockbus.STEP))
+
+    def test_a_knock_a_second_one_and_a_clean_pull_after(self):
+        hold = [0] * 300
+        d = hold + one_cylinder(3, 300) + one_cylinder(6, 300)
+        rows = frames(d) + frames([0] * 50, throttle=40, t0=10.0)
+        self.assertEqual(self.same(rows), (6, 6, 2))
+        rows += frames(hold, t0=11.0)
+        self.assertEqual(self.same(rows), (6, 0, 2))
+
+    def test_the_display_stops_at_fourteen_bits(self):
+        """`54` at 2,881 s: one cylinder at 22 bits about 5,000 rpm on the
+        original calibration. `scan()` keeps the size, the nibble cannot."""
+        rows = frames([0] * 300 + one_cylinder(22, 300))
+        pulls, _ = knockbus.scan(rows)
+        self.assertEqual(pulls[0].retard, 22)
+        self.assertEqual(self.same(rows), (14, 14, 1))
+
+    def test_no_pull_is_not_known_and_a_clean_one_is_zero(self):
+        unknown = idledips.KNOCK_UNKNOWN
+        short = frames([0] * knockbus.HOLD_FRAMES + one_cylinder(5, 99))
+        lifted = frames([0] * 99, throttle=40)
+        self.assertEqual(self.same(lifted), (unknown, unknown, unknown))
+        self.assertEqual(self.same(frames([0] * 400)), (0, 0, 0))
+        # A pull too short for the report is still a pull on the display.
+        self.assertEqual(knockbus.scan(short)[0], [])
+        self.assertEqual(self.same(short), (5, 5, 1))
+
+    def test_the_captures_read_the_same_through_both(self):
+        for capture, drive, last, knocks in (
+                ("55_8ad_harness_drive_z1.txt", 4, 0, 17),
+                ("86_gate_z1.txt", 6, 3, 14),
+                ("88_wot3b_z1.txt", 5, 4, 6)):
+            with self.subTest(capture):
+                rows = knockbus.read(os.path.join(FIX, capture))
+                self.assertEqual(self.same(rows), (drive, last, knocks))
 
 
 if __name__ == "__main__":

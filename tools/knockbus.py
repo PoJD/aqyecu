@@ -36,7 +36,7 @@ rev limiter and a gear change put 40 and more on it) --
   difference every cylinder shares (the map's own spark against the
   ECU's reference at some engine speeds, a rounding between the two bytes
   that comes in runs) is on neighbouring frames alike and is no spike;
-* a **leaky count** of them, as the converter could keep it: `GAIN` up at
+* a **leaky count** of them, as the converter keeps it: `GAIN` up at
   a spike, one down at every frame, never over `CEIL`. A single retarded
   cylinder spikes on 15-25 % of the frames and the count climbs; the stray
   spikes of a rounding run (under 5 %) leak away. **A retard is present**
@@ -66,6 +66,16 @@ apart).
 What it cannot say: which cylinder (no byte names one, and at these
 speeds the camshaft's mark does not reach); degrees, other than by the
 rule of thumb above; anything outside a pull.
+
+**The converter keeps this rule from its firmware 3.0** (18/12/2026;
+canfuel's docs/firmware/frames.md, *The knock control's retard through a
+pull*): the largest spike of the last pull and of the drive on 0x605
+(`PullRetard`, `DrvRetard`, in bits, 14 at most), the drive's knocks on
+0x606 and the previous drive's on 0x607 (`DrvKnocks`, `PrvKnocks`) --
+every event of `scan()`, the short pulls' included. canfuel's
+`idledips.KnockTrack` is the oracle its C is held against;
+test_knockbus.py holds that oracle against `scan()` on this corpus, so a
+constant changed here is changed there, and in canfuel's src/config.h.
 
     python tools/knockbus.py FILE...                 every pull: the retard, the knocks
     python tools/knockbus.py FILE --vcds LOG...      the same beside 020, pull by pull
@@ -145,9 +155,11 @@ class Pull:
                 self.spikes, self.retard, self.knocks)
 
 
-def scan(rows):
-    """(pulls, events) over `read()`'s rows, one pass, in the shape the
-    converter could run: events = [(t, rpm, 'onset' or 'step', bits)]."""
+def scan(rows, shortest=PULL_MIN_FRAMES):
+    """(pulls, events) over `read()`'s rows, one pass, as the converter
+    runs it: events = [(t, rpm, 'onset' or 'step', bits)]. A pull with
+    fewer than `shortest` frames read is left out of the pulls; its knocks
+    stay among the events, as they do in the converter's count."""
     pulls, events = [], []
     held = count = held_bits = n_hist = 0
     d1 = d2 = 0
@@ -192,7 +204,7 @@ def scan(rows):
             count -= 1
             if not count:
                 held_bits = 0
-    return [p for p in pulls if p.frames >= PULL_MIN_FRAMES], events
+    return [p for p in pulls if p.frames >= shortest], events
 
 
 # --- against 020 --------------------------------------------------------------
