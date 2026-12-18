@@ -75,6 +75,24 @@ which most samples agree, searched over the whole capture), else by its
 header's clock against a log that was, else by engine speed
 (`cutscan.align`: a driving log), or by `--offset`.
 
+**Against what the bus said before it** (`--bus`): the two readings the
+project made without the frame, held to it. *The names*: every standing
+idle `cylscan.py` reads, its cylinders named by the camshaft's mark,
+against the ECU's own -- the cylinder its roughness words call the
+roughest against the one the mark's deviation calls the weakest, and
+the ECU's cylinder counter, frame by frame, against the cylinder the
+mark gives the stroke under way (a constant step between the two, in
+the firing order, is the counter's lag behind the stroke `cylscan.py`
+dates; the same step in every run and every capture holds the mark to
+the ECU stroke by stroke). *The pulls*: every pull `knockbus.py` finds,
+its retard from b4 - b1 in bits (about degCA), against the frame's four
+retards in degCA and the cylinder that carries the largest -- the name
+the bus alone never had. The roughest and the weakest are printed side
+by side and decide nothing: at a standing idle the ECU's roughness hardly
+tells the four apart (202 on 17/12: 1 -0.6, 2 -1.7, 3 -0.7, 4 -0.6). The
+counter decides: exit 1 when its step is not one step in a named run, or
+not the same in every run.
+
 What it cannot say: anything the adapter lost; an evaluation between two
 frames of a page; the threshold a roughness was compared with (the map's
 value is not in the frame).
@@ -83,6 +101,8 @@ value is not in the frame).
     python tools/ecuframe.py --minutes FILE...   minute by minute
     python tools/ecuframe.py --dump FILE [--page N] [--from S] [--to S]
                                                  the frames themselves, decoded
+    python tools/ecuframe.py --bus FILE...       against the mark's names and
+                                                 knockbus.py's pulls
     python tools/ecuframe.py FILE --vcds LOG... [--offset S...]
                                                  the frame against VCDS, field by field;
                                                  exit 1 unless every field agrees
@@ -640,6 +660,148 @@ def report_vcds(name, rows, bursts, logs, given=(), out=sys.stdout):
     return good
 
 
+# --- against the readings without the frame -------------------------------
+
+#: The ECU's cylinder counter -> the cylinder it names: the knock
+#: control's slot is (counter - 2) mod 4, slots 0-3 cylinders 1, 3, 4, 2
+#: (`ecu/README.md`, *Knock control*).
+COUNTER_CYL = {c: (1, 3, 4, 2)[(c - 2) % 4] for c in range(4)}
+FIRING = (1, 3, 4, 2)
+#: `--bus`: a standing idle this long and more is read; the counter's
+#: step holds when this share of a run's frames take it.
+BUS_RUN_S = 60.0
+STEP_HOLDS = 0.9
+
+
+def _mean(xs):
+    return sum(xs) / len(xs) if xs else None
+
+
+def names_against(runs, rows, deviation):
+    """[dict] for each standing idle of `BUS_RUN_S` and more: t0, t1,
+    named (the mark stands clear), dev (the mark's deviation by cylinder,
+    or None), rough (the ECU's mean roughness by cylinder over the run),
+    weakest and roughest, step (the firing-order step from the ECU's
+    counter's cylinder to the mark's, the most frequent) and its share."""
+    ev, _ = evaluations(rows)
+    out = []
+    for run in runs:
+        t0, t1 = run.T[1], run.T[-1]
+        if t1 - t0 < BUS_RUN_S:
+            continue
+        rough = {c: _mean([v for t, v in ev[c] if t0 <= t <= t1]) for c in CYLINDERS}
+        dev = deviation(run) if run.named else None
+        steps = collections.Counter()
+        if run.named:
+            for r in rows:
+                if r.page != 0 or not t0 <= r.t <= t1:
+                    continue
+                i = bisect.bisect_right(run.T, r.t) - 1
+                if i < 1:
+                    continue
+                ecu = COUNTER_CYL[r.fields["cyl"]]
+                steps[(FIRING.index(run.cyl(i)) - FIRING.index(ecu)) % 4] += 1
+        step, share = None, None
+        if steps:
+            step, k = steps.most_common(1)[0]
+            share = k / sum(steps.values())
+        have = all(v is not None for v in rough.values())
+        out.append(dict(
+            t0=t0, t1=t1, named=run.named, dev=dev,
+            rough=rough if have else None,
+            weakest=min(dev, key=dev.get) if dev else None,
+            roughest=max(rough, key=rough.get) if have else None,
+            step=step, share=share))
+    return out
+
+
+def pulls_against(pulls, rows):
+    """[(pull, {cylinder: the largest retard degCA}, knocks by cylinder)]
+    for `knockbus.scan()`'s pulls, from the frame over the same seconds."""
+    ret = retards(rows)
+    out = []
+    for p in pulls:
+        top, knocks = {}, {}
+        for c in CYLINDERS:
+            samples, rises_ = ret[c]
+            top[c] = max([v for t, v in samples if p.t0 - 0.1 <= t <= p.t1 + 0.1],
+                         default=None)
+            knocks[c] = sum(1 for t, _ in rises_ if p.t0 - 0.1 <= t <= p.t1 + 0.1)
+        out.append((p, top, knocks))
+    return out
+
+
+def report_bus(path, out=sys.stdout):
+    """Prints the frame against the mark's names and knockbus's pulls;
+    False when the counter's step is not one step in a named run or
+    differs between runs, or the capture has no frame."""
+    import cylscan
+    import knockbus
+    frames = canlog.parse_file(path)
+    rows, bursts = read(path, frames)
+    name = os.path.basename(path)
+    if not rows:
+        report(name, rows, bursts, out)
+        return False
+    good = True
+    data = cylscan.read(path, frames)
+    named = names_against(cylscan.idle_runs(data), rows, cylscan.deviation)
+    print(f"{name}: the names -- the camshaft's mark (cylscan.py) against the "
+          f"ECU's own", file=out)
+    if not named:
+        print(f"  no standing idle of {BUS_RUN_S:.0f} s", file=out)
+    steps = set()
+    for n in named:
+        line = f"  {n['t0']:7.0f} s {n['t1'] - n['t0']:5.0f} s  "
+        if n["rough"]:
+            line += "ECU roughness " + "  ".join(
+                f"{c} {n['rough'][c]:+.2f}" for c in FIRING)
+            line += f"  roughest {n['roughest']}"
+        else:
+            line += "ECU roughness: a cylinder unread"
+        if not n["named"]:
+            print(line + "  | the mark names nothing here", file=out)
+            continue
+        if n["dev"]:
+            line += (f"  | mark " + "  ".join(f"{c} {n['dev'][c]:+.1f}" for c in FIRING)
+                     + f"  weakest {n['weakest']}")
+            if n["roughest"] is not None:
+                line += "  same" if n["weakest"] == n["roughest"] else "  differ"
+        if n["step"] is not None:
+            line += (f"  | counter's step {n['step']} ({100 * n['share']:.0f} %)")
+            if n["share"] < STEP_HOLDS:
+                line += " NOT ONE STEP"
+                good = False
+            steps.add(n["step"])
+        print(line, file=out)
+    if len(steps) > 1:
+        print(f"  the counter's step differs between runs: {sorted(steps)}", file=out)
+        good = False
+    pulls, _ = knockbus.scan(knockbus.read(path, frames))
+    print(f"{name}: the pulls -- knockbus.py's b4 - b1 against the frame's "
+          f"retards (degCA)", file=out)
+    if not pulls:
+        print("  no pull", file=out)
+    for p, top, knocks in pulls_against(pulls, rows):
+        shown = {c: v for c, v in top.items() if v is not None}
+        line = (f"  {p.t0:7.1f}-{p.t1:7.1f} s  to {p.top:4.0f} rpm  bus {p.retard:2d} "
+                f"bits {p.knocks} knocks  | frame ")
+        if shown:
+            line += "  ".join(f"{c} {shown[c]:4.1f}" for c in FIRING if c in shown)
+            worst = max(shown, key=shown.get)
+            line += (f"  largest on {worst}" if shown[worst] else "  none")
+            line += "  knocks " + " ".join(f"{c}:{knocks[c]}" for c in FIRING)
+        else:
+            line += "no frame of page 2"
+        print(line, file=out)
+    print(f"{name}: " + ("the mark holds to the ECU's counter, one step in every run"
+                         if good and steps else
+                         "no named run to hold the mark to" if good else
+                         "the mark does NOT hold to the ECU's counter -- see above"),
+          file=out)
+    return good
+
+
 # --- reports --------------------------------------------------------------
 
 def _quantile(values, q):
@@ -819,7 +981,16 @@ def main(argv=None):
                     help="--vcds: seconds to add to each LOG's time for the "
                          "capture's, in their order; else each is set by its "
                          "own values, its header's clock or engine speed")
+    ap.add_argument("--bus", action="store_true",
+                    help="against the camshaft's mark (cylscan.py) and "
+                         "knockbus.py's pulls; exit 1 unless the ECU's counter "
+                         "takes one step from the mark's names in every run")
     a = ap.parse_args(argv)
+    if a.bus:
+        good = True
+        for path in a.files:
+            good &= report_bus(path, out=sys.stdout)
+        return 0 if good else 1
     if a.vcds:
         if len(a.files) != 1:
             ap.error("--vcds reads one capture")

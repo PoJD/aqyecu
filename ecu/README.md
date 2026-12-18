@@ -1765,7 +1765,12 @@ ORIGINAL` prints the listing above and runs every check below again):
   on the capture by its own values where they move, by its header's
   clock or engine speed where they do not; a cell that holds must be
   among the frame's values at VCDS's sample, one that moves within
-  their range, and the exit is 1 unless every field agrees. Its tests
+  their range, and the exit is 1 unless every field agrees. **`--bus`
+  holds the readings made without the frame to it**: the camshaft's
+  mark (`cylscan.py`) against the ECU's cylinder counter in every
+  standing idle — one step between them, the same in every run, holds
+  the mark stroke by stroke — and `knockbus.py`'s pulls beside the four
+  retards, the cylinder named. Its tests
   make their frames with `m59tel.encode()`, which `test_m59tel.py`
   holds against the patch's own bytes on every page. **No capture
   holds the frame until the write**, and the reader's windows are the

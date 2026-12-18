@@ -526,3 +526,84 @@ class AgainstVcds(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class _Run:
+    """What `names_against()` asks of a `cylscan.Run`: stroke times, the
+    mark's verdict and a name for each stroke (cylinder 1 at stroke 0)."""
+
+    def __init__(self, t0, strokes, period=0.0375, named=True, first=1):
+        self.T = [t0 + i * period for i in range(strokes)]
+        self.named = named
+        self.first = ecuframe.FIRING.index(first)
+
+    def cyl(self, i):
+        return ecuframe.FIRING[(self.first + i) % 4]
+
+
+def counted(n, run, lag=0, rough=None):
+    """Frames whose counter names the stroke under way in `run` `lag`
+    firing steps behind; each roughness word as `rough` gives it."""
+    rough = rough or {}
+
+    def cells(k):
+        t = 0.005 + 0.01 * k
+        i = max(0, int((t - run.T[0]) / (run.T[1] - run.T[0])))
+        cyl = ecuframe.FIRING[(ecuframe.FIRING.index(run.cyl(i)) - lag) % 4]
+        counter = next(c for c, y in ecuframe.COUNTER_CYL.items() if y == cyl)
+        out = {"cyl": counter, "batch": (k // 4) % 8}
+        out.update({f"rough{c}": v for c, v in rough.items()})
+        return out
+    return rows_of(capture(n, cells))[0]
+
+
+class AgainstTheBus(unittest.TestCase):
+    DEV = staticmethod(lambda run: {1: 0.5, 2: 1.0, 3: -2.0, 4: 0.5})
+
+    def test_the_counter_names_the_cylinder_of_its_knock_slot(self):
+        self.assertEqual(ecuframe.COUNTER_CYL, {2: 1, 3: 3, 0: 4, 1: 2})
+
+    def test_a_counter_one_stroke_behind_the_mark_is_a_step_of_one_everywhere(self):
+        run = _Run(0.0, 2000)
+        rows = counted(7000, run, lag=1, rough={1: -300, 2: -100, 3: 400, 4: 0})
+        (n,) = ecuframe.names_against([run], rows, self.DEV)
+        self.assertEqual(n["step"], 1)
+        self.assertGreater(n["share"], 0.99)  # a frame on a stroke's edge
+        self.assertEqual((n["weakest"], n["roughest"]), (3, 3))
+
+    def test_a_mark_that_slips_is_no_one_step(self):
+        run = _Run(0.0, 2000)
+        rows = counted(7000, run)
+        run.first = 2                    # the mark names another stroke halfway
+        late = _Run(0.0, 2000)
+        rows2 = [r for r in rows if r.t < 35] + [
+            r for r in counted(7000, late, lag=2) if r.t >= 35]
+        (n,) = ecuframe.names_against([run], rows2, self.DEV)
+        self.assertLess(n["share"], ecuframe.STEP_HOLDS)
+
+    def test_an_unnamed_run_has_no_step_and_no_mark(self):
+        run = _Run(0.0, 2000, named=False)
+        (n,) = ecuframe.names_against([run], counted(7000, run), self.DEV)
+        self.assertEqual((n["step"], n["dev"], n["weakest"]), (None, None, None))
+
+    def test_a_short_idle_is_not_read(self):
+        run = _Run(0.0, 1000)            # 37 s
+        self.assertEqual(ecuframe.names_against([run], counted(4000, run), self.DEV), [])
+
+    def test_a_pulls_retard_is_named_by_the_frame(self):
+        class Pull:
+            t0, t1 = 2.0, 4.0
+        rows = rows_of(capture(800, lambda k: {"retard4": 6 if 250 <= k < 300 else 0,
+                                               "retard1": 1}))[0]
+        ((_, top, knocks),) = ecuframe.pulls_against([Pull()], rows)
+        self.assertEqual(top, {1: 0.75, 2: 0.0, 3: 0.0, 4: 4.5})
+        self.assertEqual(knocks, {1: 0, 2: 0, 3: 0, 4: 1})
+
+    def test_a_capture_without_the_frame_reports_none_and_fails(self):
+        path = os.path.join(os.path.dirname(__file__), "..", "test", "fixtures",
+                            "88_wot3b_z1.txt")
+        if not os.path.exists(path):
+            self.skipTest("fixture absent")
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            self.assertEqual(ecuframe.main(["--bus", path]), 1)

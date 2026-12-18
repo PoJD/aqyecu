@@ -330,6 +330,18 @@ cylinder once the wheel's band 1 is learnt on the overruns, against the
 camshaft's mark. It would also give the converter's tests real frames
 under load. Nothing about the engine waits for it.
 
+**And after it, the routine after a capture made simpler** (*the desk*,
+18/12 night, *reasoned*): on a capture with the frame the ECU names the
+cylinders and counts their misfires itself, so once `ecuframe.py --bus`
+has held the camshaft's mark to the ECU's counter on the first captures
+(one step, the same in every run) and its pulls stand beside
+`knockbus.py`'s, the steps of `CLAUDE.md`'s routine that estimate what
+the frame carries — each cylinder named by the mark (`cylscan.py`,
+`cammark.py`), the retard from b4 - b1 (`knockbus.py`) — would read the
+frame instead on those captures, with `ecuframe.py --minutes`; the old
+readers stay for every capture without it and as the check. A change
+to the routine is his to name, on what `--bus` shows.
+
 ### C2. A factor for each cylinder
 
 *Read 17/12, a design, not built* (`ecu/README.md`, *A factor for each
