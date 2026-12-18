@@ -568,7 +568,7 @@ Written as worth doing only if those questions were still open after the
 timing belt; the belt is done (8/12), S19 is watched, H7 stands low in the
 ranking.
 
-### E9. Version 4.0: the converter reads the ECU's frame — a change
+### E9. Version 3.0 re-cut: the converter reads the ECU's frame — specified 18/12 night
 
 *New 18/12 night, at the owner's request: a proposal, built only at his
 word once `…-wot3-tel` is confirmed on the car (C1).* Where 0x6B0 holds
@@ -593,7 +593,7 @@ drive, by cylinder; 032.1 and 032.2 live and at the drive's end in the
 drive record — the reading `lambda-adaptation.md` now has only from VCDS
 (*reasoned*: about 2–2.5 KB with the frames' assembly). **IdleHealth
 stays as it is** (E2's *Declined*). The frames' layouts, the TRI and the
-EEPROM record change together: version 4.0, and the first power-up finds
+EEPROM record change together: **still version 3.0** (the owner, 18/12 night: the 3.0 cut that day went neither into the car nor into the MFD), and the first power-up finds
 no previous drive, as at 3.0. **The TRI's sensors are laid out anew,
 in a logical order** (the owner, 18/12 night: he redraws the display's
 pages himself in any case); the frames' layouts are free to follow.
@@ -635,8 +635,7 @@ cylinders that close; the frame carries the whole word and nearly every
 evaluation (*reasoned*). The first capture with 0x6B0 sets the frame's
 means against `cylscan.py` stop by stop before the layout is fixed.
 The investigation keeps its stroke share from the captures either way.
-**A specification is written once everything here is settled**, before
-anything is built (the owner, 18/12 night).
+**The specification is canfuel's [`docs/firmware/spec-3.0.md`](https://github.com/PoJD/canfuel/blob/main/docs/firmware/spec-3.0.md)** (18/12 night): the frames, the rules, the questions still open and the captured drive that answers them; nothing built before his word.
 
 **The fast arithmetic as a reserve** (canfuel's `optimisation.md` §4,
 §5): plain `/` and `*` free 1,230 bytes (*measured*: 830 the division,
