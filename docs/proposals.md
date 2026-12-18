@@ -548,7 +548,9 @@ and `FuelCntRaw` could give their bytes back. *Measured* 18/12 night
 on canfuel `02e5e1a` with XC8 v4.00 (the map's function sizes; E9 has
 the table): the start's watch about 1.1 KB, 0x603 about 0.5 KB, the
 fast arithmetic of canfuel's `optimisation.md` §4 and §5 1,230 bytes
-(a build with plain `/` and `*`: 32,594 → 31,364).
+(a build with plain `/` and `*`: 32,594 → 31,364). **`FuelCntRaw` gives
+none**: it is a row of the TRI reading 0x480 itself, no byte of the
+firmware (canfuel's `install.md`, its check of `FuelNow`).
 
 ### E8. Sensors on the display's own inputs — no change to the converter
 
@@ -582,7 +584,7 @@ few tens of bytes; *measured* where it says so).
 | the camshaft's mark (`cyl_mark_round`, `cyl_mark_add`) | the ECU's cylinder counter, page 0 status bits 1–0, set on the stroke count by the one fixed step `ecuframe.py --bus` finds | −0.9 KB, +0.2 KB |
 | the dips as misfires: Misfires, MisfAvg, the drive's Misf (`idle_grade`'s window, `compute_misf_avg`) | the ECU's own counts by cylinder, page 3, their rises (in E2's place) | −1.0 KB |
 | the retard from b4 − b1 (`knock_frame`, `knock_step`) | the four retards of page 2, by cylinder | −0.4 KB |
-| 0x603 (JP1 only) and VddConv, if the owner no longer reads them | nothing | −0.5 and −0.35 KB |
+| `FuelCntRaw`, a row of the TRI reading 0x480 itself | nothing (the owner, 18/12 night) | 0 B: the TRI only |
 
 **In**: 0x6B0 accepted by a seventh hardware filter and decoded (its
 counter, the pages, a lost frame seen); misfires a minute by cylinder at
@@ -592,13 +594,18 @@ drive record — the reading `lambda-adaptation.md` now has only from VCDS
 (*reasoned*: about 2–2.5 KB with the frames' assembly). **IdleHealth
 stays as it is** (E2's *Declined*). The frames' layouts, the TRI and the
 EEPROM record change together: version 4.0, and the first power-up finds
-no previous drive, as at 3.0.
+no previous drive, as at 3.0. **The TRI's sensors are laid out anew,
+in a logical order** (the owner, 18/12 night: he redraws the display's
+pages himself in any case); the frames' layouts are free to follow.
+**0x603 and VddConv stay** (the owner, 18/12 night: he still reads
+them).
 
 **Open for the owner**: 0x605's Cyl1–Cyl4 kept as the stroke share
 (the investigation's figure, continuous with 88 captures) named by the
 ECU, or replaced by the ECU's roughness 202 by cylinder (about −4 KB
-more and the dearest work off every 0x280 frame, but another quantity);
-whether 0x603 and VddConv go.
+more and the dearest work off every 0x280 frame, but another quantity).
+**A specification is written once everything here is settled**, before
+anything is built (the owner, 18/12 night).
 
 **The fast arithmetic as a reserve** (canfuel's `optimisation.md` §4,
 §5): plain `/` and `*` free 1,230 bytes (*measured*: 830 the division,
