@@ -359,7 +359,9 @@ through the disassembler, not built, with three things to prove first
 (the registers free, `0x80` as "no factor", the weights' range). Only
 on the owner's word, and after this image has shown whether the model
 holds. **A richer mean** (the bias map) stays where *The three, and
-their order* left it: not measurable on a narrow-band probe.
+their order* left it: read in the code 18/12 (*A richer mean through
+the bias map*) — tens of steps for a few tenths of a per cent, its
+size not measurable on a narrow-band probe.
 
 ## The camshaft's mark names the cylinders — why
 
@@ -659,14 +661,80 @@ of both: the swing's gauge met (*One image or two*).
 
 **The three, and their order** (*reasoned*; the owner decides):
 1. **The smaller swing** — done, 6 / 20.
-2. **A richer mean** through the bias map — not measurable on this car:
-   no wideband probe, and `C874` and `C539` are not read. Behind 1
-   until an instrument exists.
+2. **A richer mean** through the bias map — read in the code 18/12
+   (*A richer mean through the bias map*, below): one or two steps
+   are nothing, a shift worth having is tens of steps and lengthens
+   the cycle the swing image shortened in height; its direction can be
+   read (036.1, 037.3), its size cannot. Behind 1 still; no image of
+   it is proposed.
 3. **A three-level fuel factor** — a patch to the ECU's code, not a
    map: last, and only on the owner's word (since 17/12 *A factor for
    each cylinder*, `fuel34b` above).
 
 (the full text before 18/12: [plan.md at b511687](https://github.com/PoJD/aqyecu/blob/b511687/docs/engine-health/plan.md))
+
+## A richer mean through the bias map — why not yet, and how it would be read
+
+*18/12/2026, the owner's question: is it workable, and would the rear
+loop take one or two steps back?* Read in the ECU's code
+(`ecu/README.md`, *The rear loop and the bias*, every address there);
+it follows *The three, and their order* above and the audit's A006.2
+(`audit-responses.md`, the note of 18/12). **No image comes of it.**
+
+**What the map does**: its byte less 128 is a count of controller
+updates for which the command is **held at its top after the front
+probe turns rich** (above 128: richer) or at its bottom after it turns
+lean (below). **The idle's three cells are 123 — the only cells in the
+map on the lean side**; the rest are 128–137.
+
+**What a step is worth** (*reasoned*, `ecu/lambdasim.py`: the
+controller as read against a plain delay): about half a ramp —
+**0.008 % of mixture a step on the 6 / 20 image**, 0.014 % on the
+factory's gains. One or two steps are 0.01–0.03 %: no reading on this
+car shows that, and the 6 / 20 image already moved the idle's mean
+as much (the factory's −5 steps: −0.08 % at 10 / 34, −0.045 % at
+6 / 20) without anyone looking for it.
+
+**Would the rear loop take it back** — no, and it does not need to:
+- **It is a PI controller** on the rear probe's cycle average against
+  0.63 V, adding to the same count as the map.
+- **Its integrator runs only from 1,520 to 4,000 rpm at part load**
+  (`A6` 38–48 and up); **at the idle it stands still**, so an
+  idle-only shift is not integrated away — and on the road the idle's
+  cells are not in play, so nothing is learned against it either.
+- **What it learned on the road is applied at the idle doubled**, and
+  the proportional part follows the rear probe there: with the rear
+  probe at 0.14 V it asks +11 steps or more, at 0.59 V about none. **The
+  idle's count is already theirs, not the map's**; one or two steps
+  disappear in it.
+- **An edit across the integrator's window would be taken back**: the
+  loop has ±127 counts.
+
+**What a real shift would cost**: +0.25 % needs about +40 steps and
++0.5 % the byte's end (+127), on 6 / 20; every step is one update more
+in the cycle — **1.35 to 2.1 times as long**, the command sitting at
+its rich peak for that time. That is the mean bought with a slower,
+lopsided swing: against what 6 / 20 was built for (`open.md` S1, *The
+swing measured*), and with more carbon monoxide at the idle for the
+converter (*general*). The factory's own largest cell is +9.
+
+**How it would be read, if ever** (nothing here is a step; Part 1 has
+none): **036.1 and 037.3 at a warm stop, read-only** — 037.3 is the
+rear loop's integrator itself (`C86D`), 036.1 the probe it steers by; a
+rear probe that sits over 0.63 V through the stop is a mean gone rich,
+one that keeps falling to 0.1–0.2 V is not. They give the direction,
+never the size: that still needs a wideband probe (declined 6/12,
+`lambda-adaptation.md`). **The same two fields on any warm stop would
+say what the idle's count is today** — whether the rear loop is
+already asking rich there — before anything is edited.
+
+**The cloud's view** (*reasoned*; the owner decides): workable in the
+code, not worth an image now. The lever is weak by design (the whole
+byte is half a per cent), its cost falls on the swing, and the
+per-cylinder factor (*A factor for each cylinder*) gives 2 and 3 fuel
+without taking the converter's mixture off the middle. **What would
+change this**: 036.1 at warm stops lying low most of the time with
+037.3 at a limit — the rear loop wanting richer than it can reach.
 
 ## `fuel134-adv8` — the owner's order, why, and how it is read
 

@@ -19,7 +19,8 @@ SHA-256; every image is checked against it before use.
 | `m59img.py` | reads an image: ident, checksums, every table, one table, a comparison; builds Stage Z and the shaped images and verifies them |
 | `flash_m59.py` | drives NefMoto's `ecuflash.exe` on the laptop: `check`, `read`, `write`, each guarded and logged |
 | `m96dis.py` | a small MCS-96 disassembler: a listing of any range of an image, or every instruction that names an address (`--xref`); reads only |
-| `test_m59img.py`, `test_flash_m59.py`, `test_m96dis.py` | the tests, on a synthetic image, a fake `ecuflash` and hand-built instruction bytes (CI runs them) |
+| `lambdasim.py` | the front lambda controller's update as the listing reads, against a pure delay: what a step of the bias is worth; holds no ECU code and reads no image |
+| `test_m59img.py`, `test_flash_m59.py`, `test_m96dis.py`, `test_lambdasim.py` | the tests, on a synthetic image, a fake `ecuflash`, hand-built instruction bytes and the controller's model (CI runs them) |
 
 ## The tables — read off the image, no definition behind them
 
@@ -395,13 +396,15 @@ routine below resolves consistently under it.
 - **The bias** (`0x12BFE`–`0x12C3E`): `D336` = the map of slot `0x02DC`
   (**`0xA627`**, or **`0xA70B`** at pointer offset `0x12`; the two are
   byte for byte the same; first row 123 123 123 129 …) **plus `C539`
-  (0–16)**; `D3D8` bit 3 bypasses the map. Only a zeroing write to
-  `C539` is found (`0x0D751`): what fills it is *not known*, so 123 is
-  a floor of `D336`. `D339` is `0xA807` on the coolant (178 cold, 128
-  from `9B` 144, 60 °C).
-- **The rear loop** writes `C874` (`0x0D86E`, `0x1B522`), which enters
-  `C81A` at `0x4CBF`: the rear probe moves the front's asymmetry. Its
-  activity at a warm idle is *not known*.
+  (0–16)**; `D3D8` bit 3 bypasses the map. `D339` is `0xA807` on the
+  coolant (178 cold, 128 from `9B` 144, 60 °C). **Which way it works,
+  what a step of it is worth and what fills `C539`**: *The rear loop
+  and the bias*, below.
+- **The rear loop** writes `C874` (`0x1B522`; `0x0D86E` only sets it to
+  128), which enters `C81A` at `0x4CBF`: the rear probe moves the
+  front's asymmetry. It is a PI controller whose integrator stands
+  still at the idle and is still applied there (*The rear loop and the
+  bias*).
 - **The output**: `C806` = `C802` × `C824` (032.2's multiplicative
   cell) × `CF70`, each doubled and saturating (`0x29636`–`0x29653`).
   The call for a second bank at `0x2962B` is skipped always (`CMPB
@@ -409,6 +412,135 @@ routine below resolves consistently under it.
   (`0xE97E`, `0xEA6C`, `0xEBBE`, with the per-cylinder factor
   `0x048A`+i) is the review's static trace, not read again here.
 - **The 2018 remap** changes none of `0xA57F`–`0xA83C`.
+
+### The rear loop and the bias — read 18/12/2026
+
+Asked by the owner: is a richer mean through the bias map workable, and
+would the rear loop take a shift of one or two steps back? Read in
+`m96dis.py`'s listing of the original, the words of `C874` and `C539`
+searched at every byte position and not only along the disassembler's
+sweep. **The 2018 remap changes no byte of `0xA57F`–`0xAA40` nor of the
+constants `0x71A0`–`0x7220`.** A table's axis type is the register it
+is read on (164 = `A4`, engine speed at 40 rpm a unit; 166 = `A6`; 155
+= `9B`; 240 = the caller's `F0`); the rear loop's tables are read at
+pointer offset 0 (`C5EA`; at `0x12` those slots do not hold these tables).
+
+- **Which way the bias works** (`0x4CF6`–`0x4D1D`, `0x4D4E`–`0x4D82`):
+  `C81A` above 128 — on the crossing from lean to rich the controller
+  **holds `C802` at its top for `C81A` − 128 updates**, then jumps
+  down: **richer**. Below 128 it holds at the bottom after the crossing
+  from rich to lean: leaner. One count is one update of hold, and one
+  update more in the cycle.
+- **The map** (`0xA627`): rows `A4` 21, 33, 35, 40 … 125 (840, 1,320,
+  1,400 … 5,000 rpm), columns `A6` 28, 30, 35, 39 … 130. **The idle's
+  three cells (840 rpm, `A6` 28 / 30 / 35) are 123 and are the only
+  cells under 128**; every other cell is 128 to 137. So the factory
+  holds the idle five updates on the lean side and the rest of the map
+  up to nine on the rich. At a warm idle `D339` is 128 and `C88C` is
+  128 outside the converter's diagnosis (`0x1B52D` puts `D345` there
+  only while `C88D` bit 0 is set): **`C81A` = 123 + `C539` + (`C874` −
+  128)**.
+- **What a step is worth** (*reasoned*; `lambdasim.py`, the update
+  above against a pure delay of 55 updates — a crude engine, good for
+  the size only): the hold keeps the command at its peak, ramp × the
+  gas's time, for one update in a cycle of about twice that time, so
+  **a step moves the mean by about half a ramp: 0.014 % of mixture at
+  the factory's 10 / 34, 0.008 % at 6 / 20**. The factory's −5 at the
+  idle is −0.08 % (−0.045 % at 6 / 20). The byte's end, +127, gives
+  +0.9 % (+0.5 % at 6 / 20) and a cycle of 243 updates for 116.
+- **`C539`** (`0x12BFE`–`0x12C1A`): read, limited to 16 and written
+  back (the lower limit's branch is never taken). Zeroed at `0x0D751`
+  with the controller's reset. **No other instruction names it.** Two
+  indexed arrays start under it (`C504` + `FC` at `0x02F91`…, `C51E` +
+  `F2` at `0x12294`) and would reach it at index `0x35` / `0x1B`; their
+  indices were not followed. So it is zero unless one of those reaches
+  it: *not known*, and nothing in the lambda code fills it.
+- **The rear loop is a PI controller** (`0x1B171`, called from
+  `0x1949E`: the set point and the actual value; `0x1B2D9`, called from
+  the task at `0x1AC49`: the controller; its gains loaded at
+  `0x1F811`–`0x1F8EC`):
+  - **The actual value**: the rear probe's byte `C817` (036.1's: less
+    38, 5 mV a count, `0x2D9BB`) through the curve of slot `0x031C`
+    (`0xA9B3`, falling with the voltage: 255 at raw 48, 128 at 125, 107
+    at 173, 25 at 192) into `C87B`, **averaged over one cycle of the
+    front loop** into `C87E` (the states of `C87F`, table at `0x07F0`;
+    `0x7209` bit 5 is clear).
+  - **The set point** `D343`: the map of slot `0x0306` (`0xA87F`), 113
+    in every cell the idle and part load reach — raw 164, **0.63 V** on
+    036.1's scale — less a filtered offset (`C872`, 128 = none) that
+    only follows the converter's diagnosis.
+  - **The error** `C877` = set point − actual + 128, shaped by the
+    curves of slots `0x030C` (`0xA93B`, for the integrator: 192 at 77,
+    129 / 127 at 126 / 130, 64 at 179) and `0x030E` (`0xA951`, for the
+    proportional part: 153 at 77, 121 at 179). A rear probe under 0.63 V
+    asks for richer.
+  - **The proportional part** (`0x1B3E2`–`0x1B43C`): (shape − 128) ×
+    `D341` × 4 / 256, × `C87A` / 256, × `D340` / 128. `D341` is the
+    curve of slot `0x0312` on register `A5` (69 … 26), `C87A` that of
+    slot `0x0310` on `C8F8` (255 … 0); **what `A5` and `C8F8` are is
+    *not known***. `D340` is the map of slot `0x0308` (`0xA8B3`): **255
+    at 840 and 1,000 rpm**, 128 at 2,400, 83 at 4,000.
+  - **The integrator** (`0x1B44B`–`0x1B4D0`): 24 bits, `C86A`–`C86C`,
+    the top byte the value; each call adds `D342` × (shape − 128) ×
+    0.3125 in 65,536ths of a count (`D342`: slot `0x0318` on `A5`, 16 …
+    9), so **at most 320 / 65,536 of a count a call** — a count in 205
+    calls at the largest error, the whole range in 26,000. **Limited to
+    −128 … +127** (`0x7203`, `0x7204`: the byte's own range). `C86D` is
+    its value rounded, and **037.3 shows `C86D`** (`0x2D95D`). It acts
+    as `C86D` × `D340` / 128. **The call's period is *not known*.**
+  - **`C874`** = 128 + (proportional + integral), limited to the byte.
+  - **When the proportional part runs** (`C873` bit 1): `D33F` bit 1
+    (`0x1F811`–`0x1F855`: `D0AC` at 100 or over, `0x7207`, and six
+    fault and state bits clear), the front loop's `C804` bits 1 and 2
+    for ten calls (`0x71FE`), `C0FE` bits 3 and 4, `C106` bit 7 and
+    `C90C` bit 4 clear, and no diagnosis running. **Neither engine
+    speed nor load is in it.** Whether `D0AC` reaches 100 at a warm
+    idle is *not read*.
+  - **When the integrator integrates** (`C873` bit 0): all of that and
+    `D33F` bit 0 (`0x1F858`–`0x1F886`): **`A4` from 38 to 100 —
+    1,520 to 4,000 rpm** (`0x7206`, `0x7205`) — and **`A6` between the
+    curves of slots `0x0314` and `0x0316`** (from 48 up to 1,920 rpm
+    and 38 from 2,000; up to 110 at 2,800 rpm, 90 at 2,920–3,200, 80 at
+    4,000), and enough air through since the diagnosis last ran
+    (`C864`–`C866`, `0x71FC`).
+  - **So at the warm idle** (780 rpm, `A4` 19, `A6` 27–33) **the
+    integrator stands still, and what it learned on the road is still
+    applied, doubled** (`D340` 255); the proportional part follows the
+    rear probe there if its conditions hold.
+  - **It is kept**: the block that resets the loop's other cells
+    (`0x0D7F7`–`0x0D8A0`, `C874` to 128 among them) does not write the
+    integrator; `0x0C474` and `0x2F75A` set it to `0x7202` (−2), the
+    first beside the front controller's `C812` / `C814`. *Reasoned*:
+    it outlives the key like 032's cells, and goes with them.
+- **What this says of a richer mean through the bias map**:
+  1. **One or two steps are 0.01–0.03 % of mixture** — nothing any
+     reading on this car could show, and less than the factory's own
+     −5 there.
+  2. **The rear loop would not integrate an idle-only shift away**: at
+     the idle it does not integrate, and on the road, where it does,
+     the idle's cells are not in play. Its proportional part answers
+     the rear probe, not the map, and is small against a real shift
+     (the shape's whole range is −7 … +25 before the gains).
+  3. **But the rear loop's own terms at the idle are larger than the
+     edit**: a rear probe at 0.14 V (two of the five warm-idle logs
+     of 036 on file have a median of 0.14–0.20 V, the other three
+     0.58–0.59 V; the ninth decile of all five 0.59–0.65 V) asks +11
+     steps at `D341` 36 and `C87A` 128,
+     up to +43 at their largest, and the integrator's stored count
+     acts twice over. The idle's asymmetry is what they make it, not
+     the map's 123.
+  4. **A shift worth having is tens of steps**: +40 … +127 for +0.25
+     … +0.5 % at 6 / 20, with the cycle 1.35 to 2.1 times as long —
+     the mean bought with a slower, more lopsided swing, against what
+     the 6 / 20 image was built for. The map's own largest cell is
+     +9.
+  5. **Across the integrator's window an edit would be taken back**:
+     there the loop holds the rear probe at 0.63 V with ±127 counts
+     against the edit's few.
+  6. **There is an instrument after all, for the direction**: 037.3 is
+     the integrator and 036.1 the rear probe it steers by — a rear
+     probe sitting over 0.63 V at the idle is a mean gone rich. Neither
+     gives its size.
 
 ### The load field — D rebuilt, read 16/12/2026
 

@@ -95,6 +95,18 @@ moved the ranking**. What stands from them:
 the front controller's mean is also shifted by a bias map and the rear
 loop's `C874`, neither read by any 032 field. No cause moved.
 
+**18/12, the rear loop and the bias read on** (`ecu/README.md`, *The
+rear loop and the bias*): the bias map's idle cells sit five updates
+on the lean side (about −0.05 to −0.08 % of mixture), and the rear
+loop — a PI controller on the rear probe against 0.63 V, its
+integrator 037.3 — adds to the same count, the integrator learned on
+the road and applied at the idle doubled. A hold moves the
+controller's mean off the switching point by what it moves the
+mixture, so a cell learned from that mean would carry it (*reasoned*;
+how 032 forms its mean was not read): under 0.1 % for the map's five
+updates, some tenths at the most the rear loop can add — within one
+step of 032's display. No reading, no cause moved.
+
 **16/12, the meter's two states are the ECU's cap on the load**
 (`open.md` H23, *The low state is the load's cap*; `refuted.md` C38):
 nothing for M2; **the meter reads the throttle model's air to 3 % at

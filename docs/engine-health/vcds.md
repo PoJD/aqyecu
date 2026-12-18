@@ -225,8 +225,13 @@ finding:**
   high byte of the controller word, **0.78125 % a count** — the steps
   VCDS shows; 033.2 (and 031.1) the probe byte less 38 at **5 mV a
   count**, the ECU's switching threshold at raw 125, **435 mV** on
-  that scale; 037.3 is one rear-loop timing term (`C86D`), the
-  field named above;
+  that scale; **037.3 is the rear loop's integrator** (`C86D`, read
+  18/12: a PI controller holding the rear probe's average at raw 164,
+  **0.63 V** on 036.1's scale; the integrator works only at
+  1,520–4,000 rpm and part load and is applied at the idle doubled —
+  `ecu/README.md`, *The rear loop and the bias*), the field named
+  above; 036.1 is the rear probe's byte on the front's scale (less
+  38, 5 mV a count);
   **041** the heater resistance of the front (field 1) and rear (field
   3) probe, **6.4–47.5 Ω**, and whether each heater is on — **on this
   car the figure moves one count with the supply** (15/11, `53`: the

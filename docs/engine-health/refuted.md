@@ -2987,7 +2987,10 @@ relearn**, −3.9 % not.
 **H11's mark 2 from 16:57 on 10/11** (unreadable)
 and **the warm stop at the end**, run with the ECU seeing a lean rear
 probe — how far the rear loop moves the front's set point at idle on
-this ECU is *not known*. **Not the idle**: the idle was as rough before
+this ECU is *not known* (*read in the code 18/12*: its proportional
+part, up to some tens of controller updates of hold on the rich side —
+tenths of a per cent of mixture at most; the integrator stands still
+at the idle; `ecu/README.md`, *The rear loop and the bias*). **Not the idle**: the idle was as rough before
 16:57, with the rear probe flat, as after (H11, *The relearn drive*).
 **In the fit tables since H21** (the probes' wiring, added at the owner's
 request the same evening): ✔ there, — everywhere else; the look under

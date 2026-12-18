@@ -538,6 +538,25 @@ says; the simulated quantisation (11/35 → 10/34, 9/29 and 8/28 →
    `9A`, the intake air (G42). The second bank at `0x2961F` is never
    called (`CMPB 00,#00; JE` always jumps): one bank, one probe pair.
 
+**Read on, 18/12/2026** (additions 2 and 3, *the owner's question*:
+would the rear loop take a shift of the bias back): `ecu/README.md`,
+*The rear loop and the bias*. **`C539`**: no instruction but the
+limiter at `0x12BFE` and the zeroing at `0x0D751` names it, at any
+byte position; two indexed arrays under it were not followed — zero
+unless one reaches it. **The rear loop** (`0x1B171`, `0x1B2D9`) is a PI
+controller on the rear probe's cycle average against 0.63 V; **its
+integrator is 037.3** (`C86D`, limits −128 / +127), integrates only at
+1,520–4,000 rpm between two load curves, and is applied at the idle
+doubled; the proportional part has no speed or load condition. **The
+bias's direction**: above 128 the command is held at its top, richer;
+the idle's cells (123) are the map's only lean ones, and a step is
+about half a ramp (`ecu/lambdasim.py`). So the review's "a trim that
+can take it back" holds across the integrator's window and not at the
+idle, where the rear loop's own terms outweigh an edit of a few steps
+without answering it (`plan.md`, *A richer mean through the bias map*).
+Still *not known*: the registers `A5` and `C8F8` its gains are read on,
+the call's period, and whether its enable holds at a warm idle.
+
 **Applied**: `ecu/README.md` gains *The lambda controller*, every
 address with what reads it and how sure it is, and the review's
 memory-window rule written down as a decision; `m96dis.py` with tests
@@ -567,7 +586,9 @@ read-only, cheap, the MFD can stay in — because `A6` 35 and 39 give
 different effective gains from the same edit. (2) **The rich mean
 cannot be measured on this car**: there is no wideband probe, the
 front probe only switches, and the trim it would move (`C874`, `C539`)
-is not read — so it stays behind (1) until an instrument exists. (3)
+is not read — so it stays behind (1) until an instrument exists
+(*18/12: `C86D` is read, by 037.3, and 036.1 gives the direction —
+A006.2, Read on; the size still has no instrument*). (3)
 **A three-level factor is a patch to the ECU's code**, a different
 risk from a map cell (code the ECU runs at every injection, no way
 back but a reflash), and 2 still below the mean in its model: last, and only on
