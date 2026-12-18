@@ -4047,7 +4047,10 @@ Read in `open.md` S1, S4, S30; `refuted.md` D3 (S8), D18 (S12); `plan.md` Part 2
   stop of 25 minutes and more** in the everyday state, nothing touched
   (from about 01:44); **033 036 037** as measuring blocks for three
   minutes at 02:21, 37 minutes into the stop; 032 055 warm and the fault
-  memory at the end. No injector unplugged, no 202.
+  memory at the end. No injector unplugged, no 202. Then the MFD back
+  in, on the converter's version 2.1 (the cylinders named by the
+  camshaft's mark), and the drive home, photographed at 02:37–02:39
+  and in front of the house at 02:52.
 - **Changes after:**
   - *measured:* the stop's first 25 minutes, named by the camshaft's
     mark: **1 −1.5, 3 −3.6, 4 +2.3, 2 +2.9 %**; pair 1/4 3.5, pair 2/3
@@ -4059,10 +4062,18 @@ Read in `open.md` S1, S4, S30; `refuted.md` D3 (S8), D18 (S12); `plan.md` Part 2
     on cylinder 2 at 2,320 rpm on a part-throttle tip-in off a lugging
     engine. 036.1 median 0.535 V, over 0.63 V 39 % of the time; 037.3
     0.0. No fault stored; the lamp only at the bulb check. 032 **−4.7 /
-    +6.3 cold → −3.1 / +5.5 warm**.
+    +6.3 cold → −3.1 / +5.5 warm**. The MFD's drive: `DrvHealth` 45,
+    `DrvMisf` 3.7, `DrvWeak` −4.5 on 3 over 9.9 minutes of idle; its
+    cylinders' page 3 weakest and 4 strongest, as the capture names
+    them.
   - *not known:* whether the row at 5,000 rpm is quiet in air of 20 °C;
     how VCDS scales 037.3.
 
+**Decided after it** (*the owner*, the same night): the row at 5,000
+rpm stays as it is — the 20 °C drive reads it, and more knock there
+means a new image then; the richer bias at the idle dropped, the gain
+next to nothing (`refuted.md` C39).
+
 Read in `open.md` S1, S3, S4, S29; `plan.md` Part 2, *The spark at the
-top* (*`wot3b` read*), *A richer mean through the bias map*, *Misfire
-detection's load gate*.
+top* (*`wot3b` read*), *Misfire detection's load gate*; `refuted.md` C39 (the richer bias,
+dropped the same night).

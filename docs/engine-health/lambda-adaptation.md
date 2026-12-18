@@ -97,8 +97,8 @@ moved the ranking**. What stands from them:
   at the stop** (033 036 037): the rear probe median 0.535 V, over 0.63 V
   39 % of the time, 037.3 0.0 — the loop's proportional part asks a
   little richer, as at every warm idle logged, the integrator not near
-  a limit (`plan.md` Part 2, *A richer mean through the bias map*). No
-  cause moved.
+  a limit (`refuted.md` C39: the richer bias dropped by the owner the
+  same night). No cause moved.
 
 **16/12, the lambda loop in the ECU's code** (A006.2; *What 032 is*):
 the front controller's mean is also shifted by a bias map and the rear

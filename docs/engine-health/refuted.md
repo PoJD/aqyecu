@@ -2205,6 +2205,48 @@ speed while 014.2 reads below 99 %.
 
 ---
 
+### C39. "A richer idle mean through the bias map `0xA627` would help the idle — the rear loop holding it lean" (`plan.md`, the lambda loop's three levers, the second) — argued
+
+**Believed:** 15–18/12 (`plan.md`, *The lambda loop in the code*, *The
+three, and their order*; the audit's A006.2): with the swing made
+smaller, a mixture a little richer at the warm idle (about λ 0.98–0.99)
+would give every cylinder, 2 and 3 above all, more margin; the bias
+map's idle cells are the only ones on the lean side (123, five updates
+lean; the rest 128–137).
+**Settled against by:** the code (18/12, `ecu/README.md`, *The rear
+loop and the bias*) and the rear loop read at the warm stop of `88`
+(18/12 night). **Dropped by the owner**, 18/12 night: the gain next to
+nothing.
+- **The lever is weak by design** (*reasoned*, `ecu/lambdasim.py`): a
+  step of the map holds the command at its peak one controller update
+  longer, **about 0.008 % of mixture a step on the 6 / 20 image**;
+  +0.25 % needs about +40 steps, +0.5 % the byte's end, and every step
+  lengthens the cycle — 1.35 to 2.1 times as long, the command sitting
+  rich: the mean bought with the slow, lopsided swing that 6 / 20 was
+  built to remove, and more carbon monoxide at the idle (*general*).
+- **The rear loop does not ask for it** (*measured*, `88`, 033 036 037
+  as measuring blocks after 37 minutes of the warm stop): the rear
+  probe 036.1 at **median 0.535 V, over 0.63 V in 39 % of the samples**
+  — the richest-lying of the six warm-idle logs of 036 (medians
+  0.14–0.59 V); the integrator 037.3 at **0.0** throughout, nowhere
+  near its ±127; the proportional part, through the curve at `0xA9B3`,
+  at a mean 149 against its set 113, **already asking richer**, as at
+  every warm idle logged. The condition the plan wrote down for a
+  richer bias — 036.1 lying low most of the time with 037.3 at a limit
+  — is not met.
+- **The idle's fault is not the mean's** (*measured*, `88`): the stop's
+  mean calm (the grade 40), its fault one cylinder's — 3 −3.6 %
+  against 4 +2.3 % in the first 25 minutes. A common shift feeds all
+  four alike and leaves the split; the per-cylinder fuel factor is the
+  lever for that.
+**What would revive it:** 036.1 at warm stops lying low most of the
+time with 037.3 at a limit — the rear loop wanting richer than it can
+reach; or a wideband reading (declined 6/12) showing the warm idle
+lean of λ 1. The whole reading — the map, a step's worth, the rear
+loop's PI, how an edit would be read — is in git:
+[`plan.md` at f58a011](https://github.com/PoJD/aqyecu/blob/f58a011/docs/engine-health/plan.md),
+*A richer mean through the bias map*.
+
 ## D. Symptoms closed
 
 Moved out of `open.md` when it was condensed, 20/10/2026. Each was closed at

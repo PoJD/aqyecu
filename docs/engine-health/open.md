@@ -107,13 +107,18 @@ drive: it stays** (S3). **The knock** (S4, *`wot3b` read*): the top
 silent again (none from 5,900 rpm, none at 4,300–4,800); **the row at
 5,000 rpm two knocks on cylinder 2 in 57 s, 0.35 a 10 s — one knock
 over the rule's 0.3 on this drive, under it over the image's two
-(0.21)**: the owner decides whether it takes a step. The 6.0 °CA he saw
+(0.21)** — **the row stays** (*the owner*, 18/12 night: a new image
+only if the 20 °C drive shows more knock). The 6.0 °CA he saw
 at about 2,300 rpm was a part-throttle tip-in off a lugging engine,
-not a pull. **The rear loop at the idle** (S29; `plan.md` Part 2, *A
-richer mean through the bias map*): the rear probe over 0.63 V in 39 %
+not a pull. **The rear loop at the idle** (S29; `refuted.md` C39): the rear probe over 0.63 V in 39 %
 of the samples, 037.3 at 0.0 — **not the loop wanting richer than it
-can reach; a richer bias at the idle stays unproposed**. 032 −4.7 /
-+6.3 cold, −3.1 / +5.5 warm. **The ranking unchanged.**
+can reach; a richer bias at the idle is dropped** (*the owner*, 18/12
+night: the gain next to nothing). 032 −4.7 /
++6.3 cold, −3.1 / +5.5 warm. **The drive home after it on the MFD**,
+the first on the converter's version 2.1 (the cylinders named by the
+camshaft's mark): `DrvHealth` 45, 3.7 a minute, 3 −4.5 % over 9.9
+minutes of idle, the cylinders' page 3 weakest and 4 strongest, as the
+capture names them (`display.csv`). **The ranking unchanged.**
 
 **Before it — `wot3` read** (`87`, the drive home 17/12 evening, VCDS
 020 003 006; a five-minute stop with 202): **at full throttle
@@ -461,10 +466,10 @@ injectors', H23 the ECU's throttle model against the new throttle body.
 **`wot3` stays in the ECU**; its 25-minute warm stop and 033 036 037
 came with `88`. **020 with the pulls once more on the first captured
 drive at about 20 °C outside or over** — no step is added before two
-such drives. **Whether the row at 5,000 rpm takes a step back on
-`88`'s count** (one knock over the rule on that drive alone, under it
-on the two pooled) **is the owner's word**; until he gives it nothing
-is written. Between sessions the MFD back in, its pages photographed
+such drives; **the row at 5,000 rpm stays as it is** (*the owner*,
+18/12 night, on `88`'s one knock over the rule alone, under it pooled):
+**if the 20 °C drive, a few months off, shows more knock, a new image
+then**. Between sessions the MFD back in, its pages photographed
 after each drive; the fault memory read at each VCDS session, **any
 P0301–P0304 said to him at once, the lamp lit or not** (A008.3).
 
@@ -2329,8 +2334,9 @@ retard — each knock's decay counted several times, *By events* below):
   stretch of 40 s or more over 0.3 a 10 s gives a step) **the row at
   5,000 rpm is over it by one knock on this drive alone (0.35 in 57
   s) and under it pooled over the image's two (0.21)**; the rule did
-  not say which — **the owner's to decide** (`plan.md` Part 2, *`wot3b`
-  read*).
+  not say which — **decided by the owner, 18/12 night: the row stays**;
+  if the 20 °C drive shows more knock, a new image then (`plan.md`
+  Part 2, *`wot3b` read*).
 - **The row at 5,000 rpm before the fit** (17/12 night;
   `knockscan.py --cells` log by log, 003.4's median by a scratch
   script, not kept): at 4,800–5,300 rpm and full throttle the six
@@ -2668,7 +2674,7 @@ more than 0.3 V between half of them — the same swing as `56`, and the
 highest-lying of the six warm-idle logs of 036 on file (medians
 0.14–0.59 V, at most 13 % over 0.63 V). 037.3, the rear loop's
 integrator, **0.0 throughout**. What it says of the rear trim:
-`plan.md` Part 2, *A richer mean through the bias map*.
+`refuted.md` C39 (the richer bias, dropped 18/12 night).
 
 ### S30. The driveline's play — a jerk at a crawl and on moving off
 
