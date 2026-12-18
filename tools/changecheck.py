@@ -306,6 +306,12 @@ LOGS = {
     # 032 055 cold before, 014 003 020 through the pulls and the
     # 25-minute warm stop, 033 036 037 at its end, 032 055 warm
     "88": ("wot3b-",),
+    # wot3tel: `...-wot3-tel` written (wot3's maps, and the code that sends
+    # the ECU's own frame); in the garage, not driven: the ignition on, a
+    # start, two minutes' idle on a half-warm engine, the key off and on.
+    # 014 003 020 through all of it, 032 055 at its end (0.0 / 0.0: the
+    # write resets them); no warm stop, so the start's figures alone
+    "89": ("wot3tel-",),
 }
 #: Captures whose warm stop 014 could not count on: the write had forgotten
 #: the crank wheel's adaptation and the drive before the stop had not

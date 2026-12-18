@@ -19,48 +19,49 @@ canfuel's [`fc201d5:docs/engine-health/plan.md`](https://github.com/PoJD/canfuel
 
 # Part 1 — what to do
 
-## Next — the write of `…-wot3-tel`: a start, a standing check, then on
+## Next — the write of `…-wot3-tel2`: the ignition, the start, the frame with the engine running
 
-*The owner*, 18/12 night. `fuel34b-adv8-swing6-throttle-gate-wot3-tel`:
-`wot3` as it is in the ECU, and the code that sends the frame 0x6B0. The
-laptop session, the MFD out. **The session checks as it goes and tells
-him each result at once** — the runs of `tools/ecuframe.py` below are
-its job, not desk work.
+*The owner*, 18/12 night, after `89` (`…-wot3-tel`: the frame with the
+ignition on only). `fuel34b-adv8-swing6-throttle-gate-wot3-tel2`: the
+image in the ECU as it is, and the frame sent from the running engine's
+pass as well. The laptop session, the MFD out. **The session checks as
+it goes and tells him each result at once** — the runs of
+`tools/ecuframe.py` below are its job, not desk work.
 1. **In the garage, the engine off, before the black cable goes in**:
    032 and 055 for 20 s and the fault memory.
 2. **The image built on the laptop** (`m59img.py shaped ORIGINAL OUT
-   --recipe fuel34b-adv8-swing6-throttle-gate-wot3-tel`), its SHA-256
-   **`dd047d82297499acfb52d4c25460127c1c4ecce3f8fd47af2ce5ac8878db0274`**,
+   --recipe fuel34b-adv8-swing6-throttle-gate-wot3-tel2`), its SHA-256
+   **`721197087e7b3335e344fa78032ef3c54f762938c3311f2906cc21e4469bb460`**,
    `m59img.py verify` OK; **written** with `flash_m59.py write … --recipe
-   fuel34b-adv8-swing6-throttle-gate-wot3-tel --slow`; the cable out,
+   fuel34b-adv8-swing6-throttle-gate-wot3-tel2 --slow`; the cable out,
    the ignition off a minute; he clears the "no communication" codes
    and runs 098 by hand, the ignition off and on.
 3. **The capture started, then the ignition on, the engine not
    started, half a minute**, VCDS **014 003 020** begun (its first act
    reads the fault memory): `python tools/ecuframe.py CAPTURE`. It
-   must show the frame — nine in ten of 0x280's frames or more, all
-   four pages, none sent twice — and the fault memory must read. **No
-   0x280, no frame, or no answer to VCDS: `…-wot3` is written back and
-   the engine is not cranked.**
-4. **The start.** The engine holds its idle for a minute: out of the
-   garage. **It does not start or does not hold its idle: switched off,
-   `…-wot3` written back, nothing else tried.**
-5. **To where he stands** — the shopping centre ten minutes off, or by
-   the garage, his choice on the day — the 014 003 020 log running on
-   to the standstill, then stopped.
-6. **The standing idle, the engine running, about ten minutes**:
-   VCDS **202 033 036 for three minutes** (`--seconds 180`), then
-   **006 032 204 for one**; after each log
-   `python tools/ecuframe.py CAPTURE --vcds LOG…` with every log of the
-   session so far, and `python tools/ecuframe.py CAPTURE` once more —
-   each field's verdict, the share caught and the milliseconds after
-   0x280 said to him. **A field that disagrees is reported and does
-   not stop the session**: the engine running and the frame present
-   decide whether he drives on.
-7. **The fault memory of every unit the tool reads** (`vcds_log.py
+   must show the frame as `89` did — nine in ten of 0x280's frames or
+   more, all four pages — and the fault memory must read. **No 0x280,
+   no frame, or no answer to VCDS: `…-tel` is written back and the
+   engine is not cranked.**
+4. **The start, and `python tools/ecuframe.py CAPTURE` again after
+   half a minute of idle: does the frame go on with the engine
+   running** — said to him at once, with the share caught and the
+   milliseconds after 0x280. The engine holds its idle for a minute
+   and the engine lamp is out: on. **It does not start, does not hold
+   its idle or the lamp stays lit: switched off, `…-tel` written back,
+   nothing else tried.** The engine running well and no frame: nothing
+   is written back; it is reported and the session goes on.
+5. **The standing idle, the engine running, about ten minutes** — in
+   the garage's drive or where he stands, his choice; or left for the
+   next laptop session at his word — VCDS **202 033 036 for three
+   minutes** (`--seconds 180`), then **006 032 204 for one**; after
+   each log `python tools/ecuframe.py CAPTURE --vcds LOG…` with every
+   log of the session so far — each field's verdict said to him. **A
+   field that disagrees is reported and does not stop the session.**
+6. **The fault memory of every unit the tool reads** (`vcds_log.py
    --faults FILE --unit NN`: 01, 03, 15, 17, 19, 25, 09, 46), the codes
    to him.
-8. **"konec"** as ever — 032 and 055, the fault memory, VCDS closed,
+7. **"konec"** as ever — 032 and 055, the fault memory, VCDS closed,
    the capture stopped — then the raw upload, **the fixture filtered
    with 0x6B0 kept** (`grep -E
    '^t(1A0|280|288|320|420|480|520|6B0)'`), the logs, one commit, one
@@ -79,8 +80,9 @@ owner*, 18/12 night).
 
 ## Between the sessions — the image in the ECU
 
-`fuel34b-adv8-swing6-throttle-gate-wot3.bin` (written 17/12 evening),
-until the write above.
+`fuel34b-adv8-swing6-throttle-gate-wot3-tel.bin` (written 18/12 night:
+`wot3`'s maps, and the frame 0x6B0 with the ignition on and the engine
+stopped), until the write above.
 1. **The MFD back in**; after each drive its pages photographed into
    the display's album, as before.
 2. The fault memory read at each session with VCDS; **any P0301–P0304
@@ -298,10 +300,11 @@ slot's retard as 020 shows it) — and their program memory comes back
 bus*):
 
 - **The CAN controller has seven message objects free**, and the ECU
-  sends its four frames one after another in every 10 ms pass of its
-  main loop, 0x488 last: seven bytes of the processor's all-ones and
+  sends its four frames one after another in every 10 ms pass, 0x488
+  last: seven bytes of the processor's all-ones and
   the altitude byte.
-- **Bank 5 — the main loop's and the send routine's — ends in 1,790
+- **Bank 5 — the send routine's, and the loop's the ECU runs before
+  the start (*"the main loop" here until `89`*) — ends in 1,790
   bytes of erased flash**, reached by a plain call. The running ECU
   sums its own flash all the time while it waits for the next pass, so
   the patch's bytes are balanced like any recipe's cells.
@@ -335,7 +338,7 @@ is seen three or four times. The cells: `ecu/README.md`, *The design*.
 
 **About 5 ms after the burst, by a note of when the burst was sent.**
 That is what keeps the frame clear of the adapter's loss; it is why a
-second call is changed (the main loop's call of the send routine, to
+second call is changed (that loop's call of the send routine, to
 note the time). The frame is sent only when the ECU's own burst
 counter has stepped, so it is silent whenever the ECU's frames are.
 
@@ -384,25 +387,51 @@ of code. `m59img.py verify` passes it, the tests hold its bytes against
 the listing and run the desk's checks, and `tools/ecuframe.py` reads the
 frame (`ecu/README.md`, *The build*).
 
-**The write is a step** (*the owner*, 18/12 night; Part 1, *Next*), **and
-its session is his**: the start, then out of the garage to a standing
-idle — by the garage or at the shopping centre ten minutes off, where
-the long idles of these days were — the engine left running while the
-laptop session checks the frame as it goes; when all of it looks right
-the session puts the recordings in git and he drives on, the converter's
-firmware begun in a cloud session beside it. **Not the protocol's
-drive**: his question was whether a start is not enough, and the desk's
-answer is that it nearly is.
+**Written 18/12 night — `89`: the frame with the ignition on, and
+none with the engine running** (*the owner* at the car: "the frames
+come with the ignition on only"; `ecu/README.md`, *The first write*).
+The engine started in 736 ms and idled 128.8 s as on `wot3`, no fault
+but the write's own; the frame's bytes were right — 020's four fields,
+014.4 and 032's two agree with VCDS in every sample, after two faults
+of the reader were corrected (032.1 is a signed byte; the status
+byte's bit 7 says "not counting") — and **the last frame came 54 ms
+after the crank first turned**. **The desk's reasoning below this had
+the cause in it**: "both changed calls are in the main loop, which
+runs from the ECU's first 10 ms" — it runs from the first 10 ms **until
+the crank turns**, and with the engine running the ECU runs another
+program, whose 10 ms pass is entered through a dispatcher in the common
+area and calls the send routine from a place the desk had left "not
+read". The frame before the start proved the frame's code and said
+nothing of the running engine. The session ended there, at his word;
+the standing checks (202, 033, 036 against a running engine) were not
+made.
 
-- **Why the start decides.** The patch has no path that depends on
-  engine speed or load: both changed calls are in the main loop, which
-  runs from the ECU's first 10 ms, and within the first second of the
-  ECU's own frames every instruction of the 404 bytes has run — the
-  object's set-up, each of the four pages, the wait for the 5 ms. A
-  drive adds nothing to that but passes that run long, which move the
-  moment the frame is sent and nothing else. The engine's own work —
-  the spark, the injection — is in interrupts the patch does not touch
-  (*reasoned*).
+**The fix, built the same night at his word — `…-wot3-tel2`**
+(`ecu/README.md`, *The fix*): `…-tel` byte for byte, and the one jump
+that enters the running engine's pass (`0x022FB`) turned to 376 bytes
+in bank 6's erased flash — the same frame, sent at the start of the
+pass for the burst the last pass sent, then on to the pass's first
+instruction with the stack and every register as they were. **No rule
+of time**: *the owner*, on the proposal, that a frame the USBtin loses
+is no loss — the converter loses none — so the one place farthest from
+the burst is enough, and the larger design (four places and the 3 ms
+rule) is not built. SHA-256 `72119708…b460`.
+
+**The write is a step** (*the owner*, 18/12 night; Part 1, *Next*), **and
+its session is his**: the ignition, the start, the frame with the
+engine running — then the standing idle that night or at the next
+session, his choice. **Not the protocol's drive.**
+
+- **Why the first seconds after the start decide, this time.** Before
+  the start the image is `…-tel`, which the car has shown. What is new
+  is one jump and 87 instructions in front of every pass of the running
+  engine; the first pass runs all of it but the three pages that
+  follow in the next 30 ms. **It is the first changed code that runs
+  with the engine running**, in front of a pass whose own first
+  instructions check the stack and the register file — a patch that
+  disturbed either would send the ECU to its fault path at once, not
+  later (*reasoned*). The engine's own work — the spark, the injection
+  — is in interrupts the patch does not touch.
 - **Why the ignition first, the engine off.** The ECU sends its frames
   with the ignition on (`88`: the lamp's frame from 0.1 s, the engine
   started at 140 s), so the frame is on the bus before the starter
@@ -441,18 +470,28 @@ answer is that it nearly is.
   owner*): the image changes no map, and the `--expect` below is read
   on the standing as far as it reaches.
 
-**Predicted before the write** (*reasoned*, 18/12 night):
+**Predicted before the write of `…-tel`** (*reasoned*, 18/12 night),
+**and before `…-tel2`'s the same, the frame's timing apart**:
 `changecheck.py check NN --expect d2= d1= cover014= fuel_lh= rpm=
-advance= air= --before 87-88 --record tel` — the image changes no map,
+advance= air= --before 87-88 --record tel2` — the image changes no map,
 so the idle, the fuel and the spark stand where `wot3`'s two drives
 left them (014's cover once band 1 is learnt, as after every write; on
 a standing of ten minutes the figures that want the 25 are not read).
+**`89` read none of the seven** — no warm standing idle in its 129 s —
+**and `--record tel` was not made**; what it read (the crank to the
+first firing 736 ms, 3 at a cold idle −3.5 %) is inside the range.
 **The frame**, by `tools/ecuframe.py`:
 
-- **in the capture whenever 0x280 is, 98 % or more of 0x280's frames
-  at the idle and at part load**; fewer in the pulls, by an amount
-  nothing predicts; **none sent twice**;
-- **4 to 7 ms after 0x280** on the adapter's clock for nine in ten;
+- **in the capture whenever 0x280 is** — *on `89`: with the engine
+  stopped alone* — **on `…-tel2` nine in ten or more of 0x280's frames
+  at the idle and at part load**, and about half above 5,500 rpm, where
+  the passes follow without a wait (`ecu/README.md`, *The fix*); **none
+  sent twice**;
+- **4 to 6 ms after 0x280** before the start, as on `89`; **with the
+  engine running 4 to 5 ms after it at a warm idle** (the pass's start),
+  1 to 3 ms in the one pass in six that starts early, and nearer with
+  engine speed — 2 to 3 ms at 3,500–4,000 rpm; page 0's last byte 0,
+  or 192 and over in an early pass;
 - **VCDS's own cells, to the count** (`--vcds`: every field
   "agrees"): 202's four fields the four roughness words, 020's the
   frame's four retards at every sample (fields 1 to 4 are cylinders 1,
@@ -466,9 +505,12 @@ a standing of ten minutes the figures that want the 25 are not read).
 - **no code stored in any control unit.**
 
 **Against it**: the engine not starting or not holding its idle (the
-image before it goes back); no frame, or cells that disagree with
-VCDS's by more than a count — the patch is wrong, `…-wot3` goes back and
-the desk finds out why; a code in another unit that names the engine
+image before it goes back); no frame before the start, or cells that
+disagree with VCDS's by more than a count — the patch is wrong, the
+image before it goes back and the desk finds out why; **no frame with
+the engine running on `…-tel2`** — the desk's reading of the pass is
+wrong a second time: nothing is written back for it, and the desk
+finds out why; a code in another unit that names the engine
 ECU or the bus — his decision whether the frame stays; a figure of the
 `--expect` out of its range on two drives.
 
@@ -2039,14 +2081,19 @@ ranking is.
   than on the original — the image that keeps the fuel without the
   unrest; the seat as on `72` — the choice is between the original and
   `stagez-10.bin`.
-- **`…-wot3-tel`, the ECU's own figures on the bus — built 18/12
-  night, the write a step since the same night (Part 1, *Next*), read
-  on a start and a standing idle, not on the protocol's drive (*the
-  owner*)**:
+- **`…-wot3-tel2`, the ECU's own figures on the bus with the engine
+  running — built 18/12 night, the write a step since the same night
+  (Part 1, *Next*), read on a start and a standing idle, not on the
+  protocol's drive (*the owner*)**:
   `changecheck.py check NN --expect d2= d1= cover014= fuel_lh= rpm=
-  advance= air= --before 87-88 --record tel`, the image changing no
+  advance= air= --before 87-88 --record tel2`, the image changing no
   map; the frame's own predictions and what counts against it in *The
   ECU's own figures on the bus*, above.
+- **`…-wot3-tel` — written 18/12 night, `89`: not read on its
+  `--expect`** (the same seven, `--record tel`): the session was a
+  start and 129 s of a cold idle, no warm standing idle, and every one
+  of the seven read "not read"; nothing recorded. The frame came with
+  the ignition on alone (*The ECU's own figures on the bus*).
 - **`fuel34b…gate-wot3` — read 17/12 evening** (`87`;
   `changecheck.py check 87 --expect d2= d1= cover014= fuel_lh= rpm=
   advance= air= --before 86 --record wot3`): all seven as predicted;

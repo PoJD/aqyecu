@@ -253,7 +253,7 @@ class TestFixtureContent(unittest.TestCase):
                 "82_alt1_z1.txt", "83_alt2_z1.txt",
                 "84_alt3_z1.txt", "85_image_z1.txt",
                 "86_gate_z1.txt", "87_wot3_z1.txt",
-                "88_wot3b_z1.txt"}
+                "88_wot3b_z1.txt", "89_wot3tel_z1.txt"}
     ACCEPTED_IDS = {0x1A0, 0x280, 0x288, 0x320, 0x420, 0x480}
     #: From 10/11/2026 the filter keeps 0x520 as well, for the odometer
     #: (the maintainer's request; canfuel's docs/firmware/can-decoding.md, *The bus
@@ -261,7 +261,8 @@ class TestFixtureContent(unittest.TestCase):
     KEPT_FROM_10_11 = {0x520}
     #: From the first capture on an image that sends it (a recipe of
     #: ecu/m59img.py ending in `-tel`; plan.md, 18/12/2026) the filter
-    #: keeps the ECU's own frame as well, read by tools/ecuframe.py.
+    #: keeps the ECU's own frame as well, read by tools/ecuframe.py: `89`
+    #: is the first.
     KEPT_WITH_THE_ECUS_FRAME = {0x6B0}
 
     #: The last few milliseconds of 20, as the ignition goes off and the bus
@@ -597,7 +598,8 @@ class TestFixtureContent(unittest.TestCase):
         moment after the capture was started (the laptop's note: the
         ignition already on), and its first 1.6 s read 0x43, then 0x42
         for 13 ms -- the unit had only just started, 112 s before the
-        engine did.
+        engine did. 89_wot3tel_z1 has it at 248.3 s: the key was turned
+        off for 3 s after the idle and on again, the engine not started.
         """
         boundary = ("01_ign_only.txt", "06_trip_reset.txt",
                     "25_sessionA_cold_z1.txt", "26_sessionA_warm_z1.txt",
@@ -607,7 +609,8 @@ class TestFixtureContent(unittest.TestCase):
                     "54_8z_first_drive_z1.txt",
                     "56_8e_rear_probe_drive_z1.txt",
                     "60_8ae_drive_z1.txt", "66_step2_z1.txt",
-                    "67_stagez4_z1.txt", "82_alt1_z1.txt")
+                    "67_stagez4_z1.txt", "82_alt1_z1.txt",
+                    "89_wot3tel_z1.txt")
         for name, facts in self.facts.items():
             gates = set(facts["b1_1a0"])
             if name in boundary:

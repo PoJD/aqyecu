@@ -1,10 +1,14 @@
 """ecuframe.py: the ECU's own frame, 0x6B0, read from a capture.
 
-No capture holds the frame yet (the image that sends it is built and not
-written, 18/12/2026): the frames here are made by `m59tel.encode()`, which
-`ecu/test_m59tel.py` holds against the patch's own bytes on every page.
+The frames here are made by `m59tel.encode()`, which `ecu/test_m59tel.py`
+holds against the patch's own bytes on every page. One capture holds the
+frame, `89` (18/12/2026 night, the first image written that sends it):
+with the ignition on and the engine stopped only, for that image's two
+changed calls stand in a loop the ECU leaves when the engine starts
+(`TheFirstCapture`, below; ecu/README.md, *The first write*).
 """
 import contextlib
+import errno
 import io
 import os
 import tempfile
@@ -219,7 +223,7 @@ class Reports(unittest.TestCase):
                 "load": 30, "pass": 96,
                 "rough1": 40, "rough3": 900 if b % 9 == 4 else 60,
                 "rough4": -30, "rough2": 20,
-                "altitude": 124, "adapt_add": 130, "adapt_mul": 125,
+                "altitude": 124, "adapt_add": 2, "adapt_mul": 125,
                 "retard3": 4 if 300 <= k < 500 else 0,
                 "lambda": 0x8000 + (200 if k % 100 < 50 else -200),
                 "front": 38 + 90, "rear": 38 + 130,
@@ -277,6 +281,37 @@ class Reports(unittest.TestCase):
         self.assertIn("rear 0.65 V", lines[3])
         self.assertEqual(len(self.text(ecuframe.report_dump, rows, 2).splitlines()), 2)
 
+    def test_the_dump_ends_quietly_when_its_reader_has_gone(self):
+        """`--dump | head`: a closed pipe is a broken pipe on Linux and
+        "invalid argument" on Windows (the session of `89`); neither is a
+        failure of the tool. Any other error of the output is."""
+        class Closed:
+            def __init__(self, code):
+                self.code, self.lines = code, 0
+
+            def write(self, text):
+                self.lines += text.count("\n")
+                if self.lines > 3:
+                    raise OSError(self.code, "the reader has gone")
+                return len(text)
+
+            def flush(self):
+                pass
+
+        frames = capture(40, self.drive)
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "tel_z1.txt")
+            with open(path, "w", encoding="ascii") as fh:
+                for f in frames:
+                    fh.write(f"t{f.can_id:03X}{len(f.data)}{f.data.hex().upper()}"
+                             f"{f.ts_ms:04X}\n")
+            for code in (errno.EPIPE, errno.EINVAL):
+                with contextlib.redirect_stdout(Closed(code)):
+                    self.assertEqual(ecuframe.main([path, "--dump"]), 0)
+            with contextlib.redirect_stdout(Closed(errno.ENOSPC)):
+                with self.assertRaises(OSError):
+                    ecuframe.main([path, "--dump"])
+
     def test_a_capture_without_the_frame_says_so(self):
         rows, bursts = rows_of([burst(1000), burst(1010)])
         text = self.text(ecuframe.report, "x_z1.txt", rows, bursts)
@@ -323,7 +358,7 @@ def engine(k):
             "rough2": 256 * (_jump(b, 2, 5) - 2) + 200,
             "rough3": 256 * (_jump(b, 3, 9) - 4) + 90,
             "rough4": 256 * (_jump(b, 4, 6) - 3) + 31,
-            "altitude": 126, "adapt_add": 121, "adapt_mul": 139,
+            "altitude": 126, "adapt_add": -7, "adapt_mul": 139,
             "lambda": 0x8000 + 20 * swing,
             "front": 38 + 80 + swing, "rear": 38 + 130 + _jump(k // 70, 5, 4)}
 
@@ -336,7 +371,7 @@ SHOWN = {
     "033": lambda c: [f"{100 * ((c['lambda'] >> 8) - 128) / 128:.1f}",
                       f"{0.005 * (c['front'] - 38):.3f}", " ", " "],
     "036": lambda c: [f"{0.005 * (c['rear'] - 38):.3f}", "R1-S2 OK", " ", " "],
-    "032": lambda c: [f"{100 * (c['adapt_add'] - 128) / 128:.1f}",
+    "032": lambda c: [f"{100 * c['adapt_add'] / 128:.1f}",
                       f"{100 * (c['adapt_mul'] - 128) / 128:.1f}", " ", " "],
     "006": lambda c: ["800", "20.3", "54.0",
                       f"{100 * (c['altitude'] - 128) / 128:.1f}"],
@@ -430,7 +465,7 @@ class AgainstVcds(unittest.TestCase):
         self.assertFalse(front.agrees)
         # a held cell: the shift that would make it agree is named
         off = dict(SHOWN)
-        off["032"] = lambda c: [f"{100 * (c['adapt_add'] - 128 + 2) / 128:.1f}",
+        off["032"] = lambda c: [f"{100 * (c['adapt_add'] + 2) / 128:.1f}",
                                 SHOWN["032"](c)[1], " ", " "]
         path = self.log("add2.csv", ("006", "032", "204"), 30.0, 20, shown=off)
         (_, _, _, fields), = self.fields([path], given=[30.0])
@@ -515,6 +550,12 @@ class AgainstVcds(unittest.TestCase):
                          [1, 3, 6])
         self.assertEqual((cells[("032", 1)][2]("-5.5"), cells[("032", 2)][2]("8.6")),
                          (-7, 11))
+        # the frame's side: 032.1 a signed byte as decode() gives it, 032.2
+        # centred on 128 (`89`: 00 and 80 where VCDS showed 0.0 and 0.0)
+        self.assertEqual((cells[("032", 1)][3](-7), cells[("032", 2)][3](139)),
+                         (-7, 11))
+        self.assertEqual((cells[("032", 1)][3](0), cells[("032", 2)][3](0x80)),
+                         (0, 0))
         self.assertEqual(cells[("006", 4)][2]("-1.6"), -2)
         self.assertEqual([cells[("014", 4)][2](x) for x in ("aktivováno", "deaktiv.")],
                          [1, 0])
@@ -555,6 +596,66 @@ def counted(n, run, lag=0, rough=None):
         out.update({f"rough{c}": v for c, v in rough.items()})
         return out
     return rows_of(capture(n, cells))[0]
+
+
+class TheFirstCapture(unittest.TestCase):
+    """`89`, 18/12/2026 night: `...-wot3-tel` written, the ignition on, a
+    start, two minutes' idle, the key off and on. The frame as the ECU
+    really sends it -- and only while the engine is stopped."""
+    FIX = os.path.join(os.path.dirname(__file__), "..", "test", "fixtures")
+    CAPTURE = os.path.join(FIX, "89_wot3tel_z1.txt")
+    LOGS = [os.path.join(FIX, "vcds", "vcds-wot3tel-014-003-020.csv"),
+            os.path.join(FIX, "vcds", "vcds-wot3tel-end-adaptations-032-055.csv")]
+
+    @classmethod
+    def setUpClass(cls):
+        if not os.path.exists(cls.CAPTURE):
+            raise unittest.SkipTest("fixture absent")
+        cls.rows, cls.bursts = ecuframe.read(cls.CAPTURE)
+
+    def test_the_frame_is_sent_while_the_engine_is_stopped_and_never_while_it_runs(self):
+        running = [t for t, rpm in self.bursts if rpm > 0]
+        first, last = running[0], running[-1]
+        self.assertAlmostEqual(first, 116.33, delta=0.05)
+        self.assertAlmostEqual(last, 245.14, delta=0.05)
+        before = [r.t for r in self.rows if r.t < first]
+        inside = [r.t for r in self.rows if first + 0.06 < r.t <= last]
+        after = [r.t for r in self.rows if r.t > last]
+        # the ECU leaves the loop the two changed calls stand in 54 ms
+        # after the crank first turns, and comes back to it by a reset
+        self.assertEqual(inside, [])
+        self.assertAlmostEqual(max(r.t for r in self.rows if r.t <= last) - first,
+                               0.054, delta=0.006)
+        self.assertGreater(len(before), 0.9 * sum(1 for t, _ in self.bursts if t < first))
+        self.assertGreater(len(after), 0.85 * sum(1 for t, _ in self.bursts if t > last))
+        self.assertEqual({r.page for r in self.rows}, {0, 1, 2, 3})
+        self.assertEqual(ecuframe.caught(self.rows, self.bursts)["repeats"], 0)
+
+    def test_where_the_frame_stands_before_the_start(self):
+        f = ecuframe.figures(self.rows, self.bursts)
+        after, _, passes = ecuframe.timing(self.rows, self.bursts)
+        self.assertGreater(sum(n for ms, n in after.items() if 4 <= ms <= 6)
+                           / sum(after.values()), 0.9)
+        # page 0's own clock: the request about 9 ms into the pass, so the
+        # send routine's call about 3.9 ms into it -- and never past 10
+        passes = sorted(passes)
+        self.assertAlmostEqual(passes[len(passes) // 2], 8.96, delta=0.07)
+        self.assertLess(passes[-1], 10.0)
+        self.assertEqual(f["counting"], 0.0)       # 014.4 "deaktiv.", the engine stopped
+        self.assertEqual((f["add"][0], f["add"][-1], f["mul"][0]), (0.0, 0.0, 0.0))
+
+    def test_every_field_vcds_logged_agrees_with_the_logs_set_unaided(self):
+        got = ecuframe.against_vcds(self.rows, self.bursts, self.LOGS)
+        (_, off, how, first), (_, off2, how2, second) = got
+        self.assertEqual((how, how2), ("engine speed", "its header's clock"))
+        self.assertAlmostEqual(off, 62.5, delta=1.0)
+        self.assertAlmostEqual(off2 - off, 362.0, delta=1.0)
+        self.assertEqual([(c.group, c.field) for c in first + second],
+                         [("020", 1), ("020", 2), ("020", 3), ("020", 4),
+                          ("014", 4), ("032", 1), ("032", 2)])
+        for c in first + second:
+            self.assertTrue(c.agrees, (c.group, c.field))
+            self.assertEqual(c.share, 1.0)
 
 
 class AgainstTheBus(unittest.TestCase):

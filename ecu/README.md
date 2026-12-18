@@ -1280,7 +1280,7 @@ canfuel's [`docs/firmware/frames.md`](https://github.com/PoJD/canfuel/blob/main/
 - *Not known*: which term makes the two bits; what `D25A` and the table
   `0464` limit b4 by; the scale in `FD`.
 
-## The ECU's own figures on the bus — read and built 18/12/2026; not written
+## The ECU's own figures on the bus — written 18/12/2026 night: the frame comes before the start only
 
 Read in the original image with `m96dis.py` at *the owner's* word (18/12
 evening; `docs/engine-health/plan.md`, *The ECU's own figures on the
@@ -1290,9 +1290,19 @@ own, 0x6B0, from a message object the CAN controller has free, by 404
 bytes of code in erased flash and two changed calls.** He agreed the
 design the same night ("build it as a recipe in `m59img.py`"), and it is
 the recipe **`fuel34b-adv8-swing6-throttle-gate-wot3-tel`** (*The build*,
-below). **Nothing has been written to the ECU**: the write is a step
-of his since the same night (`plan.md` Part 1, *Next*: the ignition on,
-a start, a standing idle with the frame set against VCDS).
+below), **written to the ECU the same night** (`89`).
+
+⚠ **On that image the frame is sent with the ignition on and the engine
+stopped, and never with the engine running** (*The first write*, below):
+both changed calls stand in the loop the ECU runs **before the engine
+starts**, which this section took for its main loop until `89` was read
+(18/12, late night). The
+engine starts and runs as before, the frame's bytes are right, and the
+image is still in the ECU. **The fix is the recipe
+`fuel34b-adv8-swing6-throttle-gate-wot3-tel2`** (*The fix*, below; *the
+owner's* word the same night): `…-tel` byte for byte, and the one jump
+that enters the running engine's pass turned to a second copy of the
+frame's code. **Built; not written.**
 
 ### What the image says
 
@@ -1312,17 +1322,24 @@ a start, a standing idle with the frame set against VCDS).
   addresses them otherwise, but `0x2491B`–`0x2499B`, which writes object
   14's two control bytes (*not read*). No object raises an interrupt
   (`95`: valid, both interrupt enables reset): the controller is polled
-  from the main loop.
-- **The main loop** (bank 5, `0x140C3`–`0x145CA`) is a 10 ms raster on
+  from the passes.
+- **The loop before the start** (bank 5, `0x140C3`–`0x145CA`; *"the
+  main loop" here until `89` was read, and it is not: The first write,
+  below*)
+  is a 10 ms raster on
   TIMER1 (`1F9A`, 1 µs a count): `LCALL 068E1; LD F0,1F9A; SUB F0,36; CMP
   F0,#2710; JNC 140C3; ADD 36,#2710; INC 32`, then the pass's tasks, then
   `LJMP 140C3`. Register `36` is the pass's tick, `32` counts the passes.
+  **The ECU runs it from its reset until the crank turns** and leaves it
+  for good then (`0x145BD`–`0x145C8`, on to `0x14B4E`).
   **What it calls while it waits, `068E1`, is the ECU's own checksum**:
   a trampoline into bank B's `0x2F21E`, which sums 16 bytes of the flash
   a call over the ranges NefMoto's sum takes (the holes at `0x400`,
   `0x1B00` and `0x1F00`; the banks through `0x00350`), compares with
   `0xBF00` at the end and files fault entry `0x5C` on a difference. So
-  **the checksum is checked by the running ECU, all the time** (no
+  **the checksum is checked by the running ECU, all the time** — at
+  every turn of this wait before the start, and with the engine running
+  once in two passes (`0x20D35`, the one other call of `068E1`) — (no
   image written so far has left a fault of the control unit itself in
   the memory), and the registers that routine uses — `F0`, `F2`, `F4`,
   `F8`–`FF`, `E0`–`EF` — hold nothing across the wait.
@@ -1341,8 +1358,10 @@ a start, a standing idle with the frame set against VCDS).
   at `0x0400`–`0x04FF` (the cells `0404`, `048A`) and register `02`
   reading all ones are the 8xC196 KR / NT group's; the loader in one-time
   memory (*The procedure*) fits an 87C196 of it.
-- **The send routine** is `0x15932`, called once in every pass
-  (`0x14480`) and from one other place (`0x171D0`, *not read*). It sends nothing
+- **The send routine** is `0x15932`, called once in every pass of the
+  loop before the start (`0x14480`) and from one other place, `0x171D0`
+  — *not read until `89` was*: **the pass of the running engine** (*The
+  first write*, below). It sends nothing
   while the controller is in Init or bus-off (then the set-up above),
   while the start's countdown `D0DA` runs, or with bit 3 of `D361` clear
   (*not traced*). Otherwise **all four frames, one after another, in
@@ -1363,12 +1382,13 @@ a start, a standing idle with the frame set against VCDS).
   known*. The design leaves 0x488 as it is.
 - **Erased flash** (runs of `0xFF`): in the common area `0x06C44`–`0x06CFF`
   (188 bytes), `0x077C8`–`0x07834` and `0x0BCED`–`0x0BEFF` (the balance
-  block in it); at the end of every bank — **bank 5, the main loop's and
-  the send routine's: `0x17902`–`0x17FFF`, 1,790 bytes** (`0x17901` is a
+  block in it); at the end of every bank — **bank 5, the send routine's
+  and the loop's before the start: `0x17902`–`0x17FFF`, 1,790 bytes** (`0x17901` is a
   bare `RET` called from `0x1460A`); `0x0FCA9` (855), `0x13D2A` (726),
   `0x1BA8E` (1,394), `0x1FE5C` (420), `0x2286C` (6,036), `0x25A20`
   (9,696), `0x2B935` (1,739), and everything from `0x2F78B`. A routine
-  placed in bank 5 is reached from the main loop by a plain `LCALL`, no
+  placed in bank 5 is reached from that loop — and from the last part of
+  the running engine's pass, `0x165B3`–`0x171EB` — by a plain `LCALL`, no
   trampoline. The checksum takes `0xC000`–`0x3BFFF`, so the patch's bytes
   are balanced in `0xBD00`–`0xBE00` like any recipe's.
 
@@ -1455,8 +1475,10 @@ above: 0x050, 0x0C2, 0x1A0, 0x200, 0x280, 0x288, 0x320, 0x420, 0x480,
 0x488, 0x4A0, 0x520, 0x5A0, 0x5D0, 0x5D8; the converter's are
 0x600–0x607), and it is the highest of them all, so it loses every
 arbitration and delays nobody's frame. **One frame for each of the ECU's
-own bursts** — 100 a second with the engine running — **sent about 5 ms
-after the burst**, in the middle between two. b0 is the ECU's burst
+own bursts** — 100 a second — **sent about 5 ms after the burst**, in
+the middle between two (*so designed; on `…-tel` that holds before the
+start alone, and `…-tel2` sends the running engine's at the start of its
+next pass: The first write, The fix*). b0 is the ECU's burst
 counter `D0DE`, 0 to 15: its two low bits name the page, the whole byte
 counts the frames, so a reader sees every lost one. Each page comes every
 40 ms; the lambda controller, on two pages, every 20 ms.
@@ -1473,12 +1495,12 @@ counts the frames, so a reader sees every lost one. Each page comes every
 | `CBF0`, `CBF2`, `CBF4`, `CBF6` | the last roughness of cylinders 1, 3, 4, 2 (202.1, .3, .4, .2) | signed word, low byte first; 256 = one unit of the threshold map (*Misfire detection*: 4 to 5 at a warm idle with the wheel learnt) | once in 720°, all four together |
 | status, bits 5–3 | `CBAD`, the batch's counter | steps by one (8 in the byte) | with every batch: tells a new set of four from the last |
 | status, bits 1–0 | `3E`, the cylinder counter | 0 to 3; the knock control's slot is (`3E` − 2) mod 4, slots 0 to 3 being cylinders 1, 3, 4, 2 (*Knock control*) | at every segment; the byte is read when the frame is filled |
-| status, bit 7 | `CBF8` bit 7: detection counting (014.4) | | |
+| status, bit 7 | `CBF8` bit 7: detection **not** counting (014.4 "deaktiv."; *"counting" here until `89`: The first write*) | | |
 | status, bit 6 | `C012` bit 0: the crank wheel's band 1 learnt (204.1's fifth digit) | | |
 | `A6` | the load every map reads | byte (*The load field*) | |
-| time in the pass | TIMER1 less register `36` when the frame is requested | 64 µs a count | the patch's own: where in the pass it sends |
+| time in the pass | TIMER1 less register `36` when the frame is requested | 64 µs a count, modulo 256 | the patch's own: where in the pass it sends; with the engine running 0, or 192 and over for a pass started early (*The fix*) |
 | `C00D` | the altitude factor (006.4) | byte, 128 = 1.0 | |
-| `C829`, `C825` | the adaptations, 032.1 (centred) and 032.2 | the high bytes of the words `C828` and `C824`, as VCDS shows them | |
+| `C829`, `C825` | the adaptations, 032.1 and 032.2 | the high bytes of the words `C828` and `C824`, as VCDS shows them: **032.1 a signed byte about nought, 032.2 centred on 128** (*both "centred" here until `89`*) | |
 | `CDF7`, `CDF9`, `CDFB`, `CDFD` | the knock control's retard, slots 0 to 3: cylinders 1, 3, 4, 2 (020.1 to .4) | byte, 0.75 °CA a step | at that slot's ignition |
 | `C802` / `C803` | the lambda controller (033.1 is the high byte) | word, low byte first; one count 0.00305 % (*The lambda controller*) | every 20 ms on the bus |
 | `C816`, `C817` | the front and the rear probe as the ECU reads them (033.2; 036.1) | byte, 5 mV a count | |
@@ -1494,10 +1516,12 @@ it as the air a revolution) **is the load after the cap times the engine
 speed** (*The altitude factor, the throttle model and the cap*) — `A6`
 and 0x280's engine speed give it — and is not carried.
 
-**The rule, and why two calls are changed.** The frame must stand 3 ms
+**The rule, and why two calls are changed** (*as designed, for what was
+taken for the main loop; it is the loop before the start, and the rule
+holds there*). The frame must stand 3 ms
 or more clear of the burst (above), and where the burst stands in the
 pass is not known from the image. So the patch does not count from the
-pass's tick: **patch B**, in place of the main loop's `LCALL 15932`,
+pass's tick: **patch B**, in place of that loop's `LCALL 15932`,
 notes TIMER1's high byte (256 µs a count) and jumps to the send routine;
 **patch A**, in place of the wait's `LCALL 068E1`, runs at every turn of
 the wait — and at least once a pass, when a pass leaves no wait — and
@@ -1559,7 +1583,7 @@ bytes the ECU gives its own sent frames.
 1799E F99E  C7 01 9B E8 F7     STB F7,E89B[00]
 179A3 F9A3  B3 01 AD CB F6     LDB F6,CBAD[00]      status: the batch counter
 179A8 F9A8  90 3E F6           ORB F6,3E            the cylinder counter
-179AB F9AB  B3 01 F8 CB F7     LDB F7,CBF8[00]      detection counting
+179AB F9AB  B3 01 F8 CB F7     LDB F7,CBF8[00]      detection not counting
 179B0 F9B0  71 80 F7           ANDB F7,#80
 179B3 F9B3  90 F7 F6           ORB F6,F7
 179B6 F9B6  B3 01 12 C0 F7     LDB F7,C012[00]      band 1 learnt
@@ -1716,7 +1740,7 @@ ORIGINAL` prints the listing above and runs every check below again):
   and at part load: from 0x1A0's count. In the pulls less, by an amount
   the first capture gives.
 
-### The build — 18/12/2026 night; not written
+### The build — 18/12/2026 night; written the same night (`89`)
 
 *The owner's* word on the design: "build it as a recipe in `m59img.py`".
 
@@ -1772,18 +1796,291 @@ ORIGINAL` prints the listing above and runs every check below again):
   the mark stroke by stroke — and `knockbus.py`'s pulls beside the four
   retards, the cylinder named. Its tests
   make their frames with `m59tel.encode()`, which `test_m59tel.py`
-  holds against the patch's own bytes on every page. **No capture
-  holds the frame until the write**, and the reader's windows are the
-  desk's until one does.
-- **For the write** (a step since 18/12 night; `plan.md` Part 1, *Next*,
-  is the session and Part 2, *The ECU's own figures on the bus*, why a
-  start decides and its prediction): the image changes no map; a write
+  holds against the patch's own bytes on every page. **`89` is the
+  first capture that holds the frame, with the engine stopped alone**;
+  the reader's windows for a running engine are the desk's until
+  `…-tel2`'s first capture.
+- **The write** (18/12 night; `89`): the image changes no map; a write
   forgets the adaptations and the crank wheel as every write does; the
-  ECU sends its frames with the ignition on, so the frame is looked for
-  before the starter turns; **the fixture's filter keeps 0x6B0 from
-  that capture on**; and an ECU that sends no frame, or an engine that
-  does not start or hold its idle on it, gets `…-wot3` written back and
-  nothing else tried.
+  ECU sends its frames with the ignition on, and the frame was there
+  before the starter turned; **the fixture's filter keeps 0x6B0 from
+  `89` on**. What it showed is the next section.
+
+### The first write — `89`: two programs, and the frame was put into the first
+
+**What the capture shows.** 31,895 frames of 0x6B0, **every one with the
+engine stopped**: from the ignition on to the start, and again from the
+key back on after the engine was stopped. The crank first turns at
+116.334 s; **the last frame comes at 116.388 s**, 54 ms later, at about
+130 rpm; none in the 128.8 s the engine ran; 0x280 falls silent at
+245.139 s for 3.15 s (the key off, the ECU's reset), and the frame is
+back with it. The frame's bytes are right (below), the engine started
+in 736 ms and idled as on `…-wot3`, no fault was stored but the "no
+communication" codes of every write. 0x280's own gaps are what they
+were in `88` — a fifth frame costs the ECU's nothing.
+
+**Why: the ECU runs two programs, and both changed calls stand in the
+first** (read in the original with `m96dis.py`, 18/12 night):
+
+- **From its reset until the crank turns** it runs the loop at
+  `0x140C3`–`0x145CA` (bank 5; entered by `0x0DADF: LJMP 2277`). Its
+  last instructions test for the start (`0x145BD`–`0x145C8`: `JBC 8C,3`,
+  `JBC 90,5`, `CMP 42,03D4[24]`, `JNH 145CD`); from there it runs
+  `0x145CD`–`0x14B4E` once and leaves by `LJMP 0228A`, into bank 4.
+  A sweep of `0x140C3`–`0x14B51` finds no other way out but two `RST`,
+  and nothing jumps back in: **only a reset returns to it.**
+- **With the engine running** it runs a background loop over banks 4
+  and 7 (`0x1FE59: LJMP 228A`, `0x13B97: LJMP 233F`) that calls **a
+  dispatcher in the common area, `0x022D4`, from 118 places**: `LD
+  F0,1F9A; SUB F0,36; CMP F0,#2710; JC 022E3; RET` — nothing until 10 ms
+  have gone — then `ADD 36,#2710; INC 32` and **the pass**: the bank
+  latch to 6 and `0x022FB: LJMP 0C000`; bank 6 (`0x18000`–`0x1B0BE`)
+  hands on through `0x022FE` to bank 8 (`0x20000`–`0x21EC3`; one of two
+  halves by `32`'s bit 0, and in one of them the checksum's slice,
+  `0x20D35: LCALL 068E1`), through `0x02311` to bank A
+  (`0x28000`–`0x29A99`), through `0x02324` to bank 5
+  (`0x165B3`–`0x171EB`), where **`0x171D0: LCALL 15932` is the send
+  routine's call**, the pass's last work; then `0x171DC` files the
+  pass's own length in `CFC4` and `0x02337` puts the bank back and
+  returns into the background loop. The top of that loop
+  (`0x10003`–`0x10011`) starts a pass early, by `LCALL 022E3`, once 7 ms
+  have gone since the tick. Bank 6's first instructions note the pass's
+  start (`CFC2`) and period (`CFC6`) and **check the stack pointer
+  (`0x04FC`), the window register (0) and four words of the register
+  file against constants** before anything else, to a fault path
+  otherwise: what is put in front of them must leave all of it alone.
+- So the wait's hook and the send call's hook (`0x140C3`, `0x14480`) are
+  never reached once the engine has started. *What the image says*,
+  above, had the first loop as "the main loop", the send routine's
+  second caller as "not read", and the checksum as checked "at every
+  turn of the wait"; all three are corrected there. `plan.md` had the
+  start as what decides whether the frame is seen at all: the frame
+  before the start proved the code and said nothing about the running
+  engine.
+
+**When the frame came, before the start**: 5 ms after 0x280 in most
+passes (4 to 6), page 0's last byte 8.58 to 9.98 ms after the tick
+(median 8.96) — the send routine's call stands about 3.9 ms into that
+loop's pass, and the rule's 20 counts put the frame where it was meant.
+
+**Where the burst stands in the running engine's pass** (the bus, `87`
+to `89`; *reasoned* from the burst's place on the 10 ms grid): at the
+start the burst moves about 1.7 to 2 ms later on the grid — **5.2 to
+5.9 ms after the tick at a warm idle** — and later still with engine
+speed, by about 0.3 ms at 1,000–1,500 rpm, 0.65 at 1,500–2,000, 1.1 at
+2,000–2,500, 1.6 at 2,500–3,500 and 2.0 at 3,500–4,000. A pass keeps
+its 10 ms to 5,000 rpm (the mean gap 10.00 ms), then runs over: 10.18 ms
+at 5,000–5,500, 10.80 at 5,500–6,000, 11.28 above 6,000 — there the
+passes follow one another with no wait between. At an idle 12 to 20 %
+of the passes start 2 to 3 ms early (the background loop's own rule).
+
+**Two faults of the reader, found on `89` and corrected** (`m59tel.py`,
+`tools/ecuframe.py`; the patch's bytes are as they were):
+
+- **032.1 is a signed byte about nought**, not centred on 128 like
+  032.2: the frame held 0 where VCDS showed 0.0 % after the write's
+  reset, and the reader printed −100 %. VCDS's own handler
+  (`0x2D932`) adds `0x80` to `C829` before it scales it (`0x2D945`),
+  and the reset writes 0 to `C828`.
+- **The status byte's bit 7 says that misfire detection is *not*
+  counting** (014.4 "deaktiv."; VCDS's handler, `0x2DDF2`): it was set
+  in every frame of the stopped engine, where 014.4 showed the
+  detection off. `decode()` gives `counting` as the bit clear.
+- And of `tools/cutscan.py`'s `align()`, which `ecuframe.py --vcds`
+  sets a log by: it took an offset where the overlapped samples' engine
+  speed did not move at all — the log's standing part against the
+  capture's — and set `89`'s 014 log 272 s early; an offset now counts
+  only where the overlapped samples span half the log's range of engine
+  speed. With the three: 020.1 to .4, 014.4, 032.1 and 032.2 agree with
+  the frame in every sample, unaided (**weak evidence**: the engine
+  stopped, 020 all zero).
+
+### The fix — `…-tel2`: the frame at the start of the running engine's pass
+
+*The owner's* word (18/12 night, on `89`): "the frames come with the
+ignition on only, not with the engine running: find out why and propose
+a fix"; then, on the proposal: **a frame the USBtin loses is no loss —
+the converter loses none** (the adapter's older transceiver and small
+buffers; seen on the bench in the summer) — and to build it at once.
+
+- **The recipe**: `fuel34b-adv8-swing6-throttle-gate-wot3-tel2` —
+  **`…-tel` byte for byte** (what runs before the start stays as the car
+  has proved it), **one jump changed and 376 bytes of code beside it**:
+  the dispatcher's `0x022FB: LJMP 0C000`, the one way into the running
+  engine's pass, goes to `0x1BA90` in the erased flash that ends bank 6
+  (`0x1BA8E`–`0x1BFFF`, 1,394 bytes behind that bank's last `RET`) —
+  the bank the latch holds at that jump, so no bank is switched. The
+  code there sends the frame **for the burst the last pass sent** — the
+  ECU's counter `D0DE` against b0 of the frame last sent, as before the
+  start — and jumps on to `0xC000`, the pass's first instruction. No
+  rule of time and no note of the burst: the burst stands at the pass's
+  end, so the pass's start is the place farthest from it.
+  **SHA-256 `72119708…b460`**, built from the owner's original in the
+  session's scratchpad and verified (`verify`: every check `…-tel`
+  passes); 204 of the balance block's 257 bytes used.
+  ```
+  python m59img.py shaped original.bin tel2.bin --recipe fuel34b-adv8-swing6-throttle-gate-wot3-tel2
+  python m59img.py verify original.bin tel2.bin --recipe fuel34b-adv8-swing6-throttle-gate-wot3-tel2
+  ```
+- **The frame is the same** — one description (`LAYOUT`), one generator
+  (`m59tel.py`, `_frame`), instruction for instruction the code that
+  filled `89`'s frames. Page 0's last byte, the time in the pass, reads
+  0 at a pass's start, and 192 to 255 where the pass was started early
+  (a time before the tick, modulo 256: `0xD1` is 3 ms early).
+
+```
+022FB  E7 02 9D -> E7 92 D7     LJMP 0C000 -> LJMP 0FA90      the dispatcher's jump into the pass
+
+1BA90 FA90  C8 F6              PUSH F6               keep F6 / F7: the frame's scratch
+1BA92 FA92  B3 01 DE D0 F6     LDB F6,D0DE[00]       the ECU's burst counter
+1BA97 FA97  9B 01 97 E8 F6     CMPB F6,E897[00]      against b0 of the frame last sent
+1BA9C FA9C  D7 05              JNE 1BAA3
+1BA9E FA9E  CC F6              POP F6                nothing to send, or the frame is sent: F6 / F7 back
+1BAA0 FAA0  E7 5D C5           LJMP 18000            on to the pass's first instruction, as the dispatcher jumped
+1BAA3 FAA3  B3 01 90 E8 F7     LDB F7,E890[00]       object 9 valid?
+1BAA8 FAA8  3F F7 2F           JBS F7,7,1BADA
+1BAAB FAAB  B1 D6 F7           LDB F7,#D6            no: the identifier, 0x6B0 >> 3
+1BAAE FAAE  C7 01 92 E8 F7     STB F7,E892[00]
+1BAB3 FAB3  C7 01 93 E8 00     STB 00,E893[00]
+1BAB8 FAB8  C7 01 94 E8 00     STB 00,E894[00]
+1BABD FABD  C7 01 95 E8 00     STB 00,E895[00]
+1BAC2 FAC2  B1 88 F7           LDB F7,#88            8 bytes, sent, standard
+1BAC5 FAC5  C7 01 96 E8 F7     STB F7,E896[00]
+1BACA FACA  B1 55 F7           LDB F7,#55            control 1: nothing pending
+1BACD FACD  C7 01 91 E8 F7     STB F7,E891[00]
+1BAD2 FAD2  B1 95 F7           LDB F7,#95            control 0: valid, no interrupts
+1BAD5 FAD5  C7 01 90 E8 F7     STB F7,E890[00]
+1BADA FADA  A3 01 9A 1F F0     LD F0,1F9A[00]        the request's time in the pass
+1BADF FADF  68 36 F0           SUB F0,36
+1BAE2 FAE2  08 06 F0           SHR F0,#6             / 64 us
+1BAE5 FAE5  B1 FB F7           LDB F7,#FB            hold the object
+1BAE8 FAE8  C7 01 91 E8 F7     STB F7,E891[00]
+1BAED FAED  C7 01 97 E8 F6     STB F6,E897[00]       b0: the burst counter
+1BAF2 FAF2  31 F6 02           JBC F6,1,1BAF7        pages 0 and 1
+1BAF5 FAF5  20 8E              SJMP 1BB85            pages 2 and 3
+1BAF7 FAF7  38 F6 4D           JBS F6,0,1BB47
+1BAFA FAFA  A3 01 F0 CB F6     LD F6,CBF0[00]        page 0: cylinder 1's roughness
+1BAFF FAFF  C7 01 98 E8 F6     STB F6,E898[00]
+1BB04 FB04  C7 01 99 E8 F7     STB F7,E899[00]
+1BB09 FB09  A3 01 F2 CB F6     LD F6,CBF2[00]        cylinder 3's
+1BB0E FB0E  C7 01 9A E8 F6     STB F6,E89A[00]
+1BB13 FB13  C7 01 9B E8 F7     STB F7,E89B[00]
+1BB18 FB18  B3 01 AD CB F6     LDB F6,CBAD[00]       status: the batch counter
+1BB1D FB1D  90 3E F6           ORB F6,3E             the cylinder counter
+1BB20 FB20  B3 01 F8 CB F7     LDB F7,CBF8[00]       detection counting
+1BB25 FB25  71 80 F7           ANDB F7,#80
+1BB28 FB28  90 F7 F6           ORB F6,F7
+1BB2B FB2B  B3 01 12 C0 F7     LDB F7,C012[00]       band 1 learnt
+1BB30 FB30  30 F7 03           JBC F7,0,1BB36
+1BB33 FB33  91 40 F6           ORB F6,#40
+1BB36 FB36  C7 01 9C E8 F6     STB F6,E89C[00]       b5: status
+1BB3B FB3B  C7 01 9D E8 A6     STB A6,E89D[00]       b6: the load
+1BB40 FB40  C7 01 9E E8 F0     STB F0,E89E[00]       b7: the time in the pass
+1BB45 FB45  20 B6              SJMP 1BBFD
+1BB47 FB47  A3 01 F4 CB F6     LD F6,CBF4[00]        page 1: cylinder 4's roughness
+1BB4C FB4C  C7 01 98 E8 F6     STB F6,E898[00]
+1BB51 FB51  C7 01 99 E8 F7     STB F7,E899[00]
+1BB56 FB56  A3 01 F6 CB F6     LD F6,CBF6[00]        cylinder 2's
+1BB5B FB5B  C7 01 9A E8 F6     STB F6,E89A[00]
+1BB60 FB60  C7 01 9B E8 F7     STB F7,E89B[00]
+1BB65 FB65  B3 01 0D C0 F6     LDB F6,C00D[00]       the altitude factor
+1BB6A FB6A  C7 01 9C E8 F6     STB F6,E89C[00]
+1BB6F FB6F  B3 01 29 C8 F6     LDB F6,C829[00]       032.1
+1BB74 FB74  C7 01 9D E8 F6     STB F6,E89D[00]
+1BB79 FB79  B3 01 25 C8 F6     LDB F6,C825[00]       032.2
+1BB7E FB7E  C7 01 9E E8 F6     STB F6,E89E[00]
+1BB83 FB83  20 78              SJMP 1BBFD
+1BB85 FB85  38 F6 34           JBS F6,0,1BBBC
+1BB88 FB88  B3 01 F7 CD F6     LDB F6,CDF7[00]       page 2: the knock retard, slots 0 to 3
+1BB8D FB8D  C7 01 98 E8 F6     STB F6,E898[00]
+1BB92 FB92  B3 01 F9 CD F6     LDB F6,CDF9[00]
+1BB97 FB97  C7 01 99 E8 F6     STB F6,E899[00]
+1BB9C FB9C  B3 01 FB CD F6     LDB F6,CDFB[00]
+1BBA1 FBA1  C7 01 9A E8 F6     STB F6,E89A[00]
+1BBA6 FBA6  B3 01 FD CD F6     LDB F6,CDFD[00]
+1BBAB FBAB  C7 01 9B E8 F6     STB F6,E89B[00]
+1BBB0 FBB0  B3 01 16 C8 F6     LDB F6,C816[00]       the front probe
+1BBB5 FBB5  C7 01 9E E8 F6     STB F6,E89E[00]
+1BBBA FBBA  20 32              SJMP 1BBEE
+1BBBC FBBC  B3 01 06 CC F6     LDB F6,CC06[00]       page 3: misfires by cylinder
+1BBC1 FBC1  C7 01 98 E8 F6     STB F6,E898[00]
+1BBC6 FBC6  B3 01 08 CC F6     LDB F6,CC08[00]
+1BBCB FBCB  C7 01 99 E8 F6     STB F6,E899[00]
+1BBD0 FBD0  B3 01 0A CC F6     LDB F6,CC0A[00]
+1BBD5 FBD5  C7 01 9A E8 F6     STB F6,E89A[00]
+1BBDA FBDA  B3 01 0C CC F6     LDB F6,CC0C[00]
+1BBDF FBDF  C7 01 9B E8 F6     STB F6,E89B[00]
+1BBE4 FBE4  B3 01 17 C8 F6     LDB F6,C817[00]       the rear probe
+1BBE9 FBE9  C7 01 9E E8 F6     STB F6,E89E[00]
+1BBEE FBEE  A3 01 02 C8 F6     LD F6,C802[00]        pages 2 and 3: the lambda controller
+1BBF3 FBF3  C7 01 9C E8 F6     STB F6,E89C[00]
+1BBF8 FBF8  C7 01 9D E8 F7     STB F7,E89D[00]
+1BBFD FBFD  B1 E6 F6           LDB F6,#E6            send
+1BC00 FC00  C7 01 91 E8 F6     STB F6,E891[00]
+1BC05 FC05  E7 96 FE           LJMP 1BA9E            the frame is requested
+```
+
+- **What the desk checked** (`python m59tel.py --image ORIGINAL`):
+  the 376 bytes read back through `m96dis.py` as the 87 instructions
+  written; **run on the interpreter from the dispatcher's jump to
+  `0xC000`**: each page's eight bytes as `…-tel`'s code leaves them,
+  control 1 at `E6`, **the stack pointer and every register but `F0` /
+  `F1` as they were**, no write outside object 9 (33 to 38
+  instructions); with no burst since the last frame 7 instructions and
+  no write; the object set up first when the ECU's set-up has cleared
+  it. **`F0` / `F1` are free there by the ECU's own code**: the pass's
+  first instruction is `LD F0,1F9A[00]`. **The ECU's own dispatcher run
+  from `0x022E9`** — where a pass is certain — **to `0xC000`, on the
+  original and on the patched image**: the same bank written to the
+  latch, the same word on the stack, the same registers. Nothing jumps
+  into `0x022E4`–`0x022FD` from elsewhere in the image, so every pass
+  comes through the changed jump. Each opcode stands in the ECU's own
+  code (16 of the 19 in bank 6's, `PUSH` and `POP` in the dispatcher's,
+  `ORB` between two registers in bank 5's), and all of them ran on the
+  car in `…-tel`.
+- **What it adds to a pass**: 7 instructions where nothing is sent,
+  about 35 with a frame — of the order of 50 µs in 10 ms, before the
+  pass notes its own start, so the ECU's measure of its pass (`CFC4`)
+  does not see it.
+- **What the adapter will catch** (*reasoned*, from where the burst
+  stands and 0x1A0's count in *What the bus shows of it*): the frame
+  comes 4.1 to 4.8 ms after the burst at a warm idle — about 99 in 100
+  caught — but in the passes started early, 1 to 3 ms after it (some
+  lost); 3 ms and over to about 2,500 rpm, 2 to 3 ms to 4,000 (about
+  95 in 100); **above about 5,500 rpm the passes follow without a
+  wait and the frame stands right behind the burst: about half
+  caught**. By his word that is accepted. The frame is requested after
+  the burst's four, from the object the controller sends last, so it
+  cannot cost a 0x280.
+- **What it could not**, beyond *The design*'s list: **run the
+  processor** — this is **the first image whose changed code runs with
+  the engine running**; `…-tel`'s ran before the start alone. That the
+  CAN controller and the RAM answer the same with bank 6 in the latch
+  as with bank 5 is *reasoned* (bank 6's own code reads the RAM there;
+  bank 9's writes object 14). What reads `CFC6`, the period between two
+  passes, was *not traced*: the patch stands before that note, so the
+  period is not changed by it.
+- **Considered and not built**: the frame from four places of the
+  pass's chain (`0x022E9`, `0x022FE`, `0x02311`, `0x02324`) by a routine
+  in the common area's erased flash, sent at the first one 3 ms after
+  the burst's note — it would keep 3 ms to the top of a pull. More
+  code on the running engine's path, a bank switched by the patch
+  itself, and the common area's gap (`0x06C44`–`0x06CFF`) is not shown
+  unused as a bank's end is. His word on the adapter settles it; it is
+  where to go if the pulls show too little of 020's fields.
+- **How sure** (*reasoned*): **that the engine starts and runs as
+  before: about nineteen in twenty** — one jump and 87 instructions
+  that keep the stack and the registers, in front of a pass whose own
+  first instructions check both; **that the frame then comes with the
+  engine running: about nine in ten** — the same code sent it in `89`.
+  **What failing costs**: an engine that does not start, stalls or
+  stores a fault of the control unit gets `…-tel` or `…-wot3` written
+  back through the same boot, which the flash's program has no part in
+  (*The procedure*).
+- **The write is a step of `plan.md`** (Part 1, *Next*; Part 2, *The
+  ECU's own figures on the bus*, the prediction): with the ignition on
+  the frame must be there as on `…-tel`; **what decides is the first
+  seconds after the start** — the frame goes on, or it does not.
 
 ## The procedure
 

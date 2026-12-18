@@ -183,7 +183,9 @@ class AgainstTheFixtures(unittest.TestCase):
         fuel34b-adv8-swing6-throttle-gate-wot (the crank wheel relearnt on
         the overrun), and 92 in wot3's, 87, the first on
         fuel34b-adv8-swing6-throttle-gate-wot3 (relearnt the same way),
-        and 25 in wot3b's, 88, the second on it (18/12, night).
+        and 25 in wot3b's, 88, the second on it (18/12, night); 89, the
+        start and the two minutes' idle in the garage on the image that
+        sends the ECU's own frame, was not driven and has none.
 
         Counted per log, so a change to the detector shows where it moved
         rather than only that the total did.

@@ -622,7 +622,9 @@ RECIPES["fuel34b-adv8-swing6-throttle-gate-wot3"] = dict(
 # and both against the README's listing. A recipe carries them as
 # `code`: applied and balanced like cells, but outside the calibration,
 # so the sum of 0x0000-0xBFFF alone is not kept (verify()).
-# Built 18/12/2026; not written.
+# Built 18/12/2026 and written that night (`89`): the frame comes with
+# the ignition on and stops when the engine starts -- the "main loop" is
+# the loop before the start (`...-tel2`, below).
 TELEMETRY_AT = 0x17910
 TELEMETRY_PATCH = bytes.fromhex(
     "B301DED0F69B0197E8F6D703E7C26FA3019A1FF07B01A7E8F19914F1D3EEB301"
@@ -649,6 +651,44 @@ TELEMETRY_CODE = {
        for a, (old, new) in TELEMETRY_HOOKS.items() for i in range(3)}}
 RECIPES["fuel34b-adv8-swing6-throttle-gate-wot3-tel"] = dict(
     RECIPES["fuel34b-adv8-swing6-throttle-gate-wot3"], code=TELEMETRY_CODE)
+
+# `...-tel2` (the owner, 18/12/2026 night, on `89`: "the frames come with
+# the ignition on only, not with the engine running. Find out why and
+# propose a fix", then that a frame the USBtin loses is no loss -- the
+# converter loses none; ecu/README.md, *The first write*, *The fix*).
+# `...-tel`'s two calls stand in the loop the ECU runs from its reset
+# until the crank turns; with the engine running it runs another program,
+# whose every 10 ms pass is entered by one jump of the dispatcher in the
+# common area (0x022FB, into bank 6). **`...-tel` as it is, byte for
+# byte, and beside it**: that jump turned to 376 bytes in the erased flash
+# that ends bank 6 -- the same frame, sent at the start of the pass for
+# the burst the last pass sent -- which then go on to the pass's first
+# instruction. Built 18/12/2026 night; not written.
+TELEMETRY2_AT = 0x1BA90
+TELEMETRY2_PATCH = bytes.fromhex(
+    "C8F6B301DED0F69B0197E8F6D705CCF6E75DC5B30190E8F73FF72FB1D6F7C701"
+    "92E8F7C70193E800C70194E800C70195E800B188F7C70196E8F7B155F7C70191"
+    "E8F7B195F7C70190E8F7A3019A1FF06836F00806F0B1FBF7C70191E8F7C70197"
+    "E8F631F602208E38F64DA301F0CBF6C70198E8F6C70199E8F7A301F2CBF6C701"
+    "9AE8F6C7019BE8F7B301ADCBF6903EF6B301F8CBF77180F790F7F6B30112C0F7"
+    "30F7039140F6C7019CE8F6C7019DE8A6C7019EE8F020B6A301F4CBF6C70198E8"
+    "F6C70199E8F7A301F6CBF6C7019AE8F6C7019BE8F7B3010DC0F6C7019CE8F6B3"
+    "0129C8F6C7019DE8F6B30125C8F6C7019EE8F6207838F634B301F7CDF6C70198"
+    "E8F6B301F9CDF6C70199E8F6B301FBCDF6C7019AE8F6B301FDCDF6C7019BE8F6"
+    "B30116C8F6C7019EE8F62032B30106CCF6C70198E8F6B30108CCF6C70199E8F6"
+    "B3010ACCF6C7019AE8F6B3010CCCF6C7019BE8F6B30117C8F6C7019EE8F6A301"
+    "02C8F6C7019CE8F6C7019DE8F7B1E6F6C70191E8F6E796FE")
+#: file offset: (the original's jump into the pass, the jump to the patch)
+TELEMETRY2_HOOKS = {
+    0x022FB: (bytes.fromhex("E7029D"), bytes.fromhex("E792D7")),
+}
+TELEMETRY2_CODE = {
+    **TELEMETRY_CODE,
+    **{TELEMETRY2_AT + i: (0xFF, b) for i, b in enumerate(TELEMETRY2_PATCH)},
+    **{a + i: (old[i], new[i])
+       for a, (old, new) in TELEMETRY2_HOOKS.items() for i in range(3)}}
+RECIPES["fuel34b-adv8-swing6-throttle-gate-wot3-tel2"] = dict(
+    RECIPES["fuel34b-adv8-swing6-throttle-gate-wot3"], code=TELEMETRY2_CODE)
 
 
 def shaped(orig, name):

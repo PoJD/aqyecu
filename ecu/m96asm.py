@@ -5,7 +5,8 @@ Not the canfuel firmware: this is for the car's own engine ECU (Bosch
 Motronic M5.9.2), whose processor is of the Intel MCS-96 family. Written
 18/12/2026 for the one piece of code this project puts into that ECU, the
 frame of its own figures (`m59tel.py`; ecu/README.md, *The ECU's own
-figures on the bus*). It knows the instructions that patch uses and no
+figures on the bus*). It knows the instructions that patch uses, and
+`LDBZE` of the ECU's own dispatcher the patch is entered from, and no
 more:
 
 * `Asm` writes them, each with the text `m96dis.py` gives the same bytes,
@@ -231,6 +232,9 @@ class Cpu:
             v = self._val(self._operand(aa, w), w)
             dst = self._fetch()
             (self.wb if w == 1 else self.ww)(dst, v)
+        elif base == 0xAC:                                   # LDBZE: a byte into a word
+            v = self._val(self._operand(aa, 1), 1)
+            self.ww(self._fetch(), v)
         elif op == 0xC7:                                     # STB, indexed
             a = self._operand(aa, 1)
             self.wb(a, self.rb(self._fetch()))

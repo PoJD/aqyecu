@@ -257,6 +257,24 @@ class TheVcdsLog(unittest.TestCase):
         self.assertGreater(off, 1500)
         self.assertLess(off, 1900)
 
+    def test_a_stretch_where_nothing_moves_does_not_set_a_log(self):
+        """`89`, 18/12/2026: the ignition on, a start, two minutes' idle,
+        the key off and on. The log's last minute of a stopped engine lies
+        on the capture's first with no error at all, 272 s early; the
+        start and the stop set it."""
+        vc = read_vcds(os.path.join(FIXTURES, "vcds",
+                                    "vcds-wot3tel-014-003-020.csv"))
+        rpm = series(os.path.join(FIXTURES, "89_wot3tel_z1.txt"))[0]
+        off = cutscan.align([(t, float(f[0])) for t, f in vc["014"]], rpm)
+        # two edges 0.9 s a sample apart set it to a few seconds; the
+        # engine's start is at 116.3 s of the capture and 54 s of the log
+        self.assertAlmostEqual(off, 62.5, delta=3.0)
+        # and made up: a start in the middle of two stretches of nothing
+        cap = [(t / 10, 0.0 if t < 3000 else 900.0) for t in range(6000)]
+        log = [(t, 0.0 if t < 100 else 900.0) for t in range(0, 250)]
+        # (every third sample is laid on the capture: the edge to 3 s)
+        self.assertAlmostEqual(cutscan.align(log, cap), 200.0, delta=2.5)
+
     def test_a_reconnected_log_reads_each_section_by_its_own_header(self):
         # VCDS reconnected 55 s into the drive home of 18/10 and put the
         # groups in another order: 014 first, then 001 and 003.

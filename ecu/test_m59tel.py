@@ -1,12 +1,13 @@
 """Tests for m59tel.py and m96asm.py: the frame of the ECU's own figures.
 
 No VW software is needed: the patch is this project's own code, and it is
-run from its two hooks to the two addresses of the ECU's it jumps on to,
-on a memory that holds nothing else.
+run from its hooks to the addresses of the ECU's it jumps on to, on a
+memory that holds nothing else.
 
-Three things are held together here: the bytes `m59tel.build()` assembles,
-the bytes `m59img.py` writes into an image (`TELEMETRY_PATCH`), and the
-listing in ecu/README.md that the owner agreed to.
+Three things are held together here: the bytes `m59tel.build()` and
+`build_pass()` assemble, the bytes `m59img.py` writes into an image
+(`TELEMETRY_PATCH`, `TELEMETRY2_PATCH`), and the listings in
+ecu/README.md that the owner agreed to.
 """
 
 import os
@@ -29,23 +30,76 @@ class Bytes(unittest.TestCase):
         self.assertEqual(t.PATCH, m59img.TELEMETRY_AT)
         self.assertEqual(t.hooks(a), m59img.TELEMETRY_HOOKS)
 
+    def test_the_pass_patch_is_what_m59img_writes(self):
+        a, code = t.build_pass()
+        self.assertEqual(code, m59img.TELEMETRY2_PATCH)
+        self.assertEqual(t.PASS_PATCH, m59img.TELEMETRY2_AT)
+        self.assertEqual(t.pass_hook(a), m59img.TELEMETRY2_HOOKS)
+        # `...-tel2` is `...-tel` and that beside it, nothing of it moved
+        for at, pair in m59img.TELEMETRY_CODE.items():
+            self.assertEqual(m59img.TELEMETRY2_CODE[at], pair)
+        self.assertEqual(len(m59img.TELEMETRY2_CODE),
+                         len(m59img.TELEMETRY_CODE) + len(code) + 3)
+
     def test_the_readme_lists_the_same_bytes(self):
         with open(os.path.join(HERE, "README.md"), encoding="utf-8") as f:
             text = f.read()
-        code = m59img.TELEMETRY_PATCH
-        listed = bytearray()
         line = re.compile(r"^([0-9A-F]{5}) ([0-9A-F]{4})  "
                           r"((?:[0-9A-F]{2} )*[0-9A-F]{2})\s{2,}", re.M)
-        for m in line.finditer(text):
-            off = int(m.group(1), 16)
-            if t.PATCH <= off < t.PATCH + len(code):
-                self.assertEqual(off, t.PATCH + len(listed))
-                self.assertEqual(int(m.group(2), 16), m96dis.logical(off))
-                listed += bytes.fromhex(m.group(3))
-        self.assertEqual(bytes(listed), code)
-        for off, (old, new) in m59img.TELEMETRY_HOOKS.items():
-            self.assertIn(f"{off:05X}  {old.hex(' ').upper()} -> "
-                          f"{new.hex(' ').upper()}", text)
+        for at, code, hooks in (
+                (t.PATCH, m59img.TELEMETRY_PATCH, m59img.TELEMETRY_HOOKS),
+                (t.PASS_PATCH, m59img.TELEMETRY2_PATCH, m59img.TELEMETRY2_HOOKS)):
+            listed = bytearray()
+            for m in line.finditer(text):
+                off = int(m.group(1), 16)
+                if at <= off < at + len(code):
+                    self.assertEqual(off, at + len(listed))
+                    self.assertEqual(int(m.group(2), 16), m96dis.logical(off))
+                    listed += bytes.fromhex(m.group(3))
+            self.assertEqual(bytes(listed), code)
+            for off, (old, new) in hooks.items():
+                self.assertIn(f"{off:05X}  {old.hex(' ').upper()} -> "
+                              f"{new.hex(' ').upper()}", text)
+
+    def test_the_pass_is_entered_by_the_dispatchers_jump_and_goes_on(self):
+        img = t.place(running=True)
+        a, code = t.build_pass()
+        hook = m96dis.decode(img, t.HOOK_PASS)
+        self.assertEqual(hook.text, "LJMP 0FA90")
+        self.assertEqual(m96dis.logical(t.PASS_PATCH), 0xFA90)
+        ins = m96dis.disasm(img, t.PASS_PATCH, t.PASS_PATCH + len(code))
+        # its only ways out: the pass's first instruction, from one place
+        self.assertEqual([i.text for i in ins if i.text.startswith(("LJMP", "RET", "LCALL"))],
+                         ["LJMP 18000", "LJMP 1BA9E"])
+        self.assertEqual([i.text for i in ins[:6]],
+                         ["PUSH F6", "LDB F6,D0DE[00]", "CMPB F6,E897[00]",
+                          "JNE 1BAA3", "POP F6", "LJMP 18000"])
+        # and the frame's own code is the first part's, instruction for
+        # instruction: what ran on the car in `89`
+        first = m96dis.disasm(t.place(), t.PATCH, t.PATCH + 404)
+        jump = re.compile(r"^((?:SJMP|J[A-Z]+)\b.*?)[0-9A-F]{5}$")
+        strip = lambda i: jump.sub(r"\1", i.text)  # noqa: E731
+        self.assertEqual([strip(i) for i in ins[6:-1]],
+                         [strip(i) for i in first[8:-6]])
+
+    def test_place_puts_the_pass_patch_only_when_asked(self):
+        self.assertEqual(t.place()[t.PASS_PATCH:t.PASS_PATCH + 8], b"\xff" * 8)
+        img = bytearray(b"\xff" * 0x40000)
+        for off, old in t.HOOK_OLD.items():
+            img[off:off + 3] = old
+        img[t.HOOK_PASS:t.HOOK_PASS + 3] = t.HOOK_PASS_OLD
+        both = t.place(bytes(img), running=True)
+        self.assertEqual(both[t.PASS_PATCH:t.PASS_PATCH + 376],
+                         m59img.TELEMETRY2_PATCH)
+        self.assertEqual(both[t.PATCH:t.PATCH + 404], m59img.TELEMETRY_PATCH)
+        bad = bytearray(img)
+        bad[t.HOOK_PASS + 2] ^= 1
+        with self.assertRaises(ValueError):
+            t.place(bytes(bad), running=True)
+        bad = bytearray(img)
+        bad[t.PASS_PATCH + 300] = 0
+        with self.assertRaises(ValueError):
+            t.place(bytes(bad), running=True)
 
     def test_the_hooks_call_the_patchs_two_entries(self):
         img = t.place()
@@ -87,9 +141,9 @@ class Desk(unittest.TestCase):
         signed = lambda v: v - 0x10000 if v >= 0x8000 else v  # noqa: E731
         want = {
             0: dict(rough1=signed(word(0xCBF0)), rough3=signed(word(0xCBF2)),
-                    batch=5, cyl=2, counting=True, band1=True, load=0x1E),
+                    batch=5, cyl=2, counting=False, band1=True, load=0x1E),
             1: dict(rough4=signed(word(0xCBF4)), rough2=signed(word(0xCBF6)),
-                    altitude=0x7C, adapt_add=0x81, adapt_mul=0x7F),
+                    altitude=0x7C, adapt_add=0x81 - 0x100, adapt_mul=0x7F),
             2: dict(retard1=4, retard3=0, retard4=6, retard2=1,
                     front=0x7D, **{"lambda": 0x80CD}),
             3: dict(misf1=3, misf3=17, misf4=0, misf2=1,
@@ -113,6 +167,38 @@ class Desk(unittest.TestCase):
                 counter, _, fields = t.decode(frame)
                 self.assertEqual(t.encode(counter, fields), frame)
 
+    def test_the_pass_fills_the_same_frame_as_the_wait(self):
+        """One frame's code in two places: on every page the running
+        engine's patch leaves the bytes the first part leaves, but page
+        0's last, the time in the pass."""
+        for burst in range(16):
+            wait, _ = t.run_wait(t.DESK_CELLS, burst, (burst - 1) & 0xFF,
+                                 in_pass=640)
+            run, _ = t.run_pass(t.DESK_CELLS, burst, (burst - 1) & 0xFF,
+                                since_tick=640)
+            self.assertEqual(bytes(run.m[t.OBJ:t.OBJ + 15]),
+                             bytes(wait.m[t.OBJ:t.OBJ + 15]))
+            self.assertEqual(run.pc, t.PASS_ENTRY)
+
+    def test_the_pass_sends_one_frame_for_a_burst_and_keeps_every_register(self):
+        keep = {r: (0x11 * r) & 0xFF for r in range(0x04, 0x100)
+                if r not in (t.F0, t.F1, t.TICK, t.TICK + 1, t.CYL_REG, 0xA6)}
+        cpu, _ = t.run_pass(t.DESK_CELLS, 9, 8, registers=keep)
+        self.assertEqual(cpu.m[t.DATA], 9)
+        self.assertEqual({r: cpu.m[r] for r in keep}, keep)
+        self.assertEqual(cpu.sp, Cpu.STACK)
+        again, n = t.run_pass(t.DESK_CELLS, 9, cpu.m[t.DATA], registers=keep)
+        self.assertEqual(n, 7)
+        self.assertEqual([w for w in again.writes if w[0] < Cpu.STACK - 8], [])
+        self.assertEqual({r: again.m[r] for r in range(0x04, 0x100) if r in keep}, keep)
+        self.assertEqual((again.m[t.F0], again.m[t.F1]), (0, 0))   # untouched
+
+    def test_a_pass_started_early_shows_in_page_0s_last_byte(self):
+        for us, want in ((0, 0), (40, 0), (64, 1), (-64, 0xFF), (-3000, 0xD1)):
+            cpu, _ = t.run_pass(t.DESK_CELLS, 4, 3, since_tick=us)
+            self.assertEqual(cpu.m[t.DATA + 7], want, us)
+            self.assertEqual(t.scaled("pass", want), us // 64 * 0.064)
+
     def test_one_frame_for_a_burst(self):
         cpu, _ = t.run_wait(t.DESK_CELLS, 9, 8)
         self.assertEqual(cpu.m[t.DATA], 9)
@@ -135,7 +221,7 @@ class Desk(unittest.TestCase):
             _, _, got = t.decode(bytes(cpu.m[t.DATA:t.DATA + 8]))
             self.assertEqual(
                 (got["batch"], got["cyl"], got["counting"], got["band1"]),
-                (batch >> 3, cyl, bool(counting & 0x80), bool(band & 1)))
+                (batch >> 3, cyl, not counting & 0x80, bool(band & 1)))
 
     def test_patch_a_writes_four_register_bytes_and_no_others(self):
         for burst, sent in ((1, 0), (2, 1), (3, 2), (4, 3), (5, 5)):
@@ -194,7 +280,12 @@ class Layout(unittest.TestCase):
         self.assertEqual(t.scaled("lambda", 0x8000), 0.0)
         self.assertAlmostEqual(t.scaled("lambda", 0x8100), 0.78125)
         self.assertAlmostEqual(t.scaled("front", 38 + 90), 0.45)
-        self.assertAlmostEqual(t.scaled("adapt_add", 121), -5.46875)
+        # 032.1 is a signed byte, 032.2 centred on 128 (`89`: the frame's
+        # 00 and 80 where VCDS showed 0.0 and 0.0 after the write)
+        self.assertAlmostEqual(t.scaled("adapt_add", -7), -5.46875)
+        self.assertEqual(t.scaled("adapt_add", 0), 0.0)
+        self.assertEqual(t.scaled("adapt_mul", 0x80), 0.0)
+        self.assertAlmostEqual(t.scaled("adapt_mul", 139), 8.59375)
         self.assertAlmostEqual(t.scaled("altitude", 115), 0.8984375)
         self.assertAlmostEqual(t.scaled("pass", 100), 6.4)
         self.assertEqual(t.scaled("misf4", 7), 7)

@@ -436,7 +436,15 @@ def read_vcds(path):
 
 
 def align(vcds_rpm, cap_rpm, max_err=40.0):
-    """Seconds to add to VCDS time to get capture time, by engine speed."""
+    """Seconds to add to VCDS time to get capture time, by engine speed.
+
+    An offset counts only where the samples it lays on the capture span
+    half of the engine speed the whole log spans: a stretch in which
+    nothing moves fits anywhere it is as still. (`89`, 18/12/2026: a log
+    of the ignition on, a start, two minutes' idle and the ignition on
+    again was set 272 s early, its last minute of a stopped engine on the
+    capture's first.)
+    """
     ts = [t for t, _ in cap_rpm]
     rs = [r for _, r in cap_rpm]
 
@@ -445,17 +453,21 @@ def align(vcds_rpm, cap_rpm, max_err=40.0):
         return rs[i] if 0 <= i < len(rs) else None
 
     sample = vcds_rpm[::3]
+    moves = (max(r for _, r in sample) - min(r for _, r in sample)) / 2
     best = None
     lo, hi = -vcds_rpm[-1][0], ts[-1]
     off = lo
     while off <= hi:
-        err, n = 0.0, 0
+        err, n, low, high = 0.0, 0, None, None
         for t, r in sample:
             c = at(t + off)
             if c is not None:
                 err += abs(c - r)
                 n += 1
-        if n >= max(10, len(sample) // 3) and (best is None or err / n < best[0]):
+                low = r if low is None or r < low else low
+                high = r if high is None or r > high else high
+        if (n >= max(10, len(sample) // 3) and high - low >= moves
+                and (best is None or err / n < best[0])):
             best = (err / n, off)
         off += 0.5
     if best is None or best[0] > max_err:

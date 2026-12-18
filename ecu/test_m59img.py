@@ -87,9 +87,9 @@ def synthetic():
     # and the reset value's high byte
     for a, (old, _) in m59img.ALTITUDE_HOLD.items():
         img[a] = old
-    # the frame of the ECU's own figures: the two calls it turns, and
-    # erased flash where its code goes
-    for a, (old, _) in m59img.TELEMETRY_CODE.items():
+    # the frame of the ECU's own figures: the two calls and the jump it
+    # turns, and erased flash where its code goes
+    for a, (old, _) in m59img.TELEMETRY2_CODE.items():
         img[a] = old
     ident = (b"06A906018EJ 2.0l R4/2V  MOTR HS V040261206327"
              b"1037352075/M5.92/")
@@ -709,6 +709,46 @@ class Shaped(unittest.TestCase):
         # each is refused as the other
         self.assertTrue(m59img.verify(self.orig, base, 0, recipe=kept + "-tel"))
         self.assertTrue(m59img.verify(self.orig, img, 0, recipe=kept))
+
+    def test_tel2_is_tel_and_the_running_engines_pass_beside_it(self):
+        # ecu/README.md, *The fix*: `...-tel` byte for byte, the jump into
+        # the running engine's pass and 376 bytes in bank 6's erased flash
+        kept = "fuel34b-adv8-swing6-throttle-gate-wot3"
+        tel, _ = m59img.shaped(self.orig, kept + "-tel")
+        img, _ = m59img.shaped(self.orig, kept + "-tel2")
+        lo, hi = m59img.BALANCE
+        differ = [a for a in range(len(img)) if img[a] != tel[a]
+                  and not lo <= a < hi]
+        at, n = m59img.TELEMETRY2_AT, len(m59img.TELEMETRY2_PATCH)
+        self.assertEqual((at, n), (0x1BA90, 376))
+        self.assertEqual(differ, [0x022FC, 0x022FD] + list(range(at, at + n)))
+        self.assertEqual(img[at:at + n], m59img.TELEMETRY2_PATCH)
+        self.assertEqual(img[0x022FB:0x022FE], bytes.fromhex("E792D7"))
+        self.assertEqual(img[at + n], self.orig[at + n])
+        self.assertEqual(img[at - 1], self.orig[at - 1])
+        self.sums_kept(img)
+        self.assertEqual(
+            m59img.verify(self.orig, img, 0, recipe=kept + "-tel2"), [])
+        # each is refused as the other
+        self.assertTrue(m59img.verify(self.orig, tel, 0, recipe=kept + "-tel2"))
+        self.assertTrue(m59img.verify(self.orig, img, 0, recipe=kept + "-tel"))
+        for a in (at + 7, 0x022FC, at + n, 0x022FA, 0x140C4):
+            bad = bytearray(img)
+            bad[a] ^= 0x01
+            self.assertTrue(m59img.verify(self.orig, bytes(bad), 0,
+                                          recipe=kept + "-tel2"), hex(a))
+        for a in (0x022FB, at + 100):
+            other = bytearray(self.orig)
+            other[a] ^= 0x10
+            with mock.patch.object(m59img, "ORIGINAL_SHA256",
+                                   hashlib.sha256(other).hexdigest()):
+                with self.assertRaises(ValueError) as e:
+                    m59img.shaped(bytes(other), kept + "-tel2")
+            self.assertIn(f"0x{a:05X}", str(e.exception))
+        blank = bytearray(b"\xff" * m59img.SIZE)
+        for a, (_, new) in m59img.TELEMETRY2_CODE.items():
+            blank[a] = new
+        self.assertEqual(m59img.hole_end(blank), (0x2020, None, None))
 
     def test_code_is_balanced_in_the_calibration_whose_own_sum_moves(self):
         # the patch stands above 0xC000 and is balanced below it: the sum

@@ -115,6 +115,7 @@ from __future__ import annotations
 import argparse
 import bisect
 import collections
+import errno
 import os
 import statistics
 import sys
@@ -190,7 +191,7 @@ VCDS_CELLS = {
     ("036", 1): ("rear", "the rear probe", _steps(0.005), lambda v: v - 38, False),
     ("037", 2): ("rear", "the rear probe", _steps(0.005), lambda v: v - 38, False),
     ("032", 1): ("adapt_add", "the additive adaptation", _steps(100 / 128),
-                 lambda v: v - 128, True),
+                 int, True),                 # a signed byte, as decode() gives it
     ("032", 2): ("adapt_mul", "the multiplicative adaptation", _steps(100 / 128),
                  lambda v: v - 128, True),
     ("006", 4): ("altitude", "the altitude factor", _steps(100 / 128),
@@ -958,6 +959,15 @@ def report_dump(rows, page=None, t0=None, t1=None, out=sys.stdout):
               file=out)
 
 
+def _hush():
+    """Point the standard output at nothing, so that the interpreter's own
+    flush at exit has no closed pipe to fail on."""
+    try:
+        os.dup2(os.open(os.devnull, os.O_WRONLY), sys.stdout.fileno())
+    except (OSError, ValueError, AttributeError):
+        pass
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(
         description="The ECU's own frame, 0x6B0 (ecu/m59tel.py), read from "
@@ -1004,7 +1014,16 @@ def main(argv=None):
         found |= bool(rows)
         name = os.path.basename(path)
         if a.dump:
-            report_dump(rows, a.page, a.t0, a.t1, out=sys.stdout)
+            try:
+                report_dump(rows, a.page, a.t0, a.t1, out=sys.stdout)
+                sys.stdout.flush()
+            except OSError as e:
+                # `--dump | head`: the reader went away. A broken pipe on
+                # Linux, "invalid argument" on Windows (`89`'s session)
+                if e.errno not in (errno.EPIPE, errno.EINVAL):
+                    raise
+                _hush()
+                return 0
         elif a.minutes:
             report_minutes(name, rows, bursts, out=sys.stdout)
         else:
