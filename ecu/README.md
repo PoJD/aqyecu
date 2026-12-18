@@ -128,7 +128,9 @@ out of the image by their own structure (`m59img.py tables`). What a table
 - **The processor** is of the Intel MCS-96 (80C196) family: the
   instructions, their lengths, the jumps and the register names NefMoto
   uses (`RWF4`, below) are that family's (the same review, checked on
-  the bytes above). The exact part is *not known*.
+  the bytes above). The exact part is *not known*; its timer, internal
+  RAM and one-time memory are the 8xC196 KR / NT group's (*The ECU's own
+  figures on the bus*, *general*).
 - **The checksum**: a 16-bit byte sum, big-endian at `0xBF00`, over
   `0x200`–`0xBEFF` less `0x400`–`0x4FF`, `0x1B00`–`0x1BFF` and
   `0x1F00`–`0x201F`, plus `0xC000`–`0x3BFFF` — NefMoto's
@@ -854,12 +856,17 @@ What VCDS shows in group 014 and what stores P0300–P0304.
   clearing the fault memory forgets it is not known** (`85`'s codes
   were cleared at 01:59 on 17/12; 204.1 before the next start
   settles it).
-- **VCDS blocks 202–204** (group n is row n of the selector table at
-  `0x81B6`): **202** the last roughness of each cylinder, 1 to 4;
+- **VCDS blocks 202–204** (rows of the selector table's second part,
+  at `0x840E` + 4 (g − 200) for groups 200 to 219; *The ECU's own
+  figures on the bus*, *this said "row n of the table at `0x81B6`"
+  until 18/12*): **202** the last roughness of each cylinder, 1 to 4;
   **203** the wheel's residual and its bands; **204.1** the learning
   state — the handler at `0x2DE90` shows `C012` << 4 | `C013` & 0x0F
-  as eight binary digits, `00000000` with nothing learnt. Groups 015
-  and 016 select nothing on this ECU.
+  as eight binary digits, `00000000` with nothing learnt. **Groups 015
+  and 016 have rows** — the misfire counts by cylinder, `CC06` … —
+  though the car answers neither; and 014.3 is a weighted total (*The
+  ECU's own figures on the bus*, *The misfire code's cells*; *this said
+  "015 and 016 select nothing on this ECU" until 18/12*).
 - **Measured on `85`** (17/12, `fuel134-adv8-swing6-throttle.bin`
   written before midnight): 014 counted nothing through the drive
   out, the pulls and the 47-minute warm stop, though 014.4 read `aktivováno` for 74 % of the stop; 204.1 read
@@ -1267,6 +1274,434 @@ canfuel's [`docs/firmware/frames.md`](https://github.com/PoJD/canfuel/blob/main/
   or under the traction control; b1 nought in the fuel cut.
 - *Not known*: which term makes the two bits; what `D25A` and the table
   `0464` limit b4 by; the scale in `FD`.
+
+## The ECU's own figures on the bus — read 18/12/2026; a design, not built
+
+Read in the original image with `m96dis.py` at *the owner's* word (18/12
+evening; `docs/engine-health/plan.md`, *The ECU's own figures on the
+bus*): can the ECU itself send the cells VCDS shows in 014, 202, 020, 033
+and 032, and its cylinder counter, in a frame? **It can: a frame of its
+own, 0x6B0, from a message object the CAN controller has free, by 404
+bytes of code in erased flash and two changed calls.** Nothing of it is in
+`m59img.py`, no image was kept and nothing was written to the ECU: the
+design waits for his word (`plan.md` Part 1).
+
+### What the image says
+
+- **The CAN controller is an Intel 82527 by its registers** (*reasoned*
+  from the layout, no marking read): control `E800`, status `E801`, the
+  global mask `E806` / `E807`, the bit timing `E83F` / `E84F`, and fifteen
+  message objects of 16 bytes from `E810` — control 0, control 1, four
+  arbitration bytes, the configuration, eight data bytes. The set-up
+  (`0x16409`–`0x164C5`, entered from the send routine whenever the
+  controller stands in Init or bus-off) gives **objects 1 to 8** the
+  entries of the table at `0x0680` through `0x163A6` — `95 55`, two
+  arbitration bytes, `00 00`, the configuration: `88`, eight bytes sent,
+  for 0x280, 0x288, 0x480 and 0x488; `80` for 0x440, 0x1A0 and 0x320,
+  received; `40` for 0x050 — and `0x163D4` then writes `55`, not valid,
+  to control 0 of **objects 9 to 15: seven are free**, and 9 to 14 can
+  send (15 is the chip's receive-only object, *general*). No instruction
+  addresses them otherwise, but `0x2491B`–`0x2499B`, which writes object
+  14's two control bytes (*not read*). No object raises an interrupt
+  (`95`: valid, both interrupt enables reset): the controller is polled
+  from the main loop.
+- **The main loop** (bank 5, `0x140C3`–`0x145CA`) is a 10 ms raster on
+  TIMER1 (`1F9A`, 1 µs a count): `LCALL 068E1; LD F0,1F9A; SUB F0,36; CMP
+  F0,#2710; JNC 140C3; ADD 36,#2710; INC 32`, then the pass's tasks, then
+  `LJMP 140C3`. Register `36` is the pass's tick, `32` counts the passes.
+  **What it calls while it waits, `068E1`, is the ECU's own checksum**:
+  a trampoline into bank B's `0x2F21E`, which sums 16 bytes of the flash
+  a call over the ranges NefMoto's sum takes (the holes at `0x400`,
+  `0x1B00` and `0x1F00`; the banks through `0x00350`), compares with
+  `0xBF00` at the end and files fault entry `0x5C` on a difference. So
+  **the checksum is checked by the running ECU, all the time** (no
+  image written so far has left a fault of the control unit itself in
+  the memory), and the registers that routine uses — `F0`, `F2`, `F4`,
+  `F8`–`FF`, `E0`–`EF` — hold nothing across the wait.
+- **The bank register** is the latch at data address `E040` (read back at
+  `E041`): its low nibble n maps file offset n × `0x4000` at `0xC000`
+  (5 → `0x14000`, B → `0x2C000`), as every trampoline in the common area
+  shows (`LDBZE F6,E041; PUSH F6; ANDB F6,#F0; ORB F6,#n; STB F6,E040;
+  LCALL t; POP F6; STB F6,E040; RET`). **Code and data are separate
+  spaces from `0xC000` up**: an instruction is fetched from the bank's
+  flash, a data access there reaches the RAM (`C000`–`D4xx`), the latch
+  and the CAN controller, never the flash. So a patch in a bank cannot
+  read a constant of its own: every constant is an immediate, or stands
+  under `0xC000`.
+- **The processor's generation** (*general*, from memory of the family's
+  manuals; the part's marking not read): TIMER1 at `1F9A`, internal RAM
+  at `0x0400`–`0x04FF` (the cells `0404`, `048A`) and register `02`
+  reading all ones are the 8xC196 KR / NT group's; the loader in one-time
+  memory (*The procedure*) fits an 87C196 of it.
+- **The send routine** is `0x15932`, called once in every pass
+  (`0x14480`) and from one other place (`0x171D0`, *not read*). It sends nothing
+  while the controller is in Init or bus-off (then the set-up above),
+  while the start's countdown `D0DA` runs, or with bit 3 of `D361` clear
+  (*not traced*). Otherwise **all four frames, one after another, in
+  every pass**: 0x280 from object 1 (`0x159C9`–`0x15A63`), 0x288 from 2
+  (`0x15A68`–`0x15B52`), 0x480 from 3 (`0x15B57`–`0x15BF8`), 0x488 from 4
+  (`0x15BFD`–`0x15C38`) — each by control 1 ← `FB` (the object held),
+  the data bytes, control 1 ← `E6` (send). `D0DE` counts the bursts 0 to
+  15 (`0x15A70`–`0x15AB0`; written nowhere else) and picks 0x288's
+  multiplexed byte, four bursts a value; `D0DF` does the same for 0x480.
+- **0x488's eight bytes** (`0x15BFD`–`0x15C38`): seven are register `02`,
+  `0xFF`; b3 is `C011`, the high byte of the word `C010` (written at
+  `0x1B145` and `0x1B16B`; held at `0xFE` where it would read `0xFF`,
+  `0x16400`) — the altitude byte canfuel's
+  [`can-decoding.md`](https://github.com/PoJD/canfuel/blob/main/docs/firmware/can-decoding.md)
+  names. **The seven are free in this ECU and not in the frame**: it is
+  the torque frame of VW's layout, the brake unit reads it (*general*),
+  and what that unit does with a byte that stops being `0xFF` is *not
+  known*. The design leaves 0x488 as it is.
+- **Erased flash** (runs of `0xFF`): in the common area `0x06C44`–`0x06CFF`
+  (188 bytes), `0x077C8`–`0x07834` and `0x0BCED`–`0x0BEFF` (the balance
+  block in it); at the end of every bank — **bank 5, the main loop's and
+  the send routine's: `0x17902`–`0x17FFF`, 1,790 bytes** (`0x17901` is a
+  bare `RET` called from `0x1460A`); `0x0FCA9` (855), `0x13D2A` (726),
+  `0x1BA8E` (1,394), `0x1FE5C` (420), `0x2286C` (6,036), `0x25A20`
+  (9,696), `0x2B935` (1,739), and everything from `0x2F78B`. A routine
+  placed in bank 5 is reached from the main loop by a plain `LCALL`, no
+  trampoline. The checksum takes `0xC000`–`0x3BFFF`, so the patch's bytes
+  are balanced in `0xBD00`–`0xBE00` like any recipe's.
+
+### What the bus shows of it — the adapter loses most of the burst
+
+`2026-12-16_alt2_unfiltered` (the `raw-captures` release; 1,010,205
+lines, 134,121 frames of 0x280) read for the four frames, pass by pass:
+
+| | 0x280 | 0x288 | 0x488 | 0x480 |
+|---|---|---|---|---|
+| frames caught | 134,121 | 112,681 | 97,680 | 30,740 |
+| of the passes | 100 % | 84 % | 73 % | 23 % |
+
+- **The ECU sends all four every 10 ms** (the code above; the pass on the
+  adapter's clock is 9.9996 ms), **and the USBtin drops what it cannot
+  take in**: a pass shows 0x280 with 0x288 and 0x488 (83,586 passes),
+  with 0x480 alone (20,397), with 0x288 alone (9,193), with 0x288 and
+  0x480 (7,083), with 0x488 alone (5,090). With no other unit's frame in
+  the millisecond before the burst 0x288 and 0x488 are caught in 76.5 %
+  of the passes and 0x480 in 6.5 %; with one, 0x480 in 26.4 %. Where a
+  pass shows both 0x288 and 0x480 their multiplex counters agree 8,484
+  times in 8,882. **So 0x480 has a period, 10 ms, and what the captures
+  show of it is the adapter's choice** — canfuel's document has it
+  without one (`docs/proposals.md`).
+- **Any frame near the burst is lost alike.** 0x1A0, the brake unit's,
+  counts its frames in b7: **46.5 % are missing of those due in the
+  millisecond of a 0x280, 41.0 % a millisecond after it, 5.4 % at 2 ms,
+  0.5–1.0 % from 3 ms on** (7.0 % of all). A new frame sent with the burst
+  would be caught about half the time; one sent 3 ms or more after it,
+  about 99 times in 100. That fixes when the design sends.
+- **The burst wanders on its 10 ms grid** with the work before it in the
+  pass: within −0.8 … +1.0 ms for the middle eight tenths under 1,000
+  rpm, −1.5 … +1.8 ms at 2,000–3,000, and to −5.5 … +5.0 ms for 98 % at
+  5,000–6,000 rpm — at high engine speed a pass can run over its 10 ms.
+
+### The misfire code's cells — what 014, 015 and 202 read
+
+Read beside *Misfire detection*, for the frame's bytes:
+
+- **The roughness is evaluated four cylinders at a time, once in 720°**
+  (`0x21B0D`–`0x21C1B`: a loop over `CBB0` = 0, 2, 4, 6 — the roughness at
+  `0x2211C`, its compare at `0x222C0`, the count through `0x05473`). Each
+  turn stores the signed word **`CBF0` + `CBB0`** — cylinders 1, 3, 4, 2
+  — whose high byte is what 202 shows and what the threshold is compared
+  with, so the word is in 1/256 of the threshold's unit; `CBAD` steps by
+  8 (and `0x38`) with every batch; the segment times are the ring at
+  `CAAA`. **This batch is the likely cause of the camshaft's mark**
+  (*reasoned*: one piece of work once in 720° at one place in the cycle,
+  and 0x280 comes late once in 720°, after cylinder 4's stroke —
+  `tools/cammark.py`); it was not timed.
+- **The ECU counts misfires by cylinder.** `CC06` + 0 / 2 / 4 / 6 are
+  words, one a cylinder in the same order (1, 3, 4, 2); `CC04` is their
+  plain total. **014.3 is `CC18`, a weighted total**: each counted
+  misfire adds the byte `D130` to `CC18` and to its cylinder's `CC1A` +
+  …, and `D130` is a map's value (`0x1CFB6`: slot `0x00B2` through
+  `0x03CC9`) — **which is why 014 steps in twelves at the idle** (*the
+  twelve itself is from the logs; the map's cell was not read*). **The
+  windows** (`0x054FB`, once a batch, `0x21C03`): `CC0E` counts the
+  batches to 100 — **200 crank revolutions**, the window measured on
+  5/11 (`docs/engine-health/open.md` S3) — and at its end `0x05901`
+  clears `CC18` and the weighted cells; `CC02` counts to 500 — **1,000
+  revolutions, 77 s at 780 rpm** — and at its end `0x058E9` clears
+  `CC04` and the four plain counts `CC06` …. A cylinder whose bit is set
+  in the word `C040` is not counted at all (`0x05480`; *not traced*).
+- **The selector table has two parts.** Groups to 150 are rows of four
+  bytes at `0x81B6` + 4 (g − 1); **groups 200 to 219 are rows at `0x840E`
+  + 4 (g − 200)** (`0x2CD5D`–`0x2CD9C`): 201 `01 1A 1C D5`, 202 `CD CE CF
+  D0` (the handlers from `0x2E51A`: `CBF0`, `CBF6`, `CBF2`, `CBF4`), 203
+  `3D A3 A4 A5`, 204 `A2 3A 3B 3C` (`0x2DE90`). *This section's* Misfire
+  detection *had 202–204 as rows of the table at `0x81B6` until 18/12.*
+- **015 and 016 have rows**: 015 is `43 44 45 97` — `CC06`, `CC0C`,
+  `CC08`, cylinders 1, 2 and 3 — and 016 `46 7D 7D 97`, `CC0A`, cylinder
+  4, beside 014's `01 02 7F 97`. The car answers neither (*the owner*,
+  twice; `docs/engine-health/vcds.md`): **what refuses them was not
+  read**. The cells are kept all the same, and the frame carries them.
+  *Misfire detection said "015 and 016 select nothing on this ECU" until
+  18/12.*
+
+### The design — one frame, four pages
+
+**Identifier 0x6B0**, eight bytes, from **message object 9** (`E890`–
+`E89E`). No unit on this bus sends it (every identifier of the capture
+above: 0x050, 0x0C2, 0x1A0, 0x200, 0x280, 0x288, 0x320, 0x420, 0x480,
+0x488, 0x4A0, 0x520, 0x5A0, 0x5D0, 0x5D8; the converter's are
+0x600–0x607), and it is the highest of them all, so it loses every
+arbitration and delays nobody's frame. **One frame for each of the ECU's
+own bursts** — 100 a second with the engine running — **sent about 5 ms
+after the burst**, in the middle between two. b0 is the ECU's burst
+counter `D0DE`, 0 to 15: its two low bits name the page, the whole byte
+counts the frames, so a reader sees every lost one. Each page comes every
+40 ms; the lambda controller, on two pages, every 20 ms.
+
+| page | b1 | b2 | b3 | b4 | b5 | b6 | b7 |
+|---|---|---|---|---|---|---|---|
+| **0** | `CBF0` low | `CBF1` | `CBF2` low | `CBF3` | status | `A6` | time in the pass |
+| **1** | `CBF4` low | `CBF5` | `CBF6` low | `CBF7` | `C00D` | `C829` | `C825` |
+| **2** | `CDF7` | `CDF9` | `CDFB` | `CDFD` | `C802` | `C803` | `C816` |
+| **3** | `CC06` | `CC08` | `CC0A` | `CC0C` | `C802` | `C803` | `C817` |
+
+| cell | what | size and scale | renewed |
+|---|---|---|---|
+| `CBF0`, `CBF2`, `CBF4`, `CBF6` | the last roughness of cylinders 1, 3, 4, 2 (202.1, .3, .4, .2) | signed word, low byte first; 256 = one unit of the threshold map (*Misfire detection*: 4 to 5 at a warm idle with the wheel learnt) | once in 720°, all four together |
+| status, bits 5–3 | `CBAD`, the batch's counter | steps by one (8 in the byte) | with every batch: tells a new set of four from the last |
+| status, bits 1–0 | `3E`, the cylinder counter | 0 to 3; the knock control's slot is (`3E` − 2) mod 4, slots 0 to 3 being cylinders 1, 3, 4, 2 (*Knock control*) | at every segment; the byte is read when the frame is filled |
+| status, bit 7 | `CBF8` bit 7: detection counting (014.4) | | |
+| status, bit 6 | `C012` bit 0: the crank wheel's band 1 learnt (204.1's fifth digit) | | |
+| `A6` | the load every map reads | byte (*The load field*) | |
+| time in the pass | TIMER1 less register `36` when the frame is requested | 64 µs a count | the patch's own: where in the pass it sends |
+| `C00D` | the altitude factor (006.4) | byte, 128 = 1.0 | |
+| `C829`, `C825` | the adaptations, 032.1 (centred) and 032.2 | the high bytes of the words `C828` and `C824`, as VCDS shows them | |
+| `CDF7`, `CDF9`, `CDFB`, `CDFD` | the knock control's retard, slots 0 to 3: cylinders 1, 3, 4, 2 (020.1 to .4) | byte, 0.75 °CA a step | at that slot's ignition |
+| `C802` / `C803` | the lambda controller (033.1 is the high byte) | word, low byte first; one count 0.00305 % (*The lambda controller*) | every 20 ms on the bus |
+| `C816`, `C817` | the front and the rear probe as the ECU reads them (033.2; 036.1) | byte, 5 mV a count | |
+| `CC06`, `CC08`, `CC0A`, `CC0C` | misfires counted on cylinders 1, 3, 4, 2 | the words' low bytes, one a misfire; a reader takes the rises | at each batch that counts one; cleared every 1,000 crank revolutions |
+
+**Left out, each a candidate for a page 4 to 7** (the counter has four
+bits; a page then comes every 80 ms): the knock sensors' reference levels
+(`CDB4` + 0 / 2 / 4 / 6, 026), the rear loop's term `C86D` (037.3), the
+meter's load before the cap and the cap (`CD70`, `CA92`), 014.3's own
+`CC18` and the weight `D130`, the injection time `0404`, a segment time
+from the ring at `CAAA`. **Register `4E`** (003.2's air; the plan had
+it as the air a revolution) **is the load after the cap times the engine
+speed** (*The altitude factor, the throttle model and the cap*) — `A6`
+and 0x280's engine speed give it — and is not carried.
+
+**The rule, and why two calls are changed.** The frame must stand 3 ms
+or more clear of the burst (above), and where the burst stands in the
+pass is not known from the image. So the patch does not count from the
+pass's tick: **patch B**, in place of the main loop's `LCALL 15932`,
+notes TIMER1's high byte (256 µs a count) and jumps to the send routine;
+**patch A**, in place of the wait's `LCALL 068E1`, runs at every turn of
+the wait — and at least once a pass, when a pass leaves no wait — and
+sends when `D0DE` has stepped since its last frame **and** 20 counts
+(4.9 to 5.4 ms) have gone since the note; then it jumps to `068E1` as the
+wait did. A pass whose own work runs longer sends as soon as the work is
+done. **`D0DE` steps only when the ECU has really sent its burst**, so
+the frame is silent whenever the ECU's own frames are: at the start, in
+Init, in bus-off, with `D361`'s bit clear. The note is kept in **message
+object 10's first data byte, `E8A7`** — the object is never valid, so the
+byte is plain memory (*general*: the 82527's data sheet, not at hand) —
+because no RAM cell can be shown free without reading the whole program.
+The object is set up by the patch itself when it finds it not valid (the
+ECU's own set-up clears objects 9 to 15 whenever it runs), with the
+bytes the ECU gives its own sent frames.
+
+**The two hooks and the patch** (file offset, the bank's address, bytes;
+`0x17910`–`0x17AA3`, 404 bytes of the 1,790 erased in bank 5):
+
+```
+140C3  EF 1B A8 -> EF 4A 38     LCALL 068E1 -> LCALL 17910      the wait: patch A
+14480  EF AF 14 -> EF 10 36     LCALL 15932 -> LCALL 17A93      the CAN call: patch B
+
+17910 F910  B3 01 DE D0 F6     LDB F6,D0DE[00]      patch A: the ECU's burst counter
+17915 F915  9B 01 97 E8 F6     CMPB F6,E897[00]     against b0 of the frame last sent
+1791A F91A  D7 03              JNE 1791F
+1791C F91C  E7 C2 6F           LJMP 068E1           nothing to send: on to the wait's own routine
+1791F F91F  A3 01 9A 1F F0     LD F0,1F9A[00]       TIMER1; F1 its high byte
+17924 F924  7B 01 A7 E8 F1     SUBB F1,E8A7[00]     less patch B's note: 256 us counts since the CAN call
+17929 F929  99 14 F1           CMPB F1,#14          20 of them?
+1792C F92C  D3 EE              JNC 1791C            not yet
+1792E F92E  B3 01 90 E8 F7     LDB F7,E890[00]      object 9 valid?
+17933 F933  3F F7 2F           JBS F7,7,17965
+17936 F936  B1 D6 F7           LDB F7,#D6           no: the identifier, 0x6B0 >> 3
+17939 F939  C7 01 92 E8 F7     STB F7,E892[00]
+1793E F93E  C7 01 93 E8 00     STB 00,E893[00]
+17943 F943  C7 01 94 E8 00     STB 00,E894[00]
+17948 F948  C7 01 95 E8 00     STB 00,E895[00]
+1794D F94D  B1 88 F7           LDB F7,#88           8 bytes, sent, standard
+17950 F950  C7 01 96 E8 F7     STB F7,E896[00]
+17955 F955  B1 55 F7           LDB F7,#55           control 1: nothing pending
+17958 F958  C7 01 91 E8 F7     STB F7,E891[00]
+1795D F95D  B1 95 F7           LDB F7,#95           control 0: valid, no interrupts
+17960 F960  C7 01 90 E8 F7     STB F7,E890[00]
+17965 F965  A3 01 9A 1F F0     LD F0,1F9A[00]       the request's time in the pass
+1796A F96A  68 36 F0           SUB F0,36
+1796D F96D  08 06 F0           SHR F0,#6            / 64 us
+17970 F970  B1 FB F7           LDB F7,#FB           hold the object
+17973 F973  C7 01 91 E8 F7     STB F7,E891[00]
+17978 F978  C7 01 97 E8 F6     STB F6,E897[00]      b0: the burst counter
+1797D F97D  31 F6 02           JBC F6,1,17982       pages 0 and 1
+17980 F980  20 8E              SJMP 17A10           pages 2 and 3
+17982 F982  38 F6 4D           JBS F6,0,179D2
+17985 F985  A3 01 F0 CB F6     LD F6,CBF0[00]       page 0: cylinder 1's roughness
+1798A F98A  C7 01 98 E8 F6     STB F6,E898[00]
+1798F F98F  C7 01 99 E8 F7     STB F7,E899[00]
+17994 F994  A3 01 F2 CB F6     LD F6,CBF2[00]       cylinder 3's
+17999 F999  C7 01 9A E8 F6     STB F6,E89A[00]
+1799E F99E  C7 01 9B E8 F7     STB F7,E89B[00]
+179A3 F9A3  B3 01 AD CB F6     LDB F6,CBAD[00]      status: the batch counter
+179A8 F9A8  90 3E F6           ORB F6,3E            the cylinder counter
+179AB F9AB  B3 01 F8 CB F7     LDB F7,CBF8[00]      detection counting
+179B0 F9B0  71 80 F7           ANDB F7,#80
+179B3 F9B3  90 F7 F6           ORB F6,F7
+179B6 F9B6  B3 01 12 C0 F7     LDB F7,C012[00]      band 1 learnt
+179BB F9BB  30 F7 03           JBC F7,0,179C1
+179BE F9BE  91 40 F6           ORB F6,#40
+179C1 F9C1  C7 01 9C E8 F6     STB F6,E89C[00]      b5: status
+179C6 F9C6  C7 01 9D E8 A6     STB A6,E89D[00]      b6: the load
+179CB F9CB  C7 01 9E E8 F0     STB F0,E89E[00]      b7: the time in the pass
+179D0 F9D0  20 B6              SJMP 17A88
+179D2 F9D2  A3 01 F4 CB F6     LD F6,CBF4[00]       page 1: cylinder 4's roughness
+179D7 F9D7  C7 01 98 E8 F6     STB F6,E898[00]
+179DC F9DC  C7 01 99 E8 F7     STB F7,E899[00]
+179E1 F9E1  A3 01 F6 CB F6     LD F6,CBF6[00]       cylinder 2's
+179E6 F9E6  C7 01 9A E8 F6     STB F6,E89A[00]
+179EB F9EB  C7 01 9B E8 F7     STB F7,E89B[00]
+179F0 F9F0  B3 01 0D C0 F6     LDB F6,C00D[00]      the altitude factor
+179F5 F9F5  C7 01 9C E8 F6     STB F6,E89C[00]
+179FA F9FA  B3 01 29 C8 F6     LDB F6,C829[00]      032.1
+179FF F9FF  C7 01 9D E8 F6     STB F6,E89D[00]
+17A04 FA04  B3 01 25 C8 F6     LDB F6,C825[00]      032.2
+17A09 FA09  C7 01 9E E8 F6     STB F6,E89E[00]
+17A0E FA0E  20 78              SJMP 17A88
+17A10 FA10  38 F6 34           JBS F6,0,17A47
+17A13 FA13  B3 01 F7 CD F6     LDB F6,CDF7[00]      page 2: the knock retard, slots 0 to 3
+17A18 FA18  C7 01 98 E8 F6     STB F6,E898[00]
+17A1D FA1D  B3 01 F9 CD F6     LDB F6,CDF9[00]
+17A22 FA22  C7 01 99 E8 F6     STB F6,E899[00]
+17A27 FA27  B3 01 FB CD F6     LDB F6,CDFB[00]
+17A2C FA2C  C7 01 9A E8 F6     STB F6,E89A[00]
+17A31 FA31  B3 01 FD CD F6     LDB F6,CDFD[00]
+17A36 FA36  C7 01 9B E8 F6     STB F6,E89B[00]
+17A3B FA3B  B3 01 16 C8 F6     LDB F6,C816[00]      the front probe
+17A40 FA40  C7 01 9E E8 F6     STB F6,E89E[00]
+17A45 FA45  20 32              SJMP 17A79
+17A47 FA47  B3 01 06 CC F6     LDB F6,CC06[00]      page 3: misfires by cylinder
+17A4C FA4C  C7 01 98 E8 F6     STB F6,E898[00]
+17A51 FA51  B3 01 08 CC F6     LDB F6,CC08[00]
+17A56 FA56  C7 01 99 E8 F6     STB F6,E899[00]
+17A5B FA5B  B3 01 0A CC F6     LDB F6,CC0A[00]
+17A60 FA60  C7 01 9A E8 F6     STB F6,E89A[00]
+17A65 FA65  B3 01 0C CC F6     LDB F6,CC0C[00]
+17A6A FA6A  C7 01 9B E8 F6     STB F6,E89B[00]
+17A6F FA6F  B3 01 17 C8 F6     LDB F6,C817[00]      the rear probe
+17A74 FA74  C7 01 9E E8 F6     STB F6,E89E[00]
+17A79 FA79  A3 01 02 C8 F6     LD F6,C802[00]       pages 2 and 3: the lambda controller
+17A7E FA7E  C7 01 9C E8 F6     STB F6,E89C[00]
+17A83 FA83  C7 01 9D E8 F7     STB F7,E89D[00]
+17A88 FA88  B1 E6 F6           LDB F6,#E6           send
+17A8B FA8B  C7 01 91 E8 F6     STB F6,E891[00]
+17A90 FA90  E7 4E 6E           LJMP 068E1           on to the wait's own routine
+17A93 FA93  C8 F0              PUSH F0              patch B: keep F0
+17A95 FA95  A3 01 9A 1F F0     LD F0,1F9A[00]       TIMER1
+17A9A FA9A  C7 01 A7 E8 F1     STB F1,E8A7[00]      its high byte into object 10's first data byte
+17A9F FA9F  CC F0              POP F0
+17AA1 FAA1  E7 8E DE           LJMP 15932           on to the ECU's send routine
+```
+
+**What the desk checked** (with a small assembler and an interpreter of
+these 22 opcodes, written for it in the session's scratchpad and not
+kept: every byte is in the listing above, and the two come into `ecu/`
+with the build):
+
+- **The bytes read back through `m96dis.py`** are the 94 instructions
+  above, and both hooks read as the calls they are meant to be. **Every
+  opcode stands in the factory's own code of bank 5 in the same form**
+  (the rarest, `ORB` between two registers, twice; the rest 6 to 476
+  times).
+- **Run on the interpreter from the wait's hook to `068E1`**, with the
+  cells set to known values: each page leaves its eight bytes as the
+  table has them, control 1 at `E6`, the return address the instruction
+  after the hook (`C0C6`), and **no write outside object 9**; 34 to 39
+  instructions a frame. With no burst since the last frame: 5
+  instructions, nothing written. Under 20 counts since the note: 9
+  instructions, nothing written; at 20 it sends, wherever TIMER1's low
+  byte and its wrap stand. With the object not valid: the arbitration
+  bytes, the configuration, control 1, then control 0, in that order,
+  then the frame.
+- **Patch B from the CAN call's hook to the send routine's first
+  instruction**: 6 instructions, one write (`E8A7`), every register as it
+  was, the return address `C483`.
+- **Registers.** Patch A writes `F0` / `F1` and `F6` / `F7` and nothing
+  else: the wait loads `F0` anew in the instruction after the call
+  (`0x140C6`), and `F6` is what every trampoline — `068E1` first —
+  overwrites before it reads it. Patch B keeps `F0` on the stack.
+- **The checksum**, on today's recipe (`fuel34b-adv8-swing6-throttle-
+  gate-wot3`) with the patch on it, built in the scratchpad and deleted:
+  stored and computed `0xA808`; NefMoto would write the file unchanged;
+  92 of the balance block's 257 bytes used; 568 bytes differ from the
+  recipe's image — the balance block, the two calls' four bytes, the
+  patch — and no cell of the recipe is among them.
+
+**What it could not:**
+
+- **Run the processor.** The interpreter is this session's own and is
+  right only as far as the listing's reading of each opcode is; **no
+  changed instruction has ever run on this ECU** — every image so far
+  changed data.
+- **The controller by its data sheet**: the part is named from its
+  register layout, object 10's data byte is taken as plain memory, and
+  that object 9 sends as objects 1 to 4 do rests on giving it their
+  bytes.
+- **Where the burst stands in the pass and how long a pass runs**: page
+  0's b7 and the first capture measure both. The rule does not need
+  them, but a pass that ends within a millisecond or two of the next
+  burst — at 5,000 rpm and over, where passes run over — sends the frame
+  where the adapter loses it; how often, the first pulls show.
+- **What the other units make of 0x6B0.** They have had the converter's
+  0x600–0x607 on this bus since it was fitted and stored nothing for it
+  (*reasoned*); the fault memories are read after the first drive all
+  the same.
+- **A write over a program that does not run.** The loader is in the
+  processor's own one-time memory and is started by pin 43, whatever the
+  flash holds (*The procedure*; *reasoned* there too). It has not been
+  tried on an ECU whose flash holds a program that hangs.
+- *Not traced*: `D361`'s bit 3; `C040`'s bits; `3E`'s phase against the
+  crank (set once against the camshaft's mark on the first capture);
+  what refuses 015 and 016. *Not looked at*: the converter's side,
+  canfuel's.
+
+**How sure** (*reasoned*):
+
+- **That it can be done** — a free object, room in the right bank, the
+  cells, the checksum: read off the image, **as sure as the listing**.
+- **That the first image written sends the frame as designed, the engine
+  running as before: about four in five.** The patch is two straight
+  pieces of loads and stores behind two tests, every opcode the
+  factory's own, the object driven with the factory's own bytes, read
+  back and run at the desk. Against it: nothing here has run on the
+  processor; the 82527 is named by its layout.
+- **That the engine runs as before whether or not the frame is right:
+  about nineteen in twenty.** A wrong frame or none costs nothing —
+  the identifier is new and nothing reads it. The patch adds 5
+  instructions to each turn of the wait, about 40 once a pass and 6
+  before the burst: of the order of 50 µs in 10 ms.
+- **What failing costs**: an engine that does not start or run is put
+  back by writing the image before it through the same boot — an
+  evening at the car. **An ECU that will not take a write** is the one
+  outcome with no way back from the socket; the loader's place makes it
+  unlikely, and it is *not zero*.
+- **That the adapter then catches about 99 frames in 100** at an idle
+  and at part load: from 0x1A0's count. In the pulls less, by an amount
+  the first capture gives.
+
+**What building it takes** (not done; `plan.md` Part 1): the patch and
+its two hooks as a recipe of `m59img.py` on top of the image in the ECU
+— code bytes beside the cells, the assembler's output fixed as bytes and
+checked against the listing above by `test_m59img.py`, `verify` taught
+that these 408 bytes may differ — and a reader for the frame in `tools/`.
+The image changes no map; a write forgets the adaptations and the crank
+wheel as every write does.
 
 ## The procedure
 

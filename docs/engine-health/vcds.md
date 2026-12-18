@@ -60,18 +60,29 @@ finding:**
   5 is not the range of a lifetime total. **In practice the specification
   is zero**: this counter reads mostly in multiples of 12, now and then
   13–17 (every 014 log in `test/fixtures/vcds/`, counted 3/10/2026), and
-  its smallest non-zero reading on record is 12 — already outside 0–5. A sister VAG ECU
+  its smallest non-zero reading on record is 12 — already outside 0–5.
+  **By the code** (18/12/2026; `ecu/README.md`, *The misfire code's
+  cells*) 014.3 is `CC18`, a weighted total over a window of 200 crank
+  revolutions: every counted misfire adds a map's value to it, the
+  twelve of the idle. A sister VAG ECU
   says it outright — the AUA's list of blocks and specifications gives
   014 field 3, *Zähler Verbrennungsaussetzer insgesamt*, as **0**, and 015/016
   per cylinder likewise (wiki.a2-freun.de, *J537 – Motorsteuergerät AUA –
   Messwertblöcke und Sollwerte*, read 3/10/2026; a different engine and
   ECU, so supporting evidence, not this car's figure).
 
-- **This ECU has no per-cylinder misfire counters.** Blocks 015 and 016,
-  which carry them on other VAG engines, do not exist on this car's ECU
-  (*owner*, checked on the car; confirmed again 9/10/2026), and the label
-  file defines only 014 in that range. So **no misfire on this car can
-  be put to a cylinder by VCDS**. The only per-cylinder readings it has
+- **VCDS shows no per-cylinder misfire counters on this ECU.** Blocks
+  015 and 016, which carry them on other VAG engines, are not answered
+  by this car's ECU (*owner*, checked on the car; confirmed again
+  9/10/2026), and the label file defines only 014 in that range. So
+  **no misfire on this car can be put to a cylinder by VCDS**. **The
+  ECU keeps the counts all the same** (the code, read 18/12/2026:
+  `ecu/README.md`, *The misfire code's cells*): a count for each
+  cylinder over 1,000 crank revolutions (`CC06` …), and the selector
+  table has rows for 015 and 016 that would show them — what refuses
+  the two groups was not read. *This said "this ECU has no
+  per-cylinder misfire counters" and "do not exist on this car's ECU"
+  until then.* The only per-cylinder readings it has
   are the knock ones — 020 and 022/023 (timing retard) and 026 (knock
   sensor voltage) — and those see the engine under load, not at idle.
   **The bus does name them, since 12/11**: `tools/cylscan.py --vcds LOG

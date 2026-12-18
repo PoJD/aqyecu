@@ -68,9 +68,10 @@ the converter's version 3.0 before it is flashed.
 **What the owner took from it, the same evening:**
 
 1. **C1 first — the ECU's own figures on the bus.** It is a step now:
-   `plan.md` Part 1, *At the desk, first*, with a proposal to him before
-   anything is built. If it works it stands in for VCDS on an everyday
-   drive and names the cylinders outright.
+   read and designed at the desk the same night (`ecu/README.md`, *The
+   ECU's own figures on the bus*), and `plan.md` Part 1 waits for his
+   word on the design before anything is built. If it works it stands
+   in for VCDS on an everyday drive and names the cylinders outright.
 2. **E1**: he orders the larger PIC; days off.
 3. **A1 and A2 — the recordings with the intake on — not now**: they do
    not draw him for the moment. They stay proposals.
@@ -86,9 +87,9 @@ other steps stand as they were.
 ## A. Cylinder 3's cause, read with the intake on
 
 *The owner*, 18/12/2026 evening: **not now** — these do not draw him for
-the moment, and the ECU's own figures come first (`plan.md` Part 1, *At
-the desk, first*; what they stand in for of 6r and of the harness checks,
-and what they do not, is its Part 2). They stay proposals.
+the moment, and the ECU's own figures come first (`plan.md` Part 1, *The
+ECU's own figures on the bus*; what they stand in for of 6r and of the
+harness checks, and what they do not, is its Part 2). They stay proposals.
 
 ### A1. The crank wheel's teeth, recorded on a sound card
 
@@ -304,9 +305,11 @@ estimate**, read off its odds (*The review of 10/12*).
 
 ### C1. The ECU's own figures on the bus — taken into the plan, 18/12
 
-*The owner*, 18/12/2026 evening: a step. Its instructions are `plan.md`
-Part 1, *At the desk, first*; what it would send, what it stands in for
-and how sure it is, Part 2, *The ECU's own figures on the bus*.
+*The owner*, 18/12/2026 evening: a step. The desk read the image and
+designed the frame that night (`ecu/README.md`, *The ECU's own figures
+on the bus*: 0x6B0 from a free message object, four pages, 404 bytes of
+code); what is next is `plan.md` Part 1, *The ECU's own figures on the
+bus*; what it stands in for and how sure it is, Part 2 of the same name.
 
 ### C2. A factor for each cylinder
 
@@ -428,8 +431,8 @@ size.
 ### E2. `Misfires` by the ECU's own rule — a change
 
 *New 18/12. **Held** (the owner, 18/12 evening): the ECU's own count on
-the bus would take this figure's place (`plan.md` Part 1, *At the desk,
-first*).* `Misfires`, `MisfAvg` and the drive's `Misf` count dips of
+the bus would take this figure's place (`plan.md` Part 1, *The ECU's
+own figures on the bus*).* `Misfires`, `MisfAvg` and the drive's `Misf` count dips of
 20 rpm and more. **Against 014 they no longer read its level**
 (*measured* 18/12 from `engine-health/captures.csv`, `misf606` against
 `misf014` on the 43 captures that have both with recognition on for 95 %
@@ -541,6 +544,38 @@ cloud session shorter and leaves no step out; each tool stays as it is.
 
 *A1's `toothscan.py`, A2's `pulsescan.py` and E2's replay of the ECU's
 misfire rule are tools too, each with its item.*
+
+### F2. The ECU's burst in canfuel's bus document, and what the adapter loses
+
+*New 18/12, from the desk's reading of the ECU's send routine
+(`ecu/README.md`, *The ECU's own figures on the bus*).* **The ECU sends
+0x280, 0x288, 0x480 and 0x488 one after another in every 10 ms pass**
+(*the code*), and **the USBtin catches 0x280 always, 0x288 in 84 % of
+the passes, 0x488 in 73 % and 0x480 in 23 %** (*measured* on
+`2026-12-16_alt2_unfiltered`); of the brake unit's 0x1A0, 46 % of the
+frames due in the millisecond of a burst are missing, under 1 % from
+3 ms after it. canfuel's
+[`can-decoding.md`](https://github.com/PoJD/canfuel/blob/main/docs/firmware/can-decoding.md)
+has 0x480 at 26 frames a second at an idle and 18 at 2,586 rpm, on a
+10 ms grid "but there is no single multiple of it", and rules dropped
+frames out. Proposed, in canfuel, by its rules:
+
+- **the document corrected**: 0x480's period is 10 ms, and what a
+  capture shows of it is what the adapter took in — more of 0x480 when
+  another unit's frame stands just before the burst (26 % against 6.5 %);
+- ***not checked*: what the converter's own receiver takes of the
+  burst** — whether the PIC loses 0x480's frames as the adapter does.
+  The fuel counter is read by its differences, so a lost frame costs no
+  fuel; a figure that counts frames or takes one frame's value would
+  show it. Read from the firmware's source, no car needed;
+- ***not checked*: the adapter with a filter set** (its acceptance
+  mask), so that only the identifiers a capture keeps fill its two
+  buffers — whether it then loses less of the burst. One capture of a
+  few minutes at an idle, beside one without.
+
+The tools here read the fuel by 0x480's counter and every stroke from
+0x280, which is always caught; *not checked* tool by tool: that none
+reads a rate off 0x480's or 0x288's frames.
 
 ---
 

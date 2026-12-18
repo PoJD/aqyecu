@@ -501,11 +501,14 @@ the converter, H18 the stem seals, H22 the ECU's supply below the
 injectors', H23 the ECU's throttle model against the new throttle body.
 
 **Next** (`plan.md` Part 1; *the owner*: only confirmed steps, 12/12):
-**at the desk first, the ECU's own figures on the bus** (*the owner*,
-18/12 evening) — the original image read for where 0x488 is filled,
-whether the CAN controller has an object free and where a patch could
-stand, then a proposal to him, byte by byte, with how sure it is;
-nothing built and nothing written before his word. On the car:
+**the ECU's own figures on the bus — his word on the desk's design**
+(*the owner* named it 18/12 evening; read and designed at the desk the
+same night, `ecu/README.md`, *The ECU's own figures on the bus*): the
+CAN controller has seven message objects free and bank 5 ends in 1,790
+erased bytes, so the proposal is a frame of its own, 0x6B0, four pages
+of the cells 202, 020, 033, 032 and the misfire counts by cylinder,
+one for each of the ECU's bursts, by 404 bytes of code and two changed
+calls; desk-checked, **not built and not written before his word**. On the car:
 **`wot3` stays in the ECU**; its 25-minute warm stop and 033 036 037
 came with `88`. **020 with the pulls once more on the first captured
 drive at about 20 °C outside or over** — no step is added before two
@@ -622,9 +625,10 @@ teeth and the manifold's pulses recorded on a sound card first (A1, A2)
 — are one list there, *agreed with the owner* as a review. **He named
 one the same evening: the ECU's own figures on the bus** — the cells
 VCDS shows in 014, 202, 020, 033 and 032 and the ECU's cylinder counter,
-sent in a frame by a change to the ECU's code — **at the desk first**
-(`plan.md` Part 1, *At the desk, first*: where the ECU fills 0x488 and
-what it could carry, then a proposal to him before anything is built).
+sent in a frame by a change to the ECU's code — **at the desk first**,
+which read the image the same night and put a design to him (a frame
+of its own, 0x6B0; `ecu/README.md`, *The ECU's own figures on the bus*;
+`plan.md` Part 1: nothing is built before his word).
 The recordings with the intake on are not for now; the larger PIC he
 orders. Nothing on the car and nothing in the ranking changed.
 
@@ -1793,7 +1797,13 @@ count are 014's reading**, and a drive that never counts is no zero
   window's end — about 15 s at idle; the weight 12 per misfire at idle
   below about 34 % load, 13 above. So **12 is one misfire in the last ~15
   s**, the usual 12–48 one to four in 400 combustions (0.25–1 %). Only
-  its rises are read (`MISF_WEIGHT`), never its level.
+  its rises are read (`MISF_WEIGHT`), never its level. **The code has
+  it so** (18/12; `ecu/README.md`, *The misfire code's cells*): 014.3
+  is `CC18`, to which every counted misfire adds a map's value, cleared
+  after 100 evaluations — 200 crank revolutions; **and beside it a
+  plain count for each cylinder** (`CC06` …, cleared every 1,000
+  revolutions), which VCDS does not show on this car (015 and 016 are
+  not answered) and the ECU's own frame would carry (`plan.md` Part 1).
 - **What it costs the converter** (*reasoned*): a misfire rate f heats it
   by about f × 2,500 K — **this car's idle 6–25 K, 33 K at the worst
   minute**, against the hundreds that melt a substrate. Not limited for
@@ -4679,8 +4689,8 @@ factor*).
 **The camshaft's mark names every cylinder, and nothing else does**
 (*the owner*, 18/12/2026: "the only method"; `tools/cylscan.py`,
 `mark()`; `plan.md` Part 2, *The camshaft's mark names the cylinders*).
-No byte on the bus identifies the cylinder and 014 has no per-cylinder
-counter, but the frames' timing does (`tools/cammark.py`; canfuel's
+No byte on the bus identifies the cylinder and VCDS shows no per-cylinder
+counter (the ECU keeps one, S3, *What the number is*), but the frames' timing does (`tools/cammark.py`; canfuel's
 [`docs/firmware/can-decoding.md`](https://github.com/PoJD/canfuel/blob/main/docs/firmware/can-decoding.md),
 *The camshaft's mark*; found 17/12 at *the owner's* question). The ECU
 sends 0x280 about every 10 ms, and once in 720° it sends late: from the
@@ -4692,9 +4702,12 @@ five cuts (`79`–`82`, `85`), 202's three stops (`86` twice, `87`) and the
 289 the strongest stroke named through `75`; nothing in it looks at which
 cylinder is strong, so it holds on every image. A stop is named in about
 20 s (windows of 512 strokes: 99.1 % clear, all 4,389 right). A run whose
-mark stands under 0.30 ms clear has no names; none of the 358 did. Why the
-ECU does it is *not known* — its program's doing, so an image that changed
-the code could move it; `cammark.py` sets it against every cut a capture
+mark stands under 0.30 ms clear has no names; none of the 358 did. **Why the
+ECU does it** (*reasoned*, 18/12 night; `ecu/README.md`, *The misfire
+code's cells*; not timed): its misfire code works the roughness out for
+all four cylinders in one piece, once in 720°, and the pass of the main
+loop that piece falls in sends its frames late. It is the program's
+doing, so an image that changed the code could move it; `cammark.py` sets it against every cut a capture
 holds (`KNOWN_CUTS`, a record and a check, no longer a name).
 
 **Retired as ways to name** (18/12; each in git): the strongest slot
@@ -5455,9 +5468,9 @@ request*) **and every proposal since, in one list** (18/12):
 `../proposals.md` — beside this section, not part of the plan.
 
 **The order of work is `plan.md`**, and since 2/12 it holds only
-confirmed steps (*the owner*): **at the desk first, the ECU's own
-figures on the bus** (18/12 evening; `plan.md` Part 1, *At the desk,
-first* — a proposal to him before anything is built);
+confirmed steps (*the owner*): **the ECU's own figures on the bus —
+his word on the desk's design** (named 18/12 evening, read and designed
+that night; `plan.md` Part 1 — nothing is built before it);
 **`fuel34b…gate-wot3` stays** (written and
 read 17/12 evening, `87`) — **its warm stop of 25 minutes on the next
 captured drive**, 202 203 204 at its end, and 020 with the pulls on the
