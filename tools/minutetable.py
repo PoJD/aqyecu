@@ -110,7 +110,7 @@ LW_RE = re.compile(r"(\d\d:\d\d:\d\d)\s+oil (\S+) C, coolant (\S+) C, (\d+) rpm,
 STOP_RE = re.compile(r"standing ([\d.]+) min: IdleHealth (\d+) \(last (\d+) s idle\), "
                      r"EWMA (\d+), Misfires (\d+) \(stop (\d+), MisfAvg ([\d.-]+)\)")
 CYL_RE = re.compile(r"cylinders (1:\S+ 2:\S+ 3:\S+ 4:\S+), weakest (\d)( \(not named\))?, "
-                    r"block (\d+) (\d+) s ago")
+                    r"(?:figure|block) (\d+) (\d+) s ago")
 
 # VCDS column labels (the label file's, Czech) -> the table's row
 #: "hmotn" (003.2, hmotn.nasav.vzduchu), not "vzduchu": with 006 in the

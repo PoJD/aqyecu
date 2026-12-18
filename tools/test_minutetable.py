@@ -17,7 +17,7 @@ VCDS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "test",
 STANDING = ("12:13:00  oil 100 C, coolant 97 C, 790 rpm, 0 km/h | standing 12.5 "
             "min: IdleHealth 40 (last 60 s idle), EWMA 45, Misfires 3 (stop 30, "
             "MisfAvg 5.2) | cylinders 1:+5.0% 2:+0.5% 3:-12.5% 4:+7.0%, weakest 3, "
-            "block 12 4 s ago")
+            "figure 12 4 s ago")
 DRIVING = "11:40:00  oil 92 C, coolant 90 C, 2100 rpm, 48 km/h | -"
 
 
