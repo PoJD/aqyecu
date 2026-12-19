@@ -2600,6 +2600,18 @@ written to the car.
   bytes are fixed in `m59img.py` (`TELEMETRY3_PATCH`,
   `TELEMETRY3_PASS_PATCH`, `TELEMETRY3_JUMPS`) and held to
   `m59tel.py`'s and to this listing by `test_m59tel.py`.
+- **What reads it**: `tools/ecuframe.py` (19/12, with the build) —
+  the report says what the adapter caught of 0x6B1, how many of its
+  frames stand straight behind the 0x6B0 of their burst and each
+  cell's range in VCDS's unit; `--vcds` holds its cells to VCDS's
+  fields beside 0x6B0's (003, 004, 055, 056, 014.3, 026, 030, 037.3,
+  070.1 to .3, 041, 100.1 and .4; 070.4's text and 100.3 are not
+  held), `--dump --second` prints the frames, and **`--faults` the
+  fault memory**: every record as `fault_text()` words it with VCDS's
+  five-digit number, taken when two frames running agree, and every
+  change with its second. The scales it uses are `SCALE2`'s, read
+  from the handlers and *not yet held to a log*: `plan.md`'s session
+  is where they are.
 - **How sure** (*reasoned*): **that the engine starts and runs as on
   `…-tel2`: about nineteen in twenty** — the same two entries, the
   same registers, a straight run of loads and stores behind a frame

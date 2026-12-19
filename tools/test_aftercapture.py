@@ -36,9 +36,18 @@ class Parts(unittest.TestCase):
                 "vcds-x-end-adaptations-032-055.csv", "vcds-x-004-055.csv"]
         self.assertEqual(ac.frame_logs(logs), logs[1:3])
 
+    def test_with_the_second_frame_003_and_004_are_held_too(self):
+        """0x6B1 (a recipe ending in -tel3) carries 003, 004, 055 and the
+        rest: every log of such a session has a field to hold."""
+        logs = ["vcds-x-003.csv", "vcds-x-014-003-020.csv",
+                "vcds-x-end-adaptations-032-055.csv", "vcds-x-004-055.csv",
+                "vcds-x-001.csv"]
+        self.assertEqual(ac.frame_logs(logs, second=True), logs[:4])
+
     def test_the_frame_is_found_only_where_it_is(self):
         self.assertTrue(ac.has_frame(ac.fixture("90")))
         self.assertFalse(ac.has_frame(ac.fixture("88")))
+        self.assertFalse(ac.has_frame(ac.fixture("90"), ac.ECU_FRAME2))
 
     def test_the_session_logs_come_from_changecheck(self):
         logs, prefixes = ac.session_logs("91")

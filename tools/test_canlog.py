@@ -265,6 +265,10 @@ class TestFixtureContent(unittest.TestCase):
     #: keeps the ECU's own frame as well, read by tools/ecuframe.py: `89`
     #: is the first.
     KEPT_WITH_THE_ECUS_FRAME = {0x6B0}
+    #: ... and from the first capture on a recipe ending in `-tel3` the
+    #: ECU's second frame beside it (plan.md, *`tel3`*; built 19/12/2026,
+    #: no capture holds it yet).
+    KEPT_WITH_THE_SECOND_FRAME = {0x6B1}
 
     #: The last few milliseconds of 20, as the ignition goes off and the bus
     #: dies under the capture: 0x000, 0x058, 0x078 and a 29-bit 0x143B7BA, all
@@ -281,8 +285,9 @@ class TestFixtureContent(unittest.TestCase):
 
         Exceptions: 0x520 is slow enough that it misses short logs, the
         one-shot IDs are not periodic frames at all, the filtered logs carry
-        only what the filter let through (the six, 0x520 from 10/11 and 0x6B0
-        on an image that sends it), and the switch-off burst in 20 is
+        only what the filter let through (the six, 0x520 from 10/11, 0x6B0
+        on an image that sends it and 0x6B1 beside it on one that sends
+        both), and the switch-off burst in 20 is
         excluded for the reason given beside SWITCH_OFF_IDS.
         """
         for name in self.facts:
@@ -291,7 +296,10 @@ class TestFixtureContent(unittest.TestCase):
                 self.assertIn(seen, (self.ACCEPTED_IDS,
                                      self.ACCEPTED_IDS | self.KEPT_FROM_10_11,
                                      self.ACCEPTED_IDS | self.KEPT_FROM_10_11
-                                     | self.KEPT_WITH_THE_ECUS_FRAME), name)
+                                     | self.KEPT_WITH_THE_ECUS_FRAME,
+                                     self.ACCEPTED_IDS | self.KEPT_FROM_10_11
+                                     | self.KEPT_WITH_THE_ECUS_FRAME
+                                     | self.KEPT_WITH_THE_SECOND_FRAME), name)
                 continue
             unexpected = seen - self.REGULAR_IDS - self.ONE_SHOT_IDS
             self.assertEqual(unexpected, set(), f"{name}: unknown IDs")

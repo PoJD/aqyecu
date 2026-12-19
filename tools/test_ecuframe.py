@@ -58,7 +58,7 @@ class Read(unittest.TestCase):
 
     def test_another_units_frame_and_a_short_one_are_not_the_ecus(self):
         frames = capture(4)
-        frames.insert(3, Frame(1012, 0x6B1, bytes(8)))
+        frames.insert(3, Frame(1012, 0x6B2, bytes(8)))
         frames.insert(3, Frame(1012, m59tel.CAN_ID, bytes(4)))
         rows, _ = rows_of(frames)
         self.assertEqual(len(rows), 4)
@@ -596,6 +596,409 @@ def counted(n, run, lag=0, rough=None):
         out.update({f"rough{c}": v for c, v in rough.items()})
         return out
     return rows_of(capture(n, cells))[0]
+
+
+# --- the second frame, 0x6B1 ------------------------------------------------
+
+def engine2(k):
+    """`engine()`'s cells and the second frame's at burst k: the air, the
+    plate and the spark stepping about every half second or so, the rest
+    slow; one fault stored."""
+    c = dict(engine(k))
+    c.update({
+        "air": 40 + 4 * _jump(k // 60, 11, 6), "load_raw": 5000 + k % 7, "plate": 4 + 3 * _jump(k // 70, 12, 4),
+        "spark": 70 + 4 * _jump(k // 50, 13, 5), "spark_all": 70,
+        "cap": 21000, "supply": 190 + 3 * _jump(k // 90, 14, 3), "intake": 2 * (32 + 26) + 1,
+        "idle_set": 78, "idle_c5": 0x41 if k >= 3000 else 0x01, "idle_c4": 0x02,
+        "idle_reg": 0x8000 - 200 + 60 * _jump(k // 80, 15, 5),
+        "idle_learnt": 0x8000 - 2400, "misf_sum": k // 4000, "rear_term": -3 if k >= 2000 else 0,
+        "knock_s0": 2 + 3 * _jump(k // 60, 16, 4), "knock_s1": 2, "knock_s2": 3, "knock_s3": 2,
+        "loop_front": 0x05 if k >= 1500 else 0x04, "loop_rear": 0x02,
+        "evap_duty": 53 + 4 * _jump(k // 100, 17, 4), "evap_lambda": 10, "evap_flow": 300,
+        "evap_state": 1, "ready": 0x65, "ready4": 0,
+        "heat_front": 21, "heat_front_on": 1, "heat_rear": 17, "heat_rear_on": 1 if k >= 1000 else 0,
+        "since": 1234,
+        "faults": 1, "fault_i": 0, "fault_code": 0x0327, "fault_state": 0x01,
+        "fault_obd": 0, "fault_count": 2})
+    return c
+
+
+def _gs2(name, c):
+    return f"{m59tel.scaled2(name, c[name]):.2f}"
+
+
+#: what VCDS would print of `engine2()`'s cells
+SHOWN2 = dict(SHOWN, **{
+    "003": lambda c: ["800", _gs2("air", c), f"{0.434 * c['plate']:.1f}",
+                      f"{0.75 * (96 - c['spark']):.1f}"],
+    "004": lambda c: ["800", f"{0.07 * c['supply']:.3f}", "96.0",
+                      f"{1.5 * ((c['intake'] >> 1) - 32):.1f}"],
+    "055": lambda c: ["790", _gs2("idle_reg", c), _gs2("idle_learnt", c),
+                      f"0{c['idle_c5'] >> 6 & 1}{c['idle_c4'] >> 1 & 1}{c['idle_c5'] & 1}"],
+    "056": lambda c: ["790", f"{10 * c['idle_set']}", _gs2("idle_reg", c),
+                      f"0{c['idle_c5'] >> 6 & 1}{c['idle_c4'] >> 1 & 1}{c['idle_c5'] & 1}"],
+    "014": lambda c: ["800", "20.3", f"{c['misf_sum']}",
+                      "aktivováno" if c["counting"] else "deaktiv."],
+    "026": lambda c: [f"{0.157 * c[f'knock_s{i}']:.3f}" for i in range(4)],
+    "037": lambda c: ["21.8", f"{0.005 * (c['rear'] - 38):.3f}",
+                      f"{10.0 * c['rear_term']:.1f}", "R1-S2 OK"],
+    "030": lambda c: [f"{c['heat_front_on'] & 1}{c['loop_front'] & 1}{c['loop_front'] >> 2 & 1}",
+                      f"{c['heat_rear_on'] & 1}{c['loop_front'] >> 1 & 1}{c['loop_rear'] >> 1 & 1}",
+                      "", ""],
+    "070": lambda c: [f"{100 * c['evap_duty'] / 256:.1f}", f"{100 * c['evap_lambda'] / 128:.1f}",
+                      _gs2("evap_flow", c), "TEV OK"],
+    "041": lambda c: [f"{0.255 * min(255, c['heat_front'] * 1291 >> 8):.1f}",
+                      "kattop1zap" if c["heat_front_on"] & 1 else "kattop1vyp",
+                      f"{0.255 * min(255, c['heat_rear'] * 1291 >> 8):.1f}",
+                      "kattop2zap" if c["heat_rear_on"] & 1 else "kattop2vyp"],
+})
+
+
+def capture2(n, cells=engine2, lose=(), lose2=(), first=0, start_ms=1000,
+             second_after=5):
+    """`capture()` with the second frame behind the first of every burst
+    (the same millisecond on the adapter's clock, or `second_after` ms
+    after the burst); `lose2`: bursts whose 0x6B1 the adapter dropped."""
+    out = []
+    for k in range(n):
+        ms = start_ms + 10 * k
+        out.append(burst(ms))
+        c = cells(k)
+        if k not in lose:
+            out.append(Frame(ms + 5, m59tel.CAN_ID, m59tel.encode((first + k) & 15, c)))
+        if k not in lose2:
+            out.append(Frame(ms + second_after, m59tel.CAN_ID2,
+                             m59tel.encode2((first + k) & 15, c)))
+    return out
+
+
+class SecondFrame(unittest.TestCase):
+    def test_the_two_frames_have_no_name_in_common(self):
+        """`--vcds` and `series()` find a cell by its name alone."""
+        first = {f.name for page in m59tel.LAYOUT.values() for f in page}
+        second = {f.name for page in m59tel.LAYOUT2.values() for f in page}
+        self.assertEqual(first & second, set())
+        derived = {"idle_state", "loop1", "loop2", "heat1", "heat2"}
+        self.assertEqual(derived & (first | second), set())
+        for cell in ecuframe.VCDS_CELLS2:
+            self.assertIn(cell[2], second | derived, cell[:3])
+
+    def test_every_page_is_decoded_and_the_first_frame_reads_as_before(self):
+        frames = capture2(16)
+        rows, bursts, second = ecuframe.read_both("synthetic", frames)
+        self.assertEqual((rows, bursts), ecuframe.read("synthetic", frames))
+        self.assertEqual(len(rows), 16)
+        self.assertEqual([r.page for r in second], list(range(8)) * 2)
+        self.assertEqual([r.counter for r in second], list(range(16)))
+        self.assertEqual(second[0].t, 0.005)
+        self.assertEqual(second[0].fields["air"], engine2(0)["air"])
+        self.assertEqual(second[1].fields["supply"], engine2(1)["supply"])
+        self.assertEqual(second[2].fields["idle_learnt"], 0x8000 - 2400)
+        self.assertEqual(second[3].fields["knock_s2"], 3)
+        self.assertEqual(second[5].fields["fault_code"], 0x0327)
+        self.assertEqual(second[6].fields["evap_lambda"], 10)
+        self.assertEqual(second[7].fields["since"], 1234)
+
+    def test_the_digits_vcds_makes_of_the_state_bytes(self):
+        d = ecuframe._derived
+        self.assertEqual(d(1, {"idle_c5": 0x41, "idle_c4": 0x02})["idle_state"], 0b111)
+        self.assertEqual(d(1, {"idle_c5": 0x40, "idle_c4": 0x00})["idle_state"], 0b100)
+        self.assertEqual(d(1, {"idle_c5": 0xBE, "idle_c4": 0xFD})["idle_state"], 0)
+        self.assertEqual(d(3, {"loop_front": 0x01, "loop_rear": 0})["loop1"], 0b10)
+        self.assertEqual(d(3, {"loop_front": 0x04, "loop_rear": 0})["loop1"], 0b01)
+        self.assertEqual(d(3, {"loop_front": 0x02, "loop_rear": 0})["loop2"], 0b10)
+        self.assertEqual(d(3, {"loop_front": 0x00, "loop_rear": 2})["loop2"], 0b01)
+        self.assertEqual(d(7, {"heat_front_on": 0xFE, "heat_rear_on": 1}),
+                         {"heat1": 0, "heat2": 1})
+        self.assertEqual(d(0, {}), {})
+
+    def test_the_catch_and_the_place_behind_the_first_frame(self):
+        rows, bursts, second = ecuframe.read_both(
+            "synthetic", capture2(800, lose2=(40, 41, 300)))
+        c = ecuframe.caught(second, [])
+        self.assertEqual((c["frames"], c["lost"], c["repeats"]), (797, 3, 0))
+        self.assertEqual([c["pages"][p] for p in range(8)],
+                         [99, 99, 100, 100, 99, 100, 100, 100])
+        self.assertEqual(ecuframe.paired(rows, second), 797)
+
+    def test_a_second_frame_far_from_its_first_is_not_behind_it(self):
+        rows, _, second = ecuframe.read_both("synthetic", capture2(80, second_after=11))
+        self.assertEqual(ecuframe.paired(rows, second), 0)
+        rows, _, second = ecuframe.read_both("synthetic", capture2(80, lose=(8, 9)))
+        self.assertEqual(ecuframe.paired(rows, second), 78)
+
+    def test_the_report_has_the_second_frames_part(self):
+        rows, bursts, second = ecuframe.read_both("synthetic", capture2(1600))
+        out = io.StringIO()
+        ecuframe.report("x_z1.txt", rows, bursts, out, second)
+        text = out.getvalue()
+        self.assertIn("x_z1.txt: 0x6B1, the ECU's second frame", text)
+        self.assertIn("1,600, 100.0 % of 0x6B0's; 0 lost by the counter", text)
+        self.assertIn("100.0 % straight behind the 0x6B0 of their burst", text)
+        self.assertIn("0: 200  1: 200  2: 200  3: 200  4: 200  5: 200  6: 200  7: 200", text)
+        self.assertRegex(text, r"the air \(003\.2\) +\d\.\d\d g/s at the first frame")
+        self.assertRegex(text, r"the idle speed asked for \(056\.2\) +780 /min")
+        self.assertIn("the fault memory at the end: P0327 (VCDS 16711), sporadic, "
+                      "pending, filed 2 times (1 record filed or changed", text)
+        out = io.StringIO()
+        ecuframe.report("x_z1.txt", rows, bursts, out)
+        self.assertNotIn("0x6B1", out.getvalue())
+
+    def test_the_dump_of_the_second_frame(self):
+        _, _, second = ecuframe.read_both("synthetic", capture2(16))
+        out = io.StringIO()
+        ecuframe.report_dump_second(second, out=out)
+        lines = out.getvalue().splitlines()
+        self.assertEqual(len(lines), 16)
+        self.assertIn("page 0  air ", lines[0])
+        self.assertIn("idle_set 780 /min", lines[1])
+        self.assertIn("idle_c5 00000001", lines[1])
+        self.assertIn("idle_state 011", lines[1])
+        self.assertIn("loop1 01  loop2 01", lines[3])
+        self.assertIn("since 1234  heat1 1  heat2 0", lines[7])
+        self.assertIn("page 5  P0327, sporadic, pending, filed 2 times, record 1 of 1",
+                      lines[5])
+        out = io.StringIO()
+        ecuframe.report_dump_second(second, page=6, t0=0.1, out=out)
+        self.assertEqual(len(out.getvalue().splitlines()), 1)
+
+    def test_main_reads_the_second_frame(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "tel3_z1.txt")
+            with open(path, "w") as fh:
+                for f in capture2(400):
+                    fh.write(f"t{f.can_id:03X}8{f.data.hex().upper()}"
+                             f"{f.ts_ms & 0xFFFF:04X}\n")
+            for args, has in ((["--faults", path], "P0327 (VCDS 16711), sporadic"),
+                              (["--dump", "--second", "--page", "5", path], "page 5  P0327"),
+                              ([path], "the ECU's second frame")):
+                out = io.StringIO()
+                with contextlib.redirect_stdout(out):
+                    self.assertEqual(ecuframe.main(args), 0, args)
+                self.assertIn(has, out.getvalue())
+            first = os.path.join(d, "tel2_z1.txt")
+            with open(first, "w") as fh:
+                for f in capture(40):
+                    fh.write(f"t{f.can_id:03X}8{f.data.hex().upper()}"
+                             f"{f.ts_ms & 0xFFFF:04X}\n")
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                self.assertEqual(ecuframe.main(["--faults", first]), 1)
+            self.assertIn("no fault page", out.getvalue())
+            with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+                ecuframe.main(["--second", path])
+
+
+def fault_rows(pages):
+    """Rows of the fault page alone, 80 ms apart: each of `pages` either
+    None (the memory empty) or (records, index, code, state, obd, count)."""
+    frames = []
+    for k, p in enumerate(pages):
+        fields = {} if p is None else dict(zip(
+            ("faults", "fault_i", "fault_code", "fault_state", "fault_obd",
+             "fault_count"), p))
+        if p is None:
+            fields["fault_i"] = 255
+        frames.append(Frame(1000 + 80 * k, m59tel.CAN_ID2, m59tel.encode2(5, fields)))
+    return ecuframe.read_both("synthetic", [burst(1000)] + frames)[2]
+
+
+class FaultMemory(unittest.TestCase):
+    KNOCK = (0x0327, 0x01, 0, 1)
+
+    def test_an_empty_memory(self):
+        second = fault_rows([None] * 5)
+        self.assertEqual(ecuframe.fault_log(second),
+                         [ecuframe.Change(0.0, 0, None, None)])
+        self.assertEqual(ecuframe.fault_memory(second), (0, {}))
+
+    def test_a_record_is_taken_on_its_second_showing(self):
+        second = fault_rows([None, None, (1, 0) + self.KNOCK])
+        self.assertEqual(ecuframe.fault_memory(second), (0, {}))
+        second = fault_rows([None, None, (1, 0) + self.KNOCK, (1, 0) + self.KNOCK])
+        log = ecuframe.fault_log(second)
+        self.assertEqual([(c.records, c.index) for c in log], [(0, None), (1, None), (1, 0)])
+        self.assertAlmostEqual(log[1].t, 0.16)
+        self.assertAlmostEqual(log[2].t, 0.16)      # when it was first shown
+        self.assertEqual(log[2].record, ecuframe.Record(*self.KNOCK))
+        self.assertEqual(ecuframe.fault_memory(second),
+                         (1, {0: ecuframe.Record(*self.KNOCK)}))
+
+    def test_a_record_caught_while_it_was_written_is_not_taken(self):
+        half = (1, 0, 0x0327, 0x01, 0, 0)
+        whole = (1, 0) + self.KNOCK
+        log = ecuframe.fault_log(fault_rows([half, whole, whole, whole]))
+        self.assertEqual([c.record for c in log if c.index == 0],
+                         [ecuframe.Record(*self.KNOCK)])
+
+    def test_two_records_come_round_in_turn_and_a_change_is_logged(self):
+        other = (0x0102, 0x44, 4, 3)
+        pages = [(2, 0) + self.KNOCK, (2, 1) + other] * 3
+        present = (0x0327, 0x41, 1, 2)             # filed again, the test failing now
+        pages += [(2, 0) + present, (2, 1) + other] * 2
+        second = fault_rows(pages)
+        log = ecuframe.fault_log(second)
+        self.assertEqual([(c.index, c.record) for c in log if c.index is not None],
+                         [(0, ecuframe.Record(*self.KNOCK)), (1, ecuframe.Record(*other)),
+                          (0, ecuframe.Record(*present))])
+        self.assertAlmostEqual(log[-1].t, 0.48)
+        self.assertEqual(ecuframe.fault_memory(second),
+                         (2, {0: ecuframe.Record(*present), 1: ecuframe.Record(*other)}))
+
+    def test_clearing_empties_it(self):
+        pages = [(1, 0) + self.KNOCK] * 3 + [None] * 3
+        second = fault_rows(pages)
+        log = ecuframe.fault_log(second)
+        self.assertEqual([(c.records, c.index) for c in log], [(1, None), (1, 0), (0, None)])
+        self.assertEqual(ecuframe.fault_memory(second), (0, {}))
+
+    def test_the_report_words_it_as_vcds_does(self):
+        present = (0x1240, 0x41, 1, 7)
+        pages = [None] * 2 + [(1, 0) + self.KNOCK] * 2 + [(2, 0) + self.KNOCK,
+                                                           (2, 1) + present] * 2
+        out = io.StringIO()
+        self.assertTrue(ecuframe.report_faults("x_z1.txt", fault_rows(pages), out))
+        text = out.getvalue()
+        self.assertIn("0.0 s  the memory is empty", text)
+        self.assertIn("0.2 s  1 record\n", text)
+        self.assertIn("P0327 (VCDS 16711), sporadic, pending, filed 1 times, record 1 of 1",
+                      text)
+        self.assertIn("2 records", text)
+        self.assertIn("P1240 (VCDS 17648), present, filed 7 times, record 2 of 2", text)
+        self.assertIn("at the end: P0327 (VCDS 16711), sporadic, pending, filed 1 times; "
+                      "P1240 (VCDS 17648), present, filed 7 times", text)
+        out = io.StringIO()
+        self.assertFalse(ecuframe.report_faults("x_z1.txt", [], out))
+
+    def test_vcdss_number_of_a_code(self):
+        self.assertEqual(ecuframe.vag_number(0x0327), 16711)
+        self.assertEqual(ecuframe.vag_number(0x0605), 16989)
+        self.assertEqual(ecuframe.vag_number(0x1240), 17648)
+        self.assertIsNone(ecuframe.vag_number(0x2181))
+        self.assertIsNone(ecuframe.vag_number(0x03A7))
+
+
+class SecondAgainstVcds(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.rows, cls.bursts, cls.second = ecuframe.read_both(
+            "synthetic", capture2(9000))                         # 90 s
+        cls.dir = tempfile.TemporaryDirectory()
+        cls.addClassCleanup(cls.dir.cleanup)
+
+    def log(self, name, *args, **kw):
+        kw.setdefault("shown", SHOWN2)
+        kw.setdefault("cells", engine2)
+        return vcds_log(os.path.join(self.dir.name, name), *args, **kw)
+
+    def fields(self, logs, given=(), second=None):
+        return ecuframe.against_vcds(self.rows, self.bursts, logs, given,
+                                     self.second if second is None else second)
+
+    def test_003_is_set_by_its_own_values_and_agrees(self):
+        path = self.log("a.csv", ("003",), 17.33, 60)
+        (_, offset, how, fields), = self.fields([path])
+        self.assertAlmostEqual(offset, 17.33, delta=0.08)
+        self.assertIn("its own values", how)
+        self.assertEqual([(c.group, c.field) for c in fields],
+                         [("003", 2), ("003", 3), ("003", 4)])
+        for c in fields:
+            self.assertGreaterEqual(c.n, 60)
+            self.assertTrue(c.agrees, c)
+
+    def test_every_group_of_the_second_frame_agrees(self):
+        logs = [self.log("b.csv", ("004", "055", "014"), 5.0, 70),
+                self.log("c.csv", ("056", "026", "037"), 8.0, 70),
+                self.log("d.csv", ("030", "070", "041"), 3.0, 70)]
+        got = self.fields(logs, given=(5.0, 8.0, 3.0))
+        seen = set()
+        for _, _, _, fields in got:
+            for c in fields:
+                self.assertTrue(c.agrees, c)
+                self.assertGreaterEqual(c.n, 60, c)
+                seen.add((c.group, c.field))
+        self.assertEqual(seen, {
+            ("004", 2), ("004", 4), ("055", 2), ("055", 3), ("055", 4),
+            ("014", 3), ("014", 4), ("056", 2), ("056", 3), ("056", 4),
+            ("026", 1), ("026", 2), ("026", 3), ("026", 4), ("037", 2), ("037", 3),
+            ("030", 1), ("030", 2), ("070", 1), ("070", 2), ("070", 3),
+            ("041", 1), ("041", 2), ("041", 3), ("041", 4)})
+        # 030.1 and 030.2 are two cells each
+        self.assertEqual(sum(1 for c in got[2][3] if c.group == "030"), 4)
+
+    def test_a_scale_one_count_off_disagrees(self):
+        off = dict(SHOWN2)
+        off["003"] = lambda c: ["800", _gs2("air", c), f"{0.434 * (c['plate'] + 1):.1f}",
+                                f"{0.75 * (96 - c['spark']):.1f}"]
+        path = self.log("e.csv", ("003",), 12.0, 60, shown=off)
+        (_, _, _, fields), = self.fields([path], given=(12.0,))
+        verdict = {(c.group, c.field): c.agrees for c in fields}
+        self.assertEqual(verdict, {("003", 2): True, ("003", 3): False, ("003", 4): True})
+        (plate,) = [c for c in fields if c.field == 3]
+        self.assertAlmostEqual(plate.median, 1.0, delta=0.3)
+
+    def test_a_state_read_from_the_wrong_bit_disagrees(self):
+        off = dict(SHOWN2)
+        off["055"] = lambda c: ["790", _gs2("idle_reg", c), _gs2("idle_learnt", c),
+                                f"0{c['idle_c5'] & 1}{c['idle_c4'] >> 1 & 1}"
+                                f"{c['idle_c5'] >> 6 & 1}"]
+        path = self.log("f.csv", ("055",), 2.0, 80, shown=off)
+        (_, _, _, fields), = self.fields([path], given=(2.0,))
+        verdict = {c.field: c.agrees for c in fields}
+        self.assertEqual(verdict, {2: True, 3: True, 4: False})
+
+    def test_without_the_second_frame_its_groups_are_not_held(self):
+        path = self.log("g.csv", ("003", "033"), 12.0, 60)
+        (_, _, _, fields), = self.fields([path], given=(12.0,), second=[])
+        self.assertEqual({c.group for c in fields}, {"033"})
+        self.assertNotIn("003", ecuframe.carried(second=False))
+        self.assertIn("003", ecuframe.carried())
+        self.assertEqual(ecuframe.carried(second=False),
+                         {g for g, _ in ecuframe.VCDS_CELLS})
+
+    def test_the_report_holds_both_frames(self):
+        path = self.log("h.csv", ("003", "033", "055"), 9.0, 70)
+        out = io.StringIO()
+        self.assertTrue(ecuframe.report_vcds("x_z1.txt", self.rows, self.bursts,
+                                             [path], [9.0], out, self.second))
+        text = out.getvalue()
+        for cell in ("003.2", "003.3", "003.4", "033.1", "033.2", "055.2", "055.3", "055.4"):
+            self.assertIn(f"  {cell}  ", text)
+        self.assertIn("every field of VCDS's that the frame carries agrees", text)
+
+    def test_the_texts_vcds_prints(self):
+        cells = {(c[0], c[1], c[2]): c for c in ecuframe.VCDS_CELLS2}
+        to_v = lambda g, f, name: cells[(g, f, name)][4]             # noqa: E731
+        to_f = lambda g, f, name: cells[(g, f, name)][5]             # noqa: E731
+        # the logs of the car: 003 on 15/12, 004, 055, 056, 026, 041, 070
+        self.assertEqual(to_v("003", 3, "plate")("1.7"), 4)
+        self.assertEqual(to_v("003", 3, "plate")("89.8"), 207)
+        self.assertEqual(to_v("003", 4, "spark")("9.0"), 84)
+        self.assertEqual(to_v("003", 4, "spark")("-1.5"), 98)
+        self.assertEqual(to_v("004", 2, "supply")("13.440"), 192)
+        self.assertEqual(to_v("004", 4, "intake")("43.5"), 61)
+        self.assertEqual(to_f("004", 4, "intake")(123), 61)
+        self.assertEqual(to_v("055", 4, "idle_state")("0000"), 0)
+        self.assertEqual(to_v("055", 4, "idle_state")("0101"), 5)
+        self.assertEqual(to_v("056", 2, "idle_set")("780"), 78)
+        self.assertEqual(to_v("026", 1, "knock_s0")("0.314"), 2)
+        self.assertEqual(to_v("026", 1, "knock_s0")("5.024"), 32)
+        self.assertEqual(to_v("030", 1, "heat1")("111"), 1)
+        self.assertEqual(to_v("030", 1, "loop1")("110"), 2)
+        self.assertEqual(to_v("041", 1, "heat_front")("26.8"), 105)
+        self.assertEqual(to_f("041", 1, "heat_front")(21), 105)
+        self.assertEqual(to_v("041", 2, "heat1")("kattop1zap"), 1)
+        self.assertEqual(to_v("041", 2, "heat1")("kattop1vyp"), 0)
+        self.assertEqual(to_v("070", 1, "evap_duty")("20.7"), 53)
+        self.assertEqual(to_v("070", 2, "evap_lambda")("7.8"), 10)
+        self.assertEqual(to_v("070", 2, "evap_lambda")("-1.6"), -2)
+        self.assertEqual(to_v("100", 1, "ready")("01100101"), 0x65)
+        self.assertEqual(to_v("003", 2, "air")("2.78"), 278)
+        self.assertEqual(to_f("003", 2, "air")(40), 276)     # 500: 1.421 + 244 / 182
+        with self.assertRaises(ValueError):
+            to_v("030", 1, "loop1")("")
+        with self.assertRaises(ValueError):
+            to_v("041", 2, "heat1")(" ")
 
 
 class TheFirstCapture(unittest.TestCase):

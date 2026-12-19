@@ -533,12 +533,13 @@ log today would read 0x6B1: the idle's
 air, advance, throttle and spark's gain, the pulls' air a stroke, 055
 and the supply in `changecheck.py` (`frame_part` takes 0x6B0's fields
 since 19/12); `weakcontext.py --vcds` and `--spark`, `altfactor.py`,
-`loadaxis.py`, `knockscan.py --cells`' spark column, the minute table;
-`ecuframe.py` a report of the fault memory, with the second it changed
-in. The capture's filter gains `6B1`. **And the session's clock**: a
-VCDS log's header dated the session and set a standing log on the
-capture; without one `usbtin_capture.py` (canfuel's) would note the
-laptop's date and time at its first frame beside the capture.
+`loadaxis.py`, `knockscan.py --cells`' spark column, the minute table
+(`ecuframe.py` itself reads the frame, holds it to VCDS and prints
+the fault memory with the second it changed in since the build,
+19/12). **And the session's clock**: a VCDS log's header dated the
+session and set a standing log on the capture; without one
+`usbtin_capture.py` (canfuel's) would note the laptop's date and time
+at its first frame beside the capture.
 **And `plan.md`'s protocol without VCDS's logs**: the fault memory
 from the frame at both ends, VCDS plugged in for a change alone.
 

@@ -22,14 +22,19 @@ does not print itself. The steps, in CLAUDE.md's order:
                logs in changecheck.py's `LOGS`. Says what is missing;
                with --write runs `fixturesummary.py --write` first. The
                README row and the test edits stay by hand: they are prose.
-    faults     the fault memory files of the session's logs, as saved
+    faults     the fault memory files of the session's logs, as saved;
+               on a capture with the ECU's second frame 0x6B1 (a recipe
+               ending in -tel3) `ecuframe.py --faults` as well: the
+               memory record by record through the capture
     lamp       the engine lamp and the other states on the bus
                (`canlog.py --states`)
     frame      on a capture with the ECU's own frame 0x6B0 (a recipe
                ending in -tel2): `ecuframe.py` -- what was caught, the
                figures by the ECU's own cylinders, minute by minute --
                and `--vcds` with the session's logs that hold a field
-               of the frame (a log of 003 alone has none), `--bus` (the
+               of the frame (a log of 003 alone has none without the
+               second frame, 0x6B1, which carries 003, 004, 055 and
+               more), `--bus` (the
                camshaft's mark held to the ECU's cylinder counter, the
                pulls against the frame's retards)
     lambda     `ecuframe.py --lambda`: the lambda loop at every standing
@@ -73,6 +78,9 @@ VCDS = os.path.join(FIXTURES, "vcds")
 STEPS = ("register", "faults", "lamp", "frame", "lambda", "cylinders",
          "knock", "share", "change")
 ECU_FRAME = "t6B0"
+#: The second frame, of a recipe ending in -tel3 (`ecuframe.py`, *The
+#: second frame*): 003, 004, 055 ... and the fault memory.
+ECU_FRAME2 = "t6B1"
 
 
 def fixture(arg):
@@ -89,10 +97,11 @@ def number(path):
     return os.path.basename(path).split("_", 1)[0]
 
 
-def has_frame(path):
-    """True when the capture carries 0x6B0 (read until the first one)."""
+def has_frame(path, frame=ECU_FRAME):
+    """True when the capture carries 0x6B0 -- or `frame` -- (read until
+    the first one)."""
     with open(path, encoding="ascii", errors="replace") as f:
-        return any(line.startswith(ECU_FRAME) for line in f)
+        return any(line.startswith(frame) for line in f)
 
 
 def session_logs(nn):
@@ -107,14 +116,15 @@ def groups(log):
     return re.findall(r"-(\d{3})(?=[-.])", os.path.basename(log))
 
 
-def frame_logs(logs):
+def frame_logs(logs, second=False):
     """The logs with a group the ECU's own frame carries a field of
-    (`ecuframe.VCDS_CELLS`): a session that logs only what the frame
-    lacks -- 003 alone -- has nothing to hold the frame to, and
+    (`ecuframe.carried()`; `second`: the capture has 0x6B1 as well): a
+    session that logs only what the frame lacks -- 003 alone, without
+    the second frame -- has nothing to hold the frame to, and
     `ecuframe.py --vcds` would report that as a failure."""
     sys.path.insert(0, HERE)
     import ecuframe  # noqa: E402 -- only its table
-    carried = {g for g, _ in ecuframe.VCDS_CELLS}
+    carried = ecuframe.carried(second)
     return [g for g in logs if carried & set(groups(g))]
 
 
@@ -179,6 +189,9 @@ def step_faults(path, a, out):
         with open(f, encoding="utf-8", errors="replace") as fh:
             body = " / ".join(x.strip() for x in fh if x.strip())
         print(f"  {os.path.basename(f)}: {body}", file=out)
+    if has_frame(path, ECU_FRAME2):
+        run("the fault memory by the ECU's second frame, through the capture",
+            [tool("ecuframe.py"), "--faults", path], out)
 
 
 def step_lamp(path, a, out):
@@ -194,7 +207,7 @@ def step_frame(path, a, out):
     run("the ECU's frame, minute by minute", [tool("ecuframe.py"), "--minutes", path], out)
     logs, _ = session_logs(number(path))
     logs = [g for g in logs if "-faults-" not in g]
-    held = frame_logs(logs)
+    held = frame_logs(logs, has_frame(path, ECU_FRAME2))
     if held:
         run("the frame against the session's VCDS logs",
             [tool("ecuframe.py"), path, "--vcds"] + held, out)

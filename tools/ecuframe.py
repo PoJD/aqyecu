@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
-"""The ECU's own frame, 0x6B0, read from a capture.
+"""The ECU's own frames, 0x6B0 and 0x6B1, read from a capture.
 
 Written 18/12/2026 with the recipe that makes the engine ECU send it
 (`ecu/m59img.py`, the recipes ending in `-tel` and `-tel2`; `ecu/README.md`,
 *The ECU's own figures on the bus*). The frame's bytes are described once, in
 `ecu/m59tel.py`'s `LAYOUT`, and this tool reads them through it: nothing
-about the frame is written down a second time here.
+about the frame is written down a second time here. **The second frame,
+0x6B1** (a recipe ending in `-tel3`, built 19/12/2026 and not written
+then; `LAYOUT2`), is read the same way -- *The second frame*, below.
 
 **What the frame is.** Eight bytes, one frame for each of the ECU's own
 bursts (0x280, 0x288, 0x480, 0x488: every 10 ms), sent about 5 ms after
@@ -122,14 +124,45 @@ step comes back after 1.7-2.4 s (`91`; the code's 2.1-2.5, ecu/README.md,
 map -- 5,000 rpm is one's edge -- every 0.2-0.5 s. A retard that goes
 to nought at once is the load gone, and says nothing of what it was.
 
+**The second frame, 0x6B1** (19/12/2026, the owner's question: can a
+recording do without VCDS altogether?). Sent straight after 0x6B0 with
+the same counter, its low three bits the page: the air, the plate and
+the spark every 40 ms (003), the supply and the intake air (004), the
+idle regulator, the learnt idle air and the idle's states (055, 056),
+014.3's sum, the knock sensors' levels (026), the lambda loops' states
+(030) and the rear loop's integrator (037.3), the tank's venting (070),
+the probes' heaters (041), readiness (100) -- and **the fault memory,
+one record a frame**. The report says what the adapter caught of it,
+how many of its frames stand straight behind the 0x6B0 of their burst,
+and each cell's range in VCDS's unit; `--vcds` holds its cells to
+VCDS's fields beside the first frame's (070.4 and 100.3 are not held:
+070.4's text reads two cells the frame does not carry, and no log of
+100 is kept to say how 100.3 is printed -- 100.1 and 100.4 are taken
+as eight binary digits); `--dump --second` prints its frames.
+
+**The fault memory** (`--faults`, and in the report): what the fault
+page showed, as VCDS words it -- the P-code from the ECU's own table,
+sporadic or present, pending or confirmed, how often it was filed
+(`m59tel.fault_text`; `ecu/README.md`, *A second frame, 0x6B1*). **A
+record is taken when two frames running that show it agree**, and so
+is the number of records: the ECU may file a fault while the page reads
+it. Every change is printed with its second -- a record filed, one
+whose state changed, the memory cleared. The whole list comes round in
+80 ms a record, 2.4 s at most. *It reads; nothing in the frame clears
+a fault.*
+
 What it cannot say: anything the adapter lost; an evaluation between two
 frames of a page; the threshold a roughness was compared with (the map's
-value is not in the frame).
+value is not in the frame); a fault's freeze frame, its VAG number or
+its text (the frame carries the P-code and the record's states alone).
 
     python tools/ecuframe.py FILE...             what was caught, when it was sent, every figure
     python tools/ecuframe.py --minutes FILE...   minute by minute
-    python tools/ecuframe.py --dump FILE [--page N] [--from S] [--to S]
+    python tools/ecuframe.py --dump [--second] FILE [--page N] [--from S] [--to S]
                                                  the frames themselves, decoded
+                                                 (--second: 0x6B1's)
+    python tools/ecuframe.py --faults FILE...    the fault memory by 0x6B1's fault
+                                                 page: every record, every change
     python tools/ecuframe.py --bus FILE...       against the mark's names and
                                                  knockbus.py's pulls
     python tools/ecuframe.py --knocks FILE...    every knock by cylinder, engine speed,
@@ -161,6 +194,12 @@ import canlog  # noqa: E402
 import m59tel  # noqa: E402
 
 CAN_ID = m59tel.CAN_ID
+#: The second frame (a recipe ending in -tel3): the same counter, eight pages.
+CAN_ID2 = m59tel.CAN_ID2
+#: 0x6B1 is asked for straight after 0x6B0: on the bus it stands within
+#: this of the 0x6B0 of its burst (a frame lasts a quarter of a
+#: millisecond; the adapter's clock counts whole ones).
+PAIR_S = 0.004
 #: The first frame of the ECU's burst; the adapter loses none of it.
 BURST_ID = 0x280
 #: Two frames this far apart are a gap (the ignition off, the frame not
@@ -234,31 +273,151 @@ VCDS_CELLS = {
     ("204", 1): ("band1", "the crank wheel's band 1 learnt",
                  lambda text: int(text.strip()[-5] == "1"), int, True),
 }
+
+
+def _digits(first, count):
+    """VCDS's binary digits `first` on, `count` of them, as a number."""
+    def read(text):
+        text = text.strip()
+        if len(text) < first + count:
+            raise ValueError(text)
+        return int(text[first:first + count], 2)
+    return read
+
+
+def _on(text):
+    """041.2 / 041.4: `kattop1zap` (the owner's Czech label) or `... ON`."""
+    text = text.strip().lower()
+    if not text:
+        raise ValueError(text)
+    return int(text.endswith(("zap", "on", "ein")))
+
+
+def _hundredths(name):
+    return lambda v: round(100 * m59tel.scaled2(name, v))
+
+
+#: The same for the second frame, 0x6B1 -- a list, for a field of VCDS's
+#: may be made of two cells (030.1's first digit is the heater's state,
+#: its other two the loop's): (group, field, the frame's field, what it
+#: is, VCDS's text -> counts, the raw value -> the same counts, held).
+#: The scales are each handler's in bank B (`m59tel.SCALE2`); `idle_state`,
+#: `loop1`, `loop2`, `heat1` and `heat2` are `_derived()`'s. A cell VCDS
+#: shows in hundredths of a g/s is counted in those; the others in the
+#: cell's own counts.
+VCDS_CELLS2 = (
+    ("003", 2, "air", "the air", _steps(0.01), _hundredths("air"), False),
+    ("002", 4, "air", "the air", _steps(0.01), _hundredths("air"), False),
+    ("003", 3, "plate", "the throttle plate", _steps(0.434), int, False),
+    ("003", 4, "spark", "the spark",
+     lambda text: 96 - round(float(text) / 0.75), int, False),
+    ("004", 2, "supply", "the supply", _steps(0.07), int, False),
+    ("004", 4, "intake", "the intake air", _steps(1.5, 32), lambda v: v >> 1, True),
+    ("006", 3, "intake", "the intake air", _steps(1.5, 32), lambda v: v >> 1, True),
+    ("055", 2, "idle_reg", "the idle regulator", _steps(0.01),
+     _hundredths("idle_reg"), False),
+    ("056", 3, "idle_reg", "the idle regulator", _steps(0.01),
+     _hundredths("idle_reg"), False),
+    ("055", 3, "idle_learnt", "the learnt idle air", _steps(0.01),
+     _hundredths("idle_learnt"), False),
+    ("055", 4, "idle_state", "the idle's states", _digits(1, 3), int, True),
+    ("056", 4, "idle_state", "the idle's states", _digits(1, 3), int, True),
+    ("056", 2, "idle_set", "the idle speed asked for", _steps(10), int, True),
+    ("014", 3, "misf_sum", "014.3's sum", lambda text: int(float(text)), int, True),
+    ("026", 1, "knock_s0", "the knock sensor's level, slot 0", _steps(0.157), int, False),
+    ("026", 2, "knock_s1", "the knock sensor's level, slot 1", _steps(0.157), int, False),
+    ("026", 3, "knock_s2", "the knock sensor's level, slot 2", _steps(0.157), int, False),
+    ("026", 4, "knock_s3", "the knock sensor's level, slot 3", _steps(0.157), int, False),
+    ("037", 3, "rear_term", "the rear loop's integrator", _steps(10), int, True),
+    ("030", 1, "heat1", "030.1's first digit, the front heater", _digits(0, 1), int, True),
+    ("030", 1, "loop1", "030.1's other two, the front loop", _digits(1, 2), int, True),
+    ("030", 2, "heat2", "030.2's first digit, the rear heater", _digits(0, 1), int, True),
+    ("030", 2, "loop2", "030.2's other two, the rear loop", _digits(1, 2), int, True),
+    ("070", 1, "evap_duty", "the tank's venting valve", _steps(100 / 256), int, False),
+    ("070", 2, "evap_lambda", "the controller's move in the venting test",
+     _steps(100 / 128), int, True),
+    ("070", 3, "evap_flow", "the venting's flow", _steps(0.01),
+     _hundredths("evap_flow"), False),
+    ("041", 1, "heat_front", "the front probe's heater", _steps(0.255),
+     lambda v: min(255, v * 1291 >> 8), True),
+    ("041", 2, "heat1", "the front heater's state", _on, int, True),
+    ("041", 3, "heat_rear", "the rear probe's heater", _steps(0.255),
+     lambda v: min(255, v * 1291 >> 8), True),
+    ("041", 4, "heat2", "the rear heater's state", _on, int, True),
+    ("100", 1, "ready", "readiness, bit by bit", _digits(0, 8), int, True),
+    ("100", 4, "ready4", "100.4's byte, bit by bit", _digits(0, 8), int, True),
+)
+#: A cell that moves between two frames and is counted in its own counts
+#: agrees with its median difference within this (`MEDIAN_COUNTS` would
+#: pass a scale whose zero is one count off).
+MEDIAN_WITHIN = {"plate": 0.5, "spark": 0.5, "supply": 0.5, "evap_duty": 0.5}
 #: Groups whose first field is the engine speed, for a log no value sets.
 RPM_GROUPS = ("014", "003", "001")
 
 Row = collections.namedtuple("Row", "t counter page fields")
 
 
-def read(path, frames=None):
-    """(rows, bursts) of a `_z1` capture: every 0x6B0 frame decoded, and
-    [(t, rpm)] for every 0x280; t in seconds from the capture's first
-    frame (`cylscan.read()`'s clock)."""
+def held_cells(second=True):
+    """Every cell `--vcds` holds: (group, field, the frame's field, what,
+    VCDS's text -> counts, raw -> counts, held, of the second frame)."""
+    out = [(g, f) + cell + (False,) for (g, f), cell in VCDS_CELLS.items()]
+    if second:
+        out += [cell + (True,) for cell in VCDS_CELLS2]
+    return out
+
+
+def carried(second=True):
+    """The VCDS groups a field of which the frame carries (`aftercapture.py`
+    holds a session's logs of these to it)."""
+    return {c[0] for c in held_cells(second)}
+
+
+def _derived(page, f):
+    """The digits VCDS makes of 0x6B1's state bytes, a number a field:
+    `idle_state` 055.4's last three (`C5` bit 6, `C4` bit 1, `C5` bit 0),
+    `loop1` and `loop2` 030.1's and 030.2's last two (`C804` bits 0 and 2;
+    `C804` bit 1 and `C873` bit 1), `heat1` and `heat2` the heaters' own
+    bit (041.2 and 041.4, the first digit of 030.1 and 030.2)."""
+    if page == 1:
+        return {"idle_state": (f["idle_c5"] >> 6 & 1) << 2
+                              | (f["idle_c4"] >> 1 & 1) << 1 | f["idle_c5"] & 1}
+    if page == 3:
+        return {"loop1": (f["loop_front"] & 1) << 1 | f["loop_front"] >> 2 & 1,
+                "loop2": (f["loop_front"] >> 1 & 1) << 1 | f["loop_rear"] >> 1 & 1}
+    if page == 7:
+        return {"heat1": f["heat_front_on"] & 1, "heat2": f["heat_rear_on"] & 1}
+    return {}
+
+
+def read_both(path, frames=None):
+    """(rows, bursts, second) of a `_z1` capture: every 0x6B0 frame
+    decoded, [(t, rpm)] for every 0x280, and every 0x6B1 frame decoded
+    (its pages 0 to 7, `_derived()`'s digits among its fields); t in
+    seconds from the capture's first frame (`cylscan.read()`'s clock)."""
     if frames is None:
         frames = canlog.parse_file(path)
     if not frames or frames[0].ts_ms is None:
         raise SystemExit(f"{path}: no adapter timestamps; only the _z1 logs "
                          "can be read for this")
     t0 = frames[0].ts_ms
-    rows, bursts = [], []
+    rows, bursts, second = [], [], []
     for f in frames:
         if f.can_id == CAN_ID and len(f.data) == 8:
             counter, page, fields = m59tel.decode(f.data)
             rows.append(Row((f.ts_ms - t0) / 1000.0, counter, page, fields))
+        elif f.can_id == CAN_ID2 and len(f.data) == 8:
+            counter, page, fields = m59tel.decode2(f.data)
+            fields.update(_derived(page, fields))
+            second.append(Row((f.ts_ms - t0) / 1000.0, counter, page, fields))
         elif f.can_id == BURST_ID and len(f.data) >= 8:
             bursts.append(((f.ts_ms - t0) / 1000.0,
                            (f.data[2] | f.data[3] << 8) / 4.0))
-    return rows, bursts
+    return rows, bursts, second
+
+
+def read(path, frames=None):
+    """`read_both()` without the second frame: (rows, bursts)."""
+    return read_both(path, frames)[:2]
 
 
 # --- what was caught, and when it was sent --------------------------------
@@ -558,10 +717,11 @@ def refined(pairs, offset, reach):
     return best[2]
 
 
-def set_logs(rows, bursts, logs, given=()):
+def set_logs(rows, bursts, logs, given=(), second=()):
     """Each VCDS log set on the capture: [(path, its groups, the seconds
     to add to its time or None, how)], `how` one of "given", "its own
-    values (N % agree)", "its header's clock", "engine speed", or why not."""
+    values (N % agree)", "its header's clock", "engine speed", or why not.
+    `second`: the rows of 0x6B1, whose cells set a log as the first's do."""
     import cutscan
     import weakcontext
     span = max(rows[-1].t if rows else 0.0, bursts[-1][0] if bursts else 0.0)
@@ -575,8 +735,9 @@ def set_logs(rows, bursts, logs, given=()):
     out, anchors = [], []
     for k, path in enumerate(logs):
         groups = cutscan.read_vcds(path)
-        pairs = [(vcds_counts(groups[g], f, to_v), frame_counts(rows, name, to_f), held)
-                 for (g, f), (name, _, to_v, to_f, held) in VCDS_CELLS.items()
+        pairs = [(vcds_counts(groups[g], f, to_v),
+                  frame_counts(second if is2 else rows, name, to_f), held)
+                 for g, f, name, _, to_v, to_f, held, is2 in held_cells(bool(second))
                  if g in groups]
         pairs = [p for p in pairs if p[0] and p[1]]
         entry = [path, groups, None, "nothing in it sets it on the capture", pairs]
@@ -616,21 +777,21 @@ Compared = collections.namedtuple(
     "Compared", "group field what n share wide chance shift median agrees")
 
 
-def against_vcds(rows, bursts, logs, given=()):
+def against_vcds(rows, bursts, logs, given=(), second=()):
     """[(path, offset, how, [Compared])]: for each field of a log that the
     frame carries, the samples compared, the share that agrees, the share
     within `WIDE_S`, what chance gives (the same samples elsewhere in the
     log), the shift of the frame's counts that would make a held cell
     agree (or None), a moving cell's median difference in counts, and the
-    verdict."""
+    verdict. `second`: the rows of 0x6B1, held to VCDS by `VCDS_CELLS2`."""
     out = []
-    for path, groups, offset, how in set_logs(rows, bursts, logs, given):
+    for path, groups, offset, how in set_logs(rows, bursts, logs, given, second):
         fields = []
-        for (g, f), (name, what, to_v, to_f, held) in VCDS_CELLS.items():
+        for g, f, name, what, to_v, to_f, held, is2 in held_cells(bool(second)):
             if g not in groups or offset is None:
                 continue
             samples = vcds_counts(groups[g], f, to_v)
-            frame = frame_counts(rows, name, to_f)
+            frame = frame_counts(second if is2 else rows, name, to_f)
             ok, n = agreement(samples, frame, offset, held)
             if not n:
                 continue
@@ -646,7 +807,8 @@ def against_vcds(rows, bursts, logs, given=()):
                         shift = tried[2]
             else:
                 median = median_difference(samples, frame, offset)
-            agrees = ok / n >= AGREES and (median is None or abs(median) <= MEDIAN_COUNTS)
+            agrees = ok / n >= AGREES and (
+                median is None or abs(median) <= MEDIAN_WITHIN.get(name, MEDIAN_COUNTS))
             fields.append(Compared(g, f, what, n, ok / n, wide_ok / wide_n,
                                    max(chance) if chance else None, shift,
                                    median, agrees))
@@ -654,7 +816,7 @@ def against_vcds(rows, bursts, logs, given=()):
     return out
 
 
-def report_vcds(name, rows, bursts, logs, given=(), out=sys.stdout):
+def report_vcds(name, rows, bursts, logs, given=(), out=sys.stdout, second=()):
     """Prints the frame against the logs; True when every field compared
     agrees and every log could be set."""
     if not rows:
@@ -662,7 +824,7 @@ def report_vcds(name, rows, bursts, logs, given=(), out=sys.stdout):
         return False
     good = True
     compared = 0
-    for path, offset, how, fields in against_vcds(rows, bursts, logs, given):
+    for path, offset, how, fields in against_vcds(rows, bursts, logs, given, second):
         log = os.path.basename(path)
         if offset is None:
             print(f"{log}: NOT SET on the capture ({how}); give --offset", file=out)
@@ -673,7 +835,7 @@ def report_vcds(name, rows, bursts, logs, given=(), out=sys.stdout):
             print("  no field of it is in the frame, or no frame beside it", file=out)
         for c in fields:
             compared += 1
-            line = (f"  {c.group}.{c.field}  {c.what:32s} {c.n:5d} samples  "
+            line = (f"  {c.group}.{c.field}  {c.what:42s} {c.n:5d} samples  "
                     f"{100 * c.share:5.1f} % agree  (elsewhere in the log "
                     + ("-" if c.chance is None else f"{100 * c.chance:.0f} %") + ")  ")
             if c.median is not None:
@@ -1117,6 +1279,227 @@ def report_lambda(path, out=sys.stdout, minutes=None):
 
 # --- reports --------------------------------------------------------------
 
+# --- the second frame, 0x6B1 ------------------------------------------------
+
+def paired(rows, second):
+    """How many of 0x6B1's frames stand straight behind the 0x6B0 of their
+    burst: the last 0x6B0 before it within `PAIR_S`, with its counter."""
+    times = [r.t for r in rows]
+    n = 0
+    for r in second:
+        k = bisect.bisect_right(times, r.t)
+        n += bool(k and r.t - times[k - 1] <= PAIR_S
+                  and rows[k - 1].counter == r.counter)
+    return n
+
+
+Record = collections.namedtuple("Record", "code state obd count")
+Change = collections.namedtuple("Change", "t records index record")
+
+
+def vag_number(code):
+    """The five-digit number VCDS prints before a P0 or P1 code, as the
+    ECU's own reader makes it (0x2C1AD): 0x4000, 0x400 more for a P1,
+    and the three low digits -- P0327 is 16711, P1240 17648. None for
+    another code."""
+    if code >> 12 > 1 or any((code >> s & 15) > 9 for s in (0, 4, 8)):
+        return None
+    return (0x4000 + 0x400 * (code >> 12) + 100 * (code >> 8 & 15)
+            + 10 * (code >> 4 & 15) + (code & 15))
+
+
+def _fault_line(record, index, records):
+    text = m59tel.fault_text({"faults": records, "fault_i": index,
+                              "fault_code": record.code, "fault_state": record.state,
+                              "fault_obd": record.obd, "fault_count": record.count})
+    vag = vag_number(record.code)
+    return text if vag is None else text.replace(",", f" (VCDS {vag}),", 1)
+
+
+def fault_log(second):
+    """Every change in what the fault page showed: [Change(t, records,
+    index, record)] -- `index` None for the number of records itself
+    (the first, a fault filed, the memory cleared), else the record
+    (from 0) that appeared or changed. **Taken on the second frame
+    running that says the same**: the ECU may file a fault while the
+    page reads its record. `t` is the first of the two."""
+    out = []
+    count = seen_count = None            # agreed, and the last frame's
+    t_count = 0.0
+    held, seen = {}, {}                  # index -> Record agreed; (Record, t) last shown
+    for r in second:
+        if r.page != 5:
+            continue
+        f = r.fields
+        n = f["faults"]
+        if n != seen_count:
+            seen_count, t_count = n, r.t
+        elif n != count:
+            count = n
+            out.append(Change(t_count, n, None, None))
+            for i in [i for i in held if i >= n]:
+                del held[i]
+            seen = {i: v for i, v in seen.items() if i < n}
+        if not n or f["fault_i"] >= n:
+            continue
+        i = f["fault_i"]
+        record = Record(f["fault_code"], f["fault_state"], f["fault_obd"],
+                        f["fault_count"])
+        if i in seen and seen[i][0] == record:
+            if held.get(i) != record and count is not None and i < count:
+                held[i] = record
+                out.append(Change(seen[i][1], count, i, record))
+        else:
+            seen[i] = (record, r.t)
+    return out
+
+
+def fault_memory(second):
+    """The memory as the fault page last showed it: (records or None with
+    no fault page read twice, {index: Record})."""
+    count, held = None, {}
+    for c in fault_log(second):
+        if c.index is None:
+            count = c.records
+            held = {i: v for i, v in held.items() if i < count}
+        else:
+            held[c.index] = c.record
+    return count, held
+
+
+def report_faults(name, second, out=sys.stdout):
+    """Prints the fault memory by the fault page; False without one."""
+    pages = sum(1 for r in second if r.page == 5)
+    if not pages:
+        print(f"{name}: no fault page -- no 0x{CAN_ID2:03X} in this capture "
+              "(m59img.py, a recipe ending in -tel3)", file=out)
+        return False
+    log = fault_log(second)
+    print(f"{name}: the fault memory by 0x{CAN_ID2:03X}'s fault page, "
+          f"{pages:,} frames -- read only, as VCDS words a record "
+          "(a record is taken when two frames running agree)", file=out)
+    for c in log:
+        if c.index is None:
+            print(f"  {c.t:9.1f} s  " + ("the memory is empty" if not c.records else
+                                         f"{c.records} record"
+                                         + ("s" if c.records != 1 else "")), file=out)
+        else:
+            print(f"  {c.t:9.1f} s  {_fault_line(c.record, c.index, c.records)}",
+                  file=out)
+    count, held = fault_memory(second)
+    if count is None:
+        print("  no fault page was read twice the same", file=out)
+    elif count:
+        print("  at the end: " + "; ".join(
+            _fault_line(held[i], i, count).split(", record")[0]
+            for i in sorted(held)) + (f" ({count - len(held)} not read twice)"
+                                      if len(held) < count else ""), file=out)
+    else:
+        print("  at the end: empty", file=out)
+    return True
+
+
+#: The report's lines for 0x6B1: (the field, what it is, its format).
+SECOND_LINES = (
+    ("air", "the air (003.2)", ".2f"),
+    ("load_raw", "the meter's load before the cap", "d"),
+    ("cap", "the cap, D of the load field", "d"),
+    ("plate", "the throttle plate (003.3)", ".1f"),
+    ("spark", "the spark (003.4)", ".1f"),
+    ("spark_all", "the spark before the retard", ".1f"),
+    ("supply", "the supply (004.2)", ".2f"),
+    ("intake", "the intake air (004.4)", ".1f"),
+    ("idle_set", "the idle speed asked for (056.2)", "d"),
+    ("idle_reg", "the idle regulator (055.2)", "+.2f"),
+    ("idle_learnt", "the learnt idle air (055.3)", "+.2f"),
+    ("misf_sum", "014.3's sum", "d"),
+    ("rear_term", "the rear loop's integrator (037.3)", "+d"),
+    ("knock_s0", "the knock sensor's level, slot 0 (026.1)", ".2f"),
+    ("knock_s1", "slot 1 (026.2)", ".2f"),
+    ("knock_s2", "slot 2 (026.3)", ".2f"),
+    ("knock_s3", "slot 3 (026.4)", ".2f"),
+    ("evap_duty", "the tank's venting valve (070.1)", ".1f"),
+    ("evap_flow", "the venting's flow (070.3)", ".2f"),
+    ("heat_front", "the front probe's heater (041.1)", ".1f"),
+    ("heat_rear", "the rear probe's heater (041.3)", ".1f"),
+)
+
+
+def _unit(name):
+    key = "knock" if name.startswith("knock_s") else name
+    return m59tel.SCALE2[key][0] if key in m59tel.SCALE2 else ""
+
+
+def report_second(name, rows, second, out=sys.stdout):
+    """The second frame's part of the report: its catch, its place behind
+    0x6B0, each cell's range, the fault memory in a line."""
+    c = caught(second, [])
+    print(f"{name}: 0x{CAN_ID2:03X}, the ECU's second frame", file=out)
+    sent = c["frames"] + c["lost"]
+    print(f"  frames     {c['frames']:,}, {100 * c['frames'] / len(rows):.1f} % of "
+          f"0x{CAN_ID:03X}'s; {c['lost']:,} lost by the counter "
+          f"({100 * c['lost'] / sent:.2f} %), {c['repeats']:,} sent twice; "
+          f"{100 * paired(rows, second) / len(second):.1f} % straight behind "
+          f"the 0x{CAN_ID:03X} of their burst", file=out)
+    print("  pages      " + "  ".join(
+        f"{p}: {c['pages'][p]:,}" for p in range(8)), file=out)
+    for field, what, fmt in SECOND_LINES:
+        v = [m59tel.scaled2(field, raw) for _, raw in series(second, field)]
+        if not v:
+            continue
+        unit = _unit(field)
+        unit = f" {unit}" if unit and unit != "counts" else ""
+        print(f"  {what:42s} {format(v[0], fmt)}{unit} at the first frame, "
+              f"{format(v[-1], fmt)} at the last, {format(min(v), fmt)} to "
+              f"{format(max(v), fmt)}, median {format(statistics.median_low(v), fmt)}",
+              file=out)
+    count, held = fault_memory(second)
+    changes = sum(1 for x in fault_log(second) if x.index is not None)
+    if count is None:
+        print("  the fault memory: no fault page read twice the same", file=out)
+    else:
+        print("  the fault memory at the end: " + (
+            "; ".join(_fault_line(held[i], i, count).split(", record")[0]
+                      for i in sorted(held)) if count else "empty")
+              + f" ({changes} record" + ("" if changes == 1 else "s")
+              + " filed or changed in the capture; --faults)", file=out)
+
+
+#: `_derived()`'s fields and the binary digits VCDS shows of each.
+DIGITS = {"idle_state": 3, "loop1": 2, "loop2": 2, "heat1": 1, "heat2": 1}
+
+
+def report_dump_second(second, page=None, t0=None, t1=None, out=sys.stdout):
+    """0x6B1's frames, a line each: a cell with a scale in VCDS's unit,
+    a state byte in bits, the fault page as `m59tel.fault_text()` words it."""
+    scales = m59tel.SCALE2
+    for r in second:
+        if page is not None and r.page != page:
+            continue
+        if (t0 is not None and r.t < t0) or (t1 is not None and r.t > t1):
+            continue
+        if r.page == 5:
+            text = m59tel.fault_text(r.fields) or "the fault memory is empty"
+        else:
+            cells_ = []
+            for field, raw in r.fields.items():
+                key = "knock" if field.startswith("knock_s") else field
+                if key in scales:
+                    value = m59tel.scaled2(field, raw)
+                    unit = scales[key][0]
+                    cells_.append(f"{field} " + (f"{value:.2f}" if isinstance(value, float)
+                                                 else f"{value}")
+                                  + (f" {unit}" if unit and unit != "counts" else ""))
+                elif field in DIGITS:
+                    cells_.append(f"{field} {raw:0{DIGITS[field]}b}")
+                elif field == "since":
+                    cells_.append(f"{field} {raw}")
+                else:
+                    cells_.append(f"{field} {raw:08b}")
+            text = "  ".join(cells_)
+        print(f"{r.t:10.3f}  {r.counter:2d}  page {r.page}  {text}", file=out)
+
+
 def _quantile(values, q):
     s = sorted(values)
     return s[min(len(s) - 1, int(q * len(s)))]
@@ -1128,11 +1511,11 @@ def _by_ms(counts):
                      for ms, n in sorted(counts.items()))
 
 
-def report(name, rows, bursts, out=sys.stdout):
+def report(name, rows, bursts, out=sys.stdout, second=()):
     if not rows:
         print(f"{name}: no 0x{CAN_ID:03X} frame -- the ECU's image is not "
-              "one that sends it (m59img.py, the recipes ending in -tel "
-              "and -tel2), "
+              "one that sends it (m59img.py, the recipes ending in -tel, "
+              "-tel2 and -tel3), "
               "or the capture was filtered without it", file=out)
         return
     c = caught(rows, bursts)
@@ -1201,6 +1584,8 @@ def report(name, rows, bursts, out=sys.stdout):
     cells("misfires counted", ",d", f["misf"])
     cells("retard, largest degCA", ".2f", f["retard"])
     cells("knocks (the retard's rises)", ",d", f["knocks"])
+    if second:
+        report_second(name, rows, second, out)
 
 
 def report_minutes(name, rows, bursts, out=sys.stdout):
@@ -1283,16 +1668,22 @@ def _hush():
 
 def main(argv=None):
     ap = argparse.ArgumentParser(
-        description="The ECU's own frame, 0x6B0 (ecu/m59tel.py), read from "
-                    "a capture: what the adapter caught, when the frame was "
-                    "sent, and its figures by cylinder.")
+        description="The ECU's own frames, 0x6B0 and 0x6B1 (ecu/m59tel.py), "
+                    "read from a capture: what the adapter caught, when the "
+                    "frame was sent, its figures by cylinder, the second "
+                    "frame's cells and the fault memory.")
     ap.add_argument("files", nargs="+", metavar="FILE", help="_z1 captures")
     ap.add_argument("--minutes", action="store_true",
                     help="minute by minute")
     ap.add_argument("--dump", action="store_true",
                     help="every frame, decoded")
-    ap.add_argument("--page", type=int, choices=range(4),
-                    help="--dump: this page only")
+    ap.add_argument("--second", action="store_true",
+                    help="--dump: the second frame's, 0x6B1 (pages 0 to 7)")
+    ap.add_argument("--page", type=int, choices=range(8),
+                    help="--dump: this page only (0 to 3; 0 to 7 with --second)")
+    ap.add_argument("--faults", action="store_true",
+                    help="the fault memory by 0x6B1's fault page: every "
+                         "record and every change; exit 1 without the page")
     ap.add_argument("--from", dest="t0", type=float, metavar="S",
                     help="--dump: from this second of the capture")
     ap.add_argument("--to", dest="t1", type=float, metavar="S",
@@ -1317,6 +1708,14 @@ def main(argv=None):
                          "gear, and by the spark map's row; exit 1 without "
                          "the frame")
     a = ap.parse_args(argv)
+    if a.second and not a.dump:
+        ap.error("--second goes with --dump")
+    if a.faults:
+        good = True
+        for path in a.files:
+            good &= report_faults(os.path.basename(path), read_both(path)[2],
+                                  out=sys.stdout)
+        return 0 if good else 1
     if a.knocks:
         good = True
         for path in a.files:
@@ -1334,18 +1733,21 @@ def main(argv=None):
     if a.vcds:
         if len(a.files) != 1:
             ap.error("--vcds reads one capture")
-        rows, bursts = read(a.files[0])
+        rows, bursts, second = read_both(a.files[0])
         good = report_vcds(os.path.basename(a.files[0]), rows, bursts, a.vcds,
-                           a.offset, out=sys.stdout)
+                           a.offset, out=sys.stdout, second=second)
         return 0 if good else 1
     found = False
     for path in a.files:
-        rows, bursts = read(path)
+        rows, bursts, second = read_both(path)
         found |= bool(rows)
         name = os.path.basename(path)
         if a.dump:
             try:
-                report_dump(rows, a.page, a.t0, a.t1, out=sys.stdout)
+                if a.second:
+                    report_dump_second(second, a.page, a.t0, a.t1, out=sys.stdout)
+                else:
+                    report_dump(rows, a.page, a.t0, a.t1, out=sys.stdout)
                 sys.stdout.flush()
             except OSError as e:
                 # `--dump | head`: the reader went away. A broken pipe on
@@ -1357,7 +1759,7 @@ def main(argv=None):
         elif a.minutes:
             report_minutes(name, rows, bursts, out=sys.stdout)
         else:
-            report(name, rows, bursts, out=sys.stdout)
+            report(name, rows, bursts, out=sys.stdout, second=second)
     return 0 if found else 1
 
 

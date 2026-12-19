@@ -69,13 +69,10 @@ pulls, no warm stop (the protocol, below).
 ## After `wot4`'s drive — `tel3`: a second frame from the ECU, 0x6B1, and the session that holds it to VCDS
 
 *The owner*, 19/12/2026 (was `../proposals.md` C8). The frame's code
-alone: no map moves. **Its drive has the pulls and a standing of
-about a quarter of an hour, no 25-minute stop.**
-1. **At the desk, nothing written to the car** — *the code is built
-   (19/12)*: `fuel34b-adv8-swing6-throttle-gate-wot4-tel3`, run in the
-   simulator. **Left at the desk**: `tools/ecuframe.py` reading 0x6B1
-   and holding it to a VCDS log.
-2. **The write**, the laptop session, an evening of its own after
+alone: no map moves; the image and the tool that reads the frame were
+built at the desk the same day. **Its drive has the pulls and a
+standing of about a quarter of an hour, no 25-minute stop.**
+1. **The write**, the laptop session, an evening of its own after
    `wot4`'s drive is read. In the garage, the ignition on, the engine
    off, the MFD still in: he reads Adapt1 and Adapt2 off page 6 and
    says them; the converter out; **the fault memory read by VCDS**;
@@ -87,26 +84,26 @@ about a quarter of an hour, no 25-minute stop.**
    the ignition off a minute; he clears the "no communication" codes
    and runs 098 by hand, the ignition off and on. **Were `wot4` not to
    stay**: `…-wot3-tel3`, `05272e55…027a`.
-3. **The capture started, then the ignition on for half a minute with
+2. **The capture started, then the ignition on for half a minute with
    the engine stopped, then the start**, VCDS **003 alone**. The
    engine holds its idle for a minute, the engine lamp out, the ECU's
    own rows in the minute table. **It does not start, does not hold
    its idle or the lamp stays lit: switched off, `…-wot4-tel2` written
    back, nothing else tried.**
-4. **The drive** to oil 90 °C, 003 alone throughout; **three to five
+3. **The drive** to oil 90 °C, 003 alone throughout; **three to five
    full-throttle pulls in 3rd or 4th** to about 5,500 rpm, where it is
    safe.
-5. **A warm standing of about a quarter of an hour** in the everyday
+4. **A warm standing of about a quarter of an hour** in the everyday
    state, nothing touched, VCDS logging three sets in turn, about four
    minutes each: **`055 004 056`**, then **`026 037 030`**, then
    **`070 041 100`**.
-6. **"konec"**: the fault memory by VCDS, VCDS closed, the capture
+5. **"konec"**: the fault memory by VCDS, VCDS closed, the capture
    stopped; the raw upload, the fixture filtered with **0x6B0 and
    0x6B1** kept (`grep -E
    '^t(1A0|280|288|320|420|480|520|6B0|6B1)'`), the logs, one commit,
-   one push — step 2's two figures and both fault readings in its
+   one push — step 1's two figures and both fault readings in its
    message.
-7. **The MFD back in**: its pages 5 to 7 looked at once with the
+6. **The MFD back in**: its pages 5 to 7 looked at once with the
    engine running — the ECU's rows live as before.
 
 ## After it — 020 with the pulls at about 20 °C
@@ -467,10 +464,15 @@ the standing as far as it reaches. **The frames**, by
   capture at an idle (the adapter's share of a second frame), fewer in
   the pulls; none sent twice; its counter 0x6B0's own;
 - **every new field VCDS's own cell, to the count** (`ecuframe.py
-  --vcds`, every field "agrees"): 003's three through the drive and
-  the pulls; 055, 004 and 056; 026, 037.3 and 030; 070, 041 and 100;
-- **the fault page what VCDS's reading says at both ends**: no record
-  with an empty memory, the same P-codes with a stored one;
+  --vcds`, every field "agrees"; `aftercapture.py` runs it with every
+  log of the session): 003's three through the drive and the pulls;
+  055, 004 and 056; 026, 037.3 and 030; 070, 041 and 100 — but
+  070.4's text and 100.3, which the tool does not hold (`--dump
+  --second` beside the log, by hand);
+- **the fault page what VCDS's reading says at both ends**
+  (`ecuframe.py --faults`: every record with the second it appeared
+  or changed, and VCDS's five-digit number beside the P-code): no
+  record with an empty memory, the same codes with a stored one;
 - **0x280 as before**: all of its frames caught, its pass 10.00 ms on
   the adapter's clock at the idle;
 - **the display as before** (the converter drops 0x6B1 in hardware);
