@@ -1166,7 +1166,9 @@ spark map at that load is later.**
   — `docs/engine-health/plan.md`, *Next* and *`wot4` — why*;
   `WOT4_STEPS`;
   with the frame's code `…-wot4-tel2`, SHA-256 `2bd6e13f…fc8f`, two
-  cells apart from `…-wot3-tel2`): `wot3` with **the row at 5,000 rpm
+  cells apart from `…-wot3-tel2`; **what the plan writes is
+  `…-wot4-tel3`**, these maps and the second frame's code in one
+  image, at the owner's word the same day): `wot3` with **the row at 5,000 rpm
   at the original's 63 / 60 / 58 / 57 again** — its +2 on load 130
   and 140 out, where `91` holds nine knocks in 87 s of full throttle
   in 5th (`tools/ecuframe.py --knocks`; `docs/engine-health/open.md`

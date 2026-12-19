@@ -29,86 +29,63 @@ of the cylinders in `open.md`.
 
 # Part 1 — what to do
 
-## Next — the write of `…-wot4-tel2`: the row at 5,000 rpm back at the original's cells, and a drive with holds in 5th
+## Next — one write, `…-wot4-tel3`: the row at 5,000 rpm back at the original's cells and the ECU's second frame, 0x6B1; a drive with holds in 5th and a standing with VCDS
 
-*The owner*, 19/12/2026, after `91`.
-`fuel34b-adv8-swing6-throttle-gate-wot4-tel2`: the image in the ECU
+*The owner*, 19/12/2026: `wot4` after `91`, `tel3` the same day (were
+`../proposals.md` C7 and C8), **the two in one write** (his word once
+the image was built, the same day).
+`fuel34b-adv8-swing6-throttle-gate-wot4-tel3`: the image in the ECU
 with two cells of the main spark map moved — the row at 5,000 rpm on
-load 130 and 140, 62 / 60 → 60 / 58. The laptop session. **A change
-that can move the pulls and not the idle** (*the owner*, 19/12): the
-pulls, no warm stop (the protocol, below).
+load 130 and 140, 62 / 60 → 60 / 58 — and the code of a second frame,
+0x6B1, behind 0x6B0's. One laptop session. **Neither can move the
+idle** (*the owner*, 19/12: the protocol, below): the holds
+and the pulls, **no 25-minute stop** — the standing of a quarter of an
+hour at its end is VCDS's, for the three sets that hold the new frame.
 1. **In the garage, the ignition on, the engine off, the MFD still
    in**: he reads Adapt1 and Adapt2 off the display's page 6 and says
    them. Then the converter out, and **the fault memory read by VCDS
    before the black cable goes in**.
 2. **The image built on the laptop** (`m59img.py shaped ORIGINAL OUT
-   --recipe fuel34b-adv8-swing6-throttle-gate-wot4-tel2`), its SHA-256
-   **`2bd6e13f7ac222273584a9689ba2111c7d27a5f1c0c1b3f1625c945aa4edfc8f`**,
-   `m59img.py verify` OK; **written** with `flash_m59.py write … --recipe
-   fuel34b-adv8-swing6-throttle-gate-wot4-tel2 --slow`; the cable out,
-   the ignition off a minute; he clears the "no communication" codes
-   and runs 098 by hand, the ignition off and on.
-3. **The capture started, then the ignition on and the start**, VCDS
-   **003 alone** throughout. The engine holds its idle for a minute,
-   the engine lamp out, the ECU's own rows in the minute table: on.
-   **It does not start, does not hold its idle or the lamp stays lit:
-   switched off, `…-wot3-tel2` written back, nothing else tried.**
-4. **The drive** to oil 90 °C; then **full
-   throttle held in 5th through 4,800–5,300 rpm, as on `91`, where it
-   is safe — two to four holds, about 90 s on that stretch in all,
-   40 s at the least**; a pull or two in 3rd or 4th to about 5,500 rpm
-   beside them if the road gives them. **The session counts the
-   stretch's seconds from the capture and says when 40 and when 90 are
-   in** (`python tools/ecuframe.py CAPTURE --knocks`, its line for
-   4,800–5,300 rpm, 5th) — the seconds only.
-5. **No warm stop.** **"konec"** at the last idle before home as
-   ever: the fault memory, VCDS closed, the capture stopped; the raw
-   upload, the fixture filtered with 0x6B0 kept, the log, one commit,
-   one push — step 1's two figures in its message.
-
-## After `wot4`'s drive — `tel3`: a second frame from the ECU, 0x6B1, and the session that holds it to VCDS
-
-*The owner*, 19/12/2026 (was `../proposals.md` C8). The frame's code
-alone: no map moves; the image and the tool that reads the frame were
-built at the desk the same day. **Its drive has the pulls and a
-standing of about a quarter of an hour, no 25-minute stop.**
-1. **The write**, the laptop session, an evening of its own after
-   `wot4`'s drive is read. In the garage, the ignition on, the engine
-   off, the MFD still in: he reads Adapt1 and Adapt2 off page 6 and
-   says them; the converter out; **the fault memory read by VCDS**;
-   the image built (`m59img.py shaped ORIGINAL OUT --recipe
-   fuel34b-adv8-swing6-throttle-gate-wot4-tel3`), its SHA-256
+   --recipe fuel34b-adv8-swing6-throttle-gate-wot4-tel3`), its SHA-256
    **`f813716aa429c24f2a4a4245b245c16093a0b3347e15fc76e75597d2e74246cf`**,
-   `m59img.py verify` OK; written with `flash_m59.py write … --recipe
+   `m59img.py verify` OK; **written** with `flash_m59.py write … --recipe
    fuel34b-adv8-swing6-throttle-gate-wot4-tel3 --slow`; the cable out,
    the ignition off a minute; he clears the "no communication" codes
-   and runs 098 by hand, the ignition off and on. **Were `wot4` not to
-   stay**: `…-wot3-tel3`, `05272e55…027a`.
-2. **The capture started, then the ignition on for half a minute with
+   and runs 098 by hand, the ignition off and on.
+3. **The capture started, then the ignition on for half a minute with
    the engine stopped, then the start**, VCDS **003 alone**. The
    engine holds its idle for a minute, the engine lamp out, the ECU's
-   own rows in the minute table. **It does not start, does not hold
-   its idle or the lamp stays lit: switched off, `…-wot4-tel2` written
-   back, nothing else tried.**
-3. **The drive** to oil 90 °C, 003 alone throughout; **three to five
-   full-throttle pulls in 3rd or 4th** to about 5,500 rpm, where it is
-   safe.
-4. **A warm standing of about a quarter of an hour** in the everyday
+   own rows in the minute table: on. **It does not start, does not
+   hold its idle or the lamp stays lit: switched off,
+   `fuel34b-adv8-swing6-throttle-gate-wot4-tel2` written back**
+   (SHA-256 `2bd6e13f7ac222273584a9689ba2111c7d27a5f1c0c1b3f1625c945aa4edfc8f`:
+   the same maps, the frame's code as it has run since 19/12),
+   **nothing else tried**.
+4. **The drive** to oil 90 °C, 003 alone throughout; then **full
+   throttle held in 5th through 4,800–5,300 rpm, as on `91`, where it
+   is safe — two to four holds, about 90 s on that stretch in all,
+   40 s at the least**, and **two or three full-throttle pulls in 3rd
+   or 4th** to about 5,500 rpm. **The session counts the stretch's
+   seconds from the capture and says when 40 and when 90 are in**
+   (`python tools/ecuframe.py CAPTURE --knocks`, its line for
+   4,800–5,300 rpm, 5th) — the seconds only.
+5. **A warm standing of about a quarter of an hour** in the everyday
    state, nothing touched, VCDS logging three sets in turn, about four
    minutes each: **`055 004 056`**, then **`026 037 030`**, then
    **`070 041 100`**.
-5. **"konec"**: the fault memory by VCDS, VCDS closed, the capture
+6. **"konec"**: the fault memory by VCDS, VCDS closed, the capture
    stopped; the raw upload, the fixture filtered with **0x6B0 and
    0x6B1** kept (`grep -E
    '^t(1A0|280|288|320|420|480|520|6B0|6B1)'`), the logs, one commit,
    one push — step 1's two figures and both fault readings in its
    message.
-6. **The MFD back in**: its pages 5 to 7 looked at once with the
+7. **The MFD back in**: its pages 5 to 7 looked at once with the
    engine running — the ECU's rows live as before.
 
 ## After it — 020 with the pulls at about 20 °C
 
-`wot4`'s maps stay in the ECU from that write, with the frame's code.
+`wot4`'s maps stay in the ECU from that write, with the two frames'
+code.
 1. **020 with the pulls once more on the first captured drive at about
    20 °C outside or over** — a few months off — by the protocol
    (below) as a drive read on the pulls: the pulls, no warm stop, VCDS
@@ -271,17 +248,20 @@ steadily** (`ecu/README.md`, *Full throttle on the fitted model*), so
 5th cannot have a row of its own: what comes out comes out in every
 gear.
 
-**What is written**: `fuel34b-adv8-swing6-throttle-gate-wot4-tel2`
-(`ecu/m59img.py`, `WOT4_STEPS`; SHA-256 `2bd6e13f…fc8f`) —
+**What is written**: `wot4`'s maps (`ecu/m59img.py`, `WOT4_STEPS`) —
 `…-wot3-tel2` with the row at 5,000 rpm on load 130 and 140 at **62 /
 60 → 60 / 58**, the original's cells again, `wot3`'s last +2 out:
 1.5° at 5,000 rpm, 0.75° at 4,800 and 5,300, nothing at 4,600 and
-5,600 rpm, whose rows and the cap at the top stay under the rule.
-Three bytes apart from the image in the ECU — the two cells and the
-balance; no code moves, so `…-wot3-tel2` is what is written back if
-the engine does not run (Part 1, step 3). The row then stands a step
-under the row at 4,600 on those two columns. Every adaptation is
-reset by the write, as by each before it.
+5,600 rpm, whose rows and the cap at the top stay under the rule —
+**in one image with `tel3`'s code** (*the owner*, 19/12;
+*`tel3` — why*, below): `fuel34b-adv8-swing6-throttle-gate-wot4-tel3`,
+SHA-256 `f813716a…46cf`. The maps alone are `…-wot4-tel2`
+(`2bd6e13f…fc8f`, three bytes apart from the image in the ECU — the
+two cells and the balance — built and never written): what goes back
+if the engine does not run (Part 1, step 3), for two cells at 5,000
+rpm and full load stop no start. The row then stands a step under the
+row at 4,600 on those two columns. Every adaptation is reset by the
+write, as by each before it.
 
 **What it costs** (*general*: about 1 % of torque a degree short of
 the best spark): 1.5 % of torque at most, at 5,000 rpm, in a pull
@@ -291,19 +271,20 @@ cylinder for eight to twelve seconds. Under what the seat or the bus
 can tell.
 
 **Predicted, before the write** (*reasoned*):
-- **The idle is not read** (*the owner*, 19/12: only the map at the
-  top moves): the two cells stand at 5,000 rpm and load 130–140,
-  where no idle goes, and every other byte but the balance is
-  `…-wot3-tel2`'s. No warm stop and no `--expect`; `changecheck.py
-  check NN --before 87-88,91` is run for what the drive's own stops
-  give, watched only.
+- **The idle is not asked to move** (*the owner*, 19/12: only the
+  map at the top moves): the two cells stand at 5,000 rpm and load
+  130–140, where no idle goes. No 25-minute stop; the idle's figures
+  are `tel3`'s `--expect`, every one unchanged, read on the session's
+  standing (*`tel3` — why*, below).
 - **The spark** (`ecu/sparkmap.py line`, the code's sum at the `A6` the
   pulls stand at): 003.4 at full throttle with no retard **21.75–22.5°
   at 4,950–5,050 rpm** (23.25–24.0 now: the line crosses the column at
   load 140 there, and the floor turns on it) and **23.25° at 5,200**
   (24.75); 21.75° at 4,600 and 27.0° at 5,600 as now.
 - **The knock, by the frame** (`ecuframe.py --knocks`; knocks a 10 s
-  of full throttle, a stored value put back not counted): **in 5th at
+  of full throttle, a stored value put back not counted — and by
+  `knockbus.py --gears` beside it, from 0x280 alone, which the new
+  code does not touch): **in 5th at
   4,800–5,300 rpm 0.3–0.6** (`91` 1.03); in 3rd and 4th on that
   stretch 0.3 or under where 40 s are held; at 5,300–5,900 rpm 0.3 or
   under (`91` 0.24 in 5th); from 5,900 rpm as now, under 1.
@@ -341,8 +322,9 @@ the same day: by the image's code, yes** — every field is one cell,
 and the fault memory a list in RAM (`ecu/README.md`, *The cells behind
 VCDS's other blocks, and the fault memory*). Proposed as C8
 ([`proposals.md` at a2d1c7f](https://github.com/PoJD/aqyecu/blob/a2d1c7f/docs/proposals.md)),
-**taken into the plan the same day** (*the owner*), the desk step
-first.
+**taken into the plan the same day** (*the owner*), built at the desk
+then, **and written in one image with `wot4`** (his word once it was
+built).
 
 **What recordings have asked of VCDS** (the logs in
 `test/fixtures/vcds/`, by group): 014 in 172, 055 in 144, 003 in 135,
@@ -426,23 +408,28 @@ memory's time — a code appears in a frame, so the capture dates it.
 - **A write**, with its check that the engine runs, and the
   adaptations reset by it as by every write.
 
-**Why after `wot4`, in a write of its own** (*the desk's order; his to
-change*): `wot4` was named first, its image is built, and its one
-figure — the knocks in the holds in 5th — is read from 0x6B0 at the
-engine speeds where a longer pass could first show; one change a
-write keeps that reading clean. **Both in one write** (`…-wot4-tel3`
-over `…-wot3-tel2`) saves an evening and one reset of the
-adaptations, the drive then holding 5th and this session's standing
-both, and `…-wot4-tel2` what goes back if the engine does not run —
-*at his word only*.
+**In one write with `wot4`** (*the owner*, 19/12; the desk had put it
+after `wot4`'s drive, in a write of its own): one session at the car
+and one reset of the adaptations where there were two, one drive that
+holds 5th for `wot4` and stands for this. **What it costs**: the map
+and the code change together, so a drive that reads oddly does not say
+at once which it was. They act in different places — the two cells
+only at full throttle about 5,000 rpm, the code in every pass — and
+are read on different figures: `wot4` on the knocks in the holds
+(`knockbus.py --gears` counts them from 0x280 alone, were 0x6B0's
+share to fall), the code on 0x280's period at the idle, on 0x6B0's own
+time in the pass and on the frames' share. **`…-wot4-tel2` tells the
+two apart** if it comes to that: the same maps without the second
+frame.
 
 **Why the pulls and a standing, and no 25-minute stop** (as `…-tel`
-and `…-tel2` before it, *the owner*, 18/12): the image changes no map,
-so nothing of the idle or of full throttle is asked to move; what the
-code could move is the pass's own time, which shows at once — at the
-idle in 0x280's period, at 5,000 rpm and over in the frames' share.
-The pulls put 003 beside the frame where the air and the spark move
-fastest; the standing is as long as VCDS needs for the three sets.
+and `…-tel2` before it, *the owner*, 18/12): the code changes no map,
+so nothing of the idle is asked to move — nor by `wot4`'s two cells;
+what the code could move is the pass's own time, which shows at
+once — at the idle in 0x280's period, at 5,000 rpm and over in the
+frames' share. The holds and the pulls put 003 beside the frame where
+the air and the spark move fastest; the standing is as long as VCDS
+needs for the three sets.
 
 **How sure** (*reasoned*; `ecu/README.md`): that the engine starts and
 runs as on `…-tel2`, about nineteen in twenty — the same two entries
@@ -454,8 +441,8 @@ day. A wrong cell costs a field, not the engine.
 **Predicted before the write** (*reasoned*): `changecheck.py check NN
 --expect d2= d1=
 cover014= fuel_lh= rpm= advance= air= --before 87-88,91 --record
-tel3`, with `wot4`'s drive in `--before` for what it read — read on
-the standing as far as it reaches. **The frames**, by
+wot4-tel3` — the idle as it was, by both changes — read on the
+standing as far as it reaches. **The frames**, by
 `tools/ecuframe.py`:
 - **0x6B0 as on `90` and `91`**: its share of 0x280's frames, its 4 to
   5 ms after 0x280 at a warm idle, every field agreeing with VCDS —
@@ -478,8 +465,8 @@ the standing as far as it reaches. **The frames**, by
 - **the display as before** (the converter drops 0x6B1 in hardware);
 - **no code stored in any control unit.**
 
-**Against it**: the engine not starting or not holding its idle (the
-image before it goes back); 0x280's pass off its 10 ms at the idle or
+**Against it**: the engine not starting or not holding its idle
+(`…-wot4-tel2` goes back); 0x280's pass off its 10 ms at the idle or
 0x6B0 changed — the second frame costs the pass more than the desk
 counted: `…-tel2`'s code goes back; **no 0x6B1 in the capture and
 0x6B0's frames doubled or another identifier new on the bus** — the
@@ -800,19 +787,17 @@ ranking is.
   (`91`, 19/12: all seven of its `--expect` met); the text of each as
   it stood: this file at
   [`27bb6c3`](https://github.com/PoJD/aqyecu/blob/27bb6c3/docs/engine-health/plan.md).
-- **`wot4` — the row at 5,000 rpm back at the original's cells**
-  (*`wot4` — why*, above): **the pulls alone, no warm stop** — nothing
-  of the idle predicted or read; the spark by 003.4 (21.75–22.5° at
-  4,950–5,050 rpm), the knock by `ecuframe.py --knocks` — in 5th at
-  4,800–5,300 rpm 0.3–0.6 a 10 s over 40 s or more (`91` 1.03), a
-  miss at 0.9 or over; `changecheck.py check NN --before 87-88,91`
-  beside it, without `--expect`.
-- **`tel3` — a second frame from the ECU, 0x6B1** (*`tel3` — why*,
-  above): the pulls and a standing of a quarter of an hour, no
-  25-minute stop — `--expect d2= d1= cover014= fuel_lh= rpm= advance=
-  air= --before 87-88,91 --record tel3`, read on the standing as far
-  as it reaches; every field of the frame held to VCDS by
-  `ecuframe.py --vcds`.
+- **`wot4` and `tel3` in one write — the row at 5,000 rpm back at the
+  original's cells, and a second frame from the ECU, 0x6B1** (*`wot4`
+  — why* and *`tel3` — why*, above): **the holds in 5th, the pulls
+  and a standing of a quarter of an hour, no 25-minute stop**. The
+  idle as it was — `--expect d2= d1= cover014= fuel_lh= rpm= advance=
+  air= --before 87-88,91 --record wot4-tel3`, read on the standing as
+  far as it reaches; the spark by 003.4 (21.75–22.5° at 4,950–5,050
+  rpm); the knock by `ecuframe.py --knocks` — in 5th at 4,800–5,300
+  rpm 0.3–0.6 a 10 s over 40 s or more (`91` 1.03), a miss at 0.9 or
+  over; every field of 0x6B1 held to VCDS by `ecuframe.py --vcds`, the
+  fault page to VCDS's reading at both ends.
 - **Step 3, repair A — the soak of 3's and 4's chambers and inlet
   ports, and the EPR flush** (a repair: the pulls and the warm stop
   both): `--expect floor_d3+@H13 swells_h-@H1

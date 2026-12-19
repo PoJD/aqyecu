@@ -428,23 +428,23 @@ the converter, H18 the stem seals, H22 the ECU's supply below the
 injectors', H23 the ECU's throttle model against the new throttle body.
 
 **Next** (`plan.md` Part 1; *the owner*: only confirmed steps, 12/12):
-**the write of `…-wot4-tel2`** (*the owner*, 19/12) — `wot3`'s maps
+**one write, `…-wot4-tel3`** (*the owner*, 19/12) — `wot3`'s maps
 with the row at 5,000 rpm on load 130 and 140 back at the original's
-60 / 58, the frame's code kept — **and one captured drive with full
-throttle held in 5th through 4,800–5,300 rpm, about 90 s of it, no
-warm stop** (*the owner*, 19/12: only the map at the top moves, and
-from now on the protocol goes by what a change can move — the pulls,
-the 25-minute stop or both); 032 read by him off the display before
-the write, VCDS for the fault memory and 003 alone; predicted there
-0.3–0.6 knocks a 10 s by the frame (`91` 1.03), a miss at 0.9 or over
-(`plan.md` Part 2, *`wot4` — why*). **After `wot4`'s drive, `tel3`**
-(*the owner*, 19/12): a second frame from the ECU, 0x6B1, with what a
-recording still asks of VCDS — 003's air, plate and spark, 055, 004,
-026 and the other blocks, the fault memory read — **built at the desk
-19/12, nothing written** (`…-wot4-tel3`: VCDS's fault reading traced,
-the code run in the simulator; `ecu/README.md`, *A second frame,
-0x6B1*); then its write and one session that holds every field to
-VCDS (`plan.md` Part 2, *`tel3` — why*). **And 020 with the pulls once more on the
+60 / 58, and the code of **a second frame from the ECU, 0x6B1**, with
+what a recording still asks of VCDS: 003's air, plate and spark, 055,
+004, 026 and the other blocks, the fault memory read (built at the
+desk 19/12, VCDS's fault reading traced and the code run in the
+simulator; `ecu/README.md`, *A second frame, 0x6B1*) — **and one
+captured drive with full throttle held in 5th through 4,800–5,300
+rpm, about 90 s of it, two or three pulls, and a warm standing of a
+quarter of an hour with VCDS's three sets, no 25-minute stop** (*the
+owner*, 19/12: neither moves the idle, and from now on the protocol
+goes by what a change can move — the pulls, the 25-minute stop or
+both); 032 read by him off the display before the write, VCDS for the
+fault memory, 003 through the drive and the sets that hold the new
+frame; predicted there 0.3–0.6 knocks a 10 s by the frame (`91`
+1.03), a miss at 0.9 or over, and every field of 0x6B1 VCDS's own
+cell (`plan.md` Part 2, *`wot4` — why*, *`tel3` — why*). **And 020 with the pulls once more on the
 first captured drive at about 20 °C outside or over** — no step is
 added before two such drives: **if it shows more knock, a new image
 then** (*the owner*, 18/12 night). Between sessions the MFD back in — the converter's 3.0 since 19/12 —
@@ -5546,13 +5546,13 @@ request*) **and every proposal since, in one list** (18/12):
 **The order of work is `plan.md`**, and since 2/12 it holds only
 confirmed steps (*the owner*); **the ECU's own figures on the bus are
 in the ECU since 19/12** (`…-wot3-tel2`, `90`, `91`);
-**next the write of `…-wot4-tel2`** (*the owner*, 19/12: `wot3`'s
+**next one write, `…-wot4-tel3`** (*the owner*, 19/12: `wot3`'s
 maps — written 17/12 evening, read on `87`, `88` and `91` — with the
-row at 5,000 rpm back at the original's cells) **and its captured
-drive with full throttle held in 5th** (`plan.md` Part 1, *Next*);
-after its drive **`tel3`**, a second frame from the ECU with what a
-recording still asks of VCDS, built at the desk 19/12 (*After `wot4`'s
-drive*); 020 with the pulls once more on the first captured drive at
+row at 5,000 rpm back at the original's cells, **and `tel3`**, a
+second frame from the ECU with what a recording still asks of VCDS,
+built at the desk 19/12) **and its captured drive with full throttle
+held in 5th and a standing with VCDS** (`plan.md` Part 1, *Next*);
+020 with the pulls once more on the first captured drive at
 about 20 °C (*After it*); `calm1`,
 no date; **Step 3, repair A — the cleaner soaked in 3's and 4's chambers
 and inlet ports, the upper intake off — with a BG EPR oil flush, in the

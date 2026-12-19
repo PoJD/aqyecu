@@ -47,13 +47,13 @@ which reads it** (was E9, with E2, E3 and E4), **is in the car since
 `88`, `91`): the four cylinders within about 3.6 % of a stroke of their
 mean, 014 about one a minute, the grade 40. What makes cylinder 3 short
 is not named — H13, H1, H4, H0 in the ranking's order — and the
-confirmed steps are the write of `wot4` (was C7 here, **taken into
-`plan.md` 19/12**: the row at 5,000 rpm of the spark map back at the
-original's cells, for the knock in the holds in 5th), **`tel3`** (was
-C8 here, **taken into `plan.md` 19/12**: a second frame from the ECU,
-0x6B1, with what a recording still asks of VCDS — 003, 055, 004 and
-the other blocks, the fault memory read — built at the desk the same
-day, not written), the
+confirmed steps are **one write of `wot4` and `tel3`** (`wot4` was C7
+here, **taken into `plan.md` 19/12**: the row at 5,000 rpm of the
+spark map back at the original's cells, for the knock in the holds in
+5th; **`tel3`** was C8 here, **taken into `plan.md` 19/12**: a second
+frame from the ECU, 0x6B1, with what a recording still asks of VCDS —
+003, 055, 004 and the other blocks, the fault memory read — built at
+the desk the same day, not written), the
 spring's session (`plan.md` Step 3) and a drive at about 20 °C.
 
 **Three things hold the work up:**
