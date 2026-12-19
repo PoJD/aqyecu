@@ -435,8 +435,11 @@ what a recording still asks of VCDS: 003's air, plate and spark, 055,
 004, 026 and the other blocks, the fault memory read (built at the
 desk 19/12, VCDS's fault reading traced and the code run in the
 simulator; `ecu/README.md`, *A second frame, 0x6B1*), and behind it
-the code that clears the fault memory on a frame from the bus, tried
-once at the write's session on his word — **and one
+the code that clears the fault memory on a frame from the bus —
+**tried at the write's session on a fault made on purpose** (*the
+owner*, 19/12 evening: injector 4's connector off after the first
+start, the record read off the frame and by VCDS, then cleared over
+CAN on his word) — **and one
 captured drive with full throttle held in 5th through 4,800–5,300
 rpm, about 90 s of it, two or three pulls, and a warm standing of a
 quarter of an hour with VCDS's three sets, no 25-minute stop** (*the
@@ -5553,7 +5556,8 @@ maps — written 17/12 evening, read on `87`, `88` and `91` — with the
 row at 5,000 rpm back at the original's cells, **and `tel3`**, a
 second frame from the ECU with what a recording still asks of VCDS,
 and the fault memory cleared on a frame from the bus,
-built at the desk 19/12) **and its captured drive with full throttle
+built at the desk 19/12, tried there on a fault made on purpose)
+**and its captured drive with full throttle
 held in 5th and a standing with VCDS** (`plan.md` Part 1, *Next*);
 020 with the pulls once more on the first captured drive at
 about 20 °C (*After it*); `calm1`,
