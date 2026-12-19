@@ -759,7 +759,7 @@ final class Motronic {
 
 <section id="next">
 <h2>What comes next: a second frame, so that no recording needs VCDS</h2>
-<p class="lead">A proposal, not a step: designed at the desk on 19/12/2026 at the owner's question, nothing built. It is item C8 of the project's list of proposals.</p>
+<p class="lead">The next step: designed at the desk on 19/12/2026 at the owner's question (item C8 of the project's list of proposals), its analysis finished the same day, and the image that carries it being built in a parallel session. Below is the design as proposed; the built image's own record replaces it.</p>
 <p><b>The question</b>: can the ECU itself carry everything a recording still asks VCDS for, the fault memory included, so that VCDS and the OBD socket are used only for changes (clearing faults, basic settings, adaptation, the write)? <b>By the image's code, yes</b> <span class="tag">read</span>: every field is one RAM cell, and the fault memory is a list of 16-byte records in RAM from <code>C12E</code>, its P-codes in the ECU's own table at <code>0x7460</code>.</p>
 <p><b>The design.</b> 0x6B0 stays as it is, because the converter on the car reads it and drops every other identifier in hardware. <b>A second frame, 0x6B1, from message object 11</b>, filled and sent by the same two patches straight after 0x6B0, with eight pages by the burst counter's low three bits:</p>
 <table class="stack">
@@ -776,6 +776,12 @@ final class Motronic {
 <p><b>Read only.</b> The patch walks the ECU's fault list one record a frame and looks the code up in the ECU's own table, so the frame carries the code as VCDS words it. It writes no cell of the ECU's; it cannot clear anything.</p>
 <p><b>What it gives beyond VCDS</b>: the meter's load beside the cap, which a VCDS log cannot show; the air and the spark 25 times a second through a pull, where VCDS gives three or four samples; the idle regulator through every stop, not 20 s at its end; and the time a fault code appears.</p>
 <p><b>What it costs</b> <span class="tag reasoned">reasoned</span>: about as long again in the pass as 0x6B0's code; 100 more frames a second at the lowest priority, about 2.5 % of the bus; about 600 bytes a patch in erased flash that is there. <b>Not read yet</b> <span class="tag unknown">not known</span>: the service that answers VCDS's fault reading and how its status byte becomes "sporadic"; whether a fault is filed from an interrupt. <b>VCDS keeps for good</b>: every write (clearing the memory, basic settings, coding, the idle's adaptation), the other control units' memories and the ECU's own flash write.</p>
+<p><b>The steps.</b></p>
+<ol>
+<li>The image with 0x6B1, on the calibration then in the ECU: a recipe like every other, built and verified on the desk, then written over OBD.</li>
+<li>Its first captured session read once with VCDS beside it, field by field, as 0x6B0 was.</li>
+<li>From then on a recording needs no VCDS: it is used for writes alone, and the OBD socket for changes to the car.</li>
+</ol>
 </section>
 
 <section id="unknown">

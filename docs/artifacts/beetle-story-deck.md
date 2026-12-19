@@ -158,9 +158,10 @@ the appendix after the closing slide.
 14. **The ECU starts talking** — since 19/12 the ECU streams its own
     figures (0x6B0) every 10 ms: the procedures turn round, VCDS only
     for what the frame and the display lack (*the owner*, 19/12/2026);
-    and what comes next: proposal C8, a second frame (0x6B1) so that
-    no recording needs VCDS, the fault memory read among it, the OBD
-    socket kept for writes.
+    and the next step, being built since 19/12: a second frame (0x6B1)
+    so that no recording needs VCDS, the fault memory read among it,
+    VCDS and the OBD socket kept for writes — told from its record at
+    the build, as written if it is.
 
 ### 4 · The prompts that mattered — 4 min
 15–18. **Prompt cards**, five to seven from the table above, one or
@@ -208,8 +209,8 @@ before the talk); `wot3` is one step of its history.
     the five repositories, recordings, VCDS logs, ECU writes, tools,
     hypotheses refuted: **every number generated at build time**.
 32. **Where it stands, and questions** — cylinder 3 still the open
-    question; the image in the ECU (`…-wot4-tel2`); what comes in
-    spring.
+    question; the image in the ECU at the build (`wot4`'s spark map,
+    with 0x6B1 if it is written); what comes in spring.
 
 ### Appendix (after the closing slide; in the PDF, not in the talk)
 - **A · The ECU document** — every section of `ecu-changes.md` on its
@@ -261,3 +262,5 @@ before the talk); `wot3` is one step of its history.
   fuel factor credited to ChatGPT Astra with his reconstructed prompt,
   `wot4` as the map, the Claude models' parts from the record; slide 13
   the team, slide 14 with proposal C8.
+- 19/12/2026 — C8 taken as the next step: slide 14 and slide 32 tell it
+  as being built, or as written if it is by the build.

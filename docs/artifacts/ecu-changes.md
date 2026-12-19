@@ -264,13 +264,18 @@ it did on the car** (measured), **its figure**, **its code**.
     `misfire.evaluate(cyl)`, `can.sendBurst()`,
     `checksum.step()` — each marked *read* or `// order illustrative`.
     No body repeated from the sections.
-13. **What comes next** — the change to the ECU proposed beside this
-    document (*the owner*, 19/12/2026, in a parallel session: a second
-    frame or more pages, so that **no recording needs VCDS** — the air
-    mass meter, the fault memory read-only, whatever VCDS is still read
-    for — and the OBD socket kept for writes). Taken from its record
-    (`docs/proposals.md` or `plan.md`) when it is committed, as a
-    proposal and marked so; left out while nothing is committed.
+13. **What comes next** — proposal C8 (`docs/proposals.md`): a second
+    frame, 0x6B1, so that **no recording needs VCDS** — the air, the
+    spark, the idle regulator, the fault memory read-only — and VCDS
+    and the OBD socket are kept for writes. **Taken as the next step**
+    (*the owner*, 19/12/2026: its analysis done, the image being built
+    in a parallel session), told as three steps: the image built and
+    written, its first session read once beside VCDS, then VCDS for
+    writes alone. Kept short; at the rebuild with the deck it is
+    written from the built image's record, and **if that image is in
+    the ECU by then, the document describes it**: the telemetry
+    section gains the second frame's table from its layout and this
+    section moves on.
 14. **What was not changed, and what is not known** — the idle speed
     target (780 rpm), the cranking spark, 0x488, the bias map; the
     open *not knowns* that bear on the changes (what enables the fuel
@@ -348,3 +353,5 @@ orange** — told apart by lightness too, readable in grey.
   first version published.
 - 19/12/2026 — the owner: `wot4` as the image in the ECU, rebuilt with
   the deck; the fuel factor's find credited to ChatGPT Astra by name.
+- 19/12/2026 — *What comes next*: C8 the next step, the image with
+  0x6B1 being built; the published page updated with the text alone.
