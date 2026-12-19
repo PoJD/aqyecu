@@ -255,6 +255,9 @@ def ecu_rows(frames, L, lang, window_s=60.0):
         return []
     t1 = rows_[-1].t
     whole = ecuframe.retards(rows_)
+    # knocks alone, as `ecuframe.py --knocks` tells them: a stored retard
+    # put back is a rise too, and no knock (5 for 3 on 19/12/2026)
+    found = [(t, c) for t, c, _, kind in ecuframe.knocks(rows_) if kind == "knock"]
     rows_ = [r for r in rows_ if r.t >= t1 - window_s]
     bursts = [b for b in bursts if b[0] >= t1 - window_s]
     f = ecuframe.figures(rows_, bursts)
@@ -270,8 +273,10 @@ def ecu_rows(frames, L, lang, window_s=60.0):
 
     def knock(largest, knocks):
         return "%s (%d)" % (num(lang, f"{largest:.1f}") if largest is not None else "?", knocks)
-    ret = " / ".join(knock(f["retard"][c], f["knocks"][c]) for c in cyl)
-    drive = " / ".join(knock(max((v for _, v in whole[c][0]), default=None), len(whole[c][1]))
+    ret = " / ".join(knock(f["retard"][c], sum(1 for t, k in found
+                                                 if k == c and t >= t1 - window_s)) for c in cyl)
+    drive = " / ".join(knock(max((v for _, v in whole[c][0]), default=None),
+                             sum(1 for _, k in found if k == c))
                        for c in cyl)
 
     def med(xs, d):

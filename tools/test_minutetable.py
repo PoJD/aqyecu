@@ -124,13 +124,14 @@ class TheEcusRows(unittest.TestCase):
         import ecuframe
         path = os.path.join(os.path.dirname(VCDS), "..", "91_wot3tel2b_z1.txt")
         frames = mt.canlog.parse_file(path)
-        knocks = ecuframe.retards(ecuframe.read(None, frames)[0])
+        knocks = [c for _, c, _, kind in ecuframe.knocks(ecuframe.read(None, frames)[0])
+                  if kind == "knock"]              # not a stored value put back
         rows = dict(mt.ecu_rows(frames, mt.LABELS["en"], "en"))
         last = rows[mt.LABELS["en"]["e_ret"]]
         drive = rows[mt.LABELS["en"]["e_drive"]]
         self.assertEqual(last, "0.0 (0) / 0.0 (0) / 0.0 (0) / 0.0 (0) °KW")
         self.assertEqual([int(x.split("(")[1].split(")")[0]) for x in drive.split(" / ")],
-                         [len(knocks[c][1]) for c in (1, 2, 3, 4)])
+                         [knocks.count(c) for c in (1, 2, 3, 4)])
         self.assertIn("4.5", drive.split(" / ")[1])
 
     def test_the_roughness_says_whether_band_1_is_learnt(self):
