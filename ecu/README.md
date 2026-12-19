@@ -1082,6 +1082,29 @@ spark map at that load is later.**
   ECU, the original's with +2 on 130 and 140 — where `gate` knocked
   1.0 a 10 s at full throttle by cell (`tools/knockscan.py --cells`;
   *`wot3`* in the same section of the plan).
+  **`fuel34b-adv8-swing6-throttle-gate-wot4`** (built 19/12/2026,
+  **not written — a proposal**, `docs/proposals.md` C7; `WOT4_STEPS`;
+  with the frame's code `…-wot4-tel2`, SHA-256 `2bd6e13f…fc8f`, two
+  cells apart from `…-wot3-tel2`): `wot3` with **the row at 5,000 rpm
+  at the original's 63 / 60 / 58 / 57 again** — its +2 on load 130
+  and 140 out, where `91` holds nine knocks in 87 s of full throttle
+  in 5th (`tools/ecuframe.py --knocks`; `docs/engine-health/open.md`
+  S4, *The row at 5,000 rpm by gear*). By the code's sum the
+  full-throttle line then reads 21.75° at 4,600–4,800 rpm, 22.5° at
+  5,000, 23.25° at 5,200, 24.75° at 5,400 and 27.0° at 5,600 (now
+  21.75 / 22.5 / 24.0 / 24.75 / 25.5 / 27.0 at 4,600 / 4,800 / 5,000 /
+  5,200 / 5,400 / 5,600, as 003.4 read at `91`'s knocks to 5,400
+  rpm), at the `A6` the pulls stand at. The row at 5,000 rpm is
+  then a step under the row at 4,600 on those two columns, the
+  corner's +2 staying there (no knock at 4,300–4,800 rpm in 56 s of
+  full throttle on `wot3`). **No term of the spark goes by gear
+  steadily**, so the row cannot be made right for 5th alone (read in
+  part, 19/12: the per-gear term above, `D09B`, is set at
+  `0x21209`–`0x213CB` — indexed by the gear `C59C`, from the filtered
+  engine speed's difference, `CA8C` against `CA46` / `CA48`, with
+  thresholds of engine speed, load and time — and ramped back to its
+  neutral `0x80` a step at a time at `0x0F204`–`0x0F25F`: the
+  driveline's shuffle damped, *reasoned*).
 
 ### A factor for each cylinder — fits the loop's own bytes; a design, not built
 

@@ -38,8 +38,11 @@ does not print itself. The steps, in CLAUDE.md's order:
                with 0x6B0 it is a check, not the names**: the ECU names
                its cylinders itself (`frame`), and `--bus` holds the
                mark to it
-    knock      `knockbus.py` (with `--vcds` and the 020 logs),
-               `knockscan.py --cells` on the 020 logs, `tipinscan.py`
+    knock      `knockbus.py` (with `--vcds` and the 020 logs) and
+               `--gears` -- the knocks by the spark map's row and gear;
+               on a capture with 0x6B0 `ecuframe.py --knocks`, the same
+               by cylinder; `knockscan.py --cells` on the 020 logs,
+               `tipinscan.py`
     share      `cylshare.py add` (--write only; `--event-en/-cs` given
                on the first capture after a change) and `render`
     change     `changecheck.py add` (--write only; `--until`, the
@@ -211,6 +214,11 @@ def step_knock(path, a, out):
     k020 = [g for g in logs if "020" in groups(g)]
     run("the knock control from the bus",
         [tool("knockbus.py"), path] + (["--vcds"] + k020 if k020 else []), out)
+    run("the knocks by the spark map's row and gear, from the bus",
+        [tool("knockbus.py"), "--gears", path], out)
+    if has_frame(path):
+        run("the knocks by cylinder, engine speed, load and gear, from the frame",
+            [tool("ecuframe.py"), "--knocks", path], out)
     if k020:
         run("020 by cell", [tool("knockscan.py"), "--cells"] + k020, out)
     run("the reopenings after a lift", [tool("tipinscan.py"), path], out)

@@ -710,6 +710,48 @@ class AgainstTheBus(unittest.TestCase):
             self.assertEqual(ecuframe.main(["--bus", path]), 1)
 
 
+class Knocks(unittest.TestCase):
+    """`--knocks`: a knock's step comes back after about two seconds, a
+    stored retard put back on entering a region every few tenths."""
+
+    @staticmethod
+    def held(k, start, steps, every):
+        """Slot value at burst k: `steps` map steps from burst `start`,
+        one given back every `every` bursts."""
+        if k < start:
+            return 0
+        return max(0, steps - (k - start) // every)
+
+    def test_a_knock_holds_its_step_two_seconds(self):
+        rows = rows_of(capture(1500, lambda k: {
+            "retard2": self.held(k, 300, 4, 210)}))[0]
+        self.assertEqual([(c, rise, kind) for _, c, rise, kind in ecuframe.knocks(rows)],
+                         [(2, 3.0, "knock")])
+
+    def test_a_value_given_back_in_tenths_was_put_back(self):
+        rows = rows_of(capture(1500, lambda k: {
+            "retard2": self.held(k, 300, 6, 40)}))[0]
+        self.assertEqual([(c, rise, kind) for _, c, rise, kind in ecuframe.knocks(rows)],
+                         [(2, 4.5, "put back")])
+
+    def test_a_retard_gone_at_once_with_the_load_is_still_a_knock(self):
+        rows = rows_of(capture(1500, lambda k: {
+            "retard3": 4 if 300 <= k < 360 else 0}))[0]
+        self.assertEqual([(c, kind) for _, c, _, kind in ecuframe.knocks(rows)],
+                         [(3, "knock")])
+
+    def test_a_second_knock_on_a_held_retard_is_its_own_rise(self):
+        rows = rows_of(capture(1500, lambda k: {
+            "retard2": self.held(k, 300, 4, 210) + (4 if k >= 600 else 0)}))[0]
+        self.assertEqual([(c, rise, kind) for _, c, rise, kind in ecuframe.knocks(rows)],
+                         [(2, 3.0, "knock"), (2, 3.0, "knock")])
+
+    def test_the_cylinders_come_in_times_order(self):
+        rows = rows_of(capture(1500, lambda k: {
+            "retard3": 4 if k >= 500 else 0, "retard1": 4 if k >= 300 else 0}))[0]
+        self.assertEqual([c for _, c, _, _ in ecuframe.knocks(rows)], [1, 3])
+
+
 class TheRunningEngine(unittest.TestCase):
     """`91`, 19/12/2026 night: `...-wot3-tel2`, the frame with the engine
     running -- the warm stop of 1,463-2,014 s."""
@@ -735,6 +777,28 @@ class TheRunningEngine(unittest.TestCase):
         down = sorted(v for v, g in d["lag"] if g < 0 and v is not None)
         self.assertGreater(up[len(up) // 2], 0.05)  # the lean side waits
         self.assertLess(down[len(down) // 2], 0.02)
+
+    def test_the_knocks_stand_on_the_row_at_5000_rpm_in_fifth(self):
+        """Twelve knocks and one stored value put back (020 has the
+        same, `knockscan.py --cells`): cylinder 2 seven, 3 five; nine
+        of them at 4,800-5,300 rpm in 5th (open.md S4)."""
+        import knockbus
+        import tipinscan
+        found = ecuframe.knocks(self.rows)
+        real = [k for k in found if k[3] == "knock"]
+        self.assertEqual((len(real), len(found) - len(real)), (12, 1))
+        self.assertEqual([sum(1 for k in real if k[1] == c) for c in (1, 2, 3, 4)],
+                         [0, 7, 5, 0])
+        (back,) = [k for k in found if k[3] == "put back"]
+        self.assertEqual((back[1], back[2]), (2, 4.5))
+        self.assertAlmostEqual(back[0], 1000.5, delta=0.1)
+        drive = knockbus.Drive(tipinscan.read(self.CAPTURE))
+        _, counts = knockbus.by_gear(drive, [k[0] for k in real])
+        self.assertEqual({key: len(v) for key, v in counts.items()},
+                         {(4800, 5): 9, (5300, 5): 1, (4800, 4): 1, (5900, 4): 1})
+        seconds = drive.seconds()
+        self.assertAlmostEqual(seconds[(4800, 5)], 87.3, delta=0.5)
+        self.assertAlmostEqual(seconds[(4800, 4)], 13.2, delta=0.5)
 
     def test_the_counter_holds_the_mark(self):
         import cylscan

@@ -4166,8 +4166,8 @@ Read in `ecu/README.md`, *The first write*, *The fix*; `plan.md` Part 2,
     every 10 ms. The idle's seven predicted figures as predicted
     (`91`'s stop by the mark 1 −1.1, 3 −3.4, 4 −0.2, 2 +4.7 %); the
     ECU's misfires over the stop 1 4, 3 4, 4 1, 2 0. At 4,800–5,300 rpm
-    eleven knocks in about 105 s, nine in long holds in 5th (cylinders
-    2 and 3). 032 0 / 0 → −3.9 / +5.5 % within eleven minutes of the
+    ten knocks and one stored value put back in about 105 s, nine of
+    the knocks in long holds in 5th (cylinders 2 and 3). 032 0 / 0 → −3.9 / +5.5 % within eleven minutes of the
     start, −4.7 / +5.5 at the end; no fault stored, the lamp out after
     both starts.
   - *felt:* the car fine, the same as before the write (*the owner*).

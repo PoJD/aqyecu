@@ -691,6 +691,38 @@ RECIPES["fuel34b-adv8-swing6-throttle-gate-wot3-tel2"] = dict(
     RECIPES["fuel34b-adv8-swing6-throttle-gate-wot3"], code=TELEMETRY2_CODE)
 
 
+# `wot4`: the row at 5,000 rpm at the original's cells again (proposed
+# 19/12/2026 at the owner's question after `91` -- cylinder 2's retard
+# about 5,000 rpm, in 4th and 5th above all, "not to nought, a little";
+# docs/proposals.md C7; open.md S4, *The row at 5,000 rpm by gear*).
+# `91` by the ECU's own frame (tools/ecuframe.py --knocks): eleven of the
+# drive's twelve knocks at 4,851-5,380 rpm, A6 138-143 -- nine of them in
+# 87 s of full throttle held in 5th at 4,800-5,300 rpm, 1.0 a 10 s. By
+# the bus over the drives on the fitted model (tools/knockbus.py --gears),
+# in 5th on that stretch: 0.32 a 10 s on the original's row (`85`, 94 s),
+# 1.15 on wot3's +2 (`87`, `88`, `91`, 113 s), three in 8.5 s on `gate`'s
+# +4 -- about twice the knocks a step. So wot3's last two steps on load
+# 130 and 140 go: 63 / 62 / 60 / 57 on load 120-150 becomes the
+# original's 63 / 60 / 58 / 57, 1.5 deg out at 5,000 rpm, fading to
+# nothing at 4,600 and 5,600 rpm, whose rows stay (none in 56 s on
+# 4,300-4,800 rpm, 0.15 a 10 s on 5,300-5,900 over wot3's three drives).
+# The row at 5,000 then stands a step under the row at 4,600 on those
+# two columns -- the corner's +2 stays there. Built 19/12/2026; **not
+# written, a proposal until the owner names it**.
+WOT4_STEPS = {rpm: cells for rpm, cells in WOT3_STEPS.items() if rpm != 5000}
+WOT4_CELLS = {
+    SPARK_MAP_DATA + 16 * SPARK_MAP_RPM.index(rpm) + SPARK_MAP_LOAD.index(load):
+        (old, old + step)
+    for rpm, (loads, olds, steps) in WOT4_STEPS.items()
+    for load, old, step in zip(loads, olds, steps)}
+RECIPES["fuel34b-adv8-swing6-throttle-gate-wot4"] = dict(
+    RECIPES["fuel34b-adv8-swing6-throttle-gate"],
+    cells={**RECIPES["fuel34b-adv8-swing6-throttle-gate"]["cells"],
+           **WOT4_CELLS})
+RECIPES["fuel34b-adv8-swing6-throttle-gate-wot4-tel2"] = dict(
+    RECIPES["fuel34b-adv8-swing6-throttle-gate-wot4"], code=TELEMETRY2_CODE)
+
+
 def shaped(orig, name):
     """A shaped image by RECIPES[name]; returns (image, changes).
 

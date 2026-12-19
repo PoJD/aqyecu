@@ -111,14 +111,21 @@ catches 94–100 % of the frames at the idle, under half above 4,000
 rpm. **The seven `--expect` as predicted** on the nine-minute warm
 stop of `91`: by the mark **1 −1.1, 3 −3.4, 4 −0.2, 2 +4.7 %**; the
 ECU's misfires there 1 4, 3 4, 4 1, 2 0, 014's seven rises 1 4, 3 3
-(S1, S3). **The knock** (S4, *`…-tel2` read*): **eleven knocks at
-4,800–5,300 rpm in about 105 s (1.0 a 10 s; `88` 0.35)**, nine of them
-in **long holds at about 5,000 rpm in 5th** — the first pull, into
-the wind (*the owner*), and four more (722, 982, 1,129, 1,193 s) —
-**two in the pulls in 3rd and 4th**; cylinder 2 eight, cylinder 3 five
-over the drive by the frame, 1 and 4 none. **The row at 5,000 rpm is
-the owner's to judge on it** (his word of 18/12: a new image only if
-the 20 °C drive shows more knock). **The ranking unchanged.**
+(S1, S3). **The knock** (S4, *`…-tel2` read*): **ten knocks and one
+stored value put back at 4,800–5,300 rpm in about 105 s (1.0 a 10 s;
+`88` 0.35)**, nine of them in **long holds at about 5,000 rpm in
+5th** — the first pull, into the wind (*the owner*), and four more
+(722, 982, 1,129, 1,193 s) — **two in the pulls in 3rd and 4th**;
+cylinder 2 seven, cylinder 3 five over the drive by the frame, 1 and 4
+none. **By gear** (19/12, *the owner's question*; S4, *The row at
+5,000 rpm by gear*): the knock is that row's own and comes with the
+time held on it — in 5th at 4,800–5,300 rpm **0.32 a 10 s on the
+original's row (`85`), 1.15 on `wot3`'s** (`87`, `88`, `91`), by the
+bus; none in 2nd on any drive. **A proposal stands, not taken: `wot4`,
+the row at 5,000 rpm back at the original's cells**, built and not
+written (`docs/proposals.md` C7); until he names it the row is as it
+is (his word of 18/12: a new image only if the 20 °C drive shows more
+knock). **The ranking unchanged.**
 
 **The readings before it** — `…-tel` written (`89`, 18/12 late
 night: the frame with the ignition on alone), `wot3b` (`88`: the
@@ -427,7 +434,8 @@ drive at about 20 °C outside or over** — no step is added before two
 such drives; **the row at 5,000 rpm stays as it is** (*the owner*,
 18/12 night, on `88`'s one knock over the rule alone, under it pooled):
 **if the 20 °C drive, a few months off, shows more knock, a new image
-then**. Between sessions the MFD back in — the converter's 3.0 since 19/12 —
+then**. **Proposed 19/12 at his question and not taken: `wot4`**
+(`docs/proposals.md` C7). Between sessions the MFD back in — the converter's 3.0 since 19/12 —
 its pages photographed after each drive; the fault memory read at each VCDS session, **any
 P0301–P0304 said to him at once, the lamp lit or not** (A008.3).
 
@@ -2322,20 +2330,87 @@ retard — each knock's decay counted several times, *By events* below):
   beside 003, twelve pulls by `knockbus.py`, all high; **the knocks by
   the ECU's own frame**, 020's four retards every 40 ms, against 020 in
   every one of 1,927 samples): **at 4,800–5,300 rpm and full throttle
-  eleven knocks in about 105 s, 1.0 a 10 s** (`knockscan.py --cells`:
-  113 s, 3 three, 2 seven) — **nine of them in long holds at about
-  5,000 rpm in 5th**: the first pull, 82 s into the wind (*the owner*:
+  ten knocks and one stored value put back in about 105 s, 1.0 a 10
+  s** (`knockscan.py --cells`: 113 s, 3 three, 2 seven) — **nine of
+  them in long holds at about 5,000 rpm in 5th**: the first pull, 82 s into the wind (*the owner*:
   not comparable), and the holds at 722, 982, 1,129 and 1,193 s (gears
   by `tipinscan.py`); **in the pulls in 3rd and 4th two** (cylinder 2
   at 5,213 rpm, 3 at 6,038). 5,300–5,900 rpm one in about 75 s (3),
   from 5,900 rpm one in about 19 s (3). Over the drive cylinder 2
-  eight, 3 five, 1 and 4 none (the frame; 020 twelve), the largest
-  4.5 °CA. **Against `wot3b`'s 0.35 a 10 s on the same row** — the
+  seven, 3 five, 1 and 4 none — twelve knocks — and one stored value
+  of cylinder 2's put back (the frame's thirteen rises; 020 the same),
+  the largest 4.5 °CA. **Against `wot3b`'s 0.35 a 10 s on the same row** — the
   holds in 5th are load the protocol's pulls in 3rd and 4th never gave
   that row for so long (*reasoned*). **By the rule** (a row's stretch
   of 40 s or more over 0.3 a 10 s) the row is over it; **the owner
   decided on 18/12 that a new image waits for the 20 °C drive** — this
   drive, at night in December, is his to weigh against that.
+- **The row at 5,000 rpm by gear — where the knock stands, and what a
+  step of spark does to it** (19/12, *the owner's question*: cylinder
+  2's retard at 5,000–6,000 rpm comes mostly in 4th and 5th, where the
+  engine stays longer, now and then in 3rd, never in 2nd — at which
+  engine speed? *Measured*: `tools/ecuframe.py --knocks`, every rise
+  of the frame's four retards with engine speed, `A6`, the gear and
+  the seconds the plate had been open; `tools/knockbus.py --gears`,
+  the same from b4 − b1 on the captures without the frame.)
+  **`91`, by the frame**: twelve knocks and one stored value put back
+  — cylinder 2's 4.5 °CA at 4,999 rpm (1,000.5 s), given back a step
+  every half second where a knock's step comes back after 1.7–2.4 s:
+  the knock map's region from 5,000 rpm entered again (`ecu/README.md`,
+  *Knock control*). **Eleven of the twelve stand at 4,851–5,380 rpm
+  and `A6` 138–143**, with 003.4 at 22.5–25.5° (24.0–24.8 in eight):
+  cylinder 2 seven — 4.5 °CA three times at 4,851–5,045 rpm, 3.0 four
+  times at 5,087–5,250 — and cylinder 3 four, 3.0 °CA at 5,074–5,380;
+  the twelfth is 3's at 6,019 rpm. At full throttle, the seconds
+  `knockbus.scan()` reads:
+
+  | `91` | 2nd | 3rd | 4th | 5th |
+  |---|---|---|---|---|
+  | 3,000–4,300 rpm | 2 s | 4 s | — | 19 s, none |
+  | 4,300–4,800 (the row at 4,600) | 1 s | 3 s | 1 s | 14 s, none |
+  | 4,800–5,300 (5,000) | 1 s | 4 s, none | 13 s, one (2) | **87 s, nine (2 six, 3 three): 1.03 a 10 s** |
+  | 5,300–5,900 (5,600) | 1 s | 6 s, none | 26 s, none | 41 s, one (3, at 5,380 rpm): 0.24 |
+  | 5,900 and over | 1 s | 5 s, none | 13 s, one (3) | — |
+
+  **When in a hold**: seven of the eleven with the plate open 14 s or
+  more, to 58 s; the first pull, in 5th from 3,222 rpm into the wind,
+  ran 38 s with none and knocked first at 5,045 rpm.
+  **The drives on the fitted model, by the bus** (a floor: no cylinder,
+  a retard grown in two steps counts twice, a value put back counts),
+  the row's stretch, 4,800–5,300 rpm at full throttle:
+
+  | the row at 5,000 rpm on load 130 / 140 | 5th | 4th | 3rd |
+  |---|---|---|---|
+  | the original's 60 / 58 (`85`) | 94 s, 3: **0.32 a 10 s** | 22 s, 1 | 10 s, 1 |
+  | `wot3`'s 62 / 60 (`87`, `88`, `91`) | 113 s, 13: **1.15** | 50 s, 2: 0.40 | 24 s, none |
+  | `gate`'s 64 / 62 (`86`) | 8.5 s, 3 | 22 s, 1 | 8 s, none |
+
+  In 2nd no knock on any of the five: `88`'s onset and step at
+  5,150–5,200 rpm (1,555.7 s) is the value 020 has as put back.
+  **Read** (*reasoned*): the knock is the row at 5,000 rpm's own —
+  none at 4,300–4,800 rpm in 56 s over `wot3`'s three drives, three
+  in 198 s on the row at 5,600's stretch (0.15 a 10 s by 020 and the
+  frame, two of them under 5,400 rpm) — and it comes with the time
+  held there: a pull in 3rd crosses the stretch in two seconds, a hold
+  in 5th stays twenty. **So the rule's stretch read on pulls in 3rd
+  and 4th alone (`87`, `88`: 0.21 a 10 s) under-read the row about
+  five times.** In 5th the rate about doubles with each step of spark
+  (0.32 to 1.15 over two steps, 1.9 a step; `gate`'s three in 8.5 s
+  the same way), as the rule assumed (*general*). `85` is one drive,
+  on its own night and on `fuel134`'s mask (cylinder 1 fed as well;
+  2 as now).
+  **The owner's own reading agrees** (19/12): mostly in 4th and 5th,
+  seldom in 3rd, never in 2nd; the display on the drive of 19/12
+  03:53 (the converter's 3.0, no capture) read DrvRetard 3.00 on
+  cylinder 2 and four knocks.
+  **No term of the spark goes by gear steadily** (the code, *read in
+  part* 19/12: the per-gear term `D09B` is set at `0x21209`–`0x213CB`
+  from the engine speed's swing and ramped back to its neutral at
+  `0x0F204`–`0x0F25F` — the driveline's shuffle damped, *reasoned*),
+  so the row cannot be made right for 5th alone: what comes out of it
+  comes out in every gear.
+  **Proposed, not taken**: `wot4`, the row at 5,000 rpm back at the
+  original's cells (`docs/proposals.md` C7).
 - **The row at 5,000 rpm before the fit** (17/12 night;
   `knockscan.py --cells` log by log, 003.4's median by a scratch
   script, not kept): at 4,800–5,300 rpm and full throttle the six

@@ -603,6 +603,40 @@ class Shaped(unittest.TestCase):
         self.assertTrue(
             m59img.verify(self.orig, wot2, 0, recipe=kept + "-wot3"))
 
+    def test_wot4_puts_the_row_at_5000_rpm_back_and_keeps_the_rest_of_wot3(self):
+        # docs/proposals.md C7: wot3 with the row at 5,000 rpm at the
+        # original's cells -- its +2 on load 130 and 140 taken out
+        d = m59img.SPARK_MAP_DATA
+        kept = "fuel34b-adv8-swing6-throttle-gate"
+        wot3, _ = m59img.shaped(self.orig, kept + "-wot3")
+        img, _ = m59img.shaped(self.orig, kept + "-wot4")
+        differ = [a for a in range(len(img)) if img[a] != wot3[a]
+                  and not m59img.BALANCE[0] <= a < m59img.BALANCE[1]]
+        row = d + 16 * 12
+        self.assertEqual(differ, [row + 11, row + 12])
+        self.assertEqual([wot3[row + c] - img[row + c] for c in (11, 12)], [2, 2])
+        self.assertEqual(bytes(img[row:row + 16]), bytes(self.orig[row:row + 16]))
+        self.assertEqual(len(m59img.WOT4_CELLS), len(m59img.WOT3_CELLS) - 2)
+        self.sums_kept(img)
+        self.assertEqual(
+            m59img.verify(self.orig, img, 0, recipe=kept + "-wot4"), [])
+        self.assertTrue(
+            m59img.verify(self.orig, wot3, 0, recipe=kept + "-wot4"))
+
+    def test_wot4_tel2_is_wot3_tel2_but_for_those_two_cells(self):
+        d = m59img.SPARK_MAP_DATA
+        kept = "fuel34b-adv8-swing6-throttle-gate"
+        tel3, _ = m59img.shaped(self.orig, kept + "-wot3-tel2")
+        tel4, _ = m59img.shaped(self.orig, kept + "-wot4-tel2")
+        differ = [a for a in range(len(tel4)) if tel4[a] != tel3[a]
+                  and not m59img.BALANCE[0] <= a < m59img.BALANCE[1]]
+        row = d + 16 * 12
+        self.assertEqual(differ, [row + 11, row + 12])
+        self.assertEqual(
+            m59img.verify(self.orig, tel4, 0, recipe=kept + "-wot4-tel2"), [])
+        self.assertTrue(
+            m59img.verify(self.orig, tel3, 0, recipe=kept + "-wot4-tel2"))
+
     def test_wot3_keeps_each_row_falling_with_load(self):
         beside = {4600: (65, 56), 5600: (69, 56),
                   6200: (78, 68), 6520: (81, 68)}

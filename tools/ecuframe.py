@@ -109,6 +109,19 @@ next jump) and the probe's crossing to the jump, each side apart; the
 controller's median and detrended sd, the probes' medians. A run with
 under `LOOP_JUMPS_MIN` jumps a minute is the open loop of a cold engine.
 
+**The knocks, by gear** (`--knocks`, 19/12/2026, the owner's question:
+cylinder 2's retard about 5,000 rpm -- at which engine speed, in which
+gear?): every rise of the four retards with its cylinder, its size,
+engine speed, the load `A6` of that moment (page 0), the gear
+(`knockbus.gear_of()`) and how long the plate had been open; then the
+seconds of full throttle and the knocks by the spark map's row and gear
+(`knockbus.GEAR_BANDS`). **A rise is a stored retard put back, and no
+knock, when a step of it is given back within `PUT_BACK_S`**: a knock's
+step comes back after 1.7-2.4 s (`91`; the code's 2.1-2.5, ecu/README.md,
+*Knock control*), a value put back on entering a region of the knock
+map -- 5,000 rpm is one's edge -- every 0.2-0.5 s. A retard that goes
+to nought at once is the load gone, and says nothing of what it was.
+
 What it cannot say: anything the adapter lost; an evaluation between two
 frames of a page; the threshold a roughness was compared with (the map's
 value is not in the frame).
@@ -119,6 +132,8 @@ value is not in the frame).
                                                  the frames themselves, decoded
     python tools/ecuframe.py --bus FILE...       against the mark's names and
                                                  knockbus.py's pulls
+    python tools/ecuframe.py --knocks FILE...    every knock by cylinder, engine speed,
+                                                 load and gear; by the spark map's row
     python tools/ecuframe.py --lambda [--pieces MIN] FILE...
                                                  the lambda loop at every standing
                                                  idle, update by update
@@ -831,6 +846,83 @@ def report_bus(path, out=sys.stdout):
     return good
 
 
+#: `--knocks`: a rise whose first step is given back within this is a
+#: stored retard put back on entering a region, not a knock (`91`: a
+#: knock's first step back after 1.69-2.38 s, the one value put back
+#: after 0.52 s).
+PUT_BACK_S = 1.0
+RETARD_STEP = 0.75
+
+
+def knocks(rows):
+    """[(t, cylinder, degCA risen, 'knock' or 'put back')] for every rise
+    of the four retards, in time's order."""
+    out = []
+    for c, (samples, _) in retards(rows).items():
+        for i in range(1, len(samples)):
+            t, v = samples[i]
+            rise = v - samples[i - 1][1]
+            if rise <= 0:
+                continue
+            kind = "knock"
+            for t2, v2 in samples[i + 1:]:
+                if v2 != v:
+                    if t2 - t < PUT_BACK_S and v2 == v - RETARD_STEP:
+                        kind = "put back"
+                    break
+            out.append((t, c, rise, kind))
+    return sorted(out)
+
+
+def report_knocks(path, out=sys.stdout):
+    """Prints every knock with its cylinder, engine speed, load and gear,
+    and the full-throttle seconds and knocks by the spark map's row and
+    gear; False when the capture has no frame."""
+    import knockbus
+    import tipinscan
+    frames = canlog.parse_file(path)
+    rows, bursts = read(path, frames)
+    name = os.path.basename(path)
+    if not rows:
+        report(name, rows, bursts, out)
+        return False
+    drive = knockbus.Drive(tipinscan.read(path, frames))
+    found = knocks(rows)
+    real = [k for k in found if k[3] == "knock"]
+    load = series(rows, "load")
+    load_t = [t for t, _ in load]
+    placed, counts = knockbus.by_gear(drive, [k[0] for k in real])
+    by_cyl = collections.Counter(c for _, c, _, _ in real)
+    print(f"{name}: the knock control by the ECU's own frame -- {len(real)} "
+          f"knocks ({', '.join(f'cylinder {c} {by_cyl[c]}' for c in CYLINDERS)}); "
+          f"stored values put back: {len(found) - len(real)}", file=out)
+    print("          t   cyl  degCA    rpm   A6  gear  into the pull", file=out)
+    for t, c, rise, kind in found:
+        rpm, gear, since = drive.at(t)
+        i = min(bisect.bisect_left(load_t, t), len(load) - 1)
+        if i and t - load_t[i - 1] < load_t[i] - t:
+            i -= 1                       # the frame nearest in time
+        a6 = load[i][1] if load else 0
+        into = f"{since:6.1f} s" if since is not None else "  part throttle"
+        print(f"{t:10.1f} s   {c}   +{rise:4.2f}  {rpm:5.0f}  {a6:3d}    {gear}  {into}"
+              + ("   put back" if kind != "knock" else ""), file=out)
+    seconds = drive.seconds()
+    print("  full throttle read: seconds, knocks on cylinders 1/2/3/4 "
+          "(a 10 s where 40 s or more)", file=out)
+    for b in knockbus.GEAR_BANDS:
+        cells = []
+        for g in knockbus.GEARS:
+            sec = seconds.get((b, g), 0.0)
+            here = collections.Counter(real[k][1] for k in counts.get((b, g), ()))
+            n = sum(here.values())
+            rate = f" ({n / sec * 10:.2f})" if sec >= 40.0 else ""
+            cells.append(f"{g}: {sec:5.1f} s "
+                         + "/".join(str(here[c]) for c in CYLINDERS) + rate)
+        print(f"  {knockbus.band_name(knockbus.GEAR_BANDS, b):>20s}   "
+              + "   ".join(cells), file=out)
+    return True
+
+
 # --- the lambda loop, update by update ------------------------------------
 
 #: The front probe's switching threshold, `C816` against `0x71A9`
@@ -1220,7 +1312,16 @@ def main(argv=None):
                     help="against the camshaft's mark (cylscan.py) and "
                          "knockbus.py's pulls; exit 1 unless the ECU's counter "
                          "takes one step from the mark's names in every run")
+    ap.add_argument("--knocks", action="store_true",
+                    help="every knock by cylinder, engine speed, load and "
+                         "gear, and by the spark map's row; exit 1 without "
+                         "the frame")
     a = ap.parse_args(argv)
+    if a.knocks:
+        good = True
+        for path in a.files:
+            good &= report_knocks(path, out=sys.stdout)
+        return 0 if good else 1
     if a.lam:
         for path in a.files:
             report_lambda(path, out=sys.stdout, minutes=a.pieces)

@@ -88,6 +88,70 @@ class Synthetic(unittest.TestCase):
         self.assertEqual(knockbus.scan(frames([0] * n))[0], [])
 
 
+def drive(diffs, kmh, throttle=218, b4=194, t0=0.0, rpm=5000.0):
+    """`tipinscan.read()`'s rows: `frames()` with b7, the traction
+    control's bit and the road speed after them."""
+    return [r + (150, 0, kmh) for r in frames(diffs, throttle, b4, t0, rpm)]
+
+
+class ByGear(unittest.TestCase):
+    def test_the_gear_is_road_speed_over_engine_speed(self):
+        # 5,000 rpm: 2nd about 67 km/h, 3rd 100, 4th 133, 5th 163
+        self.assertEqual([knockbus.gear_of(5000.0, v) for v in (40, 67, 100, 133, 163)],
+                         [1, 2, 3, 4, 5])
+
+    def test_a_standstill_and_a_stopped_engine_have_no_gear(self):
+        self.assertEqual(knockbus.gear_of(800.0, 0.0), 0)
+        self.assertEqual(knockbus.gear_of(0.0, 50.0), 0)
+
+    def test_the_seconds_are_the_frames_the_scan_reads(self):
+        d = knockbus.Drive(drive([0] * 600, 163.0))
+        (key, s), = d.seconds().items()
+        self.assertEqual(key, (4800, 5))
+        self.assertAlmostEqual(s, (600 - knockbus.HOLD_FRAMES - 1) * 0.01, places=6)
+
+    def test_a_lift_starts_the_hold_again_and_a_part_throttle_counts_nothing(self):
+        rows = (drive([0] * 300, 133.0) + drive([0] * 300, 133.0, throttle=120, t0=3.0)
+                + drive([0] * 300, 133.0, t0=6.0))
+        d = knockbus.Drive(rows)
+        self.assertAlmostEqual(d.seconds()[(4800, 4)],
+                               2 * (300 - knockbus.HOLD_FRAMES) * 0.01 - 0.01, places=6)
+        self.assertIsNone(d.at(4.0)[2])
+        self.assertAlmostEqual(d.at(7.0)[2], 1.0, places=6)
+
+    def test_a_knock_goes_to_its_rows_stretch_and_its_gear(self):
+        rows = drive([0] * 300 + one_cylinder(4, 300), 163.0, rpm=5100.0)
+        d = knockbus.Drive(rows)
+        _, events = knockbus.scan([r[:5] for r in rows])
+        placed, counts = knockbus.by_gear(d, [e[0] for e in events])
+        self.assertEqual(len(events), 1)
+        self.assertEqual(counts, {(4800, 5): [0]})
+        (t, rpm, gear, since), = placed
+        self.assertEqual((rpm, gear), (5100.0, 5))
+        self.assertAlmostEqual(since, t, places=6)
+
+    def test_a_knock_off_full_throttle_is_placed_and_not_counted(self):
+        d = knockbus.Drive(drive([0] * 300, 100.0, throttle=120))
+        placed, counts = knockbus.by_gear(d, [1.5])
+        self.assertEqual((placed[0][2], placed[0][3], counts), (3, None, {}))
+
+    def test_the_report_gives_a_rate_only_from_forty_seconds(self):
+        import io
+        rows = (drive([0] * 300 + one_cylinder(4, 5000), 163.0, rpm=5100.0)
+                + drive([0] * 50, 100.0, throttle=35, t0=53.0)
+                + drive([0] * 300 + one_cylinder(4, 300), 100.0, t0=54.0, rpm=5100.0))
+        d = knockbus.Drive(rows)
+        out = io.StringIO()
+        knockbus.report_gears("x_z1.txt", d, knockbus.scan([r[:5] for r in rows])[1],
+                              out=out)
+        text = out.getvalue()
+        self.assertIn("x_z1.txt: 2 knocks at least, by gear", text)
+        line = next(l for l in text.splitlines() if "4,800-5,300 rpm" in l)
+        self.assertIn("5:  52.0 s 1 (0.19)", line)
+        self.assertIn("3:   5.0 s 1", line)
+        self.assertNotIn("3:   5.0 s 1 (", line)
+
+
 class Against020(unittest.TestCase):
     """The captures' offsets are test/fixtures/README.md's, to 0.05 s."""
 

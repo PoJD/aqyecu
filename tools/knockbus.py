@@ -84,6 +84,20 @@ constant changed here is changed there, and in canfuel's src/config.h.
                                                      fixtures' README gives it); else it
                                                      is fitted on engine speed
     python tools/knockbus.py FILE --frames T0 T1     the frames themselves, by half seconds
+    python tools/knockbus.py FILE... --gears         every knock with its gear and how long
+                                                     the plate had been open, and the seconds
+                                                     and knocks by the spark map's row and gear
+
+**By gear** (`--gears`, 19/12/2026, the owner's question: the retard comes
+in 4th and 5th, where the engine stays longer, seldom in 3rd, never in
+2nd -- at which engine speed?). The gear is road speed over engine speed
+(`tipinscan.GEAR_EDGES`); the seconds are the frames `scan()` reads -- full
+throttle from `HOLD_FRAMES` on -- by the stretch each row of the spark map
+is judged on (`GEAR_BANDS`: the rows at 4,600, 5,000 and 5,600 rpm on
+4,300-4,800, 4,800-5,300 and 5,300-5,900 rpm; open.md S4). A long hold in
+5th gives a row tens of seconds at one engine speed, a pull in 3rd two.
+`ecuframe.py --knocks` reads the same from the ECU's own frame, by
+cylinder, on a capture that has it.
 """
 from __future__ import annotations
 
@@ -94,6 +108,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import canlog  # noqa: E402
+import tipinscan  # noqa: E402
 
 #: The pedal on the floor: 0x280's throttle byte (217-218 there), as
 #: `drivescan.PULL_THROTTLE`.
@@ -125,6 +140,12 @@ BEFORE_S = 0.5
 AFTER_S = 1.0
 #: `--vcds`: what counts as a retard on 020 (two 0.75 degCA steps).
 SHOWN_DEG = 1.4
+
+#: `--gears`: the stretches of engine speed the spark map's rows are read
+#: on at full throttle (open.md S4: the row at 4,600 rpm on 4,300-4,800,
+#: at 5,000 on 4,800-5,300, at 5,600 on 5,300-5,900), and the gears shown.
+GEAR_BANDS = (3000, 4300, 4800, 5300, 5900)
+GEARS = (2, 3, 4, 5)
 
 
 def read(path, frames=None):
@@ -273,6 +294,97 @@ def tally(rows):
             len(clean), sum(1 for p in clean if p.knocks))
 
 
+# --- by gear ------------------------------------------------------------------
+
+def gear_of(rpm, kmh):
+    """The gear, by road speed over engine speed (`tipinscan.GEAR_EDGES`);
+    0 at a standstill or with the engine stopped."""
+    if rpm < 500.0 or kmh < 3.0:
+        return 0
+    return 1 + bisect.bisect_right(tipinscan.GEAR_EDGES, kmh / rpm * 1000.0)
+
+
+class Drive:
+    """`tipinscan.read()`'s rows -- (t, rpm, throttle, b1, b4, b7, traction,
+    km/h), whose first five are `read()`'s -- with, for every frame, how
+    long the plate has been open."""
+
+    def __init__(self, rows):
+        self.rows = rows
+        self.t = [r[0] for r in rows]
+        self.since = []
+        start = None
+        for r in rows:
+            if r[2] < PULL_THROTTLE:
+                start = None
+            elif start is None:
+                start = r[0]
+            self.since.append(None if start is None else r[0] - start)
+
+    def at(self, t):
+        """(rpm, gear, seconds of full throttle up to then -- None off it)
+        at the first frame from second `t`."""
+        i = min(bisect.bisect_left(self.t, t), len(self.rows) - 1)
+        r = self.rows[i]
+        return r[1], gear_of(r[1], r[7]), self.since[i]
+
+    def seconds(self, bands=GEAR_BANDS):
+        """{(band's first rpm, gear): seconds of full throttle `scan()`
+        reads there} -- from `HOLD_FRAMES` after the plate opened."""
+        out = {}
+        held = 0
+        for a, r in zip(self.rows, self.rows[1:]):
+            if r[2] < PULL_THROTTLE:
+                held = 0
+                continue
+            held += 1
+            if held <= HOLD_FRAMES or r[0] - a[0] > 0.1:
+                continue
+            b = bisect.bisect_right(bands, r[1]) - 1
+            if b >= 0:
+                key = (bands[b], gear_of(r[1], r[7]))
+                out[key] = out.get(key, 0.0) + r[0] - a[0]
+        return out
+
+
+def by_gear(drive, times, bands=GEAR_BANDS):
+    """(placed, counts) for knocks at `times`: placed = [(t, rpm, gear,
+    seconds into the pull or None)], counts = {(band, gear): [index into
+    `times` ...]} of those met at full throttle."""
+    placed, counts = [], {}
+    for k, t in enumerate(times):
+        rpm, gear, since = drive.at(t)
+        placed.append((t, rpm, gear, since))
+        b = bisect.bisect_right(bands, rpm) - 1
+        if since is not None and b >= 0:
+            counts.setdefault((bands[b], gear), []).append(k)
+    return placed, counts
+
+
+def band_name(bands, b):
+    i = bands.index(b)
+    return (f"{b:,}-{bands[i + 1]:,} rpm" if i + 1 < len(bands)
+            else f"{b:,} rpm and over")
+
+
+def report_gears(name, drive, events, bands=GEAR_BANDS, out=sys.stdout):
+    placed, counts = by_gear(drive, [e[0] for e in events], bands)
+    print(f"{name}: {len(events)} knocks at least, by gear", file=out)
+    for (t, rpm, gear, since), (_, _, kind, bits) in zip(placed, events):
+        print(f"{t:9.1f} s {rpm:6.0f} rpm  gear {gear}  {kind:5s} {bits:2d} bits"
+              f"  {since:5.1f} s into the pull", file=out)
+    seconds = drive.seconds(bands)
+    print("  full throttle read: seconds, knocks (a 10 s where 40 s or more)",
+          file=out)
+    for b in bands:
+        cells = []
+        for g in GEARS:
+            s, n = seconds.get((b, g), 0.0), len(counts.get((b, g), ()))
+            rate = f" ({n / s * 10:.2f})" if s >= 40.0 else ""
+            cells.append(f"{g}: {s:5.1f} s {n}{rate}")
+        print(f"  {band_name(bands, b):>20s}   " + "   ".join(cells), file=out)
+
+
 # --- reports ------------------------------------------------------------------
 
 def report(name, pulls, beside=None, out=sys.stdout):
@@ -334,14 +446,22 @@ def main(argv=None):
                          "capture's; fitted on engine speed without it")
     ap.add_argument("--frames", type=float, nargs=2, metavar=("T0", "T1"),
                     help="print b4 - b1 by half seconds from T0 to T1")
+    ap.add_argument("--gears", action="store_true",
+                    help="every knock with its gear and the seconds the "
+                         "plate had been open; seconds and knocks by the "
+                         "spark map's row and gear")
     args = ap.parse_args(argv)
     if args.vcds and len(args.files) != 1:
         ap.error("--vcds reads one capture")
     if args.offset and len(args.offset) != len(args.vcds):
         ap.error("--offset takes one figure for each LOG")
     for path in args.files:
-        rows = read(path)
         name = os.path.basename(path)
+        if args.gears:
+            drive = Drive(tipinscan.read(path))
+            report_gears(name, drive, scan([r[:5] for r in drive.rows])[1])
+            continue
+        rows = read(path)
         if args.frames:
             report_frames(rows, *args.frames)
             continue
