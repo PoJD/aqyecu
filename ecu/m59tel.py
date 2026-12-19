@@ -49,6 +49,16 @@ what the ECU stored at its first filing and at its last (two cells and
 the ECU's own running time, `FAULT_PARTS`). With them the recipe is
 `...-tel3`; `decode2`, `encode2` and `SCALE2` are its readers'.
 
+**The idle's spark as VCDS shows it** (`tel4()`; the owner, 19/12/2026
+night — README, *The idle's spark is fired by time*): at a standing
+idle the ECU fires the spark by time and VCDS's 003.4 shows `IDLE_SPARK`,
+the angle that time comes to, where `...-tel3`'s frame carries the
+ignition byte. Inside `with tel4():` the second frame's b6 on pages 0
+and 4 is filled as VCDS's own handler fills 003.4 — four instructions
+for one, 11 bytes more in each bank, the clearing's code 11 bytes
+further on — and every builder, listing and check here is that
+code's: the recipe `...-tel4`.
+
 **The fault memory cleared over CAN** (`_clear()`, `build_clear()`; the
 owner, 19/12/2026 — README, *The fault memory cleared over CAN*): 208
 bytes behind bank 5's second-frame code, so in the loop before the
@@ -70,6 +80,7 @@ Standard library only.
 
 import argparse
 import collections
+import contextlib
 import os
 import sys
 
@@ -134,6 +145,31 @@ CODES_N = 109                     # (0x2C22F): five bytes an entry, to 0x7C0F
 RUN_TIME = 0xC12C                 # the ECU's own running time: a count every six minutes
                                   # (0x122F9), the word a record takes at a filing
 
+# ---- the idle's spark as VCDS shows it (`tel4`; README, *The idle's
+# spark is fired by time*)
+IDLE_SPARK = 0xD348               # the ignition byte the timed spark comes to (0x0F40A)
+TIMED = (0x8D, 7)                 # the register and its bit: the spark is fired by time
+SPARK_AS = 0x2D973                # where VCDS's own handler chooses between the two
+_TEL4 = False
+
+
+@contextlib.contextmanager
+def tel4():
+    """Inside it the second frame's code is `...-tel4`'s: b6 of pages 0
+    and 4 is 003.4 as VCDS shows it — the ignition byte, or `IDLE_SPARK`
+    while `TIMED` stands — and `CLEAR_PATCH` is where the clearing's
+    code stands behind it. `build2()`, `build_pass2()`, `build_clear()`,
+    `place(second=True)`, the listings and the checks all follow."""
+    global _TEL4, CLEAR_PATCH
+    was = _TEL4, CLEAR_PATCH
+    try:
+        _TEL4 = True
+        CLEAR_PATCH = PATCH2 + len(build2()[1])
+        yield
+    finally:
+        _TEL4, CLEAR_PATCH = was
+
+
 Field = collections.namedtuple("Field", "name kind addr at what")
 #: page -> its fields, in the order the code fills them. kind: "word" a
 #: 16-bit cell, low byte first; "byte" an 8-bit cell; "reg" a register;
@@ -188,7 +224,7 @@ BAND = 0xC012                     # bit 0: the crank wheel's band 1 learnt: bit 
 _FAST = (Field("air", "regw", 0x4E, 1, "the air (003.2, 002.4): the load after the cap times the engine speed"),
          Field("load_raw", "word", 0xCD70, 3, "the meter's own load before the cap"),
          Field("plate", "reg", 0xB9, 5, "the throttle plate (003.3)"),
-         Field("spark", "reg", 0x7F, 6, "the last cylinder's ignition byte (003.4)"),
+         Field("spark", "reg", 0x7F, 6, "the last cylinder's ignition byte (003.4); on `...-tel4` 003.4 as VCDS shows it: `IDLE_SPARK` while the spark is fired by time"),
          Field("spark_all", "reg", 0x7E, 7, "the ignition byte before the cylinder's own retard"))
 LAYOUT2 = {
     0: _FAST,
@@ -340,7 +376,13 @@ def _frame2(a):
 
     def fill(f):
         at = DATA2 + f.at
-        if f.kind == "word":
+        if _TEL4 and f.name == "spark":  # as VCDS's handler (`SPARK_AS`)
+            a.ldbze(F0, f.addr)          # the ignition byte (F1 goes to 0: scratch here)
+            a.jbc(*TIMED, "angle")       # a spark by angle: that byte
+            a.ldb_mem(F0, IDLE_SPARK)    # a spark by time: the angle it comes to
+            a.label("angle")
+            a.stb_mem(F0, at)
+        elif f.kind == "word":
             a.ld_mem(F0, f.addr)
             a.stb_mem(F0, at)
             a.stb_mem(F1, at + 1)
@@ -1317,7 +1359,7 @@ def checks_pass(img=None):
 
 #: the second frame's cells, the same way
 DESK_CELLS2 = {0x4E: 0x9A, 0x4F: 0x02, 0xCD70: 0x55, 0xCD71: 0x1B, 0xB9: 0x08,
-               0x7F: 0x58, 0x7E: 0x5A,
+               0x7F: 0x58, 0x7E: 0x5A, IDLE_SPARK: 0x63,
                0xCA92: 0x10, 0xCA93: 0x27, 0x9C: 0xC3, 0x9A: 0x5C, 0x5D: 0x4E,
                0xC5: 0x41, 0xC4: 0x02,
                0xCEA8: 0x4A, 0xCEA9: 0x80, 0xC4CE: 0x5E, 0xC4CF: 0x78,
@@ -1333,6 +1375,19 @@ DESK_FRAMES2 = {0: "9A 02 55 1B 08 58 5A", 1: "10 27 C3 5C 4E 41 02",
                 2: "4A 80 5E 78 18 01 FD", 3: "02 02 27 FF 05 02 3C",
                 4: "9A 02 55 1B 08 58 5A", 5: "00 FF 2A 00 00 00 00",
                 6: "40 F8 34 12 81 65 A0", 7: "52 01 43 00 77 03 0B"}
+
+
+def desk_frame2(page, timed=False):
+    """b1 to b7 of the second frame's `page` from the desk's cells.
+    `timed`: `TIMED` stands — on `...-tel4`'s code b6 of pages 0 and 4
+    is then `IDLE_SPARK`'s, on `...-tel3`'s the ignition byte either
+    way."""
+    want = bytearray.fromhex(DESK_FRAMES2[page])
+    if _TEL4 and timed and page in (0, 4):
+        want[5] = DESK_CELLS2[IDLE_SPARK]
+    return bytes(want)
+
+
 #: three records for the fault page: (the entry, bytes 1, 2 and 7)
 DESK_FAULTS = ((0x6A, 0xC1, 0xC1, 3), (0x04, 0x84, 0x00, 1), (0x70, 0x42, 0x00, 9))
 DESK_CLEARED = 0x2A               # the desk's count of clearings: page 5's b3 above
@@ -1461,7 +1516,8 @@ def checks_second(img=None):
             want1 = bytes([burst]) + bytes.fromhex(DESK_FRAMES[burst & 3])
             if burst & 3 == 0:
                 want1 = want1[:7] + one[7:]          # the time in the pass
-            want2 = bytes([burst]) + bytes.fromhex(DESK_FRAMES2[page])
+            timed = (regs if part == "pass" else cells).get(TIMED[0], 0) >> TIMED[1] & 1
+            want2 = bytes([burst]) + desk_frame2(page, timed)
             stray = sorted({w for w, _ in _plain(cpu) if not mine(w)})
             good &= (one == want1 and two == want2 and home and not stray
                      and cpu.m[CTL1] == 0xE6 and cpu.m[CTL1_2] == 0xE6
@@ -1744,6 +1800,163 @@ def checks_clear(img=None):
     return out
 
 
+def listing_tel4():
+    """The spark's fill of `...-tel4` in each bank, as `m96dis.py` reads
+    it back: the four instructions that stand for `...-tel3`'s one."""
+    with tel4():
+        img = place(second=True)
+        out = []
+        for at, build_it in ((PATCH2, build2), (PASS_PATCH2, build_pass2)):
+            a = build_it()[0]
+            first = [off for off, text, _ in a.lines if text.startswith("LDBZE")
+                     and text.endswith(f"{LAYOUT2[0][3].addr:02X}")][0]
+            out.append(m96dis.listing(img, at + first, at + first + 16))
+    return "\n\n".join(out)
+
+
+def checks_tel4(img=None):
+    """`...-tel4`'s own checks, beside every check of `...-tel3`'s run
+    on its code (`with tel4(): checks()`): [(what, passed)]. With the
+    original image, VCDS's own handler is held to the same choice."""
+    out = []
+    spark = LAYOUT2[0][3]
+    if (spark.name, spark.addr, spark.at) != ("spark", 0x7F, 6):
+        raise ValueError("the fast page's fourth field is the spark, b6")
+    reg, bit = TIMED
+    builders = (("before the start", build2), ("the pass", build_pass2))
+    old = {name: b() for name, b in builders}
+    old_clear = build_clear()
+    with tel4():
+        new = {name: b() for name, b in builders}
+        new_clear = build_clear()
+        new_at = CLEAR_PATCH
+    # ---- the code: tel3's, the one store turned into four instructions
+    same, grown = True, set()
+    for name, _ in builders:
+        (a0, c0), (a1, c1) = old[name], new[name]
+        at = [k for k, (_, text, _) in enumerate(a0.lines)
+              if text == f"STB {spark.addr:02X},{DATA2 + spark.at:04X}[00]"]
+        same &= len(at) == 1
+        k = at[0]
+        off = a0.lines[k][0]
+        four = [text for _, text, _ in a1.lines[k:k + 4]]
+        grow = a1.lines[k + 4][0] - a0.lines[k + 1][0]
+        grown.add((len(c1) - len(c0), grow))
+        moved = lambda o: o if o <= off else o + grow  # noqa: E731
+        inside = lambda a, t: a.org <= t < a.org + 0x400  # noqa: E731
+        rest0 = a0.lines[:k] + a0.lines[k + 1:]
+        rest1 = a1.lines[:k] + a1.lines[k + 4:]
+        same &= (four == [f"LDBZE {F0:02X},{spark.addr:02X}", f"JBC {reg:02X},{bit}",
+                          f"LDB {F0:02X},{IDLE_SPARK:04X}[00]",
+                          f"STB {F0:02X},{DATA2 + spark.at:04X}[00]"]
+                 and a1.target(a1.lines[k + 1][2]) == a1.org + a1.lines[k + 3][0]
+                 and len(rest0) == len(rest1)
+                 and all(o1 == moved(o0) and t0 == t1
+                         and ((to0 is None) == (to1 is None))
+                         and (to0 is None
+                              or (a1.target(to1) - a1.org == moved(a0.target(to0) - a0.org)
+                                  if inside(a0, a0.target(to0))
+                                  else a1.target(to1) == a0.target(to0)))
+                         for (o0, t0, to0), (o1, t1, to1) in zip(rest0, rest1)))
+    out.append((f"`...-tel4`'s second frame is `...-tel3`'s instruction for "
+                f"instruction but the spark's store (STB {spark.addr:02X}), "
+                f"which is LDBZE F0,{spark.addr:02X}; JBC {reg:02X},{bit}; "
+                f"LDB F0,{IDLE_SPARK:04X}; STB F0: "
+                f"{', '.join(str(g[0]) for g in sorted(grown))} bytes more in "
+                f"each part, every jump to the place it went to",
+                same and grown == {(11, 11)}))
+    (a0, c0), (a1, c1) = old_clear, new_clear
+    out.append((f"the clearing's code is the same {len(a0.lines)} instructions "
+                f"{new_at - CLEAR_PATCH} bytes further on ({new_at:05X}), each "
+                f"call and jump out to the same place",
+                new_at - CLEAR_PATCH == 11 and len(c0) == len(c1)
+                and [(o, t) for o, t, _ in a0.lines] == [(o, t) for o, t, _ in a1.lines]
+                and all((to0 is None) == (to1 is None)
+                        and (to0 is None
+                             or (a1.target(to1) - a1.org == a0.target(to0) - a0.org
+                                 if a0.org <= a0.target(to0) < a0.org + len(c0)
+                                 else a1.target(to1) == a0.target(to0)))
+                        for (_, _, to0), (_, _, to1) in zip(a0.lines, a1.lines))))
+    # ---- what it sends: tel3's frames but b6 of pages 0 and 4
+    cells = {**DESK_CELLS, **DESK_CELLS2, **fault_cells(DESK_FAULTS)}
+    regs = {r: 0xA0 + (r & 0x0F) for r in range(0x04, 0x100) if r not in (TICK, TICK + 1)}
+    regs.update({r: v for r, v in cells.items() if r < 0x100})
+    fast = other = kept = True
+    more = set()
+    for part in ("wait", "pass"):
+        for burst in range(16):
+            for held in (0x00, 0x80, 0x7F, 0xFF):
+                if part == "wait":
+                    run = lambda: run_wait({**cells, reg: held}, burst,  # noqa: E731
+                                           (burst - 1) & 15, second=True)
+                else:
+                    run = lambda: run_pass(cells, burst, (burst - 1) & 15,  # noqa: E731
+                                           registers={**regs, reg: held}, second=True)
+                was, n0 = run()
+                with tel4():
+                    now, n1 = run()
+                f0 = bytes(was.m[DATA2:DATA2 + 8])
+                f1 = bytes(now.m[DATA2:DATA2 + 8])
+                w0 = {w: v for w, v in _plain(was)}
+                w1 = {w: v for w, v in _plain(now)}
+                page = burst & 7
+                if page in (0, 4):
+                    want = cells[IDLE_SPARK] if held & 0x80 else cells[spark.addr]
+                    fast &= (f1[6] == want and f0[6] == cells[spark.addr]
+                             and f1[:6] + f1[7:] == f0[:6] + f0[7:])
+                    more.add(n1 - n0)
+                    w0.pop(DATA2 + 6, None)
+                    w1.pop(DATA2 + 6, None)
+                else:
+                    other &= f1 == f0 and n1 == n0
+                kept &= (w1 == w0 and now.sp == was.sp and now.pc == was.pc
+                         and bytes(now.m[DATA:DATA + 8]) == bytes(was.m[DATA:DATA + 8])
+                         and all(now.m[r] == was.m[r] for r in range(0x04, 0x100)
+                                 if r not in (F0, F1))
+                         and now.m[IDLE_SPARK] == cells[IDLE_SPARK])
+    out.append((f"pages 0 and 4 from both hooks, bit {bit} of {reg:02X} clear "
+                f"and set, its other bits clear and set: b6 the ignition byte "
+                f"or {IDLE_SPARK:04X}'s, every other byte `...-tel3`'s, "
+                f"{min(more)} or {max(more)} instructions more", fast
+                and more == {2, 3}))
+    out.append(("every other page, the fault page among them: `...-tel3`'s "
+                "frame byte for byte and as many instructions, whatever that "
+                "bit", other))
+    out.append((f"nothing else written and every register but F0 / F1 as on "
+                f"`...-tel3` — {reg:02X}, {spark.addr:02X} and {IDLE_SPARK:04X} "
+                f"read and left; 0x6B0's frame the same", kept))
+    if img is not None:
+        theirs = [i.text for i in m96dis.disasm(img, SPARK_AS, SPARK_AS + 11)]
+        out.append((f"VCDS's own handler for 003.4 makes the same choice at "
+                    f"{SPARK_AS:05X} ({'; '.join(theirs)})",
+                    theirs == [f"LDB FC,{spark.addr:02X}",
+                               f"JBC {reg:02X},{bit},{SPARK_AS + 11:05X}",
+                               f"LDB FC,{IDLE_SPARK:04X}[00]"]))
+        store = bytes((0xC7, 0x01, IDLE_SPARK & 0xFF, IDLE_SPARK >> 8))
+        sets, clears = bytes((0x91, 1 << bit, reg)), bytes((0x71, 0xFF ^ 1 << bit, reg))
+        found = {k: [o for o in range(0x2000, len(img) - 4) if img[o:o + len(b)] == b]
+                 for k, b in (("store", store), ("set", sets), ("clear", clears))}
+        out.append((f"the original writes {IDLE_SPARK:04X} in one place "
+                    f"({', '.join(f'{o:05X}' for o in found['store'])}), sets "
+                    f"the bit in one ({', '.join(f'{o:05X}' for o in found['set'])}) "
+                    f"and clears it in one ({', '.join(f'{o:05X}' for o in found['clear'])}): "
+                    f"the ignition's own routine, bank 3",
+                    all(len(v) == 1 and 0xC000 <= v[0] < 0x10000 for v in found.values())))
+        with tel4():
+            try:
+                done = place(img, second=True)
+                left5 = sum(1 for b in done[CLEAR_PATCH + len(new_clear[1]):BANK + 0x4000]
+                            if b == 0xFF)
+                left6 = sum(1 for b in done[PASS_PATCH2 + len(new["the pass"][1]):
+                                            PASS_BANK + 0x4000] if b == 0xFF)
+                out.append((f"the original holds erased flash where every part "
+                            f"goes; {left5} bytes of bank 5 and {left6} of bank "
+                            f"6 stay erased behind them", left5 == 344 and left6 == 200))
+            except ValueError as e:
+                out.append((str(e), False))
+    return out
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=" ".join(__doc__.split("\n\n")[0].split()))
     ap.add_argument("--image", help="the original image, to check the patch's place in it")
@@ -1764,6 +1977,17 @@ def main(argv=None):
     print()
     bad = 0
     for what, ok in checks(img):
+        print(("ok     " if ok else "WRONG  ") + what)
+        bad += not ok
+    print()
+    print("`...-tel4`: the idle's spark as VCDS shows it (the spark's fill "
+          "in each bank; then every check above on its code, and its own)")
+    print()
+    print(listing_tel4())
+    print()
+    with tel4():
+        again = checks(img)
+    for what, ok in again + checks_tel4(img):
         print(("ok     " if ok else "WRONG  ") + what)
         bad += not ok
     return 1 if bad else 0

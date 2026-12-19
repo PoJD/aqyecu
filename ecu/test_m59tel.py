@@ -9,7 +9,9 @@ Three things are held together here: the bytes `m59tel.build()` and
 (`TELEMETRY_PATCH`, `TELEMETRY2_PATCH`), and the listings in
 ecu/README.md that the owner agreed to — and the same three for the
 second frame, 0x6B1 (`build2()`, `build_pass2()`, `TELEMETRY3_PATCH`,
-`TELEMETRY3_PASS_PATCH`).
+`TELEMETRY3_PASS_PATCH`), and for `...-tel4`'s code, the same builders
+inside `tel4()` (`TELEMETRY4_PATCH`, `TELEMETRY4_PASS_PATCH`,
+`TELEMETRY4_CLEAR_PATCH`).
 """
 
 import os
@@ -133,6 +135,8 @@ class Bytes(unittest.TestCase):
         listed = bytearray()
         for m in line.finditer(text):
             off = int(m.group(1), 16)
+            if len(listed) == len(code):     # `...-tel4`'s lines stand further down
+                break
             if at <= off < at + len(code):
                 self.assertEqual(off, at + len(listed))
                 self.assertEqual(int(m.group(2), 16), m96dis.logical(off))
@@ -687,6 +691,115 @@ class Clearing(unittest.TestCase):
     def test_every_check_of_the_clearing_passes(self):
         for what, ok in t.checks_clear():
             self.assertTrue(ok, what)
+
+
+class Tel4(unittest.TestCase):
+    """`...-tel4`: the second frame's spark as VCDS shows it (README, *The
+    idle's spark on the second frame*)."""
+
+    CELLS = {**t.DESK_CELLS, **t.DESK_CELLS2, **t.fault_cells(())}
+
+    def test_the_code_is_what_m59img_writes(self):
+        with t.tel4():
+            code, twin = t.build2()[1], t.build_pass2()[1]
+            clear, at = t.build_clear()[1], t.CLEAR_PATCH
+            jumps = t.second_jumps()
+        self.assertEqual(code, m59img.TELEMETRY4_PATCH)
+        self.assertEqual(twin, m59img.TELEMETRY4_PASS_PATCH)
+        self.assertEqual(clear, m59img.TELEMETRY4_CLEAR_PATCH)
+        self.assertEqual((t.PATCH2, t.PASS_PATCH2, at),
+                         (m59img.TELEMETRY4_AT, m59img.TELEMETRY4_PASS_AT,
+                          m59img.TELEMETRY4_CLEAR_AT))
+        # entered by `...-tel3`'s two jumps, where `...-tel3`'s code began
+        self.assertEqual(jumps, m59img.TELEMETRY3_JUMPS)
+        self.assertEqual((m59img.TELEMETRY4_AT, m59img.TELEMETRY4_PASS_AT),
+                         (m59img.TELEMETRY3_AT, m59img.TELEMETRY3_PASS_AT))
+        # 11 bytes more in each bank, the clearing's 208 that much further on
+        self.assertEqual((len(code), len(twin), len(clear)), (808, 808, 208))
+        self.assertEqual(at, m59img.TELEMETRY3_CLEAR_AT + 11)
+        self.assertEqual(at, t.PATCH2 + len(code))
+        self.assertEqual(code[:-2], twin[:-2])
+        self.assertEqual(code[-3:], bytes.fromhex("E70000"))
+        # ... and the bytes before the spark's store are `...-tel3`'s but
+        # for the three jumps that reach across it
+        was = m59img.TELEMETRY3_PATCH
+        first = was.index(bytes.fromhex("C701BDE87F"))
+        self.assertEqual(first, 119)
+        self.assertEqual([i for i in range(first) if code[i] != was[i]],
+                         [0x50, 0x55, 0x58])
+        self.assertEqual(code[first:first + 16],
+                         bytes.fromhex("AC7FF0 378D05 B30148D3F0 C701BDE8F0"))
+        self.assertEqual(code[first + 16:first + 21], was[first + 5:first + 10])
+        four, three = m59img.TELEMETRY4_CODE, m59img.TELEMETRY3_CODE
+        self.assertEqual(len(four), len(three) + 22)
+        self.assertTrue(all(old == 0xFF for a, (old, _) in four.items()
+                            if a not in m59img.TELEMETRY2_CODE))
+        self.assertEqual({a: v for a, v in four.items() if a in m59img.TELEMETRY2_CODE},
+                         {a: v for a, v in three.items() if a in m59img.TELEMETRY2_CODE})
+
+    def test_the_switch_is_put_back(self):
+        before = (t.build2()[1], t.build_clear()[1], t.CLEAR_PATCH)
+        with t.tel4():
+            self.assertNotEqual(t.build2()[1], before[0])
+        self.assertEqual((t.build2()[1], t.build_clear()[1], t.CLEAR_PATCH), before)
+        with self.assertRaises(RuntimeError):
+            with t.tel4():
+                raise RuntimeError
+        self.assertEqual((t.build2()[1], t.build_clear()[1], t.CLEAR_PATCH), before)
+        self.assertEqual(before[0], m59img.TELEMETRY3_PATCH)
+
+    def test_every_check_passes_on_its_code_and_its_own(self):
+        with t.tel4():
+            for what, ok in t.checks():
+                self.assertTrue(ok, what)
+        for what, ok in t.checks_tel4():
+            self.assertTrue(ok, what)
+        # the checks of `...-tel3`'s code as they were
+        for what, ok in t.checks():
+            self.assertTrue(ok, what)
+
+    def frame(self, burst, held, part):
+        with t.tel4():
+            if part == "wait":
+                cpu, _ = t.run_wait({**self.CELLS, t.TIMED[0]: held}, burst,
+                                    (burst - 1) & 15, second=True)
+            else:
+                cpu, _ = t.run_pass(self.CELLS, burst, (burst - 1) & 15,
+                                    registers={t.TIMED[0]: held}, second=True)
+        return t.decode2(bytes(cpu.m[t.DATA2:t.DATA2 + 8]))
+
+    def test_b6_is_the_ignition_byte_or_the_timed_sparks(self):
+        # VCDS's handler (0x2D973): 7F, or D348 while bit 7 of 8D stands
+        self.assertEqual((t.IDLE_SPARK, t.TIMED, t.SPARK_AS), (0xD348, (0x8D, 7), 0x2D973))
+        byte, timed = self.CELLS[0x7F], self.CELLS[t.IDLE_SPARK]
+        self.assertNotEqual(byte, timed)
+        for part in ("wait", "pass"):
+            for burst in (0, 4, 8, 12):
+                for held, want in ((0x00, byte), (0x7F, byte), (0x80, timed), (0xFF, timed)):
+                    counter, page, got = self.frame(burst, held, part)
+                    self.assertEqual((counter, page), (burst, burst & 7))
+                    self.assertEqual(got["spark"], want, (part, burst, held))
+                    # the angle asked for stays beside it
+                    self.assertEqual(got["spark_all"], self.CELLS[0x7E])
+                    self.assertEqual(got["plate"], self.CELLS[0xB9])
+        # as VCDS shows it: 0.75 x (96 - v) deg BTDC either way
+        self.assertEqual(t.scaled2("spark", timed), 0.75 * (96 - timed))
+
+    def test_tel3s_frame_carries_the_ignition_byte_whatever_the_bit(self):
+        for held in (0x00, 0x80, 0xFF):
+            cpu, _ = t.run_pass(self.CELLS, 4, 3, registers={t.TIMED[0]: held},
+                                second=True)
+            got = t.decode2(bytes(cpu.m[t.DATA2:t.DATA2 + 8]))[2]
+            self.assertEqual(got["spark"], self.CELLS[0x7F])
+
+    def test_the_readme_lists_its_lines(self):
+        with open(os.path.join(HERE, "README.md"), encoding="utf-8") as f:
+            text = f.read()
+        lines = [ln for ln in t.listing_tel4().splitlines() if ln]
+        self.assertEqual(len(lines), 8)
+        for ln in lines:
+            self.assertIn(ln, text)
+        self.assertIn("fuel34b-adv8-swing6-throttle-gate-wot4-tel4", text)
 
 
 class Layout(unittest.TestCase):

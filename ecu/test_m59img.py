@@ -89,8 +89,9 @@ def synthetic():
         img[a] = old
     # the frames of the ECU's own figures: the two calls and the jump
     # they turn, and erased flash where their code goes
-    for a, (old, _) in m59img.TELEMETRY3_CODE.items():
-        img[a] = old
+    for code in (m59img.TELEMETRY3_CODE, m59img.TELEMETRY4_CODE):
+        for a, (old, _) in code.items():
+            img[a] = old
     ident = (b"06A906018EJ 2.0l R4/2V  MOTR HS V040261206327"
              b"1037352075/M5.92/")
     img[m59img.IDENT[0]:m59img.IDENT[0] + len(ident)] = ident
@@ -830,6 +831,58 @@ class Shaped(unittest.TestCase):
                                    hashlib.sha256(other).hexdigest()):
                 with self.assertRaises(ValueError) as e:
                     m59img.shaped(bytes(other), kept + "-tel3")
+            self.assertIn(f"0x{a:05X}", str(e.exception))
+
+    def test_tel4_is_tel3_but_for_the_second_frames_spark(self):
+        # ecu/README.md, *The idle's spark on the second frame*: the
+        # spark's byte filled as VCDS's handler fills 003.4 -- 11 bytes
+        # more in each bank, the clearing's code 11 bytes further on;
+        # no hook, no jump into the code and no cell of the maps moved
+        kept = "fuel34b-adv8-swing6-throttle-gate-wot4"
+        tel3, _ = m59img.shaped(self.orig, kept + "-tel3")
+        img, _ = m59img.shaped(self.orig, kept + "-tel4")
+        lo, hi = m59img.BALANCE
+        at, at6 = m59img.TELEMETRY4_AT, m59img.TELEMETRY4_PASS_AT
+        n, clear = len(m59img.TELEMETRY4_PATCH), m59img.TELEMETRY4_CLEAR_PATCH
+        self.assertEqual((at, at6, n, len(m59img.TELEMETRY4_PASS_PATCH)),
+                         (0x17AB0, 0x1BC10, 808, 808))
+        self.assertEqual((m59img.TELEMETRY4_CLEAR_AT, len(clear)), (at + n, 208))
+        differ = [a for a in range(len(img)) if img[a] != tel3[a]
+                  and not lo <= a < hi]
+        self.assertTrue(all(at <= a < at + n + 208 or at6 <= a < at6 + n
+                            for a in differ))
+        # the first byte that differs is a jump across the spark's store
+        self.assertEqual((differ[0], min(a for a in differ if a >= at6)),
+                         (at + 0x50, at6 + 0x50))
+        self.assertEqual(img[at:at + n], m59img.TELEMETRY4_PATCH)
+        self.assertEqual(img[at + n:at + n + 208], clear)
+        self.assertEqual(img[at6:at6 + n], m59img.TELEMETRY4_PASS_PATCH)
+        for a in (at - 1, at + n + 208, at6 - 1, at6 + n):
+            self.assertEqual(img[a], self.orig[a])
+        # the hooks, the two jumps into the code and the calibration: tel3's
+        for a in (0x140C3, 0x14480, 0x022FB, 0x17A90, 0x1BC05):
+            self.assertEqual(img[a:a + 3], tel3[a:a + 3])
+        self.assertEqual([a for a in range(m59img.CAL_END) if img[a] != tel3[a]
+                          and not lo <= a < hi], [])
+        self.sums_kept(img)
+        self.assertEqual(
+            m59img.verify(self.orig, img, 0, recipe=kept + "-tel4"), [])
+        # each is refused as the other
+        self.assertTrue(m59img.verify(self.orig, tel3, 0, recipe=kept + "-tel4"))
+        self.assertTrue(m59img.verify(self.orig, img, 0, recipe=kept + "-tel3"))
+        for a in (at + 119, at + 124, at6 + 122, at + n + 3, at6 + n - 1):
+            bad = bytearray(img)
+            bad[a] ^= 0x01
+            self.assertTrue(m59img.verify(self.orig, bytes(bad), 0,
+                                          recipe=kept + "-tel4"), hex(a))
+        # erased flash is asked for where the 11 bytes more go
+        for a in (at + n + 200, at6 + n - 4):
+            other = bytearray(self.orig)
+            other[a] ^= 0x10
+            with mock.patch.object(m59img, "ORIGINAL_SHA256",
+                                   hashlib.sha256(other).hexdigest()):
+                with self.assertRaises(ValueError) as e:
+                    m59img.shaped(bytes(other), kept + "-tel4")
             self.assertIn(f"0x{a:05X}", str(e.exception))
 
     def test_wot4_tel3_is_wot3_tel3_but_for_wot4s_two_cells(self):
