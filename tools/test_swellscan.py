@@ -208,7 +208,7 @@ class TheStopOfTwelveEleven(unittest.TestCase):
 class AllFourOnFuel134(unittest.TestCase):
     """`79` (15/12/2026, `fuel134`, the cylinders named by the cut of 4):
     2 is the leaned one, so `common` -- 2's scatter -- is the highest of
-    the four and over all four's median (plan.md Part 2, *The choice
+    the four and over all four's median (plan.md Part 2 at 27bb6c3, *The choice
     after `fuel134`*)."""
 
     @classmethod

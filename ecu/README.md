@@ -7,7 +7,7 @@ exists for the ECU's image changes: first **Stage Z**, the idle's ignition
 taken later so that the idle governor holds 780 rpm on more air, then the
 **shaped images** — the idle-speed curves, the per-cylinder fuel factor,
 the lambda swing, the throttle model and full throttle
-(`docs/proposals.md`, *The ECU's images — done 12–17/12*).
+(`docs/engine-health/idle-log.md`, 12–19/12).
 
 **No image ever enters the repository** — not the original, not the remap,
 not a Stage Z image (VW/Bosch software; the repository is public).
@@ -120,13 +120,13 @@ out of the image by their own structure (`m59img.py tables`). What a table
   multiplied by its factor unless it is `0x80`. **The map is held
   beyond its last row and column** — 132 (3.1 %) at 4,000 rpm and
   load 110–130 — so the mask reaches full load as well, if the path
-  runs there (the audit's A011.3; `docs/engine-health/plan.md`, *The
+  runs there (the audit's A011.3; `docs/engine-health/plan.md` at 27bb6c3, *The
   spark at the top*, *Cylinder 1 at full load*). **It runs only** with
   bit 6 of register `0x7B` set and bit 2 of `0x88` clear (`0x1F08A`);
   what they are is *not known*, so whether it runs at the warm idle is
   not known either. `fuel3` (`m59img.py`, `--recipe fuel3`) is the
   mask `02` and the 800 and 1,000 rpm rows at 148
-  (`docs/engine-health/plan.md`, *`fuel3`*).
+  (`docs/engine-health/plan.md` at 27bb6c3, *`fuel3`*).
 - **The processor** is of the Intel MCS-96 (80C196) family: the
   instructions, their lengths, the jumps and the register names NefMoto
   uses (`RWF4`, below) are that family's (the same review, checked on
@@ -808,7 +808,7 @@ these tables or constants.
 `fuel134-adv8-alt` and `fuel134-adv8-swing-alt`, nine cells on either
 image): the window's lower limit at 255, the second writer's curve at
 zero, the reset value 0x7B00 (0.961, 006.4 −3.9 %). It leaves the model
-and the cap as they are (`docs/engine-health/plan.md`, *The throttle
+and the cap as they are (`docs/engine-health/plan.md` at 27bb6c3, *The throttle
 model's fit*); **the fallback only**: the owner chose the model's fit
 (16/12), so it is not written to the car. **The lambda
 gains have one** (16/12, `m59img.py shaped … --recipe
@@ -934,7 +934,7 @@ What VCDS shows in group 014 and what stores P0300–P0304.
   `81`, 56 % on `82`, 74 % on `85`** (`captures.csv`, `cover014`). The
   idle's `A6` now runs 27–33 with its middle on the gate's 30.
 - **The recipe** (`m59img.MISFIRE_GATE`; agreed by the owner 17/12,
-  `docs/engine-health/plan.md`, *Misfire detection's load gate*): the
+  `docs/engine-health/plan.md` at 27bb6c3, *Misfire detection's load gate*): the
   curve's first two cells, **30 and 32 → 26** — 014.2 of about 17 % on
   today's scale, under `85`'s lowest idle minute (17.6 %); the cells
   from 1,520 rpm up as they are. The threshold map already has a row
@@ -1002,7 +1002,7 @@ spark map at that load is later.**
   steady part — the load overshooting the model as the manifold
   fills, said as it reads.
 - **What is done about it** (*the owner*, 17/12 evening; `plan.md`
-  Part 2, *The spark at the top*): **the spark's full-throttle corner,
+  Part 2 at 27bb6c3, *The spark at the top*): **the spark's full-throttle corner,
   `m59img.WOT_STEPS`** — nineteen cells of the main map at `0x0B72C`
   (data `0x0B750`; rows 720…6,520 rpm, columns load 20…180), **each
   row on the columns its own pulls read**: 4,600 rpm +1 +2 +2 on
@@ -1073,7 +1073,7 @@ spark map at that load is later.**
   2.25–8.25° under the original** — *the owner*'s aim
   after `gate` (this car is the yardstick: no knock above 6,000 rpm,
   where 020's field 2 knocked on the original map too;
-  `docs/engine-health/plan.md`, *The spark at the top*, *`wot2`*);
+  `docs/engine-health/plan.md` at 27bb6c3, *The spark at the top*, *`wot2`*);
   never written.
   **`fuel34b-adv8-swing6-throttle-gate-wot3`** (built 17/12 night,
   SHA-256 `69cc4028…8707`; `WOT3_STEPS`; *the owner*: written before
@@ -1090,7 +1090,7 @@ idle without 3's swells or 2's dropouts.* The factor's loop
 (`0x1F0B1`–`0x1F0CF`, *The tables*, above) gives every masked cylinder
 **one value** — the map's — and every other one `0x80`: two levels.
 After the lambda loop that is one free number, and the four want
-three (`docs/engine-health/plan.md` Part 2, *`fuel34b`*).
+three (`docs/engine-health/plan.md` Part 2 at 27bb6c3, *`fuel34b`*).
 
 - **The loop is 31 bytes** and the 28 from `0x1F0B4` can hold another
   one of the same length that reads a weight for each cylinder:
@@ -1119,7 +1119,7 @@ Read in the original image with `m96dis.py` at *the owner's* question
 (17/12 night: is the retard above 6,000 rpm normal, and what does one
 knock cost?); the remap's bytes here are the original's. What it means
 for the car is `docs/engine-health/open.md` S4 and S5 and
-`docs/engine-health/plan.md`, *The spark at the top*;
+`docs/engine-health/plan.md` at 27bb6c3, *The spark at the top*;
 `tools/knockscan.py` counts 020 by it.
 
 - **Four slots, in the order the cylinders fire.** The routine run at
@@ -1162,7 +1162,7 @@ for the car is `docs/engine-health/open.md` S4 and S5 and
   fields fall to the floor and its code is stored). **An injector
   off does not**: 026's levels follow engine speed, not the charge —
   the same on a shut throttle as under load (25/9 and 9/10, the logs
-  with 026 beside 003; `docs/engine-health/plan.md`, *The spark at
+  with 026 beside 003; `docs/engine-health/plan.md` at 27bb6c3, *The spark at
   the top*). **Left unchecked, and taken as read here, at the
   owner's word** (17/12/2026 night): which cylinder knocks changes
   nothing on the one spark map, and the code is trusted over the
@@ -1227,7 +1227,7 @@ Read in the original image with `m96dis.py` at *the owner's* question
 alone, as an approximation of VCDS 020?). **It can: 0x280's b1 follows the
 spark each cylinder is really given, its own knock retard in it, and b4
 does not.** `tools/knockbus.py` reads the pulls by it, and **the converter
-shows it from its version 3.0** (cut 18/12, not yet flashed) (`PullRetard`, `DrvRetard`, `DrvKnocks`):
+shows it from its version 3.0** (in the car since 19/12) (`PullRetard`, `DrvRetard`, `DrvKnocks`):
 canfuel's [`docs/firmware/frames.md`](https://github.com/PoJD/canfuel/blob/main/docs/firmware/frames.md),
 *The knock control's retard through a pull*, and
 [`can-decoding.md`](https://github.com/PoJD/canfuel/blob/main/docs/firmware/can-decoding.md),
@@ -2108,8 +2108,8 @@ and three or four of the frame at each write of its EEPROM.)
   back through the same boot, which the flash's program has no part in
   (*The procedure*).
 - **Written 19/12/2026 night — `90` and `91`: the frame goes on with
-  the engine running** (`docs/engine-health/plan.md` Part 2, *The ECU's
-  own figures on the bus*, *`…-tel2` read*). The write with `--slow`,
+  the engine running** ([`docs/engine-health/plan.md` at 27bb6c3](https://github.com/PoJD/aqyecu/blob/27bb6c3/docs/engine-health/plan.md),
+  *The ECU's own figures on the bus*, *`…-tel2` read*). The write with `--slow`,
   four inits before the ECU answered, nothing touched; SHA-256 as
   above. Both starts as on `wot3`, no fault stored, the lamp only at
   the bulb checks. **Every field of VCDS's agrees** with the frame

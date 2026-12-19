@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The lambda gain maps' load `A6`, recovered from a VCDS 006 log.
 
-docs/engine-health/plan.md Part 2, *The lambda loop in the code*;
+docs/engine-health/plan.md Part 2 at 27bb6c3, *The lambda loop in the code*;
 ecu/README.md, *The lambda controller* and *The load field*. Written
 16/12/2026 for `loop1` (the audit's A006.2 proposed the method, A007.2
 the windows, A007.3 the rule that an inconsistent inversion is not used).

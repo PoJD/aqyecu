@@ -20,7 +20,7 @@ experiments; the cylinders are cylscan's names.
 A single file takes the first 24 minutes of its longest unbroken stop; the
 phases 0-3 are the order of the samples in that stop, not cylinder numbers.
 The naming for `76` and `77` is the one their fuel changes argue for
-(`plan.md` Part 2, *`fuel34`*), a hypothesis that holds for those two
+(`plan.md` Part 2 at 27bb6c3, *`fuel34`*), a hypothesis that holds for those two
 fixtures only; the real pairs are `pairscan.py`'s.
 
 Written by an independent review (15/12/2026, during the `fuel34` write),

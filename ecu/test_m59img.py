@@ -299,7 +299,7 @@ class Shaped(unittest.TestCase):
         self.assertTrue(m59img.verify(self.orig, img, 0, recipe="steep"))
 
     def test_fuel13_and_fuel34_move_the_factor_and_keep_its_sum(self):
-        # plan.md Part 2, *`fuel13`*, *`fuel34`*, *`fuel134`*: the masks
+        # plan.md Part 2 at 27bb6c3, *`fuel13`*, *`fuel34`*, *`fuel134`*: the masks
         # 03 (1 and 3), 06 (3 and 4) and 07 (1, 3 and 4), 138 at 800 and
         # 1,000 rpm; the two-cylinder ones sum to 532 as fuel3 (148 + 3 x
         # 128), fuel134 to 542
@@ -328,7 +328,7 @@ class Shaped(unittest.TestCase):
         self.assertTrue(m59img.verify(self.orig, a, 0, recipe="fuel34"))
 
     def test_fuel134b_is_fuel134_at_134(self):
-        # plan.md Part 2, *The choice after `fuel134`*: the same mask 07,
+        # plan.md Part 2 at 27bb6c3, *The choice after `fuel134`*: the same mask 07,
         # the 800 and 1,000 rpm rows at 134 (even, so it runs as written);
         # the sum 3 x 134 + 128 = 530
         d = m59img.FUEL_MAP_DATA
@@ -405,7 +405,7 @@ class Shaped(unittest.TestCase):
             m59img.verify(self.orig, adv8, 0, recipe="fuel134-adv8-swing"))
 
     def test_the_larger_swing_step_is_the_same_four_cells(self):
-        # plan.md Part 2, *A larger step, asked*: 6 / 20 where the first
+        # plan.md Part 2 at 27bb6c3, *A larger step, asked*: 6 / 20 where the first
         # recipe has 8 / 28, the jump over the ramp kept near the hold
         img, changes = m59img.shaped(self.orig, "fuel134-adv8-swing6")
         self.assertEqual(len(changes), 17 + 40 + 4)
@@ -446,7 +446,7 @@ class Shaped(unittest.TestCase):
         self.assertEqual(rows[0], [0, 100, 200, 240])   # the input is kept
 
     def test_the_throttle_fit_moves_five_columns_of_both_twins(self):
-        # plan.md Part 2, *The throttle model's fit*: on each image the
+        # plan.md Part 2 at 27bb6c3, *The throttle model's fit*: on each image the
         # swing's cells may go with, the model's remapped columns and
         # nothing else; both twins alike
         n = m59img.THROTTLE_SIZE
@@ -489,7 +489,7 @@ class Shaped(unittest.TestCase):
         self.assertTrue(m59img.verify(self.orig, base, 0, recipe=name))
 
     def test_fuel34b_moves_the_factor_to_3_and_4_at_134(self):
-        # plan.md Part 2, *`fuel34b`*: against the image with the gate,
+        # plan.md Part 2 at 27bb6c3, *`fuel34b`*: against the image with the gate,
         # the mask 07 -> 06 and the two idle rows 138 -> 134, nothing
         # else; after the loop 3 and 4 +2.3 %, 1 and 2 -2.3 %
         base, _ = m59img.shaped(self.orig, "fuel134-adv8-swing6-throttle-gate")
@@ -512,7 +512,7 @@ class Shaped(unittest.TestCase):
         self.assertTrue(m59img.verify(self.orig, base, 0, recipe=name))
 
     def test_wot_moves_nineteen_cells_of_the_spark_map_and_nothing_else(self):
-        # plan.md Part 2, *The spark at the top*: rows 4,600-6,520 rpm,
+        # plan.md Part 2 at 27bb6c3, *The spark at the top*: rows 4,600-6,520 rpm,
         # each on the columns its pulls read (120-150 to 5,600 rpm,
         # 110-140 above), at most four steps (3 deg), on either fuel
         d = m59img.SPARK_MAP_DATA
@@ -540,7 +540,7 @@ class Shaped(unittest.TestCase):
                 m59img.verify(self.orig, base, 0, recipe=kept + "-wot"))
 
     def test_wot2_caps_the_two_top_rows_and_keeps_the_rest_of_the_corner(self):
-        # plan.md Part 2, *The spark at the top*, *`wot2`*: the rows at
+        # plan.md Part 2 at 27bb6c3, *The spark at the top*, *`wot2`*: the rows at
         # 6,200 and 6,520 rpm at 68 (29.0 deg) on load 110-140, under
         # the original; the rows to 5,600 rpm as `-wot` has them
         d = m59img.SPARK_MAP_DATA
@@ -583,7 +583,7 @@ class Shaped(unittest.TestCase):
             self.assertEqual(new, sorted(new, reverse=True), rpm)
 
     def test_wot3_takes_two_steps_back_at_5000_rpm_and_keeps_wot2s_top(self):
-        # plan.md Part 2, *`wot3`*: wot2, and the row at 5,000 rpm at
+        # plan.md Part 2 at 27bb6c3, *`wot3`*: wot2, and the row at 5,000 rpm at
         # 0 +2 +2 0 on load 120-150 where `-wot` has +2 +4 +4 +2
         d = m59img.SPARK_MAP_DATA
         kept = "fuel34b-adv8-swing6-throttle-gate"
@@ -629,7 +629,7 @@ class Shaped(unittest.TestCase):
             self.assertEqual(at, list(range(at[0], at[0] + len(at))), rpm)
 
     def test_wot_stands_where_the_pulls_read_the_map(self):
-        # `85`'s pulls by 003's air (plan.md, *The spark at the top*):
+        # `85`'s pulls by 003's air (plan.md at 27bb6c3, *The spark at the top*):
         # the load `A6` at the middle of each band, and what the corner
         # adds there in steps -- four (3 deg) at 5,000-5,600 rpm on
         # 130-140, about two at 6,200 rpm on 121
@@ -662,7 +662,7 @@ class Shaped(unittest.TestCase):
                 m59img.shaped(bytes(other), "fuel134-adv8-throttle")
 
     def test_the_held_altitude_factor_is_nine_cells_on_either_image(self):
-        # plan.md Part 2, *The throttle model's fit*: no other cell moves
+        # plan.md Part 2 at 27bb6c3, *The throttle model's fit*: no other cell moves
         for kept in ("fuel134-adv8", "fuel134-adv8-swing"):
             base, _ = m59img.shaped(self.orig, kept)
             img, _ = m59img.shaped(self.orig, kept + "-alt")

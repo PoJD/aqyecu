@@ -2132,7 +2132,7 @@ with 003 at full throttle and not at part throttle** would.
 ### C37. "Cylinder 3 burns slowly — its burn some degrees behind the others', so the late idle spark costs it most and earlier spark would mend it" (`open.md` H13, its slow-burn form for 3) — measured
 
 **Believed:** 12–13/12 (`open.md` S1, *Charge or burn* and *What Stage
-Z 4 changed, measured*; `plan.md`, *The spark series*, as of [`8a72062`](https://github.com/PoJD/canfuel/commit/8a72062)): deposit in 3's
+Z 4 changed, measured*; `plan.md` at 27bb6c3, *The spark series*, as of [`8a72062`](https://github.com/PoJD/canfuel/commit/8a72062)): deposit in 3's
 chamber slowing its early burn, the form of H13 that reads as a burn
 about 4.5° behind the others' — the size that gives 3's floor of −6.9 %
 at the original's lever. It would move 3's floor with the spark's
@@ -2207,7 +2207,7 @@ speed while 014.2 reads below 99 %.
 
 ### C39. "A richer idle mean through the bias map `0xA627` would help the idle — the rear loop holding it lean" (`plan.md`, the lambda loop's three levers, the second) — argued
 
-**Believed:** 15–18/12 (`plan.md`, *The lambda loop in the code*, *The
+**Believed:** 15–18/12 (`plan.md` at 27bb6c3, *The lambda loop in the code*, *The
 three, and their order*; the audit's A006.2): with the swing made
 smaller, a mixture a little richer at the warm idle (about λ 0.98–0.99)
 would give every cylinder, 2 and 3 above all, more margin; the bias

@@ -3291,7 +3291,7 @@ four pulls and a calm stop*), S3 and `plan.md`, *After a change*.
 The two drives on Stage Z 4 now read one point of the spark series:
 the swell is there as on the original map, the slow swing is lower on
 both (the felt "smaller rocking"), 3's floor −7.6 and −5.7 %. Read in
-`open.md` *Where it stands*, S1 (*On Stage Z*), S3 and `plan.md`,
+`open.md` *Where it stands*, S1 (*On Stage Z*), S3 and `plan.md` at 27bb6c3,
 *The spark series* (as of [`8a72062`](https://github.com/PoJD/canfuel/commit/8a72062)).
 
 ## 13 December 2026 evening — `ecu3`, the idle's spark 8 steps later in the idle rows only
@@ -3389,7 +3389,7 @@ to +9.8° left its floor where it was; the spark is a lever on the
 others and on the governor, a trade between the fine steps (earlier
 calmer) and the slow swing and the fuel (later calmer, about 2 % more
 fuel a degree). Read in `open.md` *Where it stands*, S1, S3, H1, H13,
-and `plan.md`, *Which image stays*.
+and `plan.md` at 27bb6c3, *Which image stays*.
 
 ## 14 December 2026 midday — `ecu7`, the steep spark (`steep.bin`)
 
@@ -3438,7 +3438,7 @@ and `plan.md`, *Which image stays*.
 The steep spark did what it was built to do to the slow swing and paid
 for it at 2–3.5 Hz, where the seat feels it: not kept. Read in
 `open.md` *Where it stands*, S1 (*`74`, the steep spark, read*), S3 and
-`plan.md`, *`ecu7` read*; then `ecu8` on `stagez-10.bin`'s spark (below).
+`plan.md` at 27bb6c3, *`ecu7` read*; then `ecu8` on `stagez-10.bin`'s spark (below).
 
 ## 14 December 2026 evening — `ecu8`, the idle at 860 rpm (`idle860-z10.bin`)
 
@@ -3488,7 +3488,7 @@ for it at 2–3.5 Hz, where the seat feels it: not kept. Read in
 The faster idle did what was reckoned to the air and the fuel and
 nothing to the calm, by the bus or the seat: the flywheel was not the
 lever. Read in `open.md` *Where it stands*, S1 (*`75`, the idle at 860
-rpm, read*), S3 and `plan.md`, *`ecu8` read*; next `ecu9`, the spark 4
+rpm, read*), S3 and `plan.md` at 27bb6c3, *`ecu8` read*; next `ecu9`, the spark 4
 earlier (`advance-4.bin`, *the owner's choice*), not `stagez-10.bin`
 back.
 
@@ -3519,7 +3519,7 @@ back.
     pair only; `open.md` S1, *The fuel factor series, read by pair*).
 
 3 answers fuel at this idle; the factor taken from 1 and 4 shows in
-pair 1/4. Read in `open.md` S1, S3 and `plan.md`, *`fuel13`*.
+pair 1/4. Read in `open.md` S1, S3 and `plan.md` at 27bb6c3, *`fuel13`*.
 
 ## 15 December 2026 night — `fuel13`, the factor on cylinders 1 and 3 (`fuel13.bin`)
 
@@ -3553,7 +3553,7 @@ pair 1/4. Read in `open.md` S1, S3 and `plan.md`, *`fuel13`*.
   - *measured:* pair 1/4 **7.0**, 2/3 **2.1**; no swell of 3; **the
     grade 61**, the calmest of the three (the original's December 59);
     014 3.6 a minute, on the weak one of 1/4; `fuel34`'s prediction
-    met on the turned names, against on `cylscan.py`'s (`plan.md`,
+    met on the turned names, against on `cylscan.py`'s (`plan.md` at 27bb6c3,
     *`fuel34`*, *Read*); the pulls as `77`'s, the meter high on both.
     032 **−3.9 / +4.7**.
   - *felt* (*owner*): "calm again, certainly no big shakes"; the pulls
@@ -3563,7 +3563,7 @@ pair 1/4. Read in `open.md` S1, S3 and `plan.md`, *`fuel13`*.
 
 Over the three: 3 swells on none with extra fuel; the cylinder of 1/4 left
 without the factory's share goes weak. Read in `open.md` S1, *The fuel
-factor series, read by pair*, S3, and `plan.md`, *`fuel34`*.
+factor series, read by pair*, S3, and `plan.md` at 27bb6c3, *`fuel34`*.
 
 ## 15 December 2026 — the fluids checked before `fuel134`
 
@@ -3606,7 +3606,7 @@ coolant's is new.
     leaned one; all four's 3.41, inside the original's December
     3.17–3.76 (*this said "watched" until 15/12 afternoon*). 032 **−7.0 / +7.0**; 055
     −1.13 to −1.17 g/s learnt. `fuel134`'s prediction: pair 1/4 met,
-    **pair 2/3 against** — the second drive not run (`plan.md`,
+    **pair 2/3 against** — the second drive not run (`plan.md` at 27bb6c3,
     *`fuel134`*, *Read*).
   - *felt* (*owner*): the cold idle "never this calm since the
     secondary-air pump was switched off", "maybe the best yet"; calm in
@@ -3621,7 +3621,7 @@ coolant's is new.
     itself (the owner cleared them before `fuel134b`).
 
 Read in `open.md` S1, *The fuel factor series, read by pair*, *`fuel134`
-read*, S3, and `plan.md`, *`fuel134`*, *Read*.
+read*, S3, and `plan.md` at 27bb6c3, *`fuel134`*, *Read*.
 
 ## 15 December 2026 evening — `fuel134b`, the same three cylinders at 134 (`fuel134b.bin`)
 
@@ -3658,7 +3658,7 @@ read*, S3, and `plan.md`, *`fuel134`*, *Read*.
     minutes**, its first count 28 minutes after the restart (S3); the
     fuel at idle 1.15 l/h (`79` 1.07, predicted 1.05–1.10); the scatter
     at a light pedal 71 (`79` 43). 032 **−4.7 / +7.0**; 055 −1.04 g/s
-    learnt. `fuel134b`'s terms (`plan.md` Part 2, *The choice after
+    learnt. `fuel134b`'s terms (`plan.md` Part 2 at 27bb6c3, *The choice after
     `fuel134`*): pair 1/4 met, **pair 2/3 not, 2 under −10 % for six
     minutes, 2 at −11.5 % on `a2`** (the limit −6, `79` −9.3), the grade
     met, no swell of 3 by `swellscan.py`.
@@ -3670,7 +3670,7 @@ read*, S3, and `plan.md`, *`fuel134`*, *Read*.
     with nothing else changing; what holds 014 silent for the first
     hour of a drive (S3).
 
-Read in `open.md` S1, *`fuel134b` read*, S3, and `plan.md` Part 2,
+Read in `open.md` S1, *`fuel134b` read*, S3, and `plan.md` Part 2 at 27bb6c3,
 *The choice after `fuel134`*.
 
 ## 15 December 2026 night — `fuel134-adv8`, 138 with the spark 8 steps earlier (`fuel134-adv8.bin`)
@@ -3721,7 +3721,7 @@ Read in `open.md` S1, *`fuel134b` read*, S3, and `plan.md` Part 2,
   - *not known:* whether 014's
     higher rate is the meter's low state or the lower load.
 
-Read in `open.md` S1, *`fuel134-adv8` read*, S3, and `plan.md` Part 2,
+Read in `open.md` S1, *`fuel134-adv8` read*, S3, and `plan.md` Part 2 at 27bb6c3,
 *`fuel134-adv8`*, *Read*.
 
 ## 16 December 2026 — `loop1`, VCDS 006 with 003 through a 25-minute warm stop
@@ -3768,7 +3768,7 @@ Read in `open.md` S1, *`fuel134-adv8` read*, S3, and `plan.md` Part 2,
     drive at 20–35° of throttle, so the morning's drives account for
     83 either way — `open.md` H23, *The low state is the load's cap*.)*
 
-Read in `plan.md` Part 2, *Where the idle sits on the gain maps*,
+Read in `plan.md` Part 2 at 27bb6c3, *Where the idle sits on the gain maps*,
 `open.md` S1 and S3, and `lambda-adaptation.md`.
 
 ## 16 December 2026, evening — `alt1`, the drive home with VCDS 014 006 003
@@ -3980,7 +3980,7 @@ model*; `lambda-adaptation.md`.
     the map, and the label has misled before; `open.md` S4).
 
 Read in `open.md` S1, *`gate` read*, S3, S4, S8, H23; `plan.md` Part
-2, *`fuel34b`*, *The spark at the top*.
+2 at 27bb6c3, *`fuel34b`*, *The spark at the top*.
 
 ## 17 December 2026, evening — `wot3`, the first drive on `fuel34b-adv8-swing6-throttle-gate-wot3.bin`
 
@@ -4035,7 +4035,7 @@ Read in `open.md` S1, *`gate` read*, S3, S4, S8, H23; `plan.md` Part
     the quiet holds in air of 20 °C (the intake air was 9 °C at the
     top's pulls); the warm stop of 25 minutes on this image.
 
-Read in `open.md` S1, S4, S30; `refuted.md` D3 (S8), D18 (S12); `plan.md` Part 2,
+Read in `open.md` S1, S4, S30; `refuted.md` D3 (S8), D18 (S12); `plan.md` Part 2 at 27bb6c3,
 *The spark at the top*, *`wot3` read*.
 
 ## 18 December 2026, night — `wot3b`, the 25-minute warm stop on `fuel34b-adv8-swing6-throttle-gate-wot3.bin`
@@ -4074,7 +4074,7 @@ rpm stays as it is — the 20 °C drive reads it, and more knock there
 means a new image then; the richer bias at the idle dropped, the gain
 next to nothing (`refuted.md` C39).
 
-Read in `open.md` S1, S3, S4, S29; `plan.md` Part 2, *The spark at the
+Read in `open.md` S1, S3, S4, S29; `plan.md` Part 2 at 27bb6c3, *The spark at the
 top* (*`wot3b` read*), *Misfire detection's load gate*; `refuted.md` C39 (the richer bias,
 dropped the same night).
 
@@ -4176,5 +4176,5 @@ Read in `ecu/README.md`, *The first write*, *The fix*; `plan.md` Part 2,
 
 The frame is read by `tools/ecuframe.py` and the whole routine after a
 capture by `tools/aftercapture.py`; the cylinders of a capture with the
-frame are the ECU's own. Read in `plan.md` Part 2, *The ECU's own
+frame are the ECU's own. Read in [`plan.md` at 27bb6c3](https://github.com/PoJD/aqyecu/blob/27bb6c3/docs/engine-health/plan.md), *The ECU's own
 figures on the bus*, *`…-tel2` read*; `open.md` S1, S3, S4.

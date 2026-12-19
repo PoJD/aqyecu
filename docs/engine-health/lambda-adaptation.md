@@ -70,12 +70,12 @@ moved the ranking**. What stands from them:
   error and weighs less on a larger charge, but `73`'s −0.8 would read
   about −0.7 on it, not +0.8: the charge alone does not make the step.
 - **The fuel factor's extra fuel is taken back in full** — **the factor
-  runs at idle** (`plan.md`, *`fuel3`*'s question): `76`–`78` (the sum
+  runs at idle** (`plan.md` at 27bb6c3, *`fuel3`*'s question): `76`–`78` (the sum
   532 against 516, about 3 % more) −4.7, −5.5, −3.9, the loop's total
   with 033 −5.1, −6.2, −4.3 against about −2 on `70`–`75`; **`fuel134`**
   (`79`, 542, about 5 %) −7.0, about −2 without it — the image's, not
   the day's (the owner's question against O10: O10); **`fuel134b`**
-  (`80`, 530) −4.7, inside the −4 to −5 predicted (`plan.md` Part 2,
+  (`80`, 530) −4.7, inside the −4 to −5 predicted (`plan.md` Part 2 at 27bb6c3,
   *The choice after `fuel134`*). **`fuel134-adv8`** (`81`, the spark 8
   steps earlier) −4.7, no figure written before it; *reasoned*: the
   spark took about 10 % off air and fuel together (2.84 g/s, 0.95 l/h

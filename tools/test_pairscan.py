@@ -2,7 +2,7 @@
 
 The pairs 1/4 and 2/3 come from the crank wheel's halves on the overrun
 before a stop (`pairscan.py`); the figures pinned here are the ones
-`docs/engine-health/plan.md`, *`fuel34`*, and `changecheck.py`'s rows quote.
+`docs/engine-health/plan.md` at 27bb6c3, *`fuel34`*, and `changecheck.py`'s rows quote.
 """
 import contextlib
 import io

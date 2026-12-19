@@ -347,7 +347,7 @@ RECIPES = {
     "idle860-z10": dict(base=10, rows={}, idle=(117, 95, 86, 86)),
     # fuel3: on the original, cylinder 3 alone takes the per-cylinder fuel
     # factor, raised to 148 (+15.6 %) at 800 and 1,000 rpm (README, *The
-    # per-cylinder fuel factor*; plan.md Part 2, *`fuel3`*).
+    # per-cylinder fuel factor*; plan.md Part 2 at 27bb6c3, *`fuel3`*).
     "fuel3": dict(base=None, rows={}, idle=None, cells=dict(
         [(CYL_MASK, (0x05, 0x02))]
         + [(FUEL_MAP_DATA + a, (o, 148)) for a, o in enumerate(
@@ -359,7 +359,7 @@ RECIPES = {
     # the loop takes the same back and 2 and 4 run as on `76`; even, as
     # the code keeps 2 x floor(m / 2) (MULUB, then ADDB F1,F1 at 0x1F0A6,
     # the coolant curve 128). `76` mended 3 and took 1 down once 1 lost
-    # the factory's share and the loop's (plan.md Part 2, *`fuel13`*).
+    # the factory's share and the loop's (plan.md Part 2 at 27bb6c3, *`fuel13`*).
     "fuel13": dict(base=None, rows={}, idle=None, cells=dict(
         [(CYL_MASK, (0x05, 0x03))]
         + [(FUEL_MAP_DATA + a, (o, 138)) for a, o in enumerate(
@@ -370,7 +370,7 @@ RECIPES = {
     # as on `76` and `77`. `77` (fuel13) gave the real 1 its share and the
     # weak half of pair 1/4 stayed weak (pairscan 9.6 per 1000 against
     # 11.8 on `76`): the weak one of the pair is 4, which no recipe had
-    # fed yet (plan.md Part 2, *`fuel34`*).
+    # fed yet (plan.md Part 2 at 27bb6c3, *`fuel34`*).
     "fuel34": dict(base=None, rows={}, idle=None, cells=dict(
         [(CYL_MASK, (0x05, 0x06))]
         + [(FUEL_MAP_DATA + a, (o, 138)) for a, o in enumerate(
@@ -379,7 +379,7 @@ RECIPES = {
     # fuel134 (chosen 15/12, the value 138 decided): cylinders 1, 3 and 4 take the
     # factor (mask 07), 138 at 800 and 1,000 rpm -- 3 kept fed and both
     # of pair 1/4 given their share back, 2 alone without; the sum 542
-    # (plan.md Part 2, *`fuel134`*).
+    # (plan.md Part 2 at 27bb6c3, *`fuel134`*).
     "fuel134": dict(base=None, rows={}, idle=None, cells=dict(
         [(CYL_MASK, (0x05, 0x07))]
         + [(FUEL_MAP_DATA + a, (o, 138)) for a, o in enumerate(
@@ -388,14 +388,14 @@ RECIPES = {
     # fuel134b (one of the owner's options after `79`):
     # the mask of fuel134, the rows at 134 -- 2 about -3.4 % after the
     # loop, what it held on `77` and `78`, and 1, 3, 4 +1.1 %; the sum 530
-    # (plan.md Part 2, *The choice after `fuel134`*).
+    # (plan.md Part 2 at 27bb6c3, *The choice after `fuel134`*).
     "fuel134b": dict(base=None, rows={}, idle=None, cells=dict(
         [(CYL_MASK, (0x05, 0x07))]
         + [(FUEL_MAP_DATA + a, (o, 134)) for a, o in enumerate(
             (130, 129, 128, 128, 128, 128, 128, 128,
              130, 130, 130, 129, 129, 129, 128, 128))])),
     # fuel134-adv4 (the owner, 15/12 night: the repeat of fuel134 left
-    # out, the spark on top at once; plan.md Part 2, *The spark on top*):
+    # out, the spark on top at once; plan.md Part 2 at 27bb6c3, *The spark on top*):
     # fuel134's factor and, on the same image, both idle spark tables 4
     # steps earlier (3 degrees in the tables) on every row `stagez
     # --steps 4 --advance` raises -- the series' `advance-4` cells.
@@ -407,14 +407,14 @@ RECIPES = {
     # fuel134-adv8 (the owner, 15/12 night: 8 at once in place of 4, the
     # spark for finer steps, dropped if the seat dislikes it): fuel134's
     # factor and the series' `advance-8` cells (6 degrees in the tables),
-    # as `72` ran them on the original (plan.md Part 2, *`fuel134-adv8`*).
+    # as `72` ran them on the original (plan.md Part 2 at 27bb6c3, *`fuel134-adv8`*).
     "fuel134-adv8": dict(base=-8, rows={}, idle=None, cells=dict(
         [(CYL_MASK, (0x05, 0x07))]
         + [(FUEL_MAP_DATA + a, (o, 138)) for a, o in enumerate(
             (130, 129, 128, 128, 128, 128, 128, 128,
              130, 130, 130, 129, 129, 129, 128, 128))])),
     # fuel134-adv8-swing (the owner, 16/12: the smaller swing at once;
-    # plan.md Part 2, *The lambda loop in the code*): fuel134-adv8 and,
+    # plan.md Part 2 at 27bb6c3, *The lambda loop in the code*): fuel134-adv8 and,
     # on the same image, the lambda controller's two gain maps lower in
     # the two cells the warm idle runs between (`A6` 30 and 35 on each
     # map's first row; README, *The lambda controller*) -- the ramp
@@ -429,7 +429,7 @@ RECIPES = {
         + [(LAMBDA_JUMP_DATA + a, (35, 28)) for a in range(2)])),
 }
 # fuel134-adv8-swing6 (the owner's question, 16/12 night: a larger step;
-# plan.md Part 2, *A larger step, asked*): the same four cells, the ramp
+# plan.md Part 2 at 27bb6c3, *A larger step, asked*): the same four cells, the ramp
 # 11 -> 6 and the jump 35 -> 20 -- 6 / 20 act where 10 / 34 did, their
 # ratio kept (34 x 16 / 10 = 54 updates, 20 x 16 / 6 = 53), since the
 # ramp sets the swing's height and the ratio its period (README, *The
@@ -440,7 +440,7 @@ RECIPES["fuel134-adv8-swing6"] = dict(
     cells={**RECIPES["fuel134-adv8-swing"]["cells"],
            **{LAMBDA_RAMP_DATA + a: (11, 6) for a in range(2)},
            **{LAMBDA_JUMP_DATA + a: (35, 20) for a in range(2)}})
-# The altitude factor held (16/12, at the desk; plan.md Part 2, *The
+# The altitude factor held (16/12, at the desk; plan.md Part 2 at 27bb6c3, *The
 # throttle model's fit*): the same nine cells on either image the swing's
 # drive may keep. Never written: the model's fit took its place.
 for _kept in ("fuel134-adv8", "fuel134-adv8-swing"):
@@ -493,7 +493,7 @@ def _balance(img, delta):
 
 
 # The main spark map's full-throttle corner (the owner, 17/12 evening;
-# plan.md Part 2, *The spark at the top*). 0x0B72C: 16 rows of engine
+# plan.md Part 2 at 27bb6c3, *The spark at the top*). 0x0B72C: 16 rows of engine
 # speed (720..6,520 rpm) by 16 columns of load (20..180), 0.75 deg a
 # step. With the throttle model fitted the pulls read it at the load
 # the engine has, where until 16/12 the capped load read
@@ -552,7 +552,7 @@ for _kept in ("fuel34b-adv8-swing6-throttle-gate",
 # The corner's top, capped (the owner, 17/12 night, after `gate`'s 020
 # was read by events: "this car is the yardstick, not the original map
 # -- if the original knocked above 6,000 rpm, take it out there too";
-# plan.md Part 2, *The spark at the top*, *`wot2`*). From about 5,950
+# plan.md Part 2 at 27bb6c3, *The spark at the top*, *`wot2`*). From about 5,950
 # rpm 020's field 2 knocked in five of `gate`'s six pulls to the top,
 # and on the original map on most days, with 003.4 at 30 deg or more
 # at the sample that shows it; the knock control then holds that
@@ -586,7 +586,7 @@ RECIPES["fuel34b-adv8-swing6-throttle-gate-wot2"] = dict(
 
 # The whole range by cell (the owner, 17/12 night, third word: "no
 # knock anywhere", and the image written before the drive home;
-# plan.md Part 2, *`wot3`*). `gate`'s 020 by cell
+# plan.md Part 2 at 27bb6c3, *`wot3`*). `gate`'s 020 by cell
 # (tools/knockscan.py --cells): at full throttle 1.0 knock a 10 s on
 # the row at 5,000 rpm's stretch (4,800-5,300 rpm, five in 50 s on
 # three fields), 0.3 on the row at 5,600's, none on 4,600's, 4.4 from

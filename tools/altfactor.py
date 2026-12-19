@@ -42,7 +42,7 @@ much air the cap took away.
   count of `A6` is 3-4 % of the factor, so single samples miss by rounding.
 
 - **the throttle model fitted to the throttle body** (`--fit`, 16/12 night;
-  docs/engine-health/plan.md Part 2, *The throttle model's fit*). Over the
+  docs/engine-health/plan.md Part 2 at 27bb6c3, *The throttle model's fit*). Over the
   steady samples of every log with 003 and a load field since the body was
   fitted (2/10) and off the cap (a load field under 97 %): the model's value
   each sample asks for is `A6` / (the intake air's term x 0.96) -- 0.96 an
@@ -129,7 +129,7 @@ NEAR_CAP_PCT = 97.0
 FIT_MIN_RPM, FIT_B9, FIT_MIN_SLOPE, FIT_MIN_N, FIT_PASSES = 1500, (18, 120), 0.6, 30, 6
 #: `--check`: the speeds and angles judged, the fewest samples of a cell and
 #: of a bin of the window, and the limits of their medians (decisions of
-#: 16/12, `docs/engine-health/plan.md` Part 2, *The throttle model's fit
+#: 16/12, `docs/engine-health/plan.md` Part 2 at 27bb6c3, *The throttle model's fit
 #: — why, and how it is built*).
 CHECK_MIN_RPM, CHECK_DEG = 1800, (10.0, 45.0)
 CHECK_CELL_N, CHECK_CELL = 8, (0.93, 1.07)

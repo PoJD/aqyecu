@@ -29,74 +29,59 @@ at home. A symptom or hypothesis by its number (S1, H13) is `open.md`'s.
 
 ---
 
-## Where the work stands, and what holds it up — the review of 18/12/2026
+## Where the work stands, and what holds it up — 19/12/2026
 
-*The owner's request* (18/12): the three repositories read for what would
-move the car's open symptoms on — software first, hardware where it helps —
-and, second, for figures the converter could show as cars do today, inside
-the PIC's program memory. A change to what exists counts as much as
-something new.
+*From the review of 18/12/2026* (*the owner's request*: the three
+repositories read for what would move the car's open symptoms on —
+software first, hardware where it helps — and for figures the converter
+could show as cars do today; *agreed with the owner* as a review). What
+it proposed first is done: the ECU's own frame 0x6B0 (was C1) is in the
+ECU since 19/12 (`…-wot3-tel2`, `90`, `91`; `ecu/README.md`, *The ECU's
+own figures on the bus*), read after every capture by
+`tools/aftercapture.py` (was F1), and **the converter's version 3.0,
+which reads it** (was E9, with E2, E3 and E4), **is in the car since
+19/12** (canfuel's
+[`changelog.md`](https://github.com/PoJD/canfuel/blob/main/docs/firmware/changelog.md)).
 
 **The image in the ECU holds the symptom, not the cause** (*measured*,
-`88`): the four cylinders within about 3.6 % of a stroke of their mean, 014
-about one a minute, the grade 40. What makes cylinder 3 short is not named
-— H13, H1, H4, H0 in the ranking's order — and the confirmed steps wait for
-the spring (`plan.md` Step 3) and for a drive at about 20 °C.
+`88`, `91`): the four cylinders within about 3.6 % of a stroke of their
+mean, 014 about one a minute, the grade 40. What makes cylinder 3 short
+is not named — H13, H1, H4, H0 in the ranking's order — and the
+confirmed steps wait for the spring (`plan.md` Step 3) and for a drive
+at about 20 °C.
 
 **Three things hold the work up:**
 
 1. **Nothing reads cylinder 3 with the intake on.** The bus carries one
    engine speed for every 180° of crank (canfuel's
    [`can-decoding.md`](https://github.com/PoJD/canfuel/blob/main/docs/firmware/can-decoding.md),
-   Trap 6), so a stroke's compression and its burn cannot be told apart,
-   nor the inlet valve from the exhaust valve; every reading that could
-   name the cause sits behind the upper intake (*The review of 10/12*,
-   below).
-2. **Data come only when the laptop rides along**: 88 captures; 032 only
-   with VCDS — 39 end-of-drive readings since 21/10 of a need that moves up
-   to thirteen points from day to day
+   Trap 6), and the ECU's frame carries its roughness, not each tooth,
+   so a stroke's compression and its burn cannot be told apart, nor the
+   inlet valve from the exhaust valve; every reading that could name the
+   cause sits behind the upper intake (*The review of 10/12*, below) —
+   or is A1 and A2.
+2. **Data come only when the laptop rides along**: 91 captures; 032 only
+   with VCDS or a capture on the frame — a need that moves up to
+   thirteen points from day to day
    ([`lambda-adaptation.md`](engine-health/lambda-adaptation.md)); an
-   everyday drive leaves the display's photographs.
-3. **The converter's program memory is full**: 126 bytes free of 32,768 at
-   version 3.0 as re-cut on 19/12 (canfuel's `README.md`, its generated
-   block).
+   everyday drive leaves the display's photographs, since 19/12 with the
+   ECU's own figures on them.
+3. **The converter's program memory is full**: 126 bytes free of 32,768
+   at version 3.0 (canfuel's `README.md`, its generated block) — E1.
 
-**The order the review proposed** (18/12/2026; *agreed with the owner*
-as a review, its conclusions in full): E1 with A1 and A2 first, then D1,
-then C1 at the desk, then the choice between C1 and D2; E2 and E3 with
-the converter's version 3.0 before it is flashed.
-
-**What the owner took from it, the same evening:**
-
-1. **C1 first — the ECU's own figures on the bus.** Done (19/12):
-   read, designed and — at his word on the design — built as a recipe
-   at the desk the same night (`ecu/README.md`, *The ECU's own figures
-   on the bus*) and **written that night (`89`): the frame comes with
-   the ignition on alone**. Its fix, `…-wot3-tel2`, was built the same
-   night and written 19/12 (`90`, `91`): the frame comes with the engine
-   running, every field agrees with VCDS, and the ECU's cylinder counter
-   holds the camshaft's mark in every run. The converter's version 3.0
-   reads it (19/12). **Done**: `plan.md` Part 2, *The ECU's own figures
-   on the bus*, *`…-tel2` read*; the routine after a capture reads the
-   frame (`tools/aftercapture.py`, which was F1, 19/12).
-2. **E1**: he orders the larger PIC; days off.
-3. **A1 and A2 — the recordings with the intake on — not now**: they do
-   not draw him for the moment. They stay proposals.
-4. **E2 and E4 were held on C1**: the ECU's own count and its cylinder
-   counter took their place, with E3, in the converter's version 3.0
-   (19/12; *Built, for the record*, below).
-
-The rest stands as proposed; the spring's session (*B*) and `plan.md`'s
-other steps stand as they were.
+**What the owner took from it, 18/12 evening, still open**: **E1** — he
+orders the larger PIC, days off; **A1 and A2 — not now**, they do not
+draw him for the moment. The rest stands as proposed; the spring's
+session (*B*) and `plan.md`'s other steps stand as they were.
 
 ---
 
 ## A. Cylinder 3's cause, read with the intake on
 
 *The owner*, 18/12/2026 evening: **not now** — these do not draw him for
-the moment, and the ECU's own figures came first (written 19/12; what
-they stand in for of 6r and of the harness checks, and what they do
-not: `plan.md` Part 2, *The ECU's own figures on the bus*). They stay proposals.
+the moment. They stay proposals. What the ECU's frame stands in for of
+6r and of the harness checks, and what it does not: `plan.md` Part 2,
+*The ECU's own frame, 0x6B0*.
 
 ### A1. The crank wheel's teeth, recorded on a sound card
 
@@ -316,11 +301,9 @@ estimate**, read off its odds (*The review of 10/12*).
 cylinder*): the per-cylinder fuel factor's loop gives every masked
 cylinder one value, and the four want three; 27 bytes in its place read a
 weight for each. On `88` 3 stands at −3.6 % and 2 at +2.9 % on the one
-value there is. It is the same kind of change as C1 — **in one image with
-it, the risk of a first code change is paid once** (*reasoned*). *C1 was
-built 18/12 night without it, as designed, and runs with the engine
-since 19/12 (`90`, `91`; `plan.md` Part 2, *`…-tel2` read*); this would
-be a recipe on top of it, or of its own.*
+value there is. It is the same kind of change as the ECU's frame (`…-tel2`, a code
+change that runs with the engine since 19/12, `90`, `91`), so it would
+be a recipe on top of it (*reasoned*).
 
 ### C3. S12 traced in the code
 
@@ -357,16 +340,6 @@ stays, *the owner*, 16/12): only if the fitted model does not hold the
 factor — read on 006 at a session's start and end. Its `--expect`, written
 into `plan.md` Part 2 if he takes it: the air over the model 0.95–1.0 at
 20–35°, every pull high, the idle predicted unmoved.
-
-### The ECU's images — done 12–17/12
-
-Stage Z and the spark series, `ecu7` and `ecu8`, the fuel factor series,
-the lambda loop's swing, the throttle model's fit, misfire detection's
-load gate and the spark at the top all went through `plan.md` and are done
-(`idle-log.md`, 12–17/12; `ecu/README.md`). What they said of 3 (`open.md`
-S1, *The spark series, cylinder by cylinder*): 12–16 % more air left it
-where it was — **an image tunes the idle around 3 and is no step towards
-3's cause**. More spark images would be for the seat's comfort only.
 
 ---
 
@@ -426,7 +399,7 @@ RAM and EEPROM (DS39977C Table 1-1, *Device Features for the PIC18F2XK80*;
 the SPDIP part is in the same datasheet's packaging section). What
 changes: `DEVICE` in canfuel's `mplab/Makefile`, `tools/flash.py`, the CI
 and the README's generated block; **nothing on the board**. Without it
-nothing below that needs code fits (174 bytes). *Not checked*: that the
+nothing below that needs code fits (126 bytes free at version 3.0). *Not checked*: that the
 family pack in use covers it; that nothing in `src/` assumes the part's
 size.
 
@@ -461,9 +434,8 @@ read on 18/12.
 
 ### E7. Program memory freed by what no longer watches anything
 
-*New 18/12, the other way to E1; the start's watch and the stroke
-tracker left with version 3.0's re-cut, 19/12.* What is left to give
-back: 0x603's diagnostics, about 0.5 KB (*measured* 18/12 night on
+*New 18/12, the other way to E1.* What is left to give back (the
+start's watch and the stroke tracker left with version 3.0): 0x603's diagnostics, about 0.5 KB (*measured* 18/12 night on
 canfuel `02e5e1a`, the map's function sizes; the owner still reads them,
 18/12 night), and the fast arithmetic of canfuel's `optimisation.md` §4
 and §5, 1,230 bytes (a build with plain `/` and `*`: 32,594 → 31,364 on
@@ -514,52 +486,15 @@ frames out. Proposed, in canfuel, by its rules:
 - **the document corrected**: 0x480's period is 10 ms, and what a
   capture shows of it is what the adapter took in — more of 0x480 when
   another unit's frame stands just before the burst (26 % against 6.5 %);
-- **what the converter's own receiver takes of the burst — read from
-  the firmware's source and documents, 18/12 night** (*the owner's*
-  question at the write of `…-wot3-tel2`: "the converter really loses
-  none?"): **none of a burst; some at each EEPROM write; and the
-  margin its document counts is the adapter's, not the bus's.**
-  - **A burst costs it nothing** (canfuel's
-    [`timing.md`](https://github.com/PoJD/canfuel/blob/main/docs/firmware/timing.md),
-    *What is actually lost, and when*; `src/hal_can.c`): the PIC's CAN
-    module takes frames off the wire in hardware into a FIFO of eight
-    (Mode 2), whatever the program is doing, so the ECU's three
-    accepted frames back to back — four with 0x6B0 — are four of
-    eight. The adapter's loss of "the third of a burst" (canfuel's
-    [`frames.md`](https://github.com/PoJD/canfuel/blob/main/docs/firmware/frames.md),
-    *The frames are spaced out*: the summer's bench, both USBtins) is
-    the adapter's. **Never counted on the car**: nothing on the bus let
-    a lost frame be counted until 0x6B0's own counter; an overflow
-    outside a write latches `UNHEALTHY` in 0x603 (JP1), which is
-    clear on a drive but for the display's set-up — and once on
-    18/12 morning, its moment not known, with JP2 off (*the owner*,
-    19/12; not shown to be the cause, `idle-log.md`).
-  - **It loses frames while it writes its EEPROM, by design**: the
-    loop stands 40–48 ms, the FIFO fills and the rest is dropped —
-    about three of 0x280 a write, and of 0x6B0 about three or four,
-    one of each page; the trip record at most three times a minute,
-    the drive record every five minutes, **neither in a full-throttle
-    pull** (version 3.0). The frame's counter shows each.
-  - **The margin is thinner than `timing.md` has it** (*measured*,
-    `88`, the accepted traffic rebuilt with 0x288 and 0x480 behind
-    every 0x280): the document counts 357 frames a second — the
-    captures', where the adapter has dropped three quarters of 0x480
-    and a fifth of 0x288 — and has the FIFO's eight buffers at 22.4 ms
-    of traffic. **On the bus it is about 445 to 470 a second, 17 to
-    18 ms; with 0x6B0 about 540 to 570, 14 to 15 ms**. What decides is nine frames
-    inside one pass of the loop: they arrive within 6.5 ms at the
-    least and within 8.5 ms in one moment in a thousand now, within
-    6.2 and 7.5 ms with 0x6B0. **The worst ordinary pass, 7.7 ms,
-    still fits** (a frame lost from one such pass in a thousand with
-    0x6B0, none now); **the pass "at the limit", 11.7 ms, would lose a
-    frame from 4 % of the moments it could start at now and from 16 to
-    27 % with 0x6B0.** Version 3.0 as re-cut (19/12) carries the bus's
-    figure in `timing.md`'s FIFO row, and its own passes counted out of
-    the listing: **7.4 ms the worst ordinary pass, 10.7 ms at the
-    limit** — over the 6 ms its specification asked; lost frames are
-    counted on 0x603 (b2 RxLost, with JP1). Still proposed, in canfuel:
-    `timing.md`'s rate table (357 a second) recounted on the bus's own
-    traffic;
+- **`timing.md`'s rate table** (357 frames a second, the captures',
+  where the adapter has dropped three quarters of 0x480 and a fifth of
+  0x288) **recounted on the bus's own traffic**: about 445 to 470 a
+  second, with 0x6B0 about 540 to 570 (*measured*, `88`, the accepted
+  traffic rebuilt with 0x288 and 0x480 behind every 0x280). Version 3.0
+  carries the bus's figure in `timing.md`'s FIFO row already, and counts
+  lost frames on 0x603 (b2 RxLost, with JP1); what the converter's
+  receiver takes of the burst is canfuel's `spec-3.0.md`, *the
+  receiver's losses*;
 - ***not checked*: the adapter with a filter set** (its acceptance
   mask), so that only the identifiers a capture keeps fill its two
   buffers — whether it then loses less of the burst. One capture of a
@@ -568,6 +503,20 @@ frames out. Proposed, in canfuel, by its rules:
 The tools here read the fuel by 0x480's counter and every stroke from
 0x280, which is always caught; *not checked* tool by tool: that none
 reads a rate off 0x480's or 0x288's frames.
+
+### F3. The display's photographs read on version 3.0's pages
+
+*New 19/12.* `tools/displaylog.py` writes the summary page's DrvHealth,
+DrvMisf, DrvWeak, DrvIdleMin and, from 3.0's first cut, DrvRetard,
+DrvKnocks and PrvKnocks. Version 3.0 as flashed (19/12) lays the TRI out
+anew and moves the drive's summary to 0x609 and 0x60A — IdleMin, Health,
+Misf (the ECU's misfires a minute of warm idle), Knocks, WeakBy, 032.1
+and 032.2 at the drive's end (canfuel's `changelog.md`, *3.0*); the owner
+redraws the pages. Proposed: once he has, `displaylog.py add` and
+`compare` brought to the rows the pages then show, and `CLAUDE.md`'s
+*The display's drives* with them; until then a photograph is read only
+where its row is plainly the same figure. *Not checked*: the pages as
+redrawn.
 
 ---
 
@@ -613,7 +562,7 @@ is ever made for another reason**, by what it would give:
   cylinders lifts it; but every capture since 24/9 is read on it.
 - **A revision B of the board** — closed 18/12 (*G*).
 - **014 over CAN from the ECU as it stands** — settled as not possible
-  (canfuel's `refuted.md` B13); C1 is another road.
+  (canfuel's `refuted.md` B13); the ECU's own frame 0x6B0 carries it since 19/12.
 - **0x605 by pair** (`Cyl14`, `Cyl23`, `PairNamed`; 15/12) — superseded by
   the camshaft's mark (18/12).
 - **The cranking speed by cylinder from the bus** — tried, not readable:
@@ -627,21 +576,11 @@ is ever made for another reason**, by what it would give:
   cylinder; more cleaner in the tank or another hydrogen clean — five
   tries, nothing kept (`open.md` H13).
 
-**Built, for the record** (canfuel's
+**Built** — what was proposed here and is in the converter is
+canfuel's
 [`changelog.md`](https://github.com/PoJD/canfuel/blob/main/docs/firmware/changelog.md)
-and
-[`frames.md`](https://github.com/PoJD/canfuel/blob/main/docs/firmware/frames.md)
-describe them): each cylinder's share of the idle on 0x605 (22/11), named
-by the camshaft's mark at every idling stroke (18/12); the drive's summary
-on 0x606 and 0x607 (22/11); Torque, Power and the pedal as a driver reads
-them (2/12); the knock control's retard through a pull (18/12). **Version
-3.0 as re-cut on 19/12 reads the ECU's own frame 0x6B0** (was E9, from its
-specification of 18/12 night, deleted when built): the ECU's misfire
-counts by cylinder in place of the dips (was E2), each cylinder's
-roughness (VCDS 202) named by the ECU itself (was E4), the drive's weak
-cylinder by its own mean (was E3), the retard by cylinder, lambda, the
-probes and 032 ten times a second and in the drive record; the start's
-figures and the stroke share left the converter.
+and [`frames.md`](https://github.com/PoJD/canfuel/blob/main/docs/firmware/frames.md);
+in the ECU, `ecu/README.md`.
 
 ---
 

@@ -11,7 +11,7 @@ maintainer decides; a disputed finding keeps both views until he does.
 
 | finding | verdict | date | applied in |
 |---|---|---|---|
-| A001.1 | accepted | 15/12/2026 | `plan.md` Part 2, *The choice after `fuel134`*, *How the terms and the command are read* |
+| A001.1 | accepted | 15/12/2026 | `plan.md` Part 2 at 27bb6c3, *The choice after `fuel134`*, *How the terms and the command are read* |
 | A001.2 | accepted | 15/12/2026 | the same paragraph |
 | A001, the closing note (five-minute rule) | accepted | 15/12/2026 | the same paragraph; `tools/cylscan.py --minutes`, `tools/test_cylscan.py` |
 | A002.1 | accepted | 15/12/2026 | `open.md` *Where it stands*, S1 *`fuel134b` read*; `idle-log.md` 15/12 evening |
@@ -217,7 +217,7 @@ the owner: the review's order is the cleaner experiment — with `79` the
 only drive on 138 and `80` showing the weakness move from 3 to 2 inside
 one stop, the spark's drive has one baseline and no measure of 138's
 own spread. What follows from it is written before the drive
-(`plan.md` Part 2, *`fuel134-adv4`*): the drive reads the spark's own
+(`plan.md` Part 2 at 27bb6c3, *`fuel134-adv4`*): the drive reads the spark's own
 figures (the advance, the air, the fuel, the throttle, the slow swing,
 which the series measured per degree) and the seat, **not** whether the
 spark moved the fault; a pair, 2's level or 3's floor that moves is
@@ -228,7 +228,7 @@ and that drive is the repeat after all.
 stays and the spark goes **8 steps earlier at once** (`fuel134-adv8`),
 dropped if the seat dislikes it whatever the grade; the step at 4 is
 left out too, so a "no" has no point between to say where the seat
-turns (`plan.md` Part 2, *`fuel134-adv8`*). The table above lists
+turns (`plan.md` Part 2 at 27bb6c3, *`fuel134-adv8`*). The table above lists
 `fuel134-adv4`, written before it. **The spark before any lambda change in the car: accepted** — and nothing of
 the loop was found in the code then (found 16/12, A006.2).
 
@@ -301,7 +301,7 @@ A003.1 entry corrected where it stands). The next comparable stop
 (`fuel134-adv4`) reports 2 and 3 apart — weak strokes and strokes in
 each phase, by the stop's state and by load, on `79`, `80` and the new
 drive — beside all four's rates and the seat's word taken before the
-scores; sparse cells are left open (`plan.md`, *`fuel134-adv4`*). **The
+scores; sparse cells are left open (`plan.md` at 27bb6c3, *`fuel134-adv4`*). **The
 analysis is kept** as `tools/swingscan.py` (`shape`, `dose`, `phase`;
 the bins, the alignment, the state and load splits and the scenario's
 arithmetic in its docstring), its pure parts tested; run on the real
@@ -553,7 +553,7 @@ the idle's cells (123) are the map's only lean ones, and a step is
 about half a ramp (`ecu/lambdasim.py`). So the review's "a trim that
 can take it back" holds across the integrator's window and not at the
 idle, where the rear loop's own terms outweigh an edit of a few steps
-without answering it (`plan.md`, *A richer mean through the bias map*).
+without answering it (`plan.md` at 27bb6c3, *A richer mean through the bias map*).
 Still *not known*: the registers `A5` and `C8F8` its gains are read on,
 the call's period, and whether its enable holds at a warm idle.
 
@@ -636,7 +636,7 @@ not separate them, and nothing here says the spark did it.
 *Where it stands* carry both references, the numerators and
 denominators, the deep counts and 2 apart; the within-`81` ratio
 (×4.0, low against high) and the between-drives ratio (×3.0, the low
-band) are named as different questions; `plan.md` Part 2, *What a
+band) are named as different questions; `plan.md` Part 2 at 27bb6c3, *What a
 smaller swing is for*, adds the same-factor line and that a recipe is
 read against `81`. The seat's verdict on `81` stays where it was,
 apart from the figures.
@@ -651,14 +651,14 @@ stop runs at more air and a higher displayed load; on `79` (no spark
 change) 014.2 sat above 26 % in most samples of every window. Five
 minutes would read the early state only.
 
-**Applied**: `plan.md` Part 1, *`loop1`*, now a stop of about 25
+**Applied**: `plan.md` Part 1 at 27bb6c3, *`loop1`*, now a stop of about 25
 minutes with 006 + 003 logged through it, or the first five and
 minutes 20–25 in two logs; Part 2 says `A6` is reported by window,
 with the rejected samples and the coverage, and a claim limited to the
 windows read.
 
 **Read on `loop1`** (16/12, `tools/loadaxis.py` on
-`test/fixtures/vcds/vcds-loop1-006-003.csv`; `plan.md` Part 2, *Where
+`test/fixtures/vcds/vcds-loop1-006-003.csv`; `plan.md` Part 2 at 27bb6c3, *Where
 the idle sits on the gain maps*): one log through a 25-minute warm
 stop, 2,728 samples, 5 rejected. `A6` by five minutes: 28.7, 28.4,
 28.7, 28.8, **29.1** (minutes 20–25), 29.3; 27–33 in all. The late
@@ -681,7 +681,7 @@ owner feels the idle most. The review's instance (`79`, VCDS 1,284.2 s:
 says nothing about the cells a whole row would add; the fallback
 widened the change exactly where the evidence was missing.
 
-**Applied**: `plan.md` Part 2, *Why the operating point first*: no
+**Applied**: `plan.md` Part 2 at 27bb6c3, *Why the operating point first*: no
 recipe on a failed inversion, `81` stays the reference and the mismatch
 is investigated; a whole-row edit only as a proposal of its own, its
 off-idle reach assessed, on the owner's word; *The three* says two
@@ -731,7 +731,7 @@ warm gain of 64 on `0xA82F` is an assumption.
 **Applied**: `ecu/README.md`, *The lambda controller*: the base
 corrected with the instruction that sets it and the old figure named;
 the gains say `0xA82F` reads 64 only if `CF70` stays at 0.90 or above,
-assumed, not read, and why VCDS cannot read it; `plan.md` Part 2, *The
+assumed, not read, and why VCDS cannot read it; `plan.md` Part 2 at 27bb6c3, *The
 gain's other input*, the same with what it costs (both gains up to
 83/64 larger below 0.90). The commit summary of [`52989cb`](https://github.com/PoJD/canfuel/commit/52989cb) is clarified
 here: 032.2 is `C825`; the gain's input is `CF70`.
@@ -910,7 +910,7 @@ altitude factor never reached that path and a change of the cells
 would — the fit is a change to a transient's fuel until the
 conditions are read.
 
-**Followed up 16/12 night** (the desk step; `plan.md` Part 2, *The
+**Followed up 16/12 night** (the desk step; `plan.md` Part 2 at 27bb6c3, *The
 throttle model's fit*, *Who else reads the model*; `ecu/README.md`,
 *`D0D2`'s other readers*): the four readers left unread are read as
 far as their use — two inputs of lookups in one module of conditions
@@ -919,7 +919,7 @@ steady-state gate — none adds to the injection time or the spark;
 what the two modules are is not read. **The transient term is the
 one path into the fuel, and the fit does change it**: computed from
 the maps before and after and named in the image's prediction
-(`plan.md`, *The transient fuel, before and after*). The fit itself
+(`plan.md` at 27bb6c3, *The transient fuel, before and after*). The fit itself
 is one angle curve, five columns of both twins, with capped and
 near-cap samples and logs without a load field out, and two whole
 drives held out (`tools/altfactor.py --fit`).
@@ -947,7 +947,7 @@ counts), the median +0.004; **all 28 one-minute medians within
 −0.010 to +0.011**. The misses are rounding: `A6` is a whole number
 and one count of 28 is 3.6 % of the factor.
 
-**Applied**, before `alt1` is read: `plan.md` Part 2, *`alt1`*, the
+**Applied**, before `alt1` is read: `plan.md` Part 2 at 27bb6c3, *`alt1`*, the
 rebuild's prediction now names its pairing (006.2 with the same
 row's 006.3, 006.4 and 003), its scale (the median of every stable
 minute, 20 or more steady samples off the top code, within 0.02),
@@ -1277,7 +1277,7 @@ what drives `D08D` (written at `0x1971E` from `D08A` over `D08C`).
 sentence ("do not increase the cells to make the earlier prediction
 come true") declined by the owner**: *"move the corner to the columns
 130–150 before the write"*. **Done as he asked, by row** (`m59img.
-WOT_STEPS`; `plan.md`, *The cells*): the rows at 4,600, 5,000 and
+WOT_STEPS`; `plan.md` at 27bb6c3, *The cells*): the rows at 4,600, 5,000 and
 5,600 rpm carry their steps on the columns 120–150, where their
 pulls stand (`A6` 138–143, 135–139, 127–135, the tenth to the
 ninetieth of each band), and the rows at 6,200 and 6,520 rpm keep
@@ -1317,7 +1317,7 @@ short and is corrected. 033.2 at 0.865 V says rich, not how rich:
 agreed. No 020 exists on the fitted model: agreed. The rule's mean
 can hide one large retard: agreed — the history's own samples at
 full load above 4,700 rpm hold 15.0 °CA on 2 (`54`) and 12.7 on 4
-(`49`, `55`) on the factory map. **Applied**: `plan.md`, *Cylinder 1
+(`49`, `55`) on the factory map. **Applied**: `plan.md` at 27bb6c3, *Cylinder 1
 at full load*; the rule says for all four, by pull and by band, the
 share, the largest retard, the longest run and the pulls it shows
 in, puts "no cylinder reaches 12 °CA" and "no cylinder but 4 reads
@@ -1417,7 +1417,7 @@ rows at 6,200 and 6,520 rpm capped at 29.0° on load 110–140
 (2.25–8.25° under the original), written after one more drive on
 the image in the ECU; the rows to 5,600 rpm are read by rises a
 10 s of steady full throttle over both drives, not by sample shares
-(`plan.md` Part 2, *The spark at the top*). The field order: an
+(`plan.md` Part 2 at 27bb6c3, *The spark at the top*). The field order: an
 unplugged injector cannot show it (026's levels are the same on a
 shut throttle as under load, 25/9 and 9/10); one knock sensor's
 plug off in neutral can — **not done, at his word**: which cylinder
@@ -1438,7 +1438,7 @@ applied on `gate` alone (one drive at this spark; the six logs
 before the fit read beside it the same night — the row knocked on
 field 4 about once a 10 s of full throttle at the original's spark
 too, so the two steps are not expected to silence it; `plan.md`
-Part 2, *`wot3`*, says what is given up and what is predicted); the fields are named
+Part 2 at 27bb6c3, *`wot3`*, says what is given up and what is predicted); the fields are named
 by the code from now on, the code trusted over VCDS's label, with
 no check on the car; the sound above 6,000 rpm is part of S4 and
 S8.
@@ -1481,7 +1481,7 @@ review's row. The other windows and `changecheck.needs`' five
 boundaries are the script's calls into the project's functions,
 read. `captures.csv`'s row for `85` does mix windows (2's level
 pooled, the pairs before the cut) and stays as published.
-**Applied** (`plan.md`, *`fuel34b`*, "How it is scored"): the window
+**Applied** (`plan.md` at 27bb6c3, *`fuel34b`*, "How it is scored"): the window
 fixed to the first 25 uninterrupted minutes on both drives, 202
 apart; `85`'s matched figures written in; the level and the rate
 said apart; `--expect` kept as a description with the reason it
