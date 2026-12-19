@@ -65,13 +65,15 @@ after. **On an image without the frame** (the original, Stage Z, any
 recipe without `-tel2`) the old way stands: 014 001 003 through the
 drive, 032 and 055 for 20 s before and after.
 
-**What would take VCDS out of the recordings altogether** is proposed
-in `../proposals.md`, C8: a second frame from the ECU with 003's,
-055's and 004's cells, the other blocks a session has logged, and the
-fault memory read — every one of them one cell in the image
-(`ecu/README.md`, *The cells behind VCDS's other blocks, and the fault
-memory*). Clearing, basic settings and adaptation stay VCDS's
-whatever a frame carries.
+**What would take VCDS out of the recordings altogether** is in the
+plan since 19/12 (`plan.md`, *`tel3`*; was `../proposals.md` C8): a
+second frame from the ECU, 0x6B1, with 003's, 055's and 004's cells,
+the other blocks a session has logged, and the fault memory read —
+every one of them one cell in the image (`ecu/README.md`, *The cells
+behind VCDS's other blocks, and the fault memory*). At the desk first;
+until its session has held every field to VCDS, the table above
+stands. Clearing, basic settings and adaptation stay VCDS's whatever a
+frame carries.
 
 ## The blocks
 

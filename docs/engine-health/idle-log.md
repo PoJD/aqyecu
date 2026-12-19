@@ -4185,7 +4185,11 @@ display carries is not asked of VCDS — 032 he reads off the display
 before a write, VCDS keeps the fault memory, 003 and 055 (`vcds.md`,
 *What VCDS is still needed for*) — and the protocol after a change
 goes by what the change can move: the pulls, the 25-minute warm stop,
-or both; `wot4`'s drive has no warm stop.
+or both; `wot4`'s drive has no warm stop. **And a second frame
+from the ECU, 0x6B1, enters the plan** (*the owner*, 19/12, `tel3`):
+what a recording still asks of VCDS — 003, 055, 004 and the other
+blocks, the fault memory read — so that VCDS and the OBD socket are
+for changes alone; at the desk first, its write after `wot4`'s drive.
 
 The frame is read by `tools/ecuframe.py` and the whole routine after a
 capture by `tools/aftercapture.py`; the cylinders of a capture with the

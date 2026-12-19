@@ -437,7 +437,13 @@ from now on the protocol goes by what a change can move — the pulls,
 the 25-minute stop or both); 032 read by him off the display before
 the write, VCDS for the fault memory and 003 alone; predicted there
 0.3–0.6 knocks a 10 s by the frame (`91` 1.03), a miss at 0.9 or over
-(`plan.md` Part 2, *`wot4` — why*). **After it, 020 with the pulls once more on the
+(`plan.md` Part 2, *`wot4` — why*). **After `wot4`'s drive, `tel3`**
+(*the owner*, 19/12): a second frame from the ECU, 0x6B1, with what a
+recording still asks of VCDS — 003's air, plate and spark, 055, 004,
+026 and the other blocks, the fault memory read — **at the desk first,
+nothing written** (the fault service traced, the recipe built and run
+in the simulator); then its write and one session that holds every
+field to VCDS (`plan.md` Part 2, *`tel3` — why*). **And 020 with the pulls once more on the
 first captured drive at about 20 °C outside or over** — no step is
 added before two such drives: **if it shows more knock, a new image
 then** (*the owner*, 18/12 night). Between sessions the MFD back in — the converter's 3.0 since 19/12 —
@@ -5543,7 +5549,9 @@ in the ECU since 19/12** (`…-wot3-tel2`, `90`, `91`);
 maps — written 17/12 evening, read on `87`, `88` and `91` — with the
 row at 5,000 rpm back at the original's cells) **and its captured
 drive with full throttle held in 5th** (`plan.md` Part 1, *Next*);
-after it 020 with the pulls once more on the first captured drive at
+after its drive **`tel3`**, a second frame from the ECU with what a
+recording still asks of VCDS, at the desk first (*After `wot4`'s
+drive*); 020 with the pulls once more on the first captured drive at
 about 20 °C (*After it*); `calm1`,
 no date; **Step 3, repair A — the cleaner soaked in 3's and 4's chambers
 and inlet ports, the upper intake off — with a BG EPR oil flush, in the

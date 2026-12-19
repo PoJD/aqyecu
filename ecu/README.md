@@ -1876,7 +1876,8 @@ ORIGINAL` prints the listing above and runs every check below again):
 ### The cells behind VCDS's other blocks, and the fault memory — read 19/12/2026
 
 *At the owner's word* (19/12: can a recording do without VCDS
-altogether — `docs/proposals.md`, C8). Every field of a group is a
+altogether — `docs/engine-health/plan.md`, *`tel3`*; was
+`docs/proposals.md` C8). Every field of a group is a
 selector (the table at `0x81B6`), every selector a handler in bank B
 that loads one cell and scales it. Read with `m96dis.py` for the groups
 a session has logged and 0x6B0 does not carry:
