@@ -38,13 +38,10 @@ and `tel3`'s second frame, 0x6B1 — **as the image in the ECU, written and
 working** (*the owner*, 19/12/2026: "in the documents count that this map
 is already in the car and everything works; we tune it on the car this
 weekend — that is wot4 and tel3"). The header says it was written the
-weekend of 19–20/12/2026. Until `ecu/m59img.py` holds the `tel3` recipe,
-`figures.py` draws every figure from **`…-wot4-tel2`** (SHA-256
-`2bd6e13f…fc8f`), whose calibration is the same — `tel3` adds code alone —
-and says so in the header and the footer; the byte counts are the
-calibration's and 0x6B0's code, with 0x6B1's code given as its design's
-figure (about 600 bytes a patch). Once the recipe exists, `figures.py`
-takes it by itself (`built_from()`) and the header gives its own SHA-256.
+weekend of 19–20/12/2026. The recipe is `ecu/m59img.py`'s (built at the
+desk, `059be42`; SHA-256 `f813716a…46cf`), and `figures.py` draws every
+figure and counts every byte from it, 0x6B1's code among them; the
+header and the footer give its SHA-256.
 `wot3` (`72119708…b460`, in the ECU 17–19/12) is one step of the spark
 map's history: a view of its difference, a dashed line in F5 and a row
 of the appendix's chain.
@@ -274,8 +271,10 @@ it did on the car** (measured), **its figure**, **its code**.
     (`docs/proposals.md` F4), then VCDS for writes alone; and what the
     desk can do with no car (C3, C2). **0x6B1 itself is in the telemetry
     section** (item 11): why, its pages, read only, what it gives beyond
-    VCDS, what it costs, and its pseudocode as designed (*the owner*,
-    19/12/2026: count it in the car and working). Kept short.
+    VCDS, how the fault memory is read as VCDS reads it, what it costs,
+    and its pseudocode as built (`ecu/README.md`, *A second frame,
+    0x6B1*; *the owner*, 19/12/2026: count it in the car and working).
+    Kept short.
 14. **What was not changed, and what is not known** — the idle speed
     target (780 rpm), the cranking spark, 0x488, the bias map; the
     open *not knowns* that bear on the changes (what enables the fuel
@@ -312,8 +311,8 @@ orange** — told apart by lightness too, readable in grey.
 
 1. The original image from the private artifact *Beetle AQY ECU
    flashes* into the scratchpad (`m59img.py unpack … --sha`); the
-   image in the ECU built from it (`m59img.py shaped`, `verify`;
-   `…-wot4-tel2` until the `tel3` recipe exists). `figures.py` checks it
+   image in the ECU built from it (`m59img.py shaped`, `verify`).
+   `figures.py` checks it
    again against its recipe and builds `wot3` itself for the history.
 2. The page's text is **`docs/artifacts/ecu-changes.html`**, a template
    holding only what the repository already says: every figure is a
@@ -361,3 +360,8 @@ orange** — told apart by lightness too, readable in grey.
   telemetry section with its pages and its pseudocode as designed,
   *What comes next* moved on; figures from `…-wot4-tel2` until the
   `tel3` recipe exists.
+- 19/12/2026 — the `tel3` recipe built at the desk (`059be42`): every
+  figure and byte count from `…-wot4-tel3` itself; 0x6B1's section as
+  built — its hook behind 0x6B0's two parts, pages 6 and 7 as built,
+  the fault memory from VCDS's own table at `0x79EE`, the desk's checks
+  and costs, the pseudocode as built.

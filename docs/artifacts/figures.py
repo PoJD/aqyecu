@@ -38,10 +38,8 @@ import sparkmap    # noqa: E402
 
 E = html.escape
 # The image in the ECU (the owner, 19/12/2026: wot4 and tel3, written that
-# weekend). Until ecu/m59img.py holds the tel3 recipe, the figures are drawn
-# from BASE, whose calibration is the same: tel3 adds code alone.
+# weekend; the recipe is m59img's since 059be42).
 IN_ECU = "fuel34b-adv8-swing6-throttle-gate-wot4-tel3"
-BASE = "fuel34b-adv8-swing6-throttle-gate-wot4-tel2"
 WOT3 = "fuel34b-adv8-swing6-throttle-gate-wot3-tel2"      # the map's history
 IDLE_TABLES = (0x0B850, 0x0B87B)
 FUEL_MAP = 0x092CC
@@ -171,18 +169,13 @@ def sequential(lo, hi):
 
 # --- the images ---------------------------------------------------------------
 
-def built_from():
-    """The recipe the figures are drawn from: IN_ECU once it exists."""
-    return IN_ECU if IN_ECU in m59img.RECIPES else BASE
-
-
 def load_images(original, image):
     orig = open(original, "rb").read()
     if hashlib.sha256(orig).hexdigest() != m59img.ORIGINAL_SHA256:
         raise SystemExit("--original is not the factory image")
     imgs = {"original": orig, "in_ecu": open(image, "rb").read()}
-    if imgs["in_ecu"] != m59img.shaped(orig, built_from())[0]:
-        raise SystemExit(f"--image is not the recipe {built_from()}")
+    if imgs["in_ecu"] != m59img.shaped(orig, IN_ECU)[0]:
+        raise SystemExit(f"--image is not the recipe {IN_ECU}")
     return imgs
 
 
@@ -210,6 +203,8 @@ def area(addr):
         ((0x14480, 0x14483), "code: pre-start hook B"),
         ((0x17910, 0x17AA4), "code: pre-start patch"),
         ((0x1BA90, 0x1BC08), "code: running-engine patch"),
+        ((0x17AB0, 0x17D39), "code: 0x6B1, pre-start"),
+        ((0x1BC10, 0x1BE99), "code: 0x6B1, running engine"),
     ]
     for (lo, hi), name in spans:
         if lo <= addr < hi:
@@ -644,7 +639,7 @@ FLASH_CAL = [   # the changed calibration, 0x06000-0x0C000 (ecu/README.md)
 ]
 
 
-def fig_flash():
+def fig_flash(nb):
     x0, w = 20, 720
     X = lambda a: x0 + w * a / 0x40000             # noqa: E731
     b = [text(x0, 18, "the whole 256 KB, by file offset: calibration and common code, "
@@ -663,9 +658,13 @@ def fig_flash():
         b.append(text((X(a) + X(a + 0x4000)) / 2, y + 17, n, "ink", "middle", 10.5,
                       600 if ours else None))
     # callouts under the strip: the dispatcher's jump, bank 5, bank 6
+    five = (nb["code: pre-start patch"], nb["code: 0x6B1, pre-start"])
+    six = (nb["code: running-engine patch"], nb["code: 0x6B1, running engine"])
     calls = [(0x022FB, "the dispatcher's jump, 0x022FB: into the running engine (tel2)", 76),
-             (0x16000, "bank 5: the loop before the start; our 404 bytes at its end (tel)", 96),
-             (0x1A000, "bank 6: the running engine's pass; our 376 bytes at its end (tel2)", 116)]
+             (0x16000, f"bank 5: the loop before the start; our {five[0]} + {five[1]} bytes "
+                       "at its end (tel, tel3)", 96),
+             (0x1A000, f"bank 6: the running engine's pass; our {six[0]} + {six[1]} bytes "
+                       "at its end (tel2, tel3)", 116)]
     for a, label, ly in calls:
         xa = X(a)
         b.append(f'<polyline points="{xa:.1f},{y + h} {xa:.1f},{ly - 4} {xa + 6:.1f},{ly - 4}" '
@@ -837,10 +836,6 @@ def chain(orig):
             img = m59img.stagez(orig, steps, idle_only=(kind == "stagez-idle"))[0]
             name = ("stagez" if steps > 0 else "advance") + f"-{abs(steps)}" + \
                 ("-idle" if kind == "stagez-idle" else "")
-        elif how not in m59img.RECIPES:      # IN_ECU before its recipe is in m59img
-            what = holds(orig, m59img.shaped(orig, BASE)[0]).split(" · code")[0]
-            rows.append((date, nick, how, "", what + " · code: 0x6B0 and 0x6B1", cap))
-            continue
         else:
             img = m59img.shaped(orig, how)[0]
             name = how
@@ -907,7 +902,7 @@ def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     p.add_argument("--original", required=True)
     p.add_argument("--image", required=True,
-                   help=f"the image in the ECU ({IN_ECU}), or {BASE} until its recipe exists")
+                   help=f"the image in the ECU ({IN_ECU})")
     p.add_argument("--capture", required=True, help="a capture with 0x6B0 (91)")
     p.add_argument("--out", required=True)
     p.add_argument("--page", help="the page's template")
@@ -919,7 +914,8 @@ def main(argv=None):
     os.makedirs(a.out, exist_ok=True)
     imgs = load_images(a.original, a.image)
     wot3 = history(imgs["original"])
-    figs = {"ecu": fig_ecu(), "flash": fig_flash(), "idle": fig_idle(imgs),
+    figs = {"ecu": fig_ecu(), "flash": fig_flash(summary(imgs)["in_ecu"]["bytes"]),
+            "idle": fig_idle(imgs),
             "loop": fig_loop(), "flow": fig_flow(), "throttle": fig_throttle(),
             "gate": fig_gate(imgs), "knocks": fig_knocks()}
     for k, v in fig_spark_maps(imgs, wot3).items():
@@ -944,21 +940,16 @@ def main(argv=None):
         for k, v in figs.items():
             page = page.replace(f"<!--fig:{k}-->", v)
         sha = nums["summary"]["in_ecu"]["sha256"]
-        exact = built_from() == IN_ECU
-        flat = {"name_in_ecu": IN_ECU, "base_name": built_from(),
-                "sha_base": sha[:8] + "…" + sha[-4:],
-                "image_note": (f"SHA-256 <code>{sha[:8]}…{sha[-4:]}</code>." if exact else
-                               f"Every figure here is drawn from its calibration, the same as "
-                               f"<b>{BASE}</b>'s (SHA-256 <code>{sha[:8]}…{sha[-4:]}</code>); "
-                               f"tel3 adds the code of the second frame, 0x6B1 "
-                               f"(<a href=\"#telemetry\">Telemetry</a>)."),
-                "bytes_note": "" if exact else "; 0x6B1's code adds about 600 bytes a patch",
+        nb = nums["summary"]["in_ecu"]["bytes"]
+        flat = {"name_in_ecu": IN_ECU,
+                "sha_in_ecu": sha[:8] + "…" + sha[-4:],
                 "bytes_in_ecu": str(nums["summary"]["in_ecu"]["total"]),
                 "commit": a.commit or "",
                 "code_bytes": str(sum(v for k, v in nums["summary"]["in_ecu"]["bytes"].items()
                                       if k.startswith("code"))),
-                "patch_bytes": str(sum(nums["summary"]["in_ecu"]["bytes"].get(k, 0) for k in
+                "patch_bytes": str(sum(nb.get(k, 0) for k in
                                        ("code: pre-start patch", "code: running-engine patch"))),
+                "tel3_bytes": str(nb.get("code: 0x6B1, pre-start", 0)),
                 "written": str(sum(1 for r in rows if r[0] != "not written"))}
         for k, v in nums["summary"]["in_ecu"]["bytes"].items():
             flat["bytes:" + k] = str(v)
