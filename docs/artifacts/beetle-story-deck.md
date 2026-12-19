@@ -100,7 +100,7 @@ the names live in the deck and in the commits' trailers.
 
 ## Outline — about 30 minutes
 
-Times are speaking times; the notes carry them. 32 slides in the talk,
+Times are speaking times; the notes carry them. 33 slides in the talk (19a added),
 the appendix after the closing slide.
 
 ### Opening — 1.5 min
@@ -182,6 +182,13 @@ figures and the core of its snippet. **The spark map is `wot4`'s, as
 the image in the ECU** (*the owner*, 19/12/2026: it will be written
 before the talk); `wot3` is one step of its history.
 19. **The ECU in one picture, and how a change is made safely** (F1, F2).
+19a. **The black cable: one wire to pin 43** (*the owner*, 19/12/2026) —
+    how a write gets in: pin 43 at +12 V at power-up starts the write
+    session; the spare KKL cable (FTDI) bridged 16 to 13 inside its plug
+    on 11/12, labelled "PIN 43 — FLASH ONLY"; three of his photographs
+    of that evening (the cable, the plug's numbered contacts, the
+    bridge); the owner made it, Claude Opus 5.5 wrote the procedure
+    (`ecu/README.md`, *The procedure*).
 20. **The idle's spark** (F3).
 21. **The main spark map: where we added, where we took away** (F4).
 22. **The full-throttle line and the knock** (F5, F6).
@@ -289,3 +296,5 @@ before the talk); `wot3` is one step of its history.
   `vehicle-history.md` the lists had left out (the regulator's vacuum
   hose, the heat shields' clips, the earth points, the light switch's
   clean); appendix B on three slides.
+- 19/12/2026 — the owner: the making of the black cable, with a photo;
+  slide 19a, three photographs of 11/12, 33 slides in the talk.
