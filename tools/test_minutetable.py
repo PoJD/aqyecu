@@ -118,6 +118,21 @@ class TheEcusRows(unittest.TestCase):
             self.assertEqual(mt.ecu_load(29, cap), "A6 29")
         self.assertEqual(mt.ecu_load(None, 14894), "?")
 
+    def test_the_retard_since_the_start_keeps_a_knock_the_minute_lost(self):
+        """The owner, 19/12/2026: 0.0 in the row at the warm stop, after a
+        drive that had knocked. `91` knocks on cylinder 2 first."""
+        import ecuframe
+        path = os.path.join(os.path.dirname(VCDS), "..", "91_wot3tel2b_z1.txt")
+        frames = mt.canlog.parse_file(path)
+        knocks = ecuframe.retards(ecuframe.read(None, frames)[0])
+        rows = dict(mt.ecu_rows(frames, mt.LABELS["en"], "en"))
+        last = rows[mt.LABELS["en"]["e_ret"]]
+        drive = rows[mt.LABELS["en"]["e_drive"]]
+        self.assertEqual(last, "0.0 (0) / 0.0 (0) / 0.0 (0) / 0.0 (0) °KW")
+        self.assertEqual([int(x.split("(")[1].split(")")[0]) for x in drive.split(" / ")],
+                         [len(knocks[c][1]) for c in (1, 2, 3, 4)])
+        self.assertIn("4.5", drive.split(" / ")[1])
+
     def test_the_roughness_says_whether_band_1_is_learnt(self):
         """The owner, at the car, 19/12/2026. The ends of `91`: 204.1 was
         learnt 383 s into it; the frame has it on page 0."""

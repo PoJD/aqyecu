@@ -24,7 +24,8 @@ markdown table, transposed (one row per quantity, so it fits a phone):
   wheel's band 1 is learnt (204.1), the misfires it counted and the
   load (A6, the maps' axis, as on the converter's idle page; in VCDS's
   per cent too where the second frame 0x6B1 gives the cap), the
-  knock control's largest retard and its knocks; the lambda controller,
+  knock control's largest retard and its knocks, in the minute and since
+  the capture's start; the lambda controller,
   both probes, 032's two cells. These need no name from the mark. At a
   standstill the roughness and the misfires stand with the idle's rows.
 
@@ -53,6 +54,8 @@ import replay  # noqa: E402
 LIVEWATCH = os.path.join(HERE, "livewatch.py")
 FRAMES_PER_MINUTE = 1212   # 0x480 every 49.5 ms
 
+#: No prefix on the ECU's own figures: the owner knows where they come from;
+#: what is VCDS's alone says so (his word, at the car, 19/12/2026).
 LABELS = {
     "en": {
         "stop": "**stop**", "left": "{m} min (of {t} min, {l} min left)",
@@ -60,21 +63,22 @@ LABELS = {
         "rpm": "engine speed", "speed": "speed", "mode": "mode",
         "driving": "driving (idle rows left out)", "ih": "IdleHealth / EWMA",
         "ih_v": "{v} / {e} (last {s} s of idle)",
-        "time": "time", "temps": "coolant / oil", "t014d": "014 total, detection",
+        "time": "time", "temps": "coolant / oil", "t014d": "VCDS 014 total, detection",
         "fuel": "fuel",
         "fuel_v": "{lh} l/h over the minute (now {now} l/h), mean {v} km/h",
-        "per100": ", {c} l/100 km", "load": "load", "maf": "air mass",
-        "throttle": "throttle", "spark": "spark advance",
-        "lambda": "lambda loop", "probe": "lambda probe",
-        "t014": "014 total (last row)", "d014": "014 detection",
-        "s014": "014 in the minute",
+        "per100": ", {c} l/100 km", "load": "VCDS load", "maf": "VCDS air mass",
+        "throttle": "VCDS throttle", "spark": "VCDS spark advance",
+        "lambda": "VCDS lambda loop", "probe": "VCDS lambda probe",
+        "t014": "VCDS 014 total (last row)", "d014": "VCDS 014 detection",
+        "s014": "VCDS 014 in the minute",
         "s014_v": "active in {a}/{n} rows; total non-zero in {z} rows, max {mx}",
-        "first014": "014 first non-zero", "first014_v": "{v} at {clock}",
+        "first014": "VCDS 014 first non-zero", "first014_v": "{v} at {clock}",
         "never": "not yet", "vcds": "VCDS", "norow": "no row yet",
-        "e_rough": "ECU roughness 1 / 2 / 3 / 4", "e_misf": "ECU misfires in the minute 1 / 2 / 3 / 4",
-        "e_ret": "ECU retard, largest (knocks) 1 / 2 / 3 / 4", "e_lam": "ECU lambda / front / rear",
-        "e_load": "ECU load",
-        "e_032": "ECU 032 idle / part", "e_caught": "ECU frame caught",
+        "e_rough": "roughness 1 / 2 / 3 / 4", "e_misf": "misfires in the minute 1 / 2 / 3 / 4",
+        "e_ret": "retard in the minute, largest (knocks) 1 / 2 / 3 / 4",
+        "e_drive": "retard since the start, largest (knocks) 1 / 2 / 3 / 4", "e_lam": "lambda / front / rear",
+        "e_load": "load",
+        "e_032": "032 idle / part", "e_caught": "frame caught",
         "band1": {True: "band1 learnt", False: "band1 not learnt", None: "band1 ?"},
     },
     "cs": {
@@ -83,21 +87,22 @@ LABELS = {
         "coolant": "chladicí kapalina", "rpm": "otáčky", "speed": "rychlost",
         "mode": "režim", "driving": "jízda (řádky volnoběhu vynechány)",
         "ih": "IdleHealth / EWMA", "ih_v": "{v} / {e} (posledních {s} s volnoběhu)",
-        "time": "čas", "temps": "voda / olej", "t014d": "014 celkem, detekce",
+        "time": "čas", "temps": "voda / olej", "t014d": "VCDS 014 celkem, detekce",
         "fuel": "spotřeba",
         "fuel_v": "{lh} l/h za minutu (teď {now} l/h), průměr {v} km/h",
-        "per100": ", {c} l/100 km", "load": "zátěž", "maf": "MAF",
-        "throttle": "škrticí klapka", "spark": "předstih",
-        "lambda": "lambda regulace", "probe": "lambda sonda",
-        "t014": "014 celkem (poslední řádek)", "d014": "014 detekce",
-        "s014": "014 za minutu",
+        "per100": ", {c} l/100 km", "load": "VCDS zátěž", "maf": "VCDS MAF",
+        "throttle": "VCDS škrticí klapka", "spark": "VCDS předstih",
+        "lambda": "VCDS lambda regulace", "probe": "VCDS lambda sonda",
+        "t014": "VCDS 014 celkem (poslední řádek)", "d014": "VCDS 014 detekce",
+        "s014": "VCDS 014 za minutu",
         "s014_v": "aktivováno v {a}/{n} řádcích; celkový nenulový v {z} řádcích, max {mx}",
-        "first014": "014 poprvé", "first014_v": "{v} v {clock}",
+        "first014": "VCDS 014 poprvé", "first014_v": "{v} v {clock}",
         "never": "zatím ne", "vcds": "VCDS", "norow": "zatím žádný řádek",
-        "e_rough": "ECU neklid 1 / 2 / 3 / 4", "e_misf": "ECU misfiry za minutu 1 / 2 / 3 / 4",
-        "e_ret": "ECU retard nejvíc (klepnutí) 1 / 2 / 3 / 4", "e_lam": "ECU lambda / přední / zadní",
-        "e_load": "ECU zátěž",
-        "e_032": "ECU 032 volnoběh / část. zátěž", "e_caught": "ECU rámec zachycen",
+        "e_rough": "neklid 1 / 2 / 3 / 4", "e_misf": "misfiry za minutu 1 / 2 / 3 / 4",
+        "e_ret": "retard za minutu, nejvíc (klepnutí) 1 / 2 / 3 / 4",
+        "e_drive": "retard za celou jízdu, nejvíc (klepnutí) 1 / 2 / 3 / 4", "e_lam": "lambda / přední / zadní",
+        "e_load": "zátěž",
+        "e_032": "032 volnoběh / část. zátěž", "e_caught": "rámec zachycen",
         "band1": {True: "band1 naučen", False: "band1 nenaučen", None: "band1 ?"},
     },
 }
@@ -249,6 +254,7 @@ def ecu_rows(frames, L, lang, window_s=60.0):
     if not rows_:
         return []
     t1 = rows_[-1].t
+    whole = ecuframe.retards(rows_)
     rows_ = [r for r in rows_ if r.t >= t1 - window_s]
     bursts = [b for b in bursts if b[0] >= t1 - window_s]
     f = ecuframe.figures(rows_, bursts)
@@ -261,8 +267,12 @@ def ecu_rows(frames, L, lang, window_s=60.0):
     band1 = bool(page0[-1].fields["band1"]) if page0 else None
     rough += " (%s)" % L["band1"][band1]
     misf = " / ".join(str(f["misf"][c]) for c in cyl)
-    ret = " / ".join("%s (%d)" % (num(lang, f"{f['retard'][c]:.1f}") if f["retard"][c] is not None
-                                  else "?", f["knocks"][c]) for c in cyl)
+
+    def knock(largest, knocks):
+        return "%s (%d)" % (num(lang, f"{largest:.1f}") if largest is not None else "?", knocks)
+    ret = " / ".join(knock(f["retard"][c], f["knocks"][c]) for c in cyl)
+    drive = " / ".join(knock(max((v for _, v in whole[c][0]), default=None), len(whole[c][1]))
+                       for c in cyl)
 
     def med(xs, d):
         return num(lang, f"{statistics.median(xs):.{d}f}").replace("-", "−") if xs else "?"
@@ -273,7 +283,7 @@ def ecu_rows(frames, L, lang, window_s=60.0):
     caps = [r.fields["cap"] for r in second if r.t >= t1 - window_s and r.fields.get("cap")]
     load = ecu_load(f["load"], statistics.median_low(caps) if caps else None)
     return [(L["e_rough"], rough), (L["e_misf"], misf), (L["e_load"], load),
-            (L["e_ret"], ret + " °KW"),
+            (L["e_ret"], ret + " °KW"), (L["e_drive"], drive + " °KW"),
             (L["e_lam"], "%s %% / %s V / %s V" % (med(f["lam"], 2), med(f["front"], 3),
                                                   med(f["rear"], 3))),
             (L["e_032"], "%s / %s %%" % (med(f["add"], 1), med(f["mul"], 1))),
@@ -328,7 +338,7 @@ def table(lw, fuel, vcds, s014, L, lang, stop_min, ecu=(), logged=True):
         if "lambda" in vcds or "probe" in vcds:
             rows.append((L["lambda"], "%s %% / %s V" % (num(lang, vcds.get("lambda", "?")).replace("-", "−"),
                                                          num(lang, vcds.get("probe", "?")))))
-    elif logged:
+    elif logged and vcds is None:    # {}: it logs groups with no row here
         rows.append((L["vcds"], L["norow"]))
     if not st:
         rows += r014()
