@@ -79,6 +79,9 @@ test/fixtures/    recordings from the car; README.md documents every one
 docs/engine-health/  the car's own engine
 docs/audit/       the independent auditor's, read-only to Claude (below)
 docs/proposals.md what could be done next, in one list (below)
+docs/artifacts/   specs of the owner's private artifacts made from this
+                  work (the ECU document, the presentation): each is
+                  built from its spec, and changed there first
 ```
 
 **`docs/proposals.md` is the one list of what could be done next**
