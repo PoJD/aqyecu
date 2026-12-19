@@ -67,7 +67,7 @@ the AI did** (two lines) → **what came of it** (one figure or photo).
 | date | prompt (as recorded, or the gist) | what followed | record |
 | --- | --- | --- | --- |
 | 8/2026 | *reconstructed*: a fuel-consumption display for the car's MFD, from the CAN bus | the converter: firmware, board, display file | canfuel's first commits |
-| 11/2026 | *reconstructed*: which cylinder is it, stroke by stroke? | every stroke named from the frames' timing; cylinder 3 | `open.md`, *Naming the cylinder* |
+| 11/2026 | *reconstructed*: which cylinder is it, stroke by stroke? | a stroke count that does not slip (engine speed integrated, the wheel's error out); cylinder 3 | `open.md`, *The count that does not slip* |
 | 11–12/2026 | "send me the table every minute" (asked again and again) | `minutetable.py`, the table on his phone at the car | `CLAUDE.md`, *Sessions at the car* |
 | 14/12 night | *reconstructed* (the owner's recollection, 19/12/2026; asked of **ChatGPT Astra**): "Can you think of any other way to help the idle? Isn't there some hack or workaround — that we try running richer today, or somehow hack the ECU and send just cylinder three more fuel?" | **ChatGPT Astra found the factory's per-cylinder fuel factor**; Claude read it again byte by byte, placed the mask's bits in firing order (the factory's `05` feeds 1 and 4) and built `fuel3` the same night; six images in two days | canfuel's `75e27cd`; `ecu/README.md` |
 | 15/12 | an independent auditor on every reading | eleven reviews, every finding answered on data | `docs/audit/`, `audit-responses.md` |
@@ -100,7 +100,7 @@ the names live in the deck and in the commits' trailers.
 
 ## Outline — about 30 minutes
 
-Times are speaking times; the notes carry them. 33 slides in the talk (19a added),
+Times are speaking times; the notes carry them. 35 slides in the talk (19a, 8a and 8b added),
 the appendix after the closing slide.
 
 ### Opening — 1.5 min
@@ -138,9 +138,32 @@ the appendix after the closing slide.
    the firmware's versions to 3.0.
 8. **The display** — the MFD's pages with the converter's rows; a
    photograph of page 7 after a drive.
-9. **The idle as a number** — IdleHealth, and every stroke named to its
-   cylinder from the frames' timing (`cylinders-share.svg`): cylinder 3
-   gives 8–12 % less, and swells to 20–27 %.
+8a. **Out of the factory, the ECU says nothing by cylinder**
+   (*the owner*, 19/12/2026) — three cards: the bus (no byte names the
+   cylinder, no figure for the idle's roughness, one speed a stroke
+   unlabelled); VCDS (014 a total, 015/016 by cylinder not answered by
+   this ECU, 202 and 020 by cylinder but a few readings a second, 020's
+   label in the wrong order); inside the ECU (it works out each
+   cylinder's roughness and counts each one's misfires, and shows none
+   of it). Then **the principle**: what the car does not say, derived
+   from what it does, each way kept until a better one agrees with it.
+8b. **Which cylinder? Six answers, each checked by the next**
+   (*the owner*, 19/12/2026) — a dated table, from `open.md`, *Naming
+   the cylinder* and *The count that does not slip*: the injector cuts
+   (10/10–9/11, standing idle); the strongest slot taken for 2 (the
+   owner's rule, warm idle only, true through `75`); the count that does
+   not slip, engine speed integrated into crank angle and carried
+   through a whole drive (12/11, Fable 5.2); VCDS 202 binding the names
+   (17/12); the camshaft's mark, 20.1 ms against 19.2 after cylinder 4's
+   stroke (17/12, at the owner's question; right in all 297 named runs);
+   the ECU's own counter in 0x6B0, 99 % (19/12). Closing line: the mark
+   agreed with every one, and replaced them on 18/12.
+9. **Roughness: ours first, the ECU's later** (*the owner*, 19/12/2026:
+   the same story as the names) — 11/9 the dips are the misfires;
+   21/9 IdleHealth, on the display from 24/9; 12/11 by cylinder from the
+   crank's speed (`cylinders-share.svg`: cylinder 3 gave 8–12 % less,
+   swelling to 20–27 %); 17/12 VCDS 202 agrees, 2 the calmest; 19/12
+   0x6B0 sends 202 every 10 ms.
 
 ### 3 · The debugging loop — 5 min
 10. **A session at the car** — the laptop runs the capture, VCDS by
@@ -211,7 +234,8 @@ before the talk); `wot3` is one step of its history.
     real logs never edited; a number printed by a command is generated,
     never typed; a prediction before each change; one repository as the
     lab notebook and `CLAUDE.md` as the team's memory; the human writes
-    nothing to the car without his word.
+    nothing to the car without his word; and, spanning two tiles, the
+    principle of 8a — what the car does not say, we derive.
 
 ### 7 · A side quest: the headliner — 1.5 min
 30. **The headliner** — a generated scene (five passes to the approved
@@ -298,3 +322,10 @@ before the talk); `wot3` is one step of its history.
   clean); appendix B on three slides.
 - 19/12/2026 — the owner: the making of the black cable, with a photo;
   slide 19a, three photographs of 11/12, 33 slides in the talk.
+- 19/12/2026 — the owner: how the cylinders were named, told as a story
+  (the cuts, the strongest slot at idle, the count through a whole
+  drive, 202, the camshaft's mark) with a slide on what the factory ECU
+  does not say, the same for the roughness, and the principle stated:
+  slides 8a and 8b, slide 9 rewritten, a tile on slide 29; the prompt
+  card of 11/2026 corrected (the frames' timing named the cylinders
+  from 17/12, not 12/11); 35 slides in the talk.
