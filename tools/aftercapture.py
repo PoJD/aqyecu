@@ -26,7 +26,9 @@ does not print itself. The steps, in CLAUDE.md's order:
                on a capture with the ECU's second frame 0x6B1 (a recipe
                ending in -tel3) `ecuframe.py --faults` as well: the
                memory record by record through the capture, each with
-               the ECU's own running time at its filings
+               the ECU's own running time at its filings, and every
+               reading VCDS saved beside the session's logs held to
+               the fault page at its time (`--vcds`)
                (with VCDS_LABELS set to the reader's own copy of
                VCDS's label, `ecuframe.py` shows its words beside each
                field in the steps below; `vcdslabels.py`)
@@ -194,8 +196,12 @@ def step_faults(path, a, out):
             body = " / ".join(x.strip() for x in fh if x.strip())
         print(f"  {os.path.basename(f)}: {body}", file=out)
     if has_frame(path, ECU_FRAME2):
-        run("the fault memory by the ECU's second frame, through the capture",
-            [tool("ecuframe.py"), "--faults", path], out)
+        # every reading VCDS saved held to the fault page at its time
+        held = [log for log in logs if "-faults-" not in log]
+        run("the fault memory by the ECU's second frame, through the capture"
+            + (", and VCDS's readings against it" if held else ""),
+            [tool("ecuframe.py"), "--faults", path]
+            + (["--vcds"] + held if held else []), out)
 
 
 def step_lamp(path, a, out):

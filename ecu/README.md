@@ -2713,7 +2713,9 @@ written to the car.
   held), `--dump --second` prints the frames, and **`--faults` the
   fault memory**: every record as `fault_text()` words it with VCDS's
   five-digit number, taken when two frames running agree, and every
-  change with its second; **what the ECU stored with each record** —
+  change with its second; **with `--vcds`, every reading of the fault
+  memory VCDS saved beside the session's logs held to the page at its
+  time**, exit 1 unless each agrees; **what the ECU stored with each record** —
   its first filing and its last by the ECU's own running time and how
   long before the capture's end that was, the two cells of each
   (named and scaled with `--image ORIGINAL`, the owner's original in

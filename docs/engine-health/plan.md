@@ -60,7 +60,9 @@ word — steps 4 and 5.
    codes and runs 098 by hand, the ignition off and on, as after
    every write.
 3. **The capture started, then the ignition on for half a minute with
-   the engine stopped, then the start**, VCDS **003 alone**. **With
+   the engine stopped, then the start**, VCDS **003 alone** — its
+   fault reading before the log is the memory after the write, read
+   both ways. **With
    the ignition on the ECU's two frames come** (the ECU's own rows in
    the minute table): **none — the ignition off and on once; still
    none, `…-wot4-tel2` written back before the engine is started.**
@@ -79,8 +81,12 @@ word — steps 4 and 5.
    connector back on when the session says so, after a minute at the
    latest**, the engine still running, and he says that too. Then the
    session ends the 003 log (`<out>.stop`): **VCDS reads the fault
-   memory — the reading the page is held to** — and closes; the codes
-   to him. **No record on the page within the minute: the connector
+   memory** and closes; the codes to him. **The faults both ways, as
+   the new fields are** (*the owner*, 19/12): `python
+   tools/ecuframe.py CAPTURE --faults --vcds LOG` holds both readings
+   of that log to the fault page at their time — the empty memory
+   before the cut, the record after it — and the session says its
+   lines, *agrees* or *DIFFERS*. **No record on the page within the minute: the connector
    back on all the same**; VCDS's reading says whether the ECU filed
    one, and step 5 follows either way.
 5. **The fault cleared over CAN — only on his word there.** He
@@ -99,7 +105,9 @@ word — steps 4 and 5.
    back**, nothing else tried.
 6. **The ignition off, a new capture and the 003 log started anew,
    the ignition on, the start** — the log's fault reading before it
-   is **VCDS's word on the clearing**. **The drive** to oil 90 °C,
+   is **VCDS's word on the clearing**, held to the page by the same
+   command once the log is a minute old, its line said to him on the
+   way: no waiting for it. **The drive** to oil 90 °C,
    003 alone throughout; then **full
    throttle held in 5th through 4,800–5,300 rpm, as on `91`, where it
    is safe — two to four holds, about 90 s on that stretch in all,
@@ -113,7 +121,8 @@ word — steps 4 and 5.
    minutes each: **`055 004 056`**, then **`026 037 030`**, then
    **`070 041 100`**.
 8. **"konec"**: the fault memory by VCDS, VCDS closed, the capture
-   stopped. **Three captures** — the start with the cut, the
+   stopped — VCDS first, so that its last reading lies in the capture
+   and is held to the page as well. **Three captures** — the start with the cut, the
    clearing's few seconds, the drive — each with its raw upload and
    its fixture at the next free number, in that order, filtered with
    **0x6B0 and 0x6B1** kept (`grep -E
@@ -517,8 +526,14 @@ standing as far as it reaches. **The frames**, by
   055, 004 and 056; 026, 037.3 and 030; 070, 041 and 100 — but
   070.4's text and 100.3, which the tool does not hold (`--dump
   --second` beside the log, by hand);
-- **the fault page what VCDS's reading says at both ends**
-  (`ecuframe.py --faults`: every record with the second it appeared
+- **the fault page what VCDS's reading says, every time VCDS reads**
+  (*the owner*, 19/12 evening: the faults both ways, before and after,
+  as the new fields are — `ecuframe.py --faults --vcds` holds every
+  reading `vcds_log.py` saves to the page at its time, *agrees* on
+  each: after the write, with the cut's record, after the clearing,
+  around each of the standing's sets and at "konec"; before the write
+  VCDS alone, the image in the ECU has no fault page; `--faults`
+  itself: every record with the second it appeared
   or changed, and VCDS's five-digit number beside the P-code): no
   record with an empty memory — and on that page the count of
   clearings run over CAN since the ignition came on, 0 through the
@@ -947,7 +962,8 @@ ranking is.
   purpose after the first start — injector 4's connector off: 17648
   on the fault page and in VCDS's reading alike — and its clearing
   over CAN, on his word: "cleared", the page empty, its count 0 → 1,
-  VCDS's next reading empty** (`ecuframe.py --faults`, `ecuclear.py`;
+  VCDS's next reading empty, every reading of VCDS's *agrees* with
+  the page** (`ecuframe.py --faults --vcds`, `ecuclear.py`;
   *A stored code to read the page on*, *The clearing over CAN*,
   above).
 - **Step 3, repair A — the soak of 3's and 4's chambers and inlet

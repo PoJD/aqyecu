@@ -973,6 +973,125 @@ class FaultMemory(unittest.TestCase):
         out = io.StringIO()
         self.assertFalse(ecuframe.report_faults("x_z1.txt", [], out))
 
+    INJECTOR = (0x1240, 0x01, 0, 1)
+
+    def readings(self, folder, name, clock="10:00:00", sep="-", **files):
+        """A log `name` whose header says `clock`, and beside it a fault
+        reading for each of `files` (before=..., after=...): (its clock,
+        its lines after the header). The log's path."""
+        log = os.path.join(folder, name)
+        with open(log, "w", encoding="cp1250", newline="") as f:
+            f.write(f"Sobota,19,Prosinec,2026,{clock}:64014-VCID:0,VCDS\r\n")
+        for when, (at, lines) in files.items():
+            unit = "17" if when.endswith("17") else "01"
+            when = when.replace("17", "")
+            with open(f"{log[:-4]}{sep}faults-{when}.txt", "w", encoding="utf-8") as f:
+                f.write(f"2026-12-19 {at}  unit {unit}, fault memory {when} "
+                        f"(read by vcds_log.py)\n" + "\n".join(lines) + "\n")
+        return log
+
+    #: the memory empty for 20 s, then injector 4's record to 100 s
+    CUT = [None] * 250 + [(1, 0) + INJECTOR] * 1000
+    NONE = ["Nenalezena žádná chyba."]
+    OPEN = ["1 nalezena chyba:", "17648 - vstrikovaci ventil valec 4 (N34) ",
+            "            P1240 - 35-10 - preruseni - Sporadická"]
+
+    def test_the_memories_the_page_showed_in_a_stretch(self):
+        second = fault_rows(self.CUT)
+        self.assertEqual(ecuframe.memories_between(second, 2.0, 10.0), [(0, ())])
+        self.assertEqual(ecuframe.memories_between(second, 15.0, 30.0),
+                         [(0, ()), (1, ()), (1, (0x1240,))])
+        self.assertEqual(ecuframe.memories_between(second, 50.0, 60.0),
+                         [(1, (0x1240,))])
+        self.assertIsNone(ecuframe.memories_between(second, 101.0, 140.0))
+        self.assertIsNone(ecuframe.memories_between(second, -60.0, -1.0))
+        self.assertIsNone(ecuframe.memories_between([], 0.0, 10.0))
+        # one page alone is not a memory read twice
+        self.assertEqual(ecuframe.memories_between(fault_rows([None]), 0.0, 10.0), [])
+
+    def test_vcds_readings_are_held_to_the_page_at_their_time(self):
+        second = fault_rows(self.CUT)
+        with tempfile.TemporaryDirectory() as d:
+            # the log's time 0 is 5 s of the capture: before at 3 s, after at 65 s
+            log = self.readings(d, "vcds-t-003.csv",
+                                before=("09:59:58", self.NONE),
+                                after=("10:01:00", self.OPEN))
+            sets = [(log, {}, 5.0, "given")]
+            held = ecuframe.faults_against_vcds(second, sets)
+            self.assertEqual([(h.reading.when, round(h.t), h.vcds, h.page, h.agrees)
+                              for h in held],
+                             [("before", 3, [], (0, ()), True),
+                              ("after", 65, [17648], (1, (0x1240,)), True)])
+            out = io.StringIO()
+            self.assertTrue(ecuframe.report_faults_vcds(second, sets, out))
+            text = out.getvalue()
+            self.assertIn("vcds-t-003-faults-before.txt  at 3 s: VCDS no code -- "
+                          "the page empty -- agrees", text)
+            self.assertIn("vcds-t-003-faults-after.txt  at 65 s: VCDS 17648 -- "
+                          "the page P1240 (17648) -- agrees", text)
+            self.assertIn("every reading held agrees (2)", text)
+            # VCDS read while the ECU filed it: either side of the filing agrees
+            for at, lines in (("10:00:20", self.NONE), ("10:00:10", self.OPEN)):
+                near = self.readings(d, "vcds-n-003.csv", after=(at, lines))
+                self.assertEqual([h.agrees for h in ecuframe.faults_against_vcds(
+                    second, [(near, {}, 5.0, "given")])], [True], at)
+            # another unit's memory is not the engine's
+            other = self.readings(d, "vcds-o-003.csv", after17=("10:01:00", self.NONE))
+            self.assertEqual(ecuframe.faults_against_vcds(
+                second, [(other, {}, 5.0, "given")]), [])
+            # as vcds_log.py names them on the laptop
+            lap = self.readings(d, "name 3 26-12-19.CSV", sep=" ",
+                                after=("10:01:00", self.OPEN))
+            self.assertEqual([h.agrees for h in ecuframe.faults_against_vcds(
+                second, [(lap, {}, 5.0, "given")])], [True])
+
+    def test_a_reading_the_page_does_not_bear_out(self):
+        second = fault_rows(self.CUT)
+        two = self.OPEN + ["16684 - zjisteno vynechavani zapalovani ",
+                           "            P0300 - 35-00 - "]
+        with tempfile.TemporaryDirectory() as d:
+            for lines, at, page in ((two, "10:01:00", "the page P1240 (17648)"),
+                                    (self.NONE, "10:01:00", "the page P1240 (17648)"),
+                                    (self.OPEN, "09:59:58", "the page empty")):
+                log = self.readings(d, "vcds-w-003.csv", after=(at, lines))
+                out = io.StringIO()
+                self.assertFalse(ecuframe.report_faults_vcds(
+                    second, [(log, {}, 5.0, "given")], out))
+                self.assertIn(f"-- {page} -- DIFFERS", out.getvalue())
+                self.assertIn("1 of 1 DIFFER", out.getvalue())
+            # nothing to hold: after the capture's end, a log not set, no reading
+            late = self.readings(d, "vcds-l-003.csv", after=("10:10:00", self.OPEN))
+            for sets, why in (([(late, {}, 5.0, "given")],
+                               "not held: the capture holds no fault page then"),
+                              ([(late, {}, None, "nothing")],
+                               "not held: its log is not set on the capture"),
+                              ([(os.path.join(d, "none.csv"), {}, 5.0, "given")],
+                               "no fault reading saved beside these logs")):
+                out = io.StringIO()
+                self.assertFalse(ecuframe.report_faults_vcds(second, sets, out))
+                self.assertIn(why, out.getvalue())
+
+    def test_main_holds_the_readings_to_the_page(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "tel3_z1.txt")
+            with open(path, "w") as fh:
+                for f in capture2(3000):         # 30 s, P0327 stored throughout
+                    fh.write(f"t{f.can_id:03X}8{f.data.hex().upper()}"
+                             f"{f.ts_ms & 0xFFFF:04X}\n")
+            knock = ["1 nalezena chyba:", "16711 - snimac klepani 1 (G61) "]
+            for lines, code in ((knock, 0), (self.NONE, 1)):
+                log = vcds_log(os.path.join(d, "vcds-m-202.csv"), ("202",), 2.0, 20,
+                               clock="10:00:00")
+                with open(log[:-4] + "-faults-after.txt", "w", encoding="utf-8") as f:
+                    f.write("2026-12-19 10:00:21  unit 01, fault memory after\n"
+                            + "\n".join(lines) + "\n")
+                out = io.StringIO()
+                with contextlib.redirect_stdout(out):
+                    self.assertEqual(ecuframe.main(
+                        ["--faults", path, "--vcds", log, "--offset", "2"]), code)
+                self.assertIn("-- the page P0327 (16711) -- "
+                              + ("DIFFERS" if code else "agrees"), out.getvalue())
+
     def test_a_code_is_worded_as_vcds_did_on_this_car(self):
         with tempfile.TemporaryDirectory() as folder:
             for name, lines in (

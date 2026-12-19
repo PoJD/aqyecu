@@ -181,6 +181,19 @@ prints every step of that count with its second (`clear_log()`), so a
 clearing of an empty memory shows too; nothing is printed while the
 count stood at nought.
 
+**Held to VCDS's readings** (`--faults --vcds LOG...`, the owner
+19/12/2026: the faults both ways, as the new fields are). `vcds_log.py`
+reads the engine's fault memory before and after every log and saves
+each reading beside it; with the session's logs given, every such
+reading is set on the capture by its log (the two files' clocks) and
+held to what the fault page showed then -- from 45 s before the file
+was written, for VCDS reads first, to 10 s after: **it agrees when a
+memory the page showed in that time is the one VCDS names**, the same
+number of records, the same codes by VCDS's five-digit numbers. Exit 1
+unless one reading at least was held and every one held agrees
+(`faults_against_vcds()`); `aftercapture.py` runs it with the session's
+logs.
+
 **VCDS's own words.** A code's text is taken from the fault readings
 VCDS saved off this car (`test/fixtures/vcds`, `vcds_texts()`); a
 code it never read there has none. **`--labels FILE`** (else the
@@ -201,7 +214,7 @@ the P-code, the record's states and what its filings stored alone).
     python tools/ecuframe.py --dump [--second] FILE [--page N] [--from S] [--to S]
                                                  the frames themselves, decoded
                                                  (--second: 0x6B1's)
-    python tools/ecuframe.py --faults [--image ORIGINAL] FILE...
+    python tools/ecuframe.py --faults [--image ORIGINAL] [--vcds LOG...] FILE...
                                                  the fault memory by 0x6B1's fault
                                                  page: every record, every change,
                                                  each record's filings by the ECU's
@@ -1603,6 +1616,165 @@ def fault_memory(second):
     return count, held
 
 
+#: A reading VCDS saved is held to what the fault page showed from this
+#: many seconds before its file's clock -- VCDS reads the memory, then
+#: `vcds_log.py` writes the file -- to this many after it (how closely a
+#: log is set on the capture).
+READING_WINDOW = (-45.0, 10.0)
+
+Reading = collections.namedtuple("Reading", "path clock when unit codes")
+#: `t` the reading's time in the capture, `vcds` its five-digit numbers,
+#: `page` the codes of the records the page showed (the ECU's, BCD) or
+#: None, `agrees` True, False or None for one that could not be held,
+#: `why` then.
+Held = collections.namedtuple("Held", "reading t vcds page agrees why")
+
+
+def read_reading(path):
+    """A fault reading `vcds_log.py` saved: Reading(path, its clock in
+    seconds since midnight, "before" or "after", the unit, VCDS's
+    five-digit numbers in its order); None for a file that is not one."""
+    with open(path, encoding="utf-8", errors="replace") as f:
+        lines = f.read().splitlines()
+    m = re.match(r"\d{4}-\d\d-\d\d (\d\d):(\d\d):(\d\d)\s+unit (\w+), "
+                 r"fault memory (\w+)", lines[0] if lines else "")
+    if not m:
+        return None
+    h, mi, sec = (int(x) for x in m.group(1, 2, 3))
+    found = (re.match(r"(\d{5}) - ", line) for line in lines[1:])
+    return Reading(path, h * 3600 + mi * 60 + sec, m.group(5), m.group(4),
+                   [int(x.group(1)) for x in found if x])
+
+
+def readings_of(log):
+    """The fault readings saved beside a VCDS log, before first: by the
+    repository's names (`<log>-faults-before.txt`) and by `vcds_log.py`'s
+    own on the laptop (`<log> faults-before.txt`)."""
+    stem = os.path.splitext(log)[0]
+    out = []
+    for when in ("before", "after"):
+        for sep in "- ":
+            path = f"{stem}{sep}faults-{when}.txt"
+            if os.path.exists(path):
+                reading = read_reading(path)
+                if reading is not None:
+                    out.append(reading)
+                break
+    return out
+
+
+def memories_between(second, t0, t1):
+    """Every memory the fault page showed from t0 to t1, in order: [(the
+    number of records, the codes of those read twice, sorted)] -- the one
+    standing at t0, then each change up to t1. None when the capture
+    holds no fault page in that time, [] when none had been read twice
+    the same by t1."""
+    pages = [r.t for r in second if r.page == 5]
+    if not pages or t1 < pages[0] or t0 > pages[-1]:
+        return None
+    count, held, out = None, {}, []
+
+    def now():
+        return count, tuple(sorted(v.code for v in held.values()))
+
+    for c in sorted(fault_log(second), key=lambda c: c.t):
+        if c.t > t1:
+            break
+        if c.t > t0 and count is not None and not out:
+            out.append(now())            # what stood at t0
+        if c.index is None:
+            count = c.records
+            held = {i: v for i, v in held.items() if i < count}
+        else:
+            held[c.index] = c.record
+        if c.t > t0:
+            out.append(now())
+    if not out and count is not None:
+        out.append(now())
+    return [m for k, m in enumerate(out) if not k or m != out[k - 1]]
+
+
+def _same_memory(memory, numbers):
+    """The page's memory is the one VCDS read: every record read, as many
+    as VCDS names, each code VCDS's number."""
+    count, codes = memory
+    return (count == len(codes) == len(numbers)
+            and sorted(vag_number(c) or 0 for c in codes) == sorted(numbers))
+
+
+def faults_against_vcds(second, sets):
+    """Every reading of the engine's fault memory VCDS saved beside the
+    session's logs, held to the fault page: [Held]. `sets`: `set_logs()`'s
+    -- a reading's place in the capture is its log's, by the two files'
+    clocks. **It agrees when some memory the page showed in
+    `READING_WINDOW` around it is the one VCDS names**: the same number
+    of records, the same codes by VCDS's numbers."""
+    import weakcontext
+    out = []
+    for path, _, offset, _ in sets:
+        for reading in readings_of(path):
+            if reading.unit != "01":
+                continue
+            if offset is None:
+                out.append(Held(reading, None, reading.codes, None, None,
+                                "its log is not set on the capture"))
+                continue
+            try:
+                start = weakcontext.header_clock(path)
+            except (OSError, SystemExit):
+                out.append(Held(reading, None, reading.codes, None, None,
+                                "its log has no clock in its header"))
+                continue
+            t = offset + ((reading.clock - start + 43200) % 86400 - 43200)
+            memories = memories_between(second, t + READING_WINDOW[0],
+                                        t + READING_WINDOW[1])
+            if not memories:
+                out.append(Held(reading, t, reading.codes, None, None,
+                                "the capture holds no fault page then"
+                                if memories is None else
+                                "no fault page read twice the same by then"))
+                continue
+            same = [m for m in memories if _same_memory(m, reading.codes)]
+            shown = same[0] if same else memories[-1]
+            out.append(Held(reading, t, reading.codes, shown, bool(same), None))
+    return out
+
+
+def report_faults_vcds(second, sets, out=sys.stdout):
+    """Prints every saved reading of VCDS's beside what the fault page
+    showed then; True when one at least was held and every one held
+    agrees."""
+    held = faults_against_vcds(second, sets)
+    print(f"  the fault page against VCDS's readings of the session (a "
+          f"reading is held to what the page showed from "
+          f"{-READING_WINDOW[0]:.0f} s before its file was written to "
+          f"{READING_WINDOW[1]:.0f} s after):", file=out)
+    if not held:
+        print("    no fault reading saved beside these logs", file=out)
+        return False
+    for h in held:
+        name = os.path.basename(h.reading.path)
+        vcds = ("VCDS " + ", ".join(str(n) for n in sorted(h.vcds))
+                if h.vcds else "VCDS no code")
+        if h.agrees is None:
+            print(f"    {name}: {vcds} -- not held: {h.why}", file=out)
+            continue
+        count, codes = h.page
+        page = ("the page empty" if not count else "the page " + ", ".join(
+            f"P{c:04X} ({vag_number(c) or 'no number of VCDS'})" for c in codes)
+            + (f" and {count - len(codes)} not read twice"
+               if len(codes) < count else ""))
+        print(f"    {name}  at {h.t:.0f} s: {vcds} -- {page} -- "
+              + ("agrees" if h.agrees else "DIFFERS"), file=out)
+    compared = [h for h in held if h.agrees is not None]
+    wrong = sum(1 for h in compared if not h.agrees)
+    print("    " + ("no reading of VCDS's could be held to the page"
+                    if not compared else
+                    f"every reading held agrees ({len(compared)})" if not wrong
+                    else f"{wrong} of {len(compared)} DIFFER"), file=out)
+    return bool(compared) and not wrong
+
+
 def fault_history(second):
     """What the fault page's two other parts showed of each record at the
     end: {index: History}. A part is taken when two showings running
@@ -2063,7 +2235,11 @@ def main(argv=None):
                     help="--dump: to this second")
     ap.add_argument("--vcds", nargs="+", metavar="LOG", default=[],
                     help="VCDS logs beside the capture (one FILE): the frame "
-                         "against their fields; exit 1 unless every one agrees")
+                         "against their fields; exit 1 unless every one agrees. "
+                         "With --faults: the fault readings saved beside the "
+                         "logs (faults-before, faults-after) against the fault "
+                         "page at the time of each; exit 1 unless every one "
+                         "held agrees")
     ap.add_argument("--offset", nargs="+", type=float, metavar="S", default=[],
                     help="--vcds: seconds to add to each LOG's time for the "
                          "capture's, in their order; else each is set by its "
@@ -2089,11 +2265,17 @@ def main(argv=None):
         if a.image:
             with open(a.image, "rb") as f:
                 image = f.read()
+        if a.vcds and len(a.files) != 1:
+            ap.error("--vcds reads one capture")
         good = True
         for path in a.files:
-            _, bursts, second = read_both(path)
+            rows, bursts, second = read_both(path)
             good &= report_faults(os.path.basename(path), second,
                                   out=sys.stdout, bursts=bursts, image=image)
+            if a.vcds and good:
+                good &= report_faults_vcds(
+                    second, set_logs(rows, bursts, a.vcds, a.offset, second),
+                    out=sys.stdout)
         return 0 if good else 1
     if a.knocks:
         good = True
