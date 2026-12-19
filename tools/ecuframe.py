@@ -173,6 +173,14 @@ prints each as hours of the ECU's running and how long before the
 capture's end; `--image ORIGINAL` (the ECU's original image, never in
 the repository) names and scales the two cells, raw without it.
 
+**A clearing over CAN.** The same image clears the fault memory on a
+frame from the bus (`tools/ecuclear.py` sends it; ecu/README.md, *The
+fault memory cleared over CAN*), and the fault page with no record
+carries how often that has run since the ignition came on. `--faults`
+prints every step of that count with its second (`clear_log()`), so a
+clearing of an empty memory shows too; nothing is printed while the
+count stood at nought.
+
 **VCDS's own words.** A code's text is taken from the fault readings
 VCDS saved off this car (`test/fixtures/vcds`, `vcds_texts()`); a
 code it never read there has none. **`--labels FILE`** (else the
@@ -1410,6 +1418,8 @@ def paired(rows, second):
 
 Record = collections.namedtuple("Record", "code state obd count")
 Change = collections.namedtuple("Change", "t records index record since")
+#: A step of the count the empty fault page carries (`clear_log()`).
+Cleared = collections.namedtuple("Cleared", "t count since")
 #: What the ECU stored at a filing: its entry's two cells, raw, and its
 #: own running time in counts of six minutes.
 Filing = collections.namedtuple("Filing", "a b time")
@@ -1525,6 +1535,58 @@ def fault_log(second):
         else:
             seen[i] = (record, r.t, shown.get(i))
         shown[i] = r.t
+    return out
+
+
+def clear_log(second):
+    """Every step of the count the fault page carries while the memory is
+    empty -- how often the ECU's own clearing has run on a frame from the
+    bus since its CAN was set up, at the ignition's coming on (`m59tel.py`,
+    `CLEARED`; ecu/README.md, *The fault memory cleared over CAN*):
+    [Cleared(t, count, since)]. Taken on the second empty page running
+    that says the same; `t` is the first that showed it, `since` the fault
+    page before that one -- None for the count the capture found. A page
+    with a record carries no count and says nothing here."""
+    out = []
+    count = seen = t_seen = since_seen = last = None
+    for r in second:
+        if r.page != 5:
+            continue
+        c = r.fields.get("cleared")
+        if c is not None:
+            if c != seen:
+                seen, t_seen, since_seen = c, r.t, last
+            elif c != count:
+                out.append(Cleared(t_seen, c, None if count is None else since_seen))
+                count = c
+        last = r.t
+    return out
+
+
+def clear_lines(second):
+    """`report_faults()`'s lines for `clear_log()`: none while the count
+    stood at nought throughout."""
+    log = clear_log(second)
+    if not any(c.count for c in log):
+        return []
+    out = ["  cleared over CAN -- the count the empty page carries, how often "
+           f"the ECU's own clearing ran on 0x{m59tel.CLEAR_ID:03X} since the "
+           "ignition came on:"]
+    before = None
+    for c in log:
+        if before is None:
+            what = f"{c.count}  -- as the capture found it"
+        elif c.count == (before + 1) & 0xFF:
+            what = (f"{before} -> {c.count}  -- a clearing ran to its end, in the "
+                    f"{c.t - c.since:.2f} s since {c.since:.2f} s")
+        elif c.count < before:
+            what = (f"{before} -> {c.count}  -- the ECU set its CAN up again "
+                    "(the ignition off and on)")
+        else:
+            what = (f"{before} -> {c.count}  -- {c.count - before} clearings, in "
+                    f"the {c.t - c.since:.2f} s since {c.since:.2f} s")
+        out.append(f"  {c.t:10.2f} s  {what}")
+        before = c.count
     return out
 
 
@@ -1667,6 +1729,8 @@ def report_faults(name, second, out=sys.stdout, bursts=(), image=None):
                                       if len(held) < count else ""), file=out)
     else:
         print("  at the end: empty", file=out)
+    for line in clear_lines(second):
+        print(line, file=out)
     codes = [c.record.code for c in log if c.record is not None]
     if codes:
         print("  as VCDS worded the code when it read it off this car (the "

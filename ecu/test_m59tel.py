@@ -72,15 +72,22 @@ class Bytes(unittest.TestCase):
         self.assertEqual(t.PASS_PATCH2, m59img.TELEMETRY3_PASS_AT)
         self.assertEqual(t.second_jumps(), m59img.TELEMETRY3_JUMPS)
         # one code in two banks: all but the last jump's two bytes
-        self.assertEqual(len(code), 792)
+        self.assertEqual(len(code), 797)
         self.assertEqual(code[:-2], twin[:-2])
         self.assertNotEqual(code[-2:], twin[-2:])
-        # `...-tel3` is `...-tel2`, those two jumps turned and the two
+        # bank 5's goes on to the clearing's code, right behind it
+        self.assertEqual(code[-3:], bytes.fromhex("E70000"))
+        clear = t.build_clear()[1]
+        self.assertEqual(clear, m59img.TELEMETRY3_CLEAR_PATCH)
+        self.assertEqual(t.CLEAR_PATCH, m59img.TELEMETRY3_CLEAR_AT)
+        self.assertEqual(t.CLEAR_PATCH, t.PATCH2 + len(code))
+        self.assertEqual(len(clear), 208)
+        # `...-tel3` is `...-tel2`, those two jumps turned and the three
         # blocks in what was erased flash
         three, two = m59img.TELEMETRY3_CODE, m59img.TELEMETRY2_CODE
         moved = sorted(at for at in two if three[at] != two[at])
         self.assertEqual(moved, [0x17A91, 0x17A92, 0x1BC06, 0x1BC07])
-        self.assertEqual(len(three), len(two) + 2 * 792)
+        self.assertEqual(len(three), len(two) + 2 * 797 + 208)
         self.assertTrue(all(old == 0xFF for at, (old, _) in three.items()
                             if at not in two))
 
@@ -89,13 +96,14 @@ class Bytes(unittest.TestCase):
         for first, n, at in ((t.PATCH, 404, t.PATCH2), (t.PASS_PATCH, 376, t.PASS_PATCH2)):
             self.assertGreaterEqual(at, first + n)
             self.assertEqual(img[first + n:at], b"\xff" * (at - first - n))
-            self.assertEqual(img[at + 792:at + 803], b"\xff" * 11)
-            self.assertLess(at + 792, (at | 0x3FFF) + 1)       # inside its bank
+            end = at + 797 + (208 if at == t.PATCH2 else 0)    # bank 5: the clearing's too
+            self.assertEqual(img[end:end + 11], b"\xff" * 11)
+            self.assertLess(end, (at | 0x3FFF) + 1)            # inside its bank
         # the first parts as they are but for the jump
         plain = t.place(running=True)
         self.assertEqual([a for a in range(len(img)) if img[a] != plain[a]
-                          and not t.PATCH2 <= a < t.PATCH2 + 792
-                          and not t.PASS_PATCH2 <= a < t.PASS_PATCH2 + 792],
+                          and not t.PATCH2 <= a < t.CLEAR_PATCH + 208
+                          and not t.PASS_PATCH2 <= a < t.PASS_PATCH2 + 797],
                          [0x17A91, 0x17A92, 0x1BC06, 0x1BC07])
         self.assertEqual(m96dis.decode(img, 0x17A90).text, "LJMP 17AB0")
         self.assertEqual(m96dis.decode(img, 0x1BC05).text, "LJMP 1BC10")
@@ -103,7 +111,13 @@ class Bytes(unittest.TestCase):
         a, code = t.build2()
         last = m96dis.disasm(img, t.PATCH2, t.PATCH2 + len(code))
         self.assertEqual([i.text for i in last if i.text.startswith(("LJMP", "RET", "LCALL"))],
-                         ["LJMP 068E1"])
+                         ["LJMP 17DCD"])
+        # ... on to the clearing's, whose ways out are the wait's own call
+        # and, between them, the four the ECU's clearing calls
+        last = m96dis.disasm(img, t.CLEAR_PATCH, t.CLEAR_PATCH + 208)
+        self.assertEqual([i.text for i in last if i.text.startswith(("LJMP", "RET", "LCALL"))],
+                         ["LJMP 068E1", "LCALL 032EF", "LCALL 02FF4", "LCALL 03880",
+                          "LCALL 06B0B", "LJMP 068E1"])
         last = m96dis.disasm(img, t.PASS_PATCH2, t.PASS_PATCH2 + len(code))
         self.assertEqual([i.text for i in last if i.text.startswith(("LJMP", "RET", "LCALL"))],
                          ["LJMP 1BA9E"])
@@ -114,7 +128,8 @@ class Bytes(unittest.TestCase):
             text = f.read()
         line = re.compile(r"^([0-9A-F]{5}) ([0-9A-F]{4})  "
                           r"((?:[0-9A-F]{2} )*[0-9A-F]{2})\s{2,}", re.M)
-        at, code = t.PATCH2, m59img.TELEMETRY3_PATCH
+        # the second frame's code and the clearing's behind it, two listings
+        at, code = t.PATCH2, m59img.TELEMETRY3_PATCH + m59img.TELEMETRY3_CLEAR_PATCH
         listed = bytearray()
         for m in line.finditer(text):
             off = int(m.group(1), 16)
@@ -339,8 +354,7 @@ class Second(unittest.TestCase):
                     rear_term=-3),
             3: dict(knock_s0=2, knock_s1=2, knock_s2=0x27, knock_s3=0xFF,
                     loop_front=5, loop_rear=2, run_lo=0x3C),
-            5: dict(faults=0, fault_i=255, fault_part=0, fault_code=0,
-                    fault_state=0, fault_obd=0, fault_count=0),
+            5: dict(faults=0, fault_i=255, fault_part=0, cleared=t.DESK_CLEARED),
             6: dict(evap_duty=0x40, evap_lambda=-8, evap_flow=0x1234,
                     evap_state=0x81, ready=0x65, ready4=0xA0),
             7: dict(heat_front=0x52, heat_front_on=1, heat_rear=0x43,
@@ -565,6 +579,111 @@ class Second(unittest.TestCase):
             t.decode2(bytes(9))
 
 
+class Clearing(unittest.TestCase):
+    """The fault memory cleared over CAN (`_clear`, bank 5 alone)."""
+
+    CELLS = {**t.DESK_CELLS, **t.DESK_CELLS2, **t.fault_cells(t.DESK_FAULTS)}
+    KEY = {t.DATA3 + k: b for k, b in enumerate(t.CLEAR_KEY)}
+
+    def run_it(self, extra, burst=9, sent=8, **kw):
+        called = []
+        cpu, n = t.run_wait({**self.CELLS, **extra}, burst, sent, second=True,
+                            called=called, **kw)
+        wrote = [(w, v) for w, v in cpu.writes
+                 if not Cpu.STACK - 8 <= w < Cpu.STACK
+                 and not t.OBJ <= w < t.OBJ + 15 and not t.OBJ2 <= w < t.OBJ2 + 15
+                 and w != t.SHOWN]
+        return cpu, called, wrote
+
+    def test_the_identifier_the_key_and_the_cells(self):
+        self.assertEqual(t.CLEAR_ID, 0x6B8)
+        self.assertEqual(t.CLEAR_ID & 7, 0)          # as every identifier the ECU sets up
+        self.assertNotIn(t.CLEAR_ID, set(range(0x600, 0x608)) | {t.CAN_ID, t.CAN_ID2})
+        self.assertEqual(t.CLEAR_KEY, b"CLRFAULT")
+        self.assertEqual((t.OBJ3, t.CTL1_3, t.DATA3), (0xE8C0, 0xE8C1, 0xE8C7))
+        self.assertEqual((t.STAMP, t.SHOWN, t.CLEARED), (0xE8A7, 0xE8A8, 0xE8A9))
+        self.assertEqual(t.CLEAR_CALLS, (0x32EF, 0x2FF4, 0x3880, 0x6B0B))
+
+    def test_nothing_came_nothing_happens(self):
+        cpu, called, wrote = self.run_it({})
+        self.assertEqual((called, wrote), ([], []))
+        # the key lying in the object from before, but no new frame
+        cpu, called, wrote = self.run_it(self.KEY)
+        self.assertEqual((called, wrote), ([], []))
+
+    def test_the_key_runs_the_ecus_own_clearing_once(self):
+        cpu, called, wrote = self.run_it({**self.KEY, t.CTL1_3: 0x56})
+        self.assertEqual([r for r, _, _ in called], list(t.CLEAR_CALLS))
+        for _, end, sp in called:
+            self.assertEqual(end, t.FAULTS)          # the list's end at its start by then
+            self.assertEqual(sp, Cpu.STACK - 4)      # the wait's way back and the call's
+        self.assertEqual(wrote, [(t.CTL1_3, 0x55), (t.DATA3, 0),
+                                 (t.FAULTS_END, t.FAULTS & 0xFF),
+                                 (t.FAULTS_END + 1, t.FAULTS >> 8),
+                                 (t.CLEARED, t.DESK_CLEARED + 1)])
+        self.assertEqual(cpu.top(), m96dis.logical(t.HOOK_WAIT) + 3)
+        # the same frame is not taken twice: NewDat is cleared, the key gone
+        again = {t.DATA3 + k: cpu.m[t.DATA3 + k] for k in range(8)}
+        cpu, called, wrote = self.run_it({**again, t.CTL1_3: cpu.m[t.CTL1_3]})
+        self.assertEqual((called, wrote), ([], []))
+        # and a short frame later, over what the key left, is no key
+        cpu, called, wrote = self.run_it({**again, t.CTL1_3: 0x56})
+        self.assertEqual((called, wrote), ([], [(t.CTL1_3, 0x55)]))
+
+    def test_any_other_eight_bytes_are_taken_and_dropped(self):
+        for k in range(8):
+            for wrong in (0x00, 0xFF, t.CLEAR_KEY[k] ^ 0x20, t.CLEAR_KEY[k] + 1):
+                data = {**self.KEY, t.DATA3 + k: wrong, t.CTL1_3: 0x56}
+                cpu, called, wrote = self.run_it(data)
+                self.assertEqual((called, wrote), ([], [(t.CTL1_3, 0x55)]), (k, wrong))
+                self.assertEqual(cpu.m[t.CLEARED], t.DESK_CLEARED)
+
+    def test_the_object_is_set_up_first_and_the_count_starts_at_nought(self):
+        cpu, called, wrote = self.run_it({**self.KEY, t.CTL0_3: 0x55, t.CTL1_3: 0x56})
+        self.assertEqual(called, [])
+        self.assertEqual(wrote, [(t.ARB_3, 0xD7), (t.ARB_3 + 1, 0), (t.ARB_3 + 2, 0),
+                                 (t.ARB_3 + 3, 0), (t.CFG_3, 0x80), (t.CLEARED, 0),
+                                 (t.CTL1_3, 0x55), (t.CTL0_3, 0x95)])
+        # the identifier as the 82527 holds it: its eight high bits, then three
+        self.assertEqual(cpu.m[t.ARB_3] << 3 | cpu.m[t.ARB_3 + 1] >> 5, t.CLEAR_ID)
+
+    def test_a_frame_come_while_the_key_is_read_waits_for_the_next_pass(self):
+        cpu, called, wrote = self.run_it({**self.KEY, t.CTL1_3: 0x56}, again=True)
+        self.assertEqual(called, [])
+        self.assertEqual(bytes(cpu.m[t.DATA3:t.DATA3 + 8]), t.CLEAR_KEY)
+        self.assertEqual(cpu.m[t.CLEARED], t.DESK_CLEARED)
+
+    def test_not_looked_at_without_a_burst_and_never_in_the_running_engines_pass(self):
+        cpu, called, wrote = self.run_it({**self.KEY, t.CTL1_3: 0x56}, burst=9, sent=9)
+        self.assertEqual((called, wrote), ([], []))
+        regs = {r: 0 for r in range(0x04, 0x100)}
+        cpu, _ = t.run_pass({**self.CELLS, **self.KEY, t.CTL1_3: 0x56}, 9, 8,
+                            registers=regs, second=True)
+        self.assertEqual(cpu.m[t.CTL1_3], 0x56)      # the frame lies there untouched
+        self.assertEqual(cpu.rw(t.FAULTS_END), t.FAULTS + 16 * len(t.DESK_FAULTS))
+        text = [x for _, x, _ in t.build_pass2()[0].lines]
+        self.assertFalse(any(x.startswith("LCALL") or "E8C" in x for x in text))
+
+    def test_the_empty_page_carries_the_count(self):
+        for count in (0, 1, 0x2B, 0xFF):
+            cells = {**self.CELLS, **t.fault_cells((), cleared=count)}
+            for part in ("wait", "pass"):
+                run = t.run_wait if part == "wait" else t.run_pass
+                cpu, _ = run(cells, 5, 4, second=True)
+                two = bytes(cpu.m[t.DATA2:t.DATA2 + 8])
+                self.assertEqual(two, bytes((5, 0, 0xFF, count, 0, 0, 0, 0)), part)
+                self.assertEqual(t.decode2(two)[2], dict(
+                    faults=0, fault_i=0xFF, fault_part=0, cleared=count))
+                self.assertEqual(t.encode2(5, dict(faults=0, fault_i=0xFF,
+                                                   cleared=count)), two)
+        # a page with a record carries no count
+        self.assertNotIn("cleared", t.decode2(t.encode2(5, dict(faults=1, fault_i=0)))[2])
+
+    def test_every_check_of_the_clearing_passes(self):
+        for what, ok in t.checks_clear():
+            self.assertTrue(ok, what)
+
+
 class Layout(unittest.TestCase):
     def test_every_page_fills_bytes_1_to_7_once(self):
         for page, fields in t.LAYOUT.items():
@@ -672,6 +791,24 @@ class Interpreter(unittest.TestCase):
         a.stb_mem(0x02, 0xC101)
         cpu = self.run_code(a)
         self.assertEqual(cpu.writes, [(0xC100, 0x00), (0xC101, 0xFF)])
+
+    def test_a_word_is_loaded_and_stored_as_the_ecus_own_clearing_does(self):
+        # the generic reader's two at 0x15367: A1 2E C1 F0, C3 01 0E C3 F0
+        a = Asm(0xF000)
+        a.ld_imm(0xF0, 0xC12E)
+        a.st_mem(0xF0, 0xC30E)
+        self.assertEqual(a.finish(), bytes.fromhex("A12EC1F0" "C3010EC3F0"))
+        cpu = self.run_code(a)
+        self.assertEqual(cpu.writes, [(0xC30E, 0x2E), (0xC30F, 0xC1)])
+        self.assertEqual(cpu.rw(0xF0), 0xC12E)
+
+    def test_a_call_is_assembled_by_its_distance(self):
+        # the same reader's LCALL 032EF at 0x15370 (logical D370): EF 7C 5F
+        a = Asm(0xD370)
+        a.lcall(0x32EF)
+        self.assertEqual(a.finish(), bytes.fromhex("EF7C5F"))
+        self.assertEqual(m96dis.decode(b"\xff" * 0x15370 + a.finish(), 0x15370).text,
+                         "LCALL 032EF")
 
     def test_data_and_code_are_separate_spaces(self):
         a = Asm(0xF000)
