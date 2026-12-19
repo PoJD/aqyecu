@@ -587,7 +587,11 @@ his phone. Check the platform and for a VCDS install; if unclear, ask once.
   `--confirm` it only listens, and that needs no word. The adapter's
   port is one program's: the capture is not running then. **Nothing
   else in this repository writes to the bus**, and the rule on VCDS
-  above stands as it is.
+  above stands as it is. **The converter sends the same frame from its
+  version 4.1, on his pedal gesture alone** (19/12/2026: three times to
+  the floor, the ignition on, the engine stopped, a fault in the memory;
+  canfuel's `frames.md`, *0x6B8*): the gesture is his word for that one
+  clearing.
 - **The A/C, the parking brake, the brake pedal, the lights, the
   engine lamp and the driver's door are on the bus**, and the odometer
   in an unfiltered capture (`tools/canlog.py --states`;
