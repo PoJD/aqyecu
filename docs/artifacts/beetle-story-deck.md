@@ -284,3 +284,8 @@ before the talk); `wot3` is one step of its history.
 - 19/12/2026 — the owner: the speaker notes in English too, and the
   repair lists (slide 4, appendix B) coloured by who did each, a garage
   or he himself.
+- 19/12/2026 — the owner: the lambda probes' plugs (25–26/11) were
+  missing from the repairs; added, with every other repair of
+  `vehicle-history.md` the lists had left out (the regulator's vacuum
+  hose, the heat shields' clips, the earth points, the light switch's
+  clean); appendix B on three slides.
