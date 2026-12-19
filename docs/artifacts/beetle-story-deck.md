@@ -33,9 +33,10 @@ each; the time goes to the AI's part.
   PowerPoint) — the PDF the owner asked for, one click on his side.
 - **Speaker notes on every slide**: what to say, in about the slide's
   time, and the one number to remember.
-- **Language** (*the owner*, 19/12/2026): **slides in English** — the
-  audience reads code, and Chapter 5 is the English document — **with
-  the speaker notes in Czech**, since the talk is given in Czech.
+- **Language** (*the owner*, 19/12/2026): **everything in English**, the
+  slides and the speaker notes alike — the audience reads code, and
+  Chapter 5 is the English document. What was said or printed in Czech
+  (his prompts, the minute table, "konec") is given in English.
 - **Look** (*a decision, unless a design system of his is marked
   default*): dark slides for the story, light ones for figures and code;
   the Beetle's blue as the accent, orange for "less" in the figures;
@@ -119,7 +120,12 @@ the appendix after the closing slide.
    hard fact), plugs and leads three times, injectors, fuel filter, MAF,
    valve cover and breather, gaskets, hoses, both lambda probes, purge
    valve, earth points, timing belt, water pump, alternator … "and the
-   idle stayed". Generated from `vehicle-history.md`.
+   idle stayed". Generated from `vehicle-history.md`. **Each item marked
+   by who did it** (*the owner*, 19/12/2026): a garage, the tuner or a
+   specialist in orange, the owner himself in blue, by a marker's colour
+   and shape and a legend — taken from `vehicle-history.md` and
+   `idle-log.md`, where every job a garage did says so; a job with no
+   name beside it is the owner's.
 5. **We even looked inside** — borescope photos of cylinder 3
    (`docs/engine-health/photos/`), a line on what they did not show.
 
@@ -220,7 +226,8 @@ before the talk); `wot3` is one step of its history.
   document's link. The document is rebuilt with the deck, `wot4` as
   the image in the ECU, so the two agree.
 - **B · Every repair, dated** — from `vehicle-history.md`, two or three
-  slides.
+  slides, a column *by* naming who did each (garage, tuner, specialist
+  or owner), tinted as on slide 4.
 
 ## Pictures
 
@@ -249,7 +256,9 @@ before the talk); `wot3` is one step of its history.
 
 ## Decisions (*the owner*, 19/12/2026)
 
-- The language: English slides, Czech speaker notes.
+- The language: English slides; the speaker notes English too (the
+  owner, later the same day: everything in English).
+- The repairs: who did each, a garage or the owner, shown in colour.
 - The title: the draft on slide 1, its count generated at the build.
 - The attribution: ChatGPT Astra found the per-cylinder factor, Claude
   verified and built on it; the model named.
@@ -272,3 +281,6 @@ before the talk); `wot3` is one step of its history.
   (slides 14, 32); built — the cover the engine with its intake off,
   the title's count 90 (the fixtures at the build), the figures from
   `…-wot4-tel3` itself (`059be42`).
+- 19/12/2026 — the owner: the speaker notes in English too, and the
+  repair lists (slide 4, appendix B) coloured by who did each, a garage
+  or he himself.
