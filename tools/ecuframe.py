@@ -151,6 +151,23 @@ whose state changed, the memory cleared. The whole list comes round in
 80 ms a record, 2.4 s at most. *It reads; nothing in the frame clears
 a fault.*
 
+**What dates a fault** (the owner's question, 19/12: VCDS shows no
+time). The ECU files a record whole inside one call (`0x033A0`: the
+entry's byte last, then the list's end moved; `ecu/README.md`), at the
+first failed test's end -- a pending fault too, before any lamp -- and
+the fault page reads the list at the start of a pass, every 80 ms, the
+number of records in every one of them. So **a fault filed during a
+capture is dated between two fault pages the adapter caught**: 80 ms
+where it caught both, a few tenths of a second where it lost some
+(`--faults` prints the window and the engine speed), on the clock
+every other frame of the capture has. The same for a record that turns
+sporadic, present again or confirmed. **Not dated**: what the memory
+held at the capture's first fault page; a fault filed on a drive
+nobody captured -- the ECU keeps its own time of the first and of the
+last filing in the record, in units of six minutes of running, with
+the engine speed and the load, and the frame does not carry them
+(`docs/proposals.md` C9).
+
 What it cannot say: anything the adapter lost; an evaluation between two
 frames of a page; the threshold a roughness was compared with (the map's
 value is not in the frame); a fault's freeze frame, its VAG number or
@@ -1294,7 +1311,7 @@ def paired(rows, second):
 
 
 Record = collections.namedtuple("Record", "code state obd count")
-Change = collections.namedtuple("Change", "t records index record")
+Change = collections.namedtuple("Change", "t records index record since")
 
 
 def vag_number(code):
@@ -1318,28 +1335,39 @@ def _fault_line(record, index, records):
 
 def fault_log(second):
     """Every change in what the fault page showed: [Change(t, records,
-    index, record)] -- `index` None for the number of records itself
-    (the first, a fault filed, the memory cleared), else the record
-    (from 0) that appeared or changed. **Taken on the second frame
-    running that says the same**: the ECU may file a fault while the
-    page reads its record. `t` is the first of the two."""
+    index, record, since)] -- `index` None for the number of records
+    itself (the first, a fault filed, the memory cleared), else the
+    record (from 0) that appeared or changed. **Taken on the second
+    frame running that says the same**: the ECU may file a fault while
+    the page reads its record. **`t` is the first frame that showed it,
+    `since` the last that showed what stood before** -- the fault page
+    before it for the number of records, the record's own showing
+    before for a record that changed: the ECU made the change between
+    the two (it files a record whole inside one call, `0x033A0`, and
+    the page reads the list at the next pass). `since` is None for what
+    the capture found already there, which nothing in it dates, and for
+    a record new to the list, which the number of records dates."""
     out = []
     count = seen_count = None            # agreed, and the last frame's
-    t_count = 0.0
-    held, seen = {}, {}                  # index -> Record agreed; (Record, t) last shown
+    t_count = since_count = last_page = None
+    held, seen, shown = {}, {}, {}       # index -> Record agreed; (Record,
+    #                                      first shown, the showing before); last shown
     for r in second:
         if r.page != 5:
             continue
         f = r.fields
         n = f["faults"]
         if n != seen_count:
-            seen_count, t_count = n, r.t
+            seen_count, t_count, since_count = n, r.t, last_page
         elif n != count:
+            out.append(Change(t_count, n, None, None,
+                              None if count is None else since_count))
             count = n
-            out.append(Change(t_count, n, None, None))
             for i in [i for i in held if i >= n]:
                 del held[i]
             seen = {i: v for i, v in seen.items() if i < n}
+            shown = {i: v for i, v in shown.items() if i < n}
+        last_page = r.t
         if not n or f["fault_i"] >= n:
             continue
         i = f["fault_i"]
@@ -1347,10 +1375,12 @@ def fault_log(second):
                         f["fault_count"])
         if i in seen and seen[i][0] == record:
             if held.get(i) != record and count is not None and i < count:
+                out.append(Change(seen[i][1], count, i, record,
+                                  seen[i][2] if i in held else None))
                 held[i] = record
-                out.append(Change(seen[i][1], count, i, record))
         else:
-            seen[i] = (record, r.t)
+            seen[i] = (record, r.t, shown.get(i))
+        shown[i] = r.t
     return out
 
 
@@ -1367,8 +1397,21 @@ def fault_memory(second):
     return count, held
 
 
-def report_faults(name, second, out=sys.stdout):
-    """Prints the fault memory by the fault page; False without one."""
+def _dated(c, bursts):
+    """How a change is dated, for the report: the window the ECU made it
+    in and the engine speed then."""
+    if c.since is None:
+        return ""
+    text = f"  -- in the {c.t - c.since:.2f} s since {c.since:.2f} s"
+    k = bisect.bisect_right(bursts, (c.t, float("inf")))
+    if k and c.t - bursts[k - 1][0] < 0.1:
+        text += f", {bursts[k - 1][1]:,.0f} /min"
+    return text
+
+
+def report_faults(name, second, out=sys.stdout, bursts=()):
+    """Prints the fault memory by the fault page; False without one.
+    `bursts`: `read_both()`'s, for the engine speed at each change."""
     pages = sum(1 for r in second if r.page == 5)
     if not pages:
         print(f"{name}: no fault page -- no 0x{CAN_ID2:03X} in this capture "
@@ -1377,15 +1420,20 @@ def report_faults(name, second, out=sys.stdout):
     log = fault_log(second)
     print(f"{name}: the fault memory by 0x{CAN_ID2:03X}'s fault page, "
           f"{pages:,} frames -- read only, as VCDS words a record "
-          "(a record is taken when two frames running agree)", file=out)
+          "(a record is taken when two frames running agree; a change is "
+          "dated between the last frame that showed what stood before and "
+          "the first that showed it)", file=out)
+    first = True
     for c in log:
         if c.index is None:
-            print(f"  {c.t:9.1f} s  " + ("the memory is empty" if not c.records else
-                                         f"{c.records} record"
-                                         + ("s" if c.records != 1 else "")), file=out)
+            what = ("the memory is empty" if not c.records else
+                    f"{c.records} record" + ("s" if c.records != 1 else ""))
+            if first:
+                what += "  -- as the capture found it, not dated"
+            first = False
         else:
-            print(f"  {c.t:9.1f} s  {_fault_line(c.record, c.index, c.records)}",
-                  file=out)
+            what = _fault_line(c.record, c.index, c.records)
+        print(f"  {c.t:10.2f} s  {what}{_dated(c, bursts)}", file=out)
     count, held = fault_memory(second)
     if count is None:
         print("  no fault page was read twice the same", file=out)
@@ -1713,8 +1761,9 @@ def main(argv=None):
     if a.faults:
         good = True
         for path in a.files:
-            good &= report_faults(os.path.basename(path), read_both(path)[2],
-                                  out=sys.stdout)
+            _, bursts, second = read_both(path)
+            good &= report_faults(os.path.basename(path), second,
+                                  out=sys.stdout, bursts=bursts)
         return 0 if good else 1
     if a.knocks:
         good = True

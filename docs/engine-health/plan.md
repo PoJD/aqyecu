@@ -376,8 +376,16 @@ leaves free.
 (`open.md` H23: 003's air is the load *after* the cap — a log cannot
 say how much air the cap took away, the frame would); the spark and
 the air 25 times a second through a pull where 003 alone gives three
-or four; 055 through every stop, not 20 s at its end; the fault
-memory's time — a code appears in a frame, so the capture dates it.
+or four; 055 through every stop, not 20 s at its end; **the fault
+memory's time** (*read in the code*, 19/12, at the owner's question;
+`ecu/README.md`, *What dates a fault*): the ECU files a record whole
+in one call, pending or not, and the page shows the number of records
+every 80 ms — so a fault filed during a capture is dated between two
+fault pages the adapter caught, 80 ms to a few tenths of a second,
+with everything else the bus said then (`ecuframe.py --faults`). **Not
+a fault filed on a drive nobody captured**: the ECU's own time of it,
+a count every six minutes of running kept in the record, is not in
+the frame (`../proposals.md` C9).
 
 **What it costs, and what could stop it** (*reasoned* unless marked):
 - **Time in the pass** (*counted* in `m59tel.py`'s simulator): 54 to

@@ -809,7 +809,7 @@ class FaultMemory(unittest.TestCase):
     def test_an_empty_memory(self):
         second = fault_rows([None] * 5)
         self.assertEqual(ecuframe.fault_log(second),
-                         [ecuframe.Change(0.0, 0, None, None)])
+                         [ecuframe.Change(0.0, 0, None, None, None)])
         self.assertEqual(ecuframe.fault_memory(second), (0, {}))
 
     def test_a_record_is_taken_on_its_second_showing(self):
@@ -819,7 +819,10 @@ class FaultMemory(unittest.TestCase):
         log = ecuframe.fault_log(second)
         self.assertEqual([(c.records, c.index) for c in log], [(0, None), (1, None), (1, 0)])
         self.assertAlmostEqual(log[1].t, 0.16)
+        self.assertAlmostEqual(log[1].since, 0.08)  # the page before still showed none
+        self.assertIsNone(log[0].since)             # as the capture found it
         self.assertAlmostEqual(log[2].t, 0.16)      # when it was first shown
+        self.assertIsNone(log[2].since)             # new: the count dates it
         self.assertEqual(log[2].record, ecuframe.Record(*self.KNOCK))
         self.assertEqual(ecuframe.fault_memory(second),
                          (1, {0: ecuframe.Record(*self.KNOCK)}))
@@ -842,6 +845,7 @@ class FaultMemory(unittest.TestCase):
                          [(0, ecuframe.Record(*self.KNOCK)), (1, ecuframe.Record(*other)),
                           (0, ecuframe.Record(*present))])
         self.assertAlmostEqual(log[-1].t, 0.48)
+        self.assertAlmostEqual(log[-1].since, 0.32)  # its own showing before
         self.assertEqual(ecuframe.fault_memory(second),
                          (2, {0: ecuframe.Record(*present), 1: ecuframe.Record(*other)}))
 
@@ -859,8 +863,10 @@ class FaultMemory(unittest.TestCase):
         out = io.StringIO()
         self.assertTrue(ecuframe.report_faults("x_z1.txt", fault_rows(pages), out))
         text = out.getvalue()
-        self.assertIn("0.0 s  the memory is empty", text)
-        self.assertIn("0.2 s  1 record\n", text)
+        self.assertIn("0.00 s  the memory is empty  -- as the capture found it, "
+                      "not dated\n", text)
+        self.assertIn("0.16 s  1 record  -- in the 0.08 s since 0.08 s\n", text)
+        self.assertIn("2 records  -- in the 0.08 s since 0.24 s\n", text)
         self.assertIn("P0327 (VCDS 16711), sporadic, pending, filed 1 times, record 1 of 1",
                       text)
         self.assertIn("2 records", text)
@@ -869,6 +875,19 @@ class FaultMemory(unittest.TestCase):
                       "P1240 (VCDS 17648), present, filed 7 times", text)
         out = io.StringIO()
         self.assertFalse(ecuframe.report_faults("x_z1.txt", [], out))
+
+    def test_a_lost_page_widens_the_window_and_the_engine_speed_is_said(self):
+        pages = [None] * 3 + [(1, 0) + self.KNOCK] * 3
+        second = fault_rows(pages)
+        del second[2:4]                  # the adapter lost two fault pages
+        log = ecuframe.fault_log(second)
+        self.assertAlmostEqual(log[1].t, 0.32)
+        self.assertAlmostEqual(log[1].since, 0.08)
+        out = io.StringIO()
+        ecuframe.report_faults("x_z1.txt", second, out,
+                               bursts=[(0.01 * k, 3120.0) for k in range(60)])
+        self.assertIn("0.32 s  1 record  -- in the 0.24 s since 0.08 s, 3,120 /min\n",
+                      out.getvalue())
 
     def test_vcdss_number_of_a_code(self):
         self.assertEqual(ecuframe.vag_number(0x0327), 16711)

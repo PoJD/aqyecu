@@ -350,6 +350,42 @@ factor — read on 006 at a session's start and end. Its `--expect`, written
 into `plan.md` Part 2 if he takes it: the air over the model 0.95–1.0 at
 20–35°, every pull high, the idle predicted unmoved.
 
+### C9. A fault's own time on the fault page
+
+*New 19/12, from the owner's question* (does `tel3` give the moment a
+fault is filed, which VCDS never showed?). **On a capture it does**, to
+the 80 ms between two fault pages (`ecu/README.md`, *What dates a
+fault*). **On every other drive it does not** — and the ECU has the
+answer in the record itself (*read in the code*): the word `C12C`, a
+count every six minutes of the ECU running, taken at the first filing
+(the record's bytes 10–11) and at the last (14–15), with two cells the
+entry names beside each — for most entries the engine speed and the
+load or the coolant. VCDS shows none of it.
+
+- **What it would take**: the fault page comes twice in the counter's
+  sixteen steps (5 and 13). One of the two would carry the record's
+  history in place of its states — the first filing's two cells and
+  time, the last filing's time — and one of the spare bytes the
+  counter as it stands now (two bytes, on pages 3 and 7, or a record
+  beyond the last that shows it). `ecuframe.py --faults` then says of
+  any stored fault "filed 3.4 h of running ago, at 2,480 /min and
+  load 38, again 0.2 h ago" — for a fault from last week's drive too,
+  to six minutes of running.
+- **What it costs**: the fault page's code grows by some tens of
+  bytes in each bank (359 bytes stay erased in bank 6) and a few
+  instructions on that page; a new image, a write, the engine's start
+  checked. **In `tel3` before its write, or an image after it** — his
+  to say; built into `tel3` it changes the image the plan names
+  (SHA-256, the ECU document's figures) and costs the desk about half
+  a day with the simulator's checks (*reasoned*).
+- *Not read*: what puts `C12C` back to nought (a block clear, the
+  battery off), so whether the count runs on through years; which
+  cell `D276` is (18 entries' first cell).
+- **For the display**: a fault filed shows nowhere in the car until
+  the lamp does. With the larger PIC (E1) the converter could count
+  the fault page's records and say on a page that the ECU filed one —
+  on the drive it happened.
+
 ---
 
 ## D. A record of every drive

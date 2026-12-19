@@ -2370,12 +2370,44 @@ written to the car.
   last test (6), filed again (7); 2 what the generic reader is shown —
   0 while the fault is pending, the kinds once confirmed (*reasoned*
   from what the two readers do with it); 3 a count in its low nibble
-  and flags from `7681[entry]`; 5 a count from `76EE[entry]`; 6 a count
+  and flags from `7681[entry]`; 4 how long it has been present, half
+  seconds added while bit 6 of byte 1 stands, to 255 (`0x12350`); 5 a
+  count from `76EE[entry]`; 6 a count
   set to 40 or 80 (what counts 3, 5 and 6 down was *not read*); 7 how
-  often it was filed, to 255; 8–11 and 12–15 two snapshots (a cell each from the
-  pointer tables at `0x7838` and `0x7914`, and the word `C12C`). A new
+  often it was filed, to 255; **8–11 what stood at the first filing
+  and 12–15 at the last one after it** (`FE` in byte 12: none yet) —
+  two cells the entry names in the pointer tables at `0x7838` and
+  `0x7914` (for 84 of the 110 entries the engine speed `A4`, with the
+  load `A6` or the coolant `9B`; the intake air `9A` for two), **and
+  the word `C12C`, the ECU's own running time**. A new
   record's byte 0 is written last and `C30E` moved after it, so a
   reader of the list never meets half a record.
+- **What dates a fault — read 19/12/2026 at the owner's question**
+  (VCDS shows no time; does the frame give the moment a fault is
+  filed?). **The record is made whole inside the one call of
+  `0x033A0`** — by the test that failed, at the end of its own
+  debounce (the knock sensors': a count in `C561` up to a limit, then
+  the call, `0x11B5E`), pending or not, lamp or none — and the fault
+  page reads the list at the start of a pass, the number of records in
+  every one. **On a capture the filing therefore stands between two
+  fault pages the adapter caught**: 80 ms apart where it caught both,
+  a few tenths of a second where it lost some (`ecuframe.py --faults`
+  prints the window and the engine speed), on the clock of every other
+  frame. So do a record's later changes: `0x03601` clears bit 6 when
+  the test passes (sporadic from then), a call for an entry already in
+  the list sets bits 6 and 7 again, counts byte 7 and rewrites bytes
+  12–15. **What the capture does not date**: what the list held at its
+  first fault page, and anything filed on a drive nobody captured.
+  **The ECU keeps its own time for those**: the pass adds its length
+  in 10 ms to the word `C12A` (`0x122F9`; `D3AC` is the pass's count
+  of 10 ms since the one before, `0x10042`) and counts `C12C` up once
+  in 36,000 — **a count every six minutes of the ECU running**, the
+  word a record takes at its first and at its last filing. Nothing
+  names `C12C` but that counter and the filing (*not read*: whether a
+  block clear or the battery off puts it back to nought; clearing the
+  faults, `0x15367`, moves `C30E` alone). VCDS shows none of it, and
+  neither does the fault page as built: its seven bytes are full
+  (`docs/proposals.md` C9).
 - **The fault page** (page 5) walks that list, **one record a frame,
   the next one each time** — the whole of it in at most 2.4 s: b1 how
   many records, b2 which this is (255 with none), b3 / b4 the code
