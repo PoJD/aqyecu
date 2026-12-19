@@ -52,8 +52,9 @@ here, **taken into `plan.md` 19/12**: the row at 5,000 rpm of the
 spark map back at the original's cells, for the knock in the holds in
 5th; **`tel3`** was C8 here, **taken into `plan.md` 19/12**: a second
 frame from the ECU, 0x6B1, with what a recording still asks of VCDS —
-003, 055, 004 and the other blocks, the fault memory read — built at
-the desk the same day, not written), the
+003, 055, 004 and the other blocks, the fault memory read, **each
+record with the ECU's own time of its filing** (was C9, built in the
+same day) — built at the desk, not written), the
 spring's session (`plan.md` Step 3) and a drive at about 20 °C.
 
 **Three things hold the work up:**
@@ -350,41 +351,65 @@ factor — read on 006 at a session's start and end. Its `--expect`, written
 into `plan.md` Part 2 if he takes it: the air over the model 0.95–1.0 at
 20–35°, every pull high, the idle predicted unmoved.
 
-### C9. A fault's own time on the fault page
+### C10. The fault memory cleared over CAN
 
-*New 19/12, from the owner's question* (does `tel3` give the moment a
-fault is filed, which VCDS never showed?). **On a capture it does**, to
-the 80 ms between two fault pages (`ecu/README.md`, *What dates a
-fault*). **On every other drive it does not** — and the ECU has the
-answer in the record itself (*read in the code*): the word `C12C`, a
-count every six minutes of the ECU running, taken at the first filing
-(the record's bytes 10–11) and at the last (14–15), with two cells the
-entry names beside each — for most entries the engine speed and the
-load or the coolant. VCDS shows none of it.
+*New 19/12, from the owner's question* (VCDS's clearing empties the
+memory and resets the adaptations: does the ECU wait for a diagnostic
+frame on CAN, and could a clearing be built — sent by the session at
+the laptop, on his word each time, if it can be trusted?). **Today it
+waits for none** (*read in the code*; `ecu/README.md`, *How the fault
+memory is cleared*): four identifiers are received, the controller's
+mask is closed, diagnostics are the K-line's alone. **A clearing is
+one sequence whoever asks** — the list, the freeze frames, the
+diagnoses' cells, readiness **and the lambda adaptations, in the same
+call** — and the generic OBD reader's own (mode 04) runs from the loop
+before the start, in bank 5, where the telemetry's first part already
+stands.
 
-- **What it would take**: the fault page comes twice in the counter's
-  sixteen steps (5 and 13). One of the two would carry the record's
-  history in place of its states — the first filing's two cells and
-  time, the last filing's time — and one of the spare bytes the
-  counter as it stands now (two bytes, on pages 3 and 7, or a record
-  beyond the last that shows it). `ecuframe.py --faults` then says of
-  any stored fault "filed 3.4 h of running ago, at 2,480 /min and
-  load 38, again 0.2 h ago" — for a fault from last week's drive too,
-  to six minutes of running.
-- **What it costs**: the fault page's code grows by some tens of
-  bytes in each bank (359 bytes stay erased in bank 6) and a few
-  instructions on that page; a new image, a write, the engine's start
-  checked. **In `tel3` before its write, or an image after it** — his
-  to say; built into `tel3` it changes the image the plan names
-  (SHA-256, the ECU document's figures) and costs the desk about half
-  a day with the simulator's checks (*reasoned*).
-- *Not read*: what puts `C12C` back to nought (a block clear, the
-  battery off), so whether the count runs on through years; which
-  cell `D276` is (18 entries' first cell).
-- **For the display**: a fault filed shows nowhere in the car until
-  the lamp does. With the larger PIC (E1) the converter could count
-  the fault page's records and say on a page that the ECU filed one —
-  on the drive it happened.
+- **What it would take**: message object 12 set up to receive one
+  identifier of its own (0x6B2, say), looked at in that loop alone —
+  **the ignition on, the engine not turning** — and eight bytes that
+  must match a fixed key; then the generic reader's own six
+  instructions, nothing rewritten. Some 60 to 80 bytes in bank 5 (568
+  stay erased behind `tel3`'s code), about ten instructions a pass
+  before the start, none in the running engine's pass. **A small tool
+  that sends the one frame over the USBtin** — the capture stopped,
+  the adapter opened to send (`O`; a capture listens only) — and reads
+  0x6B1's fault page for "no record" as the answer.
+- **What it gives**: the clearing with no VCDS and no change of plug,
+  the fault page before and after it in the same capture.
+- **What it is, exactly**: VCDS's 05 and nothing less — **032 back to
+  0 / 0 and readiness lost, every time**. The ECU has no clearing
+  that keeps the adaptations; one that zeroed the list alone would be
+  behaviour nobody has run, and is not proposed.
+- **How far it can be trusted** (*reasoned*): the clearing is the
+  ECU's own code, called from the thread and bank that already call
+  it for the generic reader — about nineteen in twenty that it does
+  what mode 04 does. **What is new is the receiving**: an object the
+  ECU never used, set up by the CAN controller's datasheet, as
+  0x6B1's was — and 0x6B1 has not yet been seen on the car. A frame
+  that is not taken in costs nothing; a clearing by mistake needs
+  eight matching bytes under an identifier nothing in the car sends.
+- **The rule it would need** (*the owner*, 19/12): the session sends
+  it **only on his word, each time** — never by itself, never as a
+  step of a routine — with Adapt1 and Adapt2 read off the MFD first,
+  as before any clearing; `CLAUDE.md`'s "VCDS: read only" stands
+  beside it unchanged.
+- **When**: **in an image after `tel3`'s session, not in the one now
+  waiting to be written** (*reasoned*) — that session shows object 11
+  sending as the datasheet says, which is what object 12's set-up
+  leans on, and one write then carries one unproven thing. Built into
+  `…-wot4-tel3` before its write it changes the image a third time
+  (its SHA-256, the ECU document's figures) for about half a day at
+  the desk. His to say.
+- *Not read*: two of the clearing's five callers (`0x1F3D2`,
+  `0x2CFF8`); what touches object 14 (`0x2491B`); whether the generic
+  reader refuses mode 04 with the engine running (the frame would not
+  be looked at then in any case).
+- **For the display** (from C9, built 19/12): a fault filed shows
+  nowhere in the car until the lamp does. With the larger PIC (E1)
+  the converter could count the fault page's records and say on a
+  page that the ECU filed one — on the drive it happened.
 
 ---
 

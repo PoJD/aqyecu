@@ -2292,15 +2292,15 @@ memory read among it; `docs/engine-health/plan.md`, *`tel3` — why*, has
 why, what is predicted and the session that holds it to VCDS). **The
 recipes `fuel34b-adv8-swing6-throttle-gate-wot4-tel3` and
 `…-wot3-tel3`: `…-tel2` as it is but for one jump in each of its two
-parts, and 649 bytes behind each.** Run in the simulator; nothing
+parts, and 792 bytes behind each.** Run in the simulator; nothing
 written to the car.
 
 - **What is changed.** Each part of `…-tel2` ends, once 0x6B0 is asked
   for, in a jump back to the ECU's own code — `0x17A90` before the
   start, `0x1BC05` in the running engine's pass. **Those two jumps go
   on to the second frame's code** in the erased flash behind each part
-  (`0x17AB0`–`0x17D38` in bank 5, `0x1BC10`–`0x1BE98` in bank 6: 711
-  bytes stay erased behind it in the one, 359 in the other), which ends in the
+  (`0x17AB0`–`0x17DC7` in bank 5, `0x1BC10`–`0x1BF27` in bank 6: 568
+  bytes stay erased behind it in the one, 216 in the other), which ends in the
   jump the part ended in. The hooks are `…-tel2`'s three, and 0x6B0's
   code is its own byte for byte but those jumps' two bytes each — the
   converter's 3.0 reads 0x6B0 and filters every other identifier out in
@@ -2318,10 +2318,10 @@ written to the car.
   | **0, 4** | 40 ms | `4E` | `4F` | `CD70` low | `CD71` | `B9` | `7F` | `7E` |
   | **1** | 80 ms | `CA92` low | `CA93` | `9C` | `9A` | `5D` | `C5` | `C4` |
   | **2** | 80 ms | `CEA8` low | `CEA9` | `C4CE` low | `C4CF` | `CC18` low | `CC19` | `C86D` |
-  | **3** | 80 ms | `CDB4` >> 3 | `CDB6` >> 3 | `CDB8` >> 3 | `CDBA` >> 3 | `C804` | `C873` | 0 |
-  | **5** | 80 ms | records | which one | its code, high | low | its byte 1 | its byte 2 | its byte 7 |
+  | **3** | 80 ms | `CDB4` >> 3 | `CDB6` >> 3 | `CDB8` >> 3 | `CDBA` >> 3 | `C804` | `C873` | `C12C` |
+  | **5** | 80 ms | records | which one, and its part | the part's five bytes (*The fault page*, below) | | | | |
   | **6** | 80 ms | `D3A5` | `D224` | `CD24` low | `CD25` | `C126` | `C51D` | `C128` |
-  | **7** | 80 ms | `D158` | `D280` | `D159` | `D288` | `CD2A` low | `CD2B` | 0 |
+  | **7** | 80 ms | `D158` | `D280` | `D159` | `D288` | `CD2A` low | `CD2B` | `C12D` |
 
   | cell | what | as VCDS shows it (the handler in bank B) |
   |---|---|---|
@@ -2343,6 +2343,7 @@ written to the car.
   | `C51D`, `CD2A`, `C128` | readiness, 100.1, .3 and .4 | bytes shown bit by bit; 100.3 the word over 51 |
   | `D158`, `D159` | the probes' heaters, 041.1 and .3 | 0.255 × (v × 1291 >> 8) |
   | `D280`, `D288` | their states, 041.2 and .4 | bit 0: on |
+  | `C12C`, `C12D` | **the ECU's own running time**, the word a fault record takes at a filing | no block shows it; a count every six minutes (0.1 h). The low byte on page 3, the high one on page 7, 40 ms apart: a reader joins them where the low byte is the same before and after |
 
   Pages 0 and 4 are one page: the air, the plate and the spark come
   every 40 ms, the rest every 80. `m59tel.LAYOUT2` is the one
@@ -2378,7 +2379,10 @@ written to the car.
   and 12–15 at the last one after it** (`FE` in byte 12: none yet) —
   two cells the entry names in the pointer tables at `0x7838` and
   `0x7914` (for 84 of the 110 entries the engine speed `A4`, with the
-  load `A6` or the coolant `9B`; the intake air `9A` for two), **and
+  load `A6` or the coolant `9B`; the intake air `9A` for two; **the
+  supply for 27** — `D276`, register `9C` × 180 / 256, about 0.1 V a
+  count, `0x1C5BC` — beside the coolant or the engine speed; six
+  entries name register 02, no cell), **and
   the word `C12C`, the ECU's own running time**. A new
   record's byte 0 is written last and `C30E` moved after it, so a
   reader of the list never meets half a record.
@@ -2403,19 +2407,34 @@ written to the car.
   of 10 ms since the one before, `0x10042`) and counts `C12C` up once
   in 36,000 — **a count every six minutes of the ECU running**, the
   word a record takes at its first and at its last filing. Nothing
-  names `C12C` but that counter and the filing (*not read*: whether a
-  block clear or the battery off puts it back to nought; clearing the
-  faults, `0x15367`, moves `C30E` alone). VCDS shows none of it, and
-  neither does the fault page as built: its seven bytes are full
-  (`docs/proposals.md` C9).
-- **The fault page** (page 5) walks that list, **one record a frame,
-  the next one each time** — the whole of it in at most 2.4 s: b1 how
-  many records, b2 which this is (255 with none), b3 / b4 the code
-  from `0x79EE` by the same rule, b5 to b7 the record's bytes 1, 2 and
-  7. The table stands under `0xC000`, where code in any bank reads it,
-  so the frame carries the code as VCDS words it and no table of the
-  ECU's goes into a tool. The record shown last is kept in **object
-  10's second data byte, `E8A8`** (its first is patch B's note). **The
+  names `C12C` but that counter and the filing; **a clearing of the
+  faults leaves it, and only a start-up that finds the kept memory
+  invalid — the battery off — puts it back to nought** (*How the
+  fault memory is cleared*, below). VCDS shows none of it; **the fault
+  page does** (the owner, 19/12: built into `…-tel3` before its
+  write) — so a fault filed on a drive nobody captured is dated to
+  six minutes of the ECU's running at the next capture, against the
+  running time the frame carries now.
+- **The fault page** (page 5) walks that list, **a record in three
+  frames running, then the next record** — the whole of thirty
+  records in at most 7.2 s: **b1 how many records, b2 which this is in
+  its bits 5–0 and which part in bits 7–6** (255 with none).
+  **Part 0, the record**: b3 / b4 the code from `0x79EE` by the same
+  rule, b5 to b7 the record's bytes 1, 2 and 7 (its states, what the
+  generic reader is shown, how often it was filed). **Part 1, the
+  first filing**: b3 / b4 the record's bytes 8 and 9, the entry's two
+  cells as they stood; b5 / b6 its bytes 10–11, `C12C` then; b7 its
+  byte 4, the half seconds it has been present. **Part 2, the last
+  filing after the first**: b3 / b4 bytes 12 and 13, b5 / b6 bytes
+  14–15 (`FE` in all four: not filed again), b7 byte 0, the entry's
+  number — which names the two cells (`m59tel.record_cells()`, by the
+  image's pointer tables; `ecuframe.py --faults --image ORIGINAL`).
+  The codes' table stands under `0xC000`, where code in any bank reads
+  it, so the frame carries the code as VCDS words it and no table of
+  the ECU's goes into a tool. The b2 sent last is kept in **object
+  10's second data byte, `E8A8`** (its first is patch B's note): the
+  next page takes the part after it, and the record after its third;
+  a record beyond the list's end starts again at the first. **The
   page reads; it writes nothing of the ECU's** — the two message
   objects and that byte.
 - **The code** — `m59tel.build2()`; bank 6's copy is the same 792
@@ -2617,7 +2636,7 @@ written to the car.
 ```
 
 - **What the desk checked** (`python m59tel.py --image ORIGINAL`): the
-  649 bytes of each bank read back through `m96dis.py` as the 154
+  792 bytes of each bank read back through `m96dis.py` as the 188
   instructions written; **run on the interpreter from each hook to the
   ECU's own code**, before the start and in the pass: on every page
   0x6B0's frame as `…-tel2` leaves it and 0x6B1's behind it with the
@@ -2626,18 +2645,21 @@ written to the car.
   nothing written outside the two objects and `E8A8`; no burst since
   the last frame — no write; object 11 set up first when it is not
   valid, `D6 20` for 0x6B1. **The fault page**: three records round and
-  round, an empty memory, a pointer below the list or beyond its room
-  (no record), one record, thirty, a wild index; every kind's bit
+  round, each in its three frames running with every byte of the
+  record's at its place; an empty memory, a pointer below the list or
+  beyond its room (no record), one record, two, thirty, the list
+  shorter than the record shown last, a wild b2 kept from before;
+  every kind's bit
   against the entry's byte; **and on the image's own table all 109
   entries by each kind — 103 different codes, each the one VCDS's
   reader would send** (that reader written out in Python,
   `m59tel.fault_page`). The ECU's own dispatcher from `0x022E9` to the
   pass's first instruction, on the original and on the image with both
-  frames: the same bank, stack and registers. Each of its 33 opcodes
+  frames: the same bank, stack and registers. Each of its 37 opcodes
   stands in bank 5's own code.
 - **What it adds to a pass**: 7 instructions where nothing is sent, as
   before; **54 to 66 with the two frames where 0x6B0 alone took 33 to
-  38, and up to 92 on the fault page with a record** — of the order of
+  38, and up to 102 on the fault page with a record** — of the order of
   0.1 ms in 10, before the pass notes its own start. A hundred frames a
   second more on the bus, at the lowest priority there is.
 - **What the adapter will catch** (*reasoned*): 0x6B1 stands right
@@ -2658,12 +2680,15 @@ written to the car.
   fault is filed from an interrupt**: a record changed while the page
   reads it is one odd frame, and a reader takes what two rounds agree
   on.
-- **The build**: `…-wot4-tel3` — **SHA-256 `f813716a…46cf`**
-  (`f813716aa429c24f2a4a4245b245c16093a0b3347e15fc76e75597d2e74246cf`),
-  `…-wot3-tel3` `05272e55…027a`
-  (`05272e55878cc3cc2c5191369440997e34086a6654b6d3b2545915301618027a`);
+- **The build**: `…-wot4-tel3` — **SHA-256 `70deddbe…d4af`**
+  (`70deddbefa4cc2c20b3971ba4e356235be30e39f7bf101364dd4b7ca3ae3d4af`),
+  `…-wot3-tel3` `7e95c8e4…8696`
+  (`7e95c8e43201f4e79e5531456af7583590014da2445cce72f62c7e63aa698696`);
   built from the owner's original in the session's scratchpad,
-  `m59img.py verify` OK, deleted. Against `…-wot4-tel2` the image
+  `m59img.py verify` OK, deleted. (The build of the same morning,
+  before the record's filings went onto the fault page, was
+  `f813716a…46cf` and `05272e55…027a`: 649 bytes a bank; never
+  written.) Against `…-wot4-tel2` the image
   differs in the two jumps, the two blocks and the balance block. The
   bytes are fixed in `m59img.py` (`TELEMETRY3_PATCH`,
   `TELEMETRY3_PASS_PATCH`, `TELEMETRY3_JUMPS`) and held to
@@ -2677,9 +2702,22 @@ written to the car.
   held), `--dump --second` prints the frames, and **`--faults` the
   fault memory**: every record as `fault_text()` words it with VCDS's
   five-digit number, taken when two frames running agree, and every
-  change with its second. The scales it uses are `SCALE2`'s, read
-  from the handlers and *not yet held to a log*: `plan.md`'s session
-  is where they are.
+  change with its second; **what the ECU stored with each record** —
+  its first filing and its last by the ECU's own running time and how
+  long before the capture's end that was, the two cells of each
+  (named and scaled with `--image ORIGINAL`, the owner's original in
+  the scratchpad; raw without), how long the fault has been present;
+  and **VCDS's own text for a code it has read off this car**, from
+  the fault readings saved in `test/fixtures/vcds`. The scales it
+  uses are `SCALE2`'s, read from the handlers and *not yet held to a
+  log*: `plan.md`'s session is where they are. **`--labels FILE`**
+  (or `VCDS_LABELS`, or a VCDS install on the machine) puts the name
+  and the specification of VCDS's label beside each field the frames
+  carry, in the report and under `--vcds` — **the reader's own copy,
+  never the repository's, and the tool is the same without one**
+  (`tools/vcdslabels.py`); where the label names another cylinder
+  than the code (022 / 023) the line says so and the code's name
+  stands. The label holds no fault text.
 - **How sure** (*reasoned*): **that the engine starts and runs as on
   `…-tel2`: about nineteen in twenty** — the same two entries, the
   same registers, a straight run of loads and stores behind a frame
@@ -2688,6 +2726,57 @@ written to the car.
   seventeen in twenty** — twenty-odd cells read from the handlers the
   same day, each a place to have misread. A wrong cell costs a field,
   not the engine; an engine that does not run gets `…-tel2` back.
+
+### How the fault memory is cleared — read 19/12/2026; nothing built
+
+*The owner's* question (19/12: VCDS's clearing empties the memory and
+resets the adaptations — does the ECU wait for a diagnostic frame on
+CAN, and could a clearing over CAN be built?). Read in the original
+image; `docs/proposals.md` C10 is what could be built of it.
+
+- **One clearing, whoever asks.** It is the pointer `C30E` put back to
+  the list's start, `C12E`, and four calls into the fixed area:
+  **`0x032EF`** zeroes the list (`C12E`–`C30E`), the word `C310` and
+  `C312`; **`0x02FF4`** zeroes `C0E6` and `C51B` and fills the freeze
+  frames `C046`–`C0E5` with `FF`; **`0x03880`** copies the words at
+  `0x074C` over `C108`–`C127`; **`0x06B0B`** zeroes `C128` and `D148`
+  and goes on in bank B (`0x2F311`): the diagnoses' own cells, the
+  misfire counters (`0x058E9`, `0x05901`, `0x0596D`, `0x05987`,
+  `0x059A1`), readiness (`C51D` = `6D`, `C51E`–`C523`) **and the
+  lambda adaptations — `LCALL 03E2B` at `0x2F742`: `C824` to
+  `0x8000`, `C822`, `C828` and `C82C` to 0, for both of its
+  indices** — then back in the fixed area (`0x06B2D`) the bank as it
+  was. **That call is why 032 reads 0 / 0 after every clearing**, and
+  nothing in the sequence separates the faults from the adaptations.
+- **Who calls it**: VCDS's 05 (KWP1281's block, bank B, `0x2C2E8`);
+  **the generic OBD reader's mode 04** (bank 5, `0x15362`–`0x15367`,
+  inside the handler `0x14B51` — the last task of the loop before the
+  start, called at `0x145BA`); `0x1F3D2` (bank 7) and `0x2CFF8` (bank
+  B), *not traced to what asks for them*; and the start-up's own
+  (`0x0C308`, without `0x03880`).
+- **What a clearing leaves**: the running time `C12A` / `C12C`, and
+  everything else of the kept memory. **Only a start-up that finds
+  the kept memory invalid** (`0x0C204`: the markers `CCCC` at `C000`,
+  `C4FE`, `C8C2` and `C9D2`, and the list's own sanity) zeroes it —
+  `0x0C273`, `C000`–`C595` and 0x486 bytes from `C59C` — which is the
+  battery off, not a clearing.
+- **The ECU waits for no diagnostic frame on CAN.** Its set-up makes
+  four message objects receive — 0x440, 0x1A0, 0x320 and 0x050 — and
+  the 82527's global mask is `FF E0`: all eleven bits must match, so
+  nothing else is ever taken in. Diagnostics are the K-line's alone
+  (KWP1281 and the generic reader). Objects 9 to 15 are cleared by
+  the set-up: 9 and 11 send the telemetry, 10's data bytes are its
+  notes, 14 is touched at `0x2491B`–`0x2499B` (*not read*), 15 can
+  only receive.
+- **What a frame could do** (*reasoned*; C10): object 12 set up to
+  receive one identifier, read the way the ECU reads its own
+  (`0x15CB8`: NewDat in control 1, `55` written, the data copied,
+  control 1 read again), **in the loop before the start alone** —
+  patch A's place, the ignition on and the engine not turning: the
+  thread and the bank in which the generic reader's own clearing
+  already runs — and on eight bytes that match a fixed key the
+  generic reader's own six instructions (`0x15362`). The effect is
+  VCDS's 05, the adaptations with it.
 
 ## The procedure
 

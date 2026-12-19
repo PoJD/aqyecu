@@ -47,7 +47,7 @@ hour at its end is VCDS's, for the three sets that hold the new frame.
    before the black cable goes in**.
 2. **The image built on the laptop** (`m59img.py shaped ORIGINAL OUT
    --recipe fuel34b-adv8-swing6-throttle-gate-wot4-tel3`), its SHA-256
-   **`f813716aa429c24f2a4a4245b245c16093a0b3347e15fc76e75597d2e74246cf`**,
+   **`70deddbefa4cc2c20b3971ba4e356235be30e39f7bf101364dd4b7ca3ae3d4af`**,
    `m59img.py verify` OK; **written** with `flash_m59.py write … --recipe
    fuel34b-adv8-swing6-throttle-gate-wot4-tel3 --slow`; the cable out,
    the ignition off a minute; he clears the "no communication" codes
@@ -255,7 +255,7 @@ gear.
 5,600 rpm, whose rows and the cap at the top stay under the rule —
 **in one image with `tel3`'s code** (*the owner*, 19/12;
 *`tel3` — why*, below): `fuel34b-adv8-swing6-throttle-gate-wot4-tel3`,
-SHA-256 `f813716a…46cf`. The maps alone are `…-wot4-tel2`
+SHA-256 `70deddbe…d4af`. The maps alone are `…-wot4-tel2`
 (`2bd6e13f…fc8f`, three bytes apart from the image in the ECU — the
 two cells and the balance — built and never written): what goes back
 if the engine does not run (Part 1, step 3), for two cells at 5,000
@@ -344,7 +344,7 @@ frame, 0x6B1*, has every byte, the listing and the desk's checks).
 0x6B0 is not touched: the converter's 3.0 reads it and drops every
 other identifier in hardware (canfuel's `hal_can.c`), and `…-tel2`'s
 code stays byte for byte but one jump in each of its two parts —
-where 0x6B0 is asked for, the part goes on to 649 bytes in the erased
+where 0x6B0 is asked for, the part goes on to 792 bytes in the erased
 flash behind it. They fill **a second frame, 0x6B1, from message
 object 11**, sent straight after 0x6B0; b0 the same burst counter, its
 low three bits the page:
@@ -354,18 +354,18 @@ low three bits the page:
 | 0 and 4 | 40 ms | the air (003.2) · the meter's own load before the cap · the plate (003.3) · the spark (003.4) · the spark before the cylinder's own retard |
 | 1 | 80 ms | the cap (the load field's D) · the supply (004.2) · the intake air (004.4, 006.3) · the idle speed asked for (056.2) · the idle's states (055.4) |
 | 2 | 80 ms | the idle regulator (055.2) · the learnt idle air (055.3) · 014.3's sum · the rear loop's integrator (037.3) |
-| 3 | 80 ms | the knock sensors' four levels (026) · the lambda loops' states (030) |
-| 5 | 80 ms | **one record of the fault memory**: how many are stored · which one this is · its P-code · its states (present or sporadic, pending or confirmed) · how often it was filed |
+| 3 | 80 ms | the knock sensors' four levels (026) · the lambda loops' states (030) · the ECU's own running time, its low byte |
+| 5 | 80 ms | **one record of the fault memory, in three frames running**: how many are stored · which one this is, and which part · **the record** — its P-code, its states (present or sporadic, pending or confirmed), how often it was filed · **its first filing** — the ECU's running time then, the two cells its entry keeps (for most the engine speed and the load or the coolant), how long it has been present · **its last filing** after that — the time and the two cells again, and the entry's number |
 | 6 | 80 ms | the tank's venting (070) · readiness (100.1, 100.4) |
-| 7 | 80 ms | the probes' heaters (041) · 100.3 |
+| 7 | 80 ms | the probes' heaters (041) · 100.3 · the running time's high byte |
 
 **The fault memory, read only.** VCDS's own fault reading was traced
 the same day (bank B, `0x2C1AD`): it shows every record of the list
 in RAM, takes the code from a table of the ECU's at `0x79EE` by the
 record's kind, and calls a record sporadic while its "present at the
 last test" bit is clear. The page walks that list by the same rule,
-one record a frame — the whole list, 30 records at most, in 2.4 s —
-and looks the code up in that table itself (it stands under `0xC000`,
+a record in three frames running — the whole list, 30 records at
+most, in 7.2 s — and looks the code up in that table itself (it stands under `0xC000`,
 readable from any bank), so the frame carries the code as VCDS words
 it and no table of VW's goes into a tool. The frame cannot clear
 anything; the patch writes no cell of the ECU's, only the CAN
@@ -382,15 +382,25 @@ memory's time** (*read in the code*, 19/12, at the owner's question;
 in one call, pending or not, and the page shows the number of records
 every 80 ms — so a fault filed during a capture is dated between two
 fault pages the adapter caught, 80 ms to a few tenths of a second,
-with everything else the bus said then (`ecuframe.py --faults`). **Not
-a fault filed on a drive nobody captured**: the ECU's own time of it,
-a count every six minutes of running kept in the record, is not in
-the frame (`../proposals.md` C9).
+with everything else the bus said then (`ecuframe.py --faults`). **A
+fault filed on a drive nobody captured is dated by the ECU's own
+time** (*the owner*, 19/12: built into the image before its write; it
+was `../proposals.md` C9): each record keeps the ECU's running time —
+a count every six minutes — at its first filing and at its last, with
+two cells its entry names, and the fault page sends them with the
+running time as it stands now. `ecuframe.py --faults` then says of
+any stored record "filed first at 123.4 h of the ECU's running, 2.1 h
+before the capture's end; the engine speed 2,480 /min, the coolant
+87 °C" (the cells named with `--image ORIGINAL`, raw without). **To
+six minutes of running, not of the clock**: which drive it was is
+read from the hours the engine has run since. A clearing of the
+faults leaves the running time; the battery off puts it back to
+nought (`ecu/README.md`, *How the fault memory is cleared*).
 
 **What it costs, and what could stop it** (*reasoned* unless marked):
 - **Time in the pass** (*counted* in `m59tel.py`'s simulator): 54 to
   66 instructions for the two frames where 0x6B0 alone takes 33 to
-  38, up to 92 on the fault page with a record — of the order of
+  38, up to 102 on the fault page with a record — of the order of
   0.1 ms in 10. The first has run since 19/12, its page 0 showing
   where in the pass; at 5,000–6,000 rpm a pass already runs over its
   10 ms by the ECU's own work (*measured*, `ecu/README.md`).
@@ -401,8 +411,8 @@ the frame (`../proposals.md` C9).
   84 %), fewer at high engine speed, where it catches 40–67 % of
   0x6B0 today. The slow pages do not mind; the fast page comes twice a
   round for that. The converter loses none, and does not listen.
-- **Flash and checksum**: 649 bytes behind each part, in erased flash
-  that is there (711 and 359 bytes stay erased); balanced like any
+- **Flash and checksum**: 792 bytes behind each part, in erased flash
+  that is there (568 and 216 bytes stay erased); balanced like any
   recipe.
 - **What the desk could not show** (`ecu/README.md`, *What it could
   not*): the processor itself; **the identifier's low bits** — every
@@ -468,6 +478,10 @@ standing as far as it reaches. **The frames**, by
   (`ecuframe.py --faults`: every record with the second it appeared
   or changed, and VCDS's five-digit number beside the P-code): no
   record with an empty memory, the same codes with a stored one;
+  **the ECU's running time one count more for every six minutes the
+  engine ran in the capture** (to a count; *not read*: whether the
+  ignition on with the engine stopped counts as well), and a stored
+  record's first filing never later than it;
 - **0x280 as before**: all of its frames caught, its pass 10.00 ms on
   the adapter's clock at the idle;
 - **the display as before** (the converter drops 0x6B1 in hardware);

@@ -25,7 +25,11 @@ does not print itself. The steps, in CLAUDE.md's order:
     faults     the fault memory files of the session's logs, as saved;
                on a capture with the ECU's second frame 0x6B1 (a recipe
                ending in -tel3) `ecuframe.py --faults` as well: the
-               memory record by record through the capture
+               memory record by record through the capture, each with
+               the ECU's own running time at its filings
+               (with VCDS_LABELS set to the reader's own copy of
+               VCDS's label, `ecuframe.py` shows its words beside each
+               field in the steps below; `vcdslabels.py`)
     lamp       the engine lamp and the other states on the bus
                (`canlog.py --states`)
     frame      on a capture with the ECU's own frame 0x6B0 (a recipe
