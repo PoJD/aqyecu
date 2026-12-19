@@ -2720,6 +2720,12 @@ written to the car.
   long before the capture's end that was, the two cells of each
   (named and scaled with `--image ORIGINAL`, the owner's original in
   the scratchpad; raw without), how long the fault has been present;
+  **every record's code in words** — `tools/faultwords.py`, one line
+  of this project's own for each of the 99 P-codes the table at
+  `0x79EE` can give (45 P0 by their generic meaning, 54 P1 by VW's
+  fault table for the 2.0 l Motronic; two not verified for this ECU
+  say so), kept with the tool and held to the image by
+  `faultwords.py --image ORIGINAL` —
   and **VCDS's own text for a code it has read off this car**, from
   the fault readings saved in `test/fixtures/vcds`; **a clearing run
   over CAN** — each step of the empty page's count with its second.
@@ -2732,7 +2738,8 @@ written to the car.
   never the repository's, and the tool is the same without one**
   (`tools/vcdslabels.py`); where the label names another cylinder
   than the code (022 / 023) the line says so and the code's name
-  stands. The label holds no fault text.
+  stands. The label holds no fault text: the words VCDS prints with a
+  fault are its own data, in its installation.
 - **How sure** (*reasoned*): **that the engine starts and runs as on
   `…-tel2`: about nineteen in twenty** — the same two entries, the
   same registers, a straight run of loads and stores behind a frame

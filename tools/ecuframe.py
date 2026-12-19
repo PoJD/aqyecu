@@ -143,7 +143,11 @@ as eight binary digits); `--dump --second` prints its frames.
 **The fault memory** (`--faults`, and in the report): what the fault
 page showed, as VCDS words it -- the P-code from the ECU's own table,
 sporadic or present, pending or confirmed, how often it was filed
-(`m59tel.fault_text`; `ecu/README.md`, *A second frame, 0x6B1*). **A
+(`m59tel.fault_text`; `ecu/README.md`, *A second frame, 0x6B1*) --
+**and the code in words** (`faultwords.py`: this project's own line for
+each of the 99 codes the ECU's table holds, kept with the tool, no
+network and no VCDS asked; VCDS's own text beside it for a code it has
+read off this car). **A
 record is taken when two frames running that show it agree**, and so
 is the number of records: the ECU may file a fault while the page reads
 it. Every change is printed with its second -- a record filed, one
@@ -257,6 +261,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 sys.path.insert(1, os.path.join(HERE, "..", "ecu"))
 import canlog  # noqa: E402
+import faultwords  # noqa: E402
 import m59tel  # noqa: E402
 import vcdslabels  # noqa: E402
 
@@ -1442,15 +1447,10 @@ Filing = collections.namedtuple("Filing", "a b time")
 History = collections.namedtuple("History", "entry first present last")
 
 
-def vag_number(code):
-    """The five-digit number VCDS prints before a P0 or P1 code, as the
-    ECU's own reader makes it (0x2C1AD): 0x4000, 0x400 more for a P1,
-    and the three low digits -- P0327 is 16711, P1240 17648. None for
-    another code."""
-    if code >> 12 > 1 or any((code >> s & 15) > 9 for s in (0, 4, 8)):
-        return None
-    return (0x4000 + 0x400 * (code >> 12) + 100 * (code >> 8 & 15)
-            + 10 * (code >> 4 & 15) + (code & 15))
+#: VCDS's five-digit number for a P0 or P1 code, as the ECU's own reader
+#: makes it (0x2C1AD): 0x4000, 0x400 more for a P1, and the three low
+#: digits -- P0327 is 16711, P1240 17648. None for another code.
+vag_number = faultwords.vag_number
 
 
 #: The fault readings VCDS saved off this car (`vcds_log.py --faults`).
@@ -1480,24 +1480,33 @@ def vcds_texts(folder=FAULT_READINGS):
 
 
 def fault_words(codes, texts=None):
-    """The lines that word `codes` (the ECU's, BCD) as VCDS did."""
+    """The lines that word `codes` (the ECU's, BCD): this project's own
+    words (`faultwords.py`, every code the ECU can file), and VCDS's own
+    text beside them where it has read the code off this car."""
     texts = vcds_texts() if texts is None else texts
     lines = []
     for code in sorted(set(codes)):
         vag = vag_number(code)
+        said = faultwords.words(code)
         lines.append(f"    P{code:04X}" + (
             "  no number of VCDS's" if vag is None else
-            f"  {vag} - {texts[vag]}" if vag in texts else
-            f"  {vag}: VCDS has not read it off this car, no text"))
+            f"  {vag}  " + (said or "no words for it (faultwords.py)")
+            + (f"  -- VCDS: {texts[vag]}" if vag in texts else "")))
     return lines
 
 
 def _fault_line(record, index, records):
+    """`P1240 (VCDS 17648) injector of cylinder 4 (N33): open circuit --
+    present, filed 7 times, record 1 of 1`: the fault page's record with
+    VCDS's number and the code in words (`faultwords.py`)."""
     text = m59tel.fault_text({"faults": records, "fault_i": index,
                               "fault_code": record.code, "fault_state": record.state,
                               "fault_obd": record.obd, "fault_count": record.count})
     vag = vag_number(record.code)
-    return text if vag is None else text.replace(",", f" (VCDS {vag}),", 1)
+    if vag is None:
+        return text
+    said = faultwords.words(record.code)
+    return text.replace(",", f" (VCDS {vag})" + (f" {said} --" if said else ","), 1)
 
 
 def fault_log(second):
@@ -1905,8 +1914,10 @@ def report_faults(name, second, out=sys.stdout, bursts=(), image=None):
         print(line, file=out)
     codes = [c.record.code for c in log if c.record is not None]
     if codes:
-        print("  as VCDS worded the code when it read it off this car (the "
-              "saved fault readings; its label holds no fault text):", file=out)
+        print("  the codes in words (faultwords.py: this project's own, kept "
+              "with the tool), and as VCDS worded the code when it read it off "
+              "this car (the saved fault readings; its label holds no fault "
+              "text):", file=out)
         for line in fault_words(codes):
             print(line, file=out)
     lines = history_lines(second, image)

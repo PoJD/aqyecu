@@ -19,7 +19,13 @@ the reader's own where there is one** (`tools/vcdslabels.py`, 19/12/2026:
 machine): the label's name and specification beside each field the ECU's
 frames carry, the tool's own cylinder kept where the label names another
 (022 / 023, below). Without a copy the tools are the same. The label holds
-the measuring blocks and the coding, no fault text.
+the measuring blocks and the coding, no fault text. **A fault's text is
+VCDS's own data, in its installation**: the ECU sends a number and a
+status byte and no word. This project keeps **its own words for every
+code the ECU can file** in `tools/faultwords.py` (99 P-codes, by the
+table in the ECU's image; 19/12/2026), and `ecuframe.py --faults`
+prints them beside each record of the fault page, VCDS's own text
+beside them for a code it has read off this car.
 
 The ECU is `06A 906 018` (`06A 906 018 EJ` on the screen), Motronic 5.9.2,
 labels `06A-906-018-AQY.LBL`.

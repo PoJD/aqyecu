@@ -800,7 +800,7 @@ class SecondFrame(unittest.TestCase):
         self.assertIn("0: 200  1: 200  2: 200  3: 200  4: 200  5: 200  6: 200  7: 200", text)
         self.assertRegex(text, r"the air \(003\.2\) +\d\.\d\d g/s at the first frame")
         self.assertRegex(text, r"the idle speed asked for \(056\.2\) +780 /min")
-        self.assertIn("the fault memory at the end: P0327 (VCDS 16711), sporadic, "
+        self.assertIn("the fault memory at the end: P0327 (VCDS 16711) knock sensor 1 (G61): signal too low -- sporadic, "
                       "pending, filed 2 times (1 record filed or changed", text)
         out = io.StringIO()
         ecuframe.report("x_z1.txt", rows, bursts, out)
@@ -833,7 +833,7 @@ class SecondFrame(unittest.TestCase):
                 for f in capture2(400):
                     fh.write(f"t{f.can_id:03X}8{f.data.hex().upper()}"
                              f"{f.ts_ms & 0xFFFF:04X}\n")
-            for args, has in ((["--faults", path], "P0327 (VCDS 16711), sporadic"),
+            for args, has in ((["--faults", path], "P0327 (VCDS 16711) knock sensor 1 (G61): signal too low -- sporadic"),
                               (["--dump", "--second", "--page", "5", path], "page 5  P0327"),
                               ([path], "the ECU's second frame")):
                 out = io.StringIO()
@@ -964,12 +964,15 @@ class FaultMemory(unittest.TestCase):
                       "not dated\n", text)
         self.assertIn("0.16 s  1 record  -- in the 0.08 s since 0.08 s\n", text)
         self.assertIn("2 records  -- in the 0.08 s since 0.24 s\n", text)
-        self.assertIn("P0327 (VCDS 16711), sporadic, pending, filed 1 times, record 1 of 1",
+        self.assertIn("P0327 (VCDS 16711) knock sensor 1 (G61): signal too low -- sporadic, pending, "
+                      "filed 1 times, record 1 of 1",
                       text)
         self.assertIn("2 records", text)
-        self.assertIn("P1240 (VCDS 17648), present, filed 7 times, record 2 of 2", text)
-        self.assertIn("at the end: P0327 (VCDS 16711), sporadic, pending, filed 1 times; "
-                      "P1240 (VCDS 17648), present, filed 7 times", text)
+        self.assertIn("P1240 (VCDS 17648) injector of cylinder 4 (N33): open circuit -- present, "
+                      "filed 7 times, record 2 of 2", text)
+        self.assertIn("at the end: P0327 (VCDS 16711) knock sensor 1 (G61): signal too low -- sporadic, pending, "
+                      "filed 1 times; "
+                      "P1240 (VCDS 17648) injector of cylinder 4 (N33): open circuit -- present, filed 7 times", text)
         out = io.StringIO()
         self.assertFalse(ecuframe.report_faults("x_z1.txt", [], out))
 
@@ -1113,8 +1116,9 @@ class FaultMemory(unittest.TestCase):
         self.assertEqual(ecuframe.vcds_texts(os.path.join(folder, "gone")), {})
         self.assertEqual(
             ecuframe.fault_words([0x1240, 0x0327, 0x1240, 0x2181], texts),
-            ["    P0327  16711: VCDS has not read it off this car, no text",
-             "    P1240  17648 - injector, cylinder 4 (N34)",
+            ["    P0327  16711  knock sensor 1 (G61): signal too low",
+             "    P1240  17648  injector of cylinder 4 (N33): open circuit"
+             "  -- VCDS: injector, cylinder 4 (N34)",
              "    P2181  no number of VCDS's"])
 
     def test_the_report_adds_vcds_wording_from_the_saved_readings(self):
@@ -1124,7 +1128,8 @@ class FaultMemory(unittest.TestCase):
         text = out.getvalue()
         self.assertIn("as VCDS worded the code when it read it off this car", text)
         # the corpus holds VCDS's own reading of this one (16/12/2026 among them)
-        self.assertRegex(text, r"\n    P1240  17648 - \S.*\(N34\)\n")
+        self.assertRegex(text, r"\n    P1240  17648  injector of cylinder 4 \(N33\): open circuit"
+                         r"  -- VCDS: \S.*\(N34\)\n")
         out = io.StringIO()
         ecuframe.report_faults("x_z1.txt", fault_rows([None] * 4), out)
         self.assertNotIn("as VCDS worded", out.getvalue())
