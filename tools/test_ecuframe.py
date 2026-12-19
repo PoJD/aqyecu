@@ -921,6 +921,38 @@ class FaultMemory(unittest.TestCase):
         self.assertEqual([(c.records, c.index) for c in log], [(1, None), (1, 0), (0, None)])
         self.assertEqual(ecuframe.fault_memory(second), (0, {}))
 
+    def test_a_clearing_over_can_is_the_empty_pages_count_one_more(self):
+        empty = lambda n: dict(faults=0, fault_i=255, cleared=n)  # noqa: E731
+        # no count on a page with a record; nought throughout prints nothing
+        second = fault_rows([(1, 0) + self.KNOCK] * 3 + [None] * 3)
+        self.assertEqual(ecuframe.clear_log(second), [ecuframe.Cleared(0.24, 0, None)])
+        self.assertEqual(ecuframe.clear_lines(second), [])
+        # a record, then the memory empty and the count at 1: taken on the
+        # second page that says so, dated between the pages
+        pages = [empty(0)] * 2 + [(1, 0) + self.KNOCK] * 2 + [empty(1)] * 2
+        second = fault_rows(pages)
+        log = ecuframe.clear_log(second)
+        self.assertEqual([c.count for c in log], [0, 1])
+        self.assertIsNone(log[0].since)
+        self.assertAlmostEqual(log[1].t, 0.32)
+        self.assertAlmostEqual(log[1].since, 0.24)
+        out = io.StringIO()
+        self.assertTrue(ecuframe.report_faults("x_z1.txt", second, out))
+        text = out.getvalue()
+        self.assertIn(f"cleared over CAN -- the count the empty page carries, how "
+                      f"often the ECU's own clearing ran on 0x6B8", text)
+        self.assertIn("0.00 s  0  -- as the capture found it\n", text)
+        self.assertIn("0.32 s  0 -> 1  -- a clearing ran to its end, in the "
+                      "0.08 s since 0.24 s\n", text)
+        self.assertIn("at the end: empty", text)
+        # one page alone that says 1 is not taken
+        second = fault_rows([empty(0)] * 2 + [empty(1)] + [empty(0)] * 2)
+        self.assertEqual([c.count for c in ecuframe.clear_log(second)], [0])
+        # the ignition off and on puts the count back
+        second = fault_rows([empty(2)] * 2 + [empty(0)] * 2)
+        self.assertIn("2 -> 0  -- the ECU set its CAN up again",
+                      "\n".join(ecuframe.clear_lines(second)))
+
     def test_the_report_words_it_as_vcds_does(self):
         present = (0x1240, 0x41, 1, 7)
         pages = [None] * 2 + [(1, 0) + self.KNOCK] * 2 + [(2, 0) + self.KNOCK,

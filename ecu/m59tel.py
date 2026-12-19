@@ -41,13 +41,22 @@ the whole of it counts the frames.
 recording still asked of VCDS — README, *A second frame, 0x6B1*): eight
 pages by the burst counter's low three bits, from message object 11,
 filled and sent right behind 0x6B0 by `build2()` and `build_pass2()` —
-792 bytes in the erased flash behind each part, entered by the one jump
+797 bytes in the erased flash behind each part, entered by the one jump
 each part ends in (`build(second=True)`, `build_pass(second=True)`,
 `second_jumps()`). Its page 5 is the fault memory, a record in three
 frames running: the record with the code VCDS's own reader would send,
 what the ECU stored at its first filing and at its last (two cells and
 the ECU's own running time, `FAULT_PARTS`). With them the recipe is
 `...-tel3`; `decode2`, `encode2` and `SCALE2` are its readers'.
+
+**The fault memory cleared over CAN** (`_clear()`, `build_clear()`; the
+owner, 19/12/2026 — README, *The fault memory cleared over CAN*): 208
+bytes behind bank 5's second-frame code, so in the loop before the
+start alone. Message object 12 is set up to receive `CLEAR_ID`; eight
+bytes that are `CLEAR_KEY` run the generic OBD reader's own six
+instructions (`CLEAR_AS`), and `CLEARED` — sent on the fault page while
+the memory is empty — counts the clearings that came back.
+`tools/ecuclear.py` sends the frame.
 
 **It holds no ECU code.** The bytes are this project's own, and
 `m59img.py` carries the same bytes fixed (`TELEMETRY_PATCH` ...
@@ -101,9 +110,22 @@ F0, F1, F6, F7 = 0xF0, 0xF1, 0xF6, 0xF7   # scratch in the wait (README); at the
 CAN_ID2 = 0x6B1
 PATCH2 = 0x17AB0                  # erased flash behind the first part's 404 bytes
 PASS_PATCH2 = 0x1BC10             # and behind the pass's 376
+CLEAR_PATCH = 0x17DCD             # behind the second frame's 797 bytes in bank 5
 OBJ2 = 0xE8B0                     # the CAN controller's message object 11
 CTL0_2, CTL1_2, ARB_2, CFG_2, DATA2 = OBJ2, OBJ2 + 1, OBJ2 + 2, OBJ2 + 6, OBJ2 + 7
 SHOWN = STAMP + 1                 # object 10's second data byte: b2 of the fault page sent last
+# ---- the clearing over CAN (`_clear`): bank 5 alone, behind the second frame's code
+CLEAR_ID = 0x6B8                  # nothing on the car's bus sends it; its low three bits 0,
+                                  # as every identifier the ECU sets up itself
+CLEAR_KEY = b"CLRFAULT"           # the frame's eight bytes
+OBJ3 = 0xE8C0                     # message object 12, set up to receive as the ECU's own 0x440 is
+CTL0_3, CTL1_3, ARB_3, CFG_3, DATA3 = OBJ3, OBJ3 + 1, OBJ3 + 2, OBJ3 + 6, OBJ3 + 7
+CLEARED = SHOWN + 1               # object 10's third data byte: clearings run since object 12
+                                  # was set up; b3 of the fault page with an empty memory
+#: The generic OBD reader's own clearing (bank 5, 0x15367): the list's
+#: end put back to its start, then these four of the fixed area.
+CLEAR_CALLS = (0x32EF, 0x2FF4, 0x3880, 0x6B0B)
+CLEAR_AS = 0x15367                # where the ECU's own code does the same
 FAULTS = 0xC12E                   # the fault memory: records of 16 bytes from here
 FAULTS_END = 0xC30E               # the word that points behind the last; the list's own end
 FAULT_ROOM = (FAULTS_END - FAULTS) // 16
@@ -404,7 +426,9 @@ def _frame2(a):
     a.label("none")
     a.stb_mem(0x00, DATA2 + 1)
     a.stb_mem(0x02, DATA2 + 2)           # register 02 reads all ones: no record
-    for at in range(3, 8):
+    a.ldb_mem(F0, CLEARED)               # clearings over CAN since the ignition came on
+    a.stb_mem(F0, DATA2 + 3)
+    for at in range(4, 8):
         a.stb_mem(0x00, DATA2 + at)
     a.sjmp("send")
     a.label("some")
@@ -466,6 +490,58 @@ def _frame2(a):
     a.stb_mem(F6, CTL1_2)
 
 
+def _clear(a):
+    """The clearing over CAN, written into `a` — the loop before the
+    start alone (the ignition on, the engine not turning), entered
+    behind the second frame's code. Message object 12 is set up to
+    receive `CLEAR_ID` the way the ECU's set-up makes its own receive
+    objects (table 0x06A0: control 0 `95`, control 1 `55`, configuration
+    `80`); a frame is taken as the ECU's own receiving takes one
+    (0x15CB8: NewDat in control 1, `55` written back, control 1 read
+    again), and **on the eight bytes of `CLEAR_KEY` the generic OBD
+    reader's own clearing runs, instruction for instruction (0x15367)**.
+    `CLEARED` counts the clearings run. Uses F0 and F7 beside what the
+    ECU's routines use."""
+    a.ldb_mem(F7, CTL0_3)                # object 12 valid? (the ECU's set-up clears 9-15)
+    a.jbs(F7, 7, "listening")
+    if CLEAR_ID & 7:
+        raise ValueError("the identifier's low three bits are taken as 0")
+    a.ldb_imm(F7, CLEAR_ID >> 3)
+    a.stb_mem(F7, ARB_3)
+    a.stb_mem(0x00, ARB_3 + 1)
+    a.stb_mem(0x00, ARB_3 + 2)
+    a.stb_mem(0x00, ARB_3 + 3)
+    a.ldb_imm(F7, 0x80)                  # eight bytes, received, a standard identifier
+    a.stb_mem(F7, CFG_3)
+    a.stb_mem(0x00, CLEARED)             # no clearing run yet
+    a.ldb_imm(F7, 0x55)                  # control 1: nothing new
+    a.stb_mem(F7, CTL1_3)
+    a.ldb_imm(F7, 0x95)                  # control 0: valid, no interrupt
+    a.stb_mem(F7, CTL0_3)
+    a.label("out")
+    a.ljmp(IDLE)
+    a.label("listening")
+    a.ldb_mem(F7, CTL1_3)
+    a.jbc(F7, 1, "out")                  # NewDat clear: no frame came
+    a.ldb_imm(F7, 0x55)                  # taken, as the ECU's own receiving does
+    a.stb_mem(F7, CTL1_3)
+    for k, b in enumerate(CLEAR_KEY):
+        a.ldb_mem(F7, DATA3 + k)
+        a.cmpb_imm(F7, b)
+        a.jne("out")
+    a.ldb_mem(F7, CTL1_3)
+    a.jbs(F7, 1, "out")                  # another came while this one was read: the next pass
+    a.stb_mem(0x00, DATA3)               # the key is used up
+    a.ld_imm(F0, FAULTS)                 # the generic reader's own clearing, 0x15367
+    a.st_mem(F0, FAULTS_END)
+    for routine in CLEAR_CALLS:
+        a.lcall(routine)
+    a.ldb_mem(F0, CLEARED)               # one more clearing run
+    a.incb(F0)
+    a.stb_mem(F0, CLEARED)
+    a.ljmp(IDLE)
+
+
 def build(second=False):
     """The patch for the loop before the start, assembled: (the
     assembler, its bytes). `second`: once 0x6B0 is asked for it goes on
@@ -498,10 +574,22 @@ def build(second=False):
 def build2():
     """The second frame's code for the loop before the start: (the
     assembler, its bytes). Entered from `build(second=True)`'s last
-    jump; leaves for the ECU's routine as that part did."""
+    jump; goes on to the clearing's code right behind it
+    (`build_clear()`), which leaves for the ECU's routine as that part
+    did."""
     a = Asm(m96dis.logical(PATCH2))
     _frame2(a)
-    a.ljmp(IDLE)
+    a.ljmp(a.pc + 3)
+    return a, a.finish()
+
+
+def build_clear():
+    """The clearing over CAN, behind `build2()`'s code in bank 5: (the
+    assembler, its bytes)."""
+    if CLEAR_PATCH != PATCH2 + len(build2()[1]):
+        raise ValueError("the clearing's code stands right behind the second frame's")
+    a = Asm(m96dis.logical(CLEAR_PATCH))
+    _clear(a)
     return a, a.finish()
 
 
@@ -562,12 +650,13 @@ def place(img=None, running=False, second=False):
     places checked first), or nothing but erased flash. `running`: the
     patch for the running engine's pass and its hook as well. `second`:
     the second frame's code behind each part (`...-tel3`; with it the
-    pass's part always)."""
+    pass's part always) and the clearing's behind bank 5's."""
     out = bytearray(img) if img is not None else bytearray(b"\xff" * 0x40000)
     a, code = build(second)
     parts = [(PATCH, code, hooks(a))]
     if second:
         parts.append((PATCH2, build2()[1], {}))
+        parts.append((CLEAR_PATCH, build_clear()[1], {}))
     if running or second:
         a, code = build_pass(second)
         parts.append((PASS_PATCH, code, pass_hook(a)))
@@ -617,6 +706,12 @@ def listing2():
     jump = _last_jump(build(True)[0], PATCH)
     return _jump_line(was, img, jump) + "\n\n" + m96dis.listing(
         img, PATCH2, PATCH2 + len(build2()[1]))
+
+
+def listing_clear():
+    """The clearing's code as `m96dis.py` reads it back."""
+    return m96dis.listing(place(second=True), CLEAR_PATCH,
+                          CLEAR_PATCH + len(build_clear()[1]))
 
 
 def listing_pass2():
@@ -738,7 +833,8 @@ def decode2(data):
     side of nought; a spare byte is left out. **The fault page** gives
     `faults`, `fault_i` (the record, from 0; 255 with none), `fault_part`
     (0 to 2; 3 is no part the code sends) and that part's fields
-    (`FAULT_PARTS`)."""
+    (`FAULT_PARTS`) — or, with no record, `cleared` alone: the clearings
+    run over CAN since the ignition came on (`_clear`)."""
     if len(data) != 8:
         raise ValueError(f"the frame has 8 bytes, not {len(data)}")
     page = data[0] & 7
@@ -749,6 +845,8 @@ def decode2(data):
         out = {"faults": data[1], "fault_i": data[2] if none else data[2] & 0x3F,
                "fault_part": 0 if none else data[2] >> 6}
         fields = FAULT_PARTS.get(out["fault_part"], ())
+        if none:
+            return data[0], page, {**out, "cleared": data[3]}
     for f in fields:
         v = data[f.at]
         if f.kind in ("word", "regw", "recw"):
@@ -776,6 +874,9 @@ def encode2(counter, fields):
         data[1] = fields.get("faults", 0) & 0xFF
         data[2] = NO_FAULT if i == NO_FAULT else part << 6 | i & 0x3F
         layout = FAULT_PARTS[part]
+        if i == NO_FAULT:
+            data[3] = fields.get("cleared", 0) & 0xFF
+            return bytes(data)
     for f in layout:
         v = fields.get(f.name, 0)
         if f.kind == "code":
@@ -911,17 +1012,24 @@ def _spaces(cells, second=False):
 
 
 def run_wait(cells, burst, sent, since_call=6000, in_pass=7000, tick=0x4321,
-             valid=True, second=False):
+             valid=True, second=False, called=None, again=False):
     """Patch A from the wait's hook to the ECU's own routine.
 
     `burst` the ECU's counter, `sent` b0 of the frame last sent,
     `since_call` microseconds since the send routine's call, `in_pass`
     since the pass's tick. `second`: the image with the second frame's
-    code (object 11 valid unless `cells` says otherwise). Returns (the
-    Cpu, instructions run).
+    code (object 11 valid unless `cells` says otherwise) and the
+    clearing's (object 12 valid with nothing new, unless `cells` says
+    otherwise). `called`: a list that takes (the routine, the list's
+    end then, the stack pointer) for each of `CLEAR_CALLS` the code
+    calls — the desk stands in for the ECU's four routines, each
+    returning at once. `again`: control 1 of object 12 reads NewDat set
+    once more after the code has cleared it (another frame came).
+    Returns (the Cpu, instructions run).
     """
     data, code = _spaces(cells, second)
     data[CTL0_2], data[CTL1_2] = cells.get(CTL0_2, 0x95), 0x55
+    data[CTL0_3], data[CTL1_3] = cells.get(CTL0_3, 0x95), cells.get(CTL1_3, 0x55)
     data[BURST] = burst
     data[TICK], data[TICK + 1] = tick & 0xFF, tick >> 8
     t = (tick + in_pass) & 0xFFFF
@@ -930,8 +1038,26 @@ def run_wait(cells, burst, sent, since_call=6000, in_pass=7000, tick=0x4321,
     data[CTL0] = 0x95 if valid else 0x55
     data[CTL1] = 0x55
     data[DATA] = sent
-    cpu = Cpu(data, code)
-    return cpu, cpu.run(m96dis.logical(HOOK_WAIT), {IDLE})
+    cpu = _Again(data, code) if again else Cpu(data, code)
+    pc, n = m96dis.logical(HOOK_WAIT), 0
+    while True:
+        n += cpu.run(pc, {IDLE, *CLEAR_CALLS})
+        if cpu.pc == IDLE:
+            return cpu, n
+        if called is None:
+            raise RuntimeError(f"the code called {cpu.pc:04X}")
+        called.append((cpu.pc, cpu.rw(FAULTS_END), cpu.sp))
+        pc = cpu._pop()                  # the routine's RET
+
+
+class _Again(Cpu):
+    """A frame comes again while the first is read: control 1 of object
+    12 shows NewDat set at every read after the code has written it."""
+
+    def wb(self, a, v):
+        super().wb(a, v)
+        if a == CTL1_3:
+            self.m[a] = 0x56
 
 
 def run_send(timer, registers=None):
@@ -1061,7 +1187,7 @@ def checks(img=None):
         out.append((f"each of the patch's {len(mine)} opcodes stands in the "
                     f"ECU's own code of the bank (the rarest, {rare:02X}, "
                     f"{fac[rare]} times)", all(fac[op] for op in mine)))
-    return out + checks_pass(img) + checks_second(img)
+    return out + checks_pass(img) + checks_second(img) + checks_clear(img)
 
 
 def _plain(cpu):
@@ -1197,10 +1323,11 @@ DESK_CELLS2 = {0x4E: 0x9A, 0x4F: 0x02, 0xCD70: 0x55, 0xCD71: 0x1B, 0xB9: 0x08,
                0xCD2A: 0x77, 0xCD2B: 0x03, RUN_TIME: 0x3C, RUN_TIME + 1: 0x0B}
 DESK_FRAMES2 = {0: "9A 02 55 1B 08 58 5A", 1: "10 27 C3 5C 4E 41 02",
                 2: "4A 80 5E 78 18 01 FD", 3: "02 02 27 FF 05 02 3C",
-                4: "9A 02 55 1B 08 58 5A", 5: "00 FF 00 00 00 00 00",
+                4: "9A 02 55 1B 08 58 5A", 5: "00 FF 2A 00 00 00 00",
                 6: "40 F8 34 12 81 65 A0", 7: "52 01 43 00 77 03 0B"}
 #: three records for the fault page: (the entry, bytes 1, 2 and 7)
 DESK_FAULTS = ((0x6A, 0xC1, 0xC1, 3), (0x04, 0x84, 0x00, 1), (0x70, 0x42, 0x00, 9))
+DESK_CLEARED = 0x2A               # the desk's count of clearings: page 5's b3 above
 
 
 def desk_record(i, record):
@@ -1219,12 +1346,12 @@ def desk_codes(entry):
                                              for j in (1, 2, 3, 4)])
 
 
-def fault_cells(records, shown=0xFF, table=desk_codes, end=None):
+def fault_cells(records, shown=0xFF, table=desk_codes, end=None, cleared=DESK_CLEARED):
     """The cells of a fault memory holding `records` — (entry, byte 1,
     byte 2, byte 7) each, the other bytes `desk_record()`'s — with
-    `shown` b2 of the fault page sent last and `table(entry)` the five
-    bytes of an entry's codes."""
-    cells = {SHOWN: shown}
+    `shown` b2 of the fault page sent last, `table(entry)` the five
+    bytes of an entry's codes and `cleared` the clearings' count."""
+    cells = {SHOWN: shown, CLEARED: cleared}
     for e in range(CODES_N):
         for j, b in enumerate(table(e)):
             cells[CODES + 5 * e + j] = b
@@ -1237,15 +1364,16 @@ def fault_cells(records, shown=0xFF, table=desk_codes, end=None):
     return cells
 
 
-def fault_page(records, shown, table=desk_codes, end=None):
+def fault_page(records, shown, table=desk_codes, end=None, cleared=DESK_CLEARED):
     """What the fault page must carry, written out in Python — the
     record's part by VCDS's own reader (0x2C1F2-0x2C2A7), the two parts
     after it the record's own bytes: (the frame's bytes 1 to 7, b2 then
-    sent). A record comes in three frames running, then the next one."""
+    sent). A record comes in three frames running, then the next one;
+    with none the page carries the clearings' count."""
     n = (len(records) if end is None else (end - FAULTS) >> 4
          if FAULTS <= end <= FAULTS_END else 0)
     if not n:
-        return bytes((0, NO_FAULT, 0, 0, 0, 0, 0)), shown
+        return bytes((0, NO_FAULT, cleared, 0, 0, 0, 0)), shown
     b2 = (shown + 0x40) & 0xFF
     if b2 >= 0xC0:
         b2 = (b2 & 0x3F) + 1
@@ -1336,7 +1464,8 @@ def checks_second(img=None):
         out.append((f"0x6B1, {part}: every page's frame behind 0x6B0's, the "
                     f"same counter in both, {min(counts)} to {max(counts)} "
                     f"instructions for the two ({min(alone)} to {max(alone)} "
-                    f"for 0x6B0 alone), nothing written outside the two "
+                    f"for 0x6B0 alone; the wait's with the look at object "
+                    f"12), nothing written outside the two "
                     f"objects and {SHOWN:04X}", good))
     quiet = True
     for part in ("wait", "pass"):
@@ -1391,7 +1520,8 @@ def checks_second(img=None):
         good &= bytes(cpu.m[DATA2 + 1:DATA2 + 8]) == want
         good &= cpu.m[SHOWN] == shown and not [w for w, _ in _plain(cpu) if not mine(w)]
     out.append(("the fault page: an empty memory, a pointer below the list "
-                "or beyond its room (no record: 00 FF and five noughts), one "
+                "or beyond its room (no record: 00 FF, the clearings' count "
+                "and four noughts), one "
                 "record, two, thirty, the list shorter than the record shown "
                 "last, a wild b2 kept from before — each as the page's rule "
                 "written out, the list's own bounds as VCDS's reader", good))
@@ -1467,6 +1597,145 @@ def checks_second(img=None):
     return out
 
 
+def checks_clear(img=None):
+    """The clearing over CAN on the desk: [(what, passed)]. The ECU's
+    four routines are stood in for (`run_wait`'s `called`); with the
+    original image, the code is held to the ECU's own clearing and
+    receiving as well."""
+    out = []
+    blank = place(second=True)
+    a, code = build_clear()
+    ins = m96dis.disasm(blank, CLEAR_PATCH, CLEAR_PATCH + len(code))
+    same = len(ins) == len(a.lines) and all(
+        i.off - CLEAR_PATCH == off and (
+            m96dis.logical(i.target) == a.target(to) and i.text.startswith(text)
+            if to is not None else i.text == text)
+        for i, (off, text, to) in zip(ins, a.lines))
+    out.append((f"the clearing: {len(code)} bytes at {CLEAR_PATCH:05X} read back "
+                f"through m96dis.py as the {len(a.lines)} instructions written; "
+                f"{(CLEAR_PATCH | 0x3FFF) + 1 - CLEAR_PATCH - len(code)} bytes of "
+                f"the bank left", same))
+    pass_text = [t for _, t, _ in build_pass2()[0].lines]
+    out.append(("the running engine's pass holds none of it: no call, object "
+                "12 not named", not any(
+                    t.startswith("LCALL") or f"{OBJ3 >> 4:03X}" in t for t in pass_text)))
+    base = {**DESK_CELLS, **DESK_CELLS2, **fault_cells(DESK_FAULTS)}
+    back = m96dis.logical(HOOK_WAIT) + 3
+    frames = lambda w: OBJ <= w < OBJ + 15 or OBJ2 <= w < OBJ2 + 15 or w == SHOWN  # noqa: E731
+    mine = lambda cpu: [(w, v) for w, v in _plain(cpu) if not frames(w)]  # noqa: E731
+    key = {DATA3 + k: b for k, b in enumerate(CLEAR_KEY)}
+    # nothing came
+    called = []
+    cpu, n = run_wait(base, 9, 8, second=True, called=called)
+    out.append((f"object 12 valid and no frame: nothing written, no call "
+                f"({n} instructions with the two frames)",
+                not mine(cpu) and not called and cpu.top() == back))
+    # the object not valid: set up, as the ECU sets up its own
+    called = []
+    cpu, n = run_wait({**base, **key, CTL0_3: 0x55, CTL1_3: 0x56, CLEARED: 9},
+                      9, 8, second=True, called=called)
+    obj = bytes(cpu.m[OBJ3:DATA3])
+    out.append((f"object 12 not valid: set up to receive {CLEAR_ID:03X} — "
+                f"identifier {obj[2]:02X} {obj[3]:02X}, configuration "
+                f"{obj[6]:02X}, the count at 0, control 1 {obj[1]:02X}, control 0 "
+                f"{obj[0]:02X}, in that order — and nothing cleared in that pass",
+                [w for w, _ in mine(cpu)] == [ARB_3, ARB_3 + 1, ARB_3 + 2, ARB_3 + 3,
+                                              CFG_3, CLEARED, CTL1_3, CTL0_3]
+                and obj == bytes((0x95, 0x55, CLEAR_ID >> 3, 0, 0, 0, 0x80))
+                and cpu.m[CLEARED] == 0 and not called and cpu.top() == back))
+    # a frame that is not the key
+    good, tried = True, 0
+    wrong = [bytes(8), bytes(CLEAR_KEY[::-1]), CLEAR_KEY[:7] + b"\x00",
+             b"\x00" + CLEAR_KEY[1:]]
+    wrong += [CLEAR_KEY[:k] + bytes([CLEAR_KEY[k] ^ 1 << bit]) + CLEAR_KEY[k + 1:]
+              for k in range(8) for bit in range(8)]
+    for data in wrong:
+        called = []
+        c = {**base, CTL1_3: 0x56, **{DATA3 + k: b for k, b in enumerate(data)}}
+        cpu, n = run_wait(c, 9, 8, second=True, called=called)
+        good &= (mine(cpu) == [(CTL1_3, 0x55)] and not called and cpu.top() == back
+                 and bytes(cpu.m[DATA3:DATA3 + 8]) == data)
+        tried += 1
+    out.append((f"a frame that is not the key ({tried} tried: every bit of it "
+                f"changed in turn, noughts, the key backwards): taken — "
+                f"control 1 back to 55 — and nothing else", good))
+    # the key
+    called = []
+    cpu, n = run_wait({**base, **key, CTL1_3: 0x56}, 9, 8, second=True, called=called)
+    after = [w for w, _ in mine(cpu)]
+    ret = m96dis.logical(CLEAR_PATCH) + [off for off, t, _ in a.lines
+                                         if t == "LCALL"][0]
+    out.append((f"the key: control 1 back to 55, the key's first byte "
+                f"zeroed, the list's end ({FAULTS_END:04X}) put to its start "
+                f"({FAULTS:04X}), then {', '.join(f'{r:05X}' for r in CLEAR_CALLS)} "
+                f"called in that order with the way back on the stack, the "
+                f"count one more ({DESK_CLEARED:02X} to {cpu.m[CLEARED]:02X}), and "
+                f"on to the ECU's routine with the stack as it was",
+                after == [CTL1_3, DATA3, FAULTS_END, FAULTS_END + 1, CLEARED]
+                and [r for r, _, _ in called] == list(CLEAR_CALLS)
+                and all(end == FAULTS and sp == Cpu.STACK - 4 for _, end, sp in called)
+                and cpu.m[CLEARED] == DESK_CLEARED + 1 and cpu.m[DATA3] == 0
+                and cpu.m[CTL1_3] == 0x55 and cpu.rw(FAULTS_END) == FAULTS
+                and cpu.top() == back and cpu.sp == Cpu.STACK - 2
+                and ret > 0))
+    # the page that follows shows the count (the desk's routines empty nothing: by the model)
+    c = {**base, **fault_cells(()), CLEARED: DESK_CLEARED + 1}
+    cpu, n = run_wait(c, 5, 4, second=True)
+    out.append(("the fault page with the memory empty then carries the "
+                "count in b3", bytes(cpu.m[DATA2 + 1:DATA2 + 8])
+                == fault_page((), 0xFF, cleared=DESK_CLEARED + 1)[0]))
+    # another frame while the key is read
+    called = []
+    cpu, n = run_wait({**base, **key, CTL1_3: 0x56}, 9, 8, second=True,
+                      called=called, again=True)
+    out.append(("another frame come while the key is read: nothing cleared "
+                "in that pass, the frame still there for the next",
+                not called and cpu.m[CTL1_3] == 0x56 and cpu.m[CLEARED] == DESK_CLEARED
+                and bytes(cpu.m[DATA3:DATA3 + 8]) == CLEAR_KEY and cpu.top() == back))
+    # no burst since the last frame: the code is not reached at all
+    called = []
+    cpu, n = run_wait({**base, **key, CTL1_3: 0x56}, 9, 9, second=True, called=called)
+    out.append(("no burst since the last frame: object 12 not looked at",
+                not _plain(cpu) and not called))
+    if img is not None:
+        theirs = [i.text for i in m96dis.disasm(img, CLEAR_AS, CLEAR_AS + 21)]
+        at = [off for off, t, _ in a.lines if t.startswith(f"LD {F0:02X},#")][0]
+        ours = [i.text for i in m96dis.disasm(blank, CLEAR_PATCH + at,
+                                              CLEAR_PATCH + at + 21)]
+        out.append((f"the six instructions of the clearing are the generic "
+                    f"reader's own at {CLEAR_AS:05X} ({'; '.join(theirs)})",
+                    ours == theirs and len(theirs) == 6))
+        vcds = [i.text for i in m96dis.disasm(img, 0x2C2E8, 0x2C310)]
+        out.append(("VCDS's clearing (bank B, 2C2E8) calls the same four in "
+                    "the same order",
+                    [t for t in vcds if t.startswith("LCALL")][:4]
+                    == [f"LCALL {r:05X}" for r in CLEAR_CALLS]))
+        row = bytes(img[0x06A0:0x06A8])           # object 5, 0x440: the ECU's own
+        out.append((f"object 12 is set up as the ECU's table sets up its own "
+                    f"receive object for 440 ({row[:7].hex(' ').upper()}): the "
+                    f"same controls and configuration, the identifier's low "
+                    f"bytes 0 as in every row",
+                    (row[0], row[1], row[6]) == (0x95, 0x55, 0x80)
+                    and (row[2] << 3) == 0x440 and not any(row[3:6])
+                    and all(not any(img[r + 3:r + 6]) for r in range(0x0680, 0x06C0, 8))))
+        took = [i.text for i in m96dis.disasm(img, 0x15CB8, 0x15CCA)]
+        out.append((f"a frame is taken as the ECU takes its own "
+                    f"({'; '.join(took)})",
+                    took == ["LDB F0,E851[00]", "JBS F0,1,15CC2", "SJMP 15D0C",
+                             "LDB F0,#55", "STB F0,E851[00]"]))
+        ops = sorted({i.op for i in ins})
+        own = {i.op for i in m96dis.disasm(img, HOOK_WAIT, PATCH - 0x10)}
+        out.append((f"each of the clearing's {len(ops)} opcodes stands in bank "
+                    f"5's own code", set(ops) <= own))
+        seen = set()
+        for r in range(0x0680, 0x06C0, 8):
+            seen.add(img[r + 2] << 3)
+        out.append((f"the ECU's own identifiers ({', '.join(f'{i:03X}' for i in sorted(seen))}) "
+                    f"and the telemetry's two leave {CLEAR_ID:03X} free",
+                    CLEAR_ID not in seen | {CAN_ID, CAN_ID2}))
+    return out
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=" ".join(__doc__.split("\n\n")[0].split()))
     ap.add_argument("--image", help="the original image, to check the patch's place in it")
@@ -1482,6 +1751,8 @@ def main(argv=None):
     print(listing2())
     print()
     print(listing_pass2())
+    print()
+    print(listing_clear())
     print()
     bad = 0
     for what, ok in checks(img):

@@ -59,7 +59,7 @@ field on `90` and `91`). **Between the sessions** the converter (version
 | **001.3 / 033.1** the lambda controller, **033.2** the front probe, **036.1** the rear | all three; `ecuframe.py --lambda` (the loop update by update), `changecheck.py` | Lambda, Front, Rear | no |
 | **202** — each cylinder's roughness, **204.1** the crank wheel's band learnt | both | each cylinder's roughness | no |
 | **006.4** — the altitude factor | yes | Altitude | no (006.3, the intake air's temperature, is VCDS's) |
-| **the fault memory** | — (the engine lamp is on the bus, `canlog.py --states`) | — | **always**: before a write, and at the end of every session with VCDS connected; clearing and 098 are his, by hand |
+| **the fault memory** | — (the engine lamp is on the bus, `canlog.py --states`) | — | **always**: before a write, and at the end of every session with VCDS connected; clearing and 098 are his, by hand (the engine's memory can be cleared over CAN from `…-tel3` on, below — on his word alone) |
 | **003** — the air mass, the throttle plate, the spark | — (the load `A6` is in the frame; the air in g/s and the spark are not) | — | **every captured drive**: the idle's air, advance and the spark's gain, the pulls' air a stroke, the spark against a map's prediction. Alone in the log it comes about three times as often as in a log of three |
 | **055 / 056** — the idle regulator, the learnt idle air | — | — | **20 s at the end of a warm stop**, on a drive read on the idle; after the intake was off (`plan.md`, Step 3) |
 | **004** (the supply, the intake air), **006.3**, **010**, **026** (the knock sensors' levels), **037**'s verdict, **070**, the basic-setting blocks | — | — | when a test names them |
@@ -81,9 +81,15 @@ every one of them one cell in the image (`ecu/README.md`, *The cells
 behind VCDS's other blocks, and the fault memory*). Built at the desk
 19/12 as `…-tel3` (*A second frame, 0x6B1*, there), not written;
 until its session has held every field to VCDS, the table above
-stands. Clearing, basic settings and adaptation stay VCDS's whatever a
-frame carries (a clearing over CAN is a proposal, `../proposals.md`
-C10: the ECU waits for no diagnostic frame on CAN as it stands).
+stands. Basic settings and adaptation stay VCDS's whatever a frame
+carries. **Clearing the engine's fault memory is built into the same
+image** (19/12, *the owner*: a frame on identifier 0x6B8 with the
+ignition on and the engine stopped runs the ECU's own clearing, 032
+reset with it as by VCDS's; `tools/ecuclear.py`, `ecu/README.md`, *The
+fault memory cleared over CAN*) — **not run on the car yet, and sent
+only on his word each time**; until `plan.md`'s session has shown it
+to work, clearing is VCDS's too. The other units' memories are VCDS's
+for good.
 
 ## The blocks
 

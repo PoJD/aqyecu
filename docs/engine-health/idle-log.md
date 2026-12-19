@@ -4193,7 +4193,12 @@ time at its first and last filing (which VCDS never showed) — so that
 VCDS and the OBD socket are for changes alone; built at the desk the same day (`…-wot4-tel3`, run
 in the simulator, `ecu/README.md`), **and written with `wot4` in one
 image** (*the owner*, the same day): one write, one drive with the
-holds in 5th and a standing with VCDS.
+holds in 5th and a standing with VCDS. **The same image clears the
+fault memory on a frame from the bus** (*the owner*, the same day, at
+his question how VCDS's clearing works: the ECU's own clearing, 032
+reset with it, on identifier 0x6B8 with the ignition on and the engine
+stopped; `tools/ecuclear.py`, sent only on his word) — built at the
+desk, not run on the car.
 
 The frame is read by `tools/ecuframe.py` and the whole routine after a
 capture by `tools/aftercapture.py`; the cylinders of a capture with the

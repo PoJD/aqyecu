@@ -63,6 +63,12 @@ class Asm:
     def stb_mem(self, src, addr):
         self._emit(f"STB {src:02X},{addr:04X}[00]", 0xC7, 0x01, *self._w(addr), src)
 
+    def ld_imm(self, dst, v):
+        self._emit(f"LD {dst:02X},#{v:04X}", 0xA1, *self._w(v), dst)
+
+    def st_mem(self, src, addr):
+        self._emit(f"ST {src:02X},{addr:04X}[00]", 0xC3, 0x01, *self._w(addr), src)
+
     def push(self, reg):
         self._emit(f"PUSH {reg:02X}", 0xC8, reg)
 
@@ -169,6 +175,11 @@ class Asm:
         """A jump to a logical address outside the patch."""
         d = (addr - (self.pc + 3)) & 0xFFFF
         self._emit("LJMP", 0xE7, *self._w(d), to=addr)
+
+    def lcall(self, addr):
+        """A call of a routine of the ECU's own, by its logical address."""
+        d = (addr - (self.pc + 3)) & 0xFFFF
+        self._emit("LCALL", 0xEF, *self._w(d), to=addr)
 
     def finish(self):
         for pos, kind, label in self.fix:
@@ -290,6 +301,9 @@ class Cpu:
         elif op == 0xC7:                                     # STB, indexed
             a = self._operand(aa, 1)
             self.wb(a, self.rb(self._fetch()))
+        elif op == 0xC3:                                     # ST, indexed
+            a = self._operand(aa, 2)
+            self.ww(a, self.rw(self._fetch()))
         elif base in (0x98, 0x78, 0x68, 0x88):               # CMPB, SUBB, SUB, CMP
             w = 2 if base in (0x68, 0x88) else 1
             v = self._val(self._operand(aa, w), w)
