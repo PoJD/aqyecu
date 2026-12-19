@@ -234,6 +234,54 @@ class Reports(unittest.TestCase):
         fn(*args, out=out)
         return out.getvalue()
 
+    #: A label in Ross-Tech's format, made up: the real one is never here.
+    LABEL = ("022,3,Cylinder 1 ignition,retard angle,Specification: 0.0...15.0 degCA\n"
+             "022,4,Cylinder 2 ignition,retard angle,Specification: 0.0...15.0 degCA\n"
+             "033,1,Bank 1,lambda control,Specification: -10.0...+10.0 %\n"
+             "003,2,Air mass,,Specification: 2.0...5.0 g/s\n"
+             "001,1,Engine speed,,Specification: 740...820 /min\n")
+
+    def test_the_cylinder_a_cell_is_by_the_code(self):
+        self.assertEqual(ecuframe.code_cylinder("cylinder 3's retard"), 3)
+        self.assertEqual([ecuframe.code_cylinder(f"the knock sensor's level, slot {i}")
+                          for i in range(4)], [1, 3, 4, 2])
+        self.assertIsNone(ecuframe.code_cylinder("the lambda controller"))
+
+    def test_the_labels_words_and_the_code_over_them(self):
+        labels = ecuframe.vcdslabels.parse(self.LABEL)
+        self.assertIsNone(ecuframe.label_words(None, "033", 1, "the lambda controller"))
+        self.assertIsNone(ecuframe.label_words({}, "033", 1, "the lambda controller"))
+        self.assertIsNone(ecuframe.label_words(labels, "202", 1, "cylinder 1's roughness"))
+        self.assertEqual(ecuframe.label_words(labels, "033", 1, "the lambda controller"),
+                         '"Bank 1 lambda control; -10.0...+10.0 %"')
+        self.assertEqual(ecuframe.label_words(labels, "022", 3, "cylinder 1's retard"),
+                         '"Cylinder 1 ignition retard angle; 0.0...15.0 degCA"')
+        self.assertEqual(
+            ecuframe.label_words(labels, "022", 4, "cylinder 3's retard"),
+            '"Cylinder 2 ignition retard angle; 0.0...15.0 degCA" -- the label names '
+            "cylinder 2; by the ECU's code it is cylinder 3, and the code is trusted")
+
+    def test_the_report_is_the_same_without_a_label_and_lists_it_with_one(self):
+        rows, bursts = rows_of(capture(2000, self.drive))
+        plain = self.text(ecuframe.report, "x_z1.txt", rows, bursts)
+        self.assertNotIn("label", plain)
+        labels = ecuframe.vcdslabels.parse(self.LABEL)
+        out = io.StringIO()
+        ecuframe.report("x_z1.txt", rows, bursts, out=out, labels=labels,
+                        where="my.lbl")
+        text = out.getvalue()
+        self.assertTrue(text.startswith(plain))
+        listed = text[len(plain):].splitlines()
+        self.assertEqual(listed[0], "x_z1.txt: VCDS's label for what the frame "
+                                    "carries -- the reader's own copy, my.lbl")
+        self.assertEqual([line.split()[0] for line in listed[1:]],
+                         ["022.3", "022.4", "033.1"])       # 003 is the second frame's
+        self.assertIn("by the ECU's code it is cylinder 3", listed[2])
+        out = io.StringIO()
+        ecuframe.report_labels("x", ecuframe.vcdslabels.parse("001,1,Engine speed\n"),
+                               "my.lbl", (), out)
+        self.assertIn("it holds none of them", out.getvalue())
+
     def test_the_summary_names_every_figure(self):
         rows, bursts = rows_of(capture(2000, self.drive, lose={7, 8}))
         text = self.text(ecuframe.report, "x_z1.txt", rows, bursts)
@@ -434,6 +482,20 @@ class AgainstVcds(unittest.TestCase):
         self.assertIsNone(by[("202", 3)].median)     # a held cell has none
         self.assertLess(abs(by[("033", 2)].median), 1.0)
 
+    def test_the_label_stands_under_its_field_and_changes_no_verdict(self):
+        path = self.log("named.csv", ("202", "014", "033"), 23.47, 50)
+        plain, labelled = io.StringIO(), io.StringIO()
+        labels = ecuframe.vcdslabels.parse(Reports.LABEL)
+        self.assertTrue(ecuframe.report_vcds("x", self.rows, self.bursts, [path],
+                                             out=plain))
+        self.assertTrue(ecuframe.report_vcds("x", self.rows, self.bursts, [path],
+                                             out=labelled, labels=labels))
+        self.assertNotIn("label", plain.getvalue())
+        added = [line for line in labelled.getvalue().splitlines()
+                 if line not in plain.getvalue().splitlines()]
+        self.assertEqual(added, ['         the label: "Bank 1 lambda control; '
+                                 '-10.0...+10.0 %"'])
+
     def test_two_cylinders_changed_over_disagree(self):
         swapped = dict(SHOWN)
         swapped["202"] = lambda c: [SHOWN["202"](c)[i] for i in (0, 2, 1, 3)]
@@ -617,7 +679,7 @@ def engine2(k):
         "evap_duty": 53 + 4 * _jump(k // 100, 17, 4), "evap_lambda": 10, "evap_flow": 300,
         "evap_state": 1, "ready": 0x65, "ready4": 0,
         "heat_front": 21, "heat_front_on": 1, "heat_rear": 17, "heat_rear_on": 1 if k >= 1000 else 0,
-        "since": 1234,
+        "since": 1234, "run_lo": 1255 & 0xFF, "run_hi": 1255 >> 8,
         "faults": 1, "fault_i": 0, "fault_code": 0x0327, "fault_state": 0x01,
         "fault_obd": 0, "fault_count": 2})
     return c
@@ -755,7 +817,9 @@ class SecondFrame(unittest.TestCase):
         self.assertIn("idle_c5 00000001", lines[1])
         self.assertIn("idle_state 011", lines[1])
         self.assertIn("loop1 01  loop2 01", lines[3])
-        self.assertIn("since 1234  heat1 1  heat2 0", lines[7])
+        self.assertIn("since 1234  run_hi 4  heat1 1  heat2 0  run_time 125.50 h", lines[7])
+        self.assertIn("loop_rear 00000010  run_lo 231  loop1", lines[3])
+        self.assertNotIn("run_time", lines[15])      # no low byte behind it yet
         self.assertIn("page 5  P0327, sporadic, pending, filed 2 times, record 1 of 1",
                       lines[5])
         out = io.StringIO()
@@ -789,12 +853,13 @@ class SecondFrame(unittest.TestCase):
                 ecuframe.main(["--second", path])
 
 
-def fault_rows(pages):
-    """Rows of the fault page alone, 80 ms apart: each of `pages` either
-    None (the memory empty) or (records, index, code, state, obd, count)."""
+def fault_rows(pages, start=0):
+    """Rows of the fault page alone, 80 ms apart from the `start`-th: each
+    of `pages` either None (the memory empty), (records, index, code,
+    state, obd, count) or the page's fields as a dict."""
     frames = []
-    for k, p in enumerate(pages):
-        fields = {} if p is None else dict(zip(
+    for k, p in enumerate(pages, start):
+        fields = {} if p is None else p if isinstance(p, dict) else dict(zip(
             ("faults", "fault_i", "fault_code", "fault_state", "fault_obd",
              "fault_count"), p))
         if p is None:
@@ -876,6 +941,43 @@ class FaultMemory(unittest.TestCase):
         out = io.StringIO()
         self.assertFalse(ecuframe.report_faults("x_z1.txt", [], out))
 
+    def test_a_code_is_worded_as_vcds_did_on_this_car(self):
+        with tempfile.TemporaryDirectory() as folder:
+            for name, lines in (
+                    ("vcds-a-014-faults-after.txt",
+                     ["2026-12-16 18:17:14  unit 01, fault memory after",
+                      "2 faults found.",
+                      "17648 - injector, cylinder 4 (N34) ",
+                      "            P1240 - 35-10 - open circuit - Sporadic",
+                      "16684 - misfire detected "]),
+                    ("vcds-b-014-faults-before.txt",
+                     ["17648 - worded another way later"]),
+                    ("vcds-b-014.csv", ["16711 - not a fault reading"])):
+                with open(os.path.join(folder, name), "w", encoding="utf-8",
+                          newline="") as f:
+                    f.write("\r\n".join(lines) + "\r\n")
+            texts = ecuframe.vcds_texts(folder)
+        self.assertEqual(texts, {17648: "injector, cylinder 4 (N34)",
+                                 16684: "misfire detected"})
+        self.assertEqual(ecuframe.vcds_texts(os.path.join(folder, "gone")), {})
+        self.assertEqual(
+            ecuframe.fault_words([0x1240, 0x0327, 0x1240, 0x2181], texts),
+            ["    P0327  16711: VCDS has not read it off this car, no text",
+             "    P1240  17648 - injector, cylinder 4 (N34)",
+             "    P2181  no number of VCDS's"])
+
+    def test_the_report_adds_vcds_wording_from_the_saved_readings(self):
+        present = (0x1240, 0x41, 1, 7)
+        out = io.StringIO()
+        ecuframe.report_faults("x_z1.txt", fault_rows([(1, 0) + present] * 4), out)
+        text = out.getvalue()
+        self.assertIn("as VCDS worded the code when it read it off this car", text)
+        # the corpus holds VCDS's own reading of this one (16/12/2026 among them)
+        self.assertRegex(text, r"\n    P1240  17648 - \S.*\(N34\)\n")
+        out = io.StringIO()
+        ecuframe.report_faults("x_z1.txt", fault_rows([None] * 4), out)
+        self.assertNotIn("as VCDS worded", out.getvalue())
+
     def test_a_lost_page_widens_the_window_and_the_engine_speed_is_said(self):
         pages = [None] * 3 + [(1, 0) + self.KNOCK] * 3
         second = fault_rows(pages)
@@ -888,6 +990,107 @@ class FaultMemory(unittest.TestCase):
                                bursts=[(0.01 * k, 3120.0) for k in range(60)])
         self.assertIn("0.32 s  1 record  -- in the 0.24 s since 0.08 s, 3,120 /min\n",
                       out.getvalue())
+
+    # ---- the record's two other parts: what the ECU stored at a filing
+
+    FIRST = dict(fault_part=1, first_a=62, first_b=180, first_time=1234, present=7)
+    AGAIN = dict(fault_part=2, last_a=60, last_b=178, last_time=1240, fault_entry=0x6A)
+    NEVER = dict(fault_part=2, last_a=0xFE, last_b=0xFE, last_time=0xFEFE, fault_entry=0x6A)
+
+    def rounds(self, n, last=None, records=1, start=0):
+        """`n` rounds of the fault page over `records` records, each in
+        its three parts."""
+        pages = []
+        for _ in range(n):
+            for i in range(records):
+                head = dict(faults=records, fault_i=i)
+                pages += [dict(head, fault_part=0, fault_code=0x0327, fault_state=0x01,
+                               fault_obd=0, fault_count=1 + i),
+                          dict(head, **self.FIRST), dict(head, **(last or self.NEVER))]
+        return fault_rows(pages, start=start)
+
+    def test_the_other_parts_do_not_disturb_the_log(self):
+        second = self.rounds(3)
+        log = ecuframe.fault_log(second)
+        self.assertEqual([(c.records, c.index) for c in log], [(1, None), (1, 0)])
+        self.assertEqual(log[1].record, ecuframe.Record(0x0327, 0x01, 0, 1))
+        # the number of records is every part's: a second one is dated
+        # by the very next fault page, whichever part it is
+        second = self.rounds(2) + self.rounds(2, records=2, start=6)
+        log = ecuframe.fault_log(second)
+        self.assertEqual([(c.records, c.index) for c in log],
+                         [(1, None), (1, 0), (2, None), (2, 1)])
+        self.assertAlmostEqual(log[2].t - log[2].since, 0.08)
+
+    def test_the_history_is_taken_on_its_second_showing(self):
+        self.assertEqual(ecuframe.fault_history(self.rounds(1)), {})
+        got = ecuframe.fault_history(self.rounds(2))
+        self.assertEqual(got, {0: ecuframe.History(
+            0x6A, ecuframe.Filing(62, 180, 1234), 7, None)})
+        got = ecuframe.fault_history(self.rounds(2, last=self.AGAIN, records=2))
+        self.assertEqual(got[1].last, ecuframe.Filing(60, 178, 1240))
+        self.assertEqual(sorted(got), [0, 1])
+        # a record filed again in the capture: the new filing once two
+        # showings agree; and the list emptied forgets it
+        second = self.rounds(2) + self.rounds(2, last=self.AGAIN, start=6)
+        self.assertEqual(ecuframe.fault_history(second)[0].last,
+                         ecuframe.Filing(60, 178, 1240))
+        second = self.rounds(2) + fault_rows([None] * 2, start=6)
+        self.assertEqual(ecuframe.fault_history(second), {})
+
+    def test_the_report_says_when_by_the_ecus_own_running_time(self):
+        second = self.rounds(2, last=self.AGAIN)
+        out = io.StringIO()
+        ecuframe.report_faults("x_z1.txt", second, out)
+        text = out.getvalue()
+        self.assertIn("what the ECU stored with each record -- its own running time, "
+                      "a count every six minutes, and two cells its entry names "
+                      "(raw: --image ORIGINAL names them", text)
+        self.assertIn("  record 1, entry 6A: filed first at 123.4 h of the ECU's "
+                      "running; cells 62 and 180; present 3.5 s; filed last at "
+                      "124.0 h of the ECU's running; cells 60 and 178\n", text)
+        # with the running time in the capture, how long before its end;
+        # with the image, the cells by their names
+        for row in second:
+            row.fields["run_time"] = 1255
+        image = bytearray(0x8000)
+        image[m59tel.FIRST_CELLS + 2 * 0x6A] = 0xA4
+        image[m59tel.SECOND_CELLS + 2 * 0x6A] = 0x9B
+        out = io.StringIO()
+        ecuframe.report_faults("x_z1.txt", second, out, image=bytes(image))
+        text = out.getvalue()
+        self.assertIn("(125.5 h at the capture's end), and two cells its entry names:",
+                      text)
+        self.assertIn("filed first at 123.4 h of the ECU's running, 2.1 h before the "
+                      "capture's end; the engine speed 2,480 /min, the coolant 87 degC; "
+                      "present 3.5 s; filed last at 124.0 h of the ECU's running, 1.5 h "
+                      "before the capture's end; the engine speed 2,400 /min, the "
+                      "coolant 86 degC", text)
+        out = io.StringIO()
+        ecuframe.report_faults("x_z1.txt", self.rounds(2), out)
+        self.assertIn("present 3.5 s; not filed again", out.getvalue())
+        # no other part read: the report as it was
+        out = io.StringIO()
+        ecuframe.report_faults("x_z1.txt", fault_rows([(1, 0) + self.KNOCK] * 3), out)
+        self.assertNotIn("what the ECU stored", out.getvalue())
+
+    def test_the_running_time_is_joined_from_its_two_bytes(self):
+        def cells(lo, hi):
+            return lambda k: dict(engine2(k), run_lo=lo(k), run_hi=hi(k))
+        _, _, second = ecuframe.read_both("synthetic", capture2(
+            64, cells(lambda k: 0xE7, lambda k: 0x04)))
+        times = [r.fields.get("run_time") for r in second if r.page == 7]
+        self.assertEqual(times, [1255] * 7 + [None])
+        self.assertEqual(ecuframe.run_time(second), 1255)
+        # the counter steps between the low byte and the high one: that
+        # high byte is not joined to either low one
+        _, _, second = ecuframe.read_both("synthetic", capture2(
+            64, cells(lambda k: 0xFF if k < 21 else 0x00,
+                      lambda k: 0x04 if k < 21 else 0x05)))
+        times = [r.fields.get("run_time") for r in second if r.page == 7]
+        self.assertEqual(times, [0x04FF, 0x04FF, None, 0x0500, 0x0500, 0x0500, 0x0500, None])
+        # no second frame, no running time
+        self.assertIsNone(ecuframe.run_time([]))
 
     def test_vcdss_number_of_a_code(self):
         self.assertEqual(ecuframe.vag_number(0x0327), 16711)

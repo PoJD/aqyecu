@@ -13,7 +13,13 @@ It is Ross-Tech's, part of a commercial product rather than something its owner
 publishes openly, so it does not belong in a repository under Apache 2.0 — not
 even in `NOTICE`, which is for material whose owners do publish it. **The
 tables below are our own notes of what we looked up**, not a copy of theirs.
-Anyone with VCDS for this ECU has the file.
+Anyone with VCDS for this ECU has the file — **and the tools read a copy of
+the reader's own where there is one** (`tools/vcdslabels.py`, 19/12/2026:
+`ecuframe.py --labels FILE`, or `VCDS_LABELS`, or a VCDS install on the
+machine): the label's name and specification beside each field the ECU's
+frames carry, the tool's own cylinder kept where the label names another
+(022 / 023, below). Without a copy the tools are the same. The label holds
+the measuring blocks and the coding, no fault text.
 
 The ECU is `06A 906 018` (`06A 906 018 EJ` on the screen), Motronic 5.9.2,
 labels `06A-906-018-AQY.LBL`.
@@ -69,12 +75,15 @@ drive, 032 and 055 for 20 s before and after.
 plan since 19/12 (`plan.md`, *`tel3`*; was `../proposals.md` C8): a
 second frame from the ECU, 0x6B1, with 003's, 055's and 004's cells,
 the other blocks a session has logged, and the fault memory read —
+each record with the ECU's own running time at its first and last
+filing, which VCDS does not show —
 every one of them one cell in the image (`ecu/README.md`, *The cells
 behind VCDS's other blocks, and the fault memory*). Built at the desk
 19/12 as `…-tel3` (*A second frame, 0x6B1*, there), not written;
 until its session has held every field to VCDS, the table above
 stands. Clearing, basic settings and adaptation stay VCDS's whatever a
-frame carries.
+frame carries (a clearing over CAN is a proposal, `../proposals.md`
+C10: the ECU waits for no diagnostic frame on CAN as it stands).
 
 ## The blocks
 

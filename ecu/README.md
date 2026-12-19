@@ -2292,15 +2292,15 @@ memory read among it; `docs/engine-health/plan.md`, *`tel3` — why*, has
 why, what is predicted and the session that holds it to VCDS). **The
 recipes `fuel34b-adv8-swing6-throttle-gate-wot4-tel3` and
 `…-wot3-tel3`: `…-tel2` as it is but for one jump in each of its two
-parts, and 649 bytes behind each.** Run in the simulator; nothing
+parts, and 792 bytes behind each.** Run in the simulator; nothing
 written to the car.
 
 - **What is changed.** Each part of `…-tel2` ends, once 0x6B0 is asked
   for, in a jump back to the ECU's own code — `0x17A90` before the
   start, `0x1BC05` in the running engine's pass. **Those two jumps go
   on to the second frame's code** in the erased flash behind each part
-  (`0x17AB0`–`0x17D38` in bank 5, `0x1BC10`–`0x1BE98` in bank 6: 711
-  bytes stay erased behind it in the one, 359 in the other), which ends in the
+  (`0x17AB0`–`0x17DC7` in bank 5, `0x1BC10`–`0x1BF27` in bank 6: 568
+  bytes stay erased behind it in the one, 216 in the other), which ends in the
   jump the part ended in. The hooks are `…-tel2`'s three, and 0x6B0's
   code is its own byte for byte but those jumps' two bytes each — the
   converter's 3.0 reads 0x6B0 and filters every other identifier out in
@@ -2318,10 +2318,10 @@ written to the car.
   | **0, 4** | 40 ms | `4E` | `4F` | `CD70` low | `CD71` | `B9` | `7F` | `7E` |
   | **1** | 80 ms | `CA92` low | `CA93` | `9C` | `9A` | `5D` | `C5` | `C4` |
   | **2** | 80 ms | `CEA8` low | `CEA9` | `C4CE` low | `C4CF` | `CC18` low | `CC19` | `C86D` |
-  | **3** | 80 ms | `CDB4` >> 3 | `CDB6` >> 3 | `CDB8` >> 3 | `CDBA` >> 3 | `C804` | `C873` | 0 |
-  | **5** | 80 ms | records | which one | its code, high | low | its byte 1 | its byte 2 | its byte 7 |
+  | **3** | 80 ms | `CDB4` >> 3 | `CDB6` >> 3 | `CDB8` >> 3 | `CDBA` >> 3 | `C804` | `C873` | `C12C` |
+  | **5** | 80 ms | records | which one, and its part | the part's five bytes (*The fault page*, below) | | | | |
   | **6** | 80 ms | `D3A5` | `D224` | `CD24` low | `CD25` | `C126` | `C51D` | `C128` |
-  | **7** | 80 ms | `D158` | `D280` | `D159` | `D288` | `CD2A` low | `CD2B` | 0 |
+  | **7** | 80 ms | `D158` | `D280` | `D159` | `D288` | `CD2A` low | `CD2B` | `C12D` |
 
   | cell | what | as VCDS shows it (the handler in bank B) |
   |---|---|---|
@@ -2343,6 +2343,7 @@ written to the car.
   | `C51D`, `CD2A`, `C128` | readiness, 100.1, .3 and .4 | bytes shown bit by bit; 100.3 the word over 51 |
   | `D158`, `D159` | the probes' heaters, 041.1 and .3 | 0.255 × (v × 1291 >> 8) |
   | `D280`, `D288` | their states, 041.2 and .4 | bit 0: on |
+  | `C12C`, `C12D` | **the ECU's own running time**, the word a fault record takes at a filing | no block shows it; a count every six minutes (0.1 h). The low byte on page 3, the high one on page 7, 40 ms apart: a reader joins them where the low byte is the same before and after |
 
   Pages 0 and 4 are one page: the air, the plate and the spark come
   every 40 ms, the rest every 80. `m59tel.LAYOUT2` is the one
@@ -2378,7 +2379,10 @@ written to the car.
   and 12–15 at the last one after it** (`FE` in byte 12: none yet) —
   two cells the entry names in the pointer tables at `0x7838` and
   `0x7914` (for 84 of the 110 entries the engine speed `A4`, with the
-  load `A6` or the coolant `9B`; the intake air `9A` for two), **and
+  load `A6` or the coolant `9B`; the intake air `9A` for two; **the
+  supply for 27** — `D276`, register `9C` × 180 / 256, about 0.1 V a
+  count, `0x1C5BC` — beside the coolant or the engine speed; six
+  entries name register 02, no cell), **and
   the word `C12C`, the ECU's own running time**. A new
   record's byte 0 is written last and `C30E` moved after it, so a
   reader of the list never meets half a record.
@@ -2403,187 +2407,236 @@ written to the car.
   of 10 ms since the one before, `0x10042`) and counts `C12C` up once
   in 36,000 — **a count every six minutes of the ECU running**, the
   word a record takes at its first and at its last filing. Nothing
-  names `C12C` but that counter and the filing (*not read*: whether a
-  block clear or the battery off puts it back to nought; clearing the
-  faults, `0x15367`, moves `C30E` alone). VCDS shows none of it, and
-  neither does the fault page as built: its seven bytes are full
-  (`docs/proposals.md` C9).
-- **The fault page** (page 5) walks that list, **one record a frame,
-  the next one each time** — the whole of it in at most 2.4 s: b1 how
-  many records, b2 which this is (255 with none), b3 / b4 the code
-  from `0x79EE` by the same rule, b5 to b7 the record's bytes 1, 2 and
-  7. The table stands under `0xC000`, where code in any bank reads it,
-  so the frame carries the code as VCDS words it and no table of the
-  ECU's goes into a tool. The record shown last is kept in **object
-  10's second data byte, `E8A8`** (its first is patch B's note). **The
+  names `C12C` but that counter and the filing; **a clearing of the
+  faults leaves it, and only a start-up that finds the kept memory
+  invalid — the battery off — puts it back to nought** (*How the
+  fault memory is cleared*, below). VCDS shows none of it; **the fault
+  page does** (the owner, 19/12: built into `…-tel3` before its
+  write) — so a fault filed on a drive nobody captured is dated to
+  six minutes of the ECU's running at the next capture, against the
+  running time the frame carries now.
+- **The fault page** (page 5) walks that list, **a record in three
+  frames running, then the next record** — the whole of thirty
+  records in at most 7.2 s: **b1 how many records, b2 which this is in
+  its bits 5–0 and which part in bits 7–6** (255 with none).
+  **Part 0, the record**: b3 / b4 the code from `0x79EE` by the same
+  rule, b5 to b7 the record's bytes 1, 2 and 7 (its states, what the
+  generic reader is shown, how often it was filed). **Part 1, the
+  first filing**: b3 / b4 the record's bytes 8 and 9, the entry's two
+  cells as they stood; b5 / b6 its bytes 10–11, `C12C` then; b7 its
+  byte 4, the half seconds it has been present. **Part 2, the last
+  filing after the first**: b3 / b4 bytes 12 and 13, b5 / b6 bytes
+  14–15 (`FE` in all four: not filed again), b7 byte 0, the entry's
+  number — which names the two cells (`m59tel.record_cells()`, by the
+  image's pointer tables; `ecuframe.py --faults --image ORIGINAL`).
+  The codes' table stands under `0xC000`, where code in any bank reads
+  it, so the frame carries the code as VCDS words it and no table of
+  the ECU's goes into a tool. The b2 sent last is kept in **object
+  10's second data byte, `E8A8`** (its first is patch B's note): the
+  next page takes the part after it, and the record after its third;
+  a record beyond the list's end starts again at the first. **The
   page reads; it writes nothing of the ECU's** — the two message
   objects and that byte.
-- **The code** — `m59tel.build2()`; bank 6's copy is the same 649
-  bytes but the last jump's two (`E7 05 FC`, `LJMP 1BA9E`, the pass
+- **The code** — `m59tel.build2()`; bank 6's copy is the same 792
+  bytes but the last jump's two (`E7 76 FB`, `LJMP 1BA9E`, the pass
   part's own way out):
 
 ```
 17A90  E7 4E 6E -> E7 1D 00     LJMP 068E1 -> LJMP 17AB0
 1BC05  E7 96 FE -> E7 08 00     LJMP 1BA9E -> LJMP 1BC10
 
-17AB0 FAB0  B3 01 B0 E8 F7     LDB F7,E8B0[00]       object 11 valid? (the ECU's set-up clears 9-15)
+17AB0 FAB0  B3 01 B0 E8 F7     LDB F7,E8B0[00]        object 11 valid? (the ECU's set-up clears 9-15)
 17AB5 FAB5  3F F7 32           JBS F7,7,17AEA
-17AB8 FAB8  B1 D6 F7           LDB F7,#D6            the identifier's eight high bits, 0x6B1 >> 3
+17AB8 FAB8  B1 D6 F7           LDB F7,#D6             the identifier's eight high bits, 0x6B1 >> 3
 17ABB FABB  C7 01 B2 E8 F7     STB F7,E8B2[00]
-17AC0 FAC0  B1 20 F7           LDB F7,#20            its three low bits, in the second byte's top
+17AC0 FAC0  B1 20 F7           LDB F7,#20             its three low bits, in the second byte's top
 17AC3 FAC3  C7 01 B3 E8 F7     STB F7,E8B3[00]
 17AC8 FAC8  C7 01 B4 E8 00     STB 00,E8B4[00]
 17ACD FACD  C7 01 B5 E8 00     STB 00,E8B5[00]
-17AD2 FAD2  B1 88 F7           LDB F7,#88            eight bytes, sent, a standard identifier
+17AD2 FAD2  B1 88 F7           LDB F7,#88             eight bytes, sent, a standard identifier
 17AD5 FAD5  C7 01 B6 E8 F7     STB F7,E8B6[00]
-17ADA FADA  B1 55 F7           LDB F7,#55            control 1: nothing pending
+17ADA FADA  B1 55 F7           LDB F7,#55             control 1: nothing pending
 17ADD FADD  C7 01 B1 E8 F7     STB F7,E8B1[00]
-17AE2 FAE2  B1 95 F7           LDB F7,#95            control 0: valid, no interrupt
+17AE2 FAE2  B1 95 F7           LDB F7,#95             control 0: valid, no interrupt
 17AE5 FAE5  C7 01 B0 E8 F7     STB F7,E8B0[00]
-17AEA FAEA  B1 FB F7           LDB F7,#FB            hold the object while it is filled
+17AEA FAEA  B1 FB F7           LDB F7,#FB             hold the object while it is filled
 17AED FAED  C7 01 B1 E8 F7     STB F7,E8B1[00]
-17AF2 FAF2  B3 01 97 E8 F6     LDB F6,E897[00]       b0 of the 0x6B0 just asked for
-17AF7 FAF7  C7 01 B7 E8 F6     STB F6,E8B7[00]       is b0 here too
-17AFC FAFC  32 F6 02           JBC F6,2,17B01        the page: the counter's bits 2, 1, 0
-17AFF FAFF  20 E7              SJMP 17BE8
+17AF2 FAF2  B3 01 97 E8 F6     LDB F6,E897[00]        b0 of the 0x6B0 just asked for
+17AF7 FAF7  C7 01 B7 E8 F6     STB F6,E8B7[00]        is b0 here too
+17AFC FAFC  32 F6 02           JBC F6,2,17B01         the page: the counter's bits 2, 1, 0
+17AFF FAFF  20 EC              SJMP 17BED
 17B01 FB01  31 F6 02           JBC F6,1,17B06
 17B04 FB04  20 57              SJMP 17B5D
 17B06 FB06  38 F6 2A           JBS F6,0,17B33
-17B09 FB09  C7 01 B8 E8 4E     STB 4E,E8B8[00]       pages 0 and 4: the air (003.2, 002.4): the load after the cap times the engine speed
-17B0E FB0E  C7 01 B9 E8 4F     STB 4F,E8B9[00]       its high byte
-17B13 FB13  A3 01 70 CD F0     LD F0,CD70[00]        the meter's own load before the cap
+17B09 FB09  C7 01 B8 E8 4E     STB 4E,E8B8[00]        pages 0 and 4: the air (003.2, 002.4): the load after the cap times the engine speed
+17B0E FB0E  C7 01 B9 E8 4F     STB 4F,E8B9[00]        its high byte
+17B13 FB13  A3 01 70 CD F0     LD F0,CD70[00]         the meter's own load before the cap
 17B18 FB18  C7 01 BA E8 F0     STB F0,E8BA[00]
 17B1D FB1D  C7 01 BB E8 F1     STB F1,E8BB[00]
-17B22 FB22  C7 01 BC E8 B9     STB B9,E8BC[00]       the throttle plate (003.3)
-17B27 FB27  C7 01 BD E8 7F     STB 7F,E8BD[00]       the last cylinder's ignition byte (003.4)
-17B2C FB2C  C7 01 BE E8 7E     STB 7E,E8BE[00]       the ignition byte before the cylinder's own retard
-17B31 FB31  21 FB              SJMP 17D2E
-17B33 FB33  A3 01 92 CA F0     LD F0,CA92[00]        page 1: the cap on the load, D of the load field
+17B22 FB22  C7 01 BC E8 B9     STB B9,E8BC[00]        the throttle plate (003.3)
+17B27 FB27  C7 01 BD E8 7F     STB 7F,E8BD[00]        the last cylinder's ignition byte (003.4)
+17B2C FB2C  C7 01 BE E8 7E     STB 7E,E8BE[00]        the ignition byte before the cylinder's own retard
+17B31 FB31  22 8A              SJMP 17DBD
+17B33 FB33  A3 01 92 CA F0     LD F0,CA92[00]         page 1: the cap on the load, D of the load field
 17B38 FB38  C7 01 B8 E8 F0     STB F0,E8B8[00]
 17B3D FB3D  C7 01 B9 E8 F1     STB F1,E8B9[00]
-17B42 FB42  C7 01 BA E8 9C     STB 9C,E8BA[00]       the ECU's supply (004.2)
-17B47 FB47  C7 01 BB E8 9A     STB 9A,E8BB[00]       the intake air (004.4, 006.3)
-17B4C FB4C  C7 01 BC E8 5D     STB 5D,E8BC[00]       the idle speed asked for (056.2)
-17B51 FB51  C7 01 BD E8 C5     STB C5,E8BD[00]       the idle's states: bits 6 and 0 are 055.4's
-17B56 FB56  C7 01 BE E8 C4     STB C4,E8BE[00]       the idle's states: bit 1 is 055.4's
-17B5B FB5B  21 D1              SJMP 17D2E
+17B42 FB42  C7 01 BA E8 9C     STB 9C,E8BA[00]        the ECU's supply (004.2)
+17B47 FB47  C7 01 BB E8 9A     STB 9A,E8BB[00]        the intake air (004.4, 006.3)
+17B4C FB4C  C7 01 BC E8 5D     STB 5D,E8BC[00]        the idle speed asked for (056.2)
+17B51 FB51  C7 01 BD E8 C5     STB C5,E8BD[00]        the idle's states: bits 6 and 0 are 055.4's
+17B56 FB56  C7 01 BE E8 C4     STB C4,E8BE[00]        the idle's states: bit 1 is 055.4's
+17B5B FB5B  22 60              SJMP 17DBD
 17B5D FB5D  38 F6 39           JBS F6,0,17B99
-17B60 FB60  A3 01 A8 CE F0     LD F0,CEA8[00]        page 2: the idle regulator (055.2, 056.3), about 0x8000
+17B60 FB60  A3 01 A8 CE F0     LD F0,CEA8[00]         page 2: the idle regulator (055.2, 056.3), about 0x8000
 17B65 FB65  C7 01 B8 E8 F0     STB F0,E8B8[00]
 17B6A FB6A  C7 01 B9 E8 F1     STB F1,E8B9[00]
-17B6F FB6F  A3 01 CE C4 F0     LD F0,C4CE[00]        the learnt idle air (055.3), about 0x8000
+17B6F FB6F  A3 01 CE C4 F0     LD F0,C4CE[00]         the learnt idle air (055.3), about 0x8000
 17B74 FB74  C7 01 BA E8 F0     STB F0,E8BA[00]
 17B79 FB79  C7 01 BB E8 F1     STB F1,E8BB[00]
-17B7E FB7E  A3 01 18 CC F0     LD F0,CC18[00]        014.3's own sum
+17B7E FB7E  A3 01 18 CC F0     LD F0,CC18[00]         014.3's own sum
 17B83 FB83  C7 01 BC E8 F0     STB F0,E8BC[00]
 17B88 FB88  C7 01 BD E8 F1     STB F1,E8BD[00]
-17B8D FB8D  B3 01 6D C8 F0     LDB F0,C86D[00]       the rear loop's integrator (037.3), a signed byte
+17B8D FB8D  B3 01 6D C8 F0     LDB F0,C86D[00]        the rear loop's integrator (037.3), a signed byte
 17B92 FB92  C7 01 BE E8 F0     STB F0,E8BE[00]
-17B97 FB97  21 95              SJMP 17D2E
-17B99 FB99  A3 01 B4 CD F0     LD F0,CDB4[00]        page 3: the knock sensor's level, slot 0 (026.1)
+17B97 FB97  22 24              SJMP 17DBD
+17B99 FB99  A3 01 B4 CD F0     LD F0,CDB4[00]         page 3: the knock sensor's level, slot 0 (026.1)
 17B9E FB9E  08 03 F0           SHR F0,#3
 17BA1 FBA1  C7 01 B8 E8 F0     STB F0,E8B8[00]
-17BA6 FBA6  A3 01 B6 CD F0     LD F0,CDB6[00]        slot 1 (026.2)
+17BA6 FBA6  A3 01 B6 CD F0     LD F0,CDB6[00]         slot 1 (026.2)
 17BAB FBAB  08 03 F0           SHR F0,#3
 17BAE FBAE  C7 01 B9 E8 F0     STB F0,E8B9[00]
-17BB3 FBB3  A3 01 B8 CD F0     LD F0,CDB8[00]        slot 2 (026.3)
+17BB3 FBB3  A3 01 B8 CD F0     LD F0,CDB8[00]         slot 2 (026.3)
 17BB8 FBB8  08 03 F0           SHR F0,#3
 17BBB FBBB  C7 01 BA E8 F0     STB F0,E8BA[00]
-17BC0 FBC0  A3 01 BA CD F0     LD F0,CDBA[00]        slot 3 (026.4)
+17BC0 FBC0  A3 01 BA CD F0     LD F0,CDBA[00]         slot 3 (026.4)
 17BC5 FBC5  08 03 F0           SHR F0,#3
 17BC8 FBC8  C7 01 BB E8 F0     STB F0,E8BB[00]
-17BCD FBCD  B3 01 04 C8 F0     LDB F0,C804[00]       the front lambda loop's states (030.1)
+17BCD FBCD  B3 01 04 C8 F0     LDB F0,C804[00]        the front lambda loop's states (030.1)
 17BD2 FBD2  C7 01 BC E8 F0     STB F0,E8BC[00]
-17BD7 FBD7  B3 01 73 C8 F0     LDB F0,C873[00]       the rear loop's states (030.2)
+17BD7 FBD7  B3 01 73 C8 F0     LDB F0,C873[00]        the rear loop's states (030.2)
 17BDC FBDC  C7 01 BD E8 F0     STB F0,E8BD[00]
-17BE1 FBE1  C7 01 BE E8 00     STB 00,E8BE[00]
-17BE6 FBE6  21 46              SJMP 17D2E
-17BE8 FBE8  39 F6 07           JBS F6,1,17BF2        pages 4 to 7
-17BEB FBEB  30 F6 02           JBC F6,0,17BF0
-17BEE FBEE  20 86              SJMP 17C76
-17BF0 FBF0  27 17              SJMP 17B09            page 4 is page 0
-17BF2 FBF2  38 F6 43           JBS F6,0,17C38
-17BF5 FBF5  B3 01 A5 D3 F0     LDB F0,D3A5[00]       page 6: the tank's venting valve (070.1)
-17BFA FBFA  C7 01 B8 E8 F0     STB F0,E8B8[00]
-17BFF FBFF  B3 01 24 D2 F0     LDB F0,D224[00]       the lambda controller's move in the venting test (070.2), a signed byte
-17C04 FC04  C7 01 B9 E8 F0     STB F0,E8B9[00]
-17C09 FC09  A3 01 24 CD F0     LD F0,CD24[00]        the venting's flow (070.3)
-17C0E FC0E  C7 01 BA E8 F0     STB F0,E8BA[00]
-17C13 FC13  C7 01 BB E8 F1     STB F1,E8BB[00]
-17C18 FC18  B3 01 26 C1 F0     LDB F0,C126[00]       the venting test's states (070.4 reads its bit 0)
-17C1D FC1D  C7 01 BC E8 F0     STB F0,E8BC[00]
-17C22 FC22  B3 01 1D C5 F0     LDB F0,C51D[00]       readiness (100.1)
-17C27 FC27  C7 01 BD E8 F0     STB F0,E8BD[00]
-17C2C FC2C  B3 01 28 C1 F0     LDB F0,C128[00]       100.4's byte
-17C31 FC31  C7 01 BE E8 F0     STB F0,E8BE[00]
-17C36 FC36  20 F6              SJMP 17D2E
-17C38 FC38  B3 01 58 D1 F0     LDB F0,D158[00]       page 7: the front probe's heater (041.1)
-17C3D FC3D  C7 01 B8 E8 F0     STB F0,E8B8[00]
-17C42 FC42  B3 01 80 D2 F0     LDB F0,D280[00]       its state: bit 0 is 041.2's and 030.1's
-17C47 FC47  C7 01 B9 E8 F0     STB F0,E8B9[00]
-17C4C FC4C  B3 01 59 D1 F0     LDB F0,D159[00]       the rear probe's heater (041.3)
-17C51 FC51  C7 01 BA E8 F0     STB F0,E8BA[00]
-17C56 FC56  B3 01 88 D2 F0     LDB F0,D288[00]       its state: bit 0 is 041.4's and 030.2's
-17C5B FC5B  C7 01 BB E8 F0     STB F0,E8BB[00]
-17C60 FC60  A3 01 2A CD F0     LD F0,CD2A[00]        100.3's word
-17C65 FC65  C7 01 BC E8 F0     STB F0,E8BC[00]
-17C6A FC6A  C7 01 BD E8 F1     STB F1,E8BD[00]
-17C6F FC6F  C7 01 BE E8 00     STB 00,E8BE[00]
-17C74 FC74  20 B8              SJMP 17D2E
-17C76 FC76  A3 01 0E C3 F6     LD F6,C30E[00]        page 5: behind the last record of the fault memory
-17C7B FC7B  69 2E C1 F6        SUB F6,#C12E          less the list's start
-17C7F FC7F  D3 0B              JNC 17C8C
-17C81 FC81  89 E0 01 F6        CMP F6,#01E0          its room, 30 records
-17C85 FC85  D9 05              JH 17C8C
-17C87 FC87  08 04 F6           SHR F6,#4             how many records
-17C8A FC8A  D7 25              JNE 17CB1
-17C8C FC8C  C7 01 B8 E8 00     STB 00,E8B8[00]       no record: b1 nought,
-17C91 FC91  C7 01 B9 E8 02     STB 02,E8B9[00]       b2 all ones (register 02 reads them),
-17C96 FC96  C7 01 BA E8 00     STB 00,E8BA[00]       and five noughts
-17C9B FC9B  C7 01 BB E8 00     STB 00,E8BB[00]
-17CA0 FCA0  C7 01 BC E8 00     STB 00,E8BC[00]
-17CA5 FCA5  C7 01 BD E8 00     STB 00,E8BD[00]
-17CAA FCAA  C7 01 BE E8 00     STB 00,E8BE[00]
-17CAF FCAF  20 7D              SJMP 17D2E
-17CB1 FCB1  C7 01 B8 E8 F6     STB F6,E8B8[00]       b1: how many
-17CB6 FCB6  B3 01 A8 E8 F0     LDB F0,E8A8[00]       the record shown last (object 10's second data byte)
-17CBB FCBB  17 F0              INCB F0               the next one
-17CBD FCBD  98 F6 F0           CMPB F0,F6
-17CC0 FCC0  D3 02              JNC 17CC4
-17CC2 FCC2  11 F0              CLRB F0               past the last: the first again
-17CC4 FCC4  C7 01 A8 E8 F0     STB F0,E8A8[00]       noted
-17CC9 FCC9  C7 01 B9 E8 F0     STB F0,E8B9[00]       which record
-17CCE FCCE  AC F0 F6           LDBZE F6,F0
-17CD1 FCD1  09 04 F6           SHL F6,#4             its place in the list, 16 bytes a record
-17CD4 FCD4  B3 F7 30 C1 F0     LDB F0,C130[F6]       the record's byte 2: what a generic reader is shown
-17CD9 FCD9  C7 01 BD E8 F0     STB F0,E8BD[00]
-17CDE FCDE  B3 F7 35 C1 F0     LDB F0,C135[F6]       its byte 7: how often it was filed
-17CE3 FCE3  C7 01 BE E8 F0     STB F0,E8BE[00]
-17CE8 FCE8  B3 F7 2F C1 F1     LDB F1,C12F[F6]       its byte 1: the kind's bits, present, filed again
-17CED FCED  C7 01 BC E8 F1     STB F1,E8BC[00]
-17CF2 FCF2  B3 F7 2E C1 F0     LDB F0,C12E[F6]       its byte 0: the entry's number
-17CF7 FCF7  C7 01 BA E8 00     STB 00,E8BA[00]       no code unless the table has one
-17CFC FCFC  C7 01 BB E8 00     STB 00,E8BB[00]
-17D01 FD01  99 6D F0           CMPB F0,#6D           the table's 109 entries
-17D04 FD04  DB 28              JC 17D2E
-17D06 FD06  71 0F F1           ANDB F1,#0F           the kind's four bits
-17D09 FD09  DF 23              JE 17D2E
-17D0B FD0B  5D 05 F0 F6        MULUB F6,F0,#05       five bytes an entry, as VCDS's reader (0x2C22C)
-17D0F FD0F  B3 F7 EE 79 F0     LDB F0,79EE[F6]       the code's high byte
-17D14 FD14  C7 01 BA E8 F0     STB F0,E8BA[00]
-17D19 FD19  65 05 00 F6        ADD F6,#0005          bit 0 takes the entry's byte 4, bit 1 its 3, ...
-17D1D FD1D  05 F6              DEC F6
-17D1F FD1F  18 01 F1           SHRB F1,#1            the lowest kind set
-17D22 FD22  D3 F9              JNC 17D1D
-17D24 FD24  B3 F7 EE 79 F0     LDB F0,79EE[F6]       its low byte, by the kind
-17D29 FD29  C7 01 BB E8 F0     STB F0,E8BB[00]
-17D2E FD2E  B1 E6 F6           LDB F6,#E6            send: TxRqst and NewDat set, the hold released
-17D31 FD31  C7 01 B1 E8 F6     STB F6,E8B1[00]
-17D36 FD36  E7 A8 6B           LJMP 068E1            and on to what the wait called
+17BE1 FBE1  B3 01 2C C1 F0     LDB F0,C12C[00]        the ECU's running time (`C12C`), its low byte
+17BE6 FBE6  C7 01 BE E8 F0     STB F0,E8BE[00]
+17BEB FBEB  21 D0              SJMP 17DBD
+17BED FBED  39 F6 07           JBS F6,1,17BF7         pages 4 to 7
+17BF0 FBF0  30 F6 02           JBC F6,0,17BF5
+17BF3 FBF3  20 8B              SJMP 17C80
+17BF5 FBF5  27 12              SJMP 17B09             page 4 is page 0
+17BF7 FBF7  38 F6 43           JBS F6,0,17C3D
+17BFA FBFA  B3 01 A5 D3 F0     LDB F0,D3A5[00]        page 6: the tank's venting valve (070.1)
+17BFF FBFF  C7 01 B8 E8 F0     STB F0,E8B8[00]
+17C04 FC04  B3 01 24 D2 F0     LDB F0,D224[00]        the lambda controller's move in the venting test (070.2), a signed byte
+17C09 FC09  C7 01 B9 E8 F0     STB F0,E8B9[00]
+17C0E FC0E  A3 01 24 CD F0     LD F0,CD24[00]         the venting's flow (070.3)
+17C13 FC13  C7 01 BA E8 F0     STB F0,E8BA[00]
+17C18 FC18  C7 01 BB E8 F1     STB F1,E8BB[00]
+17C1D FC1D  B3 01 26 C1 F0     LDB F0,C126[00]        the venting test's states (070.4 reads its bit 0)
+17C22 FC22  C7 01 BC E8 F0     STB F0,E8BC[00]
+17C27 FC27  B3 01 1D C5 F0     LDB F0,C51D[00]        readiness (100.1)
+17C2C FC2C  C7 01 BD E8 F0     STB F0,E8BD[00]
+17C31 FC31  B3 01 28 C1 F0     LDB F0,C128[00]        100.4's byte
+17C36 FC36  C7 01 BE E8 F0     STB F0,E8BE[00]
+17C3B FC3B  21 80              SJMP 17DBD
+17C3D FC3D  B3 01 58 D1 F0     LDB F0,D158[00]        page 7: the front probe's heater (041.1)
+17C42 FC42  C7 01 B8 E8 F0     STB F0,E8B8[00]
+17C47 FC47  B3 01 80 D2 F0     LDB F0,D280[00]        its state: bit 0 is 041.2's and 030.1's
+17C4C FC4C  C7 01 B9 E8 F0     STB F0,E8B9[00]
+17C51 FC51  B3 01 59 D1 F0     LDB F0,D159[00]        the rear probe's heater (041.3)
+17C56 FC56  C7 01 BA E8 F0     STB F0,E8BA[00]
+17C5B FC5B  B3 01 88 D2 F0     LDB F0,D288[00]        its state: bit 0 is 041.4's and 030.2's
+17C60 FC60  C7 01 BB E8 F0     STB F0,E8BB[00]
+17C65 FC65  A3 01 2A CD F0     LD F0,CD2A[00]         100.3's word
+17C6A FC6A  C7 01 BC E8 F0     STB F0,E8BC[00]
+17C6F FC6F  C7 01 BD E8 F1     STB F1,E8BD[00]
+17C74 FC74  B3 01 2D C1 F0     LDB F0,C12D[00]        the running time's high byte
+17C79 FC79  C7 01 BE E8 F0     STB F0,E8BE[00]
+17C7E FC7E  21 3D              SJMP 17DBD
+17C80 FC80  A3 01 0E C3 F6     LD F6,C30E[00]         page 5: behind the last record of the fault memory
+17C85 FC85  69 2E C1 F6        SUB F6,#C12E           less the list's start
+17C89 FC89  D3 0B              JNC 17C96
+17C8B FC8B  89 E0 01 F6        CMP F6,#01E0           its room, 30 records
+17C8F FC8F  D9 05              JH 17C96
+17C91 FC91  08 04 F6           SHR F6,#4              how many records
+17C94 FC94  D7 25              JNE 17CBB
+17C96 FC96  C7 01 B8 E8 00     STB 00,E8B8[00]        no record: b1 nought,
+17C9B FC9B  C7 01 B9 E8 02     STB 02,E8B9[00]        b2 all ones (register 02 reads them),
+17CA0 FCA0  C7 01 BA E8 00     STB 00,E8BA[00]        and five noughts
+17CA5 FCA5  C7 01 BB E8 00     STB 00,E8BB[00]
+17CAA FCAA  C7 01 BC E8 00     STB 00,E8BC[00]
+17CAF FCAF  C7 01 BD E8 00     STB 00,E8BD[00]
+17CB4 FCB4  C7 01 BE E8 00     STB 00,E8BE[00]
+17CB9 FCB9  21 02              SJMP 17DBD
+17CBB FCBB  C7 01 B8 E8 F6     STB F6,E8B8[00]        b1: how many
+17CC0 FCC0  B3 01 A8 E8 F0     LDB F0,E8A8[00]        b2 of the fault page sent last (object 10's second data byte)
+17CC5 FCC5  65 40 00 F0        ADD F0,#0040           the same record's next part: bits 7-6
+17CC9 FCC9  99 C0 F0           CMPB F0,#C0
+17CCC FCCC  D3 05              JNC 17CD3              one of its three
+17CCE FCCE  71 3F F0           ANDB F0,#3F            past the third:
+17CD1 FCD1  17 F0              INCB F0                the next record, from its first part
+17CD3 FCD3  11 F1              CLRB F1                which record: b2's low six bits
+17CD5 FCD5  90 F0 F1           ORB F1,F0
+17CD8 FCD8  71 3F F1           ANDB F1,#3F
+17CDB FCDB  98 F6 F1           CMPB F1,F6
+17CDE FCDE  D3 02              JNC 17CE2
+17CE0 FCE0  11 F0              CLRB F0                past the last: the first again, its first part
+17CE2 FCE2  C7 01 A8 E8 F0     STB F0,E8A8[00]        noted
+17CE7 FCE7  C7 01 B9 E8 F0     STB F0,E8B9[00]        b2: the part and the record
+17CEC FCEC  AC F0 F6           LDBZE F6,F0
+17CEF FCEF  09 04 F6           SHL F6,#4              its place in the list, 16 bytes a record,
+17CF2 FCF2  71 03 F7           ANDB F7,#03            the part's two bits off
+17CF5 FCF5  3E F0 37           JBS F0,6,17D2F         part 1: the first filing
+17CF8 FCF8  37 F0 68           JBC F0,7,17D63         part 0: the record
+17CFB FCFB  B3 F7 3A C1 F0     LDB F0,C13A[F6]        part 2 - its byte 12: the first cell at the last filing (FE: none)
+17D00 FD00  C7 01 BA E8 F0     STB F0,E8BA[00]
+17D05 FD05  B3 F7 3B C1 F0     LDB F0,C13B[F6]        its byte 13: the second cell
+17D0A FD0A  C7 01 BB E8 F0     STB F0,E8BB[00]
+17D0F FD0F  B3 F7 3C C1 F0     LDB F0,C13C[F6]        its bytes 14 and 15: the running time then
+17D14 FD14  C7 01 BC E8 F0     STB F0,E8BC[00]
+17D19 FD19  B3 F7 3D C1 F0     LDB F0,C13D[F6]
+17D1E FD1E  C7 01 BD E8 F0     STB F0,E8BD[00]
+17D23 FD23  B3 F7 2E C1 F0     LDB F0,C12E[F6]        its byte 0: the entry's number
+17D28 FD28  C7 01 BE E8 F0     STB F0,E8BE[00]
+17D2D FD2D  20 8E              SJMP 17DBD
+17D2F FD2F  B3 F7 36 C1 F0     LDB F0,C136[F6]        part 1 - its byte 8: the first cell at the first filing
+17D34 FD34  C7 01 BA E8 F0     STB F0,E8BA[00]
+17D39 FD39  B3 F7 37 C1 F0     LDB F0,C137[F6]        its byte 9: the second cell
+17D3E FD3E  C7 01 BB E8 F0     STB F0,E8BB[00]
+17D43 FD43  B3 F7 38 C1 F0     LDB F0,C138[F6]        its bytes 10 and 11: the running time then
+17D48 FD48  C7 01 BC E8 F0     STB F0,E8BC[00]
+17D4D FD4D  B3 F7 39 C1 F0     LDB F0,C139[F6]
+17D52 FD52  C7 01 BD E8 F0     STB F0,E8BD[00]
+17D57 FD57  B3 F7 32 C1 F0     LDB F0,C132[F6]        its byte 4: how long it has been present, half seconds
+17D5C FD5C  C7 01 BE E8 F0     STB F0,E8BE[00]
+17D61 FD61  20 5A              SJMP 17DBD
+17D63 FD63  B3 F7 30 C1 F0     LDB F0,C130[F6]        part 0 - the record's byte 2: what a generic reader is shown
+17D68 FD68  C7 01 BD E8 F0     STB F0,E8BD[00]
+17D6D FD6D  B3 F7 35 C1 F0     LDB F0,C135[F6]        its byte 7: how often it was filed
+17D72 FD72  C7 01 BE E8 F0     STB F0,E8BE[00]
+17D77 FD77  B3 F7 2F C1 F1     LDB F1,C12F[F6]        its byte 1: the kind's bits, present, filed again
+17D7C FD7C  C7 01 BC E8 F1     STB F1,E8BC[00]
+17D81 FD81  B3 F7 2E C1 F0     LDB F0,C12E[F6]        its byte 0, for the code
+17D86 FD86  C7 01 BA E8 00     STB 00,E8BA[00]        no code unless the table has one
+17D8B FD8B  C7 01 BB E8 00     STB 00,E8BB[00]
+17D90 FD90  99 6D F0           CMPB F0,#6D            the table's 109 entries
+17D93 FD93  DB 28              JC 17DBD
+17D95 FD95  71 0F F1           ANDB F1,#0F            the kind's four bits
+17D98 FD98  DF 23              JE 17DBD
+17D9A FD9A  5D 05 F0 F6        MULUB F6,F0,#05        five bytes an entry, as VCDS's reader (0x2C22C)
+17D9E FD9E  B3 F7 EE 79 F0     LDB F0,79EE[F6]        the code's high byte
+17DA3 FDA3  C7 01 BA E8 F0     STB F0,E8BA[00]
+17DA8 FDA8  65 05 00 F6        ADD F6,#0005           bit 0 takes the entry's byte 4, bit 1 its 3, ...
+17DAC FDAC  05 F6              DEC F6
+17DAE FDAE  18 01 F1           SHRB F1,#1             the lowest kind set
+17DB1 FDB1  D3 F9              JNC 17DAC
+17DB3 FDB3  B3 F7 EE 79 F0     LDB F0,79EE[F6]        its low byte, by the kind
+17DB8 FDB8  C7 01 BB E8 F0     STB F0,E8BB[00]
+17DBD FDBD  B1 E6 F6           LDB F6,#E6             send: TxRqst and NewDat set, the hold released
+17DC0 FDC0  C7 01 B1 E8 F6     STB F6,E8B1[00]
+17DC5 FDC5  E7 19 6B           LJMP 068E1             and on to what the wait called
 ```
 
 - **What the desk checked** (`python m59tel.py --image ORIGINAL`): the
-  649 bytes of each bank read back through `m96dis.py` as the 154
+  792 bytes of each bank read back through `m96dis.py` as the 188
   instructions written; **run on the interpreter from each hook to the
   ECU's own code**, before the start and in the pass: on every page
   0x6B0's frame as `…-tel2` leaves it and 0x6B1's behind it with the
@@ -2592,18 +2645,21 @@ written to the car.
   nothing written outside the two objects and `E8A8`; no burst since
   the last frame — no write; object 11 set up first when it is not
   valid, `D6 20` for 0x6B1. **The fault page**: three records round and
-  round, an empty memory, a pointer below the list or beyond its room
-  (no record), one record, thirty, a wild index; every kind's bit
+  round, each in its three frames running with every byte of the
+  record's at its place; an empty memory, a pointer below the list or
+  beyond its room (no record), one record, two, thirty, the list
+  shorter than the record shown last, a wild b2 kept from before;
+  every kind's bit
   against the entry's byte; **and on the image's own table all 109
   entries by each kind — 103 different codes, each the one VCDS's
   reader would send** (that reader written out in Python,
   `m59tel.fault_page`). The ECU's own dispatcher from `0x022E9` to the
   pass's first instruction, on the original and on the image with both
-  frames: the same bank, stack and registers. Each of its 33 opcodes
+  frames: the same bank, stack and registers. Each of its 37 opcodes
   stands in bank 5's own code.
 - **What it adds to a pass**: 7 instructions where nothing is sent, as
   before; **54 to 66 with the two frames where 0x6B0 alone took 33 to
-  38, and up to 92 on the fault page with a record** — of the order of
+  38, and up to 102 on the fault page with a record** — of the order of
   0.1 ms in 10, before the pass notes its own start. A hundred frames a
   second more on the bus, at the lowest priority there is.
 - **What the adapter will catch** (*reasoned*): 0x6B1 stands right
@@ -2624,12 +2680,15 @@ written to the car.
   fault is filed from an interrupt**: a record changed while the page
   reads it is one odd frame, and a reader takes what two rounds agree
   on.
-- **The build**: `…-wot4-tel3` — **SHA-256 `f813716a…46cf`**
-  (`f813716aa429c24f2a4a4245b245c16093a0b3347e15fc76e75597d2e74246cf`),
-  `…-wot3-tel3` `05272e55…027a`
-  (`05272e55878cc3cc2c5191369440997e34086a6654b6d3b2545915301618027a`);
+- **The build**: `…-wot4-tel3` — **SHA-256 `70deddbe…d4af`**
+  (`70deddbefa4cc2c20b3971ba4e356235be30e39f7bf101364dd4b7ca3ae3d4af`),
+  `…-wot3-tel3` `7e95c8e4…8696`
+  (`7e95c8e43201f4e79e5531456af7583590014da2445cce72f62c7e63aa698696`);
   built from the owner's original in the session's scratchpad,
-  `m59img.py verify` OK, deleted. Against `…-wot4-tel2` the image
+  `m59img.py verify` OK, deleted. (The build of the same morning,
+  before the record's filings went onto the fault page, was
+  `f813716a…46cf` and `05272e55…027a`: 649 bytes a bank; never
+  written.) Against `…-wot4-tel2` the image
   differs in the two jumps, the two blocks and the balance block. The
   bytes are fixed in `m59img.py` (`TELEMETRY3_PATCH`,
   `TELEMETRY3_PASS_PATCH`, `TELEMETRY3_JUMPS`) and held to
@@ -2643,9 +2702,22 @@ written to the car.
   held), `--dump --second` prints the frames, and **`--faults` the
   fault memory**: every record as `fault_text()` words it with VCDS's
   five-digit number, taken when two frames running agree, and every
-  change with its second. The scales it uses are `SCALE2`'s, read
-  from the handlers and *not yet held to a log*: `plan.md`'s session
-  is where they are.
+  change with its second; **what the ECU stored with each record** —
+  its first filing and its last by the ECU's own running time and how
+  long before the capture's end that was, the two cells of each
+  (named and scaled with `--image ORIGINAL`, the owner's original in
+  the scratchpad; raw without), how long the fault has been present;
+  and **VCDS's own text for a code it has read off this car**, from
+  the fault readings saved in `test/fixtures/vcds`. The scales it
+  uses are `SCALE2`'s, read from the handlers and *not yet held to a
+  log*: `plan.md`'s session is where they are. **`--labels FILE`**
+  (or `VCDS_LABELS`, or a VCDS install on the machine) puts the name
+  and the specification of VCDS's label beside each field the frames
+  carry, in the report and under `--vcds` — **the reader's own copy,
+  never the repository's, and the tool is the same without one**
+  (`tools/vcdslabels.py`); where the label names another cylinder
+  than the code (022 / 023) the line says so and the code's name
+  stands. The label holds no fault text.
 - **How sure** (*reasoned*): **that the engine starts and runs as on
   `…-tel2`: about nineteen in twenty** — the same two entries, the
   same registers, a straight run of loads and stores behind a frame
@@ -2654,6 +2726,57 @@ written to the car.
   seventeen in twenty** — twenty-odd cells read from the handlers the
   same day, each a place to have misread. A wrong cell costs a field,
   not the engine; an engine that does not run gets `…-tel2` back.
+
+### How the fault memory is cleared — read 19/12/2026; nothing built
+
+*The owner's* question (19/12: VCDS's clearing empties the memory and
+resets the adaptations — does the ECU wait for a diagnostic frame on
+CAN, and could a clearing over CAN be built?). Read in the original
+image; `docs/proposals.md` C10 is what could be built of it.
+
+- **One clearing, whoever asks.** It is the pointer `C30E` put back to
+  the list's start, `C12E`, and four calls into the fixed area:
+  **`0x032EF`** zeroes the list (`C12E`–`C30E`), the word `C310` and
+  `C312`; **`0x02FF4`** zeroes `C0E6` and `C51B` and fills the freeze
+  frames `C046`–`C0E5` with `FF`; **`0x03880`** copies the words at
+  `0x074C` over `C108`–`C127`; **`0x06B0B`** zeroes `C128` and `D148`
+  and goes on in bank B (`0x2F311`): the diagnoses' own cells, the
+  misfire counters (`0x058E9`, `0x05901`, `0x0596D`, `0x05987`,
+  `0x059A1`), readiness (`C51D` = `6D`, `C51E`–`C523`) **and the
+  lambda adaptations — `LCALL 03E2B` at `0x2F742`: `C824` to
+  `0x8000`, `C822`, `C828` and `C82C` to 0, for both of its
+  indices** — then back in the fixed area (`0x06B2D`) the bank as it
+  was. **That call is why 032 reads 0 / 0 after every clearing**, and
+  nothing in the sequence separates the faults from the adaptations.
+- **Who calls it**: VCDS's 05 (KWP1281's block, bank B, `0x2C2E8`);
+  **the generic OBD reader's mode 04** (bank 5, `0x15362`–`0x15367`,
+  inside the handler `0x14B51` — the last task of the loop before the
+  start, called at `0x145BA`); `0x1F3D2` (bank 7) and `0x2CFF8` (bank
+  B), *not traced to what asks for them*; and the start-up's own
+  (`0x0C308`, without `0x03880`).
+- **What a clearing leaves**: the running time `C12A` / `C12C`, and
+  everything else of the kept memory. **Only a start-up that finds
+  the kept memory invalid** (`0x0C204`: the markers `CCCC` at `C000`,
+  `C4FE`, `C8C2` and `C9D2`, and the list's own sanity) zeroes it —
+  `0x0C273`, `C000`–`C595` and 0x486 bytes from `C59C` — which is the
+  battery off, not a clearing.
+- **The ECU waits for no diagnostic frame on CAN.** Its set-up makes
+  four message objects receive — 0x440, 0x1A0, 0x320 and 0x050 — and
+  the 82527's global mask is `FF E0`: all eleven bits must match, so
+  nothing else is ever taken in. Diagnostics are the K-line's alone
+  (KWP1281 and the generic reader). Objects 9 to 15 are cleared by
+  the set-up: 9 and 11 send the telemetry, 10's data bytes are its
+  notes, 14 is touched at `0x2491B`–`0x2499B` (*not read*), 15 can
+  only receive.
+- **What a frame could do** (*reasoned*; C10): object 12 set up to
+  receive one identifier, read the way the ECU reads its own
+  (`0x15CB8`: NewDat in control 1, `55` written, the data copied,
+  control 1 read again), **in the loop before the start alone** —
+  patch A's place, the ignition on and the engine not turning: the
+  thread and the bank in which the generic reader's own clearing
+  already runs — and on eight bytes that match a fixed key the
+  generic reader's own six instructions (`0x15362`). The effect is
+  VCDS's 05, the adaptations with it.
 
 ## The procedure
 

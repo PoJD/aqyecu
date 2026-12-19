@@ -786,7 +786,7 @@ class Shaped(unittest.TestCase):
 
     def test_tel3_is_tel2_and_the_second_frame_behind_each_part(self):
         # ecu/README.md, *A second frame, 0x6B1*: `...-tel2` but for one
-        # jump's two bytes in each part, and 649 bytes of erased flash
+        # jump's two bytes in each part, and 792 bytes of erased flash
         # behind each
         kept = "fuel34b-adv8-swing6-throttle-gate-wot3"
         tel2, _ = m59img.shaped(self.orig, kept + "-tel2")
@@ -797,7 +797,7 @@ class Shaped(unittest.TestCase):
         at, n = m59img.TELEMETRY3_AT, len(m59img.TELEMETRY3_PATCH)
         at6 = m59img.TELEMETRY3_PASS_AT
         self.assertEqual((at, at6, n, len(m59img.TELEMETRY3_PASS_PATCH)),
-                         (0x17AB0, 0x1BC10, 649, 649))
+                         (0x17AB0, 0x1BC10, 792, 792))
         self.assertEqual(differ, [0x17A91, 0x17A92] + list(range(at, at + n))
                          + [0x1BC06, 0x1BC07] + list(range(at6, at6 + n)))
         self.assertEqual(img[at:at + n], m59img.TELEMETRY3_PATCH)

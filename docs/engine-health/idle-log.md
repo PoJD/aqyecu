@@ -4188,8 +4188,9 @@ goes by what the change can move: the pulls, the 25-minute warm stop,
 or both; `wot4`'s drive has no warm stop. **And a second frame
 from the ECU, 0x6B1, enters the plan** (*the owner*, 19/12, `tel3`):
 what a recording still asks of VCDS — 003, 055, 004 and the other
-blocks, the fault memory read — so that VCDS and the OBD socket are
-for changes alone; built at the desk the same day (`…-wot4-tel3`, run
+blocks, the fault memory read, each record with the ECU's own running
+time at its first and last filing (which VCDS never showed) — so that
+VCDS and the OBD socket are for changes alone; built at the desk the same day (`…-wot4-tel3`, run
 in the simulator, `ecu/README.md`), **and written with `wot4` in one
 image** (*the owner*, the same day): one write, one drive with the
 holds in 5th and a standing with VCDS.

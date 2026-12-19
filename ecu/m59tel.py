@@ -41,11 +41,13 @@ the whole of it counts the frames.
 recording still asked of VCDS — README, *A second frame, 0x6B1*): eight
 pages by the burst counter's low three bits, from message object 11,
 filled and sent right behind 0x6B0 by `build2()` and `build_pass2()` —
-649 bytes in the erased flash behind each part, entered by the one jump
+792 bytes in the erased flash behind each part, entered by the one jump
 each part ends in (`build(second=True)`, `build_pass(second=True)`,
-`second_jumps()`). Its page 5 is one record of the fault memory a
-round, with the code VCDS's own reader would send. With them the recipe
-is `...-tel3`; `decode2`, `encode2` and `SCALE2` are its readers'.
+`second_jumps()`). Its page 5 is the fault memory, a record in three
+frames running: the record with the code VCDS's own reader would send,
+what the ECU stored at its first filing and at its last (two cells and
+the ECU's own running time, `FAULT_PARTS`). With them the recipe is
+`...-tel3`; `decode2`, `encode2` and `SCALE2` are its readers'.
 
 **It holds no ECU code.** The bytes are this project's own, and
 `m59img.py` carries the same bytes fixed (`TELEMETRY_PATCH` ...
@@ -101,12 +103,14 @@ PATCH2 = 0x17AB0                  # erased flash behind the first part's 404 byt
 PASS_PATCH2 = 0x1BC10             # and behind the pass's 376
 OBJ2 = 0xE8B0                     # the CAN controller's message object 11
 CTL0_2, CTL1_2, ARB_2, CFG_2, DATA2 = OBJ2, OBJ2 + 1, OBJ2 + 2, OBJ2 + 6, OBJ2 + 7
-SHOWN = STAMP + 1                 # object 10's second data byte: the fault record shown last
+SHOWN = STAMP + 1                 # object 10's second data byte: b2 of the fault page sent last
 FAULTS = 0xC12E                   # the fault memory: records of 16 bytes from here
 FAULTS_END = 0xC30E               # the word that points behind the last; the list's own end
 FAULT_ROOM = (FAULTS_END - FAULTS) // 16
 CODES = 0x79EE                    # the table VCDS's fault reading takes its codes from
 CODES_N = 109                     # (0x2C22F): five bytes an entry, to 0x7C0F
+RUN_TIME = 0xC12C                 # the ECU's own running time: a count every six minutes
+                                  # (0x122F9), the word a record takes at a filing
 
 Field = collections.namedtuple("Field", "name kind addr at what")
 #: page -> its fields, in the order the code fills them. kind: "word" a
@@ -157,7 +161,8 @@ BAND = 0xC012                     # bit 0: the crank wheel's band 1 learnt: bit 
 #: a word cell shifted right by three, its low byte (026's handler,
 #: 0x2D9F2); "spare" a byte sent as 0; "fault" and "code" are made by the
 #: code from one record of the fault memory ("code": two bytes, the high
-#: one first). Pages 0 and 4 are one page: what moves fastest, every 40 ms.
+#: one first; "rec" the record's byte `addr`, "recw" two of them, a word).
+#: Pages 0 and 4 are one page: what moves fastest, every 40 ms.
 _FAST = (Field("air", "regw", 0x4E, 1, "the air (003.2, 002.4): the load after the cap times the engine speed"),
          Field("load_raw", "word", 0xCD70, 3, "the meter's own load before the cap"),
          Field("plate", "reg", 0xB9, 5, "the throttle plate (003.3)"),
@@ -181,14 +186,14 @@ LAYOUT2 = {
         Field("knock_s3", "shr3", 0xCDBA, 4, "slot 3 (026.4)"),
         Field("loop_front", "byte", 0xC804, 5, "the front lambda loop's states (030.1)"),
         Field("loop_rear", "byte", 0xC873, 6, "the rear loop's states (030.2)"),
-        Field("spare3", "spare", None, 7, "0")),
+        Field("run_lo", "byte", RUN_TIME, 7, "the ECU's running time, a count every six minutes: its low byte")),
     4: _FAST,
     5: (Field("faults", "fault", None, 1, "records in the fault memory, 0 to 30"),
-        Field("fault_i", "fault", None, 2, "which of them this frame shows, from 0; 255 with none"),
+        Field("fault_i", "fault", None, 2, "bits 5-0 which of them this frame shows, from 0; bits 7-6 which part of it (`FAULT_PARTS`); 255 with none"),
         Field("fault_code", "code", None, 3, "its P-code as VCDS's reading takes it, BCD; 0 with none in the table"),
-        Field("fault_state", "fault", None, 5, "the record's byte 1: bits 3-0 the kind, bit 6 present at the last test, bit 7 filed again"),
-        Field("fault_obd", "fault", None, 6, "its byte 2: the kinds a generic reader is shown; 0 while pending"),
-        Field("fault_count", "fault", None, 7, "its byte 7: how often it was filed, to 255")),
+        Field("fault_state", "rec", 1, 5, "the record's byte 1: bits 3-0 the kind, bit 6 present at the last test, bit 7 filed again"),
+        Field("fault_obd", "rec", 2, 6, "its byte 2: the kinds a generic reader is shown; 0 while pending"),
+        Field("fault_count", "rec", 7, 7, "its byte 7: how often it was filed, to 255")),
     6: (Field("evap_duty", "byte", 0xD3A5, 1, "the tank's venting valve (070.1)"),
         Field("evap_lambda", "byte", 0xD224, 2, "the lambda controller's move in the venting test (070.2), a signed byte"),
         Field("evap_flow", "word", 0xCD24, 3, "the venting's flow (070.3)"),
@@ -200,10 +205,28 @@ LAYOUT2 = {
         Field("heat_rear", "byte", 0xD159, 3, "the rear probe's heater (041.3)"),
         Field("heat_rear_on", "byte", 0xD288, 4, "its state: bit 0 is 041.4's and 030.2's"),
         Field("since", "word", 0xCD2A, 5, "100.3's word"),
-        Field("spare7", "spare", None, 7, "0")),
+        Field("run_hi", "byte", RUN_TIME + 1, 7, "the ECU's running time: its high byte")),
 }
+#: The fault page's three parts, by bits 7-6 of its b2: a record comes in
+#: three frames running, then the next one. b1 and b2 are every part's
+#: (`LAYOUT2[5]`'s first two); part 0 is `LAYOUT2[5]`'s other fields. A
+#: record's bytes 8 to 15 are what `0x033A0` stores when it files the
+#: fault — bytes 12 to 15 again at every filing after the first, `FE`
+#: until then (README, *What dates a fault*).
+FAULT_PARTS = {
+    0: LAYOUT2[5][2:],
+    1: (Field("first_a", "rec", 8, 3, "the record's byte 8: the first cell its entry names (0x7838), at the first filing — the engine speed for most"),
+        Field("first_b", "rec", 9, 4, "its byte 9: the second (0x7914) — the load or the coolant for most"),
+        Field("first_time", "recw", 10, 5, "its bytes 10-11: the ECU's running time at the first filing"),
+        Field("present", "rec", 4, 7, "its byte 4: how long the fault has been present, half seconds, to 255")),
+    2: (Field("last_a", "rec", 12, 3, "the record's byte 12: the first cell at the last filing after the first; 0xFE with none"),
+        Field("last_b", "rec", 13, 4, "its byte 13: the second"),
+        Field("last_time", "recw", 14, 5, "its bytes 14-15: the running time at that filing; 0xFEFE with none"),
+        Field("fault_entry", "rec", 0, 7, "its byte 0: the entry's number — which of the ECU's tests filed it, the row of the tables at 0x79EE, 0x7838 and 0x7914")),
+}
+NO_FAULT = 0xFF                   # b2 with no record
 SIGNED_BYTES2 = {"rear_term", "evap_lambda"}
-_WIDE = ("word", "regw", "code")
+_WIDE = ("word", "regw", "code", "recw")
 
 
 # --------------------------------------------------------------- the code
@@ -369,7 +392,7 @@ def _frame2(a):
     page(6)
     a.label("p7")
     page(7)
-    # ---- page 5: one record of the fault memory, the next one each time
+    # ---- page 5: the fault memory, a record in three frames running
     a.label("p5")
     a.ld_mem(F6, FAULTS_END)             # behind the last record
     a.sub_imm(F6, FAULTS)
@@ -386,20 +409,39 @@ def _frame2(a):
     a.sjmp("send")
     a.label("some")
     a.stb_mem(F6, DATA2 + 1)
-    a.ldb_mem(F0, SHOWN)                 # the record shown last
-    a.incb(F0)
-    a.cmpb(F0, F6)
+    a.ldb_mem(F0, SHOWN)                 # b2 of the fault page sent last
+    a.add_imm(F0, 0x40)                  # the same record's next part (F1 is scratch)
+    a.cmpb_imm(F0, 0xC0)
+    a.jnc("part")                        # a borrow: one of its three
+    a.andb_imm(F0, 0x3F)
+    a.incb(F0)                           # the next record, from its first part
+    a.label("part")
+    a.clrb(F1)
+    a.orb(F1, F0)
+    a.andb_imm(F1, 0x3F)                 # which record
+    a.cmpb(F1, F6)
     a.jnc("inside")                      # a borrow: still inside the list
     a.clrb(F0)
     a.label("inside")
     a.stb_mem(F0, SHOWN)
     a.stb_mem(F0, DATA2 + 2)
     a.ldbze(F6, F0)
-    a.shl(F6, 4)                         # the record's place in the list
-    a.ldb_idx(F0, FAULTS + 2, F6)
-    a.stb_mem(F0, DATA2 + 6)
-    a.ldb_idx(F0, FAULTS + 7, F6)
-    a.stb_mem(F0, DATA2 + 7)
+    a.shl(F6, 4)
+    a.andb_imm(F7, 0x03)                 # the record's place in the list, the part's bits off
+    a.jbs(F0, 6, "first")
+    a.jbc(F0, 7, "record")
+    for name, part in (("last", 2), ("first", 1)):
+        a.label(name)                    # what a filing stored: two cells, the time
+        for f in FAULT_PARTS[part]:
+            for k in range(2 if f.kind == "recw" else 1):
+                a.ldb_idx(F0, FAULTS + f.addr + k, F6)
+                a.stb_mem(F0, DATA2 + f.at + k)
+        a.sjmp("send")
+    a.label("record")                    # the record: its bytes 2, 7 and 1
+    for f in FAULT_PARTS[0][1:]:
+        if f.name != "fault_state":
+            a.ldb_idx(F0, FAULTS + f.addr, F6)
+            a.stb_mem(F0, DATA2 + f.at)
     a.ldb_idx(F1, FAULTS + 1, F6)        # the kind's bits and the states
     a.stb_mem(F1, DATA2 + 5)
     a.ldb_idx(F0, FAULTS, F6)            # the entry's number
@@ -693,14 +735,23 @@ def decode2(data):
     """A 0x6B1 frame's eight bytes -> (the burst counter, the page, {name:
     raw}). Words are joined low byte first, the fault's code high byte
     first (0x0327 is P0327); the bytes of `SIGNED_BYTES2` stand either
-    side of nought; a spare byte is left out."""
+    side of nought; a spare byte is left out. **The fault page** gives
+    `faults`, `fault_i` (the record, from 0; 255 with none), `fault_part`
+    (0 to 2; 3 is no part the code sends) and that part's fields
+    (`FAULT_PARTS`)."""
     if len(data) != 8:
         raise ValueError(f"the frame has 8 bytes, not {len(data)}")
     page = data[0] & 7
     out = {}
-    for f in LAYOUT2[page]:
+    fields = LAYOUT2[page]
+    if page == 5:
+        none = data[2] == NO_FAULT
+        out = {"faults": data[1], "fault_i": data[2] if none else data[2] & 0x3F,
+               "fault_part": 0 if none else data[2] >> 6}
+        fields = FAULT_PARTS.get(out["fault_part"], ())
+    for f in fields:
         v = data[f.at]
-        if f.kind in ("word", "regw"):
+        if f.kind in ("word", "regw", "recw"):
             v |= data[f.at + 1] << 8
         elif f.kind == "code":
             v = v << 8 | data[f.at + 1]
@@ -713,17 +764,25 @@ def decode2(data):
 
 
 def encode2(counter, fields):
-    """`decode2()` the other way, a field left out being 0. For the tests
-    of a reader."""
+    """`decode2()` the other way, a field left out being 0 (the fault
+    page's `fault_part` too: the record itself). For the tests of a
+    reader."""
     data = bytearray(8)
     data[0] = counter & 0xFF
-    for f in LAYOUT2[counter & 7]:
+    layout = LAYOUT2[counter & 7]
+    if counter & 7 == 5:
+        i = fields.get("fault_i", 0)
+        part = fields.get("fault_part", 0)
+        data[1] = fields.get("faults", 0) & 0xFF
+        data[2] = NO_FAULT if i == NO_FAULT else part << 6 | i & 0x3F
+        layout = FAULT_PARTS[part]
+    for f in layout:
         v = fields.get(f.name, 0)
         if f.kind == "code":
             data[f.at], data[f.at + 1] = (v >> 8) & 0xFF, v & 0xFF
             continue
         data[f.at] = v & 0xFF
-        if f.kind in ("word", "regw"):
+        if f.kind in ("word", "regw", "recw"):
             data[f.at + 1] = (v >> 8) & 0xFF
     return bytes(data)
 
@@ -764,7 +823,25 @@ SCALE2 = {
     "evap_flow": ("g/s", lambda v: _gs(v * 3204 >> 16)),
     "heat_front": ("", lambda v: 0.255 * min(255, v * 1291 >> 8)),
     "heat_rear": ("", lambda v: 0.255 * min(255, v * 1291 >> 8)),
+    # the ECU's running time: a count every 36,000 passes' worth of 10 ms
+    "run_time": ("h", lambda v: v / 10),
+    "first_time": ("h", lambda v: v / 10),
+    "last_time": ("h", lambda v: v / 10),
+    "present": ("s", lambda v: v / 2),
 }
+#: What a record's two stored cells are, by the cell's address in the
+#: pointer tables at 0x7838 and 0x7914: (what, unit, raw -> the figure).
+#: `D276` is the supply, register `9C` times 180 / 256 (0x1C5BC) — about
+#: 0.1 V a count; register 02 reads all ones: no cell.
+RECORD_CELLS = {
+    0x00A4: ("the engine speed", "/min", lambda v: 40 * v),
+    0x00A6: ("the load A6", "", lambda v: v),
+    0x009B: ("the coolant", "degC", lambda v: 0.75 * v - 48),
+    0x009A: ("the intake air", "degC", lambda v: 0.75 * v - 48),
+    0xD276: ("the supply", "V", lambda v: 0.07 * v * 256 / 180),
+}
+FIRST_CELLS, SECOND_CELLS = 0x7838, 0x7914     # a word an entry, the cell's address
+NOT_AGAIN = 0xFE                  # a record's bytes 12 to 15 until it is filed again
 
 
 def scaled2(name, raw):
@@ -773,18 +850,51 @@ def scaled2(name, raw):
     return SCALE2[key][1](raw) if key in SCALE2 else raw
 
 
+def record_cells(entry, img):
+    """The two cells an entry's record stores at a filing, read off the
+    image's own pointer tables: ((address, what, unit, raw -> figure) or
+    None for no cell, the same for the second). None for an entry beyond
+    the tables."""
+    if not 0 <= entry < CODES_N:
+        return None
+    out = []
+    for table in (FIRST_CELLS, SECOND_CELLS):
+        addr = img[table + 2 * entry] | img[table + 2 * entry + 1] << 8
+        if addr == 0x0002:
+            out.append(None)
+        else:
+            out.append((addr,) + RECORD_CELLS.get(
+                addr, (f"the cell {addr:04X}", "", lambda v: v)))
+    return tuple(out)
+
+
 def fault_text(fields):
-    """One fault page's record in a line, or None for the page that says
-    the memory is empty: `P0327, present, filed 3 times, record 1 of 2`.
-    VCDS's "sporadic" is the record's bit 6 clear (0x2C2B1)."""
+    """One fault page's frame in a line, or None for the page that says
+    the memory is empty: `P0327, present, filed 3 times, record 1 of 2`
+    for the record itself (VCDS's "sporadic" is the record's bit 6 clear,
+    0x2C2B1), and for its two other parts what the filing stored, raw."""
     if not fields.get("faults"):
         return None
+    where = f"record {fields['fault_i'] + 1} of {fields['faults']}"
+    part = fields.get("fault_part", 0)
+    if part == 1:
+        return (f"{where}, its first filing: at {fields['first_time'] / 10:.1f} h "
+                f"of running, cells {fields['first_a']} and {fields['first_b']}; "
+                f"present {fields['present'] / 2:.1f} s"
+                + (" or more" if fields["present"] == 0xFF else ""))
+    if part == 2:
+        again = (fields["last_a"], fields["last_time"]) != (NOT_AGAIN, NOT_AGAIN * 0x101)
+        return (f"{where}, entry {fields['fault_entry']:02X}: "
+                + (f"filed last at {fields['last_time'] / 10:.1f} h of running, "
+                   f"cells {fields['last_a']} and {fields['last_b']}"
+                   if again else "not filed again"))
+    if part:
+        return f"{where}: no part the code sends"
     code = fields["fault_code"]
     state = fields["fault_state"]
     return (f"P{code:04X}, " + ("present" if state & 0x40 else "sporadic")
             + ("" if fields["fault_obd"] else ", pending")
-            + f", filed {fields['fault_count']} times, record "
-              f"{fields['fault_i'] + 1} of {fields['faults']}")
+            + f", filed {fields['fault_count']} times, {where}")
 
 
 # --------------------------------------------------------------- the desk
@@ -1084,13 +1194,22 @@ DESK_CELLS2 = {0x4E: 0x9A, 0x4F: 0x02, 0xCD70: 0x55, 0xCD71: 0x1B, 0xB9: 0x08,
                0xD3A5: 0x40, 0xD224: 0xF8, 0xCD24: 0x34, 0xCD25: 0x12,
                0xC126: 0x81, 0xC51D: 0x65, 0xC128: 0xA0,
                0xD158: 0x52, 0xD280: 0x01, 0xD159: 0x43, 0xD288: 0x00,
-               0xCD2A: 0x77, 0xCD2B: 0x03}
+               0xCD2A: 0x77, 0xCD2B: 0x03, RUN_TIME: 0x3C, RUN_TIME + 1: 0x0B}
 DESK_FRAMES2 = {0: "9A 02 55 1B 08 58 5A", 1: "10 27 C3 5C 4E 41 02",
-                2: "4A 80 5E 78 18 01 FD", 3: "02 02 27 FF 05 02 00",
+                2: "4A 80 5E 78 18 01 FD", 3: "02 02 27 FF 05 02 3C",
                 4: "9A 02 55 1B 08 58 5A", 5: "00 FF 00 00 00 00 00",
-                6: "40 F8 34 12 81 65 A0", 7: "52 01 43 00 77 03 00"}
+                6: "40 F8 34 12 81 65 A0", 7: "52 01 43 00 77 03 0B"}
 #: three records for the fault page: (the entry, bytes 1, 2 and 7)
 DESK_FAULTS = ((0x6A, 0xC1, 0xC1, 3), (0x04, 0x84, 0x00, 1), (0x70, 0x42, 0x00, 9))
+
+
+def desk_record(i, record):
+    """The 16 bytes of the desk's record `i`: the entry and bytes 1, 2
+    and 7 as given, every other byte telling its record and its place."""
+    entry, b1, b2, b7 = record
+    out = bytearray((0x1D * (i + 1) + 7 * k) & 0xFF for k in range(16))
+    out[0], out[1], out[2], out[7] = entry, b1, b2, b7
+    return bytes(out)
 
 
 def desk_codes(entry):
@@ -1102,16 +1221,16 @@ def desk_codes(entry):
 
 def fault_cells(records, shown=0xFF, table=desk_codes, end=None):
     """The cells of a fault memory holding `records` — (entry, byte 1,
-    byte 2, byte 7) each — with `shown` the record the page showed last
-    and `table(entry)` the five bytes of an entry's codes."""
+    byte 2, byte 7) each, the other bytes `desk_record()`'s — with
+    `shown` b2 of the fault page sent last and `table(entry)` the five
+    bytes of an entry's codes."""
     cells = {SHOWN: shown}
     for e in range(CODES_N):
         for j, b in enumerate(table(e)):
             cells[CODES + 5 * e + j] = b
-    for i, (entry, b1, b2, b7) in enumerate(records):
-        at = FAULTS + 16 * i
-        cells.update({at: entry, at + 1: b1, at + 2: b2, at + 7: b7})
-        cells.update({at + k: 0xA0 + k for k in (3, 4, 5, 6)})
+    for i, record in enumerate(records):
+        for k, b in enumerate(desk_record(i, record)):
+            cells[FAULTS + 16 * i + k] = b
     if end is None:
         end = FAULTS + 16 * len(records)
     cells[FAULTS_END], cells[FAULTS_END + 1] = end & 0xFF, end >> 8
@@ -1119,23 +1238,32 @@ def fault_cells(records, shown=0xFF, table=desk_codes, end=None):
 
 
 def fault_page(records, shown, table=desk_codes, end=None):
-    """What the fault page must carry, by VCDS's own reader (0x2C1F2-
-    0x2C2A7) written out in Python: (the frame's bytes 1 to 7, the
-    record then shown)."""
+    """What the fault page must carry, written out in Python — the
+    record's part by VCDS's own reader (0x2C1F2-0x2C2A7), the two parts
+    after it the record's own bytes: (the frame's bytes 1 to 7, b2 then
+    sent). A record comes in three frames running, then the next one."""
     n = (len(records) if end is None else (end - FAULTS) >> 4
          if FAULTS <= end <= FAULTS_END else 0)
     if not n:
-        return bytes((0, 0xFF, 0, 0, 0, 0, 0)), shown
-    i = (shown + 1) & 0xFF
-    if i >= n:
-        i = 0
-    entry, b1, b2, b7 = records[i]
+        return bytes((0, NO_FAULT, 0, 0, 0, 0, 0)), shown
+    b2 = (shown + 0x40) & 0xFF
+    if b2 >= 0xC0:
+        b2 = (b2 & 0x3F) + 1
+    if b2 & 0x3F >= n:
+        b2 = 0
+    i, part = b2 & 0x3F, b2 >> 6
+    rec = desk_record(i, records[i])
+    if part == 1:
+        return bytes((n, b2, rec[8], rec[9], rec[10], rec[11], rec[4])), b2
+    if part == 2:
+        return bytes((n, b2, rec[12], rec[13], rec[14], rec[15], rec[0])), b2
+    entry, b1 = rec[0], rec[1]
     hi = lo = 0
     if entry < CODES_N and b1 & 0x0F:
         row = table(entry)
         hi = row[0]
         lo = row[4 - min(k for k in range(4) if b1 >> k & 1)]
-    return bytes((n, i, hi, lo, b1, b2, b7)), i
+    return bytes((n, b2, hi, lo, b1, rec[2], rec[7])), b2
 
 
 def checks_second(img=None):
@@ -1232,24 +1360,30 @@ def checks_second(img=None):
     # ---- the fault page
     good, steps = True, []
     shown = 0xFF
-    for turn in range(7):                # three records, round and round
+    for turn in range(20):               # three records, round and round
         c = {**cells, **fault_cells(DESK_FAULTS, shown)}
         cpu, n = run_wait(c, 13, 12, second=True)
         want, shown = fault_page(DESK_FAULTS, shown)
         good &= (bytes(cpu.m[DATA2 + 1:DATA2 + 8]) == want and cpu.m[SHOWN] == shown
-                 and turn % 3 == shown)
+                 and shown == (turn % 3) << 6 | (turn // 3) % 3)
         steps.append(n)
         run = run_pass(c, 13, 12, registers=regs, second=True)[0]
-        good &= bytes(run.m[DATA2 + 1:DATA2 + 8]) == want
-    out.append((f"the fault page: three records come round one a frame, each "
-                f"with its code from the table by its lowest kind, its bytes "
-                f"1, 2 and 7 ({max(steps)} instructions at most for the two "
-                f"frames)", good))
+        good &= bytes(run.m[DATA2 + 1:DATA2 + 8]) == want and run.m[SHOWN] == shown
+    out.append((f"the fault page: three records come round, each in three "
+                f"frames running — the record with its code from the table "
+                f"by its lowest kind and its bytes 1, 2 and 7; its bytes 8 "
+                f"to 11 and 4; its bytes 12 to 15 and 0 ({max(steps)} "
+                f"instructions at most for the two frames)", good))
     good = True
     for records, end, shown0 in (((), None, 7), (DESK_FAULTS, FAULTS - 16, 0),
                                  (DESK_FAULTS, FAULTS_END + 16, 0),
                                  (DESK_FAULTS[:1], None, 0), (DESK_FAULTS[:1], None, 29),
+                                 (DESK_FAULTS[:1], None, 0x40), (DESK_FAULTS[:1], None, 0x80),
+                                 (DESK_FAULTS[:2], None, 0x81), (DESK_FAULTS[:2], None, 0x42),
                                  (DESK_FAULTS * 10, None, 28), (DESK_FAULTS * 10, None, 29),
+                                 (DESK_FAULTS * 10, None, 0x9D), (DESK_FAULTS * 10, None, 0x5D),
+                                 (DESK_FAULTS * 10, None, 0xBF), (DESK_FAULTS * 10, None, 0x7F),
+                                 (DESK_FAULTS * 10, None, 0xFF), (DESK_FAULTS * 10, None, 0xC5),
                                  (DESK_FAULTS * 10, FAULTS_END, 200)):
         c = {**cells, **fault_cells(records, shown0, end=end)}
         cpu, n = run_wait(c, 5, 4, second=True)
@@ -1258,7 +1392,9 @@ def checks_second(img=None):
         good &= cpu.m[SHOWN] == shown and not [w for w, _ in _plain(cpu) if not mine(w)]
     out.append(("the fault page: an empty memory, a pointer below the list "
                 "or beyond its room (no record: 00 FF and five noughts), one "
-                "record, thirty, a wild index — as VCDS's reader would", good))
+                "record, two, thirty, the list shorter than the record shown "
+                "last, a wild b2 kept from before — each as the page's rule "
+                "written out, the list's own bounds as VCDS's reader", good))
     good = True
     for entry in (0, 1, CODES_N - 1, CODES_N, 0xFF):
         for b1 in range(0, 0x100, 5):
@@ -1315,7 +1451,8 @@ def checks_second(img=None):
                     f"pass's first instruction on the image with both frames: "
                     f"the same bank written, the same word on the stack, every "
                     f"register but F0 / F1 the same", both))
-        mine_ops = sorted({i.op for i in m96dis.disasm(blank, PATCH2, PATCH2 + 649)})
+        mine_ops = sorted({i.op for i in m96dis.disasm(blank, PATCH2,
+                                                       PATCH2 + len(build2()[1]))})
         where = (("bank 5's", HOOK_WAIT, PATCH - 0x10), ("bank 6's", PASS_BANK, PASS_PATCH - 0x10),
                  ("bank B's", 0x2C000, 0x2F000))
         left, found = set(mine_ops), collections.Counter()

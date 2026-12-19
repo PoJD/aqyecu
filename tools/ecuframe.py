@@ -147,9 +147,10 @@ sporadic or present, pending or confirmed, how often it was filed
 record is taken when two frames running that show it agree**, and so
 is the number of records: the ECU may file a fault while the page reads
 it. Every change is printed with its second -- a record filed, one
-whose state changed, the memory cleared. The whole list comes round in
-80 ms a record, 2.4 s at most. *It reads; nothing in the frame clears
-a fault.*
+whose state changed, the memory cleared. **A record comes in three
+frames running** -- the record, its first filing, its last -- and the
+whole list round in 240 ms a record, 7.2 s at most. *It reads; nothing
+in the frame clears a fault.*
 
 **What dates a fault** (the owner's question, 19/12: VCDS shows no
 time). The ECU files a record whole inside one call (`0x033A0`: the
@@ -161,25 +162,42 @@ capture is dated between two fault pages the adapter caught**: 80 ms
 where it caught both, a few tenths of a second where it lost some
 (`--faults` prints the window and the engine speed), on the clock
 every other frame of the capture has. The same for a record that turns
-sporadic, present again or confirmed. **Not dated**: what the memory
-held at the capture's first fault page; a fault filed on a drive
-nobody captured -- the ECU keeps its own time of the first and of the
-last filing in the record, in units of six minutes of running, with
-the engine speed and the load, and the frame does not carry them
-(`docs/proposals.md` C9).
+sporadic, present again or confirmed. **What the memory held at the
+capture's first fault page, and a fault filed on a drive nobody
+captured, are dated by the ECU's own time** (built into `-tel3`
+19/12): the record keeps the ECU's running time -- a count every six
+minutes -- at its first filing and at its last, with two cells its
+entry names (for most the engine speed, then the load or the coolant),
+and the frame carries them and the running time as it stands. `--faults`
+prints each as hours of the ECU's running and how long before the
+capture's end; `--image ORIGINAL` (the ECU's original image, never in
+the repository) names and scales the two cells, raw without it.
+
+**VCDS's own words.** A code's text is taken from the fault readings
+VCDS saved off this car (`test/fixtures/vcds`, `vcds_texts()`); a
+code it never read there has none. **`--labels FILE`** (else the
+environment's VCDS_LABELS, else a VCDS install on this machine;
+`vcdslabels.py`) puts the name and the specification of VCDS's label
+beside each field the frames carry, in the report and under `--vcds`
+-- the reader's own copy, never the repository's, and nothing changes
+without one. **Where the label names another cylinder than the ECU's
+code (022 / 023) the line says so and the code's name stands.**
 
 What it cannot say: anything the adapter lost; an evaluation between two
 frames of a page; the threshold a roughness was compared with (the map's
-value is not in the frame); a fault's freeze frame, its VAG number or
-its text (the frame carries the P-code and the record's states alone).
+value is not in the frame); a fault's freeze frame (the frame carries
+the P-code, the record's states and what its filings stored alone).
 
     python tools/ecuframe.py FILE...             what was caught, when it was sent, every figure
     python tools/ecuframe.py --minutes FILE...   minute by minute
     python tools/ecuframe.py --dump [--second] FILE [--page N] [--from S] [--to S]
                                                  the frames themselves, decoded
                                                  (--second: 0x6B1's)
-    python tools/ecuframe.py --faults FILE...    the fault memory by 0x6B1's fault
-                                                 page: every record, every change
+    python tools/ecuframe.py --faults [--image ORIGINAL] FILE...
+                                                 the fault memory by 0x6B1's fault
+                                                 page: every record, every change,
+                                                 each record's filings by the ECU's
+                                                 own running time
     python tools/ecuframe.py --bus FILE...       against the mark's names and
                                                  knockbus.py's pulls
     python tools/ecuframe.py --knocks FILE...    every knock by cylinder, engine speed,
@@ -190,6 +208,14 @@ its text (the frame carries the P-code and the record's states alone).
     python tools/ecuframe.py FILE --vcds LOG... [--offset S...]
                                                  the frame against VCDS, field by field;
                                                  exit 1 unless every field agrees
+    python tools/ecuframe.py FILE [--vcds LOG...] --labels LABEL
+                                                 VCDS's label for each field beside the
+                                                 tool's own name: the reader's own copy,
+                                                 never the repository's (`vcdslabels.py`;
+                                                 else $VCDS_LABELS, else a VCDS install);
+                                                 without one nothing changes, and where
+                                                 it names another cylinder than the ECU's
+                                                 code the code is trusted
 
 A capture still being written reads as far as it goes, so the same
 commands serve at the car.
@@ -200,7 +226,9 @@ import argparse
 import bisect
 import collections
 import errno
+import functools
 import os
+import re
 import statistics
 import sys
 
@@ -209,6 +237,7 @@ sys.path.insert(0, HERE)
 sys.path.insert(1, os.path.join(HERE, "..", "ecu"))
 import canlog  # noqa: E402
 import m59tel  # noqa: E402
+import vcdslabels  # noqa: E402
 
 CAN_ID = m59tel.CAN_ID
 #: The second frame (a recipe ending in -tel3): the same counter, eight pages.
@@ -275,6 +304,13 @@ VCDS_CELLS = {
     ("020", 2): ("retard3", "cylinder 3's retard", _steps(0.75), int, True),
     ("020", 3): ("retard4", "cylinder 4's retard", _steps(0.75), int, True),
     ("020", 4): ("retard2", "cylinder 2's retard", _steps(0.75), int, True),
+    # 022 shows slots 0 and 1, 023 slots 2 and 3 (ecu/README.md, *Knock
+    # control*): cylinders 1 and 3, 4 and 2 -- not 1 and 2, 3 and 4 as
+    # VCDS's label has them. The code is trusted (the owner, 17/12/2026).
+    ("022", 3): ("retard1", "cylinder 1's retard", _steps(0.75), int, True),
+    ("022", 4): ("retard3", "cylinder 3's retard", _steps(0.75), int, True),
+    ("023", 3): ("retard4", "cylinder 4's retard", _steps(0.75), int, True),
+    ("023", 4): ("retard2", "cylinder 2's retard", _steps(0.75), int, True),
     ("033", 1): ("lambda", "the lambda controller", _steps(100 / 128),
                  lambda v: (v >> 8) - 128, False),
     ("033", 2): ("front", "the front probe", _steps(0.005), lambda v: v - 38, False),
@@ -410,7 +446,11 @@ def read_both(path, frames=None):
     """(rows, bursts, second) of a `_z1` capture: every 0x6B0 frame
     decoded, [(t, rpm)] for every 0x280, and every 0x6B1 frame decoded
     (its pages 0 to 7, `_derived()`'s digits among its fields); t in
-    seconds from the capture's first frame (`cylscan.read()`'s clock)."""
+    seconds from the capture's first frame (`cylscan.read()`'s clock).
+    **The ECU's running time** comes as a low byte on page 3 and a high
+    one on page 7: a page 7 row gets `run_time`, the word, where the low
+    byte stood the same before and after it (the counter steps once in
+    six minutes; a step between the two bytes would read 25.6 h off)."""
     if frames is None:
         frames = canlog.parse_file(path)
     if not frames or frames[0].ts_ms is None:
@@ -418,6 +458,7 @@ def read_both(path, frames=None):
                          "can be read for this")
     t0 = frames[0].ts_ms
     rows, bursts, second = [], [], []
+    low = waiting = None                 # page 3's low byte; a page 7 row behind it
     for f in frames:
         if f.can_id == CAN_ID and len(f.data) == 8:
             counter, page, fields = m59tel.decode(f.data)
@@ -425,7 +466,14 @@ def read_both(path, frames=None):
         elif f.can_id == CAN_ID2 and len(f.data) == 8:
             counter, page, fields = m59tel.decode2(f.data)
             fields.update(_derived(page, fields))
-            second.append(Row((f.ts_ms - t0) / 1000.0, counter, page, fields))
+            row = Row((f.ts_ms - t0) / 1000.0, counter, page, fields)
+            if page == 3:
+                if waiting is not None and fields["run_lo"] == low:
+                    waiting.fields["run_time"] = waiting.fields["run_hi"] << 8 | low
+                low, waiting = fields["run_lo"], None
+            elif page == 7:
+                waiting = row if low is not None else None
+            second.append(row)
         elif f.can_id == BURST_ID and len(f.data) >= 8:
             bursts.append(((f.ts_ms - t0) / 1000.0,
                            (f.data[2] | f.data[3] << 8) / 4.0))
@@ -833,9 +881,56 @@ def against_vcds(rows, bursts, logs, given=(), second=()):
     return out
 
 
-def report_vcds(name, rows, bursts, logs, given=(), out=sys.stdout, second=()):
+def code_cylinder(what):
+    """The cylinder a cell is by the ECU's code, from the tool's own name
+    for it: "cylinder 3's retard", or a knock slot (slots 0-3 are
+    cylinders 1, 3, 4, 2); None for a cell of no one cylinder."""
+    m = re.search(r"cylinder (\d)", what)
+    if m:
+        return int(m.group(1))
+    m = re.search(r"slot (\d)", what)
+    return (1, 3, 4, 2)[int(m.group(1))] if m else None
+
+
+def label_words(labels, group, field, what):
+    """VCDS's label for a field in a line, or None without one -- the
+    reader's own copy (`vcdslabels.py`), never the repository's. **Where
+    it names another cylinder than the ECU's code, the line says so: the
+    code is trusted.**"""
+    label = labels.get((group, field)) if labels else None
+    if label is None:
+        return None
+    text = f'"{vcdslabels.words(label)}"'
+    by_code = code_cylinder(what)
+    named = vcdslabels.disagrees(label, by_code)
+    if named is not None:
+        text += (f" -- the label names cylinder {named}; by the ECU's code "
+                 f"it is cylinder {by_code}, and the code is trusted")
+    return text
+
+
+def report_labels(name, labels, where, second, out=sys.stdout):
+    """VCDS's label for every field the frames carry, a line each."""
+    print(f"{name}: VCDS's label for what the frame"
+          + ("s carry" if second else " carries")
+          + f" -- the reader's own copy, {where}", file=out)
+    seen = set()
+    for g, f, _, what, _, _, _, _ in sorted(held_cells(bool(second)),
+                                            key=lambda c: (c[0], c[1])):
+        text = label_words(labels, g, f, what)
+        if text is None or (g, f) in seen:
+            continue
+        seen.add((g, f))
+        print(f"  {g}.{f}  {what:30s} {text}", file=out)
+    if not seen:
+        print("  it holds none of them", file=out)
+
+
+def report_vcds(name, rows, bursts, logs, given=(), out=sys.stdout, second=(),
+                labels=None):
     """Prints the frame against the logs; True when every field compared
-    agrees and every log could be set."""
+    agrees and every log could be set. `labels`: VCDS's label
+    (`vcdslabels.load()`), its words under each field that has one."""
     if not rows:
         report(name, rows, bursts, out)
         return False
@@ -866,6 +961,9 @@ def report_vcds(name, rows, bursts, logs, given=(), out=sys.stdout, second=()):
                     line += f"; agrees with the frame's counts {c.shift:+d}"
                 line += ")"
             print(line, file=out)
+            text = label_words(labels, c.group, c.field, c.what)
+            if text:
+                print(f"         the label: {text}", file=out)
     if not compared:
         good = False
     print(f"{name}: " + ("every field of VCDS's that the frame carries agrees"
@@ -1312,6 +1410,13 @@ def paired(rows, second):
 
 Record = collections.namedtuple("Record", "code state obd count")
 Change = collections.namedtuple("Change", "t records index record since")
+#: What the ECU stored at a filing: its entry's two cells, raw, and its
+#: own running time in counts of six minutes.
+Filing = collections.namedtuple("Filing", "a b time")
+#: A record's other two parts: the entry's number, the first filing,
+#: half seconds present, the last filing after the first (None: none).
+#: A piece not read twice the same is None.
+History = collections.namedtuple("History", "entry first present last")
 
 
 def vag_number(code):
@@ -1323,6 +1428,45 @@ def vag_number(code):
         return None
     return (0x4000 + 0x400 * (code >> 12) + 100 * (code >> 8 & 15)
             + 10 * (code >> 4 & 15) + (code & 15))
+
+
+#: The fault readings VCDS saved off this car (`vcds_log.py --faults`).
+FAULT_READINGS = os.path.join(HERE, "..", "test", "fixtures", "vcds")
+
+
+@functools.lru_cache(maxsize=None)
+def vcds_texts(folder=FAULT_READINGS):
+    """{VCDS's five-digit number: its own text for the code} from every
+    saved fault reading (`*faults*.txt`: "17648 - ... (N34)"), the first
+    in the files' order. **VCDS's label holds no fault text**, and a code
+    VCDS never read off this car has none here either."""
+    out = {}
+    try:
+        names = sorted(os.listdir(folder))
+    except OSError:
+        return out
+    for name in names:
+        if "faults" not in name or not name.endswith(".txt"):
+            continue
+        with open(os.path.join(folder, name), encoding="utf-8", errors="replace") as f:
+            for line in f:
+                m = re.match(r"(\d{5}) - (.+?)\s*$", line)
+                if m:
+                    out.setdefault(int(m.group(1)), m.group(2))
+    return out
+
+
+def fault_words(codes, texts=None):
+    """The lines that word `codes` (the ECU's, BCD) as VCDS did."""
+    texts = vcds_texts() if texts is None else texts
+    lines = []
+    for code in sorted(set(codes)):
+        vag = vag_number(code)
+        lines.append(f"    P{code:04X}" + (
+            "  no number of VCDS's" if vag is None else
+            f"  {vag} - {texts[vag]}" if vag in texts else
+            f"  {vag}: VCDS has not read it off this car, no text"))
+    return lines
 
 
 def _fault_line(record, index, records):
@@ -1353,7 +1497,7 @@ def fault_log(second):
     held, seen, shown = {}, {}, {}       # index -> Record agreed; (Record,
     #                                      first shown, the showing before); last shown
     for r in second:
-        if r.page != 5:
+        if r.page != 5 or r.fields["fault_part"] > 2:
             continue
         f = r.fields
         n = f["faults"]
@@ -1368,8 +1512,8 @@ def fault_log(second):
             seen = {i: v for i, v in seen.items() if i < n}
             shown = {i: v for i, v in shown.items() if i < n}
         last_page = r.t
-        if not n or f["fault_i"] >= n:
-            continue
+        if not n or f["fault_i"] >= n or f["fault_part"]:
+            continue                     # the record's own part alone: `fault_history()`
         i = f["fault_i"]
         record = Record(f["fault_code"], f["fault_state"], f["fault_obd"],
                         f["fault_count"])
@@ -1397,6 +1541,83 @@ def fault_memory(second):
     return count, held
 
 
+def fault_history(second):
+    """What the fault page's two other parts showed of each record at the
+    end: {index: History}. A part is taken when two showings running
+    agree (the time present is the later one's); everything is dropped
+    when the number of records changes, for a record the ECU erases
+    moves those behind it."""
+    first, last, present, seen = {}, {}, {}, {}
+    count = None
+    for r in second:
+        if r.page != 5:
+            continue
+        f = r.fields
+        if f["faults"] != count:
+            count = f["faults"]
+            first, last, present, seen = {}, {}, {}, {}
+        part, i = f["fault_part"], f["fault_i"]
+        if part not in (1, 2) or not count or i >= count:
+            continue
+        if part == 1:
+            got = Filing(f["first_a"], f["first_b"], f["first_time"])
+            if seen.get((i, 1)) == got:
+                first[i], present[i] = got, f["present"]
+        else:
+            again = (f["last_a"], f["last_time"]) != (m59tel.NOT_AGAIN,
+                                                     m59tel.NOT_AGAIN * 0x101)
+            got = (f["fault_entry"],
+                   Filing(f["last_a"], f["last_b"], f["last_time"]) if again else None)
+            if seen.get((i, 2)) == got:
+                last[i] = got
+        seen[(i, part)] = got
+    return {i: History(last[i][0] if i in last else None, first.get(i),
+                       present.get(i), last[i][1] if i in last else None)
+            for i in sorted(set(first) | set(last))}
+
+
+def run_time(second):
+    """The ECU's own running time as the capture's last frames showed it,
+    in counts of six minutes; None without it."""
+    for r in reversed(second):
+        if "run_time" in r.fields:
+            return r.fields["run_time"]
+    return None
+
+
+def _filing(filing, cells, now):
+    """A filing in words: when by the ECU's running time, how long before
+    the capture's end, and the two cells -- named with `cells`
+    (`m59tel.record_cells()`), else raw."""
+    text = f"at {filing.time / 10:.1f} h of the ECU's running"
+    if now is not None and now >= filing.time:
+        text += f", {(now - filing.time) / 10:.1f} h before the capture's end"
+    if cells is None:
+        return text + f"; cells {filing.a} and {filing.b}"
+    named = [f"{c[1]} {c[3](v):,.0f}" + (f" {c[2]}" if c[2] else "")
+             for c, v in zip(cells, (filing.a, filing.b)) if c is not None]
+    return text + ("; " + ", ".join(named) if named else "")
+
+
+def history_lines(second, image=None):
+    """The report's lines for what the ECU stored with each record."""
+    now = run_time(second)
+    out = []
+    for i, h in fault_history(second).items():
+        cells = (m59tel.record_cells(h.entry, image)
+                 if image is not None and h.entry is not None else None)
+        line = f"  record {i + 1}" + ("" if h.entry is None else f", entry {h.entry:02X}")
+        if h.first is not None:
+            line += ": filed first " + _filing(h.first, cells, now)
+            line += (f"; present {h.present / 2:.1f} s"
+                     + (" or more" if h.present == 0xFF else ""))
+        if h.entry is not None:
+            line += ("; filed last " + _filing(h.last, cells, now) if h.last
+                     else "; not filed again")
+        out.append(line)
+    return out
+
+
 def _dated(c, bursts):
     """How a change is dated, for the report: the window the ECU made it
     in and the engine speed then."""
@@ -1409,9 +1630,11 @@ def _dated(c, bursts):
     return text
 
 
-def report_faults(name, second, out=sys.stdout, bursts=()):
+def report_faults(name, second, out=sys.stdout, bursts=(), image=None):
     """Prints the fault memory by the fault page; False without one.
-    `bursts`: `read_both()`'s, for the engine speed at each change."""
+    `bursts`: `read_both()`'s, for the engine speed at each change.
+    `image`: the ECU's original image, for the names of the two cells a
+    record keeps from its filings."""
     pages = sum(1 for r in second if r.page == 5)
     if not pages:
         print(f"{name}: no fault page -- no 0x{CAN_ID2:03X} in this capture "
@@ -1444,6 +1667,25 @@ def report_faults(name, second, out=sys.stdout, bursts=()):
                                       if len(held) < count else ""), file=out)
     else:
         print("  at the end: empty", file=out)
+    codes = [c.record.code for c in log if c.record is not None]
+    if codes:
+        print("  as VCDS worded the code when it read it off this car (the "
+              "saved fault readings; its label holds no fault text):", file=out)
+        for line in fault_words(codes):
+            print(line, file=out)
+    lines = history_lines(second, image)
+    if lines:
+        now = run_time(second)
+        print("  what the ECU stored with each record -- its own running "
+              "time, a count every six minutes"
+              + ("" if now is None else f" ({now / 10:.1f} h at the capture's end)")
+              + ", and two cells its entry names"
+              + ("" if image is not None else
+                 " (raw: --image ORIGINAL names them; for most the engine "
+                 "speed at 40 /min a count, then the load or the coolant)")
+              + ":", file=out)
+        for line in lines:
+            print(line, file=out)
     return True
 
 
@@ -1470,6 +1712,7 @@ SECOND_LINES = (
     ("evap_flow", "the venting's flow (070.3)", ".2f"),
     ("heat_front", "the front probe's heater (041.1)", ".1f"),
     ("heat_rear", "the rear probe's heater (041.3)", ".1f"),
+    ("run_time", "the ECU's own running time", ".1f"),
 )
 
 
@@ -1540,7 +1783,7 @@ def report_dump_second(second, page=None, t0=None, t1=None, out=sys.stdout):
                                   + (f" {unit}" if unit and unit != "counts" else ""))
                 elif field in DIGITS:
                     cells_.append(f"{field} {raw:0{DIGITS[field]}b}")
-                elif field == "since":
+                elif field in ("since", "run_lo", "run_hi"):
                     cells_.append(f"{field} {raw}")
                 else:
                     cells_.append(f"{field} {raw:08b}")
@@ -1559,7 +1802,8 @@ def _by_ms(counts):
                      for ms, n in sorted(counts.items()))
 
 
-def report(name, rows, bursts, out=sys.stdout, second=()):
+def report(name, rows, bursts, out=sys.stdout, second=(), labels=None,
+           where=None):
     if not rows:
         print(f"{name}: no 0x{CAN_ID:03X} frame -- the ECU's image is not "
               "one that sends it (m59img.py, the recipes ending in -tel, "
@@ -1634,6 +1878,8 @@ def report(name, rows, bursts, out=sys.stdout, second=()):
     cells("knocks (the retard's rises)", ",d", f["knocks"])
     if second:
         report_second(name, rows, second, out)
+    if labels:
+        report_labels(name, labels, where, second, out)
 
 
 def report_minutes(name, rows, bursts, out=sys.stdout):
@@ -1731,7 +1977,22 @@ def main(argv=None):
                     help="--dump: this page only (0 to 3; 0 to 7 with --second)")
     ap.add_argument("--faults", action="store_true",
                     help="the fault memory by 0x6B1's fault page: every "
-                         "record and every change; exit 1 without the page")
+                         "record and every change, and what the ECU stored "
+                         "at each record's first and last filing; exit 1 "
+                         "without the page")
+    ap.add_argument("--image", metavar="ORIGINAL",
+                    help="--faults: the ECU's original image (never in the "
+                         "repository), for the names of the two cells a "
+                         "record keeps from a filing")
+    ap.add_argument("--labels", metavar="FILE",
+                    help="VCDS's label for this ECU, the reader's own copy "
+                         "(Ross-Tech's file, or the page of the owner's "
+                         "private artifact; never in the repository): its "
+                         "name and specification for each field, in the "
+                         "report and under --vcds. Else $VCDS_LABELS, else "
+                         "a VCDS install on this machine; without one "
+                         "nothing changes (vcdslabels.py). Where the label "
+                         "and the ECU's code disagree the code is trusted")
     ap.add_argument("--from", dest="t0", type=float, metavar="S",
                     help="--dump: from this second of the capture")
     ap.add_argument("--to", dest="t1", type=float, metavar="S",
@@ -1758,12 +2019,17 @@ def main(argv=None):
     a = ap.parse_args(argv)
     if a.second and not a.dump:
         ap.error("--second goes with --dump")
+    labels, where = vcdslabels.load(a.labels)
     if a.faults:
+        image = None
+        if a.image:
+            with open(a.image, "rb") as f:
+                image = f.read()
         good = True
         for path in a.files:
             _, bursts, second = read_both(path)
             good &= report_faults(os.path.basename(path), second,
-                                  out=sys.stdout, bursts=bursts)
+                                  out=sys.stdout, bursts=bursts, image=image)
         return 0 if good else 1
     if a.knocks:
         good = True
@@ -1784,7 +2050,8 @@ def main(argv=None):
             ap.error("--vcds reads one capture")
         rows, bursts, second = read_both(a.files[0])
         good = report_vcds(os.path.basename(a.files[0]), rows, bursts, a.vcds,
-                           a.offset, out=sys.stdout, second=second)
+                           a.offset, out=sys.stdout, second=second,
+                           labels=labels)
         return 0 if good else 1
     found = False
     for path in a.files:
@@ -1808,7 +2075,8 @@ def main(argv=None):
         elif a.minutes:
             report_minutes(name, rows, bursts, out=sys.stdout)
         else:
-            report(name, rows, bursts, out=sys.stdout, second=second)
+            report(name, rows, bursts, out=sys.stdout, second=second,
+                   labels=labels, where=where)
     return 0 if found else 1
 
 
