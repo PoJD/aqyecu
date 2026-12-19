@@ -4255,3 +4255,40 @@ The readings in detail: `open.md` S4, *The row at 5,000 rpm by gear*,
 and `ecu/README.md`, *The second frame, read on the car*; the text of
 the step, its reasons and predictions, in [`plan.md` at 2518fc7](https://github.com/PoJD/aqyecu/blob/2518fc7/docs/engine-health/plan.md).
 
+
+## 19 December 2026, late night — `…-wot4-tel4` written: the second frame's spark as VCDS shows it at the idle
+
+- **Repairs:** the ECU reflashed by the owner with
+  `fuel34b-adv8-swing6-throttle-gate-wot4-tel4.bin` (SHA-256
+  `12c9196b…f1a5`, 23:30–23:46, `--slow`, the first try, the ECU's
+  checksum matched) — `…-wot4-tel3` but for b6 of 0x6B1's pages 0 and
+  4, `D348` while the idle's spark goes by time; every adaptation reset
+  by the write; the "no communication" codes cleared and 098 by him.
+- **Tests:** Adapt1 and Adapt2 not read before the write (the MFD
+  already out, at his word), nor the fault memory (read shortly
+  before). `96`: the start at 23:53:04 (coolant 63, oil 56 °C) and one
+  standing idle of five minutes, VCDS 003 23:52:10–23:58:51, two
+  presses to about 2,000 rpm (23:53:18 and 23:58:34); the fault memory
+  by VCDS before and after, empty; no drive.
+- **Changes after:**
+  - *measured:* **003.4 now VCDS's at a standing idle**, as predicted:
+    95.1 % of 1,256 samples agree (83 % at a wrong moment of the log),
+    the median difference 0 counts — `94`'s same minutes gave 27 %;
+    b6 moves spark by spark (7.5–14.25°, median 9.0°), b7 stays at
+    12.75°. 003.3 agrees; 003.2 *DISAGREES* as on `94` (78.7 %, 83 %
+    within 0.3 s; predicted 85 % and 98 %). Both frames as before
+    (0x6B0 96 % of 0x280's frames, 0x6B1 75 % of 0x6B0's); the lamp
+    out after the bulb check, no fault on the page or by VCDS; 032
+    0 / 0 at the start and the end. The cold idle by name (oil
+    56–70 °C, 790–813 rpm): the ECU's roughness (202) 3 +0.34, 4
+    +0.27, 1 +0.15, 2 −0.74; the camshaft's mark the same order of the
+    weakest, 3 −5.7 % of a stroke, 13 weak strokes per 1000 (`94`'s
+    cold idles: 1 weakest, −7.0 / −6.6, 3 −2.9 / −3.0).
+  - *felt:* not reported.
+  - *not known:* the misfire counts (band 1 not learnt after the
+    write, no overrun to learn it); a warm idle on this image; the
+    clearing over CAN at its new place, not tried.
+
+The reading in detail: `ecu/README.md`, *The second frame, read on the
+car*; the step, its reasons and predictions, in `plan.md` at the
+commit before the one that read `96`.

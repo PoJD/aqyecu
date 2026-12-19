@@ -55,9 +55,10 @@ written in one image 19/12 evening** and read on `92`–`94`
 second frame VCDS's field by field but for the idle's spark, the
 fault memory cleared over CAN. **That spark** (was F5 here: 0x6B1 to
 carry the idle's spark as VCDS shows it) **was read in the code and
-built the same night as `…-wot4-tel4`, and is in the plan**
-([`plan.md`](engine-health/plan.md), *`tel4` — why*): its write is
-next.
+built the same night as `…-wot4-tel4`, and written** the same night
+(`96`: 003.4 agrees at the idle; its reasons in
+[`plan.md` at ae227e4](https://github.com/PoJD/aqyecu/blob/ae227e4/docs/engine-health/plan.md),
+*`tel4` — why*).
 
 **Three things hold the work up:**
 
@@ -561,8 +562,8 @@ the desk: `91`'s nine minutes, and every warm stop from now on.
 (`94`, 19/12 evening; `../ecu/README.md`, *The second frame, read on
 the car*): each agrees — 055's after a fix of the tool's scale — but
 003.4 at a standing idle, which VCDS takes from another cell there —
-`…-wot4-tel4` carries that cell, built 19/12 night and in
-[`plan.md`](engine-health/plan.md) (*`tel4`*; it was F5).* What reads a VCDS
+`…-wot4-tel4` carries that cell, written 19/12 late night and held
+to VCDS on `96` (003.4 agrees at the idle, 95 %; it was F5).* What reads a VCDS
 log today would read 0x6B1: the idle's
 air, advance, throttle and spark's gain, the pulls' air a stroke, 055
 and the supply in `changecheck.py` (`frame_part` takes 0x6B0's fields

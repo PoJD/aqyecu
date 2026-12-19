@@ -90,9 +90,10 @@ evening; its session held every field to VCDS (`94`: each agrees, but
 003.4 at a standing idle, where VCDS reads another cell — `ecu/README.md`,
 *The second frame, read on the car*). The table above stands until
 the tools read the frame in VCDS's place (`../proposals.md` F4); a
-warm stop's advance stays VCDS's 003 until `…-wot4-tel4` — built
-19/12 night, the frame's spark filled as VCDS's 003.4 is — is written
-and held to it (`plan.md`, *`tel4` — why*). Basic settings and adaptation stay VCDS's whatever a frame
+warm stop's advance is the frame's since `…-wot4-tel4` — written
+19/12 late night, the frame's spark filled as VCDS's 003.4 is, and
+held to it on `96` (95 % agree at the idle; [`plan.md` at ae227e4](https://github.com/PoJD/aqyecu/blob/ae227e4/docs/engine-health/plan.md), *`tel4` —
+why*). Basic settings and adaptation stay VCDS's whatever a frame
 carries. **Clearing the engine's fault memory is built into the same
 image** (19/12, *the owner*: a frame on identifier 0x6B8 with the
 ignition on and the engine stopped runs the ECU's own clearing, 032

@@ -337,6 +337,10 @@ LOGS = {
     # 003 from the start to the stop, holds in 5th, then a standing of about
     # twenty minutes with 055 004 056, 026 037 030 and 070 041 100
     "94": ("wot4tel3-",),
+    # wot4tel4: `...-wot4-tel4` written (0x6B1's b6 on pages 0 and 4 the
+    # spark as VCDS shows it at the idle); the start and five minutes of
+    # idling, not warm, two presses to about 2,000 rpm, 003 throughout
+    "96": ("wot4tel4-",),
 }
 #: Captures whose warm stop 014 could not count on: the write had forgotten
 #: the crank wheel's adaptation and the drive before the stop had not

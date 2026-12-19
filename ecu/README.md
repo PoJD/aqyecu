@@ -2783,15 +2783,20 @@ logs): 003.3, 004.2, 004.4, 026, 030, 037.2, 037.3, 041, 055.4, 056,
   table above gives. `m59tel._gs_signed` is that line since; with it
   the three agree 99.6–100 %. The positive side is taken to be the
   same line, not yet seen beside VCDS.
-- **003.4 is not VCDS's at the idle**: the frame carries `7F`; VCDS
-  reads `D348` while bit 7 of `8D` is set (the table above), which is
-  the idle's spark stabiliser at work. At 500–1,000 rpm 825 of 1,252
-  samples differ (VCDS 2–13°, median 9°; the frame 12.0–12.75°); from
-  1,000 rpm 97 % agree. A spark at a standing idle is VCDS's until the
-  frame carries `D348` — `…-wot4-tel4`, built 19/12 night
-  (`../docs/engine-health/plan.md`, *`tel4` — why*; it was
-  `../docs/proposals.md` F5); what that cell is and what carrying it
-  takes: *The idle's spark is fired by time*, below.
+- **003.4 was not VCDS's at the idle on `…-tel3`**: the frame carried
+  `7F`; VCDS reads `D348` while bit 7 of `8D` is set (the table above),
+  which is the idle's spark stabiliser at work. At 500–1,000 rpm 825 of
+  1,252 samples differed (VCDS 2–13°, median 9°; the frame
+  12.0–12.75°); from 1,000 rpm 97 % agreed. **`…-wot4-tel4` carries
+  `D348` there** (written 19/12 night; [`plan.md` at ae227e4](https://github.com/PoJD/aqyecu/blob/ae227e4/docs/engine-health/plan.md),
+  *`tel4` — why*; it was
+  `../docs/proposals.md` F5), and **on `96` 003.4 agrees**: 95.1 % of
+  1,256 samples of the start and five minutes of idling (83 % at a
+  wrong moment of the log), the median difference 0 counts, where the
+  same minutes of `94` gave 27 %. b6 now moves spark by spark at the
+  idle (7.5–14.25°, median 9.0°, in a swing of about 1.6 s, the lambda loop's period) and b7
+  stays the angle asked for (12.75°). What that cell is: *The idle's
+  spark is fired by time*, below.
 - **003.2** agrees in 85 % of the samples, 98 % within 0.3 s, the rest
   mostly two counts high — the air moves between the two reads; not
   read further.
@@ -3090,10 +3095,13 @@ image; what was built of it is the next section.
   same. *Not checked*: the cell against 003 on a capture, as every
   cell of the frame was.
 
-### The idle's spark on the second frame — `…-tel4`, built 19/12/2026 night; not written
+### The idle's spark on the second frame — `…-tel4`, built and written 19/12/2026 night
 
 *The owner's* word (19/12 night: yes to building it, the write to
-follow on the laptop). **The recipe
+follow on the laptop). **Written 19/12 late night** (23:30–23:46,
+`--slow`, the first try, the ECU's checksum matched) **and read on
+`96`: the engine started and idled as on `…-tel3`, and 003.4 agrees at
+the idle** (*The second frame, read on the car*, above). **The recipe
 `fuel34b-adv8-swing6-throttle-gate-wot4-tel4`: `…-wot4-tel3` as it is
 but for b6 of the second frame's pages 0 and 4, which becomes 003.4
 as VCDS shows it** — the ignition byte `7F`, or `D348` while the ECU
@@ -3152,15 +3160,16 @@ fires the spark by time (*The idle's spark is fired by time*, above).
   erased flash where every part goes.
 - **What it could not**: that the two, read at the pass's start, are
   VCDS's 003.4 sample for sample at a standing idle — the first
-  capture with 003 beside it says (`../docs/engine-health/plan.md`,
-  *`tel4` — why*). A read that falls between the bit's set and
+  capture with 003 beside it said yes (`96`, 95.1 % of 1,256 samples;
+  *The second frame, read on the car*). A read that falls between the bit's set and
   `D348`'s store shows the spark before's value. The clearing over
   CAN has run on the car at its old place alone.
 - **The build**: **SHA-256 `12c9196b…f1a5`**
   (`12c9196bbf0b5e7d4e771a8ff8cb3902e9404ade8bd7b283f49f96fea3b2f1a5`),
   built from the owner's original in the session's scratchpad,
   `m59img.py verify` OK, deleted; `…-wot4-tel3` built beside it from
-  the same original gave the `ae64df76…5789` that is in the car.
+  the same original gave the `ae64df76…5789` that was in the car
+  until this one's write.
   Against that image it differs in the three blocks and the balance
   block. The bytes are fixed in `m59img.py` (`TELEMETRY4_PATCH`,
   `TELEMETRY4_PASS_PATCH`, `TELEMETRY4_CLEAR_PATCH`; the jumps are

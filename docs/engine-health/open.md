@@ -49,8 +49,10 @@ hypotheses below. Every reading of 16–17/12 as it was written that day:
 of 16/12, canfuel's [`ca2afc4:docs/engine-health/open.md`](https://github.com/PoJD/canfuel/blob/ca2afc4/docs/engine-health/open.md);
 of 2–8/12, canfuel's [`d8cbf35:docs/engine-health/open.md`](https://github.com/PoJD/canfuel/blob/d8cbf35/docs/engine-health/open.md).*
 
-**The image in the ECU: `fuel34b-adv8-swing6-throttle-gate-wot4-tel3.bin`**
-(written 19/12 evening, `ae64df76…5789`): **`wot4`'s maps** — `wot3`'s
+**The image in the ECU: `fuel34b-adv8-swing6-throttle-gate-wot4-tel4.bin`**
+(written 19/12 late night, `12c9196b…f1a5`; `…-wot4-tel3` of 19/12
+evening, `ae64df76…5789`, but for one byte of the second frame):
+**`wot4`'s maps** — `wot3`'s
 (written 17/12, `69cc4028…8707`) with the row at 5,000 rpm back at the
 original's cells — **the ECU's own frames 0x6B0 and 0x6B1** with the
 ignition on and the engine running, **and the clearing of the fault
@@ -98,19 +100,26 @@ code's order the same night**: the top's knock is cylinder 3's, the
 idle's weak cylinder; September's retard cylinder 2's, the strongest;
 H5 is cylinder 2's window on G61; **the ranking's order unchanged**.
 
-**Built, its write next — `…-wot4-tel4`** (19/12 night, *the owner*;
-`12c9196b…f1a5`, not written): `…-wot4-tel3` but for one byte of the
-second frame — the spark of 0x6B1 filled as VCDS's own handler fills
-003.4, so that it is VCDS's at a standing idle too. **Read in the
-code that night: at a standing idle the ECU fires the spark at a
-time, not at an angle** — the idle's spark stabiliser — and VCDS
-shows the angle that time comes to (`ecu/README.md`, *The idle's
-spark is fired by time*; the spark's gain against engine speed is
-that law's own size — S1, *Around a weak stroke*). No map and nothing
-of the engine is changed; five minutes of
-idling with VCDS 003 read it (`plan.md`, *`tel4` — why*).
+**Last done — `…-wot4-tel4` written and read** (`96`, 19/12 late
+night, *the owner*; `idle-log.md`): `…-wot4-tel3` but for one byte of
+the second frame — the spark of 0x6B1 filled as VCDS's own handler
+fills 003.4. **At a standing idle the ECU fires the spark at a time,
+not at an angle** — the idle's spark stabiliser — and VCDS shows the
+angle that time comes to (`ecu/README.md`, *The idle's spark is fired
+by time*; the spark's gain against engine speed is that law's own
+size — S1, *Around a weak stroke*). **As predicted, 003.4 agrees** at
+the idle after the start: 95.1 % of 1,256 samples (83 % at a wrong
+moment), the median difference 0 counts, where `94`'s same minutes
+gave 27 % — b6 moves spark by spark (7.5–14.25°, median 9.0°), b7
+stays at 12.75°; 003.2 *DISAGREES* as on `94` (78.7 %). The engine
+started and idled as on `…-tel3`, the lamp out after the bulb check,
+no fault on the page or by VCDS. **The cold idle by name** (S1,
+*`wot4tel4` read*): 3 the roughest by the ECU (+0.34) and the weakest
+by the mark (−5.7 %, 13 weak strokes a thousand), where `94`'s cold
+idles had 1. No drive, no warm stop; the misfire counts not read (band
+1 not learnt). **The ranking unchanged.**
 
-**Last done — `…-wot4-tel3` written and read** (`92`–`94`, 19/12
+**The reading before it — `…-wot4-tel3` written and read** (`92`–`94`, 19/12
 evening; `idle-log.md`): **the knock held in 5th as predicted** —
 4,800–5,300 rpm 65.8 s, one knock, **0.15 a 10 s** (`91` 1.03, the
 prediction 0.3–0.6), three knocks over the drive by the frame, every
@@ -129,7 +138,7 @@ mark **1 −0.9, 3 −0.8, 4 +2.3, 2 −0.6 %**, the grade 35 (third
 calmest of 61), the ECU's misfires over it 1 13, 3 11, 4 1, 2 1 (S1,
 S3). **The ranking unchanged.**
 
-**The reading before it — `…-wot3-tel2` written and read** (`90`, `91`, 19/12
+**Before that — `…-wot3-tel2` written and read** (`90`, `91`, 19/12
 night; no map changed): both starts as on `wot3`, no fault in unit 01
 at twelve reads, the lamp only at the bulb checks — **and the ECU's
 own frame with the engine running, every field of VCDS's it carries
@@ -462,12 +471,11 @@ the converter, H18 the stem seals, H22 the ECU's supply below the
 injectors', H23 the ECU's throttle model against the new throttle body.
 
 **Next** (`plan.md` Part 1; *the owner*: only confirmed steps, 12/12):
-**`…-wot4-tel4` written** — one laptop session, the idle after the
-start with VCDS 003, no drive asked for (*the owner*, 19/12 night).
-**After it, 020 with the pulls once more on the
+**020 with the pulls once more on the
 first captured drive at about 20 °C outside or over** — no step is
 added before two such drives: **if it shows more knock, a new image
-then** (*the owner*, 18/12 night). Between sessions the MFD back in — the converter's 3.0 since 19/12 —
+then** (*the owner*, 18/12 night). Between sessions the MFD back in — the converter's 4.0 since 19/12 night,
+its TRI still 3.0's (`../proposals.md`, E10) —
 its pages photographed after each drive; the fault memory read at each VCDS session, **any
 P0301–P0304 said to him at once, the lamp lit or not** (A008.3).
 
@@ -1130,6 +1138,20 @@ stroke's work against the four's mean, warm:
   1 +0.06, 3 +0.12, 4 −0.14, 2 −0.02 — the four within 0.3, closer than
   on `91`; **the ECU's misfire counts over the stop: 1 13, 3 11, 4 1, 2
   1** (S3). Read on its own: the change touched no idle cell.
+- **`wot4tel4` read** (`96`, 19/12 late night; `…-wot4-tel4`, one
+  byte of the second frame, no cell of the engine's; the start and one
+  standing of five minutes, 116–424 s, **cold** — oil 56 → 70 °C, 790–813
+  rpm; no warm stop). **Named by the ECU's counter, the mark holding to
+  it in every frame: the ECU's roughness 1 +0.15, 3 +0.34, 4 +0.27, 2
+  −0.74** — 3 the roughest; **the mark 1 −0.9, 3 −5.7, 4 +1.2, 2 +5.4 %**,
+  3 −5.0 to −6.6 % in every minute, weak a thousand 1 3.4, **3 13.2**, 4
+  2.0, 2 1.5 (27 of the 41 weak strokes on 3). **Against `94`'s two
+  cold idles of the same evening** (oil 36 and 45 °C, `…-tel3`, 032
+  learnt from 0 the same way): there 1 the weakest (−7.0 / −6.6 %, the
+  ECU's roughest, +0.90 / +0.95) and 3 at −2.9 / −3.0 %; here 3 again,
+  1 level. One cold idle each, both right after a write and before 032
+  learnt; read on its own, nothing predicted of it (the change touched
+  no cell of the idle's).
 - **The four against their fuel** (17/12, for *the owner's* question how
   to level the cylinders; every stop a cut names, `78` turned by 360°;
   `captures.csv`'s levels over the longest warm stop). After the loop a
@@ -1921,6 +1943,10 @@ count are 014's reading**, and a drive that never counts is no zero
     2 1. 1 again as often as 3, now over 21 minutes (*reasoned*: on
     `fuel34b`'s mask 1 has lost the factor 3 and 4 keep, as on `91`).
     Read on its own, not pooled into the frozen 30 days.
+  - **`wot4tel4`** (`96`, 19/12 late night): **nothing to read** — no
+    014 logged, band 1 not learnt after the write and no overrun to
+    learn it, so the ECU's counts of 0 say nothing (014.4 counting in
+    74 % of page 0's frames all the same).
 - **Misfire detection in the code** (17/12; `ecu/README.md`, *Misfire
   detection*). Three things decide whether 014 counts, and none is the
   engine's: **the crank wheel must be learnt** — on the overrun fuel cut

@@ -256,7 +256,8 @@ class TestFixtureContent(unittest.TestCase):
                 "88_wot3b_z1.txt", "89_wot3tel_z1.txt",
                 "90_wot3tel2_z1.txt", "91_wot3tel2b_z1.txt",
                 "92_wot4tel3cut_z1.txt", "93_wot4tel3clear_z1.txt",
-                "94_wot4tel3_z1.txt", "95_e10pedal_z1.txt"}
+                "94_wot4tel3_z1.txt", "95_e10pedal_z1.txt",
+                "96_wot4tel4_z1.txt"}
     ACCEPTED_IDS = {0x1A0, 0x280, 0x288, 0x320, 0x420, 0x480}
     #: From 10/11/2026 the filter keeps 0x520 as well, for the odometer
     #: (the maintainer's request; canfuel's docs/firmware/can-decoding.md, *The bus
@@ -615,8 +616,9 @@ class TestFixtureContent(unittest.TestCase):
         91_wot3tel2b_z1 has it too: the capture was started before the
         ignition of the drive after the five-minute stop; and so do
         92_wot4tel3cut_z1 (the ignition on after the write, the capture
-        already running) and 94_wot4tel3_z1 (the ignition on after the
-        clearing, a new capture started before it).
+        already running), 94_wot4tel3_z1 (the ignition on after the
+        clearing, a new capture started before it) and 96_wot4tel4_z1
+        (the capture started before the ignition after the write).
         """
         boundary = ("01_ign_only.txt", "06_trip_reset.txt",
                     "25_sessionA_cold_z1.txt", "26_sessionA_warm_z1.txt",
@@ -628,7 +630,8 @@ class TestFixtureContent(unittest.TestCase):
                     "60_8ae_drive_z1.txt", "66_step2_z1.txt",
                     "67_stagez4_z1.txt", "82_alt1_z1.txt",
                     "89_wot3tel_z1.txt", "91_wot3tel2b_z1.txt",
-                    "92_wot4tel3cut_z1.txt", "94_wot4tel3_z1.txt")
+                    "92_wot4tel3cut_z1.txt", "94_wot4tel3_z1.txt",
+                    "96_wot4tel4_z1.txt")
         for name, facts in self.facts.items():
             gates = set(facts["b1_1a0"])
             if name in boundary:

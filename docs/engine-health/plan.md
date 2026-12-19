@@ -26,66 +26,16 @@ what they did is in `idle-log.md` and `ecu/README.md`, what they said
 of the cylinders in `open.md`. `…-wot4-tel3` (`wot4`'s row at 5,000 rpm,
 the second frame, the clearing over CAN; `92`–`94`), its fault made on
 purpose and its reading: this file at [`plan.md` at 2518fc7](https://github.com/PoJD/aqyecu/blob/2518fc7/docs/engine-health/plan.md).
+`…-wot4-tel4` (one byte of the second frame, the spark VCDS shows at a
+standing idle; `96`, 003.4 agreeing as predicted), its reasons and
+predictions: this file at [`ae227e4`](https://github.com/PoJD/aqyecu/blob/ae227e4/docs/engine-health/plan.md),
+*`tel4` — why*.
 
 ---
 
 # Part 1 — what to do
 
-## Next — one write, `…-wot4-tel4`: the second frame's spark as VCDS shows it at the idle; the idle after the start with VCDS 003
-
-*The owner*, 19/12/2026 night (it was `../proposals.md` F5: built at
-his word, the write on the laptop to follow).
-`fuel34b-adv8-swing6-throttle-gate-wot4-tel4`: the image in the ECU
-with **one byte of the second frame filled another way** — b6 of
-0x6B1's pages 0 and 4 the ignition byte, or the timed spark's own
-while the ECU fires the idle's spark by time. No map, no hook, no
-other byte of either frame. One laptop session. **It can move neither
-the idle nor the pulls** (the protocol, below): **no pulls, no
-25-minute stop, no drive asked for** — five minutes of idling after
-the start with VCDS 003 beside the capture read the byte.
-1. **In the garage, the ignition on, the engine off, the MFD still
-   in**: he reads Adapt1 and Adapt2 off the display's page 6 and says
-   them, or photographs the page. Then the converter out, and **the
-   fault memory read by VCDS before the black cable goes in**.
-2. **The image built on the laptop** (`m59img.py shaped ORIGINAL OUT
-   --recipe fuel34b-adv8-swing6-throttle-gate-wot4-tel4`), its SHA-256
-   **`12c9196bbf0b5e7d4e771a8ff8cb3902e9404ade8bd7b283f49f96fea3b2f1a5`**,
-   `m59img.py verify` OK; **written** with `flash_m59.py write … --recipe
-   fuel34b-adv8-swing6-throttle-gate-wot4-tel4 --slow`; the cable out,
-   the ignition off a minute. Then he clears the "no communication"
-   codes and runs 098 by hand, the ignition off and on, as after
-   every write.
-3. **The capture started, then the ignition on for half a minute
-   with the engine stopped, then the start**, VCDS **003 alone** — its
-   fault reading before the log is the memory after the write. **With
-   the ignition on the ECU's two frames come** (the ECU's own rows in
-   the minute table): **none — the ignition off and on once; still
-   none, `…-wot4-tel3` written back before the engine is started.**
-   The engine holds its idle for a minute, the engine lamp out. **It
-   does not start, does not hold its idle or the lamp stays lit:
-   switched off, `fuel34b-adv8-swing6-throttle-gate-wot4-tel3` written
-   back** (SHA-256 `ae64df76f575711fd676dac9b7ede602897e146417da8852d4a3d728ce0e5789`:
-   the image that has run since 19/12 evening), **nothing else
-   tried**.
-4. **Five minutes of idling, standing, nothing touched — but two
-   presses of the pedal, each held at about 2,000 rpm for three
-   seconds**: the first once VCDS's log runs after the start — the
-   session says when — the second before the log is stopped. He says
-   each.
-5. **"konec"** — or he drives on, the capture and 003 running, with
-   nothing asked of the drive, and says it later: the fault memory by
-   VCDS, VCDS closed, the capture stopped. Then one command, its line
-   for 003.4 said to him — *agrees* or *DISAGREES* — and nothing read
-   beyond it: `python tools/ecuframe.py CAPTURE --vcds LOG`. **The
-   image stays either way.** The raw upload, the fixture at the next
-   free number filtered with **0x6B0 and 0x6B1** kept (`grep -E
-   '^t(1A0|280|288|320|420|480|520|6B0|6B1)'`), the log, one commit,
-   one push — step 1's two figures, the times of the two presses, the
-   fault readings and that line in its message.
-6. **The MFD back in**: its pages 5 to 7 looked at once with the
-   engine running — the ECU's rows live as before.
-
-## After it — 020 with the pulls at about 20 °C
+## Next — 020 with the pulls at about 20 °C
 
 `wot4`'s maps stay in the ECU, with the two frames' code.
 1. **020 with the pulls once more on the first captured drive at about
@@ -96,11 +46,12 @@ the start with VCDS 003 beside the capture read the byte.
 
 ## Between the sessions — the image in the ECU
 
-`fuel34b-adv8-swing6-throttle-gate-wot4-tel3.bin` (written 19/12
-evening, SHA-256 `ae64df76…5789`: `wot4`'s maps, the ECU's own frames
-0x6B0 and 0x6B1, and the clearing of the fault memory over CAN) —
-**`…-wot4-tel4` from its write on** (*Next*, above: the same but one
-byte of the second frame).
+`fuel34b-adv8-swing6-throttle-gate-wot4-tel4.bin` (written 19/12
+late night, SHA-256 `12c9196b…f1a5`: `wot4`'s maps, the ECU's own
+frames 0x6B0 and 0x6B1 — the spark of 0x6B1 VCDS's at a standing idle
+too — and the clearing of the fault memory over CAN, 11 bytes further
+on than on `…-wot4-tel3`, not yet tried there: the first clearing he
+asks for is its test).
 1. **The MFD back in**; after each drive its pages photographed into
    the display's album, as before.
 2. The fault memory read at each session with VCDS; **any P0301–P0304
@@ -225,127 +176,7 @@ list**; what goes into this plan is the owner's choice. Run the engine
 as the day needs it: the idle's misfires heat the converter by tens of
 kelvin at most (`open.md` S3, *What it costs the converter*).
 
-## `tel4` — why, and how it is read
-
-**Asked by the owner** (19/12/2026 night, of `94`'s reading: the
-second frame is VCDS's field by field but for the spark at a standing
-idle — can that be put right?). **Read in the code the same night: it
-can.** At a standing idle the ECU fires the spark at a time after the
-reference, not at an angle — the idle's spark stabiliser — and VCDS's
-003.4 is then `D348`, the angle that time comes to at the crank's
-present speed, where `…-tel3`'s frame carries the ignition byte `7F`,
-which fires nothing then (`ecu/README.md`, *The idle's spark is fired
-by time*). Proposed as F5
-([`proposals.md` at 0e63777](https://github.com/PoJD/aqyecu/blob/0e63777/docs/proposals.md)),
-for the next image written for another reason; **built at his word
-the same night, the write on the laptop to follow** (*the owner*).
-
-**What is changed** (`ecu/README.md`, *The idle's spark on the second
-frame*, has the listing and the desk's checks): where each part of the
-second frame's code stored `7F` in b6 of pages 0 and 4, four
-instructions make the choice VCDS's own handler makes — `7F`, or
-`D348` while bit 7 of `8D` stands. Eleven bytes more in each bank, in
-erased flash; the clearing's code 11 bytes further on, the same
-instruction for instruction. No map, no hook, neither jump into the
-code and no other byte of either frame.
-
-**What it gives**: the idle's advance and the spark's gain from the
-frame, 25 a second through every stop, where they are VCDS's 003 at
-three or four a second today (`changecheck.py`'s `advance` and
-`spark_gain`; on `94` 003 rode 17 s of the warm stop and both read
-out of their ranges) — the last cell between a recording and VCDS's
-logs: what is left is the tools' reading of it (`../proposals.md`,
-F4). And the display's Spark right at an idle on the converter's 4.0,
-which takes the byte as it comes (canfuel's `decode.c`).
-
-**What it costs, and what could stop it** (*reasoned* unless marked):
-- **A write**, with its check that the engine runs, and the
-  adaptations reset by it — one drive's learning since the write of
-  19/12 evening (`94` ended at −3.9 / +4.7).
-- **Time in the pass**: two or three instructions more in the two
-  pages of eight that carry the byte (*counted* on `m59tel.py`'s
-  interpreter).
-- **`7F` at the idle is given up**: while the spark goes by time no
-  spark is `7F`'s; the angle asked for stays in b7 (`7E`).
-- **A read between the bit's set and `D348`'s store**, a dozen
-  instructions on, shows the spark before's value; VCDS's own handler
-  can do the same.
-- **The clearing over CAN stands 11 bytes further on**: it has run on
-  the car at its old place alone (`93`). Its 56 instructions are the
-  same and the desk ran the key and the four calls at the new place;
-  it is not tried in this session — the first clearing he asks for,
-  by `ecuclear.py` or by the converter's pedal gesture (its 4.0, in
-  the car since 19/12), is its test.
-
-**Why five minutes of idling, and no drive** (the protocol goes by
-what the change can move): the code changes no map and no cell of the
-ECU's, so nothing of the idle or of the pulls is asked to move; what
-it could move is the pass's own time, by those two or three
-instructions, and `…-tel3`'s code, which it is but for them, has
-idled, held 5th at 5,000 rpm and pulled to 5,500 (`94`). **The idle
-after a start is where the timed spark is**: on `94` VCDS's 003.4
-stood 1.5 counts or more off the frame's `7F` in 817 of 1,110 samples
-of the six minutes idled after its start (the coolant 58–76 °C), 53
-to 97 % of each minute — and equal to it off the idle. **The two
-presses of the pedal set VCDS's log on the capture**: a log taken
-wholly at a standing idle has nothing to be set by but the field
-under test (`92`'s 003 log of its idle, 680–920 rpm, could not be set
-at all); with the engine speed over a span of 500 rpm the tool sets
-it by engine speed and then holds the fields (*tried* on `94`: the
-six minutes idled after its start, cut out of its 003 log with the
-three seconds of the flare to 1,480 rpm in them, were set 0.06 s from
-the whole log's place). They show both branches in one log as well —
-by angle off the idle, by time back on it.
-
-**How sure** (*reasoned*; `ecu/README.md`): that the engine starts and
-runs as on `…-tel3`, about forty-nine in fifty; that b6 then reads
-VCDS's 003.4 at a standing idle, about nine in ten — the cell and the
-bit are the handler's own, but the frame takes them at the pass's
-start and VCDS in its own task. A wrong byte costs that one field at
-the idle, not the engine: **the image stays either way**, and
-`…-wot4-tel3` goes back in only if the engine itself is not as it was.
-
-**Predicted before the write** (*reasoned*):
-- **003.4 *agrees*** under `ecuframe.py CAPTURE --vcds LOG` — nine
-  samples in ten or more within what the frame showed 0.12 s either
-  side, the median difference within half a count — **where the same
-  six minutes of `94`, idled on `…-tel3` after its start, give 27 %
-  (26 % at a wrong moment of the log) and a median of +4 counts**. A
-  timed spark is a new value every spark, 37 ms apart at the idle, and
-  the page comes every 40 ms: a sample of VCDS's is not always of a
-  spark the frame showed, so it is read as a cell that moves between
-  two frames, like the air — **with what a wrong moment of the same
-  log gives beside it** (the tool's *elsewhere*): a restless byte
-  agrees by chance more often than a still one, and the reading is
-  the share above that.
-- **b6 restless at the idle, b7 steady**: b6 moves from spark to
-  spark over several counts (VCDS's 003.4 on `94`: 2 to 13°) and with
-  the engine's speed, earlier under the idle speed asked for and later
-  above it; b7 stays the angle asked for. **Off the idle b6 is
-  `…-tel3`'s**: through the two presses it agrees as on `94` from
-  1,000 rpm (97 %).
-- **003.2 and 003.3 as on `94`**: the plate agrees; the air 85 % and
-  98 % within 0.3 s, the tool's *DISAGREES* as it was.
-- **Both frames with the ignition on and with the engine running,
-  caught as on `94`'s idle** (0x6B0 nine in ten and more of 0x280's
-  frames); every other page of 0x6B1 and all of 0x6B0 as before; no fault filed, the
-  lamp out; 032 0 / 0 at the capture's first frame, by the write.
-- **No `--expect` of the engine's figures on this capture**: it holds
-  no warm stop and no pulls, and no figure of the engine is asked to
-  move. **If he drives on to a warm standing idle** it is read as a
-  drive after a change that moves nothing: `changecheck.py check NN
-  --expect rpm= fuel_lh= d2= d1= air= advance= --before 87-88,91,94
-  --record tel4`, as far as the stop reaches — `advance=` against the
-  captures before `94`, whose 17 s read above the range.
-
-**What would count against it**: 003.4 *DISAGREES* at the idle with
-the log set by engine speed — then the byte is read sample by sample
-against `7E`, the engine speed and the time law before anything is
-concluded: whether it is `D348` at another moment of the pass, or
-another cell. **The frames gone or the engine not as it was** is step
-3's, and `…-wot4-tel3` goes back.
-
-## After it — 020 with the pulls at about 20 °C: why, and how it is read
+## 020 with the pulls at about 20 °C — why, and how it is read
 
 **The image stays from `wot4`'s write** (*the owner*, 18/12 night, of
 `wot3`'s maps; the row at 5,000 rpm since changed at his word,
@@ -637,20 +468,22 @@ so; each outcome is kept in `docs/engine-health/predictions.csv`, and
 ranking is.
 
 - **Done, their predictions and readings kept** in `predictions.csv`
-  and `idle-log.md` — every change from Step 1 (8/12) to `…-wot4-tel3`
-  (`94`, 19/12: six of its seven `--expect` met, the advance by 003
-  above its range on the 17 s VCDS logged it at the stop — watched
-  until a second drive); the text of each as it stood: this file at
+  and `idle-log.md` — every change from Step 1 (8/12) to `…-wot4-tel4`
+  (`94`, 19/12: six of `…-wot4-tel3`'s seven `--expect` met, the
+  advance by 003 above its range on the 17 s VCDS logged it at the
+  stop — watched until a second drive; `96`, 19/12 late night:
+  `…-wot4-tel4`'s 003.4 *agrees*, its prediction the frame's own); the
+  text of each as it stood: this file at
   [`27bb6c3`](https://github.com/PoJD/aqyecu/blob/27bb6c3/docs/engine-health/plan.md),
   `…-wot4-tel3`'s at
-  [`2518fc7`](https://github.com/PoJD/aqyecu/blob/2518fc7/docs/engine-health/plan.md).
-- **`…-wot4-tel4` — the second frame's spark as VCDS shows it at the
-  idle** (it can move neither the idle nor the pulls: five minutes of
-  idling with 003, no stop and no pulls): no `--expect` of the
-  engine's on that capture; the prediction is the frame's own, 003.4
-  *agrees* under `ecuframe.py --vcds` (*`tel4` — why*, above). On a
-  drive that reaches a warm standing idle: `--expect rpm= fuel_lh= d2=
-  d1= air= advance= --before 87-88,91,94 --record tel4`.
+  [`2518fc7`](https://github.com/PoJD/aqyecu/blob/2518fc7/docs/engine-health/plan.md),
+  `…-wot4-tel4`'s at
+  [`ae227e4`](https://github.com/PoJD/aqyecu/blob/ae227e4/docs/engine-health/plan.md).
+  **The first warm standing idle captured on `…-wot4-tel4`** is read as
+  a drive after a change that moves nothing: `--expect rpm= fuel_lh=
+  d2= d1= air= advance= --before 87-88,91,94 --record tel4` — `advance=`
+  against the captures before `94`, whose 17 s read above the range;
+  from the frame now, through the whole stop.
 - **Step 3, repair A — the soak of 3's and 4's chambers and inlet
   ports, and the EPR flush** (a repair: the pulls and the warm stop
   both): `--expect floor_d3+@H13 swells_h-@H1

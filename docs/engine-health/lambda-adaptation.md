@@ -23,10 +23,14 @@ row here says where it went. Marks as in `open.md`: *owner*, *general*
 
 ---
 
-## Where it stands — 19 December 2026, evening
+## Where it stands — 19 December 2026, night
 
 *Each reading is in *The readings*, its drive in `idle-log.md`. (The
 full text before 18/12: [lambda-adaptation.md at b511687](https://github.com/PoJD/aqyecu/blob/b511687/docs/engine-health/lambda-adaptation.md).)*
+
+**Reset once more on 19/12 late night** (the write of `…-wot4-tel4`,
+one byte of the second frame, `96`): 0.0 / 0.0 and still so after the
+start and five minutes of idling, not warm; nothing learnt yet to read.
 
 **The cells were reset again on 19/12 evening** (the write of
 `…-wot4-tel3`, after −6.25 / +7.81 off the display; `92`–`94`) and
@@ -347,6 +351,7 @@ date; the files `test/fixtures/vcds/vcds-*-032*.csv`):
 | 19/12 night | reset (the write of `fuel34b-adv8-swing6-throttle-gate-wot3-tel2.bin`, 23:5x–00:09; no reading before it) **0.0 / 0.0** (the frame at the start of `90`) **→ 0.0 / +4.7** (12 s at about 2,000 rpm, 379–391 s) **→ −3.9 / +5.5** (the first standing idle, by 656 s; VCDS 032 at 00:19–00:20, 0.0 / +4.7 → +5.5, agrees with the frame sample by sample) **→ +1.6 to +3.1 at 4,000 rpm and over** (`91`'s motorway and pulls) **→ −4.7 / +5.5** (01:01:50, the end, the engine running) | **`…-tel2`, the write** (`90`, `91`): `wot3`'s maps and the ECU's own frame with the engine running — **the first readings of both cells as they learn**, page 1 of 0x6B0 every 40 ms. A short drive and a 78-s stop, then twelve pulls and a nine-minute warm stop at oil 100 °C. 055 −0.79 g/s at the end. 006.4 −9.4 % at 00:19 (VCDS), the frame's altitude factor 0.90 → 0.98 through `91`. The idle cell within its range; **the part-load cell's need smaller at high load than at part load** (*measured*; what it says of the causes is not weighed here — a ranking change is the owner's) |
 | 19/12 night, later | **−6.25 / +7.81** (03:37–03:43, the display, the warm stop) **→ −5.47 / +7.81** (03:53:39, the display at the garage, the engine running) | **The first drive on the converter's 3.0** (no capture, no VCDS; the display's page 6 shows both cells as the ECU's frame carries them): the same image, from cold (oil 48 °C at 03:16), twelve minutes of warm idle (`display.csv`). Read off photographs, to the display's 0.78 % step. The idle cell within its range; the part-load cell at the top of it, as on `86` |
 | 19/12 evening | **−6.25 / +7.81** (the display's page 6, before the write, *the owner*) → reset (the write of `fuel34b-adv8-swing6-throttle-gate-wot4-tel3.bin`, about 20:29) **0.0 / 0.0** (`92`, the frame; the clearing over CAN at 20:58 found them so, `93`) **→ 0.0 / +2.3** (the first idle and the moving off, `94` to 483 s) **→ +4.7 and back to +1.6** (717–802 s, 2,000–3,000 rpm and the motorway) **→ +4.7** (by 1,594 s, after the pulls) **→ −0.8 → −5.5 → −3.9 / +4.7** (the idle cell over the 21-minute standing: −0.8 at 1,793 s, −5.5 by 2,268 s, back to −3.9 by 3,021 s; the end, the frame) | **`…-wot4-tel3`, the write** (`92`–`94`): `wot4`'s row at 5,000 rpm, the second frame 0x6B1, the clearing over CAN — no idle or part-load cell of a map touched; **the fault made on purpose** (injector 4 off 38 s) and **its clearing over CAN**, which resets 032 as VCDS's does, both before the drive. Fifteen pulls and a warm standing of 21 minutes at oil 98 °C. 055.3, the learnt idle air, −0.28 g/s through the standing, 055.2 −0.81 to −1.23 g/s (VCDS). **The same path as after `…-tel2`'s write** (`90`, `91`): the idle cell to −4 to −5.5 % within minutes of a warm standing, the part-load cell to about +5 and down at high load |
+| 19/12 night, late | *no reading before the write* (the MFD out, left out at the owner's word; `94` had ended at −3.9 / +4.7) → reset (the write of `fuel34b-adv8-swing6-throttle-gate-wot4-tel4.bin`, 23:30–23:46) **0.0 / 0.0** at the capture's first frame (`96`) **→ 0.0 / 0.0** at its end (the idle cell touched −0.78 once) | **`…-wot4-tel4`, the write** (`96`): one byte of the second frame, no map touched; the start and five minutes of idling, not warm (oil 56 → 70 °C, coolant to 92 °C), no drive — too short a standing for the idle cell to learn |
 
 ## What the data say
 
