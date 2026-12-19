@@ -94,6 +94,27 @@ class TheVcdsLog(unittest.TestCase):
         self.assertLessEqual(s["z"], s["n"])
 
 
+class TheEcusRows(unittest.TestCase):
+
+    def test_the_roughness_says_whether_band_1_is_learnt(self):
+        """The owner, at the car, 19/12/2026. The ends of `91`: 204.1 was
+        learnt 383 s into it; the frame has it on page 0."""
+        path = os.path.join(os.path.dirname(VCDS), "..", "91_wot3tel2b_z1.txt")
+        with open(path, "rb") as fh:
+            fh.seek(0, os.SEEK_END)
+            size = fh.tell()
+            for at, learnt in ((0, False), (size // 2, True)):
+                fh.seek(at)
+                lines = fh.read(100_000).decode("ascii").split("\n")[1:-1]
+                frames = [f for f in (mt.canlog.parse_line(x.strip()) for x in lines)
+                          if f is not None]
+                for lang in ("en", "cs"):
+                    L = mt.LABELS[lang]
+                    rows = dict(mt.ecu_rows(frames, L, lang))
+                    self.assertTrue(rows[L["e_rough"]].endswith("(%s)" % L["band1"][learnt]),
+                                    rows[L["e_rough"]])
+
+
 class TheTable(unittest.TestCase):
 
     def setUp(self):

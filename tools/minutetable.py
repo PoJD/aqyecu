@@ -20,7 +20,8 @@ markdown table, transposed (one row per quantity, so it fits a phone):
 - **on an image that sends the ECU's own frame 0x6B0** (a recipe ending
   in `-tel2`, 19/12/2026 on), the ECU's own figures over the last minute
   by its own cylinders (`ecuframe.figures()`): each cylinder's roughness
-  (202's unit; 4 to 5 counts a misfire), the misfires it counted and the
+  (202's unit; 4 to 5 counts a misfire) and behind them whether the crank
+  wheel's band 1 is learnt (204.1), the misfires it counted and the
   knock control's largest retard and its knocks; the lambda controller,
   both probes, 032's two cells. These need no name from the mark. At a
   standstill the roughness and the misfires stand with the idle's rows.
@@ -71,6 +72,7 @@ LABELS = {
         "e_rough": "ECU roughness 1 / 2 / 3 / 4", "e_misf": "ECU misfires in the minute 1 / 2 / 3 / 4",
         "e_ret": "ECU retard, largest (knocks) 1 / 2 / 3 / 4", "e_lam": "ECU lambda / front / rear",
         "e_032": "ECU 032 idle / part", "e_caught": "ECU frame caught",
+        "band1": {True: "band1 learnt", False: "band1 not learnt", None: "band1 ?"},
     },
     "cs": {
         "stop": "**stání**", "left": "{m} min (do {t} min zbývá {l} min)",
@@ -92,6 +94,7 @@ LABELS = {
         "e_rough": "ECU neklid 1 / 2 / 3 / 4", "e_misf": "ECU misfiry za minutu 1 / 2 / 3 / 4",
         "e_ret": "ECU retard nejvíc (klepnutí) 1 / 2 / 3 / 4", "e_lam": "ECU lambda / přední / zadní",
         "e_032": "ECU 032 volnoběh / část. zátěž", "e_caught": "ECU rámec zachycen",
+        "band1": {True: "band1 naučen", False: "band1 nenaučen", None: "band1 ?"},
     },
 }
 
@@ -237,6 +240,9 @@ def ecu_rows(frames, L, lang, window_s=60.0):
     def n(x, d=1):
         return num(lang, f"{x:+.{d}f}").replace("-", "−") if x is not None else "?"
     rough = " / ".join(n(statistics.mean(f["rough"][c]), 2) if f["rough"][c] else "?" for c in cyl)
+    page0 = [r for r in rows_ if r.page == 0]
+    band1 = bool(page0[-1].fields["band1"]) if page0 else None
+    rough += " (%s)" % L["band1"][band1]
     misf = " / ".join(str(f["misf"][c]) for c in cyl)
     ret = " / ".join("%s (%d)" % (num(lang, f"{f['retard'][c]:.1f}") if f["retard"][c] is not None
                                   else "?", f["knocks"][c]) for c in cyl)
