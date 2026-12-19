@@ -98,6 +98,18 @@ code's order the same night**: the top's knock is cylinder 3's, the
 idle's weak cylinder; September's retard cylinder 2's, the strongest;
 H5 is cylinder 2's window on G61; **the ranking's order unchanged**.
 
+**Built, its write next — `…-wot4-tel4`** (19/12 night, *the owner*;
+`12c9196b…f1a5`, not written): `…-wot4-tel3` but for one byte of the
+second frame — the spark of 0x6B1 filled as VCDS's own handler fills
+003.4, so that it is VCDS's at a standing idle too. **Read in the
+code that night: at a standing idle the ECU fires the spark at a
+time, not at an angle** — the idle's spark stabiliser — and VCDS
+shows the angle that time comes to (`ecu/README.md`, *The idle's
+spark is fired by time*; the spark's gain against engine speed is
+that law's own size — S1, *Around a weak stroke*). No map and nothing
+of the engine is changed; five minutes of
+idling with VCDS 003 read it (`plan.md`, *`tel4` — why*).
+
 **Last done — `…-wot4-tel3` written and read** (`92`–`94`, 19/12
 evening; `idle-log.md`): **the knock held in 5th as predicted** —
 4,800–5,300 rpm 65.8 s, one knock, **0.15 a 10 s** (`91` 1.03, the
@@ -450,7 +462,9 @@ the converter, H18 the stem seals, H22 the ECU's supply below the
 injectors', H23 the ECU's throttle model against the new throttle body.
 
 **Next** (`plan.md` Part 1; *the owner*: only confirmed steps, 12/12):
-**020 with the pulls once more on the
+**`…-wot4-tel4` written** — one laptop session, the idle after the
+start with VCDS 003, no drive asked for (*the owner*, 19/12 night).
+**After it, 020 with the pulls once more on the
 first captured drive at about 20 °C outside or over** — no step is
 added before two such drives: **if it shows more knock, a new image
 then** (*the owner*, 18/12 night). Between sessions the MFD back in — the converter's 3.0 since 19/12 —
@@ -647,7 +661,17 @@ the others against 39,104 control moments, VCDS from 41 logs).
   captures; the injection 0.5 % down).
 - **The stroke after a strong one is weaker, on every cylinder**: the
   advance follows engine speed at once, −0.20° per rpm; 3 fails because
-  it sits nearest its edge.
+  it sits nearest its edge. **What makes that gain** (19/12, *read in
+  the ECU's code*; `ecu/README.md`, *The idle's spark is fired by
+  time*): at a standing idle the spark is fired **at a time after the
+  reference, not at an angle** — the angle asked for turned into the
+  time it takes at the idle speed asked for — so an engine turning
+  faster gets it later and a slower one earlier with no map in it,
+  0.08° a rpm, and a curve on the distance from that speed adds 0.09
+  above it and 0.14 under it: **0.17 to 0.22° a rpm before any slope
+  of the idle rows** (*reasoned*, arithmetic; held to `94`'s 003 in
+  the mean). The gain is the ECU's idle spark stabiliser, the same on
+  every image; a map's rows only add to it (`70`, `74`, below).
 - **After: the ECU catches it at once** (+1° in 0.3 s, speed back within
   0.3 s). 3's weak strokes and the others' look the same, so 3's cause
   is read over minutes, in the floor and the swell.

@@ -1,7 +1,7 @@
 """Clear the engine ECU's fault memory over CAN, through the USBtin.
 
-For an image that takes the frame -- a recipe ending in `-tel3`, built
-19/12/2026 (ecu/README.md, *The fault memory cleared over CAN*): eight
+For an image that takes the frame -- a recipe ending in `-tel3` or
+`-tel4`, built 19/12/2026 (ecu/README.md, *The fault memory cleared over CAN*): eight
 bytes, "CLRFAULT", on identifier 0x6B8 run the ECU's own clearing, the one
 VCDS's 05 runs. **That clearing resets the lambda adaptations (032 to
 0 / 0), the readiness and the misfire counters with the faults** -- so
@@ -79,7 +79,7 @@ def refusal(before):
     """Why the frame is not sent on what was heard, or None."""
     if not before["frames1"]:
         return (f"no 0x{m59tel.CAN_ID2:03X} on the bus -- this image takes no "
-                "clearing over CAN (a recipe ending in -tel3), or the ignition is off")
+                "clearing over CAN (a recipe ending in -tel3 or -tel4), or the ignition is off")
     if not before["speeds"]:
         return "no 0x280: the engine's speed is not known"
     if before["rpm"]:

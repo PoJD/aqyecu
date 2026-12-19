@@ -2788,9 +2788,10 @@ logs): 003.3, 004.2, 004.4, 026, 030, 037.2, 037.3, 041, 055.4, 056,
   the idle's spark stabiliser at work. At 500–1,000 rpm 825 of 1,252
   samples differ (VCDS 2–13°, median 9°; the frame 12.0–12.75°); from
   1,000 rpm 97 % agree. A spark at a standing idle is VCDS's until the
-  frame carries `D348` (`../docs/proposals.md`, F5); what that cell is
-  and what carrying it takes: *The idle's spark is fired by time*,
-  below.
+  frame carries `D348` — `…-wot4-tel4`, built 19/12 night
+  (`../docs/engine-health/plan.md`, *`tel4` — why*; it was
+  `../docs/proposals.md` F5); what that cell is and what carrying it
+  takes: *The idle's spark is fired by time*, below.
 - **003.2** agrees in 85 % of the samples, 98 % within 0.3 s, the rest
   mostly two counts high — the air moves between the two reads; not
   read further.

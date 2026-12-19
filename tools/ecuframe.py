@@ -6,8 +6,8 @@ Written 18/12/2026 with the recipe that makes the engine ECU send it
 *The ECU's own figures on the bus*). The frame's bytes are described once, in
 `ecu/m59tel.py`'s `LAYOUT`, and this tool reads them through it: nothing
 about the frame is written down a second time here. **The second frame,
-0x6B1** (a recipe ending in `-tel3`, built 19/12/2026 and not written
-then; `LAYOUT2`), is read the same way -- *The second frame*, below.
+0x6B1** (a recipe ending in `-tel3` or `-tel4`; `92` on; `LAYOUT2`),
+is read the same way -- *The second frame*, below.
 
 **What the frame is.** Eight bytes, one frame for each of the ECU's own
 bursts (0x280, 0x288, 0x480, 0x488: every 10 ms), sent about 5 ms after
@@ -266,7 +266,8 @@ import m59tel  # noqa: E402
 import vcdslabels  # noqa: E402
 
 CAN_ID = m59tel.CAN_ID
-#: The second frame (a recipe ending in -tel3): the same counter, eight pages.
+#: The second frame (a recipe ending in -tel3 or -tel4): the same counter,
+#: eight pages.
 CAN_ID2 = m59tel.CAN_ID2
 #: 0x6B1 is asked for straight after 0x6B0: on the bus it stands within
 #: this of the 0x6B0 of its burst (a frame lasts a quarter of a
@@ -1881,7 +1882,7 @@ def report_faults(name, second, out=sys.stdout, bursts=(), image=None):
     pages = sum(1 for r in second if r.page == 5)
     if not pages:
         print(f"{name}: no fault page -- no 0x{CAN_ID2:03X} in this capture "
-              "(m59img.py, a recipe ending in -tel3)", file=out)
+              "(m59img.py, a recipe ending in -tel3 or -tel4)", file=out)
         return False
     log = fault_log(second)
     print(f"{name}: the fault memory by 0x{CAN_ID2:03X}'s fault page, "
@@ -2054,7 +2055,7 @@ def report(name, rows, bursts, out=sys.stdout, second=(), labels=None,
     if not rows:
         print(f"{name}: no 0x{CAN_ID:03X} frame -- the ECU's image is not "
               "one that sends it (m59img.py, the recipes ending in -tel, "
-              "-tel2 and -tel3), "
+              "-tel2, -tel3 and -tel4), "
               "or the capture was filtered without it", file=out)
         return
     c = caught(rows, bursts)
