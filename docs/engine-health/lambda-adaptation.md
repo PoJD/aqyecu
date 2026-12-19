@@ -41,6 +41,11 @@ at part load; the idle cell −3.9 → −5.5 → −4.7 % at the warm stop.
 capture carries both cells as they move, and the display from the
 converter's 3.0 too: on its first drive, the same night, **−6.25 /
 +7.81 at the warm stop, −5.47 / +7.81 at the end** (photographs).
+**Where a reading comes from since 19/12** (*the owner*): the display
+after every drive, and before a write — Adapt1 and Adapt2 on its page
+6, read by him with the ignition on; the frame on a capture
+(`changecheck.py`: the capture's first and last frame); **VCDS 032
+only with neither** (`vcds.md`, *What VCDS is still needed for*).
 
 **What is seen** (*The readings*, *What the data say*): the idle cell
 **−0.8 to −14.8 %, median −6.3 % (to 7/12), at every end-of-drive
@@ -192,7 +197,8 @@ as a reset's first drives read. **Step 2** (10/12, the ECU unplugged;
 move the idle cell**, as neither earth point nor the meter's plug did
 (`refuted.md` C27).
 
-**Next**: 032 at the end of every drive, **each reading set beside the
+**Next**: 032 at the end of every drive — the display's photographs
+since 19/12, no VCDS session for it — **each reading set beside the
 drive before it** (cold starts that day, minutes of oil above 90 °C,
 the last warm idle's length; T2) — the one record that reads M1
 against M2 with nothing new to do; the image in the ECU and its next
@@ -743,7 +749,8 @@ negative at idle; 002's idle air 3.0–3.2 g/s inside VW's 2.0–5.0.
 ## Tests
 
 - **T1 — the breather test** (`open.md`, *Kept for later*, **8ag**, *the owner*,
-  28/11): warm, at idle, VCDS 001 and 032 logging; the
+  28/11): warm, at idle, VCDS 001 and 032 logging (or the capture
+  alone on an image with the ECU's frame, which carries both); the
   breather hose's cuff off the intake hose behind the meter, **the
   intake's port closed** (a stopper or tape, so that no air enters
   there) and the hose's end left open in the engine bay, for about a

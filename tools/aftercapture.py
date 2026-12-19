@@ -28,7 +28,8 @@ does not print itself. The steps, in CLAUDE.md's order:
     frame      on a capture with the ECU's own frame 0x6B0 (a recipe
                ending in -tel2): `ecuframe.py` -- what was caught, the
                figures by the ECU's own cylinders, minute by minute --
-               and `--vcds` with the session's logs, `--bus` (the
+               and `--vcds` with the session's logs that hold a field
+               of the frame (a log of 003 alone has none), `--bus` (the
                camshaft's mark held to the ECU's cylinder counter, the
                pulls against the frame's retards)
     lambda     `ecuframe.py --lambda`: the lambda loop at every standing
@@ -46,7 +47,8 @@ does not print itself. The steps, in CLAUDE.md's order:
     share      `cylshare.py add` (--write only; `--event-en/-cs` given
                on the first capture after a change) and `render`
     change     `changecheck.py add` (--write only; `--until`, the
-               events), `check NN` with `--expect`/`--before`/`--record`
+               events, `--date` for a session with no VCDS log to date
+               it), `check NN` with `--expect`/`--before`/`--record`
                as given (from plan.md Part 2, *After a change*), `score`,
                `render` (--write only)
 
@@ -103,6 +105,17 @@ def session_logs(nn):
 def groups(log):
     """The groups a log's name carries: `vcds-x-014-003-020.csv` -> 014 003 020."""
     return re.findall(r"-(\d{3})(?=[-.])", os.path.basename(log))
+
+
+def frame_logs(logs):
+    """The logs with a group the ECU's own frame carries a field of
+    (`ecuframe.VCDS_CELLS`): a session that logs only what the frame
+    lacks -- 003 alone -- has nothing to hold the frame to, and
+    `ecuframe.py --vcds` would report that as a failure."""
+    sys.path.insert(0, HERE)
+    import ecuframe  # noqa: E402 -- only its table
+    carried = {g for g, _ in ecuframe.VCDS_CELLS}
+    return [g for g in logs if carried & set(groups(g))]
 
 
 def run(title, args, out=sys.stdout):
@@ -181,9 +194,14 @@ def step_frame(path, a, out):
     run("the ECU's frame, minute by minute", [tool("ecuframe.py"), "--minutes", path], out)
     logs, _ = session_logs(number(path))
     logs = [g for g in logs if "-faults-" not in g]
-    if logs:
+    held = frame_logs(logs)
+    if held:
         run("the frame against the session's VCDS logs",
-            [tool("ecuframe.py"), path, "--vcds"] + logs, out)
+            [tool("ecuframe.py"), path, "--vcds"] + held, out)
+    elif logs:
+        print("\n=== frame: no VCDS log of this session holds a field of the "
+              "frame (" + ", ".join(sorted({g for p in logs for g in groups(p)}))
+              + " logged) -- nothing to set it against", file=out)
     run("the camshaft's mark and knockbus's pulls against the frame",
         [tool("ecuframe.py"), "--bus", path], out)
 
@@ -241,6 +259,8 @@ def step_change(path, a, out):
         add = [tool("changecheck.py"), "add", path]
         if a.until is not None:
             add += ["--until", str(a.until)]
+        if a.date:
+            add += ["--date", a.date]
         if a.event_en:
             add += ["--event-en", a.event_en, "--event-cs", a.event_cs or a.event_en]
         run("changecheck: add", add, out)
@@ -272,6 +292,9 @@ def main(argv=None):
     ap.add_argument("--event-cs", help="the same, in Czech")
     ap.add_argument("--until", type=float, metavar="S",
                     help="changecheck add: read the capture only to this second")
+    ap.add_argument("--date", metavar="YYYY-MM-DD",
+                    help="changecheck add: the session's day, when no VCDS log "
+                         "of it has a header to take it from")
     ap.add_argument("--expect", nargs="+", metavar="KEY",
                     help="changecheck check: plan.md Part 2's prediction")
     ap.add_argument("--before", metavar="CAPS",

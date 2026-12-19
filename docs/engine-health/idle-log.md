@@ -4179,7 +4179,13 @@ back to the original's cells on load 130 and 140 — `wot4`, built, its
 write and a drive with full throttle held in 5th `plan.md`'s next
 step — for the knock in the holds in 5th; it replaces 18/12 night's
 word that the row stays until the 20 °C drive. The map is from now
-read and changed with `ecu/sparkmap.py`.
+read and changed with `ecu/sparkmap.py`. **And the procedures follow
+the telemetry** (*the owner*, 19/12): what the ECU's frame or the
+display carries is not asked of VCDS — 032 he reads off the display
+before a write, VCDS keeps the fault memory, 003 and 055 (`vcds.md`,
+*What VCDS is still needed for*) — and the protocol after a change
+goes by what the change can move: the pulls, the 25-minute warm stop,
+or both; `wot4`'s drive has no warm stop.
 
 The frame is read by `tools/ecuframe.py` and the whole routine after a
 capture by `tools/aftercapture.py`; the cylinders of a capture with the

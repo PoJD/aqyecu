@@ -31,6 +31,11 @@ a mistake of 360 degrees in the naming (two slots), not one of 180 degrees,
 which swaps them.
 
     python tools/minutetable.py CAPTURE "C:/.../name 14-33-3 YY-MM-DD.CSV" --lang cs
+    python tools/minutetable.py CAPTURE --lang cs      # no VCDS log this session
+
+The VCDS log may hold any groups (one to three): on an image with the
+ECU's own frame the session logs only what the frame lacks -- 003, for
+the air, the plate and the spark -- and 014's rows are then left out.
 
 Run it under a monitor from the capture's start, never plain livewatch.py.
 """
@@ -152,9 +157,11 @@ def fuel_line(frames, L, lang):
     return s
 
 
-def total014(row):
+def total014(row, base=1):
+    """014's total (its third field) in a row whose 014 starts at column
+    `base` (its time; 1 when 014 is the log's first group)."""
     try:
-        return int(float(row[4]))
+        return int(float(row[base + 3]))
     except (ValueError, IndexError):
         return 0
 
@@ -163,8 +170,17 @@ def is_time(x):
     return x.strip().replace(".", "", 1).isdigit()
 
 
+def groups_of(row):
+    """The groups of a VCDS log, in its columns' order, from the row that
+    names them (`,Skupina A:,'014,,,,Skupina B:,'003`)."""
+    return [c.strip().lstrip("'") for c in row.split(",") if c.strip().startswith("'")]
+
+
 def read_vcds(csv):
-    """The newest part's last full row as {key: value}, and the 014 summary."""
+    """The newest part's last full row as {key: value}, and the 014 summary
+    (None for a log without 014). A log of one, two or three groups: with
+    the ECU's own frame on the bus the session logs only what the frame
+    lacks, 003 alone (19/12/2026)."""
     parts = glob.glob(csv[:-4] + "*.CSV") or glob.glob(csv[:-4] + "*.csv")
     if not parts:
         return None, None
@@ -178,7 +194,9 @@ def read_vcds(csv):
         return None, None
     m = re.search(r"(\d\d):(\d\d):(\d\d)", rows[0])
     start = int(m.group(1)) * 3600 + int(m.group(2)) * 60 + int(m.group(3)) if m else None
-    full = [r.split(",") for r in rows[5:] if len(r.split(",")) >= 16 and is_time(r.split(",")[1])]
+    groups = groups_of(rows[2])
+    width = 1 + 5 * (len(groups) or 3)
+    full = [r.split(",") for r in rows[5:] if len(r.split(",")) >= width and is_time(r.split(",")[1])]
     if not full:
         return None, None
     last = full[-1]
@@ -190,14 +208,17 @@ def read_vcds(csv):
         for key, needle in VCDS_KEYS:
             if key not in values and needle in lab:
                 values[key] = last[i].strip()
+    if "014" not in groups:
+        return values, None
+    base = 1 + 5 * groups.index("014")
     tl = float(last[1])
     minute = [r for r in full if tl - float(r[1]) <= 60]
-    first = next((r for r in full if total014(r) > 0), None)
+    first = next((r for r in full if total014(r, base) > 0), None)
     summary = {
-        "a": sum(1 for r in minute if r[5].strip().startswith("aktiv")),
+        "a": sum(1 for r in minute if r[base + 4].strip().startswith("aktiv")),
         "n": len(minute),
-        "z": sum(1 for r in minute if total014(r) > 0),
-        "mx": max((total014(r) for r in minute), default=0),
+        "z": sum(1 for r in minute if total014(r, base) > 0),
+        "mx": max((total014(r, base) for r in minute), default=0),
         "first": None,
     }
     if first is not None:
@@ -205,7 +226,7 @@ def read_vcds(csv):
         if start is not None:
             s = int(start + float(first[1]))
             clock = "%02d:%02d:%02d" % (s // 3600 % 24, s // 60 % 60, s % 60)
-        summary["first"] = (total014(first), clock)
+        summary["first"] = (total014(first, base), clock)
     return values, summary
 
 
@@ -244,10 +265,12 @@ def ecu_rows(frames, L, lang, window_s=60.0):
             (L["e_caught"], num(lang, f"{100 * share:.0f}") + " %")]
 
 
-def table(lw, fuel, vcds, s014, L, lang, stop_min, pairs=False, ecu=()):
+def table(lw, fuel, vcds, s014, L, lang, stop_min, pairs=False, ecu=(),
+          logged=True):
     """At a standstill the idle's rows first, then temperatures, engine
     speed and fuel; while driving temperatures, engine speed, speed and
-    fuel. The rest (VCDS) after, the time always on top."""
+    fuel. The rest (VCDS) after, the time always on top. `logged` False:
+    the session runs no VCDS log, and the table has no row for one."""
     m = LW_RE.match(lw)
     if not m:
         return "| | |\n|---|---|\n| livewatch | %s |" % lw
@@ -303,7 +326,7 @@ def table(lw, fuel, vcds, s014, L, lang, stop_min, pairs=False, ecu=()):
         if "lambda" in vcds or "probe" in vcds:
             rows.append((L["lambda"], "%s %% / %s V" % (num(lang, vcds.get("lambda", "?")).replace("-", "−"),
                                                          num(lang, vcds.get("probe", "?")))))
-    else:
+    elif logged:
         rows.append((L["vcds"], L["norow"]))
     if not st:
         rows += r014()
@@ -314,7 +337,10 @@ def table(lw, fuel, vcds, s014, L, lang, stop_min, pairs=False, ecu=()):
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("capture", help="the capture usbtin_capture.py is writing")
-    ap.add_argument("vcds", help="the --out given to vcds_log.py (its parts -2, -3 ... are found)")
+    ap.add_argument("vcds", nargs="?",
+                    help="the --out given to vcds_log.py (its parts -2, -3 ... are "
+                         "found), of any groups; left out on a session with no "
+                         "VCDS log (the ECU's own rows come from the capture)")
     ap.add_argument("--lang", choices=sorted(LABELS), default="en")
     ap.add_argument("--stop-min", type=float, default=25.0,
                     help="the warm stop's length the stop row counts down to")
@@ -345,10 +371,11 @@ def main(argv=None):
         except Exception:  # the frame's rows are extra: never end the watch
             ecu = []
         try:
-            vcds, s014 = read_vcds(a.vcds)
+            vcds, s014 = read_vcds(a.vcds) if a.vcds else (None, None)
         except Exception:
             vcds, s014 = None, None
-        print(table(lw, fuel, vcds, s014, L, a.lang, a.stop_min, a.pairs, ecu), flush=True)
+        print(table(lw, fuel, vcds, s014, L, a.lang, a.stop_min, a.pairs, ecu,
+                    logged=bool(a.vcds)), flush=True)
         if a.once:
             return 0
         time.sleep(a.every)

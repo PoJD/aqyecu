@@ -62,12 +62,15 @@ session (`plan.md` Step 3) and a drive at about 20 °C.
    inlet valve from the exhaust valve; every reading that could name the
    cause sits behind the upper intake (*The review of 10/12*, below) —
    or is A1 and A2.
-2. **Data come only when the laptop rides along**: 91 captures; 032 only
-   with VCDS or a capture on the frame — a need that moves up to
-   thirteen points from day to day
-   ([`lambda-adaptation.md`](engine-health/lambda-adaptation.md)); an
+2. **Data come only when the laptop rides along**: 91 captures. An
    everyday drive leaves the display's photographs, since 19/12 with the
-   ECU's own figures on them.
+   ECU's own figures on them — **032 among them** (Adapt1, Adapt2; a
+   need that moves up to thirteen points from day to day,
+   [`lambda-adaptation.md`](engine-health/lambda-adaptation.md)), the
+   knock control's retard, the misfires by cylinder. What a drive still
+   wants VCDS for: the fault memory, 003 and 055
+   ([`vcds.md`](engine-health/vcds.md), *What VCDS is still needed for*;
+   C8).
 3. **The converter's program memory is full**: 126 bytes free of 32,768
    at version 3.0 (canfuel's `README.md`, its generated block) — E1.
 
@@ -345,6 +348,26 @@ into `plan.md` Part 2 if he takes it: the air over the model 0.95–1.0 at
 
 ---
 
+### C8. 003's and 055's cells in the frame — VCDS out of the drive
+
+*New 19/12, from the owner's request to go through what VCDS is still
+needed for* ([`vcds.md`](engine-health/vcds.md), *What VCDS is still
+needed for*). With the frame and the converter's 3.0 a captured drive
+asks VCDS for three things: the fault memory, **003** (the air in g/s,
+the throttle plate, the spark as fired) and, after a warm stop, **055**
+(the idle regulator, the learnt idle air). Two more pages of the frame
+with those five cells would leave VCDS the fault memory alone, and
+every drive on the display could carry the spark and the air.
+**What it takes** (*reasoned*): the cells behind 003 and 055 found in
+the ECU's group table as 032's and 020's were (`ecu/m96dis.py`; the
+spark as fired is the main map's sum less the retard, `ecu/README.md`,
+*What 003.4 is, by the code*); a recipe on top of `-tel2` — the frame's
+code moves, so a write with its check that the engine runs;
+`ecu/m59tel.py`'s layout, `ecuframe.py`, `changecheck.py`'s
+`frame_part`. **What it costs**: six pages in place of four bring each
+field every 60 ms, not 40; the converter shows them only with program
+memory it does not have (E1).
+
 ## D. A record of every drive
 
 ### D1. A stub in the loom for the USBtin
@@ -507,6 +530,16 @@ The tools here read the fuel by 0x480's counter and every stroke from
 reads a rate off 0x480's or 0x288's frames.
 
 ---
+
+### F3. The lambda loop beside the weak strokes, from the frame
+
+*New 19/12.* `weakcontext.py --vcds` and `--phase` and `swingscan.py`
+read the lambda controller from a VCDS log of 001 or 033, a row a
+second; the frame carries it every 20 ms (`ecuframe.py --lambda` reads
+the loop update by update). Read from the frame there, 001 is out of
+an idle drive's log for good (`plan.md`'s `calm1` logs 014 003 since
+19/12) and the weak strokes get the loop's phase fifty times finer. At
+the desk: `91`'s nine minutes, and every warm stop from now on.
 
 ## G. A new board — closed 18/12/2026
 

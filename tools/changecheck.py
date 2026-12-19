@@ -81,7 +81,14 @@ clock (`weakcontext.offsets`): the spark's gain (`weakcontext.spark_sums`),
 the advance, the air, the throttle, the lambda controller and its swing,
 055, 004's supply, 014's load and its misfires a minute and their share on
 3 (`cylscan.misfires_014`); and 032's two cells, the session's first and
-last reading.
+last reading. **On a capture with the ECU's own frame 0x6B0** (`89` on;
+`frame_part`) the frame gives what it carries without a VCDS log: 032's
+cells at the capture's first and last frame, and the ECU's own misfires a
+minute by its own cylinders (`misf_ecu`, beside `misf014`, never in its
+place) always; the lambda controller, its swing, both probes and 014's
+recognition where no log of the session gave them. 003 (the advance, the
+air, the throttle, the spark's gain), 055 and 004 are not in the frame:
+those figures still want their VCDS log.
 
 **Cold and off idle**: the crank to first firing; 3 and 4 at a cold
 standing idle (oil under `COLD_OIL_C`); the minutes to `WARMUP_OIL_C` of
@@ -125,6 +132,7 @@ import canlog  # noqa: E402
 import cutscan  # noqa: E402
 import cylscan  # noqa: E402
 import drivescan  # noqa: E402
+import ecuframe  # noqa: E402
 import idledips  # noqa: E402
 import pairscan  # noqa: E402
 import swellscan  # noqa: E402
@@ -396,7 +404,7 @@ METRICS = (
     ("couple_k4", "a stroke against the one a cycle before", "takt proti taktu o cyklus dřív", "r", 0, 2),
     ("after_strong", "3 weak after a strong stroke, against after a weak one", "slabá trojka po silném taktu proti po slabém", "x", 0, 1),
     ("pre_speed", "engine speed 0.1 s before 3's weak strokes", "otáčky 0,1 s před slabým taktem trojky", "rpm", 0, 1),
-    ("--", "VCDS at the warm standing idle", "VCDS na teplém stání"),
+    ("--", "VCDS, or the ECU's own frame, at the warm standing idle", "VCDS nebo rámec ECU na teplém stání"),
     ("spark_gain", "the spark's gain (advance per rpm)", "zisk předstihu (° na ot/min)", "deg/rpm", 0, 3),
     ("advance", "advance (003)", "předstih (003)", "deg", 0, 1),
     ("air", "air (003)", "vzduch (003)", "g/s", 0, 2),
@@ -412,7 +420,9 @@ METRICS = (
     ("misf014", "014's misfires a minute", "výpadky 014 za minutu", "/min", -1, 2),
     ("misf014_3", "their share on 3", "z toho na trojce", "%", 0, 0),
     ("cover014", "014's recognition on, share of its warm-idle time", "rozpoznávání 014 zapnuto, podíl času na stání", "%", 0, 0),
-    ("--", "032, the session's first and last reading", "032, první a poslední čtení"),
+    ("misf_ecu", "the ECU's own misfires a minute (0x6B0)", "misfiry podle ECU za minutu (0x6B0)", "/min", -1, 2),
+    ("misf_ecu_3", "their share on 3", "z toho na trojce", "%", 0, 0),
+    ("--", "032, the session's first and last reading (the capture's first and last frame with 0x6B0)", "032, první a poslední čtení (s 0x6B0 první a poslední rámec nahrávky)"),
     ("a032_idle_before", "idle cell, first", "buňka volnoběhu, první", "%", 0, 1),
     ("a032_idle_after", "idle cell, last", "buňka volnoběhu, poslední", "%", 0, 1),
     ("a032_part_before", "part-load cell, first", "částečná zátěž, první", "%", 0, 1),
@@ -839,6 +849,108 @@ def vcds_part(wcap, logs):
     return out
 
 
+#: The ECU's own frame: two frames of a page further apart than this are
+#: not one stretch (a page comes every fourth burst; a key-off is a gap).
+FRAME_GAP_S = 0.5
+#: What the frame gives only when no VCDS log of the session does: means
+#: over the warm idle, whose series since 24/9 is VCDS's. 032's cells and
+#: the ECU's own misfires are the frame's whenever it is there.
+FRAME_FILLS = ("lambda", "lambda_sd", "front_v", "rear_v", "cover014")
+
+
+def frame_part(wcap, path, frames):
+    """The figures the ECU's own frame 0x6B0 carries (an image whose
+    recipe ends in `-tel2`; `ecuframe.py`), read at the same warm standing
+    idle as VCDS's: the lambda controller (033.1) and its swing, both
+    probes (033.2, 036.1) and the share of that idle with the misfire
+    recognition on (014.4) -- over three minutes of `90` with 033 and 036
+    logged beside it, the frame's means and spreads are VCDS's (lambda's
+    sd 3.5 against 3.3 %, the front probe's 0.30 against 0.30 V, the
+    rear's mean 0.450 against 0.449 V); `measure()` takes these
+    (`FRAME_FILLS`) only where no VCDS log gave them, so that a row keeps
+    one source through the series.
+
+    And what is the frame's whenever it is there: **032's two cells at
+    the capture's first and last frame**, rounded to VCDS's one decimal
+    (the cell itself, at the moments the figure means -- a VCDS reading
+    is taken when the log was, `90`'s between its stops); and **the ECU's
+    own misfires a minute** by its own cylinders (015/016's cells),
+    `misf_ecu`, a figure of its own beside `misf014`: the frame sees
+    every count, VCDS's row a second only some (`91`: 9 by the frame, 7
+    by 014).
+
+    {} on a capture without the frame."""
+    out = {}
+    rows, _ = ecuframe.read(path, frames)
+    if not rows:
+        return out
+
+    def warm_idle(tc):
+        run = next((r for r in wcap.all_runs if r.T[0] <= tc <= r.T[-1]),
+                   None)
+        if run is None:
+            return False
+        i0, i1 = run.span(tc - CUT_CLEAR_S, tc + CUT_CLEAR_S)
+        return (not any(run.cut[i0:i1])
+                and (wcap.oil.at(tc) or 0.0) >= IDLE_OIL_C
+                and not wcap.ac_between(tc - 1.0, tc + 1.0))
+
+    # the state changes in minutes, the frame comes 100 times a second:
+    # one answer a half second
+    known = {}
+
+    def at_idle(t):
+        k = int(t * 2.0)
+        if k not in known:
+            known[k] = warm_idle(t)
+        return known[k]
+
+    for key, name in (("lambda", "lambda"), ("front_v", "front"),
+                      ("rear_v", "rear")):
+        v = [ecuframe.m59tel.scaled(name, raw) for t, raw in ecuframe.series(rows, name)
+             if at_idle(t)]
+        if len(v) >= 10:
+            out[key] = _mean(v)
+            if key == "lambda":
+                out["lambda_sd"] = statistics.pstdev(v)
+    page0 = [r for r in rows if r.page == 0]
+    idle = sampled = 0.0
+    for a, b in zip(page0, page0[1:]):
+        if not (0.0 < b.t - a.t <= FRAME_GAP_S and at_idle(a.t) and at_idle(b.t)):
+            continue
+        sampled += b.t - a.t
+        if a.fields["counting"] and b.fields["counting"]:
+            idle += b.t - a.t
+    if sampled >= 60.0:
+        out["cover014"] = 100.0 * idle / sampled
+    counts = {c: sum(n for t, n in got if at_idle(t))
+              for c, got in ecuframe.misfires(rows).items()}
+    if idle >= 60.0:
+        out["misf_ecu"] = 60.0 * sum(counts.values()) / idle
+    if sum(counts.values()) >= 3:
+        out["misf_ecu_3"] = 100.0 * counts[3] / sum(counts.values())
+    add = ecuframe.series(rows, "adapt_add")
+    mul = ecuframe.series(rows, "adapt_mul")
+    if add and mul:
+        def cell(name, raw):
+            return round(ecuframe.m59tel.scaled(name, raw), 1)
+        out["a032_idle_after"] = cell("adapt_add", add[-1][1])
+        out["a032_part_after"] = cell("adapt_mul", mul[-1][1])
+        if add[-1][0] - add[0][0] >= A032_SPAN_S:
+            out["a032_idle_before"] = cell("adapt_add", add[0][1])
+            out["a032_part_before"] = cell("adapt_mul", mul[0][1])
+    return out
+
+
+def with_frame(row, got):
+    """`row` with the frame's figures `got`: `FRAME_FILLS` only where the
+    row has none, the rest over whatever it has."""
+    for k, v in got.items():
+        if k not in FRAME_FILLS or row.get(k) is None:
+            row[k] = v
+    return row
+
+
 def cold_part(wcap, frames):
     out = {}
     crank, _, _ = idledips.start_fields(frames)
@@ -940,11 +1052,13 @@ def maf_state(b7):
     return "high" if b7 >= MAF_HIGH_FROM else "between"
 
 
-def measure(path, vcds_dir=VCDS_DIR, logs=None, until=None):
+def measure(path, vcds_dir=VCDS_DIR, logs=None, until=None, date=None):
     """One capture's row, without its events. `logs`: its VCDS logs, by
     default `LOGS`'s. `until`: seconds of capture time after which nothing
     is read -- what was done to the car after the reading (8ah's meter
-    unplugged at the end of 8e's stop)."""
+    unplugged at the end of 8e's stop). `date`: the session's day,
+    'YYYY-MM-DD', for a capture with no VCDS log to take it from (a log's
+    header wins)."""
     name = os.path.basename(path).split("_")[0]
     frames = canlog.parse_file(path)
     if not frames or frames[0].ts_ms is None:
@@ -971,8 +1085,9 @@ def measure(path, vcds_dir=VCDS_DIR, logs=None, until=None):
         for k in ("after_strong", "pre_speed"):
             row.pop(k, None)
     logs = logs_of(name, vcds_dir) if logs is None else logs
-    row["date"] = session_date(logs)
+    row["date"] = session_date(logs) or date
     row.update(vcds_part(wcap, logs))
+    with_frame(row, frame_part(wcap, path, frames))
     if name in WHEEL_UNLEARNT:
         row.pop("misf014", None)
     if row.get("a032_idle_before") is not None:
@@ -1595,6 +1710,9 @@ def main(argv=None):
     a.add_argument("--event-cs", default="")
     a.add_argument("--until", type=float, metavar="S",
                    help="read the capture only to this many seconds")
+    a.add_argument("--date", metavar="YYYY-MM-DD",
+                   help="the session's day, for a capture with no VCDS log "
+                        "(a log's header wins)")
     c = sub.add_parser("check", help="a capture against every one before it")
     c.add_argument("cap")
     c.add_argument("--expect", nargs="*", default=[])
@@ -1625,7 +1743,7 @@ def main(argv=None):
     if args.cmd == "add":
         rows = load()
         for p in args.captures:
-            rec = measure(p, until=args.until)
+            rec = measure(p, until=args.until, date=args.date)
             if len(args.captures) == 1:
                 rec["event_en"], rec["event_cs"] = args.event_en, args.event_cs
             rows = upsert(rows, rec)

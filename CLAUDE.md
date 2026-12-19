@@ -295,22 +295,38 @@ itself is not finished.
 VCDS and the USBtin; a cloud container has neither, and then he is usually on
 his phone. Check the platform and for a VCDS install; if unclear, ask once.
 
+- **What the ECU's own frame or the display carries is not asked of
+  VCDS** (*the maintainer*, 19/12/2026). On a capture from an image that
+  sends 0x6B0, 032, 020, 014.4 and the misfires by cylinder, 001/033,
+  036, 202, 204.1 and 006.4 are the frame's (`ecuframe.py`;
+  `changecheck.py` reads them from it); **VCDS logs 003** (the air, the
+  plate, the spark — not in the frame), **014 beside it on a drive read
+  on the idle** (for `misf014`'s series) and **055 for 20 s** at the end
+  of a warm stop. **With the MFD in the car 032 is his to read**: Adapt1
+  and Adapt2 off page 6, the ignition on — before a write, before the
+  black cable — said to the session; no VCDS 032 055 for it. **Without
+  the MFD and without the frame the old way stands** (032 and 055 for
+  20 s by VCDS). **The fault memory is VCDS's alone**, always.
+  `docs/engine-health/vcds.md`, *What VCDS is still needed for*.
 - **On the laptop**, propose every time: **you run `usbtin_capture.py`**,
   started before the ignition, to engine off; **you run
-  `tools/minutetable.py CAPTURE VCDS_OUT --lang cs`** as a monitor from the
+  `tools/minutetable.py CAPTURE [VCDS_OUT] --lang cs`** as a monitor from the
   capture's start — **never plain `livewatch.py`** — and **send him its
   table every minute as it prints it**: transposed, every row, the stop's
   length first at a standstill, the idle rows left out while driving (*the
   maintainer*, 12/11, 26/11, 15/12: asked for again and again); **you run `tools/vcds_log.py`**
-  (`--groups 014 001 003`, or the groups `plan.md` Part 1 names for
-  the drive, `--out "C:/Users/Luboš/Downloads/<name> 14-1-3
+  (`--groups 003` on an image that sends the ECU's frame, `014 003` on a
+  drive read on the idle, `014 001 003` on an image without the frame —
+  or the groups `plan.md` Part 1 names for the drive, `--out "C:/Users/Luboš/Downloads/<name> 14-1-3
   YY-MM-DD.CSV"` with the groups in the name, in the background). One run does the session: fault memory
   before, the log (reconnecting into `-2`, `-3` … when the ECU drops), fault
   memory after, then closes VCDS. He clicks nothing. **On a drive after a
   change the session follows `plan.md`'s protocol** (*The protocol after
   every change*) and **only times it, unasked**: says when the oil
   reaches 90 °C that the pulls are due, and from the bus when the warm
-  stop has run its 25 minutes — no reading of the figures there.
+  stop has run its 25 minutes — **each only where the change's step
+  holds it** (the protocol goes by what the change can move, *the
+  maintainer*, 19/12/2026) — no reading of the figures there.
 - **On the laptop, no `sleep` and no blocking wait** (*the maintainer*,
   17/12/2026, during the write of `ecu11`): while a wait blocks, his
   messages from the car only queue. Anything long — the ECU write, the
@@ -319,6 +335,9 @@ his phone. Check the platform and for a VCDS install; if unclear, ask once.
   write's progress every 5 % and any error at once**, the minute table
   as it prints. A `sleep` only by exception, and then a few seconds.
 - **The ECU write session at the car** (*the maintainer*, 14/12/2026):
+  before the black cable goes in, **Adapt1 and Adapt2 as he reads them
+  off the MFD's page 6** (the write resets 032; VCDS 032 055 only
+  without the MFD) and the fault memory by VCDS; then
   `flash_m59.py write … --recipe NAME --slow` with the black cable (every
   write since `ecu8` used `--slow`; `ecu11`'s first try without it failed
   at the wake, nothing erased), its progress every 5 % by Monitor; then
@@ -333,13 +352,15 @@ his phone. Check the platform and for a VCDS install; if unclear, ask once.
   - **He says "konec"** — typically at the last idle before home, up to
     about five minutes before the garage — **and everything closes at
     once**: `<out>.stop` (the tool reads the fault memory, ~30 s; the codes
-    to him), 032 055 for 20 s, VCDS closed, the capture stopped (`C\r`).
+    to him), 032 055 for 20 s **where the step asks for 055 or the image
+    sends no frame**, VCDS closed, the capture stopped (`C\r`).
     **The capture need not reach engine off**; the last minutes home go
     unrecorded.
   - **While he drives on**: the raw upload and its checksum, the filtered
     fixture, the VCDS logs, **one commit and one push**. The commit message
     carries what only that session knows — the clock time of every log and
-    phase, what he reported and when, the fault codes, 032/055 — because
+    phase, what he reported and when (Adapt1 and Adapt2 off the display
+    among it), the fault codes, 032/055 — because
     the cloud session has nothing else to go by.
   - **When he parks, the session is done**, or says in one line what is
     still uploading. Nothing waits for him, and nothing is asked of him.
@@ -360,9 +381,11 @@ his phone. Check the platform and for a VCDS install; if unclear, ask once.
 - **The fault memory is read after every session with VCDS connected**,
   without asking (never after a plain drive), saved beside the logs, the codes
   given to him with their status; **he clears it, by hand**. **Before he
-  clears anything, read the adaptations** (`--groups 032 055 --seconds 20`,
-  saved as `test/fixtures/vcds/vcds-<step>-adaptations-032-055.csv`):
-  clearing resets 032.
+  clears anything, the adaptations are read**: clearing resets 032. On
+  a capture with the ECU's frame they are in it, and with the MFD in he
+  says Adapt1 and Adapt2 off page 6; **by VCDS only without both**
+  (`--groups 032 055 --seconds 20`,
+  saved as `test/fixtures/vcds/vcds-<step>-adaptations-032-055.csv`).
 - **After every captured session, without asking** (the laptop: up to the
   filtered fixture and the logs, committed; the cloud: the rest): the
   capture to its next free `test/fixtures/NN_<name>_z1.txt`; **the whole capture uploaded
@@ -464,11 +487,14 @@ his phone. Check the platform and for a VCDS install; if unclear, ask once.
   dated reading stays as it was. **A change is read on its prediction**; a figure
   nobody predicted that leaves its range is only watched until a second
   drive repeats it. **Every change on the car gets one captured drive by
-  `plan.md`'s protocol** (*The protocol after every change*: the pulls, a
-  25-minute warm stop). **A change is predicted before it is made, unasked**: whenever a
+  `plan.md`'s protocol** (*The protocol after every change*: **the pulls
+  for a change that can move full throttle, the 25-minute warm stop for
+  one that can move the idle, both for a repair or a part** — *the
+  maintainer*, 19/12/2026). **A change is predicted before it is made, unasked**: whenever a
   change enters `plan.md` — or he reports one done that had none — its
   `--expect` and why go into Part 2, *After a change*, in the same commit,
-  and its Part 1 step ends in a captured drive by the protocol; a change
+  and its Part 1 step ends in a captured drive by the protocol and says
+  which the change can move — the idle, the pulls or both; a change
   he made on his own is read on what the hypotheses it touches predict,
   written down before the capture is read. The `--event-en` / `--event-cs`
   of the first capture after it name the change, from `idle-log.md`.
@@ -544,7 +570,7 @@ Windows) are the only third-party dependencies (`injscope.py` calls
 
 ```
 python tools/usbtin_capture.py --seconds 60 --out idle_z1.txt
-python tools/minutetable.py idle_z1.txt "C:/.../name 14-33-3 YY-MM-DD.CSV" --lang cs   # the minute table sent to him at the car; on an image with 0x6B0 the ECU's own rows too (roughness, misfires, retard by cylinder, lambda, 032)
+python tools/minutetable.py idle_z1.txt ["C:/.../name 3 YY-MM-DD.CSV"] --lang cs   # the minute table sent to him at the car; the VCDS log of any groups, or none; on an image with 0x6B0 the ECU's own rows too (roughness, misfires, retard by cylinder, lambda, 032)
 python tools/livewatch.py idle_z1.txt   # a line a minute: temperatures; IdleHealth, Misfires and the cylinders' shares at a stop; --maf: 8ah's two minutes, from the bus
 python tools/canlog.py FILE          # per-ID summary; --dump --id 0x480; --states
 python tools/replay.py --every 100 FILE
@@ -561,9 +587,9 @@ python tools/dipshape.py FILE...     # one weak firing per dip or several
 python tools/knockscan.py LOG... [--events] [--cells]   # VCDS 020 through the pulls: the knock control's retard counted as rises (one knock = one step, then its decay), by field and rpm band; --cells: the whole map, seconds and knocks by engine speed and load (003's air), a knock told from a stored retard put back; fields 1-4 are cylinders 1, 3, 4, 2 by the ECU's code (the owner, 17/12: the code is trusted over VCDS's label, no check on the car)
 python tools/knockbus.py FILE... [--vcds LOG... --offset S...] [--frames T0 T1] [--gears]   # the knock control's retard through the pulls from the bus alone: 0x280's b4 - b1 frame by frame (b1 carries the computed cylinder's own spark, b4 the four's mean retard; ecu/README.md, *The torque bytes of 0x280*), a pull's largest retard in bits (about degCA at 4,700-5,900 rpm) and its knocks, a floor; --vcds: beside 020, pull by pull; no cylinder named, blind above ~5,900 rpm on the original calibration; --gears: every knock with its gear and the seconds the plate had been open, and the full-throttle seconds and knocks by the spark map's row and gear; the converter keeps the same rule from its version 3.0 (PullRetard, DrvRetard, DrvKnocks; test_knockbus.py holds the two together)
 python tools/ecuframe.py FILE... [--minutes | --dump [--page N --from S --to S] | --bus | --knocks | --lambda [--pieces MIN] | --vcds LOG... [--offset S...]]   # the ECU's own frame, 0x6B0 (an image whose recipe ends in -tel -- the frame with the ignition on alone, `89` -- or -tel2, with the engine running too; ecu/m59tel.py holds its layout): what the adapter caught by the frame's own counter and against 0x280, when it was sent, and by cylinder -- the ECU's own names -- the roughness an evaluation (202), the misfires counted (015/016's cells), the knock control's retard (020); the lambda controller, the probes, the adaptations; --vcds: the frame against VCDS field by field (202, 020, 033, 036, 032, 006.4, 014.4, 204.1), each log set on the capture by its own values, its header's clock or engine speed, exit 1 unless every field agrees; --bus: the camshaft's mark (cylscan.py) held to the ECU's cylinder counter run by run, and knockbus.py's pulls beside the frame's four retards; --knocks: every knock by cylinder with engine speed, A6, gear and the seconds the plate had been open, a stored retard put back told from a knock, and the seconds and knocks by the spark map's row and gear; reads a capture still being written; --lambda: the lambda loop at every standing idle update by update (the update every 10 ms, the jump, the ramp, half cycles, the gas's time, the probe's crossing to the jump); `89` holds the frame with the engine stopped alone, `90` on with it running
-python tools/aftercapture.py NN... [--write] [--only STEP...] [--expect ... --before CAPS --record X] [--event-en .. --event-cs ..] [--until S] [--out FILE]   # the whole reading after a captured session, every tool in order, one report (the routine above)
+python tools/aftercapture.py NN... [--write] [--only STEP...] [--expect ... --before CAPS --record X] [--event-en .. --event-cs ..] [--until S] [--date D] [--out FILE]   # the whole reading after a captured session, every tool in order, one report (the routine above)
 python tools/tipinscan.py FILE... [--slow]   # every full-throttle reopening after a lift: how long the ECU's torque (0x280 b7) takes to come back, the share of the first second missing, gear, rpm, the traction control's request, b4 - b1 (open.md S12)
-python tools/changecheck.py add FILE [--event-en .. --event-cs .. --until S]; check NN [--expect KEY+@H KEY-@H KEY=@H --record CHANGE]; score; share014; render [--lang cs --out X]   # every capture against every one since 24/9, ~60 figures
+python tools/changecheck.py add FILE [--event-en .. --event-cs .. --until S --date D]; check NN [--expect KEY+@H KEY-@H KEY=@H --record CHANGE]; score; share014; render [--lang cs --out X]   # every capture against every one since 24/9, ~90 figures; on a capture with 0x6B0, 032, the lambda loop, the probes, 014.4 and the ECU's own misfires (misf_ecu) from the frame; --date: a session with no VCDS log to date it
 python tools/displaylog.py fetch LINK --out DIR; add --time T --drv-health H --drv-min N [--drv-misf-ecu M --weak-by B --weak-cyl C --drv-retard R --drv-knocks K --adapt1 A --adapt2 A]; compare [--at DATE]   # the display's drive summaries from his photographs (to 2.1 --drv-misf, --drv-weak)
 python tools/weakcontext.py --bus FILE...   # 6 s before to 4 s after every weak stroke, 3's and the others', less random moments; --strokes, --coupling, --split CH, --vcds (the logs SESSIONS lists, set and trimmed on the idle), --spark (003's advance against engine speed), --phase (the strokes against the lambda loop's swing), --svg OUT [--lang cs]
 python tools/swingscan.py shape LOG... | dose NN... [--pairs] | phase NN...   # the lambda loop's swing: its shape, weak strokes by its value (scenarios only), 2 and 3 apart by phase, state and load

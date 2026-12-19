@@ -48,6 +48,24 @@ class TheVcdsLog(unittest.TestCase):
         self.assertEqual(values["maf"], "4.79")
         self.assertEqual(values["load"], "39.8")
 
+    def test_a_log_of_one_group_is_read(self):
+        """With the ECU's own frame on the bus the session logs only what
+        the frame lacks, 003 alone (the owner, 19/12/2026); the table took
+        a row only from a log of three groups. `step6q-B` is 003 alone."""
+        values, s014 = mt.read_vcds(os.path.join(os.path.dirname(VCDS),
+                                                 "vcds-step6q-B-003.csv"))
+        for key in ("maf", "throttle", "spark"):
+            self.assertIn(key, values)
+        self.assertNotIn("t014", values)
+        self.assertIsNone(s014)
+
+    def test_014_is_found_wherever_it_stands_in_the_log(self):
+        self.assertEqual(mt.groups_of(",Skupina A:,'003,,,,Skupina B:,'014"),
+                         ["003", "014"])
+        row = ["", "1.0", "800", "3.1", "3.0", "9.0", "1.3", "800", "23.0",
+               "24", "aktivováno"]
+        self.assertEqual(mt.total014(row, base=6), 24)
+
     def test_014s_first_non_zero_by_the_headers_clock(self):
         # the owner's commit: 014's total first non-zero at 11:31:17 (15)
         self.assertEqual(self.s014["first"], (15, "11:31:17"))
@@ -91,6 +109,16 @@ class TheTable(unittest.TestCase):
     def test_no_vcds_row_yet_says_so(self):
         t = mt.table(STANDING, "-", None, None, mt.LABELS["en"], "en", 25.0)
         self.assertIn(mt.LABELS["en"]["norow"], t)
+
+    def test_a_session_with_no_vcds_log_has_no_row_for_one(self):
+        t = mt.table(STANDING, "-", None, None, mt.LABELS["en"], "en", 25.0,
+                     logged=False)
+        self.assertNotIn(mt.LABELS["en"]["norow"], t)
+        self.assertNotIn(mt.LABELS["en"]["vcds"], t)
+        t = mt.table(DRIVING, "-", {"maf": "4.79", "spark": "30.0"}, None,
+                     mt.LABELS["en"], "en", 25.0)
+        self.assertIn("4.79 g/s", t)
+        self.assertNotIn(mt.LABELS["en"]["s014"], t)
 
 
 if __name__ == "__main__":

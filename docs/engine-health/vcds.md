@@ -1,9 +1,12 @@
 # VCDS on this car — the blocks we read, and how to record them
 
-The ECU's own view of the engine comes through VCDS on the OBD socket, and
-none of it is on the CAN bus the firmware reads. This file is **our own summary
-of the blocks this project uses** and the one recording technique everything
-in `open.md` rests on.
+The ECU's own view of the engine comes through VCDS on the OBD socket.
+On the original calibration none of it is on the CAN bus; **since
+19/12/2026 the ECU's image sends part of it itself** (the frame 0x6B0,
+a recipe ending in `-tel2`), and a block the frame carries is no longer
+asked of VCDS — *What VCDS is still needed for*, below. This file is
+**our own summary of the blocks this project uses** and the one
+recording technique everything in `open.md` rests on.
 
 ⚠ **The label file itself is not kept in this repository and should not be.**
 It is Ross-Tech's, part of a commercial product rather than something its owner
@@ -32,6 +35,39 @@ observation by eye names its cylinder by this rule — the plug-boot oil of S10
 was first recorded counted from the wrong end and corrected on 28/9/2026.
 
 ---
+
+## What VCDS is still needed for
+
+*The owner*, 19/12/2026: what the ECU's own frame or the display carries
+is not asked of VCDS. **On a captured session** (the USBtin in, the
+converter out) the frame 0x6B0 is in the capture from the ignition on
+(`tools/ecuframe.py`; `ecuframe.py --vcds` held it to VCDS field by
+field on `90` and `91`). **Between the sessions** the converter (version
+3.0) puts the same cells on the MFD. The two are one or the other.
+
+| block | on a capture, from 0x6B0 | on the MFD | VCDS |
+|---|---|---|---|
+| **032** — the lambda adaptation's two cells | both, every 40 ms, with the ignition on alone; `changecheck.py` takes the capture's first and last frame, the minute table shows them | Adapt1, Adapt2 on page 6, live — the ignition on is enough; photographed with every drive (`display.csv`) | **only with neither**: no MFD in the car and an image without the frame. **Before a write he reads them off the MFD** — the write resets them and the capture starts after |
+| **020** — the knock control's retard | all four, by cylinder; `ecuframe.py --knocks` (by the spark map's row, gear and cylinder), `--minutes` | the largest retard of the pull and of the drive with its cylinder, and the knocks (page 5, the drive's page) | no |
+| **014.3 / 014.4, 015 / 016** — the misfires | 014.4's state and every count by cylinder; `ecuframe.py --minutes`, `changecheck.py`'s `misf_ecu` and `cover014` | the misfires by cylinder, the last minute of idle and the drive | **014 beside 003 on a drive read on the idle**, for the series of `misf014` alone (VCDS's row a second catches some counts, the frame all: `91`, 7 against 9 — two figures, never mixed) |
+| **001.3 / 033.1** the lambda controller, **033.2** the front probe, **036.1** the rear | all three; `ecuframe.py --lambda` (the loop update by update), `changecheck.py` | Lambda, Front, Rear | no |
+| **202** — each cylinder's roughness, **204.1** the crank wheel's band learnt | both | each cylinder's roughness | no |
+| **006.4** — the altitude factor | yes | Altitude | no (006.3, the intake air's temperature, is VCDS's) |
+| **the fault memory** | — (the engine lamp is on the bus, `canlog.py --states`) | — | **always**: before a write, and at the end of every session with VCDS connected; clearing and 098 are his, by hand |
+| **003** — the air mass, the throttle plate, the spark | — (the load `A6` is in the frame; the air in g/s and the spark are not) | — | **every captured drive**: the idle's air, advance and the spark's gain, the pulls' air a stroke, the spark against a map's prediction. Alone in the log it comes about three times as often as in a log of three |
+| **055 / 056** — the idle regulator, the learnt idle air | — | — | **20 s at the end of a warm stop**, on a drive read on the idle; after the intake was off (`plan.md`, Step 3) |
+| **004** (the supply, the intake air), **006.3**, **010**, **026** (the knock sensors' levels), **037**'s verdict, **070**, the basic-setting blocks | — | — | when a test names them |
+
+**What follows for a session** (`plan.md`, *The protocol after every
+change*): a drive read on the pulls logs 003 alone, a drive read on the
+idle 014 003 with 055 for 20 s at the end; the fault memory before and
+after. **On an image without the frame** (the original, Stage Z, any
+recipe without `-tel2`) the old way stands: 014 001 003 through the
+drive, 032 and 055 for 20 s before and after.
+
+**What would take VCDS out of the drive altogether** is 003's and 055's
+cells in the frame (`../proposals.md`, C8); the fault memory stays
+VCDS's whatever the frame carries.
 
 ## The blocks
 

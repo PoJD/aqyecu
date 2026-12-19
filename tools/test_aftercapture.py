@@ -28,6 +28,14 @@ class Parts(unittest.TestCase):
         self.assertEqual(ac.groups("vcds-wot3tel2-end-adaptations-032-055.csv"),
                          ["032", "055"])
 
+    def test_only_a_log_with_a_field_of_the_frame_is_set_against_it(self):
+        """A session on an image with 0x6B0 logs only what the frame lacks
+        (003; the owner, 19/12/2026): `ecuframe.py --vcds` on that log
+        alone finds nothing to compare and exits 1."""
+        logs = ["vcds-x-003.csv", "vcds-x-014-003-020.csv",
+                "vcds-x-end-adaptations-032-055.csv", "vcds-x-004-055.csv"]
+        self.assertEqual(ac.frame_logs(logs), logs[1:3])
+
     def test_the_frame_is_found_only_where_it_is(self):
         self.assertTrue(ac.has_frame(ac.fixture("90")))
         self.assertFalse(ac.has_frame(ac.fixture("88")))

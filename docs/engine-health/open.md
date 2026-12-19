@@ -430,11 +430,14 @@ injectors', H23 the ECU's throttle model against the new throttle body.
 **Next** (`plan.md` Part 1; *the owner*: only confirmed steps, 12/12):
 **the write of `…-wot4-tel2`** (*the owner*, 19/12) — `wot3`'s maps
 with the row at 5,000 rpm on load 130 and 140 back at the original's
-60 / 58, the frame's code kept — **and one captured drive by the
-protocol with full throttle held in 5th through 4,800–5,300 rpm,
-about 90 s of it**, VCDS 014 003 020; predicted there 0.3–0.6 knocks a
-10 s by the frame (`91` 1.03), a miss at 0.9 or over (`plan.md` Part
-2, *`wot4` — why*). **After it, 020 with the pulls once more on the
+60 / 58, the frame's code kept — **and one captured drive with full
+throttle held in 5th through 4,800–5,300 rpm, about 90 s of it, no
+warm stop** (*the owner*, 19/12: only the map at the top moves, and
+from now on the protocol goes by what a change can move — the pulls,
+the 25-minute stop or both); 032 read by him off the display before
+the write, VCDS for the fault memory and 003 alone; predicted there
+0.3–0.6 knocks a 10 s by the frame (`91` 1.03), a miss at 0.9 or over
+(`plan.md` Part 2, *`wot4` — why*). **After it, 020 with the pulls once more on the
 first captured drive at about 20 °C outside or over** — no step is
 added before two such drives: **if it shows more knock, a new image
 then** (*the owner*, 18/12 night). Between sessions the MFD back in — the converter's 3.0 since 19/12 —
@@ -444,7 +447,7 @@ P0301–P0304 said to him at once, the lamp lit or not** (A008.3).
 **Kept for later** (the routine and every test: *The plan, the routine,
 and what is kept for later*, at the end of this file):
 - **`calm1`** (*the owner*, 11/12), no date: a gentle drive under 3,000
-  rpm with no pulls and a 25-minute warm stop, VCDS 014 001 003 and the
+  rpm with no pulls and a 25-minute warm stop, VCDS 014 003 and the
   capture — whether a stop swells without pulls before it (S1, *After
   the pulls and after a calm drive*).
 - **Step 3, repair A — the cleaner soaked in 3's and 4's chambers and
@@ -5558,11 +5561,13 @@ slightly; put back the same day (`refuted.md` D9).
 
 ### Routine — every drive and every session
 
-- **The display after every drive with the MFD in**: each of its three
-  pages photographed into its own album, the summary page above all
-  (*the owner*, 25/11 and 29/11; from the converter's version 3.0 it
-  carries DrvRetard and DrvKnocks too, *the owner*, 18/12); read in
-  every cloud session (`tools/displaylog.py`).
+- **The display after every drive with the MFD in**: its pages
+  photographed into their own album (*the owner*, 25/11 and 29/11),
+  from the converter's version 3.0 the drive's page above all, with
+  the knock's and the lambda's (*the owner*, 18/12 and 19/12); read in
+  every cloud session (`tools/displaylog.py`). **032 comes with it
+  since 19/12** — Adapt1 and Adapt2, the ECU's own cells — after every
+  drive, with no VCDS.
 - **`IdleHealth` and `Misfires` only in the everyday state** (blower 1,
   one seat heater on 2, the lights on; *the owner*, 8/11), at warm stops
   that come anyway (oil 95–100 °C, neutral, no throttle), with the oil
@@ -5579,21 +5584,29 @@ slightly; put back the same day (`refuted.md` D9).
   engine off, into the chat (the one real converter risk); **steady** —
   drive on, the memory read when VCDS is next connected. At any lamp the
   odometer, the tank's needle and the outside temperature into the chat,
-  and 032 read before the code is cleared (8a: no freeze frame).
+  and 032 read before the code is cleared — off the display's page 6,
+  the ignition on (8a: no freeze frame).
 - **Idle as the day brings it**: minutes are fine, hours are not — tens
   of kelvin on the converter at most (S3, *What it costs the
   converter*); hours cost wear and fuel.
-- **With VCDS connected**: **032 for 20 s at every session, read before
-  any code is cleared** (8f; the clear resets it); on a logged drive 001
-  in place of 055, and 014 always; the fault memory read and saved after
-  every session, cleared by the owner by hand, never after a plain
-  drive; **a code in the memory before a logged drive pauses it** until
-  cleared or repaired (*the owner*, 11/11). **032 and 055 at the end of
-  every drive** since 8ae (2/12); a near-stall, a rough run or the amber
+- **What the ECU's frame or the display carries is not asked of VCDS**
+  (*the owner*, 19/12; `vcds.md`, *What VCDS is still needed for*): 032,
+  020, 014's state and the misfires by cylinder, 033, 036, 202 and
+  006.4 come from the capture (0x6B0) and stand on the MFD between
+  captures. **VCDS is for the fault memory, 003 and 055.**
+- **With VCDS connected**: the fault memory read and saved after every
+  session, cleared by the owner by hand, never after a plain drive; **a
+  code in the memory before a logged drive pauses it** until cleared or
+  repaired (*the owner*, 11/11). **032 is read before any code is
+  cleared** (8f; the clear resets it) — off the display's page 6 with
+  the MFD in, from the frame on a capture, **by VCDS (032 and 055 for
+  20 s) only with neither**. A near-stall, a rough run or the amber
   ASR lamp means a terminal not home — engine off, the plug checked, the
   memory read.
-- **A captured drive**, whenever the laptop rides along: VCDS 014 always
-  (020 and 033 on a drive with pulls), 032 and 055 before and after; two
+- **A captured drive**, whenever the laptop rides along: **VCDS 003
+  alone** (the air, the plate and the spark, which the frame lacks),
+  **014 beside it and 055 for 20 s at the end when the drive is read on
+  its warm stop** (`plan.md`, *The protocol after every change*); two
   or three full-throttle pulls once the oil is at 90 °C; no injector cut
   (`tools/cylscan.py` names the cylinders; *Naming the cylinder*); **"konec"** into
   the chat ends it; a stop of about five minutes when Claude asks for

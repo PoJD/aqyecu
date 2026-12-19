@@ -290,9 +290,58 @@ class RealCaptureTest(unittest.TestCase):
         self.assertIn("cover014", cc.CIRCUMSTANCES)
 
     def test_until(self):
-        short = cc.measure(self.path, logs=[], until=600.0)
+        short = cc.measure(self.path, logs=[], until=600.0, date="2026-11-12")
         self.assertIsNone(short.get("idle_min"))     # the stop comes later
         self.assertIsNone(short.get("a032_idle_before"))
+        # no VCDS log to take the day from: the one given
+        self.assertEqual(short["date"], "2026-11-12")
+
+    def test_no_frame_no_figure_of_it(self):
+        self.assertIsNone(self.row.get("misf_ecu"))
+
+
+class FrameTest(unittest.TestCase):
+    """The ECU's own frame 0x6B0 in place of VCDS's logs (`91`: 014 003
+    020 through the drive, 032 055 at its end)."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.path = os.path.join(FIXTURES, "91_wot3tel2b_z1.txt")
+        frames = idledips.canlog.parse_file(cls.path)
+        cls.wcap = cc.weakcontext.Capture(cls.path, frames)
+        cls.got = cc.frame_part(cls.wcap, cls.path, frames)
+
+    def test_032_is_the_captures_first_and_last_frame(self):
+        g = self.got
+        # the end is VCDS's own reading of the session (-4.7 / 5.5, 032 055
+        # at the end); the start no log of `91` has
+        self.assertEqual((g["a032_idle_after"], g["a032_part_after"]), (-4.7, 5.5))
+        self.assertEqual((g["a032_idle_before"], g["a032_part_before"]), (-3.9, 5.5))
+
+    def test_the_warm_idles_figures(self):
+        g = self.got
+        self.assertTrue(-1.0 < g["lambda"] < 1.0)
+        self.assertTrue(0.5 < g["lambda_sd"] < 2.5)
+        self.assertTrue(0.2 < g["front_v"] < 0.6)
+        self.assertTrue(0.4 < g["rear_v"] < 0.8)
+        # 014.4 by VCDS on the same idle: 100 %
+        self.assertGreater(g["cover014"], 99.0)
+
+    def test_the_ecus_own_misfires(self):
+        g = self.got
+        # nine counted through the idle of nine and a half minutes, four
+        # of them on 3 (ecuframe.py --minutes)
+        self.assertTrue(0.7 < g["misf_ecu"] < 1.1)
+        self.assertTrue(40.0 < g["misf_ecu_3"] < 50.0)
+        self.assertIn("misf_ecu", cc.KEYS)
+
+    def test_vcds_first_where_the_series_is_vcdss(self):
+        row = cc.with_frame({"cover014": 100.0, "lambda": None,
+                             "a032_idle_after": 0.0},
+                            {"cover014": 99.8, "lambda": -0.1,
+                             "a032_idle_after": -3.9, "misf_ecu": 0.9})
+        self.assertEqual(row, {"cover014": 100.0, "lambda": -0.1,
+                               "a032_idle_after": -3.9, "misf_ecu": 0.9})
 
 
 class MeterStateTest(unittest.TestCase):

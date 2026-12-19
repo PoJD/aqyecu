@@ -34,9 +34,13 @@ of the cylinders in `open.md`.
 *The owner*, 19/12/2026, after `91`.
 `fuel34b-adv8-swing6-throttle-gate-wot4-tel2`: the image in the ECU
 with two cells of the main spark map moved — the row at 5,000 rpm on
-load 130 and 140, 62 / 60 → 60 / 58. The laptop session, the MFD out.
-1. **In the garage, the engine off, before the black cable goes in**:
-   032 and 055 for 20 s and the fault memory.
+load 130 and 140, 62 / 60 → 60 / 58. The laptop session. **A change
+that can move the pulls and not the idle** (*the owner*, 19/12): the
+pulls, no warm stop (the protocol, below).
+1. **In the garage, the ignition on, the engine off, the MFD still
+   in**: he reads Adapt1 and Adapt2 off the display's page 6 and says
+   them. Then the converter out, and **the fault memory read by VCDS
+   before the black cable goes in**.
 2. **The image built on the laptop** (`m59img.py shaped ORIGINAL OUT
    --recipe fuel34b-adv8-swing6-throttle-gate-wot4-tel2`), its SHA-256
    **`2bd6e13f7ac222273584a9689ba2111c7d27a5f1c0c1b3f1625c945aa4edfc8f`**,
@@ -45,11 +49,11 @@ load 130 and 140, 62 / 60 → 60 / 58. The laptop session, the MFD out.
    the ignition off a minute; he clears the "no communication" codes
    and runs 098 by hand, the ignition off and on.
 3. **The capture started, then the ignition on and the start**, VCDS
-   **014 003 020** throughout. The engine holds its idle for a minute,
+   **003 alone** throughout. The engine holds its idle for a minute,
    the engine lamp out, the ECU's own rows in the minute table: on.
    **It does not start, does not hold its idle or the lamp stays lit:
    switched off, `…-wot3-tel2` written back, nothing else tried.**
-4. **The drive by the protocol** (below) to oil 90 °C; then **full
+4. **The drive** to oil 90 °C; then **full
    throttle held in 5th through 4,800–5,300 rpm, as on `91`, where it
    is safe — two to four holds, about 90 s on that stretch in all,
    40 s at the least**; a pull or two in 3rd or 4th to about 5,500 rpm
@@ -57,18 +61,19 @@ load 130 and 140, 62 / 60 → 60 / 58. The laptop session, the MFD out.
    stretch's seconds from the capture and says when 40 and when 90 are
    in** (`python tools/ecuframe.py CAPTURE --knocks`, its line for
    4,800–5,300 rpm, 5th) — the seconds only.
-5. **The warm stop of at least 25 minutes**, then **"konec"** as ever:
-   032 and 055, the fault memory, VCDS closed, the capture stopped;
-   the raw upload, the fixture filtered with 0x6B0 kept, the logs, one
-   commit, one push.
+5. **No warm stop.** **"konec"** at the last idle before home as
+   ever: the fault memory, VCDS closed, the capture stopped; the raw
+   upload, the fixture filtered with 0x6B0 kept, the log, one commit,
+   one push — step 1's two figures in its message.
 
 ## After it — 020 with the pulls at about 20 °C
 
 `wot4`'s maps stay in the ECU from that write, with the frame's code.
 1. **020 with the pulls once more on the first captured drive at about
    20 °C outside or over** — a few months off — by the protocol
-   (below), VCDS **014 003 020** throughout. **If it shows more knock,
-   a new image then** (*the owner*, 18/12 night).
+   (below) as a drive read on the pulls: the pulls, no warm stop, VCDS
+   **003 alone** throughout (020 is the frame's). **If it shows more
+   knock, a new image then** (*the owner*, 18/12 night).
 
 ## Between the sessions — the image in the ECU
 
@@ -86,15 +91,17 @@ the ignition on and the engine running).
 
 ## Later, no date — `calm1`, a gentle drive and a long stop
 
-The laptop session, the MFD out:
-1. 032 and 055 for 20 s and the fault memory, cold, before the start.
-2. The USBtin capture from before the ignition, **VCDS 014 001 003
+The laptop session — a drive read on the idle alone (the protocol,
+below):
+1. Cold, before the start: Adapt1 and Adapt2 off the MFD's page 6,
+   said by him; then the converter out and the fault memory by VCDS.
+2. The USBtin capture from before the ignition, **VCDS 014 003
    throughout**.
 3. **A gentle drive, never above 3,000 rpm, no pulls**, until the oil
    reads 85 °C.
 4. **A warm stop of at least 25 minutes** in the everyday state, the
    A/C off, the parking brake on, nothing touched.
-5. 032 and 055 for 20 s and the fault memory at the end.
+5. 055 for 20 s and the fault memory at the end.
 
 ## Step 3 — repair A: the cleaner soaked in 3's and 4's chambers and inlet ports, the upper intake off
 
@@ -154,18 +161,32 @@ cleaner's label wins on the product's own limits.
 
 ## The protocol after every change
 
-One captured drive, the laptop session, the MFD out (*the owner*,
-29/11):
-1. 032 and 055 for 20 s and the fault memory, cold, before the start
-   — **before a write, before the black cable goes in**.
-2. The USBtin capture from before the ignition, **VCDS 014 001 003
-   throughout** unless the step names other groups.
-3. A drive of at least 20 minutes to oil 90 °C, with a motorway stretch
-   and **three to five full-throttle pulls in 3rd or 4th** to about
+One captured drive, the laptop session (*the owner*, 29/11). **What it
+holds goes by what the change can move** (*the owner*, 19/12); the
+change's own step says which.
+1. **Before, cold, before the start** — before a write, before the
+   black cable goes in:
+   - **032**: with the MFD in the car he reads Adapt1 and Adapt2 off
+     its page 6, the ignition on, and says them; then the converter
+     out. **Without the MFD**: VCDS 032 and 055 for 20 s, as before —
+     left out when the image sends the ECU's frame and nothing is
+     written that day (the capture's first frames carry 032).
+   - **The fault memory**, by VCDS.
+2. The USBtin capture from before the ignition; **VCDS logs what the
+   ECU's frame lacks** unless the step names other groups: **003
+   alone** on a drive read on the pulls, **014 003** on a drive read
+   on the idle. On an image without the frame: 014 001 003.
+3. A drive of at least 20 minutes to oil 90 °C.
+4. **A change that can move the pulls**: a motorway stretch and
+   **three to five full-throttle pulls in 3rd or 4th** to about
    5,500 rpm, where it is safe.
-4. **A warm stop of at least 25 minutes** in the everyday state, the
-   A/C off, the parking brake on, nothing touched.
-5. 032 and 055 for 20 s and the fault memory at the end.
+5. **A change that can move the idle**: **a warm stop of at least 25
+   minutes** in the everyday state, the A/C off, the parking brake on,
+   nothing touched; **055 for 20 s** at its end.
+6. **A change that can move both, or whose reach is not known — a
+   repair, a part**: both.
+7. The fault memory at the end; on an image without the frame 032 and
+   055 for 20 s before it.
 
 ---
 
@@ -230,9 +251,12 @@ cylinder for eight to twelve seconds. Under what the seat or the bus
 can tell.
 
 **Predicted, before the write** (*reasoned*):
-- **The idle, the fuel and misfire detection untouched**:
-  `changecheck.py check NN --expect d2= d1= cover014= fuel_lh= rpm=
-  advance= air= --before 87-88,91 --record wot4`.
+- **The idle is not read** (*the owner*, 19/12: only the map at the
+  top moves): the two cells stand at 5,000 rpm and load 130–140,
+  where no idle goes, and every other byte but the balance is
+  `…-wot3-tel2`'s. No warm stop and no `--expect`; `changecheck.py
+  check NN --before 87-88,91` is run for what the drive's own stops
+  give, watched only.
 - **The spark** (`ecu/sparkmap.py line`, the code's sum at the `A6` the
   pulls stand at): 003.4 at full throttle with no retard **21.75–22.5°
   at 4,950–5,050 rpm** (23.25–24.0 now: the line crosses the column at
@@ -277,23 +301,28 @@ and 5,600 rpm as `wot3` has them. **These drives read on cool air**
 (1–10 °C outside) — the kindest air for knock (*general*), so clean
 winter drives say nothing of July.
 
-**How it is read**, by the rule of the spark at the top: VCDS 020's
-retard counted as rises by `knockscan.py --cells`, a 10 s of full
-throttle by row — **a row's stretch of 40 s or more over 0.3 a 10 s
-gives a step** (one step over 0.3, two over 0.6), a stretch under 40 s
-is not judged; read by events against the winter's drives — `87`,
-`88`, `91` and `wot4`'s — **and by gear** (`ecuframe.py --knocks`): a
+**How it is read**, by the rule of the spark at the top: 020's retard
+counted as rises, a 10 s of full throttle by the spark map's row —
+**from the ECU's frame** (`ecuframe.py --knocks`: its four retards by
+cylinder at the ECU's own `A6`, a stored value put back not counted),
+and by `knockbus.py --gears`, which reads the drives before the frame
+(`87`, `88`) the same way. **A row's stretch of 40 s or more over 0.3
+a 10 s gives a step** (one step over 0.3, two over 0.6), a stretch
+under 40 s is not judged; read by events against the winter's drives —
+`87`, `88`, `91` and `wot4`'s — **and by gear**: a
 row's stretch held in 5th is set against the same stretch held in
 5th, never against pulls in 3rd and 4th, which under-read the row at
 5,000 rpm about five times (`open.md` S4). **If it shows more knock,
 a new image then** (*the owner*,
 18/12 night). **No step is added anywhere before two captured drives
 in air of 20 °C or over** with no knock in a cell of `A6` 90 and over;
-this is the first of them. Since `90` the ECU's frame carries 020's
-four fields as well, by cylinder (`ecuframe.py --minutes`, agreeing
-with VCDS field by field), and `knockbus.py` reads each pull's retard
-from 0x280 alone; VCDS 020 rides all the same. A drive on 95 RON is
-outside what any of these read.
+this is the first of them. **VCDS 020 is not logged for it** (*the
+owner*, 19/12: what the frame carries is not asked of VCDS): since
+`90` the frame holds 020's four fields by cylinder every 40 ms,
+agreeing with VCDS field by field (`ecuframe.py --vcds`), where VCDS
+gave a row a second; 003 rides alone, for the spark against the map
+and the air a stroke. A drive on 95 RON is outside what any of these
+read.
 
 
 ## The ECU's own frame, 0x6B0 — why it is read
@@ -352,11 +381,12 @@ revs before a stop predict nothing (t −1.3).
 
 **Decided here**: the drive runs **until the oil reads 85 °C** (0x606's
 warm gate, `HIST_WARM_OIL_C100`), however long that takes gently, so
-the stop is a warm stop like the nineteen it is set against. **001 in
-place of 020 or 004**: 001 reads the lambda controller beside 3's weak
-strokes (`open.md` S1, *The lambda controller's swing and the weak
-strokes*); since `90` the ECU's frame reads the loop update by update
-as well. **Read on the image in the ECU**: against the long stops
+the stop is a warm stop like the nineteen it is set against. **014
+003, no 001** (19/12): the lambda controller beside 3's weak strokes
+(`open.md` S1, *The lambda controller's swing and the weak strokes*)
+is the frame's since `90`, update by update (`ecuframe.py --lambda`);
+014 rides for `misf014`'s series (*After a change*, below). **Read on
+the image in the ECU**: against the long stops
 after pulls on the same image (`fuel34b…wot3`, `86`–`88`, `91`), the
 captures before it only beside them.
 
@@ -469,32 +499,78 @@ well** the list-A form of H13 adds `common-@H13` (`open.md` A2). 032,
 **Every change on the car is read by every reading the tools make, not by
 `IdleHealth` alone** (*the owner*, 29/11). `tools/changecheck.py` measures
 the capture after the change — the idle, cylinder 3 and the others, the
-governor on the bus, VCDS at the warm standing idle, 032, the cold start,
-the drive off idle and the pulls, the temperatures; about sixty figures —
+governor on the bus, VCDS and the ECU's own frame at the warm standing
+idle, 032, the cold start, the drive off idle and the pulls, the
+temperatures; about ninety figures —
 into `docs/engine-health/captures.csv`, and sets each against **every
 capture since 24/9** (*the owner's choice*, 29/11) and the captures
 before the last change, in their own drive-to-drive noise.
 `docs/engine-health/captures.svg` draws the twelve that read a change
 best, the changes marked.
 
-**Why the protocol is fixed**: a figure compares only with the same
-figure taken the same way. The 25 minutes because 3's first swell comes
-12–24 minutes into a warm stop (`open.md` S1, *The swell's shape*); the
-pulls because the air a stroke at full throttle and the torque the
-acceleration needs show the meter's two states (H23), with 003 logged
-through them; 014 001 003 for 014's misfires, the lambda controller,
-the air, the advance and the spark's gain together. **One capture
-shows only a change larger than the spread between drives** (the grade
-over minutes 2–10 of a long warm stop has run 45–70 since 12/10 with
-nothing changed); anything smaller wants a second capture or the
-display's days. **The circumstances are figures too** — the stop's
-length, the high revs before it, the oil, the tank, whether 032 began
-at zero — and **the longest stop is read in two fixed phases**,
-minutes 2–10 and 10–25.
+**Why the protocol goes by what the change can move** (*the owner*,
+19/12/2026; from 29/11 until then every change got the pulls and the
+25 minutes both): a figure compares only with the same figure taken
+the same way, so each half stays as it was — and a half the change
+cannot reach only spends the evening on showing that.
+- **The warm stop belongs to a change that can move the idle** —
+  anything the engine uses at 760 rpm on a load of 20–30: the spark
+  and the fuel there (the cylinders' factors, the lambda loop, the
+  adaptations), misfire detection's thresholds, the idle air; and
+  every part of the ignition, the injection, the intake and the valve
+  gear. The 25 minutes because 3's first swell comes 12–24 minutes
+  into a warm stop (`open.md` S1, *The swell's shape*); **the longest
+  stop is read in two fixed phases**, minutes 2–10 and 10–25.
+- **The pulls belong to a change that can move full throttle** — the
+  maps off idle (the spark under load, the enrichment, the throttle
+  model, the cap on the load), the knock control, the air mass meter,
+  the fuel's supply: the air a stroke at full throttle and the torque
+  the acceleration needs show the meter's two states (H23), with 003
+  logged through them, and the knock control's retard rides them. A
+  drive without pulls has no `wot_b7`; the meter's state is then read
+  from the idle's air alone.
+- **Both for a repair or a part**, whose reach nobody knows
+  beforehand, and for a change that reaches both.
+- **Which of them a change gets is written in its step in Part 1 and
+  reasoned here, when it enters the plan.** A write resets the
+  adaptations whatever it changes: that is a circumstance
+  (`adapt_fresh`), not a reason for the stop.
+
+**What VCDS still logs, and why so little** (*the owner*, 19/12): on
+an image that sends the ECU's own frame (`…-tel2`, `90` on) the
+capture itself carries 014.4 and the misfires by cylinder, 020's four
+retards, 033, 036, 032, 202, 204.1 and 006.4, and `changecheck.py`
+reads them from it (`frame_part`).
+- **003 is what the frame lacks**: the air, the plate and the spark —
+  the idle's `air`, `advance`, `throttle` and the spark's gain, the
+  pulls' air a stroke, the spark against a map's prediction. Logged
+  alone it comes about three times as often as in a log of three.
+- **014 beside it on a drive read on the idle, for `misf014` alone**:
+  that figure's series since 24/9 is what a prediction is read
+  against, and the frame's own count (`misf_ecu` — every count, where
+  VCDS's row a second catches some; `91`: 9 against 7) has one warm
+  idle behind it. It leaves the log when `misf_ecu` has drives enough
+  of its own to be read against.
+- **055 is on neither the frame nor the display**: 20 s of it at the
+  end of a warm stop, for the idle regulator and the learnt idle air.
+- **032 is the frame's on a capture** (its first and last frame) **and
+  the display's between** (Adapt1 and Adapt2 on page 6, live — the
+  ignition on is enough — and photographed with every drive). Before
+  a write he reads it off the display, because the write resets it
+  and the capture begins after.
+- **The fault memory is VCDS's alone**, before a write and at the end
+  of every session with VCDS connected.
+
+**One capture shows only a change larger than the spread between
+drives** (the grade over minutes 2–10 of a long warm stop has run
+45–70 since 12/10 with nothing changed); anything smaller wants a
+second capture or the display's days. **The circumstances are figures
+too** — the stop's length, the high revs before it, the oil, the
+tank, whether 032 began at zero.
 
 **Each change is predicted before it is made**, and the verdict is read
 on the prediction (`changecheck.py check NN --expect ... --record
-CHANGE`): with some sixty figures one or two shift by chance on any
+CHANGE`): with some ninety figures two or three shift by chance on any
 drive, so a figure nobody predicted is only watched, and counts when a
 second drive repeats it. *KEY+* and *KEY-* say which way a hypothesis
 moves it, *KEY=* that it should not move, *@H* which hypothesis says
@@ -508,20 +584,26 @@ ranking is.
   it stood: this file at
   [`27bb6c3`](https://github.com/PoJD/aqyecu/blob/27bb6c3/docs/engine-health/plan.md).
 - **`wot4` — the row at 5,000 rpm back at the original's cells**
-  (*`wot4` — why*, above): `changecheck.py check NN --expect d2= d1=
-  cover014= fuel_lh= rpm= advance= air= --before 87-88,91 --record
-  wot4`; the knock by `ecuframe.py --knocks` — in 5th at 4,800–5,300
-  rpm 0.3–0.6 a 10 s over 40 s or more (`91` 1.03), a miss at 0.9 or
-  over.
+  (*`wot4` — why*, above): **the pulls alone, no warm stop** — nothing
+  of the idle predicted or read; the spark by 003.4 (21.75–22.5° at
+  4,950–5,050 rpm), the knock by `ecuframe.py --knocks` — in 5th at
+  4,800–5,300 rpm 0.3–0.6 a 10 s over 40 s or more (`91` 1.03), a
+  miss at 0.9 or over; `changecheck.py check NN --before 87-88,91`
+  beside it, without `--expect`.
 - **Step 3, repair A — the soak of 3's and 4's chambers and inlet
-  ports, and the EPR flush**: `--expect floor_d3+@H13 swells_h-@H1
+  ports, and the EPR flush** (a repair: the pulls and the warm stop
+  both): `--expect floor_d3+@H13 swells_h-@H1
   grade-@H1`, with `common-@H13` if 1 and 2 are soaked too (*Step 3 —
   why*, above).
 
 **Between captures, the display** (*the owner*, 29/11): every drive's
-summary (0x606) is photographed into an album of its own and written into
+summary (the drive's page, 7, from the converter's 3.0; 0x606's before)
+is photographed into an album of its own and written into
 `docs/engine-health/display.csv` by `tools/displaylog.py`; `compare` sets
 the drives before a change against the drives after it. Ten drives a side
 read a move about three times smaller than one capture; the display has
-no phases, no VCDS and no governor, so the capture stays the reading of
-what moved, the display how far it holds.
+no phases, no 003 and no governor, so the capture stays the reading of
+what moved, the display how far it holds. **From 3.0 it carries 032
+after every drive** (Adapt1, Adapt2), the knock control's largest
+retard and its knocks, and the ECU's own misfires by cylinder — what
+took a VCDS session before.

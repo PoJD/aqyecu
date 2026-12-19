@@ -2364,13 +2364,17 @@ proof and are not repeated. A write session is: **the write**,
 NAME --slow` (every write since `ecu8` used `--slow`; `ecu11`'s first try
 without it failed at the wake, nothing erased), its
 progress followed live (`flash_m59.py` passes ecuflash's output and
-its log on as they arrive); no 032 055 and no fault memory before it,
+its log on as they arrive); before it only what `plan.md`'s protocol
+names (since 19/12: Adapt1 and Adapt2 as the owner reads them off the
+MFD, and the fault memory by VCDS, before the black cable goes in),
 **no read-back after** (the write verifies its own checksum; the
 first three read-backs were all equal); the cable out; **the owner,
 by hand**, clears the sporadic "no communication" codes (the cluster,
 sometimes the gateway), runs basic setting 098 and turns the ignition
-off and on; then the captured drive with VCDS 014 001 003, 032 055 at
-its end. No switch (the black cable carries the OBD 13 bridge) and no
+off and on; then the captured drive by `plan.md`'s protocol (on an
+image that sends the ECU's frame VCDS logs 003 alone, with 014 and
+055 only on a drive read on the idle;
+`docs/engine-health/vcds.md`, *What VCDS is still needed for*). No switch (the black cable carries the OBD 13 bridge) and no
 charger.
 
 The steps as the first writes ran them:
