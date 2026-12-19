@@ -22,7 +22,8 @@ markdown table, transposed (one row per quantity, so it fits a phone):
   by its own cylinders (`ecuframe.figures()`): each cylinder's roughness
   (202's unit; 4 to 5 counts a misfire) and behind them whether the crank
   wheel's band 1 is learnt (204.1), the misfires it counted and the
-  load (A6, the maps' axis, as on the converter's idle page), the
+  load (A6, the maps' axis, as on the converter's idle page; in VCDS's
+  per cent too where the second frame 0x6B1 gives the cap), the
   knock control's largest retard and its knocks; the lambda controller,
   both probes, 032's two cells. These need no name from the mark. At a
   standstill the roughness and the misfires stand with the idle's rows.
@@ -72,7 +73,7 @@ LABELS = {
         "never": "not yet", "vcds": "VCDS", "norow": "no row yet",
         "e_rough": "ECU roughness 1 / 2 / 3 / 4", "e_misf": "ECU misfires in the minute 1 / 2 / 3 / 4",
         "e_ret": "ECU retard, largest (knocks) 1 / 2 / 3 / 4", "e_lam": "ECU lambda / front / rear",
-        "e_load": "ECU load (A6)",
+        "e_load": "ECU load",
         "e_032": "ECU 032 idle / part", "e_caught": "ECU frame caught",
         "band1": {True: "band1 learnt", False: "band1 not learnt", None: "band1 ?"},
     },
@@ -95,7 +96,7 @@ LABELS = {
         "never": "zatím ne", "vcds": "VCDS", "norow": "zatím žádný řádek",
         "e_rough": "ECU neklid 1 / 2 / 3 / 4", "e_misf": "ECU misfiry za minutu 1 / 2 / 3 / 4",
         "e_ret": "ECU retard nejvíc (klepnutí) 1 / 2 / 3 / 4", "e_lam": "ECU lambda / přední / zadní",
-        "e_load": "ECU zátěž (A6)",
+        "e_load": "ECU zátěž",
         "e_032": "ECU 032 volnoběh / část. zátěž", "e_caught": "ECU rámec zachycen",
         "band1": {True: "band1 naučen", False: "band1 nenaučen", None: "band1 ?"},
     },
@@ -225,6 +226,17 @@ def read_vcds(csv):
     return values, summary
 
 
+def ecu_load(a6, cap):
+    """The ECU's load: VCDS's per cent, A6 over D = floor(cap / 100)
+    (`loadaxis.py`), with A6 behind it; A6 alone with no cap to divide by
+    (no 0x6B1, or the engine stopped, the cap 0)."""
+    if a6 is None:
+        return "?"
+    if not cap or cap < 100:
+        return f"A6 {a6:.0f}"
+    return f"{min(100.0, 100.0 * a6 / (cap // 100)):.0f} % (A6 {a6:.0f})"
+
+
 def ecu_rows(frames, L, lang, window_s=60.0):
     """The ECU's own figures over the last `window_s` of the capture, from
     0x6B0 (`ecuframe.figures`), as rows; [] when it has no such frame.
@@ -233,7 +245,7 @@ def ecu_rows(frames, L, lang, window_s=60.0):
     import statistics
     if not frames or frames[0].ts_ms is None:
         return []
-    rows_, bursts = ecuframe.read(None, frames)
+    rows_, bursts, second = ecuframe.read_both(None, frames)
     if not rows_:
         return []
     t1 = rows_[-1].t
@@ -258,7 +270,8 @@ def ecu_rows(frames, L, lang, window_s=60.0):
     # by the frame's own counter: 0x280's frames are lost on the way too,
     # and against them the share read 105 % (19/12/2026)
     share = caught["frames"] / (caught["frames"] + caught["lost"])
-    load = f"{f['load']:.0f}" if f["load"] is not None else "?"
+    caps = [r.fields["cap"] for r in second if r.t >= t1 - window_s and r.fields.get("cap")]
+    load = ecu_load(f["load"], statistics.median_low(caps) if caps else None)
     return [(L["e_rough"], rough), (L["e_misf"], misf), (L["e_load"], load),
             (L["e_ret"], ret + " °KW"),
             (L["e_lam"], "%s %% / %s V / %s V" % (med(f["lam"], 2), med(f["front"], 3),

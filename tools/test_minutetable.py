@@ -109,6 +109,15 @@ class TheVcdsLog(unittest.TestCase):
 
 class TheEcusRows(unittest.TestCase):
 
+    def test_the_load_in_vcds_per_cent_where_the_cap_is_known(self):
+        """The owner, 19/12/2026, VCDS showing 20 % where the table said 29:
+        the warm stop's A6 and the second frame's cap."""
+        self.assertEqual(mt.ecu_load(29, 14894), "20 % (A6 29)")
+        self.assertEqual(mt.ecu_load(160, 14894), "100 % (A6 160)")
+        for cap in (None, 0):
+            self.assertEqual(mt.ecu_load(29, cap), "A6 29")
+        self.assertEqual(mt.ecu_load(None, 14894), "?")
+
     def test_the_roughness_says_whether_band_1_is_learnt(self):
         """The owner, at the car, 19/12/2026. The ends of `91`: 204.1 was
         learnt 383 s into it; the frame has it on page 0."""
@@ -127,7 +136,7 @@ class TheEcusRows(unittest.TestCase):
                     self.assertTrue(rows[L["e_rough"]].endswith("(%s)" % L["band1"][learnt]),
                                     rows[L["e_rough"]])
                     # the engine stopped at `91`'s start
-                    self.assertEqual(int(rows[L["e_load"]]) > 0, learnt)
+                    self.assertEqual(rows[L["e_load"]] != "A6 0", learnt)
                     share = float(rows[L["e_caught"]].split()[0])
                     self.assertTrue(0 < share <= 100, share)
 
