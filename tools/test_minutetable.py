@@ -97,13 +97,13 @@ class TheTable(unittest.TestCase):
         for lang in ("en", "cs"):
             names, t = self.rows(DRIVING, lang)
             L = mt.LABELS[lang]
-            for key in ("stop", "slots", "ih"):
+            for key in ("stop", "ih"):
                 self.assertNotIn(L[key].strip("*"), names)
             self.assertIn(L["driving"], t)
 
     def test_the_ecus_roughness_and_misfires_stand_with_the_idle(self):
-        """The owner, 19/12/2026: no row of the misfires counted from the
-        dips; at a standstill the ECU's two rows in its place, the rest of
+        """The owner, 19/12/2026: no row of what the converter dropped with
+        its 3.0, the misfires from the dips and the cylinders' shares; at a standstill the ECU's two rows in its place, the rest of
         the ECU's rows at the end, and while driving all of them there."""
         for lang in ("en", "cs"):
             L = mt.LABELS[lang]
@@ -112,7 +112,8 @@ class TheTable(unittest.TestCase):
             for lw in (STANDING, DRIVING):
                 t = mt.table(lw, "-", None, None, L, lang, 25.0, ecu=ecu)
                 names = [r.split(" | ")[0].strip("| *") for r in t.splitlines()[2:]]
-                self.assertNotIn("MisfAvg", t)
+                for gone in ("MisfAvg", "12.5 %", "12,5 %", "slot"):
+                    self.assertNotIn(gone, t)
                 for k in keys:
                     self.assertEqual(names.count(L[k]), 1)
                 if lw is STANDING:
@@ -123,8 +124,10 @@ class TheTable(unittest.TestCase):
                     self.assertEqual(names[-4:], [L[k] for k in keys])
 
     def test_czech_decimal_commas_and_true_minus_signs(self):
-        _, t = self.rows(STANDING, "cs")
-        self.assertIn("3 −12,5", t)
+        t = mt.table(STANDING, "-", {"maf": "3.40", "spark": "-12.5"}, None,
+                     mt.LABELS["cs"], "cs", 25.0)
+        self.assertIn("−12,5°", t)
+        self.assertIn("3,40 g/s", t)
         self.assertNotIn("-12", t)
 
     def test_no_vcds_row_yet_says_so(self):

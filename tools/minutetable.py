@@ -7,11 +7,11 @@ markdown table, transposed (one row per quantity, so it fits a phone):
 - the stop's length first, with what is left of the warm stop
   (--stop-min, the protocol's 25), only while the car stands;
 - oil, coolant, engine speed, speed (livewatch.py --once);
-- at a standstill IdleHealth, its EWMA and every cylinder's share of the
-  idle with the weakest, as livewatch.py reads it (the converter's 0x605
-  rule since its 2.1); while driving these rows are left out and the
-  table says so. The misfires counted from the dips have no row: the
-  ECU's own count has (below), as on the converter's pages since its 3.0;
+- at a standstill IdleHealth and its EWMA (the display's figure), as
+  livewatch.py reads them; while driving they are left out and the table
+  says so. **The converter's estimates its 3.0 dropped have no row** (the
+  owner, 19/12/2026): the misfires counted from the dips and the
+  cylinders' shares of the idle -- the ECU's own figures have (below);
 - the fuel flow over the last minute from the bus (replay.walk);
 - VCDS's last row: load, air mass, throttle, spark advance, the lambda
   loop and probe, and block 014's total, which flips between its count
@@ -24,13 +24,6 @@ markdown table, transposed (one row per quantity, so it fits a phone):
   knock control's largest retard and its knocks; the lambda controller,
   both probes, 032's two cells. These need no name from the mark. At a
   standstill the roughness and the misfires stand with the idle's rows.
-
-The slots' shares are named by the camshaft's mark, as livewatch.py names them
-(canfuel's idledips.py; on any image, since 18/12/2026). --pairs prints only
-the sums 1+4 and 2+3, when they are wanted; a figure livewatch.py marks as
-unnamed would be printed as pairs whatever the flag says. The pairs survive
-a mistake of 360 degrees in the naming (two slots), not one of 180 degrees,
-which swaps them.
 
     python tools/minutetable.py CAPTURE "C:/.../name 14-33-3 YY-MM-DD.CSV" --lang cs
     python tools/minutetable.py CAPTURE --lang cs      # no VCDS log this session
@@ -65,11 +58,7 @@ LABELS = {
         "driving": "driving (idle rows left out)", "ih": "IdleHealth / EWMA",
         "ih_v": "{v} / {e} (last {s} s of idle)",
         "time": "time", "temps": "coolant / oil", "t014d": "014 total, detection",
-        "slot": "slot {k}", "weakest": "weakest",
-        "weakest_v": "slot {k}{n}, block {b} {s} s ago", "unnamed": " (not named)",
-        "noblock": "no block yet", "slots": "slots",
-        "pairs": "pairs (sum of shares)", "block": "block",
-        "block_v": "{b}, {s} s ago", "fuel": "fuel",
+        "fuel": "fuel",
         "fuel_v": "{lh} l/h over the minute (now {now} l/h), mean {v} km/h",
         "per100": ", {c} l/100 km", "load": "load", "maf": "air mass",
         "throttle": "throttle", "spark": "spark advance",
@@ -89,12 +78,8 @@ LABELS = {
         "coolant": "chladicí kapalina", "rpm": "otáčky", "speed": "rychlost",
         "mode": "režim", "driving": "jízda (řádky volnoběhu vynechány)",
         "ih": "IdleHealth / EWMA", "ih_v": "{v} / {e} (posledních {s} s volnoběhu)",
-        "time": "čas", "temps": "voda / olej", "t014d": "014 celkem, detekce", "slot": "slot {k}", "weakest": "nejslabší",
-        "weakest_v": "slot {k}{n}, blok {b} před {s} s",
-        "unnamed": " (nepojmenovaný)", "noblock": "zatím žádný blok",
-        "slots": "sloty", "fuel": "spotřeba",
-        "pairs": "páry (součet podílů)", "block": "blok",
-        "block_v": "{b}, před {s} s",
+        "time": "čas", "temps": "voda / olej", "t014d": "014 celkem, detekce",
+        "fuel": "spotřeba",
         "fuel_v": "{lh} l/h za minutu (teď {now} l/h), průměr {v} km/h",
         "per100": ", {c} l/100 km", "load": "zátěž", "maf": "MAF",
         "throttle": "škrticí klapka", "spark": "předstih",
@@ -113,9 +98,7 @@ LABELS = {
 LW_RE = re.compile(r"(\d\d:\d\d:\d\d)\s+oil (\S+) C, coolant (\S+) C, (\d+) rpm, "
                    r"(\d+) km/h\s*\|\s*(.*)")
 STOP_RE = re.compile(r"standing ([\d.]+) min: IdleHealth (\d+) \(last (\d+) s idle\), "
-                     r"EWMA (\d+), Misfires (\d+) \(stop (\d+), MisfAvg ([\d.-]+)\)")
-CYL_RE = re.compile(r"cylinders (1:\S+ 2:\S+ 3:\S+ 4:\S+), weakest (\d)( \(not named\))?, "
-                    r"(?:figure|block) (\d+) (\d+) s ago")
+                     r"EWMA (\d+),")
 
 # VCDS column labels (the label file's, Czech) -> the table's row
 #: "hmotn" (003.2, hmotn.nasav.vzduchu), not "vzduchu": with 006 in the
@@ -265,8 +248,7 @@ def ecu_rows(frames, L, lang, window_s=60.0):
             (L["e_caught"], num(lang, f"{100 * share:.0f}") + " %")]
 
 
-def table(lw, fuel, vcds, s014, L, lang, stop_min, pairs=False, ecu=(),
-          logged=True):
+def table(lw, fuel, vcds, s014, L, lang, stop_min, ecu=(), logged=True):
     """At a standstill the idle's rows first, then temperatures, engine
     speed and fuel; while driving temperatures, engine speed, speed and
     fuel. The rest (VCDS, the ECU's own rows but the roughness and the
@@ -298,21 +280,6 @@ def table(lw, fuel, vcds, s014, L, lang, stop_min, pairs=False, ecu=(),
                                 l=num(lang, f"{left:.1f}")) if left > 0 else
                L["done"].format(m=num(lang, st.group(1)), t=f"{stop_min:g}"))
         rows.append((L["stop"], "**%s**" % txt))
-        cy = CYL_RE.search(rest)
-        if cy and (pairs or cy.group(3)):
-            sh = {k: float(v.rstrip("%")) for k, v in (p.split(":") for p in cy.group(1).split())}
-            txt = "  ".join("%s %s" % (k, num(lang, f"{sh[a] + sh[b]:+.1f}").replace("-", "−"))
-                            for k, a, b in (("1+4", "1", "4"), ("2+3", "2", "3")))
-            rows.append((L["pairs"], "%s %%" % txt))
-            rows.append((L["block"], L["block_v"].format(b=cy.group(4), s=cy.group(5))))
-        elif cy:
-            shares = "  ".join("%s %s" % (k, num(lang, val).replace("%", "").replace("-", "−"))
-                               for k, val in (part.split(":") for part in cy.group(1).split()))
-            rows.append((L["slots"], "%s %%" % shares))
-            rows.append((L["weakest"], L["weakest_v"].format(
-                k=cy.group(2), n="", b=cy.group(4), s=cy.group(5))))
-        else:
-            rows.append((L["slots"], L["noblock"]))
         rows.append((L["ih"], L["ih_v"].format(v=st.group(2), e=st.group(4), s=st.group(3))))
         idle = (L["e_rough"], L["e_misf"])
         rows += [row for row in ecu if row[0] in idle]
@@ -349,10 +316,6 @@ def main(argv=None):
                     help="the warm stop's length the stop row counts down to")
     ap.add_argument("--every", type=float, default=60.0, help="seconds between tables")
     ap.add_argument("--once", action="store_true", help="one table and exit")
-    ap.add_argument("--pairs", action="store_true",
-                    help="only the pair sums 1+4 and 2+3, never single cylinders "
-                         "(the cylinders are named by the camshaft's mark; an "
-                         "unnamed figure gets pairs anyway)")
     a = ap.parse_args(argv)
     try:
         sys.stdout.reconfigure(encoding="utf-8")
@@ -377,7 +340,7 @@ def main(argv=None):
             vcds, s014 = read_vcds(a.vcds) if a.vcds else (None, None)
         except Exception:
             vcds, s014 = None, None
-        print(table(lw, fuel, vcds, s014, L, a.lang, a.stop_min, a.pairs, ecu,
+        print(table(lw, fuel, vcds, s014, L, a.lang, a.stop_min, ecu,
                     logged=bool(a.vcds)), flush=True)
         if a.once:
             return 0
