@@ -566,7 +566,12 @@ class Second(unittest.TestCase):
         self.assertEqual(t.scaled2("idle_set", 78), 780)
         self.assertEqual(t.scaled2("rear_term", -3), -30)
         self.assertAlmostEqual(t.scaled2("idle_reg", 0x8000), 0.0)
-        self.assertAlmostEqual(t.scaled2("idle_reg", 0x804A), 0.042)
+        self.assertAlmostEqual(t.scaled2("idle_reg", 0x804A), 0.040)
+        # `94`'s standing against VCDS: no step at zero, about 0.00054 g/s
+        # a count (055.2 -1.22 and -0.85, 055.3 -0.28)
+        self.assertAlmostEqual(t.scaled2("idle_reg", 0x8000 - 2262), -1.221)
+        self.assertAlmostEqual(t.scaled2("idle_reg", 0x8000 - 1575), -0.851)
+        self.assertAlmostEqual(t.scaled2("idle_learnt", 0x8000 - 512), -0.276)
         self.assertLess(t.scaled2("idle_learnt", 0x785E), -1.0)
         self.assertAlmostEqual(t.scaled2("air", 36), 1.421 + 194 / 182)
         self.assertEqual(t.scaled2("faults", 3), 3)

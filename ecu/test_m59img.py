@@ -604,7 +604,7 @@ class Shaped(unittest.TestCase):
             m59img.verify(self.orig, wot2, 0, recipe=kept + "-wot3"))
 
     def test_wot4_puts_the_row_at_5000_rpm_back_and_keeps_the_rest_of_wot3(self):
-        # plan.md, *`wot4` -- why*: wot3 with the row at 5,000 rpm at the
+        # plan.md at 2518fc7, *`wot4` -- why*: wot3 with the row at 5,000 rpm at the
         # original's cells -- its +2 on load 130 and 140 taken out
         d = m59img.SPARK_MAP_DATA
         kept = "fuel34b-adv8-swing6-throttle-gate"

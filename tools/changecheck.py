@@ -331,6 +331,12 @@ LOGS = {
     # 3.5 minutes straight after the pulls); 014 003 020 throughout, 032
     # 055 at the end
     "91": ("wot3tel2b-", "wot3tel2-end-"),
+    # wot4tel3: `...-wot4-tel3` written (wot4's row at 5,000 rpm, the ECU's
+    # second frame 0x6B1); after the cut (`92`, injector 4 off, not read
+    # here) and the clearing over CAN (`93`, the engine stopped), the drive:
+    # 003 from the start to the stop, holds in 5th, then a standing of about
+    # twenty minutes with 055 004 056, 026 037 030 and 070 041 100
+    "94": ("wot4tel3-",),
 }
 #: Captures whose warm stop 014 could not count on: the write had forgotten
 #: the crank wheel's adaptation and the drive before the stop had not

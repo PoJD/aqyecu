@@ -49,10 +49,12 @@ hypotheses below. Every reading of 16–17/12 as it was written that day:
 of 16/12, canfuel's [`ca2afc4:docs/engine-health/open.md`](https://github.com/PoJD/canfuel/blob/ca2afc4/docs/engine-health/open.md);
 of 2–8/12, canfuel's [`d8cbf35:docs/engine-health/open.md`](https://github.com/PoJD/canfuel/blob/d8cbf35/docs/engine-health/open.md).*
 
-**The image in the ECU: `fuel34b-adv8-swing6-throttle-gate-wot3-tel2.bin`**
-(written 19/12 night, `72119708…b460`): **`wot3`'s maps** (written 17/12
-about 16:30–16:40, `69cc4028…8707`) **and the ECU's own frame 0x6B0**
-with the ignition on and the engine running. The maps:
+**The image in the ECU: `fuel34b-adv8-swing6-throttle-gate-wot4-tel3.bin`**
+(written 19/12 evening, `ae64df76…5789`): **`wot4`'s maps** — `wot3`'s
+(written 17/12, `69cc4028…8707`) with the row at 5,000 rpm back at the
+original's cells — **the ECU's own frames 0x6B0 and 0x6B1** with the
+ignition on and the engine running, **and the clearing of the fault
+memory on a frame from the bus**. The maps:
 - **the lambda controller's smaller swing, 6 / 20**, and **the ECU's
   throttle model fitted to the throttle body of 2/10** (`image`, `85`;
   *the owner*, 16/12: the new body stays, the map is brought to it;
@@ -71,7 +73,8 @@ with the ignition on and the engine running. The maps:
   owner's word before its write; `plan.md` Part 2 at 27bb6c3, *The spark at the
   top*); **then `wot3`: the rows at 6,200 and 6,520 rpm capped at 29°
   on load 110–140 and the row at 5,000 rpm two steps back, nothing
-  added**.
+  added; then `wot4`: that row on load 130 and 140 at the original's
+  60 / 58**.
 
 **The owner's aim at the top** (17/12 night): **this car on this petrol
 is the yardstick, not the original map — no knock anywhere, the whole
@@ -95,7 +98,26 @@ code's order the same night**: the top's knock is cylinder 3's, the
 idle's weak cylinder; September's retard cylinder 2's, the strongest;
 H5 is cylinder 2's window on G61; **the ranking's order unchanged**.
 
-**Last done — `…-wot3-tel2` written and read** (`90`, `91`, 19/12
+**Last done — `…-wot4-tel3` written and read** (`92`–`94`, 19/12
+evening; `idle-log.md`): **the knock held in 5th as predicted** —
+4,800–5,300 rpm 65.8 s, one knock, **0.15 a 10 s** (`91` 1.03, the
+prediction 0.3–0.6), three knocks over the drive by the frame, every
+one on cylinder 2 (S4, *The row at 5,000 rpm by gear*); 003.4 at full
+throttle 21.8–22.5° at 5,000 rpm as the map's line said. **The second
+frame came and is VCDS's** field by field but for 003.4 at a standing
+idle, where VCDS reads another cell (`ecu/README.md`, *The second
+frame, read on the car*; 055's three agree once the tool's scale was
+put right); **the fault made on purpose** (injector 4's connector off
+38 s) stood on the page as P1240 0.8 s after the cut, as VCDS read it,
+and **the clearing over CAN cleared it** (three records, then none).
+The idle's seven `--expect`: six as predicted, the advance by 003
+above its range (10.7°) on the 17 s VCDS logged it at the stop —
+watched until a second drive. The warm standing of 21 minutes by the
+mark **1 −0.9, 3 −0.8, 4 +2.3, 2 −0.6 %**, the grade 35 (third
+calmest of 61), the ECU's misfires over it 1 13, 3 11, 4 1, 2 1 (S1,
+S3). **The ranking unchanged.**
+
+**The reading before it — `…-wot3-tel2` written and read** (`90`, `91`, 19/12
 night; no map changed): both starts as on `wot3`, no fault in unit 01
 at twelve reads, the lamp only at the bulb checks — **and the ECU's
 own frame with the engine running, every field of VCDS's it carries
@@ -124,8 +146,8 @@ original's row (`85`), 1.15 on `wot3`'s** (`87`, `88`, `91`), by the
 bus; none in 2nd on any drive. **`wot4` — the row at 5,000 rpm back at
 the original's cells — taken into the plan 19/12** (*the owner*; it
 replaces his word of 18/12, the row as it is until the 20 °C drive):
-built, **not written yet** (`plan.md`, *Next*). **The ranking
-unchanged.**
+**written 19/12 evening with the second frame** (above). **The
+ranking unchanged.**
 
 **The readings before it** — `…-tel` written (`89`, 18/12 late
 night: the frame with the ignition on alone), `wot3b` (`88`: the
@@ -428,28 +450,7 @@ the converter, H18 the stem seals, H22 the ECU's supply below the
 injectors', H23 the ECU's throttle model against the new throttle body.
 
 **Next** (`plan.md` Part 1; *the owner*: only confirmed steps, 12/12):
-**one write, `…-wot4-tel3`** (*the owner*, 19/12) — `wot3`'s maps
-with the row at 5,000 rpm on load 130 and 140 back at the original's
-60 / 58, and the code of **a second frame from the ECU, 0x6B1**, with
-what a recording still asks of VCDS: 003's air, plate and spark, 055,
-004, 026 and the other blocks, the fault memory read (built at the
-desk 19/12, VCDS's fault reading traced and the code run in the
-simulator; `ecu/README.md`, *A second frame, 0x6B1*), and behind it
-the code that clears the fault memory on a frame from the bus —
-**tried at the write's session on a fault made on purpose** (*the
-owner*, 19/12 evening: injector 4's connector off after the first
-start, the record read off the frame and by VCDS, then cleared over
-CAN on his word) — **and one
-captured drive with full throttle held in 5th through 4,800–5,300
-rpm, about 90 s of it, two or three pulls, and a warm standing of a
-quarter of an hour with VCDS's three sets, no 25-minute stop** (*the
-owner*, 19/12: neither moves the idle, and from now on the protocol
-goes by what a change can move — the pulls, the 25-minute stop or
-both); 032 read by him off the display before the write, VCDS for the
-fault memory, 003 through the drive and the sets that hold the new
-frame; predicted there 0.3–0.6 knocks a 10 s by the frame (`91`
-1.03), a miss at 0.9 or over, and every field of 0x6B1 VCDS's own
-cell (`plan.md` Part 2, *`wot4` — why*, *`tel3` — why*). **And 020 with the pulls once more on the
+**020 with the pulls once more on the
 first captured drive at about 20 °C outside or over** — no step is
 added before two such drives: **if it shows more knock, a new image
 then** (*the owner*, 18/12 night). Between sessions the MFD back in — the converter's 3.0 since 19/12 —
@@ -1089,6 +1090,22 @@ stroke's work against the four's mean, warm:
   (S3). **The lambda loop update by update** (*The swing measured*).
   Read on its own; a stop of nine minutes reads none of the figures
   that want 25.
+- **`wot4tel3` read** (`94`, 19/12 evening; `…-wot4-tel3`, the maps'
+  change at full throttle only, the second frame; VCDS 003 into the
+  stop's first 17 s, then 055 004 056, 026 037 030, 070 041 100). **The
+  warm standing, 1,805–3,080 s** (21 minutes after fifteen pulls, oil
+  98 °C; the driver's door 22 s at its start), **named by the mark —
+  held to the ECU's counter in 99 % of its frames: 1 −0.9, 3 −0.8, 4
+  +2.3, 2 −0.6 %**; weak a thousand 1 5.4, 3 4.7, 4 0.9, 2 1.1; **the
+  grade 35, the calmest minute 23 — the third calmest stop and the
+  calmest minute of 61** (`changecheck.py check 94`; a figure nobody
+  predicted, watched until a second drive), 3 on its floor throughout,
+  no swell. Minute by minute 1 led the deficit for the first nine
+  minutes (−5.3 to −1.1 %) and 2 for the last ten (−1.6 to −4.3 %), 3
+  within 3 % of the mean throughout. **The ECU's roughness there**:
+  1 +0.06, 3 +0.12, 4 −0.14, 2 −0.02 — the four within 0.3, closer than
+  on `91`; **the ECU's misfire counts over the stop: 1 13, 3 11, 4 1, 2
+  1** (S3). Read on its own: the change touched no idle cell.
 - **The four against their fuel** (17/12, for *the owner's* question how
   to level the cylinders; every stop a cut names, `78` turned by 360°;
   `captures.csv`'s levels over the longest warm stop). After the loop a
@@ -1872,6 +1889,14 @@ count are 014's reading**, and a drive that never counts is no zero
     `fuel34b`'s mask 1 has lost the factor 3 and 4 keep; nine minutes
     are too few to say 1 now misfires as often as 3. Read on its own,
     not pooled into the frozen 30 days (a fuel image).
+  - **`wot4tel3`** (`94`, 19/12 evening; the wheel forgotten by the
+    write, band 1 learnt at 675 s by the frame): **no 014 logged** (VCDS
+    read 003 and the three sets the second frame carries); **the ECU's
+    own counts over the 21-minute standing 1 13, 3 11, 4 1, 2 1**, 1.2
+    a minute, 42 % of them on 3; over the whole drive 1 13, 3 11, 4 2,
+    2 1. 1 again as often as 3, now over 21 minutes (*reasoned*: on
+    `fuel34b`'s mask 1 has lost the factor 3 and 4 keep, as on `91`).
+    Read on its own, not pooled into the frozen 30 days.
 - **Misfire detection in the code** (17/12; `ecu/README.md`, *Misfire
   detection*). Three things decide whether 014 counts, and none is the
   engine's: **the crank wheel must be learnt** — on the overrun fuel cut
@@ -2346,7 +2371,8 @@ retard — each knock's decay counted several times, *By events* below):
   not say which — **decided by the owner, 18/12 night: the row stays**;
   if the 20 °C drive shows more knock, a new image then (`plan.md`
   Part 2 at 27bb6c3, *`wot3b` read*) — **replaced 19/12, after `91`'s
-  holds in 5th, by `wot4`** (*The row at 5,000 rpm by gear*, below).
+  holds in 5th, by `wot4`**, written that evening and read on `94`:
+  0.15 a 10 s held in 5th (*The row at 5,000 rpm by gear*, below).
   **`…-tel2` read** (`91`, 19/12 night, the same maps; 30 min of 020
   beside 003, twelve pulls by `knockbus.py`, all high; **the knocks by
   the ECU's own frame**, 020's four retards every 40 ms, against 020 in
@@ -2405,8 +2431,9 @@ retard — each knock's decay counted several times, *By events* below):
   | the original's 60 / 58 (`85`) | 94 s, 3: **0.32 a 10 s** | 22 s, 1 | 10 s, 1 |
   | `wot3`'s 62 / 60 (`87`, `88`, `91`) | 113 s, 13: **1.15** | 50 s, 2: 0.40 | 24 s, none |
   | `gate`'s 64 / 62 (`86`) | 8.5 s, 3 | 22 s, 1 | 8 s, none |
+  | the original's again, `wot4` (`94`) | 66 s, 1: **0.15** | 26 s, 1 | 2 s, none |
 
-  In 2nd no knock on any of the five: `88`'s onset and step at
+  In 2nd no knock on any of the six: `88`'s onset and step at
   5,150–5,200 rpm (1,555.7 s) is the value 020 has as put back.
   **Read** (*reasoned*): the knock is the row at 5,000 rpm's own —
   none at 4,300–4,800 rpm in 56 s over `wot3`'s three drives, three
@@ -2431,9 +2458,36 @@ retard — each knock's decay counted several times, *By events* below):
   so the row cannot be made right for 5th alone: what comes out of it
   comes out in every gear.
   **Taken into the plan 19/12** (*the owner*): `wot4`, the row at
-  5,000 rpm back at the original's cells — built, the write and its
-  drive with holds in 5th `plan.md`'s *Next*, its prediction Part 2,
-  *`wot4` — why*.
+  5,000 rpm back at the original's cells, written 19/12 evening with
+  the second frame (`…-wot4-tel3`); its prediction [`plan.md` at
+  2518fc7](https://github.com/PoJD/aqyecu/blob/2518fc7/docs/engine-health/plan.md),
+  *`wot4` — why*: 0.3–0.6 a 10 s in 5th at 4,800–5,300 rpm over 40 s
+  or more, a miss at 0.9.
+  **`wot4` read** (`94`, 19/12 evening, December's night air; fifteen
+  pulls by `knockbus.py`, all high; the frame's knocks, a stored value
+  put back not counted):
+
+  | `94` | 3rd | 4th | 5th |
+  |---|---|---|---|
+  | 3,000–4,300 rpm | 4 s, none | 23 s, none | 1 s |
+  | 4,300–4,800 (the row at 4,600) | 2 s | 18 s, none | 34 s, one (2, at 4,417 rpm, 1.4 s into the hold) |
+  | 4,800–5,300 (5,000) | 2 s | 26 s, none | **66 s, one (2, at 5,065 rpm): 0.15 a 10 s** |
+  | 5,300–5,900 (5,600) | 3 s | 20 s, one (2, at 5,372 rpm) | 25 s, none |
+  | 5,900 and over | — | — | — |
+
+  **As predicted, and under it**: 0.15 against the 0.3–0.6 the doubling
+  gave (`91` 1.03 on `wot3`'s row; the original's row on `85` 0.32 by
+  the bus, which reads `94`'s stretch in 5th as one knock too). Three
+  knocks over the drive, **every one on cylinder 2** (+3.0, +4.5, +3.0
+  °CA), and two of cylinder 2's stored values put back (4,950 rpm in
+  4th, 4,726 at part throttle); none on 1, 3 or 4. 003.4 at full
+  throttle 21.8–22.5° at 4,950–5,050 rpm, 23.3–24.0 at 5,200, 27.0 at
+  5,600 — the map's line. **By the rule** (a row's stretch of 40 s or
+  more over 0.3 a 10 s gives a step) no row is over it on this drive;
+  one drive on 66 s does not tell 0.15 from 0.3 (*reasoned*: a row at
+  0.32 would show one knock or none in 66 s about two times in five).
+  **The row stays** (Part 2's reading: 0.6 or under); the 20 °C drive
+  next.
 - **The row at 5,000 rpm before the fit** (17/12 night;
   `knockscan.py --cells` log by log, 003.4's median by a scratch
   script, not kept): at 4,800–5,300 rpm and full throttle the six
@@ -2654,6 +2708,11 @@ nothing, as before it closed.
 after a lift, **none slow in 3rd and up from 4,000 rpm** (six, the
 longest 0.31 s); two slow in 2nd (2,875 and 2,507 rpm, 0.99 and 1.31
 s); the traction control's request in none. No "teď" from him.
+**`wot4tel3` read** (`94`, 19/12 evening; `tipinscan.py`): fourteen
+reopenings, **one slow in 3rd and up from 4,000 rpm** — 5th at 4,656
+rpm, 0.67 s to 95 %, 6 % of the first second missing, b4 − b1 4.0;
+the rest 0.19 s or under; the traction control's request
+in none. No "teď" from him.
 
 **To catch it**: on a captured drive **"teď" in the chat at once** —
 the capture names the reopening and `tipinscan.py` reads it; on a drive
@@ -5550,17 +5609,11 @@ request*) **and every proposal since, in one list** (18/12):
 
 **The order of work is `plan.md`**, and since 2/12 it holds only
 confirmed steps (*the owner*); **the ECU's own figures on the bus are
-in the ECU since 19/12** (`…-wot3-tel2`, `90`, `91`);
-**next one write, `…-wot4-tel3`** (*the owner*, 19/12: `wot3`'s
-maps — written 17/12 evening, read on `87`, `88` and `91` — with the
-row at 5,000 rpm back at the original's cells, **and `tel3`**, a
-second frame from the ECU with what a recording still asks of VCDS,
-and the fault memory cleared on a frame from the bus,
-built at the desk 19/12, tried there on a fault made on purpose)
-**and its captured drive with full throttle
-held in 5th and a standing with VCDS** (`plan.md` Part 1, *Next*);
-020 with the pulls once more on the first captured drive at
-about 20 °C (*After it*); `calm1`,
+in the ECU since 19/12** (`…-wot3-tel2`, `90`, `91`), **with the
+second frame and the clearing over CAN since that evening**
+(`…-wot4-tel3`, `92`–`94`, the row at 5,000 rpm back at the
+original's cells); **next**, 020 with the pulls once more on the first captured drive at
+about 20 °C (*Next*); `calm1`,
 no date; **Step 3, repair A — the cleaner soaked in 3's and 4's chambers
 and inlet ports, the upper intake off — with a BG EPR oil flush, in the
 spring** (*the owner*, 10/12 evening), read by a captured drive by the

@@ -4204,3 +4204,54 @@ The frame is read by `tools/ecuframe.py` and the whole routine after a
 capture by `tools/aftercapture.py`; the cylinders of a capture with the
 frame are the ECU's own. Read in [`plan.md` at 27bb6c3](https://github.com/PoJD/aqyecu/blob/27bb6c3/docs/engine-health/plan.md), *The ECU's own
 figures on the bus*, *`…-tel2` read*; `open.md` S1, S3, S4.
+
+## 19 December 2026, evening — `…-wot4-tel3` written: the row at 5,000 rpm back, the ECU's second frame, a fault made and cleared over CAN
+
+- **Repairs:** the ECU reflashed by the owner with
+  `fuel34b-adv8-swing6-throttle-gate-wot4-tel3.bin` (SHA-256
+  `ae64df76…5789`, about 20:29, `--slow`, the first try) — `wot4`'s
+  row at 5,000 rpm on load 130 and 140 back at the original's 60 / 58,
+  0x6B0 as before, the second frame 0x6B1 behind it and the clearing
+  of the fault memory on 0x6B8; every adaptation reset by the write;
+  the "no communication" codes cleared and 098 by him. **Injector 4's
+  connector pulled for about 38 s** at the first idle (a fault made on
+  purpose) and put back; **the engine's fault memory cleared over CAN**
+  on his word (`ecuclear.py --confirm`, 20:58:33–20:58:41: three
+  records before, the memory empty after, the count 1).
+- **Tests:** Adapt1 −6.25, Adapt2 +7.81 off the MFD's page 6 before
+  the write; the fault memory not read before it (at his word). The
+  laptop session, the MFD out, three captures (`92` the start and the
+  cut, VCDS 003; `93` the clearing's eight seconds; `94` the drive):
+  the drive with full throttle held in 5th and pulls in 4th, VCDS 003
+  21:01:56–21:31; a warm standing of about twenty minutes from about
+  21:31:30, VCDS 055 004 056, 026 037 030 and 070 041 100, four minutes
+  each; the fault memory of the engine ECU twelve times, none with a
+  code but those after the cut.
+- **Changes after:**
+  - *measured:* **the knock in the holds in 5th as predicted**:
+    4,800–5,300 rpm 65.8 s, one knock, 0.15 a 10 s (`91` 1.03; the
+    prediction 0.3–0.6), three knocks in all on the drive by the frame
+    (four by the bus), every one on cylinder 2; 003.4 at full throttle 21.8–22.5° at 4,950–5,050 rpm,
+    as predicted. **The fault page as VCDS reads it**: P1240 (17648)
+    0.8 s after the connector came off, VCDS's reading the same; P0304
+    and P0300 pending after it; every one of VCDS's ten readings
+    agrees with the page. **0x6B1 came under its own identifier**,
+    83 % of 0x6B0's frames, none twice; of its new fields every one
+    agrees with VCDS but four: **055.2 / 056.3 and 055.3 read short on
+    the tool's scale** (VCDS is the cell times about 0.00054 g/s;
+    055.3 −0.19 against VCDS's −0.28), **003.4 at a standing idle is
+    not VCDS's** (the frame's 12.0° where VCDS dithers 2–13°, median
+    9°), and 003.2 is two counts off in one sample of seven. The idle:
+    six of the seven predicted figures as predicted, the advance by
+    003 above its range on the 17 s VCDS logged it at the stop
+    (10.7°; watched until a second drive). 032 0 / 0 → −3.9 / +4.7 % at the end; the lamp out but
+    for the cut.
+  - *felt:* not reported.
+  - *not known:* the advance through the standing (003 logged for its
+    first 17 s only); the display's pages after the write (the MFD
+    out).
+
+The readings in detail: `open.md` S4, *The row at 5,000 rpm by gear*,
+and `ecu/README.md`, *The second frame, read on the car*; the text of
+the step, its reasons and predictions, in [`plan.md` at 2518fc7](https://github.com/PoJD/aqyecu/blob/2518fc7/docs/engine-health/plan.md).
+

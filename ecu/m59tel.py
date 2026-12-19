@@ -895,11 +895,19 @@ def _gs(w):
 
 
 def _gs_signed(v):
-    """055.2 / 055.3 (0x2E1F4): the cell less 0x8000, times 256 / 2621,
-    then KWP type 0x35 about 0x8000 — g/s."""
-    d = abs(v - 0x8000) * 256 // 2621
-    w = 0x8000 + (d if v >= 0x8000 else -d)
-    return ((w >> 8) - 128) * 1.4222 + (w & 0xFF) * 0.006
+    """055.2 / 055.3 (0x2E1F4): the cell less 0x8000, about 0.00054 g/s
+    a count, as VCDS shows it.
+
+    The handler scales by 256 / 2621 into KWP's signed type 0x35, and
+    this function once decoded that as KWP's two bytes about 0x8000 —
+    which puts a step of +0.114 g/s into every negative value. VCDS
+    shows none: on `94`'s standing (19/12/2026) its 055.2 and 055.3
+    against the frame's cells, 246 samples from -0.81 to -1.23 g/s and
+    a steady -0.28, are the cell times 0.0005398 g/s, 95 % of them to
+    0.01 g/s (`ecu/README.md`, *The second frame, read on the car*).
+    The positive side is taken to be the same line: no VCDS reading of
+    a positive value lies beside the frame yet."""
+    return round((v - 0x8000) * 0.00054, 3)
 
 
 #: 0x6B1's fields in the units VCDS shows (each handler in bank B read

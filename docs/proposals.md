@@ -47,18 +47,13 @@ which reads it** (was E9, with E2, E3 and E4), **is in the car since
 `88`, `91`): the four cylinders within about 3.6 % of a stroke of their
 mean, 014 about one a minute, the grade 40. What makes cylinder 3 short
 is not named — H13, H1, H4, H0 in the ranking's order — and the
-confirmed steps are **one write of `wot4` and `tel3`** (`wot4` was C7
-here, **taken into `plan.md` 19/12**: the row at 5,000 rpm of the
-spark map back at the original's cells, for the knock in the holds in
-5th; **`tel3`** was C8 here, **taken into `plan.md` 19/12**: a second
-frame from the ECU, 0x6B1, with what a recording still asks of VCDS —
-003, 055, 004 and the other blocks, the fault memory read, **each
-record with the ECU's own time of its filing** (was C9, built in the
-same day) **and the fault memory cleared on a frame from the bus**
-(was C10, built into the same image the same day at his word; tried
-once at the write's session, on his word there) — built at the desk,
-not written), the
+confirmed steps are the
 spring's session (`plan.md` Step 3) and a drive at about 20 °C.
+**`wot4` and `tel3`** (were C7 and C8 here, with C9 and C10) **were
+written in one image 19/12 evening** and read on `92`–`94`
+(`engine-health/idle-log.md`): the knock held in 5th as predicted, the
+second frame VCDS's field by field but for the idle's spark (F5), the
+fault memory cleared over CAN.
 
 **Three things hold the work up:**
 
@@ -446,10 +441,11 @@ the steering angle, the injection time, the idle speed target (canfuel's
 read on 18/12.
 
 **A fault filed, said on the drive it happened** (*from C9, 19/12*): a
-fault shows nowhere in the car until the lamp does. Once `tel3` is in
-the ECU, the converter could count the fault page's records (0x6B1,
-page 5) and say on a page that the ECU filed one — one more filter
-entry and the page's decode, with the larger PIC (E1).
+fault shows nowhere in the car until the lamp does. **`tel3` is in the
+ECU since 19/12 evening** (`92`–`94`), and canfuel's 4.0, built and
+not flashed, sends the fault page's count of records as `Faults` on
+0x60B (canfuel's `docs/firmware/frames.md`); what is left here is a
+page that says it, once the converter's 4.0 is in the car.
 
 ### E7. Program memory freed by what no longer watches anything
 
@@ -537,8 +533,11 @@ the desk: `91`'s nine minutes, and every warm stop from now on.
 
 ### F4. The tools off VCDS's logs — after `tel3`
 
-*New 19/12; waits for `tel3`'s session to have held every field of
-0x6B1 to VCDS (`engine-health/plan.md`, *`tel3`*).* What reads a VCDS
+*New 19/12. `tel3`'s session has held every field of 0x6B1 to VCDS
+(`94`, 19/12 evening; `../ecu/README.md`, *The second frame, read on
+the car*): each agrees — 055's after a fix of the tool's scale — but
+003.4 at a standing idle, which VCDS takes from another cell there
+(F5).* What reads a VCDS
 log today would read 0x6B1: the idle's
 air, advance, throttle and spark's gain, the pulls' air a stroke, 055
 and the supply in `changecheck.py` (`frame_part` takes 0x6B0's fields
@@ -552,6 +551,19 @@ session and set a standing log on the capture; without one
 at its first frame beside the capture.
 **And `plan.md`'s protocol without VCDS's logs**: the fault memory
 from the frame at both ends, VCDS plugged in for a change alone.
+
+### F5. 0x6B1 to carry the idle's spark as VCDS shows it
+
+*New 19/12 evening, from `94`.* At a standing idle VCDS's 003.4 is
+`D348`, not the ignition byte `7F` the frame carries: VCDS takes it
+while bit 7 of `8D` is set, the idle's spark stabiliser
+(`../ecu/README.md`, *The second frame, read on the car*: 825 of 1,252
+idle samples differ, 97 % agree from 1,000 rpm). Two cells more on
+page 0 or 4 of 0x6B1 (`D348`, and `8D`'s bit) would give the idle's
+advance and the spark's gain without VCDS — what `changecheck.py`
+still reads from 003 (`advance`, `spark_gain`). Until then a warm
+stop's advance is VCDS's 003. A change of the ECU's code: an image of
+its own, at his word.
 
 ## G. A new board — closed 18/12/2026
 
@@ -622,6 +634,7 @@ in the ECU, `ecu/README.md`.
 ---
 
 ## The reviews behind this list
+
 
 ### The review of 10/12 — cylinder 3 is inside the engine
 

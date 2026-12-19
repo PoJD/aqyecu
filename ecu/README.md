@@ -1162,8 +1162,9 @@ spark map at that load is later.**
   1.0 a 10 s at full throttle by cell (`tools/knockscan.py --cells`;
   *`wot3`* in the same section of the plan).
   **`fuel34b-adv8-swing6-throttle-gate-wot4`** (built 19/12/2026;
-  **taken into the plan the same day by the owner, not written yet**
-  — `docs/engine-health/plan.md`, *Next* and *`wot4` — why*;
+  **taken into the plan the same day by the owner, written the same
+  evening as `…-wot4-tel3`** (`94`: 0.15 knocks a 10 s held in 5th at
+  4,800–5,300 rpm, as predicted) — [`plan.md` at 2518fc7](https://github.com/PoJD/aqyecu/blob/2518fc7/docs/engine-health/plan.md), *`wot4` — why*;
   `WOT4_STEPS`;
   with the frame's code `…-wot4-tel2`, SHA-256 `2bd6e13f…fc8f`, two
   cells apart from `…-wot3-tel2`; **what the plan writes is
@@ -1440,7 +1441,7 @@ frame's code. **Written 19/12 night (`90`, `91`): the frame comes with
 the engine running** (*The fix*, below). **A second frame, 0x6B1, with
 what a recording still asked of VCDS — 003, 004, 055, 026 and other
 blocks, the fault memory read — is built as `…-tel3`** (19/12, at the
-desk; not written: *A second frame, 0x6B1*, below).
+desk; written the same evening: *A second frame, 0x6B1*, below).
 
 ### What the image says
 
@@ -2285,17 +2286,19 @@ and three or four of the frame at each write of its EEPROM.)
   stroke the mark dates, every run of both captures; it turns to the
   next at about 0.8 of it (`tools/ecuframe.py --bus`).
 
-### A second frame, 0x6B1 — `…-tel3`: what a recording still asked of VCDS; built 19/12/2026 at the desk, not written
+### A second frame, 0x6B1 — `…-tel3`: what a recording still asked of VCDS; built 19/12/2026 at the desk, written the same evening (`92`–`94`)
 
 *The owner's* word (19/12: a recording with no VCDS at all, the fault
-memory read among it; `docs/engine-health/plan.md`, *`tel3` — why*, has
+memory read among it; [`docs/engine-health/plan.md` at 2518fc7](https://github.com/PoJD/aqyecu/blob/2518fc7/docs/engine-health/plan.md), *`tel3` — why*, has
 why, what is predicted and the session that holds it to VCDS). **The
 recipes `fuel34b-adv8-swing6-throttle-gate-wot4-tel3` and
 `…-wot3-tel3`: `…-tel2` as it is but for one jump in each of its two
 parts, 797 bytes behind each — and, behind bank 5's, the 208 bytes
 that clear the fault memory on a frame from the bus** (*The fault
-memory cleared over CAN*, below). Run in the simulator; nothing
-written to the car.
+memory cleared over CAN*, below). Run in the simulator; **written
+19/12/2026 evening as `fuel34b-adv8-swing6-throttle-gate-wot4-tel3`**
+(SHA-256 `ae64df76…5789`) and read on the car (*The second frame, read
+on the car*, below).
 
 - **What is changed.** Each part of `…-tel2` ends, once 0x6B0 is asked
   for, in a jump back to the ECU's own code — `0x17A90` before the
@@ -2749,6 +2752,47 @@ written to the car.
   same day, each a place to have misread. A wrong cell costs a field,
   not the engine; an engine that does not run gets `…-tel2` back.
 
+### The second frame, read on the car — `92`–`94`, 19/12/2026 evening
+
+**It came, under its own identifier**: 0x6B1 behind 0x6B0 from the
+ignition on, 79–83 % of 0x6B0's frames in the captures (`94`: 206,507,
+82 % straight behind the 0x6B0 of their burst), none sent twice, its
+counter 0x6B0's; 0x6B0 as before (85.3 % of 0x280's on `94`, 19.18 %
+lost by its counter — the adapter's loss growing with engine speed, as
+on `91`). The ECU's running time stepped as the engine ran (0.8 h at
+the end of `94`'s 51 minutes, from 0.0 after the write).
+
+**The fault page is VCDS's memory** (`ecuframe.py --faults --vcds`):
+with injector 4's connector off (`92`, 211.5–249.7 s) P1240 (17648)
+stood on the page 0.8 s after the cut began, present and pending,
+confirmed 4.3 s later, sporadic once the connector was back; P0304 and
+P0300 pending after VCDS's reading. Each of VCDS's ten readings of the
+session agrees with the page at its time. **The clearing over CAN
+cleared** (`93`): three records, then the memory empty 0.16 s after the
+frame and the count 1; VCDS read none afterwards; 032 0 / 0 before it
+(the write had reset them).
+
+**Field by field against VCDS** (`ecuframe.py --vcds`, `94`'s four
+logs): 003.3, 004.2, 004.4, 026, 030, 037.2, 037.3, 041, 055.4, 056,
+070 and 100.1, 100.4 agree. Four did not, read here:
+- **055.2 / 056.3 and 055.3** read short: this tool decoded the
+  handler's KWP type 0x35 as two bytes about 0x8000, which puts a step
+  of +0.114 g/s into every negative value; VCDS shows none. **VCDS is
+  the cell less 0x8000 times 0.00054 g/s** (246 pairs, −0.81 to −1.23
+  g/s and a steady −0.28, 95 % of them to 0.01 g/s) — the figure the
+  table above gives. `m59tel._gs_signed` is that line since; with it
+  the three agree 99.6–100 %. The positive side is taken to be the
+  same line, not yet seen beside VCDS.
+- **003.4 is not VCDS's at the idle**: the frame carries `7F`; VCDS
+  reads `D348` while bit 7 of `8D` is set (the table above), which is
+  the idle's spark stabiliser at work. At 500–1,000 rpm 825 of 1,252
+  samples differ (VCDS 2–13°, median 9°; the frame 12.0–12.75°); from
+  1,000 rpm 97 % agree. A spark at a standing idle is VCDS's until the
+  frame carries `D348` and that bit (`../docs/proposals.md`).
+- **003.2** agrees in 85 % of the samples, 98 % within 0.3 s, the rest
+  mostly two counts high — the air moves between the two reads; not
+  read further.
+
 ### How the fault memory is cleared — read 19/12/2026
 
 *The owner's* question (19/12: VCDS's clearing empties the memory and
@@ -2792,7 +2836,7 @@ image; what was built of it is the next section.
   only receive.
 - **What a frame can do**: the next section.
 
-### The fault memory cleared over CAN — built into `…-tel3` 19/12/2026 at the desk; not written, never run on the car
+### The fault memory cleared over CAN — built into `…-tel3` 19/12/2026 at the desk; run on the car once, 19/12 evening (`93`): cleared
 
 *The owner's* word (19/12: into this image, before its write — a write
 fewer if it works; if it does not, the car will not say why). **A

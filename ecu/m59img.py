@@ -701,8 +701,8 @@ RECIPES["fuel34b-adv8-swing6-throttle-gate-wot3-tel2"] = dict(
 # `wot4`: the row at 5,000 rpm at the original's cells again (proposed
 # 19/12/2026 at the owner's question after `91` -- cylinder 2's retard
 # about 5,000 rpm, in 4th and 5th above all, "not to nought, a little"
-# -- and taken into the plan by him the same day; plan.md, *`wot4` --
-# why*; open.md S4, *The row at 5,000 rpm by gear*).
+# -- and taken into the plan by him the same day; plan.md at 2518fc7, *`wot4` --
+# why*; read on `94`, 19/12 evening; open.md S4, *The row at 5,000 rpm by gear*).
 # `91` by the ECU's own frame (tools/ecuframe.py --knocks): eleven of the
 # drive's twelve knocks at 4,851-5,380 rpm, A6 138-143 -- nine of them in
 # 87 s of full throttle held in 5th at 4,800-5,300 rpm, 1.0 a 10 s. By
@@ -733,7 +733,7 @@ RECIPES["fuel34b-adv8-swing6-throttle-gate-wot4-tel2"] = dict(
 
 # `...-tel3` (the owner, 19/12/2026: "can a recording do without VCDS
 # altogether", then that the proposal goes into the plan with the desk
-# step first; plan.md, *`tel3` -- why*; ecu/README.md, *A second frame,
+# step first; plan.md at 2518fc7, *`tel3` -- why*; ecu/README.md, *A second frame,
 # 0x6B1*). `...-tel2` as it is but for one jump in each of its two
 # parts: once 0x6B0 is asked for, the part goes on to 797 bytes in the
 # erased flash behind it, which fill and send a second frame, 0x6B1,

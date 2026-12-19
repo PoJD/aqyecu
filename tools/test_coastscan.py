@@ -140,7 +140,7 @@ class AgainstTheFixtures(unittest.TestCase):
     def test_a_log_without_timestamps_is_skipped_rather_than_guessed_at(self):
         self.assertEqual(samples(os.path.join(FIXTURES, "03_drive.txt")), [])
 
-    def test_the_corpus_holds_2640_overrun_fuel_cuts(self):
+    def test_the_corpus_holds_2673_overrun_fuel_cuts(self):
         """Four in 17_drive_property_z1, 72 in the hour of 19, 33 in 24,
         17 and 15 in the two halves of session A, 25 and 26, and 13 and 26
         in the two halves of its second run, 27 and 28, 22 in session B,
@@ -187,12 +187,15 @@ class AgainstTheFixtures(unittest.TestCase):
         start and the two minutes' idle in the garage on the image that
         sends the ECU's own frame, was not driven and has none; 8 and 30
         in wot3tel2's two parts, 90 and 91 (19/12, night), the first drive
-        on the image that sends it with the engine running.
+        on the image that sends it with the engine running; and 33 in
+        wot4tel3's drive, 94 (19/12, evening), the first on
+        fuel34b-adv8-swing6-throttle-gate-wot4-tel3 -- its cut and its
+        clearing, 92 and 93, have none.
 
         Counted per log, so a change to the detector shows where it moved
         rather than only that the total did.
         """
-        self.assertEqual(self.total, 2640)
+        self.assertEqual(self.total, 2673)
         self.assertEqual(self.per_log, {"17_drive_property_z1.txt": 4,
                                         "19_postfix_drive_z1.txt": 72,
                                         "24_mafswap_drive_z1.txt": 33,
@@ -254,7 +257,8 @@ class AgainstTheFixtures(unittest.TestCase):
                                         "87_wot3_z1.txt": 92,
                                         "88_wot3b_z1.txt": 25,
                                         "90_wot3tel2_z1.txt": 8,
-                                        "91_wot3tel2b_z1.txt": 30})
+                                        "91_wot3tel2b_z1.txt": 30,
+                                        "94_wot4tel3_z1.txt": 33})
 
     def test_the_cut_does_not_engage_the_moment_the_pedal_comes_up(self):
         """0.41-16.66 s after a real lift across the corpus, never at once.

@@ -159,6 +159,9 @@ KNOWN_CUTS = {
     # `85`: injector 4 off about 3,879.5-3,923 s, after the warm stop's
     # 25 minutes and the three minutes of 033 alone
     "85_image_z1.txt": ((3882.0, 3920.0), 4),
+    # `92`: injector 4's connector off about 211.5-249.7 s, the first idle
+    # after `...-wot4-tel3`'s write (the fault made on purpose, P1240)
+    "92_wot4tel3cut_z1.txt": ((214.0, 247.0), 4),
 }
 #: A cylinder is out where a slot's mean step over `CUT_SLOT_STROKES` of its
 #: own strokes is below `CUT_STEP_RPM`; that many cycles each side are left

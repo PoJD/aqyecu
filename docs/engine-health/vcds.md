@@ -78,23 +78,27 @@ recipe without `-tel2`) the old way stands: 014 001 003 through the
 drive, 032 and 055 for 20 s before and after.
 
 **What would take VCDS out of the recordings altogether** is in the
-plan since 19/12 (`plan.md`, *`tel3`*; was `../proposals.md` C8): a
+plan since 19/12 and written that evening ([`plan.md` at 2518fc7](https://github.com/PoJD/aqyecu/blob/2518fc7/docs/engine-health/plan.md), *`tel3`*; was `../proposals.md` C8): a
 second frame from the ECU, 0x6B1, with 003's, 055's and 004's cells,
 the other blocks a session has logged, and the fault memory read —
 each record with the ECU's own running time at its first and last
 filing, which VCDS does not show —
 every one of them one cell in the image (`ecu/README.md`, *The cells
 behind VCDS's other blocks, and the fault memory*). Built at the desk
-19/12 as `…-tel3` (*A second frame, 0x6B1*, there), not written;
-until its session has held every field to VCDS, the table above
-stands. Basic settings and adaptation stay VCDS's whatever a frame
+19/12 as `…-tel3` (*A second frame, 0x6B1*, there) and written that
+evening; its session held every field to VCDS (`94`: each agrees, but
+003.4 at a standing idle, where VCDS reads another cell — `ecu/README.md`,
+*The second frame, read on the car*). The table above stands until
+the tools read the frame in VCDS's place (`../proposals.md` F4); a
+warm stop's advance stays VCDS's 003 (F5). Basic settings and adaptation stay VCDS's whatever a frame
 carries. **Clearing the engine's fault memory is built into the same
 image** (19/12, *the owner*: a frame on identifier 0x6B8 with the
 ignition on and the engine stopped runs the ECU's own clearing, 032
 reset with it as by VCDS's; `tools/ecuclear.py`, `ecu/README.md`, *The
-fault memory cleared over CAN*) — **not run on the car yet, and sent
-only on his word each time**; until `plan.md`'s session has shown it
-to work, clearing is VCDS's too. The other units' memories are VCDS's
+fault memory cleared over CAN*) — **run on the car once, 19/12
+evening, and it cleared** (`93`: three records, then none; VCDS read
+none after it), **sent only on his word each time**; VCDS's clearing
+by hand stays as well. The other units' memories are VCDS's
 for good.
 
 ## The blocks
