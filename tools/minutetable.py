@@ -7,10 +7,11 @@ markdown table, transposed (one row per quantity, so it fits a phone):
 - the stop's length first, with what is left of the warm stop
   (--stop-min, the protocol's 25), only while the car stands;
 - oil, coolant, engine speed, speed (livewatch.py --once);
-- at a standstill IdleHealth, its EWMA, Misfires, MisfAvg and every
-  cylinder's share of the idle with the weakest, as livewatch.py reads
-  it (the converter's 0x605 rule since its 2.1); while driving
-  these rows are left out and the table says so;
+- at a standstill IdleHealth, its EWMA and every cylinder's share of the
+  idle with the weakest, as livewatch.py reads it (the converter's 0x605
+  rule since its 2.1); while driving these rows are left out and the
+  table says so. The misfires counted from the dips have no row: the
+  ECU's own count has (below), as on the converter's pages since its 3.0;
 - the fuel flow over the last minute from the bus (replay.walk);
 - VCDS's last row: load, air mass, throttle, spark advance, the lambda
   loop and probe, and block 014's total, which flips between its count
@@ -21,7 +22,8 @@ markdown table, transposed (one row per quantity, so it fits a phone):
   by its own cylinders (`ecuframe.figures()`): each cylinder's roughness
   (202's unit; 4 to 5 counts a misfire), the misfires it counted and the
   knock control's largest retard and its knocks; the lambda controller,
-  both probes, 032's two cells. These need no name from the mark.
+  both probes, 032's two cells. These need no name from the mark. At a
+  standstill the roughness and the misfires stand with the idle's rows.
 
 The slots' shares are named by the camshaft's mark, as livewatch.py names them
 (canfuel's idledips.py; on any image, since 18/12/2026). --pairs prints only
@@ -62,7 +64,6 @@ LABELS = {
         "rpm": "engine speed", "speed": "speed", "mode": "mode",
         "driving": "driving (idle rows left out)", "ih": "IdleHealth / EWMA",
         "ih_v": "{v} / {e} (last {s} s of idle)",
-        "misf": "Misfires minute / stop / MisfAvg", "misf_v": "{m} / {s} / {a}",
         "time": "time", "temps": "coolant / oil", "t014d": "014 total, detection",
         "slot": "slot {k}", "weakest": "weakest",
         "weakest_v": "slot {k}{n}, block {b} {s} s ago", "unnamed": " (not named)",
@@ -88,7 +89,6 @@ LABELS = {
         "coolant": "chladicí kapalina", "rpm": "otáčky", "speed": "rychlost",
         "mode": "režim", "driving": "jízda (řádky volnoběhu vynechány)",
         "ih": "IdleHealth / EWMA", "ih_v": "{v} / {e} (posledních {s} s volnoběhu)",
-        "misf": "Misfires minuta / stání / MisfAvg", "misf_v": "{m} / {s} / {a}",
         "time": "čas", "temps": "voda / olej", "t014d": "014 celkem, detekce", "slot": "slot {k}", "weakest": "nejslabší",
         "weakest_v": "slot {k}{n}, blok {b} před {s} s",
         "unnamed": " (nepojmenovaný)", "noblock": "zatím žádný blok",
@@ -269,7 +269,8 @@ def table(lw, fuel, vcds, s014, L, lang, stop_min, pairs=False, ecu=(),
           logged=True):
     """At a standstill the idle's rows first, then temperatures, engine
     speed and fuel; while driving temperatures, engine speed, speed and
-    fuel. The rest (VCDS) after, the time always on top. `logged` False:
+    fuel. The rest (VCDS, the ECU's own rows but the roughness and the
+    misfires at a standstill) after, the time always on top. `logged` False:
     the session runs no VCDS log, and the table has no row for one."""
     m = LW_RE.match(lw)
     if not m:
@@ -313,7 +314,9 @@ def table(lw, fuel, vcds, s014, L, lang, stop_min, pairs=False, ecu=(),
         else:
             rows.append((L["slots"], L["noblock"]))
         rows.append((L["ih"], L["ih_v"].format(v=st.group(2), e=st.group(4), s=st.group(3))))
-        rows.append((L["misf"], L["misf_v"].format(m=st.group(5), s=st.group(6), a=num(lang, st.group(7)))))
+        idle = (L["e_rough"], L["e_misf"])
+        rows += [row for row in ecu if row[0] in idle]
+        ecu = [row for row in ecu if row[0] not in idle]
         rows += r014()
         rows += [temps, speed_rpm, (L["fuel"], fuel)]
     else:
