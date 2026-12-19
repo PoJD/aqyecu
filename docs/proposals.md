@@ -553,26 +553,6 @@ at its first frame beside the capture.
 **And `plan.md`'s protocol without VCDS's logs**: the fault memory
 from the frame at both ends, VCDS plugged in for a change alone.
 
-### F5. VCDS's own fault texts, from the reader's own installation
-
-*New 19/12 (the owner's question: where VCDS takes a fault's text
-from, and whether the tools could spell a code out).* The tools spell
-out every code this ECU can file in the project's own English
-(`tools/faultwords.py`, 19/12: 99 codes, kept with the tool); VCDS's
-own Czech words stand beside them only for the nine codes it has read
-off this car. **What a laptop session could add**: look in the VCDS
-installation for the file its fault texts are in — read only, nothing
-in the installation changed — and, if it is plain text, have
-`faultwords.py` take VCDS's words for every code from the reader's own
-copy, as `vcdslabels.py` takes the label: an option, else a variable
-of the environment, else the install, and the same tool without one.
-**Never in the repository** (the texts are Ross-Tech's); a copy in a
-private artifact of the owner's for a cloud session. If the file is
-not plain text it is left alone — nothing of VCDS's is broken open —
-and the words kept here stay the tools'. *Not known*: where VCDS keeps
-the texts and in what form. **Two codes it would settle**: P1560 and
-P1660, whose words here no source for this ECU gave.
-
 ## G. A new board — closed 18/12/2026
 
 **No revision B** (*the owner*, 18/12/2026, with the review): the board
@@ -614,6 +594,10 @@ is ever made for another reason**, by what it would give:
   combustion) and the common part, and a steady pattern between the
   cylinders lifts it; but every capture since 24/9 is read on it.
 - **A revision B of the board** — closed 18/12 (*G*).
+- **VCDS's own fault texts, read from its installation** (was F5) —
+  declined by the owner, 19/12: the tools' own English words for the
+  codes (`tools/faultwords.py`, kept with the tool) are enough, and
+  the VCDS installation is not looked into.
 - **014 over CAN from the ECU as it stands** — settled as not possible
   (canfuel's `refuted.md` B13); the ECU's own frame 0x6B0 carries it since 19/12.
 - **0x605 by pair** (`Cyl14`, `Cyl23`, `PairNamed`; 15/12) — superseded by
