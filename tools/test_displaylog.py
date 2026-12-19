@@ -62,6 +62,26 @@ class NotKnownTest(unittest.TestCase):
         self.assertEqual(dl.reading("drv_knocks", 0.0), "0")
         self.assertEqual(dl.reading("drv_retard", 0.0), "0")
         self.assertEqual(dl.reading("drv_misf", None), "")
+
+    def test_version_3_0_s_rows(self):
+        """3.0 as flashed (19/12): WeakBy's "not known" is -0.02, the
+        retard's -0.75, DrvWeakCyl's 0; a real reading stays."""
+        self.assertEqual(dl.reading("weak_by", -0.02), "")
+        self.assertEqual(dl.reading("weak_by", 0.32), "0.32")
+        self.assertEqual(dl.reading("drv_retard", -0.75), "")
+        self.assertEqual(dl.reading("drv_retard", 3.0), "3")
+        self.assertEqual(dl.reading("weak_cyl", 0.0), "")
+        self.assertEqual(dl.reading("weak_cyl", 1.0), "1")
+        self.assertEqual(dl.reading("adapt1", -100.8), "")
+        self.assertEqual(dl.reading("drv_misf_ecu", 1.1), "1.1")
+
+    def test_the_ecu_s_misfires_are_not_the_dips(self):
+        """DrvMisf from 3.0 is compared only with DrvMisf from 3.0."""
+        rows = [{"time": "2026-11-01 10:00", "drv_min": "12", "drv_misf": "7"},
+                {"time": "2026-12-20 10:00", "drv_min": "12", "drv_misf_ecu": "1"}]
+        got = dl.compare(rows, "2026-12-19")
+        self.assertEqual(got["drv_misf"][:4], (7.0, 1, None, 0))
+        self.assertEqual(got["drv_misf_ecu"][:4], (None, 0, 1.0, 1))
         self.assertEqual(set(dl.NOT_KNOWN) | {"time", "drv_min", "note"},
                          set(dl.FIELDS))
 

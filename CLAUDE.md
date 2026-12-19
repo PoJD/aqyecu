@@ -474,16 +474,21 @@ his phone. Check the platform and for a VCDS install; if unclear, ask once.
   S12.
 - **The display's drives, every cloud session, unasked** (*the
   maintainer*, 29/11): he photographs the MFD after each drive into a
-  shared album of its own (three pages; the summary page — DrvHealth,
-  DrvMisf, DrvWeak and the previous drive's, and from the converter's
-  3.0 DrvRetard and DrvKnocks, *the maintainer*, 18/12 — is the one read). Its link
+  shared album of its own. **From the converter's 3.0** (in the car
+  since 19/12/2026, the pages redrawn by him; *the maintainer*, 19/12)
+  **the drive's page (7) is the one read** — DrvHealth, DrvMisf (the
+  ECU's own misfires a minute, written as `--drv-misf-ecu`, never mixed
+  with 2.1's dips), DrvIdleMin, DrvRetard, DrvWeakCyl and DrvWeakBy
+  (`--weak-by`) — with Knocks from page 5 and Adapt1/Adapt2 from page 6;
+  to version 2.1 it was the summary page (DrvHealth, DrvMisf, DrvWeak and
+  the previous drive's). Its link
   is the owner's and **never goes into the repository**; it is in the
   private artifact *New Beetle Photo Album*. `tools/displaylog.py fetch
   LINK --out <scratchpad>` downloads the photographs not yet read; each is
   looked at and its drive written with `add` (a figure that does not read
   is left out, never guessed, and so is "not known" — from the
-  converter's 3.0 a figure under the row's range, −1, −64.5 on the
-  deviations, which `add` drops itself; DrvIdleMin from the live page); `compare`
+  converter's 3.0 a figure under the row's range, −1, −0.02 on WeakBy,
+  −0.75 on the retard, 0 on DrvWeakCyl, which `add` drops itself); `compare`
   beside every `changecheck.py check` after a change, the drives before
   against the drives after.
 - **When Claude drives VCDS, it may only read**: measuring blocks, logging,
@@ -545,7 +550,7 @@ python tools/ecuframe.py FILE... [--minutes | --dump [--page N --from S --to S] 
 python tools/aftercapture.py NN... [--write] [--only STEP...] [--expect ... --before CAPS --record X] [--event-en .. --event-cs ..] [--until S] [--out FILE]   # the whole reading after a captured session, every tool in order, one report (the routine above)
 python tools/tipinscan.py FILE... [--slow]   # every full-throttle reopening after a lift: how long the ECU's torque (0x280 b7) takes to come back, the share of the first second missing, gear, rpm, the traction control's request, b4 - b1 (open.md S12)
 python tools/changecheck.py add FILE [--event-en .. --event-cs .. --until S]; check NN [--expect KEY+@H KEY-@H KEY=@H --record CHANGE]; score; share014; render [--lang cs --out X]   # every capture against every one since 24/9, ~60 figures
-python tools/displaylog.py fetch LINK --out DIR; add --time T --drv-health H --drv-misf M --drv-weak W --drv-min N [--drv-retard R --drv-knocks K --prv-knocks K]; compare [--at DATE]   # the display's drive summaries from his photographs
+python tools/displaylog.py fetch LINK --out DIR; add --time T --drv-health H --drv-min N [--drv-misf-ecu M --weak-by B --weak-cyl C --drv-retard R --drv-knocks K --adapt1 A --adapt2 A]; compare [--at DATE]   # the display's drive summaries from his photographs (to 2.1 --drv-misf, --drv-weak)
 python tools/weakcontext.py --bus FILE...   # 6 s before to 4 s after every weak stroke, 3's and the others', less random moments; --strokes, --coupling, --split CH, --vcds (the logs SESSIONS lists, set and trimmed on the idle), --spark (003's advance against engine speed), --phase (the strokes against the lambda loop's swing), --svg OUT [--lang cs]
 python tools/swingscan.py shape LOG... | dose NN... [--pairs] | phase NN...   # the lambda loop's swing: its shape, weak strokes by its value (scenarios only), 2 and 3 apart by phase, state and load
 python tools/loadaxis.py LOG [--air]   # a VCDS 006 log: the lambda gain maps' load A6 by window, D rebuilt from 006.4 and 006.3; --air: A6 against 003's air a revolution

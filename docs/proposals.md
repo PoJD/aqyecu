@@ -504,20 +504,6 @@ The tools here read the fuel by 0x480's counter and every stroke from
 0x280, which is always caught; *not checked* tool by tool: that none
 reads a rate off 0x480's or 0x288's frames.
 
-### F3. The display's photographs read on version 3.0's pages
-
-*New 19/12.* `tools/displaylog.py` writes the summary page's DrvHealth,
-DrvMisf, DrvWeak, DrvIdleMin and, from 3.0's first cut, DrvRetard,
-DrvKnocks and PrvKnocks. Version 3.0 as flashed (19/12) lays the TRI out
-anew and moves the drive's summary to 0x609 and 0x60A — IdleMin, Health,
-Misf (the ECU's misfires a minute of warm idle), Knocks, WeakBy, 032.1
-and 032.2 at the drive's end (canfuel's `changelog.md`, *3.0*); the owner
-redraws the pages. Proposed: once he has, `displaylog.py add` and
-`compare` brought to the rows the pages then show, and `CLAUDE.md`'s
-*The display's drives* with them; until then a photograph is read only
-where its row is plainly the same figure. *Not checked*: the pages as
-redrawn.
-
 ---
 
 ## G. A new board — closed 18/12/2026

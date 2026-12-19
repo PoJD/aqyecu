@@ -9,24 +9,39 @@ before), and the owner photographs it after each drive into a shared album
 of its own. Ten drives on each side of a change read a move about three
 times smaller than one capture can.
 
-The display's pages (the owner's photographs of 26/11): **summary** --
-DrvHealth, PrvHealth, DrvMisf, PrvMisf, DrvWeak, PrvWeak; **live** --
-IdleHealth, Misfires, Cyl3, CylWeak, OilTemp, DrvIdleMin; **cylinders** --
-Cyl1-4, IdleHealth, CylNamed. The small figures in a tile's corner are the
-display's own minimum and maximum, not read.
+The display's pages to version 2.1 (the owner's photographs of 26/11):
+**summary** -- DrvHealth, PrvHealth, DrvMisf, PrvMisf, DrvWeak, PrvWeak;
+**live** -- IdleHealth, Misfires, Cyl3, CylWeak, OilTemp, DrvIdleMin;
+**cylinders** -- Cyl1-4, IdleHealth, CylNamed.
+
+**From version 3.0** (in the car since 19/12/2026, the pages redrawn by
+the owner the same night; canfuel's docs/firmware/frames.md, 0x609) the
+drive's page (7) holds DrvHealth, DrvMisf, DrvIdleMin, DrvRetard,
+DrvWeakCyl and DrvWeakBy; page 5 Knocks (the drive's); page 6 Adapt1 and
+Adapt2 (032 as the ECU's frame carries it, live). **DrvMisf from 3.0 is
+the ECU's own count** -- misfires a minute of warm idling counting
+seconds -- not the converter's estimate from the dips, which read
+several times 014: it goes to `drv_misf_ecu`, never to `drv_misf`.
+**DrvWeakBy** is the roughest cylinder's roughness (VCDS 202) less the
+four's mean, higher rougher, where `drv_weak` was its stroke share in %:
+it goes to `weak_by`. DrvHealth is the same IdleHealth scale throughout;
+DrvRetard from 3.0 is in degrees of crank (0.75 a step). The small
+figures in a tile's corner are the display's own minimum and maximum,
+not read.
 
 ``fetch URL --out DIR``
     The album's photos not yet in `DATA`, downloaded into DIR (the
     scratchpad, never the repository: the album is the owner's), each
     named by the local time it was taken. **The album's link is not kept in
     the repository**: it is the owner's, like the repairs' album.
-``add --time T --drv-health H --drv-misf M --drv-weak W --drv-min N [...]``
+``add --time T --drv-health H --drv-min N [--drv-misf M --drv-weak W | --drv-misf-ecu M --weak-by B] [...]``
     One drive's row into `DATA`, read off the photographs by the session;
     a figure that does not read is left out, never guessed, and so is one
     the display shows as "not known" (`NOT_KNOWN`: -1, -64.5 on the
     deviations, from the converter's 3.0). Replaces a row
     of the same time. From the converter's 3.0 also `--drv-retard`,
-    `--drv-knocks`, `--prv-knocks` (the knock control through the pulls).
+    `--drv-knocks`, `--prv-knocks` (the knock control through the pulls),
+    `--drv-misf-ecu`, `--weak-by`, `--adapt1`, `--adapt2`.
 ``compare [--at YYYY-MM-DD[THH:MM]]``
     Drives before the moment against drives after it (by default the last
     change of docs/engine-health/captures.csv): the median of each figure,
@@ -37,6 +52,7 @@ display's own minimum and maximum, not read.
 
     python displaylog.py fetch "$ALBUM" --out SCRATCH
     python displaylog.py add --time "2026-11-26 06:05" --drv-health 53 --drv-misf 3.1 --drv-weak -7.0 --drv-min 25.5 --weak-cyl 3
+    python displaylog.py add --time "2026-12-19 03:53" --drv-health 40 --drv-misf-ecu 1.1 --weak-by 0.32 --weak-cyl 1 --drv-min 12 --drv-retard 3.0 --drv-knocks 4
     python displaylog.py compare
 """
 from __future__ import annotations
@@ -57,23 +73,31 @@ DATA = os.path.join(HERE, "..", "docs", "engine-health", "display.csv")
 CAPTURES = os.path.join(HERE, "..", "docs", "engine-health", "captures.csv")
 FIELDS = ("time", "drv_min", "drv_health", "drv_misf", "drv_weak", "weak_cyl",
           "prv_health", "prv_misf", "prv_weak", "drv_retard", "drv_knocks",
-          "prv_knocks", "note")
-#: From the converter's version 3.0 (18/12/2026) the summary page also
-#: shows DrvRetard (the drive's largest knock retard through a pull, in
-#: bits), DrvKnocks and PrvKnocks: written as read, never compared here --
-#: they follow how hard he drove.
+          "prv_knocks", "drv_misf_ecu", "weak_by", "adapt1", "adapt2", "note")
+#: From the converter's version 3.0 (19/12/2026) DrvRetard (the drive's
+#: largest knock retard, degrees of crank) and Knocks: written as read,
+#: never compared here -- they follow how hard he drove. Adapt1 and
+#: Adapt2 (032.1, 032.2 at the photograph) likewise.
 #: "Not known" on the display, from the converter's version 3.0: a figure
 #: under the row's range (canfuel's docs/firmware/frames.md, *Not known on
-#: 0x604 to 0x607*) -- -1 on every row here but the deviations, -64.5 on
-#: those. Such a figure is not a reading: `add` leaves it out. (Before 3.0
-#: it was 255, 25.5 and +63.5; no photograph before 3.0 holds one.)
-NOT_KNOWN = {"drv_health": -1.0, "drv_misf": -1.0, "drv_weak": -64.5,
-             "weak_cyl": -1.0, "prv_health": -1.0, "prv_misf": -1.0,
-             "prv_weak": -64.5, "drv_retard": -1.0, "drv_knocks": -1.0,
-             "prv_knocks": -1.0}
+#: 0x604 to 0x60A*) -- -1 on the counts and grades, -1.0 on the misfires a
+#: minute, -0.02 on WeakBy, -0.75 on the retard, -100.8 on the
+#: adaptations; DrvWeakCyl reads 0 when not known (0x609's flags); -64.5
+#: was the deviations' of 3.0's first cut, never flashed. Such a figure is
+#: not a reading: `add` leaves it out. (Before 3.0 it was 255, 25.5 and
+#: +63.5; no photograph before 3.0 holds one.)
+NOT_KNOWN = {"drv_health": (-1.0,), "drv_misf": (-1.0,), "drv_weak": (-64.5,),
+             "weak_cyl": (-1.0, 0.0), "prv_health": (-1.0,), "prv_misf": (-1.0,),
+             "prv_weak": (-64.5,), "drv_retard": (-0.75, -1.0),
+             "drv_knocks": (-1.0,), "prv_knocks": (-1.0,),
+             "drv_misf_ecu": (-1.0,), "weak_by": (-0.02,),
+             "adapt1": (-100.8,), "adapt2": (-100.8,)}
 #: The figures compared: (key, label, better: -1 lower, +1 higher).
-FIGURES = (("drv_health", "DrvHealth", -1), ("drv_misf", "DrvMisf", -1),
-           ("drv_weak", "DrvWeak, the weakest cylinder %", 1))
+FIGURES = (("drv_health", "DrvHealth", -1),
+           ("drv_misf", "DrvMisf to 2.1, the dips", -1),
+           ("drv_misf_ecu", "DrvMisf from 3.0, the ECU's", -1),
+           ("drv_weak", "DrvWeak to 2.1, the weakest %", 1),
+           ("weak_by", "DrvWeakBy from 3.0, roughness", -1))
 #: A drive is compared only with this much warm idle in it.
 MIN_IDLE_MIN = 5.0
 #: A shift of this many of the noise is a move (as changecheck.Z_MOVED).
@@ -184,7 +208,7 @@ def compare(rows, at):
 def reading(key, value):
     """A figure as `add` writes it: empty where none was read, or where the
     display said "not known" (`NOT_KNOWN`)."""
-    if value is None or NOT_KNOWN.get(key) == value:
+    if value is None or value in NOT_KNOWN.get(key, ()):
         return ""
     return f"{value:g}"
 
@@ -237,7 +261,7 @@ def main(argv=None):
         moved = ""
         if z is not None and abs(z) >= Z_MOVED:
             moved = " moved, " + ("better" if (z > 0) == (better > 0) else "worse")
-        print(f"  {label:34} before {fmt(bm):>6} ({bn})  after {fmt(am):>6} ({an})"
+        print(f"  {label:36} before {fmt(bm):>6} ({bn})  after {fmt(am):>6} ({an})"
               f"  shift {zs}{moved}")
     return 0
 

@@ -149,7 +149,13 @@ roughness by its own cylinders, the knock retard by cylinder, lambda
 and the adaptations in place of the converter's own estimates
 (canfuel's
 [`changelog.md`](https://github.com/PoJD/canfuel/blob/main/docs/firmware/changelog.md)).
-No drive on it is read yet.
+**Its first drive** (19/12, 03:16–03:53, from cold, the pages redrawn
+by *the owner*; `display.csv`): DrvHealth 40, the ECU's misfires 1.1 a
+minute of warm idle, DrvIdleMin 12, the roughest cylinder 1 by 0.32,
+the largest retard 3.0 °CA on cylinder 2 and 4 knocks, 032 −5.47 /
++7.81; RxLost and the `UNHEALTHY` latch 0 throughout, JP2 refitted. The
+ECU's misfires and its roughness are not comparable with 2.1's DrvMisf
+and DrvWeak, so `displaylog.py` keeps them apart.
 
 **Closed**, in `refuted.md` §D: **S12's older form, the drive's
 unevenness** (17/12 evening, at his word: the hopping and the wandering
@@ -389,7 +395,8 @@ the load, 16/12)**; H4's form, the coil 2 and 3 share, set aside 17/12
   2,400 rpm in neutral; **S28** oil leaking at the oil cooler's line;
   **S17** a resonance and a metal knock on the exhaust; **S29** the
   rear probe swinging with the front at a warm idle (the exhaust's, not
-  the idle's).
+  the idle's) — **since the smaller swing (17/12) steady for the first
+  minutes of a hot stop**, then slower than the front (19/12, S29).
 - **S26** the squeal from the engine bay, **reopened 11/12** — the
   belt, the alternator and the pump renewed 8/12; very rare (once in
   about four hours' driving), not pursued until it comes more often
@@ -2422,6 +2429,19 @@ two cylinders the crank wheel reads alike — from 1,600 rpm up, at every
 load from part to full, on every drive since 24/9; at part load too,
 where 020 reads no retard. At idle 1 less 4 about +3 to +5 % since the
 VW leads (+10 before; S1, *The long view of 1 and 4*).
+**The ECU's own roughness says the same** (*owner*, 19/12: on the
+converter's 3.0 "4 is the weakest in Rough at part throttle"; *measured*
+on the frame 0x6B0, `ecuframe.evaluations()` by engine speed and `A6`):
+202's mean by cylinder, higher rougher, on `91` — at a standing idle 1
++0.11, 2 −0.60, 3 +0.21, 4 +0.20; at 1,000–2,000 rpm under load 60 1
++0.38, 2 −0.72, 3 −0.29, **4 +0.52**; at 2,000–3,000 rpm 1 +0.37, 2
+−0.87, 3 −0.42, **4 +0.89**, and at load 60–100 **4 +1.17**; at load 100
+and over 1 −1.97, 2 −1.28, 3 +1.39, 4 +1.66. `90` the same at part load
+(4 +0.90 to +1.50, 2 −1.1 to −1.5). The ECU reads its segments through
+its own learnt wheel adaptation, so this is a second instrument, not
+the same arithmetic as `drivescan.py`'s; it names 4 the roughest off
+idle and 2 the calmest, as the bus has had it since 24/9. *Not a new
+symptom* (the cloud's view, put to the owner 19/12).
 
 **Why 4, and why the other way round from 3** (*reasoned*; the real
 cylinder 4, from the bus): **it is not the other way round** — 4 is a
@@ -2786,6 +2806,30 @@ highest-lying of the six warm-idle logs of 036 on file (medians
 0.14–0.59 V, at most 13 % over 0.63 V). 037.3, the rear loop's
 integrator, **0.0 throughout**. What it says of the rear trim:
 `refuted.md` C39 (the richer bias, dropped 18/12 night).
+**19/12: steady for the first minutes of a hot stop** (*owner*, on the
+converter's 3.0: the rear holds 0.63–0.65 V "as it should" and then
+swings, much slower than the front; a video at 03:41 in the display's
+album, the rear 0.16–0.69 V changing every few seconds, the front every
+second). **Measured** (`91`, the frame 0x6B0 every 40 ms, the
+nine-minute warm stop straight after twelve pulls): **minutes 1–7 the
+rear 0.52–0.70 V, median 0.61–0.67, not one crossing of 0.45 V**, the
+front crossing it 98–238 times a minute; **from minute 8 it swings**,
+16–38 crossings a minute — taken every 0.9 s as VCDS does, 8–9 jumps of
+over 0.3 V a minute. Before: the logs of 036 at warm stops of
+12–15/11 (the earlier rear probes) 7–26 such jumps a minute from their
+first minute, `56` (1/12, this probe) from the third minute, `88`
+(18/12, 37 minutes into the stop, already on the smaller swing) 28–37.
+**Why** (*reasoned*, one stop): the lambda controller's smaller swing
+(6 / 20, since `image`, `85`, 17/12) sends less oxygen past the
+converter in each half cycle, so a hot store takes all of it and the
+rear sits at a working converter's 0.6–0.7 V; as the converter cools at
+idle's small flow its store shrinks (*general*) and the rear follows
+only what several half cycles add up to — slower than the front. It
+bears on S29's first cause (the store too small at idle) and not on air
+drawn in ahead of the converter, which would not wait seven minutes.
+**What would settle it**: a second long hot stop with the frame, and a
+stop after a gentle drive (`calm1`), where the converter starts
+cooler.
 
 ### S30. The driveline's play — a jerk at a crawl and on moving off
 
