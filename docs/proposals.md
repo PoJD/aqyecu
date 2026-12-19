@@ -348,25 +348,112 @@ into `plan.md` Part 2 if he takes it: the air over the model 0.95–1.0 at
 
 ---
 
-### C8. 003's and 055's cells in the frame — VCDS out of the drive
+### C8. A second frame, 0x6B1 — a recording with no VCDS at all
 
-*New 19/12, from the owner's request to go through what VCDS is still
-needed for* ([`vcds.md`](engine-health/vcds.md), *What VCDS is still
-needed for*). With the frame and the converter's 3.0 a captured drive
-asks VCDS for three things: the fault memory, **003** (the air in g/s,
-the throttle plate, the spark as fired) and, after a warm stop, **055**
-(the idle regulator, the learnt idle air). Two more pages of the frame
-with those five cells would leave VCDS the fault memory alone, and
-every drive on the display could carry the spark and the air.
-**What it takes** (*reasoned*): the cells behind 003 and 055 found in
-the ECU's group table as 032's and 020's were (`ecu/m96dis.py`; the
-spark as fired is the main map's sum less the retard, `ecu/README.md`,
-*What 003.4 is, by the code*); a recipe on top of `-tel2` — the frame's
-code moves, so a write with its check that the engine runs;
-`ecu/m59tel.py`'s layout, `ecuframe.py`, `changecheck.py`'s
-`frame_part`. **What it costs**: six pages in place of four bring each
-field every 60 ms, not 40; the converter shows them only with program
-memory it does not have (E1).
+*New 19/12, the owner's question*: can the ECU itself carry everything
+a recording has asked VCDS for — the fault memory read among it — so
+that VCDS and the OBD socket are for changes alone (clearing, basic
+settings, adaptation, the write)? **Read at the desk the same day: by
+the image's code, yes** — every field is one cell, and the fault
+memory a list in RAM (`ecu/README.md`, *The cells behind VCDS's other
+blocks, and the fault memory*). A design, not built.
+
+**What recordings have asked of VCDS** (the logs in
+`test/fixtures/vcds/`, by group): 014 in 172, 055 in 144, 003 in 135,
+032 in 122, 001 in 81, 033 in 57, 020 in 32, 036 in 25, 006 in 16, 004
+in 14, 204 in 11, 056 and 026 in 6, 203, 202, 070 and 002 in 5, 060
+and 041 in 4, 098 and 030 in 3, 022 / 023 in 2, 037 in 1 — and the
+fault memory at every session. **0x6B0 carries** 014.4 and the counts
+by cylinder, 020, 032, 033, 036.1, 202, 204.1, 006.4 and `A6`; the
+ECU's own frames the engine speed, the coolant and the injection time.
+**What is missing**: 003 (the air, the plate, the spark), 055 / 056
+(the idle regulator, the learnt idle air, its states), 004 (the
+supply, the intake air), the load field's D, 014.3's own sum, 026,
+037.3, 030, 070, 041, 100 — and the fault memory.
+
+**The design.** 0x6B0 is not touched: the converter's 3.0 reads it and
+drops every other identifier in hardware (canfuel's `hal_can.c`), and
+`…-tel2`'s code stays byte for byte. **A second frame, 0x6B1, from
+message object 11**, filled and sent by the same two patches straight
+after 0x6B0 — before the start in bank 5 (1,386 bytes of erased flash
+left there), with the engine running in bank 6 (about 1,018 left);
+b0 the ECU's burst counter again, its low three bits the page:
+
+| page | every | b1 to b7 |
+|---|---|---|
+| 0 and 4 | 40 ms | the air `4E` (003.2), two bytes · the meter's own load before the cap `CD70`, two · the plate `B9` (003.3) · the spark `7F` (003.4) · the common angle `7E` |
+| 1 | 80 ms | the cap `CA92`, two bytes (the load field's D) · the supply `9C` (004.2) · the intake air `9A` (004.4, 006.3) · `5D` (056.2) · the idle's states (`C5`, `C4`; 055.4) · spare |
+| 2 | 80 ms | the idle regulator `CEA8`, two bytes (055.2) · the learnt idle air `C4CE`, two (055.3) · 014.3's sum `CC18`, two · the rear loop's term `C86D` (037.3) |
+| 3 | 80 ms | the knock sensors' four levels `CDB4`… (026) · the lambda loops' states `C804`, `C873` (030) · spare |
+| 5 | 80 ms | **one record of the fault memory**: how many are stored · which one this is · its P-code, two bytes · its status · two of its counters |
+| 6 | 80 ms | the tank's venting (070: `D3A5`, `D224`, `CD24`, `C126`) · the probes' heaters (041) · readiness (100: `C51D`, `C128`) |
+| 7 | 80 ms | free — a segment time from the ring at `CAAA` (A1), or whatever a test wants next |
+
+**The fault memory, read only.** The patch walks the ECU's list, one
+record a frame, and looks the P-code up in the ECU's own table (it
+stands under `0xC000`, readable from any bank) — so the frame carries
+the code as VCDS words it and no table of VW's goes into a tool. The
+whole list, 30 records at most, comes round in 2.4 s. The frame cannot
+clear anything; the patch writes no cell of the ECU's, only the CAN
+controller's message objects the ECU leaves free.
+
+**What it gives beyond VCDS**: the meter's own load beside the cap
+(`open.md` H23: 003's air is the load *after* the cap — a log cannot
+say how much air the cap took away, the frame would); the spark and
+the air 25 times a second through a pull where 003 alone gives three
+or four; 055 through every stop, not 20 s at its end; the fault
+memory's time — a code appears in a frame, so the capture dates it.
+
+**What it costs, and what could stop it** (*reasoned* unless marked):
+- **Time in the pass**: the second frame's code runs where the
+  first's does, about as long again (some sixty instructions; counted
+  in `m59tel.py`'s simulator before any write). The first has run
+  since 19/12, its page 0 showing where in the pass; at 5,000–6,000
+  rpm a pass already runs over its 10 ms by the ECU's own work
+  (*measured*, `ecu/README.md`).
+- **The bus**: 100 frames a second more, at the lowest priority of
+  all — about 2.5 % of its time, delaying nobody.
+- **The adapter**: of two frames back to back the USBtin catches the
+  second about four times in five (*measured*: 0x288 behind 0x280,
+  84 %), fewer at high engine speed, where it catches 40–67 % of
+  0x6B0 today. The slow pages do not mind; the fast page comes twice a
+  round for that. The converter would lose none, and does not listen.
+- **Flash and checksum**: about 600 bytes a patch, in erased flash
+  that is there; balanced like any recipe.
+- ***Not read yet***: the service that answers VCDS's fault reading —
+  which records it shows, how the status byte becomes "sporadic";
+  whether a fault is filed from an interrupt (a record caught half
+  written is one odd frame: the reader takes a record two rounds agree
+  on); which cylinder a sample of `7F` is (the ECU's counter is in
+  0x6B0's page 0, one frame before).
+- **A write**, with its check that the engine runs (`…-tel2` back if
+  it does not), and the adaptations reset by it as by every write.
+
+**How it would be proved** — one captured session, VCDS's last as a
+logger: each new field held to VCDS with `ecuframe.py --vcds`, as
+0x6B0's were on `90` and `91` — 003; 055 and 004; 026, 037 and 030;
+070 and 041. The fault page: an empty memory against VCDS's "no
+fault" at once; a stored code waits for the next real one, or — at
+his word — a sensor's plug off for a few seconds with the ignition on,
+read both ways and cleared by him.
+
+**What VCDS keeps for good**: every write — clearing the memory, 098
+and the other basic settings, the idle's adaptation, coding, output
+tests — the other units' memories (the "no communication" codes after
+a write are the cluster's and the gateway's), and the ECU's own write
+through the black cable. The OBD socket is then plugged for a change,
+never for a reading.
+
+**For the display** (*the owner*: not needed, the converter is at its
+ceiling; the air might be nice to see): the air and the plate are
+0x6B1's page 0 — one more filter entry and a page's decode, with the
+larger PIC (E1).
+
+**The steps, were it taken**: at the desk — the fault service traced,
+the layout in `ecu/m59tel.py`, the recipe (`…-tel3`) built and run in
+the simulator, `ecuframe.py` reading 0x6B1; the write and the session
+that holds it to VCDS; then the tools moved off VCDS's logs (F4) and
+`plan.md`'s protocol without them.
 
 ## D. A record of every drive
 
@@ -540,6 +627,19 @@ the loop update by update). Read from the frame there, 001 is out of
 an idle drive's log for good (`plan.md`'s `calm1` logs 014 003 since
 19/12) and the weak strokes get the loop's phase fifty times finer. At
 the desk: `91`'s nine minutes, and every warm stop from now on.
+
+### F4. The tools off VCDS's logs — with C8
+
+*New 19/12.* What reads a VCDS log today would read 0x6B1: the idle's
+air, advance, throttle and spark's gain, the pulls' air a stroke, 055
+and the supply in `changecheck.py` (`frame_part` takes 0x6B0's fields
+since 19/12); `weakcontext.py --vcds` and `--spark`, `altfactor.py`,
+`loadaxis.py`, `knockscan.py --cells`' spark column, the minute table;
+`ecuframe.py` a report of the fault memory, with the second it changed
+in. The capture's filter gains `6B1`. **And the session's clock**: a
+VCDS log's header dated the session and set a standing log on the
+capture; without one `usbtin_capture.py` (canfuel's) would note the
+laptop's date and time at its first frame beside the capture.
 
 ## G. A new board — closed 18/12/2026
 

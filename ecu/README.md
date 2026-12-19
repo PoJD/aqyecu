@@ -1873,6 +1873,54 @@ ORIGINAL` prints the listing above and runs every check below again):
   and at part load: from 0x1A0's count. In the pulls less, by an amount
   the first capture gives.
 
+### The cells behind VCDS's other blocks, and the fault memory — read 19/12/2026
+
+*At the owner's word* (19/12: can a recording do without VCDS
+altogether — `docs/proposals.md`, C8). Every field of a group is a
+selector (the table at `0x81B6`), every selector a handler in bank B
+that loads one cell and scales it. Read with `m96dis.py` for the groups
+a session has logged and 0x6B0 does not carry:
+
+| VCDS | selector, handler | the cell | |
+|---|---|---|---|
+| 003.2, 002.4 — the air | `05`, `0x2E1B2` | register `4E`, a word, × 25 / 2 | the load after the cap times the engine speed (*The altitude factor, the throttle model and the cap*); the meter's own load before the cap is `CD70`, the cap `CA92` |
+| 003.3, 010.3, 060.1 — the throttle plate | `03`, `0x2D801` | register `B9` | |
+| 003.4, 010.4 — the spark | `04`, `0x2D973` | register `7F` (`D348` with bit 7 of `8D` set) | the last cylinder's ignition byte, 0.75 × (96 − v) |
+| 004.2 — the supply | `0F`, `0x2D9A5` | register `9C` | |
+| 004.4, 006.3 — the intake air | `07`, `0x2D851` | register `9A` | scaled as the coolant's `9B` (selector `06`), 0.75 °C a count |
+| the load field — 002.2, 014.2 … | `02`, `0x2D88E` | `A6` over the word `CA92` / 100 | `CA92` is D, the cap |
+| 055.2 — the idle regulator | `0B`, `0x2E1E8` | the word `CEA8` less `0x8000` | |
+| 055.3 — the learnt idle air | `10`, `0x2E1EF` | the word `C4CE` less `0x8000` | |
+| 055.4, 056.4 — the states | `14`, `0x2DE61` | bits 6 and 0 of register `C5`, bit 1 of `C4` | |
+| 056.2 | `36`, `0x2D812` | register `5D` | |
+| 014.3 — the misfires' sum | `7F`, `0x2E37B` | the word `CC18` | |
+| 026.1–4 — the knock sensors' levels | `26 28 2A 2C`, `0x2D9D4`… | the words `CDB4` + 0 / 2 / 4 / 6, >> 3 | |
+| 037.3 | `94`, `0x2D95D` | `C86D` | |
+| 030.1, .2 — the lambda loops' states | `98`, `99` | `C804`; `C804` and `C873` | |
+| 070 — the tank's venting | `18 66 67 70` | `D3A5`, `D224`, the word `CD24`, `C126` | |
+| 041 — the probes' heaters | `5E 6A 5F 6B` | `D158`, `D280`, `D159`, `D288` | |
+| 100 — readiness | `75 06 B4 B5` | `C51D`, the coolant, the word `CD2A`, `C128` | |
+
+The engine speed (`A4`, selector `01`), the coolant (`9B`) and the
+injection time (the word `0404`, selector `15`) are in the ECU's own
+frames already.
+
+**The fault memory is a list in RAM**: records of 16 bytes from `C12E`,
+the word `C30E` pointing behind the last of them — room for 30.
+`0x033A0` files a fault, register `E0` its entry's number and `E5` its
+kind (the knock sensors' at `0x11B64`: entry `0x69` + the sensor, kind
+1 or 2): it looks the list through for a record whose byte 0 is the
+entry and appends one where none is; byte 1 takes the kind's nibble
+and status bits, the bytes after it counters and limits (*not read*
+one by one). **The codes are the table at `0x7460`**, five bytes an entry: the
+P-code's high byte in BCD, then its low byte for each of four kinds
+(`0x153B6`: the entry times five, the kind's bit shifted out to choose
+among the four) — `0x6A` is `03 27 …`, P0327; `0x6B` P0332; `0x5C`, the
+checksum's, `06 05`, P0605. **Clearing** (`0x15363`) puts `C30E` back to
+`C12E`. The table stands under `0xC000`, so code in any bank reads it.
+*Not read*: the service that answers VCDS — which records it shows, and
+how byte 1 becomes "sporadic".
+
 ### The build — 18/12/2026 night; written the same night (`89`)
 
 *The owner's* word on the design: "build it as a recipe in `m59img.py`".
