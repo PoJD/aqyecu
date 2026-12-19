@@ -363,7 +363,11 @@ routine below resolves consistently under it.
   accepted crossing it moves `C802` by 16 × `C81D` (**the jump**), else
   by `C81C` (**the ramp**); the high side subtracts, the low side adds;
   limited by `CEC0` (low) and `C808` (high, `0x71AA`, 160, as the high
-  byte on the ordinary path). **The update's period is not known.**
+  byte on the ordinary path). **The update's period: 10 ms, one each
+  pass** — *measured* 19/12 on the ECU's own frame, which carries
+  `C802` whole every 10 or 30 ms (`91`'s warm stop: the ramp of `…-swing6`
+  steps 6 counts between frames 10 ms apart and 18 between frames 30 ms
+  apart, every one; `tools/ecuframe.py --lambda`).
 - **The hold after a crossing, read instruction by instruction**
   (16/12 night; `0x4C4C`–`0x4C67`): while `C81B` is not zero it is
   counted down one an update, **the probe is not read**, the side is
@@ -373,7 +377,7 @@ routine below resolves consistently under it.
   rpm). The step routine then ramps through the hold.
 - **The cycle at the idle** (*reasoned* from the above and the three
   logs of 001 alone, `docs/engine-health/open.md` S1, *What sets the
-  cycle*; the update's period is inferred, not read): the ramp at the
+  cycle*; the update's period inferred here, measured since, below): the ramp at the
   idle is 10 counts of `C802` an update (0.0305 %) and measures about
   2.6 %/s, so **an update is about every 10–12 ms and the hold about
   0.55–0.65 s**. With the gas reaching the probe a time *Td* after the
@@ -389,6 +393,26 @@ routine below resolves consistently under it.
   sets the swing's height and the jump over the ramp its period**; a
   period shorter than 2 *Td* is not to be had from any map, and the
   hold's curve `0xA7FD` is not what limits it.
+- **The cycle measured, update by update** (19/12/2026, `91`'s warm
+  stop of nine minutes on `…-swing6`, the ECU's own frame;
+  `tools/ecuframe.py --lambda`): **an update every 10 ms**, the ramp 6
+  counts an update (1.83 %/s; the map's 6 unscaled, so the factory's 10
+  was about 3.05 %/s, where 001 at 0.78 % a step read 2.6), **the jump
+  0.98 %** (16 × 20 counts, ± one ramp), **half cycles 0.63 s up and
+  0.68 s down** (the quartiles 0.52–0.79), the period 1.31 s (1.24–1.48
+  over three-minute pieces), the peaks +1.14 / −0.96 % about the
+  median, **the gas's time *Td* 0.55 s** (the controller crossing its
+  median to the next jump; quartiles 0.44–0.64) — the reasoning above,
+  measured: *Td* over the hold, the peak ramp × *Td*, the period as
+  `81`'s on the factory's gains (jump over ramp unchanged). **The two
+  sides are not alike**: a jump down follows the probe reading rich at
+  once (0 ms, the quartiles 0–11), a jump up follows the probe reading
+  lean by 87 ms (9–129) — about nine updates of wait on the lean side,
+  the asymmetry `C81A` (*reasoned*: the rear loop's `C874` with the
+  rear probe at 0.63 V, the bias map's share not read). In 103 of 387
+  jumps up and 57 of 390 down the probe's last frame (every 40 ms)
+  still stood on the old side: the ECU read a crossing the frame did
+  not catch.
 - **The gains** (`0x13BF3`–`0x13D0B`): the ramp from slot `0x02D8`
   (map **`0xA57F`**: engine speed 800 / 1,400 … rpm, load `A6` 30 / 35 /
   46 …, data at `0xA593`, first row 11 11 18 18 …), the jump from slot
@@ -1303,7 +1327,8 @@ image is still in the ECU. **The fix is the recipe
 `fuel34b-adv8-swing6-throttle-gate-wot3-tel2`** (*The fix*, below; *the
 owner's* word the same night): `…-tel` byte for byte, and the one jump
 that enters the running engine's pass turned to a second copy of the
-frame's code. **Built; not written.**
+frame's code. **Written 19/12 night (`90`, `91`): the frame comes with
+the engine running** (*The fix*, below).
 
 ### What the image says
 
@@ -1800,8 +1825,8 @@ ORIGINAL` prints the listing above and runs every check below again):
   make their frames with `m59tel.encode()`, which `test_m59tel.py`
   holds against the patch's own bytes on every page. **`89` is the
   first capture that holds the frame, with the engine stopped alone**;
-  the reader's windows for a running engine are the desk's until
-  `…-tel2`'s first capture.
+  the reader's windows for a running engine held on `…-tel2`'s first
+  captures, `90` and `91`.
 - **The write** (18/12 night; `89`): the image changes no map; a write
   forgets the adaptations and the crank wheel as every write does; the
   ECU sends its frames with the ignition on, and the frame was there
@@ -2082,10 +2107,20 @@ and three or four of the frame at each write of its EEPROM.)
   stores a fault of the control unit gets `…-tel` or `…-wot3` written
   back through the same boot, which the flash's program has no part in
   (*The procedure*).
-- **The write is a step of `plan.md`** (Part 1, *Next*; Part 2, *The
-  ECU's own figures on the bus*, the prediction): with the ignition on
-  the frame must be there as on `…-tel`; **what decides is the first
-  seconds after the start** — the frame goes on, or it does not.
+- **Written 19/12/2026 night — `90` and `91`: the frame goes on with
+  the engine running** (`docs/engine-health/plan.md` Part 2, *The ECU's
+  own figures on the bus*, *`…-tel2` read*). The write with `--slow`,
+  four inits before the ECU answered, nothing touched; SHA-256 as
+  above. Both starts as on `wot3`, no fault stored, the lamp only at
+  the bulb checks. **Every field of VCDS's agrees** with the frame
+  (202, 033, 036, 032, 006.4, 204.1, 020, 014.4). **Caught**: 94–100 %
+  of 0x280's at a standing idle, 72–89 % at 2,000–3,000 rpm, 40–67 % at
+  4,000–5,300 rpm — under *What the adapter will catch* at part load;
+  sent 1 to 6 ms after the burst, page 0's own clock 0.1 ms (the pass's
+  start). **The cylinder counter (`3E`) against the camshaft's mark**:
+  the same cylinder in 99 % of the frames in the first 0.7 of each
+  stroke the mark dates, every run of both captures; it turns to the
+  next at about 0.8 of it (`tools/ecuframe.py --bus`).
 
 ## The procedure
 

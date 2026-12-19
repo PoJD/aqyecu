@@ -15,9 +15,15 @@ markdown table, transposed (one row per quantity, so it fits a phone):
 - VCDS's last row: load, air mass, throttle, spark advance, the lambda
   loop and probe, and block 014's total, which flips between its count
   and zero, so the minute's non-zero rows, their maximum and the first
-  non-zero reading of the log are given too.
+  non-zero reading of the log are given too;
+- **on an image that sends the ECU's own frame 0x6B0** (a recipe ending
+  in `-tel2`, 19/12/2026 on), the ECU's own figures over the last minute
+  by its own cylinders (`ecuframe.figures()`): each cylinder's roughness
+  (202's unit; 4 to 5 counts a misfire), the misfires it counted and the
+  knock control's largest retard and its knocks; the lambda controller,
+  both probes, 032's two cells. These need no name from the mark.
 
-The cylinders are named by the camshaft's mark, as livewatch.py names them
+The slots' shares are named by the camshaft's mark, as livewatch.py names them
 (canfuel's idledips.py; on any image, since 18/12/2026). --pairs prints only
 the sums 1+4 and 2+3, when they are wanted; a figure livewatch.py marks as
 unnamed would be printed as pairs whatever the flag says. The pairs survive
@@ -67,6 +73,9 @@ LABELS = {
         "s014_v": "active in {a}/{n} rows; total non-zero in {z} rows, max {mx}",
         "first014": "014 first non-zero", "first014_v": "{v} at {clock}",
         "never": "not yet", "vcds": "VCDS", "norow": "no row yet",
+        "e_rough": "ECU roughness 1 / 2 / 3 / 4", "e_misf": "ECU misfires in the minute 1 / 2 / 3 / 4",
+        "e_ret": "ECU retard, largest (knocks) 1 / 2 / 3 / 4", "e_lam": "ECU lambda / front / rear",
+        "e_032": "ECU 032 idle / part", "e_caught": "ECU frame caught",
     },
     "cs": {
         "stop": "**stání**", "left": "{m} min (do {t} min zbývá {l} min)",
@@ -90,6 +99,9 @@ LABELS = {
         "s014_v": "aktivováno v {a}/{n} řádcích; celkový nenulový v {z} řádcích, max {mx}",
         "first014": "014 poprvé", "first014_v": "{v} v {clock}",
         "never": "zatím ne", "vcds": "VCDS", "norow": "zatím žádný řádek",
+        "e_rough": "ECU neklid 1 / 2 / 3 / 4", "e_misf": "ECU misfiry za minutu 1 / 2 / 3 / 4",
+        "e_ret": "ECU retard nejvíc (klepnutí) 1 / 2 / 3 / 4", "e_lam": "ECU lambda / přední / zadní",
+        "e_032": "ECU 032 volnoběh / část. zátěž", "e_caught": "ECU rámec zachycen",
     },
 }
 
@@ -197,7 +209,42 @@ def read_vcds(csv):
     return values, summary
 
 
-def table(lw, fuel, vcds, s014, L, lang, stop_min, pairs=False):
+def ecu_rows(frames, L, lang, window_s=60.0):
+    """The ECU's own figures over the last `window_s` of the capture, from
+    0x6B0 (`ecuframe.figures`), as rows; [] when it has no such frame.
+    `frames` as canlog.parse_file gives them, the clock unwrapped."""
+    import ecuframe
+    import statistics
+    if not frames or frames[0].ts_ms is None:
+        return []
+    rows_, bursts = ecuframe.read(None, frames)
+    if not rows_:
+        return []
+    t1 = rows_[-1].t
+    rows_ = [r for r in rows_ if r.t >= t1 - window_s]
+    bursts = [b for b in bursts if b[0] >= t1 - window_s]
+    f = ecuframe.figures(rows_, bursts)
+    cyl = (1, 2, 3, 4)
+
+    def n(x, d=1):
+        return num(lang, f"{x:+.{d}f}").replace("-", "−") if x is not None else "?"
+    rough = " / ".join(n(statistics.mean(f["rough"][c]), 2) if f["rough"][c] else "?" for c in cyl)
+    misf = " / ".join(str(f["misf"][c]) for c in cyl)
+    ret = " / ".join("%s (%d)" % (num(lang, f"{f['retard'][c]:.1f}") if f["retard"][c] is not None
+                                  else "?", f["knocks"][c]) for c in cyl)
+
+    def med(xs, d):
+        return num(lang, f"{statistics.median(xs):.{d}f}").replace("-", "−") if xs else "?"
+    caught = ecuframe.caught(rows_, bursts)
+    share = caught["frames"] / caught["bursts"] if caught["bursts"] else 0.0
+    return [(L["e_rough"], rough), (L["e_misf"], misf), (L["e_ret"], ret + " °KW"),
+            (L["e_lam"], "%s %% / %s V / %s V" % (med(f["lam"], 2), med(f["front"], 3),
+                                                  med(f["rear"], 3))),
+            (L["e_032"], "%s / %s %%" % (med(f["add"], 1), med(f["mul"], 1))),
+            (L["e_caught"], num(lang, f"{100 * share:.0f}") + " %")]
+
+
+def table(lw, fuel, vcds, s014, L, lang, stop_min, pairs=False, ecu=()):
     """At a standstill the idle's rows first, then temperatures, engine
     speed and fuel; while driving temperatures, engine speed, speed and
     fuel. The rest (VCDS) after, the time always on top."""
@@ -260,6 +307,7 @@ def table(lw, fuel, vcds, s014, L, lang, stop_min, pairs=False):
         rows.append((L["vcds"], L["norow"]))
     if not st:
         rows += r014()
+    rows += list(ecu)
     return f"| **{L['time']}** | **{hm}** |\n|---|---|\n" + "\n".join(f"| {a} | {b} |" for a, b in rows)
 
 
@@ -291,10 +339,16 @@ def main(argv=None):
         except Exception as e:  # a half-written line must not end the watch
             frames, fuel = None, "? (%s)" % e
         try:
+            # canlog.parse_file unwraps the adapter's minute-long clock;
+            # read_frames' raw stamps would put every minute on the last
+            ecu = ecu_rows(canlog.parse_file(a.capture), L, a.lang) if frames else []
+        except Exception:  # the frame's rows are extra: never end the watch
+            ecu = []
+        try:
             vcds, s014 = read_vcds(a.vcds)
         except Exception:
             vcds, s014 = None, None
-        print(table(lw, fuel, vcds, s014, L, a.lang, a.stop_min, a.pairs), flush=True)
+        print(table(lw, fuel, vcds, s014, L, a.lang, a.stop_min, a.pairs, ecu), flush=True)
         if a.once:
             return 0
         time.sleep(a.every)

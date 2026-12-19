@@ -708,3 +708,40 @@ class AgainstTheBus(unittest.TestCase):
         buf = io.StringIO()
         with contextlib.redirect_stdout(buf):
             self.assertEqual(ecuframe.main(["--bus", path]), 1)
+
+
+class TheRunningEngine(unittest.TestCase):
+    """`91`, 19/12/2026 night: `...-wot3-tel2`, the frame with the engine
+    running -- the warm stop of 1,463-2,014 s."""
+    CAPTURE = os.path.join(TheFirstCapture.FIX, "91_wot3tel2b_z1.txt")
+
+    @classmethod
+    def setUpClass(cls):
+        if not os.path.exists(cls.CAPTURE):
+            raise unittest.SkipTest("fixture absent")
+        cls.rows, cls.bursts = ecuframe.read(cls.CAPTURE)
+
+    def test_the_loop_updates_every_pass_on_swing6s_gains(self):
+        d = ecuframe.lambda_loop(self.rows, 1463.0, 2014.0)
+        self.assertEqual(d["ramp"], 6)              # the ramp map's 6, unscaled
+        self.assertAlmostEqual(d["per_update_ms"], 10.0)
+        sizes = sorted(abs(j) for _, j in d["jumps"])
+        self.assertEqual(sizes[len(sizes) // 2], 320)   # 16 x 20
+        self.assertGreater(len(sizes), 700)
+        td = sorted(d["td"])
+        self.assertAlmostEqual(td[len(td) // 2], 0.55, delta=0.05)
+        self.assertAlmostEqual(d["sd"], 0.86, delta=0.03)
+        up = sorted(v for v, g in d["lag"] if g > 0 and v is not None)
+        down = sorted(v for v, g in d["lag"] if g < 0 and v is not None)
+        self.assertGreater(up[len(up) // 2], 0.05)  # the lean side waits
+        self.assertLess(down[len(down) // 2], 0.02)
+
+    def test_the_counter_holds_the_mark(self):
+        import cylscan
+        data = cylscan.read(self.CAPTURE)
+        named = ecuframe.names_against(cylscan.idle_runs(data), self.rows,
+                                       cylscan.deviation)
+        self.assertEqual(len(named), 2)
+        for n in named:
+            self.assertEqual(n["step"], 0)
+            self.assertGreater(n["share"], 0.98)

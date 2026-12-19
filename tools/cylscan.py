@@ -69,6 +69,19 @@ replaces -- "the strongest slot is cylinder 2", true on every image up
 to `75` and on none after. That rule, the cuts as names and 202's
 names (`name202.py`) are gone; `git log` keeps them.
 
+**On a capture with the ECU's own frame (0x6B0, a recipe ending in
+`-tel2`; `90` on) the mark is not needed to name a cylinder**: the frame
+carries the ECU's cylinder counter, its roughness, misfire counts and
+knock retard by cylinder (`ecuframe.py`), and `aftercapture.py` takes the
+names from it. On `90` and `91` (19/12/2026) the counter takes the
+mark's cylinder in 99 % of the frames in the first 0.7 of every stroke
+of all four standing runs (`ecuframe.py --bus`): the mark holds stroke
+by stroke, so every name it gave the captures before the frame stands.
+The mark is kept for those, the captures through `89`; on a new capture
+it runs as a check. What this tool measures beside the names -- each
+stroke's deviation and weak strokes from the crank's speed -- the frame
+does not carry, and stays this tool's on every capture.
+
     python cylscan.py FILE [FILE ...]
     python cylscan.py --minutes FILE
     python cylscan.py --vcds LOG.csv FILE

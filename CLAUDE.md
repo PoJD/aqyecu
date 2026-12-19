@@ -374,6 +374,22 @@ his phone. Check the platform and for a VCDS install; if unclear, ask once.
   in the cloud) from
   `https://github.com/PoJD/aqyecu/releases/download/raw-captures/<file>.gz`
   and delete it after.
+- **The cloud's whole reading runs as one command** (*the maintainer*,
+  19/12/2026: no more scratchpad scripts for it): `python
+  tools/aftercapture.py NN` prints every step below in order, each the
+  project's own tool in a process of its own — the registration check
+  (what of `FILTERED`, the README row, the coastscan count, the summary
+  and `changecheck.py`'s `LOGS` is missing, and the counts to write
+  in), the fault files, the lamp, **the ECU's own frame** (`ecuframe.py`,
+  `--minutes`, `--vcds` with the session's logs, `--bus`, `--lambda`),
+  the cylinders, the knock, the reopenings, `changecheck.py check`
+  (`--expect`, `--before`, `--record` as `plan.md` Part 2 wrote them);
+  `--write` runs the steps that write too (`fixturesummary.py --write`,
+  `cylshare.py add`/`render`, `changecheck.py add`/`render`, with
+  `--event-en`/`--event-cs`, `--until`), `--out` keeps the report.
+  The capture's `LOGS` line in `changecheck.py` comes first: the tool
+  finds the session's VCDS logs by it. The prose — the README row, the
+  reading, the currency pass — stays by hand.
 - **Then, every time, the engine lamp from the bus** (`canlog.py
   --states`, 0x480 b1 bit 3; *the maintainer*, 10/11): every time it lit
   with the engine running, reported to him with the times and set
@@ -396,6 +412,17 @@ his phone. Check the platform and for a VCDS install; if unclear, ask once.
   never fall back on the strongest slot. `cammark.py` on a capture
   with an injector cut (`cylscan.KNOWN_CUTS`) sets the mark against
   it, as a check.
+  **On a capture with the ECU's own frame 0x6B0 (`90` on) the ECU
+  names its cylinders itself** (*the maintainer*, 19/12/2026): its
+  counter, and by cylinder the roughness (202), the misfire counts and
+  the knock retard (`ecuframe.py`, `--minutes`); those names are the
+  ones reported. `ecuframe.py --bus` holds the mark to the counter (99 %
+  of the frames on `90` and `91`; exit 1 if it ever does not) — the
+  mark, `cammark.py` and the name-giving in `cylscan.py` are **for the
+  captures without the frame**, a check on the new ones. What
+  `cylscan.py` measures beside the names (each stroke's deviation and
+  weak strokes from the crank's speed) the frame does not carry, and
+  stays its on every capture.
 - **Then, every time, the cylinder figure** (*the maintainer*, 18/11):
   `tools/cylshare.py add` on the new capture only (`--event-en` /
   `--event-cs` when something was changed since the last capture),
@@ -498,7 +525,7 @@ Windows) are the only third-party dependencies (`injscope.py` calls
 
 ```
 python tools/usbtin_capture.py --seconds 60 --out idle_z1.txt
-python tools/minutetable.py idle_z1.txt "C:/.../name 14-33-3 YY-MM-DD.CSV" --lang cs   # the minute table sent to him at the car
+python tools/minutetable.py idle_z1.txt "C:/.../name 14-33-3 YY-MM-DD.CSV" --lang cs   # the minute table sent to him at the car; on an image with 0x6B0 the ECU's own rows too (roughness, misfires, retard by cylinder, lambda, 032)
 python tools/livewatch.py idle_z1.txt   # a line a minute: temperatures; IdleHealth, Misfires and the cylinders' shares at a stop; --maf: 8ah's two minutes, from the bus
 python tools/canlog.py FILE          # per-ID summary; --dump --id 0x480; --states
 python tools/replay.py --every 100 FILE
@@ -514,7 +541,8 @@ python tools/misfshare.py LOG...     # 014 at a standing idle, log by log: share
 python tools/dipshape.py FILE...     # one weak firing per dip or several
 python tools/knockscan.py LOG... [--events] [--cells]   # VCDS 020 through the pulls: the knock control's retard counted as rises (one knock = one step, then its decay), by field and rpm band; --cells: the whole map, seconds and knocks by engine speed and load (003's air), a knock told from a stored retard put back; fields 1-4 are cylinders 1, 3, 4, 2 by the ECU's code (the owner, 17/12: the code is trusted over VCDS's label, no check on the car)
 python tools/knockbus.py FILE... [--vcds LOG... --offset S...] [--frames T0 T1]   # the knock control's retard through the pulls from the bus alone: 0x280's b4 - b1 frame by frame (b1 carries the computed cylinder's own spark, b4 the four's mean retard; ecu/README.md, *The torque bytes of 0x280*), a pull's largest retard in bits (about degCA at 4,700-5,900 rpm) and its knocks, a floor; --vcds: beside 020, pull by pull; no cylinder named, blind above ~5,900 rpm on the original calibration; the converter keeps the same rule from its version 3.0 (PullRetard, DrvRetard, DrvKnocks; test_knockbus.py holds the two together)
-python tools/ecuframe.py FILE... [--minutes | --dump [--page N --from S --to S] | --bus | --vcds LOG... [--offset S...]]   # the ECU's own frame, 0x6B0 (an image whose recipe ends in -tel -- the frame with the ignition on alone, `89` -- or -tel2, with the engine running too; ecu/m59tel.py holds its layout): what the adapter caught by the frame's own counter and against 0x280, when it was sent, and by cylinder -- the ECU's own names -- the roughness an evaluation (202), the misfires counted (015/016's cells), the knock control's retard (020); the lambda controller, the probes, the adaptations; --vcds: the frame against VCDS field by field (202, 020, 033, 036, 032, 006.4, 014.4, 204.1), each log set on the capture by its own values, its header's clock or engine speed, exit 1 unless every field agrees; --bus: the camshaft's mark (cylscan.py) held to the ECU's cylinder counter run by run, and knockbus.py's pulls beside the frame's four retards; reads a capture still being written; `89` holds the frame with the engine stopped alone, no capture with it running until `…-tel2` is written
+python tools/ecuframe.py FILE... [--minutes | --dump [--page N --from S --to S] | --bus | --lambda [--pieces MIN] | --vcds LOG... [--offset S...]]   # the ECU's own frame, 0x6B0 (an image whose recipe ends in -tel -- the frame with the ignition on alone, `89` -- or -tel2, with the engine running too; ecu/m59tel.py holds its layout): what the adapter caught by the frame's own counter and against 0x280, when it was sent, and by cylinder -- the ECU's own names -- the roughness an evaluation (202), the misfires counted (015/016's cells), the knock control's retard (020); the lambda controller, the probes, the adaptations; --vcds: the frame against VCDS field by field (202, 020, 033, 036, 032, 006.4, 014.4, 204.1), each log set on the capture by its own values, its header's clock or engine speed, exit 1 unless every field agrees; --bus: the camshaft's mark (cylscan.py) held to the ECU's cylinder counter run by run, and knockbus.py's pulls beside the frame's four retards; reads a capture still being written; --lambda: the lambda loop at every standing idle update by update (the update every 10 ms, the jump, the ramp, half cycles, the gas's time, the probe's crossing to the jump); `89` holds the frame with the engine stopped alone, `90` on with it running
+python tools/aftercapture.py NN... [--write] [--only STEP...] [--expect ... --before CAPS --record X] [--event-en .. --event-cs ..] [--until S] [--out FILE]   # the whole reading after a captured session, every tool in order, one report (the routine above)
 python tools/tipinscan.py FILE... [--slow]   # every full-throttle reopening after a lift: how long the ECU's torque (0x280 b7) takes to come back, the share of the first second missing, gear, rpm, the traction control's request, b4 - b1 (open.md S12)
 python tools/changecheck.py add FILE [--event-en .. --event-cs .. --until S]; check NN [--expect KEY+@H KEY-@H KEY=@H --record CHANGE]; score; share014; render [--lang cs --out X]   # every capture against every one since 24/9, ~60 figures
 python tools/displaylog.py fetch LINK --out DIR; add --time T --drv-health H --drv-misf M --drv-weak W --drv-min N [--drv-retard R --drv-knocks K --prv-knocks K]; compare [--at DATE]   # the display's drive summaries from his photographs

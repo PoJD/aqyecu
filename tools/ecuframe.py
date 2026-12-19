@@ -94,7 +94,20 @@ the bus alone never had. The roughest and the weakest are printed side
 by side and decide nothing: at a standing idle the ECU's roughness hardly
 tells the four apart (202 on 17/12: 1 -0.6, 2 -1.7, 3 -0.7, 4 -0.6). The
 counter decides: exit 1 when its step is not one step in a named run, or
-not the same in every run.
+not the same in every run. The step is read in the first `STEP_SPAN` of
+each stroke: the counter turns to the next cylinder at about 0.8 of the
+span `cylscan.py` dates (`90`, `91`: step 0, the mark's own cylinder, in
+99 % of those frames in all four runs -- the mark holds).
+
+**The lambda loop** (`--lambda`): the controller's whole word comes on
+pages 2 and 3, every 10 or 30 ms, and the front probe on page 2 every
+40 ms -- finer than the loop's own update, which VCDS's 0.9 s never
+was. At every standing idle: the ramp's step and how often it is taken
+(an update every 10 ms on `91`), the jump, the half cycles each way,
+the peaks, the gas's time (the controller crossing its median to the
+next jump) and the probe's crossing to the jump, each side apart; the
+controller's median and detrended sd, the probes' medians. A run with
+under `LOOP_JUMPS_MIN` jumps a minute is the open loop of a cold engine.
 
 What it cannot say: anything the adapter lost; an evaluation between two
 frames of a page; the threshold a roughness was compared with (the map's
@@ -106,6 +119,9 @@ value is not in the frame).
                                                  the frames themselves, decoded
     python tools/ecuframe.py --bus FILE...       against the mark's names and
                                                  knockbus.py's pulls
+    python tools/ecuframe.py --lambda [--pieces MIN] FILE...
+                                                 the lambda loop at every standing
+                                                 idle, update by update
     python tools/ecuframe.py FILE --vcds LOG... [--offset S...]
                                                  the frame against VCDS, field by field;
                                                  exit 1 unless every field agrees
@@ -675,6 +691,13 @@ FIRING = (1, 3, 4, 2)
 #: step holds when this share of a run's frames take it.
 BUS_RUN_S = 60.0
 STEP_HOLDS = 0.9
+#: The counter steps to the next cylinder about 0.8 of the way through
+#: the span `cylscan.py` dates a stroke by (`90`, `91`: every frame of
+#: the step after it stands at 0.6 to 1.0 of the span, most at 0.8 to
+#: 0.9; 19/12/2026), so the step is read on the frames in the span's
+#: first `STEP_SPAN` alone -- over the whole span it holds for 87-88 %
+#: of the frames, the rest a step on, which is timing and not a name.
+STEP_SPAN = 0.7
 
 
 def _mean(xs):
@@ -701,8 +724,10 @@ def names_against(runs, rows, deviation):
                 if r.page != 0 or not t0 <= r.t <= t1:
                     continue
                 i = bisect.bisect_right(run.T, r.t) - 1
-                if i < 1:
+                if i < 1 or i + 1 >= len(run.T):
                     continue
+                if (r.t - run.T[i]) / (run.T[i + 1] - run.T[i]) > STEP_SPAN:
+                    continue             # the counter may have turned already
                 ecu = COUNTER_CYL[r.fields["cyl"]]
                 steps[(FIRING.index(run.cyl(i)) - FIRING.index(ecu)) % 4] += 1
         step, share = None, None
@@ -804,6 +829,198 @@ def report_bus(path, out=sys.stdout):
                          "the mark does NOT hold to the ECU's counter -- see above"),
           file=out)
     return good
+
+
+# --- the lambda loop, update by update ------------------------------------
+
+#: The front probe's switching threshold, `C816` against `0x71A9`
+#: (`ecu/README.md`, *The lambda controller*): 125, 435 mV.
+PROBE_THRESHOLD = 125
+#: A step of the controller this many ramp steps and more between two
+#: frames is a jump (the jump is 16 x the jump map's value, 53 ramp
+#: steps at the idle).
+JUMP_RAMPS = 12
+#: The frames that carry the controller come 10 and 30 ms apart; two
+#: further apart than this are not taken as neighbours.
+LAMBDA_NEAR_S = 0.045
+#: `--lambda`: a standing idle this long and more is read.
+LAMBDA_RUN_S = 60.0
+#: Fewer jumps a minute than this: the loop is not switching (open loop).
+LOOP_JUMPS_MIN = 20
+
+
+def _median(xs):
+    return statistics.median(xs) if xs else None
+
+
+def _detrended_sd(pts, span):
+    """The sd of [(t, v)] less the mean within `span` either side, by
+    prefix sums (weakcontext.detrended's measure on any rate)."""
+    ts = [t for t, _ in pts]
+    acc = [0.0]
+    for _, v in pts:
+        acc.append(acc[-1] + v)
+    res = []
+    for k, (t, v) in enumerate(pts):
+        a, b = bisect.bisect_left(ts, t - span), bisect.bisect_right(ts, t + span)
+        res.append(v - (acc[b] - acc[a]) / (b - a))
+    return statistics.pstdev(res) if len(res) > 1 else None
+
+
+def lambda_loop(rows, t0, t1, span=5.0):
+    """The lambda controller over [t0, t1], update by update, from the
+    frame's full word on pages 2 and 3 (every 10 or 30 ms) and the front
+    probe on page 2 (every 40 ms). A dict:
+
+    ramp      the ramp's step in counts of `C802` (the commonest step
+              between frames 10 ms apart), and `per_update_ms` the time
+              one step takes: every pass, if the steps 30 ms apart are
+              three ramps
+    ramp_pct  the ramp in %/s
+    jumps     [(t, counts)], each jump's size (the ramp of the same
+              frames left in: a jump of 16 x 20 = 320 reads 308 to 332)
+    halves    [(t, s, sign)] each half cycle between two jumps, sign +1
+              where it ramps up (the probe read lean, the command richer)
+    peaks     [(sign, %)] the controller just before each jump, from the
+              run's median
+    td        [s] the gas's time: the controller crossing the run's
+              median on its ramp to the next jump
+    lag       [(s, sign)] the probe's crossing to the jump: from the
+              first frame of the last stretch on the new side (40 ms a
+              frame: 0 to 0.04 is "at once"); None where the probe's last
+              frame before the jump still stood on the old side. sign the
+              jump's: +1 up (the probe read lean), -1 down
+    mean, sd  the controller's median and detrended sd in %, and the
+              front and rear probes' median in V, the share of the
+              front's frames over the threshold
+    """
+    lam = [(r.t, r.fields["lambda"]) for r in rows
+           if "lambda" in r.fields and t0 <= r.t <= t1]
+    front = [(r.t, r.fields["front"]) for r in rows
+             if r.page == 2 and t0 <= r.t <= t1]
+    rear = [m59tel.scaled("rear", r.fields["rear"]) for r in rows
+            if r.page == 3 and t0 <= r.t <= t1]
+    if len(lam) < 100:
+        return None
+    near = collections.Counter()
+    far = collections.Counter()
+    for (ta, a), (tb, b) in zip(lam, lam[1:]):
+        if tb - ta < 0.015:
+            near[abs(b - a)] += 1
+        elif tb - ta < LAMBDA_NEAR_S:
+            far[abs(b - a)] += 1
+    ramp = max((k for k in near if k), key=lambda k: near[k], default=None)
+    if not ramp:
+        return None
+    per_far = max((k for k in far if k), key=lambda k: far[k], default=None)
+    pct = 100.0 / 0x8000
+    jumps = []
+    for (ta, a), (tb, b) in zip(lam, lam[1:]):
+        if tb - ta < LAMBDA_NEAR_S and abs(b - a) >= JUMP_RAMPS * ramp:
+            jumps.append((tb, b - a, a))
+    mid = statistics.median(v for _, v in lam)
+    halves, peaks, td, lag = [], [], [], []
+    ts = [t for t, _ in lam]
+    fts = [t for t, _ in front]
+    for (ta, da, _), (tb, db, before) in zip(jumps, jumps[1:]):
+        sign = -1 if da > 0 else +1      # a jump up is followed by a ramp down
+        halves.append((tb, tb - ta, -sign))
+        peaks.append((-sign, (before - mid) * pct))
+        # the ramp crosses the median: the last frame on the far side
+        i0, i1 = bisect.bisect_left(ts, ta), bisect.bisect_left(ts, tb)
+        cross = None
+        for k in range(i0, i1):
+            v = lam[k][1]
+            if (v - mid) * (-sign) <= 0:  # still on the near side
+                cross = lam[k][0]
+        if cross is not None:
+            td.append(tb - cross)
+        # the probe: rich (over) before a jump down, lean before a jump
+        # up -- the last stretch of its frames on that side before the
+        # jump, back to where it began; a probe on the old side in its
+        # last frame is a jump the frame does not show the crossing of
+        rich = db < 0
+        k = bisect.bisect_right(fts, tb + 0.005) - 1
+        if k < 0 or (front[k][1] > PROBE_THRESHOLD) != rich:
+            lag.append((None, -1 if rich else +1))
+        else:
+            while k > 0 and front[k - 1][0] > ta and (front[k - 1][1] > PROBE_THRESHOLD) == rich:
+                k -= 1
+            lag.append((tb - front[k][0], -1 if rich else +1))
+    over = sum(1 for _, v in front if v > PROBE_THRESHOLD)
+    return dict(
+        t0=t0, t1=t1, frames=len(lam), ramp=ramp, ramp_far=per_far,
+        per_update_ms=(30.0 * ramp / per_far) if per_far else None,
+        ramp_pct=ramp * pct * (1000.0 / ((30.0 * ramp / per_far) if per_far else 10.0)),
+        jumps=[(t, d) for t, d, _ in jumps], halves=halves, peaks=peaks,
+        td=td, lag=lag, mean=(mid - 0x8000) * pct,
+        sd=_detrended_sd([(t, (v - 0x8000) * pct) for t, v in lam], span),
+        front=_median([m59tel.scaled("front", v) for _, v in front]),
+        over=over / len(front) if front else None,
+        rear=_median(rear))
+
+
+def _q(xs, q):
+    return _quantile(sorted(xs), q) if xs else float("nan")
+
+
+def report_lambda(path, out=sys.stdout, minutes=None):
+    """Prints `lambda_loop()` for every standing idle of `LAMBDA_RUN_S`
+    and more (cylscan.py's runs), whole and, with `minutes`, in pieces of
+    that many minutes."""
+    import cylscan
+    frames = canlog.parse_file(path)
+    rows, _ = read(path, frames)
+    name = os.path.basename(path)
+    runs = [(r.T[1], r.T[-1]) for r in cylscan.idle_runs(cylscan.read(path, frames))
+            if r.T[-1] - r.T[1] >= LAMBDA_RUN_S]
+    print(f"{name}: the lambda loop at every standing idle, from the frame "
+          f"(the controller every 10/30 ms, the front probe every 40 ms)", file=out)
+    if not runs:
+        print(f"  no standing idle of {LAMBDA_RUN_S:.0f} s", file=out)
+    for a, b in runs:
+        pieces = [(a, b)]
+        if minutes and b - a > 60 * minutes * 1.5:
+            n = int((b - a) // (60 * minutes))
+            pieces += [(a + k * 60 * minutes, min(b, a + (k + 1) * 60 * minutes))
+                       for k in range(n)]
+        for k, (x, y) in enumerate(pieces):
+            d = lambda_loop(rows, x, y)
+            head = f"  {x:7.0f}-{y:7.0f} s" + ("" if k == 0 else "   piece")
+            if d is None:
+                print(head + "  too few frames", file=out)
+                continue
+            up = [s for _, s, g in d["halves"] if g > 0]
+            down = [s for _, s, g in d["halves"] if g < 0]
+            pu = [v for g, v in d["peaks"] if g > 0]
+            pd = [v for g, v in d["peaks"] if g < 0]
+            sizes = [abs(j) for _, j in d["jumps"]]
+            per = (f"{d['per_update_ms']:.0f} ms" if d["per_update_ms"] else "?")
+            lu = [v for v, g in d["lag"] if g > 0 and v is not None]
+            ld = [v for v, g in d["lag"] if g < 0 and v is not None]
+            nu = sum(1 for v, g in d["lag"] if g > 0 and v is None)
+            nd = sum(1 for v, g in d["lag"] if g < 0 and v is None)
+            rate = len(sizes) / max(y - x, 1e-9) * 60
+            if rate < LOOP_JUMPS_MIN:
+                print(f"{head}  the loop not switching: {len(sizes)} jumps "
+                      f"({rate:.0f} a minute; a cold engine's open loop)", file=out)
+                continue
+            print(f"{head}  ramp {d['ramp']} counts an update, one every {per}"
+                  f" ({d['ramp_pct']:.2f} %/s); jump {_q(sizes, .5) * 100 / 0x8000:.2f} %"
+                  f" ({len(sizes)} jumps)", file=out)
+            if True:  # noqa: SIM108 -- one block a piece
+                print(f"           half cycle up {_q(up, .5):.2f} s ({_q(up, .25):.2f}-{_q(up, .75):.2f}),"
+                      f" down {_q(down, .5):.2f} s ({_q(down, .25):.2f}-{_q(down, .75):.2f});"
+                      f" period {_q(up, .5) + _q(down, .5):.2f} s", file=out)
+                print(f"           peaks {_q(pu, .5):+.2f} / {_q(pd, .5):+.2f} % from the median;"
+                      f" the gas's time {_q(d['td'], .5):.2f} s ({_q(d['td'], .25):.2f}-{_q(d['td'], .75):.2f});"
+                      f" the probe's crossing to the jump: up {_q(lu, .5) * 1000:.0f} ms"
+                      f" ({_q(lu, .25) * 1000:.0f}-{_q(lu, .75) * 1000:.0f}),"
+                      f" down {_q(ld, .5) * 1000:.0f} ms ({_q(ld, .25) * 1000:.0f}-{_q(ld, .75) * 1000:.0f});"
+                      f" no crossing seen {nu} up, {nd} down", file=out)
+                print(f"           controller median {d['mean']:+.2f} %, detrended sd {d['sd']:.2f} %;"
+                      f" front {d['front']:.3f} V, over 435 mV {100 * d['over']:.0f} %;"
+                      f" rear {d['rear']:.3f} V", file=out)
 
 
 # --- reports --------------------------------------------------------------
@@ -995,11 +1212,19 @@ def main(argv=None):
                     help="--vcds: seconds to add to each LOG's time for the "
                          "capture's, in their order; else each is set by its "
                          "own values, its header's clock or engine speed")
+    ap.add_argument("--lambda", dest="lam", action="store_true",
+                    help="the lambda loop at every standing idle, update by update")
+    ap.add_argument("--pieces", type=float, metavar="MIN", default=None,
+                    help="with --lambda: each long idle in pieces of MIN minutes too")
     ap.add_argument("--bus", action="store_true",
                     help="against the camshaft's mark (cylscan.py) and "
                          "knockbus.py's pulls; exit 1 unless the ECU's counter "
                          "takes one step from the mark's names in every run")
     a = ap.parse_args(argv)
+    if a.lam:
+        for path in a.files:
+            report_lambda(path, out=sys.stdout, minutes=a.pieces)
+        return 0
     if a.bus:
         good = True
         for path in a.files:

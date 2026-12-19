@@ -24,7 +24,11 @@ reason cylscan.py gives for itself.
    count's own strokes by the stroke whose frames come late, cylinder
    4's, and an engine run is named where its idles agree. Until then a
    run was named by its idles' strongest slot being cylinder 2, by an
-   injector cut or by VCDS block 202; `git log` keeps those.
+   injector cut or by VCDS block 202; `git log` keeps those. **On a
+   capture with the ECU's own frame 0x6B0 (`90` on) the ECU's cylinder
+   counter names every stroke while driving as well** (`ecuframe.py`;
+   it holds the mark in 99 % of the frames, `ecuframe.py --bus`): the
+   mark's naming here is needed for the captures through `89` alone.
 
 2. **Only two differences are free of the wheel.** On the overrun, where
    nothing burns, the alternation is `cylscan.WHEEL_ALT` up to about

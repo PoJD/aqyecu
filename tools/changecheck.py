@@ -312,6 +312,17 @@ LOGS = {
     # 014 003 020 through all of it, 032 055 at its end (0.0 / 0.0: the
     # write resets them); no warm stop, so the start's figures alone
     "89": ("wot3tel-",),
+    # wot3tel2: `...-wot3-tel2` written (wot3's maps, the ECU's own frame
+    # with the engine running too); the ignition, the start, a short drive
+    # and a five-minute stop, engine off: 014 003 020 from the start, 202
+    # 033 036 and 006 032 204 at the standing idles
+    "90": ("wot3tel2-start-", "wot3tel2-014-", "wot3tel2-202-", "wot3tel2-006-"),
+    # wot3tel2b: the drive after it on the same image, twelve pulls, a
+    # standing idle of about nine minutes, read whole (the driver's door
+    # open 1,696-1,750 s, the engine untouched: --until 1690 would leave
+    # 3.5 minutes straight after the pulls); 014 003 020 throughout, 032
+    # 055 at the end
+    "91": ("wot3tel2b-", "wot3tel2-end-"),
 }
 #: Captures whose warm stop 014 could not count on: the write had forgotten
 #: the crank wheel's adaptation and the drive before the stop had not

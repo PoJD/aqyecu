@@ -19,60 +19,11 @@ canfuel's [`fc201d5:docs/engine-health/plan.md`](https://github.com/PoJD/canfuel
 
 # Part 1 — what to do
 
-## Next — the write of `…-wot3-tel2`: the ignition, the start, the frame with the engine running
-
-*The owner*, 18/12 night, after `89` (`…-wot3-tel`: the frame with the
-ignition on only). `fuel34b-adv8-swing6-throttle-gate-wot3-tel2`: the
-image in the ECU as it is, and the frame sent from the running engine's
-pass as well. The laptop session, the MFD out. **The session checks as
-it goes and tells him each result at once** — the runs of
-`tools/ecuframe.py` below are its job, not desk work.
-1. **In the garage, the engine off, before the black cable goes in**:
-   032 and 055 for 20 s and the fault memory.
-2. **The image built on the laptop** (`m59img.py shaped ORIGINAL OUT
-   --recipe fuel34b-adv8-swing6-throttle-gate-wot3-tel2`), its SHA-256
-   **`721197087e7b3335e344fa78032ef3c54f762938c3311f2906cc21e4469bb460`**,
-   `m59img.py verify` OK; **written** with `flash_m59.py write … --recipe
-   fuel34b-adv8-swing6-throttle-gate-wot3-tel2 --slow`; the cable out,
-   the ignition off a minute; he clears the "no communication" codes
-   and runs 098 by hand, the ignition off and on.
-3. **The capture started, then the ignition on, the engine not
-   started, half a minute**, VCDS **014 003 020** begun (its first act
-   reads the fault memory): `python tools/ecuframe.py CAPTURE`. It
-   must show the frame as `89` did — nine in ten of 0x280's frames or
-   more, all four pages — and the fault memory must read. **No 0x280,
-   no frame, or no answer to VCDS: `…-tel` is written back and the
-   engine is not cranked.**
-4. **The start, and `python tools/ecuframe.py CAPTURE` again after
-   half a minute of idle: does the frame go on with the engine
-   running** — said to him at once, with the share caught and the
-   milliseconds after 0x280. The engine holds its idle for a minute
-   and the engine lamp is out: on. **It does not start, does not hold
-   its idle or the lamp stays lit: switched off, `…-tel` written back,
-   nothing else tried.** The engine running well and no frame: nothing
-   is written back; it is reported and the session goes on.
-5. **The standing idle, the engine running, about ten minutes** — in
-   the garage's drive or where he stands, his choice; or left for the
-   next laptop session at his word — VCDS **202 033 036 for three
-   minutes** (`--seconds 180`), then **006 032 204 for one**; after
-   each log `python tools/ecuframe.py CAPTURE --vcds LOG…` with every
-   log of the session so far — each field's verdict said to him. **A
-   field that disagrees is reported and does not stop the session.**
-6. **The fault memory of every unit the tool reads** (`vcds_log.py
-   --faults FILE --unit NN`: 01, 03, 15, 17, 19, 25, 09, 46), the codes
-   to him.
-7. **"konec"** as ever — 032 and 055, the fault memory, VCDS closed,
-   the capture stopped — then the raw upload, **the fixture filtered
-   with 0x6B0 kept** (`grep -E
-   '^t(1A0|280|288|320|420|480|520|6B0)'`), the logs, one commit, one
-   push; the commit message carries `ecuframe.py`'s lines as printed.
-   He drives on as he likes; the MFD goes back in when it suits him.
-
-## After it — 020 with the pulls at about 20 °C
+## Next — 020 with the pulls at about 20 °C
 
 `fuel34b-adv8-swing6-throttle-gate-wot3`'s maps stay in the ECU, with
-the frame's code or without, the row at 5,000 rpm as it is (*the
-owner*, 18/12 night).
+the frame's code (`…-wot3-tel2`, written 19/12 night), the row at
+5,000 rpm as it is (*the owner*, 18/12 night).
 1. **020 with the pulls once more on the first captured drive at about
    20 °C outside or over** — a few months off — by the protocol
    (below), VCDS **014 003 020** throughout. **If it shows more knock,
@@ -80,14 +31,17 @@ owner*, 18/12 night).
 
 ## Between the sessions — the image in the ECU
 
-`fuel34b-adv8-swing6-throttle-gate-wot3-tel.bin` (written 18/12 night:
-`wot3`'s maps, and the frame 0x6B0 with the ignition on and the engine
-stopped), until the write above.
+`fuel34b-adv8-swing6-throttle-gate-wot3-tel2.bin` (written 19/12 night:
+`wot3`'s maps, and the ECU's own frame 0x6B0 with the ignition on and
+the engine running).
 1. **The MFD back in**; after each drive its pages photographed into
    the display's album, as before.
 2. The fault memory read at each session with VCDS; **any P0301–P0304
-   said to him at once, the lamp lit or not**; a cylinder is named
-   only in a run the camshaft's mark names (A008.3).
+   said to him at once, the lamp lit or not**; on a capture the
+   cylinders are the ECU's own (0x6B0), on the display the converter's.
+3. **Every captured drive keeps 0x6B0** (`grep -E
+   '^t(1A0|280|288|320|420|480|520|6B0)'`) and is read by
+   `tools/aftercapture.py`.
 
 ## Later, no date — `calm1`, a gentle drive and a long stop
 
@@ -464,8 +418,9 @@ session, his choice. **Not the protocol's drive.**
   up.** An ordinary captured drive — no protocol, no VCDS: `knockbus.py`
   and the camshaft's mark check the retards and the cylinders from the
   capture alone — would close them and give the converter's tests real
-  frames under load; *the desk's proposal, not a step*
-  (`../proposals.md`, C1).
+  frames under load; *the desk's proposal, not a step* (was
+  `../proposals.md` C1) — **closed by `91` itself**, which drove on
+  from the standing with twelve pulls (*`…-tel2` read*, below).
 - **The protocol's 25-minute stop** is not asked of this session (*the
   owner*): the image changes no map, and the `--expect` below is read
   on the standing as far as it reaches.
@@ -513,6 +468,54 @@ wrong a second time: nothing is written back for it, and the desk
 finds out why; a code in another unit that names the engine
 ECU or the bus — his decision whether the frame stays; a figure of the
 `--expect` out of its range on two drives.
+
+**`…-tel2` read — written 19/12 night, `90` and `91`** (the start, a
+short drive and a standing stop, then a drive with twelve pulls and a
+nine-minute warm stop; *the desk*, 19/12, `tools/aftercapture.py`),
+against each prediction above:
+
+- **The frame with the engine running: sent** — both starts, every
+  page, none sent twice. **The share caught: at the idle as predicted,
+  at part load against it** — 94–100 % of 0x280's at a standing idle,
+  but 72–89 % at 2,000–3,000 rpm and 40–67 % at 4,000–5,300 rpm
+  (`ecuframe.py --minutes` on `91`; 78.7 % over the drive). The loss is
+  the adapter's and grows with engine speed; the frame's own count
+  dates every gap, and the converter's receiver is canfuel's (its
+  `spec-3.0.md`, *the receiver's losses*).
+- **When it is sent**: 1 to 6 ms after 0x280 (`90`: 3.6 / 17.9 / 29.4 /
+  27.5 / 12.6 % at 1 / 2 / 3 / 4 / 5 ms), page 0's own clock 0.1 ms
+  median — the start of the pass, as designed.
+- **VCDS's own cells: every field agrees**, re-read here
+  (`ecuframe.py --vcds`): 202's four 97.5–99.5 %, 033.1, 033.2 and
+  036.1 100 % of 201 samples, 032's two, 006.4 and 204.1 100 % of 68,
+  020's four and 014.4 100 % of 130 (`90`) and 1,927 (`91`).
+- **The ECU's cylinder counter against the camshaft's mark — read,
+  once, and the mark holds** (`ecuframe.py --bus`): in all four
+  standing runs of `90` and `91` the counter names the mark's cylinder
+  in 99 % of the frames in the first 0.7 of the stroke the mark dates;
+  the rest, a step on, stand at 0.6–1.0 of it (most 0.8–0.9) — the
+  counter turns before `cylscan.py`'s span ends, timing and not a name.
+  **So every name the mark gave since 17/12 stands, and from `90` on
+  the ECU names its cylinders itself** (the mark is a check).
+- **No code stored in unit 01** at any of twelve reads; the lamp only
+  at the two bulb checks. The other units were not read (*the owner*).
+- **`--expect`** (`changecheck.py check 91 --expect d2= d1= cover014=
+  fuel_lh= rpm= advance= air= --before 87-88 --record tel2`): **all
+  seven as predicted** — 2 +4.7 %, 1 −1.2 %, recognition 100 %, 0.96
+  l/h, 797 rpm, 10.2°, 2.79 g/s. The stop is read whole, the driver's
+  door open for 54 s in it; **read only to the door** (`--until 1690`,
+  3.5 minutes straight after the pulls) **the advance reads 10.8°, a
+  shift of +3.0 — against**: the spark on a hot engine just off the
+  pulls, *reasoned*; watched, not a move.
+- **What the frame shows that VCDS could not**: the lambda loop update
+  by update and the adaptations as they learn (`open.md` S1, *The
+  swing measured*; `lambda-adaptation.md`); each cylinder's misfire
+  count (the stop: 1 4, 3 4, 4 1, 2 0) and knock (S3, S4).
+
+**Nothing counts against it**; the frame stays. What it opens:
+`tools/aftercapture.py` reads a capture with it (the names are the
+ECU's), `minutetable.py` shows the ECU's figures at the car, and the
+converter's version 3.0 is specified on it (canfuel's `spec-3.0.md`).
 
 ## `fuel34b` — the four cylinders by pair: confirmed 17/12 evening (*the owner*), with the spark at the top
 
@@ -2082,13 +2085,12 @@ ranking is.
   unrest; the seat as on `72` — the choice is between the original and
   `stagez-10.bin`.
 - **`…-wot3-tel2`, the ECU's own figures on the bus with the engine
-  running — built 18/12 night, the write a step since the same night
-  (Part 1, *Next*), read on a start and a standing idle, not on the
-  protocol's drive (*the owner*)**:
-  `changecheck.py check NN --expect d2= d1= cover014= fuel_lh= rpm=
-  advance= air= --before 87-88 --record tel2`, the image changing no
-  map; the frame's own predictions and what counts against it in *The
-  ECU's own figures on the bus*, above.
+  running — read 19/12** (`90`, `91`; `changecheck.py check 91 --expect
+  d2= d1= cover014= fuel_lh= rpm= advance= air= --before 87-88 --record
+  tel2`): **all seven as predicted** on the nine-minute stop read whole;
+  the advance above every capture's (10.2°, a shift of +1.8), and
+  against on the stop's first 3.5 minutes alone (*The ECU's own figures
+  on the bus*, *`…-tel2` read*). **Stays.**
 - **`…-wot3-tel` — written 18/12 night, `89`: not read on its
   `--expect`** (the same seven, `--record tel`): the session was a
   start and 129 s of a cold idle, no warm standing idle, and every one

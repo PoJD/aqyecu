@@ -28,6 +28,14 @@ would show that: the default report against a capture that holds one of
 the owner's cuts (`cylscan.KNOWN_CUTS`) -- the slot that goes dead has
 to be the cylinder he pulled.
 
+**Only for the captures without the ECU's own frame** (through `89`).
+From `90` on the frame 0x6B0 carries the ECU's cylinder counter and
+names every cylinder outright (`ecuframe.py`); `ecuframe.py --bus` holds
+the mark to that counter -- on `90` and `91` the same cylinder in 99 %
+of the frames in the first 0.7 of every stroke, all four runs -- so the
+mark's names on the old captures stand, and this tool is not needed on
+a new one.
+
     python tools/cammark.py FILE...         every standing run: the mark,
                                             its margin, and the known cut
                                             where the run holds one

@@ -8,6 +8,11 @@ of the same capture), `render` draws `cylinders-share.svg` from the file
 alone. The figure sits in `idle-log.md`; `render --lang cs` draws it in
 Czech.
 
+The cylinders are named by the camshaft's mark (`cylscan.py`); on a
+capture with the ECU's own frame 0x6B0 (`90` on) the ECU's counter names
+the same cylinders (`ecuframe.py --bus`), so the rows read alike either
+side of it.
+
 Panel A, each cylinder's work per stroke against the mean of 1, 2 and 4, %
 (`cylscan.deviation()` over `swellscan.py`'s 30 s windows, warm, the A/C
 off, the median window): 1, 2 and 4 over every warm window; 3 apart on its

@@ -68,14 +68,17 @@ the converter's version 3.0 before it is flashed.
 
 **What the owner took from it, the same evening:**
 
-1. **C1 first — the ECU's own figures on the bus.** It is a step now:
+1. **C1 first — the ECU's own figures on the bus.** Done (19/12):
    read, designed and — at his word on the design — built as a recipe
    at the desk the same night (`ecu/README.md`, *The ECU's own figures
    on the bus*) and **written that night (`89`): the frame comes with
    the ignition on alone**. Its fix, `…-wot3-tel2`, was built the same
    night and written 19/12 (`90`, `91`): the frame comes with the engine
-   running and every field agrees with VCDS. The converter's version 3.0
-   reads it (19/12).
+   running, every field agrees with VCDS, and the ECU's cylinder counter
+   holds the camshaft's mark in every run. The converter's version 3.0
+   reads it (19/12). **Done**: `plan.md` Part 2, *The ECU's own figures
+   on the bus*, *`…-tel2` read*; the routine after a capture reads the
+   frame (`tools/aftercapture.py`, which was F1, 19/12).
 2. **E1**: he orders the larger PIC; days off.
 3. **A1 and A2 — the recordings with the intake on — not now**: they do
    not draw him for the moment. They stay proposals.
@@ -91,9 +94,9 @@ other steps stand as they were.
 ## A. Cylinder 3's cause, read with the intake on
 
 *The owner*, 18/12/2026 evening: **not now** — these do not draw him for
-the moment, and the ECU's own figures come first (`plan.md` Part 1, *The
-ECU's own figures on the bus*; what they stand in for of 6r and of the
-harness checks, and what they do not, is its Part 2). They stay proposals.
+the moment, and the ECU's own figures came first (written 19/12; what
+they stand in for of 6r and of the harness checks, and what they do
+not: `plan.md` Part 2, *The ECU's own figures on the bus*). They stay proposals.
 
 ### A1. The crank wheel's teeth, recorded on a sound card
 
@@ -307,47 +310,6 @@ estimate**, read off its odds (*The review of 10/12*).
 
 ## C. The engine ECU — its code and its images
 
-### C1. The ECU's own figures on the bus — taken into the plan, 18/12
-
-*The owner*, 18/12/2026 evening: a step. The desk read the image and
-designed the frame that night (`ecu/README.md`, *The ECU's own figures
-on the bus*: 0x6B0 from a free message object, four pages, 404 bytes of
-code), and at his word built it as the recipe
-`fuel34b-adv8-swing6-throttle-gate-wot3-tel` with `tools/ecuframe.py`
-to read the frame. **Written 18/12 night (`89`): the frame's bytes are
-right, and it comes with the ignition on alone** — its code stood in
-the loop the ECU runs before the start (`ecu/README.md`, *The first
-write*). **The fix, `…-wot3-tel2`, built the same night at his word**
-(*The fix*: the same frame from the running engine's pass, one changed
-jump), **its write the step** — `plan.md` Part 1, *Next*: the start,
-and a standing check of the frame against VCDS; what the frame stands
-in for and how sure it is, Part 2, *The ECU's own figures on the bus*.
-
-**Proposed with it** (*the desk*, 18/12 night, *reasoned*): **one
-ordinary captured drive on the image that sends the frame with the
-engine running (`…-wot3-tel2`), no VCDS and no protocol**,
-before the converter's version that reads the frame is flashed — the
-laptop left capturing on the way on from the standing check would do.
-The standing leaves three things unread: how many frames the adapter
-loses in the pulls, when a pass of the ECU's loop runs over its 10 ms;
-the four retards with a knock in them (at an idle all read zero), which
-`knockbus.py` checks from the same capture; and the misfire counts by
-cylinder once the wheel's band 1 is learnt on the overruns, against the
-camshaft's mark. It would also give the converter's tests real frames
-under load. Nothing about the engine waits for it.
-
-**And after it, the routine after a capture made simpler** (*the desk*,
-18/12 night, *reasoned*): on a capture with the frame the ECU names the
-cylinders and counts their misfires itself, so once `ecuframe.py --bus`
-has held the camshaft's mark to the ECU's counter on the first captures
-(one step, the same in every run) and its pulls stand beside
-`knockbus.py`'s, the steps of `CLAUDE.md`'s routine that estimate what
-the frame carries — each cylinder named by the mark (`cylscan.py`,
-`cammark.py`), the retard from b4 - b1 (`knockbus.py`) — would read the
-frame instead on those captures, with `ecuframe.py --minutes`; the old
-readers stay for every capture without it and as the check. A change
-to the routine is his to name, on what `--bus` shows.
-
 ### C2. A factor for each cylinder
 
 *Read 17/12, a design, not built* (`ecu/README.md`, *A factor for each
@@ -356,8 +318,9 @@ cylinder one value, and the four want three; 27 bytes in its place read a
 weight for each. On `88` 3 stands at −3.6 % and 2 at +2.9 % on the one
 value there is. It is the same kind of change as C1 — **in one image with
 it, the risk of a first code change is paid once** (*reasoned*). *C1 was
-built 18/12 night without it, as designed; this would be a recipe on
-top of it, or of its own.*
+built 18/12 night without it, as designed, and runs with the engine
+since 19/12 (`90`, `91`; `plan.md` Part 2, *`…-tel2` read*); this would
+be a recipe on top of it, or of its own.*
 
 ### C3. S12 traced in the code
 
@@ -532,17 +495,6 @@ ranking.
 ---
 
 ## F. The tools
-
-### F1. One command reads a capture
-
-*New 18/12.* `CLAUDE.md` asks for about ten steps after every captured
-drive — the fixture and its summary, the lamp, `cylscan`, `cylshare`,
-`changecheck`, `knockbus`, `tipinscan`, the display's drives. One
-`tools/readdrive.py` that runs them in order and writes one report makes a
-cloud session shorter and leaves no step out; each tool stays as it is.
-
-*A1's `toothscan.py` and A2's `pulsescan.py` are tools too, each with its
-item.*
 
 ### F2. The ECU's burst in canfuel's bus document, and what the adapter loses
 

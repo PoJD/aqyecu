@@ -4135,3 +4135,38 @@ counting").
 
 Read in `ecu/README.md`, *The first write*, *The fix*; `plan.md` Part 2,
 *The ECU's own figures on the bus*.
+
+## 19 December 2026, night — `…-wot3-tel2` written: the ECU's own frame with the engine running
+
+- **Repairs:** the ECU reflashed by the owner with
+  `fuel34b-adv8-swing6-throttle-gate-wot3-tel2.bin` — `wot3`'s maps as
+  they were and the frame 0x6B0 sent from the running engine's pass as
+  well; every adaptation reset by the write; the "no communication"
+  codes cleared and 098 by him.
+- **Tests:** the laptop session, the MFD out (`90`, `91`): the ignition
+  on, the start (about 00:13:20), VCDS 014 003 020, a short drive, 202
+  033 036 and 006 032 204 standing, a five-minute stop with the engine
+  off; then a drive with twelve full-throttle pulls (the first in 5th
+  into the wind) and a warm standing idle of about nine minutes, VCDS
+  014 003 020 throughout, 032 055 at the end (01:01:50); the fault
+  memory of the engine ECU twelve times. No reading before the write
+  (left out at his word).
+- **Changes after:**
+  - *measured:* **the frame with the engine running**, every field
+    agreeing with VCDS's; the ECU's cylinder counter on the camshaft's
+    mark's cylinder in 99 % of the frames; the lambda loop's update
+    every 10 ms. The idle's seven predicted figures as predicted
+    (`91`'s stop by the mark 1 −1.1, 3 −3.4, 4 −0.2, 2 +4.7 %); the
+    ECU's misfires over the stop 1 4, 3 4, 4 1, 2 0. At 4,800–5,300 rpm
+    eleven knocks in about 105 s, nine in long holds in 5th (cylinders
+    2 and 3). 032 0 / 0 → −3.9 / +5.5 % within eleven minutes of the
+    start, −4.7 / +5.5 at the end; no fault stored, the lamp out after
+    both starts.
+  - *felt:* the car fine, the same as before the write (*the owner*).
+  - *not known:* the 25-minute stop's figures (nine minutes only); the
+    other units' fault memories (not read, at his word).
+
+The frame is read by `tools/ecuframe.py` and the whole routine after a
+capture by `tools/aftercapture.py`; the cylinders of a capture with the
+frame are the ECU's own. Read in `plan.md` Part 2, *The ECU's own
+figures on the bus*, *`…-tel2` read*; `open.md` S1, S3, S4.

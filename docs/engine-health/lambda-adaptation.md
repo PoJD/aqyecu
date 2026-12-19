@@ -23,17 +23,22 @@ row here says where it went. Marks as in `open.md`: *owner*, *general*
 
 ---
 
-## Where it stands — 18 December 2026, late night
+## Where it stands — 19 December 2026, night
 
 *Each reading is in *The readings*, its drive in `idle-log.md`. (The
 full text before 18/12: [lambda-adaptation.md at b511687](https://github.com/PoJD/aqyecu/blob/b511687/docs/engine-health/lambda-adaptation.md).)*
 
-**The cells were reset once more on 18/12 late night** (the write of
-`…-wot3-tel`, `89`: 0.0 / 0.0 after two minutes of a cold idle, no
-reading before it), **and the next write, `…-wot3-tel2`, resets them
-again**: the next end-of-drive reading is a reset's first drive. From
-that image on the ECU's own frame carries both cells with the engine
-running, on every capture.
+**The cells were reset again on 19/12 night** (the write of
+`…-wot3-tel2`, no reading before it) **and read as they learnt, for the
+first time, on the ECU's own frame** (`90`, `91`; 0x6B0's page 1 every
+40 ms): **the part-load cell 0 → +4.7 % in 12 s of driving at about
+2,000 rpm** (379–391 s of `90`), +5.5 by 437 s; **the idle cell 0 →
+−3.9 % over the first stop's three minutes** (488–656 s), one step of
+0.78 % at a time. Through `91`'s motorway and pulls at 4,000 rpm and
+over the part-load cell **fell to +1.6–3.1 %** and came back to +4.7–5.5
+at part load; the idle cell −3.9 → −5.5 → −4.7 % at the warm stop.
+**−4.7 / +5.5 % at the end** (VCDS, 01:01:50). From now on every
+capture carries both cells as they move.
 
 **What is seen** (*The readings*, *What the data say*): the idle cell
 **−0.8 to −14.8 %, median −6.3 % (to 7/12), at every end-of-drive
@@ -326,6 +331,7 @@ date; the files `test/fixtures/vcds/vcds-*-032*.csv`):
 | 17/12 evening | **−5.5 / +8.6** (`86`'s end, 13:29:56) → **0.0 / 0.0** (16:22, before the write of `fuel34b-adv8-swing6-throttle-gate-wot3.bin` — **after the black cable had been in with the ignition on, the ECU in boot mode**; no write had been made yet) → reset (the write, about 16:30–16:40) **→ −4.7 / +6.3** (17:51:55–17:52:16, the end of a five-minute stop, the engine idling) | **`wot3`, `fuel34b-adv8-swing6-throttle-gate-wot3.bin`** (`87`): `gate`'s fuel and gate, the spark's top capped at 29° and its row at 5,000 rpm two steps back; the crank wheel relearnt, nineteen pulls by the bus' count (all high, b7 193), **a five-minute stop only** (*the owner*: no time), oil 98 °C. 055 −0.15 / −1.14 g/s. **006.4 −10.2 % before, −1.6 % at the end**, as on `85`. **The zero before the write is not a reset by the write**: *reasoned*, the boot-mode start on the black cable cleared it (not proven); from now on the reading before a write comes before the cable goes in. The idle cell within its range, the part-load cell high again (+6.3) |
 | 18/12 night | **−4.7 / +6.3** (01:16:26, cold, the ignition on) **→ −3.1 / +5.5** (02:25:50, the end of the warm stop, the engine idling) | **`wot3b`, the same image** (`88`): the second drive on it, nothing changed; twelve pulls (all high), **the warm stop of 38 minutes**, oil 98–99 °C, about 1 °C outside. 055 −1.07 / −1.17 g/s. 033 036 037 at the stop: 033.1 mean −0.3 %, the rear probe median 0.535 V (over 0.63 V 39 %), 037.3 0.0. The idle cell within its range, nearer zero after the hot idle |
 | 18/12 late night | *no reading before the write* (left out at the owner's word; the last is `88`'s −3.1 / +5.5, and two drives on the MFD since) → reset (the write of `fuel34b-adv8-swing6-throttle-gate-wot3-tel.bin`, done by 22:51) **→ 0.0 / 0.0** (22:58:04, the ignition on, the engine off, after 129 s of a cold idle) | **`…-wot3-tel`, the write** (`89`): `wot3`'s maps and the ECU's own frame; not driven, no warm idle, so the cells had nothing to learn from. 055 0.00 g/s. **The frame carries both cells** (0x6B0's page 1: 0 and 0 in every frame, as VCDS) — 032.1 as a signed byte about nought. Not a reading of the mixture. |
+| 19/12 night | reset (the write of `fuel34b-adv8-swing6-throttle-gate-wot3-tel2.bin`, 23:5x–00:09; no reading before it) **0.0 / 0.0** (the frame at the start of `90`) **→ 0.0 / +4.7** (12 s at about 2,000 rpm, 379–391 s) **→ −3.9 / +5.5** (the first standing idle, by 656 s; VCDS 032 at 00:19–00:20, 0.0 / +4.7 → +5.5, agrees with the frame sample by sample) **→ +1.6 to +3.1 at 4,000 rpm and over** (`91`'s motorway and pulls) **→ −4.7 / +5.5** (01:01:50, the end, the engine running) | **`…-tel2`, the write** (`90`, `91`): `wot3`'s maps and the ECU's own frame with the engine running — **the first readings of both cells as they learn**, page 1 of 0x6B0 every 40 ms. A short drive and a 78-s stop, then twelve pulls and a nine-minute warm stop at oil 100 °C. 055 −0.79 g/s at the end. 006.4 −9.4 % at 00:19 (VCDS), the frame's altitude factor 0.90 → 0.98 through `91`. The idle cell within its range; **the part-load cell's need smaller at high load than at part load** (*measured*; what it says of the causes is not weighed here — a ranking change is the owner's) |
 
 ## What the data say
 
