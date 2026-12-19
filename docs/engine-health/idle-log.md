@@ -4097,7 +4097,15 @@ seconds of idle, and a figure made just after rests on sixteen strokes
 a cylinder (canfuel's
 [`frames.md`](https://github.com/PoJD/canfuel/blob/main/docs/firmware/frames.md),
 0x605). 0x603 latched `UNHEALTHY` once in the first drive (the error
-counters at 0 when read); its moment is not known.
+counters at 0 when read); its moment is not known. **JP2 was off
+through these drives** (*the owner*, 19/12: not refitted after 2.1's
+flash, refitted after 3.0's), so MCLR had no 100 nF capacitor (canfuel's
+[`install.md`](https://github.com/PoJD/canfuel/blob/main/docs/firmware/install.md),
+*Programme*). Whether that set the latch is not shown: 0x603 read a
+plain power-on reset (cause 3) and an uptime unbroken since the ignition,
+so MCLR never reset the board, and the latch is set by the CAN error
+counters or the FIFO, which MCLR does not touch (*reasoned*). Drives on
+3.0 with JP2 back on and no oDSS read it: a latch again clears JP2.
 
 ## 18 December 2026, late night — `…-wot3-tel` written: the ECU's own frame, with the ignition on alone
 

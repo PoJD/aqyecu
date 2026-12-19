@@ -532,7 +532,8 @@ frames out. Proposed, in canfuel, by its rules:
     a lost frame be counted until 0x6B0's own counter; an overflow
     outside a write latches `UNHEALTHY` in 0x603 (JP1), which is
     clear on a drive but for the display's set-up — and once on
-    18/12 morning, its moment not known (`idle-log.md`).
+    18/12 morning, its moment not known, with JP2 off (*the owner*,
+    19/12; not shown to be the cause, `idle-log.md`).
   - **It loses frames while it writes its EEPROM, by design**: the
     loop stands 40–48 ms, the FIFO fills and the rest is dropped —
     about three of 0x280 a write, and of 0x6B0 about three or four,
