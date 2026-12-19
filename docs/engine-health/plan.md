@@ -29,7 +29,7 @@ of the cylinders in `open.md`.
 
 # Part 1 — what to do
 
-## Next — one write, `…-wot4-tel3`: the row at 5,000 rpm back at the original's cells and the ECU's second frame, 0x6B1; a drive with holds in 5th and a standing with VCDS
+## Next — one write, `…-wot4-tel3`: the row at 5,000 rpm back at the original's cells and the ECU's second frame, 0x6B1; a fault made on purpose and cleared over CAN; a drive with holds in 5th and a standing with VCDS
 
 *The owner*, 19/12/2026: `wot4` after `91`, `tel3` the same day (were
 `../proposals.md` C7 and C8), **the two in one write** (his word once
@@ -42,41 +42,65 @@ memory on a frame from the bus. One laptop session. **Neither can move the
 idle** (*the owner*, 19/12: the protocol, below): the holds
 and the pulls, **no 25-minute stop** — the standing of a quarter of an
 hour at its end is VCDS's, for the three sets that hold the new frame.
+**Before the drive, a fault made on purpose** (*the owner*, 19/12
+evening: the new code around the fault memory tested for real, not on
+an empty memory): injector 4's connector off with the engine idling,
+the fault read off the frame and by VCDS, then cleared over CAN on his
+word — steps 4 and 5.
 1. **In the garage, the ignition on, the engine off, the MFD still
    in**: he reads Adapt1 and Adapt2 off the display's page 6 and says
-   them. Then the converter out, and **the fault memory read by VCDS
-   before the black cable goes in**.
+   them, or photographs the page. Then the converter out, and **the
+   fault memory read by VCDS before the black cable goes in**.
 2. **The image built on the laptop** (`m59img.py shaped ORIGINAL OUT
    --recipe fuel34b-adv8-swing6-throttle-gate-wot4-tel3`), its SHA-256
    **`ae64df76f575711fd676dac9b7ede602897e146417da8852d4a3d728ce0e5789`**,
    `m59img.py verify` OK; **written** with `flash_m59.py write … --recipe
    fuel34b-adv8-swing6-throttle-gate-wot4-tel3 --slow`; the cable out,
-   the ignition off a minute.
-3. **The clearing over CAN, tried once — only on his word there.** The
-   ignition on, the engine stopped, the USBtin in, no capture running:
-   `python tools/ecuclear.py` listens and says what it heard (the two
-   frames, the fault page, 032 — at 0 / 0 from the write). **On his
-   "ano" alone**: `python tools/ecuclear.py --confirm --out
-   clear_z1.txt`. It says *cleared*, *not taken in* or *no answer*,
-   and **nothing is tried twice. Cleared or not taken in: the session
-   goes on.** **No frame from the ECU with the ignition on — before
-   the tool sends or after it: the ignition off and on once; still
-   none, `…-wot4-tel2` written back** (step 4's), nothing else tried.
-   What the tool heard is a capture of a few seconds: filtered as the
-   drive's (step 7) to the next free `test/fixtures/NN_clear_z1.txt`,
-   its lines into the commit's message. Then he clears the "no
-   communication" codes and runs 098 by hand, the ignition off and
-   on, as after every write.
-4. **The capture started, then the ignition on for half a minute with
-   the engine stopped, then the start**, VCDS **003 alone**. The
-   engine holds its idle for a minute, the engine lamp out, the ECU's
-   own rows in the minute table: on. **It does not start, does not
-   hold its idle or the lamp stays lit: switched off,
-   `fuel34b-adv8-swing6-throttle-gate-wot4-tel2` written back**
-   (SHA-256 `2bd6e13f7ac222273584a9689ba2111c7d27a5f1c0c1b3f1625c945aa4edfc8f`:
+   the ignition off a minute. Then he clears the "no communication"
+   codes and runs 098 by hand, the ignition off and on, as after
+   every write.
+3. **The capture started, then the ignition on for half a minute with
+   the engine stopped, then the start**, VCDS **003 alone**. **With
+   the ignition on the ECU's two frames come** (the ECU's own rows in
+   the minute table): **none — the ignition off and on once; still
+   none, `…-wot4-tel2` written back before the engine is started.**
+   The engine holds its idle for a minute, the engine lamp out. **It
+   does not start, does not hold its idle or the lamp stays lit:
+   switched off, `fuel34b-adv8-swing6-throttle-gate-wot4-tel2` written
+   back** (SHA-256 `2bd6e13f7ac222273584a9689ba2111c7d27a5f1c0c1b3f1625c945aa4edfc8f`:
    the same maps, the frame's code as it has run since 19/12),
    **nothing else tried**.
-5. **The drive** to oil 90 °C, 003 alone throughout; then **full
+4. **A fault made on purpose.** The engine idling, **he pulls injector
+   4's connector** — the one of the five cuts on `79` to `85` — and
+   says so. The session follows the fault page on the running capture
+   (`python tools/ecuframe.py CAPTURE --faults`) and **says when the
+   record stands on it** (17648, P1240, as VCDS worded it after each
+   of those cuts; the misfire's 16684 and 16688 if they come). **The
+   connector back on when the session says so, after a minute at the
+   latest**, the engine still running, and he says that too. Then the
+   session ends the 003 log (`<out>.stop`): **VCDS reads the fault
+   memory — the reading the page is held to** — and closes; the codes
+   to him. **No record on the page within the minute: the connector
+   back on all the same**; VCDS's reading says whether the ECU filed
+   one, and step 5 follows either way.
+5. **The fault cleared over CAN — only on his word there.** He
+   switches the engine off, then the ignition on again, the engine
+   stopped; the session stops the capture (the adapter's port is one
+   program's). `python tools/ecuclear.py` listens and says what it
+   heard: the two frames, the fault page — the record still on it
+   after the key — and 032. **On his "ano" alone**: `python
+   tools/ecuclear.py --confirm --out clear_z1.txt`. It says *cleared*,
+   *not taken in* or *no answer*, and **nothing is tried twice**.
+   *Cleared*: the session goes on. *Not taken in*, or *no answer*
+   with the two frames still coming: **he clears the engine's memory
+   by VCDS, by hand, as before**, and the session goes on. **No frame
+   from the ECU with the ignition on once the tool has sent: the
+   ignition off and on once; still none, `…-wot4-tel2` written
+   back**, nothing else tried.
+6. **The ignition off, a new capture and the 003 log started anew,
+   the ignition on, the start** — the log's fault reading before it
+   is **VCDS's word on the clearing**. **The drive** to oil 90 °C,
+   003 alone throughout; then **full
    throttle held in 5th through 4,800–5,300 rpm, as on `91`, where it
    is safe — two to four holds, about 90 s on that stretch in all,
    40 s at the least**, and **two or three full-throttle pulls in 3rd
@@ -84,17 +108,20 @@ hour at its end is VCDS's, for the three sets that hold the new frame.
    seconds from the capture and says when 40 and when 90 are in**
    (`python tools/ecuframe.py CAPTURE --knocks`, its line for
    4,800–5,300 rpm, 5th) — the seconds only.
-6. **A warm standing of about a quarter of an hour** in the everyday
+7. **A warm standing of about a quarter of an hour** in the everyday
    state, nothing touched, VCDS logging three sets in turn, about four
    minutes each: **`055 004 056`**, then **`026 037 030`**, then
    **`070 041 100`**.
-7. **"konec"**: the fault memory by VCDS, VCDS closed, the capture
-   stopped; the raw upload, the fixture filtered with **0x6B0 and
-   0x6B1** kept (`grep -E
-   '^t(1A0|280|288|320|420|480|520|6B0|6B1)'`), the logs, one commit,
-   one push — step 1's two figures, step 3's lines and both fault
-   readings in its message.
-8. **The MFD back in**: its pages 5 to 7 looked at once with the
+8. **"konec"**: the fault memory by VCDS, VCDS closed, the capture
+   stopped. **Three captures** — the start with the cut, the
+   clearing's few seconds, the drive — each with its raw upload and
+   its fixture at the next free number, in that order, filtered with
+   **0x6B0 and 0x6B1** kept (`grep -E
+   '^t(1A0|280|288|320|420|480|520|6B0|6B1)'`); the logs, one commit,
+   one push — step 1's two figures, the times the connector came off
+   and went back on, step 5's lines and every fault reading in its
+   message.
+9. **The MFD back in**: its pages 5 to 7 looked at once with the
    engine running — the ECU's rows live as before.
 
 ## After it — 020 with the pulls at about 20 °C
@@ -273,7 +300,7 @@ gear.
 SHA-256 `ae64df76…5789`. The maps alone are `…-wot4-tel2`
 (`2bd6e13f…fc8f`, three bytes apart from the image in the ECU — the
 two cells and the balance — built and never written): what goes back
-if the engine does not run (Part 1, step 4), for two cells at 5,000
+if the engine does not run (Part 1, step 3), for two cells at 5,000
 rpm and full load stop no start. The row then stands a step under the
 row at 4,600 on those two columns. Every adaptation is reset by the
 write, as by each before it.
@@ -494,8 +521,8 @@ standing as far as it reaches. **The frames**, by
   (`ecuframe.py --faults`: every record with the second it appeared
   or changed, and VCDS's five-digit number beside the P-code): no
   record with an empty memory — and on that page the count of
-  clearings run over CAN, 0 or what step 3 left — the same codes with
-  a stored one; **the ECU's running time one count more for every six minutes the
+  clearings run over CAN since the ignition came on, 0 through the
+  drive — the same codes with a stored one (step 4's); **the ECU's running time one count more for every six minutes the
   engine ran in the capture** (to a count; *not read*: whether the
   ignition on with the engine stopped counts as well), and a stored
   record's first filing never later than it;
@@ -516,9 +543,45 @@ written back for it, and the desk finds out why; a fault VCDS shows
 and the page does not, or the other way — the same; a figure of the
 `--expect` out of its range on two drives.
 
-**A stored code** to read the page on waits for the next real one —
-or, *at his word only*, a sensor's plug off for a few seconds with the
-ignition on, read both ways and cleared by him.
+**A stored code to read the page on — made on purpose** (*the owner*,
+19/12 evening: the new code around the fault memory tested for real
+before the drive; Part 1, steps 4 and 5; *it waited for the next real
+code until then*). Injector 4's connector off with the engine idling
+is the fault this car has filed five times on purpose: the cuts of
+`79` to `85`, 43–54 s each at a warm idle, left **17648 (P1240,
+injector 4, open circuit) in VCDS's reading after every one, and
+16684 and 16688 (P0300, P0304, the misfire) with it after four**
+(`test/fixtures/vcds/`, the fault readings of `fuel134` to `image`).
+**Predicted** (*reasoned*): within the minute the page shows a record
+for 17648 in its three frames, its first filing the count the ECU's
+running time stands at on pages 3 and 7 then; the misfire's two may
+follow; on 0x6B0 the ECU's misfire count rises on cylinder 4 alone
+and its roughness is the largest there — the ECU's own name for the
+plug he pulled, and a sixth cut to hold the camshaft's mark to
+(`cammark.py`); with the connector back on the record stays; **VCDS's
+reading at the end of the 003 log names the same codes, no more and
+no fewer**; the record is still on the page after the key
+(`ecuclear.py`, listening). *Not known*: how many seconds the ECU
+takes to file it — VCDS never showed when, the page's second will —
+whether the engine lamp lights with it, and whether it is filed at
+all a few minutes after a cold start: every cut so far was warm.
+**Against it**: VCDS has a code the page lacks, or the page one VCDS
+lacks — page 5's reading of the memory is wrong, the desk finds out
+why, nothing is written back for it, and the clearing is tried all
+the same (its count and VCDS's next reading decide); neither has one
+— the ECU files no open injector that soon after a cold start: the
+clearing is then tried on the empty memory, its count alone the
+witness, and the cut is made once more at the end of the warm
+standing (Part 1, step 7), where five of five were filed — read both
+ways and cleared on a new word of his (there a clearing costs the
+drive's 032, which the frame holds to its last second, and whatever
+else it forgets). **What it costs**: about five
+minutes, and a minute on three cylinders — no fuel goes into the dead
+one, so the catalyst gets air alone; whatever that minute teaches 032
+and the misfire counters is reset by the clearing, and by VCDS's
+where the frame is not taken in, so **the drive starts from 0 / 0
+either way**, as after the write; the cut has a capture of its own,
+so no figure of the drive holds it.
 
 **The clearing over CAN** (*the owner*, 19/12: built into this image
 before its write — a write fewer if it works; if it does not, the car
@@ -532,33 +595,41 @@ runs in that same loop. **It clears what VCDS's 05 clears: the faults,
 the freeze frames, the misfire counters, the readiness and the lambda
 adaptations (032 to 0 / 0).** The empty fault page carries how often
 it has run since the ignition came on, so a clearing of an empty
-memory still shows. **Why step 3 stands where it does**: right after
-the write 032 is at 0 / 0 already and no test has run — the one moment
-a clearing costs nothing — and the engine has not been started on the
-image yet, so what the clearing does and what the image does are read
-apart. **Predicted** (*reasoned*): `ecuclear.py` hears both frames,
-the memory empty and the count 0, 032 at 0 / 0; after the frame
-**"cleared": the memory empty, the count 1**, the readiness byte `6D`;
-VCDS's reading before the drive shows no code in the engine's unit.
-**About three in four** — the set-up is the ECU's own row for 0x440
-and the routines are the ECU's own, but no receive of ours has run on
-this controller. **Against it**: *not taken in* — the count still 0:
-the object's set-up or the controller's taking of the frame, to be
-read at the desk, and VCDS clears as before; *no answer*, or the two
-frames gone with the ignition on where `90` and `91` had them — the
-look at the object stands in that loop behind the frames: the
-ignition off and on once, and if they stay away `…-wot4-tel2` goes
-back before the engine is started. **What the test
-does not show**: the routines on a memory that holds a record (the
-count says they came back; the first real code read both ways says
-the rest), and anything with the engine running — the tool refuses to
-send then, and the pass's code holds none of it. **Claude sends the
+memory still shows. **Why step 5 stands where it does** (*the owner*,
+19/12 evening; until then it stood before the first start, on an
+empty memory): the image has started and held its idle by then (step
+3), so what the clearing does and what the image does are still read
+apart; the memory holds a real record, the case a clearing is for;
+and 032 stands at 0 / 0 from the write with a few minutes of a cold
+idle behind it — the one moment a clearing costs nothing. The same
+holds for whatever else a clearing may forget: the crank wheel's
+learning and the knock memory are *not read* there, and the write
+has just forgotten both.
+**Predicted** (*reasoned*): `ecuclear.py` hears both frames, step 4's
+record on the page, the count 0; after the frame **"cleared": the
+memory empty, the count 1**, 032 at 0 / 0, the readiness byte `6D`;
+**VCDS's reading before the drive's log shows no code in the engine's
+unit.** **About three in four** — the set-up is the ECU's own row for
+0x440 and the routines are the ECU's own, but no receive of ours has
+run on this controller. **Against it**: *not taken in* — the count
+still 0 and the record still there: the object's set-up or the
+controller's taking of the frame, to be read at the desk, and VCDS
+clears as before; *the count 1 and VCDS still showing the code* — the
+routines came back without clearing what VCDS reads: the same; *no
+answer*, or the two frames gone with the ignition on where step 3 had
+them — the look at the object stands in that loop behind the frames:
+the ignition off and on once, and if they stay away `…-wot4-tel2`
+goes back. **What the test does not show**: a clearing of more than
+one cut leaves in the memory, a record whose last filing is later
+than its first (six minutes of running between the two), and anything
+with the engine running — the tool refuses to send then, and the
+pass's code holds none of it. **Claude sends the
 frame only on his word, each time** (`CLAUDE.md`).
 
 **What VCDS keeps for good**: every other write — 098 and the other
 basic settings, the idle's adaptation, coding, output tests — the
 other units' memories (the "no communication" codes after a write are
-the cluster's and the gateway's), the engine's own until step 3 has
+the cluster's and the gateway's), the engine's own until step 5 has
 shown the clearing over CAN to work, and the ECU's own write through
 the black cable. **After it, proposals still** (`../proposals.md`
 F4): the tools moved off VCDS's logs and this file's protocol without
@@ -872,9 +943,13 @@ ranking is.
   rpm); the knock by `ecuframe.py --knocks` — in 5th at 4,800–5,300
   rpm 0.3–0.6 a 10 s over 40 s or more (`91` 1.03), a miss at 0.9 or
   over; every field of 0x6B1 held to VCDS by `ecuframe.py --vcds`, the
-  fault page to VCDS's reading at both ends; **the clearing over CAN,
-  on his word, before the first start: "cleared", the empty page's
-  count 0 → 1** (`ecuclear.py`; *The clearing over CAN*, above).
+  fault page to VCDS's reading at both ends; **a fault made on
+  purpose after the first start — injector 4's connector off: 17648
+  on the fault page and in VCDS's reading alike — and its clearing
+  over CAN, on his word: "cleared", the page empty, its count 0 → 1,
+  VCDS's next reading empty** (`ecuframe.py --faults`, `ecuclear.py`;
+  *A stored code to read the page on*, *The clearing over CAN*,
+  above).
 - **Step 3, repair A — the soak of 3's and 4's chambers and inlet
   ports, and the EPR flush** (a repair: the pulls and the warm stop
   both): `--expect floor_d3+@H13 swells_h-@H1
