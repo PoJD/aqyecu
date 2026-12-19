@@ -76,6 +76,19 @@ class TheVcdsLog(unittest.TestCase):
                 self.assertEqual(values["spark"], want[5].strip())
                 self.assertEqual(values["maf"], want[3].strip())
 
+    def test_the_loads_state_bits_are_not_the_load(self):
+        """055 and 056 end in "zatizeni Stav", 0000 (19/12/2026)."""
+        with open(os.path.join(os.path.dirname(VCDS), "vcds-step6q-B-003.csv"),
+                  "rb") as fh:
+            lines = fh.read().splitlines(keepends=True)
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "log 55.CSV")
+            text = b"".join(lines)
+            self.assertIn(b"uhel,", text)
+            with open(path, "wb") as fh:
+                fh.write(text.replace(b"uhel,", b"zatizeni Stav,"))
+            self.assertNotIn("load", mt.read_vcds(path)[0])
+
     def test_014_is_found_wherever_it_stands_in_the_log(self):
         self.assertEqual(mt.groups_of(",Skupina A:,'003,,,,Skupina B:,'014"),
                          ["003", "014"])
@@ -113,6 +126,10 @@ class TheEcusRows(unittest.TestCase):
                     rows = dict(mt.ecu_rows(frames, L, lang))
                     self.assertTrue(rows[L["e_rough"]].endswith("(%s)" % L["band1"][learnt]),
                                     rows[L["e_rough"]])
+                    # the engine stopped at `91`'s start
+                    self.assertEqual(int(rows[L["e_load"]]) > 0, learnt)
+                    share = float(rows[L["e_caught"]].split()[0])
+                    self.assertTrue(0 < share <= 100, share)
 
 
 class TheTable(unittest.TestCase):

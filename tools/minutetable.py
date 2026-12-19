@@ -22,6 +22,7 @@ markdown table, transposed (one row per quantity, so it fits a phone):
   by its own cylinders (`ecuframe.figures()`): each cylinder's roughness
   (202's unit; 4 to 5 counts a misfire) and behind them whether the crank
   wheel's band 1 is learnt (204.1), the misfires it counted and the
+  load (A6, the maps' axis, as on the converter's idle page), the
   knock control's largest retard and its knocks; the lambda controller,
   both probes, 032's two cells. These need no name from the mark. At a
   standstill the roughness and the misfires stand with the idle's rows.
@@ -71,6 +72,7 @@ LABELS = {
         "never": "not yet", "vcds": "VCDS", "norow": "no row yet",
         "e_rough": "ECU roughness 1 / 2 / 3 / 4", "e_misf": "ECU misfires in the minute 1 / 2 / 3 / 4",
         "e_ret": "ECU retard, largest (knocks) 1 / 2 / 3 / 4", "e_lam": "ECU lambda / front / rear",
+        "e_load": "ECU load (A6)",
         "e_032": "ECU 032 idle / part", "e_caught": "ECU frame caught",
         "band1": {True: "band1 learnt", False: "band1 not learnt", None: "band1 ?"},
     },
@@ -93,6 +95,7 @@ LABELS = {
         "never": "zatím ne", "vcds": "VCDS", "norow": "zatím žádný řádek",
         "e_rough": "ECU neklid 1 / 2 / 3 / 4", "e_misf": "ECU misfiry za minutu 1 / 2 / 3 / 4",
         "e_ret": "ECU retard nejvíc (klepnutí) 1 / 2 / 3 / 4", "e_lam": "ECU lambda / přední / zadní",
+        "e_load": "ECU zátěž (A6)",
         "e_032": "ECU 032 volnoběh / část. zátěž", "e_caught": "ECU rámec zachycen",
         "band1": {True: "band1 naučen", False: "band1 nenaučen", None: "band1 ?"},
     },
@@ -107,7 +110,9 @@ STOP_RE = re.compile(r"standing ([\d.]+) min: IdleHealth (\d+) \(last (\d+) s id
 #: "hmotn" (003.2, hmotn.nasav.vzduchu), not "vzduchu": with 006 in the
 #: log its third field, the intake air's temperature (teplota nasav.
 #: vzduchu), comes first and took the row (`alt1`, 16/12/2026).
-VCDS_KEYS = [("load", "zatizeni"), ("maf", "hmotn"), ("throttle", "klapka"),
+#: "Motor zatizeni", not "zatizeni": 055 and 056 end in the load's state
+#: bits (zatizeni Stav), which took the load's row (`wot4tel3`, 19/12/2026).
+VCDS_KEYS = [("load", "Motor zatizeni"), ("maf", "hmotn"), ("throttle", "klapka"),
              ("spark", "predstihu"), ("lambda", "lambda rizeni"),
              ("probe", "Oxygen"), ("t014", "celkovy"), ("d014", "Rozpoznani")]
 UNITS = {"load": " %", "maf": " g/s", "throttle": "°", "spark": "°",
@@ -250,8 +255,12 @@ def ecu_rows(frames, L, lang, window_s=60.0):
     def med(xs, d):
         return num(lang, f"{statistics.median(xs):.{d}f}").replace("-", "−") if xs else "?"
     caught = ecuframe.caught(rows_, bursts)
-    share = caught["frames"] / caught["bursts"] if caught["bursts"] else 0.0
-    return [(L["e_rough"], rough), (L["e_misf"], misf), (L["e_ret"], ret + " °KW"),
+    # by the frame's own counter: 0x280's frames are lost on the way too,
+    # and against them the share read 105 % (19/12/2026)
+    share = caught["frames"] / (caught["frames"] + caught["lost"])
+    load = f"{f['load']:.0f}" if f["load"] is not None else "?"
+    return [(L["e_rough"], rough), (L["e_misf"], misf), (L["e_load"], load),
+            (L["e_ret"], ret + " °KW"),
             (L["e_lam"], "%s %% / %s V / %s V" % (med(f["lam"], 2), med(f["front"], 3),
                                                   med(f["rear"], 3))),
             (L["e_032"], "%s / %s %%" % (med(f["add"], 1), med(f["mul"], 1))),
