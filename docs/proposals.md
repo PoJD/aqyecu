@@ -479,8 +479,8 @@ memory empty nothing is sent. The pedal was measured with the engine
 stopped: `33`, four presses to 28–55 % of the travel, and `95`, made for
 it, three to the floor (b5 221, 35 between).
 
-**What is left**: 4.0 flashed, with its TRI on the MFD, and the first
-clearing by the pedal seen on the car — which needs a fault to clear. The
+**What is left**: 4.0 is in the converter since 19/12 night; its TRI
+on the MFD, and the first clearing by the pedal seen on the car — which needs a fault to clear. The
 same frame sent by the laptop worked (`93`).
 
 ### E8. Sensors on the display's own inputs — no change to the converter
