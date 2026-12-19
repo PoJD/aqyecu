@@ -79,10 +79,12 @@ test/fixtures/    recordings from the car; README.md documents every one
 docs/engine-health/  the car's own engine
 docs/audit/       the independent auditor's, read-only to Claude (below)
 docs/proposals.md what could be done next, in one list (below)
-docs/artifacts/   specs of the owner's private artifacts made from this
-                  work (the ECU document, the presentation): each is
-                  built from its spec, and changed there first
 ```
+
+**The specs of the owner's two private artifacts made from this work**
+(the ECU document, the presentation) **were deleted once both were done**
+(*the maintainer*, 19/12/2026), with the ECU document's figure builder:
+`git show 0bb7953:docs/artifacts/`.
 
 **`docs/proposals.md` is the one list of what could be done next**
 (*the maintainer*, 18/12/2026) — on the car, in the ECU, in the tools, in
