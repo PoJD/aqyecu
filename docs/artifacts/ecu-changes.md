@@ -1,7 +1,9 @@
 # Spec — "Inside the Beetle's ECU: what we changed, and how"
 
-**Status: approved to build** (*the owner*, 19/12/2026, "Super"; the
-open decisions taken as recommended below until he says otherwise). This
+**Status: built and published** (19/12/2026), private to the owner as
+*Beetle AQY ECU — what we changed* (find it with `list_artifacts`);
+approved to build the same day (*the owner*, "Super"; the open
+decisions taken as recommended below until he says otherwise). This
 file stays the source the artifact is built from, and every change to
 the artifact starts as a change here (*the owner*, 19/12/2026: "keep it in docs as a spec, so we
 can tune it later, outside this session too").
@@ -301,24 +303,40 @@ orange** — told apart by lightness too, readable in grey.
 1. The original image from the private artifact *Beetle AQY ECU
    flashes* into the scratchpad (`m59img.py unpack … --sha`); the
    images in the ECU and next built from it (`m59img.py shaped`,
-   `verify`).
-2. `python docs/artifacts/figures.py --original O --image I [--next N]
-   --out DIR` — **to be written with the first build**: standard
-   library, SVG only, every number it draws computed from the images
-   and the recipes; **no figure is committed** (they carry factory
+   `verify`). `figures.py` checks both again against their recipes.
+2. The page's text is **`docs/artifacts/ecu-changes.html`**, a template
+   holding only what the repository already says: every figure is a
+   `<!--fig:NAME-->` marker, every generated number a
+   `<!--num:KEY-->` marker, and the pseudocode and the listings are
+   raw text in `<pre class="java">` and `<pre class="asm">`, escaped
+   and highlighted by the builder. **A change to the document is made
+   there and in this spec, never in the published page.**
+3. `python docs/artifacts/figures.py --original O --image I --next N
+   --capture test/fixtures/91_wot3tel2b_z1.txt --out DIR --page
+   docs/artifacts/ecu-changes.html --commit SHA` — standard library,
+   SVG only, every number it draws computed from the images, the
+   recipes, `docs/engine-health/captures.csv` and the capture. It
+   writes the figures, `numbers.json` and `index.html` into DIR, which
+   it refuses inside the repository, and stops if a marker is left.
+   **No figure and no built page is committed** (they carry factory
    calibration values), and the images are deleted after.
-3. The page written from this spec, the figures beside it, the PDF
-   rendered from it; published as one artifact; the link given.
-4. Looked at, desktop and phone width, before the link is handed over.
+4. The PDF rendered from the built page by Chromium's print (A4, the
+   page's print styles: the absolute maps and both differences, every
+   listing wrapped), as `ecu-changes.pdf` beside `index.html`;
+   published as one artifact, private to the owner.
+5. Looked at, desktop and phone width, light and dark, and the PDF
+   page by page, before the link is handed over.
 
-## Decisions for the approval
+## Decisions
 
-- The format: an HTML page with a PDF inside (above), or a Claude Doc.
-- The pseudocode's style (the sample above), and the depth: section
-  snippets of 20–60 lines, the whole program about 80.
-- Whether `wot4` appears as "next" or waits until it is written.
+- The format: an HTML page with the PDF inside (the owner, 19/12/2026).
+- The pseudocode's style as the sample above; section snippets of
+  20–60 lines, the whole program about 80.
+- `wot4` appears as "next", built and not written, until it is.
 
 ## Revisions
 
 - 19/12/2026 — first proposal; approved to build the same day, with
   *What comes next* added for the proposal of a VCDS-free recording.
+- 19/12/2026 — built: the template and `figures.py` committed, the
+  first version published.
