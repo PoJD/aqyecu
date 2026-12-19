@@ -553,6 +553,26 @@ at its first frame beside the capture.
 **And `plan.md`'s protocol without VCDS's logs**: the fault memory
 from the frame at both ends, VCDS plugged in for a change alone.
 
+### F5. VCDS's own fault texts, from the reader's own installation
+
+*New 19/12 (the owner's question: where VCDS takes a fault's text
+from, and whether the tools could spell a code out).* The tools spell
+out every code this ECU can file in the project's own English
+(`tools/faultwords.py`, 19/12: 99 codes, kept with the tool); VCDS's
+own Czech words stand beside them only for the nine codes it has read
+off this car. **What a laptop session could add**: look in the VCDS
+installation for the file its fault texts are in — read only, nothing
+in the installation changed — and, if it is plain text, have
+`faultwords.py` take VCDS's words for every code from the reader's own
+copy, as `vcdslabels.py` takes the label: an option, else a variable
+of the environment, else the install, and the same tool without one.
+**Never in the repository** (the texts are Ross-Tech's); a copy in a
+private artifact of the owner's for a cloud session. If the file is
+not plain text it is left alone — nothing of VCDS's is broken open —
+and the words kept here stay the tools'. *Not known*: where VCDS keeps
+the texts and in what form. **Two codes it would settle**: P1560 and
+P1660, whose words here no source for this ECU gave.
+
 ## G. A new board — closed 18/12/2026
 
 **No revision B** (*the owner*, 18/12/2026, with the review): the board
