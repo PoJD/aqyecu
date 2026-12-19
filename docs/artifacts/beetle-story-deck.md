@@ -103,9 +103,10 @@ Times are speaking times; the notes carry them. 32 slides in the talk,
 the appendix after the closing slide.
 
 ### Opening — 1.5 min
-1. **Cover** — the car, full-bleed; the title (draft): *One cylinder,
-   91 recordings, 404 bytes — debugging a 2000 VW Beetle with an AI*
-   (the count of recordings as it stands at the build).
+1. **Cover** — the engine with its intake off, full-bleed (no photo
+   of the whole car without its plate); the title: *One cylinder, 90
+   recordings, 404 bytes — debugging a 2000 VW Beetle with an AI* (the
+   count of recordings as it stands at the build: 90 fixtures).
 2. **The complaint** — the idle dip in one picture (`dip-profile.svg`):
    every few seconds the engine stumbles; forum threads about this
    engine end unresolved.
@@ -156,12 +157,13 @@ the appendix after the closing slide.
     disagreement kept and the owner deciding; one finding and its
     answer.
 14. **The ECU starts talking** — since 19/12 the ECU streams its own
-    figures (0x6B0) every 10 ms: the procedures turn round, VCDS only
-    for what the frame and the display lack (*the owner*, 19/12/2026);
-    and the next step, being built since 19/12: a second frame (0x6B1)
-    so that no recording needs VCDS, the fault memory read among it,
-    VCDS and the OBD socket kept for writes — told from its record at
-    the build, as written if it is.
+    figures (0x6B0) every 10 ms, and beside it the second frame (0x6B1,
+    `tel3`) with the air, the spark, the idle regulator, the knock
+    sensors and the fault memory: no recording needs VCDS, which is
+    kept for writes, and the OBD socket for changes. **`wot4` and
+    `tel3` are told as in the ECU and working** (*the owner*,
+    19/12/2026: "count that this map is already in the car and
+    everything works; we tune it on the car this weekend").
 
 ### 4 · The prompts that mattered — 4 min
 15–18. **Prompt cards**, five to seven from the table above, one or
@@ -209,8 +211,8 @@ before the talk); `wot3` is one step of its history.
     the five repositories, recordings, VCDS logs, ECU writes, tools,
     hypotheses refuted: **every number generated at build time**.
 32. **Where it stands, and questions** — cylinder 3 still the open
-    question; the image in the ECU at the build (`wot4`'s spark map,
-    with 0x6B1 if it is written); what comes in spring.
+    question; the image in the ECU, `wot4` with `tel3`, tuned on the
+    car the weekend of 19–20/12; what comes in spring.
 
 ### Appendix (after the closing slide; in the PDF, not in the talk)
 - **A · The ECU document** — every section of `ecu-changes.md` on its
@@ -254,6 +256,8 @@ before the talk); `wot3` is one step of its history.
 - The length: 32 slides, 25–30 minutes, nothing cut.
 - The spark map: `wot4` as the image in the ECU.
 - Which Claude model did what: on the deck, from the commits' trailers.
+- `wot4` and `tel3` as the image in the ECU, written and working; the
+  auditor named as ChatGPT Astra.
 
 ## Revisions
 
@@ -264,3 +268,7 @@ before the talk); `wot3` is one step of its history.
   the team, slide 14 with proposal C8.
 - 19/12/2026 — C8 taken as the next step: slide 14 and slide 32 tell it
   as being built, or as written if it is by the build.
+- 19/12/2026 — the owner: `wot4` and `tel3` in the ECU and working
+  (slides 14, 32); built — the cover the engine with its intake off,
+  the title's count 90 (the fixtures at the build), the figures from
+  `…-wot4-tel3` itself (`059be42`).
