@@ -2335,7 +2335,7 @@ on the car*, below).
   | `4E` / `4F` | the air, 003.2 and 002.4 | × 25 / 2, then KWP's g/s (the high byte × 1.421 and the low over 182): about 0.069 g/s a count |
   | `CD70` | the meter's own load before the cap | no block shows it (*The altitude factor, the throttle model and the cap*) |
   | `B9` | the throttle plate, 003.3 | 0.434° a count |
-  | `7F`, `7E` | the last cylinder's ignition byte, 003.4, and the byte before the cylinder's own retard | 0.75 × (96 − v) °BTDC; 003.4 reads `D348` instead while bit 7 of `8D` is set (*not read* when that is) |
+  | `7F`, `7E` | the last cylinder's ignition byte, 003.4, and the byte before the cylinder's own retard | 0.75 × (96 − v) °BTDC; 003.4 reads `D348` instead while bit 7 of `8D` is set — the idle's spark fired by time (*The idle's spark is fired by time*, below) |
   | `CA92` | the cap, D of the load field | `A6` / (`CA92` / 100) is 002.2, 014.2 |
   | `9C` | the supply, 004.2 | 0.07 V a count |
   | `9A` | the intake air, 004.4 and 006.3 | 1.5 °C × ((v >> 1) − 32) |
@@ -2788,10 +2788,105 @@ logs): 003.3, 004.2, 004.4, 026, 030, 037.2, 037.3, 041, 055.4, 056,
   the idle's spark stabiliser at work. At 500–1,000 rpm 825 of 1,252
   samples differ (VCDS 2–13°, median 9°; the frame 12.0–12.75°); from
   1,000 rpm 97 % agree. A spark at a standing idle is VCDS's until the
-  frame carries `D348` and that bit (`../docs/proposals.md`).
+  frame carries `D348` (`../docs/proposals.md`, F5); what that cell is
+  and what carrying it takes: *The idle's spark is fired by time*,
+  below.
 - **003.2** agrees in 85 % of the samples, 98 % within 0.3 s, the rest
   mostly two counts high — the air moves between the two reads; not
   read further.
+
+### The idle's spark is fired by time — what 003.4 shows at a standing idle (read 19/12/2026 night)
+
+*The owner's* question (19/12 night: the second frame's spark is not
+VCDS's at the idle — can that be put right?). Read in the original
+image; nothing built.
+
+- **What VCDS shows**: 003.4's handler (`0x2D973`) loads `7F` and,
+  while bit 7 of `8D` stands, `D348` in its place. One instruction
+  writes `D348`, one sets that bit and one clears it, all three in the
+  ignition's own routine (bank 3, `0x0F3C0`–`0x0F501`), run for each
+  spark.
+- **What that routine does.** With bit 0 of `D346` set and the last
+  tooth's period at 2,000 counts or under (two stamps of the buffer
+  `016C` points into) it sets bit 7 of `8D`, takes **the time
+  `CEE0`**, holds it between 8 and 14 of that tooth's periods and
+  **asks for the spark that time after the reference** (`5E` = `CD5C`
+  + the time; that `CD5C` is the reference tooth's own stamp is
+  *reasoned*, not traced). **`D348` is that time × 8 over the tooth's
+  period**: the ignition byte the timed spark comes to at the crank's
+  present speed, in `7F`'s unit — 0.75° a count from 72° BTDC, an
+  eighth of a 6° tooth, so the hold is 48 to 84° behind the reference
+  (a spark between 24° before and 12° after TDC) and the 2,000 counts
+  500 rpm. With bit 0 of `D346` clear, or under 500 rpm, bit 7 of `8D`
+  is cleared (`0x0F501`) and the spark is `7F`'s, by angle.
+- **Where the time comes from** (bank 8, `0x213D0`–`0x214A3`): 12,500
+  over `5D` — the microseconds 0.75° of crank takes **at the idle
+  speed asked for** — times `7E`, the common ignition byte (`D2B9`
+  added to it while bit 7 of `88` stands, *not read*), times a factor
+  over 128 from a curve on register `C0`, breakpoints 0, 1, 2, 4, 8
+  and 16:
+
+  | | the curve | 0 | 1 | 2 | 4 | 8 | 16 |
+  |---|---|---|---|---|---|---|---|
+  | bit 6 of `91` clear | `0xA9E3` | 128 | 125 | 122 | 119 | 115 | 108 |
+  | set, `D347` 0 | `0xA9D5` | 128 | 130 | 133 | 137 | 141 | 143 |
+  | set, `D347` 0, bit 0 of `D22B` set | `0xA9F1` | 128 | 130 | 133 | 140 | 141 | 145 |
+  | set, `D347` not 0 | — | 128 | | | | | |
+
+  The state is `D346`'s: bit 2 on while the idle's conditions hold
+  (bits of `88`, `89`, `8A`, `90` and `98`, `D0C8` under a limit, a
+  hysteresis on bit 6 of `91`; *not read one by one*), bit 0 once the
+  time is made.
+- **So the idle's spark stabiliser is a spark fired at a time.** The
+  angle asked for is turned into the time it takes at the *target*
+  speed; an engine turning slower has turned fewer degrees by then and
+  gets its spark earlier, a faster one later — 0.75 × `7E` over the
+  target, 0.08° a rpm at `7E` 79 and 780 rpm, with no map in it — and
+  the curve adds to it either side: later still above the target,
+  earlier still under it. `7F` is not what fires then; `7E` is what
+  the time is made from.
+- **Held to `94`** (19/12 night; a scratch script, not kept): VCDS's
+  003.4 at 500–1,000 rpm, 1,233 samples, against `7E` × n over the
+  target × the curve — n the nearest 0x280's engine speed, the target
+  0x6B1's `5D`, bit 6 of `91` taken as "above the target" and `C0` as
+  the distance from it in 10 rpm (*reasoned* from the fit: at 5 and at
+  2.5 rpm a count the median stands 2.0 and 3.4° off). **The factor
+  VCDS's values imply is the curve's**: 115 at 80 rpm under the target
+  (the curve 115), 131 at 10–20 rpm over (130–133), 133 at 20–30
+  (133–135), 137 at 60–80 (139–141). **The median difference is
+  +0.4°, but only 52 % of the samples stand within 1.5° and 82 %
+  within 3°**: the one tooth's period is not the half turn's mean that
+  0x280 carries, a sample and a frame are never of one instant, and
+  216 of VCDS's samples are the frame's `7F` itself (the bit clear at
+  that read, or the timed spark at the same value). **The frame as it
+  is gives a warm stop's mean advance to about half a degree and no
+  single sample** — and no gain against engine speed that is not the
+  law's own.
+- **The gain `captures.csv` reads on the original's maps** (−0.21 to
+  −0.22° a rpm; *What `70` was*, above) is of this size (*reasoned*,
+  arithmetic and no fit): the time's 0.08 and the curve's first step —
+  0.09 above the target, 0.14 under it (2 and 3 / 128 of 79 counts in
+  10 rpm) — 0.17 to 0.22 before any slope of the idle rows' own.
+- **What carrying it takes — prototyped at the desk, not built.** b6
+  of pages 0 and 4 filled as VCDS's handler fills 003.4 — `7F`, or
+  `D348` while bit 7 of `8D` stands: four instructions for one (`LDBZE
+  F0,7F`, `JBC 8D,7`, `LDB F0,D348`, `STB F0,E8BD`), **11 bytes more
+  in each bank** (808 for 797; the clearing's code 11 bytes further
+  on; 344 and 200 bytes stay erased), no cell moved and no hook
+  touched — the byte becomes "003.4 as VCDS shows it". In a scratch
+  copy of `m59tel.py`, on the interpreter: pages 0 and 4 from both
+  hooks, the bit clear and set, the other bits of `8D` set or not —
+  b6 `7F` or `D348`, every other byte of the frame, `8D`, `7F` and
+  `D348` as before, two or three instructions more a frame of those
+  pages. **What is given up**: `7F` while the stabiliser fires by
+  time, when no spark is `7F`'s; the angle asked for stays in b7
+  (`7E`). **What reads it unchanged**: the converter's 4.0 takes b6 as
+  it comes (canfuel's `decode.c`), so the display's Spark would show
+  the timed spark — restless at an idle, as VCDS's is. A read that
+  falls between the bit's set and `D348`'s store, a dozen instructions
+  on, shows the spark before's value; VCDS's own handler can do the
+  same. *Not checked*: the cell against 003 on a capture, as every
+  cell of the frame was.
 
 ### How the fault memory is cleared — read 19/12/2026
 

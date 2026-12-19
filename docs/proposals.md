@@ -598,16 +598,36 @@ from the frame at both ends, VCDS plugged in for a change alone.
 
 ### F5. 0x6B1 to carry the idle's spark as VCDS shows it
 
-*New 19/12 evening, from `94`.* At a standing idle VCDS's 003.4 is
-`D348`, not the ignition byte `7F` the frame carries: VCDS takes it
-while bit 7 of `8D` is set, the idle's spark stabiliser
-(`../ecu/README.md`, *The second frame, read on the car*: 825 of 1,252
-idle samples differ, 97 % agree from 1,000 rpm). Two cells more on
-page 0 or 4 of 0x6B1 (`D348`, and `8D`'s bit) would give the idle's
-advance and the spark's gain without VCDS — what `changecheck.py`
-still reads from 003 (`advance`, `spark_gain`). Until then a warm
-stop's advance is VCDS's 003. A change of the ECU's code: an image of
-its own, at his word.
+*New 19/12 evening, from `94`; read in the code and prototyped 19/12
+night (the owner's question: can it be put right?).* **It can, in the
+ECU's code alone: 11 bytes more in each bank, no cell moved.** At a
+standing idle the ECU fires the spark by time, not by angle — the
+idle's spark stabiliser — and VCDS's 003.4 is then `D348`, the angle
+that time comes to, where the frame carries `7F`
+(`../ecu/README.md`, *The idle's spark is fired by time*; `94`: 825 of
+1,252 idle samples differ, 97 % agree from 1,000 rpm).
+- **The change**: b6 of 0x6B1's pages 0 and 4 filled as VCDS's own
+  handler fills 003.4 — `7F`, or `D348` while bit 7 of `8D` stands.
+  Run on the interpreter in a scratch copy of `m59tel.py`; no recipe
+  built. The angle asked for stays in b7.
+- **What it gives**: the idle's advance and the spark's gain from the
+  frame, 25 a second — what `changecheck.py` still reads from 003
+  (`advance`, `spark_gain`) — so a warm stop without VCDS's 003 (F4);
+  and the display's Spark right at an idle with the converter's 4.0
+  and the TRI as they are.
+- **What it costs**: an image of its own and its write (the
+  adaptations reset, the session at the car), the readers' one line
+  for the byte's meaning, and the cell held to 003 on its first
+  capture.
+- **Without a new image the frame gives the mean alone**: rebuilt from
+  `7E`, the idle speed asked for and 0x280's engine speed through the
+  code's own law, `94`'s idle reads 0.4° off VCDS in the median, half
+  the single samples within 1.5° and a fifth beyond 3° — a stop's mean
+  advance, no gain.
+
+**Proposed** (*reasoned*): not a write for this alone — with the next
+image that is written for another reason. Until then a warm stop's
+advance is VCDS's 003. A change of the ECU's code: at his word.
 
 ## G. A new board — closed 18/12/2026
 
