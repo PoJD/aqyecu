@@ -1,8 +1,9 @@
 # Spec — the presentation: debugging a 26-year-old Beetle with an AI on the team
 
-**Status: proposal, awaiting the owner's approval** (19/12/2026). Nothing
-is built until he approves it; afterwards this file stays the source the
-deck is built from, and every change to the deck starts here.
+**Status: approved to build after the ECU document** (*the owner*,
+19/12/2026, "Super"); the language and the length still his to decide
+before the deck is made. This file stays the source the deck is built
+from, and every change to the deck starts here.
 
 ## What it is
 
@@ -139,7 +140,9 @@ the appendix after the closing slide.
     owner deciding. One finding and its answer on the slide.
 14. **The ECU starts talking** — since 19/12 the ECU streams its own
     figures (0x6B0) every 10 ms: the procedures turn round, VCDS only
-    for what the frame and the display lack (*the owner*, 19/12/2026).
+    for what the frame and the display lack (*the owner*, 19/12/2026);
+    and what comes next, if it is in the record by the build: no
+    recording needing VCDS at all, the OBD socket kept for writes.
 
 ### 4 · The prompts that mattered — 4 min
 15–18. **Prompt cards**, five to seven from the table above, one or
@@ -228,4 +231,4 @@ figures and the core of its snippet.
 
 ## Revisions
 
-- 19/12/2026 — first proposal.
+- 19/12/2026 — first proposal; approved the same day.

@@ -1,9 +1,9 @@
 # Spec — "Inside the Beetle's ECU: what we changed, and how"
 
-**Status: proposal, awaiting the owner's approval** (19/12/2026). Nothing
-is built until he approves it; afterwards this file stays the source the
-artifact is built from, and every change to the artifact starts as a
-change here (*the owner*, 19/12/2026: "keep it in docs as a spec, so we
+**Status: approved to build** (*the owner*, 19/12/2026, "Super"; the
+open decisions taken as recommended below until he says otherwise). This
+file stays the source the artifact is built from, and every change to
+the artifact starts as a change here (*the owner*, 19/12/2026: "keep it in docs as a spec, so we
 can tune it later, outside this session too").
 
 ## What it is
@@ -257,11 +257,18 @@ it did on the car** (measured), **its figure**, **its code**.
     `misfire.evaluate(cyl)`, `can.sendBurst()`,
     `checksum.step()` — each marked *read* or `// order illustrative`.
     No body repeated from the sections.
-13. **What was not changed, and what is not known** — the idle speed
+13. **What comes next** — the change to the ECU proposed beside this
+    document (*the owner*, 19/12/2026, in a parallel session: a second
+    frame or more pages, so that **no recording needs VCDS** — the air
+    mass meter, the fault memory read-only, whatever VCDS is still read
+    for — and the OBD socket kept for writes). Taken from its record
+    (`docs/proposals.md` or `plan.md`) when it is committed, as a
+    proposal and marked so; left out while nothing is committed.
+14. **What was not changed, and what is not known** — the idle speed
     target (780 rpm), the cranking spark, 0x488, the bias map; the
     open *not knowns* that bear on the changes (what enables the fuel
     factor at idle, what selects the second idle table).
-14. **Appendix: the recipe chain** — from the original to the image
+15. **Appendix: the recipe chain** — from the original to the image
     in the ECU, each step with its cells, its date, its SHA-256 prefix
     and the capture that read it (generated from `m59img.RECIPES` and
     `idle-log.md`).
@@ -313,4 +320,5 @@ orange** — told apart by lightness too, readable in grey.
 
 ## Revisions
 
-- 19/12/2026 — first proposal.
+- 19/12/2026 — first proposal; approved to build the same day, with
+  *What comes next* added for the proposal of a VCDS-free recording.
