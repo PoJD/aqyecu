@@ -136,10 +136,13 @@ the appendix after the closing slide.
 6a. **It began with the heater** (*the owner*, 19/12/2026) — the heater
    replaced in July with the whole dashboard out (14–18/7,
    `vehicle-history.md`, *Heater replacement, dashboard dismantled*);
-   while it was out he pulled CAN-H, CAN-L, 12 V and earth into a loom
-   of his own, and mended a scorched CAN wire at the cluster; the only
-   aim then, to see the fuel consumption. Two photographs from the
-   album: the dashboard out (16/7) and the scorched wire (18/7).
+   while it was out he soldered taps for CAN-H, CAN-L, 12 V and earth
+   onto the cluster's loom and ran them into a loom of his own, crimped,
+   with a four-pin connector, up to the vent where the converter sits
+   today; the only aim then, to see the fuel consumption. Four
+   photographs from the album: the dashboard out (16/7), a tap just
+   soldered at the cluster (18/7), a terminal crimped and the loom at
+   the vent (26/7).
 7. **Our own instrument, built with the AI** — the converter: a pure C
    core tested against real recordings on a PC, a PIC18 board designed
    in KiCad, a printed box; photos of the board and of it in the vent;
@@ -347,3 +350,6 @@ before the talk); `wot3` is one step of its history.
   photographs; the Astra card and slide 23 corrected (the factory's
   factor fed 1 and 4, so 1 was not at 1.0 before); longer than 30
   minutes is fine; 36 slides in the talk.
+- 19/12/2026 — the owner: slide 6a's wire was soldered, not burnt (a
+  typo, *připájený*); the photograph replaced by the tap just soldered,
+  and the crimping and the loom at the vent added.
