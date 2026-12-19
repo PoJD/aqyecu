@@ -442,10 +442,12 @@ read on 18/12.
 
 **A fault filed, said on the drive it happened** (*from C9, 19/12*): a
 fault shows nowhere in the car until the lamp does. **`tel3` is in the
-ECU since 19/12 evening** (`92`–`94`), and canfuel's 4.0, built and
-not flashed, sends the fault page's count of records as `Faults` on
-0x60B (canfuel's `docs/firmware/frames.md`); what is left here is a
-page that says it, once the converter's 4.0 is in the car.
+ECU since 19/12 evening** (`92`–`94`), and canfuel's 4.0, cut and
+not flashed, sends a record's P-code as `Fault` on 0x60B (the number
+without its P, each record's in turn, 0 the memory empty; canfuel's
+`docs/firmware/frames.md`), with the display's warning pop-up on any
+code; what is left here is seeing it in the car once the converter's 4.0
+is in. Clearing it from the car is E10.
 
 ### E7. Program memory freed by what no longer watches anything
 
@@ -462,6 +464,48 @@ receive FIFO of about 14–15 ms on the bus with 0x6B0 (F2). E1's 64 KB part
 makes it moot. **`FuelCntRaw` gives none**: it is a row of the TRI reading
 0x480 itself, no byte of the firmware (canfuel's `install.md`, its check
 of `FuelNow`).
+
+### E10. The fault memory cleared from the car, by a pedal gesture
+
+*New 19/12, the owner's question (19/12 evening): a fault made on
+purpose — an injector unplugged — cleared without connecting VCDS.* The
+converter has no input of its own, and the MFD's buttons send frames
+only under a licence the owner does not want. **The proposal: with the
+ignition on and the engine stopped, the accelerator pressed to the floor
+three times within about five seconds; the converter sends the one frame
+`-tel3` takes as a clearing** — 0x6B8, `CLRFAULT` (`ecu/README.md`, *The
+fault memory cleared over CAN*; `tools/ecuclear.py` sends the same) —
+**once, and reads on 0x6B1's fault page that it ran**: the memory empty
+and the empty page's count one more, so `Fault` on the display goes to 0.
+
+- **Why the pedal**: the converter reads it already (0x280 b5, canfuel's
+  `PEDAL_RAW_REST` 35 to `PEDAL_RAW_FULL` 218, for the torque rule), and
+  nobody floors it three times with the engine stopped by accident.
+  **Why not the ignition switched on and off** (the owner's first idea):
+  the ECU starts afresh at every key-on, the converter may not keep its
+  supply through key-off (*not checked*) and would have to count the
+  cycles in the EEPROM, and the timing would be brittle (*reasoned*).
+- **Only where the ECU listens**: `-tel3` looks at the frame only in the
+  loop before the start, the ignition on and the engine not turning; the
+  converter's gate is the same — engine speed 0 on 0x280 and 0x6B0 live
+  — so it can never send while the engine runs.
+- **What it clears is what VCDS's 05 clears**: 032, the readiness and the
+  misfire counters with the faults. Adapt1 and Adapt2 are read off the
+  MFD's page 6 first, as before every clearing.
+- **The rule it changes**: `CLAUDE.md` lets one frame onto the bus only on
+  the owner's word, each time, and nothing else in this project write to
+  it. The gesture at the car is his word for that one clearing, but the
+  converter would be sending it; the rule is reworded with it, by his
+  decision.
+- **Program memory** (*reasoned*): the gesture and one frame, about 150 to
+  250 bytes, against about 850 free on canfuel's 4.0 (31,914 of 32,768) —
+  it fits without E1, to be confirmed by the build.
+- **What it waits for** (*not checked*): **whether 0x280 b5 follows the
+  pedal with the engine stopped.** `89`, the ignition on alone, holds b5
+  at 35 throughout, but nobody pressed the pedal in it. A capture of a
+  minute — ignition on, no start, the pedal floored three times — settles
+  it; if b5 stands, the brake (0x1A0 b1 bit 3, `canlog.py --states`)
+  pressed five times quickly is the fallback.
 
 ### E8. Sensors on the display's own inputs — no change to the converter
 
