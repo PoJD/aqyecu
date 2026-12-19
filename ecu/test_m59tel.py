@@ -7,7 +7,9 @@ memory that holds nothing else.
 Three things are held together here: the bytes `m59tel.build()` and
 `build_pass()` assemble, the bytes `m59img.py` writes into an image
 (`TELEMETRY_PATCH`, `TELEMETRY2_PATCH`), and the listings in
-ecu/README.md that the owner agreed to.
+ecu/README.md that the owner agreed to — and the same three for the
+second frame, 0x6B1 (`build2()`, `build_pass2()`, `TELEMETRY3_PATCH`,
+`TELEMETRY3_PASS_PATCH`).
 """
 
 import os
@@ -60,6 +62,71 @@ class Bytes(unittest.TestCase):
             for off, (old, new) in hooks.items():
                 self.assertIn(f"{off:05X}  {old.hex(' ').upper()} -> "
                               f"{new.hex(' ').upper()}", text)
+
+    def test_the_second_frames_code_is_what_m59img_writes(self):
+        a, code = t.build2()
+        self.assertEqual(code, m59img.TELEMETRY3_PATCH)
+        self.assertEqual(t.PATCH2, m59img.TELEMETRY3_AT)
+        b, twin = t.build_pass2()
+        self.assertEqual(twin, m59img.TELEMETRY3_PASS_PATCH)
+        self.assertEqual(t.PASS_PATCH2, m59img.TELEMETRY3_PASS_AT)
+        self.assertEqual(t.second_jumps(), m59img.TELEMETRY3_JUMPS)
+        # one code in two banks: all but the last jump's two bytes
+        self.assertEqual(len(code), 649)
+        self.assertEqual(code[:-2], twin[:-2])
+        self.assertNotEqual(code[-2:], twin[-2:])
+        # `...-tel3` is `...-tel2`, those two jumps turned and the two
+        # blocks in what was erased flash
+        three, two = m59img.TELEMETRY3_CODE, m59img.TELEMETRY2_CODE
+        moved = sorted(at for at in two if three[at] != two[at])
+        self.assertEqual(moved, [0x17A91, 0x17A92, 0x1BC06, 0x1BC07])
+        self.assertEqual(len(three), len(two) + 2 * 649)
+        self.assertTrue(all(old == 0xFF for at, (old, _) in three.items()
+                            if at not in two))
+
+    def test_the_second_frame_stands_in_erased_flash_behind_each_part(self):
+        img = t.place(second=True)
+        for first, n, at in ((t.PATCH, 404, t.PATCH2), (t.PASS_PATCH, 376, t.PASS_PATCH2)):
+            self.assertGreaterEqual(at, first + n)
+            self.assertEqual(img[first + n:at], b"\xff" * (at - first - n))
+            self.assertEqual(img[at + 649:at + 660], b"\xff" * 11)
+            self.assertLess(at + 649, (at | 0x3FFF) + 1)       # inside its bank
+        # the first parts as they are but for the jump
+        plain = t.place(running=True)
+        self.assertEqual([a for a in range(len(img)) if img[a] != plain[a]
+                          and not t.PATCH2 <= a < t.PATCH2 + 649
+                          and not t.PASS_PATCH2 <= a < t.PASS_PATCH2 + 649],
+                         [0x17A91, 0x17A92, 0x1BC06, 0x1BC07])
+        self.assertEqual(m96dis.decode(img, 0x17A90).text, "LJMP 17AB0")
+        self.assertEqual(m96dis.decode(img, 0x1BC05).text, "LJMP 1BC10")
+        # its ways out: what the wait called, and the pass part's own
+        a, code = t.build2()
+        last = m96dis.disasm(img, t.PATCH2, t.PATCH2 + len(code))
+        self.assertEqual([i.text for i in last if i.text.startswith(("LJMP", "RET", "LCALL"))],
+                         ["LJMP 068E1"])
+        last = m96dis.disasm(img, t.PASS_PATCH2, t.PASS_PATCH2 + len(code))
+        self.assertEqual([i.text for i in last if i.text.startswith(("LJMP", "RET", "LCALL"))],
+                         ["LJMP 1BA9E"])
+        self.assertEqual(m96dis.decode(img, 0x1BA9E).text, "POP F6")
+
+    def test_the_readme_lists_the_second_frames_bytes(self):
+        with open(os.path.join(HERE, "README.md"), encoding="utf-8") as f:
+            text = f.read()
+        line = re.compile(r"^([0-9A-F]{5}) ([0-9A-F]{4})  "
+                          r"((?:[0-9A-F]{2} )*[0-9A-F]{2})\s{2,}", re.M)
+        at, code = t.PATCH2, m59img.TELEMETRY3_PATCH
+        listed = bytearray()
+        for m in line.finditer(text):
+            off = int(m.group(1), 16)
+            if at <= off < at + len(code):
+                self.assertEqual(off, at + len(listed))
+                self.assertEqual(int(m.group(2), 16), m96dis.logical(off))
+                listed += bytes.fromhex(m.group(3))
+        self.assertEqual(bytes(listed), code)
+        for off, (old, new) in m59img.TELEMETRY3_JUMPS.items():
+            self.assertIn(f"{off:05X}  {old.hex(' ').upper()} -> "
+                          f"{new.hex(' ').upper()}", text)
+        self.assertIn(m59img.TELEMETRY3_PASS_PATCH[-3:].hex(" ").upper(), text)
 
     def test_the_pass_is_entered_by_the_dispatchers_jump_and_goes_on(self):
         img = t.place(running=True)
@@ -248,6 +315,158 @@ class Desk(unittest.TestCase):
             self.assertEqual(cpu.m[t.CTL1] == 0xE6, sends, hex(later))
 
 
+class Second(unittest.TestCase):
+    """The second frame, 0x6B1 (`...-tel3`)."""
+
+    CELLS = {**t.DESK_CELLS, **t.DESK_CELLS2}
+
+    def frames(self, burst, cells=None, part="wait"):
+        c = cells if cells is not None else {**self.CELLS, **t.fault_cells(())}
+        run = t.run_wait if part == "wait" else t.run_pass
+        cpu, _ = run(c, burst, (burst - 1) & 0xFF, second=True)
+        return cpu, bytes(cpu.m[t.DATA:t.DATA + 8]), bytes(cpu.m[t.DATA2:t.DATA2 + 8])
+
+    def test_each_page_decodes_to_the_cells_it_was_filled_from(self):
+        c = self.CELLS
+        word = lambda a: c[a] | c[a + 1] << 8  # noqa: E731
+        fast = dict(air=word(0x4E), load_raw=word(0xCD70), plate=0x08,
+                    spark=0x58, spark_all=0x5A)
+        want = {
+            0: fast, 4: fast,
+            1: dict(cap=word(0xCA92), supply=0xC3, intake=0x5C, idle_set=0x4E,
+                    idle_c5=0x41, idle_c4=0x02),
+            2: dict(idle_reg=0x804A, idle_learnt=0x785E, misf_sum=0x0118,
+                    rear_term=-3),
+            3: dict(knock_s0=2, knock_s1=2, knock_s2=0x27, knock_s3=0xFF,
+                    loop_front=5, loop_rear=2),
+            5: dict(faults=0, fault_i=255, fault_code=0, fault_state=0,
+                    fault_obd=0, fault_count=0),
+            6: dict(evap_duty=0x40, evap_lambda=-8, evap_flow=0x1234,
+                    evap_state=0x81, ready=0x65, ready4=0xA0),
+            7: dict(heat_front=0x52, heat_front_on=1, heat_rear=0x43,
+                    heat_rear_on=0, since=0x0377),
+        }
+        for burst in range(16):
+            for part in ("wait", "pass"):
+                _, one, two = self.frames(burst, part=part)
+                counter, page, got = t.decode2(two)
+                self.assertEqual((counter, page), (burst, burst & 7))
+                self.assertEqual(got, want[page], (burst, part))
+                # and 0x6B0 beside it, with the same counter
+                self.assertEqual(t.decode(one)[:2], (burst, burst & 3))
+
+    def test_encode2_gives_the_bytes_the_code_fills(self):
+        cells = {**self.CELLS, **t.fault_cells(t.DESK_FAULTS, 0)}
+        for burst in range(16):
+            _, _, two = self.frames(burst, cells)
+            counter, _, fields = t.decode2(two)
+            self.assertEqual(t.encode2(counter, fields), two)
+
+    def test_the_first_frame_is_not_changed_by_the_second(self):
+        for burst in range(16):
+            with_it, one, _ = self.frames(burst)
+            alone, _ = t.run_wait(self.CELLS, burst, (burst - 1) & 0xFF)
+            self.assertEqual(one, bytes(alone.m[t.DATA:t.DATA + 8]))
+            self.assertEqual(bytes(with_it.m[t.OBJ:t.OBJ + 7]),
+                             bytes(alone.m[t.OBJ:t.OBJ + 7]))
+
+    def test_no_second_frame_without_the_first(self):
+        cells = {**self.CELLS, **t.fault_cells(t.DESK_FAULTS, 1)}
+        # no burst since the last frame; and before the start, too soon
+        # after the send routine's call
+        cpu, _ = t.run_wait(cells, 9, 9, second=True)
+        self.assertEqual(cpu.writes, [])
+        cpu, _ = t.run_wait(cells, 9, 8, since_call=1000, second=True)
+        self.assertEqual(cpu.writes, [])
+        cpu, _ = t.run_pass(cells, 9, 9, second=True)
+        self.assertEqual([w for w in cpu.writes if w[0] < Cpu.STACK - 8], [])
+
+    def test_the_fault_page_shows_one_record_a_round(self):
+        shown = 0xFF
+        seen = []
+        for _ in range(6):
+            cells = {**self.CELLS, **t.fault_cells(t.DESK_FAULTS, shown)}
+            cpu, _, two = self.frames(5, cells)
+            _, page, got = t.decode2(two)
+            self.assertEqual(page, 5)
+            shown = cpu.m[t.SHOWN]
+            seen.append((got["faults"], got["fault_i"], got["fault_code"],
+                         got["fault_state"], got["fault_obd"], got["fault_count"]))
+        row = t.desk_codes
+        self.assertEqual(seen[:3], [
+            (3, 0, row(0x6A)[0] << 8 | row(0x6A)[4], 0xC1, 0xC1, 3),
+            (3, 1, row(0x04)[0] << 8 | row(0x04)[2], 0x84, 0x00, 1),
+            (3, 2, 0, 0x42, 0x00, 9)])      # an entry beyond the table: no code
+        self.assertEqual(seen[3:], seen[:3])
+
+    def test_the_fault_page_reads_and_never_writes_the_memory(self):
+        cells = {**self.CELLS, **t.fault_cells(t.DESK_FAULTS * 10, 28)}
+        for burst in (5, 13):
+            for part in ("wait", "pass"):
+                cpu, _, _ = self.frames(burst, cells, part)
+                wrote = {w for w, _ in cpu.writes if w < Cpu.STACK - 8 or w >= Cpu.STACK}
+                self.assertTrue(wrote <= set(range(t.OBJ, t.OBJ + 15))
+                                | set(range(t.OBJ2, t.OBJ2 + 15)) | {t.SHOWN}, part)
+                self.assertFalse(any(t.FAULTS <= w <= t.FAULTS_END + 1 for w in wrote))
+
+    def test_fault_text(self):
+        self.assertIsNone(t.fault_text(dict(faults=0, fault_i=255)))
+        rec = dict(faults=2, fault_i=0, fault_code=0x0327, fault_state=0xC1,
+                   fault_obd=0xC1, fault_count=3)
+        self.assertEqual(t.fault_text(rec),
+                         "P0327, present, filed 3 times, record 1 of 2")
+        rec.update(fault_state=0x81, fault_obd=0, fault_i=1, fault_code=0x1128)
+        self.assertEqual(t.fault_text(rec),
+                         "P1128, sporadic, pending, filed 3 times, record 2 of 2")
+
+    def test_every_page_fills_bytes_1_to_7_once(self):
+        self.assertEqual(sorted(t.LAYOUT2), list(range(8)))
+        self.assertIs(t.LAYOUT2[0], t.LAYOUT2[4])
+        names = set()
+        for page, fields in t.LAYOUT2.items():
+            used = []
+            for f in fields:
+                used += [f.at, f.at + 1] if f.kind in ("word", "regw", "code") else [f.at]
+            self.assertEqual(sorted(used), [1, 2, 3, 4, 5, 6, 7], page)
+            if page != 4:
+                self.assertFalse(names & {f.name for f in fields})
+                names |= {f.name for f in fields}
+        # no name of 0x6B0's: a reader keeps both frames' fields in one row
+        first = {f.name for fields in t.LAYOUT.values() for f in fields}
+        self.assertFalse(names & (first | {"batch", "cyl", "counting", "band1"}))
+
+    def test_the_identifier_and_its_object(self):
+        self.assertEqual(t.CAN_ID2, 0x6B1)
+        self.assertNotIn(t.CAN_ID2, range(0x600, 0x608))
+        self.assertEqual(t.OBJ2, 0xE810 + 16 * (11 - 1))
+        self.assertEqual(t.OBJ, 0xE810 + 16 * (9 - 1))
+        self.assertEqual(t.SHOWN, 0xE810 + 16 * (10 - 1) + 8)   # object 10's data byte 1
+        self.assertEqual(t.FAULT_ROOM, 30)
+
+    def test_scaled2_as_vcds_shows_the_cells(self):
+        # values off the logs in test/fixtures/vcds: 004.2 12.040 V and
+        # 004.4 43.5 degC, 026 0.314 V, 003.3 1.7 and 003.4 6.0, 041.1 26.8
+        self.assertAlmostEqual(t.scaled2("supply", 172), 12.04)
+        self.assertEqual(t.scaled2("intake", 2 * (29 + 32)), 43.5)
+        self.assertEqual(t.scaled2("intake", 2 * (29 + 32) + 1), 43.5)
+        self.assertAlmostEqual(t.scaled2("knock_s2", 2), 0.314)
+        self.assertAlmostEqual(t.scaled2("plate", 4), 1.736)
+        self.assertEqual(t.scaled2("spark", 88), 6.0)
+        self.assertEqual(t.scaled2("spark_all", 96), 0.0)
+        self.assertAlmostEqual(t.scaled2("heat_front", 21), 26.775)
+        self.assertEqual(t.scaled2("idle_set", 78), 780)
+        self.assertEqual(t.scaled2("rear_term", -3), -30)
+        self.assertAlmostEqual(t.scaled2("idle_reg", 0x8000), 0.0)
+        self.assertAlmostEqual(t.scaled2("idle_reg", 0x804A), 0.042)
+        self.assertLess(t.scaled2("idle_learnt", 0x785E), -1.0)
+        self.assertAlmostEqual(t.scaled2("air", 36), 1.421 + 194 / 182)
+        self.assertEqual(t.scaled2("faults", 3), 3)
+
+    def test_decode2_wants_eight_bytes(self):
+        with self.assertRaises(ValueError):
+            t.decode2(bytes(9))
+
+
 class Layout(unittest.TestCase):
     def test_every_page_fills_bytes_1_to_7_once(self):
         for page, fields in t.LAYOUT.items():
@@ -320,6 +539,19 @@ class Assembler(unittest.TestCase):
         a.pop(0xF0)
         a.shr(0xF0, 6)
         a.orb(0xF6, 0x3E)
+        # the second frame's
+        a.ldb_idx(0xF0, 0xC130, 0xF6)
+        a.ldbze(0xF6, 0xF0)
+        a.sub_imm(0xF6, 0xC12E)
+        a.add_imm(0xF6, 5)
+        a.cmp_imm(0xF6, 0x01E0)
+        a.cmpb(0xF0, 0xF6)
+        a.mulub_imm(0xF6, 0xF0, 5)
+        a.shl(0xF6, 4)
+        a.shrb(0xF1, 1)
+        a.incb(0xF0)
+        a.clrb(0xF0)
+        a.dec(0xF6)
         code = a.finish()
         img = bytearray(0x40000)
         img[0x3000:0x3000 + len(code)] = code
@@ -362,6 +594,61 @@ class Interpreter(unittest.TestCase):
             a.label("under")
             cpu = self.run_code(a)
             self.assertEqual(cpu.writes == [], taken, v)
+
+    def test_the_second_frames_instructions(self):
+        # a record's byte through a word register, the entry times five,
+        # the lowest bit shifted out: 0x6A, kind 4 -> the entry's byte 2
+        data = bytearray(0x10000)
+        data[0xC12E + 0x20], data[0xC12F + 0x20] = 0x6A, 0x84
+        for j in range(5):
+            data[0x79EE + 5 * 0x6A + j] = 0xB0 + j
+        a = Asm(0xF000)
+        a.ldb_imm(0xF0, 2)
+        a.ldbze(0xF6, 0xF0)
+        a.shl(0xF6, 4)
+        a.ldb_idx(0xF1, 0xC12F, 0xF6)
+        a.ldb_idx(0xF0, 0xC12E, 0xF6)
+        a.andb_imm(0xF1, 0x0F)
+        a.mulub_imm(0xF6, 0xF0, 5)
+        a.add_imm(0xF6, 5)
+        a.label("kind")
+        a.dec(0xF6)
+        a.shrb(0xF1, 1)
+        a.jnc("kind")
+        a.ldb_idx(0xF0, 0x79EE, 0xF6)
+        a.stb_mem(0xF0, 0xC100)
+        cpu = self.run_code(a, data)
+        self.assertEqual(cpu.writes, [(0xC100, 0xB2)])
+
+    def test_higher_is_no_borrow_and_not_equal(self):
+        for v, c_taken, h_taken, e_taken in ((0x01DF, False, False, False),
+                                             (0x01E0, True, False, True),
+                                             (0x01E1, True, True, False)):
+            for jump, taken in (("jc", c_taken), ("jh", h_taken), ("je", e_taken)):
+                a = Asm(0xF000)
+                a.ldb_imm(0xF6, v & 0xFF)
+                a.ldb_imm(0xF7, v >> 8)
+                a.cmp_imm(0xF6, 0x01E0)
+                getattr(a, jump)("over")
+                a.stb_mem(0x02, 0xC100)
+                a.label("over")
+                cpu = self.run_code(a)
+                self.assertEqual(cpu.writes == [], taken, (hex(v), jump))
+
+    def test_a_count_wraps_to_the_first(self):
+        # INCB / CMPB / JNC as the fault page steps its record
+        for shown, n, want in ((0, 3, 1), (2, 3, 0), (0xFF, 3, 0), (29, 30, 0), (7, 1, 0)):
+            a = Asm(0xF000)
+            a.ldb_imm(0xF0, shown)
+            a.ldb_imm(0xF6, n)
+            a.incb(0xF0)
+            a.cmpb(0xF0, 0xF6)
+            a.jnc("inside")
+            a.clrb(0xF0)
+            a.label("inside")
+            a.stb_mem(0xF0, 0xC100)
+            cpu = self.run_code(a)
+            self.assertEqual(cpu.writes, [(0xC100, want)], (shown, n))
 
     def test_an_unknown_opcode_stops_it(self):
         code = bytearray(0x10000)

@@ -4189,7 +4189,8 @@ or both; `wot4`'s drive has no warm stop. **And a second frame
 from the ECU, 0x6B1, enters the plan** (*the owner*, 19/12, `tel3`):
 what a recording still asks of VCDS — 003, 055, 004 and the other
 blocks, the fault memory read — so that VCDS and the OBD socket are
-for changes alone; at the desk first, its write after `wot4`'s drive.
+for changes alone; built at the desk the same day (`…-wot4-tel3`, run
+in the simulator, `ecu/README.md`), its write after `wot4`'s drive.
 
 The frame is read by `tools/ecuframe.py` and the whole routine after a
 capture by `tools/aftercapture.py`; the cylinders of a capture with the

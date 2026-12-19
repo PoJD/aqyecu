@@ -70,7 +70,8 @@ plan since 19/12 (`plan.md`, *`tel3`*; was `../proposals.md` C8): a
 second frame from the ECU, 0x6B1, with 003's, 055's and 004's cells,
 the other blocks a session has logged, and the fault memory read —
 every one of them one cell in the image (`ecu/README.md`, *The cells
-behind VCDS's other blocks, and the fault memory*). At the desk first;
+behind VCDS's other blocks, and the fault memory*). Built at the desk
+19/12 as `…-tel3` (*A second frame, 0x6B1*, there), not written;
 until its session has held every field to VCDS, the table above
 stands. Clearing, basic settings and adaptation stay VCDS's whatever a
 frame carries.

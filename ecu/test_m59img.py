@@ -87,9 +87,9 @@ def synthetic():
     # and the reset value's high byte
     for a, (old, _) in m59img.ALTITUDE_HOLD.items():
         img[a] = old
-    # the frame of the ECU's own figures: the two calls and the jump it
-    # turns, and erased flash where its code goes
-    for a, (old, _) in m59img.TELEMETRY2_CODE.items():
+    # the frames of the ECU's own figures: the two calls and the jump
+    # they turn, and erased flash where their code goes
+    for a, (old, _) in m59img.TELEMETRY3_CODE.items():
         img[a] = old
     ident = (b"06A906018EJ 2.0l R4/2V  MOTR HS V040261206327"
              b"1037352075/M5.92/")
@@ -783,6 +783,68 @@ class Shaped(unittest.TestCase):
         for a, (_, new) in m59img.TELEMETRY2_CODE.items():
             blank[a] = new
         self.assertEqual(m59img.hole_end(blank), (0x2020, None, None))
+
+    def test_tel3_is_tel2_and_the_second_frame_behind_each_part(self):
+        # ecu/README.md, *A second frame, 0x6B1*: `...-tel2` but for one
+        # jump's two bytes in each part, and 649 bytes of erased flash
+        # behind each
+        kept = "fuel34b-adv8-swing6-throttle-gate-wot3"
+        tel2, _ = m59img.shaped(self.orig, kept + "-tel2")
+        img, _ = m59img.shaped(self.orig, kept + "-tel3")
+        lo, hi = m59img.BALANCE
+        differ = [a for a in range(len(img)) if img[a] != tel2[a]
+                  and not lo <= a < hi]
+        at, n = m59img.TELEMETRY3_AT, len(m59img.TELEMETRY3_PATCH)
+        at6 = m59img.TELEMETRY3_PASS_AT
+        self.assertEqual((at, at6, n, len(m59img.TELEMETRY3_PASS_PATCH)),
+                         (0x17AB0, 0x1BC10, 649, 649))
+        self.assertEqual(differ, [0x17A91, 0x17A92] + list(range(at, at + n))
+                         + [0x1BC06, 0x1BC07] + list(range(at6, at6 + n)))
+        self.assertEqual(img[at:at + n], m59img.TELEMETRY3_PATCH)
+        self.assertEqual(img[at6:at6 + n], m59img.TELEMETRY3_PASS_PATCH)
+        self.assertEqual(img[0x17A90:0x17A93], bytes.fromhex("E71D00"))
+        self.assertEqual(img[0x1BC05:0x1BC08], bytes.fromhex("E70800"))
+        # the three hooks are `...-tel2`'s
+        for a in (0x140C3, 0x14480, 0x022FB):
+            self.assertEqual(img[a:a + 3], tel2[a:a + 3])
+        for a in (at - 1, at + n, at6 - 1, at6 + n):
+            self.assertEqual(img[a], self.orig[a])
+        self.sums_kept(img)
+        self.assertEqual(
+            m59img.verify(self.orig, img, 0, recipe=kept + "-tel3"), [])
+        # each is refused as the other
+        self.assertTrue(m59img.verify(self.orig, tel2, 0, recipe=kept + "-tel3"))
+        self.assertTrue(m59img.verify(self.orig, img, 0, recipe=kept + "-tel2"))
+        for a in (at + 7, at6 + 600, 0x17A91, 0x1BC07, at + n, 0x022FC):
+            bad = bytearray(img)
+            bad[a] ^= 0x01
+            self.assertTrue(m59img.verify(self.orig, bytes(bad), 0,
+                                          recipe=kept + "-tel3"), hex(a))
+        for a in (at + 100, at6 + 648):
+            other = bytearray(self.orig)
+            other[a] ^= 0x10
+            with mock.patch.object(m59img, "ORIGINAL_SHA256",
+                                   hashlib.sha256(other).hexdigest()):
+                with self.assertRaises(ValueError) as e:
+                    m59img.shaped(bytes(other), kept + "-tel3")
+            self.assertIn(f"0x{a:05X}", str(e.exception))
+
+    def test_wot4_tel3_is_wot3_tel3_but_for_wot4s_two_cells(self):
+        d = m59img.SPARK_MAP_DATA
+        kept = "fuel34b-adv8-swing6-throttle-gate"
+        on3, _ = m59img.shaped(self.orig, kept + "-wot3-tel3")
+        on4, _ = m59img.shaped(self.orig, kept + "-wot4-tel3")
+        differ = [a for a in range(len(on4)) if on4[a] != on3[a]
+                  and not m59img.BALANCE[0] <= a < m59img.BALANCE[1]]
+        row = d + 16 * 12
+        self.assertEqual(differ, [row + 11, row + 12])
+        self.assertEqual(
+            m59img.verify(self.orig, on4, 0, recipe=kept + "-wot4-tel3"), [])
+        # and `...-wot4-tel2` with the second frame: no cell of the maps moved
+        tel2, _ = m59img.shaped(self.orig, kept + "-wot4-tel2")
+        self.assertEqual([a for a in range(m59img.CAL_END) if on4[a] != tel2[a]
+                          and not m59img.BALANCE[0] <= a < m59img.BALANCE[1]
+                          and a not in (0x022FC, 0x022FD)], [])
 
     def test_code_is_balanced_in_the_calibration_whose_own_sum_moves(self):
         # the patch stands above 0xC000 and is balanced below it: the sum

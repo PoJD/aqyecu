@@ -52,7 +52,8 @@ confirmed steps are the write of `wot4` (was C7 here, **taken into
 original's cells, for the knock in the holds in 5th), **`tel3`** (was
 C8 here, **taken into `plan.md` 19/12**: a second frame from the ECU,
 0x6B1, with what a recording still asks of VCDS — 003, 055, 004 and
-the other blocks, the fault memory read — at the desk first), the
+the other blocks, the fault memory read — built at the desk the same
+day, not written), the
 spring's session (`plan.md` Step 3) and a drive at about 20 °C.
 
 **Three things hold the work up:**

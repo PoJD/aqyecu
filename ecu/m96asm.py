@@ -5,9 +5,11 @@ Not the canfuel firmware: this is for the car's own engine ECU (Bosch
 Motronic M5.9.2), whose processor is of the Intel MCS-96 family. Written
 18/12/2026 for the one piece of code this project puts into that ECU, the
 frame of its own figures (`m59tel.py`; ecu/README.md, *The ECU's own
-figures on the bus*). It knows the instructions that patch uses, and
-`LDBZE` of the ECU's own dispatcher the patch is entered from, and no
-more:
+figures on the bus*). It knows the instructions that patch uses — from
+19/12/2026 those of the second frame's too (`m59tel.py`, 0x6B1: indexed
+loads, word immediates, `MULUB`, the shifts and jumps its fault page
+needs) — and `LDBZE` of the ECU's own dispatcher the patch is entered
+from, and no more:
 
 * `Asm` writes them, each with the text `m96dis.py` gives the same bytes,
   so a test can hold the two together;
@@ -92,6 +94,47 @@ class Asm:
     def orb(self, dst, src):
         self._emit(f"ORB {dst:02X},{src:02X}", 0x90, src, dst)
 
+    # ---- the second frame's (0x6B1): a table read through a register,
+    #      words against a constant, the fault page's steps
+    def ldb_idx(self, dst, addr, base):
+        """A byte at `addr` + the word register `base`."""
+        self._emit(f"LDB {dst:02X},{addr:04X}[{base:02X}]", 0xB3, base | 1,
+                   *self._w(addr), dst)
+
+    def ldbze(self, dst, src):
+        self._emit(f"LDBZE {dst:02X},{src:02X}", 0xAC, src, dst)
+
+    def sub_imm(self, dst, v):
+        self._emit(f"SUB {dst:02X},#{v:04X}", 0x69, *self._w(v), dst)
+
+    def add_imm(self, dst, v):
+        self._emit(f"ADD {dst:02X},#{v:04X}", 0x65, *self._w(v), dst)
+
+    def cmp_imm(self, dst, v):
+        self._emit(f"CMP {dst:02X},#{v:04X}", 0x89, *self._w(v), dst)
+
+    def cmpb(self, dst, src):
+        self._emit(f"CMPB {dst:02X},{src:02X}", 0x98, src, dst)
+
+    def mulub_imm(self, dst, src, v):
+        """The word `dst` = the byte `src` times a constant."""
+        self._emit(f"MULUB {dst:02X},{src:02X},#{v:02X}", 0x5D, v, src, dst)
+
+    def shl(self, reg, n):
+        self._emit(f"SHL {reg:02X},#{n:X}", 0x09, n, reg)
+
+    def shrb(self, reg, n):
+        self._emit(f"SHRB {reg:02X},#{n:X}", 0x18, n, reg)
+
+    def incb(self, reg):
+        self._emit(f"INCB {reg:02X}", 0x17, reg)
+
+    def clrb(self, reg):
+        self._emit(f"CLRB {reg:02X}", 0x11, reg)
+
+    def dec(self, reg):
+        self._emit(f"DEC {reg:02X}", 0x05, reg)
+
     # ---- jumps
     def _rel8(self, text, op, label, *pre):
         self._emit(text, op, *pre, 0, to=label)
@@ -102,6 +145,15 @@ class Asm:
 
     def jnc(self, label):
         self._rel8("JNC", 0xD3, label)
+
+    def jc(self, label):
+        self._rel8("JC", 0xDB, label)
+
+    def je(self, label):
+        self._rel8("JE", 0xDF, label)
+
+    def jh(self, label):
+        self._rel8("JH", 0xD9, label)
 
     def jbs(self, reg, bit, label):
         self._rel8(f"JBS {reg:02X},{bit}", 0x38 + bit, label, reg)
@@ -238,16 +290,61 @@ class Cpu:
         elif op == 0xC7:                                     # STB, indexed
             a = self._operand(aa, 1)
             self.wb(a, self.rb(self._fetch()))
-        elif base in (0x98, 0x78, 0x68):                     # CMPB, SUBB, SUB
-            w = 2 if base == 0x68 else 1
+        elif base in (0x98, 0x78, 0x68, 0x88):               # CMPB, SUBB, SUB, CMP
+            w = 2 if base in (0x68, 0x88) else 1
             v = self._val(self._operand(aa, w), w)
             dst = self._fetch()
             r = (self.rb(dst) if w == 1 else self.rw(dst)) - v
             self.c = r >= 0                                  # no borrow
             r &= 0xFF if w == 1 else 0xFFFF
             self.z = r == 0
-            if base != 0x98:
+            if base not in (0x98, 0x88):
                 (self.wb if w == 1 else self.ww)(dst, r)
+        elif base == 0x64:                                   # ADD, a word
+            v = self._val(self._operand(aa, 2), 2)
+            dst = self._fetch()
+            r = self.rw(dst) + v
+            self.c = r > 0xFFFF
+            r &= 0xFFFF
+            self.z = r == 0
+            self.ww(dst, r)
+        elif base == 0x5C:                                   # MULUB, three operands
+            v = self._val(self._operand(aa, 1), 1)
+            src = self._fetch()
+            self.ww(self._fetch(), self.rb(src) * v)         # the flags stay
+        elif op == 0x09:                                     # SHL, a word
+            n, reg = self._fetch(), self._fetch()
+            if n > 15:
+                raise NotImplementedError("a shift by a register")
+            v = self.rw(reg) << n
+            self.c = bool(v & 0x10000)
+            v &= 0xFFFF
+            self.z = v == 0
+            self.ww(reg, v)
+        elif op == 0x18:                                     # SHRB
+            n, reg = self._fetch(), self._fetch()
+            if n > 15:
+                raise NotImplementedError("a shift by a register")
+            v = self.rb(reg)
+            self.c = bool(n and (v >> (n - 1)) & 1)
+            v >>= n
+            self.z = v == 0
+            self.wb(reg, v)
+        elif op == 0x17:                                     # INCB
+            reg = self._fetch()
+            r = self.rb(reg) + 1
+            self.c = r > 0xFF
+            self.z = r & 0xFF == 0
+            self.wb(reg, r)
+        elif op == 0x11:                                     # CLRB
+            self.wb(self._fetch(), 0)
+            self.z, self.c = True, False
+        elif op == 0x05:                                     # DEC, a word
+            reg = self._fetch()
+            r = self.rw(reg) - 1
+            self.c = r >= 0
+            self.z = r & 0xFFFF == 0
+            self.ww(reg, r)
         elif base in (0x70, 0x90):                           # ANDB, ORB
             v = self._val(self._operand(aa, 1), 1)
             dst = self._fetch()
@@ -267,10 +364,12 @@ class Cpu:
             self._push(self.rw(self._fetch()))
         elif op == 0xCC:                                     # POP register
             self.ww(self._fetch(), self._pop())
-        elif op in (0xD7, 0xD3):                             # JNE, JNC
+        elif op in (0xD7, 0xD3, 0xDF, 0xDB, 0xD9):           # JNE, JNC, JE, JC, JH
             d = self._fetch()
             d -= 256 if d >= 128 else 0
-            if not (self.z if op == 0xD7 else self.c):
+            take = {0xD7: not self.z, 0xD3: not self.c, 0xDF: self.z,
+                    0xDB: self.c, 0xD9: self.c and not self.z}[op]
+            if take:
                 self.pc = (self.pc + d) & 0xFFFF
         elif 0x30 <= op <= 0x3F:                             # JBC, JBS
             reg = self._fetch()
