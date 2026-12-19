@@ -33,13 +33,17 @@ works where we changed it, then of the whole program in one listing.
 
 ## Which image it describes
 
-**The image in the ECU when the document is built** — read from
-`docs/engine-health/open.md`, *Where it stands*. At the time of this
-proposal that is **`fuel34b-adv8-swing6-throttle-gate-wot3-tel2`**
-(written 19/12/2026, SHA-256 `72119708…b460`). **A recipe built and
-not yet written** (now `…-wot4-tel2`, `2bd6e13f…fc8f`) appears beside
-it as "next", in the spark figures and in one box; once it is written,
-the document is rebuilt with it as the image in the ECU.
+**`fuel34b-adv8-swing6-throttle-gate-wot4-tel2`** (SHA-256
+`2bd6e13f…fc8f`) **as the image in the ECU** (*the owner*, 19/12/2026:
+"count with wot4 for the map — it will certainly be written before I
+present"). The first version (19/12) was built while `…-wot3-tel2`
+(`72119708…b460`) was in the ECU and showed `wot4` beside it as "next";
+**the document is rebuilt with `wot4` as the image in the ECU when the
+deck is built**, so the two agree: no "next" view, `wot3` one row of the
+spark map's history and of the appendix's chain. Its header takes the
+write's date from `docs/engine-health/idle-log.md`; if the write is not
+recorded by then, it says "built and verified, written before the talk"
+instead of a date, never a date that has not happened.
 
 ## Format and delivery
 
@@ -190,8 +194,9 @@ it did on the car** (measured), **its figure**, **its code**.
 7. **Fuel by cylinder** — the factory's own per-cylinder factor: a
    mask (`0x06D8C`) naming which cylinders take a factor from a map
    (`0x092CC`), **the factory's `05` feeding cylinders 1 and 4**, the
-   ends; how that was found (a review's find, read again byte by byte;
-   the bit order is the firing order); the series `fuel3` → `fuel13` →
+   ends; how that was found (the owner's question to **ChatGPT Astra**,
+   which found the routine on 14/12; Claude read it again byte by byte and placed the mask's bits
+   in firing order); the series `fuel3` → `fuel13` →
    `fuel34` → `fuel134` → `fuel134b` → `fuel34b` in two days, each a
    captured drive; what stays: **mask `06` (3 and 4), the 800 and 1,000
    rpm rows at 134** — after the lambda loop takes the mean back, 3 and
@@ -332,7 +337,8 @@ orange** — told apart by lightness too, readable in grey.
 - The format: an HTML page with the PDF inside (the owner, 19/12/2026).
 - The pseudocode's style as the sample above; section snippets of
   20–60 lines, the whole program about 80.
-- `wot4` appears as "next", built and not written, until it is.
+- `wot4` is the image in the ECU from the rebuild with the deck (*the
+  owner*, 19/12/2026; *Which image it describes*).
 
 ## Revisions
 
@@ -340,3 +346,5 @@ orange** — told apart by lightness too, readable in grey.
   *What comes next* added for the proposal of a VCDS-free recording.
 - 19/12/2026 — built: the template and `figures.py` committed, the
   first version published.
+- 19/12/2026 — the owner: `wot4` as the image in the ECU, rebuilt with
+  the deck; the fuel factor's find credited to ChatGPT Astra by name.

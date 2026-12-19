@@ -1,9 +1,9 @@
 # Spec — the presentation: debugging a 26-year-old Beetle with an AI on the team
 
-**Status: approved to build after the ECU document** (*the owner*,
-19/12/2026, "Super"); the language and the length still his to decide
-before the deck is made. This file stays the source the deck is built
-from, and every change to the deck starts here.
+**Status: approved to build, every decision taken** (*the owner*,
+19/12/2026: "Super", then the language, the title, the length and the
+attribution below). This file stays the source the deck is built from,
+and every change to the deck starts here.
 
 ## What it is
 
@@ -33,10 +33,9 @@ each; the time goes to the AI's part.
   PowerPoint) — the PDF the owner asked for, one click on his side.
 - **Speaker notes on every slide**: what to say, in about the slide's
   time, and the one number to remember.
-- **Language** (*for the approval*): **slides in English** — the
+- **Language** (*the owner*, 19/12/2026): **slides in English** — the
   audience reads code, and Chapter 5 is the English document — **with
   the speaker notes in Czech**, since the talk is given in Czech.
-  Either can be switched whole.
 - **Look** (*a decision, unless a design system of his is marked
   default*): dark slides for the story, light ones for figures and code;
   the Beetle's blue as the accent, orange for "less" in the figures;
@@ -69,19 +68,34 @@ the AI did** (two lines) → **what came of it** (one figure or photo).
 | 8/2026 | *reconstructed*: a fuel-consumption display for the car's MFD, from the CAN bus | the converter: firmware, board, display file | canfuel's first commits |
 | 11/2026 | *reconstructed*: which cylinder is it, stroke by stroke? | every stroke named from the frames' timing; cylinder 3 | `open.md`, *Naming the cylinder* |
 | 11–12/2026 | "send me the table every minute" (asked again and again) | `minutetable.py`, the table on his phone at the car | `CLAUDE.md`, *Sessions at the car* |
-| 14/12 night | "can the ECU give 3 more fuel, instead of hours at the intake for an uncertain answer?" | **the factory's per-cylinder fuel factor**, the factory mask feeding cylinders 1 and 4; six images in two days | `plan.md` at canfuel's `75e27cd`; `ecu/README.md` |
-| 15/12 | an independent auditor (Codex) on every reading | eleven reviews, every finding answered on data | `docs/audit/`, `audit-responses.md` |
+| 14/12 night | *reconstructed* (the owner's recollection, 19/12/2026; asked of **ChatGPT Astra**): "Can you think of any other way to help the idle? Isn't there some hack or workaround — that we try running richer today, or somehow hack the ECU and send just cylinder three more fuel?" | **ChatGPT Astra found the factory's per-cylinder fuel factor**; Claude read it again byte by byte, placed the mask's bits in firing order (the factory's `05` feeds 1 and 4) and built `fuel3` the same night; six images in two days | canfuel's `75e27cd`; `ecu/README.md` |
+| 15/12 | an independent auditor on every reading | eleven reviews, every finding answered on data | `docs/audit/`, `audit-responses.md` |
 | 17/12 | "the pulls felt weaker above 5,000 rpm — has the throttle model's fit taken fuel away under load?" | no: it gave the pulls their true load, and the spark map is later there | `ecu/README.md`, *Full throttle on the fitted model* |
 | 17/12 night | "this car on this petrol is the yardstick, not the original map — no knock anywhere" | the knock read cell by cell; the top capped; `wot3`, then `wot4` | `open.md`, *Where it stands* |
 | 18/12 | can the ECU itself send what VCDS shows, in a frame? — "build it as a recipe" | 404 bytes of MCS-96 code, the frame 0x6B0 | `ecu/README.md`, *The ECU's own figures on the bus* |
 | 18/12 night | "the frames come with the ignition on only, not with the engine running — find out why and propose a fix" | two programs, not one; the dispatcher's jump; fixed the next night | `ecu/README.md`, *The fix* |
+| 19/12 | *gist*: can a further change to the ECU end the need for VCDS in recordings altogether — the fault memory read too, VCDS kept for writes, the OBD socket for changes, not reading | proposal C8: a second frame, 0x6B1, eight pages | `docs/proposals.md`, C8 (`a2d1c7f`) |
 
-**Attribution, for the approval**: the owner recalls the per-cylinder
-factor as Claude's discovery. The record (canfuel's `75e27cd`, 14/12)
-says **an independent review found the table and Claude read it again
-byte by byte**, placing the mask's bits in firing order — so the factory
-mask `05` is cylinders 1 and 4. The deck tells it so, as "two AIs
-checking each other", unless he remembers it otherwise.
+**Attribution** (*the owner*, 19/12/2026): he put the question above to
+**ChatGPT Astra**, which found the per-cylinder factor; Claude read it
+again byte by byte and placed the mask's bits in firing order, so the
+factory mask `05` is cylinders 1 and 4 (canfuel's `75e27cd`). The deck
+tells it so, **naming the model**, as two AIs checking each other.
+
+## Which model did what — generated, not remembered
+
+The owner asked that the deck say which Claude model did which part
+(19/12/2026). **It is read from the record, never from memory**: every
+commit across the five repositories carries a `Co-Authored-By` trailer
+naming the model its session was configured with. The build counts
+the commits by model, by week and by what they touched (`ecu/`, the
+firmware, the engine-health documents, the tools, the board, the
+display, the headliner) and draws it as one strip; the prompt cards and
+Chapter 5's slides each carry the model of the commits behind them.
+Limits, said on the slide: the trailer names the configured model, not
+a turn a fallback served; a few dozen commits carry none (the laptop's
+early sessions, the owner's own). **No model is named in this file**:
+the names live in the deck and in the commits' trailers.
 
 ## Outline — about 30 minutes
 
@@ -135,14 +149,18 @@ the appendix after the closing slide.
     written before the write, the drive read on it; `refuted.md` never
     deleted (its count generated). One example end to end: `fuel3`'s
     prediction and its result.
-13. **Two AIs** — Claude maintains, Codex audits: eleven reviews, every
-    finding accepted or disputed with data, disagreement kept and the
-    owner deciding. One finding and its answer on the slide.
+13. **The team: two Claude models, one auditor, one human** — which
+    Claude model did which part, week by week, from the commits'
+    trailers (*Which model did what*); the auditor on ChatGPT: eleven
+    reviews, every finding accepted or disputed with data,
+    disagreement kept and the owner deciding; one finding and its
+    answer.
 14. **The ECU starts talking** — since 19/12 the ECU streams its own
     figures (0x6B0) every 10 ms: the procedures turn round, VCDS only
     for what the frame and the display lack (*the owner*, 19/12/2026);
-    and what comes next, if it is in the record by the build: no
-    recording needing VCDS at all, the OBD socket kept for writes.
+    and what comes next: proposal C8, a second frame (0x6B1) so that
+    no recording needs VCDS, the fault memory read among it, the OBD
+    socket kept for writes.
 
 ### 4 · The prompts that mattered — 4 min
 15–18. **Prompt cards**, five to seven from the table above, one or
@@ -151,7 +169,9 @@ the appendix after the closing slide.
 
 ### 5 · Chapter: inside the ECU — 8 min
 The document `ecu-changes.md` as a chapter; each slide one of its
-figures and the core of its snippet.
+figures and the core of its snippet. **The spark map is `wot4`'s, as
+the image in the ECU** (*the owner*, 19/12/2026: it will be written
+before the talk); `wot3` is one step of its history.
 19. **The ECU in one picture, and how a change is made safely** (F1, F2).
 20. **The idle's spark** (F3).
 21. **The main spark map: where we added, where we took away** (F4).
@@ -188,12 +208,14 @@ figures and the core of its snippet.
     the five repositories, recordings, VCDS logs, ECU writes, tools,
     hypotheses refuted: **every number generated at build time**.
 32. **Where it stands, and questions** — cylinder 3 still the open
-    question; the image in the ECU; what comes in spring.
+    question; the image in the ECU (`…-wot4-tel2`); what comes in
+    spring.
 
 ### Appendix (after the closing slide; in the PDF, not in the talk)
 - **A · The ECU document** — every section of `ecu-changes.md` on its
   own slide or two, with its full snippet; the last slide the
-  document's link.
+  document's link. The document is rebuilt with the deck, `wot4` as
+  the image in the ECU, so the two agree.
 - **B · Every repair, dated** — from `vehicle-history.md`, two or three
   slides.
 
@@ -212,8 +234,9 @@ figures and the core of its snippet.
 
 ## How it is built
 
-1. After `ecu-changes.md` is built (its figures are reused).
-2. The numbers for slides 4, 11, 12, 31 printed by commands at build
+1. `ecu-changes.md` rebuilt first, `wot4` as the image in the ECU
+   (its figures are reused).
+2. The numbers for slides 4, 11, 12, 13, 31 printed by commands at build
    time (full clones of the repositories, not the session's shallow
    ones) and kept in the build's notes, never typed.
 3. The deck made from the Slides type: the index, the shared styles,
@@ -221,14 +244,20 @@ figures and the core of its snippet.
 4. Looked at slide by slide; the link handed over; the PDF from Share ›
    Export by the owner.
 
-## Decisions for the approval
+## Decisions (*the owner*, 19/12/2026)
 
-- The language: English slides with Czech notes, or all Czech.
-- The title.
-- The attribution of the per-cylinder factor (above).
-- The length: 32 slides in 30 minutes is a slide a minute; cutting
-  slides 8 and 25 gives breathing room.
+- The language: English slides, Czech speaker notes.
+- The title: the draft on slide 1, its count generated at the build.
+- The attribution: ChatGPT Astra found the per-cylinder factor, Claude
+  verified and built on it; the model named.
+- The length: 32 slides, 25–30 minutes, nothing cut.
+- The spark map: `wot4` as the image in the ECU.
+- Which Claude model did what: on the deck, from the commits' trailers.
 
 ## Revisions
 
 - 19/12/2026 — first proposal; approved the same day.
+- 19/12/2026 — the owner's decisions: language, title, length, the
+  fuel factor credited to ChatGPT Astra with his reconstructed prompt,
+  `wot4` as the map, the Claude models' parts from the record; slide 13
+  the team, slide 14 with proposal C8.
