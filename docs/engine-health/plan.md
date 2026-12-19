@@ -273,8 +273,9 @@ which takes the byte as it comes (canfuel's `decode.c`).
 - **The clearing over CAN stands 11 bytes further on**: it has run on
   the car at its old place alone (`93`). Its 56 instructions are the
   same and the desk ran the key and the four calls at the new place;
-  it is not tried in this session — the first clearing he asks for is
-  its test.
+  it is not tried in this session — the first clearing he asks for,
+  by `ecuclear.py` or by the converter's pedal gesture (its 4.0, in
+  the car since 19/12), is its test.
 
 **Why five minutes of idling, and no drive** (the protocol goes by
 what the change can move): the code changes no map and no cell of the
