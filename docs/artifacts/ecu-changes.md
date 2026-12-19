@@ -33,17 +33,21 @@ works where we changed it, then of the whole program in one listing.
 
 ## Which image it describes
 
-**`fuel34b-adv8-swing6-throttle-gate-wot4-tel2`** (SHA-256
-`2bd6e13f…fc8f`) **as the image in the ECU** (*the owner*, 19/12/2026:
-"count with wot4 for the map — it will certainly be written before I
-present"). The first version (19/12) was built while `…-wot3-tel2`
-(`72119708…b460`) was in the ECU and showed `wot4` beside it as "next";
-**the document is rebuilt with `wot4` as the image in the ECU when the
-deck is built**, so the two agree: no "next" view, `wot3` one row of the
-spark map's history and of the appendix's chain. Its header takes the
-write's date from `docs/engine-health/idle-log.md`; if the write is not
-recorded by then, it says "built and verified, written before the talk"
-instead of a date, never a date that has not happened.
+**`fuel34b-adv8-swing6-throttle-gate-wot4-tel3`** — `wot4`'s spark map
+and `tel3`'s second frame, 0x6B1 — **as the image in the ECU, written and
+working** (*the owner*, 19/12/2026: "in the documents count that this map
+is already in the car and everything works; we tune it on the car this
+weekend — that is wot4 and tel3"). The header says it was written the
+weekend of 19–20/12/2026. Until `ecu/m59img.py` holds the `tel3` recipe,
+`figures.py` draws every figure from **`…-wot4-tel2`** (SHA-256
+`2bd6e13f…fc8f`), whose calibration is the same — `tel3` adds code alone —
+and says so in the header and the footer; the byte counts are the
+calibration's and 0x6B0's code, with 0x6B1's code given as its design's
+figure (about 600 bytes a patch). Once the recipe exists, `figures.py`
+takes it by itself (`built_from()`) and the header gives its own SHA-256.
+`wot3` (`72119708…b460`, in the ECU 17–19/12) is one step of the spark
+map's history: a view of its difference, a dashed line in F5 and a row
+of the appendix's chain.
 
 ## Format and delivery
 
@@ -182,7 +186,7 @@ it did on the car** (measured), **its figure**, **its code**.
    60) °BTDC, the knock control as the backstop; then the history in
    four steps: the corner at full throttle added (`gate-wot`), the top
    capped at 29° (`wot2`/`wot3`), the row at 5,000 rpm taken back two
-   steps (`wot3`) and, next, to the original's cells (`wot4`); the
+   steps (`wot3`) and then to the original's cells (`wot4`, in the ECU); the
    owner's rule: "this car on this petrol is the yardstick, not the
    original map — no knock anywhere". *Figures F4, F5*. *Code*:
    `SparkControl.advance(cyl)` with the knock retard subtracted.
@@ -233,7 +237,7 @@ it did on the car** (measured), **its figure**, **its code**.
     reads misfires only once band 1 is learnt. *Figure F12*. *Code*:
     `MisfireDetector.evaluate(cyl)` with the gate, the threshold map and
     the unlearnt wheel's floor.
-11. **The hook and the telemetry frame 0x6B0** — the centrepiece for
+11. **The hook and the telemetry frames 0x6B0 and 0x6B1** — the centrepiece for
     an IT reader:
     - why: VCDS shows a few fields a second over a slow link; the ECU
       has the values every 10 ms and a CAN controller with seven unused
@@ -264,18 +268,14 @@ it did on the car** (measured), **its figure**, **its code**.
     `misfire.evaluate(cyl)`, `can.sendBurst()`,
     `checksum.step()` — each marked *read* or `// order illustrative`.
     No body repeated from the sections.
-13. **What comes next** — proposal C8 (`docs/proposals.md`): a second
-    frame, 0x6B1, so that **no recording needs VCDS** — the air, the
-    spark, the idle regulator, the fault memory read-only — and VCDS
-    and the OBD socket are kept for writes. **Taken as the next step**
-    (*the owner*, 19/12/2026: its analysis done, the image being built
-    in a parallel session), told as three steps: the image built and
-    written, its first session read once beside VCDS, then VCDS for
-    writes alone. Kept short; at the rebuild with the deck it is
-    written from the built image's record, and **if that image is in
-    the ECU by then, the document describes it**: the telemetry
-    section gains the second frame's table from its layout and this
-    section moves on.
+13. **What comes next** — the weekend's tuning on the car (`wot4` and
+    `tel3` written together, their first session read once with VCDS
+    beside the new frame), the tools taken off VCDS's logs
+    (`docs/proposals.md` F4), then VCDS for writes alone; and what the
+    desk can do with no car (C3, C2). **0x6B1 itself is in the telemetry
+    section** (item 11): why, its pages, read only, what it gives beyond
+    VCDS, what it costs, and its pseudocode as designed (*the owner*,
+    19/12/2026: count it in the car and working). Kept short.
 14. **What was not changed, and what is not known** — the idle speed
     target (780 rpm), the cranking spark, 0x488, the bias map; the
     open *not knowns* that bear on the changes (what enables the fuel
@@ -312,8 +312,9 @@ orange** — told apart by lightness too, readable in grey.
 
 1. The original image from the private artifact *Beetle AQY ECU
    flashes* into the scratchpad (`m59img.py unpack … --sha`); the
-   images in the ECU and next built from it (`m59img.py shaped`,
-   `verify`). `figures.py` checks both again against their recipes.
+   image in the ECU built from it (`m59img.py shaped`, `verify`;
+   `…-wot4-tel2` until the `tel3` recipe exists). `figures.py` checks it
+   again against its recipe and builds `wot3` itself for the history.
 2. The page's text is **`docs/artifacts/ecu-changes.html`**, a template
    holding only what the repository already says: every figure is a
    `<!--fig:NAME-->` marker, every generated number a
@@ -321,7 +322,7 @@ orange** — told apart by lightness too, readable in grey.
    raw text in `<pre class="java">` and `<pre class="asm">`, escaped
    and highlighted by the builder. **A change to the document is made
    there and in this spec, never in the published page.**
-3. `python docs/artifacts/figures.py --original O --image I --next N
+3. `python docs/artifacts/figures.py --original O --image I
    --capture test/fixtures/91_wot3tel2b_z1.txt --out DIR --page
    docs/artifacts/ecu-changes.html --commit SHA` — standard library,
    SVG only, every number it draws computed from the images, the
@@ -342,7 +343,7 @@ orange** — told apart by lightness too, readable in grey.
 - The format: an HTML page with the PDF inside (the owner, 19/12/2026).
 - The pseudocode's style as the sample above; section snippets of
   20–60 lines, the whole program about 80.
-- `wot4` is the image in the ECU from the rebuild with the deck (*the
+- `wot4` and `tel3` are the image in the ECU, written and working (*the
   owner*, 19/12/2026; *Which image it describes*).
 
 ## Revisions
@@ -355,3 +356,8 @@ orange** — told apart by lightness too, readable in grey.
   the deck; the fuel factor's find credited to ChatGPT Astra by name.
 - 19/12/2026 — *What comes next*: C8 the next step, the image with
   0x6B1 being built; the published page updated with the text alone.
+- 19/12/2026 — the owner: `wot4` and `tel3` in the ECU and working;
+  rebuilt so — no "next" view, `wot3` in the history, 0x6B1 in the
+  telemetry section with its pages and its pseudocode as designed,
+  *What comes next* moved on; figures from `…-wot4-tel2` until the
+  `tel3` recipe exists.

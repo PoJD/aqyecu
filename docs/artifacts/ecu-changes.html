@@ -123,13 +123,13 @@ footer{max-width:1080px;margin:0 auto;padding:20px;font-size:13.5px;color:var(--
 <header>
  <div class="in">
   <h1>What we changed in the Beetle's engine ECU</h1>
-  <p><!--num:bytes_in_ecu--> bytes of a 2000 Bosch Motronic differ from the factory's: six areas of its calibration and <!--num:code_bytes--> bytes of code that make it send its own figures on the car's bus. Every change is a recipe applied to the factory image, checked byte by byte before it is written, and every write was followed by a captured drive that read what it did.</p>
-  <p class="meta">The image in the ECU: <b>fuel34b-adv8-swing6-throttle-gate-wot3-tel2</b>, written 19/12/2026, SHA-256 <code><!--num:sha_in_ecu--></code>. Next, built and not written: <b>…-wot4-tel2</b> <code><!--num:sha_next--></code>. <span class="pdf"><a href="ecu-changes.pdf">The same document as a PDF</a>, for reading offline.</span></p>
+  <p><!--num:bytes_in_ecu--> bytes of a 2000 Bosch Motronic differ from the factory's: six areas of its calibration and code that makes it send its own figures on the car's bus in two frames of its own, 0x6B0 and 0x6B1. Every change is a recipe applied to the factory image, checked byte by byte before it is written, and every write was followed by a captured drive that read what it did.</p>
+  <p class="meta">The image in the ECU: <b><!--num:name_in_ecu--></b>, written the weekend of 19–20/12/2026 and tuned on the car there. <!--num:image_note--> <span class="pdf"><a href="ecu-changes.pdf">The same document as a PDF</a>, for reading offline.</span></p>
   <figure><!--fig:flash--><figcaption style="color:#a9c2dc">Where the changes sit in the 256 KB of flash. Maps and constants live below 0xC000; our code sits in erased space at the end of two 16 KB code banks.</figcaption></figure>
  </div>
 </header>
 <nav aria-label="Sections"><div class="scroll">
- <a href="#summary">Summary</a><a href="#ecu">The ECU</a><a href="#safely">Making a change</a><a href="#idle-spark">Idle spark</a><a href="#spark-map">Main spark map</a><a href="#knock">Knock control</a><a href="#fuel">Fuel by cylinder</a><a href="#lambda">Lambda loop</a><a href="#load">Throttle model</a><a href="#misfire">Misfire gate</a><a href="#telemetry">Telemetry 0x6B0</a><a href="#program">Whole program</a><a href="#next">What comes next</a><a href="#unknown">Not changed, not known</a><a href="#chain">Recipe chain</a>
+ <a href="#summary">Summary</a><a href="#ecu">The ECU</a><a href="#safely">Making a change</a><a href="#idle-spark">Idle spark</a><a href="#spark-map">Main spark map</a><a href="#knock">Knock control</a><a href="#fuel">Fuel by cylinder</a><a href="#lambda">Lambda loop</a><a href="#load">Throttle model</a><a href="#misfire">Misfire gate</a><a href="#telemetry">Telemetry 0x6B0, 0x6B1</a><a href="#program">Whole program</a><a href="#next">What comes next</a><a href="#unknown">Not changed, not known</a><a href="#chain">Recipe chain</a>
 </div></nav>
 <main>
 
@@ -137,20 +137,20 @@ footer{max-width:1080px;margin:0 auto;padding:20px;font-size:13.5px;color:var(--
 <h2>Six maps and one frame, each read on the car</h2>
 <p class="lead">The changes in one table. Each row is a section below, with a figure, the measurement that justified it and the code it touches.</p>
 <div class="stats">
- <div><b><!--num:written--></b><span>images built from recipes and written over OBD, 12–19 December 2026</span></div>
- <div><b><!--num:bytes_in_ecu--></b><span>bytes differ from the factory image, 204 of them the checksum balance</span></div>
+ <div><b><!--num:written--></b><span>images built from recipes and written over OBD, 12–20 December 2026</span></div>
+ <div><b><!--num:bytes_in_ecu--></b><span>bytes of the calibration and of 0x6B0's code differ from the factory image, 204 of them the checksum balance<!--num:bytes_note--></span></div>
  <div><b>3</b><span>of the factory's own instructions changed: two calls and one jump redirected to our code</span></div>
 </div>
 <table class="stack">
 <thead><tr><th>area</th><th>where</th><th>bytes</th><th>the change</th><th>recipe</th><th>read on</th></tr></thead>
 <tbody>
 <tr><td>Idle spark</td><td><code>0x0B850</code>, <code>0x0B87B</code></td><td><!--num:bytes:idle spark, table 1--> + <!--num:bytes:idle spark, table 2--></td><td>8 steps (6°) earlier at the idle, up to 1,280 / 1,520 rpm</td><td>adv8</td><td>72, 81 and every drive since</td></tr>
-<tr><td>Main spark map</td><td><code>0x0B72C</code></td><td><!--num:bytes:main spark map--></td><td>more advance at full throttle from 4,600 to 5,600 rpm, less at 6,200 rpm and above</td><td>gate-wot, wot3</td><td>86, 87, 91</td></tr>
+<tr><td>Main spark map</td><td><code>0x0B72C</code></td><td><!--num:bytes:main spark map--></td><td>more advance at full throttle at 4,600 and 5,600 rpm, the factory's at 5,000 rpm, less at 6,200 rpm and above</td><td>gate-wot, wot3, wot4</td><td>86, 87, 91, the weekend's drives</td></tr>
 <tr><td>Fuel by cylinder</td><td><code>0x06D8C</code>, <code>0x092CC</code></td><td><!--num:bytes:fuel factor mask--> + <!--num:bytes:fuel factor map--></td><td>the factory's per-cylinder fuel factor moved from cylinders 1 and 4 to 3 and 4, and raised at 800–1,000 rpm</td><td>fuel34b</td><td>86, 88, 91</td></tr>
 <tr><td>Lambda loop</td><td><code>0x0A57F</code>, <code>0x0A5D3</code></td><td><!--num:bytes:lambda ramp map--> + <!--num:bytes:lambda jump map--></td><td>the controller's ramp and jump at the idle cut from 10 / 34 to 6 / 20</td><td>swing6</td><td>85, 91</td></tr>
 <tr><td>Throttle model</td><td><code>0x08E08</code>, <code>0x09050</code></td><td><!--num:bytes:throttle model, twin 1--> + <!--num:bytes:throttle model, twin 2--></td><td>five columns read at the angle the new throttle body actually behaves as</td><td>throttle</td><td>85</td></tr>
 <tr><td>Misfire gate</td><td><code>0x09376</code></td><td><!--num:bytes:misfire gate--></td><td>misfires counted from load 26 at the idle, not 30 / 32</td><td>gate</td><td>86</td></tr>
-<tr><td>Telemetry</td><td><code>0x022FB</code>, <code>0x140C3</code>, <code>0x14480</code>; <code>0x17910</code>, <code>0x1BA90</code></td><td>6 + <!--num:bytes:code: pre-start patch--> + <!--num:bytes:code: running-engine patch--></td><td>the ECU sends frame 0x6B0 after each of its own bursts: roughness, misfires and knock retard by cylinder, lambda, the adaptations</td><td>tel, tel2</td><td>89, 90, 91</td></tr>
+<tr><td>Telemetry</td><td><code>0x022FB</code>, <code>0x140C3</code>, <code>0x14480</code>; <code>0x17910</code>, <code>0x1BA90</code></td><td>6 + <!--num:bytes:code: pre-start patch--> + <!--num:bytes:code: running-engine patch-->, and 0x6B1's code</td><td>the ECU sends frames 0x6B0 and 0x6B1 after each of its own bursts: roughness, misfires and knock retard by cylinder, lambda, the adaptations; the air, the spark, the idle regulator, the knock sensors and the fault memory</td><td>tel, tel2, tel3</td><td>89, 90, 91, the weekend's drives</td></tr>
 <tr><td>Checksum balance</td><td><code>0x0BD00</code>–<code>0x0BE00</code></td><td><!--num:bytes:checksum balance--></td><td>erased bytes lowered so that the ECU's 16-bit byte sum stays exactly as it was</td><td>every recipe</td><td>—</td></tr>
 </tbody></table>
 <p><b>Why a 2000 ECU can be changed at all.</b> Its program and every map sit in one 256 KB flash chip that the ECU itself can rewrite over the diagnostic socket, with a boot pin held to force it into its loader. The maps carry their own axes, so they can be found by their structure without any definition file. <b>Every change is a recipe</b>: a list of cells with the factory value each must have and the value it gets, applied to the factory image by a script that refuses anything else. <b>Every write was followed by a captured drive</b>: a recording of the CAN bus and VCDS, read against every recording since September. The figures here are computed from the images themselves and, for the lambda loop, from the ECU's own frame on capture 91.</p>
@@ -262,41 +262,39 @@ final class SparkControl {
 
 <section id="spark-map">
 <h2>The main spark map: added where it was safe, taken away where it knocked</h2>
-<p class="lead">At full throttle we gave the engine up to 3° more spark at 4,600–5,600 rpm and up to 8° less from 6,200 rpm, judged only by where this car on this petrol knocks.</p>
+<p class="lead">At full throttle we gave the engine up to 3° more spark at 4,600 and 5,600 rpm, left 5,000 rpm as the factory has it, and took up to 8° away from 6,200 rpm, judged only by where this car on this petrol knocks.</p>
 <p><b>What it is.</b> The main map <code>0x0B72C</code> has 16 rows of engine speed (720–6,520 rpm) and 16 columns of load (<code>A6</code>, 20–180), one byte a cell. The ECU turns a cell into an angle as <b>0.75 × (map + curve − 60)° before top dead centre</b>, where the curve <code>0x0B6A6</code> adds 30–33 steps by engine speed, each lookup floored to a whole step, and then subtracts the knock control's retard for that cylinder <span class="tag">read</span>. Checked on capture 91: of 177 samples of VCDS 003.4 in pulls with no retard, 121 stand exactly on that sum and 176 within one step <span class="tag measured">measured</span>.</p>
 <p><b>The history, in four steps.</b></p>
 <ol>
 <li><b>gate-wot</b> (17/12): the full-throttle corner raised by up to 4 steps at 4,600–6,520 rpm, each row on the load columns its own pulls actually stood at (120–150 to 5,600 rpm, 110–140 above), because the factory map was not the yardstick: this car on this petrol was.</li>
 <li><b>wot3</b> (17/12 evening): the knock control pulled spark back hard above 6,000 rpm on gate-wot, so the rows at 6,200 and 6,520 rpm were capped at cell value 68, which the ECU's sum makes 30.75° at 6,200 rpm. That took away 3 to 11 steps there. The row at 5,000 rpm went back two steps, leaving +2.</li>
 <li>On wot3, <b>no knock from 5,900 rpm in eight pulls and none on the limiter</b> <span class="tag measured">measured</span>, but holding 4,800–5,300 rpm in 5th knocked about once every ten seconds (Figure 6).</li>
-<li><b>wot4</b>, next: the row at 5,000 rpm back to the factory's cells, everything else as wot3. Built and verified, not written yet.</li>
+<li><b>wot4</b> (written with tel3, 19–20/12): the row at 5,000 rpm back to the factory's cells, everything else as wot3. <b>This is the map in the ECU.</b></li>
 </ol>
 <p>The owner's rule for the top: <i>no knock anywhere in the speed range, and which cylinder knocks does not matter</i>. Below 4,600 rpm nothing was added: 13 minutes under load there gave one knock.</p>
 <div class="views" role="group" aria-label="Which map to show">
  <button type="button" data-v="original" aria-pressed="false">Factory</button>
  <button type="button" data-v="in_ecu" aria-pressed="false">In the ECU</button>
- <button type="button" data-v="next" aria-pressed="false">Next (wot4)</button>
  <button type="button" data-v="diff_in_ecu" aria-pressed="true">In the ECU − factory</button>
- <button type="button" data-v="diff_next" aria-pressed="false">Next − factory</button>
+ <button type="button" data-v="diff_wot3" aria-pressed="false">wot3 − factory</button>
 </div>
 <div class="key"><span><i class="k-more"></i>more advance than the factory</span><span><i class="k-less"></i>less advance</span><span>absolute maps: the stronger the shade, the more advance; hover a cell for its value</span></div>
 <figure>
  <div class="scroll"><div class="wide">
   <div class="view" data-view="original" data-print="The factory's map, ° BTDC"><!--fig:map_original--></div>
   <div class="view" data-view="in_ecu"><!--fig:map_in_ecu--></div>
-  <div class="view" data-view="next"><!--fig:map_next--></div>
   <div class="view on" data-view="diff_in_ecu" data-print="In the ECU less the factory, °"><!--fig:map_diff_in_ecu--></div>
-  <div class="view" data-view="diff_next" data-print="Next (wot4) less the factory, °"><!--fig:map_diff_next--></div>
+  <div class="view" data-view="diff_wot3" data-print="wot3 (17–19/12) less the factory, °"><!--fig:map_diff_wot3--></div>
  </div></div>
  <figcaption>Figure 4. The main spark map, 16 × 16, as the ECU's sum turns it into degrees (curve included, knock retard not). Rows are engine speed, columns load A6.</figcaption>
 </figure>
-<div class="key"><span><i class="k-orig"></i>factory</span><span><i class="k-now"></i>in the ECU (wot3)</span><span><i class="k-next"></i>next (wot4)</span></div>
+<div class="key"><span><i class="k-orig"></i>factory</span><span><i class="k-now"></i>in the ECU (wot4)</span><span><i class="k-next"></i>wot3, 17–19/12</span></div>
 <figure><!--fig:wot--><figcaption>Figure 5. The spark along the line full-throttle pulls actually follow (the load of capture 91's pulls at each speed), by the ECU's own sum.</figcaption></figure>
 <div class="codehead"><span>SparkControl.advance</span><button type="button">Copy</button></div>
 <pre class="java">
 final class SparkControl {
     /** 0x0B72C: 16 rows 720…6,520 rpm × 16 loads A6 20…180; data 0x0B750. */
-    @Changed(recipe = "gate-wot, wot3", cells = 16)        // Figure 4
+    @Changed(recipe = "gate-wot, wot3, wot4", cells = 14)        // Figure 4
     static final Map2D MAIN = map(0x0B72C);
     /** 0x0B6A6: 30 / 31 / 32 / 33 steps at 640 / 2,000 / 4,000 / 6,000 rpm. */
     static final Curve SPEED_TERM = curve(0x0B6A6);
@@ -543,13 +541,13 @@ final class MisfireDetector {
 
 <section id="telemetry">
 <h2>Telemetry: the ECU now sends its own figures on the bus</h2>
-<p class="lead">VCDS reads a few values a second over a slow diagnostic link. The ECU has them every 10 ms and a CAN controller with free message objects, so we added <!--num:patch_bytes--> bytes of code that send one more frame after each of its bursts.</p>
+<p class="lead">VCDS reads a few values a second over a slow diagnostic link. The ECU has them every 10 ms and a CAN controller with free message objects, so we added code that sends two more frames after each of its bursts: 0x6B0 (<!--num:patch_bytes--> bytes) with what the investigation of the idle needed, and 0x6B1 with everything a recording still asked VCDS for.</p>
 <h3>Why</h3>
 <p>The investigation needed each cylinder's roughness, misfire count and knock retard, and the lambda controller, at the same instant as the engine speed on the bus. VCDS gives three or four groups at a time, a few samples a second, over a link that drops. The ECU computes all of it every pass and owns a CAN controller whose message objects 1–4 send its four frames; object 9 was unused.</p>
 <h3>The frame</h3>
 <p>Identifier 0x6B0, the lowest priority of any frame on the bus, eight bytes, one after each of the ECU's bursts (every 10 ms). Byte 0 is the ECU's own burst counter (0–15); its two low bits name the page, so each page comes every 40 ms.</p>
 <div class="scroll"><!--fig:frame--></div>
-<p style="font-size:14px;color:var(--mute)">Figure 14. The four pages. Hover a field for what it is; the small text is its RAM cell. Two-byte fields are low byte first.</p>
+<p style="font-size:14px;color:var(--mute)">Figure 14. 0x6B0's four pages. Hover a field for what it is; the small text is its RAM cell. Two-byte fields are low byte first.</p>
 <h3>The first attempt, and why it went quiet</h3>
 <p><b>tel</b> (18/12): two calls in what was taken for the main loop were redirected to 404 bytes in erased flash at <code>0x17910</code>. The call to the send routine was replaced by one that notes the time; the call made while the loop waits sends the frame once the burst counter has stepped and about 5 ms have passed. On the car the frame came with the ignition on <span class="tag measured">measured</span> and stopped the moment the engine started: that loop is the one before the start.</p>
 <h3>The fix</h3>
@@ -700,6 +698,47 @@ final class Telemetry {
 1BC05 FC05  E7 96 FE           LJMP 1BA9E            done
 </pre>
 </div>
+
+<h3>The second frame, 0x6B1 (tel3)</h3>
+<p><b>Why.</b> 0x6B0 answered the idle's questions, but a recording still asked VCDS for the air, the spark, the idle regulator and the fault memory, over the OBD socket that every change to the car also needs. The owner's question on 19/12: can the ECU itself carry all of it, so that VCDS is used for changes alone? <b>By the image's code, yes</b> <span class="tag">read</span>: every field is one RAM cell, and the fault memory is a list of 16-byte records in RAM from <code>C12E</code>, its P-codes in the ECU's own table at <code>0x7460</code>.</p>
+<p><b>The frame.</b> 0x6B0 stays as it is, because the converter on the car reads it and drops every other identifier in hardware. 0x6B1 comes <b>from message object 11</b>, filled and sent by the same two patches straight after 0x6B0, with eight pages by the burst counter's low three bits:</p>
+<table class="stack">
+<thead><tr><th>page</th><th>every</th><th>what it carries</th></tr></thead>
+<tbody>
+<tr><td>0 and 4</td><td>40 ms</td><td>the air (003.2), the meter's own load before the cap, the throttle (003.3), the spark (003.4), the common angle</td></tr>
+<tr><td>1</td><td>80 ms</td><td>the cap (the load field's divisor), the supply voltage (004.2), the intake air (004.4), the idle's states (055.4)</td></tr>
+<tr><td>2</td><td>80 ms</td><td>the idle regulator (055.2), the learnt idle air (055.3), 014.3's sum, the rear loop's term (037.3)</td></tr>
+<tr><td>3</td><td>80 ms</td><td>the knock sensors' four levels (026), the lambda loops' states (030)</td></tr>
+<tr><td>5</td><td>80 ms</td><td><b>one record of the fault memory</b>: how many, which one, its P-code, its status, two counters; the whole list in 2.4 s</td></tr>
+<tr><td>6</td><td>80 ms</td><td>the tank venting (070), the probes' heaters (041), readiness (100)</td></tr>
+<tr><td>7</td><td>80 ms</td><td>free</td></tr>
+</tbody></table>
+<p><b>Read only.</b> The patch walks the ECU's fault list one record a frame and looks the code up in the ECU's own table, so the frame carries the code as VCDS words it. It writes no cell of the ECU's; it cannot clear anything.</p>
+<p><b>What it gives beyond VCDS</b>: the meter's load beside the cap, which a VCDS log cannot show; the air and the spark 25 times a second through a pull, where VCDS gives three or four samples; the idle regulator through every stop, not 20 s at its end; and the second a fault code appears.</p>
+<p><b>What it costs</b> <span class="tag reasoned">reasoned</span>: about as long again in the pass as 0x6B0's code; 100 more frames a second at the lowest priority, about 2.5 % of the bus; about 600 bytes a patch, in erased flash at the ends of banks 5 and 6. <b>Checked as tel2 was</b>: on the desk, the patch run page by page in the interpreter with no write outside object 11; on the car, its first session read once with VCDS beside it, field by field. <b>VCDS keeps for good</b>: every write (clearing the memory, basic settings, coding, the idle's adaptation), the other control units' memories and the ECU's own flash write.</p>
+<div class="codehead"><span>Telemetry.sendSecondFrame, as designed</span><button type="button">Copy</button></div>
+<pre class="java">
+/** tel3: after 0x6B0, in both patches; message object 11. */
+@Added(recipe = "tel3")
+final class SecondFrame {
+    void sendSecondFrame(int burst) {                // the burst counter, as 0x6B0's b0
+        switch (burst & 7) {
+            case 0: case 4: fill(word(0x4E) /* 003.2 air */, word(0xCD70) /* the meter's load */,
+                                 reg[0xB9] /* throttle */, reg[0x7F] /* spark */, reg[0x7E]); break;
+            case 1: fill(word(0xCA92) /* the cap */, reg[0x9C] /* supply */, reg[0x9A] /* intake air */,
+                         reg[0x5D], reg[0xC5], reg[0xC4] /* the idle's states */); break;
+            case 2: fill(ram[0xCEA8], ram[0xC4CE], ram[0xCC18], ram[0xC86D]); break;  // 055.2, 055.3, 014.3, 037.3
+            case 3: fill(knockSensorLevels() /* 026 */, ram[0xC804], ram[0xC873] /* 030 */); break;
+            case 5: fill(faults.count(), next, faults.pCode(next) /* the table at 0x7460 */,
+                         faults.status(next), faults.counters(next)); next = (next + 1) % faults.count(); break;
+            case 6: fill(/* 070 */ ram[0xD3A5], ram[0xD224], ram[0xCD24], ram[0xC126],
+                         /* 041, 100 */ ram[0xC51D], ram[0xC128]); break;
+            case 7: return;                          // free
+        }
+        send(OBJECT_11, 0x6B1, burst);               // b0 = the burst, as 0x6B0's
+    }
+}
+</pre>
 </section>
 
 <section id="program">
@@ -758,29 +797,13 @@ final class Motronic {
 </section>
 
 <section id="next">
-<h2>What comes next: a second frame, so that no recording needs VCDS</h2>
-<p class="lead">The next step: designed at the desk on 19/12/2026 at the owner's question (item C8 of the project's list of proposals), its analysis finished the same day, and the image that carries it being built in a parallel session. Below is the design as proposed; the built image's own record replaces it.</p>
-<p><b>The question</b>: can the ECU itself carry everything a recording still asks VCDS for, the fault memory included, so that VCDS and the OBD socket are used only for changes (clearing faults, basic settings, adaptation, the write)? <b>By the image's code, yes</b> <span class="tag">read</span>: every field is one RAM cell, and the fault memory is a list of 16-byte records in RAM from <code>C12E</code>, its P-codes in the ECU's own table at <code>0x7460</code>.</p>
-<p><b>The design.</b> 0x6B0 stays as it is, because the converter on the car reads it and drops every other identifier in hardware. <b>A second frame, 0x6B1, from message object 11</b>, filled and sent by the same two patches straight after 0x6B0, with eight pages by the burst counter's low three bits:</p>
-<table class="stack">
-<thead><tr><th>page</th><th>every</th><th>what it carries</th></tr></thead>
-<tbody>
-<tr><td>0 and 4</td><td>40 ms</td><td>the air (003.2), the meter's own load before the cap, the throttle (003.3), the spark (003.4), the common angle</td></tr>
-<tr><td>1</td><td>80 ms</td><td>the cap (the load field's divisor), the supply voltage (004.2), the intake air (004.4), the idle's states (055.4)</td></tr>
-<tr><td>2</td><td>80 ms</td><td>the idle regulator (055.2), the learnt idle air (055.3), 014.3's sum, the rear loop's term (037.3)</td></tr>
-<tr><td>3</td><td>80 ms</td><td>the knock sensors' four levels (026), the lambda loops' states (030)</td></tr>
-<tr><td>5</td><td>80 ms</td><td><b>one record of the fault memory</b>: how many, which one, its P-code, its status, two counters; the whole list in 2.4 s</td></tr>
-<tr><td>6</td><td>80 ms</td><td>the tank venting (070), the probes' heaters (041), readiness (100)</td></tr>
-<tr><td>7</td><td>80 ms</td><td>free</td></tr>
-</tbody></table>
-<p><b>Read only.</b> The patch walks the ECU's fault list one record a frame and looks the code up in the ECU's own table, so the frame carries the code as VCDS words it. It writes no cell of the ECU's; it cannot clear anything.</p>
-<p><b>What it gives beyond VCDS</b>: the meter's load beside the cap, which a VCDS log cannot show; the air and the spark 25 times a second through a pull, where VCDS gives three or four samples; the idle regulator through every stop, not 20 s at its end; and the time a fault code appears.</p>
-<p><b>What it costs</b> <span class="tag reasoned">reasoned</span>: about as long again in the pass as 0x6B0's code; 100 more frames a second at the lowest priority, about 2.5 % of the bus; about 600 bytes a patch in erased flash that is there. <b>Not read yet</b> <span class="tag unknown">not known</span>: the service that answers VCDS's fault reading and how its status byte becomes "sporadic"; whether a fault is filed from an interrupt. <b>VCDS keeps for good</b>: every write (clearing the memory, basic settings, coding, the idle's adaptation), the other control units' memories and the ECU's own flash write.</p>
-<p><b>The steps.</b></p>
+<h2>What comes next</h2>
+<p class="lead">The calibration is where the drives left it, and the ECU now says everything a recording needs; what is next is on the car and in the tools.</p>
 <ol>
-<li>The image with 0x6B1, on the calibration then in the ECU: a recipe like every other, built and verified on the desk, then written over OBD.</li>
-<li>Its first captured session read once with VCDS beside it, field by field, as 0x6B0 was.</li>
-<li>From then on a recording needs no VCDS: it is used for writes alone, and the OBD socket for changes to the car.</li>
+<li><b>The weekend's tuning</b>: wot4 and tel3 written together, their first session read once with VCDS beside the new frame, field by field, and the pulls and the warm stop read by the protocol after every change.</li>
+<li><b>The tools off VCDS's logs</b>: what reads a VCDS log today reads 0x6B1 instead (the comparison of captures, the minute table, the knock by cells, the fault memory with the second it changed); the session's clock from the capture itself.</li>
+<li><b>From then on VCDS for writes alone</b>, and the OBD socket for changes to the car: clearing the fault memory, basic settings, the idle's adaptation, the ECU's flash write.</li>
+<li><b>At the desk, no car needed</b>: the hesitation after an upshift traced in the code (which limiter holds the ECU's torque back for half a second), and a weight for each cylinder in the per-cylinder fuel factor, which today gives every masked cylinder the same value.</li>
 </ol>
 </section>
 
@@ -810,7 +833,7 @@ final class Motronic {
 <p style="font-size:14px;color:var(--mute)">"idle spark" is steps on the idle tables' first rows (negative is later); "fuel mask" is the per-cylinder mask and the factor at 800 rpm; "λ" the effective ramp and jump at the idle; "code" the bytes of our code and hooks. The factory image itself was written back once, on 12/12, before the first Stage Z image.</p>
 </section>
 </main>
-<footer>Built from aqyecu <code>docs/artifacts/ecu-changes.md</code> at <code><!--num:commit--></code>, image fuel34b-adv8-swing6-throttle-gate-wot3-tel2 <code><!--num:sha_in_ecu--></code>. Figures computed by <code>docs/artifacts/figures.py</code> from the factory image and the recipes; the lambda trace from capture 91. Private: it carries factory calibration values.</footer>
+<footer>Built from aqyecu <code>docs/artifacts/ecu-changes.md</code> at <code><!--num:commit--></code>, image <!--num:name_in_ecu--> (the calibration of <!--num:base_name--> <code><!--num:sha_base--></code>). Figures computed by <code>docs/artifacts/figures.py</code> from the factory image and the recipes; the lambda trace from capture 91. Private: it carries factory calibration values.</footer>
 <script>
 {
  const views = document.querySelectorAll('.view');

@@ -2,7 +2,7 @@
 """The figures of the ECU document (docs/artifacts/ecu-changes.md), drawn
 from the images themselves, and the page assembled around them.
 
-    python docs/artifacts/figures.py --original O --image I [--next N]
+    python docs/artifacts/figures.py --original O --image I
         --capture test/fixtures/91_wot3tel2b_z1.txt --out DIR
         [--page docs/artifacts/ecu-changes.html]
 
@@ -37,8 +37,12 @@ import m59img      # noqa: E402
 import sparkmap    # noqa: E402
 
 E = html.escape
-IN_ECU = "fuel34b-adv8-swing6-throttle-gate-wot3-tel2"
-NEXT = "fuel34b-adv8-swing6-throttle-gate-wot4-tel2"
+# The image in the ECU (the owner, 19/12/2026: wot4 and tel3, written that
+# weekend). Until ecu/m59img.py holds the tel3 recipe, the figures are drawn
+# from BASE, whose calibration is the same: tel3 adds code alone.
+IN_ECU = "fuel34b-adv8-swing6-throttle-gate-wot4-tel3"
+BASE = "fuel34b-adv8-swing6-throttle-gate-wot4-tel2"
+WOT3 = "fuel34b-adv8-swing6-throttle-gate-wot3-tel2"      # the map's history
 IDLE_TABLES = (0x0B850, 0x0B87B)
 FUEL_MAP = 0x092CC
 GATE_AXIS = 0x09376
@@ -167,17 +171,24 @@ def sequential(lo, hi):
 
 # --- the images ---------------------------------------------------------------
 
-def load_images(original, image, nxt):
+def built_from():
+    """The recipe the figures are drawn from: IN_ECU once it exists."""
+    return IN_ECU if IN_ECU in m59img.RECIPES else BASE
+
+
+def load_images(original, image):
     orig = open(original, "rb").read()
     if hashlib.sha256(orig).hexdigest() != m59img.ORIGINAL_SHA256:
         raise SystemExit("--original is not the factory image")
     imgs = {"original": orig, "in_ecu": open(image, "rb").read()}
-    if nxt:
-        imgs["next"] = open(nxt, "rb").read()
-    for name, recipe in (("in_ecu", IN_ECU), ("next", NEXT)):
-        if name in imgs and imgs[name] != m59img.shaped(orig, recipe)[0]:
-            raise SystemExit(f"--{name} is not the recipe {recipe}")
+    if imgs["in_ecu"] != m59img.shaped(orig, built_from())[0]:
+        raise SystemExit(f"--image is not the recipe {built_from()}")
     return imgs
+
+
+def history(orig):
+    """wot3's image, the map in the ECU 17-19/12, drawn as history."""
+    return m59img.shaped(orig, WOT3)[0]
 
 
 def area(addr):
@@ -208,9 +219,7 @@ def area(addr):
 
 def summary(imgs):
     out = {}
-    for name in ("in_ecu", "next"):
-        if name not in imgs:
-            continue
+    for name in ("in_ecu",):
         counts = {}
         for a, (x, y) in enumerate(zip(imgs["original"], imgs[name])):
             if x != y:
@@ -288,8 +297,9 @@ def fig_idle(imgs):
 
 # --- F4: the main spark map -----------------------------------------------------
 
-def fig_spark_maps(imgs):
+def fig_spark_maps(imgs, wot3):
     rows = {k: sparkmap.grid(v) for k, v in imgs.items()}
+    rows["wot3"] = sparkmap.grid(wot3)
     rpm, load = sparkmap.RPM, sparkmap.LOAD
     cv = sparkmap.curve(imgs["original"])
 
@@ -299,7 +309,7 @@ def fig_spark_maps(imgs):
 
     views = {}
     cw, ch, x0, y0 = 40, 22, 64, 44
-    for key in rows:
+    for key in ("original", "in_ecu"):
         cells = [[deg_at(rows[key], i, j) for j in range(16)] for i in range(16)]
         lo = min(min(r) for r in cells)
         hi = max(max(r) for r in cells)
@@ -309,9 +319,7 @@ def fig_spark_maps(imgs):
             lambda r_, c_, v: f"{r_} rpm, load {c_}: {v:.2f}° BTDC",
             row_fmt=lambda r_: f"{r_:,}", col_title="load A6",
             row_title="rpm")
-    for key in ("in_ecu", "next"):
-        if key not in rows:
-            continue
+    for key in ("in_ecu", "wot3"):
         d = [[0.75 * (rows[key][i][j] - rows["original"][i][j]) for j in range(16)]
              for i in range(16)]
         views["diff_" + key] = heat(
@@ -323,19 +331,19 @@ def fig_spark_maps(imgs):
     w, h = x0 + 16 * cw + 8, y0 + 16 * ch + 8
     labels = {"original": "the factory's main spark map, ° BTDC",
               "in_ecu": "the main spark map in the ECU, ° BTDC",
-              "next": "the main spark map of the next image, ° BTDC",
-              "diff_in_ecu": "the main spark map in the ECU less the factory's, °",
-              "diff_next": "the next image's main spark map less the factory's, °"}
+              "diff_in_ecu": "the main spark map in the ECU (wot4) less the factory's, °",
+              "diff_wot3": "wot3's main spark map (17-19/12) less the factory's, °"}
     return {k: svg(w, h, v, labels[k]) for k, v in views.items()}
 
 
 # --- F5: the full-throttle line ---------------------------------------------------
 
-def fig_wot_line(imgs):
+def fig_wot_line(imgs, wot3):
     cv = sparkmap.curve(imgs["original"])
     pts = sparkmap.FULL_LOAD
     series = {k: [(r, sparkmap.angle(sparkmap.grid(v), cv, r, a6)) for r, a6 in pts]
-              for k, v in imgs.items()}
+              for k, v in (("original", imgs["original"]), ("wot3", wot3),
+                           ("in_ecu", imgs["in_ecu"]))}
     ax = Axes(56, 24, 600, 230, (3200, 6300), (17, 35))
     body = [ax.frame(range(3500, 6301, 500), range(18, 35, 4), lambda t: f"{t:,}",
                      xlabel="engine speed at full throttle, rpm (load as the pulls of 91 stood)",
@@ -343,20 +351,20 @@ def fig_wot_line(imgs):
     body.append(f'<rect x="{ax.x(4800):.1f}" y="{ax.y0}" width="{ax.x(5300) - ax.x(4800):.1f}" '
                 f'height="{ax.h}" class="band"/>')
     body.append(text(ax.x(5050), ax.y0 + 12, "where it knocked", "mute", "middle", 10))
-    cls = {"original": "orig", "in_ecu": "now", "next": "next"}
+    cls = {"original": "orig", "in_ecu": "now", "wot3": "next"}
     for k, s in series.items():
         body.append(poly([(ax.x(r), ax.y(d)) for r, d in s], cls[k]))
-    lab = {"original": ("factory", 6200, 16, "end"), "in_ecu": ("in the ECU", 5000, -12, "end"),
-           "next": ("next (wot4)", 5000, 22, "start")}
+    lab = {"original": ("factory", 6200, 16, "end"), "in_ecu": ("in the ECU (wot4)", 4000, -10, "end"),
+           "wot3": ("wot3, 17–19/12", 4800, -16, "end")}
     for k, (name, at, dy, anchor) in lab.items():
         if k in series:
             d = dict(series[k])[at]
-            c = {"original": "mute", "in_ecu": "more", "next": "nexttext"}[k]
+            c = {"original": "mute", "in_ecu": "more", "wot3": "nexttext"}[k]
             body.append(text(ax.x(at) + (-6 if anchor == "end" else 6), ax.y(d) + dy, name,
                              c, anchor, 12, 600))
     return svg(680, 300, "".join(body),
-               "The spark along the full-throttle line: the factory's, the image "
-               "in the ECU and the next image"), series
+               "The spark along the full-throttle line: the factory's, wot3's "
+               "and the image in the ECU, wot4"), series
 
 
 # --- F6: knocks a step ---------------------------------------------------------
@@ -789,8 +797,8 @@ WRITTEN = (   # idle-log.md, its headings: (date, recipe or Stage Z, capture, ni
     ("17/12", "fuel34b-adv8-swing6-throttle-gate-wot", "86", "gate"),
     ("17/12", "fuel34b-adv8-swing6-throttle-gate-wot3", "87, 88", "wot3"),
     ("18/12", "fuel34b-adv8-swing6-throttle-gate-wot3-tel", "89", "tel"),
-    ("19/12", IN_ECU, "90, 91", "tel2"),
-    ("not written", NEXT, "—", "wot4"),
+    ("19/12", WOT3, "90, 91", "tel2"),
+    ("19–20/12", IN_ECU, "the weekend's drives", "wot4 + tel3"),
 )
 
 
@@ -829,6 +837,10 @@ def chain(orig):
             img = m59img.stagez(orig, steps, idle_only=(kind == "stagez-idle"))[0]
             name = ("stagez" if steps > 0 else "advance") + f"-{abs(steps)}" + \
                 ("-idle" if kind == "stagez-idle" else "")
+        elif how not in m59img.RECIPES:      # IN_ECU before its recipe is in m59img
+            what = holds(orig, m59img.shaped(orig, BASE)[0]).split(" · code")[0]
+            rows.append((date, nick, how, "", what + " · code: 0x6B0 and 0x6B1", cap))
+            continue
         else:
             img = m59img.shaped(orig, how)[0]
             name = how
@@ -840,7 +852,8 @@ def chain_table(rows):
     out = []
     for date, nick, name, sha, what, cap in rows:
         out.append(f"<tr><td>{E(date)}</td><td><b>{E(nick)}</b><small>{E(name)}</small></td>"
-                   f"<td>{E(what)}</td><td><code>{sha[:8]}…{sha[-4:]}</code></td>"
+                   f"<td>{E(what)}</td><td>" + (f"<code>{sha[:8]}…{sha[-4:]}</code>" if sha
+                                                 else "—") + "</td>"
                    f"<td>{E(cap)}</td></tr>")
     return ('<table class="chain stack"><thead><tr><th>written</th><th>image</th>'
             '<th>what it holds against the factory</th><th>SHA-256</th><th>read on</th>'
@@ -893,8 +906,8 @@ def listings(page):
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     p.add_argument("--original", required=True)
-    p.add_argument("--image", required=True, help=f"the image in the ECU ({IN_ECU})")
-    p.add_argument("--next", help=f"the next image ({NEXT})")
+    p.add_argument("--image", required=True,
+                   help=f"the image in the ECU ({IN_ECU}), or {BASE} until its recipe exists")
     p.add_argument("--capture", required=True, help="a capture with 0x6B0 (91)")
     p.add_argument("--out", required=True)
     p.add_argument("--page", help="the page's template")
@@ -904,13 +917,14 @@ def main(argv=None):
         raise SystemExit("--out must be outside the repository: the figures carry "
                          "factory calibration values")
     os.makedirs(a.out, exist_ok=True)
-    imgs = load_images(a.original, a.image, a.next)
+    imgs = load_images(a.original, a.image)
+    wot3 = history(imgs["original"])
     figs = {"ecu": fig_ecu(), "flash": fig_flash(), "idle": fig_idle(imgs),
             "loop": fig_loop(), "flow": fig_flow(), "throttle": fig_throttle(),
             "gate": fig_gate(imgs), "knocks": fig_knocks()}
-    for k, v in fig_spark_maps(imgs).items():
+    for k, v in fig_spark_maps(imgs, wot3).items():
         figs["map_" + k] = v
-    figs["wot"], wot = fig_wot_line(imgs)
+    figs["wot"], wot = fig_wot_line(imgs, wot3)
     figs["fuel"], figs["fuelmap"], shares = fig_fuel(imgs)
     figs["lambda_measured"], figs["lambda_model"], lam = fig_lambda(a.capture)
     figs["frame"] = frame_table()
@@ -929,10 +943,16 @@ def main(argv=None):
         page = listings(open(a.page).read())
         for k, v in figs.items():
             page = page.replace(f"<!--fig:{k}-->", v)
-        flat = {"sha_in_ecu": nums["summary"]["in_ecu"]["sha256"][:8] + "…"
-                + nums["summary"]["in_ecu"]["sha256"][-4:],
-                "sha_next": (nums["summary"].get("next", {}).get("sha256", "") or "")[:8] + "…"
-                + (nums["summary"].get("next", {}).get("sha256", "") or "")[-4:],
+        sha = nums["summary"]["in_ecu"]["sha256"]
+        exact = built_from() == IN_ECU
+        flat = {"name_in_ecu": IN_ECU, "base_name": built_from(),
+                "sha_base": sha[:8] + "…" + sha[-4:],
+                "image_note": (f"SHA-256 <code>{sha[:8]}…{sha[-4:]}</code>." if exact else
+                               f"Every figure here is drawn from its calibration, the same as "
+                               f"<b>{BASE}</b>'s (SHA-256 <code>{sha[:8]}…{sha[-4:]}</code>); "
+                               f"tel3 adds the code of the second frame, 0x6B1 "
+                               f"(<a href=\"#telemetry\">Telemetry</a>)."),
+                "bytes_note": "" if exact else "; 0x6B1's code adds about 600 bytes a patch",
                 "bytes_in_ecu": str(nums["summary"]["in_ecu"]["total"]),
                 "commit": a.commit or "",
                 "code_bytes": str(sum(v for k, v in nums["summary"]["in_ecu"]["bytes"].items()
