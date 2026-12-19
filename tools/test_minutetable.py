@@ -7,6 +7,7 @@ the shape `livewatch.py --once` prints.
 """
 import os
 import sys
+import tempfile
 import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -58,6 +59,22 @@ class TheVcdsLog(unittest.TestCase):
             self.assertIn(key, values)
         self.assertNotIn("t014", values)
         self.assertIsNone(s014)
+
+    def test_a_row_cut_by_vcds_block_write_is_not_the_last_row(self):
+        """The spark came out empty on 19/12/2026: the log ended inside a
+        row, after the throttle's comma."""
+        with open(os.path.join(os.path.dirname(VCDS), "vcds-step6q-B-003.csv"),
+                  "rb") as fh:
+            lines = fh.read().splitlines(keepends=True)
+        want = lines[9].decode("cp1250").split(",")
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "log 3.CSV")
+            for cut in (b",99.0,800,3.5,3.0,", b",99.0,800,3.5,3.0,1", b""):
+                with open(path, "wb") as fh:
+                    fh.write(b"".join(lines[:10]) + cut)
+                values, _ = mt.read_vcds(path)
+                self.assertEqual(values["spark"], want[5].strip())
+                self.assertEqual(values["maf"], want[3].strip())
 
     def test_014_is_found_wherever_it_stands_in_the_log(self):
         self.assertEqual(mt.groups_of(",Skupina A:,'003,,,,Skupina B:,'014"),

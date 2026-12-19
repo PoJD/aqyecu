@@ -170,7 +170,11 @@ def read_vcds(csv):
     path = max(parts, key=os.path.getmtime)
     try:
         with open(path, encoding="cp1250", errors="replace") as fh:
-            rows = [r for r in fh.read().splitlines() if r.strip()]
+            # VCDS writes the file in blocks, so the end of a running log is a
+            # row cut anywhere: its last field empty or half a number
+            # (`wot4tel3`'s drive, 19/12/2026: "předstih" with no figure)
+            whole = fh.read().rpartition("\n")[0]
+            rows = [r for r in whole.splitlines() if r.strip()]
     except OSError:
         return None, None
     if len(rows) < 7:
