@@ -1,0 +1,510 @@
+#!/usr/bin/env python3
+"""The engine ECU's main spark map: show it, read the spark along the
+full-throttle line, and make a recipe from cells named by engine speed
+and load.
+
+Written 19/12/2026 at the owner's word: this map will be changed again,
+and no change should need the map found and decoded anew, nor a recipe
+written out by hand in m59img.py. Everything that had to be worked out is
+kept here once:
+
+* **where the map is** -- `m59img.SPARK_MAP`, 0x0B72C: sixteen rows of
+  engine speed (720 ... 6,520 rpm) by sixteen columns of the load every
+  map reads, `A6` (20 ... 180), a byte a cell, 0.75 degCA a step. The
+  axes are read from the image and held against those figures every
+  time, so a file that is not this ECU's is refused;
+* **what the ECU does with a cell** (ecu/README.md, *What 003.4 is, by
+  the code*): the spark is 0.75 x (the map + a curve on engine speed -
+  60) degBTDC, each lookup interpolated and floored to a whole step; the
+  curve is at `CURVE`, 30 / 31 / 32 / 33 at 640 / 2,000 / 4,000 / 6,000
+  rpm. That is what VCDS 003.4 shows at full throttle with no knock
+  retard **when the load is the ECU's own `A6`** (the frame 0x6B0's,
+  `tools/ecuframe.py`): of `91`'s 177 samples of 003 a second and a half
+  or more into a pull with every retard at zero, 121 stand on this sum
+  and 176 within a step of it (a sample and a frame are never of the
+  same instant). `A6` reckoned from 003's air reads 6 lower there, and
+  with it the same samples read one or two steps under the sum, as the
+  drives before the frame did. Under 5,000 rpm the intake-air map can
+  take up to two steps off in warm air;
+* **the load the pulls stand at** -- `FULL_LOAD`, `91`'s full-throttle
+  frames by engine speed -- so the line a change moves is one command.
+
+    python sparkmap.py show FILE [--recipe NAME] [--against NAME2] [--deg]
+        the whole map: the file's (the original, or any image of this ECU
+        -- a read-back, the 2018 remap), or with --recipe a recipe's built
+        from the original, the cells it moves starred and listed;
+        --against: the cells two recipes differ in; --deg: degBTDC by the
+        code's sum in place of the bytes
+    python sparkmap.py diff ORIG FILE
+        the cells of the map another image holds apart from the original
+    python sparkmap.py cells NAME...
+        a recipe's cells in the map, with no image: row, column, the
+        original's value, the recipe's
+    python sparkmap.py line ORIG [--recipe NAME ...] [--at RPM:A6 ...]
+        the spark along the full-throttle line, each recipe beside the
+        original's; --at: other points than `FULL_LOAD`'s
+    python sparkmap.py recipe NAME ORIG --from BASE
+            [--set RPM:LOAD=VALUE ...] [--step RPM:LOAD=+-N ...]
+            [--why TEXT] [--beyond] [--write]
+        a new recipe: BASE with those cells. RPM and LOAD are the map's
+        own rows and columns, one, several (`130,140`) or a run
+        (`120-150`); VALUE is a byte or `orig`, the original's cell;
+        --step counts from BASE's cell. Prints the cells, what looks odd
+        about them, the full-throttle line before and after, and the
+        built image's SHA-256 once `m59img.verify()` has passed it.
+        **Stored only with --write** (which needs --why), in
+        spark_recipes.json -- from then on `m59img.py shaped ORIG OUT
+        --recipe NAME` and `flash_m59.py write ... --recipe NAME` know it.
+
+**What a recipe may do.** Only cells of this map, on its own rows and
+columns. A cell more than `MOST_OVER` steps over the original's or
+`MOST_UNDER` under it is refused without --beyond: the most this project
+has written is four over (`gate`, 17/12/2026) and eleven under (the cap
+at the top), and a slip of the hand in a figure should not reach an
+image. A row that no longer falls with load, or a cell under the row
+before it, is said and not refused (`wot4`'s row at 5,000 rpm stands a
+step under the row at 4,600 on purpose).
+
+**What it does not decide.** Which cells and how far: that is read on the
+car (`tools/ecuframe.py --knocks`, `tools/knockbus.py --gears`,
+`tools/knockscan.py --cells`; docs/engine-health/open.md S4) and is the
+owner's word. A recipe stored here is a proposal until he names it.
+
+ORIG is the original image and is never in the repository: the owner's
+private artifact *Beetle AQY ECU flashes* in a cloud session (into the
+scratchpad, deleted after), his own file on the laptop.
+
+Standard library only.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import math
+import os
+import re
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import m59img  # noqa: E402
+
+RPM = m59img.SPARK_MAP_RPM
+LOAD = m59img.SPARK_MAP_LOAD
+#: The curve on engine speed the code adds to the map's value (`D3F9`).
+CURVE = 0x0B6A6
+#: degCA a step, and what the code takes from map + curve.
+STEP_DEG = 0.75
+NEUTRAL = 60
+#: The load `A6` the pulls stand at, by engine speed: the medians of
+#: `91`'s frames (0x6B0's page 0) a second or more into a pull, by 100
+#: rpm, 19/12/2026, on the throttle model as fitted 17/12. The spark of a
+#: change is read along it; a point between two rows weighs both.
+FULL_LOAD = ((3300, 132), (3500, 139), (4000, 142), (4300, 148), (4600, 145),
+             (4800, 143), (4900, 142), (5000, 141), (5100, 139), (5200, 139),
+             (5300, 139), (5400, 138), (5600, 135), (5800, 132), (6000, 128),
+             (6200, 124))
+#: A cell further from the original's than this, in steps, needs --beyond.
+MOST_OVER = 4
+MOST_UNDER = 12
+NAME = re.compile(r"[a-z0-9]+(-[a-z0-9]+)*\Z")
+
+
+# --- reading the map ----------------------------------------------------------
+
+def grid(img):
+    """The map's sixteen rows of sixteen cells; refuses an image whose
+    table at `m59img.SPARK_MAP` has other axes."""
+    try:
+        r, c, start, rows = m59img.table(img, m59img.SPARK_MAP)
+    except ValueError as e:
+        raise ValueError(f"no spark map at 0x{m59img.SPARK_MAP:05X}: {e}") from None
+    if (tuple(p * m59img.RPM_PER_UNIT for p in r[2]) != RPM
+            or tuple(c[2]) != LOAD or start != m59img.SPARK_MAP_DATA):
+        raise ValueError(f"the table at 0x{m59img.SPARK_MAP:05X} is not the "
+                         "spark map this tool knows (other axes)")
+    return rows
+
+
+def curve(img):
+    """([engine speed], [steps]) of the curve the code adds to the map."""
+    ax = m59img.axis(img, CURVE)
+    if not ax:
+        raise ValueError(f"no curve at 0x{CURVE:05X}")
+    return ([p * m59img.RPM_PER_UNIT for p in ax[2]],
+            list(img[ax[3]:ax[3] + ax[1]]))
+
+
+def _between(points, x):
+    """(index, share of the way to the next point), held at both ends."""
+    if x <= points[0]:
+        return 0, 0.0
+    if x >= points[-1]:
+        return len(points) - 2, 1.0
+    i = max(k for k, p in enumerate(points) if p <= x)
+    return i, (x - points[i]) / (points[i + 1] - points[i])
+
+
+def lookup(rows, rpm, a6):
+    """The map's value at this engine speed and load, interpolated both
+    ways and held past its last rows and columns; not floored."""
+    i, fr = _between(RPM, rpm)
+    j, fl = _between(LOAD, a6)
+    return (rows[i][j] * (1 - fr) * (1 - fl) + rows[i + 1][j] * fr * (1 - fl)
+            + rows[i][j + 1] * (1 - fr) * fl + rows[i + 1][j + 1] * fr * fl)
+
+
+def curve_at(cv, rpm):
+    i, f = _between(cv[0], rpm)
+    return cv[1][i] * (1 - f) + cv[1][i + 1] * f
+
+
+def angle(rows, cv, rpm, a6):
+    """degBTDC by the code's sum: each lookup floored to a whole step."""
+    return STEP_DEG * (math.floor(lookup(rows, rpm, a6) + 1e-9)
+                       + math.floor(curve_at(cv, rpm) + 1e-9) - NEUTRAL)
+
+
+def image(orig, recipe=None):
+    """The original, or the image a recipe makes of it."""
+    return m59img.shaped(orig, recipe)[0] if recipe else orig
+
+
+def cells_of(recipe):
+    """{(rpm, load): (the original's cell, the recipe's)} for the cells
+    of a recipe that lie in the spark map."""
+    out = {}
+    lo = m59img.SPARK_MAP_DATA
+    for a, (old, new) in m59img.RECIPES[recipe].get("cells", {}).items():
+        if lo <= a < lo + 256 and new != old:
+            out[(RPM[(a - lo) // 16], LOAD[(a - lo) % 16])] = (old, new)
+    return out
+
+
+# --- making a recipe ----------------------------------------------------------
+
+def _points(text, axis, what):
+    """The axis points a spec names: `130`, `130,140` or `120-150`."""
+    out = []
+    for part in text.split(","):
+        m = re.fullmatch(r"(\d+)-(\d+)", part)
+        if m:
+            a, b = int(m.group(1)), int(m.group(2))
+            if a not in axis or b not in axis or a > b:
+                raise ValueError(f"{part}: not a run of the map's {what}s "
+                                 f"({', '.join(map(str, axis))})")
+            out += [p for p in axis if a <= p <= b]
+        elif part.isdigit() and int(part) in axis:
+            out.append(int(part))
+        else:
+            raise ValueError(f"{part!r} is no {what} of the map "
+                             f"({', '.join(map(str, axis))})")
+    return out
+
+
+def edits(sets, steps, base_rows, orig_rows):
+    """{(rpm, load): new value} from --set and --step specs."""
+    out = {}
+    for spec, relative in [(s, False) for s in sets] + [(s, True) for s in steps]:
+        m = re.fullmatch(r"([\d,-]+):([\d,-]+)=(.+)", spec)
+        if not m:
+            raise ValueError(f"{spec!r}: write RPM:LOAD=VALUE")
+        value = m.group(3)
+        for rpm in _points(m.group(1), RPM, "row"):
+            for load in _points(m.group(2), LOAD, "column"):
+                i, j = RPM.index(rpm), LOAD.index(load)
+                if relative:
+                    if not re.fullmatch(r"[+-]?\d+", value):
+                        raise ValueError(f"{spec!r}: a step is a whole number")
+                    new = base_rows[i][j] + int(value)
+                elif value == "orig":
+                    new = orig_rows[i][j]
+                elif value.isdigit():
+                    new = int(value)
+                else:
+                    raise ValueError(f"{spec!r}: a value is a byte or `orig`")
+                if not 0 <= new <= 255:
+                    raise ValueError(f"{spec!r}: {new} is no byte")
+                if (rpm, load) in out and out[(rpm, load)] != new:
+                    raise ValueError(f"{rpm} rpm, load {load} is given twice")
+                out[(rpm, load)] = new
+    return out
+
+
+def odd(new_rows, changed):
+    """What looks odd about the changed cells, as sentences: a row that
+    rises with load at one of them, a cell under the row before it at the
+    same load. Only the changed cells and their neighbours are read: the
+    original rises from load 30 to 40 in every row."""
+    out = []
+    for i in sorted({RPM.index(rpm) for rpm, _ in changed}):
+        row = new_rows[i]
+        up = [LOAD[j] for j in range(1, 16) if row[j] > row[j - 1]
+              and ((RPM[i], LOAD[j]) in changed
+                   or (RPM[i], LOAD[j - 1]) in changed)]
+        if up:
+            out.append(f"the row at {RPM[i]:,} rpm rises with load at "
+                       f"{', '.join(map(str, up))}")
+        under = [LOAD[j] for j in range(16)
+                 if i and (RPM[i], LOAD[j]) in changed
+                 and row[j] < new_rows[i - 1][j]]
+        if under:
+            out.append(f"the row at {RPM[i]:,} rpm stands under the row at "
+                       f"{RPM[i - 1]:,} on load {', '.join(map(str, under))}")
+    return out
+
+
+def make(orig, name, base, changed, why="", beyond=False):
+    """(entry for spark_recipes.json, the built image, its rows) for BASE
+    with the cells `changed` = {(rpm, load): value}; refuses a name taken,
+    a change that changes nothing, a cell out of bounds and an image
+    `m59img.verify()` does not pass."""
+    if not NAME.match(name):
+        raise ValueError(f"{name!r}: a name is lower-case words and figures "
+                         "joined by hyphens")
+    if name in m59img.RECIPES:
+        raise ValueError(f"{name!r} is a recipe already")
+    if base not in m59img.RECIPES:
+        raise ValueError(f"no recipe {base!r}")
+    if not changed:
+        raise ValueError("no cell given: --set or --step")
+    orig_rows, base_rows = grid(orig), grid(image(orig, base))
+    if all(base_rows[RPM.index(rpm)][LOAD.index(load)] == new
+           for (rpm, load), new in changed.items()):
+        raise ValueError(f"every cell given is {base}'s already")
+    spark = {}
+    for (rpm, load), new in sorted(changed.items()):
+        old = orig_rows[RPM.index(rpm)][LOAD.index(load)]
+        if not beyond and not -MOST_UNDER <= new - old <= MOST_OVER:
+            raise ValueError(
+                f"{rpm} rpm, load {load}: {new} is {new - old:+d} steps from "
+                f"the original's {old} -- more than {MOST_OVER} over or "
+                f"{MOST_UNDER} under needs --beyond")
+        spark.setdefault(str(rpm), {})[str(load)] = [old, new]
+    entry = {"from": base, "spark": spark}
+    if why:
+        entry["why"] = why
+    m59img.RECIPES[name] = m59img.spark_recipe(entry, m59img.RECIPES)
+    try:
+        img, _ = m59img.shaped(orig, name)
+        bad = m59img.verify(orig, img, 0, recipe=name)
+    finally:
+        del m59img.RECIPES[name]
+    if bad:
+        raise ValueError("the built image fails verify(): " + "; ".join(bad))
+    return entry, img, grid(img)
+
+
+def dumps(data):
+    """spark_recipes.json's text: a recipe's row of the map on one line."""
+    out = []
+    for name, entry in data.items():
+        lines = [f'    "from": {json.dumps(entry["from"])}']
+        if entry.get("why"):
+            lines.append(f'    "why": {json.dumps(entry["why"])}')
+        rows = [f"      {json.dumps(rpm)}: {json.dumps(row)}"
+                for rpm, row in entry["spark"].items()]
+        lines.append('    "spark": {\n' + ",\n".join(rows) + "\n    }")
+        out.append(f"  {json.dumps(name)}: {{\n" + ",\n".join(lines) + "\n  }")
+    text = "{\n" + ",\n".join(out) + "\n}\n"
+    return text if json.loads(text) == data else json.dumps(data, indent=2) + "\n"
+
+
+def store(name, entry, path=None):
+    """Adds the recipe to spark_recipes.json and to `m59img.RECIPES`."""
+    path = path or m59img.SPARK_RECIPES
+    data = {}
+    if os.path.exists(path):
+        with open(path, encoding="utf-8") as fh:
+            data = json.load(fh)
+    if name in data or name in m59img.RECIPES:
+        raise ValueError(f"{name!r} is a recipe already")
+    m59img.RECIPES[name] = m59img.spark_recipe(entry, m59img.RECIPES)
+    data[name] = entry
+    with open(path, "w", encoding="utf-8", newline="\n") as fh:
+        fh.write(dumps(data))
+
+
+# --- reports ------------------------------------------------------------------
+
+def report_map(rows, marked=(), cv=None, out=sys.stdout):
+    """The grid; a cell in `marked` gets a star; with `cv` in degBTDC."""
+    print("    rpm " + "".join(f"{x:>7d}" for x in LOAD), file=out)
+    for i, row in enumerate(rows):
+        cells = ""
+        for j, v in enumerate(row):
+            text = (f"{STEP_DEG * (v + math.floor(curve_at(cv, RPM[i]) + 1e-9) - NEUTRAL):.2f}"
+                    if cv else str(v))
+            cells += f"{text + ('*' if (RPM[i], LOAD[j]) in marked else ''):>7s}"
+        print(f"{RPM[i]:7d} {cells}", file=out)
+
+
+def report_cells(cells, first="the original", second="this one",
+                 out=sys.stdout):
+    """The cells two maps differ in, the first's value before the second's."""
+    for (rpm, load), (old, new) in sorted(cells.items()):
+        print(f"  {rpm:5d} rpm, load {load:3d}: {old:3d} -> {new:3d}  "
+              f"({new - old:+d} steps, {STEP_DEG * (new - old):+.2f} deg)", file=out)
+    if not cells:
+        print(f"  none: {first} and {second} hold the same spark map", file=out)
+
+
+def report_line(named_rows, cv, points=FULL_LOAD, out=sys.stdout):
+    """The spark along the full-throttle line, one column a map."""
+    print("  full throttle by the code's sum, degBTDC (no knock retard; "
+          "under 5,000 rpm before the intake-air map):", file=out)
+    letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"[:len(named_rows)]
+    for letter, (name, _) in zip(letters, named_rows):
+        print(f"    {letter} = {name}", file=out)
+    print("      rpm   A6 " + "".join(f"{x:>8s}" for x in letters), file=out)
+    for rpm, a6 in points:
+        angles = [angle(rows, cv, rpm, a6) for _, rows in named_rows]
+        print(f"    {rpm:5d}  {a6:3d} " + "".join(f"{x:8.2f}" for x in angles)
+              + ("   <" if len(set(angles)) > 1 else ""), file=out)
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(
+        description="The engine ECU's main spark map: show it, read the "
+                    "full-throttle line, make a recipe from cells named by "
+                    "engine speed and load.")
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    s = sub.add_parser("show", help="the whole map")
+    s.add_argument("orig", metavar="FILE")
+    s.add_argument("--recipe")
+    s.add_argument("--against", metavar="NAME2",
+                   help="the cells --recipe and NAME2 differ in")
+    s.add_argument("--deg", action="store_true",
+                   help="degBTDC by the code's sum in place of the bytes")
+    s = sub.add_parser("diff", help="another image's cells apart from "
+                                    "the original's")
+    s.add_argument("orig")
+    s.add_argument("file")
+    s = sub.add_parser("cells", help="a recipe's cells in the map, no image")
+    s.add_argument("names", nargs="+", metavar="NAME")
+    s = sub.add_parser("line", help="the spark along the full-throttle line")
+    s.add_argument("orig")
+    s.add_argument("--recipe", nargs="+", default=[], metavar="NAME")
+    s.add_argument("--at", nargs="+", default=[], metavar="RPM:A6")
+    s = sub.add_parser("recipe", help="a new recipe: BASE with other cells")
+    s.add_argument("name")
+    s.add_argument("orig")
+    s.add_argument("--from", dest="base", required=True, metavar="BASE")
+    s.add_argument("--set", nargs="+", default=[], metavar="RPM:LOAD=VALUE")
+    s.add_argument("--step", nargs="+", default=[], metavar="RPM:LOAD=+-N")
+    s.add_argument("--why", default="", help="a line kept with the recipe")
+    s.add_argument("--beyond", action="store_true",
+                   help=f"allow a cell more than {MOST_OVER} steps over the "
+                        f"original's or {MOST_UNDER} under")
+    s.add_argument("--write", action="store_true",
+                   help="store it in spark_recipes.json")
+    a = ap.parse_args(argv)
+    try:
+        return run(a)
+    except BrokenPipeError:                 # `| head`
+        os.dup2(os.open(os.devnull, os.O_WRONLY), sys.stdout.fileno())
+        return 0
+    except (ValueError, OSError) as e:
+        print(f"REFUSED: {e}", file=sys.stderr)
+        return 1
+
+
+def whose(path, img):
+    """What to call an image file: the original, or its name and hash."""
+    digest = hashlib.sha256(img).hexdigest()
+    if digest == m59img.ORIGINAL_SHA256:
+        return "the original"
+    return f"{os.path.basename(path)}, not the original (sha256 {digest[:12]}...)"
+
+
+def run(a, out=None):
+    out = out or sys.stdout
+    known = m59img.RECIPES
+    if a.cmd == "cells":
+        for name in a.names:
+            if name not in known:
+                raise ValueError(f"no recipe {name!r}")
+            print(f"{name}: the spark map's cells apart from the original", file=out)
+            report_cells(cells_of(name), second=name, out=out)
+        return 0
+    orig = m59img.load(a.orig)
+    cv = curve(orig)
+    for name in ([a.recipe, a.against] if a.cmd == "show" else
+                 a.recipe if a.cmd == "line" else
+                 [] if a.cmd == "diff" else [a.base]):
+        if name and name not in known:
+            raise ValueError(f"no recipe {name!r}")
+    if a.cmd == "diff":
+        other = m59img.load(a.file)
+        if hashlib.sha256(orig).hexdigest() != m59img.ORIGINAL_SHA256:
+            raise ValueError(f"{a.orig} is not the original image")
+        rows, mine = grid(other), grid(orig)
+        apart = {(RPM[i], LOAD[j]): (mine[i][j], rows[i][j])
+                 for i in range(16) for j in range(16)
+                 if mine[i][j] != rows[i][j]}
+        print(f"the main spark map of {os.path.basename(a.file)} (sha256 "
+              f"{hashlib.sha256(other).hexdigest()[:12]}...), the cells apart "
+              "from the original starred:", file=out)
+        report_map(rows, apart, None, out)
+        report_cells(apart, second=os.path.basename(a.file), out=out)
+        return 0
+    if a.cmd == "show":
+        rows = grid(image(orig, a.recipe))
+        cells = cells_of(a.recipe) if a.recipe else {}
+        print(f"the main spark map, 0x{m59img.SPARK_MAP:05X}: engine speed by "
+              f"load A6, {'degBTDC by the code' if a.deg else '0.75 deg a step'}"
+              f" -- {a.recipe or whose(a.orig, orig)}", file=out)
+        report_map(rows, cells, cv if a.deg else None, out)
+        if a.recipe:
+            print("the cells apart from the original (starred):", file=out)
+            report_cells(cells, second=a.recipe, out=out)
+        if a.against:
+            other = grid(image(orig, a.against))
+            apart = {(RPM[i], LOAD[j]): (other[i][j], rows[i][j])
+                     for i in range(16) for j in range(16)
+                     if other[i][j] != rows[i][j]}
+            print(f"the cells apart from {a.against} (its value first):", file=out)
+            report_cells(apart, a.against, a.recipe or "the original", out)
+        return 0
+    if a.cmd == "line":
+        points = FULL_LOAD
+        if a.at:
+            points = []
+            for spec in a.at:
+                m = re.fullmatch(r"(\d+):(\d+)", spec)
+                if not m:
+                    raise ValueError(f"{spec!r}: write RPM:A6")
+                points.append((int(m.group(1)), int(m.group(2))))
+        named = [(whose(a.orig, orig), grid(orig))] + [
+            (n, grid(image(orig, n))) for n in a.recipe]
+        report_line(named, cv, points, out)
+        return 0
+    if a.write and not a.why.strip():
+        raise ValueError("--write needs --why: a line on what the recipe is "
+                         "for, kept with it")
+    base_rows, orig_rows = grid(image(orig, a.base)), grid(orig)
+    changed = edits(a.set, a.step, base_rows, orig_rows)
+    entry, img, rows = make(orig, a.name, a.base, changed, a.why, a.beyond)
+    apart = {k: (base_rows[RPM.index(k[0])][LOAD.index(k[1])], v)
+             for k, v in changed.items()
+             if base_rows[RPM.index(k[0])][LOAD.index(k[1])] != v}
+    print(f"{a.name}: {a.base} with {len(apart)} cells of the spark map "
+          "moved (its value first)", file=out)
+    report_cells(apart, a.base, a.name, out)
+    for line in odd(rows, apart):
+        print(f"  note: {line}", file=out)
+    report_line([(a.base, base_rows), (a.name, rows)], cv, out=out)
+    print(f"  sha256 {hashlib.sha256(img).hexdigest()}  (verify: OK)", file=out)
+    if a.write:
+        store(a.name, entry)
+        print(f"  stored in {os.path.basename(m59img.SPARK_RECIPES)}: from now "
+              f"`m59img.py shaped ORIG OUT --recipe {a.name}` and "
+              f"`flash_m59.py write ... --recipe {a.name}` know it -- commit "
+              "the file; a proposal until the owner names it", file=out)
+    else:
+        print("  not stored: --write keeps it", file=out)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

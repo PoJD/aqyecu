@@ -19,6 +19,11 @@ ecu/README.md for what everything means and why.
     python m59img.py unpack B64 OUT --sha SHA256   an artifact's base64 file
                                           to an image, its SHA-256 checked
 
+The main spark map has a tool of its own, sparkmap.py: it shows the map,
+gives the spark along the full-throttle line and makes a recipe from cells
+named by engine speed and load; the recipes it makes are data
+(spark_recipes.json) and are RECIPES like the ones written out here.
+
 Images never go into the repository (VW/Bosch software, the repository is
 public): keep them in the scratchpad or outside the checkout.
 
@@ -27,6 +32,8 @@ Standard library only.
 
 import argparse
 import hashlib
+import json
+import os
 import sys
 
 SIZE = 0x40000                     # AM29F200, 256 KB
@@ -721,6 +728,82 @@ RECIPES["fuel34b-adv8-swing6-throttle-gate-wot4"] = dict(
            **WOT4_CELLS})
 RECIPES["fuel34b-adv8-swing6-throttle-gate-wot4-tel2"] = dict(
     RECIPES["fuel34b-adv8-swing6-throttle-gate-wot4"], code=TELEMETRY2_CODE)
+
+
+# Recipes for the main spark map kept as data (the owner, 19/12/2026: the
+# map will be changed again, and no change should need the map found and
+# decoded anew). ecu/sparkmap.py makes them from cells named by engine
+# speed and load and stores them in spark_recipes.json beside this file:
+#
+#     {"NAME": {"from": "a recipe above or an earlier NAME",
+#               "spark": {"5000": {"130": [60, 59], "140": [58, 57]}},
+#               "why": "..."}}
+#
+# -- for each cell the original's value and the new one, as every `cells`
+# entry here. They become RECIPES at import, so `shaped`, `verify` and
+# flash_m59.py's --recipe know them with nothing else changed. A recipe
+# holds every cell of its `from`, the spark cells over them; a cell set
+# back to the original's value leaves the recipe.
+SPARK_RECIPES = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                             "spark_recipes.json")
+
+
+def spark_cell(rpm, load):
+    """The address of the main spark map's cell at this row and column."""
+    if rpm not in SPARK_MAP_RPM:
+        raise ValueError(f"the spark map has no row at {rpm} rpm "
+                         f"(rows: {', '.join(map(str, SPARK_MAP_RPM))})")
+    if load not in SPARK_MAP_LOAD:
+        raise ValueError(f"the spark map has no column at load {load} "
+                         f"(columns: {', '.join(map(str, SPARK_MAP_LOAD))})")
+    return (SPARK_MAP_DATA + 16 * SPARK_MAP_RPM.index(rpm)
+            + SPARK_MAP_LOAD.index(load))
+
+
+def spark_recipe(entry, recipes):
+    """RECIPES' form of one entry of spark_recipes.json."""
+    base = entry.get("from")
+    if base not in recipes:
+        raise ValueError(f"its `from`, {base!r}, is no recipe")
+    cells = dict(recipes[base].get("cells", {}))
+    for rpm, row in entry.get("spark", {}).items():
+        for load, pair in row.items():
+            a = spark_cell(int(rpm), int(load))
+            if (not isinstance(pair, list) or len(pair) != 2
+                    or not all(isinstance(v, int) and 0 <= v <= 255 for v in pair)):
+                raise ValueError(f"{rpm} rpm, load {load}: not [the "
+                                 f"original's cell, the new one]: {pair!r}")
+            old, new = pair
+            if a in cells and cells[a][0] != old:
+                raise ValueError(f"{rpm} rpm, load {load}: the original's "
+                                 f"cell is {cells[a][0]} in {base!r}, {old} here")
+            if new == old:
+                cells.pop(a, None)
+            else:
+                cells[a] = (old, new)
+    return dict(recipes[base], cells=cells)
+
+
+def load_spark_recipes(path=SPARK_RECIPES, recipes=RECIPES):
+    """Adds the recipes of spark_recipes.json to `recipes`, in the file's
+    order (a recipe may stand on one before it); returns their names."""
+    if not os.path.exists(path):
+        return []
+    with open(path, encoding="utf-8") as fh:
+        data = json.load(fh)
+    names = []
+    for name, entry in data.items():
+        try:
+            if name in recipes:
+                raise ValueError("the name is taken")
+            recipes[name] = spark_recipe(entry, recipes)
+        except ValueError as e:
+            raise ValueError(f"{os.path.basename(path)}: {name!r}: {e}") from None
+        names.append(name)
+    return names
+
+
+load_spark_recipes()
 
 
 def shaped(orig, name):

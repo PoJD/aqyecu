@@ -19,12 +19,13 @@ SHA-256; every image is checked against it before use.
 | file | what |
 | --- | --- |
 | `m59img.py` | reads an image: ident, checksums, every table, one table, a comparison; builds Stage Z and the shaped images and verifies them |
+| `sparkmap.py` | the main spark map alone: shows it by engine speed and load, the spark along the full-throttle line, and makes a recipe from cells named that way (*The main spark map*, below); `spark_recipes.json`, when a recipe has been stored, holds what it made |
 | `flash_m59.py` | drives NefMoto's `ecuflash.exe` on the laptop: `check`, `read`, `probe`, `write`, each guarded and logged |
 | `m96dis.py` | a small MCS-96 disassembler: a listing of any range of an image, or every instruction that names an address (`--xref`); reads only |
 | `lambdasim.py` | the front lambda controller's update as the listing reads, against a pure delay: what a step of the bias is worth; holds no ECU code and reads no image |
 | `m59tel.py` | the ECU's own frame, 0x6B0: its layout (the one description every reader works from), the source of the 404 bytes that make the ECU send it, and their desk checks; holds no ECU code |
 | `m96asm.py` | what `m59tel.py` is written with: an assembler for the 22 MCS-96 instruction forms it uses, and an interpreter of them for the desk checks |
-| `test_m59img.py`, `test_flash_m59.py`, `test_m96dis.py`, `test_lambdasim.py`, `test_m59tel.py` | the tests, on a synthetic image, a fake `ecuflash`, hand-built instruction bytes, the controller's model and the frame's code run at the desk (CI runs them) |
+| `test_m59img.py`, `test_sparkmap.py`, `test_flash_m59.py`, `test_m96dis.py`, `test_lambdasim.py`, `test_m59tel.py` | the tests, on a synthetic image, a fake `ecuflash`, hand-built instruction bytes, the controller's model and the frame's code run at the desk (CI runs them) |
 
 ## The tables — read off the image, no definition behind them
 
@@ -252,11 +253,12 @@ shaped image sets the cells its recipe names — the first ones **rows of
 `0x0B850`** and **the four idle-speed curves** (`0x0A283`, `0x0A28D`,
 `0x0A297`, `0x0A2A1`, data six bytes on), the later ones the fuel factor,
 the swing, the throttle model and the full-throttle cells — on the original
-or on a Stage Z base. The recipes live in `m59img.RECIPES` (25 of them:
-`steep` and the `idle860-…` pair, the `fuel…` family and its `-adv…`,
-`-swing…` and `-throttle-gate…` variants, and `…-wot3-tel` and
-`…-wot3-tel2`, the two that change **code** — *The ECU's own figures on
-the bus*, *The build*, *The fix*; the
+or on a Stage Z base. The recipes live in `m59img.RECIPES` (27 written
+out there: `steep` and the `idle860-…` pair, the `fuel…` family and its
+`-adv…`, `-swing…` and `-throttle-gate…` variants, and `…-wot3-tel`,
+`…-wot3-tel2` and `…-wot4-tel2`, the three that change **code** — *The
+ECU's own figures on the bus*, *The build*, *The fix*; **and every one
+`sparkmap.py` has stored in `spark_recipes.json`**, read at import; the
 `--recipe` choices of `m59img.py shaped` and `flash_m59.py write` list
 them), and nothing else is built:
 
@@ -274,6 +276,71 @@ with the recipe's cells as the only ones allowed to differ and a fresh
 build of the same recipe as the reference. Built 14/12; the images
 and their SHA-256 are in the private artifact *Beetle AQY Stage Z
 flash*.
+
+## The main spark map — `sparkmap.py`
+
+**Asked by the owner** (19/12/2026, with `wot4`): this map will be
+changed again, and no change should need the map found and decoded
+anew, nor a recipe written out by hand. `sparkmap.py` keeps once what
+had to be worked out, and makes the next recipe from cells named as
+the car is read — by engine speed and load:
+
+- **Where the map is and how it is read**: `0x0B72C`, sixteen rows of
+  engine speed (720 … 6,520 rpm) by sixteen columns of the load `A6`
+  (20 … 180), a byte a cell, 0.75 °CA a step (*The tables*; *Full
+  throttle on the fitted model*). The tool reads the axes from the
+  image and holds them against those figures every time: a file that
+  is not this ECU's is refused.
+- **What the ECU does with a cell** (*What 003.4 is, by the code*):
+  0.75 × (the map + the curve `0x0B6A6` − 60) °BTDC, each lookup
+  interpolated and floored to a step — `--deg` and `line` print it.
+- **The load the pulls stand at**: `FULL_LOAD`, the medians of `91`'s
+  frames a second or more into a pull (132 at 3,300 rpm, 148 at
+  4,300, 141 at 5,000, 135 at 5,600, 124 at 6,200) — the columns a
+  full-throttle change has to name, and the line it is read along.
+
+```
+python sparkmap.py show original.bin                      # the whole map, rows of engine speed by load
+python sparkmap.py show original.bin --recipe NAME --against NAME2 [--deg]
+python sparkmap.py diff original.bin other.bin            # a read-back or the remap: its cells apart
+python sparkmap.py cells NAME                             # a recipe's cells in the map, no image needed
+python sparkmap.py line original.bin --recipe NAME NAME2  # the spark along the full-throttle line
+python sparkmap.py recipe NEW original.bin --from BASE --step 5000:130,140=-1 [--set 5600:120-140=orig]
+python sparkmap.py recipe NEW original.bin --from BASE --step ... --why "..." --write
+```
+
+**The next change of the map, start to end**: read where the knock
+stands (`tools/ecuframe.py --knocks`, `tools/knockbus.py --gears`;
+`docs/engine-health/open.md` S4) — a row and its columns; `recipe`
+without `--write` as many times as it takes — it prints the cells, the
+full-throttle line before and after, and the image's SHA-256 once
+`m59img.verify()` has passed it; then once with `--write` and `--why`,
+and the recipe is in `spark_recipes.json`: `m59img.py shaped`, `verify`
+and `flash_m59.py write --recipe NEW` know it with no code changed.
+The file is committed with the document that proposes the change. **A
+stored recipe is a proposal until the owner names it** — the tool
+decides no cell.
+
+`--step` counts from BASE's cell, `--set` gives a byte or `orig` (the
+original's cell again); rows and columns are the map's own, one, a
+list (`130,140`) or a run (`120-150`). A recipe holds every cell of its
+BASE — the fuel mask, the swing, the throttle model, the frame's code
+— with these over them, and may stand on one stored before it. **The
+guards**: only cells of this map; a cell more than 4 steps over the
+original's or 12 under it needs `--beyond` (the most ever written here:
+`gate`'s +4, the cap's −11), so that a slip in a figure does not reach
+an image; a name taken, or a change that changes nothing, is refused;
+a row that then rises with load at a changed cell, or a cell under the
+row before it, is said and not refused (`wot4`'s row at 5,000 rpm
+stands a step under the row at 4,600 on purpose). **The oracle**
+(`test_sparkmap.py`): `…-wot3-tel2` with `--step 5000:130,140=-2` is
+`…-wot4-tel2`, the recipe written out by hand, to the byte — SHA-256
+`2bd6e13f…fc8f` on the real original.
+
+`spark_recipes.json` holds for each recipe its `from`, its `why` and
+for each cell the original's value beside the new one, so `shaped`
+still refuses an image whose cell is not the original's; a bad entry
+stops `m59img.py` at import with the recipe's name.
 
 ## Which rows the idle runs on — read 13/12, settled 14/12
 
@@ -1043,9 +1110,20 @@ spark map at that load is later.**
   − 60) exactly (13 of 13, four pulls and the limiter), and so do
   5,900–6,100 rpm, where the map stands flat; below 5,800 rpm the
   samples read 1–2 steps under it at full throttle and about one at
-  part throttle, on `85`, `86` and `87` alike (020 at 0) — *not
-  known*: `A6` from 003's air against the ECU's own, the sample
-  taken behind a climbing map, or the intake-air map (*reasoned*).
+  part throttle, on `85`, `86` and `87` alike (020 at 0) — **the
+  load, settled on `91`** (19/12/2026, the first drive with the ECU's
+  own `A6` on the bus, 0x6B0's page 0; a scratch script, its rule
+  kept in `sparkmap.py`): of the 177 samples of 003 a second and a
+  half or more into a pull with every retard at zero, by 020 and by
+  the frame, **121 stand on the sum and 176 within a step of it** (38
+  one under, 17 one over — a sample and a frame are never of the same
+  instant — one two under) when the map is read at the frame's `A6`;
+  read at `A6` from 003's air (8 × g/s ÷ rpm) the same samples stand
+  on it at 15 and one or two steps under at 155, as the earlier
+  drives did — **that `A6` reads 6.3 under the ECU's own at full
+  throttle** (quartiles 5.6 and 7.1). So the columns a pull runs on
+  are the frame's, about 6 over what `tools/knockscan.py --cells`
+  reckons from 003.
   The fit's −22.0° is that average below 6,000 rpm; **on the cap
   from 6,000 rpm a cell of 68 is 30.75°, and 29.25° would be 66**.
   **The code can blend a second map in** — `0x20F99`–`0x20FD4`: slot
@@ -1089,12 +1167,15 @@ spark map at that load is later.**
   at the original's 63 / 60 / 58 / 57 again** — its +2 on load 130
   and 140 out, where `91` holds nine knocks in 87 s of full throttle
   in 5th (`tools/ecuframe.py --knocks`; `docs/engine-health/open.md`
-  S4, *The row at 5,000 rpm by gear*). By the code's sum the
-  full-throttle line then reads 21.75° at 4,600–4,800 rpm, 22.5° at
-  5,000, 23.25° at 5,200, 24.75° at 5,400 and 27.0° at 5,600 (now
-  21.75 / 22.5 / 24.0 / 24.75 / 25.5 / 27.0 at 4,600 / 4,800 / 5,000 /
-  5,200 / 5,400 / 5,600, as 003.4 read at `91`'s knocks to 5,400
-  rpm), at the `A6` the pulls stand at. The row at 5,000 rpm is
+  S4, *The row at 5,000 rpm by gear*). By the code's sum
+  (`sparkmap.py line`, at the `A6` the pulls stand at) the
+  full-throttle line then reads 21.75° at 4,600–5,000 rpm, 23.25° at
+  5,100–5,200, 24.0° at 5,300, 24.75° at 5,400 and 27.0° at 5,600
+  (now 21.75 / 22.5 / 23.25 / 24.0 / 24.75 / 25.5 / 27.0 at 4,600 /
+  4,800 / 4,900–5,000 / 5,100 / 5,200–5,300 / 5,400 / 5,600; at 5,000
+  rpm the line crosses the column at load 140, and a unit of load
+  under it reads a step more — 24.0 now, as 003.4 had it at `91`'s
+  knock at 5,040 rpm, 22.5 then). The row at 5,000 rpm is
   then a step under the row at 4,600 on those two columns, the
   corner's +2 staying there (no knock at 4,300–4,800 rpm in 56 s of
   full throttle on `wot3`). **No term of the spark goes by gear

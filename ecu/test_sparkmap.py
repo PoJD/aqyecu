@@ -1,0 +1,412 @@
+"""Tests for sparkmap.py on a synthetic image (no VW software in the
+repository).
+
+The image is test_m59img.py's with the main spark map's two axes at their
+real address, a made-up map under them -- only the cells the recipes move
+hold the original's values, as there -- and the curve on engine speed the
+code adds.
+"""
+
+import hashlib
+import io
+import json
+import os
+import sys
+import tempfile
+import unittest
+from unittest import mock
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import m59img  # noqa: E402
+import sparkmap  # noqa: E402
+import test_m59img  # noqa: E402
+
+WOT3 = "fuel34b-adv8-swing6-throttle-gate-wot3-tel2"
+WOT4 = "fuel34b-adv8-swing6-throttle-gate-wot4-tel2"
+
+
+def synthetic():
+    """test_m59img's image with the spark map's axes, a made-up map that
+    rises with engine speed and falls with load, and the curve."""
+    img = bytearray(test_m59img.synthetic())
+    head = (test_m59img.axis_points(
+                164, [r // m59img.RPM_PER_UNIT for r in m59img.SPARK_MAP_RPM])
+            + test_m59img.axis_points(166, list(m59img.SPARK_MAP_LOAD)))
+    assert m59img.SPARK_MAP + len(head) == m59img.SPARK_MAP_DATA
+    img[m59img.SPARK_MAP:m59img.SPARK_MAP_DATA] = head
+    moved = {a: old for a, (old, _) in m59img.WOT_CELLS.items()}
+    for i in range(16):
+        for j in range(16):
+            a = m59img.SPARK_MAP_DATA + 16 * i + j
+            img[a] = moved.get(a, 40 + 2 * i - j)
+    curve = test_m59img.axis_points(164, [16, 50, 100, 150]) + bytes(
+        [30, 31, 32, 33])
+    img[sparkmap.CURVE:sparkmap.CURVE + len(curve)] = curve
+    img[0xBF00:0xBF02] = m59img.m59_sum(img).to_bytes(2, "big")
+    return bytes(img)
+
+
+class OnTheImage(unittest.TestCase):
+    def setUp(self):
+        self.orig = synthetic()
+        p = mock.patch.object(m59img, "ORIGINAL_SHA256",
+                              hashlib.sha256(self.orig).hexdigest())
+        p.start()
+        self.addCleanup(p.stop)
+        p = mock.patch.dict(m59img.RECIPES)     # a test's recipes leave it
+        p.start()
+        self.addCleanup(p.stop)
+        self.dir = tempfile.TemporaryDirectory()
+        self.addCleanup(self.dir.cleanup)
+        self.store = os.path.join(self.dir.name, "spark_recipes.json")
+        p = mock.patch.object(m59img, "SPARK_RECIPES", self.store)
+        p.start()
+        self.addCleanup(p.stop)
+        self.path = os.path.join(self.dir.name, "original.bin")
+        with open(self.path, "wb") as fh:
+            fh.write(self.orig)
+
+    def run_cli(self, *argv):
+        out, err = io.StringIO(), io.StringIO()
+        with mock.patch("sys.stdout", out), mock.patch("sys.stderr", err):
+            code = sparkmap.main(list(argv))
+        return code, out.getvalue(), err.getvalue()
+
+
+class Reading(OnTheImage):
+    def test_the_grid_is_the_maps_sixteen_rows_under_its_own_axes(self):
+        rows = sparkmap.grid(self.orig)
+        self.assertEqual((len(rows), {len(r) for r in rows}), (16, {16}))
+        a = m59img.spark_cell(5000, 130)
+        self.assertEqual(rows[12][11], self.orig[a])
+        self.assertEqual(rows[12][11], m59img.WOT_CELLS[a][0])
+
+    def test_an_image_with_other_axes_there_is_refused(self):
+        with self.assertRaisesRegex(ValueError, "spark map"):
+            sparkmap.grid(test_m59img.synthetic())
+        img = bytearray(self.orig)
+        img[m59img.SPARK_MAP + 3] += 1          # a row a step further on
+        img[m59img.SPARK_MAP + 4] -= 1
+        with self.assertRaisesRegex(ValueError, "other axes"):
+            sparkmap.grid(bytes(img))
+
+    def test_the_curve_is_read_from_the_image(self):
+        self.assertEqual(sparkmap.curve(self.orig),
+                         ([640, 2000, 4000, 6000], [30, 31, 32, 33]))
+
+    def test_a_lookup_stands_on_a_cell_at_a_node_and_weighs_four_between(self):
+        rows = sparkmap.grid(self.orig)
+        i, j = 3, 2                             # 1,800 rpm, load 40
+        self.assertEqual(sparkmap.lookup(rows, 1800, 40), rows[i][j])
+        want = (rows[i][j] + rows[i + 1][j] + rows[i][j + 1]
+                + rows[i + 1][j + 1]) / 4
+        self.assertAlmostEqual(sparkmap.lookup(rows, 1900, 45), want)
+
+    def test_a_lookup_is_held_past_the_maps_ends(self):
+        rows = sparkmap.grid(self.orig)
+        self.assertEqual(sparkmap.lookup(rows, 500, 10), rows[0][0])
+        self.assertEqual(sparkmap.lookup(rows, 7000, 250), rows[15][15])
+
+    def test_the_angle_is_the_codes_sum_each_lookup_floored(self):
+        cv = sparkmap.curve(self.orig)
+        rows = [[68] * 16 for _ in range(16)]
+        # 68 + 33 - 60 at 6,200 rpm: 30.75 deg, as 003.4 reads on the cap
+        self.assertEqual(sparkmap.angle(rows, cv, 6200, 130), 30.75)
+        # the curve stands at 32.5 at 5,000 rpm and counts as 32
+        self.assertEqual(sparkmap.angle(rows, cv, 5000, 130), 30.0)
+        rows[12][11], rows[12][12] = 60, 58     # 5,000 rpm, load 130 / 140
+        self.assertEqual(sparkmap.angle(rows, cv, 5000, 140), 22.5)
+        # between two columns the map's value is floored to a whole step
+        self.assertEqual(sparkmap.angle(rows, cv, 5000, 139), 22.5)
+        self.assertEqual(sparkmap.angle(rows, cv, 5000, 135), 23.25)
+
+    def test_a_recipes_cells_are_named_by_row_and_column(self):
+        cells = sparkmap.cells_of(WOT3)
+        self.assertEqual(cells[(5000, 130)], (60, 62))
+        self.assertEqual(cells[(5000, 140)], (58, 60))
+        self.assertNotIn((5000, 130), sparkmap.cells_of(WOT4))
+        self.assertEqual({k: v for k, v in cells.items() if k[0] != 5000},
+                         sparkmap.cells_of(WOT4))
+        # only the spark map's: the fuel mask and the rest are not listed
+        self.assertTrue(all(rpm in sparkmap.RPM and load in sparkmap.LOAD
+                            for rpm, load in cells))
+
+
+class Edits(OnTheImage):
+    def setUp(self):
+        super().setUp()
+        self.rows = sparkmap.grid(self.orig)
+        self.base = sparkmap.grid(m59img.shaped(self.orig, WOT3)[0])
+
+    def test_a_step_counts_from_the_base_and_a_list_names_several_cells(self):
+        self.assertEqual(
+            sparkmap.edits([], ["5000:130,140=-2"], self.base, self.rows),
+            {(5000, 130): 60, (5000, 140): 58})
+
+    def test_a_run_takes_every_row_and_column_between(self):
+        got = sparkmap.edits(["4600-5600:120-140=orig"], [], self.base, self.rows)
+        self.assertEqual(sorted(got), [(r, c) for r in (4600, 5000, 5600)
+                                       for c in (120, 130, 140)])
+        self.assertEqual(got[(5600, 130)], self.rows[13][11])
+
+    def test_a_value_is_set_as_given(self):
+        self.assertEqual(sparkmap.edits(["5000:130=61"], [], self.base, self.rows),
+                         {(5000, 130): 61})
+
+    def test_what_is_not_the_maps_is_refused(self):
+        for sets, steps, why in (
+                (["5100:130=60"], [], "no row"),
+                (["5000:135=60"], [], "no column"),
+                (["5000:130"], [], "RPM:LOAD=VALUE"),
+                (["5000:130=sixty"], [], "byte or `orig`"),
+                (["5000:130=300"], [], "no byte"),
+                ([], ["5000:130=1.5"], "whole number"),
+                (["5600-4600:130=60"], [], "not a run"),
+                (["5000:130=60"], ["5000:130=+1"], "given twice")):
+            with self.assertRaisesRegex(ValueError, why):
+                sparkmap.edits(sets, steps, self.base, self.rows)
+
+    def test_only_what_the_change_made_is_called_odd(self):
+        rows = [list(r) for r in self.base]
+        self.assertEqual(sparkmap.odd(rows, {(5000, 130): rows[12][11]}), [])
+        rows[12][11] = rows[12][10] + 1         # over the cell at load 120
+        said = sparkmap.odd(rows, {(5000, 130): rows[12][11]})
+        self.assertEqual(len(said), 1)
+        self.assertIn("5,000 rpm rises with load at 130", said[0])
+        rows = [list(r) for r in self.base]
+        rows[12][11] = rows[11][11] - 1         # under the row at 4,600
+        said = sparkmap.odd(rows, {(5000, 130): rows[12][11]})
+        self.assertIn("under the row at 4,600 on load 130", " ".join(said))
+
+
+class Making(OnTheImage):
+    def test_wot3_less_two_steps_on_the_row_at_5000_rpm_is_wot4_to_the_byte(self):
+        """The oracle: the recipe written out by hand in m59img.py."""
+        entry, img, rows = sparkmap.make(
+            self.orig, "try", WOT3, {(5000, 130): 60, (5000, 140): 58})
+        self.assertEqual(img, m59img.shaped(self.orig, WOT4)[0])
+        self.assertEqual(entry, {"from": WOT3, "spark": {
+            "5000": {"130": [60, 60], "140": [58, 58]}}})
+        self.assertEqual(rows[12][11:13], [60, 58])
+        self.assertNotIn("try", m59img.RECIPES)     # made, not kept
+
+    def test_a_cell_far_from_the_originals_needs_beyond(self):
+        with self.assertRaisesRegex(ValueError, r"\+5 steps.*--beyond"):
+            sparkmap.make(self.orig, "try", WOT3, {(5000, 130): 65})
+        with self.assertRaisesRegex(ValueError, "-13 steps"):
+            sparkmap.make(self.orig, "try", WOT3, {(5000, 130): 47})
+        _, img, rows = sparkmap.make(self.orig, "try", WOT3,
+                                     {(5000, 130): 65}, beyond=True)
+        self.assertEqual(rows[12][11], 65)
+        self.assertEqual(m59img.byte_sum(img) & 0xFFFF,
+                         m59img.byte_sum(self.orig) & 0xFFFF)
+
+    def test_a_cell_no_recipe_moved_before_is_taken_from_the_image(self):
+        old = sparkmap.grid(self.orig)[5][4]        # 2,600 rpm, load 60
+        entry, img, rows = sparkmap.make(self.orig, "try", WOT3,
+                                         {(2600, 60): old - 1})
+        self.assertEqual(entry["spark"], {"2600": {"60": [old, old - 1]}})
+        self.assertEqual(rows[5][4], old - 1)
+        # the image is its own recipe's, and no longer the base's
+        self.assertTrue(m59img.verify(self.orig, img, 0, recipe=WOT3))
+        base = m59img.shaped(self.orig, WOT3)[0]
+        lo, hi = m59img.BALANCE
+        self.assertEqual([a for a in range(len(img)) if img[a] != base[a]
+                          and not lo <= a < hi],
+                         [m59img.spark_cell(2600, 60)])
+
+    def test_what_cannot_be_a_recipe_is_refused(self):
+        cell = {(5000, 130): 61}
+        for name, base, changed, why in (
+                ("Try", WOT3, cell, "lower-case"),
+                ("try_2", WOT3, cell, "lower-case"),
+                (WOT4, WOT3, cell, "a recipe already"),
+                ("try", "no-such", cell, "no recipe"),
+                ("try", WOT3, {}, "no cell given"),
+                ("try", WOT3, {(5000, 130): 62}, "already")):
+            with self.assertRaisesRegex(ValueError, why):
+                sparkmap.make(self.orig, name, base, changed)
+        self.assertNotIn("try", m59img.RECIPES)
+
+    def test_a_stored_recipe_is_read_back_as_the_same_image(self):
+        entry, img, _ = sparkmap.make(self.orig, "try", WOT3,
+                                      {(5000, 130): 61, (5000, 140): 59},
+                                      why="a step out")
+        sparkmap.store("try", entry, self.store)
+        self.assertEqual(m59img.shaped(self.orig, "try")[0], img)
+        with open(self.store, encoding="utf-8") as fh:
+            text = fh.read()
+        self.assertEqual(json.loads(text), {"try": {
+            "from": WOT3, "why": "a step out",
+            "spark": {"5000": {"130": [60, 61], "140": [58, 59]}}}})
+        # a row of the map on one line, for the eye and for a diff
+        self.assertIn('      "5000": {"130": [60, 61], "140": [58, 59]}\n', text)
+        fresh = {k: v for k, v in m59img.RECIPES.items() if k != "try"}
+        self.assertEqual(m59img.load_spark_recipes(self.store, fresh), ["try"])
+        self.assertEqual(fresh["try"], m59img.RECIPES["try"])
+        with self.assertRaisesRegex(ValueError, "a recipe already"):
+            sparkmap.store("try", entry, self.store)
+
+    def test_a_recipe_stands_on_one_stored_before_it(self):
+        first, _, _ = sparkmap.make(self.orig, "one", WOT3, {(5000, 130): 61})
+        sparkmap.store("one", first, self.store)
+        second, img, rows = sparkmap.make(self.orig, "two", "one",
+                                          {(5000, 140): 59})
+        sparkmap.store("two", second, self.store)
+        self.assertEqual(rows[12][11:13], [61, 59])
+        fresh = {k: v for k, v in m59img.RECIPES.items()
+                 if k not in ("one", "two")}
+        self.assertEqual(m59img.load_spark_recipes(self.store, fresh),
+                         ["one", "two"])
+        self.assertEqual(fresh["two"]["cells"][m59img.spark_cell(5000, 130)],
+                         (60, 61))
+        self.assertEqual(fresh["two"]["cells"][m59img.spark_cell(5000, 140)],
+                         (58, 59))
+
+    def test_a_cell_set_back_to_the_originals_leaves_the_recipe(self):
+        entry, img, _ = sparkmap.make(self.orig, "try", WOT3,
+                                      {(5000, 130): 60, (5000, 140): 58})
+        sparkmap.store("try", entry, self.store)
+        self.assertNotIn(m59img.spark_cell(5000, 130),
+                         m59img.RECIPES["try"]["cells"])
+        self.assertEqual(m59img.RECIPES["try"]["cells"],
+                         m59img.RECIPES[WOT4]["cells"])
+
+
+class TheFile(OnTheImage):
+    """spark_recipes.json as m59img.py reads it."""
+
+    def load(self, data):
+        with open(self.store, "w", encoding="utf-8") as fh:
+            json.dump(data, fh)
+        return m59img.load_spark_recipes(self.store, dict(m59img.RECIPES))
+
+    def test_no_file_is_no_recipe(self):
+        self.assertEqual(m59img.load_spark_recipes(self.store, {}), [])
+
+    def test_a_bad_entry_is_refused_by_its_name(self):
+        good = {"from": WOT3, "spark": {"5000": {"130": [60, 61]}}}
+        self.assertEqual(self.load({"try": good}), ["try"])
+        for entry, why in (
+                (dict(good, **{"from": "no-such"}), "is no recipe"),
+                ({"from": WOT3, "spark": {"5100": {"130": [60, 61]}}}, "no row"),
+                ({"from": WOT3, "spark": {"5000": {"135": [60, 61]}}}, "no column"),
+                ({"from": WOT3, "spark": {"5000": {"130": [61]}}}, "not \\[the"),
+                ({"from": WOT3, "spark": {"5000": {"130": [60, 256]}}}, "not \\[the"),
+                ({"from": WOT3, "spark": {"5000": {"130": [59, 61]}}},
+                 "the original's cell is 60")):
+            with self.assertRaisesRegex(ValueError, "spark_recipes.json: 'try': .*" + why):
+                self.load({"try": entry})
+        with self.assertRaisesRegex(ValueError, "the name is taken"):
+            self.load({WOT4: good})
+
+    def test_the_repositorys_own_file_holds_recipes_that_name_real_ones(self):
+        """Whatever is stored beside m59img.py was read at import; here its
+        shape is held: a `from`, cells on the map's rows and columns."""
+        path = os.path.join(os.path.dirname(os.path.abspath(m59img.__file__)),
+                            "spark_recipes.json")
+        if not os.path.exists(path):
+            self.skipTest("no recipe stored yet")
+        with open(path, encoding="utf-8") as fh:
+            data = json.load(fh)
+        for name, entry in data.items():
+            self.assertRegex(name, sparkmap.NAME)
+            self.assertIn(name, m59img.RECIPES)
+            self.assertTrue(entry["spark"])
+            self.assertTrue(entry.get("why"), f"{name}: no `why`")
+
+
+class CommandLine(OnTheImage):
+    def test_show_prints_the_map_and_stars_a_recipes_cells(self):
+        code, out, _ = self.run_cli("show", self.path, "--recipe", WOT3,
+                                    "--against", WOT4)
+        self.assertEqual(code, 0)
+        self.assertIn("5000 rpm, load 130:  60 ->  62  (+2 steps, +1.50 deg)", out)
+        row = next(l for l in out.splitlines() if l.startswith("   5000 "))
+        self.assertEqual(row.split()[12:14], ["62*", "60*"])
+        self.assertIn(f"the cells apart from {WOT4}", out)
+        self.assertEqual(out.count("(+2 steps, +1.50 deg)") >= 4, True)
+
+    def test_show_in_degrees_is_the_codes_sum_on_the_rows(self):
+        code, out, _ = self.run_cli("show", self.path, "--deg")
+        self.assertEqual(code, 0)
+        row = next(l for l in out.splitlines() if l.startswith("   5000 "))
+        # load 130 and 140: 60 + 32 - 60 and 58 + 32 - 60 steps
+        self.assertEqual(row.split()[12:14], ["24.00", "22.50"])
+
+    def test_diff_lists_another_images_cells(self):
+        other = os.path.join(self.dir.name, "other.bin")
+        with open(other, "wb") as fh:
+            fh.write(m59img.shaped(self.orig, WOT3)[0])
+        code, out, _ = self.run_cli("diff", self.path, other)
+        self.assertEqual(code, 0)
+        self.assertEqual(out.count(" steps, "), len(sparkmap.cells_of(WOT3)))
+        code, _, err = self.run_cli("diff", other, self.path)
+        self.assertEqual(code, 1)
+        self.assertIn("not the original", err)
+
+    def test_cells_needs_no_image(self):
+        code, out, _ = self.run_cli("cells", WOT4)
+        self.assertEqual(code, 0)
+        self.assertIn("4600 rpm, load 130:  59 ->  61", out)
+        self.assertNotIn("5000 rpm", out)
+
+    def test_line_marks_the_points_a_recipe_moves(self):
+        code, out, _ = self.run_cli("line", self.path, "--recipe", WOT3, WOT4,
+                                    "--at", "5000:140", "3000:100")
+        self.assertEqual(code, 0)
+        at = {l.split()[0]: l.split() for l in out.splitlines()
+              if l.strip()[:1].isdigit()}
+        self.assertEqual(at["5000"][2:], ["22.50", "24.00", "22.50", "<"])
+        self.assertEqual(len(at["3000"]), 5)            # the three agree
+
+    def test_recipe_prints_and_keeps_nothing_without_write(self):
+        code, out, _ = self.run_cli("recipe", "try", self.path, "--from", WOT3,
+                                    "--step", "5000:130,140=-2")
+        self.assertEqual(code, 0)
+        want = hashlib.sha256(m59img.shaped(self.orig, WOT4)[0]).hexdigest()
+        self.assertIn(f"sha256 {want}", out)
+        self.assertIn("stands under the row at 4,600 on load 130, 140", out)
+        self.assertIn("not stored", out)
+        self.assertFalse(os.path.exists(self.store))
+        self.assertNotIn("try", m59img.RECIPES)
+
+    def test_recipe_with_write_stores_it_for_m59img(self):
+        code, out, _ = self.run_cli(
+            "recipe", "try", self.path, "--from", WOT3,
+            "--step", "5000:130,140=-1", "--why", "a step out", "--write")
+        self.assertEqual(code, 0)
+        self.assertIn("stored in spark_recipes.json", out)
+        self.assertEqual(sparkmap.grid(m59img.shaped(self.orig, "try")[0])[12][11:13],
+                         [61, 59])
+        code, _, err = self.run_cli("recipe", "try", self.path, "--from", WOT3,
+                                    "--step", "5000:130=-2")
+        self.assertEqual(code, 1)
+        self.assertIn("a recipe already", err)
+
+    def test_write_needs_its_why(self):
+        code, _, err = self.run_cli("recipe", "try", self.path, "--from", WOT3,
+                                    "--step", "5000:130=-1", "--write")
+        self.assertEqual(code, 1)
+        self.assertIn("--why", err)
+        self.assertFalse(os.path.exists(self.store))
+
+    def test_a_refusal_is_said_and_exits_1(self):
+        for argv, why in (
+                (["recipe", "try", self.path, "--from", WOT3,
+                  "--set", "5000:130=70"], "--beyond"),
+                (["recipe", "try", self.path, "--from", "no-such",
+                  "--set", "5000:130=61"], "no recipe"),
+                (["show", self.path, "--recipe", "no-such"], "no recipe"),
+                (["cells", "no-such"], "no recipe"),
+                (["line", self.path, "--at", "5000"], "RPM:A6"),
+                (["show", os.path.join(self.dir.name, "none.bin")], "none.bin")):
+            code, _, err = self.run_cli(*argv)
+            self.assertEqual(code, 1, argv)
+            self.assertIn("REFUSED", err)
+            self.assertIn(why, err)
+        self.assertFalse(os.path.exists(self.store))
+
+
+if __name__ == "__main__":
+    unittest.main()

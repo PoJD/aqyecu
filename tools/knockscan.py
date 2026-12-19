@@ -112,7 +112,12 @@ FIELD_CYLINDER = (1, 3, 4, 2)
 #: 003's air is the ECU's own load times the engine speed (ecu/README.md,
 #: *The load field*); `loadaxis.py --air` fits 7.79 and 8.12 on `alt1` and
 #: `loop1`, and `gate`'s pulls give 8.06-8.21 against the load the spark
-#: map shows them at (140 / 137 / 132 / 121 by band).
+#: map shows them at (140 / 137 / 132 / 121 by band). **At full throttle
+#: it reads about 6 under the ECU's own `A6`** (`91`, the frame 0x6B0's
+#: page 0: 6.3, quartiles 5.6 and 7.1; ecu/README.md, *What 003.4 is, by
+#: the code*) -- near enough for the cells here, 20 apart; the columns of
+#: the spark map a pull runs on are the frame's (ecu/sparkmap.py,
+#: `FULL_LOAD`).
 AIR_A6 = 8.0
 #: The knock control works only above this load (ecu/README.md).
 GATE_A6 = 50.0

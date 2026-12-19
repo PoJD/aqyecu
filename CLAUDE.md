@@ -65,7 +65,15 @@ ecu/              the engine ECU (M5.9.2): Stage Z's image tools; no image
                   ever committed. **`flash_m59.py` is run without `--exe`,
                   and its default ecuflash is never changed** (*the
                   maintainer*, 15/12: the release locks this ECU out;
-                  `ecu/README.md`)
+                  `ecu/README.md`). **The main spark map is read and
+                  changed with `ecu/sparkmap.py`** (*the maintainer*,
+                  19/12: it will be changed again, and is never to be
+                  found with the disassembler anew) — `show`, `line`,
+                  and `recipe NEW ORIG --from BASE --step RPM:LOAD=±N
+                  --why ".." --write`, which stores the recipe in
+                  `ecu/spark_recipes.json` for `m59img.py` and
+                  `flash_m59.py --recipe`, no code written;
+                  `ecu/README.md`, *The main spark map*
 tools/            Python, standard library unless noted below
 test/fixtures/    recordings from the car; README.md documents every one
 docs/engine-health/  the car's own engine

@@ -2277,9 +2277,12 @@ retard — each knock's decay counted several times, *By events* below):
   a step — **the map's 68 plus 33 is 30.75° exactly**, and every
   full-throttle sample from 5,900 rpm on `87` reads it to the step; the
   fit's −22.0° is the average below 6,000 rpm, where the samples stand
-  1–2 steps under the code's sum on `85`–`87` alike (*not known*: 003's
-  air against the ECU's load, a sample behind a climbing map, the
-  intake-air map). Nothing on the car is other than written: the cap
+  1–2 steps under the code's sum on `85`–`87` alike — **the load, as
+  `91` settled** (19/12: read at the ECU's own `A6` from the frame,
+  121 of 177 full-throttle samples with no retard stand on the sum
+  and 176 within a step; `A6` reckoned from 003's air reads 6 under
+  the ECU's own there and puts the same samples one or two steps
+  under; `ecu/README.md`, the same section). Nothing on the car is other than written: the cap
   holds, its level is 30.75°, and the knock is gone at it. **His ear**:
   the pull cleaner, a hair less power about 5,500 rpm, the sound above
   6,000 rpm hard to tell at speed — no answer pull by pull (*owner*,

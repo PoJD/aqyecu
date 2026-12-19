@@ -362,8 +362,10 @@ apart from the image in the ECU**.
   rows either side are quiet. No term of the spark goes by gear
   steadily (the code, read in part), so 5th cannot have its own.
 - **Predicted** (before any write; its `--expect` in `plan.md` Part 2
-  if he takes it): 003.4 at full throttle **22.5° at 4,950–5,050 rpm**
-  (24.0 now) and 23.25–24.0° at 5,200 (24.75); **in 5th at 4,800–5,300
+  if he takes it; the spark by `ecu/sparkmap.py line`): 003.4 at full
+  throttle **21.75–22.5° at 4,950–5,050 rpm** (23.25–24.0 now: the
+  line crosses the column at load 140 there, and the floor turns on
+  it) and 23.25° at 5,200 (24.75); **in 5th at 4,800–5,300
   rpm 0.3–0.6 knocks a 10 s by the frame over 40 s or more** (1.0
   now) — a miss at 0.9 or over; in 3rd and 4th 0.3 or under; 5,300–5,900
   rpm and the top as now; the idle, the fuel and 014 unmoved.
@@ -375,7 +377,11 @@ apart from the image in the ECU**.
   bus can tell.
 - **Shallower or deeper, his to choose** (*reasoned*, by the same
   doubling a step): one step (61 / 59) — about 0.6 a 10 s in 5th;
-  three (59 / 57, a step under the original) — about 0.15. In air of
+  three (59 / 57, a step under the original) — about 0.15. Either is
+  one command, no code (`ecu/sparkmap.py recipe NAME original.bin
+  --from fuel34b-adv8-swing6-throttle-gate-wot3-tel2 --step
+  5000:130,140=-1 --why "…" --write`; `ecu/README.md`, *The main
+  spark map*). In air of
   20 °C the row will knock more than in December's (*general*), which
   `plan.md`'s drive at 20 °C stays for.
 - **Against taking it now**: his word of 18/12 night, the row stays
