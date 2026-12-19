@@ -4174,6 +4174,13 @@ Read in `ecu/README.md`, *The first write*, *The fix*; `plan.md` Part 2,
   - *not known:* the 25-minute stop's figures (nine minutes only); the
     other units' fault memories (not read, at his word).
 
+**Decided after it** (*the owner*, 19/12): the row at 5,000 rpm goes
+back to the original's cells on load 130 and 140 — `wot4`, built, its
+write and a drive with full throttle held in 5th `plan.md`'s next
+step — for the knock in the holds in 5th; it replaces 18/12 night's
+word that the row stays until the 20 °C drive. The map is from now
+read and changed with `ecu/sparkmap.py`.
+
 The frame is read by `tools/ecuframe.py` and the whole routine after a
 capture by `tools/aftercapture.py`; the cylinders of a capture with the
 frame are the ECU's own. Read in [`plan.md` at 27bb6c3](https://github.com/PoJD/aqyecu/blob/27bb6c3/docs/engine-health/plan.md), *The ECU's own

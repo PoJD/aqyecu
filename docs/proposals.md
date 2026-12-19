@@ -47,8 +47,10 @@ which reads it** (was E9, with E2, E3 and E4), **is in the car since
 `88`, `91`): the four cylinders within about 3.6 % of a stroke of their
 mean, 014 about one a minute, the grade 40. What makes cylinder 3 short
 is not named — H13, H1, H4, H0 in the ranking's order — and the
-confirmed steps wait for the spring (`plan.md` Step 3) and for a drive
-at about 20 °C.
+confirmed steps are the write of `wot4` (was C7 here, **taken into
+`plan.md` 19/12**: the row at 5,000 rpm of the spark map back at the
+original's cells, for the knock in the holds in 5th), the spring's
+session (`plan.md` Step 3) and a drive at about 20 °C.
 
 **Three things hold the work up:**
 
@@ -340,58 +342,6 @@ stays, *the owner*, 16/12): only if the fitted model does not hold the
 factor — read on 006 at a session's start and end. Its `--expect`, written
 into `plan.md` Part 2 if he takes it: the air over the model 0.95–1.0 at
 20–35°, every pull high, the idle predicted unmoved.
-
-### C7. `wot4` — the row at 5,000 rpm back at the original's cells
-
-*New 19/12, at the owner's question after `91`* (cylinder 2's retard at
-5,000–6,000 rpm, in 4th and 5th above all — "not to nought, a little");
-***built, not written***: `fuel34b-adv8-swing6-throttle-gate-wot4-tel2`,
-SHA-256 `2bd6e13f…fc8f` (`ecu/m59img.py`, `WOT4_STEPS`), **two cells
-apart from the image in the ECU**.
-
-- **The cells**: the main spark map's row at 5,000 rpm on load 130 and
-  140, **62 / 60 → 60 / 58** — the original's row again, `wot3`'s last
-  +2 out: 1.5° at 5,000 rpm, 0.75° at 4,800 and 5,300, nothing at
-  4,600 and 5,600 rpm. Nothing else moves: the rows at 4,600 and 5,600
-  rpm and the cap at the top are under the rule (`open.md` S4).
-- **Why there** (*measured*; `open.md` S4, *The row at 5,000 rpm by
-  gear*): on `91` eleven of the twelve knocks stand at 4,851–5,380
-  rpm and `A6` 138–143, nine of them in 87 s held in 5th — 1.0 a 10 s,
-  cylinder 2 six and 3 three; in 5th on that stretch the bus has 0.32
-  a 10 s on the original's row (`85`) against 1.15 on `wot3`'s; the
-  rows either side are quiet. No term of the spark goes by gear
-  steadily (the code, read in part), so 5th cannot have its own.
-- **Predicted** (before any write; its `--expect` in `plan.md` Part 2
-  if he takes it; the spark by `ecu/sparkmap.py line`): 003.4 at full
-  throttle **21.75–22.5° at 4,950–5,050 rpm** (23.25–24.0 now: the
-  line crosses the column at load 140 there, and the floor turns on
-  it) and 23.25° at 5,200 (24.75); **in 5th at 4,800–5,300
-  rpm 0.3–0.6 knocks a 10 s by the frame over 40 s or more** (1.0
-  now) — a miss at 0.9 or over; in 3rd and 4th 0.3 or under; 5,300–5,900
-  rpm and the top as now; the idle, the fuel and 014 unmoved.
-- **What it costs** (*general*: about 1 % of torque a degree short of
-  the best spark): 1.5 % of torque at most, at 5,000 rpm, in a pull
-  that would not have knocked — the short ones in 2nd and 3rd; in a
-  hold in 5th about nothing, each knock now taking 3.0–4.5 °CA from
-  its cylinder for eight to twelve seconds. Under what the seat or the
-  bus can tell.
-- **Shallower or deeper, his to choose** (*reasoned*, by the same
-  doubling a step): one step (61 / 59) — about 0.6 a 10 s in 5th;
-  three (59 / 57, a step under the original) — about 0.15. Either is
-  one command, no code (`ecu/sparkmap.py recipe NAME original.bin
-  --from fuel34b-adv8-swing6-throttle-gate-wot3-tel2 --step
-  5000:130,140=-1 --why "…" --write`; `ecu/README.md`, *The main
-  spark map*). In air of
-  20 °C the row will knock more than in December's (*general*), which
-  `plan.md`'s drive at 20 °C stays for.
-- **Against taking it now**: his word of 18/12 night, the row stays
-  until the 20 °C drive — given on pulls in 3rd and 4th, before `91`'s
-  holds in 5th.
-- **If taken**: the write session (`--recipe
-  fuel34b-adv8-swing6-throttle-gate-wot4-tel2 --slow`; every adaptation
-  reset with it), then one captured drive by the protocol, VCDS 014 003
-  020, **with two or three holds in 5th at 4,800–5,300 rpm of 20 s or
-  more, as on `91`**, read by `ecuframe.py --knocks`.
 
 ---
 

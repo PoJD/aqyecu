@@ -29,11 +29,42 @@ of the cylinders in `open.md`.
 
 # Part 1 — what to do
 
-## Next — 020 with the pulls at about 20 °C
+## Next — the write of `…-wot4-tel2`: the row at 5,000 rpm back at the original's cells, and a drive with holds in 5th
 
-`fuel34b-adv8-swing6-throttle-gate-wot3`'s maps stay in the ECU, with
-the frame's code (`…-wot3-tel2`, written 19/12 night), the row at
-5,000 rpm as it is (*the owner*, 18/12 night).
+*The owner*, 19/12/2026, after `91`.
+`fuel34b-adv8-swing6-throttle-gate-wot4-tel2`: the image in the ECU
+with two cells of the main spark map moved — the row at 5,000 rpm on
+load 130 and 140, 62 / 60 → 60 / 58. The laptop session, the MFD out.
+1. **In the garage, the engine off, before the black cable goes in**:
+   032 and 055 for 20 s and the fault memory.
+2. **The image built on the laptop** (`m59img.py shaped ORIGINAL OUT
+   --recipe fuel34b-adv8-swing6-throttle-gate-wot4-tel2`), its SHA-256
+   **`2bd6e13f7ac222273584a9689ba2111c7d27a5f1c0c1b3f1625c945aa4edfc8f`**,
+   `m59img.py verify` OK; **written** with `flash_m59.py write … --recipe
+   fuel34b-adv8-swing6-throttle-gate-wot4-tel2 --slow`; the cable out,
+   the ignition off a minute; he clears the "no communication" codes
+   and runs 098 by hand, the ignition off and on.
+3. **The capture started, then the ignition on and the start**, VCDS
+   **014 003 020** throughout. The engine holds its idle for a minute,
+   the engine lamp out, the ECU's own rows in the minute table: on.
+   **It does not start, does not hold its idle or the lamp stays lit:
+   switched off, `…-wot3-tel2` written back, nothing else tried.**
+4. **The drive by the protocol** (below) to oil 90 °C; then **full
+   throttle held in 5th through 4,800–5,300 rpm, as on `91`, where it
+   is safe — two to four holds, about 90 s on that stretch in all,
+   40 s at the least**; a pull or two in 3rd or 4th to about 5,500 rpm
+   beside them if the road gives them. **The session counts the
+   stretch's seconds from the capture and says when 40 and when 90 are
+   in** (`python tools/ecuframe.py CAPTURE --knocks`, its line for
+   4,800–5,300 rpm, 5th) — the seconds only.
+5. **The warm stop of at least 25 minutes**, then **"konec"** as ever:
+   032 and 055, the fault memory, VCDS closed, the capture stopped;
+   the raw upload, the fixture filtered with 0x6B0 kept, the logs, one
+   commit, one push.
+
+## After it — 020 with the pulls at about 20 °C
+
+`wot4`'s maps stay in the ECU from that write, with the frame's code.
 1. **020 with the pulls once more on the first captured drive at about
    20 °C outside or over** — a few months off — by the protocol
    (below), VCDS **014 003 020** throughout. **If it shows more knock,
@@ -41,9 +72,9 @@ the frame's code (`…-wot3-tel2`, written 19/12 night), the row at
 
 ## Between the sessions — the image in the ECU
 
-`fuel34b-adv8-swing6-throttle-gate-wot3-tel2.bin` (written 19/12 night:
-`wot3`'s maps, and the ECU's own frame 0x6B0 with the ignition on and
-the engine running).
+`fuel34b-adv8-swing6-throttle-gate-wot3-tel2.bin` until the write above
+(written 19/12 night: `wot3`'s maps, and the ECU's own frame 0x6B0 with
+the ignition on and the engine running).
 1. **The MFD back in**; after each drive its pages photographed into
    the display's album, as before.
 2. The fault memory read at each session with VCDS; **any P0301–P0304
@@ -152,22 +183,110 @@ list**; what goes into this plan is the owner's choice. Run the engine
 as the day needs it: the idle's misfires heat the converter by tens of
 kelvin at most (`open.md` S3, *What it costs the converter*).
 
-## Next — 020 with the pulls at about 20 °C: why, and how it is read
+## `wot4` — why, and how it is read
 
-**The image stays** (*the owner*, 18/12 night): `wot3`'s maps, the
-spark at the top taken out (`87`, `88`: from 5,900 rpm no knock in
-34 s over eight pulls), the row at 5,000 rpm as it is — on `88` two
-knocks of cylinder 2's (field 4) in 57 s, 0.35 a 10 s, over the rule
-by one knock alone, 0.21 pooled over `wot3`'s two drives. **These
-drives read on cool air** (1–10 °C outside) — the kindest air for
-knock (*general*), so clean winter drives say nothing of July.
+**Asked by the owner** (19/12/2026, after `91` and that night's drive
+on the display: cylinder 2's retard at 5,000–6,000 rpm, mostly in 4th
+and 5th, where the engine stays, seldom in 3rd, never in 2nd — "not to
+nought, a little"); **taken the same day** from `../proposals.md`,
+where it was C7. **It replaces his word of 18/12 night**, the row at
+5,000 rpm as it is until the 20 °C drive: that was given on pulls in
+3rd and 4th (`87`, `88`: 0.21 a 10 s pooled), before `91`'s holds in
+5th.
+
+**Why this row, and these two cells** (*measured*; `open.md` S4, *The
+row at 5,000 rpm by gear*): on `91` eleven of the drive's twelve
+knocks stand at 4,851–5,380 rpm and `A6` 138–143, **nine of them in
+87 s of full throttle held in 5th at 4,800–5,300 rpm — 1.03 a 10 s**,
+cylinder 2 six and 3 three (`ecuframe.py --knocks`). By the bus, in
+5th on that stretch (`knockbus.py --gears`): **0.32 a 10 s on the
+original's row (`85`, 94 s), 1.15 on `wot3`'s +2 (`87`, `88`, `91`,
+113 s)**, three in 8.5 s on `gate`'s +4 — about twice the knocks a
+step of spark. The rows either side are quiet (none in 56 s at
+4,300–4,800 rpm, 0.15 a 10 s at 5,300–5,900 over `wot3`'s three
+drives), and a pull in 3rd crosses the stretch in two seconds where a
+hold in 5th stays twenty. **No term of the spark goes by gear
+steadily** (`ecu/README.md`, *Full throttle on the fitted model*), so
+5th cannot have a row of its own: what comes out comes out in every
+gear.
+
+**What is written**: `fuel34b-adv8-swing6-throttle-gate-wot4-tel2`
+(`ecu/m59img.py`, `WOT4_STEPS`; SHA-256 `2bd6e13f…fc8f`) —
+`…-wot3-tel2` with the row at 5,000 rpm on load 130 and 140 at **62 /
+60 → 60 / 58**, the original's cells again, `wot3`'s last +2 out:
+1.5° at 5,000 rpm, 0.75° at 4,800 and 5,300, nothing at 4,600 and
+5,600 rpm, whose rows and the cap at the top stay under the rule.
+Three bytes apart from the image in the ECU — the two cells and the
+balance; no code moves, so `…-wot3-tel2` is what is written back if
+the engine does not run (Part 1, step 3). The row then stands a step
+under the row at 4,600 on those two columns. Every adaptation is
+reset by the write, as by each before it.
+
+**What it costs** (*general*: about 1 % of torque a degree short of
+the best spark): 1.5 % of torque at most, at 5,000 rpm, in a pull
+that would not have knocked — the short ones in 2nd and 3rd; in a
+hold in 5th about nothing, each knock now taking 3.0–4.5 °CA from its
+cylinder for eight to twelve seconds. Under what the seat or the bus
+can tell.
+
+**Predicted, before the write** (*reasoned*):
+- **The idle, the fuel and misfire detection untouched**:
+  `changecheck.py check NN --expect d2= d1= cover014= fuel_lh= rpm=
+  advance= air= --before 87-88,91 --record wot4`.
+- **The spark** (`ecu/sparkmap.py line`, the code's sum at the `A6` the
+  pulls stand at): 003.4 at full throttle with no retard **21.75–22.5°
+  at 4,950–5,050 rpm** (23.25–24.0 now: the line crosses the column at
+  load 140 there, and the floor turns on it) and **23.25° at 5,200**
+  (24.75); 21.75° at 4,600 and 27.0° at 5,600 as now.
+- **The knock, by the frame** (`ecuframe.py --knocks`; knocks a 10 s
+  of full throttle, a stored value put back not counted): **in 5th at
+  4,800–5,300 rpm 0.3–0.6** (`91` 1.03); in 3rd and 4th on that
+  stretch 0.3 or under where 40 s are held; at 5,300–5,900 rpm 0.3 or
+  under (`91` 0.24 in 5th); from 5,900 rpm as now, under 1.
+
+**How it is read**, on the stretch in 5th, 40 s or more of it:
+- **0.6 a 10 s or under** → as predicted: the row stays.
+- **0.9 or over** → a miss: two steps did not do what two steps did
+  between `85` and `wot3` — then the knock in the holds is not the
+  row's spark alone (the hold's heat, the night's air; `85` was one
+  drive, on `fuel134`'s mask), and nothing steps by itself.
+- **Between** → one drive does not tell; read again on the next
+  captured drive with holds.
+
+**No further step either way without his word** ("not to nought"). A
+shallower or deeper row is one command (`ecu/sparkmap.py recipe`; by
+the same doubling, *reasoned*: one step back in, 61 / 59, about 0.6 a
+10 s in 5th; a third out, 59 / 57, a step under the original, about
+0.15).
+
+**How much one drive tells** (*reasoned*, knocks as chance events):
+on 87 s as `91` had, a row that had not changed (1.03) would still
+show five knocks or fewer — read "as predicted" — about one time in
+eight; on 40 s, two or fewer about one time in five. So Part 1 asks
+for about 90 s, 40 s the least that is judged. **What it does not
+read**: air of 20 °C (*After it*, below) — these are December's
+drives, the kindest air for knock.
+
+## After it — 020 with the pulls at about 20 °C: why, and how it is read
+
+**The image stays from `wot4`'s write** (*the owner*, 18/12 night, of
+`wot3`'s maps; the row at 5,000 rpm since changed at his word,
+*`wot4` — why*, above): the spark at the top taken out (`87`, `88`:
+from 5,900 rpm no knock in 34 s over eight pulls), the rows at 4,600
+and 5,600 rpm as `wot3` has them. **These drives read on cool air**
+(1–10 °C outside) — the kindest air for knock (*general*), so clean
+winter drives say nothing of July.
 
 **How it is read**, by the rule of the spark at the top: VCDS 020's
 retard counted as rises by `knockscan.py --cells`, a 10 s of full
 throttle by row — **a row's stretch of 40 s or more over 0.3 a 10 s
 gives a step** (one step over 0.3, two over 0.6), a stretch under 40 s
-is not judged; read by events against the winter's drives, `87` and
-`88`. **If it shows more knock, a new image then** (*the owner*,
+is not judged; read by events against the winter's drives — `87`,
+`88`, `91` and `wot4`'s — **and by gear** (`ecuframe.py --knocks`): a
+row's stretch held in 5th is set against the same stretch held in
+5th, never against pulls in 3rd and 4th, which under-read the row at
+5,000 rpm about five times (`open.md` S4). **If it shows more knock,
+a new image then** (*the owner*,
 18/12 night). **No step is added anywhere before two captured drives
 in air of 20 °C or over** with no knock in a cell of `A6` 90 and over;
 this is the first of them. Since `90` the ECU's frame carries 020's
@@ -388,6 +507,12 @@ ranking is.
   (`91`, 19/12: all seven of its `--expect` met); the text of each as
   it stood: this file at
   [`27bb6c3`](https://github.com/PoJD/aqyecu/blob/27bb6c3/docs/engine-health/plan.md).
+- **`wot4` — the row at 5,000 rpm back at the original's cells**
+  (*`wot4` — why*, above): `changecheck.py check NN --expect d2= d1=
+  cover014= fuel_lh= rpm= advance= air= --before 87-88,91 --record
+  wot4`; the knock by `ecuframe.py --knocks` — in 5th at 4,800–5,300
+  rpm 0.3–0.6 a 10 s over 40 s or more (`91` 1.03), a miss at 0.9 or
+  over.
 - **Step 3, repair A — the soak of 3's and 4's chambers and inlet
   ports, and the EPR flush**: `--expect floor_d3+@H13 swells_h-@H1
   grade-@H1`, with `common-@H13` if 1 and 2 are soaked too (*Step 3 —

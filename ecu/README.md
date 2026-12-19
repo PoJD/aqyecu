@@ -1160,8 +1160,10 @@ spark map at that load is later.**
   ECU, the original's with +2 on 130 and 140 — where `gate` knocked
   1.0 a 10 s at full throttle by cell (`tools/knockscan.py --cells`;
   *`wot3`* in the same section of the plan).
-  **`fuel34b-adv8-swing6-throttle-gate-wot4`** (built 19/12/2026,
-  **not written — a proposal**, `docs/proposals.md` C7; `WOT4_STEPS`;
+  **`fuel34b-adv8-swing6-throttle-gate-wot4`** (built 19/12/2026;
+  **taken into the plan the same day by the owner, not written yet**
+  — `docs/engine-health/plan.md`, *Next* and *`wot4` — why*;
+  `WOT4_STEPS`;
   with the frame's code `…-wot4-tel2`, SHA-256 `2bd6e13f…fc8f`, two
   cells apart from `…-wot3-tel2`): `wot3` with **the row at 5,000 rpm
   at the original's 63 / 60 / 58 / 57 again** — its +2 on load 130

@@ -121,11 +121,11 @@ none. **By gear** (19/12, *the owner's question*; S4, *The row at
 5,000 rpm by gear*): the knock is that row's own and comes with the
 time held on it — in 5th at 4,800–5,300 rpm **0.32 a 10 s on the
 original's row (`85`), 1.15 on `wot3`'s** (`87`, `88`, `91`), by the
-bus; none in 2nd on any drive. **A proposal stands, not taken: `wot4`,
-the row at 5,000 rpm back at the original's cells**, built and not
-written (`docs/proposals.md` C7); until he names it the row is as it
-is (his word of 18/12: a new image only if the 20 °C drive shows more
-knock). **The ranking unchanged.**
+bus; none in 2nd on any drive. **`wot4` — the row at 5,000 rpm back at
+the original's cells — taken into the plan 19/12** (*the owner*; it
+replaces his word of 18/12, the row as it is until the 20 °C drive):
+built, **not written yet** (`plan.md`, *Next*). **The ranking
+unchanged.**
 
 **The readings before it** — `…-tel` written (`89`, 18/12 late
 night: the frame with the ignition on alone), `wot3b` (`88`: the
@@ -428,14 +428,16 @@ the converter, H18 the stem seals, H22 the ECU's supply below the
 injectors', H23 the ECU's throttle model against the new throttle body.
 
 **Next** (`plan.md` Part 1; *the owner*: only confirmed steps, 12/12):
-**`wot3`'s maps stay in the ECU**, with the frame's code (`…-tel2`).
-**020 with the pulls once more on the first captured
-drive at about 20 °C outside or over** — no step is added before two
-such drives; **the row at 5,000 rpm stays as it is** (*the owner*,
-18/12 night, on `88`'s one knock over the rule alone, under it pooled):
-**if the 20 °C drive, a few months off, shows more knock, a new image
-then**. **Proposed 19/12 at his question and not taken: `wot4`**
-(`docs/proposals.md` C7). Between sessions the MFD back in — the converter's 3.0 since 19/12 —
+**the write of `…-wot4-tel2`** (*the owner*, 19/12) — `wot3`'s maps
+with the row at 5,000 rpm on load 130 and 140 back at the original's
+60 / 58, the frame's code kept — **and one captured drive by the
+protocol with full throttle held in 5th through 4,800–5,300 rpm,
+about 90 s of it**, VCDS 014 003 020; predicted there 0.3–0.6 knocks a
+10 s by the frame (`91` 1.03), a miss at 0.9 or over (`plan.md` Part
+2, *`wot4` — why*). **After it, 020 with the pulls once more on the
+first captured drive at about 20 °C outside or over** — no step is
+added before two such drives: **if it shows more knock, a new image
+then** (*the owner*, 18/12 night). Between sessions the MFD back in — the converter's 3.0 since 19/12 —
 its pages photographed after each drive; the fault memory read at each VCDS session, **any
 P0301–P0304 said to him at once, the lamp lit or not** (A008.3).
 
@@ -2328,7 +2330,8 @@ retard — each knock's decay counted several times, *By events* below):
   s) and under it pooled over the image's two (0.21)**; the rule did
   not say which — **decided by the owner, 18/12 night: the row stays**;
   if the 20 °C drive shows more knock, a new image then (`plan.md`
-  Part 2 at 27bb6c3, *`wot3b` read*).
+  Part 2 at 27bb6c3, *`wot3b` read*) — **replaced 19/12, after `91`'s
+  holds in 5th, by `wot4`** (*The row at 5,000 rpm by gear*, below).
   **`…-tel2` read** (`91`, 19/12 night, the same maps; 30 min of 020
   beside 003, twelve pulls by `knockbus.py`, all high; **the knocks by
   the ECU's own frame**, 020's four retards every 40 ms, against 020 in
@@ -2412,8 +2415,10 @@ retard — each knock's decay counted several times, *By events* below):
   `0x0F204`–`0x0F25F` — the driveline's shuffle damped, *reasoned*),
   so the row cannot be made right for 5th alone: what comes out of it
   comes out in every gear.
-  **Proposed, not taken**: `wot4`, the row at 5,000 rpm back at the
-  original's cells (`docs/proposals.md` C7).
+  **Taken into the plan 19/12** (*the owner*): `wot4`, the row at
+  5,000 rpm back at the original's cells — built, the write and its
+  drive with holds in 5th `plan.md`'s *Next*, its prediction Part 2,
+  *`wot4` — why*.
 - **The row at 5,000 rpm before the fit** (17/12 night;
   `knockscan.py --cells` log by log, 003.4's median by a scratch
   script, not kept): at 4,800–5,300 rpm and full throttle the six
@@ -3466,8 +3471,8 @@ put back — faded from 17/11 on and has stood once in 292 pulls since
 8/12, through which the battery was off or the ECU written every day or
 two; but a reset alone does not make it go: `42`, the first drive after
 the write of 3/11, held two within the hour. **What would show it**: the
-converter's `DrvRetard` over the weeks `wot3` stays, once its version
-3.0 is in.
+converter's `DrvRetard` over the weeks an image stays — its version
+3.0 is in the car since 19/12.
 
 ### H7. Fuel delivery at idle: rail pressure, one injector
 
@@ -5531,10 +5536,12 @@ request*) **and every proposal since, in one list** (18/12):
 **The order of work is `plan.md`**, and since 2/12 it holds only
 confirmed steps (*the owner*); **the ECU's own figures on the bus are
 in the ECU since 19/12** (`…-wot3-tel2`, `90`, `91`);
-**`fuel34b…gate-wot3` stays** (written 17/12 evening, read on `87` and,
-with its warm stop of 25 minutes, on `88`) — 020 with the pulls once
-more on the
-first captured drive at about 20 °C (`plan.md` Part 1, *Next*); `calm1`,
+**next the write of `…-wot4-tel2`** (*the owner*, 19/12: `wot3`'s
+maps — written 17/12 evening, read on `87`, `88` and `91` — with the
+row at 5,000 rpm back at the original's cells) **and its captured
+drive with full throttle held in 5th** (`plan.md` Part 1, *Next*);
+after it 020 with the pulls once more on the first captured drive at
+about 20 °C (*After it*); `calm1`,
 no date; **Step 3, repair A — the cleaner soaked in 3's and 4's chambers
 and inlet ports, the upper intake off — with a BG EPR oil flush, in the
 spring** (*the owner*, 10/12 evening), read by a captured drive by the
