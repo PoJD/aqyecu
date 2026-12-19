@@ -469,7 +469,7 @@ of `FuelNow`).
 
 *New 19/12, the owner's question (19/12 evening): a fault made on purpose
 cleared without connecting VCDS.* **Built the same night at his word, as
-the converter's version 4.1** (canfuel's
+part of the converter's version 4.0** (canfuel's
 [`frames.md`](https://github.com/PoJD/canfuel/blob/main/docs/firmware/frames.md),
 *0x6B8*): the ignition on, the engine stopped, a fault in the memory, the
 accelerator to the floor three times within seven seconds — one
@@ -479,7 +479,7 @@ memory empty nothing is sent. The pedal was measured with the engine
 stopped: `33`, four presses to 28–55 % of the travel, and `95`, made for
 it, three to the floor (b5 221, 35 between).
 
-**What is left**: 4.1 flashed, with the TRI of 4.0 on the MFD, and the first
+**What is left**: 4.0 flashed, with its TRI on the MFD, and the first
 clearing by the pedal seen on the car — which needs a fault to clear. The
 same frame sent by the laptop worked (`93`).
 
