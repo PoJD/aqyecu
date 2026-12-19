@@ -100,7 +100,8 @@ the names live in the deck and in the commits' trailers.
 
 ## Outline — about 30 minutes
 
-Times are speaking times; the notes carry them. 35 slides in the talk (19a, 8a and 8b added),
+Times are speaking times; the notes carry them. 36 slides in the talk (6a, 8a, 8b and 19a added; more than 30 minutes is
+fine, the owner skips slides by the time, 19/12/2026),
 the appendix after the closing slide.
 
 ### Opening — 1.5 min
@@ -132,6 +133,13 @@ the appendix after the closing slide.
 ### 2 · Instruments first — 4 min
 6. **Treat the car as a system you cannot SSH into** — the bus, the
    USBtin capture, VCDS, the converter, the display: one diagram.
+6a. **It began with the heater** (*the owner*, 19/12/2026) — the heater
+   replaced in July with the whole dashboard out (14–18/7,
+   `vehicle-history.md`, *Heater replacement, dashboard dismantled*);
+   while it was out he pulled CAN-H, CAN-L, 12 V and earth into a loom
+   of his own, and mended a scorched CAN wire at the cluster; the only
+   aim then, to see the fuel consumption. Two photographs from the
+   album: the dashboard out (16/7) and the scorched wire (18/7).
 7. **Our own instrument, built with the AI** — the converter: a pure C
    core tested against real recordings on a PC, a PIC18 board designed
    in KiCad, a printed box; photos of the board and of it in the vent;
@@ -216,7 +224,12 @@ before the talk); `wot3` is one step of its history.
 21. **The main spark map: where we added, where we took away** (F4).
 22. **The full-throttle line and the knock** (F5, F6).
 23. **Fuel by cylinder — the factory's own correction, turned to 3
-    and 4** (F7, F8).
+    and 4** (F7, F8). The factory's mask `05` gives 1 and 4 its map's
+    factor — up to 130 / 128 (+1.6 %) in the 800 and 1,000 rpm rows, up
+    to 133 elsewhere — and 3 and 2 none (1.0); the image in the ECU gives
+    3 and 4 134 / 128 (+4.7 %) in those two rows, 16 of the map's 48
+    cells, and 1 and 2 none (`ecu/m59img.py`, `fuel34b`). Never "1 and 2
+    at the factory's 1.0": the factory's 1 had a factor.
 24. **The lambda ramp** — measured, against the factory's (F9).
 25. **The throttle model and the misfire gate** (F11, F12).
 26. **The hook: 404 + 376 bytes of our own code** — the program's flow
@@ -329,3 +342,8 @@ before the talk); `wot3` is one step of its history.
   slides 8a and 8b, slide 9 rewritten, a tile on slide 29; the prompt
   card of 11/2026 corrected (the frames' timing named the cylinders
   from 17/12, not 12/11); 35 slides in the talk.
+- 19/12/2026 — the owner: slide 6a, the dashboard out for the heater in
+  July and the loom of CAN, 12 V and earth it gave him, with two album
+  photographs; the Astra card and slide 23 corrected (the factory's
+  factor fed 1 and 4, so 1 was not at 1.0 before); longer than 30
+  minutes is fine; 36 slides in the talk.
