@@ -396,7 +396,13 @@ his phone. Check the platform and for a VCDS install; if unclear, ask once.
   manual specifies*).
   `docs/engine-health/vcds.md`, *What VCDS is still needed for*.
 - **On the laptop**, propose every time: **you run `usbtin_capture.py`**,
-  started before the ignition, to engine off; **you run
+  started before the ignition, to engine off; **once its first minute
+  is in, `tools/framecheck.py CAPTURE --seconds 60` on the file being
+  written, every time** (*the maintainer*, 20/12/2026 night: in case the
+  USBtin's ground lead is ever forgotten) — CLEAN goes unsaid, DAMAGED is
+  told him at once: the USBtin's GND lead to the MFD's connector B, else
+  the laptop off its charger (`plan.md`, *The charger and the USBtin*);
+  **you run
   `tools/minutetable.py CAPTURE [VCDS_OUT] --lang cs`** as a monitor from the
   capture's start — **never plain `livewatch.py`** — and **send him its
   table every minute as it prints it**: transposed, every row, the stop's
@@ -715,6 +721,7 @@ Windows) are the only third-party dependencies (`injscope.py` calls
 
 ```
 python tools/usbtin_capture.py --seconds 60 --out idle_z1.txt
+python tools/framecheck.py idle_z1.txt [--seconds 60]   # the adapter's damage: malformed, r/R/T, a line twice, an identifier not on this bus; CLEAN or DAMAGED (exit 1) -- run after every capture's first minute
 python tools/minutetable.py idle_z1.txt ["C:/.../name 3 YY-MM-DD.CSV"] --lang cs   # the minute table sent to him at the car; the VCDS log of any groups, or none; on an image with 0x6B0 the ECU's own rows too (roughness, misfires, retard by cylinder, lambda, 032), with 0x6B1 003's air, plate and spark, and the intake air (at a stop with the stop's first minute); --intake-goal C: whether the drive between two sets of -tel5 or -tel6 has brought it back to the stop before's start
 python tools/livewatch.py idle_z1.txt   # a line a minute: temperatures; IdleHealth, Misfires and the cylinders' shares at a stop; --maf: 8ah's two minutes, from the bus
 python tools/canlog.py FILE          # per-ID summary; --dump --id 0x480; --states

@@ -702,6 +702,10 @@ by minute; the two minute trials the same evening without the ground
 held 115 and 116 lines twice and 14 and 20 impossible identifiers. The
 adapter flagged a data overrun (frames dropped whole, none damaged) at
 the end of the five minutes: watched on the first drive on the charger.
+**Every capture is checked after its first minute** with
+`tools/framecheck.py` (*the owner*: should the lead ever be forgotten),
+DAMAGED told him at once; it reads every capture of 19/12 clean and
+every trial of 20/12 without the ground damaged.
 The captures: `raw-captures`, `2026-12-20_usbcheck-gnd-tel6_…` (the
 minute); the five minutes not kept.
 
