@@ -79,7 +79,7 @@
   "cyl2860-adv8-swing6-throttle-gate-wot4-tel6": {
     "from": "cyl2860-adv8-swing6-throttle-gate-wot4-tel4",
     "save": 1,
-    "why": "cyl2860's four maps byte for byte, release 1: its four idle bytes chosen over CAN before the start, for one key cycle (SET) or kept in the ECU's retained RAM across key cycles (SAVE, until a RESTORE), its status on 0x6B2 before the start and with the engine running (tools/ecufuel.py; the audit's tel6 brief, the ECU's part, on the owner's word 20/12/2026; a proposal for the car until he names it). With nothing sent and nothing saved every engine speed and load is cyl2860's; a byte in force stands in its cylinder's rows of 800 and 1,000 rpm, as a write of it would. Nothing is judged once the crank has turned, until it has stood still for 2 s with the ignition on; a record the window cannot vouch for falls back to cyl2860's own four.",
+    "why": "cyl2860's four maps byte for byte, release 1: its four idle bytes chosen over CAN before the start, for one key cycle (SET) or kept in the ECU's retained RAM across key cycles (SAVE, until a RESTORE), its status on 0x6B2 before the start and with the engine running (tools/ecufuel.py; the audit's tel6 brief, the ECU's part, on the owner's word 20/12/2026; in the plan in tel5's place on his word the same night). With nothing sent and nothing saved every engine speed and load is cyl2860's; a byte in force stands in its cylinder's rows of 800 and 1,000 rpm, as a write of it would. Nothing is judged once the crank has turned, until it has stood still for 2 s with the ignition on; a record the window cannot vouch for falls back to cyl2860's own four.",
     "maps": {
       "1": [
         [130, 130, 130, 130, 130, 130, 130, 130],

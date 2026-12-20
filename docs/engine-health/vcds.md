@@ -52,7 +52,7 @@ was first recorded counted from the wrong end and corrected on 28/9/2026.
 
 *The owner*, 19/12/2026: what the ECU's own frame or the display carries
 is not asked of VCDS; **20/12: a captured drive needs no VCDS log at
-all** on an image with both frames (`…-tel3`, `…-tel4`, `…-tel5`; the image in
+all** on an image with both frames (`…-tel3`, `…-tel4`, `…-tel5`, `…-tel6`; the image in
 the ECU). **On a captured session** (the USBtin in, the
 converter out) the frames 0x6B0 and 0x6B1 are in the capture from the
 ignition on (`tools/ecuframe.py`; `ecuframe.py --vcds` held 0x6B0 to

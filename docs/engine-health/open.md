@@ -521,25 +521,30 @@ injectors', H23 the ECU's throttle model against the new throttle body.
 on its charger (`plan.md`, *The charger and the USBtin*: the charger
 damaged `97`'s first 70 s and the three trials before it, no capture
 before 20/12 but at the second of a key-off or key-on); **then
-`cyl2860-…-tel5` written** (*the owner*, 20/12: the next step;
-`31da0f44…ca3e`, checked at the desk): the image in the ECU with the
-four idle bytes choosable over CAN before the start (`tools/ecufuel.py`,
-on his word each time) and read back on 0x6B2, with no request
-`cyl2860` itself — **a request tried at once after the write, the
-ignition on and the engine not started, and given back at the next
-off**, then **its drive by the protocol, the pulls and a warm
+`cyl2860-…-tel6` written** (*the owner*, 20/12: the next step; 20/12
+night: `…-tel6` in `…-tel5`'s place, the audit's tel6 brief;
+`8a09da68…ef0af`, checked at the desk): the image in the ECU with the
+four idle bytes choosable over CAN before the start for the key cycle
+or saved in the ECU for every later start (`tools/ecufuel.py`, on his
+word each time) and read back on 0x6B2, with nothing sent and nothing
+saved `cyl2860` itself — **the first key-on IMAGE (the RAM for the
+records clean), a request tried at once after the write, the ignition
+on and the engine not started, and given back at the next off**, then **its drive by the protocol, the pulls and a warm
 stop of 25 minutes at the end with no request** (the second stop on
 `cyl2860`'s bytes), **then three sets over CAN, each requested with the engine
 stopped, then a calm drive until the intake air is back to within 3 °C
 of the start of the stop before** (*the owner*, 20/12, on the audit's
 A014.3), **and a warm stop of its own, over as many sessions as it
-takes**: **A 1=128 3=136 4=134 2=130** (two steps from 1 to 2),
-**F 1=130 3=128 4=130 2=128** (the factory's split at the warm idle:
-does 3's swell come back? *the owner*, 20/12, from the audit's A014.5)
-and **B 1=128 3=138 4=134 2=128** (from 1 to 3), A and B chosen from
+takes**: **A 1=128 3=136 4=134 2=130** (two steps from 1 to 2;
+saved, so the first key-on after a night says whether the ECU keeps
+it), **F 1=130 3=128 4=130 2=128** (the factory's split at the warm
+idle: does 3's swell come back? *the owner*, 20/12, from the audit's
+A014.5; a SET over the saved A, for its key cycle alone)
+and **B 1=128 3=138 4=134 2=128** (from 1 to 3; saved; a RESTORE after
+its stop), A and B chosen from
 `97` — 1 the strongest with no misfire the ECU counted,
 2 the lowest and sinking through the stop, 3 the most weak strokes and
-the ECU's misfires (`plan.md`, *`…-tel5` — why*; `ecu/README.md`, *The
+the ECU's misfires (`plan.md`, *`…-tel6` — why*; `ecu/README.md`, *The
 idle's four bytes chosen over CAN*) — **a capture labelled a set only
 on 0x6B2 settled before its start, the pairs read by name in fixed
 windows on all three stops, and "not shown" the expected verdict for
@@ -553,11 +558,6 @@ owner*, 18/12 night). Between sessions the MFD back in — the converter's 4.0 s
 its TRI with it since 20/12 (put up by mfd15's `tools/odss.py`) —
 its pages photographed after each drive; the fault memory read at each session (on a capture its fault page), **any
 P0301–P0304 said to him at once, the lamp lit or not** (A008.3).
-**`cyl2860-…-tel6` built at the desk** (20/12, the audit's tel6 brief on
-the owner's word: `…-tel5`'s sets, and a SAVE kept in the ECU across key
-cycles; `8a09da68…ef0af`, not written) — **a proposal, not the plan**
-(`../proposals.md` C12; `audit-responses.md`, tel6): the sets above stay
-`…-tel5`'s until he names it.
 
 **Kept for later** (the routine and every test: *The plan, the routine,
 and what is kept for later*, at the end of this file):
@@ -1295,7 +1295,7 @@ stroke's work against the four's mean, warm:
   again by `cylscan.deviation` on half minutes): `86` first stop
   1:30 −10.2 → 3:00 +1.3 %, `91` 2:30 −9.4 → 3:30 +5.0, `94` 10:30
   −4.0 → 11:30 +3.5; `91`'s with no weak stroke of 4 in it — **4 moves
-  by itself with its byte fixed**, so in the `…-tel5` sets it is a
+  by itself with its byte fixed**, so in the `…-tel6` sets it is a
   control only with its own trace beside it, never assumed flat.
 - **The four against their fuel** (17/12, for *the owner's* question how
   to level the cylinders; every stop a cut names, `78` turned by 360°;

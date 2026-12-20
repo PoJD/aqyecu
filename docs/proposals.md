@@ -344,7 +344,7 @@ factor — read on 006 at a session's start and end. Its `--expect`, written
 into `plan.md` Part 2 if he takes it: the air over the model 0.95–1.0 at
 20–35°, every pull high, the idle predicted unmoved.
 
-### C11. The `…-tel5` sets again, in the other order, and once on unchanged bytes
+### C11. The sets of the idle's bytes again, in the other order, and once on unchanged bytes
 
 *New 20/12, from the audit's A013.3.* The sets `plan.md` names read
 the base after a drive with pulls, A, F and B each after a calm drive
@@ -357,22 +357,6 @@ order and the restart move by themselves, beside what the bytes move. Its
 cost: another two hours at the car, no write. Worth asking only once the
 first evening has shown 0x6B2 settled on each set (`ecuframe.py`'s
 report) and the windows held whole.
-
-### C12. `…-tel6` in the ECU in `…-tel5`'s place
-
-*New 20/12, from the audit's tel6 brief* (built at the desk the same
-day on the owner's word; `ecu/README.md`, *The idle's four bytes
-saved*). `cyl2860-…-tel6` does all `…-tel5` does, and **a SAVE keeps
-the four for every later start, with no laptop at the key-on**, and the
-status says which four, whose and the release with the engine running
-too — so a set could run over several days and drives, the laptop
-needed only to change it. Its first write would itself be read on the
-brief's order: the first key-on IMAGE (the kept RAM's window clean), a
-SAVE, a night with nothing sent, a TEMP, a key cycle, a RESTORE, each
-by `ecufuel.py` listening. Cost: a write like any (032 reset), the
-same maps as the image in the car; what is not known is in the
-README's *Not checked*. `plan.md`'s sets stay `…-tel5`'s until the
-owner names this.
 
 ### C13. An ECU-side gesture before a SAVE or RESTORE
 
@@ -513,13 +497,13 @@ ranking.
 
 *New 20/12, from the audit's A012-CAN §5.* Once `…-tel5` is in the ECU
 (`ecu/README.md`, *The idle's four bytes chosen over CAN*; prepared, not
-written), the converter could show 0x6B2's four bytes and whose they
+written; `…-tel6` in its place in the plan since 20/12), the converter could show 0x6B2's four bytes and whose they
 are — the image's own or a request's — on a page with the ignition on,
 so that what the ECU will use is seen at the car without the laptop.
 **Read only**: the converter sends no request, and its pedal gesture
 stays the clearing's alone. Needs E1 (the program memory). **The
 audit's tel6 brief specifies it** for `…-tel6`'s status (built 20/12,
-C12): one sensor `CylConfig`, the four as a four-digit number in 0x607
+in `plan.md` in `…-tel5`'s place the same night): one sensor `CylConfig`, the four as a four-digit number in 0x607
 b5–b6, one MFD row in place of *Uptime* — **deferred on the owner's
 word** (20/12; `docs/engine-health/audit-responses.md`, tel6.10).
 

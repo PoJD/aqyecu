@@ -76,7 +76,7 @@ maintainer decides; a disputed finding keeps both views until he does.
 | tel6.6 | accepted | 20/12/2026 | `ecu/m59tel.py` (`status6`, `request6`, `TEL6_FRAMES`), `ecu/tel_releases.json`, `ecu/cylfuel.py` (`--save`) |
 | tel6.7 | accepted; the real gaps the car's | 20/12/2026 | `ecu/m59tel.py` (`_late`, `HOOK_RUN`); `ecu/README.md` |
 | tel6.8 | accepted | 20/12/2026 | `tools/ecufuel.py`, `tools/ecuframe.py` (`status_of`, `selection`), `ecu/cylfuel.py` (`measure`); their tests; `CLAUDE.md` (the filter, the tool's line) |
-| tel6.9 | accepted in what the desk can give | 20/12/2026 | `ecu/README.md` *The idle's four bytes saved* (*What the desk checked*, *Not checked*) |
+| tel6.9 | accepted in what the desk can give; **`…-tel6` taken into the plan by the owner** | 20/12/2026 | `ecu/README.md` *The idle's four bytes saved* (*What the desk checked*, *Not checked*); `plan.md` Part 1 *Next*, Part 2 *`…-tel6` — why*, *After a change*; `open.md` *Where it stands* |
 | tel6.10 | **open — deferred on the owner's word** | 20/12/2026 | `docs/proposals.md` E10 |
 
 ---
@@ -2138,6 +2138,15 @@ is the brief's — the first write's key-on, a SAVE, a night with nothing
 sent, a TEMP, a key cycle, a RESTORE — each read with `ecufuel.py`
 listening, and the rollback `cyl2860-…-tel4` (`8f975bc1…4f33`), the
 image in the car, written as every image is.
+**The owner's decision** (20/12 night, after this answer): **`…-tel6`
+into the plan in `…-tel5`'s place** — the first key-on IMAGE and a SET
+tried and forgotten before the drive, then A saved (its SAVED at the
+first key-on after a night is the retention's proof), F a SET over the
+saved A for its key cycle alone, B saved, a RESTORE once B's stop is
+held whole: the brief's order inside the sets' own. Applied: `plan.md`
+Part 1 *Next*, Part 2 *`…-tel6` — why*, *After a change* (`tel6`,
+`tel6-A`, `tel6-F`, `tel6-B`); `open.md` *Where it stands*; the
+proposal left `proposals.md` for the plan.
 
 ### tel6.10 — The converter and the MFD15 (§3): **open — deferred on the owner's word**
 

@@ -3440,7 +3440,7 @@ fires the spark by time (*The idle's spark is fired by time*, above).
   byte costs that one field at the idle; `…-wot4-tel3` goes back in
   if anything else is seen.
 
-### The idle's four bytes chosen over CAN — `…-tel5`: built 20/12/2026 at the desk, not written
+### The idle's four bytes chosen over CAN — `…-tel5`: built 20/12/2026 at the desk, not written; `…-tel6` in its place in the plan
 
 *The owner's* word (20/12: the audit looked at and everything taken in,
 **the new flash prepared** — the audit's A012.5 and its design
@@ -3719,7 +3719,7 @@ them as `…-tel4` does at every engine speed and load.
   the ECU does not set up itself. `cyl2860-…-tel4` goes back in the same
   way if anything is seen.
 
-### The idle's four bytes saved — `…-tel6`: built 20/12/2026 at the desk, not written
+### The idle's four bytes saved — `…-tel6`: built 20/12/2026 at the desk, not written; in the plan in `…-tel5`'s place
 
 *The owner's* word (20/12: the ECU's part of the audit's tel6 brief,
 `docs/audit/engine-health/AQY-tel6-CylConfig.md`; the converter's
