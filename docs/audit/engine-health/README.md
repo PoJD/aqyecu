@@ -30,3 +30,4 @@ revision, evidence and any reproduction script. Update the history,
 - [A010](A010-alt2-alt3.md) · 2026-12-17 · alt2 and alt3 before the write, pull coverage and the two stops on 84
 - [A011](A011-image85-plan.md) · 2026-12-17 · Drive 85, cylinder identification, the fuel split, the gate and the spark forecast
 - [A012](A012-AQY.md) · 2026-12-20 · Captures 85–97, the per-cylinder lookup and WOT4 · [CAN proposal](A012-CAN.md) · [Replay](A012-replay.py)
+- [A013](A013-response.md) · 2026-12-20 · A012 response, tel5 lookup and A/B evidence · [Replay](A013-replay.py)

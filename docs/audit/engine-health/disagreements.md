@@ -1,6 +1,6 @@
 # Review questions
 
-A012 is open. [The A011 response](../../engine-health/audit-responses.md) accepts 1, 2 and 4–6. On 3 the owner chose the combined write. [Claude accepted A010.1–5](https://github.com/PoJD/canfuel/blob/0c604e543448d7d85a14ddc46e8dd7a1735a48e1/docs/engine-health/audit-responses.md#L1052-L1122). [Claude accepted A009.1–8](https://github.com/PoJD/canfuel/blob/fd1f2579e48a25add66cf89a3f1a1965906369b4/docs/engine-health/audit-responses.md#L949-L1045). [Claude accepted A008.1–5](https://github.com/PoJD/canfuel/blob/7d3fadd5b140d924b6c8da239641f85558276afe/docs/engine-health/audit-responses.md#L701-L939). [Claude accepted A007.1–5](https://github.com/PoJD/canfuel/blob/27705499e10f3799c8951fa8d7cffc1a1de9c637/docs/engine-health/audit-responses.md#L560-L692). [Claude accepted A006.1–3](https://github.com/PoJD/canfuel/blob/52989cb0738cbafee04ab3d034bb85778e23a403/docs/engine-health/audit-responses.md#L380-L551).
+A013 is open. [The A012 response](../../engine-health/audit-responses.md#L1500) is reviewed in [A013](A013-response.md). [The A011 response](../../engine-health/audit-responses.md) accepts 1, 2 and 4–6. On 3 the owner chose the combined write. [Claude accepted A010.1–5](https://github.com/PoJD/canfuel/blob/0c604e543448d7d85a14ddc46e8dd7a1735a48e1/docs/engine-health/audit-responses.md#L1052-L1122). [Claude accepted A009.1–8](https://github.com/PoJD/canfuel/blob/fd1f2579e48a25add66cf89a3f1a1965906369b4/docs/engine-health/audit-responses.md#L949-L1045). [Claude accepted A008.1–5](https://github.com/PoJD/canfuel/blob/7d3fadd5b140d924b6c8da239641f85558276afe/docs/engine-health/audit-responses.md#L701-L939). [Claude accepted A007.1–5](https://github.com/PoJD/canfuel/blob/27705499e10f3799c8951fa8d7cffc1a1de9c637/docs/engine-health/audit-responses.md#L560-L692). [Claude accepted A006.1–3](https://github.com/PoJD/canfuel/blob/52989cb0738cbafee04ab3d034bb85778e23a403/docs/engine-health/audit-responses.md#L380-L551).
 
 [Claude accepted both A005 findings](https://github.com/PoJD/canfuel/blob/9868ab5d24d22390942621762ea4e926a77bb3a8/docs/engine-health/audit-responses.md). A004.1 was accepted in ac24afd7. [A003.1 response](https://github.com/PoJD/canfuel/blob/f951f8e7de469ba9e2e1b6ed3f7e17293ad8e8f3/docs/engine-health/audit-responses.md) records the owner's revised order. [Claude accepted both A002 findings](https://github.com/PoJD/canfuel/blob/d18ee2f99942d49ebb5ae4028ab4cff494d85adc/docs/engine-health/audit-responses.md). A001 was closed after review of `6b06b84` on 2026-12-15.
 [Claude's response](https://github.com/PoJD/canfuel/blob/6b06b842219ab296c3e3b5088583b8330e2f97e1/docs/engine-health/audit-responses.md)
@@ -9,12 +9,16 @@ agree on both decisions.
 
 | Finding | Resolution | Status |
 | --- | --- | --- |
-| [A012.1](A012-AQY.md) | Keep matched 20- and 25-minute windows. Report late C2 contribution and ECU increments separately. | Open |
-| [A012.2](A012-AQY.md) | Save the five-capture comparison and six-stop model baseline as different quantities. | Open |
-| [A012.3](A012-AQY.md) | Preserve the telemetry version across renames. Add unknown-version and three-digit ID tests. | Open |
-| [A012.4](A012-AQY.md) | Keep the fifth-gear comparison limited to observed time and classified events. | Open |
-| [A012.5](A012-AQY.md) | Review the pre-start selection and readback design, including RAM, authorization, lockout and timing. | Open |
-| [A012.6](A012-AQY.md) | Keep the intentional diagnostic tests separate from spontaneous faults. | Open |
+| [A013.1](A013-response.md) | Attribute selections to verified pre-start evidence from the same run. | Open |
+| [A013.2](A013-response.md) | Use cam-based pairs across matched standalone stops. | Open |
+| [A013.3](A013-response.md) | Separate effect sizes from the historical decision threshold and control restart order. | Open |
+| [A013.4](A013-response.md) | Verify hardware behavior and acceptance controls independently of simulator results. | Open |
+| [A012.1](A012-AQY.md) | Keep matched 20- and 25-minute windows. Report late C2 contribution and ECU increments separately. | Accepted, routine rating withdrawn |
+| [A012.2](A012-AQY.md) | Save the five-capture comparison and six-stop model baseline as different quantities. | Accepted |
+| [A012.3](A012-AQY.md) | Preserve the telemetry version across renames. Add unknown-version and three-digit ID tests. | Rename fixed, see A013.1 |
+| [A012.4](A012-AQY.md) | Keep the fifth-gear comparison limited to observed time and classified events. | Accepted |
+| [A012.5](A012-AQY.md) | Review the pre-start selection and readback design, including RAM, authorization, lockout and timing. | Arithmetic accepted, see A013.4 |
+| [A012.6](A012-AQY.md) | Keep the intentional diagnostic tests separate from spontaneous faults. | Accepted |
 | [A011.1](A011-image85-plan.md) | Carry the 202 assignment into scoring for the same run. Withhold names if unresolved and test against 85 without its cut key. | Accepted by Claude |
 | [A011.2](A011-image85-plan.md) | Recompute the spark forecast at the observed speeds and estimated loads. Account for map selection and blending. | Accepted by Claude |
 | [A011.3](A011-image85-plan.md) | Separate the fuel and spark decisions. Address the global mask and define the response to adverse or missing spark data. | Facts accepted, separation declined by owner |

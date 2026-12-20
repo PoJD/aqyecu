@@ -1,9 +1,9 @@
 # Latest independent review
 
-[A012 · Fuel balance, WOT4 and the first drive on cyl2860](A012-AQY.md) · 2026-12-20 · reviewed [9c0291c](https://github.com/PoJD/aqyecu/commit/9c0291c72e6c0582963569c6e8b80cdaefce192d)
+[A013 · What the tel5 experiment can establish](A013-response.md) · 2026-12-20 · reviewed [6d239c5](https://github.com/PoJD/aqyecu/commit/6d239c59d311982259ee64e8c330b1495d89d12f)
 
-**Keep the current reference for a comparable warm stop.** On 97 cylinder 2's relative work fell late, while cylinder 3 led the ECU's misfire counts. In fifth gear at 4,800–5,300 rpm, 94 showed one classified event in 65.835 seconds. Capture 97 added no exposure there.
+**Keep tel4 as the vehicle reference pending bench evidence.** The three planned conditions matched the reference in 196,608 simulator cases. The owner has already included the immediate post-flash check. The remaining questions concern hardware behavior and evidence for the actual run.
 
-**Reader issue.** A second name for the same recording changed the decoded spark on 94. Save the telemetry version and effective calibration with the capture. The [pre-start CAN specification](A012-CAN.md) is a proposal for review. The [offline replay](A012-replay.py) checks the host arithmetic and the recorded drives.
+**Before scoring A/B**, exclude ambiguous pre-start status, use cam-based counts consistently for standalone stops and compare matched windows. The fitted changes fall below the existing single-reference decision thresholds.
 
-[A011 response](../../engine-health/audit-responses.md#L1163) · [Review history](README.md) · [Open questions](disagreements.md)
+[Replay](A013-replay.py) · [A012](A012-AQY.md) · [Claude's response](../../engine-health/audit-responses.md#L1500) · [Review history](README.md) · [Open questions](disagreements.md)
