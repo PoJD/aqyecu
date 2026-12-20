@@ -9,7 +9,11 @@ figures on the bus*). It knows the instructions that patch uses — from
 19/12/2026 those of the second frame's too (`m59tel.py`, 0x6B1: indexed
 loads, word immediates, `MULUB`, the shifts and jumps its fault page
 needs) — and `LDBZE` of the ECU's own dispatcher the patch is entered
-from, and no more:
+from; from 20/12/2026 the few `cylfuel.py`'s loop adds (a register into
+a register, a byte stored through an index) and, in `Cpu` alone, what the
+ECU's own table lookup is written in, so that the loop can be run at the
+desk on the routine it calls (ecu/README.md, *A factor for each
+cylinder*); and no more:
 
 * `Asm` writes them, each with the text `m96dis.py` gives the same bytes,
   so a test can hold the two together;
@@ -141,6 +145,28 @@ class Asm:
     def dec(self, reg):
         self._emit(f"DEC {reg:02X}", 0x05, reg)
 
+    # ---- the per-cylinder fuel loop's (cylfuel.py): a counter, a word
+    #      register into another, a byte stored through an index
+    def ldbze_imm(self, dst, v):
+        self._emit(f"LDBZE {dst:02X},#{v:02X}", 0xAD, v, dst)
+
+    def ld(self, dst, src):
+        self._emit(f"LD {dst:02X},{src:02X}", 0xA0, src, dst)
+
+    def add(self, dst, src):
+        self._emit(f"ADD {dst:02X},{src:02X}", 0x64, src, dst)
+
+    def stb_idx(self, src, addr, base):
+        """A byte to `addr` + the word register `base`."""
+        self._emit(f"STB {src:02X},{addr:04X}[{base:02X}]", 0xC7, base | 1,
+                   *self._w(addr), src)
+
+    def extern(self, name, addr):
+        """A label outside the code, for a short jump out of it."""
+        if name in self.labels:
+            raise ValueError(f"label {name!r} set twice")
+        self.labels[name] = addr
+
     # ---- jumps
     def _rel8(self, text, op, label, *pre):
         self._emit(text, op, *pre, 0, to=label)
@@ -257,8 +283,11 @@ class Cpu:
             if width == 1:
                 return ("imm", b)
             return ("imm", b | self._fetch() << 8)
-        if aa == 2:
-            raise NotImplementedError("an indirect operand")
+        if aa == 2:                     # indirect; bit 0: step on after
+            a = self.rw(b & 0xFE)
+            if b & 1:
+                self.ww(b & 0xFE, a + width)
+            return a
         reg = b & 0xFE
         if b & 1:
             d = self._fetch() | self._fetch() << 8
@@ -314,18 +343,60 @@ class Cpu:
             self.z = r == 0
             if base not in (0x98, 0x88):
                 (self.wb if w == 1 else self.ww)(dst, r)
-        elif base == 0x64:                                   # ADD, a word
-            v = self._val(self._operand(aa, 2), 2)
+        elif base in (0x64, 0x74, 0x44, 0x54, 0x48):         # ADD, ADDB; three
+            w = 1 if base in (0x74, 0x54) else 2             # operands: ADD,
+            v = self._val(self._operand(aa, w), w)           # ADDB, SUB
+            rd = self.rb if w == 1 else self.rw
+            first = rd(self._fetch()) if base in (0x44, 0x54, 0x48) else None
             dst = self._fetch()
-            r = self.rw(dst) + v
-            self.c = r > 0xFFFF
-            r &= 0xFFFF
+            top = 0xFF if w == 1 else 0xFFFF
+            if base == 0x48:
+                r = first - v
+                self.c = r >= 0                              # no borrow
+            else:
+                r = (rd(dst) if first is None else first) + v
+                self.c = r > top
+            r &= top
             self.z = r == 0
+            (self.wb if w == 1 else self.ww)(dst, r)
+        elif base in (0x6C, 0x8C):                           # MULU, DIVU: a long
+            v = self._val(self._operand(aa, 2), 2)           # at the destination
+            dst = self._fetch()
+            if base == 0x6C:
+                r = self.rw(dst) * v
+            else:
+                if not v:
+                    raise ZeroDivisionError(f"DIVU by 0 at {at:04X}")
+                n = self.rw(dst) | self.rw(dst + 2) << 16
+                r = (n // v) & 0xFFFF | (n % v) << 16        # quotient, remainder
             self.ww(dst, r)
-        elif base == 0x5C:                                   # MULUB, three operands
-            v = self._val(self._operand(aa, 1), 1)
-            src = self._fetch()
-            self.ww(self._fetch(), self.rb(src) * v)         # the flags stay
+            self.ww(dst + 2, r >> 16)
+        elif op in (0x01, 0x03, 0x07):                       # CLR, NEG, INC: a word
+            reg = self._fetch()
+            r = {0x01: 0, 0x03: -self.rw(reg), 0x07: self.rw(reg) + 1}[op]
+            self.c = op == 0x03 and r == 0 or r > 0xFFFF
+            self.z = r & 0xFFFF == 0
+            self.ww(reg, r)
+        elif op == 0x15:                                     # DECB
+            reg = self._fetch()
+            r = self.rb(reg) - 1
+            self.c = r >= 0
+            self.z = r & 0xFF == 0
+            self.wb(reg, r)
+        elif op == 0xE0:                                     # DJNZ: a byte counter
+            reg = self._fetch()
+            d = self._fetch()
+            d -= 256 if d >= 128 else 0
+            self.wb(reg, self.rb(reg) - 1)
+            if self.rb(reg):
+                self.pc = (self.pc + d) & 0xFFFF
+        elif op == 0xF0:                                     # RET
+            self.pc = self._pop()
+        elif base in (0x5C, 0x7C):                           # MULUB; 5C: three
+            v = self._val(self._operand(aa, 1), 1)           # operands
+            src = self._fetch() if base == 0x5C else None
+            dst = self._fetch()
+            self.ww(dst, self.rb(dst if src is None else src) * v)   # the flags stay
         elif op == 0x09:                                     # SHL, a word
             n, reg = self._fetch(), self._fetch()
             if n > 15:
@@ -335,6 +406,15 @@ class Cpu:
             v &= 0xFFFF
             self.z = v == 0
             self.ww(reg, v)
+        elif op == 0x19:                                     # SHLB
+            n, reg = self._fetch(), self._fetch()
+            if n > 15:
+                raise NotImplementedError("a shift by a register")
+            v = self.rb(reg) << n
+            self.c = bool(v & 0x100)
+            v &= 0xFF
+            self.z = v == 0
+            self.wb(reg, v)
         elif op == 0x18:                                     # SHRB
             n, reg = self._fetch(), self._fetch()
             if n > 15:

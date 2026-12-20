@@ -1,0 +1,834 @@
+"""Tests for cylfuel.py on a synthetic image (no VW software in the
+repository).
+
+The image is test_m59img.py's: the fuel factor's map with its real axes
+and two lowest rows, four made-up rows above them, the branch of code the
+patch replaces and erased flash where the three further maps go. It holds
+no lookup routine, so the loop runs here with `cylfuel.table_lookup`
+standing in for it; `cylfuel.py code --image ORIG` runs the ECU's own,
+against the original, at the desk.
+"""
+
+import hashlib
+import io
+import json
+import math
+import os
+import sys
+import tempfile
+import types
+import unittest
+from unittest import mock
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import cylfuel  # noqa: E402
+import m59img  # noqa: E402
+import test_m59img  # noqa: E402
+from m96asm import Cpu  # noqa: E402
+
+BASE = "fuel34b-adv8-swing6-throttle-gate-wot4-tel4"
+CYL = cylfuel.CYL
+
+
+class TheInterpreter(unittest.TestCase):
+    """The instructions the ECU's lookup routine needed of `m96asm.Cpu`."""
+
+    def run_code(self, code, regs):
+        m = bytearray(0x10000)
+        m[0x2000:0x2000 + len(code)] = bytes(code)
+        for a, v in regs.items():
+            m[a] = v
+        cpu = Cpu(m)
+        cpu.run(0x2000, {0x2000 + len(code)})
+        return cpu
+
+    def word(self, cpu, a):
+        return cpu.rw(a)
+
+    def test_mulub_of_two_operands_is_a_word_at_the_destination(self):
+        cpu = self.run_code([0x7C, 0x30, 0x32], {0x30: 200, 0x32: 131, 0x33: 9})
+        self.assertEqual(self.word(cpu, 0x32), 200 * 131)
+
+    def test_shlb_carries_the_last_bit_out(self):
+        cpu = self.run_code([0x19, 0x04, 0x30], {0x30: 0x16})
+        self.assertEqual((cpu.rb(0x30), cpu.c), (0x60, True))
+        cpu = self.run_code([0x19, 0x04, 0x30], {0x30: 0x06})
+        self.assertEqual((cpu.rb(0x30), cpu.c), (0x60, False))
+
+    def test_mulu_and_divu_keep_a_long_at_the_destination(self):
+        # MULU 32,30 ; DIVU 32,36: 0x1234 x 0x0300 / 0x0700
+        cpu = self.run_code([0x6C, 0x30, 0x32, 0x8C, 0x36, 0x32],
+                            {0x30: 0x00, 0x31: 0x03, 0x32: 0x34, 0x33: 0x12,
+                             0x36: 0x00, 0x37: 0x07})
+        n = 0x1234 * 0x0300
+        self.assertEqual(self.word(cpu, 0x32), n // 0x0700)
+        self.assertEqual(self.word(cpu, 0x34), n % 0x0700)
+
+    def test_neg_inc_clr_and_decb(self):
+        cpu = self.run_code([0x03, 0x30, 0x07, 0x32, 0x01, 0x34, 0x15, 0x36],
+                            {0x30: 0x00, 0x31: 0x03, 0x32: 0xFF, 0x33: 0x00,
+                             0x34: 7, 0x35: 7, 0x36: 1})
+        self.assertEqual(self.word(cpu, 0x30), 0x10000 - 0x0300)
+        self.assertEqual(self.word(cpu, 0x32), 0x0100)
+        self.assertEqual(self.word(cpu, 0x34), 0)
+        self.assertEqual((cpu.rb(0x36), cpu.z), (0, True))
+
+    def test_djnz_counts_a_byte_down(self):
+        # INC 32 ; DJNZ 30,-5: three times round
+        cpu = self.run_code([0x07, 0x32, 0xE0, 0x30, 0xFB], {0x30: 3})
+        self.assertEqual((self.word(cpu, 0x32), cpu.rb(0x30)), (3, 0))
+
+    def test_an_indirect_operand_steps_its_pointer_on(self):
+        # LDBZE 34,[30]+ ; LDB 36,[30]
+        cpu = self.run_code([0xAE, 0x31, 0x34, 0xB2, 0x30, 0x36],
+                            {0x30: 0x00, 0x31: 0x40, 0x4000: 0xA4, 0x4001: 6})
+        self.assertEqual(self.word(cpu, 0x34), 0xA4)
+        self.assertEqual(self.word(cpu, 0x30), 0x4001)
+        self.assertEqual(cpu.rb(0x36), 6)
+
+    def test_sub_and_addb_of_three_operands(self):
+        # SUB 34,32,30 ; ADDB 38,36,00
+        cpu = self.run_code([0x48, 0x30, 0x32, 0x34, 0x54, 0x00, 0x36, 0x38],
+                            {0x30: 5, 0x32: 9, 0x33: 1, 0x36: 0})
+        self.assertEqual(self.word(cpu, 0x34), 0x0109 - 5)
+        self.assertEqual((cpu.rb(0x38), cpu.z), (0, True))
+
+    def test_ret_goes_back_to_the_call(self):
+        # LCALL +1 ; (stop) ... RET at the call's target
+        m = bytearray(0x10000)
+        m[0x2000:0x2005] = bytes([0xEF, 0x01, 0x00, 0xFD, 0xF0])
+        cpu = Cpu(m)
+        cpu.run(0x2000, {0x2003})
+        self.assertEqual(cpu.pc, 0x2003)
+
+
+class TheCode(unittest.TestCase):
+    def test_the_assembled_loop_is_the_bytes_m59img_writes(self):
+        self.assertEqual(cylfuel.patch(), m59img.CYL_FUEL_PATCH)
+
+    def test_it_fills_the_branch_of_the_one_lookup_and_nothing_else(self):
+        n = len(m59img.CYL_FUEL_PATCH)
+        self.assertEqual(n, len(m59img.CYL_FUEL_OLD))
+        # the factory's loop begins a byte past the old branch's last jump
+        self.assertLess(m59img.CYL_FUEL_AT + n, 0x1F0B1)
+        self.assertEqual(set(m59img.CYL_FUEL_CODE),
+                         set(range(m59img.CYL_FUEL_AT, m59img.CYL_FUEL_AT + n)))
+
+    def test_the_disassembler_reads_it_back(self):
+        text = [line.split("  ")[-1].strip()
+                for line in cylfuel.listing().splitlines()]
+        self.assertEqual(text, [
+            "LDBZE F8,#03", "LD 1A,F8", "ADD 1A,1A", "ADD 1A,#BE02",
+            "LCALL 03CCC", "STB 1D,048A[F8]", "DEC F8", "JC 1F098",
+            "SJMP 1F0D0"])
+
+    def test_the_addresses_stand_on_even_bytes_behind_the_balance_block(self):
+        self.assertEqual(m59img.CYL_FUEL_PTRS % 2, 0)
+        self.assertGreaterEqual(m59img.CYL_FUEL_PTRS, m59img.BALANCE[1])
+        lo, hi = m59img.CYL_FUEL_FLASH
+        self.assertLessEqual(hi, m59img.SUM_ADDR)
+        at = sorted(m59img.CYL_FUEL_MAPS[c] for c in (3, 4, 2))
+        self.assertEqual(at[0], m59img.CYL_FUEL_PTRS + 8)
+        self.assertEqual([b - a for a, b in zip(at, at[1:])],
+                         [m59img.CYL_FUEL_SIZE] * 2)
+        self.assertEqual(at[-1] + m59img.CYL_FUEL_SIZE, hi)
+        self.assertEqual(m59img.CYL_FUEL_MAPS[1], m59img.FUEL_MAP)
+
+    def test_the_desk_run_gives_each_cylinder_its_own_map(self):
+        out = io.StringIO()
+        self.assertTrue(cylfuel.check_code(out))
+        self.assertIn("each cylinder its own map", out.getvalue())
+
+
+class TheLookup(unittest.TestCase):
+    ROWS = [[128 + (5 * i + 3 * j) % 9 for j in range(8)] for i in range(6)]
+
+    def test_a_cell_is_itself_at_its_own_point(self):
+        for i, rpm in enumerate(cylfuel.RPM):
+            for j, load in enumerate(cylfuel.LOAD):
+                self.assertEqual(cylfuel.at(self.ROWS, rpm, load),
+                                 self.ROWS[i][j], (rpm, load))
+
+    def test_outside_the_axes_it_holds_the_edge(self):
+        self.assertEqual(cylfuel.at(self.ROWS, 0, 0), self.ROWS[0][0])
+        self.assertEqual(cylfuel.at(self.ROWS, 9000, 255), self.ROWS[-1][-1])
+        self.assertEqual(cylfuel.at(self.ROWS, 0, 255), self.ROWS[0][-1])
+
+    def test_the_warm_idle_reads_the_first_cell(self):
+        for rpm in (720, 760, 780, 800, 820):
+            for a6 in (24, 27, 30, 33, 36):
+                self.assertEqual(cylfuel.at(self.ROWS, rpm, a6),
+                                 self.ROWS[0][0], (rpm, a6))
+
+    def test_between_two_points_it_is_the_line_cut_off(self):
+        rows = [[128] * 8 for _ in range(6)]
+        rows[0][1] = 131                    # load 43, 800 rpm
+        # load 39: three of the seven from 128 to 131 -> 129.28
+        self.assertEqual(cylfuel.at(rows, 800, 39), 129)
+        # load 46: three of the seven back down to 128 -> 129.71
+        self.assertEqual(cylfuel.at(rows, 800, 46), 129)
+        # and between the rows: 900 rpm is halfway to the row of 128s
+        self.assertEqual(cylfuel.at(rows, 900, 43), 129)
+
+    def test_it_is_within_a_byte_of_the_plain_line_everywhere(self):
+        def plain(axis, x):
+            if x <= axis[0]:
+                return 0, 0.0
+            if x >= axis[-1]:
+                return len(axis) - 2, 1.0
+            i = max(k for k, p in enumerate(axis) if p <= x)
+            return i, (x - axis[i]) / (axis[i + 1] - axis[i])
+        units = [r // m59img.RPM_PER_UNIT for r in cylfuel.RPM]
+        for x in range(0, 256, 7):
+            for y in range(0, 256, 5):
+                i, u = plain(units, x)
+                j, v = plain(list(cylfuel.LOAD), y)
+                r = self.ROWS
+                want = ((r[i][j] * (1 - v) + r[i][j + 1] * v) * (1 - u)
+                        + (r[i + 1][j] * (1 - v) + r[i + 1][j + 1] * v) * u)
+                got = cylfuel.at(self.ROWS, x * m59img.RPM_PER_UNIT, y)
+                self.assertLess(abs(got - want), 1.0 + 1e-9, (x, y))
+
+    def test_the_factorys_path_gives_even_bytes_alone(self):
+        self.assertEqual([cylfuel.even(v) for v in (128, 129, 130, 133)],
+                         [128, 128, 130, 132])
+
+
+class OnTheImage(unittest.TestCase):
+    def setUp(self):
+        self.orig = test_m59img.synthetic()
+        for target, name, value in (
+                (m59img, "ORIGINAL_SHA256",
+                 hashlib.sha256(self.orig).hexdigest()),):
+            p = mock.patch.object(target, name, value)
+            p.start()
+            self.addCleanup(p.stop)
+        p = mock.patch.dict(m59img.RECIPES)     # a test's recipes leave it
+        p.start()
+        self.addCleanup(p.stop)
+        self.dir = tempfile.TemporaryDirectory()
+        self.addCleanup(self.dir.cleanup)
+        self.store = os.path.join(self.dir.name, "cyl_recipes.json")
+        self.csv = os.path.join(self.dir.name, "cylinder-fuel.csv")
+        for name, value in (("CYL_RECIPES", self.store),):
+            p = mock.patch.object(m59img, name, value)
+            p.start()
+            self.addCleanup(p.stop)
+        p = mock.patch.object(cylfuel, "MODEL_CSV", self.csv)
+        p.start()
+        self.addCleanup(p.stop)
+        self.path = os.path.join(self.dir.name, "original.bin")
+        with open(self.path, "wb") as fh:
+            fh.write(self.orig)
+        self.base = m59img.shaped(self.orig, BASE)[0]
+        self.base_maps = cylfuel.maps_of(self.base)
+        self.factory = cylfuel.factory(self.orig)
+
+    def maps(self, idle=None, share=None, cells=None):
+        return cylfuel.compose(self.base_maps, self.factory, idle, share, cells)
+
+    def run_cli(self, *argv):
+        out, err = io.StringIO(), io.StringIO()
+        with mock.patch("sys.stdout", out), mock.patch("sys.stderr", err):
+            code = cylfuel.main(list(argv))
+        return code, out.getvalue(), err.getvalue()
+
+
+class TheMaps(OnTheImage):
+    def test_the_mask_names_the_cylinders_by_their_place_in_the_firing_order(self):
+        maps = cylfuel.by_mask(0x05, self.factory)
+        even = tuple(tuple(cylfuel.even(v) for v in r) for r in self.factory)
+        ones = tuple((128,) * 8 for _ in range(6))
+        self.assertEqual((maps[1], maps[4]), (even, even))
+        self.assertEqual((maps[3], maps[2]), (ones, ones))
+        maps = cylfuel.by_mask(0x06, self.factory)
+        self.assertEqual((maps[3], maps[4], maps[1], maps[2]),
+                         (even, even, ones, ones))
+
+    def test_the_idle_of_the_images_that_ran(self):
+        for name, want in (
+                (None, (130, 128, 130, 128)), ("original", (130, 128, 130, 128)),
+                ("fuel3", (128, 148, 128, 128)), ("fuel13", (138, 138, 128, 128)),
+                ("fuel34", (128, 138, 138, 128)), ("fuel134", (138, 138, 138, 128)),
+                ("fuel134b", (134, 134, 134, 128)), (BASE, (128, 134, 134, 128))):
+            self.assertEqual(tuple(cylfuel.idle_of(name)[c] for c in CYL), want,
+                             name)
+            if name not in (None, "original"):
+                img = m59img.shaped(self.orig, name)[0]
+                self.assertEqual(
+                    cylfuel.idle_bytes(cylfuel.maps_of(img)),
+                    cylfuel.idle_of(name), name)
+        with self.assertRaisesRegex(ValueError, "no recipe"):
+            cylfuel.idle_of("nothing")
+
+    def test_a_file_without_the_patch_is_read_by_its_mask_and_map(self):
+        self.assertFalse(cylfuel.patched(self.orig))
+        self.assertEqual(cylfuel.maps_of(self.orig),
+                         cylfuel.by_mask(0x05, self.factory))
+
+    def test_after_the_loop_the_four_sum_to_nothing(self):
+        fuel = cylfuel.after_loop({1: 128, 3: 134, 4: 134, 2: 128})
+        self.assertAlmostEqual(sum(fuel.values()), 0.0)
+        self.assertAlmostEqual(fuel[3], 100.0 * (134 / 131 - 1))
+        for v in cylfuel.pairs(fuel):
+            self.assertAlmostEqual(v, 0.0)
+
+    def test_the_idle_alone_leaves_the_rows_above_what_the_base_fed(self):
+        maps = self.maps({1: 130, 3: 136})
+        for c, v in ((1, 130), (3, 136), (4, 134), (2, 128)):
+            self.assertEqual(maps[c][:2], ((v,) * 8,) * 2, c)
+            self.assertEqual(maps[c][2:], self.base_maps[c][2:], c)
+        for c in (3, 4):        # the base's mask: the factory's rows, made even
+            self.assertEqual(maps[c][2:], tuple(
+                tuple(cylfuel.even(v) for v in r) for r in self.factory[2:]))
+        for c in (1, 2):
+            self.assertEqual(set(v for r in maps[c][2:] for v in r), {128})
+
+    def test_share_hands_the_factorys_rows_to_the_cylinders_named(self):
+        maps = self.maps(share={1, 4})
+        even = tuple(tuple(cylfuel.even(v) for v in r) for r in self.factory[2:])
+        self.assertEqual((maps[1][2:], maps[4][2:]), (even, even))
+        for c in (3, 2):
+            self.assertEqual(set(v for r in maps[c][2:] for v in r), {128})
+        self.assertEqual(cylfuel.idle_bytes(maps), cylfuel.idle_of(BASE))
+        none = self.maps(share=set())
+        self.assertEqual({v for c in CYL for r in none[c][2:] for v in r}, {128})
+
+    def test_a_single_cell_is_set_last(self):
+        maps = self.maps({3: 136}, cells={(3, 1000, 60): 131, (2, 3000, 130): 127})
+        self.assertEqual(maps[3][1], (136, 136, 136, 131, 136, 136, 136, 136))
+        self.assertEqual(maps[2][4][7], 127)
+
+    def test_what_is_typed(self):
+        base = {1: 128, 3: 134, 4: 134, 2: 128}
+        self.assertEqual(cylfuel.parse_idle(["1=130", "3=+2", "4=-1"], base),
+                         {1: 130, 3: 136, 4: 133})
+        for bad in (["5=130"], ["1=130", "1=131"], ["1:130"], ["3=+"]):
+            with self.assertRaises(ValueError):
+                cylfuel.parse_idle(bad, base)
+        self.assertEqual(cylfuel.parse_share("1,4"), {1, 4})
+        self.assertEqual(cylfuel.parse_share("none"), set())
+        self.assertIsNone(cylfuel.parse_share(None))
+        self.assertEqual(cylfuel.parse_cells(["3:2000:60=131"]),
+                         {(3, 2000, 60): 131})
+        for bad in ("1;4", "5", ""):
+            with self.assertRaises(ValueError):
+                cylfuel.parse_share(bad)
+        with self.assertRaisesRegex(ValueError, "rows are"):
+            cylfuel.parse_cells(["3:2100:60=131"])
+
+
+class ARecipe(OnTheImage):
+    NAME = "try-tel4"
+
+    def make(self, name=None, base=BASE, **kw):
+        return cylfuel.make(self.orig, name or self.NAME, base,
+                            self.maps({1: 130, 3: 136}), **kw)
+
+    def test_the_built_image_holds_the_loop_the_four_maps_and_their_addresses(self):
+        entry, img = self.make(why="a test")
+        maps = self.maps({1: 130, 3: 136})
+        self.assertTrue(cylfuel.patched(img))
+        self.assertEqual(cylfuel.maps_of(img), maps)
+        self.assertEqual(img[m59img.CYL_MASK], self.orig[m59img.CYL_MASK])
+        for i, c in enumerate(CYL):
+            p = m59img.CYL_FUEL_PTRS + 2 * i
+            at = img[p] | img[p + 1] << 8
+            self.assertEqual(at, m59img.CYL_FUEL_MAPS[c])
+            self.assertEqual(img[at:at + m59img.CYL_FUEL_HEAD],
+                             self.orig[m59img.FUEL_MAP:m59img.FUEL_MAP_DATA])
+        self.assertEqual(entry["from"], BASE)
+        self.assertEqual(entry["why"], "a test")
+
+    def test_the_sums_are_kept_and_nothing_else_of_the_base_moves(self):
+        _, img = self.make()
+        self.assertEqual(m59img.byte_sum(img) & 0xFFFF,
+                         m59img.byte_sum(self.orig) & 0xFFFF)
+        self.assertEqual(m59img.m59_sum(img), m59img.stored_sum(self.orig))
+        self.assertEqual(m59img.nefmoto_prepare(img), img)
+        allowed = (set(range(*m59img.BALANCE)) | {m59img.CYL_MASK}
+                   | set(range(m59img.FUEL_MAP_DATA, m59img.FUEL_MAP_DATA + 48))
+                   | set(range(*m59img.CYL_FUEL_FLASH))
+                   | set(m59img.CYL_FUEL_CODE))
+        moved = {a for a in range(m59img.SIZE) if img[a] != self.base[a]}
+        self.assertLessEqual(moved, allowed)
+        # the factory's loop and the call behind it: the original's bytes
+        end = m59img.CYL_FUEL_AT + len(m59img.CYL_FUEL_PATCH)
+        self.assertEqual(img[end:m59img.CYL_FUEL_END + 3],
+                         self.orig[end:m59img.CYL_FUEL_END + 3])
+        self.assertEqual(img[0x1F087:m59img.CYL_FUEL_AT],
+                         self.orig[0x1F087:m59img.CYL_FUEL_AT])
+
+    def test_the_loop_stores_each_cylinders_byte_in_its_cell(self):
+        _, img = self.make()
+        maps = self.maps({1: 130, 3: 136})
+        self.assertEqual(cylfuel.run_site(img, 20, 30, lookup=cylfuel.table_lookup),
+                         (130, 136, 134, 128))
+        for x in range(0, 256, 17):
+            for y in range(0, 256, 13):
+                want = tuple(cylfuel.at(maps[c], x * m59img.RPM_PER_UNIT, y)
+                             for c in CYL)
+                self.assertEqual(
+                    cylfuel.run_site(img, x, y, lookup=cylfuel.table_lookup),
+                    want, (x, y))
+
+    def test_a_cell_changed_by_hand_fails_verify(self):
+        entry, img = self.make()
+        m59img.RECIPES[self.NAME] = m59img.cylfuel_recipe(entry, m59img.RECIPES)
+        self.assertEqual(m59img.verify(self.orig, img, 0, recipe=self.NAME), [])
+        bad = bytearray(img)
+        a = m59img.CYL_FUEL_MAPS[4] + m59img.CYL_FUEL_HEAD
+        bad[a] += 1                     # and the sums kept, by its neighbour
+        bad[a + 1] -= 1
+        self.assertTrue(m59img.verify(self.orig, bytes(bad), 0, recipe=self.NAME))
+        self.assertLessEqual(
+            set(range(m59img.CYL_FUEL_PTRS, m59img.CYL_FUEL_PTRS + 8)),
+            m59img.shaped_cells(self.NAME))
+
+    def test_what_it_refuses(self):
+        for name, kw, why in (
+                ("try", {}, "ends in -tel4"),
+                ("Try-tel4", {}, "lower-case"),
+                (BASE, {}, "a recipe already"),
+                (self.NAME, {"base": "nothing"}, "no recipe")):
+            with self.assertRaisesRegex(ValueError, why):
+                self.make(name, **kw)
+        for v in (cylfuel.LOWEST - 1, cylfuel.HIGHEST + 1):
+            with self.assertRaisesRegex(ValueError, "needs --beyond"):
+                cylfuel.make(self.orig, self.NAME, BASE, self.maps({3: v}))
+        entry, img = cylfuel.make(self.orig, self.NAME, BASE,
+                                  self.maps({3: cylfuel.HIGHEST + 8}),
+                                  beyond=True)
+        self.assertEqual(cylfuel.idle_bytes(cylfuel.maps_of(img))[3],
+                         cylfuel.HIGHEST + 8)
+        self.assertNotIn(self.NAME, m59img.RECIPES)     # made, not kept
+
+    def test_a_recipe_stands_on_a_recipe_with_the_maps(self):
+        entry, _ = self.make()
+        cylfuel.store(self.NAME, entry)
+        with self.assertRaisesRegex(ValueError, "own maps"):
+            cylfuel.make(self.orig, "again-tel4", self.NAME,
+                         self.maps({1: 130, 3: 136}))
+        first = cylfuel.maps_of(m59img.shaped(self.orig, self.NAME)[0])
+        maps = cylfuel.compose(first, self.factory, {4: 133})
+        _, img = cylfuel.make(self.orig, "again-tel4", self.NAME, maps)
+        self.assertEqual(tuple(cylfuel.idle_bytes(cylfuel.maps_of(img))[c]
+                               for c in CYL), (130, 136, 133, 128))
+        self.assertEqual(cylfuel.idle_of(self.NAME),
+                         {1: 130, 3: 136, 4: 134, 2: 128})
+
+    def test_the_twin_of_the_base_is_a_recipe_too(self):
+        # the code alone: the base's own bytes, a map for each cylinder
+        _, img = cylfuel.make(self.orig, "twin-tel4", BASE, self.base_maps)
+        self.assertTrue(cylfuel.patched(img))
+        self.assertEqual(cylfuel.maps_of(img), self.base_maps)
+
+    def test_without_its_code_or_its_flash_the_image_is_not_built(self):
+        entry, _ = self.make()
+        rec = m59img.cylfuel_recipe(entry, m59img.RECIPES)
+        m59img.RECIPES["bare-tel4"] = dict(
+            rec, code={a: v for a, v in rec["code"].items()
+                       if a not in m59img.CYL_FUEL_CODE})
+        with self.assertRaisesRegex(ValueError, "without its code"):
+            m59img.shaped(self.orig, "bare-tel4")
+        used = bytearray(self.orig)
+        used[m59img.CYL_FUEL_FLASH[0] + 9] = 0
+        with self.assertRaisesRegex(ValueError, "not erased flash"):
+            m59img.cylfuel_bytes(bytes(used), rec["cylfuel"])
+        other = bytearray(self.orig)
+        other[m59img.FUEL_MAP + 2] += 1
+        with self.assertRaisesRegex(ValueError, "other axes"):
+            m59img.cylfuel_bytes(bytes(other), rec["cylfuel"])
+
+
+class TheStore(OnTheImage):
+    def entry(self, base=BASE, idle=None):
+        maps = self.maps(idle or {1: 130, 3: 136})
+        return {"from": base,
+                "maps": {str(c): [list(r) for r in maps[c]] for c in CYL}}
+
+    def write(self, path, data):
+        with open(path, "w", encoding="utf-8") as fh:
+            json.dump(data, fh)
+
+    def test_a_stored_recipe_is_read_back_as_it_was_made(self):
+        entry, img = cylfuel.make(self.orig, "try-tel4", BASE,
+                                  self.maps({1: 130, 3: 136}), why="a test")
+        cylfuel.store("try-tel4", entry)
+        self.assertEqual(m59img.shaped(self.orig, "try-tel4")[0], img)
+        with open(self.store, encoding="utf-8") as fh:
+            text = fh.read()
+        self.assertEqual(json.loads(text), {"try-tel4": entry})
+        self.assertIn("\n        [130, 130, 130, 130, 130, 130, 130, 130],\n",
+                      text)                     # a row of a map on one line
+        fresh = {k: v for k, v in m59img.RECIPES.items() if k != "try-tel4"}
+        self.assertEqual(m59img.load_stored_recipes(
+            fresh, ((self.store, m59img.cylfuel_recipe),)), ["try-tel4"])
+        self.assertEqual(fresh["try-tel4"], m59img.RECIPES["try-tel4"])
+        with self.assertRaisesRegex(ValueError, "a recipe already"):
+            cylfuel.store("try-tel4", entry)
+
+    def test_the_two_stores_are_read_in_the_order_the_recipes_stand(self):
+        spark = os.path.join(self.dir.name, "spark_recipes.json")
+        # the spark file first: its `c` stands on the other file's `b`,
+        # which stands on the spark file's `a`
+        self.write(spark, {"c-tel4": {"from": "b-tel4", "spark": {}},
+                           "a-tel4": {"from": BASE, "spark": {}}})
+        self.write(self.store, {"b-tel4": self.entry("a-tel4")})
+        fresh = dict(m59img.RECIPES)
+        stores = ((spark, m59img.spark_recipe),
+                  (self.store, m59img.cylfuel_recipe))
+        self.assertEqual(m59img.load_stored_recipes(fresh, stores),
+                         ["a-tel4", "b-tel4", "c-tel4"])
+        self.assertEqual(fresh["c-tel4"]["cylfuel"], fresh["b-tel4"]["cylfuel"])
+        self.assertLessEqual(set(m59img.CYL_FUEL_CODE), set(fresh["c-tel4"]["code"]))
+
+    def test_what_the_loader_refuses(self):
+        for data, why in (
+                ({"x-tel4": self.entry("nothing")}, "is no recipe"),
+                ({"x-tel4": self.entry("y-tel4"), "y-tel4": self.entry("x-tel4")},
+                 "stands on itself"),
+                ({BASE: self.entry()}, "the name is taken"),
+                ({"x-tel4": {"from": BASE, "maps": {"1": []}}}, "a map for each"),
+                ({"x-tel4": dict(self.entry(), maps=dict(
+                    self.entry()["maps"], **{"3": [[128] * 8] * 5}))},
+                 "cylinder 3: not 6 rows")):
+            self.write(self.store, data)
+            with self.assertRaisesRegex(ValueError, "cyl_recipes.json: .*" + why):
+                m59img.load_stored_recipes(
+                    dict(m59img.RECIPES), ((self.store, m59img.cylfuel_recipe),))
+
+    def test_the_repositorys_own_recipes_build_on_the_image(self):
+        path = os.path.join(os.path.dirname(os.path.abspath(cylfuel.__file__)),
+                            "cyl_recipes.json")
+        if not os.path.exists(path):
+            self.skipTest("no recipe stored")
+        with open(path, encoding="utf-8") as fh:
+            data = json.load(fh)
+        self.assertEqual(cylfuel.dumps(data), open(path, encoding="utf-8").read())
+        for name, entry in data.items():
+            self.assertTrue(entry.get("why", "").strip(), name)
+            img = m59img.shaped(self.orig, name)[0]
+            self.assertEqual(m59img.verify(self.orig, img, 0, recipe=name), [],
+                             name)
+            maps = cylfuel.maps_of(img)
+            self.assertEqual(
+                cylfuel.run_site(img, 20, 30, lookup=cylfuel.table_lookup),
+                tuple(maps[c][0][0] for c in CYL), name)
+            for c in CYL:
+                for row in maps[c]:
+                    for v in row:
+                        self.assertTrue(cylfuel.LOWEST <= v <= cylfuel.HIGHEST)
+
+
+def made_up_stops(n=100000):
+    """Stops that lie on a line of their own: a level of 2.5 a per cent
+    of fuel (3.5 on cylinder 2), weak strokes falling by 30 % a per cent."""
+    own = {1: 3.0, 3: -9.0, 4: -3.0, 2: 9.0}
+    slope = {1: 2.5, 3: 2.5, 4: 2.5, 2: 3.5}
+    rate0 = {1: 3.0, 3: 12.0, 4: 3.0, 2: 0.5}
+    sets = [(130, 128, 130, 128), (128, 148, 128, 128), (138, 138, 128, 128),
+            (128, 138, 138, 128), (138, 138, 138, 128), (134, 134, 134, 128),
+            (128, 134, 134, 128), (128, 134, 134, 128), (128, 134, 134, 128),
+            (130, 128, 130, 128)]
+    out = []
+    for k, bytes_ in enumerate(sets):
+        idle = dict(zip(CYL, bytes_))
+        fuel = cylfuel.after_loop(idle)
+        work = {c: own[c] + slope[c] * fuel[c] for c in CYL}
+        mean = sum(work.values()) / 4
+        row = {"cap": str(50 + k), "image": f"image{k}", "t0": 1000,
+               "min": 25.0, "oil": 98.0, "n": n}
+        for c in CYL:
+            row[f"f{c}"] = idle[c]
+            row[f"d{c}"] = work[c] - mean
+            row[f"w{c}"] = round(n / 1000 * rate0[c]
+                                 * math.exp(math.log(0.7) * fuel[c]))
+        out.append(row)
+    return out, own, slope
+
+
+class TheFit(unittest.TestCase):
+    def setUp(self):
+        self.stops, self.own, self.slope = made_up_stops()
+        self.model = cylfuel.fit(self.stops)
+        self.base = {1: 128, 3: 134, 4: 134, 2: 128}
+
+    def test_it_finds_the_line_the_stops_lie_on(self):
+        for c in CYL:
+            self.assertAlmostEqual(self.model["slope"][c], self.slope[c], 6)
+            self.assertAlmostEqual(self.model["own"][c], self.own[c], 6)
+            self.assertAlmostEqual(self.model["level_sd"][c], 0.0, 6)
+            self.assertLess(self.model["slope_se"][c], 1e-5)
+            self.assertAlmostEqual(math.exp(-self.model["fall"][c]), 0.7, 2)
+        self.assertEqual(self.model["stops"], len(self.stops))
+        lo, hi = self.model["span"][3]
+        self.assertAlmostEqual(hi, cylfuel.after_loop(
+            {1: 128, 3: 148, 4: 128, 2: 128})[3])
+
+    def test_too_few_stops_are_no_fit(self):
+        with self.assertRaisesRegex(ValueError, "too few"):
+            cylfuel.fit(self.stops[:7])
+        same = [dict(self.stops[0], cap=str(k)) for k in range(9)]
+        with self.assertRaisesRegex(ValueError, "do not tell"):
+            cylfuel.fit(same)
+
+    def test_a_short_stop_weighs_its_share(self):
+        self.assertEqual(cylfuel.weight({"min": 40.0}), 1.0)
+        self.assertEqual(cylfuel.weight({"min": 5.0}), 5.0 / cylfuel.FULL_MIN)
+
+    def test_a_prediction_starts_from_the_images_own_stops(self):
+        # the three stops on the base's bytes, pushed off the line together
+        for s in self.stops:
+            if all(s[f"f{c}"] == self.base[c] for c in CYL):
+                s["d1"] += 2.0
+                s["d2"] -= 2.0
+        new = {1: 130, 3: 136, 4: 134, 2: 128}
+        p = cylfuel.predict(self.model, self.stops, self.base, new)
+        self.assertEqual((p["from"], p["n"]), ("stops", 3))
+        line0 = cylfuel.level_line(self.model, cylfuel.after_loop(self.base))
+        line1 = cylfuel.level_line(self.model, cylfuel.after_loop(new))
+        for c, push in zip(CYL, (2.0, 0.0, 0.0, -2.0)):
+            self.assertAlmostEqual(p["base_level"][c], line0[c] + push, 6)
+            self.assertAlmostEqual(p["level"][c], line1[c] + push, 6)
+        self.assertAlmostEqual(sum(p["level"].values()), 0.0, 6)
+        fb, fn = cylfuel.after_loop(self.base), cylfuel.after_loop(new)
+        for c in CYL:
+            self.assertAlmostEqual(
+                p["rate"][c] / p["base_rate"][c],
+                math.exp(-self.model["fall"][c] * (fn[c] - fb[c])), 6)
+
+    def test_with_no_stops_of_its_own_it_reads_the_line(self):
+        base = {1: 129, 3: 135, 4: 134, 2: 128}
+        p = cylfuel.predict(self.model, self.stops, base, base)
+        self.assertEqual((p["from"], p["n"]), ("line", 0))
+        line = cylfuel.level_line(self.model, cylfuel.after_loop(base))
+        for c in CYL:
+            self.assertAlmostEqual(p["level"][c], line[c], 6)
+
+    def test_the_fuel_that_levels_the_four_does(self):
+        want = cylfuel.level_wish(self.model)
+        self.assertAlmostEqual(sum(want.values()), 0.0, 6)
+        for v in cylfuel.level_line(self.model, want).values():
+            self.assertAlmostEqual(v, 0.0, 6)
+
+    def test_the_sets_offered_keep_the_lowest_byte_and_the_span(self):
+        got = cylfuel.candidates(self.model, self.stops, self.base, 2, 3.0)
+        self.assertIn(self.base, [t[2] for t in got])
+        self.assertEqual([t[0] for t in got], sorted(t[0] for t in got))
+        for rate, worst, new, p in got:
+            self.assertEqual(min(new.values()), 128)
+            fuel = cylfuel.after_loop(new)
+            for c in CYL:
+                lo, hi = self.model["span"][c]
+                self.assertTrue(lo - 0.05 <= fuel[c] <= hi + 0.05)
+                self.assertLessEqual(abs(new[c] - self.base[c]), 2)
+            if new != self.base:
+                self.assertLessEqual(worst, 3.0)
+
+    def test_what_is_odd_is_said(self):
+        say = cylfuel.odd(self.model, self.base, {1: 128, 3: 134, 4: 134, 2: 128})
+        self.assertEqual(say, [])
+        say = " ".join(cylfuel.odd(self.model, self.base,
+                                   {1: 134, 3: 134, 4: 134, 2: 120}))
+        self.assertIn("pairs are not fed alike", say)
+        self.assertIn("cylinder 2", say)
+        self.assertIn("outside what the stops hold", say)
+        say = " ".join(cylfuel.odd(self.model, self.base,
+                                   {1: 130, 3: 136, 4: 136, 2: 130}))
+        self.assertIn("the four's mean moves +1.5 %", say)
+        self.assertNotIn("pairs", say)
+
+
+class TheTable(OnTheImage):
+    def test_it_is_written_and_read_back(self):
+        stops, _, _ = made_up_stops()
+        cylfuel.save_stops(list(reversed(stops)))
+        back = cylfuel.load_stops()
+        self.assertEqual([r["cap"] for r in back], [s["cap"] for s in stops])
+        for a, b in zip(back, stops):
+            for c in CYL:
+                self.assertEqual(a[f"f{c}"], b[f"f{c}"])
+                self.assertEqual(a[f"w{c}"], b[f"w{c}"])
+                self.assertAlmostEqual(a[f"d{c}"], b[f"d{c}"], 2)
+        with open(self.csv, encoding="utf-8") as fh:
+            self.assertEqual(fh.readline().strip(), ",".join(cylfuel.FIELDS))
+
+    def fake_cylscan(self, oil=97.0, named=True, seconds=1500.0):
+        run = types.SimpleNamespace(T=[0.0, 100.0, 100.0 + seconds], named=named)
+        return types.SimpleNamespace(
+            WARM_OIL_C=85.0,
+            read=lambda path: {"oil": oil},
+            idle_runs=lambda data: [run],
+            _at=lambda pairs, t, default=None: pairs,
+            deviation=lambda r: {1: -1.0, 3: -2.0, 4: 2.0, 2: 1.0},
+            weak=lambda r: ({1: 40, 3: 50, 4: 10, 2: 8},
+                            {1: 9000, 3: 9001, 4: 9002, 2: 9003}))
+
+    def test_a_captures_warm_stop_becomes_a_row(self):
+        with mock.patch.dict(sys.modules, {"cylscan": self.fake_cylscan()}):
+            rows = cylfuel.measure("/x/97_some_z1.txt", BASE)
+        self.assertEqual(len(rows), 1)
+        r = rows[0]
+        self.assertEqual((r["cap"], r["image"], r["t0"], r["n"]),
+                         ("97", BASE, 100, 9000))
+        self.assertAlmostEqual(r["min"], 25.0)
+        self.assertEqual(tuple(r[f"f{c}"] for c in CYL), (128, 134, 134, 128))
+        self.assertEqual(tuple(r[f"w{c}"] for c in CYL), (40, 50, 10, 8))
+        self.assertEqual(r["d3"], -2.0)
+
+    def test_a_cold_short_or_unnamed_stop_is_left_out(self):
+        for kw in ({"oil": 70.0}, {"named": False}, {"seconds": 200.0}):
+            with mock.patch.dict(sys.modules,
+                                 {"cylscan": self.fake_cylscan(**kw)}):
+                self.assertEqual(cylfuel.measure("/x/97_some_z1.txt", None), [],
+                                 kw)
+        with mock.patch.dict(sys.modules, {"cylscan": self.fake_cylscan()}):
+            with self.assertRaisesRegex(ValueError, "starts with its number"):
+                cylfuel.measure("/x/some.txt", None)
+
+    def test_the_stops_command_replaces_a_captures_rows(self):
+        with mock.patch.dict(sys.modules, {"cylscan": self.fake_cylscan()}):
+            code, out, _ = self.run_cli("stops", "/x/97_some_z1.txt",
+                                        "--recipe", "original")
+            self.assertEqual(code, 0)
+            self.assertIn("not written", out)
+            self.assertFalse(os.path.exists(self.csv))
+            for _ in range(2):
+                code, out, _ = self.run_cli(
+                    "stops", "/x/97_some_z1.txt", "--recipe", "original",
+                    "--label", "advance8", "--write")
+                self.assertEqual(code, 0)
+        rows = cylfuel.load_stops()
+        self.assertEqual([(r["cap"], r["image"], r["f1"]) for r in rows],
+                         [("97", "advance8", 130)])
+        code, _, err = self.run_cli("stops", "/x/97_some_z1.txt",
+                                    "--recipe", "nothing")
+        self.assertEqual(code, 1)
+        self.assertIn("no recipe", err)
+
+
+class TheRepositorysTable(unittest.TestCase):
+    """docs/engine-health/cylinder-fuel.csv as it stands."""
+
+    def setUp(self):
+        self.stops = cylfuel.load_stops()
+        if not self.stops:
+            self.skipTest("no table")
+
+    def test_every_rows_bytes_are_its_images(self):
+        for s in self.stops:
+            name = s["image"]
+            if name in m59img.RECIPES or name == "original":
+                self.assertEqual({c: s[f"f{c}"] for c in CYL},
+                                 cylfuel.idle_of(name), (s["cap"], name))
+            self.assertGreaterEqual(s["min"], cylfuel.MIN_STOP_S / 60.0 - 0.05)
+            self.assertGreaterEqual(s["oil"], 85.0)
+            self.assertAlmostEqual(sum(s[f"d{c}"] for c in CYL), 0.0, delta=0.03)
+            for c in CYL:
+                self.assertLess(s[f"w{c}"], s["n"])
+
+    def test_it_is_as_the_tool_writes_it(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "t.csv")
+            cylfuel.save_stops(self.stops, path)
+            with open(path, encoding="utf-8") as a, \
+                    open(cylfuel.MODEL_CSV, encoding="utf-8") as b:
+                self.assertEqual(a.read(), b.read())
+
+    def test_more_fuel_lifts_a_cylinder_and_spares_it_weak_strokes(self):
+        model = cylfuel.fit(self.stops)
+        for c in CYL:
+            self.assertGreater(model["slope"][c], 2 * model["slope_se"][c], c)
+            self.assertGreater(model["fall"][c], 2 * model["fall_se"][c], c)
+
+
+class TheCommand(OnTheImage):
+    NAME = "try-tel4"
+
+    def setUp(self):
+        super().setUp()
+        cylfuel.save_stops(made_up_stops()[0])
+
+    def test_show_reads_a_file_and_a_recipe(self):
+        code, out, _ = self.run_cli("show", self.path)
+        self.assertEqual(code, 0)
+        self.assertIn("mask 05 and one map", out)
+        self.assertRegex(out, r"byte \(128 = 1.0\)\s+130\s+128\s+130\s+128")
+        code, out, _ = self.run_cli("show", self.path, "--recipe", BASE, "--maps")
+        self.assertIn("mask 06 and one map", out)
+        self.assertRegex(out, r"after the lambda loop\s+-2.3 %\s+\+2.3 %")
+        self.assertIn("1/4 +0.0 %, 2/3 +0.0 %", out)
+        self.assertIn("cylinder 2:", out)
+        code, _, err = self.run_cli("show", self.path, "--recipe", "nothing")
+        self.assertEqual((code, "no recipe" in err), (1, True))
+
+    def test_recipe_prints_and_keeps_nothing_until_told(self):
+        argv = ("recipe", self.NAME, self.path, "--from", BASE,
+                "--idle", "1=130", "3=+2")
+        code, out, _ = self.run_cli(*argv)
+        self.assertEqual(code, 0)
+        self.assertIn("32 cells apart", out)
+        self.assertRegex(out, r"byte\s+128>130\s+134>136\s+134>134\s+128>128")
+        self.assertIn("(verify: OK)", out)
+        self.assertIn("not stored", out)
+        self.assertFalse(os.path.exists(self.store))
+        code, _, err = self.run_cli(*argv, "--write")
+        self.assertEqual((code, "--write needs --why" in err), (1, True))
+        code, out, _ = self.run_cli(*argv, "--write", "--why", "a test")
+        self.assertEqual(code, 0)
+        self.assertIn("stored in cyl_recipes.json", out)
+        self.assertIn(self.NAME, m59img.RECIPES)
+        code, out, _ = self.run_cli("show", self.path, "--recipe", self.NAME)
+        self.assertIn("a map for each cylinder", out)
+        self.assertRegex(out, r"byte \(128 = 1.0\)\s+130\s+136\s+134\s+128")
+        code, out, _ = self.run_cli("predict", "--from", BASE,
+                                    "--recipe", self.NAME)
+        self.assertEqual(code, 0)
+        self.assertRegex(out, r"byte\s+128>130\s+134>136")
+
+    def test_recipe_refuses_what_changes_nothing_or_is_out_of_bounds(self):
+        for extra, why in ((), "nothing given"), (("--idle", "3=150"), "--beyond"):
+            code, _, err = self.run_cli("recipe", self.NAME, self.path,
+                                        "--from", BASE, *extra)
+            self.assertEqual(code, 1, extra)
+            self.assertIn(why, err)
+        code, out, _ = self.run_cli("recipe", self.NAME, self.path, "--from",
+                                    BASE, "--idle", "3=150", "--beyond")
+        self.assertEqual(code, 0)
+        self.assertIn("outside what the stops hold", out)
+
+    def test_code_prints_the_loop_and_runs_it(self):
+        code, out, _ = self.run_cli("code")
+        self.assertEqual(code, 0)
+        self.assertIn("LCALL 03CCC", out)
+        code, _, err = self.run_cli("code", "--recipe", BASE)
+        self.assertEqual((code, "--recipe needs --image" in err), (1, True))
+        code, _, err = self.run_cli("code", "--image", self.path)
+        self.assertEqual(code, 1)       # the synthetic image holds no routine
+        self.assertIn("did not run at the desk", err)
+
+    def test_model_predict_and_suggest_read_the_table(self):
+        code, out, _ = self.run_cli("model")
+        self.assertEqual(code, 0)
+        self.assertIn("the fit on 10 warm stops", out)
+        code, out, _ = self.run_cli("predict", "--from", BASE,
+                                    "--idle", "1=+2", "3=136")
+        self.assertEqual(code, 0)
+        self.assertIn("read from the 3 stops", out)
+        self.assertRegex(out, r"fuel after the loop, %\s+-2.3>-1.5\s+\+2.3>\+3.0")
+        code, out, _ = self.run_cli("predict", "--idle", "1=+2")
+        self.assertEqual(code, 0)           # from the newest stop's bytes
+        self.assertIn("read from the 2 stops on image9's four bytes", out)
+        self.assertRegex(out, r"byte\s+130>132\s+128>128")
+        code, _, err = self.run_cli("predict", "--from", BASE)
+        self.assertEqual((code, "give --recipe NAME or --idle" in err), (1, True))
+        code, out, _ = self.run_cli("suggest", "--from", BASE, "--steps", "1",
+                                    "--level", "9")
+        self.assertEqual(code, 0)
+        self.assertIn("128/134/134/128", out)
+        self.assertIn("< " + BASE, out)
+
+
+if __name__ == "__main__":
+    unittest.main()

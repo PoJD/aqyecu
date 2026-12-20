@@ -61,11 +61,24 @@ def synthetic():
     curve = bytes([155, 4, 40, 27, 86, 79, 117, 95, 82, 78])
     for o in m59img.IDLE_CURVES:
         img[o:o + 10] = curve
-    # the per-cylinder fuel factor: its mask and its map's two lowest rows
+    # the per-cylinder fuel factor: its mask, its map's axes and two
+    # lowest rows (the four rows above them made up, odd bytes among
+    # them), the branch of code a map for each cylinder replaces, and
+    # erased flash where the other three maps go
     img[m59img.CYL_MASK] = 0x05
-    img[m59img.FUEL_MAP_DATA:m59img.FUEL_MAP_DATA + 16] = bytes(
+    head = (axis_points(164, [r // m59img.RPM_PER_UNIT
+                              for r in m59img.CYL_FUEL_RPM])
+            + axis_points(166, list(m59img.CYL_FUEL_LOAD)))
+    assert m59img.FUEL_MAP + len(head) == m59img.FUEL_MAP_DATA
+    img[m59img.FUEL_MAP:m59img.FUEL_MAP_DATA] = head
+    img[m59img.FUEL_MAP_DATA:m59img.FUEL_MAP_DATA + 48] = bytes(
         [130, 129, 128, 128, 128, 128, 128, 128,
-         130, 130, 130, 129, 129, 129, 128, 128])
+         130, 130, 130, 129, 129, 129, 128, 128]
+        + [129 + (3 * i + j) % 5 for i in range(4) for j in range(8)])
+    for a, (old, _) in m59img.CYL_FUEL_CODE.items():
+        img[a] = old
+    lo, hi = m59img.CYL_FUEL_FLASH
+    img[lo:hi] = b"\xff" * (hi - lo)
     # the lambda controller's gain maps: the first rows of their data
     img[m59img.LAMBDA_RAMP_DATA:m59img.LAMBDA_RAMP_DATA + 8] = bytes(
         [11, 11, 18, 18, 18, 18, 18, 18])

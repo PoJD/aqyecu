@@ -19,13 +19,14 @@ SHA-256; every image is checked against it before use.
 | file | what |
 | --- | --- |
 | `m59img.py` | reads an image: ident, checksums, every table, one table, a comparison; builds Stage Z and the shaped images and verifies them |
+| `cylfuel.py` | the fuel factor, a map for each cylinder: shows each cylinder's factor, holds the 27 bytes of code that give each its own map and runs them at the desk, fits what the warm stops have answered and reads a set of bytes ahead on it, and makes a recipe from bytes named by cylinder (*A factor for each cylinder*, below); `cyl_recipes.json` holds what it stored |
 | `sparkmap.py` | the main spark map alone: shows it by engine speed and load, the spark along the full-throttle line, and makes a recipe from cells named that way (*The main spark map*, below); `spark_recipes.json`, when a recipe has been stored, holds what it made |
 | `flash_m59.py` | drives NefMoto's `ecuflash.exe` on the laptop: `check`, `read`, `probe`, `write`, each guarded and logged |
 | `m96dis.py` | a small MCS-96 disassembler: a listing of any range of an image, or every instruction that names an address (`--xref`); reads only |
 | `lambdasim.py` | the front lambda controller's update as the listing reads, against a pure delay: what a step of the bias is worth; holds no ECU code and reads no image |
 | `m59tel.py` | the ECU's own frame, 0x6B0: its layout (the one description every reader works from), the source of the 404 bytes that make the ECU send it, and their desk checks; holds no ECU code |
-| `m96asm.py` | what `m59tel.py` is written with: an assembler for the 22 MCS-96 instruction forms it uses, and an interpreter of them for the desk checks |
-| `test_m59img.py`, `test_sparkmap.py`, `test_flash_m59.py`, `test_m96dis.py`, `test_lambdasim.py`, `test_m59tel.py` | the tests, on a synthetic image, a fake `ecuflash`, hand-built instruction bytes, the controller's model and the frame's code run at the desk (CI runs them) |
+| `m96asm.py` | what `m59tel.py` and `cylfuel.py`'s loop are written with: an assembler for the MCS-96 instruction forms they use, and an interpreter of them — and of what the ECU's own map lookup is written in — for the desk checks |
+| `test_m59img.py`, `test_sparkmap.py`, `test_cylfuel.py`, `test_flash_m59.py`, `test_m96dis.py`, `test_lambdasim.py`, `test_m59tel.py` | the tests, on a synthetic image, a fake `ecuflash`, hand-built instruction bytes, the controller's model and the frame's code run at the desk (CI runs them) |
 
 ## The tables — read off the image, no definition behind them
 
@@ -116,7 +117,9 @@ out of the image by their own structure (`m59img.py tables`). What a table
   ends. The factor comes from the map **`0x092CC`** (rpm axis 800 /
   1,000 / 1,480 / 2,000 / 3,000 / 4,000, eight load columns 36–130 on
   axis type 166, data at `0x092DE`; 128 = 1.0: 130 / 129 at 800 rpm,
-  up to 133 at 1,480–2,000) times a coolant curve `0x092C0`, all 128.
+  up to 133 at 1,480–2,000) times a coolant curve `0x092C0`, all 128
+  — **the product's half doubled, so an even byte alone reaches a
+  cylinder** (*A factor for each cylinder*, below).
   At `0xEA6C` (and `0xE97E`, `0xEBBE`) each cylinder's value is
   multiplied by its factor unless it is `0x80`. **The map is held
   beyond its last row and column** — 132 (3.1 %) at 4,000 rpm and
@@ -124,8 +127,10 @@ out of the image by their own structure (`m59img.py tables`). What a table
   runs there (the audit's A011.3; `docs/engine-health/plan.md` at 27bb6c3, *The
   spark at the top*, *Cylinder 1 at full load*). **It runs only** with
   bit 6 of register `0x7B` set and bit 2 of `0x88` clear (`0x1F08A`);
-  what they are is *not known*, so whether it runs at the warm idle is
-  not known either. `fuel3` (`m59img.py`, `--recipe fuel3`) is the
+  what they are is *not known*. **It runs at the warm idle** — `fuel3`
+  took cylinder 3 from about −11 % of a stroke's work to +12.5 % (`76`;
+  `docs/engine-health/cylinder-fuel.csv`); whether at full throttle is
+  not known. `fuel3` (`m59img.py`, `--recipe fuel3`) is the
   mask `02` and the 800 and 1,000 rpm rows at 148
   (`docs/engine-health/plan.md` at 27bb6c3, *`fuel3`*).
 - **The processor** is of the Intel MCS-96 (80C196) family: the
@@ -259,7 +264,8 @@ out there: `steep` and the `idle860-…` pair, the `fuel…` family and its
 `…-wot3-tel2`, `…-wot4-tel2`, `…-wot3-tel3` and `…-wot4-tel3`, the five
 that change **code** — *The ECU's own figures on the bus*, *The build*,
 *The fix*, *A second frame, 0x6B1*; **and every one
-`sparkmap.py` has stored in `spark_recipes.json`**, read at import; the
+`sparkmap.py` has stored in `spark_recipes.json` or `cylfuel.py` in
+`cyl_recipes.json`**, read at import; the
 `--recipe` choices of `m59img.py shaped` and `flash_m59.py write` list
 them), and nothing else is built:
 
@@ -1193,35 +1199,264 @@ spark map at that load is later.**
   neutral `0x80` a step at a time at `0x0F204`–`0x0F25F`: the
   driveline's shuffle damped, *reasoned*).
 
-### A factor for each cylinder — fits the loop's own bytes; a design, not built
+### A factor for each cylinder — `cylfuel.py`: built 20/12/2026 at the desk; not written to the car
 
-*Read 17/12 for the owner's question — how to level the four at the
-idle without 3's swells or 2's dropouts.* The factor's loop
-(`0x1F0B1`–`0x1F0CF`, *The tables*, above) gives every masked cylinder
-**one value** — the map's — and every other one `0x80`: two levels.
-After the lambda loop that is one free number, and the four want
-three (`docs/engine-health/plan.md` Part 2 at 27bb6c3, *`fuel34b`*).
+**Asked by the owner** (20/12/2026): the factory's mask and its one map
+dropped for a correction of each cylinder's own, with what the values
+would be and a tool that moves each correction simply and says what to
+expect. *Read first 17/12, for his question how to level the four at
+the idle without 3's swells or 2's dropouts*: the mask gives every
+masked cylinder **one value** — the map's — and every other one `0x80`:
+two levels. After the lambda loop that is one free number, and the four
+want three (`docs/engine-health/plan.md` Part 2 at 27bb6c3, *`fuel34b`*).
 
-- **The loop is 31 bytes** and the 28 from `0x1F0B4` can hold another
-  one of the same length that reads a weight for each cylinder:
-  `LDB FC,F1` / `SUBB F0,FC,#80` / `MULUB F0,table[F8]` / `ADDB
-  F1,#80` / `STB F1,048A[F8]` / `DEC F8` / `JC` / `LDB F1,FC` — 27
-  bytes: each cylinder gets 128 + (map − 128) × weight / 256, the
-  weights four bytes of erased flash (the balance block's last four
-  are free unless a change takes the whole block). A first form was
-  assembled and read back through `m96dis.py` at the desk (17/12);
-  it overwrote `F1`, the map's value, inside the loop — the form
-  above keeps it in `FC` and puts it back.
-- **Not built, and not on the car**: it is a change to the ECU's
-  **code** — the first designed; the first built and written is the
-  frame of *The ECU's own figures on the bus* (18/12 night, `89`: its
-  code ran before the start alone) — and nothing here has run. Before it is built: that
-  `FC`/`FD` and `F0`/`F1` are free where the loop uses them (the
-  original leaves the map's value in `F1` and the mask in `FC`), that
-  `0x048A`+i is read nowhere expecting exactly `0x80` for "no factor"
-  beyond `0xEA6C`'s test (a weight of 0 gives `0x80`), and the
-  weights' range. A code patch that is wrong can stop the engine
-  running; the flash itself is rewritten over the same cable.
+**What the factory's code does, instruction by instruction**
+(`0x1F087`–`0x1F0CF`, read again 20/12 with `m96dis.py`):
+
+- **The gate** (`0x1F08A`): bit 2 of register `88` set, or bit 6 of `7B`
+  clear, and the factor is off — `F1` = `0x80` and on to the loop. What
+  the two bits are is *not known*; the path runs at the warm idle
+  (*The tables*).
+- **The one lookup** (`0x1F095`–`0x1F0B0`, the other branch): the
+  coolant's curve `0x092C0` through the curve routine (`0x03C47`), the
+  map `0x092CC` through the map routine (`0x03CC9`), `MULUB` of the two,
+  the high byte doubled and held at 255. **So the factor is twice the
+  half of the map's byte** — the curve is 128 throughout — and **an odd
+  byte in the map was never given**: steps of 1.56 %. (`fuel3`'s 148 and
+  `fuel34b`'s 134 are even; the factory map's 129, 131 and 133 reach the
+  cylinders as 128, 130 and 132.)
+- **The loop** (`0x1F0B1`–`0x1F0CF`): the mask, and `F1` or `0x80` into
+  `0x048A`+i for i = 3 … 0.
+- **The readers** of the four bytes: `0x0E97E`, `0x0EA6C`, `0x0EBBE` and
+  `0x02CFB`, each `LDB F7,048A[F8]` / `CMPB F7,#80` / `JE` past / `CLRB
+  F6` / `MULU F4,F6` / `SHLL F4,#1`, held at `0xFFFF` — **the quantity
+  times the byte / 128, whatever the byte**: an odd one works, 0.78 % a
+  step, and so would one under 128. The only other writer is the start's
+  (`0x0CA63`: all four `0x80`). (`m96dis.py --xref 048A` also lists
+  `0x20A60`, `0x20ABC` and `0x20AC3`: `048A[FE]` with `FE` a base into the
+  calibration, another cell.)
+
+**The design, and why this one** (a decision; nothing of it is the
+ECU's maker's):
+
+- **A map for each cylinder, in the factory map's own form** — six
+  engine speeds by eight loads on the same two axes — looked up by the
+  ECU's own map routine. A cylinder can then keep any part of what the
+  factory map gave, the idle can be set alone, and no arithmetic of
+  ours runs in the engine: the loop below only calls and stores.
+- **Set aside**: 17/12's weight for each cylinder (128 + (map − 128) ×
+  weight / 256 in the loop's own bytes) — it scales the rows above the
+  idle with the idle, cannot go under 1.0 and keeps the old path's even
+  bytes; four plain constants — they would apply at full throttle,
+  where `wot4`'s spark was fitted on this fuel; one map of engine speed
+  by cylinder — the load axis lost.
+
+**The code** — 27 bytes in the branch of the one lookup, `0x1F095`–
+`0x1F0AF`; `m59img.CYL_FUEL_PATCH`, written by `cylfuel.build()` and
+read back by `m96dis.py` (`python cylfuel.py code`):
+
+```
+1F095  AD 03 F8           LDBZE F8,#03          ; the last in the firing order first
+1F098  A0 F8 1A           LD 1A,F8
+1F09B  64 1A 1A           ADD 1A,1A
+1F09E  65 02 BE 1A        ADD 1A,#BE02          ; where this cylinder's map's address stands
+1F0A2  EF 27 4C           LCALL 03CCC           ; the ECU's map lookup: 1D = the map's value
+1F0A5  C7 F9 8A 04 1D     STB 1D,048A[F8]
+1F0AA  05 F8              DEC F8
+1F0AC  DB EA              JC 1F098
+1F0AE  20 20              SJMP 1F0D0            ; past the factory's loop
+```
+
+- **What stays the original's**: the gate, the branch that sets `F1` to
+  `0x80` and the factory's loop, which that branch still runs — with the
+  factor off all four are `0x80` as before; every reader; the byte at
+  `0x1F0B0`, the old branch's last, now reached by nothing.
+- **The lookup is entered at `0x03CCC`**, past its first instruction
+  (`ADD 1A,2A`, the slot's place in the table of addresses at `0x855A`):
+  `1A` is given the address of a word that holds the map's — the same
+  thing the routine's own first instruction makes. Register `2A` is
+  reloaded all over the code and is not relied on.
+- **Registers**: `F8` as the factory's loop uses it; `1A`–`1F` and
+  `E0`–`EF` are the lookup's own, as in the branch replaced. The old
+  branch also left the factor in `F0`/`F1` and the shifted mask in `FC`;
+  the new one writes none of the three — `0x022D4`, called next, loads
+  `F0` as a word before it reads it, `0x04EBF` after it touches none,
+  and `FC` is loaded afresh at `0x1F0DF`.
+- **The cost**: four map lookups a pass where there were a curve's and
+  a map's — 380 to 470 instructions through the site for 160 to 180,
+  twelve multiplications and twelve divisions for three and three
+  between the maps' cells (counted by the desk run). By the family's instruction times a
+  few tenths of a millisecond a pass of the background loop; *not
+  measured*.
+
+**Where the maps are** (`m59img.py`, `CYL_FUEL_*`): the four addresses
+at `0x0BE02` (an even byte, as every word the code reads), in the
+firing order; **cylinder 1's map in the factory map's place,
+`0x092CC`**, cylinders 3, 4 and 2 at `0x0BE0A`, `0x0BE4C` and `0x0BE8E`
+— 206 bytes of erased flash behind the balance block, inside the sums
+it balances. Each map carries the factory map's two axes, copied from
+the original. **The mask goes back to the original's `05`** and is read
+by nothing while the factor runs; the coolant's curve is no longer
+looked up. Nothing else in the image reads the map, the curve or the
+mask (their slots at `0x85E4`/`0x85E6` and `008C[24]` are named at this
+site alone).
+
+**The recipes** are data, like the spark map's: `cyl_recipes.json`
+holds for each its `from`, its `why` and the four whole maps;
+`m59img.py` reads both stores at import, a recipe after the one it
+stands on whichever file that is in, so a spark recipe may stand on
+one of these and the other way about. Such a recipe is its `from` less
+the mask's and the factory map's cells, with the patch beside whatever
+code its `from` has. `shaped` refuses the maps without the code, flash
+that is not erased and a map at `0x092CC` with other axes; `verify
+--recipe` allows the four maps and their addresses and nothing more.
+
+```
+python cylfuel.py show original.bin [--recipe NAME] [--maps]   # each cylinder's byte, factor and fuel after the lambda loop
+python cylfuel.py code [--image original.bin] [--recipe NAME]  # the loop as instructions and its desk run
+python cylfuel.py model                                        # the fit of the warm stops so far
+python cylfuel.py predict [--from BASE] --idle 1=130 3=+2      # what the stops expect of a set of bytes
+python cylfuel.py suggest [--from BASE] [--steps N] [--level PCT]
+python cylfuel.py recipe NEW original.bin --from BASE --idle 1=130 3=+2 [--share 1,4] [--set 3:2000:60=131]
+python cylfuel.py recipe NEW original.bin --from BASE --idle ... --why "..." --write
+python cylfuel.py stops ../test/fixtures/NN_name_z1.txt --recipe NAME --write   # a new capture's warm stops into the fit
+```
+
+`--idle C=V` sets cylinder C's byte on the rows at 800 and 1,000 rpm,
+every column — the warm idle stands under the map's first column and
+reads the first cell, and those two rows are what every fuel image so
+far set; V is a byte (128 = 1.0) or `+N` / `−N` steps from BASE's.
+**The rows from 1,480 rpm stay what BASE feeds** unless `--share` names
+the cylinders that take the factory map's rows there (as its path
+delivered them, even; the others 128) — `fuel34b` gives them to 3 and
+4, the factory to 1 and 4; `--set` names single cells. A cell under
+124 or over 140 needs `--beyond` (128 to 138 have run at the idle, 148
+once; under 128 nothing). `recipe` prints the four maps, the idle
+before and after the lambda loop, what the stops expect and what looks
+odd, and the image's SHA-256 once `m59img.verify()` has passed it;
+`--write` with `--why` stores it. **A stored recipe is a proposal until
+the owner names it.** A name keeps its `from`'s `-tel…` ending — the
+readers know an image's frames by it.
+
+**Checked at the desk** (`python cylfuel.py code --image original.bin
+--recipe NAME`; the ECU's own lookup routine run by `m96asm.Cpu`,
+which learnt its instructions for this; `test_cylfuel.py` runs the
+same loop on the synthetic image with the lookup stood in for):
+
+- **the tool's own reckoning of the lookup** (`cylfuel.ecu_lookup`:
+  the row between its columns first, then between the two rows, in
+  256ths, every division cut off) **is the routine's at all 65,536
+  pairs of engine speed and load**, and with it the factory's code
+  through the mask;
+- **the factory's mask and map written as four maps give the factory
+  code's four bytes** at 56,024 of the 65,536 and a byte apart at the
+  rest — between two cells the old path made the result even, a map is
+  made even cell by cell. At the maps' own points nothing differs, nor
+  anywhere at the idle (to 1,000 rpm under the first column, where
+  both rows hold one byte);
+- **`cyl2860-…`'s four bytes are its four maps'** at all 65,536, and
+  with the factor off all four are `0x80` with the patch as without;
+- the loop writes the four cells and nothing else; the built image
+  passes `verify` — the whole image's sum and the `0xBF00` word kept;
+  against the image in the car it differs in the mask, cylinder 1's
+  map, the 206 bytes behind the balance block, the 27 of code and the
+  balance.
+
+**Not checked, and not known**: **nothing here has run in the car.**
+The desk run is this project's reading of each instruction, not the
+processor (`m96asm.py`); the time a pass takes is counted, not
+measured; the two bits of the gate are not named, so whether the
+factor runs at full throttle is as unknown as before — the rows the
+maps hold there are the ones the image in the car feeds, so nothing
+moves there either way. A code patch that is wrong can stop the engine
+running; the flash itself is rewritten over the same cable, and the
+image now in the car goes back the same way.
+
+**What the car has answered so far — the fit** (`cylfuel.py model`;
+`docs/engine-health/cylinder-fuel.csv`, 31 warm standing stops of four
+minutes and more on `55`–`94`, each cylinder's level and weak strokes
+by `tools/cylscan.py`, the bytes the image fed; a stop weighs by its
+length up to twenty minutes):
+
+| | 1 | 3 | 4 | 2 |
+| --- | --- | --- | --- | --- |
+| level, points a % of fuel after the lambda loop | +2.4 ± 0.4 | +2.0 ± 0.3 | +3.0 ± 0.5 | +2.6 ± 0.4 |
+| its own level with the four fed alike, % | +4.3 | −8.4 | −2.3 | +6.4 |
+| a stop off the line, points | ± 2.6 | ± 3.1 | ± 3.2 | ± 3.7 |
+| weak strokes a % of fuel | −28 % | −30 % | −37 % | −34 % |
+| a stop off that line | ×÷ 1.6 | ×÷ 1.5 | ×÷ 1.9 | ×÷ 2.2 |
+| the fuel the stops hold, % | −3.8 … +3.8 | −0.8 … +11.3 | −3.8 … +3.8 | −5.5 … −0.8 |
+| the fuel at which the line has the four level, % | −2.0 | +4.0 | +0.6 | −2.6 |
+
+- **The level is a straight line of the fuel** (per cent of a stroke's
+  work over the four's mean, against the cylinder's fuel over the
+  four's mean — what the lambda loop leaves of the four factors), a
+  slope a cylinder; the weak strokes fall by about a third for each
+  per cent of the cylinder's own fuel.
+- **A step of a byte is 0.78 % of fuel: about two points of level —
+  less than one stop stands off the line** (± 3). Two stops on one
+  image differ by more than a step moves them (`85`: cylinder 2 at
+  −12.3 and −0.0 %; `86`: cylinder 4 at +0.2 and +4.5 %).
+- **Each slope stands on a few stops**: without 15/12's five images
+  (`76`–`80`, the only ones that starved 4 or fed 3 alone) cylinder
+  4's slope is not found at all. The idle's spark differs between the
+  stops (the original's on `55`–`66` and `76`–`80`, eight steps
+  earlier on `72` and from `81`); by group the stops stand within
+  2.3 points of the one line, so no term for it was fitted.
+- **A prediction starts from the stops of the image it changes**, where
+  there are enough (their weights' sum 2 or more), and moves them by
+  the slopes: the fit's own levels are not asked to be right, only how
+  far a per cent moves a cylinder.
+
+**The values proposed — `cyl2860-adv8-swing6-throttle-gate-wot4-tel4`**
+(stored 20/12/2026, SHA-256 `8f975bc1…4f33` on the real original;
+**a proposal, not in the plan, not written**): the image in the car
+with **two steps more on cylinders 1 and 3** at the idle — 130 / 136 /
+134 / 128 on 1 / 3 / 4 / 2 for `fuel34b`'s 128 / 134 / 134 / 128 (the
+name's digits: the steps over 128 in the firing order); the rows from
+1,480 rpm as `fuel34b` feeds them.
+
+| at the warm idle | 1 | 3 | 4 | 2 |
+| --- | --- | --- | --- | --- |
+| fuel after the loop, `fuel34b` → proposed, % | −2.3 → −1.5 | +2.3 → +3.0 | +2.3 → +1.5 | −2.3 → −3.0 |
+| level, six stops on `fuel34b` → expected, % | −1.1 → +1.0 | −2.2 → −0.5 | +2.2 → +0.2 | +1.1 → −0.6 |
+| weak strokes a thousand, the same | 4.5 → 3.5 | 5.2 → 4.0 | 1.2 → 1.7 | 0.9 → 1.2 |
+
+- **Why these**: on `fuel34b` cylinders 1 and 3 are the low ones and
+  the ones with the weak strokes, and the ones the ECU counts misfires
+  on (`91`: 4 / 4 / 1 / 0 on 1 / 3 / 4 / 2; `94`: 13 / 11 / 1 / 1); 4
+  and 2 can give. The old path could not do it: it has one value for
+  every cylinder it feeds, this takes three (1, 3 and 4 each its own
+  over 2), and its step was two of these.
+  **The pairs 1/4 and 2/3 stay fed alike**, as on `fuel34b`
+  (`docs/engine-health/open.md` S1, *The four against their fuel*), and
+  no cylinder leaves the fuel it has been run at.
+- **What to expect, plainly**: weak strokes over the four about 12 %
+  fewer (2.95 → 2.6 a thousand) and no level over 1 % — **both inside
+  what two drives on one image differ by**. One drive will not show
+  it; what the change buys is the half step, each cylinder moved alone
+  and the rows above the idle left as they are. Cylinder 2 goes to
+  −3.0 %: at −3.4 % (`fuel134b`, the pairs not alike) it had 3 weak
+  strokes a thousand for 0.9 now, more than the line's 1.2.
+- **The others the fit likes as well** (`cylfuel.py suggest`): 129 /
+  135 / 134 / 128, one step on each (weak strokes −7 %); 131 / 137 /
+  134 / 128, three (−15 %, cylinder 2 at −3.4 %); 129 / 136 / 133 / 128,
+  the flattest (every level within 1 %, −11 %). The fit cannot tell
+  them apart. **The code alone, with `fuel34b`'s own bytes** (`recipe
+  NEW original.bin --from BASE --idle 1=+0`), is the image that would
+  show the patch and nothing else.
+- **The four's mean rises 0.8 %** on those two rows: nothing with the
+  lambda loop closed (it takes it out, and 032's idle cell learns it),
+  that much fuel where the loop is open and the rows are read.
+
+**What would show it working, after a write** — the owner's step, not
+taken: the engine starts and idles; `tools/cylscan.py` on a warm stop
+of twenty minutes and more reads the four within a few points of the
+row above (**a patch that fed nothing would read as the four fed
+alike: cylinder 3 near −8 %, 2 near +6 %**, the original's signature);
+`tools/ecuframe.py`'s misfires by cylinder and 032 beside it; then
+`cylfuel.py stops CAPTURE --recipe NAME --write`, and the fit has a
+stop on the new bytes.
 
 ## Knock control — read 17/12/2026
 

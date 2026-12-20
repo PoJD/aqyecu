@@ -934,6 +934,122 @@ RECIPES["fuel34b-adv8-swing6-throttle-gate-wot4-tel4"] = dict(
     RECIPES["fuel34b-adv8-swing6-throttle-gate-wot4"], code=TELEMETRY4_CODE)
 
 
+# A fuel factor for each cylinder (the owner, 20/12/2026: the mask and the
+# one map dropped for a correction of each cylinder's own; README, *A
+# factor for each cylinder*; ecu/cylfuel.py builds, reads and predicts
+# it). The factory's code looks one map up and gives its value to the
+# cylinders of the mask at 0x06D8C and 1.0 to the rest. `CYL_FUEL_PATCH`
+# stands in the branch that did that lookup (27 bytes at 0x1F095, the
+# branch taken while the factor runs; the branch that sets all four to
+# 1.0, and the loop it ends in, stay the original's): it calls the ECU's
+# own map lookup four times, past its slot arithmetic (0x03CCC), each
+# time on the map whose address stands in `CYL_FUEL_PTRS` for that
+# cylinder, and stores the byte in the cylinder's cell, 0x048A + i (i
+# the place in the firing order, as the mask's bits were).
+#
+# The four maps are the factory map's form -- its two axes copied from the
+# original, six engine speeds by eight loads, 128 = 1.0 -- so that a
+# cylinder may keep any of what the factory map gave it. Cylinder 1's
+# stands in the factory map's own place, 0x092CC; 3's, 4's and 2's and
+# the four addresses in the erased flash behind the balance block
+# (0x0BE02-0x0BECF; the addresses on an even byte, as every word the
+# ECU's code reads). The mask is read by nothing while the factor runs
+# and goes back to the original's 05; the coolant's curve (0x092C0, all
+# 128) is no longer looked up.
+#
+# **A byte of a map is the factor itself**: the factory's path doubled
+# half the product of the map and the coolant's curve, so it could give
+# even bytes alone (steps of 1.56 %); a cell here is given as it stands
+# (0.78 %).
+CYL_ORDER = (1, 3, 4, 2)               # the firing order: the ECU's index 0-3
+FUEL_MAP = 0x092CC
+CYL_FUEL_RPM = (800, 1000, 1480, 2000, 3000, 4000)
+CYL_FUEL_LOAD = (36, 43, 50, 60, 70, 90, 110, 130)
+CYL_FUEL_HEAD = FUEL_MAP_DATA - FUEL_MAP    # the two axes: 18 bytes
+CYL_FUEL_SIZE = CYL_FUEL_HEAD + 48
+CYL_FUEL_PTRS = 0x0BE02
+CYL_FUEL_MAPS = {1: FUEL_MAP, 3: 0x0BE0A, 4: 0x0BE4C, 2: 0x0BE8E}
+CYL_FUEL_FLASH = (CYL_FUEL_PTRS, 0x0BE8E + CYL_FUEL_SIZE)   # erased in the original
+CYL_FUEL_CELLS = 0x048A                # RAM: the four factors, firing order
+CYL_FUEL_LOOKUP = 0x3CCC               # the map lookup, past `ADD 1A,2A`
+CYL_FUEL_AT = 0x1F095
+CYL_FUEL_END = 0x1F0D0                 # where the factory's loop ends
+#: what the patch replaces: the lookup of the coolant's curve and of the
+#: map, their product doubled and held at 255 (the guard `shaped` reads)
+CYL_FUEL_OLD = bytes.fromhex(
+    "A18A001AEFAB4BB01DF0A18C001AEF234C7C1DF074F1F1D303B1FF")
+CYL_FUEL_PATCH = bytes.fromhex(
+    "AD03F8A0F81A641A1A6502BE1AEF274CC7F98A041D05F8DBEA2020")
+CYL_FUEL_CODE = {CYL_FUEL_AT + i: (old, new) for i, (old, new)
+                 in enumerate(zip(CYL_FUEL_OLD, CYL_FUEL_PATCH))}
+# Recipes with it are kept as data, like the spark map's, in
+# cyl_recipes.json beside this file (ecu/cylfuel.py writes them):
+#
+#     {"NAME": {"from": "a recipe above or a stored one",
+#               "maps": {"1": [[8 bytes] x 6], "3": ..., "4": ..., "2": ...},
+#               "why": "..."}}
+#
+# -- each cylinder's whole map, a row an engine speed. Such a recipe
+# holds every cell of its `from` but the mask's and the factory map's,
+# the patch beside whatever code its `from` has, and the four maps.
+CYL_RECIPES = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                           "cyl_recipes.json")
+
+
+def cylfuel_recipe(entry, recipes):
+    """RECIPES' form of one entry of cyl_recipes.json."""
+    base = entry.get("from")
+    if base not in recipes:
+        raise ValueError(f"its `from`, {base!r}, is no recipe")
+    maps = entry.get("maps")
+    if not isinstance(maps, dict) or sorted(maps) != ["1", "2", "3", "4"]:
+        raise ValueError("`maps` is not a map for each of the cylinders "
+                         "1, 2, 3 and 4")
+    out = {}
+    for c in CYL_ORDER:
+        rows = maps[str(c)]
+        if (not isinstance(rows, list) or len(rows) != len(CYL_FUEL_RPM)
+                or any(not isinstance(r, list) or len(r) != len(CYL_FUEL_LOAD)
+                       or not all(isinstance(v, int) and 0 <= v <= 255
+                                  for v in r) for r in rows)):
+            raise ValueError(f"cylinder {c}: not {len(CYL_FUEL_RPM)} rows of "
+                             f"{len(CYL_FUEL_LOAD)} bytes")
+        out[c] = tuple(tuple(r) for r in rows)
+    gone = set(range(FUEL_MAP_DATA, FUEL_MAP_DATA + 48)) | {CYL_MASK}
+    cells = {a: v for a, v in recipes[base].get("cells", {}).items()
+             if a not in gone}
+    return dict(recipes[base], cells=cells, cylfuel=out,
+                code={**recipes[base].get("code", {}), **CYL_FUEL_CODE})
+
+
+def cylfuel_bytes(orig, maps):
+    """{address: byte} of the four maps and their addresses, the axes
+    taken from the original's map; refuses an image whose map at
+    `FUEL_MAP` has other axes or whose flash for them is not erased."""
+    try:
+        r, c, start, _ = table(orig, FUEL_MAP)
+    except ValueError as e:
+        raise ValueError(f"no fuel factor map at 0x{FUEL_MAP:05X}: {e}") from None
+    if ((r[0], c[0], start) != (164, 166, FUEL_MAP_DATA)
+            or tuple(p * RPM_PER_UNIT for p in r[2]) != CYL_FUEL_RPM
+            or tuple(c[2]) != CYL_FUEL_LOAD):
+        raise ValueError(f"the table at 0x{FUEL_MAP:05X} is not the fuel "
+                         "factor's map (other axes)")
+    lo, hi = CYL_FUEL_FLASH
+    if any(b != 0xFF for b in orig[lo:hi]):
+        raise ValueError(f"0x{lo:05X}-0x{hi - 1:05X} is not erased flash")
+    head = bytes(orig[FUEL_MAP:FUEL_MAP_DATA])
+    out = {}
+    for i, cyl in enumerate(CYL_ORDER):
+        at = CYL_FUEL_MAPS[cyl]
+        out[CYL_FUEL_PTRS + 2 * i] = at & 0xFF
+        out[CYL_FUEL_PTRS + 2 * i + 1] = at >> 8
+        data = [v for row in maps[cyl] for v in row]
+        for k, b in enumerate(head + bytes(data)):
+            out[at + k] = b
+    return out
+
+
 # Recipes for the main spark map kept as data (the owner, 19/12/2026: the
 # map will be changed again, and no change should need the map found and
 # decoded anew). ecu/sparkmap.py makes them from cells named by engine
@@ -1007,7 +1123,43 @@ def load_spark_recipes(path=SPARK_RECIPES, recipes=RECIPES):
     return names
 
 
-load_spark_recipes()
+def load_stored_recipes(recipes=RECIPES, stores=None):
+    """Adds the recipes of both stores -- spark_recipes.json and
+    cyl_recipes.json -- to `recipes`, each after the one it stands on,
+    whichever file that is in; returns their names in that order."""
+    if stores is None:
+        stores = ((SPARK_RECIPES, spark_recipe), (CYL_RECIPES, cylfuel_recipe))
+    waiting = []
+    for path, make in stores:
+        if os.path.exists(path):
+            with open(path, encoding="utf-8") as fh:
+                waiting += [(path, name, entry, make)
+                            for name, entry in json.load(fh).items()]
+    names = []
+    while waiting:
+        left = []
+        for path, name, entry, make in waiting:
+            if entry.get("from") not in recipes and any(
+                    entry.get("from") == other[1] for other in waiting):
+                left.append((path, name, entry, make))
+                continue
+            try:
+                if name in recipes:
+                    raise ValueError("the name is taken")
+                recipes[name] = make(entry, recipes)
+            except ValueError as e:
+                raise ValueError(
+                    f"{os.path.basename(path)}: {name!r}: {e}") from None
+            names.append(name)
+        if len(left) == len(waiting):
+            raise ValueError(
+                f"{os.path.basename(left[0][0])}: {left[0][1]!r}: its "
+                f"`from`, {left[0][2].get('from')!r}, stands on itself")
+        waiting = left
+    return names
+
+
+load_stored_recipes()
 
 
 def shaped(orig, name):
@@ -1063,6 +1215,13 @@ def shaped(orig, name):
                 raise ValueError(f"0x{o:05X} is not the throttle model")
             for i, row in enumerate(remap_rows(c[2], rows, rec["remap"])):
                 img[data + i * n:data + (i + 1) * n] = bytes(row)
+    if rec.get("cylfuel"):
+        if img[CYL_MASK] != orig[CYL_MASK] or any(
+                img[a] != new for a, (_, new) in CYL_FUEL_CODE.items()):
+            raise ValueError("a factor for each cylinder without its code, "
+                             "or with the mask moved")
+        for a, b in cylfuel_bytes(orig, rec["cylfuel"]).items():
+            img[a] = b
     changes = [(a, orig[a], img[a]) for a in range(len(img))
                if img[a] != orig[a] and not BALANCE[0] <= a < BALANCE[1]]
     _balance(img, sum(new - old for _, old, new in changes))
@@ -1085,6 +1244,10 @@ def shaped_cells(name):
         n = THROTTLE_SIZE
         for data in THROTTLE_MODELS.values():
             allowed.update(range(data, data + n * n))
+    if rec.get("cylfuel"):
+        allowed.update(range(CYL_FUEL_PTRS, CYL_FUEL_PTRS + 8))
+        for at in CYL_FUEL_MAPS.values():
+            allowed.update(range(at, at + CYL_FUEL_SIZE))
     return allowed
 
 
@@ -1317,7 +1480,9 @@ def main(argv=None):
         if code:
             at = [c[0] for c in changes if c[0] in code]
             print(f"and {len(at)} bytes of code, 0x{min(at):05X} to "
-                  f"0x{max(at):05X} (m59tel.py prints them as instructions)")
+                  f"0x{max(at):05X} (m59tel.py prints them as instructions"
+                  + ("; cylfuel.py code the fuel loop's"
+                     if RECIPES[a.recipe].get("cylfuel") else "") + ")")
         for o, *_ in IGN_TABLES:
             print_table(img, o, show_deg=True)
         for o in IDLE_CURVES:

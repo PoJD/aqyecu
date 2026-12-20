@@ -88,9 +88,14 @@ down. **The audit (A011.3) advised the fuel split and the gate first
 and the corner apart; the owner keeps it in this image** — with it
 cylinder 1 loses its factor at full load too (about 3 % of its fuel
 there, if the factor runs there), so 1 is read by name on 020. **A
-factor for each cylinder**, which trades nothing, fits the loop's own
-bytes but is a change to the ECU's code (`ecu/README.md`, *A factor for
-each cylinder*) and stays behind it.
+factor for each cylinder**, which trades nothing, **is built at the desk
+since 20/12/2026 and not written**: a map for each cylinder, looked up
+by the ECU's own routine from 27 bytes of new code, each byte the
+factor itself — half the mask's step (`ecu/README.md`, *A factor for
+each cylinder*; `ecu/cylfuel.py`, which also reads a set of bytes ahead
+on the warm stops so far). The image proposed with it feeds 1 and 3 two
+steps more at the idle and leaves the rows above it as `fuel34b` has
+them; a proposal (`docs/proposals.md` C2), not a step.
 
 **020's fields are cylinders 1, 3, 4, 2** — the code keeps them in
 firing order, **taken as it stands** (*the owner*, 17/12 night: trusted

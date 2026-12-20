@@ -310,13 +310,34 @@ estimate**, read off its odds (*The review of 10/12*).
 
 ### C2. A factor for each cylinder
 
-*Read 17/12, a design, not built* (`ecu/README.md`, *A factor for each
-cylinder*): the per-cylinder fuel factor's loop gives every masked
-cylinder one value, and the four want three; 27 bytes in its place read a
-weight for each. On `88` 3 stands at −3.6 % and 2 at +2.9 % on the one
-value there is. It is the same kind of change as the ECU's frame (`…-tel2`, a code
-change that runs with the engine since 19/12, `90`, `91`), so it would
-be a recipe on top of it (*reasoned*).
+*Built at the desk 20/12/2026 at the owner's word; not written to the
+car* (`ecu/README.md`, *A factor for each cylinder*; `ecu/cylfuel.py`).
+The factory's mask and one map give every cylinder they feed one value;
+27 bytes in the branch of that lookup now call the ECU's own map lookup
+once for each cylinder, each on a map of its own, and a byte of a map is
+the factor itself — half the old path's step. **What is left is the
+owner's**: naming an image and writing it.
+
+- **The image proposed**: `cyl2860-adv8-swing6-throttle-gate-wot4-tel4`
+  (stored in `ecu/cyl_recipes.json`) — the image in the car with two
+  steps more on cylinders 1 and 3 at the idle, 130 / 136 / 134 / 128 on
+  1 / 3 / 4 / 2; the rows from 1,480 rpm as they are. On the 31 warm
+  stops so far (`cylfuel.py model`, `predict`) it is expected to leave
+  no cylinder over 1 % from the mean (2.2 % now) and about 12 % fewer
+  weak strokes — **both inside what two drives on one image differ by**
+  (*measured*, the fit; *reasoned*, the reading ahead). One drive will
+  not show it.
+- **What it costs**: a write (the code of the fuel path changed for the
+  first time — checked at the desk on the ECU's own lookup routine at
+  every engine speed and load, never run in the car) and a warm stop of
+  twenty minutes and more for `tools/cylscan.py`; the image in the car
+  goes back by the same cable.
+- **What it would settle**: whether the four can be held within a point
+  or two of each other with 1 and 3 fed for their weak strokes — the
+  one thing the mask could not try. It mends nothing in cylinder 3
+  (`open.md` S1); any further set of bytes is one command
+  (`cylfuel.py recipe`), and each stop measured afterwards
+  (`cylfuel.py stops`) sharpens the fit.
 
 ### C3. S12 traced in the code
 

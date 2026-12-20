@@ -73,7 +73,22 @@ ecu/              the engine ECU (M5.9.2): Stage Z's image tools; no image
                   --why ".." --write`, which stores the recipe in
                   `ecu/spark_recipes.json` for `m59img.py` and
                   `flash_m59.py --recipe`, no code written;
-                  `ecu/README.md`, *The main spark map*
+                  `ecu/README.md`, *The main spark map*. **The fuel
+                  factor is a map for each cylinder with
+                  `ecu/cylfuel.py`** (*the maintainer*, 20/12: the mask
+                  and the one map dropped for a correction of each
+                  cylinder's own, with a tool that moves each and says
+                  what to expect) — `show`, `code` (the 27 bytes that
+                  give each cylinder its map, run at the desk; `--image
+                  ORIG` on the ECU's own lookup), `model` / `predict` /
+                  `suggest` on the warm stops in
+                  `docs/engine-health/cylinder-fuel.csv`, `stops
+                  CAPTURE --recipe NAME --write` for each new capture's,
+                  and `recipe NEW ORIG --from BASE --idle C=BYTE ...
+                  --why ".." --write` into `ecu/cyl_recipes.json`;
+                  **built at the desk, not written to the car until he
+                  names an image**; `ecu/README.md`, *A factor for each
+                  cylinder*
 tools/            Python, standard library unless noted below
 test/fixtures/    recordings from the car; README.md documents every one
 docs/engine-health/  the car's own engine
@@ -499,6 +514,12 @@ his phone. Check the platform and for a VCDS install; if unclear, ask once.
   `cylshare.py render` for `cylinders-share.svg`. The old captures are
   not read again:
   `docs/engine-health/cylinders-share.csv` keeps their rows.
+- **Then the fuel factor's table** (with `ecu/cylfuel.py`, 20/12/2026;
+  by hand — `aftercapture.py` does not run it): `python ecu/cylfuel.py
+  stops CAPTURE --recipe NAME --write` on a capture with a warm standing
+  stop of four minutes and more, NAME the recipe in the ECU — its rows
+  in `docs/engine-health/cylinder-fuel.csv`, which `cylfuel.py model`,
+  `predict` and `suggest` read. The old captures are not read again.
 - **Then, every time, the capture against every capture since 24/9**
   (*the maintainer*, 29/11): its line in `tools/changecheck.py`'s
   `LOGS`, `changecheck.py add` (with `--event-en` / `--event-cs` when
