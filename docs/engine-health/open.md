@@ -5826,8 +5826,9 @@ slightly; put back the same day (`refuted.md` D9).
   log; `plan.md`, *The tools off VCDS's logs*). **The engine's fault
   memory goes either way** (*the owner*, 20/12): with the USBtin in,
   read off 0x6B1 and cleared over CAN on his word; without it — a
-  write alone, the MFD in — by VCDS. **VCDS alone is for 098 and the
-  other units' memories.**
+  write alone, the MFD in — by VCDS. **VCDS alone is for the other
+  units' memories; no 098 after a write** (*the owner*, 20/12;
+  `vcds.md`).
 - **With VCDS connected**: the fault memory read and saved after every
   session, cleared by the owner by hand, never after a plain drive; **a
   code in the memory before a logged drive pauses it** until cleared or

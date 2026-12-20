@@ -370,10 +370,14 @@ his phone. Check the platform and for a VCDS install; if unclear, ask once.
   `ecuclear.py` listening before a write) and cleared over CAN
   (`ecuclear.py --confirm`, on his word each time, below); **without
   it** — a write alone, the MFD in — by VCDS as before, read and
-  cleared. **VCDS's alone**: 098, the other units' memories (the
+  cleared. **VCDS's alone**: the other units' memories (the
   cluster's and the gateway's "no communication" after a write), and
-  any image without 0x6B1. `docs/engine-health/vcds.md`, *What VCDS is
-  still needed for*.
+  any image without 0x6B1. **No 098 after a write** (*the maintainer*,
+  20/12/2026: no effect was ever seen of it, nothing shows a write needs
+  it, and it kept the VCDS cable going in): it comes back at the first
+  sign of trouble at the throttle (`vcds.md`, *What the manual
+  specifies*); after a battery disconnect or a throttle body it stays.
+  `docs/engine-health/vcds.md`, *What VCDS is still needed for*.
 - **On the laptop**, propose every time: **you run `usbtin_capture.py`**,
   started before the ignition, to engine off; **you run
   `tools/minutetable.py CAPTURE [VCDS_OUT] --lang cs`** as a monitor from the
@@ -411,8 +415,8 @@ his phone. Check the platform and for a VCDS install; if unclear, ask once.
   write since `ecu8` used `--slow`; `ecu11`'s first try without it failed
   at the wake, nothing erased), its progress every 5 % by Monitor; then
   the cable out, ignition OFF a minute; he clears the "no communication"
-  codes (the other units', VCDS's) and runs 098 by hand, ignition off
-  and on — the engine's own codes by VCDS, or over CAN on his word with
+  codes (the other units', VCDS's), ignition off and on — no 098
+  (above) — the engine's own codes by VCDS, or over CAN on his word with
   the USBtin in, the new image sending 0x6B1; no read-back.
 - **A laptop session ends fast and does no desk work** (*the maintainer*,
   12/11 night, after waiting nearly ten minutes at the laptop). On the

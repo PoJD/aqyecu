@@ -490,7 +490,9 @@ for the engine's fault memory** (*the owner*, 20/12: the VCDS cable is
 quicker to plug in than the USBtin, which takes the MFD out): with the
 USBtin in, read off 0x6B1 and cleared over CAN (`ecuclear.py
 --confirm`, on his word); without it — a write alone, the MFD in — by
-VCDS as before. **VCDS's alone**: 098, the other units' memories (the
+VCDS as before. **No 098 after a write** (*the owner*, 20/12: never an
+effect seen, no sign a write needs it; back at the first trouble at the
+throttle, `vcds.md`). **VCDS's alone**: the other units' memories (the
 "no communication" codes after a write), and any block neither frame
 carries.
 

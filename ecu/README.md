@@ -3567,8 +3567,10 @@ MFD, and the fault memory by VCDS — or, with the USBtin in, by
 **no read-back after** (the write verifies its own checksum; the
 first three read-backs were all equal); the cable out; **the owner,
 by hand**, clears the sporadic "no communication" codes (the cluster,
-sometimes the gateway; VCDS's, the other units' memories), runs basic
-setting 098 and turns the ignition off and on — the engine's own codes
+sometimes the gateway; VCDS's, the other units' memories) and turns
+the ignition off and on — **no basic setting 098 since 20/12** (*the
+owner*: never an effect seen; back at the first trouble at the
+throttle, `docs/engine-health/vcds.md`) — the engine's own codes
 by VCDS, or over CAN on his word with the USBtin in; then the captured drive by `plan.md`'s protocol (on an
 image that sends the ECU's frame VCDS logs 003 alone, with 014 and
 055 only on a drive read on the idle;
