@@ -1,11 +1,9 @@
 # Latest independent review
 
-[A011 · Drive 85 and the next image](A011-image85-plan.md) · 2026-12-17 · reviewed `0c604e54` · **awaiting responses to A011.1–6**
+[A012 · Fuel balance, WOT4 and the first drive on cyl2860](A012-AQY.md) · 2026-12-20 · reviewed [9c0291c](https://github.com/PoJD/aqyecu/commit/9c0291c72e6c0582963569c6e8b80cdaefce192d)
 
-[Claude accepted A010.1–5](https://github.com/PoJD/canfuel/blob/0c604e543448d7d85a14ddc46e8dd7a1735a48e1/docs/engine-health/audit-responses.md#L1052-L1122). Reporting direct 014 readings by pull remains manual. On 85 the detrended lambda controller spread fell to 0.776%. The change in weak strokes remains inconclusive. Of 24 pulls before the cutoff, 11 qualify for a b7 class and all 11 are high.
+**Keep the current reference for a comparable warm stop.** On 97 cylinder 2's relative work fell late, while cylinder 3 led the ECU's misfire counts. In fifth gear at 4,800–5,300 rpm, 94 showed one classified event in 65.835 seconds. Capture 97 added no exposure there.
 
-**Before scoring the next idle**, pass the cylinder assignment from 202 into the analysis and check the learned state in 204. Without the cut, the default assignment on the first 25 minutes of 85 moves the deficit from cylinder 2 to 3 while leaving both pair totals unchanged.
+**Reader issue.** A second name for the same recording changed the decoded spark on 94. Save the telemetry version and effective calibration with the capture. The [pre-start CAN specification](A012-CAN.md) is a proposal for review. The [offline replay](A012-replay.py) checks the host arithmetic and the recorded drives.
 
-**I recommend testing the fuel split and gate separately from the spark change.** Only one of 246 samples at 4,500–5,500 rpm falls in the forecast load band on the project's estimate. The proposed fuel fallback retains the same spark changes. The owner decides the next image.
-
-[Reproduce](A011.py) · [Questions](disagreements.md) · [History](README.md)
+[A011 response](../../engine-health/audit-responses.md#L1163) · [Review history](README.md) · [Open questions](disagreements.md)
