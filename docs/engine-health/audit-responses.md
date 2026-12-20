@@ -1884,7 +1884,12 @@ review's, descriptive, not re-run.
 the counts' alignment as a candidate, not a rule); `plan.md` Part 2:
 the windows matched by the intake, `A6` and the rear probe's state,
 none where they do not overlap; a flat 2 after a restart credits no set
-by itself.
+by itself. **Taken further by the owner** (20/12/2026): before each
+set's stop a calm drive on the set's bytes brings the intake back to
+within 3 °C of the start of the stop before (`plan.md` Part 1, *Next*;
+`minutetable.py --intake-goal`, the session saying when) — so the
+windows overlap by design; `97`'s drive took it 42 → 10.5 °C in about
+twelve minutes.
 
 ### A014.4 — S29 repeats on two longer stops: **accepted**
 

@@ -347,11 +347,12 @@ into `plan.md` Part 2 if he takes it: the air over the model 0.95–1.0 at
 ### C11. The `…-tel5` sets again, in the other order, and once on unchanged bytes
 
 *New 20/12, from the audit's A013.3.* The sets `plan.md` names read
-the base after a drive with pulls, A after 25 minutes' idling, F and B
-after their own drives, always in that order, so each set's stop
+the base after a drive with pulls, A, F and B each after a calm drive
+that brings the intake air back to the stop before's start (*the
+owner*, 20/12, on A014.3), always in that order, so each set's stop
 starts from another history. A second
 evening — **B before A**, and **one stop on the image's own four after a
-stop** (the restart alone, nothing changed) — would measure what the
+stop** (the restart and the calm drive alone, nothing changed) — would measure what the
 order and the restart move by themselves, beside what the bytes move. Its
 cost: another two hours at the car, no write. Worth asking only once the
 first evening has shown 0x6B2 settled on each set (`ecuframe.py`'s

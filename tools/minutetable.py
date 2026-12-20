@@ -29,7 +29,11 @@ markdown table, transposed (one row per quantity, so it fits a phone):
   both probes, 032's two cells; **from the second frame 0x6B1** (a recipe
   ending in `-tel3`, `-tel4` or `-tel5`) 003's air, plate and spark, the minute's
   medians, in VCDS's place (plan.md, *The tools off VCDS's logs*; the
-  spark at a standing idle is 003.4 as VCDS shows it from `-tel4` alone).
+  spark at a standing idle is 003.4 as VCDS shows it from `-tel4` alone),
+  and the intake air (004.4), at a standstill with its level in the
+  stop's first minute; **with --intake-goal** (the owner, 20/12/2026, on
+  the audit's A014.3) whether the drive between two sets of `...-tel5`
+  has brought it back to the start of the stop before.
   These need no name from the mark. At a
   standstill the roughness and the misfires stand with the idle's rows.
 
@@ -85,6 +89,9 @@ LABELS = {
         "e_drive": "retard since the start, largest (knocks) 1 / 2 / 3 / 4", "e_lam": "lambda / front / rear",
         "e_load": "load", "e_air": "air / plate / spark",
         "e_032": "032 idle / part", "e_caught": "frame caught",
+        "e_intake": "intake air", "i_start": "at the stop's start {v} °C",
+        "i_reached": "goal {g} °C (+{m}): reached",
+        "i_left": "goal {g} °C (+{m}): {l} °C to go",
         "band1": {True: "band1 learnt", False: "band1 not learnt", None: "band1 ?"},
     },
     "cs": {
@@ -108,6 +115,9 @@ LABELS = {
         "e_ret": "retard za minutu, nejvíc (klepnutí) 1 / 2 / 3 / 4",
         "e_drive": "retard za celou jízdu, nejvíc (klepnutí) 1 / 2 / 3 / 4", "e_lam": "lambda / přední / zadní",
         "e_load": "zátěž", "e_air": "vzduch / klapka / předstih",
+        "e_intake": "nasávaný vzduch", "i_start": "na začátku stání {v} °C",
+        "i_reached": "cíl {g} °C (+{m}): dosaženo",
+        "i_left": "cíl {g} °C (+{m}): ještě {l} °C",
         "e_032": "032 volnoběh / část. zátěž", "e_caught": "rámec zachycen",
         "band1": {True: "band1 naučen", False: "band1 nenaučen", None: "band1 ?"},
     },
@@ -248,10 +258,42 @@ def ecu_load(a6, cap):
     return f"{min(100.0, 100.0 * a6 / (cap // 100)):.0f} % (A6 {a6:.0f})"
 
 
-def ecu_rows(frames, L, lang, window_s=60.0):
+def intake_row(second, t1, L, lang, window_s=60.0, stood_s=None, goal=None,
+               margin=3.0):
+    """The intake air (004.4) off 0x6B1's page 1, the minute's median, as a
+    row; None without it. `stood_s`: the seconds the car has stood, and the
+    row adds the median of the stop's first minute. `goal`: the level the
+    drive between two sets of `...-tel5` brings the intake back to (the
+    start of the stop before; plan.md Part 1, *Next*, the owner 20/12/2026
+    on A014.3), and the row says whether it is within `margin` of it."""
+    import ecuframe
+    import statistics
+    pts = [(r.t, ecuframe.m59tel.scaled2("intake", r.fields["intake"]))
+           for r in second if "intake" in r.fields]
+    now = [v for t, v in pts if t >= t1 - window_s]
+    if not now:
+        return None
+
+    def n(x):
+        return num(lang, f"{x:.1f}").replace("-", "−")
+    v = statistics.median(now)
+    out = [n(v) + " °C"]
+    if stood_s is not None:
+        t0 = t1 - stood_s
+        first = [x for t, x in pts if t0 <= t < t0 + 60.0]
+        if first:
+            out.append(L["i_start"].format(v=n(statistics.median(first))))
+    if goal is not None:
+        out.append(L["i_reached"].format(g=n(goal), m=n(margin)) if v <= goal + margin
+                   else L["i_left"].format(g=n(goal), m=n(margin), l=n(v - goal - margin)))
+    return (L["e_intake"], out[0] + (" (" + "; ".join(out[1:]) + ")" if out[1:] else ""))
+
+
+def ecu_rows(frames, L, lang, window_s=60.0, stood_s=None, goal=None, margin=3.0):
     """The ECU's own figures over the last `window_s` of the capture, from
     0x6B0 (`ecuframe.figures`), as rows; [] when it has no such frame.
-    `frames` as canlog.parse_file gives them, the clock unwrapped."""
+    `frames` as canlog.parse_file gives them, the clock unwrapped.
+    `stood_s`, `goal`, `margin`: the intake's row (`intake_row`)."""
     import ecuframe
     import statistics
     if not frames or frames[0].ts_ms is None:
@@ -291,6 +333,7 @@ def ecu_rows(frames, L, lang, window_s=60.0):
     # by the frame's own counter: 0x280's frames are lost on the way too,
     # and against them the share read 105 % (19/12/2026)
     share = caught["frames"] / (caught["frames"] + caught["lost"])
+    intake = intake_row(second, t1, L, lang, window_s, stood_s, goal, margin)
     caps = [r.fields["cap"] for r in second if r.t >= t1 - window_s and r.fields.get("cap")]
     load = ecu_load(f["load"], statistics.median_low(caps) if caps else None)
     fast = [r for r in second if r.t >= t1 - window_s and "plate" in r.fields]
@@ -300,6 +343,8 @@ def ecu_rows(frames, L, lang, window_s=60.0):
             return med([ecuframe.m59tel.scaled2(name, r.fields[name]) for r in fast], d)
         air = [(L["e_air"], "%s g/s / %s° / %s°" % (cell("air", 2), cell("plate", 1),
                                                      cell("spark", 1)))]
+    if intake:
+        air.append(intake)
     return [(L["e_rough"], rough), (L["e_misf"], misf), (L["e_load"], load)] + air + [
             (L["e_ret"], ret + " °KW"), (L["e_drive"], drive + " °KW"),
             (L["e_lam"], "%s %% / %s V / %s V" % (med(f["lam"], 2), med(f["front"], 3),
@@ -374,6 +419,12 @@ def main(argv=None):
     ap.add_argument("--lang", choices=sorted(LABELS), default="en")
     ap.add_argument("--stop-min", type=float, default=25.0,
                     help="the warm stop's length the stop row counts down to")
+    ap.add_argument("--intake-goal", type=float, metavar="C",
+                    help="the intake air at the start of the stop before (its "
+                         "table's 'at the stop's start'): the row says when the "
+                         "drive between two sets of ...-tel5 has brought it back")
+    ap.add_argument("--intake-margin", type=float, default=3.0, metavar="C",
+                    help="how far above the goal counts as back (default 3)")
     ap.add_argument("--every", type=float, default=60.0, help="seconds between tables")
     ap.add_argument("--once", action="store_true", help="one table and exit")
     a = ap.parse_args(argv)
@@ -393,7 +444,10 @@ def main(argv=None):
         try:
             # canlog.parse_file unwraps the adapter's minute-long clock;
             # read_frames' raw stamps would put every minute on the last
-            ecu = ecu_rows(canlog.parse_file(a.capture), L, a.lang) if frames else []
+            st = STOP_RE.search(lw)
+            ecu = ecu_rows(canlog.parse_file(a.capture), L, a.lang,
+                           stood_s=60.0 * float(st.group(1)) if st else None,
+                           goal=a.intake_goal, margin=a.intake_margin) if frames else []
         except Exception:  # the frame's rows are extra: never end the watch
             ecu = []
         try:

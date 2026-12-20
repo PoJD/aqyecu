@@ -529,9 +529,11 @@ on his word each time) and read back on 0x6B2, with no request
 ignition on and the engine not started, and given back at the next
 off**, then **its drive by the protocol, the pulls and a warm
 stop of 25 minutes at the end with no request** (the second stop on
-`cyl2860`'s bytes), **then three sets over CAN, each after the engine
-was stopped and with a warm stop of its own, over as many sessions as
-it takes**: **A 1=128 3=136 4=134 2=130** (two steps from 1 to 2),
+`cyl2860`'s bytes), **then three sets over CAN, each requested with the engine
+stopped, then a calm drive until the intake air is back to within 3 °C
+of the start of the stop before** (*the owner*, 20/12, on the audit's
+A014.3), **and a warm stop of its own, over as many sessions as it
+takes**: **A 1=128 3=136 4=134 2=130** (two steps from 1 to 2),
 **F 1=130 3=128 4=130 2=128** (the factory's split at the warm idle:
 does 3's swell come back? *the owner*, 20/12, from the audit's A014.5)
 and **B 1=128 3=138 4=134 2=128** (from 1 to 3), A and B chosen from
@@ -1265,7 +1267,10 @@ stroke's work against the four's mean, warm:
   34.9, 38.8) — so 2's sinking runs with the time *and* the heat under
   the bonnet, and a stop after a restart, which starts warm, has little
   of the cool range: **a flat 2 after a restart does not by itself
-  credit a set** (`plan.md` Part 2, *What one evening can show*). By ten
+  credit a set** (`plan.md` Part 2, *What one evening can show*); **so a
+  calm drive brings the intake back to the start of the stop before
+  ahead of each set's stop** (*the owner*, 20/12; `97`'s drive took it
+  from 42 to 10.5 °C in about twelve minutes). By ten
   minutes (A014.3): 3 +0.01 / +1.26 / +1.11 %, its weak strokes 30 /
   17 / 10 of about 4,000, **the ECU's counts on 3 8 / 1 / 1** — 3's
   losses come early in the stop while 2's level moves on. **Each of the

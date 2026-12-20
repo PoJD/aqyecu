@@ -151,6 +151,28 @@ class TheEcusRows(unittest.TestCase):
         frames = mt.canlog.parse_file(os.path.join(fixtures, "91_wot3tel2b_z1.txt"))
         self.assertNotIn(mt.LABELS["en"]["e_air"], dict(mt.ecu_rows(frames, mt.LABELS["en"], "en")))
 
+    def test_the_intake_air_and_its_goal_between_two_sets(self):
+        """plan.md Part 1, *Next* (the owner, 20/12/2026, on the audit's
+        A014.3): between two sets of `...-tel5` the drive brings the
+        intake back to the start of the stop before. `97`: its stop began
+        at 10.5 degC and ended at 49.5; 20 minutes in, driving, 10.5."""
+        frames = mt.canlog.parse_file(os.path.join(os.path.dirname(VCDS), "..",
+                                                   "97_cyl2860_z1.txt"))
+        L = mt.LABELS["cs"]
+        row = dict(mt.ecu_rows(frames, L, "cs", stood_s=1785.0, goal=10.5))[L["e_intake"]]
+        self.assertEqual(row, "49,5 °C (na začátku stání 10,5 °C; "
+                              "cíl 10,5 °C (+3,0): ještě 36,0 °C)")
+        t0 = frames[0].ts_ms
+        early = [f for f in frames if f.ts_ms - t0 < 20 * 60_000]
+        L = mt.LABELS["en"]
+        row = dict(mt.ecu_rows(early, L, "en", goal=10.5))[L["e_intake"]]
+        self.assertEqual(row, "10.5 °C (goal 10.5 °C (+3.0): reached)")
+        self.assertEqual(dict(mt.ecu_rows(early, L, "en"))[L["e_intake"]], "10.5 °C")
+        # no second frame, no row
+        frames = mt.canlog.parse_file(os.path.join(os.path.dirname(VCDS), "..",
+                                                   "91_wot3tel2b_z1.txt"))
+        self.assertNotIn(L["e_intake"], dict(mt.ecu_rows(frames, L, "en", goal=10.5)))
+
     def test_the_roughness_says_whether_band_1_is_learnt(self):
         """The owner, at the car, 19/12/2026. The ends of `91`: 204.1 was
         learnt 383 s into it; the frame has it on page 0."""

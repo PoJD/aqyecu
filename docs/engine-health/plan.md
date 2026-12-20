@@ -63,6 +63,15 @@ the laptop on its battery, or on its charger once the USBtin's ground
 is wired (above). Each set keeps one whole 25-minute stop — **never two
 halves joined** — and its session's commit says the drive before it,
 how long the engine was off, the power source and any change of it.
+**Between two stops a drive brings the intake air back** (*the owner*,
+20/12, on the audit's A014.3: the intake and 2's sinking rose together
+through `97`'s stop): each set's request is sent with the engine
+stopped, then **a calm drive on the set's bytes until the intake air
+is back to within 3 °C of the start of the stop before** — the minute
+table's *nasávaný vzduch* row, run with `--intake-goal` that stop's
+*na začátku stání* figure; the session says when it is reached — and
+only then the stop. On `97` the intake fell from 42 to 10.5 °C in
+about twelve minutes of driving. No pulls in it.
 1. **The write session** (as every write): Adapt1 and Adapt2 off the
    MFD's page 6 and the fault memory — by VCDS, or with the USBtin in
    by `ecuclear.py` listening — before the black cable; then `python
@@ -97,20 +106,24 @@ how long the engine was off, the power source and any change of it.
    started; `python tools/ecufuel.py --set 1=128 3=136 4=134 2=130
    --confirm --out <downloads>/ecufuel-A.txt` — it must say
    **accepted**; then a new capture (`usbtin_capture.py`, a file of its
-   own, the same filter), the engine started, **a warm stop of 25
-   minutes** in the same state, nothing touched; the capture stopped,
-   the engine off.
+   own, the same filter; `minutetable.py` with `--intake-goal` the
+   base stop's start), the engine started, **a calm drive until the
+   intake air is back** (above), then **a warm stop of 25 minutes** in
+   the same state, nothing touched; the capture stopped, the engine
+   off.
 5. **Set F — `1=130 3=128 4=130 2=128`** (the factory's split at the
    warm idle: 3 back to 128), the same way, on his word again: `--set
-   1=130 3=128 4=130 2=128`, `ecufuel-F.txt`. In a later session: a
-   drive on the image's own four first (the oil to 90 °C, no pulls
-   needed), then the stop and the request as for A. **A rougher idle on
+   1=130 3=128 4=130 2=128`, `ecufuel-F.txt`, the drive until the
+   intake is back to A's stop's start, then the stop. In a later
+   session: the request before the start, then the drive (the oil to
+   90 °C, the intake to the base stop's start, no pulls), then the
+   stop. **A rougher idle on
    purpose: the stop ends at once at a flashing engine lamp, a new
    misfire fault or a shaking he dislikes**; the ignition off gives the
    image's own back.
 6. **Set B — `1=128 3=138 4=134 2=128`** (two steps from 1 to 3), the
    same way, on his word again: `--set 1=128 3=138 4=134 2=128`,
-   `ecufuel-B.txt`.
+   `ecufuel-B.txt`, the drive until the intake is back first.
 7. If `ecufuel.py` says refused, not taken in or no answer, nothing more
    is sent for that set: the ignition off a minute and once more on his
    word, else the set is left for another day. The ignition's next off
@@ -118,8 +131,9 @@ how long the engine was off, the power source and any change of it.
 8. **A request (`ecufuel.py --set … --confirm`) only on his word, each
    time**, the ignition on and the engine stopped, its lines into the
    session's commit. The fault memory: each capture's last fault page.
-   The session says when the oil reaches 90 °C and when each stop has
-   run its 25 minutes; nothing else is read at the car.
+   The session says when the oil reaches 90 °C, when the intake is back
+   between two stops and when each stop has run its 25 minutes; nothing
+   else is read at the car.
 
 ## Between the sessions — the image in the ECU
 
@@ -455,15 +469,17 @@ the drive for each set, with the `--expect` of *After a change*
 — never the recipe's (a capture without 0x6B2 on this image is
 refused). **A set splits a reading as a clearing does**: each is read
 on its own bytes, never pooled with the image's. **A set's stop starts
-from an engine that idled 25 minutes, the base's from a drive with
-pulls**: minutes 15–20 and 20–25 are the ones set side by side, 0–5
-said with its history; 032 runs on through the three, read from the
+from a calm drive that brought the intake air back to the start of the
+stop before** (*the owner*, 20/12, on A014.3: a restart straight after
+a stop starts at 40 °C and more and has none of the cool range), **the
+base's from a drive with pulls**: minutes 15–20 and 20–25 are the ones
+set side by side, 0–5 said with its history and the intake it started
+at; 032 runs on through the three, read from the
 frame at each stop's start and end.
 
 **The same counts on every stop** (the audit's A013.2): the wheel's
-pairs (`weak14`, `weak23`) need an overrun before the stop, which A's
-and B's restarts have not — **the pairs are read by the camshaft's
-names**, `weak14n` and `weak23n` (1,000 × the pair's weak strokes over
+pairs (`weak14`, `weak23`) need an overrun before the stop, which the
+drive between two stops now gives as well — **the pairs are read by the camshaft's names**, `weak14n` and `weak23n` (1,000 × the pair's weak strokes over
 its own strokes, the named warm windows pooled, as `weak3`), on all
 three; the wheel's stay a cross-check where they read. Window by window
 `cylscan.py --windows` gives each cylinder's level, its weak strokes
@@ -496,11 +512,14 @@ for a minute with its byte fixed (`86`, `91`, `94`; A014.2). **The
 windows are set side by side with the intake air, 0x6B1's `A6` and the
 rear probe's state** (A014.3, A014.4): on `97` the intake rose 13.8 →
 35.3 → 41.8 °C over 0–5, 15–20, 20–25 as 2 sank, and a restart starts
-warm, so a set's window is matched to the base's by the intake as well
-as by the minutes; where they do not overlap, no matched figure. If 2 sinks through A's stop as through the base's, the
+warm — hence the drive between two stops, which brings each stop's
+start back to the same intake (*the owner*, 20/12; on `97` 42 → 10.5 °C
+in about twelve minutes) — and a set's window is matched to the
+base's by the intake as well as by the minutes; where they do not
+overlap, no matched figure. If 2 sinks through A's stop as through the base's, the
 shift of two steps did not stop it — which does not clear a share of
-the fuel in it. The order (the base after pulls, A after a stop, F
-and B after their own drives) is in every comparison; a second round
+the fuel in it. The order (the base after pulls, A, F and B each after a calm
+drive on its own bytes) is in every comparison; a second round
 the other way round is `docs/proposals.md` C11, the owner's to take.
 **A set in another session** is read against the base like the rest,
 with the drive before it, the minutes the engine was off and the intake
@@ -849,7 +868,8 @@ ranking is.
   1 to 2, the four's sum kept: the fit's 1 −3.7 and 2 +3.9 points, 3
   and 4 unmoved, 1's weak strokes up (4.3 → 6.9 a thousand), 2's down
   (1.6 → 0.8); the speed, the fuel and the air unmoved. The pairs by
-  name (A013.2: the restart has no overrun for the wheel's); every
+  name (A013.2; the wheel's a cross-check, the drive before the stop
+giving it an overrun); every
   move under one reference's threshold, "not shown" expected
   (*What one evening can show*, above).
 - **Set F, `1=130 3=128 4=130 2=128`** (after A, a session of its own
