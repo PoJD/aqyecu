@@ -520,19 +520,24 @@ injectors', H23 the ECU's throttle model against the new throttle body.
 **the USBtin's ground wired** before the next capture with the laptop
 on its charger (`plan.md`, *The charger and the USBtin*: the charger
 damaged `97`'s first 70 s and the three trials before it, no capture
-before 20/12 but at the second of a key-off or key-on); **020 with the
-pulls once more on the first captured drive at about 20 °C outside or
-over**, the capture alone with no VCDS log (*the owner*, 20/12: a
-captured drive needs none) — no step is
-added before two such drives: **if it shows more knock, a new image
-then** (*the owner*, 18/12 night). **Prepared, the write his to name —
-`cyl2860-…-tel5`** (20/12, the audit's A012.5 taken in; `31da0f44…ca3e`,
-checked at the desk, not written): the image in the ECU with the four
-idle bytes choosable over CAN before the start (`tools/ecufuel.py`, on
-his word each time) and read back on 0x6B2; with no request it is
-`cyl2860`; its drive a warm stop with no request (`plan.md`, *When he
-names the day*; `ecu/README.md`, *The idle's four bytes chosen over
-CAN*). Between sessions the MFD back in — the converter's 4.0 since 19/12 night,
+before 20/12 but at the second of a key-off or key-on); **then
+`cyl2860-…-tel5` written** (*the owner*, 20/12: the next step;
+`31da0f44…ca3e`, checked at the desk): the image in the ECU with the
+four idle bytes choosable over CAN before the start (`tools/ecufuel.py`,
+on his word each time) and read back on 0x6B2, with no request
+`cyl2860` itself — **its drive by the protocol, the pulls and a warm
+stop of 25 minutes at the end with no request** (the second stop on
+`cyl2860`'s bytes), **then two sets over CAN, each after the engine was
+stopped and with a warm stop of its own**: **A 1=128 3=136 4=134 2=130**
+(two steps from 1 to 2) and **B 1=128 3=138 4=134 2=128** (from 1 to
+3), chosen from `97` — 1 the strongest with no misfire the ECU counted,
+2 the lowest and sinking through the stop, 3 the most weak strokes and
+the ECU's misfires (`plan.md`, *`…-tel5` — why*; `ecu/README.md`, *The
+idle's four bytes chosen over CAN*). **Later**: 020 with the pulls once
+more on the first captured drive at about 20 °C outside or over, the
+capture alone with no VCDS log (*the owner*, 20/12: a captured drive
+needs none) — **if it shows more knock, a new image then** (*the
+owner*, 18/12 night). Between sessions the MFD back in — the converter's 4.0 since 19/12 night,
 its TRI with it since 20/12 (put up by mfd15's `tools/odss.py`) —
 its pages photographed after each drive; the fault memory read at each session (on a capture its fault page), **any
 P0301–P0304 said to him at once, the lamp lit or not** (A008.3).
