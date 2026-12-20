@@ -195,10 +195,11 @@ def read_capture(path, step=CAPTURE_STEP_S):
     the intake air or None, [020's fields 1..4])] every `step` seconds of
     a capture with the ECU's frames: 0x6B0's four retards in 020's order
     (cylinders 1, 3, 4, 2) and its `A6`, 0x6B1's plate, spark (003.4 from
-    `...-tel4`; none on `ecuframe.TEL3`) and intake air (006.3)."""
+    `...-tel4` on, by what the recording is: `ecuframe.spark_as_vcds()`)
+    and intake air (006.3)."""
     import ecuframe
     m59tel = ecuframe.m59tel
-    tel3 = os.path.basename(path)[:2] in ecuframe.TEL3
+    tel3 = not ecuframe.spark_as_vcds(path)
     out = []
     for t, rpm, f in ecuframe.sampled(path, step):
         if not all(f"retard{c}" in f for c in FIELD_CYLINDER):
@@ -226,7 +227,7 @@ def read(path):
         caps = read_capture(path)
         if all(c[3] is None for c in caps):
             raise SystemExit(f"{path}: no 0x6B1 to tell full throttle by "
-                             "(an image whose recipe ends in -tel3 or -tel4)")
+                             "(an image whose recipe ends in -tel3, -tel4 or -tel5)")
         out = [(t, n, a is not None and a >= THROTTLE_DEG, sp, ia, r)
                for t, n, _, a, sp, ia, r in caps if a is not None]
         return (out, f"0x6B1's plate at {THROTTLE_DEG:.0f} deg or more",

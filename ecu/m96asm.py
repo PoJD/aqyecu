@@ -13,7 +13,11 @@ from; from 20/12/2026 the few `cylfuel.py`'s loop adds (a register into
 a register, a byte stored through an index) and, in `Cpu` alone, what the
 ECU's own table lookup is written in, so that the loop can be run at the
 desk on the routine it calls (ecu/README.md, *A factor for each
-cylinder*); and no more:
+cylinder*); from 20/12/2026 too what `...-tel5`'s selection of the idle's
+four bytes is written in (`m59tel.py`, `_fuel` and `build_wrap`: `LDB` of
+a register, a short index, `MULU`, `DIVU`, `NEG`, a subtraction of three
+operands, `DJNZ`, the long call and jump, `RET`; ecu/README.md, *The
+idle's four bytes chosen over CAN*); and no more:
 
 * `Asm` writes them, each with the text `m96dis.py` gives the same bytes,
   so a test can hold the two together;
@@ -161,6 +165,61 @@ class Asm:
         self._emit(f"STB {src:02X},{addr:04X}[{base:02X}]", 0xC7, base | 1,
                    *self._w(addr), src)
 
+    # ---- the idle's four bytes chosen over CAN (`m59tel.py`, `tel5`): a
+    #      register into a register, short and long indexed loads, a byte
+    #      added from memory, the lookup's own arithmetic, a loop, calls
+    #      inside the code
+    def ldb(self, dst, src):
+        self._emit(f"LDB {dst:02X},{src:02X}", 0xB0, src, dst)
+
+    def ldb_short(self, dst, disp, base):
+        """A byte at the word register `base` + a displacement of -128 to 127."""
+        if not -128 <= disp <= 127 or base & 1:
+            raise ValueError("a short index is -128 to 127 off an even register")
+        self._emit(f"LDB {dst:02X},{disp:+X}[{base:02X}]", 0xB3, base,
+                   disp & 0xFF, dst)
+
+    def ld_idx(self, dst, addr, base):
+        """A word at `addr` + the word register `base`."""
+        self._emit(f"LD {dst:02X},{addr:04X}[{base:02X}]", 0xA3, base | 1,
+                   *self._w(addr), dst)
+
+    def addb_mem(self, reg, addr):
+        self._emit(f"ADDB {reg:02X},{addr:04X}[00]", 0x77, 0x01, *self._w(addr), reg)
+
+    def mulu(self, dst, src):
+        """The long `dst` = its low word times the word `src`."""
+        self._emit(f"MULU {dst:02X},{src:02X}", 0x6C, src, dst)
+
+    def divu(self, dst, src):
+        """The long `dst` by the word `src`: the quotient in its low word,
+        the remainder in its high."""
+        self._emit(f"DIVU {dst:02X},{src:02X}", 0x8C, src, dst)
+
+    def neg(self, reg):
+        self._emit(f"NEG {reg:02X}", 0x03, reg)
+
+    def sub3(self, dst, a, b):
+        """The word `dst` = `a` - `b`."""
+        self._emit(f"SUB {dst:02X},{a:02X},{b:02X}", 0x48, b, a, dst)
+
+    def ret(self):
+        self._emit("RET", 0xF0)
+
+    def djnz(self, reg, label):
+        """The byte `reg` one less; on to `label` unless it is now 0."""
+        self._rel8(f"DJNZ {reg:02X}", 0xE0, label, reg)
+
+    def call(self, label):
+        """LCALL to a label of this code's own."""
+        self._emit("LCALL", 0xEF, 0, 0, to=label)
+        self.fix.append((len(self.code) - 2, "rel16", label))
+
+    def jump(self, label):
+        """LJMP to a label of this code's own (or an `extern`)."""
+        self._emit("LJMP", 0xE7, 0, 0, to=label)
+        self.fix.append((len(self.code) - 2, "rel16", label))
+
     def extern(self, name, addr):
         """A label outside the code, for a short jump out of it."""
         if name in self.labels:
@@ -215,6 +274,9 @@ class Asm:
                 if not -128 <= d <= 127:
                     raise ValueError(f"{label}: out of a short jump's reach ({d})")
                 self.code[pos] = d & 0xFF
+            elif kind == "rel16":
+                d = (t - (self.org + pos + 2)) & 0xFFFF
+                self.code[pos:pos + 2] = bytes(self._w(d))
             else:
                 d = t - (self.org + pos + 2)
                 if not -1024 <= d <= 1023:

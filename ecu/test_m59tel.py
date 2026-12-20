@@ -802,6 +802,98 @@ class Tel4(unittest.TestCase):
         self.assertIn("fuel34b-adv8-swing6-throttle-gate-wot4-tel4", text)
 
 
+class Tel5(unittest.TestCase):
+    """`...-tel5`: the idle's four bytes chosen over CAN before the start
+    (README, *The idle's four bytes chosen over CAN*). The wrapper in bank
+    7 is run on the lookup in test_cylfuel.py (`check_select`)."""
+
+    def test_the_code_is_what_m59img_writes(self):
+        with t.tel5():
+            clear, at = t.build_clear()[1], t.CLEAR_PATCH
+        self.assertEqual(clear, m59img.TELEMETRY5_CLEAR_PATCH)
+        self.assertEqual(at, m59img.TELEMETRY5_CLEAR_AT)
+        self.assertEqual(t.build_wrap()[1], m59img.FUELSEL_WRAP)
+        self.assertEqual(t.WRAP, m59img.FUELSEL_WRAP_AT)
+        old, new = t.wrap_call()
+        self.assertEqual(t.CYL_CALL, m59img.FUELSEL_CALL_AT)
+        self.assertEqual(new, m59img.FUELSEL_CALL)
+        at_call = m59img.FUELSEL_CALL_AT - m59img.CYL_FUEL_AT
+        self.assertEqual(old, m59img.CYL_FUEL_PATCH[at_call:at_call + 3])
+        self.assertEqual((t.ROWS, t.ROWS + t.ROWS_SIZE), m59img.FUELSEL_ROWS)
+        self.assertEqual(t.CYL_PTRS, m59img.CYL_FUEL_PTRS)
+        # `...-tel4`'s frames as they are; its clearing's place, longer
+        with t.tel4():
+            self.assertEqual(t.build2()[1], m59img.TELEMETRY4_PATCH)
+            self.assertEqual(at, t.CLEAR_PATCH)
+        self.assertEqual(len(clear), 525)
+        self.assertLessEqual(at + len(clear), 0x18000)
+        self.assertLessEqual(t.WRAP + len(m59img.FUELSEL_WRAP), 0x20000)
+        five = m59img.TELEMETRY5_CODE
+        self.assertTrue(all(old == 0xFF for a, (old, _) in five.items()
+                            if not m59img.FUELSEL_CALL_AT <= a < m59img.FUELSEL_CALL_AT + 3))
+
+    def test_the_switch_is_put_back(self):
+        before = (t.build_clear()[1], t.CLEAR_PATCH, t._TEL4, t._TEL5)
+        with t.tel5():
+            self.assertTrue(t._TEL4 and t._TEL5)
+        with self.assertRaises(RuntimeError):
+            with t.tel5():
+                raise RuntimeError
+        self.assertEqual((t.build_clear()[1], t.CLEAR_PATCH, t._TEL4, t._TEL5), before)
+
+    def test_every_check_passes_on_its_code_and_its_own(self):
+        with t.tel5():
+            for what, ok in t.checks() + t.checks_clear():
+                self.assertTrue(ok, what)
+        for what, ok in t.checks_fuel():
+            self.assertTrue(ok, what)
+
+    def test_the_status_and_the_request(self):
+        st = t.state3((132, 138, 134, 126), True, 7, 7)
+        self.assertEqual(st.hex(" ").upper(), "51 07 84 8A 86 7E 07 ED")
+        self.assertEqual(t.status3(st), {
+            "version": 5, "active": True, "rejected": False, "taken": 7,
+            "bytes": (132, 138, 134, 126), "accepted": 7, "sum_ok": True})
+        bad = bytearray(st)
+        bad[7] ^= 1
+        self.assertFalse(t.status3(bad)["sum_ok"])
+        self.assertTrue(t.status3(t.state3((130,) * 4, rejected=True))["rejected"])
+        self.assertEqual(t.request3(t.FUEL_SET, (130, 136, 134, 128), 3),
+                         b"F\x01\x82\x88\x86\x80\x03\x00")
+        self.assertEqual(t.request3(t.FUEL_RESTORE, (1, 2, 3, 4), 4),
+                         b"F\x02\x00\x00\x00\x00\x04\x00")
+        for op, n in ((3, 1), (t.FUEL_SET, 0), (t.FUEL_SET, 256)):
+            with self.assertRaises(ValueError):
+                t.request3(op, (130,) * 4, n)
+        with self.assertRaises(ValueError):
+            t.status3(b"\x51" * 7)
+        # the request goes on the clearing's identifier, never its key
+        self.assertNotEqual(t.FUEL_KEY, t.CLEAR_KEY[0])
+        self.assertEqual(t.CAN_ID3, 0x6B2)
+
+    def test_the_rows_table(self):
+        y = bytes((t.Y_REG, 8, 36, 7, 7, 10, 10, 20, 20, 146))
+        rows = [[128 + i] * 8 for i in range(4)]
+        tab = t.rows_table(y, rows)
+        self.assertEqual(len(tab), 48)
+        self.assertEqual(tab[:6], bytes((t.INDEX, 4, 1, 1, 1, 253)))
+        self.assertEqual(tab[6:16], y)
+        self.assertEqual(tab[16:24], bytes([128] * 8))
+        self.assertEqual(tab[40:48], bytes([131] * 8))
+        with self.assertRaises(ValueError):
+            t.rows_table(bytes((0xA4,)) + y[1:], rows)
+        with self.assertRaises(ValueError):
+            t.rows_table(y, rows[:3])
+
+    def test_the_readme_lists_its_lines(self):
+        with open(os.path.join(HERE, "README.md"), encoding="utf-8") as f:
+            text = f.read()
+        for ln in t.listing_fuel().splitlines():
+            if ln and ln != "...":
+                self.assertIn(ln, text)
+        self.assertIn("cyl2860-adv8-swing6-throttle-gate-wot4-tel5", text)
+
+
 class Layout(unittest.TestCase):
     def test_every_page_fills_bytes_1_to_7_once(self):
         for page, fields in t.LAYOUT.items():
@@ -887,6 +979,17 @@ class Assembler(unittest.TestCase):
         a.incb(0xF0)
         a.clrb(0xF0)
         a.dec(0xF6)
+        # `...-tel5`'s
+        a.ldb(0x1D, 0xF1)
+        a.ldb_short(0xF7, 0x1A, 0xF6)
+        a.ldb_short(0xF7, -4, 0xF6)
+        a.ld_idx(0xF6, 0xBE00, 0xF6)
+        a.addb_mem(0xF1, 0xE8D9)
+        a.mulu(0x1C, 0xE4)
+        a.divu(0x1C, 0xE6)
+        a.neg(0x1C)
+        a.sub3(0x1C, 0xE2, 0x1E)
+        a.ret()
         code = a.finish()
         img = bytearray(0x40000)
         img[0x3000:0x3000 + len(code)] = code

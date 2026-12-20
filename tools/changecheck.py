@@ -94,8 +94,9 @@ recognition where no log of the session gave them. **On a capture with
 the second frame 0x6B1** (`92` on; `second_part`, plan.md *The tools off
 VCDS's logs*) the same for 003's air and throttle, 055's regulator and
 learnt air, 004's supply and the pulls' air a stroke -- and the advance
-and the spark's gain from an image ending in `-tel4` alone (`96` on;
-`TEL3`: `...-tel3`'s b6 is another cell at a standing idle). A figure
+and the spark's gain from `...-tel4` on alone (`96` on; `...-tel3`'s b6
+is another cell at a standing idle), the image known by what the
+recording is, never by its name (`ecuframe.telemetry()`). A figure
 the frames gave where a VCDS log gave it before is named in the row's
 `src`, and `check` says so beside it: a series that steps where its
 source changes is said, not smoothed. A capture with no VCDS log runs
@@ -971,8 +972,9 @@ def frame_part(wcap, path, frames, rows=None):
     return out
 
 
-#: Captures whose 0x6B1 b6 is not 003.4 at a standing idle (`...-tel3`;
-#: `ecuframe.TEL3`).
+#: The registered captures whose 0x6B1 b6 is not 003.4 at a standing idle
+#: (`...-tel3`; `ecuframe.TEL3`). `measure` asks `ecuframe.spark_as_vcds()`,
+#: which finds the image by what the recording is.
 TEL3 = ecuframe.TEL3
 #: What the second frame gives only where no VCDS log of the session does
 #: (`second_part`); the series before is VCDS's.
@@ -998,7 +1000,7 @@ def _rpm_at(bursts, times):
 
 def second_part(wcap, second, bursts, tel4=True, at_idle=None):
     """The figures the second frame 0x6B1 carries (a recipe ending in
-    `-tel3` or `-tel4`; `ecuframe.read_both()`'s `second`), read at the
+    `-tel3`, `-tel4` or `-tel5`; `ecuframe.read_both()`'s `second`), read at the
     same warm standing idle as VCDS's (plan.md, *The tools off VCDS's
     logs*): 003's air (003.2) and throttle (003.3), 055's regulator and
     learnt air (055.2, 055.3), 004's supply (004.2) -- the means --
@@ -1285,7 +1287,7 @@ def measure(path, vcds_dir=VCDS_DIR, logs=None, until=None, date=None):
     unplugged at the end of 8e's stop). `date`: the session's day,
     'YYYY-MM-DD', for a capture with no VCDS log to take it from (a log's
     header wins)."""
-    name = os.path.basename(path).split("_")[0]
+    name = ecuframe.capture_id(path)[0] or os.path.basename(path).split("_")[0]
     frames = canlog.parse_file(path)
     if not frames or frames[0].ts_ms is None:
         raise SystemExit(f"{path}: no adapter timestamps (_z1 logs only)")
@@ -1316,7 +1318,7 @@ def measure(path, vcds_dir=VCDS_DIR, logs=None, until=None, date=None):
     rows, bursts, second = ecuframe.read_both(path, frames)
     at_idle = _warm_idle(wcap)
     with_frame(row, frame_part(wcap, path, frames, rows))
-    with_frame(row, second_part(wcap, second, bursts, name not in TEL3,
+    with_frame(row, second_part(wcap, second, bursts, ecuframe.spark_as_vcds(path),
                                 at_idle), SECOND_FILLS)
     if name in WHEEL_UNLEARNT:
         row.pop("misf014", None)
@@ -1437,7 +1439,25 @@ Z_MOVED = 2.0
 NOISE_PAIRS = 5
 PREDICTIONS = os.path.join(HERE, "..", "docs", "engine-health", "predictions.csv")
 PRED_FIELDS = ("change", "cap", "date", "hyp", "key", "expect", "new",
-               "before", "z", "outcome")
+               "before", "z", "outcome", "base", "window")
+#: How a figure of a capture is taken, written beside each prediction
+#: with the captures its `before` came from (`base`): the audit's A012.2
+#: -- a prediction read on another base or window is another comparison.
+#: Blank on the rows recorded before 20/12/2026.
+IDLE_WINDOW = ("every warm standing stop's half-minute windows, pooled "
+               "(swellscan.floors)")
+WINDOW = dict(
+    {k: IDLE_WINDOW for k in (
+        "idle_min", "grade", "floor_grade", "swell_grade", "common",
+        "common_all", "dips", "floor_share", "swell_share", "longest_floor",
+        "floor_d3", "deepest", "weak3", "weak_others", "weak_all",
+        "d1", "d3", "d4", "d2", "e1", "e3", "e4", "e2")},
+    weak14="the longest stop, by the crank wheel on the overrun before it (pairscan)",
+    weak23="the longest stop, by the crank wheel on the overrun before it (pairscan)",
+    calmest="every warm standing stop's half-minute windows, two by two",
+    swells_h="the named warm standing stops' half-minute windows",
+    swell_depth="the named warm standing stops' half-minute windows")
+DEFAULT_WINDOW = "the capture's figure as changecheck.py measure takes it"
 
 
 def _sorted(rows):
@@ -1495,7 +1515,7 @@ def compare(rows, cap, key, base=None):
     ref = [v for v in ref if v is not None]
     out = {"new": new, "median": None, "lo": None, "hi": None, "n": len(ref),
            "rank": None, "verdict": None, "before": None, "n_before": 0,
-           "z": None}
+           "z": None, "base": []}
     if new is None:
         return out
     if len(ref) >= 3:
@@ -1505,8 +1525,9 @@ def compare(rows, cap, key, base=None):
                    "above" if new > max(ref) else "inside")
     ref_rows = recent(rows, cap) if base is None else \
         [r for r in rows if r["cap"] in base]
-    before = [value(r, key) for r in ref_rows]
-    before = [v for v in before if v is not None]
+    held = [(r["cap"], value(r, key)) for r in _sorted(ref_rows)]
+    before = [v for _, v in held if v is not None]
+    out["base"] = [c for c, v in held if v is not None]
     if before:
         m = sum(before) / len(before)
         out.update(before=m, n_before=len(before))
@@ -1835,12 +1856,14 @@ def record(change, rows, cap, got, outcomes, path=PREDICTIONS):
                     "new": _fmt(key, c["new"]),
                     "before": _fmt(key, c["before"]),
                     "z": "" if c["z"] is None else f"{c['z']:.2f}",
-                    "outcome": oc})
+                    "outcome": oc,
+                    "base": " ".join(c.get("base") or ()),
+                    "window": WINDOW.get(key, DEFAULT_WINDOW)})
     with open(path, "w", newline="", encoding="utf-8") as fh:
         w = csv.DictWriter(fh, PRED_FIELDS, lineterminator="\n")
         w.writeheader()
         for r in sorted(old, key=lambda r: (int(r["cap"]), r["change"], r["key"])):
-            w.writerow(r)
+            w.writerow({k: r.get(k) or "" for k in PRED_FIELDS})
 
 
 def score(path=PREDICTIONS, out=sys.stdout):

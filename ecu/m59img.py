@@ -982,6 +982,54 @@ CYL_FUEL_PATCH = bytes.fromhex(
     "AD03F8A0F81A641A1A6502BE1AEF274CC7F98A041D05F8DBEA2020")
 CYL_FUEL_CODE = {CYL_FUEL_AT + i: (old, new) for i, (old, new)
                  in enumerate(zip(CYL_FUEL_OLD, CYL_FUEL_PATCH))}
+# `...-tel5` (the owner, 20/12/2026, on the audit's A012.5: the four idle
+# bytes changed without another write; README, *The idle's four bytes
+# chosen over CAN*; m59tel.py `tel5()`, `_fuel`, `build_wrap`, which
+# assemble the same bytes): the clearing's code in bank 5 again, three
+# bytes longer, with the selection's code behind it; the wrapper round
+# the map lookup in bank 7's erased flash; the per-cylinder loop's call
+# turned to it. Only in a recipe of cyl_recipes.json marked `select`
+# (`cylfuel_recipe`), which writes the table of the rows of 1,480 rpm at
+# `FUELSEL_ROWS` from its maps as well.
+TELEMETRY5_CLEAR_AT = TELEMETRY4_CLEAR_AT
+TELEMETRY5_CLEAR_PATCH = bytes.fromhex(
+    "B301C0E8F73FF73AB1D7F7C701C2E8F7C701C3E800C701C4E800C701C5E800B1"
+    "80F7C701C6E8F7C701A9E800B155F7C701C1E8F7B195F7C701C0E8F7E79400E7"
+    "ED00B301C1E8F731F7F2B155F7C701C1E8F7B301C7E8F79943F7D7E3B301C8E8"
+    "F7994CF7D7D6B301C9E8F79952F7D7CCB301CAE8F79946F7D7C2B301CBE8F799"
+    "41F7D7B8B301CCE8F79955F7D7AEB301CDE8F7994CF7D7A4B301CEE8F79954F7"
+    "D79AB301C1E8F739F792C701C7E800A12EC1F0C3010EC3F0EF5C34EF5E31EFE7"
+    "39EF6F6CB301A9E8F017F0C701A9E8F0E7366AB301D0E8F73FF73FB1D6F7C701"
+    "D2E8F7B140F7C701D3E8F7C701D4E800C701D5E800B188F7C701D6E8F7B155F7"
+    "C701D1E8F7EFC600C701D8E800C701DDE800B195F7C701D0E8F7B301DED0F771"
+    "0FF7D708B1E6F7C701D1E8F7E7DA69B301C7E8F79946F7D7E1B301C8E8F6AD05"
+    "F0B3F1C8E8F7C7F1A9E8F7E0F0F3B301C1E8F739F7C4B1FBF7C701D1E8F7B301"
+    "AEE8F7C701D8E8F79800F7DF529B01DDE8F7DFB09902F6DF379901F6D741AD04"
+    "F0B3F1A9E8F7997CF7D334998DF7DB2FE0F0EEAD04F0B3F1A9E8F7C7F1D8E8F7"
+    "E0F0F3B151F7C701D7E8F7EF42002003EF1B00B301AEE8F7C701DDE8F72765B3"
+    "01D7E8F79108F7C701D7E8F72756AD04F0ACF0F664F6F6A3F700BEF6B3F61AF7"
+    "C7F1D8E8F7E0F0E9B150F7C701D7E8F7B1FFF77B01D9E8F77B01DAE8F77B01DB"
+    "E8F77B01DCE8F7C701DEE8F7F0")
+FUELSEL_WRAP_AT = 0x1FE5C
+FUELSEL_WRAP = bytes.fromhex(
+    "B301D7E8F171F7F19951F1D73EB301DEE8F17701D9E8F17701DAE8F17701DBE8"
+    "F17701DCE8F199FFF1D720B3F9D9E8F1997CF1D316998DF1DB11B0A4F09925F0"
+    "DB09991AF0DB07B0F11DF0E7223EA1D0BEE0A1E0001AEF173EB0F1E311E2ACF0"
+    "E4691900E4A10C00E668E21CD30A6CE41C8CE61C64E21CF0031C6CE41C8CE61C"
+    "481CE21CF0")
+FUELSEL_CALL_AT = 0x1F0A2              # the loop's LCALL 03CCC, in CYL_FUEL_PATCH
+FUELSEL_CALL = bytes.fromhex("EFB70D")
+#: the per-cylinder loop as a `...-tel5` image holds it
+CYL_FUEL_PATCH5 = (CYL_FUEL_PATCH[:FUELSEL_CALL_AT - CYL_FUEL_AT] + FUELSEL_CALL
+                   + CYL_FUEL_PATCH[FUELSEL_CALL_AT - CYL_FUEL_AT + len(FUELSEL_CALL):])
+FUELSEL_ROWS = (0x0BED0, 0x0BF00)      # erased in the original, before the 0xBF00 word
+FUELSEL_ROWS_X = 2                     # the maps' row of 1,480 rpm
+TELEMETRY5_CODE = {
+    **{TELEMETRY5_CLEAR_AT + i: (0xFF, b) for i, b in enumerate(TELEMETRY5_CLEAR_PATCH)},
+    **{FUELSEL_WRAP_AT + i: (0xFF, b) for i, b in enumerate(FUELSEL_WRAP)},
+    **{FUELSEL_CALL_AT + i: (CYL_FUEL_OLD[FUELSEL_CALL_AT - CYL_FUEL_AT + i], b)
+       for i, b in enumerate(FUELSEL_CALL)}}
+
 # Recipes with it are kept as data, like the spark map's, in
 # cyl_recipes.json beside this file (ecu/cylfuel.py writes them):
 #
@@ -992,6 +1040,9 @@ CYL_FUEL_CODE = {CYL_FUEL_AT + i: (old, new) for i, (old, new)
 # -- each cylinder's whole map, a row an engine speed. Such a recipe
 # holds every cell of its `from` but the mask's and the factory map's,
 # the patch beside whatever code its `from` has, and the four maps.
+# `"select": true` makes it a `...-tel5` image (above): its `from` must
+# send `...-tel4`'s frames, and each map's rows of 800 and 1,000 rpm must
+# hold one byte throughout -- the byte a request replaces.
 CYL_RECIPES = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                            "cyl_recipes.json")
 
@@ -1018,14 +1069,29 @@ def cylfuel_recipe(entry, recipes):
     gone = set(range(FUEL_MAP_DATA, FUEL_MAP_DATA + 48)) | {CYL_MASK}
     cells = {a: v for a, v in recipes[base].get("cells", {}).items()
              if a not in gone}
-    return dict(recipes[base], cells=cells, cylfuel=out,
-                code={**recipes[base].get("code", {}), **CYL_FUEL_CODE})
+    code = {**recipes[base].get("code", {}), **CYL_FUEL_CODE}
+    select = entry.get("select", False)
+    if select not in (True, False):
+        raise ValueError("`select` is true or false")
+    if select:
+        have = recipes[base].get("code", {})
+        if any(have.get(a) != v for a, v in TELEMETRY4_CODE.items()):
+            raise ValueError("`select` needs a `from` that sends ...-tel4's frames")
+        flat = [len(set(out[c][0] + out[c][1])) == 1 for c in CYL_ORDER]
+        if not all(flat):
+            raise ValueError("`select` needs each map's rows of 800 and "
+                             "1,000 rpm to hold one byte throughout")
+        code.update(TELEMETRY5_CODE)
+    return dict(recipes[base], cells=cells, cylfuel=out, code=code,
+                fuelsel=select)
 
 
-def cylfuel_bytes(orig, maps):
+def cylfuel_bytes(orig, maps, select=False):
     """{address: byte} of the four maps and their addresses, the axes
     taken from the original's map; refuses an image whose map at
-    `FUEL_MAP` has other axes or whose flash for them is not erased."""
+    `FUEL_MAP` has other axes or whose flash for them is not erased.
+    `select`: the table of the rows of 1,480 rpm at `FUELSEL_ROWS` as
+    well (`m59tel.rows_table`), for a `...-tel5` image."""
     try:
         r, c, start, _ = table(orig, FUEL_MAP)
     except ValueError as e:
@@ -1047,6 +1113,16 @@ def cylfuel_bytes(orig, maps):
         data = [v for row in maps[cyl] for v in row]
         for k, b in enumerate(head + bytes(data)):
             out[at + k] = b
+    if select:
+        import m59tel
+        lo, hi = FUELSEL_ROWS
+        if any(b != 0xFF for b in orig[lo:hi]):
+            raise ValueError(f"0x{lo:05X}-0x{hi - 1:05X} is not erased flash")
+        if (lo, hi - lo) != (m59tel.ROWS, m59tel.ROWS_SIZE):
+            raise ValueError("the table's place is m59tel.py's")
+        rows = m59tel.rows_table(head[8:], [maps[c][FUELSEL_ROWS_X] for c in CYL_ORDER])
+        for k, b in enumerate(rows):
+            out[lo + k] = b
     return out
 
 
@@ -1216,11 +1292,12 @@ def shaped(orig, name):
             for i, row in enumerate(remap_rows(c[2], rows, rec["remap"])):
                 img[data + i * n:data + (i + 1) * n] = bytes(row)
     if rec.get("cylfuel"):
+        want = {**CYL_FUEL_CODE, **(TELEMETRY5_CODE if rec.get("fuelsel") else {})}
         if img[CYL_MASK] != orig[CYL_MASK] or any(
-                img[a] != new for a, (_, new) in CYL_FUEL_CODE.items()):
+                img[a] != new for a, (_, new) in want.items()):
             raise ValueError("a factor for each cylinder without its code, "
                              "or with the mask moved")
-        for a, b in cylfuel_bytes(orig, rec["cylfuel"]).items():
+        for a, b in cylfuel_bytes(orig, rec["cylfuel"], rec.get("fuelsel", False)).items():
             img[a] = b
     changes = [(a, orig[a], img[a]) for a in range(len(img))
                if img[a] != orig[a] and not BALANCE[0] <= a < BALANCE[1]]
@@ -1248,6 +1325,8 @@ def shaped_cells(name):
         allowed.update(range(CYL_FUEL_PTRS, CYL_FUEL_PTRS + 8))
         for at in CYL_FUEL_MAPS.values():
             allowed.update(range(at, at + CYL_FUEL_SIZE))
+    if rec.get("fuelsel"):
+        allowed.update(range(*FUELSEL_ROWS))
     return allowed
 
 

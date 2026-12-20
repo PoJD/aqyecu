@@ -1594,11 +1594,132 @@ class TheRunningEngine(unittest.TestCase):
 
 # --- the frames as samples, for the tools written on VCDS's groups ----------
 
-def write_capture(path, frames):
+def write_capture(path, frames, clock=None):
     with open(path, "w") as fh:
+        if clock:
+            fh.write(f"# host clock at the first frame: {clock}\n")
         for f in frames:
             fh.write(f"t{f.can_id:03X}8{f.data.hex().upper()}"
                      f"{f.ts_ms & 0xFFFF:04X}\n")
+
+
+class WhichImage(unittest.TestCase):
+    """The image a capture's frames came from by what the recording is --
+    its own 0x6B2, its bytes registered in summary.json, the recorder's
+    clock line -- never by its name (the audit's A012.3)."""
+
+    def setUp(self):
+        import hashlib
+        import json
+        self.dir = tempfile.TemporaryDirectory()
+        self.addCleanup(self.dir.cleanup)
+        self.d = self.dir.name
+        frames = capture2(300, lambda k: dict(engine2(k), spark=40))
+        self.p94 = self.path("94_wot4tel3_z1.txt", frames)
+        self.p96 = self.path("96_wot4tel4_z1.txt", frames + [burst(5000, 0.0)])
+        fixtures = {}
+        for p in (self.p94, self.p96):
+            with open(p, "rb") as fh:
+                data = fh.read()
+            fixtures[os.path.basename(p)] = {
+                "size": str(len(data)), "sha256": hashlib.sha256(data).hexdigest(),
+                "facts": {}}
+        self.summary = os.path.join(self.d, "summary.json")
+        with open(self.summary, "w") as fh:
+            json.dump({"fingerprint": "x", "fixtures": fixtures}, fh)
+
+    def path(self, name, frames, clock=None):
+        p = os.path.join(self.d, name)
+        write_capture(p, frames, clock)
+        return p
+
+    def copy(self, src, name):
+        p = os.path.join(self.d, name)
+        with open(src, "rb") as a, open(p, "wb") as b:
+            b.write(a.read())
+        return p
+
+    def spark(self, path):
+        with mock_summary(self.summary), contextlib.redirect_stderr(io.StringIO()) as err:
+            g = ecuframe.vcds_log(path)["003"]
+        return [f[3] for _, f in g], err.getvalue()
+
+    def test_a_renamed_94_is_94_and_gives_no_spark(self):
+        for name in ("copy_wot4tel3_z1.txt", "100_wot4tel3_z1.txt", "96_x_z1.txt"):
+            p = self.copy(self.p94, name)
+            self.assertEqual(ecuframe.capture_id(p, self.summary)[0], "94", name)
+            self.assertEqual(ecuframe.telemetry(p, self.summary)[0], "tel3", name)
+            sparks, _ = self.spark(p)
+            self.assertTrue(sparks and all(v == "" for v in sparks), name)
+
+    def test_a_renamed_96_is_96_and_gives_the_spark(self):
+        p = self.copy(self.p96, "94_renamed_z1.txt")
+        self.assertEqual(ecuframe.capture_id(p, self.summary)[0], "96")
+        self.assertEqual(ecuframe.telemetry(p, self.summary)[0], "tel4")
+        sparks, err = self.spark(p)
+        self.assertTrue(sparks and all(v != "" for v in sparks))
+        self.assertEqual(err, "")
+
+    def test_a_three_figure_id_is_read_whole(self):
+        p = self.path("100_new_z1.txt", capture2(50))
+        self.assertEqual(ecuframe.capture_id(p, self.summary),
+                         ("100", "its name alone (not a registered fixture)"))
+        self.assertEqual(ecuframe.capture_id(self.p94, self.summary)[0], "94")
+
+    def test_an_unknown_recording_gives_no_spark_and_says_so(self):
+        p = self.path("96_wot4tel4_z1.txt.new", capture2(300))
+        self.assertEqual(ecuframe.telemetry(p, self.summary, warn=False)[0], None)
+        sparks, err = self.spark(p)
+        self.assertTrue(sparks and all(v == "" for v in sparks))
+        self.assertIn("003.4", err)
+        self.assertIn("not known", err)
+        _, again = self.spark(p)                        # once a recording
+        self.assertEqual(again, "")
+
+    def test_the_recorders_clock_line_from_tel4s_day(self):
+        frames = capture2(50)
+        late = self.path("late_z1.txt", frames, "2026-12-20T21:15:00.000+01:00")
+        early = self.path("early_z1.txt", frames, "2026-12-19T21:15:00.000+01:00")
+        self.assertEqual(ecuframe.telemetry(late, self.summary)[0], "tel4")
+        self.assertEqual(ecuframe.telemetry(early, self.summary, warn=False)[0], None)
+
+    def test_tel5s_own_status_says_which_and_what_it_used(self):
+        st = m59tel.state3((132, 138, 134, 126), True, 3, 3)
+        frames = sorted([Frame(100 + 160 * k, m59tel.CAN_ID3,
+                               m59tel.state3((130, 136, 134, 128)) if k < 2 else st)
+                         for k in range(4)] + capture2(200),
+                        key=lambda f: f.ts_ms)
+        p = self.path("98_x_z1.txt", frames)
+        self.assertEqual(ecuframe.telemetry(p, self.summary)[0], "tel5")
+        self.assertTrue(ecuframe.spark_as_vcds(p, self.summary))
+        seen = ecuframe.fuel_status(p)
+        self.assertEqual(len(seen), 4)
+        chosen = ecuframe.selection(p)
+        self.assertEqual(chosen["used"], (132, 138, 134, 126))
+        self.assertEqual(chosen["taken"], 3)
+        bad = bytearray(st)
+        bad[7] ^= 1
+        p2 = self.path("99_x_z1.txt", [Frame(900, m59tel.CAN_ID3, bytes(bad))] + capture2(50))
+        self.assertIsNone(ecuframe.selection(p2)["used"])   # the sum wrong: the maps' own
+        self.assertIsNone(ecuframe.selection(self.p94))
+        out = io.StringIO()
+        ecuframe.report_selection(p, out=out)
+        self.assertIn("4 statuses before the start", out.getvalue())
+        self.assertIn("the idle's four bytes from the start 1=132 3=138 4=134 2=126: "
+                      "request 3's, accepted", out.getvalue())
+        out = io.StringIO()
+        ecuframe.report_selection(p2, out=out)
+        self.assertIn("NOT USED", out.getvalue())
+        out = io.StringIO()
+        ecuframe.report_selection(self.p94, out=out)
+        self.assertEqual(out.getvalue(), "")
+
+
+@contextlib.contextmanager
+def mock_summary(path):
+    from unittest import mock
+    with mock.patch.object(ecuframe, "SUMMARY", path):
+        yield
 
 
 class AsVcds(unittest.TestCase):
@@ -1627,9 +1748,10 @@ class AsVcds(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             tel4 = os.path.join(d, "96_tel4_z1.txt")
             tel3 = os.path.join(d, "94_tel3_z1.txt")
-            for p in (tel4, tel3):
-                write_capture(p, capture2(300, cells))
-            log, log3 = ecuframe.vcds_log(tel4), ecuframe.vcds_log(tel3)
+            write_capture(tel4, capture2(300, cells), clock="2026-12-21T08:00:00.000+01:00")
+            write_capture(tel3, capture2(300, cells))
+            with contextlib.redirect_stderr(io.StringIO()):
+                log, log3 = ecuframe.vcds_log(tel4), ecuframe.vcds_log(tel3)
         c = cells(250)
         t, f = log["020"][-1]
         self.assertEqual(f, ["0.75", "1.5", "2.25", "3"])
@@ -1637,7 +1759,7 @@ class AsVcds(unittest.TestCase):
         self.assertEqual(float(f[0]), 800.0)
         self.assertAlmostEqual(float(f[2]), 0.434 * c["plate"], places=3)
         self.assertAlmostEqual(float(f[3]), 0.75 * (96 - c["spark"]), places=3)
-        self.assertEqual(log3["003"][-1][1][3], "")       # -tel3: no 003.4
+        self.assertEqual(log3["003"][-1][1][3], "")       # not known: no 003.4
         _, f = log["006"][-1]
         self.assertAlmostEqual(float(f[3]), 100 * (126 - 128) / 128, places=3)
         self.assertAlmostEqual(float(f[2]), 1.5 * ((c["intake"] >> 1) - 32), places=3)

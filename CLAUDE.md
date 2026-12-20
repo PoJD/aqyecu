@@ -87,7 +87,14 @@ ecu/              the engine ECU (M5.9.2): Stage Z's image tools; no image
                   and `recipe NEW ORIG --from BASE --idle C=BYTE ...
                   --why ".." --write` into `ecu/cyl_recipes.json`;
                   its first image, `cyl2860-…`, taken into the plan
-                  20/12; `ecu/README.md`, *A factor for each cylinder*
+                  20/12; `ecu/README.md`, *A factor for each cylinder*.
+                  **`recipe … --select` makes a `-tel5` image whose
+                  four idle bytes are chosen over CAN before the
+                  start** (*the maintainer*, 20/12: the new flash
+                  prepared), with `tools/ecufuel.py` on his word;
+                  `code --image ORIG --recipe NAME --against BASE`
+                  runs it at the desk; `ecu/README.md`, *The idle's
+                  four bytes chosen over CAN*
 tools/            Python, standard library unless noted below
 test/fixtures/    recordings from the car; README.md documents every one
 docs/engine-health/  the car's own engine
@@ -350,8 +357,8 @@ his phone. Check the platform and for a VCDS install; if unclear, ask once.
   sends 0x6B0, 032, 020, 014.4 and the misfires by cylinder, 001/033,
   036, 202, 204.1 and 006.4 are the frame's (`ecuframe.py`;
   `changecheck.py` reads them from it). **A captured drive needs no VCDS
-  log** on an image that sends 0x6B1 as well (a recipe ending in `-tel3`
-  or `-tel4`, the image in the ECU; *the maintainer*, 20/12/2026): 003,
+  log** on an image that sends 0x6B1 as well (a recipe ending in `-tel3`,
+  `-tel4` or `-tel5`, the image in the ECU; *the maintainer*, 20/12/2026): 003,
   004, 055/056 and the fault memory, first and last, are the second
   frame's, and the tools read them there (`changecheck.py`'s
   `second_part`, `aftercapture.py`, the minute table; `plan.md`, *The
@@ -482,7 +489,9 @@ his phone. Check the platform and for a VCDS install; if unclear, ask once.
   line with the laptop's clock at the first frame, kept since 20/12; 0x520,
   the odometer, kept since 10/11; **`|6B0` as well from the first capture on an image that
   sends the ECU's own frame**, a recipe ending in `-tel` or `-tel2`;
-  **`|6B0|6B1` on one ending in `-tel3` or `-tel4`**, which sends a second frame), add it to `FILTERED` in
+  **`|6B0|6B1` on one ending in `-tel3` or `-tel4`**, which sends a second frame;
+  **`|6B0|6B1|6B2` on one ending in `-tel5`**, whose 0x6B2 before the start
+  says which four idle bytes the ECU used), add it to `FILTERED` in
   `tools/test_canlog.py`, a row in `test/fixtures/README.md`, its count in
   `tools/test_coastscan.py` and its entry in `test/fixtures/summary.json`
   (`tools/fixturesummary.py --write`). VCDS logs go to
@@ -632,7 +641,7 @@ his phone. Check the platform and for a VCDS install; if unclear, ask once.
 - **One frame may be sent on the bus, and only on his word, each time**
   (*the maintainer*, 19/12/2026): `tools/ecuclear.py --confirm`, the
   clearing of the engine's fault memory over CAN on an image whose
-  recipe ends in `-tel3` or `-tel4` (`ecu/README.md`, *The fault memory cleared
+  recipe ends in `-tel3`, `-tel4` or `-tel5` (`ecu/README.md`, *The fault memory cleared
   over CAN*) — the ECU's own clearing, **032, the readiness and the
   misfire counters reset with the faults**, as by VCDS's. **Never by
   itself, never as a step of a routine, never on an earlier "ano"**: he
@@ -640,7 +649,15 @@ his phone. Check the platform and for a VCDS install; if unclear, ask once.
   Adapt1 and Adapt2 were read (the MFD's page 6, or the frame); the
   tool's lines go to him and into the session's commit. Without
   `--confirm` it only listens, and that needs no word. The adapter's
-  port is one program's: the capture is not running then. **Nothing
+  port is one program's: the capture is not running then. **The same
+  rule holds `tools/ecufuel.py --confirm`** (*the maintainer*,
+  20/12/2026: the new flash prepared): one request on an image whose
+  recipe ends in `-tel5`, the idle's four bytes chosen before the start
+  (`ecu/README.md`, *The idle's four bytes chosen over CAN*) — **on his
+  word for that one request, each time**, the ignition on and the
+  engine stopped, the bytes read first with `cylfuel.py predict`; the
+  bytes hold until the ignition goes off; its lines go to him and into
+  the session's commit; without `--confirm` it only listens. **Nothing
   else in this repository writes to the bus**, and the rule on VCDS
   above stands as it is. **The converter sends the same frame from its
   version 4.0, on his pedal gesture alone** (19/12/2026: three times to
@@ -698,7 +715,8 @@ python tools/dipshape.py FILE...     # one weak firing per dip or several
 python tools/knockscan.py LOG... [--events] [--cells]   # VCDS 020 through the pulls -- or a capture with 0x6B0 and 0x6B1 in a log's place (020 from 0x6B0, full throttle by 0x6B1's plate, under --cells the ECU's own A6): the knock control's retard counted as rises (one knock = one step, then its decay), by field and rpm band; --cells: the whole map, seconds and knocks by engine speed and load (003's air), a knock told from a stored retard put back; fields 1-4 are cylinders 1, 3, 4, 2 by the ECU's code (the owner, 17/12: the code is trusted over VCDS's label, no check on the car)
 python tools/knockbus.py FILE... [--vcds LOG... --offset S...] [--frames T0 T1] [--gears]   # the knock control's retard through the pulls from the bus alone: 0x280's b4 - b1 frame by frame (b1 carries the computed cylinder's own spark, b4 the four's mean retard; ecu/README.md, *The torque bytes of 0x280*), a pull's largest retard in bits (about degCA at 4,700-5,900 rpm) and its knocks, a floor; --vcds: beside 020, pull by pull; no cylinder named, blind above ~5,900 rpm on the original calibration; --gears: every knock with its gear and the seconds the plate had been open, and the full-throttle seconds and knocks by the spark map's row and gear; the converter keeps the same rule from its version 3.0 (PullRetard, DrvRetard, DrvKnocks; test_knockbus.py holds the two together)
 python tools/ecuframe.py FILE... [--minutes | --dump [--second] [--page N --from S --to S] | --faults [--image ORIGINAL] [--vcds LOG...] | --bus | --knocks | --lambda [--pieces MIN] | --vcds LOG... [--offset S...]] [--labels FILE]   # the ECU's own frame, 0x6B0 (an image whose recipe ends in -tel -- the frame with the ignition on alone, `89` -- or -tel2, with the engine running too; ecu/m59tel.py holds its layout): what the adapter caught by the frame's own counter and against 0x280, when it was sent, and by cylinder -- the ECU's own names -- the roughness an evaluation (202), the misfires counted (015/016's cells), the knock control's retard (020); the lambda controller, the probes, the adaptations; --vcds: the frame against VCDS field by field (202, 020, 033, 036, 032, 006.4, 014.4, 204.1), each log set on the capture by its own values, its header's clock or engine speed, exit 1 unless every field agrees; --bus: the camshaft's mark (cylscan.py) held to the ECU's cylinder counter run by run, and knockbus.py's pulls beside the frame's four retards; --knocks: every knock by cylinder with engine speed, A6, gear and the seconds the plate had been open, a stored retard put back told from a knock, and the seconds and knocks by the spark map's row and gear; reads a capture still being written; --lambda: the lambda loop at every standing idle update by update (the update every 10 ms, the jump, the ramp, half cycles, the gas's time, the probe's crossing to the jump); `89` holds the frame with the engine stopped alone, `90` on with it running; **the second frame, 0x6B1** (a recipe ending in -tel3 or -tel4; `92` on): its catch and its cells' ranges in the report, its cells beside the first's under --vcds (003, 004, 055, 056, 014.3, 026, 030, 037.3, 070, 041, 100), --dump --second, and --faults -- the fault memory record by record as VCDS words it, every change with its second, **each record's first and last filing by the ECU's own running time** (a count every six minutes, sent on pages 3 and 7) with the two cells its entry keeps (named with --image, the owner's original in the scratchpad; raw without) **every record's code in words** (`faultwords.py`) and VCDS's own text for a code it has read off this car (the saved fault readings), and a clearing run over CAN by the count the empty fault page carries, **and with --vcds every fault reading VCDS saved beside the session's logs held to the page at its time** (exit 1 unless each one held agrees; `aftercapture.py` runs it); read only; --labels (or VCDS_LABELS): VCDS's label for each field beside the tool's own name, in the report and under --vcds -- the reader's own copy, the code's cylinder kept where the label names another
-python tools/ecuclear.py [--confirm] [--out FILE] [--port P --listen S --wait S]   # the engine's fault memory cleared over CAN through the USBtin (an image ending in -tel3 or -tel4; **only on the owner's word, each time** -- above): listens (the two frames, the engine stopped, the fault page, 032), sends the one frame only with --confirm, listens again and says cleared (the memory empty, the empty page's count one more), not taken in or no answer; without --confirm listen-only; --out keeps what it heard as a capture
+python tools/ecuclear.py [--confirm] [--out FILE] [--port P --listen S --wait S]   # the engine's fault memory cleared over CAN through the USBtin (an image ending in -tel3, -tel4 or -tel5; **only on the owner's word, each time** -- above): listens (the two frames, the engine stopped, the fault page, 032), sends the one frame only with --confirm, listens again and says cleared (the memory empty, the empty page's count one more), not taken in or no answer; without --confirm listen-only; --out keeps what it heard as a capture
+python tools/ecufuel.py [--set 1=V 3=V 4=V 2=V | --restore] [--confirm] [--out FILE] [--port P --listen S --wait S]   # the idle's four bytes chosen over CAN before the start (an image ending in -tel5; **only on the owner's word, each time** -- above): listens -- 0x6B2's four by cylinder and whose they are, the engine stopped -- and with --confirm sends one request (124-140 each, numbered one past the last accepted), then says accepted (the last two statuses alike and carrying the four), refused, not taken in or no answer; the bytes hold until the ignition goes off; without --confirm listen-only; --out keeps what it heard as a capture
 python tools/faultwords.py [CODE...] [--image ORIGINAL]   # every fault code this ECU can file in words: the 99 P-codes of the image's table at 0x79EE, this project's own lines (the P1 from VW's fault table for the 2.0 l Motronic), kept with the tool; a code or VCDS's number; --image: the list against the image's table, exit 1 unless the same codes; `ecuframe.py --faults` and `ecuclear.py` print them beside every record
 python tools/vcdslabels.py [--labels FILE] [--group GGG]   # the copy of VCDS's label the tools would use (--labels, VCDS_LABELS, a VCDS install) and what it holds; never the repository's
 python tools/aftercapture.py NN... [--write] [--only STEP...] [--expect ... --before CAPS --record X] [--event-en .. --event-cs ..] [--until S] [--date D] [--out FILE]   # the whole reading after a captured session, every tool in order, one report (the routine above)

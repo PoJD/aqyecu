@@ -159,7 +159,8 @@ class Capture:
         if not frames or frames[0].ts_ms is None:
             raise SystemExit(f"{path}: no adapter timestamps; only the _z1 "
                              "logs can be read for this")
-        self.name = os.path.basename(path)[:2]
+        import ecuframe
+        self.name = ecuframe.capture_id(path)[0] or os.path.basename(path)
         self.data = cylscan.read(path, frames)
         self.sig = signals(frames)
         self.sig["oil"] = self.data["oil"]

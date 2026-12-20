@@ -4,6 +4,7 @@ Synthetic logs hold what the count must tell apart -- one knock and its
 decay, a tip-in, a rise at the lift, a log without 003 -- and the three
 logs of `gate` (17/12/2026) pin the figures the documents quote.
 """
+import contextlib
 import io
 import os
 import tempfile
@@ -289,10 +290,15 @@ class FromTheFrames(unittest.TestCase):
     ECU's own A6 (plan.md, *The tools off VCDS's logs*)."""
 
     @staticmethod
-    def write(path, cells, n=1500, rpm=5000.0):
+    def write(path, cells, n=1500, rpm=5000.0, clock=None):
+        """`clock`: the recorder's line with the laptop's time, which says
+        `...-tel4` on from 20/12/2026 (`ecuframe.telemetry`): the image is
+        known by what the recording is, never by its name (A012.3)."""
         import ecuframe
         m59tel = ecuframe.m59tel
         with open(path, "w") as fh:
+            if clock:
+                fh.write(f"# host clock at the first frame: {clock}\n")
             for k in range(n):
                 ms = 1000 + 10 * k
                 q = int(rpm * 4)
@@ -312,8 +318,8 @@ class FromTheFrames(unittest.TestCase):
 
     def test_a_knock_on_cylinder_2_is_020s_field_4(self):
         with tempfile.TemporaryDirectory() as d:
-            path = os.path.join(d, "96_pull_z1.txt")
-            self.write(path, self.pull)
+            path = os.path.join(d, "pull_z1.txt")
+            self.write(path, self.pull, clock="2026-12-21T08:00:00.000+01:00")
             samples, how, interval = knockscan.read(path)
             cells = knockscan.cells(knockscan.read_load(path))
         self.assertIn("0x6B1's plate", how)
@@ -326,9 +332,13 @@ class FromTheFrames(unittest.TestCase):
         self.assertEqual([(e[3], e[7]) for e in ev], [(4, "knock")])
         self.assertEqual(ev[0][2], 140)                       # the ECU's own A6
 
-    def test_a_tel3_capture_gives_no_spark(self):
-        with tempfile.TemporaryDirectory() as d:
-            path = os.path.join(d, "94_pull_z1.txt")
-            self.write(path, self.pull, n=300)
-            samples, _, _ = knockscan.read(path)
-        self.assertTrue(all(s[3] is None for s in samples))
+    def test_an_unknown_image_gives_no_spark(self):
+        # no clock line, not registered: `...-tel3`'s b6 cannot be ruled
+        # out, so 003.4 is left out -- whatever the file is called
+        for name in ("94_pull_z1.txt", "96_pull_z1.txt"):
+            with tempfile.TemporaryDirectory() as d:
+                path = os.path.join(d, name)
+                self.write(path, self.pull, n=300)
+                with contextlib.redirect_stderr(io.StringIO()):
+                    samples, _, _ = knockscan.read(path)
+            self.assertTrue(all(s[3] is None for s in samples), name)

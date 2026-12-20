@@ -1326,7 +1326,9 @@ python cylfuel.py stops ../test/fixtures/NN_name_z1.txt --recipe NAME --write   
 every column — the warm idle stands under the map's first column and
 reads the first cell, and those two rows are what every fuel image so
 far set; V is a byte (128 = 1.0) or `+N` / `−N` steps from BASE's.
-**The rows from 1,480 rpm stay what BASE feeds** unless `--share` names
+**The rows from 1,480 rpm stay what BASE feeds** — cell for cell;
+between cells a count apart where BASE was the factory's path (*Not
+checked*, below) — unless `--share` names
 the cylinders that take the factory map's rows there (as its path
 delivered them, even; the others 128) — `fuel34b` gives them to 3 and
 4, the factory to 1 and 4; `--set` names single cells. A cell under
@@ -1367,8 +1369,15 @@ The desk run is this project's reading of each instruction, not the
 processor (`m96asm.py`); the time a pass takes is counted, not
 measured; the two bits of the gate are not named, so whether the
 factor runs at full throttle is as unknown as before — the rows the
-maps hold there are the ones the image in the car feeds, so nothing
-moves there either way. A code patch that is wrong can stop the engine
+maps hold there are the ones the image in the car fed, cell for cell.
+**Between the cells they are not byte for byte** (the audit's A012.5,
+reproduced 20/12): the old path cut the looked-up byte to an even one,
+a map gives the line cut off, so **from 1,480 rpm cylinders 3 and 4
+differ from `fuel34b` by one count (0.78 %) at 8,832 of the 56,064
+pairs of engine speed and load** — one higher at 13,980 of the 17,664
+cylinder-pairs, one lower at 3,684 (5,000 rpm, `A6` 100: 130 → 131) —
+and 1 and 2, 128 there, not at all. These are points of the grid,
+not time driven. A code patch that is wrong can stop the engine
 running; the flash itself is rewritten over the same cable, and the
 image now in the car goes back the same way.
 
@@ -3423,6 +3432,279 @@ fires the spark by time (*The idle's spark is fired by time*, above).
   takes them at the pass's start and VCDS in its own task. A wrong
   byte costs that one field at the idle; `…-wot4-tel3` goes back in
   if anything else is seen.
+
+### The idle's four bytes chosen over CAN — `…-tel5`: built 20/12/2026 at the desk, not written
+
+*The owner's* word (20/12: the audit looked at and everything taken in,
+**the new flash prepared** — the audit's A012.5 and its design
+`docs/audit/engine-health/A012-CAN.md`). **With the ignition on and the
+engine not yet started, the four idle bytes of the factor of each
+cylinder (*A factor for each cylinder*, above) can be chosen over CAN
+and read back, with no write of the flash; once the crank turns they
+hold until the ignition goes off, and then the image's own come back.**
+The recipe `cyl2860-adv8-swing6-throttle-gate-wot4-tel5` is
+`cyl2860-…-tel4`, the image in the car, with the selection beside it and
+nothing else: its maps are `cyl2860`'s, and with no request it reads
+them as `…-tel4` does at every engine speed and load.
+
+- **What the ECU reads**: each cylinder's map **as if its rows of 800
+  and 1,000 rpm held the byte chosen**, every column — the rows
+  `cylfuel.py --idle` sets — and from 1,480 rpm the map itself.
+  Between 1,000 and 1,480 rpm the line from the byte to the map's row
+  of 1,480 rpm, every division the ECU's own lookup's: **the bytes `X`
+  chosen give at every input what an image with `--idle X` written
+  would** (checked at all 65,536, below). The audit's reference formula
+  (A012-CAN §2) is that, and its figure at 1,040 rpm and A6 30 —
+  129 / 128 / 135 / 133 on 1 / 2 / 3 / 4 — is `cyl2860`'s.
+- **The request** — on **0x6B8**, the clearing's own identifier and
+  message object (*The fault memory cleared over CAN*), told apart by
+  its first byte: `F` (`0x46`) here, `C` there; `CLRFAULT` still clears
+  as before and nothing else does:
+
+| byte | request on 0x6B8 | status on 0x6B2 |
+| --- | --- | --- |
+| 0 | `46` (`F`) | `5x`: the version 5; bit 0 a request accepted and its four in use, bit 3 the request taken last refused |
+| 1 | `01` SET, `02` RESTORE (the image's own) | the number of the request taken last |
+| 2–5 | the four bytes, cylinders 1, 3, 4, 2 (the firing order; nought for RESTORE) | the four the maps' idle rows hold from the start — the request's or the image's own — 1, 3, 4, 2 |
+| 6 | the request's number, 1–255 | the number of the request accepted last (0: none) |
+| 7 | not read | `FF` less the sum of bytes 2–5 |
+
+- **What is taken**: a SET only if **every byte is 124 to 140**
+  (`cylfuel.py`'s own bounds without `--beyond`), else none of them
+  (refused, bit 3); a RESTORE gives the image's own back, not active;
+  the number accepted last, sent again, changes nothing; number 0 or
+  another operation is refused. The status goes out **at once after a
+  request and every 16th burst** (160 ms) besides, **before the start
+  alone**. Object 13's data bytes are the state itself: what 0x6B2
+  says is what the maps read — no second copy to drift from it.
+- **The lock is the loop**: the code stands in bank 5 behind the
+  clearing, in the loop before the start; once the crank turns the
+  ECU never comes back to that loop but through a reset, so **no
+  request is looked at and no status sent with the engine running**,
+  after a stall included. At the next ignition on the ECU's set-up
+  clears object 13, and the first pass writes the image's own four,
+  not active, both numbers nought.
+- **Where the factor reads it**: the loop of *A factor for each
+  cylinder* calls the wrapper in bank 7 in place of the lookup (the
+  `LCALL` at `0x1F0A2`, two bytes: `27 4C` → `B7 0D`); **only while the
+  state holds an accepted request, its sum right and the cylinder's byte
+  in range**, does it give that byte under 1,000 rpm (`A4` ≤ 25) and the
+  line to the row of 1,480 rpm under it (`A4` 26–36: the ECU's lookup on
+  a table of the four rows of 1,480 rpm, then the lookup's own
+  `MULU`/`DIVU` from the byte); else, and from 1,480 rpm, it jumps into
+  the lookup as the loop did. A state written half-way fails the sum
+  and reads the maps; before the crank turns nothing is injected
+  either way.
+
+```
+17E14 FE14  E7 94 00           LJMP 17EAB
+17E17 FE17  E7 ED 00           LJMP 17F07
+...
+17EAB FEAB  B3 01 D0 E8 F7     LDB F7,E8D0[00]
+17EB0 FEB0  3F F7 3F           JBS F7,7,17EF2
+17EB3 FEB3  B1 D6 F7           LDB F7,#D6
+17EB6 FEB6  C7 01 D2 E8 F7     STB F7,E8D2[00]
+17EBB FEBB  B1 40 F7           LDB F7,#40
+17EBE FEBE  C7 01 D3 E8 F7     STB F7,E8D3[00]
+17EC3 FEC3  C7 01 D4 E8 00     STB 00,E8D4[00]
+17EC8 FEC8  C7 01 D5 E8 00     STB 00,E8D5[00]
+17ECD FECD  B1 88 F7           LDB F7,#88
+17ED0 FED0  C7 01 D6 E8 F7     STB F7,E8D6[00]
+17ED5 FED5  B1 55 F7           LDB F7,#55
+17ED8 FED8  C7 01 D1 E8 F7     STB F7,E8D1[00]
+17EDD FEDD  EF C6 00           LCALL 17FA6
+17EE0 FEE0  C7 01 D8 E8 00     STB 00,E8D8[00]
+17EE5 FEE5  C7 01 DD E8 00     STB 00,E8DD[00]
+17EEA FEEA  B1 95 F7           LDB F7,#95
+17EED FEED  C7 01 D0 E8 F7     STB F7,E8D0[00]
+17EF2 FEF2  B3 01 DE D0 F7     LDB F7,D0DE[00]
+17EF7 FEF7  71 0F F7           ANDB F7,#0F
+17EFA FEFA  D7 08              JNE 17F04
+17EFC FEFC  B1 E6 F7           LDB F7,#E6
+17EFF FEFF  C7 01 D1 E8 F7     STB F7,E8D1[00]
+17F04 FF04  E7 DA 69           LJMP 068E1
+17F07 FF07  B3 01 C7 E8 F7     LDB F7,E8C7[00]
+17F0C FF0C  99 46 F7           CMPB F7,#46
+17F0F FF0F  D7 E1              JNE 17EF2
+17F11 FF11  B3 01 C8 E8 F6     LDB F6,E8C8[00]
+17F16 FF16  AD 05 F0           LDBZE F0,#05
+17F19 FF19  B3 F1 C8 E8 F7     LDB F7,E8C8[F0]
+17F1E FF1E  C7 F1 A9 E8 F7     STB F7,E8A9[F0]
+17F23 FF23  E0 F0 F3           DJNZ F0,17F19
+17F26 FF26  B3 01 C1 E8 F7     LDB F7,E8C1[00]
+17F2B FF2B  39 F7 C4           JBS F7,1,17EF2
+17F2E FF2E  B1 FB F7           LDB F7,#FB
+17F31 FF31  C7 01 D1 E8 F7     STB F7,E8D1[00]
+17F36 FF36  B3 01 AE E8 F7     LDB F7,E8AE[00]
+17F3B FF3B  C7 01 D8 E8 F7     STB F7,E8D8[00]
+17F40 FF40  98 00 F7           CMPB F7,00
+17F43 FF43  DF 52              JE 17F97
+17F45 FF45  9B 01 DD E8 F7     CMPB F7,E8DD[00]
+17F4A FF4A  DF B0              JE 17EFC
+17F4C FF4C  99 02 F6           CMPB F6,#02
+17F4F FF4F  DF 37              JE 17F88
+17F51 FF51  99 01 F6           CMPB F6,#01
+17F54 FF54  D7 41              JNE 17F97
+17F56 FF56  AD 04 F0           LDBZE F0,#04
+17F59 FF59  B3 F1 A9 E8 F7     LDB F7,E8A9[F0]
+17F5E FF5E  99 7C F7           CMPB F7,#7C
+17F61 FF61  D3 34              JNC 17F97
+17F63 FF63  99 8D F7           CMPB F7,#8D
+17F66 FF66  DB 2F              JC 17F97
+17F68 FF68  E0 F0 EE           DJNZ F0,17F59
+17F6B FF6B  AD 04 F0           LDBZE F0,#04
+17F6E FF6E  B3 F1 A9 E8 F7     LDB F7,E8A9[F0]
+17F73 FF73  C7 F1 D8 E8 F7     STB F7,E8D8[F0]
+17F78 FF78  E0 F0 F3           DJNZ F0,17F6E
+17F7B FF7B  B1 51 F7           LDB F7,#51
+17F7E FF7E  C7 01 D7 E8 F7     STB F7,E8D7[00]
+17F83 FF83  EF 42 00           LCALL 17FC8
+17F86 FF86  20 03              SJMP 17F8B
+17F88 FF88  EF 1B 00           LCALL 17FA6
+17F8B FF8B  B3 01 AE E8 F7     LDB F7,E8AE[00]
+17F90 FF90  C7 01 DD E8 F7     STB F7,E8DD[00]
+17F95 FF95  27 65              SJMP 17EFC
+17F97 FF97  B3 01 D7 E8 F7     LDB F7,E8D7[00]
+17F9C FF9C  91 08 F7           ORB F7,#08
+17F9F FF9F  C7 01 D7 E8 F7     STB F7,E8D7[00]
+17FA4 FFA4  27 56              SJMP 17EFC
+17FA6 FFA6  AD 04 F0           LDBZE F0,#04
+17FA9 FFA9  AC F0 F6           LDBZE F6,F0
+17FAC FFAC  64 F6 F6           ADD F6,F6
+17FAF FFAF  A3 F7 00 BE F6     LD F6,BE00[F6]
+17FB4 FFB4  B3 F6 1A F7        LDB F7,+1A[F6]
+17FB8 FFB8  C7 F1 D8 E8 F7     STB F7,E8D8[F0]
+17FBD FFBD  E0 F0 E9           DJNZ F0,17FA9
+17FC0 FFC0  B1 50 F7           LDB F7,#50
+17FC3 FFC3  C7 01 D7 E8 F7     STB F7,E8D7[00]
+17FC8 FFC8  B1 FF F7           LDB F7,#FF
+17FCB FFCB  7B 01 D9 E8 F7     SUBB F7,E8D9[00]
+17FD0 FFD0  7B 01 DA E8 F7     SUBB F7,E8DA[00]
+17FD5 FFD5  7B 01 DB E8 F7     SUBB F7,E8DB[00]
+17FDA FFDA  7B 01 DC E8 F7     SUBB F7,E8DC[00]
+17FDF FFDF  C7 01 DE E8 F7     STB F7,E8DE[00]
+17FE4 FFE4  F0                 RET
+```
+
+```
+1FE5C FE5C  B3 01 D7 E8 F1     LDB F1,E8D7[00]
+1FE61 FE61  71 F7 F1           ANDB F1,#F7
+1FE64 FE64  99 51 F1           CMPB F1,#51
+1FE67 FE67  D7 3E              JNE 1FEA7
+1FE69 FE69  B3 01 DE E8 F1     LDB F1,E8DE[00]
+1FE6E FE6E  77 01 D9 E8 F1     ADDB F1,E8D9[00]
+1FE73 FE73  77 01 DA E8 F1     ADDB F1,E8DA[00]
+1FE78 FE78  77 01 DB E8 F1     ADDB F1,E8DB[00]
+1FE7D FE7D  77 01 DC E8 F1     ADDB F1,E8DC[00]
+1FE82 FE82  99 FF F1           CMPB F1,#FF
+1FE85 FE85  D7 20              JNE 1FEA7
+1FE87 FE87  B3 F9 D9 E8 F1     LDB F1,E8D9[F8]
+1FE8C FE8C  99 7C F1           CMPB F1,#7C
+1FE8F FE8F  D3 16              JNC 1FEA7
+1FE91 FE91  99 8D F1           CMPB F1,#8D
+1FE94 FE94  DB 11              JC 1FEA7
+1FE96 FE96  B0 A4 F0           LDB F0,A4
+1FE99 FE99  99 25 F0           CMPB F0,#25
+1FE9C FE9C  DB 09              JC 1FEA7
+1FE9E FE9E  99 1A F0           CMPB F0,#1A
+1FEA1 FEA1  DB 07              JC 1FEAA
+1FEA3 FEA3  B0 F1 1D           LDB 1D,F1
+1FEA6 FEA6  F0                 RET
+1FEA7 FEA7  E7 22 3E           LJMP 03CCC
+1FEAA FEAA  A1 D0 BE E0        LD E0,#BED0
+1FEAE FEAE  A1 E0 00 1A        LD 1A,#00E0
+1FEB2 FEB2  EF 17 3E           LCALL 03CCC
+1FEB5 FEB5  B0 F1 E3           LDB E3,F1
+1FEB8 FEB8  11 E2              CLRB E2
+1FEBA FEBA  AC F0 E4           LDBZE E4,F0
+1FEBD FEBD  69 19 00 E4        SUB E4,#0019
+1FEC1 FEC1  A1 0C 00 E6        LD E6,#000C
+1FEC5 FEC5  68 E2 1C           SUB 1C,E2
+1FEC8 FEC8  D3 0A              JNC 1FED4
+1FECA FECA  6C E4 1C           MULU 1C,E4
+1FECD FECD  8C E6 1C           DIVU 1C,E6
+1FED0 FED0  64 E2 1C           ADD 1C,E2
+1FED3 FED3  F0                 RET
+1FED4 FED4  03 1C              NEG 1C
+1FED6 FED6  6C E4 1C           MULU 1C,E4
+1FED9 FED9  8C E6 1C           DIVU 1C,E6
+1FEDC FEDC  48 1C E2 1C        SUB 1C,E2,1C
+1FEE0 FEE0  F0                 RET
+```
+
+- **Where it is**: bank 5, the clearing's 208 bytes grown to **525 at
+  `0x17DD8`–`0x17FE4`** (its two ways out, the request's and the
+  frame's, now into this; 27 bytes of the bank stay erased); bank 7,
+  **133 bytes at `0x1FE5C`–`0x1FEE0`** (287 stay erased); **the table of
+  the four rows of 1,480 rpm, 48 bytes at `0x0BED0`–`0x0BEFF`**, behind
+  the four maps, inside the sums the balance block keeps. **0x6B2**
+  sends from **message object 13** (`E8D0`–`E8DE`; no instruction of the
+  original names it, and the ECU sets up no 0x6B2), the staging bytes
+  are object 10's (`E8AA`–`E8AE`, never valid). Registers `F0`, `F1`,
+  `F6`, `F7`, as the wait and the factor's loop let them.
+- **The host**: `tools/ecufuel.py` — listens and prints the four by
+  cylinder and whose they are; `--set 1=V 3=V 4=V 2=V --confirm` or
+  `--restore --confirm` sends one request, numbered one more than the
+  one accepted last, only with no engine speed on 0x280 and 0x6B2 on
+  the bus, and says accepted (the last two statuses alike and carrying
+  the four), refused, not taken in or no answer. **It writes to the
+  bus, so it is run on the owner's word, each time** (CLAUDE.md), as
+  `ecuclear.py --confirm` is. A capture from this image keeps 0x6B2
+  (`|6B0|6B1|6B2`), and `cylfuel.py stops` and `tools/ecuframe.py`
+  (`selection()`, its report) read the four the ECU used from it, never
+  from the recipe.
+- **What the desk checked** (`python m59tel.py --image ORIGINAL`, its
+  last part, 17 checks; `python cylfuel.py code --image ORIGINAL
+  --recipe cyl2860-adv8-swing6-throttle-gate-wot4-tel5 --against
+  cyl2860-adv8-swing6-throttle-gate-wot4-tel4`): **a SET taken in 154
+  instructions, the status every 16th burst in 75, 19 refusals tried**
+  (number 0, operations 0 and 3, each byte at 123, 141, 0 and 255: the
+  four and the number accepted stay), the range's ends taken, the
+  number accepted last again changing nothing, RESTORE, a frame come
+  meanwhile left for the next pass, a frame neither `C` nor `F`
+  dropped, `CLRFAULT` still clearing and leaving the selection as it
+  was; `…-tel4`'s clearing standing instruction for instruction in
+  this one; 0x6B2 among none of the ECU's identifiers, object 13 named
+  by none of its code, nor by the running engine's pass; each opcode
+  one of bank 5's own, or bank 7's or the lookup's.
+  **The wrapper on the ECU's own lookup, all 65,536 engine speeds and
+  loads in each of ten states** — no state, the image's own four active
+  and not, four others, the range's ends, a refused request beside an
+  accepted one, four others not active, the sum one off, a byte at 141
+  and at 123 — **against `cylfuel.ecu_lookup` on the maps with those
+  rows, and against `cyl2860-…-tel4` itself or with the four written
+  into its maps' rows: every one held.**
+- **The build**: **SHA-256 `31da0f44…ca3e`**
+  (`31da0f4436161b47a7e6c2fd44d4797f9f5942cf9ddd5be4bb1318c2a9feca3e`),
+  built from the owner's original in the session's scratchpad,
+  `m59img.py verify` OK. Against `cyl2860-…-tel4` (`8f975bc1…4f33`) it
+  differs in 704 bytes: 452 of bank 5, 132 of the wrapper (its one
+  `FF` stood there), the call's 2, the table's 48 and 70 of the balance
+  block (206 of its 257 now used). The bytes are fixed in `m59img.py`
+  (`TELEMETRY5_CLEAR_PATCH`, `FUELSEL_WRAP`, `FUELSEL_CALL`, the table
+  built from the recipe's maps) and held to `m59tel.py`'s (`tel5()`) and
+  to this listing by `test_m59tel.py`.
+- **Not checked, and not known**: **nothing of it has run in the
+  car.** That the 82527 lets the processor read an object's data bytes
+  while it sends them is the datasheet's, not seen here; a reset of the
+  processor with the engine running (the watchdog's) would pass the
+  loop before the start once with the crank turning — whether object 13
+  keeps the request then or the image's own come back is *not known*,
+  either is one of the two states the desk ran. **The audit's design
+  (A012-CAN) is followed but in what the response gives with its
+  reasons** (`docs/engine-health/audit-responses.md`, A012.5): no
+  session tag and no CRC-8 (CAN's own CRC, the status's sum and the
+  number), one identifier and object for both requests (the one free
+  receiving object is the clearing's), and — the audit's bench-only
+  writes aside — the owner's word for each request at the car.
+- **How sure** (*reasoned*): **that the engine starts and runs as on
+  `…-tel4` with no request: about forty-nine in fifty** — the only path
+  the running engine takes that is new is the wrapper's first five
+  instructions and its jump into the lookup, which the desk ran at every
+  input; **that a request is taken and read back: about nine in ten** —
+  object 13 is the first object this project has the ECU send from that
+  the ECU does not set up itself. `cyl2860-…-tel4` goes back in the same
+  way if anything is seen.
 
 ## The procedure
 

@@ -112,11 +112,16 @@ H5 is cylinder 2's window on G61; **the ranking's order unchanged**.
 **Last done — `cyl2860` written and driven** (20/12, 03:57–04:14,
 the drive 04:35–05:29, *the owner*; `97`, the capture alone, no VCDS;
 `idle-log.md`). **Every level moved the way predicted, none past one
-drive's noise** (`changecheck.py check 97`): the 29½-minute warm stop
-by the mark — held to the ECU's counter in every frame — **1 +3.0, 3
-+0.8, 4 −0.1, 2 −3.7 %** (predicted +1.0 / −0.5 / +0.2 / −0.6; the
-captures before 1 −1.3, 3 −2.1, 4 +1.4, 2 +2.0), so 1 and 2 moved
-about twice as far as the fit said; weak strokes a thousand 1 3.1, 3
+drive's noise** (`changecheck.py check 97 --before 86-88,91,94`; `check
+97` alone takes `96`, which has no warm stop — the audit's A012.2): the
+29½-minute warm stop by the mark — held to the ECU's counter in every
+frame — **1 +3.0, 3 +0.8, 4 −0.1, 2 −3.7 %** (predicted +1.0 / −0.5 /
++0.2 / −0.6). **Two bases, kept apart**: the fit's own, the six stops on
+`fuel34b` weighed by their length (1 −1.1, 3 −2.2, 4 +2.2, 2 +1.1) — the
+moves +4.1 / +3.0 / −2.3 / −4.8 for the +2.1 / +1.7 / −2.1 / −1.7
+predicted, so 1 moved about twice and 2 about 2.8 times as far as the
+fit said; and the five captures' pooled windows (1 −1.3, 3 −2.1, 4
++1.4, 2 +2.0), the moves +4.3 / +2.9 / −1.5 / −5.7. Weak strokes a thousand 1 3.1, 3
 4.8, 4 2.9, 2 1.6, all four 3.1 against 3.3 (about 12 % fewer
 predicted: not shown); the engine speed, the fuel an hour, the air and
 the spark at the idle as predicted, the last two the second frame's
@@ -520,7 +525,14 @@ pulls once more on the first captured drive at about 20 °C outside or
 over**, the capture alone with no VCDS log (*the owner*, 20/12: a
 captured drive needs none) — no step is
 added before two such drives: **if it shows more knock, a new image
-then** (*the owner*, 18/12 night). Between sessions the MFD back in — the converter's 4.0 since 19/12 night,
+then** (*the owner*, 18/12 night). **Prepared, the write his to name —
+`cyl2860-…-tel5`** (20/12, the audit's A012.5 taken in; `31da0f44…ca3e`,
+checked at the desk, not written): the image in the ECU with the four
+idle bytes choosable over CAN before the start (`tools/ecufuel.py`, on
+his word each time) and read back on 0x6B2; with no request it is
+`cyl2860`; its drive a warm stop with no request (`plan.md`, *When he
+names the day*; `ecu/README.md`, *The idle's four bytes chosen over
+CAN*). Between sessions the MFD back in — the converter's 4.0 since 19/12 night,
 its TRI with it since 20/12 (put up by mfd15's `tools/odss.py`) —
 its pages photographed after each drive; the fault memory read at each session (on a capture its fault page), **any
 P0301–P0304 said to him at once, the lamp lit or not** (A008.3).
@@ -1207,16 +1219,26 @@ stroke's work against the four's mean, warm:
   1 3.1, 3 4.8, 4 2.9, 2 1.6; the grade 39, the calmest minute 29, no
   dip (the fewest of 62), 3 on its floor throughout. **Against the
   prediction** (`plan.md` Part 2, *`cyl2860`*): every level the way
-  `cylfuel.py predict` said, 1 and 2 about twice as far (+4.3 and
-  −5.7 points on the captures before, where +2.1 and −1.7 were
-  predicted), 3 and 4 about as far; none past a drive's spread; the
-  weak strokes over the four unmoved (3.1 against 3.3). **Minute by
-  minute 2 sank through the stop** — about level for its first five
-  minutes, −3.5 % from the 10th, −8 to −9.4 % over the last five — and
+  `cylfuel.py predict` said; **on the fit's own base** (the six stops
+  on `fuel34b`, weighed by length) 1 moved +4.1 points for +2.1
+  predicted and 2 −4.8 for −1.7 — about twice and 2.8 times — 3 and 4
+  +3.0 and −2.3 for +1.7 and −2.1; on the five captures' pooled windows
+  (`--before 86-88,91,94`) +4.3 and −5.7 for 1 and 2 (the audit's
+  A012.2: the two bases are not mixed); none past a drive's spread; the
+  weak strokes over the four unmoved (3.1 against 3.3; the fit's 12 %
+  fewer is a mean of fitted rates, not a pooled count: not compared as
+  a number). **The fixed windows** (A012.1; minutes from the stop's
+  start, `cylscan.py --minutes`): 0–25 1 +2.6, 3 +0.7, 4 −0.4, 2 −2.8
+  %, weak 33 / 54 / 32 / 15; 2 by window 0–5 +1.0, 15–20 −3.9, 20–25
+  −5.4, 25–30 −8.5. **Minute by minute 2 sank through the stop** —
+  about level for its first five minutes, −3.5 % from the 10th, −8 to
+  −9.4 % over the last five — and
   1 rose with it, from −1.4 to +6.2 %; **the ECU's roughness agrees**:
   2's mean from +0.06 to +0.87, 1's from −0.15 to −0.42, 3 and 4 near
   0. `94`'s 21 minutes (`fuel34b`) had 2 leading the deficit over the
-  last ten too, −1.6 to −4.3 %. *Reasoned*: 2 now gets 3 % less fuel
+  last ten too, −1.6 to −4.3 % — 0–5 +2.8 to 15–20 −3.4, a fall of 6.2
+  points against `97`'s 4.9 over the same windows (A012.1): **the
+  drift is older than `cyl2860`**. *Reasoned*: 2 now gets 3 % less fuel
   after the loop than the mean, and its fall over the stop is what a
   cylinder near its lean edge would show as the head heats and the
   charge thins; one stop does not tell it from the stop's own drift —
@@ -2623,7 +2645,12 @@ retard — each knock's decay counted several times, *By events* below):
   bus, no stored value put back**; full throttle 2nd 26 s, 3rd 40 s,
   4th 8 s (all below 4,800 rpm), **none in 5th**, so the row at 5,000
   rpm was read only in 2nd (5 s) and 3rd (9 s), where it never knocked.
-  The fuel above 1,480 rpm is `fuel34b`'s: nothing predicted there.
+  The fuel above 1,480 rpm is `fuel34b`'s cell for cell, a count
+  apart between the cells on 3 and 4 (the audit's A012.5: 130 → 131 at
+  5,000 rpm and `A6` 100, `ecu/README.md`, *A factor for each
+  cylinder*): nothing predicted there. **The rates by row are the
+  frame's classified knocks from `90` on, the bus's proxy before**
+  (`85`–`88`, `knockbus.py`): the two are never pooled (A012.4).
 - **The row at 5,000 rpm before the fit** (17/12 night;
   `knockscan.py --cells` log by log, 003.4's median by a scratch
   script, not kept): at 4,800–5,300 rpm and full throttle the six

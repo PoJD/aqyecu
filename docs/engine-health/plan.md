@@ -74,6 +74,31 @@ over CAN as they were).
    '^t(1A0|280|288|320|420|480|520|6B0|6B1)'`) and is read by
    `tools/aftercapture.py`.
 
+## When he names the day — `…-tel5`, the idle's four bytes chosen before the start
+
+Built 20/12 at his word (the image prepared, the write his to name):
+`cyl2860-adv8-swing6-throttle-gate-wot4-tel5`, SHA-256 `31da0f44…ca3e`
+— the image in the ECU with the four idle bytes choosable over CAN
+before the start; with no request it is `cyl2860` itself.
+1. **The write session** (as every write): Adapt1 and Adapt2 off the
+   MFD's page 6 and the fault memory — by VCDS, or with the USBtin in
+   by `ecuclear.py` listening — before the black cable; then `python
+   ecu/flash_m59.py write cyl2860-tel5.bin --orig original.bin --out
+   DIR --recipe cyl2860-adv8-swing6-throttle-gate-wot4-tel5 --slow`,
+   its progress every 5 %; the cable out, the ignition off a minute,
+   on.
+2. **With the USBtin in, the ignition on, the engine not started**:
+   `python tools/ecufuel.py` listening — 0x6B2 must say **1=130 3=136
+   4=134 2=128 (the image's own)**. Nothing is sent.
+3. **One captured drive by the protocol (below), a change that can
+   move the idle**: the warm stop of 25 minutes, no pulls, **no
+   request sent**. From this image every capture keeps 0x6B2 too
+   (`grep -E '^(#|t(1A0|280|288|320|420|480|520|6B0|6B1|6B2))'`) and is
+   started before the ignition.
+4. **A request (`ecufuel.py --set … --confirm`) only on his word, each
+   time**, the ignition on and the engine stopped, its lines into the
+   session's commit; its bytes read with `cylfuel.py predict` first.
+
 ## Later, no date — `calm1`, a gentle drive and a long stop
 
 The laptop session — a drive read on the idle alone (the protocol,
@@ -159,7 +184,7 @@ change's own step says which.
      *the owner*, 20/12: whichever is plugged in); on a captured drive
      alone the capture's first fault page (0x6B1) is it.
 2. The USBtin capture from before the ignition, **no VCDS log** on an
-   image with both frames (`…-tel3`, `…-tel4`; the image in the ECU)
+   image with both frames (`…-tel3`, `…-tel4`, `…-tel5`; the image in the ECU)
    unless the step names groups. On an image with 0x6B0 alone: 003,
    014 003 on a drive read on the idle; without the frame: 014 001
    003.
@@ -209,7 +234,9 @@ counted as rises, a 10 s of full throttle by the spark map's row —
 **from the ECU's frame** (`ecuframe.py --knocks`: its four retards by
 cylinder at the ECU's own `A6`, a stored value put back not counted),
 and by `knockbus.py --gears`, which reads the drives before the frame
-(`87`, `88`) the same way. **A row's stretch of 40 s or more over 0.3
+(`87`, `88`) the same way — **a proxy, never pooled with the frame's
+classified knocks** (the audit's A012.4); `97` held no second in 5th
+at 4,800–5,300 rpm, so `94`'s 0.15 stands alone. **A row's stretch of 40 s or more over 0.3
 a 10 s gives a step** (one step over 0.3, two over 0.6), a stretch
 under 40 s is not judged; read by events against the winter's drives —
 `87`, `88`, `91` and `94` — **and by gear**: a
@@ -276,6 +303,39 @@ the check). *Not known*: why the ECU does it — an image that changed
 its code, not its maps, could move it; a run the mark does not name
 has no names.
 
+## `…-tel5` — why, and how it is read
+
+**Asked by the owner** (20/12: the audit's A012 taken in, the new
+flash prepared): A012.5 and its design (`docs/audit/engine-health/A012-CAN.md`)
+answer his wish to move the four idle bytes without a write and see
+before the start what the ECU will use. **What it buys**: a set of
+bytes tried on one drive and taken back at the ignition's next off,
+with the image a write of them would make (`ecu/README.md`, *The
+idle's four bytes chosen over CAN*: the same at every input, checked
+at the desk) — the half step and each cylinder alone, as `cylfuel.py
+suggest` offers them, a drive each, no write and no 032 reset between.
+**What it costs**: a write now, and code in the factor's path —
+the wrapper's first instructions every pass, which the desk ran at all
+65,536 inputs on the ECU's own lookup.
+
+**Why the warm stop and not the pulls**: with no request the image
+gives `cyl2860`'s four bytes at every input, so it should move
+nothing; the one path the running engine takes that is new is the
+idle's (the wrapper reads its state, then the lookup as before — from
+1,480 rpm the jump alone). Should the code be wrong it is the idle's
+fuel that shows it first.
+
+**How it is read**: `ecuframe.py` (its report, from `aftercapture.py`)
+says the four 0x6B2 carried before the start — **the image's own,
+130 / 136 / 134 / 128, not active**; then `changecheck.py check NN
+--before 97` with the `--expect` of *After a change* (below):
+`cyl2860`'s one capture is its base. A capture on a request's bytes is
+read on what `cylfuel.py predict` said of them, written before the
+drive, and `cylfuel.py stops` takes the bytes its 0x6B2 carried —
+never the recipe's (a capture without 0x6B2 on this image is refused).
+**A request splits a reading as a clearing does**: the drive is read
+on its own bytes, never pooled with the image's.
+
 ## `calm1` — why, and how it is read
 
 **Asked by the owner** (11/12, after two short gentle drives that read
@@ -301,6 +361,16 @@ captures before it only beside them.
 **How it is read** (the whole cloud reading, `changecheck.py check`,
 `cylscan.py --minutes`): **3's state minute by minute through the 25
 minutes**, the time in swells against the long stops after pulls.
+**The stop in fixed windows** (the audit's A012.1): minutes 0–5,
+15–20, 20–25 and — if it runs 30 unbroken — 25–30, each on its own,
+beside the whole 0–25; **never the last five minutes of a shorter stop
+in 25–30's place**, no pause stitched to a later stop. With them, from
+the capture: the oil, 032 and whether it had learnt, how much of the
+stop the ECU's counter saw (the frame's catch), what was switched on or
+off (the bus's states). Weak strokes, the ECU's misfire counts and a
+fault code are three counts, read side by side, never added. Against
+the stops after pulls on the same image in the same windows (`97`'s
+2 fell 4.9 points from 0–5 to 15–20, `94`'s 6.2).
 - **A swell within the 25 minutes, as after pulls** → `66`'s difference
   was the stop's length, not the pulls; the S1 ↔ the drive before
   relation weakens.
@@ -612,6 +682,13 @@ ranking is.
   `97`, came on `cyl2860`, whose `advance=` stood for it — 9.6° from
   the frame through the whole stop, inside the range and beside the
   captures before (9.8°), so `94`'s 10.7° over 17 s was not repeated.
+- **`…-tel5`** (the idle's four bytes chosen before the start, no
+  request sent; *`…-tel5` — why*, above): `--before 97 --expect rpm=
+  fuel_lh= air= advance= d1= d3= d4= d2= weak3= misf_ecu= --record tel5`
+  — with no request the image is `cyl2860`'s at every input, so
+  nothing should move past a drive's spread; the four 0x6B2 carried,
+  130 / 136 / 134 / 128 not active, read beside it. A figure that
+  leaves its range is the code's until a second drive says otherwise.
 - **Step 3, repair A — the soak of 3's and 4's chambers and inlet
   ports, and the EPR flush** (a repair: the pulls and the warm stop
   both): `--expect floor_d3+@H13 swells_h-@H1

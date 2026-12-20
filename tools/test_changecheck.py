@@ -176,9 +176,19 @@ class CheckTest(unittest.TestCase):
             path = os.path.join(d, "p.csv")
             cc.record("a change", rows, "28", got, oc, path)
             cc.record("a change", rows, "28", got, oc, path)   # replaced, not doubled
-            self.assertEqual(len(cc.load_predictions(path)), 2)
+            kept = cc.load_predictions(path)
+            self.assertEqual(len(kept), 2)
             tab = cc.score(path, out=io.StringIO())
         self.assertEqual(tab, {"H1": {"hit": 1}, "H2": {"miss": 1}})
+        # the captures `before` came from and the figure's window are kept
+        # with each prediction (the audit's A012.2)
+        self.assertEqual({r["window"] for r in kept}, {cc.IDLE_WINDOW})
+        self.assertTrue(all(r["base"] and "28" not in r["base"].split() for r in kept))
+
+    def test_the_base_is_the_captures_given(self):
+        rows = _rows(BEFORE + [40, 42], event_at=28)
+        got, oc = cc.check(rows, "28", ["grade-"], out=io.StringIO(), base={"25", "26"})
+        self.assertEqual(got["grade"]["base"], ["25", "26"])
 
 
 class ShareTest(unittest.TestCase):

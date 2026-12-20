@@ -76,7 +76,8 @@ def report(path, out=sys.stdout):
     runs whose known cut is not the cylinder the mark's names put out)."""
     data = cylscan.read(path)
     n = named = wrong = 0
-    name = os.path.basename(path)[:2]
+    import ecuframe
+    name = ecuframe.capture_id(path)[0] or os.path.basename(path)
     for run in cylscan.idle_runs(data):
         sp = spans(data, run)
         slot, margin, means = mark(sp)

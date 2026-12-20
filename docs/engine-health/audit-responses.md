@@ -53,6 +53,12 @@ maintainer decides; a disputed finding keeps both views until he does.
 | A011.4 | accepted | 17/12/2026 | `plan.md` Part 1 *Next* (two pulls to 6,300), Part 2 *The spark at the top* (the samples, the bands); `test/fixtures/README.md` (`85`'s offset) |
 | A011.5 | accepted | 17/12/2026 | `plan.md` Part 1 *Next* (204 before the stop), Part 2 *Misfire detection's load gate*; `ecu/README.md` *Misfire detection*; `vcds.md` *202, 203, 204*; `test/fixtures/README.md` |
 | A011.6 | accepted | 17/12/2026 | `plan.md` Part 2 *`fuel34b`*, "How it is scored" |
+| A012.1 | accepted; **"the driver's own rating" disputed** (the seat rule) | 20/12/2026 | `plan.md` Part 2 *`calm1`* (the fixed windows); `open.md` S1 *`cyl2860` read* |
+| A012.2 | accepted | 20/12/2026 | `open.md` *Where it stands*, S1 *`cyl2860` read*; `tools/changecheck.py` (`PRED_FIELDS` `base`, `window`; `compare()`'s `base`), `tools/test_changecheck.py`; `predictions.csv` (`cyl2860`'s rows recorded again, the two columns) |
+| A012.3 | accepted | 20/12/2026 | `tools/ecuframe.py` (`capture_id`, `telemetry`, `spark_as_vcds`, `TELEMETRY`, `CLOCKED`), `knockscan.py`, `loadaxis.py`, `weakcontext.py`, `altfactor.py`, `changecheck.py`, `cammark.py`, `swellscan.py`, `ecu/cylfuel.py`; `tools/test_ecuframe.py` (`WhichImage`), `tools/test_knockscan.py` |
+| A012.4 | accepted | 20/12/2026 | `open.md` S4 (`cyl2860`'s drive); `plan.md` Part 2 *020 with the pulls at about 20 °C* |
+| A012.5 | accepted: the one-count fact corrected; the design built with four deviations, argued — **the bench-only writes disputed, the owner decides** | 20/12/2026 | `ecu/README.md` *A factor for each cylinder*, *The idle's four bytes chosen over CAN*; `ecu/m59tel.py` (`tel5()`, `_fuel`, `build_wrap`, `checks_fuel`), `ecu/m96asm.py`, `ecu/m59img.py`, `ecu/cylfuel.py` (`--select`, `check_select`, `measure`), `ecu/cyl_recipes.json`; `tools/ecufuel.py`, `tools/ecuframe.py` (`fuel_status`, `selection`, `report_selection`); the tests of each; `plan.md` Part 1 and Part 2 *`…-tel5`*; `CLAUDE.md` (the bus rule, the filter); `open.md` S4 |
+| A012.6 | accepted; nothing to change | 20/12/2026 | — |
 
 ---
 
@@ -1491,3 +1497,201 @@ included; **stays**; and **undecided** for everything between and
 for a stop without names. The first prediction is left as written
 above it.
 
+
+## A012 — Fuel balance, WOT4 and the first drive on `cyl2860` (reviewed [`9c0291c`](https://github.com/PoJD/aqyecu/commit/9c0291c); answered 20/12/2026)
+
+Read with `A012-CAN.md`, `A012-replay.py`, `latest.md` and
+`disagreements.md`. `A012-replay.py` run read-only from the repository
+root (`python3 -I`), with the owner's original from the scratchpad
+(SHA-256 checked) and on `85`–`97`: exit 0, the two images' hashes and
+the idle bytes as published. Every figure below was then taken again
+with the project's own tools — `cylscan.py --minutes`, `ecuframe.py`'s
+frames, `changecheck.py check`, `cylfuel.py`'s fit and lookup,
+`knockbus.py` / `ecuframe.py --knocks`, `m59img.py shaped` — at `main`
+(`b42ad7d`, the review's revision plus its own commit). **All six
+hold in what they measured.** One request is declined on a standing
+rule (A012.1, the driver's rating), and the CAN design is built with
+four deviations, each argued (A012.5) — one of them, writes on the car
+at all, is the owner's to decide.
+
+### A012.1 — Compare the same minutes and keep the counters separate: **accepted; "the driver's own rating" disputed**
+
+**Checked**: `cylscan.py --minutes` on `97`, the stop from `run.T[1]`
+= 1,535.9 s: 0–25 minutes **1 +2.55, 2 −2.78, 3 +0.67, 4 −0.43 %**,
+weak strokes 33 / 15 / 54 / 32 (physical order); the whole 29.8
+minutes 1 +3.0, 2 −3.7, 3 +0.8, 4 −0.1, weak 37 / 19 / 57 / 35 of
+47,517 — the review's rows to the rounding. Cylinder 2 by window:
+0–5 +1.0, 15–20 −3.94, 20–25 −5.36, 25–30 −8.54 (the review's last
+five minutes, −8.42, overlap 20–25 by 15 s, as it says). `94`: 2 from
++2.84 (0–5) to −3.36 (15–20), 6.2 points — **the drift is older than
+`cyl2860`**. The ECU's counters from 0x6B0's `misf1`–`misf4`, positive
+steps by time: `97` 0–25 **0 / 5 / 9 / 6**, 0–20 0 / 3 / 9 / 6, the
+whole stop 0 / 5 / 10 / 7; `94` 0–20 12 / 0 / 11 / 1 — 24 against 18,
+as the review counts.
+**Applied**: `plan.md` Part 2, *`calm1`*: the stop in fixed windows
+0–5, 15–20, 20–25 and (if 30 unbroken) 25–30 beside 0–25, never the
+last five minutes of a shorter stop in 25–30's place, no pause
+stitched; the oil, 032 and its learnt state, the frame's catch and the
+bus's states with it; weak strokes, the ECU's counts and a fault code
+read side by side, never added. `open.md` S1, *`cyl2860` read*: the
+fixed windows and `94`'s drift.
+**Disputed — the driver's own rating**: the project's rule since
+16/12 (`CLAUDE.md`, *The rules for its content*) is that the seat
+enters a reading only when *the owner* says outright that he dislikes
+it or that it got much worse, and is never asked for. Accessory
+changes are on the bus (`canlog.py --states`) or are his to report as
+before (the blower, the seat heater). The owner decides.
+
+### A012.2 — The forecast and the published comparison start from different baselines: **accepted**
+
+**Checked**: `changecheck.py check 97` alone selects `96`, which has no
+warm stop, as the review says; `check 97 --before 86-88,91,94` gives the
+before 1 −1.27, 2 +2.04, 3 −2.12, 4 +1.35 — the published shifts.
+`cylfuel.py`'s fit on the 31 stops before `97` (`97`'s row withheld):
+the six stops on `fuel34b`, weighed `min(minutes / 20, 1)`, 1 −1.13,
+2 +1.10, 3 −2.19, 4 +2.22, the prediction +0.95 / −0.61 / −0.49 / +0.15
+— so 2's move against the model's own base is **−4.79 for −1.71
+predicted, 2.8 times**, and the −5.7 quoted was the other base's. The
+`open.md` citation was wrong.
+**Applied**: `open.md` *Where it stands* and S1 *`cyl2860` read*: the
+command with its `--before`, and both bases stated apart, the moves on
+each. `predictions.csv` gains **`base`** (the captures `before` was
+taken from, those with a value) and **`window`** (how the figure is
+taken: the warm stops' half-minute windows pooled for the levels, the
+longest stop by the crank wheel for the pairs) — `changecheck.py
+record()` writes both, `compare()` returns the base; `cyl2860`'s rows
+recorded again with the same `--expect` and `--before` (their values
+unchanged; the older rows' two columns blank, not reconstructed). The
+12 % fewer weak strokes is a mean of fitted rates, said so where the
+3.1 against 3.3 stands, and not scored as a number: **improvement
+unconfirmed**, as the review keeps it.
+
+### A012.3 — Preserve the telemetry version when a recording is renamed: **accepted**
+
+**Checked**: the review's snippet on `94` and a copy under another name
+(a symlink in the scratchpad): 0 against 4,133 non-blank 003.4 values
+(median 12.0°), as published. `knockscan.read_capture`, `loadaxis` and
+`weakcontext` took the same prefix; `altfactor.log_date` cut an ID to
+two characters; `changecheck.measure`, `cammark` and `swellscan` named
+a capture by its file name's head.
+**Applied**: one resolver in `tools/ecuframe.py`, used by every reader:
+**`capture_id()`** — by the file's bytes when they are a registered
+fixture's (size and SHA-256 in `summary.json`), else the digits before
+the first `_` (`100_…` is 100), else none; **`telemetry()`** — the
+capture's own 0x6B2 (`…-tel5` on, its version nibble), else a
+registered fixture by its bytes and the table of first captures
+(`89` tel, `90` tel2, `92` tel3, `96` tel4), else the recorder's clock
+line from 20/12/2026 (`…-tel4` from then on), else **unknown — 003.4
+left out, one warning on stderr**; `spark_as_vcds()` on top of it.
+After it the renamed `94` gives 0 non-blank 003.4 of 10,265 rows; the
+real `90`, `94`, `96`, `97`, their renamed copies and a truncated
+unregistered file resolve as they should. `test_ecuframe.py`
+(`WhichImage`) holds a renamed `94` (tel3, no spark) and `96` (tel4),
+a three-digit ID, an unknown file (no spark, one warning), the clock
+line before and after 20/12 and a `…-tel5` capture's status;
+`test_knockscan.py`'s capture test now says its image by the clock
+line, and an unknown one by either name gives no spark. **The selection
+of `…-tel5` is bound to the capture the same way**: `cylfuel.py stops`
+takes the four bytes the capture's 0x6B2 carried before the start, and
+refuses a `…-tel5` recipe without it, or 0x6B2 on another recipe.
+
+### A012.4 — WOT4 has one measured improvement in fifth gear: **accepted**
+
+**Checked**: `ecuframe.py --knocks` on `94`: five rises, two of them a
+stored value put back, three knocks, all on cylinder 2; in 5th at
+4,800–5,300 rpm 65.8 s and one knock. `97`: none, and **no second in
+5th** at that row (2nd 5 s and 3rd 9 s only). `91`: 13 rises, one put
+back, twelve knocks. The Poisson figure, exp(−1.975) × 2.975 ≈ 0.41,
+reproduces; `open.md` S4 already said one drive of 66 s does not tell
+0.15 from 0.3 (two times in five).
+**Applied**: `open.md` S4 and `plan.md` Part 2, *020 with the pulls at
+about 20 °C*: the bus's proxy (`85`–`88`, `knockbus.py`) is never pooled
+with the frame's classified knocks; `97` added no exposure in 5th, so
+`94`'s 0.15 stands alone. The hold on `wot4` was already the plan.
+
+### A012.5 — What changed in the binary and what a CAN override must preserve: **accepted: the one-count fact corrected; the design built, four deviations argued**
+
+**Checked**: both images rebuilt from the original with `m59img.py
+shaped` — `fuel34b-…-tel4` `12c9196b…f1a5`, `cyl2860-…-tel4`
+`8f975bc1…4f33`, verify OK; they differ in the mask (1 byte),
+cylinder 1's map (47), the 206 bytes behind the balance block, the 27
+of code and the balance block (137) — no spark cell. **The one count**:
+`cylfuel.ecu_lookup` on `cyl2860`'s maps against the factory path (the
+looked-up byte cut to even) at every input from 1,480 rpm (37 to 255
+by 0 to 255, 56,064 pairs): cylinders 1 and 2 128 throughout,
+cylinders 3 and 4 **one count apart at 8,832 pairs each — one higher at
+13,980 of the 17,664 cylinder-pairs, one lower at 3,684** (130 → 131 at
+5,000 rpm and `A6` 100). The project had said the rows above the idle
+"stay what BASE feeds" and "nothing moves there": true cell for cell,
+not between.
+**Applied — the fact**: `ecu/README.md` *A factor for each cylinder*
+(the recipe's paragraph and *Not checked*) and `open.md` S4.
+**Applied — the design** (the owner, 20/12: "including preparing the
+new flash"): **`cyl2860-adv8-swing6-throttle-gate-wot4-tel5`**, built
+and checked at the desk, **not written** (`ecu/README.md`, *The idle's
+four bytes chosen over CAN*; SHA-256 `31da0f44…ca3e`). What A012-CAN
+asks, and how it stands:
+- **The reference lookup** (§2) exactly: the byte to 1,000 rpm, the
+  line to the unchanged row of 1,480 rpm in 256ths with the lookup's
+  own arithmetic, the image's lookup from 1,480 rpm and for any state
+  not valid. **Checked at all 65,536 inputs in ten states on the ECU's
+  own lookup** against `ecu_lookup` on the maps with the two rows
+  replaced — the review's oracle — and against `cyl2860-…-tel4` itself
+  or with the four written into its rows: all held. Its figure at
+  1,040 rpm and `A6` 30, 129 / 128 / 135 / 133, is the image's.
+- **A separate volatile selection**, initialised from the image's own
+  four at every reset, published and read as one state (object 13's
+  data bytes: the status sent is what the factor reads), guarded by a
+  sum; **the lock structural** — the code runs in the loop before the
+  start alone, which only a reset returns to, so no request and no
+  status after the crank turns, a stall included; RESTORE; the number
+  accepted last again a no-op; a whole request refused on one byte out
+  of range, never clamped; the clearing untouched, neither invoking the
+  other, the pedal gesture the clearing's alone; status every 160 ms
+  and at once after a request; the host (`tools/ecufuel.py`) says
+  requested and confirmed apart, success only on the last two statuses
+  alike carrying the four; the capture keeps 0x6B2 and the stop table
+  takes its bytes, never the recipe's.
+- **Deviation 1 — the identifiers**: the request on **0x6B8**, the
+  clearing's own receiving object, told by its first byte (`F` / `C`),
+  the status on **0x6B2** from object 13 — not a new receive object at
+  0x6C0 and status at 0x6C8. The image sets up no object for 0x6B2 and
+  no instruction names object 13 (checked against the original), and a
+  second receiving object would need a second set-up and its own
+  checks for nothing a byte cannot tell.
+- **Deviation 2 — no session tag and no CRC-8**: the review says itself
+  that neither authenticates; a frame's bits are CAN's CRC-15's, the
+  state the engine reads is guarded by its sum, a retry by the number.
+  The number wraps 255 → 1 rather than locking (255 requests in one
+  window before the start is not a case).
+- **Deviation 3 — a watchdog reset with the engine running**: *not
+  known* whether the loop before the start then passes once with the
+  crank turning; object 13 keeps its request or the image's own come
+  back, both states the desk ran. The review's "write-locked until a
+  verified new key cycle" is not built: no request can be taken with
+  the crank turning in either case.
+- **Deviation 4, disputed — writes on the car**: the review would keep
+  writes to an isolated bench until an ECU-side authorisation and
+  reviewed limits exist. Here the writer is the owner's own tool on
+  his own car, under the rule `ecuclear.py --confirm` keeps (**on his
+  word, each time**, the engine stopped; `CLAUDE.md`), the range is
+  `cylfuel.py`'s own (124–140, what it allows without `--beyond`), and
+  what a set does is `cylfuel.py predict`'s, read before it is sent;
+  the bytes last one ignition. **Whether to write the image and
+  whether to send a request is the owner's.**
+- **Not checked at the desk** (said in the README): the processor (the
+  desk is this project's reading of each opcode), the 82527's reading
+  of an object's data while it sends, the time a pass takes.
+
+### A012.6 — Diagnostic history and project split: **accepted; nothing to change**
+
+**Checked**: `ecuframe.py --faults` on `92`–`97`: `92`'s injector-4
+test from none to one record and then three; `93` P0300, P0304 and
+P1240, then empty with the clearing count at 1; `94`–`97` empty
+throughout. The project keeps the test's faults as the test's
+(`open.md` *Where it stands*, `idle-log.md`), pools them with no
+spontaneous fault, and keeps the adaptations and the fault memory
+before and after every write in `plan.md`'s protocol; the charger's
+damage and the USBtin's ground are `plan.md` Part 1 *Now* and Part 2
+*The charger and the USBtin*, with the whole captures kept in the
+release. Nothing to apply.

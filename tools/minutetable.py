@@ -27,7 +27,7 @@ markdown table, transposed (one row per quantity, so it fits a phone):
   knock control's largest retard and its knocks, in the minute and since
   the capture's start; the lambda controller,
   both probes, 032's two cells; **from the second frame 0x6B1** (a recipe
-  ending in `-tel3` or `-tel4`) 003's air, plate and spark, the minute's
+  ending in `-tel3`, `-tel4` or `-tel5`) 003's air, plate and spark, the minute's
   medians, in VCDS's place (plan.md, *The tools off VCDS's logs*; the
   spark at a standing idle is 003.4 as VCDS shows it from `-tel4` alone).
   These need no name from the mark. At a

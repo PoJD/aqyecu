@@ -467,6 +467,16 @@ Written as worth doing only if those questions were still open after the
 timing belt; the belt is done (8/12), S19 is watched, H7 stands low in the
 ranking.
 
+### E10. The idle's four bytes on the display, before the start — read only
+
+*New 20/12, from the audit's A012-CAN §5.* Once `…-tel5` is in the ECU
+(`ecu/README.md`, *The idle's four bytes chosen over CAN*; prepared, not
+written), the converter could show 0x6B2's four bytes and whose they
+are — the image's own or a request's — on a page with the ignition on,
+so that what the ECU will use is seen at the car without the laptop.
+**Read only**: the converter sends no request, and its pedal gesture
+stays the clearing's alone. Needs E1 (the program memory).
+
 ---
 
 ## F. The tools

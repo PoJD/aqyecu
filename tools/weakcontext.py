@@ -833,10 +833,11 @@ def frame_log(cap):
 def frame_spark(cap):
     """(offs, vcs) as `offsets()` gives them, of the second frame's spark:
     003.4 on 0x6B1's pages 0 and 4 as one log on the capture's own clock
-    -- from an image ending in `-tel4` alone (`ecuframe.TEL3`); ([], {})
-    on any other capture (plan.md, *The tools off VCDS's logs*)."""
+    -- from `...-tel4` on alone, by what the recording is
+    (`ecuframe.spark_as_vcds()`); ([], {}) on any other capture (plan.md,
+    *The tools off VCDS's logs*)."""
     import ecuframe
-    if cap.name in ecuframe.TEL3:
+    if not ecuframe.spark_as_vcds(cap.path):
         return [], {}
     _, _, second = ecuframe.read_both(cap.path)
     pts = [(r.t, ["", "", "", str(ecuframe.m59tel.scaled2("spark", r.fields["spark"]))])

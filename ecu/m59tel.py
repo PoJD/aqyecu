@@ -68,9 +68,21 @@ instructions (`CLEAR_AS`), and `CLEARED` — sent on the fault page while
 the memory is empty — counts the clearings that came back.
 `tools/ecuclear.py` sends the frame.
 
+**The idle's four bytes chosen over CAN before the start** (`tel5()`,
+`_fuel`, `build_wrap()`; the owner, 20/12/2026, on the audit's A012.5 —
+README, *The idle's four bytes chosen over CAN*): a frame on `CLEAR_ID`
+whose b0 is `FUEL_KEY` asks for four idle bytes of the fuel factor (or
+the image's own back); the code behind the clearing judges it and keeps
+the answer in message object 13, which sends it as `CAN_ID3` — the
+state itself — every 160 ms and at once after a request, before the
+start alone; in bank 7 a wrapper round the map lookup reads each
+cylinder's map as if its rows of 800 and 1,000 rpm held the accepted
+byte. With nothing accepted the image's maps are read as they stand.
+`status3`, `state3` and `request3` are its frames'.
+
 **It holds no ECU code.** The bytes are this project's own, and
 `m59img.py` carries the same bytes fixed (`TELEMETRY_PATCH` ...
-`TELEMETRY3_PASS_PATCH`), so that what
+`TELEMETRY3_PASS_PATCH`, `TELEMETRY5_CLEAR_PATCH`, `FUELSEL_WRAP`), so that what
 goes into an image never comes out of an assembler unseen;
 `test_m59tel.py` holds the two together, and both against the listing in
 the README.
@@ -152,6 +164,36 @@ TIMED = (0x8D, 7)                 # the register and its bit: the spark is fired
 SPARK_AS = 0x2D973                # where VCDS's own handler chooses between the two
 _TEL4 = False
 
+# ---- the fuel factor's four idle bytes chosen over CAN before the start
+# (`tel5`; README, *The idle's four bytes chosen over CAN*; the audit's
+# A012.5): bank 5 behind the clearing, bank 7 around the map lookup
+FUEL_KEY = ord("F")               # b0 of a request on CLEAR_ID, where the clearing's is 'C'
+FUEL_SET, FUEL_RESTORE = 1, 2     # b1: take b2-b5 / go back to the image's own four
+FUEL_LOW, FUEL_HIGH = 124, 140    # every byte of a SET: cylfuel.py's own limits
+CAN_ID3 = 0x6B2                   # the status, before the start alone
+OBJ4 = 0xE8D0                     # message object 13: the one the ECU never sets up
+CTL0_4, CTL1_4, ARB_4, CFG_4, DATA4 = OBJ4, OBJ4 + 1, OBJ4 + 2, OBJ4 + 6, OBJ4 + 7
+#: The status frame is the state itself, in object 13's data bytes:
+#: b0 the flags, b1 the number of the request taken last, b2-b5 the four
+#: bytes in the firing order (1, 3, 4, 2), b6 the number of the request
+#: accepted last, b7 0xFF less the four bytes' sum.
+ST_FLAGS, ST_TAKEN, ST_BYTES, ST_ACCEPTED, ST_SUM = (DATA4 + i for i in (0, 1, 2, 6, 7))
+STATUS = 0x50                     # b0's high nibble: the code's version, 5
+ACTIVE, REJECTED = 0x01, 0x08     # b0's bits: the four bytes are a request's; the last refused
+STAGE = STAMP + 3                 # object 10's E8AA-E8AE: a request's b2-b6 before it is judged
+WRAP = 0x1FE5C                    # bank 7: erased flash behind the code of the gate's recipe
+ROWS = 0x0BED0                    # 48 bytes of erased flash before the checksum word
+ROWS_SIZE = 48
+CYL_PTRS = 0x0BE02                # the four maps' addresses, firing order (m59img.CYL_FUEL_PTRS)
+CYL_CALL = 0x1F0A2                # the per-cylinder loop's LCALL 03CCC (m59img.CYL_FUEL_PATCH)
+LOOKUP = 0x3CCC                   # the ECU's map lookup, past `ADD 1A,2A`
+MAP_IDLE = 0x1A                   # a map's row of 1,000 rpm, its first cell: 18 bytes of axes
+X_REG, Y_REG = 0xA4, 0xA6         # the maps' axes: engine speed (40 rpm a unit), load A6
+IDLE_TOP, ROW_X = 25, 37          # 1,000 and 1,480 rpm in the axis's units
+INDEX = 0xF8                      # the loop's counter: the cylinder's place in the firing order
+R1A, R1C, R1D = 0x1A, 0x1C, 0x1D  # the lookup's table slot, its word (256ths) and its byte
+_TEL5 = False
+
 
 @contextlib.contextmanager
 def tel4():
@@ -168,6 +210,23 @@ def tel4():
         yield
     finally:
         _TEL4, CLEAR_PATCH = was
+
+
+@contextlib.contextmanager
+def tel5():
+    """Inside it the code is `...-tel5`'s: `...-tel4`'s frames, and the
+    clearing's code (`build_clear()`) hands a frame on `CLEAR_ID` whose
+    b0 is `FUEL_KEY` to the selection of the four idle bytes, which runs
+    behind it with object 13's status (`_fuel`). The bank 7 part is
+    `build_wrap()`, the same in or out of it."""
+    global _TEL5
+    with tel4():
+        was = _TEL5
+        try:
+            _TEL5 = True
+            yield
+        finally:
+            _TEL5 = was
 
 
 Field = collections.namedtuple("Field", "name kind addr at what")
@@ -543,7 +602,11 @@ def _clear(a):
     again), and **on the eight bytes of `CLEAR_KEY` the generic OBD
     reader's own clearing runs, instruction for instruction (0x15367)**.
     `CLEARED` counts the clearings run. Uses F0 and F7 beside what the
-    ECU's routines use."""
+    ECU's routines use. **Inside `with tel5():`** a frame whose b0 is
+    not the key's goes on to the selection of the four idle bytes
+    (`_fuel`, written behind this code), and every way out but the
+    clearing's own goes through that code's status before the ECU's
+    routine; nothing of the clearing itself changes."""
     a.ldb_mem(F7, CTL0_3)                # object 12 valid? (the ECU's set-up clears 9-15)
     a.jbs(F7, 7, "listening")
     if CLEAR_ID & 7:
@@ -561,7 +624,12 @@ def _clear(a):
     a.ldb_imm(F7, 0x95)                  # control 0: valid, no interrupt
     a.stb_mem(F7, CTL0_3)
     a.label("out")
-    a.ljmp(IDLE)
+    if _TEL5:
+        a.jump("fuel")                   # the selection's status, then the ECU's routine
+        a.label("other")
+        a.jump("request")                # b0 not the key's: perhaps a selection
+    else:
+        a.ljmp(IDLE)
     a.label("listening")
     a.ldb_mem(F7, CTL1_3)
     a.jbc(F7, 1, "out")                  # NewDat clear: no frame came
@@ -570,7 +638,7 @@ def _clear(a):
     for k, b in enumerate(CLEAR_KEY):
         a.ldb_mem(F7, DATA3 + k)
         a.cmpb_imm(F7, b)
-        a.jne("out")
+        a.jne("other" if _TEL5 and k == 0 else "out")
     a.ldb_mem(F7, CTL1_3)
     a.jbs(F7, 1, "out")                  # another came while this one was read: the next pass
     a.stb_mem(0x00, DATA3)               # the key is used up
@@ -582,6 +650,219 @@ def _clear(a):
     a.incb(F0)
     a.stb_mem(F0, CLEARED)
     a.ljmp(IDLE)
+    if _TEL5:
+        _fuel(a)
+
+
+def _fuel(a):
+    """The selection of the four idle bytes, written into `a` behind the
+    clearing (`with tel5():`; README, *The idle's four bytes chosen over
+    CAN*) — the loop before the start alone, which only a reset returns
+    to: **once the crank turns nothing here runs again**, and a request
+    is never looked at with the engine running.
+
+    Every burst (`fuel`): message object 13 set up to send `CAN_ID3`
+    when the ECU's set-up has cleared it — at every reset — and then its
+    data bytes, which are the state, given the image's own four bytes
+    (each map's row of 1,000 rpm, through the four addresses at
+    `CYL_PTRS`), not active, both request numbers 0; the status sent
+    every 16th burst (160 ms).
+
+    A request (`request`, from the clearing once it has taken a frame
+    whose b0 is not 'C'): b0 `FUEL_KEY`, b1 the operation, b2-b5 four
+    bytes in the firing order, b6 its number, b7 not read. b2-b6 are
+    copied first, and the frame is dropped if another came meanwhile (as
+    the clearing does); then, with the status held: number 0 refused,
+    the number accepted last taken again changes nothing; `FUEL_SET`
+    takes the four bytes only if every one is `FUEL_LOW` to `FUEL_HIGH`,
+    else none (refused), and marks them active; `FUEL_RESTORE` gives the
+    image's own four back, not active; anything else refused. The status
+    goes out at once. Uses F0, F1, F6 and F7, as the wait lets them."""
+    a.label("fuel")
+    a.ldb_mem(F7, CTL0_4)                # object 13 valid? (the ECU's set-up clears 9-15)
+    a.jbs(F7, 7, "status")
+    a.ldb_imm(F7, CAN_ID3 >> 3)
+    a.stb_mem(F7, ARB_4)
+    a.ldb_imm(F7, (CAN_ID3 & 7) << 5)
+    a.stb_mem(F7, ARB_4 + 1)
+    a.stb_mem(0x00, ARB_4 + 2)
+    a.stb_mem(0x00, ARB_4 + 3)
+    a.ldb_imm(F7, 0x88)                  # eight bytes, sent, a standard identifier
+    a.stb_mem(F7, CFG_4)
+    a.ldb_imm(F7, 0x55)                  # control 1: nothing pending
+    a.stb_mem(F7, CTL1_4)
+    a.call("image")                      # the image's own four, not active
+    a.stb_mem(0x00, ST_TAKEN)
+    a.stb_mem(0x00, ST_ACCEPTED)
+    a.ldb_imm(F7, 0x95)                  # control 0: valid, no interrupt
+    a.stb_mem(F7, CTL0_4)
+    a.label("status")
+    a.ldb_mem(F7, BURST)
+    a.andb_imm(F7, 0x0F)
+    a.jne("leave")                       # the status every 16th burst
+    a.label("send")
+    a.ldb_imm(F7, 0xE6)                  # send: TxRqst and NewDat set, the hold released
+    a.stb_mem(F7, CTL1_4)
+    a.label("leave")
+    a.ljmp(IDLE)
+    # ---- a request
+    a.label("request")
+    a.ldb_mem(F7, DATA3)
+    a.cmpb_imm(F7, FUEL_KEY)
+    a.jne("status")                      # neither key: dropped, as before
+    a.ldb_mem(F6, DATA3 + 1)             # the operation
+    a.ldbze_imm(F0, 5)
+    a.label("copy")                      # b6 to b2 copied before anything is judged
+    a.ldb_idx(F7, DATA3 + 1, F0)
+    a.stb_idx(F7, STAGE - 1, F0)
+    a.djnz(F0, "copy")
+    a.ldb_mem(F7, CTL1_3)
+    a.jbs(F7, 1, "status")               # another came while this one was read: the next pass
+    a.ldb_imm(F7, 0xFB)                  # the status held while it changes
+    a.stb_mem(F7, CTL1_4)
+    a.ldb_mem(F7, STAGE + 4)             # b6: the request's number
+    a.stb_mem(F7, ST_TAKEN)
+    a.cmpb(F7, 0x00)
+    a.je("refuse")                       # 0 is no number
+    a.cmpb_mem(F7, ST_ACCEPTED)
+    a.je("send")                         # the one accepted last, again: nothing changes
+    a.cmpb_imm(F6, FUEL_RESTORE)
+    a.je("restore")
+    a.cmpb_imm(F6, FUEL_SET)
+    a.jne("refuse")
+    a.ldbze_imm(F0, 4)
+    a.label("range")
+    a.ldb_idx(F7, STAGE - 1, F0)
+    a.cmpb_imm(F7, FUEL_LOW)
+    a.jnc("refuse")                      # a borrow: below the range
+    a.cmpb_imm(F7, FUEL_HIGH + 1)
+    a.jc("refuse")                       # no borrow: above it
+    a.djnz(F0, "range")
+    a.ldbze_imm(F0, 4)
+    a.label("take")
+    a.ldb_idx(F7, STAGE - 1, F0)
+    a.stb_idx(F7, ST_BYTES - 1, F0)
+    a.djnz(F0, "take")
+    a.ldb_imm(F7, STATUS | ACTIVE)
+    a.stb_mem(F7, ST_FLAGS)
+    a.call("sum")
+    a.sjmp("accepted")
+    a.label("restore")
+    a.call("image")
+    a.label("accepted")
+    a.ldb_mem(F7, STAGE + 4)
+    a.stb_mem(F7, ST_ACCEPTED)
+    a.sjmp("send")
+    a.label("refuse")
+    a.ldb_mem(F7, ST_FLAGS)
+    a.orb_imm(F7, REJECTED)
+    a.stb_mem(F7, ST_FLAGS)
+    a.sjmp("send")
+    # ---- the image's own four bytes, not active; then the sum
+    a.label("image")
+    a.ldbze_imm(F0, 4)
+    a.label("map")
+    a.ldbze(F6, F0)
+    a.add(F6, F6)
+    a.ld_idx(F6, CYL_PTRS - 2, F6)       # the map of the cylinder in place F0 - 1
+    a.ldb_short(F7, MAP_IDLE, F6)        # its row of 1,000 rpm
+    a.stb_idx(F7, ST_BYTES - 1, F0)
+    a.djnz(F0, "map")
+    a.ldb_imm(F7, STATUS)
+    a.stb_mem(F7, ST_FLAGS)
+    a.label("sum")
+    a.ldb_imm(F7, 0xFF)
+    for i in range(4):
+        a.subb_mem(F7, ST_BYTES + i)
+    a.stb_mem(F7, ST_SUM)
+    a.ret()
+
+
+def build_wrap():
+    """`...-tel5`'s part in bank 7: (the assembler, its bytes), for
+    erased flash at `WRAP`, called by the per-cylinder loop in place of
+    the map lookup (`CYL_CALL`), with `1A` and `INDEX` as the loop gives
+    them. **While object 13's state holds an accepted request** (b0
+    `STATUS | ACTIVE`, the rejected bit aside; the sum's complement
+    right; the cylinder's byte in range) the cylinder's map is read as if
+    its rows of 800 and 1,000 rpm held that byte: the byte itself to
+    1,000 rpm, between it and the row of 1,480 rpm from the table at
+    `ROWS` (`rows_table`) to 1,480, every division the lookup's own; from
+    1,480 rpm, and whenever the state is not an accepted request, the
+    ECU's lookup on the map itself. Uses F0 and F1 (free there: README,
+    *A factor for each cylinder*) and the lookup's own registers."""
+    a = Asm(m96dis.logical(WRAP))
+    e2, e4, e6 = 0xE2, 0xE4, 0xE6
+    a.ldb_mem(F1, ST_FLAGS)
+    a.andb_imm(F1, 0xFF ^ REJECTED)
+    a.cmpb_imm(F1, STATUS | ACTIVE)
+    a.jne("image")                       # no request accepted: the map as it stands
+    a.ldb_mem(F1, ST_SUM)
+    for i in range(4):
+        a.addb_mem(F1, ST_BYTES + i)
+    a.cmpb_imm(F1, 0xFF)
+    a.jne("image")                       # the four and their sum disagree
+    a.ldb_idx(F1, ST_BYTES, INDEX)       # this cylinder's byte
+    a.cmpb_imm(F1, FUEL_LOW)
+    a.jnc("image")
+    a.cmpb_imm(F1, FUEL_HIGH + 1)
+    a.jc("image")
+    a.ldb(F0, X_REG)                     # the engine speed, read once
+    a.cmpb_imm(F0, ROW_X)
+    a.jc("image")                        # from 1,480 rpm: the map as it stands
+    a.cmpb_imm(F0, IDLE_TOP + 1)
+    a.jc("between")
+    a.ldb(R1D, F1)                       # to 1,000 rpm: the byte itself
+    a.ret()
+    a.label("image")
+    a.ljmp(LOOKUP)
+    a.label("between")                   # 1,040 to 1,440 rpm
+    a.ld_imm(0xE0, ROWS)                 # the row of 1,480 rpm, by the lookup:
+    a.ld_imm(R1A, 0xE0)                  # its slot the register E0 itself
+    a.lcall(LOOKUP)                      # 1C: that row at the load, in 256ths
+    a.ldb(e2 + 1, F1)
+    a.clrb(e2)                           # E2: the byte in 256ths, the row of 1,000 rpm's
+    a.ldbze(e4, F0)
+    a.sub_imm(e4, IDLE_TOP)              # how far above 1,000 rpm
+    a.ld_imm(e6, ROW_X - IDLE_TOP)       # of the gap to 1,480
+    a.sub(R1C, e2)
+    a.jnc("down")                        # a borrow: the row of 1,480 lower
+    a.mulu(R1C, e4)
+    a.divu(R1C, e6)
+    a.add(R1C, e2)
+    a.ret()
+    a.label("down")
+    a.neg(R1C)
+    a.mulu(R1C, e4)
+    a.divu(R1C, e6)
+    a.sub3(R1C, e2, R1C)
+    a.ret()
+    return a, a.finish()
+
+
+def wrap_call():
+    """(the per-cylinder loop's three bytes at `CYL_CALL`, the call of
+    `build_wrap()`'s code)."""
+    d = (m96dis.logical(WRAP) - (m96dis.logical(CYL_CALL) + 3)) & 0xFFFF
+    old = (LOOKUP - (m96dis.logical(CYL_CALL) + 3)) & 0xFFFF
+    return (bytes((0xEF, old & 0xFF, old >> 8)), bytes((0xEF, d & 0xFF, d >> 8)))
+
+
+def rows_table(y_axis, rows1480):
+    """The 48 bytes at `ROWS`: a table the ECU's lookup reads with
+    `INDEX` for its rows (0 to 3, each a point: 1, 1, 1, 253) and the
+    maps' own load axis (`y_axis`: its register, its count and its
+    steps, the maps' bytes 8 to 17), its cells the four maps' rows of
+    1,480 rpm in the firing order."""
+    y_axis = bytes(y_axis)
+    if len(y_axis) != 10 or y_axis[0] != Y_REG or y_axis[1] != 8:
+        raise ValueError("not the maps' load axis (A6, eight points)")
+    if len(rows1480) != 4 or any(len(r) != 8 for r in rows1480):
+        raise ValueError("four rows of eight cells")
+    out = bytes((INDEX, 4, 1, 1, 1, 253)) + y_axis + bytes(v for r in rows1480 for v in r)
+    if len(out) != ROWS_SIZE:
+        raise ValueError("the table is 48 bytes")
+    return out
 
 
 def build(second=False):
@@ -868,6 +1149,42 @@ def scaled(name, raw):
     return SCALE[key][1](raw)
 
 
+def status3(data):
+    """0x6B2's eight bytes (`...-tel5`) -> {version, active, rejected,
+    taken, bytes, accepted, sum_ok}: `bytes` the four in the firing order
+    (cylinders 1, 3, 4, 2), `taken` the number of the request taken last,
+    `accepted` of the one accepted last, `sum_ok` whether b7 is 0xFF less
+    their sum -- what the ECU uses: the four while `active` and `sum_ok`
+    (a byte outside `FUEL_LOW`-`FUEL_HIGH` its map's own), else the
+    image's maps."""
+    data = bytes(data)
+    if len(data) != 8:
+        raise ValueError("0x6B2 carries eight bytes")
+    return {"version": data[0] >> 4, "active": bool(data[0] & ACTIVE),
+            "rejected": bool(data[0] & REJECTED), "taken": data[1],
+            "bytes": tuple(data[2:6]), "accepted": data[6],
+            "sum_ok": (sum(data[2:6]) + data[7]) & 0xFF == 0xFF}
+
+
+def state3(four, active=False, taken=0, accepted=0, rejected=False):
+    """The eight bytes of object 13's state, as `_fuel` writes them."""
+    four = bytes(four)
+    return bytes((STATUS | (ACTIVE if active else 0) | (REJECTED if rejected else 0),
+                  taken)) + four + bytes((accepted, (0xFF - sum(four)) & 0xFF))
+
+
+def request3(op, four, number):
+    """A request's eight bytes on `CLEAR_ID`: `op` `FUEL_SET` or
+    `FUEL_RESTORE`, the four bytes in the firing order (nought for a
+    RESTORE), its number (1-255)."""
+    if op not in (FUEL_SET, FUEL_RESTORE) or not 1 <= number <= 255:
+        raise ValueError("SET or RESTORE, numbered 1 to 255")
+    four = bytes(four) if op == FUEL_SET else bytes(4)
+    if len(four) != 4:
+        raise ValueError("four bytes")
+    return bytes((FUEL_KEY, op)) + four + bytes((number, 0))
+
+
 def decode2(data):
     """A 0x6B1 frame's eight bytes -> (the burst counter, the page, {name:
     raw}). Words are joined low byte first, the fault's code high byte
@@ -1070,7 +1387,8 @@ def run_wait(cells, burst, sent, since_call=6000, in_pass=7000, tick=0x4321,
     since the pass's tick. `second`: the image with the second frame's
     code (object 11 valid unless `cells` says otherwise) and the
     clearing's (object 12 valid with nothing new, unless `cells` says
-    otherwise). `called`: a list that takes (the routine, the list's
+    otherwise; under `tel5()` object 13 valid and nothing pending as
+    well). `called`: a list that takes (the routine, the list's
     end then, the stack pointer) for each of `CLEAR_CALLS` the code
     calls — the desk stands in for the ECU's four routines, each
     returning at once. `again`: control 1 of object 12 reads NewDat set
@@ -1080,6 +1398,7 @@ def run_wait(cells, burst, sent, since_call=6000, in_pass=7000, tick=0x4321,
     data, code = _spaces(cells, second)
     data[CTL0_2], data[CTL1_2] = cells.get(CTL0_2, 0x95), 0x55
     data[CTL0_3], data[CTL1_3] = cells.get(CTL0_3, 0x95), cells.get(CTL1_3, 0x55)
+    data[CTL0_4], data[CTL1_4] = cells.get(CTL0_4, 0x95), cells.get(CTL1_4, 0x55)
     data[BURST] = burst
     data[TICK], data[TICK + 1] = tick & 0xFF, tick >> 8
     t = (tick + in_pass) & 0xFFFF
@@ -1481,8 +1800,9 @@ def checks_second(img=None):
              for off, (old, new) in second_jumps().items()}
     first = (bytes(blank[PATCH:PATCH + 404]), bytes(blank[PASS_PATCH:PASS_PATCH + 376]))
     plain = place(running=True)
+    behind = max(PATCH2 + 0x400, CLEAR_PATCH + len(build_clear()[1]))
     differ = [off for off in range(0x40000) if blank[off] != plain[off]
-              and not PATCH2 <= off < PATCH2 + 0x400
+              and not PATCH2 <= off < behind
               and not PASS_PATCH2 <= off < PASS_PATCH2 + 0x400]
     out.append((f"0x6B0's code as `...-tel2` has it but for one jump's two "
                 f"bytes in each part ({', '.join(f'{o:05X}' for o in differ)}); "
@@ -1800,6 +2120,230 @@ def checks_clear(img=None):
     return out
 
 
+#: The desk's four maps for `...-tel5`: their addresses at `CYL_PTRS`, the
+#: byte of each one's row of 1,000 rpm (`MAP_IDLE`) -- cyl2860's four.
+DESK_MAPS = {1: 0x92CC, 3: 0xBE0A, 4: 0xBE4C, 2: 0xBE8E}
+DESK_IDLE = (130, 136, 134, 128)            # firing order 1, 3, 4, 2
+
+
+def desk_maps():
+    """The cells of `DESK_MAPS`: the four addresses and the four bytes."""
+    out = {}
+    for i, (c, at) in enumerate(DESK_MAPS.items()):
+        out[CYL_PTRS + 2 * i], out[CYL_PTRS + 2 * i + 1] = at & 0xFF, at >> 8
+        out[at + MAP_IDLE] = DESK_IDLE[i]
+    return out
+
+
+def listing_fuel():
+    """`...-tel5`'s code as `m96dis.py` reads it back: the clearing's
+    two new ways out and the selection behind it in bank 5, the wrapper
+    in bank 7."""
+    with tel5():
+        img = place(second=True)
+        a, code = build_clear()
+        at = CLEAR_PATCH + [off for off, t, to in a.lines if to == "fuel"][0]
+        fuel = CLEAR_PATCH + a.labels["fuel"] - m96dis.logical(CLEAR_PATCH)
+        bank5 = (m96dis.listing(img, at, at + 6) + "\n...\n"
+                 + m96dis.listing(img, fuel, CLEAR_PATCH + len(code)))
+    w = bytearray(b"\xff" * 0x40000)
+    wc = build_wrap()[1]
+    w[WRAP:WRAP + len(wc)] = wc
+    return bank5 + "\n\n" + m96dis.listing(bytes(w), WRAP, WRAP + len(wc))
+
+
+def checks_fuel(img=None):
+    """`...-tel5`'s selection on the desk, bank 5: [(what, passed)]. The
+    wrapper in bank 7 is run on the ECU's own lookup by `cylfuel.py code
+    --image ORIG --recipe NAME` (`cylfuel.check_select`); here its code
+    is read back. With the original image, each opcode is held to bank
+    5's and bank 7's own code and the identifier to the ECU's own."""
+    out = []
+    with tel5():
+        blank = place(second=True)
+        a, code = build_clear()
+        ins = m96dis.disasm(blank, CLEAR_PATCH, CLEAR_PATCH + len(code))
+        same = len(ins) == len(a.lines) and all(
+            i.off - CLEAR_PATCH == off and (
+                m96dis.logical(i.target) == a.target(to) and i.text.startswith(text)
+                if to is not None else i.text == text)
+            for i, (off, text, to) in zip(ins, a.lines))
+        left = (CLEAR_PATCH | 0x3FFF) + 1 - CLEAR_PATCH - len(code)
+        out.append((f"the clearing and the selection: {len(code)} bytes at "
+                    f"{CLEAR_PATCH:05X} read back through m96dis.py as the "
+                    f"{len(a.lines)} instructions written; {left} bytes of the "
+                    f"bank left", same and left >= 0))
+        w, wc = build_wrap()
+        wimg = bytearray(b"\xff" * 0x40000)
+        wimg[WRAP:WRAP + len(wc)] = wc
+        wins = m96dis.disasm(bytes(wimg), WRAP, WRAP + len(wc))
+        wsame = len(wins) == len(w.lines) and all(
+            i.off - WRAP == off and (
+                m96dis.logical(i.target) == w.target(to) and i.text.startswith(text)
+                if to is not None else i.text == text)
+            for i, (off, text, to) in zip(wins, w.lines))
+        out.append((f"the wrapper: {len(wc)} bytes at {WRAP:05X} read back as "
+                    f"the {len(w.lines)} instructions written; "
+                    f"{0x20000 - WRAP - len(wc)} bytes of bank 7 left", wsame))
+        pass_text = [t for _, t, _ in build_pass2()[0].lines]
+        out.append(("the running engine's pass names neither object 13 nor the "
+                    "state", not any(f"{OBJ4 >> 4:03X}" in t for t in pass_text)))
+        base = {**DESK_CELLS, **DESK_CELLS2, **fault_cells(DESK_FAULTS), **desk_maps()}
+        back = m96dis.logical(HOOK_WAIT) + 3
+        mine = lambda cpu: [(w, v) for w, v in _plain(cpu)  # noqa: E731
+                            if not (OBJ <= w < OBJ + 15 or OBJ2 <= w < OBJ2 + 15
+                                    or w == SHOWN)]
+        obj13 = lambda cpu: {a: cpu.m[a] for a in range(OBJ4, OBJ4 + 15)}  # noqa: E731
+        state = lambda cpu: bytes(cpu.m[DATA4:DATA4 + 8])  # noqa: E731
+        # set up at a reset
+        cpu, n = run_wait({**base, CTL0_4: 0x55}, 9, 8, second=True)
+        writes = [w for w, _ in mine(cpu)]
+        image = state3(DESK_IDLE)
+        out.append((f"object 13 not valid (every reset): set up to send "
+                    f"{CAN_ID3:03X} -- identifier {cpu.m[ARB_4]:02X} "
+                    f"{cpu.m[ARB_4 + 1]:02X}, configuration {cpu.m[CFG_4]:02X}, "
+                    f"control 1 55 -- its state the maps' own four through "
+                    f"{CYL_PTRS:04X} ({state(cpu).hex(' ').upper()}: not active, "
+                    f"both numbers 0, the sum's complement), control 0 95 last; "
+                    f"nothing sent off the 16th burst",
+                    writes[:6] == [ARB_4, ARB_4 + 1, ARB_4 + 2, ARB_4 + 3, CFG_4, CTL1_4]
+                    and writes[-1] == CTL0_4 and cpu.m[CTL0_4] == 0x95
+                    and cpu.m[CTL1_4] == 0x55 and state(cpu) == image
+                    and (cpu.m[ARB_4] << 3 | cpu.m[ARB_4 + 1] >> 5) == CAN_ID3
+                    and cpu.m[CFG_4] == 0x88 and cpu.top() == back
+                    and set(writes) <= set(range(OBJ4, OBJ4 + 15))))
+        ready = obj13(cpu)
+        ready[CTL1_4] = 0x55
+        # every burst
+        cpu, n = run_wait({**base, **ready}, 9, 8, second=True)
+        quiet = not mine(cpu) and cpu.top() == back
+        cpu, n0 = run_wait({**base, **ready}, 0, 15, second=True)
+        out.append((f"object 13 valid, no request: nothing written off the 16th "
+                    f"burst; on it ({n0} instructions) control 1 E6 alone -- the "
+                    f"status sent every 160 ms",
+                    quiet and mine(cpu) == [(CTL1_4, 0xE6)] and state(cpu) == image))
+
+        def ask(data, st=None, burst=9, again=False):
+            cells = {**base, **ready, CTL1_3: 0x56,
+                     **{DATA3 + k: b for k, b in enumerate(data)}}
+            if st is not None:
+                cells.update({DATA4 + k: b for k, b in enumerate(st)})
+            return run_wait(cells, burst, (burst - 1) & 15, second=True, again=again)
+
+        moved = (132, 138, 134, 126)
+        cpu, n = ask(request3(FUEL_SET, moved, 7))
+        took = [w for w, _ in mine(cpu)]
+        out.append((f"a SET in range ({n} instructions): b2-b6 copied to "
+                    f"{STAGE:04X}-{STAGE + 4:04X} first, the status held (FB), "
+                    f"the four taken, active, both numbers 7, the sum's "
+                    f"complement, sent at once (E6): {state(cpu).hex(' ').upper()}",
+                    state(cpu) == state3(moved, True, 7, 7)
+                    and cpu.m[CTL1_4] == 0xE6 and took[0] == CTL1_3
+                    and took[1:6] == [STAGE + 4, STAGE + 3, STAGE + 2, STAGE + 1, STAGE]
+                    and took[6] == CTL1_4 and cpu.top() == back
+                    and set(took) <= {CTL1_3, CTL1_4, *range(STAGE, STAGE + 5),
+                                      *range(DATA4, DATA4 + 8)}))
+        st = state(cpu)
+        good, tried = True, 0
+        for what, data in (
+                ("number 0", request3(FUEL_SET, moved, 1)[:6] + b"\x00\x00"),
+                ("operation 3", bytes((FUEL_KEY, 3)) + bytes(moved) + b"\x08\x00"),
+                ("operation 0", bytes((FUEL_KEY, 0)) + bytes(moved) + b"\x08\x00"),
+                *((f"byte {k + 1} at {v}", request3(
+                    FUEL_SET, moved[:k] + (v,) + moved[k + 1:], 8))
+                  for k in range(4) for v in (FUEL_LOW - 1, FUEL_HIGH + 1, 0, 255))):
+            cpu, n = ask(data, st)
+            num = data[6]
+            good &= (state(cpu) == state3(moved, True, num, 7, rejected=True)
+                     and cpu.m[CTL1_4] == 0xE6 and cpu.top() == back)
+            tried += 1
+        out.append((f"a request refused ({tried} tried: number 0, operations 0 "
+                    f"and 3, each byte at {FUEL_LOW - 1}, {FUEL_HIGH + 1}, 0 and "
+                    f"255): the four and the number accepted stay, the number "
+                    f"taken and the refused bit set, sent at once", good))
+        cpu, n = ask(request3(FUEL_SET, (128,) * 4, 7), st)
+        out.append(("the number accepted last, again (whatever its bytes): "
+                    "nothing changes, the status sent at once",
+                    state(cpu) == st and cpu.m[CTL1_4] == 0xE6))
+        ends = (FUEL_LOW, FUEL_HIGH, FUEL_LOW, FUEL_HIGH)
+        cpu, n = ask(request3(FUEL_SET, ends, 9), st)
+        out.append((f"the range's ends ({FUEL_LOW}, {FUEL_HIGH}) taken",
+                    state(cpu) == state3(ends, True, 9, 9)))
+        refused = state3(moved, True, 8, 7, rejected=True)
+        cpu, n = ask(request3(FUEL_RESTORE, (), 10), refused)
+        out.append(("a RESTORE: the maps' own four, not active, the refused bit "
+                    "gone, both numbers its",
+                    state(cpu) == state3(DESK_IDLE, False, 10, 10)
+                    and cpu.m[CTL1_4] == 0xE6))
+        cpu, n = ask(request3(FUEL_SET, moved, 11), st, again=True)
+        out.append(("another frame come while a request is read: nothing taken, "
+                    "the status not touched, the frame left for the next pass",
+                    state(cpu) == st and cpu.m[CTL1_3] == 0x56
+                    and cpu.m[CTL1_4] == 0x55))
+        good = True
+        for data in (bytes(8), b"G" + bytes(request3(FUEL_SET, moved, 12))[1:],
+                     b"\xff" * 8):
+            cpu, n = ask(data, st)
+            good &= (mine(cpu) == [(CTL1_3, 0x55)] and state(cpu) == st
+                     and cpu.top() == back)
+        out.append(("a frame whose b0 is neither 'C' nor 'F': taken and dropped "
+                    "as before, the state untouched", good))
+        called = []
+        cells = {**base, **ready, CTL1_3: 0x56,
+                 **{DATA3 + k: b for k, b in enumerate(CLEAR_KEY)},
+                 **{DATA4 + k: b for k, b in enumerate(st)}}
+        cpu, n = run_wait(cells, 9, 8, second=True, called=called)
+        out.append(("the key CLRFAULT clears as before -- the four routines, the "
+                    "count one more -- and leaves the selection as it was",
+                    [r for r, _, _ in called] == list(CLEAR_CALLS)
+                    and cpu.m[CLEARED] == DESK_CLEARED + 1 and state(cpu) == st))
+        cpu, n = ask(request3(FUEL_SET, moved, 13), st, burst=5)
+        out.append(("a request is looked at on any burst, not the 16th alone",
+                    state(cpu)[1] == 13))
+    with tel4():
+        old = build_clear()[0]
+    with tel5():
+        new = build_clear()[0]
+    four = [t for _, t, _ in old.lines]
+    at = [k for k, (_, t, to) in enumerate(new.lines) if to == "request"][0]
+    five = [t for _, t, _ in new.lines[:at] + new.lines[at + 1:len(four) + 1]]
+    jumps = [(t, to) for (_, t, to) in old.lines if to is not None]
+    jumps5 = [(t, to) for (_, t, to) in new.lines[:at] + new.lines[at + 1:len(four) + 1]
+              if to is not None]
+    moved = [(a, b) for a, b in zip(jumps, jumps5) if a != b]
+    out.append((f"`...-tel4`'s clearing stands instruction for instruction in "
+                f"`...-tel5`'s ({len(four)} of them), one jump put in behind "
+                f"its way out; of its jumps only the way out goes elsewhere "
+                f"(IDLE to the selection's status) and the key's first byte's "
+                f"(to the request), the selection's {len(new.lines) - len(four) - 1} "
+                f"instructions behind",
+                four == five and len(moved) == 2
+                and moved[0][1] == ("LJMP", "fuel")
+                and moved[1][1] == ("JNE", "other")))
+    if img is not None:
+        own5 = {i.op for i in m96dis.disasm(img, HOOK_WAIT, PATCH - 0x10)}
+        own7 = ({i.op for i in m96dis.disasm(img, 0x1C000, 0x1F000)}
+                | {i.op for i in m96dis.disasm(img, 0x3CC9, 0x3D9D)})
+        with tel5():
+            ops5 = sorted({i.op for i in m96dis.disasm(
+                place(second=True), CLEAR_PATCH, CLEAR_PATCH + len(build_clear()[1]))})
+        ops7 = sorted({i.op for i in wins})
+        out.append((f"each of the selection's {len(ops5)} opcodes stands in bank "
+                    f"5's own code, each of the wrapper's {len(ops7)} in bank 7's "
+                    f"or the lookup's own (03CC9: its NEG, MULU, DIVU and RET "
+                    f"on 1C as the wrapper's)",
+                    set(ops5) <= own5 and set(ops7) <= own7))
+        seen = {img[r + 2] << 3 | img[r + 3] >> 5 for r in range(0x0680, 0x06C0, 8)}
+        out.append((f"the ECU's own identifiers and the telemetry's three leave "
+                    f"{CAN_ID3:03X} free", CAN_ID3 not in seen | {CAN_ID, CAN_ID2, CLEAR_ID}))
+        nobody = all(not (img[k] == 0xD0 and img[k + 1] == 0xE8)
+                     and not (img[k] == 0xD7 and img[k + 1] == 0xE8)
+                     for k in range(0x2000, 0x3C000))
+        out.append(("no code of the ECU's own names object 13's control or "
+                    "data bytes by address (E8D0, E8D7)", nobody))
+    return out
+
+
 def listing_tel4():
     """The spark's fill of `...-tel4` in each bank, as `m96dis.py` reads
     it back: the four instructions that stand for `...-tel3`'s one."""
@@ -1988,6 +2532,18 @@ def main(argv=None):
     with tel4():
         again = checks(img)
     for what, ok in again + checks_tel4(img):
+        print(("ok     " if ok else "WRONG  ") + what)
+        bad += not ok
+    print()
+    print("`...-tel5`: the idle's four bytes chosen over CAN before the start "
+          "(the clearing's new ways out and the selection in bank 5, the "
+          "wrapper in bank 7; then every check above on its code, and its own)")
+    print()
+    print(listing_fuel())
+    print()
+    with tel5():
+        again = checks(img) + checks_clear(img)
+    for what, ok in again + checks_fuel(img):
         print(("ok     " if ok else "WRONG  ") + what)
         bad += not ok
     return 1 if bad else 0
