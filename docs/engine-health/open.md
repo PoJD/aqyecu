@@ -1257,6 +1257,33 @@ stroke's work against the four's mean, warm:
   watched on the next warm stop. The lambda loop's swing the narrowest
   of 43 (sd 0.86 %; period 1.41 s, the jump and ramp the code's).
   `cylfuel.py stops` wrote the stop into `cylinder-fuel.csv`.
+  **The intake air rose with the stop** (the audit's A014.3; 0x6B1's
+  004.4): 13.8 °C in 0–5, 35.3 in 15–20, 41.8 in 20–25 (`94` 12.8,
+  34.9, 38.8) — so 2's sinking runs with the time *and* the heat under
+  the bonnet, and a stop after a restart, which starts warm, has little
+  of the cool range: **a flat 2 after a restart does not by itself
+  credit a set** (`plan.md` Part 2, *What one evening can show*). By ten
+  minutes (A014.3): 3 +0.01 / +1.26 / +1.11 %, its weak strokes 30 /
+  17 / 10 of about 4,000, **the ECU's counts on 3 8 / 1 / 1** — 3's
+  losses come early in the stop while 2's level moves on. **Each of the
+  ECU's 22 counts on `97` follows a weak stroke of the same cylinder
+  120–320 ms before it, none 320–520 ms** (`94` 23 of 26; 3's 10 of 10
+  and 10 of 11) — the window chosen on the data, so a candidate for the
+  next capture, not a rule; a count is not a weak stroke (57 against
+  10 on 3).
+- **No swell of 3 since the fuel images** (the audit's A014.1;
+  `captures.csv`'s `deepest`): on `85`–`97` the deepest half minute of
+  3 is −3.0 to −6.3 %, nothing near −15 %, where `65` and `66` on the
+  factory split reached −22.3 and −22.7; the audit's search for any
+  rise of 3 over 30–90 s, with no threshold, finds 3.9 points at most on
+  nine stops (4.9 with the windows shifted) against 18.7 and 17.5 on
+  `65` and `66`. **What the fuel images took away is the swell's
+  depth, not only its threshold.** **4's short dips** (A014.2, read
+  again by `cylscan.deviation` on half minutes): `86` first stop
+  1:30 −10.2 → 3:00 +1.3 %, `91` 2:30 −9.4 → 3:30 +5.0, `94` 10:30
+  −4.0 → 11:30 +3.5; `91`'s with no weak stroke of 4 in it — **4 moves
+  by itself with its byte fixed**, so in the `…-tel5` sets it is a
+  control only with its own trace beside it, never assumed flat.
 - **The four against their fuel** (17/12, for *the owner's* question how
   to level the cylinders; every stop a cut names, `78` turned by 360°;
   `captures.csv`'s levels over the longest warm stop). After the loop a
@@ -3135,6 +3162,13 @@ owner's catalyst check, 046, with the new rear probe (his, never
 Claude's); 036 beside 033 at a captured warm stop with a minute at
 2,000 rpm in neutral. S17's flex was asked of the garage at Step 1,
 which found nothing else (8/12).
+**From the frame** (the audit's A014.4, read again from 0x6B0's
+`rear`): the rear's first fall to 0.45 V after the first minute at
+**7:59 on `94` and 7:50 on `97`** (`91` 7:20), its sd 0.019 and 0.024
+V in minutes 1–7 against 0.252 and 0.256 V in 15–20 — the late swing
+following the front by about 0.52–0.56 s; on both stops with no swell
+of 3, the heaters on and the loop's states steady. It repeats, at
+about the eighth minute; it names no cylinder.
 **`wot3b`** (`88`, 18/12 night, 033 036 037 as measuring blocks for
 three minutes, 37 minutes into the warm stop): the rear **0.085–0.745
 V, median 0.535 V, over 0.63 V in 39 % of the samples** and jumping by

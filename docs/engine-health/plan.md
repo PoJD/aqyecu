@@ -459,7 +459,13 @@ strokes it rests on, and the whole stop's pooled figure (`check`)
 beside it, the two never mixed. **4 is a control only if the common
 part held**: 032, the lambda controller's mean and its learnt state
 from the frame at each stop's start and end, before 4's level is read
-as unmoved. If 2 sinks through A's stop as through the base's, the
+as unmoved — and 4's own trace beside it, since 4 has dipped by itself
+for a minute with its byte fixed (`86`, `91`, `94`; A014.2). **The
+windows are set side by side with the intake air, 0x6B1's `A6` and the
+rear probe's state** (A014.3, A014.4): on `97` the intake rose 13.8 →
+35.3 → 41.8 °C over 0–5, 15–20, 20–25 as 2 sank, and a restart starts
+warm, so a set's window is matched to the base's by the intake as well
+as by the minutes; where they do not overlap, no matched figure. If 2 sinks through A's stop as through the base's, the
 shift of two steps did not stop it — which does not clear a share of
 the fuel in it. The order (the base after pulls, A after a stop, B
 last) is in every comparison; a second evening the other way round is

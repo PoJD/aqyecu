@@ -356,6 +356,29 @@ cost: another two hours at the car, no write. Worth asking only once the
 first evening has shown 0x6B2 settled on each set (`ecuframe.py`'s
 report) and the windows held whole.
 
+### C8. Set F — the factory's split at the warm idle — in B's place
+
+*New 20/12, from the audit's A014.5; the owner's to take.* **F, `1=130
+3=128 4=130 2=128`** (the factory's 130 on 1 and 4, 128 on 3 and 2,
+sum 516) sent over CAN like A and B: at the warm idle it gives what
+the factory image gave — **checked at the desk, 962 of 962 inputs at
+the idle (to 1,000 rpm, `A6` to 36)**, 5,678 of 65,536 over the whole
+map (at `A6` 37 the factory's own is 128 throughout) — with today's
+spark, lambda gains, throttle model and gate kept. **The question it
+asks**: does 3's swell come back when 3 loses its fuel on the current
+calibration? Since the fuel images no stop has shown one (`open.md` S1,
+*No swell of 3 since the fuel images*). `cylfuel.py predict`: 3 −1.9 →
+−10.1 %, its weak strokes 3.5 → 13.4 a thousand, the four's +68 %; the
+mean −2.3 %, which the closed loop takes out. **A rougher idle on
+purpose** for 25 minutes; stopped at a flashing lamp, a new misfire
+fault or a shaking he dislikes. A swell back under F and gone on the
+base says the swell answers to the fuel's split on this calibration;
+it does not name the part (an injector, the mixture's spread, a
+valve). B — two more steps on 3 — would wait for a later evening. The
+audit also proposes letting the base, A and F fall on separate drives
+when the laptop's battery runs short, each with its whole 25-minute
+stop, never two halves joined.
+
 ---
 
 ## D. A record of every drive

@@ -63,6 +63,11 @@ maintainer decides; a disputed finding keeps both views until he does.
 | A013.2 | accepted | 20/12/2026 | `tools/changecheck.py` (`weak14n`, `weak23n`), `tools/swellscan.py` (`floors`), `captures.csv` (filled back); `tools/cylscan.py --windows`, `tools/test_cylscan.py`; `plan.md` Part 2 *The same counts on every stop*, *After a change* (sets A and B) |
 | A013.3 | accepted; **the replicate open, the owner's** | 20/12/2026 | `plan.md` Part 2 *What one evening can show*, *After a change*; `docs/proposals.md` C7 |
 | A013.4 | accepted | 20/12/2026 | `tools/ecufuel.py` (`--expect`, `as_expected`), `tools/test_ecufuel.py`; `plan.md` Part 1 *Next* step 2; `ecu/README.md`; `CLAUDE.md` (the tool's line) |
+| A014.1 | accepted | 20/12/2026 | `open.md` S1 *No swell of 3 since the fuel images* |
+| A014.2 | accepted | 20/12/2026 | `open.md` S1; `plan.md` Part 2 *What one evening can show* |
+| A014.3 | accepted | 20/12/2026 | `open.md` S1 *`cyl2860` read*; `plan.md` Part 2 *What one evening can show* |
+| A014.4 | accepted | 20/12/2026 | `open.md` S29 *From the frame* |
+| A014.5 | **open — the owner's** (set F in B's place) | 20/12/2026 | `docs/proposals.md` C8 |
 
 ---
 
@@ -1821,3 +1826,88 @@ reset with the engine running stay *not checked at the desk*, as
 `ecu/README.md` says; the confidence figures there are labelled the
 desk's judgement. A012.5's deviation 4 (writes on the car, the owner's
 decision) stands as it was answered; nothing here adds to it.
+
+
+## A014 — What happens to cylinders 3, 4 and 2 at warm idle (reviewed [`1c28f6a`](https://github.com/PoJD/aqyecu/commit/1c28f6a); answered 20/12/2026)
+
+Read with `A014-replay.py`, `latest.md` and `disagreements.md`.
+`A014-replay.py` run read-only from the repository root (`python3 -I`,
+the output to the scratchpad): exit 0; with `--lookup-only` and the
+owner's original (from his private artifact into the scratchpad,
+SHA-256 `4b7b4682…ca8f` checked, deleted after): exit 0, 962 of 962 and
+5,678 of 65,536. Then each was taken again with the project's own code
+at `282ed60`: `captures.csv`'s `deepest`; `cylscan.deviation()` /
+`weak()` on half minutes and on ten-minute windows; the ECU's counts
+from 0x6B0's `misf1`–`misf4`, step by step; 0x6B1's intake and 0x6B0's
+`rear`; `cylfuel.py predict`; and the idle's lookup by `cylfuel`'s
+`ecu_lookup` — the factory's mask and map, the byte made even, against
+`cyl2860-…-tel4`'s maps with the two low rows at F's bytes (A012.5's
+oracle for `…-tel5`). **All five hold in what they measured.** Four
+are observations, written where they belong; the fifth proposes a
+change to the experiment, which no review makes by itself: it is
+`docs/proposals.md` C8, for the owner.
+
+### A014.1 — The large recovery of 3 is absent even without a threshold: **accepted**
+
+**Checked**: `captures.csv`'s deepest half minute of 3: `85` −3.03,
+`86` −5.43, `88` −6.28, `91` −4.66, `94` −3.54, `97` −4.08 — the
+review's minima where the windows are the same (`86`'s −5.43 is the
+pooled table's, the review's −2.14 / −5.39 its two stops); `65`
+−22.31, `66` −22.70; `swell_share` 0 on every capture since `76`. The
+30–90 s rise search is the review's own; not re-run, its endpoints the
+same windows.
+**Applied**: `open.md` S1, *No swell of 3 since the fuel images*.
+
+### A014.2 — 4 has a short, reversible deficit: **accepted**
+
+**Checked**: `cylscan.deviation()` on the review's half minutes: `86`
+first stop 1:30 −10.24 → 3:00 +1.29 %, `91` 2:30 −9.44 → 3:30 +4.99,
+`94` 10:30 −3.98 → 11:30 +3.48 — the review's figures to the
+hundredth; `86`'s second stop flat (+1.31, +1.03). The purge and the
+202.4 figures are the review's, not re-derived; it claims no cause, and
+neither does the project.
+**Applied**: `open.md` S1 (the same paragraph); `plan.md` Part 2,
+*What one evening can show*: 4 a control only with its own trace
+beside it.
+
+### A014.3 — 3's losses early, 2 shifting through the stop: **accepted**
+
+**Checked** (`97`'s stop 1,535.9–3,321.2 s): by ten minutes 3 +0.01 /
++1.26 / +1.11 %, weak 30/4,002, 17/3,988, 10/3,889; 2 −0.43 / −3.84 /
+−6.88; the ECU's counts 22 (0 / 5 / 10 / 7 on 1 / 2 / 3 / 4), on 3
+8 / 1 / 1; **all 22 with a weak stroke of the same cylinder 120–320 ms
+before, 0 at 320–520 ms**; `94` 23 of 26, 3's 10 of 11. Intake air
+13.8 / 35.3 / 41.8 °C (`94` 12.8 / 34.9 / 38.8). The context table
+around 3's weak strokes (lambda, `A6`, supply, air, spark) is the
+review's, descriptive, not re-run.
+**Applied**: `open.md` S1, *`cyl2860` read* (the intake, the windows,
+the counts' alignment as a candidate, not a rule); `plan.md` Part 2:
+the windows matched by the intake, `A6` and the rear probe's state,
+none where they do not overlap; a flat 2 after a restart credits no set
+by itself.
+
+### A014.4 — S29 repeats on two longer stops: **accepted**
+
+**Checked** (0x6B0's `rear`): first ≤ 0.45 V after the first minute
+7:59 on `94`, 7:50 on `97`; sd 0.019 / 0.024 V in minutes 1–7, 0.252
+/ 0.256 V in 15–20. The 0.52–0.56 s lag is the review's.
+**Applied**: `open.md` S29, *From the frame*.
+
+### A014.5 — F for a diagnostic comparison: **open — the owner's**
+
+**Checked**: the idle's lookup with F against the factory image's, by
+the project's `ecu_lookup`: **962 of 962** at speed input 0–25 and `A6`
+0–36, **5,678 of 65,536** over the whole map, as the review says — at
+the warm idle F is the factory's split, elsewhere not. `cylfuel.py
+predict --idle 1=130 3=128 4=130 2=128`: 3 −1.9 → −10.1 %, its weak
+strokes 3.5 → 13.4 a thousand, 1 +6.1, 2 +4.2, the four's +68 %, the
+mean −2.3 %; B's 3 +1.3, 2.1 — the review's figures.
+**Claude's view**: F asks a sharper question than B. B's two steps on
+3 are, by A013.3, expected to read "not shown"; F's 8 points on 3 are
+past any stop's spread, and it asks whether the swell itself answers
+to the split on today's calibration — the S1 question the fuel images
+left. Its cost is a deliberately rougher 25 minutes. It is a change to
+the experiment and to what runs in the car: **`docs/proposals.md` C8,
+the owner decides**; `plan.md` keeps A and B until he does. The
+battery and separate drives: in C8 with it; the charger's check before
+the drive is already `plan.md` Part 1.
