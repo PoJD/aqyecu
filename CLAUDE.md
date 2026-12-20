@@ -429,7 +429,11 @@ his phone. Check the platform and for a VCDS install; if unclear, ask once.
   in by `ecuclear.py` listening (the image in the ECU sends 0x6B1); then
   `flash_m59.py write … --recipe NAME --slow` with the black cable (every
   write since `ecu8` used `--slow`; `ecu11`'s first try without it failed
-  at the wake, nothing erased), its progress every 5 % by Monitor; then
+  at the wake, nothing erased), its output redirected to a file and its
+  progress every 5 % by Monitor running **`ecu/writewatch.py FILE`** —
+  never a watch written for the session (*the maintainer*, 20/12/2026:
+  each such watch took the slow init's own 10–100 % bar for the
+  write's); then
   the cable out, ignition OFF a minute, ignition on — the other units'
   "no communication" codes left for the next time VCDS is in, no 098
   (above) — the engine's own codes by VCDS, or over CAN on his word with
