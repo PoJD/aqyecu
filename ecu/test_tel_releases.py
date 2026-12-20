@@ -1,0 +1,63 @@
+#!/usr/bin/env python3
+"""tel_releases.json against the recipes: each release of a `...-tel6`
+image (the byte 0x6B2 carries in b1; README, *The idle's four bytes
+saved*) maps to one recipe of that release, the commit its image was
+built at and the image's SHA-256, and every recipe with a release has
+its entry. The SHA-256 itself is checked by building the image from the
+owner's original (`m59img.py shaped`), which the repository never holds.
+
+Standard library only."""
+import json
+import os
+import re
+import sys
+import unittest
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import m59img  # noqa: E402
+
+PATH = os.path.join(HERE, "tel_releases.json")
+
+
+class Releases(unittest.TestCase):
+    def setUp(self):
+        with open(PATH, encoding="utf-8") as f:
+            self.releases = json.load(f)
+
+    def test_every_entry_is_whole_and_its_recipe_carries_it(self):
+        self.assertTrue(self.releases)
+        for key, entry in self.releases.items():
+            with self.subTest(release=key):
+                self.assertRegex(key, r"^[1-9][0-9]{0,2}$")
+                release = int(key)
+                self.assertLessEqual(release, 255)
+                self.assertEqual(set(entry), {"recipe", "commit", "sha256", "built", "why"})
+                self.assertRegex(entry["commit"], r"^[0-9a-f]{7,40}$")
+                self.assertRegex(entry["sha256"], r"^[0-9a-f]{64}$")
+                self.assertRegex(entry["built"], r"^\d{1,2}/\d{1,2}/\d{4}$")
+                recipe = m59img.RECIPES.get(entry["recipe"])
+                self.assertIsNotNone(recipe, entry["recipe"])
+                self.assertEqual(recipe.get("fuelsave"), release)
+                self.assertTrue(entry["recipe"].endswith("-tel6"))
+
+    def test_every_recipe_with_a_release_has_its_entry_and_none_twice(self):
+        saved = {name: r["fuelsave"] for name, r in m59img.RECIPES.items()
+                 if r.get("fuelsave") is not None}
+        self.assertEqual({int(k): e["recipe"] for k, e in self.releases.items()},
+                         {v: k for k, v in saved.items()})
+        hashes = [e["sha256"] for e in self.releases.values()]
+        self.assertEqual(len(hashes), len(set(hashes)))
+
+    def test_the_readme_names_each_release_and_its_hash(self):
+        with open(os.path.join(HERE, "README.md"), encoding="utf-8") as f:
+            readme = f.read()
+        for key, entry in self.releases.items():
+            with self.subTest(release=key):
+                self.assertIn(entry["sha256"], readme)
+                self.assertIn(entry["recipe"], readme)
+                self.assertTrue(re.search(rf"release {key}\b", readme))
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,0 +1,9 @@
+{
+  "1": {
+    "recipe": "cyl2860-adv8-swing6-throttle-gate-wot4-tel6",
+    "commit": "5b8ec9c62e2a676a9b706ba14fbb92e1e4dbe724",
+    "sha256": "8a09da68be7e45e235c023d4c366e57f3a44a17b1b433fee9d343629a49ef0af",
+    "built": "20/12/2026",
+    "why": "The first -tel6 image: cyl2860's maps, a SET, SAVE and RESTORE of the idle's four bytes, the format 6 status on 0x6B2 (the audit's tel6 brief, the ECU's part, on the owner's word). Built from the owner's original at the desk, m59img.py verify OK; not written. Rollback: cyl2860-adv8-swing6-throttle-gate-wot4-tel4 (8f975bc14054b18e9020b6d57188d6b90eb2da4441faeca32acf78fbc37d4f33)."
+  }
+}
