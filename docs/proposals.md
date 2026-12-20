@@ -495,6 +495,32 @@ in `plan.md` in `…-tel5`'s place the same night): one sensor `CylConfig`, the 
 b5–b6, one MFD row in place of *Uptime* — **deferred on the owner's
 word** (20/12; `docs/engine-health/audit-responses.md`, tel6.10).
 
+**Built on a branch, 20/12 night** (*the maintainer*: on a branch in
+canfuel and mfd15 while `…-tel6` is not verified in the car) — **not
+merged, not flashed, not uploaded**; both branches are named
+`claude/pensive-dijkstra-4rgoa9`:
+
+- canfuel [`a8803c8`](https://github.com/PoJD/canfuel/commit/a8803c8):
+  1,418 bytes of program memory back with no figure moved (its
+  `optimisation.md` §13), so it fits the part in the socket, without E1;
+- canfuel [`456b0db`](https://github.com/PoJD/canfuel/commit/456b0db):
+  the reader by the brief's §3 — a ninth filter, the status's CRC, two
+  fresh statuses that agree, none older than 500 ms — for 674 bytes,
+  1,116 left; it would be the converter's 5.0 (its `changelog.md`,
+  *Next*; `frames.md`, *CylConfig*);
+- mfd15 [`177b511`](https://github.com/PoJD/mfd15/commit/177b511): the
+  row in *Uptime*'s place, and a page for it offered beside the owner's
+  (`tri/pages-cylconfig.json`).
+
+*Measured* on the host alone: the brief's frames and table, all 83,521
+tuples, every flip of one and two bits, the ageing across the clock's
+wrap, the scheduler over a capture with statuses put in. *Not checked*:
+anything on the part, the bench or the display — and no capture holds a
+`…-tel6` status. **It waits for 0x6B2 on the bus**: the image written on
+20/12 evening sent none before the start
+([`7cfe82b`](https://github.com/PoJD/aqyecu/commit/7cfe82b)), and with
+none the row reads −1.
+
 ---
 
 ## F. The tools
