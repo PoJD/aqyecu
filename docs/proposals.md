@@ -445,15 +445,6 @@ the steering angle, the injection time, the idle speed target (canfuel's
 `can-decoding.md`, *The bus byte by byte*). *Not checked*: `mfd15` was not
 read on 18/12.
 
-**A fault filed, said on the drive it happened** (*from C9, 19/12*): a
-fault shows nowhere in the car until the lamp does. **`tel3` is in the
-ECU since 19/12 evening** (`92`–`94`), and canfuel's 4.0, cut and
-not flashed, sends a record's P-code as `Fault` on 0x60B (the number
-without its P, each record's in turn, 0 the memory empty; canfuel's
-`docs/firmware/frames.md`), with the display's warning pop-up on any
-code; what is left here is seeing it in the car once the converter's 4.0
-is in. Clearing it from the car is E10.
-
 ### E7. Program memory freed by what no longer watches anything
 
 *New 18/12, the other way to E1.* What is left to give back (the
@@ -469,24 +460,6 @@ receive FIFO of about 14–15 ms on the bus with 0x6B0 (F2). E1's 64 KB part
 makes it moot. **`FuelCntRaw` gives none**: it is a row of the TRI reading
 0x480 itself, no byte of the firmware (canfuel's `install.md`, its check
 of `FuelNow`).
-
-### E10. The fault memory cleared from the car, by a pedal gesture
-
-*New 19/12, the owner's question (19/12 evening): a fault made on purpose
-cleared without connecting VCDS.* **Built the same night at his word, as
-part of the converter's version 4.0** (canfuel's
-[`frames.md`](https://github.com/PoJD/canfuel/blob/main/docs/firmware/frames.md),
-*0x6B8*): the ignition on, the engine stopped, a fault in the memory, the
-accelerator to the floor three times within seven seconds — one
-"CLRFAULT" on 0x6B8, and `Fault` on the display goes to 0. Adapt1 and
-Adapt2 go with the faults, so they are read off page 6 first; with the
-memory empty nothing is sent. The pedal was measured with the engine
-stopped: `33`, four presses to 28–55 % of the travel, and `95`, made for
-it, three to the floor (b5 221, 35 between).
-
-**What is left**: 4.0 is in the converter since 19/12 night; its TRI
-on the MFD, and the first clearing by the pedal seen on the car — which needs a fault to clear. The
-same frame sent by the laptop worked (`93`).
 
 ### E8. Sensors on the display's own inputs — no change to the converter
 

@@ -50,8 +50,8 @@ predictions: this file at [`ae227e4`](https://github.com/PoJD/aqyecu/blob/ae227e
 late night, SHA-256 `12c9196b…f1a5`: `wot4`'s maps, the ECU's own
 frames 0x6B0 and 0x6B1 — the spark of 0x6B1 VCDS's at a standing idle
 too — and the clearing of the fault memory over CAN, 11 bytes further
-on than on `…-wot4-tel3`, not yet tried there: the first clearing he
-asks for is its test).
+on than on `…-wot4-tel3`, run there on 20/12 by the converter's pedal
+gesture, a fault made on purpose cleared).
 1. **The MFD back in**; after each drive its pages photographed into
    the display's album, as before.
 2. The fault memory read at each session with VCDS; **any P0301–P0304

@@ -3163,7 +3163,9 @@ fires the spark by time (*The idle's spark is fired by time*, above).
   capture with 003 beside it said yes (`96`, 95.1 % of 1,256 samples;
   *The second frame, read on the car*). A read that falls between the bit's set and
   `D348`'s store shows the spark before's value. The clearing over
-  CAN has run on the car at its old place alone.
+  CAN ran on the car at its old place (`93`) and, on 20/12, at its
+  new one: the converter's pedal gesture cleared a fault made on
+  purpose (injector 4's connector off), *the owner*.
 - **The build**: **SHA-256 `12c9196b…f1a5`**
   (`12c9196bbf0b5e7d4e771a8ff8cb3902e9404ade8bd7b283f49f96fea3b2f1a5`),
   built from the owner's original in the session's scratchpad,

@@ -40,7 +40,7 @@ bytes on 0x604 are one of the instruments ([`docs/firmware/frames.md`](https://g
 
 ---
 
-## Where it stands — 19 December 2026
+## Where it stands — 20 December 2026
 
 *Only the current state. What was done and measured, day by day, is
 `idle-log.md`; each result is in the evidence of its symptom and
@@ -117,7 +117,10 @@ no fault on the page or by VCDS. **The cold idle by name** (S1,
 *`wot4tel4` read*): 3 the roughest by the ECU (+0.34) and the weakest
 by the mark (−5.7 %, 13 weak strokes a thousand), where `94`'s cold
 idles had 1. No drive, no warm stop; the misfire counts not read (band
-1 not learnt). **The ranking unchanged.**
+1 not learnt). **On 20/12 night** a fault made on purpose (injector 4's
+connector off briefly) showed on the display and **the converter's
+pedal gesture cleared it** — the clearing at the code's new place, and
+032 reset with it (`idle-log.md`, 20/12). **The ranking unchanged.**
 
 **The reading before it — `…-wot4-tel3` written and read** (`92`–`94`, 19/12
 evening; `idle-log.md`): **the knock held in 5th as predicted** —
@@ -475,7 +478,7 @@ injectors', H23 the ECU's throttle model against the new throttle body.
 first captured drive at about 20 °C outside or over** — no step is
 added before two such drives: **if it shows more knock, a new image
 then** (*the owner*, 18/12 night). Between sessions the MFD back in — the converter's 4.0 since 19/12 night,
-its TRI still 3.0's (`../proposals.md`, E10) —
+its TRI with it since 20/12 (put up by mfd15's `tools/odss.py`) —
 its pages photographed after each drive; the fault memory read at each VCDS session, **any
 P0301–P0304 said to him at once, the lamp lit or not** (A008.3).
 

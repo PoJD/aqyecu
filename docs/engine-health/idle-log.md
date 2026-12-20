@@ -4286,9 +4286,30 @@ the step, its reasons and predictions, in [`plan.md` at 2518fc7](https://github.
     cold idles: 1 weakest, −7.0 / −6.6, 3 −2.9 / −3.0).
   - *felt:* not reported.
   - *not known:* the misfire counts (band 1 not learnt after the
-    write, no overrun to learn it); a warm idle on this image; the
-    clearing over CAN at its new place, not tried.
+    write, no overrun to learn it); a warm idle on this image. (The
+    clearing over CAN at its new place ran on 20/12, below.)
 
 The reading in detail: `ecu/README.md`, *The second frame, read on the
 car*; the step, its reasons and predictions, in `plan.md` at the
 commit before the one that read `96`.
+
+## 20 December 2026, night — a fault made on purpose on the display, and cleared by the pedal
+
+- **Repairs:** injector 4's connector pulled briefly at a standing
+  idle (a fault made on purpose, as on `92`) and put back; **the
+  engine's fault memory cleared by the converter's pedal gesture**
+  (its 4.0: three presses to the floor, the ignition on, the engine
+  stopped; 0x6B8 sent once) — the first clearing at the code's new
+  place in `…-wot4-tel4`; 032 reset with it. The display's TRI of the
+  converter's 4.0 put up by mfd15's new `tools/odss.py`, the converter
+  flashed with 4.0 before it.
+- **Tests:** the fault read on the display (0x60B's `Fault`) after the
+  cut, by *the owner*; no capture, no VCDS.
+- **Changes after:**
+  - *measured:* the fault showed on the display; the gesture cleared
+    it (`Fault` back to 0), *the owner*.
+  - *felt:* not reported.
+  - *not known:* the code shown, Adapt1 and Adapt2 before the
+    clearing; the converter's `UNHEALTHY` latched twice with the
+    ignition on and the engine stopped for longer (the cause not
+    known; canfuel's).
