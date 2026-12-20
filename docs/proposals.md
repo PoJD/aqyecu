@@ -497,8 +497,10 @@ word on 20/12, and taken up by him the same night.
 
 **Built, and on `main` of canfuel and mfd15 since 20/12 night** (*the
 maintainer*: on a branch while `…-tel6` was not verified in the car,
-then onto `main` the same night) — **not cut, not flashed, not
-uploaded**:
+then onto `main` the same night, and **cut as the converter's 5.0** at
+his word, canfuel
+[`456359e`](https://github.com/PoJD/canfuel/commit/456359e)) — **not
+flashed, not uploaded**:
 
 - canfuel [`a8803c8`](https://github.com/PoJD/canfuel/commit/a8803c8):
   1,418 bytes of program memory back with no figure moved (its
@@ -506,7 +508,7 @@ uploaded**:
 - canfuel [`456b0db`](https://github.com/PoJD/canfuel/commit/456b0db):
   the reader by the brief's §3 — a ninth filter, the status's CRC, two
   fresh statuses that agree, none older than 500 ms — for 674 bytes,
-  1,116 left; the converter's 5.0-to-be (its `changelog.md`, *Next*;
+  1,116 left; the converter's 5.0 (its `changelog.md`, *5.0*;
   `frames.md`, *CylConfig*);
 - mfd15 [`177b511`](https://github.com/PoJD/mfd15/commit/177b511): the
   row in *Uptime*'s place;
@@ -516,8 +518,8 @@ uploaded**:
 
 What was measured and what was not: `docs/engine-health/audit-responses.md`,
 tel6.10 — the host's tests alone, nothing on the part, the bench or the
-display. **What is left is the car's**: 5.0 cut and flashed and the TRI
-uploaded, together, on the owner's word — and an image that sends
+display. **What is left is the car's**: 5.0 flashed and the TRI and its
+pages uploaded, together, on the owner's word — and an image that sends
 0x6B2: the one written on 20/12 evening sent none before the start
 ([`7cfe82b`](https://github.com/PoJD/aqyecu/commit/7cfe82b)), and with
 none the row reads −1.

@@ -2158,7 +2158,8 @@ same night. canfuel
 [`a8803c8`](https://github.com/PoJD/canfuel/commit/a8803c8) and
 [`456b0db`](https://github.com/PoJD/canfuel/commit/456b0db), mfd15
 [`177b511`](https://github.com/PoJD/mfd15/commit/177b511); **the
-converter's 5.0-to-be, not cut, not flashed, the TRI not uploaded**.
+converter's 5.0, cut the same night at his word (canfuel's `changelog.md`,
+*Versions*), not flashed, the TRI not uploaded**.
 By the brief's parts:
 
 - **§3.1, the filter.** A ninth, RXF8: `can_set_filter()`'s case 8,
