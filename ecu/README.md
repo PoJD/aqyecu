@@ -4233,12 +4233,13 @@ MFD, and the fault memory by VCDS — or, with the USBtin in, by
 `tools/ecuclear.py` listening — before the black cable goes in),
 **no read-back after** (the write verifies its own checksum; the
 first three read-backs were all equal); the cable out; **the owner,
-by hand**, turns the ignition off and on; the sporadic "no
+by hand**, turns the ignition off and on; clearing the sporadic "no
 communication" codes the write leaves in the cluster's memory
-(sometimes the gateway's) wait for the next time VCDS is plugged in
-for something else (*the owner*, 20/12: they bear on no reading) — **no basic setting 098 since 20/12** (*the
-owner*: never an effect seen; back at the first trouble at the
-throttle, `docs/engine-health/vcds.md`) — the engine's own codes
+(sometimes the gateway's) and the basic setting 098 are **optional,
+and he is asked each time** (*the owner*, 20/12 night: they bear on no
+reading, and no effect of 098 after a write was ever seen; after a
+battery disconnect or a throttle body 098 stays a step,
+`docs/engine-health/vcds.md`) — the engine's own codes
 by VCDS, or over CAN on his word with the USBtin in; then the captured drive by `plan.md`'s protocol (on an
 image that sends the ECU's frame VCDS logs 003 alone, with 014 and
 055 only on a drive read on the idle;

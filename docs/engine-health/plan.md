@@ -784,13 +784,13 @@ for the engine's fault memory** (*the owner*, 20/12: the VCDS cable is
 quicker to plug in than the USBtin, which takes the MFD out): with the
 USBtin in, read off 0x6B1 and cleared over CAN (`ecuclear.py
 --confirm`, on his word); without it — a write alone, the MFD in — by
-VCDS as before. **No 098 after a write** (*the owner*, 20/12: never an
-effect seen, no sign a write needs it; back at the first trouble at the
-throttle, `vcds.md`). **VCDS's alone**: the other units' memories — the
-cluster's and the gateway's sporadic "no communication" codes after a
-write wait for the next time VCDS is plugged in for something else
-(*the owner*, 20/12: they bear on no reading) — and any block neither
-frame carries.
+VCDS as before. **After a write the cluster's and the gateway's
+sporadic "no communication" codes and the basic setting 098 are
+optional, and he is asked each time** (*the owner*, 20/12 night: kept
+as an option for good; they bear on no reading, and no effect of 098
+after a write was ever seen; after a battery disconnect or a throttle
+body 098 stays a step, `vcds.md`). **VCDS's alone**: the other units'
+memories and any block neither frame carries.
 
 ## After a change — why, and how it is read
 

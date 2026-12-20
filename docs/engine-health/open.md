@@ -5913,8 +5913,9 @@ slightly; put back the same day (`refuted.md` D9).
   memory goes either way** (*the owner*, 20/12): with the USBtin in,
   read off 0x6B1 and cleared over CAN on his word; without it — a
   write alone, the MFD in — by VCDS. **VCDS alone is for the other
-  units' memories; no 098 after a write** (*the owner*, 20/12;
-  `vcds.md`).
+  units' memories; after a write their "no communication" codes
+  and 098 are optional, he is asked each time** (*the owner*, 20/12
+  night; `vcds.md`).
 - **With VCDS connected**: the fault memory read and saved after every
   session, cleared by the owner by hand, never after a plain drive; **a
   code in the memory before a logged drive pauses it** until cleared or

@@ -385,14 +385,15 @@ his phone. Check the platform and for a VCDS install; if unclear, ask once.
   (`ecuclear.py --confirm`, on his word each time, below); **without
   it** — a write alone, the MFD in — by VCDS as before, read and
   cleared. **VCDS's alone**: the other units' memories, and any image
-  without 0x6B1 — **the cluster's and the gateway's sporadic "no
-  communication" after a write wait for the next time VCDS is plugged
-  in for something else** (*the maintainer*, 20/12/2026: no VCDS cable
-  only for them; they bear on no reading). **No 098 after a write** (*the maintainer*,
-  20/12/2026: no effect was ever seen of it, nothing shows a write needs
-  it, and it kept the VCDS cable going in): it comes back at the first
-  sign of trouble at the throttle (`vcds.md`, *What the manual
-  specifies*); after a battery disconnect or a throttle body it stays.
+  without 0x6B1. **After every write, clearing the cluster's and the
+  gateway's sporadic "no communication" and the basic setting 098 are
+  optional, and he is asked each time** (*the maintainer*, 20/12/2026
+  night: kept for good as an option, never dropped and never assumed):
+  the session asks once, after the ignition is back on, whether he does
+  them now by VCDS or leaves them; they bear on no reading, and no
+  effect of 098 after a write was ever seen. After a battery
+  disconnect or a throttle body 098 stays a step (`vcds.md`, *What the
+  manual specifies*).
   `docs/engine-health/vcds.md`, *What VCDS is still needed for*.
 - **On the laptop**, propose every time: **you run `usbtin_capture.py`**,
   started before the ignition, to engine off; **you run
@@ -434,9 +435,9 @@ his phone. Check the platform and for a VCDS install; if unclear, ask once.
   never a watch written for the session (*the maintainer*, 20/12/2026:
   each such watch took the slow init's own 10–100 % bar for the
   write's); then
-  the cable out, ignition OFF a minute, ignition on — the other units'
-  "no communication" codes left for the next time VCDS is in, no 098
-  (above) — the engine's own codes by VCDS, or over CAN on his word with
+  the cable out, ignition OFF a minute, ignition on — **he is asked
+  whether he clears the other units' "no communication" codes and runs
+  098 now, both optional** (above) — the engine's own codes by VCDS, or over CAN on his word with
   the USBtin in, the new image sending 0x6B1; no read-back.
 - **A laptop session ends fast and does no desk work** (*the maintainer*,
   12/11 night, after waiting nearly ten minutes at the laptop). On the
