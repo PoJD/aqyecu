@@ -49,7 +49,15 @@ hypotheses below. Every reading of 16–17/12 as it was written that day:
 of 16/12, canfuel's [`ca2afc4:docs/engine-health/open.md`](https://github.com/PoJD/canfuel/blob/ca2afc4/docs/engine-health/open.md);
 of 2–8/12, canfuel's [`d8cbf35:docs/engine-health/open.md`](https://github.com/PoJD/canfuel/blob/d8cbf35/docs/engine-health/open.md).*
 
-**The image in the ECU: `cyl2860-adv8-swing6-throttle-gate-wot4-tel4`**
+**The image in the ECU: `cyl2860-adv8-swing6-throttle-gate-wot4-tel6`,
+release 1** (written 20/12, 21:37, `8a09da68…ef0af`; **the engine not
+yet started on it**): the image before it with the code that chooses
+the idle's four bytes over CAN before the start, or keeps a set in the
+ECU for every later start — **and its status frame 0x6B2 silent before
+the start** (sent twice after the key and never again; release 2,
+`bc6e786f…09e2`, built to be written over it — *Last done*, below).
+With nothing sent it uses the image's own four. **The image before it,
+`cyl2860-adv8-swing6-throttle-gate-wot4-tel4`**
 (written 20/12, 04:14, `8f975bc1…4f33`; its first drive read, `97`): the image
 before it with **the fuel factor a map for each cylinder**, 130 / 136 /
 134 / 128 on 1 / 3 / 4 / 2 at the idle, the rest as it was. **The image
@@ -109,7 +117,29 @@ code's order the same night**: the top's knock is cylinder 3's, the
 idle's weak cylinder; September's retard cylinder 2's, the strongest;
 H5 is cylinder 2's window on G61; **the ranking's order unchanged**.
 
-**Last done — `cyl2860` written and driven** (20/12, 03:57–04:14,
+**Last done — `…-tel6` written, release 1; no 0x6B2 before the start;
+the USBtin's ground wired** (20/12 night, the write from 21:37, *the
+owner*; no drive; `idle-log.md`): the write as every one, the sum
+matched; before it 032 −5.47 / +6.25 % and the fault page empty, after
+it the engine's memory empty by VCDS. **With the ignition on and the
+engine stopped, the bus held 0x6B0 and 0x6B1 as on `…-tel4` and not
+one 0x6B2**, and `ecufuel.py`, listening, heard none — the plan's check
+before any drive not passed, **the engine not started on the image**.
+*Found at the desk the same night* (`ecu/README.md`, *Release 1: two
+statuses after the key*): before the start the code kept the burst of
+the status it sent last and sent the next only on another one — the
+boot's status and the first after it went out within 160 ms of the
+key, then none; the status with the engine running, the fuel's four
+maps and bank 8 are not part of it. **Release 2 built** (the same
+recipe's name, 124 bytes from release 1; at the desk one status every
+160 ms, in a window of its own ahead of 0x6B0 and 0x6B1 — which the
+capture's own clock shows the loop to have on that burst, 341 passes of
+341 — or else right behind them); **not written**. **The USBtin's GND
+wired to the car's ground the same night: the captures on the laptop's
+charger clean** (`plan.md`, *The charger and the USBtin*). Nothing read
+of the engine; 158,168 km. **The ranking unchanged.**
+
+**Before that — `cyl2860` written and driven** (20/12, 03:57–04:14,
 the drive 04:35–05:29, *the owner*; `97`, the capture alone, no VCDS;
 `idle-log.md`). **Every level moved the way predicted, none past one
 drive's noise** (`changecheck.py check 97 --before 86-88,91,94`; `check
@@ -136,7 +166,7 @@ bulb check, the fault page empty throughout; sixteen pulls, the meter
 high, **no knock** (none held in 5th; S4); 032 from 0 / 0 (the write's
 reset) to −4.69 / +6.25. **The ranking unchanged.**
 
-**Before that — `…-wot4-tel4` written and read** (`96`, 19/12 late
+**And before — `…-wot4-tel4` written and read** (`96`, 19/12 late
 night, *the owner*; `idle-log.md`): `…-wot4-tel3` but for one byte of
 the second frame — the spark of 0x6B1 filled as VCDS's own handler
 fills 003.4. **At a standing idle the ECU fires the spark at a time,
@@ -158,7 +188,7 @@ connector off briefly) showed on the display and **the converter's
 pedal gesture cleared it** — the clearing at the code's new place, and
 032 reset with it (`idle-log.md`, 20/12). **The ranking unchanged.**
 
-**And before — `…-wot4-tel3` written and read** (`92`–`94`, 19/12
+**And before that — `…-wot4-tel3` written and read** (`92`–`94`, 19/12
 evening; `idle-log.md`): **the knock held in 5th as predicted** —
 4,800–5,300 rpm 65.8 s, one knock, **0.15 a 10 s** (`91` 1.03, the
 prediction 0.3–0.6), three knocks over the drive by the frame, every
@@ -177,7 +207,7 @@ mark **1 −0.9, 3 −0.8, 4 +2.3, 2 −0.6 %**, the grade 35 (third
 calmest of 61), the ECU's misfires over it 1 13, 3 11, 4 1, 2 1 (S1,
 S3). **The ranking unchanged.**
 
-**And before that — `…-wot3-tel2` written and read** (`90`, `91`, 19/12
+**Earlier still — `…-wot3-tel2` written and read** (`90`, `91`, 19/12
 night; no map changed): both starts as on `wot3`, no fault in unit 01
 at twelve reads, the lamp only at the bulb checks — **and the ECU's
 own frame with the engine running, every field of VCDS's it carries
@@ -517,16 +547,17 @@ the converter, H18 the stem seals, H22 the ECU's supply below the
 injectors', H23 the ECU's throttle model against the new throttle body.
 
 **Next** (`plan.md` Part 1; *the owner*: only confirmed steps, 12/12):
-**`cyl2860-…-tel6` written** (20/12 night: the checksum matched, but
-no 0x6B2 before the start — under the cloud's look, no drive on it
-until then; the USBtin's ground wired the same night and the charger's
-damage gone, `plan.md`, *The charger and the USBtin*) (*the owner*, 20/12: the next step; 20/12
-night: `…-tel6` in `…-tel5`'s place, the audit's tel6 brief;
-`8a09da68…ef0af`, checked at the desk): the image in the ECU with the
+**`cyl2860-…-tel6`, release 2, written over release 1** (release 1
+written 20/12 night with no 0x6B2 before the start, its cause found at
+the desk — *Last done*, above; *the owner*, 20/12: the next step; 20/12
+night: `…-tel6` in `…-tel5`'s place, the audit's tel6 brief; 20/12
+late night: the recipe keeps its name and is written over;
+`bc6e786f…09e2`, checked at the desk): the image in the ECU with the
 four idle bytes choosable over CAN before the start for the key cycle
 or saved in the ECU for every later start (`tools/ecufuel.py`, on his
 word each time) and read back on 0x6B2, with nothing sent and nothing
-saved `cyl2860` itself — **the first key-on IMAGE (the RAM for the
+saved `cyl2860` itself — **0x6B2 heard from before the key, the first
+key-on IMAGE (the RAM for the
 records clean), a request tried at once after the write, the ignition
 on and the engine not started, and given back at the next off**, then **its drive by the protocol, the pulls and a warm
 stop of 25 minutes at the end with no request** (the second stop on

@@ -522,7 +522,9 @@ display. **What is left is the car's**: 5.0 flashed and the TRI and its
 pages uploaded, together, on the owner's word — and an image that sends
 0x6B2: the one written on 20/12 evening sent none before the start
 ([`7cfe82b`](https://github.com/PoJD/aqyecu/commit/7cfe82b)), and with
-none the row reads −1.
+none the row reads −1; its release 2, built the same night
+(`ecu/README.md`, *Release 1: two statuses after the key*), sends one
+every 160 ms at the desk and is the next write (`plan.md` Part 1).
 
 ---
 

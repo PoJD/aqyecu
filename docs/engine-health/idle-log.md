@@ -4400,5 +4400,17 @@ through: none damaged but at the second of a key-off or key-on
     capture, `ecufuel.py` "no 0x6B2"; 0x6B0 and 0x6B1 as before. The
     charger's damage gone with the ground (`plan.md`, *The charger and
     the USBtin*).
-  - *not known:* why `-tel6` sends no status (the cloud's); nothing
-    driven on it.
+  - *not known:* how the engine starts and runs on `…-tel6`'s code —
+    **not started**, nothing driven on it; whether the two statuses
+    release 1 does send went out at the key (both recordings began with
+    the ignition on).
+
+**Found at the desk the same night** (`ecu/README.md`, *Release 1: two
+statuses after the key*): before the start release 1 kept the burst of
+the status it sent last and sent the next only on burst 0 and on
+another burst than the one kept — so the boot's status and the first
+burst 0's, within 160 ms of the key, and none after. The status with
+the engine running, the fuel's maps and the records in the ECU's RAM
+are no part of it. **Release 2** of the same recipe (SHA-256
+`bc6e786f…09e2`, 124 bytes from release 1) sends one every 160 ms at
+the desk, on the loop run turn by turn; built, not written.

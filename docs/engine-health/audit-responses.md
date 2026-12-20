@@ -73,8 +73,8 @@ maintainer decides; a disputed finding keeps both views until he does.
 | tel6.3 | accepted | 20/12/2026 | `ecu/m59tel.py` (`build_sel`, `checks_tel6`), `tools/ecufuel.py` (`--save`, `--restore`, `--persistent`); `ecu/README.md` |
 | tel6.4 | accepted; **the combined limit, the authorisation and an unlogged reset the owner's**; the ECU-side gesture (C13) declined by him | 20/12/2026 | `ecu/m59tel.py` (`SUM_LOW`, `SUM_HIGH`, `MARK`, `RESET_WHY`); `ecu/README.md`; `docs/proposals.md` *Declined* |
 | tel6.5 | accepted; **retention unproven until the car** | 20/12/2026 | `ecu/m59tel.py` (`KAM`, `record6`, `evaluate6`, `window_named`); `ecu/README.md` *The idle's four bytes saved*, *How the fault memory is cleared* (corrected) |
-| tel6.6 | accepted | 20/12/2026 | `ecu/m59tel.py` (`status6`, `request6`, `TEL6_FRAMES`), `ecu/tel_releases.json`, `ecu/cylfuel.py` (`--save`) |
-| tel6.7 | accepted; the real gaps the car's | 20/12/2026 | `ecu/m59tel.py` (`_late`, `HOOK_RUN`); `ecu/README.md` |
+| tel6.6 | accepted; **release 2 since 20/12 late night**, release 1 kept in the manifest as superseded | 20/12/2026 | `ecu/m59tel.py` (`status6`, `request6`, `TEL6_FRAMES`), `ecu/tel_releases.json`, `ecu/test_tel_releases.py`, `ecu/cylfuel.py` (`--save`) |
+| tel6.7 | accepted; the real gaps the car's — **release 1 sent no status before the start after its first two (the car, 20/12 evening); put right in release 2, with a three-frame burst where a burst leaves no window** | 20/12/2026 | `ecu/m59tel.py` (`_late`, `HOOK_RUN`, `Ecu6.cycle`, `checks_tel6`); `ecu/README.md` *Release 1: two statuses after the key* |
 | tel6.8 | accepted | 20/12/2026 | `tools/ecufuel.py`, `tools/ecuframe.py` (`status_of`, `selection`), `ecu/cylfuel.py` (`measure`); their tests; `CLAUDE.md` (the filter, the tool's line) |
 | tel6.9 | accepted in what the desk can give; **`…-tel6` taken into the plan by the owner** | 20/12/2026 | `ecu/README.md` *The idle's four bytes saved* (*What the desk checked*, *Not checked*); `plan.md` Part 1 *Next*, Part 2 *`…-tel6` — why*, *After a change*; `open.md` *Where it stands* |
 | tel6.10 | accepted; **built and on `main`, not flashed** — the part's filter, the display and the host replay not checked | 20/12/2026 night | canfuel [`a8803c8`](https://github.com/PoJD/canfuel/commit/a8803c8), [`456b0db`](https://github.com/PoJD/canfuel/commit/456b0db); mfd15 [`177b511`](https://github.com/PoJD/mfd15/commit/177b511), [`2d7f712`](https://github.com/PoJD/mfd15/commit/2d7f712) (the page, the owner's choice over the brief's); `docs/proposals.md` E10 |
@@ -1953,6 +1953,12 @@ from the owner's original in the scratchpad, SHA-256
 never committed; `ecu/README.md`, *The idle's four bytes saved*, holds
 the design, the listing, the desk's checks and what is not known.
 **Nothing of it has been on a bench or in the car.**
+*Since* (20/12 evening and late night): release 1 was written to the
+car and sent no status before the start; **release 2** of the same
+recipe is the image now built (SHA-256
+`bc6e786f5d9e75bbba36d2564566b33ec21dc22861e238fbe261bd5beb6209e2`) —
+*Release 1 on the car, and release 2*, at the end of this review's
+responses.
 
 ### tel6.1 — The display contract (§1): **accepted on the ECU's side; the converter's half built (tel6.10)**
 
@@ -2086,7 +2092,12 @@ on a bad CRC, number 0, a frame arriving during the copy, or `b0`
 neither `C` nor `F`; refused with its number on everything else that is
 wrong. `ecu/tel_releases.json` maps release 1 to its recipe, the commit
 it was built at and the image's SHA-256; `cylfuel.py recipe --save`
-refuses a release outside 1–255 or one already used. **One difference
+refuses a release outside 1–255 or one already used. *Since 20/12 late
+night* the recipe builds **release 2**: the fixed image took a new ID,
+as the brief asks of every released image, under the recipe's own name
+(*the owner*: the name stays, the image is written over); release 1
+stays in the manifest with its SHA-256 and `superseded_by: 2`, so a
+status that says release 1 is still told from one that says 2. **One difference
 in sequence, not content**: after a drive the next key-on reports
 locked for its first 2 s (`66 … 00 F2`) and then `62 … 00 87` — the
 mark's lock (tel6.4); the digits do not depend on the lock bit.
@@ -2105,6 +2116,21 @@ came through the running hook. **Not measured**: the gaps on the wire
 and the watchdog's margin — a capture of the first drive shows the
 gaps; the margin is inferred from the hook's few instructions on 15
 bursts in 16.
+**Wrong before the start in release 1, found on the car** (20/12
+evening; *Release 1 on the car, and release 2*, below): the window was
+there, the rule that sent once in it held for the first burst 0 only.
+**Release 2's one departure from "no three-frame burst"**: a status due
+on a burst whose window never came is asked for by that burst's chain,
+right behind 0x6B0 and 0x6B1 — the other choice there is no status. By
+the car's own 60 s the periodic status's burst has its window (the pair
+went as the count turned in 341 passes of 341 on burst 0); burst 4 has
+none (231 of 231), so a status bank 8 makes due for that burst — a
+request's answer, the boot's, the lock's — goes behind the pair, three
+frames together, and the USBtin with its two receive buffers may lose
+it; the next periodic status, 160 ms on at most, carries the same
+state. *Claude's view*: acceptable for a status that is repeated;
+if the car shows the answers lost, bank 8's own statuses can be held
+for a burst with a window — a change of a few bytes, not made unasked.
 
 ### tel6.8 — The host's behaviour (§2.4): **accepted**
 
@@ -2128,9 +2154,10 @@ among them), `tools/test_ecuframe.py`, `ecu/test_cylfuel.py` (`ASave`),
 ### tel6.9 — The evidence asked for (§4): **accepted in what the desk can give; the rest named**
 
 Done at the desk: the lookup (tel6.2), the state and the interruptions
-(tel6.3, tel6.5), the final image's bytes against `…-tel4`'s (2,089,
+(tel6.3, tel6.5), the final image's bytes against `…-tel4`'s (2,089
+for release 1, **2,101 for release 2**,
 each part accounted for in `ecu/README.md`) and against the original
-(4,992), `m59img.py verify` OK, the ECU suite and the tools' tests.
+(4,992 for release 1), `m59img.py verify` OK, the ECU suite and the tools' tests.
 **Simulated** (the interpreter on the image's own code): everything
 above. **Built**: the image, privately. **Bench-tested**: nothing.
 **On the car**: nothing. What only the car or a bench can show:
@@ -2215,4 +2242,60 @@ the label and the values 1111, 1254, 2154, 7777 and −1 on the display.
 **And nothing can show yet**: the image written on 20/12 evening sent
 no 0x6B2 before the start
 ([`7cfe82b`](https://github.com/PoJD/aqyecu/commit/7cfe82b)); with
-none the row reads −1.
+none the row reads −1. Release 2 of the image, built the same night,
+sends it every 160 ms at the desk — inside the reader's 500 ms — and
+is not written yet (below).
+
+### tel6 — Release 1 on the car, and release 2 (20/12/2026, evening and late night; tel6.6, tel6.7, tel6.9)
+
+Not a finding of the auditor's: what the car showed of the brief's
+implementation, written here so that the next review finds it.
+
+**On the car** (the laptop's session, [`7cfe82b`](https://github.com/PoJD/aqyecu/commit/7cfe82b);
+the 60 s kept whole in the release, `2026-12-20_usbcheck-gnd-tel6_unfiltered`):
+release 1 written at 21:37, the checksum matched; with the ignition on
+and the engine stopped, 0x6B0 and 0x6B1 as on `…-tel4` (5,260 and 4,104
+frames) **and no 0x6B2**; `ecufuel.py --expect image`, listening, heard
+none and sent nothing. The engine was not started. So of tel6.9's "what
+only the car can show", the first item failed before any of the others
+could be asked.
+
+**The cause, re-derived at the desk** (the code at
+[`bd204f0`](https://github.com/PoJD/aqyecu/blob/bd204f0/ecu/m59tel.py), `_late`): bank 5's
+part kept the burst (0–15) of the status sent last in `E8AC` and sent
+the periodic status only on burst 0 **and** on a burst other than the
+one kept; after the first status on burst 0 the two were equal at every
+burst 0. Two statuses within 160 ms of the key, then none until a
+request — which the host does not send with no status on the bus. **Why
+tel6.7's desk evidence passed it**: the model ran a burst's chain and
+then the status's window with the pair already sent, an order the loop
+does not have, and never a second burst 0. **Reproduced**: release 1's
+image built again from the original (`8a09da68…ef0af`, the car's), on
+the loop run turn by turn for 100 passes — two statuses with the wait
+turning ahead of the pair, none without.
+
+**Release 2** ([`ab55875`](https://github.com/PoJD/aqyecu/commit/ab55875);
+`ecu/README.md`, *Release 1: two statuses after the
+key*): one byte says a status is due — set by the chain behind burst
+15's pair and by bank 8 — and a status due is sent once, in the window
+or, where the burst has none, behind the pair (tel6.7, above). **124
+bytes from release 1**: bank 5's part behind the clearing (116), patch
+A's way out (1), the release's byte (1), the checksum's balance (6);
+bank 8, the wrapper, the trampoline, the running engine's hook and the
+fuel's maps byte for byte. The desk's loop now runs every turn of the
+wait in time order (`Ecu6.cycle`), with and without the window, mixed,
+100 passes each; 44 checks, 39 without the image; `m59img.py verify`
+OK. **Not written; nothing of release 2 has been on a bench or in the
+car**, and no status of this code has yet been seen on a bus.
+
+**What the same 60 s gave** (page 0's time in the pass, 1,256 frames):
+the pair goes as the count turns to 20 on bursts 0, 8 and 12 (341, 338,
+346 of their frames) and late on burst 4 (231 of 231, 9.66–9.98 ms into
+the pass) — the first measurement of the loop's timing on the car, and
+the reason the periodic status stays on burst 0.
+
+**Applied**: `ecu/m59tel.py`, `ecu/m59img.py`, `ecu/cyl_recipes.json`,
+`ecu/tel_releases.json`, `ecu/test_tel_releases.py`, `ecu/README.md`;
+`plan.md` Part 1 *Next* (the write of release 2, the listen begun
+before the key), Part 2 *Release 2 — why*; `open.md` *Where it stands*;
+`idle-log.md`, 20/12 night.

@@ -40,15 +40,17 @@ its reasons and prediction: this file at
 
 # Part 1 — what to do
 
-## Next — `…-tel6`: the write, a drive by the protocol, then three sets of the idle's bytes over CAN
+## Next — `…-tel6`, release 2 written over release 1: the write, a drive by the protocol, then three sets of the idle's bytes over CAN
 
 **The next step** (*the owner*, 20/12: the flash, the protocol with a
 warm stop at its end — a second stop on `cyl2860`'s four bytes — then
 sets over CAN, each after the engine was stopped; *the owner*, 20/12
 later: **F after A, B last**, over as many sessions as it takes;
-*the owner*, 20/12 night: **`…-tel6` in `…-tel5`'s place**).
-`cyl2860-adv8-swing6-throttle-gate-wot4-tel6`, release 1, SHA-256
-`8a09da68…ef0af` — the image in the ECU with the four idle bytes
+*the owner*, 20/12 night: **`…-tel6` in `…-tel5`'s place**; *the
+owner*, 20/12 late night, release 1 in the ECU and its status silent:
+**the recipe keeps its name and is written over**).
+`cyl2860-adv8-swing6-throttle-gate-wot4-tel6`, **release 2**, SHA-256
+`bc6e786f…09e2` — the image in the ECU with the four idle bytes
 choosable over CAN before the start, for the key cycle (SET) or saved
 in the ECU for every later start (SAVE, until a RESTORE); with nothing
 sent and nothing saved it is `cyl2860` itself. **More than
@@ -68,20 +70,27 @@ table's *nasávaný vzduch* row, run with `--intake-goal` that stop's
 *na začátku stání* figure; the session says when it is reached — and
 only then the stop. On `97` the intake fell from 42 to 10.5 °C in
 about twelve minutes of driving. No pulls in it.
-1. **The write session** (as every write): Adapt1 and Adapt2 off the
+1. **The write session** (as every write), **the repository at its
+   `main` first — the image is built from it, and `flash_m59.py` must
+   name SHA-256 `bc6e786f…09e2`** (`8a09da68…ef0af` is release 1, a
+   checkout not pulled): Adapt1 and Adapt2 off the
    MFD's page 6 and the fault memory — by VCDS, or with the USBtin in
    by `ecuclear.py` listening — before the black cable; then `python
    ecu/flash_m59.py write cyl2860-tel6.bin --orig original.bin --out
    DIR --recipe cyl2860-adv8-swing6-throttle-gate-wot4-tel6 --slow`,
    its progress every 5 %; the cable out, the ignition off a minute,
    on.
-2. **At once, with the USBtin in, the ignition on, the engine not
-   started — the reading and the change tried before any drive**
+2. **At once, with the USBtin in, the engine not started — the
+   reading and the change tried before any drive**
    (*the owner*, 20/12: not left for the end of the evening):
-   `python tools/ecufuel.py --expect image` listening — it must say
-   **AS EXPECTED** (IMAGE, the image's own four 130 / 136 / 134 / 128;
+   **the ignition off; `python tools/ecufuel.py --expect image --listen
+   20 --out <downloads>/ecufuel-first.txt` started, and the ignition on
+   within its first seconds** — it must say
+   **AS EXPECTED** (IMAGE, release 2, the image's own four 130 / 136 /
+   134 / 128;
    at **FALLBACK** nothing is sent, no drive on this image that
-   evening, the session's lines to the cloud); then, **on
+   evening, the session's lines to the cloud; **at no 0x6B2 again**
+   the same, and `ecufuel-first.txt` into the session's commit); then, **on
    his word**, `python tools/ecufuel.py --set 1=128 3=136 4=134 2=130
    --confirm --out <downloads>/ecufuel-check.txt` (set A's bytes, for
    the key cycle) — it must say **accepted**, 0x6B2 TEMP with them;
@@ -147,11 +156,15 @@ about twelve minutes of driving. No pulls in it.
 
 ## Between the sessions — the image in the ECU
 
-`cyl2860-adv8-swing6-throttle-gate-wot4-tel4` (written 20/12, 04:14, its first drive `97`,
-SHA-256 `8f975bc1…4f33`: the image before it, `fuel34b-…-wot4-tel4`,
-with the fuel factor a map for each cylinder — `wot4`'s maps, the
-ECU's own frames 0x6B0 and 0x6B1 and the clearing of the fault memory
-over CAN as they were). **From the write on**, `…-tel6`: the four
+`cyl2860-adv8-swing6-throttle-gate-wot4-tel6`, **release 1** (written
+20/12, 21:37, SHA-256 `8a09da68…ef0af`; **the engine not yet started on
+it**): `cyl2860-…-tel4` — the fuel factor a map for each cylinder,
+`wot4`'s maps, the ECU's own frames 0x6B0 and 0x6B1, the clearing of
+the fault memory over CAN — with `…-tel6`'s code for the idle's four
+bytes, **its status before the start sent twice after the key and
+never again** (Part 2, *Release 2 — why*), so nothing can be asked of
+it over CAN; with nothing sent it uses the image's own four,
+`cyl2860`'s. **From release 2's write on**: the four
 saved in it at every start (the image's own, then A, then B, the image's
 own again after the RESTORE), read before each captured start on 0x6B2.
 1. **The MFD back in**; after each drive its pages photographed into
@@ -418,9 +431,49 @@ the RAM keeps them is the car's to show**: the first key-on after the
 write IMAGE (FALLBACK would say something else keeps it, and nothing
 is then sent), and A's SAVED after a night with nothing sent. *How
 sure* (*reasoned*, the README's): the engine as on `…-tel4` with
-nothing sent, about nineteen in twenty; a request taken and read back,
-about nine in ten; a SAVE there the next morning, about five in six.
+nothing sent, about nineteen in twenty; release 2's status before the
+start, about nine in ten; a request taken and read back, about nine in
+ten of that; a SAVE there the next morning, about five in six.
 The rollback is `cyl2860-…-tel4`, written as every image is.
+
+**Release 2 — why** (*the owner*, 20/12 late night: look at it and put
+it right; the recipe keeps its name and is written over). Release 1,
+written at 21:37, **sent no 0x6B2** in the 60 s the session then
+recorded with the ignition on and the engine stopped, and `ecufuel.py`
+listening heard none: step 2 not passed, the engine not started on it.
+*Found at the desk the same night* (`ecu/README.md`, *Release 1: two
+statuses after the key*): before the start its code kept the burst of
+the status it sent last and sent the next only on burst 0 **and** on
+another burst than the one kept — true once, never after. The boot's
+status and the first burst 0's went out within 160 ms of the key and
+then none; a recording begun with the ignition on holds none, as the
+car's did. The desk had run a burst and then the status's window, an
+order the loop does not have, and never a second burst 0; release 1's
+own image on the desk's loop as it is now run, turn by turn, sends two
+statuses in a hundred passes, release 2's seven. **The status with the
+engine running was not it** (his first guess that night): that part has
+no such rule and is byte for byte release 1's, as are bank 8, the
+wrapper and the fuel's maps — **124 bytes apart**, bank 5's part behind
+the clearing, the release's byte, the checksum's balance.
+- **What the capture gave beside it**: by 0x6B0's own clock the pair
+  went as the count turned on burst 0, the status's, in 341 passes of
+  341 — the wait is turning there, so the status's own window ahead of
+  the pair is to be had; on burst 4 never (231 of 231 late). Release 2
+  sends in the window, and where a burst has none, right behind the
+  pair.
+- **What no desk shows**: object 13 has not yet been seen to send in
+  the car. Hence step 2's listen **begun before the key**, its file
+  kept: the boot's status, then one every 160 ms — or, with none again,
+  the bus as it was for the next look.
+- **Nothing of the engine's differs between the two releases**: the
+  steps, the sets and every `--expect` stand as written. 032 was reset
+  by release 1's write and the engine has not run since — before
+  release 2's write Adapt1 and Adapt2 should read 0.0 and 0.0.
+- **The car as it stands** carries release 1, never started. With
+  nothing sent it uses the image's own four; its first start is the
+  first start of `…-tel6`'s code on the running engine's path
+  (unchanged in release 2), which the plan keeps for a captured
+  session.
 
 **Why both halves of the protocol** (*the owner*, 20/12: the normal
 protocol, the warm stop at its end): the code sits in the factor's path
