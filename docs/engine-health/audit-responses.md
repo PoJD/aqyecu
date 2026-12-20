@@ -68,7 +68,7 @@ maintainer decides; a disputed finding keeps both views until he does.
 | A014.3 | accepted | 20/12/2026 | `open.md` S1 *`cyl2860` read*; `plan.md` Part 2 *What one evening can show* |
 | A014.4 | accepted | 20/12/2026 | `open.md` S29 *From the frame* |
 | A014.5 | **taken in by the owner, with B kept: base → A → F → B** | 20/12/2026 | `plan.md` Part 1 *Next* (step 5), Part 2 *Set F — why*, *After a change* (`tel5-F`); `open.md` *Where it stands* |
-| tel6.1 | accepted on the ECU's side; the converter's half deferred | 20/12/2026 | `ecu/m59tel.py` (`cylconfig`), `tools/ecufuel.py` (`--unshown`); `ecu/test_m59tel.py`, `tools/test_ecufuel.py` |
+| tel6.1 | accepted on the ECU's side; the converter's half built (tel6.10) | 20/12/2026 | `ecu/m59tel.py` (`cylconfig`), `tools/ecufuel.py` (`--unshown`); `ecu/test_m59tel.py`, `tools/test_ecufuel.py` |
 | tel6.2 | accepted | 20/12/2026 | `ecu/m59tel.py` (`build_wrap` under `tel6()`), `ecu/m59img.py` (`FUELSEL6_WRAP`), `ecu/cylfuel.py` (`check_select`, `_save_states`); `ecu/README.md` *The idle's four bytes saved* |
 | tel6.3 | accepted | 20/12/2026 | `ecu/m59tel.py` (`build_sel`, `checks_tel6`), `tools/ecufuel.py` (`--save`, `--restore`, `--persistent`); `ecu/README.md` |
 | tel6.4 | accepted; **the combined limit, the authorisation and an unlogged reset the owner's**; the ECU-side gesture (C13) declined by him | 20/12/2026 | `ecu/m59tel.py` (`SUM_LOW`, `SUM_HIGH`, `MARK`, `RESET_WHY`); `ecu/README.md`; `docs/proposals.md` *Declined* |
@@ -77,7 +77,7 @@ maintainer decides; a disputed finding keeps both views until he does.
 | tel6.7 | accepted; the real gaps the car's | 20/12/2026 | `ecu/m59tel.py` (`_late`, `HOOK_RUN`); `ecu/README.md` |
 | tel6.8 | accepted | 20/12/2026 | `tools/ecufuel.py`, `tools/ecuframe.py` (`status_of`, `selection`), `ecu/cylfuel.py` (`measure`); their tests; `CLAUDE.md` (the filter, the tool's line) |
 | tel6.9 | accepted in what the desk can give; **`…-tel6` taken into the plan by the owner** | 20/12/2026 | `ecu/README.md` *The idle's four bytes saved* (*What the desk checked*, *Not checked*); `plan.md` Part 1 *Next*, Part 2 *`…-tel6` — why*, *After a change*; `open.md` *Where it stands* |
-| tel6.10 | **open — deferred on the owner's word** | 20/12/2026 | `docs/proposals.md` E10 |
+| tel6.10 | accepted; **built and on `main`, not flashed** — the part's filter, the display and the host replay not checked | 20/12/2026 night | canfuel [`a8803c8`](https://github.com/PoJD/canfuel/commit/a8803c8), [`456b0db`](https://github.com/PoJD/canfuel/commit/456b0db); mfd15 [`177b511`](https://github.com/PoJD/mfd15/commit/177b511); `docs/proposals.md` E10 |
 
 ---
 
@@ -1940,7 +1940,8 @@ Read with `latest.md` and `disagreements.md`. The brief carries no
 finding IDs and no script; its parts are answered here as `tel6.1` to
 `tel6.10`, by its sections. **The owner's word** (20/12): *the ECU's
 part now; the converter's `CylConfig` and the MFD row left for later* —
-workstream 2 is not begun. **The brief's own numbers re-derived** with
+workstream 2 was begun the same night, on his word, and is built
+(tel6.10). **The brief's own numbers re-derived** with
 the project's code (`m59tel.cylconfig`, `crc8`, `status6`): the ten
 mapping cases and their 0x607 words exactly as published; of the 17⁴ =
 83,521 tuples of 124–140, 2,401 shown, all distinct, 81,120 unknown;
@@ -1953,7 +1954,7 @@ never committed; `ecu/README.md`, *The idle's four bytes saved*, holds
 the design, the listing, the desk's checks and what is not known.
 **Nothing of it has been on a bench or in the car.**
 
-### tel6.1 — The display contract (§1): **accepted on the ECU's side; the converter's half deferred**
+### tel6.1 — The display contract (§1): **accepted on the ECU's side; the converter's half built (tel6.10)**
 
 `m59tel.cylconfig()` turns the status's four (firing order 1, 3, 4, 2)
 into the number in physical order, None for any byte not 128, 130 …
@@ -2149,11 +2150,65 @@ Part 1 *Next*, Part 2 *`…-tel6` — why*, *After a change* (`tel6`,
 `tel6-A`, `tel6-F`, `tel6-B`); `open.md` *Where it stands*; the
 proposal left `proposals.md` for the plan.
 
-### tel6.10 — The converter and the MFD15 (§3): **open — deferred on the owner's word**
+### tel6.10 — The converter and the MFD15 (§3): **accepted; built and on `main`, not flashed**
 
-Not begun (20/12: *the converter and the MFD later*). The brief's
-filter-register warning, the 0x607 word and the TRI row stand for
-then; `docs/proposals.md` E10 points to it. The disagreement *verify
-safe retained storage across key cycles and measure the PIC build size*:
-the first half is tel6.5's — evidence on the desk, proof on the car;
-the second is this one's.
+*The owner's* word, 20/12 night: the converter and the MFD now, on a
+branch while `…-tel6` was not verified in the car, and on `main` the
+same night. canfuel
+[`a8803c8`](https://github.com/PoJD/canfuel/commit/a8803c8) and
+[`456b0db`](https://github.com/PoJD/canfuel/commit/456b0db), mfd15
+[`177b511`](https://github.com/PoJD/mfd15/commit/177b511); **the
+converter's 5.0-to-be, not cut, not flashed, the TRI not uploaded**.
+By the brief's parts:
+
+- **§3.1, the filter.** A ninth, RXF8: `can_set_filter()`'s case 8,
+  `MSEL2`, `RXFBCON4` and `RXFCON1` beside the eight (DS39977C Registers
+  27-45, 27-47, 27-50, cited in canfuel's `src/hal_can.c`). **Compiled
+  for the part and against the test stub alone** — whether a status
+  passes it is the car's to show.
+- **§3.1, the receive boundary.** An extended frame, a remote frame and
+  a length code above 8 are dropped in `hal_can_receive()` (Register
+  27-19) — for every identifier, where the HAL clamped and passed
+  before; the decoder takes a status of exactly eight bytes.
+- **§3.1, validity.** Format 6, a release that is not 0, the CRC-8,
+  each byte one of the seven, then the digits; two statuses that agree
+  in format, source, release and the four (the lock and the request's
+  outcome masked off), a conflict or an invalid one unknown at once, an
+  age over 500 ms unknown — read on reception and again before 0x607
+  leaves, on a 16-bit millisecond difference that the clock's wrap does
+  not move. In RAM alone; nothing in the EEPROM, nothing behind JP1,
+  nothing sent. *Measured* on the host (canfuel's
+  `test/test_cylconfig.c`, 20 tests): the brief's six frames and ten
+  words; all 83,521 tuples, 2,401 shown and 81,120 unknown; every flip
+  of one and of two bits of a valid status unknown at once; the
+  byte-wise CRC against a bit loop; `…-tel5`'s status never shown; and
+  the scheduler driven as `main.c` drives it over `91_wot3tel2b` with
+  statuses put in (`test/test_scheduler.c`), lost ones and gaps among
+  them.
+- **§3.2, 0x607.** b5–b6 the word one up, `00 00` unknown; b0–b4 and b7
+  bit for bit as before (the knock frame's hash over the same capture
+  with and without statuses); no slot added. The status costs 0.15 ms
+  a reception; the widest ordinary pass 7.92 ms of its 8.0
+  (`tools/cycles.py --check`).
+- **§3.3, the row.** Sensor 32, *Uptime*'s place, the brief's row as
+  written; `AQY_ORDER`, the validator and both repositories' tests of
+  the layout. The owner's pages unchanged; the brief's page 8 with
+  CylConfig in *Air*'s place offered as `tri/pages-cylconfig.json`,
+  loaded only by `odss.py --pages`.
+- **The disagreement's second half, *measure the PIC build size*:
+  measured** (the first, the retained storage, is tel6.5's — evidence
+  on the desk, proof on the car). XC8 v4.00 for the 18F25K80: 32,396
+  bytes of 32,768
+  before; 30,978 after `a8803c8` gave 1,418 back with no figure moved;
+  **31,652 with CylConfig**, 674 bytes for it, 1,116 free.
+
+**Not done, and said so**: *the host replay* (§3.1) — canfuel's
+`replay.py` and its C twin carry no CylConfig; no fixture holds a
+`…-tel6` status, so the two would only have agreed on "not known". The
+first capture with 0x6B2 from the car is the place for it. *Not
+checked*: anything on the part or the bench — the filter, the timing,
+the label and the values 1111, 1254, 2154, 7777 and −1 on the display.
+**And nothing can show yet**: the image written on 20/12 evening sent
+no 0x6B2 before the start
+([`7cfe82b`](https://github.com/PoJD/aqyecu/commit/7cfe82b)); with
+none the row reads −1.
