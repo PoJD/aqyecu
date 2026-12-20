@@ -1,5 +1,7 @@
 # Latest independent review
 
+**Implementation brief · 20 December 2026.** [AQY tel6 and CylConfig](AQY-tel6-CylConfig.md) covers the owner's request to retain four cylinder factors across starts and show one four-digit code on the MFD15. Based on [017fb35](https://github.com/PoJD/aqyecu/commit/017fb3508cde171440c47bf26dbe9fce8fddf90c).
+
 [A014 · What happens to cylinders 3, 4 and 2 at warm idle](A014-swell.md) · 2026-12-20 · reviewed [1c28f6a](https://github.com/PoJD/aqyecu/commit/1c28f6af066900afa3cd14780c73aef6e7425363)
 
 **No recovery of the original C3 amplitude** across nine recent stops. Review the short C4 excursions on 86, 91 and 94. On 97 the C3 counts cluster early while the C2 median continues to move. The rear probe transition repeats on 94 and 97.

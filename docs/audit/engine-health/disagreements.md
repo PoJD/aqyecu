@@ -9,6 +9,7 @@ agree on both decisions.
 
 | Finding | Resolution | Status |
 | --- | --- | --- |
+| [tel6 brief](AQY-tel6-CylConfig.md) | Verify safe retained storage across key cycles and measure the PIC build size with CylConfig. | Open |
 | [A014.1](A014-swell.md) | Score the absolute C3 deficit and the amplitude of recovery separately. | Open |
 | [A014.2](A014-swell.md) | Check the C4 excursions and qualify its role as a control. | Open |
 | [A014.3](A014-swell.md) | Separate early C3 losses from the moving C2 median. Validate event alignment. | Open |
