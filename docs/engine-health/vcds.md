@@ -98,8 +98,9 @@ evening; its session held every field to VCDS (`94`: each agrees, but
 003.4 at a standing idle, where VCDS reads another cell — `ecu/README.md`,
 *The second frame, read on the car*). **The tools read the frame in
 VCDS's place since 20/12** (`plan.md`, *The tools off VCDS's logs*:
-`changecheck.py`, `aftercapture.py`, the minute table; what is left
-there), and a captured drive logs nothing by VCDS (*the owner*); a
+`changecheck.py`, `aftercapture.py`, the minute table, `knockscan.py`,
+`loadaxis.py`, `altfactor.py`, `weakcontext.py --vcds`; a session dated
+by the recorder's own line, the laptop's clock at the first frame), and a captured drive logs nothing by VCDS (*the owner*); a
 warm stop's advance is the frame's since `…-wot4-tel4` — written
 19/12 late night, the frame's spark filled as VCDS's 003.4 is, and
 held to it on `96` (95 % agree at the idle; [`plan.md` at ae227e4](https://github.com/PoJD/aqyecu/blob/ae227e4/docs/engine-health/plan.md), *`tel4` —

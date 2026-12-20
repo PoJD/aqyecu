@@ -78,9 +78,20 @@ rises, each told apart by what the samples around it show --
 
 A rise is counted in the cell of the sample that shows it.
 
+**A capture in place of a log** (20/12/2026; plan.md, *The tools off
+VCDS's logs*): a file that is not a `.csv` is read from the ECU's frames
+(`read_capture()`) on a grid of `CAPTURE_STEP_S`, VCDS's own pace for
+020 alone -- 020's four fields from 0x6B0's retards in the same order,
+full throttle by 0x6B1's plate, 003.4's spark from `...-tel4`, 006.3's
+intake air, and under `--cells` the ECU's own `A6` (0x6B0's page 0) in
+place of 003's air times `AIR_A6`. On `91` (`--cells`) 13 knocks, 5 on
+field 2 and 8 on field 4, where `ecuframe.py --knocks` reads 5 and 7 and
+one value put back: the grid sees the frame's every 0.3 s.
+
     python knockscan.py test/fixtures/vcds/vcds-gate-014-003-020.csv
     python knockscan.py --events LOG...        # every rise with its speed and spark
     python knockscan.py --cells LOG...         # seconds and knocks by speed and load
+    python knockscan.py --cells test/fixtures/91_wot3tel2b_z1.txt   # from the frames
 """
 from __future__ import annotations
 
@@ -134,6 +145,9 @@ LOW_S = 1.0
 CELL_RPM = (1400, 2000, 2600, 3200, 3800, 4300, 4800, 5300, 5900)
 CELL_A6 = (50, 70, 90, 110, 130)
 KINDS = ("knock", "put back", "re-entry")
+#: A capture is read on this grid, VCDS's own pace for 020 alone, so that
+#: a rise, a held step and a value put back are told as in a log.
+CAPTURE_STEP_S = 0.3
 #: Groups whose first field is engine speed.
 RPM_GROUPS = ("003", "014", "006", "001", "004")
 LOAD_GROUPS = ("014", "006")
@@ -176,10 +190,47 @@ def _nearest(series, t):
     return series[best][1] if abs(series[best][0] - t) <= NEAR_S else None
 
 
+def read_capture(path, step=CAPTURE_STEP_S):
+    """[(t, rpm, A6 or None, the plate's deg or None, the spark or None,
+    the intake air or None, [020's fields 1..4])] every `step` seconds of
+    a capture with the ECU's frames: 0x6B0's four retards in 020's order
+    (cylinders 1, 3, 4, 2) and its `A6`, 0x6B1's plate, spark (003.4 from
+    `...-tel4`; none on `ecuframe.TEL3`) and intake air (006.3)."""
+    import ecuframe
+    m59tel = ecuframe.m59tel
+    tel3 = os.path.basename(path)[:2] in ecuframe.TEL3
+    out = []
+    for t, rpm, f in ecuframe.sampled(path, step):
+        if not all(f"retard{c}" in f for c in FIELD_CYLINDER):
+            continue
+        r = [m59tel.scaled(f"retard{c}", f[f"retard{c}"]) for c in FIELD_CYLINDER]
+        two = {k: m59tel.scaled2(k, f[k]) for k in ("plate", "spark", "intake")
+               if k in f}
+        if tel3:
+            two.pop("spark", None)
+        out.append((t, rpm, f.get("load"), two.get("plate"), two.get("spark"),
+                    two.get("intake"), r))
+    if not out:
+        raise SystemExit(f"{path}: no 0x6B0 with an engine speed beside it "
+                         "(an image whose recipe ends in -tel2 or later)")
+    return out
+
+
 def read(path):
     """(samples, how, interval): every 020 sample that has an engine speed,
     as (t, rpm, full throttle, 003's advance or None, 006's intake air or
-    None, [retard 1..4]); how full throttle was told; the median interval."""
+    None, [retard 1..4]); how full throttle was told; the median interval.
+    A capture (not a `.csv`) is read from the ECU's frames
+    (`read_capture()`), full throttle by 0x6B1's plate."""
+    if not path.lower().endswith(".csv"):
+        caps = read_capture(path)
+        if all(c[3] is None for c in caps):
+            raise SystemExit(f"{path}: no 0x6B1 to tell full throttle by "
+                             "(an image whose recipe ends in -tel3 or -tel4)")
+        out = [(t, n, a is not None and a >= THROTTLE_DEG, sp, ia, r)
+               for t, n, _, a, sp, ia, r in caps if a is not None]
+        return (out, f"0x6B1's plate at {THROTTLE_DEG:.0f} deg or more",
+                CAPTURE_STEP_S)
     v = cutscan.read_vcds(path)
     if "020" not in v:
         raise SystemExit(f"{path}: no group 020")
@@ -337,7 +388,18 @@ def read_load(path):
     an engine speed and 003's air beside it. A6 is that of 003's sample
     nearest in time; the lowest is over 003's samples within `LOW_S` of
     the 020 sample -- the groups are read in turn, about a second apart,
-    and a throttle shut between two of them shows in only one."""
+    and a throttle shut between two of them shows in only one. A capture
+    (not a `.csv`) gives the ECU's own `A6`, 0x6B0's page 0, in place of
+    003's air times `AIR_A6`."""
+    if not path.lower().endswith(".csv"):
+        caps = [c for c in read_capture(path) if c[2] is not None]
+        ts = [c[0] for c in caps]
+        out = []
+        for t, n, a, _, _, _, r in caps:
+            near = caps[bisect.bisect_left(ts, t - LOW_S):
+                        bisect.bisect_right(ts, t + LOW_S)]
+            out.append((t, n, a, r, min(c[2] for c in near)))
+        return out
     v = cutscan.read_vcds(path)
     if "020" not in v or "003" not in v:
         raise SystemExit(f"{path}: --cells needs 020 beside 003")
@@ -420,15 +482,19 @@ def _edges(edges, i, unit=""):
     return f"{edges[i - 1]:,}-{edges[i]:,}{unit}"
 
 
-def report_cells(name, seconds, rises, events=(), out=sys.stdout):
+def report_cells(name, seconds, rises, events=(), out=sys.stdout, frame=False):
+    """`frame`: read from a capture's frames (`read_capture()`)."""
     total = sum(seconds.values())
-    print(f"{name}: {total / 60:.1f} min of 020 beside 003 -- seconds in each "
+    what = ("of the ECU's frames, 020's fields from 0x6B0" if frame
+            else "of 020 beside 003")
+    print(f"{name}: {total / 60:.1f} min {what} -- seconds in each "
           "cell, then the knocks by 020's field 1/2/3/4", file=out)
+    a6 = ("A6 the ECU's own, 0x6B0's page 0" if frame else
+          f"A6 = {AIR_A6:g} x 003's g/s / rpm x 1000")
     print("  (fields 1 2 3 4 are cylinders "
           + " ".join(str(c) for c in FIELD_CYLINDER)
-          + f" by the code's reading, not checked on the car; A6 = {AIR_A6:g}"
-          f" x 003's g/s / rpm x 1000; the control is deaf under A6 "
-          f"{GATE_A6:g})", file=out)
+          + f" by the code's reading, not checked on the car; {a6}"
+          f"; the control is deaf under A6 {GATE_A6:g})", file=out)
     w = 17
     print("  " + f"{'rpm / A6':17s}"
           + "".join(f"{_edges(CELL_A6, j):{w}s}"
@@ -456,7 +522,8 @@ def main(argv=None):
     ap = argparse.ArgumentParser(
         description="VCDS group 020 through the pulls: the knock control's "
                     "retard counted as rises, by 020's field and engine speed.")
-    ap.add_argument("logs", nargs="+", help="VCDS logs holding group 020")
+    ap.add_argument("logs", nargs="+", help="VCDS logs holding group 020, "
+                    "or captures with the ECU's frames (0x6B0 and 0x6B1)")
     ap.add_argument("--events", action="store_true",
                     help="list every rise: its time in the log, engine "
                          "speed, 020's field, size and 003's advance")
@@ -472,9 +539,12 @@ def main(argv=None):
         parts = [cells(read_load(path)) for path in args.logs]
         for path, (sec, ris, events) in zip(args.logs, parts):
             report_cells(os.path.basename(path), sec, ris,
-                         events if args.events else ())
+                         events if args.events else (),
+                         frame=not path.lower().endswith(".csv"))
         if len(parts) > 1:
-            report_cells(f"all {len(parts)} logs", *pool_cells(parts))
+            report_cells(f"all {len(parts)} logs", *pool_cells(parts),
+                         frame=not any(p.lower().endswith(".csv")
+                                       for p in args.logs))
         return 0
     bands = tuple(sorted(args.bands))
     parts = []

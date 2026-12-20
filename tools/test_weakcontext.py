@@ -194,3 +194,24 @@ class FrameSparkTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class FrameLog(unittest.TestCase):
+    """--vcds on a capture with the ECU's frames and no log listed."""
+
+    def test_the_frames_stand_for_a_log_on_the_captures_clock(self):
+        import tempfile
+        import types
+        from test_loadaxis import _write_capture
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "99_idle_z1.txt")
+            _write_capture(path, lambda k: {"air": 40, "plate": 4, "lambda": 0x8100,
+                                            "front": 100, "supply": 190})
+            offs, vcs = w.frame_log(types.SimpleNamespace(name="99", path=path))
+            listed = w.frame_log(types.SimpleNamespace(name="49", path=path))
+        self.assertEqual(offs, [("0x6B0+0x6B1", "frames", 0.0, 0.0, 1.0)])
+        pts = w.vcds_samples(vcs["0x6B0+0x6B1"], 0.0)
+        self.assertAlmostEqual(pts["lambda controller %"][-1][1], 100 * 0x100 / 0x8000)
+        self.assertAlmostEqual(pts["throttle deg"][-1][1], 0.434 * 4, places=3)
+        self.assertAlmostEqual(pts["supply V"][-1][1], 0.07 * 190, places=3)
+        self.assertEqual(listed, ([], {}))

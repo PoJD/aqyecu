@@ -237,6 +237,19 @@ class BandTest(unittest.TestCase):
 
 class LogsTest(unittest.TestCase):
 
+    def test_a_capture_is_dated_by_its_host_clock_line(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as d:
+            new = os.path.join(d, "98_x_z1.txt")
+            old = os.path.join(d, "97_x_z1.txt")
+            with open(new, "w") as fh:
+                fh.write("# host clock at the first frame: 2026-12-21T07:41:12.345+01:00\n"
+                         "t1A0800400100000000003A2F\n")
+            with open(old, "w") as fh:
+                fh.write("t1A0800400100000000003A2F\n")
+            self.assertEqual(cc.capture_date(new), "2026-12-21")
+            self.assertIsNone(cc.capture_date(old))
+
     def test_session_date(self):
         self.assertEqual(cc.session_date(cc.logs_of("55")), "2026-11-26")
         self.assertEqual(cc.session_date(cc.logs_of("19")), "2026-09-24")

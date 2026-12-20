@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The lambda gain maps' load `A6`, recovered from a VCDS 006 log.
+"""The lambda gain maps' load `A6`, recovered from a VCDS 006 log, or read off the frames.
 
 docs/engine-health/plan.md Part 2 at 27bb6c3, *The lambda loop in the code*;
 ecu/README.md, *The lambda controller* and *The load field*. Written
@@ -37,8 +37,17 @@ either way, over 2,000.
 1.5 x (9A / 2 + 68 - 100) degC, so each shown value is two values of
 `9A`; 006.4 type 20, 100 x (C00D - 128) / 128 %.
 
+**A capture in place of a log** (20/12/2026; plan.md, *The tools off
+VCDS's logs*): the ECU sends `A6` itself (0x6B0's page 0), and `CA92`,
+`C00D` and `9A` (0x6B1's page 1, 0x6B0's page 1), so on a file that is
+not a `.csv` nothing is inverted -- the windows show the ECU's own `A6`
+and D, `--air` fits it against the frame's own air, and the rebuild
+above is held to the processor: D from `C00D` and `9A` against
+`CA92` / 100, sample by sample at the corner (`rebuilt()`).
+
     python loadaxis.py LOG [--window 300]   A6 by window: kept, rejected, D, A6
     python loadaxis.py LOG --air            A6 against 003's air a revolution
+    python loadaxis.py test/fixtures/97_cyl2860_z1.txt   the same from the frames
 """
 from __future__ import annotations
 
@@ -106,11 +115,63 @@ def invert(code: int, ds) -> set[int]:
     return {a for d in ds for a in range(256) if field(a, d) == code}
 
 
-Sample = collections.namedtuple("Sample", "t rpm load iat alt rpm3 air throttle advance")
+#: `a6`, `d`, `c00d`, `t9a`: the ECU's own, on a capture (`read_capture()`).
+Sample = collections.namedtuple(
+    "Sample", "t rpm load iat alt rpm3 air throttle advance a6 d c00d t9a",
+    defaults=(None,) * 4)
+#: A capture is read on this grid (the second frame's pages 0 and 4).
+CAPTURE_STEP_S = 0.12
+
+
+def read_capture(path: str, step: float = CAPTURE_STEP_S) -> list[Sample]:
+    """A capture's samples from the ECU's frames, as `read()` gives a
+    log's, every `step` seconds: `A6` itself (0x6B0's page 0), D as the
+    ECU reckoned it (0x6B1's cap `CA92` / 100), `C00D` (0x6B0's page 1)
+    and `9A` (0x6B1's page 1) -- and, in VCDS's units beside them, the
+    load field floor(256 x A6 / D), 006.3, 006.4, 003's air, plate and
+    spark (the spark from `...-tel4` alone). Needs an image ending in
+    `-tel3` or `-tel4`."""
+    import ecuframe
+    sc2 = ecuframe.m59tel.scaled2
+    tel3 = path.replace("\\", "/").rsplit("/", 1)[-1][:2] in ecuframe.TEL3
+    out = []
+    for t, rpm, f in ecuframe.sampled(path, step):
+        if not all(k in f for k in ("load", "cap", "altitude", "intake", "air", "plate")):
+            continue
+        d = f["cap"] // 100
+        if d <= 0:
+            continue
+        out.append(Sample(t, rpm, field(f["load"], d) * LOAD_PCT,
+                          sc2("intake", f["intake"]),
+                          100 * (f["altitude"] - 128) / 128, rpm,
+                          sc2("air", f["air"]), sc2("plate", f["plate"]),
+                          None if tel3 or "spark" not in f else sc2("spark", f["spark"]),
+                          f["load"], d, f["altitude"], f["intake"]))
+    if not out:
+        raise ValueError(f"{path}: needs 0x6B0 and 0x6B1 (an image whose "
+                         "recipe ends in -tel3 or -tel4)")
+    return out
+
+
+def rebuilt(samples):
+    """(held, of): the corner's samples whose D rebuilt from the ECU's own
+    `C00D` and `9A` (`divisor()`) is the D it reckoned (0x6B1's cap / 100)
+    -- the arithmetic above, held to the processor on a capture."""
+    held = of = 0
+    for s in samples:
+        if s.d is None or outside_corner(s):
+            continue
+        of += 1
+        held += divisor(s.c00d, s.t9a) == s.d
+    return held, of
 
 
 def read(path: str) -> list[Sample]:
-    """The 006 samples of a VCDS log, with 003's beside them if it was logged."""
+    """The 006 samples of a VCDS log, with 003's beside them if it was
+    logged; a capture (not a `.csv`) from the ECU's frames
+    (`read_capture()`)."""
+    if not path.lower().endswith(".csv"):
+        return read_capture(path)
     with open(path, encoding="cp1250", errors="replace") as fh:
         rows = list(csv.reader(fh))
     head = next((r for r in rows if any("Skupina" in c for c in r)), None)
@@ -147,7 +208,10 @@ def outside_corner(s: Sample) -> bool:
 
 
 def solve(s: Sample) -> tuple[set[int], set[int]]:
-    """(the A6 the sample admits, the D it was read with)."""
+    """(the A6 the sample admits, the D it was read with); on a capture
+    the ECU's own, one of each."""
+    if s.a6 is not None:
+        return {s.a6}, {s.d}
     code = round(s.load / LOAD_PCT)
     c00d = c00d_of(s.alt)
     ds = {divisor(c00d, t) for t in t9a_of(s.iat)}
@@ -191,6 +255,10 @@ def report(samples, width=300, out=sys.stdout):
               f"-{max(dset) if dset else '-'}  A6 mean {mean:5.2f}  [{ids}]", file=out)
     print(f"all: {kept_all} of {total} kept; A6 "
           + " ".join(f"{k}:{round(v)}" for k, v in sorted(pooled.items())), file=out)
+    held, of = rebuilt(samples)
+    if of:
+        print(f"D rebuilt from the ECU's own C00D and 9A = its own CA92 / 100: "
+              f"{held} of {of} samples at the corner", file=out)
 
 
 def air_fit(samples):
@@ -213,7 +281,7 @@ def air_fit(samples):
 
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    p.add_argument("log")
+    p.add_argument("log", help="a VCDS log with 006, or a capture with 0x6B0 and 0x6B1")
     p.add_argument("--window", type=float, default=300, help="seconds (300)")
     p.add_argument("--air", action="store_true", help="A6 against 003's g/s a revolution")
     args = p.parse_args(argv)

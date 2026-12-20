@@ -109,6 +109,9 @@ LOAD_GROUPS = ("014", "002", "005", "006", "010", "022", "023", "028")
 #: before `alt1` was read; met on it: `docs/engine-health/open.md` H23,
 #: *`alt1` read*).
 DIRECT_TOL, DIRECT_WINDOW_S, DIRECT_MIN_N = 0.02, 60.0, 20
+#: A capture is read on this grid (the second frame's pages 0 and 4, 003's
+#: own, come every 0.12 s).
+CAPTURE_STEP_S = 0.12
 #: Throttle bins of the last reading, degrees.
 BINS = ((6, 12), (12, 20), (20, 25), (25, 35), (35, 50), (50, 80), (80, 95))
 
@@ -139,8 +142,10 @@ MONTHS = {"září": 9, "říjen": 10, "listopad": 11, "prosinec": 12, "leden": 
           "únor": 2, "březen": 3, "duben": 4, "květen": 5, "červen": 6,
           "červenec": 7, "srpen": 8}
 
-Sample = collections.namedtuple("Sample", "t rpm air throttle load term section",
-                                defaults=(None, 0))
+#: `a6`: the ECU's own, on a capture (0x6B0's page 0); a log's is
+#: reckoned from 003's air (`a6_of()`).
+Sample = collections.namedtuple("Sample", "t rpm air throttle load term section a6",
+                                defaults=(None, 0, None))
 
 
 def clipped(load_pct: float) -> bool:
@@ -151,6 +156,11 @@ def clipped(load_pct: float) -> bool:
 def a6_of(air_gs: float, rpm: float) -> float:
     """`A6` from 003's air and engine speed (four strokes in two turns)."""
     return A6_SLOPE * air_gs * 30000.0 / rpm + A6_ICPT
+
+
+def sample_a6(s) -> float:
+    """A sample's `A6`: the ECU's own where the frames gave it, else 003's."""
+    return a6_of(s.air, s.rpm) if s.a6 is None else s.a6
 
 
 def _place(points, x):
@@ -215,13 +225,26 @@ class Maps:
 
 def factor(s: Sample, maps: Maps) -> float:
     """C00D / 128 x D0D5 / 128 from one sample: D over the cap map."""
-    a6 = a6_of(s.air, s.rpm)
+    a6 = sample_a6(s)
     d = a6 if clipped(s.load) else 256 * LOAD_PCT * a6 / s.load
     return d / maps.cap(s.rpm, s.throttle / THROTTLE_DEG)
 
 
 def log_date(path: str):
-    """The day in a log's header, or None."""
+    """The day in a log's header, or None; a capture's from its row in
+    docs/engine-health/captures.csv (`changecheck.py add`)."""
+    if is_capture(path):
+        name = os.path.basename(path)[:2]
+        table = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..",
+                             "docs", "engine-health", "captures.csv")
+        try:
+            with open(table, encoding="utf-8") as fh:
+                for row in csv.DictReader(fh):
+                    if row["cap"] == name and row["date"]:
+                        return datetime.date.fromisoformat(row["date"])
+        except OSError:
+            pass
+        return None
     with open(path, encoding="cp1250", errors="replace") as fh:
         h = fh.readline().split(",")
     try:
@@ -242,12 +265,45 @@ def _sections(rows):
                 if "Skupina" in c and k + 1 < len(r)}, rows[i + 1:end])
 
 
+def is_capture(path: str) -> bool:
+    """A capture, read from the ECU's frames, rather than a VCDS log."""
+    return not path.lower().endswith(".csv")
+
+
+def read_capture(path: str, step: float = CAPTURE_STEP_S) -> list[Sample]:
+    """A capture's samples, every `step` seconds, as `read()` gives a log's:
+    0x6B1's air (003.2) and plate (003.3), the load field as VCDS would
+    show it -- floor(256 x `A6` / D), `A6` 0x6B0's own and D 0x6B1's cap
+    `CA92` / 100, 99.5 % on the cap -- and the intake air's term from
+    0x6B1's `9A`. Needs an image ending in `-tel3` or `-tel4`."""
+    import ecuframe
+    import loadaxis as la
+    out = []
+    for t, rpm, f in ecuframe.sampled(path, step):
+        if not all(k in f for k in ("air", "plate", "load", "cap")) or rpm < 600:
+            continue
+        d = f["cap"] // 100
+        if d <= 0:
+            continue
+        term = la.d0d5(f["intake"]) / 128.0 if "intake" in f else None
+        out.append(Sample(t, rpm, ecuframe.m59tel.scaled2("air", f["air"]),
+                          ecuframe.m59tel.scaled2("plate", f["plate"]),
+                          la.field(f["load"], d) * LOAD_PCT, term, 0, f["load"]))
+    if not out:
+        raise ValueError(f"{path}: needs 0x6B0 and 0x6B1 (an image whose "
+                         "recipe ends in -tel3 or -tel4)")
+    return out
+
+
 def read(path: str) -> list[Sample]:
     """A log's samples: 003 with the load field of the group beside it, and
     the intake air's term (`D0D5` / 128) wherever the log has 006, whichever
     group the load came from. Each section is read by its own header; its
-    times are its own, so a sample carries its section's number."""
+    times are its own, so a sample carries its section's number. A capture
+    is read from the ECU's frames (`read_capture()`)."""
     import loadaxis as la
+    if is_capture(path):
+        return read_capture(path)
     with open(path, encoding="cp1250", errors="replace") as fh:
         rows = list(csv.reader(fh))
     out, usable = [], False
@@ -279,7 +335,10 @@ def read(path: str) -> list[Sample]:
 
 def pull_samples(path: str) -> int:
     """003's own samples at a full-throttle pull, before any is paired with a
-    load field: `read()` drops those whose two speeds differ by over 80."""
+    load field: `read()` drops those whose two speeds differ by over 80.
+    None on a capture: the frames pair every sample."""
+    if is_capture(path):
+        return None
     with open(path, encoding="cp1250", errors="replace") as fh:
         rows = list(csv.reader(fh))
     n = 0
@@ -310,9 +369,9 @@ def fit_points(samples):
     """[(rpm, B9, the model's value the sample asks for)] over a log's
     steady samples off the cap."""
     return [(s.rpm, s.throttle / THROTTLE_DEG,
-             a6_of(s.air, s.rpm) / ((s.term or AIR_TERM) * REFERENCE))
+             sample_a6(s) / ((s.term or AIR_TERM) * REFERENCE))
             for s in steady(samples)
-            if s.load < NEAR_CAP_PCT and a6_of(s.air, s.rpm) <= A6_MAX]
+            if s.load < NEAR_CAP_PCT and sample_a6(s) <= A6_MAX]
 
 
 def model_inverse(maps, rpm, value):
@@ -397,7 +456,7 @@ def settled(samples, maps):
         b9 = s.throttle / THROTTLE_DEG
         if s.load >= NEAR_CAP_PCT or not maps.in_window(s.rpm, b9):
             continue
-        f = a6_of(s.air, s.rpm) / (maps.model(s.rpm, b9) * (s.term or AIR_TERM))
+        f = sample_a6(s) / (maps.model(s.rpm, b9) * (s.term or AIR_TERM))
         for lo, hi in BINS:
             if lo <= s.throttle < hi:
                 bins[(lo, hi)].append(f)
@@ -551,7 +610,7 @@ def direct_errors(rows, maps):
     kept = [r for r in rows
             if r.air is not None and r.rpm3 >= 600 and r.load > 0
             and not clipped(r.load)]
-    ss = [Sample(r.t, r.rpm3, r.air, r.throttle, r.load) for r in kept]
+    ss = [Sample(r.t, r.rpm3, r.air, r.throttle, r.load, a6=r.a6) for r in kept]
     held = {s.t for s in steady(ss)}
     out = []
     for r, s in zip(kept, ss):
@@ -629,7 +688,7 @@ def report(path, maps, out=sys.stdout):
         if not 1800 <= s.rpm <= 4500:
             continue
         b9 = s.throttle / THROTTLE_DEG
-        ratio = a6_of(s.air, s.rpm) / maps.model(s.rpm, b9)
+        ratio = sample_a6(s) / maps.model(s.rpm, b9)
         if maps.in_window(s.rpm, b9):
             window.append(ratio)
         for lo, hi in BINS:

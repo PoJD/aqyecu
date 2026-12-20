@@ -59,7 +59,9 @@ mean is printed beside, for the drift every moment shares.
 
 ``--vcds``
     The same for every VCDS field `FIELDS` names, for the logs `SESSIONS`
-    lists beside each capture given. VCDS samples a group at 1.1 a
+    lists beside each capture given -- or, on a capture with the ECU's
+    frames and no log listed, the fields they carry (`frame_log()`,
+    every `FRAME_STEP_S`; plan.md, *The tools off VCDS's logs*). VCDS samples a group at 1.1 a
     second (three groups) or 3.3 (one alone), so a field is read by lag,
     in bins of `VCDS_BIN_S`: every sample within the window of a weak
     stroke goes to the bin of its lag. Each log is put on the capture's
@@ -768,9 +770,9 @@ def vcds_profiles(caps, vcds_dir=VCDS_DIR):
     acc, used = {}, []
     for cap in caps:
         logs = [os.path.join(vcds_dir, n) for n in SESSIONS.get(cap.name, ())]
-        if not logs:
+        offs, vcs = offsets(cap, logs) if logs else frame_log(cap)
+        if not offs:
             continue
-        offs, vcs = offsets(cap, logs)
         items = [(m[0], _groups_of(m)) for m in cap.weak()]
         items += [(m[0], ["control"]) for m in cap.controls()]
         for p, how, first, off, r in offs:
@@ -803,6 +805,29 @@ def vcds_profiles(caps, vcds_dir=VCDS_DIR):
                     for g in gs:
                         fa[g].add(vals)
     return acc, used
+
+
+#: --vcds on a capture with the ECU's frames: their samples this often
+#: (a page comes every 40 ms, the second frame's every 120 ms).
+FRAME_STEP_S = 0.1
+
+
+def frame_log(cap):
+    """(offs, vcs) as `offsets()` gives them, of the ECU's frames as one
+    log on the capture's own clock (`ecuframe.vcds_log()`): what of
+    `FIELDS` 0x6B0 and 0x6B1 carry -- 001.3 and 033's lambda controller,
+    the probes, 003's air, plate and spark (from `...-tel4`), 004.2's
+    supply, 055's idle air -- every `FRAME_STEP_S`, where VCDS gave one
+    to three samples a second. ([], {}) on a capture without them, or
+    one `SESSIONS` gives logs for (plan.md, *The tools off VCDS's
+    logs*)."""
+    import ecuframe
+    if cap.name in SESSIONS:
+        return [], {}
+    log = ecuframe.vcds_log(cap.path, step=FRAME_STEP_S)
+    if not log:
+        return [], {}
+    return [("0x6B0+0x6B1", "frames", 0.0, 0.0, 1.0)], {"0x6B0+0x6B1": log}
 
 
 def frame_spark(cap):

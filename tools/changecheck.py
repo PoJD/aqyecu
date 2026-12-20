@@ -18,8 +18,10 @@ Four commands
     capture. Old captures are not read again: the file keeps them. The
     capture's VCDS logs are the files `LOGS` names for it in
     test/fixtures/vcds; a new capture with logs gets its entry there
-    first, one without needs none and is dated by ``--date`` (refused
-    without it). The event names the change the capture is the first
+    first, one without needs none and is dated by the laptop's clock at
+    its first frame (`capture_date()`: the line canfuel's
+    `usbtin_capture.py` writes from 20/12/2026) or, on a capture without
+    it, by ``--date`` (refused with neither). The event names the change the capture is the first
     after.
 ``check CAPTURE [--expect KEY+ KEY-@HYP KEY= ...] [--hyp H] [--before CAPS] [--record CHANGE]``
     Each figure two ways. **Against every earlier capture since 24/9**
@@ -97,7 +99,7 @@ and the spark's gain from an image ending in `-tel4` alone (`96` on;
 the frames gave where a VCDS log gave it before is named in the row's
 `src`, and `check` says so beside it: a series that steps where its
 source changes is said, not smoothed. A capture with no VCDS log runs
-through, dated by ``--date``; `misf014` is then left empty, never filled
+through, dated by its own host clock (`capture_date()`) or ``--date``; `misf014` is then left empty, never filled
 from `misf_ecu`.
 
 **Cold and off idle**: the crank to first firing; 3 and 4 at a cold
@@ -1309,7 +1311,7 @@ def measure(path, vcds_dir=VCDS_DIR, logs=None, until=None, date=None):
         for k in ("after_strong", "pre_speed"):
             row.pop(k, None)
     logs = logs_of(name, vcds_dir) if logs is None else logs
-    row["date"] = session_date(logs) or date
+    row["date"] = session_date(logs) or date or capture_date(path)
     row.update(vcds_part(wcap, logs))
     rows, bursts, second = ecuframe.read_both(path, frames)
     at_idle = _warm_idle(wcap)
@@ -1359,6 +1361,14 @@ def header_seconds(path):
     if day is None:
         return float(clock)
     return datetime.date(*day).toordinal() * 86400.0 + clock
+
+
+def capture_date(path):
+    """'YYYY-MM-DD' of the laptop's clock at the capture's first frame, as
+    canfuel's `usbtin_capture.py` notes it from 20/12/2026
+    (`canlog.host_clock()`), or None -- every capture before."""
+    when = canlog.host_clock(path)
+    return when.date().isoformat() if when is not None else None
 
 
 def session_date(logs):
@@ -2005,8 +2015,9 @@ def main(argv=None):
         for p in args.captures:
             rec = measure(p, until=args.until, date=args.date)
             if not rec.get("date"):
-                raise SystemExit(f"{p}: no VCDS log of the session dates it "
-                                 "(LOGS): give --date YYYY-MM-DD")
+                raise SystemExit(f"{p}: neither a VCDS log of the session "
+                                 "(LOGS) nor the capture's host clock dates "
+                                 "it: give --date YYYY-MM-DD")
             if len(args.captures) == 1:
                 rec["event_en"], rec["event_cs"] = args.event_en, args.event_cs
             rows = upsert(rows, rec)

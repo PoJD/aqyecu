@@ -435,7 +435,7 @@ cannot be; capture 4 the same until line 61,236 (14, 50, 280) and
 **clean after it** — the fixture `97` has one 0x1A0 frame twice at
 its line 395 and nothing else.
 
-## The tools off VCDS's logs — why, and what is left
+## The tools off VCDS's logs — why, and what was done
 
 *Taken into the plan by the owner 20/12/2026* (`../proposals.md` F4
 until then); **a captured drive needs no VCDS log** (*the owner*, 20/12:
@@ -462,12 +462,28 @@ VCDS's 003 only what its log covered — on `94` the plate 2.12° over
 every warm minute against 1.51° over the 62 seconds of the 003 log
 (1.50 by the frame on those seconds).
 
-**Left**: `weakcontext.py --vcds` (the fields about the weak strokes),
-`altfactor.py`, `loadaxis.py` and `knockscan.py --cells`' spark column
-still read a VCDS log; and **the session's clock**, which a VCDS log's
-header gave: `usbtin_capture.py` (canfuel's, changed there) to note the
-laptop's date and time at its first frame — until then `changecheck.py
-add` takes `--date`, and refuses a capture with neither. **What stays
+**Done 20/12/2026, the rest** (the owner's "Ano"): `knockscan.py`,
+`loadaxis.py`, `altfactor.py` and `weakcontext.py --vcds` read a
+capture with the frames where they read a log (`ecuframe.sampled()`,
+`ecuframe.vcds_log()`): `knockscan.py` 020's four fields from 0x6B0,
+full throttle by 0x6B1's plate, the spark from `-tel4` and under
+`--cells` the ECU's own `A6` — on `91` 13 knocks, 5 on field 2 and 8 on
+field 4, where `ecuframe.py --knocks` reads 5 and 7 and one value put
+back; `loadaxis.py` the ECU's own `A6` and D, nothing inverted, and the
+rebuild of D from `C00D` and `9A` held to the `CA92` it sends — 16,181
+of 16,234 samples at the corner on `97`, 13,510 of 13,537 on `94`;
+`altfactor.py` 003 and the load field from the frames with the ECU's
+own `A6` — `--direct` on `94` and `97` every stable minute within 0.02
+(medians −0.005 to +0.013), where 003's air for `A6` read −0.025 —
+and `--check` on `97` *fits*, on `94` *does not fit*; `weakcontext.py
+--vcds` the fields the frames carry every 0.1 s. **The session's
+clock**: canfuel's `usbtin_capture.py` (`f520c7d`) writes the laptop's
+date and time just before the first frame (`# host clock at the first
+frame: …`, which every reader skips), `canlog.host_clock()` reads it,
+and `changecheck.py add` dates a session by it where no VCDS log does —
+`--date` only for a capture without the line, every one before
+20/12/2026. The filtered fixture keeps the line (the filter's `^#`).
+**What stays
 VCDS's**: the fault memory before a write, clearing by hand, 098, and
 any block neither frame carries.
 

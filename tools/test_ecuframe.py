@@ -1590,3 +1590,56 @@ class TheRunningEngine(unittest.TestCase):
         for n in named:
             self.assertEqual(n["step"], 0)
             self.assertGreater(n["share"], 0.98)
+
+
+# --- the frames as samples, for the tools written on VCDS's groups ----------
+
+def write_capture(path, frames):
+    with open(path, "w") as fh:
+        for f in frames:
+            fh.write(f"t{f.can_id:03X}8{f.data.hex().upper()}"
+                     f"{f.ts_ms & 0xFFFF:04X}\n")
+
+
+class AsVcds(unittest.TestCase):
+    """`sampled()` and `vcds_log()`: what knockscan.py, loadaxis.py,
+    altfactor.py and weakcontext.py read off a capture in a log's place."""
+
+    def test_every_field_is_held_from_its_last_frame(self):
+        s = ecuframe.sampled("synthetic", 0.1, frames=capture2(300))
+        t, rpm, f = s[10]
+        self.assertEqual(rpm, 800.0)
+        self.assertEqual(f["load"], 30)
+        self.assertEqual(f["cap"], 21000)
+        self.assertIn("plate", f)
+        self.assertIn("retard2", f)
+
+    def test_a_field_older_than_a_second_is_not_held(self):
+        s = ecuframe.sampled("synthetic", 0.1,
+                             frames=capture2(300, lose2=range(50, 300)))
+        late = [f for t, _, f in s if t > 1.6]
+        self.assertTrue(late)
+        self.assertTrue(all("plate" not in f and "load" in f for f in late))
+
+    def test_the_groups_come_in_vcds_units_and_020s_order(self):
+        cells = lambda k: dict(engine2(k), retard1=1, retard3=2, retard4=3,
+                               retard2=4)
+        with tempfile.TemporaryDirectory() as d:
+            tel4 = os.path.join(d, "96_tel4_z1.txt")
+            tel3 = os.path.join(d, "94_tel3_z1.txt")
+            for p in (tel4, tel3):
+                write_capture(p, capture2(300, cells))
+            log, log3 = ecuframe.vcds_log(tel4), ecuframe.vcds_log(tel3)
+        c = cells(250)
+        t, f = log["020"][-1]
+        self.assertEqual(f, ["0.75", "1.5", "2.25", "3"])
+        _, f = log["003"][-1]
+        self.assertEqual(float(f[0]), 800.0)
+        self.assertAlmostEqual(float(f[2]), 0.434 * c["plate"], places=3)
+        self.assertAlmostEqual(float(f[3]), 0.75 * (96 - c["spark"]), places=3)
+        self.assertEqual(log3["003"][-1][1][3], "")       # -tel3: no 003.4
+        _, f = log["006"][-1]
+        self.assertAlmostEqual(float(f[3]), 100 * (126 - 128) / 128, places=3)
+        self.assertAlmostEqual(float(f[2]), 1.5 * ((c["intake"] >> 1) - 32), places=3)
+        self.assertTrue(ecuframe.is_capture(tel4))
+        self.assertFalse(ecuframe.is_capture("vcds-x-003.CSV"))

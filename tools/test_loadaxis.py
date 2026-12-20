@@ -72,3 +72,45 @@ class Reading(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def _write_capture(path, cells, n=400, rpm=800.0):
+    import ecuframe
+    m59tel = ecuframe.m59tel
+    with open(path, "w") as fh:
+        for k in range(n):
+            ms = 1000 + 10 * k
+            q = int(rpm * 4)
+            c = cells(k)
+            for cid, data in ((0x280, bytes((0, 0, q & 0xFF, q >> 8, 0, 0, 0, 0))),
+                              (m59tel.CAN_ID, m59tel.encode(k & 15, c)),
+                              (m59tel.CAN_ID2, m59tel.encode2(k & 15, c))):
+                fh.write(f"t{cid:03X}8{bytes(data).hex().upper()}{ms % 60000:04X}\n")
+
+
+class FromTheFrames(unittest.TestCase):
+    """A capture: A6 and D are the ECU's own, nothing is inverted, and the
+    rebuild of D is held to the CA92 it sends."""
+
+    def capture(self, cap):
+        cells = lambda k: {"load": 30, "altitude": 126, "intake": 117,
+                           "cap": cap, "air": 40, "plate": 4}
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "97_idle_z1.txt")
+            _write_capture(path, cells)
+            return read(path)
+
+    def test_the_ecus_own_a6_and_d(self):
+        from loadaxis import rebuilt
+        d = divisor(126, 117)
+        ss = self.capture(100 * d + 37)
+        self.assertTrue(ss)
+        self.assertEqual(solve(ss[-1]), ({30}, {d}))
+        self.assertAlmostEqual(ss[-1].load, field(30, d) * 0.39)
+        self.assertAlmostEqual(ss[-1].alt, 100 * (126 - 128) / 128)
+        self.assertEqual(rebuilt(ss), (len(ss), len(ss)))
+
+    def test_a_d_the_rebuild_does_not_give_is_counted_out(self):
+        from loadaxis import rebuilt
+        ss = self.capture(100 * (divisor(126, 117) + 1))
+        self.assertEqual(rebuilt(ss), (0, len(ss)))

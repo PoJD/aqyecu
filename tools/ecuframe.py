@@ -518,6 +518,104 @@ def read(path, frames=None):
     return read_both(path, frames)[:2]
 
 
+# --- the frames as samples, for the tools written on VCDS's groups ----------
+
+#: `sampled()`: a field older than this at a sample is not held (a frame
+#: lost for a second, the ignition off); engine speed is 0x280's within
+#: `SAMPLE_RPM_S`.
+SAMPLE_STALE_S = 1.0
+SAMPLE_RPM_S = 0.2
+
+
+def is_capture(path):
+    """A capture rather than a VCDS log: the tools that read either go by
+    the name (a VCDS log is a `.csv`)."""
+    return not path.lower().endswith(".csv")
+
+
+def sampled(path, step, stale=SAMPLE_STALE_S, frames=None, both=None):
+    """[(t, rpm, {field: raw})] every `step` seconds through a capture:
+    every field of 0x6B0 and 0x6B1 as its last frame showed it (none older
+    than `stale`), engine speed 0x280's last within `SAMPLE_RPM_S`; a
+    moment with neither frame's field or no engine speed is left out.
+    For the tools that read VCDS's groups and read a capture the same way
+    (`knockscan.py`, `loadaxis.py`, `altfactor.py`, `weakcontext.py`;
+    plan.md, *The tools off VCDS's logs*). `both`: `read_both()`'s
+    answer, where the caller has it."""
+    rows, bursts, second = both if both is not None else read_both(path, frames)
+    merged = sorted(rows + second, key=lambda r: r.t)
+    if not merged or not bursts:
+        return []
+    bt = [t for t, _ in bursts]
+    last, out, i = {}, [], 0
+    t = merged[0].t
+    end = merged[-1].t
+    while t <= end:
+        while i < len(merged) and merged[i].t <= t:
+            for k, v in merged[i].fields.items():
+                last[k] = (merged[i].t, v)
+            i += 1
+        j = bisect.bisect_right(bt, t) - 1
+        if j >= 0 and t - bt[j] <= SAMPLE_RPM_S:
+            held = {k: v for k, (u, v) in last.items() if t - u <= stale}
+            if held:
+                out.append((round(t, 3), bursts[j][1], held))
+        t += step
+    return out
+
+
+#: `vcds_log()`'s groups whose first field is the engine speed.
+RPM_FIRST = ("001", "003", "004", "006", "055")
+
+
+def _txt(x):
+    return "" if x is None else f"{x:.6g}" if isinstance(x, float) else str(x)
+
+
+def vcds_log(path, step=0.3, tel3=None):
+    """{group: [(t, [field text, ...])]} -- the frames in the shape of
+    `cutscan.read_vcds()`, one sample every `step` seconds (VCDS's own
+    pace for one group), each field in VCDS's unit, '' where the frames
+    carry none: 001 (the engine speed, -, the lambda controller, -), 003
+    (the engine speed, the air, the throttle plate, the spark -- '' on a
+    `...-tel3` capture, whose b6 is not 003.4: `TEL3`), 004 (the engine
+    speed, the supply, -, the intake air), 006 (the engine speed, -, the
+    intake air, the altitude factor), 020 (cylinders 1, 3, 4, 2's
+    retard), 032 (the two adaptations), 033 (the lambda controller, the
+    front probe), 036 (the rear probe), 055 (the engine speed, the idle
+    regulator, the learnt idle air, -). `tel3`: whether the capture is
+    one of `TEL3`, else by its name."""
+    if tel3 is None:
+        tel3 = os.path.basename(path)[:2] in TEL3
+    sc, sc2 = m59tel.scaled, m59tel.scaled2
+    out = {g: [] for g in ("001", "003", "004", "006", "020", "032", "033",
+                           "036", "055")}
+
+    def get(f, name, scale):
+        return scale(name, f[name]) if name in f else None
+
+    for t, rpm, f in sampled(path, step):
+        lam = get(f, "lambda", sc)
+        rows = {
+            "001": (rpm, None, lam, None),
+            "003": (rpm, get(f, "air", sc2), get(f, "plate", sc2),
+                    None if tel3 else get(f, "spark", sc2)),
+            "004": (rpm, get(f, "supply", sc2), None, get(f, "intake", sc2)),
+            "006": (rpm, None, get(f, "intake", sc2),
+                    None if "altitude" not in f else 100 * (f["altitude"] - 128) / 128),
+            "020": tuple(get(f, f"retard{c}", sc) for c in (1, 3, 4, 2)),
+            "032": (get(f, "adapt_add", sc), get(f, "adapt_mul", sc)),
+            "033": (lam, get(f, "front", sc)),
+            "036": (get(f, "rear", sc),),
+            "055": (rpm, get(f, "idle_reg", sc2), get(f, "idle_learnt", sc2), None),
+        }
+        for g, vals in rows.items():
+            own = vals[1:] if g in RPM_FIRST else vals
+            if any(v is not None for v in own):
+                out[g].append((t, [_txt(v) for v in vals]))
+    return {g: v for g, v in out.items() if v}
+
+
 # --- what was caught, and when it was sent --------------------------------
 
 def caught(rows, bursts):

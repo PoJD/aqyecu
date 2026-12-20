@@ -4516,6 +4516,23 @@ on every VCDS log with a load field and 003, the code *read* in
   6,000 rpm and over, by 003's air and by 014.2 × the cap × the factor
   alike; 003.4 there is the main spark map less 22.0°, to 0.63° rms
   over 362 samples — the second map carries no weight at full throttle.
+- **Read off the frames** (20/12, *measured*; `altfactor.py` and
+  `loadaxis.py` on `94` and `97`, the ECU's own `A6`, `CA92`, `C00D`
+  and `9A`, 8 samples a second; `plan.md`, *The tools off VCDS's
+  logs*). **D is the code's**: rebuilt from `C00D` and `9A` it equals
+  `CA92` / 100 in 13,510 of 13,537 samples at the corner on `94` and
+  16,181 of 16,234 on `97`. **The rebuild holds** (`--direct`): every
+  stable minute within 0.02 (52 and 55, medians −0.005 to +0.013),
+  where `A6` from 003's air reads every minute about 0.025 low — the
+  log's line for `A6` (0.2707 × mg + 0.24) under the ECU's own by
+  about 3 %. The factor × the air's term at idle 0.958 and 0.948; the
+  load over the original model inside the window 0.61 and 0.69.
+  **Against the recipe's curve** (`--check`): `97` **fits** (the window
+  0.938 and 0.980); `94` **does not fit** — every cell at 1,840–2,640
+  rpm 0.96–1.03, the misses at 3,040–4,000 rpm and 10–15° alone (0.73
+  to 0.90, 9 to 49 samples) — *reasoned*: the plate closing on a lift,
+  which the frames catch at 8 a second where VCDS's 003 came once; not
+  weighed against the fit until a second drive shows it.
 - **Why the factor is low: the air against the plate's angle** (steady
   samples, 1,800–4,500 rpm, `A6` from 003's air over the model at 003's
   angle): **24/9 1.02 at 12–20°, 0.99 at 20–25°, 0.97 at 25–35°, 1.01

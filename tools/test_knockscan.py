@@ -282,3 +282,53 @@ class GateCells(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class FromTheFrames(unittest.TestCase):
+    """A capture in a log's place: 0x6B0's retards, 0x6B1's plate, the
+    ECU's own A6 (plan.md, *The tools off VCDS's logs*)."""
+
+    @staticmethod
+    def write(path, cells, n=1500, rpm=5000.0):
+        import ecuframe
+        m59tel = ecuframe.m59tel
+        with open(path, "w") as fh:
+            for k in range(n):
+                ms = 1000 + 10 * k
+                q = int(rpm * 4)
+                c = cells(k)
+                for cid, data in ((0x280, bytes((0, 0, q & 0xFF, q >> 8, 0, 0, 0, 0))),
+                                  (m59tel.CAN_ID, m59tel.encode(k & 15, c)),
+                                  (m59tel.CAN_ID2, m59tel.encode2(k & 15, c))):
+                    fh.write(f"t{cid:03X}8{bytes(data).hex().upper()}{ms % 60000:04X}\n")
+
+    @staticmethod
+    def pull(k):
+        """Full throttle at 140 A6; cylinder 2 knocks at burst 600 and gives
+        the step back 0.75 degCA every 2.1 s."""
+        r2 = 0 if k < 600 else max(0, 4 - (k - 600) // 210)
+        return {"plate": 205, "load": 140, "spark": 80, "intake": 2 * (32 + 10),
+                "retard2": r2}
+
+    def test_a_knock_on_cylinder_2_is_020s_field_4(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "96_pull_z1.txt")
+            self.write(path, self.pull)
+            samples, how, interval = knockscan.read(path)
+            cells = knockscan.cells(knockscan.read_load(path))
+        self.assertIn("0x6B1's plate", how)
+        self.assertEqual(interval, knockscan.CAPTURE_STEP_S)
+        self.assertTrue(all(s[2] for s in samples))           # full throttle
+        self.assertAlmostEqual(samples[0][3], 12.0)           # 003.4
+        rows, events = knockscan.scan(samples, interval)
+        self.assertEqual([(e[2], e[3]) for e in events][:1], [(4, 3.0)])
+        _, rises, ev = cells
+        self.assertEqual([(e[3], e[7]) for e in ev], [(4, "knock")])
+        self.assertEqual(ev[0][2], 140)                       # the ECU's own A6
+
+    def test_a_tel3_capture_gives_no_spark(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "94_pull_z1.txt")
+            self.write(path, self.pull, n=300)
+            samples, _, _ = knockscan.read(path)
+        self.assertTrue(all(s[3] is None for s in samples))

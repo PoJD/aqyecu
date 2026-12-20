@@ -62,7 +62,9 @@ does not print itself. The steps, in CLAUDE.md's order:
                on the first capture after a change) and `render`
     change     `changecheck.py add` (--write only; `--until`, the
                events, `--date` for a session with no VCDS log to date
-               it -- left out, said, without one), `check NN` with
+               it and a capture without the laptop's clock at its first
+               frame (canfuel's `usbtin_capture.py` from 20/12/2026) --
+               left out, said, with none), `check NN` with
                `--expect`/`--before`/`--record` as given (from plan.md
                Part 2, *After a change*), `score`, `render` (--write only)
 
@@ -178,7 +180,8 @@ def step_register(path, a, out):
             ok = needle in fh.read()
         if not ok and f == "changecheck.py":
             print(f"  none     {what} -- wanted only when the session "
-                  "logged VCDS; without, changecheck add wants --date", file=out)
+                  "logged VCDS; without, the capture's host clock dates it, "
+                  "or --date", file=out)
             continue
         print(f"  {'ok     ' if ok else 'MISSING'}  {what}", file=out)
     with open(os.path.join(FIXTURES, "README.md"), encoding="utf-8") as fh:
@@ -308,7 +311,8 @@ def step_share(path, a, out):
 def step_change(path, a, out):
     nn = number(path)
     logs, _ = session_logs(nn)
-    if a.write and not logs and not a.date:
+    import canlog
+    if a.write and not logs and not a.date and canlog.host_clock(path) is None:
         print("\n=== changecheck: add left out -- no VCDS log dates the "
               "session: give --date YYYY-MM-DD", file=out)
     elif a.write:
@@ -350,7 +354,8 @@ def main(argv=None):
                     help="changecheck add: read the capture only to this second")
     ap.add_argument("--date", metavar="YYYY-MM-DD",
                     help="changecheck add: the session's day, when no VCDS log "
-                         "of it has a header to take it from")
+                         "of it has a header to take it from and the capture "
+                         "has no host clock line")
     ap.add_argument("--expect", nargs="+", metavar="KEY",
                     help="changecheck check: plan.md Part 2's prediction")
     ap.add_argument("--before", metavar="CAPS",

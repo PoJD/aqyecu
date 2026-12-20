@@ -284,3 +284,27 @@ class Logs(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class FromTheFrames(unittest.TestCase):
+    """A capture: 003's air and plate from 0x6B1, the load field as VCDS
+    would show it, and the ECU's own A6 where a log's is reckoned."""
+
+    def test_the_samples_and_the_own_a6(self):
+        import tempfile
+        from test_loadaxis import _write_capture
+        d = loadaxis.divisor(126, 117)
+        cells = lambda k: {"load": 30, "altitude": 126, "intake": 117,
+                           "cap": 100 * d, "air": 40, "plate": 4}
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "97_idle_z1.txt")
+            _write_capture(path, cells)
+            ss = read(path)
+            self.assertIsNone(altfactor.pull_samples(path))
+        s = ss[-1]
+        self.assertEqual(s.a6, 30)
+        self.assertAlmostEqual(s.load, loadaxis.field(30, d) * 0.39)
+        self.assertAlmostEqual(s.throttle, 0.434 * 4)
+        self.assertAlmostEqual(s.term, loadaxis.d0d5(117) / 128)
+        self.assertEqual(altfactor.sample_a6(s), 30)
+        self.assertNotEqual(altfactor.sample_a6(s._replace(a6=None)), 30)

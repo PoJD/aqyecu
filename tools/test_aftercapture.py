@@ -111,6 +111,18 @@ class NoVcdsLog(unittest.TestCase):
         text, calls = self.steps("change", date="2026-12-19")
         self.assertIn("--date", calls[0])
 
+    def test_the_captures_own_clock_dates_it(self):
+        """From 20/12/2026 the recorder notes the laptop's clock at the
+        first frame; changecheck add takes the day from it."""
+        import datetime
+        import canlog
+        when = datetime.datetime(2026, 12, 21, 8, 0, tzinfo=datetime.timezone.utc)
+        with mock.patch.object(canlog, "host_clock", lambda p: when):
+            text, calls = self.steps("change")
+        self.assertNotIn("add left out", text)
+        self.assertIn("add", calls[0])
+        self.assertNotIn("--date", calls[0])
+
 
 if __name__ == "__main__":
     unittest.main()
