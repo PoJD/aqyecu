@@ -1199,7 +1199,7 @@ spark map at that load is later.**
   neutral `0x80` a step at a time at `0x0F204`–`0x0F25F`: the
   driveline's shuffle damped, *reasoned*).
 
-### A factor for each cylinder — `cylfuel.py`: built 20/12/2026 at the desk; taken into the plan the same evening
+### A factor for each cylinder — `cylfuel.py`: built 20/12/2026 at the desk, written the same night
 
 **Asked by the owner** (20/12/2026): the factory's mask and its one map
 dropped for a correction of each cylinder's own, with what the values
@@ -1410,8 +1410,8 @@ length up to twenty minutes):
 
 **The values proposed — `cyl2860-adv8-swing6-throttle-gate-wot4-tel4`**
 (stored 20/12/2026, SHA-256 `8f975bc1…4f33` on the real original;
-**taken into the plan by the owner the same evening** —
-`docs/engine-health/plan.md`, *`cyl2860`*): the image in the car
+**written to the car the same night, 03:57–04:14**, its drive not
+read — `docs/engine-health/plan.md`, *`cyl2860`*): the image before it
 with **two steps more on cylinders 1 and 3** at the idle — 130 / 136 /
 134 / 128 on 1 / 3 / 4 / 2 for `fuel34b`'s 128 / 134 / 134 / 128 (the
 name's digits: the steps over 128 in the firing order); the rows from

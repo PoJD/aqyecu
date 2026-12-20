@@ -35,38 +35,35 @@ predictions: this file at [`ae227e4`](https://github.com/PoJD/aqyecu/blob/ae227e
 
 # Part 1 — what to do
 
-## Now — `cyl2860`: a map for each cylinder, written, and a drive read on the idle
+## Now — `cyl2860`: written, the drive read on the idle, without VCDS
 
-*Taken into the plan by the owner 20/12/2026* (`docs/proposals.md` C2
-until then). The image: `cyl2860-adv8-swing6-throttle-gate-wot4-tel4`
-— the image in the ECU with the fuel factor a map for each cylinder,
-two steps more on cylinders 1 and 3 at the idle (130 / 136 / 134 / 128
-on 1 / 3 / 4 / 2); SHA-256 `8f975bc14054b18e9020b6d57188d6b90eb2da4441faeca32acf78fbc37d4f33`.
-1. **Before, cold** (the protocol, below): Adapt1 and Adapt2 off the
-   MFD's page 6, said by him; the converter out; the fault memory by
-   VCDS.
-2. **Build, check and write** (aqyecu at `main`; the black cable, the
-   ignition on, the engine off):
-   ```
-   python ecu/m59img.py shaped original.bin cyl2860.bin --recipe cyl2860-adv8-swing6-throttle-gate-wot4-tel4
-   python ecu/m59img.py verify original.bin cyl2860.bin --recipe cyl2860-adv8-swing6-throttle-gate-wot4-tel4
-   python ecu/flash_m59.py write cyl2860.bin --orig original.bin --out DIR --recipe cyl2860-adv8-swing6-throttle-gate-wot4-tel4 --slow
-   ```
-3. **Straight after the write**: the engine starts and holds its idle,
-   the lamp out. **If it will not start, or runs rough, the image in
-   the ECU now goes back** by the same cable
-   (`fuel34b-adv8-swing6-throttle-gate-wot4-tel4.bin`, `12c9196b…f1a5`;
-   *Between the sessions*, below) and nothing else is tried that day.
-4. **The drive by the protocol, read on the idle**: the capture from
-   before the ignition, VCDS **014 003** throughout, a drive of at
-   least 20 minutes to oil 90 °C, **a warm stop of at least 25
-   minutes** (the A/C off, the parking brake on, nothing touched),
-   055 for 20 s at its end, the fault memory at the end. No pulls are
-   asked.
-5. **After it**: `tools/aftercapture.py NN` with this change's
-   `--expect` (Part 2, *After a change*), and `python ecu/cylfuel.py
-   stops CAPTURE --recipe cyl2860-adv8-swing6-throttle-gate-wot4-tel4
-   --write`.
+**Written 20/12/2026, 03:57–04:14** (`cyl2860-adv8-swing6-throttle-gate-wot4-tel4`,
+SHA-256 `8f975bc14054b18e9020b6d57188d6b90eb2da4441faeca32acf78fbc37d4f33`,
+the checksum matched). **At the car, in order**:
+1. **Straight after the write** (the owner): the cable out, the ignition
+   off a minute; the no-communication codes cleared and 098 run by
+   VCDS; the ignition off and on. The engine starts and holds its idle,
+   the lamp out. **If it will not start, or runs rough, the image before
+   goes back** by the black cable
+   (`fuel34b-adv8-swing6-throttle-gate-wot4-tel4.bin`, `12c9196b…f1a5`)
+   and nothing else is tried that day.
+2. **The drive, the USBtin capture alone, no VCDS log**: the converter
+   out, the capture from before the ignition; a drive of at least 20
+   minutes to oil 90 °C, no pulls asked; **a warm stop of at least 25
+   minutes** (the A/C off, the parking brake on, nothing touched).
+   The minute table runs without a VCDS log.
+3. The raw upload and its checksum, the fixture filtered with **0x6B0
+   and 0x6B1** kept, one commit and one push.
+
+**Then, a cloud session**:
+1. **The tools read 0x6B1 in VCDS's place** (Part 2, *The tools off
+   VCDS's logs*), checked on `94` and `96`. It needs no drive: it can
+   be done before the capture is there.
+2. `tools/aftercapture.py NN` with this change's `--expect` (Part 2,
+   *After a change*), and `python ecu/cylfuel.py stops CAPTURE --recipe
+   cyl2860-adv8-swing6-throttle-gate-wot4-tel4 --write`.
+3. The private artifacts brought to the image in the ECU (the ECU
+   document, the presentation).
 
 ## Next — 020 with the pulls at about 20 °C
 
@@ -79,12 +76,11 @@ on 1 / 3 / 4 / 2); SHA-256 `8f975bc14054b18e9020b6d57188d6b90eb2da4441faeca32acf
 
 ## Between the sessions — the image in the ECU
 
-`fuel34b-adv8-swing6-throttle-gate-wot4-tel4.bin` (written 19/12
-late night, SHA-256 `12c9196b…f1a5`: `wot4`'s maps, the ECU's own
-frames 0x6B0 and 0x6B1 — the spark of 0x6B1 VCDS's at a standing idle
-too — and the clearing of the fault memory over CAN, 11 bytes further
-on than on `…-wot4-tel3`, run there on 20/12 by the converter's pedal
-gesture, a fault made on purpose cleared).
+`cyl2860-adv8-swing6-throttle-gate-wot4-tel4` (written 20/12, 04:14,
+SHA-256 `8f975bc1…4f33`: the image before it, `fuel34b-…-wot4-tel4`,
+with the fuel factor a map for each cylinder — `wot4`'s maps, the
+ECU's own frames 0x6B0 and 0x6B1 and the clearing of the fault memory
+over CAN as they were).
 1. **The MFD back in**; after each drive its pages photographed into
    the display's album, as before.
 2. The fault memory read at each session with VCDS; **any P0301–P0304
@@ -335,8 +331,8 @@ figures only (003), there being no pulls.
 **Read on the image in the ECU** (*decision* of 11/12, made for
 Stage Z and kept through every image since): a repair is read with
 the captures on the same image as its baseline (today
-`fuel34b-adv8-swing6-throttle-gate-wot4-tel3`, from `94`), or on the
-original written back before it.
+`cyl2860-adv8-swing6-throttle-gate-wot4-tel4`, from its first captured
+drive), or on the original written back before it.
 
 **The owner's decision** (10/12 evening, after the review of 10/12, `../proposals.md`): Step 3
 is **repair A** — the cleaner soaked in the chambers and inlet ports
@@ -455,6 +451,52 @@ well** the list-A form of H13 adds `common-@H13` (`open.md` A2). 032,
   spark at the idle do not move — the lambda loop takes out the four's
   mean, 0.8 % higher on those two rows, and 032's idle cell learns it.
 
+- **Written 20/12, 03:57–04:14**, with no reading before it: neither 032
+  nor the fault memory (*the owner*'s word). 032 last stood at −4.69 /
+  +3.91 on the display at 02:08; a fault filed after that and before the
+  write is not known.
+- **Its drive has no VCDS log** (*the owner*, 20/12, asked why VCDS is
+  still run when everything is on the bus): 003's and 055's cells are in
+  0x6B1, the fault memory on its fault page. `air=` and `advance=` are
+  read once the tools take them from there (next section); `misf014`
+  has no figure for this drive, `misf_ecu` stands alone.
+
+## The tools off VCDS's logs — why, and what is to be done
+
+*Taken into the plan by the owner 20/12/2026* (`../proposals.md` F4
+until then). **Why**: 0x6B1 carries 003, 004, 055 and 056 among others,
+held to VCDS on `94` and `96` (`ecu/README.md`, *The second frame, read
+on the car*; 003.4 at a standing idle from `…-wot4-tel4` on), but the
+tools still take those figures from a VCDS log alone.
+
+**First, what `cyl2860`'s reading needs**:
+- **`changecheck.py`**: the idle's `air`, `advance`, `throttle`, the
+  spark's gain, `learnt_air` and the rest of 055, the supply (004) and
+  the pulls' air a stroke from 0x6B1, beside what `frame_part` takes
+  from 0x6B0. A capture with no VCDS log runs through, dated by
+  `--date`; `misf014` is left empty, never filled from `misf_ecu`.
+  **003.4 at a standing idle only from an image ending in `-tel4`**:
+  `…-tel3`'s frame holds another cell there.
+- **`aftercapture.py`**: every step runs or says it is left out when
+  the session has no VCDS log; the fault memory, first and last, from
+  `ecuframe.py --faults`.
+- **The check**: on `94` and `96` the frame's figures against the same
+  figures from their VCDS logs over the same seconds, the differences
+  written down; a test holds them. A series that steps where its source
+  changes is said, not smoothed.
+
+**Then**: `minutetable.py`'s air, plate and spark; `weakcontext.py
+--vcds` and `--spark`, `altfactor.py`, `loadaxis.py` and `knockscan.py
+--cells`' spark column; and **the session's clock**, which a VCDS
+log's header gave: `usbtin_capture.py` (canfuel's, changed there) notes
+the laptop's date and time at its first frame.
+
+**Last, the rules that still ask for VCDS**, once the check has passed:
+the protocol (Part 1 and *After a change*), `vcds.md` *What VCDS is
+still needed for*, `calm1`'s log and `CLAUDE.md`, *Sessions at the
+car*. **What stays VCDS's**: clearing by hand, 098, and any block
+neither frame carries.
+
 ## After a change — why, and how it is read
 
 **Every change on the car is read by every reading the tools make, not by
@@ -512,8 +554,11 @@ reads them from it (`frame_part`).
   VCDS's row a second catches some; `91`: 9 against 7) has one warm
   idle behind it. It leaves the log when `misf_ecu` has drives enough
   of its own to be read against.
-- **055 is on neither the frame nor the display**: 20 s of it at the
+- **055 is on neither 0x6B0 nor the display**: 20 s of it at the
   end of a warm stop, for the idle regulator and the learnt idle air.
+- **003 and 055 are both in 0x6B1 since `…-wot4-tel3`**: logged by VCDS
+  only until the tools read them there (*The tools off VCDS's logs*,
+  above); `cyl2860`'s drive already goes without.
 - **032 is the frame's on a capture** (its first and last frame) **and
   the display's between** (Adapt1 and Adapt2 on page 6, live — the
   ignition on is enough — and photographed with every drive). Before

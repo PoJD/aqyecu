@@ -519,28 +519,6 @@ an idle drive's log for good (`plan.md`'s `calm1` logs 014 003 since
 19/12) and the weak strokes get the loop's phase fifty times finer. At
 the desk: `91`'s nine minutes, and every warm stop from now on.
 
-### F4. The tools off VCDS's logs — after `tel3`
-
-*New 19/12. `tel3`'s session has held every field of 0x6B1 to VCDS
-(`94`, 19/12 evening; `../ecu/README.md`, *The second frame, read on
-the car*): each agrees — 055's after a fix of the tool's scale — but
-003.4 at a standing idle, which VCDS takes from another cell there —
-`…-wot4-tel4` carries that cell, written 19/12 late night and held
-to VCDS on `96` (003.4 agrees at the idle, 95 %; it was F5).* What reads a VCDS
-log today would read 0x6B1: the idle's
-air, advance, throttle and spark's gain, the pulls' air a stroke, 055
-and the supply in `changecheck.py` (`frame_part` takes 0x6B0's fields
-since 19/12); `weakcontext.py --vcds` and `--spark`, `altfactor.py`,
-`loadaxis.py`, `knockscan.py --cells`' spark column, the minute table
-(`ecuframe.py` itself reads the frame, holds it to VCDS and prints
-the fault memory with the second it changed in since the build,
-19/12). **And the session's clock**: a VCDS log's header dated the
-session and set a standing log on the capture; without one
-`usbtin_capture.py` (canfuel's) would note the laptop's date and time
-at its first frame beside the capture.
-**And `plan.md`'s protocol without VCDS's logs**: the fault memory
-from the frame at both ends, VCDS plugged in for a change alone.
-
 ## G. A new board — closed 18/12/2026
 
 **No revision B** (*the owner*, 18/12/2026, with the review): the board
@@ -689,7 +667,7 @@ the aim first of all that no cylinder misfires.
 - **The factor moves fuel between cylinders, it adds none at the idle**
   (*reasoned* from 032): the loop takes the image's mean back. One value
   and a mask cannot feed all four — a map for each cylinder, taken into
-  the plan 20/12 (`engine-health/plan.md`, *`cyl2860`*).
+  the plan and written 20/12 (`engine-health/plan.md`, *`cyl2860`*).
 - **The cause is where it was**: the images treat the margin; what holds 3
   under the others is read only with the intake off (*B*) — or by A1 and
   A2.

@@ -4334,3 +4334,19 @@ idle, DrvIdleMin 5, the roughest cylinder **4** by 0.48, DrvRetard
 relearnt since the clearing (`lambda-adaptation.md`). At the stop's
 end IdleHealth 53, the last minute's roughest 4, the ECU's misfires
 2 on 1 and 1 on 3 in its last 60 s; oil 97 °C, coolant 95.
+
+## 20 December 2026, night — `cyl2860` written: a map of the fuel factor for each cylinder
+
+- **Repairs:** the ECU written with
+  `cyl2860-adv8-swing6-throttle-gate-wot4-tel4` (SHA-256 `8f975bc1…4f33`)
+  over `fuel34b-…-wot4-tel4`, 03:57–04:14: the black cable, `--slow`,
+  the first try, the checksum 4F1E matched, no read-back.
+- **Changes after:**
+  - *not known:* the first start and idle, and everything the drive
+    reads — nothing was reported or recorded when this was written.
+    032 and the fault memory were not read before the write (*the
+    owner*'s word); the write resets 032.
+
+**VCDS left out of the drive** (*the owner*, 20/12): the capture alone,
+003 and 055 from the second frame once the tools read it there
+(`plan.md`, *The tools off VCDS's logs*).

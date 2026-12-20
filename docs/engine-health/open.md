@@ -49,7 +49,11 @@ hypotheses below. Every reading of 16–17/12 as it was written that day:
 of 16/12, canfuel's [`ca2afc4:docs/engine-health/open.md`](https://github.com/PoJD/canfuel/blob/ca2afc4/docs/engine-health/open.md);
 of 2–8/12, canfuel's [`d8cbf35:docs/engine-health/open.md`](https://github.com/PoJD/canfuel/blob/d8cbf35/docs/engine-health/open.md).*
 
-**The image in the ECU: `fuel34b-adv8-swing6-throttle-gate-wot4-tel4.bin`**
+**The image in the ECU: `cyl2860-adv8-swing6-throttle-gate-wot4-tel4`**
+(written 20/12, 04:14, `8f975bc1…4f33`; its drive not read): the image
+before it with **the fuel factor a map for each cylinder**, 130 / 136 /
+134 / 128 on 1 / 3 / 4 / 2 at the idle, the rest as it was. **The image
+before it, `fuel34b-adv8-swing6-throttle-gate-wot4-tel4.bin`**
 (written 19/12 late night, `12c9196b…f1a5`; `…-wot4-tel3` of 19/12
 evening, `ae64df76…5789`, but for one byte of the second frame):
 **`wot4`'s maps** — `wot3`'s
@@ -63,7 +67,7 @@ memory on a frame from the bus**. The maps:
   H23, *The model fitted*);
 - **the spark 8 steps earlier at the idle** (since `fuel134-adv8`,
   `81`; +10 and +12 declined, *the owner*, 16/12);
-- **the fuel factor on 3 and 4 alone at 134** — after the loop 3 and 4
+- **the fuel factor on 3 and 4 alone at 134** (until `cyl2860`) — after the loop 3 and 4
   +2.3 %, 1 and 2 −2.3 %, the pairs fed alike as on `78` at three
   fifths of its step — and **misfire detection's load gate at 26**
   (`gate`, `86`);
@@ -88,15 +92,14 @@ down. **The audit (A011.3) advised the fuel split and the gate first
 and the corner apart; the owner keeps it in this image** — with it
 cylinder 1 loses its factor at full load too (about 3 % of its fuel
 there, if the factor runs there), so 1 is read by name on 020. **A
-factor for each cylinder**, which trades nothing, **is built at the desk
-since 20/12/2026 and not written**: a map for each cylinder, looked up
+factor for each cylinder**, which trades nothing, **was built at the desk
+and written on 20/12/2026**: a map for each cylinder, looked up
 by the ECU's own routine from 27 bytes of new code, each byte the
 factor itself — half the mask's step (`ecu/README.md`, *A factor for
 each cylinder*; `ecu/cylfuel.py`, which also reads a set of bytes ahead
 on the warm stops so far). Its first image, `cyl2860-…`, feeds 1 and 3
 two steps more at the idle and leaves the rows above it as `fuel34b`
-has them; **taken into the plan by the owner 20/12** (`plan.md`,
-*`cyl2860`*).
+has them (`plan.md`, *`cyl2860`*).
 
 **020's fields are cylinders 1, 3, 4, 2** — the code keeps them in
 firing order, **taken as it stands** (*the owner*, 17/12 night: trusted
@@ -106,7 +109,11 @@ code's order the same night**: the top's knock is cylinder 3's, the
 idle's weak cylinder; September's retard cylinder 2's, the strongest;
 H5 is cylinder 2's window on G61; **the ranking's order unchanged**.
 
-**Last done — `…-wot4-tel4` written and read** (`96`, 19/12 late
+**Last done — `cyl2860` written** (20/12, 03:57–04:14, *the owner*;
+`idle-log.md`), the checksum matched; nothing read on it. **The ranking
+unchanged.**
+
+**The reading before it — `…-wot4-tel4` written and read** (`96`, 19/12 late
 night, *the owner*; `idle-log.md`): `…-wot4-tel3` but for one byte of
 the second frame — the spark of 0x6B1 filled as VCDS's own handler
 fills 003.4. **At a standing idle the ECU fires the spark at a time,
@@ -128,7 +135,7 @@ connector off briefly) showed on the display and **the converter's
 pedal gesture cleared it** — the clearing at the code's new place, and
 032 reset with it (`idle-log.md`, 20/12). **The ranking unchanged.**
 
-**The reading before it — `…-wot4-tel3` written and read** (`92`–`94`, 19/12
+**Before that — `…-wot4-tel3` written and read** (`92`–`94`, 19/12
 evening; `idle-log.md`): **the knock held in 5th as predicted** —
 4,800–5,300 rpm 65.8 s, one knock, **0.15 a 10 s** (`91` 1.03, the
 prediction 0.3–0.6), three knocks over the drive by the frame, every
@@ -147,7 +154,7 @@ mark **1 −0.9, 3 −0.8, 4 +2.3, 2 −0.6 %**, the grade 35 (third
 calmest of 61), the ECU's misfires over it 1 13, 3 11, 4 1, 2 1 (S1,
 S3). **The ranking unchanged.**
 
-**Before that — `…-wot3-tel2` written and read** (`90`, `91`, 19/12
+**And before that — `…-wot3-tel2` written and read** (`90`, `91`, 19/12
 night; no map changed): both starts as on `wot3`, no fault in unit 01
 at twelve reads, the lamp only at the bulb checks — **and the ECU's
 own frame with the engine running, every field of VCDS's it carries
@@ -487,7 +494,9 @@ the converter, H18 the stem seals, H22 the ECU's supply below the
 injectors', H23 the ECU's throttle model against the new throttle body.
 
 **Next** (`plan.md` Part 1; *the owner*: only confirmed steps, 12/12):
-**020 with the pulls once more on the
+**`cyl2860`'s drive read on the idle**, the capture alone with no VCDS
+log (*the owner*, 20/12), **and the tools taught to read 0x6B1 in
+VCDS's place**, in a cloud session; then **020 with the pulls once more on the
 first captured drive at about 20 °C outside or over** — no step is
 added before two such drives: **if it shows more knock, a new image
 then** (*the owner*, 18/12 night). Between sessions the MFD back in — the converter's 4.0 since 19/12 night,
