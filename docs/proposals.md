@@ -358,6 +358,34 @@ cost: another two hours at the car, no write. Worth asking only once the
 first evening has shown 0x6B2 settled on each set (`ecuframe.py`'s
 report) and the windows held whole.
 
+### C12. `…-tel6` in the ECU in `…-tel5`'s place
+
+*New 20/12, from the audit's tel6 brief* (built at the desk the same
+day on the owner's word; `ecu/README.md`, *The idle's four bytes
+saved*). `cyl2860-…-tel6` does all `…-tel5` does, and **a SAVE keeps
+the four for every later start, with no laptop at the key-on**, and the
+status says which four, whose and the release with the engine running
+too — so a set could run over several days and drives, the laptop
+needed only to change it. Its first write would itself be read on the
+brief's order: the first key-on IMAGE (the kept RAM's window clean), a
+SAVE, a night with nothing sent, a TEMP, a key cycle, a RESTORE, each
+by `ecufuel.py` listening. Cost: a write like any (032 reset), the
+same maps as the image in the car; what is not known is in the
+README's *Not checked*. `plan.md`'s sets stay `…-tel5`'s until the
+owner names this.
+
+### C13. An ECU-side gesture before a SAVE or RESTORE
+
+*New 20/12, from the audit's tel6 brief, §2.2* (tel6.4 in
+`docs/engine-health/audit-responses.md`). The brief asks that a
+persistent change need an authorisation independent of the host;
+`…-tel6` has the owner's word, `--confirm` and `--persistent` on the
+laptop, and on the ECU's side only the lock, the limits and the CRC. The
+ECU could ask for something a person does at the car — the pedal held
+to the floor through the request, read from the ECU's own cell in the
+loop before the start. *Not traced*: where the loop keeps the pedal
+before the start, and the bytes it would cost in bank 8.
+
 ---
 
 ## D. A record of every drive
@@ -489,7 +517,11 @@ written), the converter could show 0x6B2's four bytes and whose they
 are — the image's own or a request's — on a page with the ignition on,
 so that what the ECU will use is seen at the car without the laptop.
 **Read only**: the converter sends no request, and its pedal gesture
-stays the clearing's alone. Needs E1 (the program memory).
+stays the clearing's alone. Needs E1 (the program memory). **The
+audit's tel6 brief specifies it** for `…-tel6`'s status (built 20/12,
+C12): one sensor `CylConfig`, the four as a four-digit number in 0x607
+b5–b6, one MFD row in place of *Uptime* — **deferred on the owner's
+word** (20/12; `docs/engine-health/audit-responses.md`, tel6.10).
 
 ---
 

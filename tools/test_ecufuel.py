@@ -191,10 +191,10 @@ class Session(unittest.TestCase):
         self.assertIn("NOT SENT: no 0x6B2", text)
 
     def test_never_to_another_version(self):
-        port = Port(version=6)
+        port = Port(version=7)
         code, text = run(port, m59tel.FUEL_SET, SET)
         self.assertEqual((code, port.sent), (2, []))
-        self.assertIn("0x6B2 says version 6, not 5", text)
+        self.assertIn("0x6B2 says version 7, not 5 or 6", text)
 
     def test_the_adapters_refusal_is_reported(self):
         port = Port(refuses=True)
@@ -236,6 +236,217 @@ class Parts(unittest.TestCase):
         bad = bytearray(m59tel.state3((132, 138, 134, 126), True, 1, 1))
         bad[7] ^= 1
         self.assertEqual(v(m59tel.status3(bad)), "odd")
+
+
+class Port6(Port):
+    """A `...-tel6` ECU (ecu/README.md, *The idle's four bytes saved*) as
+    its rules are written: the status every 16th burst, before the start
+    and with the engine running (locked then); a request dropped on a
+    wrong CRC or the number 0, re-answered on the number processed last,
+    refused while locked or out of range, else taken -- SET for this key
+    cycle, SAVE kept, RESTORE deleting it. `ecu/test_m59tel.py` runs the
+    image's own code on the same requests."""
+
+    def __init__(self, rpm=0.0, locked=False, saved=None, takes=True, refuses=False,
+                 release=0x2A, commit=True):
+        super().__init__(rpm=rpm, takes=takes, refuses=refuses)
+        self.locked, self.release, self.commit = locked or bool(rpm), release, commit
+        self.saved = saved
+        self.source = m59tel.SRC_SAVED if saved else m59tel.SRC_IMAGE
+        self.four, self.number, self.rejected = saved or OWN, 0, False
+
+    def write(self, data):
+        self.sent.append(bytes(data))
+        if not data.startswith(b"t"):
+            return
+        if self.refuses:
+            self.pending += b"\x07"
+            return
+        self.pending += b"z\r"
+        d = bytes.fromhex(data[5:21].decode())
+        if not self.takes or int(data[1:4], 16) != m59tel.CLEAR_ID \
+                or d[0] != m59tel.FUEL_KEY or m59tel.crc8(d[:7]) != d[7] or d[6] == 0:
+            return
+        op, four, number = d[1], tuple(d[2:6]), d[6]
+        self.now = True
+        if number == self.number:
+            return
+        self.number, self.rejected = number, True
+        lo, hi = m59tel.FUEL_LOW, m59tel.FUEL_HIGH
+        fine = (all(lo <= b <= hi for b in four)
+                and m59tel.SUM_LOW <= sum(four) <= m59tel.SUM_HIGH)
+        if self.locked:
+            return
+        if op == m59tel.OP_SET and fine:
+            self.source, self.four = m59tel.SRC_TEMP, four
+        elif op == m59tel.OP_SAVE and fine and self.commit:
+            self.source, self.four, self.saved = m59tel.SRC_SAVED, four, four
+        elif op == m59tel.OP_RESTORE and four == (0, 0, 0, 0) and self.commit:
+            self.source, self.four, self.saved = m59tel.SRC_IMAGE, OWN, None
+        else:
+            return
+        self.rejected = False
+
+    def status(self):
+        return m59tel.state6(self.four, self.source, self.release, self.number,
+                             self.locked, self.rejected)
+
+    def read(self, n):
+        self.ms += 10
+        k, self.k = self.k, self.k + 1
+        q = int(self.rpm * 4)
+        out = [line(self.ms, 0x280, (0, 0, q & 0xFF, q >> 8, 0, 0, 0, 0))]
+        if k % 16 == 0 or self.now:
+            out.append(line(self.ms + 2, m59tel.CAN_ID3, self.status()))
+            self.now = False
+        data, self.pending = self.pending + "".join(x + "\r" for x in out).encode(), b""
+        return data
+
+
+def run6(port, op=None, four=None, confirm=True, expect=None, persistent=False,
+         unshown=False):
+    out = io.StringIO()
+    with tempfile.TemporaryDirectory() as tmp:
+        path = os.path.join(tmp, "fuel_z1.txt")
+        code = ecufuel.session(port, op, four, confirm, path, out=out, clock=port.clock,
+                               expect=expect, persistent=persistent, unshown=unshown)
+    return code, out.getvalue()
+
+
+A = {1: 128, 2: 130, 3: 136, 4: 134}     # the brief's A, by cylinder: 1254
+F = {1: 130, 2: 128, 3: 128, 4: 130}     # its F: 2112
+
+
+class Session6(unittest.TestCase):
+    """The audit's tel6 brief, *Acceptance example*, on the made-up ECU."""
+
+    def test_it_listens_and_says_the_source_and_the_display(self):
+        code, text = run6(Port6())
+        self.assertEqual(code, 0)
+        self.assertIn("before: 1=130 2=128 3=136 4=134 IMAGE (the display shows 2154), "
+                      "release 42, format 6", text)
+
+    def test_the_acceptance_example(self):
+        port = Port6()
+        code, text = run6(port, "save", A, persistent=True)
+        self.assertEqual(code, 0, text)
+        self.assertEqual(port.sent, [ecufuel.frame(m59tel.OP_SAVE, (128, 136, 134, 130), 1)
+                                     + b"\r"])
+        self.assertIn("SAVE 1=128 2=130 3=136 4=134: the display shows 1254", text)
+        self.assertIn("ACCEPTED: saved in the ECU", text)
+        # overnight: a new key cycle, nothing sent
+        port = Port6(saved=port.saved)
+        self.assertEqual(run6(port, expect=("saved", A))[0], 0)
+        code, text = run6(port, "set", F)
+        self.assertEqual(code, 0, text)
+        self.assertIn("the SAVED 1=128 2=130 3=136 4=134 comes back at the next key-on", text)
+        self.assertIn("1=130 2=128 3=128 4=130 TEMP, request 1 processed last "
+                      "(the display shows 2112)", text)
+        port = Port6(saved=port.saved)             # the next key cycle: A again
+        self.assertEqual(run6(port, expect=("saved", A))[0], 0)
+        code, text = run6(port, "restore", persistent=True)
+        self.assertEqual(code, 0, text)
+        self.assertIn("a RESTORE changes every later start", text)
+        self.assertIn("1=130 2=128 3=136 4=134 IMAGE, request 1 processed last "
+                      "(the display shows 2154), release 42", text)
+        port = Port6(saved=port.saved)
+        self.assertEqual(run6(port, expect=("image", None))[0], 0)
+
+    def test_a_persistent_operation_needs_its_own_word(self):
+        for op, four in (("save", A), ("restore", None)):
+            port = Port6()
+            code, text = run6(port, op, four)
+            self.assertEqual((code, port.sent), (2, []))
+            self.assertIn("needs --persistent besides --confirm", text)
+        port = Port6()
+        code, text = run6(port, "save", A, confirm=False, persistent=True)
+        self.assertEqual((code, port.sent), (0, []))
+        self.assertIn("nothing sent (no --confirm)", text)
+
+    def test_never_while_locked_or_turning(self):
+        port = Port6(locked=True)
+        code, text = run6(port, "set", F)
+        self.assertEqual((code, port.sent), (2, []))
+        self.assertIn("LOCKED", text)
+        port = Port6(rpm=820.0)
+        code, text = run6(port, "set", F)
+        self.assertEqual((code, port.sent), (2, []))
+        self.assertIn("the engine is turning (820 /min)", text)
+        # listening while it runs: read, for the display and the log alone
+        code, text = run6(Port6(rpm=820.0, saved=(128, 136, 134, 130)))
+        self.assertEqual(code, 0, text)
+        self.assertIn("SAVED, LOCKED", text)
+
+    def test_the_combined_limit_and_the_display(self):
+        port = Port6()
+        code, text = run6(port, "set", {1: 140, 2: 140, 3: 140, 4: 140})
+        self.assertEqual((code, port.sent), (2, []))
+        self.assertIn("add up to 560, outside 496 to 544", text)
+        odd = {1: 129, 2: 128, 3: 132, 4: 134}
+        code, text = run6(port, "set", odd)
+        self.assertEqual((code, port.sent), (2, []))
+        self.assertIn("WARNING: 1=129 2=128 3=132 4=134 -- the display shows no number", text)
+        self.assertIn("needs --unshown", text)
+        code, text = run6(port, "set", odd, unshown=True)
+        self.assertEqual(code, 0, text)
+        self.assertIn("ACCEPTED", text)
+
+    def test_refused_not_taken_in_and_a_format_5_operation(self):
+        port = Port6(commit=False)            # the record did not read back
+        code, text = run6(port, "save", A, persistent=True)
+        self.assertEqual(code, 1)
+        self.assertIn("REFUSED: the ECU took the request and refused it", text)
+        port = Port6(takes=False)
+        code, text = run6(port, "set", F)
+        self.assertEqual(code, 1)
+        self.assertIn("NOT TAKEN IN", text)
+        port = Port()                         # a -tel5 image keeps nothing
+        code, text = run(port, "save", A)
+        self.assertEqual((code, port.sent), (2, []))
+        self.assertIn("SAVE is a -tel6 image's", text)
+
+    def test_an_expectation_of_the_other_format_is_refused(self):
+        code, text = run6(Port6(), expect=("own", A))
+        self.assertEqual(code, 2)
+        self.assertIn("--expect own is for a format 5 status, this one is 6", text)
+        code, text = run(Port(), expect=("image", None))
+        self.assertEqual(code, 2)
+        code, text = run6(Port6(saved=(128, 136, 134, 130)), expect=("temp", A))
+        self.assertEqual(code, 1)
+        self.assertIn("NOT AS EXPECTED: the source is SAVED", text)
+        self.assertEqual(ecufuel.parse_expect(["saved", "1=128", "2=130", "3=136", "4=134"]),
+                         ("saved", A))
+        self.assertEqual(ecufuel.parse_expect(["image"]), ("image", None))
+        for bad in (["image", "1=128"], ["kept"]):
+            with self.assertRaises(ValueError):
+                ecufuel.parse_expect(bad)
+
+    def test_the_verdicts(self):
+        st = lambda four, src, number=0, rejected=False, release=0x2A: m59tel.status6(  # noqa: E731
+            m59tel.state6(four, src, release, number, False, rejected))
+        st6 = lambda *a, **k: dict(st(*a, **k), version=6)  # noqa: E731
+        before = st6(OWN, m59tel.SRC_IMAGE)
+        wire = (130, 128, 130, 128)
+        v = lambda after, n=2, op=m59tel.OP_SET: ecufuel.verdict6(  # noqa: E731
+            before, after, n, op, 1, None if op == m59tel.OP_RESTORE else wire)[0]
+        self.assertEqual(v(st6(wire, m59tel.SRC_TEMP, 1)), "accepted")
+        self.assertEqual(v(st6(wire, m59tel.SRC_SAVED, 1), op=m59tel.OP_SAVE), "accepted")
+        self.assertEqual(v(st6(OWN, m59tel.SRC_IMAGE, 1), op=m59tel.OP_RESTORE), "accepted")
+        self.assertEqual(v(st6(wire, m59tel.SRC_TEMP, 1), n=1), "unknown")
+        self.assertEqual(v(st6(wire, m59tel.SRC_TEMP, 1, release=7)), "unknown")
+        self.assertEqual(v(st6(wire, m59tel.SRC_SAVED, 1)), "unknown")   # SET, said SAVED
+        self.assertEqual(v(st6(OWN, m59tel.SRC_IMAGE, 1, True)), "refused")
+        self.assertEqual(v(before), "not taken in")
+        self.assertEqual(v(None), "no answer")
+        self.assertEqual(v(st6((130, 128, 130, 130), m59tel.SRC_TEMP, 1)), "unknown")
+
+    def test_the_frames(self):
+        f = ecufuel.frame(m59tel.OP_SET, (130, 128, 130, 128), 10)
+        self.assertEqual(f, b"t6B88" + m59tel.request6(m59tel.OP_SET, (130, 128, 130, 128),
+                                                       10).hex().upper().encode())
+        self.assertEqual(f[5:9], b"4661")
+        r = ecufuel.frame(m59tel.OP_RESTORE, None, 3)
+        self.assertEqual(r[9:17], b"00000000")
 
 
 if __name__ == "__main__":

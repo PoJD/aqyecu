@@ -1755,6 +1755,66 @@ class WhichImage(unittest.TestCase):
         self.assertIn("0 statuses before the start, 1 after it", out.getvalue())
         self.assertIn("NOT KNOWN for the run", out.getvalue())
 
+    def test_tel6s_status_before_and_after_the_start(self):
+        """`...-tel6` (the audit's tel6 brief): format 6, sent with the
+        engine running too, locked; the engine turning from 1,000 ms."""
+        A = (128, 136, 134, 130)                   # the brief's A, firing order
+        s6 = lambda four, src, locked=False, number=0: m59tel.state6(  # noqa: E731
+            four, src, 0x2A, number, locked)
+
+        def path(name, statuses, extra=()):
+            frames = sorted([Frame(ms, m59tel.CAN_ID3, st) for ms, st in statuses]
+                            + capture2(100) + list(extra), key=lambda f: f.ts_ms)
+            return self.path(name, frames)
+
+        saved = s6(A, m59tel.SRC_SAVED)
+        run = s6(A, m59tel.SRC_SAVED, True)
+        # locked for the first 2 s, unlocked, locked again as the crank turns
+        p = path("98_six_z1.txt", [(500, run), (680, saved), (840, saved),
+                                   (999, run), (1160, run), (1320, run)])
+        self.assertEqual(ecuframe.telemetry(p, self.summary)[0], "tel6")
+        self.assertTrue(ecuframe.spark_as_vcds(p, self.summary))
+        chosen = ecuframe.selection(p)
+        self.assertTrue(chosen["settled"], chosen["why"])
+        self.assertEqual(chosen["used"], A)
+        self.assertEqual((chosen["before"], chosen["after"]), (4, 2))
+        self.assertEqual((chosen["source"], chosen["release"]), ("SAVED", 0x2A))
+        out = io.StringIO()
+        ecuframe.report_selection(p, out=out)
+        self.assertIn("the idle's four bytes from the start 1=128 3=136 4=134 2=130: "
+                      "SAVED in the ECU; release 42, no request since the reset",
+                      out.getvalue())
+        # a reset while running drops a SET: the run is not one selection
+        temp = s6(A, m59tel.SRC_TEMP, number=3)
+        lost = s6((130, 136, 134, 128), m59tel.SRC_IMAGE, True)
+        q = ecuframe.selection(path("98_lost_z1.txt", [(800, temp), (960, temp),
+                                                        (1160, s6(A, m59tel.SRC_TEMP, True, 3)),
+                                                        (1320, lost)]))
+        self.assertFalse(q["settled"])
+        self.assertIsNone(q["used"])
+        self.assertEqual(q["changed"], 0.52)          # t from the first frame, 800 ms
+        self.assertIn("other four or another source from 0.52 s", q["why"])
+        # only locked statuses after the start: shown, never the run's
+        late = ecuframe.selection(path("98_late6_z1.txt", [(1160, run), (1320, run)]))
+        self.assertFalse(late["settled"])
+        self.assertIn("no status before the start", late["why"])
+        # FALLBACK: the image's own, said so
+        fb = s6((130, 136, 134, 128), m59tel.SRC_FALLBACK)
+        p = path("98_fb_z1.txt", [(800, fb), (960, fb)])
+        f = ecuframe.selection(p)
+        self.assertTrue(f["settled"])
+        self.assertIsNone(f["used"])
+        out = io.StringIO()
+        ecuframe.report_selection(p, out=out)
+        self.assertIn("FALLBACK", out.getvalue())
+        # a CRC wrong: not used
+        bad = bytearray(saved)
+        bad[7] ^= 1
+        self.assertIsNone(ecuframe.selection(path("98_crc_z1.txt", [
+            (800, bytes(bad)), (960, bytes(bad))]))["used"])
+        self.assertEqual(ecuframe.status_of(saved)["bytes"], A)
+        self.assertEqual(ecuframe.status_of(m59tel.state3(A))["version"], 5)
+
 
 @contextlib.contextmanager
 def mock_summary(path):

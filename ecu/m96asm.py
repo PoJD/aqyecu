@@ -17,7 +17,11 @@ cylinder*); from 20/12/2026 too what `...-tel5`'s selection of the idle's
 four bytes is written in (`m59tel.py`, `_fuel` and `build_wrap`: `LDB` of
 a register, a short index, `MULU`, `DIVU`, `NEG`, a subtraction of three
 operands, `DJNZ`, the long call and jump, `RET`; ecu/README.md, *The
-idle's four bytes chosen over CAN*); and no more:
+idle's four bytes chosen over CAN*); from 20/12/2026 what `...-tel6`'s
+saved selection adds (`m59tel.py`, `tel6`: `XORB` and `SHLB` for its
+CRC-8, a byte through a register stepped on, a byte stored at a short
+index, word compares, `CLR`; ecu/README.md, *The idle's four bytes saved*); and
+no more:
 
 * `Asm` writes them, each with the text `m96dis.py` gives the same bytes,
   so a test can hold the two together;
@@ -202,6 +206,55 @@ class Asm:
     def sub3(self, dst, a, b):
         """The word `dst` = `a` - `b`."""
         self._emit(f"SUB {dst:02X},{a:02X},{b:02X}", 0x48, b, a, dst)
+
+    # ---- `...-tel6`'s saved selection (`m59tel.py`, `tel6`): the CRC-8's
+    #      exclusive or and shift, a byte through a register stepped on,
+    #      a byte stored and or-ed at a short index, word compares
+    def xorb(self, dst, src):
+        self._emit(f"XORB {dst:02X},{src:02X}", 0x94, src, dst)
+
+    def xorb_imm(self, dst, v):
+        self._emit(f"XORB {dst:02X},#{v:02X}", 0x95, v, dst)
+
+    def shlb(self, reg, n):
+        self._emit(f"SHLB {reg:02X},#{n:X}", 0x19, n, reg)
+
+    def ldb_inc(self, dst, ptr):
+        """A byte at the word register `ptr`, which then steps on by one."""
+        if ptr & 1:
+            raise ValueError("a pointer is an even register")
+        self._emit(f"LDB {dst:02X},[{ptr:02X}]+", 0xB2, ptr | 1, dst)
+
+    def ldbze_inc(self, dst, ptr):
+        """The word `dst` = the byte at `ptr`, which then steps on by one."""
+        if ptr & 1:
+            raise ValueError("a pointer is an even register")
+        self._emit(f"LDBZE {dst:02X},[{ptr:02X}]+", 0xAE, ptr | 1, dst)
+
+    def orb_mem(self, dst, addr):
+        self._emit(f"ORB {dst:02X},{addr:04X}[00]", 0x93, 0x01, *self._w(addr), dst)
+
+    def subb_imm(self, dst, v):
+        self._emit(f"SUBB {dst:02X},#{v:02X}", 0x79, v, dst)
+
+    def stb_short(self, src, disp, base):
+        """A byte to the word register `base` + a displacement of -128 to 127."""
+        if not -128 <= disp <= 127 or base & 1:
+            raise ValueError("a short index is -128 to 127 off an even register")
+        self._emit(f"STB {src:02X},{disp:+X}[{base:02X}]", 0xC7, base,
+                   disp & 0xFF, src)
+
+    def cmp(self, dst, src):
+        self._emit(f"CMP {dst:02X},{src:02X}", 0x88, src, dst)
+
+    def clr(self, reg):
+        self._emit(f"CLR {reg:02X}", 0x01, reg)
+
+    def orb_short(self, dst, disp, base):
+        """`dst` |= the byte at the word register `base` + -128 to 127."""
+        if not -128 <= disp <= 127 or base & 1:
+            raise ValueError("a short index is -128 to 127 off an even register")
+        self._emit(f"ORB {dst:02X},{disp:+X}[{base:02X}]", 0x93, base, disp & 0xFF, dst)
 
     def ret(self):
         self._emit("RET", 0xF0)
@@ -501,11 +554,13 @@ class Cpu:
             self.c = r >= 0
             self.z = r & 0xFFFF == 0
             self.ww(reg, r)
-        elif base in (0x70, 0x90):                           # ANDB, ORB
+        elif base in (0x70, 0x90, 0x94):                     # ANDB, ORB, XORB
             v = self._val(self._operand(aa, 1), 1)
             dst = self._fetch()
-            r = self.rb(dst) & v if base == 0x70 else self.rb(dst) | v
+            r = {0x70: self.rb(dst) & v, 0x90: self.rb(dst) | v,
+                 0x94: self.rb(dst) ^ v}[base]
             self.z = r == 0
+            self.c = False
             self.wb(dst, r)
         elif op == 0x08:                                     # SHR, a word
             n, reg = self._fetch(), self._fetch()

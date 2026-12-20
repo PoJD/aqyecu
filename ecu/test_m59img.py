@@ -103,11 +103,13 @@ def synthetic():
     # the frames of the ECU's own figures: the two calls and the jump
     # they turn, and erased flash where their code goes
     for code in (m59img.TELEMETRY3_CODE, m59img.TELEMETRY4_CODE,
-                 m59img.TELEMETRY5_CODE):
+                 m59img.TELEMETRY5_CODE, m59img.TELEMETRY6_CODE):
         for a, (old, _) in code.items():
             img[a] = old
     lo, hi = m59img.FUELSEL_ROWS            # `...-tel5`'s table of rows
     img[lo:hi] = b"\xff" * (hi - lo)
+    a = m59img.TEL6_DATA_AT                 # `...-tel6`'s release
+    img[a:a + 3] = b"\xff" * 3
     ident = (b"06A906018EJ 2.0l R4/2V  MOTR HS V040261206327"
              b"1037352075/M5.92/")
     img[m59img.IDENT[0]:m59img.IDENT[0] + len(ident)] = ident

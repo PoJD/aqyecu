@@ -130,7 +130,7 @@ def read_capture(path: str, step: float = CAPTURE_STEP_S) -> list[Sample]:
     and `9A` (0x6B1's page 1) -- and, in VCDS's units beside them, the
     load field floor(256 x A6 / D), 006.3, 006.4, 003's air, plate and
     spark (the spark from `...-tel4` alone). Needs an image ending in
-    `-tel3`, `-tel4` or `-tel5`."""
+    `-tel3`, `-tel4`, `-tel5` or `-tel6`."""
     import ecuframe
     sc2 = ecuframe.m59tel.scaled2
     tel3 = not ecuframe.spark_as_vcds(path)      # by what the recording is
@@ -149,7 +149,7 @@ def read_capture(path: str, step: float = CAPTURE_STEP_S) -> list[Sample]:
                           f["load"], d, f["altitude"], f["intake"]))
     if not out:
         raise ValueError(f"{path}: needs 0x6B0 and 0x6B1 (an image whose "
-                         "recipe ends in -tel3, -tel4 or -tel5)")
+                         "recipe ends in -tel3, -tel4, -tel5 or -tel6)")
     return out
 
 

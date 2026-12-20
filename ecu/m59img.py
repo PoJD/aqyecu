@@ -1030,6 +1030,106 @@ TELEMETRY5_CODE = {
     **{FUELSEL_CALL_AT + i: (CYL_FUEL_OLD[FUELSEL_CALL_AT - CYL_FUEL_AT + i], b)
        for i, b in enumerate(FUELSEL_CALL)}}
 
+# `...-tel6` (the owner, 20/12/2026: the audit's tel6 brief taken up, its
+# ECU part alone; README, *The idle's four bytes saved*; m59tel.py
+# `tel6()`, `build_sel`, `build_tramp`, which assemble the same bytes):
+# `...-tel4`'s frames as they are; the clearing's code in bank 5 again,
+# handing every frame on 0x6B8 that is not the clearing's, and every
+# burst before the start, to bank 8 through a trampoline in the common
+# area; patch A's way out (two bytes) to the status's own window; the
+# dispatcher's jump into bank 8 (`TEL6_HOOK`) to the status of the
+# running engine; the wrapper reading the format 6 status. The records'
+# compatibility and the release at `TEL6_DATA_AT` are the recipe's
+# (`cylfuel_bytes`, `save`): only in a recipe of cyl_recipes.json marked
+# `save` with its `release`.
+TELEMETRY6_CLEAR_AT = TELEMETRY4_CLEAR_AT
+TELEMETRY6_OUT_AT = 0x1791D            # patch A's way out: LJMP to the status's window
+TELEMETRY6_OUT = bytes.fromhex("9E05")
+TELEMETRY6_CLEAR_PATCH = bytes.fromhex(
+    "B301C0E8F73FF73AB1D7F7C701C2E8F7C701C3E800C701C4E800C701C5E800B1"
+    "80F7C701C6E8F7C701A9E800B155F7C701C1E8F7B195F7C701C0E8F7E79900E7"
+    "9100B301C1E8F731F7F2B155F7C701C1E8F7B301C7E8F79943F7D7E3B301C8E8"
+    "F7994CF7D7D6B301C9E8F79952F7D7CCB301CAE8F79946F7D7C2B301CBE8F799"
+    "41F7D7B8B301CCE8F79955F7D7AEB301CDE8F7994CF7D7A4B301CEE8F79954F7"
+    "D79AB301C1E8F739F792C701C7E800A12EC1F0C3010EC3F0EF5C34EF5E31EFE7"
+    "39EF6F6CB301A9E8F017F0C701A9E8F0E7366AB101F7200211F7C701AEE8F7EF"
+    "166EE7246AB301D0E8F73FF708C701AEE800EF036EA3019A1FF07B01A7E8F199"
+    "0AF1D33F9914F1DB3AB301ADE8F79900F7D719B301DED0F7710FF79900F7D723"
+    "B301DED0F79B01ACE8F7DF17B301DED0F7C701ACE8F7C701ADE800B1E6F7C701"
+    "D1E8F7E7C369")
+FUELSEL6_WRAP = bytes.fromhex(
+    "B301D7E8F171F3F19961F1DF059962F1D720B3F9D9E8F1997CF1D316998DF1DB"
+    "11B0A4F09925F0DB09991AF0DB07B0F11DF0E73B3EA1D0BEE0A1E0001AEF303E"
+    "B0F1E311E2ACF0E4691900E4A10C00E668E21CD30A6CE41C8CE61C64E21CF003"
+    "1C6CE41C8CE61C481CE21CF0")
+TEL6_TRAMP_AT = 0x06CD0                # common area: the call into bank 8
+TEL6_TRAMP = bytes.fromhex(
+    "B30141E0F6C8F671F0F69108F6C70140E0F6EF1B7CCCF6C70140E0F6F0")
+TEL6_SEL_AT = 0x22900                  # bank 8: erased flash in the original
+TEL6_SEL = bytes.fromhex(
+    "C8F2C8F4B301D0E8F737F703E7BA00B1D6F7C701D2E8F7B140F7C701D3E8F7C7"
+    "01D4E800C701D5E800B188F7C701D6E8F7B155F7C701D1E8F7EFC702C701AAE8"
+    "00B301F2E8F73FF708B15AF7C701AAE8F7EF4A05B301CA6CF7C701D8E8F7C701"
+    "DDE800C701ABE800B301AAE8F7995AF7D734B30195C5F79900F7D72AA301E6C4"
+    "F2898AC5F2D31F8994C5F2DB19B3F200F79951F7DF10B1FFF7C701ABE8F7B1A5"
+    "F7C70120C7F7EFD804B301D7E8F790F6F7C701D7E8F7EF3505B101F7C701ADE8"
+    "F7B195F7C701D0E8F7B301AAE8F7995AF7D741338C19B1A5F7C70120C7F7B301"
+    "ABE8F799FFF7DF2CC701ABE8002025B30120C7F799A5F7D71BB301ABE8F799FF"
+    "F7DF1117F7C701ABE8F799C8F7D305C70120C700EF6A04B301D7E8F771FBF790"
+    "F6F79B01D7E8F7DF20B1FBF6C701D1E8F6C701D7E8F7EFB504EFD204200BB101"
+    "F7C701ADE8F7E70501B301AEE8F79900F7DFF3B301C7E8F79946F7D7E9AD08F0"
+    "B3F1C6E8F7C7F1F6E8F7E0F0F3B301C1E8F739F7D1A1F7E8F2B107F4EFAC049B"
+    "01FEE8F5D7C0B301FDE8F79900F7DFB69B01DDE8F7DFA7B1FBF6C701D1E8F6C7"
+    "01DDE8F7EFDA039900F6D77CB301F8E8F79961F7DF4C9962F7DF2B9963F7D768"
+    "B301F9E8F79301FAE8F79301FBE8F79301FCE8F7D752EFC1029900F5D74AB100"
+    "F6EFBA03204FA1F9E8F2EF83029900F5D736EFA5029900F5D72EB102F6EF9E03"
+    "2033A1F9E8F2EF67029900F5D71AAD04F0B3F1F8E8F7C7F1D8E8F7E0F0F3B161"
+    "F7C701D7E8F7200DB301D7E8F79108F7C701D7E8F7EF4903B301D7E8F771FBF7"
+    "90F6F7C701D7E8F7EFA303EFC003CCF4CCF2F0C8F6B301D0E8F73FF74FB301D7"
+    "E8F771F0F79960F7D70DC8F2C8F4EF8D03CCF4CCF2DF03E78400B1D6F7C701D2"
+    "E8F7B140F7C701D3E8F7C701D4E800C701D5E800B188F7C701D6E8F7B155F7C7"
+    "01D1E8F7B195F7C701D0E8F7B301D7E8F73AF723C8F2C8F4B1FBF6C701D1E8F6"
+    "9104F7C701D7E8F7EF2303B1F7F6C701D1E8F6CCF4CCF2B301AAE8F7995AF7D7"
+    "08B1A5F7C70120C7F7B301DED0F7710FF79908F7D708B1E6F7C701D1E8F7CCF6"
+    "E7FDD3C701F2E800A10AC7F2B106F4EF0D039900F5D72DA11AC7F2B106F4EFFE"
+    "029900F5D71EA121C7F2B15FF4EFEF029900F5D70FB30120C7F69900F6DF0899"
+    "A5F6DF03E7AB00B30100C7F69900F6DF23996AF6D7EEA100C7F2EFA300B301F2"
+    "E8F69900F5D7059101F620039104F6C701F2E8F6B30110C7F69900F6DF23996A"
+    "F6D7C1A110C7F2EF7600B301F2E8F69900F5D7059102F620039108F6C701F2E8"
+    "F6B301F2E8F6710CF6D74FB301F2E8F69901F6DF239902F6DF249903F6DF0601"
+    "F0B100F6F0B30113C7F67B0103C7F6DF299980F6DF24D306A100C7F02004A110"
+    "C7F0B3F004F69901F6B102F6DF03B100F6F0B180F6C701F2E8F601F0B103F6F0"
+    "B101F5B3F200F6996AF6D763B3F201F69B01C86CF6D758B3F202F69B01C96CF6"
+    "D74DB3F203F69900F6DF44C8F2B109F4EFF801CCF2B3F209F698F5F6B101F5D7"
+    "2EB3F204F69902F6DF119901F6D720C8F2650500F2EF1800CCF2F0B3F205F693"
+    "F206F693F207F693F208F6D70211F5F0B101F501F0B104F4AEF3F6997CF6D319"
+    "998DF6DB1464F6F0E0F4ED69F001F0D308893000F0D90211F5F0EF66FEB301F2"
+    "E8F737F703E7D5009903F6D70CC70100C700C70110C70020188800F0DF13B3F0"
+    "03F717F7D70217F7A1108EF268F0F22007A100C7F2B101F7C7F20000B301C86C"
+    "F6C7F201F6B301C96CF6C7F202F6C7F203F7B301F8E8F67961F6C7F204F6B301"
+    "F9E8F6C7F205F6B301FAE8F6C7F206F6B301FBE8F6C7F207F6B301FCE8F6C7F2"
+    "08F6C8F2650100F2B108F4B111F5EFFC00CCF2C7F209F5B16AF6C7F200F6C8F2"
+    "EFC0FDCCF288F2F0D72FB3F005F69B01F9E8F6D724B3F006F69B01FAE8F6D719"
+    "B3F007F69B01FBE8F6D70EB3F008F69B01FCE8F6D70311F5F0C7F20000B101F5"
+    "F0B104F6B301AAE8F7995AF7D70F3B8C0CB30120C7F799A5F7DF0211F6F0B0F6"
+    "F79160F7C701D7E8F79902F6D725B3F005F7C701D9E8F7B3F006F7C701DAE8F7"
+    "B3F007F7C701DBE8F7B3F008F7C701DCE8F7F0AD04F0ACF0F664F6F6A3F700BE"
+    "F6B3F61AF7C7F1D8E8F7E0F0E9F0A1D7E8F2B107F4EF3300C701DEE8F5F0A1D7"
+    "E8F2B107F4EF23009B01DEE8F5F0B1F7F6C701D1E8F6B101F6C701ADE8F6F011"
+    "F5B2F3F690F6F5E0F4F7F011F5B2F3F694F6F5B108F61901F5D3039507F5E0F6"
+    "F5E0F4E9F0")
+TEL6_HOOK = {0x0230E: (bytes.fromhex("E7EF9C"), bytes.fromhex("E742C8"))}
+TEL6_DATA_AT = 0x06CC8                 # the records' compatibility (2 bytes), the release
+TELEMETRY6_CODE = {
+    **{TELEMETRY6_OUT_AT + i: (0xFF, b) for i, b in enumerate(TELEMETRY6_OUT)},
+    **{TELEMETRY6_CLEAR_AT + i: (0xFF, b) for i, b in enumerate(TELEMETRY6_CLEAR_PATCH)},
+    **{FUELSEL_WRAP_AT + i: (0xFF, b) for i, b in enumerate(FUELSEL6_WRAP)},
+    **{FUELSEL_CALL_AT + i: (CYL_FUEL_OLD[FUELSEL_CALL_AT - CYL_FUEL_AT + i], b)
+       for i, b in enumerate(FUELSEL_CALL)},
+    **{TEL6_TRAMP_AT + i: (0xFF, b) for i, b in enumerate(TEL6_TRAMP)},
+    **{TEL6_SEL_AT + i: (0xFF, b) for i, b in enumerate(TEL6_SEL)},
+    **{a + i: (old[i], new[i]) for a, (old, new) in TEL6_HOOK.items() for i in range(3)}}
+
 # Recipes with it are kept as data, like the spark map's, in
 # cyl_recipes.json beside this file (ecu/cylfuel.py writes them):
 #
@@ -1042,7 +1142,11 @@ TELEMETRY5_CODE = {
 # the patch beside whatever code its `from` has, and the four maps.
 # `"select": true` makes it a `...-tel5` image (above): its `from` must
 # send `...-tel4`'s frames, and each map's rows of 800 and 1,000 rpm must
-# hold one byte throughout -- the byte a request replaces.
+# hold one byte throughout -- the byte a request replaces. `"save": N`
+# (1-255, no other stored recipe's) makes it a `...-tel6` image in its
+# place, on the same conditions: N is the release its status sends in b1,
+# written at `TEL6_DATA_AT` with the compatibility its records are bound
+# to (`m59tel.compat_of`).
 CYL_RECIPES = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                            "cyl_recipes.json")
 
@@ -1073,25 +1177,39 @@ def cylfuel_recipe(entry, recipes):
     select = entry.get("select", False)
     if select not in (True, False):
         raise ValueError("`select` is true or false")
-    if select:
+    save = entry.get("save")
+    if save is not None:
+        if select:
+            raise ValueError("`save` stands in `select`'s place, not beside it")
+        if isinstance(save, bool) or not isinstance(save, int) or not 1 <= save <= 255:
+            raise ValueError("`save` is the release, 1 to 255")
+        if any(r.get("fuelsave") == save for r in recipes.values()):
+            raise ValueError(f"release {save} is another recipe's")
+    if select or save is not None:
+        word = "select" if select else "save"
         have = recipes[base].get("code", {})
-        if any(have.get(a) != v for a, v in TELEMETRY4_CODE.items()):
-            raise ValueError("`select` needs a `from` that sends ...-tel4's frames")
+        if any(have.get(a) != v for a, v in TELEMETRY4_CODE.items()) and not (
+                save is not None and recipes[base].get("fuelsave") is not None):
+            raise ValueError(f"`{word}` needs a `from` that sends ...-tel4's frames"
+                             + (" or is a ...-tel6 image" if save is not None else ""))
         flat = [len(set(out[c][0] + out[c][1])) == 1 for c in CYL_ORDER]
         if not all(flat):
-            raise ValueError("`select` needs each map's rows of 800 and "
+            raise ValueError(f"`{word}` needs each map's rows of 800 and "
                              "1,000 rpm to hold one byte throughout")
-        code.update(TELEMETRY5_CODE)
+        code.update(TELEMETRY6_CODE if save is not None else TELEMETRY5_CODE)
     return dict(recipes[base], cells=cells, cylfuel=out, code=code,
-                fuelsel=select)
+                fuelsel=select or save is not None, fuelsave=save)
 
 
-def cylfuel_bytes(orig, maps, select=False):
+def cylfuel_bytes(orig, maps, select=False, save=None):
     """{address: byte} of the four maps and their addresses, the axes
     taken from the original's map; refuses an image whose map at
     `FUEL_MAP` has other axes or whose flash for them is not erased.
     `select`: the table of the rows of 1,480 rpm at `FUELSEL_ROWS` as
-    well (`m59tel.rows_table`), for a `...-tel5` image."""
+    well (`m59tel.rows_table`), for a `...-tel5` image. `save` (the
+    release, for a `...-tel6` image): that table, and at `TEL6_DATA_AT`
+    the compatibility of its records (`m59tel.compat_of`, over the table
+    and the four maps) and the release."""
     try:
         r, c, start, _ = table(orig, FUEL_MAP)
     except ValueError as e:
@@ -1113,7 +1231,7 @@ def cylfuel_bytes(orig, maps, select=False):
         data = [v for row in maps[cyl] for v in row]
         for k, b in enumerate(head + bytes(data)):
             out[at + k] = b
-    if select:
+    if select or save is not None:
         import m59tel
         lo, hi = FUELSEL_ROWS
         if any(b != 0xFF for b in orig[lo:hi]):
@@ -1123,6 +1241,16 @@ def cylfuel_bytes(orig, maps, select=False):
         rows = m59tel.rows_table(head[8:], [maps[c][FUELSEL_ROWS_X] for c in CYL_ORDER])
         for k, b in enumerate(rows):
             out[lo + k] = b
+    if save is not None:
+        if TEL6_DATA_AT != m59tel.TEL6_DATA:
+            raise ValueError("the release's place is m59tel.py's")
+        if any(b != 0xFF for b in orig[TEL6_DATA_AT:TEL6_DATA_AT + 3]):
+            raise ValueError(f"0x{TEL6_DATA_AT:05X}-0x{TEL6_DATA_AT + 2:05X} "
+                             "is not erased flash")
+        compat = m59tel.compat_of(rows, [[v for row in maps[c] for v in row]
+                                         for c in CYL_ORDER])
+        for k, b in enumerate(m59tel.tel6_data(compat, save)):
+            out[TEL6_DATA_AT + k] = b
     return out
 
 
@@ -1292,12 +1420,17 @@ def shaped(orig, name):
             for i, row in enumerate(remap_rows(c[2], rows, rec["remap"])):
                 img[data + i * n:data + (i + 1) * n] = bytes(row)
     if rec.get("cylfuel"):
-        want = {**CYL_FUEL_CODE, **(TELEMETRY5_CODE if rec.get("fuelsel") else {})}
+        save = rec.get("fuelsave")
+        want = {**CYL_FUEL_CODE,
+                **(TELEMETRY6_CODE if save is not None
+                   else TELEMETRY5_CODE if rec.get("fuelsel") else {})}
         if img[CYL_MASK] != orig[CYL_MASK] or any(
                 img[a] != new for a, (_, new) in want.items()):
             raise ValueError("a factor for each cylinder without its code, "
                              "or with the mask moved")
-        for a, b in cylfuel_bytes(orig, rec["cylfuel"], rec.get("fuelsel", False)).items():
+        for a, b in cylfuel_bytes(orig, rec["cylfuel"],
+                                  rec.get("fuelsel", False) and save is None,
+                                  save).items():
             img[a] = b
     changes = [(a, orig[a], img[a]) for a in range(len(img))
                if img[a] != orig[a] and not BALANCE[0] <= a < BALANCE[1]]
@@ -1327,6 +1460,8 @@ def shaped_cells(name):
             allowed.update(range(at, at + CYL_FUEL_SIZE))
     if rec.get("fuelsel"):
         allowed.update(range(*FUELSEL_ROWS))
+    if rec.get("fuelsave") is not None:
+        allowed.update(range(TEL6_DATA_AT, TEL6_DATA_AT + 3))
     return allowed
 
 

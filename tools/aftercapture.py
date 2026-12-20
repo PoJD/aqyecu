@@ -25,7 +25,7 @@ does not print itself. The steps, in CLAUDE.md's order:
                A session with no VCDS log needs no `LOGS` line.
     faults     the fault memory files of the session's logs, as saved;
                on a capture with the ECU's second frame 0x6B1 (a recipe
-               ending in -tel3, -tel4 or -tel5) `ecuframe.py --faults` as well: the
+               ending in -tel3, -tel4, -tel5 or -tel6) `ecuframe.py --faults` as well: the
                memory record by record through the capture, each with
                the ECU's own running time at its filings, and every
                reading VCDS saved beside the session's logs held to
@@ -95,7 +95,7 @@ VCDS = os.path.join(FIXTURES, "vcds")
 STEPS = ("register", "faults", "lamp", "frame", "lambda", "cylinders",
          "knock", "share", "change")
 ECU_FRAME = "t6B0"
-#: The second frame, of a recipe ending in -tel3, -tel4 or -tel5 (`ecuframe.py`, *The
+#: The second frame, of a recipe ending in -tel3, -tel4, -tel5 or -tel6 (`ecuframe.py`, *The
 #: second frame*): 003, 004, 055 ... and the fault memory.
 ECU_FRAME2 = "t6B1"
 

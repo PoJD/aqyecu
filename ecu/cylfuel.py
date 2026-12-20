@@ -358,17 +358,26 @@ def factory(img):
 
 def patched(img):
     """Whether a file holds the loop that gives each cylinder its map
-    (calling the lookup, or `...-tel5`'s wrapper round it: `selects`)."""
+    (calling the lookup, or `...-tel5`'s or `...-tel6`'s wrapper round
+    it: `selects`)."""
     a = m59img.CYL_FUEL_AT
     return bytes(img[a:a + len(m59img.CYL_FUEL_PATCH)]) in (
         m59img.CYL_FUEL_PATCH, m59img.CYL_FUEL_PATCH5)
 
 
 def selects(img):
-    """Whether a file's loop calls `...-tel5`'s wrapper: its four idle
-    bytes may be chosen over CAN before the start."""
+    """Whether a file's loop calls a wrapper (`...-tel5`'s or
+    `...-tel6`'s): its four idle bytes may be chosen over CAN before the
+    start."""
     a = m59img.CYL_FUEL_AT
     return bytes(img[a:a + len(m59img.CYL_FUEL_PATCH)]) == m59img.CYL_FUEL_PATCH5
+
+
+def saves(img):
+    """Whether a file's wrapper is `...-tel6`'s: it reads the format 6
+    status, the four may be saved in the ECU's kept memory."""
+    a = m59img.FUELSEL_WRAP_AT
+    return selects(img) and bytes(img[a:a + len(m59img.FUELSEL6_WRAP)]) == m59img.FUELSEL6_WRAP
 
 
 def maps_of(img):
@@ -472,13 +481,15 @@ def save_stops(rows, path=None):
 def measure(path, recipe):
     """A capture's warm standing stops of `MIN_STOP_S` and more, each
     cylinder named by the camshaft's mark: rows for the table. **On a
-    `select` recipe (`...-tel5`) the four bytes are the ones the capture's
-    own 0x6B2 says the ECU used from the start** (`ecuframe.selection`),
-    the maps' own when no request was accepted; a capture without 0x6B2
-    is refused on such a recipe, and one with it on any other (the
-    audit's A012.3: no selection taken on trust), and so is one whose
-    0x6B2 does not settle the four (`selection()["settled"]`: a status
-    after the start, the last two before it unlike, two starts; A013.1)."""
+    `select` recipe (`...-tel5`) or a `save` one (`...-tel6`) the four
+    bytes are the ones the capture's own 0x6B2 says the ECU used from the
+    start** (`ecuframe.selection`), the maps' own when none was in force
+    (on `...-tel6` IMAGE or FALLBACK); a capture without 0x6B2 is refused
+    on such a recipe, and one with it on any other, or of the other
+    format (the audit's A012.3: no selection taken on trust), and so is
+    one whose 0x6B2 does not settle the four (`selection()["settled"]`:
+    a status after the start, the last two before it unlike, two starts;
+    A013.1; on `...-tel6` a running status that says other four)."""
     tools = os.path.join(HERE, "..", "tools")
     if tools not in sys.path:
         sys.path.insert(0, tools)
@@ -495,8 +506,13 @@ def measure(path, recipe):
         raise ValueError(f"{path}: {recipe} chooses its idle bytes over CAN and "
                          "the capture holds no 0x6B2 to say which it used")
     if chosen is not None and not select:
-        raise ValueError(f"{path}: the capture holds 0x6B2 (a ...-tel5 image) "
-                         f"and {recipe} is no such recipe")
+        raise ValueError(f"{path}: the capture holds 0x6B2 (a ...-tel5 or "
+                         f"...-tel6 image) and {recipe} is no such recipe")
+    if select:
+        want = 6 if m59img.RECIPES[recipe].get("fuelsave") is not None else 5
+        if chosen["version"] != want:
+            raise ValueError(f"{path}: the capture's 0x6B2 is format "
+                             f"{chosen['version']} and {recipe}'s is {want}")
     if select and not chosen["settled"]:
         raise ValueError(f"{path}: the four bytes the ECU used are not known "
                          f"from its 0x6B2 ({chosen['why']}): no stop read on "
@@ -779,13 +795,18 @@ def parse_cells(specs):
     return out
 
 
-def make(orig, name, base, maps, why="", beyond=False, select=False):
+def make(orig, name, base, maps, why="", beyond=False, select=False,
+         save=None):
     """(entry for cyl_recipes.json, the built image) for BASE with the
     four maps; refuses a name taken, maps that are BASE's own, a cell out
     of bounds and an image `m59img.verify()` does not pass. `select`: a
     `...-tel5` image, its four idle bytes chosen over CAN before the start
     (the name ends in -tel5, BASE in -tel4 or -tel5; maps that are BASE's
-    own are then allowed when BASE has no selection)."""
+    own are then allowed when BASE has no selection). `save`: a
+    `...-tel6` image of this release (1-255, no other recipe's), the four
+    chosen over CAN and saved in the ECU's kept memory (the name ends in
+    -tel6, BASE in -tel4 or -tel6; maps that are BASE's own are allowed
+    when BASE is -tel4)."""
     if not NAME.match(name):
         raise ValueError(f"{name!r}: a name is lower-case words and figures "
                          "joined by hyphens")
@@ -794,11 +815,25 @@ def make(orig, name, base, maps, why="", beyond=False, select=False):
     if base not in m59img.RECIPES:
         raise ValueError(f"no recipe {base!r}")
     tail = re.search(r"-tel\d*\Z", base)
-    was_select = bool(m59img.RECIPES[base].get("fuelsel"))
+    was_save = m59img.RECIPES[base].get("fuelsave")
+    was_select = bool(m59img.RECIPES[base].get("fuelsel")) and was_save is None
+    if select and save is not None:
+        raise ValueError("--select or --save, not both")
+    if was_save is not None and save is None:
+        raise ValueError(f"{base} saves its idle bytes in the ECU: so must "
+                         f"{name!r} (--save RELEASE)")
     if was_select and not select:
         raise ValueError(f"{base} chooses its idle bytes over CAN: so must "
                          f"{name!r} (--select)")
-    if select:
+    if save is not None:
+        if not (tail and tail.group(0) in ("-tel4", "-tel6")):
+            raise ValueError("--save needs a BASE that sends ...-tel4's frames "
+                             "(-tel4 or -tel6)")
+        if not name.endswith("-tel6"):
+            raise ValueError(f"{name!r}: a recipe with --save ends in -tel6 "
+                             "(the routines know an image's frames by its "
+                             "name's ending)")
+    elif select:
         if not (tail and tail.group(0) in ("-tel4", "-tel5")):
             raise ValueError("--select needs a BASE that sends ...-tel4's frames")
         if not name.endswith("-tel5"):
@@ -810,7 +845,8 @@ def make(orig, name, base, maps, why="", beyond=False, select=False):
             f"{base} ends in {tail.group(0)} and {name!r} does not: the "
             "routines know an image's frames by its name's ending")
     base_img = m59img.shaped(orig, base)[0]
-    if patched(base_img) and maps_of(base_img) == maps and select == was_select:
+    if (patched(base_img) and maps_of(base_img) == maps and select == was_select
+            and (save is None) == (was_save is None)):
         raise ValueError(f"these are {base}'s own maps")
     for c in CYL:
         for rpm, row in zip(RPM, maps[c]):
@@ -823,6 +859,8 @@ def make(orig, name, base, maps, why="", beyond=False, select=False):
     entry = {"from": base}
     if select:
         entry["select"] = True
+    if save is not None:
+        entry["save"] = save
     if why:
         entry["why"] = why
     entry["maps"] = {str(c): [list(r) for r in maps[c]] for c in CYL}
@@ -846,6 +884,8 @@ def dumps(data):
         lines = [f'    "from": {json.dumps(entry["from"])}']
         if entry.get("select"):
             lines.append('    "select": true')
+        if entry.get("save") is not None:
+            lines.append(f'    "save": {json.dumps(entry["save"])}')
         if entry.get("why"):
             lines.append(f'    "why": {json.dumps(entry["why"])}')
         blocks = []
@@ -1038,9 +1078,46 @@ def _select_states(own):
     )
 
 
+#: The states a `save` recipe's image (`...-tel6`) is run in: (what, object
+#: 13's eight bytes or None, the four the result must be the maps' with).
+#: The wrapper takes the four of a TEMP or SAVED status alone, whatever its
+#: lock, its refused bit and its release, each byte within the range; it
+#: reads no CRC (object 13 is the ECU's own RAM, written by its own code).
+def _save_states(own):
+    lo, hi = m59tel.FUEL_LOW, m59tel.FUEL_HIGH
+    moved = tuple(min(hi, max(lo, v + d)) for v, d in zip(own, (4, -4, 6, -6)))
+    ends = (lo, hi, lo, hi)
+    s6 = m59tel.state6
+    temp, saved = m59tel.SRC_TEMP, m59tel.SRC_SAVED
+    crc_off = bytearray(s6(moved, temp))
+    crc_off[7] ^= 1
+    m = " ".join(map(str, moved))
+    return (
+        ("object 13 reads nought (no state)", None, own),
+        ("IMAGE, the image's own four", s6(own), own),
+        (f"IMAGE, four others ({m})", s6(moved), own),
+        ("TEMP, the image's own four", s6(own, temp), own),
+        (f"TEMP, four others ({m})", s6(moved, temp), moved),
+        (f"SAVED, four others ({m})", s6(moved, saved), moved),
+        (f"TEMP, the range's ends ({' '.join(map(str, ends))})", s6(ends, temp), ends),
+        ("SAVED, four others, locked", s6(moved, saved, locked=True), moved),
+        ("TEMP, four others, the last request refused",
+         s6(moved, temp, rejected=True), moved),
+        ("TEMP, four others, another release", s6(moved, temp, release=7), moved),
+        ("TEMP, four others, the CRC one off (the wrapper reads none)",
+         bytes(crc_off), moved),
+        ("FALLBACK, four others", s6(moved, m59tel.SRC_FALLBACK), own),
+        ("format 5's status, active, four others",
+         m59tel.state3(moved, True, 7, 7), own),
+        (f"TEMP, a byte at {hi + 1}", s6((hi + 1,) + own[1:], temp), own),
+        (f"SAVED, a byte at {lo - 1}", s6(own[:3] + (lo - 1,), saved), own),
+    )
+
+
 def check_select(orig, recipe, out=sys.stdout, every=1, against=None,
                  lookup=None):
-    """A `select` recipe's image (`...-tel5`) at the desk, the ECU's own
+    """A `select` recipe's image (`...-tel5`), or a `save` recipe's
+    (`...-tel6`, in `_save_states`), at the desk, the ECU's own
     lookup run by the interpreter through the wrapper in bank 7
     (`m59tel.build_wrap`): in each of `_select_states` the four bytes at
     every engine speed and load (`every`: a step through the axes'
@@ -1067,14 +1144,24 @@ def check_select(orig, recipe, out=sys.stdout, every=1, against=None,
         ref = m59img.shaped(orig, against)[0]
         if selects(ref) or maps_of(ref) != maps:
             raise ValueError(f"{against} is not the same maps without the selection")
-    print(f"{recipe}: the idle's four bytes chosen over CAN, at the desk "
+    six = m59img.RECIPES[recipe].get("fuelsave") is not None
+    if six != saves(img):
+        raise ValueError(f"{recipe}'s wrapper is not its recipe's")
+    print(f"{recipe}: the idle's four bytes chosen over CAN"
+          f"{' and saved in the ECU' if six else ''}, at the desk "
           f"({len(grid)} engine speeds and loads in each state; the maps' "
           f"own {' '.join(map(str, own))} in the firing order 1-3-4-2):", file=out)
-    for what, four, active, rejected, off, expect in _select_states(own):
-        state = None
-        if four is not None:
-            state = bytearray(m59tel.state3(four, active, 7, 7, rejected))
-            state[7] = (state[7] + off) & 0xFF
+    if six:
+        states = _save_states(own)
+    else:
+        states = []
+        for what, four, active, rejected, off, expect in _select_states(own):
+            state = None
+            if four is not None:
+                state = bytearray(m59tel.state3(four, active, 7, 7, rejected))
+                state[7] = (state[7] + off) & 0xFF
+            states.append((what, state, expect))
+    for what, state, expect in states:
         want = {c: tuple(((v,) * len(r)) if i < 2 else r
                          for i, r in enumerate(maps[c]))
                 for c, v in zip(CYL, expect)}
@@ -1199,12 +1286,13 @@ def main(argv=None):
                    help="run it on the ECU's own lookup, against the "
                         "factory's code")
     s.add_argument("--recipe", help="with --image: a recipe's bytes "
-                                    "against its maps (a `select` one's in "
-                                    "every state of its object 13 as well)")
+                                    "against its maps (a `select` or `save` "
+                                    "one's in every state of its object 13 "
+                                    "as well)")
     s.add_argument("--against", metavar="NAME",
-                   help="with a `select` recipe: the same maps without the "
-                        "selection, whose bytes it must give unless a "
-                        "request was accepted")
+                   help="with a `select` or `save` recipe: the same maps "
+                        "without the selection, whose bytes it must give "
+                        "unless a request was accepted")
     sub.add_parser("model", help="the fit of the stops so far")
     s = sub.add_parser("predict", help="what the stops expect of a set of bytes")
     s.add_argument("--from", dest="base", metavar="BASE")
@@ -1238,6 +1326,12 @@ def main(argv=None):
                    help="a ...-tel5 image: the four idle bytes chosen over "
                         "CAN before the start (tools/ecufuel.py), the maps' "
                         "own until then")
+    s.add_argument("--save", type=int, metavar="RELEASE",
+                   help="a ...-tel6 image of this release (1-255, no other "
+                        "recipe's): the four idle bytes chosen over CAN "
+                        "before the start and saved in the ECU's kept "
+                        "memory (tools/ecufuel.py), the maps' own until "
+                        "then")
     s.add_argument("--write", action="store_true",
                    help="store it in cyl_recipes.json")
     s = sub.add_parser("stops", help="a capture's warm stops into the "
@@ -1373,13 +1467,15 @@ def run(a, out=None):
     if a.write and not a.why.strip():
         raise ValueError("--write needs --why: a line on what the recipe is "
                          "for, kept with it")
-    if not (a.idle or a.share is not None or a.set or a.select):
-        raise ValueError("nothing given: --idle, --share, --set or --select")
+    if not (a.idle or a.share is not None or a.set or a.select
+            or a.save is not None):
+        raise ValueError("nothing given: --idle, --share, --set, --select or --save")
     base_maps = maps_of(m59img.shaped(orig, a.base)[0])
     base = idle_bytes(base_maps)
     maps = compose(base_maps, factory(orig), parse_idle(a.idle, base),
                    parse_share(a.share), parse_cells(a.set))
-    entry, img = make(orig, a.name, a.base, maps, a.why, a.beyond, a.select)
+    entry, img = make(orig, a.name, a.base, maps, a.why, a.beyond, a.select,
+                      a.save)
     moved = sum(v != w for c in CYL for r, q in zip(maps[c], base_maps[c])
                 for v, w in zip(r, q))
     print(f"{a.name}: {a.base} with a map for each cylinder, {moved} cells "

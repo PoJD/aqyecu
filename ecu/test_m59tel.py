@@ -14,6 +14,7 @@ inside `tel4()` (`TELEMETRY4_PATCH`, `TELEMETRY4_PASS_PATCH`,
 `TELEMETRY4_CLEAR_PATCH`).
 """
 
+import itertools
 import os
 import re
 import sys
@@ -892,6 +893,130 @@ class Tel5(unittest.TestCase):
             if ln and ln != "...":
                 self.assertIn(ln, text)
         self.assertIn("cyl2860-adv8-swing6-throttle-gate-wot4-tel5", text)
+
+
+class Tel6(unittest.TestCase):
+    """`...-tel6`: the idle's four bytes saved in the ECU's kept RAM
+    (README, *The idle's four bytes saved*; the audit's tel6 brief). The
+    wrapper is run on the lookup in test_cylfuel.py (`check_select`);
+    `checks_tel6()` runs every other part on the interpreter."""
+
+    def test_the_code_is_what_m59img_writes(self):
+        with t.tel6():
+            a, clear = t.build_clear()
+            self.assertEqual(t.CLEAR_PATCH, m59img.TELEMETRY6_CLEAR_AT)
+            self.assertEqual(clear, m59img.TELEMETRY6_CLEAR_PATCH)
+            self.assertEqual(t.build_wrap()[1], m59img.FUELSEL6_WRAP)
+            self.assertEqual(t.build_tramp()[1], m59img.TEL6_TRAMP)
+            sel_a, sel = t.build_sel()
+            self.assertEqual(sel, m59img.TEL6_SEL)
+            self.assertEqual(t.run_hook(sel_a), m59img.TEL6_HOOK)
+            patch_a = t.build(second=True)[1]
+            at = m59img.TELEMETRY6_OUT_AT - t.PATCH
+            self.assertEqual(patch_a[at:at + 2], m59img.TELEMETRY6_OUT)
+            flash = t.place(second=True, data=b"\xff" * 3)
+        self.assertEqual((t.TRAMP, t.SEL, t.TEL6_DATA),
+                         (m59img.TEL6_TRAMP_AT, m59img.TEL6_SEL_AT, m59img.TEL6_DATA_AT))
+        self.assertEqual(t.WRAP, m59img.FUELSEL_WRAP_AT)
+        # the image: `...-tel4`'s frames and `TELEMETRY6_CODE` over them, the
+        # wrapper's call and the release aside
+        with t.tel4():
+            four = t.place(second=True)
+        want = {a: new for a, (_, new) in {**m59img.TELEMETRY4_CODE,
+                                           **m59img.TELEMETRY6_CODE}.items()
+                if not (m59img.FUELSEL_WRAP_AT <= a < m59img.FUELSEL_WRAP_AT + 0x200
+                        or m59img.FUELSEL_CALL_AT <= a < m59img.FUELSEL_CALL_AT + 3)}
+        self.assertTrue(all(flash[a] == v for a, v in want.items()))
+        differ = [a for a in range(len(flash)) if flash[a] != four[a]]
+        self.assertTrue(all(a in m59img.TELEMETRY6_CODE for a in differ))
+        self.assertTrue(all(old == 0xFF for a, (old, _) in m59img.TELEMETRY6_CODE.items()
+                            if a not in m59img.TEL6_HOOK.keys() | {0x0230F, 0x02310}
+                            and not m59img.FUELSEL_CALL_AT <= a < m59img.FUELSEL_CALL_AT + 3))
+        self.assertLessEqual(t.SEL + len(sel), 0x24000)
+        self.assertLessEqual(t.TRAMP + len(m59img.TEL6_TRAMP), 0x06D00)
+        self.assertLessEqual(t.CLEAR_PATCH + len(clear), 0x18000)
+
+    def test_the_switch_is_put_back(self):
+        before = (t.build_clear()[1], t.CLEAR_PATCH, t._TEL4, t._TEL6)
+        with t.tel6():
+            self.assertTrue(t._TEL4 and t._TEL6 and not t._TEL5)
+        with self.assertRaises(RuntimeError):
+            with t.tel6():
+                raise RuntimeError
+        self.assertEqual((t.build_clear()[1], t.CLEAR_PATCH, t._TEL4, t._TEL6), before)
+
+    def test_every_check_passes_on_its_own(self):
+        for what, ok in t.checks_tel6():
+            self.assertTrue(ok, what)
+
+    def test_the_status_the_request_and_the_record(self):
+        for what, frame in t.TEL6_FRAMES.items():
+            data = bytes.fromhex(frame)
+            st = t.status6(data)
+            self.assertTrue(st["whole"], what)
+            self.assertEqual(t.state6(st["four"], t.SOURCES.index(st["source"]),
+                                      st["release"], st["number"], st["locked"],
+                                      st["rejected"]), data)
+        self.assertEqual(t.crc8(b"123456789"), 0xF4)
+        self.assertIsNone(t.status6(t.state3((130, 136, 134, 128))))
+        r = t.request6(t.OP_SAVE, (128, 136, 134, 130), 9)
+        self.assertEqual(r[:7], b"Fb\x80\x88\x86\x82\x09")
+        self.assertEqual(r[7], t.crc8(r[:7]))
+        self.assertEqual(t.request6(t.OP_RESTORE, None, 3)[2:6], bytes(4))
+        rec = t.record6(t.KIND_SAVE, (128, 136, 134, 130), 1, b"\xc3\x5a")
+        self.assertEqual(len(rec), t.RECORD)
+        self.assertEqual(rec[t.R_CRC], t.crc8(rec[:t.R_CRC]))
+        self.assertNotEqual(t.OP_SET, t.FUEL_SET)        # tel5's requests are none here
+        with self.assertRaises(ValueError):
+            t.tel6_data(b"\x00\x00", 0)
+
+    def test_the_records_as_eval_reads_them(self):
+        compat = b"\xc3\x5a"
+        lo = t.KAM[0]
+        w = bytearray(t.KAM[1] - lo)
+        self.assertEqual(t.evaluate6(w, compat)[:2], (t.SRC_IMAGE, None))
+        a = t.record6(t.KIND_SAVE, (128, 136, 134, 130), 1, compat)
+        w[t.SLOTS[0] - lo:t.SLOTS[0] - lo + 10] = a
+        self.assertEqual(t.evaluate6(w, compat)[:2], (t.SRC_SAVED, (128, 136, 134, 130)))
+        self.assertEqual(t.evaluate6(w, b"\x00\x00")[0], t.SRC_FALLBACK)  # other maps
+        b = t.record6(t.KIND_RESTORE, None, 2, compat)
+        w[t.SLOTS[1] - lo:t.SLOTS[1] - lo + 10] = b
+        self.assertEqual(t.evaluate6(w, compat)[:3], (t.SRC_IMAGE, None, t.SLOTS[1]))
+        w[t.SLOTS[1] - lo + t.R_GEN] = 0x81                    # 128 apart: not ordered
+        w[t.SLOTS[1] - lo + t.R_CRC] = t.crc8(bytes(w[t.SLOTS[1] - lo:t.SLOTS[1] - lo + 9]))
+        self.assertEqual(t.evaluate6(w, compat)[0], t.SRC_FALLBACK)
+        w = bytearray(t.KAM[1] - lo)
+        w[0x7F] = 1                                            # something else's byte
+        self.assertEqual(t.evaluate6(w, compat), (t.SRC_FALLBACK, None, None, True))
+
+    def test_the_display_number(self):
+        # the brief's table, the cylinders' own order 1, 2, 3, 4 in, the
+        # firing order 1, 3, 4, 2 to `cylconfig`
+        for (c1, c2, c3, c4), n in (((130, 128, 136, 134), 2154), ((128, 130, 136, 134), 1254),
+                                    ((130, 128, 128, 130), 2112), ((128, 128, 138, 134), 1164),
+                                    ((128, 130, 132, 134), 1234), ((128, 136, 132, 136), 1535),
+                                    ((128,) * 4, 1111), ((140,) * 4, 7777),
+                                    ((129, 128, 132, 134), None), ((126, 128, 128, 128), None)):
+            self.assertEqual(t.cylconfig((c1, c3, c4, c2)), n)
+        codes = {t.cylconfig(f) for f in itertools.product(range(128, 141, 2), repeat=4)}
+        self.assertEqual(len(codes), 2401)
+
+    def test_the_kept_window_is_named_by_nothing_in_the_desk_image(self):
+        with t.tel6():
+            flash = t.place(second=True)
+        named = t.window_named(flash, t.KAM)
+        own = [h for h in named
+               if t.SEL <= int(h.split()[0], 16) < t.SEL + len(m59img.TEL6_SEL)]
+        self.assertTrue(own)
+        self.assertEqual(named, own)          # only bank 8's own code names it
+
+    def test_the_readme_lists_its_lines(self):
+        with open(os.path.join(HERE, "README.md"), encoding="utf-8") as f:
+            text = f.read()
+        for ln in t.listing_tel6(full=False).splitlines():
+            if ln and ln != "...":
+                self.assertIn(ln, text)
+        self.assertIn("cyl2860-adv8-swing6-throttle-gate-wot4-tel6", text)
 
 
 class Layout(unittest.TestCase):

@@ -554,6 +554,142 @@ class ASelection(OnTheImage):
                 cylfuel.measure(path, "sel-tel5")
 
 
+class ASave(OnTheImage):
+    """`...-tel6`: the idle's four bytes chosen over CAN and saved in the
+    ECU's kept memory (README, *The idle's four bytes saved*), on the
+    synthetic image with `table_word` standing in for the ECU's lookup;
+    `cylfuel.py code --image ORIG --recipe ... --against ...` runs the
+    ECU's own on every input."""
+    OWN = ASelection.OWN
+
+    def setUp(self):
+        super().setUp()
+        self.maps4 = self.maps(self.OWN)
+        entry, _ = cylfuel.make(self.orig, "sel-tel4", BASE, self.maps4, "a test")
+        m59img.RECIPES["sel-tel4"] = m59img.cylfuel_recipe(entry, m59img.RECIPES)
+
+    def make6(self, name="sel-tel6", base="sel-tel4", maps=None, save=9, **kw):
+        return cylfuel.make(self.orig, name, base, maps or self.maps4, "a test",
+                            save=save, **kw)
+
+    def keep(self, name="sel-tel6", **kw):
+        entry, img = self.make6(name, **kw)
+        m59img.RECIPES[name] = m59img.cylfuel_recipe(entry, m59img.RECIPES)
+        return entry, img
+
+    def test_the_image_holds_its_wrapper_rows_and_release(self):
+        entry, img = self.make6()
+        self.assertEqual(entry["save"], 9)
+        self.assertTrue(cylfuel.patched(img) and cylfuel.selects(img) and cylfuel.saves(img))
+        self.assertFalse(cylfuel.saves(m59img.shaped(self.orig, "sel-tel4")[0]))
+        self.assertEqual(cylfuel.maps_of(img), self.maps4)
+        lo, hi = m59img.FUELSEL_ROWS
+        head = self.orig[m59img.FUEL_MAP:m59img.FUEL_MAP_DATA]
+        rows = cylfuel.m59tel.rows_table(
+            head[8:], [self.maps4[c][m59img.FUELSEL_ROWS_X] for c in CYL])
+        self.assertEqual(img[lo:hi], rows)
+        a = m59img.TEL6_DATA_AT
+        compat = cylfuel.m59tel.compat_of(rows, [[v for r in self.maps4[c] for v in r]
+                                                 for c in CYL])
+        self.assertEqual(img[a:a + 3], compat + bytes((9,)))
+        for at, code in ((m59img.FUELSEL_WRAP_AT, m59img.FUELSEL6_WRAP),
+                         (m59img.TEL6_SEL_AT, m59img.TEL6_SEL),
+                         (m59img.TEL6_TRAMP_AT, m59img.TEL6_TRAMP),
+                         (m59img.TELEMETRY6_CLEAR_AT, m59img.TELEMETRY6_CLEAR_PATCH)):
+            self.assertEqual(img[at:at + len(code)], code)
+        (hook, (_, new)), = m59img.TEL6_HOOK.items()
+        self.assertEqual(img[hook:hook + 3], new)
+        self.assertIn('"save": 9', cylfuel.dumps({"sel-tel6": entry}))
+        # other maps, another compatibility: no record of these is read there
+        other = self.maps({**self.OWN, 4: 132})
+        _, img2 = self.make6("other-tel6", maps=other, save=10)
+        self.assertNotEqual(img2[a:a + 2], img[a:a + 2])
+
+    def test_what_a_save_refuses(self):
+        with self.assertRaisesRegex(ValueError, "ends in -tel6"):
+            self.make6(name="sel-tel5")
+        m59img.RECIPES["sel-tel3"] = dict(m59img.RECIPES["sel-tel4"])
+        with self.assertRaisesRegex(ValueError, "-tel4 or -tel6"):
+            self.make6(base="sel-tel3")
+        with self.assertRaisesRegex(ValueError, "not both"):
+            self.make6(select=True)
+        with self.assertRaises(ValueError):
+            self.make6(save=0)
+        self.keep()
+        with self.assertRaisesRegex(ValueError, "release 9 is another recipe's"):
+            self.make6(name="again-tel6", maps=self.maps({**self.OWN, 4: 132}))
+        with self.assertRaisesRegex(ValueError, "so must"):
+            cylfuel.make(self.orig, "more-tel6", "sel-tel6",
+                         self.maps({**self.OWN, 4: 133}), "a test")
+        with self.assertRaisesRegex(ValueError, "own maps"):
+            self.make6(name="again-tel6", base="sel-tel6", save=11)
+        # a new release of other maps stands on a -tel6 recipe
+        _, img = self.make6(name="next-tel6", base="sel-tel6", save=11,
+                            maps=self.maps({**self.OWN, 4: 132}))
+        self.assertTrue(cylfuel.saves(img))
+        self.assertEqual(img[m59img.TEL6_DATA_AT + 2], 11)
+        uneven = self.maps(self.OWN, cells={(3, 800, 36): 140})
+        with self.assertRaisesRegex(ValueError, "one byte"):
+            self.make6(name="uneven-tel6", maps=uneven, save=12)
+
+    def test_at_the_desk_every_state_of_format_6(self):
+        self.keep()
+        out = io.StringIO()
+        self.assertTrue(cylfuel.check_select(
+            self.orig, "sel-tel6", out, every=13, against="sel-tel4",
+            lookup=cylfuel.table_word))
+        text = out.getvalue()
+        self.assertEqual(text.count("  ok     "), len(cylfuel._save_states(
+            tuple(self.OWN[c] for c in CYL))))
+        self.assertIn("chosen over CAN and saved in the ECU", text)
+        self.assertIn("SAVED, four others (134 132 140 124): every one as the "
+                      "maps with these four, and as sel-tel4 with them written", text)
+        self.assertIn("ok     FALLBACK, four others: every one as the maps with "
+                      "their own four", text)
+        self.assertIn("ok     format 5's status, active, four others: every one as "
+                      "the maps with their own four", text)
+        # an image whose wrapper is not its recipe's format is refused
+        with mock.patch.object(cylfuel, "saves", lambda img: False):
+            with self.assertRaisesRegex(ValueError, "wrapper is not its recipe's"):
+                cylfuel.check_select(self.orig, "sel-tel6", io.StringIO(), every=13,
+                                     lookup=cylfuel.table_word)
+
+    def test_the_bytes_of_a_capture_are_its_format_6_statuses(self):
+        self.keep()
+        m59tel = cylfuel.m59tel
+
+        def line(ms, can_id, data):
+            return f"t{can_id:03X}8{bytes(data).hex().upper()}{ms:04X}"
+
+        def capture(name, status, later=None):
+            lines = [line(1000 + 10 * k, 0x280, (0,) * 8) for k in range(20)]
+            lines.insert(5, line(1052, m59tel.CAN_ID3, status))
+            lines.insert(10, line(1102, m59tel.CAN_ID3, status))
+            lines.append(line(1300, 0x280, (0, 0, 0x80, 0x0C, 0, 0, 0, 0)))
+            if later is not None:
+                lines.append(line(1310, m59tel.CAN_ID3, later))
+            return TheTable.capture(self, name, lines)
+
+        fake = TheTable.fake_cylscan(self)
+        saved = m59tel.state6((128, 136, 134, 130), m59tel.SRC_SAVED, 9)
+        with mock.patch.dict(sys.modules, {"cylscan": fake}):
+            rows = cylfuel.measure(capture("98_a_z1.txt", saved,
+                                           m59tel.state6((128, 136, 134, 130),
+                                                         m59tel.SRC_SAVED, 9, locked=True)),
+                                   "sel-tel6")
+            self.assertEqual(tuple(rows[0][f"f{c}"] for c in CYL), (128, 136, 134, 130))
+            image = m59tel.state6((130, 136, 134, 128), m59tel.SRC_IMAGE, 9)
+            rows = cylfuel.measure(capture("99_a_z1.txt", image), "sel-tel6")
+            self.assertEqual(tuple(rows[0][f"f{c}"] for c in CYL), (130, 136, 134, 128))
+            with self.assertRaisesRegex(ValueError, "format 5 and sel-tel6's is 6"):
+                cylfuel.measure(capture("100_a_z1.txt", m59tel.state3((130, 136, 134, 128))),
+                                "sel-tel6")
+            temp = m59tel.state6((128, 136, 134, 130), m59tel.SRC_TEMP, 9, 1)
+            lost = m59tel.state6((130, 136, 134, 128), m59tel.SRC_IMAGE, 9, locked=True)
+            with self.assertRaisesRegex(ValueError, "other four or another source"):
+                cylfuel.measure(capture("101_a_z1.txt", temp, lost), "sel-tel6")
+
+
 class TheStore(OnTheImage):
     def entry(self, base=BASE, idle=None):
         maps = self.maps(idle or {1: 130, 3: 136})

@@ -6,7 +6,7 @@ Written 18/12/2026 with the recipe that makes the engine ECU send it
 *The ECU's own figures on the bus*). The frame's bytes are described once, in
 `ecu/m59tel.py`'s `LAYOUT`, and this tool reads them through it: nothing
 about the frame is written down a second time here. **The second frame,
-0x6B1** (a recipe ending in `-tel3`, `-tel4` or `-tel5`; `92` on; `LAYOUT2`),
+0x6B1** (a recipe ending in `-tel3`, `-tel4`, `-tel5` or `-tel6`; `92` on; `LAYOUT2`),
 is read the same way -- *The second frame*, below.
 
 **What the frame is.** Eight bytes, one frame for each of the ECU's own
@@ -266,7 +266,7 @@ import m59tel  # noqa: E402
 import vcdslabels  # noqa: E402
 
 CAN_ID = m59tel.CAN_ID
-#: The second frame (a recipe ending in -tel3, -tel4 or -tel5): the same counter,
+#: The second frame (a recipe ending in -tel3, -tel4, -tel5 or -tel6): the same counter,
 #: eight pages.
 CAN_ID2 = m59tel.CAN_ID2
 #: The registered captures whose 0x6B1 is `...-tel3`'s: its b6 is the
@@ -283,7 +283,7 @@ TEL3 = ("92", "93", "94", "95")
 #: file's name (the audit's A012.3).
 TELEMETRY = (("89", "tel"), ("90", "tel2"), ("92", "tel3"), ("96", "tel4"))
 #: The versions whose 0x6B1 b6 is 003.4 as VCDS shows it.
-SPARK_AS_VCDS = ("tel4", "tel5")
+SPARK_AS_VCDS = ("tel4", "tel5", "tel6")
 #: From 20/12/2026 every image written sends `...-tel4`'s frames or later
 #: (`cyl2860-...-tel4` at 04:14), and `usbtin_capture.py` notes the
 #: laptop's clock in every capture from the same day
@@ -292,7 +292,9 @@ SPARK_AS_VCDS = ("tel4", "tel5")
 CLOCKED = ("2026-12-20", "tel4")
 #: `...-tel5`'s status, before the start alone (`m59tel.status3`): b0's
 #: high nibble is the code's version, 5 -- a capture that holds it says
-#: which image sent it.
+#: which image sent it. `...-tel6`'s (`m59tel.status6`), the format 6,
+#: before the start and with the engine running, locked once the crank
+#: has turned.
 CAN_ID3 = m59tel.CAN_ID3
 #: The registered captures' sizes and SHA-256 (`fixturesummary.py`).
 SUMMARY = os.path.join(HERE, "..", "test", "fixtures", "summary.json")
@@ -664,9 +666,9 @@ _WARNED = set()
 
 def telemetry(path, summary=None, warn=True):
     """(the version of the ECU's own frames a capture holds -- "tel",
-    "tel2", "tel3", "tel4", "tel5" -- or None, how it was found), from
-    what the recording is, never from its name (the audit's A012.3): its
-    own 0x6B2 (`...-tel5` on, its version nibble); a registered fixture by
+    "tel2", "tel3", "tel4", "tel5", "tel6" -- or None, how it was found),
+    from what the recording is, never from its name (the audit's A012.3):
+    its own 0x6B2 (`...-tel5` on, its version nibble); a registered fixture by
     its bytes and `TELEMETRY`; the recorder's clock line from `CLOCKED`
     on. None for a capture before the frames, and for one that is none
     of these -- then, with `warn`, a line on stderr once, if it holds
@@ -704,15 +706,53 @@ def spark_as_vcds(path, summary=None):
 
 
 def fuel_status(path, frames=None):
-    """[(t, status)] of every 0x6B2 in a capture (`...-tel5`: the four
-    idle bytes the ECU will use, `m59tel.status3`), t as `read_both()`'s."""
+    """[(t, status)] of every 0x6B2 in a capture, t as `read_both()`'s:
+    `...-tel5`'s by `m59tel.status3`; `...-tel6`'s (b0's high nibble 6) by
+    `status6`, its `four` as `bytes` too and `version` 6 (`status6_of`)."""
     if frames is None:
         frames = canlog.parse_file(path)
     if not frames or frames[0].ts_ms is None:
         return []
     t0 = frames[0].ts_ms
-    return [((f.ts_ms - t0) / 1000.0, m59tel.status3(f.data)) for f in frames
+    return [((f.ts_ms - t0) / 1000.0, status_of(f.data)) for f in frames
             if f.can_id == CAN_ID3 and len(f.data) == 8]
+
+
+def status_of(data):
+    """One 0x6B2's status: format 6 (`...-tel6`) by `m59tel.status6`,
+    with `version` 6 and `bytes` the four; any other by `status3`."""
+    six = m59tel.status6(data)
+    if six is None:
+        return m59tel.status3(data)
+    return dict(six, version=6, bytes=six["four"])
+
+
+#: What two statuses of format 6 must share to say the same four ran: the
+#: lock, the refused bit and the request's number may change between them
+#: (the audit's tel6 brief: digits compared on these alone).
+SAME6 = ("version", "source", "release", "four", "whole")
+
+
+def same_selection(a, b):
+    """Whether two statuses say the same four: format 6 on `SAME6`,
+    format 5 byte for byte."""
+    if a.get("version") == 6 and b.get("version") == 6:
+        return all(a[k] == b[k] for k in SAME6)
+    return a == b
+
+
+def used_four(s):
+    """The four in the firing order the ECU's maps use by this status, or
+    None while they are the image's own: format 5 while active, its sum
+    right and each byte in range; format 6 while TEMP or SAVED, its CRC
+    right and each byte in range (the wrapper's own test, the CRC
+    beside it)."""
+    lo, hi = m59tel.FUEL_LOW, m59tel.FUEL_HIGH
+    if s.get("version") == 6:
+        ok = s["source"] in ("TEMP", "SAVED") and s["whole"]
+    else:
+        ok = s["active"] and s["sum_ok"]
+    return s["bytes"] if ok and all(lo <= v <= hi for v in s["bytes"]) else None
 
 
 #: A start: 0x280's engine speed above nought after this long at nought
@@ -739,19 +779,24 @@ def starts(bursts):
 
 def selection(path, frames=None):
     """What the ECU's fuel factor used from the start on, on a `...-tel5`
-    capture: the statuses 0x6B2 sent **before the first start** (the ECU
-    sends none once the crank turns) as `m59tel.status3` gives them, the
-    last of them with t and `used` -- its four bytes in the firing order
-    while a request is accepted and its sum right, None while the image's
-    maps are read as they stand. None without 0x6B2.
+    or `...-tel6` capture: the statuses 0x6B2 sent **before the first
+    start** (`...-tel5` sends none once the crank turns) as `status_of`
+    gives them, the last of them with t and `used` -- its four bytes in
+    the firing order while the ECU's maps take them (`used_four`), None
+    while the image's maps are read as they stand. None without 0x6B2.
 
     **`settled`** says the effective four are known for the run after the
     start (the audit's A013.1): a start seen, at least two statuses before
-    it, the last two alike (`ecufuel.py`'s own test of success) and of
-    0x6B2's version, and one start in the capture. Otherwise `why` says
-    what is missing, and `used` is None -- no selection is inferred from a
-    status after the start, nor from a capture with two starts.
-    `before` / `after` count the statuses on each side of the first start."""
+    it, the last two alike (`same_selection`: `ecufuel.py`'s own test of
+    success) and of a version known, and one start in the capture.
+    `...-tel6` sends its status with the engine running too, locked: it
+    is shown, never taken for the selection, and **one that says other
+    four or another source than the start's** (a reset of the ECU while
+    running drops a SET) unsettles the run (`changed` its time).
+    Otherwise `why` says what is missing, and `used` is None -- no
+    selection is inferred from a status after the start, nor from a
+    capture with two starts. `before` / `after` count the statuses on
+    each side of the first start."""
     if frames is None:
         frames = canlog.parse_file(path)
     seen = fuel_status(path, frames)
@@ -769,39 +814,61 @@ def selection(path, frames=None):
         why.append("no status before the start")
     elif len(before) < 2:
         why.append("one status before the start")
-    elif before[-1][1] != before[-2][1]:
+    elif not same_selection(before[-1][1], before[-2][1]):
         why.append("the last two statuses before the start differ")
     if len(st) > 1:
         why.append(f"{len(st)} starts in the capture")
     t, s = (before or seen)[-1]
-    if s["version"] != m59tel.STATUS >> 4:
+    if s["version"] not in (m59tel.STATUS >> 4, m59tel.STATUS6 >> 4):
         why.append(f"status version {s['version']}")
-    lo, hi = m59tel.FUEL_LOW, m59tel.FUEL_HIGH
-    ok = s["active"] and s["sum_ok"] and all(lo <= v <= hi for v in s["bytes"])
+    changed = None
+    if before and s["version"] == 6:
+        for t2, s2 in seen[len(before):]:
+            if s2["version"] != 6 or s2["source"] != s["source"] or s2["four"] != s["four"]:
+                changed = t2
+                why.append(f"the status after the start says other four or "
+                           f"another source from {t2:.2f} s (the ECU reset?)")
+                break
+    used = used_four(s)
     settled = not why
     return dict(s, t=t, start=start, starts=len(st), before=len(before),
-                after=after, settled=settled, why="; ".join(why),
-                used=s["bytes"] if ok and settled else None)
+                after=after, settled=settled, why="; ".join(why), changed=changed,
+                used=used if settled else None)
 
 
 def report_selection(path, out=sys.stdout, frames=None):
-    """One line for a capture's 0x6B2 (`...-tel5`): the four idle bytes
-    the ECU's maps used from the start, by cylinder, and whose; or why
-    that is not known; nothing for a capture without it."""
+    """One line for a capture's 0x6B2 (`...-tel5`, `...-tel6`): the four
+    idle bytes the ECU's maps used from the start, by cylinder, and whose
+    (on `...-tel6` the source, the release, the request processed last);
+    or why that is not known; nothing for a capture without it."""
     if frames is None:
         frames = canlog.parse_file(path)
     s = selection(path, frames)
     if s is None:
         return
     four = " ".join(f"{c}={v}" for c, v in zip((1, 3, 4, 2), s["bytes"]))
+    six = s["version"] == 6
     if not s["settled"]:
         whose = f"NOT KNOWN for the run: {s['why']} -- not read as a set"
+    elif six and s["used"] is not None:
+        whose = ("a SET's, for this key cycle" if s["source"] == "TEMP"
+                 else "SAVED in the ECU")
+    elif six and s["source"] == "FALLBACK":
+        whose = ("the image's own: FALLBACK -- the ECU's kept memory held a "
+                 "record it could not vouch for")
+    elif six and s["source"] == "IMAGE":
+        whose = "the image's own (nothing set, nothing saved)"
+    elif six:
+        whose = "NOT USED: its CRC or a byte is wrong -- the maps read"
     elif s["used"] is not None:
         whose = f"request {s['accepted']}'s, accepted"
     elif not s["active"]:
         whose = "the image's own (no request accepted)"
     else:
         whose = "NOT USED: active but its sum or a byte is wrong -- the maps read"
+    if six:
+        whose += (f"; release {s['release']}, request {s['number']} processed last"
+                  if s["number"] else f"; release {s['release']}, no request since the reset")
     print(f"  0x{CAN_ID3:03X}      {s['before']} statuses before the start"
           + (f", {s['after']} after it" if s["after"] else "")
           + (f", the last before it at {s['t']:.2f} s, the engine turning from "
@@ -810,7 +877,8 @@ def report_selection(path, out=sys.stdout, frames=None):
              if s["start"] is not None else ", the engine not seen turning")
           + f"; the idle's four bytes {'from the start ' if s['settled'] else 'last seen '}"
           + f"{four}: {whose}"
-          + (f"; request {s['taken']} refused" if s["rejected"] else ""), file=out)
+          + ((f"; request {s['number']} refused" if six else
+              f"; request {s['taken']} refused") if s["rejected"] else ""), file=out)
 
 
 def vcds_log(path, step=0.3, tel3=None):
@@ -2229,7 +2297,7 @@ def report_faults(name, second, out=sys.stdout, bursts=(), image=None):
     pages = sum(1 for r in second if r.page == 5)
     if not pages:
         print(f"{name}: no fault page -- no 0x{CAN_ID2:03X} in this capture "
-              "(m59img.py, a recipe ending in -tel3, -tel4 or -tel5)", file=out)
+              "(m59img.py, a recipe ending in -tel3, -tel4, -tel5 or -tel6)", file=out)
         return False
     log = fault_log(second)
     print(f"{name}: the fault memory by 0x{CAN_ID2:03X}'s fault page, "
@@ -2402,7 +2470,7 @@ def report(name, rows, bursts, out=sys.stdout, second=(), labels=None,
     if not rows:
         print(f"{name}: no 0x{CAN_ID:03X} frame -- the ECU's image is not "
               "one that sends it (m59img.py, the recipes ending in -tel, "
-              "-tel2, -tel3, -tel4 and -tel5), "
+              "-tel2, -tel3, -tel4, -tel5 and -tel6), "
               "or the capture was filtered without it", file=out)
         return
     c = caught(rows, bursts)

@@ -68,6 +68,16 @@ maintainer decides; a disputed finding keeps both views until he does.
 | A014.3 | accepted | 20/12/2026 | `open.md` S1 *`cyl2860` read*; `plan.md` Part 2 *What one evening can show* |
 | A014.4 | accepted | 20/12/2026 | `open.md` S29 *From the frame* |
 | A014.5 | **taken in by the owner, with B kept: base → A → F → B** | 20/12/2026 | `plan.md` Part 1 *Next* (step 5), Part 2 *Set F — why*, *After a change* (`tel5-F`); `open.md` *Where it stands* |
+| tel6.1 | accepted on the ECU's side; the converter's half deferred | 20/12/2026 | `ecu/m59tel.py` (`cylconfig`), `tools/ecufuel.py` (`--unshown`); `ecu/test_m59tel.py`, `tools/test_ecufuel.py` |
+| tel6.2 | accepted | 20/12/2026 | `ecu/m59tel.py` (`build_wrap` under `tel6()`), `ecu/m59img.py` (`FUELSEL6_WRAP`), `ecu/cylfuel.py` (`check_select`, `_save_states`); `ecu/README.md` *The idle's four bytes saved* |
+| tel6.3 | accepted | 20/12/2026 | `ecu/m59tel.py` (`build_sel`, `checks_tel6`), `tools/ecufuel.py` (`--save`, `--restore`, `--persistent`); `ecu/README.md` |
+| tel6.4 | accepted; **the combined limit, the authorisation and an unlogged reset the owner's** | 20/12/2026 | `ecu/m59tel.py` (`SUM_LOW`, `SUM_HIGH`, `MARK`, `RESET_WHY`); `ecu/README.md`; `docs/proposals.md` C13 |
+| tel6.5 | accepted; **retention unproven until the car** | 20/12/2026 | `ecu/m59tel.py` (`KAM`, `record6`, `evaluate6`, `window_named`); `ecu/README.md` *The idle's four bytes saved*, *How the fault memory is cleared* (corrected) |
+| tel6.6 | accepted | 20/12/2026 | `ecu/m59tel.py` (`status6`, `request6`, `TEL6_FRAMES`), `ecu/tel_releases.json`, `ecu/cylfuel.py` (`--save`) |
+| tel6.7 | accepted; the real gaps the car's | 20/12/2026 | `ecu/m59tel.py` (`_late`, `HOOK_RUN`); `ecu/README.md` |
+| tel6.8 | accepted | 20/12/2026 | `tools/ecufuel.py`, `tools/ecuframe.py` (`status_of`, `selection`), `ecu/cylfuel.py` (`measure`); their tests; `CLAUDE.md` (the filter, the tool's line) |
+| tel6.9 | accepted in what the desk can give | 20/12/2026 | `ecu/README.md` *The idle's four bytes saved* (*What the desk checked*, *Not checked*) |
+| tel6.10 | **open — deferred on the owner's word** | 20/12/2026 | `docs/proposals.md` E10 |
 
 ---
 
@@ -1923,3 +1933,217 @@ each set with its whole 25-minute stop. Applied: `plan.md` Part 1
 `--expect`, the swell read apart), the order and the sessions in *What
 one evening can show*; `open.md` *Where it stands*; C8 left
 `proposals.md` for the plan.
+
+## tel6 — the implementation brief *Saved cylinder factors and CylConfig* (based on [`017fb35`](https://github.com/PoJD/aqyecu/commit/017fb35); answered 20/12/2026, the ECU's part)
+
+Read with `latest.md` and `disagreements.md`. The brief carries no
+finding IDs and no script; its parts are answered here as `tel6.1` to
+`tel6.10`, by its sections. **The owner's word** (20/12): *the ECU's
+part now; the converter's `CylConfig` and the MFD row left for later* —
+workstream 2 is not begun. **The brief's own numbers re-derived** with
+the project's code (`m59tel.cylconfig`, `crc8`, `status6`): the ten
+mapping cases and their 0x607 words exactly as published; of the 17⁴ =
+83,521 tuples of 124–140, 2,401 shown, all distinct, 81,120 unknown;
+the six frames of §2.5 pass their CRC and none of their 384 single-bit
+changes does; `123456789` gives `F4`. **What was built**: the recipe
+`cyl2860-adv8-swing6-throttle-gate-wot4-tel6` (release 1), its image
+from the owner's original in the scratchpad, SHA-256
+`8a09da68be7e45e235c023d4c366e57f3a44a17b1b433fee9d343629a49ef0af`,
+never committed; `ecu/README.md`, *The idle's four bytes saved*, holds
+the design, the listing, the desk's checks and what is not known.
+**Nothing of it has been on a bench or in the car.**
+
+### tel6.1 — The display contract (§1): **accepted on the ECU's side; the converter's half deferred**
+
+`m59tel.cylconfig()` turns the status's four (firing order 1, 3, 4, 2)
+into the number in physical order, None for any byte not 128, 130 …
+140; `test_m59tel.py` holds the ten cases and the 2,401. `ecufuel.py`
+prints the number beside the four by cylinder, and **will not send a
+set the display cannot show without `--unshown`**; the ECU's own limits
+are not changed for the display. The 0x607 word, its bias and the
+TRI row are the converter's (tel6.10).
+
+### tel6.2 — Preserve the fuel calculation (§2.1): **accepted**
+
+The wrapper is `…-tel5`'s lookup, rewritten only for the format 6
+status: the four while the source is TEMP or SAVED and the cylinder's
+byte is 124–140, else the maps as they stand. **Checked**: `cylfuel.py
+code --image ORIGINAL --recipe …-tel6 --against …-tel4`, exit 0 — fifteen
+states at all 65,536 speed and load inputs on the ECU's own lookup by
+the interpreter, against `cylfuel.ecu_lookup` and against `…-tel4`
+itself or with the four written into its rows; among them **a format 5
+status active under the format 6 wrapper reads the maps** (an old
+layout never turns the new override on, and the new never reads the
+old as its own) and **`cylfuel.py stops` / `check_select` refuse an
+image whose wrapper is not its recipe's**. Built from the original;
+`…-tel5` is not needed first. The lookup and the report read one
+snapshot: object 13, written whole by one pass of the loop before the
+start, the only place the wrapper reads. **Every byte a request
+writes** was listed on the desk — the window, objects 9–13 and 15,
+object 10's spare bytes, the latch: nothing of 032, the learnt air, the
+crank wheel, the fault memory or the readiness. `CLRFAULT` clears as
+before and leaves the selection. *Deviation*: the brief's lists of
+"Base, A, F, B, an asymmetric vector" are covered by the image's own
+four and one asymmetric set moved by +4/−4/+6/−6, the range's ends and
+bytes just outside — the lookup is the same code for every value, and
+`…-tel5`'s check ran base, A and B the same way (A013).
+
+### tel6.3 — The selection's lifetime (§2.2): **accepted**
+
+All six rows of the table run on the desk on the interpreter
+(`checks_tel6`, 38 checks with the original): TEMP to the key and the
+SAVED four back; a RESTORE while TEMP masks a SAVE; the image's own
+four saved and told by its source; a retry with the processed number
+re-answered unjudged; a rejected request leaving the four, the source
+and the records. **Old clients cannot make a persistent change**: the
+operations are `61`–`63` with a CRC (`…-tel5`'s `01`/`02` are refused
+as unknown), and `…-tel5`'s `ecufuel.py` refuses a status of version
+6; the new one sends a SAVE or a RESTORE only with `--persistent` as
+well as `--confirm`, and a SET names what returns at the next key-on —
+the SAVED four it heard, or "whatever is saved in the ECU (if
+anything)" when TEMP already hid it. No automatic save, no write at a
+key-off or a key-on: the records change only on a SAVE or RESTORE.
+
+### tel6.4 — When a change is allowed (§2.2): **accepted, with three points the owner's**
+
+What holds: requests are judged **only in the loop that runs from the
+ECU's reset until the crank turns** (the running engine never judges;
+a stall does not return the ECU to that loop — only a reset does), and
+only while not locked — the crank turning (`8C` bit 3), **the mark**
+(set at every running pass, cleared after 200 bursts, 2 s, of a still
+crank), a window not ours at the boot, or **a reset the ECU logged
+itself** (its watchdog's `25` in `C594`), which locks the whole boot.
+The start wins: once the crank's bit is set a request is refused as
+locked (desk), and a request is judged and committed within one call
+of the loop, so the start cannot fall between the two (*reasoned* from
+the loop's structure). Only fixed operations; no address or
+length is ever taken from the bus.
+**The owner's to decide**:
+1. **The combined limit is the project's**: the four together 496–544
+   (a mean of 124 to 136), beside 124–140 each — the brief asks for
+   one and names none. All of the brief's sets lie within it (516–528);
+   all four at 140 (7777) is refused.
+2. **Independent authorisation is the owner's word at the car and
+   `--confirm` (`--persistent`) — no gesture on the car itself.** The
+   brief says a host confirmation, number or CRC alone cannot authorise
+   a write; on the ECU's side there are the lock, the limits and the
+   CRC, and nothing else a person does. A gesture the ECU reads itself
+   (the pedal held to the floor through the request, say) is not
+   traced; `docs/proposals.md` C13.
+3. **A reset the ECU does not log**, with the engine still, unlocks
+   after 2 s like a key-on: the ECU's code sees no key-off (*not found*),
+   and none was found that it does not log. A write then still needs a
+   request, which only `ecufuel.py --confirm` sends.
+A lost CAN link re-runs the bus's set-up in the loop and loses a TEMP
+(IMAGE or SAVED again, said by the status) — it never unlocks.
+
+### tel6.5 — Storage (§2.3): **accepted; retention unproven until the car shows it**
+
+**Retained RAM, as the brief's first choice.** Traced in the
+original: the start-up at `0x0C204` keeps RAM when the markers `CCCC`
+at `C000`, `C4FE`, `C8C2`, `C9D2` stand and the fault list is sane
+(no checksum over the kept RAM enters that choice); otherwise
+`0x0C273` runs the RAM test `0x0FC49`, which writes and reads back every
+word of `C000`–`CA21` and leaves it nought — the battery off gives
+IMAGE, as the brief accepts. **One more path zeroes it**, found in this
+work: `0x2CFF5` (bank B; what asks for it is *not traced*) and the pass
+at `0x2D6CA`, which calls `0x066E6` → `0x0C29A`, zeroing `C000`–`C595`
+and `C59C`–`CA21`; **VCDS's 05 and the clearing over CAN do not**
+(`ecu/README.md`, *How the fault memory is cleared*, corrected in the
+same commit: it had put the two ranges on the RAM test). **The window
+`C700`–`C77F`** lies in the kept RAM beside 032 (`C824`–`C82C`) and is
+**named by no instruction of the original** — direct, long-indexed, as
+an index's base or a 16-bit immediate, in every bank
+(`m59tel.window_named`; the same sweep finds 883 references in
+`C500`–`C5F2`). *Not excluded*: a pointer built at run time into it —
+hence **anything foreign in the window gives FALLBACK, no write there,
+every request refused**. Two records of ten bytes with a generation and
+a CRC-8, a RESTORE a committed record of its own, the compatibility
+bound to the maps and the wrapper's meaning and not to the release;
+the commit writes the first byte last and reads back. **On the desk**:
+124 cuts after every write of a SAVE and a RESTORE from five starting
+windows, each next boot the state before or the state after; every one
+of a record's 80 bits changed (FALLBACK, never the record, never IMAGE
+by mistake); generations equal, 128 apart, across every wrap; another
+calibration's record. **Not done**: retention across key cycles and
+overnight, loss of supply, and a real reset on a bench — no bench here;
+**the first key-on after the write must say IMAGE** (FALLBACK there
+says something else uses the window), and **a SAVE is shown kept only by
+a key-on with nothing sent**, overnight (`ecufuel.py --expect saved
+…`). The 24C02 was not assessed: it is the second choice only if the
+car shows the window is not kept.
+
+### tel6.6 — The wire contract (§2.4): **accepted as specified**
+
+0x6B2's eight bytes exactly as the brief's table; **the six frames of
+§2.5 come byte for byte from the ECU's code on the interpreter**
+(release `2A` in the desk's data). The request, which the brief left to
+the project: `F`, the operation, the four in firing order (noughts for
+RESTORE), its number 1–255, a CRC-8 over the seven; dropped unanswered
+on a bad CRC, number 0, a frame arriving during the copy, or `b0`
+neither `C` nor `F`; refused with its number on everything else that is
+wrong. `ecu/tel_releases.json` maps release 1 to its recipe, the commit
+it was built at and the image's SHA-256; `cylfuel.py recipe --save`
+refuses a release outside 1–255 or one already used. **One difference
+in sequence, not content**: after a drive the next key-on reports
+locked for its first 2 s (`66 … 00 F2`) and then `62 … 00 87` — the
+mark's lock (tel6.4); the digits do not depend on the lock bit.
+
+### tel6.7 — The status's timing (§2.4): **accepted; real gaps and the watchdog's margin the car's**
+
+Before the start every 16th burst (160 ms) and at once after a request,
+in a window of its own (10–20 counts of 256 µs after the send routine's
+call, ahead of 0x6B0 and 0x6B1, so no three-frame burst); with the
+engine running on burst 8 of 16 from the dispatcher's jump into bank 8,
+between the pairs; the first status at the first burst after the boot's
+evaluation. Object 13 is set up again if the running set-up clears it,
+and never waited on. 0x6B0 and 0x6B1 are unchanged (the image's bytes
+against `…-tel4`'s). **On the desk**: `F2`–`F7` and the stack as they
+came through the running hook. **Not measured**: the gaps on the wire
+and the watchdog's margin — a capture of the first drive shows the
+gaps; the margin is inferred from the hook's few instructions on 15
+bursts in 16.
+
+### tel6.8 — The host's behaviour (§2.4): **accepted**
+
+`ecufuel.py` tells the format by the status and keeps `…-tel5`'s
+behaviour; on format 6: listen, SET, SAVE, RESTORE, `--expect image |
+fallback | temp C=V ×4 | saved C=V ×4`; **accepted only on two fresh
+statuses alike after the request, its number, not refused, the source
+the operation gives, the release heard before and the four sent** —
+else refused, not taken in, no answer or unknown, never retried.
+`ecuframe.py` reads both formats; with format 6 **a status after the
+start is shown and logged, but the four a run used are still those of
+two statuses alike before a witnessed start**, and a status after the
+start with other four or another source unsettles the run (a reset
+while running drops a SET). `cylfuel.py stops` refuses a capture whose
+status is of another format than its recipe's. Tests:
+`tools/test_ecufuel.py` (`Session6`, the brief's acceptance example
+among them), `tools/test_ecuframe.py`, `ecu/test_cylfuel.py` (`ASave`),
+`ecu/test_m59tel.py` (`Tel6`). The filter for a `-tel6` capture keeps
+`|6B0|6B1|6B2` (`CLAUDE.md`).
+
+### tel6.9 — The evidence asked for (§4): **accepted in what the desk can give; the rest named**
+
+Done at the desk: the lookup (tel6.2), the state and the interruptions
+(tel6.3, tel6.5), the final image's bytes against `…-tel4`'s (2,089,
+each part accounted for in `ecu/README.md`) and against the original
+(4,992), `m59img.py verify` OK, the ECU suite and the tools' tests.
+**Simulated** (the interpreter on the image's own code): everything
+above. **Built**: the image, privately. **Bench-tested**: nothing.
+**On the car**: nothing. What only the car or a bench can show:
+retention over a key cycle and a night, the first key-on's IMAGE, the
+real timing and the watchdog, a supply loss. *Claude's view*: the order
+is the brief's — the first write's key-on, a SAVE, a night with nothing
+sent, a TEMP, a key cycle, a RESTORE — each read with `ecufuel.py`
+listening, and the rollback `cyl2860-…-tel4` (`8f975bc1…4f33`), the
+image in the car, written as every image is.
+
+### tel6.10 — The converter and the MFD15 (§3): **open — deferred on the owner's word**
+
+Not begun (20/12: *the converter and the MFD later*). The brief's
+filter-register warning, the 0x607 word and the TRI row stand for
+then; `docs/proposals.md` E10 points to it. The disagreement *verify
+safe retained storage across key cycles and measure the PIC build size*:
+the first half is tel6.5's — evidence on the desk, proof on the car;
+the second is this one's.

@@ -3071,14 +3071,21 @@ image; what was built of it is the next section.
   **the generic OBD reader's mode 04** (bank 5, `0x15362`–`0x15367`,
   inside the handler `0x14B51` — the last task of the loop before the
   start, called at `0x145BA`); `0x1F3D2` (bank 7) and `0x2CFF8` (bank
-  B), *not traced to what asks for them*; and the start-up's own
-  (`0x0C308`, without `0x03880`).
+  B), *not traced to what asks for them* — the latter right behind
+  `0x2CFF5`, which marks a re-initialisation (`89` bit 6: read
+  20/12/2026 for `…-tel6`, below); and the start-up's own (`0x0C308`,
+  without `0x03880`).
 - **What a clearing leaves**: the running time `C12A` / `C12C`, and
   everything else of the kept memory. **Only a start-up that finds
   the kept memory invalid** (`0x0C204`: the markers `CCCC` at `C000`,
   `C4FE`, `C8C2` and `C9D2`, and the list's own sanity) zeroes it —
-  `0x0C273`, `C000`–`C595` and 0x486 bytes from `C59C` — which is the
-  battery off, not a clearing.
+  `0x0C273`: its RAM test `0x0FC49` writes and reads back every word of
+  `C000`–`CA21` and leaves it nought — which is the battery off, not a
+  clearing; **and the re-initialisation `0x2CFF5` marks**: the pass at
+  `0x2D6CA` calls `0x066E6`, which zeroes `C000`–`C595` and 0x486 bytes
+  from `C59C` (`0x0C29A`) and runs the cold set-up. *Until 20/12/2026
+  this said that `0x0C273` zeroes those two ranges: they are
+  `0x0C29A`'s, which `0x0C273` jumps over after its test.*
 - **The ECU waits for no diagnostic frame on CAN.** Its set-up makes
   four message objects receive — 0x440, 0x1A0, 0x320 and 0x050 — and
   the 82527's global mask is `FF E0`: all eleven bits must match, so
@@ -3711,6 +3718,378 @@ them as `…-tel4` does at every engine speed and load.
   object 13 is the first object this project has the ECU send from that
   the ECU does not set up itself. `cyl2860-…-tel4` goes back in the same
   way if anything is seen.
+
+### The idle's four bytes saved — `…-tel6`: built 20/12/2026 at the desk, not written
+
+*The owner's* word (20/12: the ECU's part of the audit's tel6 brief,
+`docs/audit/engine-health/AQY-tel6-CylConfig.md`; the converter's
+`CylConfig` and the MFD left for later). **The four idle bytes of
+`…-tel5` (above) chosen over CAN before the start as before — for this
+key cycle (SET), or kept in the ECU's retained RAM for every later start
+(SAVE) until deleted (RESTORE) — and the selection in force, its source,
+the lock and the image's release reported on 0x6B2 before the start and
+with the engine running.** The recipe
+`cyl2860-adv8-swing6-throttle-gate-wot4-tel6` is `cyl2860-…-tel4`, the
+image in the car, with this beside it and nothing else, **release 1**:
+its maps are `cyl2860`'s, and with nothing set and nothing saved it reads
+them as `…-tel4` does at every engine speed and load. It is built from
+the original as every recipe is; `…-tel5` is not needed first.
+
+| what is done | in force now | at the next key-on |
+| --- | --- | --- |
+| nothing kept (a clean install, the kept RAM zeroed) | IMAGE | IMAGE |
+| SET X | TEMP X | the SAVED four, if any, else IMAGE |
+| SAVE X, its record written and read back | SAVED X | SAVED X |
+| RESTORE, its record written and read back | IMAGE | IMAGE |
+| a request refused | as before | as before |
+| a record at the boot the code cannot vouch for | FALLBACK: the image's four | FALLBACK, until a SAVE or RESTORE replaces it |
+
+- **What the factor reads** is `…-tel5`'s, through the same wrapper
+  in bank 7 rewritten for the new status: the four while the status's
+  source is **TEMP or SAVED** (`b0 & F3` is `61` or `62`: the lock and
+  the refused bits do not matter) and the cylinder's byte is 124 to
+  140; else the maps as they stand. IMAGE and FALLBACK report the
+  image's own four, which the maps hold. The wrapper reads no CRC:
+  object 13 is the ECU's own RAM, written only by this code, and the
+  CRC is the bus's.
+- **The request** — on **0x6B8** as before, `F` first; `CLRFAULT` still
+  clears and nothing else does. **Every format 6 request carries a
+  CRC-8** (SMBUS: polynomial `07`, start 0, no reflection, no final
+  XOR; `123456789` gives `F4`); **the status's layout changed, and so
+  did its operations** (`61`–`63`, where `…-tel5` had `01` and `02`), so
+  that a tool or a converter of the old format can neither read the
+  new status as its own nor make a persistent change by mistake:
+
+| byte | request on 0x6B8 | status on 0x6B2 |
+| --- | --- | --- |
+| 0 | `46` (`F`) | `6x`: the format 6; bits 1–0 the source — IMAGE 0, TEMP 1, SAVED 2, FALLBACK 3; bit 2 locked (nothing is judged); bit 3 the request processed last refused |
+| 1 | `61` SET, `62` SAVE, `63` RESTORE | the image's release, 1–255 (`TEL6_DATA` in the image: 1 for `cyl2860-…-tel6`) |
+| 2–5 | the four, cylinders 1, 3, 4, 2 (the firing order); noughts for RESTORE | the four in force, 1, 3, 4, 2 — IMAGE and FALLBACK the image's own |
+| 6 | its number, 1–255 | the number of the request processed last, accepted or refused; 0 before any since the reset |
+| 7 | CRC-8 over bytes 0–6 | CRC-8 over bytes 0–6 |
+
+- **How a request is judged**, in this order: **dropped unanswered** —
+  its CRC wrong, the number 0, another frame come into the object while
+  it was copied, `b0` neither `C` nor `F`; **the status sent again and
+  nothing judged** — the number processed last (a retry has the same
+  outcome); **refused** (its number in b6, bit 3 set, the selection and
+  the records as they were) — locked, an operation not `61`–`63`, a SET
+  or SAVE with a byte outside 124–140 **or the four together outside
+  496–544** (a mean of 124 to 136: *the audit's brief asks for limits on
+  the four together; this one is the project's*, `ecufuel.py` checks it
+  before sending), a RESTORE with a byte not nought, a SAVE or RESTORE
+  whose record does not read back; **accepted** (bit 3 clear) — SET:
+  TEMP and its four; SAVE: its record committed, SAVED and its four;
+  RESTORE: its record committed, IMAGE and the image's four. The status
+  goes out **at once after every request answered**, and the source a
+  request gives is the one the next start uses: nothing reaches the
+  lookup but through object 13, written whole by one pass.
+- **The lock**: a request is judged only **before the start, in the
+  loop that runs from the ECU's reset until the crank turns**, and only
+  while the status is not locked. **Locked** = the kept memory was not
+  ours at the boot (below), or the crank turns (`8C` bit 3, set at
+  `0x14218` once enough teeth are counted in a window, cleared by the
+  boot), or **the mark** (`C720` = `A5`) stands. The mark is set as soon
+  as the loop sees the crank turn and at every pass of the running
+  engine; the loop clears it after **200 bursts (2 s) of a still crank**.
+  So a stall, a restart, a crank that turns and stops, and the first
+  2 s of every key-on after a drive are locked; **a reset the ECU logged
+  itself** (the ring at `0x0C1C4`: its software watchdog writes 25 to
+  `C594` and resets) **locks the whole boot that follows**, crank or
+  not. The running engine never judges: its pass only sets the lock
+  bit, once, and keeps sending.
+- **Where the records are kept — the ECU's retained RAM.** The
+  start-up at `0x0C204` keeps RAM when the markers `CCCC` at `C000`,
+  `C4FE`, `C8C2` and `C9D2` stand and the fault list is sane (its end
+  `C30E` within `C12E`–`C30E`, on a record's boundary, noughts behind
+  it); **otherwise** (`0x0C273`, the battery off) **its RAM test
+  `0x0FC49` writes and reads back every word of `C000`–`CA21` and
+  leaves it nought**, and the cold set-up follows. **One more path
+  zeroes it**: `0x2CFF5` (bank B, behind a check against a table at
+  `0x0C82`; *what asks for it not traced* — a tester's re-initialisation,
+  perhaps VCDS's coding) empties the fault list and marks `89` bit 6,
+  and the pass at `0x2D6CA` then calls `0x066E6`, which zeroes
+  `C000`–`C595` and `C59C`–`CA21` (`0x0C29A`) and runs the cold set-up.
+  **VCDS's 05 and the clearing over CAN do neither** (*How the fault
+  memory is cleared*). **The window `C700`–`C77F`** lies inside the RAM
+  the start-up keeps, where 032 (`C824`–`C82C`) is kept across key
+  cycles too, and **no instruction of the original names any address
+  of it** — direct, long-indexed, as an index's base or as a 16-bit
+  immediate, in every bank and the common area (`window_named`; `C500`–
+  `C5F2` gives 883 hits, so the sweep sees what is there; `C5F2` is
+  named once, as a loop's bound at `0x2521D`). Two records of ten
+  bytes, `C700` and `C710`, and the mark at `C720`; **every other byte
+  of the window must stay nought**, the mark `00` or `A5`, each record's
+  first byte `00` or `6A`: **anything else is foreign** — then the
+  boot reports FALLBACK, never writes there (the running engine's mark
+  included) and refuses every request, so the code never overwrites
+  what something else of the ECU might keep there.
+- **A record**: `6A`, the compatibility (two bytes), its generation
+  (1–255, never 0), the kind (1 SAVE, 2 RESTORE), the four (noughts for
+  RESTORE), its CRC-8 over the nine. **The compatibility** is the first
+  two bytes of the SHA-256 of `aqyecu tel6`, the wrapper's meaning (1),
+  the table of the rows of 1,480 rpm and the four maps' 48 cells in the
+  firing order (`m59tel.compat_of`), written into the image beside its
+  release (`TEL6_DATA`, `0x06CC8`–`0x06CCA`): an image with other maps
+  reads every record made under these as not whole. **A whole record**
+  holds all of that, a SAVE's four within the limits, a RESTORE's
+  noughts. At the boot: no record whole and none begun — IMAGE; **a
+  record begun (`6A`) and not whole — FALLBACK**; both whole, of one
+  generation or 128 apart — FALLBACK; else the newer (the generation
+  ahead by 1 to 127, mod 256): a SAVE gives SAVED and its four, a
+  RESTORE IMAGE. Nothing of a record not whole is ever read as four
+  bytes.
+- **A SAVE or RESTORE is committed** into the record that is not the
+  newer (the first if none), with the next generation (255 → 1): its
+  first byte nought, the other nine, **its first byte `6A` last**; then
+  the window is evaluated again and **only if the new record is the
+  newer and says what was asked** is the request accepted (else its
+  first byte back to nought, refused). From FALLBACK both records are
+  first put out of use and the new one is generation 1. Broken off
+  after any write, the next boot finds the state before or the state
+  after, never a third: a RESTORE broken off leaves the SAVE before it
+  in force, a SAVE broken off after a RESTORE leaves IMAGE.
+- **The status's timing**: before the start **every 16th burst** (160
+  ms) **and at once after a request**, sent from patch A's way out in
+  a window of its own — 10 to 20 counts of 256 µs after the send
+  routine's call, behind the ECU's own frames and ahead of 0x6B0 and
+  0x6B1 — so the three are never asked for in one burst; with the
+  engine running **on burst 8 of 16** from the dispatcher's jump into
+  bank 8, between the pairs. The first status goes out at the first
+  burst, once the boot's evaluation is done. Object 13 is set up by
+  this code (the ECU's own set-up clears it); if the running engine's
+  set-up clears it, it is set up again with its data as they stood
+  when they are a whole format 6 status, else left alone and nothing
+  sent.
+- **Where it is**: bank 5, the clearing's 208 bytes grown to **326 at
+  `0x17DD8`–`0x17F1D`** (its way out and the request's first byte now
+  into bank 8; 226 bytes of the bank stay erased), and patch A's way
+  out (two bytes at `0x1791D`) turned to the status's window behind
+  it; **a trampoline of 29 bytes at `0x06CD0`** in the common area's
+  erased flash, which calls bank 8 as `0x066E6` calls bank 3; **bank 8,
+  1,605 bytes at `0x22900`–`0x22F44`** (erased in the original from
+  `0x2286C`; 4,283 stay erased); **the dispatcher's jump into bank 8**
+  (`0x0230E`, `E7 EF 9C` → `E7 42 C8`: to `run`, which ends in the jump
+  it stood for); bank 7, **the wrapper's 108 bytes at
+  `0x1FE5C`–`0x1FEC7`** (312 stay erased) and the loop's call to it
+  (`0x1F0A2`, as `…-tel5`'s); **the table of the rows of 1,480 rpm** at
+  `0x0BED0` as `…-tel5`'s; **the compatibility and the release, three
+  bytes at `0x06CC8`**. Message object 13 sends, object 15's RAM (never
+  valid) holds the request's copy, object 10's spare bytes `E8AA`–`E8AE`
+  the notes (ours, the quiet count, the burst last sent, a status due,
+  a frame come). Bank 8 keeps `F2`, `F4` and `F5` on the stack.
+
+```
+17EAB FEAB  B1 01 F7           LDB F7,#01
+17EAE FEAE  20 02              SJMP 17EB2
+17EB0 FEB0  11 F7              CLRB F7
+17EB2 FEB2  C7 01 AE E8 F7     STB F7,E8AE[00]
+17EB7 FEB7  EF 16 6E           LCALL 06CD0
+17EBA FEBA  E7 24 6A           LJMP 068E1
+17EBD FEBD  B3 01 D0 E8 F7     LDB F7,E8D0[00]
+17EC2 FEC2  3F F7 08           JBS F7,7,17ECD
+17EC5 FEC5  C7 01 AE E8 00     STB 00,E8AE[00]
+17ECA FECA  EF 03 6E           LCALL 06CD0
+17ECD FECD  A3 01 9A 1F F0     LD F0,1F9A[00]
+17ED2 FED2  7B 01 A7 E8 F1     SUBB F1,E8A7[00]
+17ED7 FED7  99 0A F1           CMPB F1,#0A
+17EDA FEDA  D3 3F              JNC 17F1B
+17EDC FEDC  99 14 F1           CMPB F1,#14
+17EDF FEDF  DB 3A              JC 17F1B
+17EE1 FEE1  B3 01 AD E8 F7     LDB F7,E8AD[00]
+17EE6 FEE6  99 00 F7           CMPB F7,#00
+17EE9 FEE9  D7 19              JNE 17F04
+17EEB FEEB  B3 01 DE D0 F7     LDB F7,D0DE[00]
+17EF0 FEF0  71 0F F7           ANDB F7,#0F
+17EF3 FEF3  99 00 F7           CMPB F7,#00
+17EF6 FEF6  D7 23              JNE 17F1B
+17EF8 FEF8  B3 01 DE D0 F7     LDB F7,D0DE[00]
+17EFD FEFD  9B 01 AC E8 F7     CMPB F7,E8AC[00]
+17F02 FF02  DF 17              JE 17F1B
+17F04 FF04  B3 01 DE D0 F7     LDB F7,D0DE[00]
+17F09 FF09  C7 01 AC E8 F7     STB F7,E8AC[00]
+17F0E FF0E  C7 01 AD E8 00     STB 00,E8AD[00]
+17F13 FF13  B1 E6 F7           LDB F7,#E6
+17F16 FF16  C7 01 D1 E8 F7     STB F7,E8D1[00]
+17F1B FF1B  E7 C3 69           LJMP 068E1
+
+06CD0 6CD0  B3 01 41 E0 F6     LDB F6,E041[00]
+06CD5 6CD5  C8 F6              PUSH F6
+06CD7 6CD7  71 F0 F6           ANDB F6,#F0
+06CDA 6CDA  91 08 F6           ORB F6,#08
+06CDD 6CDD  C7 01 40 E0 F6     STB F6,E040[00]
+06CE2 6CE2  EF 1B 7C           LCALL 0E900
+06CE5 6CE5  CC F6              POP F6
+06CE7 6CE7  C7 01 40 E0 F6     STB F6,E040[00]
+06CEC 6CEC  F0                 RET
+
+1FE5C FE5C  B3 01 D7 E8 F1     LDB F1,E8D7[00]
+1FE61 FE61  71 F3 F1           ANDB F1,#F3
+1FE64 FE64  99 61 F1           CMPB F1,#61
+1FE67 FE67  DF 05              JE 1FE6E
+1FE69 FE69  99 62 F1           CMPB F1,#62
+1FE6C FE6C  D7 20              JNE 1FE8E
+1FE6E FE6E  B3 F9 D9 E8 F1     LDB F1,E8D9[F8]
+1FE73 FE73  99 7C F1           CMPB F1,#7C
+1FE76 FE76  D3 16              JNC 1FE8E
+1FE78 FE78  99 8D F1           CMPB F1,#8D
+1FE7B FE7B  DB 11              JC 1FE8E
+1FE7D FE7D  B0 A4 F0           LDB F0,A4
+1FE80 FE80  99 25 F0           CMPB F0,#25
+1FE83 FE83  DB 09              JC 1FE8E
+1FE85 FE85  99 1A F0           CMPB F0,#1A
+1FE88 FE88  DB 07              JC 1FE91
+1FE8A FE8A  B0 F1 1D           LDB 1D,F1
+1FE8D FE8D  F0                 RET
+1FE8E FE8E  E7 3B 3E           LJMP 03CCC
+1FE91 FE91  A1 D0 BE E0        LD E0,#BED0
+1FE95 FE95  A1 E0 00 1A        LD 1A,#00E0
+1FE99 FE99  EF 30 3E           LCALL 03CCC
+1FE9C FE9C  B0 F1 E3           LDB E3,F1
+1FE9F FE9F  11 E2              CLRB E2
+1FEA1 FEA1  AC F0 E4           LDBZE E4,F0
+1FEA4 FEA4  69 19 00 E4        SUB E4,#0019
+1FEA8 FEA8  A1 0C 00 E6        LD E6,#000C
+1FEAC FEAC  68 E2 1C           SUB 1C,E2
+1FEAF FEAF  D3 0A              JNC 1FEBB
+1FEB1 FEB1  6C E4 1C           MULU 1C,E4
+1FEB4 FEB4  8C E6 1C           DIVU 1C,E6
+1FEB7 FEB7  64 E2 1C           ADD 1C,E2
+1FEBA FEBA  F0                 RET
+1FEBB FEBB  03 1C              NEG 1C
+1FEBD FEBD  6C E4 1C           MULU 1C,E4
+1FEC0 FEC0  8C E6 1C           DIVU 1C,E6
+1FEC3 FEC3  48 1C E2 1C        SUB 1C,E2,1C
+1FEC7 FEC7  F0                 RET
+```
+
+  Bank 8's 489 instructions are printed by `python m59tel.py` and held
+  byte for byte by `test_m59tel.py`; its parts, by where they begin:
+  `0x22900` the entry from the trampoline (to the boot while object 13
+  is not valid — the ECU's set-up clears it at every reset — else to
+  every burst), `0x2290F` **the boot** (object 13 set up and written
+  once: the window read, `OURS` set only when nothing in it is foreign,
+  the ECU's own reset log read for the lock), `0x229C9` every burst
+  (the mark, the quiet count, the lock bit), `0x22A49` **a request** (its
+  eight bytes copied to object 15, then judged), `0x22B53` **the running
+  engine's pass** (`run`: the lock bit once, the mark, the status on
+  burst 8; then the jump to `0xC000` it stands for), `0x22C03` **the
+  records' evaluation**, `0x22D9A` **the commit** (the write, then the
+  evaluation again), `0x22E9E` the status written whole, `0x22F2B` the
+  CRC-8.
+
+- **The host**: `tools/ecufuel.py` tells the format by the status and
+  answers each in its own way. On format 6: listens (the four by
+  cylinder, the source, the lock, the release, the display's number);
+  `--set C=V ×4 --confirm`, `--save C=V ×4 --confirm --persistent`,
+  `--restore --confirm --persistent` — **SAVE and RESTORE need
+  `--persistent` besides `--confirm`**, nothing is sent while 0x6B2
+  says locked, with an engine speed on 0x280, or with the four outside
+  the limits; a set the display cannot show (a byte not 128, 130 …
+  140) needs `--unshown`. **Accepted only on two fresh statuses alike
+  after the request, carrying its number, not refused, the source the
+  operation gives, the release heard before and the four sent**; else
+  refused, not taken in, no answer or unknown, as it is, never retried.
+  A SET says whether a SAVED four come back at the next key-on, a
+  RESTORE that it changes every later start. `--expect image|fallback`
+  or `--expect temp|saved C=V ×4` listening alone. **It writes to the
+  bus, so it is run on the owner's word, each time** (CLAUDE.md).
+  `tools/ecuframe.py` reads both formats (`status_of`): with format 6 a
+  status heard after the start is read and shown — the display and the
+  log may use it — **but the four a run used are still only those of
+  two statuses alike before a witnessed start** (`selection()`; the
+  lock, the refused bit and the number may change between them), and
+  **a status after the start that says other four or another source**
+  (a reset of the ECU while running drops a SET) **unsettles the run**.
+  `cylfuel.py stops` refuses a capture whose status is of the other
+  format than its recipe's. A capture from this image keeps 0x6B2
+  (`|6B0|6B1|6B2`).
+- **What the desk checked** (`python m59tel.py --image ORIGINAL`, its
+  last part, 38 checks, 33 without the image in `test_m59tel.py`;
+  `python cylfuel.py code --image ORIGINAL --recipe
+  cyl2860-adv8-swing6-throttle-gate-wot4-tel6 --against
+  cyl2860-adv8-swing6-throttle-gate-wot4-tel4`): **the brief's six
+  frames, byte for byte, from the code itself** on the interpreter
+  (boot on the image `60 2A 82 88 86 80 00 D0`, SAVE A `62 … 09 B8`, A
+  locked `66 … 09 CD`, the next boot `66 … 00 F2` then `62 … 00 87`
+  after 2 s, TEMP F `61 2A 82 80 82 80 0A 22`); CRC-8 by the code's own
+  routine `F4`; TEMP lasting to the key and the SAVED four back; RESTORE
+  while TEMP masks a SAVE; the image's own four saved, told by its
+  source; four kinds of frame dropped, the number processed last
+  re-answered, **31 refusals** (the four, the source and the records
+  untouched); the limits' ends taken; the lock through the crank, the
+  mark's 200 bursts, an ECU-logged reset (25, the watchdog) and the
+  init's own log; the running hook (the lock once, the CRC sealed again,
+  `F2`–`F7` and the stack as they came, burst 8 of 16, object 13 set up
+  again after a bus-off and left alone when its data are not whole);
+  **a foreign window** (FALLBACK, every request refused, nothing written,
+  the mark included); **every one of a SAVE record's 80 bits changed**
+  (FALLBACK, never the record, never IMAGE); another calibration's
+  record; generations equal, 128 apart and across every wrap; **124
+  cuts, after every write of a SAVE and a RESTORE from five starting
+  windows: each next boot the state before or after**; the write order
+  (11 writes, `6A` last) and every byte written (the window, objects 9
+  to 13 and 15, object 10's spare bytes, the latch — nothing of the
+  ECU's own); `CLRFAULT` clearing as before and leaving the selection;
+  `…-tel4`'s clearing and patch A standing in this; each opcode in the
+  ECU's own code; the places erased, the hook's bytes; **the window
+  named by no instruction of the original**. **The wrapper on the ECU's
+  own lookup, all 65,536 engine speeds and loads in each of fifteen
+  states** — no state; IMAGE with the image's own four and with others;
+  TEMP with its own and with others; SAVED; the range's ends; SAVED
+  locked; TEMP refused, of another release, with its CRC one off;
+  FALLBACK with four others; `…-tel5`'s status active; a byte at 141 and
+  at 123 — **against `cylfuel.ecu_lookup` on the maps with those rows,
+  and against `cyl2860-…-tel4` itself or with the four written into its
+  maps' rows: every one held.**
+- **The build**: **SHA-256 `8a09da68…ef0af`**
+  (`8a09da68be7e45e235c023d4c366e57f3a44a17b1b433fee9d343629a49ef0af`),
+  built from the owner's original in the session's scratchpad,
+  `m59img.py verify` OK; its compatibility `75 D5`, release 1. Against
+  `cyl2860-…-tel4` (`8f975bc1…4f33`) it differs in 2,089 bytes: the
+  hook's 2, the compatibility and release 3, the trampoline 29, the
+  table 48, patch A's 2, bank 5's 254, the wrapper's 108, the call's 2,
+  bank 8's 1,602 and 39 of the balance block (175 of its 257 now used).
+  The bytes are fixed in `m59img.py` (`TELEMETRY6_CODE`; the table and
+  `TEL6_DATA` from the recipe's maps and its `save`) and held to
+  `m59tel.py`'s (`tel6()`) and to this listing by `test_m59tel.py`.
+  `ecu/tel_releases.json` keeps each release's recipe, the commit it was
+  built at and its image's SHA-256. **The rollback is `cyl2860-…-tel4`**,
+  the image in the car, written as every image is.
+- **Not checked, and not known**: **nothing of it has run in the
+  car.** **That the RAM keeps the window from one key cycle to the next**
+  rests on the start-up's own keeping of it and on 032 kept in the same
+  RAM; what of the ECU might use the window through a pointer the sweep
+  cannot see is *not known* — **the first key-on after the write must say
+  IMAGE** (a clean window), and FALLBACK there says something else uses
+  it; a SAVE is shown kept only by a key-on with nothing sent
+  (`ecufuel.py --expect saved …`), overnight. A write of the flash
+  resets 032 (CLAUDE.md, *the ECU write session*); whether it zeroes
+  the window as well is *not known* — a `…-tel6` image of the same maps
+  would read a record kept across it as its own, one of other maps as
+  FALLBACK (RESTORE first, if a SAVE should not outlive a write). **A
+  reset the ECU does not log** (none was found that it does not), with
+  the ignition on and the engine still, unlocks after 2 s like a key-on:
+  no key-off is seen by the ECU's code (*not found*). A bus-off in the
+  loop before the start re-runs its set-up, and a TEMP is lost with it
+  (IMAGE or SAVED again, said by the status). **The brief's independent
+  authorisation** is, here, the owner's word at the car for each request
+  and `--confirm` (and `--persistent`), and on the ECU's side the lock,
+  the limits and the CRC — no gesture on the car itself asks for a write.
+  That the 82527 sends from object 13 while the running pass writes its
+  data is the datasheet's (the pass writes only on burst 8, the send
+  asked for behind it).
+- **How sure** (*reasoned*): **that the engine starts and runs as on
+  `…-tel4` with nothing sent and nothing saved: about nineteen in
+  twenty** — new on the running engine's path are the wrapper's first
+  instructions (run at every input) and bank 8's `run` on every pass
+  (run on the desk with the registers and the stack kept); **that a
+  request is taken and read back: about nine in ten**, as `…-tel5`'s;
+  **that a SAVE is still there the next morning: about five in six** —
+  the window is RAM the start-up keeps and nothing of the ECU's names,
+  but its use by something else is ruled out on the car alone (the
+  first key-on's IMAGE). `cyl2860-…-tel4` goes back in the same way if
+  anything is seen.
 
 ## The procedure
 

@@ -553,6 +553,11 @@ owner*, 18/12 night). Between sessions the MFD back in — the converter's 4.0 s
 its TRI with it since 20/12 (put up by mfd15's `tools/odss.py`) —
 its pages photographed after each drive; the fault memory read at each session (on a capture its fault page), **any
 P0301–P0304 said to him at once, the lamp lit or not** (A008.3).
+**`cyl2860-…-tel6` built at the desk** (20/12, the audit's tel6 brief on
+the owner's word: `…-tel5`'s sets, and a SAVE kept in the ECU across key
+cycles; `8a09da68…ef0af`, not written) — **a proposal, not the plan**
+(`../proposals.md` C12; `audit-responses.md`, tel6): the sets above stay
+`…-tel5`'s until he names it.
 
 **Kept for later** (the routine and every test: *The plan, the routine,
 and what is kept for later*, at the end of this file):
