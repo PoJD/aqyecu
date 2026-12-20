@@ -265,7 +265,8 @@ def main(argv=None):
         if ok:
             print("\nthe tool says the write SUCCEEDED.")
             after_power("the cable out, ignition ON; the owner clears the "
-                        "no-communication codes, no 098 (no "
+                        "engine's codes (VCDS, or over CAN with the USBtin in); the other "
+                        "units' no-communication codes wait for VCDS, no 098 (no "
                         "read-back: ecu/README.md; `read --expect "
                         f"{a.image}` only if a doubt asks for it)")
             return 0

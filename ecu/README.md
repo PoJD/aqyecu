@@ -3566,9 +3566,10 @@ MFD, and the fault memory by VCDS — or, with the USBtin in, by
 `tools/ecuclear.py` listening — before the black cable goes in),
 **no read-back after** (the write verifies its own checksum; the
 first three read-backs were all equal); the cable out; **the owner,
-by hand**, clears the sporadic "no communication" codes (the cluster,
-sometimes the gateway; VCDS's, the other units' memories) and turns
-the ignition off and on — **no basic setting 098 since 20/12** (*the
+by hand**, turns the ignition off and on; the sporadic "no
+communication" codes the write leaves in the cluster's memory
+(sometimes the gateway's) wait for the next time VCDS is plugged in
+for something else (*the owner*, 20/12: they bear on no reading) — **no basic setting 098 since 20/12** (*the
 owner*: never an effect seen; back at the first trouble at the
 throttle, `docs/engine-health/vcds.md`) — the engine's own codes
 by VCDS, or over CAN on his word with the USBtin in; then the captured drive by `plan.md`'s protocol (on an
