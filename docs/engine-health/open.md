@@ -93,9 +93,10 @@ since 20/12/2026 and not written**: a map for each cylinder, looked up
 by the ECU's own routine from 27 bytes of new code, each byte the
 factor itself — half the mask's step (`ecu/README.md`, *A factor for
 each cylinder*; `ecu/cylfuel.py`, which also reads a set of bytes ahead
-on the warm stops so far). The image proposed with it feeds 1 and 3 two
-steps more at the idle and leaves the rows above it as `fuel34b` has
-them; a proposal (`docs/proposals.md` C2), not a step.
+on the warm stops so far). Its first image, `cyl2860-…`, feeds 1 and 3
+two steps more at the idle and leaves the rows above it as `fuel34b`
+has them; **taken into the plan by the owner 20/12** (`plan.md`,
+*`cyl2860`*).
 
 **020's fields are cylinders 1, 3, 4, 2** — the code keeps them in
 firing order, **taken as it stands** (*the owner*, 17/12 night: trusted

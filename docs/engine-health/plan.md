@@ -35,6 +35,39 @@ predictions: this file at [`ae227e4`](https://github.com/PoJD/aqyecu/blob/ae227e
 
 # Part 1 — what to do
 
+## Now — `cyl2860`: a map for each cylinder, written, and a drive read on the idle
+
+*Taken into the plan by the owner 20/12/2026* (`docs/proposals.md` C2
+until then). The image: `cyl2860-adv8-swing6-throttle-gate-wot4-tel4`
+— the image in the ECU with the fuel factor a map for each cylinder,
+two steps more on cylinders 1 and 3 at the idle (130 / 136 / 134 / 128
+on 1 / 3 / 4 / 2); SHA-256 `8f975bc14054b18e9020b6d57188d6b90eb2da4441faeca32acf78fbc37d4f33`.
+1. **Before, cold** (the protocol, below): Adapt1 and Adapt2 off the
+   MFD's page 6, said by him; the converter out; the fault memory by
+   VCDS.
+2. **Build, check and write** (aqyecu at `main`; the black cable, the
+   ignition on, the engine off):
+   ```
+   python ecu/m59img.py shaped original.bin cyl2860.bin --recipe cyl2860-adv8-swing6-throttle-gate-wot4-tel4
+   python ecu/m59img.py verify original.bin cyl2860.bin --recipe cyl2860-adv8-swing6-throttle-gate-wot4-tel4
+   python ecu/flash_m59.py write cyl2860.bin --orig original.bin --out DIR --recipe cyl2860-adv8-swing6-throttle-gate-wot4-tel4 --slow
+   ```
+3. **Straight after the write**: the engine starts and holds its idle,
+   the lamp out. **If it will not start, or runs rough, the image in
+   the ECU now goes back** by the same cable
+   (`fuel34b-adv8-swing6-throttle-gate-wot4-tel4.bin`, `12c9196b…f1a5`;
+   *Between the sessions*, below) and nothing else is tried that day.
+4. **The drive by the protocol, read on the idle**: the capture from
+   before the ignition, VCDS **014 003** throughout, a drive of at
+   least 20 minutes to oil 90 °C, **a warm stop of at least 25
+   minutes** (the A/C off, the parking brake on, nothing touched),
+   055 for 20 s at its end, the fault memory at the end. No pulls are
+   asked.
+5. **After it**: `tools/aftercapture.py NN` with this change's
+   `--expect` (Part 2, *After a change*), and `python ecu/cylfuel.py
+   stops CAPTURE --recipe cyl2860-adv8-swing6-throttle-gate-wot4-tel4
+   --write`.
+
 ## Next — 020 with the pulls at about 20 °C
 
 `wot4`'s maps stay in the ECU, with the two frames' code.
@@ -383,6 +416,45 @@ H1 — Stage 2 is what cleans a stem and feels its guide. **With 1 and 2 soaked 
 well** the list-A form of H13 adds `common-@H13` (`open.md` A2). 032,
 055 and the full-throttle air are watched, predicted by nothing.
 
+## `cyl2860` — why, and how it is read
+
+*Taken into the plan by the owner 20/12/2026, the evening it was built*
+(`ecu/README.md`, *A factor for each cylinder*; `ecu/cylfuel.py`).
+
+- **What it changes**: the fuel factor's one map and mask give way to
+  a map for each cylinder, looked up by the ECU's own routine from 27
+  bytes of new code; a byte is the factor itself, half the old step.
+  The idle's bytes go from `fuel34b`'s 128 / 134 / 134 / 128 to 130 /
+  136 / 134 / 128 on 1 / 3 / 4 / 2: after the lambda loop 1 −1.5 %, 3
+  +3.0, 4 +1.5, 2 −3.0 (−2.3, +2.3, +2.3, −2.3 now), the pairs 1/4 and
+  2/3 still fed alike. **The rows from 1,480 rpm are `fuel34b`'s**, so
+  full throttle keeps the fuel `wot4`'s spark was set on (a byte apart
+  at most between two cells, where the old path made the result even).
+- **Why 1 and 3**: on `fuel34b` they are the low two and the ones with
+  the weak strokes, and the ones the ECU counts misfires on (`91`: 4 /
+  4 / 1 / 0 on 1 / 3 / 4 / 2; `94`: 13 / 11 / 1 / 1). The mask could not
+  feed them without starving 4.
+- **What could go wrong, and how it shows**: it is the first change of
+  the code in the fuel path, checked at the desk on the ECU's own
+  lookup at every engine speed and load and never run on the
+  processor. A fault in it shows at the first start and idle (step 3).
+  **A patch that fed nothing would read as the four fed alike**:
+  cylinder 3 near −8 % of a stroke's work and 2 near +6 % (the
+  original's signature, `55`–`66`), far outside the prediction below.
+- **Why the idle alone**: it moves the fuel at 800 and 1,000 rpm; the
+  pulls run on the rows it leaves as they are (*Why the protocol goes
+  by what the change can move*, below).
+- **The prediction** (`cylfuel.py predict`, from the six warm stops on
+  `fuel34b`'s bytes, moved by the fit's slopes on 31 stops): the levels
+  1 −1.1 → +1.0, 3 −2.2 → −0.5, 4 +2.2 → +0.2, 2 +1.1 → −0.6 %; weak
+  strokes a thousand 1 4.5 → 3.5, 3 5.2 → 4.0, 4 1.2 → 1.7, 2 0.9 →
+  1.2, over the four about 12 % fewer. **Every one of these moves is
+  inside what one stop stands off the fit** (± 2.6–3.7 points of
+  level, the weak strokes ×÷ 1.5–2.2): one drive can only fail to
+  contradict it. The engine speed, the fuel an hour, the air and the
+  spark at the idle do not move — the lambda loop takes out the four's
+  mean, 0.8 % higher on those two rows, and 032's idle cell learns it.
+
 ## After a change — why, and how it is read
 
 **Every change on the car is read by every reading the tools make, not by
@@ -484,6 +556,12 @@ ranking is.
   d2= d1= air= advance= --before 87-88,91,94 --record tel4` — `advance=`
   against the captures before `94`, whose 17 s read above the range;
   from the frame now, through the whole stop.
+- **`cyl2860`, the map for each cylinder** (the warm stop):
+  `--expect d1+ d3+ d4- d2- weak3- weak14- weak23- rpm= fuel_lh= air=
+  advance= --before 86-88,91,94 --record cyl2860` (*`cyl2860` — why*,
+  above): every `+` and `-` there smaller than a drive's spread, so a
+  verdict of *within the noise* is what it predicts on one drive; read
+  again with the display's days and a second warm stop.
 - **Step 3, repair A — the soak of 3's and 4's chambers and inlet
   ports, and the EPR flush** (a repair: the pulls and the warm stop
   both): `--expect floor_d3+@H13 swells_h-@H1

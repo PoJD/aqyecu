@@ -308,37 +308,6 @@ estimate**, read off its odds (*The review of 10/12*).
 
 ## C. The engine ECU — its code and its images
 
-### C2. A factor for each cylinder
-
-*Built at the desk 20/12/2026 at the owner's word; not written to the
-car* (`ecu/README.md`, *A factor for each cylinder*; `ecu/cylfuel.py`).
-The factory's mask and one map give every cylinder they feed one value;
-27 bytes in the branch of that lookup now call the ECU's own map lookup
-once for each cylinder, each on a map of its own, and a byte of a map is
-the factor itself — half the old path's step. **What is left is the
-owner's**: naming an image and writing it.
-
-- **The image proposed**: `cyl2860-adv8-swing6-throttle-gate-wot4-tel4`
-  (stored in `ecu/cyl_recipes.json`) — the image in the car with two
-  steps more on cylinders 1 and 3 at the idle, 130 / 136 / 134 / 128 on
-  1 / 3 / 4 / 2; the rows from 1,480 rpm as they are. On the 31 warm
-  stops so far (`cylfuel.py model`, `predict`) it is expected to leave
-  no cylinder over 1 % from the mean (2.2 % now) and about 12 % fewer
-  weak strokes — **both inside what two drives on one image differ by**
-  (*measured*, the fit; *reasoned*, the reading ahead). One drive will
-  not show it.
-- **What it costs**: a write (the code of the fuel path changed for the
-  first time — checked at the desk on the ECU's own lookup routine at
-  every engine speed and load, never run in the car) and a warm stop of
-  twenty minutes and more for `tools/cylscan.py`; the image in the car
-  goes back by the same cable.
-- **What it would settle**: whether the four can be held within a point
-  or two of each other with 1 and 3 fed for their weak strokes — the
-  one thing the mask could not try. It mends nothing in cylinder 3
-  (`open.md` S1); any further set of bytes is one command
-  (`cylfuel.py recipe`), and each stop measured afterwards
-  (`cylfuel.py stops`) sharpens the fit.
-
 ### C3. S12 traced in the code
 
 *New 18/12.* The hesitation after an upshift with the pedal floored again
@@ -719,7 +688,8 @@ the aim first of all that no cylinder misfires.
   of 2 and 3 sit in the lambda loop's lean half, 2.5–3.8 to one.
 - **The factor moves fuel between cylinders, it adds none at the idle**
   (*reasoned* from 032): the loop takes the image's mean back. One value
-  and a mask cannot feed all four — C2.
+  and a mask cannot feed all four — a map for each cylinder, taken into
+  the plan 20/12 (`engine-health/plan.md`, *`cyl2860`*).
 - **The cause is where it was**: the images treat the margin; what holds 3
   under the others is read only with the intake off (*B*) — or by A1 and
   A2.

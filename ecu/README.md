@@ -1199,7 +1199,7 @@ spark map at that load is later.**
   neutral `0x80` a step at a time at `0x0F204`–`0x0F25F`: the
   driveline's shuffle damped, *reasoned*).
 
-### A factor for each cylinder — `cylfuel.py`: built 20/12/2026 at the desk; not written to the car
+### A factor for each cylinder — `cylfuel.py`: built 20/12/2026 at the desk; taken into the plan the same evening
 
 **Asked by the owner** (20/12/2026): the factory's mask and its one map
 dropped for a correction of each cylinder's own, with what the values
@@ -1410,7 +1410,8 @@ length up to twenty minutes):
 
 **The values proposed — `cyl2860-adv8-swing6-throttle-gate-wot4-tel4`**
 (stored 20/12/2026, SHA-256 `8f975bc1…4f33` on the real original;
-**a proposal, not in the plan, not written**): the image in the car
+**taken into the plan by the owner the same evening** —
+`docs/engine-health/plan.md`, *`cyl2860`*): the image in the car
 with **two steps more on cylinders 1 and 3** at the idle — 130 / 136 /
 134 / 128 on 1 / 3 / 4 / 2 for `fuel34b`'s 128 / 134 / 134 / 128 (the
 name's digits: the steps over 128 in the firing order); the rows from
@@ -1449,8 +1450,8 @@ name's digits: the steps over 128 in the firing order); the rows from
   lambda loop closed (it takes it out, and 032's idle cell learns it),
   that much fuel where the loop is open and the rows are read.
 
-**What would show it working, after a write** — the owner's step, not
-taken: the engine starts and idles; `tools/cylscan.py` on a warm stop
+**What would show it working, after the write** (the plan's step and
+its prediction, `plan.md` *`cyl2860`*): the engine starts and idles; `tools/cylscan.py` on a warm stop
 of twenty minutes and more reads the four within a few points of the
 row above (**a patch that fed nothing would read as the four fed
 alike: cylinder 3 near −8 %, 2 near +6 %**, the original's signature);

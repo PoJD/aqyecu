@@ -86,9 +86,8 @@ ecu/              the engine ECU (M5.9.2): Stage Z's image tools; no image
                   CAPTURE --recipe NAME --write` for each new capture's,
                   and `recipe NEW ORIG --from BASE --idle C=BYTE ...
                   --why ".." --write` into `ecu/cyl_recipes.json`;
-                  **built at the desk, not written to the car until he
-                  names an image**; `ecu/README.md`, *A factor for each
-                  cylinder*
+                  its first image, `cyl2860-…`, taken into the plan
+                  20/12; `ecu/README.md`, *A factor for each cylinder*
 tools/            Python, standard library unless noted below
 test/fixtures/    recordings from the car; README.md documents every one
 docs/engine-health/  the car's own engine
