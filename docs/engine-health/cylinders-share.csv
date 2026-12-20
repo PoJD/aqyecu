@@ -62,4 +62,5 @@ cap,kind,n_warm,n_floor,n_swell,a1,a3,a3_floor,a3_swell,a4,a2,b1,b3,b4,b2,event_
 91,capture,19,19,0,-2.90,-4.30,-4.30,,-0.95,2.87,2.88,2.91,2.31,1.97,,
 94,capture,42,42,0,-0.32,-0.98,-0.98,,2.51,-1.11,2.71,2.47,1.84,1.89,"...-wot4-tel3: wot4's row at 5,000 rpm, the second frame","...-wot4-tel3: řádek 5 000 ot/min (wot4), druhý rámec"
 96,capture,0,0,0,,,,,,,,,,,...-wot4-tel4: the second frame's spark as VCDS shows it,...-wot4-tel4: předstih druhého rámce jako ve VCDS
+97,capture,59,59,0,3.33,1.36,1.36,,-0.03,-3.25,2.49,2.74,2.51,2.19,cyl2860: the fuel factor a map for each cylinder,cyl2860: faktor paliva mapou pro každý válec
 45,gas,5,0,0,1.31,-17.30,,,-2.80,1.62,1.21,1.98,1.45,0.55,,

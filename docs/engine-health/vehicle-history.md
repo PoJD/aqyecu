@@ -99,6 +99,7 @@ symptom in `docs/` is dated after it, with a working lamp.
 | At 19 Dec 2026, night | **158,029 km** at the end of `…-wot3-tel2`'s first session and **158,065 km** at the end of the drive after it (the bus, 0x520, captures `90`, `91`); 3 km since `89` |
 | At 19 Dec 2026, evening | **158,084 km** at the write of `…-wot4-tel3` and **158,119 km** at the end of the drive after it (the bus, 0x520, captures `92`, `94`); 19 km since `91`, on the MFD |
 | At 19 Dec 2026, night | **158,124 km** in the garage at the write of `…-wot4-tel4`, not driven (the bus, 0x520, capture `96`); 5 km since `94` |
+| At 20 Dec 2026, early morning | **158,136 → 158,156 km**, `cyl2860`'s first captured drive, its pulls and the 29½-minute warm stop (the bus, 0x520, capture `97`); 12 km since `96` |
 | **Covered in ownership** | **29,800 km over 9.1 years** (to 12 Nov 2026), about 3,300 km a year *(derived)* |
 
 Odometer at the start of each year, from the owner's expense sheet

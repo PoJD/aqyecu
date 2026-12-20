@@ -30,9 +30,15 @@ full text before 18/12: [lambda-adaptation.md at b511687](https://github.com/PoJ
 
 **Reset again on 20/12, 04:14** (the write of `cyl2860`, the fuel factor
 a map for each cylinder; no reading straight before it, the last −4.69 /
-+3.91 at 02:08, below). The four's mean factor is 0.8 % higher on the
-idle's two rows, which the idle cell is expected to learn; nothing read
-since.
++3.91 at 02:08, below), and **learnt on its first drive as after every
+write since `90`** (`97`, the frame): the part-load cell 0 → +5.47 % in
+15 s at 387–402 s, +3.9 to +6.25 through the pulls; the idle cell 0 →
+−1.56 % in the drive's stops, then **−1.56 → −6.25 % in the stop's
+first minute** (1,530–1,596 s), −5.47 to −6.25 through it; **−4.69 /
++6.25 % at the end**. The four's mean factor is 0.8 % higher on the
+idle's two rows; *reasoned*: the idle cell would take back about as
+much, and it stands within the −3.9 to −6.25 of the writes since `90`
+— one reading cannot show a 0.8 % step.
 
 **Reset once more on 19/12 late night** (the write of `…-wot4-tel4`,
 one byte of the second frame, `96`): 0.0 / 0.0 and still so after the
@@ -365,7 +371,8 @@ date; the files `test/fixtures/vcds/vcds-*-032*.csv`):
 | 19/12 evening | **−6.25 / +7.81** (the display's page 6, before the write, *the owner*) → reset (the write of `fuel34b-adv8-swing6-throttle-gate-wot4-tel3.bin`, about 20:29) **0.0 / 0.0** (`92`, the frame; the clearing over CAN at 20:58 found them so, `93`) **→ 0.0 / +2.3** (the first idle and the moving off, `94` to 483 s) **→ +4.7 and back to +1.6** (717–802 s, 2,000–3,000 rpm and the motorway) **→ +4.7** (by 1,594 s, after the pulls) **→ −0.8 → −5.5 → −3.9 / +4.7** (the idle cell over the 21-minute standing: −0.8 at 1,793 s, −5.5 by 2,268 s, back to −3.9 by 3,021 s; the end, the frame) | **`…-wot4-tel3`, the write** (`92`–`94`): `wot4`'s row at 5,000 rpm, the second frame 0x6B1, the clearing over CAN — no idle or part-load cell of a map touched; **the fault made on purpose** (injector 4 off 38 s) and **its clearing over CAN**, which resets 032 as VCDS's does, both before the drive. Fifteen pulls and a warm standing of 21 minutes at oil 98 °C. 055.3, the learnt idle air, −0.28 g/s through the standing, 055.2 −0.81 to −1.23 g/s (VCDS). **The same path as after `…-tel2`'s write** (`90`, `91`): the idle cell to −4 to −5.5 % within minutes of a warm standing, the part-load cell to about +5 and down at high load |
 | 19/12 night, late | *no reading before the write* (the MFD out, left out at the owner's word; `94` had ended at −3.9 / +4.7) → reset (the write of `fuel34b-adv8-swing6-throttle-gate-wot4-tel4.bin`, 23:30–23:46) **0.0 / 0.0** at the capture's first frame (`96`) **→ 0.0 / 0.0** at its end (the idle cell touched −0.78 once) | **`…-wot4-tel4`, the write** (`96`): one byte of the second frame, no map touched; the start and five minutes of idling, not warm (oil 56 → 70 °C, coolant to 92 °C), no drive — too short a standing for the idle cell to learn |
 | 20/12 night | *not known before the clearing* → reset (the fault memory cleared by the converter's pedal gesture, after a fault made on purpose: injector 4's connector off briefly) **→ −4.69 / +3.91** (02:08:27, the display at the end of the drive after it, the engine running) | **The clearing**, which resets 032 as VCDS's does; no capture. **Then the first drive on the converter's 4.0** with a warm idle on `…-wot4-tel4`: about 20 minutes, a stop of about three at the end (*the owner*), DrvIdleMin 5, oil 97 °C (`display.csv`). Read off a photograph, to the display's 0.78 % step. The idle cell within its range; the part-load cell the lowest end-of-drive figure since `85`'s +3.9 |
-| 20/12, 04:14 | *no reading before the write* (left out at the owner's word; the display had −4.69 / +3.91 at 02:08) → reset (the write of `cyl2860-adv8-swing6-throttle-gate-wot4-tel4`, 03:57–04:14) | **`cyl2860`, the write**: a map of the fuel factor for each cylinder, 1 and 3 two steps more at the idle; the mean of the four +0.8 % on those rows. No reading after it |
+| 20/12, 04:14 | *no reading before the write* (left out at the owner's word; the display had −4.69 / +3.91 at 02:08) → reset (the write of `cyl2860-adv8-swing6-throttle-gate-wot4-tel4`, 03:57–04:14) | **`cyl2860`, the write**: a map of the fuel factor for each cylinder, 1 and 3 two steps more at the idle; the mean of the four +0.8 % on those rows |
+| 20/12, 04:34–05:29 | **0.0 / 0.0** (the frame at the start of `97`) **→ 0.0 / +5.47** (387–402 s, driving) **→ −1.56 / +5.47** (660 s) **→ −6.25 / +6.25** (1,596 s, the stop's first minute) **→ −4.69 / +6.25** (the frame at the end, 05:29, the engine idling) | **`cyl2860`'s first drive** (`97`, the capture alone): sixteen pulls, a warm stop of 29½ minutes, oil 98 °C. The idle cell within its range and with the writes since `90`; the part-load cell as after them |
 
 ## What the data say
 

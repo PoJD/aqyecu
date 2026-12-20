@@ -667,7 +667,8 @@ the aim first of all that no cylinder misfires.
 - **The factor moves fuel between cylinders, it adds none at the idle**
   (*reasoned* from 032): the loop takes the image's mean back. One value
   and a mask cannot feed all four — a map for each cylinder, taken into
-  the plan and written 20/12 (`engine-health/plan.md`, *`cyl2860`*).
+  the plan, written and driven 20/12 (`engine-health/open.md` S1,
+  *`cyl2860` read*).
 - **The cause is where it was**: the images treat the margin; what holds 3
   under the others is read only with the intake off (*B*) — or by A1 and
   A2.

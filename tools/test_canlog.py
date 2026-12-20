@@ -257,7 +257,7 @@ class TestFixtureContent(unittest.TestCase):
                 "90_wot3tel2_z1.txt", "91_wot3tel2b_z1.txt",
                 "92_wot4tel3cut_z1.txt", "93_wot4tel3clear_z1.txt",
                 "94_wot4tel3_z1.txt", "95_e10pedal_z1.txt",
-                "96_wot4tel4_z1.txt"}
+                "96_wot4tel4_z1.txt", "97_cyl2860_z1.txt"}
     ACCEPTED_IDS = {0x1A0, 0x280, 0x288, 0x320, 0x420, 0x480}
     #: From 10/11/2026 the filter keeps 0x520 as well, for the odometer
     #: (the maintainer's request; canfuel's docs/firmware/can-decoding.md, *The bus

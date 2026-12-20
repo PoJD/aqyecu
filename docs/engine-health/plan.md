@@ -29,34 +29,18 @@ purpose and its reading: this file at [`plan.md` at 2518fc7](https://github.com/
 `…-wot4-tel4` (one byte of the second frame, the spark VCDS shows at a
 standing idle; `96`, 003.4 agreeing as predicted), its reasons and
 predictions: this file at [`ae227e4`](https://github.com/PoJD/aqyecu/blob/ae227e4/docs/engine-health/plan.md),
-*`tel4` — why*.
+*`tel4` — why*. **`cyl2860`** (the fuel factor a map for each cylinder,
+written and driven 20/12; `97`, every level the way predicted, none
+past a drive's noise — `idle-log.md`, `open.md` S1, *`cyl2860` read*),
+its reasons and prediction: this file at
+[`b5fae0d`](https://github.com/PoJD/aqyecu/blob/b5fae0d/docs/engine-health/plan.md),
+*`cyl2860` — why*.
 
 ---
 
 # Part 1 — what to do
 
-## Now — `cyl2860`: written, the drive read on the idle, without VCDS
-
-**Written 20/12/2026, 03:57–04:14** (`cyl2860-adv8-swing6-throttle-gate-wot4-tel4`,
-SHA-256 `8f975bc14054b18e9020b6d57188d6b90eb2da4441faeca32acf78fbc37d4f33`,
-the checksum matched). **Driven the same
-night**, the capture alone, no VCDS log: `test/fixtures/97_cyl2860_z1.txt`,
-from about 04:34:07 to 05:29:28 — the start at 04:35:08, the drive to
-04:59:43, then a warm stop of 29 minutes. Not read. **If the engine
-runs rough on it, the image before goes back** by the black cable
-(`fuel34b-adv8-swing6-throttle-gate-wot4-tel4.bin`, `12c9196b…f1a5`).
-
-**Then, a cloud session**:
-1. `tools/aftercapture.py 97 --date 2026-12-20` with this change's
-   `--expect` (Part 2, *After a change*), and `python ecu/cylfuel.py
-   stops CAPTURE --recipe cyl2860-adv8-swing6-throttle-gate-wot4-tel4
-   --write`.
-2. The private artifacts brought to the image in the ECU (the ECU
-   document, the presentation).
-3. **The captures looked through for the charger's damage**: malformed
-   lines, frames written twice, identifiers that are not on this bus —
-   the whole captures in the release, not the fixtures, which are
-   filtered. `96`'s whole capture has none of either of the first two.
+## Now — the USBtin's ground, before the next capture on the charger
 
 **At the car, before the next capture with the laptop on its charger**:
 the USBtin's GND wired to the car's ground (the pin found with a
@@ -75,7 +59,7 @@ the ground was it. Damaged still: the laptop on its battery, as `97`.
 
 ## Between the sessions — the image in the ECU
 
-`cyl2860-adv8-swing6-throttle-gate-wot4-tel4` (written 20/12, 04:14,
+`cyl2860-adv8-swing6-throttle-gate-wot4-tel4` (written 20/12, 04:14, its first drive `97`,
 SHA-256 `8f975bc1…4f33`: the image before it, `fuel34b-…-wot4-tel4`,
 with the fuel factor a map for each cylinder — `wot4`'s maps, the
 ECU's own frames 0x6B0 and 0x6B1 and the clearing of the fault memory
@@ -416,57 +400,6 @@ H1 — Stage 2 is what cleans a stem and feels its guide. **With 1 and 2 soaked 
 well** the list-A form of H13 adds `common-@H13` (`open.md` A2). 032,
 055 and the full-throttle air are watched, predicted by nothing.
 
-## `cyl2860` — why, and how it is read
-
-*Taken into the plan by the owner 20/12/2026, the evening it was built*
-(`ecu/README.md`, *A factor for each cylinder*; `ecu/cylfuel.py`).
-
-- **What it changes**: the fuel factor's one map and mask give way to
-  a map for each cylinder, looked up by the ECU's own routine from 27
-  bytes of new code; a byte is the factor itself, half the old step.
-  The idle's bytes go from `fuel34b`'s 128 / 134 / 134 / 128 to 130 /
-  136 / 134 / 128 on 1 / 3 / 4 / 2: after the lambda loop 1 −1.5 %, 3
-  +3.0, 4 +1.5, 2 −3.0 (−2.3, +2.3, +2.3, −2.3 now), the pairs 1/4 and
-  2/3 still fed alike. **The rows from 1,480 rpm are `fuel34b`'s**, so
-  full throttle keeps the fuel `wot4`'s spark was set on (a byte apart
-  at most between two cells, where the old path made the result even).
-- **Why 1 and 3**: on `fuel34b` they are the low two and the ones with
-  the weak strokes, and the ones the ECU counts misfires on (`91`: 4 /
-  4 / 1 / 0 on 1 / 3 / 4 / 2; `94`: 13 / 11 / 1 / 1). The mask could not
-  feed them without starving 4.
-- **What could go wrong, and how it shows**: it is the first change of
-  the code in the fuel path, checked at the desk on the ECU's own
-  lookup at every engine speed and load and never run on the
-  processor. A fault in it shows at the first start and idle (step 3).
-  **A patch that fed nothing would read as the four fed alike**:
-  cylinder 3 near −8 % of a stroke's work and 2 near +6 % (the
-  original's signature, `55`–`66`), far outside the prediction below.
-- **Why the idle alone**: it moves the fuel at 800 and 1,000 rpm; the
-  pulls run on the rows it leaves as they are (*Why the protocol goes
-  by what the change can move*, below).
-- **The prediction** (`cylfuel.py predict`, from the six warm stops on
-  `fuel34b`'s bytes, moved by the fit's slopes on 31 stops): the levels
-  1 −1.1 → +1.0, 3 −2.2 → −0.5, 4 +2.2 → +0.2, 2 +1.1 → −0.6 %; weak
-  strokes a thousand 1 4.5 → 3.5, 3 5.2 → 4.0, 4 1.2 → 1.7, 2 0.9 →
-  1.2, over the four about 12 % fewer. **Every one of these moves is
-  inside what one stop stands off the fit** (± 2.6–3.7 points of
-  level, the weak strokes ×÷ 1.5–2.2): one drive can only fail to
-  contradict it. The engine speed, the fuel an hour, the air and the
-  spark at the idle do not move — the lambda loop takes out the four's
-  mean, 0.8 % higher on those two rows, and 032's idle cell learns it.
-
-- **Written 20/12, 03:57–04:14**, with no reading before it: neither 032
-  nor the fault memory (*the owner*'s word). 032 last stood at −4.69 /
-  +3.91 on the display at 02:08; a fault filed after that and before the
-  write is not known.
-- **Its drive has no VCDS log** (*the owner*, 20/12, asked why VCDS is
-  still run when everything is on the bus): 003's and 055's cells are in
-  0x6B1, the fault memory on its fault page. `air=` and `advance=` are
-  the second frame's (`changecheck.py`'s `second_part`, next section),
-  and `check` says beside each that its series before was VCDS's;
-  `misf014` has no figure for this drive, `misf_ecu` stands alone. It
-  is dated by `--date`: no VCDS log's header gives the day.
-
 ## The charger and the USBtin — why
 
 *Measured* on 20/12, `97`'s session: with the laptop on its charger —
@@ -483,6 +416,24 @@ straight to the bus, has no ground connected.
 through the adapter and the CAN pair; a damaged frame would seldom pass
 the bus's own checksum, so the damage is made in the adapter, behind
 it. Why on this night and not before is not known.
+
+**Every whole capture in the release looked through** (20/12, the
+cloud session; a scratch scan, not kept, of each `.gz` streamed: lines
+that are not a well-formed `t` frame with its length, `r`/`R`/`T`
+lines, a line the same as the one before it, identifiers outside this
+bus's eighteen): **none of the 71 before 20/12 holds the charger's
+damage**. 58 have nothing; 13 a burst or two, of 4 to 100 lines inside
+a few seconds, **at a key-off or a key-on and nowhere else** (0x050
+repeated in the same millisecond as the bus goes quiet — a frame no
+unit acknowledges is sent again — 0x000, 0x058, 0x078, 0x07F beside it
+with 0x050's bytes; 0x767, 0x1FF, 0x1C7 at a wake), and at most two
+`r`/`T` lines, at a capture's very end: the bus's own edges, which the
+fixtures' filter drops or which carry no running engine.
+**20/12's four**: the trials 1, 2 and 3 with 45, 19, 8 malformed lines,
+90, 72, 45 `r`/`T`, 587, 431, 282 twice and 30–40 identifiers that
+cannot be; capture 4 the same until line 61,236 (14, 50, 280) and
+**clean after it** — the fixture `97` has one 0x1A0 frame twice at
+its line 395 and nothing else.
 
 ## The tools off VCDS's logs — why, and what is left
 
@@ -623,18 +574,17 @@ ranking is.
   `…-wot4-tel3`'s at
   [`2518fc7`](https://github.com/PoJD/aqyecu/blob/2518fc7/docs/engine-health/plan.md),
   `…-wot4-tel4`'s at
-  [`ae227e4`](https://github.com/PoJD/aqyecu/blob/ae227e4/docs/engine-health/plan.md).
-  **The first warm standing idle captured on `…-wot4-tel4`** is read as
-  a drive after a change that moves nothing: `--expect rpm= fuel_lh=
-  d2= d1= air= advance= --before 87-88,91,94 --record tel4` — `advance=`
-  against the captures before `94`, whose 17 s read above the range;
-  from the frame now, through the whole stop.
-- **`cyl2860`, the map for each cylinder** (the warm stop):
-  `--expect d1+ d3+ d4- d2- weak3- weak14- weak23- rpm= fuel_lh= air=
-  advance= --before 86-88,91,94 --record cyl2860` (*`cyl2860` — why*,
-  above): every `+` and `-` there smaller than a drive's spread, so a
-  verdict of *within the noise* is what it predicts on one drive; read
-  again with the display's days and a second warm stop.
+  [`ae227e4`](https://github.com/PoJD/aqyecu/blob/ae227e4/docs/engine-health/plan.md);
+  **`cyl2860`** (`97`, 20/12: its `--expect d1+ d3+ d4- d2- weak3-
+  weak14- weak23- rpm= fuel_lh= air= advance=` — the four levels the
+  way predicted, none past a drive's spread, the weak strokes not
+  shown, the idle's four `=` as predicted; *within the noise* was what
+  it predicted of one drive) at
+  [`b5fae0d`](https://github.com/PoJD/aqyecu/blob/b5fae0d/docs/engine-health/plan.md).
+  **`tel4`'s warm standing idle** was not read on its own: its first,
+  `97`, came on `cyl2860`, whose `advance=` stood for it — 9.6° from
+  the frame through the whole stop, inside the range and beside the
+  captures before (9.8°), so `94`'s 10.7° over 17 s was not repeated.
 - **Step 3, repair A — the soak of 3's and 4's chambers and inlet
   ports, and the EPR flush** (a repair: the pulls and the warm stop
   both): `--expect floor_d3+@H13 swells_h-@H1

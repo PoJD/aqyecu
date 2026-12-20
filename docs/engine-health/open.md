@@ -50,7 +50,7 @@ of 16/12, canfuel's [`ca2afc4:docs/engine-health/open.md`](https://github.com/Po
 of 2–8/12, canfuel's [`d8cbf35:docs/engine-health/open.md`](https://github.com/PoJD/canfuel/blob/d8cbf35/docs/engine-health/open.md).*
 
 **The image in the ECU: `cyl2860-adv8-swing6-throttle-gate-wot4-tel4`**
-(written 20/12, 04:14, `8f975bc1…4f33`; its drive not read): the image
+(written 20/12, 04:14, `8f975bc1…4f33`; its first drive read, `97`): the image
 before it with **the fuel factor a map for each cylinder**, 130 / 136 /
 134 / 128 on 1 / 3 / 4 / 2 at the idle, the rest as it was. **The image
 before it, `fuel34b-adv8-swing6-throttle-gate-wot4-tel4.bin`**
@@ -109,11 +109,29 @@ code's order the same night**: the top's knock is cylinder 3's, the
 idle's weak cylinder; September's retard cylinder 2's, the strongest;
 H5 is cylinder 2's window on G61; **the ranking's order unchanged**.
 
-**Last done — `cyl2860` written** (20/12, 03:57–04:14, *the owner*;
-`idle-log.md`), the checksum matched; nothing read on it. **The ranking
-unchanged.**
+**Last done — `cyl2860` written and driven** (20/12, 03:57–04:14,
+the drive 04:35–05:29, *the owner*; `97`, the capture alone, no VCDS;
+`idle-log.md`). **Every level moved the way predicted, none past one
+drive's noise** (`changecheck.py check 97`): the 29½-minute warm stop
+by the mark — held to the ECU's counter in every frame — **1 +3.0, 3
++0.8, 4 −0.1, 2 −3.7 %** (predicted +1.0 / −0.5 / +0.2 / −0.6; the
+captures before 1 −1.3, 3 −2.1, 4 +1.4, 2 +2.0), so 1 and 2 moved
+about twice as far as the fit said; weak strokes a thousand 1 3.1, 3
+4.8, 4 2.9, 2 1.6, all four 3.1 against 3.3 (about 12 % fewer
+predicted: not shown); the engine speed, the fuel an hour, the air and
+the spark at the idle as predicted, the last two the second frame's
+for the first time. The grade 39, the calmest minute 29, no dip;
+**the ECU's misfires over the stop 1 0, 2 5, 3 10, 4 7** (0.75 a
+minute, 45 % on 3; S3). **Over the stop 2 sank** from level to −9.4 %
+by the mark and the ECU's roughness of 2 rose from +0.1 to +0.9, the
+largest of the four from its 28th minute, while 1 rose to +6.2 % — on
+`94` 2 led the deficit over the last ten minutes too (S1, *`cyl2860`
+read*); watched, nothing concluded on one stop. The lamp only at the
+bulb check, the fault page empty throughout; sixteen pulls, the meter
+high, **no knock** (none held in 5th; S4); 032 from 0 / 0 (the write's
+reset) to −4.69 / +6.25. **The ranking unchanged.**
 
-**The reading before it — `…-wot4-tel4` written and read** (`96`, 19/12 late
+**Before that — `…-wot4-tel4` written and read** (`96`, 19/12 late
 night, *the owner*; `idle-log.md`): `…-wot4-tel3` but for one byte of
 the second frame — the spark of 0x6B1 filled as VCDS's own handler
 fills 003.4. **At a standing idle the ECU fires the spark at a time,
@@ -135,7 +153,7 @@ connector off briefly) showed on the display and **the converter's
 pedal gesture cleared it** — the clearing at the code's new place, and
 032 reset with it (`idle-log.md`, 20/12). **The ranking unchanged.**
 
-**Before that — `…-wot4-tel3` written and read** (`92`–`94`, 19/12
+**And before — `…-wot4-tel3` written and read** (`92`–`94`, 19/12
 evening; `idle-log.md`): **the knock held in 5th as predicted** —
 4,800–5,300 rpm 65.8 s, one knock, **0.15 a 10 s** (`91` 1.03, the
 prediction 0.3–0.6), three knocks over the drive by the frame, every
@@ -482,7 +500,7 @@ the load, 16/12)**; H4's form, the coil 2 and 3 share, set aside 17/12
 one list read cylinder by cylinder since 15/12; H4 to second as the
 injector's drive at 3 and then H1 above it, *the owner's decisions*,
 14–15/12; H23 reworded 16/12, *the owner*; re-read after every drive
-since and **unchanged through `87`**): the symptom is **each cylinder's
+since and **unchanged through `97`**): the symptom is **each cylinder's
 margin of stable combustion at the factory's idle** — 1 H13 deposits,
 each cylinder in its own measure; 2 H1 a valve of 3 that does not seat
 cleanly (a seat that dilutes; a stem dragging in its guide; last a
@@ -494,11 +512,13 @@ the converter, H18 the stem seals, H22 the ECU's supply below the
 injectors', H23 the ECU's throttle model against the new throttle body.
 
 **Next** (`plan.md` Part 1; *the owner*: only confirmed steps, 12/12):
-**`cyl2860`'s drive read on the idle**, the capture alone with no VCDS
-log (*the owner*, 20/12: a captured drive needs none — the tools read
-0x6B1 in VCDS's place since 20/12, `plan.md`, *The tools off VCDS's
-logs*), in a cloud session; then **020 with the pulls once more on the
-first captured drive at about 20 °C outside or over** — no step is
+**the USBtin's ground wired** before the next capture with the laptop
+on its charger (`plan.md`, *The charger and the USBtin*: the charger
+damaged `97`'s first 70 s and the three trials before it, no capture
+before 20/12 but at the second of a key-off or key-on); **020 with the
+pulls once more on the first captured drive at about 20 °C outside or
+over**, the capture alone with no VCDS log (*the owner*, 20/12: a
+captured drive needs none) — no step is
 added before two such drives: **if it shows more knock, a new image
 then** (*the owner*, 18/12 night). Between sessions the MFD back in — the converter's 4.0 since 19/12 night,
 its TRI with it since 20/12 (put up by mfd15's `tools/odss.py`) —
@@ -1178,6 +1198,31 @@ stroke's work against the four's mean, warm:
   1 level. One cold idle each, both right after a write and before 032
   learnt; read on its own, nothing predicted of it (the change touched
   no cell of the idle's).
+- **`cyl2860` read** (`97`, 20/12 early morning; the fuel factor a map
+  for each cylinder, 130 / 136 / 134 / 128 on 1 / 3 / 4 / 2 at the
+  idle; the capture alone). **The warm standing, 1,537–3,321 s** (29½
+  minutes after sixteen pulls, oil 98 °C; the driver's door 51 s at
+  its 7th minute), **named by the ECU's counter, the mark holding to it
+  in every frame: 1 +3.0, 3 +0.8, 4 −0.1, 2 −3.7 %**; weak a thousand
+  1 3.1, 3 4.8, 4 2.9, 2 1.6; the grade 39, the calmest minute 29, no
+  dip (the fewest of 62), 3 on its floor throughout. **Against the
+  prediction** (`plan.md` Part 2, *`cyl2860`*): every level the way
+  `cylfuel.py predict` said, 1 and 2 about twice as far (+4.3 and
+  −5.7 points on the captures before, where +2.1 and −1.7 were
+  predicted), 3 and 4 about as far; none past a drive's spread; the
+  weak strokes over the four unmoved (3.1 against 3.3). **Minute by
+  minute 2 sank through the stop** — about level for its first five
+  minutes, −3.5 % from the 10th, −8 to −9.4 % over the last five — and
+  1 rose with it, from −1.4 to +6.2 %; **the ECU's roughness agrees**:
+  2's mean from +0.06 to +0.87, 1's from −0.15 to −0.42, 3 and 4 near
+  0. `94`'s 21 minutes (`fuel34b`) had 2 leading the deficit over the
+  last ten too, −1.6 to −4.3 %. *Reasoned*: 2 now gets 3 % less fuel
+  after the loop than the mean, and its fall over the stop is what a
+  cylinder near its lean edge would show as the head heats and the
+  charge thins; one stop does not tell it from the stop's own drift —
+  watched on the next warm stop. The lambda loop's swing the narrowest
+  of 43 (sd 0.86 %; period 1.41 s, the jump and ramp the code's).
+  `cylfuel.py stops` wrote the stop into `cylinder-fuel.csv`.
 - **The four against their fuel** (17/12, for *the owner's* question how
   to level the cylinders; every stop a cut names, `78` turned by 360°;
   `captures.csv`'s levels over the longest warm stop). After the loop a
@@ -1193,6 +1238,7 @@ stroke's work against the four's mean, warm:
   | the same (`82`) | as `79` | +12.3 / +0.2 / +1.2 / −13.7 | +6.8 · −6.8 |
   | the same, the swing and the fit (`85`) | as `79` | +9.0 / +0.5 / +2.2 / −11.7 | +5.6 · −5.6 |
   | **`fuel34b`, 134 on 3, 4, by 202** (`86`, the first stop; *added after the table was read*) | −2.3 / +2.3 / +2.3 / −2.3 | −0.8 / −0.6 / +0.2 / +1.1 | **−0.3 · +0.3** |
+  | **`cyl2860`, 130 / 136 / 134 / 128 by the ECU's counter** (`97`; *added after the table was read*) | −1.5 / +3.0 / +1.5 / −3.0 | +3.0 / +0.8 / −0.1 / −3.7 | +1.5 · −1.5 |
 
   **A pair's level follows the pair's fuel** (*measured*): about 3 to 3.5
   points of level for a per cent of fuel; **fed alike on `78`, the pairs
@@ -1973,6 +2019,13 @@ count are 014's reading**, and a drive that never counts is no zero
     014 logged, band 1 not learnt after the write and no overrun to
     learn it, so the ECU's counts of 0 say nothing (014.4 counting in
     74 % of page 0's frames all the same).
+  - **`cyl2860`** (`97`, 20/12 early morning; band 1 learnt at 512 s
+    by the frame, no VCDS log): **the ECU's own counts over the
+    29½-minute standing 1 0, 2 5, 3 10, 4 7**, 0.75 a minute (`94`
+    1.2), 45 % on 3; over the whole drive 1 3, 2 5, 3 11, 4 11.
+    *Reasoned*: 1, fed 1.5 % more than on `fuel34b`, went from as
+    often as 3 (`91`, `94`) to none; 4 and 2, fed less, gained. One
+    stop. Read on its own, not pooled into the frozen 30 days.
 - **Misfire detection in the code** (17/12; `ecu/README.md`, *Misfire
   detection*). Three things decide whether 014 counts, and none is the
   engine's: **the crank wheel must be learnt** — on the overrun fuel cut
@@ -2565,6 +2618,12 @@ retard — each knock's decay counted several times, *By events* below):
   0.32 would show one knock or none in 66 s about two times in five).
   **The row stays** (Part 2's reading: 0.6 or under); the 20 °C drive
   next.
+  **`cyl2860`'s drive** (`97`, 20/12 early morning, the same night air;
+  sixteen pulls, all high, b7 191): **no knock by the frame or the
+  bus, no stored value put back**; full throttle 2nd 26 s, 3rd 40 s,
+  4th 8 s (all below 4,800 rpm), **none in 5th**, so the row at 5,000
+  rpm was read only in 2nd (5 s) and 3rd (9 s), where it never knocked.
+  The fuel above 1,480 rpm is `fuel34b`'s: nothing predicted there.
 - **The row at 5,000 rpm before the fit** (17/12 night;
   `knockscan.py --cells` log by log, 003.4's median by a scratch
   script, not kept): at 4,800–5,300 rpm and full throttle the six
@@ -2790,6 +2849,11 @@ reopenings, **one slow in 3rd and up from 4,000 rpm** — 5th at 4,656
 rpm, 0.67 s to 95 %, 6 % of the first second missing, b4 − b1 4.0;
 the rest 0.19 s or under; the traction control's request
 in none. No "teď" from him.
+**`cyl2860` read** (`97`, 20/12 early morning; `tipinscan.py`):
+fourteen reopenings, **one slow in 3rd and up from 4,000 rpm** — 3rd
+at 4,416 rpm, 0.56 s to 95 %, 8 % of the first second missing, b4 −
+b1 5.1; four slow in 2nd (2,919–4,903 rpm, 0.57–1.05 s); the traction
+control's request in none. No "teď" from him.
 
 **To catch it**: on a captured drive **"teď" in the chat at once** —
 the capture names the reopening and `tipinscan.py` reads it; on a drive

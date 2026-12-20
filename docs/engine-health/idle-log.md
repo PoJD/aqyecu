@@ -4342,11 +4342,41 @@ end IdleHealth 53, the last minute's roughest 4, the ECU's misfires
   over `fuel34b-…-wot4-tel4`, 03:57–04:14: the black cable, `--slow`,
   the first try, the checksum 4F1E matched, no read-back.
 - **Changes after:**
-  - *not known:* the first start and idle, and everything the drive
-    reads — nothing was reported or recorded when this was written.
-    032 and the fault memory were not read before the write (*the
-    owner*'s word); the write resets 032.
+  - *measured:* the first drive, the same night (`97`, next entry).
+  - *not known:* 032 and the fault memory before the write — not read
+    (*the owner*'s word); the write resets 032.
 
 **VCDS left out of the drive** (*the owner*, 20/12): the capture alone,
 003 and 055 from the second frame, which the tools read there since
 20/12 (`plan.md`, *The tools off VCDS's logs*).
+
+## 20 December 2026, early morning — `cyl2860`'s first drive, the capture alone
+
+- **Tests:** a captured drive of 25 minutes with sixteen full-throttle
+  pulls and a warm stop of 29½ minutes (`97`, 04:34–05:29), **no VCDS
+  log** — the first drive read off the two frames alone; three short
+  captures before it to find what damaged the lines (the laptop's
+  charger).
+- **Changes after:**
+  - *measured:* the warm stop by the mark, held to the ECU's counter —
+    **1 +3.0, 3 +0.8, 4 −0.1, 2 −3.7 %** (the captures before 1 −1.3,
+    3 −2.1, 4 +1.4, 2 +2.0): every level the way predicted, none past
+    a drive's spread, 1 and 2 about twice as far as the fit; weak
+    strokes a thousand 1 3.1, 3 4.8, 4 2.9, 2 1.6, all four 3.1 (3.3
+    before); the grade 39, the calmest minute 29, no dip; the ECU's
+    misfires over the stop 1 0, 2 5, 3 10, 4 7 (0.75 a minute); over
+    the stop 2 sinking to −9.4 % and its roughness by the ECU rising to
+    the largest of the four. The engine speed 798 rpm, the fuel 0.96
+    l/h, the air 2.75 g/s, the spark 9.6° as predicted. No knock in
+    the sixteen pulls (none in 5th), the meter high. The lamp only at
+    the bulb check, the fault page empty throughout; 032 0 / 0 → −4.69
+    / +6.25; 158,136 → 158,156 km.
+  - *felt:* not reported.
+  - *not known:* whether 2's fall over the stop repeats; the display's
+    days on the image (the MFD out for this drive).
+
+**The charger**: with it in, about a line in a thousand malformed or
+written twice, gone when it was pulled (69.6 s into the last capture;
+the fixture starts after it). Every older whole capture looked
+through: none damaged but at the second of a key-off or key-on
+(`plan.md`, *The charger and the USBtin*).
