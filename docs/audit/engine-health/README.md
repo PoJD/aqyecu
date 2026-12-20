@@ -31,3 +31,4 @@ revision, evidence and any reproduction script. Update the history,
 - [A011](A011-image85-plan.md) · 2026-12-17 · Drive 85, cylinder identification, the fuel split, the gate and the spark forecast
 - [A012](A012-AQY.md) · 2026-12-20 · Captures 85–97, the per-cylinder lookup and WOT4 · [CAN proposal](A012-CAN.md) · [Replay](A012-replay.py)
 - [A013](A013-response.md) · 2026-12-20 · A012 response, tel5 lookup and A/B evidence · [Replay](A013-replay.py)
+- [A014](A014-swell.md) · 2026-12-20 · C3 recoveries, transient C4 deficit, C2 drift and the factory idle comparison · [Replay](A014-replay.py)

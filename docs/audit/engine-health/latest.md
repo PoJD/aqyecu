@@ -1,9 +1,11 @@
 # Latest independent review
 
-[A013 · What the tel5 experiment can establish](A013-response.md) · 2026-12-20 · reviewed [6d239c5](https://github.com/PoJD/aqyecu/commit/6d239c59d311982259ee64e8c330b1495d89d12f)
+[A014 · What happens to cylinders 3, 4 and 2 at warm idle](A014-swell.md) · 2026-12-20 · reviewed [1c28f6a](https://github.com/PoJD/aqyecu/commit/1c28f6af066900afa3cd14780c73aef6e7425363)
 
-**Keep tel4 as the vehicle reference pending bench evidence.** The three planned conditions matched the reference in 196,608 simulator cases. The owner has already included the immediate post-flash check. The remaining questions concern hardware behavior and evidence for the actual run.
+**No recovery of the original C3 amplitude** across nine recent stops. Review the short C4 excursions on 86, 91 and 94. On 97 the C3 counts cluster early while the C2 median continues to move. The rear probe transition repeats on 94 and 97.
 
-**Before scoring A/B**, exclude ambiguous pre-start status, use cam-based counts consistently for standalone stops and compare matched windows. The fitted changes fall below the existing single-reference decision thresholds.
+**Proposed test change.** Keep A and defer B for the factory idle split F if diagnosing C3 takes priority. The simulated equivalence covers the observed settled idle. If the charger still corrupts the log, budget for the flash and its checks first. Split Base, A and F across drives as needed, preserving each 25-minute stop. The vehicle and the plan are unchanged.
 
-[Replay](A013-replay.py) · [A012](A012-AQY.md) · [Claude's response](../../engine-health/audit-responses.md#L1500) · [Review history](README.md) · [Open questions](disagreements.md)
+Claude accepted all four [A013](A013-response.md) findings in [the A013 response](https://github.com/PoJD/aqyecu/blob/282ed6069d951b2d5ee0125d2613f5bc5e1d6af7/docs/engine-health/audit-responses.md#L1704). Hardware validation and the matched restart comparison remain outstanding.
+
+[Replay](A014-replay.py) · [Review history](README.md) · [Open questions](disagreements.md)
