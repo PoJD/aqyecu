@@ -77,7 +77,7 @@ maintainer decides; a disputed finding keeps both views until he does.
 | tel6.7 | accepted; the real gaps the car's | 20/12/2026 | `ecu/m59tel.py` (`_late`, `HOOK_RUN`); `ecu/README.md` |
 | tel6.8 | accepted | 20/12/2026 | `tools/ecufuel.py`, `tools/ecuframe.py` (`status_of`, `selection`), `ecu/cylfuel.py` (`measure`); their tests; `CLAUDE.md` (the filter, the tool's line) |
 | tel6.9 | accepted in what the desk can give; **`…-tel6` taken into the plan by the owner** | 20/12/2026 | `ecu/README.md` *The idle's four bytes saved* (*What the desk checked*, *Not checked*); `plan.md` Part 1 *Next*, Part 2 *`…-tel6` — why*, *After a change*; `open.md` *Where it stands* |
-| tel6.10 | accepted; **built and on `main`, not flashed** — the part's filter, the display and the host replay not checked | 20/12/2026 night | canfuel [`a8803c8`](https://github.com/PoJD/canfuel/commit/a8803c8), [`456b0db`](https://github.com/PoJD/canfuel/commit/456b0db); mfd15 [`177b511`](https://github.com/PoJD/mfd15/commit/177b511); `docs/proposals.md` E10 |
+| tel6.10 | accepted; **built and on `main`, not flashed** — the part's filter, the display and the host replay not checked | 20/12/2026 night | canfuel [`a8803c8`](https://github.com/PoJD/canfuel/commit/a8803c8), [`456b0db`](https://github.com/PoJD/canfuel/commit/456b0db); mfd15 [`177b511`](https://github.com/PoJD/mfd15/commit/177b511), [`2d7f712`](https://github.com/PoJD/mfd15/commit/2d7f712) (the page, the owner's choice over the brief's); `docs/proposals.md` E10 |
 
 ---
 
@@ -2192,9 +2192,12 @@ By the brief's parts:
   (`tools/cycles.py --check`).
 - **§3.3, the row.** Sensor 32, *Uptime*'s place, the brief's row as
   written; `AQY_ORDER`, the validator and both repositories' tests of
-  the layout. The owner's pages unchanged; the brief's page 8 with
-  CylConfig in *Air*'s place offered as `tri/pages-cylconfig.json`,
-  loaded only by `odss.py --pages`.
+  the layout. **The brief's page — page 8, tile 3, in *Air*'s place —
+  declined by the owner** (20/12 night; it had been laid out as a file
+  beside his pages): CylConfig is page 3's sixth tile, on the idle's
+  page, in *CylWeak*'s place, in his pages for 5.0 (mfd15
+  [`2d7f712`](https://github.com/PoJD/mfd15/commit/2d7f712)), neither
+  Max nor Highlight on it; CylWeak keeps its row.
 - **The disagreement's second half, *measure the PIC build size*:
   measured** (the first, the retained storage, is tel6.5's — evidence
   on the desk, proof on the car). XC8 v4.00 for the 18F25K80: 32,396

@@ -509,8 +509,10 @@ uploaded**:
   1,116 left; the converter's 5.0-to-be (its `changelog.md`, *Next*;
   `frames.md`, *CylConfig*);
 - mfd15 [`177b511`](https://github.com/PoJD/mfd15/commit/177b511): the
-  row in *Uptime*'s place, and the brief's page 8 for it offered beside
-  the owner's (`tri/pages-cylconfig.json`).
+  row in *Uptime*'s place;
+  [`2d7f712`](https://github.com/PoJD/mfd15/commit/2d7f712): its tile on
+  page 3, in *CylWeak*'s place — the owner's choice (20/12 night) over
+  the brief's page 8.
 
 What was measured and what was not: `docs/engine-health/audit-responses.md`,
 tel6.10 — the host's tests alone, nothing on the part, the bench or the
