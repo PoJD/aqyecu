@@ -100,6 +100,7 @@ symptom in `docs/` is dated after it, with a working lamp.
 | At 19 Dec 2026, evening | **158,084 km** at the write of `…-wot4-tel3` and **158,119 km** at the end of the drive after it (the bus, 0x520, captures `92`, `94`); 19 km since `91`, on the MFD |
 | At 19 Dec 2026, night | **158,124 km** in the garage at the write of `…-wot4-tel4`, not driven (the bus, 0x520, capture `96`); 5 km since `94` |
 | At 20 Dec 2026, early morning | **158,136 → 158,156 km**, `cyl2860`'s first captured drive, its pulls and the 29½-minute warm stop (the bus, 0x520, capture `97`); 12 km since `96` |
+| At 20 Dec 2026, night | **158,168 km** in the garage at the write of `…-tel6`, not driven (the bus, 0x520, the check captures of the USBtin's ground) |
 | **Covered in ownership** | **29,800 km over 9.1 years** (to 12 Nov 2026), about 3,300 km a year *(derived)* |
 
 Odometer at the start of each year, from the owner's expense sheet
@@ -255,6 +256,8 @@ Owner-supplied from service records or from his own work.
 | Injector 4's connector off briefly at a standing idle (a fault made on purpose) and on again; **the engine's fault memory cleared by the converter's pedal gesture** (0x6B8, its 4.0), 032 reset with it | **20/12/2026** night, by the owner | 0 |
 | **The ECU reflashed over OBD by the owner, `cyl2860-adv8-swing6-throttle-gate-wot4-tel4`** (`fuel34b-…-wot4-tel4` with **the fuel factor a map for each cylinder**: 130 / 136 / 134 / 128 on 1 / 3 / 4 / 2 at the idle, 27 bytes of code; SHA-256 `8f975bc1…4f33`, `m59img.py verify` OK; the black cable, `--slow`, the first try, the default ecuflash, the checksum 4F1E matched, no read-back; every adaptation reset) over `fuel34b-adv8-swing6-throttle-gate-wot4-tel4.bin`. **`cyl2860-adv8-swing6-throttle-gate-wot4-tel4` in the ECU** | **20/12/2026** night, 03:57–04:14, by the owner with Claude | 0 |
 | Engine oil **topped up, about 0.15 l**, nothing new (*owner*); the same check **coolant topped up, about 0.25 l**, the first loss the owner has seen since the coolant was changed (6/2026 and once more since, the table above; the water pump renewed 8/12/2026), much brisk driving lately; only watched, not a symptom (*owner*) | **15/12/2026**, before `fuel134`, by the owner | — |
+| **The ECU reflashed over OBD by the owner, `cyl2860-adv8-swing6-throttle-gate-wot4-tel6`** (`cyl2860-…-tel4` with the idle's four bytes choosable and savable over CAN, release 1; SHA-256 `8a09da68…ef0af`, `m59img.py verify` OK; the black cable, `--slow`, the first try, the default ecuflash, the checksum 4F1E matched, no read-back; every adaptation reset; the cluster's codes cleared and 098 run by the owner) over `cyl2860-adv8-swing6-throttle-gate-wot4-tel4`. **`cyl2860-adv8-swing6-throttle-gate-wot4-tel6` in the ECU** | **20/12/2026** night, from 21:37, by the owner with Claude | 0 |
+| **The USBtin's ground wired**: one DuPont lead from its GND to the ground pin of the MFD's connector B (the charger's damage to captures gone; a proper connector perhaps later) | **20/12/2026** night, by the owner | 0 |
 
 ### Notes to the table
 

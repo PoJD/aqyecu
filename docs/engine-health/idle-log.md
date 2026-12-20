@@ -4380,3 +4380,25 @@ written twice, gone when it was pulled (69.6 s into the last capture;
 the fixture starts after it). Every older whole capture looked
 through: none damaged but at the second of a key-off or key-on
 (`plan.md`, *The charger and the USBtin*).
+
+## 20 December 2026, night — `…-tel6` written; the USBtin grounded
+
+- **Repairs:** the ECU written with
+  `cyl2860-adv8-swing6-throttle-gate-wot4-tel6`, release 1 (SHA-256
+  `8a09da68…ef0af`) over `cyl2860-…-tel4`, from 21:37: the black cable,
+  `--slow`, the first try, the checksum 4F1E matched, no read-back; then
+  by VCDS, by *the owner*: the engine's memory empty, the cluster's codes
+  cleared, 098 run. The USBtin's GND wired by a DuPont lead to the
+  ground pin of the MFD's connector B.
+- **Tests:** before the write, from the evening's check capture (21:18):
+  032 −5.47 / +6.25 %, the fault page empty. After it, the ignition on,
+  the engine stopped, the laptop on its charger: a minute and five
+  minutes captured, no damaged frame; `ecufuel.py --expect image`
+  listening.
+- **Changes after:**
+  - *measured:* **no 0x6B2 before the start** — not a frame in either
+    capture, `ecufuel.py` "no 0x6B2"; 0x6B0 and 0x6B1 as before. The
+    charger's damage gone with the ground (`plan.md`, *The charger and
+    the USBtin*).
+  - *not known:* why `-tel6` sends no status (the cloud's); nothing
+    driven on it.

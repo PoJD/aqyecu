@@ -517,11 +517,10 @@ the converter, H18 the stem seals, H22 the ECU's supply below the
 injectors', H23 the ECU's throttle model against the new throttle body.
 
 **Next** (`plan.md` Part 1; *the owner*: only confirmed steps, 12/12):
-**the USBtin's ground wired** before the next capture with the laptop
-on its charger (`plan.md`, *The charger and the USBtin*: the charger
-damaged `97`'s first 70 s and the three trials before it, no capture
-before 20/12 but at the second of a key-off or key-on); **then
-`cyl2860-…-tel6` written** (*the owner*, 20/12: the next step; 20/12
+**`cyl2860-…-tel6` written** (20/12 night: the checksum matched, but
+no 0x6B2 before the start — under the cloud's look, no drive on it
+until then; the USBtin's ground wired the same night and the charger's
+damage gone, `plan.md`, *The charger and the USBtin*) (*the owner*, 20/12: the next step; 20/12
 night: `…-tel6` in `…-tel5`'s place, the audit's tel6 brief;
 `8a09da68…ef0af`, checked at the desk): the image in the ECU with the
 four idle bytes choosable over CAN before the start for the key cycle

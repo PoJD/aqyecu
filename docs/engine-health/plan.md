@@ -40,14 +40,6 @@ its reasons and prediction: this file at
 
 # Part 1 — what to do
 
-## Now — the USBtin's ground, before the next capture on the charger
-
-**At the car, before the next capture with the laptop on its charger**:
-the USBtin's GND wired to the car's ground (the pin found with a
-multimeter first), then a minute's capture with the charger in. Clean:
-the ground was it. Damaged still: the laptop on its battery, as `97`.
-(*Why*: Part 2, *The charger and the USBtin*.)
-
 ## Next — `…-tel6`: the write, a drive by the protocol, then three sets of the idle's bytes over CAN
 
 **The next step** (*the owner*, 20/12: the flash, the protocol with a
@@ -62,8 +54,9 @@ in the ECU for every later start (SAVE, until a RESTORE); with nothing
 sent and nothing saved it is `cyl2860` itself. **More than
 one session** (about two hours for the write, the drive and set A; F
 and B each a session of its own if the laptop's battery runs short):
-the laptop on its battery, or on its charger once the USBtin's ground
-is wired (above). Each set keeps one whole 25-minute stop — **never two
+the laptop on its battery or on its charger (the USBtin grounded since
+20/12; Part 2, *The charger and the USBtin*); **the ECU write itself
+with the laptop and the car on their batteries**, as every write so far. Each set keeps one whole 25-minute stop — **never two
 halves joined** — and its session's commit says the drive before it,
 how long the engine was off, the power source and any change of it.
 **Between two stops a drive brings the intake air back** (*the owner*,
@@ -696,7 +689,22 @@ H1 — Stage 2 is what cleans a stem and feels its guide. **With 1 and 2 soaked 
 well** the list-A form of H13 adds `common-@H13` (`open.md` A2). 032,
 055 and the full-throttle air are watched, predicted by nothing.
 
-## The charger and the USBtin — why
+## The charger and the USBtin — why, and settled
+
+**Settled 20/12/2026 night** (*the owner*: recorded as solved): the
+USBtin's GND wired by one DuPont lead to the ground pin of the MFD's
+connector B (a proper connector perhaps later, his choice). With the
+laptop on its charger, the ignition on and the engine stopped, a minute
+(52,730 frames) and then five minutes (259,232, the car's battery
+charger plugged in too part of the way) held **no malformed line, no
+`r`/`T`, no line twice, no identifier outside the bus's sixteen**, minute
+by minute; the two minute trials the same evening without the ground
+held 115 and 116 lines twice and 14 and 20 impossible identifiers. The
+adapter flagged a data overrun (frames dropped whole, none damaged) at
+the end of the five minutes: watched on the first drive on the charger.
+The captures: `raw-captures`, `2026-12-20_usbcheck-gnd-tel6_…` (the
+minute); the five minutes not kept.
+
 
 *Measured* on 20/12, `97`'s session: with the laptop on its charger —
 a 12 V inverter in the lighter socket and the laptop's own adapter —
