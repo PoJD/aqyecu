@@ -66,9 +66,18 @@ wired (above).
    DIR --recipe cyl2860-adv8-swing6-throttle-gate-wot4-tel5 --slow`,
    its progress every 5 %; the cable out, the ignition off a minute,
    on.
-2. **With the USBtin in, the ignition on, the engine not started**:
+2. **At once, with the USBtin in, the ignition on, the engine not
+   started — the reading and the change tried before any drive**
+   (*the owner*, 20/12: not left for the end of the evening):
    `python tools/ecufuel.py` listening — 0x6B2 must say **1=130 3=136
-   4=134 2=128 (the image's own), not active**. Nothing is sent.
+   4=134 2=128 (the image's own), not active**; then, **on his word**,
+   `python tools/ecufuel.py --set 1=128 3=136 4=134 2=130 --confirm
+   --out <downloads>/ecufuel-check.txt` (set A's bytes) — it must say
+   **accepted**, 0x6B2 carrying them, active; then the ignition off a
+   minute, on, and `ecufuel.py` listening once more — **the image's
+   own back, not active**. The engine is never started on them. Not
+   accepted, or not given back: no drive on this image that evening,
+   the session's lines to the cloud.
 3. **The drive by the protocol (below), both halves, no request sent**:
    the capture from before the ignition, keeping 0x6B2 from this image
    on (`grep -E '^(#|t(1A0|280|288|320|420|480|520|6B0|6B1|6B2))'`);
@@ -383,6 +392,16 @@ from 1, the one with fuel to spare: **A gives them to 2, B to 3**.
   suggest`): the sets are for the levels and for each cylinder's
   answer read in one evening, not for a calmer idle by the count; an
   image is written from them only on what they show.
+
+**Why the request is tried at once, before the drive** (*the owner*,
+20/12): whether the ECU takes a request and gives its own four back at
+the ignition's next off needs no engine running — 0x6B2 says both with
+the ignition on — so it is known in two minutes after the write, not
+after the two hours' drive and stop; the drive and its stop are then
+read on an image already shown to choose and to forget. Set A's bytes
+serve, being the first set the evening sends anyway; the ignition's off
+before the start puts the image's own back, so the drive is still on
+`cyl2860`'s four.
 
 **How it is read**: `ecuframe.py` (its report, from `aftercapture.py`)
 says the four 0x6B2 carried before the start — **the drive's the

@@ -525,7 +525,9 @@ before 20/12 but at the second of a key-off or key-on); **then
 `31da0f44…ca3e`, checked at the desk): the image in the ECU with the
 four idle bytes choosable over CAN before the start (`tools/ecufuel.py`,
 on his word each time) and read back on 0x6B2, with no request
-`cyl2860` itself — **its drive by the protocol, the pulls and a warm
+`cyl2860` itself — **a request tried at once after the write, the
+ignition on and the engine not started, and given back at the next
+off**, then **its drive by the protocol, the pulls and a warm
 stop of 25 minutes at the end with no request** (the second stop on
 `cyl2860`'s bytes), **then two sets over CAN, each after the engine was
 stopped and with a warm stop of its own**: **A 1=128 3=136 4=134 2=130**
