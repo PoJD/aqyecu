@@ -39,29 +39,30 @@ predictions: this file at [`ae227e4`](https://github.com/PoJD/aqyecu/blob/ae227e
 
 **Written 20/12/2026, 03:57–04:14** (`cyl2860-adv8-swing6-throttle-gate-wot4-tel4`,
 SHA-256 `8f975bc14054b18e9020b6d57188d6b90eb2da4441faeca32acf78fbc37d4f33`,
-the checksum matched). **At the car, in order**:
-1. **Straight after the write** (the owner): the cable out, the ignition
-   off a minute; the no-communication codes cleared and 098 run by
-   VCDS; the ignition off and on. The engine starts and holds its idle,
-   the lamp out. **If it will not start, or runs rough, the image before
-   goes back** by the black cable
-   (`fuel34b-adv8-swing6-throttle-gate-wot4-tel4.bin`, `12c9196b…f1a5`)
-   and nothing else is tried that day.
-2. **The drive, the USBtin capture alone, no VCDS log**: the converter
-   out, the capture from before the ignition; a drive of at least 20
-   minutes to oil 90 °C, no pulls asked; **a warm stop of at least 25
-   minutes** (the A/C off, the parking brake on, nothing touched).
-   The minute table runs without a VCDS log.
-3. The raw upload and its checksum, the fixture filtered with **0x6B0
-   and 0x6B1** kept, one commit and one push.
+the checksum matched). **Driven the same
+night**, the capture alone, no VCDS log: `test/fixtures/97_cyl2860_z1.txt`,
+from about 04:34:07 to 05:29:28 — the start at 04:35:08, the drive to
+04:59:43, then a warm stop of 29 minutes. Not read. **If the engine
+runs rough on it, the image before goes back** by the black cable
+(`fuel34b-adv8-swing6-throttle-gate-wot4-tel4.bin`, `12c9196b…f1a5`).
 
 **Then, a cloud session**:
-1. `tools/aftercapture.py NN --date YYYY-MM-DD` with this change's
+1. `tools/aftercapture.py 97 --date 2026-12-20` with this change's
    `--expect` (Part 2, *After a change*), and `python ecu/cylfuel.py
    stops CAPTURE --recipe cyl2860-adv8-swing6-throttle-gate-wot4-tel4
    --write`.
 2. The private artifacts brought to the image in the ECU (the ECU
    document, the presentation).
+3. **The captures looked through for the charger's damage**: malformed
+   lines, frames written twice, identifiers that are not on this bus —
+   the whole captures in the release, not the fixtures, which are
+   filtered. `96`'s whole capture has none of either of the first two.
+
+**At the car, before the next capture with the laptop on its charger**:
+the USBtin's GND wired to the car's ground (the pin found with a
+multimeter first), then a minute's capture with the charger in. Clean:
+the ground was it. Damaged still: the laptop on its battery, as `97`.
+(*Why*: Part 2, *The charger and the USBtin*.)
 
 ## Next — 020 with the pulls at about 20 °C
 
@@ -465,6 +466,23 @@ well** the list-A form of H13 adds `common-@H13` (`open.md` A2). 032,
   and `check` says beside each that its series before was VCDS's;
   `misf014` has no figure for this drive, `misf_ecu` stands alone. It
   is dated by `--date`: no VCDS log's header gives the day.
+
+## The charger and the USBtin — why
+
+*Measured* on 20/12, `97`'s session: with the laptop on its charger —
+a 12 V inverter in the lighter socket and the laptop's own adapter —
+about one line in a thousand came malformed and others twice, with
+identifiers and figures that cannot be (knock retard of 191° with the
+engine stopped). Two other USB plugs-in changed nothing; **the charger
+out, it stopped at once, the charger in, it came back, the charger out,
+it stopped again**, and the 55 minutes after held none. *The owner*: he
+has recorded with the same charger for years, and the USBtin, wired
+straight to the bus, has no ground connected.
+
+*Reasoned*, not shown: without a ground the charger's noise returns
+through the adapter and the CAN pair; a damaged frame would seldom pass
+the bus's own checksum, so the damage is made in the adapter, behind
+it. Why on this night and not before is not known.
 
 ## The tools off VCDS's logs — why, and what is left
 
