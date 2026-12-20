@@ -529,10 +529,13 @@ on his word each time) and read back on 0x6B2, with no request
 ignition on and the engine not started, and given back at the next
 off**, then **its drive by the protocol, the pulls and a warm
 stop of 25 minutes at the end with no request** (the second stop on
-`cyl2860`'s bytes), **then two sets over CAN, each after the engine was
-stopped and with a warm stop of its own**: **A 1=128 3=136 4=134 2=130**
-(two steps from 1 to 2) and **B 1=128 3=138 4=134 2=128** (from 1 to
-3), chosen from `97` — 1 the strongest with no misfire the ECU counted,
+`cyl2860`'s bytes), **then three sets over CAN, each after the engine
+was stopped and with a warm stop of its own, over as many sessions as
+it takes**: **A 1=128 3=136 4=134 2=130** (two steps from 1 to 2),
+**F 1=130 3=128 4=130 2=128** (the factory's split at the warm idle:
+does 3's swell come back? *the owner*, 20/12, from the audit's A014.5)
+and **B 1=128 3=138 4=134 2=128** (from 1 to 3), A and B chosen from
+`97` — 1 the strongest with no misfire the ECU counted,
 2 the lowest and sinking through the stop, 3 the most weak strokes and
 the ECU's misfires (`plan.md`, *`…-tel5` — why*; `ecu/README.md`, *The
 idle's four bytes chosen over CAN*) — **a capture labelled a set only

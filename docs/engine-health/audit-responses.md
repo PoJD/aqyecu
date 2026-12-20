@@ -61,13 +61,13 @@ maintainer decides; a disputed finding keeps both views until he does.
 | A012.6 | accepted; nothing to change | 20/12/2026 | — |
 | A013.1 | accepted | 20/12/2026 | `tools/ecuframe.py` (`starts`, `selection`, `report_selection`), `ecu/cylfuel.py` (`measure`); `tools/test_ecuframe.py`, `ecu/test_cylfuel.py`; `plan.md` Part 2 *How it is read*; `ecu/README.md` *The idle's four bytes chosen over CAN* |
 | A013.2 | accepted | 20/12/2026 | `tools/changecheck.py` (`weak14n`, `weak23n`), `tools/swellscan.py` (`floors`), `captures.csv` (filled back); `tools/cylscan.py --windows`, `tools/test_cylscan.py`; `plan.md` Part 2 *The same counts on every stop*, *After a change* (sets A and B) |
-| A013.3 | accepted; **the replicate open, the owner's** | 20/12/2026 | `plan.md` Part 2 *What one evening can show*, *After a change*; `docs/proposals.md` C7 |
+| A013.3 | accepted; **the replicate open, the owner's** | 20/12/2026 | `plan.md` Part 2 *What one evening can show*, *After a change*; `docs/proposals.md` C11 |
 | A013.4 | accepted | 20/12/2026 | `tools/ecufuel.py` (`--expect`, `as_expected`), `tools/test_ecufuel.py`; `plan.md` Part 1 *Next* step 2; `ecu/README.md`; `CLAUDE.md` (the tool's line) |
 | A014.1 | accepted | 20/12/2026 | `open.md` S1 *No swell of 3 since the fuel images* |
 | A014.2 | accepted | 20/12/2026 | `open.md` S1; `plan.md` Part 2 *What one evening can show* |
 | A014.3 | accepted | 20/12/2026 | `open.md` S1 *`cyl2860` read*; `plan.md` Part 2 *What one evening can show* |
 | A014.4 | accepted | 20/12/2026 | `open.md` S29 *From the frame* |
-| A014.5 | **open — the owner's** (set F in B's place) | 20/12/2026 | `docs/proposals.md` C8 |
+| A014.5 | **taken in by the owner, with B kept: base → A → F → B** | 20/12/2026 | `plan.md` Part 1 *Next* (step 5), Part 2 *Set F — why*, *After a change* (`tel5-F`); `open.md` *Where it stands* |
 
 ---
 
@@ -1808,7 +1808,7 @@ review says, not as clearing the fuel.
 **Open — the replicate**: B before A and one stop on unchanged bytes
 after a stop would measure the order and the restart. That is a second
 evening at the car, an experiment's change no review authorises: it is
-`docs/proposals.md` C7, for the owner.
+`docs/proposals.md` C11, for the owner.
 
 ### A013.4 — Separate arithmetic, pre-start readback and hardware behaviour: **accepted**
 
@@ -1911,3 +1911,10 @@ the experiment and to what runs in the car: **`docs/proposals.md` C8,
 the owner decides**; `plan.md` keeps A and B until he does. The
 battery and separate drives: in C8 with it; the charger's check before
 the drive is already `plan.md` Part 1.
+**The owner's decision** (20/12, after this answer): **F after A, and
+B kept, last** — not in B's place — over as many sessions as it takes,
+each set with its whole 25-minute stop. Applied: `plan.md` Part 1
+*Next* step 5, Part 2 *Set F — why* and *After a change* (`tel5-F`'s
+`--expect`, the swell read apart), the order and the sessions in *What
+one evening can show*; `open.md` *Where it stands*; C8 left
+`proposals.md` for the plan.

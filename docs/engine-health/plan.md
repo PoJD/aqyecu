@@ -48,17 +48,21 @@ multimeter first), then a minute's capture with the charger in. Clean:
 the ground was it. Damaged still: the laptop on its battery, as `97`.
 (*Why*: Part 2, *The charger and the USBtin*.)
 
-## Next — `…-tel5`: the write, a drive by the protocol, then two sets of the idle's bytes over CAN
+## Next — `…-tel5`: the write, a drive by the protocol, then three sets of the idle's bytes over CAN
 
 **The next step** (*the owner*, 20/12: the flash, the protocol with a
 warm stop at its end — a second stop on `cyl2860`'s four bytes — then
-two sets over CAN, each after the engine was stopped).
+sets over CAN, each after the engine was stopped; *the owner*, 20/12
+later: **F after A, B last**, over as many sessions as it takes).
 `cyl2860-adv8-swing6-throttle-gate-wot4-tel5`, SHA-256 `31da0f44…ca3e`
 — the image in the ECU with the four idle bytes choosable over CAN
-before the start; with no request it is `cyl2860` itself. One laptop
-session of about two hours, an hour and a quarter of it standing; the
-laptop on its battery, or on its charger once the USBtin's ground is
-wired (above).
+before the start; with no request it is `cyl2860` itself. **More than
+one session** (about two hours for the write, the drive and set A; F
+and B each a session of its own if the laptop's battery runs short):
+the laptop on its battery, or on its charger once the USBtin's ground
+is wired (above). Each set keeps one whole 25-minute stop — **never two
+halves joined** — and its session's commit says the drive before it,
+how long the engine was off, the power source and any change of it.
 1. **The write session** (as every write): Adapt1 and Adapt2 off the
    MFD's page 6 and the fault memory — by VCDS, or with the USBtin in
    by `ecuclear.py` listening — before the black cable; then `python
@@ -96,14 +100,22 @@ wired (above).
    own, the same filter), the engine started, **a warm stop of 25
    minutes** in the same state, nothing touched; the capture stopped,
    the engine off.
-5. **Set B — `1=128 3=138 4=134 2=128`** (two steps from 1 to 3), the
+5. **Set F — `1=130 3=128 4=130 2=128`** (the factory's split at the
+   warm idle: 3 back to 128), the same way, on his word again: `--set
+   1=130 3=128 4=130 2=128`, `ecufuel-F.txt`. In a later session: a
+   drive on the image's own four first (the oil to 90 °C, no pulls
+   needed), then the stop and the request as for A. **A rougher idle on
+   purpose: the stop ends at once at a flashing engine lamp, a new
+   misfire fault or a shaking he dislikes**; the ignition off gives the
+   image's own back.
+6. **Set B — `1=128 3=138 4=134 2=128`** (two steps from 1 to 3), the
    same way, on his word again: `--set 1=128 3=138 4=134 2=128`,
    `ecufuel-B.txt`.
-6. If `ecufuel.py` says refused, not taken in or no answer, nothing more
+7. If `ecufuel.py` says refused, not taken in or no answer, nothing more
    is sent for that set: the ignition off a minute and once more on his
    word, else the set is left for another day. The ignition's next off
    gives the image's own four back.
-7. **A request (`ecufuel.py --set … --confirm`) only on his word, each
+8. **A request (`ecufuel.py --set … --confirm`) only on his word, each
    time**, the ignition on and the engine stopped, its lines into the
    session's commit. The fault memory: each capture's last fault page.
    The session says when the oil reaches 90 °C and when each stop has
@@ -396,6 +408,26 @@ from 1, the one with fuel to spare: **A gives them to 2, B to 3**.
   answer read in one evening, not for a calmer idle by the count; an
   image is written from them only on what they show.
 
+**Set F — why, and why before B** (*the owner*, 20/12, from the audit's
+A014.5: "after the base and A, F"; `docs/proposals.md` C8 taken in):
+**`1=130 3=128 4=130 2=128`, the factory's split at the warm idle** —
+the same four the factory image gives at every input to 1,000 rpm and
+`A6` 36 (962 of 962 at the desk, by `cylfuel`'s lookup against the
+factory's mask and map; 5,678 of 65,536 over the whole map, so the
+idle's alone), with today's spark, lambda gains, throttle model and
+gate kept. **The question**: does 3's swell come back when 3 loses its
+fuel on the current calibration? No stop since the fuel images has
+shown one (`open.md` S1, *No swell of 3 since the fuel images*: the
+deepest half minute −3 to −6 % on `85`–`97`, −22 % on `65` and `66`).
+A swell back under F and gone on the base says the swell answers to
+the fuel's split on this calibration — not which part (an injector,
+the mixture's spread, a valve). The fit (`cylfuel.py predict`): 3 −1.9
+→ −10.1 %, 1 +6.1, 2 +4.2, 4 −0.2, 3's weak strokes 3.5 → 13.4 a
+thousand, the four's +68 %; the mean −2.3 %, which the closed loop
+takes out. B, two more steps on 3, comes after: by A013.3 it expects
+"not shown", where F's move on 3 is near a single reference's
+threshold and its swell, if it comes, is unmistakable.
+
 **Why the request is tried at once, before the drive** (*the owner*,
 20/12): whether the ECU takes a request and gives its own four back at
 the ignition's next off needs no engine running — 0x6B2 says both with
@@ -467,9 +499,19 @@ rear probe's state** (A014.3, A014.4): on `97` the intake rose 13.8 →
 warm, so a set's window is matched to the base's by the intake as well
 as by the minutes; where they do not overlap, no matched figure. If 2 sinks through A's stop as through the base's, the
 shift of two steps did not stop it — which does not clear a share of
-the fuel in it. The order (the base after pulls, A after a stop, B
-last) is in every comparison; a second evening the other way round is
-`docs/proposals.md` C7, the owner's to take.
+the fuel in it. The order (the base after pulls, A after a stop, F
+and B after their own drives) is in every comparison; a second round
+the other way round is `docs/proposals.md` C11, the owner's to take.
+**A set in another session** is read against the base like the rest,
+with the drive before it, the minutes the engine was off and the intake
+said beside it; never against a set of another day as if the same.
+**F's stop is read on the swell** (A014.3's criteria): every half
+minute of 3 at −15 % or under, and the largest rise of 3 within 30–90 s
+(8 points and more after a crossing is the old shape; a static deficit
+is not), each reported apart, 202.3 by the frame beside it; 2 and 4
+in view; around each such event two minutes either side kept whole
+from the capture (both probes, 032, the spark, the load, the air, the
+supply, the purge, the counts).
 
 **The stop in fixed windows** (the audit's A012.1): minutes 0–5,
 15–20, 20–25 and — if it runs 30 unbroken — 25–30, each on its own,
@@ -810,7 +852,18 @@ ranking is.
   name (A013.2: the restart has no overrun for the wheel's); every
   move under one reference's threshold, "not shown" expected
   (*What one evening can show*, above).
-- **Set B, `1=128 3=138 4=134 2=128`** (the same way, after A):
+- **Set F, `1=130 3=128 4=130 2=128`** (after A, a session of its own
+  if need be): `--before` the drive `--expect d1+ d3- d2+ d4= weak3+
+  deepest- rpm= fuel_lh= air= --record tel5-F` — the factory's split at
+  the idle: the fit's 1 +5.0, 3 −8.2, 2 +5.6 points, 4 unmoved (−2.5,
+  inside its spread), 3's weak strokes up (3.5 → 13.4 a thousand); 3's
+  deepest half minute down; the speed, the fuel and the air unmoved
+  (the loop takes the −2.3 % mean out). By one reference's threshold
+  3's −8.2 is under 9.1 and its weak strokes' +9.9 under 13.7: "not
+  shown" is possible even so; **the swell is read apart** (*Set F —
+  why*, above): a crossing of −15 % with a recovery of 8 points is the
+  answer, whatever `check` says.
+- **Set B, `1=128 3=138 4=134 2=128`** (the same way, after F):
   `--before` the drive `--expect d1- d3+ d4= d2= weak3- weak14n+ rpm=
   fuel_lh= air= --record tel5-B` — two steps from 1 to 3: the fit's 1
   −3.5 and 3 +3.2 points, 4 and 2 unmoved, 3's weak strokes down (3.5 →
