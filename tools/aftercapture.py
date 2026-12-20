@@ -22,13 +22,16 @@ does not print itself. The steps, in CLAUDE.md's order:
                logs in changecheck.py's `LOGS`. Says what is missing;
                with --write runs `fixturesummary.py --write` first. The
                README row and the test edits stay by hand: they are prose.
+               A session with no VCDS log needs no `LOGS` line.
     faults     the fault memory files of the session's logs, as saved;
                on a capture with the ECU's second frame 0x6B1 (a recipe
                ending in -tel3 or -tel4) `ecuframe.py --faults` as well: the
                memory record by record through the capture, each with
                the ECU's own running time at its filings, and every
                reading VCDS saved beside the session's logs held to
-               the fault page at its time (`--vcds`)
+               the fault page at its time (`--vcds`); **with no VCDS
+               reading the memory, first and last, is the frame's
+               alone** (the capture's first fault page and its end)
                (with VCDS_LABELS set to the reader's own copy of
                VCDS's label, `ecuframe.py` shows its words beside each
                field in the steps below; `vcdslabels.py`)
@@ -59,9 +62,15 @@ does not print itself. The steps, in CLAUDE.md's order:
                on the first capture after a change) and `render`
     change     `changecheck.py add` (--write only; `--until`, the
                events, `--date` for a session with no VCDS log to date
-               it), `check NN` with `--expect`/`--before`/`--record`
-               as given (from plan.md Part 2, *After a change*), `score`,
-               `render` (--write only)
+               it -- left out, said, without one), `check NN` with
+               `--expect`/`--before`/`--record` as given (from plan.md
+               Part 2, *After a change*), `score`, `render` (--write only)
+
+**A session with no VCDS log** (plan.md, *The tools off VCDS's logs*;
+`cyl2860`'s drive on): every step runs, and one that wants a log says
+what it leaves out -- the frame held to no log, 014 by cylinder, 020 by
+cell; the figures VCDS gave are the frames' (`changecheck.py`'s
+`second_part`).
 
 What it does not do: the reading, the currency pass, the commit -- and the
 display's photographs (`displaylog.py`), which are not the capture's.
@@ -167,6 +176,10 @@ def step_register(path, a, out):
     for what, f, needle in checks:
         with open(tool(f), encoding="utf-8") as fh:
             ok = needle in fh.read()
+        if not ok and f == "changecheck.py":
+            print(f"  none     {what} -- wanted only when the session "
+                  "logged VCDS; without, changecheck add wants --date", file=out)
+            continue
         print(f"  {'ok     ' if ok else 'MISSING'}  {what}", file=out)
     with open(os.path.join(FIXTURES, "README.md"), encoding="utf-8") as fh:
         ok = f"`{name}`" in fh.read()
@@ -189,13 +202,18 @@ def step_faults(path, a, out):
     files = sorted({f for log in logs
                     for f in glob.glob(log[:-4] + "-faults-*.txt")})
     print("\n=== the fault memory, as saved beside the logs", file=out)
+    second = has_frame(path, ECU_FRAME2)
     if not files:
-        print("  no fault file", file=out)
+        print("  no fault file -- " + (
+            "no VCDS reading: the memory, first and last, is the frame's "
+            "(the capture's first fault page and its end, below)" if second
+            else "and no second frame: the fault memory is not known"),
+            file=out)
     for f in files:
         with open(f, encoding="utf-8", errors="replace") as fh:
             body = " / ".join(x.strip() for x in fh if x.strip())
         print(f"  {os.path.basename(f)}: {body}", file=out)
-    if has_frame(path, ECU_FRAME2):
+    if second:
         # every reading VCDS saved held to the fault page at its time
         held = [log for log in logs if "-faults-" not in log]
         run("the fault memory by the ECU's second frame, through the capture"
@@ -225,6 +243,9 @@ def step_frame(path, a, out):
         print("\n=== frame: no VCDS log of this session holds a field of the "
               "frame (" + ", ".join(sorted({g for p in logs for g in groups(p)}))
               + " logged) -- nothing to set it against", file=out)
+    else:
+        print("\n=== frame: no VCDS log of this session -- the frame held to "
+              "none (left out); its figures stand on their own", file=out)
     run("the camshaft's mark and knockbus's pulls against the frame",
         [tool("ecuframe.py"), "--bus", path], out)
 
@@ -244,10 +265,14 @@ def step_cylinders(path, a, out):
               "own frame (above); the mark below is a check on it", file=out)
     run("every stroke by the camshaft's mark", [tool("cylscan.py"), "--minutes", path], out)
     logs, _ = session_logs(number(path))
-    for log in logs:
-        if "014" in groups(log):
-            run(f"014 by cylinder: {os.path.basename(log)}",
-                [tool("cylscan.py"), "--vcds", log, path], out)
+    k014 = [g for g in logs if "014" in groups(g)]
+    for log in k014:
+        run(f"014 by cylinder: {os.path.basename(log)}",
+            [tool("cylscan.py"), "--vcds", log, path], out)
+    if not k014:
+        print("\n=== 014 by cylinder: left out, no 014 log"
+              + (" -- the ECU's own misfires by cylinder are the frame's "
+                 "(above)" if has_frame(path) else ""), file=out)
 
 
 def step_knock(path, a, out):
@@ -262,6 +287,10 @@ def step_knock(path, a, out):
             [tool("ecuframe.py"), "--knocks", path], out)
     if k020:
         run("020 by cell", [tool("knockscan.py"), "--cells"] + k020, out)
+    else:
+        print("\n=== 020 by cell: left out, no 020 log"
+              + (" -- the knocks by cell are the frame's (--knocks, above)"
+                 if has_frame(path) else ""), file=out)
     run("the reopenings after a lift", [tool("tipinscan.py"), path], out)
 
 
@@ -278,7 +307,11 @@ def step_share(path, a, out):
 
 def step_change(path, a, out):
     nn = number(path)
-    if a.write:
+    logs, _ = session_logs(nn)
+    if a.write and not logs and not a.date:
+        print("\n=== changecheck: add left out -- no VCDS log dates the "
+              "session: give --date YYYY-MM-DD", file=out)
+    elif a.write:
         add = [tool("changecheck.py"), "add", path]
         if a.until is not None:
             add += ["--until", str(a.until)]

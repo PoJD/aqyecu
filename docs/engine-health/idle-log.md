@@ -4348,5 +4348,5 @@ end IdleHealth 53, the last minute's roughest 4, the ECU's misfires
     owner*'s word); the write resets 032.
 
 **VCDS left out of the drive** (*the owner*, 20/12): the capture alone,
-003 and 055 from the second frame once the tools read it there
-(`plan.md`, *The tools off VCDS's logs*).
+003 and 055 from the second frame, which the tools read there since
+20/12 (`plan.md`, *The tools off VCDS's logs*).

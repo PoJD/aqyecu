@@ -12,13 +12,15 @@ the same figure of **every capture since 24/9** (the owner's choice).
 Four commands
 -------------
 
-``add CAPTURE [--event-en .. --event-cs ..] [--until S]``
+``add CAPTURE [--event-en .. --event-cs ..] [--until S] [--date D]``
     Measure one capture (`measure`) and put its row into `DATA`
     (docs/engine-health/captures.csv), replacing an older row of the same
     capture. Old captures are not read again: the file keeps them. The
     capture's VCDS logs are the files `LOGS` names for it in
-    test/fixtures/vcds; a new capture gets its entry there first. The
-    event names the change the capture is the first after.
+    test/fixtures/vcds; a new capture with logs gets its entry there
+    first, one without needs none and is dated by ``--date`` (refused
+    without it). The event names the change the capture is the first
+    after.
 ``check CAPTURE [--expect KEY+ KEY-@HYP KEY= ...] [--hyp H] [--before CAPS] [--record CHANGE]``
     Each figure two ways. **Against every earlier capture since 24/9**
     (the owner's choice): the median, the range, the rank, and whether the
@@ -86,16 +88,24 @@ last reading. **On a capture with the ECU's own frame 0x6B0** (`89` on;
 cells at the capture's first and last frame, and the ECU's own misfires a
 minute by its own cylinders (`misf_ecu`, beside `misf014`, never in its
 place) always; the lambda controller, its swing, both probes and 014's
-recognition where no log of the session gave them. 003 (the advance, the
-air, the throttle, the spark's gain), 055 and 004 are not in the frame:
-those figures still want their VCDS log.
+recognition where no log of the session gave them. **On a capture with
+the second frame 0x6B1** (`92` on; `second_part`, plan.md *The tools off
+VCDS's logs*) the same for 003's air and throttle, 055's regulator and
+learnt air, 004's supply and the pulls' air a stroke -- and the advance
+and the spark's gain from an image ending in `-tel4` alone (`96` on;
+`TEL3`: `...-tel3`'s b6 is another cell at a standing idle). A figure
+the frames gave where a VCDS log gave it before is named in the row's
+`src`, and `check` says so beside it: a series that steps where its
+source changes is said, not smoothed. A capture with no VCDS log runs
+through, dated by ``--date``; `misf014` is then left empty, never filled
+from `misf_ecu`.
 
 **Cold and off idle**: the crank to first firing; 3 and 4 at a cold
 standing idle (oil under `COLD_OIL_C`); the minutes to `WARMUP_OIL_C` of
 oil; 3 less 2 and the scatter at a light pedal and under load
 (`drivescan.report_cylinders`); the pulls -- the torque the acceleration
 needs over what b7 claims (`drivescan.pulls`), the air a stroke at full
-throttle from 003 (`WOT_RPM`), and **the air mass meter's state** -- b7 at
+throttle from 003 or 0x6B1 (`WOT_RPM`), and **the air mass meter's state** -- b7 at
 full throttle brought to one engine speed (`wot_b7`, `maf_state`), written
 beside every drive (the owner, 9/12/2026): the meter reads in two states
 (`open.md` H23, *Not one night*), and 014 counts a weak stroke of 3's
@@ -485,7 +495,7 @@ SPEC = {m[0]: m for m in METRICS if m[0] != "--"}
 #: 014's rises put to each cylinder (`cylscan.misfires_014`), kept so that
 #: the share can be pooled over any span (`share014`), not compared.
 RISES = tuple(f"rises014_{c}" for c in (1, 3, 4, 2))
-FIELDS = ("cap", "date") + KEYS + RISES + ("wot_pulls", "event_en", "event_cs")
+FIELDS = ("cap", "date") + KEYS + RISES + ("wot_pulls", "src", "event_en", "event_cs")
 #: The share quoted in the documents: every capture of the last this many
 #: days, pooled (the owner, 29/11).
 SHARE_DAYS = 30
@@ -868,7 +878,31 @@ FRAME_GAP_S = 0.5
 FRAME_FILLS = ("lambda", "lambda_sd", "front_v", "rear_v", "cover014")
 
 
-def frame_part(wcap, path, frames):
+def _warm_idle(wcap):
+    """t -> True inside a standing run, warm, the A/C off and no injector
+    cut within `CUT_CLEAR_S`, the answer kept a half second (the state
+    changes in minutes, the frames come 100 times a second)."""
+    known = {}
+
+    def warm_idle(tc):
+        run = next((r for r in wcap.all_runs if r.T[0] <= tc <= r.T[-1]),
+                   None)
+        if run is None:
+            return False
+        i0, i1 = run.span(tc - CUT_CLEAR_S, tc + CUT_CLEAR_S)
+        return (not any(run.cut[i0:i1])
+                and (wcap.oil.at(tc) or 0.0) >= IDLE_OIL_C
+                and not wcap.ac_between(tc - 1.0, tc + 1.0))
+
+    def at_idle(t):
+        k = int(t * 2.0)
+        if k not in known:
+            known[k] = warm_idle(t)
+        return known[k]
+    return at_idle
+
+
+def frame_part(wcap, path, frames, rows=None):
     """The figures the ECU's own frame 0x6B0 carries (an image whose
     recipe ends in `-tel2`; `ecuframe.py`), read at the same warm standing
     idle as VCDS's: the lambda controller (033.1) and its swing, both
@@ -889,31 +923,14 @@ def frame_part(wcap, path, frames):
     every count, VCDS's row a second only some (`91`: 9 by the frame, 7
     by 014).
 
+    `rows`: the frame as `ecuframe.read()` gives it, when already read.
     {} on a capture without the frame."""
     out = {}
-    rows, _ = ecuframe.read(path, frames)
+    if rows is None:
+        rows, _ = ecuframe.read(path, frames)
     if not rows:
         return out
-
-    def warm_idle(tc):
-        run = next((r for r in wcap.all_runs if r.T[0] <= tc <= r.T[-1]),
-                   None)
-        if run is None:
-            return False
-        i0, i1 = run.span(tc - CUT_CLEAR_S, tc + CUT_CLEAR_S)
-        return (not any(run.cut[i0:i1])
-                and (wcap.oil.at(tc) or 0.0) >= IDLE_OIL_C
-                and not wcap.ac_between(tc - 1.0, tc + 1.0))
-
-    # the state changes in minutes, the frame comes 100 times a second:
-    # one answer a half second
-    known = {}
-
-    def at_idle(t):
-        k = int(t * 2.0)
-        if k not in known:
-            known[k] = warm_idle(t)
-        return known[k]
+    at_idle = _warm_idle(wcap)
 
     for key, name in (("lambda", "lambda"), ("front_v", "front"),
                       ("rear_v", "rear")):
@@ -952,12 +969,209 @@ def frame_part(wcap, path, frames):
     return out
 
 
-def with_frame(row, got):
-    """`row` with the frame's figures `got`: `FRAME_FILLS` only where the
-    row has none, the rest over whatever it has."""
+#: Captures whose 0x6B1 b6 is not 003.4 at a standing idle (`...-tel3`;
+#: `ecuframe.TEL3`).
+TEL3 = ecuframe.TEL3
+#: What the second frame gives only where no VCDS log of the session does
+#: (`second_part`); the series before is VCDS's.
+SECOND_FILLS = ("advance", "air", "throttle", "spark_gain", "idle_reg",
+                "learnt_air", "supply", "wot_mg")
+#: 0x6B1's cell for each figure: (figure, the frame's field).
+SECOND_CELLS = (("air", "air"), ("throttle", "plate"), ("advance", "spark"),
+                ("supply", "supply"), ("idle_reg", "idle_reg"),
+                ("learnt_air", "idle_learnt"))
+#: Full throttle from the frame: the plate at `WOT_DEG` and over through
+#: this many seconds up to the sample (VCDS's rule, two samples of a 003
+#: log running, is about a third of a second).
+WOT_HOLD_S = 0.3
+
+
+def _rpm_at(bursts, times):
+    """t -> 0x280's engine speed at the first frame from t on."""
+    def at(t):
+        k = bisect.bisect_left(times, t)
+        return bursts[min(k, len(bursts) - 1)][1] if bursts else None
+    return at
+
+
+def second_part(wcap, second, bursts, tel4=True, at_idle=None):
+    """The figures the second frame 0x6B1 carries (a recipe ending in
+    `-tel3` or `-tel4`; `ecuframe.read_both()`'s `second`), read at the
+    same warm standing idle as VCDS's (plan.md, *The tools off VCDS's
+    logs*): 003's air (003.2) and throttle (003.3), 055's regulator and
+    learnt air (055.2, 055.3), 004's supply (004.2) -- the means --
+    and the air a stroke at full throttle (`wot_mg`: 003.2 at 3,000 to
+    4,500 rpm by 0x280, the plate held over `WOT_DEG` for `WOT_HOLD_S`).
+    `tel4`: the advance (003.4) and the spark's gain
+    (`weakcontext.spark_sums`, every page 0 and 4 against the speed)
+    too -- only an image ending in `-tel4` sends 003.4 as VCDS shows it
+    at a standing idle.
+
+    Held to VCDS on the same seconds (`test_changecheck.SecondFrameTest`):
+    on `94`'s standing 055.2 +0.002, 055.3 +0.004 g/s, 004.2 +0.001 V
+    over 258 samples, 003.2 -0.01 g/s and 003.3 +0.01 deg over 62; on
+    `96` (`-tel4`, a cold idle) 003.4 +0.12 deg over 1,029 samples, and
+    the spark's gain -0.190 against VCDS's -0.195 deg/rpm. `measure()`
+    takes these (`SECOND_FILLS`) only where no VCDS log gave them.
+    {} without the frame."""
+    out = {}
+    if not second:
+        return out
+    if at_idle is None:
+        at_idle = _warm_idle(wcap)
+    sc = ecuframe.m59tel.scaled2
+    for key, name in SECOND_CELLS:
+        if key == "advance" and not tel4:
+            continue
+        v = [sc(name, r.fields[name]) for r in second
+             if name in r.fields and at_idle(r.t)]
+        if len(v) >= 10:
+            out[key] = _mean(v)
+    fast = [r for r in second if "plate" in r.fields]
+    times = [t for t, _ in bursts]
+    rpm_at = _rpm_at(bursts, times)
+    if tel4:
+        pts = [(r.t, ["", "", "", str(sc("spark", r.fields["spark"]))])
+               for r in fast]
+        sums = {lag: [0, 0.0, 0.0, 0.0, 0.0, 0.0]
+                for lag in weakcontext.SPARK_LAGS}
+        if weakcontext.spark_sums(wcap, [("0x6B1", None, None, 0.0, 1.0)],
+                                  {"0x6B1": {"003": pts}}, sums) >= 30:
+            at0 = [g for lag, _, g in weakcontext.spark_rows(sums)
+                   if lag == 0.0]
+            if at0:
+                out["spark_gain"] = at0[0]
+    ft = [r.t for r in fast]
+    wide = [sc("plate", r.fields["plate"]) >= WOT_DEG for r in fast]
+    wot = []
+    lo = 0
+    for i, r in enumerate(fast):
+        while ft[lo] < r.t - WOT_HOLD_S:
+            lo += 1
+        if not (lo and r.t - ft[lo - 1] <= WOT_HOLD_S + FRAME_GAP_S
+                and all(wide[lo - 1:i + 1])):
+            continue
+        rpm = rpm_at(r.t)
+        if rpm and WOT_RPM[0] <= rpm <= WOT_RPM[1]:
+            wot.append(sc("air", r.fields["air"]) * 1000.0 * 30.0 / rpm)
+    if len(wot) >= 3:
+        out["wot_mg"] = statistics.median(wot)
+    return out
+
+
+#: The VCDS fields `held_to_vcds` sets the second frame's figures against:
+#: group -> ((field, figure), ...), 003.4 on `-tel4` alone.
+HELD_FIELDS = {"003": ((1, "air"), (2, "throttle"), (3, "advance")),
+               "055": ((1, "idle_reg"), (2, "learnt_air")),
+               "004": ((1, "supply"),)}
+#: A VCDS sample is set beside the frame's first sample this close after it.
+HELD_NEAR_S = 0.3
+
+
+def held_to_vcds(wcap, logs, second, bursts, tel4=True, given=None,
+                 at_idle=None):
+    """The second frame's figures against VCDS's over the same seconds
+    (plan.md, *The tools off VCDS's logs*, the check): {figure: (samples,
+    VCDS's mean, the frame's mean)} -- each VCDS sample of `HELD_FIELDS`
+    at the idle `at_idle` (`_warm_idle` by default) beside the frame's
+    first sample within `HELD_NEAR_S`; `wot_mg`, the medians of VCDS's
+    full-throttle samples and of the frame's air at the same moments by
+    0x280's speed; and `spark_gain` (the samples,
+    VCDS's gain, the frame's) over the span of the 003 log, both by
+    `weakcontext.spark_sums`, `tel4` alone. `given`: {log: offset} for a
+    log `weakcontext.offsets` cannot set (a standing idle with no driving
+    log beside it; `96`)."""
+    if at_idle is None:
+        at_idle = _warm_idle(wcap)
+    offs, vcs = weakcontext.offsets(wcap, logs)
+    given = given or {}
+    offs = [(p, a, b, given[p], 1.0) if p in given else (p, a, b, off, r)
+            for p, a, b, off, r in offs]
+    sc = ecuframe.m59tel.scaled2
+    cells = dict(SECOND_CELLS)
+    by = {}
+    for name in cells.values():
+        got = [(r.t, sc(name, r.fields[name])) for r in second
+               if name in r.fields]
+        by[name] = ([t for t, _ in got], got)
+    pairs = {}
+    for p, _, _, off, r in offs:
+        if off is None or r is None or r < weakcontext.TRIM_MIN_R:
+            continue
+        for g, fields in HELD_FIELDS.items():
+            for t, f in vcs[p].get(g, ()):
+                tc = t + off
+                if not at_idle(tc):
+                    continue
+                for k, key in fields:
+                    if key == "advance" and not tel4:
+                        continue
+                    x = _f(f, k)
+                    ts, got = by[cells[key]]
+                    j = bisect.bisect_left(ts, tc)
+                    if x is None or j >= len(ts) or ts[j] - tc > HELD_NEAR_S:
+                        continue
+                    pairs.setdefault(key, []).append((x, got[j][1]))
+    out = {k: (len(v), _mean([a for a, _ in v]), _mean([b for _, b in v]))
+           for k, v in pairs.items() if len(v) >= 10}
+    # the pulls' air a stroke: VCDS's rule on its own samples, the frame's
+    # 003.2 and 0x280's speed at the same moments
+    rpm_at = _rpm_at(bursts, [t for t, _ in bursts])
+    wot = []
+    for p, _, _, off, r in offs:
+        if off is None or r is None or r < weakcontext.TRIM_MIN_R:
+            continue
+        g3 = vcs[p].get("003", ())
+        for (_, f0), (t1, f1) in zip(g3, g3[1:]):
+            r0, r1, th0, th1, air = (_f(f0, 0), _f(f1, 0), _f(f0, 2),
+                                     _f(f1, 2), _f(f1, 1))
+            if None in (r0, r1, th0, th1, air) or not (
+                    th0 >= WOT_DEG and th1 >= WOT_DEG
+                    and WOT_RPM[0] <= r1 <= WOT_RPM[1]):
+                continue
+            ts, got = by["air"]
+            j = bisect.bisect_left(ts, t1 + off)
+            rpm = rpm_at(t1 + off)
+            if j < len(ts) and ts[j] - t1 - off <= HELD_NEAR_S and rpm:
+                wot.append((air * 30000.0 / r1, got[j][1] * 30000.0 / rpm))
+    if len(wot) >= 3:
+        out["wot_mg"] = (len(wot), statistics.median([a for a, _ in wot]),
+                         statistics.median([b for _, b in wot]))
+    if not tel4:
+        return out
+    for p, a, b, off, r in offs:
+        g3 = vcs[p].get("003", ())
+        if off is None or r is None or r < weakcontext.TRIM_MIN_R or not g3:
+            continue
+        lo, hi = g3[0][0] + off, g3[-1][0] + off
+        pts = [(r_.t, ["", "", "", str(sc("spark", r_.fields["spark"]))])
+               for r_ in second if "plate" in r_.fields and lo <= r_.t <= hi]
+        gains = []
+        for o, v in (([(p, a, b, off, r)], vcs),
+                     ([("0x6B1", None, None, 0.0, 1.0)], {"0x6B1": {"003": pts}})):
+            sums = {lag: [0, 0.0, 0.0, 0.0, 0.0, 0.0]
+                    for lag in weakcontext.SPARK_LAGS}
+            n = weakcontext.spark_sums(wcap, o, v, sums)
+            at0 = [g for lag, _, g in weakcontext.spark_rows(sums) if lag == 0.0]
+            gains.append((n, at0[0] if at0 else None))
+        if gains[0][1] is not None and gains[1][1] is not None:
+            out["spark_gain"] = (gains[0][0], gains[0][1], gains[1][1])
+    return out
+
+
+def with_frame(row, got, fills=FRAME_FILLS):
+    """`row` with the frame's figures `got`: `fills` only where the row
+    has none -- named then in the row's `src` -- the rest over whatever
+    it has."""
+    src = set((row.get("src") or "").split())
     for k, v in got.items():
-        if k not in FRAME_FILLS or row.get(k) is None:
+        if k not in fills:
             row[k] = v
+        elif row.get(k) is None:
+            row[k] = v
+            src.add(k)
+    if src:
+        row["src"] = " ".join(k for k in KEYS if k in src)
     return row
 
 
@@ -1097,7 +1311,11 @@ def measure(path, vcds_dir=VCDS_DIR, logs=None, until=None, date=None):
     logs = logs_of(name, vcds_dir) if logs is None else logs
     row["date"] = session_date(logs) or date
     row.update(vcds_part(wcap, logs))
-    with_frame(row, frame_part(wcap, path, frames))
+    rows, bursts, second = ecuframe.read_both(path, frames)
+    at_idle = _warm_idle(wcap)
+    with_frame(row, frame_part(wcap, path, frames, rows))
+    with_frame(row, second_part(wcap, second, bursts, name not in TEL3,
+                                at_idle), SECOND_FILLS)
     if name in WHEEL_UNLEARNT:
         row.pop("misf014", None)
     if row.get("a032_idle_before") is not None:
@@ -1105,7 +1323,7 @@ def measure(path, vcds_dir=VCDS_DIR, logs=None, until=None, date=None):
                                    and row.get("a032_part_before") == 0.0)
     row.update(cold_part(wcap, frames))
     row.update(drive_part(path, frames))
-    return {k: (_num(v) if k not in ("cap", "date", "wot_pulls") else v)
+    return {k: (_num(v) if k not in ("cap", "date", "wot_pulls", "src") else v)
             for k, v in row.items()}
 
 
@@ -1343,7 +1561,9 @@ WORDS = {
            "low": "LOW", "high": "high", "between": "between",
            "no_state": "not known -- no pull in 3rd or 4th",
            "pulls": "  pull by pull: {seq} (L low, H high, b between)",
-           "switched": " -- BOTH STATES in one drive: read each pull's, not the median"},
+           "switched": " -- BOTH STATES in one drive: read each pull's, not the median",
+           "src_new": "SOURCE: the ECU's frames here, VCDS before",
+           "src_old": "SOURCE: VCDS here, the ECU's frames before"},
     "cs": {"below": "pod rozsahem", "above": "nad rozsahem",
            "inside": "v rozsahu", None: "nelze", "better": "lepší",
            "worse": "horší", "hit": "podle předpovědi", "miss": "PROTI předpovědi",
@@ -1366,7 +1586,9 @@ WORDS = {
            "low": "NÍZKÝ", "high": "vysoký", "between": "mezi",
            "no_state": "neznámý -- žádný tah ve 3. ani 4.",
            "pulls": "  tah po tahu: {seq} (L nízký, H vysoký, b mezi)",
-           "switched": " -- OBA STAVY v jedné jízdě: číst po tazích, ne medián"},
+           "switched": " -- OBA STAVY v jedné jízdě: číst po tazích, ne medián",
+           "src_new": "ZDROJ: zde rámce ECU, dříve VCDS",
+           "src_old": "ZDROJ: zde VCDS, dříve rámce ECU"},
 }
 
 
@@ -1424,6 +1646,29 @@ def parse_base(text):
     return caps
 
 
+def sources(row):
+    """The figures of a row the ECU's frames gave where a VCDS log gave
+    them on the captures before (`with_frame`'s `src`)."""
+    return set((row.get("src") or "").split())
+
+
+def source_changed(key, own, earlier, row):
+    """'src_new' when the capture's figure is the frames' and the last
+    earlier capture with the figure had it from VCDS, 'src_old' the
+    other way, None when the source is the same: a series that steps
+    where its source changes is said, not smoothed."""
+    if value(row, key) is None:
+        return None
+    last = next((r for r in sorted(earlier, key=lambda r: -int(r["cap"]))
+                 if value(r, key) is not None), None)
+    if last is None:
+        return None
+    mine, theirs = key in own, key in sources(last)
+    if mine == theirs:
+        return None
+    return "src_new" if mine else "src_old"
+
+
 def check(rows, cap, expect=(), lang="en", out=sys.stdout, hyp="",
           base=None):
     """Print the capture against the ones before it. `expect`: see
@@ -1444,6 +1689,8 @@ def check(rows, cap, expect=(), lang="en", out=sys.stdout, hyp="",
     ev = [c for c in events(rows) if int(c) <= int(cap)]
     ev_row = next((r for r in rows if ev and r["cap"] == ev[-1]), None)
     days = _days(ev_row.get("date") if ev_row else None, row.get("date"))
+    own = sources(row)
+    earlier = [r for r in rows if int(r["cap"]) < int(cap)]
 
     def line(key, exp=None):
         spec = SPEC[key]
@@ -1470,6 +1717,9 @@ def check(rows, cap, expect=(), lang="en", out=sys.stdout, hyp="",
             if spec[4]:
                 better = f", {tx['better'] if (z > 0) == (spec[4] > 0) else tx['worse']}"
             word += f" -- {tx['watch']}{better}"
+        changed = source_changed(key, own, earlier, row)
+        if changed:
+            word += f" -- {tx[changed]}"
         rng = ("-" if c["lo"] is None else
                f"{_fmtv(c['lo'], d, lang)}..{_fmtv(c['hi'], d, lang)}")
         rk = "-" if c["rank"] is None else f"{c['rank']} {tx['of']} {c['n'] + 1}"
@@ -1754,6 +2004,9 @@ def main(argv=None):
         rows = load()
         for p in args.captures:
             rec = measure(p, until=args.until, date=args.date)
+            if not rec.get("date"):
+                raise SystemExit(f"{p}: no VCDS log of the session dates it "
+                                 "(LOGS): give --date YYYY-MM-DD")
             if len(args.captures) == 1:
                 rec["event_en"], rec["event_cs"] = args.event_en, args.event_cs
             rows = upsert(rows, rec)

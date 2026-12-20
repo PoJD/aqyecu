@@ -51,31 +51,39 @@ was first recorded counted from the wrong end and corrected on 28/9/2026.
 ## What VCDS is still needed for
 
 *The owner*, 19/12/2026: what the ECU's own frame or the display carries
-is not asked of VCDS. **On a captured session** (the USBtin in, the
-converter out) the frame 0x6B0 is in the capture from the ignition on
-(`tools/ecuframe.py`; `ecuframe.py --vcds` held it to VCDS field by
-field on `90` and `91`). **Between the sessions** the converter (version
+is not asked of VCDS; **20/12: a captured drive needs no VCDS log at
+all** on an image with both frames (`…-tel3`, `…-tel4`; the image in
+the ECU). **On a captured session** (the USBtin in, the
+converter out) the frames 0x6B0 and 0x6B1 are in the capture from the
+ignition on (`tools/ecuframe.py`; `ecuframe.py --vcds` held 0x6B0 to
+VCDS field by field on `90` and `91`, 0x6B1 on `94` and `96`; the
+tools read 0x6B1 in VCDS's place, `plan.md`, *The tools off VCDS's
+logs*). **Between the sessions** the converter (version
 3.0) puts the same cells on the MFD. The two are one or the other.
 
-| block | on a capture, from 0x6B0 | on the MFD | VCDS |
+| block | on a capture, from 0x6B0 or 0x6B1 | on the MFD | VCDS |
 |---|---|---|---|
 | **032** — the lambda adaptation's two cells | both, every 40 ms, with the ignition on alone; `changecheck.py` takes the capture's first and last frame, the minute table shows them | Adapt1, Adapt2 on page 6, live — the ignition on is enough; photographed with every drive (`display.csv`) | **only with neither**: no MFD in the car and an image without the frame. **Before a write he reads them off the MFD** — the write resets them and the capture starts after |
 | **020** — the knock control's retard | all four, by cylinder; `ecuframe.py --knocks` (by the spark map's row, gear and cylinder), `--minutes` | the largest retard of the pull and of the drive with its cylinder, and the knocks (page 5, the drive's page) | no |
-| **014.3 / 014.4, 015 / 016** — the misfires | 014.4's state and every count by cylinder; `ecuframe.py --minutes`, `changecheck.py`'s `misf_ecu` and `cover014` | the misfires by cylinder, the last minute of idle and the drive | **014 beside 003 on a drive read on the idle**, for the series of `misf014` alone (VCDS's row a second catches some counts, the frame all: `91`, 7 against 9 — two figures, never mixed) |
+| **014.3 / 014.4, 015 / 016** — the misfires | 014.4's state and every count by cylinder; `ecuframe.py --minutes`, `changecheck.py`'s `misf_ecu` and `cover014` | the misfires by cylinder, the last minute of idle and the drive | no (*the owner*, 20/12): `misf014`'s series ended at `94`, a change is read on `misf_ecu` (VCDS's row a second catches some counts, the frame all: `91`, 7 against 9 — two figures, never mixed); on an image with 0x6B0 alone 014 beside 003 on a drive read on the idle |
 | **001.3 / 033.1** the lambda controller, **033.2** the front probe, **036.1** the rear | all three; `ecuframe.py --lambda` (the loop update by update), `changecheck.py` | Lambda, Front, Rear | no |
 | **202** — each cylinder's roughness, **204.1** the crank wheel's band learnt | both | each cylinder's roughness | no |
 | **006.4** — the altitude factor | yes | Altitude | no (006.3, the intake air's temperature, is VCDS's) |
-| **the fault memory** | — (the engine lamp is on the bus, `canlog.py --states`) | — | **always**: before a write, and at the end of every session with VCDS connected; clearing and 098 are his, by hand (the engine's memory can be cleared over CAN from `…-tel3` on, below — on his word alone); **on a capture with 0x6B1 every reading VCDS saves is held to the frame's fault page** (`ecuframe.py --faults --vcds`, *the owner*, 19/12: the faults both ways, as the new fields are) |
-| **003** — the air mass, the throttle plate, the spark | — (the load `A6` is in the frame; the air in g/s and the spark are not) | — | **every captured drive**: the idle's air, advance and the spark's gain, the pulls' air a stroke, the spark against a map's prediction. Alone in the log it comes about three times as often as in a log of three |
-| **055 / 056** — the idle regulator, the learnt idle air | — | — | **20 s at the end of a warm stop**, on a drive read on the idle; after the intake was off (`plan.md`, Step 3) |
-| **004** (the supply, the intake air), **006.3**, **010**, **026** (the knock sensors' levels), **037**'s verdict, **070**, the basic-setting blocks | — | — | when a test names them |
+| **the fault memory** | 0x6B1's fault page (`…-tel3` on): every record through the capture, the first and the last reading of the session (`ecuframe.py --faults`, `aftercapture.py`); the engine lamp is on the bus (`canlog.py --states`) | — | **before a write**, on an image without 0x6B1, and at the end of every session with VCDS connected; clearing and 098 are his, by hand (the engine's memory can be cleared over CAN from `…-tel3` on, below — on his word alone); **on a capture with 0x6B1 every reading VCDS saves is held to the frame's fault page** (`ecuframe.py --faults --vcds`, *the owner*, 19/12: the faults both ways, as the new fields are) |
+| **003** — the air mass, the throttle plate, the spark | 0x6B1 (`…-tel3` on) every 40 ms: the air and the plate; the spark at a standing idle as VCDS shows it from `…-tel4` alone; `changecheck.py`'s `second_part` (the idle's air, advance and the spark's gain, the pulls' air a stroke), the minute table | — | **on an image without 0x6B1**: every captured drive. Alone in the log it comes about three times as often as in a log of three |
+| **055 / 056** — the idle regulator, the learnt idle air | 0x6B1: 055.2–055.4, 056.2–056.4 | — | on an image without 0x6B1: **20 s at the end of a warm stop**, on a drive read on the idle; after the intake was off (`plan.md`, Step 3) |
+| **004** (the supply, the intake air), **006.3**, **026** (the knock sensors' levels), **037.3**, **030**, **070**, **041**, **100** | 0x6B1 (`ecu/README.md`, *A second frame, 0x6B1*) | — | on an image without 0x6B1, when a test names them |
+| **010**, **037**'s verdict, the basic-setting blocks, any block neither frame carries | — | — | when a test names them |
 
 **What follows for a session** (`plan.md`, *The protocol after every
-change*): a drive read on the pulls logs 003 alone, a drive read on the
-idle 014 003 with 055 for 20 s at the end; the fault memory before and
-after. **On an image without the frame** (the original, Stage Z, any
-recipe without `-tel2`) the old way stands: 014 001 003 through the
-drive, 032 and 055 for 20 s before and after.
+change*): **on an image with both frames no VCDS log** — the capture
+alone, its first and last fault page the fault memory; VCDS before a
+write (the fault memory), for clearing by hand and 098. On an image
+with 0x6B0 alone (`-tel2`) a drive read on the pulls logged 003 alone,
+a drive read on the idle 014 003 with 055 for 20 s at the end, the
+fault memory before and after. **On an image without the frame** (the
+original, Stage Z, any recipe without `-tel2`) the old way stands: 014
+001 003 through the drive, 032 and 055 for 20 s before and after.
 
 **What would take VCDS out of the recordings altogether** is in the
 plan since 19/12 and written that evening ([`plan.md` at 2518fc7](https://github.com/PoJD/aqyecu/blob/2518fc7/docs/engine-health/plan.md), *`tel3`*; was `../proposals.md` C8): a
@@ -88,10 +96,10 @@ behind VCDS's other blocks, and the fault memory*). Built at the desk
 19/12 as `…-tel3` (*A second frame, 0x6B1*, there) and written that
 evening; its session held every field to VCDS (`94`: each agrees, but
 003.4 at a standing idle, where VCDS reads another cell — `ecu/README.md`,
-*The second frame, read on the car*). The table above stands until
-the tools read the frame in VCDS's place (in the plan since 20/12:
-`plan.md`, *The tools off VCDS's logs*; `cyl2860`'s drive goes without
-a VCDS log already, *the owner*); a
+*The second frame, read on the car*). **The tools read the frame in
+VCDS's place since 20/12** (`plan.md`, *The tools off VCDS's logs*:
+`changecheck.py`, `aftercapture.py`, the minute table; what is left
+there), and a captured drive logs nothing by VCDS (*the owner*); a
 warm stop's advance is the frame's since `…-wot4-tel4` — written
 19/12 late night, the frame's spark filled as VCDS's 003.4 is, and
 held to it on `96` (95 % agree at the idle; [`plan.md` at ae227e4](https://github.com/PoJD/aqyecu/blob/ae227e4/docs/engine-health/plan.md), *`tel4` —

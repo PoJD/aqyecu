@@ -176,5 +176,21 @@ class SparkTest(unittest.TestCase):
         self.assertTrue(all(abs(r) < 0.2 for r in far))
 
 
+class FrameSparkTest(unittest.TestCase):
+    """plan.md, *The tools off VCDS's logs*: the spark off 0x6B1 where no
+    003 log is, from `-tel4` alone."""
+
+    def test_tel4_alone(self):
+        offs, vcs = w.frame_spark(w.Capture(os.path.join(FIXTURES, "96_wot4tel4_z1.txt")))
+        self.assertEqual(offs, [("0x6B1", None, None, 0.0, 1.0)])
+        pts = vcs["0x6B1"]["003"]
+        self.assertGreater(len(pts), 4000)          # every 40 ms, five minutes
+        # 003.4 at the idle, 10.1 deg by VCDS over the same minutes
+        mid = sorted(float(f[3]) for _, f in pts)[len(pts) // 2]
+        self.assertTrue(6.0 < mid < 14.0, mid)
+        for name in ("93_wot4tel3clear_z1.txt", "49_warm_drive_z1.txt"):
+            self.assertEqual(w.frame_spark(w.Capture(os.path.join(FIXTURES, name))), ([], {}))
+
+
 if __name__ == "__main__":
     unittest.main()

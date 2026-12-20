@@ -56,13 +56,11 @@ the checksum matched). **At the car, in order**:
    and 0x6B1** kept, one commit and one push.
 
 **Then, a cloud session**:
-1. **The tools read 0x6B1 in VCDS's place** (Part 2, *The tools off
-   VCDS's logs*), checked on `94` and `96`. It needs no drive: it can
-   be done before the capture is there.
-2. `tools/aftercapture.py NN` with this change's `--expect` (Part 2,
-   *After a change*), and `python ecu/cylfuel.py stops CAPTURE --recipe
-   cyl2860-adv8-swing6-throttle-gate-wot4-tel4 --write`.
-3. The private artifacts brought to the image in the ECU (the ECU
+1. `tools/aftercapture.py NN --date YYYY-MM-DD` with this change's
+   `--expect` (Part 2, *After a change*), and `python ecu/cylfuel.py
+   stops CAPTURE --recipe cyl2860-adv8-swing6-throttle-gate-wot4-tel4
+   --write`.
+2. The private artifacts brought to the image in the ECU (the ECU
    document, the presentation).
 
 ## Next — 020 with the pulls at about 20 °C
@@ -70,8 +68,8 @@ the checksum matched). **At the car, in order**:
 `wot4`'s maps stay in the ECU, with the two frames' code.
 1. **020 with the pulls once more on the first captured drive at about
    20 °C outside or over** — a few months off — by the protocol
-   (below) as a drive read on the pulls: the pulls, no warm stop, VCDS
-   **003 alone** throughout (020 is the frame's). **If it shows more
+   (below) as a drive read on the pulls: the pulls, no warm stop, **no
+   VCDS log** (020 and 003 are the frames'). **If it shows more
    knock, a new image then** (*the owner*, 18/12 night).
 
 ## Between the sessions — the image in the ECU
@@ -83,8 +81,9 @@ ECU's own frames 0x6B0 and 0x6B1 and the clearing of the fault memory
 over CAN as they were).
 1. **The MFD back in**; after each drive its pages photographed into
    the display's album, as before.
-2. The fault memory read at each session with VCDS; **any P0301–P0304
-   said to him at once, the lamp lit or not**; on a capture the
+2. The fault memory read at each session — on a capture its fault
+   page (0x6B1), else by VCDS; **any P0301–P0304 said to him at once,
+   the lamp lit or not**; on a capture the
    cylinders are the ECU's own (0x6B0), on the display the converter's.
 3. **Every captured drive keeps 0x6B0 and 0x6B1** (`grep -E
    '^t(1A0|280|288|320|420|480|520|6B0|6B1)'`) and is read by
@@ -95,14 +94,12 @@ over CAN as they were).
 The laptop session — a drive read on the idle alone (the protocol,
 below):
 1. Cold, before the start: Adapt1 and Adapt2 off the MFD's page 6,
-   said by him; then the converter out and the fault memory by VCDS.
-2. The USBtin capture from before the ignition, **VCDS 014 003
-   throughout**.
+   said by him; then the converter out.
+2. The USBtin capture from before the ignition, **no VCDS log**.
 3. **A gentle drive, never above 3,000 rpm, no pulls**, until the oil
    reads 85 °C.
 4. **A warm stop of at least 25 minutes** in the everyday state, the
    A/C off, the parking brake on, nothing touched.
-5. 055 for 20 s and the fault memory at the end.
 
 ## Step 3 — repair A: the cleaner soaked in 3's and 4's chambers and inlet ports, the upper intake off
 
@@ -172,22 +169,26 @@ change's own step says which.
      out. **Without the MFD**: VCDS 032 and 055 for 20 s, as before —
      left out when the image sends the ECU's frame and nothing is
      written that day (the capture's first frames carry 032).
-   - **The fault memory**, by VCDS.
-2. The USBtin capture from before the ignition; **VCDS logs what the
-   ECU's frame lacks** unless the step names other groups: **003
-   alone** on a drive read on the pulls, **014 003** on a drive read
-   on the idle. On an image without the frame: 014 001 003.
+   - **The fault memory**: before a write by VCDS; on a captured
+     drive alone the capture's first fault page (0x6B1) is it.
+2. The USBtin capture from before the ignition, **no VCDS log** on an
+   image with both frames (`…-tel3`, `…-tel4`; the image in the ECU)
+   unless the step names groups. On an image with 0x6B0 alone: 003,
+   014 003 on a drive read on the idle; without the frame: 014 001
+   003.
 3. A drive of at least 20 minutes to oil 90 °C.
 4. **A change that can move the pulls**: a motorway stretch and
    **three to five full-throttle pulls in 3rd or 4th** to about
    5,500 rpm, where it is safe.
 5. **A change that can move the idle**: **a warm stop of at least 25
    minutes** in the everyday state, the A/C off, the parking brake on,
-   nothing touched; **055 for 20 s** at its end.
+   nothing touched; on an image without 0x6B1 **055 for 20 s** at its
+   end.
 6. **A change that can move both, or whose reach is not known — a
    repair, a part**: both.
-7. The fault memory at the end; on an image without the frame 032 and
-   055 for 20 s before it.
+7. The fault memory at the end: the capture's last fault page on an
+   image with 0x6B1; else by VCDS, and on an image without the frame
+   032 and 055 for 20 s before it.
 
 ---
 
@@ -299,11 +300,13 @@ revs before a stop predict nothing (t −1.3).
 
 **Decided here**: the drive runs **until the oil reads 85 °C** (0x606's
 warm gate, `HIST_WARM_OIL_C100`), however long that takes gently, so
-the stop is a warm stop like the nineteen it is set against. **014
-003, no 001** (19/12): the lambda controller beside 3's weak strokes
-(`open.md` S1, *The lambda controller's swing and the weak strokes*)
-is the frame's since `90`, update by update (`ecuframe.py --lambda`);
-014 rides for `misf014`'s series (*After a change*, below). **Read on
+the stop is a warm stop like the nineteen it is set against. **No
+VCDS log** (*the owner*, 20/12; 014 003 from 19/12 until then): the
+lambda controller beside 3's weak strokes (`open.md` S1, *The lambda
+controller's swing and the weak strokes*) is the frame's since `90`,
+update by update (`ecuframe.py --lambda`), the air, the plate, the
+spark and 055 the second frame's; `misf014`'s series ended at `94`,
+the misfires are `misf_ecu` (*After a change*, below). **Read on
 the image in the ECU**: against the long stops
 after pulls on the same image (`fuel34b…wot3`, `86`–`88`, `91`), the
 captures before it only beside them.
@@ -458,44 +461,46 @@ well** the list-A form of H13 adds `common-@H13` (`open.md` A2). 032,
 - **Its drive has no VCDS log** (*the owner*, 20/12, asked why VCDS is
   still run when everything is on the bus): 003's and 055's cells are in
   0x6B1, the fault memory on its fault page. `air=` and `advance=` are
-  read once the tools take them from there (next section); `misf014`
-  has no figure for this drive, `misf_ecu` stands alone.
+  the second frame's (`changecheck.py`'s `second_part`, next section),
+  and `check` says beside each that its series before was VCDS's;
+  `misf014` has no figure for this drive, `misf_ecu` stands alone. It
+  is dated by `--date`: no VCDS log's header gives the day.
 
-## The tools off VCDS's logs — why, and what is to be done
+## The tools off VCDS's logs — why, and what is left
 
 *Taken into the plan by the owner 20/12/2026* (`../proposals.md` F4
-until then). **Why**: 0x6B1 carries 003, 004, 055 and 056 among others,
-held to VCDS on `94` and `96` (`ecu/README.md`, *The second frame, read
-on the car*; 003.4 at a standing idle from `…-wot4-tel4` on), but the
-tools still take those figures from a VCDS log alone.
+until then); **a captured drive needs no VCDS log** (*the owner*, 20/12:
+"nahrávané jízdy už VCDS nepotřebuji"). **Why**: 0x6B1 carries 003,
+004, 055 and 056 among others, held to VCDS on `94` and `96`
+(`ecu/README.md`, *The second frame, read on the car*).
 
-**First, what `cyl2860`'s reading needs**:
-- **`changecheck.py`**: the idle's `air`, `advance`, `throttle`, the
-  spark's gain, `learnt_air` and the rest of 055, the supply (004) and
-  the pulls' air a stroke from 0x6B1, beside what `frame_part` takes
-  from 0x6B0. A capture with no VCDS log runs through, dated by
-  `--date`; `misf014` is left empty, never filled from `misf_ecu`.
-  **003.4 at a standing idle only from an image ending in `-tel4`**:
-  `…-tel3`'s frame holds another cell there.
-- **`aftercapture.py`**: every step runs or says it is left out when
-  the session has no VCDS log; the fault memory, first and last, from
-  `ecuframe.py --faults`.
-- **The check**: on `94` and `96` the frame's figures against the same
-  figures from their VCDS logs over the same seconds, the differences
-  written down; a test holds them. A series that steps where its source
-  changes is said, not smoothed.
+**Done 20/12/2026** (`tools/changecheck.py`, its docstring and
+`second_part`; `tools/aftercapture.py`; `tools/minutetable.py`;
+`tools/weakcontext.py --spark`): the idle's `air`, `throttle`,
+`idle_reg`, `learnt_air`, `supply` and the pulls' `wot_mg` from 0x6B1
+where no VCDS log gave them, `advance` and `spark_gain` from an image
+ending in `-tel4` alone; each figure the frames gave in VCDS's place
+named in the row's `src`, and `check` says where a series changes its
+source. **The check, the same seconds** (`changecheck.held_to_vcds`,
+`test_changecheck.SecondFrameTest`): on `94`'s standing 055.2 +0.002,
+055.3 +0.004 g/s and 004.2 +0.001 V over 258 samples, 003.2 −0.012 g/s
+and 003.3 +0.008° over 61, the pulls' air a stroke 515.6 against
+517.8 mg over 162; on `96` (`-tel4`, a cold idle) 003.4 +0.12° over
+999 samples and the spark's gain −0.190 against −0.195 °/rpm.
+`-tel3`'s b6 at a standing idle read 1.4° over VCDS's: no advance from
+it. **Where the series steps**: the frames read the whole warm idle,
+VCDS's 003 only what its log covered — on `94` the plate 2.12° over
+every warm minute against 1.51° over the 62 seconds of the 003 log
+(1.50 by the frame on those seconds).
 
-**Then**: `minutetable.py`'s air, plate and spark; `weakcontext.py
---vcds` and `--spark`, `altfactor.py`, `loadaxis.py` and `knockscan.py
---cells`' spark column; and **the session's clock**, which a VCDS
-log's header gave: `usbtin_capture.py` (canfuel's, changed there) notes
-the laptop's date and time at its first frame.
-
-**Last, the rules that still ask for VCDS**, once the check has passed:
-the protocol (Part 1 and *After a change*), `vcds.md` *What VCDS is
-still needed for*, `calm1`'s log and `CLAUDE.md`, *Sessions at the
-car*. **What stays VCDS's**: clearing by hand, 098, and any block
-neither frame carries.
+**Left**: `weakcontext.py --vcds` (the fields about the weak strokes),
+`altfactor.py`, `loadaxis.py` and `knockscan.py --cells`' spark column
+still read a VCDS log; and **the session's clock**, which a VCDS log's
+header gave: `usbtin_capture.py` (canfuel's, changed there) to note the
+laptop's date and time at its first frame — until then `changecheck.py
+add` takes `--date`, and refuses a capture with neither. **What stays
+VCDS's**: the fault memory before a write, clearing by hand, 098, and
+any block neither frame carries.
 
 ## After a change — why, and how it is read
 
@@ -539,33 +544,38 @@ cannot reach only spends the evening on showing that.
   adaptations whatever it changes: that is a circumstance
   (`adapt_fresh`), not a reason for the stop.
 
-**What VCDS still logs, and why so little** (*the owner*, 19/12): on
-an image that sends the ECU's own frame (`…-tel2`, `90` on) the
+**What VCDS still logs: nothing on a captured drive** (*the owner*,
+20/12; 19/12 until then, below, for an image with 0x6B0 alone): on an
+image that sends the ECU's own frame (`…-tel2`, `90` on) the
 capture itself carries 014.4 and the misfires by cylinder, 020's four
 retards, 033, 036, 032, 202, 204.1 and 006.4, and `changecheck.py`
-reads them from it (`frame_part`).
-- **003 is what the frame lacks**: the air, the plate and the spark —
+reads them from it (`frame_part`); from `…-tel3` 0x6B1 carries the
+rest (`second_part`).
+- **On 0x6B0 alone, 003 is what the frame lacks**: the air, the plate and the spark —
   the idle's `air`, `advance`, `throttle` and the spark's gain, the
   pulls' air a stroke, the spark against a map's prediction. Logged
   alone it comes about three times as often as in a log of three.
-- **014 beside it on a drive read on the idle, for `misf014` alone**:
+- **There, 014 beside it on a drive read on the idle, for `misf014`
+  alone**:
   that figure's series since 24/9 is what a prediction is read
   against, and the frame's own count (`misf_ecu` — every count, where
   VCDS's row a second catches some; `91`: 9 against 7) has one warm
   idle behind it. It leaves the log when `misf_ecu` has drives enough
   of its own to be read against.
-- **055 is on neither 0x6B0 nor the display**: 20 s of it at the
-  end of a warm stop, for the idle regulator and the learnt idle air.
-- **003 and 055 are both in 0x6B1 since `…-wot4-tel3`**: logged by VCDS
-  only until the tools read them there (*The tools off VCDS's logs*,
-  above); `cyl2860`'s drive already goes without.
+- **055 is on neither 0x6B0 nor the display**: there 20 s of it at
+  the end of a warm stop, for the idle regulator and the learnt idle air.
+- **003 and 055 are both in 0x6B1 since `…-wot4-tel3`**, and the tools
+  read them there (*The tools off VCDS's logs*, above): a captured drive
+  on the image in the ECU logs neither, nor 014 — **`misf014`'s series
+  ends at `94`**, and a change is read on `misf_ecu`.
 - **032 is the frame's on a capture** (its first and last frame) **and
   the display's between** (Adapt1 and Adapt2 on page 6, live — the
   ignition on is enough — and photographed with every drive). Before
   a write he reads it off the display, because the write resets it
   and the capture begins after.
-- **The fault memory is VCDS's alone**, before a write and at the end
-  of every session with VCDS connected.
+- **The fault memory**: on a capture with 0x6B1 its fault page, the
+  first and the last (`ecuframe.py --faults`, `aftercapture.py`); by
+  VCDS before a write and on an image without the second frame.
 
 **One capture shows only a change larger than the spread between
 drives** (the grade over minutes 2–10 of a long warm stop has run

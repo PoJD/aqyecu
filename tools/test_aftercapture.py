@@ -6,6 +6,7 @@ tool's, tested there.
 import io
 import os
 import unittest
+from unittest import mock
 
 import aftercapture as ac
 
@@ -65,6 +66,50 @@ class Parts(unittest.TestCase):
         text = out.getvalue()
         self.assertNotIn("MISSING", text)
         self.assertIn("overrun cuts 25", text)
+
+
+class NoVcdsLog(unittest.TestCase):
+    """A session with no VCDS log (`95`: no line in changecheck's LOGS, the
+    second frame kept): every step says what it leaves out, and the tools
+    are only named, not run."""
+
+    class A:
+        write = True
+        date = None
+        until = None
+        event_en = event_cs = None
+        expect = before = record = None
+
+    def steps(self, *names, **over):
+        calls, out = [], io.StringIO()
+        a = type("A", (self.A,), over)
+        with mock.patch.object(ac, "run", lambda t, args, o: calls.append(args)):
+            for n in names:
+                getattr(ac, "step_" + n)(ac.fixture("95"), a, out)
+        return out.getvalue(), calls
+
+    def test_no_logs_line_is_no_fault(self):
+        text, _ = self.steps("register", write=False)
+        self.assertIn("none     its line in changecheck.py's LOGS", text)
+
+    def test_the_fault_memory_is_the_frames(self):
+        text, calls = self.steps("faults")
+        self.assertIn("no VCDS reading: the memory, first and last, is the frame's", text)
+        self.assertEqual([c[1:] for c in calls], [["--faults", ac.fixture("95")]])
+
+    def test_what_wants_a_log_is_said(self):
+        text, calls = self.steps("frame", "cylinders", "knock")
+        self.assertIn("the frame held to none (left out)", text)
+        self.assertIn("014 by cylinder: left out, no 014 log", text)
+        self.assertIn("020 by cell: left out, no 020 log", text)
+        self.assertFalse(any("--vcds" in c for c in calls))
+
+    def test_add_wants_a_date(self):
+        text, calls = self.steps("change")
+        self.assertIn("add left out", text)
+        self.assertFalse(any("add" in c for c in calls))
+        text, calls = self.steps("change", date="2026-12-19")
+        self.assertIn("--date", calls[0])
 
 
 if __name__ == "__main__":

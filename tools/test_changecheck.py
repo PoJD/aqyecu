@@ -20,6 +20,13 @@ What is held:
 - on a real capture (`49`) the row carries what the other tools give:
   0x606's figures, 3's floor in its known range, the two 032 readings of
   test/fixtures/README.md, and nothing read past `--until`
+- the second frame 0x6B1 in VCDS's place (plan.md, *The tools off VCDS's
+  logs*): on `94` and `96` its figures against the same figures from
+  their VCDS logs over the same seconds, the differences as written in
+  `second_part`'s docstring; 003.4 and the spark's gain from `-tel4`
+  alone; a capture with no VCDS log runs through, dated by `--date`,
+  `misf014` left empty, every figure the frames gave in VCDS's place
+  named in `src`, and `check` says where a series changes its source
 - the figure draws, in both languages, with no script
 """
 
@@ -32,6 +39,7 @@ import os
 import statistics
 import tempfile
 import unittest
+from unittest import mock
 
 import changecheck as cc
 import idledips
@@ -42,8 +50,8 @@ class TableTest(unittest.TestCase):
 
     def test_keys(self):
         self.assertEqual(len(cc.KEYS), len(set(cc.KEYS)))
-        self.assertEqual(cc.FIELDS[2:-3], cc.KEYS + cc.RISES)
-        self.assertEqual(cc.FIELDS[-3:], ("wot_pulls", "event_en", "event_cs"))
+        self.assertEqual(cc.FIELDS[2:-4], cc.KEYS + cc.RISES)
+        self.assertEqual(cc.FIELDS[-4:], ("wot_pulls", "src", "event_en", "event_cs"))
         for m in cc.METRICS:
             if m[0] == "--":
                 self.assertEqual(len(m), 3)
@@ -340,8 +348,129 @@ class FrameTest(unittest.TestCase):
                              "a032_idle_after": 0.0},
                             {"cover014": 99.8, "lambda": -0.1,
                              "a032_idle_after": -3.9, "misf_ecu": 0.9})
+        # the lambda the frame's where the series was VCDS's: named in src
         self.assertEqual(row, {"cover014": 100.0, "lambda": -0.1,
-                               "a032_idle_after": -3.9, "misf_ecu": 0.9})
+                               "a032_idle_after": -3.9, "misf_ecu": 0.9,
+                               "src": "lambda"})
+
+
+class SecondFrameTest(unittest.TestCase):
+    """0x6B1 against VCDS over the same seconds: `94` (`-tel3`, 003 through
+    the drive, 055 004 056 at the standing) and `96` (`-tel4`, 003 through
+    five minutes of a cold idle; its log set by its own values, 41.49 s --
+    test/fixtures/README.md -- for no driving log is beside it)."""
+
+    @classmethod
+    def setUpClass(cls):
+        def read(name):
+            path = os.path.join(FIXTURES, name)
+            frames = idledips.canlog.parse_file(path)
+            wcap = cc.weakcontext.Capture(path, frames)
+            _, bursts, second = cc.ecuframe.read_both(path, frames)
+            return path, wcap, bursts, second
+        path, wcap, bursts, second = read("94_wot4tel3_z1.txt")
+        cls.held94 = cc.held_to_vcds(wcap, cc.logs_of("94"), second, bursts,
+                                     tel4=False)
+        cls.part94 = cc.second_part(wcap, second, bursts, tel4=False)
+        path, wcap, bursts, second = read("96_wot4tel4_z1.txt")
+        log = [p for p in cc.logs_of("96") if p.endswith("-003.csv")]
+        standing = lambda t: any(r.T[0] <= t <= r.T[-1] for r in wcap.all_runs)
+        with mock.patch.object(cc.cylscan, "WARM_OIL_C", -100.0):
+            cls.held96 = cc.held_to_vcds(wcap, log, second, bursts, True,
+                                         {log[0]: 41.49}, standing)
+            cls.part96 = cc.second_part(wcap, second, bursts, True, standing)
+
+    def _within(self, held, key, n, limit):
+        got, vcds, frame = held[key]
+        self.assertGreaterEqual(got, n, key)
+        self.assertLess(abs(frame - vcds), limit, (key, vcds, frame))
+
+    def test_94_the_standing_and_the_drive(self):
+        h = self.held94
+        self._within(h, "idle_reg", 250, 0.01)      # +0.002 g/s
+        self._within(h, "learnt_air", 250, 0.01)    # +0.004
+        self._within(h, "supply", 250, 0.01)        # +0.001 V
+        self._within(h, "air", 50, 0.03)            # -0.012 g/s
+        self._within(h, "throttle", 50, 0.03)       # +0.008 deg
+        got, vcds, frame = h["wot_mg"]              # 517.8 against 515.6 mg
+        self.assertGreater(got, 100)
+        self.assertLess(abs(frame / vcds - 1.0), 0.01)
+
+    def test_tel3_gives_no_spark(self):
+        # `-tel3`'s b6 at a standing idle is another cell: 1.4 deg over
+        for got in (self.held94, self.part94):
+            self.assertNotIn("advance", got)
+            self.assertNotIn("spark_gain", got)
+        self.assertIn("94", cc.TEL3)
+        self.assertNotIn("96", cc.TEL3)
+
+    def test_96_the_spark_on_tel4(self):
+        h = self.held96
+        self._within(h, "advance", 900, 0.25)       # +0.12 deg
+        self._within(h, "air", 900, 0.03)
+        self._within(h, "throttle", 900, 0.03)
+        # the spark's gain at a cold idle, VCDS's -0.195 deg/rpm
+        got, vcds, frame = h["spark_gain"]
+        self.assertGreater(got, 900)
+        self.assertLess(vcds, -0.1)
+        self.assertLess(abs(frame - vcds), 0.01)
+        self.assertLess(abs(self.part96["spark_gain"] - vcds), 0.02)
+
+    def test_the_frames_where_vcds_was_named(self):
+        row = cc.with_frame({"air": None, "advance": 10.0},
+                            {"air": 2.8, "advance": 12.0}, cc.SECOND_FILLS)
+        self.assertEqual(row, {"air": 2.8, "advance": 10.0, "src": "air"})
+        row = cc.with_frame(row, {"lambda": 0.1, "misf_ecu": 1.0})
+        self.assertEqual(row["src"], "air lambda")
+        self.assertEqual(row["misf_ecu"], 1.0)
+
+    def test_check_says_the_source_changed(self):
+        rows = [{"cap": "90", "air": "2.80", "src": ""},
+                {"cap": "91", "air": "", "src": ""},
+                {"cap": "97", "air": "2.90", "src": "air"},
+                {"cap": "98", "air": "2.85", "src": "air"}]
+        say = lambda cap: cc.source_changed(
+            "air", cc.sources(rows[cap]),
+            [r for r in rows if int(r["cap"]) < int(rows[cap]["cap"])], rows[cap])
+        self.assertEqual(say(2), "src_new")
+        self.assertIsNone(say(3))
+        self.assertIsNone(say(0))
+        for lang in cc.WORDS:
+            self.assertIn("src_new", cc.WORDS[lang])
+            self.assertIn("src_old", cc.WORDS[lang])
+
+
+class NoVcdsLogTest(unittest.TestCase):
+    """A capture with no VCDS log (`cyl2860`'s drive): `94` read as if its
+    session had logged nothing."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.row = cc.measure(os.path.join(FIXTURES, "94_wot4tel3_z1.txt"),
+                             logs=[], date="2026-12-19")
+
+    def test_runs_through_dated_by_date(self):
+        r = self.row
+        self.assertEqual(r["date"], "2026-12-19")
+        for k in ("air", "throttle", "idle_reg", "learnt_air", "supply",
+                  "wot_mg", "lambda", "cover014", "misf_ecu"):
+            self.assertIsNotNone(r.get(k), k)
+        src = r["src"].split()
+        for k in ("air", "throttle", "idle_reg", "learnt_air", "supply",
+                  "wot_mg", "lambda", "cover014"):
+            self.assertIn(k, src)
+        self.assertNotIn("misf_ecu", src)           # the frame's own, always
+
+    def test_misf014_never_from_the_frame(self):
+        self.assertIsNone(self.row.get("misf014"))
+        self.assertIsNone(self.row.get("advance"))  # `-tel3`
+
+    def test_add_wants_a_date(self):
+        with mock.patch.object(cc, "measure", return_value={"cap": "94", "date": None}), \
+                mock.patch.object(cc, "save") as save:
+            with self.assertRaises(SystemExit):
+                cc.main(["add", "94"])
+            save.assert_not_called()
 
 
 class MeterStateTest(unittest.TestCase):

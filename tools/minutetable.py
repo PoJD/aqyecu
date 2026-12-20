@@ -26,15 +26,21 @@ markdown table, transposed (one row per quantity, so it fits a phone):
   per cent too where the second frame 0x6B1 gives the cap), the
   knock control's largest retard and its knocks, in the minute and since
   the capture's start; the lambda controller,
-  both probes, 032's two cells. These need no name from the mark. At a
+  both probes, 032's two cells; **from the second frame 0x6B1** (a recipe
+  ending in `-tel3` or `-tel4`) 003's air, plate and spark, the minute's
+  medians, in VCDS's place (plan.md, *The tools off VCDS's logs*; the
+  spark at a standing idle is 003.4 as VCDS shows it from `-tel4` alone).
+  These need no name from the mark. At a
   standstill the roughness and the misfires stand with the idle's rows.
 
     python tools/minutetable.py CAPTURE "C:/.../name 14-33-3 YY-MM-DD.CSV" --lang cs
     python tools/minutetable.py CAPTURE --lang cs      # no VCDS log this session
 
-The VCDS log may hold any groups (one to three): on an image with the
-ECU's own frame the session logs only what the frame lacks -- 003, for
-the air, the plate and the spark -- and 014's rows are then left out.
+The VCDS log may hold any groups (one to three), or be left out: on an
+image with both frames the session needs none (`cyl2860`'s drive on),
+and on one with 0x6B0 alone it logs only what the frame lacks -- 003,
+for the air, the plate and the spark -- and 014's rows are then left
+out.
 
 Run it under a monitor from the capture's start, never plain livewatch.py.
 """
@@ -77,7 +83,7 @@ LABELS = {
         "e_rough": "roughness 1 / 2 / 3 / 4", "e_misf": "misfires in the minute 1 / 2 / 3 / 4",
         "e_ret": "retard in the minute, largest (knocks) 1 / 2 / 3 / 4",
         "e_drive": "retard since the start, largest (knocks) 1 / 2 / 3 / 4", "e_lam": "lambda / front / rear",
-        "e_load": "load",
+        "e_load": "load", "e_air": "air / plate / spark",
         "e_032": "032 idle / part", "e_caught": "frame caught",
         "band1": {True: "band1 learnt", False: "band1 not learnt", None: "band1 ?"},
     },
@@ -101,7 +107,7 @@ LABELS = {
         "e_rough": "neklid 1 / 2 / 3 / 4", "e_misf": "misfiry za minutu 1 / 2 / 3 / 4",
         "e_ret": "retard za minutu, nejvíc (klepnutí) 1 / 2 / 3 / 4",
         "e_drive": "retard za celou jízdu, nejvíc (klepnutí) 1 / 2 / 3 / 4", "e_lam": "lambda / přední / zadní",
-        "e_load": "zátěž",
+        "e_load": "zátěž", "e_air": "vzduch / klapka / předstih",
         "e_032": "032 volnoběh / část. zátěž", "e_caught": "rámec zachycen",
         "band1": {True: "band1 naučen", False: "band1 nenaučen", None: "band1 ?"},
     },
@@ -287,7 +293,14 @@ def ecu_rows(frames, L, lang, window_s=60.0):
     share = caught["frames"] / (caught["frames"] + caught["lost"])
     caps = [r.fields["cap"] for r in second if r.t >= t1 - window_s and r.fields.get("cap")]
     load = ecu_load(f["load"], statistics.median_low(caps) if caps else None)
-    return [(L["e_rough"], rough), (L["e_misf"], misf), (L["e_load"], load),
+    fast = [r for r in second if r.t >= t1 - window_s and "plate" in r.fields]
+    air = []
+    if fast:
+        def cell(name, d):
+            return med([ecuframe.m59tel.scaled2(name, r.fields[name]) for r in fast], d)
+        air = [(L["e_air"], "%s g/s / %s° / %s°" % (cell("air", 2), cell("plate", 1),
+                                                     cell("spark", 1)))]
+    return [(L["e_rough"], rough), (L["e_misf"], misf), (L["e_load"], load)] + air + [
             (L["e_ret"], ret + " °KW"), (L["e_drive"], drive + " °KW"),
             (L["e_lam"], "%s %% / %s V / %s V" % (med(f["lam"], 2), med(f["front"], 3),
                                                   med(f["rear"], 3))),

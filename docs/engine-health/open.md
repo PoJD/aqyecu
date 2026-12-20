@@ -495,20 +495,21 @@ injectors', H23 the ECU's throttle model against the new throttle body.
 
 **Next** (`plan.md` Part 1; *the owner*: only confirmed steps, 12/12):
 **`cyl2860`'s drive read on the idle**, the capture alone with no VCDS
-log (*the owner*, 20/12), **and the tools taught to read 0x6B1 in
-VCDS's place**, in a cloud session; then **020 with the pulls once more on the
+log (*the owner*, 20/12: a captured drive needs none — the tools read
+0x6B1 in VCDS's place since 20/12, `plan.md`, *The tools off VCDS's
+logs*), in a cloud session; then **020 with the pulls once more on the
 first captured drive at about 20 °C outside or over** — no step is
 added before two such drives: **if it shows more knock, a new image
 then** (*the owner*, 18/12 night). Between sessions the MFD back in — the converter's 4.0 since 19/12 night,
 its TRI with it since 20/12 (put up by mfd15's `tools/odss.py`) —
-its pages photographed after each drive; the fault memory read at each VCDS session, **any
+its pages photographed after each drive; the fault memory read at each session (on a capture its fault page), **any
 P0301–P0304 said to him at once, the lamp lit or not** (A008.3).
 
 **Kept for later** (the routine and every test: *The plan, the routine,
 and what is kept for later*, at the end of this file):
 - **`calm1`** (*the owner*, 11/12), no date: a gentle drive under 3,000
-  rpm with no pulls and a 25-minute warm stop, VCDS 014 003 and the
-  capture — whether a stop swells without pulls before it (S1, *After
+  rpm with no pulls and a 25-minute warm stop, the capture alone —
+  whether a stop swells without pulls before it (S1, *After
   the pulls and after a calm drive*).
 - **Step 3, repair A — the cleaner soaked in 3's and 4's chambers and
   inlet ports through the plug holes, the upper intake off, with a BG
@@ -5727,7 +5728,8 @@ slightly; put back the same day (`refuted.md` D9).
   19/12).
 - **The engine lamp**: **flashing** — ease off at once, stop where safe,
   engine off, into the chat (the one real converter risk); **steady** —
-  drive on, the memory read when VCDS is next connected. At any lamp the
+  drive on, the memory read when VCDS is next connected or on the next
+  capture's fault page (0x6B1). At any lamp the
   odometer, the tank's needle and the outside temperature into the chat,
   and 032 read before the code is cleared — off the display's page 6,
   the ignition on (8a: no freeze frame).
@@ -5738,7 +5740,10 @@ slightly; put back the same day (`refuted.md` D9).
   (*the owner*, 19/12; `vcds.md`, *What VCDS is still needed for*): 032,
   020, 014's state and the misfires by cylinder, 033, 036, 202 and
   006.4 come from the capture (0x6B0) and stand on the MFD between
-  captures. **VCDS is for the fault memory, 003 and 055.**
+  captures; **003, 004, 055/056 and the fault memory from the second
+  frame 0x6B1** (*the owner*, 20/12: a captured drive needs no VCDS
+  log; `plan.md`, *The tools off VCDS's logs*). **VCDS is for the fault
+  memory before a write, clearing by hand and 098.**
 - **With VCDS connected**: the fault memory read and saved after every
   session, cleared by the owner by hand, never after a plain drive; **a
   code in the memory before a logged drive pauses it** until cleared or
@@ -5748,10 +5753,9 @@ slightly; put back the same day (`refuted.md` D9).
   20 s) only with neither**. A near-stall, a rough run or the amber
   ASR lamp means a terminal not home — engine off, the plug checked, the
   memory read.
-- **A captured drive**, whenever the laptop rides along: **VCDS 003
-  alone** (the air, the plate and the spark, which the frame lacks),
-  **014 beside it and 055 for 20 s at the end when the drive is read on
-  its warm stop** (`plan.md`, *The protocol after every change*); two
+- **A captured drive**, whenever the laptop rides along: **the capture
+  alone, no VCDS log** on the image in the ECU (`plan.md`, *The
+  protocol after every change*); two
   or three full-throttle pulls once the oil is at 90 °C; no injector cut
   (`tools/cylscan.py` names the cylinders; *Naming the cylinder*); **"konec"** into
   the chat ends it; a stop of about five minutes when Claude asks for

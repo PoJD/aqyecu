@@ -88,7 +88,8 @@ mean is printed beside, for the drift every moment shares.
 ``--spark``
     The governor's spark, from every 003 sample at a warm, A/C-off
     standing idle in the logs `SESSIONS` lists (not only round weak
-    strokes): the advance less its mean over `SPARK_LOCAL_S` either side,
+    strokes), or of the second frame 0x6B1 on a capture with none from an
+    image ending in `-tel4` (`frame_spark`): the advance less its mean over `SPARK_LOCAL_S` either side,
     against engine speed averaged over one cycle at `SPARK_LAGS` before
     the sample, less its own mean -- the correlation and the slope, degrees
     per rpm. How much spark the ECU takes for a stroke's overshoot.
@@ -804,18 +805,41 @@ def vcds_profiles(caps, vcds_dir=VCDS_DIR):
     return acc, used
 
 
+def frame_spark(cap):
+    """(offs, vcs) as `offsets()` gives them, of the second frame's spark:
+    003.4 on 0x6B1's pages 0 and 4 as one log on the capture's own clock
+    -- from an image ending in `-tel4` alone (`ecuframe.TEL3`); ([], {})
+    on any other capture (plan.md, *The tools off VCDS's logs*)."""
+    import ecuframe
+    if cap.name in ecuframe.TEL3:
+        return [], {}
+    _, _, second = ecuframe.read_both(cap.path)
+    pts = [(r.t, ["", "", "", str(ecuframe.m59tel.scaled2("spark", r.fields["spark"]))])
+           for r in second if "plate" in r.fields]
+    if not pts:
+        return [], {}
+    return [("0x6B1", None, None, 0.0, 1.0)], {"0x6B1": {"003": pts}}
+
+
 def spark(caps, vcds_dir=VCDS_DIR, logs=None):
     """([(lag, r, degrees per rpm)], samples): group 003's advance against
     engine speed `lag` seconds before it, at a warm, A/C-off standing idle.
-    `logs` narrows SESSIONS' logs to these names (a test)."""
+    `logs` narrows SESSIONS' logs to these names (a test). A capture with
+    no 003 log in SESSIONS gives the second frame's spark where it has it
+    (`frame_spark`): every 40 ms, where VCDS's came three times a second
+    -- on `96` the gain -0.190 against VCDS's -0.195 deg/rpm over the
+    same seconds (`changecheck.held_to_vcds`)."""
     sums = {lag: [0, 0.0, 0.0, 0.0, 0.0, 0.0] for lag in SPARK_LAGS}
     n = 0
     for cap in caps:
         names = [x for x in SESSIONS.get(cap.name, ())
                  if logs is None or x in logs]
-        if not names:
+        if names:
+            offs, vcs = offsets(cap, [os.path.join(vcds_dir, x) for x in names])
+        elif logs is None:
+            offs, vcs = frame_spark(cap)
+        else:
             continue
-        offs, vcs = offsets(cap, [os.path.join(vcds_dir, x) for x in names])
         n += spark_sums(cap, offs, vcs, sums)
     return spark_rows(sums), n
 

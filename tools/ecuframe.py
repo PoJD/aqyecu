@@ -269,6 +269,12 @@ CAN_ID = m59tel.CAN_ID
 #: The second frame (a recipe ending in -tel3 or -tel4): the same counter,
 #: eight pages.
 CAN_ID2 = m59tel.CAN_ID2
+#: Captures whose 0x6B1 is `...-tel3`'s: its b6 is the last cylinder's
+#: ignition byte, which at a standing idle (the spark fired by time) is
+#: not 003.4 -- `94`: 1.4 deg over VCDS's on the same seconds. From
+#: `...-tel4` (`96` on) it is 003.4 as VCDS shows it (`m59tel.tel4`;
+#: `changecheck.held_to_vcds`).
+TEL3 = ("92", "93", "94", "95")
 #: 0x6B1 is asked for straight after 0x6B0: on the bus it stands within
 #: this of the 0x6B0 of its burst (a frame lasts a quarter of a
 #: millisecond; the adapter's clock counts whole ones).

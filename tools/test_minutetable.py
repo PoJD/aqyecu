@@ -134,6 +134,23 @@ class TheEcusRows(unittest.TestCase):
                          [knocks.count(c) for c in (1, 2, 3, 4)])
         self.assertIn("4.5", drive.split(" / ")[1])
 
+    def test_the_air_plate_and_spark_from_the_second_frame(self):
+        """plan.md, *The tools off VCDS's logs*: 003 off 0x6B1, no VCDS
+        log. `96`'s idle (`-tel4`): VCDS 003 over it 3.04 g/s, 2.9 deg,
+        10.1 deg; none on `91`, which has no second frame."""
+        fixtures = os.path.join(os.path.dirname(VCDS), "..")
+        for lang in ("en", "cs"):
+            L = mt.LABELS[lang]
+            frames = mt.canlog.parse_file(os.path.join(fixtures, "96_wot4tel4_z1.txt"))
+            row = dict(mt.ecu_rows(frames, L, lang))[L["e_air"]]
+            air, plate, spark = (float(x.split()[0].rstrip("°").replace(",", "."))
+                                 for x in row.split(" / "))
+            self.assertTrue(2.5 < air < 3.5, row)
+            self.assertTrue(2.0 < plate < 4.0, row)
+            self.assertTrue(6.0 < spark < 14.0, row)
+        frames = mt.canlog.parse_file(os.path.join(fixtures, "91_wot3tel2b_z1.txt"))
+        self.assertNotIn(mt.LABELS["en"]["e_air"], dict(mt.ecu_rows(frames, mt.LABELS["en"], "en")))
+
     def test_the_roughness_says_whether_band_1_is_learnt(self):
         """The owner, at the car, 19/12/2026. The ends of `91`: 204.1 was
         learnt 383 s into it; the frame has it on page 0."""
