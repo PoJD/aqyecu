@@ -1705,7 +1705,7 @@ release. Nothing to apply.
 
 Read with `A013-replay.py`, `latest.md` and `disagreements.md`.
 `A013-replay.py` run read-only from the repository root (`python3 -I`,
-the output to the scratchpad), without `--images-only`: exit 0, every
+the output to the scratchpad), first without `--images-only`: exit 0, every
 figure as published — the three decoder cases, the sensitivity table
 (z −1.18, +0.73, −1.11, +0.70, −0.21), +18.05 % and +11.41 %, C2
 −3.64 % over 29.5 pooled minutes, the wheel's 3.256 / 3.456 with
@@ -1718,11 +1718,16 @@ historical spread from `cylinder-fuel.csv`. **All four hold.** Two are
 bugs of the code before the evening it was written for (A013.1, A013.2),
 fixed with their tests; A013.3 changes how the evening is read, not what
 is done at the car; A013.4's tool gap is closed, and its hardware
-questions stay what the README already says is not checked. **The
-desk's ten-state claim was not re-run here** (the owner's original was
-not fetched for this answer); the auditor's 196,608 vectors on three
-states were run by the auditor, on the project's interpreter, and are
-taken as its own.
+questions stay what the README already says is not checked. **The images
+checked again from the owner's original** (from his private artifact
+into the scratchpad, SHA-256 `4b7b4682…ca8f` checked; *as first
+written*: not re-run, the original not fetched): `A013-replay.py
+--images-only --jobs 2` exit 0 — both hashes and maps match, 704 bytes
+apart, 65,536 matching vectors in each of base, A and B; `m59img.py
+shaped` gives `31da0f44…ca3e` (`…-tel5`) and `8f975bc1…4f33`
+(`…-tel4`), the recorded hashes; `cylfuel.py code --image ORIGINAL
+--recipe …-tel5 --against …-tel4` exit 0, all ten states at 65,536
+inputs on the ECU's own lookup as the maps and as `…-tel4`.
 
 ### A013.1 — A late status can label the wrong run: **accepted**
 
