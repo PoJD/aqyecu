@@ -34,7 +34,7 @@ import sys
 BUS_IDS = frozenset({
     "050", "0C2", "1A0", "280", "288", "320", "420", "480", "488", "4A0",
     "520", "5A0", "5D0", "5D8",
-    "200",                 # now and then, three bytes, on clean captures too
+    "200",                 # the tester: VCDS opening a session (canfuel's can-decoding.md)
     "6B0", "6B1", "6B2",   # the ECU's own frames, on the images that send them
 })
 FRAME = re.compile(r"^t([0-9A-F]{3})([0-8])")
