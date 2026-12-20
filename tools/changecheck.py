@@ -413,6 +413,8 @@ METRICS = (
     ("weak3", "3's weak strokes per 1000", "slabé takty trojky na 1000", "", -1, 1),
     ("weak_others", "the others' weak strokes per 1000", "slabé takty ostatních na 1000", "", -1, 1),
     ("weak_all", "all four's weak strokes per 1000", "slabé takty všech čtyř na 1000", "", -1, 1),
+    ("weak14n", "pair 1/4's weak strokes per 1000, by name", "slabé takty páru 1/4 na 1000, podle jmen", "", -1, 1),
+    ("weak23n", "pair 2/3's weak strokes per 1000, by name", "slabé takty páru 2/3 na 1000, podle jmen", "", -1, 1),
     ("--", "The pairs, by the crank wheel (no names)", "Páry podle kola (bez jmen)"),
     ("weak14", "pair 1/4's weak strokes per 1000", "slabé takty páru 1/4 na 1000", "", -1, 1),
     ("weak23", "pair 2/3's weak strokes per 1000", "slabé takty páru 2/3 na 1000", "", -1, 1),
@@ -540,7 +542,8 @@ def _num(x):
 #: since 18/12/2026; a cut, block 202 or the strongest slot before).
 BY_NAME = ("floor_grade", "swell_grade", "common", "floor_share",
            "swell_share", "longest_floor", "floor_d3", "deepest", "weak3",
-           "weak_others", "d1", "d3", "d4", "d2", "swells_h", "swell_depth",
+           "weak_others", "weak14n", "weak23n", "d1", "d3", "d4", "d2",
+           "swells_h", "swell_depth",
            "first_swell", "d3_e", "common_e", "weak3_e", "d3_l", "swell_l",
            "e1", "e3", "e4", "e2")
 #: A decision (15/12/2026, `77`): where the named windows are less than
@@ -565,7 +568,8 @@ def idle_part(scap):
                floor_share=f["floor_share"], swell_share=f["swell_share"],
                longest_floor=f["longest_floor_min"], floor_d3=f["floor_d3"],
                deepest=f["deepest"], weak3=f["weak3"],
-               weak_others=f["weak_others"], weak_all=f["weak_all"])
+               weak_others=f["weak_others"], weak_all=f["weak_all"],
+               weak14n=f["weak14n"], weak23n=f["weak23n"])
     for c in (1, 3, 4, 2):
         out[f"d{c}"] = f[f"d{c}"]
         out[f"e{c}"] = f[f"e{c}"]
@@ -1451,6 +1455,7 @@ WINDOW = dict(
         "idle_min", "grade", "floor_grade", "swell_grade", "common",
         "common_all", "dips", "floor_share", "swell_share", "longest_floor",
         "floor_d3", "deepest", "weak3", "weak_others", "weak_all",
+        "weak14n", "weak23n",
         "d1", "d3", "d4", "d2", "e1", "e3", "e4", "e2")},
     weak14="the longest stop, by the crank wheel on the overrun before it (pairscan)",
     weak23="the longest stop, by the crank wheel on the overrun before it (pairscan)",
@@ -1542,6 +1547,7 @@ def compare(rows, cap, key, base=None):
 #: cannot be shown by any drive, and `check` says so (the audit's A008.2:
 #: against `81` alone, no weak strokes at all would read "not shown").
 NEVER_NEGATIVE = ("weak3", "weak_others", "weak_all", "weak14", "weak23",
+                  "weak14n", "weak23n",
                   "swells_h", "hunt_rpm", "lambda_sd", "misf014")
 
 

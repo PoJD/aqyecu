@@ -520,10 +520,13 @@ class ASelection(OnTheImage):
         def line(ms, can_id, data):
             return f"t{can_id:03X}8{bytes(data).hex().upper()}{ms:04X}"
 
-        def capture(name, status):
+        def capture(name, status, second=None):
+            """0x280 at nought from 1,000 ms, the engine turning at 1,300;
+            `status` twice before it (`second` in place of the later one)."""
             lines = [line(1000 + 10 * k, 0x280, (0,) * 8) for k in range(20)]
             if status is not None:
                 lines.insert(5, line(1052, m59tel.CAN_ID3, status))
+                lines.insert(10, line(1102, m59tel.CAN_ID3, second or status))
             lines.append(line(1300, 0x280, (0, 0, 0x80, 0x0C, 0, 0, 0, 0)))
             return TheTable.capture(self, name, lines)
 
@@ -539,6 +542,16 @@ class ASelection(OnTheImage):
                 cylfuel.measure(capture("100_a_z1.txt", None), "sel-tel5")
             with self.assertRaisesRegex(ValueError, "is no such recipe"):
                 cylfuel.measure(capture("101_a_z1.txt", chosen), "sel-tel4")
+            # the audit's A013.1: what does not settle the four is refused
+            with self.assertRaisesRegex(ValueError, "the last two statuses"):
+                cylfuel.measure(capture("102_a_z1.txt", own, second=chosen),
+                                "sel-tel5")
+            path = TheTable.capture(self, "103_a_z1.txt", [
+                line(1000 + 10 * k, 0x280, (0,) * 8) for k in range(20)]
+                + [line(1300, 0x280, (0, 0, 0x80, 0x0C, 0, 0, 0, 0)),
+                   line(1310, m59tel.CAN_ID3, chosen)])
+            with self.assertRaisesRegex(ValueError, "no status before the start"):
+                cylfuel.measure(path, "sel-tel5")
 
 
 class TheStore(OnTheImage):

@@ -3647,12 +3647,18 @@ them as `…-tel4` does at every engine speed and load.
   `--restore --confirm` sends one request, numbered one more than the
   one accepted last, only with no engine speed on 0x280 and 0x6B2 on
   the bus, and says accepted (the last two statuses alike and carrying
-  the four), refused, not taken in or no answer. **It writes to the
-  bus, so it is run on the owner's word, each time** (CLAUDE.md), as
-  `ecuclear.py --confirm` is. A capture from this image keeps 0x6B2
-  (`|6B0|6B1|6B2`), and `cylfuel.py stops` and `tools/ecuframe.py`
-  (`selection()`, its report) read the four the ECU used from it, never
-  from the recipe.
+  the four), refused, not taken in or no answer; listening alone,
+  `--expect own|set 1=V 3=V 4=V 2=V` exits 1 unless the last two
+  statuses carry those four, active or not as said (the audit's
+  A013.4: a listen's nought alone says nothing of the four). **It
+  writes to the bus, so it is run on the owner's word, each time**
+  (CLAUDE.md), as `ecuclear.py --confirm` is. A capture from this
+  image keeps 0x6B2 (`|6B0|6B1|6B2`), and `cylfuel.py stops` and
+  `tools/ecuframe.py` (`selection()`, its report) read the four the ECU
+  used from it, never from the recipe — **and only when the statuses
+  before the start settle them** (A013.1): the start seen, two or more
+  before it, the last two alike, one start in the capture; a status
+  after the start labels nothing, and an unsettled capture is refused.
 - **What the desk checked** (`python m59tel.py --image ORIGINAL`, its
   last part, 17 checks; `python cylfuel.py code --image ORIGINAL
   --recipe cyl2860-adv8-swing6-throttle-gate-wot4-tel5 --against

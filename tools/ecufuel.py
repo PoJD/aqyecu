@@ -173,11 +173,34 @@ def verdict(before, after, number, four, same=2):
     return "odd", "0x6B2 changed otherwise: read the capture"
 
 
+def as_expected(status, n, expect):
+    """None when the status is `expect` -- ("own" or "set", the four by
+    cylinder): the last two 0x6B2 alike, the sum right, active for "set"
+    and not for "own", the four the same; else what differs (the audit's
+    A013.4: a listen-only exit of nought does not by itself say which
+    four the ECU holds)."""
+    kind, four = expect
+    want = tuple(four[c] for c in CYL)
+    if n < 2:
+        return "fewer than two statuses alike at the end"
+    if not status["sum_ok"]:
+        return "its sum is wrong"
+    if status["active"] != (kind == "set"):
+        return ("active: a request's four" if status["active"]
+                else "not active: the image's own four")
+    if status["bytes"] != want:
+        return "the four are " + " ".join(f"{c}={v}" for c, v in
+                                          zip(CYL, status["bytes"]))
+    return None
+
+
 def session(ser, op, four, confirm, path, listen_s=2.0, wait_s=2.0,
-            out=sys.stdout, clock=time.monotonic):
+            out=sys.stdout, clock=time.monotonic, expect=None):
     """Listens, sends the request when `confirm` and nothing refuses it,
     listens again. Returns the exit code: 0 accepted (or nothing asked
-    for and nothing in the way), 1 sent and not accepted, 2 not sent."""
+    for and nothing in the way -- and, listening with `expect`, the
+    status as expected), 1 sent and not accepted (or not as expected),
+    2 not sent."""
     lines, _ = ecuclear.listen(ser, listen_s, clock)
     write(lines, path)
     before, n, rpm = state(path)
@@ -187,7 +210,16 @@ def session(ser, op, four, confirm, path, listen_s=2.0, wait_s=2.0,
         print(f"NOT SENT: {why}", file=out)
         return 2
     if op is None:
-        return 0
+        if expect is None:
+            return 0
+        differs = as_expected(before, n, expect)
+        if differs is None:
+            print("AS EXPECTED: the image's own four, not active, the last "
+                  "two statuses alike" if expect[0] == "own" else "AS EXPECTED: the request's four, active, the last two "
+                  "statuses alike", file=out)
+            return 0
+        print(f"NOT AS EXPECTED: {differs}", file=out)
+        return 1
     wire = None if op == m59tel.FUEL_RESTORE else tuple(four[c] for c in CYL)
     number = before["accepted"] % 255 + 1
     send = frame(op, wire or (), number)
@@ -226,11 +258,22 @@ def main(argv=None):
                     help="seconds heard after it (default 2)")
     ap.add_argument("--out", metavar="FILE",
                     help="keep the frames heard as a capture (the recorder's format)")
+    ap.add_argument("--expect", nargs=5, metavar=("own|set", "C=V", "C=V", "C=V", "C=V"),
+                    help="listening alone: exit 1 unless 0x6B2's last two "
+                         "statuses carry these four, not active (own) or "
+                         "active (set), the sum right")
     args = ap.parse_args(argv)
     if args.confirm and not (args.set or args.restore):
         ap.error("--confirm sends a request: give --set or --restore")
+    if args.expect and (args.set or args.restore):
+        ap.error("--expect goes with listening alone")
     try:
         four = parse_set(args.set) if args.set else None
+        expect = None
+        if args.expect:
+            if args.expect[0] not in ("own", "set"):
+                raise ValueError("--expect own or set, then the four")
+            expect = (args.expect[0], parse_set(args.expect[1:]))
     except ValueError as e:
         ap.error(str(e))
     op = m59tel.FUEL_SET if four else m59tel.FUEL_RESTORE if args.restore else None
@@ -251,7 +294,8 @@ def main(argv=None):
                   + ("NORMAL -- this node ACKs the bus and may send"
                      if args.confirm else "LISTEN ONLY -- nothing can be sent"))
             try:
-                code = session(ser, op, four, args.confirm, path, args.listen, args.wait)
+                code = session(ser, op, four, args.confirm, path, args.listen, args.wait,
+                               expect=expect)
             finally:
                 ser.write(b"C" + CR)
                 ser.flush()

@@ -344,6 +344,18 @@ factor — read on 006 at a session's start and end. Its `--expect`, written
 into `plan.md` Part 2 if he takes it: the air over the model 0.95–1.0 at
 20–35°, every pull high, the idle predicted unmoved.
 
+### C7. The `…-tel5` sets again, in the other order, and once on unchanged bytes
+
+*New 20/12, from the audit's A013.3.* The evening `plan.md` names reads
+the base after a drive with pulls, A after 25 minutes' idling and B
+always last, so each set's stop starts from another history. A second
+evening — **B before A**, and **one stop on the image's own four after a
+stop** (the restart alone, nothing changed) — would measure what the
+order and the restart move by themselves, beside what the bytes move. Its
+cost: another two hours at the car, no write. Worth asking only once the
+first evening has shown 0x6B2 settled on each set (`ecuframe.py`'s
+report) and the windows held whole.
+
 ---
 
 ## D. A record of every drive

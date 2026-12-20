@@ -1699,7 +1699,8 @@ class WhichImage(unittest.TestCase):
         self.assertEqual(chosen["taken"], 3)
         bad = bytearray(st)
         bad[7] ^= 1
-        p2 = self.path("99_x_z1.txt", [Frame(900, m59tel.CAN_ID3, bytes(bad))] + capture2(50))
+        p2 = self.path("99_x_z1.txt", [Frame(ms, m59tel.CAN_ID3, bytes(bad))
+                                        for ms in (740, 900)] + capture2(50))
         self.assertIsNone(ecuframe.selection(p2)["used"])   # the sum wrong: the maps' own
         self.assertIsNone(ecuframe.selection(self.p94))
         out = io.StringIO()
@@ -1713,6 +1714,46 @@ class WhichImage(unittest.TestCase):
         out = io.StringIO()
         ecuframe.report_selection(self.p94, out=out)
         self.assertEqual(out.getvalue(), "")
+
+    def test_a_status_only_settles_the_run_before_its_start(self):
+        """The audit's A013.1: the engine turning from 1,000 ms."""
+        a = m59tel.state3((128, 136, 134, 130), True, 1, 1)
+        b = m59tel.state3((128, 138, 134, 128), True, 2, 2)
+
+        def sel(name, statuses, extra=()):
+            frames = sorted([Frame(ms, m59tel.CAN_ID3, st) for ms, st in statuses]
+                            + capture2(100) + list(extra), key=lambda f: f.ts_ms)
+            return ecuframe.selection(self.path(name, frames))
+
+        ok = sel("98_ok_z1.txt", [(840, a), (1000 - 40 + 1, a)])
+        self.assertTrue(ok["settled"])
+        self.assertEqual((ok["before"], ok["after"]), (2, 0))
+        self.assertEqual(ok["used"], (128, 136, 134, 130))
+        late = sel("98_late_z1.txt", [(1200, a), (1360, a)])
+        self.assertFalse(late["settled"])
+        self.assertIsNone(late["used"])
+        self.assertEqual((late["before"], late["after"]), (0, 2))
+        self.assertIn("no status before the start", late["why"])
+        one = sel("98_one_z1.txt", [(960, a), (1200, b)])
+        self.assertFalse(one["settled"])
+        self.assertEqual((one["before"], one["after"]), (1, 1))
+        self.assertIn("one status before the start", one["why"])
+        differ = sel("98_differ_z1.txt", [(800, a), (960, b)])
+        self.assertFalse(differ["settled"])
+        self.assertIn("differ", differ["why"])
+        # a stall and a restart: 0x280 at nought for three seconds, then again
+        gap = [Frame(2010 + 10 * k, 0x280, bytes(8)) for k in range(300)] \
+            + [Frame(5100, 0x280, bytes((0, 0, 0x80, 0x0C, 0, 0, 0, 0)))]
+        two = sel("98_two_z1.txt", [(800, a), (960, a)], gap)
+        self.assertEqual(two["starts"], 2)
+        self.assertFalse(two["settled"])
+        self.assertIsNone(two["used"])
+        out = io.StringIO()
+        ecuframe.report_selection(self.path("98_late2_z1.txt", sorted(
+            [Frame(1200, m59tel.CAN_ID3, a)] + capture2(100),
+            key=lambda f: f.ts_ms)), out=out)
+        self.assertIn("0 statuses before the start, 1 after it", out.getvalue())
+        self.assertIn("NOT KNOWN for the run", out.getvalue())
 
 
 @contextlib.contextmanager

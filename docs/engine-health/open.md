@@ -535,7 +535,12 @@ stopped and with a warm stop of its own**: **A 1=128 3=136 4=134 2=130**
 3), chosen from `97` — 1 the strongest with no misfire the ECU counted,
 2 the lowest and sinking through the stop, 3 the most weak strokes and
 the ECU's misfires (`plan.md`, *`…-tel5` — why*; `ecu/README.md`, *The
-idle's four bytes chosen over CAN*). **Later**: 020 with the pulls once
+idle's four bytes chosen over CAN*) — **a capture labelled a set only
+on 0x6B2 settled before its start, the pairs read by name in fixed
+windows on all three stops, and "not shown" the expected verdict for
+every level by one reference's rule** (the audit's A013.1–A013.3: the
+evening shows the size and the direction of each cylinder's answer, it
+does not choose a calibration). **Later**: 020 with the pulls once
 more on the first captured drive at about 20 °C outside or over, the
 capture alone with no VCDS log (*the owner*, 20/12: a captured drive
 needs none) — **if it shows more knock, a new image then** (*the

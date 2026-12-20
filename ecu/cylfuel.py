@@ -476,7 +476,9 @@ def measure(path, recipe):
     own 0x6B2 says the ECU used from the start** (`ecuframe.selection`),
     the maps' own when no request was accepted; a capture without 0x6B2
     is refused on such a recipe, and one with it on any other (the
-    audit's A012.3: no selection taken on trust)."""
+    audit's A012.3: no selection taken on trust), and so is one whose
+    0x6B2 does not settle the four (`selection()["settled"]`: a status
+    after the start, the last two before it unlike, two starts; A013.1)."""
     tools = os.path.join(HERE, "..", "tools")
     if tools not in sys.path:
         sys.path.insert(0, tools)
@@ -495,6 +497,10 @@ def measure(path, recipe):
     if chosen is not None and not select:
         raise ValueError(f"{path}: the capture holds 0x6B2 (a ...-tel5 image) "
                          f"and {recipe} is no such recipe")
+    if select and not chosen["settled"]:
+        raise ValueError(f"{path}: the four bytes the ECU used are not known "
+                         f"from its 0x6B2 ({chosen['why']}): no stop read on "
+                         "a selection taken on trust (the audit's A013.1)")
     if select and chosen["used"] is not None:
         idle = dict(zip(CYL, chosen["used"]))
     data = cylscan.read(path)

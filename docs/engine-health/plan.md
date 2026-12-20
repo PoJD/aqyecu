@@ -69,13 +69,16 @@ wired (above).
 2. **At once, with the USBtin in, the ignition on, the engine not
    started — the reading and the change tried before any drive**
    (*the owner*, 20/12: not left for the end of the evening):
-   `python tools/ecufuel.py` listening — 0x6B2 must say **1=130 3=136
-   4=134 2=128 (the image's own), not active**; then, **on his word**,
+   `python tools/ecufuel.py --expect own 1=130 3=136 4=134 2=128`
+   listening — it must say **AS EXPECTED** (the image's own four, not
+   active); then, **on his word**,
    `python tools/ecufuel.py --set 1=128 3=136 4=134 2=130 --confirm
    --out <downloads>/ecufuel-check.txt` (set A's bytes) — it must say
    **accepted**, 0x6B2 carrying them, active; then the ignition off a
-   minute, on, and `ecufuel.py` listening once more — **the image's
-   own back, not active**. The engine is never started on them. Not
+   minute, on, and `ecufuel.py --expect own 1=130 3=136 4=134 2=128`
+   once more — **AS EXPECTED, the image's own back**. Three
+   observations, each its own line in the commit, none a reading of
+   the drive. The engine is never started on them. Not
    accepted, or not given back: no drive on this image that evening,
    the session's lines to the cloud.
 3. **The drive by the protocol (below), both halves, no request sent**:
@@ -406,8 +409,15 @@ before the start puts the image's own back, so the drive is still on
 **How it is read**: `ecuframe.py` (its report, from `aftercapture.py`)
 says the four 0x6B2 carried before the start — **the drive's the
 image's own, 130 / 136 / 134 / 128, not active; A's and B's their own,
-active** (a capture whose 0x6B2 does not say so is not read as the set);
-then `changecheck.py check NN --before 97` for the drive and `--before`
+active** (a capture whose 0x6B2 does not say so is not read as the set).
+**Only a settled status labels a capture** (the audit's A013.1):
+the start seen, two statuses or more before it, the last two alike and
+of the version, one start in the capture — otherwise the report says
+*NOT KNOWN for the run* and why, and the capture is not read as any
+set; `cylfuel.py stops` refuses it. A status after the start is counted
+apart and labels nothing; a capture keeps its number by its bytes
+whatever its file's name (`ecuframe.capture_id()`, A012.3). Then
+`changecheck.py check NN --before 97` for the drive and `--before`
 the drive for each set, with the `--expect` of *After a change*
 (below); `cylfuel.py stops` on each, taking the bytes its 0x6B2 carried
 — never the recipe's (a capture without 0x6B2 on this image is
@@ -417,6 +427,43 @@ from an engine that idled 25 minutes, the base's from a drive with
 pulls**: minutes 15–20 and 20–25 are the ones set side by side, 0–5
 said with its history; 032 runs on through the three, read from the
 frame at each stop's start and end.
+
+**The same counts on every stop** (the audit's A013.2): the wheel's
+pairs (`weak14`, `weak23`) need an overrun before the stop, which A's
+and B's restarts have not — **the pairs are read by the camshaft's
+names**, `weak14n` and `weak23n` (1,000 × the pair's weak strokes over
+its own strokes, the named warm windows pooled, as `weak3`), on all
+three; the wheel's stay a cross-check where they read. Window by window
+`cylscan.py --windows` gives each cylinder's level, its weak strokes
+of its strokes and both pairs by name in 0–5, 15–20, 20–25 (25–30 only
+if held whole) and 0–25, the windows never added; a window not held
+whole is unavailable. The ECU's misfire counts beside them from the
+frame, never added. The pairs by name have their own spread, from
+`captures.csv` filled back for them (62 captures from `19`; the same
+reading `add` makes): **1/4 ±1.35, 2/3 ±3.05 a thousand**, a single
+reference's threshold 3.8 and 8.6 (the warm stops of
+`cylinder-fuel.csv`, one image at a time, give ±1.1 and ±3.9).
+
+**What one evening can show** (the audit's A013.3): **the fitted moves
+are under one reference's threshold** — by `changecheck.py`'s rule
+(twice a drive's spread × √2) A's 1 −3.7 against 6.2 and 2 +3.9 against
+10.6, B's 1 −3.4 against 6.2 and 3 +3.2 against 9.1, 3's weak strokes
+−1.5 against 13.7, the pairs by name +1.3 against 3.8 and −0.4 to −0.7
+against 8.6: **"not shown" is the expected verdict for every level**,
+and a "not shown" is no proof that nothing moved. The +18 % and +11 %
+are the fit's mean weak rates, not a count from `97`. The model and the
+base are **frozen before the evening**: `cylfuel.py`'s fit on
+`cylinder-fuel.csv` as it stands with `97`, and the drive's own stop
+as the base; each set read as its move in 15–20 and 20–25 with the
+strokes it rests on, and the whole stop's pooled figure (`check`)
+beside it, the two never mixed. **4 is a control only if the common
+part held**: 032, the lambda controller's mean and its learnt state
+from the frame at each stop's start and end, before 4's level is read
+as unmoved. If 2 sinks through A's stop as through the base's, the
+shift of two steps did not stop it — which does not clear a share of
+the fuel in it. The order (the base after pulls, A after a stop, B
+last) is in every comparison; a second evening the other way round is
+`docs/proposals.md` C7, the owner's to take.
 
 **The stop in fixed windows** (the audit's A012.1): minutes 0–5,
 15–20, 20–25 and — if it runs 30 unbroken — 25–30, each on its own,
@@ -750,15 +797,19 @@ ranking is.
   otherwise.
 - **Set A, `1=128 3=136 4=134 2=130`** (over CAN, after the drive, the
   engine stopped): `--before` the drive `--expect d1- d2+ d3= d4=
-  weak14+ weak23- rpm= fuel_lh= air= --record tel5-A` — two steps from
+  weak14n+ weak23n- rpm= fuel_lh= air= --record tel5-A` — two steps from
   1 to 2, the four's sum kept: the fit's 1 −3.7 and 2 +3.9 points, 3
   and 4 unmoved, 1's weak strokes up (4.3 → 6.9 a thousand), 2's down
-  (1.6 → 0.8); the speed, the fuel and the air unmoved.
+  (1.6 → 0.8); the speed, the fuel and the air unmoved. The pairs by
+  name (A013.2: the restart has no overrun for the wheel's); every
+  move under one reference's threshold, "not shown" expected
+  (*What one evening can show*, above).
 - **Set B, `1=128 3=138 4=134 2=128`** (the same way, after A):
-  `--before` the drive `--expect d1- d3+ d4= d2= weak3- weak14+ rpm=
+  `--before` the drive `--expect d1- d3+ d4= d2= weak3- weak14n+ rpm=
   fuel_lh= air= --record tel5-B` — two steps from 1 to 3: the fit's 1
   −3.5 and 3 +3.2 points, 4 and 2 unmoved, 3's weak strokes down (3.5 →
-  2.1), 1's up; the speed, the fuel and the air unmoved.
+  2.1), 1's up; the speed, the fuel and the air unmoved; the pairs by
+  name and "not shown" expected, as A.
 - **Step 3, repair A — the soak of 3's and 4's chambers and inlet
   ports, and the EPR flush** (a repair: the pulls and the warm stop
   both): `--expect floor_d3+@H13 swells_h-@H1

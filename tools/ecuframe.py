@@ -715,45 +715,101 @@ def fuel_status(path, frames=None):
             if f.can_id == CAN_ID3 and len(f.data) == 8]
 
 
+#: A start: 0x280's engine speed above nought after this long at nought
+#: or unheard (a stall and a restart, a key cycle within one capture).
+START_GAP_S = 2.0
+
+
+def starts(bursts):
+    """[t] of every start in [(t, rpm)]: the first speed above nought, and
+    each after `START_GAP_S` at nought or with no 0x280 heard."""
+    out, still = [], None
+    last = None
+    for t, rpm in bursts:
+        if rpm > 0:
+            if not out or (still is not None and t - still >= START_GAP_S) \
+                    or (last is not None and t - last >= START_GAP_S):
+                out.append(t)
+            still = None
+            last = t
+        elif still is None:
+            still = t
+    return out
+
+
 def selection(path, frames=None):
     """What the ECU's fuel factor used from the start on, on a `...-tel5`
-    capture: the last 0x6B2 before the engine turned (0x6B2 stops there)
-    as `m59tel.status3` gives it, with t and `used` -- its four bytes in
-    the firing order while a request is accepted and its sum right, None
-    while the image's maps are read as they stand. None without 0x6B2."""
+    capture: the statuses 0x6B2 sent **before the first start** (the ECU
+    sends none once the crank turns) as `m59tel.status3` gives them, the
+    last of them with t and `used` -- its four bytes in the firing order
+    while a request is accepted and its sum right, None while the image's
+    maps are read as they stand. None without 0x6B2.
+
+    **`settled`** says the effective four are known for the run after the
+    start (the audit's A013.1): a start seen, at least two statuses before
+    it, the last two alike (`ecufuel.py`'s own test of success) and of
+    0x6B2's version, and one start in the capture. Otherwise `why` says
+    what is missing, and `used` is None -- no selection is inferred from a
+    status after the start, nor from a capture with two starts.
+    `before` / `after` count the statuses on each side of the first start."""
     if frames is None:
         frames = canlog.parse_file(path)
     seen = fuel_status(path, frames)
     if not seen:
         return None
     _, bursts, _ = read_both(path, frames)
-    start = next((t for t, rpm in bursts if rpm > 0), None)
-    before = [(t, s) for t, s in seen if start is None or t <= start]
+    st = starts(bursts)
+    start = st[0] if st else None
+    before = [(t, s) for t, s in seen if start is not None and t < start]
+    after = len(seen) - len(before)
+    why = []
+    if start is None:
+        why.append("the engine not seen turning")
+    elif not before:
+        why.append("no status before the start")
+    elif len(before) < 2:
+        why.append("one status before the start")
+    elif before[-1][1] != before[-2][1]:
+        why.append("the last two statuses before the start differ")
+    if len(st) > 1:
+        why.append(f"{len(st)} starts in the capture")
     t, s = (before or seen)[-1]
+    if s["version"] != m59tel.STATUS >> 4:
+        why.append(f"status version {s['version']}")
     lo, hi = m59tel.FUEL_LOW, m59tel.FUEL_HIGH
     ok = s["active"] and s["sum_ok"] and all(lo <= v <= hi for v in s["bytes"])
-    return dict(s, t=t, start=start, used=s["bytes"] if ok else None)
+    settled = not why
+    return dict(s, t=t, start=start, starts=len(st), before=len(before),
+                after=after, settled=settled, why="; ".join(why),
+                used=s["bytes"] if ok and settled else None)
 
 
 def report_selection(path, out=sys.stdout, frames=None):
     """One line for a capture's 0x6B2 (`...-tel5`): the four idle bytes
-    the ECU's maps used from the start, by cylinder, and whose; nothing
-    for a capture without it."""
+    the ECU's maps used from the start, by cylinder, and whose; or why
+    that is not known; nothing for a capture without it."""
     if frames is None:
         frames = canlog.parse_file(path)
     s = selection(path, frames)
     if s is None:
         return
-    n = len(fuel_status(path, frames))
     four = " ".join(f"{c}={v}" for c, v in zip((1, 3, 4, 2), s["bytes"]))
-    whose = (f"request {s['accepted']}'s, accepted" if s["used"] is not None
-             else "the image's own (no request accepted)" if not s["active"]
-             else "NOT USED: active but its sum or a byte is wrong -- the maps read")
-    print(f"  0x{CAN_ID3:03X}      {n} statuses before the start"
-          + (f", the last at {s['t']:.2f} s, the engine turning from "
-             f"{s['start']:.2f} s" if s["start"] is not None else
-             ", the engine not seen turning")
-          + f"; the idle's four bytes from the start {four}: {whose}"
+    if not s["settled"]:
+        whose = f"NOT KNOWN for the run: {s['why']} -- not read as a set"
+    elif s["used"] is not None:
+        whose = f"request {s['accepted']}'s, accepted"
+    elif not s["active"]:
+        whose = "the image's own (no request accepted)"
+    else:
+        whose = "NOT USED: active but its sum or a byte is wrong -- the maps read"
+    print(f"  0x{CAN_ID3:03X}      {s['before']} statuses before the start"
+          + (f", {s['after']} after it" if s["after"] else "")
+          + (f", the last before it at {s['t']:.2f} s, the engine turning from "
+             f"{s['start']:.2f} s" if s["start"] is not None and s["before"] else
+             f", the engine turning from {s['start']:.2f} s"
+             if s["start"] is not None else ", the engine not seen turning")
+          + f"; the idle's four bytes {'from the start ' if s['settled'] else 'last seen '}"
+          + f"{four}: {whose}"
           + (f"; request {s['taken']} refused" if s["rejected"] else ""), file=out)
 
 

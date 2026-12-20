@@ -112,6 +112,26 @@ class Counting(unittest.TestCase):
             self.assertAlmostEqual(got, want, places=9)
 
 
+class FixedWindows(unittest.TestCase):
+    """The stop's fixed windows and the pairs by name (the audit's A013.2)."""
+
+    def test_the_pairs_are_pooled_over_their_own_strokes(self):
+        w = {1: 33, 2: 15, 3: 54, 4: 32}
+        n = {c: 9983 for c in FIRING_ORDER}
+        self.assertAlmostEqual(cylscan.pair_rate(w, n, (1, 4)), 3.2555, places=4)
+        self.assertAlmostEqual(cylscan.pair_rate(w, n, (2, 3)), 3.4559, places=4)
+        self.assertIsNone(cylscan.pair_rate(w, {c: 0 for c in FIRING_ORDER}, (1, 4)))
+
+    def test_a_window_the_stop_does_not_hold_whole_is_left_out(self):
+        run = pattern_run([4.0, -2.0, -1.0, -1.0], strokes=int(26 * 60 * 800 / 30))
+        held = cylscan.windows(run)
+        self.assertEqual([(a, b) for a, b, *_ in held],
+                         [(0, 5), (15, 20), (20, 25), (0, 25)])
+        for a, b, d, w, n in held:
+            self.assertIsNotNone(d)
+            self.assertAlmostEqual(sum(n.values()), (b - a) * 60 * 800 / 30, delta=8)
+
+
 class Deviation(unittest.TestCase):
 
     def steps(self, d, rpm=800.0):

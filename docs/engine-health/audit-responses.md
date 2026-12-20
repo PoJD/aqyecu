@@ -59,6 +59,10 @@ maintainer decides; a disputed finding keeps both views until he does.
 | A012.4 | accepted | 20/12/2026 | `open.md` S4 (`cyl2860`'s drive); `plan.md` Part 2 *020 with the pulls at about 20 °C* |
 | A012.5 | accepted: the one-count fact corrected; the design built with four deviations, argued — **the bench-only writes disputed, the owner decides** | 20/12/2026 | `ecu/README.md` *A factor for each cylinder*, *The idle's four bytes chosen over CAN*; `ecu/m59tel.py` (`tel5()`, `_fuel`, `build_wrap`, `checks_fuel`), `ecu/m96asm.py`, `ecu/m59img.py`, `ecu/cylfuel.py` (`--select`, `check_select`, `measure`), `ecu/cyl_recipes.json`; `tools/ecufuel.py`, `tools/ecuframe.py` (`fuel_status`, `selection`, `report_selection`); the tests of each; `plan.md` Part 1 and Part 2 *`…-tel5`*; `CLAUDE.md` (the bus rule, the filter); `open.md` S4 |
 | A012.6 | accepted; nothing to change | 20/12/2026 | — |
+| A013.1 | accepted | 20/12/2026 | `tools/ecuframe.py` (`starts`, `selection`, `report_selection`), `ecu/cylfuel.py` (`measure`); `tools/test_ecuframe.py`, `ecu/test_cylfuel.py`; `plan.md` Part 2 *How it is read*; `ecu/README.md` *The idle's four bytes chosen over CAN* |
+| A013.2 | accepted | 20/12/2026 | `tools/changecheck.py` (`weak14n`, `weak23n`), `tools/swellscan.py` (`floors`), `captures.csv` (filled back); `tools/cylscan.py --windows`, `tools/test_cylscan.py`; `plan.md` Part 2 *The same counts on every stop*, *After a change* (sets A and B) |
+| A013.3 | accepted; **the replicate open, the owner's** | 20/12/2026 | `plan.md` Part 2 *What one evening can show*, *After a change*; `docs/proposals.md` C7 |
+| A013.4 | accepted | 20/12/2026 | `tools/ecufuel.py` (`--expect`, `as_expected`), `tools/test_ecufuel.py`; `plan.md` Part 1 *Next* step 2; `ecu/README.md`; `CLAUDE.md` (the tool's line) |
 
 ---
 
@@ -1695,3 +1699,120 @@ before and after every write in `plan.md`'s protocol; the charger's
 damage and the USBtin's ground are `plan.md` Part 1 *Now* and Part 2
 *The charger and the USBtin*, with the whole captures kept in the
 release. Nothing to apply.
+
+
+## A013 — What the `…-tel5` experiment can establish (reviewed [`6d239c5`](https://github.com/PoJD/aqyecu/commit/6d239c5); answered 20/12/2026)
+
+Read with `A013-replay.py`, `latest.md` and `disagreements.md`.
+`A013-replay.py` run read-only from the repository root (`python3 -I`,
+the output to the scratchpad), without `--images-only`: exit 0, every
+figure as published — the three decoder cases, the sensitivity table
+(z −1.18, +0.73, −1.11, +0.70, −0.21), +18.05 % and +11.41 %, C2
+−3.64 % over 29.5 pooled minutes, the wheel's 3.256 / 3.456 with
+`settled` False, the four windows of `97` and both crops of `97`
+named with no pairs. Each was then taken again with the project's
+own code at `main` (`1c28f6a`): `ecuframe.selection()` read line by
+line, `changecheck.pair_part()` and `pairscan.rates()`, `cylscan`'s
+`deviation()` / `weak()` on `97`'s stop by the new `--windows`, and the
+historical spread from `cylinder-fuel.csv`. **All four hold.** Two are
+bugs of the code before the evening it was written for (A013.1, A013.2),
+fixed with their tests; A013.3 changes how the evening is read, not what
+is done at the car; A013.4's tool gap is closed, and its hardware
+questions stay what the README already says is not checked. **The
+desk's ten-state claim was not re-run here** (the owner's original was
+not fetched for this answer); the auditor's 196,608 vectors on three
+states were run by the auditor, on the project's interpreter, and are
+taken as its own.
+
+### A013.1 — A late status can label the wrong run: **accepted**
+
+**Checked**: `ecuframe.selection()` at `1c28f6a` took
+`(before or seen)[-1]` — with no status before the first engine speed
+it fell back on the last status anywhere — and `report_selection()`
+printed `len(fuel_status())`, every status, as "before the start". The
+replay's three cases give exactly the review's table; and
+`cylfuel.measure()` put that one selection on every stop of the file.
+**Applied**: `selection()` takes statuses **before the first start
+alone** and says `settled` only with the start seen, two statuses or
+more before it, the last two alike (`ecufuel.py`'s own test of
+success), of 0x6B2's version and one start in the capture (`starts()`:
+0x280 above nought after two seconds at nought or unheard — a stall
+and a restart, a key cycle); otherwise `why` names what is missing and
+`used` is None. `before` and `after` are counted apart; the report says
+*NOT KNOWN for the run* with the reason and the four last seen.
+`cylfuel.py stops` refuses an unsettled capture on a `select` recipe.
+`test_ecuframe.py` (`WhichImage`): the review's three cases, the last
+two unlike and two starts; `ecu/test_cylfuel.py`: the refusals. The ID
+of a renamed capture was already its bytes' (`capture_id()`, A012.3).
+`plan.md` Part 2, *How it is read*; `ecu/README.md`, *The idle's four
+bytes chosen over CAN*.
+
+### A013.2 — The planned pair scores disappear on a standalone stop: **accepted**
+
+**Checked**: `pair_part()` reads `pairscan.rates(before_cut=True)`,
+which needs a clean overrun before the stop, else an injector cut's
+names — neither on a restart. The replay's crops of `97` (1 s and 5 s
+into its stop) gave named runs and empty pairs. `cylscan.py --windows`
+on `97` (new, below) gives the review's window table to the stroke:
+0–5 10/9/19/10 of 2,008, pairs 4.98 and 6.97; 15–20 1.50 and 2.26;
+20–25 3.01 and 2.76; 0–25 33/15/54/32 of 9,983, 3.26 and 3.46; 25–30
+not held whole.
+**Applied**: **`weak14n` and `weak23n`** — the pairs by the camshaft's
+names, 1,000 × the pair's weak strokes over its own strokes on the
+named warm windows (`swellscan.floors`, as `weak3`), in
+`changecheck.py` beside the wheel's (`BY_NAME`, `NEVER_NEGATIVE`, its
+`WINDOW`); `captures.csv` filled back for them, 62 captures from `19`
+(the same reading `add` makes, capture by capture, each capture's
+`--until` kept; checked against the stored `weak3`, `weak_others` and
+`idle_min` of every one, all agreeing). Their own spread by
+`changecheck.noise()`: **1/4 ±1.35, 2/3 ±3.05 a thousand**, a single
+reference's threshold 3.8 and 8.6 (the 32 warm stops of
+`cylinder-fuel.csv`, consecutive stops on one image, give ±1.09 and
+±3.85: the same order). `97`: 3.06 and 3.18.
+**`cylscan.py --windows`**: each warm named stop of five minutes and
+more in 0–5, 15–20, 20–25, 25–30 and 0–25 (half-open, from `run.T[1]`),
+each cylinder's level, weak strokes of strokes and both pairs; a window
+not held whole is unavailable, never stood in for. `test_cylscan.py`
+(`FixedWindows`). The `--expect` of sets A and B (`plan.md` Part 2,
+*After a change*) read `weak14n` / `weak23n` in place of the wheel's;
+*The same counts on every stop* says the rest.
+
+### A013.3 — Compare the predicted effects with the actual decision rule: **accepted; the replicate the owner's**
+
+**Checked**: the replay's table reproduces; it is `changecheck.py`'s
+own `needs()`: twice the noise × √2 for one reference. The pairs by
+name on the spread above: A's pair 1/4 +1.3 (1's fitted 4.3 → 6.9, 4
+unchanged) against 3.8, z 0.68; 2/3 −0.4 and B's −0.7 against 8.6.
+**Every fitted move is under its threshold**: "not shown" is the
+expected verdict, as the plan already half said (two steps 3.5–4 points
+against a stop's ±2.6–3.6) without setting it against the rule.
+**Applied** (`plan.md` Part 2, *What one evening can show*): the
+expected verdict stated and that "not shown" is no proof of no move;
+the +18 % / +11 % named as the fit's mean rates; the model frozen
+(`cylinder-fuel.csv` as it stands with `97`) and the base the drive's
+own stop; each set as its move in 15–20 and 20–25 with its strokes,
+0–5 descriptive, the pooled figure beside it, never mixed; 4 read as
+the control only after 032, the lambda controller's mean and its learnt
+state held from the frame; A's persistent sink of 2 read as the
+review says, not as clearing the fuel.
+**Open — the replicate**: B before A and one stop on unchanged bytes
+after a stop would measure the order and the restart. That is a second
+evening at the car, an experiment's change no review authorises: it is
+`docs/proposals.md` C7, for the owner.
+
+### A013.4 — Separate arithmetic, pre-start readback and hardware behaviour: **accepted**
+
+**Checked**: `ecufuel.session()` at `1c28f6a` returned 0 on any
+listen with 0x6B2 present and the engine still — whatever the four or
+the active bit. The post-flash check of `6d239c5` was read by eye.
+**Applied**: `ecufuel.py --expect own|set 1=V 3=V 4=V 2=V`, listening
+alone: exit 1 unless the last two statuses are alike, their sum right,
+active as said and carrying those four (`as_expected()`;
+`test_ecufuel.py`). `plan.md` Part 1 step 2 runs it before and after
+set A's trial, the three observations each a line of the commit and
+none a reading of the drive. **Not changed**: the execution time, the
+82527 under concurrent access, the start's transition and a watchdog
+reset with the engine running stay *not checked at the desk*, as
+`ecu/README.md` says; the confidence figures there are labelled the
+desk's judgement. A012.5's deviation 4 (writes on the car, the owner's
+decision) stands as it was answered; nothing here adds to it.

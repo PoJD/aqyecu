@@ -739,6 +739,67 @@ def report(path, data, runs, show_all=False, minutes=False, out=sys.stdout):
     return tw, tn
 
 
+#: The stop's fixed windows, minutes from its start, half-open (`plan.md`,
+#: *The stop in fixed windows*; the audit's A012.1, A013.2).
+WINDOWS = ((0, 5), (15, 20), (20, 25), (25, 30), (0, 25))
+
+
+def pair_rate(w, n, pair):
+    """Weak strokes per 1000 of a pair's own strokes, by the camshaft's
+    names: 1000 x (w i + w j) / (n i + n j); None with no stroke."""
+    strokes = sum(n[c] for c in pair)
+    return 1000.0 * sum(w[c] for c in pair) / strokes if strokes else None
+
+
+def windows(run, bounds=WINDOWS):
+    """[(a, b, deviation or None, weak, strokes)] for each window [a, b)
+    minutes from the run's start (`run.T[1]`); a window the run does not
+    hold whole is left out -- never the last minutes of a shorter stop in
+    its place."""
+    t0, t1 = run.T[1], run.T[-1]
+    out = []
+    for a, b in bounds:
+        if t0 + 60.0 * b > t1:
+            continue
+        i0, i1 = run.span(t0 + 60.0 * a, t0 + 60.0 * b)
+        w, n = weak(run, i0, i1)
+        out.append((a, b, deviation(run, i0, i1), w, n))
+    return out
+
+
+def report_windows(path, data, runs, bounds=WINDOWS, out=sys.stdout):
+    """Every warm, named stop of five minutes and more in its fixed windows:
+    each cylinder's level, its weak strokes of its strokes, the pairs 1/4
+    and 2/3 by name per 1000 -- the same counts on any stop, with or
+    without an overrun before it (`changecheck.pair_part`'s wheel needs
+    one; the audit's A013.2)."""
+    print(f"{os.path.basename(path)}: the warm stops in fixed windows, "
+          "minutes [a, b) from the stop's start; level % | weak / strokes "
+          "by cylinder | pairs by name per 1000", file=out)
+    for run in runs:
+        t0, t1 = run.T[1], run.T[-1]
+        oil = _at(data["oil"], t0)
+        if t1 - t0 < 300.0 or oil is None or oil < WARM_OIL_C:
+            continue
+        if not run.named:
+            print(f"  {t0:7.1f} s  {(t1 - t0) / 60:5.1f} min  not named: unavailable",
+                  file=out)
+            continue
+        print(f"  {t0:7.1f} s  {(t1 - t0) / 60:5.1f} min  oil {oil:5.1f}", file=out)
+        held = windows(run, bounds)
+        for a, b, d, w, n in held:
+            p14, p23 = pair_rate(w, n, (1, 4)), pair_rate(w, n, (2, 3))
+            print(f"    {a:2d}-{b:<2d} min  | "
+                  + (_fmt_dev(d) if d else "levels unavailable")
+                  + "  | " + "  ".join(f"{c} {w[c]}/{n[c]}" for c in FIRING_ORDER)
+                  + "  | 1/4 " + ("-" if p14 is None else f"{p14:.2f}")
+                  + "  2/3 " + ("-" if p23 is None else f"{p23:.2f}"), file=out)
+        missing = [f"{a}-{b}" for a, b in bounds
+                   if (a, b) not in {(x[0], x[1]) for x in held}]
+        if missing:
+            print(f"    not held whole: {', '.join(missing)} min", file=out)
+
+
 def report_014(vcds_path, data, runs, out=sys.stdout, offset=None):
     got = misfires_014(vcds_path, data, runs, offset)
     print(f"{os.path.basename(vcds_path)}: {len(got)} rises of 014 at a "
@@ -814,6 +875,10 @@ def main(argv=None):
                          "(a log taken wholly at a standing idle)")
     ap.add_argument("--wheel", action="store_true",
                     help="the crank wheel's alternation on the overrun")
+    ap.add_argument("--windows", action="store_true",
+                    help="every warm named stop in its fixed windows (0-5, "
+                         "15-20, 20-25, 25-30, 0-25 min): levels, weak "
+                         "strokes of strokes, the pairs by name per 1000")
     args = ap.parse_args(argv)
     if args.wheel:
         report_wheel(args.captures)
@@ -827,6 +892,8 @@ def main(argv=None):
         runs = idle_runs(data)
         if args.vcds:
             report_014(args.vcds, data, runs, offset=args.offset)
+        elif args.windows:
+            report_windows(p, data, runs)
         else:
             report(p, data, runs, show_all=args.all, minutes=args.minutes)
     return 0

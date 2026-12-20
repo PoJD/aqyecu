@@ -83,11 +83,12 @@ class Port:
         return data
 
 
-def run(port, op=None, four=None, confirm=True):
+def run(port, op=None, four=None, confirm=True, expect=None):
     out = io.StringIO()
     with tempfile.TemporaryDirectory() as tmp:
         path = os.path.join(tmp, "fuel_z1.txt")
-        code = ecufuel.session(port, op, four, confirm, path, out=out, clock=port.clock)
+        code = ecufuel.session(port, op, four, confirm, path, out=out, clock=port.clock,
+                               expect=expect)
     return code, out.getvalue()
 
 
@@ -100,6 +101,28 @@ class Session(unittest.TestCase):
         code, text = run(port, confirm=False)
         self.assertEqual((code, port.sent), (0, []))
         self.assertIn("before: 1=130 3=136 4=134 2=128 (the image's own), version 5", text)
+
+    def test_listening_with_an_expectation_says_whether_it_holds(self):
+        """The audit's A013.4: listening's nought alone says nothing of
+        the four; with --expect it does."""
+        own = dict(zip((1, 3, 4, 2), OWN))
+        code, text = run(Port(), confirm=False, expect=("own", own))
+        self.assertEqual(code, 0)
+        self.assertIn("AS EXPECTED: the image's own four, not active", text)
+        code, text = run(Port(), confirm=False, expect=("set", own))
+        self.assertEqual(code, 1)
+        self.assertIn("NOT AS EXPECTED: not active", text)
+        port = Port()
+        port.flags, port.four, port.accepted = (m59tel.STATUS | m59tel.ACTIVE,
+                                                (132, 138, 134, 126), 1)
+        code, text = run(port, confirm=False, expect=("own", own))
+        self.assertEqual(code, 1)
+        self.assertIn("NOT AS EXPECTED: active", text)
+        code, text = run(port, confirm=False, expect=("set", SET))
+        self.assertEqual((code, port.sent), (0, []))
+        code, text = run(port, confirm=False, expect=("set", own))
+        self.assertEqual(code, 1)
+        self.assertIn("NOT AS EXPECTED: the four are 1=132", text)
 
     def test_nothing_is_sent_without_the_confirmation(self):
         port = Port()

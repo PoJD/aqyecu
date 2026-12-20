@@ -461,6 +461,10 @@ def floors(stops_rows):
                               if part else math.nan)
         out[name + "weak3"] = weak_per_1000(part)
     out["weak_others"] = weak_per_1000(rows, (1, 4, 2))
+    # the pairs by the camshaft's names, over their own strokes: read on
+    # any stop, an overrun before it or not (the audit's A013.2)
+    out["weak14n"] = weak_per_1000(rows, (1, 4))
+    out["weak23n"] = weak_per_1000(rows, (2, 3))
     out["bands"] = []
     for lo, hi in DEFICIT_BANDS:
         b = [r for r in nm if lo <= r["d3"] < hi]
