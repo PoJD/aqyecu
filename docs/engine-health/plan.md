@@ -154,8 +154,10 @@ change's own step says which.
      out. **Without the MFD**: VCDS 032 and 055 for 20 s, as before —
      left out when the image sends the ECU's frame and nothing is
      written that day (the capture's first frames carry 032).
-   - **The fault memory**: before a write by VCDS; on a captured
-     drive alone the capture's first fault page (0x6B1) is it.
+   - **The fault memory**: before a write by VCDS, or with the USBtin
+     in by `ecuclear.py` listening (the image in the ECU sends 0x6B1;
+     *the owner*, 20/12: whichever is plugged in); on a captured drive
+     alone the capture's first fault page (0x6B1) is it.
 2. The USBtin capture from before the ignition, **no VCDS log** on an
    image with both frames (`…-tel3`, `…-tel4`; the image in the ECU)
    unless the step names groups. On an image with 0x6B0 alone: 003,
@@ -483,9 +485,14 @@ frame: …`, which every reader skips), `canlog.host_clock()` reads it,
 and `changecheck.py add` dates a session by it where no VCDS log does —
 `--date` only for a capture without the line, every one before
 20/12/2026. The filtered fixture keeps the line (the filter's `^#`).
-**What stays
-VCDS's**: the fault memory before a write, clearing by hand, 098, and
-any block neither frame carries.
+**Two ways
+for the engine's fault memory** (*the owner*, 20/12: the VCDS cable is
+quicker to plug in than the USBtin, which takes the MFD out): with the
+USBtin in, read off 0x6B1 and cleared over CAN (`ecuclear.py
+--confirm`, on his word); without it — a write alone, the MFD in — by
+VCDS as before. **VCDS's alone**: 098, the other units' memories (the
+"no communication" codes after a write), and any block neither frame
+carries.
 
 ## After a change — why, and how it is read
 

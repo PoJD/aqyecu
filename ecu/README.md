@@ -3227,7 +3227,8 @@ readiness with it — and the fault page says that it ran.**
   and count, 032 from 0x6B0), **sends only with `--confirm`**, then
   reads the page again and says which of the three it was: cleared,
   not taken in, or no answer. **Claude runs it only on the owner's
-  word, each time** (`CLAUDE.md`); VCDS's clearing stays his, by hand.
+  word, each time** (`CLAUDE.md`); VCDS's clearing stays his, by hand —
+  the two his choice by what is plugged in (*the owner*, 20/12).
 - **How sure** (*reasoned*): **that the image starts and runs as it
   would without it: the second frame's own figure** — with the engine
   running this code is never reached, and before the start it reads
@@ -3561,12 +3562,14 @@ without it failed at the wake, nothing erased), its
 progress followed live (`flash_m59.py` passes ecuflash's output and
 its log on as they arrive); before it only what `plan.md`'s protocol
 names (since 19/12: Adapt1 and Adapt2 as the owner reads them off the
-MFD, and the fault memory by VCDS, before the black cable goes in),
+MFD, and the fault memory by VCDS — or, with the USBtin in, by
+`tools/ecuclear.py` listening — before the black cable goes in),
 **no read-back after** (the write verifies its own checksum; the
 first three read-backs were all equal); the cable out; **the owner,
 by hand**, clears the sporadic "no communication" codes (the cluster,
-sometimes the gateway), runs basic setting 098 and turns the ignition
-off and on; then the captured drive by `plan.md`'s protocol (on an
+sometimes the gateway; VCDS's, the other units' memories), runs basic
+setting 098 and turns the ignition off and on — the engine's own codes
+by VCDS, or over CAN on his word with the USBtin in; then the captured drive by `plan.md`'s protocol (on an
 image that sends the ECU's frame VCDS logs 003 alone, with 014 and
 055 only on a drive read on the idle;
 `docs/engine-health/vcds.md`, *What VCDS is still needed for*). No switch (the black cable carries the OBD 13 bridge) and no

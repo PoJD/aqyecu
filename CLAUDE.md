@@ -362,9 +362,18 @@ his phone. Check the platform and for a VCDS install; if unclear, ask once.
   image with 0x6B0 alone** VCDS logged 003, 014 beside it on a drive
   read on the idle and 055 for 20 s at the end of a warm stop; **without
   the MFD and without the frame the old way stands** (032 and 055 for
-  20 s by VCDS). **The fault memory is VCDS's** before a write, on an
-  image without 0x6B1 and for clearing by hand and 098.
-  `docs/engine-health/vcds.md`, *What VCDS is still needed for*.
+  20 s by VCDS). **The engine's fault memory goes two ways, by what is
+  in the car** (*the maintainer*, 20/12/2026: the VCDS cable is quicker
+  to plug in than the USBtin, which takes the MFD out; with the MFD out
+  it is all one): **with the USBtin in**, on an image with 0x6B1, it is
+  read off the fault page (`ecuframe.py --faults` on a capture,
+  `ecuclear.py` listening before a write) and cleared over CAN
+  (`ecuclear.py --confirm`, on his word each time, below); **without
+  it** — a write alone, the MFD in — by VCDS as before, read and
+  cleared. **VCDS's alone**: 098, the other units' memories (the
+  cluster's and the gateway's "no communication" after a write), and
+  any image without 0x6B1. `docs/engine-health/vcds.md`, *What VCDS is
+  still needed for*.
 - **On the laptop**, propose every time: **you run `usbtin_capture.py`**,
   started before the ignition, to engine off; **you run
   `tools/minutetable.py CAPTURE [VCDS_OUT] --lang cs`** as a monitor from the
@@ -396,12 +405,15 @@ his phone. Check the platform and for a VCDS install; if unclear, ask once.
 - **The ECU write session at the car** (*the maintainer*, 14/12/2026):
   before the black cable goes in, **Adapt1 and Adapt2 as he reads them
   off the MFD's page 6** (the write resets 032; VCDS 032 055 only
-  without the MFD) and the fault memory by VCDS; then
+  without the MFD) and the fault memory — by VCDS, or with the USBtin
+  in by `ecuclear.py` listening (the image in the ECU sends 0x6B1); then
   `flash_m59.py write … --recipe NAME --slow` with the black cable (every
   write since `ecu8` used `--slow`; `ecu11`'s first try without it failed
   at the wake, nothing erased), its progress every 5 % by Monitor; then
   the cable out, ignition OFF a minute; he clears the "no communication"
-  codes and runs 098 by hand, ignition off and on; no read-back.
+  codes (the other units', VCDS's) and runs 098 by hand, ignition off
+  and on — the engine's own codes by VCDS, or over CAN on his word with
+  the USBtin in, the new image sending 0x6B1; no read-back.
 - **A laptop session ends fast and does no desk work** (*the maintainer*,
   12/11 night, after waiting nearly ten minutes at the laptop). On the
   laptop Claude **only runs the tools and gets the recordings to GitHub**:
@@ -445,8 +457,9 @@ his phone. Check the platform and for a VCDS install; if unclear, ask once.
   without asking (never after a plain drive), saved beside the logs, the codes
   given to him with their status; **on a capture with 0x6B1 and no VCDS
   it is the fault page's**, first and last (`ecuframe.py --faults`, which
-  `aftercapture.py` runs), given to him the same way; **he clears it, by hand** (or has the
-  session send the clearing over CAN, below). **Before anything is
+  `aftercapture.py` runs), given to him the same way; **he clears it** —
+  by VCDS by hand, or with the USBtin in has the session send the
+  clearing over CAN (below): his choice, by what is plugged in. **Before anything is
   cleared, the adaptations are read**: clearing resets 032. On
   a capture with the ECU's frame they are in it, and with the MFD in he
   says Adapt1 and Adapt2 off page 6; **by VCDS only without both**
