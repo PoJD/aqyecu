@@ -4286,8 +4286,9 @@ the step, its reasons and predictions, in [`plan.md` at 2518fc7](https://github.
     cold idles: 1 weakest, −7.0 / −6.6, 3 −2.9 / −3.0).
   - *felt:* not reported.
   - *not known:* the misfire counts (band 1 not learnt after the
-    write, no overrun to learn it); a warm idle on this image. (The
-    clearing over CAN at its new place ran on 20/12, below.)
+    write, no overrun to learn it). (The clearing over CAN at its new
+    place ran on 20/12, and the first drive with a warm idle on this
+    image followed it, both below.)
 
 The reading in detail: `ecu/README.md`, *The second frame, read on the
 car*; the step, its reasons and predictions, in `plan.md` at the
@@ -4318,5 +4319,18 @@ commit before the one that read `96`.
     first time, at once, with EcuVolt reading 0 for a while before its
     figure came. *The owner's guess*: the voltage, EcuVolt 12.0 V
     against about 12.3 V at the battery then; with the engine running
-    EcuVolt 13.5 V and `UNHEALTHY` 0. Left be at his word (a note at
-    most); canfuel's, not checked.
+    EcuVolt 13.5 V and `UNHEALTHY` 0 — **and 0 through the whole
+    drive after it** (*the owner*: it never showed while driving; the
+    display at its end Unhealthy 0, RxLost 0), so by his reading only
+    with the ignition on and the engine stopped, at the lower voltage.
+    Left be at his word (a note at most); canfuel's, not checked.
+
+**The drive after it** (20/12, about 20 minutes and a stop of about
+three at the end, *the owner*; the first on the converter's 4.0 and the
+first on `…-wot4-tel4` with a warm idle; photographs 02:08,
+`display.csv`): DrvHealth 49, the ECU's misfires 2.1 a minute of warm
+idle, DrvIdleMin 5, the roughest cylinder **4** by 0.48, DrvRetard
+3.00 on cylinder 2 and one knock, `Fault` 0; **032 −4.69 / +3.91**
+relearnt since the clearing (`lambda-adaptation.md`). At the stop's
+end IdleHealth 53, the last minute's roughest 4, the ECU's misfires
+2 on 1 and 1 on 3 in its last 60 s; oil 97 °C, coolant 95.

@@ -209,6 +209,13 @@ the largest retard 3.0 °CA on cylinder 2 and 4 knocks, 032 −5.47 /
 +7.81; RxLost and the `UNHEALTHY` latch 0 throughout, JP2 refitted. The
 ECU's misfires and its roughness are not comparable with 2.1's DrvMisf
 and DrvWeak, so `displaylog.py` keeps them apart.
+**The first drive on its 4.0** (20/12, about 20 minutes and a stop of
+about three, after the pedal clearing; `display.csv`): DrvHealth 49,
+the ECU's misfires 2.1 a minute, DrvIdleMin 5, **the roughest cylinder
+4 by 0.48** (1 on the drive before, 3 at `96`'s cold idle by 202) —
+one drive, watched until a second repeats it — the retard 3.0 °CA on
+cylinder 2 and one knock, 032 −4.69 / +3.91; `UNHEALTHY` 0 through
+the drive (*the owner*).
 
 **Closed**, in `refuted.md` §D: **S12's older form, the drive's
 unevenness** (17/12 evening, at his word: the hopping and the wandering
@@ -2503,7 +2510,8 @@ retard — each knock's decay counted several times, *By events* below):
   **The owner's own reading agrees** (19/12): mostly in 4th and 5th,
   seldom in 3rd, never in 2nd; the display on the drive of 19/12
   03:53 (the converter's 3.0, no capture) read DrvRetard 3.00 on
-  cylinder 2 and four knocks.
+  cylinder 2 and four knocks; the drive of 20/12 02:08 (the 4.0, on
+  `wot4`'s row) DrvRetard 3.00 on cylinder 2 again and one knock.
   **No term of the spark goes by gear steadily** (the code, *read in
   part* 19/12: the per-gear term `D09B` is set at `0x21209`–`0x213CB`
   from the engine speed's swing and ramped back to its neutral at

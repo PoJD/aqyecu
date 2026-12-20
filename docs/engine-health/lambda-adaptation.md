@@ -31,8 +31,12 @@ full text before 18/12: [lambda-adaptation.md at b511687](https://github.com/PoJ
 **Reset once more on 19/12 late night** (the write of `…-wot4-tel4`,
 one byte of the second frame, `96`): 0.0 / 0.0 and still so after the
 start and five minutes of idling, not warm; **and again on 20/12 night**
-by the converter's pedal clearing, after a fault made on purpose —
-nothing learnt yet to read.
+by the converter's pedal clearing, after a fault made on purpose, and
+relearnt on the drive after it: **−4.69 / +3.91 at its end** (the
+display, 02:08; about 20 minutes, a stop of about three, oil 97 °C) —
+the idle cell within its range, the part-load cell at its foot, lower
+than the +4.7 to +8.6 of the drives since `86` — again a reset's
+first, short drive, as `85`'s +3.9 was (*What the data say*).
 
 **The cells were reset again on 19/12 evening** (the write of
 `…-wot4-tel3`, after −6.25 / +7.81 off the display; `92`–`94`) and
@@ -354,7 +358,7 @@ date; the files `test/fixtures/vcds/vcds-*-032*.csv`):
 | 19/12 night, later | **−6.25 / +7.81** (03:37–03:43, the display, the warm stop) **→ −5.47 / +7.81** (03:53:39, the display at the garage, the engine running) | **The first drive on the converter's 3.0** (no capture, no VCDS; the display's page 6 shows both cells as the ECU's frame carries them): the same image, from cold (oil 48 °C at 03:16), twelve minutes of warm idle (`display.csv`). Read off photographs, to the display's 0.78 % step. The idle cell within its range; the part-load cell at the top of it, as on `86` |
 | 19/12 evening | **−6.25 / +7.81** (the display's page 6, before the write, *the owner*) → reset (the write of `fuel34b-adv8-swing6-throttle-gate-wot4-tel3.bin`, about 20:29) **0.0 / 0.0** (`92`, the frame; the clearing over CAN at 20:58 found them so, `93`) **→ 0.0 / +2.3** (the first idle and the moving off, `94` to 483 s) **→ +4.7 and back to +1.6** (717–802 s, 2,000–3,000 rpm and the motorway) **→ +4.7** (by 1,594 s, after the pulls) **→ −0.8 → −5.5 → −3.9 / +4.7** (the idle cell over the 21-minute standing: −0.8 at 1,793 s, −5.5 by 2,268 s, back to −3.9 by 3,021 s; the end, the frame) | **`…-wot4-tel3`, the write** (`92`–`94`): `wot4`'s row at 5,000 rpm, the second frame 0x6B1, the clearing over CAN — no idle or part-load cell of a map touched; **the fault made on purpose** (injector 4 off 38 s) and **its clearing over CAN**, which resets 032 as VCDS's does, both before the drive. Fifteen pulls and a warm standing of 21 minutes at oil 98 °C. 055.3, the learnt idle air, −0.28 g/s through the standing, 055.2 −0.81 to −1.23 g/s (VCDS). **The same path as after `…-tel2`'s write** (`90`, `91`): the idle cell to −4 to −5.5 % within minutes of a warm standing, the part-load cell to about +5 and down at high load |
 | 19/12 night, late | *no reading before the write* (the MFD out, left out at the owner's word; `94` had ended at −3.9 / +4.7) → reset (the write of `fuel34b-adv8-swing6-throttle-gate-wot4-tel4.bin`, 23:30–23:46) **0.0 / 0.0** at the capture's first frame (`96`) **→ 0.0 / 0.0** at its end (the idle cell touched −0.78 once) | **`…-wot4-tel4`, the write** (`96`): one byte of the second frame, no map touched; the start and five minutes of idling, not warm (oil 56 → 70 °C, coolant to 92 °C), no drive — too short a standing for the idle cell to learn |
-| 20/12 night | *not known before the clearing* → reset (the fault memory cleared by the converter's pedal gesture, after a fault made on purpose: injector 4's connector off briefly) | **The clearing**, which resets 032 as VCDS's does; no capture |
+| 20/12 night | *not known before the clearing* → reset (the fault memory cleared by the converter's pedal gesture, after a fault made on purpose: injector 4's connector off briefly) **→ −4.69 / +3.91** (02:08:27, the display at the end of the drive after it, the engine running) | **The clearing**, which resets 032 as VCDS's does; no capture. **Then the first drive on the converter's 4.0** with a warm idle on `…-wot4-tel4`: about 20 minutes, a stop of about three at the end (*the owner*), DrvIdleMin 5, oil 97 °C (`display.csv`). Read off a photograph, to the display's 0.78 % step. The idle cell within its range; the part-load cell the lowest end-of-drive figure since `85`'s +3.9 |
 
 ## What the data say
 
