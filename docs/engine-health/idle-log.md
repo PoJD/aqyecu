@@ -4310,6 +4310,10 @@ commit before the one that read `96`.
     it (`Fault` back to 0), *the owner*.
   - *felt:* not reported.
   - *not known:* the code shown, Adapt1 and Adapt2 before the
-    clearing; the converter's `UNHEALTHY` latched twice with the
-    ignition on and the engine stopped for longer (the cause not
-    known; canfuel's).
+    clearing; the converter's `UNHEALTHY` latched on three of four
+    ignitions left on a while with the engine stopped, **RxLost 0**,
+    no oDSS or hotspot in use — so not a lost frame but an error on
+    the bus, receive or transmit not known (CanRxErr and CanTxErr have
+    no page). *The owner's guess*: the voltage, EcuVolt 12.0 V against
+    about 12.3 V at the battery then. Left be at his word (a note at
+    most); canfuel's, not checked.
