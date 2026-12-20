@@ -240,7 +240,9 @@ HELD = 0xFF                       # the quiet count while the ECU's own reset ho
 RESET_WHY, RESET_RUNS, RESET_AT = 0xC594, 0xC595, 0xC4E6   # the ECU's own reset log
 RESET_RING = (0xC58A, 0xC593)
 RESET_PLAIN = 0x51                # the boot's own mark: no reason given for the reset
-OURS, QUIETS, LATE, PENDING, FRAME = (STAGE + i for i in range(5))   # object 10's E8AA-E8AE
+OURS, QUIETS, SPARE6, PENDING, FRAME = (STAGE + i for i in range(5))   # object 10's E8AA-E8AE
+#                                   (SPARE6, E8AC: release 1's burst of the status sent last;
+#                                   written by nothing since)
 OURS_KEY = 0x5A                   # OURS: the window held nothing foreign at the boot
 OBJ5 = 0xE8F0                     # message object 15: never valid, its RAM a scratch
 EV = OBJ5 + 2                     # the records' evaluation: valid, corrupt, foreign bits
@@ -254,6 +256,7 @@ RUN_ENTRY = 0xC000                # bank 8's first instruction
 PRE_STEP, RUN_STEP = 0, 8         # the burst whose status goes out, before / after the start
 LATE_FROM, LATE_TO = 10, 20       # counts of 256 us after the send routine's call: the
 #                                   status's window before the start, ahead of the pair
+#                                   (`SEND_AFTER`); a burst with no such window: behind it
 SEMANTICS = 1                     # the wrapper's meaning, bound into the compatibility
 DESK_DATA6 = bytes((0xC3, 0x5A, 0x2A))   # the desk's compatibility and release
 F2, F4, F5 = 0xF2, 0xF4, 0xF5         # bank 8's beside F0-F7: kept on the stack
@@ -745,17 +748,34 @@ def _clear(a):
 
 def _late(a):
     """`...-tel6`'s part in bank 5, behind the clearing: (1) `taken` and
-    `sel`, the clearing's two ways out, call bank 8 through `TRAMP` with
-    `FRAME` 1 (a frame whose b0 is not 'C' was taken) or 0, once a burst;
-    (2) `late`, where patch A leaves for the ECU's routine whenever it
-    sends nothing (`build()` inside `with tel6():`) — the status goes out
-    from here alone before the start, in its own window `LATE_FROM` to
-    `LATE_TO` counts of 256 us after the send routine's call, ahead of
-    the pair: on the `PRE_STEP` burst of every 16 (160 ms), and once
-    after bank 8 has set `PENDING` (the boot, a request, the lock). At
-    the first call after a reset object 13 is not valid, and bank 8
-    reads the records before anything else runs. Uses F0, F1, F6 and
-    F7, as the wait lets them."""
+    `sel`, the clearing's two ways out — **the chain**, run once a burst
+    right behind the pair — call bank 8 through `TRAMP` with `FRAME` 1 (a
+    frame whose b0 is not 'C' was taken) or 0; (2) `late`, where patch A
+    leaves for the ECU's routine whenever it sends nothing (`build()`
+    inside `with tel6():`), at every turn of the wait.
+
+    **The status before the start goes out once for each time it is
+    due** (`PENDING`), and it is due when bank 8 says so (the boot, a
+    request, the lock) and **every 16th burst**: the chain of the burst
+    before `PRE_STEP`'s sets it. It is sent from `late` in the status's
+    own window, `LATE_FROM` to `LATE_TO` counts of 256 us after the send
+    routine's call — ahead of the pair, which goes at `SEND_AFTER` —
+    when the wait is turning then; **and where a burst's window never
+    came, by that burst's chain, right behind the pair**: whether the
+    loop's own work leaves the wait that window is not known from the
+    image, and the status may not hang on it. The chain looks before it
+    calls bank 8, so what bank 8 sets there waits for the next burst's
+    window. Nothing is kept from one status to the next but `PENDING`.
+
+    *Release 1 (written 20/12/2026) kept the burst of the status sent
+    last (`E8AC`) and sent the 16th burst's only when the burst differed
+    from it: after the first one on burst 0 it never did again, and the
+    car's status came twice after the key and then not at all (README,
+    *Release 1: two statuses after the key*).*
+
+    At the first call after a reset object 13 is not valid, and bank 8
+    reads the records before anything else runs. Uses F0, F1, F6 and F7,
+    as the wait lets them."""
     a.label("taken")
     a.ldb_imm(F7, 1)
     a.sjmp("call")
@@ -763,6 +783,22 @@ def _late(a):
     a.clrb(F7)
     a.label("call")
     a.stb_mem(F7, FRAME)
+    a.ldb_mem(F7, CTL0_4)                # object 13 valid?
+    a.jbc(F7, 7, "bank8")                # not since the reset: bank 8 sets it up
+    a.ldb_mem(F7, PENDING)
+    a.cmpb_imm(F7, 0)
+    a.je("turn")
+    a.stb_mem(0x00, PENDING)             # due, and this burst's window never came:
+    a.ldb_imm(F7, 0xE6)                  # behind the pair. TxRqst and NewDat set
+    a.stb_mem(F7, CTL1_4)
+    a.label("turn")
+    a.ldb_mem(F7, BURST)
+    a.andb_imm(F7, 0x0F)
+    a.cmpb_imm(F7, (PRE_STEP - 1) & 0x0F)
+    a.jne("bank8")
+    a.ldb_imm(F7, 1)                     # every 16th burst: due on the next
+    a.stb_mem(F7, PENDING)
+    a.label("bank8")
     a.lcall(m96dis.logical(TRAMP))
     a.ljmp(IDLE)
     a.label("late")
@@ -771,25 +807,15 @@ def _late(a):
     a.stb_mem(0x00, FRAME)               # not since the reset: the boot, at once
     a.lcall(m96dis.logical(TRAMP))
     a.label("ready")
+    a.ldb_mem(F7, PENDING)
+    a.cmpb_imm(F7, 0)
+    a.je("idle")                         # nothing due
     a.ld_mem(F0, TIMER1)                 # F1 is its high byte
     a.subb_mem(F1, STAMP)                # counts of 256 us since the send routine's call
     a.cmpb_imm(F1, LATE_FROM)
-    a.jnc("idle")                        # a borrow: too soon
+    a.jnc("idle")                        # a borrow: too soon behind the ECU's own four
     a.cmpb_imm(F1, LATE_TO)
-    a.jc("idle")                         # no borrow: the pair's time
-    a.ldb_mem(F7, PENDING)
-    a.cmpb_imm(F7, 0)
-    a.jne("send")                        # bank 8 has something to say
-    a.ldb_mem(F7, BURST)
-    a.andb_imm(F7, 0x0F)
-    a.cmpb_imm(F7, PRE_STEP)
-    a.jne("idle")
-    a.ldb_mem(F7, BURST)
-    a.cmpb_mem(F7, LATE)
-    a.je("idle")                         # sent on this burst already
-    a.label("send")
-    a.ldb_mem(F7, BURST)
-    a.stb_mem(F7, LATE)
+    a.jc("idle")                         # no borrow: the pair is out; the next burst's
     a.stb_mem(0x00, PENDING)
     a.ldb_imm(F7, 0xE6)                  # send: TxRqst and NewDat set
     a.stb_mem(F7, CTL1_4)
@@ -2441,12 +2467,20 @@ class Ecu6:
     """One `...-tel6` ECU through key cycles at the desk: its kept RAM
     (`kam`, and the ECU's own reset log) carried from boot to boot, the
     rest new at each; within a boot, the CAN controller's RAM (objects 10,
-    12, 13, 15) carried from burst to burst. `burst()` runs the wait as
-    the frame's chain does it (the clearing, then bank 8), `window()` the
-    status's own window (`_late`), `request()` a frame on `CLEAR_ID`
-    then a burst, `run()` a pass of the running engine."""
+    12, 13, 15) carried from call to call. The loop before the start in
+    the order of its time: `window()` a turn of the wait ahead of the
+    next pair, in the status's window (`_late`); `burst()` the pair's
+    chain (the clearing, bank 5's part, bank 8); `behind()` a turn of
+    the wait behind that pair; `cycle()` one whole pass made of the
+    three, every turn of its wait; `request()` a frame on `CLEAR_ID`
+    then a burst; `run()` a pass of the running engine."""
 
     CAN = (OBJ - 0x10, 0xE900)           # objects 8-15: the controller's RAM kept in a boot
+    CALL_AT = 3900                       # the send routine's call in the pass, us (README,
+    #                                      *The first write*: about 3.9 ms)
+    PASS = 10000                         # the loop's raster, us
+    TURN = 200                           # one turn of the wait, us (the desk's: the checksum's
+    #                                      slice was not timed)
 
     def __init__(self, flash, extra=None, kam=None):
         self.flash = flash
@@ -2476,6 +2510,13 @@ class Ecu6:
         return {**self.extra, **self.log, **self.can,
                 CRANK[0]: (1 << CRANK[1]) if self.crank else 0, **cells}
 
+    def counts(self, since_call, tick=0x4321):
+        """The counts of 256 us the code reads `since_call` us after the
+        send routine's call: TIMER1's high byte less the stamp's, as
+        `run_wait6` sets the two."""
+        x = (tick + self.CALL_AT) & 0xFFFF
+        return ((((x + since_call) & 0xFFFF) >> 8) - (x >> 8)) & 0xFF
+
     def _keep(self, cpu):
         self.kam[:] = cpu.m[KAM[0]:KAM[1]]
         self.can = {a: cpu.m[a] for a in range(*self.CAN)}
@@ -2486,28 +2527,71 @@ class Ecu6:
             self.log[a] = cpu.m[a]
         self.writes += cpu.writes
 
-    def burst(self, cells=None, frame=None, again=False):
+    def burst(self, cells=None, frame=None, again=False, since_call=6000):
         """One burst before the start, the pair sent: the clearing (with
-        `frame` in object 12 if given), bank 8."""
+        `frame` in object 12 if given), bank 5's part, bank 8."""
         c = dict(cells or {})
         if frame is not None:
             c[CTL1_3] = 0x56
             c.update({DATA3 + k: b for k, b in enumerate(frame)})
         self.step = (self.step + 1) & 0xFF
         cpu, n = run_wait6(self.flash, self._cells(c), self.step & 0x0F,
-                           (self.step - 1) & 0x0F, since_call=6000,
+                           (self.step - 1) & 0x0F, since_call=since_call,
+                           in_pass=self.CALL_AT + since_call,
                            kam=self.kam, again=again)
         self._keep(cpu)
         self.n = n
         return cpu
 
     def window(self, cells=None, since_call=3500):
-        """A wait call in the status's window, the pair already sent."""
-        cpu, n = run_wait6(self.flash, self._cells(cells or {}), self.step & 0x0F,
-                           self.step & 0x0F, since_call=since_call, kam=self.kam)
+        """A turn of the wait ahead of the next burst's pair — the ECU's
+        counter stepped, 0x6B0 not yet sent for it, `since_call` us since
+        the send routine's call: under `SEND_AFTER` counts patch A leaves
+        through `late`."""
+        if self.counts(since_call) >= SEND_AFTER:
+            raise ValueError("at 20 counts the wait's turn is the pair's (`burst`)")
+        cpu, n = run_wait6(self.flash, self._cells(cells or {}), (self.step + 1) & 0x0F,
+                           self.step & 0x0F, since_call=since_call,
+                           in_pass=self.CALL_AT + since_call, kam=self.kam)
         self._keep(cpu)
         self.n = n
         return cpu
+
+    def behind(self, cells=None, since_call=5600):
+        """A turn of the wait behind the pair of the burst just sent."""
+        cpu, n = run_wait6(self.flash, self._cells(cells or {}), self.step & 0x0F,
+                           self.step & 0x0F, since_call=since_call,
+                           in_pass=self.CALL_AT + since_call, kam=self.kam)
+        self._keep(cpu)
+        self.n = n
+        return cpu
+
+    def cycle(self, wait_from=1000, frame=None, again=False):
+        """One whole pass of the loop before the start, every turn of its
+        wait in the order of time: the send routine's call (the stamp; the
+        ECU's counter steps), the wait turning from `wait_from` us after
+        it, a turn every `TURN` — ahead of the pair (`window`), the pair's
+        chain at the first turn with `SEND_AFTER` counts gone (`burst`,
+        with `frame` in object 12), behind the pair to the pass's end
+        (`behind`). `wait_from`: when the loop's own work behind the call
+        is done; at 20 counts or later the pass has no window ahead of the
+        pair. Returns [(us since the call, 'window' | 'chain' | 'behind')]
+        for every turn that asked object 13 to send."""
+        asked, t, paired = [], wait_from, False
+        while self.CALL_AT + t < self.PASS or not paired:
+            if paired:
+                self.behind(since_call=t)
+                where = "behind"
+            elif self.counts(t) >= SEND_AFTER:
+                self.burst(frame=frame, again=again, since_call=t)
+                where, paired = "chain", True
+            else:
+                self.window(since_call=t)
+                where = "window"
+            if self.sent():
+                asked.append((t, where))
+            t += self.TURN
+        return asked
 
     def request(self, data, again=False):
         cpu = self.burst(frame=data, again=again)
@@ -3534,10 +3618,79 @@ def checks_tel6(img=None):
         out.append(("the owner's case on the desk, release 2A: "
                     + "; ".join(f"{k} {seen[k].hex(' ').upper()}" for k in TEL6_FRAMES)
                     + " -- each the brief's frame byte for byte", good))
-        out.append(("before the start the status goes out from its own window alone: "
-                    "the boot's and a request's burst ask nothing of object 13 behind the "
-                    "pair, the window's next call sends it",
-                    not boot_sent and not chain_sent and first))
+        out.append(("the boot's burst and a request's ask nothing of object 13 themselves "
+                    "(bank 8 only says a status is due); the wait's next turn in the "
+                    "window ahead of the pair sends it", not boot_sent and not chain_sent
+                    and first))
+        # ---- the status's cadence: the loop pass by pass, every turn of its wait
+        def passes(wait_from, n=100, at=None):
+            e6 = Ecu6(flash, maps)
+            seen = []
+            for k in range(n):
+                w = wait_from(k) if callable(wait_from) else wait_from
+                frame = at.get(k) if at else None
+                for t, where in e6.cycle(wait_from=w, frame=frame):
+                    seen.append((k, e6.step & 0x0F, e6.counts(t), where))
+            return e6, seen
+
+        e6, seen = passes(1000)
+        due = [k for k in range(100) if (k + 1) & 0x0F == PRE_STEP]
+        out.append((f"every 16th burst, 100 passes run turn by turn, the wait turning "
+                    f"ahead of the pair: the boot's status in the first pass's window, "
+                    f"then one on each burst {PRE_STEP} — {len(due)} of them — each at "
+                    f"{LATE_FROM} counts, in the window, none behind the pair, none twice "
+                    f"(release 1: the boot's, the first burst {PRE_STEP}'s, and no more)",
+                    seen == [(0, 1, LATE_FROM, "window")]
+                    + [(k, PRE_STEP, LATE_FROM, "window") for k in due]))
+        e6, seen = passes(5300)
+        out.append((f"the same where the loop's own work leaves no window ahead of the "
+                    f"pair (the wait turning from 21 counts): the boot's status behind "
+                    f"the second pass's pair, then one on each burst {PRE_STEP}, asked by "
+                    f"that burst's chain right behind the pair — never none, never twice",
+                    seen == [(1, 2, 21, "chain")]
+                    + [(k, PRE_STEP, 21, "chain") for k in due]))
+        e6, seen = passes(lambda k: 5300 if k % 3 else 1000)
+        out.append(("passes with a window and without it mixed (two in three without): "
+                    "still one status for each burst due, in the window where that pass "
+                    "has one, behind the pair where it has none",
+                    [(k, b) for k, b, _, _ in seen] == [(0, 1)] + [(k, PRE_STEP) for k in due]
+                    and all(where == ("chain" if k % 3 else "window")
+                            for k, _, _, where in seen)))
+        good = True
+        for wait_from, where, first in ((1000, "window", LATE_FROM), (5300, "chain", 21)):
+            e6, seen = passes(wait_from, n=12, at={5: request6(OP_SET, DESK_F, 3)})
+            good &= (seen == [(0 if where == "window" else 1, 1 if where == "window" else 2,
+                               first, where), (6, 7, first, where)]
+                     and e6.status() == state6(DESK_F, SRC_TEMP, release, 3))
+        out.append(("a request's answer: judged in its burst's chain, the status at the "
+                    "next burst — in its window, or behind its pair where it has none — "
+                    "once", good))
+        e6 = Ecu6(flash, maps)
+        e6.burst()
+        edges = []
+        for us, want in ((2300, False), (2500, True)):
+            e6.window(since_call=us)
+            edges.append((e6.counts(us), e6.sent() == want))
+        e6.request(request6(OP_SET, DESK_F, 3))
+        e6.behind()
+        held = not e6.sent() and e6.can[PENDING] == 1
+        e6.window(since_call=4900)
+        edges.append((e6.counts(4900), e6.sent()))
+        e6.window(since_call=4950)
+        out.append((f"the window's ends: nothing at {LATE_FROM - 1} counts, sent at "
+                    f"{LATE_FROM} and at {LATE_TO - 1}; a status due is not sent by the "
+                    f"wait's turns behind the pair (it waits for the next burst), and not "
+                    f"a second time by the window's next turn",
+                    edges == [(LATE_FROM - 1, True), (LATE_FROM, True), (LATE_TO - 1, True)]
+                    and held and not e6.sent() and e6.can[PENDING] == 0))
+        text = " ".join(t for _, t, _ in build_clear()[0].lines)
+        out.append((f"nothing is kept from one status to the next but the byte that says "
+                    f"one is due: bank 5's part writes {PENDING:04X}, {FRAME:04X} and "
+                    f"object 13's control 1 alone, and release 1's note of the burst "
+                    f"({SPARE6:04X}) is named by no instruction",
+                    f"{SPARE6:04X}"[2:] + f"{SPARE6:04X}"[:2] not in build_clear()[1].hex().upper()
+                    and f"{SPARE6:04X}"[2:] + f"{SPARE6:04X}"[:2]
+                    not in build_sel()[1].hex().upper()))
         ecu.boot()
         ecu.burst()
         out.append(("TEMP lasts to the key: the next boot (no start between) is SAVED A "

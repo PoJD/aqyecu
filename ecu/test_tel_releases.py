@@ -3,8 +3,13 @@
 image (the byte 0x6B2 carries in b1; README, *The idle's four bytes
 saved*) maps to one recipe of that release, the commit its image was
 built at and the image's SHA-256, and every recipe with a release has
-its entry. The SHA-256 itself is checked by building the image from the
-owner's original (`m59img.py shaped`), which the repository never holds.
+its entry. **A release whose recipe was built anew under the same name
+stays, with `superseded_by`** — the release that took its place (release
+1, written 20/12/2026: its status silent): the recipe then carries the
+last of the chain, and the superseded image is the recipe's at that
+entry's own commit. The SHA-256 itself is checked by building the image
+from the owner's original (`m59img.py shaped`), which the repository
+never holds.
 
 Standard library only."""
 import json
@@ -32,19 +37,29 @@ class Releases(unittest.TestCase):
                 self.assertRegex(key, r"^[1-9][0-9]{0,2}$")
                 release = int(key)
                 self.assertLessEqual(release, 255)
-                self.assertEqual(set(entry), {"recipe", "commit", "sha256", "built", "why"})
+                self.assertEqual(set(entry) - {"superseded_by"},
+                                 {"recipe", "commit", "sha256", "built", "why"})
                 self.assertRegex(entry["commit"], r"^[0-9a-f]{7,40}$")
                 self.assertRegex(entry["sha256"], r"^[0-9a-f]{64}$")
                 self.assertRegex(entry["built"], r"^\d{1,2}/\d{1,2}/\d{4}$")
                 recipe = m59img.RECIPES.get(entry["recipe"])
                 self.assertIsNotNone(recipe, entry["recipe"])
-                self.assertEqual(recipe.get("fuelsave"), release)
                 self.assertTrue(entry["recipe"].endswith("-tel6"))
+                if "superseded_by" in entry:
+                    # the same recipe built anew: a later release, in the manifest
+                    later = entry["superseded_by"]
+                    self.assertIsInstance(later, int)
+                    self.assertGreater(later, release)
+                    self.assertIn(str(later), self.releases)
+                    self.assertEqual(self.releases[str(later)]["recipe"], entry["recipe"])
+                else:
+                    self.assertEqual(recipe.get("fuelsave"), release)
 
     def test_every_recipe_with_a_release_has_its_entry_and_none_twice(self):
         saved = {name: r["fuelsave"] for name, r in m59img.RECIPES.items()
                  if r.get("fuelsave") is not None}
-        self.assertEqual({int(k): e["recipe"] for k, e in self.releases.items()},
+        self.assertEqual({int(k): e["recipe"] for k, e in self.releases.items()
+                          if "superseded_by" not in e},
                          {v: k for k, v in saved.items()})
         hashes = [e["sha256"] for e in self.releases.values()]
         self.assertEqual(len(hashes), len(set(hashes)))

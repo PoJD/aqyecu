@@ -4,6 +4,14 @@
     "commit": "5b8ec9c62e2a676a9b706ba14fbb92e1e4dbe724",
     "sha256": "8a09da68be7e45e235c023d4c366e57f3a44a17b1b433fee9d343629a49ef0af",
     "built": "20/12/2026",
-    "why": "The first -tel6 image: cyl2860's maps, a SET, SAVE and RESTORE of the idle's four bytes, the format 6 status on 0x6B2 (the audit's tel6 brief, the ECU's part, on the owner's word). Built from the owner's original at the desk, m59img.py verify OK; not written. Rollback: cyl2860-adv8-swing6-throttle-gate-wot4-tel4 (8f975bc14054b18e9020b6d57188d6b90eb2da4441faeca32acf78fbc37d4f33)."
+    "why": "The first -tel6 image: cyl2860's maps, a SET, SAVE and RESTORE of the idle's four bytes, the format 6 status on 0x6B2 (the audit's tel6 brief, the ECU's part, on the owner's word). Built from the owner's original at the desk, m59img.py verify OK; written to the car 20/12/2026 at 21:37. Its status came twice at most after the key and never again (bank 5's part kept the burst of the status sent last, and the status of every 16 goes on one burst): no 0x6B2 in 60 s of the ignition on, no request sent. Superseded by release 2 under the same recipe name; this image is built again by the recipe at this commit. Rollback: cyl2860-adv8-swing6-throttle-gate-wot4-tel4 (8f975bc14054b18e9020b6d57188d6b90eb2da4441faeca32acf78fbc37d4f33).",
+    "superseded_by": 2
+  },
+  "2": {
+    "recipe": "cyl2860-adv8-swing6-throttle-gate-wot4-tel6",
+    "commit": "PENDING",
+    "sha256": "bc6e786f5d9e75bbba36d2564566b33ec21dc22861e238fbe261bd5beb6209e2",
+    "built": "20/12/2026",
+    "why": "Release 1 with the status's schedule before the start put right, and nothing else: a status due (the boot, a request, the lock, every 16th burst) is sent once, in its window ahead of the pair or, where a burst has none, behind the pair. 124 bytes from release 1: bank 5's part (116), patch A's jump (1), the release (1), the balance (6); the maps, bank 8, the wrapper, the records' compatibility as release 1's. Built from the owner's original at the desk, m59img.py verify OK; not written. Rollback: cyl2860-adv8-swing6-throttle-gate-wot4-tel4 (8f975bc14054b18e9020b6d57188d6b90eb2da4441faeca32acf78fbc37d4f33)."
   }
 }

@@ -3719,7 +3719,7 @@ them as `…-tel4` does at every engine speed and load.
   the ECU does not set up itself. `cyl2860-…-tel4` goes back in the same
   way if anything is seen.
 
-### The idle's four bytes saved — `…-tel6`: built 20/12/2026 at the desk, not written; in the plan in `…-tel5`'s place
+### The idle's four bytes saved — `…-tel6`: release 1 written 20/12/2026 evening, its status silent; release 2 built the same night, not written
 
 *The owner's* word (20/12: the ECU's part of the audit's tel6 brief,
 `docs/audit/engine-health/AQY-tel6-CylConfig.md`; the converter's
@@ -3729,11 +3729,17 @@ key cycle (SET), or kept in the ECU's retained RAM for every later start
 (SAVE) until deleted (RESTORE) — and the selection in force, its source,
 the lock and the image's release reported on 0x6B2 before the start and
 with the engine running.** The recipe
-`cyl2860-adv8-swing6-throttle-gate-wot4-tel6` is `cyl2860-…-tel4`, the
-image in the car, with this beside it and nothing else, **release 1**:
+`cyl2860-adv8-swing6-throttle-gate-wot4-tel6` is `cyl2860-…-tel4` with
+this beside it and nothing else, **release 2**:
 its maps are `cyl2860`'s, and with nothing set and nothing saved it reads
 them as `…-tel4` does at every engine speed and load. It is built from
 the original as every recipe is; `…-tel5` is not needed first.
+**Release 1 is the image in the car** (written 20/12/2026, 21:37) **and
+its status does not come**: twice at most after the key, then never
+(*Release 1: two statuses after the key*, below). Release 2 is release 1
+with the status's schedule before the start put right — bank 5's part,
+116 bytes of it, and nothing else of the code; *the owner's* word
+(20/12 night): the recipe keeps its name and is written over release 1.
 
 | what is done | in force now | at the next key-on |
 | --- | --- | --- |
@@ -3763,7 +3769,7 @@ the original as every recipe is; `…-tel5` is not needed first.
 | byte | request on 0x6B8 | status on 0x6B2 |
 | --- | --- | --- |
 | 0 | `46` (`F`) | `6x`: the format 6; bits 1–0 the source — IMAGE 0, TEMP 1, SAVED 2, FALLBACK 3; bit 2 locked (nothing is judged); bit 3 the request processed last refused |
-| 1 | `61` SET, `62` SAVE, `63` RESTORE | the image's release, 1–255 (`TEL6_DATA` in the image: 1 for `cyl2860-…-tel6`) |
+| 1 | `61` SET, `62` SAVE, `63` RESTORE | the image's release, 1–255 (`TEL6_DATA` in the image: 2 for `cyl2860-…-tel6`; 1 for the release written 20/12/2026) |
 | 2–5 | the four, cylinders 1, 3, 4, 2 (the firing order); noughts for RESTORE | the four in force, 1, 3, 4, 2 — IMAGE and FALLBACK the image's own |
 | 6 | its number, 1–255 | the number of the request processed last, accepted or refused; 0 before any since the reset |
 | 7 | CRC-8 over bytes 0–6 | CRC-8 over bytes 0–6 |
@@ -3850,22 +3856,40 @@ the original as every recipe is; `…-tel5` is not needed first.
   after, never a third: a RESTORE broken off leaves the SAVE before it
   in force, a SAVE broken off after a RESTORE leaves IMAGE.
 - **The status's timing**: before the start **every 16th burst** (160
-  ms) **and at once after a request**, sent from patch A's way out in
-  a window of its own — 10 to 20 counts of 256 µs after the send
-  routine's call, behind the ECU's own frames and ahead of 0x6B0 and
-  0x6B1 — so the three are never asked for in one burst; with the
-  engine running **on burst 8 of 16** from the dispatcher's jump into
-  bank 8, between the pairs. The first status goes out at the first
-  burst, once the boot's evaluation is done. Object 13 is set up by
-  this code (the ECU's own set-up clears it); if the running engine's
-  set-up clears it, it is set up again with its data as they stood
-  when they are a whole format 6 status, else left alone and nothing
-  sent.
-- **Where it is**: bank 5, the clearing's 208 bytes grown to **326 at
-  `0x17DD8`–`0x17F1D`** (its way out and the request's first byte now
-  into bank 8; 226 bytes of the bank stay erased), and patch A's way
-  out (two bytes at `0x1791D`) turned to the status's window behind
-  it; **a trampoline of 29 bytes at `0x06CD0`** in the common area's
+  ms) **and once after a request, the boot and a change of the lock**.
+  **A status is due** (one byte, `E8AD`) when bank 8 says so, and when
+  the pair's chain — bank 5's part behind the clearing, run once a
+  burst right behind 0x6B0 and 0x6B1 — has just sent burst 15's pair:
+  the status of every 16 goes on burst 0. **A status due is sent
+  once**: from patch A's way out, at the wait's first turn in a window
+  of its own — 10 to 20 counts of 256 µs after the send routine's call,
+  behind the ECU's own frames and 2.5 ms ahead of 0x6B0 and 0x6B1, so
+  that the three are not asked for in one burst; **and where a burst
+  has no such window** — the loop's own work behind the call (seven
+  routines of banks 9, 6 and A through `0x14483`–`0x14495`, three more
+  to `0x145BA`; *not timed*) still
+  running at 20 counts — **by that burst's chain, right behind the
+  pair**. **The car's loop by 0x6B0's own clock** (page 0's time in
+  the pass; release 1's 60 s with the engine stopped, 1,256 frames of
+  bursts 0, 4, 8 and 12): **on burst 0, the status's, the pair went as
+  the count turned to 20 in 341 of 341** (8.70–9.02 ms into the pass),
+  on bursts 8 and 12 alike (338, 346); **on burst 4 never** (231 of 231
+  at 9.66–9.98 ms: that burst's work runs past it). The wait is
+  turning on burst 0 when the pair falls due, and any turn of it in the
+  2.5 ms before is the window; how early it begins is *not shown*, and
+  the status does not hang on it. What bank 8 sets due in a burst's
+  chain waits for the next burst, whichever it is — on burst 4 behind
+  the pair. With the engine running **on burst 8 of 16** from the
+  dispatcher's jump into bank 8, between the pairs. Object 13 is set up
+  by this code (the ECU's own set-up clears it); if the running
+  engine's set-up clears it, it is set up again with its data as they
+  stood when they are a whole format 6 status, else left alone and
+  nothing sent.
+- **Where it is**: bank 5, the clearing's 208 bytes grown to **343 at
+  `0x17DD8`–`0x17F2E`** (its way out and the request's first byte now
+  into bank 8; 209 bytes of the bank stay erased; release 1: 326), and
+  patch A's way out (two bytes at `0x1791D`) turned to the status's
+  window behind it; **a trampoline of 29 bytes at `0x06CD0`** in the common area's
   erased flash, which calls bank 8 as `0x066E6` calls bank 3; **bank 8,
   1,605 bytes at `0x22900`–`0x22F44`** (erased in the original from
   `0x2286C`; 4,283 stay erased); **the dispatcher's jump into bank 8**
@@ -3876,42 +3900,48 @@ the original as every recipe is; `…-tel5` is not needed first.
   `0x0BED0` as `…-tel5`'s; **the compatibility and the release, three
   bytes at `0x06CC8`**. Message object 13 sends, object 15's RAM (never
   valid) holds the request's copy, object 10's spare bytes `E8AA`–`E8AE`
-  the notes (ours, the quiet count, the burst last sent, a status due,
-  a frame come). Bank 8 keeps `F2`, `F4` and `F5` on the stack.
+  the notes (ours, the quiet count, a byte nothing writes — release 1's
+  burst of the status sent last —, a status due, a frame come). Bank 8
+  keeps `F2`, `F4` and `F5` on the stack.
 
 ```
 17EAB FEAB  B1 01 F7           LDB F7,#01
 17EAE FEAE  20 02              SJMP 17EB2
 17EB0 FEB0  11 F7              CLRB F7
 17EB2 FEB2  C7 01 AE E8 F7     STB F7,E8AE[00]
-17EB7 FEB7  EF 16 6E           LCALL 06CD0
-17EBA FEBA  E7 24 6A           LJMP 068E1
-17EBD FEBD  B3 01 D0 E8 F7     LDB F7,E8D0[00]
-17EC2 FEC2  3F F7 08           JBS F7,7,17ECD
-17EC5 FEC5  C7 01 AE E8 00     STB 00,E8AE[00]
-17ECA FECA  EF 03 6E           LCALL 06CD0
-17ECD FECD  A3 01 9A 1F F0     LD F0,1F9A[00]
-17ED2 FED2  7B 01 A7 E8 F1     SUBB F1,E8A7[00]
-17ED7 FED7  99 0A F1           CMPB F1,#0A
-17EDA FEDA  D3 3F              JNC 17F1B
-17EDC FEDC  99 14 F1           CMPB F1,#14
-17EDF FEDF  DB 3A              JC 17F1B
-17EE1 FEE1  B3 01 AD E8 F7     LDB F7,E8AD[00]
-17EE6 FEE6  99 00 F7           CMPB F7,#00
-17EE9 FEE9  D7 19              JNE 17F04
-17EEB FEEB  B3 01 DE D0 F7     LDB F7,D0DE[00]
-17EF0 FEF0  71 0F F7           ANDB F7,#0F
-17EF3 FEF3  99 00 F7           CMPB F7,#00
-17EF6 FEF6  D7 23              JNE 17F1B
-17EF8 FEF8  B3 01 DE D0 F7     LDB F7,D0DE[00]
-17EFD FEFD  9B 01 AC E8 F7     CMPB F7,E8AC[00]
-17F02 FF02  DF 17              JE 17F1B
-17F04 FF04  B3 01 DE D0 F7     LDB F7,D0DE[00]
-17F09 FF09  C7 01 AC E8 F7     STB F7,E8AC[00]
-17F0E FF0E  C7 01 AD E8 00     STB 00,E8AD[00]
-17F13 FF13  B1 E6 F7           LDB F7,#E6
-17F16 FF16  C7 01 D1 E8 F7     STB F7,E8D1[00]
-17F1B FF1B  E7 C3 69           LJMP 068E1
+17EB7 FEB7  B3 01 D0 E8 F7     LDB F7,E8D0[00]
+17EBC FEBC  37 F7 2C           JBC F7,7,17EEB
+17EBF FEBF  B3 01 AD E8 F7     LDB F7,E8AD[00]
+17EC4 FEC4  99 00 F7           CMPB F7,#00
+17EC7 FEC7  DF 0D              JE 17ED6
+17EC9 FEC9  C7 01 AD E8 00     STB 00,E8AD[00]
+17ECE FECE  B1 E6 F7           LDB F7,#E6
+17ED1 FED1  C7 01 D1 E8 F7     STB F7,E8D1[00]
+17ED6 FED6  B3 01 DE D0 F7     LDB F7,D0DE[00]
+17EDB FEDB  71 0F F7           ANDB F7,#0F
+17EDE FEDE  99 0F F7           CMPB F7,#0F
+17EE1 FEE1  D7 08              JNE 17EEB
+17EE3 FEE3  B1 01 F7           LDB F7,#01
+17EE6 FEE6  C7 01 AD E8 F7     STB F7,E8AD[00]
+17EEB FEEB  EF E2 6D           LCALL 06CD0
+17EEE FEEE  E7 F0 69           LJMP 068E1
+17EF1 FEF1  B3 01 D0 E8 F7     LDB F7,E8D0[00]
+17EF6 FEF6  3F F7 08           JBS F7,7,17F01
+17EF9 FEF9  C7 01 AE E8 00     STB 00,E8AE[00]
+17EFE FEFE  EF CF 6D           LCALL 06CD0
+17F01 FF01  B3 01 AD E8 F7     LDB F7,E8AD[00]
+17F06 FF06  99 00 F7           CMPB F7,#00
+17F09 FF09  DF 21              JE 17F2C
+17F0B FF0B  A3 01 9A 1F F0     LD F0,1F9A[00]
+17F10 FF10  7B 01 A7 E8 F1     SUBB F1,E8A7[00]
+17F15 FF15  99 0A F1           CMPB F1,#0A
+17F18 FF18  D3 12              JNC 17F2C
+17F1A FF1A  99 14 F1           CMPB F1,#14
+17F1D FF1D  DB 0D              JC 17F2C
+17F1F FF1F  C7 01 AD E8 00     STB 00,E8AD[00]
+17F24 FF24  B1 E6 F7           LDB F7,#E6
+17F27 FF27  C7 01 D1 E8 F7     STB F7,E8D1[00]
+17F2C FF2C  E7 B2 69           LJMP 068E1
 
 06CD0 6CD0  B3 01 41 E0 F6     LDB F6,E041[00]
 06CD5 6CD5  C8 F6              PUSH F6
@@ -4005,14 +4035,24 @@ the original as every recipe is; `…-tel5` is not needed first.
   format than its recipe's. A capture from this image keeps 0x6B2
   (`|6B0|6B1|6B2`).
 - **What the desk checked** (`python m59tel.py --image ORIGINAL`, its
-  last part, 38 checks, 33 without the image in `test_m59tel.py`;
+  last part, 44 checks, 39 without the image in `test_m59tel.py`;
   `python cylfuel.py code --image ORIGINAL --recipe
   cyl2860-adv8-swing6-throttle-gate-wot4-tel6 --against
   cyl2860-adv8-swing6-throttle-gate-wot4-tel4`): **the brief's six
   frames, byte for byte, from the code itself** on the interpreter
   (boot on the image `60 2A 82 88 86 80 00 D0`, SAVE A `62 … 09 B8`, A
   locked `66 … 09 CD`, the next boot `66 … 00 F2` then `62 … 00 87`
-  after 2 s, TEMP F `61 2A 82 80 82 80 0A 22`); CRC-8 by the code's own
+  after 2 s, TEMP F `61 2A 82 80 82 80 0A 22`); **the status's cadence,
+  the loop run pass by pass and every turn of its wait in the order of
+  its time** (`Ecu6.cycle`; release 2's six checks): 100 passes with the
+  wait turning ahead of the pair — the boot's status in the first
+  pass's window, then one on each burst 0, six of them, each at 10
+  counts, none behind the pair, none twice; the same with no window
+  ahead of the pair — each by its burst's chain, behind the pair; the
+  two kinds of pass mixed; a request's answer at the next burst, once;
+  the window's ends (nothing at 9 counts, sent at 10 and at 19, nothing
+  by the wait's turns behind the pair); nothing kept from one status to
+  the next but the byte that says one is due; CRC-8 by the code's own
   routine `F4`; TEMP lasting to the key and the SAVED four back; RESTORE
   while TEMP masks a SAVE; the image's own four saved, told by its
   source; four kinds of frame dropped, the number processed last
@@ -4042,22 +4082,36 @@ the original as every recipe is; `…-tel5` is not needed first.
   at 123 — **against `cylfuel.ecu_lookup` on the maps with those rows,
   and against `cyl2860-…-tel4` itself or with the four written into its
   maps' rows: every one held.**
-- **The build**: **SHA-256 `8a09da68…ef0af`**
-  (`8a09da68be7e45e235c023d4c366e57f3a44a17b1b433fee9d343629a49ef0af`),
+- **The build**: **release 2, SHA-256 `bc6e786f…09e2`**
+  (`bc6e786f5d9e75bbba36d2564566b33ec21dc22861e238fbe261bd5beb6209e2`),
   built from the owner's original in the session's scratchpad,
-  `m59img.py verify` OK; its compatibility `75 D5`, release 1. Against
-  `cyl2860-…-tel4` (`8f975bc1…4f33`) it differs in 2,089 bytes: the
+  `m59img.py verify` OK; its compatibility `75 D5` (release 1's: the
+  maps are the same, so a record made under either is the other's),
+  release 2. Against
+  `cyl2860-…-tel4` (`8f975bc1…4f33`) it differs in 2,101 bytes: the
   hook's 2, the compatibility and release 3, the trampoline 29, the
-  table 48, patch A's 2, bank 5's 254, the wrapper's 108, the call's 2,
-  bank 8's 1,602 and 39 of the balance block (175 of its 257 now used).
+  table 48, patch A's 2, bank 5's 271, the wrapper's 108, the call's 2,
+  bank 8's 1,602 and 34 of the balance block (170 of its 257 now used).
+  **Against release 1** (`8a09da68…ef0af`,
+  `8a09da68be7e45e235c023d4c366e57f3a44a17b1b433fee9d343629a49ef0af`,
+  the image in the car, built again from the original at `bd204f0` and
+  the same) **in 124**: bank 5's part from `0x17EB7` (116), patch A's
+  jump (1), the release (1) and 6 of the balance block; bank 8, the
+  trampoline, the wrapper and the hook are release 1's byte for byte.
   The bytes are fixed in `m59img.py` (`TELEMETRY6_CODE`; the table and
   `TEL6_DATA` from the recipe's maps and its `save`) and held to
   `m59tel.py`'s (`tel6()`) and to this listing by `test_m59tel.py`.
   `ecu/tel_releases.json` keeps each release's recipe, the commit it was
-  built at and its image's SHA-256. **The rollback is `cyl2860-…-tel4`**,
-  the image in the car, written as every image is.
-- **Not checked, and not known**: **nothing of it has run in the
-  car.** **That the RAM keeps the window from one key cycle to the next**
+  built at and its image's SHA-256, a superseded release with what
+  superseded it. **The rollback is `cyl2860-…-tel4`**, written as every
+  image is.
+- **Not checked, and not known**: **release 2 has not run in the car;
+  of release 1 the car has shown the loop before the start alone**
+  (60 s of it, 20/12 evening: 0x6B0 and 0x6B1 at their rates and times,
+  so the chain's call of bank 8 through the trampoline came back 6,000
+  times and no reset fell in it) — **no request, no record, no status
+  read, and the engine was not started on it.** **That the RAM keeps the
+  window from one key cycle to the next**
   rests on the start-up's own keeping of it and on 032 kept in the same
   RAM; what of the ECU might use the window through a pointer the sweep
   cannot see is *not known* — **the first key-on after the write must say
@@ -4083,13 +4137,66 @@ the original as every recipe is; `…-tel5` is not needed first.
   `…-tel4` with nothing sent and nothing saved: about nineteen in
   twenty** — new on the running engine's path are the wrapper's first
   instructions (run at every input) and bank 8's `run` on every pass
-  (run on the desk with the registers and the stack kept); **that a
-  request is taken and read back: about nine in ten**, as `…-tel5`'s;
+  (run on the desk with the registers and the stack kept); **that
+  release 2's status comes before the start, 160 ms apart: about nine
+  in ten** — the loop is now run in its own order with and without the
+  window, and what is left is what no desk shows: no status of this
+  code has yet been seen on a bus, object 13 has never sent in the car;
+  **that a request is taken and read back: about nine in ten** of
+  that, as `…-tel5`'s;
   **that a SAVE is still there the next morning: about five in six** —
   the window is RAM the start-up keeps and nothing of the ECU's names,
   but its use by something else is ruled out on the car alone (the
   first key-on's IMAGE). `cyl2860-…-tel4` goes back in the same way if
   anything is seen.
+
+#### Release 1: two statuses after the key — found on the car 20/12/2026 evening, put right the same night
+
+**What the car showed** (the laptop's session, `7cfe82b`; the capture
+`2026-12-20_usbcheck-gnd-tel6_unfiltered` of the `raw-captures`
+release): release 1 written at 21:37 (`write SUCCEEDED`, the sum
+matched); at about 22:05, the ignition on and the engine stopped, 60 s
+of the bus — 5,260 frames of 0x6B0 and 4,104 of 0x6B1, 5 ms behind
+0x280 as on `…-tel4`, no gap, **and not one 0x6B2**; `ecufuel.py
+--expect image`, listening, heard none either. The capture's first line
+is a 0x6B0: **the ignition was on before it began.**
+
+**Why** (read at the desk the same night, *the owner's* word: look at
+it and put it right). Bank 5's part kept, in `E8AC`, the burst of the
+status it sent last, so as to send once in a window the wait passes
+many times, and sent the status of every 16 only on burst 0 **and**
+with that burst other than the one kept. The burst counter runs 0 to
+15: **after the first status sent on burst 0 the byte held 0 at every
+burst 0 that followed, and the rule never held again.** What went out
+was the boot's status and the first burst 0's — within 160 ms of the
+key — and then nothing until a request, which `ecufuel.py` does not
+send with no 0x6B2 on the bus. A capture begun with the ignition on
+holds none, as the car's did.
+
+**Why the desk passed it.** `checks_tel6()` ran a burst's chain and
+then one turn of the wait "in the window", with the pair already sent —
+an order the loop does not have (the window is *ahead* of the pair) —
+and never a second burst 0: the boot's status came, and no check asked
+for the next. **Release 1's own image, built again from the original
+(`8a09da68…ef0af`, the car's), on the desk's loop as it is now run —
+every turn of the wait, 100 passes — sends two statuses with the wait
+turning ahead of the pair and none at all without**; release 2's sends
+seven either way. The engine's own part (`run`, burst 8 of 16) has no
+such note and was right: sending the status with the engine running
+too — *the owner's* first guess that night — is not what broke it.
+
+**What release 2 changes**: nothing is kept from one status to the
+next. A status is due or it is not (*The status's timing*, above); the
+chain behind burst 15's pair says so once in 16, and the one due is
+sent once, in the window or behind the next pair. `E8AC` is written by
+nothing. **And the window is no longer the only way out**: where a
+burst leaves none ahead of the pair — burst 4's by the capture above,
+burst 0's not, as far as 0x6B0's clock shows — release 1 would have
+sent nothing, the boot's status included, and release 2 sends behind
+the pair, three frames together (the audit's brief asks for no
+three-frame burst; this is the case where the other choice is no
+status, and the adapter, with two receive buffers, may lose the third:
+canfuel's [`docs/firmware/timing.md`](https://github.com/PoJD/canfuel/blob/main/docs/firmware/timing.md)).
 
 ## The procedure
 
