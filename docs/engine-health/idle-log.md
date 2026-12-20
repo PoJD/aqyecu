@@ -4314,6 +4314,9 @@ commit before the one that read `96`.
     ignitions left on a while with the engine stopped, **RxLost 0**,
     no oDSS or hotspot in use — so not a lost frame but an error on
     the bus, receive or transmit not known (CanRxErr and CanTxErr have
-    no page). *The owner's guess*: the voltage, EcuVolt 12.0 V against
-    about 12.3 V at the battery then. Left be at his word (a note at
+    no page). It latched about a minute after the ignition, but for the
+    first time, at once, with EcuVolt reading 0 for a while before its
+    figure came. *The owner's guess*: the voltage, EcuVolt 12.0 V
+    against about 12.3 V at the battery then; with the engine running
+    EcuVolt 13.5 V and `UNHEALTHY` 0. Left be at his word (a note at
     most); canfuel's, not checked.
