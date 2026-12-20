@@ -71,7 +71,7 @@ maintainer decides; a disputed finding keeps both views until he does.
 | tel6.1 | accepted on the ECU's side; the converter's half deferred | 20/12/2026 | `ecu/m59tel.py` (`cylconfig`), `tools/ecufuel.py` (`--unshown`); `ecu/test_m59tel.py`, `tools/test_ecufuel.py` |
 | tel6.2 | accepted | 20/12/2026 | `ecu/m59tel.py` (`build_wrap` under `tel6()`), `ecu/m59img.py` (`FUELSEL6_WRAP`), `ecu/cylfuel.py` (`check_select`, `_save_states`); `ecu/README.md` *The idle's four bytes saved* |
 | tel6.3 | accepted | 20/12/2026 | `ecu/m59tel.py` (`build_sel`, `checks_tel6`), `tools/ecufuel.py` (`--save`, `--restore`, `--persistent`); `ecu/README.md` |
-| tel6.4 | accepted; **the combined limit, the authorisation and an unlogged reset the owner's** | 20/12/2026 | `ecu/m59tel.py` (`SUM_LOW`, `SUM_HIGH`, `MARK`, `RESET_WHY`); `ecu/README.md`; `docs/proposals.md` C13 |
+| tel6.4 | accepted; **the combined limit, the authorisation and an unlogged reset the owner's**; the ECU-side gesture (C13) declined by him | 20/12/2026 | `ecu/m59tel.py` (`SUM_LOW`, `SUM_HIGH`, `MARK`, `RESET_WHY`); `ecu/README.md`; `docs/proposals.md` *Declined* |
 | tel6.5 | accepted; **retention unproven until the car** | 20/12/2026 | `ecu/m59tel.py` (`KAM`, `record6`, `evaluate6`, `window_named`); `ecu/README.md` *The idle's four bytes saved*, *How the fault memory is cleared* (corrected) |
 | tel6.6 | accepted | 20/12/2026 | `ecu/m59tel.py` (`status6`, `request6`, `TEL6_FRAMES`), `ecu/tel_releases.json`, `ecu/cylfuel.py` (`--save`) |
 | tel6.7 | accepted; the real gaps the car's | 20/12/2026 | `ecu/m59tel.py` (`_late`, `HOOK_RUN`); `ecu/README.md` |
@@ -2028,8 +2028,9 @@ length is ever taken from the bus.
    brief says a host confirmation, number or CRC alone cannot authorise
    a write; on the ECU's side there are the lock, the limits and the
    CRC, and nothing else a person does. A gesture the ECU reads itself
-   (the pedal held to the floor through the request, say) is not
-   traced; `docs/proposals.md` C13.
+   (the pedal held to the floor through the request, say) was proposed
+   as `docs/proposals.md` C13 — **declined by the owner** (20/12: not to
+   be done); the authorisation stays as it is.
 3. **A reset the ECU does not log**, with the engine still, unlocks
    after 2 s like a key-on: the ECU's code sees no key-off (*not found*),
    and none was found that it does not log. A write then still needs a

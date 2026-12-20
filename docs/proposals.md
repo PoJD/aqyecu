@@ -358,18 +358,6 @@ cost: another two hours at the car, no write. Worth asking only once the
 first evening has shown 0x6B2 settled on each set (`ecuframe.py`'s
 report) and the windows held whole.
 
-### C13. An ECU-side gesture before a SAVE or RESTORE
-
-*New 20/12, from the audit's tel6 brief, §2.2* (tel6.4 in
-`docs/engine-health/audit-responses.md`). The brief asks that a
-persistent change need an authorisation independent of the host;
-`…-tel6` has the owner's word, `--confirm` and `--persistent` on the
-laptop, and on the ECU's side only the lock, the limits and the CRC. The
-ECU could ask for something a person does at the car — the pedal held
-to the floor through the request, read from the ECU's own cell in the
-loop before the start. *Not traced*: where the loop keeps the pedal
-before the start, and the bytes it would cost in bank 8.
-
 ---
 
 ## D. A record of every drive
@@ -600,6 +588,10 @@ is ever made for another reason**, by what it would give:
   combustion) and the common part, and a steady pattern between the
   cylinders lifts it; but every capture since 24/9 is read on it.
 - **A revision B of the board** — closed 18/12 (*G*).
+- **An ECU-side gesture before a `…-tel6` SAVE or RESTORE** (was C13,
+  from the audit's tel6 brief §2.2) — declined by the owner, 20/12: the
+  persistent requests stay on his word, `--confirm` and `--persistent`,
+  with the ECU's lock, limits and CRC (`audit-responses.md`, tel6.4).
 - **VCDS's own fault texts, read from its installation** (was F5) —
   declined by the owner, 19/12: the tools' own English words for the
   codes (`tools/faultwords.py`, kept with the tool) are enough, and
