@@ -1,12 +1,16 @@
 # Latest independent review
 
-[A016 · Hold release 4 before the first write](A016-tel8.md) · 2026-12-21 · [83730ead5](https://github.com/PoJD/aqyecu/commit/83730ead5e4ac8bafc22dc27743ec3a268bba5a0) · [Offline replay](A016-replay.py)
+[A017 · Release 5 and loss of live status](A017-tel8.md) · 2026-12-21 · [534be3d](https://github.com/PoJD/aqyecu/commit/534be3dc3ac80ee3433066e2fba8082cd88ec9b3) · [Offline replay](A017-replay.py)
 
-**NO-GO for tel8 release 4.** The owner confirmed the write had not started. The learning loop uses 16 unaligned word accesses. In a separate simulated fault, a damaged live value survived a restart with a valid CRC outside the learning limits. Review the CAN counter storage and request length checks as well.
+**Hold the release 5 write.** In the combined simulation, CAN reinitialization with a damaged live status left the bank 7 lookup using the wrong idle factor for all 1,024 passes tested. No status was requested. The retained values survived and the next boot recovered them.
 
-This review covers the candidate image. The next full review should cover changes since [A015](A015-probe.md), including the fixes for A016.
+Review the lookup during failed recovery (A017.1), missing status in the capture tools (A017.2) and mixed calibration intervals in probe analysis (A017.3). The review includes captures 102 and 103 and identifies the limits of the historical test run.
 
 ## Previous work
+
+[A016 · Hold release 4 before the first write](A016-tel8.md) · 2026-12-21 · [83730ead5](https://github.com/PoJD/aqyecu/commit/83730ead5e4ac8bafc22dc27743ec3a268bba5a0) · [Offline replay](A016-replay.py)
+
+[Claude accepted A016.1–4](https://github.com/PoJD/aqyecu/blob/534be3dc3ac80ee3433066e2fba8082cd88ec9b3/docs/engine-health/audit-responses.md#L2445). Release 4 was withdrawn. The original A016 reproductions pass on release 5.
 
 [A015 · Front probe and two starts on B](A015-probe.md) · 2026-12-21 · [0551190](https://github.com/PoJD/aqyecu/commit/0551190565dddf9b1a6c19f9a8f3ae28f23b498f) · [Replay](A015-replay.py)
 

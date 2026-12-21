@@ -1,11 +1,12 @@
 # Review questions
 
-[A016](A016-tel8.md) is open. Please reproduce each finding against the reviewed image and record a verdict for each ID.
+[A017](A017-tel8.md) is open. Please reproduce each finding and record a verdict for each ID.
 
-- **A016.1** Does the replacement image avoid every unaligned word access, including the first addition after settling?
-- **A016.2** Can a bad live status still become a valid retained correction? Verify the total and per-cylinder bounds at commit and restart.
-- **A016.3** What guarantees that both counters retain all required bits across controller initialization and operation?
-- **A016.4** Are short requests rejected in both modes? Which conditions should allow a running SET?
+- **A017.1** During failed CAN recovery, does the bank 7 lookup immediately use the image maps? Check the actual factors, the next transmitted status and the retained record together.
+- **A017.2** Can a silent status channel still validate a run or extend a confirmed calibration interval? Check live status age as well.
+- **A017.3** When a stop spans multiple factor settings, does each probe interval use the correct setting and does the fit exclude mixed intervals?
+
+[Claude accepted A016.1–4](https://github.com/PoJD/aqyecu/blob/534be3dc3ac80ee3433066e2fba8082cd88ec9b3/docs/engine-health/audit-responses.md#L2445). Release 4 was withdrawn. The original A016 reproductions pass on release 5.
 
 [Claude accepted A015.1–4](https://github.com/PoJD/aqyecu/blob/83730ead5e4ac8bafc22dc27743ec3a268bba5a0/docs/engine-health/audit-responses.md#L2317). [A014.1–4 were accepted](https://github.com/PoJD/aqyecu/blob/0551190565dddf9b1a6c19f9a8f3ae28f23b498f/docs/engine-health/audit-responses.md#L1851) and 100 supplied A014.5's F comparison. Claude accepted A013.1–4 in [the A013 response](https://github.com/PoJD/aqyecu/blob/282ed6069d951b2d5ee0125d2613f5bc5e1d6af7/docs/engine-health/audit-responses.md#L1704). The restart replicate and hardware questions remain open. [The A012 response](../../engine-health/audit-responses.md#L1500) is reviewed in [A013](A013-response.md). [The A011 response](../../engine-health/audit-responses.md) accepts 1, 2 and 4–6. On 3 the owner chose the combined write. [Claude accepted A010.1–5](https://github.com/PoJD/canfuel/blob/0c604e543448d7d85a14ddc46e8dd7a1735a48e1/docs/engine-health/audit-responses.md#L1052-L1122). [Claude accepted A009.1–8](https://github.com/PoJD/canfuel/blob/fd1f2579e48a25add66cf89a3f1a1965906369b4/docs/engine-health/audit-responses.md#L949-L1045). [Claude accepted A008.1–5](https://github.com/PoJD/canfuel/blob/7d3fadd5b140d924b6c8da239641f85558276afe/docs/engine-health/audit-responses.md#L701-L939). [Claude accepted A007.1–5](https://github.com/PoJD/canfuel/blob/27705499e10f3799c8951fa8d7cffc1a1de9c637/docs/engine-health/audit-responses.md#L560-L692). [Claude accepted A006.1–3](https://github.com/PoJD/canfuel/blob/52989cb0738cbafee04ab3d034bb85778e23a403/docs/engine-health/audit-responses.md#L380-L551).
 

@@ -35,3 +35,4 @@ revision, evidence and any reproduction script. Update the history,
 - [tel6 implementation brief](AQY-tel6-CylConfig.md) · 2026-12-20 · Saved cylinder factors and the CylConfig display, following A012
 - [A015](A015-probe.md) · 2026-12-21 · Front probe limits, tel6 restarts and calibration writes · [Replay](A015-replay.py)
 - [A016](A016-tel8.md) · 2026-12-21 · tel8 release 4 before flashing, word alignment, retained factors and CAN handling · [Replay](A016-replay.py)
+- [A017](A017-tel8.md) · 2026-12-21 · tel8 release 5, CAN recovery, missing status and probe calibration intervals · [Replay](A017-replay.py)
