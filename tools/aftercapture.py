@@ -48,6 +48,12 @@ does not print itself. The steps, in CLAUDE.md's order:
                pulls against the frame's retards)
     lambda     `ecuframe.py --lambda`: the lambda loop at every standing
                idle, update by update (0x6B0 only)
+    probe      `probecyl.py --windows 5`: the mixture by cylinder from
+               the front probe, each warm named stop of four minutes and
+               its five-minute pieces, the two contrasts inside the pairs
+               (0x6B0 only; the idle's bytes from the fuel factor's
+               table, else 0x6B2); with --write its whole stops into
+               docs/engine-health/probe-cylinders.csv
     cylinders  `cylscan.py --minutes`, and `--vcds` with each 014 log:
                the strokes named by the camshaft's mark. **On a capture
                with 0x6B0 it is a check, not the names**: the ECU names
@@ -92,7 +98,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 FIXTURES = os.path.join(ROOT, "test", "fixtures")
 VCDS = os.path.join(FIXTURES, "vcds")
-STEPS = ("register", "faults", "lamp", "frame", "lambda", "cylinders",
+STEPS = ("register", "faults", "lamp", "frame", "lambda", "probe", "cylinders",
          "knock", "share", "change")
 ECU_FRAME = "t6B0"
 #: The second frame, of a recipe ending in -tel3, -tel4, -tel5 or -tel6 (`ecuframe.py`, *The
@@ -262,6 +268,16 @@ def step_lambda(path, a, out):
         [tool("ecuframe.py"), "--lambda", "--pieces", "5", path], out)
 
 
+def step_probe(path, a, out):
+    if not has_frame(path):
+        print("\n=== probe: no 0x6B0 -- the front probe by cylinder wants "
+              "the ECU's frame", file=out)
+        return
+    run("the mixture by cylinder from the front probe",
+        [tool("probecyl.py"), "--windows", "5", path]
+        + (["--write"] if a.write else []), out)
+
+
 def step_cylinders(path, a, out):
     if has_frame(path):
         print("\n=== cylinders: this capture names its cylinders by the ECU's "
@@ -347,7 +363,8 @@ def main(argv=None):
                     help="these steps alone")
     ap.add_argument("--write", action="store_true",
                     help="run the steps that write too: fixturesummary --write, "
-                         "cylshare add/render, changecheck add/render, --record")
+                         "probecyl --write, cylshare add/render, changecheck "
+                         "add/render, --record")
     ap.add_argument("--event-en", help="the change before this capture, English")
     ap.add_argument("--event-cs", help="the same, in Czech")
     ap.add_argument("--until", type=float, metavar="S",

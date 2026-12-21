@@ -534,11 +534,13 @@ his phone. Check the platform and for a VCDS install; if unclear, ask once.
   and `changecheck.py`'s `LOGS` is missing, and the counts to write
   in), the fault files, the lamp, **the ECU's own frame** (`ecuframe.py`,
   `--minutes`, `--vcds` with the session's logs, `--bus`, `--lambda`),
-  the cylinders, the knock (the pulls, and by gear), the reopenings,
+  **the mixture by cylinder from the front probe** (`probecyl.py
+  --windows 5`, every capture with 0x6B0; *the maintainer*, 21/12/2026,
+  was `docs/proposals.md` F6), the cylinders, the knock (the pulls, and by gear), the reopenings,
   `changecheck.py check`
   (`--expect`, `--before`, `--record` as `plan.md` Part 2 wrote them);
   `--write` runs the steps that write too (`fixturesummary.py --write`,
-  `cylshare.py add`/`render`, `changecheck.py add`/`render`, with
+  `probecyl.py --write`, `cylshare.py add`/`render`, `changecheck.py add`/`render`, with
   `--event-en`/`--event-cs`, `--until`), `--out` keeps the report.
   The capture's `LOGS` line in `changecheck.py` comes first: the tool
   finds the session's VCDS logs by it. The prose — the README row, the
@@ -756,7 +758,7 @@ python tools/changecheck.py add FILE [--event-en .. --event-cs .. --until S --da
 python tools/displaylog.py fetch LINK --out DIR; add --time T --drv-health H --drv-min N [--drv-misf-ecu M --weak-by B --weak-cyl C --drv-retard R --drv-knocks K --adapt1 A --adapt2 A]; compare [--at DATE]   # the display's drive summaries from his photographs (to 2.1 --drv-misf, --drv-weak)
 python tools/weakcontext.py --bus FILE...   # 6 s before to 4 s after every weak stroke, 3's and the others', less random moments; --strokes, --coupling, --split CH, --vcds (the logs SESSIONS lists, set and trimmed on the idle; on a capture without, the fields the ECU's frames carry), --spark (003's advance against engine speed), --phase (the strokes against the lambda loop's swing), --svg OUT [--lang cs]
 python tools/swingscan.py shape LOG... | dose NN... [--pairs] | phase NN...   # the lambda loop's swing: its shape, weak strokes by its value (scenarios only), 2 and 3 apart by phase, state and load
-python tools/probecyl.py FILE... [--windows MIN] [--bytes 1=V 3=V 4=V 2=V] [--dips] [--write] | --fit   # the mixture by cylinder from the front probe (a capture with 0x6B0): the probe's ripple once an engine cycle, read against the mark's stroke count, as two contrasts inside the pairs -- 1 less 4, 2 less 3 -- in steps of the fuel factor, by the probe and less the idle's bytes (--bytes, else cylinder-fuel.csv), the rear probe as the control and the strokes' work beside it; --windows: each stop in pieces; --dips: the probe after weak strokes (a lean dip 0.4 s on); --write: the whole stops into docs/engine-health/probe-cylinders.csv; --fit: the gain and the engine's own part from that table, each stop left out in turn (open.md S1, *The mixture by cylinder, from the front probe*)
+python tools/probecyl.py FILE... [--windows MIN] [--bytes 1=V 3=V 4=V 2=V] [--dips] [--write] | --fit   # the mixture by cylinder from the front probe (a capture with 0x6B0): the probe's ripple once an engine cycle, read against the mark's stroke count, as two contrasts inside the pairs -- 1 less 4, 2 less 3 -- in steps of the fuel factor, by the probe and less the idle's bytes (--bytes, else cylinder-fuel.csv, else 0x6B2), the rear probe as the control and the strokes' work beside it; --windows: each stop in pieces; --dips: the probe after weak strokes (a lean dip 0.4 s on); --write: the whole stops into docs/engine-health/probe-cylinders.csv; --fit: the gain and the engine's own part from that table, each stop left out in turn (open.md S1, *The mixture by cylinder, from the front probe*)
 python tools/loadaxis.py LOG [--air]   # a VCDS 006 log: the lambda gain maps' load A6 by window, D rebuilt from 006.4 and 006.3; --air: A6 against 003's air a revolution; a capture with both frames: the ECU's own A6 and D, and D's rebuild held to the CA92 it sends
 python tools/altfactor.py LOG... [--image original.bin]   # (a capture with both frames in a log's place, the ECU's own A6) the ECU's cap on the load (014.2 at 99.5 % at full throttle), its altitude factor rebuilt, the air against the throttle model by angle; --direct: on a log with 006, the rebuild against 006.4 and 006.3, by stable minutes; --fit [--hold NAME]: the throttle model fitted to the logs' air as one angle curve (`m59img.py`'s `THROTTLE_REMAP`), drives held out read against it
 python tools/vcds_log.py --faults FILE

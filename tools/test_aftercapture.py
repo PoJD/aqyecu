@@ -104,6 +104,20 @@ class NoVcdsLog(unittest.TestCase):
         self.assertIn("020 by cell: left out, no 020 log", text)
         self.assertFalse(any("--vcds" in c for c in calls))
 
+    def test_the_probe_is_read_where_the_frame_is(self):
+        """F6: probecyl.py on every capture with 0x6B0, its table only
+        with --write."""
+        text, calls = self.steps("probe", write=False)
+        self.assertEqual([c[1:] for c in calls],
+                         [["--windows", "5", ac.fixture("95")]])
+        text, calls = self.steps("probe")
+        self.assertEqual(calls[0][-1], "--write")
+        out, calls = io.StringIO(), []
+        with mock.patch.object(ac, "run", lambda t, args, o: calls.append(args)):
+            ac.step_probe(ac.fixture("88"), self.A, out)
+        self.assertEqual(calls, [])
+        self.assertIn("probe: no 0x6B0", out.getvalue())
+
     def test_add_wants_a_date(self):
         text, calls = self.steps("change")
         self.assertIn("add left out", text)

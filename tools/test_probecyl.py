@@ -258,6 +258,19 @@ class Table(unittest.TestCase):
                                  four=(130, 128, 130, 128)), table), 1)
                 self.assertEqual(len(pc.table_rows(table)), 1)
 
+    def test_the_ecus_status_gives_a_stops_bytes_where_the_table_has_none(self):
+        """F6: a capture read before `cylfuel.py stops` wrote its rows
+        takes the four from 0x6B2 (a settled run, the image's own too)."""
+        import glob
+        fx = os.path.join(os.path.dirname(pc.TABLE), "..", "..", "test", "fixtures")
+        p98 = glob.glob(os.path.join(fx, "98_*_z1.txt"))[0]
+        p101 = glob.glob(os.path.join(fx, "101_*_z1.txt"))[0]
+        self.assertEqual(pc.status_bytes(p98), (130, 136, 134, 128))
+        self.assertEqual(pc.status_bytes(p101), (128, 138, 134, 128))
+        self.assertEqual(pc.status_bytes(p101), pc.table_bytes(101, 1318))
+        p91 = glob.glob(os.path.join(fx, "91_*_z1.txt"))[0]
+        self.assertIsNone(pc.status_bytes(p91))         # no 0x6B2
+
     def test_the_fuel_factors_table_gives_a_stops_bytes(self):
         self.assertEqual(pc.table_bytes(100, 709), (130, 128, 130, 128))
         self.assertEqual(pc.table_bytes(101, 1318), (128, 138, 134, 128))

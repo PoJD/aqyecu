@@ -83,8 +83,12 @@ the drive); the table keeps whole stops. Warm, standing, closed loop only.
 
 The idle's bytes come from `--bytes`, else from the fuel factor's table
 (docs/engine-health/cylinder-fuel.csv, `ecu/cylfuel.py stops`) by the
-capture's number; with neither the contrasts are printed as the probe
-has them and nothing is said of what the engine adds.
+capture's number, else from the ECU's own status 0x6B2 where the run is
+settled (`status_bytes`; a `...-tel5` or `...-tel6` capture); with none
+the contrasts are printed as the probe has them, nothing is said of what
+the engine adds, and `--write` writes nothing for that capture (the
+audit's A015.4). `aftercapture.py` runs it after every capture with
+0x6B0 (`probe`; with `--write`, the table).
 
 Standard library only.
 """
@@ -383,6 +387,20 @@ def table_bytes(cap, t0, table=FUEL_TABLE):
     return best[1] if best else None
 
 
+def status_bytes(path):
+    """The idle's bytes 1, 3, 4, 2 the ECU says it ran from the start on,
+    by 0x6B2 (`ecuframe.selection()`): on `...-tel6` the four of a settled
+    run whatever their source (the image's own included), on `...-tel5`
+    a request's while used; None where the run is not settled or the
+    capture has no 0x6B2."""
+    s = ecuframe.selection(path)
+    if not s or not s["settled"]:
+        return None
+    if s.get("version") == 6 and s["source"] in ("IMAGE", "TEMP", "SAVED"):
+        return tuple(s["bytes"])
+    return tuple(s["used"]) if s["used"] else None
+
+
 def read(path):
     """(the warm named standing runs of `MIN_STOP_S` and more, the front
     probe [(t, volts)], the rear probe the same) of a capture with 0x6B0."""
@@ -411,10 +429,15 @@ def stop_rows(path, minutes=None, four=None):
     runs, front, rear = read(path)
     cap = number(path)
     out = []
+    status = []                                  # 0x6B2's four, read once if wanted
     for run in runs:
         phase = Phase(run)
         t0, t1 = run.T[1], run.T[-1]
         f = four or table_bytes(cap, t0)
+        if f is None:
+            if not status:
+                status.append(status_bytes(path))
+            f = status[0]
         spans = [(t0, t1)]
         if minutes:
             a = t0
@@ -619,7 +642,7 @@ def main(argv=None):
                     help="each stop in pieces of MIN minutes too")
     ap.add_argument("--bytes", nargs=4, metavar="C=V",
                     help="the idle's four bytes, 1=V 3=V 4=V 2=V (else the fuel "
-                         "factor's table by the capture's number)")
+                         "factor's table by the capture's number, else 0x6B2)")
     ap.add_argument("--dips", action="store_true",
                     help="the probe after each cylinder's weak strokes")
     ap.add_argument("--write", action="store_true",
@@ -638,7 +661,11 @@ def main(argv=None):
             ap.error("--windows wants a positive number of minutes")
         rows = report(path, args.windows, four)
         if args.write:
-            n = write_table(rows)
+            try:
+                n = write_table(rows)
+            except ValueError as e:
+                print(f"    NOT WRITTEN: {e}")
+                continue
             print(f"    {n} stop(s) written to {os.path.relpath(TABLE)}")
     if args.fit:
         report_fit()

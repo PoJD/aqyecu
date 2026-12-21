@@ -594,16 +594,6 @@ evaluation and the counts, in threshold units of the ECU's own map), so it
 is read at the desk on the captures: the counted evaluations against the
 others, by engine speed and load.
 
-### F6. The probe by cylinder after every capture
-
-*New 21/12.* `tools/probecyl.py` reads a capture's warm stops in a
-minute or two; as a step of `aftercapture.py` every capture with a warm
-standing stop of four minutes would add its row to
-`docs/engine-health/probe-cylinders.csv` — on B's four from here:
-whether 3 and 4 stay 9 and 7 % rich of the other of their pair as the
-weeks go, and whether what the engine adds to the bytes moves with a
-repair (Step 3's soak). No time at the car.
-
 ## G. A new board — closed 18/12/2026
 
 **No revision B** (*the owner*, 18/12/2026, with the review): the board
