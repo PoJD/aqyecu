@@ -1,5 +1,11 @@
 # Latest independent review
 
+[A015 · Front probe and two starts on B](A015-probe.md) · 2026-12-21 · [0551190](https://github.com/PoJD/aqyecu/commit/0551190565dddf9b1a6c19f9a8f3ae28f23b498f) · [Replay](A015-replay.py)
+
+101 supports B, expected code 1164. F weighs against a large persistent relative lean signal on C3. The two contrasts leave the pair means unknown. Check restart validation and calibration table writes before relying on future captures.
+
+## Previous work
+
 **Implementation brief · 20 December 2026.** [AQY tel6 and CylConfig](AQY-tel6-CylConfig.md) covers the owner's request to retain four cylinder factors across starts and show one four-digit code on the MFD15. Based on [017fb35](https://github.com/PoJD/aqyecu/commit/017fb3508cde171440c47bf26dbe9fce8fddf90c).
 
 [A014 · What happens to cylinders 3, 4 and 2 at warm idle](A014-swell.md) · 2026-12-20 · reviewed [1c28f6a](https://github.com/PoJD/aqyecu/commit/1c28f6af066900afa3cd14780c73aef6e7425363)
