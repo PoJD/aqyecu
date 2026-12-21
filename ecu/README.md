@@ -4449,13 +4449,16 @@ today: one sample in 40 ms, 3.75 an engine cycle at the idle).
   over CAN. **0x6B3 came from the first pass of the running engine**,
   104–106 samples a second (the adapter's catch), **its last sample page
   2's front probe** of the same burst in 99.7 % (`102`) and 95.9 %
-  (`103`); a frame following the one before in 68 %, and in none of
-  those did the two shared samples stand apart — no conversion repeated
-  or skipped. **The A/D scan's place at the pass is not one entry but
-  three ten apart** (5 / 15 / 25 in 72 % of `102`'s frames, wider
-  through `103`'s drive), the probe 3 ms old in 72 % on `102`: the pass
-  is not locked to one place in the scan, so the samples are dated one
-  by one as written. The catch of 0x6B0 at the idle as before (92–102 %
+  (`103`); a frame following the one before in 68 %, its two shared
+  samples never apart. **At the idle the pass is locked to the scan**:
+  the front probe is entries 1, 11 and 21, so the place read modulo ten
+  is its phase — 5 in 81 % of `102`'s idle frames (the probe 3 ms old in
+  72 %), 4 and 5 in 88 % of `103`'s. **Above 3,000 rpm it is not**
+  (`103`: the place spread over all ten, 17 % at most): the pass comes
+  at another moment of the scan each time, so some passes repeat a
+  conversion and some skip one, and the samples are dated one by one by
+  the place each frame carries. (Read 21/12 first as "three places, not
+  locked", the probe's three entries missed; corrected the same day.) The catch of 0x6B0 at the idle as before (92–102 %
   a minute), some 7–10 points lower above 3,000 rpm than `101`'s.
   **The intake-air row** (*The spark by the intake air*): the spark at
   the pulls is the main map's sum less its steps, within a step in 98 %

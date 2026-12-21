@@ -50,8 +50,8 @@ is not named — H13, H1, H0, H20, H4 in the ranking's order (H4 to fifth 21/12)
 confirmed steps are the
 spring's session (`plan.md` Step 3), a drive at about 20 °C and the
 rest of **`…-wot4-air-tel7`'s drive** — **written 21/12** and driven on
-`102` and `103`, its 25-minute warm stop and the pulls from it still to
-come: the front probe at every conversion on a third frame (was C15
+`102` and `103` and closed there (*the owner*, 21/12: the knock watched
+on the MFD; its warm stop and the pulls over 30 °C dropped): the front probe at every conversion on a third frame (was C15
 here; `ecu/README.md`, *The front probe at every conversion*) and the
 spark taken off by the intake air from 5,000 rpm (`engine-health/open.md`
 S4, *The knock by the intake air*, *Release 3 read*).

@@ -40,29 +40,15 @@ its reasons and prediction: this file at
 
 # Part 1 — what to do
 
-## Next — `…-wot4-air-tel7`: the warm stop, and pulls in warm intake air from it
+## Next — no step on the car; the knock watched on the MFD
 
-**The rest of the step** (*the owner*, 21/12: C15 taken up, and the
-spark taken off by the intake air in the same image).
-`cyl2860-adv8-swing6-throttle-gate-wot4-air-tel7`, release 3, SHA-256
-`d4e431f1…85d9`, **is in the ECU** (written 21/12, set B saved again
-after it), and its pulls in the day's air and at 20–26 °C are driven
-(`102`, `103`). One captured drive more, on the laptop, **the stop and
-the pulls after it**:
-1. **The capture from before the ignition**, keeping 0x6B3 (`grep -E
-   '^(#|t(1A0|280|288|320|420|480|520|6B0|6B1|6B2|6B3))'`), **no VCDS
-   log**; `framecheck.py` on its first minute. A drive of at least 20
-   minutes to oil 90 °C.
-2. **A warm stop of 25 minutes** in the everyday state, the A/C off,
-   the parking brake on, nothing touched.
-3. **Straight from the stop, the intake air still warm: three to five
-   full-throttle pulls in 2nd and 3rd to about 5,800 rpm**, one after
-   another, where it is safe — the first as soon as the road allows;
-   the session says the intake air before each from the bus. No more
-   once it reads under 20 °C.
-4. "konec": the capture stopped, the fault page given to him. **Never
-   a lamp, a start that fails or a new fault left standing on this
-   image**: release 2 written back the same evening.
+**Release 3's drive is closed** with `102` and `103` (*the owner*,
+21/12: its 25-minute warm stop and the pulls in intake air over 30 °C
+dropped). Release 3 stays in the ECU, set B saved.
+1. **The MFD in**; after each drive its pages photographed into the
+   display's album, as before — **Knocks (page 5) and DrvRetard (page
+   7) read with each drive** (`displaylog.py add`): cylinder 2's knock
+   at part throttle, new on `103`, watched there.
 
 ## Between the sessions — the image in the ECU
 
@@ -1034,11 +1020,14 @@ ranking is.
   25.5 s at 20–30; 30 °C and over not reached); **the spark the map's
   less the intake-air steps** within a step in 98 % of the pulls'
   samples; **0x6B3** 104–106 samples a second, its last sample page 2's
-  front probe in 96–99.7 %, **the scan's place three values ten apart,
-  not one** — the passes not locked to one entry, though no frame's
-  shared bytes stood apart; the catch of 0x6B0 unchanged at the idle
-  and some 7–10 points lower above 3,000 rpm. The warm stop 8 minutes,
-  not 25: the stop and the pulls from it in Part 1.
+  front probe in 96–99.7 %, **the scan's place locked to the probe at
+  the idle as predicted** (modulo ten, the probe being entries 1, 11
+  and 21: one value in 81 % on `102`, two next to each other in 88 % on
+  `103`) **and not above 3,000 rpm**, where passes repeat or skip a
+  conversion; the catch of 0x6B0 unchanged at the idle and some 7–10
+  points lower above 3,000 rpm. The warm stop 8 minutes, not 25, and
+  30 °C and over not reached: **the rest of the step dropped** (*the
+  owner*, 21/12: the knock watched on the MFD instead).
 - **Step 3, repair A — the soak of 3's and 4's chambers and inlet
   ports, and the EPR flush** (a repair: the pulls and the warm stop
   both): `--expect floor_d3+@H13 swells_h-@H1

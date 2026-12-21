@@ -144,11 +144,16 @@ after the writes of `94` and `97`, falling to 9.04 by `101` as it
 learnt to −1.25; on `102` and `103` −0.31 and −0.86 again, the regulator
 negative); the row lies above every engine speed of the idle. **0x6B3
 came**: 104–106 samples a second, its last sample page 2's front probe
-in 99.7 % (`102`) and 95.9 % (`103`); **the A/D scan's place not one
-value but three ten apart** (5 / 15 / 25 in 72 % on `102`; spread
-wider through `103`'s drive) — not locked to one entry as predicted,
-though no frame's shared bytes stood apart (no conversion repeated or
-skipped); **the adapter's catch of 0x6B0 unchanged at the idle**
+in 99.7 % (`102`) and 95.9 % (`103`); **the A/D scan's place locked to the
+probe at the idle, as predicted** — the front probe is entries 1, 11
+and 21 of the scan's thirty, so places ten apart are one phase to it:
+by the place modulo ten 5 in 81 % at the idle on `102`, 4 and 5 in 88 %
+on `103` (one value, or two next to each other); **above 3,000 rpm not
+locked** (`103`: spread over all ten, 17 % at most) — there some passes
+repeat a conversion and some skip one, and each sample is dated by the
+place it carries (read again 21/12 at *the owner's* question: the first
+reading, "three values, not locked", had missed the probe's three
+entries); **the adapter's catch of 0x6B0 unchanged at the idle**
 (92–102 %) **and some 7–10 points lower above 3,000 rpm** than `101`
 (61 against 71 % at 3,000–4,000 rpm) — 26.8 % lost on `103`, whose
 drive was mostly there. **New: 29 knocks on cylinder 2, 28 at part
@@ -711,13 +716,12 @@ the converter, H18 the stem seals, H22 the ECU's supply below the
 injectors', H23 the ECU's throttle model against the new throttle body.
 
 **Next** (`plan.md` Part 1; *the owner*: only confirmed steps, 12/12):
-**what is left of release 3's captured drive** (*the owner*, 21/12;
-the write, the cold-air pulls and pulls at 20–26 °C done on `102` and
-`103`): **the warm stop of 25 minutes** — 0x6B3's first long stop and
-B's second — **and straight from it the pulls with the intake air still
-warm**, where 30 °C and over, the band the change is for, can be read.
-**Set B stays saved in the ECU, no RESTORE** (*the owner*, 21/12);
-between drives the MFD back in. **Later**: 020 with the pulls once
+**no step on the car** — release 3's drive is closed with `102` and
+`103` (*the owner*, 21/12: the rest — the 25-minute warm stop and the
+pulls from it in intake air over 30 °C — dropped; **the knock watched
+on the MFD's display** instead, drive by drive). **Set B stays saved in
+the ECU, no RESTORE** (*the owner*, 21/12); between drives the MFD back
+in. **Later**: 020 with the pulls once
 more on the first captured drive at about 20 °C outside or over, the
 capture alone with no VCDS log (*the owner*, 20/12: a captured drive
 needs none) — **if it shows more knock, a new image then** (*the
