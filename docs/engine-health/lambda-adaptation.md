@@ -45,6 +45,18 @@ the ECU gives, and F only gave less. The part-load cell +4.7 to +8.6,
 in the ECU and kept** (*the owner*, 21/12): the next readings are on
 B's four.
 
+**Read at the desk, 21/12 — the front probe by cylinder** (`open.md` S1, *The mixture by cylinder, from the front probe*;
+`tools/probecyl.py`): the probe's ripple once an engine cycle gives the
+mixture inside each pair of cylinders, calibrated on the idle's own
+bytes. **It bears on M4 alone, and against it** (*M4*, below): a weak
+stroke reads *lean* at the probe 0.4 s later, not rich; at equal bytes
+3 reads 1 % richer than 2 and 4 3 % richer than 1, so were all of that
+a false reading of the two weak cylinders it is about a point on the
+four's mean; and **the idle cell, its sum's arithmetic taken off, is
+within a point on F** (the burn most unequal, the mixture most level)
+**and on the fed sets** (the burn level, the mixture 7–9 % apart in
+each pair) — it follows neither imbalance. No cause's rank moved.
+
 **Before that, reset on 20/12 evening, 21:37** (the write of
 `cyl2860-…-tel6`, release 1 — no map touched, the code that chooses the
 idle's four fuel bytes over CAN): **−5.47 / +6.25 % before it** (the
@@ -145,7 +157,15 @@ moved the ranking**. What stands from them:
   read; **`alt1` read** −7.0 / +8.6 after a 57-minute stop; `alt2`,
   `alt3` −4.7, then −7.8.
 - **For M4**: on `76`–`78` 3's imbalance mended but the weak stroke
-  moved to pair 1/4 (S1) — nothing for or against.
+  moved to pair 1/4 (S1) — nothing for or against. **The `…-tel6`
+  night's four sets read by the probe's ripple** (21/12; `open.md` S1, *The mixture by cylinder, from the front probe*):
+  F's stop ended at −2.34 % on a sum 2.3 % short, −4.6 as the others
+  count, with 3 at −8.5 % of a stroke and 81 misfires; the image's own,
+  A and B, 3 level, ended at −4.69, −4.69 and −5.47. **The cell is no
+  more negative with 3's burn at its worst** — against M4 — and 0.1 to
+  0.9 points more negative on the fed sets, where 3 and 4 run some 4 %
+  rich of the four's mean: at most that much for a rich cylinder's
+  hydrogen, and the fuel maps' own doing.
 - **`85`** (the throttle model fitted, 17/12): −4.7, then −5.5; the
   smaller swing was not meant to move the mean and did not. Its
   part-load +3.9, read as the cap's clipping gone, is **weakened by
@@ -225,6 +245,10 @@ unchanged since):
 4. **M4 the front probe read rich by cylinder 3's imbalance**
    (hydrogen; H11's form that `refuted.md` C32 does not refute) — a
    point or two, steady; the new rear probe (1/12) moved neither cell.
+   **21/12, the probe read by cylinder**: a weak stroke of 3 reads
+   lean, the cell does not follow 3's burn from F to the fed sets, and
+   a false rich reading of 3 and 4 is about a point at most — weaker
+   (*M4*, below).
 5. **M5 the fuel side: base pressure high, an injector leaking, the
    return restricted** (`open.md` H7) — steady, and a high pressure
    would pull the part-load cell negative too.
@@ -752,7 +776,24 @@ hydrogen bias would follow it; the probes renewed 10/11 and the cell
 unchanged (weak: a new probe reads hydrogen too); **the new rear probe
 of 30/11 and the cell as before** (−4.7 warm, `56`); on `76`–`78` 3's
 imbalance mended but moved to pair 1/4 (*Where it stands*). Its size
-*a point or two* (`open.md` S19).
+*a point or two* (`open.md` S19). **21/12, the front probe read
+against the engine's cycle** (`open.md` S1, *The mixture by cylinder, from the front probe*), three things, *measured*:
+**a weak stroke reads lean** — the front probe dips 93 to 170 mV
+0.36–0.40 s after a weak stroke's frame on four stops (3's own on F
+−80 mV), the sign against a burn that sends hydrogen and reads rich;
+**the steady part is small** — fed byte for byte, 3's gas reads 1.4
+steps of the fuel factor (1 %; 3.6 at most on seven stops) richer than
+2's and 4's 4.1 (3 %; 2.7–6.3) richer than 1's, so if the true
+mixtures are level there and the whole of it a false reading of the
+two weak cylinders, the four's mean is read about a point rich (two
+at the outside) — the size the claim gave itself, and no more than a
+quarter of the cell; a bias common to both cylinders of a pair is not
+in the reading; **and the cell follows neither imbalance** — with its
+sum's arithmetic taken off it stood at −4.6 % on F, 3 at −8.5 % of a
+stroke and the mixture level inside the pairs, and at −4.7 to −5.5 on
+the three fed sets of the same night, 3 level and the mixture 7–9 %
+apart in each pair. **Weaker**: a point at the outside, and not what
+moves the cell.
 **Tests:** none of its own; what removes 3's deficit (`open.md`'s list
 B) reads it.
 

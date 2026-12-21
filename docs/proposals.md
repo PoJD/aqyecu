@@ -125,7 +125,9 @@ and G40), which was to read the cam's phase alone.
   (`open.md`, the ranking, B1). **3 short in its compression by about its
   deficit, more in a swell**: charge lost, a valve or the rings.
   **Compression like 2's and the burn short**: dilution, deposit or fuel
-  (H1's dilution form, H13, H4), which A2 and A3 part further.
+  (H1's dilution form, H13, H4), which A2 and A3 part further. (21/12:
+  fuel short at 3 is against by the front probe read by cylinder —
+  `open.md` S1, *The mixture by cylinder, from the front probe*.)
 - **Set on the capture by engine speed itself** — both record the same
   crank (*reasoned*); the camshaft's mark names the cylinders from the
   capture, so G40 is not needed and the second channel is free for A2.
@@ -175,7 +177,11 @@ The four pulses of a cycle stand 180° apart and the capture names them:
 each pulse's rise (the circuit's resistance), the needle's bump (when it
 opens), its length, and a pulse that is missing — **3 against 2, through a
 swell, on the factory's fuel**, the ranking's next reading for H4. A clamp
-with an output is about 1,500–2,500 Kč; after A1 and A2.
+with an output is about 1,500–2,500 Kč; after A1 and A2. **21/12: the
+front probe read by cylinder answered it for the floor** (`open.md` S1,
+*The mixture by cylinder, from the front probe*) — fed alike, 3's gas is
+not lean of 2's, so its fuel arrives; what the clamp would still read is
+a pulse dropping out in a swell, and no swell has come since `75`.
 
 ### A4. The vacuum gauge again, filmed through a swell (was 0a)
 
@@ -213,7 +219,10 @@ series; six pairs give the four branches, `R13 − R12` and `R34 − R24` each
 something else** — the plug off resets the adaptations; the pins (T80 73 /
 80 / 58 / 65 for 1 to 4) are from a Golf's diagram, *not checked* on this
 car. As a reading for the idle the review of 10/12 would not spend on it
-(*The review of 10/12*, item 2).
+(*The review of 10/12*, item 2). **21/12**: the front probe read by
+cylinder has 3's fuel arriving at the floor (`open.md` S1, *The mixture
+by cylinder, from the front probe*); a raised resistance in 3's branch
+is no longer asked for by any reading.
 
 ---
 
@@ -378,6 +387,36 @@ is the fit, for a lean margin's kernel if it is the spark (`open.md`,
 *Re-read 21/12, set F*). Its cost: a write and a captured evening for
 each, every one on a long warm stop (a swell's first minute has ranged
 0–17); risk none beyond F's own misfires on that stop.
+
+### C14. Two stops that move one contrast each — the probe's reading held to its bytes
+
+*New 21/12, from the front probe read by cylinder* (`open.md` S1, *The
+mixture by cylinder, from the front probe*; `tools/probecyl.py`). The
+reading's gain and angle rest on one stop — F against the fed sets,
+which lie within two steps of each other and are not told apart — and
+its first answer, 3 level with 2 at equal bytes, is as good as that
+angle. Two sets over CAN from B (128 / 138 / 134 / 128 on 1 / 3 / 4 /
+2), each a SET for its key cycle with the sum kept at 528: **2 less 3
+alone** — 128 / 134 / 134 / 132, eight steps of that contrast — and **1
+less 4 alone** — 132 / 138 / 130 / 128. The ripple's move from B's on
+each is the gain along one axis by itself, size and angle; together
+they hold the calibration or break it without F. Ten warm minutes each
+after the first five, the capture alone, no write; 3's misfires on the
+first set as on F's stop (3 a minute there, no fault filed). It sits
+well in C11's second evening.
+
+### C15. The front probe latched once a stroke in the ECU's frame
+
+*New 21/12, from the same reading.* The frame carries the probe every
+40 ms — a quarter of an engine cycle at the idle, enough for the first
+harmonic (the two contrasts inside the pairs) and too slow for the
+second, pair against pair; from about 1,500 rpm it aliases. **The
+probe's value latched in each cylinder's segment, four bytes a cycle by
+the ECU's own cylinder counter**, would give each cylinder's gas against
+the four's mean, and the same at a cruise and under load, where 3's
+deficit fades. At the desk first: where the code reads the probe and
+how often, and whether the segment's routine (where the roughness is
+taken) can keep it. Its cost: code and a page of the frame, a write.
 
 ---
 
@@ -607,6 +646,16 @@ it counts one. The frame 0x6B0 holds both by cylinder (the roughness an
 evaluation and the counts, in threshold units of the ECU's own map), so it
 is read at the desk on the captures: the counted evaluations against the
 others, by engine speed and load.
+
+### F6. The probe by cylinder after every capture
+
+*New 21/12.* `tools/probecyl.py` reads a capture's warm stops in a
+minute or two; as a step of `aftercapture.py` every capture with a warm
+standing stop of four minutes would add its row to
+`docs/engine-health/probe-cylinders.csv` — on B's four from here:
+whether 3 and 4 stay 9 and 7 % rich of the other of their pair as the
+weeks go, and whether what the engine adds to the bytes moves with a
+repair (Step 3's soak). No time at the car.
 
 ## G. A new board — closed 18/12/2026
 
