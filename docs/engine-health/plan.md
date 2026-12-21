@@ -40,32 +40,6 @@ its reasons and prediction: this file at
 
 # Part 1 — what to do
 
-## Next — the RESTORE of `…-tel6`'s saved set, on his word, or a set kept
-
-**Set B, `1=128 3=138 4=134 2=128`, is saved in the ECU** (21/12, 01:53)
-and every start uses it until a RESTORE. The `…-tel6` night's write, its
-requests and its four drives — the image's own four, A, F and B, each
-with a whole warm stop — are done (`idle-log.md`, 20–21/12; read in
-`open.md`, *Where it stands*, and in Part 2, *After a change*). **What
-is left of the step is its last request**: the image's own four back,
-`cyl2860`'s, **or a set kept — his choice on what the four stops show**.
-B's stop ran 27 minutes whole, but its capture holds two starts, so no
-tool labels it a set (Part 2, *`…-tel6` — why*, *How it is read*).
-1. **RESTORE, on his word** — `python
-   tools/ecufuel.py --restore --confirm --persistent --listen 5 --out
-   <downloads>/ecufuel-restore.txt`, accepted, IMAGE: the image's own
-   four at every later start, the next key-on `--expect image`. A set
-   kept instead is his choice, on what the stops show.
-2. If `ecufuel.py` says refused, not taken in or no answer, nothing more
-   is sent for that set: the ignition off a minute and once more on his
-   word, else the set is left for another day. A refused request leaves
-   what was saved as it was; the ignition's next off gives the saved four
-   back, or the image's own where nothing is saved.
-3. **A request (`ecufuel.py --set|--save|--restore … --confirm`) only
-   on his word, each time** — a SAVE or a RESTORE with `--persistent`,
-   his word naming which — the ignition on and the engine stopped, its
-   lines into the session's commit. The fault memory: each capture's last fault page.
-
 ## Between the sessions — the image in the ECU
 
 `cyl2860-adv8-swing6-throttle-gate-wot4-tel6`, **release 2** (written
@@ -74,9 +48,15 @@ tool labels it a set (Part 2, *`…-tel6` — why*, *How it is read*).
 maps, the ECU's own frames 0x6B0 and 0x6B1, the clearing of the fault
 memory over CAN — with `…-tel6`'s code for the idle's four bytes and its
 status 0x6B2, before the start and with the engine running. **Set B
-saved in it** (21/12, 01:53): every start runs on B's four until the
-RESTORE (Part 1), the image's own after it; 0x6B2 says which before
-each captured start.
+saved in it** (21/12, 01:53) **and kept: no RESTORE** (*the owner*,
+21/12, after the night's session, on the base's and B's stops side by
+side): every start runs on B's four; 0x6B2 says which before each
+captured start. **A RESTORE only when he asks**, on his word, the
+ignition on and the engine stopped: `python tools/ecufuel.py --restore
+--confirm --persistent --listen 5 --out <downloads>/ecufuel-restore.txt`
+— accepted, IMAGE, the next key-on `--expect image`; refused, not taken
+in or no answer: nothing more sent that day. Its lines into the
+session's commit.
 1. **The MFD back in**; after each drive its pages photographed into
    the display's album, as before.
 2. The fault memory read at each session — on a capture its fault
@@ -303,8 +283,8 @@ has no names.
 ## `…-tel6` — why, and how it is read
 
 *Driven and read 20–21/12* (`98`–`101`): the base, A, F and B each had
-its whole stop; what is left is Part 1's RESTORE, and the outcomes are in
-*After a change*, below.
+its whole stop; **B kept in the ECU, no RESTORE** (*the owner*, 21/12);
+the outcomes are in *After a change*, below.
 
 *Written for `…-tel5` and kept: `…-tel6` does all of it* (below,
 *Why `…-tel6` in `…-tel5`'s place*).

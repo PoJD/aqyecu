@@ -42,7 +42,8 @@ to its step within one stop, both ways. It changes no cause's weight —
 each cause in *The causes, ranked* makes the idle need less fuel than
 the ECU gives, and F only gave less. The part-load cell +4.7 to +8.6,
 **+7.03 at the end** — the top of its range as on `86`. **Set B is saved
-in the ECU**: the next readings are on B's four until a RESTORE.
+in the ECU and kept** (*the owner*, 21/12): the next readings are on
+B's four.
 
 **Before that, reset on 20/12 evening, 21:37** (the write of
 `cyl2860-…-tel6`, release 1 — no map touched, the code that chooses the

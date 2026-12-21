@@ -4454,6 +4454,10 @@ the desk, on the loop run turn by turn; built, not written.
     as a labelled set (two starts in its capture); what the display
     shows on B (the MFD out for the captures).
 
+**B kept** (*the owner*, 21/12, after the session): no RESTORE, on a
+quick reading at the car of the base's stop against B's first 25
+minutes; the car drives on B's four.
+
 **The order**: the base after pulls, then A, F and B, each after a drive
 with pulls — so each set's stop starts from another history (`docs/proposals.md`,
 C11). Every set read on its own bytes, never pooled.

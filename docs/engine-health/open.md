@@ -56,7 +56,8 @@ started): the image before it with the code that chooses the idle's
 four bytes over CAN before the start, or keeps a set in the ECU for
 every later start, its status 0x6B2 sent before the start and with the
 engine running. **Set B, 1=128 3=138 4=134 2=128, is SAVED in it**
-(21/12, 01:53; *Last done*, below): every start uses B until a RESTORE.
+(21/12, 01:53; *Last done*, below) **and kept, no RESTORE** (*the
+owner*, 21/12): every start uses B.
 **The image before it,
 `cyl2860-adv8-swing6-throttle-gate-wot4-tel4`**
 (written 20/12, 04:14, `8f975bc1…4f33`; its first drive read, `97`): the image
@@ -583,12 +584,10 @@ the converter, H18 the stem seals, H22 the ECU's supply below the
 injectors', H23 the ECU's throttle model against the new throttle body.
 
 **Next** (`plan.md` Part 1; *the owner*: only confirmed steps, 12/12):
-**set B is saved in the ECU and the plan's last step of the `…-tel6`
-night is the RESTORE, on his word** (`plan.md` Part 1, step 7) — the
-image's own four, `cyl2860`'s, at every later start; **a set kept
-instead is his choice on what the four stops show** (*Last done*,
-above). B's stop ran 27 minutes whole, but its capture holds two starts
-and is labelled by no tool. **Later**: 020 with the pulls once
+**no step confirmed beyond the set kept** — **set B stays saved in the
+ECU, no RESTORE** (*the owner*, 21/12, after the night's session, on the
+base's stop and B's side by side); the car drives on B's four, the MFD
+back in. **Later**: 020 with the pulls once
 more on the first captured drive at about 20 °C outside or over, the
 capture alone with no VCDS log (*the owner*, 20/12: a captured drive
 needs none) — **if it shows more knock, a new image then** (*the
