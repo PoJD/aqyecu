@@ -363,7 +363,10 @@ owner's word).
 
 *New 21/12, from set F (`100`).* The factory's split at the idle on
 today's calibration gave 3 its old floor and no swell (`open.md` S1,
-*No swell of 3 since the fuel images*), so something else the images
+*No swell of 3 since the fuel images*). **One such stop proves
+little** (*the owner*, 21/12): the original map had stops on the floor
+without a swell too (`67`, `72`), so first a second and a third F
+stop; if the swell stays away on them, something else the images
 of 14–17/12 changed took it: the spark 8 steps earlier at the idle
 (`81`), the lambda controller's smaller swing and the throttle model's
 fit (`85`, together), the misfire gate (`86`, counts and does not act).

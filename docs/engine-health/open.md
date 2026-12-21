@@ -172,8 +172,9 @@ check, the fault page empty throughout; **two puffs from the
 exhaust on F's stop — S2, gone since the fuel maps, back on the
 factory's split** (*the owner*; S2). 158,168 → 158,221 km. **The
 ranking re-read with F** (*the owner*, 21/12): 3's floor answers
-the dose, the swell does not — **H4 below H0 proposed to him, not
-made** (*The idle's candidates, ranked*, *Re-read 21/12, set F*).
+the dose; **the order stands** (*the owner*, 21/12: 3 without a
+swell was seen on the original map too, `67` and `72`; *The idle's
+candidates, ranked*, *Re-read 21/12, set F*).
 
 **Before that — `…-tel6` release 1 written; no 0x6B2 before the start;
 the USBtin's ground wired** (20/12 night, from 21:37; `idle-log.md`):
@@ -579,7 +580,7 @@ the load, 16/12)**; H4's form, the coil 2 and 3 share, set aside 17/12
 one list read cylinder by cylinder since 15/12; H4 to second as the
 injector's drive at 3 and then H1 above it, *the owner's decisions*,
 14–15/12; H23 reworded 16/12, *the owner*; re-read after every drive
-since; **re-read with F 21/12: H4 below H0 proposed, not made**): the symptom is **each cylinder's
+since; re-read with F 21/12, the order kept, *the owner*): the symptom is **each cylinder's
 margin of stable combustion at the factory's idle** — 1 H13 deposits,
 each cylinder in its own measure; 2 H1 a valve of 3 that does not seat
 cleanly (a seat that dilutes; a stem dragging in its guide; last a
@@ -1366,7 +1367,13 @@ stroke's work against the four's mean, warm:
   pulls, so pulls before a stop are not enough), or the engine itself
   since `75`. One stop; a swell's first minute has ranged 0–17 into a
   long stop, so a calm 25 minutes is weaker evidence than a swell in it
-  would have been (Part 2, *The stop in fixed windows*). B, two steps
+  would have been (Part 2, *The stop in fixed windows*) — and **the
+factory's own map left stops without a swell as well** (*the owner*,
+21/12: 3 without a swell was seen on the original map): `67` (12/12,
+3's floor −7.6 %, no swell in the hour, 1.8 % of its half minutes in
+one) and `72` (14/12, −8.5 %, none, 1.8 %), so F's calm stop does not
+show that the swell is gone, only that it did not come that night.
+B, two steps
   more on 3 than the base, brought it back to level within the drive
   (`101`, +1.0 % over 0–25, deepest −1.3). **4's short dips** (A014.2, read
   again by `cylscan.deviation` on half minutes): `86` first stop
@@ -5896,9 +5903,10 @@ knock. S4 stays outside the list (*the owner's decision*, 9/10) and
 no reading of the idle moved. `changecheck.py score` unchanged (H0
 5 / 0 / 2, H1 3 / 3 / 8, H13 0 / 1 / 8, H4 2 / 0 / 0).
 
-**Re-read 21/12, set F — a move proposed, not made** (*the owner*: the
-ranking read again with F, 21/12; the order agreed with him before it
-moves). F (`100`, the factory's split at the idle on today's
+**Re-read 21/12, set F — the order kept** (*the owner*: the ranking
+read again with F, 21/12; a move to H4 below H0 was proposed and he
+kept the order: 3 without a swell was seen on the original map
+already, so F's calm stop is no reading against H4). F (`100`, the factory's split at the idle on today's
 calibration) said two things (S1, *No swell of 3 since the fuel
 images*; S2): **3's floor answers its fuel** — −8.5 % for the fit's
 −8.2, the floor of `65`–`75`, 81 of the ECU's misfires, S2's puffs
@@ -5925,10 +5933,16 @@ would not leave the floor where the dose puts it to the per cent.
 **H23 and H8** gain a weak possible for the swell alone, if the
 throttle model's fit (`85`) is what took it — the swell then the idle
 air's hunt through the governor on the one cylinder at its margin;
-nothing measured, and S1 and S3's floor stay outside them. **The move
-proposed to the owner: H4 from third to fourth, below H0** — its one
-reading of its own (the swells gone with fuel) answered against; the
-rest unchanged. Until he says, the order below stands. What would part
+nothing measured, and S1 and S3's floor stay outside them. **Proposed
+to the owner: H4 from third to fourth, below H0** — and **declined**
+(*the owner*, 21/12): **3 on its floor without a swell was seen on the
+original map**, the factory's dose and calibration — `67` (12/12, the
+floor −7.6 %, no swell in the hour, 1.8 % of the stop's half minutes
+in one) and `72` (14/12, −8.5 %, none, 1.8 %) — so a stop without a
+swell at the factory's dose says nothing about what took the swells,
+and H4's *for* stands where it stood. The swell comes and goes on the
+original map; what one stop of F shows is the floor's answer to the
+dose alone. The order below stands. What would part
 the swell's candidates: `../proposals.md`, C12.
 
 | rank | hypothesis | what it explains, cylinder by cylinder | against | the next reading |
