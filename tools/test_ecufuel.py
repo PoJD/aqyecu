@@ -305,12 +305,13 @@ class Port6(Port):
 
 
 def run6(port, op=None, four=None, confirm=True, expect=None, persistent=False,
-         unshown=False):
+         unshown=False, release=None):
     out = io.StringIO()
     with tempfile.TemporaryDirectory() as tmp:
         path = os.path.join(tmp, "fuel_z1.txt")
         code = ecufuel.session(port, op, four, confirm, path, out=out, clock=port.clock,
-                               expect=expect, persistent=persistent, unshown=unshown)
+                               expect=expect, persistent=persistent, unshown=unshown,
+                               release=release)
     return code, out.getvalue()
 
 
@@ -452,14 +453,16 @@ class Session6(unittest.TestCase):
 
 class Port8(Port6):
     """A `...-tel8` ECU (ecu/README.md, *The idle's bytes trimmed by the
-    ECU*) as its rules are written: release 4, the ECU's own source
+    ECU*) as its rules are written: release 5, the ECU's own source
     carrying the four its trim has reached; FIX saves the image's own
     four, RESTORE gives them back to the trim; with the engine running a
-    SET is taken and every other request refused."""
+    SET is taken -- the car standing (`moving` False) -- and every other
+    request refused."""
     TRIMMED = (128, 139, 134, 127)                 # the firing order
 
-    def __init__(self, rpm=0.0, **kw):
-        super().__init__(rpm=rpm, release=4, **kw)
+    def __init__(self, rpm=0.0, moving=False, **kw):
+        super().__init__(rpm=rpm, release=5, **kw)
+        self.moving = moving
         if self.source == m59tel.SRC_IMAGE:
             self.four = self.TRIMMED
 
@@ -482,7 +485,7 @@ class Port8(Port6):
                 self.sent.append(bytes(data))
                 self.pending += b"z\r"
                 self.now, self.number = True, d[6]
-                self.rejected = not (d[1] == m59tel.OP_SET and all(
+                self.rejected = self.moving or not (d[1] == m59tel.OP_SET and all(
                     m59tel.FUEL_LOW <= b <= m59tel.FUEL_HIGH for b in four))
                 if not self.rejected:
                     self.source, self.four = m59tel.SRC_TEMP, four
@@ -568,6 +571,47 @@ class Session8(unittest.TestCase):
         self.assertIn("after:  1=128 2=128 3=138 4=134 TEMP, LOCKED", text)
         self.assertIn("ACCEPTED: the ECU uses these four for this key cycle", text)
         self.assertEqual(len([d for d in port.sent if d.startswith(b"t")]), 1)
+
+    def test_a_set_with_the_car_moving_is_refused_by_the_ecu(self):
+        port = Port8(rpm=1100.0, moving=True)
+        out = io.StringIO()
+        with tempfile.TemporaryDirectory() as tmp:
+            code = ecufuel.session(port, "set", self.B, True, os.path.join(tmp, "f_z1.txt"),
+                                   out=out, clock=port.clock, unshown=True, running=True)
+        text = out.getvalue()
+        self.assertEqual(code, 1, text)
+        self.assertIn("REFUSED: the ECU took the request and refused it", text)
+        self.assertEqual(port.four, Port8.TRIMMED)
+
+    def test_the_release_is_held_to(self):
+        # the audit's A016.4: source, CRC and four alone do not say which
+        # image answered
+        code, text = run6(Port8(), expect=("image", None), release=5)
+        self.assertEqual(code, 0, text)
+        self.assertIn("release 5, the last two statuses alike", text)
+        code, text = run6(Port8(), expect=("image", None), release=4)
+        self.assertEqual(code, 1)
+        self.assertIn("NOT AS EXPECTED: 0x6B2 names release 5, not 4", text)
+        # nothing is sent to another image than the one named
+        port = Port8()
+        code, text = run6(port, "fix", confirm=True, persistent=True, release=4)
+        self.assertEqual(code, 2)
+        self.assertIn("NOT SENT: 0x6B2 names release 5, not 4: another image answers", text)
+        self.assertFalse([d for d in port.sent if d.startswith(b"t")])
+        port = Port8()
+        code, text = run6(port, "fix", confirm=True, persistent=True, release=5)
+        self.assertEqual(code, 0, text)
+        # listening alone, no --expect: the release by itself
+        code, text = run6(Port8(), release=3)
+        self.assertEqual(code, 1)
+        self.assertEqual(ecufuel.other_release(None, 5),
+                         "no 0x6B2 on the bus: release 5 was asked for")
+        st = ecuframe.status_of(Port8().status())
+        self.assertIsNone(ecufuel.other_release(st, None))
+        self.assertIsNone(ecufuel.other_release(st, 5))
+        self.assertIn("CRC is wrong", ecufuel.other_release(dict(st, whole=False), 5))
+        self.assertIn("format 5", ecufuel.other_release(
+            ecuframe.status_of(m59tel.state3(Port8.TRIMMED)), 5))
 
     def test_what_running_refuses(self):
         def run(port, op, four=None, **kw):

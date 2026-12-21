@@ -136,7 +136,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import m96dis  # noqa: E402
-from m96asm import Asm, Cpu  # noqa: E402
+from m96asm import Asm, Cpu, OddWord  # noqa: E402
 
 CAN_ID = 0x6B0
 
@@ -381,11 +381,18 @@ SPEED = 0xD233                    # the road speed, 1.28 km/h a unit (VCDS's han
 #                                   0x2DA43: type 7, factor 0x80; written at 0x05F71)
 COOLANT = 0x9B                    # register: the coolant, 0.75 C a unit from -48 C
 SPEED_UNIT, COOLANT_UNIT, COOLANT_ZERO, RPM_UNIT = 1.28, 0.75, -48.0, 40
-T_N = SPARE6                      # the evaluations in the window so far; 256 turn it to 0
-T_LAST, T_SETTLE = OBJ5 + 3, OBJ5 + 4   # object 15's arbitration 1 and 2: the batch seen
-#                                   last (`BATCH`'s three bits), the settled evaluations
-T_SUMS = REQ                      # four words, the firing order: a window's sums; a
-#                                   request's copy between the windows
+WORK = (0xC770, 0xC77B)           # the trim's working cells: eleven bytes of the kept
+#                                   window (`KAM`), RAM of the ECU's own at even addresses
+#                                   -- nought at every boot of releases 2 and 3 on the car,
+#                                   or no request had been taken (`eval`'s "foreign"); the
+#                                   boot's test of the window leaves them out from release
+#                                   5 on (the audit's A016.1 and A016.3: release 4 kept the
+#                                   sums as words at odd addresses of object 15's data, the
+#                                   counts in its arbitration bytes and object 10's spare)
+T_SUMS = WORK[0]                  # four words, the firing order: a window's sums
+T_N = WORK[0] + 8                 # the evaluations in the window so far; 256 turn it to 0
+T_LAST, T_SETTLE = WORK[0] + 9, WORK[0] + 10   # the batch seen last (`BATCH`'s three
+#                                   bits), the settled evaluations
 TRIM_SETTLE = 32                  # evaluations left out once the conditions hold again
 TRIM_ZERO, TRIM_LOW, TRIM_HIGH = 0x7800, 0x7810, 0x87F0   # a roughness word and 0x8000:
 #                                   held to 8 units either way, less ZERO, a 16th a count
@@ -1229,6 +1236,7 @@ def build_sel():
     itself); the records in `KAM`, object 15's RAM (`EV`, `REQ`), object
     10's (`OURS` ...)."""
     a = Asm(m96dis.logical(SEL))
+    guard = trim_entries() if _TEL8 else None   # `near` and `sound`, behind the trim
     a.label("sel")
     a.push(F2)
     a.push(F4)
@@ -1280,12 +1288,16 @@ def build_sel():
     a.stb_mem(F7, CTL0_4)
     # ---- every burst: the mark
     a.label("every")
-    if _TEL8:
-        a.stb_mem(0x00, T_N)             # the engine stands: the trim's window begins
-        a.stb_mem(0x00, T_SETTLE)        # anew at the start, and settles first
     a.ldb_mem(F7, OURS)
     a.cmpb_imm(F7, OURS_KEY)
     a.jne("lock")
+    if _TEL8:                            # the engine stands: the trim's window begins
+        a.ldb_mem(F7, T_N)               # anew at the start, and settles first (the
+        a.orb_mem(F7, T_SETTLE)          # cells are the window's: written only where
+        a.je("e_new")                    # it is ours, and only when they stand)
+        a.stb_mem(0x00, T_N)
+        a.stb_mem(0x00, T_SETTLE)
+        a.label("e_new")
     a.jbc(CRANK[0], CRANK[1], "still")
     a.ldb_imm(F7, RUN)                   # the crank turns
     a.stb_mem(F7, MARK)
@@ -1316,6 +1328,12 @@ def build_sel():
     a.je("request")
     a.ldb_imm(F6, 0xFB)                  # the status held while it changes
     a.stb_mem(F6, CTL1_4)
+    if _TEL8:
+        a.lcall(guard["sound"])                  # whole before it is sealed again, or the fault's
+        a.call("locked")
+        a.ldb_mem(F7, ST_FLAGS)
+        a.andb_imm(F7, 0xFF ^ LOCKED)
+        a.orb(F7, F6)
     a.stb_mem(F7, ST_FLAGS)
     a.call("seal")
     a.call("release")
@@ -1333,6 +1351,11 @@ def build_sel():
     a.ldb_mem(F7, DATA3)
     a.cmpb_imm(F7, FUEL_KEY)
     a.jne("drop")                        # neither key: dropped, as before
+    if _TEL8:
+        a.ldb_mem(F7, CFG_3)             # the length the controller received: eight
+        a.andb_imm(F7, 0xF0)             # bytes or no request (a shorter frame leaves
+        a.cmpb_imm(F7, 0x80)             # the object's last bytes as they stood)
+        a.jne("drop")
     a.ldbze_imm(F0, 8)
     a.label("copy")                      # all eight copied before anything is judged
     a.ldb_idx(F7, DATA3 - 1, F0)
@@ -1352,6 +1375,9 @@ def build_sel():
     a.je("again")
     a.ldb_imm(F6, 0xFB)                  # the status held while it is judged
     a.stb_mem(F6, CTL1_4)
+    if _TEL8:
+        a.lcall(guard["sound"])                  # whole before it is sealed again, or the fault's
+        a.ldb_mem(F7, REQ + 6)
     a.stb_mem(F7, ST_NUMBER)
     a.call("locked")
     a.cmpb_imm(F6, 0)
@@ -1458,6 +1484,11 @@ def build_sel():
     a.push(F4)
     a.ldb_imm(F6, 0xFB)                  # locked once, for the rest of the run
     a.stb_mem(F6, CTL1_4)
+    if _TEL8:
+        a.push(F0)
+        a.lcall(guard["sound"])                  # whole before it is sealed again, or the fault's
+        a.pop(F0)
+        a.ldb_mem(F7, ST_FLAGS)
     a.orb_imm(F7, LOCKED)
     a.stb_mem(F7, ST_FLAGS)
     a.call("seal")
@@ -1476,7 +1507,15 @@ def build_sel():
     a.andb_imm(F7, 0x0F)
     a.cmpb_imm(F7, RUN_STEP)
     a.jne("r_out")
-    a.ldb_imm(F7, 0xE6)                  # send: TxRqst and NewDat set
+    if _TEL8:                            # what goes out, and what the wrapper feeds by,
+        a.push(F0)                       # is whole at every send (160 ms) -- or the
+        a.push(F2)                       # fault's state from here on (`sound`)
+        a.push(F4)
+        a.lcall(guard["sound"])
+        a.pop(F4)
+        a.pop(F2)
+        a.pop(F0)
+    a.ldb_imm(F7, 0xE6)                  # send: TxRqst and NewDat set, the hold off
     a.stb_mem(F7, CTL1_4)
     a.label("r_out")
     if _TEL8:
@@ -1489,7 +1528,8 @@ def build_sel():
     a.stb_mem(0x00, EV)
     for lo, n in ((SLOTS[0] + RECORD, SLOTS[1] - SLOTS[0] - RECORD),
                   (SLOTS[1] + RECORD, MARK - SLOTS[1] - RECORD),
-                  (MARK + 1, KAM[1] - MARK - 1)):
+                  *(((MARK + 1, WORK[0] - MARK - 1), (WORK[1], KAM[1] - WORK[1]))
+                    if _TEL8 else ((MARK + 1, KAM[1] - MARK - 1),))):
         a.ld_imm(F2, lo)
         a.ldb_imm(F4, n)
         a.call("zeros")
@@ -1586,15 +1626,21 @@ def build_sel():
     a.jne("s_out")
     a.ldb_short(F6, R_KIND, F2)
     a.cmpb_imm(F6, KIND_RESTORE)
-    a.je("s_four" if _TEL8 else "s_none")
+    a.je("s_own" if _TEL8 else "s_none")
     a.cmpb_imm(F6, KIND_SAVE)
     a.jne("s_out")
-    a.label("s_four")                    # `...-tel8`: either kind holds four in range
-    a.push(F2)
+    a.push(F2)                           # a SAVE's four: a request's limits
     a.add_imm(F2, R_FOUR)
     a.call("check")
     a.pop(F2)
     a.ret()
+    if _TEL8:
+        a.label("s_own")                 # the ECU's own four: the trim's limits
+        a.push(F2)
+        a.add_imm(F2, R_FOUR)
+        a.lcall(guard["near"])
+        a.pop(F2)
+        a.ret()
     if not _TEL8:
         a.label("s_none")
         a.ldb_short(F6, R_FOUR, F2)
@@ -1910,22 +1956,38 @@ def trim_count(word):
     return (min(max(u, TRIM_LOW), TRIM_HIGH) - TRIM_ZERO) >> 4
 
 
+def trim_near(four, own):
+    """Whether four bytes may stand as the ECU's own beside the image's
+    `own` (the code's `near`; the audit's A016.2): each `FUEL_LOW` to
+    `FUEL_HIGH` and within `TRIM_REACH` steps of the image's byte, the
+    four together the image's four together. What the trim may write, and
+    what the boot takes from a record of the ECU's own four -- a SAVE's
+    four keep a request's limits (`check`)."""
+    four, own = tuple(four), tuple(own)
+    return (len(four) == 4 and all(FUEL_LOW <= v <= FUEL_HIGH for v in four)
+            and all(abs(v - o) <= TRIM_REACH for v, o in zip(four, own))
+            and sum(four) == sum(own))
+
+
 def trim_move(sums, four, own):
     """The rule at a window's end, as the code has it: (the place that
     gains a step, the place that gives one) in the firing order, or None.
     `sums`: the window's four sums of `trim_count`; `four`: the bytes in
     use; `own`: the image's. The roughest gains from the smoothest -- of
     equals the first in the firing order -- when their sums stand
-    `TRIM_DEAD` apart and neither byte would leave `TRIM_REACH` steps of
-    the image's own nor `FUEL_LOW`-`FUEL_HIGH`. `cylfuel.trim_step` is
-    the same rule on means."""
+    `TRIM_DEAD` apart and **the four with the step in them are
+    `trim_near` the image's**: no byte past `TRIM_REACH` steps of its own
+    nor `FUEL_LOW`-`FUEL_HIGH`, the total the image's -- all four, the
+    two that do not move as well. `cylfuel.trim_step` is the same rule
+    on means."""
     hi = max(range(4), key=lambda k: (sums[k], -k))
     lo = min(range(4), key=lambda k: (sums[k], k))
     if sums[hi] - sums[lo] < TRIM_DEAD:
         return None
-    if four[hi] >= FUEL_HIGH or four[hi] >= own[hi] + TRIM_REACH:
-        return None
-    if four[lo] <= FUEL_LOW or own[lo] >= four[lo] + TRIM_REACH:
+    after = list(four)
+    after[hi] += 1
+    after[lo] -= 1
+    if not trim_near(after, own):
         return None
     return hi, lo
 
@@ -2001,12 +2063,20 @@ def build_trim(sel=None):
     held and sealed again. An evaluation outside the conditions leaves
     the sums waiting and the settling to begin again.
 
-    The sums are `REQ`'s eight bytes: a request's copy, here or before
-    the start, ends the window (`T_N` 0), and a window begins by
-    clearing them. Uses F0-F7, all kept on the stack."""
+    The sums, the count, the batch seen last and the settling are
+    `WORK`'s eleven bytes of the kept window (release 5; the audit's
+    A016.1 and A016.3: release 4 kept the sums in `REQ`'s eight bytes,
+    words at odd addresses, and a request's copy ended the window); a
+    window begins by clearing the sums. **Before a step the status is
+    held to its CRC (`sound`) and the four with the step in them to the
+    trim's limits (`near`)** -- both routines stand at this part's end,
+    where bank 8's part calls them too (`trim_entries`). Uses F0-F7,
+    all kept on the stack."""
     if sel is None:
         sel = build_sel()[0]
-    crc, check, commit, seal = (sel.labels[k] for k in ("crc", "check", "commit", "seal"))
+    labels = sel if isinstance(sel, dict) else sel.labels      # `trim_entries`: none yet
+    crc, check, commit, seal, seal_ok, apply = (
+        labels[k] for k in ("crc", "check", "commit", "seal", "seal_ok", "apply"))
     a = Asm(m96dis.logical(TRIM))
     a.push(F0)
     a.push(F2)
@@ -2035,7 +2105,10 @@ def build_trim(sel=None):
     a.ldb_mem(F7, DATA3)
     a.cmpb_imm(F7, FUEL_KEY)
     a.jne("t_none")                      # the clearing's key or any other: not now
-    a.stb_mem(0x00, T_N)                 # the copy lies on the sums: the window is over
+    a.ldb_mem(F7, CFG_3)                 # the length the controller received: eight
+    a.andb_imm(F7, 0xF0)                 # bytes or no request
+    a.cmpb_imm(F7, 0x80)
+    a.jne("t_none")
     a.ldbze_imm(F0, 8)
     a.label("t_copy")
     a.ldb_idx(F7, DATA3 - 1, F0)
@@ -2057,6 +2130,8 @@ def build_trim(sel=None):
     a.je("t_none")                       # processed already: the status goes out anyway
     a.ldb_imm(F6, 0xFB)                  # the status held while it is judged
     a.stb_mem(F6, CTL1_4)
+    a.call("sound")                      # whole before it is sealed again, or the fault's
+    a.ldb_mem(F7, REQ + 6)
     a.stb_mem(F7, ST_NUMBER)
     a.ldb_mem(F7, REQ + 1)
     a.cmpb_imm(F7, OP_SET)
@@ -2064,6 +2139,12 @@ def build_trim(sel=None):
     a.ldb_mem(F7, OURS)
     a.cmpb_imm(F7, OURS_KEY)
     a.jne("t_refuse")                    # something foreign in the window: nothing taken
+    a.ldb_mem(F7, SPEED)                 # the four change under the running engine only
+    a.cmpb_mem(F7, TRIM_DATA)            # where the trim would change them: the car
+    a.jh("t_refuse")                     # standing, the engine at the idle (the limits'
+    a.ldb(F7, X_REG)                     # road speed and engine speed)
+    a.cmpb_mem(F7, TRIM_DATA + 1)
+    a.jh("t_refuse")
     a.ld_imm(F2, REQ + 2)
     a.lcall(check)
     a.cmpb_imm(F5, 0)
@@ -2155,8 +2236,17 @@ def build_trim(sel=None):
     a.cmpb_imm(F7, 0)
     a.je("t_end")
     a.jump("t_out")                      # not 256 yet
-    # ---- the window's end: the roughest (F0) and the smoothest (F1)
+    # ---- the window's end: the status whole before anything is made of it
     a.label("t_end")
+    a.call("sound")
+    a.cmpb_imm(F5, 0)
+    a.je("t_find")
+    a.ldb_imm(F6, 0xF7)                  # the fault's state: its hold let go, no step
+    a.stb_mem(F6, CTL1_4)
+    a.label("t_near")                    # (and: within the dead band, out of reach)
+    a.jump("t_out")
+    # ---- the roughest (F0) and the smoothest (F1)
+    a.label("t_find")
     a.ld_mem(F2, T_SUMS)
     a.ld(F4, F2)
     a.clr(F0)
@@ -2174,37 +2264,13 @@ def build_trim(sel=None):
         a.label(f"t_mn{k}")
     a.sub(F2, F4)
     a.cmp_imm(F2, TRIM_DEAD)
-    a.jc("t_step")
-    a.label("t_near")                    # a borrow: within the dead band
-    a.jump("t_out")
-    a.label("t_step")
+    a.jnc("t_near")                      # a borrow: within the dead band
+    # ---- the step: the four as a request's, the roughest's byte one up and
+    #      the smoothest's one down -- and all four of them held to the
+    #      trim's limits (`near`) before anything is written
     a.ldbze(F2, F1)                      # F2 the smoothest's place, F0 the roughest's
     a.ldbze(F0, F0)
-    a.ldb_idx(F4, ST_BYTES, F0)          # the roughest: a step up, within reach
-    a.ldbze(F4, F4)
-    a.cmp_imm(F4, FUEL_HIGH)
-    a.jc("t_near")
-    a.ld(F6, F0)
-    a.add(F6, F6)
-    a.ld_idx(F6, CYL_PTRS, F6)
-    a.ldb_short(F7, MAP_IDLE, F6)
-    a.ldbze(F6, F7)
-    a.add_imm(F6, TRIM_REACH)
-    a.cmp(F4, F6)
-    a.jc("t_near")
-    a.ldb_idx(F4, ST_BYTES, F2)          # the smoothest: a step down, within reach
-    a.ldbze(F4, F4)
-    a.cmp_imm(F4, FUEL_LOW + 1)
-    a.jnc("t_near")
-    a.ld(F6, F2)
-    a.add(F6, F6)
-    a.ld_idx(F6, CYL_PTRS, F6)
-    a.ldb_short(F7, MAP_IDLE, F6)
-    a.ldbze(F6, F7)
-    a.add_imm(F4, TRIM_REACH)
-    a.cmp(F6, F4)
-    a.jc("t_near")
-    for k in range(4):                   # the four as a request's, the step in them
+    for k in range(4):
         a.ldb_mem(F7, ST_BYTES + k)
         a.stb_mem(F7, REQ + 2 + k)
     a.ldb_idx(F7, REQ + 2, F0)
@@ -2213,6 +2279,11 @@ def build_trim(sel=None):
     a.ldb_idx(F7, REQ + 2, F2)
     a.subb_imm(F7, 1)
     a.stb_idx(F7, REQ + 2, F2)
+    a.ld_imm(F2, REQ + 2)
+    a.call("near")
+    a.cmpb_imm(F5, 0)
+    a.jne("t_out")                       # a byte past its reach or its range, or the
+    #                                      four not the image's total: nothing moves
     a.ldb_imm(F7, OP_RESTORE)            # the record's kind: the ECU's own four
     a.stb_mem(F7, REQ + 1)
     a.lcall(commit)
@@ -2232,7 +2303,69 @@ def build_trim(sel=None):
     a.pop(F0)
     a.pop(F6)                            # as `run` kept it
     a.ljmp(RUN_ENTRY)
+    # ---- four bytes (F2) as the ECU's own may stand: F5 0 if each is
+    #      FUEL_LOW to FUEL_HIGH and within TRIM_REACH of the image's own
+    #      byte, and the four together are the image's four together
+    #      (`trim_near`). Uses F0, F4, F6.
+    a.label("near")
+    a.clr(F4)                            # the four less the image's, summed; F5 its high
+    for k in range(4):
+        a.ldbze_inc(F6, F2)
+        a.cmpb_imm(F6, FUEL_LOW)
+        a.jnc("n_bad")                   # a borrow: below
+        a.cmpb_imm(F6, FUEL_HIGH + 1)
+        a.jc("n_bad")                    # no borrow: above
+        a.ld_mem(F0, CYL_PTRS + 2 * k)
+        a.ldb_short(F0, MAP_IDLE, F0)
+        a.ldbze(F0, F0)                  # the image's own byte
+        a.sub(F6, F0)
+        a.add(F4, F6)
+        a.add_imm(F6, TRIM_REACH)
+        a.cmp_imm(F6, 2 * TRIM_REACH)
+        a.jh("n_bad")                    # further than the reach, either way
+        if k == 1:
+            a.sjmp("n_on")
+            a.label("n_bad")
+            a.ldb_imm(F5, 1)
+            a.ret()
+            a.label("n_on")
+    a.cmp(F4, 0x00)
+    a.jne("n_bad")                       # another total than the image's
+    a.ret()                              # F4 nought, F5 with it
+    # ---- the status whole, or made the fault's: F5 0 if its CRC is right.
+    #      Else -- a status the code cannot vouch for -- held and made
+    #      FALLBACK, locked, the image's own four, the release, the number
+    #      0, sealed: the wrapper feeds by the maps, the trim is off, the
+    #      records are as they were (the next boot reads them), and 0x6B2
+    #      says so. The caller lets the hold go. Uses F0, F2, F4-F7.
+    a.label("sound")
+    a.lcall(seal_ok)
+    a.je("so_whole")
+    a.ldb_imm(F6, 0xFB)
+    a.stb_mem(F6, CTL1_4)
+    a.clr(F0)
+    a.ldb_imm(F6, SRC_FALLBACK | LOCKED)
+    a.lcall(apply)
+    a.ldb_mem(F7, TEL6_DATA + 2)
+    a.stb_mem(F7, ST_RELEASE)
+    a.stb_mem(0x00, ST_NUMBER)
+    a.lcall(seal)
+    a.ldb_imm(F5, 1)
+    a.ret()
+    a.label("so_whole")
+    a.clrb(F5)
+    a.ret()
     return a, a.finish()
+
+
+def trim_entries():
+    """{`near`, `sound`: the logical address} of the two routines at the
+    end of `build_trim()`'s code that `build_sel()` calls -- bank 8's part
+    has no room for them before the ring. Their places do not depend on
+    `build_sel()`'s (every call is three bytes wherever it goes), so the
+    trim is assembled once against no addresses to find them."""
+    a = build_trim(collections.defaultdict(int))[0]
+    return {k: a.labels[k] for k in ("near", "sound")}
 
 
 def decode_probe(data):
@@ -2336,18 +2469,23 @@ def record6(kind, four, gen, compat):
     return b + bytes((crc8(b),))
 
 
-def evaluate6(window, compat):
+def evaluate6(window, compat, own=None):
     """The records as `eval` reads them, in Python: (the source, the four
     of a SAVE or None, the newest record's address or None, foreign).
     `window` the 128 bytes of `KAM`. Inside `with tel8():` a RESTORE's
-    record holds four in range like a SAVE's -- the ECU's own four, the
-    image's or the trim's -- and they are returned with IMAGE."""
+    record holds the ECU's own four -- the image's or the trim's --,
+    whole only while they are `trim_near` the image's `own` (which must
+    be given then), and they are returned with IMAGE; the trim's working
+    cells (`WORK`) are no part of the window's noughts."""
     w = bytes(window)
     lo = KAM[0]
     at = lambda a: w[a - lo]  # noqa: E731
+    if _TEL8 and own is None:
+        raise ValueError("`...-tel8` judges a record of the ECU's own four by the image's")
     foreign = any(at(a) for a in range(lo, KAM[1])
                   if not (SLOTS[0] <= a < SLOTS[0] + RECORD
-                          or SLOTS[1] <= a < SLOTS[1] + RECORD or a == MARK))
+                          or SLOTS[1] <= a < SLOTS[1] + RECORD or a == MARK
+                          or (_TEL8 and WORK[0] <= a < WORK[1])))
     foreign |= at(MARK) not in (0, RUN) or any(at(s) not in (0, MAGIC) for s in SLOTS)
     if foreign:
         return SRC_FALLBACK, None, None, True
@@ -2358,9 +2496,9 @@ def evaluate6(window, compat):
                 or crc8(r[:R_CRC]) != r[R_CRC]):
             return False
         four = r[R_FOUR:R_FOUR + 4]
-        if r[R_KIND] == KIND_RESTORE and not _TEL8:
-            return not any(four)
-        return (r[R_KIND] in (KIND_SAVE, KIND_RESTORE)
+        if r[R_KIND] == KIND_RESTORE:
+            return trim_near(four, own) if _TEL8 else not any(four)
+        return (r[R_KIND] == KIND_SAVE
                 and all(FUEL_LOW <= v <= FUEL_HIGH for v in four)
                 and SUM_LOW <= sum(four) <= SUM_HIGH)
 
@@ -3150,13 +3288,20 @@ class Ecu6:
             self.log[a] = cpu.m[a]
         self.writes += cpu.writes
 
+    def _frame(self, c, frame):
+        """`frame` come into object 12: NewDat, the length received in the
+        configuration's high nibble (as the controller stores it), its
+        bytes -- a frame shorter than eight leaves the last as they stood."""
+        if frame is not None:
+            c[CTL1_3] = 0x56
+            c.setdefault(CFG_3, len(frame) << 4)
+            c.update({DATA3 + k: b for k, b in enumerate(frame)})
+
     def burst(self, cells=None, frame=None, again=False, since_call=6000):
         """One burst before the start, the pair sent: the clearing (with
         `frame` in object 12 if given), bank 5's part, bank 8."""
         c = dict(cells or {})
-        if frame is not None:
-            c[CTL1_3] = 0x56
-            c.update({DATA3 + k: b for k, b in enumerate(frame)})
+        self._frame(c, frame)
         self.step = (self.step + 1) & 0xFF
         cpu, n = run_wait6(self.flash, self._cells(c), self.step & 0x0F,
                            (self.step - 1) & 0x0F, since_call=since_call,
@@ -3224,9 +3369,7 @@ class Ecu6:
         """A pass of the running engine; `frame`: one come into object 12
         since the pass before (`...-tel8` takes it there)."""
         c = dict(cells or {})
-        if frame is not None:
-            c[CTL1_3] = 0x56
-            c.update({DATA3 + k: b for k, b in enumerate(frame)})
+        self._frame(c, frame)
         cpu, n = run_pass6(self.flash, self._cells(c), burst, kam=self.kam, again=again)
         self._keep(cpu)
         self.n = n
@@ -4324,19 +4467,14 @@ def checks_tel6(img=None, mode=None):
                     and held and not e6.sent() and e6.can[PENDING] == 0))
         text = " ".join(t for _, t, _ in build_clear()[0].lines)
         spare = f"{SPARE6:04X}"[2:] + f"{SPARE6:04X}"[:2]
-        if _TEL8:
-            out.append((f"nothing is kept from one status to the next but the byte that "
-                        f"says one is due: bank 5's part writes {PENDING:04X}, {FRAME:04X} "
-                        f"and object 13's control 1 alone; release 1's note of the burst "
-                        f"({SPARE6:04X}) is the trim's count now, bank 8's alone",
-                        spare not in build_clear()[1].hex().upper()))
-        else:
-            out.append((f"nothing is kept from one status to the next but the byte that "
-                        f"says one is due: bank 5's part writes {PENDING:04X}, {FRAME:04X} "
-                        f"and object 13's control 1 alone, and release 1's note of the burst "
-                        f"({SPARE6:04X}) is named by no instruction",
-                        spare not in build_clear()[1].hex().upper()
-                        and spare not in build_sel()[1].hex().upper()))
+        ours = build_sel()
+        out.append((f"nothing is kept from one status to the next but the byte that "
+                    f"says one is due: bank 5's part writes {PENDING:04X}, {FRAME:04X} "
+                    f"and object 13's control 1 alone, and release 1's note of the burst "
+                    f"({SPARE6:04X}) is named by no instruction",
+                    spare not in build_clear()[1].hex().upper()
+                    and spare not in ours[1].hex().upper()
+                    and (not _TEL8 or spare not in build_trim(ours[0])[1].hex().upper())))
         ecu.boot()
         ecu.burst()
         out.append(("TEMP lasts to the key: the next boot (no start between) is SAVED A "
@@ -4536,7 +4674,7 @@ def checks_tel6(img=None, mode=None):
                 bad[i] ^= 1 << k
                 stt, e = _boot_state(flash, bad, maps)
                 n += 1
-                py = evaluate6(bad, compat)
+                py = evaluate6(bad, compat, own)
                 good &= stt[0] & 3 == SRC_FALLBACK and py[0] == SRC_FALLBACK
                 if bad[0] == 0:            # put out of use: as nothing kept
                     good &= False
@@ -5060,6 +5198,32 @@ def checks_tel7(img=None, base=None, mode=None):
     return out
 
 
+#: the instructions that read or write a word in memory (m96dis's `_ALU`
+#: of width 2, and ST); an operand indexed on register 00 names its address
+_WORD_OPS = {0x40, 0x44, 0x48, 0x4C, 0x60, 0x64, 0x68, 0x6C, 0x80, 0x84, 0x88, 0x8C,
+             0xA0, 0xA4, 0xA8}
+
+
+def word_ops(img, lo, hi):
+    """[(file offset, the address named, the text)] of every instruction
+    in `img[lo:hi]` that reads or writes a word at an address it names
+    (long-indexed on register 00, or with a register as its base: the
+    displacement then)."""
+    out = []
+    for i in m96dis.disasm(img, lo, hi):
+        if not ((i.op & 0xFC in _WORD_OPS and i.op & 3 == 3) or i.op == 0xC3):
+            continue
+        if img[i.off + 1] & 1:                       # long-indexed
+            out.append((i.off, img[i.off + 2] | img[i.off + 3] << 8, i.text))
+    return out
+
+
+def odd_words(img, lo, hi):
+    """`word_ops()` whose address is odd: none in code the processor is
+    guaranteed to run (the audit's A016.1)."""
+    return [w for w in word_ops(img, lo, hi) if w[1] & 1]
+
+
 def checks_all_tel8(img=None):
     """Every desk check `...-tel8` stands: `...-tel6`'s on its code
     without the ring, `...-tel7`'s on the ring in it, and its own."""
@@ -5178,9 +5342,23 @@ def checks_tel8(img=None):
         def four_of(ecu):
             return tuple(ecu.status()[2:6])
 
+        def cell(ecu, a):
+            """One of the trim's working cells (`WORK`, in the kept window)."""
+            return ecu.kam[a - KAM[0]]
+
         def sums_of(ecu):
-            return [ecu.can[T_SUMS + 2 * k] | ecu.can[T_SUMS + 2 * k + 1] << 8
+            return [cell(ecu, T_SUMS + 2 * k) | cell(ecu, T_SUMS + 2 * k + 1) << 8
                     for k in range(4)]
+
+        def held(ecu):
+            """The kept window less the trim's working cells: the records
+            and the mark."""
+            k = bytearray(ecu.kam)
+            k[WORK[0] - KAM[0]:WORK[1] - KAM[0]] = bytes(WORK[1] - WORK[0])
+            return bytes(k)
+
+        def work(a):
+            return WORK[0] <= a < WORK[1]
 
         def settled(ecu, words=(0, 0, 0, 0)):
             for _ in range(TRIM_SETTLE):
@@ -5215,7 +5393,7 @@ def checks_tel8(img=None):
         k = bytearray(clean)
         k[0:RECORD] = record6(KIND_RESTORE, learnt, 7, compat)
         st, _ = _boot_state(flash, k, maps)
-        py = evaluate6(k, compat)
+        py = evaluate6(k, compat, own)
         k6 = bytearray(clean)
         k6[0:RECORD] = record6(KIND_RESTORE, None, 7, compat)
         st6, e6 = _boot_state(flash, k6, maps)
@@ -5226,12 +5404,30 @@ def checks_tel8(img=None):
                     st == state6(learnt, SRC_IMAGE, release)
                     and py[:2] == (SRC_IMAGE, learnt)
                     and st6 == state6(own, SRC_FALLBACK, release)
-                    and evaluate6(k6, compat)[0] == SRC_FALLBACK))
-        ecu = Ecu6(flash, maps)
-        ecu.burst(cells={T_N: 77, T_SETTLE: 9})
-        out.append(("every burst before the start clears the trim's count and its "
-                    "settling: a window begins at the start, settled first",
-                    ecu.can[T_N] == 0 and ecu.can[T_SETTLE] == 0))
+                    and evaluate6(k6, compat, own)[0] == SRC_FALLBACK))
+        k = bytearray(clean)
+        k[WORK[0] - KAM[0]:WORK[1] - KAM[0]] = bytes(range(0x91, 0x91 + WORK[1] - WORK[0]))
+        stale = bytes(k)
+        st, ecu = _boot_state(flash, stale, maps)
+        first = [a for a, _ in ecu.kam_writes()]
+        ecu.burst()
+        again = ecu.kam_writes()
+        k[WORK[1] - KAM[0]] = 1                     # the first byte behind them
+        stf, ef = _boot_state(flash, k, maps)
+        out.append((f"the trim's working cells are {WORK[1] - WORK[0]} bytes of the kept "
+                    f"window, {WORK[0]:04X}-{WORK[1] - 1:04X}: the four sums at even "
+                    f"addresses, the count, the batch seen last, the settling. What a run "
+                    f"left in them is not foreign at the boot (IMAGE, the window ours); "
+                    f"the burst before the start clears the count and the settling -- a "
+                    f"window begins at the start, settled first -- and writes neither "
+                    f"again while they stand at nought; a byte behind them is foreign as "
+                    f"before, and then they are never written",
+                    WORK[0] >= MARK + 1 and WORK[1] <= KAM[1] and not T_SUMS & 1
+                    and st == state6(own, SRC_IMAGE, release)
+                    and first == [T_N, T_SETTLE]
+                    and cell(ecu, T_N) == 0 and cell(ecu, T_SETTLE) == 0 and again == []
+                    and stf[0] & 3 == SRC_FALLBACK and ef.can[OURS] != OURS_KEY
+                    and bytes(ef.kam) == bytes(k)))
         # ---- a pass with nothing new, the conditions, the settling
         ecu = started()
         ecu.run(burst=3, cells=trim_cells(0, (0, 0, 0, 0)))
@@ -5245,15 +5441,15 @@ def checks_tel8(img=None):
             ecu = started()
             for _ in range(5):
                 evaluation(ecu, (0, 0, 0, 0))
-            five = ecu.can[T_SETTLE] == 5
+            five = cell(ecu, T_SETTLE) == 5
             evaluation(ecu, (0x100, 0, 0, 0), **bad)
-            good &= (five and ecu.can[T_SETTLE] == 0 and ecu.can[T_N] == 0
+            good &= (five and cell(ecu, T_SETTLE) == 0 and cell(ecu, T_N) == 0
                      and [a for a, _ in mine(ecu)] == [MARK, T_LAST, T_SETTLE])
         ecu = started()
         counts = []
         for _ in range(TRIM_SETTLE + 1):
             evaluation(ecu, (0x100, 0, 0, 0), rpm=30)
-            counts.append((ecu.can[T_SETTLE], ecu.can[T_N]))
+            counts.append((cell(ecu, T_SETTLE), cell(ecu, T_N)))
         out.append((f"an evaluation with the lambda loop open, the crank wheel's band 1 "
                     f"not learnt, the misfire detection not counting, the engine speed "
                     f"over the limit ({DESK_TRIM[1] * RPM_UNIT} rpm at the desk) or the car "
@@ -5271,7 +5467,7 @@ def checks_tel8(img=None):
             ecu = started(image=flash2)
             settled(ecu)
             evaluation(ecu, (0, 0, 0, 0), **cond)
-            good &= (ecu.can[T_N] == 1) == holds and (ecu.can[T_SETTLE] == 0) != holds
+            good &= (cell(ecu, T_N) == 1) == holds and (cell(ecu, T_SETTLE) == 0) != holds
             good &= Trim8(own, limits=lim).holds(**cond) == holds
         out.append((f"the limits are the three bytes at {TRIM_DATA:05X}, read at each "
                     f"evaluation: with {lim.hex(' ').upper()} -- under 20 km/h, to 1,000 rpm, "
@@ -5293,7 +5489,7 @@ def checks_tel8(img=None):
                     f"255, 128 for none; sixteen words at and about the ends summed as "
                     f"`trim_count` sums them (FFFF 127, 0000 128, 7FFF 255, 8000 1)",
                     good and [trim_count(w) for w in (0xFFFF, 0, 0x7FFF, 0x8000)]
-                    == [127, 128, 255, 1] and ecu.can[T_N] == 4))
+                    == [127, 128, 255, 1] and cell(ecu, T_N) == 4))
         # ---- a window, and the step at its end
         ecu = started()
         settled(ecu)
@@ -5304,7 +5500,8 @@ def checks_tel8(img=None):
         evaluation(ecu, words)
         step_n = ecu.n
         w = mine(ecu)
-        kam_w = [i for i, (a, _) in enumerate(w) if KAM[0] <= a < KAM[1] and a != MARK]
+        kam_w = [i for i, (a, _) in enumerate(w)
+                 if KAM[0] <= a < KAM[1] and a != MARK and not work(a)]
         st_w = [i for i, (a, _) in enumerate(w) if ST_BYTES <= a < ST_BYTES + 4]
         want = (own[0], own[1] + 1, own[2] - 1, own[3])
         st4, _ = _boot_state(flash, ecu.kam, maps)
@@ -5319,7 +5516,7 @@ def checks_tel8(img=None):
                     and bool(kam_w) and max(kam_w) < min(st_w)
                     and bytes(ecu.kam[:RECORD]) == record6(KIND_RESTORE, want, 1, compat)
                     and st4[2:6] == bytes(want) and st4[0] & 3 == SRC_IMAGE
-                    and ecu.can[T_N] == 0))
+                    and cell(ecu, T_N) == 0))
         # ---- the dead band's edge
         edge = []
         for more in (204, 205):                     # 204 * 5 + 52 * 4 = 1228; 1229
@@ -5386,7 +5583,8 @@ def checks_tel8(img=None):
             cpu = ecu.run(burst=i & 15, cells={**trim_cells(ecu.batch, words, **cond), **regs})
             n_eval = max(n_eval, ecu.n) if not model.n == 255 else n_eval
             moves += model.evaluation(words, **cond) is not None
-            good &= list(four_of(ecu)) == model.four and ecu.can[T_N] == model.n
+            good &= (list(four_of(ecu)) == model.four and cell(ecu, T_N) == model.n
+                     and (model.n == 0 or sums_of(ecu) == model.sums))
             kept &= all(cpu.m[r] == v for r, v in regs.items()) and cpu.sp == Cpu.STACK
         st5, _ = _boot_state(flash, ecu.kam, maps)
         out.append((f"{256 * 12} evaluations of random roughness, the conditions falling "
@@ -5418,61 +5616,74 @@ def checks_tel8(img=None):
         # ---- a request with the engine running
         ecu = started()
         settled(ecu)
+        model = Trim8(own)
+        model.settle = TRIM_SETTLE
         for _ in range(40):
             evaluation(ecu, (up, 0, dn, 0))
-        part = ecu.can[T_N]
-        kam = bytes(ecu.kam)
+            model.evaluation((up, 0, dn, 0))
+        part = cell(ecu, T_N)
+        kam = held(ecu)
         refused = True
         for n, (op, four) in enumerate(((OP_SAVE, DESK_A), (OP_RESTORE, None), (OP_FIX, None),
                                         (0x65, DESK_A), (OP_SET, (123, 130, 130, 130)),
                                         (OP_SET, (140,) * 4)), 1):
             evaluation(ecu, (up, 0, dn, 0), frame=request6(op, four, n))
+            model.evaluation((up, 0, dn, 0))
             refused &= (ecu.status() == state6(own, SRC_IMAGE, release, n, locked=True,
                                               rejected=True)
-                        and bytes(ecu.kam) == kam and ecu.can[T_N] == 1
-                        and ecu.can[CTL1_3] == 0x55)
+                        and held(ecu) == kam and cell(ecu, T_N) == model.n
+                        and sums_of(ecu) == model.sums and ecu.can[CTL1_3] == 0x55)
         dropped = True
         st = ecu.status()
-        for frame, again in ((request6(OP_SET, DESK_F, 0), False),
-                             (request6(OP_SET, DESK_F, 9)[:7] + b"\x00", False),
-                             (request6(OP_SET, DESK_F, 6), False),       # processed last
-                             (CLEAR_KEY, False),
-                             (request6(OP_SET, DESK_F, 9), True)):
-            cpu = ecu.run(burst=3, frame=frame, again=again)
-            dropped &= ecu.status() == st and bytes(ecu.kam) == kam
-        evaluation(ecu, (up, 0, dn, 0), frame=request6(OP_SET, DESK_F, 9))
-        taken = ecu.status() == state6(DESK_F, SRC_TEMP, release, 9, locked=True)
+        short = request6(OP_SET, DESK_F, 9)
+        for frame, again, tail in ((request6(OP_SET, DESK_F, 0), False, None),
+                                   (short[:7] + b"\x00", False, None),
+                                   (request6(OP_SET, DESK_F, 6), False, None),  # processed last
+                                   (CLEAR_KEY, False, None),
+                                   (short, True, None),
+                                   (short[:7], False, short[7])):     # seven bytes received
+            cells = {} if tail is None else {DATA3 + 7: tail}
+            cpu = ecu.run(burst=3, frame=frame, again=again, cells=cells)
+            dropped &= (ecu.status() == st and held(ecu) == kam
+                        and sums_of(ecu) == model.sums and cell(ecu, T_N) == model.n)
+        moving = True
+        for n, cond in ((9, dict(speed=1)), (10, dict(rpm=DESK_TRIM[1] + 1))):
+            ecu.run(burst=3, frame=request6(OP_SET, DESK_F, n),
+                    cells={SPEED: cond.get("speed", 0), X_REG: cond.get("rpm", 20)})
+            moving &= ecu.status() == state6(own, SRC_IMAGE, release, n, locked=True,
+                                             rejected=True)
+        evaluation(ecu, (up, 0, dn, 0), frame=request6(OP_SET, DESK_F, 11))
+        taken = ecu.status() == state6(DESK_F, SRC_TEMP, release, 11, locked=True)
         for _ in range(TRIM_SETTLE + 300):
             evaluation(ecu, (up, 0, dn, 0))
-        off = four_of(ecu) == DESK_F and bytes(ecu.kam) == kam
+        off = four_of(ecu) == DESK_F and held(ecu) == kam
         st7, _ = _boot_state(flash, ecu.kam, maps)
         out.append((f"a request with the engine running: SAVE, RESTORE, FIX, an operation "
                     f"that is none and a SET out of range are refused -- the number "
                     f"processed, the refused bit, nothing written --; number 0, a CRC not "
-                    f"whole, the number processed last, the clearing's key and a frame "
-                    f"another overtook are dropped, the key's frame taken off the object "
-                    f"and nothing run; **a SET in range is taken**: TEMP, still locked, the "
-                    f"four its own, the trim off for the rest of the run, the kept window "
-                    f"untouched -- the next boot is the ECU's own four again; any request's "
-                    f"copy ends the trim's window ({part} evaluations in it: begun anew)",
-                    part == 40 and refused and dropped and taken and off
+                    f"whole, the number processed last, the clearing's key, a frame "
+                    f"another overtook and **a frame of seven bytes whose eighth stands "
+                    f"right in the object from before** are dropped, the key's frame taken "
+                    f"off the object and nothing run; **a SET is refused with the car "
+                    f"moving or the engine over the trim's speed** (the limits at "
+                    f"{TRIM_DATA:05X}); **standing at the idle a SET in range is taken**: "
+                    f"TEMP, still locked, the four its own, the trim off for the rest of "
+                    f"the run, the records untouched -- the next boot is the ECU's own four "
+                    f"again; no request, refused or dropped, touches the trim's window "
+                    f"({part} evaluations in it, counted on through all of them as "
+                    f"`Trim8` counts)",
+                    part == 40 and refused and dropped and moving and taken and off
                     and st7 == state6(own, SRC_IMAGE, release, locked=True)))
-        ecu = started()
-        settled(ecu)
-        model = Trim8(own)
-        model.settle = TRIM_SETTLE
-        for _ in range(100):
-            evaluation(ecu, (up, 0, dn, 0))
-        evaluation(ecu, (0, 0, 0, 0), frame=request6(OP_SAVE, DESK_A, 1))   # refused
-        model.evaluation((0, 0, 0, 0))
-        same = sums_of(ecu) == model.sums and ecu.can[T_N] == 1
-        for _ in range(255):
-            evaluation(ecu, (0, up, dn, 0))
-            model.evaluation((0, up, dn, 0))
-        out.append(("after a refused request the window counts from the evaluation of "
-                    "that very pass, its sums cleared first: 256 on, the step `Trim8` "
-                    "makes from a fresh window",
-                    same and list(four_of(ecu)) == model.four and model.four != list(own)))
+        e = Ecu6(flash, maps)
+        e.burst()
+        full = request6(OP_SET, DESK_F, 1)
+        e.burst(frame=full[:7], cells={DATA3 + 7: full[7]})
+        seven = e.status() == state6(own, SRC_IMAGE, release)
+        e.request(full)
+        out.append(("before the start too a frame of seven bytes is no request, its eighth "
+                    "byte right in the object or not; the same eight bytes received as "
+                    "eight are taken",
+                    seven and e.status() == state6(DESK_F, SRC_TEMP, release, 1)))
         ecu = started()
         ecu.can[CTL0_3] = 0x55                      # the ECU's set-up after a bus-off
         ecu.run(burst=3)
@@ -5487,8 +5698,11 @@ def checks_tel8(img=None):
         k[0x21] = 0x40
         ecu = started(kam=k)
         ecu.run(burst=3, frame=request6(OP_SET, DESK_F, 3))
+        for _ in range(TRIM_SETTLE + 3):
+            evaluation(ecu, (up, 0, dn, 0))
         out.append(("something foreign in the window: a SET with the engine running is "
-                    "refused too, and nothing is ever written there",
+                    "refused too, and nothing is ever written there -- the trim's working "
+                    "cells no more than the mark",
                     ecu.status() == state6(own, SRC_FALLBACK, release, 3, locked=True,
                                            rejected=True) and bytes(ecu.kam) == bytes(k)))
         # ---- the step's record broken off at every write
@@ -5521,10 +5735,196 @@ def checks_tel8(img=None):
                 cuts += 1
                 good &= (stc[2:6] in (bytes(was), bytes(now))
                          and stc[0] & 3 == SRC_IMAGE)
-        out.append((f"a step's record broken off after every one of its writes ({cuts} "
-                    f"cuts from three starting windows): each next boot the four before "
-                    f"the step or the four after, the ECU's own source, never a third",
+        out.append((f"a step's pass broken off after every one of its writes to the kept "
+                    f"window, the working cells' among them ({cuts} cuts from three "
+                    f"starting windows): each next boot the four before the step or the "
+                    f"four after, the ECU's own source, never a third",
                     good))
+        # ---- the audit's A016.1: no word at an odd address
+        refuses = 0
+        for make in (lambda x: x.st_mem(F2, REQ), lambda x: x.ld_mem(F2, REQ),
+                     lambda x: x.ld_idx(F2, REQ, F0), lambda x: x.ld_mem(F1, T_SUMS)):
+            try:
+                make(Asm(0xC000))
+            except ValueError:
+                refuses += 1
+        odd = Asm(0x4000)
+        odd._emit("ST F2,E8F7[00]", 0xC3, 0x01, REQ & 0xFF, REQ >> 8, F2)   # release 4's
+        stops = False
+        try:
+            Cpu(bytearray(0x10000), bytearray(0x4000) + odd.finish() + bytes(0x10000)
+                ).run(0x4000, {0x4005})
+        except OddWord:
+            stops = True
+        parts = {"bank 5's parts": (PATCH, PASS_BANK), "the passes'": (PASS_PATCH, 0x1C000),
+                 "the wrapper": (WRAP, WRAP + len(build_wrap()[1])),
+                 "bank 8's part": (SEL, SEL + len(sc)), "the ring": (RING, RING + len(rc)),
+                 "the trim": (TRIM, TRIM + len(tc))}
+        named = {what: odd_words(flash, lo, hi) for what, (lo, hi) in parts.items()}
+        n_words = sum(len(word_ops(flash, lo, hi)) for lo, hi in parts.values())
+        out.append((f"no word at an odd address (the audit's A016.1; release 4 kept the "
+                    f"sums so, sixteen instructions): the assembler refuses one named, "
+                    f"the interpreter stops at one reached -- every check here ran under "
+                    f"it -- and of the {n_words} word instructions in our code that name an "
+                    f"address none names an odd one; the four sums stand at "
+                    f"{T_SUMS:04X}-{T_SUMS + 7:04X}",
+                    refuses == 4 and stops and not any(named.values()) and n_words > 20
+                    and not T_SUMS & 1))
+        # ---- the sums' words: the first sample, the carry, the highest sum
+        ecu = started()
+        settled(ecu)
+        most, least = 0x7FFF, 0x8000                # counts of 255 and of 1
+        evaluation(ecu, (most, least, 0, 0x10))
+        first_s = sums_of(ecu) == [255, 1, 128, 129] and cell(ecu, T_N) == 1
+        evaluation(ecu, (most, least, 0, 0x10))
+        carry = sums_of(ecu) == [510, 2, 256, 258]
+        for _ in range(253):
+            evaluation(ecu, (most, least, 0, 0x10))
+        last_s = sums_of(ecu) == [255 * 255, 255, 255 * 128, 255 * 129]
+        evaluation(ecu, (most, least, 0, 0x10))
+        top = (sums_of(ecu) == [65280, 256, 32768, 33024] and cell(ecu, T_N) == 0
+               and four_of(ecu) == (own[0] + 1, own[1] - 1, own[2], own[3]))
+        ecu = started()
+        settled(ecu)
+        for _ in range(256):
+            evaluation(ecu, (0, least, 0x10, most))
+        top &= (sums_of(ecu) == [32768, 256, 33024, 65280]
+                and four_of(ecu) == (own[0], own[1] - 1, own[2], own[3] + 1))
+        out.append(("the sums as words: the window's first evaluation alone in them (255, "
+                    "1, 128, 129), the second carried into the high byte (510), 255 of "
+                    "them, and at 256 the highest sum a word can be asked to hold here, "
+                    "65,280, beside 256 -- compared as it stands, the roughest stepped up "
+                    "and the smoothest down, with the highest sum in the first place and "
+                    "in the last", first_s and carry and last_s and top))
+        # ---- the audit's A016.2: a status the code cannot vouch for
+        import copy
+        k = bytearray(clean)
+        k[0:RECORD] = record6(KIND_RESTORE, learnt, 7, compat)
+        base = started(kam=k)
+        settled(base)
+        for _ in range(255):
+            evaluation(base, (0, up, dn, 0))
+        was_kept, sound_st = held(base), base.status()
+        fault = state6(own, SRC_FALLBACK, release, locked=True)
+        good, tried, late = sound_st == state6(learnt, SRC_IMAGE, release, locked=True), 0, 0
+        for i in range(8):
+            for bit in range(8):
+                ecu = copy.deepcopy(base)
+                ecu.can[DATA4 + i] ^= 1 << bit
+                evaluation(ecu, (0, up, dn, 0))         # the window's last: a step is due
+                tried += 1
+                if i == 0 and ecu.status() != fault:    # the flags: no status the trim
+                    late += 1                           # runs on -- the fault's at the
+                    good &= (crc8(ecu.status()[:7]) != ecu.status()[7]   # next send
+                             and held(ecu) == was_kept)
+                    ecu.run(burst=RUN_STEP)
+                good &= (ecu.status() == fault and held(ecu) == was_kept
+                         and ecu.can[CTL1_4] in (0xF7, 0x55))
+                if (i, bit) in ((3, 3), (0, 0), (7, 7), (5, 1)):
+                    for _ in range(TRIM_SETTLE + 260):
+                        evaluation(ecu, (0, up, dn, 0))
+                    stb, _ = _boot_state(flash, ecu.kam, maps)
+                    good &= (ecu.status() == fault and held(ecu) == was_kept
+                             and stb == state6(learnt, SRC_IMAGE, release, locked=True))
+        ecu = copy.deepcopy(base)
+        evaluation(ecu, (0, up, dn, 0))
+        stepped = four_of(ecu) == (learnt[0], learnt[1] + 1, learnt[2] - 1, learnt[3])
+        out.append((f"a status the code cannot vouch for (the audit's A016.2): each of "
+                    f"its {tried} bits changed just before the evaluation that ends a "
+                    f"window with a step due -- cylinder 3's bit 3, the review's, among "
+                    f"them, and the bytes of the two cylinders that would not move -- "
+                    f"**no step and no record**: the status made FALLBACK, locked, the "
+                    f"image's own four {own}, whole -- in that pass, or ({late} bits, of "
+                    f"the flags: not a status the trim runs on) not whole until the next "
+                    f"send makes it so; the kept record as it was; the trim off for the "
+                    f"rest of the run; **the next boot the four learnt before**, "
+                    f"{learnt}. Unchanged, the same pass steps",
+                    good and tried == 64 and late <= 8 and stepped))
+        good = True
+        for i, bit in ((2, 0), (3, 3), (4, 7), (0, 1), (1, 2), (6, 6), (7, 0)):
+            ecu = copy.deepcopy(base)
+            ecu.can[DATA4 + i] ^= 1 << bit
+            ecu.run(burst=3)                            # no status due, no evaluation
+            good &= ecu.status() != fault and crc8(ecu.status()[:7]) != ecu.status()[7]
+            ecu.run(burst=RUN_STEP)                     # the status's burst
+            good &= (ecu.status() == fault and ecu.sent() and held(ecu) == was_kept
+                     and [a for a, _ in ecu.kam_writes()] == [MARK])
+        ecu = copy.deepcopy(base)
+        ecu.run(burst=RUN_STEP)
+        send_n = ecu.n
+        good &= ecu.status() == sound_st and ecu.sent()
+        out.append((f"and at every send: the pass of the status's burst (one in 16, 160 "
+                    f"ms) holds the CRC to the bytes before it asks for the frame "
+                    f"({send_n} instructions in that pass) -- a changed bit in the four, "
+                    f"the flags, the release, the number or the CRC itself goes out as "
+                    f"FALLBACK with the image's four, never as it stood, and the wrapper "
+                    f"feeds by the maps from there", good))
+        good = True
+        for i, bit in ((2, 1), (0, 1), (1, 0), (6, 3), (7, 5)):
+            e = Ecu6(flash, maps, k)
+            e.burst()
+            st0 = e.status()
+            e.can[DATA4 + i] ^= 1 << bit
+            e.crank = True
+            e.burst()                                   # the lock bit changes: sealed again
+            good &= st0 == state6(learnt, SRC_IMAGE, release) and e.status() == fault
+            e = Ecu6(flash, maps, k)
+            e.burst()
+            e.can[DATA4 + i] ^= 1 << bit
+            e.request(request6(OP_SAVE, (123, 130, 130, 130), 5))      # refused
+            good &= e.status() == state6(own, SRC_FALLBACK, release, 5, rejected=True)
+            e.request(request6(OP_SET, DESK_F, 6))
+            good &= e.status() == state6(DESK_F, SRC_TEMP, release, 6)
+            e = Ecu6(flash, maps, k)
+            e.burst()
+            e.crank = True
+            e.burst()
+            e.can[DATA4] &= 0xFF ^ LOCKED               # as before the first pass locks
+            e.can[DATA4 + 7] = crc8(bytes(e.can[DATA4 + j] for j in range(7)))
+            e.can[DATA4 + i] ^= 1 << bit
+            e.run(burst=1)
+            good &= e.status() == fault
+        out.append(("no seal blesses a changed byte: wherever the code writes a part of "
+                    "the status and seals it again -- the lock bit before the start, a "
+                    "request judged or refused, the lock at the first pass of the running "
+                    "engine -- the old seal is held to the bytes first, and a status that "
+                    "fails it is made the fault's whole (the release from the image, the "
+                    "number 0) before the change goes in: a refused request leaves "
+                    "FALLBACK and its bit, a SET its own four", good))
+        # ---- a record of the ECU's own four is held to the trim's limits
+        good = True
+        for four, fits in (((own[0] + 4, own[1] - 4, own[2], own[3]), True),
+                           ((own[0] + 5, own[1] - 5, own[2], own[3]), False),   # the reach
+                           ((own[0] + 1, own[1], own[2], own[3]), False),       # the total
+                           ((own[0], own[1], own[2] - 8, own[3] + 8), False),
+                           ((own[0] - 4, own[1] + 4, own[2] + 4, own[3] - 4), True),
+                           ((own[0] - 6, own[1] + 2, own[2] + 2, own[3] + 2), False)):
+            for kind in (KIND_RESTORE, KIND_SAVE):
+                kk = bytearray(clean)
+                kk[0:RECORD] = record6(kind, four, 3, compat)
+                stk, _ = _boot_state(flash, kk, maps)
+                py = evaluate6(kk, compat, own)
+                want = (state6(four, SRC_SAVED, release) if kind == KIND_SAVE else
+                        state6(four, SRC_IMAGE, release) if fits else
+                        state6(own, SRC_FALLBACK, release))
+                good &= (stk == want and trim_near(four, own) == fits
+                         and py[0] == want[0] & 3)
+        low_maps = dict(maps)
+        low_own = (126, 138, 134, 130)
+        for i, c in enumerate(DESK_MAPS):
+            low_maps[DESK_MAPS[c] + MAP_IDLE] = low_own[i]
+        for four, fits in (((124, 140, 134, 130), True), ((123, 141, 134, 130), False)):
+            kk = bytearray(clean)
+            kk[0:RECORD] = record6(KIND_RESTORE, four, 3, compat)
+            stk, _ = _boot_state(flash, kk, low_maps)
+            good &= (stk[0] & 3 == (SRC_IMAGE if fits else SRC_FALLBACK)
+                     and trim_near(four, low_own) == fits)
+        out.append((f"a record of the ECU's own four is whole at the boot only while "
+                    f"every one of the four stands within {TRIM_REACH} steps of the "
+                    f"image's and within {FUEL_LOW}-{FUEL_HIGH}, and the four together "
+                    f"are the image's four together -- else FALLBACK with the image's "
+                    f"four, the code and `evaluate6` alike; **a SAVE's four keep a "
+                    f"request's limits**: the same bytes saved stand as SAVED", good))
         # ---- what a pass costs
         ecu = started()
         settled(ecu)
@@ -5540,10 +5940,12 @@ def checks_tel8(img=None):
         req_n = ecu.n
         out.append((f"instructions in a pass of the running engine, from the dispatcher's "
                     f"jump to bank 8's own first: {plain7} in `...-tel7`; here {plain} with "
-                    f"no new evaluation, {each} with one summed ({first} the window's "
+                    f"no new evaluation, {send_n} on the status's burst (its CRC held to "
+                    f"it), {each} with an evaluation summed ({first} the window's "
                     f"first), {end} at a window's end that moves nothing, {step_n} with a "
                     f"step and its record, {req_n} with a SET taken",
-                    plain7 < plain < each <= first < end < step_n and req_n < step_n))
+                    plain7 < plain < each <= first < send_n < end < step_n
+                    and req_n < step_n))
     if img is not None:
         with tel8():
             ops = {i.op for i in m96dis.disasm(place(second=True), TRIM,

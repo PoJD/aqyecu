@@ -313,7 +313,8 @@ owner the same day and postponed by him the same day** (`plan.md`
 B, one of them pair against pair alone);
 F8 stays a proposal; **C16 — a SET with the engine running, the sets
 alternated inside one stop — is built into `…-tel8`** (21/12 evening,
-not written; `ecu/README.md`, *The requests with the engine running*).
+not written; from release 5 taken only standing at the idle;
+`ecu/README.md`, *The requests with the engine running*).
 
 **Read again at the desk, 21/12 — the ECU's roughness as each
 cylinder's level, and a trim replayed** (*the owner*: the idle's four
@@ -333,7 +334,14 @@ points with B held, 4.0 trimmed; **the weak strokes 2.8 and 2.6 a
 thousand: not moved**. What B bought is not bought again; the trim
 levels a long stop's last points and follows 2's fall. **Built the
 same evening on his word** — `cylb-adv8-swing6-throttle-gate-wot4-air-tel8`,
-release 4, `7fff1d4a…5afc`, at the desk, **not written**
+release 4, at the desk — **which the auditor's review held the same
+night (A016: no-go), and built again as release 5, `5c9daf89…268c`,
+with its four findings answered** (`audit-responses.md`, A016;
+`ecu/README.md`, *What the audit changed*: the trim's cells in the
+kept RAM and no word at an odd address, the status held to its CRC
+before every step and send, all four bytes held to the trim's limits,
+a request eight received bytes, a running SET only standing at the
+idle); **not written, the auditor to see release 5 first**
 (`ecu/README.md`, *Built*): standing, to 1,200 rpm, at any coolant,
 the lambda loop closed, the crank wheel's band learnt and the ECU's
 detection counting; set B the image's own four; the requests the
@@ -784,8 +792,9 @@ injectors', H23 the ECU's throttle model against the new throttle body.
 **Next** (`plan.md` Part 1; *the owner*: only confirmed steps, 12/12):
 **C18, the idle's four bytes trimmed by the ECU itself** (*the
 owner*, 21/12): designed and **built at the desk the same day**
-(`cylb-…-air-tel8`, release 4, not written; `ecu/README.md`, *The
-idle's bytes trimmed by the ECU*) — the ECU learns all the time and
+(`cylb-…-air-tel8`; **release 4 held by the audit's A016 the same
+night, release 5 built in its place, not written, the auditor to see
+it first**; `ecu/README.md`, *The idle's bytes trimmed by the ECU*) — the ECU learns all the time and
 keeps what it learnt, the requests over CAN stay and switch the
 learning off, 0x6B2 as today, a SET with the engine running too
 (*his*); **standing alone in the first image** (*his*, the same

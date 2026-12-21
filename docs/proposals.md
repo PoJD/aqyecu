@@ -64,10 +64,13 @@ write** (was C14 here) — **taken into the plan by the owner, 21/12, and
 postponed by him the same day** behind **the idle's four bytes trimmed
 by the ECU itself** (was C18 here: each cylinder's roughness levelled
 as the engine runs), **now `plan.md` *Next*** — designed and built at
-the desk 21/12 as `…-air-tel8`, release 4, not written (`ecu/README.md`,
-*The idle's bytes trimmed by the ECU*; `ecu/cylfuel.py trim` replays its
+the desk 21/12 as `…-air-tel8`, **release 5 since the audit's A016 held
+release 4 the same night**, not written (`ecu/README.md`,
+*The idle's bytes trimmed by the ECU*, *What the audit changed*;
+`ecu/cylfuel.py trim` replays its
 rule), **with the SET taken with the engine running in it** (was C16
-here: the sets alternated inside one stop; *The requests with the
+here: the sets alternated inside one stop — from release 5 standing at
+the idle only; *The requests with the
 engine running*); C14 is `plan.md`'s *Later*.
 **`wot4` and `tel3`** (were C7 and C8 here, with C9 and C10) **were
 written in one image 19/12 evening** and read on `92`–`94`
@@ -456,6 +459,19 @@ open port past the deposit (*general*). *Not read*: where the ECU sets
 the injection's phase and whether a cylinder could have its own. A
 desk step first; the cold stop of C14's evening bears on it (the
 engine's own part of the contrasts absent cold, on one stop).
+
+### C21. The clearing's frame held to its length
+
+*New 21/12 night, from the audit's A016.4.* `…-tel8`'s release 5 takes
+a request (`F…`) only as eight received bytes; **the clearing's frame
+(`CLRFAULT`) is still taken whatever length the controller received**
+— its code is bank 5's, release 3's byte for byte, kept so on purpose.
+All eight bytes are compared, so a frame of seven could pass only on a
+final `T` left in the object by a clearing before it, the engine
+stopped: a clearing nobody asked for would reset 032 and the
+readiness. **Small and unlikely**; three instructions in bank 5
+(`CFG_3` against `8x` before the key is compared) the next time that
+bank is opened for something else — not an image of its own.
 
 **What no image can do**: for a seat, a guide or a ring the software
 only moves the margin — the fuel, the spark, the swing, the detection

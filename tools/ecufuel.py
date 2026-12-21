@@ -79,7 +79,7 @@ ECU's own source and carries the four the trim has reached, and the
 requests are the switch:
 
     python tools/ecufuel.py --expect image                       # the ECU's own, whatever four
-    python tools/ecufuel.py --expect image 1=128 2=128 3=138 4=134
+    python tools/ecufuel.py --expect image 1=128 2=128 3=138 4=134 --release 5   # and that image
     python tools/ecufuel.py --save 1=128 2=128 3=138 4=134 --confirm --persistent   # the trim off, these four
     python tools/ecufuel.py --fix --confirm --persistent         # the trim off, the image's own four
     python tools/ecufuel.py --restore --confirm --persistent     # the trim on again, from the image's four
@@ -92,7 +92,15 @@ image's own four (the request the converter's gesture sends). **With the
 engine running the ECU takes a SET alone, and this tool sends it only
 with --running** besides --confirm -- the four change under the running
 engine within a pass; every other request is refused there, as before
-the start once the status is locked.
+the start once the status is locked, **and from release 5 a SET too
+unless the car stands and the engine is at the idle** (the trim's own
+limits of road speed and engine speed). **`--release N` holds a status
+to the image expected** (the audit's A016.4): another release, a status
+that is not whole or none at all, and nothing is sent, and a listening
+`--expect` is not as expected. **A status that turns FALLBACK with the
+engine running** on such an image is the ECU's word that its own status
+failed its CRC (release 5 on): the image's four in force, the trim off
+until the next key-on, the kept record untouched.
 
 **Who runs it** (CLAUDE.md): the owner, or a session on his word, each
 time -- never as a step of a routine. With `ecuclear.py --confirm` it is
@@ -249,6 +257,25 @@ def words(status, n=None, rpm=None):
 KINDS = {m59tel.FUEL_SET: "set", m59tel.FUEL_RESTORE: "restore",
          m59tel.OP_SET: "set", m59tel.OP_SAVE: "save", m59tel.OP_RESTORE: "restore",
          m59tel.OP_FIX: "fix"}
+
+
+def other_release(status, release):
+    """None when the status names `release` (None: any) -- else what it
+    names instead: a tool that expects one image's status does not take
+    another's for it, whatever its source and four."""
+    if release is None:
+        return None
+    if status is None:
+        return f"no 0x{m59tel.CAN_ID3:03X} on the bus: release {release} was asked for"
+    if status["version"] != m59tel.STATUS6 >> 4:
+        return (f"0x6B2 is a format {status['version']} status, which names no "
+                f"release: release {release} was asked for")
+    if not status["whole"]:
+        return f"0x6B2's CRC is wrong: its release is not known ({release} asked for)"
+    if status["release"] != release:
+        return (f"0x6B2 names release {status['release']}, not {release}: "
+                "another image answers")
+    return None
 
 
 def refusal(status, n, rpm, kind=None, running=False):
@@ -420,20 +447,27 @@ def as_expected(status, n, expect):
 
 def session(ser, op, four, confirm, path, listen_s=2.0, wait_s=2.0,
             out=sys.stdout, clock=time.monotonic, expect=None,
-            persistent=False, unshown=False, running=False):
+            persistent=False, unshown=False, running=False, release=None):
     """Listens, sends the request when `confirm` and nothing refuses it,
     listens again. Returns the exit code: 0 accepted (or nothing asked
     for and nothing in the way -- and, listening with `expect`, the
     status as expected), 1 sent and not accepted (or not as expected),
     2 not sent. On a format 6 image (`session6`) SAVE, RESTORE and FIX
     need `persistent`, a set the display cannot show `unshown`; a SET to
-    a trimming image with the engine running `running`."""
+    a trimming image with the engine running `running`. `release`: the
+    release the status must name (format 6) -- another, or none, and
+    nothing is sent and nothing is as expected (the audit's A016.4)."""
     kind = KINDS.get(op, op)
     lines, _ = ecuclear.listen(ser, listen_s, clock)
     write(lines, path)
     before, n, rpm = state(path)
     six = before is not None and before["version"] == m59tel.STATUS6 >> 4
     print(f"before: {(words6 if six else words)(before, n, rpm)}", file=out)
+    wrong = other_release(before, release)
+    if wrong is not None:
+        print(("NOT SENT: " if kind is not None else "NOT AS EXPECTED: ") + wrong,
+              file=out)
+        return 2 if kind is not None else 1
     why = refusal(before, n, rpm, kind, running)
     if why is None and expect is not None and (expect[0] in ("own", "set")) == six:
         why = (f"--expect {expect[0]} is for a format "
@@ -489,8 +523,8 @@ def session6(ser, op, four, confirm, path, lines, before, n, out, clock,
         differs = as_expected6(before, n, expect)
         if differs is None:
             print(f"AS EXPECTED: {before['source']}, "
-                  f"{by_cylinder(before['four'])}, the last two statuses alike",
-                  file=out)
+                  f"{by_cylinder(before['four'])}, release {before['release']}, "
+                  "the last two statuses alike", file=out)
             return 0
         print(f"NOT AS EXPECTED: {differs}", file=out)
         return 1
@@ -590,6 +624,10 @@ def main(argv=None):
                     help="seconds heard after it (default 2)")
     ap.add_argument("--out", metavar="FILE",
                     help="keep the frames heard as a capture (the recorder's format)")
+    ap.add_argument("--release", type=int, metavar="N",
+                    help="a format 6 image: the release its status must name -- "
+                         "another and nothing is sent (exit 2), and listening "
+                         "alone exits 1")
     ap.add_argument("--expect", nargs="+", metavar="KIND [C=V ...]",
                     help="listening alone: exit 1 unless 0x6B2's last two "
                          "statuses are this -- a format 5 image: own or set "
@@ -630,7 +668,8 @@ def main(argv=None):
             try:
                 code = session(ser, op, four, args.confirm, path, args.listen, args.wait,
                                expect=expect, persistent=args.persistent,
-                               unshown=args.unshown, running=args.running)
+                               unshown=args.unshown, running=args.running,
+                               release=args.release)
             finally:
                 ser.write(b"C" + CR)
                 ser.flush()

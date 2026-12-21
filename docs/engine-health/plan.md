@@ -40,16 +40,18 @@ its reasons and prediction: this file at
 
 # Part 1 — what to do
 
-## Next — C18: the idle's four bytes trimmed by the ECU itself — built, the write his
+## Next — C18: the idle's four bytes trimmed by the ECU itself — release 5 built after the audit, the write his
 
 **The next step** (*the owner*, 21/12: `../proposals.md`'s C18 taken
 into the plan before C17, C14's evening postponed for it). Release 3
 stays in the ECU, set B saved; **nothing is written and nothing is
-sent until he says so**.
+sent until he says so**. **Release 4 is never written** (the audit's
+A016, 21/12 night: no-go); **release 5 answers it and goes to the
+auditor first** — the write waits for his word after that review.
 1. **The write, on his word** (standing alone, as built: *the owner*,
    21/12 evening — the first image learns at a standstill only, not in
    the crawl of a queue) — `cylb-adv8-swing6-throttle-gate-wot4-air-tel8`,
-   release 4, SHA-256 `7fff1d4a…5afc`: Adapt1 and Adapt2 off the MFD's
+   **release 5**, SHA-256 `5c9daf89…268c`: Adapt1 and Adapt2 off the MFD's
    page 6 and the fault memory before the black cable; `python
    ecu/flash_m59.py write … --recipe
    cylb-adv8-swing6-throttle-gate-wot4-air-tel8 --slow`, its progress
@@ -60,29 +62,34 @@ sent until he says so**.
    ignition alone; **each request on his word at the car**; no capture
    running — the adapter's port is one program's — every run with
    `--out` into its own file):
-   1. `python tools/ecufuel.py --expect image 1=128 2=128 3=138 4=134
-      --listen 5` — nothing sent: IMAGE, B's four, release 4;
-   2. `python tools/ecufuel.py --set 1=130 3=136 4=134 2=128 --confirm`
-      — accepted, TEMP with those four (the sum 528);
-   3. `python tools/ecufuel.py --fix --confirm --persistent` —
-      accepted, SAVED with B's four;
-   4. `python tools/ecufuel.py --restore --confirm --persistent` —
-      accepted, IMAGE with B's four, the trim on again.
-3. **The engine started, at once** (the same key cycle or the next):
-   1. `python tools/ecufuel.py --expect image 1=128 2=128 3=138 4=134
-      --listen 5` — nothing sent: IMAGE and B with the engine running,
-      0x6B2 as the converter will read it;
-   2. `python tools/ecufuel.py --set 1=128 3=138 4=134 2=128 --confirm
-      --running` — accepted, TEMP with B's four: the SET a running
-      engine takes, and **the evening's stop held on B** for this key
-      cycle (below). Then the capture, from this key cycle on.
+   1. `python tools/ecufuel.py --release 5 --expect image 1=128 2=128
+      3=138 4=134 --listen 5` — nothing sent: IMAGE, B's four,
+      release 5; **another release: nothing more is sent**;
+   2. `python tools/ecufuel.py --release 5 --set 1=130 3=136 4=134
+      2=128 --confirm` — accepted, TEMP with those four (the sum 528);
+   3. `python tools/ecufuel.py --release 5 --fix --confirm
+      --persistent` — accepted, SAVED with B's four;
+   4. `python tools/ecufuel.py --release 5 --restore --confirm
+      --persistent` — accepted, IMAGE with B's four, the trim on again.
+3. **The engine started, at once** (the same key cycle or the next),
+   **the car standing, the idle come down under 1,200 rpm**:
+   1. `python tools/ecufuel.py --release 5 --expect image 1=128 2=128
+      3=138 4=134 --listen 5` — nothing sent: IMAGE and B with the
+      engine running, 0x6B2 as the converter will read it;
+   2. `python tools/ecufuel.py --release 5 --set 1=128 3=138 4=134
+      2=128 --confirm --running` — accepted, TEMP with B's four: the
+      SET a running engine takes standing at the idle, and **the
+      evening's stop held on B** for this key cycle (below). Then the
+      capture, from this key cycle on.
 4. **The evening it ends in — the idle alone, no pulls**: a drive to
    oil 90 °C (the crank wheel's band learnt on it), **a standing stop
    of 10 minutes held on B** (step 3's SET: the trim off for that
    key cycle), the engine off, then **a standing stop of 25 minutes
    with the trim running**, the everyday state, the A/C off, the
    parking brake on; each a capture of its own with 0x6B0–0x6B3, no
-   VCDS log.
+   VCDS log. **The session says when 0x6B2's four first move** — a
+   step seen — **and at once if the status turns FALLBACK with the
+   engine running**: then the stop ends there.
 
 ## Between the sessions — the image in the ECU
 
@@ -384,7 +391,42 @@ status not the one named — stops the evening before the drive, and a
 SAVE of B (or the write of release 3) is the way back. A refusal by a
 running engine is not sent: `ecufuel.py` refuses every other request
 with `--running` itself (`ecu/README.md`, *The requests with the
-engine running*, holds the ECU's own at the desk).
+engine running*, holds the ECU's own at the desk). **From release 5
+the ECU takes a running SET only with the car standing and the engine
+at 1,200 rpm at most** (the audit's A016.4; the owner's to overturn):
+step 3's SET is sent once the idle has come down after the start — a
+cold idle stands under it (950 rpm at 0 °C) — and one refused for it
+is sent again under the next number. **Every line carries `--release
+5`**: the tool sends nothing to an image that says another.
+
+**After the audit — release 5** (A016, 21/12 night;
+`audit-responses.md`, A016; `ecu/README.md`, *What the audit
+changed*). The review of release 4 said no-go on four findings, each
+reproduced here and accepted: words at odd addresses in the trim's
+sums, a changed byte of the live status stepped on and kept as a
+record, counters in bytes of the CAN controller nobody has read back,
+and requests taken at any length and a SET at any speed. Release 5
+keeps the trim's cells in the kept RAM, holds the status to its CRC
+before every step, seal and send, holds all four bytes to the trim's
+limits at a step and at the boot, and takes a request only as eight
+received bytes. **What that changes at the car**:
+- **the trim is shown to run only by a step seen** — a status that
+  stays on B says the image boots. The stop held on B (TEMP) proves
+  nothing of the trim; the trimmed stop does, by 0x6B2's four moving
+  one up and one down, IMAGE. The prediction's first line (the bytes:
+  5 to 10 steps in the first eight minutes) is that test; **no step
+  in 25 minutes of a warm standing idle with the band learnt is a
+  miss of its own** — the trim not running — and a SAVE of B then.
+- **FALLBACK, locked, with the engine running** is the image's own
+  word that it found its status broken: the image's four (B) from
+  that second, the trim off for the key cycle, the record untouched.
+  It is *not predicted*; seen once, the capture is kept, the evening
+  ends, and nothing more is built on the image until it is read.
+- **the way back**: a SAVE of B takes the trim out without a write.
+  **Release 3 written again starts on its own four, (130, 136, 134,
+  128), not on B** (the review's note: the write empties the kept
+  RAM, where B was saved by a request) — 0x6B2 read, then B saved
+  again on his word.
 
 **The evening, and why its two stops** (*reasoned*): the change
 reaches the idle's fuel by cylinder and nothing else — no pulls. A
@@ -405,8 +447,10 @@ evening: the first image standing alone) (`open.md` S1, *By the car's
 state*): it reads cylinder 2 0.43 units smoother than standing, more
 than the dead band, whatever the bytes; a queue's standing stretches
 add up all the same. **The hardware** (*his* question): 26
-instructions more in a pass, about 23 µs of 10 ms; a step with its
-record 1.4–2.3 ms once in 39 s at the most; the factory's own loop
+instructions more in a pass, about 23 µs of 10 ms; **from release 5**
+the status's CRC held to it every 160 ms, 0.26 ms in that pass, and a
+step with its record 1.7–2.6 ms once in 39 s at the most (release 4:
+1.4–2.3); the factory's own loop
 already leaves one burst in ten 13 ms and more late, the same on every
 image since (`tools/bursttime.py`).
 
@@ -438,7 +482,8 @@ the held stop's capture `--expect rpm= fuel_lh= air= weak3= misf_ecu=
   about 100 a thousand); round each step the longest burst within 50
   ms a pass late at most — 20 ms or under, its median — where half way
   between two steps it is the same less 2 ms (*reasoned*: a step adds
-  about 2 ms to one pass).
+  2 to 2½ ms to one pass; the status's quarter of a millisecond every
+  160 ms is not expected to show).
 **A miss**: the spread no smaller than the held stop's by more than
 two B stops differ, or a byte at its reach for ten minutes together —
 then the fit's line does not carry to a trim that runs (2's fall did not answer two steps on
@@ -1382,8 +1427,8 @@ ranking is.
   points lower above 3,000 rpm. The warm stop 8 minutes, not 25, and
   30 °C and over not reached: **the rest of the step dropped** (*the
   owner*, 21/12: the knock watched on the MFD instead).
-- **C18, the idle's four trimmed by the ECU** (built 21/12, not
-  written; the idle alone, a stop held on B and a stop trimmed; *C18
+- **C18, the idle's four trimmed by the ECU** (release 5 built 21/12
+  night after the audit's A016, not written; the idle alone, a stop held on B and a stop trimmed; *C18
   — why*, above):
   `--before` the held stop's capture `--expect rpm= fuel_lh= air=
   weak3= misf_ecu= --record trim` — the sum of the four kept, so

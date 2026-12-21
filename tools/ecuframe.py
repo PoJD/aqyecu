@@ -1065,7 +1065,9 @@ def selection(path, frames=None, trim=None):
     reader that wants one four for a stretch takes them from
     `four_through()` / `held_spans()`. Another release, SAVED or FALLBACK
     appearing or leaving with the engine running, and a later start with
-    no status after it still unsettle."""
+    no status after it still unsettle -- **FALLBACK, locked, under the
+    same release is the image's own word that it found its status's CRC
+    broken** (release 5 on; the audit's A016.2), and `why` says so."""
     if frames is None:
         frames = canlog.parse_file(path)
     raw = fuel_status(path, frames)
@@ -1102,9 +1104,16 @@ def selection(path, frames=None, trim=None):
                     s2["source"] != last["source"]
                     and {s2["source"], last["source"]} != {"IMAGE", "TEMP"}):
                 changed = t2
-                why.append(f"the status after the start says another release, or a "
-                           f"source the running engine does not change to, from "
-                           f"{t2:.2f} s (the ECU reset or rewritten?)")
+                why.append(
+                    f"the status turned FALLBACK with the engine running, from "
+                    f"{t2:.2f} s: the ECU found its status's CRC broken and fell back "
+                    f"to the image's four, the trim off (from release 5; ecu/README.md, "
+                    f"*A status the code cannot vouch for*)"
+                    if s2["version"] == 6 and s2["release"] == s["release"]
+                    and s2["source"] == "FALLBACK" and s2["locked"] else
+                    f"the status after the start says another release, or a "
+                    f"source the running engine does not change to, from "
+                    f"{t2:.2f} s (the ECU reset or rewritten?)")
                 break
             if (s2["source"], s2["four"]) != (last["source"], last["four"]):
                 steps.append((t2, s2["source"], s2["four"]))

@@ -2126,8 +2126,8 @@ class WhichImage(unittest.TestCase):
         with open(ecuframe.RELEASES, encoding="utf-8") as fh:
             names = {int(k): e["recipe"] for k, e in json.load(fh).items()}
         trimming = [k for k, n in names.items() if n.endswith("-tel8")]
-        self.assertEqual(trimming, [4])
-        REL = 4
+        self.assertEqual(trimming, [4, 5])
+        REL = 5
         B, B1, B2 = (128, 138, 134, 128), (128, 139, 134, 127), (129, 139, 133, 127)
         s6 = lambda four, src=m59tel.SRC_IMAGE, locked=True, rel=REL: m59tel.state6(  # noqa: E731
             four, src, rel, 0, locked)
@@ -2168,6 +2168,14 @@ class WhichImage(unittest.TestCase):
         self.assertFalse(q["settled"])
         self.assertFalse(q["trim"])
         self.assertEqual(q["steps"], [])
+        # the image's own fallback with the engine running (release 5: its
+        # status's CRC found broken): not a run on one set, and said so
+        f = ecuframe.selection(path("104_fault_z1.txt", [
+            (680, s6(B, locked=False)), (840, s6(B, locked=False)), (1160, s6(B)),
+            (1320, s6(B1)), (1480, s6(B, m59tel.SRC_FALLBACK))]))
+        self.assertFalse(f["settled"])
+        self.assertEqual(f["changed"], 0.8)
+        self.assertIn("found its status's CRC broken", f["why"])
         # nothing moved
         still = ecuframe.selection(path("104_still_z1.txt", [
             (680, s6(B1, locked=False)), (840, s6(B1, locked=False)), (1160, s6(B1))]))
@@ -2178,7 +2186,7 @@ class WhichImage(unittest.TestCase):
             out=out)
         self.assertIn("the trim: no step in the capture", out.getvalue())
         # SAVED with the engine running, or another release: still unsettled
-        for late in (s6(B, m59tel.SRC_SAVED), s6(B, rel=5)):
+        for late in (s6(B, m59tel.SRC_SAVED), s6(B, rel=4)):
             bad = ecuframe.selection(path(f"104_bad{late[0]}{late[1]}_z1.txt", [
                 (680, s6(B, locked=False)), (840, s6(B, locked=False)), (1160, late)]))
             self.assertFalse(bad["settled"])

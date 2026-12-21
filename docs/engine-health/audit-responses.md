@@ -82,6 +82,10 @@ maintainer decides; a disputed finding keeps both views until he does.
 | A015.2 | accepted; **H4 kept fifth, its reading of a mixture not a quantity argued** | 21/12/2026 | `open.md` S1, *Where it stands*, H4, the ranking; `docs/proposals.md` C14 (`plan.md` *Next* since 21/12) |
 | A015.3 | accepted | 21/12/2026 | `tools/ecuframe.py` (`selection`, `report_selection`), `tools/livepage.py`, `tools/livepage.html`; `tools/test_ecuframe.py`, `tools/test_livepage.py`; `ecu/README.md`; `plan.md` Part 2 |
 | A015.4 | accepted | 21/12/2026 | `tools/probecyl.py` (`stop_rows`, `write_table`, `--windows`); `tools/test_probecyl.py` |
+| A016.1 | accepted; **release 4 withdrawn, release 5 built, not written** | 21/12/2026 night | `ecu/m59tel.py` (`WORK`, `build_trim`, `odd_words`, `checks_tel8`), `ecu/m96asm.py` (`Asm._even`, `OddWord`), `ecu/m59img.py`, `ecu/tel_releases.json`; `ecu/test_m59tel.py`; `ecu/README.md` *What the audit changed* |
+| A016.2 | accepted; the check at every send added, mine | 21/12/2026 night | `ecu/m59tel.py` (`sound`, `near`, `trim_near`, `trim_move`, `evaluate6`, `build_sel`); `ecu/README.md` *A status the code cannot vouch for*; `tools/ecuframe.py` (`selection`), `tools/test_ecuframe.py` |
+| A016.3 | accepted: the cells moved to kept RAM; **the controller's behaviour not settled, no longer asked** | 21/12/2026 night | `ecu/m59tel.py` (`T_N`, `T_LAST`, `T_SETTLE`); `plan.md` Part 1 *Next*, Part 2; `ecu/README.md` *Reading its captures* |
+| A016.4 | accepted; **a running SET only standing at the idle — the owner's to overturn**; the clearing's frame left (`proposals.md` C21) | 21/12/2026 night | `ecu/m59tel.py` (`request`, `t_listen`, `Ecu6._frame`), `tools/ecufuel.py` (`--release`), `tools/test_ecufuel.py`; `plan.md` Part 1 *Next*; `ecu/README.md` *The requests with the engine running*; `CLAUDE.md` |
 
 ---
 
@@ -2437,3 +2441,182 @@ drives on B (21/12, 04:11 and 09:33, the converter's 5.0) show
 CylConfig 1164 — the ECU's B, as the statuses — DrvHealth 54 on both,
 the ECU's misfires 2.5 and 2.3 a minute, the roughest cylinder 1
 (`display.csv`; `open.md`, the converter's drives).
+
+## A016 — Hold release 4 before the first write (reviewed [`83730ea`](https://github.com/PoJD/aqyecu/commit/83730ea), build [`b0616ac`](https://github.com/PoJD/aqyecu/commit/b0616ac); answered 21/12/2026 night)
+
+Read with `A016-replay.py`, `latest.md` and `disagreements.md`. **The
+no-go was right, and release 4 is withdrawn**: never written, kept in
+`ecu/tel_releases.json` as superseded. **Release 5 is built in its
+place** — the same recipe name, SHA-256
+`5c9daf899f32fd1c5fb161e092f9d3d41d407c51440b0bdd4a3341ca902d268c`,
+from the owner's original at the desk, `m59img.py verify` OK — **not
+written, and not to be until the auditor has seen it** (the review's
+own condition: the replacement under a new release identity).
+
+**What was run before anything was changed** (the owner's original in
+the scratchpad, SHA-256 `4b7b4682…ca8f`; canfuel not needed):
+- `python3 -I -B docs/audit/engine-health/A016-replay.py ORIG` at the
+  reviewed tree: exit 0, every line the review quotes — releases 3 and
+  4 by their digests, the sixteen `LD`/`ST` at `E8F7`/`F9`/`FB`/`FD`,
+  the strict model stopping at the 33rd eligible evaluation, bit 3 of
+  cylinder 3's byte turned before evaluation 288 kept over a restart as
+  IMAGE (128, 131, 133, 128) with a whole CRC, the masked identifier
+  bits never settling, the frame of seven bytes taken. (At this commit
+  the script stops at its own pin, "wrong image": the recipe now builds
+  release 5. That is its design, not a failure.)
+- **The project's own interpreter made strict** (`m96asm.Cpu`, a word
+  read or written at an odd address counted, then refused) under every
+  desk check of every image: `…-tel` to `…-tel7`, 175 checks, **no
+  word at an odd address**; `…-tel8` release 4, **43,448**, every one
+  at `E8F7`, `E8F9`, `E8FB` or `E8FD`. So the fault was release 4's
+  alone and nothing in the car has it.
+- **The factory's own code** read for the same (every `LD`, `ST` and
+  word arithmetic on a named address in the original image): 2,633
+  instructions, **none at an odd address**. Whatever this processor
+  does with one, the factory never asks it to; the manuals' rule
+  (the review's two links) was not needed to accept the finding, and
+  the exact silicon stays unidentified here as there.
+- The review's reading of the code, at `83730ea` and at `main`: the
+  step's two limits and the record's wider check as it describes them
+  (`build_trim`, `slot`), the running receiver without the length, the
+  SET outside the learning's gates.
+
+### A016.1 — 16 unaligned word accesses: **accepted**
+
+**Applied.** The trim's four sums are words at `C770`–`C776`, even
+addresses in the kept window (`m59tel.WORK`), with the count, the
+batch seen last and the settling behind them (`C778`–`C77A`); the
+request's copy at `E8F7` is a request's alone again. **`m96asm.Asm`
+refuses a word operand at an odd address** (`ld_mem`, `st_mem`,
+`ld_idx`: release 4's source no longer assembles) **and `Cpu` stops at
+one reached** (`OddWord`) — in every check of every image, not only
+this one. `m59tel.odd_words()` reads the built code back: of the 67
+word instructions of ours that name an address, none names an odd one
+(`checks_tel8`; `test_m59tel.py`, `Tel8.test_no_word_at_an_odd_address`,
+`test_a_word_at_an_odd_address_is_refused`). The four cases the review
+asks for are a check of their own: the window's first evaluation alone
+in the sums (255, 1, 128, 129), the carry into the high byte (510),
+255 evaluations, and at 256 the highest sum a word is asked to hold,
+65,280, beside 256 — compared as they stand, the step the right way
+with the highest sum in the first place and in the last.
+
+**Where the cells went, and why not bytes in place** (the review
+offered both): byte transfers at `E8F7` would have kept the sums in a
+receive object's data, shared with the request's copy — which is what
+made a request end a window. Kept RAM the boot already owns is plainer.
+Its price: the boot's test of a foreign window leaves those eleven
+bytes out (every other byte of the 128 is held to nought as before),
+and a pass broken off anywhere in them is one more case — cut at every
+write, 66 cuts, each next boot the four before the step or after
+(`checks_tel8`).
+
+### A016.2 — an invalid live status can become a valid retained correction: **accepted**
+
+Reproduced on release 4 as written above, and its cause is the
+review's: the step trusted the status it read. **Applied**, each point
+of the acceptance:
+- **The live status is verified before it is used or resealed**
+  (`sound`): its CRC held to its seven bytes before a step, before the
+  lock bit is written (before the start and at the first pass), before
+  a request's verdict goes in.
+- **All four held, at the candidate and at the boot** (`near`,
+  `m59tel.trim_near`): each byte 124–140, each within 4 steps of the
+  image's own, the four together the image's four together — the two
+  cylinders a step does not touch as well. A record of the ECU's own
+  four that fails it is FALLBACK at the boot.
+- **The manual SAVE contract is kept apart** (`check`): 124–140, the
+  four together 496–544; the same bytes that fail as the ECU's own
+  stand as a SAVE's.
+- **On an invalid state**: the last good record is not touched, the
+  trim is off for the key cycle, and the fault is exposed — the status
+  goes out FALLBACK, locked, with the image's four, the release, the
+  number 0 and a whole CRC; the wrapper reads the maps. The next start
+  reads the record again.
+- **Each live bit** (`checks_tel8`): each of the status's 64 bits
+  changed just before the evaluation that ends a window with a step
+  due — no step and no record in any, the next boot the four learnt
+  before. For 58 the status is FALLBACK in that pass; for 6 bits of
+  the flags the trim does not run at all (not a status it runs on) and
+  the next send makes it FALLBACK.
+- **A refresh cannot bless a damaged payload**: no path seals without
+  `sound` first (the lock before the start, a request judged or
+  refused, the lock at the first pass — a check each).
+
+The review's scenario on release 5, the built image: no fault, 288
+evaluations → (128, 139, 133, 128), kept over a restart; bit 3 of
+cylinder 3's byte turned before evaluation 288, 287 or 100 → FALLBACK
+(128, 138, 134, 128), whole, and the restart IMAGE with B; 1,200 rpm
+→ 139, 140 and no further.
+
+**Beyond the acceptance, mine** (*reasoned*): the status is checked
+**at every send with the engine running** too (one pass in 16, every
+160 ms), so a changed byte does not feed the engine until the next
+window's end — or for the rest of a drive, the trim not running. It
+costs 250 instructions in that pass (*What a pass costs*: 0.26 ms for
+some 0.06 every 160 ms, at every engine speed). If that pass is found
+too long on the car it is the one part that can go without reopening
+the finding.
+
+### A016.3 — object 15's arbitration bytes: **accepted**
+
+Not settled here what the 82527 does with the extended-identifier bits
+of an object that is never valid — the review's model (the bits masked
+before each pass: the settling never ends) is a possibility, and no
+read-back on the target exists. **So they are not used**: the batch seen last and the
+settling are `C779` and `C77A`, the count `C778` (it was object 10's
+spare byte, `E8AC`). `E8F2`, which every image since release 1 keeps
+in object 15, is as it was — the review sets it apart, and the car has
+run on it. **Its last sentence is taken into the plan**: a status that
+stays on B says the image boots, not that the trim runs — **the first
+capture is read for a step seen**, and a stop held under TEMP proves
+nothing of the trim (`plan.md` Part 1 *Next*, Part 2; `ecu/README.md`,
+*Reading its captures*).
+
+### A016.4 — request validation, and the planned test: **accepted**
+
+- **The length.** Reproduced: a frame of seven bytes with a right
+  eighth left in the object was taken. **Applied in both modes**: a
+  request is taken only when the object's configuration byte says
+  eight received bytes (`E8C6` high nibble 8), before the start
+  (`request`) and running (`t_listen`); the freshness and CRC checks
+  are as they were. `Ecu6` now models the received length; checks for
+  both modes, with the eighth byte right in the object and not.
+  **Not changed**: the clearing's own frame (`CLRFAULT`, bank 5) has
+  no such test — bank 5 is release 3's byte for byte, and its eight
+  bytes are all compared; a seven-byte frame could borrow a final `T`
+  only from a clearing before it. `docs/proposals.md` C21.
+- **A running SET's gates.** The review asked whether standstill and
+  the idle should be required. **Built so, and it is the owner's to
+  overturn** (*reasoned*): a SET with the engine running is taken only
+  with the car standing and the engine at the trim's speed at most
+  (the same two bytes of data), else refused with its number. The four
+  act only at the idle's rows; every use it was built for is a standing
+  one; and a frame nobody meant is refused through most of a drive. It
+  does not wait for the lambda loop, the band or the coolant.
+- **The release.** `tools/ecufuel.py --release N`: with it nothing is
+  sent to an image of another release (NOT SENT), and `--expect` holds
+  the release as it holds the source and the four. `plan.md`'s steps
+  carry `--release 5`.
+- **What the planned test can show**: agreed — a first stop under TEMP
+  exercises the interface and not the sums. The evening's order is
+  unchanged (the stop held on B first, then the stop with the trim
+  running), and it is the second that is read for a step.
+
+### What stays open — the review's list, and it stands
+
+Nothing here has run on the processor. **Not measured**: the
+instruction timing (the table's states are an estimate; a step's pass
+is now 2,107 to 3,293 instructions, some 1.7 to 2.6 ms, and
+`bursttime.py --steps` reads it off the first capture), the stack's
+headroom under the interrupts (the deepest with the engine running: 20
+bytes in a step, 14 on a status's burst; `…-tel7`, in the car, 2),
+brown-out, a read-back of the written image, and the engine's answer
+to a step. **For the next review**: the code is `ecu/m59tel.py`
+(`build_sel` and `build_trim` inside `tel8()`, `trim_near`,
+`evaluate6`, `checks_tel8`), `ecu/m96asm.py`; the image is the
+recipe's at the commit `tel_releases.json` names for release 5.
+
+**On a rollback** (the review's note, taken into `plan.md` Part 2):
+release 3 written again starts on its own image's four, (130, 136,
+134, 128), not on B — the write empties the kept RAM, and B was saved
+there by a request. 0x6B2 is read before B is assumed.

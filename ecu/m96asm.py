@@ -21,7 +21,10 @@ idle's four bytes chosen over CAN*); from 20/12/2026 what `...-tel6`'s
 saved selection adds (`m59tel.py`, `tel6`: `XORB` and `SHLB` for its
 CRC-8, a byte through a register stepped on, a byte stored at a short
 index, word compares, `CLR`; ecu/README.md, *The idle's four bytes saved*); and
-no more:
+no more. **From 21/12/2026 a word lies at an even address or nothing is
+assembled and nothing runs** (the audit's A016.1: `...-tel8`'s first
+build kept four sums as words at odd addresses, and this interpreter ran
+them as two bytes each):
 
 * `Asm` writes them, each with the text `m96dis.py` gives the same bytes,
   so a test can hold the two together;
@@ -61,12 +64,24 @@ class Asm:
     def _w(v):
         return v & 0xFF, (v >> 8) & 0xFF
 
+    @staticmethod
+    def _even(addr, what="a word"):
+        """A word lies at an even address, in memory and in the register
+        file alike (the family's manual: one at an odd address is not
+        guaranteed to work; the audit's A016.1). `Cpu` holds the same at
+        every access it runs."""
+        if addr & 1:
+            raise ValueError(f"{what} at the odd address {addr:04X}: a word's "
+                             "address is even (two byte accesses instead)")
+        return addr
+
     # ---- loads and stores; memory by its 16-bit address, long-indexed on
     #      register 00 (which reads 0), as the ECU's own code does it
     def ldb_mem(self, dst, addr):
         self._emit(f"LDB {dst:02X},{addr:04X}[00]", 0xB3, 0x01, *self._w(addr), dst)
 
     def ld_mem(self, dst, addr):
+        self._even(addr), self._even(dst, "a word register")
         self._emit(f"LD {dst:02X},{addr:04X}[00]", 0xA3, 0x01, *self._w(addr), dst)
 
     def ldb_imm(self, dst, v):
@@ -79,6 +94,7 @@ class Asm:
         self._emit(f"LD {dst:02X},#{v:04X}", 0xA1, *self._w(v), dst)
 
     def st_mem(self, src, addr):
+        self._even(addr), self._even(src, "a word register")
         self._emit(f"ST {src:02X},{addr:04X}[00]", 0xC3, 0x01, *self._w(addr), src)
 
     def push(self, reg):
@@ -184,7 +200,9 @@ class Asm:
                    disp & 0xFF, dst)
 
     def ld_idx(self, dst, addr, base):
-        """A word at `addr` + the word register `base`."""
+        """A word at `addr` + the word register `base` (which holds an
+        even number: `Cpu` checks the sum)."""
+        self._even(addr), self._even(dst, "a word register")
         self._emit(f"LD {dst:02X},{addr:04X}[{base:02X}]", 0xA3, base | 1,
                    *self._w(addr), dst)
 
@@ -343,8 +361,13 @@ class Asm:
         return self.labels[to] if isinstance(to, str) else to
 
 
+class OddWord(ValueError):
+    """A word read or written at an odd address (`Cpu._word`)."""
+
+
 class Cpu:
     """The subset, run. Register 00 reads 0, register 02 reads all ones.
+    **A word at an odd address stops it** (`OddWord`).
 
     `data` is what a data access sees, `code` what an instruction fetch
     sees (the same array when none is given). `writes` lists every write
@@ -377,10 +400,24 @@ class Cpu:
             self.writes.append((a, v & 0xFF))
         self.m[a] = v & 0xFF
 
+    def _word(self, a):
+        """A word's address, which is even -- a register's and a memory
+        cell's alike (`Asm._even`): the processor's manual guarantees
+        nothing for a word at an odd one, the ECU's own code has none
+        among its 2,633 word operations on an absolute address, and an
+        interpreter that took one as two bytes passed code the processor
+        may not run (the audit's A016.1)."""
+        if a & 1:
+            raise OddWord(f"a word at the odd address {a & 0xFFFF:04X} "
+                          f"(the instruction before {self.pc:04X})")
+        return a
+
     def rw(self, a):
+        self._word(a)
         return self.rb(a) | self.rb(a + 1) << 8
 
     def ww(self, a, v):
+        self._word(a)
         self.wb(a, v)
         self.wb(a + 1, v >> 8)
 

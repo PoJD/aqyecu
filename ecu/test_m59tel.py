@@ -25,7 +25,7 @@ sys.path.insert(0, HERE)
 import m59img  # noqa: E402
 import m59tel as t  # noqa: E402
 import m96dis  # noqa: E402
-from m96asm import Asm, Cpu  # noqa: E402
+from m96asm import Asm, Cpu, OddWord  # noqa: E402
 
 
 class Bytes(unittest.TestCase):
@@ -1228,6 +1228,96 @@ class Tel8(unittest.TestCase):
         self.assertIsNone(t.trim_move(far, (128, 138, 134, t.FUEL_LOW),
                                       (128, 138, 134, t.FUEL_LOW + 1)))
 
+    def test_the_four_stand_near_the_images(self):
+        # the audit's A016.2: what the trim may write and what the boot
+        # takes from a record of the ECU's own four -- all four held, not
+        # only the two that move
+        own = (128, 138, 134, 128)
+        self.assertTrue(t.trim_near(own, own))
+        self.assertTrue(t.trim_near((128, 140, 132, 128), own))
+        self.assertTrue(t.trim_near((124, 140, 136, 128), own))
+        for bad in ((128, 141, 131, 128),            # past a request's range
+                    (123, 140, 137, 128),
+                    (133, 138, 134, 123),            # past the reach, the total kept
+                    (128, 139, 134, 128),            # the total moved
+                    (128, 131, 133, 128),            # the review's four: bit 3 of 139
+                    (128, 138, 134)):
+            self.assertFalse(t.trim_near(bad, own), bad)
+        # the rule refuses a step from four that are not near already: a
+        # byte the step does not touch, off its place
+        far = [256 * 128, 256 * 128 + 5000, 256 * 128, 256 * 128 - 5000]
+        self.assertEqual(t.trim_move(far, own, own), (1, 3))
+        self.assertIsNone(t.trim_move(far, (136, 138, 134, 120), own))
+        self.assertIsNone(t.trim_move(far, (128, 138, 135, 128), own))
+
+    def test_a_record_of_the_ecus_own_four_is_judged_by_the_images(self):
+        own = (128, 138, 134, 128)
+        with t.tel8():
+            compat = b"\x12\x34"
+
+            def window(kind, four, work=b""):
+                w = bytearray(t.KAM[1] - t.KAM[0])
+                r = bytearray(t.RECORD)
+                r[0], r[1:3], r[t.R_GEN], r[t.R_KIND] = t.MAGIC, compat, 1, kind
+                r[t.R_FOUR:t.R_FOUR + 4] = bytes(four)
+                r[t.R_CRC] = t.crc8(bytes(r[:t.R_CRC]))
+                w[:t.RECORD] = r
+                w[t.WORK[0] - t.KAM[0]:t.WORK[0] - t.KAM[0] + len(work)] = work
+                return bytes(w)
+
+            with self.assertRaises(ValueError):
+                t.evaluate6(window(t.KIND_RESTORE, own), compat)
+            near = (128, 140, 132, 128)
+            self.assertEqual(t.evaluate6(window(t.KIND_RESTORE, near), compat, own)[:2],
+                             (t.SRC_IMAGE, near))
+            # a whole record -- its sum right -- whose four are not the trim's
+            for bad in ((128, 131, 133, 128), (133, 138, 134, 123), (128, 141, 131, 128)):
+                self.assertEqual(t.evaluate6(window(t.KIND_RESTORE, bad), compat, own)[:2],
+                                 (t.SRC_FALLBACK, None), bad)
+            # a SAVE keeps a request's limits: the owner's four, any set
+            self.assertEqual(t.evaluate6(window(t.KIND_SAVE, (128, 131, 133, 128)),
+                                         compat, own)[:2],
+                             (t.SRC_SAVED, (128, 131, 133, 128)))
+            # the working cells are no part of the window's noughts ...
+            full = bytes(range(1, 1 + t.WORK[1] - t.WORK[0]))
+            self.assertEqual(t.evaluate6(window(t.KIND_RESTORE, near, full), compat, own)[:2],
+                             (t.SRC_IMAGE, near))
+            # ... and the byte after them is
+            self.assertTrue(t.evaluate6(window(t.KIND_RESTORE, near, full + b"\x01"),
+                                        compat, own)[3])
+        # `...-tel6`'s reading is as it was: the cells are foreign there
+        self.assertTrue(t.evaluate6(window(t.KIND_RESTORE, (0, 0, 0, 0), b"\x01"), compat)[3])
+
+    def test_the_working_cells_are_aligned_kept_ram(self):
+        # the audit's A016.1 and A016.3: the sums' four words at even
+        # addresses, every cell in the kept window, behind the records and
+        # their mark, none in the CAN controller
+        self.assertEqual(t.T_SUMS % 2, 0)
+        self.assertEqual((t.T_SUMS, t.T_N, t.T_LAST, t.T_SETTLE),
+                         (0xC770, 0xC778, 0xC779, 0xC77A))
+        self.assertLess(max(t.SLOTS) + t.RECORD, t.WORK[0])
+        self.assertLess(t.MARK, t.WORK[0])
+        self.assertLessEqual(t.WORK[1], t.KAM[1])
+        self.assertEqual(t.WORK[1], t.T_SETTLE + 1)
+
+    def test_no_word_at_an_odd_address(self):
+        with t.tel8():
+            img = t.place(second=True)
+            hi = t.TRIM + len(t.build_trim(t.build_sel()[0])[1])
+        ops = t.word_ops(img, t.SEL, hi)
+        self.assertGreater(len(ops), 20)
+        self.assertEqual(t.odd_words(img, t.SEL, hi), [])
+        # the scan sees one when there is one: release 4's first, as the
+        # review lists it (LD F0, E8F7[00])
+        code = bytes.fromhex("A301F7E8F0")
+        self.assertEqual([w[1] for w in t.odd_words(code + bytes(8), 0, len(code))], [0xE8F7])
+
+    def test_the_two_routines_are_where_bank_8s_part_calls_them(self):
+        with t.tel8():
+            a = t.build_sel()[0]
+            tr = t.build_trim(a)[0]
+            self.assertEqual(t.trim_entries(), {k: tr.labels[k] for k in ("near", "sound")})
+
     def test_the_trim_in_python(self):
         own = (128, 138, 134, 128)
         tr = t.Trim8(own)
@@ -1264,7 +1354,7 @@ class Tel8(unittest.TestCase):
 
     def test_the_recipe_is_its_code(self):
         rec = m59img.RECIPES[self.NAME]
-        self.assertEqual((rec["fuelsave"], rec["probe"], rec["trim"]), (4, True, (0, 1200, None)))
+        self.assertEqual((rec["fuelsave"], rec["probe"], rec["trim"]), (5, True, (0, 1200, None)))
         self.assertTrue(all(rec["code"][a] == v for a, v in m59img.TELEMETRY8_CODE.items()))
         # set B at the idle's rows, the rest `...-air-tel7`'s maps
         seven = m59img.RECIPES["cyl2860-adv8-swing6-throttle-gate-wot4-air-tel7"]
@@ -1410,6 +1500,25 @@ class Interpreter(unittest.TestCase):
         cpu = self.run_code(a)
         self.assertEqual(cpu.writes, [(0xC30E, 0x2E), (0xC30F, 0xC1)])
         self.assertEqual(cpu.rw(0xF0), 0xC12E)
+
+    def test_a_word_at_an_odd_address_is_refused(self):
+        # the audit's A016.1: the processor's manual promises nothing of a
+        # word at an odd address, so neither the assembler writes one nor
+        # the interpreter runs one
+        for op in (lambda a: a.ld_mem(0xF0, 0xE8F7), lambda a: a.st_mem(0xF0, 0xE8F7),
+                   lambda a: a.ld_idx(0xF0, 0x00, 0xE8F7)):
+            with self.assertRaises(ValueError):
+                op(Asm(0xF000))
+        a = Asm(0xF000)
+        a.ld_mem(0xF0, 0xE8F6)
+        a.st_mem(0xF0, 0xC770)
+        a.finish()
+        # code that was not assembled here: the interpreter stops on it
+        for raw in ("A301F7E8F0", "C301F7E8F0"):
+            code = bytearray(0x10000)
+            code[0xF000:0xF005] = bytes.fromhex(raw)
+            with self.assertRaises(OddWord):
+                Cpu(bytearray(0x10000), code).run(0xF000, {0xF005})
 
     def test_a_call_is_assembled_by_its_distance(self):
         # the same reader's LCALL 032EF at 0x15370 (logical D370): EF 7C 5F
