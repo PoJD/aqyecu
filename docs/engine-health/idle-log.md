@@ -4499,6 +4499,8 @@ C11). Every set read on its own bytes, never pooled.
     second. 032 0 / 0 → −4.69 / +4.69. The lamp only at the bulb checks,
     the fault page empty throughout; 158,244 → 158,276 km.
   - *felt:* the knock on cylinder 2 seen on the MFD, also
-    at small load (*the owner*).
+    at small load (*the owner*); above 5,000 rpm it pulled as before,
+    the sound probably cleaner — now he thinks he knows what knock
+    sounds like at high revs (*the owner*).
   - *not known:* the knock from 30 °C of intake air, and the 25-minute
     stop on release 3 (`plan.md` Part 1).

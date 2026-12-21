@@ -2886,7 +2886,12 @@ retard — each knock's decay counted several times, *By events* below):
   eight pulls — so it was knock, but his ear could not tell the sound at
   speed (*`wot3` read*, below), and **17/12 evening** he can hardly tell
   a difference — probably the engine's general noise; no longer part of
-  this symptom.
+  this symptom. **21/12, on release 3's drive** (*owner*): above 5,000
+  rpm it pulled as before, **the sound probably cleaner** — so he now
+  thinks he knows what knock sounds like at high revs; on that drive
+  (`103`) full throttle at 4,800–5,900 rpm held no knock by the frame
+  (*Release 3 read*, below). Whether the sound comes back into this
+  symptom is his to decide (asked 21/12).
 - **The whole map by cell — where it knocks at all** (17/12 night.
   `tools/knockscan.py --cells`: every pair of 020 samples in a cell
   of engine speed by the spark map's load `A6`, the load from 003's
