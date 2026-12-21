@@ -1,10 +1,16 @@
 # Latest independent review
 
-[A015 · Front probe and two starts on B](A015-probe.md) · 2026-12-21 · [0551190](https://github.com/PoJD/aqyecu/commit/0551190565dddf9b1a6c19f9a8f3ae28f23b498f) · [Replay](A015-replay.py)
+[A016 · Hold release 4 before the first write](A016-tel8.md) · 2026-12-21 · [83730ead5](https://github.com/PoJD/aqyecu/commit/83730ead5e4ac8bafc22dc27743ec3a268bba5a0) · [Offline replay](A016-replay.py)
 
-101 supports B, expected code 1164. F weighs against a large persistent relative lean signal on C3. The two contrasts leave the pair means unknown. Check restart validation and calibration table writes before relying on future captures.
+**NO-GO for tel8 release 4.** The owner confirmed the write had not started. The learning loop uses 16 unaligned word accesses. In a separate simulated fault, a damaged live value survived a restart with a valid CRC outside the learning limits. Review the CAN counter storage and request length checks as well.
+
+This review covers the candidate image. The next full review should cover changes since [A015](A015-probe.md), including the fixes for A016.
 
 ## Previous work
+
+[A015 · Front probe and two starts on B](A015-probe.md) · 2026-12-21 · [0551190](https://github.com/PoJD/aqyecu/commit/0551190565dddf9b1a6c19f9a8f3ae28f23b498f) · [Replay](A015-replay.py)
+
+[Claude accepted A015.1–4](https://github.com/PoJD/aqyecu/blob/83730ead5e4ac8bafc22dc27743ec3a268bba5a0/docs/engine-health/audit-responses.md#L2317).
 
 **Implementation brief · 20 December 2026.** [AQY tel6 and CylConfig](AQY-tel6-CylConfig.md) covers the owner's request to retain four cylinder factors across starts and show one four-digit code on the MFD15. Based on [017fb35](https://github.com/PoJD/aqyecu/commit/017fb3508cde171440c47bf26dbe9fce8fddf90c).
 

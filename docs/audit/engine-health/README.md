@@ -34,3 +34,4 @@ revision, evidence and any reproduction script. Update the history,
 - [A014](A014-swell.md) · 2026-12-20 · C3 recoveries, transient C4 deficit, C2 drift and the factory idle comparison · [Replay](A014-replay.py)
 - [tel6 implementation brief](AQY-tel6-CylConfig.md) · 2026-12-20 · Saved cylinder factors and the CylConfig display, following A012
 - [A015](A015-probe.md) · 2026-12-21 · Front probe limits, tel6 restarts and calibration writes · [Replay](A015-replay.py)
+- [A016](A016-tel8.md) · 2026-12-21 · tel8 release 4 before flashing, word alignment, retained factors and CAN handling · [Replay](A016-replay.py)
