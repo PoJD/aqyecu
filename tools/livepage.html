@@ -75,6 +75,7 @@
 <header>
   <span class="mode" id="mode">–</span>
   <span id="band1"></span>
+  <span id="trim"></span>
   <span id="faults"></span>
   <span id="damage"></span>
   <span id="catch" class="dim"></span>
@@ -172,7 +173,7 @@ const T = {
         idle:"STÁNÍ", drive:"JÍZDA", off:"motor stojí", b1yes:"band1 naučen", b1no:"band1 nenaučen",
         b1alert:"Band 1 naučen – misfiry se od teď počítají", start:"na začátku stání",
         faults:"chyby", nofault:"chybová paměť prázdná", ago:"s od posledního rámce",
-        left:"zbývá", min:"min", auto:"auto", loading:"Načítám záznam…", goal:"Cíl: nasávaný vzduch", front:"přední sonda", rear:"zadní sonda", a_add:"032 volnoběh", a_mul:"032 zátěž", lam:"regulace", ihmin:"průměr za minutu", caught:"zachyceno", kdrive:"za celou jízdu: nejvíc retardu (klepnutí) po válcích", rel:"vydání", crcbad:"vadné CRC, nečteno", stage:"stav před", stlost:"STAV 0x6B2 ZTRACEN – čtyři bajty nejsou potvrzené, motor běží bez něj", reached:"dosaženo – můžeš zastavit na stání", now:"teď", clean:"rámce čisté", atstart:"u klíče", damaged:"POŠKOZENÉ RÁMCE",
+        left:"zbývá", min:"min", auto:"auto", loading:"Načítám záznam…", goal:"Cíl: nasávaný vzduch", front:"přední sonda", rear:"zadní sonda", a_add:"032 volnoběh", a_mul:"032 zátěž", lam:"regulace", ihmin:"průměr za minutu", caught:"zachyceno", kdrive:"za celou jízdu: nejvíc retardu (klepnutí) po válcích", rel:"vydání", crcbad:"vadné CRC, nečteno", stage:"stav před", trimon:"UČENÍ ZAPNUTO",trimnow:"učí se teď",trimwait:"čeká",trimwhy:{speed:"jízda",rpm:"otáčky nad 1 200",band1:"band1 nenaučen",lambda:"regulace lambdy stojí"},trimoff:"UČENÍ VYPNUTO",stlost:"STAV 0x6B2 ZTRACEN – čtyři bajty nejsou potvrzené, motor běží bez něj", reached:"dosaženo – můžeš zastavit na stání", now:"teď", clean:"rámce čisté", atstart:"u klíče", damaged:"POŠKOZENÉ RÁMCE",
         dalert:"Poškozené rámce v záznamu – zkontroluj zem USBtinu (GND na konektor B MFD), jinak notebook z nabíječky" },
   en: { rpm:"engine speed", speed:"road speed", coolant:"coolant", oil:"oil", intake:"intake air",
         stop:"stop", loadspark:"load / spark", rough:"roughness by cylinder (202), the minute's average", nowv:"now", shares:"each cylinder's share at idle (as on the MFD)", weakest:"weakest cylinder",
@@ -181,13 +182,27 @@ const T = {
         idle:"STOP", drive:"DRIVE", off:"engine stopped", b1yes:"band 1 learnt", b1no:"band 1 not learnt",
         b1alert:"Band 1 learnt – misfires counted from now", start:"at the stop's start",
         faults:"faults", nofault:"fault memory empty", ago:"s since the last frame",
-        left:"left", min:"min", auto:"auto", loading:"Reading the capture…", goal:"Goal: intake air", front:"front probe", rear:"rear probe", a_add:"032 idle", a_mul:"032 part load", lam:"controller", ihmin:"the minute's mean", caught:"caught", kdrive:"whole drive: largest retard (knocks) by cylinder", rel:"release", crcbad:"CRC wrong, not read", stage:"status age", stlost:"STATUS 0x6B2 LOST – the four are not borne out, the engine running without it for", reached:"reached – the stop can start", now:"now", clean:"frames clean", atstart:"at the key", damaged:"DAMAGED FRAMES",
+        left:"left", min:"min", auto:"auto", loading:"Reading the capture…", goal:"Goal: intake air", front:"front probe", rear:"rear probe", a_add:"032 idle", a_mul:"032 part load", lam:"controller", ihmin:"the minute's mean", caught:"caught", kdrive:"whole drive: largest retard (knocks) by cylinder", rel:"release", crcbad:"CRC wrong, not read", stage:"status age", trimon:"TRIM ON",trimnow:"learning now",trimwait:"waiting",trimwhy:{speed:"driving",rpm:"above 1,200 rpm",band1:"band 1 not learnt",lambda:"lambda loop open"},trimoff:"TRIM OFF",stlost:"STATUS 0x6B2 LOST – the four are not borne out, the engine running without it for", reached:"reached – the stop can start", now:"now", clean:"frames clean", atstart:"at the key", damaged:"DAMAGED FRAMES",
         dalert:"Damaged frames in the capture – check the USBtin's GND lead to the MFD's connector B, else the laptop off its charger" } }[LANG];
 document.querySelectorAll("[data-t]").forEach(e => e.textContent = T[e.dataset.t]);
 
 // a recipe's name kept to its start and its end, the middle elided, so
 // the status's line stays on one line in the banner
 const shortRecipe = r => { const p = r.split("-"); return p.length > 4 ? `${p.slice(0, 2).join("-")}…${p.slice(-2).join("-")}` : r; };
+// whether the ECU's trim is on (a -tel8 image using its own four), and
+// whether its own limits let it learn now: standing, to 1,200 rpm, band 1
+// learnt, the lambda loop running (the trim's conditions, ecu/README.md)
+const trimText = s => {
+  const t = s.four && s.four.trim;
+  if (t == null) return "";
+  if (!t) return `<span class="warn">${T.trimoff}</span>`;
+  const why = [];
+  if (s.speed == null || s.speed >= 1) why.push(T.trimwhy.speed);
+  if (s.rpm == null || s.rpm > 1200) why.push(T.trimwhy.rpm);
+  if (!s.band1) why.push(T.trimwhy.band1);
+  if (!s.lambda) why.push(T.trimwhy.lambda);
+  return `<span class="ok">${T.trimon}</span> – ${why.length ? `${T.trimwait}: ${why.join(", ")}` : T.trimnow}`;
+};
 const num = (x, d=0) => x == null ? "–" : x.toFixed(d).replace(".", LANG == "cs" ? "," : ".").replace("-", "−");
 const $ = id => document.getElementById(id);
 const html = (id, h) => { const e = $(id); if (e._h !== h) { e._h = h; e.innerHTML = h; } };
@@ -303,6 +318,7 @@ function render(s) {
   if (s.four) html("four", (s.four.lost ? `<span class="bad">${T.stlost} ${num(s.four.ran, 0)} s</span> · ` : "")
     + `${s.four.source} ${s.four.display ?? "?"} = ${s.four.bytes.map((b, i) => `${i + 1}:${b}`).join(" ")} ${s.four.recipe ? ` · <span title="${s.four.recipe}">${shortRecipe(s.four.recipe)}</span>` : ""} · ${T.rel} ${s.four.release}${s.four.crc_bad ? ` · ${T.crcbad} ${s.four.crc_bad}` : ""}`
     + ` · ${T.stage} ${num(s.four.age, 1)} s`);
+  html("trim", trimText(s));
   html("faults", s.faults_n == null ? "" : s.faults_n
     ? `<span class="bad">${T.faults}: ${s.records.map(r => r.code).join(", ") || s.faults_n}</span>`
     : `<span class="ok">${T.nofault}</span>`);

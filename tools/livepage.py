@@ -379,7 +379,12 @@ class State:
                     # four above are then the last said, not the ones in use
                     "age": round(max(0.0, now - self.status_at), 1),
                     "ran": round(self.status_ran, 1),
-                    "lost": self.status_ran > ecuframe.STATUS_LOST_S}
+                    "lost": self.status_ran > ecuframe.STATUS_LOST_S,
+                    # a trimming image (-tel8): the trim runs only while the
+                    # ECU uses its own four (IMAGE); a SET, SAVE, FIX or a
+                    # FALLBACK holds it off. None: an image that never trims
+                    "trim": (st["source"] == "IMAGE" and st["whole"])
+                            if ecuframe.trims(st) else None}
         records = [{"i": i + 1, "code": f"P{c:04X}", "words": faultwords.words(c) or "",
                     "line": line} for i, (c, line) in sorted(self.records.items())]
         return {
