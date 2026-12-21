@@ -60,8 +60,13 @@ every conversion*) and the
 spark taken off by the intake air from 5,000 rpm (`engine-health/open.md`
 S4, *The knock by the intake air*, *Release 3 read*). **C14's evening —
 the idle's bytes in four sets, one standing evening on release 3, no
-write** (was C14 here) — **taken into the plan by the owner, 21/12**:
-`plan.md` *Next*.
+write** (was C14 here) — **taken into the plan by the owner, 21/12, and
+postponed by him the same day** behind **the idle's four bytes trimmed
+by the ECU itself** (was C18 here: each cylinder's roughness levelled
+as the engine runs), **now `plan.md` *Next*** — designed at the desk
+21/12 (`ecu/README.md`, *The idle's bytes trimmed by the ECU*;
+`ecu/cylfuel.py trim` replays its rule), nothing built; C14 is
+`plan.md`'s *Later*.
 **`wot4` and `tel3`** (were C7 and C8 here, with C9 and C10) **were
 written in one image 19/12 evening** and read on `92`–`94`
 (`engine-health/idle-log.md`): the knock held in 5th as predicted, the
@@ -425,7 +430,7 @@ keep what it hears as the capture, on the owner's word for the list.
 
 **What it gives**: each contrast's ripple against the same stop's own
 base, minutes apart — C14's three sets and F (`engine-health/plan.md`,
-*Next*, taken into the plan 21/12) in one stop of half an
+*Later*: taken into the plan 21/12 and postponed the same day) in one stop of half an
 hour, the gain and the angle of each to a millivolt or two; C11's order
 and restart taken out of the question; C12's F stops without an
 evening each; and, at the price of one more set, how straight the
@@ -441,47 +446,37 @@ mixture by 5 % at most, as a SET does from the start today. **Not
 designed, not read in the code**: where the running engine reads the
 four, and whether one pass can swap them between two injections, is
 the first desk step. **Only if C14's evening (`engine-health/plan.md`,
-*Next*) leaves the calibration
-where it is** — the evening costs no write.
+*Later* since 21/12) leaves the calibration
+where it is** — the evening costs no write. **Its writing of the four
+with the engine running is the trim's own** (C18, `engine-health/plan.md`
+*Next* since 21/12; `ecu/README.md`, *The idle's bytes trimmed by the
+ECU*): built beside it or not is the owner's, and with it C14's sets
+would fit one stop.
 
 ### C17. A spark of each cylinder's own at the idle — 3 fired earlier alone
 
-*New 21/12, the owner's question: once C14's evening says whether 3's
-mixture differs or its burn, what else in software could mask or
-remove either.* **For the burn** (the variant believed more): a charge
-diluted by a seat that does not close, or by deposits, burns slowly,
-and a slow burn wants its spark earlier (*general*); the idle's spark
-went 8 steps earlier on all four (`adv8`) and the idle answered it.
-The ECU already computes each cylinder's own spark — the knock
-control's retard is a cylinder's (`ecu/README.md`, *Knock control*) —
-so a few steps more for 3 alone is code of the kind `cylfuel.py`'s 27
-bytes are: four bytes at the idle, one a cylinder, and with `…-tel6`'s
-request path **chosen over CAN before the start**, so a set is one
-stop against B and no write. *Not read*: the idle's spark is fired at
-a time, not at an angle (*The idle's spark is fired by time*), and
-where a cylinder's own offset enters that is the first desk step.
-**What it could give**: 3 level on B's fuel with fewer steps of
-enrichment, or the rest of its weak strokes gone. It hides; a seat
-that leaks goes on leaking.
-
-### C18. The idle's bytes trimmed by the ECU itself — each cylinder's roughness levelled as it runs
-
-*New 21/12, the same question.* The four bytes are fixed for a start,
-and what they answer moves: 2 sinks through a warm stop, 3's swell
-came 12–24 minutes in. The ECU has each cylinder's roughness at every
-evaluation (202's cells, on 0x6B0). **A slow trim** — warm, standing,
-closed loop only: every so many evaluations one step from the
-smoothest cylinder to the roughest, inside 124–140 and the sum kept,
-the four in force on 0x6B2 as now — is what later engine controls do
-as cylinder balancing (*general*). **For a mixture that differs** it
-is the whole remedy, and follows it as it drifts; **for a burn** it is
-the fuel's mask made to follow the fault. **Its cost**: the largest
-code yet in the factor's path; a trim that chases noise, or feeds a
-cylinder that does not answer fuel (2's fall did not answer two steps,
-`99`); and **the symptom hidden further** — a fault that grows would
-show only as bytes drifting to their limit, so the bytes would have to
-be watched as 3's level is now. The design is the auditor's to see
-first. Not before C14 says how straight the bytes' answer is.
+*New 21/12, the owner's question: what else in software could mask or
+remove 3's fault, the mixture's or the burn's.* **Behind C18** (*the
+owner*, 21/12: the spark was seen to do nothing for 3; C18, now
+`engine-health/plan.md` *Next*, is the better chance). **Its ground as
+first written here — "a slow burn wants its spark earlier" — was
+measured against on 13–14/12 and should not have been given**: the
+spark series (`70`–`73`, the factory's fuel, the idle's spark from
+−4.4° to +9.8°) left 3's floor at −7.1, −8.5 and −7.0 %, **−0.13 ± 0.09
+points a degree where a slow burn gives +0.4**, and its weak strokes,
+its swells and 014 flat (`engine-health/open.md` S1, *The spark series
+read*; `engine-health/refuted.md` C37). **What is left of it**
+(*reasoned*): 3 answered the spark as the other three did — the
+engine's work for its charge rose 1.7 % a degree on all four — so a
+spark of 3's own would lift **3's mean** by about that, and three to
+five degrees would stand in for some of B's fuel; **its weak strokes
+and the misfires counted on it, which the fuel took down sevenfold
+(`100` against `101`) and the spark left where they were, would come
+back with the fuel taken off.** A lever on the level alone, traded
+against the one that also takes the weak strokes. *Not read*: the
+idle's spark is fired at a time, not at an angle (`ecu/README.md`, *The
+idle's spark is fired by time*), and where a cylinder's own offset
+would enter that. It hides; a seat that leaks goes on leaking.
 
 ### C19. The coil's charge at the idle
 
@@ -622,6 +617,42 @@ in the TRI file.
 Written as worth doing only if those questions were still open after the
 timing belt; the belt is done (8/12), S19 is watched, H7 stands low in the
 ranking.
+
+### E10. A gesture that switches the ECU's trim off
+
+*The owner's, 21/12, with the trim's design* (`plan.md` *Next*;
+`ecu/README.md`, *The idle's bytes trimmed by the ECU*, *The switch over
+CAN*). **For canfuel, once an image that trims is in the ECU.** A pedal
+gesture, as the fault memory's clearing has from version 4.0, the
+ignition on and the engine stopped — the ECU judges a request only
+before the start — on which the converter sends one request on 0x6B8
+that takes the learning out, and another (or the same again) that puts
+it back, a RESTORE. **What the first one is is open with the image's
+design**: a SAVE of the four in force, which the converter reads off
+0x6B2 and which needs nothing new in the ECU (the learning stops where
+it stands), or a request of its own with no bytes, on which the ECU
+saves the image's four (back to set B; *advised*). Either way the
+request carries the release, the number after the last one processed
+and the CRC-8, all of which 0x6B2 gives; **it would be the second frame
+the converter may send**, on his gesture alone, as the first. **Not
+before the trim has run on the car**: until then a SAVE from the laptop
+(`tools/ecufuel.py`) is the switch.
+
+### E11. The idle's four bytes live on the display
+
+*The owner's, 21/12* ("in the end the four corrections, as they
+move"). CylConfig (version 5.0) is one number with a digit for an even
+byte from 128 to 140; **a trim steps by one byte and takes from the
+smoothest cylinder, so on an image that trims the number reads "not
+known" most of the time** (the replay's sets: 129 / 136 / 132 / 131
+and the like; odd bytes, and bytes under 128, have no digit). What
+would show them: the four as steps from the image's own — −4 to +4, a
+row a cylinder or two digits each — and whether the trim runs (0x6B2's
+source: the ECU's own, or a request's). The frame needs nothing: 0x6B2
+carries the four in force after every step. **Costs** program memory
+(E7) and rows of the TRI; the image's own four are not in the frame
+once the trim has moved them — a constant by the release, or the bytes
+shown as they are. Its shape is his, after the trim's first evening.
 
 ---
 

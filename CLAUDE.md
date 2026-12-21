@@ -112,7 +112,17 @@ ecu/              the engine ECU (M5.9.2): Stage Z's image tools; no image
                   maintainer*, 21/12: the knock held to the rule in
                   warm air): `air` shows the map, `recipe … --air
                   RPM:C=VALUE` moves its cells; `ecu/README.md`, *The
-                  spark by the intake air*
+                  spark by the intake air*. **`cylfuel.py trim
+                  CAPTURE...` replays the idle's four bytes trimmed
+                  by the ECU itself** (*the maintainer*, 21/12:
+                  `docs/proposals.md`'s C18 taken up, its design
+                  first — always learning, the learnt four kept, the
+                  requests kept and switching it off, 0x6B2 as
+                  today): a step from the smoothest cylinder to the
+                  roughest by the ECU's own roughness, on the fuel
+                  fit's line (`--signal`, `--centre`, `--carry`); no
+                  image does it yet; `ecu/README.md`, *The idle's
+                  bytes trimmed by the ECU*
 tools/            Python, standard library unless noted below
 test/fixtures/    recordings from the car; README.md documents every one
 docs/engine-health/  the car's own engine

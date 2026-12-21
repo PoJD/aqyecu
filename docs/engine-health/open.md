@@ -308,9 +308,29 @@ The dip after a weak stroke at 10 ms waits for a stop with a hundred
 of them (45 on each). **No cylinder named, no hypothesis moved; the
 ranking unchanged.** What would sharpen the reading is a contrast
 moved against one base: **C14's evening, taken into the plan by the
-owner the same day** (`plan.md` *Next*: four sets of the idle's bytes
-over CAN between two stops on B, one of them pair against pair alone);
+owner the same day and postponed by him the same day** (`plan.md`
+*Later*: four sets of the idle's bytes over CAN between two stops on
+B, one of them pair against pair alone);
 `../proposals.md` C16 and F8 stay proposals.
+
+**Read again at the desk, 21/12 — the ECU's roughness as each
+cylinder's level, and a trim replayed** (*the owner*: the idle's four
+bytes trimmed by the ECU itself, `../proposals.md`'s C18, taken into
+the plan before C17 and before C14's evening — the spark series left 3
+where it was, `refuted.md` C37, and the fuel moves it; `python
+ecu/cylfuel.py trim`; S1, *The ECU's roughness is each cylinder's
+level*; `ecu/README.md`, *The idle's bytes trimmed by the ECU*).
+**The ECU's own roughness, averaged, is the level by the mark with the
+sign turned**: level = −9.9 × the mean roughness, an offset of 0.6 to
+1.8 points a cylinder, a piece of five minutes ±1.0 point off the line
+(26 pieces of the six warm stops of `97`–`101` and `103`). **The rule
+replayed** — every 256 evaluations a step of fuel from the smoothest
+cylinder to the roughest, within 4 steps of B, the four's sum kept —
+**on the fuel fit's line, not the engine**: the four's spread 8.5
+points with B held, 4.0 trimmed; **the weak strokes 2.8 and 2.6 a
+thousand: not moved**. What B bought is not bought again; the trim
+levels a long stop's last points and follows 2's fall. **No image
+does it; nothing was changed on the car; no hypothesis moved.**
 
 **Before that — `…-tel6` release 1 written; no 0x6B2 before the start;
 the USBtin's ground wired** (20/12 night, from 21:37; `idle-log.md`):
@@ -750,7 +770,15 @@ the converter, H18 the stem seals, H22 the ECU's supply below the
 injectors', H23 the ECU's throttle model against the new throttle body.
 
 **Next** (`plan.md` Part 1; *the owner*: only confirmed steps, 12/12):
-**C14's evening** (*the owner*, 21/12) — release 3 and B as they are,
+**C18, the idle's four bytes trimmed by the ECU itself — the design
+first, nothing at the car** (*the owner*, 21/12): designed at the desk
+the same day (`ecu/README.md`, *The idle's bytes trimmed by the ECU*)
+— the ECU learns all the time and keeps what it learnt, the requests
+over CAN stay and switch the learning off, 0x6B2 as today (*his*);
+then, on his word, the image (`…-tel8`), and an evening at the idle
+alone: a stop held on B by a SET, a stop of 25 minutes trimmed.
+**C14's evening is postponed behind it** (*the owner*, 21/12; `plan.md`
+*Later*): release 3 and B as they are,
 no write: 6–7 minutes of cold standing idle on B (`102`'s reading
 again), a drive to oil 90 °C, then six standing stops one after
 another, B, **2 less 3 alone** (128 / 134 / 134 / 132), **1 less 4
@@ -1754,7 +1782,7 @@ B, two steps
       steps on 1 less 4 and 2 on 2 less 3 that the warm stops add.
       **Not read further**: the gain is the warm stops', the cold
       probe's turn is smaller (145 mV for 183), and it is one stop. A second cold stop on B opens C14's evening (`plan.md`
-      *Next*, *the owner*, 21/12).
+      *Later*, postponed by *the owner*, 21/12).
     - **The lambda loop switches on the ripple** (*measured*,
       `ecuframe.py --lambda`): the controller jumps down 11 ms after
       the first conversion that reads rich — the pass after it — and
@@ -1774,7 +1802,7 @@ B, two steps
       on the same bytes stand 7 to 19 mV apart, with the time the
       probe spends in its turn. More samples sharpen a minute, not the
       calibration; what would is one contrast moved against the same
-      base (`plan.md` *Next*, C14's evening; `../proposals.md` C16).
+      base (`plan.md` *Later*, C14's evening; `../proposals.md` C16).
 
   **What it does not say.** Only inside the pairs: a part common to 2
   and 3, or to 1 and 4, is not in the first harmonic. The four
@@ -1786,6 +1814,34 @@ B, two steps
   four stops and three before it. **In the hypotheses**: *The idle's
   candidates, ranked*, *Re-read 21/12, the probe by cylinder*; for
   032's idle cell, `lambda-adaptation.md`, M4.
+- **The ECU's roughness is each cylinder's level** (21/12, for *the
+  owner's* step: the idle's four bytes trimmed by the ECU itself,
+  `plan.md` *Next*; `python ecu/cylfuel.py trim --signal` on `97`–`101`
+  and `103`, 26 pieces of five minutes of six warm standing stops on
+  four sets of bytes). *Measured*: the ECU's signed roughness of each
+  cylinder (`CBF0`–`CBF6`, an evaluation a cylinder each 720°, on
+  0x6B0), averaged over a piece, against that cylinder's level by the
+  camshaft's mark (`cylscan.py`, from 0x280's engine speed) —
+  **level = −9.9 × the mean roughness + the cylinder's own offset**,
+  1 +0.6, 3 −1.0, 4 +1.8, 2 −1.3 points, **a piece ±1.0 point off its
+  line**; without the offsets r = −0.89 and ±1.6. The four's roughness
+  sums to nought in every piece, as the levels do. **Two measures of
+  the same thing, from the same crank wheel by two routes** — the
+  ECU's from its own tooth times, the mark's from the engine speed it
+  sends — so their agreeing says the levels of this document are what
+  the ECU's misfire code sees, not that either is the cylinder's work
+  (*reasoned*). **What it is for**: a rule in the ECU can level the
+  four on its own figure. **Replayed** (`cylfuel.py trim --centre 1=128
+  3=138 4=134 2=128`; the fuel fit's line of `cylfuel.py model` taken
+  as the engine, each stop read as if on B): every 256 evaluations a
+  step from the smoothest to the roughest, within 4 steps of B — **the
+  four's spread, highest less lowest, 8.5 points held on B and 4.0
+  trimmed; the weak strokes a thousand 2.8 and 2.6**. The levels
+  answer a step between cylinders; the weak strokes follow each
+  cylinder's own fuel, which a trim round B barely changes. **A
+  replay, not a reading**: 2's fall through `99`'s stop did not answer
+  two steps of fuel on the car, and the line says it does. *In the
+  hypotheses*: nothing — it measures no cause.
 - **The four against their fuel** (17/12, for *the owner's* question how
   to level the cylinders; every stop a cut names, `78` turned by 360°;
   `captures.csv`'s levels over the longest warm stop). After the loop a
@@ -6631,7 +6687,7 @@ and A3 (the injectors' current at the fuse, `../proposals.md`) no
 longer the floor's next reading. The order below is the new one. One evening's stops and a calibration that
 rests on F against the fed sets: a second evening (`../proposals.md`,
 C11) and the stops that move one contrast each (C14's evening,
-`plan.md` *Next* since 21/12) would hold or break it.
+`plan.md` *Later*, postponed 21/12) would hold or break it.
 
 | rank | hypothesis | what it explains, cylinder by cylinder | against | the next reading |
 |---|---|---|---|---|
@@ -6711,10 +6767,12 @@ confirmed steps (*the owner*); **the ECU's own figures on the bus are
 in the ECU since 19/12** (`…-wot3-tel2`, `90`, `91`), **with the
 second frame and the clearing over CAN since that evening**
 (`…-wot4-tel3`, `92`–`94`, the row at 5,000 rpm back at the
-original's cells); **next, the write of `…-wot4-air-tel7` and its
-drive** (*the owner*, 21/12; *Next*); then 020 with the pulls once
-more on the first captured drive at about 20 °C; `calm1`,
-no date; **Step 3, repair A — the cleaner soaked in 3's and 4's chambers
+original's cells), **the front probe at every conversion since
+21/12** (`…-wot4-air-tel7`, `102`, `103`); **next, the idle's four
+bytes trimmed by the ECU itself, its design first** (*the owner*,
+21/12; *Next*); then 020 with the pulls once
+more on the first captured drive at about 20 °C; `calm1` and C14's
+evening, no date; **Step 3, repair A — the cleaner soaked in 3's and 4's chambers
 and inlet ports, the upper intake off — with a BG EPR oil flush, in the
 spring** (*the owner*, 10/12 evening), read by a captured drive by the
 protocol (Step 1 done 8/12 and read on `63`; Step 2 on `66`; Step 4

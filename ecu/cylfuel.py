@@ -72,6 +72,20 @@ that had to be worked out is kept here once:
         (`original` for the factory's fuel; --label names an image that
         has no recipe, for the table)
 
+    python cylfuel.py trim CAPTURE... [--signal] [--evaluations N]
+            [--dead D] [--reach R] [--centre 1=V 3=V 4=V 2=V [--carry]]
+            [--bytes 1=V 3=V 4=V 2=V]
+        a slow trim of the idle's four by the ECU's own roughness (0x6B0),
+        replayed over the captures' warm stops on the fit's line: every N
+        evaluations of each cylinder one step from the smoothest to the
+        roughest; each piece of five minutes as driven and trimmed, the
+        bytes it stood on. --centre: every stop as if on these four, held
+        and trimmed within the reach of them; --carry: each stop begins
+        where the one before ended. --signal: the ECU's roughness beside
+        the level by the camshaft's mark, and the line between them. A
+        design read ahead (README, *The idle's bytes trimmed by the ECU*):
+        no image does it
+
 **What it does not decide.** Which bytes: `suggest` and `predict` read
 the stops there are, a few points of level wide between two drives on
 one image, and the owner names the image. A recipe stored here is a
@@ -752,6 +766,309 @@ def candidates(model, stops, base, steps=2, level=2.0):
     return sorted(out, key=lambda t: (t[0], t[1]))
 
 
+# --- a trim by the ECU's own roughness, replayed ------------------------------
+
+#: The rule as designed (README, *The idle's bytes trimmed by the ECU*;
+#: docs/proposals.md's C18 until 21/12/2026). A window is this many
+#: evaluations of each cylinder -- 39 s at 780 rpm;
+TRIM_EVALUATIONS = 256
+#: the roughest and the smoothest cylinder stand this far apart, in the
+#: units of the ECU's roughness, before a step is made: a step moves the
+#: two 0.34 to 0.43 towards each other (the fit's slopes), so one made at
+#: the band's edge leaves them inside it, and one made on noise alone is
+#: taken back by a later window;
+TRIM_DEAD = 0.3
+#: and no byte leaves the start's own by more than this many steps.
+TRIM_REACH = 4
+#: One evaluation counts for no more than this either way: a freak value
+#: (+128 at a start) is not a window's mean. The misfires the ECU counts
+#: at the idle read 4 to 7 (`100`) and pass whole.
+TRIM_CLIP = 8.0
+#: A point of a cylinder's level by the mark is 1 / `ROUGH_POINTS` units
+#: of the ECU's mean roughness, less (`trim --signal` fits it: 26 pieces
+#: of five minutes of the six warm stops of `97`-`101` and `103`, a piece
+#: +-1.0 point off the line with an offset of each cylinder's own).
+ROUGH_POINTS = 9.9
+TRIM_PIECE_MIN = 5
+
+
+def trim_step(means, steps, base, dead=TRIM_DEAD, reach=TRIM_REACH):
+    """The rule at a window's end: (the cylinder that gains a step, the
+    one that gives it), or None. `means`: each cylinder's mean roughness
+    over the window, the ECU's sign (the higher the weaker); `steps`: how
+    far each byte stands from `base` now. **The roughest gains a step
+    from the smoothest** when the two stand `dead` apart and neither
+    would leave `reach` steps of its base nor `LOWEST`-`HIGHEST` -- one
+    step a window at most, and **the four's sum never moves**, so the
+    lambda loop and 032 see the fuel they saw."""
+    hi = max(CYL, key=lambda c: means[c])
+    lo = min(CYL, key=lambda c: means[c])
+    if means[hi] - means[lo] < dead:
+        return None
+    if steps[hi] >= reach or steps[lo] <= -reach:
+        return None
+    if base[hi] + steps[hi] >= HIGHEST or base[lo] + steps[lo] <= LOWEST:
+        return None
+    return hi, lo
+
+
+def trim_replay(evals, base, slope, n=TRIM_EVALUATIONS, dead=TRIM_DEAD,
+                reach=TRIM_REACH, clip=TRIM_CLIP, start=None, centre=None):
+    """The rule replayed over a stop as it was driven. `evals`: [(t,
+    cylinder, roughness)] in time's order, as the ECU made them on the
+    bytes `base`. **The plant is the fit's line, not the engine**: a
+    step of a byte moves that cylinder's level by `slope` points a per
+    cent of its fuel over the four's mean, and its roughness by that
+    over `ROUGH_POINTS`, at once. A window ends when every cylinder has
+    `n` evaluations in it (on a capture the adapter loses a few); an
+    evaluation counts for `clip` at most, either way, as it was driven.
+    `centre`: the four the reach is counted from (an image's own; the
+    default `base`); `start`: the four the stop begins on (what was
+    learnt before it; the default `centre`).
+
+    -> [(t, {cylinder: steps from base})]: the start's at the first
+    evaluation, then one entry a step made."""
+    centre = centre or base
+    start = start or centre
+    steps = {c: start[c] - base[c] for c in CYL}
+    track = [(evals[0][0] if evals else 0.0, dict(steps))]
+    acc = {c: 0.0 for c in CYL}
+    cnt = {c: 0 for c in CYL}
+    for t, c, v in evals:
+        mean = sum(steps.values()) / 4.0
+        acc[c] += (max(-clip, min(clip, v))
+                   - slope[c] * STEP_PCT * (steps[c] - mean) / ROUGH_POINTS)
+        cnt[c] += 1
+        if min(cnt.values()) < n:
+            continue
+        move = trim_step({x: acc[x] / cnt[x] for x in CYL},
+                         {x: base[x] + steps[x] - centre[x] for x in CYL},
+                         centre, dead, reach)
+        if move:
+            steps[move[0]] += 1
+            steps[move[1]] -= 1
+            track.append((t, dict(steps)))
+        acc = {x: 0.0 for x in CYL}
+        cnt = {x: 0 for x in CYL}
+    return track
+
+
+def trim_mean(track, a, b):
+    """{cylinder: its steps' mean over the seconds a to b} of a replay."""
+    out = {c: 0.0 for c in CYL}
+    ends = [t for t, _ in track[1:]] + [b]
+    for (ta, steps), tb in zip(track, ends):
+        lo, hi = max(ta, a), min(tb, b)
+        if hi > lo:
+            for c in CYL:
+                out[c] += steps[c] * (hi - lo)
+    return {c: out[c] / (b - a) for c in CYL}
+
+
+def trim_moved(level, weak, steps, model):
+    """A piece's levels and weak strokes as the fit's line has them with
+    each byte `steps` (a mean, not whole) from where it was driven:
+    ({cylinder: level %}, {cylinder: weak strokes})."""
+    mean = sum(steps.values()) / 4.0
+    fuel = {c: STEP_PCT * (steps[c] - mean) for c in CYL}
+    new = {c: level[c] + model["slope"][c] * fuel[c] for c in CYL}
+    off = sum(new.values()) / 4.0
+    return ({c: new[c] - off for c in CYL},
+            {c: weak[c] * math.exp(-model["fall"][c] * fuel[c]) for c in CYL})
+
+
+def trim_signal(points):
+    """The ECU's roughness as a level: `points` [(cylinder, its mean
+    roughness less the four's, its level by the mark)] -> (points of
+    level a unit of roughness -- one slope, within the cylinders --,
+    {cylinder: its own offset}, what a point stands off its line)."""
+    num = den = 0.0
+    at = {}
+    for c in CYL:
+        mine = [(x, y) for cc, x, y in points if cc == c]
+        if len(mine) < 2:
+            raise ValueError(f"cylinder {c}: {len(mine)} pieces, too few")
+        mx = sum(x for x, _ in mine) / len(mine)
+        my = sum(y for _, y in mine) / len(mine)
+        at[c] = (mx, my)
+        num += sum((x - mx) * (y - my) for x, y in mine)
+        den += sum((x - mx) ** 2 for x, _ in mine)
+    if not den:
+        raise ValueError("the roughness does not move: no line")
+    k = num / den
+    own = {c: at[c][1] - k * at[c][0] for c in CYL}
+    left = [y - k * x - own[c] for c, x, y in points]
+    return k, own, math.sqrt(sum(v * v for v in left) / len(left))
+
+
+def trim_bytes(path, chosen, table, given=None):
+    """The four bytes a capture's idle ran on: `given`; else what its own
+    0x6B2 settles (`chosen`, `ecuframe.selection`); else the fit's table's
+    rows of that capture. Refused when none of them says."""
+    if given:
+        return dict(given), "as given"
+    if chosen is not None and chosen.get("settled") and chosen.get("used"):
+        return dict(zip(CYL, chosen["used"])), "as its 0x6B2 says"
+    cap = _cap_of(path)
+    mine = {tuple(r[f"f{c}"] for c in CYL) for r in table if r["cap"] == cap}
+    if len(mine) == 1:
+        return dict(zip(CYL, mine.pop())), "the fit's table"
+    raise ValueError(f"{path}: the idle's four bytes are not known -- no "
+                     "settled selection on its 0x6B2 and no stop of it in "
+                     f"{os.path.basename(MODEL_CSV)}: --bytes 1=V 3=V 4=V 2=V")
+
+
+def trim_stops(path, given=None, table=None):
+    """A capture's warm standing stops of `TRIM_PIECE_MIN` minutes and
+    more that the mark names and the ECU's frame covers: [dict] with t0,
+    t1, base (the bytes, `trim_bytes`), whose (where they are from),
+    evals ([(t, cylinder, roughness)], `ecuframe.evaluations`) and
+    pieces -- [(a, b, level by the mark, weak strokes, strokes, mean
+    roughness)] by cylinder, each `TRIM_PIECE_MIN` minutes held whole."""
+    tools = os.path.join(HERE, "..", "tools")
+    if tools not in sys.path:
+        sys.path.insert(0, tools)
+    import canlog
+    import cylscan
+    import ecuframe
+    frames = canlog.parse_file(path)
+    rows, _ = ecuframe.read(path, frames)
+    if not rows:
+        raise ValueError(f"{path}: no 0x6B0, the ECU's own roughness is not "
+                         "in this capture")
+    base, whose_ = trim_bytes(path, ecuframe.selection(path, frames),
+                              load_stops() if table is None else table, given)
+    ev, _ = ecuframe.evaluations(rows)
+    data = cylscan.read(path, frames)
+    out = []
+    for run in cylscan.idle_runs(data):
+        t0, t1 = run.T[1], run.T[-1]
+        oil = cylscan._at(data["oil"], t0)
+        if (t1 - t0 < 60.0 * TRIM_PIECE_MIN or oil is None
+                or oil < cylscan.WARM_OIL_C or not run.named):
+            continue
+        evals = sorted((t, c, v) for c in CYL for t, v in ev[c] if t0 <= t <= t1)
+        pieces = []
+        a = 0
+        while t0 + 60.0 * (a + TRIM_PIECE_MIN) <= t1:
+            ta, tb = t0 + 60.0 * a, t0 + 60.0 * (a + TRIM_PIECE_MIN)
+            i0, i1 = run.span(ta, tb)
+            level = cylscan.deviation(run, i0, i1)
+            weak, strokes = cylscan.weak(run, i0, i1)
+            seen = {c: [v for t, cc, v in evals if cc == c and ta <= t < tb]
+                    for c in CYL}
+            if level and all(seen.values()):
+                pieces.append((a, a + TRIM_PIECE_MIN, level, weak, strokes,
+                               {c: sum(seen[c]) / len(seen[c]) for c in CYL}))
+            a += TRIM_PIECE_MIN
+        out.append({"t0": t0, "t1": t1, "base": base, "whose": whose_,
+                    "evals": evals, "pieces": pieces})
+    return out
+
+
+def report_trim(paths, given=None, n=TRIM_EVALUATIONS, dead=TRIM_DEAD,
+                reach=TRIM_REACH, signal=False, centre=None, carry=False,
+                out=sys.stdout):
+    """Prints the replay stop by stop and its sum; with `signal` the
+    ECU's roughness beside the mark's level piece by piece and the line
+    between them in place of the replay. `centre`: every stop read as if
+    on these four -- held ("fixed") and trimmed within the reach of them
+    -- whatever it was driven on; `carry`: each stop begins on the four
+    the stop before ended on (what a trim that keeps its bytes would
+    do), the stops in the order given."""
+    table = load_stops()
+    model = fit(table)
+    four = lambda v, fmt: " ".join(format(v[c], fmt) for c in CYL)  # noqa: E731
+    spread = lambda v: max(v.values()) - min(v.values())           # noqa: E731
+    points, sums, learnt = [], [0.0] * 6, None
+    count = 0
+    for path in paths:
+        name = _cap_of(path)
+        stops = trim_stops(path, given, table)
+        if not stops:
+            print(f"{name}: no warm standing stop of {TRIM_PIECE_MIN} minutes "
+                  "that the mark names", file=out)
+        for s in stops:
+            base = s["base"]
+            head = (f"{name}: the stop at {s['t0']:.0f} s, "
+                    f"{(s['t1'] - s['t0']) / 60.0:.1f} min, on "
+                    + " / ".join(str(base[c]) for c in CYL)
+                    + f" ({s['whose']})")
+            for a, b, level, weak, strokes, rough in s["pieces"]:
+                mean = sum(rough.values()) / 4.0
+                points += [(c, rough[c] - mean, level[c]) for c in CYL]
+            if signal:
+                print(head, file=out)
+                for a, b, level, weak, strokes, rough in s["pieces"]:
+                    print(f"    {a:2d}-{b:<2d} min  level {four(level, '+5.1f')}"
+                          f"  | the ECU's roughness {four(rough, '+5.2f')}",
+                          file=out)
+                continue
+            mid = centre or base
+            first = learnt if carry and learnt else mid
+            track = trim_replay(s["evals"], base, model["slope"], n, dead,
+                                reach, start=first, centre=mid)
+            learnt = {c: base[c] + track[-1][1][c] for c in CYL}
+            held = {c: mid[c] - base[c] for c in CYL}
+            print(head + f" -- from {' / '.join(str(first[c]) for c in CYL)}"
+                  f" {len(track) - 1} steps, ends at "
+                  + " / ".join(str(learnt[c]) for c in CYL), file=out)
+            for a, b, level, weak, strokes, rough in s["pieces"]:
+                at = trim_mean(track, s["t0"] + 60.0 * a, s["t0"] + 60.0 * b)
+                fixed, w_fixed = trim_moved(level, weak, held, model)
+                new, fewer = trim_moved(level, weak, at, model)
+                strokes_ = sum(strokes.values())
+                w0, w1, w2 = (1000.0 * sum(w.values()) / strokes_
+                              for w in (weak, w_fixed, fewer))
+                line = (f"    {a:2d}-{b:<2d} min  as driven "
+                        f"{four(level, '+5.1f')}  spread {spread(level):4.1f}"
+                        f"  weak {w0:4.1f}")
+                if centre:
+                    line += (f"  | held {four(fixed, '+5.1f')}  spread "
+                             f"{spread(fixed):4.1f}  weak {w1:4.1f}")
+                print(line + f"  | trimmed {four(new, '+5.1f')}  spread "
+                      f"{spread(new):4.1f}  weak {w2:4.1f}  | bytes "
+                      + " ".join(f"{base[c] + at[c]:5.1f}" for c in CYL),
+                      file=out)
+                for i, v in enumerate((spread(level), spread(fixed), spread(new),
+                                       w0, w1, w2)):
+                    sums[i] += v
+                count += 1
+    if signal:
+        k, own, sd = trim_signal(points)
+        print(f"the ECU's roughness as a level, {len(points) // 4} pieces of "
+              f"{TRIM_PIECE_MIN} minutes: level by the mark = {k:+.2f} x (the "
+              "cylinder's mean roughness less the four's) "
+              + ", ".join(f"{c} {own[c]:+.2f}" for c in CYL)
+              + f"; a piece +-{sd:.2f} points off its line", file=out)
+        return 0
+    if count:
+        m = count
+        print(f"{m} pieces of {TRIM_PIECE_MIN} minutes: the four's spread "
+              f"(the highest level less the lowest) {sums[0] / m:.1f} points "
+              "as driven, "
+              + (f"{sums[1] / m:.1f} held on "
+                 f"{' / '.join(str(centre[c]) for c in CYL)}, " if centre else "")
+              + f"{sums[2] / m:.1f} trimmed; weak strokes a thousand "
+              f"{sums[3] / m:.1f}, "
+              + (f"{sums[4] / m:.1f}, " if centre else "")
+              + f"{sums[5] / m:.1f}", file=out)
+    print(f"  the rule: every {n} evaluations of each cylinder one step from "
+          f"the smoothest to the roughest when they stand {dead:g} apart, "
+          f"within {reach} steps of "
+          + ("the centre's bytes" if centre else "the stop's own bytes")
+          + f" and {LOWEST}-{HIGHEST}, an evaluation counting {TRIM_CLIP:g} "
+          "at most; "
+          + ("each stop begins on what the one before ended on; " if carry else
+             "each stop begins on the centre's; " if centre else "")
+          + "levels and bytes in the firing order, 1 3 4 2", file=out)
+    print("  a replay on the fit's line (`model`), not the engine: a step "
+          "is taken to move its cylinder as the stops so far say, at once; "
+          f"the roughness read as {ROUGH_POINTS:g} points of level a unit "
+          "(`trim --signal`)", file=out)
+    return 0
+
+
 # --- making a recipe --------------------------------------------------------------
 
 def parse_idle(specs, base):
@@ -1365,6 +1682,32 @@ def main(argv=None):
                         "the recipe's (an image of `m59img.py build` on "
                         "the factory's fuel)")
     s.add_argument("--write", action="store_true")
+    s = sub.add_parser("trim", help="a slow trim of the idle's four by the "
+                                    "ECU's own roughness, replayed over "
+                                    "captures (the design of README, *The "
+                                    "idle's bytes trimmed by the ECU*)")
+    s.add_argument("captures", nargs="+", metavar="CAPTURE")
+    s.add_argument("--bytes", nargs=4, metavar="C=V", dest="given",
+                   help="the four bytes the captures' idle ran on, where "
+                        "neither 0x6B2 nor the fit's table says")
+    s.add_argument("--evaluations", type=int, default=TRIM_EVALUATIONS,
+                   metavar="N", help="of each cylinder, a window "
+                                     f"(default {TRIM_EVALUATIONS})")
+    s.add_argument("--dead", type=float, default=TRIM_DEAD,
+                   help="the roughest less the smoothest before a step, in "
+                        f"the roughness's units (default {TRIM_DEAD})")
+    s.add_argument("--reach", type=int, default=TRIM_REACH,
+                   help="steps a byte may leave the stop's own (default "
+                        f"{TRIM_REACH})")
+    s.add_argument("--signal", action="store_true",
+                   help="the ECU's roughness beside the mark's level piece "
+                        "by piece, and the line between them; no replay")
+    s.add_argument("--centre", nargs=4, metavar="C=V",
+                   help="every stop read as if on these four (an image's "
+                        "own): held, and trimmed within the reach of them")
+    s.add_argument("--carry", action="store_true",
+                   help="each stop begins on the four the stop before ended "
+                        "on, in the order given: a trim that keeps its bytes")
     a = ap.parse_args(argv)
     try:
         return run(a)
@@ -1429,6 +1772,30 @@ def run(a, out=None):
         else:
             print("  not written: --write keeps them", file=out)
         return 0
+    if a.cmd == "trim":
+        if a.evaluations < 1 or a.dead <= 0 or a.reach < 1:
+            raise ValueError("--evaluations, --dead and --reach are positive")
+        given = None
+        if a.given:
+            if not all(re.fullmatch(r"[1-4]=\d+", g) for g in a.given):
+                raise ValueError("--bytes takes bytes: 1=V 3=V 4=V 2=V")
+            given = parse_idle(a.given, {})
+            if sorted(given) != sorted(CYL):
+                raise ValueError("--bytes names each cylinder once: 1=V 3=V 4=V 2=V")
+        centre = None
+        if a.centre:
+            if not all(re.fullmatch(r"[1-4]=\d+", g) for g in a.centre):
+                raise ValueError("--centre takes bytes: 1=V 3=V 4=V 2=V")
+            centre = parse_idle(a.centre, {})
+            if sorted(centre) != sorted(CYL):
+                raise ValueError("--centre names each cylinder once: 1=V 3=V 4=V 2=V")
+            if not all(LOWEST <= v <= HIGHEST for v in centre.values()):
+                raise ValueError(f"--centre: each byte {LOWEST} to {HIGHEST}")
+        if a.carry and not centre:
+            raise ValueError("--carry needs --centre: the four the reach is "
+                             "counted from on every stop")
+        return report_trim(a.captures, given, a.evaluations, a.dead, a.reach,
+                           a.signal, centre, a.carry, out)
     if a.cmd in ("model", "predict", "suggest"):
         stops = load_stops()
         model = fit(stops)

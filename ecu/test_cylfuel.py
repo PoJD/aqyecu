@@ -14,6 +14,7 @@ import io
 import json
 import math
 import os
+import re
 import sys
 import tempfile
 import types
@@ -1023,6 +1024,239 @@ class TheTable(OnTheImage):
                                     "--recipe", "nothing")
         self.assertEqual(code, 1)
         self.assertIn("no recipe", err)
+
+
+class ATrim(OnTheImage):
+    """The trim of the idle's four by the ECU's own roughness, as designed
+    (README, *The idle's bytes trimmed by the ECU*): the rule, and its
+    replay on made-up evaluations with the fit's line for the engine."""
+    BASE4 = {1: 128, 3: 138, 4: 134, 2: 128}
+    SLOPE = {c: 2.0 for c in CYL}
+
+    @staticmethod
+    def evals(rough, windows, n):
+        """`windows` windows of `n` evaluations of each cylinder, each at
+        its `rough`, in the firing order, 20 ms apart."""
+        return [(0.02 * (4 * k + i), c, rough[c])
+                for k in range(windows * n) for i, c in enumerate(CYL)]
+
+    def test_no_step_inside_the_dead_band(self):
+        none = {c: 0 for c in CYL}
+        calm = {1: 0.10, 3: 0.14, 4: -0.10, 2: -0.14}
+        self.assertIsNone(cylfuel.trim_step(calm, none, self.BASE4, dead=0.3))
+        rough = {1: 0.0, 3: 0.2, 4: 0.0, 2: -0.2}
+        self.assertEqual(cylfuel.trim_step(rough, none, self.BASE4, dead=0.3),
+                         (3, 2))            # the roughest gains, the smoothest gives
+
+    def test_a_byte_at_its_reach_or_at_the_ranges_end_takes_no_step(self):
+        rough = {1: 0.0, 3: 0.5, 4: 0.0, 2: -0.5}
+        at = {1: 0, 3: 4, 4: 0, 2: -4}
+        room = {1: 130, 3: 130, 4: 130, 2: 132}
+        self.assertIsNone(cylfuel.trim_step(rough, at, room, reach=4))
+        self.assertEqual(cylfuel.trim_step(rough, at, room, reach=5), (3, 2))
+        self.assertIsNone(cylfuel.trim_step(rough, {1: 0, 3: 4, 4: 0, 2: 0},
+                                            room, reach=4))    # the gainer's alone
+        self.assertIsNone(cylfuel.trim_step(rough, {1: 0, 3: 0, 4: 0, 2: -4},
+                                            room, reach=4))    # the giver's alone
+        self.assertIsNone(cylfuel.trim_step(rough, {c: 0 for c in CYL},
+                                            {1: 128, 3: 140, 4: 134, 2: 128}))
+        self.assertIsNone(cylfuel.trim_step(rough, {c: 0 for c in CYL},
+                                            {1: 128, 3: 138, 4: 134, 2: 124}))
+        self.assertIsNone(cylfuel.trim_step(rough, {1: 0, 3: 2, 4: 0, 2: 0},
+                                            {1: 128, 3: 138, 4: 134, 2: 128},
+                                            reach=6))      # 138 + 2 is the top
+
+    def test_the_replay_walks_the_roughest_level_and_stops(self):
+        rough = {1: -0.2, 3: 0.9, 4: -0.2, 2: -0.5}
+        base = {1: 130, 3: 128, 4: 130, 2: 128}
+        track = cylfuel.trim_replay(self.evals(rough, 30, 8), base, self.SLOPE,
+                                    n=8, dead=0.3, reach=6)
+        a_step = self.SLOPE[3] * cylfuel.STEP_PCT / cylfuel.ROUGH_POINTS
+        self.assertEqual(track[0], (0.0, {c: 0 for c in CYL}))
+        last = track[-1][1]
+        self.assertEqual(sum(last.values()), 0)         # the sum never moves
+        left = {c: rough[c] - a_step * last[c] for c in CYL}
+        self.assertLess(max(left.values()) - min(left.values()), 0.3)
+        self.assertEqual(last, {1: -1, 3: 5, 4: -1, 2: -3})   # each giver in its turn
+        for (_, a), (_, b) in zip(track, track[1:]):    # one step a window,
+            self.assertEqual(sum(abs(b[c] - a[c]) for c in CYL), 2)
+            self.assertGreaterEqual(b[3], a[3])         # and none taken back
+        times = [t for t, _ in track[1:]]
+        self.assertTrue(all(t2 - t1 >= 8 * 4 * 0.02 - 1e-9
+                            for t1, t2 in zip(times, times[1:])))
+
+    def test_the_replay_holds_at_the_reach(self):
+        rough = {1: 0.0, 3: 2.0, 4: 0.0, 2: -2.0}
+        track = cylfuel.trim_replay(self.evals(rough, 30, 8), self.BASE4,
+                                    self.SLOPE, n=8, dead=0.3, reach=2)
+        self.assertEqual(track[-1][1], {1: 0, 3: 2, 4: 0, 2: -2})
+        self.assertEqual(len(track), 3)
+        level = cylfuel.trim_replay(self.evals({c: 0.0 for c in CYL}, 5, 8),
+                                    self.BASE4, self.SLOPE, n=8)
+        self.assertEqual(len(level), 1)                 # nothing to level
+
+    def test_one_freak_evaluation_is_not_a_windows_mean(self):
+        calm = self.evals({c: 0.0 for c in CYL}, 2, 64)
+        freak = [(t, c, 128.0 if (c, i) == (3, 21) else v)
+                 for i, (t, c, v) in enumerate(calm)]
+        self.assertEqual(freak[21][1:], (3, 128.0))
+        self.assertEqual(len(cylfuel.trim_replay(freak, self.BASE4, self.SLOPE,
+                                                 n=64)), 1)     # 8 / 64 = 0.125
+        wide = cylfuel.trim_replay(freak, self.BASE4, self.SLOPE, n=64,
+                                   clip=200.0)
+        self.assertEqual([st for _, st in wide],      # unclipped: a step on the
+                         [{1: 0, 3: 0, 4: 0, 2: 0},   # freak, and the next
+                          {1: -1, 3: 1, 4: 0, 2: 0},  # window takes it back
+                          {1: 0, 3: 0, 4: 0, 2: 0}])
+
+    def test_a_stop_begins_where_it_is_told_and_reaches_from_the_centre(self):
+        rough = {1: 0.0, 3: 2.0, 4: 0.0, 2: -2.0}     # as driven, on `base`
+        base = {1: 130, 3: 128, 4: 130, 2: 132}
+        centre = {1: 130, 3: 132, 4: 130, 2: 128}
+        track = cylfuel.trim_replay(self.evals(rough, 30, 8), base, self.SLOPE,
+                                    n=8, reach=2, centre=centre)
+        self.assertEqual(track[0][1], {1: 0, 3: 4, 4: 0, 2: -4})  # on the centre
+        self.assertEqual(track[-1][1], {1: 0, 3: 6, 4: 0, 2: -6})  # its reach
+        kept = {1: 130, 3: 131, 4: 130, 2: 129}
+        track = cylfuel.trim_replay(self.evals(rough, 30, 8), base, self.SLOPE,
+                                    n=8, reach=2, centre=centre, start=kept)
+        self.assertEqual(track[0][1], {1: 0, 3: 3, 4: 0, 2: -3})
+        self.assertEqual(track[-1][1], {1: 0, 3: 6, 4: 0, 2: -6})
+        self.assertEqual(len(track), 4)
+
+    def test_the_mean_of_the_steps_over_a_piece(self):
+        none = {c: 0 for c in CYL}
+        track = [(0.0, none), (60.0, {1: 0, 3: 1, 4: 0, 2: -1}),
+                 (120.0, {1: 0, 3: 2, 4: 0, 2: -2})]
+        self.assertEqual(cylfuel.trim_mean(track, 0.0, 120.0),
+                         {1: 0.0, 3: 0.5, 4: 0.0, 2: -0.5})
+        self.assertEqual(cylfuel.trim_mean(track, 60.0, 180.0),
+                         {1: 0.0, 3: 1.5, 4: 0.0, 2: -1.5})
+        self.assertEqual(cylfuel.trim_mean(track[:1], 0.0, 300.0), none)
+
+    def test_a_piece_moved_by_the_fits_line(self):
+        model = cylfuel.fit(made_up_stops()[0])
+        level = {1: 1.0, 3: -8.0, 4: 3.0, 2: 4.0}
+        weak = {1: 10, 3: 50, 4: 5, 2: 2}
+        new, fewer = cylfuel.trim_moved(level, weak, {1: 0, 3: 2, 4: 0, 2: -2},
+                                        model)
+        self.assertAlmostEqual(sum(new.values()), 0.0, 9)
+        up = 2.5 * 2 * cylfuel.STEP_PCT            # cylinder 3's slope, two steps
+        down = 3.5 * 2 * cylfuel.STEP_PCT          # cylinder 2's
+        off = (up - down) / 4.0
+        self.assertAlmostEqual(new[3], -8.0 + up - off, 6)
+        self.assertAlmostEqual(new[2], 4.0 - down - off, 6)
+        self.assertAlmostEqual(fewer[3], 50 * 0.7 ** (2 * cylfuel.STEP_PCT), 1)
+        self.assertGreater(fewer[2], 2)
+        self.assertEqual(fewer[1], 10)
+        same, _ = cylfuel.trim_moved(level, weak, {c: 1 for c in CYL}, model)
+        for c in CYL:                               # a step on all four is none
+            self.assertAlmostEqual(same[c], level[c], 9)
+
+    def test_the_roughness_as_a_level(self):
+        own = {1: 0.5, 3: -1.0, 4: 2.0, 2: -1.5}
+        pts = [(c, x, -10.0 * x + own[c]) for c in CYL for x in (-0.4, 0.0, 0.6)]
+        k, got, sd = cylfuel.trim_signal(pts)
+        self.assertAlmostEqual(k, -10.0, 9)
+        for c in CYL:
+            self.assertAlmostEqual(got[c], own[c], 9)
+        self.assertAlmostEqual(sd, 0.0, 9)
+        with self.assertRaisesRegex(ValueError, "too few"):
+            cylfuel.trim_signal(pts[:10])
+        with self.assertRaisesRegex(ValueError, "does not move"):
+            cylfuel.trim_signal([(c, 0.0, 1.0) for c in CYL for _ in range(2)])
+
+    def test_where_the_bytes_of_a_capture_are_from(self):
+        path = TheTable.capture(self, "98_a_z1.txt")
+        table = [{"cap": "98", **{f"f{c}": v for c, v in self.BASE4.items()}}]
+        used = {"settled": True, "used": (130, 128, 130, 128)}
+        self.assertEqual(cylfuel.trim_bytes(path, used, table),
+                         ({1: 130, 3: 128, 4: 130, 2: 128}, "as its 0x6B2 says"))
+        for chosen in (None, {"settled": True, "used": None},
+                       {"settled": False, "used": (130, 128, 130, 128)}):
+            self.assertEqual(cylfuel.trim_bytes(path, chosen, table),
+                             (self.BASE4, "the fit's table"))
+        given = {1: 129, 3: 129, 4: 129, 2: 129}
+        self.assertEqual(cylfuel.trim_bytes(path, used, table, given),
+                         (given, "as given"))
+        with self.assertRaisesRegex(ValueError, "are not known"):
+            cylfuel.trim_bytes(path, None, [])
+        two = table + [{"cap": "98", "f1": 128, "f3": 136, "f4": 134, "f2": 130}]
+        with self.assertRaisesRegex(ValueError, "are not known"):
+            cylfuel.trim_bytes(path, None, two)
+
+    def a_stop(self):
+        rough = {1: -0.2, 3: 0.9, 4: -0.2, 2: -0.5}
+        evals = [(100.0 + t, c, v) for t, c, v in self.evals(rough, 12, 256)]
+        level = {c: -cylfuel.ROUGH_POINTS * rough[c] for c in CYL}
+        weak = {1: 10, 3: 60, 4: 8, 2: 2}
+        strokes = {c: 3200 for c in CYL}
+        return [{"t0": 100.0, "t1": 100.0 + 0.08 * 12 * 256,
+                 "base": {1: 130, 3: 128, 4: 130, 2: 128}, "whose": "as given",
+                 "evals": evals,
+                 "pieces": [(0, 5, level, weak, strokes, rough),
+                            (5, 10, level, weak, strokes, rough)]}]
+
+    def test_the_command_replays_the_stops_and_sums_them(self):
+        cylfuel.save_stops(made_up_stops()[0])
+        path = TheTable.capture(self, "100_f_z1.txt")
+        with mock.patch.object(cylfuel, "trim_stops",
+                               lambda path, given, table: self.a_stop()):
+            code, out, _ = self.run_cli("trim", path)
+            self.assertEqual(code, 0)
+            self.assertRegex(out, r"100: the stop at 100 s, 4.1 min, on "
+                                  r"130 / 128 / 130 / 128 \(as given\) -- from "
+                                  r"130 / 128 / 130 / 128 \d+ steps, ends at "
+                                  r"\d+ / 13[0-2] / \d+ / 12[4-7]")
+            self.assertNotIn("| held", out)
+            self.assertIn("2 pieces of 5 minutes: the four's spread", out)
+            spread = re.search(r"lowest\) ([\d.]+) points as driven, ([\d.]+) "
+                               r"trimmed; weak strokes a thousand ([\d.]+), "
+                               r"([\d.]+)", out)
+            self.assertLess(float(spread.group(2)), float(spread.group(1)))
+            self.assertLess(float(spread.group(4)), float(spread.group(3)))
+            self.assertIn("a replay on the fit's line", out)
+            code, out, _ = self.run_cli("trim", "--reach", "1", path)
+            self.assertIn("1 steps, ends at 130 / 129 / 130 / 127", out)
+            # every stop as if on another four: held there, trimmed about them
+            code, out, _ = self.run_cli("trim", path, "--centre", "1=128",
+                                        "3=134", "4=130", "2=128")
+            self.assertEqual(code, 0)
+            self.assertIn("-- from 128 / 134 / 130 / 128 ", out)
+            self.assertIn("| held ", out)
+            self.assertRegex(out, r"points as driven, [\d.]+ held on 128 / 134 "
+                                  r"/ 130 / 128, [\d.]+ trimmed")
+            self.assertIn("within 4 steps of the centre's bytes", out)
+            code, out, _ = self.run_cli("trim", "--signal", path)
+            self.assertEqual(code, 1)       # one stop's two pieces alike: no line
+        two = self.a_stop()
+        calm = {1: 0.1, 3: 0.2, 4: -0.1, 2: -0.2}
+        two[0]["pieces"][1] = (5, 10, {c: -10.0 * calm[c] for c in CYL},
+                               {c: 1 for c in CYL}, {c: 3200 for c in CYL}, calm)
+        with mock.patch.object(cylfuel, "trim_stops",
+                               lambda path, given, table: two):
+            code, out, _ = self.run_cli("trim", "--signal", path)
+            self.assertEqual(code, 0)
+            self.assertIn("the ECU's roughness as a level, 2 pieces of 5 "
+                          "minutes: level by the mark = -", out)
+            self.assertNotIn("steps, ends at", out)
+
+    def test_what_the_command_refuses(self):
+        cylfuel.save_stops(made_up_stops()[0])
+        for argv, why in (
+                (("--dead", "0", "x.txt"), "are positive"),
+                (("--reach", "0", "x.txt"), "are positive"),
+                (("--bytes", "1=+2", "3=128", "4=128", "2=128", "x.txt"),
+                 "takes bytes"),
+                (("--bytes", "1=128", "1=128", "4=128", "2=128", "x.txt"),
+                 "given twice"),
+                (("--carry", "x.txt"), "--carry needs --centre"),
+                (("--centre", "1=128", "3=141", "4=128", "2=128", "x.txt"),
+                 "each byte 124 to 140"),
+                (("--centre", "1=128", "3=+1", "4=128", "2=128", "x.txt"),
+                 "--centre takes bytes")):
+            code, _, err = self.run_cli("trim", *argv)
+            self.assertEqual((code, why in err), (1, True), argv)
 
 
 class TheRepositorysTable(unittest.TestCase):

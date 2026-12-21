@@ -40,69 +40,31 @@ its reasons and prediction: this file at
 
 # Part 1 — what to do
 
-## Next — C14: the idle's bytes in four sets, one standing evening (no write)
+## Next — C18: the idle's four bytes trimmed by the ECU itself — the design first, nothing at the car
 
-**The next step** (*the owner*, 21/12: `../proposals.md`'s C14 taken
-into the plan). Release 3 stays in the ECU, set B saved; **nothing is
-written**. One laptop session of about two hours: a drive to warm the
-engine, then six standing stops one after another, the engine off
-between two for one request. The MFD out and the USBtin in all
-evening.
-1. Cold, before the start: Adapt1 and Adapt2 off the MFD's page 6,
-   said by him; then the converter out, the USBtin in.
-2. The capture from before the ignition, keeping 0x6B3 (`grep -E
-   '^(#|t(1A0|280|288|320|420|480|520|6B0|6B1|6B2|6B3))'`), **no VCDS
-   log**; nothing sent — its 0x6B2 must say SAVED with B's four,
-   1=128 3=138 4=134 2=128.
-3. **Stop 0, B cold** (*the owner*, 21/12): straight after the cold
-   start, **6–7 minutes standing**, the parking brake on, nothing
-   touched; then away, the same capture.
-4. **A drive of at least 20 minutes to oil 90 °C, no pulls.**
-5. **Stop 1, B** (nothing sent): **10 minutes standing** in the
-   everyday state, the A/C off, the parking brake on, nothing touched.
-   Then the engine off and the capture stopped (`C\r`).
-6. **Stop 2, 2 less 3 — `1=128 3=134 4=134 2=132`**: the ignition on,
-   the engine not started; **on his word** `python tools/ecufuel.py
-   --set 1=128 3=134 4=134 2=132 --confirm --listen 5 --out
-   <downloads>/ecufuel-c14-23.txt` — it must say **accepted**, TEMP
-   with them; then a new capture (a file of its own, the same filter),
-   the engine started **without the ignition going off**, 10 minutes
-   standing as stop 1; the engine off, the capture stopped.
-7. **Stop 3, 1 less 4 — `1=132 3=138 4=130 2=128`**: as stop 2,
-   `ecufuel-c14-14.txt`.
-8. **Stop 4, pair against pair — `1=132 3=134 4=138 2=124`**: as stop
-   2 with `--unshown` (the display has no number for 124; it is out
-   that evening), `ecufuel-c14-pairs.txt`.
-9. **Stop 5, F — `1=130 3=128 4=130 2=128`**: as stop 2,
-   `ecufuel-c14-F.txt`, **20 minutes standing**.
-10. **Stop 6, B again**: the ignition on and nothing sent — the new
-   capture's 0x6B2 must say SAVED with B's four — then 10 minutes
-   standing as stop 1. The evening ends there; B stays saved.
-11. **Stops 4 and 5 are a rougher idle on purpose: a stop ends at once
-    at a flashing engine lamp, a new misfire fault or a shaking he
-    dislikes**; the ignition off gives B back. If `ecufuel.py` says
-    refused, not taken in or no answer, nothing more is sent for that
-    set: the ignition off a minute and once more on his word, else the
-    set is left out and the next one taken.
-12. **A request only on his word, each time**, the ignition on and the
-    engine stopped, its lines into the session's commit; no SAVE and
-    no RESTORE that evening. The fault memory: each capture's last
-    fault page. The session says when the oil reaches 90 °C and when
-    each stop has run its minutes; nothing else is read at the car but
-    the check below.
-13. **The check at the car** (*the owner*, 21/12: the stops one after
-    another only while the probe's contrasts hold): at the 6th and the
-    10th minute of every warm stop the session runs `python
-    tools/probecyl.py CAPTURE --windows 2` on the file being written
-    and tells him one line. **Holds**: every piece from the 2nd minute
-    within 1.5 steps of the pieces' mean on both contrasts (1 less 4,
-    2 less 3), and on stop 6 the whole stop within 2 of stop 1's.
-    **Does not hold on stop 1**: from then on, between two stops, a
-    calm drive until the intake air is back within 3 °C of stop 1's
-    start (`minutetable.py --intake-goal`), then the next stop; the
-    evening about an hour longer. **Does not hold on a later stop**:
-    that stop is held 4 minutes longer, and the calm drive comes
-    before the next.
+**The next step** (*the owner*, 21/12: `../proposals.md`'s C18 taken
+into the plan before C17, C14's evening postponed for it). Release 3
+stays in the ECU, set B saved; **nothing is written and nothing is
+sent until he names an image**.
+1. **At the desk, done 21/12**: the design — `ecu/README.md`, *The
+   idle's bytes trimmed by the ECU* — and its rule replayed over the
+   captures (`python ecu/cylfuel.py trim`).
+2. **Decided by him, 21/12**: the ECU learns all the time and keeps
+   what it learnt; the requests over CAN stay, so that the learning can
+   be switched off over CAN (a SAVE; a SET for one key cycle; a RESTORE
+   switches it on again); 0x6B2 as it is today; the converter after.
+   **Still his to say** (the design's *Open, his*): whether the auditor
+   sees the design before the build; whether C16's SET with the engine
+   running goes into the same image.
+3. **Then, on his word**: the image built at the desk (`…-tel8`), its
+   desk checks and its release; this step is then rewritten with the
+   write session and the evening's stops, one by one.
+4. **The evening it ends in — the idle alone, no pulls**: after the
+   write and a drive to oil 90 °C, **a standing stop of 10 minutes held
+   on B** (a SET of B's four on his word: the trim off for that key
+   cycle), the engine off, then **a standing stop of 25 minutes with
+   the trim running**, the everyday state, the A/C off, the parking
+   brake on; each a capture of its own with 0x6B0–0x6B3, no VCDS log.
 
 ## Between the sessions — the image in the ECU
 
@@ -158,6 +120,72 @@ below):
    reads 85 °C.
 4. **A warm stop of at least 25 minutes** in the everyday state, the
    A/C off, the parking brake on, nothing touched.
+
+## Later, no date — C14: the idle's bytes in four sets, one standing evening (no write)
+
+**Postponed** (*the owner*, 21/12, the day it was taken into the plan:
+C18 first — what it would sharpen, 3's mixture against its burn, waits).
+Release 3 and set B as they are, **nothing written**. One laptop
+session of about two hours: a drive to warm the engine, then six
+standing stops one after another, the engine off between two for one
+request. The MFD out and the USBtin in all evening. **On an image that
+trims** (*Next*) every set is a SET, which holds the trim off for its
+key cycle, and both stops on B are SETs of B's four.
+1. Cold, before the start: Adapt1 and Adapt2 off the MFD's page 6,
+   said by him; then the converter out, the USBtin in.
+2. The capture from before the ignition, keeping 0x6B3 (`grep -E
+   '^(#|t(1A0|280|288|320|420|480|520|6B0|6B1|6B2|6B3))'`), **no VCDS
+   log**; nothing sent — its 0x6B2 must say SAVED with B's four,
+   1=128 3=138 4=134 2=128.
+3. **Stop 0, B cold** (*the owner*, 21/12): straight after the cold
+   start, **6–7 minutes standing**, the parking brake on, nothing
+   touched; then away, the same capture.
+4. **A drive of at least 20 minutes to oil 90 °C, no pulls.**
+5. **Stop 1, B** (nothing sent): **10 minutes standing** in the
+   everyday state, the A/C off, the parking brake on, nothing touched.
+   Then the engine off and the capture stopped (`C\r`).
+6. **Stop 2, 2 less 3 — `1=128 3=134 4=134 2=132`**: the ignition on,
+   the engine not started; **on his word** `python tools/ecufuel.py
+   --set 1=128 3=134 4=134 2=132 --confirm --listen 5 --out
+   <downloads>/ecufuel-c14-23.txt` — it must say **accepted**, TEMP
+   with them; then a new capture (a file of its own, the same filter),
+   the engine started **without the ignition going off**, 10 minutes
+   standing as stop 1; the engine off, the capture stopped.
+7. **Stop 3, 1 less 4 — `1=132 3=138 4=130 2=128`**: as stop 2,
+   `ecufuel-c14-14.txt`.
+8. **Stop 4, pair against pair — `1=132 3=134 4=138 2=124`**: as stop
+   2 with `--unshown` (the display has no number for 124; it is out
+   that evening), `ecufuel-c14-pairs.txt`.
+9. **Stop 5, F — `1=130 3=128 4=130 2=128`**: as stop 2,
+   `ecufuel-c14-F.txt`, **20 minutes standing**.
+10. **Stop 6, B again**: the ignition on and nothing sent — the new
+   capture's 0x6B2 must say SAVED with B's four — then 10 minutes
+   standing as stop 1. The evening ends there; B stays saved.
+11. **Stops 4 and 5 are a rougher idle on purpose: a stop ends at once
+    at a flashing engine lamp, a new misfire fault or a shaking he
+    dislikes**; the ignition off gives B back. If `ecufuel.py` says
+    refused, not taken in or no answer, nothing more is sent for that
+    set: the ignition off a minute and once more on his word, else the
+    set is left out and the next one taken.
+12. **A request only on his word, each time**, the ignition on and the
+    engine stopped, its lines into the session's commit; no SAVE and
+    no RESTORE that evening. The fault memory: each capture's last
+    fault page. The session says when the oil reaches 90 °C and when
+    each stop has run its minutes; nothing else is read at the car but
+    the check below.
+13. **The check at the car** (*the owner*, 21/12: the stops one after
+    another only while the probe's contrasts hold): at the 6th and the
+    10th minute of every warm stop the session runs `python
+    tools/probecyl.py CAPTURE --windows 2` on the file being written
+    and tells him one line. **Holds**: every piece from the 2nd minute
+    within 1.5 steps of the pieces' mean on both contrasts (1 less 4,
+    2 less 3), and on stop 6 the whole stop within 2 of stop 1's.
+    **Does not hold on stop 1**: from then on, between two stops, a
+    calm drive until the intake air is back within 3 °C of stop 1's
+    start (`minutetable.py --intake-goal`), then the next stop; the
+    evening about an hour longer. **Does not hold on a later stop**:
+    that stop is held 4 minutes longer, and the calm drive comes
+    before the next.
 
 ## Step 3 — repair A: the cleaner soaked in 3's and 4's chambers and inlet ports, the upper intake off
 
@@ -266,12 +294,104 @@ list**; what goes into this plan is the owner's choice. Run the engine
 as the day needs it: the idle's misfires heat the converter by tens of
 kelvin at most (`open.md` S3, *What it costs the converter*).
 
+## C18 — the idle's four bytes trimmed by the ECU: why, and how it is read
+
+**Asked by the owner** (21/12: `../proposals.md`'s C18 into the plan
+before C17, and C14's evening postponed for it). **His reasons, held to
+the data**: the spark was tried on 3 and did nothing — the series of
+13–14/12 on the factory's fuel, the idle's spark from −4.4° to +9.8°,
+left 3's floor at −7.1, −8.5 and −7.0 % and its weak strokes where
+they were (`open.md` S1, *The spark series read*; `refuted.md` C37) —
+and the fuel moves it: F against B, 3 from −8.5 to +1.0 %, its weak
+strokes from 14.4 to 2.0 a thousand, the ECU's misfires on it from 81
+to none (`100`, `101`). C17 as it was first written stood on the slow
+burn C37 settled against (`../proposals.md`, C17, corrected). **C14 is
+not needed first** (*reasoned*): C14 calibrates the front probe's
+reading; the trim reads the ECU's own roughness, and how far a step of
+a byte moves a cylinder's level is known from 37 stops to about a
+seventh (`cylfuel.py model`: 2.1 to 2.9 points a per cent). What the
+postponement costs is 3's mixture against its burn, which stays where
+the probe's first reading left it — 3 not leaner than 2 at the
+factory's split — and nothing for the trim.
+
+**What the desk found** (21/12; `ecu/README.md`, *The idle's bytes
+trimmed by the ECU*; `python ecu/cylfuel.py trim`):
+- **the ECU's roughness is each cylinder's level** — level by the mark
+  = −9.9 × its mean roughness, an offset of 0.6 to 1.8 points a
+  cylinder, a piece of five minutes ±1.0 point off the line (26 pieces
+  of the six warm stops of `97`–`101` and `103`);
+- **the rule replayed** — every 256 evaluations one step from the
+  smoothest to the roughest when they stand 0.3 units apart, within 4
+  steps of B — on those stops read as if on B, **on the fit's line and
+  not the engine: the four's spread 8.5 points held on B, 4.0
+  trimmed; the weak strokes 2.8 and 2.6 a thousand**, 89 steps in 142
+  minutes;
+- **what B bought is not bought again**: the trim adds the last few
+  points of level on a long stop, and follows what moves — 2's fall,
+  the day's drift; the weak strokes follow each cylinder's own fuel,
+  which the trim barely changes.
+
+**The owner's shape for it** (21/12, while it was designed): the ECU
+learns by itself and all the time, keeps what it learnt in its
+retained RAM, and reports the four in force on 0x6B2 as today. **His
+first thought beside it — the requests over CAN taken out, the
+factory's fuel left as it is, memory left for later — he dropped the
+same day** (the design's *The states*): program memory is not short
+(some 4,080 erased bytes in bank 8), the records' code is needed by a
+trim that keeps its bytes, a SAVE is the only way to take the trim out
+without a write and a SET the only way to run a fixed set beside it.
+**His condition: the learning can be switched off over CAN** — it can,
+by a SAVE, from the laptop as today; a gesture of the converter's for
+it, and the four live on the display, are his for later
+(`../proposals.md`, E10, E11). **B is baked into the image as its own
+four**, not the factory's split: an emptied RAM — every write, every
+battery off — would otherwise start each time at 3's −8.5 % until some
+six minutes of warm standing idle had been gathered. **The converter's
+number**: CylConfig has no digit for an odd byte or one under 128,
+which a trim stands on most of the time — it reads "not known" there
+until the converter is taught (E11).
+
+**The evening, and why its two stops** (*reasoned*): the change
+reaches the idle's fuel by cylinder and nothing else — no pulls. A
+stop held on B by a SET, then a stop with the trim running, the same
+evening: two stops on one set differ by ±3 points of level a cylinder,
+so the trimmed stop is read against that evening's held one first and
+against `101` and `103` beside it.
+
+**Predicted** (the trimmed stop; `changecheck.py check NN --before`
+the held stop's capture `--expect rpm= fuel_lh= air= weak3= misf_ecu=
+--record trim`, and beside it what no key of `changecheck.py` holds):
+- **the bytes**: 5 to 10 steps in the first eight minutes and about 20
+  in 25 (`103`: 8, `101`: 21 by the replay), every byte within 3 steps
+  of B as on the two stops that ran on B, **none at its reach for ten
+  minutes together** (the replay has that once: 1 on `100`, a stop of
+  F's read as if on B), the four's sum 528 at every status;
+- **the ECU's roughness**: from the stop's tenth minute every
+  cylinder's mean over five minutes within 0.3 units of the four's —
+  the rule's dead band (held on B: to 0.6);
+- **the levels by the mark**: the four's spread in pieces of five
+  minutes 5 points or under from the fifth minute (held: 4 to 11 on
+  `101` and `103`), 3 and 2 inside ±3 %;
+- **`rpm= fuel_lh= air=`**: the sum is kept, so the loop, 032's idle
+  cell and the fuel see nothing; **`weak3= misf_ecu=`**: within what
+  two stops on B differ by — the replay moves the weak strokes by a
+  tenth;
+- **not predicted, watched**: the grade (`IdleHealth`) — the four
+  levelled take a steady once-a-cycle pattern out of the mean step,
+  how much is not reckoned; the cold start and the first minute, where
+  nothing is trimmed.
+**A miss**: the spread no smaller than the held stop's by more than
+two B stops differ, or a byte at its reach for ten minutes together —
+then the fit's line does not carry to a trim that runs (2's fall did not answer two steps on
+`99`), and a SAVE of B takes it out.
+
 ## C14's evening — why, and how it is read
 
 **Asked by the owner** (21/12: `../proposals.md`'s C14 into the plan,
 after the front probe's first reading at every conversion; `open.md`
 S1, *The mixture by cylinder, from the front probe*, *The probe at
-every conversion*). **What it is for**: the probe's reading by
+every conversion*) **and postponed by him the same day** (C18 first,
+above; Part 1, *Later*). **What it is for**: the probe's reading by
 cylinder (`probecyl.py`) rests on one gain, 4.5 mV a step of the fuel
 factor at 66°, fitted on seven stops whose bytes lie within two steps
 of each other but for F's — so F alone gives the fit its leverage (the
@@ -1203,7 +1323,13 @@ ranking is.
   points lower above 3,000 rpm. The warm stop 8 minutes, not 25, and
   30 °C and over not reached: **the rest of the step dropped** (*the
   owner*, 21/12: the knock watched on the MFD instead).
-- **C14's evening** (four sets of the idle's bytes over CAN, each a
+- **C18, the idle's four trimmed by the ECU** (not built; the idle
+  alone, a stop held on B and a stop trimmed; *C18 — why*, above):
+  `--before` the held stop's capture `--expect rpm= fuel_lh= air=
+  weak3= misf_ecu= --record trim` — the sum of the four kept, so
+  nothing common moves; the levels, the bytes and the ECU's roughness
+  as written there.
+- **C14's evening, postponed** (four sets of the idle's bytes over CAN, each a
   SET for its key cycle, between two stops on the saved B; a standing
   evening, no pulls; *C14's evening — why*, above). Each set's capture
   `--before` the first B's, the levels from `cylfuel.py predict` on
