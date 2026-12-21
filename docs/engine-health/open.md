@@ -307,8 +307,10 @@ the warm stops add — one stop, the warm gain, *not read further*.
 The dip after a weak stroke at 10 ms waits for a stop with a hundred
 of them (45 on each). **No cylinder named, no hypothesis moved; the
 ranking unchanged.** What would sharpen the reading is a contrast
-moved against one base — proposals, none a step (`../proposals.md`,
-C14 with a set that moves pair against pair, C16, F8).
+moved against one base: **C14's evening, taken into the plan by the
+owner the same day** (`plan.md` *Next*: four sets of the idle's bytes
+over CAN between two stops on B, one of them pair against pair alone);
+`../proposals.md` C16 and F8 stay proposals.
 
 **Before that — `…-tel6` release 1 written; no 0x6B2 before the start;
 the USBtin's ground wired** (20/12 night, from 21:37; `idle-log.md`):
@@ -748,12 +750,20 @@ the converter, H18 the stem seals, H22 the ECU's supply below the
 injectors', H23 the ECU's throttle model against the new throttle body.
 
 **Next** (`plan.md` Part 1; *the owner*: only confirmed steps, 12/12):
-**no step on the car** — release 3's drive is closed with `102` and
-`103` (*the owner*, 21/12: the rest — the 25-minute warm stop and the
-pulls from it in intake air over 30 °C — dropped; **the knock watched
-on the MFD's display** instead, drive by drive). **Set B stays saved in
-the ECU, no RESTORE** (*the owner*, 21/12); between drives the MFD back
-in. **Later**: 020 with the pulls once
+**C14's evening** (*the owner*, 21/12) — release 3 and B as they are,
+no write: a drive to oil 90 °C, then six standing stops one after
+another, B, **2 less 3 alone** (128 / 134 / 134 / 132), **1 less 4
+alone** (132 / 138 / 130 / 128), **pair against pair alone** (132 /
+134 / 138 / 124), **F** (130 / 128 / 130 / 128; 20 minutes), B again —
+each set a SET over CAN on his word, the front probe read at every
+conversion (S1, *The probe at every conversion*); the probe's gain
+along each contrast without F's leverage, the four against their mean
+if the second harmonic shows, 3's lean dip at 10 ms. Release 3's
+drive is closed with `102` and `103` (*the owner*, 21/12: the
+25-minute warm stop and the pulls in intake air over 30 °C dropped;
+**the knock watched on the MFD's display** instead, drive by drive).
+**Set B stays saved in the ECU, no RESTORE** (*the owner*, 21/12);
+between drives the MFD back in. **Later**: 020 with the pulls once
 more on the first captured drive at about 20 °C outside or over, the
 capture alone with no VCDS log (*the owner*, 20/12: a captured drive
 needs none) — **if it shows more knock, a new image then** (*the
@@ -1760,7 +1770,7 @@ B, two steps
       on the same bytes stand 7 to 19 mV apart, with the time the
       probe spends in its turn. More samples sharpen a minute, not the
       calibration; what would is one contrast moved against the same
-      base (`proposals.md`, C14 and C16).
+      base (`plan.md` *Next*, C14's evening; `../proposals.md` C16).
 
   **What it does not say.** Only inside the pairs: a part common to 2
   and 3, or to 1 and 4, is not in the first harmonic. The four
@@ -6616,8 +6626,8 @@ last of the forms that name a cylinder**, kept for the swell alone;
 and A3 (the injectors' current at the fuse, `../proposals.md`) no
 longer the floor's next reading. The order below is the new one. One evening's stops and a calibration that
 rests on F against the fed sets: a second evening (`../proposals.md`,
-C11) and two stops that move one contrast each (C14) would hold or
-break it.
+C11) and the stops that move one contrast each (C14's evening,
+`plan.md` *Next* since 21/12) would hold or break it.
 
 | rank | hypothesis | what it explains, cylinder by cylinder | against | the next reading |
 |---|---|---|---|---|

@@ -917,6 +917,12 @@ negative at idle; 002's idle air 3.0–3.2 g/s inside VW's 2.0–5.0.
   short trips.
 - **T4 — an oil analysis with fuel dilution** (a laboratory, at the
   next oil change), optional.
+- **C14's evening** (`plan.md` *Next*, *the owner*, 21/12; not a test
+  of this cell, read beside it): three sets keep B's sum of 528 and
+  should leave the idle cell where B's stop has it; **F's 20 minutes
+  feed the idle 2.3 % less**, and the cell is read following it again
+  (`100`: −4.69 → −2.34 % over 25 minutes, step by step), on the
+  capture's frame.
 - **8af** (M2, M3) and **8u** (M5) — `open.md`, *Kept for later*.
 - Done or dropped: **the earth point C** (M2, M3; 4/12, read 7/12: back
   in the band, not the cell's earth, C27); **the earth point by the ECU**

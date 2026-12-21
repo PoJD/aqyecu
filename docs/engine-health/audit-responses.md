@@ -79,7 +79,7 @@ maintainer decides; a disputed finding keeps both views until he does.
 | tel6.9 | accepted in what the desk can give; **`…-tel6` taken into the plan by the owner** | 20/12/2026 | `ecu/README.md` *The idle's four bytes saved* (*What the desk checked*, *Not checked*); `plan.md` Part 1 *Next*, Part 2 *`…-tel6` — why*, *After a change*; `open.md` *Where it stands* |
 | tel6.10 | accepted; **built and on `main`, not flashed** — the part's filter, the display and the host replay not checked | 20/12/2026 night | canfuel [`a8803c8`](https://github.com/PoJD/canfuel/commit/a8803c8), [`456b0db`](https://github.com/PoJD/canfuel/commit/456b0db); mfd15 [`177b511`](https://github.com/PoJD/mfd15/commit/177b511), [`2d7f712`](https://github.com/PoJD/mfd15/commit/2d7f712) (the page, the owner's choice over the brief's); `docs/proposals.md` E10 |
 | A015.1 | accepted | 21/12/2026 | `open.md` S1 *The mixture by cylinder, from the front probe*, *Where it stands* |
-| A015.2 | accepted; **H4 kept fifth, its reading of a mixture not a quantity argued** | 21/12/2026 | `open.md` S1, *Where it stands*, H4, the ranking; `docs/proposals.md` C14 |
+| A015.2 | accepted; **H4 kept fifth, its reading of a mixture not a quantity argued** | 21/12/2026 | `open.md` S1, *Where it stands*, H4, the ranking; `docs/proposals.md` C14 (`plan.md` *Next* since 21/12) |
 | A015.3 | accepted | 21/12/2026 | `tools/ecuframe.py` (`selection`, `report_selection`), `tools/livepage.py`, `tools/livepage.html`; `tools/test_ecuframe.py`, `tools/test_livepage.py`; `ecu/README.md`; `plan.md` Part 2 |
 | A015.4 | accepted | 21/12/2026 | `tools/probecyl.py` (`stop_rows`, `write_table`, `--windows`); `tools/test_probecyl.py` |
 
@@ -2362,8 +2362,10 @@ left of the two over the whole swing (1.3 on `102`). A pair fed richer
 would stand at one angle on both sides (`test_probecyl.py` holds the
 two cases apart). So the finding stands as accepted, and for a reason
 measured now: **the third contrast is still unknown**, and what would
-read it is a set of bytes that moves pair against pair alone, a
-proposal (`docs/proposals.md`, C14).
+read it is a set of bytes that moves pair against pair alone —
+**taken into the plan by the owner the same day** (`plan.md` *Next*,
+C14's evening: 132 / 134 / 138 / 124 on 1 / 3 / 4 / 2, the pairs 16
+steps apart and both contrasts inside them B's).
 
 ### A015.2 — Separate the F observation from injector delivery: **accepted**
 

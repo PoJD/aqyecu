@@ -40,15 +40,52 @@ its reasons and prediction: this file at
 
 # Part 1 — what to do
 
-## Next — no step on the car; the knock watched on the MFD
+## Next — C14: the idle's bytes in four sets, one standing evening (no write)
 
-**Release 3's drive is closed** with `102` and `103` (*the owner*,
-21/12: its 25-minute warm stop and the pulls in intake air over 30 °C
-dropped). Release 3 stays in the ECU, set B saved.
-1. **The MFD in**; after each drive its pages photographed into the
-   display's album, as before — **Knocks (page 5) and DrvRetard (page
-   7) read with each drive** (`displaylog.py add`): cylinder 2's knock
-   at part throttle, new on `103`, watched there.
+**The next step** (*the owner*, 21/12: `../proposals.md`'s C14 taken
+into the plan). Release 3 stays in the ECU, set B saved; **nothing is
+written**. One laptop session of about two hours: a drive to warm the
+engine, then six standing stops one after another, the engine off
+between two for one request. The MFD out and the USBtin in all
+evening.
+1. Cold, before the start: Adapt1 and Adapt2 off the MFD's page 6,
+   said by him; then the converter out, the USBtin in.
+2. The capture from before the ignition, keeping 0x6B3 (`grep -E
+   '^(#|t(1A0|280|288|320|420|480|520|6B0|6B1|6B2|6B3))'`), **no VCDS
+   log**; nothing sent — its 0x6B2 must say SAVED with B's four,
+   1=128 3=138 4=134 2=128.
+3. **A drive of at least 20 minutes to oil 90 °C, no pulls.**
+4. **Stop 1, B** (nothing sent): **10 minutes standing** in the
+   everyday state, the A/C off, the parking brake on, nothing touched.
+   Then the engine off and the capture stopped (`C\r`).
+5. **Stop 2, 2 less 3 — `1=128 3=134 4=134 2=132`**: the ignition on,
+   the engine not started; **on his word** `python tools/ecufuel.py
+   --set 1=128 3=134 4=134 2=132 --confirm --listen 5 --out
+   <downloads>/ecufuel-c14-23.txt` — it must say **accepted**, TEMP
+   with them; then a new capture (a file of its own, the same filter),
+   the engine started **without the ignition going off**, 10 minutes
+   standing as stop 1; the engine off, the capture stopped.
+6. **Stop 3, 1 less 4 — `1=132 3=138 4=130 2=128`**: as stop 2,
+   `ecufuel-c14-14.txt`.
+7. **Stop 4, pair against pair — `1=132 3=134 4=138 2=124`**: as stop
+   2 with `--unshown` (the display has no number for 124; it is out
+   that evening), `ecufuel-c14-pairs.txt`.
+8. **Stop 5, F — `1=130 3=128 4=130 2=128`**: as stop 2,
+   `ecufuel-c14-F.txt`, **20 minutes standing**.
+9. **Stop 6, B again**: the ignition on and nothing sent — the new
+   capture's 0x6B2 must say SAVED with B's four — then 10 minutes
+   standing as stop 1. The evening ends there; B stays saved.
+10. **Stops 4 and 5 are a rougher idle on purpose: a stop ends at once
+    at a flashing engine lamp, a new misfire fault or a shaking he
+    dislikes**; the ignition off gives B back. If `ecufuel.py` says
+    refused, not taken in or no answer, nothing more is sent for that
+    set: the ignition off a minute and once more on his word, else the
+    set is left out and the next one taken.
+11. **A request only on his word, each time**, the ignition on and the
+    engine stopped, its lines into the session's commit; no SAVE and
+    no RESTORE that evening. The fault memory: each capture's last
+    fault page. The session says when the oil reaches 90 °C and when
+    each stop has run its minutes; nothing else is read at the car.
 
 ## Between the sessions — the image in the ECU
 
@@ -70,7 +107,10 @@ ignition on and the engine stopped: `python tools/ecufuel.py --restore
 in or no answer: nothing more sent that day. Its lines into the
 session's commit.
 1. **The MFD back in**; after each drive its pages photographed into
-   the display's album, as before.
+   the display's album, as before — **Knocks (page 5) and DrvRetard
+   (page 7) read with each drive** (`displaylog.py add`): cylinder 2's
+   knock at part throttle, new on `103`, watched there (*the owner*,
+   21/12: release 3's drive closed, the knock watched on the MFD).
 2. The fault memory read at each session — on a capture its fault
    page (0x6B1), else by VCDS; **any P0301–P0304 said to him at once,
    the lamp lit or not**; on a capture the
@@ -208,6 +248,99 @@ it, from a few pulls, *the owner*, 9/12). `open.md`'s tests are reference, **not
 list**; what goes into this plan is the owner's choice. Run the engine
 as the day needs it: the idle's misfires heat the converter by tens of
 kelvin at most (`open.md` S3, *What it costs the converter*).
+
+## C14's evening — why, and how it is read
+
+**Asked by the owner** (21/12: `../proposals.md`'s C14 into the plan,
+after the front probe's first reading at every conversion; `open.md`
+S1, *The mixture by cylinder, from the front probe*, *The probe at
+every conversion*). **What it is for**: the probe's reading by
+cylinder (`probecyl.py`) rests on one gain, 4.5 mV a step of the fuel
+factor at 66°, fitted on seven stops whose bytes lie within two steps
+of each other but for F's — so F alone gives the fit its leverage (the
+audit's A015.2) and a contrast is good to a step and a half to two.
+Four sets, each moving one thing against the same evening's B (1 / 3 /
+4 / 2 at 128 / 138 / 134 / 128: 1 less 4 at −6 steps, 2 less 3 at −10,
+(1 + 4) less (2 + 3) at −4):
+- **2 less 3 alone — 128 / 134 / 134 / 132**: that contrast at −2, 8
+  steps up; the gain along one axis;
+- **1 less 4 alone — 132 / 138 / 130 / 128**: that contrast at +2, 8
+  up; the gain along the other — a quarter of a cycle from the first,
+  if the reading is what `probecyl.py` takes it for;
+- **pair against pair alone — 132 / 134 / 138 / 124**: both contrasts
+  B's, (1 + 4) less (2 + 3) at +12, 16 steps up — what A015.1 left
+  unknown: the cycle's second harmonic, which on B is the first one's
+  distortion (2.2 mV over the whole swing on `103`). 124 is the lowest
+  byte a request may carry and one the display cannot show
+  (`ecufuel.py --unshown`);
+- **F — 130 / 128 / 130 / 128**: the factory's split at the idle, the
+  bytes' contrasts nought — the engine's own part alone, on the ring
+  where `100` had page 2 — and **3's lean dip at 10 ms**: `probecyl.py
+  --dips` reads a hundred weak strokes or none, and `100` gave 145 of
+  3's in 25 minutes, so F stands 20.
+The three moved sets keep B's sum, 528 — the loop and 032 see B's mean
+fuel; F's is 2.3 % short, which 032's idle cell took back on `100`.
+
+**Why one standing evening, the stops one after another** (*reasoned*,
+on the data): the probe's contrasts hold through a long stop from its
+fifth minute to about ±1.5 steps (`probecyl.py --windows 5`: on `98`
+1 less 4 −7.9 to −8.9 and 2 less 3 −10.0 to −13.2, on `99` −9.9 to
+−10.4 and −5.4 to −6.1, on `101` −8.3 to −9.9 and −9.8 to −13.1), and
+2's fall with the intake air through a stop is not in them (`open.md`
+S1: 2 less 3 holds to a step or two while 2 falls); what parts two
+stops is the probe's time in its turn and the day's drift — `97` and
+`98`, one set, 1.7 steps apart. So **no drive between the stops** to
+bring the intake back, which the `…-tel6` night had for the strokes'
+work by the mark (*the owner*, 20/12, on A014.3), and **B first and
+last**: each set read against the two B's mean, the drift between
+them its error. Ten minutes a stop: a minute on the ring is good to
+1.0–1.4 mV, and a stop's first two minutes are not read (`103`: half
+the ripple). The strokes' work by the mark is read as well (*After a
+change*), with the intake's rise through the evening in it: its
+verdicts are watched, the probe's are the step's. The reading rules of
+the `…-tel6` night stand (*`…-tel6` — why*: a settled status labels a
+capture; the same counts on every stop).
+
+**Predicted, the probe** (`probecyl.py` on each capture,
+`aftercapture.py` running it with `--windows 5`; the contrasts "by the
+probe" from the second minute to the end, each set's against the two
+B's mean):
+- **2 less 3**: 2 less 3 up 8 steps (±2), 1 less 4 within 2 of B's;
+  the ripple's move 36 mV at about 156° (the gain times 8 on the
+  imaginary axis);
+- **1 less 4**: 1 less 4 up 8 (±2), 2 less 3 within 2; the move 36 mV
+  at about 66°;
+- **the two together**: each move's size within a fifth of 36 mV and
+  the two angles 90° ± 15° apart — then the reading is straight in the
+  bytes along both axes, and `probecyl.py --fit`, the evening's stops
+  written (`--write`), gives a gain that no longer rests on F alone
+  (printed with each stop left out). **A miss**: a move under 5 steps
+  or over 11, or the angles under 70° or over 110° apart — then the
+  reading is not straight in the bytes or not along the axes taken,
+  and every figure in steps so far is read again;
+- **pair against pair**: both contrasts within 2 steps of B's; **the
+  second harmonic not predicted in size** (*reasoned*: the gas's
+  mixing and the probe's own time damp it more than the first; it may
+  not show). It **shows** if, over the whole swing, it moves from the
+  B's by more than three times what parts the two B's, and by the
+  probe's level stands at one angle on both sides of the threshold
+  (`probecyl.py`'s levels, `bend()`) — then this stop calibrates the
+  third contrast and every stop on the ring gives the four against
+  their mean; otherwise it is not read on this probe, and that is the
+  answer;
+- **F**: 1 less 4 and 2 less 3 by the probe at the engine's own part
+  alone — `100` on page 2 −4.1 and −1.4, B's less its bytes on `101`
+  and `103` −2.7 to −4.0 and −1.2 to −2.5 — within 2 steps; **3's
+  lean dip at 10 ms** deepest 0.33–0.45 s after its 0x280 frame (page
+  2: 0.36–0.44; `GAIN`'s angle puts a cylinder's gas 0.42 s after),
+  read to a hundredth;
+- **B again**: within 2 steps of the first B on both contrasts; more
+  is the evening's drift, carried into every set's error.
+
+**What it does not decide**: whether the engine's own part (4 the
+richer of 1 and 4, 3 of 2 and 3, on the warm stops) is the mixture or
+the reading — a burn short at one mixture reads the same; and anything
+off the idle.
 
 ## 020 with the pulls at about 20 °C — why, and how it is read
 
@@ -1032,6 +1165,32 @@ ranking is.
   points lower above 3,000 rpm. The warm stop 8 minutes, not 25, and
   30 °C and over not reached: **the rest of the step dropped** (*the
   owner*, 21/12: the knock watched on the MFD instead).
+- **C14's evening** (four sets of the idle's bytes over CAN, each a
+  SET for its key cycle, between two stops on the saved B; a standing
+  evening, no pulls; *C14's evening — why*, above). Each set's capture
+  `--before` the first B's, the levels from `cylfuel.py predict` on
+  the set against B (a ten-minute stop is noisier than the 25 minutes
+  its spread was read on, and the intake rises through the evening:
+  "not shown" possible on every level, as *What one evening can show*
+  had it):
+  - **2 less 3**: `--expect d3- d2+ d1= d4= weak3+ rpm= fuel_lh= air=
+    --record c14-23` — 3 −6.6 and 2 +7.5 points, 1 and 4 unmoved, 3's
+    weak strokes 2.0 → 5.9 a thousand;
+  - **1 less 4**: `--expect d1+ d4- d3= d2= rpm= fuel_lh= air= --record
+    c14-14` — 1 +7.5 and 4 −8.3, 3 and 2 unmoved; 1's weak strokes
+    down and 4's up, the pair by name about level;
+  - **pair against pair**: `--expect d1+ d4+ d3- d2- weak3+ weak23n+
+    weak14n- rpm= fuel_lh= air= --record c14-pairs` — 1 +6.6, 4 +8.3, 3
+    −6.6, 2 −8.2 points (4's and 2's past what the stops hold: the
+    fit's line drawn on), pair 2/3's weak strokes up, 1/4's down;
+  - **F**: `--expect d1+ d3- d2+ d4= weak3+ deepest- misf_ecu+ rpm=
+    fuel_lh= air= --record c14-F` — 1 +8.4, 3 −11.3, 2 +5.5 points, 4
+    −2.5 (inside its spread; on `100` it rose against the prediction),
+    3's weak strokes 2.0 → 13.4, the ECU's misfires up (`100`: 81 on 3
+    in 25 minutes, `101` none); the loop takes the −2.3 % out of the
+    fuel;
+  - **B again**: `--expect d1= d3= d4= d2= weak3= rpm= fuel_lh= air=
+    --record c14-B` — nothing changed but the evening.
 - **Step 3, repair A — the soak of 3's and 4's chambers and inlet
   ports, and the EPR flush** (a repair: the pulls and the warm stop
   both): `--expect floor_d3+@H13 swells_h-@H1

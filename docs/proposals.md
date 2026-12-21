@@ -58,7 +58,10 @@ error, the second harmonic the first one's distortion, the lambda
 controller's hold to a pass: `engine-health/open.md` S1, *The probe at
 every conversion*) and the
 spark taken off by the intake air from 5,000 rpm (`engine-health/open.md`
-S4, *The knock by the intake air*, *Release 3 read*).
+S4, *The knock by the intake air*, *Release 3 read*). **C14's evening —
+the idle's bytes in four sets, one standing evening on release 3, no
+write** (was C14 here) — **taken into the plan by the owner, 21/12**:
+`plan.md` *Next*.
 **`wot4` and `tel3`** (were C7 and C8 here, with C9 and C10) **were
 written in one image 19/12 evening** and read on `92`–`94`
 (`engine-health/idle-log.md`): the knock held in 5th as predicted, the
@@ -400,64 +403,6 @@ is the fit, for a lean margin's kernel if it is the spark (`open.md`,
 each, every one on a long warm stop (a swell's first minute has ranged
 0–17); risk none beyond F's own misfires on that stop.
 
-### C14. Two stops that move one contrast each — the probe's reading held to its bytes
-
-*New 21/12, from the front probe read by cylinder* (`open.md` S1, *The
-mixture by cylinder, from the front probe*; `tools/probecyl.py`). The
-reading's gain and angle rest on one stop — F against the fed sets,
-which lie within two steps of each other and are not told apart — and
-its first answer, 3 level with 2 at equal bytes, is as good as that
-angle. Two sets over CAN from B (128 / 138 / 134 / 128 on 1 / 3 / 4 /
-2), each a SET for its key cycle with the sum kept at 528: **2 less 3
-alone** — 128 / 134 / 134 / 132, eight steps of that contrast — and **1
-less 4 alone** — 132 / 138 / 130 / 128. The ripple's move from B's on
-each is the gain along one axis by itself, size and angle; together
-they hold the calibration or break it without F. **F again**, on a
-stop of its own, is the third road (the audit's A015.2: F alone gives
-the calibration its leverage, and `97`/`98` on the same bytes stand 1.7
-steps apart on 2 less 3). Ten warm minutes each
-after the first five, the capture alone, no write; 3's misfires on the
-first set as on F's stop (3 a minute there, no fault filed). It sits
-well in C11's second evening.
-
-**Since the ring (21/12, `…-tel7` in the ECU; was F7)**, three things
-change in it (`engine-health/open.md` S1, *The probe at every
-conversion*):
-
-- **a third set, pair against pair alone — 132 / 134 / 138 / 124** (1 /
-  3 / 4 / 2; B with 1 and 4 four steps up and 2 and 3 four down, the
-  sum kept at 528): both contrasts inside the pairs stay B's, −6 and
-  −10, and **(1 + 4) less (2 + 3) moves by 16 steps**. 124 is the
-  lowest byte a request may carry and one the display has no number
-  for (`ecufuel.py --unshown`; a SET for one key cycle on a captured
-  drive, the MFD out). With every byte one the display shows it is
-  134 / 138 / 140 / 128 — 12 steps, the sum 540, the idle fed 2.3 %
-  more and 032's idle cell taking it back, as it gave on F. The ring
-  reads the cycle's second harmonic by the probe's
-  level: today it is the first one's distortion, turning over across
-  the threshold; a pair contrast would stand at one angle on both
-  sides. **If the 16 steps show, the stop calibrates the third
-  contrast and every stop on the ring gives the four cylinders against
-  their mean — what A015.1 left unknown**; if they do not (*reasoned*:
-  the gas's mixing damps the second harmonic more than the first, so
-  they may not), that is known too, for one stop;
-- **F on `…-tel7` reads the lean dip at 10 ms**: `102` and `103` hold
-  45 weak strokes each and a set needs a hundred — F's 25-minute stop
-  had well over a hundred of 3's alone (14.4 a thousand of its
-  strokes). The gas's time from each cylinder to the probe, to a
-  hundredth of a second where it is known to 40 ms;
-- **the stops can be shorter**: a minute on the ring is good to 1.0–1.4
-  mV, and a stop's first two minutes are half the ripple — **eight to
-  ten minutes a set**, the first two not read. Four sets (2 less 3, 1
-  less 4, the pairs, F) are an evening of about an hour's standing, B
-  first and last from the SAVED record, each set a SET for its key
-  cycle on the owner's word.
-
-**What limits it** (*measured*): two stops on the same bytes stand 7 to
-19 mV apart in the whole stop's figure (4 to 22 mV in the turn's), so a
-contrast moved by 8 steps (36 mV) is read to between a fifth and a
-half of itself across stops. C16 takes that out.
-
 ### C16. The idle's bytes changed with the engine running — the sets alternated inside one stop (`…-tel8`)
 
 *New 21/12, from the ring's first reading* (`engine-health/open.md` S1,
@@ -479,7 +424,8 @@ one stop** — B, a set, B, the next, two to three minutes each — and
 keep what it hears as the capture, on the owner's word for the list.
 
 **What it gives**: each contrast's ripple against the same stop's own
-base, minutes apart — C14's three sets and F in one stop of half an
+base, minutes apart — C14's three sets and F (`engine-health/plan.md`,
+*Next*, taken into the plan 21/12) in one stop of half an
 hour, the gain and the angle of each to a millivolt or two; C11's order
 and restart taken out of the question; C12's F stops without an
 evening each; and, at the price of one more set, how straight the
@@ -494,7 +440,8 @@ capture are `ecufuel.py`'s both). The bytes move a cylinder's idle
 mixture by 5 % at most, as a SET does from the start today. **Not
 designed, not read in the code**: where the running engine reads the
 four, and whether one pass can swap them between two injections, is
-the first desk step. **Only if C14's evening leaves the calibration
+the first desk step. **Only if C14's evening (`engine-health/plan.md`,
+*Next*) leaves the calibration
 where it is** — the evening costs no write.
 
 ---
