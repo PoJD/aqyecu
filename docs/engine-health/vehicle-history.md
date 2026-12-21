@@ -102,6 +102,7 @@ symptom in `docs/` is dated after it, with a working lamp.
 | At 20 Dec 2026, early morning | **158,136 → 158,156 km**, `cyl2860`'s first captured drive, its pulls and the 29½-minute warm stop (the bus, 0x520, capture `97`); 12 km since `96` |
 | At 20 Dec 2026, night | **158,168 km** in the garage at the write of `…-tel6`, not driven (the bus, 0x520, the check captures of the USBtin's ground) |
 | At 20–21 Dec 2026, night | **158,168 → 158,221 km**, the `…-tel6` night's four captured drives (the bus, 0x520, captures `98`–`101`) |
+| At 21 Dec 2026, late morning | **158,244 → 158,276 km**, release 3's two captured drives (the bus, 0x520, captures `102` and `103`) |
 | **Covered in ownership** | **29,800 km over 9.1 years** (to 12 Nov 2026), about 3,300 km a year *(derived)* |
 
 Odometer at the start of each year, from the owner's expense sheet
@@ -261,6 +262,7 @@ Owner-supplied from service records or from his own work.
 | **The USBtin's ground wired**: one DuPont lead from its GND to the ground pin of the MFD's connector B (the charger's damage to captures gone; a proper connector perhaps later) | **20/12/2026** night, by the owner | 0 |
 | **The ECU reflashed over OBD by the owner, `cyl2860-adv8-swing6-throttle-gate-wot4-tel6`, release 2** (release 1 with its status before the start sent every 160 ms, 124 bytes apart; SHA-256 `bc6e786f…09e2`; the black cable, `--slow`, the default ecuflash, the checksum matched, no read-back; every adaptation reset; the other units' codes cleared and 098 run by the owner) over release 1. **Release 2 in the ECU** | **20/12/2026** night, 23:06–23:22, by the owner with Claude | 0 |
 | **The idle's four bytes chosen over CAN** (`ecufuel.py --confirm`, each request on the owner's word): set A SET, SAVED and RESTORE as a check before any drive; then set A SAVED (00:30), set F SET for one key cycle (01:14), **set B SAVED (01:53), `1=128 3=138 4=134 2=128`** — every later start on B; **kept, no RESTORE** (*the owner*, 21/12) | **20–21/12/2026** night, by the owner with Claude | 0 |
+| **The ECU reflashed over OBD by the owner, `cyl2860-adv8-swing6-throttle-gate-wot4-air-tel7`, release 3** (release 2 with the intake-air spark map's row at 5,000 rpm lowered and the front probe at every conversion on 0x6B3; SHA-256 `d4e431f1…85d9`; the black cable, `--slow`, the default ecuflash, the checksum 4F1E matched, no read-back; every adaptation reset and the kept RAM emptied, set B saved again over CAN; an immobilizer fault after a quick key-on cleared by the owner, 098 run) over release 2. **Release 3 in the ECU** | **21/12/2026**, about 11:00–11:30, by the owner with Claude | 0 |
 
 ### Notes to the table
 

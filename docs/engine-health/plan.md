@@ -40,65 +40,41 @@ its reasons and prediction: this file at
 
 # Part 1 — what to do
 
-## Next — `…-wot4-air-tel7`: the write, pulls in the night's air, a warm stop, pulls in warm intake air
+## Next — `…-wot4-air-tel7`: the warm stop, and pulls in warm intake air from it
 
-**The next step** (*the owner*, 21/12: C15 taken up, and the spark
-taken off by the intake air in the same image).
+**The rest of the step** (*the owner*, 21/12: C15 taken up, and the
+spark taken off by the intake air in the same image).
 `cyl2860-adv8-swing6-throttle-gate-wot4-air-tel7`, release 3, SHA-256
-`d4e431f1…85d9` — the image in the ECU with the intake-air spark map's
-row at 5,000 rpm lowered and a third frame, 0x6B3, the front probe at
-every conversion; everything else release 2's. A change that can move
-full throttle, and a frame read at the idle: **the pulls and the warm
-stop both**. One laptop session, about two hours; the write with the
-laptop and the car on their batteries.
-1. **The write session** (as every write): Adapt1 and Adapt2 off the
-   MFD's page 6 and the fault memory — by VCDS, or with the USBtin in
-   by `ecuclear.py` listening — before the black cable; then `python
-   ecu/flash_m59.py write cyl2860-tel7.bin --orig original.bin --out
-   DIR --recipe cyl2860-adv8-swing6-throttle-gate-wot4-air-tel7
-   --slow`, its progress every 5 % (`ecu/writewatch.py`); the cable
-   out, the ignition off a minute, on; he is asked whether he clears
-   the other units' codes and runs 098 now.
-2. **At once, with the USBtin in, the ignition on, the engine not
-   started**: `python tools/ecufuel.py --listen 5 --out
-   <downloads>/ecufuel-tel7.txt`, listening. **SAVED with B's four,
-   128 / 138 / 134 / 128**: nothing is sent. **IMAGE** (the write
-   emptied the kept RAM): on his word, B saved again — `python
-   tools/ecufuel.py --save 1=128 3=138 4=134 2=128 --confirm
-   --persistent --listen 5 --out <downloads>/ecufuel-B2.txt`, accepted,
-   SAVED. **FALLBACK, or no status at all** (the ignition off and on
-   once more first): nothing sent, no drive on this image, release 2
-   written back (`--recipe
-   cyl2860-adv8-swing6-throttle-gate-wot4-tel6`), the session's lines
-   to the cloud.
-3. **The capture from before the ignition**, keeping 0x6B3 from this
-   image on (`grep -E
+`d4e431f1…85d9`, **is in the ECU** (written 21/12, set B saved again
+after it), and its pulls in the day's air and at 20–26 °C are driven
+(`102`, `103`). One captured drive more, on the laptop, **the stop and
+the pulls after it**:
+1. **The capture from before the ignition**, keeping 0x6B3 (`grep -E
    '^(#|t(1A0|280|288|320|420|480|520|6B0|6B1|6B2|6B3))'`), **no VCDS
    log**; `framecheck.py` on its first minute. A drive of at least 20
-   minutes to oil 90 °C, then **three to five full-throttle pulls in
-   3rd or 4th to about 5,500 rpm**, where it is safe — in the night's
-   air, as on every drive before.
-4. **A warm stop of 25 minutes** in the everyday state, the A/C off,
+   minutes to oil 90 °C.
+2. **A warm stop of 25 minutes** in the everyday state, the A/C off,
    the parking brake on, nothing touched.
-5. **Straight from the stop, the intake air still warm: three to five
+3. **Straight from the stop, the intake air still warm: three to five
    full-throttle pulls in 2nd and 3rd to about 5,800 rpm**, one after
-   another, where it is safe — the first as soon as the road allows
-   (on `101`, begun after the stop before it, the intake read 44 °C
-   six minutes into the capture and 36 °C forty seconds later); the session says the intake air
-   before each from the bus. No more once it reads under 20 °C.
-6. "konec": the capture stopped, the fault page given to him. **Never
+   another, where it is safe — the first as soon as the road allows;
+   the session says the intake air before each from the bus. No more
+   once it reads under 20 °C.
+4. "konec": the capture stopped, the fault page given to him. **Never
    a lamp, a start that fails or a new fault left standing on this
    image**: release 2 written back the same evening.
 
 ## Between the sessions — the image in the ECU
 
-`cyl2860-adv8-swing6-throttle-gate-wot4-tel6`, **release 2** (written
-20/12, 23:06–23:22, SHA-256 `bc6e786f…09e2`, over release 1):
-`cyl2860-…-tel4` — the fuel factor a map for each cylinder, `wot4`'s
-maps, the ECU's own frames 0x6B0 and 0x6B1, the clearing of the fault
-memory over CAN — with `…-tel6`'s code for the idle's four bytes and its
-status 0x6B2, before the start and with the engine running. **Set B
-saved in it** (21/12, 01:53) **and kept: no RESTORE** (*the owner*,
+`cyl2860-adv8-swing6-throttle-gate-wot4-air-tel7`, **release 3**
+(written 21/12, about 11:00–11:30, SHA-256 `d4e431f1…85d9`, over
+release 2): `cyl2860-…-tel4` — the fuel factor a map for each cylinder,
+`wot4`'s maps, the ECU's own frames 0x6B0 and 0x6B1, the clearing of the
+fault memory over CAN — with `…-tel6`'s code for the idle's four bytes
+and its status 0x6B2, the intake-air spark map's row at 5,000 rpm
+lowered and the front probe at every conversion on 0x6B3. **Set B
+saved in it** (21/12, before `102`: the write emptied the kept RAM,
+saved again on his word) **and kept: no RESTORE** (*the owner*,
 21/12, after the night's session, on the base's and B's stops side by
 side): every start runs on B's four; 0x6B2 says which before each
 captured start. **A RESTORE only when he asks**, on his word, the
@@ -114,8 +90,9 @@ session's commit.
    the lamp lit or not**; on a capture the
    cylinders are the ECU's own (0x6B0), on the display the converter's.
 3. **Every captured drive keeps 0x6B0 and 0x6B1** (`grep -E
-   '^t(1A0|280|288|320|420|480|520|6B0|6B1)'`), **and 0x6B2 from
-   `…-tel6`'s write on**, and is read by `tools/aftercapture.py`.
+   '^t(1A0|280|288|320|420|480|520|6B0|6B1)'`), **0x6B2 from
+   `…-tel6`'s write on and 0x6B3 from `…-tel7`'s**, and is read by
+   `tools/aftercapture.py`.
 
 ## Later, a few months off — 020 with the pulls at about 20 °C
 
@@ -381,9 +358,10 @@ anything (417 of 461 samples at 3,000–4,000 rpm in air of 20–40 °C).
 - everything else release 2's: the four maps, the idle's bytes and
   their requests, 0x6B0, 0x6B1, 0x6B2, the clearing over CAN. The
   records' compatibility is release 2's, so set B saved under release
-  2 reads whole — **if the kept RAM outlives the write, which is not
-  known** (release 2 went over an image with nothing saved): Part 1's
-  step 2 reads it and saves B again if not.
+  2 reads whole — **if the kept RAM outlives the write**, which was not
+  known (release 2 went over an image with nothing saved): **it did
+  not** — 0x6B2 said IMAGE after the write, and B was saved again on
+  his word (21/12, before `102`).
 
 **Why the pulls twice, and the stop**: the row moves nothing in air
 under 9.75 °C, so pulls in December's night air (the intake at 8–16 °C
@@ -1046,7 +1024,21 @@ ranking is.
   *`…-wot4-air-tel7` — why*, above): `--before 101 --expect rpm=
   fuel_lh= air= advance= d1= d3= d4= d2= weak3= misf_ecu= wot_mg=
   wot_b7= --record wot4-air-tel7`; the knock by the intake air and the
-  spark against the map read beside it, as written there.
+  spark against the map read beside it, as written there. **Read on
+  `103`** (21/12, `check 103 --before 101`; `open.md` S4, *Release 3
+  read*): **eleven as predicted, the advance at the idle against**
+  (10.2° for 9.0°, +2.3) — the write's reset of the learnt idle air,
+  which the advance has followed on every image, not the row
+  (*reasoned*; `open.md` *Where it stands*); **the knock at 4,800–5,900
+  rpm none in every band read** (46.5 s under 12 °C, 41.5 s at 12–20,
+  25.5 s at 20–30; 30 °C and over not reached); **the spark the map's
+  less the intake-air steps** within a step in 98 % of the pulls'
+  samples; **0x6B3** 104–106 samples a second, its last sample page 2's
+  front probe in 96–99.7 %, **the scan's place three values ten apart,
+  not one** — the passes not locked to one entry, though no frame's
+  shared bytes stood apart; the catch of 0x6B0 unchanged at the idle
+  and some 7–10 points lower above 3,000 rpm. The warm stop 8 minutes,
+  not 25: the stop and the pulls from it in Part 1.
 - **Step 3, repair A — the soak of 3's and 4's chambers and inlet
   ports, and the EPR flush** (a repair: the pulls and the warm stop
   both): `--expect floor_d3+@H13 swells_h-@H1

@@ -4464,3 +4464,41 @@ minutes; the car drives on B's four.
 **The order**: the base after pulls, then A, F and B, each after a drive
 with pulls — so each set's stop starts from another history (`docs/proposals.md`,
 C11). Every set read on its own bytes, never pooled.
+
+## 21 December 2026, late morning — `…-wot4-air-tel7` release 3 written; its drive in two halves
+
+- **Repairs:** the ECU written with
+  `cyl2860-adv8-swing6-throttle-gate-wot4-air-tel7`, **release 3**
+  (SHA-256 `d4e431f1…85d9`) over release 2, about 11:00–11:30: the black
+  cable, `--slow`, the checksum 4F1E matched, no read-back — the
+  intake-air spark map's row at 5,000 rpm lowered, the front probe at
+  every conversion on 0x6B3. The ignition turned on without the minute
+  off after the cable came out: the lamp did not light at that key-on;
+  off a minute and on, the lamp as normal and an immobilizer fault by
+  VCDS, cleared by *the owner*, gone after a key cycle and 098. **Set B
+  saved again over CAN on his word** (`ecufuel.py --save 1=128 3=138
+  4=134 2=128 --confirm --persistent`, ACCEPTED): the write had emptied
+  the kept RAM (IMAGE before it). The airbag unit's fault after the
+  quick key cycle cleared by him by VCDS during `102`.
+- **Tests:** two captured drives, the capture alone, no VCDS: `102`
+  (11:42–12:00, about 15 minutes, no pulls, no warm stop — he fetched
+  his son) and `103` (12:10–12:38, thirteen pulls in the day's air,
+  a warm stop cut to 8 minutes on his word, four pulls straight from
+  it with the intake at 26–21 °C).
+- **Changes after:**
+  - *measured:* full throttle at 4,800–5,900 rpm **no knock under 12 °C
+    (46.5 s), at 12–20 °C (41.5 s) nor at 20–30 °C (25.5 s)** — the six
+    captures before 0.11, 0.97 and 2.92 a 10 s; the spark at the pulls
+    the main map less the intake-air map's steps within a step in 98 %.
+    **29 knocks on cylinder 2, 28 at part throttle** on `103`, mostly in
+    5th at 3,000–4,000 rpm after the pulls; none at part throttle on
+    `102`. `check 103 --before 101`: eleven of twelve as predicted, the
+    advance at the idle above (the learnt idle air reset by the write).
+    The 8-minute stop by the mark 1 / 3 / 4 / 2 +0.5 / +5.4 / +0.5 /
+    −6.4 %, the ECU's misfires 3 / 0 / 5 / 3. 0x6B3 104–106 samples a
+    second. 032 0 / 0 → −4.69 / +4.69. The lamp only at the bulb checks,
+    the fault page empty throughout; 158,244 → 158,276 km.
+  - *felt:* the knock on cylinder 2 seen on the MFD, also
+    at small load (*the owner*).
+  - *not known:* the knock from 30 °C of intake air, and the 25-minute
+    stop on release 3 (`plan.md` Part 1).

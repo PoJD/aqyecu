@@ -259,7 +259,8 @@ class TestFixtureContent(unittest.TestCase):
                 "94_wot4tel3_z1.txt", "95_e10pedal_z1.txt",
                 "96_wot4tel4_z1.txt", "97_cyl2860_z1.txt",
                 "98_cyl2860tel6_z1.txt", "99_cyl2860tel6a_z1.txt",
-                "100_cyl2860tel6f_z1.txt", "101_cyl2860tel6b_z1.txt"}
+                "100_cyl2860tel6f_z1.txt", "101_cyl2860tel6b_z1.txt",
+                "102_cyl2860tel7a_z1.txt", "103_cyl2860tel7b_z1.txt"}
     ACCEPTED_IDS = {0x1A0, 0x280, 0x288, 0x320, 0x420, 0x480}
     #: From 10/11/2026 the filter keeps 0x520 as well, for the odometer
     #: (the maintainer's request; canfuel's docs/firmware/can-decoding.md, *The bus
@@ -279,6 +280,11 @@ class TestFixtureContent(unittest.TestCase):
     #: idle's four bytes saved*; release 2 written 20/12/2026, first
     #: captured on 98 to 101 the same night).
     KEPT_WITH_THE_STATUS = {0x6B2}
+    #: ... and from the first capture on a recipe ending in `-tel7` the
+    #: front probe at every conversion, 0x6B3 (ecu/README.md, *The front
+    #: probe at every conversion*; release 3 written 21/12/2026, first
+    #: captured on 102).
+    KEPT_WITH_THE_PROBE = {0x6B3}
 
     #: The last few milliseconds of 20, as the ignition goes off and the bus
     #: dies under the capture: 0x000, 0x058, 0x078 and a 29-bit 0x143B7BA, all
@@ -297,7 +303,8 @@ class TestFixtureContent(unittest.TestCase):
         one-shot IDs are not periodic frames at all, the filtered logs carry
         only what the filter let through (the six, 0x520 from 10/11, 0x6B0
         on an image that sends it, 0x6B1 beside it on one that sends
-        both and 0x6B2 on one that sends the status too), and the switch-off burst in 20 is
+        both, 0x6B2 on one that sends the status too and 0x6B3 on one that
+        sends the probe), and the switch-off burst in 20 is
         excluded for the reason given beside SWITCH_OFF_IDS.
         """
         for name in self.facts:
@@ -313,7 +320,12 @@ class TestFixtureContent(unittest.TestCase):
                                      self.ACCEPTED_IDS | self.KEPT_FROM_10_11
                                      | self.KEPT_WITH_THE_ECUS_FRAME
                                      | self.KEPT_WITH_THE_SECOND_FRAME
-                                     | self.KEPT_WITH_THE_STATUS), name)
+                                     | self.KEPT_WITH_THE_STATUS,
+                                     self.ACCEPTED_IDS | self.KEPT_FROM_10_11
+                                     | self.KEPT_WITH_THE_ECUS_FRAME
+                                     | self.KEPT_WITH_THE_SECOND_FRAME
+                                     | self.KEPT_WITH_THE_STATUS
+                                     | self.KEPT_WITH_THE_PROBE), name)
                 continue
             unexpected = seen - self.REGULAR_IDS - self.ONE_SHOT_IDS
             self.assertEqual(unexpected, set(), f"{name}: unknown IDs")
@@ -628,8 +640,11 @@ class TestFixtureContent(unittest.TestCase):
         ignition of the drive after the five-minute stop; and so do
         92_wot4tel3cut_z1 (the ignition on after the write, the capture
         already running), 94_wot4tel3_z1 (the ignition on after the
-        clearing, a new capture started before it) and 96_wot4tel4_z1
-        (the capture started before the ignition after the write).
+        clearing, a new capture started before it), 96_wot4tel4_z1
+        (the capture started before the ignition after the write) and
+        102_cyl2860tel7a_z1 (the capture started with the ignition still
+        on from the ecufuel step after the write, off and on again in
+        its first seconds).
         """
         boundary = ("01_ign_only.txt", "06_trip_reset.txt",
                     "25_sessionA_cold_z1.txt", "26_sessionA_warm_z1.txt",
@@ -642,7 +657,7 @@ class TestFixtureContent(unittest.TestCase):
                     "67_stagez4_z1.txt", "82_alt1_z1.txt",
                     "89_wot3tel_z1.txt", "91_wot3tel2b_z1.txt",
                     "92_wot4tel3cut_z1.txt", "94_wot4tel3_z1.txt",
-                    "96_wot4tel4_z1.txt")
+                    "96_wot4tel4_z1.txt", "102_cyl2860tel7a_z1.txt")
         for name, facts in self.facts.items():
             gates = set(facts["b1_1a0"])
             if name in boundary:

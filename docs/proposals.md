@@ -48,12 +48,13 @@ which reads it** (was E9, with E2, E3 and E4), **is in the car since
 mean, 014 about one a minute, the grade 40. What makes cylinder 3 short
 is not named — H13, H1, H0, H20, H4 in the ranking's order (H4 to fifth 21/12) — and the
 confirmed steps are the
-spring's session (`plan.md` Step 3), a drive at about 20 °C and, since
-21/12, **the write of `…-wot4-air-tel7`** — the front probe at every
-conversion on a third frame (was C15 here; built that day,
-`ecu/README.md`, *The front probe at every conversion*) and the spark
-taken off by the intake air from 5,000 rpm (`engine-health/open.md` S4,
-*The knock by the intake air*).
+spring's session (`plan.md` Step 3), a drive at about 20 °C and the
+rest of **`…-wot4-air-tel7`'s drive** — **written 21/12** and driven on
+`102` and `103`, its 25-minute warm stop and the pulls from it still to
+come: the front probe at every conversion on a third frame (was C15
+here; `ecu/README.md`, *The front probe at every conversion*) and the
+spark taken off by the intake air from 5,000 rpm (`engine-health/open.md`
+S4, *The knock by the intake air*, *Release 3 read*).
 **`wot4` and `tel3`** (were C7 and C8 here, with C9 and C10) **were
 written in one image 19/12 evening** and read on `92`–`94`
 (`engine-health/idle-log.md`): the knock held in 5th as predicted, the

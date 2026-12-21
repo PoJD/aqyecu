@@ -4280,7 +4280,7 @@ three-frame burst; this is the case where the other choice is no
 status, and the adapter, with two receive buffers, may lose the third:
 canfuel's [`docs/firmware/timing.md`](https://github.com/PoJD/canfuel/blob/main/docs/firmware/timing.md)).
 
-### The front probe at every conversion — `…-tel7`: built 21/12/2026 at the desk, not written
+### The front probe at every conversion — `…-tel7`: built 21/12/2026 at the desk, written the same day
 
 **Asked by the owner** (21/12/2026: "start on C15" —
 `docs/proposals.md`'s C15 until then, *the front probe latched once a
@@ -4443,6 +4443,23 @@ today: one sample in 40 ms, 3.75 an engine cycle at the idle).
   compatibility is release 2's `75 D5` (the maps are the same): a
   record saved under release 2 reads whole under this one. **The
   rollback is release 2**, written as every image is.
+- **Read on the car** (21/12/2026, written about 11:00–11:30 over
+  release 2; `102`, `103`): **the kept RAM did not outlive the write**
+  — 0x6B2 said IMAGE before the first start, and set B was saved again
+  over CAN. **0x6B3 came from the first pass of the running engine**,
+  104–106 samples a second (the adapter's catch), **its last sample page
+  2's front probe** of the same burst in 99.7 % (`102`) and 95.9 %
+  (`103`); a frame following the one before in 68 %, and in none of
+  those did the two shared samples stand apart — no conversion repeated
+  or skipped. **The A/D scan's place at the pass is not one entry but
+  three ten apart** (5 / 15 / 25 in 72 % of `102`'s frames, wider
+  through `103`'s drive), the probe 3 ms old in 72 % on `102`: the pass
+  is not locked to one place in the scan, so the samples are dated one
+  by one as written. The catch of 0x6B0 at the idle as before (92–102 %
+  a minute), some 7–10 points lower above 3,000 rpm than `101`'s.
+  **The intake-air row** (*The spark by the intake air*): the spark at
+  the pulls is the main map's sum less its steps, within a step in 98 %
+  (`engine-health/open.md` S4, *Release 3 read*).
 - **Not checked, and not known**: **nothing of it has run in the car.**
   That the scan runs every millisecond and the pass every ten of them,
   so that each pass holds a new conversion and never the same one

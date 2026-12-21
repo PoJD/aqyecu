@@ -193,12 +193,14 @@ class AgainstTheFixtures(unittest.TestCase):
         clearing, 92 and 93, have none; 35 in cyl2860's drive, 97 (20/12,
         night), the first on cyl2860-adv8-swing6-throttle-gate-wot4-tel4;
         and 39, 27, 17 and 17 in the -tel6 night's four drives, 98 to 101
-        (20-21/12: the image's own four, set A, set F, set B).
+        (20-21/12: the image's own four, set A, set F, set B); and 21 and
+        42 in release 3's two halves, 102 and 103 (21/12), the first on
+        cyl2860-adv8-swing6-throttle-gate-wot4-air-tel7.
 
         Counted per log, so a change to the detector shows where it moved
         rather than only that the total did.
         """
-        self.assertEqual(self.total, 2808)
+        self.assertEqual(self.total, 2871)
         self.assertEqual(self.per_log, {"17_drive_property_z1.txt": 4,
                                         "19_postfix_drive_z1.txt": 72,
                                         "24_mafswap_drive_z1.txt": 33,
@@ -266,7 +268,9 @@ class AgainstTheFixtures(unittest.TestCase):
                                         "98_cyl2860tel6_z1.txt": 39,
                                         "99_cyl2860tel6a_z1.txt": 27,
                                         "100_cyl2860tel6f_z1.txt": 17,
-                                        "101_cyl2860tel6b_z1.txt": 17})
+                                        "101_cyl2860tel6b_z1.txt": 17,
+                                        "102_cyl2860tel7a_z1.txt": 21,
+                                        "103_cyl2860tel7b_z1.txt": 42})
 
     def test_the_cut_does_not_engage_the_moment_the_pedal_comes_up(self):
         """0.41-16.66 s after a real lift across the corpus, never at once.

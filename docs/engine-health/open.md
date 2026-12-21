@@ -49,15 +49,20 @@ hypotheses below. Every reading of 16–17/12 as it was written that day:
 of 16/12, canfuel's [`ca2afc4:docs/engine-health/open.md`](https://github.com/PoJD/canfuel/blob/ca2afc4/docs/engine-health/open.md);
 of 2–8/12, canfuel's [`d8cbf35:docs/engine-health/open.md`](https://github.com/PoJD/canfuel/blob/d8cbf35/docs/engine-health/open.md).*
 
-**The image in the ECU: `cyl2860-adv8-swing6-throttle-gate-wot4-tel6`,
-release 2** (written 20/12, 23:06–23:22, `bc6e786f…09e2`, over release
-1 of 21:37, which sent no status before the start and was never
-started): the image before it with the code that chooses the idle's
-four bytes over CAN before the start, or keeps a set in the ECU for
-every later start, its status 0x6B2 sent before the start and with the
-engine running. **Set B, 1=128 3=138 4=134 2=128, is SAVED in it**
-(21/12, 01:53; *Last done*, below) **and kept, no RESTORE** (*the
-owner*, 21/12): every start uses B.
+**The image in the ECU: `cyl2860-adv8-swing6-throttle-gate-wot4-air-tel7`,
+release 3** (written 21/12, about 11:00–11:30, `d4e431f1…85d9`, over
+release 2; *Last done*, below): release 2 with **the intake-air spark
+map's row at 5,000 rpm lowered** and **the front probe at every
+conversion on a third frame, 0x6B3**. **Set B, 1=128 3=138 4=134
+2=128, is SAVED in it** (saved again on the owner's word after the
+write, which emptied the kept RAM) **and kept, no RESTORE** (*the
+owner*, 21/12): every start uses B. **The image before it,
+`cyl2860-adv8-swing6-throttle-gate-wot4-tel6`, release 2** (written
+20/12, 23:06–23:22, `bc6e786f…09e2`, over release 1 of 21:37, which
+sent no status before the start and was never started): the image
+before it with the code that chooses the idle's four bytes over CAN
+before the start, or keeps a set in the ECU for every later start, its
+status 0x6B2 sent before the start and with the engine running.
 **The image before it,
 `cyl2860-adv8-swing6-throttle-gate-wot4-tel4`**
 (written 20/12, 04:14, `8f975bc1…4f33`; its first drive read, `97`): the image
@@ -119,7 +124,45 @@ code's order the same night**: the top's knock is cylinder 3's, the
 idle's weak cylinder; September's retard cylinder 2's, the strongest;
 H5 is cylinder 2's window on G61; **the ranking's order unchanged**.
 
-**Last done — the `…-tel6` night: release 2 written, its requests over
+**Last done — release 3 written and driven** (21/12, the write about
+11:00–11:30, `102` 11:42–12:00 and `103` 12:10–12:38, *the owner*; the
+captures alone, no VCDS; `idle-log.md`). The write emptied the kept
+RAM (IMAGE before the start), **B saved again** over CAN on his word;
+every 0x6B2 of both captures SAVED B. **The knock by the intake air as
+predicted, and better**: full throttle at 4,800–5,900 rpm **no knock
+under 12 °C (46.5 s), at 12–20 °C (41.5 s) nor at 20–30 °C (25.5 s)**,
+where the six captures before had 0.11, 0.97 and 2.92 a 10 s; 30 °C
+and over not reached (the warm stop cut to 8 minutes on his word).
+**The spark is the map's** at the pulls — the main map less the
+intake-air map's steps, within a step in 98 % (S4, *Release 3 read*).
+**The twelve `--expect` of the idle and full throttle** (`check 103
+--before 101`): eleven as predicted; **the advance at the idle against
+it** (10.2° for 9.0°, +2.3) — **the write's reset of the learnt idle
+air, not the row** (*reasoned*: the advance at the idle has followed
+055.3 on every image: 10.7 / 9.55 with the learnt air at −0.28 / −0.27
+after the writes of `94` and `97`, falling to 9.04 by `101` as it
+learnt to −1.25; on `102` and `103` −0.31 and −0.86 again, the regulator
+negative); the row lies above every engine speed of the idle. **0x6B3
+came**: 104–106 samples a second, its last sample page 2's front probe
+in 99.7 % (`102`) and 95.9 % (`103`); **the A/D scan's place not one
+value but three ten apart** (5 / 15 / 25 in 72 % on `102`; spread
+wider through `103`'s drive) — not locked to one entry as predicted,
+though no frame's shared bytes stood apart (no conversion repeated or
+skipped); **the adapter's catch of 0x6B0 unchanged at the idle**
+(92–102 %) **and some 7–10 points lower above 3,000 rpm** than `101`
+(61 against 71 % at 3,000–4,000 rpm) — 26.8 % lost on `103`, whose
+drive was mostly there. **New: 29 knocks on cylinder 2, 28 at part
+throttle** (`103`, mostly 5th at 3,000–4,000 rpm after the pulls,
+the retard held at 9–10.5 °CA; *the owner* saw it on the MFD too, also
+at small load) — not the row, which only lowers the spark from 4,500
+rpm; new on this drive (S4, *Release 3 read*). The warm stop by the
+mark and the ECU (8 min): **1 +0.5, 3 +5.4, 4 +0.5, 2 −6.4 %**, 2 the
+roughest by the ECU too, 3's weak strokes 1.6 a thousand, the ECU's
+misfires 1 3, 2 3, 3 0, 4 5 over the stop (1.4 a minute). The lamp only at the bulb
+check, the fault page empty throughout; 032 0 / 0 (the write's reset)
+→ −4.69 / +4.69. 158,244 → 158,276 km. **The ranking unchanged.**
+
+**Before that — the `…-tel6` night: release 2 written, its requests over
 CAN tried, four drives on four sets of the idle's bytes** (20/12 23:06
 to 21/12 02:46, *the owner*; `98`–`101`, the captures alone, no VCDS;
 `idle-log.md`). **0x6B2 came before the start and with the engine
@@ -186,7 +229,7 @@ from 30 °C** (187.5, 72.0, 20.6 and 7.1 s): within the rule in the
 winter's air, far over it heat-soaked — `101`'s first pulls after a
 stop, at 44–36 °C, held ten of its eighteen knocks in 16 s. The
 original takes no spark off by the intake air from 5,000 rpm. **Built
-at the desk on his word the same day, not written:
+at the desk on his word the same day and written before noon:
 `cyl2860-adv8-swing6-throttle-gate-wot4-air-tel7`, release 3**
 (`d4e431f1…85d9`) — the intake-air spark map's row at 5,000 rpm
 lowered (3 steps off at 16 °C, 5 at 25, 7 at 35, none under 9.75), and
@@ -626,7 +669,8 @@ the load, 16/12)**; H4's form, the coil 2 and 3 share, set aside 17/12
   on each first drive, then on the fuel images −7.0 (`79`, about −2
   without the image's extra 5 %), −4.7 (`80`, `81`), −8.6 (`loop1`),
   −7.0 (`alt1`), −5.5 (`85`, `86`), −4.7 to −6.25 on `97`–`101` (−2.34
-  at the end of F's stop, its bytes 2.3 % short); the part-load cell +2 to +9.4 %,
+  at the end of F's stop, its bytes 2.3 % short), 0 → −4.69 over `102`–`103`
+  after release 3's write; the part-load cell +2 to +9.4 %,
   **+8.6 on `86`**, back at the top of its range — watched; C27 stays
   settled.
 - **The drive**: **S12** the hesitation after an upshift with the pedal
@@ -667,15 +711,13 @@ the converter, H18 the stem seals, H22 the ECU's supply below the
 injectors', H23 the ECU's throttle model against the new throttle body.
 
 **Next** (`plan.md` Part 1; *the owner*: only confirmed steps, 12/12):
-**the write of `…-wot4-air-tel7`** (*the owner*, 21/12) — the spark by
-the intake air from 5,000 rpm and the frame 0x6B3 — **and one captured
-drive on it**: pulls in the night's air, a warm stop of 25 minutes,
-then pulls straight from the stop with the intake air still warm, the
-band the change is for. **Set B stays saved in the
-ECU, no RESTORE** (*the owner*, 21/12, after the night's session, on the
-base's stop and B's side by side; read off 0x6B2 after the write, saved
-again on his word if the write emptied it); until the write the car
-drives on B's four, the MFD back in. **Later**: 020 with the pulls once
+**what is left of release 3's captured drive** (*the owner*, 21/12;
+the write, the cold-air pulls and pulls at 20–26 °C done on `102` and
+`103`): **the warm stop of 25 minutes** — 0x6B3's first long stop and
+B's second — **and straight from it the pulls with the intake air still
+warm**, where 30 °C and over, the band the change is for, can be read.
+**Set B stays saved in the ECU, no RESTORE** (*the owner*, 21/12);
+between drives the MFD back in. **Later**: 020 with the pulls once
 more on the first captured drive at about 20 °C outside or over, the
 capture alone with no VCDS log (*the owner*, 20/12: a captured drive
 needs none) — **if it shows more knock, a new image then** (*the
@@ -1477,7 +1519,13 @@ one) and `72` (14/12, −8.5 %, none, 1.8 %), so F's calm stop does not
 show that the swell is gone, only that it did not come that night.
 B, two steps
   more on 3 than the base, brought it back to level within the drive
-  (`101`, +1.0 % over 0–25, deepest −1.3). **4's short dips** (A014.2, read
+  (`101`, +1.0 % over 0–25, deepest −1.3); on `103`'s 8-minute stop,
+  B again on release 3 after thirteen pulls, 3 stood at +5.4 % (its
+  deepest half minute +4.4) and **2 at −6.4 %, the weakest by the mark
+  and the roughest by the ECU** from the first minute (+0.3 to +0.7 by
+  202) — where `101` had it at −1.1 over 27 minutes; the probe's 2 less 3
+  as on `101` (−12.2 steps against −11.2), so not 2's mixture moving
+  (the table below). One short stop. **4's short dips** (A014.2, read
   again by `cylscan.deviation` on half minutes): `86` first stop
   1:30 −10.2 → 3:00 +1.3 %, `91` 2:30 −9.4 → 3:30 +5.0, `94` 10:30
   −4.0 → 11:30 +3.5; `91`'s with no weak stroke of 4 in it — **4 moves
@@ -1527,6 +1575,7 @@ B, two steps
   | `99`, A | 128 / 136 / 134 / 130 | 50.5 at −85 | −9.8 · −5.4 | −3.8 · +0.6 | −8.4 · +5.2 |
   | `100`, F | 130 / 128 / 130 / 128 | 19.6 at −95 | −4.1 · −1.4 | −4.1 · −1.4 | −2.7 · +11.9 |
   | `101`, B | 128 / 138 / 134 / 128 | 63.7 at −62 | −8.7 · −11.2 | −2.7 · −1.2 | −2.6 · −2.6 |
+  | `103`, B (8 min, release 3) | 128 / 138 / 134 / 128 | 70.4 at −63 | −9.8 · −12.2 | −3.8 · −2.2 | −0.1 · −11.8 |
 
   (A negative figure: the second cylinder named is the richer, or gives
   the more work. `probecyl.py FILE --windows 5` prints each stop and its
@@ -2443,6 +2492,11 @@ count are 014's reading**, and a drive that never counts is no zero
     less (A, B), 3 counted 81 on the factory's split at the idle and
     none with two steps more (B); no fault filed on any. Each set is
     read on its own bytes, never pooled (`plan.md` Part 2).
+  - **Release 3, B again** (`103`, 21/12; band 1 learnt from its first
+    frame, `102` having learnt it at 873 s after the write's reset):
+    over the 8-minute stop 1 / 2 / 3 / 4 **3 / 3 / 0 / 5**, 1.4 a minute
+    — 3 none again on B; over the whole capture 4 / 4 / 0 / 5. No fault
+    filed.
 - **Misfire detection in the code** (17/12; `ecu/README.md`, *Misfire
   detection*). Three things decide whether 014 counts, and none is the
   engine's: **the crank wheel must be learnt** — on the overrun fuel cut
@@ -3150,6 +3204,41 @@ retard — each knock's decay counted several times, *By events* below):
   9.75 °C, half of it at 4,500 rpm — in the image with the front
   probe's frame (`…-wot4-air-tel7`); `plan.md`, *`…-wot4-air-tel7` —
   why*, with what it predicts.
+- **Release 3 read — `…-wot4-air-tel7` on `102` and `103`** (21/12;
+  *measured*: `ecuframe.py --knocks`, `knockbus.py --gears`; the spark
+  by a scratch script on `sparkmap.angle()` and `air_steps()` over the
+  release's image built from the original, not kept). **As predicted,
+  and better**: full throttle at 4,800–5,900 rpm held **no knock in
+  any band read** — 46.5 s under 12 °C, 41.5 s at 12–20 °C (the six
+  before: 0.97 a 10 s), **25.5 s at 20–30 °C** (2.92) — the warm band
+  from the four pulls in 2nd and 3rd straight from the short stop,
+  the intake 26 → 21 °C; 30 °C and over not reached (the stop cut to
+  8 minutes; `101`'s 44 °C came after a 27-minute one). Over the
+  drive's 26 pulls one knock at full throttle, on cylinder 2 at 5,971
+  rpm in 4th, 19 s into a pull, 10 °C (`knockbus.py` one more, 2 bits
+  at 3,372 rpm in 3rd). **The spark is the map's**: 0x6B1's spark
+  before the retard, 1.5 s and more into a pull at 4,800–6,200 rpm,
+  stands on the main map's sum less the intake-air map's steps in 98 %
+  of 1,401 samples (median 0.00°) — at 21–28.5 °C 4–6 steps off,
+  3.75° under the main map alone; at 10.5–19.5 °C 1–4 steps, 0.75°.
+  **What came instead — cylinder 2 at part throttle** (*the owner*
+  saw it on the MFD, also at small load, and thinks
+  it unrelated to this map): **29 knocks by the frame, every one on
+  cylinder 2, 28 at part throttle** — in two stretches, 664–1,027 s
+  after the cold-air pulls (intake 10–14 °C; 23 knocks, most in 5th at
+  3,000–4,000 rpm and A6 20–55, the retard held at 9–10.5 °CA for
+  minutes) and 1,582–1,675 s after the stop (22–26 °C; small, 0.75–
+  5.25 °CA); 20 stored values put back besides. **Not release 3's row**
+  (*reasoned*): it lowers the spark from 4,500 rpm alone (half at
+  4,500, nothing under 4,000) and only lowers it; the main map is
+  `wot4`'s cell for cell. **New on this drive**: part throttle knocked
+  on none of `94`, `97`–`100` and `102` (release 3's first half, 15
+  minutes of town and road), twice on `101`; cylinder 2
+  is the knock's cylinder on every frame capture (S4, above).
+  *Reasoned*: a cylinder 2 heat-soaked by thirteen pulls back to back,
+  then lugged in 5th — or the knock sensor's window on 2 (H5) reading
+  more in that state; one drive, not read further until a second shows
+  it.
 - **The row at 5,000 rpm before the fit** (17/12 night;
   `knockscan.py --cells` log by log, 003.4's median by a scratch
   script, not kept): at 4,800–5,300 rpm and full throttle the six
