@@ -67,6 +67,18 @@
                 padding:24px 30px; max-width:640px; }
   #modal h2 { margin:0 0 10px; color:var(--bad); }
   #modal button { margin-top:14px; font-size:18px; padding:6px 18px; }
+  .tri { display:grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap:8px; }
+  .duo { display:grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap:10px; }
+  .trimduo { grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); }
+  .tstate { font-size:13px; margin:2px 0 4px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .trow { display:grid; grid-template-columns: 18px minmax(0, 1fr) 82px; gap:6px; align-items:center; height:27px; }
+  .trow .c { color:var(--dim); font-weight:600; }
+  .trow .v { font-variant-numeric: tabular-nums; font-size:15px; text-align:right; white-space:nowrap; }
+  .track { position:relative; height:16px; background:#0b0f14; border-radius:8px; }
+  .track .tick { position:absolute; top:4px; bottom:4px; border-left:1px solid var(--line); }
+  .track .home { position:absolute; top:0; bottom:0; border-left:2px solid var(--dim); }
+  .track .span { position:absolute; top:5px; height:6px; background:var(--acc); opacity:.45; }
+  .track .dot { position:absolute; top:1px; width:14px; height:14px; margin-left:-7px; border-radius:7px; background:var(--dim); }
   .ok { color:var(--ok); } .warn { color:var(--warn); } .bad { color:var(--bad); }
   .dim { color:var(--dim); }
 </style>
@@ -88,12 +100,20 @@
 <div id="dbanner" class="bannerbox"></div>
 <div class="wrap">
 <main>
-  <div class="panel r1"><div class="label" data-t="rpm"></div><svg class="gauge" id="g_rpm" viewBox="0 0 200 120"></svg></div>
-  <div class="panel r1"><div class="label" data-t="coolant"></div><svg class="gauge" id="g_coolant" viewBox="0 0 200 120"></svg></div>
-  <div class="panel r1"><div class="label" data-t="oil"></div><svg class="gauge" id="g_oil" viewBox="0 0 200 120"></svg></div>
-  <div class="panel r1 idle-only"><div class="label" data-t="intake"></div><svg class="gauge" id="g_intake" viewBox="0 0 200 120"></svg>
-    <div class="dim" id="intake_start" style="text-align:center"></div></div>
-  <div class="panel r1 drive-only"><div class="label" data-t="speed"></div><svg class="gauge" id="g_speed" viewBox="0 0 200 120"></svg></div>
+  <div class="panel r1 w2"><div class="tri">
+    <div><div class="label" data-t="coolant"></div><svg class="gauge" id="g_coolant" viewBox="0 0 200 120"></svg></div>
+    <div><div class="label" data-t="oil"></div><svg class="gauge" id="g_oil" viewBox="0 0 200 120"></svg></div>
+    <div><div class="label" data-t="intake"></div><svg class="gauge" id="g_intake" viewBox="0 0 200 120"></svg>
+      <div class="dim" id="intake_start" style="text-align:center;font-size:12px"></div></div>
+  </div></div>
+  <div class="panel r1 w2 drive-only"><div class="duo">
+    <div><div class="label" data-t="rpm"></div><svg class="gauge" id="g_rpm_d" viewBox="0 0 200 120"></svg></div>
+    <div><div class="label" data-t="speed"></div><svg class="gauge" id="g_speed" viewBox="0 0 200 120"></svg></div>
+  </div></div>
+  <div class="panel r1 w2 idle-only"><div class="duo trimduo">
+    <div><div class="label" data-t="rpm"></div><svg class="gauge" id="g_rpm" viewBox="0 0 200 120"></svg></div>
+    <div><div class="label" data-t="trimcyl"></div><div id="trimstate" class="tstate"></div><div id="trimrows"></div></div>
+  </div></div>
 
   <div class="panel r2 w2 idle-only">
     <div class="label" data-t="stop"></div>
@@ -173,7 +193,7 @@ const T = {
         idle:"STÁNÍ", drive:"JÍZDA", off:"motor stojí", b1yes:"band1 naučen", b1no:"band1 nenaučen",
         b1alert:"Band 1 naučen – misfiry se od teď počítají", start:"na začátku stání",
         faults:"chyby", nofault:"chybová paměť prázdná", ago:"s od posledního rámce",
-        left:"zbývá", min:"min", auto:"auto", loading:"Načítám záznam…", goal:"Cíl: nasávaný vzduch", front:"přední sonda", rear:"zadní sonda", a_add:"032 volnoběh", a_mul:"032 zátěž", lam:"regulace", ihmin:"průměr za minutu", caught:"zachyceno", kdrive:"za celou jízdu: nejvíc retardu (klepnutí) po válcích", rel:"vydání", crcbad:"vadné CRC, nečteno", stage:"stav před", trimon:"UČENÍ ZAPNUTO",trimnow:"učí se teď",trimwait:"čeká",trimwhy:{speed:"jízda",rpm:"otáčky nad 1 200",band1:"band1 nenaučen",lambda:"regulace lambdy stojí"},trimoff:"UČENÍ VYPNUTO",stlost:"STAV 0x6B2 ZTRACEN – čtyři bajty nejsou potvrzené, motor běží bez něj", reached:"dosaženo – můžeš zastavit na stání", now:"teď", clean:"rámce čisté", atstart:"u klíče", damaged:"POŠKOZENÉ RÁMCE",
+        left:"zbývá", min:"min", auto:"auto", loading:"Načítám záznam…", goal:"Cíl: nasávaný vzduch", front:"přední sonda", rear:"zadní sonda", a_add:"032 volnoběh", a_mul:"032 zátěž", lam:"regulace", ihmin:"průměr za minutu", caught:"zachyceno", kdrive:"za celou jízdu: nejvíc retardu (klepnutí) po válcích", rel:"vydání", crcbad:"vadné CRC, nečteno", stage:"stav před", trimon:"UČENÍ ZAPNUTO",trimnow:"učí se teď",trimwait:"čeká",trimwhy:{speed:"jízda",rpm:"otáčky nad 1 200",band1:"band1 nenaučen",lambda:"regulace lambdy stojí"},trimoff:"UČENÍ VYPNUTO",trimcyl:"učení válců: proti mapě (kroky)",stlost:"STAV 0x6B2 ZTRACEN – čtyři bajty nejsou potvrzené, motor běží bez něj", reached:"dosaženo – můžeš zastavit na stání", now:"teď", clean:"rámce čisté", atstart:"u klíče", damaged:"POŠKOZENÉ RÁMCE",
         dalert:"Poškozené rámce v záznamu – zkontroluj zem USBtinu (GND na konektor B MFD), jinak notebook z nabíječky" },
   en: { rpm:"engine speed", speed:"road speed", coolant:"coolant", oil:"oil", intake:"intake air",
         stop:"stop", loadspark:"load / spark", rough:"roughness by cylinder (202), the minute's average", nowv:"now", shares:"each cylinder's share at idle (as on the MFD)", weakest:"weakest cylinder",
@@ -182,7 +202,7 @@ const T = {
         idle:"STOP", drive:"DRIVE", off:"engine stopped", b1yes:"band 1 learnt", b1no:"band 1 not learnt",
         b1alert:"Band 1 learnt – misfires counted from now", start:"at the stop's start",
         faults:"faults", nofault:"fault memory empty", ago:"s since the last frame",
-        left:"left", min:"min", auto:"auto", loading:"Reading the capture…", goal:"Goal: intake air", front:"front probe", rear:"rear probe", a_add:"032 idle", a_mul:"032 part load", lam:"controller", ihmin:"the minute's mean", caught:"caught", kdrive:"whole drive: largest retard (knocks) by cylinder", rel:"release", crcbad:"CRC wrong, not read", stage:"status age", trimon:"TRIM ON",trimnow:"learning now",trimwait:"waiting",trimwhy:{speed:"driving",rpm:"above 1,200 rpm",band1:"band 1 not learnt",lambda:"lambda loop open"},trimoff:"TRIM OFF",stlost:"STATUS 0x6B2 LOST – the four are not borne out, the engine running without it for", reached:"reached – the stop can start", now:"now", clean:"frames clean", atstart:"at the key", damaged:"DAMAGED FRAMES",
+        left:"left", min:"min", auto:"auto", loading:"Reading the capture…", goal:"Goal: intake air", front:"front probe", rear:"rear probe", a_add:"032 idle", a_mul:"032 part load", lam:"controller", ihmin:"the minute's mean", caught:"caught", kdrive:"whole drive: largest retard (knocks) by cylinder", rel:"release", crcbad:"CRC wrong, not read", stage:"status age", trimon:"TRIM ON",trimnow:"learning now",trimwait:"waiting",trimwhy:{speed:"driving",rpm:"above 1,200 rpm",band1:"band 1 not learnt",lambda:"lambda loop open"},trimoff:"TRIM OFF",trimcyl:"the cylinders' trim: against the map (steps)",stlost:"STATUS 0x6B2 LOST – the four are not borne out, the engine running without it for", reached:"reached – the stop can start", now:"now", clean:"frames clean", atstart:"at the key", damaged:"DAMAGED FRAMES",
         dalert:"Damaged frames in the capture – check the USBtin's GND lead to the MFD's connector B, else the laptop off its charger" } }[LANG];
 document.querySelectorAll("[data-t]").forEach(e => e.textContent = T[e.dataset.t]);
 
@@ -202,6 +222,22 @@ const trimText = s => {
   if (!s.band1) why.push(T.trimwhy.band1);
   if (!s.lambda) why.push(T.trimwhy.lambda);
   return `<span class="ok">${T.trimon}</span> – ${why.length ? `${T.trimwait}: ${why.join(", ")}` : T.trimnow}`;
+};
+// each cylinder's byte in use against the image's own (the map's idle
+// cell): a track of the trim's reach either way, the map's place marked,
+// the dot where the byte stands now -- grey on the map, blue moved, amber
+// at the reach. Rows in the cylinders' order 1, 2, 3, 4.
+const trimRows = f => {
+  if (!f || !f.own) return "";
+  const r = f.reach || 4, pos = d => 50 + 50 * Math.max(-r, Math.min(r, d)) / r;
+  return f.bytes.map((b, i) => {
+    const d = b - f.own[i], col = d == 0 ? "var(--dim)" : Math.abs(d) >= r ? "var(--warn)" : "var(--acc)";
+    const ticks = Array.from({length: 2 * r + 1}, (_, k) => `<div class="tick" style="left:${100 * k / (2 * r)}%"></div>`).join("");
+    const lo = Math.min(50, pos(d)), hi = Math.max(50, pos(d));
+    return `<div class="trow"><span class="c">${i + 1}</span><div class="track">${ticks}<div class="home" style="left:50%"></div>`
+      + `<div class="span" style="left:${lo}%;width:${hi - lo}%"></div><div class="dot" style="left:${pos(d)}%;background:${col}"></div></div>`
+      + `<span class="v">${b} <span class="dim">(${d > 0 ? "+" : d < 0 ? "−" : "±"}${Math.abs(d)})</span></span></div>`;
+  }).join("");
 };
 const num = (x, d=0) => x == null ? "–" : x.toFixed(d).replace(".", LANG == "cs" ? "," : ".").replace("-", "−");
 const $ = id => document.getElementById(id);
@@ -276,6 +312,7 @@ function mdTable(md) {
     .join("");
 }
 let seenFaults = 0, band1Shown = false, audio;
+const BAND1_SHOW_S = 300;
 function beep(f) {
   try {
     audio = audio || new AudioContext();
@@ -319,6 +356,8 @@ function render(s) {
     + `${s.four.source} ${s.four.display ?? "?"} = ${s.four.bytes.map((b, i) => `${i + 1}:${b}`).join(" ")} ${s.four.recipe ? ` · <span title="${s.four.recipe}">${shortRecipe(s.four.recipe)}</span>` : ""} · ${T.rel} ${s.four.release}${s.four.crc_bad ? ` · ${T.crcbad} ${s.four.crc_bad}` : ""}`
     + ` · ${T.stage} ${num(s.four.age, 1)} s`);
   html("trim", trimText(s));
+  html("trimstate", trimText(s) || `<span class="dim">${s.four ? s.four.source : "–"}</span>`);
+  html("trimrows", trimRows(s.four));
   html("faults", s.faults_n == null ? "" : s.faults_n
     ? `<span class="bad">${T.faults}: ${s.records.map(r => r.code).join(", ") || s.faults_n}</span>`
     : `<span class="ok">${T.nofault}</span>`);
@@ -334,7 +373,8 @@ function render(s) {
     $("dbanner").style.display = "block";
     beep(300); setTimeout(() => beep(300), 450);
   }
-  gauge("g_rpm", s.rpm, 0, 6500, 0, "1/min", 5800);
+  gauge("g_rpm", s.rpm, 0, 1500, 0, "1/min", 1200);
+  gauge("g_rpm_d", s.rpm, 0, 6500, 0, "1/min", 5800);
   gauge("g_speed", s.speed, 0, 200, 0, "km/h");
   gauge("g_coolant", s.coolant, 40, 120, 0, "°C", 105);
   gauge("g_oil", s.oil, 40, 140, 0, "°C", 120);
@@ -375,8 +415,13 @@ function render(s) {
   text("ih", s.ih == null ? "–" : `${s.ih}`);
   text("ih_note", s.ih_min == null ? "" : `${T.ihmin} ${s.ih_min}`);
 
-  if (s.band1 && s.band1_start === false && s.band1_at && !band1Shown) {
+  // the green bar for five minutes at most (the owner, 21/12/2026: longer
+  // it only gets in the way); none after a reload once they have passed
+  if (s.band1 && s.band1_start === false && s.band1_at && !band1Shown
+      && Date.now() / 1000 - s.band1_at < BAND1_SHOW_S) {
     band1Shown = true;
+    setTimeout(() => $("banner").style.display = "none",
+               1000 * Math.max(0, BAND1_SHOW_S - (Date.now() / 1000 - s.band1_at)));
     $("banner").textContent = T.b1alert + " · " + new Date(s.band1_at * 1000).toLocaleTimeString();
     $("banner").style.display = "block";
     beep(880); setTimeout(() => beep(1320), 450);

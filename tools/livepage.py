@@ -76,6 +76,23 @@ try:
         RELEASES = json.load(_fh)
 except (OSError, ValueError):
     RELEASES = {}
+try:
+    # each recipe's idle bytes: the image's own four the trim moves from
+    with open(os.path.join(HERE, "..", "ecu", "cyl_recipes.json"), encoding="utf-8") as _fh:
+        CYL_RECIPES = json.load(_fh)
+except (OSError, ValueError):
+    CYL_RECIPES = {}
+
+
+def own_four(recipe):
+    """The image's own idle bytes by cylinder 1, 2, 3, 4 (each map's idle
+    cell), or None for a recipe without its maps here."""
+    maps = CYL_RECIPES.get(recipe or "", {}).get("maps")
+    if not maps:
+        return None
+    return [maps[str(c)][0][0] for c in CYLS]
+
+
 WINDOW_S = 60.0           # the minute the misfires and knocks are counted over
 STANDSTILL_KMH = 0.1      # 0x1A0's speed at rest (livewatch.py's STANDSTILL_MMH)
 RUNNING_RPM = 300.0       # the engine turns (livewatch.py's rule)
@@ -373,6 +390,8 @@ class State:
             four = {"source": st["source"], "bytes": [c1, c2, c3, c4],
                     "display": m59tel.cylconfig(st["four"]), "release": st["release"],
                     "recipe": RELEASES.get(str(st["release"]), {}).get("recipe"),
+                    "own": own_four(RELEASES.get(str(st["release"]), {}).get("recipe")),
+                    "reach": m59tel.TRIM_REACH,
                     "crc_bad": self.status_bad,
                     # the status's age, how long the engine has run since it,
                     # and whether that is a loss (the audit's A017.2): the
