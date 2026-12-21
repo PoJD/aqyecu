@@ -4495,8 +4495,9 @@ C11). Every set read on its own bytes, never pooled.
     `102`. `check 103 --before 101`: eleven of twelve as predicted, the
     advance at the idle above (the learnt idle air reset by the write).
     The 8-minute stop by the mark 1 / 3 / 4 / 2 +0.5 / +5.4 / +0.5 /
-    −6.4 %, the ECU's misfires 3 / 0 / 5 / 3. 0x6B3 104–106 samples a
-    second. 032 0 / 0 → −4.69 / +4.69. The lamp only at the bulb checks,
+    −6.4 %, the ECU's misfires 3 / 0 / 5 / 3. 0x6B3 94–95 samples a
+    second (first read as 104–106; the reader's count of the frame's
+    counter corrected the same day). 032 0 / 0 → −4.69 / +4.69. The lamp only at the bulb checks,
     the fault page empty throughout; 158,244 → 158,276 km.
   - *felt:* the knock on cylinder 2 seen on the MFD, also
     at small load (*the owner*); above 5,000 rpm it pulled as before,

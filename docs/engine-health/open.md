@@ -143,7 +143,10 @@ air, not the row** (*reasoned*: the advance at the idle has followed
 after the writes of `94` and `97`, falling to 9.04 by `101` as it
 learnt to −1.25; on `102` and `103` −0.31 and −0.86 again, the regulator
 negative); the row lies above every engine speed of the idle. **0x6B3
-came**: 104–106 samples a second, its last sample page 2's front probe
+came**: 94–95 samples a second of the 100 converted (read that day as
+104–106: the reader took the frame's counter for eight bits where it
+turns at sixteen, and gave two passes twice at every turn; corrected
+the same day, `ecu/README.md`, *Read on the car*), its last sample page 2's front probe
 in 99.7 % (`102`) and 95.9 % (`103`); **the A/D scan's place locked to the
 probe at the idle, as predicted** — the front probe is entries 1, 11
 and 21 of the scan's thirty, so places ten apart are one phase to it:
@@ -277,6 +280,35 @@ the move he declined on F's stop (the swell's absence, above): this is
 the floor's fuel, which reaches 3; H4's form for the swell stands
 where he left it (*The idle's candidates, ranked*, *Re-read 21/12, the
 probe by cylinder*).
+
+**Read again at the desk, 21/12 — the probe at every conversion** (*the
+owner*: `../proposals.md`'s F7 taken up, and widened as the data
+allowed; S1, *The probe at every conversion*; `probecyl.py`,
+`ecuframe.py --lambda`). `102`'s cold standing idle and `103`'s
+eight-minute warm stop, both on B, carry the front probe 94–95 times a
+second. **The ripple once a cycle is the same quantity at half the
+error** (`103`: 71.9 mV at −62.7° for page 2's 70.4 at −62.9), the 4.5
+mV a step holding for both. **It is the probe's turn**: 24 mV with the
+probe on either plateau, 183 mV with the cycle's mean at the threshold
+— there the probe switches once a cycle, rich for 3's and 4's gas and
+lean for 1's and 2's — so a stop's figure in millivolts is mostly how
+long the probe stood in its turn, and **two stops on the same bytes
+stand 7 to 19 mV apart whatever the samples' count**. **The second
+harmonic is the first one's distortion** (at twice its angle below the
+threshold, against it above; 2 mV left of the two over the whole
+swing): **pair against pair stays unread** (A015.1). **The lambda
+controller's hold read to a pass**: down 11 ms after the probe reads
+rich, up 101 ms after it reads lean — and in a third of the jumps up
+the probe stood rich again when the jump came, the next cylinder's
+gas; the hold follows the rear probe (none at 0.535 V, nine to twelve
+updates at 0.59–0.65 V; S29). **A cold standing idle reads the bytes'
+own contrasts** (−6.1 and −9.5 steps for −6 and −10), nothing of what
+the warm stops add — one stop, the warm gain, *not read further*.
+The dip after a weak stroke at 10 ms waits for a stop with a hundred
+of them (45 on each). **No cylinder named, no hypothesis moved; the
+ranking unchanged.** What would sharpen the reading is a contrast
+moved against one base — proposals, none a step (`../proposals.md`,
+C14 with a set that moves pair against pair, C16, F8).
 
 **Before that — `…-tel6` release 1 written; no 0x6B2 before the start;
 the USBtin's ground wired** (20/12 night, from 21:37; `idle-log.md`):
@@ -1551,7 +1583,8 @@ B, two steps
   wiring. The first harmonic of four cylinders a quarter of a cycle
   apart is two contrasts and no more — **1 less 4 and 2 less 3**, each
   inside a pair that fires a revolution apart; pair against pair is the
-  second harmonic's, 3 mV and the first one's distortion, not read.
+  second harmonic's, 2–3 mV and the first one's distortion (shown on
+  the ring, *The probe at every conversion*, below), not read.
   **Calibrated on the idle's own bytes** (`probecyl.py --fit`): seven
   warm stops on five sets, ripple = gain × (what the bytes say + what
   the engine adds), give **4.5 mV a step of the fuel factor (1/128,
@@ -1642,6 +1675,92 @@ B, two steps
     burns badly is shown a little *leaner* than it is fed (*reasoned*:
     some 1.4 % of 3's strokes on F at −80 mV, a quarter of a step), not
     richer — and 3 reads the richer of 2 and 3 all the same.
+  - **The probe at every conversion** (21/12; the ring on 0x6B3,
+    `…-tel7`: `103`'s warm stop of eight minutes and `102`'s cold
+    standing idle of seven, both on B; `probecyl.py`, `ecuframe.py
+    --lambda`; was `proposals.md`'s F7). The adapter catches 94–95 of
+    the 100 conversions a second, 15 to a cycle where page 2 gives 4
+    (`ecu/README.md`, *The front probe at every conversion*).
+    - **The same ripple, at half the error** (*measured*): the mean
+      over the one cycle about each sample taken off, the cycle's
+      first harmonic on `103` is **71.9 mV at −62.7°** (standard error
+      0.4) for page 2's 70.4 at −62.9 (0.9); on `102` 50.9 at −56.9
+      for 51.8 at −56.6. Minute by minute the two stand 2.6 mV apart
+      (rms), page 2's own error. **One quantity: the 4.5 mV a step
+      holds for both, and the calibration stays on page 2**, which
+      every capture has.
+    - **The ripple is the probe's turn** (*measured*, by the cycle's
+      own mean of the probe at each sample):
+
+      | the probe's level, V | of `103`'s samples | 1st harmonic, mV at ° | 2nd, mV | 2nd against twice the 1st's angle |
+      |---|---|---|---|---|
+      | under 0.185, the lean plateau | 33.5 % | 23.7 at −45 | 3.7 | −43° |
+      | 0.185–0.335 | 13.4 % | 135.1 at −76 | 31.6 | −21° |
+      | 0.335–0.485, the threshold in it | 14.7 % | 182.5 at −70 | 11.1 | +135° |
+      | 0.485–0.61 | 18.1 % | 90.6 at −55 | 20.0 | +171° |
+      | over 0.61, the rich plateau | 20.3 % | 23.9 at −35 | 3.4 | +179° |
+
+      (`102`, cold: 20.6, 126.4, 145.3, 101.1 and 19.6 mV, the second
+      −17° below the threshold and +177° above.) While the mean
+      mixture passes the threshold the probe **switches once a cycle**
+      — rich while 3's and 4's gas passes it, lean for 1's and 2's, a
+      third of a volt from top to bottom — and on its plateaux, more
+      than half of the time, the same gas moves it 24 mV. **A stop's
+      figure in millivolts is mostly how much of the time the probe
+      stood in its turn** (*reasoned*). Read in the turn alone from
+      page 2 (the four frames about a pair at 0.26–0.51 V, a tenth to
+      a fifth of the pairs; `probecyl.py` prints it for every stop), the stops on
+      one set of bytes stand nearer each other — 189 and 167 mV
+      (`91`, `94`), 174 and 188 (`97`, `98`), 191 and 186 (`101`,
+      `103`) where the whole stops read 70 and 52, 52 and 62, 64 and
+      70 — **but the turn's figure is not straight**: F gives 88 mV
+      there for 20 whole, a third of the fed sets' ripple read as
+      half. So it calibrates nothing by itself.
+    - **The second harmonic is the first one's distortion** (*measured*):
+      20 to 32 mV on either side of the threshold, at twice the first's
+      angle below it and against it above — the sign of the probe's
+      curve, bent up below its turn and down above (a sine through a
+      bent curve gives its square) — and **2.2 mV left of the two over
+      the whole swing** (1.3 on `102`). A pair fed richer than the
+      other would stand at one angle on both sides
+      (`test_probecyl.py`); in the turn's middle, where the curve is
+      nearest straight, 11 and 5 mV stand at neither. **Pair against
+      pair stays unread** (A015.1): the ring shows why the 3 mV were
+      distortion, not what the pairs' means are. The third harmonic is
+      4.4 mV, the fourth — what every stroke does alike — 1.7.
+    - **A stop's first two minutes are half the ripple** (*measured*):
+      `103` minute by minute 39, 54, then 73 to 86 mV, the angle from
+      −76° to −58…−64°; `102`, from cold, 19, 40, 57, then 60 to 65.
+      The first five minutes were already left out of the table's
+      readings; on the ring a minute is good to 1.0–1.4 mV where page
+      2 gave 2–3.
+    - **Cold, the ripple is the bytes' own** (*measured*, one stop):
+      `102`'s standing idle from the cold start (the oil at 49 °C at
+      its beginning) reads −6.1 and −9.5 steps for the bytes' −6 and
+      −10 — nothing of the 4
+      steps on 1 less 4 and 2 on 2 less 3 that the warm stops add.
+      **Not read further**: the gain is the warm stops', the cold
+      probe's turn is smaller (145 mV for 183), and it is one stop.
+    - **The lambda loop switches on the ripple** (*measured*,
+      `ecuframe.py --lambda`): the controller jumps down 11 ms after
+      the first conversion that reads rich — the pass after it — and
+      up 101 ms after the first that reads lean, nine or ten updates
+      of hold; in 24 of `103`'s 72 jumps up seen to a pass the probe
+      stood rich again when the jump came — the next cylinder's gas.
+      The loop turns round on the richest gas one way and on the
+      leanest the other, not on the four's mean (*reasoned*; what that
+      does to the mean is not read). The hold itself is the rear
+      loop's on the car (`ecu/README.md`, *The rear loop and the
+      bias*; S29).
+    - **The lean dip after a weak stroke is not read yet**:
+      `probecyl.py --dips` reads the ring in bins of 10 ms, and `102`
+      and `103` hold 45 weak strokes each where a set needs a hundred.
+    - **What it changes** (*reasoned*): **the samples' noise was never
+      the limit** — a stop is good to half a millivolt and two stops
+      on the same bytes stand 7 to 19 mV apart, with the time the
+      probe spends in its turn. More samples sharpen a minute, not the
+      calibration; what would is one contrast moved against the same
+      base (`proposals.md`, C14 and C16).
 
   **What it does not say.** Only inside the pairs: a part common to 2
   and 3, or to 1 and 4, is not in the first harmonic. The four
@@ -3771,6 +3890,19 @@ piece that starts at the tenth minute. The same clock as the slow swing's start
 150 ms long, and from about the tenth minute a few per cent of it comes
 through. For the store that shrinks as the converter cools; no cylinder
 named by it.
+**The rear loop answers it, by the front loop's hold** (21/12, `103`'s
+warm stop on 0x6B3, the front probe at every conversion; `ecuframe.py
+--lambda`; `ecu/README.md`, *The rear loop and the bias*): the time the
+lambda controller waits on the lean side before it jumps up, read half
+a minute at a time against the rear probe — **none with the rear at
+0.535 V** (the stop's first half minute, the jump up a pass after the
+lean reading), **2 updates at 0.555 V, 7 at 0.575, 9 to 12 at
+0.59–0.65 V**, 037.3 at −1 throughout. So the rear loop's proportional
+part works at a warm idle — it was *not read* in the code — and leans
+the front loop a little as the rear probe climbs to its 0.63 V. **In
+mixture under 0.1 %**; it moves nothing of the idle and is not 032's
+(`lambda-adaptation.md`). One stop of eight minutes, before the slow
+swing's start.
 
 ### S30. The driveline's play — a jerk at a crawl and on moving off
 

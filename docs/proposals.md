@@ -52,7 +52,11 @@ spring's session (`plan.md` Step 3), a drive at about 20 °C and the
 rest of **`…-wot4-air-tel7`'s drive** — **written 21/12** and driven on
 `102` and `103` and closed there (*the owner*, 21/12: the knock watched
 on the MFD; its warm stop and the pulls over 30 °C dropped): the front probe at every conversion on a third frame (was C15
-here; `ecu/README.md`, *The front probe at every conversion*) and the
+here; `ecu/README.md`, *The front probe at every conversion*; **read by
+the tools since 21/12**, was F7 here — the same ripple at half the
+error, the second harmonic the first one's distortion, the lambda
+controller's hold to a pass: `engine-health/open.md` S1, *The probe at
+every conversion*) and the
 spark taken off by the intake air from 5,000 rpm (`engine-health/open.md`
 S4, *The knock by the intake air*, *Release 3 read*).
 **`wot4` and `tel3`** (were C7 and C8 here, with C9 and C10) **were
@@ -416,6 +420,83 @@ after the first five, the capture alone, no write; 3's misfires on the
 first set as on F's stop (3 a minute there, no fault filed). It sits
 well in C11's second evening.
 
+**Since the ring (21/12, `…-tel7` in the ECU; was F7)**, three things
+change in it (`engine-health/open.md` S1, *The probe at every
+conversion*):
+
+- **a third set, pair against pair alone — 132 / 134 / 138 / 124** (1 /
+  3 / 4 / 2; B with 1 and 4 four steps up and 2 and 3 four down, the
+  sum kept at 528): both contrasts inside the pairs stay B's, −6 and
+  −10, and **(1 + 4) less (2 + 3) moves by 16 steps**. 124 is the
+  lowest byte a request may carry and one the display has no number
+  for (`ecufuel.py --unshown`; a SET for one key cycle on a captured
+  drive, the MFD out). With every byte one the display shows it is
+  134 / 138 / 140 / 128 — 12 steps, the sum 540, the idle fed 2.3 %
+  more and 032's idle cell taking it back, as it gave on F. The ring
+  reads the cycle's second harmonic by the probe's
+  level: today it is the first one's distortion, turning over across
+  the threshold; a pair contrast would stand at one angle on both
+  sides. **If the 16 steps show, the stop calibrates the third
+  contrast and every stop on the ring gives the four cylinders against
+  their mean — what A015.1 left unknown**; if they do not (*reasoned*:
+  the gas's mixing damps the second harmonic more than the first, so
+  they may not), that is known too, for one stop;
+- **F on `…-tel7` reads the lean dip at 10 ms**: `102` and `103` hold
+  45 weak strokes each and a set needs a hundred — F's 25-minute stop
+  had well over a hundred of 3's alone (14.4 a thousand of its
+  strokes). The gas's time from each cylinder to the probe, to a
+  hundredth of a second where it is known to 40 ms;
+- **the stops can be shorter**: a minute on the ring is good to 1.0–1.4
+  mV, and a stop's first two minutes are half the ripple — **eight to
+  ten minutes a set**, the first two not read. Four sets (2 less 3, 1
+  less 4, the pairs, F) are an evening of about an hour's standing, B
+  first and last from the SAVED record, each set a SET for its key
+  cycle on the owner's word.
+
+**What limits it** (*measured*): two stops on the same bytes stand 7 to
+19 mV apart in the whole stop's figure (4 to 22 mV in the turn's), so a
+contrast moved by 8 steps (36 mV) is read to between a fifth and a
+half of itself across stops. C16 takes that out.
+
+### C16. The idle's bytes changed with the engine running — the sets alternated inside one stop (`…-tel8`)
+
+*New 21/12, from the ring's first reading* (`engine-health/open.md` S1,
+*The probe at every conversion*). **The probe's reading by cylinder is
+limited by what differs between two stops, not by its samples**: a stop
+is good to half a millivolt, and two stops on the same bytes stand 7 to
+19 mV apart — the time the probe spends in its turn, the exhaust's
+heat, the rear loop's hold. Every calibration so far sets one stop
+against another, each after its own restart (C11's question too).
+
+**The change**: an image that takes a SET — a temporary one, never a
+SAVE or a RESTORE — **with the engine running at a standing idle**
+(today a request is judged before the start alone and the four are
+locked once the crank turns; `ecu/README.md`, *The idle's four bytes
+saved*), under the limits a request has today (124–140 a byte, the sum
+496–544), the four swapped in one pass, the status on 0x6B2 saying so
+as it does. `tools/ecufuel.py` would then step **a list of sets through
+one stop** — B, a set, B, the next, two to three minutes each — and
+keep what it hears as the capture, on the owner's word for the list.
+
+**What it gives**: each contrast's ripple against the same stop's own
+base, minutes apart — C14's three sets and F in one stop of half an
+hour, the gain and the angle of each to a millivolt or two; C11's order
+and restart taken out of the question; C12's F stops without an
+evening each; and, at the price of one more set, how straight the
+reading is (a contrast at 4 and at 8 steps).
+
+**Its cost and its risk**: the lock's meaning changes — the audit's
+tel6 brief chose "before the start alone", so the design is the
+auditor's to see before it is built; a request half taken must leave
+the four as they were; a write, and the laptop sending while it
+records (one program on the adapter's port: the sequence and the
+capture are `ecufuel.py`'s both). The bytes move a cylinder's idle
+mixture by 5 % at most, as a SET does from the start today. **Not
+designed, not read in the code**: where the running engine reads the
+four, and whether one pass can swap them between two injections, is
+the first desk step. **Only if C14's evening leaves the calibration
+where it is** — the evening costs no write.
+
 ---
 
 ## D. A record of every drive
@@ -566,34 +647,24 @@ The tools here read the fuel by 0x480's counter and every stroke from
 0x280, which is always caught; *not checked* tool by tool: that none
 reads a rate off 0x480's or 0x288's frames.
 
-### F7. The tools taught 0x6B3 — the front probe at 100 a second where they read 25
+### F8. The ripple off the idle — the ring read through a drive
 
-*New 21/12, after release 3's first drive* (`102`, `103`; `ecu/README.md`,
-*The front probe at every conversion*, *Read on the car*). 0x6B3 comes,
-104–106 samples a second, each dated by the A/D scan's place it carries
-(locked to the pass at the idle, not above 3,000 rpm). **No tool reads
-it beyond `ecuframe.py --probe`**: `probecyl.py` and `ecuframe.py
---lambda` take the probe from 0x6B0's page 2, once in 40 ms. Proposed,
-at the desk, no car:
-
-- **`probecyl.py` on the ring**: the ripple once a cycle from 15
-  samples a cycle at the idle instead of 4 — whether its noise falls
-  (the stop's `se`, the pieces' spread), whether the 4.5 mV a step
-  holds on the faster samples, and whether a second harmonic — **the
-  pairs 1/4 against 2/3, what A015.1 left unknown** — stands above the
-  noise (*reasoned*: the probe's own time and the gas's mixing damp it,
-  so it may not). First on `103`'s 8-minute warm stop and `102`'s cold
-  standing idle, page 2 beside it as the check;
-- **`ecuframe.py --lambda` on the ring**: the probe's crossing to the
-  controller's jump at 10 ms, where at 40 ms a crossing is often not
-  seen (`103`: 107 up and 44 down of 675 jumps);
-- **`probecyl.py --dips` on the ring**: the lean dip after a weak
-  stroke, now 0.4 s, at 10 ms — the gas's time from each cylinder to
-  the probe.
-
-**What it needs from the car**: nothing for the first reading; a whole
-warm stop on release 3 for the calibration, which any captured drive
-with one gives (C14's sets, `calm1`) — none is planned.
+*New 21/12, from the ring's first reading (was F7; `engine-health/open.md`
+S1, *The probe at every conversion*).* Every reading of the probe by
+cylinder is a warm standing idle: `probecyl.py` takes the cycle's phase
+from the mark's stroke count, which only a standing run has. **0x6B3
+carries the ECU's own cylinder counter in every frame** (b7), and 0x280
+the engine speed: a phase kept through a drive — the counter's turns
+held to the speed's integral — would read the same ripple at a steady
+2,000–3,500 rpm, 5 to 3 samples a cycle, each dated by the scan's place.
+What it would say: **whether what the engine adds to the contrasts is
+there off the idle** (4 the richer of 1 and 4, 3 level with 2 at equal
+bytes), where the four maps feed other cells and the valves, the
+branches and the injectors each stand differently — for H13, H1 and H4
+by the load it lives at. *Not checked*: that the ripple survives the
+faster gas (less mixing, less time at the probe) and the probe's own
+lag at 20–30 Hz; the gain there is not the idle's and would be fitted
+on the maps' own cells. At the desk, on `102` and `103` as they are.
 
 ## G. A new board — closed 18/12/2026
 

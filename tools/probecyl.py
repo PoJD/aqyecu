@@ -30,8 +30,8 @@ ripple's, its angle where in the cycle the probe reads richest.
 With the cylinders 1, 3, 4, 2 a quarter of a cycle apart, the first
 harmonic of what they send is (x1 - x4) + i (x2 - x3): **two contrasts,
 each inside a pair that fires a revolution apart**. What the pairs differ
-by against each other is the second harmonic's, which the probe is too
-slow for (3 mV, and the first one's distortion): not read.
+by against each other is the second harmonic's: 2-3 mV, and the first
+one's distortion (*The ring*, below): not read.
 
 `GAIN` turns the ripple into steps of the fuel factor (1/128, 0.78 %):
 **measured, not assumed** -- the idle's four bytes are known on every
@@ -58,6 +58,37 @@ Three checks, each printed:
   one number, as near as the frame's 40 ms -- a quarter of a cycle --
   can say.
 
+The ring
+--------
+
+A capture from an image that sends 0x6B3 (a recipe ending in `-tel7`,
+`102` on) carries the front probe at every one of the ECU's conversions,
+10 ms apart -- 15 samples a cycle at the idle, each dated by the A/D
+scan's place (`ecuframe.probe_ring()`). Read 21/12/2026, the day of its
+first captures (docs/proposals.md's F7; open.md S1, *The probe at every
+conversion*), and printed beside page 2's reading wherever a stop has it:
+
+* `cycle_rows()` takes the mean over the one cycle about each sample off
+  it -- the lambda loop's swing gone, the cycle's harmonics left whole --
+  and `harmonics()` fits the first four. The ring is dated by page 2's
+  frame of the same burst, so `GAIN` holds for it: **the same ripple at
+  half the error**, and the calibration stays on page 2, which every
+  capture has;
+* `by_level()` reads the same by the probe's level (the cycle's mean):
+  on its two plateaux the ripple is a quarter of a tenth of a volt, in
+  its turn most of the probe's swing -- **a stop's figure in millivolts
+  is mostly how long the probe stood in its turn**. `ripple(level=TURN)`
+  is page 2's own reading of the turn, for the stops without the ring:
+  nearer from stop to stop on one set of bytes, but not straight in the
+  steps (the factory's split reads half the fed sets' there, a third
+  whole), so it calibrates nothing;
+* `bend()` sets the second harmonic against the first: at twice the
+  first's angle below the threshold and against it above, it is the
+  probe's bent curve and no pair against the other -- which would stand
+  at one angle on both sides. That is what the ring showed;
+* `--dips` reads the ring in bins of 10 ms where it has a hundred weak
+  strokes to read.
+
 What it does not say
 --------------------
 
@@ -78,6 +109,9 @@ the drive); the table keeps whole stops. Warm, standing, closed loop only.
                                                   work, cylscan.deviation)
     python probecyl.py FILE --bytes 1=130 3=128 4=130 2=128
     python probecyl.py FILE --dips                the probe after weak strokes
+                                                  (at 10 ms on the ring)
+    python probecyl.py FILE --cold                the cold standing stops
+                                                  too (never written)
     python probecyl.py FILE... --write            the stops into the table
     python probecyl.py --fit                      GAIN from the table
 
@@ -126,12 +160,26 @@ PAIR_S = (0.030, 0.050)
 SMOOTH_STROKES = 9
 #: A stop shorter than this is not read.
 MIN_STOP_S = 240.0
+#: The ring (0x6B3): the harmonics of the cycle fitted, and the fewest
+#: samples a fit takes.
+ORDERS = (1, 2, 3, 4)
+RING_MIN = 300
+#: The probe in its turn, volts: `ripple()`'s `level` for page 2, the mean
+#: of the four frames about a pair -- the two middle thirds of the turn,
+#: wide enough for a fifth of a stop's pairs.
+TURN = (0.26, 0.51)
+#: The ring by the probe's level, volts of the cycle's mean: under the
+#: first the lean plateau, over the last the rich one, between them the
+#: probe's turn in three -- the switching threshold (0.435 V) in the
+#: middle one.
+LEVELS = (0.185, 0.335, 0.485, 0.610)
 #: One step of the fuel factor in per cent.
 STEP_PCT = 100.0 / 128
 #: `dips()`: the window after a stroke's frame, its step, and how deep an
 #: ordinary stroke may be.
 DIP_SPAN_S = (-0.2, 1.0)
 DIP_STEP_S = 0.04
+DIP_RING_S = 0.01
 ORDINARY_RPM = 4.0
 #: `dips()`: weak strokes a set needs (the loop's swing, 0.3 V, over their
 #: root is the noise: 100 leave 30 mV under a dip of 80 to 130).
@@ -170,22 +218,44 @@ class Phase:
             return None
         return (i - self.first + (t - self.T[i]) / span) / 4.0
 
+    def when(self, p):
+        """`at()` turned round: the time at which the phase is p cycles;
+        None outside the run."""
+        x = p * 4.0 + self.first
+        i = math.floor(x)
+        if i < 0 or i + 1 >= len(self.T):
+            return None
+        return self.T[i] + (x - i) * (self.T[i + 1] - self.T[i])
+
 
 # --- the ripple -------------------------------------------------------------
 
-def ripple(phase, samples, t0=None, t1=None):
+def ripple(phase, samples, t0=None, t1=None, level=None):
     """(the first harmonic of [(t, volts)] against the cycle, volts as a
     complex number; its standard error, volts; pairs of frames used) over
     t0..t1 -- the reading is Re(ripple x e^(2 pi i phase)); (None, None,
-    n) with too few pairs."""
+    n) with too few pairs. **With `level`, (lo, hi) volts, only the pairs
+    about which the probe stood there**: the mean of the four frames
+    about the pair -- one before it, one after, each 40 ms on, a cycle
+    and a fifteenth -- in lo..hi (`TURN`: the probe in its turn; what
+    the ring reads at every sample, `by_level()`)."""
     scc = scs = sss = scy = ssy = syy = 0.0
     n = 0
     two_pi = 2.0 * math.pi
-    for (ta, va), (tb, vb) in zip(samples, samples[1:]):
+    for i in range(len(samples) - 1):
+        (ta, va), (tb, vb) = samples[i], samples[i + 1]
         if not PAIR_S[0] < tb - ta < PAIR_S[1]:
             continue
         if (t0 is not None and ta < t0) or (t1 is not None and tb >= t1):
             continue
+        if level is not None:
+            if i < 1 or i + 2 >= len(samples):
+                continue
+            (t_, v_), (tc, vc) = samples[i - 1], samples[i + 2]
+            if not (PAIR_S[0] < ta - t_ < PAIR_S[1] and PAIR_S[0] < tc - tb < PAIR_S[1]):
+                continue
+            if not level[0] <= (v_ + va + vb + vc) / 4.0 < level[1]:
+                continue
         pa, pb = phase.at(ta), phase.at(tb)
         if pa is None or pb is None:
             continue
@@ -220,6 +290,112 @@ def contrasts(r, gain=None):
     """A ripple in steps of the fuel factor: (1 less 4) + i (2 less 3),
     the richer cylinder's side positive."""
     return r / (GAIN if gain is None else gain)
+
+
+# --- the ring: the probe at every conversion --------------------------------
+
+def cycle_rows(phase, ring, t0=None, t1=None):
+    """[(the cycle's phase, the probe less its mean over the one cycle
+    about the sample, that mean -- volts)] for every sample of `ring`
+    ([(pass, t, volts, age)], `read_all()`'s) within t0..t1 whose cycle is
+    whole: no pass missing from half a cycle before the sample to half a
+    cycle after it.
+
+    The mean over exactly one cycle holds none of the cycle's harmonics
+    and nearly all of the lambda loop's swing, so what is left is the
+    ripple and its noise, at every sample -- no pair of frames is needed
+    as `ripple()` needs one, and the mean says **where on its curve the
+    probe stood** (`LEVELS`)."""
+    ts = [r[1] for r in ring]
+    area = [0.0]                    # the integral of the series, sample to sample
+    for a, b in zip(ring, ring[1:]):
+        area.append(area[-1] + 0.5 * (a[2] + b[2]) * (b[1] - a[1]))
+
+    def upto(x, i):
+        """The integral to time x, which lies between samples i and i + 1."""
+        (_, ta, va, _), (_, tb, vb, _) = ring[i], ring[i + 1]
+        v = va + (vb - va) * (x - ta) / (tb - ta)
+        return area[i] + 0.5 * (va + v) * (x - ta)
+
+    out = []
+    for _, t, v, _ in ring:
+        if (t0 is not None and t < t0) or (t1 is not None and t >= t1):
+            continue
+        p = phase.at(t)
+        if p is None:
+            continue
+        a, b = phase.when(p - 0.5), phase.when(p + 0.5)
+        if a is None or b is None:
+            continue
+        ia, ib = bisect.bisect_right(ts, a) - 1, bisect.bisect_left(ts, b)
+        if ia < 0 or ib >= len(ring) or ib <= ia:
+            continue
+        if ring[ib][0] - ring[ia][0] != ib - ia:      # a pass missing in the cycle
+            continue
+        mean = (upto(b, ib - 1) - upto(a, ia)) / (b - a)
+        out.append((p, v - mean, mean))
+    return out
+
+
+def harmonics(rows, lo=None, hi=None):
+    """({order: the harmonic, volts as a complex number}, the standard
+    error of one, the samples) of `cycle_rows()`'s rows whose cycle's
+    mean lies in lo..hi volts -- least squares on `ORDERS`, the reading
+    Re(harmonic x e^(2 pi i order phase)); ({}, None, n) with under
+    `RING_MIN` samples. Order 1 is `ripple()`'s own quantity."""
+    two_pi = 2.0 * math.pi
+    m = 2 * len(ORDERS)
+    mat = [[0.0] * m for _ in range(m)]
+    vec = [0.0] * m
+    syy = 0.0
+    n = 0
+    for p, y, mean in rows:
+        if (lo is not None and mean < lo) or (hi is not None and mean >= hi):
+            continue
+        basis = []
+        for k in ORDERS:
+            basis.append(math.cos(two_pi * k * p))
+            basis.append(math.sin(two_pi * k * p))
+        for i, bi in enumerate(basis):
+            vec[i] += bi * y
+            row = mat[i]
+            for j, bj in enumerate(basis):
+                row[j] += bi * bj
+        syy += y * y
+        n += 1
+    if n < RING_MIN:
+        return {}, None, n
+    try:
+        x = _solve(mat, vec)
+    except ValueError:
+        return {}, None, n
+    left = max(syy - sum(a * b for a, b in zip(x, vec)), 0.0) / (n - m)
+    return ({k: complex(x[2 * i], -x[2 * i + 1]) for i, k in enumerate(ORDERS)},
+            math.sqrt(2.0 * left / n), n)
+
+
+def by_level(rows):
+    """[(lo, hi, the share of the samples, harmonics, se)] of
+    `cycle_rows()`'s rows in the bands of `LEVELS` by the cycle's mean:
+    the lean plateau, the three thirds of the probe's turn, the rich
+    plateau. A band with too few samples has no harmonics."""
+    edges = (None,) + LEVELS + (None,)
+    out = []
+    for lo, hi in zip(edges, edges[1:]):
+        h, se, n = harmonics(rows, lo, hi)
+        out.append((lo, hi, n / len(rows) if rows else 0.0, h, se))
+    return out
+
+
+def bend(h):
+    """Degrees by which the second harmonic's angle stands off twice the
+    first's, -180..180: **about 0 where the probe's curve bends upward
+    and about 180 where it bends down, if the second is the first one's
+    distortion** (a sine through a curve gives its square, at twice the
+    angle, with the sign of the bend); a pair fed richer than the other
+    would give the same angle on both sides."""
+    d = math.degrees(cmath.phase(h[2]) - 2.0 * cmath.phase(h[1]))
+    return (d + 180.0) % 360.0 - 180.0
 
 
 # --- GAIN -------------------------------------------------------------------
@@ -311,15 +487,16 @@ def free_fit(rows):
 
 # --- the probe after a weak stroke ------------------------------------------
 
-def dips(run, samples, depth=cylscan.WEAK_RPM):
+def dips(run, samples, depth=cylscan.WEAK_RPM, step=DIP_STEP_S):
     """{cylinder, and 0 for the four pooled: (weak strokes, [(seconds
     after the stroke's 0x280 frame, the front probe after a weak stroke
     less after an ordinary one, volts)])} -- the lean dip a weak stroke
-    leaves at the probe, and when. The lambda loop's swing is in every
-    sample and only averages out: a set of under `DIP_MIN` weak strokes
-    is left out."""
+    leaves at the probe, and when, in bins of `step` (page 2's 40 ms;
+    `DIP_RING_S` for the ring's samples). The lambda loop's swing is in
+    every sample and only averages out: a set of under `DIP_MIN` weak
+    strokes is left out."""
     ts = [t for t, _ in samples]
-    steps = int(round((DIP_SPAN_S[1] - DIP_SPAN_S[0]) / DIP_STEP_S)) + 1
+    steps = int(round((DIP_SPAN_S[1] - DIP_SPAN_S[0]) / step)) + 1
 
     def mean_after(times):
         acc, cnt = [0.0] * steps, [0] * steps
@@ -327,7 +504,7 @@ def dips(run, samples, depth=cylscan.WEAK_RPM):
             a = bisect.bisect_left(ts, t + DIP_SPAN_S[0])
             b = bisect.bisect_right(ts, t + DIP_SPAN_S[1])
             for k in range(a, b):
-                i = int(round((ts[k] - t - DIP_SPAN_S[0]) / DIP_STEP_S))
+                i = int(round((ts[k] - t - DIP_SPAN_S[0]) / step))
                 if 0 <= i < steps:
                     acc[i] += samples[k][1]
                     cnt[i] += 1
@@ -349,7 +526,7 @@ def dips(run, samples, depth=cylscan.WEAK_RPM):
         if len(weak[cyl]) < DIP_MIN or len(plain[cyl]) < 200:
             continue
         w, p = mean_after(weak[cyl]), mean_after(plain[cyl])
-        out[cyl] = (len(weak[cyl]), [(DIP_SPAN_S[0] + k * DIP_STEP_S, a - b)
+        out[cyl] = (len(weak[cyl]), [(DIP_SPAN_S[0] + k * step, a - b)
                                      for k, (a, b) in enumerate(zip(w, p))
                                      if a is not None and b is not None])
     return out
@@ -401,9 +578,18 @@ def status_bytes(path):
     return tuple(s["used"]) if s["used"] else None
 
 
-def read(path):
-    """(the warm named standing runs of `MIN_STOP_S` and more, the front
-    probe [(t, volts)], the rear probe the same) of a capture with 0x6B0."""
+def read_all(path, cold=False):
+    """(the warm named standing runs of `MIN_STOP_S` and more -- with
+    `cold` the cold ones too --, the front
+    probe [(t, volts)] of 0x6B0's page 2, the rear probe the same, the
+    ring) of a capture with 0x6B0. **The ring** is the front probe at
+    every conversion, 0x6B3 (`ecuframe.probe_ring()`; a recipe ending in
+    `-tel7`): [(the pass's number, t, volts, the probe's age at the pass
+    in ms)], [] on a capture without the frame. **Its samples are dated
+    as page 2's are, by the frame of the pass and not at the conversion**
+    some milliseconds before it (`_after_page2()`), so that `GAIN`'s
+    angle -- fitted on page 2 -- holds for both; a pass whose number
+    does not follow is dropped (a torn frame's)."""
     frames = canlog.parse_file(path)
     data = cylscan.read(path, frames)
     rows, _, _ = ecuframe.read_both(path, frames)
@@ -413,20 +599,70 @@ def read(path):
             for r in rows if r.page == 3]
     runs = [run for run in cylscan.idle_runs(data)
             if run.named and run.T[-1] - run.T[1] >= MIN_STOP_S
-            and (cylscan._at(data["oil"], run.T[1], 0.0) or 0.0) >= cylscan.WARM_OIL_C]
-    return runs, front, rear
+            and (cold or (cylscan._at(data["oil"], run.T[1], 0.0) or 0.0)
+                 >= cylscan.WARM_OIL_C)]
+    probe = ecuframe.read_probe(path, frames)
+    late = _after_page2(probe, [r for r in rows if r.page == 2])
+    ring = []
+    for n, t, raw, age in ecuframe.probe_ring(probe)[0]:
+        if not ring or (n > ring[-1][0] and t - late > ring[-1][1]):
+            ring.append((n, t - late, m59tel.scaled("front", raw), age))
+    _RING.clear()
+    _RING[os.path.abspath(path)] = ring
+    return runs, front, rear, ring
 
 
-def stop_rows(path, minutes=None, four=None):
+#: The ring of the capture `read_all()` read last, by its path: `read()`
+#: keeps its three results, and `ring_of()` finds the fourth without the
+#: capture being parsed again.
+_RING = {}
+
+
+def ring_of(path):
+    """The ring of a capture (`read_all()`'s fourth): the one just read,
+    else read now; [] for a path that is no file."""
+    key = os.path.abspath(path)
+    if key in _RING:
+        return _RING[key]
+    return read_all(path)[3] if os.path.isfile(path) else []
+
+
+def _after_page2(probe, page2):
+    """Seconds by which 0x6B3 stands behind the 0x6B0 page 2 of its own
+    burst on the bus, the median: the ECU asks for it later in the same
+    pass (a millisecond on `102` and `103`), and the ring is dated by
+    page 2's frame so that the two are one reading. 0.0 with no pair."""
+    times = [r.t for r in page2]
+    gaps = []
+    for r in probe:
+        i = bisect.bisect_left(times, r.t - 0.005)
+        for q in page2[i:i + 2]:
+            if q.counter == r.counter & 15 and abs(q.t - r.t) < 0.005:
+                gaps.append(r.t - q.t)
+                break
+    gaps.sort()
+    return gaps[len(gaps) // 2] if gaps else 0.0
+
+
+def read(path, cold=False):
+    """`read_all()` without the ring: (runs, front, rear)."""
+    return read_all(path, cold)[:3]
+
+
+def stop_rows(path, minutes=None, four=None, cold=False):
     """One dict a stop -- and, with `minutes`, one a piece of it -- of a
     capture: `FIELDS`, the ripple as `r`, the bytes' part as `x` (None
     with no bytes known). **`whole` marks the stop's own row alone**, never
     a piece that happens to span it (a window as long as the stop or
     longer is no piece; the audit's A015.4), and `minutes` must be a
-    positive, finite length."""
+    positive, finite length. On a capture with 0x6B3 each row holds the
+    ring's reading too (`ring`: the harmonics, their standard error, the
+    samples, the probe's age at the pass as its quartiles, and for the
+    whole stop `by_level()`'s bands); `cold` reads the cold stops too."""
     if minutes is not None and not (math.isfinite(minutes) and minutes > 0):
         raise ValueError(f"a window of {minutes} minutes: a positive length is wanted")
-    runs, front, rear = read(path)
+    runs, front, rear = read(path, cold)
+    ring = ring_of(path)
     cap = number(path)
     out = []
     status = []                                  # 0x6B2's four, read once if wanted
@@ -451,6 +687,7 @@ def stop_rows(path, minutes=None, four=None):
             if r is None:
                 continue
             rr, _, _ = ripple(phase, rear, a, b)
+            turn, turn_se, turn_n = ripple(phase, front, a, b, level=TURN)
             level = cylscan.deviation(run, *run.span(a, b))
             row = dict(cap=cap if cap is not None else os.path.basename(path),
                        t0=round(t0), min=round((t1 - t0) / 60.0, 1),
@@ -462,9 +699,25 @@ def stop_rows(path, minutes=None, four=None):
                        r=r, x=from_bytes(f) if f else None, whole=i == 0,
                        # the same two contrasts in the strokes' work, points
                        work=complex(level[1] - level[4], level[2] - level[3])
-                       if level else None)
+                       if level else None, ring=None,
+                       # the same in the probe's turn alone: (ripple, se,
+                       # the share of the pairs), None with too few
+                       turn=(turn, turn_se, turn_n / n) if turn is not None else None)
             for k, v in zip(("f1", "f3", "f4", "f2"), f or ("",) * 4):
                 row[k] = v
+            if ring:
+                rows = cycle_rows(phase, ring, a, b)
+                h, hse, hn = harmonics(rows)
+                if h:
+                    ages = sorted(g for _, t, _, g in ring[
+                        bisect.bisect_left(ring, (0, a), key=lambda r: (0, r[1])):
+                        bisect.bisect_left(ring, (0, b), key=lambda r: (0, r[1]))])
+                    row["ring"] = dict(
+                        h=h, se=hse, n=hn,
+                        # the whole stop alone is read by the probe's level
+                        levels=by_level(rows) if i == 0 else None,
+                        age=(ages[len(ages) // 4], ages[3 * len(ages) // 4])
+                        if ages else None)
             out.append(row)
     return out
 
@@ -517,13 +770,14 @@ def _pair(z):
     return f"1 less 4 {z.real:+5.1f}   2 less 3 {z.imag:+5.1f}"
 
 
-def report(path, minutes=None, four=None, out=sys.stdout):
-    rows = stop_rows(path, minutes, four)
+def report(path, minutes=None, four=None, out=sys.stdout, cold=False):
+    rows = stop_rows(path, minutes, four, cold)
     name = os.path.basename(path)
     print(f"{name}: the front probe against the engine's cycle; steps of the "
           f"fuel factor ({STEP_PCT:.2f} %), the richer cylinder's side +", file=out)
     if not rows:
-        print("    no warm named stop of four minutes with the ECU's frame", file=out)
+        print(f"    no {'' if cold else 'warm '}named stop of four minutes with the "
+              "ECU's frame", file=out)
         return rows
     for row in rows:
         x = contrasts(row["r"])
@@ -541,14 +795,72 @@ def report(path, minutes=None, four=None, out=sys.stdout):
             line += f" | less the bytes {_pair(x - row['x'])}"
         if row["work"] is not None:
             line += f" | the strokes' work, points {_pair(row['work'])}"
+        ring = row["ring"]
+        if ring and not row["whole"]:
+            line += f" | the ring {_polar(ring['h'][1])} (se {ring['se'] * 1000.0:.1f})"
         print(line, file=out)
+        if row["whole"] and row.get("turn"):
+            turn, turn_se, share = row["turn"]
+            print(f"      in the probe's turn (the four frames about a pair at "
+                  f"{TURN[0]:.2f}-{TURN[1]:.2f} V, {100.0 * share:.0f} % of the pairs): "
+                  f"{_polar(turn)} (se {turn_se * 1000.0:.1f})", file=out)
+        if ring and row["whole"]:
+            _report_ring(row, out)
     return rows
 
 
+def _polar(z):
+    return f"{abs(z) * 1000.0:5.1f} mV at {math.degrees(cmath.phase(z)):+6.1f} deg"
+
+
+def _report_ring(row, out):
+    """The whole stop on the ring: its first harmonic beside page 2's,
+    the higher ones, and the two by the probe's level."""
+    ring = row["ring"]
+    h = ring["h"]
+    x = contrasts(h[1])
+    age = ring["age"]
+    old = ("" if age is None else
+           f", the probe {age[0]}-{age[1]} ms old at the pass" if age[0] != age[1]
+           else f", the probe {age[0]} ms old at the pass")
+    line = (f"      the ring  {_polar(h[1])} (se {ring['se'] * 1000.0:.1f}; "
+            f"{ring['n']} samples at every conversion{old}) | by the probe {_pair(x)}")
+    if row["x"] is not None:
+        line += f" | less the bytes {_pair(x - row['x'])}"
+    print(line, file=out)
+    print("        the cycle's harmonics 2, 3, 4: "
+          + ", ".join(f"{abs(h[k]) * 1000.0:.1f} mV at {math.degrees(cmath.phase(h[k])):+.0f}"
+                      for k in ORDERS[1:]), file=out)
+    print("        by the probe's level (the mean over the cycle about each sample):",
+          file=out)
+    for lo, hi, share, hh, se in ring["levels"]:
+        band = (f"under {hi:.3f} V" if lo is None else f"over {lo:.3f} V" if hi is None
+                else f"{lo:.3f}-{hi:.3f} V")
+        line = f"          {band:>15}  {100.0 * share:4.1f} % of the samples"
+        if hh:
+            line += (f"   1st {_polar(hh[1])} (se {se * 1000.0:.1f})   2nd "
+                     f"{abs(hh[2]) * 1000.0:5.1f} mV, {bend(hh):+4.0f} deg off twice "
+                     f"the 1st's angle")
+        print(line, file=out)
+    below = [(hh, s_) for lo, hi, s_, hh, _ in ring["levels"]
+             if hh and hi is not None and hi <= LEVELS[1]]
+    above = [(hh, s_) for lo, hi, s_, hh, _ in ring["levels"]
+             if hh and lo is not None and lo >= LEVELS[2]]
+    if below and above:
+        print("        the 2nd harmonic: 0 deg off where the probe's curve bends up, "
+              "180 where it bends down, is the 1st one's distortion and no pair "
+              "against the other", file=out)
+
+
 def report_dips(path, out=sys.stdout):
-    runs, front, _ = read(path)
+    runs, front, _, ring = read_all(path)
+    step, every = DIP_STEP_S, 2
+    if ring:                        # the probe at every conversion: 10 ms
+        front, step, every = [(t, v) for _, t, v, _ in ring], DIP_RING_S, 4
     print(f"{os.path.basename(path)}: the front probe after a weak stroke less after "
-          "an ordinary one, mV, by the time from the stroke's 0x280 frame", file=out)
+          "an ordinary one, mV, by the time from the stroke's 0x280 frame"
+          + (f" -- at every conversion (0x6B3), {step * 1000.0:.0f} ms a bin"
+             if ring else ""), file=out)
     lag = -math.degrees(cmath.phase(GAIN)) / 360.0 % 1.0
     for run in runs:
         rpm = sum(run.R) / len(run.R)
@@ -556,13 +868,15 @@ def report_dips(path, out=sys.stdout):
         print(f"  {run.T[1]:6.0f} s  {(run.T[-1] - run.T[1]) / 60.0:5.1f} min; GAIN's "
               f"angle puts a cylinder's gas {lag:.2f} of a cycle after its frame: "
               f"{', '.join(f'{(lag + k) * cycle:.2f}' for k in (1, 2, 3))} s", file=out)
-        found = dips(run, front)
+        found = dips(run, front, step=step)
         if not found:
-            print(f"    under {DIP_MIN} weak strokes: not read", file=out)
+            weak = sum(1 for i in range(1, len(run))
+                       if run.E[i] is not None and run.E[i] <= -cylscan.WEAK_RPM)
+            print(f"    {weak} weak strokes, under {DIP_MIN}: not read", file=out)
         for cyl, (n, series) in sorted(found.items()):
             v, t = dip_of(series)
             who = f"cylinder {cyl}" if cyl else "the four pooled"
-            shown = "  ".join(f"{t:+.2f}:{v * 1000.0:+4.0f}" for t, v in series[::2])
+            shown = "  ".join(f"{t:+.2f}:{v * 1000.0:+4.0f}" for t, v in series[::every])
             print(f"    {who}, {n} weak strokes: deepest {v * 1000.0:+.0f} mV "
                   f"at {t:+.2f} s", file=out)
             print(f"      {shown}", file=out)
@@ -645,6 +959,8 @@ def main(argv=None):
                          "factor's table by the capture's number, else 0x6B2)")
     ap.add_argument("--dips", action="store_true",
                     help="the probe after each cylinder's weak strokes")
+    ap.add_argument("--cold", action="store_true",
+                    help="the cold standing stops too (never written to the table)")
     ap.add_argument("--write", action="store_true",
                     help="the whole stops into docs/engine-health/probe-cylinders.csv")
     ap.add_argument("--fit", action="store_true",
@@ -652,6 +968,8 @@ def main(argv=None):
     args = ap.parse_args(argv)
     if not args.files and not args.fit:
         ap.error("a capture, or --fit")
+    if args.cold and args.write:
+        ap.error("--cold reads; the table holds warm stops alone")
     four = _bytes_arg(args.bytes) if args.bytes else None
     for path in args.files:
         if args.dips:
@@ -659,7 +977,7 @@ def main(argv=None):
             continue
         if args.windows is not None and not (math.isfinite(args.windows) and args.windows > 0):
             ap.error("--windows wants a positive number of minutes")
-        rows = report(path, args.windows, four)
+        rows = report(path, args.windows, four, cold=args.cold)
         if args.write:
             try:
                 n = write_table(rows)

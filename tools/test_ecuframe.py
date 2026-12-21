@@ -7,6 +7,7 @@ with the ignition on and the engine stopped only, for that image's two
 changed calls stand in a loop the ECU leaves when the engine starts
 (`TheFirstCapture`, below; ecu/README.md, *The first write*).
 """
+import collections
 import contextlib
 import errno
 import io
@@ -77,7 +78,7 @@ def probe_capture(n, probe=lambda k: 100 + k % 50, lose=(), place=12, first=0,
     out = []
     for k in range(n):
         ms = start_ms + 10 * k
-        counter = (first + k) & 0xFF
+        counter = (first + k) & 15          # `D0DE` counts the bursts 0 to 15
         out.append(burst(ms))
         out.append(Frame(ms + 5, m59tel.CAN_ID,
                          m59tel.encode(counter & 15, {"front": probe(k)}
@@ -105,7 +106,8 @@ class Probe(unittest.TestCase):
     def test_the_frames_that_follow_give_every_pass_once(self):
         rows = ecuframe.read_probe("synthetic", probe_capture(400))
         samples, fig = ecuframe.probe_samples(rows)
-        self.assertEqual(fig, {"frames": 100, "follow": 99, "breaks": 0, "torn": 0})
+        self.assertEqual(fig, {"frames": 100, "follow": 99, "breaks": 0, "torn": 0,
+                               "missing": 0})
         self.assertEqual(len(samples), 6 + 4 * 99)
         # every pass from the first frame's oldest on, once and in order
         self.assertEqual([v for _, v in samples[5:]],
@@ -118,6 +120,39 @@ class Probe(unittest.TestCase):
         late, _ = ecuframe.probe_samples(
             ecuframe.read_probe("synthetic", probe_capture(8, place=8)))
         self.assertAlmostEqual(late[5][0], rows[0].t - 0.006)
+
+    def test_the_counter_turns_at_sixteen_and_no_pass_comes_twice(self):
+        """`102`, `103`: b0 counts 0 to 15. Read as an eight-bit counter,
+        every turn -- one frame in four -- started afresh and gave two
+        passes twice: 104-106 samples a second, 68 % of the frames
+        following."""
+        rows = ecuframe.read_probe("synthetic", probe_capture(400))
+        self.assertEqual({r.counter for r in rows}, {2, 6, 10, 14})
+        ring, fig = ecuframe.probe_ring(rows)
+        self.assertEqual((fig["follow"], fig["breaks"], fig["torn"], fig["missing"]),
+                         (99, 0, 0, 0))
+        self.assertEqual([n for n, _, _, _ in ring], list(range(len(ring))))
+        self.assertEqual(len(ring), 6 + 4 * 99)
+        # the time of the pass, and the probe's age at the frame's
+        self.assertAlmostEqual(ring[5][1], rows[0].t)
+        self.assertAlmostEqual(ring[0][1], rows[0].t - 0.05)
+        self.assertEqual({age for _, _, _, age in ring}, {0})
+
+    def test_frames_lost_are_numbered_by_the_counter_and_the_clock(self):
+        # one frame lost across the counter's turn (bursts 14 -> 6), and
+        # four in a row: sixteen passes on, the same count -- the clock's
+        lose = {110} | {202, 206, 210, 214}
+        rows = ecuframe.read_probe("synthetic", probe_capture(400, lose=lose))
+        ring, fig = ecuframe.probe_ring(rows)
+        self.assertEqual((fig["follow"], fig["breaks"], fig["torn"]), (92, 2, 0))
+        self.assertEqual(fig["missing"], 2 + 14)
+        numbers = [n for n, _, _, _ in ring]
+        self.assertEqual(numbers, sorted(set(numbers)))
+        steps = [b - a for a, b in zip(numbers, numbers[1:])]
+        self.assertEqual(sorted(s for s in steps if s != 1), [3, 15])
+        # every pass kept carries its own burst's probe
+        for n, _, v, _ in ring[3:]:             # the first three: before burst 0
+            self.assertEqual(v, 100 + (n - 3) % 50)
 
     def test_a_frame_lost_starts_afresh_and_loses_two_passes(self):
         rows = ecuframe.read_probe("synthetic", probe_capture(400, lose={102}))
@@ -1719,6 +1754,96 @@ class TheRunningEngine(unittest.TestCase):
         for n in named:
             self.assertEqual(n["step"], 0)
             self.assertGreater(n["share"], 0.98)
+
+
+class TheLoopAtEveryConversion(unittest.TestCase):
+    """`--lambda` with the ring (0x6B3): the probe's crossing to the
+    controller's jump at 10 ms."""
+    Row = collections.namedtuple("Row", "t page fields")
+
+    def loop(self, wait=10, back=(), passes=6000):
+        """A controller that jumps down the pass after the probe reads
+        rich and up `wait` passes after it reads lean; the probe turns
+        50 passes after each jump, and in the half cycles of `back`
+        stands rich again from the wait's fifth pass to the jump (the
+        next cylinder's gas). (rows, ring)."""
+        rows, ring = [], []
+        lam, rich, since, pending, half = 0x8000, False, 0, None, 0
+        for k in range(passes):
+            t = 10.0 + 0.01 * k
+            since += 1
+            if since == 50:                 # the gas of the last jump arrives
+                rich = not rich
+                pending = 1 if rich else wait
+                half += 1
+            shown = rich
+            if pending is not None and not rich and half in back \
+                    and wait - pending >= 4:
+                shown = True
+            ring.append((t - 0.003, 150 if shown else 100))
+            if pending is not None:
+                pending -= 1
+                if pending < 0:
+                    lam += -320 if rich else 320
+                    pending, since = None, 0
+            elif rich:
+                lam -= 6
+            else:
+                lam += 6
+            if k % 4 in (2, 3):
+                fields = {"lambda": lam}
+                if k % 4 == 2:
+                    fields["front"] = 150 if shown else 100
+                else:
+                    fields["rear"] = 160
+                rows.append(self.Row(t, k % 4, fields))
+        return rows, ring
+
+    def test_the_wait_on_the_lean_side_is_read_to_a_pass(self):
+        rows, ring = self.loop(wait=10)
+        d = ecuframe.lambda_loop(rows, 10.0, 70.0, ring=ring)
+        up = sorted(v for v, g in d["lag10"] if g > 0)
+        down = sorted(v for v, g in d["lag10"] if g < 0)
+        self.assertGreater(len(up), 5)
+        self.assertGreater(len(down), 5)
+        # the crossing's conversion to the frame that shows the jump
+        self.assertAlmostEqual(up[len(up) // 2], 0.103, delta=0.0011)
+        self.assertAlmostEqual(down[len(down) // 2], 0.013, delta=0.0011)
+        self.assertEqual(d["back"], {+1: 0, -1: 0})
+        # page 2 alone reads the same to its 40 ms
+        self.assertIsNone(ecuframe.lambda_loop(rows, 10.0, 70.0)["lag10"])
+        old = sorted(v for v, g in d["lag"] if g > 0 and v is not None)
+        self.assertAlmostEqual(old[len(old) // 2], 0.10, delta=0.045)
+
+    def test_a_probe_back_on_the_old_side_does_not_end_the_wait(self):
+        rows, ring = self.loop(wait=10, back=set(range(0, 200, 4)))
+        d = ecuframe.lambda_loop(rows, 10.0, 70.0, ring=ring)
+        up = [v for v, g in d["lag10"] if g > 0]
+        self.assertNotIn(None, up)
+        self.assertGreater(d["back"][+1], 0)
+        self.assertEqual(d["back"][-1], 0)
+        up.sort()
+        self.assertAlmostEqual(up[len(up) // 2], 0.103, delta=0.0011)
+
+    def test_103s_stop(self):
+        """Release 3's warm stop: the jump down a pass after the probe
+        reads rich, the jump up ten passes after it reads lean -- and in
+        the stop's second minute, the rear probe at 0.54 V, at once."""
+        path = os.path.join(TheFirstCapture.FIX, "103_cyl2860tel7b_z1.txt")
+        if not os.path.exists(path):
+            raise unittest.SkipTest("fixture absent")
+        frames = ecuframe.canlog.parse_file(path)
+        rows, _ = ecuframe.read(path, frames)
+        ring = ecuframe.probe_samples(ecuframe.read_probe(path, frames))[0]
+        med = lambda xs: sorted(xs)[len(xs) // 2]       # noqa: E731
+        d = ecuframe.lambda_loop(rows, 1084.0, 1565.0, ring=ring)
+        self.assertGreater(len(d["lag10"]), 100)
+        self.assertNotIn(None, [v for v, _ in d["lag10"]])
+        self.assertAlmostEqual(med([v for v, g in d["lag10"] if g < 0]), 0.011, delta=0.003)
+        self.assertAlmostEqual(med([v for v, g in d["lag10"] if g > 0]), 0.10, delta=0.02)
+        self.assertGreater(d["back"][+1], 10)
+        early = ecuframe.lambda_loop(rows, 1114.0, 1174.0, ring=ring)
+        self.assertLess(med([v for v, g in early["lag10"] if g > 0]), 0.035)
 
 
 # --- the frames as samples, for the tools written on VCDS's groups ----------

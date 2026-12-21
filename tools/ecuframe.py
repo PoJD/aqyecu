@@ -110,6 +110,12 @@ the peaks, the gas's time (the controller crossing its median to the
 next jump) and the probe's crossing to the jump, each side apart; the
 controller's median and detrended sd, the probes' medians. A run with
 under `LOOP_JUMPS_MIN` jumps a minute is the open loop of a cold engine.
+**On a capture with 0x6B3 the probe's crossing to the jump is read at
+every conversion** (21/12/2026): of the jumps seen between two frames one
+pass apart, the time from the first conversion on the new side to the
+jump -- to a pass where page 2 gave 40 ms -- and how often the probe
+stood back on the old side when the jump came (the next cylinder's gas;
+the hold runs on through it).
 
 **The knocks, by gear** (`--knocks`, 19/12/2026, the owner's question:
 cylinder 2's retard about 5,000 rpm -- at which engine speed, in which
@@ -137,9 +143,13 @@ probe's byte at the last six of the ECU's passes -- the probe is
 converted once in 10 ms, and page 2 above carries one conversion in
 four -- with the A/D scan's place and the cylinder counter
 (`m59tel.decode_probe`). `read_probe()` reads the frames,
-`probe_samples()` puts them in a row: a frame four bursts after the one
+`probe_ring()` numbers their passes and `probe_samples()` dates each by
+its conversion: a frame four bursts after the one
 before shares its first two samples with that one's last two and gives
-four new ones, so a frame lost costs two passes and not six. The report
+four new ones, so a frame lost costs two passes and not six. **The
+frame's counter turns at sixteen** (`PROBE_COUNTER`; the ECU's burst
+counter counts 0 to 15), so the passes are numbered by its step and the
+adapter's clock, whole turns from the clock. The report
 says how many frames follow, the samples a second, the scan's place and
 the probe's age at the frame's pass, and whether the frame's last sample
 is page 2's of the same burst.
@@ -252,7 +262,8 @@ the P-code, the record's states and what its filings stored alone).
                                                  conversion (`...-tel7`); exit 1 without it
     python tools/ecuframe.py --lambda [--pieces MIN] FILE...
                                                  the lambda loop at every standing
-                                                 idle, update by update
+                                                 idle, update by update (with 0x6B3
+                                                 the probe's crossing to a pass)
     python tools/ecuframe.py FILE --vcds LOG... [--offset S...]
                                                  the frame against VCDS, field by field;
                                                  exit 1 unless every field agrees
@@ -586,36 +597,70 @@ def read_probe(path, frames=None):
             for f in frames if f.can_id == CAN_ID4 and len(f.data) == 8]
 
 
-def probe_samples(probe):
-    """([(t, the probe's byte)] -- one for each pass, 100 a second --, the
-    figures) of `read_probe()`'s rows. A frame follows the one before it
-    when its burst counter is four on and its first two bytes are that
-    one's last two: its last four are new, each `PASS_S` before the next,
-    the last converted `m59tel.probe_age()` of the frame's place before
-    the frame's own time (the five before it are given that age too: the
-    frame says the scan's place at its own pass alone). Any other frame
-    starts afresh with all six (`breaks`); `torn` counts the frames four
-    on whose two shared bytes differ -- a pass that came twice or not at
-    all, or a frame filled while the one before waited."""
-    out, fig = [], {"frames": len(probe), "follow": 0, "breaks": 0, "torn": 0}
-    last = None
+#: 0x6B3's b0 is the ECU's burst counter `D0DE`, which counts 0 to 15:
+#: two frames stand a multiple of four bursts apart modulo this, and the
+#: adapter's clock says how many sixteens lie between them.
+PROBE_COUNTER = 16
+
+
+def probe_ring(probe):
+    """([(n, t, byte, age)] -- every pass the frames hold, once, n the
+    pass's number counted on from the first frame's oldest, t the time of
+    the pass by its frame's own clock (`PASS_S` back for each pass before
+    the frame's), age the ms from the probe's conversion to the frame's
+    pass (`m59tel.probe_age()` of the frame's place) --, the figures) of
+    `read_probe()`'s rows.
+
+    The burst counter b0 counts 0 to 15 (`PROBE_COUNTER`), so the passes
+    from one frame to the next are its step modulo 16 and as many whole
+    sixteens as the adapter's clock says. A frame **follows** the one
+    before it when that is four and its first two bytes are that one's
+    last two: its last four are new. A frame further on (`breaks`: one or
+    more lost between) gives all six, and the passes between are missing
+    -- n says how many. `torn` counts the frames four on whose two shared
+    bytes differ -- a pass that came twice or not at all, or a frame
+    filled while the one before waited: all six are taken, two pass
+    numbers twice. (Read as an eight-bit counter until 21/12/2026: every
+    turn of the counter, one frame in four, then started afresh and gave
+    two passes twice -- 104-106 samples a second where the probe is
+    converted 100 times.)"""
+    out, fig = [], {"frames": len(probe), "follow": 0, "breaks": 0, "torn": 0,
+                    "missing": 0}
+    last, n = None, m59tel.PROBE_N - 1
     for r in probe:
         new = m59tel.PROBE_N
-        if last is not None and (r.counter - last.counter) % 256 == 4 \
-                and r.t - last.t < 6 * PASS_S:
-            if r.six[:2] == last.six[4:]:
+        if last is not None:
+            step = (r.counter - last.counter) % PROBE_COUNTER
+            turns = round(((r.t - last.t) / PASS_S - step) / PROBE_COUNTER)
+            step += PROBE_COUNTER * max(turns, 0)
+            if step == 0:                       # the same count, a turn on
+                step = PROBE_COUNTER
+            n += step
+            if step == 4 and r.six[:2] == last.six[4:]:
                 new = 4
                 fig["follow"] += 1
-            else:
+            elif step == 4:
                 fig["torn"] += 1
-        elif last is not None:
-            fig["breaks"] += 1
-        for k in range(new):
-            j = m59tel.PROBE_N - new + k
-            out.append((r.t - m59tel.probe_age(r.place) / 1000.0
-                        - (m59tel.PROBE_N - 1 - j) * PASS_S, r.six[j]))
+            else:
+                fig["breaks"] += 1
+                fig["missing"] += max(step - m59tel.PROBE_N, 0)
+        age = m59tel.probe_age(r.place)
+        for j in range(m59tel.PROBE_N - new, m59tel.PROBE_N):
+            back = m59tel.PROBE_N - 1 - j
+            out.append((n - back, r.t - back * PASS_S, r.six[j], age))
         last = r
     return out, fig
+
+
+def probe_samples(probe):
+    """([(t, the probe's byte)] -- one for each pass, 100 a second --, the
+    figures) of `read_probe()`'s rows: `probe_ring()`'s passes, each dated
+    at its conversion -- the last converted `m59tel.probe_age()` of the
+    frame's place before the frame's own time (the five before it are
+    given that age too: the frame says the scan's place at its own pass
+    alone)."""
+    ring, fig = probe_ring(probe)
+    return [(t - age / 1000.0, v) for _, t, v, age in ring], fig
 
 
 def report_probe(path, out=sys.stdout):
@@ -638,9 +683,11 @@ def report_probe(path, out=sys.stdout):
     n = fig["frames"]
     print(f"  a frame follows the one before (four bursts on, two samples "
           f"shared): {fig['follow']} of {n - 1} ({100 * fig['follow'] / max(n - 1, 1):.1f} %); "
-          f"started afresh {fig['breaks']}, shared bytes apart {fig['torn']}", file=out)
+          f"a frame or more lost between {fig['breaks']}, shared bytes apart "
+          f"{fig['torn']}", file=out)
     took = samples[-1][0] - samples[0][0]
-    print(f"  samples: {len(samples)}, {(len(samples) - 1) / took if took else 0:.0f} a second; "
+    print(f"  samples: {len(samples)}, {(len(samples) - 1) / took if took else 0:.0f} a second "
+          f"of the 100 converted ({fig['missing']} passes lost with their frames); "
           f"mean {statistics.fmean(volts):.3f} V, {min(volts):.3f} to {max(volts):.3f}",
           file=out)
     print("  the A/D scan's place at the frame's pass (the entry converted next, "
@@ -1895,10 +1942,12 @@ def _detrended_sd(pts, span):
     return statistics.pstdev(res) if len(res) > 1 else None
 
 
-def lambda_loop(rows, t0, t1, span=5.0):
+def lambda_loop(rows, t0, t1, span=5.0, ring=None):
     """The lambda controller over [t0, t1], update by update, from the
     frame's full word on pages 2 and 3 (every 10 or 30 ms) and the front
-    probe on page 2 (every 40 ms). A dict:
+    probe on page 2 (every 40 ms) -- or, with `ring` (`probe_samples()`'s
+    [(t, byte)] of a capture with 0x6B3), the front probe at every
+    conversion, 10 ms. A dict:
 
     ramp      the ramp's step in counts of `C802` (the commonest step
               between frames 10 ms apart), and `per_update_ms` the time
@@ -1918,6 +1967,17 @@ def lambda_loop(rows, t0, t1, span=5.0):
               frame: 0 to 0.04 is "at once"); None where the probe's last
               frame before the jump still stood on the old side. sign the
               jump's: +1 up (the probe read lean), -1 down
+    lag10     with `ring` alone, [(s, sign)] the same at 10 ms, of the
+              jumps seen between two frames one pass apart (`near`: the
+              controller's word comes 10 and 30 ms apart, and a jump is
+              dated to the later frame): from the first sample of the
+              stretch on the new side that set the jump off -- **a
+              stretch back on the old side just before the jump is
+              stepped over**, the wait on the lean side runs on through
+              it (`back`: {sign: such jumps}; one that ends before the
+              jump is not told from the crossing, and the last stretch
+              is read); None with no sample on the new side since the
+              jump before
     mean, sd  the controller's median and detrended sd in %, and the
               front and rear probes' median in V, the share of the
               front's frames over the threshold
@@ -1945,12 +2005,15 @@ def lambda_loop(rows, t0, t1, span=5.0):
     jumps = []
     for (ta, a), (tb, b) in zip(lam, lam[1:]):
         if tb - ta < LAMBDA_NEAR_S and abs(b - a) >= JUMP_RAMPS * ramp:
-            jumps.append((tb, b - a, a))
+            jumps.append((tb, b - a, a, tb - ta))
     mid = statistics.median(v for _, v in lam)
     halves, peaks, td, lag = [], [], [], []
+    lag10, back = [], {+1: 0, -1: 0}
     ts = [t for t, _ in lam]
     fts = [t for t, _ in front]
-    for (ta, da, _), (tb, db, before) in zip(jumps, jumps[1:]):
+    fine = [(t, v) for t, v in ring if t0 <= t <= t1] if ring else []
+    rts = [t for t, _ in fine]
+    for (ta, da, _, _), (tb, db, before, seen) in zip(jumps, jumps[1:]):
         sign = -1 if da > 0 else +1      # a jump up is followed by a ramp down
         halves.append((tb, tb - ta, -sign))
         peaks.append((-sign, (before - mid) * pct))
@@ -1975,13 +2038,29 @@ def lambda_loop(rows, t0, t1, span=5.0):
             while k > 0 and front[k - 1][0] > ta and (front[k - 1][1] > PROBE_THRESHOLD) == rich:
                 k -= 1
             lag.append((tb - front[k][0], -1 if rich else +1))
+        if fine and seen < 0.015:
+            side = -1 if rich else +1
+            k = bisect.bisect_right(rts, tb) - 1
+            stepped = False
+            while k >= 0 and fine[k][0] > ta and (fine[k][1] > PROBE_THRESHOLD) != rich:
+                k -= 1
+                stepped = True
+            if k < 0 or fine[k][0] <= ta:
+                lag10.append((None, side))
+            else:
+                while k > 0 and fine[k - 1][0] > ta \
+                        and (fine[k - 1][1] > PROBE_THRESHOLD) == rich:
+                    k -= 1
+                lag10.append((tb - fine[k][0], side))
+                back[side] += stepped
     over = sum(1 for _, v in front if v > PROBE_THRESHOLD)
     return dict(
         t0=t0, t1=t1, frames=len(lam), ramp=ramp, ramp_far=per_far,
         per_update_ms=(30.0 * ramp / per_far) if per_far else None,
         ramp_pct=ramp * pct * (1000.0 / ((30.0 * ramp / per_far) if per_far else 10.0)),
-        jumps=[(t, d) for t, d, _ in jumps], halves=halves, peaks=peaks,
-        td=td, lag=lag, mean=(mid - 0x8000) * pct,
+        jumps=[(t, d) for t, d, _, _ in jumps], halves=halves, peaks=peaks,
+        td=td, lag=lag, lag10=lag10 if ring else None, back=back,
+        mean=(mid - 0x8000) * pct,
         sd=_detrended_sd([(t, (v - 0x8000) * pct) for t, v in lam], span),
         front=_median([m59tel.scaled("front", v) for _, v in front]),
         over=over / len(front) if front else None,
@@ -1999,11 +2078,14 @@ def report_lambda(path, out=sys.stdout, minutes=None):
     import cylscan
     frames = canlog.parse_file(path)
     rows, _ = read(path, frames)
+    ring = probe_samples(read_probe(path, frames))[0] or None
     name = os.path.basename(path)
     runs = [(r.T[1], r.T[-1]) for r in cylscan.idle_runs(cylscan.read(path, frames))
             if r.T[-1] - r.T[1] >= LAMBDA_RUN_S]
     print(f"{name}: the lambda loop at every standing idle, from the frame "
-          f"(the controller every 10/30 ms, the front probe every 40 ms)", file=out)
+          f"(the controller every 10/30 ms, the front probe every 40 ms"
+          + (f" and, on 0x{CAN_ID4:03X}, at every conversion" if ring else "") + ")",
+          file=out)
     if not runs:
         print(f"  no standing idle of {LAMBDA_RUN_S:.0f} s", file=out)
     for a, b in runs:
@@ -2013,7 +2095,7 @@ def report_lambda(path, out=sys.stdout, minutes=None):
             pieces += [(a + k * 60 * minutes, min(b, a + (k + 1) * 60 * minutes))
                        for k in range(n)]
         for k, (x, y) in enumerate(pieces):
-            d = lambda_loop(rows, x, y)
+            d = lambda_loop(rows, x, y, ring=ring)
             head = f"  {x:7.0f}-{y:7.0f} s" + ("" if k == 0 else "   piece")
             if d is None:
                 print(head + "  too few frames", file=out)
@@ -2049,6 +2131,17 @@ def report_lambda(path, out=sys.stdout, minutes=None):
                 print(f"           controller median {d['mean']:+.2f} %, detrended sd {d['sd']:.2f} %;"
                       f" front {d['front']:.3f} V, over 435 mV {100 * d['over']:.0f} %;"
                       f" rear {d['rear']:.3f} V", file=out)
+                if d["lag10"]:
+                    fu = [v for v, g in d["lag10"] if g > 0 and v is not None]
+                    fd = [v for v, g in d["lag10"] if g < 0 and v is not None]
+                    mu = sum(1 for v, g in d["lag10"] if g > 0 and v is None)
+                    md = sum(1 for v, g in d["lag10"] if g < 0 and v is None)
+                    print(f"           at every conversion, the {len(d['lag10'])} jumps seen within"
+                          f" one pass: the probe's crossing to the jump up"
+                          f" {_q(fu, .5) * 1000:.0f} ms ({_q(fu, .25) * 1000:.0f}-{_q(fu, .75) * 1000:.0f}),"
+                          f" down {_q(fd, .5) * 1000:.0f} ms ({_q(fd, .25) * 1000:.0f}-{_q(fd, .75) * 1000:.0f});"
+                          f" the probe back on the old side at the jump {d['back'][+1]} up,"
+                          f" {d['back'][-1]} down; no crossing seen {mu} up, {md} down", file=out)
 
 
 # --- reports --------------------------------------------------------------

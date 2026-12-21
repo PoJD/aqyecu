@@ -110,7 +110,8 @@ conversion in four. `build_ring()` is 199 bytes behind bank 8's part
 pass of the running engine it moves five probe bytes down in message
 object 14's data (`OBJ6`, the ring is the object's own bytes: no RAM
 taken) and puts the probe of that pass behind them; on the pass of
-every burst 2 of four it writes the burst counter and the scan's place
+every burst 2 of four it writes the burst counter (`BURST`, which counts
+0 to 15: 2, 6, 10 and 14 on the car) and the scan's place
 with the cylinder counter beside them and asks for the frame, 0x6B3
 (`CAN_ID4`; `decode_probe`, `probe_age`). Two samples are shared by one
 frame and the next. `checks_tel7()` runs it on the interpreter.

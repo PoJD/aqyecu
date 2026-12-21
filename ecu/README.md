@@ -552,6 +552,22 @@ routine below resolves consistently under it.
   jumps up and 57 of 390 down the probe's last frame (every 40 ms)
   still stood on the old side: the ECU read a crossing the frame did
   not catch.
+- **The crossing to the jump, at every conversion** (21/12/2026;
+  `103`'s warm stop of eight minutes and `102`'s cold standing idle on
+  `…-tel7`, the front probe every 10 ms on 0x6B3; `tools/ecuframe.py
+  --lambda`, of the jumps seen between two frames one pass apart):
+  **the jump down comes 11 ms after the conversion that read rich**
+  (the quartiles 10–12) — the update of the next pass; **the jump up
+  101 ms after the one that read lean** (70–122 on `103`; 102, 101–133,
+  on `102` from its second minute) — **nine or ten updates of hold
+  with the command at its bottom**, the asymmetry `C81A` at 118–119
+  (*The rear loop and the bias*). **No crossing went unseen** (138 and
+  91 jumps): what 40 ms missed was the probe gone back — in 24 of
+  `103`'s 72 jumps up and 14 of `102`'s 52 the probe stood rich again
+  at the jump, the next cylinder's gas (`docs/engine-health/open.md`
+  S1, *The probe at every conversion*), and **the hold ran on through
+  it**, as the code has it: the crossing is taken once and the wait
+  counted down.
 - **The gains** (`0x13BF3`–`0x13D0B`): the ramp from slot `0x02D8`
   (map **`0xA57F`**: engine speed 800 / 1,400 … rpm, load `A6` 30 / 35 /
   46 …, data at `0xA593`, first row 11 11 18 18 …), the jump from slot
@@ -671,7 +687,18 @@ pointer offset 0 (`C5EA`; at `0x12` those slots do not hold these tables).
     for ten calls (`0x71FE`), `C0FE` bits 3 and 4, `C106` bit 7 and
     `C90C` bit 4 clear, and no diagnosis running. **Neither engine
     speed nor load is in it.** Whether `D0AC` reaches 100 at a warm
-    idle is *not read*.
+    idle was *not read* — **and on the car the proportional part runs
+    there** (*measured* 21/12, `103`'s warm stop, the hold on the lean
+    side read at every conversion against the rear probe, half a minute
+    at a time, 037.3 at −1 throughout): **no hold with the rear probe
+    at 0.535 V** (the jump up 10–11 ms after the lean reading, as the
+    jump down), **2 updates at 0.555 V, 7 at 0.575, 9 to 12 at
+    0.59–0.65 V** — `C81A` from 128 or over down to 118 as the rear
+    probe climbed through the stop's first three minutes. The map's
+    123 and the integrator's −1 doubled give 121, seven updates; the
+    rest, +7 to −2 counts, is the proportional part following the rear
+    probe about its 0.63 V. In mixture it is what *What a step is
+    worth* says: ten updates at 6 / 20 are under 0.1 %.
   - **When the integrator integrates** (`C873` bit 0): all of that and
     `D33F` bit 0 (`0x1F858`–`0x1F886`): **`A4` from 38 to 100 —
     1,520 to 4,000 rpm** (`0x7206`, `0x7205`) — and **`A6` between the
@@ -4347,7 +4374,7 @@ today: one sample in 40 ms, 3.75 an engine cycle at the idle).
 
   | byte | what |
   |---|---|
-  | b0 | the burst counter `D0DE`, all eight bits (0x6B0's b0 is its low four) |
+  | b0 | the burst counter `D0DE`, the whole byte — **which counts 0 to 15** (*measured*, `102`, `103`: 2, 6, 10 and 14 alone), so it is 0x6B0's b0 again, one count in sixteen bursts |
   | b1–b6 | the front probe `C816` at the last six passes, **the oldest first**, b6 this pass's; `m59tel.scaled("front", …)` V as on page 2 |
   | b7 | bits 7–2: the A/D scan's place, the entry converted next, 0–29 (`(2C − 05A2) / 4`); bits 1–0: the cylinder counter `3E` |
 
@@ -4447,10 +4474,15 @@ today: one sample in 40 ms, 3.75 an engine cycle at the idle).
   release 2; `102`, `103`): **the kept RAM did not outlive the write**
   — 0x6B2 said IMAGE before the first start, and set B was saved again
   over CAN. **0x6B3 came from the first pass of the running engine**,
-  104–106 samples a second (the adapter's catch), **its last sample page
-  2's front probe** of the same burst in 99.7 % (`102`) and 95.9 %
-  (`103`); a frame following the one before in 68 %, its two shared
-  samples never apart. **At the idle the pass is locked to the scan**:
+  **94–95 samples a second of the 100 converted** (the adapter's catch:
+  a frame following the one before in 90–91 %, its two shared samples
+  never apart, two passes lost with every frame lost), **its last sample
+  page 2's front probe** of the same burst in 99.7 % (`102`) and 95.9 %
+  (`103`). (Read the same day as 104–106 samples a second and 68 %
+  following: b0 was taken for an eight-bit count where `D0DE` counts 0
+  to 15, so every turn of it — one frame in four — was read as a break
+  and gave two passes twice. `ecuframe.probe_ring()` numbers the passes
+  by the count modulo 16 and the adapter's clock; corrected 21/12.) **At the idle the pass is locked to the scan**:
   the front probe is entries 1, 11 and 21, so the place read modulo ten
   is its phase — 5 in 81 % of `102`'s idle frames (the probe 3 ms old in
   72 %), 4 and 5 in 88 % of `103`'s. **Above 3,000 rpm it is not**
@@ -4463,19 +4495,42 @@ today: one sample in 40 ms, 3.75 an engine cycle at the idle).
   **The intake-air row** (*The spark by the intake air*): the spark at
   the pulls is the main map's sum less its steps, within a step in 98 %
   (`engine-health/open.md` S4, *Release 3 read*).
-- **Not checked, and not known**: **nothing of it has run in the car.**
-  That the scan runs every millisecond and the pass every ten of them,
-  so that each pass holds a new conversion and never the same one
-  twice, is *reasoned* from the code and is what b7 and the shared
-  bytes are in the frame to say — a place that wanders says the two
-  are not locked, and then some passes repeat a conversion and some
-  skip one. Whether the adapter takes 25 more frames a second of the
-  ECU's on top of the 200 it takes (`framecheck.py`, the catch in
-  `ecuframe.py`'s report). That object 14 is free on the car as it is
-  in the image. **What the ripple is worth at 100 a second** — the
-  probe's own time, the gas's way to it — is `probecyl.py`'s to read
-  on the first capture; its calibration rests on page 2's samples, and
-  how the ring enters it is decided there.
+- **What was not known before the car, and what the car said**
+  (21/12, `102`, `103`). *That the scan runs every millisecond and the
+  pass every ten of them*: **held at the idle** — the place modulo ten
+  one value or two neighbours, each pass a new conversion, the probe 2
+  ms old at the pass on `103`'s warm stop and 3 ms on `102`'s cold one
+  — **and not above 3,000 rpm** (*Read on the car*). *Whether the
+  adapter takes 25 more frames a second*: it takes nine in ten of
+  them, the catch of 0x6B0 unchanged at the idle. *That object 14 is
+  free on the car*: the frame comes, nothing else changed.
+- **What the ring is worth — read 21/12 at the desk** (was
+  `docs/proposals.md`'s F7; `tools/probecyl.py`, `tools/ecuframe.py
+  --lambda`; `docs/engine-health/open.md` S1, *The probe at every
+  conversion*):
+  - **the ripple once a cycle is page 2's own, at half its error**:
+    `103`'s warm stop 71.9 mV at −62.7° on the ring for 70.4 at −62.9
+    on page 2 (standard error 0.4 for 0.9 mV), `102`'s cold stop 50.9
+    at −56.9 for 51.8 at −56.6 — the ring dated by page 2's frame of
+    the same burst, which 0x6B3 follows by a millisecond, so that
+    `probecyl.GAIN`, fitted on page 2, holds for both. **The
+    calibration stays on page 2** (every capture with 0x6B0 has it,
+    two have the ring), the ring printed beside it;
+  - **the ripple is the probe's turn**: with the cycle's own mean of
+    the probe under 0.185 V or over 0.61 V — the plateaux, half the
+    time — the first harmonic is 24 mV; in the turn's middle third
+    (0.335–0.485 V, the threshold in it) 183 mV, most of the probe's
+    swing. What a stop's figure in millivolts measures is mostly **how
+    much of the time the probe stood in its turn**;
+  - **the second harmonic is the first one's distortion, not a pair
+    against the other**: 20 to 32 mV on either side of the threshold,
+    at twice the first's angle below it (−21°) and against it above
+    (+171°) — the sign of the curve's bend — and 2 mV left of the two
+    over the whole swing;
+  - **the lambda controller's hold, read to a pass**: the jump down 11
+    ms after the probe's conversion reads rich, the jump up 101 ms
+    after it reads lean (*The lambda controller*, *The rear loop and
+    the bias*).
 
 ## The procedure
 

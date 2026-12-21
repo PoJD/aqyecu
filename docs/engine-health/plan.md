@@ -392,8 +392,10 @@ probe by cylinder is read on standing stops) and set B's second, with
   (`ecuframe.py`'s report, `framecheck.py`).
 
 **What it does not decide**: whether the ripple at 100 a second names
-the cylinders better than page 2's (`probecyl.py` is taught the ring
-on this capture, not before), and the summer — these are heat-soaked
+the cylinders better than page 2's — **read 21/12 on `102` and `103`:
+the same ripple at half the error, the second harmonic the first one's
+distortion, the pairs' means still unread** (`open.md` S1, *The probe
+at every conversion*) — and the summer — these are heat-soaked
 pulls on a winter night, small samples; the drive at 20 °C outside
 (*Later*, Part 1) stays the reading of July.
 
@@ -1019,7 +1021,9 @@ ranking is.
   rpm none in every band read** (46.5 s under 12 °C, 41.5 s at 12–20,
   25.5 s at 20–30; 30 °C and over not reached); **the spark the map's
   less the intake-air steps** within a step in 98 % of the pulls'
-  samples; **0x6B3** 104–106 samples a second, its last sample page 2's
+  samples; **0x6B3** 94–95 samples a second of the 100 converted (first
+  read as 104–106, the frame's counter taken for eight bits where it
+  turns at sixteen; `ecu/README.md`, *Read on the car*), its last sample page 2's
   front probe in 96–99.7 %, **the scan's place locked to the probe at
   the idle as predicted** (modulo ten, the probe being entries 1, 11
   and 21: one value in 81 % on `102`, two next to each other in 88 % on

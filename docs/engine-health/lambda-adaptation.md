@@ -64,6 +64,15 @@ within a point on F** (the burn most unequal, the mixture most level)
 **and on the fed sets** (the burn level, the mixture 7–9 % apart in
 each pair) — it follows neither imbalance. No cause's rank moved.
 
+**Read at the desk, 21/12 — the probe at every conversion** (`102`,
+`103` on 0x6B3; `open.md` S1, *The probe at every conversion*; *21/12,
+the hold read at every conversion*, below): the lambda controller's
+hold on the lean side is the rear loop's — none with the rear probe at
+0.535 V, nine to twelve updates at 0.59–0.65 V, under 0.1 % of mixture
+— and the controller turns on single cylinders' gas, the front probe
+switching once a cycle about the threshold. Neither is the idle cell's
+size, and neither moved it. No cause's rank moved.
+
 **Before that, reset on 20/12 evening, 21:37** (the write of
 `cyl2860-…-tel6`, release 1 — no map touched, the code that chooses the
 idle's four fuel bytes over CAN): **−5.47 / +6.25 % before it** (the
@@ -214,6 +223,30 @@ mixture, so a cell learned from that mean would carry it (*reasoned*;
 how 032 forms its mean was not read): under 0.1 % for the map's five
 updates, some tenths at the most the rear loop can add — within one
 step of 032's display. No reading, no cause moved.
+
+**21/12, the hold read at every conversion** (`103`'s warm stop of
+eight minutes on `…-tel7`, the front probe every 10 ms on 0x6B3;
+`tools/ecuframe.py --lambda`; `ecu/README.md`, *The rear loop and the
+bias*; `open.md` S29): the 18/12 arithmetic seen on the car. **The
+controller jumps down a pass after the probe reads rich (11 ms) and up
+101 ms after it reads lean** — nine or ten updates held at the bottom —
+and the hold follows the rear probe: **none with the rear at 0.535 V,
+2 updates at 0.555, 7 at 0.575, 9 to 12 at 0.59–0.65 V**, 037.3 at −1
+throughout. The map's five updates and the integrator's two are seven;
+the rest, +7 to −2, is the rear loop's proportional part about its
+0.63 V — *not read* in the code at a warm idle until now. **Under
+0.1 % of mixture at 6 / 20**, within a step of 032's display; the idle
+cell learnt −4.69 to −5.47 on that stop as on every stop since `90`.
+*Measured* beside it: **the controller turns on single cylinders'
+gas** — the front probe switches once an engine cycle while the mean
+passes the threshold, rich for 3's and 4's gas and lean for 1's and
+2's (`open.md` S1, *The probe at every conversion*), and in a third of
+the jumps up the probe stood rich again when the jump came. What that
+does to the mean the cell learns from is *not read*: the loop's two
+turns sit on the richest and the leanest gas, alike in size, and the
+cell stood within a point with the mixture level in the pairs (F) and
+7–9 % apart (the fed sets) — so no more than that point (M4). No
+cause moved.
 
 **16/12, the meter's two states are the ECU's cap on the load**
 (`open.md` H23, *The low state is the load's cap*; `refuted.md` C38):

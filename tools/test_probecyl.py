@@ -286,7 +286,250 @@ class Table(unittest.TestCase):
         self.assertIn("each contrast with a gain of its own", text)
 
 
+PASS_S = 0.01                # the ring: the probe at every conversion
+
+
+def ring_of(r, mixture, seconds, curve=lambda u: 0.45 + u, swing=0.0, lost=()):
+    """The ring's samples [(pass, t, volts, age)] every 10 ms:
+    `curve(swing x sin + mixture(phase))`, the passes in `lost` missing."""
+    first = r.T[r.slot2 + 1]
+    out = []
+    n = 0
+    t = r.T[0] + 1.0
+    while t < r.T[0] + seconds:
+        if n not in lost:
+            phase = (t - first) / (4 * STROKE_S)
+            u = swing * math.sin(2 * math.pi * t / 1.25) + mixture(phase)
+            out.append((n, t, curve(u), 3))
+        n += 1
+        t += PASS_S
+    return out
+
+
+def wave(z1, z2=0j):
+    return lambda phase: ((z1 * cmath.exp(2j * math.pi * phase)).real
+                          + (z2 * cmath.exp(4j * math.pi * phase)).real)
+
+
+def switch(u):
+    """A probe that switches: 0.1 V lean, 0.65 V rich, the turn about
+    0.435 V (u = 0) and a few tenths of u wide."""
+    return 0.10 + 0.55 / (1.0 + math.exp(-u / 0.12) * (0.55 / 0.335 - 1.0))
+
+
+class Ring(unittest.TestCase):
+    """The front probe at every conversion, 0x6B3 (`cycle_rows`,
+    `harmonics`, `by_level`, `bend`)."""
+
+    def test_when_turns_at_round(self):
+        r = run()
+        ph = pc.Phase(r)
+        for t in (r.T[0] + 3.0, r.T[0] + 77.7123):
+            self.assertAlmostEqual(ph.when(ph.at(t)), t, places=9)
+        self.assertIsNone(ph.when(-5.0))
+        self.assertIsNone(ph.when(1e6))
+
+    def test_the_harmonics_come_back_through_the_loops_swing(self):
+        r = run()
+        z1 = cmath.rect(0.050, math.radians(-70.0))
+        z2 = cmath.rect(0.008, math.radians(40.0))
+        rows = pc.cycle_rows(pc.Phase(r), ring_of(r, wave(z1, z2), 140.0, swing=0.3))
+        h, se, n = pc.harmonics(rows)
+        self.assertGreater(n, 13000)
+        self.assertAlmostEqual(abs(h[1] - z1), 0.0, delta=0.001)
+        self.assertAlmostEqual(abs(h[2] - z2), 0.0, delta=0.001)
+        self.assertLess(abs(h[3]), 0.001)
+        self.assertLess(abs(h[4]), 0.001)
+        self.assertLess(se, 0.001)
+        # the mean over the cycle is the swing, the ripple gone from it
+        self.assertLess(max(abs(m - 0.45) for _, _, m in rows), 0.31)
+
+    def test_it_is_ripple_s_own_quantity_at_a_quarter_of_the_error(self):
+        """Page 2 is one sample in four of the ring: the same first
+        harmonic, the noise halved."""
+        import random
+        rnd = random.Random(7)
+        r = run()
+        z = cmath.rect(0.060, math.radians(-63.0))
+        ring = [(n, t, v + rnd.gauss(0.0, 0.03), a)
+                for n, t, v, a in ring_of(r, wave(z), 140.0, swing=0.3)]
+        page2 = [(t, v) for _, t, v, _ in ring[::4]]
+        old, old_se, _ = pc.ripple(pc.Phase(r), page2)
+        h, se, _ = pc.harmonics(pc.cycle_rows(pc.Phase(r), ring))
+        self.assertAlmostEqual(abs(h[1] - z), 0.0, delta=0.002)
+        self.assertAlmostEqual(abs(old - z), 0.0, delta=0.004)
+        self.assertLess(se, 0.6 * old_se)
+
+    def test_page_2_reads_the_turn_by_the_four_frames_about_a_pair(self):
+        """`ripple()`'s `level`: on a switching probe the pairs about
+        which the probe stood in its turn hold several times the whole
+        stop's ripple, at the mixture's angle."""
+        r = run()
+        z = cmath.rect(0.10, math.radians(-65.0))
+        ring = ring_of(r, wave(z), 300.0, curve=switch, swing=0.5)
+        page2 = [(t, v) for _, t, v, _ in ring[::4]]
+        whole, _, n = pc.ripple(pc.Phase(r), page2)
+        turn, _, m = pc.ripple(pc.Phase(r), page2, level=pc.TURN)
+        self.assertLess(m, 0.5 * n)
+        self.assertGreater(abs(turn), 2.0 * abs(whole))
+        self.assertAlmostEqual(math.degrees(cmath.phase(turn)), -65.0, delta=10.0)
+        # a level nothing stands at: too few pairs
+        self.assertIsNone(pc.ripple(pc.Phase(r), page2, level=(2.0, 3.0))[0])
+
+    def test_a_cycle_with_a_pass_missing_is_left_out(self):
+        r = run()
+        whole = pc.cycle_rows(pc.Phase(r), ring_of(r, wave(0.05 + 0j), 60.0))
+        lost = set(range(1000, 6000, 500))                  # ten passes
+        holed = pc.cycle_rows(pc.Phase(r), ring_of(r, wave(0.05 + 0j), 60.0, lost=lost))
+        # each missing pass takes the samples half a cycle either side
+        self.assertGreater(len(whole) - len(holed), 10 * 12)
+        self.assertLess(len(whole) - len(holed), 10 * 20)
+        h, _, _ = pc.harmonics(holed)
+        self.assertAlmostEqual(abs(h[1] - 0.05), 0.0, delta=0.001)
+
+    def test_a_window_and_too_few_samples(self):
+        r = run()
+        ring = ring_of(r, wave(0.05 + 0j), 60.0)
+        part = pc.cycle_rows(pc.Phase(r), ring, r.T[0] + 10.0, r.T[0] + 20.0)
+        self.assertAlmostEqual(len(part), 1000, delta=2)
+        self.assertEqual(pc.harmonics(part[:100]), ({}, None, 100))
+
+    def test_a_switching_probe_shows_the_ripple_in_its_turn_alone(self):
+        """The same ripple of the mixture reads tens of millivolts on the
+        plateaux and most of the probe's swing in its turn; the second
+        harmonic it makes there stands at twice the first's angle below
+        the threshold and against it above -- the curve's bend."""
+        r = run()
+        z = cmath.rect(0.10, math.radians(-65.0))
+        rows = pc.cycle_rows(pc.Phase(r),
+                             ring_of(r, wave(z), 300.0, curve=switch, swing=0.5))
+        bands = pc.by_level(rows)
+        self.assertEqual(len(bands), len(pc.LEVELS) + 1)
+        self.assertAlmostEqual(sum(b[2] for b in bands), 1.0)
+        first = [abs(b[3][1]) for b in bands]
+        self.assertGreater(first[2], 4 * first[0])
+        self.assertGreater(first[2], 4 * first[4])
+        for band in bands:                      # the angle is the mixture's
+            self.assertAlmostEqual(math.degrees(cmath.phase(band[3][1])), -65.0, delta=8.0)
+        self.assertLess(abs(pc.bend(bands[1][3])), 30.0)
+        self.assertGreater(abs(pc.bend(bands[3][3])), 150.0)
+        # over the whole swing the two sides take each other away
+        whole, _, _ = pc.harmonics(rows)
+        self.assertLess(abs(whole[2]), 0.3 * abs(bands[1][3][2]))
+
+    def test_a_pair_fed_richer_would_keep_one_angle_on_both_sides(self):
+        """What the bend is told from: a second harmonic that is in the
+        mixture -- one pair against the other -- passes the curve with
+        its own angle below the threshold and above it."""
+        r = run()
+        z2 = cmath.rect(0.06, math.radians(20.0))
+        rows = pc.cycle_rows(pc.Phase(r), ring_of(r, wave(0.004 + 0j, z2), 300.0,
+                                                  curve=switch, swing=0.5))
+        bands = pc.by_level(rows)
+        below, above = bands[1][3][2], bands[3][3][2]
+        self.assertAlmostEqual(math.degrees(cmath.phase(below)), 20.0, delta=15.0)
+        self.assertAlmostEqual(math.degrees(cmath.phase(above)), 20.0, delta=15.0)
+
+    def test_the_stop_rows_hold_the_ring_where_the_capture_has_it(self):
+        from unittest import mock
+        r = run(strokes=8000)
+        z = cmath.rect(0.05, math.radians(-60.0))
+        ring = ring_of(r, wave(z), 299.0)
+        front = [(t, v) for _, t, v, _ in ring[::4]]
+        with mock.patch.object(pc, "read", return_value=([r], front, [])), \
+                mock.patch.object(pc, "ring_of", return_value=ring):
+            rows = pc.stop_rows("100_fake_z1.txt", minutes=2, four=(130, 128, 130, 128))
+            out = io.StringIO()
+            with mock.patch.object(pc, "stop_rows", return_value=rows):
+                pc.report("100_fake_z1.txt", 2, out=out)
+        whole = rows[0]
+        self.assertTrue(whole["whole"])
+        self.assertAlmostEqual(abs(whole["ring"]["h"][1] - z), 0.0, delta=0.001)
+        self.assertAlmostEqual(abs(whole["ring"]["h"][1] - whole["r"]), 0.0, delta=0.002)
+        self.assertEqual(whole["ring"]["age"], (3, 3))
+        self.assertIsNotNone(whole["ring"]["levels"])
+        self.assertTrue(all(row["ring"]["levels"] is None for row in rows[1:]))
+        text = out.getvalue()
+        self.assertIn("the ring", text)
+        self.assertIn("the probe 3 ms old at the pass", text)
+        self.assertIn("the cycle's harmonics 2, 3, 4", text)
+        # without the frame the rows are page 2's alone
+        with mock.patch.object(pc, "read", return_value=([r], front, [])):
+            rows = pc.stop_rows("100_fake_z1.txt", four=(130, 128, 130, 128))
+        self.assertIsNone(rows[0]["ring"])
+        self.assertEqual(pc.ring_of("no_such_capture_z1.txt"), [])
+
+    def test_cold_stops_are_read_and_never_written(self):
+        import contextlib
+        with self.assertRaises(SystemExit), contextlib.redirect_stderr(io.StringIO()):
+            pc.main(["x_z1.txt", "--cold", "--write"])
+
+
+class TheRingOnTheCar(unittest.TestCase):
+    """`103`, 21/12/2026: release 3's warm stop of eight minutes on set B
+    (open.md S1, *The probe at every conversion*)."""
+
+    @classmethod
+    def setUpClass(cls):
+        import glob
+        fx = os.path.join(os.path.dirname(pc.TABLE), "..", "..", "test", "fixtures")
+        found = glob.glob(os.path.join(fx, "103_*_z1.txt"))
+        if not found:
+            raise unittest.SkipTest("fixture absent")
+        cls.rows = pc.stop_rows(found[0])
+
+    def test_the_ring_reads_page_2s_ripple_at_half_its_error(self):
+        (row,) = self.rows
+        ring = row["ring"]
+        self.assertGreater(ring["n"], 30000)                # of 48,000 passes
+        self.assertAlmostEqual(abs(ring["h"][1]) * 1000, row["mv"], delta=2.5)
+        self.assertAlmostEqual(math.degrees(cmath.phase(ring["h"][1])), row["deg"],
+                               delta=1.5)
+        self.assertLess(ring["se"] * 1000, 0.55 * row["se_mv"])
+        self.assertEqual(ring["age"], (2, 2))
+
+    def test_the_ripple_is_the_probes_turn(self):
+        # page 2's own reading of the turn, and the ring's
+        turn, _, share = self.rows[0]["turn"]
+        self.assertAlmostEqual(abs(turn), 0.186, delta=0.005)
+        self.assertAlmostEqual(share, 0.23, delta=0.03)
+        ring = self.rows[0]["ring"]
+        lean, low, mid, high, rich = ring["levels"]
+        self.assertGreater(abs(mid[3][1]), 0.15)            # 0.18 V in the turn
+        self.assertLess(abs(lean[3][1]), 0.03)              # 24 mV on the plateaux
+        self.assertLess(abs(rich[3][1]), 0.03)
+        self.assertGreater(lean[2] + rich[2], 0.5)
+
+    def test_the_second_harmonic_is_the_curves_bend(self):
+        ring = self.rows[0]["ring"]
+        lean, low, mid, high, rich = ring["levels"]
+        self.assertLess(abs(pc.bend(low[3])), 45.0)
+        self.assertGreater(abs(pc.bend(high[3])), 150.0)
+        # 20 to 32 mV on either side, 2 mV left of them over the swing
+        self.assertGreater(abs(low[3][2]), 0.015)
+        self.assertGreater(abs(high[3][2]), 0.015)
+        self.assertLess(abs(ring["h"][2]), 0.004)
+
+
 class Dips(unittest.TestCase):
+    def test_the_ring_dates_a_dip_to_a_hundredth(self):
+        weak = set(range(40, 3960, 26))
+        r = run(weak=weak)
+        late = sorted(r.T[k] + 0.41 for k in weak)
+        samples = []
+        t = r.T[0] + 1.0
+        i = 0
+        while t < r.T[-1] - 1.0:
+            while i < len(late) and late[i] < t - 0.05:
+                i += 1
+            dip = i < len(late) and abs(t - late[i]) < 0.02
+            samples.append((t, 0.45 - (0.1 if dip else 0.0)))
+            t += PASS_S
+        found = pc.dips(r, samples, step=pc.DIP_RING_S)
+        v, at = pc.dip_of(found[0][1])
+        self.assertLess(v, -0.05)
+        self.assertAlmostEqual(at, 0.41, delta=0.021)
+
     def test_a_lean_dip_after_weak_strokes_is_found_at_its_time(self):
         weak = set(range(40, 3960, 26))                 # 151 strokes, every cylinder's
         r = run(weak=weak)

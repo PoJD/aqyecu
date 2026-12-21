@@ -2350,6 +2350,21 @@ says the 9 % and 7 % are inside each pair. Nothing else rested on the
 split: the ranking reads 2 less 3 (H4) and 1 less 4 (H2), each a
 contrast.
 
+**21/12, later — the freedom looked for on the ring, and not found**
+(`102`, `103` on 0x6B3, the front probe at every conversion;
+`tools/probecyl.py`; `open.md` S1, *The probe at every conversion*):
+pair against pair is the cycle's second harmonic, and at 15 samples a
+cycle it reads to half a millivolt. **It is the first harmonic's
+distortion, not the pairs' means**: 20 to 32 mV with the probe on
+either side of its threshold, at twice the first's angle below it and
+against it above — the probe's curve, bent the two ways — and 2.2 mV
+left of the two over the whole swing (1.3 on `102`). A pair fed richer
+would stand at one angle on both sides (`test_probecyl.py` holds the
+two cases apart). So the finding stands as accepted, and for a reason
+measured now: **the third contrast is still unknown**, and what would
+read it is a set of bytes that moves pair against pair alone, a
+proposal (`docs/proposals.md`, C14).
+
 ### A015.2 — Separate the F observation from injector delivery: **accepted**
 
 Three things, each checked: (1) `99`'s net 2 less 3 is +0.56, over the
