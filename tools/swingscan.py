@@ -61,7 +61,11 @@ rate -- **an association within a stop, not the result of a change**
 A capture listed in `cylscan.KNOWN_CUTS` is read on the run that holds
 its cut alone; any other on every named run (`cylscan.py`, the
 camshaft's mark). Its logs are `weakcontext.SESSIONS`' and
-`EXTRA_SESSIONS`'. Standard library only.
+`EXTRA_SESSIONS`'; ``dose`` and ``phase`` read a capture with neither
+on the ECU's own frame 0x6B0, the controller every frame
+(`weakcontext.frame_controller()`; docs/proposals.md F3, done 21/12/2026).
+``shape`` stays VCDS's: on a capture with the frame, ``ecuframe.py
+--lambda`` reads the loop update by update. Standard library only.
 """
 
 import argparse
@@ -271,7 +275,9 @@ def controller(vc, standing=False):
 
 
 def capture_series(nn):
-    """(capture, the runs read, [detrended controller samples per log])."""
+    """(capture, the runs read, [detrended controller samples per log]) --
+    on a capture with no VCDS log, the ECU's own frame's controller as
+    one log (`weakcontext.frame_controller()`)."""
     fs = glob.glob(os.path.join(FIXTURES, f"{nn}_*.txt"))
     if not fs:
         return None
@@ -290,6 +296,10 @@ def capture_series(nn):
             pts = wc.vcds_samples(vcs[p], off).get("lambda controller %")
             if pts and len(pts) > 10:
                 dets.append(wc.detrended(pts))
+    else:
+        pts = wc.frame_controller(cap)
+        if len(pts) > 10:
+            dets.append(wc.detrended(pts))
     return cap, runs, dets
 
 

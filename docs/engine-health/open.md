@@ -982,6 +982,27 @@ marked; `weakcontext.py`'s `offsets`, `detrended`, `phase_bins`;
   which of the spark, the meter's state or the air did it. **Not a
   prediction**: an association within one stop; the counter is all
   cylinders' mean command, not 3's delivered mass.
+- **The swing from the ECU's own frame** (21/12, `docs/proposals.md`
+  F3; `weakcontext.py --phase` and `swingscan.py dose` / `phase` read
+  the controller off 0x6B0, every frame, on a capture with no VCDS
+  log; *measured*): the seven captures of `90`–`101` with a warm stop
+  the mark names, 270,000 strokes. **Lean against rich at no shift:
+  3 6.6 against 3.6 a thousand (×1.8), the others 2.9 against 1.3
+  (×2.2)**, none of 104 shifted controls as large for either; the
+  middle (±1 %) holds 80 % of the strokes, as the sd of 0.86 % above
+  says. **Dose** (the twelve captures, per 1000 as above): **3: 6.1 /
+  6.6 / 6.4 / 5.0 / 4.1 / 3.7 / 0**, **the others 8.4 / 2.7 / 2.9 /
+  2.6 / 1.7 / 1.2 / 4.0** (the outer bins a few hundred strokes) — 3
+  falls steadily from lean to rich, at half the factory's level and
+  without its floor of 10; on the fuel images (`97`–`101`) **2 + 3
+  and 1 + 4 alike, 4.0 / 3.7 / 3.3 / 2.3 / 1.7 against 3.4 / 3.8 / 3.2
+  / 2.3 / 1.7**. **The lean side's share of the weak strokes is all
+  four's, not 3's own** (`swingscan.py phase` on `91` and `97`–`101`:
+  3 ×1.7, 1 + 4 ×1.9, 2 seven weak strokes against none); what the lean bins
+  at the middle's rate would take is **3 % of 3's weak strokes**
+  (`scenario()`, not a prediction), where the factory's 14 % was. **Not
+  a ranking change**: the swing touches every cylinder about equally,
+  as `probecyl.py` reads 3 not leaner at F (H4).
 
 **Every stroke named: one weak cylinder, and it is 3** (12/11, the third
 research; `tools/cylscan.py`; *Naming the cylinder*). Per cent of one

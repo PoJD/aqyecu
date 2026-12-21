@@ -573,18 +573,6 @@ The tools here read the fuel by 0x480's counter and every stroke from
 0x280, which is always caught; *not checked* tool by tool: that none
 reads a rate off 0x480's or 0x288's frames.
 
----
-
-### F3. The lambda loop beside the weak strokes, from the frame
-
-*New 19/12.* `weakcontext.py --vcds` and `--phase` and `swingscan.py`
-read the lambda controller from a VCDS log of 001 or 033, a row a
-second; the frame carries it every 20 ms (`ecuframe.py --lambda` reads
-the loop update by update). Read from the frame there, 001 is out of
-an idle drive's log for good (`plan.md`'s `calm1` logs 014 003 since
-19/12) and the weak strokes get the loop's phase fifty times finer. At
-the desk: `91`'s nine minutes, and every warm stop from now on.
-
 ## G. A new board — closed 18/12/2026
 
 **No revision B** (*the owner*, 18/12/2026, with the review): the board

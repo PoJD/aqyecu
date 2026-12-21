@@ -32,7 +32,9 @@ mean is printed beside, for the drift every moment shares.
     The strokes against the lambda controller's own swing (1/12, *the
     owner's question*: does the ECU reckon the mixture wrong?). Every
     moment is given the controller's value (001 or 033) of the nearest
-    VCDS sample within `PHASE_TOL_S`, less the mean of the samples
+    VCDS sample within `PHASE_TOL_S` -- on a capture `SESSIONS` gives no
+    logs for, of the ECU's own frame 0x6B0, fifty a second
+    (`frame_controller()`) -- less the mean of the samples
     `PHASE_DETREND_S` either side, so only the swing about λ 1 is left;
     the moments are split at ±`PHASE_BAND_PCT` into the lean phase (the
     controller taking fuel away), the middle and the rich phase, and
@@ -933,13 +935,32 @@ def spark_rows(sums):
 # --- per capture -----------------------------------------------------------------
 
 def detrended(pts, span=PHASE_DETREND_S):
-    """[(t, v - the mean of the samples within span either side)]."""
+    """[(t, v - the mean of the samples within span either side)], by
+    running sums, so the frame's fifty samples a second cost no more
+    than VCDS's one."""
     ts = [t for t, _ in pts]
+    cum = [0.0]
+    for _, v in pts:
+        cum.append(cum[-1] + v)
     out = []
     for t, v in pts:
         a, b = bisect.bisect_left(ts, t - span), bisect.bisect_right(ts, t + span)
-        out.append((t, v - sum(x for _, x in pts[a:b]) / (b - a)))
+        out.append((t, v - (cum[b] - cum[a]) / (b - a)))
     return out
+
+
+def frame_controller(cap):
+    """[(capture time, the lambda controller %)] from the ECU's own frame
+    0x6B0 -- pages 2 and 3, every frame that carries it, where VCDS's
+    001 or 033 gave about one a second (docs/proposals.md F3, done
+    21/12/2026) -- on a capture `SESSIONS` gives no logs for; [] on any
+    other, or one without the frame."""
+    import ecuframe
+    if cap.name in SESSIONS:
+        return []
+    rows, _, _ = ecuframe.read_both(cap.path)
+    return [(r.t, ecuframe.m59tel.scaled("lambda", r.fields["lambda"]))
+            for r in rows if "lambda" in r.fields]
 
 
 def phase_bins(strokes, pts, lag=0.0, tol=PHASE_TOL_S, band=PHASE_BAND_PCT):
@@ -977,14 +998,18 @@ def phase_figures(bins, depth=cylscan.WEAK_RPM):
 
 def phase_series(caps, vcds_dir=VCDS_DIR):
     """[(strokes, detrended controller samples)], one per log of SESSIONS
-    that carries the controller and aligns."""
+    that carries the controller and aligns -- or, on a capture with no
+    logs there, one of the ECU's own frame (`frame_controller()`)."""
     out = []
     for cap in caps:
-        names = SESSIONS.get(cap.name, ())
-        if not names:
-            continue
         mom = [(t, c, e) for t, c, e, _, _ in cap.moments()]
         if not mom:
+            continue
+        names = SESSIONS.get(cap.name, ())
+        if not names:
+            pts = frame_controller(cap)
+            if len(pts) > 10:
+                out.append((mom, detrended(pts)))
             continue
         offs, vcs = offsets(cap, [os.path.join(vcds_dir, n) for n in names])
         for p, how, first, off, r in offs:

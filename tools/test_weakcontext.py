@@ -215,3 +215,28 @@ class FrameLog(unittest.TestCase):
         self.assertAlmostEqual(pts["throttle deg"][-1][1], 0.434 * 4, places=3)
         self.assertAlmostEqual(pts["supply V"][-1][1], 0.07 * 190, places=3)
         self.assertEqual(listed, ([], {}))
+
+    def test_the_frames_controller_every_frame(self):
+        """docs/proposals.md F3: --phase and swingscan read the controller
+        off 0x6B0 where no VCDS log is listed, every frame that carries it."""
+        import tempfile
+        import types
+        from test_loadaxis import _write_capture
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "99_idle_z1.txt")
+            _write_capture(path, lambda k: {"lambda": 0x8000 + 64 * (k % 5)})
+            pts = w.frame_controller(types.SimpleNamespace(name="99", path=path))
+            listed = w.frame_controller(types.SimpleNamespace(name="49", path=path))
+        self.assertGreater(len(pts), 10)
+        self.assertEqual(pts, sorted(pts))
+        self.assertTrue(all(0.0 <= v <= 100 * 256 / 0x8000 for _, v in pts))
+        self.assertEqual(listed, [])
+
+    def test_detrended_by_running_sums_as_by_the_window(self):
+        pts = [(0.02 * k, (k * 7919) % 13 / 3.0) for k in range(2000)]
+        ts = [t for t, _ in pts]
+        import bisect
+        for (t, v), (t2, d) in zip(pts[::97], w.detrended(pts)[::97]):
+            a = bisect.bisect_left(ts, t - w.PHASE_DETREND_S)
+            b = bisect.bisect_right(ts, t + w.PHASE_DETREND_S)
+            self.assertAlmostEqual(d, v - sum(x for _, x in pts[a:b]) / (b - a))
