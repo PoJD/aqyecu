@@ -2416,6 +2416,38 @@ count are 014's reading**, and a drive that never counts is no zero
   roughness), **203** (the wheel's residual) and **204** (what is
   learnt) read it directly (`vcds.md`).
 
+  **The threshold read on the car** (21/12, *the owner's question* at
+  the car: does the ECU count by the roughness it sends, and from what
+  value; `tools/misfthreshold.py` on `90`–`101`, every evaluation the
+  adapter caught against the counts that followed it). **Yes, and the
+  line is sharp: at a warm idle a cylinder is counted at 4 units of
+  roughness and over, never under** — 3 units 0 of 1,266 evaluations, 4
+  units 198 of 218 (91 %), 5 and over 28 of 29, at `A6` 24–39; the
+  code's row at 800 rpm, 4 at `A6` 24 and 5 at 36, read as 4 through
+  that range. **Cold the line is far higher** — 10 to 11 units at `A6`
+  40–55 (`92`'s cut of injector 4: 2 of 39 counted at 9, 57 of 63 at
+  10, every one from 11), the coolant's term on top; nothing under 9
+  counted cold. **Moving it rises with engine speed and load**: from
+  1,100 to 2,000 rpm 4 units counted 10 times in 20 at `A6` 24–39 and
+  never above; over 2,000 rpm almost nothing is counted at the
+  roughness the drive gives (12 of 1,513 evaluations of 4 units and
+  over, every one at 2,000–3,500 rpm and `A6` 24–39). **Nothing is counted with detection off**
+  (014.4): 1,394 evaluations of 4 units and over in `90`–`101`,
+  nearly all driving (*reasoned*: on the overrun cut, where the
+  roughness is no combustion's), 17 at a warm idle on the seven long
+  captures (`91`, `94`, `97`–`101`) — **the gate at 26 since
+  `gate` leaves the idle out almost never**. **On F (`100`) 94 of the
+  100 counts are 3's**, 98 of them on an evaluation of 4 units and over
+  (the other two given to a low one where the adapter lost the frame
+  that made them). So the ECU's misfire counts are its roughness past
+  a fixed line, and **a count is no more than a roughness of 4 at the
+  idle**: what the converter shows as the ECU's misfires is the
+  roughness's tail. *What it leaves open*: whether the 9 % at exactly 4
+  units not counted lie under a threshold that is not a whole number
+  (the map interpolated between 4 and 5), or are frames the adapter
+  took out of order — the word's low byte would tell, and the tool
+  reads only the high one.
+
   **The four fuel drives whole, by cylinder** (16/12 night, *the
   owner's question*; `drivescan.py --vcds`, each run named by its cut of
   4, the cut's own rises out, each rise against the same pick 5 s before

@@ -585,15 +585,6 @@ an idle drive's log for good (`plan.md`'s `calm1` logs 014 003 since
 19/12) and the weak strokes get the loop's phase fifty times finer. At
 the desk: `91`'s nine minutes, and every warm stop from now on.
 
-### F4. A roughness threshold for the ECU's misfire count — asked 21/12/2026
-
-*The owner's*, at the car: whether the ECU's misfire counts follow the
-roughness it sends, and whether there is a value of roughness above which
-it counts one. The frame 0x6B0 holds both by cylinder (the roughness an
-evaluation and the counts, in threshold units of the ECU's own map), so it
-is read at the desk on the captures: the counted evaluations against the
-others, by engine speed and load.
-
 ## G. A new board — closed 18/12/2026
 
 **No revision B** (*the owner*, 18/12/2026, with the review): the board
