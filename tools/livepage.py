@@ -84,6 +84,87 @@ except (OSError, ValueError):
     CYL_RECIPES = {}
 
 
+class TrimWindow:
+    """The trim's window as the ECU sums it, rebuilt from 0x6B0: each
+    evaluation's roughness (`ecuframe.evaluations()`' rule -- 1 and 3 on
+    page 0 at a new batch, 4 and 2 on page 1 fresh behind it), held to
+    `cylfuel.TRIM_CLIP` units either way, summed while the trim's
+    conditions hold, the first `m59tel.TRIM_SETTLE` after they hold again
+    left out; a window ends at `TRIM_EVALUATIONS` and a step seen on 0x6B2
+    begins one. An estimate: the adapter loses a frame now and then, and
+    the window's start is the ECU's own, known only at a step."""
+    N, CLIP, DEAD, SETTLE = 256, 8.0, 0.3, m59tel.TRIM_SETTLE
+
+    def __init__(self):
+        self.batch = self.t0 = self.seen1 = None
+        self.settle = self.SETTLE
+        self.since = "start"
+        self.last = None                 # the last full window's means
+        self._clear()
+
+    def _clear(self):
+        self.acc = {c: 0.0 for c in CYLS}
+        self.cnt = {c: 0 for c in CYLS}
+
+    def reset(self, why):
+        if min(self.cnt.values()) >= self.N // 4:
+            self.last = self._means()
+        self._clear()
+        self.since = why
+
+    def _means(self):
+        return {c: self.acc[c] / self.cnt[c] if self.cnt[c] else None for c in CYLS}
+
+    def _add(self, c, raw):
+        v = m59tel.scaled(f"rough{c}", raw)
+        self.acc[c] += max(-self.CLIP, min(self.CLIP, v))
+        self.cnt[c] += 1
+
+    def frame(self, page, f, now, holds):
+        if not holds:
+            self.settle = self.SETTLE
+            if page == 0:
+                self.batch, self.t0 = f.get("batch"), now
+            return
+        if page == 0:
+            b = f.get("batch")
+            if b is not None and b != self.batch:
+                self.batch, self.t0 = b, now
+                if self.settle > 0:
+                    self.settle -= 1
+                    return
+                self._add(1, f["rough1"]); self._add(3, f["rough3"])
+        elif page == 1 and self.t0 is not None and now - self.t0 < ecuframe.FRESH_S:
+            if self.seen1 == self.batch or self.settle > 0:
+                return
+            self.seen1 = self.batch
+            self._add(4, f["rough4"]); self._add(2, f["rough2"])
+            if min(self.cnt.values()) >= self.N:
+                self.reset("window")
+
+    def state(self):
+        m = self._means()
+        have = [c for c in CYLS if m[c] is not None]
+        hi = max(have, key=lambda c: m[c]) if len(have) == 4 else None
+        lo = min(have, key=lambda c: m[c]) if len(have) == 4 else None
+        return {"n": min(self.cnt.values()), "of": self.N, "dead": self.DEAD,
+                "means": [None if m[c] is None else round(m[c], 2) for c in CYLS],
+                "gap": None if hi is None else round(m[hi] - m[lo], 2),
+                "hi": hi, "lo": lo, "since": self.since, "settle": self.settle,
+                "last": None if self.last is None else
+                [None if self.last[c] is None else round(self.last[c], 2) for c in CYLS]}
+
+
+SERVER_ID = int(time.time())
+
+
+def _page_mtime():
+    try:
+        return int(os.path.getmtime(os.path.join(HERE, "livepage.html")))
+    except OSError:
+        return 0
+
+
 def own_four(recipe):
     """The image's own idle bytes by cylinder 1, 2, 3, 4 (each map's idle
     cell), or None for a recipe without its maps here."""
@@ -164,6 +245,7 @@ class State:
         self.coolant = None
         self.oil = None
         self.f0 = {}                    # the latest of each 0x6B0 field, raw
+        self.tw = TrimWindow()          # the trim's window, as the ECU sums it
         self.f1 = {}                    # of 0x6B1's
         self.status = None              # 0x6B2's, ecuframe.status_of, its CRC whole
         self.status_bad = 0             # format 6 statuses with the CRC wrong (A015.3)
@@ -288,6 +370,9 @@ class State:
             if st is not None and st.get("version") == 6 and not st["whole"]:
                 self.status_bad += 1
             elif st is not None:
+                if (self.status and st.get("version") == 6 and self.status.get("version") == 6
+                        and tuple(st["four"]) != tuple(self.status["four"])):
+                    self.tw.reset("step")     # a step: the ECU began a new window
                 self.status = st
                 self.status_at, self.status_ran = now, 0.0
         self._stop(now)
@@ -309,6 +394,7 @@ class State:
         while self.catch_hist and now - self.catch_hist[0][0] > WINDOW_S:
             self.catch_hist.popleft()
         self.f0.update(fields)
+        self.tw.frame(page, fields, now, self._trim_holds())
         if page == 0:
             b = bool(fields["band1"])
             if self.band1_start is None:
@@ -357,6 +443,18 @@ class State:
         if code not in self.first_codes and all(code != c for _, c, _ in self.new_faults):
             self.new_faults.append((now, code, faultwords.words(code) or ""))
 
+    def _trim_holds(self):
+        """Whether the ECU's trim would sum an evaluation now: a trimming
+        image on its own four, standing, to 1,200 rpm, band 1 learnt,
+        misfire detection counting, the lambda loop running."""
+        st = self.status
+        return bool(st and st.get("version") == 6 and ecuframe.trims(st)
+                    and st["source"] == "IMAGE" and st["whole"]
+                    and self.speed is not None and self.speed < 1.0
+                    and self.rpm is not None and self.rpm <= 1200
+                    and self.f0.get("band1") and self.f0.get("counting", 1)
+                    and self.f0.get("lambda"))
+
     def _stop(self, now):
         standing = (self.speed is not None and self.speed <= STANDSTILL_KMH
                     and self.rpm is not None and self.rpm > RUNNING_RPM)
@@ -392,6 +490,7 @@ class State:
                     "recipe": RELEASES.get(str(st["release"]), {}).get("recipe"),
                     "own": own_four(RELEASES.get(str(st["release"]), {}).get("recipe")),
                     "reach": m59tel.TRIM_REACH,
+                    "window": self.tw.state(),
                     "crc_bad": self.status_bad,
                     # the status's age, how long the engine has run since it,
                     # and whether that is a loss (the audit's A017.2): the
@@ -407,6 +506,9 @@ class State:
         records = [{"i": i + 1, "code": f"P{c:04X}", "words": faultwords.words(c) or "",
                     "line": line} for i, (c, line) in sorted(self.records.items())]
         return {
+            # the page reloads itself when this changes: the server started
+            # anew or livepage.html changed (the owner, 21/12/2026: no F5)
+            "page": f"{SERVER_ID}-{_page_mtime()}",
             "now": now,
             "caught_up": self.caught_up,
             "intake_goal": self.intake_goal,

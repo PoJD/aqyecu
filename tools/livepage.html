@@ -71,8 +71,10 @@
   .duo { display:grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap:10px; }
   .trimduo { grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); }
   .tstate { font-size:13px; margin:2px 0 4px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  .trow { display:grid; grid-template-columns: 18px minmax(0, 1fr) 82px; gap:6px; align-items:center; height:27px; }
+  .trow { display:grid; grid-template-columns: 18px minmax(0, 1fr) 82px 58px; gap:6px; align-items:center; height:27px; }
   .trow .c { color:var(--dim); font-weight:600; }
+  .trow .m { font-variant-numeric: tabular-nums; font-size:13px; text-align:right; color:var(--dim); }
+  .trow .m.hi { color:#f0883e; font-weight:600; } .trow .m.lo { color:var(--acc); font-weight:600; }
   .trow .v { font-variant-numeric: tabular-nums; font-size:15px; text-align:right; white-space:nowrap; }
   .track { position:relative; height:16px; background:#0b0f14; border-radius:8px; }
   .track .tick { position:absolute; top:4px; bottom:4px; border-left:1px solid var(--line); }
@@ -193,7 +195,7 @@ const T = {
         idle:"STÁNÍ", drive:"JÍZDA", off:"motor stojí", b1yes:"band1 naučen", b1no:"band1 nenaučen",
         b1alert:"Band 1 naučen – misfiry se od teď počítají", start:"na začátku stání",
         faults:"chyby", nofault:"chybová paměť prázdná", ago:"s od posledního rámce",
-        left:"zbývá", min:"min", auto:"auto", loading:"Načítám záznam…", goal:"Cíl: nasávaný vzduch", front:"přední sonda", rear:"zadní sonda", a_add:"032 volnoběh", a_mul:"032 zátěž", lam:"regulace", ihmin:"průměr za minutu", caught:"zachyceno", kdrive:"za celou jízdu: nejvíc retardu (klepnutí) po válcích", rel:"vydání", crcbad:"vadné CRC, nečteno", stage:"stav před", trimon:"UČENÍ ZAPNUTO",trimnow:"učí se teď",trimwait:"čeká",trimwhy:{speed:"jízda",rpm:"otáčky nad 1 200",band1:"band1 nenaučen",lambda:"regulace lambdy stojí"},trimoff:"UČENÍ VYPNUTO",trimcyl:"učení válců: proti mapě (kroky)",stlost:"STAV 0x6B2 ZTRACEN – čtyři bajty nejsou potvrzené, motor běží bez něj", reached:"dosaženo – můžeš zastavit na stání", now:"teď", clean:"rámce čisté", atstart:"u klíče", damaged:"POŠKOZENÉ RÁMCE",
+        left:"zbývá", min:"min", auto:"auto", loading:"Načítám záznam…", goal:"Cíl: nasávaný vzduch", front:"přední sonda", rear:"zadní sonda", a_add:"032 volnoběh", a_mul:"032 zátěž", lam:"regulace", ihmin:"průměr za minutu", caught:"zachyceno", kdrive:"za celou jízdu: nejvíc retardu (klepnutí) po válcích", rel:"vydání", crcbad:"vadné CRC, nečteno", stage:"stav před", trimon:"UČENÍ ZAPNUTO",trimnow:"učí se teď",trimwait:"čeká",trimwhy:{speed:"jízda",rpm:"otáčky nad 1 200",band1:"band1 nenaučen",lambda:"regulace lambdy stojí"},trimoff:"UČENÍ VYPNUTO",trimcyl:"učení válců: proti mapě (kroky), neklid v okně",window:"okno",gap:"rozdíl",dead:"práh",settle:"ustálení",stlost:"STAV 0x6B2 ZTRACEN – čtyři bajty nejsou potvrzené, motor běží bez něj", reached:"dosaženo – můžeš zastavit na stání", now:"teď", clean:"rámce čisté", atstart:"u klíče", damaged:"POŠKOZENÉ RÁMCE",
         dalert:"Poškozené rámce v záznamu – zkontroluj zem USBtinu (GND na konektor B MFD), jinak notebook z nabíječky" },
   en: { rpm:"engine speed", speed:"road speed", coolant:"coolant", oil:"oil", intake:"intake air",
         stop:"stop", loadspark:"load / spark", rough:"roughness by cylinder (202), the minute's average", nowv:"now", shares:"each cylinder's share at idle (as on the MFD)", weakest:"weakest cylinder",
@@ -202,7 +204,7 @@ const T = {
         idle:"STOP", drive:"DRIVE", off:"engine stopped", b1yes:"band 1 learnt", b1no:"band 1 not learnt",
         b1alert:"Band 1 learnt – misfires counted from now", start:"at the stop's start",
         faults:"faults", nofault:"fault memory empty", ago:"s since the last frame",
-        left:"left", min:"min", auto:"auto", loading:"Reading the capture…", goal:"Goal: intake air", front:"front probe", rear:"rear probe", a_add:"032 idle", a_mul:"032 part load", lam:"controller", ihmin:"the minute's mean", caught:"caught", kdrive:"whole drive: largest retard (knocks) by cylinder", rel:"release", crcbad:"CRC wrong, not read", stage:"status age", trimon:"TRIM ON",trimnow:"learning now",trimwait:"waiting",trimwhy:{speed:"driving",rpm:"above 1,200 rpm",band1:"band 1 not learnt",lambda:"lambda loop open"},trimoff:"TRIM OFF",trimcyl:"the cylinders' trim: against the map (steps)",stlost:"STATUS 0x6B2 LOST – the four are not borne out, the engine running without it for", reached:"reached – the stop can start", now:"now", clean:"frames clean", atstart:"at the key", damaged:"DAMAGED FRAMES",
+        left:"left", min:"min", auto:"auto", loading:"Reading the capture…", goal:"Goal: intake air", front:"front probe", rear:"rear probe", a_add:"032 idle", a_mul:"032 part load", lam:"controller", ihmin:"the minute's mean", caught:"caught", kdrive:"whole drive: largest retard (knocks) by cylinder", rel:"release", crcbad:"CRC wrong, not read", stage:"status age", trimon:"TRIM ON",trimnow:"learning now",trimwait:"waiting",trimwhy:{speed:"driving",rpm:"above 1,200 rpm",band1:"band 1 not learnt",lambda:"lambda loop open"},trimoff:"TRIM OFF",trimcyl:"the cylinders' trim: against the map (steps), the window's roughness",window:"window",gap:"gap",dead:"dead band",settle:"settling",stlost:"STATUS 0x6B2 LOST – the four are not borne out, the engine running without it for", reached:"reached – the stop can start", now:"now", clean:"frames clean", atstart:"at the key", damaged:"DAMAGED FRAMES",
         dalert:"Damaged frames in the capture – check the USBtin's GND lead to the MFD's connector B, else the laptop off its charger" } }[LANG];
 document.querySelectorAll("[data-t]").forEach(e => e.textContent = T[e.dataset.t]);
 
@@ -229,6 +231,7 @@ const trimText = s => {
 // at the reach. Rows in the cylinders' order 1, 2, 3, 4.
 const trimRows = f => {
   if (!f || !f.own) return "";
+  const w = f.window;
   const r = f.reach || 4, pos = d => 50 + 50 * Math.max(-r, Math.min(r, d)) / r;
   return f.bytes.map((b, i) => {
     const d = b - f.own[i], col = d == 0 ? "var(--dim)" : Math.abs(d) >= r ? "var(--warn)" : "var(--acc)";
@@ -236,8 +239,19 @@ const trimRows = f => {
     const lo = Math.min(50, pos(d)), hi = Math.max(50, pos(d));
     return `<div class="trow"><span class="c">${i + 1}</span><div class="track">${ticks}<div class="home" style="left:50%"></div>`
       + `<div class="span" style="left:${lo}%;width:${hi - lo}%"></div><div class="dot" style="left:${pos(d)}%;background:${col}"></div></div>`
-      + `<span class="v">${b} <span class="dim">(${d > 0 ? "+" : d < 0 ? "−" : "±"}${Math.abs(d)})</span></span></div>`;
-  }).join("");
+      + `<span class="v">${b} <span class="dim">(${d > 0 ? "+" : d < 0 ? "−" : "±"}${Math.abs(d)})</span></span>`
+      + `<span class="m${w && w.gap != null && w.gap >= w.dead ? (w.hi == i + 1 ? " hi" : w.lo == i + 1 ? " lo" : "") : ""}">${w && w.means[i] != null ? (w.means[i] > 0 ? "+" : "") + num(w.means[i], 2) : ""}</span></div>`;
+  }).join("") + windowLine(w);
+};
+// the window the ECU sums, rebuilt from 0x6B0 (an estimate: frames lost,
+// its start known only at a step): how far, the roughest against the
+// smoothest, and the step it would make at its end
+const windowLine = w => {
+  if (!w || (!w.n && !w.last)) return "";
+  const step = w.gap != null && w.gap >= w.dead ? ` → ${w.hi}↑ ${w.lo}↓` : "";
+  return `<div class="dim" style="font-size:12px;margin-top:2px">${T.window} ${w.n}/${w.of}`
+    + (w.gap != null ? ` · ${T.gap} ${num(w.gap, 2)} (${T.dead} ${num(w.dead, 1)})${step}` : "")
+    + (w.settle ? ` · ${T.settle} ${w.settle}` : "") + `</div>`;
 };
 const num = (x, d=0) => x == null ? "–" : x.toFixed(d).replace(".", LANG == "cs" ? "," : ".").replace("-", "−");
 const $ = id => document.getElementById(id);
@@ -436,10 +450,14 @@ function render(s) {
   }
 }
 
+let pageId = null;
 async function tick() {
   try {
     const r = await fetch("/state", { cache: "no-store" });
-    render(await r.json());
+    const s = await r.json();
+    // a new server or a changed page: load it again (no F5 at the car)
+    if (pageId === null) pageId = s.page; else if (s.page && s.page !== pageId) { location.reload(); return; }
+    render(s);
   } catch (e) { $("age").textContent = "…"; }
   setTimeout(tick, 1000 / HZ);
 }
