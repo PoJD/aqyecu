@@ -199,7 +199,7 @@ five minutes the probe's 2 less 3 holds to a step or two while 2 falls
 later** (−80 to −170 mV), not rich. One evening's stops and a
 calibration that rests on F against the fed sets; inside the pairs
 only. **The ranking read on it: H4 below H20, last of the forms that
-name a cylinder, proposed to him, not made** — on another ground than
+name a cylinder — agreed with the owner, 21/12** — on another ground than
 the move he declined on F's stop (the swell's absence, above): this is
 the floor's fuel, which reaches 3; H4's form for the swell stands
 where he left it (*The idle's candidates, ranked*, *Re-read 21/12, the
@@ -618,14 +618,14 @@ one list read cylinder by cylinder since 15/12; H4 to second as the
 injector's drive at 3 and then H1 above it, *the owner's decisions*,
 14–15/12; H23 reworded 16/12, *the owner*; re-read after every drive
 since; re-read with F 21/12, the order kept, *the owner*; **with the
-front probe by cylinder the same day: H4 below H20 proposed on the
-floor's fuel, not made**): the symptom is **each cylinder's
+front probe by cylinder the same day: H4 below H0 and H20, on the
+floor's fuel, *agreed with the owner***): the symptom is **each cylinder's
 margin of stable combustion at the factory's idle** — 1 H13 deposits,
 each cylinder in its own measure; 2 H1 a valve of 3 that does not seat
 cleanly (a seat that dilutes; a stem dragging in its guide; last a
-tappet); 3 H4 the injector's drive at 3 (the loom, the ECU's output,
-the mixture at the nozzle); 4 H0 this engine's own margin at the
-factory's idle; 5 H20 coolant into 3; then, all four alike, H8 the
+tappet); 3 H0 this engine's own margin at the factory's idle; 4 H20
+coolant into 3; 5 H4 the injector's drive at 3 (the loom, the ECU's
+output, the mixture at the nozzle — kept for the swell alone); then, all four alike, H8 the
 throttle and idle control, H7 the rail's pressure, H2 a leak ahead of
 the converter, H18 the stem seals, H22 the ECU's supply below the
 injectors', H23 the ECU's throttle model against the new throttle body.
@@ -4042,7 +4042,7 @@ since in H22 (27/11, 5/12).
   step of the factor, where the fuel maps add 8 to 10 steps to bring 3
   level. **The fuel reaches 3.** Left: drop-outs in a swell (none since
   `75` to read), and how the fuel arrives at the nozzle, which is H13's
-  ground. **Below H20 proposed to the owner, not made** (*The idle's
+  ground. **Below H0 and H20, fifth, *agreed with the owner*, 21/12** (*The idle's
   candidates, ranked*, *Re-read 21/12, the probe by cylinder*).
 
 **Tests:** **the circuits measured** (among themselves on 17/11, above;
@@ -6164,8 +6164,8 @@ original map; what one stop of F shows is the floor's answer to the
 dose alone. The order below stands. What would part
 the swell's candidates: `../proposals.md`, C12.
 
-**Re-read 21/12, the probe by cylinder — a move proposed on the floor's
-fuel, not made** (*the owner*: the night's stops read again on the
+**Re-read 21/12, the probe by cylinder — H4 to fifth, *agreed with the
+owner*** (*the owner*: the night's stops read again on the
 frame's own rate; S1, *The mixture by cylinder, from the front probe*). Measured,
 inside each pair and to about a step and a half of the factor: **at the
 factory's split 3's gas is level with 2's or 1 % richer, where 3 gives
@@ -6202,13 +6202,12 @@ into 1's branch ahead of the probe would read 1 lean of 4, as it
 reads) and a weak against at 3's branch (air there would read 3 lean);
 **H7**'s injector form, out since 17/11 (`refuted.md` C29), is met
 again from another side. **H8, H18, H22, H23** say nothing inside a
-pair. **A move proposed to the owner on this ground** — not the one
+pair. **The move, agreed with the owner (21/12) on this ground** — not the one
 declined above, which read the swell's absence on one stop; this reads
 the floor's fuel on seven: **H4 from third to fifth, below H0 and H20,
 last of the forms that name a cylinder**, kept for the swell alone;
 and A3 (the injectors' current at the fuse, `../proposals.md`) no
-longer the floor's next reading. Until he says, the order below
-stands. One evening's stops and a calibration that
+longer the floor's next reading. The order below is the new one. One evening's stops and a calibration that
 rests on F against the fed sets: a second evening (`../proposals.md`,
 C11) and two stops that move one contrast each (C14) would hold or
 break it.
@@ -6217,9 +6216,9 @@ break it.
 |---|---|---|---|---|
 | 1 | **H13** deposits, each cylinder in its own measure | 3 and 4 the dirtiest (the borescope's 3 > 4 > 2 > 1) and the two most fuel-sensitive; a fuel response on 3 and on 1/4; 032's negative idle cell (CARB's case: one valve's deposit, the probe over-reading, the loop leaning all four); the common part as the kernel's scatter at a lean margin; **21/12: by the front probe 3 and 4 read the richer of their pairs at equal bytes and need the most fuel to stand level — a burn short at an unchanged mixture** (S1, *The mixture by cylinder, from the front probe*) | `58`'s 32 level minutes; the hydrogen clean and the cleaners moved nothing; the valve backs only lacquered; causality perhaps the other way | `fuel134` read (`79`: 1 and 4 need their share together, 2 at −5.5 % and 3 at +1.8 % at their margins — the margin, not the cause); Step 3's soak of 3 and 4, a leak-down before it, both read on the original |
 | 2 | **H1** a valve of 3 that does not seat cleanly — the seat's dilution form first since 15/12 | 3's floor and swells as one moving fault | **its charge-loss form predicted 3 unmoved by fuel; 3 weak on none of `76`–`78`**, whichever naming; a seat's dilution form fits a fuel response (more fuel makes up for a diluted charge); **21/12: 3's gas level with 2's at the factory's split — for, in either form, and no help between them** | the warm leak-down with 3 twice (item 9) |
-| 3 | **H4** the injector's drive at 3 | 3 answers fuel, its swells gone with +3.8 % | explains 3 alone, not 1/4's need; the supply steady through swells; fuel answers a dilution as well (down to third 15/12, *the owner*); **21/12: by the front probe 3 is not lean of 2 on the factory's split — its fuel reaches it at the floor** (S1, *The mixture by cylinder, from the front probe*; below H20 proposed, not made) | the scope on injector 3 against 2 through a swell, on the original — for the floor answered by the probe |
-| 4 | **H0** the margin is this engine's at the factory's idle | the factory's own end-cylinder factor; 2 the strongest on `76`–`78`, **the weakest on `79` at −5.5 %** — every cylinder's margin a few per cent of fuel; the common part flat since 24/9 | 014 far above VW's 0–5 on the original | 014 on a healthy AQY |
-| 5 | **H20** coolant into 3 | one cylinder, at idle | nothing in it answers fuel | as before |
+| 3 | **H0** the margin is this engine's at the factory's idle | the factory's own end-cylinder factor; 2 the strongest on `76`–`78`, **the weakest on `79` at −5.5 %** — every cylinder's margin a few per cent of fuel; the common part flat since 24/9 | 014 far above VW's 0–5 on the original | 014 on a healthy AQY |
+| 4 | **H20** coolant into 3 | one cylinder, at idle | nothing in it answers fuel | as before |
+| 5 | **H4** the injector's drive at 3 | 3 answers fuel, its swells gone with +3.8 % | explains 3 alone, not 1/4's need; the supply steady through swells; fuel answers a dilution as well (down to third 15/12, *the owner*); **21/12: by the front probe 3 is not lean of 2 on the factory's split — its fuel reaches it at the floor** (S1, *The mixture by cylinder, from the front probe*; to fifth, *agreed with the owner*, 21/12; kept for the swell alone) | the scope on injector 3 against 2 through a swell, on the original — for the floor answered by the probe |
 | 6–11 | **H8**, **H7**, **H2**, **H18**, **H22**, **H23** | all four alike, the governor, the rail, a leak, oil at the stems, the supply, the throttle model | none of them parts the cylinders as the fuel did | as in their rows below |
 
 **The evidence, hypothesis by hypothesis — list B until 15/12** (one

@@ -46,7 +46,7 @@ which reads it** (was E9, with E2, E3 and E4), **is in the car since
 **The image in the ECU holds the symptom, not the cause** (*measured*,
 `88`, `91`): the four cylinders within about 3.6 % of a stroke of their
 mean, 014 about one a minute, the grade 40. What makes cylinder 3 short
-is not named — H13, H1, H4, H0 in the ranking's order — and the
+is not named — H13, H1, H0, H20, H4 in the ranking's order (H4 to fifth 21/12) — and the
 confirmed steps are the
 spring's session (`plan.md` Step 3) and a drive at about 20 °C.
 **`wot4` and `tel3`** (were C7 and C8 here, with C9 and C10) **were
