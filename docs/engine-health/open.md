@@ -788,9 +788,9 @@ owner*, 21/12): designed and **built at the desk the same day**
 idle's bytes trimmed by the ECU*) — the ECU learns all the time and
 keeps what it learnt, the requests over CAN stay and switch the
 learning off, 0x6B2 as today, a SET with the engine running too
-(*his*); **whether it learns in the crawl of a queue as well, his
-before the write** (the speed is a byte of the recipe); then, on his
-word, the write, and an evening at the idle alone: a stop held on B
+(*his*); **standing alone in the first image** (*his*, the same
+evening: not in the crawl of a queue; the speed is a byte of the
+recipe); then, on his word, the write, and an evening at the idle alone: a stop held on B
 by a SET, a stop of 25 minutes trimmed.
 **C14's evening is postponed behind it** (*the owner*, 21/12; `plan.md`
 *Later*): release 3 and B as they are,

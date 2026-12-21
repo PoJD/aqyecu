@@ -46,20 +46,19 @@ its reasons and prediction: this file at
 into the plan before C17, C14's evening postponed for it). Release 3
 stays in the ECU, set B saved; **nothing is written and nothing is
 sent until he says so**.
-1. **His before the write**: standing alone (the image built), or the
-   crawl of a queue too under 20 km/h (`cylfuel.py recipe …
-   --trim-speed 20`, another release built at the desk).
-2. **The write, on his word** — `cylb-adv8-swing6-throttle-gate-wot4-air-tel8`,
+1. **The write, on his word** (standing alone, as built: *the owner*,
+   21/12 evening — the first image learns at a standstill only, not in
+   the crawl of a queue) — `cylb-adv8-swing6-throttle-gate-wot4-air-tel8`,
    release 4, SHA-256 `7fff1d4a…5afc`: Adapt1 and Adapt2 off the MFD's
    page 6 and the fault memory before the black cable; `python
    ecu/flash_m59.py write … --recipe
    cylb-adv8-swing6-throttle-gate-wot4-air-tel8 --slow`, its progress
    by `ecu/writewatch.py`; the cable out, the ignition off a minute,
    on; the other units' "no communication" and 098 optional, asked.
-3. **The key-on after it, nothing sent**: `python tools/ecufuel.py
+2. **The key-on after it, nothing sent**: `python tools/ecufuel.py
    --expect image 1=128 2=128 3=138 4=134 --listen 5` — IMAGE, B's
    four, release 4.
-4. **The evening it ends in — the idle alone, no pulls**: a drive to
+3. **The evening it ends in — the idle alone, no pulls**: a drive to
    oil 90 °C (the crank wheel's band learnt on it), **a standing stop
    of 10 minutes held on B** (a SET of B's four on his word, before
    the start or at the stop with `--running`: the trim off for that
@@ -367,7 +366,8 @@ learns*, *What a pass costs*): **standing, to 1,200 rpm, at any
 coolant** — no warm-engine condition (*his*: the lambda loop running
 is enough) — and with the lambda loop closed, the crank wheel's band
 learnt and the ECU's misfire detection counting. **The crawl he asked
-for is left out of this build on data** (`open.md` S1, *By the car's
+for is left out of this build on data, and he agreed** (21/12
+evening: the first image standing alone) (`open.md` S1, *By the car's
 state*): it reads cylinder 2 0.43 units smoother than standing, more
 than the dead band, whatever the bytes; a queue's standing stretches
 add up all the same. **The hardware** (*his* question): 26
