@@ -405,7 +405,13 @@ his phone. Check the platform and for a VCDS install; if unclear, ask once.
   **you run
   `tools/minutetable.py CAPTURE [VCDS_OUT] --lang cs`** as a monitor from the
   capture's start — **never plain `livewatch.py`** — and **send him its
-  table every minute as it prints it**: transposed, every row, the stop's
+  table every minute as it prints it** — **unless the live page runs**
+  (`tools/livepage.py`, *the maintainer*, 20/12/2026: it replaces the
+  table): the session opens it at the start and closes it at the end, its
+  right column's panel carries what is asked of him, one short line and
+  never a stale one, and no table is sent; **where a capture starts with
+  band 1 not learnt, a monitor tells him when it is**, the misfires counted
+  from then (20/12). The table, where it is sent: transposed, every row, the stop's
   length first at a standstill, the idle rows left out while driving (*the
   maintainer*, 12/11, 26/11, 15/12: asked for again and again) — with no
   VCDS log on an image with both frames; **only on an image without
@@ -723,6 +729,7 @@ Windows) are the only third-party dependencies (`injscope.py` calls
 python tools/usbtin_capture.py --seconds 60 --out idle_z1.txt
 python tools/framecheck.py idle_z1.txt [--seconds 60]   # the adapter's damage: malformed, r/R/T, a line twice, an identifier not on this bus; CLEAN or DAMAGED (exit 1) -- run after every capture's first minute
 python tools/minutetable.py idle_z1.txt ["C:/.../name 3 YY-MM-DD.CSV"] --lang cs   # the minute table sent to him at the car; the VCDS log of any groups, or none; on an image with 0x6B0 the ECU's own rows too (roughness, misfires, retard by cylinder, lambda, 032), with 0x6B1 003's air, plate and spark, and the intake air (at a stop with the stop's first minute); --intake-goal C: whether the drive between two sets of -tel5 or -tel6 has brought it back to the stop before's start
+python tools/livepage.py idle_z1.txt [--intake-goal C] [--lang cs] [--table]   # the live page at the car, http://127.0.0.1:8765/: a standing and a driving view, the ECU's own frames, the fault page, the frames caught and damaged, messages from idle_z1.txt.message.txt
 python tools/livewatch.py idle_z1.txt   # a line a minute: temperatures; IdleHealth, Misfires and the cylinders' shares at a stop; --maf: 8ah's two minutes, from the bus
 python tools/canlog.py FILE          # per-ID summary; --dump --id 0x480; --states
 python tools/replay.py --every 100 FILE

@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="__LANG__">
+<head>
+<meta charset="utf-8">
+<title>livepage</title>
+<style>
+  :root { --bg:#0d1117; --panel:#161b22; --line:#30363d; --fg:#e6edf3; --dim:#8b949e;
+          --ok:#3fb950; --warn:#d29922; --bad:#f85149; --acc:#58a6ff; }
+  * { box-sizing:border-box; }
+  html, body { height:100%; }
+  body { margin:0; background:var(--bg); color:var(--fg); display:flex; flex-direction:column;
+         font:15px/1.3 "Segoe UI", system-ui, sans-serif; overflow:hidden; }
+  header { display:flex; gap:16px; align-items:baseline; padding:6px 14px;
+           border-bottom:1px solid var(--line); }
+  header > span { white-space:nowrap; }
+  #four { overflow:hidden; text-overflow:ellipsis; min-width:0; }
+  header .mode { font-size:22px; font-weight:600; }
+  header .dim { color:var(--dim); }
+  header .sw { margin-left:auto; }
+  header .sw button { background:var(--panel); color:var(--dim); border:1px solid var(--line);
+                      padding:3px 10px; font-size:14px; cursor:pointer; }
+  header .sw button.on { color:var(--fg); border-color:var(--acc); }
+  .bannerbox { display:none; padding:8px 14px; font-size:19px; font-weight:600; color:#000; cursor:pointer; }
+  #banner { background:var(--ok); } #dbanner { background:var(--bad); }
+  .wrap { flex:1; display:grid; grid-template-columns: minmax(0, 7fr) minmax(0, 3fr); gap:10px;
+          padding:8px 14px; min-height:0; }
+  main { display:grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap:8px; align-content:start; }
+  .panel { background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:6px 10px; }
+  .r1 { height:173px; } .r2 { height:94px; } .r3 { height:182px; }
+  .r1, .r2, .r3 { overflow:hidden; }
+  .lam { display:grid; grid-template-columns: 1fr 1fr 1.1fr; gap:8px; align-items:center; margin-top:4px; }
+  .lam svg.gauge { max-height:118px; }
+  .lam .name { color:var(--dim); font-size:12px; text-align:center; }
+  .chips { display:flex; flex-direction:column; gap:6px; }
+  .chip { display:flex; justify-content:space-between; align-items:center; border-radius:6px; padding:5px 9px;
+          border:1px solid var(--line); background:#0b0f14; font-variant-numeric: tabular-nums; }
+  .chip b { font-size:21px; } .chip span { color:var(--dim); font-size:12px; }
+  .chip.neg { border-color:var(--acc); background:#10253d; } .chip.neg b { color:var(--acc); }
+  .chip.pos { border-color:#f0883e; background:#35200f; } .chip.pos b { color:#f0883e; }
+  .w2 { grid-column: span 2; } .w4 { grid-column: span 4; }
+  .label { color:var(--dim); font-size:12px; text-transform:uppercase; letter-spacing:.04em; }
+  .big { font-size:34px; font-weight:600; font-variant-numeric: tabular-nums; }
+  .mid { font-size:22px; font-weight:600; font-variant-numeric: tabular-nums; }
+  svg.gauge { width:100%; max-height:125px; display:block; }
+  .cyl { display:grid; grid-template-columns: repeat(4, 1fr); gap:6px; margin-top:4px; }
+  .cyl div { text-align:center; }
+  .cyl .name { color:var(--dim); font-size:12px; }
+  .bar { height:85px; position:relative; background:#0b0f14; border-radius:4px; overflow:hidden; }
+  .bar .fill { position:absolute; left:15%; width:70%; background:var(--acc); }
+  .bar .zero { position:absolute; left:0; right:0; top:50%; border-top:1px solid var(--line); }
+  .stopbar { height:14px; background:#0b0f14; border-radius:4px; overflow:hidden; margin-top:6px; }
+  .stopbar div { height:100%; background:var(--acc); }
+  aside { overflow:auto; }
+  aside { display:flex; flex-direction:column; gap:8px; min-height:0; }
+  #claude { height:173px; flex:none; overflow:auto; font-size:24px; font-weight:600; line-height:1.3;
+            background:#1f3a5f; border-color:var(--acc); }
+  .small { display:grid; grid-template-columns: 1fr 1fr; gap:8px; }
+  .small svg.gauge { max-height:105px; }
+  aside table { border-collapse:collapse; width:100%; font-size:13px; }
+  aside td { border-bottom:1px solid var(--line); padding:3px 4px; vertical-align:top; }
+  aside td:first-child { color:var(--dim); width:42%; }
+  .idle-only, .drive-only { display:none; }
+  body.idle .idle-only, body.drive .drive-only { display:block; }
+  #modal { display:none; position:fixed; inset:0; background:rgba(0,0,0,.6); align-items:center;
+           justify-content:center; }
+  #modal .box { background:var(--panel); border:3px solid var(--bad); border-radius:10px;
+                padding:24px 30px; max-width:640px; }
+  #modal h2 { margin:0 0 10px; color:var(--bad); }
+  #modal button { margin-top:14px; font-size:18px; padding:6px 18px; }
+  .ok { color:var(--ok); } .warn { color:var(--warn); } .bad { color:var(--bad); }
+  .dim { color:var(--dim); }
+</style>
+</head>
+<body class="idle">
+<header>
+  <span class="mode" id="mode">–</span>
+  <span id="band1"></span>
+  <span id="faults"></span>
+  <span id="damage"></span>
+  <span id="catch" class="dim"></span>
+  <span id="four" class="dim"></span>
+  <span class="dim" id="age"></span>
+  <span class="sw"><button data-v="auto" data-t="auto"></button><button data-v="idle" data-t="idle"></button><button data-v="drive" data-t="drive"></button></span>
+</header>
+<div id="loading" style="display:none;position:fixed;inset:0;background:rgba(13,17,23,.92);z-index:5;align-items:center;justify-content:center;font-size:30px;font-weight:600"></div>
+<div id="banner" class="bannerbox"></div>
+<div id="dbanner" class="bannerbox"></div>
+<div class="wrap">
+<main>
+  <div class="panel r1"><div class="label" data-t="rpm"></div><svg class="gauge" id="g_rpm" viewBox="0 0 200 120"></svg></div>
+  <div class="panel r1"><div class="label" data-t="coolant"></div><svg class="gauge" id="g_coolant" viewBox="0 0 200 120"></svg></div>
+  <div class="panel r1"><div class="label" data-t="oil"></div><svg class="gauge" id="g_oil" viewBox="0 0 200 120"></svg></div>
+  <div class="panel r1 idle-only"><div class="label" data-t="intake"></div><svg class="gauge" id="g_intake" viewBox="0 0 200 120"></svg>
+    <div class="dim" id="intake_start" style="text-align:center"></div></div>
+  <div class="panel r1 drive-only"><div class="label" data-t="speed"></div><svg class="gauge" id="g_speed" viewBox="0 0 200 120"></svg></div>
+
+  <div class="panel r2 w2 idle-only">
+    <div class="label" data-t="stop"></div>
+    <div class="big" id="stop">–</div>
+    <div class="stopbar"><div id="stopfill" style="width:0"></div></div>
+  </div>
+  <div class="panel r2 w2 idle-only">
+    <div class="label">IdleHealth</div>
+    <div class="big" id="ih">–</div>
+    <div class="dim" id="ih_note"></div>
+  </div>
+  <div class="panel r2 w2 drive-only">
+    <div class="label" data-t="goal"></div>
+    <div class="big" id="goal">–</div>
+  </div>
+  <div class="panel r2 w2 drive-only">
+    <div class="label" data-t="kdrive"></div>
+    <div class="mid" id="knock_drive" style="margin-top:10px">–</div>
+  </div>
+
+  <div class="panel r3 w2">
+    <div class="label" data-t="lambda"></div>
+    <div class="lam">
+      <div><svg class="gauge" id="g_front" viewBox="0 0 200 120"></svg><div class="name" data-t="front"></div></div>
+      <div><svg class="gauge" id="g_rear" viewBox="0 0 200 120"></svg><div class="name" data-t="rear"></div></div>
+      <div class="chips">
+        <div class="chip" id="lambda"></div>
+        <div class="chip" id="a_add"></div>
+        <div class="chip" id="a_mul"></div>
+      </div>
+    </div>
+  </div>
+  <div class="panel r3 w2 idle-only">
+    <div class="label" data-t="shares"></div>
+    <div class="cyl" id="c_shares"></div>
+    <div class="dim" id="shares_note"></div>
+  </div>
+  <div class="panel r3 w2 drive-only">
+    <div class="label" data-t="retard"></div>
+    <div class="cyl" id="c_retard"></div>
+  </div>
+
+  <div class="panel r3 w2">
+    <div class="label" data-t="misf"></div>
+    <div class="cyl" id="c_misf"></div>
+  </div>
+  <div class="panel r3 w2">
+    <div class="label" data-t="rough"></div>
+    <div class="cyl" id="c_rough"></div>
+    <div class="dim" id="rough_now"></div>
+  </div>
+
+</main>
+<aside>
+  <div id="claude" class="panel"></div>
+  <div class="small">
+    <div class="panel"><div class="label" data-t="air"></div><svg class="gauge" id="g_air" viewBox="0 0 200 120"></svg></div>
+    <div class="panel"><div class="label" data-t="plate"></div><svg class="gauge" id="g_plate" viewBox="0 0 200 120"></svg></div>
+    <div class="panel"><div class="label" data-t="spark"></div><svg class="gauge" id="g_spark" viewBox="0 0 200 120"></svg></div>
+    <div class="panel"><div class="label" data-t="fuel"></div><svg class="gauge" id="g_fuel" viewBox="0 0 200 120"></svg>
+      <div class="dim" id="fuel_min" style="text-align:center"></div></div>
+  </div>
+  <table id="table"></table>
+</aside>
+</div>
+<div id="modal"><div class="box"><h2 data-t="newfault"></h2><div class="mid" id="m_code"></div>
+  <div id="m_words"></div><button id="m_ok">OK</button></div></div>
+<script>
+const LANG = document.documentElement.lang;
+// ?hz=N in the address: how often the state is asked for (default 2)
+const HZ = Math.max(0.5, Math.min(10, +(new URLSearchParams(location.search).get("hz") || 2)));
+const T = {
+  cs: { rpm:"otáčky", speed:"rychlost", coolant:"voda", oil:"olej", intake:"nasávaný vzduch",
+        stop:"stání", loadspark:"zátěž / předstih", rough:"neklid po válcích (202), průměr za minutu", nowv:"teď", shares:"podíl válců na volnoběhu (jako na MFD)", weakest:"nejslabší válec",
+        misf:"misfiry za minutu", retard:"retard (klepnutí za minutu)", lambda:"lambda",
+        air:"vzduch", plate:"klapka", spark:"předstih", fuel:"spotřeba", table:"minutová tabulka", newfault:"Nová chyba motoru",
+        idle:"STÁNÍ", drive:"JÍZDA", off:"motor stojí", b1yes:"band1 naučen", b1no:"band1 nenaučen",
+        b1alert:"Band 1 naučen – misfiry se od teď počítají", start:"na začátku stání",
+        faults:"chyby", nofault:"chybová paměť prázdná", ago:"s od posledního rámce",
+        left:"zbývá", min:"min", auto:"auto", loading:"Načítám záznam…", goal:"Cíl: nasávaný vzduch", front:"přední sonda", rear:"zadní sonda", a_add:"032 volnoběh", a_mul:"032 zátěž", lam:"regulace", ihmin:"průměr za minutu", caught:"zachyceno", kdrive:"za celou jízdu: nejvíc retardu (klepnutí) po válcích", rel:"vydání", reached:"dosaženo – můžeš zastavit na stání", now:"teď", clean:"rámce čisté", atstart:"u klíče", damaged:"POŠKOZENÉ RÁMCE",
+        dalert:"Poškozené rámce v záznamu – zkontroluj zem USBtinu (GND na konektor B MFD), jinak notebook z nabíječky" },
+  en: { rpm:"engine speed", speed:"road speed", coolant:"coolant", oil:"oil", intake:"intake air",
+        stop:"stop", loadspark:"load / spark", rough:"roughness by cylinder (202), the minute's average", nowv:"now", shares:"each cylinder's share at idle (as on the MFD)", weakest:"weakest cylinder",
+        misf:"misfires a minute", retard:"retard (knocks a minute)", lambda:"lambda",
+        air:"air", plate:"plate", spark:"spark", fuel:"consumption", table:"minute table", newfault:"New engine fault",
+        idle:"STOP", drive:"DRIVE", off:"engine stopped", b1yes:"band 1 learnt", b1no:"band 1 not learnt",
+        b1alert:"Band 1 learnt – misfires counted from now", start:"at the stop's start",
+        faults:"faults", nofault:"fault memory empty", ago:"s since the last frame",
+        left:"left", min:"min", auto:"auto", loading:"Reading the capture…", goal:"Goal: intake air", front:"front probe", rear:"rear probe", a_add:"032 idle", a_mul:"032 part load", lam:"controller", ihmin:"the minute's mean", caught:"caught", kdrive:"whole drive: largest retard (knocks) by cylinder", rel:"release", reached:"reached – the stop can start", now:"now", clean:"frames clean", atstart:"at the key", damaged:"DAMAGED FRAMES",
+        dalert:"Damaged frames in the capture – check the USBtin's GND lead to the MFD's connector B, else the laptop off its charger" } }[LANG];
+document.querySelectorAll("[data-t]").forEach(e => e.textContent = T[e.dataset.t]);
+
+const num = (x, d=0) => x == null ? "–" : x.toFixed(d).replace(".", LANG == "cs" ? "," : ".").replace("-", "−");
+const $ = id => document.getElementById(id);
+const html = (id, h) => { const e = $(id); if (e._h !== h) { e._h = h; e.innerHTML = h; } };
+const text = (id, t) => { const e = $(id); if (e.textContent !== t) e.textContent = t; };
+
+// Built once, then only their attributes and texts change: no element is
+// made anew ten times a second.
+const SVGNS = "http://www.w3.org/2000/svg";
+const arcPath = f => {
+  const p = g => [100 - 80 * Math.cos(Math.PI * g), 100 - 80 * Math.sin(Math.PI * g)];
+  const [x0, y0] = p(0), [x1, y1] = p(Math.max(0.002, f));
+  return `M${x0.toFixed(1)} ${y0.toFixed(1)} A80 80 0 0 1 ${x1.toFixed(1)} ${y1.toFixed(1)}`;
+};
+const gauges = {};
+function gauge(id, v, lo, hi, d, unit, warn) {
+  let g = gauges[id];
+  if (!g) {
+    const s = $(id);
+    s.innerHTML = `<path d="${arcPath(1)}" stroke="#21262d" stroke-width="14" fill="none" stroke-linecap="round"/>`
+      + `<path class="v" stroke-width="14" fill="none" stroke-linecap="round"/>`
+      + `<text class="n" x="100" y="98" text-anchor="middle" fill="var(--fg)" font-size="34" font-weight="600"></text>`
+      + `<text x="100" y="116" text-anchor="middle" fill="var(--dim)" font-size="12">${unit}</text>`;
+    g = gauges[id] = { path: s.querySelector(".v"), text: s.querySelector(".n"), last: undefined };
+  }
+  const key = `${v} ${lo} ${hi}`;
+  if (key === g.last) return;
+  g.last = key;
+  const frac = v == null ? 0 : Math.max(0, Math.min(1, (v - lo) / (hi - lo)));
+  g.path.setAttribute("d", arcPath(frac));
+  g.path.setAttribute("stroke", frac <= 0.002 ? "none" : warn && v >= warn ? "var(--warn)" : "var(--acc)");
+  g.text.textContent = num(v, d);
+}
+
+const bars = {};
+function cylBars(id, vals, lo, hi, d, signed, warnAt, extra) {
+  let b = bars[id];
+  if (!b) {
+    $(id).innerHTML = [1, 2, 3, 4].map(c => `<div><div class="bar">${signed ? '<div class="zero"></div>' : ""}
+      <div class="fill"></div></div><div class="mid"></div><div class="name">${c}</div></div>`).join("");
+    b = bars[id] = { fill: [...$(id).querySelectorAll(".fill")], text: [...$(id).querySelectorAll(".mid")] };
+  }
+  vals.forEach((v, i) => {
+    let top, h;
+    if (v == null) { top = 50; h = 0; }
+    else if (signed) {
+      const f = Math.max(-1, Math.min(1, v / hi)) * 50;
+      top = f >= 0 ? 50 - f : 50; h = Math.abs(f);
+    } else {
+      h = Math.max(0, Math.min(1, (v - lo) / (hi - lo))) * 100; top = 100 - h;
+    }
+    const st = b.fill[i].style;
+    st.top = top + "%"; st.height = h + "%";
+    st.background = warnAt != null && v != null && Math.abs(v) >= warnAt ? "var(--warn)" : "var(--acc)";
+    const t = num(v, d) + (extra ? extra[i] : "");
+    if (b.text[i].textContent !== t) b.text[i].textContent = t;
+  });
+}
+
+function chip(id, label, v, d) {
+  const e = $(id), sign = v == null || v === 0 ? "" : v < 0 ? " neg" : " pos";
+  if (e.className !== "chip" + sign) e.className = "chip" + sign;
+  html(id, `<span>${label}</span><b>${v > 0 ? "+" : ""}${num(v, d)} %</b>`);
+}
+
+let view = new URLSearchParams(location.search).get("view") || "auto", lastTable = null, lastClaude = null;
+document.querySelectorAll(".sw button").forEach(b => b.onclick = () => { view = b.dataset.v; });
+function mdTable(md) {
+  const esc = x => x.replace(/[&<>]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;"})[c]);
+  return md.split("\n").filter(l => l.startsWith("|") && !/^\|[-| ]+\|$/.test(l))
+    .map(l => "<tr>" + l.slice(1, -1).split("|").map(c => "<td>" + esc(c.trim()).replace(/\*\*(.*?)\*\*/g, "<b>$1</b>") + "</td>").join("") + "</tr>")
+    .join("");
+}
+let seenFaults = 0, band1Shown = false, audio;
+function beep(f) {
+  try {
+    audio = audio || new AudioContext();
+    const o = audio.createOscillator(), g = audio.createGain();
+    o.frequency.value = f; o.connect(g); g.connect(audio.destination);
+    g.gain.setValueAtTime(0.2, audio.currentTime);
+    o.start(); o.stop(audio.currentTime + 0.4);
+  } catch (e) {}
+}
+$("banner").onclick = () => $("banner").style.display = "none";
+$("dbanner").onclick = () => $("dbanner").style.display = "none";
+let damageShown = false;
+$("m_ok").onclick = () => $("modal").style.display = "none";
+
+function render(s) {
+  // the part written before the page started is still being read: its
+  // figures are history, not now
+  const ld = $("loading");
+  if (!s.caught_up) { ld.textContent = `${T.loading} ${(s.frames / 1e6).toFixed(1)} M`; ld.style.display = "flex"; return; }
+  ld.style.display = "none";
+  if (s.claude) {
+    const t = new Date(s.claude.at * 1000).toLocaleTimeString().slice(0, 5);
+    html("claude", `<div class="label">Claude ${t}</div>` + s.claude.text.replace(/[&<>]/g, x => ({"&":"&amp;","<":"&lt;",">":"&gt;"})[x]));
+    if (s.claude.at !== lastClaude) { if (lastClaude !== null) { beep(660); setTimeout(() => beep(990), 300); } lastClaude = s.claude.at; }
+  } else html("claude", `<div class="label">Claude</div>`);
+  if (s.intake_goal) {
+    const lim = s.intake_goal[0] + s.intake_goal[1], ok = s.intake != null && s.intake <= lim;
+    html("goal", `≤ ${num(lim, 1)} °C · <span class="${ok ? "ok" : "warn"}">${T.now} ${num(s.intake, 1)} °C${ok ? " ✓" : ""}</span>`);
+  }
+  const running = s.engine_s != null;
+  const idle = s.stop_s != null;
+  const shown = view == "auto" ? (idle ? "idle" : "drive") : view;
+  if (document.body.className !== shown) document.body.className = shown;
+  document.querySelectorAll(".sw button").forEach(b => b.classList.toggle("on", b.dataset.v == view));
+  text("mode", !running ? T.off : idle ? T.idle : T.drive);
+  text("age", s.age == null ? "" : `${num(s.age, 1)} ${T.ago}`);
+  html("band1", s.band1 == null ? "" : `<span class="${s.band1 ? "ok" : "warn"}">${s.band1 ? T.b1yes : T.b1no}</span>`);
+  if (s.four) text("four", `${s.four.source} ${s.four.display ?? "?"} = ${s.four.bytes.map((b, i) => `${i + 1}:${b}`).join(" ")} ${s.four.recipe ? " · " + s.four.recipe : ""} · ${T.rel} ${s.four.release}`);
+  html("faults", s.faults_n == null ? "" : s.faults_n
+    ? `<span class="bad">${T.faults}: ${s.records.map(r => r.code).join(", ") || s.faults_n}</span>`
+    : `<span class="ok">${T.nofault}</span>`);
+
+  const dm = s.damage, dn = dm.malformed + dm.rRT + dm.twice + dm.odd;
+  html("damage", dn ? `<span class="bad">${T.damaged}: ${dm.malformed}/${dm.rRT}/${dm.twice}/${dm.odd}</span>`
+                             : `<span class="ok">${T.clean}${s.damage_start ? ` (${s.damage_start} ${T.atstart})` : ""}</span>`);
+  const got = s.catch == null ? null : Math.round(100 * s.catch);
+  html("catch", got == null ? "" : `${T.caught} <b class="${got >= 90 ? "ok" : got >= 75 ? "warn" : "bad"}">${got} %</b>`);
+  if (s.damage_first && !damageShown) {
+    damageShown = true;
+    text("dbanner", T.dalert + " · " + s.damage_first.line);
+    $("dbanner").style.display = "block";
+    beep(300); setTimeout(() => beep(300), 450);
+  }
+  gauge("g_rpm", s.rpm, 0, 6500, 0, "1/min", 5800);
+  gauge("g_speed", s.speed, 0, 200, 0, "km/h");
+  gauge("g_coolant", s.coolant, 40, 120, 0, "°C", 105);
+  gauge("g_oil", s.oil, 40, 140, 0, "°C", 120);
+  gauge("g_intake", s.intake, -10, 60, 1, "°C");
+  text("intake_start", s.stop_intake == null ? "" : `${T.start} ${num(s.stop_intake, 1)} °C`);
+
+  if (idle) {
+    const m = s.stop_s / 60;
+    text("stop", `${num(m, 1)} ${T.min}` + (m < s.stop_min ? ` · ${T.left} ${num(s.stop_min - m, 1)}` : " ✓"));
+    $("stopfill").style.width = `${Math.min(100, 100 * m / s.stop_min)}%`;
+  }
+  // the minute's average, the current frame small beside it
+  cylBars("c_rough", s.rough_avg, 0, 3, 2, true, 1.5);
+  text("rough_now", `${T.nowv} ` + s.rough.map((v, i) => `${i + 1}: ${num(v, 1)}`).join(" · "));
+  const sh = s.shares;
+  cylBars("c_shares", sh ? sh.pct : [null, null, null, null], -15, 15, 1, true, 5, [" %", " %", " %", " %"]);
+  text("shares_note", sh ? `${T.weakest} ${sh.weak}` : "");
+  cylBars("c_misf", s.misf_min, 0, 10, 0, false, 3);
+  text("knock_drive", [0, 1, 2, 3].map(i => `${i + 1}: ${num(s.retard_max[i], 1)}° (${s.knocks_drive[i]})`).join("  ·  "));
+  cylBars("c_retard", s.retard, 0, 9, 1, false, 3, s.knocks_min.map(k => ` (${k})`));
+  gauge("g_front", s.front, 0, 1, 2, "V");
+  gauge("g_rear", s.rear, 0, 1, 2, "V");
+  chip("lambda", T.lam, s.lambda, 2);
+  chip("a_add", T.a_add, s.adapt_add, 1);
+  chip("a_mul", T.a_mul, s.adapt_mul, 1);
+  // the scales open while driving: idle's figures would be a sliver on the road's
+  const road = shown == "drive";
+  gauge("g_air", s.air, 0, road ? 100 : 10, 2, "g/s");
+  gauge("g_plate", s.plate, 0, road ? 90 : 10, 1, "°");
+  gauge("g_spark", s.spark, -10, 45, 1, "°");
+  gauge("g_fuel", s.fuel, 0, road ? 30 : 3, 2, "l/h");
+  text("fuel_min", s.fuel_min == null ? "" : `${T.ihmin} ${num(s.fuel_min, 2)}`);
+  if (s.table !== lastTable) {
+    lastTable = s.table; $("table").innerHTML = mdTable(s.table || "");
+  }
+
+  // the display's figure, live; the minute's mean beside it (lower is calmer)
+  text("ih", s.ih == null ? "–" : `${s.ih}`);
+  text("ih_note", s.ih_min == null ? "" : `${T.ihmin} ${s.ih_min}`);
+
+  if (s.band1 && s.band1_start === false && s.band1_at && !band1Shown) {
+    band1Shown = true;
+    $("banner").textContent = T.b1alert + " · " + new Date(s.band1_at * 1000).toLocaleTimeString();
+    $("banner").style.display = "block";
+    beep(880); setTimeout(() => beep(1320), 450);
+  }
+  if (s.new_faults.length > seenFaults) {
+    const f = s.new_faults[s.new_faults.length - 1];
+    seenFaults = s.new_faults.length;
+    $("m_code").textContent = f.code;
+    $("m_words").textContent = f.words;
+    $("modal").style.display = "flex";
+    beep(440); setTimeout(() => beep(330), 450);
+  }
+}
+
+async function tick() {
+  try {
+    const r = await fetch("/state", { cache: "no-store" });
+    render(await r.json());
+  } catch (e) { $("age").textContent = "…"; }
+  setTimeout(tick, 1000 / HZ);
+}
+tick();
+</script>
+</body>
+</html>

@@ -1,0 +1,582 @@
+#!/usr/bin/env python3
+"""A live page of a capture being written: gauges at the car, in a browser.
+
+    python tools/livepage.py CAPTURE [--port 8765] [--lang cs] [--no-open]
+
+Reads the capture `usbtin_capture.py` is writing -- read only, the adapter
+is never touched, so the recording keeps its priority -- and serves a page
+on http://127.0.0.1:PORT/ that asks for the state ten times a second:
+
+- engine speed, road speed, coolant, oil and the intake air as gauges;
+- by cylinder, the ECU's own names (0x6B0): the roughness (202), the
+  misfires counted in the last minute, the knock retard now and its rises
+  in the last minute;
+- the lambda controller and the two probes, 032, the air, plate and spark
+  (0x6B1), the idle's four bytes and whose they are (0x6B2);
+- at a standstill with the engine running, the stop's own layout: its
+  length against the warm stop's 25 minutes and the intake air against
+  the stop's start; while driving, the load, the spark and the retard;
+- **an alert when the crank wheel's band 1 becomes learnt** (misfires
+  counted from then), and **a popup when the fault page (0x6B1 page 5)
+  shows a record that was not there at the page's first reading**, its
+  code in words (`faultwords.py`);
+- **the adapter's damage through the whole capture** (`framecheck.py`'s
+  rules, batch by batch): its counts in the header, a red banner at the
+  first damaged line; one with the engine stopped or just started, or with
+  a silence right after it, is the key's and the starter's, counted apart and raising nothing;
+- **a message panel at the top**: the text of a file (`--message`), so
+  that whoever runs the session can ask the driver for something while
+  the page fills the screen, a sound at each new text;
+- **the session's goals in sight**: with `--intake-goal`, the intake air
+  against the drive's goal (the stop before's start plus the margin),
+  green once it is reached; the stop against its 25 minutes;
+- **every figure lives**: IdleHealth and the cylinders' shares are stepped
+  frame by frame as the converter's MFD has them; with `--table`, once a
+  minute, `minutetable.py --once` in a process of its own beside them.
+
+The browser is opened once the engine first turns (0x280 above 300 rpm),
+or at once when it already does. The figures are the frames' own as the
+tools decode them (`m59tel`, `replay`'s rules for 0x1A0, 0x288, 0x420);
+the minute's windows go by the laptop's clock as the frames arrive.
+"""
+
+from __future__ import annotations
+
+import argparse
+import collections
+import json
+import os
+import subprocess
+import sys
+import threading
+import time
+import webbrowser
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+sys.path.insert(1, os.path.join(HERE, "..", "ecu"))
+import canlog  # noqa: E402
+import ecuframe  # noqa: E402
+import faultwords  # noqa: E402
+import framecheck  # noqa: E402
+import idledips  # noqa: E402
+import m59tel  # noqa: E402
+import replay  # noqa: E402
+
+CYLS = (1, 2, 3, 4)
+try:
+    # the -tel6 releases by the number 0x6B2 carries (ecu/tel_releases.json)
+    with open(os.path.join(HERE, "..", "ecu", "tel_releases.json"), encoding="utf-8") as _fh:
+        RELEASES = json.load(_fh)
+except (OSError, ValueError):
+    RELEASES = {}
+WINDOW_S = 60.0           # the minute the misfires and knocks are counted over
+STANDSTILL_KMH = 0.1      # 0x1A0's speed at rest (livewatch.py's STANDSTILL_MMH)
+RUNNING_RPM = 300.0       # the engine turns (livewatch.py's rule)
+STOP_MIN = 25.0           # the warm stop
+TABLE_S = 60.0            # minutetable.py --once, how often
+POLL_S = 0.05             # the capture read again
+
+
+START_S = 15.0   # a damaged line until this long after the engine runs is the start's
+KEYOFF_S = 3.0   # one with a silence this soon after it is the key's, going off
+SILENCE_S = 1.0  # a gap between two frames that is the bus stopped
+
+
+class Grade:
+    """IdleHealth as the display carries it, stepped frame by frame:
+    `idledips.roughness()`'s gate, settle rule, dead band and accumulator,
+    carried from the engine's start. `minute` is its mean step x 50 over the
+    last minute of settled idle."""
+
+    def __init__(self):
+        self.acc = self.n = 0
+        self.steps = collections.deque()        # (t, step), the last WINDOW_S
+        self._break()
+
+    def _break(self):
+        self.base = self.since = self.prev = None
+
+    def feed(self, t, rpm_q4, throttle, speed_mmh):
+        if (speed_mmh > idledips.GATE_SPEED_MMH or throttle > idledips.GATE_THROTTLE
+                or rpm_q4 == 0):
+            self._break()
+            return
+        if self.since is None:
+            self.since = t
+        if self.base is None:
+            self.base = rpm_q4 << idledips.EWMA_SHIFT
+        baseline = self.base >> idledips.EWMA_SHIFT
+        settled = t - self.since >= idledips.SETTLE_S
+        if not settled and baseline - rpm_q4 >= idledips.TRIP_RPM * 4:
+            self.since = t
+        if settled and self.prev is not None and rpm_q4 != self.prev:
+            step = max(0, abs(rpm_q4 - self.prev) - idledips.ROUGH_DEADBAND_RPM * 4)
+            self.acc, self.n = idledips.rough_step(self.acc, self.n, step)
+            self.steps.append((t, step))
+            while t - self.steps[0][0] > WINDOW_S:
+                self.steps.popleft()
+        self.prev = rpm_q4
+        self.base += rpm_q4 - baseline
+
+    def index(self):
+        if not self.n:
+            return None
+        return idledips.idle_index(idledips.rough_scaled(self.acc, self.n)
+                                   >> idledips.ROUGH_OUT_SHIFT)
+
+    def minute(self):
+        if not self.steps:
+            return None
+        return round(sum(v for _, v in self.steps) / len(self.steps) / 4.0 * 50.0)
+
+
+class State:
+    """Everything the page shows, folded frame by frame."""
+
+    def __init__(self):
+        self.lock = threading.Lock()
+        self.rpm = None
+        self.speed = None
+        self.coolant = None
+        self.oil = None
+        self.f0 = {}                    # the latest of each 0x6B0 field, raw
+        self.f1 = {}                    # of 0x6B1's
+        self.status = None              # 0x6B2's, ecuframe.status_of
+        self.misf_prev = {}
+        self.misf_rises = {c: collections.deque() for c in CYLS}
+        self.retard_prev = {}
+        self.knock_rises = {c: collections.deque() for c in CYLS}
+        self.knock_total = {c: 0 for c in CYLS}     # rises through the whole capture
+        self.retard_max = {c: 0 for c in CYLS}      # the largest retard, raw
+        self.band1 = None
+        self.band1_at = None            # laptop time it became learnt here
+        self.band1_start = None         # its state at the first page 0
+        self.faults_n = None
+        self.records = {}               # fault_i -> line, the record itself
+        self.first_codes = None         # the codes at the page's first full pass
+        self.new_faults = []            # [(laptop time, code, words)]
+        self.stop_since = None
+        self.stop_intake = None
+        self.engine_since = None
+        self.grade = Grade()
+        self.speed_mmh = 0
+        self.f0_last = None                     # 0x6B0's last: (t, counter)
+        self.catch_hist = collections.deque()   # (t, frames lost before it)
+        self.decoded, self.compute = replay.Decoded(), replay.Compute()
+        self.flow_hist = collections.deque()    # (t, l/h), the last WINDOW_S
+        self.frames = 0
+        self.last_frame = None
+        self.table = ""
+        self.table_at = None
+        self.rough_hist = collections.deque()       # (t, the four raw), five a second
+        self.cyl = idledips.CylTrack()     # the converter's cylinders, frame by frame
+        self.damage = {"malformed": 0, "rRT": 0, "twice": 0, "odd": 0}
+        self.damage_first = None        # the first damaged line, and its time
+        self.damage_start = 0           # damaged at the key or a start: not counted
+        self.damage_wait = []           # not yet judged: (time, kind, line)
+        self.host_at = None             # the laptop's time at the last read
+        self.t_at = 0.0                 # the adapter's time then
+        self.caught_up = False
+        self.intake_goal = None         # (the stop before's start, the margin): the drive's goal
+        self.claude = None              # {"text", "at"}: the session's message to the driver
+
+
+    def wall(self, t):
+        """A capture time on the laptop's clock; None until the part
+        written before the page started is read (the laptop's clock then
+        stands for the last frame read, not the capture's end)."""
+        if t is None or self.host_at is None or not self.caught_up:
+            return None
+        return self.host_at - (self.t_at - t)
+
+    def shares(self):
+        """Each cylinder's share of a stroke against the four's mean, per
+        cent, as the converter's 0x605 carries it (`idledips.CylTrack`);
+        None before the camshaft's mark has named them."""
+        dev = self.cyl.dev
+        if idledips.CYL_UNKNOWN in dev:
+            return None
+        return {"pct": [(v - 128) * 0.5 for v in dev], "weak": self.cyl.weak}
+
+    def judge(self, now):
+        """A damaged line counts once the bus has gone on for KEYOFF_S after
+        it: one a silence follows is the key's, going off."""
+        while self.damage_wait and now - self.damage_wait[0][0] > KEYOFF_S:
+            t, kind, line = self.damage_wait.pop(0)
+            self.damage[kind] += 1
+            if self.damage_first is None:
+                self.damage_first = (t, line)
+
+    def feed(self, f, now):
+        d = f.data
+        cid = f.can_id
+        self.frames += 1
+        replay.decode(f, self.decoded)          # the consumption, as compute.c
+        if cid == 0x480:
+            self.compute.on_counter(self.decoded, now * 1000.0)
+            self.flow_hist.append((now, self.compute.flow_lh))
+            while now - self.flow_hist[0][0] > WINDOW_S:
+                self.flow_hist.popleft()
+        self.last_frame = now
+        if cid == 0x280 and len(d) >= 8:
+            self.rpm = (d[2] | d[3] << 8) / 4.0
+            if self.rpm > RUNNING_RPM:
+                if self.engine_since is None:
+                    self.engine_since = now
+                    self.grade = Grade()
+                    self.cyl = idledips.CylTrack()
+            else:
+                self.engine_since = None
+            self.grade.feed(now, d[2] | d[3] << 8, d[5], self.speed_mmh)
+            self.cyl.frame(round(now * 1000.0), d[2] | d[3] << 8, d[5])
+            del self.cyl.out[:]                 # only the latest is shown
+        elif cid == 0x1A0 and len(d) >= 4:
+            if d[1] & 0x40 and not d[1] & 0x03:
+                self.speed = (d[2] | d[3] << 8) * 0.005
+                self.speed_mmh = (d[2] | d[3] << 8) * 5
+        elif cid == 0x288 and len(d) >= 2:
+            self.coolant = None if d[1] == 0xFF else d[1] * 0.75 - 48.0
+        elif cid == 0x420 and len(d) >= 4:
+            self.oil = canlog.oil_c(d[3])
+        elif cid == m59tel.CAN_ID and len(d) == 8:
+            self._frame0(d, now)
+        elif cid == m59tel.CAN_ID2 and len(d) == 8:
+            self._frame1(d, now)
+        elif cid == 0x6B2 and len(d) == 8:
+            try:
+                self.status = ecuframe.status_of(d)
+            except (ValueError, KeyError):
+                pass
+        self._stop(now)
+        if ((not self.rough_hist or now - self.rough_hist[-1][0] >= 0.2)
+                and all(f"rough{c}" in self.f0 for c in CYLS)):
+            self.rough_hist.append((now, tuple(self.f0[f"rough{c}"] for c in CYLS)))
+        while self.rough_hist and self.rough_hist[0][0] < now - WINDOW_S:
+            self.rough_hist.popleft()
+
+    def _frame0(self, d, now):
+        counter, page, fields = m59tel.decode(d)
+        # the share of the ECU's frames that reached the laptop, the last
+        # minute, by the frame's own counter (ecuframe.caught()'s rule)
+        if self.f0_last is not None and now - self.f0_last[0] < ecuframe.GAP_S:
+            step = (counter - self.f0_last[1]) % 16
+            if step:
+                self.catch_hist.append((now, step - 1))
+        self.f0_last = (now, counter)
+        while self.catch_hist and now - self.catch_hist[0][0] > WINDOW_S:
+            self.catch_hist.popleft()
+        self.f0.update(fields)
+        if page == 0:
+            b = bool(fields["band1"])
+            if self.band1_start is None:
+                self.band1_start = b
+            if b and self.band1 is False:
+                self.band1_at = now
+            self.band1 = b
+        elif page == 2:
+            for c in CYLS:
+                v = fields[f"retard{c}"]
+                p = self.retard_prev.get(c)
+                if p is not None and v > p:
+                    self.knock_rises[c].append(now)
+                    self.knock_total[c] += 1
+                self.retard_max[c] = max(self.retard_max[c], v)
+                self.retard_prev[c] = v
+        elif page == 3:
+            for c in CYLS:
+                v = fields[f"misf{c}"]
+                p = self.misf_prev.get(c)
+                if p is not None and v != p:
+                    step = (v - p) & 0xFF
+                    if step < 64:               # else a clearing, not misfires
+                        self.misf_rises[c].extend([now] * step)
+                self.misf_prev[c] = v
+
+    def _frame1(self, d, now):
+        _, page, fields = m59tel.decode2(d)
+        if page != 5:
+            self.f1.update(fields)
+            return
+        n = fields.get("faults", 0)
+        if self.faults_n is not None and n < self.faults_n:
+            self.records = {i: r for i, r in self.records.items() if i < n}
+        self.faults_n = n
+        if not n or fields.get("fault_part", 0):
+            if not n and self.first_codes is None:
+                self.first_codes = set()
+            return
+        code = fields["fault_code"]
+        self.records[fields["fault_i"]] = (code, m59tel.fault_text(fields))
+        if self.first_codes is None:
+            if len(self.records) >= n:
+                self.first_codes = {c for c, _ in self.records.values()}
+            return
+        if code not in self.first_codes and all(code != c for _, c, _ in self.new_faults):
+            self.new_faults.append((now, code, faultwords.words(code) or ""))
+
+    def _stop(self, now):
+        standing = (self.speed is not None and self.speed <= STANDSTILL_KMH
+                    and self.rpm is not None and self.rpm > RUNNING_RPM)
+        if standing and self.stop_since is None:
+            self.stop_since = now
+            self.stop_intake = self._intake()
+        elif not standing:
+            self.stop_since = None
+            self.stop_intake = None
+
+    def _intake(self):
+        v = self.f1.get("intake")
+        return m59tel.scaled2("intake", v) if v is not None else None
+
+    def snapshot(self, now):
+        for q in list(self.misf_rises.values()) + list(self.knock_rises.values()):
+            while q and q[0] < now - WINDOW_S:
+                q.popleft()
+
+        def s0(name):
+            v = self.f0.get(name)
+            return round(m59tel.scaled(name, v), 3) if v is not None else None
+
+        def s1(name):
+            v = self.f1.get(name)
+            return round(m59tel.scaled2(name, v), 2) if v is not None else None
+        st = self.status
+        four = None
+        if st and st.get("version") == 6:
+            c1, c3, c4, c2 = st["four"]
+            four = {"source": st["source"], "bytes": [c1, c2, c3, c4],
+                    "display": m59tel.cylconfig(st["four"]), "release": st["release"],
+                    "recipe": RELEASES.get(str(st["release"]), {}).get("recipe")}
+        records = [{"i": i + 1, "code": f"P{c:04X}", "words": faultwords.words(c) or "",
+                    "line": line} for i, (c, line) in sorted(self.records.items())]
+        return {
+            "now": now,
+            "caught_up": self.caught_up,
+            "intake_goal": self.intake_goal,
+            "claude": self.claude,
+            "age": None if self.host_at is None else round(time.time() - self.host_at, 1),
+            "frames": self.frames,
+            "rpm": self.rpm, "speed": self.speed,
+            "coolant": self.coolant, "oil": self.oil, "intake": self._intake(),
+            "rough": [s0(f"rough{c}") for c in CYLS],
+            "rough_avg": [None] * 4 if not self.rough_hist else
+            [round(m59tel.scaled(f"rough{c}", sum(r[c - 1] for _, r in self.rough_hist)
+                                 / len(self.rough_hist)), 3) for c in CYLS],
+            "shares": self.shares() if self.stop_since is not None else None,
+            "misf_min": [len(self.misf_rises[c]) for c in CYLS],
+            "retard": [s0(f"retard{c}") for c in CYLS],
+            "knocks_min": [len(self.knock_rises[c]) for c in CYLS],
+            "knocks_drive": [self.knock_total[c] for c in CYLS],
+            "retard_max": [m59tel.scaled("retard", self.retard_max[c]) for c in CYLS],
+            "lambda": s0("lambda"), "front": s0("front"), "rear": s0("rear"),
+            "adapt_add": s0("adapt_add"), "adapt_mul": s0("adapt_mul"),
+            "load": self.f0.get("load"),
+            "air": s1("air"), "plate": s1("plate"), "spark": s1("spark"),
+            "supply": s1("supply"),
+            "band1": self.band1, "band1_start": self.band1_start,
+            "band1_at": self.wall(self.band1_at),
+            "faults_n": self.faults_n, "records": records,
+            "new_faults": [{"at": self.wall(t), "code": f"P{c:04X}", "words": w}
+                           for t, c, w in self.new_faults],
+            "stop_s": None if self.stop_since is None else round(now - self.stop_since, 1),
+            "stop_intake": self.stop_intake, "stop_min": STOP_MIN,
+            "engine_s": None if self.engine_since is None else round(now - self.engine_since),
+            "four": four,
+            "catch": (len(self.catch_hist)
+                      / (len(self.catch_hist) + sum(v for _, v in self.catch_hist))
+                      if self.catch_hist else None),
+            "fuel": self.compute.flow_lh if self.flow_hist else None,
+            "fuel_min": (sum(v for _, v in self.flow_hist) / len(self.flow_hist)
+                         if self.flow_hist else None),
+            "ih": self.grade.index(), "ih_min": self.grade.minute(),
+            "table": self.table,
+            "damage": self.damage, "damage_start": self.damage_start,
+            "damage_first": None if self.damage_first is None else
+            {"at": self.wall(self.damage_first[0]), "line": self.damage_first[1]},
+        }
+
+
+def follow(path, state, stop):
+    """Read the capture as it grows, frame by frame, into `state`, on the
+    adapter's own clock (its 60 s wrap unwound frame by frame), so the part
+    already written when the page starts is read at its own times."""
+    while not os.path.exists(path) and not stop.is_set():
+        time.sleep(0.5)
+    acc, prev = 0.0, None
+    with open(path, encoding="ascii", errors="replace") as fh:
+        rest = ""
+        while not stop.is_set():
+            chunk = fh.read(1 << 20)       # a bounded piece: the lock is held per piece
+            if not chunk:
+                time.sleep(POLL_S)
+                continue
+            lines = (rest + chunk).split("\n")
+            rest = lines.pop()
+            r = framecheck.check(lines, skip=0.0)
+            bad = {k: collections.Counter(r[k]) for k in state.damage}
+            with state.lock:
+                for ln in lines:
+                    f = canlog.parse_line(ln.strip())
+                    if f is not None:
+                        if f.ts_ms is not None:
+                            if prev is not None:
+                                step = ((f.ts_ms - prev) % 60000) / 1000.0
+                                acc += step
+                                if step > SILENCE_S:        # the key went off
+                                    state.damage_start += len(state.damage_wait)
+                                    state.damage_wait.clear()
+                            prev = f.ts_ms
+                        state.feed(f, acc)
+                    raw = ln.rstrip("\r")
+                    for k, c in bad.items():
+                        if c[raw] <= 0:
+                            continue
+                        c[raw] -= 1
+                        # the bus's own burst as the key and the starter switch
+                        if (state.engine_since is None
+                                or acc - state.engine_since < START_S):
+                            state.damage_start += 1
+                        else:
+                            state.damage_wait.append((acc, k, raw))
+                    state.judge(acc)
+                state.host_at = time.time()
+                state.t_at = acc
+                if len(chunk) < 1 << 20:
+                    state.caught_up = True      # the part written before is read
+
+
+def tables(path, lang, state, stop, goal=None):
+    """`minutetable.py --once` once a minute, its output kept for the page."""
+    cmd = [sys.executable, os.path.join(HERE, "minutetable.py"), path, "--lang", lang,
+           "--once"] + ([] if goal is None else ["--intake-goal", str(goal)])
+    flags = getattr(subprocess, "BELOW_NORMAL_PRIORITY_CLASS", 0)
+    while not stop.is_set():
+        try:
+            out = subprocess.run(cmd, capture_output=True, text=True, timeout=120,
+                                 creationflags=flags, encoding="utf-8",
+                                 errors="replace").stdout
+        except (subprocess.TimeoutExpired, OSError) as e:
+            out = f"minutetable.py: {e}"
+        with state.lock:
+            state.table = out.strip()
+            state.table_at = time.time()
+        stop.wait(TABLE_S)
+
+
+def messages(path, state, stop):
+    """The session's message to the driver: the file's text, read again
+    whenever it changes; an empty file clears the panel."""
+    seen = None
+    while not stop.is_set():
+        try:
+            st = os.stat(path)
+            key = (st.st_mtime_ns, st.st_size)
+            if key != seen:
+                seen = key
+                with open(path, encoding="utf-8-sig") as fh:   # PowerShell writes a BOM
+                    text = fh.read().strip()
+                with state.lock:
+                    state.claude = {"text": text, "at": st.st_mtime} if text else None
+        except FileNotFoundError:
+            if seen is not None:
+                seen = None
+                with state.lock:
+                    state.claude = None
+        stop.wait(1.0)
+
+
+def handler(state, page):
+    class Handler(BaseHTTPRequestHandler):
+        def do_GET(self):
+            if self.path.startswith("/state"):
+                with state.lock:
+                    now = state.t_at + (time.time() - state.host_at if state.host_at else 0.0)
+                    body = json.dumps(state.snapshot(now)).encode()
+                kind = "application/json"
+            elif self.path.split("?")[0] in ("/", "/index.html"):
+                body, kind = page(), "text/html; charset=utf-8"
+            else:
+                self.send_error(404)
+                return
+            self.send_response(200)
+            self.send_header("Content-Type", kind)
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+
+        def log_message(self, *args):
+            pass
+    return Handler
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    ap.add_argument("capture", help="the capture being written")
+    ap.add_argument("--port", type=int, default=8765)
+    ap.add_argument("--lang", choices=("cs", "en"), default="cs")
+    ap.add_argument("--no-open", action="store_true", help="never open the browser")
+    ap.add_argument("--table", action="store_true",
+                    help="the minute table (minutetable.py, once a minute) beside the gauges")
+    ap.add_argument("--intake-goal", type=float, metavar="C",
+                    help="minutetable.py's: the intake air at the start of the stop before; "
+                         "the page shows the drive's goal, C plus --intake-margin")
+    ap.add_argument("--message", metavar="FILE",
+                    help="a text file whose text the page shows in its message panel at "
+                         "the top, with a sound at each change (default: CAPTURE.message.txt); "
+                         "empty or absent, no panel")
+    ap.add_argument("--intake-margin", type=float, default=3.0, metavar="C",
+                    help="how far above the goal counts as back (default 3)")
+    a = ap.parse_args(argv)
+
+    def page():
+        # read at every request: a change to the page needs a reload, not a restart
+        with open(os.path.join(HERE, "livepage.html"), encoding="utf-8") as fh:
+            return fh.read().replace("__LANG__", a.lang).encode("utf-8")
+    state, stop = State(), threading.Event()
+    if a.intake_goal is not None:
+        state.intake_goal = (a.intake_goal, a.intake_margin)
+    msg = a.message or a.capture + ".message.txt"
+    threading.Thread(target=messages, args=(msg, state, stop), daemon=True).start()
+    print(f"livepage: messages from {msg}", flush=True)
+    threading.Thread(target=follow, args=(a.capture, state, stop), daemon=True).start()
+    if a.table:
+        threading.Thread(target=tables, args=(a.capture, a.lang, state, stop, a.intake_goal),
+                         daemon=True).start()
+    server = ThreadingHTTPServer(("127.0.0.1", a.port), handler(state, page))
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    url = f"http://127.0.0.1:{a.port}/"
+    print(f"livepage: {url} on {a.capture}", flush=True)
+    opened, told_band1, told_faults, told_damage = a.no_open, False, 0, False
+    try:
+        while True:
+            time.sleep(0.5)
+            with state.lock:
+                running = state.engine_since is not None
+                b1at = state.wall(state.band1_at)
+                new = list(state.new_faults)
+                dmg = state.damage_first
+            if dmg and not told_damage:
+                told_damage = True
+                print(f"livepage: DAMAGED frames in the capture, the first: {dmg[1]}", flush=True)
+            if running and not opened:
+                webbrowser.open(url)
+                opened = True
+                print("livepage: the engine turns, the page opened", flush=True)
+            if b1at and not told_band1:
+                told_band1 = True
+                print("livepage: band 1 learnt at "
+                      + time.strftime("%H:%M:%S", time.localtime(b1at)), flush=True)
+            for _, code, words in new[told_faults:]:
+                print(f"livepage: a new fault P{code:04X} {words}", flush=True)
+            told_faults = len(new)
+    except KeyboardInterrupt:
+        stop.set()
+        server.shutdown()
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
