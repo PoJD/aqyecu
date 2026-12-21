@@ -185,6 +185,9 @@ const T = {
         dalert:"Damaged frames in the capture – check the USBtin's GND lead to the MFD's connector B, else the laptop off its charger" } }[LANG];
 document.querySelectorAll("[data-t]").forEach(e => e.textContent = T[e.dataset.t]);
 
+// a recipe's name kept to its start and its end, the middle elided, so
+// the status's line stays on one line in the banner
+const shortRecipe = r => { const p = r.split("-"); return p.length > 4 ? `${p.slice(0, 2).join("-")}…${p.slice(-2).join("-")}` : r; };
 const num = (x, d=0) => x == null ? "–" : x.toFixed(d).replace(".", LANG == "cs" ? "," : ".").replace("-", "−");
 const $ = id => document.getElementById(id);
 const html = (id, h) => { const e = $(id); if (e._h !== h) { e._h = h; e.innerHTML = h; } };
@@ -298,7 +301,7 @@ function render(s) {
   // the status's age beside its four, and its loss ahead of them, in red:
   // the engine running with no whole status heard (the audit's A017.2)
   if (s.four) html("four", (s.four.lost ? `<span class="bad">${T.stlost} ${num(s.four.ran, 0)} s</span> · ` : "")
-    + `${s.four.source} ${s.four.display ?? "?"} = ${s.four.bytes.map((b, i) => `${i + 1}:${b}`).join(" ")} ${s.four.recipe ? " · " + s.four.recipe : ""} · ${T.rel} ${s.four.release}${s.four.crc_bad ? ` · ${T.crcbad} ${s.four.crc_bad}` : ""}`
+    + `${s.four.source} ${s.four.display ?? "?"} = ${s.four.bytes.map((b, i) => `${i + 1}:${b}`).join(" ")} ${s.four.recipe ? ` · <span title="${s.four.recipe}">${shortRecipe(s.four.recipe)}</span>` : ""} · ${T.rel} ${s.four.release}${s.four.crc_bad ? ` · ${T.crcbad} ${s.four.crc_bad}` : ""}`
     + ` · ${T.stage} ${num(s.four.age, 1)} s`);
   html("faults", s.faults_n == null ? "" : s.faults_n
     ? `<span class="bad">${T.faults}: ${s.records.map(r => r.code).join(", ") || s.faults_n}</span>`
