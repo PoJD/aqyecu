@@ -55,13 +55,30 @@ sent until he says so**.
    cylb-adv8-swing6-throttle-gate-wot4-air-tel8 --slow`, its progress
    by `ecu/writewatch.py`; the cable out, the ignition off a minute,
    on; the other units' "no communication" and 098 optional, asked.
-2. **The key-on after it, nothing sent**: `python tools/ecufuel.py
-   --expect image 1=128 2=128 3=138 4=134 --listen 5` — IMAGE, B's
-   four, release 4.
-3. **The evening it ends in — the idle alone, no pulls**: a drive to
+2. **The requests checked, the ignition on, the engine stopped**
+   (*the owner*, 21/12 evening: the interface checked first, with the
+   ignition alone; **each request on his word at the car**; no capture
+   running — the adapter's port is one program's — every run with
+   `--out` into its own file):
+   1. `python tools/ecufuel.py --expect image 1=128 2=128 3=138 4=134
+      --listen 5` — nothing sent: IMAGE, B's four, release 4;
+   2. `python tools/ecufuel.py --set 1=130 3=136 4=134 2=128 --confirm`
+      — accepted, TEMP with those four (the sum 528);
+   3. `python tools/ecufuel.py --fix --confirm --persistent` —
+      accepted, SAVED with B's four;
+   4. `python tools/ecufuel.py --restore --confirm --persistent` —
+      accepted, IMAGE with B's four, the trim on again.
+3. **The engine started, at once** (the same key cycle or the next):
+   1. `python tools/ecufuel.py --expect image 1=128 2=128 3=138 4=134
+      --listen 5` — nothing sent: IMAGE and B with the engine running,
+      0x6B2 as the converter will read it;
+   2. `python tools/ecufuel.py --set 1=128 3=138 4=134 2=128 --confirm
+      --running` — accepted, TEMP with B's four: the SET a running
+      engine takes, and **the evening's stop held on B** for this key
+      cycle (below). Then the capture, from this key cycle on.
+4. **The evening it ends in — the idle alone, no pulls**: a drive to
    oil 90 °C (the crank wheel's band learnt on it), **a standing stop
-   of 10 minutes held on B** (a SET of B's four on his word, before
-   the start or at the stop with `--running`: the trim off for that
+   of 10 minutes held on B** (step 3's SET: the trim off for that
    key cycle), the engine off, then **a standing stop of 25 minutes
    with the trim running**, the everyday state, the A/C off, the
    parking brake on; each a capture of its own with 0x6B0–0x6B3, no
@@ -351,6 +368,23 @@ six minutes of warm standing idle had been gathered. **The converter's
 number**: CylConfig has no digit for an odd byte or one under 128,
 which a trim stands on most of the time — it reads "not known" there
 until the converter is taught (E11).
+
+**The requests checked first** (*the owner*, 21/12 evening: the
+interface verified with the ignition alone, then at once with the
+engine running): every request this release takes is sent once before
+anything rests on it — a SET, a FIX and a RESTORE with the engine
+stopped, then with it running the status read and the one request it
+takes, a SET. **Predicted**: each accepted (`ecufuel.py` says
+accepted: the last two statuses alike and carrying the four), the
+status TEMP, SAVED, IMAGE, IMAGE and TEMP in turn with the four named
+in step 2 and 3, the request numbers one past the last accepted,
+nothing refused and no FALLBACK; the RESTORE leaves B, since nothing
+has been learnt. **A miss** — a request not taken in, refused or a
+status not the one named — stops the evening before the drive, and a
+SAVE of B (or the write of release 3) is the way back. A refusal by a
+running engine is not sent: `ecufuel.py` refuses every other request
+with `--running` itself (`ecu/README.md`, *The requests with the
+engine running*, holds the ECU's own at the desk).
 
 **The evening, and why its two stops** (*reasoned*): the change
 reaches the idle's fuel by cylinder and nothing else — no pulls. A
