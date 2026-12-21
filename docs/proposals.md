@@ -444,6 +444,75 @@ the first desk step. **Only if C14's evening (`engine-health/plan.md`,
 *Next*) leaves the calibration
 where it is** — the evening costs no write.
 
+### C17. A spark of each cylinder's own at the idle — 3 fired earlier alone
+
+*New 21/12, the owner's question: once C14's evening says whether 3's
+mixture differs or its burn, what else in software could mask or
+remove either.* **For the burn** (the variant believed more): a charge
+diluted by a seat that does not close, or by deposits, burns slowly,
+and a slow burn wants its spark earlier (*general*); the idle's spark
+went 8 steps earlier on all four (`adv8`) and the idle answered it.
+The ECU already computes each cylinder's own spark — the knock
+control's retard is a cylinder's (`ecu/README.md`, *Knock control*) —
+so a few steps more for 3 alone is code of the kind `cylfuel.py`'s 27
+bytes are: four bytes at the idle, one a cylinder, and with `…-tel6`'s
+request path **chosen over CAN before the start**, so a set is one
+stop against B and no write. *Not read*: the idle's spark is fired at
+a time, not at an angle (*The idle's spark is fired by time*), and
+where a cylinder's own offset enters that is the first desk step.
+**What it could give**: 3 level on B's fuel with fewer steps of
+enrichment, or the rest of its weak strokes gone. It hides; a seat
+that leaks goes on leaking.
+
+### C18. The idle's bytes trimmed by the ECU itself — each cylinder's roughness levelled as it runs
+
+*New 21/12, the same question.* The four bytes are fixed for a start,
+and what they answer moves: 2 sinks through a warm stop, 3's swell
+came 12–24 minutes in. The ECU has each cylinder's roughness at every
+evaluation (202's cells, on 0x6B0). **A slow trim** — warm, standing,
+closed loop only: every so many evaluations one step from the
+smoothest cylinder to the roughest, inside 124–140 and the sum kept,
+the four in force on 0x6B2 as now — is what later engine controls do
+as cylinder balancing (*general*). **For a mixture that differs** it
+is the whole remedy, and follows it as it drifts; **for a burn** it is
+the fuel's mask made to follow the fault. **Its cost**: the largest
+code yet in the factor's path; a trim that chases noise, or feeds a
+cylinder that does not answer fuel (2's fall did not answer two steps,
+`99`); and **the symptom hidden further** — a fault that grows would
+show only as bytes drifting to their limit, so the bytes would have to
+be watched as 3's level is now. The design is the auditor's to see
+first. Not before C14 says how straight the bytes' answer is.
+
+### C19. The coil's charge at the idle
+
+*New 21/12, the same question.* A stronger spark lights a diluted or a
+lean charge more surely (*general*). The ECU sets the coil's charging
+time by engine speed and the supply; longer at the idle is a
+calibration change, both pairs (the coil fires 1 with 4 and 2 with 3).
+*Not read*: where that table is, and how near the coil's limit the
+factory's charge stands. The coil, the leads and the plugs are new and
+moved nothing, so the spark's energy is not short by a fault — **a low
+chance**, and cheap only if the table is found while C17 is read.
+
+### C20. When the fuel is injected, at the idle
+
+*New 21/12, the same question.* If 3's fault is how its fuel is
+prepared — deposits on the valve's back that soak it up and give it
+back unevenly (H13) — then where in the cycle the injector opens
+matters: onto the closed hot valve with time to evaporate, or into the
+open port past the deposit (*general*). *Not read*: where the ECU sets
+the injection's phase and whether a cylinder could have its own. A
+desk step first; the cold stop of C14's evening bears on it (the
+engine's own part of the contrasts absent cold, on one stop).
+
+**What no image can do**: for a seat, a guide or a ring the software
+only moves the margin — the fuel, the spark, the swing, the detection
+gate already have. **A higher idle and a richer mean were tried or
+settled** (`refuted.md` D9, C39). And a mask has a price if the cause
+is an exhaust valve that does not seat: it stays hot where it leaks
+and can burn its seat in time (*general*), whatever the idle feels
+like — the spring's session (`plan.md` Step 3, B) is what reads that.
+
 ---
 
 ## D. A record of every drive
