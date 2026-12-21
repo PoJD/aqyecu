@@ -143,7 +143,8 @@ class State:
         self.oil = None
         self.f0 = {}                    # the latest of each 0x6B0 field, raw
         self.f1 = {}                    # of 0x6B1's
-        self.status = None              # 0x6B2's, ecuframe.status_of
+        self.status = None              # 0x6B2's, ecuframe.status_of, its CRC whole
+        self.status_bad = 0             # format 6 statuses with the CRC wrong (A015.3)
         self.misf_prev = {}
         self.misf_rises = {c: collections.deque() for c in CYLS}
         self.retard_prev = {}
@@ -246,9 +247,15 @@ class State:
             self._frame1(d, now)
         elif cid == 0x6B2 and len(d) == 8:
             try:
-                self.status = ecuframe.status_of(d)
+                st = ecuframe.status_of(d)
             except (ValueError, KeyError):
-                pass
+                st = None
+            # a format 6 status whose CRC is not whole is never shown as
+            # the four (the audit's A015.3): counted, the last whole kept
+            if st is not None and st.get("version") == 6 and not st["whole"]:
+                self.status_bad += 1
+            elif st is not None:
+                self.status = st
         self._stop(now)
         if ((not self.rough_hist or now - self.rough_hist[-1][0] >= 0.2)
                 and all(f"rough{c}" in self.f0 for c in CYLS)):
@@ -348,7 +355,8 @@ class State:
             c1, c3, c4, c2 = st["four"]
             four = {"source": st["source"], "bytes": [c1, c2, c3, c4],
                     "display": m59tel.cylconfig(st["four"]), "release": st["release"],
-                    "recipe": RELEASES.get(str(st["release"]), {}).get("recipe")}
+                    "recipe": RELEASES.get(str(st["release"]), {}).get("recipe"),
+                    "crc_bad": self.status_bad}
         records = [{"i": i + 1, "code": f"P{c:04X}", "words": faultwords.words(c) or "",
                     "line": line} for i, (c, line) in sorted(self.records.items())]
         return {

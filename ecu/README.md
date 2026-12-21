@@ -4036,8 +4036,12 @@ cycles, a RESTORE back to IMAGE; **set B (128 / 138 / 134 / 128 on
   log may use it — **but the four a run used are still only those of
   two statuses alike before a witnessed start** (`selection()`; the
   lock, the refused bit and the number may change between them), and
-  **a status after the start that says other four or another source**
-  (a reset of the ECU while running drops a SET) **unsettles the run**.
+  **a status after the start that says other four, another source or
+  another release** (a reset of the ECU while running drops a SET; a
+  release changed is a rewrite) **unsettles the run**; **a status whose
+  CRC is not whole is no evidence either way** — it neither settles a
+  run nor bears out a later start, and the report counts it (the
+  audit's A015.3).
   `cylfuel.py stops` refuses a capture whose status is of the other
   format than its recipe's. A capture from this image keeps 0x6B2
   (`|6B0|6B1|6B2`).

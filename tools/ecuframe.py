@@ -803,12 +803,19 @@ def selection(path, frames=None):
     still leave it unsettled. Otherwise `why` says what is missing, and
     `used` is None -- no selection is inferred from a status after the
     start alone. `before` / `after` count the statuses on
-    each side of the first start."""
+    each side of the first start. **A format 6 status whose CRC is not
+    whole is no evidence either way** (the audit's A015.3): it is left
+    out of everything here and counted in `invalid`, so it can neither
+    settle a run nor bear out a later start; **a whole one with another
+    release** than the start's unsettles the run as another source or
+    other four do."""
     if frames is None:
         frames = canlog.parse_file(path)
-    seen = fuel_status(path, frames)
-    if not seen:
+    raw = fuel_status(path, frames)
+    if not raw:
         return None
+    seen = [(t, s) for t, s in raw if not (s.get("version") == 6 and not s["whole"])]
+    invalid = len(raw) - len(seen)
     _, bursts, _ = read_both(path, frames)
     st = starts(bursts)
     start = st[0] if st else None
@@ -823,16 +830,20 @@ def selection(path, frames=None):
         why.append("one status before the start")
     elif not same_selection(before[-1][1], before[-2][1]):
         why.append("the last two statuses before the start differ")
-    t, s = (before or seen)[-1]
+    if not seen:
+        why.append(f"no status with its CRC whole ({invalid} not)")
+    t, s = (before or seen or raw)[-1]
     if s["version"] not in (m59tel.STATUS >> 4, m59tel.STATUS6 >> 4):
         why.append(f"status version {s['version']}")
     changed = None
     if before and s["version"] == 6:
         for t2, s2 in seen[len(before):]:
-            if s2["version"] != 6 or s2["source"] != s["source"] or s2["four"] != s["four"]:
+            if (s2["version"] != 6 or s2["source"] != s["source"]
+                    or s2["four"] != s["four"] or s2["release"] != s["release"]):
                 changed = t2
-                why.append(f"the status after the start says other four or "
-                           f"another source from {t2:.2f} s (the ECU reset?)")
+                why.append(f"the status after the start says other four, "
+                           f"another source or another release from {t2:.2f} s "
+                           f"(the ECU reset or rewritten?)")
                 break
     if len(st) > 1:
         # `...-tel6` says its four with the engine running too, so a later
@@ -852,7 +863,7 @@ def selection(path, frames=None):
     used = used_four(s)
     settled = not why
     return dict(s, t=t, start=start, starts=len(st), before=len(before),
-                after=after, settled=settled, why="; ".join(why), changed=changed,
+                after=after, invalid=invalid, settled=settled, why="; ".join(why), changed=changed,
                 used=used if settled else None)
 
 
@@ -891,6 +902,7 @@ def report_selection(path, out=sys.stdout, frames=None):
                   if s["number"] else f"; release {s['release']}, no request since the reset")
     print(f"  0x{CAN_ID3:03X}      {s['before']} statuses before the start"
           + (f", {s['after']} after it" if s["after"] else "")
+          + (f" ({s['invalid']} more with the CRC wrong, not read)" if s["invalid"] else "")
           + (f", the last before it at {s['t']:.2f} s, the engine turning from "
              f"{s['start']:.2f} s" if s["start"] is not None and s["before"] else
              f", the engine turning from {s['start']:.2f} s"

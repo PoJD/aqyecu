@@ -454,7 +454,7 @@ at a petrol station on the saved B is a valid run) — otherwise the report says
 *NOT KNOWN for the run* and why, and the capture is not read as any
 set; `cylfuel.py stops` refuses it. A status after the start
 (`…-tel6` sends it with the engine running) is shown and labels
-nothing — one with other four or another source unsettles the run; a capture keeps its number by its bytes
+nothing — one with other four, another source or another release unsettles the run, and one whose CRC is not whole is no evidence either way (A015.3); a capture keeps its number by its bytes
 whatever its file's name (`ecuframe.capture_id()`, A012.3). Then
 `changecheck.py check NN --before 97` for the drive and `--before`
 the drive for each set, with the `--expect` of *After a change*

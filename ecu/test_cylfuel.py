@@ -686,7 +686,7 @@ class ASave(OnTheImage):
                                 "sel-tel6")
             temp = m59tel.state6((128, 136, 134, 130), m59tel.SRC_TEMP, 9, 1)
             lost = m59tel.state6((130, 136, 134, 128), m59tel.SRC_IMAGE, 9, locked=True)
-            with self.assertRaisesRegex(ValueError, "other four or another source"):
+            with self.assertRaisesRegex(ValueError, "other four, another source or another release"):
                 cylfuel.measure(capture("101_a_z1.txt", temp, lost), "sel-tel6")
 
 

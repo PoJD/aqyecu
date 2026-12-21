@@ -186,12 +186,17 @@ cylinder's gas passing in its turn**: 50–70 mV on the fed sets, 20 mV
 on F, a tenth of a millivolt at the rear probe. Its first harmonic is
 two contrasts, **1 less 4 and 2 less 3**, and the idle's bytes, known
 on seven stops of five sets, calibrate it: 4.5 mV a step of the fuel
-factor, good to about a step and a half (1.2 %). **At the factory's
-split 3 is not lean**: fed byte for byte with 2 on F, its gas reads
-1 % *richer* than 2's while it gives 12 points of a stroke less —
+factor, good to about a step and a half to two (1.2–1.6 %; `97`
+against `98`, the same bytes, 1.7). **At the factory's split 3 is not
+lean**: fed byte for byte with 2 on F, its gas reads 1.4 steps richer
+than 2's — within the reading's own step and a half, so *not leaner*
+rather than richer — while it gives 12 points of a stroke less —
 **3's floor is not fuel short against its air; at the mixture 2 burns
-well on, 3 does not**, and the fuel maps level the work by running 3
-some 9 % richer than 2 (4 some 7 % richer than 1; B by the probe).
+well on, 3 does not**. The probe reads the mixture, not the fuel's
+quantity: fuel and air short together would read the same (A015.2).
+The fuel maps level the work by running 3 some 9 % richer than 2 (4
+some 7 % richer than 1; B by the probe) — inside each pair; where the
+four stand against their mean the two contrasts do not say (A015.1).
 **4 reads 2–5 % richer than 1 at equal bytes** on every stop. **2's
 fall through a warm stop is not the mixture moving**: after the first
 five minutes the probe's 2 less 3 holds to a step or two while 2 falls
@@ -355,6 +360,17 @@ the ECU's misfires 2.1 a minute, DrvIdleMin 5, **the roughest cylinder
 one drive, watched until a second repeats it — the retard 3.0 °CA on
 cylinder 2 and one knock, 032 −4.69 / +3.91; `UNHEALTHY` 0 through
 the drive (*the owner*).
+**The first two drives on its 5.0** (21/12, 04:11 and 09:33, on set B
+saved; `display.csv`): CylConfig 1164 on both, as `101`'s statuses —
+the converter reads the ECU's B; DrvHealth 54 and 54, the ECU's
+misfires 2.5 and 2.3 a minute, DrvIdleMin 3 and 14, **the roughest
+cylinder 1, by 0.44 and 0.52** (4 on 4.0's first drive, 1 on 3.0's),
+no fault; 032 −7.03 / +8.59 on both. Page 5 not photographed. The
+first drive showed `UNHEALTHY` latched (the second 0) and an oil
+maximum of 195 °C, no temperature the oil can reach — very probably
+the flash and the TRI's upload through oDSS before it, which latch it
+(canfuel's `frames.md`, *What has actually set it*; *reasoned*, the
+owner asked).
 
 **Closed**, in `refuted.md` §D: **S12's older form, the drive's
 unevenness** (17/12 evening, at his word: the hopping and the wandering
@@ -564,7 +580,7 @@ the load, 16/12)**; H4's form, the coil 2 and 3 share, set aside 17/12
   cylinder, from the front probe*): the front probe read against the
   engine's cycle has 3's gas level with 2's or a per cent richer at the
   factory's split, where 3 gives 12 points less — on seven stops never
-  leaner than 2 by more than half a step of the factor; the fuel maps
+  leaner than 2 by more than 0.6 of a step of the factor (`99`); the fuel maps
   buy 3's level with a mixture some 9 % richer than 2's. 4 reads 2–5 %
   richer than 1 at equal bytes. Inside the pairs only, to about a step
   and a half (1.2 %); a weak stroke reads lean 0.4 s later.
@@ -1468,19 +1484,31 @@ B, two steps
   (A negative figure: the second cylinder named is the richer, or gives
   the more work. `probecyl.py FILE --windows 5` prints each stop and its
   five-minute pieces.) **What it says** (*measured*, each contrast to
-  about a step and a half):
+  about a step and a half to two — `97` and `98`, the same bytes, stand
+  1.7 steps apart on 2 less 3):
   - **At the factory's split 3 is not lean.** On F 2 and 3 are fed byte
-    for byte, and the probe has 3's gas 1.4 steps — 1 % — *richer* than
+    for byte, and the probe has 3's gas 1.4 steps — 1 % — richer than
     2's (0.8 to 1.7 in the stop's five pieces; 2.4 with no quarter of a
-    cycle assumed), while 3 gives 12 points of a stroke less than 2.
+    cycle assumed; 0.8 through the gain the fed sets give alone), while
+    3 gives 12 points of a stroke less than 2. The 1.4 is inside the
+    reading's step and a half: **not leaner**, its sign not held.
     Over the seven stops what the engine adds to 2 less 3 is +0.6 to
-    −3.6 steps: on none is 3 leaner than 2 by more than half a step. **3's floor is not fuel short against its
-    air: at the mixture 2 burns well on, 3 gives an eighth less.**
+    −3.6 steps: on none is 3 leaner than 2 by more than 0.6 of a step
+    (`99`). **3's floor is not fuel short against its
+    air: at the mixture 2 burns well on, 3 gives an eighth less.** A
+    mixture, not a quantity: 3's fuel and air short together would read
+    the same (A015.2) — that is no longer the injector's form (H4), and
+    an air-side cause is read on its own hypotheses.
   - **The fuel maps level the work by running 3 and 4 rich.** On B the
     probe has 3 11 steps (9 %) richer than 2 and 4 9 steps (7 %) richer
-    than 1 — half of each either side of its pair, 3 and 4 some 4 % rich
-    of the four's mean and 1 and 2 as lean — with the four within three
-    points of each other in work. 3 needs a mixture some 9 % richer than
+    than 1, with the four within three points of each other in work.
+    **Only the two contrasts are read**: where the four stand against
+    their mean they do not say — split evenly inside each pair, 3 and 4
+    would be some 4 % rich of the mean and 1 and 2 as lean, but that
+    rests on the two pairs' means being equal, which nothing measures;
+    with the mean held at nought the steps (1, 3, 4, 2) −4.35, −5.6,
+    +5.6, +4.35 and +1.65, −11.6, −0.4, +10.35 give B's same two
+    contrasts, 3 on either side of the mean (A015.1). 3 needs a mixture some 9 % richer than
     2's to give what 2 gives.
   - **4 reads the richer of 1 and 4 at equal bytes on every stop**, by
     2.7 to 6.3 steps (4.1, 3 %, on F): injector 4 against 1, less air
@@ -4038,9 +4066,13 @@ since in H22 (27/11, 5/12).
 - **21/12, the front probe by cylinder** (S1, *The mixture by cylinder, from the front probe*): **against, for the
   floor** — what was left for 3 was fuel short through its injector's
   wire or driver, and with 2 and 3 fed byte for byte (F, `100`) 3's gas
-  reads 1 % *richer* than 2's, on seven stops never leaner than half a
-  step of the factor, where the fuel maps add 8 to 10 steps to bring 3
-  level. **The fuel reaches 3.** Left: drop-outs in a swell (none since
+  reads 1 % richer than 2's (inside the reading's step and a half: not
+  leaner), on seven stops never leaner than 0.6 of a step of the
+  factor, where the fuel maps add 8 to 10 steps to bring 3 level.
+  **3's fuel is not short against its air** — a mixture, not a
+  quantity: fuel and air short together would read the same, which is
+  no injector's fault but an air-side one, read on those hypotheses
+  (A015.2). Left: drop-outs in a swell (none since
   `75` to read), and how the fuel arrives at the nozzle, which is H13's
   ground. **Below H0 and H20, fifth, *agreed with the owner*, 21/12** (*The idle's
   candidates, ranked*, *Re-read 21/12, the probe by cylinder*).
@@ -6218,7 +6250,7 @@ break it.
 | 2 | **H1** a valve of 3 that does not seat cleanly — the seat's dilution form first since 15/12 | 3's floor and swells as one moving fault | **its charge-loss form predicted 3 unmoved by fuel; 3 weak on none of `76`–`78`**, whichever naming; a seat's dilution form fits a fuel response (more fuel makes up for a diluted charge); **21/12: 3's gas level with 2's at the factory's split — for, in either form, and no help between them** | the warm leak-down with 3 twice (item 9) |
 | 3 | **H0** the margin is this engine's at the factory's idle | the factory's own end-cylinder factor; 2 the strongest on `76`–`78`, **the weakest on `79` at −5.5 %** — every cylinder's margin a few per cent of fuel; the common part flat since 24/9 | 014 far above VW's 0–5 on the original | 014 on a healthy AQY |
 | 4 | **H20** coolant into 3 | one cylinder, at idle | nothing in it answers fuel | as before |
-| 5 | **H4** the injector's drive at 3 | 3 answers fuel, its swells gone with +3.8 % | explains 3 alone, not 1/4's need; the supply steady through swells; fuel answers a dilution as well (down to third 15/12, *the owner*); **21/12: by the front probe 3 is not lean of 2 on the factory's split — its fuel reaches it at the floor** (S1, *The mixture by cylinder, from the front probe*; to fifth, *agreed with the owner*, 21/12; kept for the swell alone) | the scope on injector 3 against 2 through a swell, on the original — for the floor answered by the probe |
+| 5 | **H4** the injector's drive at 3 | 3 answers fuel, its swells gone with +3.8 % | explains 3 alone, not 1/4's need; the supply steady through swells; fuel answers a dilution as well (down to third 15/12, *the owner*); **21/12: by the front probe 3 is not lean of 2 on the factory's split — its fuel not short against its air at the floor** (S1, *The mixture by cylinder, from the front probe*; to fifth, *agreed with the owner*, 21/12; kept for the swell alone) | the scope on injector 3 against 2 through a swell, on the original — for the floor answered by the probe |
 | 6–11 | **H8**, **H7**, **H2**, **H18**, **H22**, **H23** | all four alike, the governor, the rail, a leak, oil at the stems, the supply, the throttle model | none of them parts the cylinders as the fuel did | as in their rows below |
 
 **The evidence, hypothesis by hypothesis — list B until 15/12** (one

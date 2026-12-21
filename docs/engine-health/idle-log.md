@@ -4452,8 +4452,10 @@ the desk, on the loop run turn by turn; built, not written.
     was; S2 had all but gone with the fuel maps (from 15/12) and came
     back on F, the factory's split (*the owner*, 21/12) — and 3 losing
     mainly at the idle.
-  - *not known:* whether F's missing swell holds over a second stop; what the display
-    shows on B (the MFD out for the captures).
+  - *not known:* whether F's missing swell holds over a second stop. What the display
+    shows on B was read on the two drives after (21/12, 04:11 and 09:33,
+    the converter's 5.0; `display.csv`): CylConfig 1164, DrvHealth 54
+    on both, the roughest cylinder 1.
 
 **B kept** (*the owner*, 21/12, after the session): no RESTORE, on a
 quick reading at the car of the base's stop against B's first 25

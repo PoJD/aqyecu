@@ -78,6 +78,10 @@ maintainer decides; a disputed finding keeps both views until he does.
 | tel6.8 | accepted | 20/12/2026 | `tools/ecufuel.py`, `tools/ecuframe.py` (`status_of`, `selection`), `ecu/cylfuel.py` (`measure`); their tests; `CLAUDE.md` (the filter, the tool's line) |
 | tel6.9 | accepted in what the desk can give; **`…-tel6` taken into the plan by the owner** | 20/12/2026 | `ecu/README.md` *The idle's four bytes saved* (*What the desk checked*, *Not checked*); `plan.md` Part 1 *Next*, Part 2 *`…-tel6` — why*, *After a change*; `open.md` *Where it stands* |
 | tel6.10 | accepted; **built and on `main`, not flashed** — the part's filter, the display and the host replay not checked | 20/12/2026 night | canfuel [`a8803c8`](https://github.com/PoJD/canfuel/commit/a8803c8), [`456b0db`](https://github.com/PoJD/canfuel/commit/456b0db); mfd15 [`177b511`](https://github.com/PoJD/mfd15/commit/177b511), [`2d7f712`](https://github.com/PoJD/mfd15/commit/2d7f712) (the page, the owner's choice over the brief's); `docs/proposals.md` E10 |
+| A015.1 | accepted | 21/12/2026 | `open.md` S1 *The mixture by cylinder, from the front probe*, *Where it stands* |
+| A015.2 | accepted; **H4 kept fifth, its reading of a mixture not a quantity argued** | 21/12/2026 | `open.md` S1, *Where it stands*, H4, the ranking; `docs/proposals.md` C14 |
+| A015.3 | accepted | 21/12/2026 | `tools/ecuframe.py` (`selection`, `report_selection`), `tools/livepage.py`, `tools/livepage.html`; `tools/test_ecuframe.py`, `tools/test_livepage.py`; `ecu/README.md`; `plan.md` Part 2 |
+| A015.4 | accepted | 21/12/2026 | `tools/probecyl.py` (`stop_rows`, `write_table`, `--windows`); `tools/test_probecyl.py` |
 
 ---
 
@@ -2309,3 +2313,110 @@ the reason the periodic status stays on burst 0.
 `plan.md` Part 1 *Next* (the write of release 2, the listen begun
 before the key), Part 2 *Release 2 — why*; `open.md` *Where it stands*;
 `idle-log.md`, 20/12 night.
+
+## A015 — What the front probe can tell us about C3 (reviewed [`0551190`](https://github.com/PoJD/aqyecu/commit/0551190); answered 21/12/2026)
+
+Read with `A015-replay.py` and `latest.md`. `A015-replay.py --quick`
+run read-only from the repository root (`python3 -I`, canfuel at
+`3560d3b`): exit 0 at `0551190`'s code, every figure the review quotes
+reproduced — the seven stops' net 2 less 3 (`99` +0.56, `100` −1.44,
+`97`/`98` 1.67 apart), the gain 4.52 against 6.03 mV a step without F
+and F projected through it −0.80, the two sets of steps with B's
+contrasts, the bad CRC and the other release both left `settled`, and
+the six-minute window written twice and then dropped. Then each again
+with the project's own code: `probecyl.py --windows 5` on `100` and
+`101` (19.6 mV at −94.7°, −4.1 · −1.4; 63.7 mV at −61.8°, −8.7 ·
+−11.2 — the table's rows), `ecuframe.report_selection()` on `98`–`101`
+(one settled run each, B SAVED on `101` with 124 statuses before the
+start and 16,569 after, release 2 throughout — the review's 2,975 and
+13,594 after the two starts sum to it), and the code at the lines the
+review names, at `0551190` and at `main`. **All four hold**; the two on
+the reading are wording, the two on the tools real faults, none of
+which touched a published figure: no status of `98`–`101` has its CRC
+wrong, and every stop in `probe-cylinders.csv` is longer than any
+window used and has its bytes.
+
+### A015.1 — A pair contrast cannot determine four individual offsets: **accepted**
+
+The arithmetic is the review's and it is right: the probe's first
+harmonic is two contrasts, and the mean of the four leaves one more
+freedom — the two pairs' means against each other — which nothing
+measures. "3 and 4 some 4 % rich of the four's mean, 1 and 2 as lean"
+was the even split inside each pair, an assumption written as a
+reading. **Applied**: `open.md` S1, *The mixture by cylinder, from the
+front probe*, now reads the two contrasts alone and gives the split as
+conditional, with the review's two sets of steps; *Where it stands*
+says the 9 % and 7 % are inside each pair. Nothing else rested on the
+split: the ranking reads 2 less 3 (H4) and 1 less 4 (H2), each a
+contrast.
+
+### A015.2 — Separate the F observation from injector delivery: **accepted**
+
+Three things, each checked: (1) `99`'s net 2 less 3 is +0.56, over the
+"half a step" written — now "0.6 of a step (`99`)" in S1, *Where it
+stands* and H4; (2) F's −1.44 lies inside the step and a half the
+reading is good to, and `97` against `98` (the same bytes) stands 1.67
+apart — so F says **not leaner**, not richer; written so, the
+resolution given as a step and a half to two; (3) the probe reads the
+mixture, not the fuel's quantity — fuel and air short together would
+read the same. **Where I keep my view** (*reasoned*): (3) does not
+reopen H4. H4 is the injector's drive at 3, a fuel short at the same
+air — and that reads lean, which F does not show; a 3 short of fuel
+*and* air alike is no injector's fault but an air-side one, read on
+those hypotheses (H1, the valvetrain; H13, the deposits). H4 stays fifth (*agreed with the
+owner*, 21/12), as the review keeps it. The gain without F (6.03) and
+F projected through it (−0.80) agree in sign with the fit's −1.34, and
+the review is right that the fed sets alone do not pin it: F is the
+leverage. **Applied**: `open.md` S1, *Where it stands*, H4's 21/12
+evidence and the ranking's H4 row; `docs/proposals.md` C14 names F
+again on a stop of its own as a third road beside the two contrast
+sets — a proposal, for the owner.
+
+### A015.3 — A bad status can validate a restart: **accepted**
+
+Reproduced at `0551190`: a SAVED B before the first start and one
+status after the second with its CRC flipped gave `settled`, `used` B;
+a whole status of release 3 the same. `selection()` compared the
+version, the source and the four after the start, not the CRC nor the
+release, and counted any status as the later start's evidence.
+**Applied**: `tools/ecuframe.py` `selection()` leaves a format 6 status
+whose CRC is not whole out of everything — it neither settles a run nor
+bears out a later start — and counts it (`invalid`, said in
+`report_selection()`'s line); a whole status after the start of another
+release unsettles the run as another source or other four do (a
+rewrite); no status whole at all says so. `tools/livepage.py` keeps the
+last whole status for the four and counts the others, shown on the
+page beside the release. Tests: `test_ecuframe.py` — the multi-start
+positive kept, the CRC-wrong later status and the other release added,
+two CRC-wrong statuses before the start; `test_livepage.py`, new — a
+CRC-wrong status never shown as the four. The review's replay now gives
+both cases unsettled. `98`–`101` read as before. `ecu/README.md` *The
+idle's four bytes saved* and `plan.md` Part 2 say it.
+
+### A015.4 — Windowed output can duplicate or remove calibration data: **accepted**
+
+Reproduced: a five-minute stop in six-minute windows gave a piece
+equal to the stop, marked `whole` by its span, written twice; and a
+rewrite with the bytes unknown dropped the capture's rows and wrote
+none; a negative window ran the loop backwards. **Applied**:
+`tools/probecyl.py` `stop_rows()` marks the stop's own row alone
+`whole` and makes no piece that spans the whole stop, and refuses a
+window that is not a positive, finite length (`--windows` likewise);
+`write_table()` writes only complete records — a whole stop with no
+bytes, or one stop twice, raises and writes nothing, so a capture's
+rows are never dropped for none. Tests in `test_probecyl.py` on a
+temporary table: the review's synthetic stop in six- and two-minute
+windows, the four bad lengths, the two refusals. The published table
+is unchanged.
+
+### The table, the starts and B (the review's opening)
+
+Agreed as observations: the four stops' figures are the project's, and
+B's mean balance with 2 less 3 moving +2.1 to −7.7 points through the
+stop is S1's *2's fall through a stop*. Nothing here claims B improves
+on the base: B was kept on the owner's word at the car (`idle-log.md`,
+21/12), not on a reading. **Since the review**: the display's first two
+drives on B (21/12, 04:11 and 09:33, the converter's 5.0) show
+CylConfig 1164 — the ECU's B, as the statuses — DrvHealth 54 on both,
+the ECU's misfires 2.5 and 2.3 a minute, the roughest cylinder 1
+(`display.csv`; `open.md`, the converter's drives).

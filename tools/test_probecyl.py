@@ -222,13 +222,41 @@ class Table(unittest.TestCase):
         unknown = dict(row, cap=8, x=None)
         with tempfile.TemporaryDirectory() as d:
             table = os.path.join(d, "t.csv")
-            self.assertEqual(pc.write_table([row, piece, unknown], table), 1)
+            self.assertEqual(pc.write_table([row, piece], table), 1)
             self.assertEqual(pc.write_table([row], table), 1)       # replaced, not added
+            # a stop with no bytes known, or a stop twice, writes nothing
+            # and drops nothing (the audit's A015.4)
+            with self.assertRaisesRegex(ValueError, "no bytes known"):
+                pc.write_table([dict(row, x=None), unknown], table)
+            with self.assertRaisesRegex(ValueError, "two whole rows"):
+                pc.write_table([row, dict(row)], table)
             got = pc.table_rows(table)
         self.assertEqual(len(got), 1)
         cap, _, x, r = got[0]
         self.assertEqual((cap, x), (7, complex(-4, -8)))
         self.assertAlmostEqual(abs(r - z), 0.0, places=6)
+
+    def test_a_window_as_long_as_the_stop_is_no_second_whole_row(self):
+        """The audit's A015.4: a five-minute stop in six-minute windows
+        gave its whole row twice, and a negative window ran backwards."""
+        from unittest import mock
+        r = run(strokes=8000)
+        front = probe(r, 0.04 + 0.02j, 299)
+        with mock.patch.object(pc, "read", return_value=([r], front, [])):
+            rows = pc.stop_rows("100_fake_z1.txt", minutes=6, four=(130, 128, 130, 128))
+            self.assertEqual([row["whole"] for row in rows], [True])
+            rows = pc.stop_rows("100_fake_z1.txt", minutes=2, four=(130, 128, 130, 128))
+            self.assertEqual(sum(row["whole"] for row in rows), 1)
+            self.assertGreater(len(rows), 1)
+            for bad in (0, -1, float("nan"), float("inf")):
+                with self.assertRaises(ValueError):
+                    pc.stop_rows("100_fake_z1.txt", minutes=bad)
+            with tempfile.TemporaryDirectory() as d:
+                table = os.path.join(d, "t.csv")
+                self.assertEqual(pc.write_table(
+                    pc.stop_rows("100_fake_z1.txt", minutes=6,
+                                 four=(130, 128, 130, 128)), table), 1)
+                self.assertEqual(len(pc.table_rows(table)), 1)
 
     def test_the_fuel_factors_table_gives_a_stops_bytes(self):
         self.assertEqual(pc.table_bytes(100, 709), (130, 128, 130, 128))

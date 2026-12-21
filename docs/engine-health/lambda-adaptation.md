@@ -42,8 +42,11 @@ to its step within one stop, both ways. It changes no cause's weight —
 each cause in *The causes, ranked* makes the idle need less fuel than
 the ECU gives, and F only gave less. The part-load cell +4.7 to +8.6,
 **+7.03 at the end** — the top of its range as on `86`. **Set B is saved
-in the ECU and kept** (*the owner*, 21/12): the next readings are on
-B's four.
+in the ECU and kept** (*the owner*, 21/12): the readings since are on
+B's four — **−7.03 / +8.59 on the display at the end of both drives of
+21/12** (04:11 and 09:33, the engine running; `display.csv`): the idle
+cell a step below `101`'s end, the part-load cell at the top of its
+range.
 
 **Read at the desk, 21/12 — the front probe by cylinder** (`open.md` S1, *The mixture by cylinder, from the front probe*;
 `tools/probecyl.py`): the probe's ripple once an engine cycle gives the
@@ -429,6 +432,7 @@ date; the files `test/fixtures/vcds/vcds-*-032*.csv`):
 | 21/12, 00:31–01:11 | **−4.69 / +4.69** (`99`'s first frame) **→ −5.47 / +5.47** (1,123 s) **→ −4.69 / +5.47** (the end) | **Set A saved** (`99`): the four's sum kept (528), so the mean fuel unmoved — and the cells with it |
 | 21/12, 01:14–01:51 | **−4.69 / +5.47** (`100`'s first frame) **→ −4.69 / +7.81 → +4.69** (347–516 s, the pulls) **→ −3.91** (715 s, the stop's first second) **→ −3.12** (1,134 s) **→ −2.34 / +4.69** (1,871 s to the end) | **Set F for its key cycle** (`100`): the four's sum 516, **2.3 % less fuel at the idle than the base's** — **the idle cell rose 2.35 points over the stop**, taking it back step by step (*measured*; the loop's mean +0.04 to +0.14 % in the stop's pieces). The cell answers the idle's fuel to its step, as an additive cell should (*general*); it says nothing yet of which cause makes it negative |
 | 21/12, 01:53–02:46 | **−2.34 / +4.69** (`101`'s first frame) **→ −2.34 / +8.59** (449 s, driving) **→ −3.12** (539 s) **→ −3.91 / +7.03** (1,316 s, the stop's start) **→ −6.25** (1,653 s) **→ −5.47 / +7.03** (2,428 s to the end) | **Set B saved** (`101`, across two starts): the sum back at 528, **the idle cell back to −5.5 to −6.25 within six minutes of the stop** — F's 2.3 % given back. The part-load cell up to +8.6 at about 2,000–3,000 rpm, +7.0 at the end, the top of its range as on `86` |
+| 21/12, 04:11 and 09:33 | **−7.03 / +8.59** (the display's page 6 at the end of each drive, the engine running; the same on both) | **The first two drives on set B saved** with the display in (the converter's 5.0, CylConfig 1164; `display.csv`), no capture. Read off photographs, to the display's 0.78 % step. The idle cell a step below `101`'s end (−5.47) and a step below the range of the writes since `90` (−3.9 to −6.25); the part-load cell +8.59, the top of its range as on `86` and `101` |
 
 ## What the data say
 

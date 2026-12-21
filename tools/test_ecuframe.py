@@ -1803,7 +1803,24 @@ class WhichImage(unittest.TestCase):
         self.assertEqual(two["starts"], 2)
         self.assertTrue(two["settled"], two["why"])
         self.assertEqual(two["used"], A)
-        # ... but not with no status after the second start
+        # ... but not when the one status after the second start has its
+        # CRC wrong (the audit's A015.3): no evidence, the start unheard
+        crc = bytearray(run)
+        crc[7] ^= 1
+        bad = ecuframe.selection(path("98_bad6_z1.txt", [
+            (680, saved), (840, saved), (1160, run), (5300, bytes(crc))], cycle))
+        self.assertFalse(bad["settled"])
+        self.assertIsNone(bad["used"])
+        self.assertEqual(bad["invalid"], 1)
+        self.assertIn("no status after the one at", bad["why"])
+        # ... nor when it is whole but from another release: a rewrite
+        other = ecuframe.selection(path("98_rel6_z1.txt", [
+            (680, saved), (840, saved), (1160, run),
+            (5300, m59tel.state6(A, m59tel.SRC_SAVED, 0x2B, 0, True))], cycle))
+        self.assertFalse(other["settled"])
+        self.assertIsNone(other["used"])
+        self.assertIn("another release from 4.62 s", other["why"])
+        # ... nor with no status after the second start
         mute = ecuframe.selection(path("98_mute6_z1.txt", [
             (680, saved), (840, saved), (1160, run)], cycle))
         self.assertFalse(mute["settled"])
@@ -1814,8 +1831,8 @@ class WhichImage(unittest.TestCase):
             (680, temp), (840, temp), (1160, s6(A, m59tel.SRC_TEMP, True, 3)),
             (5300, img)], cycle))
         self.assertFalse(dropped["settled"])
-        self.assertIn("other four or another source", dropped["why"])
-        self.assertIn("other four or another source from 0.52 s", q["why"])
+        self.assertIn("other four, another source or another release", dropped["why"])
+        self.assertIn("other four, another source or another release from 0.52 s", q["why"])
         # only locked statuses after the start: shown, never the run's
         late = ecuframe.selection(path("98_late6_z1.txt", [(1160, run), (1320, run)]))
         self.assertFalse(late["settled"])
@@ -1832,8 +1849,17 @@ class WhichImage(unittest.TestCase):
         # a CRC wrong: not used
         bad = bytearray(saved)
         bad[7] ^= 1
-        self.assertIsNone(ecuframe.selection(path("98_crc_z1.txt", [
-            (800, bytes(bad)), (960, bytes(bad))]))["used"])
+        crc = ecuframe.selection(path("98_crc_z1.txt", [
+            (800, bytes(bad)), (960, bytes(bad))]))
+        self.assertIsNone(crc["used"])
+        self.assertFalse(crc["settled"])
+        self.assertEqual((crc["before"], crc["invalid"]), (0, 2))
+        self.assertIn("no status with its CRC whole (2 not)", crc["why"])
+        out = io.StringIO()
+        ecuframe.report_selection(path("98_crc2_z1.txt", [
+            (680, saved), (800, bytes(bad)), (840, saved), (1160, run)]), out=out)
+        self.assertIn("2 statuses before the start, 1 after it (1 more with the CRC "
+                      "wrong, not read)", out.getvalue())
         self.assertEqual(ecuframe.status_of(saved)["bytes"], A)
         self.assertEqual(ecuframe.status_of(m59tel.state3(A))["version"], 5)
 

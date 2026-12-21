@@ -400,7 +400,10 @@ angle. Two sets over CAN from B (128 / 138 / 134 / 128 on 1 / 3 / 4 /
 alone** — 128 / 134 / 134 / 132, eight steps of that contrast — and **1
 less 4 alone** — 132 / 138 / 130 / 128. The ripple's move from B's on
 each is the gain along one axis by itself, size and angle; together
-they hold the calibration or break it without F. Ten warm minutes each
+they hold the calibration or break it without F. **F again**, on a
+stop of its own, is the third road (the audit's A015.2: F alone gives
+the calibration its leverage, and `97`/`98` on the same bytes stand 1.7
+steps apart on 2 less 3). Ten warm minutes each
 after the first five, the capture alone, no write; 3's misfires on the
 first set as on F's stop (3 a minute there, no fault filed). It sits
 well in C11's second evening.

@@ -402,7 +402,12 @@ def read(path):
 def stop_rows(path, minutes=None, four=None):
     """One dict a stop -- and, with `minutes`, one a piece of it -- of a
     capture: `FIELDS`, the ripple as `r`, the bytes' part as `x` (None
-    with no bytes known)."""
+    with no bytes known). **`whole` marks the stop's own row alone**, never
+    a piece that happens to span it (a window as long as the stop or
+    longer is no piece; the audit's A015.4), and `minutes` must be a
+    positive, finite length."""
+    if minutes is not None and not (math.isfinite(minutes) and minutes > 0):
+        raise ValueError(f"a window of {minutes} minutes: a positive length is wanted")
     runs, front, rear = read(path)
     cap = number(path)
     out = []
@@ -414,9 +419,11 @@ def stop_rows(path, minutes=None, four=None):
         if minutes:
             a = t0
             while a + 30.0 * minutes <= t1:       # a last piece of half its length and more
-                spans.append((a, min(a + 60.0 * minutes, t1)))
+                b = min(a + 60.0 * minutes, t1)
+                if (a, b) != (t0, t1):            # the whole stop is not a piece of itself
+                    spans.append((a, b))
                 a += 60.0 * minutes
-        for a, b in spans:
+        for i, (a, b) in enumerate(spans):
             r, se, n = ripple(phase, front, a, b)
             if r is None:
                 continue
@@ -429,7 +436,7 @@ def stop_rows(path, minutes=None, four=None):
                        deg=round(math.degrees(cmath.phase(r)), 1),
                        se_mv=round(se * 1000.0, 2), pairs=n,
                        rear_mv=round(abs(rr) * 1000.0, 2) if rr is not None else "",
-                       r=r, x=from_bytes(f) if f else None, whole=(a, b) == (t0, t1),
+                       r=r, x=from_bytes(f) if f else None, whole=i == 0,
                        # the same two contrasts in the strokes' work, points
                        work=complex(level[1] - level[4], level[2] - level[3])
                        if level else None)
@@ -454,13 +461,25 @@ def table_rows(table=TABLE):
 
 
 def write_table(rows, table=TABLE):
-    """The whole stops of `rows` into the table, each capture's replaced."""
+    """The whole stops of `rows` into the table, each capture's replaced.
+    **Only complete records replace** (the audit's A015.4): a whole stop
+    whose bytes are not known, or two whole rows of one stop, raise
+    ValueError and nothing is written -- the table's rows for that
+    capture are never dropped for none."""
+    whole = [r for r in rows if r["whole"]]
+    unknown = sorted({str(r["cap"]) for r in whole if r["x"] is None})
+    if unknown:
+        raise ValueError(f"no bytes known for a stop of {', '.join(unknown)}: "
+                         "nothing written (--bytes, or the fuel factor's table)")
+    keys = [(str(r["cap"]), int(r["t0"])) for r in whole]
+    if len(keys) != len(set(keys)):
+        raise ValueError("two whole rows for one stop: nothing written")
     kept = []
-    caps = {str(r["cap"]) for r in rows}
+    caps = {str(r["cap"]) for r in whole}
     if os.path.exists(table):
         with open(table, newline="") as fh:
             kept = [r for r in csv.DictReader(fh) if r["cap"] not in caps]
-    new = [{k: r[k] for k in FIELDS} for r in rows if r["whole"] and r["x"] is not None]
+    new = [{k: r[k] for k in FIELDS} for r in whole]
     allrows = sorted(kept + new, key=lambda r: (int(r["cap"]), int(r["t0"])))
     with open(table, "w", newline="") as fh:
         w = csv.DictWriter(fh, FIELDS, lineterminator="\n")
@@ -615,6 +634,8 @@ def main(argv=None):
         if args.dips:
             report_dips(path)
             continue
+        if args.windows is not None and not (math.isfinite(args.windows) and args.windows > 0):
+            ap.error("--windows wants a positive number of minutes")
         rows = report(path, args.windows, four)
         if args.write:
             n = write_table(rows)
