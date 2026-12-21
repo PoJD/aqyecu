@@ -356,8 +356,25 @@ stop** (the restart and the calm drive alone, nothing changed) — would measure
 order and the restart move by themselves, beside what the bytes move. Its
 cost: another two hours at the car, no write. **The first evening
 (20–21/12, `98`–`101`) showed 0x6B2 settled on the base, A and F and
-every stop held whole**; B's capture holds two starts and is not
-labelled, so a second round would put B where a status settles it.
+every stop held whole** (B's across two starts, labelled on the
+owner's word).
+
+### C12. Which change of 14–17/12 took the swell
+
+*New 21/12, from set F (`100`).* The factory's split at the idle on
+today's calibration gave 3 its old floor and no swell (`open.md` S1,
+*No swell of 3 since the fuel images*), so something else the images
+of 14–17/12 changed took it: the spark 8 steps earlier at the idle
+(`81`), the lambda controller's smaller swing and the throttle model's
+fit (`85`, together), the misfire gate (`86`, counts and does not act).
+A `-tel6` image with **one of them taken back at a time**, set F's four
+written over CAN for its stop, would say which — the spark first (one
+recipe step, `ecu/sparkmap.py`), then the swing, then the fit. What it
+gives: the swell's own cause apart from 3's floor — for H23 and H8 if it
+is the fit, for a lean margin's kernel if it is the spark (`open.md`,
+*Re-read 21/12, set F*). Its cost: a write and a captured evening for
+each, every one on a long warm stop (a swell's first minute has ranged
+0–17); risk none beyond F's own misfires on that stop.
 
 ---
 
@@ -587,16 +604,6 @@ it counts one. The frame 0x6B0 holds both by cylinder (the roughness an
 evaluation and the counts, in threshold units of the ECU's own map), so it
 is read at the desk on the captures: the counted evaluations against the
 others, by engine speed and load.
-
-### F5. The live page's screenshots into the presentation — asked 21/12/2026
-
-*The owner's*: the presentation *One cylinder, 90 recordings, 404 bytes* to
-show how recording in the car with Claude looks, from `docs/media/`:
-`livepage-at-the-car.png` (set A's stop), `livepage-cylinder3-setF.png`
-(cylinder 3's trouble on set F, which he asked to have used) and
-`livepage-new-layout-setB.png` (the lambda tile's look). The page has
-changed since the last of them: the minute table gone, Claude's messages
-and four small gauges in the right column, the frames caught in the header.
 
 ## G. A new board — closed 18/12/2026
 

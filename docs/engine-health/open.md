@@ -126,9 +126,10 @@ to 21/12 02:46, *the owner*; `98`–`101`, the captures alone, no VCDS;
 running**; every request was accepted and read back (a SET gone at a
 key cycle, a SAVE kept over one, the RESTORE back to the image's own),
 and each capture's status labels its run — **`98` IMAGE, `99` SAVED A,
-`100` TEMP F**; `101` says SAVED B in every frame but holds two starts
-(the engine off at a petrol station), so `ecuframe.py` labels no set
-there and `cylfuel.py stops` refuses it (the audit's A013.1). The four
+`100` TEMP F, `101` SAVED B** — `101` across two starts (the engine off
+at a petrol station), labelled since its every status says SAVED B, one
+after the second start too (*the owner*, 21/12: a valid run;
+`ecuframe.selection()` amended so, A013.1's rule kept for `…-tel5`). The four
 warm stops, about 25 minutes each after a drive with pulls, by the mark
 held to the ECU's counter (`cylscan.py --windows`, 0–25 min):
 
@@ -137,7 +138,7 @@ held to the ECU's counter (`cylscan.py --windows`, 0–25 min):
 | `98`, the image's own | 130 / 136 / 134 / 128 | +2.1 | +0.3 | −2.8 | +0.4 | 2.1 | 2 | −3.4 |
 | `99`, A | 128 / 136 / 134 / 130 | −4.8 | −2.0 | +3.4 | +3.4 | 4.0 | 6 | −4.8 |
 | `100`, F | 130 / 128 / 130 / 128 | +1.2 | −8.5 | +3.9 | +3.4 | 14.4 | 81 | −13.0 |
-| `101`, B (not labelled) | 128 / 138 / 134 / 128 | −1.3 | +1.0 | +1.4 | −1.1 | 2.0 | 0 | −1.3 |
+| `101`, B | 128 / 138 / 134 / 128 | −1.3 | +1.0 | +1.4 | −1.1 | 2.0 | 0 | −1.3 |
 
 **Set F, the factory's split at the idle, gave 3 its old floor back and
 not its swell** (S1, *No swell of 3 since the fuel images*): 3 at −8.5 %
@@ -153,7 +154,10 @@ strokes 14.4 for 15.8, the deepest half minute −13.0 for −14.1);
 **4 against** (+6.7 points, predicted unmoved) — though 4 rose as far on
 A with its byte unchanged, so more the evening's drift than F's (4 moves
 by itself, A014.2); 1 and 2 not shown; the speed, the fuel and the air
-as predicted. B brought 3 back to level within its drive. **A** (`check
+as predicted. **B** (`check 101 --before 98`): 4, 2, the speed, the fuel
+and the air as predicted, 1 down and 3 up the way predicted and not
+shown, 3's weak strokes out of reach — 3 back to level within its drive.
+**A** (`check
 99 --before 98`): 1 down as predicted (−6.7 points, past the threshold),
 3 and 4 as predicted, 2 and the pairs by name not shown — **2 sank
 through A's stop as through the base's** (+6.8 → +0.3 % from 0–5 to
@@ -164,9 +168,12 @@ in the factor's path moved nothing at the idle or at full throttle.
 stop (its bytes 2.3 % short of the others'), back to −5.47 over B's
 (`lambda-adaptation.md`). Knock: none on the base, 2 on A, 4 on F, **18
 on B's drive** (10 on cylinder 2, 6 on 3; S4). The lamp only at the bulb
-check, the fault page empty throughout; **two loud puffs from the
-exhaust on F's stop** (*the owner*; S2). 158,168 → 158,221 km. **The
-ranking unchanged** — what F says of it is put to the owner (S1).
+check, the fault page empty throughout; **two puffs from the
+exhaust on F's stop — S2, gone since the fuel maps, back on the
+factory's split** (*the owner*; S2). 158,168 → 158,221 km. **The
+ranking re-read with F** (*the owner*, 21/12): 3's floor answers
+the dose, the swell does not — **H4 below H0 proposed to him, not
+made** (*The idle's candidates, ranked*, *Re-read 21/12, set F*).
 
 **Before that — `…-tel6` release 1 written; no 0x6B2 before the start;
 the USBtin's ground wired** (20/12 night, from 21:37; `idle-log.md`):
@@ -572,7 +579,7 @@ the load, 16/12)**; H4's form, the coil 2 and 3 share, set aside 17/12
 one list read cylinder by cylinder since 15/12; H4 to second as the
 injector's drive at 3 and then H1 above it, *the owner's decisions*,
 14–15/12; H23 reworded 16/12, *the owner*; re-read after every drive
-since and **unchanged through `101`**): the symptom is **each cylinder's
+since; **re-read with F 21/12: H4 below H0 proposed, not made**): the symptom is **each cylinder's
 margin of stable combustion at the factory's idle** — 1 H13 deposits,
 each cylinder in its own measure; 2 H1 a valve of 3 that does not seat
 cleanly (a seat that dilutes; a stem dragging in its guide; last a
@@ -1936,20 +1943,27 @@ swell or calming the idle**; the calm he hears is a swell's ordinary end
 (S1), which a puff comes near because both come at a swell's deepest
 (*reasoned*). Untested: whether every puff is 3's deepest stroke — a
 phone at the tailpipe beside a capture would tell.
-**21/12, set F's stop** (*owner*, at the car, `100`): **at 01:46 a loud
-puff from the exhaust, "not heard that strong for weeks", another at
-01:49** — on the one stop with 3 underfed on purpose (the factory's
-split at the idle) and **81 of the ECU's misfires on 3**, 3.2 a minute
-(the base's stop 2). By the capture's clock (its first frame 01:14:36)
-the ECU counted misfires on 3 at 01:46:01.5 and 01:46:03.2, and at
-01:49:00.0 and 01:49:04.2 — but on that stop it counted one every
-16–20 s, so a count beside each puff says nothing by itself; the
-minutes come from his messages, not from an event the capture holds.
-No swell, so these puffs came off a static deficit with frequent
-misfires, not off a swell's deepest strokes. **Is it S2 grown louder
-on F, or a new symptom?** *Reasoned*: S2's own mechanism (a misfire's
-charge burning in the exhaust) at F's misfire rate — the owner to
-decide; nothing added to the symptom list.
+**It all but went with the fuel maps** (*owner*, 21/12/2026): from
+`fuel3` on 15/12, the first image to feed 3 more at the idle, S2 was
+hardly heard — the last puffs on record before them are 10/12's. *Not
+measured*: no phone at the tailpipe on the fuel images.
+**21/12, set F's stop** (*owner*, at the car, `100`): **a puff from the
+exhaust at 01:46, another at 01:49 — S2, no stronger than it was**
+(*the owner's reading*, 21/12) — on the one stop with 3 underfed on
+purpose (the factory's split at the idle) and **81 of the ECU's
+misfires on 3**, 3.2 a minute (the base's stop 2). By the capture's
+clock (its first frame 01:14:36) the ECU counted misfires on 3 at
+01:46:01.5 and 01:46:03.2, and at 01:49:00.0 and 01:49:04.2 — but on
+that stop it counted one every 16–20 s, so a count beside each puff
+says nothing by itself; the minutes come from his messages, not from
+an event the capture holds. No swell, so these puffs came off a static
+deficit with frequent misfires, not off a swell's deepest strokes.
+**So S2 answers 3's fuel**: gone with 3 fed, back the evening 3 was
+underfed to the factory's split, and with no swell under it
+(*reasoned*, on the owner's two readings: the dose takes the puff
+away and gives it back; the swell is not needed for it). That moves
+S2 off the swell (S1) and onto 3's static deficit — the columns of
+the fit tables read so (*The idle's candidates, ranked*).
 
 ### S3. Misfires counted by the ECU at idle
 
@@ -2187,8 +2201,8 @@ count are 014's reading**, and a drive that never counts is no zero
   - **The `…-tel6` night** (`98`–`101`, 20–21/12; band 1 learnt on
     each, no VCDS log): **the ECU's own counts over each 25-minute
     stop, 1 / 2 / 3 / 4**: the image's own four (`98`) 3 / 1 / 2 / 10,
-    A (`99`) 15 / 0 / 6 / 4, **F (`100`) 2 / 1 / 81 / 2**, B (`101`,
-    not labelled) 9 / 1 / 0 / 1. 1 counted most where it had two steps
+    A (`99`) 15 / 0 / 6 / 4, **F (`100`) 2 / 1 / 81 / 2**, B (`101`)
+    9 / 1 / 0 / 1. 1 counted most where it had two steps
     less (A, B), 3 counted 81 on the factory's split at the idle and
     none with two steps more (B); no fault filed on any. Each set is
     read on its own bytes, never pooled (`plan.md` Part 2).
@@ -5881,6 +5895,41 @@ against (water holds knock down); H4, H0 and the rest say nothing of
 knock. S4 stays outside the list (*the owner's decision*, 9/10) and
 no reading of the idle moved. `changecheck.py score` unchanged (H0
 5 / 0 / 2, H1 3 / 3 / 8, H13 0 / 1 / 8, H4 2 / 0 / 0).
+
+**Re-read 21/12, set F — a move proposed, not made** (*the owner*: the
+ranking read again with F, 21/12; the order agreed with him before it
+moves). F (`100`, the factory's split at the idle on today's
+calibration) said two things (S1, *No swell of 3 since the fuel
+images*; S2): **3's floor answers its fuel** — −8.5 % for the fit's
+−8.2, the floor of `65`–`75`, 81 of the ECU's misfires, S2's puffs
+back after they had all but gone with the fuel maps — and **the swell
+does not**: none at the factory's dose, so the fuel images did not
+take it by their fuel; something else since `75` did (the spark 8
+steps earlier at the idle, `81`; the swing and the throttle model's
+fit, `85`; the gate, `86`), or the engine itself. One stop: a calm 25
+minutes is weaker evidence than a swell in it would have been. By
+hypothesis (*reasoned*):
+**H13** unchanged first — a deposit at a lean margin answers the dose
+as any lean margin does, and a deposit that changes state over weeks
+fits a swell gone whatever the dose. **H1** weaker in its one-fault
+form: *floor and swell as one moving fault* expected both back at the
+factory's dose, and F gave the floor alone; the seat's dilution form
+still fits the floor's answer to fuel. **H4** loses its particular
+*for*: "its swells gone with +3.8 %" was the fuel's doing on no
+evidence now — at the factory's dose the swell stayed away, with the
+same loom, output and nozzle — and drop-outs of a drive were its form
+for the swell; the floor's answer to the dose is every lean margin's.
+**H0** unchanged: 3 at the factory's split misfires 3.2 a minute,
+still far above VW's 0–5. **H20** a little weaker: steam's dilution
+would not leave the floor where the dose puts it to the per cent.
+**H23 and H8** gain a weak possible for the swell alone, if the
+throttle model's fit (`85`) is what took it — the swell then the idle
+air's hunt through the governor on the one cylinder at its margin;
+nothing measured, and S1 and S3's floor stay outside them. **The move
+proposed to the owner: H4 from third to fourth, below H0** — its one
+reading of its own (the swells gone with fuel) answered against; the
+rest unchanged. Until he says, the order below stands. What would part
+the swell's candidates: `../proposals.md`, C12.
 
 | rank | hypothesis | what it explains, cylinder by cylinder | against | the next reading |
 |---|---|---|---|---|

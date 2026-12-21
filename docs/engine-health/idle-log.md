@@ -4433,7 +4433,7 @@ the desk, on the loop run turn by turn; built, not written.
 - **Changes after:**
   - *measured:* 0x6B2 before the start and with the engine running, a
     SET gone at a key cycle, a SAVE kept over one; each capture's status
-    labels its run but `101`'s (two starts). The stops by the mark, 0–25
+    labels its run (`101`'s across two starts). The stops by the mark, 0–25
     minutes, 1 / 3 / 4 / 2: **the base +2.1 / +0.3 / −2.8 / +0.4 %, A
     −4.8 / −2.0 / +3.4 / +3.4, F +1.2 / −8.5 / +3.9 / +3.4, B −1.3 /
     +1.0 / +1.4 / −1.1**; 3's weak strokes a thousand 2.1, 4.0, 14.4,
@@ -4447,11 +4447,12 @@ the desk, on the loop run turn by turn; built, not written.
     the bulb check, the fault page empty throughout; 158,168 → 158,221
     km.
   - *felt:* the base's idle calm (*the owner*); at A's stop cylinder 2
-    very strong and 1 the weakest; on F's stop **a loud puff from the
-    exhaust at 01:46, "not heard that strong for weeks", another at
-    01:49**, and 3 losing mainly at the idle.
-  - *not known:* whether F's missing swell holds over a second stop; B
-    as a labelled set (two starts in its capture); what the display
+    very strong and 1 the weakest; on F's stop **a puff from the
+    exhaust at 01:46, another at 01:49** — S2, no stronger than it
+    was; S2 had all but gone with the fuel maps (from 15/12) and came
+    back on F, the factory's split (*the owner*, 21/12) — and 3 losing
+    mainly at the idle.
+  - *not known:* whether F's missing swell holds over a second stop; what the display
     shows on B (the MFD out for the captures).
 
 **B kept** (*the owner*, 21/12, after the session): no RESTORE, on a

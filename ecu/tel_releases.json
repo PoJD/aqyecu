@@ -12,6 +12,6 @@
     "commit": "ab55875",
     "sha256": "bc6e786f5d9e75bbba36d2564566b33ec21dc22861e238fbe261bd5beb6209e2",
     "built": "20/12/2026",
-    "why": "Release 1 with the status's schedule before the start put right, and nothing else: a status due (the boot, a request, the lock, every 16th burst) is sent once, in its window ahead of the pair or, where a burst has none, behind the pair. 124 bytes from release 1: bank 5's part (116), patch A's jump (1), the release (1), the balance (6); the maps, bank 8, the wrapper, the records' compatibility as release 1's. Built from the owner's original at the desk, m59img.py verify OK; not written. Rollback: cyl2860-adv8-swing6-throttle-gate-wot4-tel4 (8f975bc14054b18e9020b6d57188d6b90eb2da4441faeca32acf78fbc37d4f33)."
+    "why": "Release 1 with the status's schedule before the start put right, and nothing else: a status due (the boot, a request, the lock, every 16th burst) is sent once, in its window ahead of the pair or, where a burst has none, behind the pair. 124 bytes from release 1: bank 5's part (116), patch A's jump (1), the release (1), the balance (6); the maps, bank 8, the wrapper, the records' compatibility as release 1's. Built from the owner's original at the desk, m59img.py verify OK; written to the car 20-21/12/2026 night, 23:06-23:22, over release 1, and driven: captures 98-101, its status before the start and with the engine running, set B saved. Rollback: cyl2860-adv8-swing6-throttle-gate-wot4-tel4 (8f975bc14054b18e9020b6d57188d6b90eb2da4441faeca32acf78fbc37d4f33)."
   }
 }

@@ -447,7 +447,10 @@ says the four 0x6B2 carried before the start — **the drive's IMAGE,
 lock bit, set for 2 s after a drive, does not matter).
 **Only a settled status labels a capture** (the audit's A013.1):
 the start seen, two statuses or more before it, the last two alike and
-of the version, one start in the capture — otherwise the report says
+of the version, one start in the capture — **or, on `…-tel6`, more
+than one with every status the first start's selection and one at least
+after each later start** (*the owner*, 21/12, on `101`: the engine off
+at a petrol station on the saved B is a valid run) — otherwise the report says
 *NOT KNOWN for the run* and why, and the capture is not read as any
 set; `cylfuel.py stops` refuses it. A status after the start
 (`…-tel6` sends it with the engine running) is shown and labels
@@ -879,10 +882,12 @@ ranking is.
   against** (−2.8 → +3.9 %, predicted unmoved — it rose as far on A with
   its byte unchanged); **the swell, read apart, did not come** (no half
   minute at −15 %, the largest rise within 30–90 s 4.2 points; `open.md`
-  S1, *No swell of 3 since the fuel images*). **Set B** (`101`): **not
-  checked** — its capture holds two starts, so its 0x6B2 settles no set
-  by A013.1 though every status says SAVED B; the capture is in
-  `captures.csv` unlabelled and `cylfuel.py stops` refused it.
+  S1, *No swell of 3 since the fuel images*). **Set B** (`101`, SAVED across two starts, labelled on the owner's
+  word; `--before 98`): **4, 2, the speed, the fuel and the air as
+  predicted**, 1 down (2.1 → −1.5 %) and 3 up (0.3 → 1.3 %) the way
+  predicted, neither past its threshold — not shown, as *What one
+  evening can show* expected; 3's weak strokes out of reach, the pair
+  1/4 by name not shown.
 - **Step 3, repair A — the soak of 3's and 4's chambers and inlet
   ports, and the EPR flush** (a repair: the pulls and the warm stop
   both): `--expect floor_d3+@H13 swells_h-@H1

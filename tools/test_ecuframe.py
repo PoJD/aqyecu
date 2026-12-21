@@ -1793,6 +1793,28 @@ class WhichImage(unittest.TestCase):
         self.assertFalse(q["settled"])
         self.assertIsNone(q["used"])
         self.assertEqual(q["changed"], 0.52)          # t from the first frame, 800 ms
+        # a key cycle within the capture on a SAVE (the owner, 21/12, `101`):
+        # every status the saved four, one after the second start -- one run
+        cycle = [Frame(2010 + 10 * k, 0x280, bytes(8)) for k in range(300)] \
+            + [Frame(5100 + 10 * k, 0x280, bytes((0, 0, 0x80, 0x0C, 0, 0, 0, 0)))
+               for k in range(30)]
+        two = ecuframe.selection(path("98_two6_z1.txt", [
+            (680, saved), (840, saved), (1160, run), (5000, saved), (5300, run)], cycle))
+        self.assertEqual(two["starts"], 2)
+        self.assertTrue(two["settled"], two["why"])
+        self.assertEqual(two["used"], A)
+        # ... but not with no status after the second start
+        mute = ecuframe.selection(path("98_mute6_z1.txt", [
+            (680, saved), (840, saved), (1160, run)], cycle))
+        self.assertFalse(mute["settled"])
+        self.assertIn("no status after the one at", mute["why"])
+        # ... nor where a TEMP comes back as the image's own after the cycle
+        img = s6((130, 136, 134, 128), m59tel.SRC_IMAGE, True)
+        dropped = ecuframe.selection(path("98_drop6_z1.txt", [
+            (680, temp), (840, temp), (1160, s6(A, m59tel.SRC_TEMP, True, 3)),
+            (5300, img)], cycle))
+        self.assertFalse(dropped["settled"])
+        self.assertIn("other four or another source", dropped["why"])
         self.assertIn("other four or another source from 0.52 s", q["why"])
         # only locked statuses after the start: shown, never the run's
         late = ecuframe.selection(path("98_late6_z1.txt", [(1160, run), (1320, run)]))

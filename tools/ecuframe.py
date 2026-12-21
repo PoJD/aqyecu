@@ -788,14 +788,21 @@ def selection(path, frames=None):
     **`settled`** says the effective four are known for the run after the
     start (the audit's A013.1): a start seen, at least two statuses before
     it, the last two alike (`same_selection`: `ecufuel.py`'s own test of
-    success) and of a version known, and one start in the capture.
+    success) and of a version known, and one start in the capture or,
+    on `...-tel6`, every later start borne out (below).
     `...-tel6` sends its status with the engine running too, locked: it
     is shown, never taken for the selection, and **one that says other
     four or another source than the start's** (a reset of the ECU while
-    running drops a SET) unsettles the run (`changed` its time).
-    Otherwise `why` says what is missing, and `used` is None -- no
-    selection is inferred from a status after the start, nor from a
-    capture with two starts. `before` / `after` count the statuses on
+    running drops a SET) unsettles the run (`changed` its time). **On
+    `...-tel6` a capture with more than one start is one run** when
+    every status in it is the first start's selection and at least one
+    came after each later start (*the owner*, 21/12/2026, on `101`: the
+    engine off at a petrol station and on again on the saved B; a key
+    cycle would drop a SET, and the statuses would say so); on
+    `...-tel5`, which says nothing once the crank turns, two starts
+    still leave it unsettled. Otherwise `why` says what is missing, and
+    `used` is None -- no selection is inferred from a status after the
+    start alone. `before` / `after` count the statuses on
     each side of the first start."""
     if frames is None:
         frames = canlog.parse_file(path)
@@ -816,8 +823,6 @@ def selection(path, frames=None):
         why.append("one status before the start")
     elif not same_selection(before[-1][1], before[-2][1]):
         why.append("the last two statuses before the start differ")
-    if len(st) > 1:
-        why.append(f"{len(st)} starts in the capture")
     t, s = (before or seen)[-1]
     if s["version"] not in (m59tel.STATUS >> 4, m59tel.STATUS6 >> 4):
         why.append(f"status version {s['version']}")
@@ -829,6 +834,21 @@ def selection(path, frames=None):
                 why.append(f"the status after the start says other four or "
                            f"another source from {t2:.2f} s (the ECU reset?)")
                 break
+    if len(st) > 1:
+        # `...-tel6` says its four with the engine running too, so a later
+        # start is read by the statuses after it (the owner, 21/12/2026:
+        # `101`'s B, the engine off at a petrol station, is a valid run):
+        # every status of the capture the first start's selection -- a key
+        # cycle drops a SET and would show -- and one at least after each
+        # later start. `...-tel5` sends none once the crank turns.
+        unheard = [b for a, b in enumerate(st[1:], 1)
+                   if not any(b < t2 < (st[a + 1] if a + 1 < len(st) else float("inf"))
+                              for t2, _ in seen)]
+        if s["version"] != 6 or not before:
+            why.append(f"{len(st)} starts in the capture")
+        elif unheard:
+            why.append(f"{len(st)} starts in the capture, no status after the "
+                       f"one at {unheard[0]:.2f} s")
     used = used_four(s)
     settled = not why
     return dict(s, t=t, start=start, starts=len(st), before=len(before),

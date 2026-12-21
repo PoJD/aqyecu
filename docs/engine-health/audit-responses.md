@@ -1766,6 +1766,16 @@ two unlike and two starts; `ecu/test_cylfuel.py`: the refusals. The ID
 of a renamed capture was already its bytes' (`capture_id()`, A012.3).
 `plan.md` Part 2, *How it is read*; `ecu/README.md`, *The idle's four
 bytes chosen over CAN*.
+**Amended on the owner's word, 21/12/2026** (`101`, set B, the engine
+off at a petrol station and started again: "a valid run of B"): on
+`...-tel6`, which says its four with the engine running too, a capture
+of more than one start is settled when every status of it carries the
+first start's selection -- a key cycle drops a SET and would show as
+another source or other four -- and at least one status follows each
+later start; a later start nobody heard keeps it NOT KNOWN with that
+reason. `...-tel5`, silent once the crank turns, keeps the one-start
+rule. `test_ecuframe.py`: two starts saved, a mute second start, a
+TEMP that comes back as IMAGE.
 
 ### A013.2 — The planned pair scores disappear on a standalone stop: **accepted**
 

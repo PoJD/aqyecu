@@ -3450,7 +3450,7 @@ cylinder (*A factor for each cylinder*, above) can be chosen over CAN
 and read back, with no write of the flash; once the crank turns they
 hold until the ignition goes off, and then the image's own come back.**
 The recipe `cyl2860-adv8-swing6-throttle-gate-wot4-tel5` is
-`cyl2860-…-tel4`, the image in the car, with the selection beside it and
+`cyl2860-…-tel4`, the image in the car then, with the selection beside it and
 nothing else: its maps are `cyl2860`'s, and with no request it reads
 them as `…-tel4` does at every engine speed and load.
 
@@ -3719,7 +3719,7 @@ them as `…-tel4` does at every engine speed and load.
   the ECU does not set up itself. `cyl2860-…-tel4` goes back in the same
   way if anything is seen.
 
-### The idle's four bytes saved — `…-tel6`: release 1 written 20/12/2026 evening, its status silent; release 2 built the same night, not written
+### The idle's four bytes saved — `…-tel6`: release 1 written 20/12/2026 evening, its status silent; release 2 written over it 20–21/12 night, in the car
 
 *The owner's* word (20/12: the ECU's part of the audit's tel6 brief,
 `docs/audit/engine-health/AQY-tel6-CylConfig.md`; the converter's
@@ -3734,12 +3734,19 @@ this beside it and nothing else, **release 2**:
 its maps are `cyl2860`'s, and with nothing set and nothing saved it reads
 them as `…-tel4` does at every engine speed and load. It is built from
 the original as every recipe is; `…-tel5` is not needed first.
-**Release 1 is the image in the car** (written 20/12/2026, 21:37) **and
-its status does not come**: twice at most after the key, then never
-(*Release 1: two statuses after the key*, below). Release 2 is release 1
+**Release 2 is the image in the car** (written 20–21/12/2026 night,
+23:06–23:22, over release 1, which was written 20/12, 21:37, and whose
+status did not come: twice at most after the key, then never —
+*Release 1: two statuses after the key*, below). Release 2 is release 1
 with the status's schedule before the start put right — bank 5's part,
 116 bytes of it, and nothing else of the code; *the owner's* word
-(20/12 night): the recipe keeps its name and is written over release 1.
+(20/12 night): the recipe keeps its name and was written over release 1.
+**On the car** (captures `98`–`101`, *the owner's* requests each on his
+word; `docs/engine-health/idle-log.md`, 20–21/12): the status before
+the start and with the engine running, IMAGE at the first key-on after
+the write, a SET taken and gone at the key cycle, a SAVE kept over key
+cycles, a RESTORE back to IMAGE; **set B (128 / 138 / 134 / 128 on
+1 / 3 / 4 / 2) stays SAVED** (*the owner*, 21/12).
 
 | what is done | in force now | at the next key-on |
 | --- | --- | --- |
@@ -4094,7 +4101,7 @@ with the status's schedule before the start put right — bank 5's part,
   bank 8's 1,602 and 34 of the balance block (170 of its 257 now used).
   **Against release 1** (`8a09da68…ef0af`,
   `8a09da68be7e45e235c023d4c366e57f3a44a17b1b433fee9d343629a49ef0af`,
-  the image in the car, built again from the original at `bd204f0` and
+  written 20/12 evening, built again from the original at `bd204f0` and
   the same) **in 124**: bank 5's part from `0x17EB7` (116), patch A's
   jump (1), the release (1) and 6 of the balance block; bank 8, the
   trampoline, the wrapper and the hook are release 1's byte for byte.
@@ -4105,8 +4112,13 @@ with the status's schedule before the start put right — bank 5's part,
   built at and its image's SHA-256, a superseded release with what
   superseded it. **The rollback is `cyl2860-…-tel4`**, written as every
   image is.
-- **Not checked, and not known**: **release 2 has not run in the car;
-  of release 1 the car has shown the loop before the start alone**
+- **Not checked, and not known** (*written before release 2 ran; since
+  20–21/12 night the car has shown it*: the status 160 ms apart before
+  the start and with the engine running, IMAGE at the first key-on, SET,
+  SAVE and RESTORE taken and read back, a SAVE kept over key cycles, four
+  drives and nothing filed — `98`–`101`, *On the car* above; what follows
+  stands as it was written): **release 2 had not run in the car;
+  of release 1 the car had shown the loop before the start alone**
   (60 s of it, 20/12 evening: 0x6B0 and 0x6B1 at their rates and times,
   so the chain's call of bank 8 through the trampoline came back 6,000
   times and no reset fell in it) — **no request, no record, no status
