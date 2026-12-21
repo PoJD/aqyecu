@@ -54,38 +54,55 @@ evening.
    '^(#|t(1A0|280|288|320|420|480|520|6B0|6B1|6B2|6B3))'`), **no VCDS
    log**; nothing sent — its 0x6B2 must say SAVED with B's four,
    1=128 3=138 4=134 2=128.
-3. **A drive of at least 20 minutes to oil 90 °C, no pulls.**
-4. **Stop 1, B** (nothing sent): **10 minutes standing** in the
+3. **Stop 0, B cold** (*the owner*, 21/12): straight after the cold
+   start, **6–7 minutes standing**, the parking brake on, nothing
+   touched; then away, the same capture.
+4. **A drive of at least 20 minutes to oil 90 °C, no pulls.**
+5. **Stop 1, B** (nothing sent): **10 minutes standing** in the
    everyday state, the A/C off, the parking brake on, nothing touched.
    Then the engine off and the capture stopped (`C\r`).
-5. **Stop 2, 2 less 3 — `1=128 3=134 4=134 2=132`**: the ignition on,
+6. **Stop 2, 2 less 3 — `1=128 3=134 4=134 2=132`**: the ignition on,
    the engine not started; **on his word** `python tools/ecufuel.py
    --set 1=128 3=134 4=134 2=132 --confirm --listen 5 --out
    <downloads>/ecufuel-c14-23.txt` — it must say **accepted**, TEMP
    with them; then a new capture (a file of its own, the same filter),
    the engine started **without the ignition going off**, 10 minutes
    standing as stop 1; the engine off, the capture stopped.
-6. **Stop 3, 1 less 4 — `1=132 3=138 4=130 2=128`**: as stop 2,
+7. **Stop 3, 1 less 4 — `1=132 3=138 4=130 2=128`**: as stop 2,
    `ecufuel-c14-14.txt`.
-7. **Stop 4, pair against pair — `1=132 3=134 4=138 2=124`**: as stop
+8. **Stop 4, pair against pair — `1=132 3=134 4=138 2=124`**: as stop
    2 with `--unshown` (the display has no number for 124; it is out
    that evening), `ecufuel-c14-pairs.txt`.
-8. **Stop 5, F — `1=130 3=128 4=130 2=128`**: as stop 2,
+9. **Stop 5, F — `1=130 3=128 4=130 2=128`**: as stop 2,
    `ecufuel-c14-F.txt`, **20 minutes standing**.
-9. **Stop 6, B again**: the ignition on and nothing sent — the new
+10. **Stop 6, B again**: the ignition on and nothing sent — the new
    capture's 0x6B2 must say SAVED with B's four — then 10 minutes
    standing as stop 1. The evening ends there; B stays saved.
-10. **Stops 4 and 5 are a rougher idle on purpose: a stop ends at once
+11. **Stops 4 and 5 are a rougher idle on purpose: a stop ends at once
     at a flashing engine lamp, a new misfire fault or a shaking he
     dislikes**; the ignition off gives B back. If `ecufuel.py` says
     refused, not taken in or no answer, nothing more is sent for that
     set: the ignition off a minute and once more on his word, else the
     set is left out and the next one taken.
-11. **A request only on his word, each time**, the ignition on and the
+12. **A request only on his word, each time**, the ignition on and the
     engine stopped, its lines into the session's commit; no SAVE and
     no RESTORE that evening. The fault memory: each capture's last
     fault page. The session says when the oil reaches 90 °C and when
-    each stop has run its minutes; nothing else is read at the car.
+    each stop has run its minutes; nothing else is read at the car but
+    the check below.
+13. **The check at the car** (*the owner*, 21/12: the stops one after
+    another only while the probe's contrasts hold): at the 6th and the
+    10th minute of every warm stop the session runs `python
+    tools/probecyl.py CAPTURE --windows 2` on the file being written
+    and tells him one line. **Holds**: every piece from the 2nd minute
+    within 1.5 steps of the pieces' mean on both contrasts (1 less 4,
+    2 less 3), and on stop 6 the whole stop within 2 of stop 1's.
+    **Does not hold on stop 1**: from then on, between two stops, a
+    calm drive until the intake air is back within 3 °C of stop 1's
+    start (`minutetable.py --intake-goal`), then the next stop; the
+    evening about an hour longer. **Does not hold on a later stop**:
+    that stop is held 4 minutes longer, and the calm drive comes
+    before the next.
 
 ## Between the sessions — the image in the ECU
 
@@ -300,6 +317,27 @@ change*), with the intake's rise through the evening in it: its
 verdicts are watched, the probe's are the step's. The reading rules of
 the `…-tel6` night stand (*`…-tel6` — why*: a settled status labels a
 capture; the same counts on every stop).
+
+**The check at the car, and why ±1.5** (*the owner*, 21/12): the
+stops follow each other only on the ground that the contrasts hold
+through a stop to about 1.5 steps (`98`, `99`, `101` from their fifth
+minute; `103` in pieces of 2 minutes from its second, −10.4 / −14.5
+and −10.0 / −13.6, read on the capture cut at the stop's seventh
+minute as the laptop would read it). The session reads it on each
+stop as it runs; where it fails, the `…-tel6` night's calm drive
+between stops comes back. A check of the ground, not a reading: the
+figures are read in the cloud as every capture's.
+
+**Stop 0, B cold** (*the owner*, 21/12): `102`'s cold standing idle
+read the bytes' own contrasts, −6.1 and −9.5 steps for −6 and −10,
+nothing of the 3–4 and 1–2.5 the warm stops add (`open.md` S1, *The
+probe at every conversion*). One stop; a second on the same bytes
+says whether it repeats. **Predicted** (`probecyl.py --cold`): if the
+engine's own part comes with the heat, both contrasts within 1.5 of
+the bytes' again; within 1.5 of the warm stop 1's, `102` was chance.
+The gain is the warm stops' and the cold probe's turn smaller, so it
+is read on the contrasts' sizes beside each other, nothing calibrated
+on it.
 
 **Predicted, the probe** (`probecyl.py` on each capture,
 `aftercapture.py` running it with `--windows 5`; the contrasts "by the

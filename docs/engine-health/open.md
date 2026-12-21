@@ -751,11 +751,14 @@ injectors', H23 the ECU's throttle model against the new throttle body.
 
 **Next** (`plan.md` Part 1; *the owner*: only confirmed steps, 12/12):
 **C14's evening** (*the owner*, 21/12) — release 3 and B as they are,
-no write: a drive to oil 90 °C, then six standing stops one after
+no write: 6–7 minutes of cold standing idle on B (`102`'s reading
+again), a drive to oil 90 °C, then six standing stops one after
 another, B, **2 less 3 alone** (128 / 134 / 134 / 132), **1 less 4
 alone** (132 / 138 / 130 / 128), **pair against pair alone** (132 /
 134 / 138 / 124), **F** (130 / 128 / 130 / 128; 20 minutes), B again —
-each set a SET over CAN on his word, the front probe read at every
+each set a SET over CAN on his word, the stops one after another
+while the probe's contrasts hold to 1.5 steps (checked at the car),
+the front probe read at every
 conversion (S1, *The probe at every conversion*); the probe's gain
 along each contrast without F's leverage, the four against their mean
 if the second harmonic shows, 3's lean dip at 10 ms. Release 3's
@@ -1750,7 +1753,8 @@ B, two steps
       −10 — nothing of the 4
       steps on 1 less 4 and 2 on 2 less 3 that the warm stops add.
       **Not read further**: the gain is the warm stops', the cold
-      probe's turn is smaller (145 mV for 183), and it is one stop.
+      probe's turn is smaller (145 mV for 183), and it is one stop. A second cold stop on B opens C14's evening (`plan.md`
+      *Next*, *the owner*, 21/12).
     - **The lambda loop switches on the ripple** (*measured*,
       `ecuframe.py --lambda`): the controller jumps down 11 ms after
       the first conversion that reads rich — the pass after it — and

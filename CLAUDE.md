@@ -466,7 +466,9 @@ his phone. Check the platform and for a VCDS install; if unclear, ask once.
   12/11 night, after waiting nearly ten minutes at the laptop). On the
   laptop Claude **only runs the tools and gets the recordings to GitHub**:
   **no tests, no analysis, no fixes, no documents, no currency pass — not
-  even when CI will be red.** All of that is a cloud session's, from what
+  even when CI will be red.** The one reading there is a check a
+  `plan.md` step names for the car (C14's evening: `probecyl.py
+  --windows 2` on the stop as it runs, *the owner*, 21/12). All of that is a cloud session's, from what
   the laptop pushed.
   - **He says "konec"** — typically at the last idle before home, up to
     about five minutes before the garage — **and everything closes at
