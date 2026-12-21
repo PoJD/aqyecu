@@ -176,6 +176,26 @@ the dose; **the order stands** (*the owner*, 21/12: 3 without a
 swell was seen on the original map too, `67` and `72`; *The idle's
 candidates, ranked*, *Re-read 21/12, set F*).
 
+**Read again at the desk, 21/12 — the knock by the intake air** (*the
+owner's question*: is the knock about 5,000 rpm still too much — he saw
+cylinder 2 retard to about 9 °CA on the night's drives, in 3rd too; S4,
+*The knock by the intake air*). On the six frame captures on `wot4`'s
+maps full throttle at 4,800–5,900 rpm knocked **0.11 times a 10 s with
+the intake air under 12 °C, 0.97 at 12–20 °C, 2.92 at 20–30 °C and 9.84
+from 30 °C** (187.5, 72.0, 20.6 and 7.1 s): within the rule in the
+winter's air, far over it heat-soaked — `101`'s first pulls after a
+stop, at 44–36 °C, held ten of its eighteen knocks in 16 s. The
+original takes no spark off by the intake air from 5,000 rpm. **Built
+at the desk on his word the same day, not written:
+`cyl2860-adv8-swing6-throttle-gate-wot4-air-tel7`, release 3**
+(`d4e431f1…85d9`) — the intake-air spark map's row at 5,000 rpm
+lowered (3 steps off at 16 °C, 5 at 25, 7 at 35, none under 9.75), and
+**the front probe at every one of the ECU's conversions on a third
+frame, 0x6B3** — 100 samples a second where 0x6B0 carries 25
+(`../proposals.md`'s C15 taken up, *the owner*; `ecu/README.md`, *The
+front probe at every conversion*; `plan.md`, *`…-wot4-air-tel7` —
+why*).
+
 **Read again at the desk, 21/12 — the front probe by cylinder** (*the
 owner*: the night's stops read again on what the ECU's frame gives at
 its rate; S1, *The mixture by cylinder, from the front probe*;
@@ -647,10 +667,15 @@ the converter, H18 the stem seals, H22 the ECU's supply below the
 injectors', H23 the ECU's throttle model against the new throttle body.
 
 **Next** (`plan.md` Part 1; *the owner*: only confirmed steps, 12/12):
-**no step confirmed beyond the set kept** — **set B stays saved in the
+**the write of `…-wot4-air-tel7`** (*the owner*, 21/12) — the spark by
+the intake air from 5,000 rpm and the frame 0x6B3 — **and one captured
+drive on it**: pulls in the night's air, a warm stop of 25 minutes,
+then pulls straight from the stop with the intake air still warm, the
+band the change is for. **Set B stays saved in the
 ECU, no RESTORE** (*the owner*, 21/12, after the night's session, on the
-base's stop and B's side by side); the car drives on B's four, the MFD
-back in. **Later**: 020 with the pulls once
+base's stop and B's side by side; read off 0x6B2 after the write, saved
+again on his word if the write emptied it); until the write the car
+drives on B's four, the MFD back in. **Later**: 020 with the pulls once
 more on the first captured drive at about 20 °C outside or over, the
 capture alone with no VCDS log (*the owner*, 20/12: a captured drive
 needs none) — **if it shows more knock, a new image then** (*the
@@ -3041,7 +3066,8 @@ retard — each knock's decay counted several times, *By events* below):
   one drive on 66 s does not tell 0.15 from 0.3 (*reasoned*: a row at
   0.32 would show one knock or none in 66 s about two times in five).
   **The row stays** (Part 2's reading: 0.6 or under); the 20 °C drive
-  next.
+  was to be next — **before it, 21/12, the spark by the intake air**
+  (*The knock by the intake air*, below).
   **`cyl2860`'s drive** (`97`, 20/12 early morning, the same night air;
   sixteen pulls, all high, b7 191): **no knock by the frame or the
   bus, no stored value put back**; full throttle 2nd 26 s, 3rd 40 s,
@@ -3065,6 +3091,65 @@ retard — each knock's decay counted several times, *By events* below):
   and 4 on B. *Reasoned*: the same maps knocking from none to 18 in
   one night says the pulls' own length and gear decide much of a
   drive's count; watched, nothing changed for it.
+- **The knock by the intake air — what decided the night's counts**
+  (21/12, *the owner's question*: is the knock about 5,000 rpm still
+  too much, and should the new image take spark off there?
+  *Measured*: `tools/ecuframe.py --knocks`, which from 21/12 prints
+  0x6B1's intake air at every knock and the full-throttle seconds and
+  knocks at 4,800–5,900 rpm by its band; the frame's classified
+  knocks alone, the six frame captures on `wot4`'s maps pooled — `94`,
+  `97`–`101`; the split by row a scratch script on the same rule.)
+
+  | full throttle, intake air | under 12 °C | 12–20 °C | 20–30 °C | 30 °C and over |
+  |---|---|---|---|---|
+  | 4,300–4,800 rpm | 83.5 s, 1 | 33.9 s, none | 14.9 s, none | 4.7 s, 1 |
+  | 4,800–5,100 | 82.7 s, 1 | 26.1 s, 1 | 9.9 s, 1 | 2.3 s, 1 |
+  | 5,100–5,300 | 38.2 s, none | 16.6 s, 3 | 4.2 s, 1 | 1.7 s, 1 |
+  | 5,300–5,900 | 66.6 s, 1 | 29.3 s, 3 | 6.5 s, 4 | 3.1 s, 5 |
+  | **4,800–5,900, a 10 s** | **187.5 s, 2: 0.11** | **72.0 s, 7: 0.97** | **20.6 s, 6: 2.92** | **7.1 s, 7: 9.84** |
+
+  **About threefold from one band to the next, on the same maps**: in
+  the winter's intake air (8 °C through `94`'s fifteen pulls, 9–16 on
+  `97` and `98`, no knock on either of those) both rows stand under
+  the rule's 0.3 a 10 s; from 12 °C the stretch is over it, and
+  heat-soaked far over. **`101`'s eighteen knocks are this**: its
+  first pulls, six minutes into a capture begun after the stop before
+  it, ran with the intake at 44–36 °C and hold **ten knocks in three
+  pulls, about 16 s of full throttle** — 2nd to 5,832 rpm (2, 3, 2),
+  3rd (2 at 4,405 rpm, 3 at 5,031, 1 at 5,193; 2 and 4 at 5,440 as
+  the plate closed), 2nd again (3 at 5,456, **2 by 6.0 °CA at
+  5,619**) — and the rest came at 22–14 °C in 4th and 5th;
+  `100`'s four at 21–16 °C, `99`'s two on cylinder 2 at 22–21 °C. By
+  the pulls, not by the gear: 2nd knocked on `101` alone, in that air.
+  By cylinder over the six at 4,800–5,900 rpm: 2 thirteen, 3 eight, 1
+  one, 4 none.
+  **The owner's own reading agrees** (21/12, of the night's drives:
+  it knocked in 3rd too, cylinder 2 again, the retard to about 9):
+  **cylinder 2's retard stood at 9.0 °CA on `99`** (466.7 s, 4th: a
+  knock's 4.5 at 4,919 rpm and a stored 4.5 put back at 5,014 rpm a
+  second later), and in 3rd `99`
+  put a stored 5.25 °CA back on 2 at 4,168 rpm, `101` knocked on 2 at
+  4,405 rpm (4.5) and on 3 and 1 at 5,031 and 5,193.
+  **Read** (*reasoned*; *general*: knock rises with the charge's
+  temperature): the knock about 5,000 rpm is not too much in cold
+  air and is too much in warm — the corner's added spark (+3° at
+  5,600 rpm, the original's at 5,000) was tuned on winter drives, and
+  **the original takes nothing off by the intake air from 5,000 rpm**
+  (the spark's intake-air map `0x0BAAA`: its last row neutral;
+  `ecu/README.md`, *The spark by the intake air* — the map is shown
+  to act where it holds anything, 417 of 461 full-throttle samples at
+  3,000–4,000 rpm in air of 20–40 °C on the sum with it, 30 without).
+  The warm samples are small (20.6 s and 7.1 s), of one night, and
+  heat-soaked — the engine bay after a 25-minute stop, not July's air
+  at speed; the doubling a step was measured in 5th in cold air.
+  **Taken into the plan 21/12** (*the owner*: the spark adjusted so
+  that the knock stands within the rule at an intake air over 30 °C
+  too — the summer, 50 °C in a queue): **`wot4-air`**, the
+  intake-air map's row at 5,000 rpm at 30 / 30 / 26 / 23 / 22 / 21 /
+  20 / 19 — 3 steps off at 16 °C, 5 at 25, 7 at 35, nothing under
+  9.75 °C, half of it at 4,500 rpm — in the image with the front
+  probe's frame (`…-wot4-air-tel7`); `plan.md`, *`…-wot4-air-tel7` —
+  why*, with what it predicts.
 - **The row at 5,000 rpm before the fit** (17/12 night;
   `knockscan.py --cells` log by log, 003.4's median by a scratch
   script, not kept): at 4,800–5,300 rpm and full throttle the six
@@ -4158,7 +4243,12 @@ knock. **18/12, from the bus** (S4, *The pulls 020 never rode*): the
 large retard as the plate opens had faded weeks before the fit — 16 of
 88 pulls to 17/11, 2 of 62 on 26/11–2/12, one of 219 on 8–16/12 — so
 that fall is not shown to be the fit's, and this argument loses that
-leg; the tip-ins and the best-burning cylinder stand. Lead 4's plug
+leg; the tip-ins and the best-burning cylinder stand. **21/12, by the
+intake air** (S4, *The knock by the intake air*): on one image the
+knocks at 4,800–5,900 rpm rise about threefold with each 8–10 °C of
+intake air, on cylinder 2 and on 3 alike (13 and 8) — what combustion
+does and a loose part or a sensor's connector does not (*general*).
+Lead 4's plug
 end (`refuted.md` C24) and injector 4's click (B7)
 were cylinder 4's and say nothing of this window.
 
@@ -6376,8 +6466,9 @@ confirmed steps (*the owner*); **the ECU's own figures on the bus are
 in the ECU since 19/12** (`…-wot3-tel2`, `90`, `91`), **with the
 second frame and the clearing over CAN since that evening**
 (`…-wot4-tel3`, `92`–`94`, the row at 5,000 rpm back at the
-original's cells); **next**, 020 with the pulls once more on the first captured drive at
-about 20 °C (*Next*); `calm1`,
+original's cells); **next, the write of `…-wot4-air-tel7` and its
+drive** (*the owner*, 21/12; *Next*); then 020 with the pulls once
+more on the first captured drive at about 20 °C; `calm1`,
 no date; **Step 3, repair A — the cleaner soaked in 3's and 4's chambers
 and inlet ports, the upper intake off — with a BG EPR oil flush, in the
 spring** (*the owner*, 10/12 evening), read by a captured drive by the

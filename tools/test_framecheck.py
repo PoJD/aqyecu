@@ -42,6 +42,7 @@ class TestFrameCheck(unittest.TestCase):
         lines = frames(1000)
         lines[600] = "t6B28010203040506070807D0"
         lines[700] = "t200301C080" + lines[700][-4:]
+        lines[800] = "t6B38021A1B1C1D1E1F3207D0"      # `...-tel7`'s front probe
         self.assertFalse(damaged(check(lines)))
 
 

@@ -333,7 +333,8 @@ original's cell again); rows and columns are the map's own, one, a
 list (`130,140`) or a run (`120-150`). A recipe holds every cell of its
 BASE — the fuel mask, the swing, the throttle model, the frame's code
 — with these over them, and may stand on one stored before it. **The
-guards**: only cells of this map; a cell more than 4 steps over the
+guards**: only cells of this map (and of the intake-air map, below);
+a cell more than 4 steps over the
 original's or 12 under it needs `--beyond` (the most ever written here:
 `gate`'s +4, the cap's −11), so that a slip in a figure does not reach
 an image; a name taken, or a change that changes nothing, is refused;
@@ -348,6 +349,70 @@ stands a step under the row at 4,600 on purpose). **The oracle**
 for each cell the original's value beside the new one, so `shaped`
 still refuses an image whose cell is not the original's; a bad entry
 stops `m59img.py` at import with the recipe's name.
+
+### The spark by the intake air — `sparkmap.py air`, read and changed 21/12/2026
+
+**Asked by the owner** (21/12/2026: is the knock about 5,000 rpm still
+too much — and, the answer being that it rises with the intake air, the
+spark taken off so that it stands within the rule in air over 30 °C
+too, the summer in mind).
+
+- **Where it is and how it is read**: `0x0BAAA` (the word at `0x089A4`,
+  entry `0x444` of the table the map routine `0x03CC9` indexes), eight
+  rows of engine speed — 680 / 920 / 1,000 / 1,480 / 2,000 / 3,000 /
+  4,000 / 5,000 rpm — by eight columns of the intake air (`9A`, the
+  byte 0x6B1 sends: 0 / 9.75 / 20.25 / 39.75 / 50.25 / 60 / 75 / 90 °C),
+  a byte a cell, data from `0x0BABE`. In the spark's sum (`0x2103C`–
+  `0x21065`, *What 003.4 is, by the code*) the warm engine's branch
+  looks it up, adds the byte and takes 30 off: **30 adds nothing, a
+  byte under it takes that many steps of 0.75 °CA off**, the lookup
+  floored like the main map's, so a line between two points takes a
+  whole step off as soon as it leaves 30. The last row stands for
+  every speed above it.
+- **The original's map**: 30 through the rows at 680 and 920 rpm and
+  through the row at 5,000 rpm; between them it takes spark off in warm
+  air — 30 30 30 28 22 19 18 17 at 1,000 rpm, 30 30 30 30 28 27 26 25
+  at 4,000. **From 5,000 rpm the original takes nothing off in any
+  air**, and the full-throttle corner `wot` to `wot4` added spark there
+  on drives in winter air.
+- **Held to the car** (`94`, `97`–`101`, 0x6B1's spark `7E` a second
+  and a half or more into a pull, against `sparkmap.angle()` at the
+  frame's `A6`): **at 3,000–4,000 rpm in intake air of 20–40 °C, 417 of
+  461 samples stand on the sum with this map and 30 without it**; in
+  air under 20 °C, where the map holds 30, 391 of 467 stand on the sum
+  alone; at 4,000–5,000 rpm from 40 °C 10 of 16 with it and none
+  without; from 5,000 rpm it adds nothing at any intake air (2,009 of
+  2,608 samples on the sum, the others mostly a step under it: a
+  sample and a frame are never of the same instant).
+- **The change, `…-wot4-air-…`** (`spark_recipes.json`, made with
+  `sparkmap.py recipe … --air`): `wot4`'s main map as it is, and **the
+  row at 5,000 rpm at 30 / 30 / 26 / 23 / 22 / 21 / 20 / 19** — floored,
+  1 step off at 12 °C, 3 at 16, 4 at 20, 5 at 25, 6 at 30, 7 at 35, 8
+  from 40 to 50, 9 at 60. Why those: on the six frame captures on
+  `wot4` full throttle at 4,800–5,900 rpm knocked 0.11 times a 10 s in
+  intake air under 12 °C, 0.97 at 12–20, 2.92 at 20–30 and 9.84 from
+  30 (`docs/engine-health/open.md` S4, *The knock by the intake air*);
+  by a rate that about doubles with a step (1.9) the stretch at
+  5,300–5,900 rpm needs 2, 5 and 7 steps in those bands to stand under
+  the rule's 0.3, the stretch at 4,800–5,300 rpm 2, 3 and 5. **Its
+  cost**: between the rows at 4,000 and 5,000 rpm both are weighed, so
+  at 4,500 rpm half of it comes off (2 steps at 16–20 °C, 3 at 25–30,
+  4 at 35–40) where the knock did not ask for it; and at 4,800–5,300
+  rpm in warm air a step or two more than that stretch needed. In air
+  under 9.75 °C nothing moves.
+
+```
+python sparkmap.py air original.bin [--recipe NAME]       # the map, and the steps it takes off by intake air
+python sparkmap.py recipe NEW original.bin --from BASE --air 5000:20=26 5000:40-90=23 --why "..." --write
+```
+
+`--air` names a row and a column in whole degrees (0, 10, 20, 40, 50,
+60, 75, 90: the points above), one, a list or a run, with a byte or
+`orig`. **The guards**: a cell never over the original's (the map only
+takes spark off) nor more than 12 under it without `--beyond`; the
+axes are held against the figures above every time. A recipe may move
+cells of both maps; `spark_recipes.json` keeps them apart (`spark`,
+`air`).
 
 ## Which rows the idle runs on — read 13/12, settled 14/12
 
@@ -1107,7 +1172,8 @@ spark map at that load is later.**
   − `D3F9` − `D401`, every other term at its neutral 30 or 60 in
   this calibration; `D401` is this map (`0x20F85`–`0x21097`; the
   intake-air map `0x0BAAA` added to it takes up to 2 steps off at
-  1,000–4,000 rpm in warm air and nothing from 5,000 rpm), and
+  1,000–4,000 rpm in warm air and nothing from 5,000 rpm — the
+  original's; *The spark by the intake air*), and
   **`D3F9` a curve on engine speed, `0x0B6A6`: 30 / 31 / 32 / 33 at
   640 / 2,000 / 4,000 / 6,000 rpm**. So **003.4 = 0.75 × (map +
   curve − 60), less the cylinder's knock retard**, each lookup
@@ -4213,6 +4279,183 @@ the pair, three frames together (the audit's brief asks for no
 three-frame burst; this is the case where the other choice is no
 status, and the adapter, with two receive buffers, may lose the third:
 canfuel's [`docs/firmware/timing.md`](https://github.com/PoJD/canfuel/blob/main/docs/firmware/timing.md)).
+
+### The front probe at every conversion — `…-tel7`: built 21/12/2026 at the desk, not written
+
+**Asked by the owner** (21/12/2026: "start on C15" —
+`docs/proposals.md`'s C15 until then, *the front probe latched once a
+stroke in the ECU's frame*; its use is `tools/probecyl.py`'s, the
+mixture by cylinder from the probe's ripple, which reads 0x6B0's page 2
+today: one sample in 40 ms, 3.75 an engine cycle at the idle).
+
+- **Where the code reads the probe, and how often.** The A/D converter
+  is run by one routine, `0x01C77`, entered from the timer (it moves
+  its own next time on by 1,000 counts, `ADD EA,#03E8`: **every
+  millisecond** — *reasoned*, a count taken as a microsecond; the car
+  will say it, below). Each
+  run converts the air mass meter (command `18`, to `0180`) and **one
+  entry of a table of thirty** at `0x05A2`–`0x0619` — four bytes an
+  entry, the converter's command and where the result goes — through
+  the pointer in register `2C`, turned back at the table's end
+  (`0x01D21`). **The front probe's cell `C816` is the destination of
+  entries 1, 11 and 21 and of no other** (the rear probe's `C817` of 6,
+  16 and 26): the ECU converts the front probe **once in ten runs, 100
+  times a second**, tied to its timer and not to the crank. The
+  results of the two probes are scaled on the way (`0x01D46`–`0x01D66`:
+  less `037B`, times `03C2`), every other entry's top byte is stored
+  as it comes.
+
+  ```
+  01CF8  LD F2,[2C]+          ; the entry's command
+  01D03  STB F2,1FAC[00]      ; start the conversion
+  01D1E  LD F2,[2C]+          ; where its result goes
+  01D21  CMP 2C,#0618 / JNC 01D2E / LD 2C,#05A2    ; the table's end
+  01D2E  CMP F2,#C816 / JE 01D46  ...              ; the probes: scaled
+  01D66  STB F6,[F2]          ; the result, into its cell
+  ```
+- **Why not "once a stroke".** C15 asked whether the segment's routine
+  could keep the probe at each stroke. It could, but a byte latched at
+  the stroke is the conversion before it, up to 10 ms old and of no
+  known age, and at the idle a stroke is 37 ms: four bytes a cycle.
+  **Every conversion is more, and costs less**: 100 a second are 15 an
+  engine cycle at the idle and 2 at 6,000 rpm, the stroke each belongs
+  to is the mark's (`cylscan.py`) as for every other frame, and nothing
+  of the segment's timing is touched.
+- **The design.** A third frame, **0x6B3**, from **message object 14**
+  (`E8E0`; of the fifteen, the original's own code names it in bank 9
+  alone, the other program's 18 instructions at `0x2491B`–`0x2499B`,
+  and its set-up leaves it not valid). `…-tel6`'s code stays byte for
+  byte; **the dispatcher's jump into bank 8 (`0x0230E`) is turned from
+  `…-tel6`'s `run` to 199 bytes behind bank 8's part (`0x23000`), which
+  end in a jump to that `run`**. At every pass of the running engine —
+  every 10 ms, the pass that sends 0x6B0 — they
+  1. set the object up if the ECU's own set-up has cleared it (0x6B3,
+     eight bytes, to send; valid last);
+  2. hold it (`FB`: the controller sends nothing of it half moved),
+     move its data bytes 2–5 down to 1–4 and put **`C816` into byte 6**
+     — the ring is the object's own data, no RAM is taken;
+  3. **on the pass of every burst 2 of four** (`D0DE`, the same pass
+     that sends 0x6B0's page 2, and never burst 8 of 16, 0x6B2's own):
+     the burst counter into b0, the scan's place with the cylinder
+     counter into b7, and the frame is asked for (`E6`); on every other
+     pass the hold is let go with nothing asked (`F7`). A burst counter
+     that has not stepped since the frame before asks for none.
+  Only `F7` is used, and it is put back: the ring saves `F6` and `F7`
+  on the stack and restores them before `run`, which keeps the pair
+  itself — `F2`–`F7` and the stack leave as they came.
+- **The frame, 0x6B3** — once in 40 ms, the engine running:
+
+  | byte | what |
+  |---|---|
+  | b0 | the burst counter `D0DE`, all eight bits (0x6B0's b0 is its low four) |
+  | b1–b6 | the front probe `C816` at the last six passes, **the oldest first**, b6 this pass's; `m59tel.scaled("front", …)` V as on page 2 |
+  | b7 | bits 7–2: the A/D scan's place, the entry converted next, 0–29 (`(2C − 05A2) / 4`); bits 1–0: the cylinder counter `3E` |
+
+  **Two samples are shared by one frame and the next** (b1, b2 are the
+  frame before's b5, b6): a frame the adapter loses costs two passes
+  and not six, and the shared bytes say whether a pass came twice or
+  was skipped. **The place dates the last sample**: the probe's entries
+  are 1, 11 and 21, so at place 2, 12 or 22 it was converted within the
+  millisecond and at 1, 11 or 21 nine runs earlier
+  (`m59tel.probe_age`); a pass that keeps one place is locked to the
+  scan. `tools/ecuframe.py --probe` reads it: the frames that follow
+  each other, the samples a second, the place and the age, and b6
+  against page 2 of the same burst.
+- **The listing** (`m59tel.listing_tel7()`):
+
+  ```
+  0230E  E7 42 C8 -> E7 EF CC     LJMP 0EB53 -> LJMP 0F000
+
+  23000 F000  C8 F6              PUSH F6
+  23002 F002  B3 01 E0 E8 F7     LDB F7,E8E0[00]
+  23007 F007  3F F7 32           JBS F7,7,2303C
+  2300A F00A  B1 D6 F7           LDB F7,#D6
+  2300D F00D  C7 01 E2 E8 F7     STB F7,E8E2[00]
+  23012 F012  B1 60 F7           LDB F7,#60
+  23015 F015  C7 01 E3 E8 F7     STB F7,E8E3[00]
+  2301A F01A  C7 01 E4 E8 00     STB 00,E8E4[00]
+  2301F F01F  C7 01 E5 E8 00     STB 00,E8E5[00]
+  23024 F024  B1 88 F7           LDB F7,#88
+  23027 F027  C7 01 E6 E8 F7     STB F7,E8E6[00]
+  2302C F02C  B1 55 F7           LDB F7,#55
+  2302F F02F  C7 01 E1 E8 F7     STB F7,E8E1[00]
+  23034 F034  B1 95 F7           LDB F7,#95
+  23037 F037  C7 01 E0 E8 F7     STB F7,E8E0[00]
+  2303C F03C  B1 FB F7           LDB F7,#FB
+  2303F F03F  C7 01 E1 E8 F7     STB F7,E8E1[00]
+  23044 F044  B3 01 E9 E8 F7     LDB F7,E8E9[00]
+  23049 F049  C7 01 E8 E8 F7     STB F7,E8E8[00]
+  2304E F04E  B3 01 EA E8 F7     LDB F7,E8EA[00]
+  23053 F053  C7 01 E9 E8 F7     STB F7,E8E9[00]
+  23058 F058  B3 01 EB E8 F7     LDB F7,E8EB[00]
+  2305D F05D  C7 01 EA E8 F7     STB F7,E8EA[00]
+  23062 F062  B3 01 EC E8 F7     LDB F7,E8EC[00]
+  23067 F067  C7 01 EB E8 F7     STB F7,E8EB[00]
+  2306C F06C  B3 01 ED E8 F7     LDB F7,E8ED[00]
+  23071 F071  C7 01 EC E8 F7     STB F7,E8EC[00]
+  23076 F076  B3 01 16 C8 F7     LDB F7,C816[00]
+  2307B F07B  C7 01 ED E8 F7     STB F7,E8ED[00]
+  23080 F080  B3 01 DE D0 F7     LDB F7,D0DE[00]
+  23085 F085  9B 01 E7 E8 F7     CMPB F7,E8E7[00]
+  2308A F08A  DF 2E              JE 230BA
+  2308C F08C  71 03 F7           ANDB F7,#03
+  2308F F08F  99 02 F7           CMPB F7,#02
+  23092 F092  D7 26              JNE 230BA
+  23094 F094  B3 01 DE D0 F7     LDB F7,D0DE[00]
+  23099 F099  C7 01 E7 E8 F7     STB F7,E8E7[00]
+  2309E F09E  B0 2C F7           LDB F7,2C
+  230A1 F0A1  79 A2 F7           SUBB F7,#A2
+  230A4 F0A4  71 FC F7           ANDB F7,#FC
+  230A7 F0A7  90 3E F7           ORB F7,3E
+  230AA F0AA  C7 01 EE E8 F7     STB F7,E8EE[00]
+  230AF F0AF  B1 E6 F7           LDB F7,#E6
+  230B2 F0B2  C7 01 E1 E8 F7     STB F7,E8E1[00]
+  230B7 F0B7  E7 08 00           LJMP 230C2
+  230BA F0BA  B1 F7 F7           LDB F7,#F7
+  230BD F0BD  C7 01 E1 E8 F7     STB F7,E8E1[00]
+  230C2 F0C2  CC F6              POP F6
+  230C4 F0C4  E7 8C FA           LJMP 22B53
+  ```
+- **Checked at the desk** (`m59tel.checks_tel7()`, on the interpreter
+  that runs `…-tel6`'s checks; `test_m59tel.py`, `test_cylfuel.py`):
+  the image is `…-tel6`'s byte for byte but the jump's two bytes and
+  the 199; object 14 found not valid is set up and held, a pass that
+  sends nothing keeps the probe and lets go; **every other write of a
+  pass is `…-tel6`'s own, in its order** (the lock, the seal, the mark,
+  the status on burst 8 of 16); twenty passes ask for a frame on bursts
+  2, 6, 10 and 14 with b0–b7 as above and the two shared samples; a
+  burst counter standing still asks for none; the object cleared is set
+  up again with its six as they stood; on the original: the 199 bytes'
+  place erased, the table's thirty entries with `C816` at 1, 11 and 21
+  alone, the scan's own bytes at the table's end, object 14 named by
+  bank 9 alone.
+- **The build**: recipe **`cyl2860-adv8-swing6-throttle-gate-wot4-air-tel7`**,
+  **release 3** (`cylfuel.py recipe … --save 3 --probe`; `"probe":
+  true` in `cyl_recipes.json`, `TELEMETRY7_CODE` in `m59img.py`), on
+  `fuel34b-…-wot4-air-tel4` — `wot4`'s spark with the intake-air map's
+  row at 5,000 rpm (*The spark by the intake air*) — with cyl2860's
+  four maps: **SHA-256 `d4e431f1…85d9`**
+  (`d4e431f1562ec5cd3116720b605d5ca9d707d2b8f7ae3ea267dbeca4f1a585d9`),
+  built from the owner's original in the session's scratchpad,
+  `m59img.py verify` OK. **Against release 2** (`bc6e786f…09e2`) it
+  differs in 272 bytes: the jump's 2, the release (1), the intake-air
+  map's 6 cells, the ring's 199 and 64 of the balance block. Its
+  compatibility is release 2's `75 D5` (the maps are the same): a
+  record saved under release 2 reads whole under this one. **The
+  rollback is release 2**, written as every image is.
+- **Not checked, and not known**: **nothing of it has run in the car.**
+  That the scan runs every millisecond and the pass every ten of them,
+  so that each pass holds a new conversion and never the same one
+  twice, is *reasoned* from the code and is what b7 and the shared
+  bytes are in the frame to say — a place that wanders says the two
+  are not locked, and then some passes repeat a conversion and some
+  skip one. Whether the adapter takes 25 more frames a second of the
+  ECU's on top of the 200 it takes (`framecheck.py`, the catch in
+  `ecuframe.py`'s report). That object 14 is free on the car as it is
+  in the image. **What the ripple is worth at 100 a second** — the
+  probe's own time, the gas's way to it — is `probecyl.py`'s to read
+  on the first capture; its calibration rests on page 2's samples, and
+  how the ring enters it is decided there.
 
 ## The procedure
 

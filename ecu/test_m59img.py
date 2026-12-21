@@ -103,13 +103,25 @@ def synthetic():
     # the frames of the ECU's own figures: the two calls and the jump
     # they turn, and erased flash where their code goes
     for code in (m59img.TELEMETRY3_CODE, m59img.TELEMETRY4_CODE,
-                 m59img.TELEMETRY5_CODE, m59img.TELEMETRY6_CODE):
+                 m59img.TELEMETRY5_CODE, m59img.TELEMETRY6_CODE,
+                 m59img.TELEMETRY7_CODE):
         for a, (old, _) in code.items():
             img[a] = old
     lo, hi = m59img.FUELSEL_ROWS            # `...-tel5`'s table of rows
     img[lo:hi] = b"\xff" * (hi - lo)
     a = m59img.TEL6_DATA_AT                 # `...-tel6`'s release
     img[a:a + 3] = b"\xff" * 3
+    # the spark's intake-air map: its two axes at their real address, the
+    # neutral 30 in the rows that hold it, a made-up fall with the air
+    # in the others
+    head = (axis_points(164, [r // m59img.RPM_PER_UNIT for r in m59img.AIR_SPARK_RPM])
+            + axis_points(154, [round((c + 48) / 0.75) for c in m59img.AIR_SPARK_POINTS]))
+    assert m59img.AIR_SPARK_MAP + len(head) == m59img.AIR_SPARK_DATA
+    img[m59img.AIR_SPARK_MAP:m59img.AIR_SPARK_DATA] = head
+    for i in range(8):
+        for j in range(8):
+            img[m59img.AIR_SPARK_DATA + 8 * i + j] = (
+                30 if i in (0, 1, 7) else 30 - max(0, j - 2) * (7 - i) // 2)
     ident = (b"06A906018EJ 2.0l R4/2V  MOTR HS V040261206327"
              b"1037352075/M5.92/")
     img[m59img.IDENT[0]:m59img.IDENT[0] + len(ident)] = ident

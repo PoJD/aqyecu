@@ -118,6 +118,16 @@ class NoVcdsLog(unittest.TestCase):
         self.assertEqual(calls, [])
         self.assertIn("probe: no 0x6B0", out.getvalue())
 
+    def test_the_probes_own_frame_is_reported_where_it_is(self):
+        """`...-tel7`: 0x6B3 gets `ecuframe.py --probe`; a capture
+        without it does not."""
+        _, calls = self.steps("frame")
+        self.assertFalse(any("--probe" in c for c in calls))
+        with mock.patch.object(ac, "has_frame", lambda path, frame=ac.ECU_FRAME: True):
+            _, calls = self.steps("frame")
+        self.assertEqual(calls[-1][1:], ["--probe", ac.fixture("95")])
+        self.assertEqual(ac.ECU_FRAME4, "t6B3")
+
     def test_add_wants_a_date(self):
         text, calls = self.steps("change")
         self.assertIn("add left out", text)

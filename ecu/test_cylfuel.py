@@ -632,6 +632,64 @@ class ASave(OnTheImage):
         with self.assertRaisesRegex(ValueError, "one byte"):
             self.make6(name="uneven-tel6", maps=uneven, save=12)
 
+    def test_a_probe_makes_it_a_tel7_image(self):
+        # `...-tel7`: `...-tel6`'s image and the front probe's frame
+        # (README, *The front probe at every conversion*)
+        _, six = self.keep()
+        entry, img = cylfuel.make(self.orig, "sel-tel7", "sel-tel6", self.maps4,
+                                  "a test", save=10, probe=True)
+        self.assertEqual((entry["save"], entry["probe"]), (10, True))
+        self.assertIn('"probe": true', cylfuel.dumps({"sel-tel7": entry}))
+        self.assertNotIn("probe", cylfuel.dumps({"sel-tel6": self.make6("b-tel6", save=12)[0]}))
+        (hook, (_, new)), = m59img.TEL7_HOOK.items()
+        at, ring = m59img.TEL7_RING_AT, m59img.TEL7_RING
+        self.assertEqual(img[hook:hook + 3], new)
+        self.assertEqual(img[at:at + len(ring)], ring)
+        differ = {i for i in range(len(img)) if img[i] != six[i]}
+        lo, hi = m59img.BALANCE               # the sum, balanced anew
+        self.assertEqual({i for i in differ if not lo <= i < hi},
+                         {hook + 1, hook + 2, m59img.TEL6_DATA_AT + 2}
+                         | {at + i for i, b in enumerate(ring) if b != 0xFF})
+        self.assertTrue(cylfuel.saves(img))
+        self.assertEqual(cylfuel.maps_of(img), self.maps4)
+        m59img.RECIPES["sel-tel7"] = m59img.cylfuel_recipe(entry, m59img.RECIPES)
+        self.assertTrue(m59img.RECIPES["sel-tel7"]["probe"])
+        self.assertFalse(m59img.RECIPES["sel-tel6"]["probe"])
+        self.assertEqual(m59img.shaped(self.orig, "sel-tel7")[0], img)
+        # straight from -tel4 too, and other maps on a -tel7 recipe
+        _, img4 = cylfuel.make(self.orig, "direct-tel7", "sel-tel4", self.maps4,
+                               "a test", save=11, probe=True)
+        self.assertEqual(img4[at:at + len(ring)], ring)
+        _, img7 = cylfuel.make(self.orig, "next-tel7", "sel-tel7",
+                               self.maps({**self.OWN, 4: 132}), "a test",
+                               save=11, probe=True)
+        self.assertEqual(img7[at:at + len(ring)], ring)
+
+    def test_what_a_probe_refuses(self):
+        with self.assertRaisesRegex(ValueError, "beside --save"):
+            cylfuel.make(self.orig, "sel-tel7", "sel-tel4", self.maps4, "a test",
+                         probe=True)
+        with self.assertRaisesRegex(ValueError, "ends in -tel7"):
+            self.make6(probe=True)
+        with self.assertRaisesRegex(ValueError, "ends in -tel6"):
+            self.make6(name="sel-tel7")
+        entry, _ = self.make6(name="sel-tel7", probe=True)
+        m59img.RECIPES["sel-tel7"] = m59img.cylfuel_recipe(entry, m59img.RECIPES)
+        with self.assertRaisesRegex(ValueError, "so must"):
+            self.make6(name="back-tel6", base="sel-tel7", save=10,
+                       maps=self.maps({**self.OWN, 4: 132}))
+        with self.assertRaisesRegex(ValueError, "own maps"):
+            self.make6(name="again-tel7", base="sel-tel7", save=10, probe=True)
+        # the recipes' reader holds the same
+        with self.assertRaisesRegex(ValueError, "beside `save`"):
+            m59img.cylfuel_recipe({k: v for k, v in entry.items() if k != "save"},
+                                  m59img.RECIPES)
+        with self.assertRaisesRegex(ValueError, "`probe` stays"):
+            m59img.cylfuel_recipe({**{k: v for k, v in entry.items() if k != "probe"},
+                                   "from": "sel-tel7", "save": 10}, m59img.RECIPES)
+        with self.assertRaisesRegex(ValueError, "true or false"):
+            m59img.cylfuel_recipe({**entry, "save": 12, "probe": 1}, m59img.RECIPES)
+
     def test_at_the_desk_every_state_of_format_6(self):
         self.keep()
         out = io.StringIO()

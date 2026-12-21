@@ -26,6 +26,14 @@ kept here once:
   with it the same samples read one or two steps under the sum, as the
   drives before the frame did. Under 5,000 rpm the intake-air map can
   take up to two steps off in warm air;
+* **the spark by the intake air** -- `m59img.AIR_SPARK_MAP`, 0x0BAAA:
+  eight rows of engine speed (680 ... 5,000 rpm, the last for every speed
+  above) by eight columns of the intake air (0 ... 90 degC), added to the
+  main map's value less its neutral 30 and floored like it. The original
+  holds 30 through the row at 5,000 rpm: nothing is taken off there in
+  any air. Held to the car 21/12/2026: of 461 full-throttle samples at
+  3,000-4,000 rpm in air of 20-40 degC, 417 stand on the sum with this
+  map and 30 without it (0x6B1's spark, `94`, `97`-`101`);
 * **the load the pulls stand at** -- `FULL_LOAD`, `91`'s full-throttle
   frames by engine speed -- so the line a change moves is one command.
 
@@ -43,21 +51,28 @@ kept here once:
     python sparkmap.py line ORIG [--recipe NAME ...] [--at RPM:A6 ...]
         the spark along the full-throttle line, each recipe beside the
         original's; --at: other points than `FULL_LOAD`'s
+    python sparkmap.py air FILE [--recipe NAME]
+        the intake-air map, and what it takes off the spark in steps at
+        each of its points
     python sparkmap.py recipe NAME ORIG --from BASE
             [--set RPM:LOAD=VALUE ...] [--step RPM:LOAD=+-N ...]
+            [--air RPM:C=VALUE ...]
             [--why TEXT] [--beyond] [--write]
         a new recipe: BASE with those cells. RPM and LOAD are the map's
         own rows and columns, one, several (`130,140`) or a run
         (`120-150`); VALUE is a byte or `orig`, the original's cell;
-        --step counts from BASE's cell. Prints the cells, what looks odd
+        --step counts from BASE's cell. --air: cells of the intake-air
+        map, its row and its column in whole degC (`5000:20=26`). Prints the cells, what looks odd
         about them, the full-throttle line before and after, and the
         built image's SHA-256 once `m59img.verify()` has passed it.
         **Stored only with --write** (which needs --why), in
         spark_recipes.json -- from then on `m59img.py shaped ORIG OUT
         --recipe NAME` and `flash_m59.py write ... --recipe NAME` know it.
 
-**What a recipe may do.** Only cells of this map, on its own rows and
-columns. A cell more than `MOST_OVER` steps over the original's or
+**What a recipe may do.** Only cells of this map and of the intake-air
+map, on their own rows and columns; **a cell of the intake-air map never
+over the original's** (that would add spark in warm air) nor more than
+`MOST_UNDER` under it without --beyond. A cell more than `MOST_OVER` steps over the original's or
 `MOST_UNDER` under it is refused without --beyond: the most this project
 has written is four over (`gate`, 17/12/2026) and eleven under (the cap
 at the top), and a slip of the hand in a figure should not reach an
@@ -107,6 +122,8 @@ FULL_LOAD = ((3300, 132), (3500, 139), (4000, 142), (4300, 148), (4600, 145),
 #: A cell further from the original's than this, in steps, needs --beyond.
 MOST_OVER = 4
 MOST_UNDER = 12
+AIR_RPM = m59img.AIR_SPARK_RPM
+AIR_C = m59img.AIR_SPARK_C
 NAME = re.compile(r"[a-z0-9]+(-[a-z0-9]+)*\Z")
 
 
@@ -133,6 +150,33 @@ def curve(img):
         raise ValueError(f"no curve at 0x{CURVE:05X}")
     return ([p * m59img.RPM_PER_UNIT for p in ax[2]],
             list(img[ax[3]:ax[3] + ax[1]]))
+
+
+def air_grid(img):
+    """The intake-air map's eight rows of eight cells; refuses an image
+    whose table at `m59img.AIR_SPARK_MAP` has other axes."""
+    try:
+        r, c, start, rows = m59img.table(img, m59img.AIR_SPARK_MAP)
+    except ValueError as e:
+        raise ValueError(f"no intake-air map at 0x{m59img.AIR_SPARK_MAP:05X}: "
+                         f"{e}") from None
+    if (tuple(p * m59img.RPM_PER_UNIT for p in r[2]) != AIR_RPM
+            or tuple(0.75 * v - 48 for v in c[2]) != m59img.AIR_SPARK_POINTS
+            or start != m59img.AIR_SPARK_DATA):
+        raise ValueError(f"the table at 0x{m59img.AIR_SPARK_MAP:05X} is not "
+                         "the intake-air map this tool knows (other axes)")
+    return rows
+
+
+def air_steps(rows, rpm, c):
+    """What the intake-air map adds to the spark at this engine speed and
+    intake air, in steps (0 or under it in the original): interpolated
+    both ways, held past its ends, floored, less the neutral 30."""
+    i, fr = _between(AIR_RPM, rpm)
+    j, fc = _between(m59img.AIR_SPARK_POINTS, c)
+    v = (rows[i][j] * (1 - fr) * (1 - fc) + rows[i + 1][j] * fr * (1 - fc)
+         + rows[i][j + 1] * (1 - fr) * fc + rows[i + 1][j + 1] * fr * fc)
+    return math.floor(v + 1e-9) - m59img.AIR_SPARK_NEUTRAL
 
 
 def _between(points, x):
@@ -178,6 +222,17 @@ def cells_of(recipe):
     for a, (old, new) in m59img.RECIPES[recipe].get("cells", {}).items():
         if lo <= a < lo + 256 and new != old:
             out[(RPM[(a - lo) // 16], LOAD[(a - lo) % 16])] = (old, new)
+    return out
+
+
+def air_cells_of(recipe):
+    """{(rpm, degC): (the original's cell, the recipe's)} for the cells
+    of a recipe that lie in the intake-air map."""
+    out = {}
+    lo = m59img.AIR_SPARK_DATA
+    for a, (old, new) in m59img.RECIPES[recipe].get("cells", {}).items():
+        if lo <= a < lo + 64 and new != old:
+            out[(AIR_RPM[(a - lo) // 8], AIR_C[(a - lo) % 8])] = (old, new)
     return out
 
 
@@ -231,6 +286,28 @@ def edits(sets, steps, base_rows, orig_rows):
     return out
 
 
+def air_edits(specs, orig_rows):
+    """{(rpm, degC): new value} from --air specs."""
+    out = {}
+    for spec in specs:
+        m = re.fullmatch(r"([\d,-]+):([\d,-]+)=(.+)", spec)
+        if not m:
+            raise ValueError(f"{spec!r}: write RPM:C=VALUE")
+        value = m.group(3)
+        for rpm in _points(m.group(1), AIR_RPM, "row"):
+            for c in _points(m.group(2), AIR_C, "column"):
+                if value == "orig":
+                    new = orig_rows[AIR_RPM.index(rpm)][AIR_C.index(c)]
+                elif value.isdigit() and int(value) <= 255:
+                    new = int(value)
+                else:
+                    raise ValueError(f"{spec!r}: a value is a byte or `orig`")
+                if (rpm, c) in out and out[(rpm, c)] != new:
+                    raise ValueError(f"{rpm} rpm, {c} degC is given twice")
+                out[(rpm, c)] = new
+    return out
+
+
 def odd(new_rows, changed):
     """What looks odd about the changed cells, as sentences: a row that
     rises with load at one of them, a cell under the row before it at the
@@ -254,11 +331,13 @@ def odd(new_rows, changed):
     return out
 
 
-def make(orig, name, base, changed, why="", beyond=False):
+def make(orig, name, base, changed, why="", beyond=False, air=None):
     """(entry for spark_recipes.json, the built image, its rows) for BASE
-    with the cells `changed` = {(rpm, load): value}; refuses a name taken,
-    a change that changes nothing, a cell out of bounds and an image
+    with the cells `changed` = {(rpm, load): value} and the intake-air
+    map's `air` = {(rpm, degC): value}; refuses a name taken, a change
+    that changes nothing, a cell out of bounds and an image
     `m59img.verify()` does not pass."""
+    air = air or {}
     if not NAME.match(name):
         raise ValueError(f"{name!r}: a name is lower-case words and figures "
                          "joined by hyphens")
@@ -266,11 +345,15 @@ def make(orig, name, base, changed, why="", beyond=False):
         raise ValueError(f"{name!r} is a recipe already")
     if base not in m59img.RECIPES:
         raise ValueError(f"no recipe {base!r}")
-    if not changed:
-        raise ValueError("no cell given: --set or --step")
-    orig_rows, base_rows = grid(orig), grid(image(orig, base))
-    if all(base_rows[RPM.index(rpm)][LOAD.index(load)] == new
-           for (rpm, load), new in changed.items()):
+    if not changed and not air:
+        raise ValueError("no cell given: --set, --step or --air")
+    base_img = image(orig, base)
+    orig_rows, base_rows = grid(orig), grid(base_img)
+    orig_air, base_air = air_grid(orig), air_grid(base_img)
+    if (all(base_rows[RPM.index(rpm)][LOAD.index(load)] == new
+            for (rpm, load), new in changed.items())
+            and all(base_air[AIR_RPM.index(rpm)][AIR_C.index(c)] == new
+                    for (rpm, c), new in air.items())):
         raise ValueError(f"every cell given is {base}'s already")
     spark = {}
     for (rpm, load), new in sorted(changed.items()):
@@ -281,7 +364,24 @@ def make(orig, name, base, changed, why="", beyond=False):
                 f"the original's {old} -- more than {MOST_OVER} over or "
                 f"{MOST_UNDER} under needs --beyond")
         spark.setdefault(str(rpm), {})[str(load)] = [old, new]
-    entry = {"from": base, "spark": spark}
+    cells = {}
+    for (rpm, c), new in sorted(air.items()):
+        old = orig_air[AIR_RPM.index(rpm)][AIR_C.index(c)]
+        if new > old:
+            raise ValueError(
+                f"{rpm} rpm, {c} degC of the intake air: {new} is over the "
+                f"original's {old} -- the map only takes spark off")
+        if not beyond and old - new > MOST_UNDER:
+            raise ValueError(
+                f"{rpm} rpm, {c} degC of the intake air: {new} is {new - old:+d} "
+                f"steps from the original's {old} -- more than {MOST_UNDER} "
+                "under needs --beyond")
+        cells.setdefault(str(rpm), {})[str(c)] = [old, new]
+    entry = {"from": base}
+    if spark:
+        entry["spark"] = spark
+    if cells:
+        entry["air"] = cells
     if why:
         entry["why"] = why
     m59img.RECIPES[name] = m59img.spark_recipe(entry, m59img.RECIPES)
@@ -302,9 +402,11 @@ def dumps(data):
         lines = [f'    "from": {json.dumps(entry["from"])}']
         if entry.get("why"):
             lines.append(f'    "why": {json.dumps(entry["why"])}')
-        rows = [f"      {json.dumps(rpm)}: {json.dumps(row)}"
-                for rpm, row in entry["spark"].items()]
-        lines.append('    "spark": {\n' + ",\n".join(rows) + "\n    }")
+        for key in ("spark", "air"):
+            if key in entry:
+                rows = [f"      {json.dumps(rpm)}: {json.dumps(row)}"
+                        for rpm, row in entry[key].items()]
+                lines.append(f'    "{key}": {{\n' + ",\n".join(rows) + "\n    }")
         out.append(f"  {json.dumps(name)}: {{\n" + ",\n".join(lines) + "\n  }")
     text = "{\n" + ",\n".join(out) + "\n}\n"
     return text if json.loads(text) == data else json.dumps(data, indent=2) + "\n"
@@ -349,6 +451,45 @@ def report_cells(cells, first="the original", second="this one",
         print(f"  none: {first} and {second} hold the same spark map", file=out)
 
 
+def report_air(rows, marked=(), out=sys.stdout):
+    """The intake-air map: its cells, a cell in `marked` starred, and
+    beside each row what it takes off the spark at its own points."""
+    print("    rpm " + "".join(f"{x:>7.2f}" for x in m59img.AIR_SPARK_POINTS)
+          + "  degC of the intake air", file=out)
+    for i, row in enumerate(rows):
+        cells = "".join(f"{str(v) + ('*' if (AIR_RPM[i], AIR_C[j]) in marked else ''):>7s}"
+                        for j, v in enumerate(row))
+        print(f"{AIR_RPM[i]:7d} {cells}", file=out)
+    print(f"  {m59img.AIR_SPARK_NEUTRAL} adds nothing; a step is {STEP_DEG} "
+          "degCA; the last row stands for every speed above it, and between "
+          "two points the line is floored to a whole step", file=out)
+
+
+def report_air_cells(cells, first="the original", second="this one",
+                     out=sys.stdout):
+    for (rpm, c), (old, new) in sorted(cells.items()):
+        print(f"  {rpm:5d} rpm, intake air {c:2d} degC: {old:3d} -> {new:3d}  "
+              f"({new - old:+d} steps, {STEP_DEG * (new - old):+.2f} deg)", file=out)
+    if not cells:
+        print(f"  none: {first} and {second} hold the same intake-air map",
+              file=out)
+
+
+def report_air_line(named_rows, rpms=(4000, 4500, 5000),
+                    temps=(5, 12, 16, 20, 25, 30, 35, 40, 45, 50, 60), out=sys.stdout):
+    """What each map takes off the spark, in steps, by the intake air."""
+    print("  the spark by the intake air, steps (0.75 degCA) off the main "
+          "map's sum; 5,000 rpm stands for every speed above:", file=out)
+    letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"[:len(named_rows)]
+    for letter, (name, _) in zip(letters, named_rows):
+        print(f"    {letter} = {name}", file=out)
+    print("      rpm      " + "".join(f"{t:>5d}" for t in temps) + "  degC", file=out)
+    for rpm in rpms:
+        for letter, (_, rows) in zip(letters, named_rows):
+            print(f"    {rpm:5d}  {letter}    "
+                  + "".join(f"{air_steps(rows, rpm, t):5d}" for t in temps), file=out)
+
+
 def report_line(named_rows, cv, points=FULL_LOAD, out=sys.stdout):
     """The spark along the full-throttle line, one column a map."""
     print("  full throttle by the code's sum, degBTDC (no knock retard; "
@@ -386,12 +527,19 @@ def main(argv=None):
     s.add_argument("orig")
     s.add_argument("--recipe", nargs="+", default=[], metavar="NAME")
     s.add_argument("--at", nargs="+", default=[], metavar="RPM:A6")
+    s = sub.add_parser("air", help="the intake-air map: what it takes off "
+                                   "the spark")
+    s.add_argument("orig", metavar="FILE")
+    s.add_argument("--recipe")
     s = sub.add_parser("recipe", help="a new recipe: BASE with other cells")
     s.add_argument("name")
     s.add_argument("orig")
     s.add_argument("--from", dest="base", required=True, metavar="BASE")
     s.add_argument("--set", nargs="+", default=[], metavar="RPM:LOAD=VALUE")
     s.add_argument("--step", nargs="+", default=[], metavar="RPM:LOAD=+-N")
+    s.add_argument("--air", nargs="+", default=[], metavar="RPM:C=VALUE",
+                   help="cells of the intake-air map: its row and its "
+                        "column in whole degC")
     s.add_argument("--why", default="", help="a line kept with the recipe")
     s.add_argument("--beyond", action="store_true",
                    help=f"allow a cell more than {MOST_OVER} steps over the "
@@ -430,6 +578,7 @@ def run(a, out=None):
     orig = m59img.load(a.orig)
     cv = curve(orig)
     for name in ([a.recipe, a.against] if a.cmd == "show" else
+                 [a.recipe] if a.cmd == "air" else
                  a.recipe if a.cmd == "line" else
                  [] if a.cmd == "diff" else [a.base]):
         if name and name not in known:
@@ -466,6 +615,20 @@ def run(a, out=None):
             print(f"the cells apart from {a.against} (its value first):", file=out)
             report_cells(apart, a.against, a.recipe or "the original", out)
         return 0
+    if a.cmd == "air":
+        rows = air_grid(image(orig, a.recipe))
+        cells = air_cells_of(a.recipe) if a.recipe else {}
+        print(f"the spark's intake-air map, 0x{m59img.AIR_SPARK_MAP:05X}: "
+              f"engine speed by the intake air -- {a.recipe or whose(a.orig, orig)}",
+              file=out)
+        report_air(rows, cells, out)
+        named = [(whose(a.orig, orig), air_grid(orig))]
+        if a.recipe:
+            print("the cells apart from the original (starred):", file=out)
+            report_air_cells(cells, second=a.recipe, out=out)
+            named.append((a.recipe, rows))
+        report_air_line(named, out=out)
+        return 0
     if a.cmd == "line":
         points = FULL_LOAD
         if a.at:
@@ -484,7 +647,9 @@ def run(a, out=None):
                          "for, kept with it")
     base_rows, orig_rows = grid(image(orig, a.base)), grid(orig)
     changed = edits(a.set, a.step, base_rows, orig_rows)
-    entry, img, rows = make(orig, a.name, a.base, changed, a.why, a.beyond)
+    base_air = air_grid(image(orig, a.base))
+    air = air_edits(a.air, air_grid(orig))
+    entry, img, rows = make(orig, a.name, a.base, changed, a.why, a.beyond, air)
     apart = {k: (base_rows[RPM.index(k[0])][LOAD.index(k[1])], v)
              for k, v in changed.items()
              if base_rows[RPM.index(k[0])][LOAD.index(k[1])] != v}
@@ -494,6 +659,14 @@ def run(a, out=None):
     for line in odd(rows, apart):
         print(f"  note: {line}", file=out)
     report_line([(a.base, base_rows), (a.name, rows)], cv, out=out)
+    if air:
+        air_apart = {k: (base_air[AIR_RPM.index(k[0])][AIR_C.index(k[1])], v)
+                     for k, v in air.items()
+                     if base_air[AIR_RPM.index(k[0])][AIR_C.index(k[1])] != v}
+        print(f"  and {len(air_apart)} cells of the intake-air map (its value "
+              "first)", file=out)
+        report_air_cells(air_apart, a.base, a.name, out)
+        report_air_line([(a.base, base_air), (a.name, air_grid(img))], out=out)
     print(f"  sha256 {hashlib.sha256(img).hexdigest()}  (verify: OK)", file=out)
     if a.write:
         store(a.name, entry)

@@ -6,7 +6,7 @@ Written 18/12/2026 with the recipe that makes the engine ECU send it
 *The ECU's own figures on the bus*). The frame's bytes are described once, in
 `ecu/m59tel.py`'s `LAYOUT`, and this tool reads them through it: nothing
 about the frame is written down a second time here. **The second frame,
-0x6B1** (a recipe ending in `-tel3`, `-tel4`, `-tel5` or `-tel6`; `92` on; `LAYOUT2`),
+0x6B1** (a recipe ending in `-tel3`, `-tel4`, `-tel5`, `-tel6` or `-tel7`; `92` on; `LAYOUT2`),
 is read the same way -- *The second frame*, below.
 
 **What the frame is.** Eight bytes, one frame for each of the ECU's own
@@ -123,6 +123,26 @@ step comes back after 1.7-2.4 s (`91`; the code's 2.1-2.5, ecu/README.md,
 *Knock control*), a value put back on entering a region of the knock
 map -- 5,000 rpm is one's edge -- every 0.2-0.5 s. A retard that goes
 to nought at once is the load gone, and says nothing of what it was.
+**With 0x6B1 the intake air stands beside each knock** (21/12/2026, the
+owner's question: is the knock about 5,000 rpm still too much?), and the
+full-throttle seconds and knocks at `INTAKE_RPM` by the intake air's band
+(`INTAKE_BANDS`): on the six frame captures on `wot4` the rate there
+rose about threefold from one band to the next (`open.md` S4, *The knock
+by the intake air*).
+
+**The front probe at every conversion** (`--probe`, 21/12/2026; a recipe
+ending in `-tel7`, ecu/README.md, *The front probe at every conversion*):
+0x6B3, sent once in 40 ms with the engine running, holds the front
+probe's byte at the last six of the ECU's passes -- the probe is
+converted once in 10 ms, and page 2 above carries one conversion in
+four -- with the A/D scan's place and the cylinder counter
+(`m59tel.decode_probe`). `read_probe()` reads the frames,
+`probe_samples()` puts them in a row: a frame four bursts after the one
+before shares its first two samples with that one's last two and gives
+four new ones, so a frame lost costs two passes and not six. The report
+says how many frames follow, the samples a second, the scan's place and
+the probe's age at the frame's pass, and whether the frame's last sample
+is page 2's of the same burst.
 
 **The second frame, 0x6B1** (19/12/2026, the owner's question: can a
 recording do without VCDS altogether?). Sent straight after 0x6B0 with
@@ -226,7 +246,10 @@ the P-code, the record's states and what its filings stored alone).
     python tools/ecuframe.py --bus FILE...       against the mark's names and
                                                  knockbus.py's pulls
     python tools/ecuframe.py --knocks FILE...    every knock by cylinder, engine speed,
-                                                 load and gear; by the spark map's row
+                                                 load and gear; by the spark map's row;
+                                                 by the intake air
+    python tools/ecuframe.py --probe FILE...     0x6B3, the front probe at every
+                                                 conversion (`...-tel7`); exit 1 without it
     python tools/ecuframe.py --lambda [--pieces MIN] FILE...
                                                  the lambda loop at every standing
                                                  idle, update by update
@@ -266,7 +289,7 @@ import m59tel  # noqa: E402
 import vcdslabels  # noqa: E402
 
 CAN_ID = m59tel.CAN_ID
-#: The second frame (a recipe ending in -tel3, -tel4, -tel5 or -tel6): the same counter,
+#: The second frame (a recipe ending in -tel3, -tel4, -tel5, -tel6 or -tel7): the same counter,
 #: eight pages.
 CAN_ID2 = m59tel.CAN_ID2
 #: The registered captures whose 0x6B1 is `...-tel3`'s: its b6 is the
@@ -296,6 +319,11 @@ CLOCKED = ("2026-12-20", "tel4")
 #: before the start and with the engine running, locked once the crank
 #: has turned.
 CAN_ID3 = m59tel.CAN_ID3
+#: The front probe at every conversion (`...-tel7`, `m59tel.build_ring`):
+#: the engine running alone, a frame in 40 ms that holds the probe at the
+#: last six passes.
+CAN_ID4 = m59tel.CAN_ID4
+PASS_S = 0.010
 #: The registered captures' sizes and SHA-256 (`fixturesummary.py`).
 SUMMARY = os.path.join(HERE, "..", "test", "fixtures", "summary.json")
 #: 0x6B1 is asked for straight after 0x6B0: on the bus it stands within
@@ -541,6 +569,105 @@ def read(path, frames=None):
     return read_both(path, frames)[:2]
 
 
+ProbeRow = collections.namedtuple("ProbeRow", "t counter six place cyl")
+
+
+def read_probe(path, frames=None):
+    """Every 0x6B3 frame of a `_z1` capture (`...-tel7`): [ProbeRow] --
+    t in seconds from the capture's first frame, the burst counter, the
+    front probe's byte at the six passes up to the frame's (the oldest
+    first), the A/D scan's place and the cylinder counter."""
+    if frames is None:
+        frames = canlog.parse_file(path)
+    if not frames or frames[0].ts_ms is None:
+        return []
+    t0 = frames[0].ts_ms
+    return [ProbeRow((f.ts_ms - t0) / 1000.0, *m59tel.decode_probe(f.data))
+            for f in frames if f.can_id == CAN_ID4 and len(f.data) == 8]
+
+
+def probe_samples(probe):
+    """([(t, the probe's byte)] -- one for each pass, 100 a second --, the
+    figures) of `read_probe()`'s rows. A frame follows the one before it
+    when its burst counter is four on and its first two bytes are that
+    one's last two: its last four are new, each `PASS_S` before the next,
+    the last converted `m59tel.probe_age()` of the frame's place before
+    the frame's own time (the five before it are given that age too: the
+    frame says the scan's place at its own pass alone). Any other frame
+    starts afresh with all six (`breaks`); `torn` counts the frames four
+    on whose two shared bytes differ -- a pass that came twice or not at
+    all, or a frame filled while the one before waited."""
+    out, fig = [], {"frames": len(probe), "follow": 0, "breaks": 0, "torn": 0}
+    last = None
+    for r in probe:
+        new = m59tel.PROBE_N
+        if last is not None and (r.counter - last.counter) % 256 == 4 \
+                and r.t - last.t < 6 * PASS_S:
+            if r.six[:2] == last.six[4:]:
+                new = 4
+                fig["follow"] += 1
+            else:
+                fig["torn"] += 1
+        elif last is not None:
+            fig["breaks"] += 1
+        for k in range(new):
+            j = m59tel.PROBE_N - new + k
+            out.append((r.t - m59tel.probe_age(r.place) / 1000.0
+                        - (m59tel.PROBE_N - 1 - j) * PASS_S, r.six[j]))
+        last = r
+    return out, fig
+
+
+def report_probe(path, out=sys.stdout):
+    """Prints what a capture holds of the front probe's frame; False
+    without it."""
+    frames = canlog.parse_file(path)
+    probe = read_probe(path, frames)
+    name = os.path.basename(path)
+    if not probe:
+        print(f"{name}: no 0x{CAN_ID4:03X} (the front probe at every conversion: "
+              "an image whose recipe ends in -tel7, the engine running)", file=out)
+        return False
+    samples, fig = probe_samples(probe)
+    span = probe[-1].t - probe[0].t
+    places = collections.Counter(r.place for r in probe)
+    ages = collections.Counter(m59tel.probe_age(r.place) for r in probe)
+    volts = [m59tel.scaled("front", v) for _, v in samples]
+    print(f"{name}: the front probe at every conversion, 0x{CAN_ID4:03X} -- "
+          f"{fig['frames']} frames over {span:.0f} s", file=out)
+    n = fig["frames"]
+    print(f"  a frame follows the one before (four bursts on, two samples "
+          f"shared): {fig['follow']} of {n - 1} ({100 * fig['follow'] / max(n - 1, 1):.1f} %); "
+          f"started afresh {fig['breaks']}, shared bytes apart {fig['torn']}", file=out)
+    took = samples[-1][0] - samples[0][0]
+    print(f"  samples: {len(samples)}, {(len(samples) - 1) / took if took else 0:.0f} a second; "
+          f"mean {statistics.fmean(volts):.3f} V, {min(volts):.3f} to {max(volts):.3f}",
+          file=out)
+    print("  the A/D scan's place at the frame's pass (the entry converted next, "
+          "of 30): " + ", ".join(f"{p} {100 * c / n:.0f} %"
+                                 for p, c in places.most_common(6)), file=out)
+    print("  the probe's age then, ms from its conversion: "
+          + ", ".join(f"{a} {100 * c / n:.0f} %" for a, c in sorted(ages.items()))
+          + ("  -- one age: the pass is locked to the scan"
+             if len(ages) == 1 else ""), file=out)
+    rows, _ = read(path, frames)
+    page2 = [(r.t, r.counter, r.fields["front"]) for r in rows if r.page == 2]
+    times = [x[0] for x in page2]
+    held = same = 0
+    for r in probe:
+        i = bisect.bisect_left(times, r.t - 2 * PASS_S)
+        for t, counter, front in page2[i:i + 4]:
+            if counter == r.counter & 15 and abs(t - r.t) < 2 * PASS_S:
+                held += 1
+                same += front == r.six[-1]
+                break
+    if held:
+        print(f"  against 0x6B0's page 2 of the same burst: the frame's last "
+              f"sample is its front probe in {same} of {held} "
+              f"({100 * same / held:.1f} %)", file=out)
+    return True
+
+
 # --- the frames as samples, for the tools written on VCDS's groups ----------
 
 #: `sampled()`: a field older than this at a sample is not held (a frame
@@ -778,8 +905,8 @@ def starts(bursts):
 
 
 def selection(path, frames=None):
-    """What the ECU's fuel factor used from the start on, on a `...-tel5`
-    or `...-tel6` capture: the statuses 0x6B2 sent **before the first
+    """What the ECU's fuel factor used from the start on, on a `...-tel5`, `...-tel6`
+    or `...-tel7` capture: the statuses 0x6B2 sent **before the first
     start** (`...-tel5` sends none once the crank turns) as `status_of`
     gives them, the last of them with t and `used` -- its four bytes in
     the firing order while the ECU's maps take them (`used_four`), None
@@ -1644,10 +1771,19 @@ def report_knocks(path, out=sys.stdout):
     load_t = [t for t, _ in load]
     placed, counts = knockbus.by_gear(drive, [k[0] for k in real])
     by_cyl = collections.Counter(c for _, c, _, _ in real)
+    intake = [(r.t, m59tel.scaled2("intake", r.fields["intake"]))
+              for r in read_both(path, frames)[2] if "intake" in r.fields]
+    intake_t = [t for t, _ in intake]
+
+    def air(t):
+        if not intake:
+            return None
+        return intake[min(bisect.bisect_left(intake_t, t), len(intake) - 1)][1]
     print(f"{name}: the knock control by the ECU's own frame -- {len(real)} "
           f"knocks ({', '.join(f'cylinder {c} {by_cyl[c]}' for c in CYLINDERS)}); "
           f"stored values put back: {len(found) - len(real)}", file=out)
-    print("          t   cyl  degCA    rpm   A6  gear  into the pull", file=out)
+    print("          t   cyl  degCA    rpm   A6  gear  into the pull"
+          + ("   intake air" if intake else ""), file=out)
     for t, c, rise, kind in found:
         rpm, gear, since = drive.at(t)
         i = min(bisect.bisect_left(load_t, t), len(load) - 1)
@@ -1656,6 +1792,7 @@ def report_knocks(path, out=sys.stdout):
         a6 = load[i][1] if load else 0
         into = f"{since:6.1f} s" if since is not None else "  part throttle"
         print(f"{t:10.1f} s   {c}   +{rise:4.2f}  {rpm:5.0f}  {a6:3d}    {gear}  {into}"
+              + (f"   {air(t):5.0f} C" if intake else "")
               + ("   put back" if kind != "knock" else ""), file=out)
     seconds = drive.seconds()
     print("  full throttle read: seconds, knocks on cylinders 1/2/3/4 "
@@ -1671,7 +1808,55 @@ def report_knocks(path, out=sys.stdout):
                          + "/".join(str(here[c]) for c in CYLINDERS) + rate)
         print(f"  {knockbus.band_name(knockbus.GEAR_BANDS, b):>20s}   "
               + "   ".join(cells), file=out)
+    if intake:
+        sec, kn = knocks_by_intake(drive, real, air)
+        print(f"  by the intake air (0x6B1), full throttle at "
+              f"{INTAKE_RPM[0]:,}-{INTAKE_RPM[1]:,} rpm: seconds, knocks "
+              "(a 10 s where 40 s or more)", file=out)
+        cells = []
+        for i, lo in enumerate(INTAKE_BANDS):
+            hi = INTAKE_BANDS[i + 1] if i + 1 < len(INTAKE_BANDS) else None
+            what = (f"under {hi:.0f} C" if i == 0 else f"{lo:.0f}-{hi:.0f} C"
+                    if hi is not None else f"{lo:.0f} C and over")
+            rate = f" ({kn[i] / sec[i] * 10:.2f})" if sec[i] >= 40.0 else ""
+            cells.append(f"{what}: {sec[i]:5.1f} s {kn[i]}{rate}")
+        print("    " + "   ".join(cells), file=out)
     return True
+
+
+#: `--knocks`' table by the intake air: the bands' lower edges, degC (the
+#: first holds everything under the second), and the engine speed it is
+#: read on -- the stretch the knock stands on (`open.md` S4, *The knock by
+#: the intake air*).
+INTAKE_BANDS = (-50.0, 12.0, 20.0, 30.0)
+INTAKE_RPM = (4800, 5900)
+
+
+def knocks_by_intake(drive, real, air, bands=INTAKE_BANDS, rpm=INTAKE_RPM):
+    """(seconds of full throttle, knocks) by the intake air's band, at
+    `rpm`: `knockbus.Drive.seconds()`'s rule -- from `HOLD_FRAMES` after
+    the plate opened -- with `air(t)` the intake air at a time; `real`
+    the knocks `knocks()` found."""
+    import knockbus
+
+    def band(t):
+        return bisect.bisect_right(bands, air(t)) - 1
+    sec, kn = [0.0] * len(bands), [0] * len(bands)
+    held = 0
+    for a, r in zip(drive.rows, drive.rows[1:]):
+        if r[2] < knockbus.PULL_THROTTLE:
+            held = 0
+            continue
+        held += 1
+        if held <= knockbus.HOLD_FRAMES or r[0] - a[0] > 0.1:
+            continue
+        if rpm[0] <= r[1] < rpm[1]:
+            sec[max(band(r[0]), 0)] += r[0] - a[0]
+    for t, _, _, _ in real:
+        speed, _, since = drive.at(t)
+        if since is not None and rpm[0] <= speed < rpm[1]:
+            kn[max(band(t), 0)] += 1
+    return sec, kn
 
 
 # --- the lambda loop, update by update ------------------------------------
@@ -2329,7 +2514,7 @@ def report_faults(name, second, out=sys.stdout, bursts=(), image=None):
     pages = sum(1 for r in second if r.page == 5)
     if not pages:
         print(f"{name}: no fault page -- no 0x{CAN_ID2:03X} in this capture "
-              "(m59img.py, a recipe ending in -tel3, -tel4, -tel5 or -tel6)", file=out)
+              "(m59img.py, a recipe ending in -tel3, -tel4, -tel5, -tel6 or -tel7)", file=out)
         return False
     log = fault_log(second)
     print(f"{name}: the fault memory by 0x{CAN_ID2:03X}'s fault page, "
@@ -2502,7 +2687,7 @@ def report(name, rows, bursts, out=sys.stdout, second=(), labels=None,
     if not rows:
         print(f"{name}: no 0x{CAN_ID:03X} frame -- the ECU's image is not "
               "one that sends it (m59img.py, the recipes ending in -tel, "
-              "-tel2, -tel3, -tel4, -tel5 and -tel6), "
+              "-tel2, -tel3, -tel4, -tel5, -tel6 and -tel7), "
               "or the capture was filtered without it", file=out)
         return
     c = caught(rows, bursts)
@@ -2713,8 +2898,14 @@ def main(argv=None):
                          "takes one step from the mark's names in every run")
     ap.add_argument("--knocks", action="store_true",
                     help="every knock by cylinder, engine speed, load and "
-                         "gear, and by the spark map's row; exit 1 without "
-                         "the frame")
+                         "gear, and by the spark map's row; with 0x6B1 the "
+                         "intake air at each, and the seconds and knocks by "
+                         "its band; exit 1 without the frame")
+    ap.add_argument("--probe", action="store_true",
+                    help="the front probe at every conversion, 0x6B3 (an "
+                         "image whose recipe ends in -tel7): the frames "
+                         "that follow each other, the samples, the A/D "
+                         "scan's place; exit 1 without the frame")
     a = ap.parse_args(argv)
     if a.second and not a.dump:
         ap.error("--second goes with --dump")
@@ -2740,6 +2931,11 @@ def main(argv=None):
         good = True
         for path in a.files:
             good &= report_knocks(path, out=sys.stdout)
+        return 0 if good else 1
+    if a.probe:
+        good = True
+        for path in a.files:
+            good &= report_probe(path, out=sys.stdout)
         return 0 if good else 1
     if a.lam:
         for path in a.files:

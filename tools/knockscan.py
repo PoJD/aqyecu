@@ -227,7 +227,7 @@ def read(path):
         caps = read_capture(path)
         if all(c[3] is None for c in caps):
             raise SystemExit(f"{path}: no 0x6B1 to tell full throttle by "
-                             "(an image whose recipe ends in -tel3, -tel4, -tel5 or -tel6)")
+                             "(an image whose recipe ends in -tel3, -tel4, -tel5, -tel6 or -tel7)")
         out = [(t, n, a is not None and a >= THROTTLE_DEG, sp, ia, r)
                for t, n, _, a, sp, ia, r in caps if a is not None]
         return (out, f"0x6B1's plate at {THROTTLE_DEG:.0f} deg or more",

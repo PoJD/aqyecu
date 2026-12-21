@@ -84,7 +84,7 @@ the drive); the table keeps whole stops. Warm, standing, closed loop only.
 The idle's bytes come from `--bytes`, else from the fuel factor's table
 (docs/engine-health/cylinder-fuel.csv, `ecu/cylfuel.py stops`) by the
 capture's number, else from the ECU's own status 0x6B2 where the run is
-settled (`status_bytes`; a `...-tel5` or `...-tel6` capture); with none
+settled (`status_bytes`; a `...-tel5`, `...-tel6` or `...-tel7` capture); with none
 the contrasts are printed as the probe has them, nothing is said of what
 the engine adds, and `--write` writes nothing for that capture (the
 audit's A015.4). `aftercapture.py` runs it after every capture with

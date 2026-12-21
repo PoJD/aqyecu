@@ -25,7 +25,7 @@ does not print itself. The steps, in CLAUDE.md's order:
                A session with no VCDS log needs no `LOGS` line.
     faults     the fault memory files of the session's logs, as saved;
                on a capture with the ECU's second frame 0x6B1 (a recipe
-               ending in -tel3, -tel4, -tel5 or -tel6) `ecuframe.py --faults` as well: the
+               ending in -tel3, -tel4, -tel5, -tel6 or -tel7) `ecuframe.py --faults` as well: the
                memory record by record through the capture, each with
                the ECU's own running time at its filings, and every
                reading VCDS saved beside the session's logs held to
@@ -45,7 +45,9 @@ does not print itself. The steps, in CLAUDE.md's order:
                second frame, 0x6B1, which carries 003, 004, 055 and
                more), `--bus` (the
                camshaft's mark held to the ECU's cylinder counter, the
-               pulls against the frame's retards)
+               pulls against the frame's retards); on a capture
+               with 0x6B3 (a recipe ending in -tel7) `--probe` too: the
+               front probe at every conversion, its frames and samples
     lambda     `ecuframe.py --lambda`: the lambda loop at every standing
                idle, update by update (0x6B0 only)
     probe      `probecyl.py --windows 5`: the mixture by cylinder from
@@ -101,9 +103,12 @@ VCDS = os.path.join(FIXTURES, "vcds")
 STEPS = ("register", "faults", "lamp", "frame", "lambda", "probe", "cylinders",
          "knock", "share", "change")
 ECU_FRAME = "t6B0"
-#: The second frame, of a recipe ending in -tel3, -tel4, -tel5 or -tel6 (`ecuframe.py`, *The
+#: The second frame, of a recipe ending in -tel3, -tel4, -tel5, -tel6 or -tel7 (`ecuframe.py`, *The
 #: second frame*): 003, 004, 055 ... and the fault memory.
 ECU_FRAME2 = "t6B1"
+#: The front probe at every conversion, of a recipe ending in -tel7
+#: (`ecuframe.py --probe`).
+ECU_FRAME4 = "t6B3"
 
 
 def fixture(arg):
@@ -257,6 +262,9 @@ def step_frame(path, a, out):
               "none (left out); its figures stand on their own", file=out)
     run("the camshaft's mark and knockbus's pulls against the frame",
         [tool("ecuframe.py"), "--bus", path], out)
+    if has_frame(path, ECU_FRAME4):
+        run("the front probe at every conversion, 0x6B3",
+            [tool("ecuframe.py"), "--probe", path], out)
 
 
 def step_lambda(path, a, out):

@@ -273,6 +273,106 @@ class Making(OnTheImage):
                          m59img.RECIPES[WOT4]["cells"])
 
 
+class TheIntakeAir(OnTheImage):
+    """The spark's intake-air map (README, *The spark by the intake air*):
+    read, moved by a recipe, never over the original's."""
+    ROW = {(5000, 20): 26, (5000, 40): 23, (5000, 50): 22}
+
+    def test_the_map_is_read_under_its_own_axes(self):
+        rows = sparkmap.air_grid(self.orig)
+        self.assertEqual((len(rows), len(rows[0])), (8, 8))
+        self.assertEqual(rows[7], [30] * 8)
+        self.assertEqual(rows[6], [30, 30, 30, 30, 29, 29, 28, 28])
+        other = bytearray(self.orig)
+        other[m59img.AIR_SPARK_MAP + 2] += 1
+        with self.assertRaisesRegex(ValueError, "intake-air map"):
+            sparkmap.air_grid(bytes(other))
+
+    def test_what_it_takes_off_is_weighed_and_floored(self):
+        rows = [list(r) for r in sparkmap.air_grid(self.orig)]
+        rows[7] = [30, 30, 26, 23, 22, 21, 20, 19]
+        at = lambda rpm, c: sparkmap.air_steps(rows, rpm, c)   # noqa: E731
+        self.assertEqual([at(5000, c) for c in (5, 9.75, 12, 16, 20.25, 25, 35, 39.75, 50.25)],
+                         [0, 0, -1, -3, -4, -5, -7, -7, -8])
+        self.assertEqual(at(6500, 25), at(5000, 25))         # held past the last row
+        self.assertEqual(at(5000, 120), -11)                 # and the last column
+        # between the rows at 4,000 and 5,000 rpm: both weighed, then floored
+        self.assertEqual(at(4500, 20.25), -2)
+        self.assertEqual(at(4000, 20.25), 0)
+        self.assertEqual(sparkmap.air_steps(sparkmap.air_grid(self.orig), 5600, 45), 0)
+
+    def test_a_recipe_moves_its_cells_and_nothing_else(self):
+        entry, img, rows = sparkmap.make(self.orig, "air", WOT4, {}, "warm air",
+                                         air=self.ROW)
+        self.assertEqual(entry, {"from": WOT4, "why": "warm air", "air": {
+            "5000": {"20": [30, 26], "40": [30, 23], "50": [30, 22]}}})
+        self.assertEqual(rows, sparkmap.grid(m59img.shaped(self.orig, WOT4)[0]))
+        self.assertEqual(sparkmap.air_grid(img)[7], [30, 30, 26, 23, 22, 30, 30, 30])
+        base = m59img.shaped(self.orig, WOT4)[0]
+        lo, hi = m59img.BALANCE
+        self.assertEqual({a for a in range(len(img)) if img[a] != base[a]
+                          and not lo <= a < hi},
+                         {m59img.air_cell(5000, c) for c in (20, 40, 50)})
+        sparkmap.store("air", entry, self.store)
+        self.assertEqual(m59img.shaped(self.orig, "air")[0], img)
+        self.assertEqual(sparkmap.air_cells_of("air"),
+                         {(5000, 20): (30, 26), (5000, 40): (30, 23), (5000, 50): (30, 22)})
+        self.assertEqual(sparkmap.cells_of("air"), sparkmap.cells_of(WOT4))
+        with open(self.store, encoding="utf-8") as fh:
+            text = fh.read()
+        self.assertIn('      "5000": {"20": [30, 26], "40": [30, 23], "50": [30, 22]}\n', text)
+        self.assertNotIn('"spark"', text)
+        # with cells of the main map beside them, and one on top of it
+        both, img2, _ = sparkmap.make(self.orig, "both", "air", {(5000, 130): 59},
+                                      air={(5000, 60): 21, (5000, 20): 30})
+        self.assertEqual(sorted(both), ["air", "from", "spark"])
+        self.assertEqual(sparkmap.air_grid(img2)[7], [30, 30, 30, 23, 22, 21, 30, 30])
+
+    def test_what_it_refuses(self):
+        for air, why, kw in (
+                ({(5000, 20): 31}, "only takes spark off", {}),
+                ({(5000, 20): 17}, "needs --beyond", {}),
+                ({(5000, 20): 30}, "already", {}),
+                ({}, "no cell given", {})):
+            with self.assertRaisesRegex(ValueError, why):
+                sparkmap.make(self.orig, "air", WOT4, {}, air=air, **kw)
+        sparkmap.make(self.orig, "air", WOT4, {}, air={(5000, 20): 17}, beyond=True)
+        rows = sparkmap.air_grid(self.orig)
+        self.assertEqual(sparkmap.air_edits(["5000:20-50=24", "4000:90=orig"], rows),
+                         {(5000, 20): 24, (5000, 40): 24, (5000, 50): 24,
+                          (4000, 90): rows[6][7]})
+        for spec, why in (("5000:25=24", "no column"), ("5100:20=24", "no row"),
+                          ("5000:20=-1", "a byte or"), ("5000=24", "RPM:C=VALUE")):
+            with self.assertRaisesRegex(ValueError, why):
+                sparkmap.air_edits([spec], rows)
+        with self.assertRaisesRegex(ValueError, "given twice"):
+            sparkmap.air_edits(["5000:20=24", "5000:20=25"], rows)
+        for entry, why in (
+                ({"from": WOT4, "air": {"5000": {"25": [30, 26]}}}, "no column at 25"),
+                ({"from": WOT4, "air": {"4500": {"20": [30, 26]}}}, "no row at 4500"),
+                ({"from": WOT4, "air": {"5000": {"20": [30, True]}}}, "not \\[the")):
+            with self.assertRaisesRegex(ValueError, why):
+                m59img.spark_recipe(entry, m59img.RECIPES)
+
+    def test_the_command_line(self):
+        code, out, _ = self.run_cli("air", self.path)
+        self.assertEqual(code, 0)
+        self.assertIn("0x0BAAA", out)
+        self.assertIn("   5000      30     30     30     30     30     30     30     30", out)
+        code, out, _ = self.run_cli(
+            "recipe", "air", self.path, "--from", WOT4, "--air", "5000:20=26",
+            "5000:40=23", "--why", "warm air", "--write")
+        self.assertEqual(code, 0, out)
+        self.assertIn("with 0 cells of the spark map moved", out)
+        self.assertIn("and 2 cells of the intake-air map", out)
+        self.assertIn("5000 rpm, intake air 20 degC:  30 ->  26  (-4 steps, -3.00 deg)", out)
+        self.assertIn("stored in spark_recipes.json", out)
+        code, out, _ = self.run_cli("air", self.path, "--recipe", "air")
+        self.assertEqual(code, 0)
+        self.assertIn("    26*    23*", out)
+        self.assertIn("     5000  B        0   -1   -3   -4", out)
+
+
 class TheFile(OnTheImage):
     """spark_recipes.json as m59img.py reads it."""
 
@@ -312,7 +412,7 @@ class TheFile(OnTheImage):
         for name, entry in data.items():
             self.assertRegex(name, sparkmap.NAME)
             self.assertIn(name, m59img.RECIPES)
-            self.assertTrue(entry["spark"])
+            self.assertTrue(entry.get("spark") or entry.get("air"))
             self.assertTrue(entry.get("why"), f"{name}: no `why`")
 
 

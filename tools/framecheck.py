@@ -36,6 +36,7 @@ BUS_IDS = frozenset({
     "520", "5A0", "5D0", "5D8",
     "200",                 # the tester: VCDS opening a session (canfuel's can-decoding.md)
     "6B0", "6B1", "6B2",   # the ECU's own frames, on the images that send them
+    "6B3",                 # the front probe at every conversion (`...-tel7`)
 })
 FRAME = re.compile(r"^t([0-9A-F]{3})([0-8])")
 STAMP_WRAP = 60000

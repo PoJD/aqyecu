@@ -98,10 +98,28 @@ behind the send routine's call, and from the running engine's pass
 through the dispatcher's jump into bank 8 (`HOOK_RUN`). `checks_tel6()`
 runs it all on the interpreter, `Ecu6` the desk's image.
 
+**The front probe at every conversion** (`...-tel7`, the switch `tel7()`
+on top of `tel6()`; the owner, 21/12/2026: "start on C15" -- README, *The
+front probe at every conversion*): the ECU's A/D scan (`0x01C77`, a run
+every millisecond, one entry of its table of thirty a run: `SCAN`,
+`SCAN_TABLE`) converts the front probe (`PROBE`) at three entries ten
+apart (`SCAN_PROBE`), so once in 10 ms -- and 0x6B0's page 2 carries one
+conversion in four. `build_ring()` is 199 bytes behind bank 8's part
+(`RING`), entered by the dispatcher's jump in `...-tel6`'s place
+(`run_hook()`) and ending in a jump to `...-tel6`'s own `run`: at every
+pass of the running engine it moves five probe bytes down in message
+object 14's data (`OBJ6`, the ring is the object's own bytes: no RAM
+taken) and puts the probe of that pass behind them; on the pass of
+every burst 2 of four it writes the burst counter and the scan's place
+with the cylinder counter beside them and asks for the frame, 0x6B3
+(`CAN_ID4`; `decode_probe`, `probe_age`). Two samples are shared by one
+frame and the next. `checks_tel7()` runs it on the interpreter.
+
 **It holds no ECU code.** The bytes are this project's own, and
 `m59img.py` carries the same bytes fixed (`TELEMETRY_PATCH` ...
 `TELEMETRY3_PASS_PATCH`, `TELEMETRY5_CLEAR_PATCH`, `FUELSEL_WRAP`,
-`TELEMETRY6_CLEAR_PATCH`, `FUELSEL6_WRAP`, `TEL6_TRAMP`, `TEL6_SEL`), so
+`TELEMETRY6_CLEAR_PATCH`, `FUELSEL6_WRAP`, `TEL6_TRAMP`, `TEL6_SEL`,
+`TEL7_RING`), so
 that what goes into an image never comes out of an assembler unseen;
 `test_m59tel.py` holds the two together, and both against the listing in
 the README.
@@ -313,6 +331,41 @@ def tel6():
             yield
         finally:
             _TEL6 = was
+
+
+# ---- `...-tel7`: the front probe at every conversion, a third frame
+CAN_ID4 = 0x6B3                   # nothing on the car's bus sends it; the lowest priority
+OBJ6 = 0xE8E0                     # message object 14: free in the engine's program (the
+#                                   ECU's set-up clears 9-15; bank 9's other program alone
+#                                   writes it, 0x2491B)
+CTL0_6, CTL1_6, ARB_6, CFG_6, DATA6 = OBJ6, OBJ6 + 1, OBJ6 + 2, OBJ6 + 6, OBJ6 + 7
+RING = 0x23000                    # bank 8: erased flash behind `SEL`'s code
+PROBE = 0xC816                    # the front probe as the ECU reads it (`LAYOUT`'s "front")
+SCAN = 0x2C                       # register, a word: the A/D scan's place in its table
+SCAN_TABLE = (0x05A2, 0x061A)     # the table: 30 entries of four bytes, one converted
+#                                   at each run of the routine at 0x01C77 (every ms)
+SCAN_PROBE = (1, 11, 21)          # the entries whose result is `PROBE`: one every 10 ms
+SCAN_EVERY = 10                   # entries (ms) from one conversion of the probe to the next
+PROBE_N = 6                       # the passes the frame holds, b1 the oldest, b6 this one
+PROBE_STEP = 2                    # the burst of every four whose pass sends the frame
+_TEL7 = False
+
+
+@contextlib.contextmanager
+def tel7():
+    """Inside it the code is `...-tel7`'s: `...-tel6`'s byte for byte,
+    and the dispatcher's jump into bank 8 (`HOOK_RUN`) goes to
+    `build_ring()` first, which keeps the front probe of every pass in
+    message object 14 and sends it as `CAN_ID4`, then goes on to
+    `build_sel()`'s `run`."""
+    global _TEL7
+    with tel6():
+        was = _TEL7
+        try:
+            _TEL7 = True
+            yield
+        finally:
+            _TEL7 = was
 
 
 Field = collections.namedtuple("Field", "name kind addr at what")
@@ -1639,11 +1692,113 @@ def _obj13(a):
 
 def run_hook(a=None):
     """file offset -> (the dispatcher's jump into bank 8, the jump to
-    `build_sel()`'s `run`)."""
+    `build_sel()`'s `run`; inside `with tel7():` to `build_ring()`,
+    which goes on to `run`)."""
     if a is None:
         a = build_sel()[0]
-    d = (a.labels["run"] - (m96dis.logical(HOOK_RUN) + 3)) & 0xFFFF
+    to = m96dis.logical(RING) if _TEL7 else a.labels["run"]
+    d = (to - (m96dis.logical(HOOK_RUN) + 3)) & 0xFFFF
     return {HOOK_RUN: (HOOK_RUN_OLD, bytes((0xE7, d & 0xFF, d >> 8)))}
+
+
+def build_ring(run=None):
+    """`...-tel7`'s part in bank 8: (the assembler, its bytes), for erased
+    flash at `RING`. Entered by the dispatcher's jump into bank 8, once a
+    pass of the running engine, ahead of `build_sel()`'s `run` (`run`:
+    its logical address; `...-tel6`'s own when None), which it jumps to.
+
+    **The front probe is converted once in 10 ms** by the ECU's A/D scan
+    (0x01C77: one entry of the table at `SCAN_TABLE` at each run, the
+    probe's cell `PROBE` at three of its thirty), and a pass comes every
+    10 ms: so each pass holds one conversion, and the six kept here are
+    the probe at 100 a second where `LAYOUT`'s page 2 carries one in
+    four. Message object 14's data bytes are the store and the frame at
+    once: b1-b6 move down a byte at every pass and b6 takes `PROBE`; on
+    the pass of the burst `PROBE_STEP` of every four — and only when the
+    burst counter has stepped since the frame before — b0 takes the
+    burst counter, b7 the scan's place (the entries gone since the
+    table's first, times four) with the cylinder counter in its two low
+    bits, and the frame is requested: one in 40 ms, two of its six
+    samples the frame before's last two, so that one lost frame costs
+    two samples and a reader sees a pass that came twice or not at all.
+    The object is held (CPUUpd) while its bytes move. It is set up when
+    found not valid, as the others are.
+
+    Uses F7 alone, saved with F6 on the stack and put back before `run`
+    (which keeps the pair itself: the dispatcher's F2-F7 leave as they
+    came)."""
+    if run is None:
+        run = build_sel()[0].labels["run"]
+    a = Asm(m96dis.logical(RING))
+    a.push(F6)                           # F6 and F7, as `run` keeps them
+    a.ldb_mem(F7, CTL0_6)                # object 14 valid? (the ECU's set-up clears 9-15)
+    a.jbs(F7, 7, "p_valid")
+    a.ldb_imm(F7, CAN_ID4 >> 3)          # no: the identifier
+    a.stb_mem(F7, ARB_6)
+    a.ldb_imm(F7, (CAN_ID4 & 7) << 5)
+    a.stb_mem(F7, ARB_6 + 1)
+    a.stb_mem(0x00, ARB_6 + 2)
+    a.stb_mem(0x00, ARB_6 + 3)
+    a.ldb_imm(F7, 0x88)                  # eight bytes, sent, a standard identifier
+    a.stb_mem(F7, CFG_6)
+    a.ldb_imm(F7, 0x55)                  # control 1: nothing pending
+    a.stb_mem(F7, CTL1_6)
+    a.ldb_imm(F7, 0x95)                  # control 0: valid, no interrupts
+    a.stb_mem(F7, CTL0_6)
+    a.label("p_valid")
+    a.ldb_imm(F7, 0xFB)                  # hold the object
+    a.stb_mem(F7, CTL1_6)
+    for i in range(1, PROBE_N):          # b1-b5: the five passes before, a byte down
+        a.ldb_mem(F7, DATA6 + i + 1)
+        a.stb_mem(F7, DATA6 + i)
+    a.ldb_mem(F7, PROBE)                 # b6: the probe at this pass
+    a.stb_mem(F7, DATA6 + PROBE_N)
+    a.ldb_mem(F7, BURST)                 # a burst since the frame before?
+    a.cmpb_mem(F7, DATA6)
+    a.je("p_keep")
+    a.andb_imm(F7, 0x03)                 # and the burst of every four
+    a.cmpb_imm(F7, PROBE_STEP)
+    a.jne("p_keep")
+    a.ldb_mem(F7, BURST)                 # b0: the burst counter
+    a.stb_mem(F7, DATA6)
+    a.ldb(F7, SCAN)                      # b7: the scan's place, four an entry,
+    a.subb_imm(F7, SCAN_TABLE[0] & 0xFF)
+    a.andb_imm(F7, 0xFC)
+    a.orb(F7, CYL_REG)                   # and the cylinder counter
+    a.stb_mem(F7, DATA6 + 7)
+    a.ldb_imm(F7, 0xE6)                  # send: TxRqst and NewDat set, the hold off
+    a.stb_mem(F7, CTL1_6)
+    a.jump("p_out")
+    a.label("p_keep")
+    a.ldb_imm(F7, 0xF7)                  # the hold off, nothing asked
+    a.stb_mem(F7, CTL1_6)
+    a.label("p_out")
+    a.pop(F6)
+    a.ljmp(run)                          # on to `...-tel6`'s `run`
+    return a, a.finish()
+
+
+def decode_probe(data):
+    """(the burst counter, the six passes' probe bytes — the oldest
+    first —, the scan's place in entries from the table's first, the
+    cylinder counter) of a 0x6B3 frame's eight bytes."""
+    if len(data) != 8:
+        raise ValueError("a 0x6B3 frame has eight bytes")
+    return (data[0], tuple(data[1:1 + PROBE_N]), data[7] >> 2, data[7] & 3)
+
+
+def encode_probe(counter, probes, place, cyl):
+    """The eight bytes `decode_probe()` reads so."""
+    if len(probes) != PROBE_N or not 0 <= place < 64 or not 0 <= cyl < 4:
+        raise ValueError("six probe bytes, a place of 0-63, a counter of 0-3")
+    return bytes((counter & 0xFF, *probes, place << 2 | cyl))
+
+
+def probe_age(place):
+    """Runs of the A/D scan (ms) from the probe's last conversion to the
+    pass a frame with this place was filled in: 0 to 9. The place is the
+    entry converted next; the probe's are `SCAN_PROBE`."""
+    return (place - SCAN_PROBE[0] - 1) % SCAN_EVERY
 
 
 def compat_of(rows, maps):
@@ -1880,7 +2035,8 @@ def place(img=None, running=False, second=False, data=None):
     pass's part always) and the clearing's behind bank 5's. Inside `with
     tel6():` (and `second`) the trampoline, bank 8's code and its hook as
     well, and `data` at `TEL6_DATA` (the records' compatibility and the
-    release, `tel6_data()`; the desk's own when None)."""
+    release, `tel6_data()`; the desk's own when None). Inside `with
+    tel7():` `build_ring()` at `RING` too, the hook turned to it."""
     out = bytearray(img) if img is not None else bytearray(b"\xff" * 0x40000)
     a, code = build(second)
     parts = [(PATCH, code, hooks(a))]
@@ -1897,6 +2053,8 @@ def place(img=None, running=False, second=False, data=None):
         parts.append((TRAMP, build_tramp()[1], {}))
         a, code = build_sel()
         parts.append((SEL, code, run_hook(a)))
+        if _TEL7:
+            parts.append((RING, build_ring(a.labels["run"])[1], {}))
     for at, code, hk in parts:
         for off, (old, new) in hk.items():
             if img is not None and bytes(out[off:off + 3]) != old:
@@ -4264,6 +4422,152 @@ def checks_tel4(img=None):
     return out
 
 
+def listing_tel7():
+    """`...-tel7`'s code as `m96dis.py` reads it back: the dispatcher's
+    jump into bank 8 turned to it, and the ring."""
+    with tel6():
+        was = place(second=True)
+    with tel7():
+        img = place(second=True)
+        n = len(build_ring()[1])
+    return _jump_line(was, img, HOOK_RUN) + "\n\n" + m96dis.listing(img, RING, RING + n)
+
+
+#: the scan routine's own bytes where it turns its pointer back to the
+#: table's first entry (0x01D21: CMP 2C,#0618 / JNC / LD 2C,#05A2)
+SCAN_WRAP = (0x01D21, bytes.fromhex("8918062C" "D307" "A1A2052C"))
+
+
+def checks_tel7(img=None):
+    """`...-tel7` on the desk: [(what, passed)], on the interpreter with
+    the banks switched. With the original image: the ring's place erased,
+    object 14 named by bank 9's other program alone, the A/D scan's table
+    and its turn as `SCAN_TABLE` and `SCAN_PROBE` have them."""
+    out = []
+    with tel6():
+        flash6 = place(second=True)
+    with tel7():
+        flash = place(second=True)
+        a, code = build_ring()
+        maps = desk_maps()
+        release = DESK_DATA6[2]
+        apart = {i for i in range(len(flash)) if flash[i] != flash6[i]}
+        out.append((f"`...-tel6` byte for byte but the dispatcher's jump (its two bytes "
+                    f"at {HOOK_RUN + 1:05X}) and {len(code)} bytes at {RING:05X}, "
+                    f"behind bank 8's part ({SEL + len(build_sel()[1]) - 1:05X})",
+                    apart <= {HOOK_RUN + 1, HOOK_RUN + 2} | set(range(RING, RING + len(code)))
+                    and SEL + len(build_sel()[1]) <= RING
+                    and RING + len(code) <= 0x24000))
+        # ---- the object set up, and a pass that only keeps
+        ecu = Ecu6(flash, maps)
+        ecu.burst()
+        ecu.request(request6(OP_SET, DESK_F, 4))
+        regs = {F2: 0x11, F2 + 1: 0x22, F4: 0x33, F5: 0x44, F6: 0x55, F7: 0x66,
+                F0: 0x77}
+        cpu = ecu.run(burst=3, cells={**regs, PROBE: 0x41, SCAN: 0xAA, CYL_REG: 1})
+        setup = [(w, v) for w, v in ecu.last if OBJ6 <= w < OBJ6 + 16]
+        want = [(ARB_6, CAN_ID4 >> 3), (ARB_6 + 1, (CAN_ID4 & 7) << 5), (ARB_6 + 2, 0),
+                (ARB_6 + 3, 0), (CFG_6, 0x88), (CTL1_6, 0x55), (CTL0_6, 0x95),
+                (CTL1_6, 0xFB)]
+        out.append((f"object 14 found not valid is set up to send 0x{CAN_ID4:03X} (eight "
+                    f"bytes, a standard identifier, valid last), then held; the pass of a "
+                    f"burst that is not {PROBE_STEP} of four keeps the probe in b6 and lets "
+                    f"go (F7) with nothing asked; F2-F7 and the stack as they came",
+                    setup[:len(want)] == want and setup[-1] == (CTL1_6, 0xF7)
+                    and ecu.can[DATA6 + PROBE_N] == 0x41
+                    and (CTL1_6, 0xE6) not in setup
+                    and all(cpu.m[r] == v for r, v in regs.items() if r != F0)
+                    and cpu.sp == Cpu.STACK))
+        # ---- the same passes on `...-tel6`: everything else as it was
+        ecu6 = Ecu6(flash6, maps)
+        ecu6.burst()
+        ecu6.request(request6(OP_SET, DESK_F, 4))
+        ecu6.run(burst=3, cells=regs)
+        same = [(w, v) for w, v in ecu.last if not OBJ6 <= w < OBJ6 + 16] == ecu6.last
+        for b in (4, RUN_STEP, 9):
+            ecu.run(burst=b, cells={PROBE: 0x50 + b})
+            ecu6.run(burst=b)
+            same &= ([(w, v) for w, v in ecu.last if not OBJ6 <= w < OBJ6 + 16]
+                     == ecu6.last and ecu.status() == ecu6.status()
+                     and ecu.sent() == ecu6.sent())
+        out.append((f"every other write of a pass is `...-tel6`'s own, in its order: the "
+                    f"lock, the seal, the mark, the status on burst {RUN_STEP} of 16",
+                    same and ecu.status() == state6(DESK_F, SRC_TEMP, release, 4,
+                                                    locked=True)))
+        # ---- sixteen passes: the six kept, a frame in four
+        ecu = Ecu6(flash, maps)
+        ecu.burst()
+        probes, frames, order = [], [], True
+        for k in range(20):
+            burst, v = k & 0x0F, 0x60 + 3 * k
+            place_ = 4 * ((2 + k) % 30)
+            ecu.run(burst=burst, cells={PROBE: v, SCAN: (SCAN_TABLE[0] + place_) & 0xFF,
+                                        CYL_REG: k & 3})
+            probes.append(v)
+            mine = [(w, x) for w, x in ecu.last if OBJ6 <= w < OBJ6 + 16]
+            if mine[-1] == (CTL1_6, 0xE6):
+                frames.append((k, bytes(ecu.can[DATA6 + i] for i in range(8))))
+                order &= mine[-2][0] == DATA6 + 7 and (CTL1_6, 0xFB) in mine[:-2]
+            else:
+                order &= mine[-1] == (CTL1_6, 0xF7) and burst & 3 != PROBE_STEP
+        good = [k for k, _ in frames] == [2, 6, 10, 14, 18]
+        for k, data in frames[1:]:
+            counter, six, place_, cyl = decode_probe(data)
+            good &= (counter == k & 0x0F and list(six) == probes[k - 5:k + 1]
+                     and place_ == (2 + k) % 30 and cyl == k & 3
+                     and data == encode_probe(counter, six, place_, cyl))
+        over = all(a[1][5:7] == b[1][1:3] for a, b in zip(frames[1:], frames[2:]))
+        out.append((f"twenty passes: a frame asked on the pass of bursts 2, 6, 10 and 14 "
+                    f"of 16 -- one in 40 ms --, b0 the burst, b1-b6 the probe of that pass "
+                    f"and the five before, the oldest first, b7 the scan's place and the "
+                    f"cylinder counter; a frame's last two are the next one's first two; "
+                    f"the object held while its bytes move, asked last",
+                    good and over and order))
+        # ---- the burst counter standing still: nothing asked twice
+        ecu.run(burst=2, cells={PROBE: 0x11})
+        ecu.run(burst=2, cells={PROBE: 0x12})
+        still = (CTL1_6, 0xE6) not in ecu.last and ecu.can[DATA6 + PROBE_N] == 0x12 \
+            and ecu.can[DATA6 + PROBE_N - 1] == 0x11
+        ecu.can[CTL0_6] = 0x55             # the ECU's set-up after a bus-off
+        ecu.run(burst=6, cells={PROBE: 0x13})
+        out.append(("a burst counter that has not stepped since the frame before asks for "
+                    "none, and the probe is kept all the same; object 14 cleared by the "
+                    "ECU's own set-up is set up again, its six as they stood",
+                    still and ecu.can[CTL0_6] == 0x95 and (CTL1_6, 0xE6) in ecu.last
+                    and [ecu.can[DATA6 + i] for i in (4, 5, 6)] == [0x11, 0x12, 0x13]))
+        ages = [probe_age((e + 1) % 30) for e in SCAN_PROBE]
+        out.append((f"the probe's age by the place: 0 right behind each of its entries "
+                    f"({', '.join(map(str, SCAN_PROBE))} of 30), 9 just before the next",
+                    ages == [0, 0, 0] and probe_age(SCAN_PROBE[1]) == 9
+                    and sorted({probe_age(p) for p in range(30)}) == list(range(10))))
+    if img is not None:
+        lo, hi = SCAN_TABLE
+        dest = [img[lo + 4 * i + 2] | img[lo + 4 * i + 3] << 8 for i in range((hi - lo) // 4)]
+        out.append((f"the original: the ring's place erased ({RING:05X}-"
+                    f"{RING + len(code) - 1:05X}); the A/D scan's table at {lo:04X}-"
+                    f"{hi - 1:04X} is thirty entries, the front probe's cell {PROBE:04X} "
+                    f"the result of entries {', '.join(map(str, SCAN_PROBE))} and of no "
+                    f"other; the scan turns its pointer (register {SCAN:02X}) back at "
+                    f"{SCAN_WRAP[0]:05X} as read",
+                    all(b == 0xFF for b in img[RING:RING + len(code)])
+                    and len(dest) == 30
+                    and tuple(i for i, d in enumerate(dest) if d == PROBE) == SCAN_PROBE
+                    and bytes(img[SCAN_WRAP[0]:SCAN_WRAP[0] + len(SCAN_WRAP[1])])
+                    == SCAN_WRAP[1]))
+        named = []
+        for off in range(0, len(img) - 4):
+            if img[off + 1] == 0x01 and img[off + 3] == OBJ6 >> 8 \
+                    and OBJ6 & 0xFF <= img[off + 2] <= (OBJ6 & 0xFF) + 15 \
+                    and img[off] in (0xC7, 0xB3, 0xC3, 0xA3, 0x9B, 0x73, 0x93):
+                named.append(off)
+        out.append((f"object 14 ({OBJ6:04X}-{OBJ6 + 14:04X}) is named by bank 9 alone "
+                    f"in the original ({len(named)} instructions, "
+                    f"{min(named, default=0):05X}-{max(named, default=0):05X}): the "
+                    f"other program's, which sets the controller up itself",
+                    bool(named) and all(0x24000 <= o < 0x28000 for o in named)))
+    return out
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=" ".join(__doc__.split("\n\n")[0].split()))
     ap.add_argument("--image", help="the original image, to check the patch's place in it")
@@ -4317,6 +4621,16 @@ def main(argv=None):
     print(listing_tel6())
     print()
     for what, ok in checks_tel6(img):
+        print(("ok     " if ok else "WRONG  ") + what)
+        bad += not ok
+    print()
+    print("`...-tel7`: the front probe at every conversion, a third frame (the "
+          "dispatcher's jump into bank 8 and the ring behind bank 8's part; "
+          "`...-tel6`'s code as it stands)")
+    print()
+    print(listing_tel7())
+    print()
+    for what, ok in checks_tel7(img):
         print(("ok     " if ok else "WRONG  ") + what)
         bad += not ok
     return 1 if bad else 0

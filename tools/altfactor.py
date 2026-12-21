@@ -276,7 +276,7 @@ def read_capture(path: str, step: float = CAPTURE_STEP_S) -> list[Sample]:
     0x6B1's air (003.2) and plate (003.3), the load field as VCDS would
     show it -- floor(256 x `A6` / D), `A6` 0x6B0's own and D 0x6B1's cap
     `CA92` / 100, 99.5 % on the cap -- and the intake air's term from
-    0x6B1's `9A`. Needs an image ending in `-tel3`, `-tel4`, `-tel5` or `-tel6`."""
+    0x6B1's `9A`. Needs an image ending in `-tel3`, `-tel4`, `-tel5`, `-tel6` or `-tel7`."""
     import ecuframe
     import loadaxis as la
     out = []
@@ -292,7 +292,7 @@ def read_capture(path: str, step: float = CAPTURE_STEP_S) -> list[Sample]:
                           la.field(f["load"], d) * LOAD_PCT, term, 0, f["load"]))
     if not out:
         raise ValueError(f"{path}: needs 0x6B0 and 0x6B1 (an image whose "
-                         "recipe ends in -tel3, -tel4, -tel5 or -tel6)")
+                         "recipe ends in -tel3, -tel4, -tel5, -tel6 or -tel7)")
     return out
 
 

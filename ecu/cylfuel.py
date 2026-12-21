@@ -796,7 +796,7 @@ def parse_cells(specs):
 
 
 def make(orig, name, base, maps, why="", beyond=False, select=False,
-         save=None):
+         save=None, probe=False):
     """(entry for cyl_recipes.json, the built image) for BASE with the
     four maps; refuses a name taken, maps that are BASE's own, a cell out
     of bounds and an image `m59img.verify()` does not pass. `select`: a
@@ -806,7 +806,10 @@ def make(orig, name, base, maps, why="", beyond=False, select=False,
     `...-tel6` image of this release (1-255, no other recipe's), the four
     chosen over CAN and saved in the ECU's kept memory (the name ends in
     -tel6, BASE in -tel4 or -tel6; maps that are BASE's own are allowed
-    when BASE is -tel4)."""
+    when BASE is -tel4). `probe`, beside `save`: a `...-tel7` image, that
+    one with the front probe's frame 0x6B3 (the name ends in -tel7, BASE
+    in -tel4, -tel6 or -tel7; maps that are BASE's own are allowed when
+    BASE is not -tel7)."""
     if not NAME.match(name):
         raise ValueError(f"{name!r}: a name is lower-case words and figures "
                          "joined by hyphens")
@@ -817,6 +820,13 @@ def make(orig, name, base, maps, why="", beyond=False, select=False,
     tail = re.search(r"-tel\d*\Z", base)
     was_save = m59img.RECIPES[base].get("fuelsave")
     was_select = bool(m59img.RECIPES[base].get("fuelsel")) and was_save is None
+    was_probe = bool(m59img.RECIPES[base].get("probe"))
+    if probe and save is None:
+        raise ValueError("--probe stands beside --save RELEASE: a ...-tel7 "
+                         "image is a ...-tel6 one with the probe's frame")
+    if was_probe and not probe:
+        raise ValueError(f"{base} sends the front probe's frame: so must "
+                         f"{name!r} (--probe)")
     if select and save is not None:
         raise ValueError("--select or --save, not both")
     if was_save is not None and save is None:
@@ -826,11 +836,14 @@ def make(orig, name, base, maps, why="", beyond=False, select=False,
         raise ValueError(f"{base} chooses its idle bytes over CAN: so must "
                          f"{name!r} (--select)")
     if save is not None:
-        if not (tail and tail.group(0) in ("-tel4", "-tel6")):
+        if not (tail and tail.group(0) in (("-tel4", "-tel6", "-tel7") if probe
+                                           else ("-tel4", "-tel6"))):
             raise ValueError("--save needs a BASE that sends ...-tel4's frames "
-                             "(-tel4 or -tel6)")
-        if not name.endswith("-tel6"):
-            raise ValueError(f"{name!r}: a recipe with --save ends in -tel6 "
+                             "(-tel4 or -tel6" + (", or -tel7)" if probe else ")"))
+        ending = "-tel7" if probe else "-tel6"
+        if not name.endswith(ending):
+            raise ValueError(f"{name!r}: a recipe with --save"
+                             f"{' --probe' if probe else ''} ends in {ending} "
                              "(the routines know an image's frames by its "
                              "name's ending)")
     elif select:
@@ -846,7 +859,7 @@ def make(orig, name, base, maps, why="", beyond=False, select=False,
             "routines know an image's frames by its name's ending")
     base_img = m59img.shaped(orig, base)[0]
     if (patched(base_img) and maps_of(base_img) == maps and select == was_select
-            and (save is None) == (was_save is None)):
+            and (save is None) == (was_save is None) and probe == was_probe):
         raise ValueError(f"these are {base}'s own maps")
     for c in CYL:
         for rpm, row in zip(RPM, maps[c]):
@@ -861,6 +874,8 @@ def make(orig, name, base, maps, why="", beyond=False, select=False,
         entry["select"] = True
     if save is not None:
         entry["save"] = save
+    if probe:
+        entry["probe"] = True
     if why:
         entry["why"] = why
     entry["maps"] = {str(c): [list(r) for r in maps[c]] for c in CYL}
@@ -886,6 +901,8 @@ def dumps(data):
             lines.append('    "select": true')
         if entry.get("save") is not None:
             lines.append(f'    "save": {json.dumps(entry["save"])}')
+        if entry.get("probe"):
+            lines.append('    "probe": true')
         if entry.get("why"):
             lines.append(f'    "why": {json.dumps(entry["why"])}')
         blocks = []
@@ -1332,6 +1349,10 @@ def main(argv=None):
                         "before the start and saved in the ECU's kept "
                         "memory (tools/ecufuel.py), the maps' own until "
                         "then")
+    s.add_argument("--probe", action="store_true",
+                   help="beside --save: a ...-tel7 image, that one with the "
+                        "front probe at every conversion on 0x6B3 (the "
+                        "engine running; tools/ecuframe.py --probe)")
     s.add_argument("--write", action="store_true",
                    help="store it in cyl_recipes.json")
     s = sub.add_parser("stops", help="a capture's warm stops into the "
@@ -1475,7 +1496,7 @@ def run(a, out=None):
     maps = compose(base_maps, factory(orig), parse_idle(a.idle, base),
                    parse_share(a.share), parse_cells(a.set))
     entry, img = make(orig, a.name, a.base, maps, a.why, a.beyond, a.select,
-                      a.save)
+                      a.save, a.probe)
     moved = sum(v != w for c in CYL for r, q in zip(maps[c], base_maps[c])
                 for v, w in zip(r, q))
     print(f"{a.name}: {a.base} with a map for each cylinder, {moved} cells "

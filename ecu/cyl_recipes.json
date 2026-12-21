@@ -114,5 +114,45 @@
         [128, 128, 128, 128, 128, 128, 128, 128]
       ]
     }
+  },
+  "cyl2860-adv8-swing6-throttle-gate-wot4-air-tel7": {
+    "from": "fuel34b-adv8-swing6-throttle-gate-wot4-air-tel4",
+    "save": 3,
+    "probe": true,
+    "why": "cyl2860's four maps on wot4-air's spark (the intake-air map's row at 5,000 rpm; the owner's word 21/12/2026), ...-tel6 release 2's code byte for byte, and the front probe at every conversion on a third frame, 0x6B3 (proposals.md's C15, taken up on his word the same day): the ECU converts the front probe once in 10 ms, the frame 0x6B0 carries one conversion in four; 199 bytes in bank 8, entered by the dispatcher's jump ahead of ...-tel6's own part, keep the probe of every pass of the running engine in message object 14 and send the last six once in 40 ms -- 100 samples a second, about 15 an engine cycle at the idle -- with the A/D scan's place and the cylinder counter. The idle's bytes and their requests, 0x6B0, 0x6B1, 0x6B2 and the clearing over CAN are release 2's; the records' compatibility is release 2's, so a record saved there reads whole here (whether the kept RAM outlives the write is read off 0x6B2 at the first key-on).",
+    "maps": {
+      "1": [
+        [130, 130, 130, 130, 130, 130, 130, 130],
+        [130, 130, 130, 130, 130, 130, 130, 130],
+        [128, 128, 128, 128, 128, 128, 128, 128],
+        [128, 128, 128, 128, 128, 128, 128, 128],
+        [128, 128, 128, 128, 128, 128, 128, 128],
+        [128, 128, 128, 128, 128, 128, 128, 128]
+      ],
+      "3": [
+        [136, 136, 136, 136, 136, 136, 136, 136],
+        [136, 136, 136, 136, 136, 136, 136, 136],
+        [132, 132, 132, 130, 130, 130, 128, 128],
+        [132, 132, 132, 132, 132, 130, 130, 130],
+        [130, 130, 130, 130, 130, 130, 128, 128],
+        [132, 130, 130, 130, 130, 130, 132, 132]
+      ],
+      "4": [
+        [134, 134, 134, 134, 134, 134, 134, 134],
+        [134, 134, 134, 134, 134, 134, 134, 134],
+        [132, 132, 132, 130, 130, 130, 128, 128],
+        [132, 132, 132, 132, 132, 130, 130, 130],
+        [130, 130, 130, 130, 130, 130, 128, 128],
+        [132, 130, 130, 130, 130, 130, 132, 132]
+      ],
+      "2": [
+        [128, 128, 128, 128, 128, 128, 128, 128],
+        [128, 128, 128, 128, 128, 128, 128, 128],
+        [128, 128, 128, 128, 128, 128, 128, 128],
+        [128, 128, 128, 128, 128, 128, 128, 128],
+        [128, 128, 128, 128, 128, 128, 128, 128],
+        [128, 128, 128, 128, 128, 128, 128, 128]
+      ]
+    }
   }
 }

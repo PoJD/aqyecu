@@ -27,12 +27,12 @@ markdown table, transposed (one row per quantity, so it fits a phone):
   knock control's largest retard and its knocks, in the minute and since
   the capture's start; the lambda controller,
   both probes, 032's two cells; **from the second frame 0x6B1** (a recipe
-  ending in `-tel3`, `-tel4`, `-tel5` or `-tel6`) 003's air, plate and spark, the minute's
+  ending in `-tel3`, `-tel4`, `-tel5`, `-tel6` or `-tel7`) 003's air, plate and spark, the minute's
   medians, in VCDS's place (plan.md, *The tools off VCDS's logs*; the
   spark at a standing idle is 003.4 as VCDS shows it from `-tel4` alone),
   and the intake air (004.4), at a standstill with its level in the
   stop's first minute; **with --intake-goal** (the owner, 20/12/2026, on
-  the audit's A014.3) whether the drive between two sets of `...-tel5` or `...-tel6`
+  the audit's A014.3) whether the drive between two sets of `...-tel5`, `...-tel6` or `...-tel7`
   has brought it back to the start of the stop before.
   These need no name from the mark. At a
   standstill the roughness and the misfires stand with the idle's rows.
@@ -263,7 +263,7 @@ def intake_row(second, t1, L, lang, window_s=60.0, stood_s=None, goal=None,
     """The intake air (004.4) off 0x6B1's page 1, the minute's median, as a
     row; None without it. `stood_s`: the seconds the car has stood, and the
     row adds the median of the stop's first minute. `goal`: the level the
-    drive between two sets of `...-tel5` or `...-tel6` brings the intake back to (the
+    drive between two sets of `...-tel5`, `...-tel6` or `...-tel7` brings the intake back to (the
     start of the stop before; plan.md Part 1, *Next*, the owner 20/12/2026
     on A014.3), and the row says whether it is within `margin` of it."""
     import ecuframe
@@ -422,7 +422,7 @@ def main(argv=None):
     ap.add_argument("--intake-goal", type=float, metavar="C",
                     help="the intake air at the start of the stop before (its "
                          "table's 'at the stop's start'): the row says when the "
-                         "drive between two sets of ...-tel5 or -tel6 has brought it back")
+                         "drive between two sets of ...-tel5, -tel6 or -tel7 has brought it back")
     ap.add_argument("--intake-margin", type=float, default=3.0, metavar="C",
                     help="how far above the goal counts as back (default 3)")
     ap.add_argument("--every", type=float, default=60.0, help="seconds between tables")

@@ -1019,6 +1019,86 @@ class Tel6(unittest.TestCase):
         self.assertIn("cyl2860-adv8-swing6-throttle-gate-wot4-tel6", text)
 
 
+class Tel7(unittest.TestCase):
+    """`...-tel7`: `...-tel6` and the front probe at every conversion on
+    0x6B3 (README, *The front probe at every conversion*).
+    `checks_tel7()` runs the ring on the interpreter."""
+
+    def test_the_code_is_what_m59img_writes(self):
+        with t.tel6():
+            six = t.place(second=True)
+            run = t.run_hook(t.build_sel()[0])
+        with t.tel7():
+            a, ring = t.build_ring()
+            self.assertEqual(ring, m59img.TEL7_RING)
+            self.assertEqual(t.run_hook(), m59img.TEL7_HOOK)
+            flash = t.place(second=True)
+        self.assertEqual(t.RING, m59img.TEL7_RING_AT)
+        self.assertEqual(run, m59img.TEL6_HOOK)
+        # the image: `...-tel6`'s and the ring, the jump's two bytes turned
+        differ = [i for i in range(len(flash)) if flash[i] != six[i]]
+        (hook, (_, new)), = m59img.TEL7_HOOK.items()
+        self.assertEqual(differ, [hook + 1, hook + 2]
+                         + list(range(t.RING, t.RING + len(ring))))
+        self.assertEqual(flash[hook:hook + 3], new)
+        self.assertTrue(all(six[i] == 0xFF for i in range(t.RING, t.RING + len(ring))))
+        self.assertTrue(all(flash[i] == v for i, (_, v) in m59img.TELEMETRY7_CODE.items()
+                            if not (m59img.FUELSEL_WRAP_AT <= i < m59img.FUELSEL_WRAP_AT + 0x200
+                                    or m59img.FUELSEL_CALL_AT <= i < m59img.FUELSEL_CALL_AT + 3)))
+        self.assertLessEqual(t.RING + len(ring), 0x24000)
+        self.assertGreaterEqual(t.RING, t.SEL + len(m59img.TEL6_SEL))
+
+    def test_the_switch_is_put_back(self):
+        before = (t.run_hook(t.build_sel()[0]), t._TEL6, t._TEL7)
+        with t.tel7():
+            self.assertTrue(t._TEL4 and t._TEL6 and t._TEL7 and not t._TEL5)
+        with self.assertRaises(RuntimeError):
+            with t.tel7():
+                raise RuntimeError
+        self.assertEqual((t.run_hook(t.build_sel()[0]), t._TEL6, t._TEL7), before)
+        self.assertFalse(t._TEL7)
+
+    def test_every_check_passes_on_its_own(self):
+        checks = t.checks_tel7()
+        self.assertGreaterEqual(len(checks), 6)
+        for what, ok in checks:
+            self.assertTrue(ok, what)
+
+    def test_the_frame_is_its_own_and_reads_back(self):
+        self.assertEqual(t.CAN_ID4, 0x6B3)
+        self.assertNotIn(t.CAN_ID4, (t.CAN_ID, t.CAN_ID2, t.CAN_ID3, t.CLEAR_ID))
+        self.assertNotIn(t.CAN_ID4, range(0x600, 0x608))
+        data = t.encode_probe(0x106, (10, 20, 30, 40, 50, 60), 29, 3)
+        self.assertEqual(data, bytes((6, 10, 20, 30, 40, 50, 60, 29 << 2 | 3)))
+        self.assertEqual(t.decode_probe(data), (6, (10, 20, 30, 40, 50, 60), 29, 3))
+        with self.assertRaises(ValueError):
+            t.decode_probe(bytes(7))
+        with self.assertRaises(ValueError):
+            t.encode_probe(0, (1, 2, 3), 0, 0)
+        with self.assertRaises(ValueError):
+            t.encode_probe(0, (1,) * 6, 0, 4)
+
+    def test_the_probes_age_by_the_scans_place(self):
+        # the place is the entry converted next: right behind the probe's
+        # own entry the byte is fresh, just before the next nine runs old
+        lo, hi = t.SCAN_TABLE
+        self.assertEqual((hi - lo) // 4, 30)
+        self.assertEqual(t.SCAN_PROBE, (1, 11, 21))
+        for entry in t.SCAN_PROBE:
+            self.assertEqual(t.probe_age(entry + 1), 0)
+            self.assertEqual(t.probe_age(entry), 9)
+        self.assertEqual(sorted({t.probe_age(p) for p in range(30)}), list(range(10)))
+        self.assertEqual(t.probe_age(0), 8)       # 29 was the last of entry 21's ten
+
+    def test_the_readme_lists_its_lines(self):
+        with open(os.path.join(HERE, "README.md"), encoding="utf-8") as f:
+            text = f.read()
+        for ln in t.listing_tel7().splitlines():
+            if ln:
+                self.assertIn(ln, text)
+        self.assertIn("cyl2860-adv8-swing6-throttle-gate-wot4-air-tel7", text)
+
+
 class Layout(unittest.TestCase):
     def test_every_page_fills_bytes_1_to_7_once(self):
         for page, fields in t.LAYOUT.items():

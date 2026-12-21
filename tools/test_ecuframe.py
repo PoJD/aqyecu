@@ -68,6 +68,135 @@ class Read(unittest.TestCase):
             ecuframe.read("x", [Frame(None, 0x280, bytes(8))])
 
 
+def probe_capture(n, probe=lambda k: 100 + k % 50, lose=(), place=12, first=0,
+                  start_ms=1000, cyl=lambda k: k % 4):
+    """`capture()`'s bursts with the front probe's frame of a `...-tel7`
+    image: on the pass of every burst 2 of four, 0x6B3 with the probe of
+    that pass and the five before (`probe(k)` at burst k), 7 ms after the
+    burst; 0x6B0's page 2 carries the same pass's probe."""
+    out = []
+    for k in range(n):
+        ms = start_ms + 10 * k
+        counter = (first + k) & 0xFF
+        out.append(burst(ms))
+        out.append(Frame(ms + 5, m59tel.CAN_ID,
+                         m59tel.encode(counter & 15, {"front": probe(k)}
+                                       if counter % 4 == 2 else {})))
+        if counter % 4 == m59tel.PROBE_STEP and k not in lose:
+            six = [probe(j) if j >= 0 else 0 for j in range(k - 5, k + 1)]
+            out.append(Frame(ms + 7, m59tel.CAN_ID4,
+                             m59tel.encode_probe(counter, six, place, cyl(k))))
+    return out
+
+
+class Probe(unittest.TestCase):
+    """0x6B3, the front probe at every conversion (`...-tel7`)."""
+
+    def test_every_frame_is_read_with_its_six_place_and_cylinder(self):
+        rows = ecuframe.read_probe("synthetic", probe_capture(40))
+        self.assertEqual(len(rows), 10)
+        self.assertEqual([r.counter for r in rows[:3]], [2, 6, 10])
+        self.assertEqual(rows[1].six, (101, 102, 103, 104, 105, 106))
+        self.assertEqual((rows[1].place, rows[1].cyl, rows[1].t), (12, 2, 0.067))
+        self.assertEqual(ecuframe.read_probe("synthetic", capture(40)), [])
+        short = [Frame(1000, 0x280, bytes(8)), Frame(1007, m59tel.CAN_ID4, bytes(5))]
+        self.assertEqual(ecuframe.read_probe("synthetic", short), [])
+
+    def test_the_frames_that_follow_give_every_pass_once(self):
+        rows = ecuframe.read_probe("synthetic", probe_capture(400))
+        samples, fig = ecuframe.probe_samples(rows)
+        self.assertEqual(fig, {"frames": 100, "follow": 99, "breaks": 0, "torn": 0})
+        self.assertEqual(len(samples), 6 + 4 * 99)
+        # every pass from the first frame's oldest on, once and in order
+        self.assertEqual([v for _, v in samples[5:]],
+                         [100 + k % 50 for k in range(2, 399)])
+        steps = {round(b[0] - a[0], 4) for a, b in zip(samples, samples[1:])}
+        self.assertEqual(steps, {0.01})
+        # the last sample of a frame: converted the place's age before it
+        self.assertEqual(m59tel.probe_age(12), 0)
+        self.assertAlmostEqual(samples[5][0], rows[0].t)
+        late, _ = ecuframe.probe_samples(
+            ecuframe.read_probe("synthetic", probe_capture(8, place=8)))
+        self.assertAlmostEqual(late[5][0], rows[0].t - 0.006)
+
+    def test_a_frame_lost_starts_afresh_and_loses_two_passes(self):
+        rows = ecuframe.read_probe("synthetic", probe_capture(400, lose={102}))
+        samples, fig = ecuframe.probe_samples(rows)
+        self.assertEqual((fig["frames"], fig["follow"], fig["breaks"], fig["torn"]),
+                         (99, 97, 1, 0))
+        self.assertEqual(len(samples), 6 + 4 * 97 + 6)
+        got = [v for _, v in samples]
+        # frames at bursts 2, 6 ... 98, then 106: passes 99 and 100 are gone
+        self.assertEqual(got[5:5 + 97 + 6], [100 + k % 50 for k in range(2, 99)]
+                         + [100 + k % 50 for k in range(101, 107)])
+
+    def test_shared_bytes_apart_are_counted_and_all_six_taken(self):
+        frames = probe_capture(40)
+        i = [k for k, f in enumerate(frames) if f.can_id == m59tel.CAN_ID4][3]
+        data = bytearray(frames[i].data)
+        data[1] ^= 0x10
+        frames[i] = Frame(frames[i].ts_ms, m59tel.CAN_ID4, bytes(data))
+        samples, fig = ecuframe.probe_samples(ecuframe.read_probe("synthetic", frames))
+        self.assertEqual((fig["follow"], fig["torn"], fig["breaks"]), (8, 1, 0))
+        self.assertEqual(len(samples), 6 + 4 * 8 + 6)
+
+    def test_the_report_and_the_exit(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "110_tel7_z1.txt")
+            write_capture(path, probe_capture(800))
+            out = io.StringIO()
+            self.assertTrue(ecuframe.report_probe(path, out))
+            text = out.getvalue()
+            self.assertIn("200 frames over 8 s", text)
+            self.assertIn("199 of 199 (100.0 %)", text)
+            self.assertIn("100 a second", text)
+            self.assertIn("12 100 %", text)
+            self.assertIn("one age: the pass is locked to the scan", text)
+            self.assertIn("its front probe in 200 of 200 (100.0 %)", text)
+            with contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(ecuframe.main([path, "--probe"]), 0)
+            none = os.path.join(d, "111_tel6_z1.txt")
+            write_capture(none, capture(100))
+            out = io.StringIO()
+            self.assertFalse(ecuframe.report_probe(none, out))
+            self.assertIn("no 0x6B3", out.getvalue())
+            with contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(ecuframe.main([none, "--probe"]), 1)
+
+
+class ByTheIntakeAir(unittest.TestCase):
+    """`--knocks`' table by the intake air (open.md S4, *The knock by the
+    intake air*)."""
+
+    class Drive:
+        """Full throttle from 1 s on at 5,200 rpm, a row every 20 ms; the
+        last three seconds at 4,000 rpm."""
+        def __init__(self):
+            self.rows = [(k * 0.02, 5200.0 if k < 500 else 4000.0,
+                          255.0 if k >= 50 else 0.0) for k in range(650)]
+
+        def at(self, t):
+            k = min(int(round(t / 0.02)), len(self.rows) - 1)
+            return self.rows[k][1], 4, (t - 1.0 if k >= 50 else None)
+
+    def test_seconds_and_knocks_fall_in_the_band_of_their_moment(self):
+        import knockbus
+        drive = self.Drive()
+        air = lambda t: 8.0 if t < 4 else 15.0 if t < 7 else 35.0   # noqa: E731
+        real = [(2.0, 2, 3.0, "knock"), (5.0, 3, 3.0, "knock"), (8.5, 2, 3.0, "knock"),
+                (9.0, 2, 4.5, "knock"), (0.5, 1, 3.0, "knock"),     # the plate closed
+                (11.0, 4, 3.0, "knock")]                            # 4,000 rpm
+        sec, kn = ecuframe.knocks_by_intake(drive, real, air)
+        self.assertEqual(kn, [1, 1, 0, 2])
+        hold = knockbus.HOLD_FRAMES * 0.02
+        self.assertAlmostEqual(sec[0], 3.0 - hold, places=6)
+        self.assertAlmostEqual(sec[1], 3.0, places=6)
+        self.assertEqual(sec[2], 0.0)
+        self.assertAlmostEqual(sec[3], 3.0, places=6)
+        self.assertEqual(ecuframe.INTAKE_BANDS[1:], (12.0, 20.0, 30.0))
+        self.assertEqual(ecuframe.INTAKE_RPM, (4800, 5900))
+
+
 class Caught(unittest.TestCase):
     def test_nothing_lost(self):
         c = ecuframe.caught(*rows_of(capture(400)))

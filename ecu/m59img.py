@@ -1130,6 +1130,30 @@ TELEMETRY6_CODE = {
     **{TEL6_SEL_AT + i: (0xFF, b) for i, b in enumerate(TEL6_SEL)},
     **{a + i: (old[i], new[i]) for a, (old, new) in TEL6_HOOK.items() for i in range(3)}}
 
+# `...-tel7` (the owner, 21/12/2026: "start on C15" -- proposals.md's C15
+# until then, the front probe by cylinder; README, *The front probe at
+# every conversion*): `...-tel6`'s code byte for byte, the dispatcher's
+# jump into bank 8 turned to 199 bytes behind bank 8's part, which keep
+# the front probe of each pass of the running engine in message object
+# 14 -- the probe is converted once in 10 ms, a pass comes every 10 ms --
+# and send the last six as 0x6B3 once in 40 ms, then go on to
+# `...-tel6`'s own `run`. m59tel.py assembles it (`build_ring`); the
+# bytes are kept here fixed, test_m59tel.py holds the two together.
+TEL7_RING_AT = 0x23000                 # bank 8: erased flash behind TEL6_SEL
+TEL7_RING = bytes.fromhex(
+    "C8F6B301E0E8F73FF732B1D6F7C701E2E8F7B160F7C701E3E8F7C701E4E800C7"
+    "01E5E800B188F7C701E6E8F7B155F7C701E1E8F7B195F7C701E0E8F7B1FBF7C7"
+    "01E1E8F7B301E9E8F7C701E8E8F7B301EAE8F7C701E9E8F7B301EBE8F7C701EA"
+    "E8F7B301ECE8F7C701EBE8F7B301EDE8F7C701ECE8F7B30116C8F7C701EDE8F7"
+    "B301DED0F79B01E7E8F7DF2E7103F79902F7D726B301DED0F7C701E7E8F7B02C"
+    "F779A2F771FCF7903EF7C701EEE8F7B1E6F7C701E1E8F7E70800B1F7F7C701E1"
+    "E8F7CCF6E78CFA")
+TEL7_HOOK = {0x0230E: (bytes.fromhex("E7EF9C"), bytes.fromhex("E7EFCC"))}
+TELEMETRY7_CODE = {
+    **TELEMETRY6_CODE,
+    **{TEL7_RING_AT + i: (0xFF, b) for i, b in enumerate(TEL7_RING)},
+    **{a + i: (old[i], new[i]) for a, (old, new) in TEL7_HOOK.items() for i in range(3)}}
+
 # Recipes with it are kept as data, like the spark map's, in
 # cyl_recipes.json beside this file (ecu/cylfuel.py writes them):
 #
@@ -1146,7 +1170,9 @@ TELEMETRY6_CODE = {
 # (1-255, no other stored recipe's) makes it a `...-tel6` image in its
 # place, on the same conditions: N is the release its status sends in b1,
 # written at `TEL6_DATA_AT` with the compatibility its records are bound
-# to (`m59tel.compat_of`).
+# to (`m59tel.compat_of`). `"probe": true` beside `"save"` makes it a
+# `...-tel7` image: `...-tel6`'s code and the front probe's frame 0x6B3
+# (`TELEMETRY7_CODE`).
 CYL_RECIPES = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                            "cyl_recipes.json")
 
@@ -1197,8 +1223,19 @@ def cylfuel_recipe(entry, recipes):
             raise ValueError(f"`{word}` needs each map's rows of 800 and "
                              "1,000 rpm to hold one byte throughout")
         code.update(TELEMETRY6_CODE if save is not None else TELEMETRY5_CODE)
+    probe = entry.get("probe", False)
+    if not isinstance(probe, bool):
+        raise ValueError("`probe` is true or false")
+    if probe:
+        if save is None:
+            raise ValueError("`probe` stands beside `save`: a ...-tel7 image "
+                             "is a ...-tel6 one with the probe's frame")
+        code.update(TELEMETRY7_CODE)
+    elif recipes[base].get("probe"):
+        raise ValueError("its `from` is a ...-tel7 image: `probe` stays")
     return dict(recipes[base], cells=cells, cylfuel=out, code=code,
-                fuelsel=select or save is not None, fuelsave=save)
+                fuelsel=select or save is not None, fuelsave=save,
+                probe=bool(probe))
 
 
 def cylfuel_bytes(orig, maps, select=False, save=None):
@@ -1261,10 +1298,12 @@ def cylfuel_bytes(orig, maps, select=False, save=None):
 #
 #     {"NAME": {"from": "a recipe above or an earlier NAME",
 #               "spark": {"5000": {"130": [60, 59], "140": [58, 57]}},
+#               "air": {"5000": {"20": [30, 26], "40": [30, 23]}},
 #               "why": "..."}}
 #
 # -- for each cell the original's value and the new one, as every `cells`
-# entry here. They become RECIPES at import, so `shaped`, `verify` and
+# entry here; `air`: cells of the intake-air spark map below, a row of
+# engine speed and a column of the intake air in whole degC. They become RECIPES at import, so `shaped`, `verify` and
 # flash_m59.py's --recipe know them with nothing else changed. A recipe
 # holds every cell of its `from`, the spark cells over them; a cell set
 # back to the original's value leaves the recipe.
@@ -1284,27 +1323,59 @@ def spark_cell(rpm, load):
             + SPARK_MAP_LOAD.index(load))
 
 
+# The spark by the intake air (README, *The spark by the intake air*): the
+# map the code adds to the main map's value, less its neutral 30 -- eight
+# rows of engine speed by eight columns of the intake air (the byte 0x6B1
+# sends, 0.75 degC a step from -48), a byte a cell, 0.75 degCA a step,
+# floored to a whole step like every lookup. The original takes spark off
+# in warm air at 1,000-4,000 rpm and holds 30 through the row at 5,000 rpm,
+# which stands for every speed above. A column is named here by its whole
+# degree; the points themselves are `AIR_SPARK_POINTS`.
+AIR_SPARK_MAP = 0x0BAAA
+AIR_SPARK_DATA = 0x0BABE
+AIR_SPARK_RPM = (680, 920, 1000, 1480, 2000, 3000, 4000, 5000)
+AIR_SPARK_C = (0, 10, 20, 40, 50, 60, 75, 90)
+AIR_SPARK_POINTS = (0.0, 9.75, 20.25, 39.75, 50.25, 60.0, 75.0, 90.0)
+AIR_SPARK_NEUTRAL = 30
+
+
+def air_cell(rpm, c):
+    """The address of the intake-air spark map's cell at this row and
+    column (the column by its whole degree, `AIR_SPARK_C`)."""
+    if rpm not in AIR_SPARK_RPM:
+        raise ValueError(f"the intake-air map has no row at {rpm} rpm "
+                         f"(rows: {', '.join(map(str, AIR_SPARK_RPM))})")
+    if c not in AIR_SPARK_C:
+        raise ValueError(f"the intake-air map has no column at {c} degC "
+                         f"(columns: {', '.join(map(str, AIR_SPARK_C))})")
+    return AIR_SPARK_DATA + 8 * AIR_SPARK_RPM.index(rpm) + AIR_SPARK_C.index(c)
+
+
 def spark_recipe(entry, recipes):
     """RECIPES' form of one entry of spark_recipes.json."""
     base = entry.get("from")
     if base not in recipes:
         raise ValueError(f"its `from`, {base!r}, is no recipe")
     cells = dict(recipes[base].get("cells", {}))
-    for rpm, row in entry.get("spark", {}).items():
-        for load, pair in row.items():
-            a = spark_cell(int(rpm), int(load))
-            if (not isinstance(pair, list) or len(pair) != 2
-                    or not all(isinstance(v, int) and 0 <= v <= 255 for v in pair)):
-                raise ValueError(f"{rpm} rpm, load {load}: not [the "
-                                 f"original's cell, the new one]: {pair!r}")
-            old, new = pair
-            if a in cells and cells[a][0] != old:
-                raise ValueError(f"{rpm} rpm, load {load}: the original's "
-                                 f"cell is {cells[a][0]} in {base!r}, {old} here")
-            if new == old:
-                cells.pop(a, None)
-            else:
-                cells[a] = (old, new)
+    for key, cell, what in (("spark", spark_cell, "load"),
+                            ("air", air_cell, "degC of the intake air")):
+        for rpm, row in entry.get(key, {}).items():
+            for col, pair in row.items():
+                a = cell(int(rpm), int(col))
+                where = f"{rpm} rpm, {what} {col}"
+                if (not isinstance(pair, list) or len(pair) != 2
+                        or not all(isinstance(v, int) and not isinstance(v, bool)
+                                   and 0 <= v <= 255 for v in pair)):
+                    raise ValueError(f"{where}: not [the original's cell, "
+                                     f"the new one]: {pair!r}")
+                old, new = pair
+                if a in cells and cells[a][0] != old:
+                    raise ValueError(f"{where}: the original's cell is "
+                                     f"{cells[a][0]} in {base!r}, {old} here")
+                if new == old:
+                    cells.pop(a, None)
+                else:
+                    cells[a] = (old, new)
     return dict(recipes[base], cells=cells)
 
 
@@ -1422,7 +1493,8 @@ def shaped(orig, name):
     if rec.get("cylfuel"):
         save = rec.get("fuelsave")
         want = {**CYL_FUEL_CODE,
-                **(TELEMETRY6_CODE if save is not None
+                **(TELEMETRY7_CODE if rec.get("probe")
+                   else TELEMETRY6_CODE if save is not None
                    else TELEMETRY5_CODE if rec.get("fuelsel") else {})}
         if img[CYL_MASK] != orig[CYL_MASK] or any(
                 img[a] != new for a, (_, new) in want.items()):

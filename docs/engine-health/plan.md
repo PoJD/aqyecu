@@ -40,6 +40,56 @@ its reasons and prediction: this file at
 
 # Part 1 — what to do
 
+## Next — `…-wot4-air-tel7`: the write, pulls in the night's air, a warm stop, pulls in warm intake air
+
+**The next step** (*the owner*, 21/12: C15 taken up, and the spark
+taken off by the intake air in the same image).
+`cyl2860-adv8-swing6-throttle-gate-wot4-air-tel7`, release 3, SHA-256
+`d4e431f1…85d9` — the image in the ECU with the intake-air spark map's
+row at 5,000 rpm lowered and a third frame, 0x6B3, the front probe at
+every conversion; everything else release 2's. A change that can move
+full throttle, and a frame read at the idle: **the pulls and the warm
+stop both**. One laptop session, about two hours; the write with the
+laptop and the car on their batteries.
+1. **The write session** (as every write): Adapt1 and Adapt2 off the
+   MFD's page 6 and the fault memory — by VCDS, or with the USBtin in
+   by `ecuclear.py` listening — before the black cable; then `python
+   ecu/flash_m59.py write cyl2860-tel7.bin --orig original.bin --out
+   DIR --recipe cyl2860-adv8-swing6-throttle-gate-wot4-air-tel7
+   --slow`, its progress every 5 % (`ecu/writewatch.py`); the cable
+   out, the ignition off a minute, on; he is asked whether he clears
+   the other units' codes and runs 098 now.
+2. **At once, with the USBtin in, the ignition on, the engine not
+   started**: `python tools/ecufuel.py --listen 5 --out
+   <downloads>/ecufuel-tel7.txt`, listening. **SAVED with B's four,
+   128 / 138 / 134 / 128**: nothing is sent. **IMAGE** (the write
+   emptied the kept RAM): on his word, B saved again — `python
+   tools/ecufuel.py --save 1=128 3=138 4=134 2=128 --confirm
+   --persistent --listen 5 --out <downloads>/ecufuel-B2.txt`, accepted,
+   SAVED. **FALLBACK, or no status at all** (the ignition off and on
+   once more first): nothing sent, no drive on this image, release 2
+   written back (`--recipe
+   cyl2860-adv8-swing6-throttle-gate-wot4-tel6`), the session's lines
+   to the cloud.
+3. **The capture from before the ignition**, keeping 0x6B3 from this
+   image on (`grep -E
+   '^(#|t(1A0|280|288|320|420|480|520|6B0|6B1|6B2|6B3))'`), **no VCDS
+   log**; `framecheck.py` on its first minute. A drive of at least 20
+   minutes to oil 90 °C, then **three to five full-throttle pulls in
+   3rd or 4th to about 5,500 rpm**, where it is safe — in the night's
+   air, as on every drive before.
+4. **A warm stop of 25 minutes** in the everyday state, the A/C off,
+   the parking brake on, nothing touched.
+5. **Straight from the stop, the intake air still warm: three to five
+   full-throttle pulls in 2nd and 3rd to about 5,800 rpm**, one after
+   another, where it is safe — the first as soon as the road allows
+   (on `101`, begun after the stop before it, the intake read 44 °C
+   six minutes into the capture and 36 °C forty seconds later); the session says the intake air
+   before each from the bus. No more once it reads under 20 °C.
+6. "konec": the capture stopped, the fault page given to him. **Never
+   a lamp, a start that fails or a new fault left standing on this
+   image**: release 2 written back the same evening.
+
 ## Between the sessions — the image in the ECU
 
 `cyl2860-adv8-swing6-throttle-gate-wot4-tel6`, **release 2** (written
@@ -69,7 +119,8 @@ session's commit.
 
 ## Later, a few months off — 020 with the pulls at about 20 °C
 
-`wot4`'s maps stay in the ECU, with the two frames' code.
+The image then in the ECU stays — `wot4`'s main map, and from its
+write `wot4-air`'s row by the intake air.
 1. **020 with the pulls once more on the first captured drive at about
    20 °C outside or over** — a few months off — by the protocol
    (below) as a drive read on the pulls: the pulls, no warm stop, **no
@@ -161,7 +212,7 @@ change's own step says which.
      *the owner*, 20/12: whichever is plugged in); on a captured drive
      alone the capture's first fault page (0x6B1) is it.
 2. The USBtin capture from before the ignition, **no VCDS log** on an
-   image with both frames (`…-tel3`, `…-tel4`, `…-tel5`, `…-tel6`; the image in the ECU)
+   image with both frames (`…-tel3` to `…-tel7`; the image in the ECU)
    unless the step names groups. On an image with 0x6B0 alone: 003,
    014 003 on a drive read on the idle; without the frame: 014 001
    003.
@@ -279,6 +330,108 @@ cylinders**, and no control drive (*the owner*: the whole corpus is
 the check). *Not known*: why the ECU does it — an image that changed
 its code, not its maps, could move it; a run the mark does not name
 has no names.
+
+## `…-wot4-air-tel7` — why, and how it is read
+
+**Asked by the owner** (21/12/2026, two things in one message and one
+more after the answer to the first): **C15 started** — the front probe
+in the ECU's frame more often than page 2's once in 40 ms
+(`../proposals.md`, C15 until then) — and, **before it, the logs read
+once more on whether the knock about 5,000 rpm is still too much and
+whether the new image should take spark off there**; then, on the
+answer (it rises with the intake air): **"adjust it so that it stands
+within our limits of knock at an intake air over 30 °C too"** — the
+summer in mind, when the intake reads 50 °C in a queue.
+
+**What the logs said** (`open.md` S4, *The knock by the intake air*):
+on the six frame captures on `wot4`'s maps (`94`, `97`–`101`) full
+throttle at 4,800–5,900 rpm knocked **0.11 times a 10 s with the
+intake air under 12 °C** (187.5 s, 2), **0.97 at 12–20 °C** (72.0 s,
+7), **2.92 at 20–30 °C** (20.6 s, 6) **and 9.84 from 30 °C** (7.1 s,
+7) — about threefold from one band to the next. In the winter's air
+the row at 5,000 rpm is where `wot4` put it; in warm air both rows are
+far over the rule, the row at 5,600 rpm (+3° over the original) the
+more. **The original takes nothing off the spark by the intake air
+from 5,000 rpm** (its map's last row is neutral; `ecu/README.md`, *The
+spark by the intake air*), and that map is shown to act where it holds
+anything (417 of 461 samples at 3,000–4,000 rpm in air of 20–40 °C).
+
+**What is written**:
+`cyl2860-adv8-swing6-throttle-gate-wot4-air-tel7`, release 3, SHA-256
+`d4e431f1…85d9`, 272 bytes from release 2 —
+- **the intake-air map's row at 5,000 rpm at 30 / 30 / 26 / 23 / 22 /
+  21 / 20 / 19** (0 / 9.75 / 20.25 / 39.75 / 50.25 / 60 / 75 / 90 °C):
+  floored, 1 step of 0.75 °CA off at 12 °C, 3 at 16, 5 at 25, 7 at 35,
+  8 from 40 to 50; nothing under 9.75 °C; the main map `wot4`'s, cell
+  for cell. By a rate that about doubles with a step (1.9; S4) the
+  stretch at 5,300–5,900 rpm needs 2, 5 and 7 steps in the three warm
+  bands to stand under 0.3 a 10 s, the stretch at 4,800–5,300 rpm 2, 3
+  and 5. **Its cost**: half of it at 4,500 rpm (the rows at 4,000 and
+  5,000 are weighed), where the knock asked for nothing, and a step or
+  two more than the row at 5,000 rpm needed in warm air. Every step
+  can be given back cell by cell (`sparkmap.py recipe … --air`) where
+  a warm drive shows a row silent;
+- **0x6B3**, the front probe of every pass of the running engine, six
+  to a frame once in 40 ms (`ecu/README.md`, *The front probe at every
+  conversion*): the ECU converts the probe once in 10 ms and sent one
+  conversion in four. **Why not once a stroke**, as C15 had it: a byte
+  latched at the stroke is up to 10 ms old and of no known age, four a
+  cycle at the idle; every conversion is 15 a cycle, dated by the A/D
+  scan's place in the frame. `…-tel6`'s code byte for byte beside it;
+- everything else release 2's: the four maps, the idle's bytes and
+  their requests, 0x6B0, 0x6B1, 0x6B2, the clearing over CAN. The
+  records' compatibility is release 2's, so set B saved under release
+  2 reads whole — **if the kept RAM outlives the write, which is not
+  known** (release 2 went over an image with nothing saved): Part 1's
+  step 2 reads it and saves B again if not.
+
+**Why the pulls twice, and the stop**: the row moves nothing in air
+under 9.75 °C, so pulls in December's night air (the intake at 8–16 °C
+on `94`, `97`, `98`) read only that nothing else moved. **The warm
+intake air is made by the stop**: `101`'s first pulls, six minutes into a
+capture begun after the stop before it, ran at 44–36 °C and held ten
+knocks in about 16 s of full throttle — the band the change is for,
+in winter. The stop itself is 0x6B3's first reading at the idle (the
+probe by cylinder is read on standing stops) and set B's second, with
+`101` beside it.
+
+**Predicted before it is made**:
+- **the knock, by `ecuframe.py --knocks`' table by the intake air**
+  (4,800–5,900 rpm at full throttle): **under 12 °C as before** — a
+  stretch of 40 s or more at 0.3 a 10 s or under (the six: 0.11);
+  **12–20 °C at 0.3 or under** where 0.97 stood; **from 20 °C, where
+  12.5 s held 4 knocks and 7.1 s held 7 on `101`: none or one in each
+  10 s of full throttle** (0.2–0.3 by the doubling). **A miss: three
+  or more knocks in 10 s of full throttle with the intake over 20 °C**
+  — then the steps were too few or the doubling does not hold in
+  heat-soaked air. A band under 5 s on the drive is not read;
+- **the spark itself**: 0x6B1's common spark a second and a half or
+  more into a pull from 5,000 rpm stands on `sparkmap.angle()` less
+  `sparkmap.air_steps()` at the frame's intake air (the main sum alone
+  under 9.75 °C) — as 3,000–4,000 rpm stands on it today;
+- **nothing else moves**: `--before 101 --expect rpm= fuel_lh= air=
+  advance= d1= d3= d4= d2= weak3= misf_ecu= wot_mg= wot_b7= --record
+  wot4-air-tel7` — the ring adds 199 bytes run once a pass and touches
+  no cell the engine reads; the row lies above every engine speed of
+  the idle. `pull_ratio` is left out: the warm pulls are fewer degrees
+  on purpose. A figure that leaves its range is the code's until a
+  second drive says otherwise;
+- **0x6B3** (`ecuframe.py --probe`): 25 frames a second from the
+  running engine's first pass, none before the start; its last sample
+  the front probe of 0x6B0's page 2 of the same burst; **the scan's
+  place one value, or two next to each other** — the pass locked to
+  the scan, each pass a new conversion. A place that wanders through
+  all thirty says they are not locked: then about one pass in ten
+  repeats a conversion or skips one, the shared bytes count them, and
+  the samples are dated one by one. The adapter's catch of 0x6B0 and
+  0x6B1 is not to fall with 25 frames a second more
+  (`ecuframe.py`'s report, `framecheck.py`).
+
+**What it does not decide**: whether the ripple at 100 a second names
+the cylinders better than page 2's (`probecyl.py` is taught the ring
+on this capture, not before), and the summer — these are heat-soaked
+pulls on a winter night, small samples; the drive at 20 °C outside
+(*Later*, Part 1) stays the reading of July.
 
 ## `…-tel6` — why, and how it is read
 
@@ -888,6 +1041,12 @@ ranking is.
   predicted, neither past its threshold — not shown, as *What one
   evening can show* expected; 3's weak strokes out of reach, the pair
   1/4 by name not shown.
+- **`…-wot4-air-tel7`** (the spark by the intake air from 5,000 rpm
+  and the front probe's frame 0x6B3; the pulls and the warm stop both;
+  *`…-wot4-air-tel7` — why*, above): `--before 101 --expect rpm=
+  fuel_lh= air= advance= d1= d3= d4= d2= weak3= misf_ecu= wot_mg=
+  wot_b7= --record wot4-air-tel7`; the knock by the intake air and the
+  spark against the map read beside it, as written there.
 - **Step 3, repair A — the soak of 3's and 4's chambers and inlet
   ports, and the EPR flush** (a repair: the pulls and the warm stop
   both): `--expect floor_d3+@H13 swells_h-@H1

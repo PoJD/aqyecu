@@ -233,7 +233,7 @@ def refusal(status, n, rpm, kind=None):
     still and not locked."""
     if status is None:
         return (f"no 0x{m59tel.CAN_ID3:03X} on the bus -- this image takes no "
-                "selection (a recipe ending in -tel5 or -tel6), the ignition is "
+                "selection (a recipe ending in -tel5, -tel6 or -tel7), the ignition is "
                 "off, or a -tel5 image's engine has started since its reset "
                 "(its 0x6B2 stops then)")
     six = status["version"] == m59tel.STATUS6 >> 4

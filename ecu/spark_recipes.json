@@ -1,0 +1,9 @@
+{
+  "fuel34b-adv8-swing6-throttle-gate-wot4-air-tel4": {
+    "from": "fuel34b-adv8-swing6-throttle-gate-wot4-tel4",
+    "why": "The spark taken off by the intake air from 5,000 rpm (the owner's word 21/12/2026: within the knock rule in air over 30 degC too, the summer in mind). wot4's main map as it is; the intake-air map's row at 5,000 rpm, which the original holds at its neutral 30 and which stands for every speed above, at 30 / 30 / 26 / 23 / 22 / 21 / 20 / 19 for 0 / 9.75 / 20.25 / 39.75 / 50.25 / 60 / 75 / 90 degC: floored, 1 step off at 12 degC, 3 at 16, 5 at 25, 7 at 35, 8 from 40. Read on the six frame captures on wot4 (94, 97-101): full throttle at 4,800-5,900 rpm knocked 0.11 times a 10 s in intake air under 12 degC, 0.97 at 12-20, 2.92 at 20-30 and 9.84 from 30 (187.5, 72.0, 20.6 and 7.1 s); by a rate that doubles a step the row at 5,600 rpm needs 2, 5 and 7 steps there to stand under 0.3. Between 4,000 and 5,000 rpm the rows are weighed: half of it at 4,500 rpm, where nothing asked for it.",
+    "air": {
+      "5000": {"20": [30, 26], "40": [30, 23], "50": [30, 22], "60": [30, 21], "75": [30, 20], "90": [30, 19]}
+    }
+  }
+}

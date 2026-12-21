@@ -13,5 +13,12 @@
     "sha256": "bc6e786f5d9e75bbba36d2564566b33ec21dc22861e238fbe261bd5beb6209e2",
     "built": "20/12/2026",
     "why": "Release 1 with the status's schedule before the start put right, and nothing else: a status due (the boot, a request, the lock, every 16th burst) is sent once, in its window ahead of the pair or, where a burst has none, behind the pair. 124 bytes from release 1: bank 5's part (116), patch A's jump (1), the release (1), the balance (6); the maps, bank 8, the wrapper, the records' compatibility as release 1's. Built from the owner's original at the desk, m59img.py verify OK; written to the car 20-21/12/2026 night, 23:06-23:22, over release 1, and driven: captures 98-101, its status before the start and with the engine running, set B saved. Rollback: cyl2860-adv8-swing6-throttle-gate-wot4-tel4 (8f975bc14054b18e9020b6d57188d6b90eb2da4441faeca32acf78fbc37d4f33)."
+  },
+  "3": {
+    "recipe": "cyl2860-adv8-swing6-throttle-gate-wot4-air-tel7",
+    "commit": "869a8cb",
+    "sha256": "d4e431f1562ec5cd3116720b605d5ca9d707d2b8f7ae3ea267dbeca4f1a585d9",
+    "built": "21/12/2026",
+    "why": "The first -tel7 image: release 2's code byte for byte and the front probe at every conversion on a third frame, 0x6B3 (proposals.md's C15, on the owner's word 21/12/2026: the dispatcher's jump into bank 8 turned to 199 bytes that keep the probe of each pass in message object 14 and send the last six once in 40 ms), on wot4-air's spark -- the intake-air map's row at 5,000 rpm at 30 / 30 / 26 / 23 / 22 / 21 / 20 / 19, his word the same day: the knock within the rule in warm air too. 272 bytes from release 2: the jump (2), the release (1), the intake-air map's cells (6), the ring (199), the balance (64); the maps, the wrapper, bank 5's and bank 8's parts and the records' compatibility as release 2's. Built from the owner's original at the desk, m59img.py verify OK; not written. Rollback: release 2 (bc6e786f5d9e75bbba36d2564566b33ec21dc22861e238fbe261bd5beb6209e2)."
   }
 }

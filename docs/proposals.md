@@ -48,7 +48,12 @@ which reads it** (was E9, with E2, E3 and E4), **is in the car since
 mean, 014 about one a minute, the grade 40. What makes cylinder 3 short
 is not named — H13, H1, H0, H20, H4 in the ranking's order (H4 to fifth 21/12) — and the
 confirmed steps are the
-spring's session (`plan.md` Step 3) and a drive at about 20 °C.
+spring's session (`plan.md` Step 3), a drive at about 20 °C and, since
+21/12, **the write of `…-wot4-air-tel7`** — the front probe at every
+conversion on a third frame (was C15 here; built that day,
+`ecu/README.md`, *The front probe at every conversion*) and the spark
+taken off by the intake air from 5,000 rpm (`engine-health/open.md` S4,
+*The knock by the intake air*).
 **`wot4` and `tel3`** (were C7 and C8 here, with C9 and C10) **were
 written in one image 19/12 evening** and read on `92`–`94`
 (`engine-health/idle-log.md`): the knock held in 5th as predicted, the
@@ -409,19 +414,6 @@ steps apart on 2 less 3). Ten warm minutes each
 after the first five, the capture alone, no write; 3's misfires on the
 first set as on F's stop (3 a minute there, no fault filed). It sits
 well in C11's second evening.
-
-### C15. The front probe latched once a stroke in the ECU's frame
-
-*New 21/12, from the same reading.* The frame carries the probe every
-40 ms — a quarter of an engine cycle at the idle, enough for the first
-harmonic (the two contrasts inside the pairs) and too slow for the
-second, pair against pair; from about 1,500 rpm it aliases. **The
-probe's value latched in each cylinder's segment, four bytes a cycle by
-the ECU's own cylinder counter**, would give each cylinder's gas against
-the four's mean, and the same at a cruise and under load, where 3's
-deficit fades. At the desk first: where the code reads the probe and
-how often, and whether the segment's routine (where the roughness is
-taken) can keep it. Its cost: code and a page of the frame, a write.
 
 ---
 
