@@ -157,7 +157,7 @@
   },
   "cylb-adv8-swing6-throttle-gate-wot4-air-tel8": {
     "from": "cyl2860-adv8-swing6-throttle-gate-wot4-air-tel7",
-    "save": 5,
+    "save": 6,
     "probe": true,
     "trim": {"speed": 0.0, "rpm": 1200, "coolant": null},
     "why": "The idle's four bytes trimmed by the ECU itself (the owner, 21/12/2026: docs/proposals.md's C18 taken up and built -- always learning, the learnt four kept in the retained RAM, the requests kept and switching it off, 0x6B2 as it is; the reach 4 steps; C16's SET with the engine running in the same image): ...-air-tel7's code and maps with set B (128 / 138 / 134 / 128 on 1 / 3 / 4 / 2) at the idle's rows, so an emptied RAM starts where the saved set stood, and the trim from there -- +1 on the roughest cylinder's byte, -1 on the smoothest's, a window of 256 evaluations, summed standing, to 1,200 rpm, at any coolant (the three limits are data: 0x06CCB).",

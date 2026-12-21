@@ -127,11 +127,13 @@ ecu/              the engine ECU (M5.9.2): Stage Z's image tools; no image
                   saving the image's four, the reach 4 steps, a SET
                   with the engine running too, the auditor after;
                   **release 4 held by the audit's A016 the same
-                  night, release 5 built in its place — the
-                  trim's cells in the kept RAM, the status held
-                  to its CRC, a running SET only standing at the
-                  idle — the auditor to see it before the write**;
-                  not written): `-tel7` and the trim, its limits
+                  night and release 5 by its A017, release 6
+                  built in their place — the trim's cells in the
+                  kept RAM, the status held to its CRC, a running
+                  SET only standing at the idle, the status's
+                  object taken back after a bus-off whatever its
+                  data — the auditor to see it before the
+                  write**; not written): `-tel7` and the trim, its limits
                   three bytes of the recipe (`--trim-speed`,
                   `--trim-rpm`, `--trim-coolant`; standing, 1,200
                   rpm, any coolant), the release on 0x6B2 telling a
@@ -731,8 +733,8 @@ his phone. Check the platform and for a VCDS install; if unclear, ask once.
   a SET may be sent with the engine running too** (`--running`, *the
   maintainer*, 21/12 evening: C16 built into the same image; **from
   release 5 the ECU takes it only with the car standing at the idle**,
-  and every line at the car carries `--release 5`, which sends nothing
-  to an image of another release) — on his
+  and every line at the car carries `--release 6`, the release built
+  for the write, which sends nothing to an image of another release) — on his
   word for that one request like every other; its lines go to him and into
   the session's commit; without `--confirm` it only listens. **Nothing
   else in this repository writes to the bus**, and the rule on VCDS
@@ -805,7 +807,7 @@ python tools/changecheck.py add FILE [--event-en .. --event-cs .. --until S --da
 python tools/displaylog.py fetch LINK --out DIR; add --time T --drv-health H --drv-min N [--drv-misf-ecu M --weak-by B --weak-cyl C --drv-retard R --drv-knocks K --adapt1 A --adapt2 A]; compare [--at DATE]   # the display's drive summaries from his photographs (to 2.1 --drv-misf, --drv-weak)
 python tools/weakcontext.py --bus FILE...   # 6 s before to 4 s after every weak stroke, 3's and the others', less random moments; --strokes, --coupling, --split CH, --vcds (the logs SESSIONS lists, set and trimmed on the idle; on a capture without, the fields the ECU's frames carry), --spark (003's advance against engine speed), --phase (the strokes against the lambda loop's swing; on a capture without a VCDS log the frame's controller, every frame), --svg OUT [--lang cs]
 python tools/swingscan.py shape LOG... | dose NN... [--pairs] | phase NN...   # the lambda loop's swing: its shape, weak strokes by its value (scenarios only), 2 and 3 apart by phase, state and load; dose and phase on a capture without a VCDS log from the ECU's frame 0x6B0
-python tools/probecyl.py FILE... [--windows MIN] [--bytes 1=V 3=V 4=V 2=V] [--dips] [--cold] [--write] | --fit   # the mixture by cylinder from the front probe (a capture with 0x6B0): the probe's ripple once an engine cycle, read against the mark's stroke count, as two contrasts inside the pairs -- 1 less 4, 2 less 3 -- in steps of the fuel factor, by the probe and less the idle's bytes (--bytes, else cylinder-fuel.csv, else 0x6B2), the rear probe as the control and the strokes' work beside it, and the same with the probe in its turn alone; **on a capture with 0x6B3 the ring beside it** -- the probe at every conversion: the same ripple at half the error, the cycle's harmonics 2-4, and by the probe's level the second harmonic against the first (the probe's bent curve, or a pair against the other); --windows: each stop in pieces; --dips: the probe after weak strokes (a lean dip 0.4 s on; at 10 ms on the ring, a hundred weak strokes or none); --cold: the cold standing stops too, never written; --write: the whole stops into docs/engine-health/probe-cylinders.csv; --fit: the gain and the engine's own part from that table, each stop left out in turn (open.md S1, *The mixture by cylinder, from the front probe*, *The probe at every conversion*)
+python tools/probecyl.py FILE... [--windows MIN] [--bytes 1=V 3=V 4=V 2=V] [--dips] [--cold] [--write] | --fit   # the mixture by cylinder from the front probe (a capture with 0x6B0): the probe's ripple once an engine cycle, read against the mark's stroke count, as two contrasts inside the pairs -- 1 less 4, 2 less 3 -- in steps of the fuel factor, by the probe and less the idle's bytes (--bytes, else cylinder-fuel.csv by each stretch's own time, else 0x6B2; a stop or a piece with more than one set in it on none, and no row of the table), the rear probe as the control and the strokes' work beside it, and the same with the probe in its turn alone; **on a capture with 0x6B3 the ring beside it** -- the probe at every conversion: the same ripple at half the error, the cycle's harmonics 2-4, and by the probe's level the second harmonic against the first (the probe's bent curve, or a pair against the other); --windows: each stop in pieces; --dips: the probe after weak strokes (a lean dip 0.4 s on; at 10 ms on the ring, a hundred weak strokes or none); --cold: the cold standing stops too, never written; --write: the whole stops into docs/engine-health/probe-cylinders.csv; --fit: the gain and the engine's own part from that table, each stop left out in turn (open.md S1, *The mixture by cylinder, from the front probe*, *The probe at every conversion*)
 python tools/misfthreshold.py FILE... [--each]   # the roughness at which the ECU counts a misfire, from its own frame 0x6B0 (a capture with it): every evaluation caught, each cylinder's roughness in whole units (the high byte the code compares), whether a count followed it, warm and cold by engine speed and load (A6), the lowest unit counted; and what was not counted with detection off (open.md S3, *The threshold read on the car*)
 python tools/loadaxis.py LOG [--air]   # a VCDS 006 log: the lambda gain maps' load A6 by window, D rebuilt from 006.4 and 006.3; --air: A6 against 003's air a revolution; a capture with both frames: the ECU's own A6 and D, and D's rebuild held to the CA92 it sends
 python tools/altfactor.py LOG... [--image original.bin]   # (a capture with both frames in a log's place, the ECU's own A6) the ECU's cap on the load (014.2 at 99.5 % at full throttle), its altitude factor rebuilt, the air against the throttle model by angle; --direct: on a log with 006, the rebuild against 006.4 and 006.3, by stable minutes; --fit [--hold NAME]: the throttle model fitted to the logs' air as one angle curve (`m59img.py`'s `THROTTLE_REMAP`), drives held out read against it

@@ -79,7 +79,7 @@ ECU's own source and carries the four the trim has reached, and the
 requests are the switch:
 
     python tools/ecufuel.py --expect image                       # the ECU's own, whatever four
-    python tools/ecufuel.py --expect image 1=128 2=128 3=138 4=134 --release 5   # and that image
+    python tools/ecufuel.py --expect image 1=128 2=128 3=138 4=134 --release 6   # and that image
     python tools/ecufuel.py --save 1=128 2=128 3=138 4=134 --confirm --persistent   # the trim off, these four
     python tools/ecufuel.py --fix --confirm --persistent         # the trim off, the image's own four
     python tools/ecufuel.py --restore --confirm --persistent     # the trim on again, from the image's four
@@ -99,8 +99,10 @@ to the image expected** (the audit's A016.4): another release, a status
 that is not whole or none at all, and nothing is sent, and a listening
 `--expect` is not as expected. **A status that turns FALLBACK with the
 engine running** on such an image is the ECU's word that its own status
-failed its CRC (release 5 on): the image's four in force, the trim off
-until the next key-on, the kept record untouched.
+failed its CRC (release 5 on; from release 6 also when the ECU's own
+set-up had cleared the status's object, the audit's A017.1): the
+image's four in force, the trim off until the next key-on, the kept
+record untouched.
 
 **Who runs it** (CLAUDE.md): the owner, or a session on his word, each
 time -- never as a step of a routine. With `ecuclear.py --confirm` it is

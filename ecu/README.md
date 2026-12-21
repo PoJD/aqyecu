@@ -3985,7 +3985,10 @@ cycles, a RESTORE back to IMAGE; **set B (128 / 138 / 134 / 128 on
   by this code (the ECU's own set-up clears it); if the running
   engine's set-up clears it, it is set up again with its data as they
   stood when they are a whole format 6 status, else left alone and
-  nothing sent.
+  nothing sent (**`…-tel8` from release 6 takes it back as FALLBACK
+  instead**, the audit's A017.1: left alone, a TEMP's or a SAVED's
+  changed byte is still what this image's wrapper reads — *The idle's
+  bytes trimmed by the ECU*, *What the audit changed again*).
 - **Where it is**: bank 5, the clearing's 208 bytes grown to **343 at
   `0x17DD8`–`0x17F2E`** (its way out and the request's first byte now
   into bank 8; 209 bytes of the bank stay erased; release 1: 326), and
@@ -4551,7 +4554,12 @@ had asked for the design first). **The auditor's review of it, A016,
 said no-go the same night, and the image was built again as release 5
 with its four findings answered** (*What the audit changed*, below;
 `docs/engine-health/audit-responses.md`, A016) — release 4 was never
-written. **Not written to the car.** `python cylfuel.py trim` replays
+written. **His review of release 5, A017, held the write once more**
+— an object the ECU's own set-up clears after a bus-off, together with
+a status that is not whole, left the engine fed by a changed byte with
+nothing said on 0x6B2 — **and the image was built again as release 6**
+(*What the audit changed again*, below; `audit-responses.md`, A017);
+release 5 was never written either. **Not written to the car.** `python cylfuel.py trim` replays
 its rule over the captures, and every figure of *What the replay says*
 is that tool's.
 
@@ -4620,7 +4628,7 @@ learning switched off over CAN**:
 | FIX (a request, no bytes) | SAVED, the image's own four, at every start | **off** — back to B whatever was learnt: the converter's gesture |
 | RESTORE (a request) | the ECU's own: the image's four | **on again**, what it had learnt forgotten |
 | a record the code cannot vouch for | FALLBACK: the image's four | off, nothing written — as today |
-| **a status the code cannot vouch for, the engine running** (release 5) | FALLBACK, locked, the image's four, from that pass to the key's end; the kept record as it was — **the next start reads it again** | off for the key cycle |
+| **a status the code cannot vouch for, the engine running** (release 5; **release 6: also when the ECU's own set-up has cleared the status's object, a bus-off**) | FALLBACK, locked, the image's four, from that pass to the key's end; the kept record as it was — **the next start reads it again** | off for the key cycle |
 
 - **The switch over CAN** (his condition for keeping the requests):
   **off** is a SAVE — of B, of the four the trim stands on, of any four
@@ -4737,33 +4745,39 @@ condition — the lambda loop closed is enough for him** — and his wish
 to learn while crawling in a queue too, under 20 km/h (*When it
 learns*: built for standing, the speed a byte of data).
 
-#### Built — `cylb-adv8-swing6-throttle-gate-wot4-air-tel8`, release 5
+#### Built — `cylb-adv8-swing6-throttle-gate-wot4-air-tel8`, release 6
 
 `python cylfuel.py recipe cylb-adv8-swing6-throttle-gate-wot4-air-tel8
 ORIG --from cyl2860-adv8-swing6-throttle-gate-wot4-air-tel7 --idle 1=128
-3=138 4=134 2=128 --save 5 --probe --trim --why ".." --write`
+3=138 4=134 2=128 --save 6 --probe --trim --why ".." --write`
 (`--trim-speed KMH`, `--trim-rpm RPM`, `--trim-coolant C` for other
 limits than standing, 1,200 rpm, any coolant). **SHA-256
-`5c9daf899f32fd1c5fb161e092f9d3d41d407c51440b0bdd4a3341ca902d268c`**,
+`5a8fdb09de692d6ccf32e1e256406f857f5af3a4b7ab4b8f9cb8f047fb7830f8`**,
 `m59img.py verify` OK, built from the owner's original at the desk;
-**not written**. Release 5 on 0x6B2's b1 (`tel_releases.json`): a tool
+**not written**. Release 6 on 0x6B2's b1 (`tel_releases.json`): a tool
 knows by it that the image trims (`tools/ecuframe.py`, `trims()`).
-**Release 4** (`7fff1d4aabbc6fda392515919f13f31877d9da9000c72a7d49e3422262245afc`,
-built the same evening) **was never written and is not to be**: the
-audit's A016 (*What the audit changed*, below); `tel_releases.json`
-keeps it, superseded.
+**Release 4** (`7fff1d4aabbc6fda392515919f13f31877d9da9000c72a7d49e3422262245afc`)
+**and release 5** (`5c9daf899f32fd1c5fb161e092f9d3d41d407c51440b0bdd4a3341ca902d268c`),
+both built the same evening, **were never written and are not to be**:
+the audit's A016 and A017 (*What the audit changed*, *What the audit
+changed again*, below); `tel_releases.json` keeps them, superseded.
 
 - **What it is made of**: `…-air-tel7`'s spark, frames, clearing and
-  ring (release 3, in the car), and **2,759 bytes from it** — set B at
+  ring (release 3, in the car), and **2,769 bytes from it** — set B at
   the idle's rows of the four maps (32: 128 / 138 / 134 / 128 on 1 / 3
   / 4 / 2, so that an emptied RAM starts where the saved set stood —
   the name's `cylb`), the wrapper (5 bytes of its 108), bank 8's part
-  (1,768 bytes for 1,605, 1,508 of them other), the ring's last jump
+  (1,772 bytes for 1,605, 1,520 of them other), the ring's last jump
   (1), the trim (1,182 new bytes at `0x23100`, 338 instructions), the
   compatibility, the release and the trim's three limits (6, at
-  `0x06CC8`–`0x06CCD`) and the balance block (25). **Bank 5's part and
-  the trampoline are release 3's byte for byte.** 6,688 bytes from the
+  `0x06CC8`–`0x06CCD`) and the balance block (23). **Bank 5's part and
+  the trampoline are release 3's byte for byte.** 6,689 bytes from the
   original. Left erased: 2,658 bytes of bank 8 behind the trim.
+  **From release 5: 1,059 bytes** — 13 instructions in `run` for 11
+  (four bytes more: bank 8's part behind them moved, 1,047 bytes
+  other), the trim's eight calls into it (8), the release (1), the
+  balance (3); the wrapper, the ring, the maps and the trim's own
+  instructions are release 5's.
 - **A record of release 3 is not read**: the compatibility binds the
   wrapper's meaning too (`SEMANTICS` 2), and a record now means
   another thing — the kind a RESTORE wrote empty carries the trim's
@@ -4790,7 +4804,9 @@ keeps it, superseded.
   together the image's four together — else FALLBACK; a SAVE's four
   keep a request's limits); **every seal of the status is preceded by a
   check of the one before** (`sound`, below); a request is eight
-  received bytes or none; `run` ends in `LJMP 23100`.
+  received bytes or none; **`run` takes object 13 back, in the pass
+  that finds it cleared, whatever its data** (release 6, *What the
+  audit changed again*); `run` ends in `LJMP 23100`.
 - **The trim's part** (`TEL8_TRIM`, `m59tel.build_trim`), each pass of
   the running engine: object 12 polled for a request (*The requests
   with the engine running*); the conditions (*When it learns*); the
@@ -4818,7 +4834,13 @@ keeps it, superseded.
   key cycle, **nothing is written to the kept window**, and the next
   start reads the last whole record as any start does. Before the
   start a request is still judged after it (a SET takes its own four);
-  a broken status is never the base of a record.
+  a broken status is never the base of a record. **Nor is an object
+  the controller has lost a way past it** (release 6; the audit's
+  A017.1): the ECU's own set-up after a bus-off (`0x163D4`) writes
+  `55` to control 0 of objects 9 to 15 and leaves their data, and the
+  wrapper reads those data whether the object is valid or not — so
+  `run` holds the status to its CRC there too and sets the object up
+  again at once, with the status as it stood or with the fault's.
 - **Where its figures are kept** — eleven bytes at the end of the kept
   window, `C770`–`C77A` (`WORK`): **the four sums as words at
   `C770`–`C776`, even addresses**, the window's count at `C778`, the
@@ -4864,10 +4886,69 @@ accepted). What release 5 does about each:
   *Reading its captures*): a status that stays on B says the image
   boots, not that the trim runs.
 
+#### What the audit changed again — release 6 (A017, 21/12/2026 late night)
+
+The review of release 5 (`docs/audit/engine-health/A017-tel8.md`) found
+A016's four reproductions passing on it and **held the write on one
+path** — run again here on the built image before anything was changed
+(`docs/engine-health/audit-responses.md`, A017: accepted):
+
+- **What release 5 did** (A017.1). With the engine running, `run` set
+  object 13 up again after the ECU's own set-up had cleared it **only
+  when its data were a whole format 6 status**, and otherwise left the
+  object alone — `…-tel6`'s rule, from when the wrapper took the four
+  only for a request's sources. The periodic check of the CRC (`sound`)
+  stands behind that test, so it never ran; the trim skips an object
+  that is not valid; **and the wrapper in bank 7 asks neither**: it
+  read the source and a byte in range and fed by them. A bus-off's
+  set-up and one changed bit of the status together — from set B, bit 3
+  of cylinder 3's byte: 138 read as 130 — **fed the engine that byte to
+  the key's end, and 0x6B2 was never sent again**. On the built image:
+  each of the status's 64 bits with the object cleared, 64 of 64 silent
+  from the ECU's own four, a TEMP and a SAVED alike, a changed four fed
+  in 14, 32 and 32 of them; the kept records untouched and the next
+  boot right, as the review says.
+- **What release 6 does.** `run` **takes the object back in the pass
+  that finds it cleared, whatever its data**: the status held to its
+  CRC (`sound`) — whole: set up again as it stood, the ECU's own four,
+  a TEMP or a SAVED, the trim going on; **not whole: the fault's state
+  first** (FALLBACK, locked, the image's own four, the release, the
+  number 0, sealed) — or, where the first byte is no format 6 status
+  at all, the fault's state by `fault`, `sound` entered past its test.
+  Then the object is set up and valid, and the status goes out on its
+  next burst. **From that pass on the wrapper feeds by the maps**, the
+  trim is off for the run, nothing is written to the kept window, and the
+  next start reads the last whole record. What is left is bounded, not
+  nought (*reasoned*): a lookup that comes between the controller's
+  set-up and the next `run`, one pass of some 10 ms, still reads the
+  byte as it stands; and a byte changed in a **valid** object stands to
+  the next send, 160 ms, as in release 5. **The wrapper is not changed**: a
+  test of the object's validity there would act one pass sooner at the
+  most, on every lookup of every cylinder for good, where a changed
+  byte in a valid object is caught at the next send anyway (160 ms;
+  *A status the code cannot vouch for*).
+- **What it cost**: four bytes of bank 8's part (13 instructions in
+  `run` for 11; 20 bytes left before the ring), no byte of the trim's
+  (one label); a pass that takes the object back runs 342 to 357
+  instructions, once after a bus-off (*What a pass costs*). The plain
+  pass, the status's burst and a step are release 5's to the
+  instruction.
+- **What it does not reach**: `…-tel6` and `…-tel7` — **release 3, in
+  the car** — keep the old rule: an object lost with a changed byte is
+  left alone there, and under TEMP or SAVED the wrapper goes on reading
+  the status (on the built release 3: a changed four fed in 24 of the
+  64 bits, 0x6B2 silent; on its own source, IMAGE, the wrapper reads
+  the maps and nothing is fed wrong). It takes two faults at once — a
+  bus-off and a changed bit in the CAN controller's RAM — is bounded by
+  the wrapper's range (124–140) and ends with the key; a status silent
+  with the engine running is what a tool now says (`tools/ecuframe.py`;
+  *Reading its captures*). And the review's list stands: nothing of
+  this has run on the processor.
+
 #### When it learns — standing, to 1,200 rpm, any coolant; the limits are data
 
 ```
-22C81 EC81  E7 7C 04           LJMP 23100
+22C85 EC85  E7 78 04           LJMP 23100
 
 23226 F226  B3 01 D0 E8 F7     LDB F7,E8D0[00]
 2322B F22B  37 F7 74           JBC F7,7,232A2
@@ -5008,11 +5089,11 @@ copy any more.
 
 #### At the desk
 
-`python m59tel.py --image ORIG` (the `...-tel8` part; `checks_all_tel8`): **81
+`python m59tel.py --image ORIG` (the `...-tel8` part; `checks_all_tel8`): **82
 checks with the owner's original, all passing** — `…-tel6`'s 44 on this
 code without the ring (the boot's states, the records, every request
 before the start, the status's schedule), `…-tel7`'s 8 on the ring in
-it, and 29 of its own (71 without the original: 39, 6 and 26), among
+it, and 30 of its own (72 without the original: 39, 6 and 27), among
 them:
 
 - **the trim on the interpreter against the rule in Python**
@@ -5036,6 +5117,17 @@ them:
   request, the lock at the first pass); **a record of the ECU's own
   four outside the trim's limits is FALLBACK at the boot**, the same
   bytes as a SAVE's stand;
+- **the object lost and the status not whole, together** (A017.1):
+  the ECU's set-up after a bus-off — `55` to control 0 of objects 9 to
+  15, their data left — from the ECU's own four in the pass that ends
+  a window with a step due, from a TEMP and from a SAVED. The status
+  whole: object 13 set up again with it as it stood, `F0`–`F5` and the
+  stack as they came, sent on its burst. **Each of its 64 bits changed,
+  from each of the three (192 cases): FALLBACK, locked, the image's
+  four, whole, the object valid, in that pass** — no step, no record,
+  the kept window as it was, sent on the next burst, the trim off for
+  the run, the next boot the four kept before; a first byte that is no
+  format 6 status, its CRC right, the same;
 - **the working cells** (A016.3): in the kept window, not foreign at
   the boot, cleared before the start, never written in a foreign
   window;
@@ -5056,10 +5148,15 @@ them:
 
 `test_m59tel.py` (`Tel8`) holds the assembler to the fixed bytes in
 `m59img.py` and runs the checks; `test_cylfuel.py` (`ATrim`) builds
-the image on the synthetic original. **The review's own script**
-(`docs/audit/engine-health/A016-replay.py`) pins release 4 by its
-digest and reproduces its findings on it; its scenarios run here on
-release 5 are in `docs/engine-health/audit-responses.md`, A016.
+the image on the synthetic original **and runs bank 8's recovery and
+bank 7's wrapper together on it** (A017.1's acceptance: the object
+lost and each of the status's 64 bits, from the three sources — the
+four the wrapper feeds are the maps' in that pass, at 800 rpm, and as
+before at 1,480). **The reviews' own scripts**
+(`docs/audit/engine-health/A016-replay.py`, `A017-replay.py`) pin
+release 4 and release 5 by their digests and reproduce their findings
+on them; their scenarios run here on the release that followed are in
+`docs/engine-health/audit-responses.md`, A016 and A017.
 
 #### What a pass costs — the hardware's limits (the owner, 21/12: confirmed in outline)
 
@@ -5079,6 +5176,7 @@ reasoned, the crystal not read off the board*):
 | an evaluation summed | 141 (145 a window's first) | 895 | 0.11 ms | once a batch, about 150 ms at the idle |
 | a window's end, nothing moved | 405 | 2,600 | 0.33 ms | once in 39 s |
 | a SET taken | 881 | 5,700 | 0.7 ms | on a request |
+| object 13 taken back after the ECU's set-up cleared it (release 6) | 342 to 357 | 2,300 | 0.3 ms | once after a bus-off |
 | **a step and its record** | 2,107 to 3,293 | 13,300 to 20,600 | **1.7 to 2.6 ms** | a window's end at most, 39 s apart; none once level |
 
 - **Every 10 ms it adds 26 instructions, some 23 µs — 0.2 % of the
@@ -5122,8 +5220,9 @@ reasoned, the crystal not read off the board*):
   interrupts', whose handlers stack the whole state and switch the
   register window (`PUSHA`, `LDB 14,…`; the vectors at `0x2000` and
   `0x2030`).
-- **Program memory**: bank 8 has 3,041 erased bytes left (2,658 in one
-  piece behind the trim), bank 7 537, bank 5 490.
+- **Program memory**: bank 8 has 3,037 erased bytes left (2,658 in one
+  piece behind the trim, 20 between its part and the ring), bank 7 537,
+  bank 5 490.
 - **Not known until the car**: the states of a data access to the CAN
   controller or a fetch from the flash (wait states are not in the
   table); whether a step's pass shows on the bus at all. **Its first
@@ -5140,7 +5239,17 @@ reasoned, the crystal not read off the board*):
   four it was held on**: `cylfuel.py stops` cuts each warm stop where
   the four change and makes a row of every piece of four minutes and
   more (`ecuframe.held_spans`), what is shorter left out and counted;
-  `probecyl.py` takes its bytes from the factor's table then.
+  `probecyl.py` takes its bytes from the factor's table then, **each
+  stop's and each piece's by its own time**: one that holds more than
+  one set is read by the probe alone and is no row of its table (the
+  audit's A017.3).
+- **A run's four are known only while 0x6B2 is heard** (the audit's
+  A017.2): one is sent every 160 ms, and more than 5 s of the engine
+  running without a whole one (`ecuframe.STATUS_LOST_S`) is LOST — the
+  run not settled, the stretch in no span; a trimming image needs one
+  from the running engine too. A key cycle's gap is not a loss. On
+  `98`–`103` the longest was 0.64–0.80 s, but for one of 1.92 s on `98`
+  (release 2; the other frames heard through it, its cause *not known*).
 - **CylConfig on the display** reads a number only for even bytes from
   128 (canfuel's `frames.md`): on a trimming image it reads "not
   known" most of the time (`docs/proposals.md`, E11).
@@ -5153,7 +5262,8 @@ reasoned, the crystal not read off the board*):
   trim is *not shown to run on the car*.
 - **FALLBACK, locked, with the engine running** is the image's word
   that it found its status's CRC broken (*A status the code cannot
-  vouch for*): `ecuframe.selection()` names it and leaves the run
+  vouch for*) — from release 6 also in an object the ECU's set-up had
+  cleared: `ecuframe.selection()` names it and leaves the run
   unsettled from that second; the four from there are the image's (B),
   and the next start is the last record's again.
 - **The filter of a capture is `…-tel7`'s** (`|6B0|6B1|6B2|6B3`).

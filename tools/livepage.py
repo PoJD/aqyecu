@@ -12,7 +12,11 @@ on http://127.0.0.1:PORT/ that asks for the state ten times a second:
   misfires counted in the last minute, the knock retard now and its rises
   in the last minute;
 - the lambda controller and the two probes, 032, the air, plate and spark
-  (0x6B1), the idle's four bytes and whose they are (0x6B2);
+  (0x6B1), the idle's four bytes and whose they are (0x6B2) -- **with
+  the age of the status they came in, and in red once it is lost**: the
+  engine running for more than `ecuframe.STATUS_LOST_S` with no whole
+  status heard (the audit's A017.2: the four shown are then the last
+  ones said, not the ones in use);
 - at a standstill with the engine running, the stop's own layout: its
   length against the warm stop's 25 minutes and the intake air against
   the stop's start; while driving, the load, the spark and the retard;
@@ -146,6 +150,9 @@ class State:
         self.f1 = {}                    # of 0x6B1's
         self.status = None              # 0x6B2's, ecuframe.status_of, its CRC whole
         self.status_bad = 0             # format 6 statuses with the CRC wrong (A015.3)
+        self.status_at = None           # when the last whole one was heard (A017.2)
+        self.status_ran = 0.0           # the engine's running since, seconds
+        self.rpm_at = None              # the last 0x280, for that running
         self.misf_prev = {}
         self.misf_rises = {c: collections.deque() for c in CYLS}
         self.retard_prev = {}
@@ -223,7 +230,15 @@ class State:
                 self.flow_hist.popleft()
         self.last_frame = now
         if cid == 0x280 and len(d) >= 8:
+            was = self.rpm
             self.rpm = (d[2] | d[3] << 8) / 4.0
+            # the engine's running with no whole status heard, as
+            # ecuframe.status_loss() reckons it: the key off, the engine
+            # stopped and the recording's own gaps are no part of it
+            if (self.status_at is not None and was and self.rpm > 0
+                    and now - self.rpm_at <= ecuframe.RUN_GAP_S):
+                self.status_ran += now - max(self.rpm_at, self.status_at)
+            self.rpm_at = now
             if self.rpm > RUNNING_RPM:
                 if self.engine_since is None:
                     self.engine_since = now
@@ -257,6 +272,7 @@ class State:
                 self.status_bad += 1
             elif st is not None:
                 self.status = st
+                self.status_at, self.status_ran = now, 0.0
         self._stop(now)
         if ((not self.rough_hist or now - self.rough_hist[-1][0] >= 0.2)
                 and all(f"rough{c}" in self.f0 for c in CYLS)):
@@ -357,7 +373,13 @@ class State:
             four = {"source": st["source"], "bytes": [c1, c2, c3, c4],
                     "display": m59tel.cylconfig(st["four"]), "release": st["release"],
                     "recipe": RELEASES.get(str(st["release"]), {}).get("recipe"),
-                    "crc_bad": self.status_bad}
+                    "crc_bad": self.status_bad,
+                    # the status's age, how long the engine has run since it,
+                    # and whether that is a loss (the audit's A017.2): the
+                    # four above are then the last said, not the ones in use
+                    "age": round(max(0.0, now - self.status_at), 1),
+                    "ran": round(self.status_ran, 1),
+                    "lost": self.status_ran > ecuframe.STATUS_LOST_S}
         records = [{"i": i + 1, "code": f"P{c:04X}", "words": faultwords.words(c) or "",
                     "line": line} for i, (c, line) in sorted(self.records.items())]
         return {

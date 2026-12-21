@@ -1316,7 +1316,17 @@ class Tel8(unittest.TestCase):
         with t.tel8():
             a = t.build_sel()[0]
             tr = t.build_trim(a)[0]
-            self.assertEqual(t.trim_entries(), {k: tr.labels[k] for k in ("near", "sound")})
+            self.assertEqual(t.trim_entries(),
+                             {k: tr.labels[k] for k in ("near", "sound", "fault")})
+            # `fault` is `sound` past its test of the CRC (the audit's
+            # A017.1: `run` makes the fault's state of an object lost whose
+            # data are no format 6 status), and `run` calls the two
+            at = a.labels["run"] - a.labels["sel"]
+            to = a.labels["r_valid"] - a.labels["sel"]
+            calls = [to_ for off, text, to_ in a.lines
+                     if at <= off < to and text.startswith("LCALL")]
+            self.assertEqual(calls, [tr.labels["fault"], tr.labels["sound"]])
+            self.assertGreater(tr.labels["fault"], tr.labels["sound"])
 
     def test_the_trim_in_python(self):
         own = (128, 138, 134, 128)
@@ -1354,7 +1364,7 @@ class Tel8(unittest.TestCase):
 
     def test_the_recipe_is_its_code(self):
         rec = m59img.RECIPES[self.NAME]
-        self.assertEqual((rec["fuelsave"], rec["probe"], rec["trim"]), (5, True, (0, 1200, None)))
+        self.assertEqual((rec["fuelsave"], rec["probe"], rec["trim"]), (6, True, (0, 1200, None)))
         self.assertTrue(all(rec["code"][a] == v for a, v in m59img.TELEMETRY8_CODE.items()))
         # set B at the idle's rows, the rest `...-air-tel7`'s maps
         seven = m59img.RECIPES["cyl2860-adv8-swing6-throttle-gate-wot4-air-tel7"]

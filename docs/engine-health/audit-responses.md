@@ -86,6 +86,9 @@ maintainer decides; a disputed finding keeps both views until he does.
 | A016.2 | accepted; the check at every send added, mine | 21/12/2026 night | `ecu/m59tel.py` (`sound`, `near`, `trim_near`, `trim_move`, `evaluate6`, `build_sel`); `ecu/README.md` *A status the code cannot vouch for*; `tools/ecuframe.py` (`selection`), `tools/test_ecuframe.py` |
 | A016.3 | accepted: the cells moved to kept RAM; **the controller's behaviour not settled, no longer asked** | 21/12/2026 night | `ecu/m59tel.py` (`T_N`, `T_LAST`, `T_SETTLE`); `plan.md` Part 1 *Next*, Part 2; `ecu/README.md` *Reading its captures* |
 | A016.4 | accepted; **a running SET only standing at the idle — the owner's to overturn**; the clearing's frame left (`proposals.md` C21) | 21/12/2026 night | `ecu/m59tel.py` (`request`, `t_listen`, `Ecu6._frame`), `tools/ecufuel.py` (`--release`), `tools/test_ecufuel.py`; `plan.md` Part 1 *Next*; `ecu/README.md` *The requests with the engine running*; `CLAUDE.md` |
+| A017.1 | accepted; **release 5 withdrawn, release 6 built, not written**; release 3 has the same branch | 21/12/2026 late night | `ecu/m59tel.py` (`build_sel`, `fault`, `checks_tel8`), `ecu/m59img.py`, `ecu/tel_releases.json`; `ecu/test_cylfuel.py`, `ecu/test_m59tel.py`; `ecu/README.md` *What the audit changed again*; `plan.md` |
+| A017.2 | accepted; the loss applied to releases 2 and 3 too | 21/12/2026 late night | `tools/ecuframe.py`, `tools/livepage.py`, `tools/livepage.html`; their tests; `ecu/README.md` *Reading its captures* |
+| A017.3 | accepted | 21/12/2026 late night | `tools/probecyl.py` (`held_bytes`, `stop_rows`, `write_table`), `tools/test_probecyl.py` |
 
 ---
 
@@ -2620,3 +2623,146 @@ recipe's at the commit `tel_releases.json` names for release 5.
 release 3 written again starts on its own image's four, (130, 136,
 134, 128), not on B — the write empties the kept RAM, and B was saved
 there by a request. 0x6B2 is read before B is assumed.
+
+## A017 — Release 5 and loss of live status (reviewed [`534be3d`](https://github.com/PoJD/aqyecu/commit/534be3d), build [`6dbb6c9`](https://github.com/PoJD/aqyecu/commit/6dbb6c9); answered 21/12/2026 late night)
+
+Read with `A017-replay.py` and `latest.md`. **The hold was right, and
+release 5 is withdrawn**: never written, kept in `ecu/tel_releases.json`
+as superseded. **Release 6 is built in its place** — the same recipe
+name, SHA-256
+`5a8fdb09de692d6ccf32e1e256406f857f5af3a4b7ab4b8f9cb8f047fb7830f8`,
+from the owner's original at the desk, `m59img.py verify` OK — **not
+written, and not to be until the auditor has seen it**.
+
+**What was run before anything was changed**:
+`python3 -I -B docs/audit/engine-health/A017-replay.py ORIG` at the
+reviewed tree (exit 0: release 5 by its digest, A016's scenarios
+passing, the four rows of the review's table, the two silent streams
+read as settled, the three probe rows on one label). At this commit it
+stops at its own pin, the recipe building release 6 now.
+
+### A017.1 — failed CAN recovery leaves invalid data in use: **accepted**
+
+**Reproduced with the project's own tools**, wider than the review's
+one bit: on the built release 5, `55` in control 0 of objects 9 to 15
+(the original's `0x163D4`, read again here: it writes that byte alone
+and leaves the data) and **each of the status's 64 bits**, from the
+ECU's own four, a TEMP and a SAVED, 64 passes each, the four fed by
+`cylfuel.run_site` on the image's own lookup at 800 rpm:
+
+| from | no 0x6B2 again | fed by a changed four | made FALLBACK |
+|---|---|---|---|
+| the ECU's own (128, 138, 134, 128) | 64 of 64 | 14 | 0 |
+| TEMP (130, 136, 132, 130) | 64 of 64 | 32 | 0 |
+| SAVED, the same four | 64 of 64 | 32 | 0 |
+
+The cause is the review's: `run` left an object whose status was not
+whole alone, past every later check, and the wrapper asks neither the
+object's validity nor the CRC. A016.2's answer here had said the
+status was held to its CRC "at every send"; an object that is never
+sent was outside it, and the desk check of that branch held the
+silence to be right without asking what the engine was fed.
+
+**Applied** (`ecu/m59tel.py`, `build_sel`'s `run`; `sound` and its
+second way in, `fault`): the object is taken back in the pass that
+finds it cleared, **whatever its data** — as it stood when the status
+is whole, else FALLBACK, locked, the image's four, whole. Against the
+acceptance:
+- **the image's maps at once**: from the first pass of `run` after the
+  loss. *Reasoned, and said plainly*: a lookup between the controller's
+  set-up and that pass, some 10 ms, can still read the changed byte. A
+  test of the object in the wrapper would not close it — the same byte
+  changed in a valid object stands to the next send, 160 ms, as before
+  — and would cost every lookup of every cylinder.
+- **a locked FALLBACK rebuilt and reported**: on the status's next
+  burst.
+- **the last good record kept, no learning for the run**: the kept
+  window byte for byte as it was, the trim off, the next boot the four
+  kept before.
+- **each damaged bit with the object lost, after a learned step too,
+  against the lookup and the later status**: on the built release 6,
+  64 of 64 from each of the ECU's own four, the four after a learned
+  step, a TEMP and a SAVED, 1,024 passes each: the maps' four fed,
+  FALLBACK whole, 64 sends, the next boot right.
+- **a whole status recovers as before**: the same status and the same
+  four, from all three sources.
+
+The review's table on release 6: 64 sends in every row, cylinder 3 fed
+138 in every row, the next boot 138, 138, 138 and 139; A016's scenarios
+pass as on release 5. Standing checks: `checks_tel8` (192 cases, the
+ECU's own in the pass that ends a window with a step due),
+`test_cylfuel.py`
+`test_an_object_lost_with_a_changed_status_feeds_by_the_maps` — **bank
+8's recovery and bank 7's lookup in one test**, which is what was
+missing. 82 desk checks with the original, all passing.
+
+**Release 3, in the car, has the same branch** (mine, not in the
+review): on its built image the same two faults leave 0x6B2 silent in
+64 of 64, and under TEMP or SAVED a changed four is fed in 24 of the 64
+— **B is SAVED in it now**. On its own source the wrapper reads the
+maps. It takes a bus-off and a changed bit in the controller's RAM in
+one key cycle, is bounded by 124–140 a byte at the idle's rows, and
+ends with the key; nothing on `98`–`103` shows either. No write is
+proposed for it: release 6 is the next image.
+
+### A017.2 — missing status can look settled: **accepted**
+
+Reproduced: five minutes of the engine running with no 0x6B2 after the
+start, or with two just after it, read as settled on B, one span from
+second 1 to 300; the live page showed the four with no age.
+
+**The real gaps** between whole statuses, the engine running, `98`–`103`
+(75,703 intervals): the longest 0.80 s on `99`–`101`, 0.64 s on `102` and
+`103` (the review's 641/640 ms), **and one of 1.92 s on `98`**, release
+2, with 0x280, 0x6B0 and 0x6B1 heard all through it — its cause *not
+known*. Key cycles' gaps (41.7 s on `101`, 8.0 s on `102`) are the engine
+stopped.
+
+**Applied** (`tools/ecuframe.py`: `status_loss`, `selection`,
+`held_spans`, `four_through`, the report; `tools/livepage.py`): more than
+**5 s** of the engine running with no whole status is LOST, named apart
+from FALLBACK and from a wrong CRC, the run not settled and the stretch
+in no span; a trimming image needs a status from the running engine; a
+key cycle's gap is counted apart; the live page shows the age and marks
+the loss. 5 s is 2.6 times the longest gap seen and a fifth of the
+trim's shortest window: a baseline on six captures, not a validated
+timeout. **Wider than asked, mine**: a loss unsettles releases 2 and 3
+too, whose silence is what A017.1's path looks like from outside. The
+readings of `98`–`103` are as before, one line of report more. The page
+itself was not looked at in a browser. Tests: `TheStatusHeard`,
+`TheFour`.
+
+### A017.3 — a changing stop can receive a single calibration label: **accepted**
+
+Reproduced on a stop of my own making (ten minutes, two rows of five in
+the factor's table, 138 then 139 on cylinder 3): the whole and both
+pieces on 138, and `--write` put the stop into the table as one row on
+138. The cause: `table_bytes` took the row that began nearest the
+stop's start, once a stop. **No figure of today is touched**: each of
+the 27 captures in `cylinder-fuel.csv` (37 rows) stands on one four, and
+the eight rows of `probe-cylinders.csv` are the fuel table's four over
+their whole length. The 0x6B2 way did not have the fault — it gives a
+capture's four only where none changed.
+
+**Applied** (`tools/probecyl.py`, `fuel_spans`, `held_bytes`,
+`stop_rows`, `write_table`): a stop and each piece of it take the four
+that hold **from its first second to its last**; one with more than one
+set in it, or with its bytes known for part of it alone, is read by the
+probe alone, with the reason said, and is no row of the table, so
+`--fit` never takes it. The review's case now reads 138, 139 and none
+for the whole. **Beyond the acceptance, mine**: a stop the table has no
+row for no longer borrows the nearest stop's bytes; and the pieces of a
+mixed stop are printed, not written — the table stays one row a stop.
+`probecyl.py --windows 5`, with `--cold` and without, on the 14 captures
+with 0x6B0 (`90`–`103`) and `--fit`: the same to the byte as before.
+Nine tests more in `test_probecyl.py`.
+
+### Found on the way — eleven tests that never ran
+
+`ecu/test_cylfuel.py` had two classes named `ATrim`; the second hid the
+first, so since `b0616ac` the `…-tel8` image's own tests there — the ones
+the response to A016 rested on beside the desk checks — **were never
+run**, and "all passing" did not cover them. Renamed and run: every
+failure was the tests' own (a fixture's lines out of order, recipes
+made twice, one message expected of another refusal), none the image's
+or the tools'. All pass now, A017.1's among them.

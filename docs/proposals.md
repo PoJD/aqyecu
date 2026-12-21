@@ -64,9 +64,10 @@ write** (was C14 here) — **taken into the plan by the owner, 21/12, and
 postponed by him the same day** behind **the idle's four bytes trimmed
 by the ECU itself** (was C18 here: each cylinder's roughness levelled
 as the engine runs), **now `plan.md` *Next*** — designed and built at
-the desk 21/12 as `…-air-tel8`, **release 5 since the audit's A016 held
-release 4 the same night**, not written (`ecu/README.md`,
-*The idle's bytes trimmed by the ECU*, *What the audit changed*;
+the desk 21/12 as `…-air-tel8`, **release 6 since the audit's A016 held
+release 4 and its A017 release 5 the same night**, not written (`ecu/README.md`,
+*The idle's bytes trimmed by the ECU*, *What the audit changed*, *What
+the audit changed again*;
 `ecu/cylfuel.py trim` replays its
 rule), **with the SET taken with the engine running in it** (was C16
 here: the sets alternated inside one stop — from release 5 standing at
@@ -462,7 +463,7 @@ engine's own part of the contrasts absent cold, on one stop).
 
 ### C21. The clearing's frame held to its length
 
-*New 21/12 night, from the audit's A016.4.* `…-tel8`'s release 5 takes
+*New 21/12 night, from the audit's A016.4.* `…-tel8` from release 5 takes
 a request (`F…`) only as eight received bytes; **the clearing's frame
 (`CLRFAULT`) is still taken whatever length the controller received**
 — its code is bank 5's, release 3's byte for byte, kept so on purpose.

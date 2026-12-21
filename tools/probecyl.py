@@ -121,7 +121,17 @@ capture's number, else from the ECU's own status 0x6B2 where the run is
 settled (`status_bytes`; a `...-tel5`, `...-tel6`, `...-tel7` or `...-tel8` capture); with none
 the contrasts are printed as the probe has them, nothing is said of what
 the engine adds, and `--write` writes nothing for that capture (the
-audit's A015.4). `aftercapture.py` runs it after every capture with
+audit's A015.4). **The table's bytes are a stretch's own** (the audit's
+A017.3; `held_bytes()`): each row of it holds from its `t0` for its
+`min`, and a stop -- or a piece under `--windows` -- takes the four that
+hold from its first second to its last. On an image that changes them
+with the engine running (`...-tel8`: a step of the trim, a SET) a stop
+can hold two sets: its pieces are then each read on their own four, **a
+piece or a whole stop with more than one set in it, or with its bytes
+known for part of it alone, is read by the probe alone** (no "less the
+bytes"), and such a stop is no row of the table (`--write` leaves it out
+and says so), so `--fit` never takes it for one setting.
+`aftercapture.py` runs it after every capture with
 0x6B0 (`probe`; with `--write`, the table).
 
 Standard library only.
@@ -184,6 +194,9 @@ ORDINARY_RPM = 4.0
 #: `dips()`: weak strokes a set needs (the loop's swing, 0.3 V, over their
 #: root is the noise: 100 leave 30 mV under a dip of 80 to 130).
 DIP_MIN = 100
+#: `held_bytes()`: the fuel factor's table gives a row's length in tenths
+#: of a minute, so a row's end is good to this many seconds.
+COVER_SLACK_S = 6.0
 
 TABLE = os.path.join(HERE, "..", "docs", "engine-health", "probe-cylinders.csv")
 FUEL_TABLE = os.path.join(HERE, "..", "docs", "engine-health", "cylinder-fuel.csv")
@@ -548,20 +561,59 @@ def number(path):
     return int(head) if head.isdigit() else None
 
 
-def table_bytes(cap, t0, table=FUEL_TABLE):
-    """The idle's bytes 1, 3, 4, 2 of the stop of capture `cap` that
-    starts nearest t0, from the fuel factor's table; None without one."""
+def fuel_spans(cap, table=FUEL_TABLE):
+    """The fuel factor's table for capture `cap` as stretches of time:
+    [(from s, to s, the idle's bytes 1, 3, 4, 2)], one a row, in order --
+    a row holds from its `t0` for its `min` minutes. [] without the
+    capture or the table."""
     if cap is None or not os.path.exists(table):
-        return None
-    best = None
+        return []
+    out = []
     with open(table, newline="") as fh:
         for row in csv.DictReader(fh):
             if int(row["cap"]) != cap:
                 continue
-            d = abs(float(row["t0"]) - t0)
-            if best is None or d < best[0]:
-                best = (d, tuple(int(row[k]) for k in ("f1", "f3", "f4", "f2")))
-    return best[1] if best else None
+            s = float(row["t0"])
+            out.append((s, s + 60.0 * float(row["min"]),
+                        tuple(int(row[k]) for k in ("f1", "f3", "f4", "f2"))))
+    return sorted(out)
+
+
+def held_bytes(spans, a, b):
+    """(the four that `spans` (`fuel_spans()`) hold from a to b, None) --
+    **one set of bytes through the whole of it, or none** (the audit's
+    A017.3: a stop was given the bytes of the row that began nearest its
+    start, and on an image that changes them with the engine running a
+    stop of two sets, and its second half, read as the first set's).
+    (None, None) where no row reaches into a..b: the table says nothing
+    of it. (None, why) where rows do and one four cannot be named: rows
+    of more than one set in it, or rows for part of it alone (what
+    `cylfuel.py stops` leaves out -- a stretch under four minutes on one
+    four, the time before the first status). The rows' ends are the
+    table's, a tenth of a minute: `COVER_SLACK_S` is allowed at each end
+    and at each joint, and a row that reaches in by no more counts for
+    nothing."""
+    slack = min(COVER_SLACK_S, 0.25 * (b - a))
+    near = sorted((s, e, f) for s, e, f in spans if min(e, b) - max(s, a) > slack)
+    if not near:
+        return None, None
+    if len({f for _, _, f in near}) > 1:
+        return None, "more than one set of bytes in it"
+    at = a
+    for s, e, _ in near:
+        if s - at > slack:
+            break
+        at = max(at, e)
+    if b - at > slack:
+        return None, "its bytes known for part of it alone"
+    return near[0][2], None
+
+
+def table_bytes(cap, a, b, table=FUEL_TABLE):
+    """`held_bytes()` of capture `cap` from a to b seconds by the fuel
+    factor's table: (the idle's bytes 1, 3, 4, 2, None), (None, None)
+    with nothing there, (None, why) with no one set."""
+    return held_bytes(fuel_spans(cap, table), a, b)
 
 
 def status_bytes(path):
@@ -655,7 +707,15 @@ def read(path, cold=False):
 def stop_rows(path, minutes=None, four=None, cold=False):
     """One dict a stop -- and, with `minutes`, one a piece of it -- of a
     capture: `FIELDS`, the ripple as `r`, the bytes' part as `x` (None
-    with no bytes known). **`whole` marks the stop's own row alone**, never
+    with no bytes known). **Each row takes the bytes held through its own
+    stretch** (the audit's A017.3): `four` if given, else the fuel
+    factor's table from the row's first second to its last
+    (`table_bytes()`), else -- where the table says nothing of it -- the
+    one four 0x6B2 gives the capture (`status_bytes()`); a row the table
+    holds more than one set for, or holds for part alone, has no bytes
+    (`x` None, `f1`-`f2` empty) and says why in `why`, so the pieces of a
+    stop the bytes changed in are each read on their own and the stop's
+    whole row on none. **`whole` marks the stop's own row alone**, never
     a piece that happens to span it (a window as long as the stop or
     longer is no piece; the audit's A015.4), and `minutes` must be a
     positive, finite length. On a capture with 0x6B3 each row holds the
@@ -672,11 +732,6 @@ def stop_rows(path, minutes=None, four=None, cold=False):
     for run in runs:
         phase = Phase(run)
         t0, t1 = run.T[1], run.T[-1]
-        f = four or table_bytes(cap, t0)
-        if f is None:
-            if not status:
-                status.append(status_bytes(path))
-            f = status[0]
         spans = [(t0, t1)]
         if minutes:
             a = t0
@@ -689,6 +744,11 @@ def stop_rows(path, minutes=None, four=None, cold=False):
             r, se, n = ripple(phase, front, a, b)
             if r is None:
                 continue
+            f, why = (four, None) if four else table_bytes(cap, a, b)
+            if f is None and why is None:         # the table silent: the capture's one four
+                if not status:
+                    status.append(status_bytes(path))
+                f = status[0]
             rr, _, _ = ripple(phase, rear, a, b)
             turn, turn_se, turn_n = ripple(phase, front, a, b, level=TURN)
             level = cylscan.deviation(run, *run.span(a, b))
@@ -699,7 +759,7 @@ def stop_rows(path, minutes=None, four=None, cold=False):
                        deg=round(math.degrees(cmath.phase(r)), 1),
                        se_mv=round(se * 1000.0, 2), pairs=n,
                        rear_mv=round(abs(rr) * 1000.0, 2) if rr is not None else "",
-                       r=r, x=from_bytes(f) if f else None, whole=i == 0,
+                       r=r, x=from_bytes(f) if f else None, why=why, whole=i == 0,
                        # the same two contrasts in the strokes' work, points
                        work=complex(level[1] - level[4], level[2] - level[3])
                        if level else None, ring=None,
@@ -733,6 +793,8 @@ def table_rows(table=TABLE):
         for row in csv.DictReader(fh):
             if float(row["from_min"]) != 0.0 or float(row["to_min"]) != float(row["min"]):
                 continue
+            if not all(row[k] for k in ("f1", "f3", "f4", "f2")):
+                continue                # no one set of bytes: nothing to fit on
             x = from_bytes(tuple(int(row[k]) for k in ("f1", "f3", "f4", "f2")))
             r = cmath.rect(float(row["mv"]) / 1000.0, math.radians(float(row["deg"])))
             out.append((int(row["cap"]), float(row["from_min"]), x, r))
@@ -744,8 +806,13 @@ def write_table(rows, table=TABLE):
     **Only complete records replace** (the audit's A015.4): a whole stop
     whose bytes are not known, or two whole rows of one stop, raise
     ValueError and nothing is written -- the table's rows for that
-    capture are never dropped for none."""
-    whole = [r for r in rows if r["whole"]]
+    capture are never dropped for none. **A whole stop held on more than
+    one set of bytes is no row** (`why`; the audit's A017.3: the table
+    is what `GAIN` is fitted on, a stop a set): it is left out, the
+    capture's other stops are written, and a row the table held for it
+    goes with the capture's old rows. Returns the rows written."""
+    whole = [r for r in rows if r["whole"] and not r.get("why")]
+    left = {str(r["cap"]) for r in rows if r["whole"] and r.get("why")}
     unknown = sorted({str(r["cap"]) for r in whole if r["x"] is None})
     if unknown:
         raise ValueError(f"no bytes known for a stop of {', '.join(unknown)}: "
@@ -754,7 +821,7 @@ def write_table(rows, table=TABLE):
     if len(keys) != len(set(keys)):
         raise ValueError("two whole rows for one stop: nothing written")
     kept = []
-    caps = {str(r["cap"]) for r in whole}
+    caps = {str(r["cap"]) for r in whole} | left
     if os.path.exists(table):
         with open(table, newline="") as fh:
             kept = [r for r in csv.DictReader(fh) if r["cap"] not in caps]
@@ -782,11 +849,18 @@ def report(path, minutes=None, four=None, out=sys.stdout, cold=False):
         print(f"    no {'' if cold else 'warm '}named stop of four minutes with the "
               "ECU's frame", file=out)
         return rows
+    stop = None                                   # the whole row's four: a piece says its own
     for row in rows:
         x = contrasts(row["r"])
+        four = tuple(row[k] for k in ("f1", "f3", "f4", "f2"))
+        named = "bytes 1=%s 3=%s 4=%s 2=%s" % four
         if row["whole"]:
-            bytes_ = ("bytes 1=%s 3=%s 4=%s 2=%s" % tuple(row[k] for k in ("f1", "f3", "f4", "f2"))
-                      if row["x"] is not None else "bytes not known")
+            stop = four
+            bytes_ = (named if row["x"] is not None else
+                      f"no one set of bytes for the whole stop ({row['why']}): "
+                      "read by the probe alone, and no row of the table"
+                      + ("" if minutes else "; --windows reads its pieces")
+                      if row.get("why") else "bytes not known")
             print(f"  {row['t0']:6d} s  {row['min']:5.1f} min  {bytes_}", file=out)
             head = "      whole    "
         else:
@@ -795,7 +869,11 @@ def report(path, minutes=None, four=None, out=sys.stdout, cold=False):
                 f"(se {row['se_mv']:.1f}; rear {row['rear_mv']} mV) | by the probe "
                 f"{_pair(x)}")
         if row["x"] is not None:
+            if four != stop:                      # the bytes changed in the stop
+                line += f" | on {named}"
             line += f" | less the bytes {_pair(x - row['x'])}"
+        elif row.get("why") and not row["whole"]:
+            line += f" | no one set of bytes ({row['why']})"
         if row["work"] is not None:
             line += f" | the strokes' work, points {_pair(row['work'])}"
         ring = row["ring"]
@@ -959,13 +1037,15 @@ def main(argv=None):
                     help="each stop in pieces of MIN minutes too")
     ap.add_argument("--bytes", nargs=4, metavar="C=V",
                     help="the idle's four bytes, 1=V 3=V 4=V 2=V (else the fuel "
-                         "factor's table by the capture's number, else 0x6B2)")
+                         "factor's table by the capture's number and each stretch's "
+                         "own time, else 0x6B2)")
     ap.add_argument("--dips", action="store_true",
                     help="the probe after each cylinder's weak strokes")
     ap.add_argument("--cold", action="store_true",
                     help="the cold standing stops too (never written to the table)")
     ap.add_argument("--write", action="store_true",
-                    help="the whole stops into docs/engine-health/probe-cylinders.csv")
+                    help="the whole stops into docs/engine-health/probe-cylinders.csv "
+                         "(a stop held on more than one set of bytes is left out)")
     ap.add_argument("--fit", action="store_true",
                     help="GAIN and the engine's own part from the table")
     args = ap.parse_args(argv)
@@ -987,7 +1067,10 @@ def main(argv=None):
             except ValueError as e:
                 print(f"    NOT WRITTEN: {e}")
                 continue
-            print(f"    {n} stop(s) written to {os.path.relpath(TABLE)}")
+            left = sum(1 for r in rows if r["whole"] and r.get("why"))
+            print(f"    {n} stop(s) written to {os.path.relpath(TABLE)}"
+                  + (f"; {left} left out, no one set of bytes through the stop "
+                     "(the table and --fit hold a stop on one set)" if left else ""))
     if args.fit:
         report_fit()
     return 0

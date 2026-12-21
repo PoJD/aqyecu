@@ -40,18 +40,19 @@ its reasons and prediction: this file at
 
 # Part 1 — what to do
 
-## Next — C18: the idle's four bytes trimmed by the ECU itself — release 5 built after the audit, the write his
+## Next — C18: the idle's four bytes trimmed by the ECU itself — release 6 built after the audit's second review, the write his
 
 **The next step** (*the owner*, 21/12: `../proposals.md`'s C18 taken
 into the plan before C17, C14's evening postponed for it). Release 3
 stays in the ECU, set B saved; **nothing is written and nothing is
-sent until he says so**. **Release 4 is never written** (the audit's
-A016, 21/12 night: no-go); **release 5 answers it and goes to the
-auditor first** — the write waits for his word after that review.
+sent until he says so**. **Releases 4 and 5 are never written** (the
+audit's A016, 21/12 night: no-go; its A017 on release 5 the same
+night: the write held again); **release 6 answers both and goes to
+the auditor first** — the write waits for his word after that review.
 1. **The write, on his word** (standing alone, as built: *the owner*,
    21/12 evening — the first image learns at a standstill only, not in
    the crawl of a queue) — `cylb-adv8-swing6-throttle-gate-wot4-air-tel8`,
-   **release 5**, SHA-256 `5c9daf89…268c`: Adapt1 and Adapt2 off the MFD's
+   **release 6**, SHA-256 `5a8fdb09…30f8`: Adapt1 and Adapt2 off the MFD's
    page 6 and the fault memory before the black cable; `python
    ecu/flash_m59.py write … --recipe
    cylb-adv8-swing6-throttle-gate-wot4-air-tel8 --slow`, its progress
@@ -62,21 +63,21 @@ auditor first** — the write waits for his word after that review.
    ignition alone; **each request on his word at the car**; no capture
    running — the adapter's port is one program's — every run with
    `--out` into its own file):
-   1. `python tools/ecufuel.py --release 5 --expect image 1=128 2=128
+   1. `python tools/ecufuel.py --release 6 --expect image 1=128 2=128
       3=138 4=134 --listen 5` — nothing sent: IMAGE, B's four,
-      release 5; **another release: nothing more is sent**;
-   2. `python tools/ecufuel.py --release 5 --set 1=130 3=136 4=134
+      release 6; **another release: nothing more is sent**;
+   2. `python tools/ecufuel.py --release 6 --set 1=130 3=136 4=134
       2=128 --confirm` — accepted, TEMP with those four (the sum 528);
-   3. `python tools/ecufuel.py --release 5 --fix --confirm
+   3. `python tools/ecufuel.py --release 6 --fix --confirm
       --persistent` — accepted, SAVED with B's four;
-   4. `python tools/ecufuel.py --release 5 --restore --confirm
+   4. `python tools/ecufuel.py --release 6 --restore --confirm
       --persistent` — accepted, IMAGE with B's four, the trim on again.
 3. **The engine started, at once** (the same key cycle or the next),
    **the car standing, the idle come down under 1,200 rpm**:
-   1. `python tools/ecufuel.py --release 5 --expect image 1=128 2=128
+   1. `python tools/ecufuel.py --release 6 --expect image 1=128 2=128
       3=138 4=134 --listen 5` — nothing sent: IMAGE and B with the
       engine running, 0x6B2 as the converter will read it;
-   2. `python tools/ecufuel.py --release 5 --set 1=128 3=138 4=134
+   2. `python tools/ecufuel.py --release 6 --set 1=128 3=138 4=134
       2=128 --confirm --running` — accepted, TEMP with B's four: the
       SET a running engine takes standing at the idle, and **the
       evening's stop held on B** for this key cycle (below). Then the
@@ -397,7 +398,7 @@ at 1,200 rpm at most** (the audit's A016.4; the owner's to overturn):
 step 3's SET is sent once the idle has come down after the start — a
 cold idle stands under it (950 rpm at 0 °C) — and one refused for it
 is sent again under the next number. **Every line carries `--release
-5`**: the tool sends nothing to an image that says another.
+6`**: the tool sends nothing to an image that says another.
 
 **After the audit — release 5** (A016, 21/12 night;
 `audit-responses.md`, A016; `ecu/README.md`, *What the audit
@@ -427,6 +428,21 @@ received bytes. **What that changes at the car**:
   128), not on B** (the review's note: the write empties the kept
   RAM, where B was saved by a request) — 0x6B2 read, then B saved
   again on his word.
+
+**After the second review — release 6** (A017, 21/12 late night;
+`audit-responses.md`, A017; `ecu/README.md`, *What the audit changed
+again*). The review of release 5 found A016's four answered and held
+the write on one path, reproduced here and accepted: with the engine
+running, an object the ECU's own set-up clears after a bus-off was
+set up again only when its status was whole — together with one
+changed bit the status was left alone, the wrapper went on feeding by
+the changed byte, and 0x6B2 was never sent again. Release 6 takes the
+object back in that pass whatever its data: whole as it stood, else
+FALLBACK with the image's four, said on the next burst. **What that
+changes at the car**: the lines' release, 6; nothing of the evening's
+order or of what is predicted. A bus-off is *not predicted* on a
+sound bus, and what it would now show is the FALLBACK above — the same
+word, the same way back.
 
 **The evening, and why its two stops** (*reasoned*): the change
 reaches the idle's fuel by cylinder and nothing else — no pulls. A
@@ -1427,8 +1443,8 @@ ranking is.
   points lower above 3,000 rpm. The warm stop 8 minutes, not 25, and
   30 °C and over not reached: **the rest of the step dropped** (*the
   owner*, 21/12: the knock watched on the MFD instead).
-- **C18, the idle's four trimmed by the ECU** (release 5 built 21/12
-  night after the audit's A016, not written; the idle alone, a stop held on B and a stop trimmed; *C18
+- **C18, the idle's four trimmed by the ECU** (release 6 built 21/12
+  late night after the audit's A016 and A017, not written; the idle alone, a stop held on B and a stop trimmed; *C18
   — why*, above):
   `--before` the held stop's capture `--expect rpm= fuel_lh= air=
   weak3= misf_ecu= --record trim` — the sum of the four kept, so

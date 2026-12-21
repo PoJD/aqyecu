@@ -983,42 +983,138 @@ def starts(bursts):
     return out
 
 
-def four_through(seen, t0, t1):
+#: **A format 6 status is lost** when the engine has run this long with
+#: no whole one heard (the audit's A017.2). The image sends one every 16
+#: passes, 160 ms, with the engine running (ecu/README.md, *The idle's
+#: four bytes saved*), and the adapter drops about one frame in
+#: thirteen. Over the six captures that hold the frame (`98`-`103`,
+#: releases 2 and 3: 75,703 intervals between two whole statuses with
+#: the engine running) 91.6 % are one period and all the rest but one
+#: are two to five -- the longest 0.80 s on `98` to `101`, 0.64 s on
+#: `102` and `103` -- and **one is 1.92 s**, on `98` at 429.5 s (twelve
+#: periods with the bus heard throughout: the ECU's doing, not the
+#: adapter's, and not explained). 5 s is 31 periods: 2.6 times the
+#: longest ever seen, six times the longest but that one, and a fifth
+#: of the shortest window the trim can sum (256 engine cycles: 25.6 s
+#: at its limit of 1,200 rpm, 38 s at 800) -- no step and its way back
+#: fit inside a silence that is not called one.
+STATUS_LOST_S = 5.0
+
+#: Two 0x280 further apart than this are not the engine running between
+#: them (the bus sends one every 10 ms; 52 ms the longest gap between
+#: two in a running stretch of `98`-`103`): the key off, or the
+#: recording's own gap -- no status is expected there, and none missed.
+RUN_GAP_S = 1.0
+
+
+def status_loss(times, bursts, limit=STATUS_LOST_S):
+    """What the times of a capture's whole statuses (`times`, ascending)
+    leave unheard, against the engine's running by 0x280 (`bursts`,
+    [(t, rpm)]): (`lost`, `quiet`, `gap`).
+
+    `lost`: [(a, b)] -- the engine ran for more than `limit` seconds
+    with no status, from `a` (where that running began: the last status,
+    or the start behind it) to `b` (the next status, or the capture's
+    end). **What the ECU's maps used there is not known from the
+    capture**: the status before it says nothing of it.
+
+    `quiet`: [(a, b)] -- two statuses more than `limit` apart with the
+    engine not running that long between them: stopped, or the bus
+    silent (a key cycle, the recording's own gap). Expected; no loss.
+
+    `gap`: the longest the engine ran between two whole statuses, in
+    seconds (None: fewer than two with the engine running between)."""
+    lost, quiet, gap = [], [], None
+    i, n = 0, len(times)
+    ran, since, last, prev = 0.0, None, None, None
+
+    def heard(t):
+        nonlocal ran, since, last, gap
+        if ran > limit:
+            lost.append((since, t))
+        elif last is not None and t - last > limit:
+            quiet.append((last, t))
+        if last is not None and ran > 0 and (gap is None or ran > gap):
+            gap = ran
+        ran, since, last = 0.0, None, t
+
+    for t, rpm in bursts:
+        while i < n and times[i] <= t:
+            heard(times[i])
+            i += 1
+        if prev is not None and prev[1] > 0 and rpm > 0 and t - prev[0] <= RUN_GAP_S:
+            if since is None:
+                since = prev[0] if last is None else max(prev[0], last)
+            ran += t - max(prev[0], last if last is not None else prev[0])
+        prev = (t, rpm)
+    if ran > limit:
+        lost.append((since, prev[0]))
+    for t in times[i:]:
+        if last is not None and t - last > limit:
+            quiet.append((last, t))
+        last = t
+    return lost, quiet, gap
+
+
+def four_through(seen, t0, t1, limit=STATUS_LOST_S):
     """The status in force from `t0` to `t1`, by `seen` -- [(t, status)]
     in time, the whole ones of format 6 (`fuel_status`): the last at or
     before `t0`, when every one to `t1` says its source and its four;
-    None when they changed between the two, or none was heard by `t0`.
-    For a capture of a trimming image, whose four move with the engine
-    running: a stretch is read on the four it was held on."""
-    first = None
+    None when they changed between the two, or none was heard by `t0`
+    -- **or when no status was heard for more than `limit` seconds
+    anywhere from the one in force at `t0` to `t1`** (the audit's
+    A017.2: a status says nothing of a stretch it was not sent in; the
+    stretch is one with the engine running, where one comes every
+    160 ms). For a capture of a trimming image, whose four move with
+    the engine running: a stretch is read on the four it was held on."""
+    first = heard = None
     for t, s in seen:
         if t <= t0:
-            first = s
+            first, heard = s, t
         elif t <= t1:
-            if first is None or (s["source"], s["four"]) != (first["source"], first["four"]):
+            if (first is None or t - heard > limit
+                    or (s["source"], s["four"]) != (first["source"], first["four"])):
                 return None
+            heard = t
         else:
             break
+    if first is None or t1 - heard > limit:
+        return None
     return first
 
 
-def held_spans(seen, t0, t1):
-    """[(a, b, status)]: `t0`-`t1` cut where the statuses `seen` change
-    their source or their four, each span with the status in force
-    through it; the stretch before the first status heard is left out."""
-    out, cur, a = [], None, t0
+def held_spans(seen, t0, t1, limit=STATUS_LOST_S):
+    """[(a, b, status)]: `t0`-`t1` -- a stretch with the engine running
+    -- cut where the statuses `seen` change their source or their four,
+    each span with the status in force through it; the stretch before
+    the first status heard is left out, **and so is every stretch of
+    more than `limit` seconds with no status heard** (the audit's
+    A017.2): a span ends at the last status that bore it out and the
+    next begins at the next one heard, whatever that says -- the four
+    between the two are not known, and no row is read on them."""
+    out, cur, a, heard = [], None, t0, None
+
+    def close(b):
+        if cur is not None and b > a:
+            out.append((a, b, cur))
+
     for t, s in seen:
         if t <= t0:
-            cur = s
+            cur, heard = s, t
         elif t <= t1:
-            if cur is None or (s["source"], s["four"]) != (cur["source"], cur["four"]):
-                if cur is not None:
-                    out.append((a, t, cur))
+            if cur is not None and t - heard > limit:
+                close(heard)                    # unheard since: not known
+                cur = None
+            if cur is None:
                 cur, a = s, t
+            elif (s["source"], s["four"]) != (cur["source"], cur["four"]):
+                close(t)
+                cur, a = s, t
+            heard = t
         else:
             break
     if cur is not None:
-        out.append((a, t1, cur))
+        close(heard if t1 - heard > limit else t1)
     return out
 
 
@@ -1055,6 +1151,22 @@ def selection(path, frames=None, trim=None):
     release** than the start's unsettles the run as another source or
     other four do.
 
+    **A format 6 status that stops coming is a loss, and unsettles the
+    run** (the audit's A017.2): `lost` lists every stretch in which the
+    engine ran for more than `STATUS_LOST_S` with no whole status
+    (`status_loss()`), whatever the statuses round it say -- the image
+    sends one every 160 ms with the engine running, and a silence is
+    what an object 13 the ECU's own set-up cleared and the code did not
+    take back looks like from outside, the maps still reading bytes
+    nothing vouches for (A017.1). It is told apart from FALLBACK (the
+    ECU's own word, `changed`) and from a status with its CRC wrong
+    (`invalid`: heard, not read -- no evidence, so a stretch of those
+    alone is lost too). **`quiet`** lists the gaps that are no loss --
+    the engine stopped or the bus silent between two statuses, a key
+    cycle -- and **`gap`** is the longest the engine ran between two
+    whole statuses. Format 5 says nothing once the crank turns: none of
+    the three is reckoned there.
+
     **On a trimming image (`...-tel8`; `trim`, None: by the release the
     start's status names, `trims()`) the four move with the engine
     running, and that unsettles nothing**: a step of the trim (IMAGE,
@@ -1063,7 +1175,11 @@ def selection(path, frames=None, trim=None):
     in force at the first start -- IMAGE's too, `used_four` -- and
     **`steps`** lists every change after it, [(t, source, four)]: a
     reader that wants one four for a stretch takes them from
-    `four_through()` / `held_spans()`. Another release, SAVED or FALLBACK
+    `four_through()` / `held_spans()`. **But the four before the start
+    are not the run's there without a status from the running engine**
+    (A017.2: fresh running evidence): a trimming image's capture with
+    no whole status after its first start is not settled, however short.
+    Another release, SAVED or FALLBACK
     appearing or leaving with the engine running, and a later start with
     no status after it still unsettle -- **FALLBACK, locked, under the
     same release is the image's own word that it found its status's CRC
@@ -1142,18 +1258,36 @@ def selection(path, frames=None, trim=None):
         elif unheard:
             why.append(f"{len(st)} starts in the capture, no status after the "
                        f"one at {unheard[0]:.2f} s")
+    lost, quiet, gap = [], [], None
+    if s["version"] == 6:
+        lost, quiet, gap = status_loss([t2 for t2, _ in seen], bursts)
+        if trim and before and not after:
+            why.append("no status with the engine running (a trimming image moves "
+                       "its four there: the four before the start are not the run's)")
+        if lost:
+            a, b = lost[0]
+            why.append(f"0x{CAN_ID3:03X} LOST: no status with its CRC whole for "
+                       f"{b - a:.1f} s of the engine running, from {a:.2f} s"
+                       + (f" ({len(lost)} such stretches)" if len(lost) > 1 else "")
+                       + " -- the four are not known through it")
     used = used_four(s, trim)
     settled = not why
     return dict(s, t=t, start=start, starts=len(st), before=len(before),
                 after=after, invalid=invalid, settled=settled, why="; ".join(why), changed=changed,
-                used=used if settled else None, trim=trim, steps=steps)
+                used=used if settled else None, trim=trim, steps=steps,
+                lost=lost, quiet=quiet, gap=gap)
 
 
 def report_selection(path, out=sys.stdout, frames=None):
     """One line for a capture's 0x6B2 (`...-tel5`, `...-tel6`): the four
     idle bytes the ECU's maps used from the start, by cylinder, and whose
     (on `...-tel6` the source, the release, the request processed last);
-    or why that is not known; nothing for a capture without it."""
+    or why that is not known; nothing for a capture without it. **On a
+    format 6 capture a second line says how its status was heard with
+    the engine running** -- the longest stretch between two whole ones,
+    and the gaps of a key cycle apart -- **and a LOST line for every
+    stretch the engine ran past `STATUS_LOST_S` without one** (the
+    audit's A017.2; the run is then NOT KNOWN)."""
     if frames is None:
         frames = canlog.parse_file(path)
     s = selection(path, frames)
@@ -1195,6 +1329,21 @@ def report_selection(path, out=sys.stdout, frames=None):
           + f"{four}: {whose}"
           + ((f"; request {s['number']} refused" if six else
               f"; request {s['taken']} refused") if s["rejected"] else ""), file=out)
+    if six and (s["after"] or s["lost"] or s["quiet"]):
+        print("             with the engine running: "
+              + ("the longest stretch between two whole statuses "
+                 f"{s['gap']:.2f} s" if s["gap"] is not None else
+                 "no two whole statuses")
+              + f" (one is sent every 0.16 s; lost past {STATUS_LOST_S:.0f} s)"
+              + (", none lost" if not s["lost"] else "")
+              + (f"; {len(s['quiet'])} longer with the engine stopped or the bus "
+                 f"silent (a key cycle: none expected), the longest "
+                 f"{max(b - a for a, b in s['quiet']):.1f} s" if s["quiet"] else ""),
+              file=out)
+    for a, b in s["lost"] if six else ():
+        print(f"             LOST {a:9.2f}-{b:.2f} s: no status with its CRC whole "
+              f"for {b - a:.1f} s of the engine running -- the four not known there",
+              file=out)
     if s.get("trim") and s["settled"]:
         if not s["steps"]:
             print("             the trim: no step in the capture", file=out)

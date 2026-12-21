@@ -555,12 +555,9 @@ class ASelection(OnTheImage):
                 cylfuel.measure(path, "sel-tel5")
 
 
-class ASave(OnTheImage):
-    """`...-tel6`: the idle's four bytes chosen over CAN and saved in the
-    ECU's kept memory (README, *The idle's four bytes saved*), on the
-    synthetic image with `table_word` standing in for the ECU's lookup;
-    `cylfuel.py code --image ORIG --recipe ... --against ...` runs the
-    ECU's own on every input."""
+class SaveImages(OnTheImage):
+    """The recipe the `...-tel6` to `...-tel8` tests start from, and how
+    they make one; no test of its own."""
     OWN = ASelection.OWN
 
     def setUp(self):
@@ -577,6 +574,14 @@ class ASave(OnTheImage):
         entry, img = self.make6(name, **kw)
         m59img.RECIPES[name] = m59img.cylfuel_recipe(entry, m59img.RECIPES)
         return entry, img
+
+
+class ASave(SaveImages):
+    """`...-tel6`: the idle's four bytes chosen over CAN and saved in the
+    ECU's kept memory (README, *The idle's four bytes saved*), on the
+    synthetic image with `table_word` standing in for the ECU's lookup;
+    `cylfuel.py code --image ORIG --recipe ... --against ...` runs the
+    ECU's own on every input."""
 
     def test_the_image_holds_its_wrapper_rows_and_release(self):
         entry, img = self.make6()
@@ -749,7 +754,7 @@ class ASave(OnTheImage):
                 cylfuel.measure(capture("101_a_z1.txt", temp, lost), "sel-tel6")
 
 
-class ATrim(ASave):
+class ATrim(SaveImages):
     """`...-tel8`: the idle's four bytes trimmed by the ECU itself
     (README, *The idle's bytes trimmed by the ECU*), on the synthetic
     image; m59tel.py's own checks run the trim's code."""
@@ -811,6 +816,7 @@ class ATrim(ASave):
         self.assertNotEqual(nxt[d:d + 2], img[d:d + 2])
 
     def test_what_a_trim_refuses(self):
+        self.keep()
         with self.assertRaisesRegex(ValueError, "beside --save RELEASE --probe"):
             cylfuel.make(self.orig, "sel-tel8", "sel-tel6", self.maps4, "a test",
                          save=11, trim=(0, 1200, None))
@@ -829,9 +835,11 @@ class ATrim(ASave):
         with self.assertRaises(ValueError):
             self.make8("far-tel8", save=12, trim=(0, 1480, None))
         # the recipes' reader holds the same
+        bare = {k: v for k, v in entry.items() if k != "probe"} | {"save": 12}
+        with self.assertRaisesRegex(ValueError, "`probe` stays"):
+            m59img.cylfuel_recipe(bare, m59img.RECIPES)
         with self.assertRaisesRegex(ValueError, "beside `save` and `probe`"):
-            m59img.cylfuel_recipe({k: v for k, v in entry.items() if k != "probe"}
-                                  | {"save": 12}, m59img.RECIPES)
+            m59img.cylfuel_recipe({**bare, "from": "sel-tel4"}, m59img.RECIPES)
         with self.assertRaisesRegex(ValueError, "`trim` stays"):
             m59img.cylfuel_recipe({**{k: v for k, v in entry.items() if k != "trim"},
                                    "from": "sel-tel8", "save": 12}, m59img.RECIPES)
@@ -876,6 +884,70 @@ class ATrim(ASave):
                                              lookup=cylfuel.table_word))
         return out.getvalue()
 
+    def test_an_object_lost_with_a_changed_status_feeds_by_the_maps(self):
+        # the audit's A017.1: bank 8's recovery and bank 7's consumer
+        # together, on the image itself -- the ECU's set-up after a bus-off
+        # (55 to control 0 of objects 9-15, the data left) and one bit of
+        # the live status, from the ECU's own four, a TEMP and a SAVED
+        import copy
+        m59tel = cylfuel.m59tel
+        entry, img = self.make8()
+        img = bytes(img)
+        own = tuple(self.OWN[c] for c in CYL)
+        other = (own[0] + 2, own[1] - 2, own[2] + 2, own[3] - 2)
+
+        def fed(ecu, rpm=20):
+            return cylfuel.run_site(img, rpm, 30, state=ecu.status(),
+                                    lookup=cylfuel.table_word)
+
+        def lost(ecu):
+            for j in range(9, 16):
+                ecu.can[0xE800 + 0x10 * j] = 0x55
+
+        for op in (None, m59tel.OP_SET, m59tel.OP_SAVE):
+            base = m59tel.Ecu6(img)
+            base.burst()
+            if op is not None:
+                base.request(m59tel.request6(op, other, 1))
+            base.crank = True
+            base.burst()
+            base.run(burst=1)
+            four = own if op is None else other
+            st0 = m59tel.status6(base.status())
+            self.assertTrue(st0["whole"] and st0["locked"])
+            self.assertEqual((st0["four"], fed(base)), (four, four))
+            kept = bytes(base.kam)
+            # the object alone: back as it stood, the four fed as before
+            ecu = copy.deepcopy(base)
+            lost(ecu)
+            ecu.run(burst=3)
+            self.assertEqual((ecu.status(), ecu.can[m59tel.CTL0_4], fed(ecu)),
+                             (base.status(), 0x95, four))
+            for bit in range(64):
+                with self.subTest(op=op, bit=bit):
+                    ecu = copy.deepcopy(base)
+                    ecu.can[m59tel.DATA4 + bit // 8] ^= 1 << bit % 8
+                    lost(ecu)
+                    ecu.run(burst=3)                    # that pass, no status due
+                    st = m59tel.status6(ecu.status())
+                    self.assertEqual((st["source"], st["whole"], st["locked"], st["four"],
+                                      st["number"], st["release"]),
+                                     ("FALLBACK", True, True, own, 0, 11))
+                    self.assertEqual(ecu.can[m59tel.CTL0_4], 0x95)
+                    self.assertEqual(fed(ecu), own)     # the maps, at once
+                    self.assertEqual(fed(ecu, 37), fed(base, 37))
+                    self.assertEqual(bytes(ecu.kam), kept)
+                    self.assertFalse(ecu.sent())
+                    ecu.run(burst=m59tel.RUN_STEP)      # and said on its burst
+                    self.assertTrue(ecu.sent())
+                    self.assertEqual(m59tel.status6(ecu.status())["source"], "FALLBACK")
+                    ecu.boot()
+                    ecu.burst()
+                    nxt = m59tel.status6(ecu.status())
+                    self.assertEqual((nxt["source"], nxt["four"], nxt["whole"]),
+                                     ("SAVED", other, True) if op == m59tel.OP_SAVE
+                                     else ("IMAGE", own, True))
+
     def test_a_stop_is_read_on_the_four_it_was_held_on(self):
         entry, _ = self.make8()
         m59img.RECIPES["sel-tel8"] = m59img.cylfuel_recipe(entry, m59img.RECIPES)
@@ -887,20 +959,20 @@ class ATrim(ASave):
 
         def capture(name, statuses, release=release):
             """The engine turning from 1.3 s; `statuses`: (second, source,
-            four) after two alike before the start."""
+            four) after two alike before the start, each sent again once a
+            second until the next, the engine turning throughout."""
             first = m59tel.state6(statuses[0][2], statuses[0][1], release)
             lines = [line(1000 + 10 * k, 0x280, (0,) * 8) for k in range(20)]
-            lines.insert(5, line(1052, m59tel.CAN_ID3, first))
-            lines.insert(10, line(1102, m59tel.CAN_ID3, first))
-            lines.append(line(1300, 0x280, (0, 0, 0x80, 0x0C, 0, 0, 0, 0)))
-            t = 1300
-            for sec, source, four in statuses:
-                while t + 20000 < sec * 1000:        # the adapter's clock wraps at 60 s
-                    t += 20000
-                    lines.append(line(t, 0x280, (0, 0, 0x80, 0x0C, 0, 0, 0, 0)))
-                t = max(t + 1, sec * 1000)
-                lines.append(line(t, m59tel.CAN_ID3,
-                                  m59tel.state6(four, source, release, locked=True)))
+            lines.insert(6, line(1052, m59tel.CAN_ID3, first))
+            lines.insert(12, line(1102, m59tel.CAN_ID3, first))
+            now = statuses[0]
+            for t in range(1300, 1650300, 500):
+                lines.append(line(t, 0x280, (0, 0, 0x80, 0x0C, 0, 0, 0, 0)))
+                due = [s for s in statuses if s[0] * 1000 <= t - 800]   # from the first frame
+                now = due[-1] if due else now
+                if t % 1000 == 800:                  # on the second, 0x6B2
+                    lines.append(line(t + 200, m59tel.CAN_ID3, m59tel.state6(
+                        now[2], now[1], release, locked=True)))
             return TheTable.capture(self, name, lines)
 
         run = types.SimpleNamespace(T=[0.0, 100.0, 1600.0], named=True,
@@ -929,7 +1001,7 @@ class ATrim(ASave):
             self.assertEqual([tuple(r[f"f{c}"] for c in CYL) for r in rows],
                              [own, (130, 138, 134, 126)])
             self.assertEqual(rows[1]["d1"], 600.0)             # the piece's own strokes
-            self.assertEqual(left, [(500, 100.0), (1500, 100.0)])
+            self.assertEqual([(a, round(b)) for a, b in left], [(500, 100), (1500, 100)])
             # a release that does not trim on a recipe that does, and the other way
             with self.assertRaisesRegex(ValueError, "does not trim"):
                 cylfuel.measure(capture("106_a_z1.txt", [(50, im, own)], release=3),
@@ -1215,7 +1287,7 @@ class TheTable(OnTheImage):
         self.assertIn("no recipe", err)
 
 
-class ATrim(OnTheImage):
+class TheTrimReplayed(OnTheImage):
     """The trim of the idle's four by the ECU's own roughness, as designed
     (README, *The idle's bytes trimmed by the ECU*): the rule, and its
     replay on made-up evaluations with the fit's line for the engine."""

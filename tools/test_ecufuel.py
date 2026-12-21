@@ -453,7 +453,7 @@ class Session6(unittest.TestCase):
 
 class Port8(Port6):
     """A `...-tel8` ECU (ecu/README.md, *The idle's bytes trimmed by the
-    ECU*) as its rules are written: release 5, the ECU's own source
+    ECU*) as its rules are written: release 6, the ECU's own source
     carrying the four its trim has reached; FIX saves the image's own
     four, RESTORE gives them back to the trim; with the engine running a
     SET is taken -- the car standing (`moving` False) -- and every other
@@ -461,7 +461,7 @@ class Port8(Port6):
     TRIMMED = (128, 139, 134, 127)                 # the firing order
 
     def __init__(self, rpm=0.0, moving=False, **kw):
-        super().__init__(rpm=rpm, release=5, **kw)
+        super().__init__(rpm=rpm, release=6, **kw)
         self.moving = moving
         if self.source == m59tel.SRC_IMAGE:
             self.four = self.TRIMMED
@@ -586,30 +586,32 @@ class Session8(unittest.TestCase):
     def test_the_release_is_held_to(self):
         # the audit's A016.4: source, CRC and four alone do not say which
         # image answered
-        code, text = run6(Port8(), expect=("image", None), release=5)
+        code, text = run6(Port8(), expect=("image", None), release=6)
         self.assertEqual(code, 0, text)
-        self.assertIn("release 5, the last two statuses alike", text)
-        code, text = run6(Port8(), expect=("image", None), release=4)
+        self.assertIn("release 6, the last two statuses alike", text)
+        # release 5, which the audit's A017 held before its write: a line
+        # written for it is not as expected of release 6, and sends nothing
+        code, text = run6(Port8(), expect=("image", None), release=5)
         self.assertEqual(code, 1)
-        self.assertIn("NOT AS EXPECTED: 0x6B2 names release 5, not 4", text)
+        self.assertIn("NOT AS EXPECTED: 0x6B2 names release 6, not 5", text)
         # nothing is sent to another image than the one named
         port = Port8()
-        code, text = run6(port, "fix", confirm=True, persistent=True, release=4)
+        code, text = run6(port, "fix", confirm=True, persistent=True, release=5)
         self.assertEqual(code, 2)
-        self.assertIn("NOT SENT: 0x6B2 names release 5, not 4: another image answers", text)
+        self.assertIn("NOT SENT: 0x6B2 names release 6, not 5: another image answers", text)
         self.assertFalse([d for d in port.sent if d.startswith(b"t")])
         port = Port8()
-        code, text = run6(port, "fix", confirm=True, persistent=True, release=5)
+        code, text = run6(port, "fix", confirm=True, persistent=True, release=6)
         self.assertEqual(code, 0, text)
         # listening alone, no --expect: the release by itself
         code, text = run6(Port8(), release=3)
         self.assertEqual(code, 1)
-        self.assertEqual(ecufuel.other_release(None, 5),
-                         "no 0x6B2 on the bus: release 5 was asked for")
+        self.assertEqual(ecufuel.other_release(None, 6),
+                         "no 0x6B2 on the bus: release 6 was asked for")
         st = ecuframe.status_of(Port8().status())
         self.assertIsNone(ecufuel.other_release(st, None))
-        self.assertIsNone(ecufuel.other_release(st, 5))
-        self.assertIn("CRC is wrong", ecufuel.other_release(dict(st, whole=False), 5))
+        self.assertIsNone(ecufuel.other_release(st, 6))
+        self.assertIn("CRC is wrong", ecufuel.other_release(dict(st, whole=False), 6))
         self.assertIn("format 5", ecufuel.other_release(
             ecuframe.status_of(m59tel.state3(Port8.TRIMMED)), 5))
 

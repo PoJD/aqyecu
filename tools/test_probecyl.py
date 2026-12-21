@@ -267,15 +267,41 @@ class Table(unittest.TestCase):
         p101 = glob.glob(os.path.join(fx, "101_*_z1.txt"))[0]
         self.assertEqual(pc.status_bytes(p98), (130, 136, 134, 128))
         self.assertEqual(pc.status_bytes(p101), (128, 138, 134, 128))
-        self.assertEqual(pc.status_bytes(p101), pc.table_bytes(101, 1318))
+        self.assertEqual((pc.status_bytes(p101), None),
+                         pc.table_bytes(101, 1318, 1318 + 60 * 27.3))
         p91 = glob.glob(os.path.join(fx, "91_*_z1.txt"))[0]
         self.assertIsNone(pc.status_bytes(p91))         # no 0x6B2
 
     def test_the_fuel_factors_table_gives_a_stops_bytes(self):
-        self.assertEqual(pc.table_bytes(100, 709), (130, 128, 130, 128))
-        self.assertEqual(pc.table_bytes(101, 1318), (128, 138, 134, 128))
-        self.assertIsNone(pc.table_bytes(None, 0))
-        self.assertIsNone(pc.table_bytes(1, 0))
+        self.assertEqual(pc.table_bytes(100, 709, 709 + 60 * 25.4),
+                         ((130, 128, 130, 128), None))
+        self.assertEqual(pc.table_bytes(101, 1318, 1318 + 60 * 27.3),
+                         ((128, 138, 134, 128), None))
+        # a piece of the stop, and the stop a few seconds past the row's
+        # end (the table's tenth of a minute)
+        self.assertEqual(pc.table_bytes(101, 1318 + 300, 1318 + 600)[0], (128, 138, 134, 128))
+        self.assertEqual(pc.table_bytes(101, 1317.6, 1318 + 60 * 27.3 + 3.4)[0],
+                         (128, 138, 134, 128))
+        # nothing of the capture, or nothing at that time: the table is silent
+        self.assertEqual(pc.table_bytes(None, 0, 300), (None, None))
+        self.assertEqual(pc.table_bytes(1, 0, 300), (None, None))
+        self.assertEqual(pc.table_bytes(101, 100, 400), (None, None))
+
+    def test_every_stop_of_the_table_is_held_on_one_set(self):
+        """The audit's A017.3 on the car's own tables: no capture so far
+        holds two sets of bytes, and every row of the probe's table is
+        the fuel factor's four through that whole stop."""
+        import csv
+        with open(pc.FUEL_TABLE, newline="") as fh:
+            caps = sorted({int(row["cap"]) for row in csv.DictReader(fh)})
+        for cap in caps:
+            self.assertEqual(len({f for _, _, f in pc.fuel_spans(cap)}), 1, cap)
+        with open(pc.TABLE, newline="") as fh:
+            for row in csv.DictReader(fh):
+                t0, t1 = float(row["t0"]), float(row["t0"]) + 60.0 * float(row["min"])
+                self.assertEqual(
+                    pc.table_bytes(int(row["cap"]), t0, t1),
+                    (tuple(int(row[k]) for k in ("f1", "f3", "f4", "f2")), None), row["cap"])
 
     def test_the_fit_is_printed_with_each_stop_left_out(self):
         out = io.StringIO()
@@ -284,6 +310,184 @@ class Table(unittest.TestCase):
         self.assertIn("without  100", text)
         self.assertIn("level bytes in both pairs", text)
         self.assertIn("each contrast with a gain of its own", text)
+
+
+A_SET, B_SET = (128, 138, 134, 128), (128, 139, 133, 128)
+
+
+class HeldBytes(unittest.TestCase):
+    """The audit's A017.3: a stop, and each piece of one, on the bytes
+    held through its own stretch -- or on none."""
+
+    def stop(self, fuel_rows, minutes=5, status=None, seconds=600):
+        """`stop_rows()` of one stop of `seconds` from 10 s (capture 104,
+        a ripple that does not change) against a fuel factor's table of
+        `fuel_rows` [(t0, min, four)]; (the rows, 0x6B2 asked how often)."""
+        from unittest import mock
+        r = run(strokes=int(seconds / STROKE_S))
+        front = probe(r, 0.04 + 0.02j, seconds - 1)
+        with tempfile.TemporaryDirectory() as d:
+            table = os.path.join(d, "fuel.csv")
+            with open(table, "w") as fh:
+                fh.write("cap,image,t0,min,f1,f3,f4,f2\n")
+                for t0, m, four in fuel_rows:
+                    fh.write("104,x-tel8,%d,%.1f,%d,%d,%d,%d\n" % (t0, m, *four))
+            real = pc.table_bytes
+            with mock.patch.object(pc, "read", return_value=([r], front, [])), \
+                    mock.patch.object(pc, "ring_of", return_value=[]), \
+                    mock.patch.object(pc, "table_bytes",
+                                      side_effect=lambda c, a, b: real(c, a, b, table)), \
+                    mock.patch.object(pc, "status_bytes", return_value=status) as asked:
+                rows = pc.stop_rows("104_fake_z1.txt", minutes=minutes)
+            return rows, asked.call_count
+
+    def fours(self, rows):
+        return [(row["from_min"], row["to_min"],
+                 tuple(row[k] for k in ("f1", "f3", "f4", "f2")) if row["x"] is not None
+                 else None) for row in rows]
+
+    def test_a_stretch_takes_the_one_set_held_through_it(self):
+        spans = [(0.0, 300.0, A_SET), (300.0, 600.0, B_SET)]
+        self.assertEqual(pc.held_bytes(spans, 0, 300), (A_SET, None))
+        self.assertEqual(pc.held_bytes(spans, 300, 600), (B_SET, None))
+        self.assertEqual(pc.held_bytes(spans, 60, 240), (A_SET, None))
+        for a, b in ((0, 600), (150, 450), (290, 600), (0, 310)):
+            four, why = pc.held_bytes(spans, a, b)
+            self.assertIsNone(four)
+            self.assertIn("more than one set", why)
+        # the table's tenth of a minute: a row that ends, or another that
+        # reaches in, by `COVER_SLACK_S` at most changes nothing
+        self.assertEqual(pc.held_bytes(spans, 0, 300 + pc.COVER_SLACK_S), (A_SET, None))
+        self.assertEqual(pc.held_bytes([(3.0, 297.0, A_SET)], 0, 300), (A_SET, None))
+        # two rows of one set, end to end, hold the whole
+        both = [(0.0, 300.0, A_SET), (302.0, 600.0, A_SET)]
+        self.assertEqual(pc.held_bytes(both, 0, 600), (A_SET, None))
+        # a gap, or an end the rows do not reach: part of it alone
+        for spans2, a, b in (([(0.0, 420.0, A_SET)], 0, 600), ([(0.0, 420.0, A_SET)], 300, 600),
+                             ([(120.0, 600.0, A_SET)], 0, 600),
+                             ([(0.0, 200.0, A_SET), (400.0, 600.0, A_SET)], 0, 600)):
+            four, why = pc.held_bytes(spans2, a, b)
+            self.assertIsNone(four)
+            self.assertIn("part of it alone", why)
+        # no row there at all: silent, which is not the same answer
+        self.assertEqual(pc.held_bytes(spans, 700, 900), (None, None))
+        self.assertEqual(pc.held_bytes([], 0, 600), (None, None))
+
+    def test_a_stop_of_two_sets_is_read_piece_by_piece_and_whole_on_none(self):
+        """The review's case: ten minutes, cylinder 3's byte 138 for five
+        and 139 for five. Every row was 138."""
+        rows, asked = self.stop([(10, 5.0, A_SET), (310, 5.0, B_SET)], status=A_SET)
+        self.assertEqual(self.fours(rows),
+                         [(0.0, 10.0, None), (0.0, 5.0, A_SET), (5.0, 10.0, B_SET)])
+        whole = rows[0]
+        self.assertTrue(whole["whole"])
+        self.assertIn("more than one set", whole["why"])
+        self.assertEqual([whole[k] for k in ("f1", "f3", "f4", "f2")], [""] * 4)
+        self.assertEqual(asked, 0)              # 0x6B2's one four is not asked for it
+        self.assertEqual(rows[1]["x"], pc.from_bytes(A_SET))
+        self.assertEqual(rows[2]["x"], pc.from_bytes(B_SET))
+        from unittest import mock
+        out = io.StringIO()
+        with mock.patch.object(pc, "stop_rows", return_value=rows):
+            pc.report("104_fake_z1.txt", 5, out=out)
+        text = out.getvalue().splitlines()
+        self.assertIn("no one set of bytes for the whole stop", text[1])
+        self.assertNotIn("less the bytes", text[2])
+        self.assertIn("on bytes 1=128 3=138 4=134 2=128 | less the bytes", text[-2])
+        self.assertIn("on bytes 1=128 3=139 4=133 2=128 | less the bytes", text[-1])
+
+    def test_a_stop_of_two_sets_is_no_row_of_the_table_and_not_fitted(self):
+        mixed, _ = self.stop([(10, 5.0, A_SET), (310, 5.0, B_SET)])
+        steady, _ = self.stop([(10, 10.0, A_SET)])
+        for row in steady:
+            row["cap"] = 105
+        with tempfile.TemporaryDirectory() as d:
+            table = os.path.join(d, "t.csv")
+            # the stop as the tool labelled it before: one set, a row
+            old = dict(mixed[0], f1=128, f3=138, f4=134, f2=128,
+                       x=pc.from_bytes(A_SET), why=None)
+            self.assertEqual(pc.write_table([old] + steady, table), 2)
+            self.assertEqual([cap for cap, _, _, _ in pc.table_rows(table)], [104, 105])
+            # read again: left out, its old row gone, the other capture's kept
+            self.assertEqual(pc.write_table(mixed, table), 0)
+            self.assertEqual([cap for cap, _, _, _ in pc.table_rows(table)], [105])
+            # beside a stop held on one set, that one alone is written
+            self.assertEqual(pc.write_table(mixed + steady, table), 1)
+            self.assertEqual([cap for cap, _, _, _ in pc.table_rows(table)], [105])
+            # and a row without bytes, however it came there, is not fitted
+            with open(table, "a") as fh:
+                fh.write("106,10,10.0,0.0,10.0,,,,,44.7,26.6,0.0,14949,\n")
+            self.assertEqual([cap for cap, _, _, _ in pc.table_rows(table)], [105])
+
+    def test_a_piece_across_the_change_has_no_bytes(self):
+        rows, _ = self.stop([(10, 5.0, A_SET), (310, 5.0, B_SET)], minutes=3)
+        self.assertEqual(self.fours(rows), [(0.0, 10.0, None), (0.0, 3.0, A_SET),
+                                            (3.0, 6.0, None), (6.0, 9.0, B_SET)])
+        self.assertIn("more than one set", rows[2]["why"])
+        from unittest import mock
+        out = io.StringIO()
+        with mock.patch.object(pc, "stop_rows", return_value=rows):
+            pc.report("104_fake_z1.txt", 3, out=out)
+        line = [x for x in out.getvalue().splitlines() if x.lstrip().startswith("3-6")][0]
+        self.assertIn("no one set of bytes (more than one set of bytes in it)", line)
+        self.assertNotIn("less the bytes", line)
+
+    def test_a_stretch_the_table_holds_part_of_has_no_bytes(self):
+        """What `cylfuel.py stops` leaves out of a trimming capture -- a
+        last stretch under four minutes on its own four -- is not read
+        on the row before it, nor on 0x6B2's one four."""
+        rows, asked = self.stop([(10, 7.0, A_SET)], status=A_SET)
+        self.assertEqual(self.fours(rows),
+                         [(0.0, 10.0, None), (0.0, 5.0, A_SET), (5.0, 10.0, None)])
+        self.assertIn("part of it alone", rows[0]["why"])
+        self.assertIn("part of it alone", rows[2]["why"])
+        self.assertEqual(asked, 0)
+        with tempfile.TemporaryDirectory() as d:
+            self.assertEqual(pc.write_table(rows, os.path.join(d, "t.csv")), 0)
+
+    def test_a_stop_held_on_one_set_reads_as_it_did(self):
+        # the row's length a tenth of a minute, the stop a few seconds more
+        rows, asked = self.stop([(10, 9.9, A_SET)], status=B_SET)
+        self.assertEqual(self.fours(rows),
+                         [(0.0, 10.0, A_SET), (0.0, 5.0, A_SET), (5.0, 10.0, A_SET)])
+        self.assertTrue(all(row["why"] is None for row in rows))
+        self.assertEqual(asked, 0)
+        from unittest import mock
+        out = io.StringIO()
+        with mock.patch.object(pc, "stop_rows", return_value=rows):
+            pc.report("104_fake_z1.txt", 5, out=out)
+        text = out.getvalue()
+        self.assertIn("bytes 1=128 3=138 4=134 2=128", text.splitlines()[1])
+        self.assertNotIn("on bytes", text)          # a piece names its four only when it differs
+        self.assertEqual(text.count("less the bytes"), 3)
+        with tempfile.TemporaryDirectory() as d:
+            self.assertEqual(pc.write_table(rows, os.path.join(d, "t.csv")), 1)
+
+    def test_where_the_table_is_silent_the_capture_s_one_four_stands(self):
+        # rows of another stop of the capture: nothing nearest is borrowed
+        rows, asked = self.stop([(2000, 10.0, A_SET)], status=B_SET)
+        self.assertEqual(self.fours(rows),
+                         [(0.0, 10.0, B_SET), (0.0, 5.0, B_SET), (5.0, 10.0, B_SET)])
+        self.assertEqual(asked, 1)                  # read once for the capture
+        rows, _ = self.stop([(2000, 10.0, A_SET)], status=None)
+        self.assertEqual(self.fours(rows),
+                         [(0.0, 10.0, None), (0.0, 5.0, None), (5.0, 10.0, None)])
+        self.assertTrue(all(row["why"] is None for row in rows))
+        with tempfile.TemporaryDirectory() as d:     # unknown, not mixed: the A015.4 refusal
+            with self.assertRaisesRegex(ValueError, "no bytes known"):
+                pc.write_table(rows, os.path.join(d, "t.csv"))
+
+    def test_bytes_given_on_the_command_line_stand_for_every_row(self):
+        from unittest import mock
+        r = run(strokes=16000)
+        front = probe(r, 0.04 + 0.02j, 599)
+        with mock.patch.object(pc, "read", return_value=([r], front, [])), \
+                mock.patch.object(pc, "ring_of", return_value=[]), \
+                mock.patch.object(pc, "table_bytes") as table:
+            rows = pc.stop_rows("104_fake_z1.txt", minutes=5, four=B_SET)
+        self.assertEqual({tuple(row[k] for k in ("f1", "f3", "f4", "f2")) for row in rows},
+                         {B_SET})
+        table.assert_not_called()
 
 
 PASS_S = 0.01                # the ring: the probe at every conversion

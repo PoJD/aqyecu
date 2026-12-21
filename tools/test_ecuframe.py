@@ -15,6 +15,7 @@ import json
 import os
 import tempfile
 import unittest
+import unittest.mock
 
 import ecuframe
 import m59tel
@@ -2126,8 +2127,8 @@ class WhichImage(unittest.TestCase):
         with open(ecuframe.RELEASES, encoding="utf-8") as fh:
             names = {int(k): e["recipe"] for k, e in json.load(fh).items()}
         trimming = [k for k, n in names.items() if n.endswith("-tel8")]
-        self.assertEqual(trimming, [4, 5])
-        REL = 5
+        self.assertEqual(trimming, [4, 5, 6])
+        REL = 6
         B, B1, B2 = (128, 138, 134, 128), (128, 139, 134, 127), (129, 139, 133, 127)
         s6 = lambda four, src=m59tel.SRC_IMAGE, locked=True, rel=REL: m59tel.state6(  # noqa: E731
             four, src, rel, 0, locked)
@@ -2204,6 +2205,177 @@ class WhichImage(unittest.TestCase):
         self.assertEqual(ecuframe.held_spans(seen, -1.0, -0.5), [])
         self.assertEqual([(a, b) for a, b, _ in ecuframe.held_spans(seen, -1.0, 0.1)],
                          [(0.0, 0.1)])
+
+
+class TheStatusHeard(unittest.TestCase):
+    """A format 6 status that stops coming (the audit's A017.2): the
+    statuses before a silence say nothing of it. The engine turns from
+    1,000 ms, a 0x280 every 10 ms; a status every 160 ms where one is
+    sent."""
+    B, B1 = (128, 138, 134, 128), (128, 139, 133, 128)
+
+    def frames(self, statuses, seconds=300, release=5, source=m59tel.SRC_IMAGE,
+               stopped=(), silent=()):
+        """`statuses`: the ms a status is heard at, or (ms, four) / (ms,
+        four, corrupt); the engine at nought through `stopped` (ms, ms)
+        and no 0x280 at all through `silent`."""
+        out = []
+        for st in statuses:
+            ms, four, corrupt = (st, self.B, False) if isinstance(st, int) else \
+                (tuple(st) + (False,))[:3]
+            data = bytearray(m59tel.state6(four, source, release, 0, ms > 1000))
+            data[7] ^= int(corrupt)
+            out.append(Frame(ms, m59tel.CAN_ID3, bytes(data)))
+        for ms in range(1000, 1000 + seconds * 1000 + 1, 10):
+            if any(a <= ms < b for a, b in silent):
+                continue
+            out.append(burst(ms, 0.0 if any(a <= ms < b for a, b in stopped) else 800.0))
+        return sorted(out, key=lambda f: f.ts_ms)
+
+    def every(self, a, b, four=None):
+        return [(ms, four or self.B) for ms in range(a, b, 160)]
+
+    def test_the_trims_window_is_longer_than_the_loss(self):
+        # 256 engine cycles at the trim's highest speed, 1,200 rpm: a step
+        # and its way back cannot hide in a silence that is not called one
+        self.assertLess(ecuframe.STATUS_LOST_S, 256 * 120.0 / 1200 / 2)
+        self.assertGreater(ecuframe.STATUS_LOST_S, 2 * 1.92)   # `98`'s longest, doubled
+
+    def test_statuses_before_the_start_alone_do_not_settle_a_silent_run(self):
+        """The review's two cases: two alike before the start and none
+        after; two more just after it and none again -- five minutes of
+        the engine running either way."""
+        for release in (5, 3):                         # trimming, and not
+            for last in (840, 1320):
+                with self.subTest(release=release, last=last):
+                    fr = self.frames([ms for ms in (680, 840, 1160, 1320) if ms <= last],
+                                     release=release)
+                    s = ecuframe.selection("synthetic", fr)
+                    self.assertFalse(s["settled"])
+                    self.assertIsNone(s["used"])
+                    self.assertIn("0x6B2 LOST", s["why"])
+                    (a, b), = s["lost"]
+                    self.assertAlmostEqual(a, (max(last, 1000) - 680) / 1000.0, 2)
+                    self.assertAlmostEqual(b, 300.32, 2)
+                    self.assertEqual(s["quiet"], [])
+                    self.assertEqual(s["invalid"], 0)          # told apart from a CRC
+                    self.assertIsNone(s["changed"])            # and from FALLBACK
+                    seen = ecuframe.fuel_status("synthetic", fr)
+                    self.assertEqual(ecuframe.held_spans(seen, 1, 300), [])
+                    self.assertIsNone(ecuframe.four_through(seen, 1, 300))
+                    out = io.StringIO()
+                    with unittest.mock.patch.object(ecuframe.canlog, "parse_file",
+                                                    return_value=fr):
+                        ecuframe.report_selection("synthetic", out=out, frames=fr)
+                    self.assertIn("NOT KNOWN for the run", out.getvalue())
+                    self.assertRegex(out.getvalue(), r"LOST +0\.\d\d-300\.32 s: no status")
+
+    def test_a_trimming_image_needs_a_status_from_the_running_engine(self):
+        # one second of the engine running, the statuses before the start
+        # alone: a release that does not trim is settled as it always was
+        # (its four are locked at the start), a trimming one is not
+        for release, settled in ((3, True), (5, False)):
+            s = ecuframe.selection("synthetic", self.frames(
+                [680, 840], seconds=1, release=release, source=m59tel.SRC_SAVED))
+            self.assertEqual((s["settled"], s["after"], s["lost"]), (settled, 0, []))
+        self.assertIn("no status with the engine running", s["why"])
+        ok = ecuframe.selection("synthetic", self.frames([680, 840, 1160], seconds=1))
+        self.assertTrue(ok["settled"], ok["why"])
+        self.assertEqual(ok["used"], self.B)
+
+    def test_a_hole_in_a_run_is_cut_out_of_its_spans(self):
+        """Statuses every 160 ms but for one hole: under the limit it is
+        the adapter's (`98` holds one of 1.92 s); past it the stretch is
+        not known, whatever the statuses on its two sides say."""
+        def run(hole, after=None):
+            sts = [680, 840] + self.every(1160, 100000) \
+                + self.every(99880 + hole, 300000, after)      # the last before: 99,880
+            fr = self.frames(sts)
+            return ecuframe.selection("synthetic", fr), ecuframe.fuel_status("synthetic", fr)
+
+        s, seen = run(4000)
+        self.assertTrue(s["settled"], s["why"])
+        self.assertEqual(s["lost"], [])
+        self.assertAlmostEqual(s["gap"], 4.0, 1)
+        self.assertEqual([(a, b) for a, b, _ in ecuframe.held_spans(seen, 50, 250)],
+                         [(50, 250)])
+        self.assertEqual(ecuframe.four_through(seen, 50, 250)["four"], self.B)
+        s, seen = run(6000)
+        self.assertFalse(s["settled"])
+        (a, b), = s["lost"]
+        self.assertAlmostEqual(a, 99.2, 2)                     # t from the first frame, 680 ms
+        self.assertAlmostEqual(b, 105.2, 2)
+        spans = ecuframe.held_spans(seen, 50, 250)
+        self.assertEqual([(round(a, 1), round(b, 1), st["four"]) for a, b, st in spans],
+                         [(50, 99.2, self.B), (105.2, 250, self.B)])
+        self.assertIsNone(ecuframe.four_through(seen, 50, 250))
+        self.assertEqual(ecuframe.four_through(seen, 110, 250)["four"], self.B)
+        # ... and the four heard after it are not carried back over it
+        s, seen = run(6000, self.B1)
+        spans = ecuframe.held_spans(seen, 50, 250)
+        self.assertEqual([(round(a, 1), round(b, 1), st["four"]) for a, b, st in spans],
+                         [(50, 99.2, self.B), (105.2, 250, self.B1)])
+        # a status long before the stretch says nothing of it
+        self.assertEqual(ecuframe.held_spans(seen[:2], 50, 250), [])
+        self.assertIsNone(ecuframe.four_through(seen[:2], 50, 250))
+
+    def test_statuses_with_the_crc_wrong_do_not_fill_a_silence(self):
+        # heard and not read: counted apart, and the stretch still lost
+        sts = [680, 840] + self.every(1160, 100000) \
+            + [(ms, self.B, True) for ms in range(100000, 110000, 160)] \
+            + self.every(110000, 300000)
+        s = ecuframe.selection("synthetic", self.frames(sts))
+        self.assertEqual(s["invalid"], 63)
+        self.assertEqual(len(s["lost"]), 1)
+        self.assertFalse(s["settled"])
+        self.assertIn("0x6B2 LOST", s["why"])
+
+    def test_a_key_cycle_is_no_loss(self):
+        """The engine stopped, or the bus silent, between two statuses
+        (`101`: 41.7 s at a petrol station): expected, counted apart."""
+        saved = dict(release=3, source=m59tel.SRC_SAVED)
+        sts = [680, 840] + self.every(1160, 100000) + self.every(140100, 300000)
+        for kind in ("stopped", "silent"):
+            with self.subTest(kind=kind):
+                s = ecuframe.selection("synthetic", self.frames(
+                    sts, **saved, **{kind: [(100000, 140000)]}))
+                self.assertTrue(s["settled"], s["why"])
+                self.assertEqual(s["lost"], [])
+                (a, b), = s["quiet"]
+                self.assertAlmostEqual(b - a, 40.22, 2)        # 99,880 to 140,100 ms
+                self.assertLess(s["gap"], 0.3)
+                out = io.StringIO()
+                fr = self.frames(sts, **saved, **{kind: [(100000, 140000)]})
+                ecuframe.report_selection("synthetic", out=out, frames=fr)
+                self.assertIn("none lost; 1 longer with the engine stopped or the bus "
+                              "silent (a key cycle: none expected), the longest 40.2 s",
+                              out.getvalue())
+        # the same silence with the engine running through it is a loss
+        s = ecuframe.selection("synthetic", self.frames(sts, **saved))
+        self.assertFalse(s["settled"])
+        self.assertEqual((len(s["lost"]), s["quiet"]), (1, []))
+
+    def test_format_5_says_nothing_once_the_crank_turns(self):
+        st = m59tel.state3((132, 138, 134, 126), True, 3, 3)
+        fr = sorted([Frame(ms, m59tel.CAN_ID3, st) for ms in (680, 840)]
+                    + [burst(ms) for ms in range(1000, 61000, 10)], key=lambda f: f.ts_ms)
+        s = ecuframe.selection("synthetic", fr)
+        self.assertTrue(s["settled"], s["why"])
+        self.assertEqual((s["used"], s["lost"], s["quiet"], s["gap"]),
+                         ((132, 138, 134, 126), [], [], None))
+
+    def test_what_the_corpus_holds(self):
+        """The six captures with the frame: none lost, the longest
+        stretch between two statuses with the engine running as measured
+        (the figures `STATUS_LOST_S` was chosen on)."""
+        fixtures = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                "..", "test", "fixtures")
+        for name, gap, quiet in (("102_cyl2860tel7a_z1.txt", 0.64, 1),
+                                 ("103_cyl2860tel7b_z1.txt", 0.64, 0)):
+            s = ecuframe.selection(os.path.join(fixtures, name))
+            self.assertTrue(s["settled"], s["why"])
+            self.assertEqual((s["lost"], len(s["quiet"])), ([], quiet))
+            self.assertAlmostEqual(s["gap"], gap, 2)
 
 
 @contextlib.contextmanager

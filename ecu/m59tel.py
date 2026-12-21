@@ -1232,6 +1232,18 @@ def build_sel():
     the lock bit set once; `MARK` kept; the status sent on the `RUN_STEP`
     burst of every 16; then bank 8's own first instruction.
 
+    **Inside `with tel8():`, from release 6** (the audit's A017.1),
+    `run` takes object 13 back in that pass **whatever its data**: as
+    they stood when they are a whole format 6 status (`sound`), else as
+    the fault's state -- FALLBACK, locked, the image's own four, whole
+    (`sound` for a CRC that fails, `fault` for data that are no format 6
+    status) -- and the status goes out again on its burst. The ECU's
+    set-up after a bus-off (0x163D4) clears control 0 of objects 9 to 15
+    and leaves their data, and the wrapper in bank 7 reads the status
+    whether its object is valid or not: release 5 left an object lost
+    with a changed byte alone, so the engine was fed by that byte, the
+    trim stood and nothing was sent until the key.
+
     Uses F0-F7, F2 and F4 kept on the stack (F6 by the trampoline or `run`
     itself); the records in `KAM`, object 15's RAM (`EV`, `REQ`), object
     10's (`OURS` ...)."""
@@ -1461,19 +1473,36 @@ def build_sel():
     a.push(F6)
     a.ldb_mem(F7, CTL0_4)
     a.jbs(F7, 7, "r_valid")
-    a.ldb_mem(F7, ST_FLAGS)              # cleared by the ECU's set-up (a bus-off), or
-    a.andb_imm(F7, 0xF0)                 # never set up since the reset: taken back only
-    a.cmpb_imm(F7, STATUS6)              # if its data are a whole format 6 status
-    a.jne("r_quit")
-    a.push(F2)
-    a.push(F4)
-    a.call("seal_ok")
-    a.pop(F4)
-    a.pop(F2)
-    a.je("r_again")
-    a.label("r_quit")
-    a.jump("r_out")
-    a.label("r_again")
+    if _TEL8:                            # cleared by the ECU's set-up (a bus-off), or
+        a.push(F0)                       # never set up since the reset: **taken back in
+        a.push(F2)                       # this pass whatever its data** (release 6; the
+        a.push(F4)                       # audit's A017.1) -- as they stood when they are
+        a.ldb_mem(F7, ST_FLAGS)          # a whole format 6 status, else as the fault's
+        a.andb_imm(F7, 0xF0)             # state (`sound`, `fault`): the wrapper reads the
+        a.cmpb_imm(F7, STATUS6)          # status whether the object is valid or not, and
+        a.je("r_seal")                   # one left alone fed the engine by a changed byte
+        a.lcall(guard["fault"])          # and was never sent again
+        a.sjmp("r_took")
+        a.label("r_seal")
+        a.lcall(guard["sound"])
+        a.label("r_took")
+        a.pop(F4)
+        a.pop(F2)
+        a.pop(F0)
+    else:
+        a.ldb_mem(F7, ST_FLAGS)          # cleared by the ECU's set-up (a bus-off), or
+        a.andb_imm(F7, 0xF0)             # never set up since the reset: taken back only
+        a.cmpb_imm(F7, STATUS6)          # if its data are a whole format 6 status
+        a.jne("r_quit")
+        a.push(F2)
+        a.push(F4)
+        a.call("seal_ok")
+        a.pop(F4)
+        a.pop(F2)
+        a.je("r_again")
+        a.label("r_quit")
+        a.jump("r_out")
+        a.label("r_again")
     _obj13(a)
     a.ldb_imm(F7, 0x95)
     a.stb_mem(F7, CTL0_4)
@@ -2070,8 +2099,10 @@ def build_trim(sel=None):
     window begins by clearing the sums. **Before a step the status is
     held to its CRC (`sound`) and the four with the step in them to the
     trim's limits (`near`)** -- both routines stand at this part's end,
-    where bank 8's part calls them too (`trim_entries`). Uses F0-F7,
-    all kept on the stack."""
+    where bank 8's part calls them too (`trim_entries`); `fault` is
+    `sound` past its test of the CRC, for `run` when an object lost
+    holds no format 6 status (release 6; the audit's A017.1). Uses
+    F0-F7, all kept on the stack."""
     if sel is None:
         sel = build_sel()[0]
     labels = sel if isinstance(sel, dict) else sel.labels      # `trim_entries`: none yet
@@ -2341,7 +2372,8 @@ def build_trim(sel=None):
     a.label("sound")
     a.lcall(seal_ok)
     a.je("so_whole")
-    a.ldb_imm(F6, 0xFB)
+    a.label("fault")                     # the fault's state whatever the CRC says (`run`:
+    a.ldb_imm(F6, 0xFB)                  # an object lost whose data are no format 6 status)
     a.stb_mem(F6, CTL1_4)
     a.clr(F0)
     a.ldb_imm(F6, SRC_FALLBACK | LOCKED)
@@ -2359,13 +2391,14 @@ def build_trim(sel=None):
 
 
 def trim_entries():
-    """{`near`, `sound`: the logical address} of the two routines at the
-    end of `build_trim()`'s code that `build_sel()` calls -- bank 8's part
-    has no room for them before the ring. Their places do not depend on
+    """{`near`, `sound`, `fault`: the logical address} of the two routines
+    at the end of `build_trim()`'s code that `build_sel()` calls (`fault`:
+    `sound` entered past its test) -- bank 8's part has no room for them
+    before the ring. Their places do not depend on
     `build_sel()`'s (every call is three bytes wherever it goes), so the
     trim is assembled once against no addresses to find them."""
     a = build_trim(collections.defaultdict(int))[0]
-    return {k: a.labels[k] for k in ("near", "sound")}
+    return {k: a.labels[k] for k in ("near", "sound", "fault")}
 
 
 def decode_probe(data):
@@ -4631,11 +4664,19 @@ def checks_tel6(img=None, mode=None):
         ecu.can[CTL0_4] = 0x55
         ecu.can[DATA4 + 3] ^= 1
         ecu.run(burst=RUN_STEP)
-        out.append(("object 13 cleared by the ECU's own set-up while running: set up again "
-                    "with its data as they stood when they are a whole format 6 status; "
-                    "with a byte changed, left alone and nothing sent",
-                    back and ecu.can[CTL0_4] == 0x55 and not ecu.sent()
-                    and not [a for a, _ in ecu.last if OBJ4 <= a < OBJ4 + 15]))
+        if _TEL8:                          # release 6 (the audit's A017.1; `checks_tel8`)
+            out.append(("object 13 cleared by the ECU's own set-up while running: set up "
+                        "again with its data as they stood when they are a whole format 6 "
+                        "status; with a byte changed, set up again as the fault's state -- "
+                        "FALLBACK, locked, the image's four, whole -- and sent on its burst",
+                        back and ecu.can[CTL0_4] == 0x95 and ecu.sent()
+                        and ecu.status() == state6(own, SRC_FALLBACK, release, locked=True)))
+        else:
+            out.append(("object 13 cleared by the ECU's own set-up while running: set up "
+                        "again with its data as they stood when they are a whole format 6 "
+                        "status; with a byte changed, left alone and nothing sent",
+                        back and ecu.can[CTL0_4] == 0x55 and not ecu.sent()
+                        and not [a for a, _ in ecu.last if OBJ4 <= a < OBJ4 + 15]))
         # ---- the window: foreign bytes, battery loss, corrupt and old records
         clean = bytes(KAM[1] - KAM[0])
         st, ecu = _boot_state(flash, clean, maps)
@@ -5891,6 +5932,95 @@ def checks_tel8(img=None):
                     "fails it is made the fault's whole (the release from the image, the "
                     "number 0) before the change goes in: a refused request leaves "
                     "FALLBACK and its bit, a SET its own four", good))
+        # ---- the audit's A017.1: the object lost (a bus-off) and a status that
+        #      is not whole, together
+        def lost(ecu):
+            """The ECU's own set-up after a bus-off (0x163D4 in the original):
+            55 to control 0 of objects 9 to 15, their data as they stood."""
+            for j in range(9, 16):
+                ecu.can[OBJ + 0x10 * (j - 9)] = 0x55
+
+        def sourced(src):
+            """An ECU with the engine running on `src`: (it, its four)."""
+            e = Ecu6(flash, maps, k)
+            e.burst()
+            if src == SRC_SAVED:
+                e.request(request6(OP_SAVE, DESK_F, 1))
+            elif src == SRC_TEMP:
+                e.request(request6(OP_SET, DESK_F, 1))
+            e.crank = True
+            e.burst()
+            e.run(burst=1)
+            e.batch = 0
+            return e, (learnt if src == SRC_IMAGE else DESK_F)
+
+        good, tried, alone, took = True, 0, True, []
+        for src in (SRC_IMAGE, SRC_TEMP, SRC_SAVED):
+            e0, four0 = sourced(src)
+            if src == SRC_IMAGE:                        # a step due at the window's end
+                settled(e0)
+                for _ in range(255):
+                    evaluation(e0, (0, up, dn, 0))
+            st0, kept0 = e0.status(), held(e0)
+            good &= st0 == state6(four0, src, release, 1 if src else 0, locked=True)
+            ecu = copy.deepcopy(e0)
+            lost(ecu)
+            regs = {F0: 0x77, F1: 0x12, F2: 0x11, F2 + 1: 0x22, F4: 0x33, F5: 0x44}
+            cpu = ecu.run(burst=3, cells=regs)
+            took.append(ecu.n)
+            alone &= (ecu.status() == st0 and ecu.can[CTL0_4] == 0x95 and not ecu.sent()
+                      and all(cpu.m[r] == v for r, v in regs.items())
+                      and cpu.sp == Cpu.STACK)
+            ecu.run(burst=RUN_STEP)
+            alone &= ecu.sent() and ecu.status() == st0
+            for i in range(8):
+                for bit in range(8):
+                    ecu = copy.deepcopy(e0)
+                    ecu.can[DATA4 + i] ^= 1 << bit
+                    lost(ecu)
+                    if src == SRC_IMAGE:                # the pass that would have stepped
+                        cpu = evaluation(ecu, (0, up, dn, 0))
+                    else:
+                        cpu = ecu.run(burst=3)
+                    tried += 1
+                    good &= (ecu.status() == fault and ecu.can[CTL0_4] == 0x95
+                             and ecu.can[CTL1_4] == 0x55 and not ecu.sent()
+                             and held(ecu) == kept0 and cpu.sp == Cpu.STACK)
+                    ecu.run(burst=RUN_STEP)
+                    good &= ecu.sent() and ecu.status() == fault
+                    if (i, bit) in ((3, 3), (0, 4), (7, 0)):
+                        for _ in range(TRIM_SETTLE + 260):     # the trim stays off
+                            evaluation(ecu, (0, up, dn, 0))
+                        stb, _ = _boot_state(flash, ecu.kam, maps)
+                        good &= (ecu.status() == fault and held(ecu) == kept0
+                                 and stb == (state6(DESK_F, SRC_SAVED, release, locked=True)
+                                             if src == SRC_SAVED else
+                                             state6(learnt, SRC_IMAGE, release, locked=True)))
+        e0, _ = sourced(SRC_IMAGE)
+        for flags in (0x00, 0x50, 0x70, 0xFF):          # no format 6 status at all,
+            ecu = copy.deepcopy(e0)                     # its CRC made right: `fault`
+            ecu.can[DATA4] = flags
+            ecu.can[DATA4 + 7] = crc8(bytes(ecu.can[DATA4 + j] for j in range(7)))
+            lost(ecu)
+            ecu.run(burst=3)
+            good &= ecu.status() == fault and ecu.can[CTL0_4] == 0x95
+        out.append((f"the object lost and the status not whole, together (the audit's "
+                    f"A017.1; release 5 left such an object alone: the wrapper went on "
+                    f"reading a changed byte, the trim stood, and no status was sent "
+                    f"again until the key): the ECU's own set-up after a bus-off clears "
+                    f"objects 9 to 15 and leaves their data -- **object 13 is taken back "
+                    f"in that pass whatever its data**. Whole: set up again with the "
+                    f"status as it stood, on the ECU's own four, a TEMP and a SAVED "
+                    f"alike ({', '.join(map(str, took))} instructions in that pass), "
+                    f"F0-F5 and the stack as they came, sent on its burst. With each of "
+                    f"its 64 bits changed, from each of the three ({tried} cases; on the "
+                    f"ECU's own four in the pass that ends a window with a step due): "
+                    f"**FALLBACK, locked, the image's own four {own}, whole, the object "
+                    f"valid, in that pass** -- no step, no record, the kept window as it "
+                    f"was, sent on the status's next burst, the trim off for the rest of "
+                    f"the run, the next boot the four kept before. A status that is no "
+                    f"format 6 status at all, its CRC right: the same",
+                    good and alone and tried == 192))
         # ---- a record of the ECU's own four is held to the trim's limits
         good = True
         for four, fits in (((own[0] + 4, own[1] - 4, own[2], own[3]), True),

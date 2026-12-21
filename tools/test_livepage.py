@@ -1,4 +1,4 @@
-"""livepage.py's State: what the page shows of 0x6B2 (the audit's A015.3)."""
+"""livepage.py's State: what the page shows of 0x6B2 (the audit's A015.3, A017.2)."""
 import os
 import sys
 import unittest
@@ -33,6 +33,52 @@ class TheFour(unittest.TestCase):
         st.feed(canlog.Frame(200, 0x6B2, bytes(other)), 0.2)
         four = st.snapshot(0.2)["four"]
         self.assertEqual((four["display"], four["crc_bad"]), (1164, 2))
+
+    def burst(self, st, t, rpm=800.0):
+        q = int(rpm * 4)
+        st.feed(canlog.Frame(round(t * 1000) & 0xFFFF, 0x280,
+                             bytes((0, 0, q & 0xFF, q >> 8, 0, 0, 0, 0))), t)
+
+    def test_a_status_that_stops_coming_is_shown_lost_with_its_age(self):
+        """The audit's A017.2: the last whole status stays on the page,
+        with its age, and is marked lost once the engine has run past
+        `ecuframe.STATUS_LOST_S` without another."""
+        limit = livepage.ecuframe.STATUS_LOST_S
+        st = livepage.State()
+        st.feed(canlog.Frame(0, 0x6B2, self.status(release=5)), 0.0)
+        for k in range(1, 401):                       # four seconds of the engine running
+            self.burst(st, k / 100.0)
+        four = st.snapshot(4.0)["four"]
+        self.assertEqual((four["age"], four["ran"], four["lost"]), (4.0, 4.0, False))
+        for k in range(401, 701):                     # ... and seven
+            self.burst(st, k / 100.0)
+        four = st.snapshot(7.5)["four"]               # the page asks half a second later
+        self.assertEqual((four["age"], four["ran"], four["lost"]), (7.5, 7.0, True))
+        self.assertGreater(four["ran"], limit)
+        self.assertEqual(four["display"], 1164)       # the last said, still shown
+        # one with its CRC wrong is heard and not read: still lost
+        st.feed(canlog.Frame(7010, 0x6B2, self.status(release=5, corrupt=True)), 7.01)
+        four = st.snapshot(7.02)["four"]
+        self.assertEqual((four["lost"], four["crc_bad"]), (True, 1))
+        # a whole one again: fresh
+        st.feed(canlog.Frame(7020, 0x6B2, self.status(release=5)), 7.02)
+        self.burst(st, 7.03)
+        four = st.snapshot(7.03)["four"]
+        self.assertEqual((four["age"], four["ran"], four["lost"]), (0.0, 0.0, False))
+
+    def test_a_key_cycle_ages_the_status_and_loses_nothing(self):
+        st = livepage.State()
+        st.feed(canlog.Frame(0, 0x6B2, self.status()), 0.0)
+        for k in range(1, 3001):                      # thirty seconds stopped, the ignition on
+            self.burst(st, k / 100.0, rpm=0.0)
+        four = st.snapshot(30.0)["four"]
+        self.assertEqual((four["age"], four["ran"], four["lost"]), (30.0, 0.0, False))
+        # the bus silent for a minute (the key off), then the engine again
+        self.burst(st, 90.0)
+        self.burst(st, 90.01)
+        four = st.snapshot(90.01)["four"]
+        self.assertEqual((four["age"], four["lost"]), (90.0, False))
+        self.assertLess(four["ran"], 0.02)
 
 
 if __name__ == "__main__":
