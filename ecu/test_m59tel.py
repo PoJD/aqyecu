@@ -1099,6 +1099,189 @@ class Tel7(unittest.TestCase):
         self.assertIn("cyl2860-adv8-swing6-throttle-gate-wot4-air-tel7", text)
 
 
+class Tel8(unittest.TestCase):
+    """`...-tel8`: `...-tel7` and the idle's four bytes trimmed by the
+    ECU (README, *The idle's bytes trimmed by the ECU*).
+    `checks_all_tel8()` runs `...-tel6`'s and `...-tel7`'s checks on its
+    code and its own, the trim on the interpreter against `Trim8`."""
+
+    NAME = "cylb-adv8-swing6-throttle-gate-wot4-air-tel8"
+
+    def test_the_code_is_what_m59img_writes(self):
+        with t.tel7():
+            seven = t.place(second=True)
+        with t.tel8():
+            a, sel = t.build_sel()
+            ring = t.build_ring(a.labels["run"])[1]
+            trim = t.build_trim(a)[1]
+            self.assertEqual(t.build_wrap()[1], m59img.FUELSEL8_WRAP)
+            self.assertEqual(sel, m59img.TEL8_SEL)
+            self.assertEqual(ring, m59img.TEL8_RING)
+            self.assertEqual(trim, m59img.TEL8_TRIM)
+            self.assertEqual(t.run_hook(a), m59img.TEL7_HOOK)
+            flash = t.place(second=True)
+        self.assertEqual((t.TRIM, t.TRIM_DATA), (m59img.TEL8_TRIM_AT, m59img.TEL8_DATA_AT))
+        self.assertEqual(len(m59img.FUELSEL8_WRAP), len(m59img.FUELSEL6_WRAP))
+        self.assertEqual(set(m59img.TELEMETRY8_CODE) - set(m59img.TELEMETRY7_CODE),
+                         set(range(t.SEL + len(m59img.TEL6_SEL), t.SEL + len(sel)))
+                         | set(range(t.TRIM, t.TRIM + len(trim))))
+        # the desk's image: every byte of the recipe's code but the wrapper
+        # and its call, which the factor's patch places
+        self.assertTrue(all(flash[i] == v for i, (_, v) in m59img.TELEMETRY8_CODE.items()
+                            if not (m59img.FUELSEL_WRAP_AT <= i < m59img.FUELSEL_WRAP_AT + 0x200
+                                    or m59img.FUELSEL_CALL_AT <= i < m59img.FUELSEL_CALL_AT + 3)))
+        # from `...-tel7`'s: bank 8's part, the ring's last jump, the trim
+        # and its three limits -- bank 5's part and the trampoline as they were
+        differ = {i for i in range(len(flash)) if flash[i] != seven[i]}
+        self.assertLessEqual(differ, set(range(t.SEL, t.SEL + len(sel)))
+                             | {t.RING + len(ring) - 2}
+                             | set(range(t.TRIM, t.TRIM + len(trim)))
+                             | set(range(t.TRIM_DATA, t.TRIM_DATA + 3)))
+        self.assertEqual(flash[t.TRIM_DATA:t.TRIM_DATA + 3], t.DESK_TRIM)
+        # the parts lie apart, inside bank 8, the limits under the trampoline
+        self.assertLessEqual(t.SEL + len(sel), t.RING)
+        self.assertLessEqual(t.RING + len(ring), t.TRIM)
+        self.assertLessEqual(t.TRIM + len(trim), 0x24000)
+        self.assertLessEqual(t.TRIM_DATA + 3, t.TRAMP)
+        self.assertEqual(t.TRIM_DATA, t.TEL6_DATA + 3)
+
+    def test_the_switch_is_put_back(self):
+        before = (t.build_wrap()[1], t.build_sel()[1], t._TEL6, t._TEL7, t._TEL8,
+                  t.SEMANTICS)
+        with t.tel8():
+            self.assertTrue(t._TEL4 and t._TEL6 and t._TEL7 and t._TEL8 and not t._TEL5)
+            self.assertEqual(t.SEMANTICS, 2)
+        with t.tel8(ring=False):
+            self.assertTrue(t._TEL8 and not t._TEL7)
+        with self.assertRaises(RuntimeError):
+            with t.tel8():
+                raise RuntimeError
+        self.assertEqual((t.build_wrap()[1], t.build_sel()[1], t._TEL6, t._TEL7, t._TEL8,
+                          t.SEMANTICS), before)
+        self.assertEqual(t.SEMANTICS, 1)
+        self.assertFalse(t._TEL8)
+        with t.tel7():
+            self.assertEqual(t.build_sel()[1], m59img.TEL6_SEL)
+
+    def test_every_check_passes_on_its_own(self):
+        checks = t.checks_all_tel8()
+        self.assertGreaterEqual(len(checks), 60)
+        for what, ok in checks:
+            self.assertTrue(ok, what)
+
+    def test_a_record_means_another_thing(self):
+        # the same maps under `...-tel7` and `...-tel8`: the compatibility
+        # differs, so neither reads the other's record as its own
+        rows = bytes(range(t.ROWS_SIZE))
+        maps = [[128] * 48] * 4
+        seven = t.compat_of(rows, maps)
+        with t.tel8():
+            self.assertNotEqual(t.compat_of(rows, maps), seven)
+        self.assertEqual(t.compat_of(rows, maps), seven)
+
+    def test_the_limits_are_three_bytes_of_data(self):
+        self.assertEqual(t.trim_data(), t.DESK_TRIM)
+        self.assertEqual(t.trim_data(0, 1200, None), bytes((0, 30, 0)))
+        self.assertEqual(t.trim_limits(t.DESK_TRIM), (0.0, 1200, None))
+        # under 20 km/h: 15 units of 1.28
+        self.assertEqual(t.trim_data(20, 1200, None), bytes((15, 30, 0)))
+        self.assertEqual(t.trim_limits(bytes((15, 30, 0)))[0], 19.2)
+        self.assertEqual(t.trim_data(0, 900, 80.25), bytes((0, 22, 171)))
+        self.assertEqual(t.trim_limits(bytes((0, 22, 171))), (0.0, 880, 80.25))
+        for bad in ((-1, 1200, None), (400, 1200, None), (0, 0, None),
+                    (0, 1480, None), (0, 1200, -60), (0, 1200, 200)):
+            with self.assertRaises(ValueError):
+                t.trim_data(*bad)
+
+    def test_one_evaluations_count(self):
+        self.assertEqual(t.trim_count(0), 128)
+        self.assertEqual(t.trim_count(16), 129)
+        self.assertEqual(t.trim_count(0xFFF0), 127)
+        self.assertEqual(t.trim_count(0x7FFF), 255)          # +128 units: held to 8
+        self.assertEqual(t.trim_count(0x8000), 1)
+        self.assertEqual(t.trim_count(8 * 256), 255)
+        self.assertEqual(t.trim_count(-8 * 256 & 0xFFFF), 1)
+        # a window of 256 never wraps a sum's word
+        self.assertLess(256 * 255, 0x10000)
+        # the dead band: 0.3 units of the mean, in the sums' unit
+        self.assertEqual(t.TRIM_DEAD, round(0.3 * 16 * 256))
+
+    def test_the_rule(self):
+        own = (128, 138, 134, 128)
+        level = [256 * 128] * 4
+        self.assertIsNone(t.trim_move(level, own, own))
+        rough = list(level)
+        rough[1] += t.TRIM_DEAD
+        self.assertEqual(t.trim_move(rough, own, own), (1, 0))
+        rough[1] -= 1
+        self.assertIsNone(t.trim_move(rough, own, own))
+        # of equals the first in the firing order, either way
+        two = [level[0], level[0] + 2000, level[0] + 2000, level[0]]
+        self.assertEqual(t.trim_move(two, own, own), (1, 0))
+        # the reach, and the range
+        far = [level[0], level[0] + 5000, level[0], level[0] - 5000]
+        self.assertEqual(t.trim_move(far, own, own), (1, 3))
+        self.assertIsNone(t.trim_move(far, (128, 138 + t.TRIM_REACH, 134, 128), own))
+        self.assertIsNone(t.trim_move(far, (128, 138, 134, 128 - t.TRIM_REACH), own))
+        self.assertIsNone(t.trim_move(far, (128, t.FUEL_HIGH, 134, 128),
+                                      (128, t.FUEL_HIGH - 1, 134, 128)))
+        self.assertIsNone(t.trim_move(far, (128, 138, 134, t.FUEL_LOW),
+                                      (128, 138, 134, t.FUEL_LOW + 1)))
+
+    def test_the_trim_in_python(self):
+        own = (128, 138, 134, 128)
+        tr = t.Trim8(own)
+        words = (0, 256, 0, 0xFF00)                  # 3 a unit rough, 2 a unit smooth
+        moves = [tr.evaluation(words) for _ in range(t.TRIM_SETTLE + 256)]
+        self.assertEqual([m for m in moves if m], [(1, 3)])
+        self.assertIsNotNone(moves[-1])
+        self.assertEqual(tr.four, [128, 139, 134, 127])
+        # the four's sum never moves
+        self.assertEqual(sum(tr.four), sum(own))
+        # an evaluation the limits leave out: nothing summed, settling anew
+        n = tr.n
+        self.assertIsNone(tr.evaluation(words, speed=1))
+        self.assertEqual((tr.n, tr.settle), (n, 0))
+        for cells in (dict(loop=False), dict(band=False), dict(counting=False),
+                      dict(rpm=31), dict(speed=1)):
+            self.assertFalse(tr.holds(**cells), cells)
+        self.assertTrue(tr.holds(rpm=30, speed=0, coolant=0))
+        # with a speed allowed, a crawl is summed
+        self.assertTrue(t.Trim8(own, limits=t.trim_data(20)).holds(speed=15))
+        self.assertFalse(t.Trim8(own, limits=t.trim_data(20)).holds(speed=16))
+        # the range ends it before the reach: from set B's 138 cylinder 3
+        # has two steps to the highest byte a request may name
+        tr = t.Trim8(own)
+        for _ in range(8 * (t.TRIM_SETTLE + 256)):
+            tr.evaluation(words)
+        self.assertEqual(tr.four, [128, t.FUEL_HIGH, 134, 126])
+        # the reach: four steps and no further
+        own = (128, 132, 134, 130)
+        tr = t.Trim8(own)
+        for _ in range(8 * (t.TRIM_SETTLE + 256)):
+            tr.evaluation(words)
+        self.assertEqual(tr.four, [128, 132 + t.TRIM_REACH, 134, 130 - t.TRIM_REACH])
+
+    def test_the_recipe_is_its_code(self):
+        rec = m59img.RECIPES[self.NAME]
+        self.assertEqual((rec["fuelsave"], rec["probe"], rec["trim"]), (4, True, (0, 1200, None)))
+        self.assertTrue(all(rec["code"][a] == v for a, v in m59img.TELEMETRY8_CODE.items()))
+        # set B at the idle's rows, the rest `...-air-tel7`'s maps
+        seven = m59img.RECIPES["cyl2860-adv8-swing6-throttle-gate-wot4-air-tel7"]
+        for c, b in zip(m59img.CYL_ORDER, (128, 138, 134, 128)):
+            self.assertEqual(set(rec["cylfuel"][c][0] + rec["cylfuel"][c][1]), {b})
+            self.assertEqual(rec["cylfuel"][c][2:], seven["cylfuel"][c][2:])
+        self.assertIsNone(seven.get("trim"))
+
+    def test_the_readme_lists_its_lines(self):
+        with open(os.path.join(HERE, "README.md"), encoding="utf-8") as f:
+            text = f.read()
+        for ln in t.listing_tel8(full=False).splitlines():
+            if ln:
+                self.assertIn(ln, text)
+        self.assertIn(self.NAME, text)
+
+
 class Layout(unittest.TestCase):
     def test_every_page_fills_bytes_1_to_7_once(self):
         for page, fields in t.LAYOUT.items():

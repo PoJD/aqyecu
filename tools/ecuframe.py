@@ -6,7 +6,7 @@ Written 18/12/2026 with the recipe that makes the engine ECU send it
 *The ECU's own figures on the bus*). The frame's bytes are described once, in
 `ecu/m59tel.py`'s `LAYOUT`, and this tool reads them through it: nothing
 about the frame is written down a second time here. **The second frame,
-0x6B1** (a recipe ending in `-tel3`, `-tel4`, `-tel5`, `-tel6` or `-tel7`; `92` on; `LAYOUT2`),
+0x6B1** (a recipe ending in `-tel3`, `-tel4`, `-tel5`, `-tel6`, `-tel7` or `-tel8`; `92` on; `LAYOUT2`),
 is read the same way -- *The second frame*, below.
 
 **What the frame is.** Eight bytes, one frame for each of the ECU's own
@@ -137,7 +137,7 @@ rose about threefold from one band to the next (`open.md` S4, *The knock
 by the intake air*).
 
 **The front probe at every conversion** (`--probe`, 21/12/2026; a recipe
-ending in `-tel7`, ecu/README.md, *The front probe at every conversion*):
+ending in `-tel7` or `-tel8`, ecu/README.md, *The front probe at every conversion*):
 0x6B3, sent once in 40 ms with the engine running, holds the front
 probe's byte at the last six of the ECU's passes -- the probe is
 converted once in 10 ms, and page 2 above carries one conversion in
@@ -286,6 +286,7 @@ import bisect
 import collections
 import errno
 import functools
+import json
 import os
 import re
 import statistics
@@ -300,7 +301,7 @@ import m59tel  # noqa: E402
 import vcdslabels  # noqa: E402
 
 CAN_ID = m59tel.CAN_ID
-#: The second frame (a recipe ending in -tel3, -tel4, -tel5, -tel6 or -tel7): the same counter,
+#: The second frame (a recipe ending in -tel3, -tel4, -tel5, -tel6, -tel7 or -tel8): the same counter,
 #: eight pages.
 CAN_ID2 = m59tel.CAN_ID2
 #: The registered captures whose 0x6B1 is `...-tel3`'s: its b6 is the
@@ -671,7 +672,7 @@ def report_probe(path, out=sys.stdout):
     name = os.path.basename(path)
     if not probe:
         print(f"{name}: no 0x{CAN_ID4:03X} (the front probe at every conversion: "
-              "an image whose recipe ends in -tel7, the engine running)", file=out)
+              "an image whose recipe ends in -tel7 or -tel8, the engine running)", file=out)
         return False
     samples, fig = probe_samples(probe)
     span = probe[-1].t - probe[0].t
@@ -907,6 +908,33 @@ def status_of(data):
 SAME6 = ("version", "source", "release", "four", "whole")
 
 
+#: The releases a format 6 status names (its b1), each with its recipe
+#: (ecu/tel_releases.json). **A release whose recipe ends in `-tel8`
+#: trims the idle's four itself** (ecu/README.md, *The idle's bytes
+#: trimmed by the ECU*): its source 0, IMAGE, carries the four the trim
+#: has reached, which the ECU's maps take, and they move with the engine
+#: running; a SET is taken with the engine running too.
+RELEASES = os.path.join(HERE, "..", "ecu", "tel_releases.json")
+
+
+@functools.lru_cache(maxsize=None)
+def _trim_releases(path):
+    try:
+        with open(path, encoding="utf-8") as fh:
+            data = json.load(fh)
+    except OSError:
+        return frozenset()
+    return frozenset(int(k) for k, e in data.items() if e["recipe"].endswith("-tel8"))
+
+
+def trims(status, releases=None):
+    """Whether a status is a trimming image's (`...-tel8`): format 6 and
+    its release one of `RELEASES`' whose recipe ends in `-tel8`.
+    `releases`: another tel_releases.json."""
+    return (status.get("version") == 6
+            and status["release"] in _trim_releases(RELEASES if releases is None else releases))
+
+
 def same_selection(a, b):
     """Whether two statuses say the same four: format 6 on `SAME6`,
     format 5 byte for byte."""
@@ -915,15 +943,19 @@ def same_selection(a, b):
     return a == b
 
 
-def used_four(s):
+def used_four(s, trim=None):
     """The four in the firing order the ECU's maps use by this status, or
     None while they are the image's own: format 5 while active, its sum
     right and each byte in range; format 6 while TEMP or SAVED, its CRC
     right and each byte in range (the wrapper's own test, the CRC
-    beside it)."""
+    beside it) -- **and on a trimming image (`trim`; None: by the
+    status's release, `trims()`) while IMAGE too**, the four the trim has
+    reached."""
     lo, hi = m59tel.FUEL_LOW, m59tel.FUEL_HIGH
     if s.get("version") == 6:
-        ok = s["source"] in ("TEMP", "SAVED") and s["whole"]
+        trim = trims(s) if trim is None else trim
+        ok = s["source"] in (("IMAGE", "TEMP", "SAVED") if trim
+                             else ("TEMP", "SAVED")) and s["whole"]
     else:
         ok = s["active"] and s["sum_ok"]
     return s["bytes"] if ok and all(lo <= v <= hi for v in s["bytes"]) else None
@@ -951,7 +983,46 @@ def starts(bursts):
     return out
 
 
-def selection(path, frames=None):
+def four_through(seen, t0, t1):
+    """The status in force from `t0` to `t1`, by `seen` -- [(t, status)]
+    in time, the whole ones of format 6 (`fuel_status`): the last at or
+    before `t0`, when every one to `t1` says its source and its four;
+    None when they changed between the two, or none was heard by `t0`.
+    For a capture of a trimming image, whose four move with the engine
+    running: a stretch is read on the four it was held on."""
+    first = None
+    for t, s in seen:
+        if t <= t0:
+            first = s
+        elif t <= t1:
+            if first is None or (s["source"], s["four"]) != (first["source"], first["four"]):
+                return None
+        else:
+            break
+    return first
+
+
+def held_spans(seen, t0, t1):
+    """[(a, b, status)]: `t0`-`t1` cut where the statuses `seen` change
+    their source or their four, each span with the status in force
+    through it; the stretch before the first status heard is left out."""
+    out, cur, a = [], None, t0
+    for t, s in seen:
+        if t <= t0:
+            cur = s
+        elif t <= t1:
+            if cur is None or (s["source"], s["four"]) != (cur["source"], cur["four"]):
+                if cur is not None:
+                    out.append((a, t, cur))
+                cur, a = s, t
+        else:
+            break
+    if cur is not None:
+        out.append((a, t1, cur))
+    return out
+
+
+def selection(path, frames=None, trim=None):
     """What the ECU's fuel factor used from the start on, on a `...-tel5`, `...-tel6`
     or `...-tel7` capture: the statuses 0x6B2 sent **before the first
     start** (`...-tel5` sends none once the crank turns) as `status_of`
@@ -982,7 +1053,19 @@ def selection(path, frames=None):
     out of everything here and counted in `invalid`, so it can neither
     settle a run nor bear out a later start; **a whole one with another
     release** than the start's unsettles the run as another source or
-    other four do."""
+    other four do.
+
+    **On a trimming image (`...-tel8`; `trim`, None: by the release the
+    start's status names, `trims()`) the four move with the engine
+    running, and that unsettles nothing**: a step of the trim (IMAGE,
+    other four), a SET taken with the engine running (TEMP) and the same
+    over a later start are the image's own doing. `used` is then the four
+    in force at the first start -- IMAGE's too, `used_four` -- and
+    **`steps`** lists every change after it, [(t, source, four)]: a
+    reader that wants one four for a stretch takes them from
+    `four_through()` / `held_spans()`. Another release, SAVED or FALLBACK
+    appearing or leaving with the engine running, and a later start with
+    no status after it still unsettle."""
     if frames is None:
         frames = canlog.parse_file(path)
     raw = fuel_status(path, frames)
@@ -1010,7 +1093,23 @@ def selection(path, frames=None):
     if s["version"] not in (m59tel.STATUS >> 4, m59tel.STATUS6 >> 4):
         why.append(f"status version {s['version']}")
     changed = None
-    if before and s["version"] == 6:
+    trim = (s["version"] == 6 and trims(s)) if trim is None else bool(trim)
+    steps = []
+    if before and s["version"] == 6 and trim:
+        last = s
+        for t2, s2 in seen[len(before):]:
+            if s2["version"] != 6 or s2["release"] != s["release"] or (
+                    s2["source"] != last["source"]
+                    and {s2["source"], last["source"]} != {"IMAGE", "TEMP"}):
+                changed = t2
+                why.append(f"the status after the start says another release, or a "
+                           f"source the running engine does not change to, from "
+                           f"{t2:.2f} s (the ECU reset or rewritten?)")
+                break
+            if (s2["source"], s2["four"]) != (last["source"], last["four"]):
+                steps.append((t2, s2["source"], s2["four"]))
+            last = s2
+    elif before and s["version"] == 6:
         for t2, s2 in seen[len(before):]:
             if (s2["version"] != 6 or s2["source"] != s["source"]
                     or s2["four"] != s["four"] or s2["release"] != s["release"]):
@@ -1034,11 +1133,11 @@ def selection(path, frames=None):
         elif unheard:
             why.append(f"{len(st)} starts in the capture, no status after the "
                        f"one at {unheard[0]:.2f} s")
-    used = used_four(s)
+    used = used_four(s, trim)
     settled = not why
     return dict(s, t=t, start=start, starts=len(st), before=len(before),
                 after=after, invalid=invalid, settled=settled, why="; ".join(why), changed=changed,
-                used=used if settled else None)
+                used=used if settled else None, trim=trim, steps=steps)
 
 
 def report_selection(path, out=sys.stdout, frames=None):
@@ -1055,9 +1154,11 @@ def report_selection(path, out=sys.stdout, frames=None):
     six = s["version"] == 6
     if not s["settled"]:
         whose = f"NOT KNOWN for the run: {s['why']} -- not read as a set"
+    elif six and s["used"] is not None and s["source"] == "IMAGE":
+        whose = "the ECU's own, the trim running (the image's four as it has moved them)"
     elif six and s["used"] is not None:
         whose = ("a SET's, for this key cycle" if s["source"] == "TEMP"
-                 else "SAVED in the ECU")
+                 else "SAVED in the ECU") + (", the trim off" if s.get("trim") else "")
     elif six and s["source"] == "FALLBACK":
         whose = ("the image's own: FALLBACK -- the ECU's kept memory held a "
                  "record it could not vouch for")
@@ -1085,6 +1186,18 @@ def report_selection(path, out=sys.stdout, frames=None):
           + f"{four}: {whose}"
           + ((f"; request {s['number']} refused" if six else
               f"; request {s['taken']} refused") if s["rejected"] else ""), file=out)
+    if s.get("trim") and s["settled"]:
+        if not s["steps"]:
+            print("             the trim: no step in the capture", file=out)
+        last = s["used"]
+        for t2, source, moved in s["steps"]:
+            print(f"             {t2:9.2f} s  "
+                  + " ".join(f"{c}={v}" for c, v in zip((1, 3, 4, 2), moved))
+                  + ("  the trim's step" if source == "IMAGE" and last is not None
+                     and sorted(a - b for a, b in zip(moved, last)) == [-1, 0, 0, 1]
+                     else f"  {'a SET' if source == 'TEMP' else 'the ECU own again'}"),
+                  file=out)
+            last = moved
 
 
 def vcds_log(path, step=0.3, tel3=None):
@@ -2607,7 +2720,7 @@ def report_faults(name, second, out=sys.stdout, bursts=(), image=None):
     pages = sum(1 for r in second if r.page == 5)
     if not pages:
         print(f"{name}: no fault page -- no 0x{CAN_ID2:03X} in this capture "
-              "(m59img.py, a recipe ending in -tel3, -tel4, -tel5, -tel6 or -tel7)", file=out)
+              "(m59img.py, a recipe ending in -tel3, -tel4, -tel5, -tel6, -tel7 or -tel8)", file=out)
         return False
     log = fault_log(second)
     print(f"{name}: the fault memory by 0x{CAN_ID2:03X}'s fault page, "
@@ -2780,7 +2893,7 @@ def report(name, rows, bursts, out=sys.stdout, second=(), labels=None,
     if not rows:
         print(f"{name}: no 0x{CAN_ID:03X} frame -- the ECU's image is not "
               "one that sends it (m59img.py, the recipes ending in -tel, "
-              "-tel2, -tel3, -tel4, -tel5, -tel6 and -tel7), "
+              "-tel2, -tel3, -tel4, -tel5, -tel6, -tel7 and -tel8), "
               "or the capture was filtered without it", file=out)
         return
     c = caught(rows, bursts)
@@ -2996,7 +3109,7 @@ def main(argv=None):
                          "its band; exit 1 without the frame")
     ap.add_argument("--probe", action="store_true",
                     help="the front probe at every conversion, 0x6B3 (an "
-                         "image whose recipe ends in -tel7): the frames "
+                         "image whose recipe ends in -tel7 or -tel8): the frames "
                          "that follow each other, the samples, the A/D "
                          "scan's place; exit 1 without the frame")
     a = ap.parse_args(argv)

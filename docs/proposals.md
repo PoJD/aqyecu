@@ -63,10 +63,12 @@ the idle's bytes in four sets, one standing evening on release 3, no
 write** (was C14 here) — **taken into the plan by the owner, 21/12, and
 postponed by him the same day** behind **the idle's four bytes trimmed
 by the ECU itself** (was C18 here: each cylinder's roughness levelled
-as the engine runs), **now `plan.md` *Next*** — designed at the desk
-21/12 (`ecu/README.md`, *The idle's bytes trimmed by the ECU*;
-`ecu/cylfuel.py trim` replays its rule), nothing built; C14 is
-`plan.md`'s *Later*.
+as the engine runs), **now `plan.md` *Next*** — designed and built at
+the desk 21/12 as `…-air-tel8`, release 4, not written (`ecu/README.md`,
+*The idle's bytes trimmed by the ECU*; `ecu/cylfuel.py trim` replays its
+rule), **with the SET taken with the engine running in it** (was C16
+here: the sets alternated inside one stop; *The requests with the
+engine running*); C14 is `plan.md`'s *Later*.
 **`wot4` and `tel3`** (were C7 and C8 here, with C9 and C10) **were
 written in one image 19/12 evening** and read on `92`–`94`
 (`engine-health/idle-log.md`): the knock held in 5th as predicted, the
@@ -408,51 +410,6 @@ is the fit, for a lean margin's kernel if it is the spark (`open.md`,
 each, every one on a long warm stop (a swell's first minute has ranged
 0–17); risk none beyond F's own misfires on that stop.
 
-### C16. The idle's bytes changed with the engine running — the sets alternated inside one stop (`…-tel8`)
-
-*New 21/12, from the ring's first reading* (`engine-health/open.md` S1,
-*The probe at every conversion*). **The probe's reading by cylinder is
-limited by what differs between two stops, not by its samples**: a stop
-is good to half a millivolt, and two stops on the same bytes stand 7 to
-19 mV apart — the time the probe spends in its turn, the exhaust's
-heat, the rear loop's hold. Every calibration so far sets one stop
-against another, each after its own restart (C11's question too).
-
-**The change**: an image that takes a SET — a temporary one, never a
-SAVE or a RESTORE — **with the engine running at a standing idle**
-(today a request is judged before the start alone and the four are
-locked once the crank turns; `ecu/README.md`, *The idle's four bytes
-saved*), under the limits a request has today (124–140 a byte, the sum
-496–544), the four swapped in one pass, the status on 0x6B2 saying so
-as it does. `tools/ecufuel.py` would then step **a list of sets through
-one stop** — B, a set, B, the next, two to three minutes each — and
-keep what it hears as the capture, on the owner's word for the list.
-
-**What it gives**: each contrast's ripple against the same stop's own
-base, minutes apart — C14's three sets and F (`engine-health/plan.md`,
-*Later*: taken into the plan 21/12 and postponed the same day) in one stop of half an
-hour, the gain and the angle of each to a millivolt or two; C11's order
-and restart taken out of the question; C12's F stops without an
-evening each; and, at the price of one more set, how straight the
-reading is (a contrast at 4 and at 8 steps).
-
-**Its cost and its risk**: the lock's meaning changes — the audit's
-tel6 brief chose "before the start alone", so the design is the
-auditor's to see before it is built; a request half taken must leave
-the four as they were; a write, and the laptop sending while it
-records (one program on the adapter's port: the sequence and the
-capture are `ecufuel.py`'s both). The bytes move a cylinder's idle
-mixture by 5 % at most, as a SET does from the start today. **Not
-designed, not read in the code**: where the running engine reads the
-four, and whether one pass can swap them between two injections, is
-the first desk step. **Only if C14's evening (`engine-health/plan.md`,
-*Later* since 21/12) leaves the calibration
-where it is** — the evening costs no write. **Its writing of the four
-with the engine running is the trim's own** (C18, `engine-health/plan.md`
-*Next* since 21/12; `ecu/README.md`, *The idle's bytes trimmed by the
-ECU*): built beside it or not is the owner's, and with it C14's sets
-would fit one stop.
-
 ### C17. A spark of each cylinder's own at the idle — 3 fired earlier alone
 
 *New 21/12, the owner's question: what else in software could mask or
@@ -624,19 +581,18 @@ ranking.
 `ecu/README.md`, *The idle's bytes trimmed by the ECU*, *The switch over
 CAN*). **For canfuel, once an image that trims is in the ECU.** A pedal
 gesture, as the fault memory's clearing has from version 4.0, the
-ignition on and the engine stopped — the ECU judges a request only
+ignition on and the engine stopped — the ECU judges this request only
 before the start — on which the converter sends one request on 0x6B8
 that takes the learning out, and another (or the same again) that puts
-it back, a RESTORE. **What the first one is is open with the image's
-design**: a SAVE of the four in force, which the converter reads off
-0x6B2 and which needs nothing new in the ECU (the learning stops where
-it stands), or a request of its own with no bytes, on which the ECU
-saves the image's four (back to set B; *advised*). Either way the
-request carries the release, the number after the last one processed
-and the CRC-8, all of which 0x6B2 gives; **it would be the second frame
-the converter may send**, on his gesture alone, as the first. **Not
-before the trim has run on the car**: until then a SAVE from the laptop
-(`tools/ecufuel.py`) is the switch.
+it back, a RESTORE. **What the first one is was decided by him and is
+built in the ECU** (21/12 evening, `…-tel8`): **FIX**, operation `64`
+with four noughts, on which the ECU saves the image's four — back to
+set B, the trim off (`ecu/README.md`, *The switch over CAN*). The
+request carries the number after the last one processed and the CRC-8;
+0x6B2 gives the number; **it would be the second frame the converter
+may send**, on his gesture alone, as the first. **Not before the trim
+has run on the car**: until then `tools/ecufuel.py --fix` (or a SAVE)
+from the laptop is the switch.
 
 ### E11. The idle's four bytes live on the display
 

@@ -61,7 +61,7 @@ Three checks, each printed:
 The ring
 --------
 
-A capture from an image that sends 0x6B3 (a recipe ending in `-tel7`,
+A capture from an image that sends 0x6B3 (a recipe ending in `-tel7` or `-tel8`,
 `102` on) carries the front probe at every one of the ECU's conversions,
 10 ms apart -- 15 samples a cycle at the idle, each dated by the A/D
 scan's place (`ecuframe.probe_ring()`). Read 21/12/2026, the day of its
@@ -118,7 +118,7 @@ the drive); the table keeps whole stops. Warm, standing, closed loop only.
 The idle's bytes come from `--bytes`, else from the fuel factor's table
 (docs/engine-health/cylinder-fuel.csv, `ecu/cylfuel.py stops`) by the
 capture's number, else from the ECU's own status 0x6B2 where the run is
-settled (`status_bytes`; a `...-tel5`, `...-tel6` or `...-tel7` capture); with none
+settled (`status_bytes`; a `...-tel5`, `...-tel6`, `...-tel7` or `...-tel8` capture); with none
 the contrasts are printed as the probe has them, nothing is said of what
 the engine adds, and `--write` writes nothing for that capture (the
 audit's A015.4). `aftercapture.py` runs it after every capture with
@@ -569,9 +569,12 @@ def status_bytes(path):
     by 0x6B2 (`ecuframe.selection()`): on `...-tel6` the four of a settled
     run whatever their source (the image's own included), on `...-tel5`
     a request's while used; None where the run is not settled or the
-    capture has no 0x6B2."""
+    capture has no 0x6B2 -- **and on a trimming image (`...-tel8`) once
+    the four have moved with the engine running** (`steps`): no one set
+    is the capture's then, and a stop is read by the probe alone unless
+    the factor's table holds its bytes."""
     s = ecuframe.selection(path)
-    if not s or not s["settled"]:
+    if not s or not s["settled"] or s.get("steps"):
         return None
     if s.get("version") == 6 and s["source"] in ("IMAGE", "TEMP", "SAVED"):
         return tuple(s["bytes"])

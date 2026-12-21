@@ -388,10 +388,18 @@ def selects(img):
 
 
 def saves(img):
-    """Whether a file's wrapper is `...-tel6`'s: it reads the format 6
-    status, the four may be saved in the ECU's kept memory."""
+    """Whether a file's wrapper is `...-tel6`'s or `...-tel8`'s: it reads
+    the format 6 status, the four may be saved in the ECU's kept memory."""
     a = m59img.FUELSEL_WRAP_AT
-    return selects(img) and bytes(img[a:a + len(m59img.FUELSEL6_WRAP)]) == m59img.FUELSEL6_WRAP
+    return selects(img) and bytes(img[a:a + len(m59img.FUELSEL6_WRAP)]) in (
+        m59img.FUELSEL6_WRAP, m59img.FUELSEL8_WRAP)
+
+
+def trims(img):
+    """Whether a file's wrapper is `...-tel8`'s: it takes the status's
+    four for the ECU's own source too -- the four the trim has reached."""
+    a = m59img.FUELSEL_WRAP_AT
+    return selects(img) and bytes(img[a:a + len(m59img.FUELSEL8_WRAP)]) == m59img.FUELSEL8_WRAP
 
 
 def maps_of(img):
@@ -492,7 +500,7 @@ def save_stops(rows, path=None):
                        + [r[f"w{c}"] for c in CYL] + [r["n"]])
 
 
-def measure(path, recipe):
+def measure(path, recipe, left=None):
     """A capture's warm standing stops of `MIN_STOP_S` and more, each
     cylinder named by the camshaft's mark: rows for the table. **On a
     `select` recipe (`...-tel5`) or a `save` one (`...-tel6`) the four
@@ -503,7 +511,12 @@ def measure(path, recipe):
     format (the audit's A012.3: no selection taken on trust), and so is
     one whose 0x6B2 does not settle the four (`selection()["settled"]`:
     a status after the start, the last two before it unlike, two starts;
-    A013.1; on `...-tel6` a running status that says other four)."""
+    A013.1; on `...-tel6` a running status that says other four).
+    **On a `trim` recipe (`...-tel8`) the four move with the engine
+    running**: a stop is cut where its statuses change their four or
+    their source (`ecuframe.held_spans`), and each piece of `MIN_STOP_S`
+    and more held on one four is a row, on those four; what is shorter
+    is left out (`left`: a list that takes each as (t0, seconds))."""
     tools = os.path.join(HERE, "..", "tools")
     if tools not in sys.path:
         sys.path.insert(0, tools)
@@ -533,6 +546,14 @@ def measure(path, recipe):
                          "a selection taken on trust (the audit's A013.1)")
     if select and chosen["used"] is not None:
         idle = dict(zip(CYL, chosen["used"]))
+    trim = bool(select) and m59img.RECIPES[recipe].get("trim") is not None
+    if trim != bool(select and chosen.get("trim")):
+        raise ValueError(f"{path}: the capture's 0x6B2 names release "
+                         f"{chosen['release']}, which "
+                         f"{'trims' if chosen.get('trim') else 'does not trim'}, and "
+                         f"{recipe} {'does' if trim else 'does not'}")
+    seen = ([(t, s) for t, s in ecuframe.fuel_status(path)
+             if s.get("version") == 6 and s["whole"]] if trim else None)
     data = cylscan.read(path)
     out = []
     for run in cylscan.idle_runs(data):
@@ -541,16 +562,28 @@ def measure(path, recipe):
         if (t1 - t0 < MIN_STOP_S or oil is None
                 or oil < cylscan.WARM_OIL_C or not run.named):
             continue
-        d = cylscan.deviation(run)
-        if d is None:
-            continue
-        w, n = cylscan.weak(run)
-        row = {"cap": cap, "image": recipe or "original",
-               "t0": int(round(t0)), "min": (t1 - t0) / 60.0, "oil": oil,
-               "n": min(n.values())}
-        for c in CYL:
-            row[f"f{c}"], row[f"d{c}"], row[f"w{c}"] = idle[c], d[c], w[c]
-        out.append(row)
+        spans = [(t0, t1, None)] if not trim else ecuframe.held_spans(seen, t0, t1)
+        for a, b, status in spans:
+            if b - a < MIN_STOP_S:
+                if left is not None:
+                    left.append((int(round(a)), b - a))
+                continue
+            whole = (a, b) == (t0, t1)
+            i0, i1 = (None, None) if whole else run.span(a, b)
+            d = cylscan.deviation(run) if whole else cylscan.deviation(run, i0, i1)
+            if d is None:
+                continue
+            w, n = cylscan.weak(run) if whole else cylscan.weak(run, i0, i1)
+            four = idle
+            if status is not None:
+                used = ecuframe.used_four(status, True)
+                four = dict(zip(CYL, used)) if used is not None else idle_of(recipe)
+            row = {"cap": cap, "image": recipe or "original",
+                   "t0": int(round(a)), "min": (b - a) / 60.0, "oil": oil,
+                   "n": min(n.values())}
+            for c in CYL:
+                row[f"f{c}"], row[f"d{c}"], row[f"w{c}"] = four[c], d[c], w[c]
+            out.append(row)
     return out
 
 
@@ -1113,7 +1146,7 @@ def parse_cells(specs):
 
 
 def make(orig, name, base, maps, why="", beyond=False, select=False,
-         save=None, probe=False):
+         save=None, probe=False, trim=None):
     """(entry for cyl_recipes.json, the built image) for BASE with the
     four maps; refuses a name taken, maps that are BASE's own, a cell out
     of bounds and an image `m59img.verify()` does not pass. `select`: a
@@ -1126,7 +1159,12 @@ def make(orig, name, base, maps, why="", beyond=False, select=False,
     when BASE is -tel4). `probe`, beside `save`: a `...-tel7` image, that
     one with the front probe's frame 0x6B3 (the name ends in -tel7, BASE
     in -tel4, -tel6 or -tel7; maps that are BASE's own are allowed when
-    BASE is not -tel7)."""
+    BASE is not -tel7). `trim`, beside both: a `...-tel8` image, whose
+    ECU trims the idle's four itself -- (the highest road speed in km/h,
+    0 for standing alone; the highest engine speed in rpm; the least
+    coolant in C or None) an evaluation is summed at (the name ends in
+    -tel8, BASE in -tel4, -tel6, -tel7 or -tel8; maps that are BASE's
+    own are allowed when BASE is not -tel8)."""
     if not NAME.match(name):
         raise ValueError(f"{name!r}: a name is lower-case words and figures "
                          "joined by hyphens")
@@ -1138,6 +1176,13 @@ def make(orig, name, base, maps, why="", beyond=False, select=False,
     was_save = m59img.RECIPES[base].get("fuelsave")
     was_select = bool(m59img.RECIPES[base].get("fuelsel")) and was_save is None
     was_probe = bool(m59img.RECIPES[base].get("probe"))
+    was_trim = m59img.RECIPES[base].get("trim")
+    if trim is not None and not probe:
+        raise ValueError("--trim stands beside --save RELEASE --probe: a "
+                         "...-tel8 image is a ...-tel7 one that trims")
+    if was_trim is not None and trim is None:
+        raise ValueError(f"{base} trims its idle bytes: so must {name!r} "
+                         "(--trim)")
     if probe and save is None:
         raise ValueError("--probe stands beside --save RELEASE: a ...-tel7 "
                          "image is a ...-tel6 one with the probe's frame")
@@ -1153,14 +1198,17 @@ def make(orig, name, base, maps, why="", beyond=False, select=False,
         raise ValueError(f"{base} chooses its idle bytes over CAN: so must "
                          f"{name!r} (--select)")
     if save is not None:
-        if not (tail and tail.group(0) in (("-tel4", "-tel6", "-tel7") if probe
-                                           else ("-tel4", "-tel6"))):
+        bases = (("-tel4", "-tel6", "-tel7", "-tel8") if trim is not None
+                 else ("-tel4", "-tel6", "-tel7") if probe else ("-tel4", "-tel6"))
+        if not (tail and tail.group(0) in bases):
             raise ValueError("--save needs a BASE that sends ...-tel4's frames "
-                             "(-tel4 or -tel6" + (", or -tel7)" if probe else ")"))
-        ending = "-tel7" if probe else "-tel6"
+                             "(-tel4 or -tel6" + (", -tel7 or -tel8)" if trim is not None
+                                                  else ", or -tel7)" if probe else ")"))
+        ending = "-tel8" if trim is not None else "-tel7" if probe else "-tel6"
         if not name.endswith(ending):
             raise ValueError(f"{name!r}: a recipe with --save"
-                             f"{' --probe' if probe else ''} ends in {ending} "
+                             f"{' --probe' if probe else ''}"
+                             f"{' --trim' if trim is not None else ''} ends in {ending} "
                              "(the routines know an image's frames by its "
                              "name's ending)")
     elif select:
@@ -1176,7 +1224,8 @@ def make(orig, name, base, maps, why="", beyond=False, select=False,
             "routines know an image's frames by its name's ending")
     base_img = m59img.shaped(orig, base)[0]
     if (patched(base_img) and maps_of(base_img) == maps and select == was_select
-            and (save is None) == (was_save is None) and probe == was_probe):
+            and (save is None) == (was_save is None) and probe == was_probe
+            and (trim is None) == (was_trim is None)):
         raise ValueError(f"these are {base}'s own maps")
     for c in CYL:
         for rpm, row in zip(RPM, maps[c]):
@@ -1193,6 +1242,8 @@ def make(orig, name, base, maps, why="", beyond=False, select=False,
         entry["save"] = save
     if probe:
         entry["probe"] = True
+    if trim is not None:
+        entry["trim"] = dict(zip(("speed", "rpm", "coolant"), trim))
     if why:
         entry["why"] = why
     entry["maps"] = {str(c): [list(r) for r in maps[c]] for c in CYL}
@@ -1220,6 +1271,8 @@ def dumps(data):
             lines.append(f'    "save": {json.dumps(entry["save"])}')
         if entry.get("probe"):
             lines.append('    "probe": true')
+        if entry.get("trim") is not None:
+            lines.append(f'    "trim": {json.dumps(entry["trim"])}')
         if entry.get("why"):
             lines.append(f'    "why": {json.dumps(entry["why"])}')
         blocks = []
@@ -1417,7 +1470,9 @@ def _select_states(own):
 #: The wrapper takes the four of a TEMP or SAVED status alone, whatever its
 #: lock, its refused bit and its release, each byte within the range; it
 #: reads no CRC (object 13 is the ECU's own RAM, written by its own code).
-def _save_states(own):
+def _save_states(own, trim=False):
+    """`trim`: a `...-tel8` image's -- the ECU's own source (IMAGE)
+    carries the four the trim has reached, and the wrapper takes them."""
     lo, hi = m59tel.FUEL_LOW, m59tel.FUEL_HIGH
     moved = tuple(min(hi, max(lo, v + d)) for v, d in zip(own, (4, -4, 6, -6)))
     ends = (lo, hi, lo, hi)
@@ -1429,7 +1484,8 @@ def _save_states(own):
     return (
         ("object 13 reads nought (no state)", None, own),
         ("IMAGE, the image's own four", s6(own), own),
-        (f"IMAGE, four others ({m})", s6(moved), own),
+        (f"IMAGE, four others ({m})" + (": the trim's" if trim else ""), s6(moved),
+         moved if trim else own),
         ("TEMP, the image's own four", s6(own, temp), own),
         (f"TEMP, four others ({m})", s6(moved, temp), moved),
         (f"SAVED, four others ({m})", s6(moved, saved), moved),
@@ -1445,13 +1501,18 @@ def _save_states(own):
          m59tel.state3(moved, True, 7, 7), own),
         (f"TEMP, a byte at {hi + 1}", s6((hi + 1,) + own[1:], temp), own),
         (f"SAVED, a byte at {lo - 1}", s6(own[:3] + (lo - 1,), saved), own),
-    )
+    ) + (((f"IMAGE, the range's ends ({' '.join(map(str, ends))})", s6(ends), ends),
+          ("IMAGE, four others, locked", s6(moved, locked=True), moved),
+          (f"IMAGE, a byte at {hi + 1}", s6((hi + 1,) + own[1:]), own),
+          (f"IMAGE, a byte at {lo - 1}", s6(own[:3] + (lo - 1,)), own))
+         if trim else ())
 
 
 def check_select(orig, recipe, out=sys.stdout, every=1, against=None,
                  lookup=None):
     """A `select` recipe's image (`...-tel5`), or a `save` recipe's
-    (`...-tel6`, in `_save_states`), at the desk, the ECU's own
+    (`...-tel6`, and `...-tel8`, whose wrapper takes the ECU's own
+    source's four too; in `_save_states`), at the desk, the ECU's own
     lookup run by the interpreter through the wrapper in bank 7
     (`m59tel.build_wrap`): in each of `_select_states` the four bytes at
     every engine speed and load (`every`: a step through the axes'
@@ -1479,14 +1540,16 @@ def check_select(orig, recipe, out=sys.stdout, every=1, against=None,
         if selects(ref) or maps_of(ref) != maps:
             raise ValueError(f"{against} is not the same maps without the selection")
     six = m59img.RECIPES[recipe].get("fuelsave") is not None
-    if six != saves(img):
+    eight = m59img.RECIPES[recipe].get("trim") is not None
+    if six != saves(img) or eight != trims(img):
         raise ValueError(f"{recipe}'s wrapper is not its recipe's")
     print(f"{recipe}: the idle's four bytes chosen over CAN"
-          f"{' and saved in the ECU' if six else ''}, at the desk "
+          f"{' and saved in the ECU' if six else ''}"
+          f"{', or trimmed by it' if eight else ''}, at the desk "
           f"({len(grid)} engine speeds and loads in each state; the maps' "
           f"own {' '.join(map(str, own))} in the firing order 1-3-4-2):", file=out)
     if six:
-        states = _save_states(own)
+        states = _save_states(own, eight)
     else:
         states = []
         for what, four, active, rejected, off, expect in _select_states(own):
@@ -1670,6 +1733,18 @@ def main(argv=None):
                    help="beside --save: a ...-tel7 image, that one with the "
                         "front probe at every conversion on 0x6B3 (the "
                         "engine running; tools/ecuframe.py --probe)")
+    s.add_argument("--trim", action="store_true",
+                   help="beside --save --probe: a ...-tel8 image, whose ECU "
+                        "trims the idle's four itself from each cylinder's "
+                        "roughness (README, *The idle's bytes trimmed by "
+                        "the ECU*)")
+    s.add_argument("--trim-speed", type=float, default=0.0, metavar="KMH",
+                   help="with --trim: the highest road speed an evaluation "
+                        "is summed at (default 0: standing alone)")
+    s.add_argument("--trim-rpm", type=int, default=1200, metavar="RPM",
+                   help="with --trim: the highest engine speed (default 1200)")
+    s.add_argument("--trim-coolant", type=float, metavar="C",
+                   help="with --trim: the least coolant (default: any)")
     s.add_argument("--write", action="store_true",
                    help="store it in cyl_recipes.json")
     s = sub.add_parser("stops", help="a capture's warm stops into the "
@@ -1747,7 +1822,8 @@ def run(a, out=None):
             raise ValueError(f"no recipe {a.recipe!r}")
         rows = load_stops()
         for path in a.captures:
-            new = measure(path, None if a.recipe == "original" else a.recipe)
+            left = []
+            new = measure(path, None if a.recipe == "original" else a.recipe, left)
             for r in new:
                 r["image"] = a.label or r["image"]
             cap = new[0]["cap"] if new else _cap_of(path)
@@ -1755,13 +1831,23 @@ def run(a, out=None):
             print(f"{os.path.basename(path)}: {len(new)} warm stops of "
                   f"{MIN_STOP_S / 60.0:.0f} minutes and more on {a.recipe}",
                   file=out)
-            if new:
+            trimmed = m59img.RECIPES.get(a.recipe, {}).get("trim") is not None
+            if new and not trimmed:
                 print("  the idle's bytes it ran on: "
                       + " ".join(f"{c}={new[0][f'f{c}']}" for c in CYL)
                       + (" (as its 0x6B2 says)" if m59img.RECIPES.get(
                           a.recipe, {}).get("fuelsel") else ""), file=out)
+            if trimmed:
+                print("  the ECU trims the four: each stop cut where its 0x6B2 "
+                      f"changes them, a piece of {MIN_STOP_S / 60.0:.0f} minutes "
+                      "and more a row on its own four"
+                      + (f"; {len(left)} shorter pieces left out, "
+                         f"{sum(s for _, s in left) / 60.0:.1f} minutes"
+                         if left else ""), file=out)
             for r in new:
-                print(f"  {r['t0']:6d} s {r['min']:5.1f} min  level "
+                print(f"  {r['t0']:6d} s {r['min']:5.1f} min  "
+                      + (" ".join(f"{c}={r[f'f{c}']}" for c in CYL) + "  "
+                         if trimmed else "") + "level "
                       + " ".join(f"{c} {r[f'd{c}']:+5.1f}" for c in CYL)
                       + "  weak a 1000 "
                       + " ".join(f"{c} {1000.0 * r[f'w{c}'] / r['n']:4.1f}"
@@ -1862,14 +1948,24 @@ def run(a, out=None):
     base = idle_bytes(base_maps)
     maps = compose(base_maps, factory(orig), parse_idle(a.idle, base),
                    parse_share(a.share), parse_cells(a.set))
+    trim = (a.trim_speed, a.trim_rpm, a.trim_coolant) if a.trim else None
+    if trim is not None:
+        m59tel.trim_data(*trim)             # refuses limits out of range
     entry, img = make(orig, a.name, a.base, maps, a.why, a.beyond, a.select,
-                      a.save, a.probe)
+                      a.save, a.probe, trim)
     moved = sum(v != w for c in CYL for r, q in zip(maps[c], base_maps[c])
                 for v, w in zip(r, q))
     print(f"{a.name}: {a.base} with a map for each cylinder, {moved} cells "
           "apart from what it feeds now (starred)", file=out)
     report_maps(maps, base_maps, out)
     report_idle(idle_bytes(maps), out)
+    if trim is not None:
+        kmh, rpm, c = m59tel.trim_limits(m59tel.trim_data(*trim))
+        print("  trimmed by the ECU from these: an evaluation summed "
+              + ("standing" if kmh == 0 else f"to {kmh:.1f} km/h")
+              + f", to {rpm} rpm, "
+              + ("at any coolant" if c is None else f"from {c:.0f} C")
+              + f"; within {m59tel.TRIM_REACH} steps of them", file=out)
     stops = load_stops()
     if stops:
         print("  what the stops so far expect at the warm idle:", file=out)

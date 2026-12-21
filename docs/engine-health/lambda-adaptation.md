@@ -917,8 +917,9 @@ negative at idle; 002's idle air 3.0–3.2 g/s inside VW's 2.0–5.0.
   short trips.
 - **T4 — an oil analysis with fuel dilution** (a laboratory, at the
   next oil change), optional.
-- **C18's trim** (`plan.md` *Next*, *the owner*, 21/12; designed, not
-  built; not a test of this cell, read beside it): every step takes
+- **C18's trim** (`plan.md` *Next*, *the owner*, 21/12; built at the
+  desk as `…-tel8`, not written; not a test of this cell, read beside
+  it): every step takes
   from one cylinder what it gives another, the four's sum of 528 kept,
   so the idle cell should stand where B's stop has it — a cell that
   walks with the trim running would say the loop does not see the

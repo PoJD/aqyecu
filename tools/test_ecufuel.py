@@ -11,6 +11,7 @@ import os
 import tempfile
 import unittest
 
+import ecuframe
 import ecufuel
 import m59tel
 
@@ -447,6 +448,150 @@ class Session6(unittest.TestCase):
         self.assertEqual(f[5:9], b"4661")
         r = ecufuel.frame(m59tel.OP_RESTORE, None, 3)
         self.assertEqual(r[9:17], b"00000000")
+
+
+class Port8(Port6):
+    """A `...-tel8` ECU (ecu/README.md, *The idle's bytes trimmed by the
+    ECU*) as its rules are written: release 4, the ECU's own source
+    carrying the four its trim has reached; FIX saves the image's own
+    four, RESTORE gives them back to the trim; with the engine running a
+    SET is taken and every other request refused."""
+    TRIMMED = (128, 139, 134, 127)                 # the firing order
+
+    def __init__(self, rpm=0.0, **kw):
+        super().__init__(rpm=rpm, release=4, **kw)
+        if self.source == m59tel.SRC_IMAGE:
+            self.four = self.TRIMMED
+
+    def write(self, data):
+        if data.startswith(b"t") and self.takes and not self.refuses:
+            d = bytes.fromhex(data[5:21].decode())
+            fine = (int(data[1:4], 16) == m59tel.CLEAR_ID and d[0] == m59tel.FUEL_KEY
+                    and m59tel.crc8(d[:7]) == d[7] and d[6] not in (0, self.number))
+            four = tuple(d[2:6])
+            if fine and d[1] == m59tel.OP_FIX and not self.locked:
+                self.sent.append(bytes(data))
+                self.pending += b"z\r"
+                self.now, self.number = True, d[6]
+                self.rejected = four != (0, 0, 0, 0) or not self.commit
+                if not self.rejected:
+                    self.source, self.four, self.saved = m59tel.SRC_SAVED, OWN, OWN
+                return
+            if fine and self.rpm:
+                # the running engine: a SET alone, whatever the lock says
+                self.sent.append(bytes(data))
+                self.pending += b"z\r"
+                self.now, self.number = True, d[6]
+                self.rejected = not (d[1] == m59tel.OP_SET and all(
+                    m59tel.FUEL_LOW <= b <= m59tel.FUEL_HIGH for b in four))
+                if not self.rejected:
+                    self.source, self.four = m59tel.SRC_TEMP, four
+                return
+        super().write(data)
+
+
+class Session8(unittest.TestCase):
+    """A trimming image: the requests are the switch, a SET goes with the
+    engine running."""
+    B = {1: 128, 2: 128, 3: 138, 4: 134}
+
+    def test_the_release_says_it_trims(self):
+        self.assertTrue(ecuframe.trims(ecuframe.status_of(Port8().status())))
+        self.assertFalse(ecuframe.trims(ecuframe.status_of(Port6().status())))
+        code, text = run6(Port8(), expect=("image", None))
+        self.assertEqual(code, 0)
+        self.assertIn("AS EXPECTED: IMAGE, 1=128 2=127 3=139 4=134", text)
+        # the ECU's own four may be named, and are held to
+        code, _ = run6(Port8(), expect=ecufuel.parse_expect(
+            ["image", "1=128", "2=127", "3=139", "4=134"]))
+        self.assertEqual(code, 0)
+        code, text = run6(Port8(), expect=ecufuel.parse_expect(
+            ["image", "1=128", "2=128", "3=138", "4=134"]))
+        self.assertEqual(code, 1)
+        self.assertIn("NOT AS EXPECTED: the four are 1=128 2=127 3=139 4=134", text)
+        with self.assertRaises(ValueError):
+            ecufuel.parse_expect(["fallback", "1=128", "2=128", "3=138", "4=134"])
+
+    def test_fix_saves_the_images_own_and_needs_persistent(self):
+        port = Port8()
+        code, text = run6(port, "fix")
+        self.assertEqual(code, 2)
+        self.assertIn("NOT SENT: FIX changes later starts", text)
+        self.assertFalse([d for d in port.sent if d.startswith(b"t")])
+        code, text = run6(port, "fix", persistent=True)
+        self.assertEqual(code, 0, text)
+        sent, = [d for d in port.sent if d.startswith(b"t")]
+        d = bytes.fromhex(sent[5:21].decode())
+        self.assertEqual((d[0], d[1], d[2:6], d[6]),
+                         (m59tel.FUEL_KEY, m59tel.OP_FIX, bytes(4), 1))
+        self.assertEqual(m59tel.crc8(d[:7]), d[7])
+        self.assertIn("note: a FIX changes every later start", text)
+        self.assertIn("after:  1=130 2=128 3=136 4=134 SAVED", text)
+        self.assertIn("ACCEPTED: the image's own four saved in the ECU", text)
+        # not to an image that does not trim
+        port = Port6()
+        code, text = run6(port, "fix", persistent=True)
+        self.assertEqual(code, 2)
+        self.assertIn("NOT SENT: FIX is a -tel8 image's request", text)
+        self.assertFalse([d for d in port.sent if d.startswith(b"t")])
+
+    def test_the_switch_before_the_start(self):
+        port = Port8()
+        code, text = run6(port, "save", self.B, persistent=True, unshown=True)
+        self.assertEqual(code, 0, text)
+        self.assertIn("note: a SAVE changes every later start, until a RESTORE: the trim off",
+                      text)
+        self.assertIn("at every later key-on until a RESTORE, the trim off", text)
+        code, text = run6(port, "restore", persistent=True)
+        self.assertEqual(code, 0, text)
+        self.assertIn("the trim running from them, what it had learnt forgotten", text)
+        self.assertIn("ACCEPTED: the ECU's own again", text)
+        code, text = run6(Port8(), "set", self.B, unshown=True)
+        self.assertEqual(code, 0, text)
+        self.assertIn("the ECU's own four, as its trim left them, come back at the next "
+                      "key-on", text)
+        self.assertIn("ACCEPTED: the ECU uses these four for this key cycle, the trim off",
+                      text)
+
+    def test_a_set_with_the_engine_running_needs_running(self):
+        port = Port8(rpm=780.0)
+        code, text = run6(port, "set", self.B, unshown=True)
+        self.assertEqual(code, 2)
+        self.assertIn("only before the start -- but a SET, with --running", text)
+        self.assertFalse([d for d in port.sent if d.startswith(b"t")])
+        out = io.StringIO()
+        with tempfile.TemporaryDirectory() as tmp:
+            code = ecufuel.session(port, "set", self.B, True, os.path.join(tmp, "f_z1.txt"),
+                                   out=out, clock=port.clock, unshown=True, running=True)
+        text = out.getvalue()
+        self.assertEqual(code, 0, text)
+        self.assertIn("after:  1=128 2=128 3=138 4=134 TEMP, LOCKED", text)
+        self.assertIn("ACCEPTED: the ECU uses these four for this key cycle", text)
+        self.assertEqual(len([d for d in port.sent if d.startswith(b"t")]), 1)
+
+    def test_what_running_refuses(self):
+        def run(port, op, four=None, **kw):
+            out = io.StringIO()
+            with tempfile.TemporaryDirectory() as tmp:
+                code = ecufuel.session(port, op, four, True, os.path.join(tmp, "f_z1.txt"),
+                                       out=out, clock=port.clock, unshown=True,
+                                       running=True, **kw)
+            self.assertFalse([d for d in port.sent if d.startswith(b"t")])
+            return code, out.getvalue()
+        code, text = run(Port8(), "set", self.B)
+        self.assertEqual(code, 2)
+        self.assertIn("--running, and the engine is not turning", text)
+        for port, op in ((Port8(rpm=780.0), "save"), (Port8(rpm=780.0), "restore"),
+                         (Port6(rpm=780.0), "set")):
+            code, text = run(port, op, self.B if op != "restore" else None, persistent=True)
+            self.assertEqual(code, 2)
+            self.assertIn("--running is for a SET to a -tel8 image", text)
+        # a SAVE with the engine running, without --running: as on -tel6
+        port = Port8(rpm=780.0)
+        code, text = run6(port, "save", self.B, persistent=True, unshown=True)
+        self.assertEqual(code, 2)
+        self.assertIn("the engine is turning", text)
+        self.assertNotIn("--running", text)
 
 
 if __name__ == "__main__":

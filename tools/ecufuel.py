@@ -72,6 +72,28 @@ display's number (CylConfig: the digits in the cylinders' order 1, 2, 3,
 4, `m59tel.cylconfig`) exists only for bytes 128, 130 ... 140: a set
 with any other byte needs --unshown, and is said to read unknown there.
 
+**An image ending in `-tel8`** (ecu/README.md, *The idle's bytes trimmed
+by the ECU*) is told by the release its status names
+(`ecuframe.trims`): **the ECU trims the four itself**, IMAGE is the
+ECU's own source and carries the four the trim has reached, and the
+requests are the switch:
+
+    python tools/ecufuel.py --expect image                       # the ECU's own, whatever four
+    python tools/ecufuel.py --expect image 1=128 2=128 3=138 4=134
+    python tools/ecufuel.py --save 1=128 2=128 3=138 4=134 --confirm --persistent   # the trim off, these four
+    python tools/ecufuel.py --fix --confirm --persistent         # the trim off, the image's own four
+    python tools/ecufuel.py --restore --confirm --persistent     # the trim on again, from the image's four
+    python tools/ecufuel.py --set 1=130 2=128 3=128 4=130 --confirm --running    # the engine running
+
+A SET, a SAVE and a FIX switch the trim off (a SET for this key cycle,
+the other two for every later start); a RESTORE switches it on again and
+forgets what it had learnt. **FIX** carries no bytes: the ECU saves the
+image's own four (the request the converter's gesture sends). **With the
+engine running the ECU takes a SET alone, and this tool sends it only
+with --running** besides --confirm -- the four change under the running
+engine within a pass; every other request is refused there, as before
+the start once the status is locked.
+
 **Who runs it** (CLAUDE.md): the owner, or a session on his word, each
 time -- never as a step of a routine. With `ecuclear.py --confirm` it is
 the only thing in this repository that writes to the bus.
@@ -124,6 +146,9 @@ def parse_expect(items):
     kind, rest = items[0].lower(), items[1:]
     if kind in ("own", "set", "temp", "saved"):
         return kind, parse_set(rest)
+    if kind == "image" and rest:
+        # a trimming image's own source carries the four the trim has reached
+        return kind, parse_set(rest)
     if kind in ("image", "fallback"):
         if rest:
             raise ValueError(f"--expect {kind} takes no bytes: the ECU reports the image's own")
@@ -135,7 +160,7 @@ def parse_expect(items):
 def frame(op, four, number):
     """The slcan command: `t`, 0x6B8, eight bytes (`m59tel.request3`, or
     `request6` for a format 6 operation)."""
-    data = (m59tel.request6(op, four or None, number) if op in m59tel.OPS
+    data = (m59tel.request6(op, four or None, number) if op in m59tel.OPS8
             else m59tel.request3(op, four, number))
     return b"t%03X8%s" % (m59tel.CLEAR_ID, data.hex().upper().encode())
 
@@ -222,26 +247,44 @@ def words(status, n=None, rpm=None):
 
 #: An operation by its name, from either format's number (main gives names).
 KINDS = {m59tel.FUEL_SET: "set", m59tel.FUEL_RESTORE: "restore",
-         m59tel.OP_SET: "set", m59tel.OP_SAVE: "save", m59tel.OP_RESTORE: "restore"}
+         m59tel.OP_SET: "set", m59tel.OP_SAVE: "save", m59tel.OP_RESTORE: "restore",
+         m59tel.OP_FIX: "fix"}
 
 
-def refusal(status, n, rpm, kind=None):
+def refusal(status, n, rpm, kind=None, running=False):
     """Why nothing may be sent (or, listening, nothing read) -- None when
     nothing is in the way. `kind`: the operation asked for, "set",
-    "save", "restore" or None. A format 6 status is read with the engine
-    running too (locked, for display and logging); a request needs it
-    still and not locked."""
+    "save", "restore", "fix" or None. A format 6 status is read with the
+    engine running too (locked, for display and logging); a request needs
+    it still and not locked -- but a SET to a trimming image (`...-tel8`)
+    with `running`, which needs the engine turning."""
     if status is None:
         return (f"no 0x{m59tel.CAN_ID3:03X} on the bus -- this image takes no "
-                "selection (a recipe ending in -tel5, -tel6 or -tel7), the ignition is "
+                "selection (a recipe ending in -tel5, -tel6, -tel7 or -tel8), the ignition is "
                 "off, or a -tel5 image's engine has started since its reset "
                 "(its 0x6B2 stops then)")
     six = status["version"] == m59tel.STATUS6 >> 4
+    trims = six and ecuframe.trims(status)
+    if kind == "fix" and not trims:
+        return ("FIX is a -tel8 image's request (the ECU trims the four itself): "
+                "this status names no such release")
+    if running:
+        if kind != "set" or not trims:
+            return ("--running is for a SET to a -tel8 image: with the engine "
+                    "running it takes nothing else, and no other image takes anything")
+        if rpm is None:
+            return "no 0x280: the engine's speed is not known"
+        if not rpm:
+            return "--running, and the engine is not turning: send it without"
+        if not status["whole"]:
+            return "0x6B2's CRC is wrong: its state is not known"
+        return None
     if rpm is None and (kind is not None or not six):
         return "no 0x280: the engine's speed is not known"
     if rpm and (kind is not None or not six):
         return (f"the engine is turning ({rpm:.0f} /min): the ECU takes a "
-                "request only before the start")
+                "request only before the start"
+                + (" -- but a SET, with --running" if trims and kind == "set" else ""))
     if six:
         if not status["whole"]:
             return "0x6B2's CRC is wrong: its state is not known"
@@ -309,17 +352,29 @@ def verdict6(before, after, n, op, number, wire):
                                "selection stands as before")
         return "unknown", "refused, and the selection changed: read the capture"
     want_src = {m59tel.OP_SET: "TEMP", m59tel.OP_SAVE: "SAVED",
-                m59tel.OP_RESTORE: "IMAGE"}[op]
+                m59tel.OP_RESTORE: "IMAGE", m59tel.OP_FIX: "SAVED"}[op]
     if after["source"] != want_src:
         return "unknown", (f"its number accepted, the source {after['source']}, "
                            f"not {want_src}: read the capture")
     if wire is not None and after["four"] != tuple(wire):
         return "unknown", "its number accepted, the four not what was sent: read the capture"
+    trims = ecuframe.trims(after)
+    if trims and op != m59tel.OP_SAVE:
+        return "accepted", {
+            m59tel.OP_SET: "the ECU uses these four for this key cycle, the trim "
+                           "off until the ignition goes off",
+            m59tel.OP_FIX: "the image's own four saved in the ECU: these from "
+                           "now on and at every later key-on, the trim off "
+                           "until a RESTORE",
+            m59tel.OP_RESTORE: "the ECU's own again: the image's four now, the "
+                               "trim running from them, what it had learnt "
+                               "forgotten"}[op]
     return "accepted", {
         m59tel.OP_SET: "the ECU will use these four from the start, for this "
                        "key cycle alone",
         m59tel.OP_SAVE: "saved in the ECU: these four from the start, now and "
-                        "at every later key-on until a RESTORE -- shown only "
+                        "at every later key-on until a RESTORE"
+                        + (", the trim off" if trims else "") + " -- shown only "
                         "by a later key-on with nothing sent (--expect saved ...)",
         m59tel.OP_RESTORE: "the saved four deleted: the image's own now and at "
                            "every later key-on"}[op]
@@ -365,20 +420,21 @@ def as_expected(status, n, expect):
 
 def session(ser, op, four, confirm, path, listen_s=2.0, wait_s=2.0,
             out=sys.stdout, clock=time.monotonic, expect=None,
-            persistent=False, unshown=False):
+            persistent=False, unshown=False, running=False):
     """Listens, sends the request when `confirm` and nothing refuses it,
     listens again. Returns the exit code: 0 accepted (or nothing asked
     for and nothing in the way -- and, listening with `expect`, the
     status as expected), 1 sent and not accepted (or not as expected),
-    2 not sent. On a format 6 image (`session6`) SAVE and RESTORE need
-    `persistent`, a set the display cannot show `unshown`."""
+    2 not sent. On a format 6 image (`session6`) SAVE, RESTORE and FIX
+    need `persistent`, a set the display cannot show `unshown`; a SET to
+    a trimming image with the engine running `running`."""
     kind = KINDS.get(op, op)
     lines, _ = ecuclear.listen(ser, listen_s, clock)
     write(lines, path)
     before, n, rpm = state(path)
     six = before is not None and before["version"] == m59tel.STATUS6 >> 4
     print(f"before: {(words6 if six else words)(before, n, rpm)}", file=out)
-    why = refusal(before, n, rpm, kind)
+    why = refusal(before, n, rpm, kind, running)
     if why is None and expect is not None and (expect[0] in ("own", "set")) == six:
         why = (f"--expect {expect[0]} is for a format "
                f"{5 if six else 6} status, this one is {before['version']}")
@@ -387,7 +443,7 @@ def session(ser, op, four, confirm, path, listen_s=2.0, wait_s=2.0,
         return 2
     if six:
         op = {None: None, "set": m59tel.OP_SET, "save": m59tel.OP_SAVE,
-              "restore": m59tel.OP_RESTORE}[kind]
+              "restore": m59tel.OP_RESTORE, "fix": m59tel.OP_FIX}[kind]
         return session6(ser, op, four, confirm, path, lines, before, n, out,
                         clock, expect, persistent, unshown, wait_s)
     op = {None: None, "set": m59tel.FUEL_SET, "restore": m59tel.FUEL_RESTORE}[kind]
@@ -438,8 +494,10 @@ def session6(ser, op, four, confirm, path, lines, before, n, out, clock,
             return 0
         print(f"NOT AS EXPECTED: {differs}", file=out)
         return 1
-    wire = None if op == m59tel.OP_RESTORE else tuple(four[c] for c in CYL)
-    name = m59tel.OPS[op]
+    wire = (None if op in (m59tel.OP_RESTORE, m59tel.OP_FIX)
+            else tuple(four[c] for c in CYL))
+    name = m59tel.OPS8[op]
+    trims = ecuframe.trims(before)
     if wire is not None:
         total = sum(wire)
         if not m59tel.SUM_LOW <= total <= m59tel.SUM_HIGH:
@@ -459,11 +517,21 @@ def session6(ser, op, four, confirm, path, lines, before, n, out, clock,
         print("note: a SET holds for this key cycle alone; "
               + (f"the SAVED {by_cylinder(before['four'])} comes back at the next key-on"
                  if before["source"] == "SAVED" else
+                 "the ECU's own four, as its trim left them, come back at the "
+                 "next key-on, and the trim with them"
+                 if trims and before["source"] == "IMAGE" else
                  "whatever is saved in the ECU (if anything) comes back at the next key-on"),
               file=out)
-    if op in (m59tel.OP_SAVE, m59tel.OP_RESTORE):
-        print("note: " + ("a SAVE changes every later start, until a RESTORE"
+    if op in (m59tel.OP_SAVE, m59tel.OP_RESTORE, m59tel.OP_FIX):
+        print("note: " + ("a FIX changes every later start: the image's own four "
+                          "saved, the trim off until a RESTORE"
+                          if op == m59tel.OP_FIX else
+                          "a SAVE changes every later start, until a RESTORE"
+                          + (": the trim off" if trims else "")
                           if op == m59tel.OP_SAVE else
+                          "a RESTORE changes every later start: the image's own four "
+                          "from now on, the trim running from them, what it had "
+                          "learnt forgotten" if trims else
                           "a RESTORE changes every later start: the image's own four "
                           "from now on, any saved four deleted"), file=out)
         if not persistent:
@@ -501,9 +569,15 @@ def main(argv=None):
                            "later start (needs --persistent)")
     what.add_argument("--restore", action="store_true",
                       help="the image's own four back (a -tel6 image: any saved "
-                           "four deleted, needs --persistent)")
+                           "four deleted, needs --persistent; a -tel8 image: the "
+                           "trim on again)")
+    what.add_argument("--fix", action="store_true",
+                      help="a -tel8 image: the image's own four saved, the trim "
+                           "off until a RESTORE (needs --persistent)")
     ap.add_argument("--confirm", action="store_true",
-                    help="send the request (with --set, --save or --restore)")
+                    help="send the request (with --set, --save, --restore or --fix)")
+    ap.add_argument("--running", action="store_true",
+                    help="a -tel8 image: send a SET with the engine running")
     ap.add_argument("--persistent", action="store_true",
                     help="a -tel6 image: SAVE or RESTORE may change later starts")
     ap.add_argument("--unshown", action="store_true",
@@ -521,19 +595,22 @@ def main(argv=None):
                          "statuses are this -- a format 5 image: own or set "
                          "and the four (not active / active, the sum right); "
                          "a format 6 image: image, temp, saved or fallback, "
-                         "the four with temp and saved")
+                         "the four with temp and saved (and with image on a "
+                         "-tel8 image, whose own four the trim moves)")
     args = ap.parse_args(argv)
-    if args.confirm and not (args.set or args.save or args.restore):
-        ap.error("--confirm sends a request: give --set, --save or --restore")
-    if args.expect and (args.set or args.save or args.restore):
+    if args.confirm and not (args.set or args.save or args.restore or args.fix):
+        ap.error("--confirm sends a request: give --set, --save, --restore or --fix")
+    if args.expect and (args.set or args.save or args.restore or args.fix):
         ap.error("--expect goes with listening alone")
+    if args.running and not args.set:
+        ap.error("--running goes with --set")
     try:
         four = parse_set(args.set or args.save) if (args.set or args.save) else None
         expect = parse_expect(args.expect) if args.expect else None
     except ValueError as e:
         ap.error(str(e))
     op = ("set" if args.set else "save" if args.save
-          else "restore" if args.restore else None)
+          else "restore" if args.restore else "fix" if args.fix else None)
     usbtin_capture.require_serial()
     port = args.port or usbtin_capture.find_port()
     keep = args.out
@@ -553,7 +630,7 @@ def main(argv=None):
             try:
                 code = session(ser, op, four, args.confirm, path, args.listen, args.wait,
                                expect=expect, persistent=args.persistent,
-                               unshown=args.unshown)
+                               unshown=args.unshown, running=args.running)
             finally:
                 ser.write(b"C" + CR)
                 ser.flush()

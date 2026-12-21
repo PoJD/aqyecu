@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""tel_releases.json against the recipes: each release of a `...-tel6`
-or `...-tel7` image (the byte 0x6B2 carries in b1; README, *The idle's
+"""tel_releases.json against the recipes: each release of a `...-tel6`,
+`...-tel7` or `...-tel8` image (the byte 0x6B2 carries in b1; README, *The idle's
 four bytes saved*) maps to one recipe of that release, the commit its image was
 built at and the image's SHA-256, and every recipe with a release has
 its entry. **A release whose recipe was built anew under the same name
@@ -45,10 +45,14 @@ class Releases(unittest.TestCase):
                 recipe = m59img.RECIPES.get(entry["recipe"])
                 self.assertIsNotNone(recipe, entry["recipe"])
                 # `...-tel7`: a `...-tel6` image with the front probe's
-                # frame, the release its status sends counted on
-                self.assertEqual(entry["recipe"].endswith("-tel7"),
+                # frame, the release its status sends counted on;
+                # `...-tel8`: that one trimming the idle's four itself
+                # (tools/ecuframe.py knows a trimming release by this ending)
+                self.assertEqual(entry["recipe"].endswith(("-tel7", "-tel8")),
                                  bool(recipe.get("probe")))
-                self.assertTrue(entry["recipe"].endswith(("-tel6", "-tel7")))
+                self.assertEqual(entry["recipe"].endswith("-tel8"),
+                                 recipe.get("trim") is not None)
+                self.assertTrue(entry["recipe"].endswith(("-tel6", "-tel7", "-tel8")))
                 if "superseded_by" in entry:
                     # the same recipe built anew: a later release, in the manifest
                     later = entry["superseded_by"]

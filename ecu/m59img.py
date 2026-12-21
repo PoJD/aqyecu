@@ -1154,6 +1154,124 @@ TELEMETRY7_CODE = {
     **{TEL7_RING_AT + i: (0xFF, b) for i, b in enumerate(TEL7_RING)},
     **{a + i: (old[i], new[i]) for a, (old, new) in TEL7_HOOK.items() for i in range(3)}}
 
+# `...-tel8` (the owner, 21/12/2026: proposals.md's C18 taken up -- "always
+# learning, the learnt four kept, the requests kept and switching it off,
+# 0x6B2 as today" -- and C16's SET with the engine running beside it;
+# README, *The idle's bytes trimmed by the ECU*): `...-tel7`'s frames,
+# clearing and ring, and **the idle's four bytes trimmed by the ECU
+# itself** from each cylinder's own roughness. The wrapper takes object
+# 13's four for the ECU's own source too (`FUELSEL8_WRAP`, the length of
+# `...-tel6`'s); bank 8's part keeps the trim's four in a record of their
+# own, takes the request that fixes the image's four, and goes on from
+# `run` to the trim's part behind the ring (`TEL8_TRIM`: 974 bytes), which
+# judges a SET with the engine running, sums the roughness of a window
+# and steps; the ring's last jump follows `run`, which moved. The trim's
+# three limits at `TEL8_DATA_AT` -- the highest road speed, the highest
+# engine speed, the least coolant an evaluation is summed at -- are the
+# recipe's (`cylfuel_bytes`, `trim`), beside the compatibility and the
+# release. m59tel.py assembles every part (`tel8()`, `build_wrap`,
+# `build_sel`, `build_ring`, `build_trim`); test_m59tel.py holds the two
+# together.
+FUELSEL8_WRAP = bytes.fromhex(
+    "B301D7E8F171F3F19963F1DB259960F1D320B3F9D9E8F1997CF1D316998DF1DB"
+    "11B0A4F09925F0DB09991AF0DB07B0F11DF0E73B3EA1D0BEE0A1E0001AEF303E"
+    "B0F1E311E2ACF0E4691900E4A10C00E668E21CD30A6CE41C8CE61C64E21CF003"
+    "1C6CE41C8CE61C481CE21CF0")
+TEL8_SEL = bytes.fromhex(
+    "C8F2C8F4B301D0E8F737F703E7BA00B1D6F7C701D2E8F7B140F7C701D3E8F7C7"
+    "01D4E800C701D5E800B188F7C701D6E8F7B155F7C701D1E8F7EFFB02C701AAE8"
+    "00B301F2E8F73FF708B15AF7C701AAE8F7EF6A05B301CA6CF7C701D8E8F7C701"
+    "DDE800C701ABE800B301AAE8F7995AF7D734B30195C5F79900F7D72AA301E6C4"
+    "F2898AC5F2D31F8994C5F2DB19B3F200F79951F7DF10B1FFF7C701ABE8F7B1A5"
+    "F7C70120C7F7EFF804B301D7E8F790F6F7C701D7E8F7EF7005B101F7C701ADE8"
+    "F7B195F7C701D0E8F7C701ACE800C701F4E800B301AAE8F7995AF7D741338C19"
+    "B1A5F7C70120C7F7B301ABE8F799FFF7DF2CC701ABE8002025B30120C7F799A5"
+    "F7D71BB301ABE8F799FFF7DF1117F7C701ABE8F799C8F7D305C70120C700EF80"
+    "04B301D7E8F771FBF790F6F79B01D7E8F7DF20B1FBF6C701D1E8F6C701D7E8F7"
+    "EFE604EF0305200BB101F7C701ADE8F7E73101B301AEE8F79900F7DFF3B301C7"
+    "E8F79946F7D7E9AD08F0B3F1C6E8F7C7F1F6E8F7E0F0F3B301C1E8F739F7D1A1"
+    "F7E8F2B107F4EFDD049B01FEE8F5D7C0B301FDE8F79900F7DFB69B01DDE8F7DF"
+    "A7B1FBF6C701D1E8F6C701DDE8F7EFF0039900F6D742B301F8E8F79961F7DF78"
+    "9962F7DF579964F7DF319963F7D729B301F9E8F79301FAE8F79301FBE8F79301"
+    "FCE8F7D713EF2604EFCF029900F5D708B100F6EFC8032073E76300B301F9E8F7"
+    "9301FAE8F79301FBE8F79301FCE8F7D7E7EFFA03B162F7C701F8E8F7A1F9E8F2"
+    "EF6D029900F5D736EF8F029900F5D72EB102F6EF88032033A1F9E8F2EF510299"
+    "00F5D71AAD04F0B3F1F8E8F7C7F1D8E8F7E0F0F3B161F7C701D7E8F7200DB301"
+    "D7E8F79108F7C701D7E8F7EF3303B301D7E8F771FBF790F6F7C701D7E8F7EFA8"
+    "03EFC503CCF4CCF2F0C8F6B301D0E8F73FF74FB301D7E8F771F0F79960F7D70D"
+    "C8F2C8F4EF9203CCF4CCF2DF03E78400B1D6F7C701D2E8F7B140F7C701D3E8F7"
+    "C701D4E800C701D5E800B188F7C701D6E8F7B155F7C701D1E8F7B195F7C701D0"
+    "E8F7B301D7E8F73AF723C8F2C8F4B1FBF6C701D1E8F69104F7C701D7E8F7EF28"
+    "03B1F7F6C701D1E8F6CCF4CCF2B301AAE8F7995AF7D708B1A5F7C70120C7F7B3"
+    "01DED0F7710FF79908F7D708B1E6F7C701D1E8F7E7C904C701F2E800A10AC7F2"
+    "B106F4EF14039900F5D72DA11AC7F2B106F4EF05039900F5D71EA121C7F2B15F"
+    "F4EFF6029900F5D70FB30120C7F69900F6DF0899A5F6DF03E7AB00B30100C7F6"
+    "9900F6DF23996AF6D7EEA100C7F2EFA300B301F2E8F69900F5D7059101F62003"
+    "9104F6C701F2E8F6B30110C7F69900F6DF23996AF6D7C1A110C7F2EF7600B301"
+    "F2E8F69900F5D7059102F620039108F6C701F2E8F6B301F2E8F6710CF6D74FB3"
+    "01F2E8F69901F6DF239902F6DF249903F6DF0601F0B100F6F0B30113C7F67B01"
+    "03C7F6DF299980F6DF24D306A100C7F02004A110C7F0B3F004F69901F6B102F6"
+    "DF03B100F6F0B180F6C701F2E8F601F0B103F6F0B101F5B3F200F6996AF6D74F"
+    "B3F201F69B01C86CF6D744B3F202F69B01C96CF6D739B3F203F69900F6DF30C8"
+    "F2B109F4EFFF01CCF2B3F209F698F5F6B101F5D71AB3F204F69902F6DF059901"
+    "F6D70CC8F2650500F2EF0400CCF2F0F0B101F501F0B104F4AEF3F6997CF6D319"
+    "998DF6DB1464F6F0E0F4ED69F001F0D308893000F0D90211F5F0EF7AFEB301F2"
+    "E8F737F703E7D5009903F6D70CC70100C700C70110C70020188800F0DF13B3F0"
+    "03F717F7D70217F7A1108EF268F0F22007A100C7F2B101F7C7F20000B301C86C"
+    "F6C7F201F6B301C96CF6C7F202F6C7F203F7B301F8E8F67961F6C7F204F6B301"
+    "F9E8F6C7F205F6B301FAE8F6C7F206F6B301FBE8F6C7F207F6B301FCE8F6C7F2"
+    "08F6C8F2650100F2B108F4B111F5EF1701CCF2C7F209F5B16AF6C7F200F6C8F2"
+    "EFD4FDCCF288F2F0D72FB3F005F69B01F9E8F6D724B3F006F69B01FAE8F6D719"
+    "B3F007F69B01FBE8F6D70EB3F008F69B01FCE8F6D70311F5F0C7F20000B101F5"
+    "F0B104F6B301AAE8F7995AF7D70F3B8C0CB30120C7F799A5F7DF0211F6F0B0F6"
+    "F79160F7C701D7E8F78800F0DF25B3F005F7C701D9E8F7B3F006F7C701DAE8F7"
+    "B3F007F7C701DBE8F7B3F008F7C701DCE8F7F0AD04F0ACF0F664F6F6A3F700BE"
+    "F6B3F61AF7C7F1D8E8F7E0F0E9F0AD04F0ACF0F664F6F6A3F700BEF6B3F61AF7"
+    "C7F1F8E8F7E0F0E9F0A1D7E8F2B107F4EF3300C701DEE8F5F0A1D7E8F2B107F4"
+    "EF23009B01DEE8F5F0B1F7F6C701D1E8F6B101F6C701ADE8F6F011F5B2F3F690"
+    "F6F5E0F4F7F011F5B2F3F694F6F5B108F61901F5D3039507F5E0F6F5E0F4E9F0")
+TEL8_RING = TEL7_RING[:-3] + bytes.fromhex("E7C2FA")
+TEL8_TRIM_AT = 0x23100                 # bank 8: erased flash behind the ring
+TEL8_TRIM = bytes.fromhex(
+    "C8F0C8F2C8F4B301C0E8F73FF732B1D7F7C701C2E8F7C701C3E800C701C4E800"
+    "C701C5E800B180F7C701C6E8F7B155F7C701C1E8F7B195F7C701C0E8F7E7C000"
+    "B301C1E8F731F7F5B155F7C701C1E8F7B301C7E8F79946F7D7E3C701ACE800AD"
+    "08F0B3F1C6E8F7C7F1F6E8F7E0F0F3B301C1E8F739F7C6A1F7E8F2B107F4EFE5"
+    "FD9B01FEE8F5D7B5B301FDE8F79900F7DFABB301D0E8F637F6A39B01DDE8F7DF"
+    "9CB1FBF6C701D1E8F6C701DDE8F7B301F8E8F79961F7D730B301AAE8F7995AF7"
+    "D726A1F9E8F2EFC7FB9900F5D71AAD04F0B3F1F8E8F7C7F1D8E8F7E0F0F3B165"
+    "F7C701D7E8F7200DB301D7E8F79108F7C701D7E8F7EF31FDB1F7F6C701D1E8F6"
+    "B301D0E8F737F774B301D7E8F771F7F79964F7D767B301AAE8F7995AF7D75DB3"
+    "01ADCBF77138F79B01F3E8F7DF4EC701F3E8F7B30104C8F732F744B30112C0F7"
+    "30F73CB301F8CBF73FF734B0A4F79B01CC6CF7D92AB30133D2F79B01CB6CF7D9"
+    "1EB09BF79B01CD6CF7D314B301F4E8F79920F7DB1117F7C701F4E8F7E74402C7"
+    "01F4E80027F6B301ACE8F79900F7D714C301F7E800C301F9E800C301FBE800C3"
+    "01FDE800A301F0CBF6650080F6891078F6DB04A11078F689F187F6D304A1F087"
+    "F6690078F60804F6A301F7E8F264F6F2C301F7E8F2A301F2CBF6650080F68910"
+    "78F6DB04A11078F689F187F6D304A1F087F6690078F60804F6A301F9E8F264F6"
+    "F2C301F9E8F2A301F4CBF6650080F6891078F6DB04A11078F689F187F6D304A1"
+    "F087F6690078F60804F6A301FBE8F264F6F2C301FBE8F2A301F6CBF6650080F6"
+    "891078F6DB04A11078F689F187F6D304A1F087F6690078F60804F6A301FDE8F2"
+    "64F6F2C301FDE8F2B301ACE8F717F7C701ACE8F79900F7DF03E74701A301F7E8"
+    "F2A0F2F401F0A301F9E8F688F6F2DB06A0F6F2B101F088F4F6DB06A0F6F4B101"
+    "F1A301FBE8F688F6F2DB06A0F6F2B102F088F4F6DB06A0F6F4B102F1A301FDE8"
+    "F688F6F2DB06A0F6F2B103F088F4F6DB06A0F6F4B103F168F4F289CD04F2DB03"
+    "E7E000ACF1F2ACF0F0B3F1D9E8F4ACF4F4898C00F4DBE9A0F0F664F6F6A3F702"
+    "BEF6B3F61AF7ACF7F6650400F688F6F4DBCEB3F3D9E8F4ACF4F4897D00F4D3C0"
+    "A0F2F664F6F6A3F702BEF6B3F61AF7ACF7F6650400F488F4F6DBA5B301D9E8F7"
+    "C701F9E8F7B301DAE8F7C701FAE8F7B301DBE8F7C701FBE8F7B301DCE8F7C701"
+    "FCE8F7B3F1F9E8F717F7C7F1F9E8F7B3F3F9E8F77901F7C7F3F9E8F7B163F7C7"
+    "01F8E8F7EF33F99900F5D737B1FBF6C701D1E8F6B3F005F7C701D9E8F7B3F006"
+    "F7C701DAE8F7B3F007F7C701DBE8F7B3F008F7C701DCE8F7EF6EFAB1F7F6C701"
+    "D1E8F6CCF4CCF2CCF0CCF6E732CB")
+TEL8_DATA_AT = TEL6_DATA_AT + 3        # the trim's limits: speed, engine speed, coolant
+TELEMETRY8_CODE = {
+    **TELEMETRY7_CODE,
+    **{FUELSEL_WRAP_AT + i: (0xFF, b) for i, b in enumerate(FUELSEL8_WRAP)},
+    **{TEL6_SEL_AT + i: (0xFF, b) for i, b in enumerate(TEL8_SEL)},
+    **{TEL7_RING_AT + i: (0xFF, b) for i, b in enumerate(TEL8_RING)},
+    **{TEL8_TRIM_AT + i: (0xFF, b) for i, b in enumerate(TEL8_TRIM)}}
+
 # Recipes with it are kept as data, like the spark map's, in
 # cyl_recipes.json beside this file (ecu/cylfuel.py writes them):
 #
@@ -1172,7 +1290,13 @@ TELEMETRY7_CODE = {
 # written at `TEL6_DATA_AT` with the compatibility its records are bound
 # to (`m59tel.compat_of`). `"probe": true` beside `"save"` makes it a
 # `...-tel7` image: `...-tel6`'s code and the front probe's frame 0x6B3
-# (`TELEMETRY7_CODE`).
+# (`TELEMETRY7_CODE`). `"trim": {"speed": KMH, "rpm": RPM, "coolant": C or
+# null}` beside both makes it a `...-tel8` image (`TELEMETRY8_CODE`): the
+# ECU trims the idle's four itself, an evaluation summed up to that road
+# speed (0: standing alone) and engine speed and from that coolant (null:
+# any) -- the three bytes at `TEL8_DATA_AT` (`m59tel.trim_data`); its
+# records are bound to another compatibility than `...-tel7`'s with the
+# same maps (the wrapper's meaning changed).
 CYL_RECIPES = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                            "cyl_recipes.json")
 
@@ -1233,12 +1357,28 @@ def cylfuel_recipe(entry, recipes):
         code.update(TELEMETRY7_CODE)
     elif recipes[base].get("probe"):
         raise ValueError("its `from` is a ...-tel7 image: `probe` stays")
+    trim = entry.get("trim")
+    if trim is not None:
+        if not probe:
+            raise ValueError("`trim` stands beside `save` and `probe`: a "
+                             "...-tel8 image is a ...-tel7 one that trims")
+        if (not isinstance(trim, dict) or sorted(trim) != ["coolant", "rpm", "speed"]
+                or any(isinstance(v, bool) or not isinstance(v, (int, float))
+                       for k, v in trim.items() if not (k == "coolant" and v is None))):
+            raise ValueError("`trim` is {\"speed\": km/h, \"rpm\": rpm, "
+                             "\"coolant\": C or null}")
+        import m59tel
+        trim = (trim["speed"], trim["rpm"], trim["coolant"])
+        m59tel.trim_data(*trim)             # refuses limits out of range
+        code.update(TELEMETRY8_CODE)
+    elif recipes[base].get("trim") is not None:
+        raise ValueError("its `from` is a ...-tel8 image: `trim` stays")
     return dict(recipes[base], cells=cells, cylfuel=out, code=code,
                 fuelsel=select or save is not None, fuelsave=save,
-                probe=bool(probe))
+                probe=bool(probe), trim=trim)
 
 
-def cylfuel_bytes(orig, maps, select=False, save=None):
+def cylfuel_bytes(orig, maps, select=False, save=None, trim=None):
     """{address: byte} of the four maps and their addresses, the axes
     taken from the original's map; refuses an image whose map at
     `FUEL_MAP` has other axes or whose flash for them is not erased.
@@ -1246,7 +1386,11 @@ def cylfuel_bytes(orig, maps, select=False, save=None):
     well (`m59tel.rows_table`), for a `...-tel5` image. `save` (the
     release, for a `...-tel6` image): that table, and at `TEL6_DATA_AT`
     the compatibility of its records (`m59tel.compat_of`, over the table
-    and the four maps) and the release."""
+    and the four maps) and the release. `trim` (beside `save`: the
+    highest road speed, km/h, the highest engine speed, rpm, the least
+    coolant, C or None -- a `...-tel8` image): the compatibility as
+    `...-tel8`'s code means a record, and the three limits at
+    `TEL8_DATA_AT` (`m59tel.trim_data`)."""
     try:
         r, c, start, _ = table(orig, FUEL_MAP)
     except ValueError as e:
@@ -1284,10 +1428,23 @@ def cylfuel_bytes(orig, maps, select=False, save=None):
         if any(b != 0xFF for b in orig[TEL6_DATA_AT:TEL6_DATA_AT + 3]):
             raise ValueError(f"0x{TEL6_DATA_AT:05X}-0x{TEL6_DATA_AT + 2:05X} "
                              "is not erased flash")
-        compat = m59tel.compat_of(rows, [[v for row in maps[c] for v in row]
-                                         for c in CYL_ORDER])
+        cells = [[v for row in maps[c] for v in row] for c in CYL_ORDER]
+        if trim is None:
+            compat = m59tel.compat_of(rows, cells)
+        else:
+            if (TEL8_DATA_AT, TEL8_TRIM_AT) != (m59tel.TRIM_DATA, m59tel.TRIM):
+                raise ValueError("the trim's places are m59tel.py's")
+            if any(b != 0xFF for b in orig[TEL8_DATA_AT:TEL8_DATA_AT + 3]):
+                raise ValueError(f"0x{TEL8_DATA_AT:05X}-0x{TEL8_DATA_AT + 2:05X} "
+                                 "is not erased flash")
+            with m59tel.tel8():
+                compat = m59tel.compat_of(rows, cells)
+            for k, b in enumerate(m59tel.trim_data(*trim)):
+                out[TEL8_DATA_AT + k] = b
         for k, b in enumerate(m59tel.tel6_data(compat, save)):
             out[TEL6_DATA_AT + k] = b
+    elif trim is not None:
+        raise ValueError("`trim` stands beside `save`")
     return out
 
 
@@ -1493,7 +1650,8 @@ def shaped(orig, name):
     if rec.get("cylfuel"):
         save = rec.get("fuelsave")
         want = {**CYL_FUEL_CODE,
-                **(TELEMETRY7_CODE if rec.get("probe")
+                **(TELEMETRY8_CODE if rec.get("trim") is not None
+                   else TELEMETRY7_CODE if rec.get("probe")
                    else TELEMETRY6_CODE if save is not None
                    else TELEMETRY5_CODE if rec.get("fuelsel") else {})}
         if img[CYL_MASK] != orig[CYL_MASK] or any(
@@ -1502,7 +1660,7 @@ def shaped(orig, name):
                              "or with the mask moved")
         for a, b in cylfuel_bytes(orig, rec["cylfuel"],
                                   rec.get("fuelsel", False) and save is None,
-                                  save).items():
+                                  save, rec.get("trim")).items():
             img[a] = b
     changes = [(a, orig[a], img[a]) for a in range(len(img))
                if img[a] != orig[a] and not BALANCE[0] <= a < BALANCE[1]]
@@ -1534,6 +1692,8 @@ def shaped_cells(name):
         allowed.update(range(*FUELSEL_ROWS))
     if rec.get("fuelsave") is not None:
         allowed.update(range(TEL6_DATA_AT, TEL6_DATA_AT + 3))
+    if rec.get("trim") is not None:
+        allowed.update(range(TEL8_DATA_AT, TEL8_DATA_AT + 3))
     return allowed
 
 

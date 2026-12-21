@@ -40,31 +40,33 @@ its reasons and prediction: this file at
 
 # Part 1 — what to do
 
-## Next — C18: the idle's four bytes trimmed by the ECU itself — the design first, nothing at the car
+## Next — C18: the idle's four bytes trimmed by the ECU itself — built, the write his
 
 **The next step** (*the owner*, 21/12: `../proposals.md`'s C18 taken
 into the plan before C17, C14's evening postponed for it). Release 3
 stays in the ECU, set B saved; **nothing is written and nothing is
-sent until he names an image**.
-1. **At the desk, done 21/12**: the design — `ecu/README.md`, *The
-   idle's bytes trimmed by the ECU* — and its rule replayed over the
-   captures (`python ecu/cylfuel.py trim`).
-2. **Decided by him, 21/12**: the ECU learns all the time and keeps
-   what it learnt; the requests over CAN stay, so that the learning can
-   be switched off over CAN (a SAVE; a SET for one key cycle; a RESTORE
-   switches it on again); 0x6B2 as it is today; the converter after.
-   **Still his to say** (the design's *Open, his*): whether the auditor
-   sees the design before the build; whether C16's SET with the engine
-   running goes into the same image.
-3. **Then, on his word**: the image built at the desk (`…-tel8`), its
-   desk checks and its release; this step is then rewritten with the
-   write session and the evening's stops, one by one.
-4. **The evening it ends in — the idle alone, no pulls**: after the
-   write and a drive to oil 90 °C, **a standing stop of 10 minutes held
-   on B** (a SET of B's four on his word: the trim off for that key
-   cycle), the engine off, then **a standing stop of 25 minutes with
-   the trim running**, the everyday state, the A/C off, the parking
-   brake on; each a capture of its own with 0x6B0–0x6B3, no VCDS log.
+sent until he says so**.
+1. **His before the write**: standing alone (the image built), or the
+   crawl of a queue too under 20 km/h (`cylfuel.py recipe …
+   --trim-speed 20`, another release built at the desk).
+2. **The write, on his word** — `cylb-adv8-swing6-throttle-gate-wot4-air-tel8`,
+   release 4, SHA-256 `7fff1d4a…5afc`: Adapt1 and Adapt2 off the MFD's
+   page 6 and the fault memory before the black cable; `python
+   ecu/flash_m59.py write … --recipe
+   cylb-adv8-swing6-throttle-gate-wot4-air-tel8 --slow`, its progress
+   by `ecu/writewatch.py`; the cable out, the ignition off a minute,
+   on; the other units' "no communication" and 098 optional, asked.
+3. **The key-on after it, nothing sent**: `python tools/ecufuel.py
+   --expect image 1=128 2=128 3=138 4=134 --listen 5` — IMAGE, B's
+   four, release 4.
+4. **The evening it ends in — the idle alone, no pulls**: a drive to
+   oil 90 °C (the crank wheel's band learnt on it), **a standing stop
+   of 10 minutes held on B** (a SET of B's four on his word, before
+   the start or at the stop with `--running`: the trim off for that
+   key cycle), the engine off, then **a standing stop of 25 minutes
+   with the trim running**, the everyday state, the A/C off, the
+   parking brake on; each a capture of its own with 0x6B0–0x6B3, no
+   VCDS log.
 
 ## Between the sessions — the image in the ECU
 
@@ -358,6 +360,22 @@ evening: two stops on one set differ by ±3 points of level a cylinder,
 so the trimmed stop is read against that evening's held one first and
 against `101` and `103` beside it.
 
+**Built** (21/12 evening, on his word: the gesture's request saves
+the image's four, the reach 4 steps, a SET with the engine running in
+the same image, the auditor after; `ecu/README.md`, *Built*, *When it
+learns*, *What a pass costs*): **standing, to 1,200 rpm, at any
+coolant** — no warm-engine condition (*his*: the lambda loop running
+is enough) — and with the lambda loop closed, the crank wheel's band
+learnt and the ECU's misfire detection counting. **The crawl he asked
+for is left out of this build on data** (`open.md` S1, *By the car's
+state*): it reads cylinder 2 0.43 units smoother than standing, more
+than the dead band, whatever the bytes; a queue's standing stretches
+add up all the same. **The hardware** (*his* question): 26
+instructions more in a pass, about 23 µs of 10 ms; a step with its
+record 1.4–2.3 ms once in 39 s at the most; the factory's own loop
+already leaves one burst in ten 13 ms and more late, the same on every
+image since (`tools/bursttime.py`).
+
 **Predicted** (the trimmed stop; `changecheck.py check NN --before`
 the held stop's capture `--expect rpm= fuel_lh= air= weak3= misf_ecu=
 --record trim`, and beside it what no key of `changecheck.py` holds):
@@ -378,8 +396,15 @@ the held stop's capture `--expect rpm= fuel_lh= air= weak3= misf_ecu=
   tenth;
 - **not predicted, watched**: the grade (`IdleHealth`) — the four
   levelled take a steady once-a-cycle pattern out of the mean step,
-  how much is not reckoned; the cold start and the first minute, where
-  nothing is trimmed.
+  how much is not reckoned; the stops before the crank wheel's band is
+  learnt (after the write) and each stop's first 32 batches, where
+  nothing is summed; a cold stop's steps, which this image makes;
+- **the burst's period** (`bursttime.py`, `--steps`): at every engine
+  speed as on `101` and `103` (the idle's mean 10.6 ms, 13 ms and more
+  about 100 a thousand); round each step the longest burst within 50
+  ms a pass late at most — 20 ms or under, its median — where half way
+  between two steps it is the same less 2 ms (*reasoned*: a step adds
+  about 2 ms to one pass).
 **A miss**: the spread no smaller than the held stop's by more than
 two B stops differ, or a byte at its reach for ten minutes together —
 then the fit's line does not carry to a trim that runs (2's fall did not answer two steps on
@@ -1323,8 +1348,9 @@ ranking is.
   points lower above 3,000 rpm. The warm stop 8 minutes, not 25, and
   30 °C and over not reached: **the rest of the step dropped** (*the
   owner*, 21/12: the knock watched on the MFD instead).
-- **C18, the idle's four trimmed by the ECU** (not built; the idle
-  alone, a stop held on B and a stop trimmed; *C18 — why*, above):
+- **C18, the idle's four trimmed by the ECU** (built 21/12, not
+  written; the idle alone, a stop held on B and a stop trimmed; *C18
+  — why*, above):
   `--before` the held stop's capture `--expect rpm= fuel_lh= air=
   weak3= misf_ecu= --record trim` — the sum of the four kept, so
   nothing common moves; the levels, the bytes and the ECU's roughness

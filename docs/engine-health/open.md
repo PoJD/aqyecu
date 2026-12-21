@@ -311,7 +311,9 @@ moved against one base: **C14's evening, taken into the plan by the
 owner the same day and postponed by him the same day** (`plan.md`
 *Later*: four sets of the idle's bytes over CAN between two stops on
 B, one of them pair against pair alone);
-`../proposals.md` C16 and F8 stay proposals.
+F8 stays a proposal; **C16 — a SET with the engine running, the sets
+alternated inside one stop — is built into `…-tel8`** (21/12 evening,
+not written; `ecu/README.md`, *The requests with the engine running*).
 
 **Read again at the desk, 21/12 — the ECU's roughness as each
 cylinder's level, and a trim replayed** (*the owner*: the idle's four
@@ -329,8 +331,18 @@ cylinder to the roughest, within 4 steps of B, the four's sum kept —
 **on the fuel fit's line, not the engine**: the four's spread 8.5
 points with B held, 4.0 trimmed; **the weak strokes 2.8 and 2.6 a
 thousand: not moved**. What B bought is not bought again; the trim
-levels a long stop's last points and follows 2's fall. **No image
-does it; nothing was changed on the car; no hypothesis moved.**
+levels a long stop's last points and follows 2's fall. **Built the
+same evening on his word** — `cylb-adv8-swing6-throttle-gate-wot4-air-tel8`,
+release 4, `7fff1d4a…5afc`, at the desk, **not written**
+(`ecu/README.md`, *Built*): standing, to 1,200 rpm, at any coolant,
+the lambda loop closed, the crank wheel's band learnt and the ECU's
+detection counting; set B the image's own four; the requests the
+switch (FIX, his gesture's, saves B), a SET taken with the engine
+running too. **Read for its conditions** (S1, *The ECU's roughness
+is each cylinder's level*): the crawl of a queue reads cylinder 2
+smoother by 0.43 units against standing, the band not learnt the
+pairs apart by up to 0.73. **Nothing was changed on the car; no
+hypothesis moved.**
 
 **Before that — `…-tel6` release 1 written; no 0x6B2 before the start;
 the USBtin's ground wired** (20/12 night, from 21:37; `idle-log.md`):
@@ -770,13 +782,16 @@ the converter, H18 the stem seals, H22 the ECU's supply below the
 injectors', H23 the ECU's throttle model against the new throttle body.
 
 **Next** (`plan.md` Part 1; *the owner*: only confirmed steps, 12/12):
-**C18, the idle's four bytes trimmed by the ECU itself — the design
-first, nothing at the car** (*the owner*, 21/12): designed at the desk
-the same day (`ecu/README.md`, *The idle's bytes trimmed by the ECU*)
-— the ECU learns all the time and keeps what it learnt, the requests
-over CAN stay and switch the learning off, 0x6B2 as today (*his*);
-then, on his word, the image (`…-tel8`), and an evening at the idle
-alone: a stop held on B by a SET, a stop of 25 minutes trimmed.
+**C18, the idle's four bytes trimmed by the ECU itself** (*the
+owner*, 21/12): designed and **built at the desk the same day**
+(`cylb-…-air-tel8`, release 4, not written; `ecu/README.md`, *The
+idle's bytes trimmed by the ECU*) — the ECU learns all the time and
+keeps what it learnt, the requests over CAN stay and switch the
+learning off, 0x6B2 as today, a SET with the engine running too
+(*his*); **whether it learns in the crawl of a queue as well, his
+before the write** (the speed is a byte of the recipe); then, on his
+word, the write, and an evening at the idle alone: a stop held on B
+by a SET, a stop of 25 minutes trimmed.
 **C14's evening is postponed behind it** (*the owner*, 21/12; `plan.md`
 *Later*): release 3 and B as they are,
 no write: 6–7 minutes of cold standing idle on B (`102`'s reading
@@ -1802,7 +1817,9 @@ B, two steps
       on the same bytes stand 7 to 19 mV apart, with the time the
       probe spends in its turn. More samples sharpen a minute, not the
       calibration; what would is one contrast moved against the same
-      base (`plan.md` *Later*, C14's evening; `../proposals.md` C16).
+      base (`plan.md` *Later*, C14's evening; the SET with the engine
+      running, built into `…-tel8`: `ecu/README.md`, *The requests
+      with the engine running*).
 
   **What it does not say.** Only inside the pairs: a part common to 2
   and 3, or to 1 and 4, is not in the first harmonic. The four
@@ -1842,6 +1859,23 @@ B, two steps
   replay, not a reading**: 2's fall through `99`'s stop did not answer
   two steps of fuel on the car, and the line says it does. *In the
   hypotheses*: nothing — it measures no cause.
+  **By the car's state** (21/12 evening, for *the owner's* question
+  whether the trim needs a warm engine and a standstill; `94`–`103`,
+  the roughness's mean by cylinder, the states taken from the bus):
+  *measured* — **the crawl** (above nought, under 20 km/h) **against
+  standing in the same capture: +0.19 / +0.06 / +0.15 / −0.43 units on
+  1 / 3 / 4 / 2, whatever the bytes, the same sign in 7 captures of
+  8** — cylinder 2 smoother, 1 and 4 rougher, more than the trim's
+  dead band, and the ECU's own detection counting 65–96 % of it (100 %
+  at a warm standstill); some six minutes of crawl in all; **the crank
+  wheel's band 1 not learnt** (every cold stretch in these captures,
+  each after a write): **1 and 4 against 2 and 3 by 0.27 to 0.73
+  units**; from a coolant of about 65 °C the pattern is the warm one;
+  colder, one closed-loop minute (`98`, 30–50 °C), 4 the rougher.
+  *Reasoned*: the crawl's offset is the driveline's load on the crank
+  wheel, not the cylinders — so the image sums standing alone, and the
+  band's bit and the detection's stay its conditions (`ecu/README.md`,
+  *When it learns*). *In the hypotheses*: nothing.
 - **The four against their fuel** (17/12, for *the owner's* question how
   to level the cylinders; every stop a cut names, `78` turned by 360°;
   `captures.csv`'s levels over the longest warm stop). After the loop a
@@ -6769,8 +6803,8 @@ second frame and the clearing over CAN since that evening**
 (`…-wot4-tel3`, `92`–`94`, the row at 5,000 rpm back at the
 original's cells), **the front probe at every conversion since
 21/12** (`…-wot4-air-tel7`, `102`, `103`); **next, the idle's four
-bytes trimmed by the ECU itself, its design first** (*the owner*,
-21/12; *Next*); then 020 with the pulls once
+bytes trimmed by the ECU itself — built at the desk 21/12 evening,
+the write his** (*the owner*, 21/12; *Next*); then 020 with the pulls once
 more on the first captured drive at about 20 °C; `calm1` and C14's
 evening, no date; **Step 3, repair A — the cleaner soaked in 3's and 4's chambers
 and inlet ports, the upper intake off — with a BG EPR oil flush, in the

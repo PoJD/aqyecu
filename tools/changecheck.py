@@ -1004,7 +1004,7 @@ def _rpm_at(bursts, times):
 
 def second_part(wcap, second, bursts, tel4=True, at_idle=None):
     """The figures the second frame 0x6B1 carries (a recipe ending in
-    `-tel3`, `-tel4`, `-tel5`, `-tel6` or `-tel7`; `ecuframe.read_both()`'s `second`), read at the
+    `-tel3`, `-tel4`, `-tel5`, `-tel6`, `-tel7` or `-tel8`; `ecuframe.read_both()`'s `second`), read at the
     same warm standing idle as VCDS's (plan.md, *The tools off VCDS's
     logs*): 003's air (003.2) and throttle (003.3), 055's regulator and
     learnt air (055.2, 055.3), 004's supply (004.2) -- the means --

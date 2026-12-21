@@ -11,6 +11,7 @@ import collections
 import contextlib
 import errno
 import io
+import json
 import os
 import tempfile
 import unittest
@@ -2116,6 +2117,85 @@ class WhichImage(unittest.TestCase):
                       "wrong, not read)", out.getvalue())
         self.assertEqual(ecuframe.status_of(saved)["bytes"], A)
         self.assertEqual(ecuframe.status_of(m59tel.state3(A))["version"], 5)
+
+    def test_a_trimming_images_four_move_with_the_engine_running(self):
+        """`...-tel8` (ecu/README.md, *The idle's bytes trimmed by the
+        ECU*): the release says the image trims; its IMAGE four are used,
+        a step and a SET with the engine running unsettle nothing, and a
+        stretch is read on the four it was held on."""
+        with open(ecuframe.RELEASES, encoding="utf-8") as fh:
+            names = {int(k): e["recipe"] for k, e in json.load(fh).items()}
+        trimming = [k for k, n in names.items() if n.endswith("-tel8")]
+        self.assertEqual(trimming, [4])
+        REL = 4
+        B, B1, B2 = (128, 138, 134, 128), (128, 139, 134, 127), (129, 139, 133, 127)
+        s6 = lambda four, src=m59tel.SRC_IMAGE, locked=True, rel=REL: m59tel.state6(  # noqa: E731
+            four, src, rel, 0, locked)
+
+        def path(name, statuses, extra=()):
+            frames = sorted([Frame(ms, m59tel.CAN_ID3, st) for ms, st in statuses]
+                            + capture2(100) + list(extra), key=lambda f: f.ts_ms)
+            return self.path(name, frames)
+
+        self.assertTrue(ecuframe.trims(ecuframe.status_of(s6(B))))
+        self.assertFalse(ecuframe.trims(ecuframe.status_of(s6(B, rel=3))))
+        self.assertFalse(ecuframe.trims(ecuframe.status_of(m59tel.state3(B))))
+        self.assertEqual(ecuframe.used_four(ecuframe.status_of(s6(B1))), B1)
+        self.assertIsNone(ecuframe.used_four(ecuframe.status_of(s6(B1, rel=3))))
+        self.assertIsNone(ecuframe.used_four(ecuframe.status_of(
+            s6(B1, m59tel.SRC_FALLBACK))))
+        # two steps and a SET after the start (the engine turning from 1,000 ms)
+        p = path("104_trim_z1.txt", [
+            (680, s6(B, locked=False)), (840, s6(B, locked=False)), (1160, s6(B)),
+            (1320, s6(B1)), (1480, s6(B1)), (1640, s6(B2)),
+            (1800, s6(B, m59tel.SRC_TEMP)), (1960, s6(B, m59tel.SRC_TEMP))])
+        chosen = ecuframe.selection(p)
+        self.assertTrue(chosen["settled"], chosen["why"])
+        self.assertTrue(chosen["trim"])
+        self.assertEqual(chosen["used"], B)
+        self.assertEqual(chosen["steps"], [(0.64, "IMAGE", B1), (0.96, "IMAGE", B2),
+                                           (1.12, "TEMP", B)])
+        out = io.StringIO()
+        ecuframe.report_selection(p, out=out)
+        text = out.getvalue()
+        self.assertIn("1=128 3=138 4=134 2=128: the ECU's own, the trim running", text)
+        self.assertIn("0.64 s  1=128 3=139 4=134 2=127  the trim's step", text)
+        self.assertIn("1.12 s  1=128 3=138 4=134 2=128  a SET", text)
+        # the same statuses under a release that does not trim: not one run
+        q = ecuframe.selection(path("104_plain_z1.txt", [
+            (680, s6(B, locked=False, rel=3)), (840, s6(B, locked=False, rel=3)),
+            (1160, s6(B, rel=3)), (1320, s6(B1, rel=3))]))
+        self.assertFalse(q["settled"])
+        self.assertFalse(q["trim"])
+        self.assertEqual(q["steps"], [])
+        # nothing moved
+        still = ecuframe.selection(path("104_still_z1.txt", [
+            (680, s6(B1, locked=False)), (840, s6(B1, locked=False)), (1160, s6(B1))]))
+        self.assertEqual((still["settled"], still["used"], still["steps"]), (True, B1, []))
+        out = io.StringIO()
+        ecuframe.report_selection(path("104_still2_z1.txt", [
+            (680, s6(B1, locked=False)), (840, s6(B1, locked=False)), (1160, s6(B1))]),
+            out=out)
+        self.assertIn("the trim: no step in the capture", out.getvalue())
+        # SAVED with the engine running, or another release: still unsettled
+        for late in (s6(B, m59tel.SRC_SAVED), s6(B, rel=5)):
+            bad = ecuframe.selection(path(f"104_bad{late[0]}{late[1]}_z1.txt", [
+                (680, s6(B, locked=False)), (840, s6(B, locked=False)), (1160, late)]))
+            self.assertFalse(bad["settled"])
+            self.assertIn("another release, or a source the running engine", bad["why"])
+        # a stretch read on the four it was held on
+        seen = [(t, s) for t, s in ecuframe.fuel_status(p)]
+        self.assertEqual(ecuframe.four_through(seen, 0.2, 0.6)["four"], B)
+        self.assertIsNone(ecuframe.four_through(seen, 0.2, 0.7))
+        self.assertEqual(ecuframe.four_through(seen, 0.65, 0.9)["four"], B1)
+        self.assertIsNone(ecuframe.four_through(seen, -1.0, -0.5))
+        spans = ecuframe.held_spans(seen, 0.2, 1.2)
+        self.assertEqual([(a, b, s["source"], s["four"]) for a, b, s in spans],
+                         [(0.2, 0.64, "IMAGE", B), (0.64, 0.96, "IMAGE", B1),
+                          (0.96, 1.12, "IMAGE", B2), (1.12, 1.2, "TEMP", B)])
+        self.assertEqual(ecuframe.held_spans(seen, -1.0, -0.5), [])
+        self.assertEqual([(a, b) for a, b, _ in ecuframe.held_spans(seen, -1.0, 0.1)],
+                         [(0.0, 0.1)])
 
 
 @contextlib.contextmanager
