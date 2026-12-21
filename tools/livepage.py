@@ -24,6 +24,7 @@ on http://127.0.0.1:PORT/ that asks for the state ten times a second:
   rules, batch by batch): its counts in the header, a red banner at the
   first damaged line; one with the engine stopped or just started, or with
   a silence right after it, is the key's and the starter's, counted apart and raising nothing;
+  a tester's session (VCDS: 0x200, the unit's answer, their channel) is the bus's;
 - **a message panel at the top**: the text of a file (`--message`), so
   that whoever runs the session can ask the driver for something while
   the page fills the screen, a sound at each new text;
@@ -413,6 +414,7 @@ def follow(path, state, stop):
     while not os.path.exists(path) and not stop.is_set():
         time.sleep(0.5)
     acc, prev = 0.0, None
+    tester = {}                            # a tester's session across the pieces
     with open(path, encoding="ascii", errors="replace") as fh:
         rest = ""
         while not stop.is_set():
@@ -422,7 +424,7 @@ def follow(path, state, stop):
                 continue
             lines = (rest + chunk).split("\n")
             rest = lines.pop()
-            r = framecheck.check(lines, skip=0.0)
+            r = framecheck.check(lines, skip=0.0, keys=False, carry=tester)
             bad = {k: collections.Counter(r[k]) for k in state.damage}
             with state.lock:
                 for ln in lines:

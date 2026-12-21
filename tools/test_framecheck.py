@@ -24,8 +24,8 @@ class TestFrameCheck(unittest.TestCase):
         # the lines 20/12's trials held without the ground
         bad = ["t6B1E238A000A00000000CD59",          # length E: malformed
                "T12345678800",                         # an extended frame
-               "t0B13010203A000"]                       # 0x0B1: not this bus
-        lines = frames(1000) + bad + frames(1000)[500:]
+               "t0B13010203270B"]                       # 0x0B1: not this bus, on the bus running
+        lines = frames(1000) + bad + frames(2000)[1000:]   # the bus running on
         lines.insert(800, lines[799])                  # a line twice
         r = check(lines)
         self.assertTrue(damaged(r))
@@ -37,6 +37,39 @@ class TestFrameCheck(unittest.TestCase):
     def test_the_key_on_burst_is_skipped(self):
         burst = ["t0503000000" + "0000"] * 3            # in the first seconds
         self.assertFalse(damaged(check(burst + frames(2000))))
+
+    def test_the_key_off_and_on_within_a_capture(self):
+        # 21/12/2026: two lines of 0x050 broken as the key went off, a
+        # silence of 7.7 s, the bus again -- the key's, not the adapter's
+        before = frames(1000)                      # to 9,990 ms
+        broken = ["t058400591049270F", "t0574005920792712"]
+        after = [ln[:-4] + f"{(int(ln[-4:], 16) + 17700) % 60000:04X}"
+                 for ln in frames(1000)]
+        r = check(before + broken + after)
+        self.assertFalse(damaged(r))
+        self.assertEqual(len(r["key"]), 2)
+        # the same line with the bus running on is the adapter's
+        lines = frames(2000)
+        r = check(lines[:1000] + broken[:1] + lines[1000:])
+        self.assertTrue(damaged(r))
+
+    def test_a_testers_session(self):
+        # 21/12/2026: VCDS at the airbag unit: 0x200, its answer, the channel
+        lines = frames(3000)
+        lines[1000] = "t200305C080" + lines[1000][-4:]
+        lines[1001] = "t205300D0A5" + lines[1001][-4:]
+        lines[1011] = "t7806A0036DAD45CA" + lines[1011][-4:]
+        lines[1061] = "t7806A0036DAD45CA" + lines[1061][-4:]
+        r = check(lines)
+        self.assertFalse(damaged(r))
+        self.assertEqual(len(r["tester"]), 3)
+        # in pieces, the session carried from one to the next
+        carry = {}
+        check(lines[:1005], skip=0.0, carry=carry)
+        self.assertFalse(damaged(check(lines[1005:], skip=0.0, carry=carry)))
+        # the channel's identifier long after the session is the adapter's
+        lines[2900] = "t7806A0036DAD45CA" + lines[2900][-4:]
+        self.assertTrue(damaged(check(lines)))
 
     def test_the_ecus_frames_and_0x200_are_the_bus(self):
         lines = frames(1000)
