@@ -369,8 +369,8 @@ no fault; 032 −7.03 / +8.59 on both. Page 5 not photographed. The
 first drive showed `UNHEALTHY` latched (the second 0) and an oil
 maximum of 195 °C, no temperature the oil can reach — very probably
 the flash and the TRI's upload through oDSS before it, which latch it
-(canfuel's `frames.md`, *What has actually set it*; *reasoned*, the
-owner asked).
+(canfuel's `frames.md`, *What has actually set it*; *reasoned*; *the
+owner*, 21/12: "that is possible").
 
 **Closed**, in `refuted.md` §D: **S12's older form, the drive's
 unevenness** (17/12 evening, at his word: the hopping and the wandering
