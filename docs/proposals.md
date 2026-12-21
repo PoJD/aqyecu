@@ -566,6 +566,35 @@ The tools here read the fuel by 0x480's counter and every stroke from
 0x280, which is always caught; *not checked* tool by tool: that none
 reads a rate off 0x480's or 0x288's frames.
 
+### F7. The tools taught 0x6B3 — the front probe at 100 a second where they read 25
+
+*New 21/12, after release 3's first drive* (`102`, `103`; `ecu/README.md`,
+*The front probe at every conversion*, *Read on the car*). 0x6B3 comes,
+104–106 samples a second, each dated by the A/D scan's place it carries
+(locked to the pass at the idle, not above 3,000 rpm). **No tool reads
+it beyond `ecuframe.py --probe`**: `probecyl.py` and `ecuframe.py
+--lambda` take the probe from 0x6B0's page 2, once in 40 ms. Proposed,
+at the desk, no car:
+
+- **`probecyl.py` on the ring**: the ripple once a cycle from 15
+  samples a cycle at the idle instead of 4 — whether its noise falls
+  (the stop's `se`, the pieces' spread), whether the 4.5 mV a step
+  holds on the faster samples, and whether a second harmonic — **the
+  pairs 1/4 against 2/3, what A015.1 left unknown** — stands above the
+  noise (*reasoned*: the probe's own time and the gas's mixing damp it,
+  so it may not). First on `103`'s 8-minute warm stop and `102`'s cold
+  standing idle, page 2 beside it as the check;
+- **`ecuframe.py --lambda` on the ring**: the probe's crossing to the
+  controller's jump at 10 ms, where at 40 ms a crossing is often not
+  seen (`103`: 107 up and 44 down of 675 jumps);
+- **`probecyl.py --dips` on the ring**: the lean dip after a weak
+  stroke, now 0.4 s, at 10 ms — the gas's time from each cylinder to
+  the probe.
+
+**What it needs from the car**: nothing for the first reading; a whole
+warm stop on release 3 for the calibration, which any captured drive
+with one gives (C14's sets, `calm1`) — none is planned.
+
 ## G. A new board — closed 18/12/2026
 
 **No revision B** (*the owner*, 18/12/2026, with the review): the board

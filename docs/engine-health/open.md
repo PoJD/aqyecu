@@ -2890,8 +2890,9 @@ retard — each knock's decay counted several times, *By events* below):
   rpm it pulled as before, **the sound probably cleaner** — so he now
   thinks he knows what knock sounds like at high revs; on that drive
   (`103`) full throttle at 4,800–5,900 rpm held no knock by the frame
-  (*Release 3 read*, below). Whether the sound comes back into this
-  symptom is his to decide (asked 21/12).
+  (*Release 3 read*, below). **The sound stays out of this symptom**
+  (*the owner*, 21/12: no need; the knock is read on the frame and the
+  MFD).
 - **The whole map by cell — where it knocks at all** (17/12 night.
   `tools/knockscan.py --cells`: every pair of 020 samples in a cell
   of engine speed by the spark map's load `A6`, the load from 003's
