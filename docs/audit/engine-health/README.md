@@ -36,3 +36,4 @@ revision, evidence and any reproduction script. Update the history,
 - [A015](A015-probe.md) · 2026-12-21 · Front probe limits, tel6 restarts and calibration writes · [Replay](A015-replay.py)
 - [A016](A016-tel8.md) · 2026-12-21 · tel8 release 4 before flashing, word alignment, retained factors and CAN handling · [Replay](A016-replay.py)
 - [A017](A017-tel8.md) · 2026-12-21 · tel8 release 5, CAN recovery, missing status and probe calibration intervals · [Replay](A017-replay.py)
+- [A018](A018-tel8.md) · 2026-12-21 · Conditional GO for the first controlled write and stationary validation of tel8 release 6 · [Replay](A018-replay.py)

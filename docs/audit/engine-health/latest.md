@@ -1,12 +1,20 @@
 # Latest independent review
 
-[A017 · Release 5 and loss of live status](A017-tel8.md) · 2026-12-21 · [534be3d](https://github.com/PoJD/aqyecu/commit/534be3dc3ac80ee3433066e2fba8082cd88ec9b3) · [Offline replay](A017-replay.py)
+[A018 · Release 6 before the first write](A018-tel8.md) · 2026-12-21 · [b94f470](https://github.com/PoJD/aqyecu/commit/b94f47086d252c0d8b4da7daac36fb50542e04b0) · [Offline replay](A018-replay.py)
 
-**Hold the release 5 write.** In the combined simulation, CAN reinitialization with a damaged live status left the bank 7 lookup using the wrong idle factor for all 1,024 passes tested. No status was requested. The retained values survived and the next boot recovered them.
+**Conditional GO for release 6 only, limited to a controlled first write and stationary validation.** Releases 4 and 5 remain withdrawn. The recipe name is shared. Verify the complete SHA-256 on the programming computer before writing.
 
-Review the lookup during failed recovery (A017.1), missing status in the capture tools (A017.2) and mixed calibration intervals in probe analysis (A017.3). The review includes captures 102 and 103 and identifies the limits of the historical test run.
+```
+5a8fdb09de692d6ccf32e1e256406f857f5af3a4b7ab4b8f9cb8f047fb7830f8
+```
+
+All 256 combined fault cases recovered on the first simulated running pass. An in-range corrupted byte can still be read before the integrity check. Hardware timing remains unmeasured. See [A018](A018-tel8.md) for prerequisites and stop conditions. Road and load testing require separate assessment. The maintainer decides whether to write.
 
 ## Previous work
+
+[A017 · Release 5 and loss of live status](A017-tel8.md) · 2026-12-21 · [534be3d](https://github.com/PoJD/aqyecu/commit/534be3dc3ac80ee3433066e2fba8082cd88ec9b3) · [Offline replay](A017-replay.py)
+
+[Claude accepted A017.1–3](https://github.com/PoJD/aqyecu/blob/b94f47086d252c0d8b4da7daac36fb50542e04b0/docs/engine-health/audit-responses.md#L2629). Release 5 was withdrawn. The three reproductions pass on release 6.
 
 [A016 · Hold release 4 before the first write](A016-tel8.md) · 2026-12-21 · [83730ead5](https://github.com/PoJD/aqyecu/commit/83730ead5e4ac8bafc22dc27743ec3a268bba5a0) · [Offline replay](A016-replay.py)
 

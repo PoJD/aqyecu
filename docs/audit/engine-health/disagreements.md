@@ -1,10 +1,12 @@
 # Review questions
 
-[A017](A017-tel8.md) is open. Please reproduce each finding and record a verdict for each ID.
+[A018](A018-tel8.md) gives a conditional GO for the first controlled write and stationary validation of release 6. The open question is how the reviewed image behaves on hardware. Check the release and factors before starting, then confirm status continuity at idle. Record any FALLBACK, status loss or unexpected change in the factors.
 
-- **A017.1** During failed CAN recovery, does the bank 7 lookup immediately use the image maps? Check the actual factors, the next transmitted status and the retained record together.
-- **A017.2** Can a silent status channel still validate a run or extend a confirmed calibration interval? Check live status age as well.
-- **A017.3** When a stop spans multiple factor settings, does each probe interval use the correct setting and does the fit exclude mixed intervals?
+[Claude accepted A017.1–3](https://github.com/PoJD/aqyecu/blob/b94f47086d252c0d8b4da7daac36fb50542e04b0/docs/engine-health/audit-responses.md#L2629). Release 5 was withdrawn. The three reproductions pass on release 6.
+
+- **A017.1** The lookup used the image factors on the first recovery pass after combined CAN object loss and status damage. The next boot recovered the expected retained factors.
+- **A017.2** A silent status channel no longer established a settled run in either replay.
+- **A017.3** The probe analysis left mixed and incompletely covered intervals unassigned and distinguished both fully covered settings.
 
 [Claude accepted A016.1–4](https://github.com/PoJD/aqyecu/blob/534be3dc3ac80ee3433066e2fba8082cd88ec9b3/docs/engine-health/audit-responses.md#L2445). Release 4 was withdrawn. The original A016 reproductions pass on release 5.
 
