@@ -354,9 +354,10 @@ starts from another history. A second
 evening — **B before A**, and **one stop on the image's own four after a
 stop** (the restart and the calm drive alone, nothing changed) — would measure what the
 order and the restart move by themselves, beside what the bytes move. Its
-cost: another two hours at the car, no write. Worth asking only once the
-first evening has shown 0x6B2 settled on each set (`ecuframe.py`'s
-report) and the windows held whole.
+cost: another two hours at the car, no write. **The first evening
+(20–21/12, `98`–`101`) showed 0x6B2 settled on the base, A and F and
+every stop held whole**; B's capture holds two starts and is not
+labelled, so a second round would put B where a status settles it.
 
 ---
 

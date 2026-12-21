@@ -257,7 +257,9 @@ class TestFixtureContent(unittest.TestCase):
                 "90_wot3tel2_z1.txt", "91_wot3tel2b_z1.txt",
                 "92_wot4tel3cut_z1.txt", "93_wot4tel3clear_z1.txt",
                 "94_wot4tel3_z1.txt", "95_e10pedal_z1.txt",
-                "96_wot4tel4_z1.txt", "97_cyl2860_z1.txt"}
+                "96_wot4tel4_z1.txt", "97_cyl2860_z1.txt",
+                "98_cyl2860tel6_z1.txt", "99_cyl2860tel6a_z1.txt",
+                "100_cyl2860tel6f_z1.txt", "101_cyl2860tel6b_z1.txt"}
     ACCEPTED_IDS = {0x1A0, 0x280, 0x288, 0x320, 0x420, 0x480}
     #: From 10/11/2026 the filter keeps 0x520 as well, for the odometer
     #: (the maintainer's request; canfuel's docs/firmware/can-decoding.md, *The bus
@@ -272,6 +274,11 @@ class TestFixtureContent(unittest.TestCase):
     #: ECU's second frame beside it (ecu/README.md, *A second frame, 0x6B1*;
     #: built 19/12/2026, first captured on 92 to 94 the same evening).
     KEPT_WITH_THE_SECOND_FRAME = {0x6B1}
+    #: ... and from the first capture on a recipe ending in `-tel6` the
+    #: ECU's status of the idle's four bytes, 0x6B2 (ecu/README.md, *The
+    #: idle's four bytes saved*; release 2 written 20/12/2026, first
+    #: captured on 98 to 101 the same night).
+    KEPT_WITH_THE_STATUS = {0x6B2}
 
     #: The last few milliseconds of 20, as the ignition goes off and the bus
     #: dies under the capture: 0x000, 0x058, 0x078 and a 29-bit 0x143B7BA, all
@@ -289,8 +296,8 @@ class TestFixtureContent(unittest.TestCase):
         Exceptions: 0x520 is slow enough that it misses short logs, the
         one-shot IDs are not periodic frames at all, the filtered logs carry
         only what the filter let through (the six, 0x520 from 10/11, 0x6B0
-        on an image that sends it and 0x6B1 beside it on one that sends
-        both), and the switch-off burst in 20 is
+        on an image that sends it, 0x6B1 beside it on one that sends
+        both and 0x6B2 on one that sends the status too), and the switch-off burst in 20 is
         excluded for the reason given beside SWITCH_OFF_IDS.
         """
         for name in self.facts:
@@ -302,7 +309,11 @@ class TestFixtureContent(unittest.TestCase):
                                      | self.KEPT_WITH_THE_ECUS_FRAME,
                                      self.ACCEPTED_IDS | self.KEPT_FROM_10_11
                                      | self.KEPT_WITH_THE_ECUS_FRAME
-                                     | self.KEPT_WITH_THE_SECOND_FRAME), name)
+                                     | self.KEPT_WITH_THE_SECOND_FRAME,
+                                     self.ACCEPTED_IDS | self.KEPT_FROM_10_11
+                                     | self.KEPT_WITH_THE_ECUS_FRAME
+                                     | self.KEPT_WITH_THE_SECOND_FRAME
+                                     | self.KEPT_WITH_THE_STATUS), name)
                 continue
             unexpected = seen - self.REGULAR_IDS - self.ONE_SHOT_IDS
             self.assertEqual(unexpected, set(), f"{name}: unknown IDs")

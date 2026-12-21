@@ -40,133 +40,43 @@ its reasons and prediction: this file at
 
 # Part 1 — what to do
 
-## Next — `…-tel6`, release 2 written over release 1: the write, a drive by the protocol, then three sets of the idle's bytes over CAN
+## Next — the RESTORE of `…-tel6`'s saved set, on his word, or a set kept
 
-**The next step** (*the owner*, 20/12: the flash, the protocol with a
-warm stop at its end — a second stop on `cyl2860`'s four bytes — then
-sets over CAN, each after the engine was stopped; *the owner*, 20/12
-later: **F after A, B last**, over as many sessions as it takes;
-*the owner*, 20/12 night: **`…-tel6` in `…-tel5`'s place**; *the
-owner*, 20/12 late night, release 1 in the ECU and its status silent:
-**the recipe keeps its name and is written over**).
-`cyl2860-adv8-swing6-throttle-gate-wot4-tel6`, **release 2**, SHA-256
-`bc6e786f…09e2` — the image in the ECU with the four idle bytes
-choosable over CAN before the start, for the key cycle (SET) or saved
-in the ECU for every later start (SAVE, until a RESTORE); with nothing
-sent and nothing saved it is `cyl2860` itself. **More than
-one session** (about two hours for the write, the drive and set A; F
-and B each a session of its own if the laptop's battery runs short):
-the laptop on its battery or on its charger (the USBtin grounded since
-20/12; Part 2, *The charger and the USBtin*); **the ECU write itself
-with the laptop and the car on their batteries**, as every write so far. Each set keeps one whole 25-minute stop — **never two
-halves joined** — and its session's commit says the drive before it,
-how long the engine was off, the power source and any change of it.
-**Between two stops a drive brings the intake air back** (*the owner*,
-20/12, on the audit's A014.3: the intake and 2's sinking rose together
-through `97`'s stop): each set's request is sent with the engine
-stopped, then **a calm drive on the set's bytes until the intake air
-is back to within 3 °C of the start of the stop before** — the minute
-table's *nasávaný vzduch* row, run with `--intake-goal` that stop's
-*na začátku stání* figure; the session says when it is reached — and
-only then the stop. On `97` the intake fell from 42 to 10.5 °C in
-about twelve minutes of driving. No pulls in it.
-1. **The write session** (as every write), **the repository at its
-   `main` first — the image is built from it, and `flash_m59.py` must
-   name SHA-256 `bc6e786f…09e2`** (`8a09da68…ef0af` is release 1, a
-   checkout not pulled): Adapt1 and Adapt2 off the
-   MFD's page 6 and the fault memory — by VCDS, or with the USBtin in
-   by `ecuclear.py` listening — before the black cable; then `python
-   ecu/flash_m59.py write cyl2860-tel6.bin --orig original.bin --out
-   DIR --recipe cyl2860-adv8-swing6-throttle-gate-wot4-tel6 --slow`,
-   its progress every 5 %; the cable out, the ignition off a minute,
-   on.
-2. **At once, with the USBtin in, the engine not started — the
-   reading and the change tried before any drive**
-   (*the owner*, 20/12: not left for the end of the evening):
-   **the ignition off; `python tools/ecufuel.py --expect image --listen
-   20 --out <downloads>/ecufuel-first.txt` started, and the ignition on
-   within its first seconds** — it must say
-   **AS EXPECTED** (IMAGE, release 2, the image's own four 130 / 136 /
-   134 / 128;
-   at **FALLBACK** nothing is sent, no drive on this image that
-   evening, the session's lines to the cloud; **at no 0x6B2 again**
-   the same, and `ecufuel-first.txt` into the session's commit); then, **on
-   his word**, `python tools/ecufuel.py --set 1=128 3=136 4=134 2=130
-   --confirm --out <downloads>/ecufuel-check.txt` (set A's bytes, for
-   the key cycle) — it must say **accepted**, 0x6B2 TEMP with them;
-   then the ignition off a minute, on, and `ecufuel.py --expect image`
-   once more — **AS EXPECTED, the image's own back**. Three
-   observations, each its own line in the commit, none a reading of
-   the drive. The engine is never started on them. Not
-   accepted, or not given back: no drive on this image that evening,
-   the session's lines to the cloud.
-3. **The drive by the protocol (below), both halves, no request sent**:
-   the capture from before the ignition, keeping 0x6B2 from this image
-   on (`grep -E '^(#|t(1A0|280|288|320|420|480|520|6B0|6B1|6B2))'`);
-   at oil 90 °C three to five pulls in 3rd or 4th; **at its end the
-   warm stop of 25 minutes** in the everyday state, the A/C off, the
-   parking brake on, nothing touched. Then the capture stopped
-   (`C\r`), the engine off.
-4. **Set A — `1=128 3=136 4=134 2=130`** (two steps from 1 to 2),
-   **saved, on his word at the car**: the ignition off a minute, on,
-   the engine not started; `python tools/ecufuel.py --save
-   1=128 3=136 4=134 2=130 --confirm --persistent --listen 5 --out
-   <downloads>/ecufuel-A.txt` — it must say **accepted**, SAVED; then
-   a new capture (`usbtin_capture.py`, a file of its own, the same
-   filter; `minutetable.py` with `--intake-goal` the base stop's
-   start), the engine started, **a calm drive until the intake air is
-   back** (above), then **a warm stop of 25 minutes** in the same
-   state, nothing touched; the capture stopped, the engine off. The car
-   drives on A between the sessions, the laptop out; **the first key-on
-   after a night with nothing sent must say SAVED with A's four**: the next capture's
-   0x6B2 before its start, or `ecufuel.py --expect saved 1=128 3=136
-   4=134 2=130 --listen 5` listening.
-5. **Set F — `1=130 3=128 4=130 2=128`** (the factory's split at the
-   warm idle: 3 back to 128), **for its key cycle alone**, over the
-   saved A, on his word again: `--set 1=130 3=128 4=130 2=128
-   --confirm --listen 5`, `ecufuel-F.txt` — accepted, TEMP with F; the
-   drive until the intake is back to A's stop's start, then the stop.
-   In a later session: the request before the start, then the drive
-   (the oil to 90 °C, the intake to the base stop's start, no pulls),
-   then the stop. **A rougher idle on
-   purpose: the stop ends at once at a flashing engine lamp, a new
-   misfire fault or a shaking he dislikes**; the ignition off gives the
-   saved A back — the next key-on must say SAVED with A's four.
-6. **Set B — `1=128 3=138 4=134 2=128`** (two steps from 1 to 3),
-   **saved** as A, on his word again: `--save 1=128 3=138 4=134 2=128
-   --confirm --persistent --listen 5`, `ecufuel-B.txt`, the drive until
-   the intake is back first.
-7. **Once B's stop is held whole: RESTORE, on his word** — `python
+**Set B, `1=128 3=138 4=134 2=128`, is saved in the ECU** (21/12, 01:53)
+and every start uses it until a RESTORE. The `…-tel6` night's write, its
+requests and its four drives — the image's own four, A, F and B, each
+with a whole warm stop — are done (`idle-log.md`, 20–21/12; read in
+`open.md`, *Where it stands*, and in Part 2, *After a change*). **What
+is left of the step is its last request**: the image's own four back,
+`cyl2860`'s, **or a set kept — his choice on what the four stops show**.
+B's stop ran 27 minutes whole, but its capture holds two starts, so no
+tool labels it a set (Part 2, *`…-tel6` — why*, *How it is read*).
+1. **RESTORE, on his word** — `python
    tools/ecufuel.py --restore --confirm --persistent --listen 5 --out
    <downloads>/ecufuel-restore.txt`, accepted, IMAGE: the image's own
    four at every later start, the next key-on `--expect image`. A set
    kept instead is his choice, on what the stops show.
-8. If `ecufuel.py` says refused, not taken in or no answer, nothing more
+2. If `ecufuel.py` says refused, not taken in or no answer, nothing more
    is sent for that set: the ignition off a minute and once more on his
    word, else the set is left for another day. A refused request leaves
    what was saved as it was; the ignition's next off gives the saved four
    back, or the image's own where nothing is saved.
-9. **A request (`ecufuel.py --set|--save|--restore … --confirm`) only
+3. **A request (`ecufuel.py --set|--save|--restore … --confirm`) only
    on his word, each time** — a SAVE or a RESTORE with `--persistent`,
    his word naming which — the ignition on and the engine stopped, its
    lines into the session's commit. The fault memory: each capture's last fault page.
-   The session says when the oil reaches 90 °C, when the intake is back
-   between two stops and when each stop has run its 25 minutes; nothing
-   else is read at the car.
 
 ## Between the sessions — the image in the ECU
 
-`cyl2860-adv8-swing6-throttle-gate-wot4-tel6`, **release 1** (written
-20/12, 21:37, SHA-256 `8a09da68…ef0af`; **the engine not yet started on
-it**): `cyl2860-…-tel4` — the fuel factor a map for each cylinder,
-`wot4`'s maps, the ECU's own frames 0x6B0 and 0x6B1, the clearing of
-the fault memory over CAN — with `…-tel6`'s code for the idle's four
-bytes, **its status before the start sent twice after the key and
-never again** (Part 2, *Release 2 — why*), so nothing can be asked of
-it over CAN; with nothing sent it uses the image's own four,
-`cyl2860`'s. **From release 2's write on**: the four
-saved in it at every start (the image's own, then A, then B, the image's
-own again after the RESTORE), read before each captured start on 0x6B2.
+`cyl2860-adv8-swing6-throttle-gate-wot4-tel6`, **release 2** (written
+20/12, 23:06–23:22, SHA-256 `bc6e786f…09e2`, over release 1):
+`cyl2860-…-tel4` — the fuel factor a map for each cylinder, `wot4`'s
+maps, the ECU's own frames 0x6B0 and 0x6B1, the clearing of the fault
+memory over CAN — with `…-tel6`'s code for the idle's four bytes and its
+status 0x6B2, before the start and with the engine running. **Set B
+saved in it** (21/12, 01:53): every start runs on B's four until the
+RESTORE (Part 1), the image's own after it; 0x6B2 says which before
+each captured start.
 1. **The MFD back in**; after each drive its pages photographed into
    the display's album, as before.
 2. The fault memory read at each session — on a capture its fault
@@ -392,6 +302,10 @@ has no names.
 
 ## `…-tel6` — why, and how it is read
 
+*Driven and read 20–21/12* (`98`–`101`): the base, A, F and B each had
+its whole stop; what is left is Part 1's RESTORE, and the outcomes are in
+*After a change*, below.
+
 *Written for `…-tel5` and kept: `…-tel6` does all of it* (below,
 *Why `…-tel6` in `…-tel5`'s place*).
 
@@ -461,19 +375,16 @@ the clearing, the release's byte, the checksum's balance.
   the pair is to be had; on burst 4 never (231 of 231 late). Release 2
   sends in the window, and where a burst has none, right behind the
   pair.
-- **What no desk shows**: object 13 has not yet been seen to send in
-  the car. Hence step 2's listen **begun before the key**, its file
-  kept: the boot's status, then one every 160 ms — or, with none again,
-  the bus as it was for the next look.
+- **What no desk showed, the car did** (20/12 night, release 2): object
+  13 sends — 0x6B2 before the start (124–430 statuses before each of the
+  night's starts) and with the engine running, every request accepted
+  and read back (`idle-log.md`, 20–21/12).
 - **Nothing of the engine's differs between the two releases**: the
-  steps, the sets and every `--expect` stand as written. 032 was reset
-  by release 1's write and the engine has not run since — before
-  release 2's write Adapt1 and Adapt2 should read 0.0 and 0.0.
-- **The car as it stands** carries release 1, never started. With
-  nothing sent it uses the image's own four; its first start is the
-  first start of `…-tel6`'s code on the running engine's path
-  (unchanged in release 2), which the plan keeps for a captured
-  session.
+  steps, the sets and every `--expect` stood as written; `98`'s first
+  frame read 032 0.0 / 0.0.
+- **Release 1** was never started; release 2's first start (`98`,
+  23:38) was the first of `…-tel6`'s code on the running engine's path,
+  and moved nothing there (*After a change*, below).
 
 **Why both halves of the protocol** (*the owner*, 20/12: the normal
 protocol, the warm stop at its end): the code sits in the factor's path
@@ -971,43 +882,27 @@ ranking is.
   `97`, came on `cyl2860`, whose `advance=` stood for it — 9.6° from
   the frame through the whole stop, inside the range and beside the
   captures before (9.8°), so `94`'s 10.7° over 17 s was not repeated.
-- **`…-tel6`** (the idle's four bytes chosen or saved before the
-  start; the drive with no request sent, both halves; *`…-tel6` —
-  why*, above; `…-tel5`'s, which it replaced, the same): `--before 97
-  --expect rpm= fuel_lh= air= advance= d1= d3= d4= d2= weak3= misf_ecu=
-  pull_ratio= wot_mg= wot_b7= --record tel6` — with nothing sent and
-  nothing saved the image is `cyl2860`'s at every input, so nothing
-  should move past a drive's spread, at the idle or at full throttle;
-  the four 0x6B2 carried, IMAGE 130 / 136 / 134 / 128, read beside it. A
-  figure that leaves its range is the code's until a second drive says
-  otherwise.
-- **Set A, `1=128 3=136 4=134 2=130`** (saved over CAN, after the drive,
-  the engine stopped): `--before` the drive `--expect d1- d2+ d3= d4=
-  weak14n+ weak23n- rpm= fuel_lh= air= --record tel6-A` — two steps from
-  1 to 2, the four's sum kept: the fit's 1 −3.7 and 2 +3.9 points, 3
-  and 4 unmoved, 1's weak strokes up (4.3 → 6.9 a thousand), 2's down
-  (1.6 → 0.8); the speed, the fuel and the air unmoved. The pairs by
-  name (A013.2; the wheel's a cross-check, the drive before the stop
-giving it an overrun); every
-  move under one reference's threshold, "not shown" expected
-  (*What one evening can show*, above).
-- **Set F, `1=130 3=128 4=130 2=128`** (after A, a SET over the saved A,
-  a session of its own if need be): `--before` the drive `--expect d1+ d3- d2+ d4= weak3+
-  deepest- rpm= fuel_lh= air= --record tel6-F` — the factory's split at
-  the idle: the fit's 1 +5.0, 3 −8.2, 2 +5.6 points, 4 unmoved (−2.5,
-  inside its spread), 3's weak strokes up (3.5 → 13.4 a thousand); 3's
-  deepest half minute down; the speed, the fuel and the air unmoved
-  (the loop takes the −2.3 % mean out). By one reference's threshold
-  3's −8.2 is under 9.1 and its weak strokes' +9.9 under 13.7: "not
-  shown" is possible even so; **the swell is read apart** (*Set F —
-  why*, above): a crossing of −15 % with a recovery of 8 points is the
-  answer, whatever `check` says.
-- **Set B, `1=128 3=138 4=134 2=128`** (saved as A, after F):
-  `--before` the drive `--expect d1- d3+ d4= d2= weak3- weak14n+ rpm=
-  fuel_lh= air= --record tel6-B` — two steps from 1 to 3: the fit's 1
-  −3.5 and 3 +3.2 points, 4 and 2 unmoved, 3's weak strokes down (3.5 →
-  2.1), 1's up; the speed, the fuel and the air unmoved; the pairs by
-  name and "not shown" expected, as A.
+- **`…-tel6` and its three sets, read** (`98`–`101`, 20–21/12; the
+  text of each as it stood: this file at
+  [`c9eb29d`](https://github.com/PoJD/aqyecu/blob/c9eb29d/docs/engine-health/plan.md)):
+  **`tel6`** (`98`, nothing sent, IMAGE 130 / 136 / 134 / 128 on 0x6B2;
+  `--before 97`): **all thirteen `=` as predicted** — the code in the
+  factor's path moved nothing at the idle or at full throttle. **Set
+  A** (`99`, SAVED; `--before 98`): **1 down as predicted** (2.1 → −4.6
+  %, past one reference's threshold), 3, 4, the speed, the fuel and the
+  air as predicted, 2 and both pairs by name not shown (2/3's out of
+  reach by its threshold). **Set F** (`100`, TEMP; `--before 98`): the
+  speed, the fuel and the air as predicted; **3's level, its weak
+  strokes and its deepest half minute the way predicted, each short of
+  its threshold** — not shown (−8.5 % where −8.86 would show it, 14.4
+  a thousand for 15.8, −13.0 % for −14.1); 1 and 2 not shown; **4
+  against** (−2.8 → +3.9 %, predicted unmoved — it rose as far on A with
+  its byte unchanged); **the swell, read apart, did not come** (no half
+  minute at −15 %, the largest rise within 30–90 s 4.2 points; `open.md`
+  S1, *No swell of 3 since the fuel images*). **Set B** (`101`): **not
+  checked** — its capture holds two starts, so its 0x6B2 settles no set
+  by A013.1 though every status says SAVED B; the capture is in
+  `captures.csv` unlabelled and `cylfuel.py stops` refused it.
 - **Step 3, repair A — the soak of 3's and 4's chambers and inlet
   ports, and the EPR flush** (a repair: the pulls and the warm stop
   both): `--expect floor_d3+@H13 swells_h-@H1

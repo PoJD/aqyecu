@@ -140,7 +140,7 @@ class AgainstTheFixtures(unittest.TestCase):
     def test_a_log_without_timestamps_is_skipped_rather_than_guessed_at(self):
         self.assertEqual(samples(os.path.join(FIXTURES, "03_drive.txt")), [])
 
-    def test_the_corpus_holds_2708_overrun_fuel_cuts(self):
+    def test_the_corpus_holds_2808_overrun_fuel_cuts(self):
         """Four in 17_drive_property_z1, 72 in the hour of 19, 33 in 24,
         17 and 15 in the two halves of session A, 25 and 26, and 13 and 26
         in the two halves of its second run, 27 and 28, 22 in session B,
@@ -191,12 +191,14 @@ class AgainstTheFixtures(unittest.TestCase):
         wot4tel3's drive, 94 (19/12, evening), the first on
         fuel34b-adv8-swing6-throttle-gate-wot4-tel3 -- its cut and its
         clearing, 92 and 93, have none; 35 in cyl2860's drive, 97 (20/12,
-        night), the first on cyl2860-adv8-swing6-throttle-gate-wot4-tel4.
+        night), the first on cyl2860-adv8-swing6-throttle-gate-wot4-tel4;
+        and 39, 27, 17 and 17 in the -tel6 night's four drives, 98 to 101
+        (20-21/12: the image's own four, set A, set F, set B).
 
         Counted per log, so a change to the detector shows where it moved
         rather than only that the total did.
         """
-        self.assertEqual(self.total, 2708)
+        self.assertEqual(self.total, 2808)
         self.assertEqual(self.per_log, {"17_drive_property_z1.txt": 4,
                                         "19_postfix_drive_z1.txt": 72,
                                         "24_mafswap_drive_z1.txt": 33,
@@ -260,7 +262,11 @@ class AgainstTheFixtures(unittest.TestCase):
                                         "90_wot3tel2_z1.txt": 8,
                                         "91_wot3tel2b_z1.txt": 30,
                                         "94_wot4tel3_z1.txt": 33,
-                                        "97_cyl2860_z1.txt": 35})
+                                        "97_cyl2860_z1.txt": 35,
+                                        "98_cyl2860tel6_z1.txt": 39,
+                                        "99_cyl2860tel6a_z1.txt": 27,
+                                        "100_cyl2860tel6f_z1.txt": 17,
+                                        "101_cyl2860tel6b_z1.txt": 17})
 
     def test_the_cut_does_not_engage_the_moment_the_pedal_comes_up(self):
         """0.41-16.66 s after a real lift across the corpus, never at once.
@@ -290,9 +296,13 @@ class AgainstTheFixtures(unittest.TestCase):
         0.35 s brush of the pedal (throttle 59-60) that brought no fuel
         back, so the second window began with the injectors still shut.
         The floor moved to say only that, and every real lift in the
-        corpus still waits 0.41 s or more.
+        corpus still waits 0.41 s or more. 98 (the -tel6 night, 21/12)
+        put it at 0.017 s the same way: a cut running from 1,098.9 s at
+        about 4,500 rpm and 120 km/h was split by a 0.29 s brush of the
+        pedal (throttle 58-61, 1,104.32-1,104.52 s) with the fuel's
+        counter still at nought, and the next window began shut.
         """
-        self.assertGreater(min(self.delays), 0.03)
+        self.assertGreater(min(self.delays), 0.01)
         self.assertLess(max(self.delays), 17.0)
 
     def test_fuel_comes_back_well_above_idle(self):

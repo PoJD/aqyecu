@@ -4414,3 +4414,46 @@ the engine running, the fuel's maps and the records in the ECU's RAM
 are no part of it. **Release 2** of the same recipe (SHA-256
 `bc6e786f…09e2`, 124 bytes from release 1) sends one every 160 ms at
 the desk, on the loop run turn by turn; built, not written.
+
+## 20–21 December 2026, night — `…-tel6` release 2 written; four drives on the idle's four bytes chosen over CAN
+
+- **Repairs:** the ECU written with
+  `cyl2860-adv8-swing6-throttle-gate-wot4-tel6`, **release 2** (SHA-256
+  `bc6e786f…09e2`) over release 1, 23:06–23:22: the black cable,
+  `--slow`, the checksum matched, no read-back; then by VCDS, by *the
+  owner*: the other units' codes cleared, 098 run. **The idle's four
+  bytes over CAN, each request on his word** (`ecufuel.py --confirm`):
+  set A SET, SAVED and RESTORE tried before any drive (23:28–23:36);
+  then **set A SAVED** (00:30), **set F SET** for one key cycle (01:14),
+  **set B SAVED** (01:53) — **B stays saved**, no RESTORE sent.
+- **Tests:** four captured drives, the capture alone, no VCDS (`98`
+  the image's own four, `99` A, `100` F, `101` B), each ending in a warm
+  stop of 25–27 minutes after a drive with pulls; 4.5 °C and rain. The
+  live page at the car in place of the minute table.
+- **Changes after:**
+  - *measured:* 0x6B2 before the start and with the engine running, a
+    SET gone at a key cycle, a SAVE kept over one; each capture's status
+    labels its run but `101`'s (two starts). The stops by the mark, 0–25
+    minutes, 1 / 3 / 4 / 2: **the base +2.1 / +0.3 / −2.8 / +0.4 %, A
+    −4.8 / −2.0 / +3.4 / +3.4, F +1.2 / −8.5 / +3.9 / +3.4, B −1.3 /
+    +1.0 / +1.4 / −1.1**; 3's weak strokes a thousand 2.1, 4.0, 14.4,
+    2.0; the ECU's misfires on 3 over the stop 2, 6, 81, 0. **F: no
+    swell** (3's deepest half minute −13.0 %, none at −15 %, the largest
+    rise in 30–90 s 4.2 points) — a static deficit on 3's old floor. The
+    base's thirteen `=` as predicted; A's 1 down as predicted, 2 and the
+    pairs not shown; F's 3 the way predicted but short of its threshold,
+    4 against. 032's idle cell −4.69 → −2.34 % over F's stop, back to
+    −5.47 over B's. Knocks by the frame 0 / 2 / 4 / 18. The lamp only at
+    the bulb check, the fault page empty throughout; 158,168 → 158,221
+    km.
+  - *felt:* the base's idle calm (*the owner*); at A's stop cylinder 2
+    very strong and 1 the weakest; on F's stop **a loud puff from the
+    exhaust at 01:46, "not heard that strong for weeks", another at
+    01:49**, and 3 losing mainly at the idle.
+  - *not known:* whether F's missing swell holds over a second stop; B
+    as a labelled set (two starts in its capture); what the display
+    shows on B (the MFD out for the captures).
+
+**The order**: the base after pulls, then A, F and B, each after a drive
+with pulls — so each set's stop starts from another history (`docs/proposals.md`,
+C11). Every set read on its own bytes, never pooled.

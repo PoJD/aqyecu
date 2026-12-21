@@ -23,19 +23,35 @@ row here says where it went. Marks as in `open.md`: *owner*, *general*
 
 ---
 
-## Where it stands — 20 December 2026
+## Where it stands — 21 December 2026
 
 *Each reading is in *The readings*, its drive in `idle-log.md`. (The
 full text before 18/12: [lambda-adaptation.md at b511687](https://github.com/PoJD/aqyecu/blob/b511687/docs/engine-health/lambda-adaptation.md).)*
 
-**Reset once more on 20/12 evening, 21:37** (the write of
+**Reset on 20/12 at 23:22** (the write of `…-tel6` release 2, no map
+touched) **and learnt through the night's four drives on the frame**
+(`98`–`101`): on the image's own four as after every write since `90`
+— **0 → −4.69 % at the first standing, −6.25 in the warm stop's
+second minute, −4.69 / +4.69 % at the end** (`98`); unmoved on set A,
+whose four's sum is the image's (`99`, −4.69 / +5.47 at its end).
+**Set F gave the idle 2.3 % less fuel and the idle cell took it back**:
+−4.69 → −2.34 % over its 25-minute stop, step by step (`100`); **B, the
+sum back at 528, brought it to −6.25 within six minutes of its stop and
+−5.47 at the end** (`101`). *Measured*: the cell follows the idle's fuel
+to its step within one stop, both ways. It changes no cause's weight —
+each cause in *The causes, ranked* makes the idle need less fuel than
+the ECU gives, and F only gave less. The part-load cell +4.7 to +8.6,
+**+7.03 at the end** — the top of its range as on `86`. **Set B is saved
+in the ECU**: the next readings are on B's four until a RESTORE.
+
+**Before that, reset on 20/12 evening, 21:37** (the write of
 `cyl2860-…-tel6`, release 1 — no map touched, the code that chooses the
 idle's four fuel bytes over CAN): **−5.47 / +6.25 % before it** (the
 frame of a check capture at 21:18, the ignition on; some 12 km on the
 MFD since `97`), the idle cell inside its range and the part-load cell
 where `97` left it; **0.0 / 0.0 after it and still so** — the engine
-has not been started on the image (`idle-log.md`), and the write of
-its release 2 will reset them again.
+had not been started on release 1 when release 2 was written over it
+(`idle-log.md`).
 
 **Before it, reset on 20/12, 04:14** (the write of `cyl2860`, the fuel factor
 a map for each cylinder; no reading straight before it, the last −4.69 /
@@ -383,6 +399,11 @@ date; the files `test/fixtures/vcds/vcds-*-032*.csv`):
 | 20/12, 04:14 | *no reading before the write* (left out at the owner's word; the display had −4.69 / +3.91 at 02:08) → reset (the write of `cyl2860-adv8-swing6-throttle-gate-wot4-tel4`, 03:57–04:14) | **`cyl2860`, the write**: a map of the fuel factor for each cylinder, 1 and 3 two steps more at the idle; the mean of the four +0.8 % on those rows |
 | 20/12, 04:34–05:29 | **0.0 / 0.0** (the frame at the start of `97`) **→ 0.0 / +5.47** (387–402 s, driving) **→ −1.56 / +5.47** (660 s) **→ −6.25 / +6.25** (1,596 s, the stop's first minute) **→ −4.69 / +6.25** (the frame at the end, 05:29, the engine idling) | **`cyl2860`'s first drive** (`97`, the capture alone): sixteen pulls, a warm stop of 29½ minutes, oil 98 °C. The idle cell within its range and with the writes since `90`; the part-load cell as after them |
 | 20/12 evening | **−5.47 / +6.25** (21:18, the frame of a check capture on `cyl2860-…-tel4`, the ignition on, the engine stopped; about 12 km on the MFD since `97`) → reset (the write of `cyl2860-adv8-swing6-throttle-gate-wot4-tel6`, release 1, 21:37) **→ 0.0 / 0.0** (about 22:05, the frame, the ignition on, the engine not started) | **`…-tel6` release 1, the write**: no map touched; its status frame 0x6B2 did not come before the start, the engine not started on it (`idle-log.md`). The idle cell within its range of the writes since `90` (−3.9 to −6.25), the part-load cell as `97` left it |
+| 20/12, 23:06–23:22 | *not read before the write* (release 1's write had reset both and the engine had not run since: 0.0 / 0.0 expected) → reset (the write of `cyl2860-adv8-swing6-throttle-gate-wot4-tel6`, release 2) | **`…-tel6` release 2, the write**: no map touched; 0x6B2 came before the start (`idle-log.md`) |
+| 20/12, 23:38 – 21/12, 00:28 | **0.0 / 0.0** (the frame at the start of `98`) **→ 0.0 / +3.12** (370–619 s, driving) **→ −4.69 / +3.12** (by 818 s, a first standing) **→ −4.69 / +4.69** (1,316 s) **→ −6.25 / +4.69** (1,604 s, the stop's second minute) **→ −4.69 / +4.69** (the frame at the end) | **The image's own four** (`98`, nothing sent): ten pulls, the warm stop of 25.5 minutes, oil 97 °C. **The same path as after `cyl2860`'s write** (`97`): the idle cell to −4.7 to −6.25 within minutes of the first standing |
+| 21/12, 00:31–01:11 | **−4.69 / +4.69** (`99`'s first frame) **→ −5.47 / +5.47** (1,123 s) **→ −4.69 / +5.47** (the end) | **Set A saved** (`99`): the four's sum kept (528), so the mean fuel unmoved — and the cells with it |
+| 21/12, 01:14–01:51 | **−4.69 / +5.47** (`100`'s first frame) **→ −4.69 / +7.81 → +4.69** (347–516 s, the pulls) **→ −3.91** (715 s, the stop's first second) **→ −3.12** (1,134 s) **→ −2.34 / +4.69** (1,871 s to the end) | **Set F for its key cycle** (`100`): the four's sum 516, **2.3 % less fuel at the idle than the base's** — **the idle cell rose 2.35 points over the stop**, taking it back step by step (*measured*; the loop's mean +0.04 to +0.14 % in the stop's pieces). The cell answers the idle's fuel to its step, as an additive cell should (*general*); it says nothing yet of which cause makes it negative |
+| 21/12, 01:53–02:46 | **−2.34 / +4.69** (`101`'s first frame) **→ −2.34 / +8.59** (449 s, driving) **→ −3.12** (539 s) **→ −3.91 / +7.03** (1,316 s, the stop's start) **→ −6.25** (1,653 s) **→ −5.47 / +7.03** (2,428 s to the end) | **Set B saved** (`101`, not labelled — two starts): the sum back at 528, **the idle cell back to −5.5 to −6.25 within six minutes of the stop** — F's 2.3 % given back. The part-load cell up to +8.6 at about 2,000–3,000 rpm, +7.0 at the end, the top of its range as on `86` |
 
 ## What the data say
 

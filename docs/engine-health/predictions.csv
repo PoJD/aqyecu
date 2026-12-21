@@ -188,3 +188,34 @@ cyl2860,97,2026-12-20,,rpm,=,798.5,798.1,0.11,hit,86 87 88 91 94,the capture's f
 cyl2860,97,2026-12-20,,weak14,-,3.06,3.21,-0.06,not shown,86 87 88 91 94,"the longest stop, by the crank wheel on the overrun before it (pairscan)"
 cyl2860,97,2026-12-20,,weak23,-,3.18,2.94,0.04,not shown,86 87 88 91 94,"the longest stop, by the crank wheel on the overrun before it (pairscan)"
 cyl2860,97,2026-12-20,,weak3,-,4.84,5.47,-0.12,not shown,86 87 88 91 94,"every warm standing stop's half-minute windows, pooled (swellscan.floors)"
+tel6,98,2026-12-20,,advance,=,9.54,9.55,-0.02,hit,97,the capture's figure as changecheck.py measure takes it
+tel6,98,2026-12-20,,air,=,2.837,2.753,0.91,hit,97,the capture's figure as changecheck.py measure takes it
+tel6,98,2026-12-20,,d1,=,2.15,2.99,-0.27,hit,97,"every warm standing stop's half-minute windows, pooled (swellscan.floors)"
+tel6,98,2026-12-20,,d2,=,0.38,-3.64,0.76,hit,97,"every warm standing stop's half-minute windows, pooled (swellscan.floors)"
+tel6,98,2026-12-20,,d3,=,0.29,0.80,-0.11,hit,97,"every warm standing stop's half-minute windows, pooled (swellscan.floors)"
+tel6,98,2026-12-20,,d4,=,-2.82,-0.15,-0.80,hit,97,"every warm standing stop's half-minute windows, pooled (swellscan.floors)"
+tel6,98,2026-12-20,,fuel_lh,=,0.986,0.959,0.36,hit,97,the capture's figure as changecheck.py measure takes it
+tel6,98,2026-12-20,,misf_ecu,=,0.668,0.739,,not read,97,the capture's figure as changecheck.py measure takes it
+tel6,98,2026-12-20,,pull_ratio,=,0.947,0.959,-0.11,hit,97,the capture's figure as changecheck.py measure takes it
+tel6,98,2026-12-20,,rpm,=,798.1,798.5,-0.08,hit,97,the capture's figure as changecheck.py measure takes it
+tel6,98,2026-12-20,,weak3,=,2.10,4.84,-0.40,hit,97,"every warm standing stop's half-minute windows, pooled (swellscan.floors)"
+tel6,98,2026-12-20,,wot_b7,=,191.4,190.8,0.12,hit,97,the capture's figure as changecheck.py measure takes it
+tel6,98,2026-12-20,,wot_mg,=,504.6,504.5,0.01,hit,97,the capture's figure as changecheck.py measure takes it
+tel6-A,99,2026-12-21,,air,=,2.774,2.837,-0.69,hit,98,the capture's figure as changecheck.py measure takes it
+tel6-A,99,2026-12-21,,d1,-,-4.60,2.15,-2.17,hit,98,"every warm standing stop's half-minute windows, pooled (swellscan.floors)"
+tel6-A,99,2026-12-21,,d2,+,3.19,0.38,0.53,not shown,98,"every warm standing stop's half-minute windows, pooled (swellscan.floors)"
+tel6-A,99,2026-12-21,,d3,=,-1.78,0.29,-0.45,hit,98,"every warm standing stop's half-minute windows, pooled (swellscan.floors)"
+tel6-A,99,2026-12-21,,d4,=,3.19,-2.82,1.79,hit,98,"every warm standing stop's half-minute windows, pooled (swellscan.floors)"
+tel6-A,99,2026-12-21,,fuel_lh,=,0.963,0.986,-0.31,hit,98,the capture's figure as changecheck.py measure takes it
+tel6-A,99,2026-12-21,,rpm,=,797.7,798.1,-0.08,hit,98,the capture's figure as changecheck.py measure takes it
+tel6-A,99,2026-12-21,,weak14n,+,4.33,2.41,1.00,not shown,98,"every warm standing stop's half-minute windows, pooled (swellscan.floors)"
+tel6-A,99,2026-12-21,,weak23n,-,2.01,1.45,0.13,not shown,98,"every warm standing stop's half-minute windows, pooled (swellscan.floors)"
+tel6-F,100,2026-12-21,,air,=,2.763,2.837,-0.81,hit,98,the capture's figure as changecheck.py measure takes it
+tel6-F,100,2026-12-21,,d1,+,1.24,2.15,-0.29,not shown,98,"every warm standing stop's half-minute windows, pooled (swellscan.floors)"
+tel6-F,100,2026-12-21,,d2,+,3.38,0.38,0.56,not shown,98,"every warm standing stop's half-minute windows, pooled (swellscan.floors)"
+tel6-F,100,2026-12-21,,d3,-,-8.54,0.29,-1.93,not shown,98,"every warm standing stop's half-minute windows, pooled (swellscan.floors)"
+tel6-F,100,2026-12-21,,d4,=,3.92,-2.82,2.01,miss,98,"every warm standing stop's half-minute windows, pooled (swellscan.floors)"
+tel6-F,100,2026-12-21,,deepest,-,-13.02,-3.42,-1.80,not shown,98,"every warm standing stop's half-minute windows, pooled (swellscan.floors)"
+tel6-F,100,2026-12-21,,fuel_lh,=,0.985,0.986,-0.01,hit,98,the capture's figure as changecheck.py measure takes it
+tel6-F,100,2026-12-21,,rpm,=,797.1,798.1,-0.20,hit,98,the capture's figure as changecheck.py measure takes it
+tel6-F,100,2026-12-21,,weak3,+,14.45,2.10,1.80,not shown,98,"every warm standing stop's half-minute windows, pooled (swellscan.floors)"

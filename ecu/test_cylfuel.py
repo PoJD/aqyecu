@@ -976,11 +976,21 @@ class TheRepositorysTable(unittest.TestCase):
             self.skipTest("no table")
 
     def test_every_rows_bytes_are_its_images(self):
+        """A row's four are its recipe's -- but on a recipe that chooses
+        them over CAN (`...-tel5`, `...-tel6`) they are the ones its
+        capture's 0x6B2 said (`cylfuel.measure`; `98`-`100`, 21/12: the
+        image's own, set A, set F), so there only within a request's
+        limits."""
+        import m59tel
         for s in self.stops:
             name = s["image"]
-            if name in m59img.RECIPES or name == "original":
-                self.assertEqual({c: s[f"f{c}"] for c in CYL},
-                                 cylfuel.idle_of(name), (s["cap"], name))
+            four = {c: s[f"f{c}"] for c in CYL}
+            if name in m59img.RECIPES and m59img.RECIPES[name].get("fuelsel"):
+                for c in CYL:
+                    self.assertTrue(m59tel.FUEL_LOW <= four[c] <= m59tel.FUEL_HIGH,
+                                    (s["cap"], name, c, four[c]))
+            elif name in m59img.RECIPES or name == "original":
+                self.assertEqual(four, cylfuel.idle_of(name), (s["cap"], name))
             self.assertGreaterEqual(s["min"], cylfuel.MIN_STOP_S / 60.0 - 0.05)
             self.assertGreaterEqual(s["oil"], 85.0)
             self.assertAlmostEqual(sum(s[f"d{c}"] for c in CYL), 0.0, delta=0.03)

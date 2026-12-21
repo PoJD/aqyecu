@@ -40,7 +40,7 @@ bytes on 0x604 are one of the instruments ([`docs/firmware/frames.md`](https://g
 
 ---
 
-## Where it stands — 20 December 2026
+## Where it stands — 21 December 2026
 
 *Only the current state. What was done and measured, day by day, is
 `idle-log.md`; each result is in the evidence of its symptom and
@@ -50,13 +50,14 @@ of 16/12, canfuel's [`ca2afc4:docs/engine-health/open.md`](https://github.com/Po
 of 2–8/12, canfuel's [`d8cbf35:docs/engine-health/open.md`](https://github.com/PoJD/canfuel/blob/d8cbf35/docs/engine-health/open.md).*
 
 **The image in the ECU: `cyl2860-adv8-swing6-throttle-gate-wot4-tel6`,
-release 1** (written 20/12, 21:37, `8a09da68…ef0af`; **the engine not
-yet started on it**): the image before it with the code that chooses
-the idle's four bytes over CAN before the start, or keeps a set in the
-ECU for every later start — **and its status frame 0x6B2 silent before
-the start** (sent twice after the key and never again; release 2,
-`bc6e786f…09e2`, built to be written over it — *Last done*, below).
-With nothing sent it uses the image's own four. **The image before it,
+release 2** (written 20/12, 23:06–23:22, `bc6e786f…09e2`, over release
+1 of 21:37, which sent no status before the start and was never
+started): the image before it with the code that chooses the idle's
+four bytes over CAN before the start, or keeps a set in the ECU for
+every later start, its status 0x6B2 sent before the start and with the
+engine running. **Set B, 1=128 3=138 4=134 2=128, is SAVED in it**
+(21/12, 01:53; *Last done*, below): every start uses B until a RESTORE.
+**The image before it,
 `cyl2860-adv8-swing6-throttle-gate-wot4-tel4`**
 (written 20/12, 04:14, `8f975bc1…4f33`; its first drive read, `97`): the image
 before it with **the fuel factor a map for each cylinder**, 130 / 136 /
@@ -117,29 +118,63 @@ code's order the same night**: the top's knock is cylinder 3's, the
 idle's weak cylinder; September's retard cylinder 2's, the strongest;
 H5 is cylinder 2's window on G61; **the ranking's order unchanged**.
 
-**Last done — `…-tel6` written, release 1; no 0x6B2 before the start;
-the USBtin's ground wired** (20/12 night, the write from 21:37, *the
-owner*; no drive; `idle-log.md`): the write as every one, the sum
-matched; before it 032 −5.47 / +6.25 % and the fault page empty, after
-it the engine's memory empty by VCDS. **With the ignition on and the
-engine stopped, the bus held 0x6B0 and 0x6B1 as on `…-tel4` and not
-one 0x6B2**, and `ecufuel.py`, listening, heard none — the plan's check
-before any drive not passed, **the engine not started on the image**.
-*Found at the desk the same night* (`ecu/README.md`, *Release 1: two
-statuses after the key*): before the start the code kept the burst of
-the status it sent last and sent the next only on another one — the
-boot's status and the first after it went out within 160 ms of the
-key, then none; the status with the engine running, the fuel's four
-maps and bank 8 are not part of it. **Release 2 built** (the same
-recipe's name, 124 bytes from release 1; at the desk one status every
-160 ms, in a window of its own ahead of 0x6B0 and 0x6B1 — which the
-capture's own clock shows the loop to have on that burst, 341 passes of
-341 — or else right behind them); **not written**. **The USBtin's GND
-wired to the car's ground the same night: the captures on the laptop's
-charger clean** (`plan.md`, *The charger and the USBtin*). Nothing read
-of the engine; 158,168 km. **The ranking unchanged.**
+**Last done — the `…-tel6` night: release 2 written, its requests over
+CAN tried, four drives on four sets of the idle's bytes** (20/12 23:06
+to 21/12 02:46, *the owner*; `98`–`101`, the captures alone, no VCDS;
+`idle-log.md`). **0x6B2 came before the start and with the engine
+running**; every request was accepted and read back (a SET gone at a
+key cycle, a SAVE kept over one, the RESTORE back to the image's own),
+and each capture's status labels its run — **`98` IMAGE, `99` SAVED A,
+`100` TEMP F**; `101` says SAVED B in every frame but holds two starts
+(the engine off at a petrol station), so `ecuframe.py` labels no set
+there and `cylfuel.py stops` refuses it (the audit's A013.1). The four
+warm stops, about 25 minutes each after a drive with pulls, by the mark
+held to the ECU's counter (`cylscan.py --windows`, 0–25 min):
 
-**Before that — `cyl2860` written and driven** (20/12, 03:57–04:14,
+| stop | bytes 1 / 3 / 4 / 2 | 1 | 3 | 4 | 2 | 3's weak strokes a 1000 | the ECU's misfires on 3 | 3's deepest half minute |
+|---|---|---|---|---|---|---|---|---|
+| `98`, the image's own | 130 / 136 / 134 / 128 | +2.1 | +0.3 | −2.8 | +0.4 | 2.1 | 2 | −3.4 |
+| `99`, A | 128 / 136 / 134 / 130 | −4.8 | −2.0 | +3.4 | +3.4 | 4.0 | 6 | −4.8 |
+| `100`, F | 130 / 128 / 130 / 128 | +1.2 | −8.5 | +3.9 | +3.4 | 14.4 | 81 | −13.0 |
+| `101`, B (not labelled) | 128 / 138 / 134 / 128 | −1.3 | +1.0 | +1.4 | −1.1 | 2.0 | 0 | −1.3 |
+
+**Set F, the factory's split at the idle, gave 3 its old floor back and
+not its swell** (S1, *No swell of 3 since the fuel images*): 3 at −8.5 %
+the whole stop — where the factory's fuel had it on `65`–`75` between
+swells (−5.7 to −9.4 %) — its weak strokes seven times the base's, 81 of
+the ECU's misfires on it, **the deepest half minute −13.0 % and none at
+−15 %, the largest rise within 30–90 s 4.2 points** (the old shape 8 and
+more; `65` and `66` 18.7 and 17.5): a static deficit. `check 100
+--before 98`: 3's level, its weak strokes and its deepest half minute
+moved the way predicted, each just short of one reference's threshold —
+"not shown" (3 at −8.5 % where −8.86 or under would show it, its weak
+strokes 14.4 for 15.8, the deepest half minute −13.0 for −14.1);
+**4 against** (+6.7 points, predicted unmoved) — though 4 rose as far on
+A with its byte unchanged, so more the evening's drift than F's (4 moves
+by itself, A014.2); 1 and 2 not shown; the speed, the fuel and the air
+as predicted. B brought 3 back to level within its drive. **A** (`check
+99 --before 98`): 1 down as predicted (−6.7 points, past the threshold),
+3 and 4 as predicted, 2 and the pairs by name not shown — **2 sank
+through A's stop as through the base's** (+6.8 → +0.3 % from 0–5 to
+20–25; the base +2.9 → −0.8), so two steps more on 2 did not stop it.
+**The base**: all thirteen of `tel6`'s figures as predicted — the code
+in the factor's path moved nothing at the idle or at full throttle.
+**032's idle cell followed the sets' sums**: −4.69 → −2.34 % over F's
+stop (its bytes 2.3 % short of the others'), back to −5.47 over B's
+(`lambda-adaptation.md`). Knock: none on the base, 2 on A, 4 on F, **18
+on B's drive** (10 on cylinder 2, 6 on 3; S4). The lamp only at the bulb
+check, the fault page empty throughout; **two loud puffs from the
+exhaust on F's stop** (*the owner*; S2). 158,168 → 158,221 km. **The
+ranking unchanged** — what F says of it is put to the owner (S1).
+
+**Before that — `…-tel6` release 1 written; no 0x6B2 before the start;
+the USBtin's ground wired** (20/12 night, from 21:37; `idle-log.md`):
+release 1 sent its status twice after the key and never again (found
+at the desk, `ecu/README.md`, *Release 1: two statuses after the key*;
+release 2 written over it the same night); the USBtin's GND wired to the
+car's ground, the captures on the laptop's charger clean.
+
+**Earlier — `cyl2860` written and driven** (20/12, 03:57–04:14,
 the drive 04:35–05:29, *the owner*; `97`, the capture alone, no VCDS;
 `idle-log.md`). **Every level moved the way predicted, none past one
 drive's noise** (`changecheck.py check 97 --before 86-88,91,94`; `check
@@ -508,7 +543,8 @@ the load, 16/12)**; H4's form, the coil 2 and 3 share, set aside 17/12
   reading before the garage; since the ECU writes of 12/12 −3.9 to +0.8
   on each first drive, then on the fuel images −7.0 (`79`, about −2
   without the image's extra 5 %), −4.7 (`80`, `81`), −8.6 (`loop1`),
-  −7.0 (`alt1`), −5.5 (`85`, `86`); the part-load cell +2 to +9.4 %,
+  −7.0 (`alt1`), −5.5 (`85`, `86`), −4.7 to −6.25 on `97`–`101` (−2.34
+  at the end of F's stop, its bytes 2.3 % short); the part-load cell +2 to +9.4 %,
   **+8.6 on `86`**, back at the top of its range — watched; C27 stays
   settled.
 - **The drive**: **S12** the hesitation after an upshift with the pedal
@@ -535,7 +571,7 @@ the load, 16/12)**; H4's form, the coil 2 and 3 share, set aside 17/12
 one list read cylinder by cylinder since 15/12; H4 to second as the
 injector's drive at 3 and then H1 above it, *the owner's decisions*,
 14–15/12; H23 reworded 16/12, *the owner*; re-read after every drive
-since and **unchanged through `97`**): the symptom is **each cylinder's
+since and **unchanged through `101`**): the symptom is **each cylinder's
 margin of stable combustion at the factory's idle** — 1 H13 deposits,
 each cylinder in its own measure; 2 H1 a valve of 3 that does not seat
 cleanly (a seat that dilutes; a stem dragging in its guide; last a
@@ -547,40 +583,12 @@ the converter, H18 the stem seals, H22 the ECU's supply below the
 injectors', H23 the ECU's throttle model against the new throttle body.
 
 **Next** (`plan.md` Part 1; *the owner*: only confirmed steps, 12/12):
-**`cyl2860-…-tel6`, release 2, written over release 1** (release 1
-written 20/12 night with no 0x6B2 before the start, its cause found at
-the desk — *Last done*, above; *the owner*, 20/12: the next step; 20/12
-night: `…-tel6` in `…-tel5`'s place, the audit's tel6 brief; 20/12
-late night: the recipe keeps its name and is written over;
-`bc6e786f…09e2`, checked at the desk): the image in the ECU with the
-four idle bytes choosable over CAN before the start for the key cycle
-or saved in the ECU for every later start (`tools/ecufuel.py`, on his
-word each time) and read back on 0x6B2, with nothing sent and nothing
-saved `cyl2860` itself — **0x6B2 heard from before the key, the first
-key-on IMAGE (the RAM for the
-records clean), a request tried at once after the write, the ignition
-on and the engine not started, and given back at the next off**, then **its drive by the protocol, the pulls and a warm
-stop of 25 minutes at the end with no request** (the second stop on
-`cyl2860`'s bytes), **then three sets over CAN, each requested with the engine
-stopped, then a calm drive until the intake air is back to within 3 °C
-of the start of the stop before** (*the owner*, 20/12, on the audit's
-A014.3), **and a warm stop of its own, over as many sessions as it
-takes**: **A 1=128 3=136 4=134 2=130** (two steps from 1 to 2;
-saved, so the first key-on after a night says whether the ECU keeps
-it), **F 1=130 3=128 4=130 2=128** (the factory's split at the warm
-idle: does 3's swell come back? *the owner*, 20/12, from the audit's
-A014.5; a SET over the saved A, for its key cycle alone)
-and **B 1=128 3=138 4=134 2=128** (from 1 to 3; saved; a RESTORE after
-its stop), A and B chosen from
-`97` — 1 the strongest with no misfire the ECU counted,
-2 the lowest and sinking through the stop, 3 the most weak strokes and
-the ECU's misfires (`plan.md`, *`…-tel6` — why*; `ecu/README.md`, *The
-idle's four bytes chosen over CAN*) — **a capture labelled a set only
-on 0x6B2 settled before its start, the pairs read by name in fixed
-windows on all three stops, and "not shown" the expected verdict for
-every level by one reference's rule** (the audit's A013.1–A013.3: the
-evening shows the size and the direction of each cylinder's answer, it
-does not choose a calibration). **Later**: 020 with the pulls once
+**set B is saved in the ECU and the plan's last step of the `…-tel6`
+night is the RESTORE, on his word** (`plan.md` Part 1, step 7) — the
+image's own four, `cyl2860`'s, at every later start; **a set kept
+instead is his choice on what the four stops show** (*Last done*,
+above). B's stop ran 27 minutes whole, but its capture holds two starts
+and is labelled by no tool. **Later**: 020 with the pulls once
 more on the first captured drive at about 20 °C outside or over, the
 capture alone with no VCDS log (*the owner*, 20/12: a captured drive
 needs none) — **if it shows more knock, a new image then** (*the
@@ -1313,7 +1321,14 @@ stroke's work against the four's mean, warm:
   120–320 ms before it, none 320–520 ms** (`94` 23 of 26; 3's 10 of 10
   and 10 of 11) — the window chosen on the data, so a candidate for the
   next capture, not a rule; a count is not a weak stroke (57 against
-  10 on 3).
+  10 on 3). **Read on the `…-tel6` night's four stops** (21/12, a
+  scratch script on the frame's page 3 and `cylscan.py`'s weak strokes,
+  not kept; the count dated to the frame's 40 ms): **no count with a
+  weak stroke of its cylinder only 320–520 ms before it**, but not every
+  count with one 120–320 ms before — `98` 12 of 17, `99` 21 of 28,
+  `100` 75 of 87, `101` 12 of 12, `97` again 22 of 22. **The window
+  stands, the rule does not**: about one count in six on these stops
+  follows no stroke of 12 rpm or more.
 - **No swell of 3 since the fuel images** (the audit's A014.1;
   `captures.csv`'s `deepest`): on `85`–`97` the deepest half minute of
   3 is −3.0 to −6.3 %, nothing near −15 %, where `65` and `66` on the
@@ -1321,7 +1336,33 @@ stroke's work against the four's mean, warm:
   rise of 3 over 30–90 s, with no threshold, finds 3.9 points at most on
   nine stops (4.9 with the windows shifted) against 18.7 and 17.5 on
   `65` and `66`. **What the fuel images took away is the swell's
-  depth, not only its threshold.** **4's short dips** (A014.2, read
+  depth, not only its threshold.** **Set F asked whether the factory's
+  split at the idle brings it back on today's calibration** (`100`,
+  21/12, `plan.md` Part 2, *Set F — why*): **it did not**. 3 stood at
+  −8.5 % for the whole 25-minute stop (−7.9 / −8.7 / −9.1 % in 0–5,
+  15–20, 20–25), its half minutes −4.7 to −13.0 % (the −13.0 at the
+  6th minute, the owner's "deepest half minute −13 %" at the car),
+  **none at −15 %, the largest rise within 30–90 s 4.2 points** (the
+  base `98` 4.5, A `99` 3.2; `65` and `66` 18.7 and 17.5): a static
+  deficit, by A014.3's criteria not the old shape. Its weak strokes 14.4
+  a thousand (the base 2.1), **81 of the ECU's misfires on 3 over the
+  stop** (the base 2; 3.2 a minute, no fault filed), 202.3 by the frame
+  +0.6 to +0.9 minute by minute, the largest +7.0. 2 and 4 in view: 2 +0.5 to +5.9, 4 +2.2 to
+  +7.0 by half minute, neither dipping. **What it says** (*reasoned*):
+  3's level answers its fuel on this calibration as the fit said
+  (−8.8 points for the fit's −8.2) and **lands on the floor 3 had on
+  the factory's fuel between swells** (`65`–`75`, −5.7 to −9.4 %), but
+  **the swell needs more than the fuel's split** — something the
+  images of 14–17/12 changed besides it (the spark 8 steps earlier at
+  the idle, `81`; the smaller swing of the lambda controller and the
+  throttle model, `85`; misfire detection's gate, `86`, which counts
+  and does not act), the stop's history (F's came straight after nine
+  pulls, so pulls before a stop are not enough), or the engine itself
+  since `75`. One stop; a swell's first minute has ranged 0–17 into a
+  long stop, so a calm 25 minutes is weaker evidence than a swell in it
+  would have been (Part 2, *The stop in fixed windows*). B, two steps
+  more on 3 than the base, brought it back to level within the drive
+  (`101`, +1.0 % over 0–25, deepest −1.3). **4's short dips** (A014.2, read
   again by `cylscan.deviation` on half minutes): `86` first stop
   1:30 −10.2 → 3:00 +1.3 %, `91` 2:30 −9.4 → 3:30 +5.0, `94` 10:30
   −4.0 → 11:30 +3.5; `91`'s with no weak stroke of 4 in it — **4 moves
@@ -1896,6 +1937,20 @@ swell or calming the idle**; the calm he hears is a swell's ordinary end
 (S1), which a puff comes near because both come at a swell's deepest
 (*reasoned*). Untested: whether every puff is 3's deepest stroke — a
 phone at the tailpipe beside a capture would tell.
+**21/12, set F's stop** (*owner*, at the car, `100`): **at 01:46 a loud
+puff from the exhaust, "not heard that strong for weeks", another at
+01:49** — on the one stop with 3 underfed on purpose (the factory's
+split at the idle) and **81 of the ECU's misfires on 3**, 3.2 a minute
+(the base's stop 2). By the capture's clock (its first frame 01:14:36)
+the ECU counted misfires on 3 at 01:46:01.5 and 01:46:03.2, and at
+01:49:00.0 and 01:49:04.2 — but on that stop it counted one every
+16–20 s, so a count beside each puff says nothing by itself; the
+minutes come from his messages, not from an event the capture holds.
+No swell, so these puffs came off a static deficit with frequent
+misfires, not off a swell's deepest strokes. **Is it S2 grown louder
+on F, or a new symptom?** *Reasoned*: S2's own mechanism (a misfire's
+charge burning in the exhaust) at F's misfire rate — the owner to
+decide; nothing added to the symptom list.
 
 ### S3. Misfires counted by the ECU at idle
 
@@ -2130,6 +2185,14 @@ count are 014's reading**, and a drive that never counts is no zero
     *Reasoned*: 1, fed 1.5 % more than on `fuel34b`, went from as
     often as 3 (`91`, `94`) to none; 4 and 2, fed less, gained. One
     stop. Read on its own, not pooled into the frozen 30 days.
+  - **The `…-tel6` night** (`98`–`101`, 20–21/12; band 1 learnt on
+    each, no VCDS log): **the ECU's own counts over each 25-minute
+    stop, 1 / 2 / 3 / 4**: the image's own four (`98`) 3 / 1 / 2 / 10,
+    A (`99`) 15 / 0 / 6 / 4, **F (`100`) 2 / 1 / 81 / 2**, B (`101`,
+    not labelled) 9 / 1 / 0 / 1. 1 counted most where it had two steps
+    less (A, B), 3 counted 81 on the factory's split at the idle and
+    none with two steps more (B); no fault filed on any. Each set is
+    read on its own bytes, never pooled (`plan.md` Part 2).
 - **Misfire detection in the code** (17/12; `ecu/README.md`, *Misfire
   detection*). Three things decide whether 014 counts, and none is the
   engine's: **the crank wheel must be learnt** — on the overrun fuel cut
@@ -2733,6 +2796,18 @@ retard — each knock's decay counted several times, *By events* below):
   cylinder*): nothing predicted there. **The rates by row are the
   frame's classified knocks from `90` on, the bus's proxy before**
   (`85`–`88`, `knockbus.py`): the two are never pooled (A012.4).
+  **The `…-tel6` night's four drives** (`98`–`101`, 20–21/12, 4.5 °C
+  and rain, the same image at full throttle — the sets touch the idle's
+  rows alone): by the frame **none on the base's ten pulls, 2 on A's
+  nine (both on 2), 4 on F's nine (two on 2, two on 3), 18 on B's ten**
+  (1 1, 2 10, 3 6, 4 1; three stored values put back) — B's in 2nd to
+  about 6,000 rpm and in long pulls in 4th (by the bus 4th 5,300–5,900
+  rpm 16.8 s, 7 knocks; 4,800–5,300 rpm 10.5 s, 3; 5th 5.0 s, 1), none
+  asked for by the plan. Each row under 40 s: counts, not rates. The
+  row at 5,000 rpm in 4th and 5th: 15.6 s and 2 knocks on F, 15.5 s
+  and 4 on B. *Reasoned*: the same maps knocking from none to 18 in
+  one night says the pulls' own length and gear decide much of a
+  drive's count; watched, nothing changed for it.
 - **The row at 5,000 rpm before the fit** (17/12 night;
   `knockscan.py --cells` log by log, 003.4's median by a scratch
   script, not kept): at 4,800–5,300 rpm and full throttle the six
