@@ -90,9 +90,10 @@ class TrimWindow:
     page 0 at a new batch, 4 and 2 on page 1 fresh behind it), held to
     `cylfuel.TRIM_CLIP` units either way, summed while the trim's
     conditions hold, the first `m59tel.TRIM_SETTLE` after they hold again
-    left out; a window ends at `TRIM_EVALUATIONS` and a step seen on 0x6B2
-    begins one. An estimate: the adapter loses a frame now and then, and
-    the window's start is the ECU's own, known only at a step."""
+    left out; a window ends when the ECU's own count of its evaluations
+    (page 0's batch, a frame lost or not) reaches `TRIM_EVALUATIONS`, and a
+    step seen on 0x6B2 begins one. The means are of the evaluations
+    caught; the window's start is the ECU's own, known only at a step."""
     N, CLIP, DEAD, SETTLE = 256, 8.0, 0.3, m59tel.TRIM_SETTLE
 
     def __init__(self):
@@ -105,9 +106,10 @@ class TrimWindow:
     def _clear(self):
         self.acc = {c: 0.0 for c in CYLS}
         self.cnt = {c: 0 for c in CYLS}
+        self.made = 0          # evaluations the ECU made in the window, by its count
 
     def reset(self, why):
-        if min(self.cnt.values()) >= self.N // 4:
+        if self.made >= self.N // 4:
             self.last = self._means()
         self._clear()
         self.since = why
@@ -129,25 +131,31 @@ class TrimWindow:
         if page == 0:
             b = f.get("batch")
             if b is not None and b != self.batch:
+                # the ECU's own count of its evaluations, a frame lost or not
+                # (ecuframe.evaluations()' `made`): the window ends by it
+                step = ((b - self.batch) % ecuframe.BATCHES
+                        if self.batch is not None and self.t0 is not None
+                        and now - self.t0 < ecuframe.GAP_S else 1)
                 self.batch, self.t0 = b, now
                 if self.settle > 0:
-                    self.settle -= 1
+                    self.settle = max(0, self.settle - step)
                     return
+                self.made += step
                 self._add(1, f["rough1"]); self._add(3, f["rough3"])
+                if self.made >= self.N:
+                    self.reset("window")
         elif page == 1 and self.t0 is not None and now - self.t0 < ecuframe.FRESH_S:
             if self.seen1 == self.batch or self.settle > 0:
                 return
             self.seen1 = self.batch
             self._add(4, f["rough4"]); self._add(2, f["rough2"])
-            if min(self.cnt.values()) >= self.N:
-                self.reset("window")
 
     def state(self):
         m = self._means()
         have = [c for c in CYLS if m[c] is not None]
         hi = max(have, key=lambda c: m[c]) if len(have) == 4 else None
         lo = min(have, key=lambda c: m[c]) if len(have) == 4 else None
-        return {"n": min(self.cnt.values()), "of": self.N, "dead": self.DEAD,
+        return {"n": self.made, "seen": min(self.cnt.values()), "of": self.N, "dead": self.DEAD,
                 "means": [None if m[c] is None else round(m[c], 2) for c in CYLS],
                 "gap": None if hi is None else round(m[hi] - m[lo], 2),
                 "hi": hi, "lo": lo, "since": self.since, "settle": self.settle,
