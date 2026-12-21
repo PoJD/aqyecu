@@ -703,7 +703,8 @@ the converter's full program memory. **What he named from it is done**:
 the ECU's own frame 0x6B0, in the ECU since 19/12 (`90`, `91`; `ecu/README.md`,
 *The ECU's own figures on the bus*), and the converter's 3.0 reading it,
 in the car since 19/12. The recordings with the intake on (A1, A2) are
-not for now; the larger PIC (E1) he orders. Nothing in the ranking
+not for now; the larger PIC (was E1) closed by him, 21/12: not
+ordered, put off. Nothing in the ranking
 changed.
 
 ---

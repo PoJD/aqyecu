@@ -80,10 +80,12 @@ built the same night as `…-wot4-tel4`, and written** the same night
    ([`vcds.md`](engine-health/vcds.md), *What VCDS is still needed for*)
    — what `tel3` is for ([`plan.md`](engine-health/plan.md)).
 3. **The converter's program memory is full**: 126 bytes free of 32,768
-   at version 3.0 (canfuel's `README.md`, its generated block) — E1.
+   at version 3.0, about 1.1 KB at 5.0 after canfuel's `optimisation.md`
+   §13 (canfuel's `README.md`, its generated block) — E7; the larger PIC
+   (was E1) is closed.
 
-**What the owner took from it, 18/12 evening, still open**: **E1** — he
-orders the larger PIC, days off; **A1 and A2 — not now**, they do not
+**What the owner took from it, 18/12 evening, still open**: **A1 and
+A2 — not now**, they do not
 draw him for the moment. The rest stands as proposed; the spring's
 session (*B*) and `plan.md`'s other steps stand as they were.
 
@@ -470,24 +472,11 @@ the same and more with no program memory (*reasoned*).
 
 ## E. The converter
 
-### E1. A PIC18F26K80 in the same socket
-
-*New 18/12; the owner orders the part (18/12 evening), days off — the
-port waits for it.* **64 K of program memory against 32 K**, the same 28
-pins,
-RAM and EEPROM (DS39977C Table 1-1, *Device Features for the PIC18F2XK80*;
-the SPDIP part is in the same datasheet's packaging section). What
-changes: `DEVICE` in canfuel's `mplab/Makefile`, `tools/flash.py`, the CI
-and the README's generated block; **nothing on the board**. Without it
-nothing below that needs code fits (126 bytes free at version 3.0). *Not checked*: that the
-family pack in use covers it; that nothing in `src/` assumes the part's
-size.
-
 ### E5. Figures for the open symptoms
 
 *New 18/12.* 0x606 and 0x607 are full, so these are a frame of their own,
 rows in the TRI file and a longer drive record (224 bytes of the EEPROM
-are free). Need E1.
+are free). Need the program memory: E7, or what is left at 5.0.
 
 - **Slow reopenings a drive** (S12): `tipinscan.py`'s rule — a
   full-throttle reopening whose torque takes half a second or more to come
@@ -501,7 +490,7 @@ are free). Need E1.
 
 ### E6. Figures a car shows today
 
-*New 18/12, the second aim.* With code (E1): the gear engaged (engine
+*New 18/12, the second aim.* With code (the memory: E7): the gear engaged (engine
 speed over road speed), 0–100 and 80–120 km/h times, mean speed and the
 drive's time, the fuel burnt standing, a warning on high revs with cold
 oil, a reminder of the oil-level check every 500 km (`open.md`, *Routine*)
@@ -514,7 +503,7 @@ read on 18/12.
 
 ### E7. Program memory freed by what no longer watches anything
 
-*New 18/12, the other way to E1.* What is left to give back (the
+*New 18/12, the other way to the larger PIC (closed 21/12).* What is left to give back (the
 start's watch and the stroke tracker left with version 3.0): 0x603's diagnostics, about 0.5 KB (*measured* 18/12 night on
 canfuel `02e5e1a`, the map's function sizes; the owner still reads them,
 18/12 night), and the fast arithmetic of canfuel's `optimisation.md` §4
@@ -523,8 +512,8 @@ and §5, 1,230 bytes (a build with plain `/` and `*`: 32,594 → 31,364 on
 time: a division about 1,030 cycles against 300, a multiplication 850
 against 140, so the 0x600 gather from about 3 to about 6.5 ms of its
 25 ms slot and the worst pass up by about 4 ms (*reasoned*), against a
-receive FIFO of about 14–15 ms on the bus with 0x6B0 (F2). E1's 64 KB part
-makes it moot. **`FuelCntRaw` gives none**: it is a row of the TRI reading
+receive FIFO of about 14–15 ms on the bus with 0x6B0 (F2). The larger
+PIC that would have made it moot is closed (21/12). **`FuelCntRaw` gives none**: it is a row of the TRI reading
 0x480 itself, no byte of the firmware (canfuel's `install.md`, its check
 of `FuelNow`).
 
@@ -619,7 +608,7 @@ repair (Step 3's soak). No time at the car.
 
 **No revision B** (*the owner*, 18/12/2026, with the review): the board
 stays as it was made, and kicad's `revision-b.md` is closed into this
-section. E1 is not a board change. What a new board would carry **if one
+section. The larger PIC (was E1, closed 21/12) was no board change. What a new board would carry **if one
 is ever made for another reason**, by what it would give:
 
 1. **The crank and cam sensors (G28, G40) read directly** (*from canfuel's
@@ -656,6 +645,10 @@ is ever made for another reason**, by what it would give:
   combustion) and the common part, and a steady pattern between the
   cylinders lifts it; but every capture since 24/9 is read on it.
 - **A revision B of the board** — closed 18/12 (*G*).
+- **A PIC18F26K80 in the same socket** (was E1: 64 K of program memory
+  for 32 K, the same pins, nothing on the board) — closed by the owner,
+  21/12: not ordered after all, put off. What needs program memory
+  takes it from E7 or from what 5.0 left (about 1.1 KB).
 - **An ECU-side gesture before a `…-tel6` SAVE or RESTORE** (was C13,
   from the audit's tel6 brief §2.2) — declined by the owner, 20/12: the
   persistent requests stay on his word, `--confirm` and `--persistent`,
