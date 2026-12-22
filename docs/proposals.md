@@ -492,6 +492,19 @@ another centre. *Reasoned*: weak strokes are few — some two a minute a
 cylinder on B — so its window would be many minutes and its steps rarer.
 A desk replay first (`cylfuel.py trim` has the captures), then a write,
 the auditor's review and an evening. **It hides, as every fuel does.**
+**Read at the desk 22/12, before any replay** (`engine-health/open.md`
+S1, *The four together, set by set*; S3, *A count, stroke by stroke*):
+the ECU's count is the tail of the cylinder's mean roughness (×1.33 a
+tenth of a unit, the four alike at the same mean), so a rule on the
+counts would settle within 0.2 units — about a step on 3, one off 2 —
+of the rule that runs, on one event a minute; and the four's count is
+the same on the base, on B and trimmed (0.46, 0.58, 0.50 a thousand;
+2.11 on F). **What is left of it, if anything**: the rule as it is with
+**a target of each cylinder's own** in place of nought (1 −0.05, 3
+−0.13, 4 +0.01, 2 +0.17 by the counts; 1 −0.3, 3 −0.3, 4 +0.2, 2 +0.4
+by the mark's weak strokes) — four bytes of the recipe and an addition
+in the rule; its gain inside what an evening can show. *The owner
+decides whether it is worth an image.*
 
 **What no image can do**: for a seat, a guide or a ring the software
 only moves the margin — the fuel, the spark, the swing, the detection

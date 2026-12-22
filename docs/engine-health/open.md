@@ -151,7 +151,14 @@ against 2.8). *One stop, and by `changecheck.py` inside what two drives
 differ by; what carries it is that eighteen stops say the same of 3's
 byte* (S1, *Weak strokes by the cylinder's own byte*). The trim levels
 the mean and takes fuel off the cylinder whose weak strokes need it —
-what the owner suspected at the car.
+what the owner suspected at the car. **Read again at the desk the same
+day, the four together** (S1, *The four together, set by set*; S3, *A
+count, stroke by stroke*): what 3 lost, 1 and 4 gained — the ECU's
+counts a thousand evaluations 0.58 on B held, 0.50 trimmed, 0.46 on the
+base, 2.11 on F; **a count is a half stroke of the cylinder it names,
+not a misfire, and follows that cylinder's mean roughness** (×1.33 a
+tenth of a unit), so the rule on the mean already stands within a step
+of where a rule on the counts would.
 
 **C14's evening — one contrast at a time** (`109`–`114`, six standing
 stops; S1, *One contrast at a time*). *Measured*: each contrast answered
@@ -1994,6 +2001,41 @@ B, two steps
   `112` with 2 at −10 %; the trimmed stop 37.6, B 43.7, 41.1 and 36.5, F
   38.7 — a standing difference between cylinders is a small part of
   `IdleHealth` (*What `IdleHealth` is made of*).
+- **The four together, set by set** (22/12, for *the owner's* question
+  which trim to try next; ad-hoc, not kept; the same stops, each
+  cylinder's evaluations of 4 units and over — what the ECU counts —
+  and its weak strokes by the mark, a thousand, 1 / 3 / 4 / 2 and the
+  four's mean):
+
+  | set (stops, minutes) | counted a thousand | the four | weak strokes a thousand | the four |
+  |---|---|---|---|---|
+  | F, 130 / 128 / 130 / 128 (`100`, `113`; 46) | 0.11 / 8.03 / 0.24 / 0.06 | **2.11** | 2.1 / 13.3 / 1.6 / 0.7 | **4.43** |
+  | the base, 130 / 136 / 134 / 128 (`97`, `98`; 55) | 0.18 / 0.55 / 0.83 / 0.29 | **0.46** | 2.8 / 3.5 / 2.9 / 1.3 | **2.62** |
+  | B held, 128 / 138 / 134 / 128 (`101`, `103`, `107`, `109`, `114`; 69) | 1.20 / 0.07 / 0.75 / 0.31 | **0.58** | 5.1 / 1.7 / 2.5 / 1.4 | **2.69** |
+  | trimmed (`108` from its fifth minute; 37) | 0.61 / 0.81 / 0.22 / 0.37 | **0.50** | 4.8 / 4.0 / 1.0 / 2.9 | **3.15** |
+
+  **From F to any of the three the four's count falls four times; among
+  the three it does not move** — the base, B and the trimmed four stand
+  within a stop's scatter of each other (×÷2), and `cylfuel.py suggest`
+  says the same ahead: the best set within two steps of B 4 % under it.
+  **What differs is who carries it**: on B cylinder 1 has 33 of the 63
+  counts and 3 two; trimmed, 3 has more than 1 and 4 under a third of
+  what it had. So what the trim took from 3 it gave to 1 and 4, and the sum is
+  where it was (*The trim on the car*, above: "what it costs is 3" is
+  3's account, not the engine's). **The count is the mean's tail** (S3,
+  *A count, stroke by stroke*): a rule that stepped on the counts would
+  bring the means to 1 −0.05, 3 −0.13, 4 +0.01, 2 +0.17 units — inside
+  the dead band of the rule that runs (0.3), about a step on 3 and one
+  off 2 — and on held B the cylinder it would feed is the one the mean's
+  rule calls the roughest in 7 of its 8 steps over nine windows of five
+  minutes, with one event a minute to go by where the mean has 256
+  values in 39 s. The lambda loop's swing does
+  not sort them either (`swingscan.py dose` on `101`, `107`–`109`,
+  `113`, `114`: 3's weak strokes 3.5 a thousand at the middle, 4.4–5.2
+  a per cent out either way; the others' 2.2–3.2). *Reasoned*: the
+  fuel's split has given what it has — the fault's own part went with
+  F, and what is left is the same tail on all four at the same level;
+  no split of the same fuel shows a way under it.
 - **The four against their fuel** (17/12, for *the owner's* question how
   to level the cylinders; every stop a cut names, `78` turned by 360°;
   `captures.csv`'s levels over the longest warm stop). After the loop a
@@ -2865,8 +2907,8 @@ count are 014's reading**, and a drive that never counts is no zero
   minute of recognition, over the part of the idle with the larger
   charge** — the weaker minutes are the ones it leaves out — and is not
   compared with the images before as it stands (*reasoned*). **The gate
-  goes to 26 at 800 and 1,000 rpm in the next image** (*the owner*,
-  17/12; `plan.md` Part 1). VCDS blocks **202** (each cylinder's last
+  went to 26 at 800 and 1,000 rpm with `gate`** (`86`; *the owner*,
+  17/12), and has left the idle out almost never since (below). VCDS blocks **202** (each cylinder's last
   roughness), **203** (the wheel's residual) and **204** (what is
   learnt) read it directly (`vcds.md`).
 
@@ -2901,6 +2943,33 @@ count are 014's reading**, and a drive that never counts is no zero
   (the map interpolated between 4 and 5), or are frames the adapter
   took out of order — the word's low byte would tell, and the tool
   reads only the high one.
+
+  **A count, stroke by stroke** (22/12, *the owner's question*: are
+  014's misfires to be trusted; ad-hoc, not kept; the warm standing
+  stops of `97`–`114`, 414,362 evaluations of a cylinder each paired
+  with that cylinder's stroke by the camshaft's mark, 386 of them
+  counted). *Measured*: **a count is a real dip of the cylinder it
+  names** — in 372 of the 386 the deepest step of the four strokes
+  round it is the counted cylinder's own, a median of 14 to 15 rpm under
+  that cylinder's usual step (a tenth past 18–20, a tenth short of 10),
+  the stroke before −5.4, the next +3.6; 20 show no dip on the stroke
+  paired with them (the pairing's, not looked into). **It is a half
+  stroke, not a misfire**: that is about 55 % of a stroke's work
+  (the step over 0.77 × 34 rpm); of the 414,362 strokes two fell 25 rpm
+  and more, where a dead stroke falls about 26, and 33 fell 20 and more
+  (23 of them 3's, 28 counted). **And the count follows the cylinder's
+  mean roughness over the stop**: ×1.33 for a tenth of a unit (×18 a
+  unit), a stop ×÷2 off that line; **at the same mean the four count
+  nearly alike** — per thousand evaluations at a mean of nought 1 0.47,
+  3 0.60, 4 0.41, 2 0.25, so the four would count alike with their
+  means at 1 −0.05, 3 −0.13, 4 +0.01, 2 +0.17 units. A step of a byte
+  moves a cylinder's mean 0.13–0.16 units (4's 0.07), its count about
+  half as much again. *Reasoned*: the counts are to be trusted as
+  events and as names, and read as **which cylinder stands low in this
+  stop** — the tail of a level, steep at the line — never as misfires
+  counted: 0 against 4 in ten minutes on one set is the scatter (2 on
+  B: 1, 3, 0, 0, 4 a stop; 1: 0 to 12), 2 against 81 is not. *In the
+  hypotheses*: nothing new — it measures no cause.
 
   **The four fuel drives whole, by cylinder** (16/12 night, *the
   owner's question*; `drivescan.py --vcds`, each run named by its cut of
