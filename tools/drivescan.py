@@ -753,12 +753,12 @@ def report_cylinders(d_ws, out=sys.stdout):
         text = f"  {label:24s} {len(sel):5d} windows, b7 {b7:3.0f} |"
         if levels:
             text += " level " + " ".join("%d %+5.1f" % (c, level[c])
-                                         for c in (1, 2, 4, 3)) + " |"
+                                         for c in (1, 2, 3, 4)) + " |"
         text += (" scatter " + " ".join("%d %3.0f" % (c, scat[c])
-                                        for c in (1, 2, 4, 3))
+                                        for c in (1, 2, 3, 4))
                  + " (floor %2.0f) |" % (100.0 * f)
                  + " weak " + " ".join("%d %+3.0f" % (c, weak[c])
-                                       for c in (1, 2, 4, 3)))
+                                       for c in (1, 2, 3, 4)))
         print(text, file=out)
 
     print("each cylinder, warm, % of a stroke: the level against the four's "
@@ -863,7 +863,7 @@ def report_014(rises, control, out=sys.stdout):
             depth = statistics.median(x[2] for x in rows)
             print(f"  {name:26s} {n:4d} | " + "  ".join(
                 "%d: %3d (%2.0f %%)" % (c, cnt[c], 100.0 * cnt[c] / n)
-                for c in (1, 3, 4, 2))
+                for c in (1, 2, 3, 4))
                 + f" | the stroke {100 * depth:+4.0f} % of a stroke", file=out)
     return got
 

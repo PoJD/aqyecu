@@ -401,8 +401,8 @@ class HeldBytes(unittest.TestCase):
         text = out.getvalue().splitlines()
         self.assertIn("no one set of bytes for the whole stop", text[1])
         self.assertNotIn("less the bytes", text[2])
-        self.assertIn("on bytes 1=128 3=138 4=134 2=128 | less the bytes", text[-2])
-        self.assertIn("on bytes 1=128 3=139 4=133 2=128 | less the bytes", text[-1])
+        self.assertIn("on bytes 1=128 2=128 3=138 4=134 | less the bytes", text[-2])
+        self.assertIn("on bytes 1=128 2=128 3=139 4=133 | less the bytes", text[-1])
 
     def test_a_stop_of_two_sets_is_no_row_of_the_table_and_not_fitted(self):
         mixed, _ = self.stop([(10, 5.0, A_SET), (310, 5.0, B_SET)])
@@ -465,7 +465,7 @@ class HeldBytes(unittest.TestCase):
         with mock.patch.object(pc, "stop_rows", return_value=rows):
             pc.report("104_fake_z1.txt", 5, out=out)
         text = out.getvalue()
-        self.assertIn("bytes 1=128 3=138 4=134 2=128", text.splitlines()[1])
+        self.assertIn("bytes 1=128 2=128 3=138 4=134", text.splitlines()[1])
         self.assertNotIn("on bytes", text)          # a piece names its four only when it differs
         self.assertEqual(text.count("less the bytes"), 3)
         with tempfile.TemporaryDirectory() as d:

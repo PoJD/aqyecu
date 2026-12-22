@@ -111,7 +111,7 @@ the drive); the table keeps whole stops. Warm, standing, closed loop only.
                                                   (beside each the same two
                                                   contrasts in the strokes'
                                                   work, cylscan.deviation)
-    python probecyl.py FILE --bytes 1=130 3=128 4=130 2=128
+    python probecyl.py FILE --bytes 1=130 2=128 3=128 4=130
     python probecyl.py FILE --dips                the probe after weak strokes
                                                   (at 10 ms on the ring)
     python probecyl.py FILE --cold                the cold standing stops
@@ -861,7 +861,8 @@ def report(path, minutes=None, four=None, out=sys.stdout, cold=False):
     for row in rows:
         x = contrasts(row["r"])
         four = tuple(row[k] for k in ("f1", "f3", "f4", "f2"))
-        named = "bytes 1=%s 3=%s 4=%s 2=%s" % four
+        named = "bytes 1=%s 2=%s 3=%s 4=%s" % tuple(
+            row[f"f{c}"] for c in cylscan.SHOWN)
         if row["whole"]:
             stop = four
             bytes_ = (named if row["x"] is not None else
@@ -1033,7 +1034,7 @@ def _bytes_arg(items):
         c, _, v = item.partition("=")
         four[int(c)] = int(v)
     if sorted(four) != [1, 2, 3, 4]:
-        raise SystemExit("--bytes wants 1=V 3=V 4=V 2=V")
+        raise SystemExit("--bytes wants 1=V 2=V 3=V 4=V")
     return tuple(four[c] for c in cylscan.FIRING_ORDER)
 
 
@@ -1044,7 +1045,7 @@ def main(argv=None):
     ap.add_argument("--windows", type=float, metavar="MIN",
                     help="each stop in pieces of MIN minutes too")
     ap.add_argument("--bytes", nargs=4, metavar="C=V",
-                    help="the idle's four bytes, 1=V 3=V 4=V 2=V (else the fuel "
+                    help="the idle's four bytes, 1=V 2=V 3=V 4=V (else the fuel "
                          "factor's table by the capture's number and each stretch's "
                          "own time, else 0x6B2)")
     ap.add_argument("--dips", action="store_true",

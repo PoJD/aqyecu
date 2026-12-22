@@ -1309,7 +1309,7 @@ def report_selection(path, out=sys.stdout, frames=None):
     s = selection(path, frames)
     if s is None:
         return
-    four = " ".join(f"{c}={v}" for c, v in zip((1, 3, 4, 2), s["bytes"]))
+    four = " ".join(f"{c}={v}" for c, v in sorted(zip((1, 3, 4, 2), s["bytes"])))
     six = s["version"] == 6
     if not s["settled"]:
         whose = f"NOT KNOWN for the run: {s['why']} -- not read as a set"
@@ -1367,7 +1367,7 @@ def report_selection(path, out=sys.stdout, frames=None):
         last = s["used"]
         for t2, source, moved in s["steps"]:
             print(f"             {t2:9.2f} s  "
-                  + " ".join(f"{c}={v}" for c, v in zip((1, 3, 4, 2), moved))
+                  + " ".join(f"{c}={v}" for c, v in sorted(zip((1, 3, 4, 2), moved)))
                   + ("  the trim's step" if source == "IMAGE" and last is not None
                      and sorted(a - b for a, b in zip(moved, last)) == [-1, 0, 0, 1]
                      else f"  {'a SET' if source == 'TEMP' else 'the ECU own again'}"),
@@ -2012,7 +2012,7 @@ def report_bus(path, out=sys.stdout):
         line = f"  {n['t0']:7.0f} s {n['t1'] - n['t0']:5.0f} s  "
         if n["rough"]:
             line += "ECU roughness " + "  ".join(
-                f"{c} {n['rough'][c]:+.2f}" for c in FIRING)
+                f"{c} {n['rough'][c]:+.2f}" for c in cylscan.SHOWN)
             line += f"  roughest {n['roughest']}"
         else:
             line += "ECU roughness: a cylinder unread"
@@ -2020,7 +2020,7 @@ def report_bus(path, out=sys.stdout):
             print(line + "  | the mark names nothing here", file=out)
             continue
         if n["dev"]:
-            line += (f"  | mark " + "  ".join(f"{c} {n['dev'][c]:+.1f}" for c in FIRING)
+            line += (f"  | mark " + "  ".join(f"{c} {n['dev'][c]:+.1f}" for c in cylscan.SHOWN)
                      + f"  weakest {n['weakest']}")
             if n["roughest"] is not None:
                 line += "  same" if n["weakest"] == n["roughest"] else "  differ"
@@ -2044,10 +2044,10 @@ def report_bus(path, out=sys.stdout):
         line = (f"  {p.t0:7.1f}-{p.t1:7.1f} s  to {p.top:4.0f} rpm  bus {p.retard:2d} "
                 f"bits {p.knocks} knocks  | frame ")
         if shown:
-            line += "  ".join(f"{c} {shown[c]:4.1f}" for c in FIRING if c in shown)
+            line += "  ".join(f"{c} {shown[c]:4.1f}" for c in cylscan.SHOWN if c in shown)
             worst = max(shown, key=shown.get)
             line += (f"  largest on {worst}" if shown[worst] else "  none")
-            line += "  knocks " + " ".join(f"{c}:{knocks[c]}" for c in FIRING)
+            line += "  knocks " + " ".join(f"{c}:{knocks[c]}" for c in cylscan.SHOWN)
         else:
             line += "no frame of page 2"
         print(line, file=out)

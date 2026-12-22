@@ -1277,7 +1277,7 @@ class TheTable(OnTheImage):
                     "stops", path, "--recipe", "original",
                     "--label", "advance8", "--write")
                 self.assertEqual(code, 0)
-                self.assertIn("the idle's bytes it ran on: 1=130 3=128 4=130 2=128", out)
+                self.assertIn("the idle's bytes it ran on: 1=130 2=128 3=128 4=130", out)
         rows = cylfuel.load_stops()
         self.assertEqual([(r["cap"], r["image"], r["f1"]) for r in rows],
                          [("97", "advance8", 130)])
@@ -1466,9 +1466,9 @@ class TheTrimReplayed(OnTheImage):
             code, out, _ = self.run_cli("trim", path)
             self.assertEqual(code, 0)
             self.assertRegex(out, r"100: the stop at 100 s, 4.1 min, on "
-                                  r"130 / 128 / 130 / 128 \(as given\) -- from "
-                                  r"130 / 128 / 130 / 128 \d+ steps, ends at "
-                                  r"\d+ / 13[0-2] / \d+ / 12[4-7]")
+                                  r"130 / 128 / 128 / 130 \(as given\) -- from "
+                                  r"130 / 128 / 128 / 130 \d+ steps, ends at "
+                                  r"\d+ / 12[4-7] / 13[0-2] / \d+")
             self.assertNotIn("| held", out)
             self.assertIn("2 pieces of 5 minutes: the four's spread", out)
             spread = re.search(r"lowest\) ([\d.]+) points as driven, ([\d.]+) "
@@ -1478,15 +1478,15 @@ class TheTrimReplayed(OnTheImage):
             self.assertLess(float(spread.group(4)), float(spread.group(3)))
             self.assertIn("a replay on the fit's line", out)
             code, out, _ = self.run_cli("trim", "--reach", "1", path)
-            self.assertIn("1 steps, ends at 130 / 129 / 130 / 127", out)
+            self.assertIn("1 steps, ends at 130 / 127 / 129 / 130", out)
             # every stop as if on another four: held there, trimmed about them
             code, out, _ = self.run_cli("trim", path, "--centre", "1=128",
                                         "3=134", "4=130", "2=128")
             self.assertEqual(code, 0)
-            self.assertIn("-- from 128 / 134 / 130 / 128 ", out)
+            self.assertIn("-- from 128 / 128 / 134 / 130 ", out)
             self.assertIn("| held ", out)
-            self.assertRegex(out, r"points as driven, [\d.]+ held on 128 / 134 "
-                                  r"/ 130 / 128, [\d.]+ trimmed")
+            self.assertRegex(out, r"points as driven, [\d.]+ held on 128 / 128 "
+                                  r"/ 134 / 130, [\d.]+ trimmed")
             self.assertIn("within 4 steps of the centre's bytes", out)
             code, out, _ = self.run_cli("trim", "--signal", path)
             self.assertEqual(code, 1)       # one stop's two pieces alike: no line
@@ -1576,10 +1576,10 @@ class TheCommand(OnTheImage):
         code, out, _ = self.run_cli("show", self.path)
         self.assertEqual(code, 0)
         self.assertIn("mask 05 and one map", out)
-        self.assertRegex(out, r"byte \(128 = 1.0\)\s+130\s+128\s+130\s+128")
+        self.assertRegex(out, r"byte \(128 = 1.0\)\s+130\s+128\s+128\s+130")
         code, out, _ = self.run_cli("show", self.path, "--recipe", BASE, "--maps")
         self.assertIn("mask 06 and one map", out)
-        self.assertRegex(out, r"after the lambda loop\s+-2.3 %\s+\+2.3 %")
+        self.assertRegex(out, r"after the lambda loop\s+-2.3 %\s+-2.3 %\s+\+2.3 %")
         self.assertIn("1/4 +0.0 %, 2/3 +0.0 %", out)
         self.assertIn("cylinder 2:", out)
         code, _, err = self.run_cli("show", self.path, "--recipe", "nothing")
@@ -1591,7 +1591,7 @@ class TheCommand(OnTheImage):
         code, out, _ = self.run_cli(*argv)
         self.assertEqual(code, 0)
         self.assertIn("32 cells apart", out)
-        self.assertRegex(out, r"byte\s+128>130\s+134>136\s+134>134\s+128>128")
+        self.assertRegex(out, r"byte\s+128>130\s+128>128\s+134>136\s+134>134")
         self.assertIn("(verify: OK)", out)
         self.assertIn("not stored", out)
         self.assertFalse(os.path.exists(self.store))
@@ -1603,11 +1603,11 @@ class TheCommand(OnTheImage):
         self.assertIn(self.NAME, m59img.RECIPES)
         code, out, _ = self.run_cli("show", self.path, "--recipe", self.NAME)
         self.assertIn("a map for each cylinder", out)
-        self.assertRegex(out, r"byte \(128 = 1.0\)\s+130\s+136\s+134\s+128")
+        self.assertRegex(out, r"byte \(128 = 1.0\)\s+130\s+128\s+136\s+134")
         code, out, _ = self.run_cli("predict", "--from", BASE,
                                     "--recipe", self.NAME)
         self.assertEqual(code, 0)
-        self.assertRegex(out, r"byte\s+128>130\s+134>136")
+        self.assertRegex(out, r"byte\s+128>130\s+128>128\s+134>136")
 
     def test_recipe_refuses_what_changes_nothing_or_is_out_of_bounds(self):
         for extra, why in ((), "nothing given"), (("--idle", "3=150"), "--beyond"):
@@ -1638,7 +1638,7 @@ class TheCommand(OnTheImage):
                                     "--idle", "1=+2", "3=136")
         self.assertEqual(code, 0)
         self.assertIn("read from the 3 stops", out)
-        self.assertRegex(out, r"fuel after the loop, %\s+-2.3>-1.5\s+\+2.3>\+3.0")
+        self.assertRegex(out, r"fuel after the loop, %\s+-2.3>-1.5\s+-2.3>-3.0\s+\+2.3>\+3.0")
         code, out, _ = self.run_cli("predict", "--idle", "1=+2")
         self.assertEqual(code, 0)           # from the newest stop's bytes
         self.assertIn("read from the 2 stops on image9's four bytes", out)
@@ -1648,7 +1648,7 @@ class TheCommand(OnTheImage):
         code, out, _ = self.run_cli("suggest", "--from", BASE, "--steps", "1",
                                     "--level", "9")
         self.assertEqual(code, 0)
-        self.assertIn("128/134/134/128", out)
+        self.assertIn("128/128/134/134", out)
         self.assertIn("< " + BASE, out)
 
 

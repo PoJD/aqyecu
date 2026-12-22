@@ -2076,7 +2076,7 @@ def main(argv=None):
         pct, total, caps, d0, d1 = got
         print(f"014 standing rises, {d0} to {d1} ({args.days} days; captures "
               f"{', '.join(caps)}): {total:g} counts; "
-              + ", ".join(f"{c} {pct[c]:.0f} %" for c in (3, 4, 1, 2)))
+              + ", ".join(f"{c} {pct[c]:.0f} %" for c in (1, 2, 3, 4)))
         return 0
     with open(args.out, "w", encoding="utf-8", newline="\n") as fh:
         fh.write(render(load(), args.lang))

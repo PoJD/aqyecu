@@ -94,9 +94,9 @@ def report(path, out=sys.stdout):
                 verdict += (f", THE CUT OF {run.known_cut} READS AS "
                             f"{out_cyl}")
                 wrong += 1
-        by_cyl = [means[(slot2_of(slot) + k) % 4] for k in (1, 2, 3, 0)]
+        by_cyl = [means[(slot2_of(slot) + k) % 4] for k in (1, 0, 2, 3)]
         print(f"{name} {run.T[1]:7.0f}-{run.T[-1]:7.0f} s {len(sp):6d} spans  "
-              "span ms cyl 1 3 4 2: "
+              "span ms cyl 1 2 3 4: "
               + " ".join(f"{m:6.2f}" for m in by_cyl)
               + f"  margin {margin:+.2f}  {verdict}", file=out)
     return n, named, wrong

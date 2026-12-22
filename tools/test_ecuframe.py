@@ -1962,7 +1962,7 @@ class WhichImage(unittest.TestCase):
         out = io.StringIO()
         ecuframe.report_selection(p, out=out)
         self.assertIn("4 statuses before the start", out.getvalue())
-        self.assertIn("the idle's four bytes from the start 1=132 3=138 4=134 2=126: "
+        self.assertIn("the idle's four bytes from the start 1=132 2=126 3=138 4=134: "
                       "request 3's, accepted", out.getvalue())
         out = io.StringIO()
         ecuframe.report_selection(p2, out=out)
@@ -2037,7 +2037,7 @@ class WhichImage(unittest.TestCase):
         self.assertEqual((chosen["source"], chosen["release"]), ("SAVED", 0x2A))
         out = io.StringIO()
         ecuframe.report_selection(p, out=out)
-        self.assertIn("the idle's four bytes from the start 1=128 3=136 4=134 2=130: "
+        self.assertIn("the idle's four bytes from the start 1=128 2=130 3=136 4=134: "
                       "SAVED in the ECU; release 42, no request since the reset",
                       out.getvalue())
         # a reset while running drops a SET: the run is not one selection
@@ -2159,9 +2159,9 @@ class WhichImage(unittest.TestCase):
         out = io.StringIO()
         ecuframe.report_selection(p, out=out)
         text = out.getvalue()
-        self.assertIn("1=128 3=138 4=134 2=128: the ECU's own, the trim running", text)
-        self.assertIn("0.64 s  1=128 3=139 4=134 2=127  the trim's step", text)
-        self.assertIn("1.12 s  1=128 3=138 4=134 2=128  a SET", text)
+        self.assertIn("1=128 2=128 3=138 4=134: the ECU's own, the trim running", text)
+        self.assertIn("0.64 s  1=128 2=127 3=139 4=134  the trim's step", text)
+        self.assertIn("1.12 s  1=128 2=128 3=138 4=134  a SET", text)
         # the same statuses under a release that does not trim: not one run
         q = ecuframe.selection(path("104_plain_z1.txt", [
             (680, s6(B, locked=False, rel=3)), (840, s6(B, locked=False, rel=3)),

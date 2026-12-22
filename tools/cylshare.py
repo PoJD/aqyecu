@@ -233,7 +233,7 @@ def render(rows, lang="en"):
          '<rect width="780" height="651" fill="#fcfcfb"/>',
          f'<text x="20" y="28" font-size="18" font-weight="bold" fill="#111">'
          f'{_esc(t["title"])}</text>']
-    for k, c in enumerate(CYLS):
+    for k, c in enumerate(sorted(CYLS)):
         x = 20 + 90 * k
         o.append(f'<rect x="{x}" y="40" width="14" height="4" fill="{COLOUR[c]}"/>'
                  f'<text x="{x + 18}" y="46" font-size="12" fill="#222">'

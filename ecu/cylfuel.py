@@ -73,8 +73,8 @@ that had to be worked out is kept here once:
         has no recipe, for the table)
 
     python cylfuel.py trim CAPTURE... [--signal] [--evaluations N]
-            [--dead D] [--reach R] [--centre 1=V 3=V 4=V 2=V [--carry]]
-            [--bytes 1=V 3=V 4=V 2=V]
+            [--dead D] [--reach R] [--centre 1=V 2=V 3=V 4=V [--carry]]
+            [--bytes 1=V 2=V 3=V 4=V]
         a slow trim of the idle's four by the ECU's own roughness (0x6B0),
         replayed over the captures' warm stops on the fit's line: every N
         evaluations of each cylinder one step from the smoothest to the
@@ -119,6 +119,9 @@ import m96dis  # noqa: E402
 from m96asm import Asm, Cpu  # noqa: E402
 
 CYL = m59img.CYL_ORDER
+#: The order the cylinders are printed in (the maintainer, 22/12/2026);
+#: the ECU's memory, the wire, the CSV and the arithmetic keep CYL's.
+SHOWN = (1, 2, 3, 4)
 RPM = m59img.CYL_FUEL_RPM
 LOAD = m59img.CYL_FUEL_LOAD
 #: 128 is a factor of 1.0; a step is 1/128.
@@ -948,7 +951,7 @@ def trim_bytes(path, chosen, table, given=None):
         return dict(zip(CYL, mine.pop())), "the fit's table"
     raise ValueError(f"{path}: the idle's four bytes are not known -- no "
                      "settled selection on its 0x6B2 and no stop of it in "
-                     f"{os.path.basename(MODEL_CSV)}: --bytes 1=V 3=V 4=V 2=V")
+                     f"{os.path.basename(MODEL_CSV)}: --bytes 1=V 2=V 3=V 4=V")
 
 
 def trim_stops(path, given=None, table=None):
@@ -1011,7 +1014,7 @@ def report_trim(paths, given=None, n=TRIM_EVALUATIONS, dead=TRIM_DEAD,
     do), the stops in the order given."""
     table = load_stops()
     model = fit(table)
-    four = lambda v, fmt: " ".join(format(v[c], fmt) for c in CYL)  # noqa: E731
+    four = lambda v, fmt: " ".join(format(v[c], fmt) for c in SHOWN)  # noqa: E731
     spread = lambda v: max(v.values()) - min(v.values())           # noqa: E731
     points, sums, learnt = [], [0.0] * 6, None
     count = 0
@@ -1025,7 +1028,7 @@ def report_trim(paths, given=None, n=TRIM_EVALUATIONS, dead=TRIM_DEAD,
             base = s["base"]
             head = (f"{name}: the stop at {s['t0']:.0f} s, "
                     f"{(s['t1'] - s['t0']) / 60.0:.1f} min, on "
-                    + " / ".join(str(base[c]) for c in CYL)
+                    + " / ".join(str(base[c]) for c in SHOWN)
                     + f" ({s['whose']})")
             for a, b, level, weak, strokes, rough in s["pieces"]:
                 mean = sum(rough.values()) / 4.0
@@ -1043,9 +1046,9 @@ def report_trim(paths, given=None, n=TRIM_EVALUATIONS, dead=TRIM_DEAD,
                                 reach, start=first, centre=mid)
             learnt = {c: base[c] + track[-1][1][c] for c in CYL}
             held = {c: mid[c] - base[c] for c in CYL}
-            print(head + f" -- from {' / '.join(str(first[c]) for c in CYL)}"
+            print(head + f" -- from {' / '.join(str(first[c]) for c in SHOWN)}"
                   f" {len(track) - 1} steps, ends at "
-                  + " / ".join(str(learnt[c]) for c in CYL), file=out)
+                  + " / ".join(str(learnt[c]) for c in SHOWN), file=out)
             for a, b, level, weak, strokes, rough in s["pieces"]:
                 at = trim_mean(track, s["t0"] + 60.0 * a, s["t0"] + 60.0 * b)
                 fixed, w_fixed = trim_moved(level, weak, held, model)
@@ -1061,7 +1064,7 @@ def report_trim(paths, given=None, n=TRIM_EVALUATIONS, dead=TRIM_DEAD,
                              f"{spread(fixed):4.1f}  weak {w1:4.1f}")
                 print(line + f"  | trimmed {four(new, '+5.1f')}  spread "
                       f"{spread(new):4.1f}  weak {w2:4.1f}  | bytes "
-                      + " ".join(f"{base[c] + at[c]:5.1f}" for c in CYL),
+                      + " ".join(f"{base[c] + at[c]:5.1f}" for c in SHOWN),
                       file=out)
                 for i, v in enumerate((spread(level), spread(fixed), spread(new),
                                        w0, w1, w2)):
@@ -1072,7 +1075,7 @@ def report_trim(paths, given=None, n=TRIM_EVALUATIONS, dead=TRIM_DEAD,
         print(f"the ECU's roughness as a level, {len(points) // 4} pieces of "
               f"{TRIM_PIECE_MIN} minutes: level by the mark = {k:+.2f} x (the "
               "cylinder's mean roughness less the four's) "
-              + ", ".join(f"{c} {own[c]:+.2f}" for c in CYL)
+              + ", ".join(f"{c} {own[c]:+.2f}" for c in SHOWN)
               + f"; a piece +-{sd:.2f} points off its line", file=out)
         return 0
     if count:
@@ -1081,7 +1084,7 @@ def report_trim(paths, given=None, n=TRIM_EVALUATIONS, dead=TRIM_DEAD,
               f"(the highest level less the lowest) {sums[0] / m:.1f} points "
               "as driven, "
               + (f"{sums[1] / m:.1f} held on "
-                 f"{' / '.join(str(centre[c]) for c in CYL)}, " if centre else "")
+                 f"{' / '.join(str(centre[c]) for c in SHOWN)}, " if centre else "")
               + f"{sums[2] / m:.1f} trimmed; weak strokes a thousand "
               f"{sums[3] / m:.1f}, "
               + (f"{sums[4] / m:.1f}, " if centre else "")
@@ -1094,7 +1097,7 @@ def report_trim(paths, given=None, n=TRIM_EVALUATIONS, dead=TRIM_DEAD,
           "at most; "
           + ("each stop begins on what the one before ended on; " if carry else
              "each stop begins on the centre's; " if centre else "")
-          + "levels and bytes in the firing order, 1 3 4 2", file=out)
+          + "levels and bytes by cylinder, 1 2 3 4", file=out)
     print("  a replay on the fit's line (`model`), not the engine: a step "
           "is taken to move its cylinder as the stops so far say, at once; "
           f"the roughness read as {ROUGH_POINTS:g} points of level a unit "
@@ -1308,7 +1311,7 @@ def _pct(v, digits=1):
 
 
 def _row(label, values, fmt):
-    return f"    {label:<24s}" + "".join(f"{fmt(values[c]):>13s}" for c in CYL)
+    return f"    {label:<24s}" + "".join(f"{fmt(values[c]):>13s}" for c in SHOWN)
 
 
 def report_idle(idle, out=sys.stdout, title="at the warm idle"):
@@ -1326,7 +1329,7 @@ def report_idle(idle, out=sys.stdout, title="at the warm idle"):
 
 
 def report_maps(maps, against=None, out=sys.stdout):
-    for c in CYL:
+    for c in SHOWN:
         print(f"  cylinder {c}:", file=out)
         print("      rpm " + "".join(f"{x:>6d}" for x in LOAD), file=out)
         for i, rpm in enumerate(RPM):
@@ -1547,7 +1550,7 @@ def check_select(orig, recipe, out=sys.stdout, every=1, against=None,
           f"{' and saved in the ECU' if six else ''}"
           f"{', or trimmed by it' if eight else ''}, at the desk "
           f"({len(grid)} engine speeds and loads in each state; the maps' "
-          f"own {' '.join(map(str, own))} in the firing order 1-3-4-2):", file=out)
+          f"own {' '.join(str(v) for _, v in sorted(zip(CYL, own)))} on cylinders 1 2 3 4):", file=out)
     if six:
         states = _save_states(own, eight)
     else:
@@ -1834,7 +1837,7 @@ def run(a, out=None):
             trimmed = m59img.RECIPES.get(a.recipe, {}).get("trim") is not None
             if new and not trimmed:
                 print("  the idle's bytes it ran on: "
-                      + " ".join(f"{c}={new[0][f'f{c}']}" for c in CYL)
+                      + " ".join(f"{c}={new[0][f'f{c}']}" for c in SHOWN)
                       + (" (as its 0x6B2 says)" if m59img.RECIPES.get(
                           a.recipe, {}).get("fuelsel") else ""), file=out)
             if trimmed:
@@ -1846,12 +1849,12 @@ def run(a, out=None):
                          if left else ""), file=out)
             for r in new:
                 print(f"  {r['t0']:6d} s {r['min']:5.1f} min  "
-                      + (" ".join(f"{c}={r[f'f{c}']}" for c in CYL) + "  "
+                      + (" ".join(f"{c}={r[f'f{c}']}" for c in SHOWN) + "  "
                          if trimmed else "") + "level "
-                      + " ".join(f"{c} {r[f'd{c}']:+5.1f}" for c in CYL)
+                      + " ".join(f"{c} {r[f'd{c}']:+5.1f}" for c in SHOWN)
                       + "  weak a 1000 "
                       + " ".join(f"{c} {1000.0 * r[f'w{c}'] / r['n']:4.1f}"
-                                 for c in CYL), file=out)
+                                 for c in SHOWN), file=out)
         if a.write:
             save_stops(rows)
             print(f"  written to {os.path.basename(MODEL_CSV)}", file=out)
@@ -1864,17 +1867,17 @@ def run(a, out=None):
         given = None
         if a.given:
             if not all(re.fullmatch(r"[1-4]=\d+", g) for g in a.given):
-                raise ValueError("--bytes takes bytes: 1=V 3=V 4=V 2=V")
+                raise ValueError("--bytes takes bytes: 1=V 2=V 3=V 4=V")
             given = parse_idle(a.given, {})
             if sorted(given) != sorted(CYL):
-                raise ValueError("--bytes names each cylinder once: 1=V 3=V 4=V 2=V")
+                raise ValueError("--bytes names each cylinder once: 1=V 2=V 3=V 4=V")
         centre = None
         if a.centre:
             if not all(re.fullmatch(r"[1-4]=\d+", g) for g in a.centre):
-                raise ValueError("--centre takes bytes: 1=V 3=V 4=V 2=V")
+                raise ValueError("--centre takes bytes: 1=V 2=V 3=V 4=V")
             centre = parse_idle(a.centre, {})
             if sorted(centre) != sorted(CYL):
-                raise ValueError("--centre names each cylinder once: 1=V 3=V 4=V 2=V")
+                raise ValueError("--centre names each cylinder once: 1=V 2=V 3=V 4=V")
             if not all(LOWEST <= v <= HIGHEST for v in centre.values()):
                 raise ValueError(f"--centre: each byte {LOWEST} to {HIGHEST}")
         if a.carry and not centre:
@@ -1901,24 +1904,24 @@ def run(a, out=None):
         got = candidates(model, stops, base, a.steps, a.level)
         mine = next(t for t in got if t[2] == base)
         print(f"within {a.steps} steps of {base_name} "
-              f"({' '.join(f'{c}={base[c]}' for c in CYL)}), every level "
+              f"({' '.join(f'{c}={base[c]}' for c in SHOWN)}), every level "
               f"expected within {a.level:.1f} %, each cylinder inside the "
               "fuel its stops hold; the fewest weak strokes first:", file=out)
-        print("    bytes 1/3/4/2        after the loop, %          level, %"
+        print("    bytes 1/2/3/4        after the loop, %          level, %"
               "                 weak a 1000    over the four", file=out)
         for rate, worst, new, p in got[:a.top] + (
                 [] if mine in got[:a.top] else [mine]):
             fn = after_loop(new)
-            print("    " + "/".join(str(new[c]) for c in CYL) + "   "
-                  + " ".join(f"{fn[c]:+5.1f}" for c in CYL) + "    "
-                  + " ".join(f"{p['level'][c]:+5.1f}" for c in CYL) + "    "
-                  + " ".join(f"{p['rate'][c]:4.1f}" for c in CYL)
+            print("    " + "/".join(str(new[c]) for c in SHOWN) + "   "
+                  + " ".join(f"{fn[c]:+5.1f}" for c in SHOWN) + "    "
+                  + " ".join(f"{p['level'][c]:+5.1f}" for c in SHOWN) + "    "
+                  + " ".join(f"{p['rate'][c]:4.1f}" for c in SHOWN)
                   + f"    {rate:5.2f} ({100.0 * (rate / mine[0] - 1.0):+.0f} %)"
                   + ("   < " + base_name if new == base else ""), file=out)
         print(f"  a stop's spread, by cylinder: level "
-              + " ".join(f"±{model['level_sd'][c]:.1f}" for c in CYL)
+              + " ".join(f"±{model['level_sd'][c]:.1f}" for c in SHOWN)
               + "; weak strokes "
-              + " ".join(f"×÷{math.exp(model['rate_sd'][c]):.2f}" for c in CYL),
+              + " ".join(f"×÷{math.exp(model['rate_sd'][c]):.2f}" for c in SHOWN),
               file=out)
         return 0
     orig = m59img.load(a.orig)

@@ -3744,12 +3744,12 @@ them as `…-tel4` does at every engine speed and load.
   are object 10's (`E8AA`–`E8AE`, never valid). Registers `F0`, `F1`,
   `F6`, `F7`, as the wait and the factor's loop let them.
 - **The host**: `tools/ecufuel.py` — listens and prints the four by
-  cylinder and whose they are; `--set 1=V 3=V 4=V 2=V --confirm` or
+  cylinder and whose they are; `--set 1=V 2=V 3=V 4=V --confirm` or
   `--restore --confirm` sends one request, numbered one more than the
   one accepted last, only with no engine speed on 0x280 and 0x6B2 on
   the bus, and says accepted (the last two statuses alike and carrying
   the four), refused, not taken in or no answer; listening alone,
-  `--expect own|set 1=V 3=V 4=V 2=V` exits 1 unless the last two
+  `--expect own|set 1=V 2=V 3=V 4=V` exits 1 unless the last two
   statuses carry those four, active or not as said (the audit's
   A013.4: a listen's nought alone says nothing of the four). **It
   writes to the bus, so it is run on the owner's word, each time**
@@ -4643,7 +4643,7 @@ learning switched off over CAN**:
 
 | what is kept | in force at the start | the trim |
 | --- | --- | --- |
-| nothing (after a write, the battery off) | the ECU's own: the image's four — **set B baked in** (128 / 138 / 134 / 128), so an emptied RAM starts level | runs, from them |
+| nothing (after a write, the battery off) | the ECU's own: the image's four — **set B baked in** (128 / 128 / 138 / 134 on 1 / 2 / 3 / 4), so an emptied RAM starts level | runs, from them |
 | the trim's own record | the ECU's own: its four, within the reach of the image's | runs, from them; **each step is committed as a SAVE is** (two records, generations, CRC, read back: *The idle's four bytes saved*) — the retained RAM is RAM, nothing wears |
 | SET X (a request; **with the engine running too, standing at the idle**) | TEMP X for this key cycle | **off** — a fixed set for one run: the instrument (C14's sets, a stop held on B beside a trimmed one) |
 | SAVE X (a request) | SAVED X at every start | **off** — today's meaning unchanged: **the switch that takes the learning out over CAN**, for good |

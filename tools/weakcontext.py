@@ -1108,12 +1108,12 @@ def print_strokes(acc, out=sys.stdout):
 def print_coupling(corr, rates, per, out=sys.stdout):
     print("corr(E[i], E[i-k]): each stroke's residual against the one k "
           "strokes before, by the cylinder of stroke i", file=out)
-    print("      k" + "".join(f"{'cyl ' + str(c):>9}" for c in (1, 3, 4, 2)),
+    print("      k" + "".join(f"{'cyl ' + str(c):>9}" for c in (1, 2, 3, 4)),
           file=out)
     for k in range(1, COUPLE_K + 1):
         print(f"  {k:5d}" + "".join(
             f"{corr[c][k - 1]:+9.3f}" if corr[c][k - 1] is not None else " " * 9
-            for c in (1, 3, 4, 2)), file=out)
+            for c in (1, 2, 3, 4)), file=out)
     print("\nweak strokes by the quintile of the same cylinder's residual one "
           "cycle before (k = 4)", file=out)
     for g, rows in rates.items():

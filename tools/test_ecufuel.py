@@ -101,7 +101,7 @@ class Session(unittest.TestCase):
         port = Port()
         code, text = run(port, confirm=False)
         self.assertEqual((code, port.sent), (0, []))
-        self.assertIn("before: 1=130 3=136 4=134 2=128 (the image's own), version 5", text)
+        self.assertIn("before: 1=130 2=128 3=136 4=134 (the image's own), version 5", text)
 
     def test_listening_with_an_expectation_says_whether_it_holds(self):
         """The audit's A013.4: listening's nought alone says nothing of
@@ -139,7 +139,7 @@ class Session(unittest.TestCase):
         self.assertEqual(port.sent, [ecufuel.frame(m59tel.FUEL_SET, (132, 138, 134, 126), 1)
                                      + b"\r"])
         self.assertEqual(port.four, (132, 138, 134, 126))
-        self.assertIn("after:  1=132 3=138 4=134 2=126 (a request's, request 1 "
+        self.assertIn("after:  1=132 2=126 3=138 4=134 (a request's, request 1 "
                       "accepted last)", text)
         self.assertIn("ACCEPTED: the ECU will use these four from the start", text)
 
@@ -165,7 +165,7 @@ class Session(unittest.TestCase):
         port.narrow = True                   # an ECU that would take none of these
         code, text = run(port, m59tel.FUEL_SET, SET)
         self.assertEqual((code, port.taken, port.accepted), (1, 1, 0))
-        self.assertIn("after:  1=130 3=136 4=134 2=128 (the image's own, request 1 "
+        self.assertIn("after:  1=130 2=128 3=136 4=134 (the image's own, request 1 "
                       "refused)", text)
         self.assertIn("REFUSED: the ECU took the request and refused it", text)
 

@@ -114,6 +114,9 @@ STROKE_RPM = 34.0
 WEAK_RPM = 12.0
 #: The firing order; the slot after cylinder 4's is cylinder 2's.
 FIRING_ORDER = (1, 3, 4, 2)
+#: The order a cylinder's figures are printed in, by every tool (the
+#: maintainer, 22/12/2026); the data, the wire and the CSVs keep the firing order.
+SHOWN = (1, 2, 3, 4)
 #: `track`: how much of each phase error is taken into the offset, and how
 #: far ahead the reported speed is read (it is a segment's mean, reported
 #: after the segment).
@@ -696,12 +699,12 @@ def wheel_named(data):
 # --- reports ----------------------------------------------------------------
 
 def _fmt_dev(d):
-    return "   ".join("%d %+5.1f" % (c, d[c]) for c in FIRING_ORDER)
+    return "   ".join("%d %+5.1f" % (c, d[c]) for c in SHOWN)
 
 
 def _fmt_weak(w, n):
     return "  ".join("%d %4.1f" % (c, 1000.0 * w[c] / n[c] if n[c] else 0.0)
-                     for c in FIRING_ORDER)
+                     for c in SHOWN)
 
 
 def report(path, data, runs, show_all=False, minutes=False, out=sys.stdout):
@@ -740,7 +743,7 @@ def report(path, data, runs, show_all=False, minutes=False, out=sys.stdout):
                 ac = _at(data["ac"], t + 30.0)
                 if dm is not None:
                     print(f"      +{(t - t0) / 60.0:4.1f} min  | {_fmt_dev(dm)}  | "
-                          + "  ".join("%d %2d" % (c, wm[c]) for c in FIRING_ORDER)
+                          + "  ".join("%d %2d" % (c, wm[c]) for c in SHOWN)
                           + ("  A/C" if ac else "")
                           + ("  cut in it" if any(run.cut[i0:i1]) else ""),
                           file=out)
@@ -752,7 +755,7 @@ def report(path, data, runs, show_all=False, minutes=False, out=sys.stdout):
     if total:
         print("  weak strokes: " + ", ".join(
             "%d: %d (%.0f %%)" % (c, tw[c], 100.0 * tw[c] / total)
-            for c in FIRING_ORDER), file=out)
+            for c in SHOWN), file=out)
     return tw, tn
 
 
@@ -808,7 +811,7 @@ def report_windows(path, data, runs, bounds=WINDOWS, out=sys.stdout):
             p14, p23 = pair_rate(w, n, (1, 4)), pair_rate(w, n, (2, 3))
             print(f"    {a:2d}-{b:<2d} min  | "
                   + (_fmt_dev(d) if d else "levels unavailable")
-                  + "  | " + "  ".join(f"{c} {w[c]}/{n[c]}" for c in FIRING_ORDER)
+                  + "  | " + "  ".join(f"{c} {w[c]}/{n[c]}" for c in SHOWN)
                   + "  | 1/4 " + ("-" if p14 is None else f"{p14:.2f}")
                   + "  2/3 " + ("-" if p23 is None else f"{p23:.2f}"), file=out)
         missing = [f"{a}-{b}" for a, b in bounds
@@ -827,7 +830,7 @@ def report_014(vcds_path, data, runs, out=sys.stdout, offset=None):
                         [x for x in got if x[2] <= -WEAK_RPM])):
         cnt = {c: sum(1 for x in sel if x[1] == c) for c in FIRING_ORDER}
         print(f"  {label}: " + ", ".join(
-            "%d: %d" % (c, cnt[c]) for c in FIRING_ORDER)
+            "%d: %d" % (c, cnt[c]) for c in SHOWN)
             + (f"  -- {100.0 * cnt[3] / len(sel):.0f} % on 3" if sel else ""),
             file=out)
     return got
@@ -867,7 +870,7 @@ def report_wheel(paths, out=sys.stdout):
               f"them (step / engine speed, %; what is left with the wheel "
               f"out, rpm at 800):", file=out)
         sign = {1: -1, 3: 1, 4: -1, 2: 1}
-        for c in FIRING_ORDER:
+        for c in SHOWN:
             v = named[c]
             m = sum(v) / len(v)
             se = statistics.pstdev(v) / len(v) ** 0.5

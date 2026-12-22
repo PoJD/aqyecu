@@ -162,7 +162,7 @@ class Gate(unittest.TestCase):
     def test_the_report_says_fields_and_the_codes_cylinders(self):
         out = io.StringIO()
         knockscan.report("x", "y", self.pooled, [], out=out)
-        self.assertIn("by 020's field 1 2 3 4 -- cylinders 1 3 4 2",
+        self.assertIn("by cylinder 1 2 3 4 -- 020's fields 1 4 2 3",
                       out.getvalue())
 
 
@@ -276,7 +276,7 @@ class GateCells(unittest.TestCase):
         knockscan.report_cells("gate", self.seconds, self.rises, out=out)
         text = out.getvalue()
         self.assertIn("5,900 and over", text)
-        self.assertIn("1/9/1/1", text)
+        self.assertIn("1/1/9/1", text)
         for kind in knockscan.KINDS:
             self.assertIn(kind, text)
 

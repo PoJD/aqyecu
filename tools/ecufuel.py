@@ -12,7 +12,7 @@ until the ECU's next reset** (the ignition off), and then the image's own
 come back.
 
     python tools/ecufuel.py                       # listens: what the ECU will use
-    python tools/ecufuel.py --set 1=132 3=138 4=134 2=126 --confirm --out sel_z1.txt
+    python tools/ecufuel.py --set 1=132 2=126 3=138 4=134 --confirm --out sel_z1.txt
     python tools/ecufuel.py --restore --confirm   # the image's own four back
 
 **It sends one frame, once, and only with --confirm** (and --set or
@@ -147,7 +147,7 @@ def parse_set(items):
             raise ValueError(f"cylinder {c} given twice")
         out[int(c)] = b
     if sorted(out) != sorted(CYL):
-        raise ValueError("all four cylinders: 1=V 3=V 4=V 2=V")
+        raise ValueError("all four cylinders: 1=V 2=V 3=V 4=V")
     return out
 
 
@@ -242,7 +242,7 @@ def words(status, n=None, rpm=None):
     """One line for a status."""
     if status is None:
         return "no 0x6B2"
-    four = " ".join(f"{c}={v}" for c, v in zip(CYL, status["bytes"]))
+    four = " ".join(f"{c}={v}" for c, v in sorted(zip(CYL, status["bytes"])))
     whose = ("a request's" if status["active"] and status["sum_ok"]
              else "the image's own" if not status["active"]
              else "a request's, but its sum is wrong: the image's maps are read")
@@ -445,7 +445,7 @@ def as_expected(status, n, expect):
                 else "not active: the image's own four")
     if status["bytes"] != want:
         return "the four are " + " ".join(f"{c}={v}" for c, v in
-                                          zip(CYL, status["bytes"]))
+                                          sorted(zip(CYL, status["bytes"])))
     return None
 
 

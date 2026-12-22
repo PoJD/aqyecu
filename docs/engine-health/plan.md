@@ -61,7 +61,7 @@ tools/ecufuel.py --release 6 --fix --confirm --persistent --out
 
 `cylb-adv8-swing6-throttle-gate-wot4-air-tel8`, **release 6** (written
 21/12 late evening, SHA-256 `5a8fdb09…30f8`, over release 3): release
-3's maps, frames and ring, set B — 1=128 3=138 4=134 2=128 — the image's
+3's maps, frames and ring, set B — 1=128 2=128 3=138 4=134 — the image's
 own four, and the trim. **The trim running from B** (RESTORE at the end
 of 22/12's evening, what it had learnt forgotten): every warm standing
 idle moves the four, at most four steps from B; 0x6B2 says which.
@@ -498,7 +498,7 @@ from 1, the one with fuel to spare: **A gives them to 2, B to 3**.
 
 **Set F — why, and why before B** (*the owner*, 20/12, from the audit's
 A014.5: "after the base and A, F"; `docs/proposals.md` C8 taken in):
-**`1=130 3=128 4=130 2=128`, the factory's split at the warm idle** —
+**`1=130 2=128 3=128 4=130`, the factory's split at the warm idle** —
 the same four the factory image gives at every input to 1,000 rpm and
 `A6` 36 (962 of 962 at the desk, by `cylfuel`'s lookup against the
 factory's mask and map; 5,678 of 65,536 over the whole map, so the
@@ -530,7 +530,7 @@ before the start puts the image's own back, so the drive is still on
 
 **How it is read**: `ecuframe.py` (its report, from `aftercapture.py`)
 says the four 0x6B2 carried before the start — **the drive's IMAGE,
-130 / 136 / 134 / 128; A's and B's SAVED, F's TEMP, each its own four**
+130 / 128 / 136 / 134 on cylinders 1 / 2 / 3 / 4; A's and B's SAVED, F's TEMP, each its own four**
 (a capture whose 0x6B2 does not say so is not read as the set; the
 lock bit, set for 2 s after a drive, does not matter).
 **Only a settled status labels a capture** (the audit's A013.1):
@@ -957,7 +957,8 @@ ranking is.
 - **`…-tel6` and its three sets, read** (`98`–`101`, 20–21/12; the
   text of each as it stood: this file at
   [`c9eb29d`](https://github.com/PoJD/aqyecu/blob/c9eb29d/docs/engine-health/plan.md)):
-  **`tel6`** (`98`, nothing sent, IMAGE 130 / 136 / 134 / 128 on 0x6B2;
+  **`tel6`** (`98`, nothing sent, IMAGE 130 / 128 / 136 / 134 on 0x6B2,
+  cylinders 1 / 2 / 3 / 4;
   `--before 97`): **all thirteen `=` as predicted** — the code in the
   factor's path moved nothing at the idle or at full throttle. **Set
   A** (`99`, SAVED; `--before 98`): **1 down as predicted** (2.1 → −4.6

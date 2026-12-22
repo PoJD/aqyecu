@@ -119,6 +119,11 @@ TIPIN_S = 1.5
 #: control*): the slots run in firing order from cylinder 1. Printed
 #: beside the fields, never used to count.
 FIELD_CYLINDER = (1, 3, 4, 2)
+#: 020's fields, 0 to 3, in the order of their cylinders 1, 2, 3, 4: how a
+#: report prints them (the maintainer, 22/12/2026). What is counted and
+#: returned stays by the field.
+SHOWN = tuple(FIELD_CYLINDER.index(c) for c in (1, 2, 3, 4))
+FIELDS_SHOWN = " ".join(str(f + 1) for f in SHOWN)
 #: 003's air to the spark map's load: A6 = AIR_A6 x g/s / rpm x 1000.
 #: 003's air is the ECU's own load times the engine speed (ecu/README.md,
 #: *The load field*); `loadaxis.py --air` fits 7.79 and 8.12 on `alt1` and
@@ -332,9 +337,8 @@ def _label(i, bands):
 
 def report(name, how, rows, events, bands=BANDS, show=False, out=sys.stdout):
     print(f"{name}: full throttle is {how}", file=out)
-    print("  by 020's field 1 2 3 4 -- cylinders "
-          + " ".join(str(c) for c in FIELD_CYLINDER)
-          + " by the code's reading, not checked on the car", file=out)
+    print(f"  by cylinder 1 2 3 4 -- 020's fields {FIELDS_SHOWN} "
+          "by the code's reading, not checked on the car", file=out)
     print(f"  {'rpm':15s} {'s':>4s} {'pulls':>5s} | {'rises 1 2 3 4':15s} "
           f"| {'of them tip-in':14s} | {'a 10 s':19s} | {'degCA added':19s} "
           f"| {'pulls with a rise':17s} | largest retard", file=out)
@@ -342,6 +346,8 @@ def report(name, how, rows, events, bands=BANDS, show=False, out=sys.stdout):
         if not row["n"]:
             continue
         s = row["s"]
+        row = {**row, **{k: [row[k][f] for f in SHOWN] for k in
+                         ("rises", "tipin", "added", "with_rise", "largest", "lift")}}
         rate = [10.0 * x / s if s else 0.0 for x in row["rises"]]
         air = (f" | intake air {min(row['air']):.0f}-{max(row['air']):.0f} C"
                if row["air"] else "")
@@ -358,7 +364,8 @@ def report(name, how, rows, events, bands=BANDS, show=False, out=sys.stdout):
     if show:
         for t, rpm, fld, d, after, adv, kind, _ in events:
             spark = "" if adv is None else f", 003.4 {adv:.1f} deg"
-            print(f"    {t:8.1f} s  {rpm:5.0f} rpm  field {fld}  +{d:.1f} "
+            print(f"    {t:8.1f} s  {rpm:5.0f} rpm  cylinder {FIELD_CYLINDER[fld - 1]} "
+                  f"(field {fld})  +{d:.1f} "
                   f"to {after:.1f} degCA  {kind}{spark}", file=out)
 
 
@@ -489,12 +496,11 @@ def report_cells(name, seconds, rises, events=(), out=sys.stdout, frame=False):
     what = ("of the ECU's frames, 020's fields from 0x6B0" if frame
             else "of 020 beside 003")
     print(f"{name}: {total / 60:.1f} min {what} -- seconds in each "
-          "cell, then the knocks by 020's field 1/2/3/4", file=out)
+          "cell, then the knocks by cylinder 1/2/3/4", file=out)
     a6 = ("A6 the ECU's own, 0x6B0's page 0" if frame else
           f"A6 = {AIR_A6:g} x 003's g/s / rpm x 1000")
-    print("  (fields 1 2 3 4 are cylinders "
-          + " ".join(str(c) for c in FIELD_CYLINDER)
-          + f" by the code's reading, not checked on the car; {a6}"
+    print(f"  (020's fields {FIELDS_SHOWN} are cylinders 1 2 3 4"
+          f" by the code's reading, not checked on the car; {a6}"
           f"; the control is deaf under A6 {GATE_A6:g})", file=out)
     w = 17
     print("  " + f"{'rpm / A6':17s}"
@@ -507,15 +513,16 @@ def report_cells(name, seconds, rises, events=(), out=sys.stdout, frame=False):
             n = rises["knock"].get((i, j))
             cell = f"{s:5.0f}" if s else "    -"
             if n:
-                cell += " " + "/".join(str(x) for x in n)
+                cell += " " + "/".join(str(n[f]) for f in SHOWN)
             line += f"{cell:{w}s}"
         print("  " + line.rstrip(), file=out)
     for k in KINDS:
-        tot = [sum(n[c] for n in rises[k].values()) for c in range(4)]
+        tot = [sum(n[f] for n in rises[k].values()) for f in SHOWN]
         print(f"  {k:9s} " + " ".join(f"{x:3d}" for x in tot), file=out)
     for t, rpm, a6, fld, d, after, nxt, kind in events:
         then = "the log ends or the load is gone" if nxt is None else f"then {nxt:.1f}"
-        print(f"    {t:8.1f} s  {rpm:5.0f} rpm  A6 {a6:3.0f}  field {fld}  "
+        print(f"    {t:8.1f} s  {rpm:5.0f} rpm  A6 {a6:3.0f}  "
+              f"cylinder {FIELD_CYLINDER[fld - 1]} (field {fld})  "
               f"+{d:.1f} to {after:.1f} degCA, {then}  {kind}", file=out)
 
 
