@@ -5274,6 +5274,18 @@ reasoned, the crystal not read off the board*):
   from the running engine too. A key cycle's gap is not a loss. On
   `98`–`103` the longest was 0.64–0.80 s, but for one of 1.92 s on `98`
   (release 2; the other frames heard through it, its cause *not known*).
+  **Three statuses and more in a row are missing** 19 times in `108`'s 41
+  minutes and 7 times in `109`'s 25, the other frames heard through each:
+  over 500 ms the converter shows CylConfig −1. *Measured* at a standing
+  idle (`108`, 300–700 s) the adapter catches the same share of each of
+  the ECU's frames — 92.7 % of 0x6B0, 92.4 % of 0x6B3, 93.8 % of the
+  statuses — so one missing alone is the adapter's; **five to seven in a
+  row with 0x6B0 caught as ever** (`108`, 717–722 s) is more than that
+  loss makes by chance, and whether the ECU sent them is *not known*. The
+  converter's count of frames lost reads 0 (the display, 22/12), which a
+  status never sent would not move. **To be told at the car** with the
+  converter's version after 6.0: a −1 is then a status missing, no longer
+  a step of the trim.
 - **CylConfig on the display** reads a number only for even bytes from
   128 to the converter's 5.0; from 6.0 the steps from B, 5555 is B
   (canfuel's `frames.md`).

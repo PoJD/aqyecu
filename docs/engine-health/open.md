@@ -2081,7 +2081,11 @@ B, two steps
   converter's rule at each step (a status that differs from the one
   before is "not known" for 160 ms), not the ECU's bytes, which move
   two at once in one status on `108`'s eleven steps; nothing of the
-  engine's (`../proposals.md` E13).
+  engine's. Corrected in the converter's code the same day, not in the
+  car (canfuel's `frames.md`, *CylConfig*); most of `108`'s −1s are the
+  other way to one, statuses missing for over 500 ms, and stay
+  (`../../ecu/README.md`, *A run's four are known only while 0x6B2 is
+  heard*).
 
   **The target, were it the wheel's and not nought** (22/12, *the
   owner's* question: 202 holds the crank wheel's own unevenness — S4,

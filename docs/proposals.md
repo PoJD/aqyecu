@@ -610,57 +610,12 @@ canfuel's 6.0, its `frames.md`, *0x6B8 … switched by the brake* and
 *CylConfig* — the ignition on, the engine stopped, the brake three times
 within seven seconds: a FIX while the ECU trims, a RESTORE while it is
 saved off; CylConfig a digit a cylinder, its step from B (5555 is B);
-Learn's units 1 while the trim runs.
-
-### E13. CylConfig and Learn held through a step of the trim
-
-*New 22/12 (the owner: CylConfig reads −1 now and then at an idle, while
-the ECU learns and moves the four — somewhere in the ECU, its bytes to be
-moved one after the other, or the converter alone? Not urgent; a
-proposal, no fix).* **It is the converter's rule, not the ECU's bytes**
-(*measured*, `108`, the trim's eleven steps on 0x6B2): the ECU moves
-both bytes of a step in one status — never one of the two alone on the
-bus, no status whose CRC does not hold — so there is nothing to move
-one after the other, and a step in two halves would be two changes,
-with the four's sum off 528 between them. The converter takes a status
-that differs from the one before as "not known" until a second agrees
-(canfuel's `decode.c`, `cyl_status()`; the contract's rule, written for
-`-tel6`, where another four meant a request): **160 ms at every step**
-(ten of the eleven; 320 ms at the one where the adapter missed the
-status between), and 0x607 leaves once a second — **about one step in
-six reaches the display as −1 for a second**, Learn's units 0 beside it
-(11 reads 10). The trim steps once in 38 s of a standing idle at most:
-a −1 every few minutes while the four move, none once they stand.
-
-**A second way to the same −1, not told from the first**: a status
-older than 500 ms is none. The adapter misses three statuses and more
-in a row 19 times in `108`'s 41 minutes and 7 times in `109`'s 25, the
-ECU's other frames heard through each (`ecu/README.md`: 0.64–0.80 s on
-`98`–`103`, the cause not known). *Measured*: at a standing idle the
-adapter catches the same share of each of the ECU's frames — 92.7 % of
-0x6B0 by its own counter, 92.4 % of 0x6B3, 93.8 % of the statuses
-(`108`, 300–700 s) — so a status missing alone is the adapter's; **five
-to seven in a row with 0x6B0 caught as ever** (`108`, 717–722 s) is
-more than that loss makes by chance, and whether the ECU sent them is
-*not known*. The converter's own count of frames lost reads 0 (the
-display, 22/12), which a status never sent would not move. **He can
-tell the two at the car**: after a −1 the number is another (a step)
-or the same one back (statuses missing).
-
-**The fix is the converter's** (canfuel; its tests, and the contract's
-sentence the auditor's to read again): the last number two statuses
-agreed on stays on 0x607, with Learn's units, while a status that holds
-by itself — its CRC, the format, a release, a digit for every byte —
-waits for its second; "not known" only for a status that does not hold
-and for none fresh in 500 ms. Nothing unconfirmed is shown: the number
-before stays 160 ms longer. Two bytes of RAM and a few instructions
-(E7's memory). **The ECU's way, were the converter to stay as it is**
-(*reasoned*, not read in the code): the status asked for on the step's
-own pass and on the next — as a request's answer is sent at once today
-— so the two that agree come 10 ms apart, not 160, and one step in a
-hundred shows. A few bytes in the trim's step, but an image of a new
-release and its audit: with an image written for another reason, never
-alone.
+Learn's units 1 while the trim runs. **Both stay through a step of the
+trim** (was E13 here): in canfuel's code since 22/12/2026 (`fbe895f`, its
+`frames.md`, *CylConfig*), **not in the car** — for the converter's next
+version, which is not cut (*the owner*, 22/12). The other way to a −1,
+statuses missing for over 500 ms, stays: `ecu/README.md`, *A run's four are
+known only while 0x6B2 is heard*.
 
 ---
 
