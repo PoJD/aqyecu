@@ -979,7 +979,7 @@ class ATrim(SaveImages):
                                     span=lambda a, b: (int(a), int(b)))
         fake = types.SimpleNamespace(
             WARM_OIL_C=85.0, read=lambda path: {"oil": 97.0},
-            idle_runs=lambda data: [run], _at=lambda pairs, t, default=None: pairs,
+            idle_runs=lambda data: [run], oil_at=lambda oil, t: oil,
             deviation=lambda r, i0=1, i1=None: {1: float(i0), 3: -2.0, 4: 2.0, 2: 1.0},
             weak=lambda r, i0=1, i1=None: ({1: 4, 3: 5, 4: 1, 2: 0},
                                            {c: (i1 or 9000) - i0 for c in CYL}))
@@ -1229,7 +1229,7 @@ class TheTable(OnTheImage):
             WARM_OIL_C=85.0,
             read=lambda path: {"oil": oil},
             idle_runs=lambda data: [run],
-            _at=lambda pairs, t, default=None: pairs,
+            oil_at=lambda oil, t: oil,
             deviation=lambda r: {1: -1.0, 3: -2.0, 4: 2.0, 2: 1.0},
             weak=lambda r: ({1: 40, 3: 50, 4: 10, 2: 8},
                             {1: 9000, 3: 9001, 4: 9002, 2: 9003}))

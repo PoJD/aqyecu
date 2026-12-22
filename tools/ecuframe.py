@@ -1181,7 +1181,13 @@ def selection(path, frames=None, trim=None):
     no whole status after its first start is not settled, however short.
     Another release, SAVED or FALLBACK
     appearing or leaving with the engine running, and a later start with
-    no status after it still unsettle -- **FALLBACK, locked, under the
+    no status after it still unsettle -- **a capture begun with the engine
+    already turning** (`joined`; `107`, `110`-`114`: the SET sent to a
+    running engine, the capture after it) has no status before the start
+    and is read there from its first running status, the first two alike:
+    the running status is what such an image is read on anyway, and
+    everything above holds from it on; on `...-tel5` to `...-tel7` it stays
+    unsettled -- **FALLBACK, locked, under the
     same release is the image's own word that it found its status's CRC
     broken** (release 5 on; the audit's A016.2), and `why` says so."""
     if frames is None:
@@ -1196,26 +1202,36 @@ def selection(path, frames=None, trim=None):
     start = st[0] if st else None
     before = [(t, s) for t, s in seen if start is not None and t < start]
     after = len(seen) - len(before)
+    first = seen[0][1] if seen and not before else None
+    joined = bool(first is not None and bursts and bursts[0][1] > 0
+                  and first["version"] == 6
+                  and (trims(first) if trim is None else trim))
     why = []
     if start is None:
         why.append("the engine not seen turning")
-    elif not before:
+    elif not before and not joined:
         why.append("no status before the start")
+    elif joined and len(seen) < 2:
+        why.append("one status with the engine running")
+    elif joined and not same_selection(seen[0][1], seen[1][1]):
+        why.append("the first two statuses with the engine running differ")
+    elif joined:
+        pass
     elif len(before) < 2:
         why.append("one status before the start")
     elif not same_selection(before[-1][1], before[-2][1]):
         why.append("the last two statuses before the start differ")
     if not seen:
         why.append(f"no status with its CRC whole ({invalid} not)")
-    t, s = (before or seen or raw)[-1]
+    t, s = seen[0] if joined else (before or seen or raw)[-1]
     if s["version"] not in (m59tel.STATUS >> 4, m59tel.STATUS6 >> 4):
         why.append(f"status version {s['version']}")
     changed = None
     trim = (s["version"] == 6 and trims(s)) if trim is None else bool(trim)
     steps = []
-    if before and s["version"] == 6 and trim:
+    if (before or joined) and s["version"] == 6 and trim:
         last = s
-        for t2, s2 in seen[len(before):]:
+        for t2, s2 in seen[len(before) + joined:]:
             if s2["version"] != 6 or s2["release"] != s["release"] or (
                     s2["source"] != last["source"]
                     and {s2["source"], last["source"]} != {"IMAGE", "TEMP"}):
@@ -1253,7 +1269,7 @@ def selection(path, frames=None, trim=None):
         unheard = [b for a, b in enumerate(st[1:], 1)
                    if not any(b < t2 < (st[a + 1] if a + 1 < len(st) else float("inf"))
                               for t2, _ in seen)]
-        if s["version"] != 6 or not before:
+        if s["version"] != 6 or not (before or joined):
             why.append(f"{len(st)} starts in the capture")
         elif unheard:
             why.append(f"{len(st)} starts in the capture, no status after the "
@@ -1274,7 +1290,7 @@ def selection(path, frames=None, trim=None):
     settled = not why
     return dict(s, t=t, start=start, starts=len(st), before=len(before),
                 after=after, invalid=invalid, settled=settled, why="; ".join(why), changed=changed,
-                used=used if settled else None, trim=trim, steps=steps,
+                used=used if settled else None, trim=trim, steps=steps, joined=joined,
                 lost=lost, quiet=quiet, gap=gap)
 
 
@@ -1323,9 +1339,10 @@ def report_selection(path, out=sys.stdout, frames=None):
           + (f" ({s['invalid']} more with the CRC wrong, not read)" if s["invalid"] else "")
           + (f", the last before it at {s['t']:.2f} s, the engine turning from "
              f"{s['start']:.2f} s" if s["start"] is not None and s["before"] else
+             ", the capture begun with the engine turning" if s["joined"] else
              f", the engine turning from {s['start']:.2f} s"
              if s["start"] is not None else ", the engine not seen turning")
-          + f"; the idle's four bytes {'from the start ' if s['settled'] else 'last seen '}"
+          + f"; the idle's four bytes {('through the run ' if s['joined'] else 'from the start ') if s['settled'] else 'last seen '}"
           + f"{four}: {whose}"
           + ((f"; request {s['number']} refused" if six else
               f"; request {s['taken']} refused") if s["rejected"] else ""), file=out)

@@ -558,7 +558,7 @@ def measure(path, recipe, left=None):
     out = []
     for run in cylscan.idle_runs(data):
         t0, t1 = run.T[1], run.T[-1]
-        oil = cylscan._at(data["oil"], t0)
+        oil = cylscan.oil_at(data["oil"], t0)
         if (t1 - t0 < MIN_STOP_S or oil is None
                 or oil < cylscan.WARM_OIL_C or not run.named):
             continue
@@ -976,7 +976,7 @@ def trim_stops(path, given=None, table=None):
     out = []
     for run in cylscan.idle_runs(data):
         t0, t1 = run.T[1], run.T[-1]
-        oil = cylscan._at(data["oil"], t0)
+        oil = cylscan.oil_at(data["oil"], t0)
         if (t1 - t0 < 60.0 * TRIM_PIECE_MIN or oil is None
                 or oil < cylscan.WARM_OIL_C or not run.named):
             continue

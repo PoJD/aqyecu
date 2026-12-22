@@ -174,21 +174,27 @@ class Table(unittest.TestCase):
         gain, own, res = pc.fit([(x, r) for _, _, x, r in rows])
         self.assertAlmostEqual(abs(gain) / abs(pc.GAIN), 1.0, delta=0.02)
         self.assertAlmostEqual(math.degrees(cmath.phase(gain / pc.GAIN)), 0.0, delta=1.0)
-        # open.md S1: 4 richer than 1 by four steps, 3 than 2 by one
-        self.assertAlmostEqual(own.real, -4.1, delta=0.15)
+        # open.md S1: 4 richer than 1 by nearly five steps, 3 than 2 by one
+        self.assertAlmostEqual(own.real, -4.7, delta=0.15)
         self.assertAlmostEqual(own.imag, -1.3, delta=0.15)
-        self.assertLess(max(abs(size) for size, _ in res), 0.25)
-        self.assertLess(max(abs(deg) for _, deg in res), 8.0)
+        self.assertLess(max(abs(size) for size, _ in res), 0.35)    # `111`
+        self.assertLess(max(abs(deg) for _, deg in res), 14.0)      # `109`
 
-    def test_3_is_not_lean_of_2_at_equal_bytes_with_or_without_the_model(self):
-        # open.md S1: what the reading rests its first answer on
+    def test_3_is_not_lean_of_2_at_equal_bytes_beyond_the_readings_error(self):
+        # open.md S1: what the reading rests its first answer on. With the
+        # seven stops to `101` both fits had 3 the richer; since C14's
+        # evening the free one has the two level, so the sign is not held:
+        # what is held is that 3 is not leaner by the step and a half a
+        # contrast is good to.
         data = [(x, r) for _, _, x, r in pc.table_rows()]
         _, own, _ = pc.fit(data)
         e14, e23, free = pc.free_fit(data)
         for z in (own, free):
-            self.assertLess(z.imag, -0.5)       # 2 less 3: 3 the richer
+            self.assertLess(z.imag, 1.5)        # 2 less 3: 3 no leaner
             self.assertLess(z.real, -2.5)       # 1 less 4: 4 the richer
-        self.assertLess(abs(own - free), 1.5)
+        self.assertLess(own.imag, -0.5)
+        self.assertAlmostEqual(free.imag, 0.2, delta=0.15)
+        self.assertLess(abs(own - free), 1.6)
         between = math.degrees(cmath.phase(e23 / e14))
         self.assertTrue(60.0 < between < 150.0, between)
 
@@ -288,16 +294,18 @@ class Table(unittest.TestCase):
         self.assertEqual(pc.table_bytes(101, 100, 400), (None, None))
 
     def test_every_stop_of_the_table_is_held_on_one_set(self):
-        """The audit's A017.3 on the car's own tables: no capture so far
-        holds two sets of bytes, and every row of the probe's table is
-        the fuel factor's four through that whole stop."""
+        """The audit's A017.3 on the car's own tables: one capture alone
+        holds more than one set of bytes -- `108`, the ECU's own trim
+        moving them -- and it has no row in the probe's table, whose every
+        row is the fuel factor's four through that whole stop."""
         import csv
         with open(pc.FUEL_TABLE, newline="") as fh:
             caps = sorted({int(row["cap"]) for row in csv.DictReader(fh)})
-        for cap in caps:
-            self.assertEqual(len({f for _, _, f in pc.fuel_spans(cap)}), 1, cap)
+        many = [cap for cap in caps if len({f for _, _, f in pc.fuel_spans(cap)}) > 1]
+        self.assertEqual(many, [108])
         with open(pc.TABLE, newline="") as fh:
             for row in csv.DictReader(fh):
+                self.assertNotIn(int(row["cap"]), many)
                 t0, t1 = float(row["t0"]), float(row["t0"]) + 60.0 * float(row["min"])
                 self.assertEqual(
                     pc.table_bytes(int(row["cap"]), t0, t1),

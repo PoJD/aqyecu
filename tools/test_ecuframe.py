@@ -2283,6 +2283,39 @@ class TheStatusHeard(unittest.TestCase):
         self.assertTrue(ok["settled"], ok["why"])
         self.assertEqual(ok["used"], self.B)
 
+    def test_a_capture_begun_on_the_running_engine_is_read_on_a_trimming_image(self):
+        """`107`, `110`-`114`: the SET sent to a running engine, the capture
+        after it -- no status before the start is there to be had. The
+        first two running statuses alike settle it on a trimming image;
+        a start seen with none before it, another release's image, two
+        that differ, one alone and a silence do not."""
+        def run(statuses, release=5, turning=True):
+            fr = self.frames(statuses, seconds=20, release=release)
+            if turning:
+                fr = sorted(fr + [burst(ms, 800.0) for ms in range(600, 1000, 10)],
+                            key=lambda f: f.ts_ms)
+            else:
+                fr = sorted(fr + [burst(ms, 0.0) for ms in range(600, 1000, 10)],
+                            key=lambda f: f.ts_ms)
+            return ecuframe.selection("synthetic", fr)
+
+        ok = run(self.every(1160, 21000))
+        self.assertTrue(ok["settled"], ok["why"])
+        self.assertTrue(ok["joined"])
+        self.assertEqual((ok["used"], ok["steps"], ok["before"]), (self.B, [], 0))
+        moved = run(self.every(1160, 9000) + self.every(9000, 21000, self.B1))
+        self.assertTrue(moved["settled"], moved["why"])
+        self.assertEqual((moved["used"], len(moved["steps"])), (self.B, 1))
+        for bad, why in ((run(self.every(1160, 21000), release=3), "no status before"),
+                         (run(self.every(1160, 21000), turning=False), "no status before"),
+                         (run([(1160, self.B1)] + self.every(1320, 21000)),
+                          "the first two statuses with the engine running differ"),
+                         (run([1160]), "one status with the engine running"),
+                         (run(self.every(1160, 9000)), "0x6B2 LOST")):
+            self.assertFalse(bad["settled"])
+            self.assertIsNone(bad["used"])
+            self.assertIn(why, bad["why"])
+
     def test_a_hole_in_a_run_is_cut_out_of_its_spans(self):
         """Statuses every 160 ms but for one hole: under the limit it is
         the adapter's (`98` holds one of 1.92 s); past it the stretch is

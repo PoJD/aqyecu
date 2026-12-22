@@ -260,7 +260,13 @@ class TestFixtureContent(unittest.TestCase):
                 "96_wot4tel4_z1.txt", "97_cyl2860_z1.txt",
                 "98_cyl2860tel6_z1.txt", "99_cyl2860tel6a_z1.txt",
                 "100_cyl2860tel6f_z1.txt", "101_cyl2860tel6b_z1.txt",
-                "102_cyl2860tel7a_z1.txt", "103_cyl2860tel7b_z1.txt"}
+                "102_cyl2860tel7a_z1.txt", "103_cyl2860tel7b_z1.txt",
+                "104_tel8r6start_z1.txt", "105_tel8r6idle_z1.txt",
+                "106_tel8r6restart_z1.txt", "107_tel8r6heldB_z1.txt",
+                "108_tel8r6trim_z1.txt", "109_tel8r6c14b1_z1.txt",
+                "110_tel8r6c14s2_z1.txt", "111_tel8r6c14s3_z1.txt",
+                "112_tel8r6c14s4_z1.txt", "113_tel8r6c14F_z1.txt",
+                "114_tel8r6c14b6_z1.txt"}
     ACCEPTED_IDS = {0x1A0, 0x280, 0x288, 0x320, 0x420, 0x480}
     #: From 10/11/2026 the filter keeps 0x520 as well, for the odometer
     #: (the maintainer's request; canfuel's docs/firmware/can-decoding.md, *The bus
@@ -644,7 +650,10 @@ class TestFixtureContent(unittest.TestCase):
         (the capture started before the ignition after the write) and
         102_cyl2860tel7a_z1 (the capture started with the ignition still
         on from the ecufuel step after the write, off and on again in
-        its first seconds).
+        its first seconds), 108_tel8r6trim_z1 (started before the
+        ignition, and the key turned on again after the trim's stop) and
+        114_tel8r6c14b6_z1 (the engine off at the evening's end, the
+        ignition on again for the three presses of the brake).
         """
         boundary = ("01_ign_only.txt", "06_trip_reset.txt",
                     "25_sessionA_cold_z1.txt", "26_sessionA_warm_z1.txt",
@@ -657,7 +666,8 @@ class TestFixtureContent(unittest.TestCase):
                     "67_stagez4_z1.txt", "82_alt1_z1.txt",
                     "89_wot3tel_z1.txt", "91_wot3tel2b_z1.txt",
                     "92_wot4tel3cut_z1.txt", "94_wot4tel3_z1.txt",
-                    "96_wot4tel4_z1.txt", "102_cyl2860tel7a_z1.txt")
+                    "96_wot4tel4_z1.txt", "102_cyl2860tel7a_z1.txt",
+                    "108_tel8r6trim_z1.txt", "114_tel8r6c14b6_z1.txt")
         for name, facts in self.facts.items():
             gates = set(facts["b1_1a0"])
             if name in boundary:

@@ -227,6 +227,23 @@ def _at(pairs, t, default=None):
     return pairs[i][1] if i >= 0 else default
 
 
+#: How long after a run's start its first oil reading may come and still be
+#: the run's: 0x288 and 0x420 come many times a second, the capture may
+#: begin a few frames before the first of them.
+OIL_WAIT_S = 2.0
+
+
+def oil_at(oil, t):
+    """The oil's temperature at `t` by `oil` [(t, degC)]: the last reading
+    at or before it, else the first within `OIL_WAIT_S` after it -- a
+    capture begun with the engine already idling (`110` to `114`) starts
+    its run ahead of its first reading, and was taken for a cold one."""
+    v = _at(oil, t)
+    if v is None and oil and oil[0][0] - t <= OIL_WAIT_S:
+        v = oil[0][1]
+    return v
+
+
 # --- the stroke count -------------------------------------------------------
 
 def track(e, i0=0, i1=None, gain=PLL_GAIN, lead=PLL_LEAD_STROKES):
@@ -696,7 +713,7 @@ def report(path, data, runs, show_all=False, minutes=False, out=sys.stdout):
     tn = {c: 0 for c in FIRING_ORDER}
     for run in runs:
         t0, t1 = run.T[1], run.T[-1]
-        oil = _at(data["oil"], t0)
+        oil = oil_at(data["oil"], t0)
         if t1 - t0 < 60.0 or (not show_all and (oil is None or oil < WARM_OIL_C)):
             continue
         if not run.named:
@@ -778,7 +795,7 @@ def report_windows(path, data, runs, bounds=WINDOWS, out=sys.stdout):
           "by cylinder | pairs by name per 1000", file=out)
     for run in runs:
         t0, t1 = run.T[1], run.T[-1]
-        oil = _at(data["oil"], t0)
+        oil = oil_at(data["oil"], t0)
         if t1 - t0 < 300.0 or oil is None or oil < WARM_OIL_C:
             continue
         if not run.named:

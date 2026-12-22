@@ -351,5 +351,18 @@ class TheHeaderClockForAStandingLog(unittest.TestCase):
             cylscan.main(["--offset", "1", "x.txt"])
 
 
+class TheOilAtARunsStart(unittest.TestCase):
+    """A capture begun with the engine idling starts its run a few frames
+    ahead of the first oil reading (`110` to `114`)."""
+
+    def test_the_first_reading_just_after_stands_for_the_start(self):
+        oil = [(0.3, 97.0), (60.0, 99.0)]
+        self.assertEqual(cylscan.oil_at(oil, 0.05), 97.0)
+        self.assertEqual(cylscan.oil_at(oil, 30.0), 97.0)
+        self.assertEqual(cylscan.oil_at(oil, 61.0), 99.0)
+        self.assertIsNone(cylscan.oil_at([(9.0, 97.0)], 0.05))
+        self.assertIsNone(cylscan.oil_at([], 0.05))
+
+
 if __name__ == "__main__":
     unittest.main()

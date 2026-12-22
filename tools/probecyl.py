@@ -35,15 +35,19 @@ one's distortion (*The ring*, below): not read.
 
 `GAIN` turns the ripple into steps of the fuel factor (1/128, 0.78 %):
 **measured, not assumed** -- the idle's four bytes are known on every
-stop of an image with a map for each cylinder, and seven stops on five
-sets of them (`CALIBRATED_ON`) are fitted as ripple = GAIN x (what the
-bytes say + what the engine adds). `fit()` is that fit; `--fit` prints
-it with each stop left out in turn. Its residual is 11 % of the size and
-5 degrees: a contrast is good to about a step and a half, and the sign of
-a large one is not in doubt. `free_fit()` is the same with each contrast
-given a gain and an angle of its own -- no quarter of a cycle assumed
-between the pairs -- and gives the engine's own part as -3.7 / -2.4
-steps for `fit()`'s -4.1 / -1.3: the same answer by another road.
+stop of an image with a map for each cylinder, and fifteen stops on
+eight sets of them (`CALIBRATED_ON`) are fitted as ripple = GAIN x (what
+the bytes say + what the engine adds). `fit()` is that fit; `--fit`
+prints it with each stop left out in turn. Its residual is 14 % of the
+size and 7 degrees (one stop, `111`, a third short): a contrast is good
+to about a step and a half, and the sign of a large one is not in doubt.
+`free_fit()` is the same with each contrast given a gain and an angle of
+its own -- no quarter of a cycle assumed between the pairs -- and gives
+the engine's own part as -4.5 / +0.2 steps for `fit()`'s -4.7 / -1.3:
+4 richer than 1 either way, 2 and 3 not told apart. **The quarter of a
+cycle is an assumption the car does not keep to the letter**: one
+contrast moved at a time on one evening (C14, `109` to `114`) stood 59
+degrees apart, all the stops 72 (open.md S1, *One contrast at a time*).
 
 Three checks, each printed:
 
@@ -94,11 +98,11 @@ What it does not say
 
 A weak stroke reads lean (`--dips`), so a cylinder that burns badly is
 shown a little leaner than it is fed: under a step on the stops so far.
-The probe's own gain moves from stop to stop (the 11 %; two stops on the
+The probe's own gain moves from stop to stop (the 14 %; two stops on the
 same bytes stood 10 mV apart), so **two sets of bytes a step or two apart
-are not told from each other**: `GAIN` rests on the factory's split
-(`100`) against the fed sets, and without that stop the fit gives 6.0 mV
-a step and the engine's own part two steps elsewhere. Each stop's first
+are not told from each other**. No one stop holds the fit since C14's
+evening: any left out moves `GAIN` by 6 % and 2 degrees at most, the
+engine's own part by six tenths of a step. Each stop's first
 five minutes read some 8 degrees off the rest (the exhaust still hot from
 the drive); the table keeps whole stops. Warm, standing, closed loop only.
 
@@ -157,12 +161,16 @@ import m59tel  # noqa: E402
 #: The ripple of one step of the fuel factor (1/128) inside a pair, in
 #: volts, as a complex number: `fit()` on `CALIBRATED_ON`'s stops, whole.
 #: Its angle is the gas's time from a cylinder's 0x280 frame to the probe.
-GAIN = cmath.rect(4.5e-3, math.radians(66.0))
+GAIN = cmath.rect(4.03e-3, math.radians(63.9))
 #: The stops `GAIN` was fitted on (capture, the idle's bytes 1, 3, 4, 2).
 CALIBRATED_ON = ((91, (128, 134, 134, 128)), (94, (128, 134, 134, 128)),
                  (97, (130, 136, 134, 128)), (98, (130, 136, 134, 128)),
                  (99, (128, 136, 134, 130)), (100, (130, 128, 130, 128)),
-                 (101, (128, 138, 134, 128)))
+                 (101, (128, 138, 134, 128)), (103, (128, 138, 134, 128)),
+                 (107, (128, 138, 134, 128)), (109, (128, 138, 134, 128)),
+                 (110, (128, 134, 134, 132)), (111, (132, 138, 130, 128)),
+                 (112, (132, 134, 138, 124)), (113, (130, 128, 130, 128)),
+                 (114, (128, 138, 134, 128)))
 #: Two of the probe's frames this far apart are a pair (40 ms a page).
 PAIR_S = (0.030, 0.050)
 #: The stroke times are a mean over this many strokes (a 0x280 frame
@@ -654,7 +662,7 @@ def read_all(path, cold=False):
             for r in rows if r.page == 3]
     runs = [run for run in cylscan.idle_runs(data)
             if run.named and run.T[-1] - run.T[1] >= MIN_STOP_S
-            and (cold or (cylscan._at(data["oil"], run.T[1], 0.0) or 0.0)
+            and (cold or (cylscan.oil_at(data["oil"], run.T[1]) or 0.0)
                  >= cylscan.WARM_OIL_C)]
     probe = ecuframe.read_probe(path, frames)
     late = _after_page2(probe, [r for r in rows if r.page == 2])
