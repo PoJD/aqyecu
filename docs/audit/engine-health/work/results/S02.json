@@ -1,13 +1,21 @@
 {
   "task": "S02",
   "basis": "b406e9aa0b4854a6dd930d4c2890eef21181dd35da0e49e365f47be87b9029cd",
-  "state": "in_progress",
-  "summary": "",
-  "method": "",
-  "evidence": "",
-  "limitations": "",
-  "follow_up": "",
+  "state": "done",
+  "summary": "The public registry and A018 agree on the R6 build digest. The project reports an R3 to R6 change, with R4 and R5 withdrawn. The installed bytes remain unverified. The registry inside each build revision points elsewhere until a later update.",
+  "method": "Static public review via GitHub fetch_file and compare_commits. From the pinned aqyecu history use git show REV:ecu/tel_releases.json and git show REV:ecu/cyl_recipes.json for each source below, b94f470 and 012cae4. Compare the recipe, save number and full SHA-256 text with the snapshot registry and ecu/README.md:4469–4470,4778–4787. Compare git diff 6554ea7 b94f470 -- ecu/ and git diff b94f470 012cae4 -- ecu/tel_releases.json. Read the A018 report and replay source alongside the later history. No private inputs, device interaction or image build.",
+  "evidence": "All four entries date the builds to 21 Dec 2026. Registry lines in ecu/tel_releases.json at 012cae4, source and published SHA-256 follow. All four digest strings agree with the respective source registries and snapshot README.\n17–23 R3 1e07e6c d4e431f1562ec5cd3116720b605d5ca9d707d2b8f7ae3ea267dbeca4f1a585d9 — cyl2860-adv8-swing6-throttle-gate-wot4-air-tel7, reported over R2 about 11:00–11:30, captures 102–103. Cited as the predecessor for R4–6 rollback.\n24–31 R4 b0616ac 7fff1d4aabbc6fda392515919f13f31877d9da9000c72a7d49e3422262245afc — first cylb-adv8-swing6-throttle-gate-wot4-air-tel8, withdrawn after A016, superseded by R5.\n32–39 R5 6dbb6c9 5c9daf899f32fd1c5fb161e092f9d3d41d407c51440b0bdd4a3341ca902d268c — same name, revised alignment and integrity checks, withdrawn after A017, superseded by R6. Both withdrawals are recorded as never installed.\n40–46 R6 6554ea7 5a8fdb09de692d6ccf32e1e256406f857f5af3a4b7ab4b8f9cb8f047fb7830f8 — same name, revised status recovery. Source and digest match work/MANIFEST.json. Only ecu/tel_releases.json changes under ecu/ in the next commit b94f470, at line 42. From there to 012cae4 only line 45 of this registry changes, recording the reported installation and captures. S01 identifies other later source edits.\nAt the respective sources ecu/cyl_recipes.json:118–121 gives save 3 with probe, inheriting the air recipe in ecu/spark_recipes.json:2–7 (six changes at 5000 rpm). R4–6 inherit R3 at lines 158–162. Their cylinder recipe files differ only on line 160 (save 4, 5, 6), with identical trim settings and first two rows per cylinder giving B in 1/3/4/2 order (lines 164–196). At 6554ea7 ecu/m59img.py:1349–1356,1396 treats save as release. B alone is ambiguous because A018-tel8.md:30 reports R3 SAVED B too.\nA018-tel8.md:3–16,30 reports a 262144-byte private rebuild at b94f470, 1059 changed bytes from R5 and 2769 from R3, with no R6 vehicle evidence then. A018-replay.py:14–27 builds R3 and R6 from one original and checks their digests and the R6 checksum. Its R3 comparison groups sum to 2769. The R5 comparison is a report claim outside that check.\nH/vehicle-history.md:105–106,266–268 reports R6 over R3 before 23:16, captures 104–114 across 21–22 Dec. Both reported writes had matching checksums and explicitly no readback. H/audit-responses.md:2776–2791 reports a separate rebuild, pre-write digest comparison and initial IMAGE 6 with B. ecu/README.md:4781–4782 identifies the release byte in 0x6B2. These are consistent with R6. No independent post-write image or digest tied to that device is present in the reviewed evidence.",
+  "limitations": "High confidence in source and published metadata comparisons. The private original, built images and independent installed-byte evidence were unavailable here. The reported vehicle attribution is plausible but conditional. Neither the checksum report nor the status byte identifies every installed byte. Capture decoding belongs to D01. A018 limited its decision to first write and stationary validation. This review grants no operating approval.",
+  "follow_up": "Use the manifest source and later registry together for E01–E08. E09 should distinguish the evidence supplied by each check from independent full-image identity and treat R3 availability as unverified. Keep device attribution conditional in synthesis unless independently documented post-write evidence becomes available.",
   "scripts": {},
-  "findings": [],
-  "started_at": "2026-12-22T10:04:22+00:00"
+  "findings": [
+    {
+      "id": "S02.1",
+      "severity": "low",
+      "claim": "The registry bundled with the R6 build still points to a revision without R6. The published registry fixes the pointer.",
+      "evidence": "At 6554ea7 ecu/tel_releases.json:42 says 4e8ea6f. That immediate parent ends at R5 (lines 32–39). At b94f470 line 42 says 6554ea7 with the same digest. The R3–5 source entries likewise contain earlier pointers 869a8cb, 8f4a548 and 7a32ae5 at lines 19, 26 and 34 respectively. Snapshot ecu/test_tel_releases.py:40–64,72–80 checks commit syntax, recipe links and hash text but does not resolve source revisions.",
+      "impact": "Following the embedded link can send a reviewer to the wrong implementation. The separate manifest pins already avoid this for R6.",
+      "action": "Cite both source and registry revisions in reproductions. Check the named recipe and release at the resolved source before attributing behavior."
+    }
+  ]
 }
