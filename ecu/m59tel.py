@@ -2469,21 +2469,28 @@ def status6(data):
             "whole": crc8(data[:7]) == data[7]}
 
 
-#: The display's digit for a byte (the audit's tel6 brief, *Shared display
-#: contract*): 128, 130 ... 140 are 1 to 7; any other byte has none.
-DIGITS = {128 + 2 * i: 1 + i for i in range(7)}
+#: The four the display's number is counted from, in the firing order (1, 3,
+#: 4, 2): set B, `CYL_B_1` to `CYL_B_4` of canfuel's `config.h`, and the steps
+#: either way that have a digit, its `CYL_REACH`. The converter's 6.0, in the
+#: car since 22/12/2026; its 5.0 gave 128, 130 ... 140 the digits 1 to 7 (the
+#: audit's tel6 brief, *Shared display contract*), and B read 1164.
+DISPLAY_B = (128, 138, 134, 128)
+DISPLAY_REACH = 4
 
 
 def cylconfig(four):
-    """The four-digit number the display shows for four bytes in the
-    firing order (1, 3, 4, 2): the digits in the cylinders' own order 1,
-    2, 3, 4 from the left (`DIGITS`), 1111 to 7777; None when a byte has
-    no digit -- the whole number unknown, never rounded."""
+    """The four-digit number the display shows (CylConfig, the converter's
+    from 6.0) for four bytes in the firing order (1, 3, 4, 2): a digit a
+    cylinder, in the cylinders' own order 1, 2, 3, 4 from the left, its
+    step from set B (`DISPLAY_B`), 5 being B's own -- B is 5555 --, 1111
+    to 9999; None when a byte is further than `DISPLAY_REACH` from B's --
+    the whole number unknown, never rounded."""
     four = tuple(four)
-    if len(four) != 4 or any(v not in DIGITS for v in four):
+    if len(four) != 4 or any(abs(v - b) > DISPLAY_REACH
+                             for v, b in zip(four, DISPLAY_B)):
         return None
-    c1, c3, c4, c2 = four
-    d = [DIGITS[v] for v in (c1, c2, c3, c4)]
+    d1, d3, d4, d2 = (5 + v - b for v, b in zip(four, DISPLAY_B))
+    d = (d1, d2, d3, d4)
     return 1000 * d[0] + 100 * d[1] + 10 * d[2] + d[3]
 
 

@@ -990,16 +990,20 @@ class Tel6(unittest.TestCase):
         self.assertEqual(t.evaluate6(w, compat), (t.SRC_FALLBACK, None, None, True))
 
     def test_the_display_number(self):
-        # the brief's table, the cylinders' own order 1, 2, 3, 4 in, the
-        # firing order 1, 3, 4, 2 to `cylconfig`
-        for (c1, c2, c3, c4), n in (((130, 128, 136, 134), 2154), ((128, 130, 136, 134), 1254),
-                                    ((130, 128, 128, 130), 2112), ((128, 128, 138, 134), 1164),
-                                    ((128, 130, 132, 134), 1234), ((128, 136, 132, 136), 1535),
-                                    ((128,) * 4, 1111), ((140,) * 4, 7777),
-                                    ((129, 128, 132, 134), None), ((126, 128, 128, 128), None)):
+        # canfuel's frames.md, *CylConfig* (its 6.0), the cylinders' own
+        # order 1, 2, 3, 4 in, the firing order 1, 3, 4, 2 to `cylconfig`;
+        # then sets read off the display on 22/12 (`idle-log.md`)
+        for (c1, c2, c3, c4), n in (((128, 128, 138, 134), 5555), ((130, 128, 136, 134), 7535),
+                                    ((129, 127, 137, 133), 6444), ((124, 128, 136, 134), 1535),
+                                    ((124, 124, 134, 130), 1111), ((132, 132, 140, 138), 9979),
+                                    ((133, 128, 138, 134), None), ((130, 128, 128, 130), None),
+                                    ((129, 127, 136, 136), 6437), ((130, 127, 135, 136), 7427)):
             self.assertEqual(t.cylconfig((c1, c3, c4, c2)), n)
-        codes = {t.cylconfig(f) for f in itertools.product(range(128, 141, 2), repeat=4)}
-        self.assertEqual(len(codes), 2401)
+        self.assertIsNone(t.cylconfig((128, 138, 134)))
+        # of the fours the ECU takes, 124 to 140 each: one number each
+        codes = [t.cylconfig(f) for f in itertools.product(range(124, 141), repeat=4)]
+        known = [n for n in codes if n is not None]
+        self.assertEqual((len(known), len(set(known))), (5103, 5103))
 
     def test_the_kept_window_is_named_by_nothing_in_the_desk_image(self):
         with t.tel6():

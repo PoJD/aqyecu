@@ -4119,8 +4119,9 @@ cycles, a RESTORE back to IMAGE; **set B (128 / 138 / 134 / 128 on
   `--restore --confirm --persistent` — **SAVE and RESTORE need
   `--persistent` besides `--confirm`**, nothing is sent while 0x6B2
   says locked, with an engine speed on 0x280, or with the four outside
-  the limits; a set the display cannot show (a byte not 128, 130 …
-  140) needs `--unshown`. **Accepted only on two fresh statuses alike
+  the limits; a set the display cannot show (a byte more than
+  four steps from B's since the converter's 6.0; to its 5.0 a byte not
+  128, 130 … 140) needs `--unshown`. **Accepted only on two fresh statuses alike
   after the request, carrying its number, not refused, the source the
   operation gives, the release heard before and the four sent**; else
   refused, not taken in, no answer or unknown, as it is, never retried.

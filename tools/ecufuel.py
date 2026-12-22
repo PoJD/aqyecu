@@ -68,9 +68,11 @@ alike after the frame, carrying its number, not refused, the source the
 operation gives (TEMP, SAVED, IMAGE), the release heard before it and
 the four sent; anything else is said as it is, never retried. Retention
 is shown only by a later key-on with nothing sent (`--expect`). The
-display's number (CylConfig: the digits in the cylinders' order 1, 2, 3,
-4, `m59tel.cylconfig`) exists only for bytes 128, 130 ... 140: a set
-with any other byte needs --unshown, and is said to read unknown there.
+display's number (CylConfig: a digit a cylinder in the order 1, 2, 3, 4,
+its step from set B, 5555 being B; `m59tel.cylconfig`) exists only
+within four steps of B's 1=128 2=128 3=138 4=134: a set with a byte
+further off, F's 3=128 among them, needs --unshown, and is said to read
+unknown there.
 
 **An image ending in `-tel8`** (ecu/README.md, *The idle's bytes trimmed
 by the ECU*) is told by the release its status names
@@ -187,7 +189,7 @@ def shown(four):
     it has none."""
     n = m59tel.cylconfig(four)
     return (f"the display shows {n}" if n is not None else
-            "the display shows no number (a byte not 128, 130 ... 140)")
+            "the display shows no number (a byte more than 4 steps from B's)")
 
 
 def words6(status, n=None, rpm=None):
@@ -618,7 +620,7 @@ def main(argv=None):
                     help="a -tel6 image: SAVE or RESTORE may change later starts")
     ap.add_argument("--unshown", action="store_true",
                     help="a -tel6 image: send a set the display cannot show "
-                         "(a byte not 128, 130 ... 140)")
+                         "(a byte more than 4 steps from B's)")
     ap.add_argument("--port", help="serial port, e.g. COM5 (default: autodetect)")
     ap.add_argument("--listen", type=float, default=2.0, metavar="S",
                     help="seconds heard before the frame (default 2)")

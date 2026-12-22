@@ -1990,7 +1990,12 @@ into the number in physical order, None for any byte not 128, 130 …
 prints the number beside the four by cylinder, and **will not send a
 set the display cannot show without `--unshown`**; the ECU's own limits
 are not changed for the display. The 0x607 word, its bias and the
-TRI row are the converter's (tel6.10).
+TRI row are the converter's (tel6.10). *Since 22/12/2026
+`m59tel.cylconfig()` is the number of the converter's 6.0, which is in
+the car: each digit the cylinder's step from B, 5555 is B, none past four
+steps (the owner's decision of 21/12, canfuel's `frames.md`); the test
+holds canfuel's own table, sets read off the display on 22/12 and the
+5,103 fours with a number.*
 
 ### tel6.2 — Preserve the fuel calculation (§2.1): **accepted**
 

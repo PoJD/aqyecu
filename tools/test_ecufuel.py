@@ -316,7 +316,7 @@ def run6(port, op=None, four=None, confirm=True, expect=None, persistent=False,
 
 
 A = {1: 128, 2: 130, 3: 136, 4: 134}     # the brief's A, by cylinder: 1254
-F = {1: 130, 2: 128, 3: 128, 4: 130}     # its F: 2112
+F = {1: 130, 2: 128, 3: 128, 4: 130}     # its F: no number (3 ten steps from B)
 
 
 class Session6(unittest.TestCase):
@@ -325,7 +325,7 @@ class Session6(unittest.TestCase):
     def test_it_listens_and_says_the_source_and_the_display(self):
         code, text = run6(Port6())
         self.assertEqual(code, 0)
-        self.assertIn("before: 1=130 2=128 3=136 4=134 IMAGE (the display shows 2154), "
+        self.assertIn("before: 1=130 2=128 3=136 4=134 IMAGE (the display shows 7535), "
                       "release 42, format 6", text)
 
     def test_the_acceptance_example(self):
@@ -334,23 +334,23 @@ class Session6(unittest.TestCase):
         self.assertEqual(code, 0, text)
         self.assertEqual(port.sent, [ecufuel.frame(m59tel.OP_SAVE, (128, 136, 134, 130), 1)
                                      + b"\r"])
-        self.assertIn("SAVE 1=128 2=130 3=136 4=134: the display shows 1254", text)
+        self.assertIn("SAVE 1=128 2=130 3=136 4=134: the display shows 5735", text)
         self.assertIn("ACCEPTED: saved in the ECU", text)
         # overnight: a new key cycle, nothing sent
         port = Port6(saved=port.saved)
         self.assertEqual(run6(port, expect=("saved", A))[0], 0)
-        code, text = run6(port, "set", F)
+        code, text = run6(port, "set", F, unshown=True)
         self.assertEqual(code, 0, text)
         self.assertIn("the SAVED 1=128 2=130 3=136 4=134 comes back at the next key-on", text)
         self.assertIn("1=130 2=128 3=128 4=130 TEMP, request 1 processed last "
-                      "(the display shows 2112)", text)
+                      "(the display shows no number", text)
         port = Port6(saved=port.saved)             # the next key cycle: A again
         self.assertEqual(run6(port, expect=("saved", A))[0], 0)
         code, text = run6(port, "restore", persistent=True)
         self.assertEqual(code, 0, text)
         self.assertIn("a RESTORE changes every later start", text)
         self.assertIn("1=130 2=128 3=136 4=134 IMAGE, request 1 processed last "
-                      "(the display shows 2154), release 42", text)
+                      "(the display shows 7535), release 42", text)
         port = Port6(saved=port.saved)
         self.assertEqual(run6(port, expect=("image", None))[0], 0)
 
@@ -399,7 +399,7 @@ class Session6(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertIn("REFUSED: the ECU took the request and refused it", text)
         port = Port6(takes=False)
-        code, text = run6(port, "set", F)
+        code, text = run6(port, "set", F, unshown=True)
         self.assertEqual(code, 1)
         self.assertIn("NOT TAKEN IN", text)
         port = Port()                         # a -tel5 image keeps nothing

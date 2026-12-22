@@ -26,13 +26,13 @@ class TheFour(unittest.TestCase):
         st.feed(canlog.Frame(100, 0x6B2, self.status()), 0.1)
         four = st.snapshot(0.1)["four"]
         self.assertEqual((four["source"], four["bytes"], four["display"], four["crc_bad"]),
-                         ("SAVED", [128, 128, 138, 134], 1164, 1))
+                         ("SAVED", [128, 128, 138, 134], 5555, 1))
         # a wrong one later leaves the whole one shown, and is counted
         other = bytearray(m59tel.state6((130, 128, 130, 128), m59tel.SRC_SAVED, 2, 0, True))
         other[-1] ^= 1
         st.feed(canlog.Frame(200, 0x6B2, bytes(other)), 0.2)
         four = st.snapshot(0.2)["four"]
-        self.assertEqual((four["display"], four["crc_bad"]), (1164, 2))
+        self.assertEqual((four["display"], four["crc_bad"]), (5555, 2))
 
     def burst(self, st, t, rpm=800.0):
         q = int(rpm * 4)
@@ -55,7 +55,7 @@ class TheFour(unittest.TestCase):
         four = st.snapshot(7.5)["four"]               # the page asks half a second later
         self.assertEqual((four["age"], four["ran"], four["lost"]), (7.5, 7.0, True))
         self.assertGreater(four["ran"], limit)
-        self.assertEqual(four["display"], 1164)       # the last said, still shown
+        self.assertEqual(four["display"], 5555)       # the last said, still shown
         # one with its CRC wrong is heard and not read: still lost
         st.feed(canlog.Frame(7010, 0x6B2, self.status(release=5, corrupt=True)), 7.01)
         four = st.snapshot(7.02)["four"]
