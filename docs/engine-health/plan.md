@@ -601,7 +601,8 @@ overlap, no matched figure. If 2 sinks through A's stop as through the base's, t
 shift of two steps did not stop it — which does not clear a share of
 the fuel in it. The order (the base after pulls, A, F and B each after a calm
 drive on its own bytes) is in every comparison; a second round
-the other way round is `docs/proposals.md` C11, the owner's to take.
+the other way round (`docs/proposals.md`, was C11) was dropped 22/12, the
+trim having taken the fixed sets' place.
 **A set in another session** is read against the base like the rest,
 with the drive before it, the minutes the engine was off and the intake
 said beside it; never against a set of another day as if the same.

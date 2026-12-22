@@ -6978,7 +6978,7 @@ last of the forms that name a cylinder**, kept for the swell alone;
 and A3 (the injectors' current at the fuse, `../proposals.md`) no
 longer the floor's next reading. The order below is the new one. One evening's stops and a calibration that
 rests on F against the fed sets: a second evening (`../proposals.md`,
-C11) and the stops that move one contrast each would hold or break it —
+was C11) and the stops that move one contrast each would hold or break it —
 **done 22/12 (S1, *One contrast at a time*): on F again 3 reads level with
 2 (−0.6 steps) and gives 10 points less, so the ground holds**; what the
 engine adds to 2 less 3 off F's split is no longer signed (+0.2, −2.5 to

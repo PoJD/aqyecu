@@ -29,62 +29,18 @@ at home. A symptom or hypothesis by its number (S1, H13) is `open.md`'s.
 
 ---
 
-## Where the work stands, and what holds it up — 19/12/2026
+## Where the work stands, and what holds it up — 22/12/2026
 
-*From the review of 18/12/2026* (*the owner's request*: the three
-repositories read for what would move the car's open symptoms on —
-software first, hardware where it helps — and for figures the converter
-could show as cars do today; *agreed with the owner* as a review). What
-it proposed first is done: the ECU's own frame 0x6B0 (was C1) is in the
-ECU since 19/12 (`…-wot3-tel2`, `90`, `91`; `ecu/README.md`, *The ECU's
-own figures on the bus*), read after every capture by
-`tools/aftercapture.py` (was F1), and **the converter's version 3.0,
-which reads it** (was E9, with E2, E3 and E4), **is in the car since
-19/12** (canfuel's
-[`changelog.md`](https://github.com/PoJD/canfuel/blob/main/docs/firmware/changelog.md)).
+**The image in the ECU holds the symptom, not the cause**: `…-air-tel8`
+release 6, a fuel factor for each cylinder and the ECU trimming the four
+itself at a standing idle (*the owner*, 22/12: left running). Its frames
+carry what a drive used to need VCDS for, and the converter's 6.0 shows
+it and switches the trim. What makes cylinder 3 short is not named (the
+ranking: `engine-health/open.md`, *The idle's candidates, ranked*);
+nothing stands at the car, and the next confirmed step is the spring's
+session (`plan.md` Step 3).
 
-**The image in the ECU holds the symptom, not the cause** (*measured*,
-`88`, `91`): the four cylinders within about 3.6 % of a stroke of their
-mean, 014 about one a minute, the grade 40. What makes cylinder 3 short
-is not named — H13, H1, H0, H20, H4 in the ranking's order (H4 to fifth 21/12) — and the
-confirmed steps are the
-spring's session (`plan.md` Step 3) and, first, **the owner's word on
-the trim** (`plan.md` *Next*). **`…-wot4-air-tel7`'s drive** — **written 21/12** and driven on
-`102` and `103` and closed there (*the owner*, 21/12: the knock watched
-on the MFD; its warm stop and the pulls over 30 °C dropped): the front probe at every conversion on a third frame (was C15
-here; `ecu/README.md`, *The front probe at every conversion*; **read by
-the tools since 21/12**, was F7 here — the same ripple at half the
-error, the second harmonic the first one's distortion, the lambda
-controller's hold to a pass: `engine-health/open.md` S1, *The probe at
-every conversion*) and the
-spark taken off by the intake air from 5,000 rpm (`engine-health/open.md`
-S4, *The knock by the intake air*, *Release 3 read*). **C14's evening —
-the idle's bytes in four sets, one standing evening on release 3, no
-write** (was C14 here) — and **the idle's four bytes trimmed
-by the ECU itself** (was C18 here: each cylinder's roughness levelled
-as the engine runs) — **both done in one evening, 21–22/12**
-(`engine-health/open.md` S1, *The trim on the car*, *One contrast at a
-time*): the trim built 21/12 as `…-air-tel8`, **release 6 since the audit's A016 held
-release 4 and its A017 release 5**, written the same night (`ecu/README.md`,
-*The idle's bytes trimmed by the ECU*, *What the audit changed*, *What
-the audit changed again*;
-`ecu/cylfuel.py trim` replays its
-rule), **with the SET taken with the engine running in it** (was C16
-here: the sets alternated inside one stop — from release 5 standing at
-the idle only; *The requests with the
-engine running*), which C14's sets were sent by.
-**`wot4` and `tel3`** (were C7 and C8 here, with C9 and C10) **were
-written in one image 19/12 evening** and read on `92`–`94`
-(`engine-health/idle-log.md`): the knock held in 5th as predicted, the
-second frame VCDS's field by field but for the idle's spark, the
-fault memory cleared over CAN. **That spark** (was F5 here: 0x6B1 to
-carry the idle's spark as VCDS shows it) **was read in the code and
-built the same night as `…-wot4-tel4`, and written** the same night
-(`96`: 003.4 agrees at the idle; its reasons in
-[`plan.md` at ae227e4](https://github.com/PoJD/aqyecu/blob/ae227e4/docs/engine-health/plan.md),
-*`tel4` — why*).
-
-**Three things hold the work up:**
+**What holds the work up:**
 
 1. **Nothing reads cylinder 3 with the intake on.** The bus carries one
    engine speed for every 180° of crank (canfuel's
@@ -94,24 +50,13 @@ built the same night as `…-wot4-tel4`, and written** the same night
    inlet valve from the exhaust valve; every reading that could name the
    cause sits behind the upper intake (*The review of 10/12*, below) —
    or is A1 and A2.
-2. **Data come only when the laptop rides along**: 91 captures. An
-   everyday drive leaves the display's photographs, since 19/12 with the
-   ECU's own figures on them — **032 among them** (Adapt1, Adapt2; a
-   need that moves up to thirteen points from day to day,
-   [`lambda-adaptation.md`](engine-health/lambda-adaptation.md)), the
-   knock control's retard, the misfires by cylinder. What a drive still
-   wants VCDS for: the fault memory, 003 and 055
-   ([`vcds.md`](engine-health/vcds.md), *What VCDS is still needed for*)
-   — what `tel3` is for ([`plan.md`](engine-health/plan.md)).
-3. **The converter's program memory is full**: 126 bytes free of 32,768
-   at version 3.0, about 1.1 KB at 5.0 after canfuel's `optimisation.md`
-   §13 (canfuel's `README.md`, its generated block) — E7; the larger PIC
-   (was E1) is closed.
+2. **Data come only when the laptop rides along.** An everyday drive
+   leaves the display's photographs alone.
+3. **The converter's program memory is full** (canfuel's `README.md`,
+   its generated block) — E7.
 
-**What the owner took from it, 18/12 evening, still open**: **A1 and
-A2 — not now**, they do not
-draw him for the moment. The rest stands as proposed; the spring's
-session (*B*) and `plan.md`'s other steps stand as they were.
+**A1 and A2 — not now** (*the owner*, 18/12): they do not draw him for
+the moment. The rest stands as proposed.
 
 ---
 
@@ -235,20 +180,6 @@ and the swell came back at once. Chance: low.
 500–900 Kč the kit, 15 minutes. H20 has never had it (`refuted.md` C13); a
 clear test does not clear a small weep. Put back while the level holds
 (the independent review, agreed).
-
-### A7. The six resistances at the ECU's plug (6n reshaped)
-
-*The independent review's proposal (14/12).* With the ECU's plug off and
-the injectors left on, each pair of control pins measures two branches in
-series; six pairs give the four branches, `R13 − R12` and `R34 − R24` each
-3's branch less 2's. Nothing to buy, **only when the plug comes off for
-something else** — the plug off resets the adaptations; the pins (T80 73 /
-80 / 58 / 65 for 1 to 4) are from a Golf's diagram, *not checked* on this
-car. As a reading for the idle the review of 10/12 would not spend on it
-(*The review of 10/12*, item 2). **21/12**: the front probe read by
-cylinder has 3's fuel arriving at the floor (`open.md` S1, *The mixture
-by cylinder, from the front probe*); a raised resistance in 3's branch
-is no longer asked for by any reading.
 
 ---
 
@@ -379,24 +310,6 @@ factor — read on 006 at a session's start and end. Its `--expect`, written
 into `plan.md` Part 2 if he takes it: the air over the model 0.95–1.0 at
 20–35°, every pull high, the idle predicted unmoved.
 
-### C11. The sets of the idle's bytes again, in the other order, and once on unchanged bytes
-
-*New 20/12, from the audit's A013.3.* The sets `plan.md` names read
-the base after a drive with pulls, A, F and B each after a calm drive
-that brings the intake air back to the stop before's start (*the
-owner*, 20/12, on A014.3), always in that order, so each set's stop
-starts from another history. **In part done 22/12**: C14's stops one
-after another, B first and last — the probe's contrasts held within two
-steps, **the strokes' work did not** (1 +6.5, 2 −6.4 points between the
-two B's), so the order and the time do move the levels. A second
-evening — **B before A**, and **one stop on the image's own four after a
-stop** (the restart and the calm drive alone, nothing changed) — would measure what the
-order and the restart move by themselves, beside what the bytes move. Its
-cost: another two hours at the car, no write. **The first evening
-(20–21/12, `98`–`101`) showed 0x6B2 settled on the base, A and F and
-every stop held whole** (B's across two starts, labelled on the
-owner's word).
-
 ### C12. Which change of 14–17/12 took the swell
 
 *New 21/12, from set F (`100`).* The factory's split at the idle on
@@ -409,39 +322,14 @@ swell**; if the swell stays away on them, something else the images
 of 14–17/12 changed took it: the spark 8 steps earlier at the idle
 (`81`), the lambda controller's smaller swing and the throttle model's
 fit (`85`, together), the misfire gate (`86`, counts and does not act).
-A `-tel6` image with **one of them taken back at a time**, set F's four
-written over CAN for its stop, would say which — the spark first (one
+A `-tel8` image with **one of them taken back at a time**, set F's four
+written over CAN (a SET, the trim off with it) for its stop, would say which — the spark first (one
 recipe step, `ecu/sparkmap.py`), then the swing, then the fit. What it
 gives: the swell's own cause apart from 3's floor — for H23 and H8 if it
 is the fit, for a lean margin's kernel if it is the spark (`open.md`,
 *Re-read 21/12, set F*). Its cost: a write and a captured evening for
 each, every one on a long warm stop (a swell's first minute has ranged
 0–17); risk none beyond F's own misfires on that stop.
-
-### C17. A spark of each cylinder's own at the idle — 3 fired earlier alone
-
-*New 21/12, the owner's question: what else in software could mask or
-remove 3's fault, the mixture's or the burn's.* **Behind C18** (*the
-owner*, 21/12: the spark was seen to do nothing for 3; C18, the trim, was the
-better chance and is read: it levels the mean, `open.md` S1). **Its ground as
-first written here — "a slow burn wants its spark earlier" — was
-measured against on 13–14/12 and should not have been given**: the
-spark series (`70`–`73`, the factory's fuel, the idle's spark from
-−4.4° to +9.8°) left 3's floor at −7.1, −8.5 and −7.0 %, **−0.13 ± 0.09
-points a degree where a slow burn gives +0.4**, and its weak strokes,
-its swells and 014 flat (`engine-health/open.md` S1, *The spark series
-read*; `engine-health/refuted.md` C37). **What is left of it**
-(*reasoned*): 3 answered the spark as the other three did — the
-engine's work for its charge rose 1.7 % a degree on all four — so a
-spark of 3's own would lift **3's mean** by about that, and three to
-five degrees would stand in for some of B's fuel; **its weak strokes
-and the misfires counted on it, which the fuel took down sevenfold
-(`100` against `101`) and the spark left where they were, would come
-back with the fuel taken off.** A lever on the level alone, traded
-against the one that also takes the weak strokes. *Not read*: the
-idle's spark is fired at a time, not at an angle (`ecu/README.md`, *The
-idle's spark is fired by time*), and where a cylinder's own offset
-would enter that. It hides; a seat that leaks goes on leaking.
 
 ### C19. The coil's charge at the idle
 
@@ -452,7 +340,7 @@ calibration change, both pairs (the coil fires 1 with 4 and 2 with 3).
 *Not read*: where that table is, and how near the coil's limit the
 factory's charge stands. The coil, the leads and the plugs are new and
 moved nothing, so the spark's energy is not short by a fault — **a low
-chance**, and cheap only if the table is found while C17 is read.
+chance**, and cheap only if the table is found at the desk first.
 
 ### C20. When the fuel is injected, at the idle
 
@@ -513,11 +401,9 @@ reads it as it reads a capture, and handing the files over from the garage.
   stops in place of nineteen (`open.md` S1: nothing measured follows
   them); S12's rare reopenings with no "teď"; a hot day's pulls with no
   laptop; no photographs of the display (`tools/displaylog.py`).
-- **With a K-line transceiver, read-only**: 032, 014 and the fault memory
-  after every drive. **The K-line was declined on 22/11** (the owner
-  stayed with VCDS, for 014); it is raised again for the adaptation's
-  daily swing, known since 28/11. His to decide. A tester and the logger
-  cannot share the line: it stands back when VCDS is connected.
+- **No K-line needed**: 032, the misfires by cylinder and the fault
+  memory are on the ECU's own frames 0x6B0 and 0x6B1 (since 19/12), so
+  writing the bus down is enough.
 - *Not checked*: where it would sit and what powers it; its start-up time
   against the first frames of a cold start.
 
@@ -544,12 +430,6 @@ are free). Need the program memory: E7, or what is left at 5.0.
 - **Slow reopenings a drive** (S12): `tipinscan.py`'s rule — a
   full-throttle reopening whose torque takes half a second or more to come
   back.
-- **The share of the warm idle spent in a swell**: the weakest cylinder
-  under about −15 %. It is what `plan.md` Step 3 is to move; a mean over
-  the drive blurs floor and swell.
-- **What the drive was before its stops**: the highest engine speed, the
-  seconds above 3,000 rpm, the pulls — the question of `calm1`, out of the plan since 21/12 (whether a stop
-  swells without pulls before it) from everyday drives.
 
 ### E6. Figures a car shows today
 
@@ -586,8 +466,9 @@ of `FuelNow`).
 bits, and supplies the sensors from pin C6; each idea is a sensor and rows
 in the TRI file.
 
-- **A wideband lambda controller with an analog output.** Lambda is not on
-  the bus, so this would be the first live view of the mixture (S19). It
+- **A wideband lambda controller with an analog output.** The ECU's frames
+  carry its two switching probes and its controller (on the display too),
+  not the air-fuel ratio itself, which only this would read (S19). It
   needs a sensor boss in the exhaust.
 - **A fuel pressure sender, 0–5 V, on the rail** (H7; 8u would gauge it
   once): live, whether it moves when the idle stumbles.
@@ -676,7 +557,8 @@ is ever made for another reason**, by what it would give:
    for a Hall sensor, a capture timer, and a tap that cannot load the
    signal the engine runs on. **Only after A1** has shown what such an
    input must take and whether the reading is worth having on every drive.
-2. **A K-line transceiver** — D2's, if it is not in a logger.
+2. **A K-line transceiver** — little left for it: the ECU's frames carry
+   what it was wanted for.
 3. **A header for the USBtin** (D1).
 4. **The transceiver's STBY on a pin** and **the hold-up supply, B1**: a
    Schottky in the 5 V feed, a bulk capacitor behind it and a sense line
@@ -732,9 +614,19 @@ is ever made for another reason**, by what it would give:
   the base, on B and trimmed, and a second trimmed stop did not take 3
   down (`engine-health/open.md` S1, *The four together, set by set*, *The
   trim on the car*; S3, *A count, stroke by stroke*).
+- **The sets of the idle's bytes again, in the other order** (was C11,
+  from the audit's A013.3) — made redundant 22/12: no fixed sets are
+  compared any more, the ECU trims the four itself.
+- **A spark of each cylinder's own at the idle** (was C17) — made
+  redundant 22/12: what was left of it lifted cylinder 3's mean, which
+  the trim now does by fuel; the spark series had left 3 where it was
+  (`refuted.md` C37).
+- **The six resistances at the ECU's plug** (was A7, 6n reshaped) — made
+  redundant: the front probe read by cylinder has 3's fuel arriving
+  (`open.md` S1, *The mixture by cylinder, from the front probe*), and
+  no reading asks for a raised resistance in 3's branch.
 - **For S1 and S3 the reviews would not spend on** (*the owner decides;
-  `plan.md` is unchanged*): 6n as a reading for the idle (A7 is its
-  reshaped form), 8u the rail's gauge, 8af the supply's cables, 8ag the
+  `plan.md` is unchanged*): 6n as a reading for the idle, 8u the rail's gauge, 8af the supply's cables, 8ag the
   breather, 8e's checks, H2's leak, H8's throttle — none can pick a
   cylinder; more cleaner in the tank or another hydrogen clean — five
   tries, nothing kept (`open.md` H13).
@@ -796,7 +688,7 @@ order, not a calibrated probability — the independent review, 14/12):
 | chamber or ring-groove deposit on 3 with the valves tight (H13) | about 6 % (10) | the leak-down at the oil filler; the soak's before and after |
 | oil down one stem or guide of 3 (H18, its one-valve form) | about 3 % (5) | plug 3 beside the others; the borescope |
 | coolant into 3 (H20) | about 2 % (3) | A6; bubbles at the tank in the leak-down |
-| injector 3's wire or driver (H4) | 2 % at most (*disputed*, item 2) | A3, A7 |
+| injector 3's wire or driver (H4) | 2 % at most (*disputed*, item 2) | A3 |
 | something not on the list | about 7 % | — |
 
 **Re-read 10/12 evening** (*agreed with the owner*; `open.md` S1, *What
