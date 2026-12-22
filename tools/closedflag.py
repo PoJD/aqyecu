@@ -1,0 +1,296 @@
+#!/usr/bin/env python3
+"""The closed-throttle flag while the car moves: how often it turns, and
+the spark each side of it.
+
+Written 22/12/2026 for `docs/engine-health/open.md` S12, *the owner's*
+jerk at a light held pedal, and for the image that answers it
+(`ecu/README.md`, *The closed throttle's flag, and the spark it
+switches*, *The table brought to the main map*): the ECU's closed-throttle
+flag is the throttle body's idle switch read straight, with no time and no
+hysteresis off the idle, and while it is set the spark comes from the
+released-pedal table and not from the main map -- 11 to 15 degCA apart in
+the factory's calibration. A pedal held where the lever just rests on the
+idle actuator turns the switch on and off, and each turn stepped the
+spark.
+
+**The flag on the bus**: 0x280's throttle byte (b5) stands at its floor
+whenever the flag is set, whatever the plate's angle, and follows the
+plate when it is clear. The floor is the capture's own -- the byte it
+stands on most at a standing idle (35 on this throttle body, 38 on the one
+before); the flag is read as set at the floor and one count over it.
+
+For each capture, **moving** (`MOVING_KMH` and over, the engine over
+`MOVING_RPM`):
+
+* **the flips**: every turn of the flag, and a minute;
+* **the chatter**: a flip with two more within `CHATTER_S` either side;
+  **an episode** is chatter with no gap of `EPISODE_GAP_S` in it -- what
+  a pedal held at the switch gives, and what a plain release or a plain
+  reopening does not;
+* **the spark each side** (a capture with 0x6B0 and 0x6B1): for every
+  flip, 0x6B1's spark last before it and first after it (a sample every
+  80 ms; each within `SIDE_S`, no other flip between, the one after
+  `LAG_S` and more behind the flip -- the byte is a firing behind the
+  flag), the flag clear less the flag set -- **the step the turn itself makes**, before the
+  load has moved -- its median by engine speed and by the load `A6`
+  (0x6B0's, at the flip), and over the cells the image moves
+  (`CELLS_RPM`, `CELLS_LOAD`);
+* **the ECU's misfire counts with the car moving** (0x6B0's counters,
+  `misfthreshold.rises()`), and how many of them came within
+  `AFTER_FLIP_S` after a flip (open.md S3, *The same 64 against the
+  closed throttle's flag*).
+
+    python tools/closedflag.py FILE...           a block a capture, and the captures together
+    python tools/closedflag.py FILE... --flips   every flip in an episode too: time, speed, load, the spark each side
+
+Read only. Standard library only."""
+from __future__ import annotations
+
+import argparse
+import bisect
+import collections
+import os
+import statistics
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+sys.path.insert(1, os.path.join(HERE, "..", "ecu"))
+import canlog  # noqa: E402
+import ecuframe  # noqa: E402
+import m59tel  # noqa: E402
+import misfthreshold  # noqa: E402
+import tipinscan  # noqa: E402
+
+MOVING_KMH = 3.0
+MOVING_RPM = 900.0
+RUNNING_RPM = 300.0
+STANDING_KMH = 0.1
+FLOOR_OVER = 1            # the flag reads set at the floor and one count over
+CHATTER_S = 0.75
+CHATTER_FLIPS = 3         # the flip itself and two more inside CHATTER_S either side
+EPISODE_GAP_S = 1.5
+SIDE_S = 0.25
+LAG_S = 0.03              # the spark byte is a firing behind the flag
+GAP_S = 0.1               # a frame's time counts for no more than this
+RPM_BANDS = (900, 1300, 1550, 2050, 2700, 3300, 4300)
+LOAD_BANDS = (0, 26, 30, 36, 44, 256)
+CELLS_RPM = (1550, 4300)  # where the image's nine cells carry the table
+CELLS_LOAD = (30, 48)
+AFTER_FLIP_S = 0.6        # a count this soon after a flip follows it
+
+
+def floor_of(rows):
+    """The flag's floor: the throttle byte the capture stands on most
+    with the engine running and the car at rest -- the idle, the flag
+    set; a capture with no such frame, the least byte with the engine
+    running (before the start the byte reads 0 on some captures)."""
+    running = [r[2] for r in rows if r[1] > RUNNING_RPM]
+    idle = collections.Counter(r[2] for r in rows
+                               if r[1] > RUNNING_RPM and r[7] < STANDING_KMH)
+    if idle:
+        return idle.most_common(1)[0][0]
+    return min(running, default=0)
+
+
+def flag_rows(path, frames=None):
+    """(rows, floor): `tipinscan.read()`'s rows and the flag's floor."""
+    rows = tipinscan.read(path, frames)
+    return rows, floor_of(rows)
+
+
+def flips(rows, floor):
+    """(moving seconds, [(t, rpm, closing)]) -- every turn of the flag
+    with the car moving; `closing`: the flag turned on."""
+    out, moving, last_t, prev = [], 0.0, None, None
+    for r in rows:
+        t, rpm, thr, kmh = r[0], r[1], r[2], r[7]
+        on_road = kmh >= MOVING_KMH and rpm > MOVING_RPM
+        if last_t is not None and on_road:
+            moving += min(t - last_t, GAP_S)
+        last_t = t
+        closed = thr <= floor + FLOOR_OVER
+        if prev is not None and closed != prev and on_road:
+            out.append((t, rpm, closed))
+        prev = closed
+    return moving, out
+
+
+def episodes(times):
+    """([index of every flip in chatter], the number of episodes)."""
+    chat = [i for i, t in enumerate(times)
+            if (bisect.bisect_right(times, t + CHATTER_S)
+                - bisect.bisect_left(times, t - CHATTER_S)) >= CHATTER_FLIPS]
+    count, last = 0, None
+    for i in chat:
+        if last is None or times[i] - last >= EPISODE_GAP_S:
+            count += 1
+        last = times[i]
+    return chat, count
+
+
+def sides(rows, floor, turns, tel, second):
+    """[(t, rpm, load, the spark with the flag set, with it clear)] for
+    every flip that has 0x6B1's spark on both sides: the last sample
+    before it and the first `LAG_S` and more after it (the byte is a
+    firing behind the flag), each within `SIDE_S` and with no other flip
+    between it and the flip, nor `LAG_S` before the first -- the step of
+    the turn itself, not of what the load does after a release. The load is 0x6B0's last at the flip,
+    None without one."""
+    load = [(r.t, r.fields["load"]) for r in tel
+            if r.page == 0 and "load" in r.fields]
+    load_t = [t for t, _ in load]
+    spark = [(r.t, m59tel.scaled2("spark_all", r.fields["spark_all"]))
+             for r in second if "spark_all" in r.fields]
+    spark_t = [t for t, _ in spark]
+    # every turn of the flag, moving or not: a sample is of one side only
+    # while no turn lies between it and the flip
+    every, prev = [], None
+    for r in rows:
+        closed = r[2] <= floor + FLOOR_OVER
+        if prev is not None and closed != prev:
+            every.append(r[0])
+        prev = closed
+    out = []
+    for t, rpm, closing in turns:
+        i = bisect.bisect_left(spark_t, t) - 1         # the last before the flip
+        j = bisect.bisect_left(spark_t, t + LAG_S)     # the first the turn has reached
+        k = bisect.bisect_left(every, t)
+        if i < 0 or j >= len(spark) or k >= len(every) or every[k] != t:
+            continue
+        before, after = spark[i], spark[j]
+        if (t - before[0] > SIDE_S or after[0] - t > SIDE_S
+                or (k > 0 and every[k - 1] > before[0] - LAG_S)
+                or (k + 1 < len(every) and every[k + 1] <= after[0])):
+            continue
+        shut, clear = (after[1], before[1]) if closing else (before[1], after[1])
+        n = bisect.bisect_right(load_t, t) - 1
+        out.append((t, rpm, load[n][1] if n >= 0 and t - load_t[n] < 1.0 else None,
+                    shut, clear))
+    return out
+
+
+def counts(rows, turns, tel):
+    """(the ECU's misfire counts with the car moving, those within
+    `AFTER_FLIP_S` after a flip)."""
+    times = [r[0] for r in rows]
+    flip_t = [t for t, _, _ in turns]
+    moving = after = 0
+    for t, _ in misfthreshold.rises(tel):
+        j = bisect.bisect_right(times, t) - 1
+        if j < 0 or rows[j][7] < MOVING_KMH or rows[j][1] <= MOVING_RPM:
+            continue
+        moving += 1
+        k = bisect.bisect_right(flip_t, t) - 1
+        after += k >= 0 and t - flip_t[k] <= AFTER_FLIP_S
+    return moving, after
+
+
+def band(v, edges):
+    for a, b in zip(edges, edges[1:]):
+        if a <= v < b:
+            return a, b
+    return None
+
+
+def in_cells(rpm, load):
+    return (load is not None and CELLS_RPM[0] <= rpm < CELLS_RPM[1]
+            and CELLS_LOAD[0] <= load < CELLS_LOAD[1])
+
+
+def read(path):
+    """One capture's figures as a dict: `floor`, `moving_min`, `flips`,
+    `chatter`, `episodes`, and with both frames `sides` and `counts`."""
+    frames = canlog.parse_file(path)
+    rows, floor = flag_rows(path, frames)
+    moving, turns = flips(rows, floor)
+    chat, count = episodes([t for t, _, _ in turns])
+    out = {"name": os.path.basename(path), "floor": floor,
+           "moving_min": moving / 60.0, "flips": len(turns),
+           "chatter": len(chat), "episodes": count, "turns": turns,
+           "in_chatter": set(chat), "sides": None, "counts": None}
+    if any(f.can_id == m59tel.CAN_ID2 for f in frames):
+        tel, _, second = ecuframe.read_both(path, frames)
+        out["sides"] = sides(rows, floor, turns, tel, second)
+        out["counts"] = counts(rows, turns, tel)
+    return out
+
+
+def step_lines(found, out):
+    """The step by engine speed, by load, and over the image's cells."""
+    def line(label, part):
+        if not part:
+            return
+        step = [clear - shut for _, _, _, shut, clear in part]
+        print(f"    {label:<22} {len(part):5d}   {statistics.median(s for _, _, _, s, _ in part):6.2f}"
+              f"   {statistics.median(c for _, _, _, _, c in part):6.2f}"
+              f"   {statistics.median(step):+6.2f}"
+              f"   {sum(abs(s) >= 6.0 for s in step) / len(step):5.0%}", file=out)
+
+    print("    the spark each side of a flip, degBTDC (0x6B1), and the step the "
+          "turn makes -- the flag clear less the flag set:", file=out)
+    print("                           flips      set    clear     step   "
+          "6 deg and over", file=out)
+    for a, b in zip(RPM_BANDS, RPM_BANDS[1:]):
+        line(f"{a:,}-{b:,} rpm", [s for s in found if band(s[1], RPM_BANDS) == (a, b)])
+    for a, b in zip(LOAD_BANDS, LOAD_BANDS[1:]):
+        label = f"A6 {a}-{b}" if b < 256 else f"A6 {a} and over"
+        line(label if a else f"A6 under {b}",
+             [s for s in found if s[2] is not None and band(s[2], LOAD_BANDS) == (a, b)])
+    line("the cells moved", [s for s in found if in_cells(s[1], s[2])])
+
+
+def report(caps, show_flips=False, out=sys.stdout):
+    pooled = []
+    for c in caps:
+        print(f"{c['name']}: the closed-throttle flag while moving "
+              f"({c['moving_min']:.1f} min; the throttle byte's floor {c['floor']})", file=out)
+        if c["moving_min"] <= 0:
+            print("    the car did not move", file=out)
+            continue
+        per = c["moving_min"]
+        print(f"    {c['flips']} flips ({c['flips'] / per:.1f} a minute), "
+              f"{c['chatter']} of them in chatter, {c['episodes']} episodes "
+              f"({c['episodes'] / per:.2f} a minute)", file=out)
+        if c["sides"] is None:
+            print("    no 0x6B1: the spark each side not read", file=out)
+            continue
+        step_lines(c["sides"], out)
+        print(f"    the ECU's misfire counts with the car moving: {c['counts'][0]}, "
+              f"{c['counts'][1]} of them within {AFTER_FLIP_S} s after a flip", file=out)
+        pooled += c["sides"]
+        if show_flips:
+            by_t = {s[0]: s for s in c["sides"]}
+            print("    every flip in chatter:      t    rpm   A6      set    clear", file=out)
+            for i in sorted(c["in_chatter"]):
+                t, rpm, closing = c["turns"][i]
+                s = by_t.get(t)
+                tail = (f"  {s[2] if s[2] is not None else '-':>3}   {s[3]:6.2f}   {s[4]:6.2f}"
+                        if s else "    -        -        -")
+                print(f"      {'on ' if closing else 'off'}            {t:8.2f}  {rpm:5.0f}{tail}",
+                      file=out)
+    if len(caps) > 1 and pooled:
+        moving = sum(c["moving_min"] for c in caps)
+        print(f"together: {len(caps)} captures, {moving:.0f} min moving, "
+              f"{sum(c['flips'] for c in caps)} flips, "
+              f"{sum(c['episodes'] for c in caps)} episodes "
+              f"({sum(c['episodes'] for c in caps) / moving:.2f} a minute)", file=out)
+        step_lines(pooled, out)
+        both = [c["counts"] for c in caps if c["counts"]]
+        print(f"    the ECU's misfire counts with the car moving: {sum(a for a, _ in both)}, "
+              f"{sum(b for _, b in both)} of them within {AFTER_FLIP_S} s after a flip", file=out)
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0],
+                                 formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("files", nargs="+", metavar="FILE")
+    ap.add_argument("--flips", action="store_true",
+                    help="every flip in chatter too")
+    a = ap.parse_args(argv)
+    report([read(p) for p in a.files], a.flips)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

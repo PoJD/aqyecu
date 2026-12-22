@@ -34,6 +34,18 @@ class TheFour(unittest.TestCase):
         four = st.snapshot(0.2)["four"]
         self.assertEqual((four["display"], four["crc_bad"]), (5555, 2))
 
+    def test_every_releases_own_four_is_found(self):
+        """A release whose recipe is a spark recipe (release 7: the
+        released-pedal table moved on release 6) has the own four of the
+        recipe it stands on."""
+        own = {int(k): livepage.own_four(e["recipe"])
+               for k, e in livepage.RELEASES.items()}
+        self.assertEqual(own[6], [128, 128, 138, 134])
+        self.assertEqual(own[7], own[6])
+        self.assertNotIn(None, own.values())
+        self.assertIsNone(livepage.own_four(None))
+        self.assertIsNone(livepage.own_four("no-such-recipe"))
+
     def burst(self, st, t, rpm=800.0):
         q = int(rpm * 4)
         st.feed(canlog.Frame(round(t * 1000) & 0xFFFF, 0x280,

@@ -373,6 +373,138 @@ class TheIntakeAir(OnTheImage):
         self.assertIn("     5000  B        0   -1   -3   -4", out)
 
 
+class TheReleasedPedal(OnTheImage):
+    """The spark with the closed-throttle flag set (README, *The closed
+    throttle's flag, and the spark it switches*): the table read, its
+    rows above the idle's moved by a recipe, never far over the main
+    map's spark."""
+    CELLS = {(4000, 30): 61, (4000, 36): 61}
+
+    def test_the_table_is_read_under_its_own_axes(self):
+        rows = sparkmap.closed_grid(self.orig)
+        self.assertEqual((len(rows), len(rows[0])), (7, 4))
+        self.assertEqual(rows[4:], [[43, 45, 46, 47], [46, 51, 53, 54],
+                                    [46, 53, 57, 58]])
+        other = bytearray(self.orig)
+        other[m59img.IDLE_TABLE + 2] += 1
+        with self.assertRaisesRegex(ValueError, "released-pedal table"):
+            sparkmap.closed_grid(bytes(other))
+
+    def test_a_cell_reads_over_the_fitted_scale_as_the_frame_has_it(self):
+        self.assertEqual(sparkmap.closed_angle(51), 15.5)
+
+    def test_the_step_is_the_main_maps_spark_less_the_tables(self):
+        rows, cv = sparkmap.grid(self.orig), sparkmap.curve(self.orig)
+        crows = sparkmap.closed_grid(self.orig)
+        self.assertEqual(sparkmap.closed_step(rows, crows, cv, 4000, 30),
+                         sparkmap.angle(rows, cv, 4000, 30) - 17.0)
+        # between two rows and two columns both are weighed, then floored
+        self.assertEqual(sparkmap.closed_step(rows, crows, cv, 3500, 33),
+                         sparkmap.angle(rows, cv, 3500, 33)
+                         - sparkmap.closed_angle(53))
+        # held past the last row and the first column
+        self.assertEqual(sparkmap.closed_step(rows, crows, cv, 5000, 10),
+                         sparkmap.angle(rows, cv, 5000, 10)
+                         - sparkmap.closed_angle(46))
+
+    def test_a_recipe_moves_its_cells_and_nothing_else(self):
+        entry, img, rows = sparkmap.make(self.orig, "shut", WOT4, {}, "the flag",
+                                         closed=self.CELLS)
+        self.assertEqual(entry, {"from": WOT4, "why": "the flag", "closed": {
+            "4000": {"30": [53, 61], "36": [57, 61]}}})
+        base = m59img.shaped(self.orig, WOT4)[0]
+        self.assertEqual(rows, sparkmap.grid(base))
+        self.assertEqual(sparkmap.closed_grid(img)[6], [46, 61, 61, 58])
+        self.assertEqual(sparkmap.closed_grid(img)[:6], sparkmap.closed_grid(base)[:6])
+        lo, hi = m59img.BALANCE
+        self.assertEqual({a for a in range(len(img)) if img[a] != base[a]
+                          and not lo <= a < hi},
+                         {m59img.closed_cell(4000, 30), m59img.closed_cell(4000, 36)})
+        self.assertEqual(m59img.closed_cell(4000, 30), 0x0B878)
+        sparkmap.store("shut", entry, self.store)
+        self.assertEqual(m59img.shaped(self.orig, "shut")[0], img)
+        self.assertEqual(sparkmap.closed_cells_of("shut"),
+                         {(4000, 30): (53, 61), (4000, 36): (57, 61)})
+        self.assertEqual(sparkmap.cells_of("shut"), sparkmap.cells_of(WOT4))
+        with open(self.store, encoding="utf-8") as fh:
+            self.assertIn('      "4000": {"30": [53, 61], "36": [57, 61]}\n', fh.read())
+
+    def test_what_it_refuses(self):
+        for closed, why in (
+                ({(4000, 36): 63}, "over the main"),         # 24.5 for 22.5
+                ({(4000, 30): 40}, "needs --beyond"),        # 13 under
+                ({(4000, 30): 53}, "already"),
+                ({}, "no cell given")):
+            with self.assertRaisesRegex(ValueError, why):
+                sparkmap.make(self.orig, "shut", WOT4, {}, closed=closed)
+        sparkmap.make(self.orig, "shut", WOT4, {}, closed={(4000, 36): 63},
+                      beyond=True)
+        rows = sparkmap.closed_grid(self.orig)
+        self.assertEqual(sparkmap.closed_edits(["3000-4000:30,36=60", "1800:44=orig"], rows),
+                         {(3000, 30): 60, (3000, 36): 60, (4000, 30): 60,
+                          (4000, 36): 60, (1800, 44): 47})
+        for spec, why in (("1280:30=50", "no row"),          # the idle's rows
+                          ("4000:40=50", "no column"),
+                          ("4000:30=300", "a byte or"), ("4000=50", "RPM:LOAD=VALUE")):
+            with self.assertRaisesRegex(ValueError, why):
+                sparkmap.closed_edits([spec], rows)
+        with self.assertRaisesRegex(ValueError, "given twice"):
+            sparkmap.closed_edits(["4000:30=60", "4000:30=61"], rows)
+        for entry, why in (
+                ({"from": WOT4, "closed": {"1280": {"30": [39, 45]}}}, "the idle's"),
+                ({"from": WOT4, "closed": {"4000": {"40": [57, 61]}}}, "no column"),
+                ({"from": WOT4, "closed": {"4000": {"30": [52, 61]}}}, "53")):
+            with self.assertRaisesRegex(ValueError, why):
+                r = m59img.spark_recipe(entry, m59img.RECIPES)
+                with mock.patch.dict(m59img.RECIPES, {"bad": r}):
+                    m59img.shaped(self.orig, "bad")
+
+    def test_an_image_with_a_release_takes_its_own(self):
+        # a recipe that carries a release, as a ...-tel6 image does: the
+        # spark recipe on it is another image, and 0x6B2 says which
+        with mock.patch.dict(m59img.RECIPES, {
+                "kept": dict(m59img.RECIPES[WOT4], fuelsave=6),
+                "other": dict(m59img.RECIPES[WOT4], fuelsave=7)}):
+            entry = {"from": "kept", "closed": {"4000": {"30": [53, 61]}}}
+            for release, why in ((None, "names this image's own"),
+                                 (True, "names this image's own"),
+                                 (0, "names this image's own"),
+                                 (6, "release 6 is another recipe's"),
+                                 (7, "release 7 is another recipe's")):
+                with self.assertRaisesRegex(ValueError, why):
+                    m59img.spark_recipe(dict(entry, release=release), m59img.RECIPES)
+            rec = m59img.spark_recipe(dict(entry, release=8), m59img.RECIPES)
+            self.assertEqual(rec["fuelsave"], 8)
+            self.assertEqual(m59img.RECIPES["kept"]["fuelsave"], 6)
+            with self.assertRaisesRegex(ValueError, "--release N"):
+                sparkmap.make(self.orig, "shut", "kept", {}, closed=self.CELLS)
+        with self.assertRaisesRegex(ValueError, "`release` is for a `from`"):
+            m59img.spark_recipe({"from": WOT4, "release": 8,
+                                 "closed": {"4000": {"30": [53, 61]}}},
+                                m59img.RECIPES)
+        self.assertIn('    "release": 8\n', sparkmap.dumps(
+            {"shut": {"from": "kept", "why": "w", "release": 8,
+                      "closed": {"4000": {"30": [53, 61]}}}}))
+
+    def test_the_command_line(self):
+        code, out, _ = self.run_cli("closed", self.path)
+        self.assertEqual(code, 0)
+        self.assertIn("0x0B850", out)
+        self.assertIn("   1280      39     39     39     39   the idle's", out)
+        self.assertIn("   4000      46     53     57     58\n", out)
+        code, out, _ = self.run_cli(
+            "recipe", "shut", self.path, "--from", WOT4, "--closed",
+            "4000:30,36=61", "--why", "the flag", "--write")
+        self.assertEqual(code, 0, out)
+        self.assertIn("and 2 cells of the released-pedal table", out)
+        self.assertIn("4000 rpm, load  30:  53 ->  61  (+8 steps, +6.00 deg)", out)
+        self.assertIn("stored in spark_recipes.json", out)
+        code, out, _ = self.run_cli("closed", self.path, "--recipe", "shut")
+        self.assertEqual(code, 0)
+        self.assertIn("    61*    61*", out)
+        self.assertIn("     4000   30     6.25    0.25   <", out)
+
+
 class TheFile(OnTheImage):
     """spark_recipes.json as m59img.py reads it."""
 
@@ -412,7 +544,8 @@ class TheFile(OnTheImage):
         for name, entry in data.items():
             self.assertRegex(name, sparkmap.NAME)
             self.assertIn(name, m59img.RECIPES)
-            self.assertTrue(entry.get("spark") or entry.get("air"))
+            self.assertTrue(entry.get("spark") or entry.get("air")
+                            or entry.get("closed"))
             self.assertTrue(entry.get("why"), f"{name}: no `why`")
 
 

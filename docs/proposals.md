@@ -37,8 +37,9 @@ itself at a standing idle (*the owner*, 22/12: left running). Its frames
 carry what a drive used to need VCDS for, and the converter's 6.0 shows
 it and switches the trim. What makes cylinder 3 short is not named (the
 ranking: `engine-health/open.md`, *The idle's candidates, ranked*);
-nothing stands at the car, and the next confirmed step is the spring's
-session (`plan.md` Step 3).
+the next step at the car is release 7 — the released pedal's spark
+brought to the main map's, one write and one drive (`plan.md`, *Next*) —
+and after it the spring's session (`plan.md` Step 3).
 
 **What holds the work up:**
 
@@ -69,23 +70,27 @@ first**: the fuel maps from 1,480 rpm,
 which nothing has ever fitted (C23, with F8 before it); the trim's four
 through a cold start (C24); the knock at part throttle (C26, E12); the
 crank wheel's pair in the ECU's roughness (C25);
-the spark with the pedal released (C29). **What they do not carry**: a
+the spark with the pedal released (taken into `plan.md` 22/12 night as
+release 7; what it leaves is C30). **What they do not carry**: a
 misfire under load — there is none — and a fuel cell that would give 4
 or 3 its two to four per cent back. F9 keeps the reading as a tool.
 
 **C23, C25, C26 and C29 read together, the data and the code first**
-(*the owner*, 22/12 evening: all four now, the gate at which 014 counts
+(*the owner*, 22/12 evening: all four, the gate at which 014 counts
 last — the counts off the idle may be the car's jerk — and a proposal
 for him to approve; C24 not yet). What the reading gave turned the
-order round: **C29 first and alone in its image** — the ECU's
-closed-throttle flag chatters at a light held pedal and steps the spark
-11 to 13° with each turn, and more than half the counts off the idle
-follow a flip; **C26 and C23 with no change to the ECU** (the knock at
-part throttle was three knocks and a stored value; the fuel factor
-runs at every load, and nothing measures a cylinder's mixture off the
-idle); **C25's gate last**, on what is left of the counts once C29's
-image is read. **Nothing is built and nothing enters `plan.md` until
-he names it.**
+order round, and he took it up the same night: **C29 is in the plan** —
+the ECU's closed-throttle flag turns on and off at a light held pedal
+and steps the spark 11 to 15° with each turn; the image that takes the
+step out is built as release 7 (`engine-health/plan.md`, *Next —
+release 7*), S12 reopened on it and S31 added; **C26 and C23 with no
+change to the ECU** (the knock at part throttle was three knocks and a
+stored value — the rule that counts a knock was changed for it in
+`ecuframe.py` and in the converter; the fuel factor runs at every
+load, and nothing measures a cylinder's mixture off the idle); **C30,
+what release 7 leaves, and C25's gate last**, each on what release 7's
+drive shows. **Nothing more is built and nothing more enters `plan.md`
+until he names it.**
 
 ---
 
@@ -411,8 +416,8 @@ unit at 1,520–3,000 rpm** (the cut's +0.62 / +0.81 / +1.09), −0.13 and
 runs on band 1's correction; which of the bands above 2,520 rpm are
 learnt is not on the bus. **So nothing in the wheel's handling is
 wrong, and the wheel is not what makes the counts off the idle** —
-they follow the closed throttle's flag (C29; S3, *The same 64 against
-the closed throttle's flag*). The display's Rough on the overrun is
+they follow the closed throttle's flag (S3, *The same 64 against
+the closed throttle's flag*; release 7 in `plan.md`). The display's Rough on the overrun is
 the wheel's, as E12 has it.
 
 **What is left to change, and last** (*the owner*, 22/12 evening: the
@@ -420,7 +425,8 @@ gate at which 014 counts is moved last — the counts may be the car's
 jerk): misfire detection's load gate from 1,520 rpm (the curve at
 `0x9380`: 31 / 31 / 32 at 1,520 / 2,000 / 3,000 rpm) raised to about
 44, which would drop the counts at a flip and at a lift and leave the
-idle's and every loaded cell's. **Only once C29's image is read**: if
+idle's and every loaded cell's. **Only once release 7's drive is read**
+(`plan.md`): if
 the flag's spark step is what is counted, the counts fall with it and
 the gate stays; what is left then says whether the gate is worth an
 image. With that image, 204.1 whole (`C012`, `C013`) on a spare byte
@@ -473,7 +479,9 @@ throttle were three knocks and one stored value**: three single steps
 at 3,925 rpm, `A6` 71–90, in 5th at 128 km/h, the retard to 10.5 °CA —
 and that value put back about twenty-five times in the next three
 minutes, each return over the control's load booked as a knock by
-`ecuframe.py --knocks` (F10). On all eleven drives with the frame:
+`ecuframe.py --knocks` until its rule was changed the same evening
+(a knock is one step with the control working; `103` 7 knocks and 42
+values put back by it). On all eleven drives with the frame:
 2,680 s at part throttle over the control's load, cylinder 2 retarded
 for 48 s (23 s by 6 °CA and more), 44 of them on `103`; nine single
 steps at most. During the three knocks cylinder 2's window read 84–100
@@ -482,7 +490,10 @@ cell of the spark map is proposed**: there is no cell that knocks, one
 spell in 45 minutes of such driving, and its cost was a stored 10.5°
 on one cylinder for three minutes. **What the display's 7 a drive
 are** is not known without a capture — knocks, or a stored value
-counted at each return (F10 reads the converter's rule too).
+counted at each return (the converter counts every rise through its
+version 6.0, the one in the car; the step's rule is in canfuel since
+22/12, under its changelog's *Next*, not flashed — `frames.md`,
+*0x607*).
 **An option, not a recommendation**: the knock threshold for cylinder
 2's slot (`0xA0B5`, a row an engine speed: 171 / 170 / 171 at 2,760 /
 3,440 / 4,280 rpm, where its neighbours hold 174–176) raised to 174 on
@@ -492,57 +503,49 @@ it would take a second spell to say it is needed. *General*: 10° of
 retard held on one cylinder at a cruise costs its work and heats its
 exhaust; knocks that decay at once cost nothing.
 
-### C29. The spark with the pedal released — the closed throttle's flag at a held pedal
+### C30. The closed throttle's flag — what release 7 leaves
 
-*New 22/12 (`engine-health/open.md` S3, *Off the idle on the frame*; S4,
-*The stroke's scatter by load*); read on the frames and in the code the
-same evening (`open.md` S30, *The closed throttle's flag at a held
-pedal*; `ecu/README.md`, *The closed throttle's flag, and the spark it
-switches*).* **What was found**: the released pedal's spark is the
-idle's table, `0x0B850`, read at every engine speed while the ECU's
-closed-throttle flag is set — and **the flag chatters**. At a light
-held pedal, the plate standing at the angle the flag turns on (8° at
-1,000–1,500 rpm, 11° at 2,000, 13° at 2,500), it flips 3,629 times in
-127 minutes of driving on nine drives, 2,661 of them in 227 runs —
-6.5 % of the driving, a median 43 km/h — **and the spark steps 11 to
-13° with every flip** (12–15° on the table, 23–28° on the main map, the
-load the same). 35 of the 64 counts with the car moving follow a flip
-within 0.6 s. The factory's image does the same; `adv8` moved the
-table's rows to 1,280 rpm and left the three above — 1,800, 3,000 and
-4,000 rpm — the factory's.
+*New 22/12 night, with release 7 (`ecu/README.md`, *The closed
+throttle's flag, and the spark it switches*, *The table brought to the
+main map*; `engine-health/plan.md`, *Release 7 — why*). C29, the spark
+with the pedal released, left this list for the plan the same night.*
+Release 7 gives the released-pedal table the main map's spark in nine
+cells — 1,800 rpm and over, loads 30 and over. **What it does not
+reach**: the flips at a load under 30 (of those in chatter at
+1,550–4,300 rpm 11 % at `A6` 28–30, 4 % at 26–28, 7 % under 26; a
+quarter, a half and more of the step left), the flips at 1,300–1,550
+rpm (5 °CA left, where the table runs down to the idle's row), and the
+switch itself, which goes on turning — and with it whatever else reads
+the flag (the overrun's fuel cut armed, the idle air's dashpot). **Only
+on what release 7's drive shows** (`tools/closedflag.py`: the step left
+by load; what he says of S12 and S31):
 
-**The change proposed — cells, no code**: the table's rows at 1,800,
-3,000 and 4,000 rpm, in the columns of load 30, 36 and 44, raised to
-the main map's spark at the same speed and load — **about 60–63 at
-1,800 rpm (45 / 46 / 47 today), 66 at 3,000 (51 / 53 / 54), 68 at 4,000
-(53 / 57 / 58)**, 10 to 17 steps; the column at load 22 (the overrun
-proper) and the rows to 1,280 rpm (the idle, the return to it, `adv8`)
-as they are. A flip of the flag at `A6` 31–35 then changes nothing in
-the spark; a real release ramps the spark down as the load falls from
-30 to 22, a few tenths of a second, in place of one step. **At the
-desk first**: `sparkmap.py` taught this table as it was taught the
-intake-air map (`closed` to show it, `recipe … --closed RPM:LOAD=V`,
-its tests), the exact bytes set from the main map's cells with the
-table's 2.5° over them held to the frames, the recipe stored as a
-proposal and the image built and verified — release 6's code and
-frames untouched, no new release. **Then one write and one captured
-drive**: twenty minutes and more of town and road at a light pedal in
-3rd and 4th, no pulls and no long stop asked — the change can move
-neither the pulls nor the warm idle (rows to 1,280 rpm untouched).
-**Read on**: the spark each side of a flip inside a run (11–13° →
-under 2°); the counts with the car moving that follow a flip (35 of
-64 on nine drives, 0.28 a minute of driving → near none); the engine
-speed's fall after a blip (`afterpull.py`) and the idle as before; his
-seat only if he says it. *Against*: with the pedal let go the engine
-pushes a little longer before the cut, most between 1,800 and 3,000
-rpm — the late spark with the plate shut is part of what brakes it in
-the first second; a variant with the column at load 30 moved half way
-keeps more of that and leaves a step of 3 to 4° at the flag's line.
-**Not read, a desk step beside it**: the flag's own routine
-(`0x18440`–`0x1849D`) to its end, for whether a hysteresis is a byte
-or needs code — the cells make the chatter harmless, they do not stop
-it. **Whether this is S30's jerk is not shown** (`open.md` S30): the
-engine's acceleration moves by 6–24 rpm/s at a flip.
+- **The table's load axis moved** — the column at 30 down to 26
+  (`0x0B85B`–`0x0B85C`: the axis's steps `08 06` to `04 0A`), its cells
+  the main map's there. Takes in the flips at 26–30. `sparkmap.py`
+  holds the table's axes fixed today (`closed_grid` refuses another),
+  so the tool learns an axis first, with its tests; the spark between
+  22 and 26 is then twice as steep in the load. *Cells and two bytes of
+  an axis, no code.*
+- **The column at load 22 raised too** — the table from 1,800 rpm the
+  main map's throughout, the flag switching nothing in the spark above
+  the idle's rows. Takes every flip. *Against*: the plate really shut
+  then runs on the main map's spark — the overrun before the fuel is
+  cut, the fall to the idle with the clutch in — the engine pushes on
+  a little longer and the speed falls a little slower into the idle's
+  rows; `afterpull.py` and the start would be what it is read on.
+- **A time on the switch, in the code** — the flag cleared only once
+  the switch has stood open for some passes, or set only once it has
+  stood closed (the routine at `0x18449`–`0x1849D`: today each in the
+  pass that sees it). It would stop the chatter itself, for the spark
+  and for everything else that reads the flag. *Against*: a patch in
+  the factory's own routine, where every image so far has only added
+  code beside it; the same flag arms the fuel's cut and the idle
+  control, so a late flag is a late cut and a late catch of the idle —
+  each to be read on the car; the audit before a write.
+
+*A middle chance that any of it is needed*: about nine flips in ten
+are reached by release 7 as it is.
 
 **What no image can do**: for a seat, a guide or a ring the software
 only moves the margin — the fuel, the spark, the swing, the detection
@@ -759,25 +762,6 @@ smaller and at the floor. A phase kept through the drive and minutes
 of one steady cruise might still lift it out; two ordinary drives do
 not hold them. *A low chance as it stands.*
 
-### F10. A stored retard put back told from a knock by its size
-
-*New 22/12 evening (`engine-health/open.md` S4, *`103`'s spell read
-step by step*).* `ecuframe.py --knocks` (and `knocks()`'s readers:
-`changecheck.py`, the minute table, `knockscan.py` on a capture) call
-a rise of a cylinder's retard a stored value put back only when a step
-of it is given back inside a second. `103` held one stored value for
-three minutes: 29 knocks booked where the frames hold three or four.
-**The code's own rule is sharper** (`ecu/README.md`, *Knock control*):
-a knock is one step — 4 map steps under 2,520 rpm and from 5,000, 6
-between — with the control already working (`A6` 50 and over on the
-frames before); anything else from nought is a region's cell put
-back. The rule changed in `ecuframe.py`, its test on `103`'s three,
-`91`'s and `94`'s pulls held to what they read today. **And the
-converter's count** (Knocks, DrvKnocks — `knockbus.py`'s rule on
-0x280's two bytes): whether a value put back is a knock there is read
-on `103` by `knockbus.py` beside the frame; if it is, the display's 7
-a drive may be mostly returns, and the fix is canfuel's.
-
 ### F9. The whole range in one tool — `enginemap.py`
 
 *New 22/12.* The reading of 22/12 (`engine-health/open.md` S4, *The whole
@@ -794,7 +778,7 @@ and the loop's state, the front probe at full throttle against where
 seconds spent in each cell** — and `changecheck.py` a figure or two from
 it (the two contrasts at `A6` 40–90, the lift's counts a drive). About
 200 lines on what the tools already read, and its test on `109`. It is
-what C23, C25, C26 and C29 would be read on.
+what C23, C25, C26 and C30 would be read on.
 
 ## G. A new board — closed 18/12/2026
 

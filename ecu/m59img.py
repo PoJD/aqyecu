@@ -1475,14 +1475,23 @@ def cylfuel_bytes(orig, maps, select=False, save=None, trim=None):
 #     {"NAME": {"from": "a recipe above or an earlier NAME",
 #               "spark": {"5000": {"130": [60, 59], "140": [58, 57]}},
 #               "air": {"5000": {"20": [30, 26], "40": [30, 23]}},
+#               "closed": {"3000": {"30": [51, 66], "36": [53, 69]}},
+#               "release": 7,
 #               "why": "..."}}
 #
 # -- for each cell the original's value and the new one, as every `cells`
 # entry here; `air`: cells of the intake-air spark map below, a row of
-# engine speed and a column of the intake air in whole degC. They become RECIPES at import, so `shaped`, `verify` and
-# flash_m59.py's --recipe know them with nothing else changed. A recipe
-# holds every cell of its `from`, the spark cells over them; a cell set
-# back to the original's value leaves the recipe.
+# engine speed and a column of the intake air in whole degC; `closed`:
+# cells of the released-pedal table below it, a row of engine speed from
+# 1,800 rpm and a column of its load. `release`: the number the image's
+# status on 0x6B2 carries -- its own, where the `from` carries one (a
+# `...-tel6` image or later: two images are never one release, and
+# ecu/tel_releases.json names each), and only there; the code and the
+# kept records' compatibility are the `from`'s. They become RECIPES at
+# import, so `shaped`, `verify` and flash_m59.py's --recipe know them
+# with nothing else changed. A recipe holds every cell of its `from`,
+# the spark cells over them; a cell set back to the original's value
+# leaves the recipe.
 SPARK_RECIPES = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                              "spark_recipes.json")
 
@@ -1527,6 +1536,37 @@ def air_cell(rpm, c):
     return AIR_SPARK_DATA + 8 * AIR_SPARK_RPM.index(rpm) + AIR_SPARK_C.index(c)
 
 
+# The spark with the pedal released (README, *The closed throttle's flag,
+# and the spark it switches*): with the ECU's closed-throttle flag set
+# (register 88 bit 1 -- the throttle body's idle switch) the spark is the
+# table at `IDLE_TABLE`, not the main map: seven rows of engine speed by
+# four columns of the load `A6`, 0.75 degCA a step. Its rows to 1,280 rpm
+# are the idle's -- Stage Z's and a recipe's `rows` (`IGN_TABLES`,
+# `ORIG_ROWS`) -- and a recipe's `closed` cells may lie only in the rows
+# above them: the pedal released with the engine turning faster than an
+# idle, where a light held pedal makes the switch chatter and every turn
+# of it steps the spark between this table and the main map.
+CLOSED_SPARK_DATA = 0x0B85F
+CLOSED_SPARK_RPM = (600, 760, 960, 1280, 1800, 3000, 4000)
+CLOSED_SPARK_LOAD = (22, 30, 36, 44)
+CLOSED_SPARK_FROM = 1800
+
+
+def closed_cell(rpm, load):
+    """The address of the released-pedal spark table's cell at this row
+    and column; only the rows above the idle's."""
+    if rpm not in CLOSED_SPARK_RPM or rpm < CLOSED_SPARK_FROM:
+        raise ValueError(
+            f"the released-pedal table has no row at {rpm} rpm a recipe may "
+            f"move (rows: {', '.join(str(r) for r in CLOSED_SPARK_RPM if r >= CLOSED_SPARK_FROM)}"
+            "; the rows below are the idle's)")
+    if load not in CLOSED_SPARK_LOAD:
+        raise ValueError(f"the released-pedal table has no column at load "
+                         f"{load} (columns: {', '.join(map(str, CLOSED_SPARK_LOAD))})")
+    return (CLOSED_SPARK_DATA + 4 * CLOSED_SPARK_RPM.index(rpm)
+            + CLOSED_SPARK_LOAD.index(load))
+
+
 def spark_recipe(entry, recipes):
     """RECIPES' form of one entry of spark_recipes.json."""
     base = entry.get("from")
@@ -1534,7 +1574,9 @@ def spark_recipe(entry, recipes):
         raise ValueError(f"its `from`, {base!r}, is no recipe")
     cells = dict(recipes[base].get("cells", {}))
     for key, cell, what in (("spark", spark_cell, "load"),
-                            ("air", air_cell, "degC of the intake air")):
+                            ("air", air_cell, "degC of the intake air"),
+                            ("closed", closed_cell,
+                             "load of the released-pedal table")):
         for rpm, row in entry.get(key, {}).items():
             for col, pair in row.items():
                 a = cell(int(rpm), int(col))
@@ -1552,7 +1594,19 @@ def spark_recipe(entry, recipes):
                     cells.pop(a, None)
                 else:
                     cells[a] = (old, new)
-    return dict(recipes[base], cells=cells)
+    release = entry.get("release")
+    if recipes[base].get("fuelsave") is None:
+        if release is not None:
+            raise ValueError("`release` is for a `from` that carries one "
+                             "(a ...-tel6 image or later)")
+        return dict(recipes[base], cells=cells)
+    if (isinstance(release, bool) or not isinstance(release, int)
+            or not 1 <= release <= 255):
+        raise ValueError(f"its `from` is release {recipes[base]['fuelsave']}: "
+                         "`release` names this image's own, 1 to 255")
+    if any(r.get("fuelsave") == release for r in recipes.values()):
+        raise ValueError(f"release {release} is another recipe's")
+    return dict(recipes[base], cells=cells, fuelsave=release)
 
 
 def load_spark_recipes(path=SPARK_RECIPES, recipes=RECIPES):

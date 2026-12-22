@@ -3396,7 +3396,13 @@ full entry: canfuel's [`2754a61:docs/engine-health/open.md`](https://github.com/
 *S26*. **Heard again → it reopens**, and then the compressor, the
 steering pump and the ribbed belt's tensioner are what is left.
 
-### D18. S12 — the drive's unevenness: the speed wandering at a held pedal, a hopping at a light pedal — closed 17/12/2026 (reopened 18/12/2026 as the hesitation after an upshift alone, `open.md` S12)
+### D18. S12 — the drive's unevenness: the speed wandering at a held pedal, a hopping at a light pedal — closed 17/12/2026 (reopened 18/12/2026 as the hesitation after an upshift, and 22/12/2026 as the jerking at a light pedal, `open.md` S12; the wandering stays closed)
+**Reopened 22/12 at the owner's word, the jerking at a light pedal**:
+"maybe we closed it, but it still happens" — on the reading of the
+ECU's closed-throttle flag, which chatters at a light held pedal and
+steps the spark 11–13° with each turn (`open.md` S12). The speed
+wandering at a held pedal stays closed here.
+
 **Reopened 18/12 at the owner's decision**: the hesitation after an
 upshift with the pedal floored again still happens now and then, less
 often; the hopping and the wandering stay closed here. What follows

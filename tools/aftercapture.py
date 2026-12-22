@@ -65,7 +65,9 @@ does not print itself. The steps, in CLAUDE.md's order:
                `--gears` -- the knocks by the spark map's row and gear;
                on a capture with 0x6B0 `ecuframe.py --knocks`, the same
                by cylinder; `knockscan.py --cells` on the 020 logs,
-               `tipinscan.py`
+               `tipinscan.py`, and `closedflag.py` -- the closed
+               throttle's flag while moving: its flips and chatter, and
+               on a capture with 0x6B1 the spark each side of a flip
     share      `cylshare.py add` (--write only; `--event-en/-cs` given
                on the first capture after a change) and `render`
     change     `changecheck.py add` (--write only; `--until`, the
@@ -319,6 +321,7 @@ def step_knock(path, a, out):
               + (" -- the knocks by cell are the frame's (--knocks, above)"
                  if has_frame(path) else ""), file=out)
     run("the reopenings after a lift", [tool("tipinscan.py"), path], out)
+    run("the closed throttle's flag while moving", [tool("closedflag.py"), path], out)
 
 
 def step_share(path, a, out):

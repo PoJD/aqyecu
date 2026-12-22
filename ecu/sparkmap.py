@@ -34,6 +34,18 @@ kept here once:
   any air. Held to the car 21/12/2026: of 461 full-throttle samples at
   3,000-4,000 rpm in air of 20-40 degC, 417 stand on the sum with this
   map and 30 without it (0x6B1's spark, `94`, `97`-`101`);
+* **the spark with the pedal released** -- `m59img.IDLE_TABLE`, 0x0B850:
+  seven rows of engine speed (600 ... 4,000 rpm, the last for every
+  speed above) by four columns of the load (22, 30, 36, 44), which
+  stands in the main map's place while the ECU's closed-throttle flag --
+  the throttle body's idle switch -- is set, the same curve added. On
+  the frame a cell reads 0.75 x cell - 25 + 2.25 degBTDC
+  (`closed_angle`; nine drives, 22/12/2026), 11-15 degCA under the main
+  map's from 1,800 rpm in the original. A recipe moves the rows from
+  1,800 rpm alone (the rows to 1,280 rpm are the idle's, `adv8`'s), and
+  a cell is not raised more than 0.75 degCA over the main map's spark
+  there without --beyond (ecu/README.md, *The closed throttle's flag,
+  and the spark it switches*);
 * **the load the pulls stand at** -- `FULL_LOAD`, `91`'s full-throttle
   frames by engine speed -- so the line a change moves is one command.
 
@@ -54,25 +66,39 @@ kept here once:
     python sparkmap.py air FILE [--recipe NAME]
         the intake-air map, and what it takes off the spark in steps at
         each of its points
+    python sparkmap.py closed FILE [--recipe NAME]
+        the released-pedal table, and the spark's step as the
+        closed-throttle flag turns on -- the main map's by the code's sum
+        less the table's -- at the points the flag was seen to turn at
     python sparkmap.py recipe NAME ORIG --from BASE
             [--set RPM:LOAD=VALUE ...] [--step RPM:LOAD=+-N ...]
-            [--air RPM:C=VALUE ...]
-            [--why TEXT] [--beyond] [--write]
+            [--air RPM:C=VALUE ...] [--closed RPM:LOAD=VALUE ...]
+            [--release N] [--why TEXT] [--beyond] [--write]
         a new recipe: BASE with those cells. RPM and LOAD are the map's
         own rows and columns, one, several (`130,140`) or a run
         (`120-150`); VALUE is a byte or `orig`, the original's cell;
         --step counts from BASE's cell. --air: cells of the intake-air
-        map, its row and its column in whole degC (`5000:20=26`). Prints the cells, what looks odd
-        about them, the full-throttle line before and after, and the
-        built image's SHA-256 once `m59img.verify()` has passed it.
+        map, its row and its column in whole degC (`5000:20=26`).
+        --closed: cells of the released-pedal table, its row from 1,800
+        rpm and its column of load (`3000:30,36=66`). --release: the
+        number the image's status on 0x6B2 carries, its own -- needed
+        where BASE carries one (a `...-tel6` image or later), with its
+        entry in tel_releases.json. Prints the cells, what looks odd
+        about them, the full-throttle line before and after, the spark's
+        step at the flag where the table was moved, and the built
+        image's SHA-256 once `m59img.verify()` has passed it.
         **Stored only with --write** (which needs --why), in
         spark_recipes.json -- from then on `m59img.py shaped ORIG OUT
         --recipe NAME` and `flash_m59.py write ... --recipe NAME` know it.
 
-**What a recipe may do.** Only cells of this map and of the intake-air
-map, on their own rows and columns; **a cell of the intake-air map never
-over the original's** (that would add spark in warm air) nor more than
-`MOST_UNDER` under it without --beyond. A cell more than `MOST_OVER` steps over the original's or
+**What a recipe may do.** Only cells of this map, of the intake-air
+map and of the released-pedal table's rows from 1,800 rpm, on their own
+rows and columns; **a cell of the intake-air map never over the
+original's** (that would add spark in warm air) nor more than
+`MOST_UNDER` under it without --beyond; **a cell of the released-pedal
+table raised no more than 0.75 degCA over the main map's spark at its
+point** (the table is brought to the map, never over it) nor more than
+`MOST_UNDER` under the original's. A cell more than `MOST_OVER` steps over the original's or
 `MOST_UNDER` under it is refused without --beyond: the most this project
 has written is four over (`gate`, 17/12/2026) and eleven under (the cap
 at the top), and a slip of the hand in a figure should not reach an
@@ -124,6 +150,17 @@ MOST_OVER = 4
 MOST_UNDER = 12
 AIR_RPM = m59img.AIR_SPARK_RPM
 AIR_C = m59img.AIR_SPARK_C
+CLOSED_RPM = m59img.CLOSED_SPARK_RPM
+CLOSED_LOAD = m59img.CLOSED_SPARK_LOAD
+#: The released-pedal table's spark is 0.75 x cell - 25 by the scale
+#: fitted to VCDS 003 (`m59img.DEG_PER_STEP`, `DEG_OFFSET`); on the ECU's
+#: own frame it reads this much over that (nine drives, 22/12/2026: the
+#: median spark with the closed-throttle flag set against the table's
+#: cell, 1,550-4,300 rpm).
+CLOSED_OVER_DEG = 2.25
+#: A `closed` cell may put the spark this far over the main map's at its
+#: engine speed and load, by the code's sum, without --beyond: a step.
+CLOSED_MOST_OVER_DEG = 0.75
 NAME = re.compile(r"[a-z0-9]+(-[a-z0-9]+)*\Z")
 
 
@@ -166,6 +203,38 @@ def air_grid(img):
         raise ValueError(f"the table at 0x{m59img.AIR_SPARK_MAP:05X} is not "
                          "the intake-air map this tool knows (other axes)")
     return rows
+
+
+def closed_grid(img):
+    """The released-pedal spark table's seven rows of four cells; refuses
+    an image whose table at `m59img.IDLE_TABLE` has other axes."""
+    try:
+        r, c, start, rows = m59img.table(img, m59img.IDLE_TABLE)
+    except ValueError as e:
+        raise ValueError(f"no released-pedal table at "
+                         f"0x{m59img.IDLE_TABLE:05X}: {e}") from None
+    if (tuple(p * m59img.RPM_PER_UNIT for p in r[2]) != CLOSED_RPM
+            or tuple(c[2]) != CLOSED_LOAD
+            or start != m59img.CLOSED_SPARK_DATA):
+        raise ValueError(f"the table at 0x{m59img.IDLE_TABLE:05X} is not the "
+                         "released-pedal table this tool knows (other axes)")
+    return rows
+
+
+def closed_angle(v):
+    """degBTDC of a cell of the released-pedal table, as the frame reads it."""
+    return m59img.DEG_PER_STEP * v + m59img.DEG_OFFSET + CLOSED_OVER_DEG
+
+
+def closed_step(rows, crows, cv, rpm, a6):
+    """degCA the spark falls when the closed-throttle flag turns on at
+    this engine speed and load: the main map's less the table's, each
+    interpolated as the code does."""
+    i, fr = _between(CLOSED_RPM, rpm)
+    j, fl = _between(CLOSED_LOAD, a6)
+    v = (crows[i][j] * (1 - fr) * (1 - fl) + crows[i + 1][j] * fr * (1 - fl)
+         + crows[i][j + 1] * (1 - fr) * fl + crows[i + 1][j + 1] * fr * fl)
+    return angle(rows, cv, rpm, a6) - closed_angle(math.floor(v + 1e-9))
 
 
 def air_steps(rows, rpm, c):
@@ -233,6 +302,17 @@ def air_cells_of(recipe):
     for a, (old, new) in m59img.RECIPES[recipe].get("cells", {}).items():
         if lo <= a < lo + 64 and new != old:
             out[(AIR_RPM[(a - lo) // 8], AIR_C[(a - lo) % 8])] = (old, new)
+    return out
+
+
+def closed_cells_of(recipe):
+    """{(rpm, load): (the original's cell, the recipe's)} for the cells
+    of a recipe that lie in the released-pedal table's upper rows."""
+    out = {}
+    lo = m59img.CLOSED_SPARK_DATA
+    for a, (old, new) in m59img.RECIPES[recipe].get("cells", {}).items():
+        if lo <= a < lo + 28 and new != old:
+            out[(CLOSED_RPM[(a - lo) // 4], CLOSED_LOAD[(a - lo) % 4])] = (old, new)
     return out
 
 
@@ -331,13 +411,40 @@ def odd(new_rows, changed):
     return out
 
 
-def make(orig, name, base, changed, why="", beyond=False, air=None):
+def closed_edits(specs, orig_rows):
+    """{(rpm, load): new value} from --closed specs."""
+    out = {}
+    rows = tuple(r for r in CLOSED_RPM if r >= m59img.CLOSED_SPARK_FROM)
+    for spec in specs:
+        m = re.fullmatch(r"([\d,-]+):([\d,-]+)=(.+)", spec)
+        if not m:
+            raise ValueError(f"{spec!r}: write RPM:LOAD=VALUE")
+        value = m.group(3)
+        for rpm in _points(m.group(1), rows, "row"):
+            for load in _points(m.group(2), CLOSED_LOAD, "column"):
+                if value == "orig":
+                    new = orig_rows[CLOSED_RPM.index(rpm)][CLOSED_LOAD.index(load)]
+                elif value.isdigit() and int(value) <= 255:
+                    new = int(value)
+                else:
+                    raise ValueError(f"{spec!r}: a value is a byte or `orig`")
+                if (rpm, load) in out and out[(rpm, load)] != new:
+                    raise ValueError(f"{rpm} rpm, load {load} is given twice")
+                out[(rpm, load)] = new
+    return out
+
+
+def make(orig, name, base, changed, why="", beyond=False, air=None,
+         closed=None, release=None):
     """(entry for spark_recipes.json, the built image, its rows) for BASE
-    with the cells `changed` = {(rpm, load): value} and the intake-air
-    map's `air` = {(rpm, degC): value}; refuses a name taken, a change
-    that changes nothing, a cell out of bounds and an image
-    `m59img.verify()` does not pass."""
+    with the cells `changed` = {(rpm, load): value}, the intake-air
+    map's `air` = {(rpm, degC): value} and the released-pedal table's
+    `closed` = {(rpm, load): value}; `release`: the image's own number
+    on 0x6B2, needed where BASE carries one and refused where it does
+    not; refuses a name taken, a change that changes nothing, a cell out
+    of bounds and an image `m59img.verify()` does not pass."""
     air = air or {}
+    closed = closed or {}
     if not NAME.match(name):
         raise ValueError(f"{name!r}: a name is lower-case words and figures "
                          "joined by hyphens")
@@ -345,15 +452,18 @@ def make(orig, name, base, changed, why="", beyond=False, air=None):
         raise ValueError(f"{name!r} is a recipe already")
     if base not in m59img.RECIPES:
         raise ValueError(f"no recipe {base!r}")
-    if not changed and not air:
-        raise ValueError("no cell given: --set, --step or --air")
+    if not changed and not air and not closed:
+        raise ValueError("no cell given: --set, --step, --air or --closed")
     base_img = image(orig, base)
     orig_rows, base_rows = grid(orig), grid(base_img)
     orig_air, base_air = air_grid(orig), air_grid(base_img)
+    orig_closed, base_closed = closed_grid(orig), closed_grid(base_img)
     if (all(base_rows[RPM.index(rpm)][LOAD.index(load)] == new
             for (rpm, load), new in changed.items())
             and all(base_air[AIR_RPM.index(rpm)][AIR_C.index(c)] == new
-                    for (rpm, c), new in air.items())):
+                    for (rpm, c), new in air.items())
+            and all(base_closed[CLOSED_RPM.index(rpm)][CLOSED_LOAD.index(load)] == new
+                    for (rpm, load), new in closed.items())):
         raise ValueError(f"every cell given is {base}'s already")
     spark = {}
     for (rpm, load), new in sorted(changed.items()):
@@ -377,11 +487,40 @@ def make(orig, name, base, changed, why="", beyond=False, air=None):
                 f"steps from the original's {old} -- more than {MOST_UNDER} "
                 "under needs --beyond")
         cells.setdefault(str(rpm), {})[str(c)] = [old, new]
+    shut = {}
+    cv = curve(orig)
+    new_rows = [list(r) for r in base_rows]
+    for (rpm, load), new in changed.items():
+        new_rows[RPM.index(rpm)][LOAD.index(load)] = new
+    for (rpm, load), new in sorted(closed.items()):
+        old = orig_closed[CLOSED_RPM.index(rpm)][CLOSED_LOAD.index(load)]
+        over = closed_angle(new) - angle(new_rows, cv, rpm, load)
+        if not beyond and new > old and over > CLOSED_MOST_OVER_DEG + 1e-9:
+            raise ValueError(
+                f"{rpm} rpm, load {load} of the released-pedal table: {new} "
+                f"is {closed_angle(new):.2f} deg, {over:+.2f} over the main "
+                f"map's {angle(new_rows, cv, rpm, load):.2f} there -- more "
+                f"than {CLOSED_MOST_OVER_DEG} over needs --beyond")
+        if not beyond and old - new > MOST_UNDER:
+            raise ValueError(
+                f"{rpm} rpm, load {load} of the released-pedal table: {new} "
+                f"is {new - old:+d} steps from the original's {old} -- more "
+                f"than {MOST_UNDER} under needs --beyond")
+        shut.setdefault(str(rpm), {})[str(load)] = [old, new]
     entry = {"from": base}
     if spark:
         entry["spark"] = spark
     if cells:
         entry["air"] = cells
+    if shut:
+        entry["closed"] = shut
+    if release is not None:
+        entry["release"] = release
+    elif m59img.RECIPES[base].get("fuelsave") is not None:
+        raise ValueError(
+            f"{base} is release {m59img.RECIPES[base]['fuelsave']} on 0x6B2: "
+            "this image needs its own, --release N (ecu/tel_releases.json "
+            "holds the ones taken)")
     if why:
         entry["why"] = why
     m59img.RECIPES[name] = m59img.spark_recipe(entry, m59img.RECIPES)
@@ -402,11 +541,13 @@ def dumps(data):
         lines = [f'    "from": {json.dumps(entry["from"])}']
         if entry.get("why"):
             lines.append(f'    "why": {json.dumps(entry["why"])}')
-        for key in ("spark", "air"):
+        for key in ("spark", "air", "closed"):
             if key in entry:
                 rows = [f"      {json.dumps(rpm)}: {json.dumps(row)}"
                         for rpm, row in entry[key].items()]
                 lines.append(f'    "{key}": {{\n' + ",\n".join(rows) + "\n    }")
+        if "release" in entry:
+            lines.append(f'    "release": {json.dumps(entry["release"])}')
         out.append(f"  {json.dumps(name)}: {{\n" + ",\n".join(lines) + "\n  }")
     text = "{\n" + ",\n".join(out) + "\n}\n"
     return text if json.loads(text) == data else json.dumps(data, indent=2) + "\n"
@@ -490,6 +631,55 @@ def report_air_line(named_rows, rpms=(4000, 4500, 5000),
                   + "".join(f"{air_steps(rows, rpm, t):5d}" for t in temps), file=out)
 
 
+#: Where the closed-throttle flag's step is read: the engine speeds and
+#: loads a light held pedal makes the idle switch chatter at (open.md S12).
+CLOSED_POINTS = tuple((rpm, a6) for rpm in (1400, 1800, 2200, 2600, 3000, 3500, 4000)
+                      for a6 in (26, 30, 33, 36, 44))
+
+
+def report_closed(crows, marked=(), out=sys.stdout):
+    """The released-pedal table: its cells, a cell in `marked` starred."""
+    print("    rpm " + "".join(f"{x:>7d}" for x in CLOSED_LOAD) + "  load A6",
+          file=out)
+    for i, row in enumerate(crows):
+        cells = "".join(
+            f"{str(v) + ('*' if (CLOSED_RPM[i], CLOSED_LOAD[j]) in marked else ''):>7s}"
+            for j, v in enumerate(row))
+        print(f"{CLOSED_RPM[i]:7d} {cells}"
+              + ("" if CLOSED_RPM[i] >= m59img.CLOSED_SPARK_FROM
+                 else "   the idle's"), file=out)
+    print(f"  a step is {STEP_DEG} degCA; a cell reads {STEP_DEG} x cell "
+          f"{m59img.DEG_OFFSET:+.0f} {CLOSED_OVER_DEG:+.2f} degBTDC on the "
+          "ECU's frame; the last row stands for every speed above it, the "
+          "first and last columns for every load beyond them", file=out)
+
+
+def report_closed_cells(cells, first="the original", second="this one",
+                        out=sys.stdout):
+    for (rpm, load), (old, new) in sorted(cells.items()):
+        print(f"  {rpm:5d} rpm, load {load:3d}: {old:3d} -> {new:3d}  "
+              f"({new - old:+d} steps, {STEP_DEG * (new - old):+.2f} deg)", file=out)
+    if not cells:
+        print(f"  none: {first} and {second} hold the same released-pedal "
+              "table", file=out)
+
+
+def report_closed_step(named, cv, points=CLOSED_POINTS, out=sys.stdout):
+    """What the spark falls by when the closed-throttle flag turns on,
+    one column an image: `named` = [(name, main map rows, table rows)]."""
+    print("  the spark's step as the closed-throttle flag turns on, degCA "
+          "(the main map's by the code's sum less the table's; before the "
+          "intake-air map and the coolant's):", file=out)
+    letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"[:len(named)]
+    for letter, (name, _, _) in zip(letters, named):
+        print(f"    {letter} = {name}", file=out)
+    print("      rpm   A6 " + "".join(f"{x:>8s}" for x in letters), file=out)
+    for rpm, a6 in points:
+        steps = [closed_step(rows, crows, cv, rpm, a6) for _, rows, crows in named]
+        print(f"    {rpm:5d}  {a6:3d} " + "".join(f"{x:8.2f}" for x in steps)
+              + ("   <" if len(set(steps)) > 1 else ""), file=out)
+
+
 def report_line(named_rows, cv, points=FULL_LOAD, out=sys.stdout):
     """The spark along the full-throttle line, one column a map."""
     print("  full throttle by the code's sum, degBTDC (no knock retard; "
@@ -531,6 +721,11 @@ def main(argv=None):
                                    "the spark")
     s.add_argument("orig", metavar="FILE")
     s.add_argument("--recipe")
+    s = sub.add_parser("closed", help="the released-pedal table: the spark "
+                       "with the closed-throttle flag set, and the step to "
+                       "the main map")
+    s.add_argument("orig", metavar="FILE")
+    s.add_argument("--recipe")
     s = sub.add_parser("recipe", help="a new recipe: BASE with other cells")
     s.add_argument("name")
     s.add_argument("orig")
@@ -540,6 +735,13 @@ def main(argv=None):
     s.add_argument("--air", nargs="+", default=[], metavar="RPM:C=VALUE",
                    help="cells of the intake-air map: its row and its "
                         "column in whole degC")
+    s.add_argument("--closed", nargs="+", default=[], metavar="RPM:LOAD=VALUE",
+                   help="cells of the released-pedal table, rows 1800, 3000 "
+                        "and 4000 rpm by load 22, 30, 36, 44: a byte, or "
+                        "`orig`")
+    s.add_argument("--release", type=int, metavar="N",
+                   help="the image's own release on 0x6B2, where BASE "
+                        "carries one (a ...-tel6 image or later)")
     s.add_argument("--why", default="", help="a line kept with the recipe")
     s.add_argument("--beyond", action="store_true",
                    help=f"allow a cell more than {MOST_OVER} steps over the "
@@ -578,7 +780,7 @@ def run(a, out=None):
     orig = m59img.load(a.orig)
     cv = curve(orig)
     for name in ([a.recipe, a.against] if a.cmd == "show" else
-                 [a.recipe] if a.cmd == "air" else
+                 [a.recipe] if a.cmd in ("air", "closed") else
                  a.recipe if a.cmd == "line" else
                  [] if a.cmd == "diff" else [a.base]):
         if name and name not in known:
@@ -629,6 +831,22 @@ def run(a, out=None):
             named.append((a.recipe, rows))
         report_air_line(named, out=out)
         return 0
+    if a.cmd == "closed":
+        img = image(orig, a.recipe)
+        crows = closed_grid(img)
+        cells = closed_cells_of(a.recipe) if a.recipe else {}
+        print(f"the released-pedal spark table, 0x{m59img.IDLE_TABLE:05X}: "
+              "engine speed by load A6, the spark with the closed-throttle "
+              f"flag set -- {a.recipe or whose(a.orig, orig)}", file=out)
+        report_closed(crows, cells, out)
+        named = [(whose(a.orig, orig), grid(orig), closed_grid(orig))]
+        if a.recipe:
+            print("the cells apart from the original in the rows above the "
+                  "idle's (starred):", file=out)
+            report_closed_cells(cells, second=a.recipe, out=out)
+            named.append((a.recipe, grid(img), crows))
+        report_closed_step(named, cv, out=out)
+        return 0
     if a.cmd == "line":
         points = FULL_LOAD
         if a.at:
@@ -649,7 +867,10 @@ def run(a, out=None):
     changed = edits(a.set, a.step, base_rows, orig_rows)
     base_air = air_grid(image(orig, a.base))
     air = air_edits(a.air, air_grid(orig))
-    entry, img, rows = make(orig, a.name, a.base, changed, a.why, a.beyond, air)
+    base_closed = closed_grid(image(orig, a.base))
+    closed = closed_edits(a.closed, closed_grid(orig))
+    entry, img, rows = make(orig, a.name, a.base, changed, a.why, a.beyond,
+                            air, closed, a.release)
     apart = {k: (base_rows[RPM.index(k[0])][LOAD.index(k[1])], v)
              for k, v in changed.items()
              if base_rows[RPM.index(k[0])][LOAD.index(k[1])] != v}
@@ -667,6 +888,15 @@ def run(a, out=None):
               "first)", file=out)
         report_air_cells(air_apart, a.base, a.name, out)
         report_air_line([(a.base, base_air), (a.name, air_grid(img))], out=out)
+    if closed:
+        shut = {k: (base_closed[CLOSED_RPM.index(k[0])][CLOSED_LOAD.index(k[1])], v)
+                for k, v in closed.items()
+                if base_closed[CLOSED_RPM.index(k[0])][CLOSED_LOAD.index(k[1])] != v}
+        print(f"  and {len(shut)} cells of the released-pedal table (its "
+              "value first)", file=out)
+        report_closed_cells(shut, a.base, a.name, out)
+        report_closed_step([(a.base, base_rows, base_closed),
+                            (a.name, rows, closed_grid(img))], cv, out=out)
     print(f"  sha256 {hashlib.sha256(img).hexdigest()}  (verify: OK)", file=out)
     if a.write:
         store(a.name, entry)

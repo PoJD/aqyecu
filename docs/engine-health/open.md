@@ -200,8 +200,9 @@ lower on 1 and 4 and levels the cylinders by the mark, the weak strokes
 the same and `IdleHealth` 2 to 4 higher on every stop — the grade is
 made of the same wheel (S1, *The target, were it the wheel's*); **left
 as it is** (*the owner*). **What
-could be done about each is `../proposals.md`: C23–C26, C29, E12,
-F9** — proposals, none a step (C28, the fuel's constants moved to where
+could be done about each is `../proposals.md`: C23–C26, C30, E12,
+F9** — proposals, none a step but the released pedal's spark, taken
+into the plan the same night (below; C28, the fuel's constants moved to where
 032 stands, closed by *the owner*, 22/12).
 
 **C14's evening — one contrast at a time** (`109`–`114`, six standing
@@ -607,7 +608,8 @@ owner*, 21/12: "that is possible").
 **Closed**, in `refuted.md` §D: **S12's older form, the drive's
 unevenness** (17/12 evening, at his word: the hopping and the wandering
 no longer happen since the throttle model's fit, "maybe placebo"; D18) —
-**S12 reopened 18/12 as the hesitation after an upshift alone**, **S8
+**S12 reopened 18/12 as the hesitation after an upshift, and 22/12 as
+the jerking at a light pedal too** (the wandering stays closed), **S8
 the top end** (closed 4/10, reopened and closed again 17/12 at his
 word, D3: on `wot3` no knock from 5,900 rpm, none at the limiter, the
 pull cleaner to him; the sound above 6,000 rpm, he says, probably the
@@ -850,7 +852,15 @@ the load, 16/12)**; H4's form, the coil 2 and 3 share, set aside 17/12
 - **The drive**: **S12** the hesitation after an upshift with the pedal
   floored again, in 4th and 5th too (reopened 18/12: now and then, rarer
   since the throttle model's fit; on the bus the ECU's torque slow to
-  come back, 36 of 130 before the fit, 2 of 33 since); **S30** a jerk at
+  come back, 36 of 130 before the fit, 2 of 33 since) **and the jerking
+  at a light held pedal** (reopened 22/12 at his word: the ECU's
+  closed-throttle flag — the throttle body's idle switch, read
+  straight — turns on and off there and steps the spark 12° with each
+  turn; **release 7, built and in the plan, not written**, takes the
+  step out of the released-pedal table from 1,800 rpm at loads 30 and
+  over); **S31** a jerk every time the pedal is released
+  (added 22/12, *the owner*; nothing read for it — the same image
+  lets the spark fall with the load after a release); **S30** a jerk at
   a crawl and on moving off, the driveline's play — still there, not
   pursued (*the owner*, 17/12 evening).
 - **S22** a tick once per engine cycle, warm, and in waves at about
@@ -887,7 +897,7 @@ injectors', H23 the ECU's throttle model against the new throttle body.
 **The closed throttle's flag, the counts off the idle and the code**
 (22/12 evening, *the owner*: the proposals for the whole engine read
 together, the data and the ECU's code first, and could the counts off
-the idle be the jerk — S30; S3, *Off the idle on the frame*; S4;
+the idle be the jerk — S12; S3, *Off the idle on the frame*; S4;
 `../../ecu/README.md`, *The closed throttle's flag, and the spark it
 switches*). *Measured*: **the ECU's closed-throttle flag flips 3,629
 times in 127 minutes of driving on nine drives, 2,661 of them in 227
@@ -905,16 +915,26 @@ uncorrected by design, and with the fuel on the pair's term is 0.25 to
 0.36 of a unit to 3,000 rpm; the knock at part throttle on `103` was
 three or four knocks and one stored value put back some twenty-five
 times. **Whether the flag's step is the jerk he feels is not shown**:
-the engine's acceleration moves by 6 to 24 rpm/s at a flip. **Not a
-symptom, not a hypothesis and no step until he says** — the changes
-proposed from it are `../proposals.md` C29 (the table's upper rows),
-then C25's gate, last.
+the engine's acceleration moves by 6 to 24 rpm/s at a flip. **Taken up
+by the owner the same night**: the jerk at a light held pedal is S12,
+reopened, the jerk at a release a symptom of its own (S31), **and the
+step is taken out in an image, release 7** — the table's nine cells
+from 1,800 rpm at loads 30 and over at the main map's spark, built and
+in the plan, not written (`../../ecu/README.md`, *The table brought to
+the main map*). The flag itself is the throttle body's idle switch read
+straight, no time and no hysteresis in it off the idle (the routine
+read to its end). What the image leaves — the flips under load 30, the
+switch itself — is `../proposals.md` C30; C25's gate last.
 
-**Next** (`plan.md` Part 1): nothing at the car — **the trim stays
-running** (*the owner*, 22/12), against Claude's proposal of FIX (B held,
-the trim off), made on the prediction's miss and on 3's weak strokes, both
-from one stop; the brake's gesture is the way to it at any time. C18 and
-C14 are done and nothing else stands in the plan but the spring's soak.
+**Next** (`plan.md` Part 1): **release 7 written and one captured
+drive** at a light pedal, no pulls and no long stop — the spark's step
+at the closed throttle's flag predicted gone over the cells moved
+(`tools/closedflag.py`), what he feels of S12 and S31 his to say. **The
+trim stays running** (*the owner*, 22/12), against Claude's proposal of
+FIX (B held, the trim off), made on the prediction's miss and on 3's
+weak strokes, both from one stop; the brake's gesture is the way to it
+at any time. C18 and C14 are done; beside release 7 the plan holds the
+spring's soak.
 The evening's figures: S1, *The trim on
 the car*, *Weak strokes by the cylinder's own byte*. **The knock is
 watched on the MFD's display**, drive by drive, in heat too (*the
@@ -2899,8 +2919,9 @@ count are 014's reading**, and a drive that never counts is no zero
   counts in five (`../proposals.md` C25).
 - **The same 64 against the closed throttle's flag** (22/12 evening,
   *the owner*: could the counts off the idle be the jerk; scratch
-  scripts, not kept: 0x280's throttle byte at its floor is the flag,
-  0x6B1's ignition byte and plate beside it; S30, *The closed
+  scripts then, `tools/closedflag.py` since — 34 of the 52 over 900 rpm
+  by it: 0x280's throttle byte at its floor is the flag,
+  0x6B1's ignition byte and plate beside it; S12, *The closed
   throttle's flag at a held pedal*). **35 of the 64 follow a flip of
   the flag within 0.6 s, 24 of them inside a run of flips** with the
   pedal held and the plate still (`98` at 650–652 s: three counts in
@@ -3800,7 +3821,8 @@ retard — each knock's decay counted several times, *By events* below):
   and rain, the same image at full throttle — the sets touch the idle's
   rows alone): by the frame **none on the base's ten pulls, 2 on A's
   nine (both on 2), 4 on F's nine (two on 2, two on 3), 18 on B's ten**
-  (1 1, 2 10, 3 6, 4 1; three stored values put back) — B's in 2nd to
+  (1 1, 2 10, 3 6, 4 1; three stored values put back; 17 and four by
+  the rule of 22/12, *`103`'s spell read step by step*) — B's in 2nd to
   about 6,000 rpm and in long pulls in 4th (by the bus 4th 5,300–5,900
   rpm 16.8 s, 7 knocks; 4,800–5,300 rpm 10.5 s, 3; 5th 5.0 s, 1), none
   asked for by the plan. Each row under 40 s: counts, not rates. The
@@ -3917,9 +3939,22 @@ retard — each knock's decay counted several times, *By events* below):
   minutes after**, 0 → 14 at each return over the control's load
   (`A6` 50), falling to 11 by 981 s; one more single step at 862.6 s
   (`A6` 90), and rises of 6 at `A6` 17–24 that are a cell holding 6.
-  `ecuframe.py --knocks` books 29 knocks and 20 values put back: its
-  rule knows a value put back only when a step of it is given back
-  inside a second, and this one was held (`../proposals.md` F10).
+  `ecuframe.py --knocks` booked 29 knocks and 20 values put back: its
+  rule knew a value put back only when a step of it is given back
+  inside a second, and this one was held. **The rule changed the same
+  evening** (*the owner's word*; `ecuframe.knocks()`, which `--knocks`
+  and the minute table read): from nought a knock is one step, 3.0 or
+  4.5 °CA — two over frames the adapter lost — with `A6` at 50 or over
+  through the 0.4 s before; on a retard already held, a step or less;
+  anything else is a value put back, as is a step given back inside a
+  second. **By it `103` holds 7 knocks and 42 values put back** (the
+  four of the spell, one at 5,971 rpm in a pull, one as the load left
+  at 862.6 s, and 9.0° over 0.17 s of lost frames at 2,527 rpm in 2nd,
+  664.3 s — two steps or a cell, not told apart), **`101` 17 and 4**
+  (18 and 3: a single 0.75° at 5,082 rpm was a cell), **`109` 2 and 3**
+  (4 and 1: two rises of 1.5°, one at `A6` 29), and `91`, `94`, `99`,
+  `100` and `107` as before (12 and 1, 3 and 2, 2 and 3, 4 and 0, 0 and
+  1). The counts in the dated readings above stand as they were read.
   **During the three knocks the window's reference level on cylinder 2
   read 84–100 for 32–36 on cylinder 1** (116 for 36 two seconds on, 76
   for 42 at 4,666 rpm with the pedal released), 30–50 on both for the
@@ -4217,7 +4252,8 @@ by engine speed and load*).
 **The spark there is two different ones** (0x6B1 on `101` and `109`, at
 1,200–2,500 rpm and `A6` 24–40): 20–26° with the pedal on, **8–13.5°
 with it released** — the cells the lift's counts fall in (S3, *Off the
-idle on the frame*; `../proposals.md` C29).
+idle on the frame*; S12, *The closed throttle's flag at a held pedal*;
+release 7 moves the released pedal's from 1,800 rpm, `plan.md`).
 
 **Why 4, and why the other way round from 3** (*reasoned*; the real
 cylinder 4, from the bus): **it is not the other way round** — 4 is a
@@ -4303,21 +4339,73 @@ lower joint** (`refuted.md` C28). Left: the throttle's own air past the
 nearly shut plate (*general*) or a leak ahead of the probe (H2). No test
 planned.
 
-### S12. The hesitation after an upshift with the pedal floored again — reopened 18/12/2026
+### S12. The drive's unevenness: a jerk at a light held pedal — and the hesitation after an upshift with the pedal floored again — reopened 18/12 and 22/12/2026
 
 **Reopened 18/12 at the owner's decision, in this form alone**: "now
 and then it still happens" — surely less often than before, on the
 motorway in 3rd, 4th and 5th at full throttle perhaps not at all any
 more; he watches for it and reports it (*owner*). **In the higher
 gears, 4th and 5th, where the car never spins a wheel** (*owner*): the
-engine "does not want to go" for a second or two after the change. Its
-older form, the drive's unevenness (the speed wandering at a held
-pedal, the hopping at a light pedal), **stays closed** (`refuted.md`
-D18, 17/12, "maybe placebo"); the jerk at a crawl is S30's.
-**22/12**: the ECU's closed-throttle flag chatters at a light held
-pedal and steps the spark 11–13° with each turn (S30, *The closed
-throttle's flag at a held pedal*) — a mechanism that form would fit;
-not reopened, his to decide.
+engine "does not want to go" for a second or two after the change.
+**Reopened 22/12 at the owner's word in its older form too — the
+jerking at a light pedal** (closed 17/12, `refuted.md` D18, "maybe
+placebo"): "that jumping of the spark is, to me, exactly the jerking at
+a light throttle. Maybe we closed it, but it still happens" (*owner*,
+22/12, on the reading below). The speed wandering at a held pedal is
+not said to be back, and stays in D18; the jerk at a crawl is S30's,
+the jerk as the pedal is released S31's.
+
+**The closed throttle's flag at a held pedal** (22/12 evening, *the
+owner*: the counts off the idle might be the jerk; *measured*, by
+scratch scripts then and `tools/closedflag.py` since;
+`../../ecu/README.md`, *The closed throttle's flag,
+and the spark it switches*). The ECU's flag for a released pedal
+(register `88` bit 1; on the bus 0x280's throttle byte at its floor,
+35) **flips 3,629 times in 127 minutes of driving** on `97`–`103`, `107`
+and `109`, **2,661 of the flips in 227 runs of three and more inside a
+second and a half**: a median of 1.1 s, the longest 25 s and 139 flips
+(`109`), 497 s together — 6.5 % of the driving — at a median 43 km/h
+(a quarter under 32, a quarter over 70). In a run **the plate stands
+still** at the angle the flag turns on — 8.2° at 1,000–1,500 rpm, 10.0
+at 1,750–2,000, 10.8, 11.7, 12.6 at 2,500–2,750, to 16.5 at 3,500 —
+the load `A6` 31–35 on both sides, **and the spark steps between the
+idle's table and the main map at every flip: 12.0 / 19.5° at
+1,000–1,500 rpm, 12.0 / 23.2 at 1,500–2,000, 13.5 / 26.2 at
+2,000–2,500, 15.0 / 27.0 at 2,500–3,500**. The fuel goes on (no cut
+inside a run); the ECU's torque byte moves two counts; **the engine's
+acceleration, a quarter of a second either side, by 6 to 24 rpm/s down
+at a closing and 11 to 18 up at an opening** (medians, 1,500–3,000
+rpm) — small, of the order of 0.5 km/h a second in 3rd. **35 of the 64
+counts with the car moving follow a flip within 0.6 s** (S3). **Not
+this image's**: by 0x280 alone, the runs come 1.5, 2.5, 3.3, 2.3, 0.7
+and 1.6 a minute of driving on `30`, `40`, `47`, `55`, `60` and `66`,
+the factory's image, 2.2 and 2.4 on `75` and `82`, 1.2, 1.0 and 1.0 on
+`85`, `91` and `94`, 1.8 on the nine. **And not the throttle body of
+2/10 alone** (22/12 night; the floor of the byte was 38 on the old
+body, 35 since): on the three drives before it, `17`, `19` and `24`,
+0.8, 0.4 and 0.5 runs a minute of driving (3, 13 and 6 runs; 24, 10
+and 12 flips a minute for 21–43 on `25`–`30`) — there before, about a
+third as often; three drives, each its own roads. *Reasoned*: a pedal
+held at the plate's angle where the lever meets the idle actuator's
+dashpot position, the flag chattering there, and a step of 11 to 13°
+of spark with each turn — of the order of a tenth of the stroke's work
+at that load (*general*; a twentieth by the ECU's own torque byte).
+**What it is not shown to be**: the jerk he feels. The bus cannot show
+a jerk (S30), the engine's own answer is small, and a jerk "as if the
+throttle were let go" with the pedal held is what one closing of the
+flag would be. **The flag is the throttle body's idle switch, read
+straight** (the routine read to its end, 22/12 night;
+`../../ecu/README.md`): the switch closed sets it in that pass, the
+switch open clears it, and only at the plate's learnt stop is there a
+hold — off the idle nothing damps it. **What will tell**: the step
+taken out of the released-pedal table — **release 7, built, in the
+plan** (`plan.md`, *Next — release 7*; nine cells from 1,800 rpm at
+loads 30 and over brought to the main map's spark; of the flips in
+chatter 78 % stand there and lose their step, 11 % at `A6` 28–30 keep
+a quarter, the rest half and more) — and what he then says of the
+seat: if the jerking goes with it, this is closed for good (*the
+owner*); "teď" at a jerk on a captured drive, read against the flag,
+beside it.
 
 **What the bus shows** (18/12; `tools/tipinscan.py` over every `_z1`
 capture; the figures in full, by gear and image, in `refuted.md` D18,
@@ -4713,42 +4801,12 @@ and 5th**;
 the hesitation itself is in `refuted.md` D18, *The hesitation after an
 upshift, read on the bus*.
 
-**The closed throttle's flag at a held pedal** (22/12 evening, *the
-owner*: the counts off the idle might be the jerk; *measured*, scratch
-scripts, not kept; `../../ecu/README.md`, *The closed throttle's flag,
-and the spark it switches*). The ECU's flag for a released pedal
-(register `88` bit 1; on the bus 0x280's throttle byte at its floor,
-35) **flips 3,629 times in 127 minutes of driving** on `97`–`103`, `107`
-and `109`, **2,661 of the flips in 227 runs of three and more inside a
-second and a half**: a median of 1.1 s, the longest 25 s and 139 flips
-(`109`), 497 s together — 6.5 % of the driving — at a median 43 km/h
-(a quarter under 32, a quarter over 70). In a run **the plate stands
-still** at the angle the flag turns on — 8.2° at 1,000–1,500 rpm, 10.0
-at 1,750–2,000, 10.8, 11.7, 12.6 at 2,500–2,750, to 16.5 at 3,500 —
-the load `A6` 31–35 on both sides, **and the spark steps between the
-idle's table and the main map at every flip: 12.0 / 19.5° at
-1,000–1,500 rpm, 12.0 / 23.2 at 1,500–2,000, 13.5 / 26.2 at
-2,000–2,500, 15.0 / 27.0 at 2,500–3,500**. The fuel goes on (no cut
-inside a run); the ECU's torque byte moves two counts; **the engine's
-acceleration, a quarter of a second either side, by 6 to 24 rpm/s down
-at a closing and 11 to 18 up at an opening** (medians, 1,500–3,000
-rpm) — small, of the order of 0.5 km/h a second in 3rd. **35 of the 64
-counts with the car moving follow a flip within 0.6 s** (S3). **Not
-this image's**: by 0x280 alone, the runs come 1.5, 2.5, 3.3, 2.3, 0.7
-and 1.6 a minute of driving on `30`, `40`, `47`, `55`, `60` and `66`,
-the factory's image, 2.2 and 2.4 on `75` and `82`, 1.2, 1.0 and 1.0 on
-`85`, `91` and `94`, 1.8 on the nine. *Reasoned*: a pedal held at the plate's angle where the lever
-meets the idle actuator's dashpot position, the flag chattering there,
-and a step of 11 to 13° of spark with each turn — of the order of a tenth
-of the stroke's work at that load (*general*; a twentieth by the ECU's
-own torque byte). **What it is not shown to be**:
-the jerk he feels. The bus cannot show a jerk (above), the engine's
-own answer is small, and a jerk "as if the throttle were let go" with
-the pedal held is what one closing of the flag would be — or the
-play, as he reads it. **What would tell**: "teď" at a jerk on a
-captured drive, read against the flag; or the step taken out of the
-table and the seat asked (`../proposals.md` C29). **No hypothesis
-added and the symptom as it stood** — his to decide.
+**The closed throttle's flag** (22/12): the ECU's flag for a released
+pedal chatters at a light held pedal and steps the spark 11–13° with
+each turn — read in S12, *The closed throttle's flag at a held pedal*,
+which the owner reopened on it; a jerk "as if the throttle were let
+go" at a crawl is what one closing of the flag would be too, or the
+play, as he reads it — not told apart, and not asked of this symptom.
 
 **What H12 held** (kept here): **not the idle's dips** — the MAF swap
 halved the dips; play repeats every 360°, the pairs 1+4 and 2+3, while
@@ -4756,6 +4814,37 @@ the dips sit on 3 and 4, 180° apart; play makes no unburnt charge. **The
 clutch minutes** (12/10): pedal up no rougher than down — not the
 gearbox side (`refuted.md` D15). The crank pulley's damper fine by eye.
 **Tests**: none planned; "teď" at a jerk on a captured drive.
+
+### S31. A jerk as the pedal is released
+
+*Added 22/12/2026 at the owner's decision* (*the owner*, the same
+evening: "the other direction is a problem too, though I never made it
+a symptom: when I let go of the throttle the car always jerks a lot";
+then: "yes, make it a symptom of its own"). **Every time, by his word**
+— not now and then, as S30's. Since when is not said.
+
+**Nothing has been read for it.** What is known beside it:
+- **By the code and the frames** (`../../ecu/README.md`, *The closed
+  throttle's flag, and the spark it switches*; S12, *The closed
+  throttle's flag at a held pedal*): at a release the ECU's flag for a
+  closed throttle turns and the spark goes from the main map to the
+  idle's table in one step — 23–28° to 12–15° at 1,500–3,500 rpm, 11
+  to 13° — with the fuel still on; the overrun's fuel cut follows.
+  *Reasoned*: the engine's work is taken away in two steps a moment
+  apart, the first a step of spark at the instant the pedal comes up.
+  The factory's table (its rows from 1,800 rpm), in every image so far.
+- **The driveline's play** (S30) reverses at every release whatever
+  the engine does (*general*).
+- **Which of the two he feels is not known.** The image that takes the
+  spark's step out of the idle's table for S12 lets the spark fall
+  with the load after a release instead of at once (release 7;
+  `plan.md`, *Next — release 7*): if the jerk at a release is
+  smaller on it, it was the spark's step; if it is the same, the play
+  or the fuel cut (*the owner*, 22/12: "it may help here too").
+
+**In the hypotheses**: left out of the fit tables — a driving symptom
+whose two candidates are named in it (the ECU's own table, the
+driveline); no hypothesis of the idle predicts it.
 
 ---
 
@@ -4827,12 +4916,21 @@ lag is in b7, which the ECU computes, not in any cylinder's stroke
 (H0, H1, H4, H7, H13, H18, H20, H22), and not the knock control's
 retard (H5). Its column as the drive's unevenness (the hopping, the
 wandering) left the tables 17/12 evening and its old marks are in
-`refuted.md` D18's history, not carried over.
+`refuted.md` D18's history, not carried over. **The jerking at a light
+pedal, reopened 22/12, adds no mark**: what was read for it is the
+ECU's own closed-throttle flag and the idle's spark table, the
+factory's in every image and there on the old throttle body too (S12)
+— no hypothesis of the idle; whether H8 takes a mark back for it (the
+runs came about three times as often after the throttle body of 2/10,
+on three drives against six) is the owner's, not decided.
 **Dropped columns**: S21 15/11 (D14); S7 31/10 (D2); S25
 8/12 (D16); S27 the evening it was added, 28/11 (*the owner's decision*:
 the symptoms are what he sees or feels; its reading is H23's reason for
 being). H24 (the belt) had its own table until settled 8/12 (C34).
 **Left out**: **S30** (its cause, the driveline, is named in it);
+**S31** (added 22/12: a driving symptom, its two candidates — the
+ECU's own spark table at a release, the driveline's play — named in
+it);
 **S28** (the oil cooler's line: no hypothesis here makes an outside
 leak; it bears only on H18's evidence, the dipstick); S24 (G62's own
 fault, closed 12/11, D12). The closed ones are in `refuted.md` §D.
@@ -5442,7 +5540,10 @@ warm stops, r 0.02 within a stop.
 
 **For: S12's wandering speed** (that form closed 17/12 evening,
 `refuted.md` D18; S12 reopened 18/12 as the hesitation alone, — here:
-the plate is at its stop from the first frame), by its timing (*owner*, 26/10): hard to hold since the job of
+the plate is at its stop from the first frame — and 22/12 as the
+jerking at a light pedal, no mark: the closed throttle's flag chatters
+on the old body too, 0.4–0.8 runs a minute of driving on `17`, `19`
+and `24` for 0.7–3.3 on `30`–`66`, S12), by its timing (*owner*, 26/10): hard to hold since the job of
 1–2/10, which fitted this throttle.
 
 **Against, the target** (10/11, 0x288 b5; S1, *The idle speed target*):

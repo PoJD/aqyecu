@@ -129,6 +129,17 @@ step comes back after 1.7-2.4 s (`91`; the code's 2.1-2.5, ecu/README.md,
 *Knock control*), a value put back on entering a region of the knock
 map -- 5,000 rpm is one's edge -- every 0.2-0.5 s. A retard that goes
 to nought at once is the load gone, and says nothing of what it was.
+**And by its size and the load** (22/12/2026, the owner's word after
+`103`: 29 knocks booked where the frames hold six): a knock from nought
+is one step, 3.0 or 4.5 degCA (`KNOCK_STEPS`), with the control already
+working -- the load `A6` at `KNOCK_LOAD` or over on every frame of page
+0 in the `KNOCK_ON_S` before; any other rise from nought is a region's
+value come back whole or as the load passed the gate. On a retard
+already held a step or less is a knock (a step cut at the limit), more
+a value put back. A knock in the first `KNOCK_ON_S` over the gate is
+booked as a value put back: the two are not told apart there. Two
+steps from nought over frames the adapter lost (`KNOCK_GAP_S`) are two
+knocks, one rise here.
 **With 0x6B1 the intake air stands beside each knock** (21/12/2026, the
 owner's question: is the knock about 5,000 rpm still too much?), and the
 full-throttle seconds and knocks at `INTAKE_RPM` by the intake air's band
@@ -2065,19 +2076,64 @@ def report_bus(path, out=sys.stdout):
 #: after 0.52 s).
 PUT_BACK_S = 1.0
 RETARD_STEP = 0.75
+#: One knock is one step of its slot's retard: 4 map steps under 2,520
+#: rpm and from 5,000, 6 between (`ecu/README.md`, *Knock control*, *What
+#: a knock costs*). A rise from nought of any other size is a region's
+#: stored value put back whole (`103`, 22/12/2026: three knocks at 3,925
+#: rpm in 5th, then their 10.5 degCA put back some twenty-five times in
+#: three minutes, each held and so booked as a knock by `PUT_BACK_S`
+#: alone; docs/engine-health/open.md S4).
+KNOCK_STEPS = (3.0, 4.5)
+#: The control works from this load `A6` (the same section); under it
+#: the retard reads 0 whatever a slot holds, and what a slot holds comes
+#: back as the load passes it. A rise from nought with the load under it
+#: on a frame of page 0 inside `KNOCK_ON_S` before is that return, not a
+#: knock -- which books a knock in the first `KNOCK_ON_S` over the gate
+#: as a value put back too: the two cannot be told apart there.
+KNOCK_LOAD = 50
+KNOCK_ON_S = 0.4
+#: Page 2 comes every 40 ms; where the adapter lost frames for this long
+#: or longer a rise from nought of two steps is two knocks (`101` at
+#: 408.7 s: 6.0 degCA over a gap of 0.34 s at 5,619 rpm) -- one rise here.
+KNOCK_GAP_S = 0.12
 
 
 def knocks(rows):
     """[(t, cylinder, degCA risen, 'knock' or 'put back')] for every rise
-    of the four retards, in time's order."""
+    of the four retards, in time's order.
+
+    A knock: a rise of one step (`KNOCK_STEPS`; two over lost frames,
+    `KNOCK_GAP_S`) from nought with the control already working
+    (`KNOCK_LOAD`, `KNOCK_ON_S`), or a rise of a
+    step or less -- a step cut at the limit -- on a retard already held;
+    and none of it given back within `PUT_BACK_S`. Rows without the load
+    (no frame of page 0) are judged on the size and the giving back
+    alone."""
     out = []
+    load = series(rows, "load")
+    load_t = [t for t, _ in load]
+
+    def working(t):
+        a = bisect.bisect_left(load_t, t - KNOCK_ON_S)
+        b = bisect.bisect_right(load_t, t)
+        return all(v >= KNOCK_LOAD for _, v in load[a:b])
+
     for c, (samples, _) in retards(rows).items():
         for i in range(1, len(samples)):
             t, v = samples[i]
-            rise = v - samples[i - 1][1]
+            before = samples[i - 1][1]
+            rise = v - before
             if rise <= 0:
                 continue
-            kind = "knock"
+            sizes = KNOCK_STEPS
+            if t - samples[i - 1][0] >= KNOCK_GAP_S:
+                sizes += tuple(2 * step for step in KNOCK_STEPS)
+            if before:
+                kind = "knock" if rise <= max(KNOCK_STEPS) else "put back"
+            elif rise not in sizes or not working(t):
+                kind = "put back"
+            else:
+                kind = "knock"
             for t2, v2 in samples[i + 1:]:
                 if v2 != v:
                     if t2 - t < PUT_BACK_S and v2 == v - RETARD_STEP:

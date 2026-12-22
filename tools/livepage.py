@@ -82,6 +82,12 @@ try:
         CYL_RECIPES = json.load(_fh)
 except (OSError, ValueError):
     CYL_RECIPES = {}
+try:
+    # a spark recipe on one of those holds its `from`'s maps
+    with open(os.path.join(HERE, "..", "ecu", "spark_recipes.json"), encoding="utf-8") as _fh:
+        SPARK_RECIPES = json.load(_fh)
+except (OSError, ValueError):
+    SPARK_RECIPES = {}
 
 
 class TrimWindow:
@@ -175,7 +181,13 @@ def _page_mtime():
 
 def own_four(recipe):
     """The image's own idle bytes by cylinder 1, 2, 3, 4 (each map's idle
-    cell), or None for a recipe without its maps here."""
+    cell), or None for a recipe without its maps here. A spark recipe
+    (release 7, the released-pedal table moved on release 6) holds the
+    maps of the recipe it stands on."""
+    for _ in range(len(SPARK_RECIPES)):
+        if recipe not in SPARK_RECIPES:
+            break
+        recipe = SPARK_RECIPES[recipe].get("from")
     maps = CYL_RECIPES.get(recipe or "", {}).get("maps")
     if not maps:
         return None

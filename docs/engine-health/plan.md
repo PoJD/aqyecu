@@ -46,16 +46,44 @@ left the plan the same evening, on the owner's word.
 
 # Part 1 — what to do
 
-## Next — nothing at the car: the trim left running
+## Next — release 7: the spark with the pedal released, one write and one drive
 
-**The owner's word, 22/12: the trim stays on.** Nothing is written and
-nothing is sent. The way to B held, should he want it later: the ignition
+`cylb-adv8-swing6-throttle-gate-wot4-air-closed-tel8`, **release 7**,
+SHA-256 `3af24e07…10e7` (*the owner*, 22/12: approved). A laptop session
+at the car, on his word for the day.
+1. **Before, cold, the ignition on, the MFD in**: Adapt1 and Adapt2 off
+   page 6, **CylConfig off page 3 and Learn off page 4**, said to the
+   session. The fault memory by VCDS, or with the USBtin in by
+   `ecuclear.py` listening.
+2. **The write**, the black cable: `python ecu/flash_m59.py write …
+   --recipe cylb-adv8-swing6-throttle-gate-wot4-air-closed-tel8 --slow`,
+   its output to a file, `ecu/writewatch.py FILE` by Monitor.
+3. The cable out, the ignition off a minute, on. He is asked whether he
+   clears the other units' codes and runs 098 now; both optional.
+4. **The USBtin in, the engine stopped**: `python tools/ecufuel.py
+   --release 7` (listening, nothing sent) — the release and whose four
+   the status carries, said to him.
+5. **The capture from before the start**, `framecheck.py` on its first
+   minute. **A drive of twenty minutes and more, town and road, as he
+   drives every day**: 3rd and 4th at a light held pedal between 1,800
+   and 3,300 rpm for most of it, the pedal let go and taken up again as
+   the road asks. **No pulls and no long stop are asked.** A "teď" from
+   him at a jerk, if he feels one — at a held pedal or at a release —
+   with which of the two it was.
+6. "konec", and the session's usual end. From this write on **every
+   line at the car carries `--release 7`**.
+
+## The trim — left running
+
+**The owner's word, 22/12: the trim stays on**, and release 7 changes
+nothing in it. The way to B held, should he want it later: the ignition
 on, the engine stopped, two seconds' wait, **the brake pressed three times
 within seven seconds**, released between; **Learn goes from 11 to 10** and
 CylConfig reads 5555. The same again is the way back to the trim (both
 tried in the car, 22/12). By the laptop, on his word: `python
 tools/ecufuel.py --release 6 --fix --confirm --persistent --out
-<downloads>/ecufuel-fix.txt`; the way back `--restore`.
+<downloads>/ecufuel-fix.txt`; the way back `--restore` (`--release 7`
+once release 7 is written).
 
 ## Between the sessions — the image in the ECU
 
@@ -65,6 +93,8 @@ tools/ecufuel.py --release 6 --fix --confirm --persistent --out
 own four, and the trim. **The trim running from B** (RESTORE at the end
 of 22/12's evening, what it had learnt forgotten): every warm standing
 idle moves the four, at most four steps from B; 0x6B2 says which.
+**Until release 7 is written** (*Next*, above) — the same image with the
+released-pedal spark's nine cells, and everything below as it stands.
 Refused, not taken in or no answer to a request: nothing more sent that
 day.
 1. **The MFD back in, the converter on 6.0** (22/12, 02:41); after each
@@ -215,6 +245,85 @@ thousand for B's 1.6.
   roughness — the count of weak evaluations by cylinder, or a reach held
   closer on 3 — would be a new image and is no step
   (`../proposals.md`, C22).
+
+## Release 7 — why, and how it is read
+
+**Asked by the owner** (22/12/2026, on the reading of the closed
+throttle's flag: the image approved, "but not by itself — with the change
+that softens the finding"; the idle's end higher, its loads lower, or
+both, "so that the plate's state turning over does not bring such a step
+of the spark"; S12 reopened on it, and the jerk at a release named a
+symptom of its own, S31). **What was found** (`open.md` S12, *The closed
+throttle's flag at a held pedal*; `ecu/README.md`, *The closed throttle's
+flag, and the spark it switches*): the flag is the throttle body's idle
+switch read straight, with no time and no hysteresis off the idle; a
+pedal held where the lever rests on the idle actuator turns it on and
+off, and with the flag set the spark comes from the released-pedal table,
+11 to 15 °CA later than the main map's at the same speed and load. On
+nine drives (`97`–`103`, `107`, `109`; `tools/closedflag.py`): **3,629
+flips in 127 minutes of driving, 227 episodes of chatter — 1.79 a
+minute, 1.3 to 2.3 by the drive — and a step of 12.0 °CA at the median
+flip** (1,746 flips at 1,550–4,300 rpm and `A6` 30–48 with the spark
+seen beside them: 99 % at 6 °CA and over).
+
+**What is written**: release 6 with nine cells of that table — the rows
+at 1,800, 3,000 and 4,000 rpm by the loads 30, 36 and 44 — at the main
+map's spark (`ecu/README.md`, *The table brought to the main map*). The
+switch still turns; the turn no longer steps the spark there. **Left as
+they were, on purpose**: the column at load 22 (the plate really shut:
+the overrun, and the fall to the idle that `afterpull.py` reads) and the
+rows to 1,280 rpm (the idle, `adv8`). Of the flips in chatter at
+1,550–4,300 rpm 78 % stand at `A6` 30 and over, 11 % at 28–30, 4 % at
+26–28 and 7 % under 26: **about nine in ten lose their step or keep a
+quarter of it, the rest keep half and more** — the table's axis moved or
+a time on the switch in the code is what would take those
+(`../proposals.md`, C30), on what this drive shows.
+
+**Why this drive, and no more**: the change reaches the spark with the
+flag set from 1,300 rpm up at a load of 26 and over — a light pedal on
+the road, the first tenths of a second after a release, a start's flare.
+It cannot move full throttle (the flag is clear, the main map as it was)
+nor the warm idle (the rows to 1,280 rpm untouched): **no pulls and no
+25-minute stop** by the protocol. A write resets the adaptations whatever
+it changes.
+
+**Predicted before it is made** (`python tools/closedflag.py NN`, beside
+`109`'s and the nine drives' above):
+- **the spark's step at a flip over the cells moved** (1,550–4,300 rpm,
+  `A6` 30–48): **the median within 2 °CA of nought** (12.0; 11.25 to
+  12.75 by the drive), **fewer than one flip in ten at 6 °CA and over**
+  (99 %; 97 to 100 by the drive);
+- **at `A6` under 26 the step stays**, 9 °CA and over at the median
+  (13.5, 85 % at 6 and over) — the column left alone;
+- **the flips and the episodes a minute as before** (1.3 to 2.3 episodes
+  a minute of driving): the switch is not touched. Fewer would say the
+  spark's step itself rocked the car and the pedal with it;
+- **the ECU's counts with the car moving that follow a flip within
+  0.6 s** (34 of 52 on the nine drives, the car over 900 rpm; `open.md`
+  S3, *The same 64 against the closed throttle's flag*): **two or fewer
+  on the drive** (0 to 8 by the drive, 3.8 the mean) — one drive cannot
+  show it alone; it is read with the drives after;
+- **nothing else moves**: `python tools/aftercapture.py NN --before 109
+  --expect rpm= advance= fuel_lh= misf_ecu= --record closed-spark` where
+  the drive holds a warm standing idle of its own; the knock control as
+  before (`ecuframe.py --knocks`: the cells are under its load); the
+  fall of the engine speed after a blip as before (`afterpull.py`, if
+  the drive has one).
+- **Watched, not predicted**: the start's flare (the table is 3 °CA
+  earlier at 1,400 rpm); the stroke's scatter at a light pedal
+  (`light_scatter`), which the steps may have been part of.
+
+**What he feels is his to say** (S12, S31): a jerk at a held light
+pedal that is gone, or that stays with the spark's step gone — the
+second would put the jerk on the switch's other work (the fuel's cut
+armed and let go, the idle air), not on the spark. The jerk at a release
+(S31) is predicted softer, not gone: the spark now falls with the load
+over a few tenths of a second, the fuel's cut is where it was.
+
+**Rollback**: release 6 (`5a8fdb09…30f8`), one write. The kept records'
+compatibility is release 6's, so the four the trim has learnt — or a
+FIX — are expected to read whole after the write, either way; step 4
+reads which it is.
 
 ## The ECU's own frame, 0x6B0 — why it is read
 

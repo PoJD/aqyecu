@@ -123,7 +123,19 @@ ecu/              the engine ECU (M5.9.2): Stage Z's image tools; no image
                   maintainer*, 21/12: the knock held to the rule in
                   warm air): `air` shows the map, `recipe … --air
                   RPM:C=VALUE` moves its cells; `ecu/README.md`, *The
-                  spark by the intake air*. **`cylfuel.py trim
+                  spark by the intake air*. **The spark with the
+                  pedal released is `sparkmap.py`'s as well** (*the
+                  maintainer*, 22/12: the closed-throttle flag's
+                  turn at a light held pedal no longer to step the
+                  spark; S12 reopened on it): `closed` shows the
+                  table and the step at the flag, `recipe … --closed
+                  RPM:LOAD=VALUE` moves its cells from 1,800 rpm,
+                  **`--release N` gives an image on a released one
+                  its own number on 0x6B2**; its first image,
+                  `…-air-closed-tel8`, **release 7, built 22/12 and
+                  in the plan, not written**; `ecu/README.md`, *The
+                  closed throttle's flag, and the spark it
+                  switches*. **`cylfuel.py trim
                   CAPTURE...` replays the idle's four bytes trimmed
                   by the ECU itself** (*the maintainer*, 21/12:
                   `docs/proposals.md`'s C18 taken up, its design
@@ -694,7 +706,10 @@ his phone. Check the platform and for a VCDS install; if unclear, ask once.
   row at 5,000 rpm by gear*); and `tools/tipinscan.py` — every full-throttle reopening after a lift,
   the slow ones (half a second or more for the ECU's torque to come
   back) by gear and engine speed, set against any "teď" he sent, in
-  S12.
+  S12; **and `tools/closedflag.py`** (*the maintainer*, 22/12: S12
+  reopened as the jerk at a light held pedal) — the closed-throttle
+  flag's flips and chatter a minute of driving and the spark's step at
+  a flip, in S12 and S31.
 - **The display's drives, every cloud session, unasked** (*the
   maintainer*, 29/11): he photographs the MFD after each drive into a
   shared album of its own. **From the converter's 3.0** (in the car
@@ -747,7 +762,8 @@ his phone. Check the platform and for a VCDS install; if unclear, ask once.
   maintainer*, 21/12 evening: C16 built into the same image; **from
   release 5 the ECU takes it only with the car standing at the idle**,
   and every line at the car carries `--release 6`, the release in the
-  ECU, which sends nothing to an image of another release) — on his
+  ECU — `--release 7` once that image is written, `plan.md` — which
+  sends nothing to an image of another release) — on his
   word for that one request like every other; its lines go to him and into
   the session's commit; without `--confirm` it only listens. **Nothing
   else in this repository writes to the bus**, and the rule on VCDS
@@ -816,6 +832,7 @@ python tools/faultwords.py [CODE...] [--image ORIGINAL]   # every fault code thi
 python tools/vcdslabels.py [--labels FILE] [--group GGG]   # the copy of VCDS's label the tools would use (--labels, VCDS_LABELS, a VCDS install) and what it holds; never the repository's
 python tools/aftercapture.py NN... [--write] [--only STEP...] [--expect ... --before CAPS --record X] [--event-en .. --event-cs ..] [--until S] [--date D] [--out FILE]   # the whole reading after a captured session, every tool in order, one report (the routine above)
 python tools/bursttime.py FILE... [--steps]   # the period of the ECU's burst (0x280) by engine speed, what its pass costs, against the captures before (the factory's code: 66, 75); --steps: on a -tel8 capture the bursts round each change of 0x6B2's four (ecu/README.md, *What a pass costs*)
+python tools/closedflag.py FILE... [--flips]   # the ECU's closed-throttle flag while the car moves (0x280's throttle byte at its floor): its flips and the episodes of chatter a minute of driving, and on a capture with 0x6B0 and 0x6B1 the spark each side of a flip -- the step the turn makes -- by engine speed, by load and over the cells release 7 moves, and the ECU's misfire counts that follow a flip (open.md S12, S31; plan.md, *Release 7 — why*)
 python tools/tipinscan.py FILE... [--slow]   # every full-throttle reopening after a lift: how long the ECU's torque (0x280 b7) takes to come back, the share of the first second missing, gear, rpm, the traction control's request, b4 - b1 (open.md S12)
 python tools/changecheck.py add FILE [--event-en .. --event-cs .. --until S --date D]; check NN [--expect KEY+@H KEY-@H KEY=@H --record CHANGE]; score; share014; render [--lang cs --out X]   # every capture against every one since 24/9, ~90 figures; on a capture with 0x6B0, 032, the lambda loop, the probes, 014.4 and the ECU's own misfires (misf_ecu) from the frame, with 0x6B1 003's air, plate and (from -tel4) spark, 055, 004 and the pulls' air a stroke where no VCDS log gave them -- each named in the row's src, and check says where a series changes its source; a session with no VCDS log is dated by the capture's host clock line (`canlog.host_clock()`), else --date (add refuses one with none)
 python tools/displaylog.py fetch LINK --out DIR; add --time T --drv-health H --drv-min N [--drv-misf-ecu M --weak-by B --weak-cyl C --drv-retard R --drv-knocks K --adapt1 A --adapt2 A]; compare [--at DATE]   # the display's drive summaries from his photographs (to 2.1 --drv-misf, --drv-weak)

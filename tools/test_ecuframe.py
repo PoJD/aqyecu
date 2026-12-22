@@ -1658,8 +1658,10 @@ class AgainstTheBus(unittest.TestCase):
 
 
 class Knocks(unittest.TestCase):
-    """`--knocks`: a knock's step comes back after about two seconds, a
-    stored retard put back on entering a region every few tenths."""
+    """`--knocks`: a knock is one step with the control working, and its
+    step comes back after about two seconds; a stored retard put back on
+    entering a region comes whole, or as the load passes the gate, or is
+    given back every few tenths."""
 
     @staticmethod
     def held(k, start, steps, every):
@@ -1669,34 +1671,89 @@ class Knocks(unittest.TestCase):
             return 0
         return max(0, steps - (k - start) // every)
 
+    @staticmethod
+    def kinds(cells):
+        rows = rows_of(capture(1500, lambda k: {"load": 90, **cells(k)}))[0]
+        return [(c, rise, kind) for _, c, rise, kind in ecuframe.knocks(rows)]
+
     def test_a_knock_holds_its_step_two_seconds(self):
-        rows = rows_of(capture(1500, lambda k: {
-            "retard2": self.held(k, 300, 4, 210)}))[0]
-        self.assertEqual([(c, rise, kind) for _, c, rise, kind in ecuframe.knocks(rows)],
+        self.assertEqual(self.kinds(lambda k: {"retard2": self.held(k, 300, 4, 210)}),
                          [(2, 3.0, "knock")])
 
     def test_a_value_given_back_in_tenths_was_put_back(self):
-        rows = rows_of(capture(1500, lambda k: {
-            "retard2": self.held(k, 300, 6, 40)}))[0]
-        self.assertEqual([(c, rise, kind) for _, c, rise, kind in ecuframe.knocks(rows)],
+        self.assertEqual(self.kinds(lambda k: {"retard2": self.held(k, 300, 6, 40)}),
                          [(2, 4.5, "put back")])
 
     def test_a_retard_gone_at_once_with_the_load_is_still_a_knock(self):
-        rows = rows_of(capture(1500, lambda k: {
-            "retard3": 4 if 300 <= k < 360 else 0}))[0]
-        self.assertEqual([(c, kind) for _, c, _, kind in ecuframe.knocks(rows)],
-                         [(3, "knock")])
+        self.assertEqual(self.kinds(lambda k: {"retard3": 4 if 300 <= k < 360 else 0,
+                                               "load": 90 if k < 360 else 30}),
+                         [(3, 3.0, "knock")])
 
     def test_a_second_knock_on_a_held_retard_is_its_own_rise(self):
-        rows = rows_of(capture(1500, lambda k: {
-            "retard2": self.held(k, 300, 4, 210) + (4 if k >= 600 else 0)}))[0]
-        self.assertEqual([(c, rise, kind) for _, c, rise, kind in ecuframe.knocks(rows)],
-                         [(2, 3.0, "knock"), (2, 3.0, "knock")])
+        self.assertEqual(self.kinds(lambda k: {
+            "retard2": self.held(k, 300, 4, 210) + (4 if k >= 600 else 0)}),
+            [(2, 3.0, "knock"), (2, 3.0, "knock")])
+
+    def test_a_rise_from_nought_that_is_no_step_is_a_value_put_back(self):
+        """`103`: a region's 14 steps back at once, and held."""
+        self.assertEqual(self.kinds(lambda k: {"retard2": self.held(k, 300, 14, 210)}),
+                         [(2, 10.5, "put back")])
+
+    def test_a_step_as_the_load_passes_the_gate_is_a_value_put_back(self):
+        """Under `KNOCK_LOAD` the retard reads 0 whatever the slot holds."""
+        self.assertEqual(self.kinds(lambda k: {"retard2": self.held(k, 300, 6, 210),
+                                               "load": 30 if k < 290 else 60}),
+                         [(2, 4.5, "put back")])
+        self.assertEqual(self.kinds(lambda k: {"retard2": self.held(k, 300, 6, 210),
+                                               "load": 30 if k < 200 else 60}),
+                         [(2, 4.5, "knock")])
+
+    def test_a_step_cut_at_the_limit_on_a_held_retard_is_a_knock(self):
+        """`103` at 796.4 s: 12 steps held, 3 more."""
+        self.assertEqual(self.kinds(lambda k: {
+            "retard2": (12 if k >= 300 else 0) + (3 if k >= 340 else 0)}),
+            [(2, 9.0, "put back"), (2, 2.25, "knock")])
+
+    def test_two_steps_over_lost_frames_are_knocks(self):
+        """`101` at 408.7 s: 6.0 degCA from nought over a gap of 0.34 s."""
+        cells = lambda k: {"retard2": 8 if k >= 300 else 0}
+        whole = rows_of(capture(1500, lambda k: {"load": 90, **cells(k)}))[0]
+        self.assertEqual([k[3] for k in ecuframe.knocks(whole)], ["put back"])
+        lost = rows_of(capture(1500, lambda k: {"load": 90, **cells(k)},
+                               lose=[k for k in range(280, 300) if k % 4 == 2]))[0]
+        self.assertEqual([(k[2], k[3]) for k in ecuframe.knocks(lost)], [(6.0, "knock")])
+
+    def test_rows_without_the_load_are_judged_on_the_size_alone(self):
+        rows = [r for r in rows_of(capture(1500, lambda k: {
+            "retard2": self.held(k, 300, 4, 210)}))[0] if r.page != 0]
+        self.assertEqual([(c, kind) for _, c, _, kind in ecuframe.knocks(rows)],
+                         [(2, "knock")])
 
     def test_the_cylinders_come_in_times_order(self):
-        rows = rows_of(capture(1500, lambda k: {
-            "retard3": 4 if k >= 500 else 0, "retard1": 4 if k >= 300 else 0}))[0]
-        self.assertEqual([c for _, c, _, _ in ecuframe.knocks(rows)], [1, 3])
+        self.assertEqual([c for c, _, _ in self.kinds(lambda k: {
+            "retard3": 4 if k >= 500 else 0, "retard1": 4 if k >= 300 else 0})], [1, 3])
+
+
+class OneStoredValue(unittest.TestCase):
+    """`103`, 21/12/2026: three knocks on cylinder 2 at 3,925 rpm in 5th,
+    a fourth cut at the limit, and their 10.5 degCA put back at every
+    return over the control's load for three minutes (open.md S4,
+    *`103`'s spell read step by step*). The other three: two steps over
+    lost frames at 2,527 rpm in 2nd, one at 5,971 rpm in a pull, one as
+    the load left."""
+    CAPTURE = os.path.join(TheFirstCapture.FIX, "103_cyl2860tel7b_z1.txt")
+
+    def test_the_spell_is_four_knocks_and_the_rest_one_value(self):
+        if not os.path.exists(self.CAPTURE):
+            raise unittest.SkipTest("fixture absent")
+        found = ecuframe.knocks(ecuframe.read(self.CAPTURE)[0])
+        real = [k for k in found if k[3] == "knock"]
+        self.assertEqual((len(real), len(found) - len(real)), (7, 42))
+        self.assertEqual({k[1] for k in real}, {2})
+        spell = [k for k in real if 795 < k[0] < 800]
+        self.assertEqual([k[2] for k in spell], [4.5, 4.5, 2.25, 4.5])
+        back = [k for k in found if k[3] == "put back" and 800 < k[0] < 1000]
+        self.assertGreaterEqual(sum(1 for k in back if k[2] >= 9.0), 20)
 
 
 class TheRunningEngine(unittest.TestCase):
@@ -2127,7 +2184,7 @@ class WhichImage(unittest.TestCase):
         with open(ecuframe.RELEASES, encoding="utf-8") as fh:
             names = {int(k): e["recipe"] for k, e in json.load(fh).items()}
         trimming = [k for k, n in names.items() if n.endswith("-tel8")]
-        self.assertEqual(trimming, [4, 5, 6])
+        self.assertEqual(trimming, [4, 5, 6, 7])
         REL = 6
         B, B1, B2 = (128, 138, 134, 128), (128, 139, 134, 127), (129, 139, 133, 127)
         s6 = lambda four, src=m59tel.SRC_IMAGE, locked=True, rel=REL: m59tel.state6(  # noqa: E731

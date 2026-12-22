@@ -466,7 +466,7 @@ shown.**
 **Asked by the owner** (22/12: which map the released pedal reads, and
 whether the counts off the idle could be the jerk he feels). On the
 frames of nine drives (`97`–`103`, `107`, `109`;
-`docs/engine-health/open.md` S30, *The closed throttle's flag at a held
+`docs/engine-health/open.md` S12, *The closed throttle's flag at a held
 pedal*):
 
 - **The flag is register `88` bit 1**, and the bus shows it: 0x280's
@@ -474,25 +474,37 @@ pedal*):
   whatever the plate's angle (0x6B1's plate reads 8 to 16° beside it);
   with the flag clear the byte follows the plate, about 33 + 2.2 a
   degree.
-- **Made at `0x18440`–`0x1849D`** (set `0x1849D`, cleared `0x18498`; set
-  once more at `0x1777C` where the throttle's cells are set up). *Not
-  read to the end.* What is read: the plate `B9` against the curve of
-  slot `0x0180` by engine speed (`0x1834C`: 6.5 / 8.2 / 9.5 / 10.8° at
-  1,600 / 1,920 / 2,240 / 2,560 rpm, one count of the plate either
-  side — `FF` bit 5), a second pair of cells `D263` / `D264` (a
-  position `CE77` plus a byte of slot `0x0379`, less the learnt stop
-  `0182` through `0x03B6C`) with three counts between setting and
-  clearing (`0x18462`–`0x18474`), and five state bits that choose
-  between them. **On the car the flag sets and clears at one plate
-  angle that climbs with engine speed** — 8.2° at 1,000–1,500 rpm, 9.1
-  at 1,500–1,750, 10.0, 10.8, 11.7, 12.6 at 2,500–2,750, 14.3 to 16.5
-  from 2,750 to 4,000 (the plate at every flip inside a chatter
-  episode, 2,500 flips) — two degrees over the curve and climbing on
-  past its last point, so the curve alone is not the rule. *Reasoned*:
-  the angle is where the idle actuator stands as a dashpot at that
-  speed, and the flag the lever resting on it; **what the code would
-  need for a wider hysteresis is not known** until the routine is read
-  whole.
+- **The flag is the throttle body's idle switch, read straight** (the
+  routine `0x18249`–`0x184A0` read to its end, 22/12; set `0x1849D`,
+  cleared `0x18498`, set once more at `0x1777C` where the throttle's
+  cells are set up). `FF` bit 4 is the switch closed — the input `C5`
+  bit 7 clear with no fault of it filed (`D301` bit 5; set `0x182DC`,
+  cleared `0x182CE`). On the ordinary path (`0x18449`): **the switch
+  closed sets the flag in that pass**; the switch open clears it in
+  that pass too, unless the flag was set **and** the plate still stands
+  within two counts of its learnt stop (`C586` less `0182`, `CMPB
+  F0,#02` at `0x18484`) **and** `D263` is no more than three over
+  `D264` (`0x18462`–`0x18474`: a position `CE77` plus a byte of slot
+  `0x0379`, less the learnt stop through `0x03B6C`) — a hold for the
+  plate at its stop, the idle's own, and nothing else. **Off the idle
+  there is no hysteresis and no time in it: the flag is the switch,
+  pass by pass.** The curve of slot `0x0180` on engine speed
+  (`0x1834C`: 6.5 / 8.2 / 9.5 / 10.8° at 1,600 / 1,920 / 2,240 /
+  2,560 rpm, `FF` bit 5: the plate `B9` = `C57F` − `0182` under it) is
+  the stand-in for the switch when its fault is filed (`0x18493`), not
+  the rule. *Not identified*: what `CE77` holds (the idle actuator's
+  position or the plate's second track).
+- **On the car the switch turns at one plate angle that climbs with
+  engine speed** — 8.2° at 1,000–1,500 rpm, 9.1 at 1,500–1,750, 10.0,
+  10.8, 11.7, 12.6 at 2,500–2,750, 14.3 to 16.5 from 2,750 to 4,000
+  (the plate at every flip inside a chatter episode, 2,500 flips).
+  *Reasoned*: this throttle body's idle actuator holds the plate open
+  as a dashpot, further the faster the engine turns, and the switch
+  closes when the pedal's lever comes to rest on the actuator; **a
+  pedal held just there rocks the lever on and off it**, and the
+  switch — so the flag — with it. On the throttle body before
+  (`17`, `19`, `24`) the same was there at about a third of the rate
+  (`open.md` S12).
 - **The spark it switches** (*measured*, 0x6B1's ignition byte each
   side of a flip): with the flag set the engine runs on the idle's
   table `0x0B850` (*The tables*) at every engine speed, with the flag
@@ -500,19 +512,97 @@ pedal*):
   against 23.2 at 1,500–2,000, 13.5 against 26.2 at 2,000–2,500, 15.0
   against 27.0 at 2,500–3,500, 13.5 against 28.5 at 4,000**, the load
   `A6` 31–35 on both sides and the ECU's torque byte two counts apart.
-  The table's cells, 0.75 × the byte − 25, read about 2.5° under the frame's
+  The table's cells, 0.75 × the byte − 25, read 2.25° under the frame's
   figure at its upper rows and at the idle alike (9.6 for 12.0 at
   1,500–2,000 rpm, 13 for 15.0 about 3,000, 10.25 for 12.75 at the
-  idle): the released pedal's spark **is this table**, the same
-  constant over it everywhere. `adv8` moved its rows to 1,280 rpm (47
+  idle; `sparkmap.closed_angle`): the released pedal's spark **is this
+  table**, the same constant over it everywhere. `adv8` moved its rows to 1,280 rpm (47
   for 39); **its rows at 1,800, 3,000 and 4,000 rpm are the factory's**
   — 43 / 45 / 46 / 47, 46 / 51 / 53 / 54 and 46 / 53 / 57 / 58 at the
-  loads 22 / 30 / 36 / 44. *Not read*: the instruction that takes the
-  table for the map on the flag (`0x21042` chooses between this table
-  and its twin).
-- **What the flag does on the road**: `open.md` S30. A recipe for the
-  table's upper rows needs `sparkmap.py` to know the table as it knows
-  the intake-air map (`docs/proposals.md` C29).
+  loads 22 / 30 / 36 / 44. The sum is made at `0x20FFE`–`0x21097`
+  (into `D401`); `0x21042` chooses between this table and its twin
+  `0x0B87B` by `FF` bit 2.
+- **What the flag does on the road**: `open.md` S12 (the jerk at a
+  light held pedal) and S31 (the jerk as the pedal is released).
+
+### The table brought to the main map — `…-air-closed-tel8`, release 7, built 22/12/2026, not written
+
+**Asked by the owner** (22/12/2026, on the reading above: the image
+approved "with the change that softens the finding" — the end of the
+idle's table higher, its loads lower, or both, "so that the plate's
+state turning over does not bring such a step of the spark"; S12
+reopened on it). The switch cannot be made to hold still from the
+calibration — the flag is the switch, above — so **the table is given
+the main map's spark where the switch turns**, and a turn then steps
+nothing:
+
+- **Where it turns** (`tools/closedflag.py`: 3,629 flips in 127
+  minutes of driving on nine drives, 227 episodes of chatter; 2,661
+  flips inside them): by engine speed 0.6 % at 900–1,300 rpm, 2.2 % at
+  1,300–1,550, 18.0 % at 1,550–2,050, **50.6 % at 2,050–2,700**,
+  19.2 % at 2,700–3,300, 8.3 % at 3,300–4,300, 1.0 % over; by the
+  load `A6` 6.7 % under 26, 3.9 % at 26–28, 10.1 % at 28–30, **72.9 %
+  at 30–40**, 6.4 % over. **The step a turn makes** (0x6B1's spark
+  beside each flip, the flag clear less the flag set): 0.4 °CA at
+  900–1,300 rpm, 7.5 at 1,300–1,550, **12.0 / 12.75 / 11.25 / 11.25 at
+  1,550–2,050 / –2,700 / –3,300 / –4,300**; over the cells below 12.0 at
+  the median, 99 % of 1,746 flips at 6 °CA and over.
+- **The nine cells** — rows 1,800 / 3,000 / 4,000 rpm by the loads
+  30 / 36 / 44: **61 / 63 / 63, 66 / 69 / 71, 68 / 70 / 71** for the
+  factory's 45 / 46 / 47, 51 / 53 / 54, 53 / 57 / 58 (13 to 17 steps
+  up, 9.75 to 12.75 °CA): the main map's spark at each cell's own
+  point, by the frame either side of the flag and by the code's sum,
+  never more than 0.75 °CA over it (`sparkmap.py` refuses more without
+  `--beyond`). **The step left, by the code's sum**: −0.5 to 1.75 °CA
+  at 1,800–4,000 rpm and the loads 30–36 (11.5 to 14.5 before), up to
+  2.5 at load 44; 4.75 to 5.5 at 1,400 rpm (7.75 before), where the
+  table runs down to the idle's row; **7 to 9.25 at load 26** (13 to
+  15.25 before), half-way to the column left alone.
+- **What is left alone, and why.** **The column at load 22**
+  (43 / 46 / 46): the plate really shut — the overrun before the fuel
+  is cut and as it comes back, and the fall to the idle with the
+  clutch in, which `afterpull.py` reads; and with it the table still
+  takes the spark down as the load falls away after a release, over a
+  few tenths of a second and not in one pass (S31). **The rows to
+  1,280 rpm**: the idle's, `adv8`'s (`m59img.closed_cell` refuses
+  them). **The axes**: the column at 30 moved down to 26 or 28 would
+  take in the 14 % of the flips at 26–30 — an edit of the table's
+  axis no tool here makes (`docs/proposals.md`). **The code**: a time
+  or a hysteresis on the switch would be the routine above changed,
+  with the fuel cut and the idle control reading the same flag
+  (`docs/proposals.md`).
+- **What else it moves** (*reasoned*): whenever the flag is set at
+  1,300 rpm and over with the load at 26 and over, the spark is that
+  much earlier — the first tenths of a second after a release (S31:
+  the torque falls with the load, not at the switch), a start's flare
+  through 1,300–1,500 rpm (up to 3 °CA at 1,400 rpm), and a coast in gear down to
+  the fuel's return if the load stands over 26 there. Not the warm
+  idle, not full throttle, not the knock control's range (it works
+  from `A6` 50).
+
+```
+python sparkmap.py closed original.bin [--recipe NAME]    # the table, and the spark's step at the flag by engine speed and load
+python sparkmap.py recipe NEW original.bin --from BASE --closed 3000:30=66 3000:36=69 --release N --why "..." --write
+```
+
+`--closed` names a row from 1,800 rpm and a column of the table's load
+(22, 30, 36, 44). **`--release N`** is needed where BASE carries a
+release (a `…-tel6` image or later): two images are never one release
+on 0x6B2, and `tel_releases.json` names each.
+
+**Built — `cylb-adv8-swing6-throttle-gate-wot4-air-closed-tel8`,
+release 7**: `cylb-adv8-swing6-throttle-gate-wot4-air-tel8` (release
+6, in the car) with those nine cells. **SHA-256
+`3af24e07ffabbb6c73c3f11b96555164a2c8a2ec88e1ff79fe20f4b3ab6910e7`**,
+`m59img.py verify` OK, built from the owner's original at the desk;
+**not written** (`docs/engine-health/plan.md`, *Next — release 7*). **Twelve bytes from release 6**: the nine cells,
+the release at `0x06CCA` (6 to 7) and the balance (2). The code, the
+maps, the trim's limits and **the kept records' compatibility (`8C
+0F`) are release 6's**, so a record release 6 kept — a SAVE, the
+learnt four — reads whole after the write; the tools at the car go by
+`--release 7` from then, and `tools/ecuframe.py`'s `trims()` knows
+release 7 as a trimming one by its recipe's ending. Rollback: release
+6.
 
 ## The lambda controller — read 16/12/2026
 
