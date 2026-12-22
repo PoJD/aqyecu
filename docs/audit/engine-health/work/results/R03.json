@@ -1,13 +1,23 @@
 {
   "task": "R03",
   "basis": "7eeaf06af690a485530722aaf7d893fb543e5658b651f7d2ce7da936f0cfffa2",
-  "state": "in_progress",
-  "summary": "",
-  "method": "",
-  "evidence": "",
-  "limitations": "",
-  "follow_up": "",
-  "scripts": {},
-  "findings": [],
-  "started_at": "2026-12-22T14:59:44+00:00"
+  "state": "done",
+  "summary": "Fixed B at warm idle overlaps for 7.5 minutes in 101/103/107 under broad matching. No three-way match survives a 3 °C intake limit. One main stop per release and distinct histories preclude attribution. 108 supplies no settled fixed-B comparator.",
+  "method": "From clean pinned aqyecu 012cae494f1f0b22707f13d6df393759e899edf5 with sibling canfuel 1fb8c8fd89b8edd818bfedea187c5c966dd7a6fb and W the absolute path to this audit's docs/audit/engine-health/work run python3 -IB \"$W/scripts/R03.py\" > /tmp/R03.jsonl with Python 3.10+ and assertions on. Expect 15 capture records then seven comparisons. Counts exact, summary means within 0.01. Stream and check manifest blobs 97–108 plus D03 fixed B/F repeats 109/113/114. Use C/tools/{canlog,idledips}.py and tools/{cylscan,swellscan}.py, elapsed ms modulo 60001 from first frame. Compare H/captures.csv:76–90.\nUse D02's complete 30 s idle grid, named and readable, mean oil >=90 °C and AC duty <5%, no retained-bus gap >100 ms. Keep longest contiguous qualifying block per file. Match equal run bin indices excluding first 30 s for entry transients. Require identical four in 1/3/4/2 order, all sampled 6B2 format 6 with valid CRC, expected release, locked and rejection clear, all observed 6B0 page 0 active with band 1 and 6B1 page 3 front closed. Compare bin means by maximum minus minimum across files, inclusive exploratory limits of 3 °C oil, 4 °C coolant, 5 °C intake, 15 rpm and 3 A6 counts. Intake per ecu/m59tel.py:488,2995, load per :437. Tighten intake and load separately. Use equal bin weights for work proxies (tools/cylscan.py:466–504), pool C3 residuals <= −12 rpm over available C3 strokes. No matching on outcomes.",
+  "evidence": "Warm bins 97–108 in order 59/50/55/50/62/1/16/0/0/0/21/82. Outside oil/AC gate 1/4/0/0/0/13/2/0/4/1/15/0. Drop four shorter-stop bins on 99 and eight on 101. 97 pre-tel6 lacks status, 98 IMAGE Base, 99 SAVED A and 100 TEMP F differ from B. 102 SAVED B has only entry. 104–106 lack warm support. 108 has B alone only in [4026,34026) with initial loop/recognition inhibition, then mixed status including the step at 54549 ms (R02) and subsequent trim. No comparison of whole 108 against held B.\n101 tel6 SAVED / 103 tel7 SAVED / 107 tel8 TEMP all 128/138/134/128. Block starts 1318485/1084059/1368271 ms. Match [30,480) s relative to each, 15 triples from 54/16/21 bins. Reports 2597/2615/2592, max within-bin spacing including edges 801/640/799 ms. Zero of 45 bins stay within 240 ms throughout. Mean rpm 796.90/795.56/796.02, A6 29.50/30.15/29.72, intake °C 21.92/18.12/17.80, oil °C 99.64/100.55/97.66. C3 work vs mean −0.60/+5.26/+2.16%, C2 minus C3 +3.06/−11.35/−0.22 points, weak C3 10/2989, 5/2984, 3/2986. At A6 spread <=2 retain seven triples with C3 −0.55/+5.44/+1.97%. At intake spread <=3 °C retain none, though 103/107 alone retain 15 pairs with both tighter limits.\nOn 101 C3 averages +1.12% over all 54 main bins. C2 minus C3 moves from +2.07 to −7.68 points in minutes 5–10 vs 20–25, consistent with A015's drift. 97 moves from −2.94 to −6.14, also time-sensitive (A014.3). Using 109 instead of 107 yields seven broad triples, using 114 zero. TEMP F 130/128/130/128 in 100/113 gives 14 broad pairs from 50/41 bins with C3 −8.95/−8.13%, weak 49/2790 vs 38/2795. 113/114 begin already turning, so bin index there only aligns recorded time.",
+  "limitations": "High confidence in recorded status and bin counts under the project clock. Work and cylinder names depend on phase reconstruction. Weak strokes are neither ECU increments nor fuel delivery. No inference of continuous status through gaps. Matching limits are descriptive, selected after inspecting ranges. Serial bins do not replicate releases. History above 4000 rpm in the preceding recorded 900 s is 105.5/339.3/87.1 s for 101/103/107, register adapt_fresh 0/0/1. Intake, time, restart, source, prior load, adaptation and order remain confounded. Short lookbacks cannot establish absence of earlier load. No evidence here for cold-start equivalence, other loads, a trim effect, or a release-specific regression.",
+  "follow_up": "Preserve stop-level denominators, intake sensitivity and prior-load mismatch in V01. Keep D03's later repeats separate, including missing prehistory. A release contrast would need repeated fixed-state stops with comparable thermal and adaptation histories and adequate status coverage. No operating decision.",
+  "scripts": {
+    "R03.py": "41259635ca2787d7eecc1c95b110c973e9eda1fcd5e028c612caf241321277b4"
+  },
+  "findings": [
+    {
+      "id": "R03.1",
+      "severity": "medium",
+      "claim": "The apparent fixed-B comparison across three releases depends on thermal tolerance and stop age.",
+      "evidence": "101/103/107 give 15 equal-age triples at 5 °C intake spread but none at 3 °C. Within 101 the C2 minus C3 work contrast changes by 9.75 points between minutes 5–10 and 20–25.",
+      "impact": "Comparing whole stops or treating the 15 triples as independent repeats can misattribute history and within-stop drift to the release.",
+      "action": "Show thermal overlap and equal-age results alongside whole-stop values. Keep 108 separate from held B and leave the release effect unresolved."
+    }
+  ]
 }

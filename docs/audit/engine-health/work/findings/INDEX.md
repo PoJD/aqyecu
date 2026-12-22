@@ -20,5 +20,6 @@ Provisional IDs only. An empty register does not establish safety.
 - [C03.2](../results/C03.json) · medium · C14's 014 concentrations support a set association but do not isolate an own-byte effect.
 - [R01.1](../results/R01.json) · medium · The reported absence of missing status is supported only under a bounded in-file loss definition.
 - [R02.1](../results/R02.json) · medium · The live page counts an initial open-loop interval toward trim progress in 108.
+- [R03.1](../results/R03.json) · medium · The apparent fixed-B comparison across three releases depends on thermal tolerance and stop age.
 - [E02.1](../results/E02.json) · medium · A single working-sum error can produce a retained step with a valid status and legal factors.
 - [E02.2](../results/E02.json) · low · A floating replay can both add and miss a step near the firmware dead band.
