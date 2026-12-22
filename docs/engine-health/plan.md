@@ -110,8 +110,9 @@ and everything below as it stands.
 Refused, not taken in or no answer to a request: nothing more sent that
 day.
 1. **The MFD back in, the converter on 6.0** (22/12, 02:41; canfuel's
-   `main` holds two changes since, not cut as a version and not
-   flashed — CylConfig and Learn kept through a step of the trim, and
+   6.1, cut 22/12 and not flashed, holds two changes (`flash.py
+   --power-from-programmer --preserve-eeprom`, whenever he flashes it) —
+   CylConfig and Learn kept through a step of the trim, and
    Knocks counting the ECU's steps, so **on 6.0 Knocks still counts a
    stored retard put back and CylConfig shows −1 now and then**; 6.0
    reads release 7 as a trimming image like release 6); after each
