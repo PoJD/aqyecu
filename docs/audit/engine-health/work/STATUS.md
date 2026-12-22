@@ -1,6 +1,6 @@
 # R6 and C14 · resume here
 
-Snapshot `tel8-r6-20261222` · 4/32 completed · 0 in progress · 0 blocked.
+Snapshot `tel8-r6-20261222` · 4/32 completed · 3 in progress · 0 blocked.
 
 Read [SPEC.md](SPEC.md) before resuming. Run from the repository root.
 
@@ -8,9 +8,13 @@ Read [SPEC.md](SPEC.md) before resuming. Run from the repository root.
 
 `python3 -I docs/audit/engine-health/work/scripts/queue.py next`
 
-**Next: S02 · Identify the release and the installed evidence**
+**In progress · S02 · Identify the release and the installed evidence** · started 2026-12-22 11:04:22 CET
 
-Cross-reference release 3 through 6, registry, build source, claimed write and any independent readback. Separate name, digest and actual device identity. Record missing binary evidence.
+**In progress · S03 · Reconcile earlier reviews** · started 2026-12-22 11:04:22 CET
+
+**In progress · D02 · Check capture boundaries and time alignment** · started 2026-12-22 11:04:22 CET
+
+Waiting for active tasks to finish.
 
 [Task definitions](tasks/queue.json) · [Inputs](MANIFEST.json) · [Findings](findings/INDEX.md) · [Prior work](INVENTORY.md)
 
@@ -19,10 +23,10 @@ Cross-reference release 3 through 6, registry, build source, claimed write and a
 | [P01](results/P01.json) | done | C14 pilot: verify the recording windows | — |
 | [I01](results/I01.json) | done | Idle stability with fewer ECU flashes | P01 |
 | [S01](results/S01.json) | done | Account for the change set | P01 |
-| S02 | ready | Identify the release and the installed evidence | S01 |
-| S03 | ready | Reconcile earlier reviews | S01 |
+| S02 | **in progress** | Identify the release and the installed evidence | S01 |
+| S03 | **in progress** | Reconcile earlier reviews | S01 |
 | [D01](results/D01.json) | done | Check the telemetry decoder | P01 |
-| D02 | ready | Check capture boundaries and time alignment | D01 |
+| D02 | **in progress** | Check capture boundaries and time alignment | D01 |
 | D03 | waiting | Check recognition and denominators | D02 |
 | C01 | waiting | Reconstruct the C14 sequence | D02 |
 | C02 | waiting | Compare C14 on matched windows | C01, D03 |
