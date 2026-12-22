@@ -46,14 +46,14 @@
   },
   "7": {
     "recipe": "cylb-adv8-swing6-throttle-gate-wot4-air-target-closed-tel8",
-    "commit": "da7e2d0",
+    "commit": "cbc615d",
     "sha256": "10fdeee6a9a602da1a89d882a8d08c4f34ac5918f173a9b5bc55790bcce9b6cf",
     "built": "22/12/2026",
     "why": "Release 8's image -- release 6 with a target of each cylinder's own for the trim -- with the released-pedal spark table's nine cells at loads 26, 36 and 44 from 1,800 rpm brought to the main map's spark there, the table's second column moved from load 30 to 26 for it (the owner, 22/12/2026: docs/proposals.md's C29, C30's first step and, the same night, C31 taken into this release): the closed-throttle flag's turn at a light held pedal no longer steps the spark 11-15 degCA, and the trim feeds cylinders 1 and 3 until they stand 0.3 units of roughness under 2 and 4. 153 bytes from release 6: the nine cells and the axis's two steps (11), the trim's call at a window's end (1), `t_goal` behind the trim (90 of its 99; nine are erased flash's FF), the four targets (8), the release (1), the balance (42). The maps, the trim's limits and the kept records' compatibility are release 6's, so what release 6 saved and learnt reads whole after the write. Its two earlier builds -- the nine cells under the factory's axis (3af24e07...10e7, at 911f748) and with the axis moved but no target (6ba94ad8...f62d, at 5cc8450, the recipe cylb-adv8-swing6-throttle-gate-wot4-air-closed-tel8) -- stood for hours and were never written; release 7 names this one alone. Built from the owner's original at the desk; not written."
   },
   "8": {
     "recipe": "cylb-adv8-swing6-throttle-gate-wot4-air-target-tel8",
-    "commit": "da7e2d0",
+    "commit": "cbc615d",
     "sha256": "7afbdac2c09be59d77e93bcd5ce9841fce5d3c4e05b7d032952d2c8a3e89108a",
     "built": "22/12/2026",
     "why": "Release 6 with a target of each cylinder's own for the trim (the owner, 22/12/2026 night: docs/proposals.md's C31 taken up): at a window's end four words of the image are added to the four sums before the rule reads them -- 1,229, the dead band's own figure, for cylinders 1 and 3, nought for 2 and 4 -- so the rule feeds 1 and 3 until their mean roughness stands 0.3 units under 2 and 4's. The trim's code is release 6's with one call turned (to `t_goal`, 99 bytes behind the trim, which goes on into the routine the call was for) and eight bytes of data under the release's; every instruction before it, bank 8's part, the ring, the wrapper, the maps, the limits and the kept records' compatibility are release 6's. 142 bytes from release 6: the call (1), `t_goal` (90 of 99), the targets (8), the release (1), the balance (42). The base release 7 is built on, numbered after it because release 7 was named first; itself the way back from release 7's spark table that keeps the target. Built from the owner's original at the desk; not written, and not in the plan."
