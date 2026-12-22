@@ -1,14 +1,12 @@
 # R6 and C14 · resume here
 
-Snapshot `tel8-r6-20261222` · 13/32 completed · 3 in progress · 0 blocked.
+Snapshot `tel8-r6-20261222` · 14/32 completed · 2 in progress · 0 blocked.
 
 Read [SPEC.md](SPEC.md) before resuming. Run from the repository root.
 
 `python3 -I docs/audit/engine-health/work/scripts/queue.py check`
 
 `python3 -I docs/audit/engine-health/work/scripts/queue.py next`
-
-**In progress · C03 · Challenge the C14 interpretation** · started 2026-12-22 15:57:51 CET
 
 **In progress · R03 · Assess comparability with earlier runs** · started 2026-12-22 15:59:44 CET
 
@@ -32,7 +30,7 @@ Recheck retained bytes, validation order, interrupted saves and restore defaults
 | [D03](results/D03.json) | done | Check recognition and denominators | D02 |
 | [C01](results/C01.json) | done | Reconstruct the C14 sequence | D02 |
 | [C02](results/C02.json) | done | Compare C14 on matched windows | C01, D03 |
-| C03 | **in progress** | Challenge the C14 interpretation | C02 |
+| [C03](results/C03.json) | done | Challenge the C14 interpretation | C02 |
 | [R01](results/R01.json) | done | Check first start and restart | D02, S02 |
 | [R02](results/R02.json) | done | Check held B and trim transitions | R01 |
 | R03 | **in progress** | Assess comparability with earlier runs | R02, D03 |
