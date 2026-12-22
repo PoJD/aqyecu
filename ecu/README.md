@@ -693,7 +693,7 @@ held (`tools/closedflag.py`). Read in the listing of the original
   image so far.
 
 **What would take it out — a design at the desk, nothing built**
-(`docs/proposals.md`, C33). Ten bytes in place, `0x21574`–`0x2157D`, no
+(`docs/engine-health/plan.md`, *Next*). Ten bytes in place, `0x21574`–`0x2157D`, no
 new code:
 
 | | now | then |

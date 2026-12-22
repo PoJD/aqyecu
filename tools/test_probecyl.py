@@ -294,15 +294,15 @@ class Table(unittest.TestCase):
         self.assertEqual(pc.table_bytes(101, 100, 400), (None, None))
 
     def test_every_stop_of_the_table_is_held_on_one_set(self):
-        """The audit's A017.3 on the car's own tables: one capture alone
-        holds more than one set of bytes -- `108`, the ECU's own trim
-        moving them -- and it has no row in the probe's table, whose every
+        """The audit's A017.3 on the car's own tables: only the captures
+        the ECU's own trim moved the bytes in, `108` and `115`, hold more
+        than one set, and neither has a row in the probe's table, whose every
         row is the fuel factor's four through that whole stop."""
         import csv
         with open(pc.FUEL_TABLE, newline="") as fh:
             caps = sorted({int(row["cap"]) for row in csv.DictReader(fh)})
         many = [cap for cap in caps if len({f for _, _, f in pc.fuel_spans(cap)}) > 1]
-        self.assertEqual(many, [108])
+        self.assertEqual(many, [108, 115])
         with open(pc.TABLE, newline="") as fh:
             for row in csv.DictReader(fh):
                 self.assertNotIn(int(row["cap"]), many)

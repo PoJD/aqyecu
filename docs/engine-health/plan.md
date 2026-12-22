@@ -52,11 +52,38 @@ target*, and *After a change*, below.
 
 # Part 1 — what to do
 
-## Next — nothing to write: release 7 driven as every day
+## Next — the fuel cut held to a pedal let go, and what the ECU counts at the switch
 
-**No write and no captured drive is planned.** The MFD back in, its
-pages photographed after each drive (*Between the sessions*, below).
-Then Step 3, in the spring.
+Two things in one step (*the owner*, 23/12): **what the ECU's misfire
+counts at the closed-throttle switch really are, looked for first**, and
+**the image that no longer cuts the fuel under a held pedal**. **The
+image is not built yet**; it is built on his word.
+1. **At the desk, the counts** (nothing of him, a cloud session): the
+   four readings of Part 2, *The counts at the switch*, on the captures
+   there are and in the ECU's listing. What they give is said to him; a
+   change of the image that follows from it goes into the same image
+   only if he says so.
+2. **At the desk, the image**, on his word: release 9 on release 7, the
+   ten bytes at `0x21574`, the checks of Part 2; its name, its SHA-256
+   and its write line then written here.
+3. **At the car, on his word for that evening**: Adapt1 and Adapt2 off
+   the display's page 6 and the fault memory; the write, the black
+   cable, `--slow`; the cable out, the ignition off a minute, on; he is
+   asked whether he clears the other units' codes and runs 098 (both
+   optional); the USBtin in, `python tools/ecufuel.py --release 9`
+   (listening, nothing sent).
+4. **The capture from before the start**, `framecheck.py` on its first
+   minute. A drive of twenty minutes and more to a warm engine, then
+   **on an even road in 3rd at about 2,100 rpm, each for a minute or so
+   and twice over**: the pedal held where the car used to jerk; the pedal
+   held a touch further down. Between them the pedal let go and taken up
+   as the road asks. **"teď" at a jerk**, and whether it was at a held
+   pedal or at a release. No pulls and no warm stop are asked.
+5. "konec", and the session's usual end. From this write on every line
+   at the car carries `--release 9`.
+
+Until then release 7 is driven as every day, the MFD in, its pages
+photographed after each drive (*Between the sessions*, below).
 
 ## The trim — left running
 
@@ -244,6 +271,86 @@ thousand for B's 1.6.
   roughness — the count of weak evaluations by cylinder, or a reach held
   closer on 3 — would be a new image and is no step
   (`../proposals.md`, C22).
+
+## The fuel cut held to a pedal let go — why, and how it is read
+
+**Asked by the owner** (23/12/2026, on release 7's drive: at a gentle
+pedal the car now and then still jerks "as if it lost power"; the
+proposal, C33 of `../proposals.md` for an hour, taken as the next step,
+"and with it we try to find the real cause of the misfires at the
+switch"; the image not to be built yet). **What was found** (`open.md`
+S12, *The fuel cut at a held pedal*; `ecu/README.md`, *The overrun's fuel
+cut, and why it comes at a held pedal*): with the idle switch closed for
+1.2 s over about 1,830 rpm the ECU shuts every injector and does not look
+at the load; on this throttle body the switch closes at a pedal still
+held — eleven such cuts on `115`, 27 on the nine drives before.
+
+**What is to be written**: release 7 with ten bytes in place at
+`0x21574`: the cut only with the switch closed **and** the load `A6` at
+22 or under. **Replayed over 319 cuts of ten drives**: 34 of 38 at a held
+pedal gone, 92 % of the overrun's time without fuel kept, its cut later
+by 0.4 s at the median. **Against**: the first change in the factory's
+own routine, where every image so far added code beside it or moved a
+map; the overrun burns fuel those tenths longer; the crank wheel's
+correction learns on the cut (it still has it); and fourteen of the
+thirty jerks on the bus stand beside a cut, so some may stay. **The two
+lesser ways**, not taken: the wait made longer in its table (`0xADF4`, no
+code; every overrun's cut put off as much as a held pedal's) and a time
+on the switch (`../proposals.md` C30).
+
+**At the desk before a write**: the routine run on the interpreter over
+the switch, the load and the engine speed, against the original's, the
+two alike wherever the load is at 22 or under with the switch closed; the
+cut with the switch open at a load of 10–14 shown to be one no drive uses
+(none of the 319 was); `m59img.py verify`; the rest of the image release
+7's byte for byte but for the release and the balance.
+
+**Predicted before it is made** (`tools/closedflag.py`, which
+`aftercapture.py NN` runs, beside `115`):
+- **cuts at a held pedal** (`A6` over 22): **none or one on the drive**
+  (`115` 11; about 1.5 a minute of light driving there, 1.3 on the nine);
+- **the overrun's cut there as before**, the flag set for longer before
+  it: about 1.6 s at the median for 1.2;
+- **the spark at the switch, the flips and the episodes as on `115`**;
+- **the ECU's counts at the switch not moved by it**: about 3 to 4 a
+  minute within 0.6 s of a flip at 1,450–2,500 rpm and `A6` 28–42 — no
+  count on `115` stood within a second of a cut. **Fewer would say the
+  cut had a part in them after all**;
+- **the idle and full throttle not moved** (the routine works over about
+  1,300 rpm at a light load): **no warm stop, no pulls** by the protocol,
+  and no `--expect` of theirs.
+
+**What he feels is his to say**: the jerk at a held pedal gone, or what
+is left of it; and **the jerk at a release** (S31), which release 7 left
+the same to him: with the cut 0.4 s later there, a jerk that moves with
+it is the cut's, one that stays at the instant the pedal comes up is the
+play's or the spark's fall.
+
+**The counts at the switch — what is known and what is read** (`open.md`
+S3, *The same 64*, *Corrected on `115`*). Not the spark's step (gone,
+the counts as often by the minute) and not the fuel's cut (none near
+one); 19 of 21 on cylinders 1 and 4; nothing the ECU sends moves at
+them. The readings, in this order, each with what it would settle:
+1. **The count or the threshold**: the roughness the ECU measured, by
+   cylinder, at that speed and load beside a flip and away from it
+   (0x6B0, `misfthreshold.py`'s way). The same spread on both sides and
+   only the counts apart → the detection is more ready there, no stroke
+   is weaker; a wider spread → something does make strokes uneven.
+2. **What else the flag moves in the code**: every place that reads
+   register `88` bit 1 — over twenty in bank 2 alone, the
+   spark's choice and the fuel cut two of them — read for the fuel at a
+   transient, the idle actuator, the torque's limits, the detection's
+   own gates.
+3. **The stroke itself**: which stroke after the flip is the weak one,
+   by the camshaft's mark — a fixed one says the ECU's doing, a scattered
+   one the driveline's or the pedal's.
+4. **The plate and the air** at the flip, 0x6B1's: the actuator taking
+   the lever's weight moves the plate, and with it the charge.
+**On the drive** the two held pedals, at the switch and a touch over it,
+at one speed, load and road, are the comparison no capture has: the
+nine drives and `115` have the two sides from different moments.
+
+**Rollback**: release 7, one write.
 
 ## The ECU's own frame, 0x6B0 — why it is read
 

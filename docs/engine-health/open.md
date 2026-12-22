@@ -137,8 +137,7 @@ H5 is cylinder 2's window on G61; **the ranking's order unchanged**.
 22:57–23:54 the capture `115`; a drive of 20 minutes, most of it at a
 light held pedal as asked, and a warm stop of 26½ minutes; no VCDS;
 `idle-log.md`). *The owner*, the same night: **the jerking at a light
-pedal is gone; the jerk at a release "not even that much" (at the car
-"about as before"); and at a gentle pedal
+pedal is gone; the jerk at a release the same (*23/12*); and at a gentle pedal
 it now and then jerks still, "as if it lost power"** — is that the
 column at load 22, left alone?
 - **The spark no longer steps** (*measured*; S12, *Release 7 read*): at
@@ -153,7 +152,7 @@ column at load 22, left alone?
   the spark's steps covered it. **The load of 22 is the line that tells
   the two apart**: a cut at a pedal let go comes at 6 to 20, one at a
   held pedal at 23 to 32. The way out is ten bytes in the ECU's own
-  routine, a design with nothing built: `../proposals.md`, C33.
+  routine: the next step (`plan.md`), its image not built yet.
 - **The idle is the calmest on file by the first ten minutes of the
   stop** (S1, *The trim with its target*): the grade 34 in minutes 2–10,
   the lowest of 59 stops, 33 over the whole; the four's weak strokes 1.6
@@ -164,10 +163,11 @@ column at load 22, left alone?
   step — 19 where two or fewer were predicted. By the minute spent at
   that load beside a flip they come as often as before (3.0 for 3.7), so
   **the step was not what they count** (S3, *The same 64*).
-- **New, for him to decide on**: with the clutch in and the pedal let go
-  the engine speed rises a little (*owner*). It is on the bus: 48 rpm at
+- **With the clutch in and the pedal let go
+  the engine speed rises a little** (*owner*; no symptom of its own, *his
+  decision*, 23/12). It is on the bus: 48 rpm at
   the median of 34 releases, for 33 on the nine drives before — S31,
-  *With the clutch in*; no symptom of its own until he says so.
+  *With the clutch in*.
 - The knock: one at full throttle (cylinder 1, 5,969 rpm), five at part
   throttle about 1,300–1,550 rpm. 032 0 / 0 (the write) → −6.25 / +7.81.
   What the trim had learnt did not outlive the write. The fault page
@@ -917,8 +917,8 @@ the load, 16/12)**; H4's form, the coil 2 and 3 share, set aside 17/12
   straight — turns on and off there and steps the spark 12° with each
   turn; **release 7, in the ECU since 22/12 night, took the step out and
   the jerking with it**, *owner*; what is left there, "as if it lost
-  power", is the ECU's fuel cut coming at a held pedal: C33); **S31** a jerk every time the pedal is released
-  (added 22/12, *the owner*; on release 7 not gone, "about as before" at the car); **S30** a jerk at
+  power", is the ECU's fuel cut coming at a held pedal, the plan's next step); **S31** a jerk every time the pedal is released
+  (added 22/12, *the owner*; on release 7 the same, *owner*); **S30** a jerk at
   a crawl and on moving off, the driveline's play — still there, not
   pursued (*the owner*, 17/12 evening).
 - **S22** a tick once per engine cycle, warm, and in waves at about
@@ -985,13 +985,14 @@ it, its third build), written the same night
 the main map*, *The trim's target*). The flag itself is the throttle body's idle switch read
 straight, no time and no hysteresis in it off the idle (the routine
 read to its end). What the image leaves — the flips under load 26, the
-switch itself — is `../proposals.md` C30 and, since its drive, C33; C25's gate last.
+switch itself — is `../proposals.md` C30 and, since its drive, the plan's next step; C25's gate last.
 
-**Next** (`plan.md` Part 1): **nothing to write and no captured drive
-planned** — release 7 driven as every day, its pages photographed, and
-the spring's soak. **What waits for the owner's word**: C33, the fuel
-cut held to a pedal let go (an image; nothing built), and whether the
-engine speed's rise with the clutch in is a symptom. **The
+**Next** (`plan.md` Part 1): **the fuel cut held to a pedal let go,
+and the real cause of the ECU's counts at the switch looked for first**
+(*the owner*, 23/12) — the counts at the desk on the captures there are,
+then the image on his word (not built yet), one write and one drive;
+until then release 7 driven as every day, its pages photographed. After
+it the spring's soak. **The
 trim stays running** (*the owner*, 22/12); on `115` nothing asks for
 FIX any more, and the brake's gesture is the way to it
 at any time. C18 and C14 are done.
@@ -3107,7 +3108,8 @@ count are 014's reading**, and a drive that never counts is no zero
   cut within a second. On 1 nine, on 4 ten, on 3 and 2 one each. What
   the cause is is open: something of a pedal at that place that is not
   the spark — the lever on the actuator's rod, the plate's own small
-  moves — or the detection's margin there (*reasoned*, neither shown).
+  moves — or the detection's margin there (*reasoned*, neither shown);
+  how it is looked for: `plan.md`, *The counts at the switch*.
 - **The events are the S1 dips** (`tools/s3align.py`): half of 014's rises
   sit on a dip in the 1.5 s before (22 % by chance). **Whether it counts
   is decided by the load** (`refuted.md` C19): the A/C silences it, partly
@@ -4627,8 +4629,8 @@ load falls through 26 to 22 with the flag set the spark still goes from
 a second after a release (S31) and at a few reopenings; at a held light
 pedal such a step stood in 1.2 % of the time. **What would take the cut
 out**: the ECU asking the load with the flag set too — ten bytes, 34 of
-38 such cuts gone in a replay of ten drives — `../proposals.md` C33, for
-the owner's word. *Not known*: whether each jerk he feels is one of
+38 such cuts gone in a replay of ten drives — the plan's next step
+(`plan.md`, *The fuel cut held to a pedal let go*). *Not known*: whether each jerk he feels is one of
 these; a "teď" at one, or the cut taken out, says it.
 
 **What the bus shows** (18/12; `tools/tipinscan.py` over every `_z1`
@@ -5076,13 +5078,11 @@ What is known beside it:
 
 - **On release 7** (`115`, 22/12 night). *The owner*: on the drive "now
   and then it still jerks when lifting off", then "more of those jerks
-  at the release, but about as before"; the same night of the release
-  "not even that much" — less of a jerk, or less of it mended: not
-  clear from the words, asked. *Measured*: the spark no longer drops as the
+  at the release, but about as before"; asked again on 23/12: **the same to him**. *Measured*: the spark no longer drops as the
   switch closes; it goes from 25° to 10–16° as the load falls through
   26 to 22, a third to half a second later and still within a tenth or
-  two, and the fuel's cut follows at 1.2 s. **So the spark's step was at
-  most a part of it**; what stands is the fall at the load of 22–26
+  two, and the fuel's cut follows at 1.2 s. **So the spark's step at
+  the switch was not it**; what stands is the fall at the load of 22–26
   (C30's column), the cut, and the play.
 - **With the clutch in** (*owner*, 22/12 night, new: "on shifting, the
   clutch pressed and the pedal let go, the engine speed goes up a
@@ -5092,8 +5092,8 @@ What is known beside it:
   drives before, 60 and more in 25 %. *Reasoned*: release 7's: the spark
   stands 10 to 12° earlier for the first third of a second after the
   switch closes, while the actuator still holds the plate open and the
-  engine has nothing to pull. **Whether it is a symptom of its own is
-  the owner's to say.** What would lower it is less spark at 1,800–3,000
+  engine has nothing to pull. **Not a symptom of its own** (*the
+  owner's decision*, 23/12). What would lower it is less spark at 1,800–3,000
   rpm in the table's second column, which is the step at a held pedal
   back in part.
 

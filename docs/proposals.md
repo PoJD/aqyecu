@@ -41,8 +41,8 @@ carry what a drive used to need VCDS for, and the converter's 6.0 shows
 it and switches the trim. What makes cylinder 3 short is not named (the
 ranking: `engine-health/open.md`, *The idle's candidates, ranked*);
 release 7 was driven on 22/12 night and did what it was built for; **what
-it uncovered is C33**, the fuel cut at a held pedal, for the owner's
-word; the next step at the car is
+it uncovered, the fuel cut at a held pedal, is the next step** (*the
+owner*, 23/12; `plan.md`, *Next*), its image not built yet; after it
 the spring's session (`plan.md` Step 3).
 
 **What holds the work up:**
@@ -92,7 +92,7 @@ stored value — the rule that counts a knock was changed for it in
 `ecuframe.py` and in the converter; the fuel factor runs at every
 load, and nothing measures a cylinder's mixture off the idle); **C30,
 what release 7 leaves, and C25's gate last**, each on what release 7's
-drive showed (22/12 night, `115`; **C33** is new from it); **C31, a target of a cylinder's own for the trim**, read
+drive showed (22/12 night, `115`; **C33, the fuel cut held to a pedal let go**, came of it and was taken into `plan.md` by him on 23/12); **C31, a target of a cylinder's own for the trim**, read
 and replayed the same night at his question, **taken by him into
 release 7** and gone from this list (`ecu/README.md`, *The trim's
 target*); **C28, the adaptations given where 032 stands**, reopened by
@@ -467,7 +467,8 @@ jerk): misfire detection's load gate from 1,520 rpm (the curve at
 44, which would drop the counts at a flip and at a lift and leave the
 idle's and every loaded cell's. **Release 7's drive is read** (`115`):
 the spark no longer steps at the flag and **the counts did not fall with
-it** — 3.0 a minute beside a flip at that load for 3.7 before (S3). So
+it** — 3.0 a minute beside a flip at that load for 3.7 before (S3); what
+they are is looked for in `plan.md`'s next step. So
 the gate would silence counts whose cause is not named and which he does
 not feel as such; it gives the drive nothing, and **it stays last**. With that image, 204.1 whole (`C012`, `C013`) on a spare byte
 of 0x6B1, for the bands.
@@ -558,11 +559,11 @@ reach**: the flips at a load under 26 (of those in chatter at
 under 22, all of it), the flips at 1,300–1,550
 rpm (5 °CA left, where the table runs down to the idle's row), and the
 switch itself, which goes on turning — and with it whatever else reads
-the flag (the overrun's fuel cut armed — C33, below —, the idle air's
+the flag (the overrun's fuel cut armed — `plan.md`, *Next* —, the idle air's
 dashpot). **Release 7's drive** (`115`, 22/12 night;
 `tools/closedflag.py`): the step gone at the median over the cells moved,
 4.5 °CA left at a load of 22–26 (23 flips) and 13.9 under 22 (12); the
-jerking at a held pedal gone, at a release "about as before", *the owner*. **So neither
+jerking at a held pedal gone, at a release the same, *the owner*. **So neither
 is asked for by the held pedal**; the first is what is left of the spark's
 part in S31's jerk — it falls from 25° to 10–16° in a tenth or two as the
 load goes through 26 to 22:
@@ -587,37 +588,8 @@ load goes through 26 to 22:
 
 *Not recommended now*: with the clutch in the engine speed already rises
 a little more on release 7 (48 rpm for 33 at the median, S31), and the
-column at 22 raised would add to it; a time on the switch is C33's aim
-by a longer way.
-
-### C33. The fuel cut held to a pedal let go
-
-*New 23/12, from release 7's drive and his question of it
-(`engine-health/open.md` S12, *The fuel cut at a held pedal*;
-`ecu/README.md`, *The overrun's fuel cut, and why it comes at a held
-pedal*).* The ECU cuts the fuel after 1.2 s of the closed idle switch
-over about 1,830 rpm, and with the switch closed does not look at the
-load. On this throttle body the switch closes at a pedal still held, so
-the engine loses its fuel under the foot and gets it back: eleven times
-on `115`, 27 on the nine drives before. **What is proposed**: the cut only
-with the switch closed **and** the load `A6` at 22 or under — the ten
-bytes at `0x21574`, no code added. **Replayed over 319 cuts of ten
-drives**: 34 of 38 at a held pedal gone, and of the overrun's own fuel
-saving 92 % kept, its cut later by 0.4 s. **Against**: it is the first
-change in the factory's own routine, where every image so far added code
-beside it or moved a map; the overrun lasts those tenths longer on the
-fuel before it cuts; the crank wheel's correction learns on the cut (it
-would still have it); and fourteen of the thirty jerks on the bus stand
-beside a cut, so some jerks would stay. **Two lesser ways**: the wait
-made longer in its table (`0xADF4`, no code; a cut put off at every
-overrun as much as at a held pedal), or C30's time on the switch.
-**What it takes**: the desk's checks (the
-routine run on the interpreter over switch, load and speed), a release
-of its own (9) on release 7, a write, and one drive at a light pedal,
-read by `closedflag.py`'s cuts; no pulls and no warm stop, the idle and
-full throttle being out of its reach. *How sure* (*reasoned*): the cuts
-gone, nine in ten; that they are most of what he still feels, about two
-in three.
+column at 22 raised would add to it; a time on the switch is the aim of
+`plan.md`'s next step by a longer way.
 
 ### C32. A table chosen over CAN — two versions in one image
 

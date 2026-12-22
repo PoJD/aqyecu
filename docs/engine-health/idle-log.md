@@ -4610,8 +4610,8 @@ supply at the idle does not tell the days before from the days after
     throttle. 032 0 / 0 → −6.25 / +7.81. The fault page empty
     throughout, the lamp only at the bulb check; 158,339 → 158,351 km.
   - *felt* (*the owner*): the jerking when crawling along gone, "a
-    really very positive change"; at a release it still jerks, at the car
-    "about as before", the same night "not even that much"; **at a gentle pedal now and then a jerk "as if it
+    really very positive change"; at a release it still jerks, the same as
+    before to him; **at a gentle pedal now and then a jerk "as if it
     lost power"**; on shifting, the clutch in and the pedal let go, the
     engine speed goes up a little; the idle very calm, `IdleHealth`
     "definitely better, at times under 30, mean 32–35".
