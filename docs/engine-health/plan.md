@@ -69,8 +69,9 @@ Refused, not taken in or no answer to a request: nothing more sent that
 day.
 1. **The MFD back in, the converter on 6.0** (22/12, 02:41); after each
    drive its pages photographed into the display's album, as before —
-   **CylConfig and Learn on page 4** (what the trim has done: 5555 is B,
-   each digit a cylinder's step from it), **Knocks (page 5) and DrvRetard
+   **CylConfig on page 3 and Learn on page 4** (what the trim has done:
+   5555 is B, each digit a cylinder's step from it; this line had both on
+   page 4 until the photographs of 22/12), **Knocks (page 5) and DrvRetard
    (page 7) read with each drive** (`displaylog.py add`): cylinder 2's
    knock at part throttle, new on `103` and not back on `109`, watched
    there, and the knock in warm air (*the owner*, 21/12: the knock

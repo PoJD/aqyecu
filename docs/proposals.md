@@ -503,7 +503,10 @@ the same on the base, on B and trimmed (0.46, 0.58, 0.50 a thousand;
 **a target of each cylinder's own** in place of nought (1 −0.05, 3
 −0.13, 4 +0.01, 2 +0.17 by the counts; 1 −0.3, 3 −0.3, 4 +0.2, 2 +0.4
 by the mark's weak strokes) — four bytes of the recipe and an addition
-in the rule; its gain inside what an evening can show. *The owner
+in the rule; its gain inside what an evening can show. **A second
+trimmed stop the same night, by the display** (03:09–03:43, 27 minutes):
+the ECU's misfires 0.8 a minute as on `108`, and 3 at 135–137, never at
+its reach — the rule that runs did not take 3 down this time. *The owner
 decides whether it is worth an image.*
 
 **What no image can do**: for a seat, a guide or a ring the software

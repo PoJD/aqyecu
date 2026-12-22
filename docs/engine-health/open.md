@@ -158,7 +158,12 @@ counts a thousand evaluations 0.58 on B held, 0.50 trimmed, 0.46 on the
 base, 2.11 on F; **a count is a half stroke of the cylinder it names,
 not a misfire, and follows that cylinder's mean roughness** (×1.33 a
 tenth of a unit), so the rule on the mean already stands within a step
-of where a rule on the counts would.
+of where a rule on the counts would. **A second trimmed stop, by the
+display** (22/12, 03:09–03:43, 27 minutes of warm idle, no capture; S1,
+*The trim on the car*): from B to 130 / 135 / 136 / 127 by way of the
+base's own four, **3 never at its reach**; the ECU's misfires 0.8 a
+minute, the four level by the ECU to 0.04, DrvHealth 43 for B's 54 and
+54, 032 −6.25 / +7.03, no fault.
 
 **C14's evening — one contrast at a time** (`109`–`114`, six standing
 stops; S1, *One contrast at a time*). *Measured*: each contrast answered
@@ -1979,6 +1984,33 @@ B, two steps
   every SET until the RESTORE. The burst as before the trim (the idle's
   mean 10.63 ms; round a step the longest burst's median 13 ms, 20 at
   most, against 18 and 22 half way between steps): as predicted.
+
+  **A second trimmed stop, by the display** (22/12, 03:09–03:43; the MFD
+  in, no capture: a short drive and a long standing idle, *the owner*;
+  27 minutes of warm idle, 18 photographs, `display.csv`). *Measured*:
+  the trim from B again (the RESTORE), CylConfig **5555** at 03:09,
+  **6437** four minutes on, **6446** and **7445** in the eleventh,
+  **7535** by the 22nd, **7427** in the 34th — on 1 / 3 / 4 / 2 128 /
+  138 / 134 / 128 → 129 / 136 / 136 / 127 → 129 / 137 / 135 / 127 → 130 /
+  137 / 134 / 127 → **130 / 136 / 134 / 128, the base `cyl2860`'s own
+  four** → 130 / 135 / 136 / 127. **Not `108`'s way**: 3 at 135–137 in
+  every frame and never at its reach (`108`: 134 for 15½ minutes), 4 at
+  134–136 (137–138), 1 two steps over B (one). Page 3's roughness on B at
+  the start 1 +0.90, 2 +0.51, 3 −0.50, 4 +0.09; from the fourth minute
+  each within 0.3 of nought but once (3 at −0.37). **The drive's page:
+  the ECU's misfires 0.8 a minute of warm idle** (DrvMisf; `108`'s
+  trimmed minutes 0.78 by the capture; on the display 2.5 and 2.3 on B's
+  two drives of 21/12, 2.1 on the base's of 20/12, 1.1 on `fuel34b`'s of
+  19/12 — those over 3 to 14 minutes of a drive's idles, this one long
+  stop, so not like for like), in a minute at most 1 3, 2 1, 3 2, 4 1;
+  **DrvWeakCyl 4 by 0.04** (1 by 0.44 and 0.52 on B); DrvHealth 43 (54
+  and 54 on B); `IdleHealth` 53 at the start, 45–50 to the twelfth
+  minute, 23–35 from the sixteenth, 37 at the end. Knocks 0 (no pull),
+  Fault 0, 032 −6.25 / +7.03. *Reasoned*: the trim has no set it ends
+  on — it follows the stop, 2's fall and 4's spells among it, and the
+  two stops went two ways; **the four's count stood where `108` had
+  it, and this time 3 was not the one that paid**. One stop, no capture:
+  no weak strokes by the mark, no count by cylinder over the stop.
 - **Weak strokes by the cylinder's own byte** (22/12, for *the owner's*
   question whether 4's weak spells answer its fuel; the 18 standing
   stretches of `97`–`114` in `cylinder-fuel.csv`, each cylinder's weak

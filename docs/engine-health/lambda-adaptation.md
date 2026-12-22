@@ -57,8 +57,11 @@ learnt the same: −5.47 / +4.69 after the first drive and stop, −4.69 /
 (−4.69 → −3.12, and back on B) and stood on the sets that keep the four's
 sum; **over the trimmed stop it rose −5.47 → −3.12 with the sum kept** —
 41 minutes standing with the intake at 30 → 64 °C, one stop, not told
-apart from the trim (O3: towards zero after long hot running). No cause's
-rank moved.
+apart from the trim (O3: towards zero after long hot running). **A second
+trimmed stop the same night ended at −6.25 / +7.03** (the display, 03:43:
+27 minutes of warm idle, the intake at 38 °C): no rise there, so `108`'s
+was more likely the heat's than the trim's (*reasoned*; the cell at that
+stop's start was not photographed). No cause's rank moved.
 
 **Read at the desk, 21/12 — the front probe by cylinder** (`open.md` S1, *The mixture by cylinder, from the front probe*;
 `tools/probecyl.py`): the probe's ripple once an engine cycle gives the
@@ -485,6 +488,7 @@ date; the files `test/fixtures/vcds/vcds-*-032*.csv`):
 | 22/12, 01:10–01:45 | **−5.47 → −4.69 / +7.03** (`110`–`112`) | C14's three moved sets, the sum 528 on each: **the cell within a step, as predicted** |
 | 22/12, 01:45–02:06 | **−4.69 → −3.12 / +7.03** (`113`) | **Set F, 20 minutes, 2.3 % less fuel: taken back by 1.6 points**, as on `100` (2.35 in 25 minutes) |
 | 22/12, 02:06–02:17 | **−3.12 → −4.69 / +7.03** (`114`) | B again: given back within the ten minutes |
+| 22/12, 03:43 | **−6.25 / +7.03** (the display's page 6, the engine running) | **The trim running, a second long stop**: a short drive and 27 minutes of warm idle (the MFD in, no capture), the four's sum kept, the intake at 38 °C (54 at most). The idle cell a step or two under `114`'s end — **it did not rise over this trimmed stop**, where it rose 2.35 points over `108`'s with the intake at 64 °C; its value at the stop's start not photographed |
 
 ## What the data say
 

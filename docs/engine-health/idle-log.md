@@ -4551,8 +4551,13 @@ C11). Every set read on its own bytes, never pooled.
     0x1A0 b1 bit 3. 158,279 → 158,307 km.
   - *felt:* a few knocks in the warm air, far fewer than the other day
     (*the owner*).
-  - *not known:* how the car's everyday stops go with the trim running;
-    the display's days on release 6.
+  - *not known:* how the car's everyday stops go with the trim running.
+    The display's first drive on release 6 with the trim (22/12,
+    03:09–03:43, a short drive and 27 minutes of warm idle;
+    `display.csv`): CylConfig 5555 → 6437 → 6446 → 7445 → 7535 → 7427
+    (130 / 135 / 136 / 127 on 1 / 3 / 4 / 2 at the end, 3 never at its
+    reach), DrvHealth 43, the ECU's misfires 0.8 a minute, DrvWeakCyl 4
+    by 0.04, Knocks 0, Fault 0, 032 −6.25 / +7.03.
 
 **From the plan, his**: C14 the same evening as the write, the sets sent
 with the engine running and the hood open, no drive between the stops;
