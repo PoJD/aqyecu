@@ -1,14 +1,12 @@
 # R6 and C14 · resume here
 
-Snapshot `tel8-r6-20261222` · 6/32 completed · 1 in progress · 0 blocked.
+Snapshot `tel8-r6-20261222` · 7/32 completed · 0 in progress · 0 blocked.
 
 Read [SPEC.md](SPEC.md) before resuming. Run from the repository root.
 
 `python3 -I docs/audit/engine-health/work/scripts/queue.py check`
 
 `python3 -I docs/audit/engine-health/work/scripts/queue.py next`
-
-**In progress · S03 · Reconcile earlier reviews** · started 2026-12-22 11:04:22 CET
 
 **Next: D03 · Check recognition and denominators**
 
@@ -22,7 +20,7 @@ Compare stroke counts, 014 updates and eligible windows. Establish which counter
 | [I01](results/I01.json) | done | Idle stability with fewer ECU flashes | P01 |
 | [S01](results/S01.json) | done | Account for the change set | P01 |
 | [S02](results/S02.json) | done | Identify the release and the installed evidence | S01 |
-| S03 | **in progress** | Reconcile earlier reviews | S01 |
+| [S03](results/S03.json) | done | Reconcile earlier reviews | S01 |
 | [D01](results/D01.json) | done | Check the telemetry decoder | P01 |
 | [D02](results/D02.json) | done | Check capture boundaries and time alignment | D01 |
 | D03 | ready | Check recognition and denominators | D02 |
