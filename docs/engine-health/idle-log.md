@@ -4558,6 +4558,16 @@ C11). Every set read on its own bytes, never pooled.
     (130 / 135 / 136 / 127 on 1 / 3 / 4 / 2 at the end, 3 never at its
     reach), DrvHealth 43, the ECU's misfires 0.8 a minute, DrvWeakCyl 4
     by 0.04, Knocks 0, Fault 0, 032 −6.25 / +7.03.
+    Two daylight drives the same day (to 12:16 and to 14:00, 54.7 km on
+    the trip; `display.csv`): the four on 1 / 2 / 3 / 4 132 / 126 / 134 /
+    136 a minute into the first one's warm idle, 130 / 131 / 136 / 131
+    at its end, 129 / 127 / 136 / 136 at the second's; DrvHealth 46 and
+    40, the ECU's misfires 1.0 and 1.1 a minute of warm idle, DrvWeakCyl
+    3 by 0.16 and 4 by 0.40, Knocks 7 on each with nothing retarded in a
+    pull, Fault 0, 032 −7.81 / +7.81 and −7.81 / +8.59, `Unhealthy`
+    latched on both; Rough off the idle 4 the highest and 2 under nought
+    (*the owner*: 4 rougher under load) — `open.md` S4, *The whole range
+    on the frame*.
 
 **From the plan, his**: C14 the same evening as the write, the sets sent
 with the engine running and the hood open, no drive between the stops;

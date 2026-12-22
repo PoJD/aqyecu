@@ -61,7 +61,23 @@ apart from the trim (O3: towards zero after long hot running). **A second
 trimmed stop the same night ended at −6.25 / +7.03** (the display, 03:43:
 27 minutes of warm idle, the intake at 38 °C): no rise there, so `108`'s
 was more likely the heat's than the trim's (*reasoned*; the cell at that
-stop's start was not photographed). No cause's rank moved.
+stop's start was not photographed). **Two daylight drives on 22/12, the
+trim running** (the display): −6.25 / +7.81 a minute into the first
+one's warm idle, **−7.81 / +7.81 at its end** (12:16), **−7.81 / +8.59
+at the second's** (14:00, 54.7 km on the trip) — the idle cell at the
+low end of what the fuel images have read (−8.6 on `loop1`), the
+part-load cell at the top of its range again (+8.59 on 21/12, +8.6 on
+`86`), **1.4 from VW's +10**. No cause's rank moved.
+
+**Read at the desk, 22/12 — the loop by engine speed and load** (*What
+032 is, and how it learns*, the bullet of that name): with the two cells
+learnt the live controller stands within 2 % of nought in every cell the
+loop is closed in, so **nothing in the fuel's shape asks for a map —
+what is off is the two constants the cells hold**; and full throttle,
+open loop, is corrected by the part-load cell alone, so the first pulls
+after every write run leaner than the learnt engine's. What could be
+done with that in the image is `../proposals.md` C28 — a proposal; it
+names no cause and moves no rank.
 
 **Read at the desk, 21/12 — the front probe by cylinder** (`open.md` S1, *The mixture by cylinder, from the front probe*;
 `tools/probecyl.py`): the probe's ripple once an engine cycle gives the
@@ -379,6 +395,26 @@ kept*):
 - **Once learnt, the live regulation is flat**: 001's lambda at warm
   idle −0.3 to −0.7 % in 25 logs, 0 ± 0.5 off idle at every speed band
   to 3,000 rpm; the first minute of a stop often −1 to −2.3 %.
+- **The loop by engine speed and load, on the frame** (22/12, *the
+  owner's request*: the whole range read, not the idle; `97`–`103`,
+  `107`, `109`, the controller on every page 2 of 0x6B0, warm, by engine
+  speed and `A6`, the loop's state from 0x6B1, a scratch script, not
+  kept): the controller's mean **within 1.3 % of nought in every cell
+  from 3,000 rpm and from `A6` 55** but one thin one (−2.2 at 2,500–3,000
+  rpm and `A6` 110–130, 131 frames), **+1.0 to +2.2 % at 1,200–3,000 rpm
+  and `A6` 30–55** — the light cruise — on the five drives that began
+  learnt (0 to +2.1 on the four that began at 0 / 0: the cells learn
+  inside the drive), and 0 to −1.6 standing. **Full throttle is open
+  loop** (the loop closed in under a fifth of the frames at `A6` 130 and
+  over from 2,500 rpm, in none from 5,000), so there the part-load cell
+  is all that corrects:
+  **the front probe at full throttle and 3,000–5,600 rpm reads 0.76–0.85
+  V on the three drives that began at 0** (`97`, `98`, `107`), 0.77–0.85
+  from +3.1 (`103`), **0.79–0.87 from +4.7 to +5.5** (`99`–`101`,
+  `109`) — richer the more is learnt (a narrow-band probe: an order, not
+  a lambda). *Reasoned*: after every write or clearing the first drive's
+  pulls run on up to 5–8 % less fuel than the learnt engine's, and the
+  knock at the top has been read on such drives.
 - **The cell moves both ways within a drive**: −14.8 → −7.0 on 12/11's
   brisk drive, −6.3 → −3.9 → −4.7 at 10/11's stops, −5.5 → −7.0 at
   17/11's stop. **So a reading at the end of a drive is the need of its
@@ -489,6 +525,9 @@ date; the files `test/fixtures/vcds/vcds-*-032*.csv`):
 | 22/12, 01:45–02:06 | **−4.69 → −3.12 / +7.03** (`113`) | **Set F, 20 minutes, 2.3 % less fuel: taken back by 1.6 points**, as on `100` (2.35 in 25 minutes) |
 | 22/12, 02:06–02:17 | **−3.12 → −4.69 / +7.03** (`114`) | B again: given back within the ten minutes |
 | 22/12, 03:43 | **−6.25 / +7.03** (the display's page 6, the engine running) | **The trim running, a second long stop**: a short drive and 27 minutes of warm idle (the MFD in, no capture), the four's sum kept, the intake at 38 °C (54 at most). The idle cell a step or two under `114`'s end — **it did not rise over this trimmed stop**, where it rose 2.35 points over `108`'s with the intake at 64 °C; its value at the stop's start not photographed |
+| 22/12, 11:54 | **−6.25 / +7.81** (the display's page 6, the engine running) | A minute into the warm idle of the first daylight drive with the trim running (no capture); the four at 132 / 126 / 134 / 136 on 1 / 2 / 3 / 4, the sum 528 |
+| 22/12, 12:16 | **−7.81 / +7.81** (the display) | The end of that drive: seven minutes of warm idle in all, one full-throttle pull (Air 91.65 g/s at most), the intake at 21 °C — **the idle cell two steps down within the drive** |
+| 22/12, 14:00 | **−7.81 / +8.59** (the display) | The end of the second drive: 54.7 km on the trip, no pull, two minutes of warm idle, the intake at 26 °C (48 at most) — **the part-load cell a step up, at the top of its range** |
 
 ## What the data say
 

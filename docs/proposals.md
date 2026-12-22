@@ -58,6 +58,21 @@ session (`plan.md` Step 3).
 **A1 and A2 — not now** (*the owner*, 18/12): they do not draw him for
 the moment. The rest stands as proposed.
 
+**The whole engine, not the idle alone** (*the owner*, 22/12: the aim is
+this ECU brought to this engine over all of its running, and not
+everything has to learn by itself — some things are simply changed in the
+flash). The eleven drives on the ECU's frame were read by engine speed and
+load for it (`engine-health/open.md` S4, *The whole range on the frame*;
+S3, *Off the idle on the frame*; S5; `engine-health/lambda-adaptation.md`,
+*The loop by engine speed and load*). **What the data carry, strongest
+first**: the fuel's two constants (C28); the fuel maps from 1,480 rpm,
+which nothing has ever fitted (C23, with F8 before it); the trim's four
+through a cold start (C24); the knock at part throttle, whose cells are
+not known (C26, E12); the crank wheel's pair in the ECU's roughness (C25);
+the spark with the pedal released (C29). **What they do not carry**: a
+misfire under load — there is none — and a fuel cell that would give 4
+or 3 its two to four per cent back. F9 keeps the reading as a tool.
+
 ---
 
 ## A. Cylinder 3's cause, read with the intake on
@@ -309,6 +324,143 @@ readiness. **Small and unlikely**; three instructions in bank 5
 (`CFG_3` against `8x` before the key is compared) the next time that
 bank is opened for something else — not an image of its own.
 
+### C23. The fuel maps from 1,480 rpm — each cylinder's by a measurement
+
+*New 22/12, from the whole range read on the frame (`engine-health/open.md`
+S4, *The whole range on the frame*).* The four maps' rows at 800 and
+1,000 rpm were fitted on this engine; **the four rows from 1,480 rpm
+never were**. They are the factory's one map — 130 to 133, made for the
+two end cylinders, 1 and 4 — handed to 3 and 4 when `fuel34b` moved the
+mask for the idle's sake, and every image since has kept them
+(`ecu/README.md`, *A factor for each cylinder*): off the idle 3 and 4
+get up to 3.1 % more fuel than 1 and 2, where the factory fed 1 and 4.
+*Measured*: the move changed nothing the crank can see — 4 is two to
+four per cent of a stroke short of 1, and 3 of 2, under load on both
+splits — so **the rows are no lever on a cylinder's work**; they set
+each cylinder's mixture, which nothing has read off the idle. **In
+order**: (1) at the desk, whether the factor runs at full load at all
+(the gate at `0x1F08A`, its two bits not known); (2) F8, the probe's
+ring through a drive — which cylinder of each pair is the richer at a
+cruise; (3) then one recipe by what F8 says, no code: `cylfuel.py recipe
+NEW ORIG --from cylb… --share 1,4` puts the factory's distribution back
+with the idle's four kept, `--share none` makes the four alike, `--set
+C:RPM:LOAD=V` moves single cells. **A second use, for the knock**:
+cylinder 2 is the one that knocks and one of the two fed least off the
+idle; two or three steps on 2's cells at load 110–130 from 4,000 rpm
+cool that one cylinder (*general*), where `wot4` and the intake-air row
+took spark off all four — read on the knocks by cylinder at 4,800–5,900
+rpm by the intake air (S4). *Not known*: how much of its knock two per
+cent of fuel buys; little (*reasoned*).
+
+### C24. The trim's four kept through a cold start
+
+*New 22/12, from the display's two daylight drives (`engine-health/open.md`
+S1, *The trim on the car*).* The trim sums at any coolant (*the owner*,
+21/12) and steps at every stop; by the display the four it leaves walk
+— 1 and 3 at the reach a minute into the morning's first warm idle, 4's
+byte 136 → 131 → 136 and 2's 126 → 131 → 127 inside two hours. A warm
+stop so begins on what the last stop, short or cold, left. **One byte
+of the recipe, no code**: `--trim-coolant 80` — the trim on a warm
+engine alone, the four it learnt warm kept through the cold start.
+*Not measured*: no cold start with the trim running is on a capture;
+its steps are on 0x6B2 with the coolant beside them, so **one captured
+morning says which stops moved the four, before any image**, and
+`cylfuel.py trim` replays the rule over it. For the next image written
+for another reason.
+
+### C25. The crank wheel's pair in the ECU's roughness
+
+*New 22/12 (`engine-health/open.md` S4, *The whole range on the frame*;
+S3, *Off the idle on the frame*).* With the fuel cut — nothing burning —
+the ECU's roughness reads 1 and 4 a half to a unit and a half over
+nought and 2 and 3 as much under, on every drive, band 1 learnt. It
+costs three things: the display's Rough off the idle is not the
+cylinders' (E12); **the counts off the idle fall on 1 and 4** (47 of 53,
+most as the pedal is released at `A6` 30–42); and *if* the term stands
+at 800 rpm too (the pair reads +0.4 to +1.0 on the overrun at
+1,200–1,600 rpm, six drives), the trim levels 1 and 4 against 2 and 3
+on a figure that is partly the wheel's — the one contrast the front
+probe cannot check either. **At the desk first, no car**: where the
+learnt correction enters the words `CBF0`–`CBF6` (`0x21960`–`0x21C2F`),
+which bands above 2,520 rpm are learnt (204.1 whole — `C012` and `C013`
+— on a spare byte of 0x6B1 the next time an image is built), and what
+is left on the overrun inside a learnt band. **Then, by what it says**:
+nothing; or misfire detection's load gate from 1,520 rpm (the curve at
+`0x9380`: 31 / 31 / 32 at 1,520 / 2,000 / 3,000 rpm) raised to about
+44, which drops the lift's counts and leaves the idle's and every
+loaded cell's. *The counts off the idle cost nothing but the display's
+figure, so the gate alone is not worth an image*; what the term means
+for the trim is the owner's to weigh (a target of a cylinder's own was
+closed with C22).
+
+### C26. The knock at part throttle — its cells first
+
+*New 22/12 (the display: Knocks 7 on each of the day's two drives with
+nothing retarded in a pull; `103`: 28 knocks at part throttle on
+cylinder 2, most in 5th at 3,000–4,000 rpm, the retard held at 9–10.5
+°CA for minutes; `engine-health/open.md` S4, S5).* The image's knock
+work was all at full throttle from 4,500 rpm; part throttle was never
+mapped, because it was quiet on every capture but one. **What is
+missing is where**: the display counts every knock and keeps engine
+speed, load and cylinder for none outside a pull (E12), so the first
+step is data — one captured ordinary drive with a motorway stretch
+(`ecuframe.py --knocks` has every knock's cell, gear and cylinder).
+**Then one of two changes, told apart by the frame**: knocks in a few
+cells on more than one cylinder — those cells a step or two back
+(`sparkmap.py recipe … --step RPM:LOAD=-N`, no code); cylinder 2's
+alone at a light load — where its window on G61 reads up to two thirds
+over 1's with nothing burning, and 88 against 38 in `103`'s spell (S5)
+— is the
+window's noise booked as knock (H5), and the change is the knock
+control's threshold for that window at part load: *not read*, where the
+code keeps a threshold by cylinder; a desk step. *General*: 10° of
+retard held on one cylinder at a cruise costs its work and heats its
+exhaust; seven knocks a drive that decay at once cost nothing.
+
+### C28. The fuel's two constants brought to where 032 stands
+
+*New 22/12 (`engine-health/lambda-adaptation.md`, *The loop by engine
+speed and load*).* By cell the lambda controller stands within 2 % of
+nought wherever the loop is closed: **the fuel's shape fits this
+engine. Its level does not** — after every reset the ECU learns +5 to
++8.6 % at part load and −5 to −8 % at the idle, the part-load cell 1.4
+from VW's +10 on 22/12. **What that costs**: after every write or
+clearing the first drive runs on the unlearnt constants — full
+throttle, open loop, on up to 5–8 % less fuel than the learnt engine's
+(the front probe there 0.76–0.85 V from a reset, 0.79–0.87 learnt), on
+the very drives the pulls are read on; and a cell that reaches its
+limit files a fault (*general*). **The change**: the injection's
+constant up by what the part-load cell holds and the idle's additive
+term down by what the idle cell holds, so that 032 learns round 0 / 0
+and keeps its whole range for what moves by the day. **At the desk
+first, no car**: where `C829` is added (`ecu/README.md`, *The lambda
+controller*: not traced), which constant scales the injection time,
+and what the two cells are in its units. **What it is not**: a repair —
+the causes in `lambda-adaptation.md` stay as ranked, and a cell that
+reads −2 after the change says what −8 said before: the record's zero
+moves, and the change's size is written with it. Read on 032 after the
+write: both cells within two steps of nought at the first warm stop's
+end. *The owner decides whether a reading he watches is to be moved.*
+
+### C29. The spark with the pedal released, above the idle
+
+*New 22/12 (`engine-health/open.md` S3, *Off the idle on the frame*; S4,
+*The stroke's scatter by load*).* The idle's rows got 8 steps of spark
+(`adv8`) and calmed. With the pedal released at 1,200–2,500 rpm — the
+second after a lift before the cut, a crawl in gear, the fuel coming
+back — the spark is 8–13.5° (20–26° with the pedal on at the same
+charge), the running is the least even the engine has off the idle
+(a stroke's scatter 1.0–1.2 for 0.6–0.8 under load), and **that is
+where every count off the idle falls** (30 of 64 within 1.2 s of a
+lift). *Not read*: which map the released pedal reads and whether
+`adv8`'s rows are its (`sparkmap.py show`, at the desk). **A small
+trial, no code**: its cells from 1,200 to 3,000 rpm two to four steps
+earlier in the next image written for another reason, read on the
+lift's counts a drive (6.6 on eight drives) and on the scatter there
+(F9). *Against*: the late spark with the plate shut is what makes a
+lift and a reopening soft — S30's jerk at a crawl and S12 are read
+with it; *a low chance of something he would feel*.
+
 **What no image can do**: for a seat, a guide or a ring the software
 only moves the margin — the fuel, the spark, the swing, the detection
 gate already have. **A higher idle and a richer mean were tried or
@@ -420,6 +572,27 @@ Written as worth doing only if those questions were still open after the
 timing belt; the belt is done (8/12), S19 is watched, H7 stands low in the
 ranking.
 
+### E12. The display off the idle — what the pages cannot say today
+
+*New 22/12, from the whole range read on the frame and the day's two
+drives on the display (`engine-health/open.md` S4, *The whole range on
+the frame*; S3, *Off the idle on the frame*).* Three figures mislead or
+are missing once the car moves; each needs program memory (E7).
+
+- **Rough 1–4 while driving carry the crank wheel's pair**: 1 and 4 read
+  over nought and 2 and 3 under with the fuel cut, a half to a unit and
+  a half, so "4 the roughest, 2 never over nought" is partly the
+  wheel's. What the wheel cannot make is **1 less 4 and 3 less 2** —
+  two figures of the converter's from the frame's four words; or the
+  four rows held at a standing idle alone.
+- **DrvMisf by where it fell**: standing against moving. Four counts in
+  five are the idle's; the rest fall as the pedal is released, on 1 and
+  4, and are no cylinder's failure.
+- **The knock outside a pull**: `Knocks` counts them (7 on each drive of
+  22/12) with no engine speed, load or cylinder kept — the largest
+  retard outside a pull with its cylinder and the engine speed it came
+  at, on page 5 beside the pull's. C26 needs it or a capture.
+
 **The gesture that switches the ECU's trim and the four bytes on the
 display** (were E10 and E11 here) **are in the car since 22/12/2026**:
 canfuel's 6.0, its `frames.md`, *0x6B8 … switched by the brake* and
@@ -486,6 +659,26 @@ by the load it lives at. *Not checked*: that the ripple survives the
 faster gas (less mixing, less time at the probe) and the probe's own
 lag at 20–30 Hz; the gain there is not the idle's and would be fitted
 on the maps' own cells. At the desk, on `102` and `103` as they are.
+**22/12: it is what C23 waits for** — the fuel maps from 1,480 rpm set
+each cylinder's mixture off the idle and nothing else reads it.
+
+### F9. The whole range in one tool — `enginemap.py`
+
+*New 22/12.* The reading of 22/12 (`engine-health/open.md` S4, *The whole
+range on the frame*; S3; S5; `lambda-adaptation.md`) was made with scratch
+scripts on `ecuframe.read_both()`, `misfthreshold.rises()` and
+`tipinscan.read()`. Kept as one tool and run by `aftercapture.py`, every
+captured drive would be read over the whole range and not at its warm
+stop alone: by engine speed and `A6`, warm — **the roughness of the four
+with the fuel cut (the wheel's pair) and under load, 1 less 4 and 3 less
+2, a stroke's scatter; every count with the car moving and what the
+pedal, the fuel and the gear were doing; the lambda controller's mean
+and the loop's state, the front probe at full throttle against where
+032 began; the knock sensor's four levels; the spark by the pedal; the
+seconds spent in each cell** — and `changecheck.py` a figure or two from
+it (the two contrasts at `A6` 40–90, the lift's counts a drive). About
+200 lines on what the tools already read, and its test on `109`. It is
+what C23, C25, C26 and C29 would be read on.
 
 ## G. A new board — closed 18/12/2026
 

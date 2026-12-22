@@ -74,8 +74,9 @@ day.
    page 4 until the photographs of 22/12), **Knocks (page 5) and DrvRetard
    (page 7) read with each drive** (`displaylog.py add`): cylinder 2's
    knock at part throttle, new on `103` and not back on `109`, watched
-   there, and the knock in warm air (*the owner*, 21/12: the knock
-   watched on the MFD).
+   there — **Knocks 7 on each of 22/12's two daylight drives, none in a
+   pull, the cylinder not shown** (`open.md` S4) — and the knock in warm
+   air (*the owner*, 21/12: the knock watched on the MFD).
 2. The fault memory read at each session — on a capture its fault
    page (0x6B1), else by VCDS; **any P0301–P0304 said to him at once,
    the lamp lit or not**; on a capture the
