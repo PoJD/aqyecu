@@ -1,6 +1,6 @@
 # R6 and C14 · resume here
 
-Snapshot `tel8-r6-20261222` · 1/31 completed · 0 in progress · 0 blocked.
+Snapshot `tel8-r6-20261222` · 1/31 completed · 3 in progress · 0 blocked.
 
 Read [SPEC.md](SPEC.md) before resuming. Run from the repository root.
 
@@ -8,22 +8,24 @@ Read [SPEC.md](SPEC.md) before resuming. Run from the repository root.
 
 `python3 -I docs/audit/engine-health/work/scripts/queue.py next`
 
-**Next: I01 · Idle stability with fewer ECU flashes**
+**In progress · I01 · Idle stability with fewer ECU flashes** · started 2026-12-22 10:56:00 CET
 
-Produce a ranked, evidence-linked design review for the AQY M5.9.2 at warm idle. Compare current fuel trim and no change with dynamic global and per-cylinder spark correction analogous to fuel trim, temporary shortening of the lean phase of lambda feedback when one cylinder runs rough, and at least one other independent option. Check actual actuator granularity, signal timing, shared probe delay, cylinder attribution, cause versus effect, loop interactions, knock, emissions, catalyst, misfire detection and fallback to stock behavior. Separate changes needing a new flash from reversible runtime parameter experiments, shadow logging, bounded presets, persistence and rollback. Estimate flashes saved under stated assumptions. Cite source locations, distinguish observed from hypothetical and identify conflicting evidence. Propose the smallest falsifiable offline comparison with baselines, metrics, rejection criteria and unresolved data needs. No live changes, protection bypass or flash instructions. Have V02 reassess proposals against subsequent measured evidence.
+**In progress · S01 · Account for the change set** · started 2026-12-22 10:56:00 CET
 
-First resume: verify the remote P01 result and its counter before starting the next task.
+**In progress · D01 · Check the telemetry decoder** · started 2026-12-22 10:56:00 CET
+
+Waiting for active tasks to finish.
 
 [Task definitions](tasks/queue.json) · [Inputs](MANIFEST.json) · [Findings](findings/INDEX.md) · [Prior work](INVENTORY.md)
 
 | ID | State | Scope | Requires |
 |---|---|---|---|
 | [P01](results/P01.json) | done | C14 pilot: verify the recording windows | — |
-| I01 | ready | Idle stability with fewer ECU flashes | P01 |
-| S01 | ready | Account for the change set | P01 |
+| I01 | **in progress** | Idle stability with fewer ECU flashes | P01 |
+| S01 | **in progress** | Account for the change set | P01 |
 | S02 | waiting | Identify the release and the installed evidence | S01 |
 | S03 | waiting | Reconcile earlier reviews | S01 |
-| D01 | ready | Check the telemetry decoder | P01 |
+| D01 | **in progress** | Check the telemetry decoder | P01 |
 | D02 | waiting | Check capture boundaries and time alignment | D01 |
 | D03 | waiting | Check recognition and denominators | D02 |
 | C01 | waiting | Reconstruct the C14 sequence | D02 |
