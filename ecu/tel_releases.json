@@ -46,7 +46,7 @@
   },
   "7": {
     "recipe": "cylb-adv8-swing6-throttle-gate-wot4-air-closed-tel8",
-    "commit": "e0444c4",
+    "commit": "911f748",
     "sha256": "3af24e07ffabbb6c73c3f11b96555164a2c8a2ec88e1ff79fe20f4b3ab6910e7",
     "built": "22/12/2026",
     "why": "Release 6's image with the released-pedal spark table's nine cells at 1,800, 3,000 and 4,000 rpm by load 30, 36 and 44 brought to the main map's spark (the owner, 22/12/2026: docs/proposals.md's C29 taken up with S12 reopened on it; spark_recipes.json holds the cells and why): the closed-throttle flag's turn at a light held pedal no longer steps the spark 11-15 degCA there. 12 bytes from release 6: the nine cells, the release (0x06CCA: 6 to 7) and the balance (2); release 6's code, maps, limits and the kept records' compatibility (8C 0F) byte for byte, so a record release 6 kept -- a SAVE, the learnt four -- reads whole after the write. Built from the owner's original at the desk, m59img.py verify OK; not written. Rollback: release 6 (5a8fdb09de692d6ccf32e1e256406f857f5af3a4b7ab4b8f9cb8f047fb7830f8)."
