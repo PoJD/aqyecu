@@ -1,6 +1,6 @@
 # R6 and C14 · resume here
 
-Snapshot `tel8-r6-20261222` · 10/32 completed · 3 in progress · 0 blocked.
+Snapshot `tel8-r6-20261222` · 11/32 completed · 2 in progress · 0 blocked.
 
 Read [SPEC.md](SPEC.md) before resuming. Run from the repository root.
 
@@ -8,13 +8,13 @@ Read [SPEC.md](SPEC.md) before resuming. Run from the repository root.
 
 `python3 -I docs/audit/engine-health/work/scripts/queue.py next`
 
-**In progress · C02 · Compare C14 on matched windows** · started 2026-12-22 15:52:26 CET
-
 **In progress · R02 · Check held B and trim transitions** · started 2026-12-22 15:52:26 CET
 
 **In progress · E01 · Trace image and calibration differences** · started 2026-12-22 15:52:26 CET
 
-Waiting for active tasks to finish.
+**Next: C03 · Challenge the C14 interpretation**
+
+Compare independent estimates to the diary and the 014 interpretation. Test drift and alternative denominators, distinguish set effect, time trend and inconclusive differences.
 
 [Task definitions](tasks/queue.json) · [Inputs](MANIFEST.json) · [Findings](findings/INDEX.md) · [Prior work](INVENTORY.md)
 
@@ -29,8 +29,8 @@ Waiting for active tasks to finish.
 | [D02](results/D02.json) | done | Check capture boundaries and time alignment | D01 |
 | [D03](results/D03.json) | done | Check recognition and denominators | D02 |
 | [C01](results/C01.json) | done | Reconstruct the C14 sequence | D02 |
-| C02 | **in progress** | Compare C14 on matched windows | C01, D03 |
-| C03 | waiting | Challenge the C14 interpretation | C02 |
+| [C02](results/C02.json) | done | Compare C14 on matched windows | C01, D03 |
+| C03 | ready | Challenge the C14 interpretation | C02 |
 | [R01](results/R01.json) | done | Check first start and restart | D02, S02 |
 | R02 | **in progress** | Check held B and trim transitions | R01 |
 | R03 | waiting | Assess comparability with earlier runs | R02, D03 |
