@@ -199,8 +199,14 @@ under; replayed with it as the target the trim stands 0.7 of a step
 lower on 1 and 4 and levels the cylinders by the mark, the weak strokes
 the same and `IdleHealth` 2 to 4 higher on every stop — the grade is
 made of the same wheel (S1, *The target, were it the wheel's*); **left
-as it is** (*the owner*). **What
-could be done about each is `../proposals.md`: C23–C26, C30, E12,
+as it is** (*the owner*). **Why the trim takes from 3** (*the
+owner's* question, 22/12 night; S1, *Why the trim takes from 3*): on B
+3 is the calmest of the four and the rule levels the means, blind to
+the weak strokes, which 1 and 3 carry at a level mean; replayed, a
+target of their own for 1 and 3 puts the four's weak strokes within
+1.4 a thousand of each other for 2.5 today and keeps most of the catch
+on 4 and 2 — a proposal, C31. **What
+could be done about each is `../proposals.md`: C23–C26, C30, C31, E12,
 F9** — proposals, none a step but the released pedal's spark, taken
 into the plan the same night (below; C28, the fuel's constants moved to where
 032 stands, closed by *the owner*, 22/12).
@@ -2245,6 +2251,65 @@ B, two steps
   fuel's split has given what it has — the fault's own part went with
   F, and what is left is the same tail on all four at the same level;
   no split of the same fuel shows a way under it.
+- **Why the trim takes from 3, and a rule that would take less**
+  (22/12 night, *the owner's* question: the trim reads about as B in
+  the mean but 3's weak strokes are worse — can the learning be shifted,
+  3 given up less often or left richer than 202 says, without losing
+  what it catches on 2 and 4; a scratch replay on `cylfuel.py`'s plant,
+  not kept: the nine warm standing stops within B's reach, `97`–`99`,
+  `101`, `103`, `107`, `109`, `114` and `108`, 187 minutes, each
+  evaluation put back to B by the fit's line, a cylinder's weak strokes
+  by its `fall`; cylinders 1 / 2 / 3 / 4 throughout). *Measured*, the
+  ECU's evaluations on B held (five stops, 27,500 a cylinder) and on
+  `108` trimmed:
+
+  | | mean roughness less the four's | evaluations of 2 units and over, % | of 4 and over, a thousand | weak strokes by the mark, a thousand |
+  |---|---|---|---|---|
+  | B held | +0.19 / +0.04 / **−0.27** / +0.04 | 3.9 / 2.1 / **1.1** / 2.6 | 1.20 / 0.33 / **0.07** / 0.73 | 5.4 / 1.5 / **1.6** / 2.6 |
+  | `108`, trimmed | 0.00 / +0.01 / −0.05 / +0.04 | 3.0 / 2.4 / 2.6 / **1.6** | 1.04 / 0.43 / 0.79 / 0.43 | 5.5 / 3.5 / 4.3 / **1.3** |
+
+  **Why 3** (*reasoned* on the table): **on B cylinder 3 is the
+  calmest of the four by every measure** — B was set by hand to feed
+  it — and the rule moves a step from the smoothest mean to the
+  roughest, so 3 gives from the first window; by the means alone it
+  stops about 1.7 steps under B. **The mean is not the weak strokes**:
+  with the four means level (`108`) cylinders 1 and 3 carry two to
+  four times 4's weak strokes — their ordinary strokes stand a little
+  stronger and their tail is fatter, the same mean — and the rule
+  cannot see that. **And 3 pays for 4's spells**: when 4 turns rough
+  it takes steps from whoever is smoothest then; on `108` 4 took four
+  and 3 gave four, to its reach (in the replay under the rule that
+  runs 3 gives 37 steps and gets 16 over the nine stops, 4 gives 35
+  and gets 35). The crank wheel's term adds its 0.7 of a step (*The
+  target, were it the wheel's*). **Cylinder 1 is the one the rule
+  serves worst**: the most weak strokes on B and trimmed alike.
+  *Replayed*, weak strokes a thousand on 1 / 2 / 3 / 4:
+
+  | the rule | 1 / 2 / 3 / 4 | the four | highest less lowest | mean bytes | 4's bad pieces (8; 85 weak strokes held) | 2's (3; 26) |
+  |---|---|---|---|---|---|---|
+  | B held, no trim | 5.8 / 1.4 / 2.0 / 2.5 | 2.90 | 4.4 | 128 / 128 / 138 / 134 | 85 | 26 |
+  | the rule that runs | 4.2 / 1.7 / 3.4 / 1.7 | 2.74 | 2.5 | 129.3 / 127.6 / 136.0 / 135.1 | 58 | 18 |
+  | 3's target −0.30 units | 4.6 / 1.9 / 2.5 / 1.9 | 2.71 | 2.7 | 128.9 / 127.2 / 137.1 / 134.7 | 63 | 21 |
+  | **1's and 3's target −0.30** | **3.5 / 2.1 / 2.7 / 2.2** | **2.65** | **1.4** | 130.1 / 126.9 / 136.7 / 134.3 | 70 | 24 |
+  | 1's −0.45, 3's −0.30 | 3.2 / 2.3 / 2.9 / 2.2 | 2.65 | 0.9 | 130.6 / 126.7 / 136.5 / 134.2 | 73 | 24 |
+  | 3 never under 136 · 137 | 4.3 / 1.8 / 3.0 / 1.8 · 4.6 / 1.9 / 2.5 / 1.9 | 2.72 · 2.71 | 2.6 · 2.7 | 3 at 136.4 · 137.1 | 59 · 63 | 19 · 20 |
+  | the count of evaluations of 2 units and over, levelled | 3.9 / 1.9 / 3.0 / 1.6 | 2.60 | 2.2 | 129.8 / 126.8 / 136.3 / 135.1 | 56 | 22 |
+
+  (A bad piece: five minutes in which the cylinder would have 8 weak
+  strokes and more held on B. A target of −0.30: the rule levels that
+  cylinder's mean 0.3 units under the others', about 1.7 steps of its
+  fuel.) **What it says**: the four's sum is the fuel's own limit under
+  every rule (2.6 to 2.7; *The four together*, above) — a rule only
+  moves who carries it. **A target of 3's own brings its weak strokes
+  from 3.4 to 2.5 a thousand, B's 2.0 nearly, and the catch on 4 and 2
+  stays** (63 and 21 for 58 and 18, of 85 and 26); **with one for 1 as
+  well the four stand within 1.4 a thousand of each other** for 2.5
+  today and 4.4 on B, 4's catch at 70. A floor under 3's byte does
+  the same as its target and no more; a rule on the tail's count needs
+  no constant of a cylinder's but makes more steps for a little.
+  *Not known*: the engine itself — the plant is the fit's line, the
+  nine stops are few, and `108` alone is a trimmed stop.
+  `../proposals.md` C31.
 - **The four against their fuel** (17/12, for *the owner's* question how
   to level the cylinders; every stop a cut names, `78` turned by 360°;
   `captures.csv`'s levels over the longest warm stop). After the loop a
