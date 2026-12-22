@@ -395,8 +395,8 @@ closed with C22).
 
 ### C26. The knock at part throttle — its cells first
 
-*New 22/12 (the display: Knocks 7 on each of the day's two drives with
-nothing retarded in a pull; `103`: 28 knocks at part throttle on
+*New 22/12 (the display: Knocks 7 on each of the day's two drives, with
+no pulls on either — the owner; `103`: 28 knocks at part throttle on
 cylinder 2, most in 5th at 3,000–4,000 rpm, the retard held at 9–10.5
 °CA for minutes; `engine-health/open.md` S4, S5).* The image's knock
 work was all at full throttle from 4,500 rpm; part throttle was never
@@ -435,7 +435,16 @@ term down by what the idle cell holds, so that 032 learns round 0 / 0
 and keeps its whole range for what moves by the day. **At the desk
 first, no car**: where `C829` is added (`ecu/README.md`, *The lambda
 controller*: not traced), which constant scales the injection time,
-and what the two cells are in its units. **What it is not**: a repair —
+and what the two cells are in its units. **A way with no new code**
+(*reasoned*, not checked): the four maps multiply every cylinder's
+fuel, so the idle's four lowered together (their sum from 528 towards
+512 — the idle cell followed the sets' sums on F, `100` and `113`)
+and the rows from 1,480 rpm raised together by what the
+part-load cell holds do most of it with `cylfuel.py recipe --idle …
+--set …` alone. Not the cells' own arithmetic — an additive term works
+at every small injection, not on two rows of engine speed, and whether
+the factor runs at full load is C23's first question — so 032 after it
+says how near it came. **What it is not**: a repair —
 the causes in `lambda-adaptation.md` stay as ranked, and a cell that
 reads −2 after the change says what −8 said before: the record's zero
 moves, and the change's size is written with it. Read on 032 after the

@@ -4563,9 +4563,10 @@ C11). Every set read on its own bytes, never pooled.
     136 a minute into the first one's warm idle, 130 / 131 / 136 / 131
     at its end, 129 / 127 / 136 / 136 at the second's; DrvHealth 46 and
     40, the ECU's misfires 1.0 and 1.1 a minute of warm idle, DrvWeakCyl
-    3 by 0.16 and 4 by 0.40, Knocks 7 on each with nothing retarded in a
-    pull, Fault 0, 032 −7.81 / +7.81 and −7.81 / +8.59, `Unhealthy`
-    latched on both; Rough off the idle 4 the highest and 2 under nought
+    3 by 0.16 and 4 by 0.40, Knocks 7 on each and no pulls on either
+    (*the owner*), Fault 0, 032 −7.81 / +7.81 and −7.81 / +8.59,
+    `Unhealthy` latched on both (while driving, when not known; he
+    suspects the ECU's added frames, RxLost 0; not pursued for now); Rough off the idle 4 the highest and 2 under nought
     (*the owner*: 4 rougher under load) — `open.md` S4, *The whole range
     on the frame*.
 
