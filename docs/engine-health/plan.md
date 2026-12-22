@@ -125,28 +125,6 @@ session's commit.
    `…-tel6`'s write on and 0x6B3 from `…-tel7`'s**, and is read by
    `tools/aftercapture.py`.
 
-## Later, a few months off — 020 with the pulls at about 20 °C
-
-The image then in the ECU stays — `wot4`'s main map, and from its
-write `wot4-air`'s row by the intake air.
-1. **020 with the pulls once more on the first captured drive at about
-   20 °C outside or over** — a few months off — by the protocol
-   (below) as a drive read on the pulls: the pulls, no warm stop, **no
-   VCDS log** (020 and 003 are the frames'). **If it shows more
-   knock, a new image then** (*the owner*, 18/12 night).
-
-## Later, no date — `calm1`, a gentle drive and a long stop
-
-The laptop session — a drive read on the idle alone (the protocol,
-below):
-1. Cold, before the start: Adapt1 and Adapt2 off the MFD's page 6,
-   said by him; then the converter out.
-2. The USBtin capture from before the ignition, **no VCDS log**.
-3. **A gentle drive, never above 3,000 rpm, no pulls**, until the oil
-   reads 85 °C.
-4. **A warm stop of at least 25 minutes** in the everyday state, the
-   A/C off, the parking brake on, nothing touched.
-
 ## Later, no date — C14: the idle's bytes in four sets, one standing evening (no write)
 
 **Postponed** (*the owner*, 21/12, the day it was taken into the plan:
@@ -619,43 +597,6 @@ B's mean):
 richer of 1 and 4, 3 of 2 and 3, on the warm stops) is the mixture or
 the reading — a burn short at one mixture reads the same; and anything
 off the idle.
-
-## 020 with the pulls at about 20 °C — why, and how it is read
-
-**The image stays from `wot4`'s write** (*the owner*, 18/12 night, of
-`wot3`'s maps; the row at 5,000 rpm since changed at his word,
-[`plan.md` at 2518fc7](https://github.com/PoJD/aqyecu/blob/2518fc7/docs/engine-health/plan.md), *`wot4` — why*; on `94` held in 5th at 4,800–5,300 rpm
-0.15 knocks a 10 s over 65.8 s, as predicted): the spark at the top taken out (`87`, `88`:
-from 5,900 rpm no knock in 34 s over eight pulls), the rows at 4,600
-and 5,600 rpm as `wot3` has them. **These drives read on cool air**
-(1–10 °C outside) — the kindest air for knock (*general*), so clean
-winter drives say nothing of July.
-
-**How it is read**, by the rule of the spark at the top: 020's retard
-counted as rises, a 10 s of full throttle by the spark map's row —
-**from the ECU's frame** (`ecuframe.py --knocks`: its four retards by
-cylinder at the ECU's own `A6`, a stored value put back not counted),
-and by `knockbus.py --gears`, which reads the drives before the frame
-(`87`, `88`) the same way — **a proxy, never pooled with the frame's
-classified knocks** (the audit's A012.4); `97` held no second in 5th
-at 4,800–5,300 rpm, so `94`'s 0.15 stands alone. **A row's stretch of 40 s or more over 0.3
-a 10 s gives a step** (one step over 0.3, two over 0.6), a stretch
-under 40 s is not judged; read by events against the winter's drives —
-`87`, `88`, `91` and `94` — **and by gear**: a
-row's stretch held in 5th is set against the same stretch held in
-5th, never against pulls in 3rd and 4th, which under-read the row at
-5,000 rpm about five times (`open.md` S4). **If it shows more knock,
-a new image then** (*the owner*,
-18/12 night). **No step is added anywhere before two captured drives
-in air of 20 °C or over** with no knock in a cell of `A6` 90 and over;
-this is the first of them. **VCDS 020 is not logged for it** (*the
-owner*, 19/12: what the frame carries is not asked of VCDS): since
-`90` the frame holds 020's four fields by cylinder every 40 ms,
-agreeing with VCDS field by field (`ecuframe.py --vcds`), where VCDS
-gave a row a second; 003 rides alone, for the spark against the map
-and the air a stroke. A drive on 95 RON is outside what any of these
-read.
-
 
 ## The ECU's own frame, 0x6B0 — why it is read
 
