@@ -126,11 +126,13 @@ out of the image by their own structure (`m59img.py tables`). What a table
   load 110–130 — so the mask reaches full load as well, if the path
   runs there (the audit's A011.3; `docs/engine-health/plan.md` at 27bb6c3, *The
   spark at the top*, *Cylinder 1 at full load*). **It runs only** with
-  bit 6 of register `0x7B` set and bit 2 of `0x88` clear (`0x1F08A`);
-  what they are is *not known*. **It runs at the warm idle** — `fuel3`
+  bit 6 of register `0x7B` set and bit 2 of `0x88` clear (`0x1F08A`):
+  the camshaft's phase known and the start over (*A factor for each
+  cylinder*, *The gate*, read 22/12) — **so at every load, full
+  throttle with it**. **It runs at the warm idle** — `fuel3`
   took cylinder 3 from about −11 % of a stroke's work to +12.5 % (`76`;
-  `docs/engine-health/cylinder-fuel.csv`); whether at full throttle is
-  not known. `fuel3` (`m59img.py`, `--recipe fuel3`) is the
+  `docs/engine-health/cylinder-fuel.csv`); whether at full throttle was
+  *not known* until the gate's bits were read. `fuel3` (`m59img.py`, `--recipe fuel3`) is the
   mask `02` and the 800 and 1,000 rpm rows at 148
   (`docs/engine-health/plan.md` at 27bb6c3, *`fuel3`*).
 - **The processor** is of the Intel MCS-96 (80C196) family: the
@@ -458,6 +460,59 @@ warm starts straight after a write read 800–928 ms, 8 earlier among
 them, against the original's 640–736 warm: after a write, whichever
 way the spark went. **A longer crank from a later idle spark is not
 shown.**
+
+## The closed throttle's flag, and the spark it switches — read 22/12/2026
+
+**Asked by the owner** (22/12: which map the released pedal reads, and
+whether the counts off the idle could be the jerk he feels). On the
+frames of nine drives (`97`–`103`, `107`, `109`;
+`docs/engine-health/open.md` S30, *The closed throttle's flag at a held
+pedal*):
+
+- **The flag is register `88` bit 1**, and the bus shows it: 0x280's
+  throttle byte (b5) stands at its floor, 35, whenever the flag is set,
+  whatever the plate's angle (0x6B1's plate reads 8 to 16° beside it);
+  with the flag clear the byte follows the plate, about 33 + 2.2 a
+  degree.
+- **Made at `0x18440`–`0x1849D`** (set `0x1849D`, cleared `0x18498`; set
+  once more at `0x1777C` where the throttle's cells are set up). *Not
+  read to the end.* What is read: the plate `B9` against the curve of
+  slot `0x0180` by engine speed (`0x1834C`: 6.5 / 8.2 / 9.5 / 10.8° at
+  1,600 / 1,920 / 2,240 / 2,560 rpm, one count of the plate either
+  side — `FF` bit 5), a second pair of cells `D263` / `D264` (a
+  position `CE77` plus a byte of slot `0x0379`, less the learnt stop
+  `0182` through `0x03B6C`) with three counts between setting and
+  clearing (`0x18462`–`0x18474`), and five state bits that choose
+  between them. **On the car the flag sets and clears at one plate
+  angle that climbs with engine speed** — 8.2° at 1,000–1,500 rpm, 9.1
+  at 1,500–1,750, 10.0, 10.8, 11.7, 12.6 at 2,500–2,750, 14.3 to 16.5
+  from 2,750 to 4,000 (the plate at every flip inside a chatter
+  episode, 2,500 flips) — two degrees over the curve and climbing on
+  past its last point, so the curve alone is not the rule. *Reasoned*:
+  the angle is where the idle actuator stands as a dashpot at that
+  speed, and the flag the lever resting on it; **what the code would
+  need for a wider hysteresis is not known** until the routine is read
+  whole.
+- **The spark it switches** (*measured*, 0x6B1's ignition byte each
+  side of a flip): with the flag set the engine runs on the idle's
+  table `0x0B850` (*The tables*) at every engine speed, with the flag
+  clear on the main map — **12.0 against 19.5° at 1,000–1,500 rpm, 12.0
+  against 23.2 at 1,500–2,000, 13.5 against 26.2 at 2,000–2,500, 15.0
+  against 27.0 at 2,500–3,500, 13.5 against 28.5 at 4,000**, the load
+  `A6` 31–35 on both sides and the ECU's torque byte two counts apart.
+  The table's cells, 0.75 × the byte − 25, read about 2.5° under the frame's
+  figure at its upper rows and at the idle alike (9.6 for 12.0 at
+  1,500–2,000 rpm, 13 for 15.0 about 3,000, 10.25 for 12.75 at the
+  idle): the released pedal's spark **is this table**, the same
+  constant over it everywhere. `adv8` moved its rows to 1,280 rpm (47
+  for 39); **its rows at 1,800, 3,000 and 4,000 rpm are the factory's**
+  — 43 / 45 / 46 / 47, 46 / 51 / 53 / 54 and 46 / 53 / 57 / 58 at the
+  loads 22 / 30 / 36 / 44. *Not read*: the instruction that takes the
+  table for the map on the flag (`0x21042` chooses between this table
+  and its twin).
+- **What the flag does on the road**: `open.md` S30. A recipe for the
+  table's upper rows needs `sparkmap.py` to know the table as it knows
+  the intake-air map (`docs/proposals.md` C29).
 
 ## The lambda controller — read 16/12/2026
 
@@ -1050,6 +1105,39 @@ What VCDS shows in group 014 and what stores P0300–P0304.
   clearing the fault memory forgets it is not known** (`85`'s codes
   were cleared at 01:59 on 17/12; 204.1 before the next start
   settles it).
+- **Where the wheel's correction enters, and where it does not** (read
+  22/12/2026, at *the owner's* question why the roughness is not nought
+  on the overrun). Each segment's time goes into a ring of thirty-two
+  (`CAAA`, index `CBAA`) at `0x0DDC7`–`0x0DE15`, and the roughness is
+  made of seven of them in a row (`0x220E5`, `0x2211C`). **With the fuel
+  on** the time stored is the measured one × the cylinder slot's factor
+  `CAA2` (a word, `0x8000` = 1.0, `0x0DDEB`) plus the slot's offset
+  `CBB6` (`0x0DDF6`: a byte for each slot from `0x6DD0` × the curve of
+  slot `0x0092`, `0x124B9`–`0x124EB`). **With register `98` bit 0 set —
+  the overrun's fuel cut — the jump at `0x0DDE3` stores the time as
+  measured**: the cut is where the adaptation learns the wheel
+  (`0x21A95` → `0x2237A`), and it learns it from the raw times. **So
+  the roughness the frame carries on the overrun is the wheel
+  uncorrected, by the code's design, and says nothing of what is left
+  with the fuel on**; no count is made there (`CBF8` bit 7 set on that
+  path, `0x21B04`, and the compare at `0x222C0` skipped), and a
+  hold-off of `0x08A1`[`26`] + 1 batches follows every stretch with
+  detection off (`CBB1`, `0x21B0D`–`0x21B62`) before it counts again.
+  **The four bands** (`0x2237A`–`0x223AB`): `C012` bits 0 to 3 for
+  1,520–2,520, 2,520–3,520, 3,520–4,520 and 4,520–5,520 rpm, `0x0F`
+  all learnt; a band above the first takes a count of its own
+  (`C016`…) and is marked only with band 1 learnt; **while band 1
+  learns, its value is written into every band not yet learnt as
+  well** (`0x22513`–`0x2253D`) — a band never learnt runs on band 1's
+  correction, not on none. The frame carries bit 0 alone (0x6B0's
+  status, bit 6), so which of bands 2 to 4 are learnt is not on the
+  bus. **On the car** (`97`–`109`, eight drives, half of (1 + 4) − (2 +
+  3) in units, `docs/engine-health/open.md` S4): on the cut +0.62 /
+  +0.81 / +1.09 / +1.35 / +1.48 at 1,520–2,000 / 2,000–2,520 /
+  2,520–3,000 / 3,000–3,520 / 3,520–4,000 rpm; with the fuel on at a
+  steady light load (the pedal held within three counts for a second,
+  `A6` 35–70) **+0.36 / +0.33 / +0.25 / −0.13 / −0.63** — against a
+  threshold of 4 and more.
 - **VCDS blocks 202–204** (rows of the selector table's second part,
   at `0x840E` + 4 (g − 200) for groups 200 to 219; *The ECU's own
   figures on the bus*, *this said "row n of the table at `0x81B6`"
@@ -1307,9 +1395,25 @@ want three (`docs/engine-health/plan.md` Part 2 at 27bb6c3, *`fuel34b`*).
 (`0x1F087`–`0x1F0CF`, read again 20/12 with `m96dis.py`):
 
 - **The gate** (`0x1F08A`): bit 2 of register `88` set, or bit 6 of `7B`
-  clear, and the factor is off — `F1` = `0x80` and on to the loop. What
-  the two bits are is *not known*; the path runs at the warm idle
-  (*The tables*).
+  clear, and the factor is off — `F1` = `0x80` and on to the loop.
+  **The two bits, read 22/12/2026** (every instruction that names them
+  searched in the image, `ORB` / `ANDB` / `JBS` / `JBC`): **`88` bit 2
+  is the start** — set at `0x10439` while the engine speed `A4` is under
+  the curve of slot `0x0050` (240 rpm) and cleared at `0x10461` once it
+  is over that of slot `0x0052` (760 to 680 rpm by the coolant) (and set at `0x146B3` with the cells of a new
+  start); it is the bit the start's fuel is read on (`0x105A4`, *The
+  lambda controller*). **`7B` bit 6 is the camshaft's phase known** —
+  set at `0x0DD10` / `0x0DD4F` and `0x0D20F` / `0x0D240` with bits 5 and
+  6 of the status byte `D1BB`, the two the cylinder counter `3E` is
+  synchronised on a few instructions further (`0x0DD74`–`0x0DD8E`;
+  *Knock control*), cleared at `0x0DD64` with both clear; the misfire
+  code holds its own start to the same bit (`0x21979`). **So the factor
+  is off only while the starter turns and until the cylinders are
+  told apart: it runs at every engine speed and load, full throttle
+  included** — nothing in the gate is the load, the throttle or the
+  lambda loop's state. The four readers (`0x0E97E`, `0x0EA6C`,
+  `0x0EBBE`, `0x02CFB`) were not read again for a condition of their
+  own.
 - **The one lookup** (`0x1F095`–`0x1F0B0`, the other branch): the
   coolant's curve `0x092C0` through the curve routine (`0x03C47`), the
   map `0x092CC` through the map routine (`0x03CC9`), `MULUB` of the two,
@@ -1461,8 +1565,10 @@ same loop on the synthetic image with the lookup stood in for):
 **Not checked, and not known**: **nothing here has run in the car.**
 The desk run is this project's reading of each instruction, not the
 processor (`m96asm.py`); the time a pass takes is counted, not
-measured; the two bits of the gate are not named, so whether the
-factor runs at full throttle is as unknown as before — the rows the
+measured; the two bits of the gate were not named then, and whether the
+factor runs at full throttle was as unknown as before (*named 22/12:
+the start and the camshaft's phase — it runs there; The gate, above*)
+— the rows the
 maps hold there are the ones the image in the car fed, cell for cell.
 **Between the cells they are not byte for byte** (the audit's A012.5,
 reproduced 20/12): the old path cut the looked-up byte to an even one,

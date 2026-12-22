@@ -268,7 +268,8 @@ entries); **the adapter's catch of 0x6B0 unchanged at the idle**
 drive was mostly there. **New: 29 knocks on cylinder 2, 28 at part
 throttle** (`103`, mostly 5th at 3,000–4,000 rpm after the pulls,
 the retard held at 9–10.5 °CA; *the owner* saw it on the MFD too, also
-at small load) — not the row, which only lowers the spark from 4,500
+at small load; **read step by step 22/12: three or four knocks and one
+stored value put back at each return**, S4) — not the row, which only lowers the spark from 4,500
 rpm; new on this drive (S4, *Release 3 read*). The warm stop by the
 mark and the ECU (8 min): **1 +0.5, 3 +5.4, 4 +0.5, 2 −6.4 %**, 2 the
 roughest by the ECU too, 3's weak strokes 1.6 a thousand, the ECU's
@@ -882,6 +883,32 @@ output, the mixture at the nozzle — kept for the swell alone); then, all four 
 throttle and idle control, H7 the rail's pressure, H2 a leak ahead of
 the converter, H18 the stem seals, H22 the ECU's supply below the
 injectors', H23 the ECU's throttle model against the new throttle body.
+
+**The closed throttle's flag, the counts off the idle and the code**
+(22/12 evening, *the owner*: the proposals for the whole engine read
+together, the data and the ECU's code first, and could the counts off
+the idle be the jerk — S30; S3, *Off the idle on the frame*; S4;
+`../../ecu/README.md`, *The closed throttle's flag, and the spark it
+switches*). *Measured*: **the ECU's closed-throttle flag flips 3,629
+times in 127 minutes of driving on nine drives, 2,661 of them in 227
+runs of three and more inside a second and a half** — a light pedal
+held where the plate stands at the angle the flag turns on, 8° at
+1,000–1,500 rpm to 13° at 2,500 — **and at every flip the spark steps
+11 to 13°** between the idle's table and the main map (12–15° against
+23–28°); **35 of the 64 counts with the car moving follow a flip within
+0.6 s, 24 of them inside such a run**. The factory's image does the
+same (0.7 to 3.3 runs a minute of driving on `30`–`66`; 1.8 on the
+nine). *By the code*: the fuel factor
+by cylinder runs at every load (its gate is the start and the
+camshaft's phase); the roughness on the overrun is the wheel
+uncorrected by design, and with the fuel on the pair's term is 0.25 to
+0.36 of a unit to 3,000 rpm; the knock at part throttle on `103` was
+three or four knocks and one stored value put back some twenty-five
+times. **Whether the flag's step is the jerk he feels is not shown**:
+the engine's acceleration moves by 6 to 24 rpm/s at a flip. **Not a
+symptom, not a hypothesis and no step until he says** — the changes
+proposed from it are `../proposals.md` C29 (the table's upper rows),
+then C25's gate, last.
 
 **Next** (`plan.md` Part 1): nothing at the car — **the trim stays
 running** (*the owner*, 22/12), against Claude's proposal of FIX (B held,
@@ -2870,6 +2897,27 @@ count are 014's reading**, and a drive that never counts is no zero
   fuel's pair (off the idle these images feed 3 and 4) — and no cylinder
   fails under load. **The display's `DrvMisf` is the idle's**, four
   counts in five (`../proposals.md` C25).
+- **The same 64 against the closed throttle's flag** (22/12 evening,
+  *the owner*: could the counts off the idle be the jerk; scratch
+  scripts, not kept: 0x280's throttle byte at its floor is the flag,
+  0x6B1's ignition byte and plate beside it; S30, *The closed
+  throttle's flag at a held pedal*). **35 of the 64 follow a flip of
+  the flag within 0.6 s, 24 of them inside a run of flips** with the
+  pedal held and the plate still (`98` at 650–652 s: three counts in
+  two seconds at 2,230 rpm in 3rd, the plate at 11.3° throughout, the
+  spark 14.25 / 27.0 / 14.25 / 27.0°); the other eleven after a real
+  release — four of them a hard lift from `A6` 66–110, the roughness
+  16 to 26 units, the only counts over 9. **Eleven at 800–930 rpm in
+  gear** (above) and the rest, 18 or so — most moving off or drawn
+  along at 1,000–1,450 rpm in 1st and 2nd with the flag set (the spark
+  9.75–12.75°, the roughness 4.0 to 5.2), a few at a steady pedal. **The reading above
+  corrected**: the wheel's pair is not what brings 1 and 4 to the
+  threshold — with the fuel on it is +0.25 to +0.36 of a unit at these
+  speeds, the correction applied (S4, *The pair's term*, *by the
+  code*); what does is **the spark's step of 11 to 13° at the flip**, a
+  stroke's work gone and back between two firings at a load where the
+  threshold is 4 to 5. *Not explained*: why 1 and 4. **A count here is
+  a real step in the engine's work, and no misfire.**
 - **The events are the S1 dips** (`tools/s3align.py`): half of 014's rises
   sit on a dip in the 1.5 s before (22 % by chance). **Whether it counts
   is decided by the load** (`refuted.md` C19): the A/C silences it, partly
@@ -3839,7 +3887,9 @@ retard — each knock's decay counted several times, *By events* below):
   **What came instead — cylinder 2 at part throttle** (*the owner*
   saw it on the MFD, also at small load, and thinks
   it unrelated to this map): **29 knocks by the frame, every one on
-  cylinder 2, 28 at part throttle** — in two stretches, 664–1,027 s
+  cylinder 2, 28 at part throttle** (*22/12: three or four of them
+  knocks, the rest one stored value put back — `103`'s spell read step
+  by step, below*) — in two stretches, 664–1,027 s
   after the cold-air pulls (intake 10–14 °C; 23 knocks, most in 5th at
   3,000–4,000 rpm and A6 20–55, the retard held at 9–10.5 °CA for
   minutes) and 1,582–1,675 s after the stop (22–26 °C; small, 0.75–
@@ -3856,6 +3906,34 @@ retard — each knock's decay counted several times, *By events* below):
   it. **22/12: the display has knocks at part throttle again, 7 on each
   of two drives, none in a pull — the cylinder and the cells not
   shown** (*The display's two drives of 22/12*, below).
+- **`103`'s spell read step by step** (22/12 evening; a scratch
+  script, not kept: every rise of cylinder 2's retard on 0x6B0 with
+  the five `A6` round it; `ecu/README.md`, *Knock control*: a knock is
+  one step — 4 map steps under 2,520 rpm and from 5,000, 6 between —
+  and the region's stored value comes back whole on entering it).
+  **Three knocks, 795.9–799.4 s** — 3,925 rpm, `A6` 71–90, 5th at 128
+  km/h, 6 steps each, the retard to 14 steps (10.5 °CA) — **and then
+  that one stored value put back about twenty-five times in the three
+  minutes after**, 0 → 14 at each return over the control's load
+  (`A6` 50), falling to 11 by 981 s; one more single step at 862.6 s
+  (`A6` 90), and rises of 6 at `A6` 17–24 that are a cell holding 6.
+  `ecuframe.py --knocks` books 29 knocks and 20 values put back: its
+  rule knows a value put back only when a step of it is given back
+  inside a second, and this one was held (`../proposals.md` F10).
+  **During the three knocks the window's reference level on cylinder 2
+  read 84–100 for 32–36 on cylinder 1** (116 for 36 two seconds on, 76
+  for 42 at 4,666 rpm with the pedal released), 30–50 on both for the
+  rest of the stretch — S5's noise, standing for seconds, not a spike
+  (*reasoned*: a knock that raised the slow mean threefold would have
+  climbed to the limit). **On all eleven drives with the frame**: 2,680
+  s at part throttle over the control's load, **cylinder 2 retarded
+  for 48 s of them, 23 s by 6 °CA and more — 44 s on `103`**; single
+  steps there 7 on cylinder 2 and 2 on cylinder 4 at most (5 on `103`,
+  the cells holding 6 among them). At full throttle, 1,184 s: 26 single
+  steps on 2, 14 on 3, 1 on 1, none on 4. **So part throttle is one
+  spell on one drive, and what it cost was a stored 10.5° on one
+  cylinder for three minutes** — no cell of the spark map stands out,
+  and none is proposed (`../proposals.md` C26).
 - **Warm intake air on release 6** (`107`, `109`, 21–22/12; *measured*,
   `ecuframe.py --knocks`; the spark maps release 3's). `107`: eight
   pulls in air under 12 °C, 28.7 s at 4,800–5,900 rpm, **no knock**.
@@ -3885,7 +3963,8 @@ retard — each knock's decay counted several times, *By events* below):
   fourteen came outside a pull, at part throttle, their engine speed,
   load and cylinder kept by nothing (`../proposals.md` C26, E12). **S4's, not a symptom of its
   own** (*the owner's decision*, 22/12). Fault 0 on both. Against the captures:
-  `103` 28 at part throttle, `109` three, `101` two, none on `94`,
+  `103` 28 at part throttle by the tool (three or four knocks and a
+  stored value, *`103`'s spell read step by step*, above), `109` three, `101` two, none on `94`,
   `97`–`100`, `102` and `107`.
 - **The row at 5,000 rpm before the fit** (17/12 night;
   `knockscan.py --cells` log by log, 003.4's median by a scratch
@@ -4062,6 +4141,26 @@ quarter to a third of what the bus's speed carries there (5.0 points of
 level). What that does to the trim: S1, *The target, were it the
 wheel's*.
 
+**By the code** (22/12 evening; `../../ecu/README.md`, *Misfire
+detection*, *Where the wheel's correction enters*): **on the fuel cut
+the ECU stores each segment's time as measured** (`0x0DDE3`), because
+the cut is where it learns the wheel; with the fuel on it stores the
+time corrected. So the table above is the wheel uncorrected, as the
+code means it — which is why it stands through a learnt band — and it
+is no measure of what the trim or a count works on. **With the fuel
+on** (eight drives, a steady light load, the pedal held within three
+counts for a second, `A6` 35–70; a scratch script, not kept) the same
+term reads **+0.36 at 1,520–2,000 rpm, +0.33 at 2,000–2,520, +0.25 at
+2,520–3,000, −0.13 at 3,000–3,520, −0.63 at 3,520–4,000** (the cut's
+beside them +0.62, +0.81, +1.09, +1.35, +1.48): a half to three
+quarters taken out at the speeds a count is made at, and past 3,000 rpm
+the sign turned — the correction's or the engine's, not told apart.
+Of the three ways to the idle above, the law through the bands rests
+on the cut's figures and falls; **the 0.12 to 0.16 from the mark's
+level, read with the fuel on, stands alone**. *Not on the bus*: which
+of the bands above 2,520 rpm are learnt (the frame carries band 1's
+bit; a band not learnt runs on band 1's correction).
+
 **What the wheel cannot make** — 1 less 4 and 3 less 2, each pair on the
 same teeth (within 0.2 of nought on the overrun to 4,000 rpm, 0.4
 above); units of roughness, the median of the drives, each drive within
@@ -4215,6 +4314,10 @@ engine "does not want to go" for a second or two after the change. Its
 older form, the drive's unevenness (the speed wandering at a held
 pedal, the hopping at a light pedal), **stays closed** (`refuted.md`
 D18, 17/12, "maybe placebo"); the jerk at a crawl is S30's.
+**22/12**: the ECU's closed-throttle flag chatters at a light held
+pedal and steps the spark 11–13° with each turn (S30, *The closed
+throttle's flag at a held pedal*) — a mechanism that form would fit;
+not reopened, his to decide.
 
 **What the bus shows** (18/12; `tools/tipinscan.py` over every `_z1`
 capture; the figures in full, by gear and image, in `refuted.md` D18,
@@ -4609,6 +4712,43 @@ after a 1→2 change — none of the 148 in 3rd, none of the 142 in 4th
 and 5th**;
 the hesitation itself is in `refuted.md` D18, *The hesitation after an
 upshift, read on the bus*.
+
+**The closed throttle's flag at a held pedal** (22/12 evening, *the
+owner*: the counts off the idle might be the jerk; *measured*, scratch
+scripts, not kept; `../../ecu/README.md`, *The closed throttle's flag,
+and the spark it switches*). The ECU's flag for a released pedal
+(register `88` bit 1; on the bus 0x280's throttle byte at its floor,
+35) **flips 3,629 times in 127 minutes of driving** on `97`–`103`, `107`
+and `109`, **2,661 of the flips in 227 runs of three and more inside a
+second and a half**: a median of 1.1 s, the longest 25 s and 139 flips
+(`109`), 497 s together — 6.5 % of the driving — at a median 43 km/h
+(a quarter under 32, a quarter over 70). In a run **the plate stands
+still** at the angle the flag turns on — 8.2° at 1,000–1,500 rpm, 10.0
+at 1,750–2,000, 10.8, 11.7, 12.6 at 2,500–2,750, to 16.5 at 3,500 —
+the load `A6` 31–35 on both sides, **and the spark steps between the
+idle's table and the main map at every flip: 12.0 / 19.5° at
+1,000–1,500 rpm, 12.0 / 23.2 at 1,500–2,000, 13.5 / 26.2 at
+2,000–2,500, 15.0 / 27.0 at 2,500–3,500**. The fuel goes on (no cut
+inside a run); the ECU's torque byte moves two counts; **the engine's
+acceleration, a quarter of a second either side, by 6 to 24 rpm/s down
+at a closing and 11 to 18 up at an opening** (medians, 1,500–3,000
+rpm) — small, of the order of 0.5 km/h a second in 3rd. **35 of the 64
+counts with the car moving follow a flip within 0.6 s** (S3). **Not
+this image's**: by 0x280 alone, the runs come 1.5, 2.5, 3.3, 2.3, 0.7
+and 1.6 a minute of driving on `30`, `40`, `47`, `55`, `60` and `66`,
+the factory's image, 2.2 and 2.4 on `75` and `82`, 1.2, 1.0 and 1.0 on
+`85`, `91` and `94`, 1.8 on the nine. *Reasoned*: a pedal held at the plate's angle where the lever
+meets the idle actuator's dashpot position, the flag chattering there,
+and a step of 11 to 13° of spark with each turn — of the order of a tenth
+of the stroke's work at that load (*general*; a twentieth by the ECU's
+own torque byte). **What it is not shown to be**:
+the jerk he feels. The bus cannot show a jerk (above), the engine's
+own answer is small, and a jerk "as if the throttle were let go" with
+the pedal held is what one closing of the flag would be — or the
+play, as he reads it. **What would tell**: "teď" at a jerk on a
+captured drive, read against the flag; or the step taken out of the
+table and the seat asked (`../proposals.md` C29). **No hypothesis
+added and the symptom as it stood** — his to decide.
 
 **What H12 held** (kept here): **not the idle's dips** — the MAF swap
 halved the dips; play repeats every 360°, the pairs 1+4 and 2+3, while
