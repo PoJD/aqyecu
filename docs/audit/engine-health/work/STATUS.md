@@ -1,6 +1,6 @@
 # R6 and C14 · resume here
 
-Snapshot `tel8-r6-20261222` · 12/32 completed · 2 in progress · 0 blocked.
+Snapshot `tel8-r6-20261222` · 12/32 completed · 3 in progress · 0 blocked.
 
 Read [SPEC.md](SPEC.md) before resuming. Run from the repository root.
 
@@ -12,9 +12,11 @@ Read [SPEC.md](SPEC.md) before resuming. Run from the repository root.
 
 **In progress · R02 · Check held B and trim transitions** · started 2026-12-22 15:52:26 CET
 
-**Next: E02 · Review trim arithmetic and limits**
+**In progress · E02 · Review trim arithmetic and limits** · started 2026-12-22 15:58:46 CET
 
-Check units, signedness, saturation, rounding, direction and thresholds with boundary vectors and an independent arithmetic reference.
+**Next: E04 · Review retained factors and startup ordering**
+
+Recheck retained bytes, validation order, interrupted saves and restore defaults with bounded offline cases. Explain residual exposure before the first integrity check.
 
 [Task definitions](tasks/queue.json) · [Inputs](MANIFEST.json) · [Findings](findings/INDEX.md) · [Prior work](INVENTORY.md)
 
@@ -35,7 +37,7 @@ Check units, signedness, saturation, rounding, direction and thresholds with bou
 | R02 | **in progress** | Check held B and trim transitions | R01 |
 | R03 | waiting | Assess comparability with earlier runs | R02, D03 |
 | [E01](results/E01.json) | done | Trace image and calibration differences | S02 |
-| E02 | ready | Review trim arithmetic and limits | E01 |
+| E02 | **in progress** | Review trim arithmetic and limits | E01 |
 | E03 | waiting | Review eligibility and reset logic | E02, R02 |
 | E04 | ready | Review retained factors and startup ordering | E01, S03 |
 | E05 | waiting | Review CAN recovery and timing | E04 |
