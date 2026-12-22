@@ -7,3 +7,6 @@ Provisional IDs only. An empty register does not establish safety.
 - [S02.1](../results/S02.json) · low · The registry bundled with the R6 build still points to a revision without R6. The published registry fixes the pointer.
 - [D01.1](../results/D01.json) · low · framecheck elapsed time falls behind the Z1 decoder by 1 ms per wrap.
 - [D01.2](../results/D01.json) · info · Some counter skips imply more nominal burst periods than the recorded interval supports.
+- [D02.1](../results/D02.json) · medium · Seven of eight registered stops have incomplete 15-minute high-rpm histories.
+- [D02.2](../results/D02.json) · low · The registration check would flag nine correctly omitted zero-cut entries as missing.
+- [D02.3](../results/D02.json) · info · The first warm bin can precede the first observed trim status.

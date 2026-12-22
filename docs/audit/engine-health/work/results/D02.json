@@ -1,13 +1,39 @@
 {
   "task": "D02",
   "basis": "49e3c1f0eb0a2a11c0b44a576fefb2f243bc43a57db60553b867670376958104",
-  "state": "in_progress",
-  "summary": "",
-  "method": "",
-  "evidence": "",
-  "limitations": "",
-  "follow_up": "",
-  "scripts": {},
-  "findings": [],
-  "started_at": "2026-12-22T10:04:22+00:00"
+  "state": "done",
+  "summary": "All 11 filtered fixtures reconcile with summary.json. Eight register rows reproduce 254 warm half-minutes. Three retained-bus gaps and seven files already turning at first rpm sample. No same-ID timestamp duplicates. Short lookbacks limit interpretation of high_s.",
+  "method": "From aqyecu 012cae494f1f0b22707f13d6df393759e899edf5 with sibling canfuel 1fb8c8fd89b8edd818bfedea187c5c966dd7a6fb and W the absolute path of this audit's docs/audit/engine-health/work run python3 -IB \"$W/scripts/D02.py\" > /tmp/D02.jsonl (Python 3.10+, assertions enabled). Expect 11 lines. Focused pinned GitHub reads, including D01 decoder imports, C/tools/{canlog,idledips,fixturesummary}.py and tools/{swellscan,cylscan,cutscan,dipshape,changecheck,test_canlog,test_coastscan}.py. No complete clone. Check manifest Git blobs, SHA-256, byte sizes, strict Z1 frame counts by ID and DLC, stamps and final unwrapped times against test/fixtures/{README.md:150–160,summary.json}. tools/fixturesummary.py:1–3 forwards to C/tools/fixturesummary.py:124–203. Check repeated halves without the header and repeated ID within each elapsed millisecond. Use D01 integer timing and counter rules, no deduplication. Use all 6B2 per D01 CRC census. Separately replay tools/ecuframe.py:1001–1056 status_loss, summing positive rpm pairs <=1 s apart clipped at last status.\nReplay the project's idle runs including unnamed runs and 30 s grid from stroke index 1 with nonempty readable windows (tools/cylscan.py:124–128,204–220,422–453 and swellscan.py:210–218,257–273). Independently gate them on raw mean 420 b3 minus 60 °C excluding 255 and 288 b2 bit 3 duty <5%, half-open integer ms. floor_rows requires >=90 °C over the basic 85 °C gate (swellscan.py:98–100,398–402). Sum dt <500 ms ending at 280 rpm >4000 in preceding 900 s. Compare dates, idle_min, stop_min and high_s with H/captures.csv:83–90, tools/changecheck.py:556–564,615–618,1294–1305 and swellscan.py:171–183,247. Exact counts and offsets, high_s rounded to 0.1 s.",
+  "evidence": "5,499,652 frames. 947,698 timestamp ties in 5,499,641 adjacent pairs, all different IDs within each ms. No doubled bodies or repeated burst counters under 100 ms. README 6B0 counts and skipped percentages agree to 0.01 percentage point using skipped/(received+skipped). Counts by file below. All times ms from first retained frame except the preceding host gap (next host start minus prior projected end). Positive rpm bounds inclusive. Warm windows [start,end), number of 30 s bins in parentheses. Long intervals by ID 280/6B0/6B1/6B2/6B3 are >15/>=100/>=100/>240/>60 ms respectively, denominator each ID count minus one per file (counts in JSONL). Last columns distinguish maximum status spacing from maximum running time between statuses.\nID | frames | span | preceding gap | positive rpm | warm | long intervals | max 6B2 at offsets | running max\n104 | 32247 | 60058 | - | 31003-60055 | - | 323/1/1/21/43 | 960 at 23235-24195 | 316\n105 | 78525 | 142807 | 7033 | 2-142804 | - | 1089/0/0/46/228 | 480 at 47745-48225 | 477\n106 | 34294 | 62651 | 427086 | 17377-62647 | - | 348/0/0/25/61 | 482 at 38873-39355 | 473\n107 | 1068121 | 2004992 | 18141 | 4-2004992 | 1368271-1998271 (21) | 11140/44/176/734/4118 | 960 at 250256-251216 | 956\n108 | 1349850 | 2476240 | 42876 | 594-2468827 | 4026-2464026 (82) | 14266/1/175/1004/4548 | 1794 at 2468822-2470616 | 1274\n109 | 797387 | 1503580 | 58390 | 33629-1503575 | 756699-1476699 (24) | 8460/60/86/523/2962 | 800 at 499435-500235 | 797\n110 | 344296 | 632734 | 19982 | 1-632727 | 52-630052 (21) | 3586/0/61/228/1143 | 640 at 69693-70333 | 636\n111 | 359615 | 661391 | 49313 | 1-661387 | 50-660050 (22) | 3497/0/69/281/1202 | 1281 at 130309-131590 | 1276\n112 | 380727 | 700068 | 32008 | 0-700065 | 51-690051 (23) | 3752/0/64/271/1287 | 641 at 497640-498281 | 635\n113 | 672299 | 1234892 | 28323 | 7-1234892 | 58-1230058 (41) | 7352/0/100/483/2159 | 640 at 1105644-1106284 | 635\n114 | 382291 | 706894 | 29089 | 0-629758 | 51-600051 (20) | 3951/1/64/287/1133 | 2356 at 629754-632110 | 635\nOnly three adjacent retained-bus gaps >100 ms. Split 104 at 23377–24093 before first positive rpm, 108 at 2468896–2470616 and 114 at 629816–632110. Last two resume at zero rpm on the next 280. Exclude both tails from running comparisons. Preserve P01's 114 TEMP to IMAGE boundary. No status_loss episode >5 s. 104/106/108/109 have preceding zero rpm, only 0.500 s between first and last such samples in 108. Treat 105/107/110–114 as left-censored. No extrapolation across files or beyond last sample. For status joins clip to observed support, break at intervals >240 ms as a sensitivity check and require new observations after gaps. 112's 0–3 ms burst counter anomaly precedes the grid.\n104–106 reach at most 24/26/31 °C oil, explaining absent register rows. Project grid yields 0/4/1 bins there, all available bins cold. Another 15 cold bins in 107. Each of 107–114 has one contiguous qualifying interval, so idle_min equals stop_min. Host dates agree, 107 starts Dec 21 and 108–114 Dec 22 local. high_s = 87.1/0.0/153.7/0.0/0.0/0.0/0.0/0.0. All 11 in tools/test_canlog.py:264–269. No literal LOGS keys, optional per tools/aftercapture.py:192–196.",
+  "limitations": "High confidence in fixture identity, retained timing under D01 assumptions and register arithmetic. These are filtered files. Whole missing clock cycles, physical start or stop instants, state in gaps and clock drift remain unknown. Host gaps mix clocks. Long intervals and counter skips cannot identify a loss mechanism. The run grid and readable-stroke test use project code, not an independent stroke reconstruction. No validation of the other CSV metrics, coast detector, installed bytes or actual ECU state.",
+  "follow_up": "Use the indicated warm intervals for register comparisons only. D03 and C01 should apply their own channel and state coverage checks, keep the 114 split and model incomplete histories explicitly. No operating inference.",
+  "scripts": {
+    "D02.py": "07bd6f0ba227b0e545b86739a3d150083639afd9639c83513e7fd716011e3225"
+  },
+  "findings": [
+    {
+      "id": "D02.1",
+      "severity": "medium",
+      "claim": "Seven of eight registered stops have incomplete 15-minute high-rpm histories.",
+      "evidence": "Before the first warm bin, 108 and 109 cover at most 4.026 and 756.699 s. 110–114 cover only 0.052/0.050/0.051/0.058/0.051 s. The sum in swellscan.py:171–183 starts at zero in each file. Six of these seven rows report 0.0 s.",
+      "impact": "Zero within the file cannot establish comparable prior load or exclude carry-over in the C14 sequence.",
+      "action": "Report observed lookback beside high_s. Treat uncovered history as unknown and test sensitivity using prior files with explicit clock and gap limits."
+    },
+    {
+      "id": "D02.2",
+      "severity": "low",
+      "claim": "The registration check would flag nine correctly omitted zero-cut entries as missing.",
+      "evidence": "tools/aftercapture.py:184–197 checks filename presence unconditionally. Only 107 and 109 appear in tools/test_coastscan.py:278–279 with 29 and 15 cuts. Lines 134–135,199–202 explicitly omit zeros, consistent with summary.json for all 11.",
+      "impact": "A missing literal table entry can be mistaken for an unregistered fixture.",
+      "action": "Interpret this check against the nonzero-cut subset and verify fixture membership separately."
+    },
+    {
+      "id": "D02.3",
+      "severity": "info",
+      "claim": "The first warm bin can precede the first observed trim status.",
+      "evidence": "110–113 grid origins are 52/50/51/58 ms and first statuses 97/78/66/101 ms. Thus 45/28/15/43 ms lack preceding in-file status.",
+      "impact": "Backfilling the first status assigns state to unobserved leading samples. No demonstrated change to a stop ranking.",
+      "action": "Clip leading samples or repeat with the first bin excluded when requiring prior status."
+    }
+  ]
 }
