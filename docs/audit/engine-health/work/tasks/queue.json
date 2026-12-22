@@ -1,0 +1,450 @@
+[
+  {
+    "id": "P01",
+    "title": "C14 pilot: verify the recording windows",
+    "requires": [],
+    "inputs": [
+      "109-114",
+      "H/captures.csv",
+      "H/plan.md",
+      "tools/canlog.py",
+      "C/tools/canlog.py"
+    ],
+    "acceptance": "For each of six files report frame count, time span, gaps, resets and observed set markers versus plan. State clock units, detection rule and missing evidence. Save a reproducible offline counter. Stop here for the first handoff. No ranking or trim verdict."
+  },
+  {
+    "id": "S01",
+    "title": "Account for the change set",
+    "requires": [
+      "P01"
+    ],
+    "inputs": [
+      "A012",
+      "A015",
+      "A018",
+      "H/audit-responses.md",
+      "ecu/tel_releases.json"
+    ],
+    "acceptance": "Map changed paths from A012 through the snapshot to task IDs or justified exclusions, using A015 and A018 as intermediate boundaries. Include active recipe components inherited from earlier work and companion interfaces. Split uncovered changes into new tasks before synthesis."
+  },
+  {
+    "id": "S02",
+    "title": "Identify the release and the installed evidence",
+    "requires": [
+      "S01"
+    ],
+    "inputs": [
+      "ecu/tel_releases.json",
+      "ecu/cyl_recipes.json",
+      "ecu/spark_recipes.json",
+      "H/vehicle-history.md",
+      "A018"
+    ],
+    "acceptance": "Cross-reference release 3 through 6, registry, build source, claimed write and any independent readback. Separate name, digest and actual device identity. Record missing binary evidence."
+  },
+  {
+    "id": "S03",
+    "title": "Reconcile earlier reviews",
+    "requires": [
+      "S01"
+    ],
+    "inputs": [
+      "A012",
+      "A013",
+      "A014",
+      "A015",
+      "A016",
+      "A017",
+      "A018",
+      "H/audit-responses.md",
+      "disagreements.md"
+    ],
+    "acceptance": "Index each earlier open or disputed item by ID, response, evidence still owed and owning task. Keep scope of conditional decisions."
+  },
+  {
+    "id": "D01",
+    "title": "Check the telemetry decoder",
+    "requires": [
+      "P01"
+    ],
+    "inputs": [
+      "104-114",
+      "tools/ecuframe.py",
+      "tools/framecheck.py",
+      "ecu/m59tel.py",
+      "C/tools/canlog.py"
+    ],
+    "acceptance": "Compare independent byte extraction against the project decoder on bounded samples. Record endianness, scale, invalid values, cadence, missing frames and first mismatch."
+  },
+  {
+    "id": "D02",
+    "title": "Check capture boundaries and time alignment",
+    "requires": [
+      "D01"
+    ],
+    "inputs": [
+      "104-114",
+      "H/captures.csv",
+      "tools/aftercapture.py",
+      "tools/fixturesummary.py"
+    ],
+    "acceptance": "Reconcile register rows, partial starts, dropped intervals and duplicate frames with independent counts. Give usable windows and exclusions by recording."
+  },
+  {
+    "id": "D03",
+    "title": "Check recognition and denominators",
+    "requires": [
+      "D02"
+    ],
+    "inputs": [
+      "109-114",
+      "tools/misfshare.py",
+      "tools/cylshare.py",
+      "tools/s3align.py",
+      "H/vcds.md"
+    ],
+    "acceptance": "Compare stroke counts, 014 updates and eligible windows. Establish which counters can be aligned and which cannot. Report exposure by cylinder and uncertainty."
+  },
+  {
+    "id": "C01",
+    "title": "Reconstruct the C14 sequence",
+    "requires": [
+      "D02"
+    ],
+    "inputs": [
+      "109-114",
+      "H/plan.md",
+      "H/predictions.csv",
+      "H/idle-log.md"
+    ],
+    "acceptance": "Freeze original prediction and exclusions at their historical revisions. Compare planned order with observed sets, transitions, dwell and possible carry-over, including the final B."
+  },
+  {
+    "id": "C02",
+    "title": "Compare C14 on matched windows",
+    "requires": [
+      "C01",
+      "D03"
+    ],
+    "inputs": [
+      "109-114",
+      "tools/cylscan.py",
+      "H/cylinder-fuel.csv"
+    ],
+    "acceptance": "Give per-set and per-cylinder estimates against both B windows, coverage, matching rules and sensitivity to warm-up and order. Report unmatched windows separately."
+  },
+  {
+    "id": "C03",
+    "title": "Challenge the C14 interpretation",
+    "requires": [
+      "C02"
+    ],
+    "inputs": [
+      "109-114",
+      "H/open.md",
+      "H/idle-log.md",
+      "H/display.csv"
+    ],
+    "acceptance": "Compare independent estimates to the diary and the 014 interpretation. Test drift and alternative denominators, distinguish set effect, time trend and inconclusive differences."
+  },
+  {
+    "id": "R01",
+    "title": "Check first start and restart",
+    "requires": [
+      "D02",
+      "S02"
+    ],
+    "inputs": [
+      "104-106",
+      "H/vehicle-history.md",
+      "A018"
+    ],
+    "acceptance": "Reconcile observed start, idle and restart against each observable A018 stationary criterion. Separate missing channels from passes and list stop conditions with timestamps."
+  },
+  {
+    "id": "R02",
+    "title": "Check held B and trim transitions",
+    "requires": [
+      "R01"
+    ],
+    "inputs": [
+      "107-108",
+      "H/plan.md",
+      "tools/livepage.py"
+    ],
+    "acceptance": "Show held, enabled and inhibited intervals, factor changes, eligible counts and persistence evidence. Compare observed order and latency with stated expectations."
+  },
+  {
+    "id": "R03",
+    "title": "Assess comparability with earlier runs",
+    "requires": [
+      "R02",
+      "D03"
+    ],
+    "inputs": [
+      "97-103",
+      "104-108",
+      "A014",
+      "A015",
+      "H/captures.csv"
+    ],
+    "acceptance": "Match comparable states across tel6, tel7 and tel8, document exclusions, sample sizes and residual confounding. Do not extrapolate to unobserved loads or cold starts."
+  },
+  {
+    "id": "E01",
+    "title": "Trace image and calibration differences",
+    "requires": [
+      "S02"
+    ],
+    "inputs": [
+      "ecu/m59img.py",
+      "ecu/cylfuel.py",
+      "ecu/sparkmap.py",
+      "ecu/m59tel.py"
+    ],
+    "acceptance": "Map active recipe changes to address ranges, overlaps, alignment and integrity coverage using source or available authorized offline evidence. Mark byte-level checks unverified without the images."
+  },
+  {
+    "id": "E02",
+    "title": "Review trim arithmetic and limits",
+    "requires": [
+      "E01"
+    ],
+    "inputs": [
+      "ecu/m59tel.py",
+      "ecu/test_m59tel.py",
+      "A016"
+    ],
+    "acceptance": "Check units, signedness, saturation, rounding, direction and thresholds with boundary vectors and an independent arithmetic reference."
+  },
+  {
+    "id": "E03",
+    "title": "Review eligibility and reset logic",
+    "requires": [
+      "E02",
+      "R02"
+    ],
+    "inputs": [
+      "ecu/m59tel.py",
+      "ecu/test_m59tel.py",
+      "tools/livepage.py"
+    ],
+    "acceptance": "Trace gating, window counts, interruptions, stale state and resets. Contrast traces with 107\u2013108 and explain any unreachable or unmeasured state."
+  },
+  {
+    "id": "E04",
+    "title": "Review retained factors and startup ordering",
+    "requires": [
+      "E01",
+      "S03"
+    ],
+    "inputs": [
+      "ecu/m59tel.py",
+      "A016",
+      "A017",
+      "A018"
+    ],
+    "acceptance": "Recheck retained bytes, validation order, interrupted saves and restore defaults with bounded offline cases. Explain residual exposure before the first integrity check."
+  },
+  {
+    "id": "E05",
+    "title": "Review CAN recovery and timing",
+    "requires": [
+      "E04"
+    ],
+    "inputs": [
+      "ecu/m59tel.py",
+      "ecu/test_m59tel.py",
+      "A017",
+      "A018"
+    ],
+    "acceptance": "Check combined loss and recovery assumptions, status cadence, missing requests and timing bounds. Separate simulated coverage from hardware timing."
+  },
+  {
+    "id": "E06",
+    "title": "Review fuel and lambda interactions",
+    "requires": [
+      "E03"
+    ],
+    "inputs": [
+      "ecu/cylfuel.py",
+      "ecu/cyl_recipes.json",
+      "H/lambda-adaptation.md",
+      "tools/fuelratio.py"
+    ],
+    "acceptance": "Trace per-cylinder, global and feedback corrections, start and temperature guards and effective bounds. List unavailable lambda evidence and interactions by operating regime."
+  },
+  {
+    "id": "E07",
+    "title": "Review spark, temperature and protection paths",
+    "requires": [
+      "E01"
+    ],
+    "inputs": [
+      "ecu/sparkmap.py",
+      "ecu/spark_recipes.json",
+      "tools/knockscan.py",
+      "H/open.md"
+    ],
+    "acceptance": "Map active spark and intake temperature changes, interpolation edges, knock evidence and remaining safeguards. Identify unsupported load or temperature claims."
+  },
+  {
+    "id": "E08",
+    "title": "Review front probe and calibration evidence",
+    "requires": [
+      "E05"
+    ],
+    "inputs": [
+      "ecu/m59tel.py",
+      "tools/probecyl.py",
+      "A015",
+      "A017",
+      "H/probe-cylinders.csv"
+    ],
+    "acceptance": "Check sampling, calibration intervals, stale values and comparability with tel7. Describe limits on cylinder attribution and record evidence gaps."
+  },
+  {
+    "id": "E09",
+    "title": "Review offline write and rollback checks",
+    "requires": [
+      "S02",
+      "E04"
+    ],
+    "inputs": [
+      "ecu/flash_m59.py",
+      "ecu/writewatch.py",
+      "ecu/test_flash_m59.py",
+      "ecu/test_writewatch.py"
+    ],
+    "acceptance": "Static review only. Trace release selection, mismatch handling, verification, interrupted write and recovery assumptions. No interface access or device operations."
+  },
+  {
+    "id": "X01",
+    "title": "Verify converter compatibility",
+    "requires": [
+      "D01",
+      "E05"
+    ],
+    "inputs": [
+      "C/src/decode.c",
+      "C/src/txframes.c",
+      "C/src/compute.c",
+      "C/test/test_cylconfig.c",
+      "A012"
+    ],
+    "acceptance": "Map ECU fields to converter 6.0 with independent vectors for normal, missing and stale values. Separate deployed source from later edits."
+  },
+  {
+    "id": "X02",
+    "title": "Review the brake gesture and trim state",
+    "requires": [
+      "X01",
+      "E03"
+    ],
+    "inputs": [
+      "114",
+      "C/src/main.c",
+      "C/src/decode.c",
+      "C/src/compute.c",
+      "H/vehicle-history.md"
+    ],
+    "acceptance": "Trace eligibility and state transitions for stopped and running cases, duplicates, loss and restart. Compare with capture 114 and the recorded observation, distinguishing measured from inferred."
+  },
+  {
+    "id": "X03",
+    "title": "Verify display semantics end to end",
+    "requires": [
+      "X01"
+    ],
+    "inputs": [
+      "C/src/txframes.c",
+      "M/tri/display.json",
+      "M/tri/S-AQY.TRI",
+      "tools/displaylog.py",
+      "H/display.csv"
+    ],
+    "acceptance": "Trace B, 5555, Learn digits, stale display and sign conventions across converter, TRI and logger. Check a bounded example and label evidence source."
+  },
+  {
+    "id": "X04",
+    "title": "Check live reporting and regression coverage",
+    "requires": [
+      "X02",
+      "X03"
+    ],
+    "inputs": [
+      "tools/livepage.py",
+      "tools/aftercapture.py",
+      "tools/displaylog.py",
+      "tools/fixturecache.py"
+    ],
+    "acceptance": "Compare reported states with independent aggregates. Check cache invalidation, stale counts and parser changes. Record untested paths and regression cases."
+  },
+  {
+    "id": "V01",
+    "title": "Reconcile recorded evidence",
+    "requires": [
+      "P01",
+      "D01",
+      "D02",
+      "D03",
+      "C01",
+      "C02",
+      "C03",
+      "R01",
+      "R02",
+      "R03"
+    ],
+    "inputs": [],
+    "acceptance": "Summarize measured coverage, contradictions and unresolved C14 and regression claims by result ID. Preserve denominators and missing evidence."
+  },
+  {
+    "id": "V02",
+    "title": "Reconcile implementation and interfaces",
+    "requires": [
+      "S01",
+      "S02",
+      "S03",
+      "E01",
+      "E02",
+      "E03",
+      "E04",
+      "E05",
+      "E06",
+      "E07",
+      "E08",
+      "E09",
+      "X01",
+      "X02",
+      "X03",
+      "X04"
+    ],
+    "inputs": [],
+    "acceptance": "Check scope ledger against completed tests, inherited assumptions and unverified interactions. Flag missing tasks and unresolved cross-system effects."
+  },
+  {
+    "id": "V03",
+    "title": "Independent challenge",
+    "requires": [
+      "V01",
+      "V02"
+    ],
+    "inputs": [
+      "A018",
+      "disagreements.md"
+    ],
+    "acceptance": "Use a fresh reviewer or context. Reproduce the most consequential claim from each summary, seek counterexamples and trace every high or critical item. Document dissent and non-reproductions."
+  },
+  {
+    "id": "F01",
+    "title": "Prepare consolidated review",
+    "requires": [
+      "V03"
+    ],
+    "inputs": [
+      "latest.md",
+      "disagreements.md"
+    ],
+    "acceptance": "Draft FINAL.md with scope, revisions, coverage, evidence, uncertainty, dissent, risk by operating regime and follow-ups. Account for all finding IDs. Keep publication and any vehicle decision separate."
+  }
+]

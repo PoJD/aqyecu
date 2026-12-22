@@ -1,5 +1,7 @@
 # Independent engine health reviews
 
+[Resume the R6 and C14 audit](work/STATUS.md) · [Workflow](work/SPEC.md)
+
 Start with [the latest review](latest.md). Each numbered report names the
 revision checked. Read later changes before applying any finding. Review
 scripts run from the repository root and should only read project data.

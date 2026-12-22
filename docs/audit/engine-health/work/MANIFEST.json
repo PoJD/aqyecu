@@ -1,0 +1,97 @@
+{
+  "id": "tel8-r6-20261222",
+  "repositories": {
+    "aqyecu": "012cae494f1f0b22707f13d6df393759e899edf5",
+    "canfuel": "1fb8c8fd89b8edd818bfedea187c5c966dd7a6fb",
+    "mfd15": "60c62746f53ce6d11a455e1aa1eccbb0aaf73b04"
+  },
+  "release": {
+    "number": 6,
+    "recipe": "cylb-adv8-swing6-throttle-gate-wot4-air-tel8",
+    "source": "6554ea7c98b23b15c3a78abef1c9f10fc92683f2",
+    "published_sha256": "5a8fdb09de692d6ccf32e1e256406f857f5af3a4b7ab4b8f9cb8f047fb7830f8",
+    "registry": "b94f47086d252c0d8b4da7daac36fb50542e04b0"
+  },
+  "anchors": {
+    "A012": "b42ad7d0b8cd82b888ae0ccd752361cfbbcb9ede",
+    "A015": "c18b641b29f3c6532452d29951280957c1cd9770",
+    "A018": "7bba01471a2afaf1457d619bf1971a5272f89f34",
+    "captures_added": "20ea56a0a7a8db815f9a0cd095ce7b134e2da432"
+  },
+  "converter_6_source": "8bb74b2f553a60cc6e5c00a9d3bbe424fee6a780",
+  "display_6_source": "139c1747f0525880c7464e894494d52de16861fc",
+  "captures": {
+    "100": {
+      "path": "test/fixtures/100_cyl2860tel6f_z1.txt",
+      "blob": "9a084cec11f5bf54c3949ddc0039f4b1d04169fa"
+    },
+    "101": {
+      "path": "test/fixtures/101_cyl2860tel6b_z1.txt",
+      "blob": "1f53e91d651bdac4aa6d1e586d515661282043a3"
+    },
+    "102": {
+      "path": "test/fixtures/102_cyl2860tel7a_z1.txt",
+      "blob": "3b5b768ccfc94e6d7654a587e9cb5040f6bdbd27"
+    },
+    "103": {
+      "path": "test/fixtures/103_cyl2860tel7b_z1.txt",
+      "blob": "b082dd20b9fd32163361ccb4c15f94af8d344b6a"
+    },
+    "104": {
+      "path": "test/fixtures/104_tel8r6start_z1.txt",
+      "blob": "ffdddabdcf28f5164a1ee52024e50c0dbc71e522"
+    },
+    "105": {
+      "path": "test/fixtures/105_tel8r6idle_z1.txt",
+      "blob": "c11a0fb22f365aba646cace647bce6fb69559530"
+    },
+    "106": {
+      "path": "test/fixtures/106_tel8r6restart_z1.txt",
+      "blob": "496efee872d5d117bb05af61a1a99cd5a5a12e5b"
+    },
+    "107": {
+      "path": "test/fixtures/107_tel8r6heldB_z1.txt",
+      "blob": "79ab075d806b26c69c62f08edcea6c9ef9b02c9f"
+    },
+    "108": {
+      "path": "test/fixtures/108_tel8r6trim_z1.txt",
+      "blob": "e5a1083a4a41ceb7770fee655af5b2986c6bae7f"
+    },
+    "109": {
+      "path": "test/fixtures/109_tel8r6c14b1_z1.txt",
+      "blob": "a6dc8fe735ce5851cd86c98b83b57c2cddcd6290"
+    },
+    "110": {
+      "path": "test/fixtures/110_tel8r6c14s2_z1.txt",
+      "blob": "f702f36149daa16dba6a230b63f97488204852d9"
+    },
+    "111": {
+      "path": "test/fixtures/111_tel8r6c14s3_z1.txt",
+      "blob": "0d49e97ea68b246b914428fc11689fcc5806057c"
+    },
+    "112": {
+      "path": "test/fixtures/112_tel8r6c14s4_z1.txt",
+      "blob": "318a01befd1d5f382382a1bb5f25d1fe04c7c0f5"
+    },
+    "113": {
+      "path": "test/fixtures/113_tel8r6c14F_z1.txt",
+      "blob": "48b2670ef8bcbdb9ee84928705ab930b5f74f932"
+    },
+    "114": {
+      "path": "test/fixtures/114_tel8r6c14b6_z1.txt",
+      "blob": "958b76a06e69d3450cf7f3f8b9b02697e6904eb0"
+    },
+    "97": {
+      "path": "test/fixtures/97_cyl2860_z1.txt",
+      "blob": "c00ed9229597308828868014e7ca40297fcfad38"
+    },
+    "98": {
+      "path": "test/fixtures/98_cyl2860tel6_z1.txt",
+      "blob": "cd4267d4db3833833857421f93123d1bc49deecd"
+    },
+    "99": {
+      "path": "test/fixtures/99_cyl2860tel6a_z1.txt",
+      "blob": "f1f3fc8fbfa491d9ead2b8a30047f78963ffbb4f"
+    }
+  }
+}

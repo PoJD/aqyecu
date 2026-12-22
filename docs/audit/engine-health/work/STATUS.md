@@ -1,0 +1,50 @@
+# R6 and C14 · resume here
+
+Snapshot `tel8-r6-20261222` · 0/30 completed · 0 blocked.
+
+Read [SPEC.md](SPEC.md) before resuming. Run from the repository root.
+
+`python3 -I docs/audit/engine-health/work/scripts/queue.py check`
+
+`python3 -I docs/audit/engine-health/work/scripts/queue.py next`
+
+**Next: P01 · C14 pilot: verify the recording windows**
+
+For each of six files report frame count, time span, gaps, resets and observed set markers versus plan. State clock units, detection rule and missing evidence. Save a reproducible offline counter. Stop here for the first handoff. No ranking or trim verdict.
+
+Pilot only. End the batch after P01 and verify recovery in a fresh session.
+
+[Task definitions](tasks/queue.json) · [Inputs](MANIFEST.json) · [Findings](findings/INDEX.md) · [Prior work](INVENTORY.md)
+
+| ID | State | Scope | Requires |
+|---|---|---|---|
+| P01 | ready | C14 pilot: verify the recording windows | — |
+| S01 | waiting | Account for the change set | P01 |
+| S02 | waiting | Identify the release and the installed evidence | S01 |
+| S03 | waiting | Reconcile earlier reviews | S01 |
+| D01 | waiting | Check the telemetry decoder | P01 |
+| D02 | waiting | Check capture boundaries and time alignment | D01 |
+| D03 | waiting | Check recognition and denominators | D02 |
+| C01 | waiting | Reconstruct the C14 sequence | D02 |
+| C02 | waiting | Compare C14 on matched windows | C01, D03 |
+| C03 | waiting | Challenge the C14 interpretation | C02 |
+| R01 | waiting | Check first start and restart | D02, S02 |
+| R02 | waiting | Check held B and trim transitions | R01 |
+| R03 | waiting | Assess comparability with earlier runs | R02, D03 |
+| E01 | waiting | Trace image and calibration differences | S02 |
+| E02 | waiting | Review trim arithmetic and limits | E01 |
+| E03 | waiting | Review eligibility and reset logic | E02, R02 |
+| E04 | waiting | Review retained factors and startup ordering | E01, S03 |
+| E05 | waiting | Review CAN recovery and timing | E04 |
+| E06 | waiting | Review fuel and lambda interactions | E03 |
+| E07 | waiting | Review spark, temperature and protection paths | E01 |
+| E08 | waiting | Review front probe and calibration evidence | E05 |
+| E09 | waiting | Review offline write and rollback checks | S02, E04 |
+| X01 | waiting | Verify converter compatibility | D01, E05 |
+| X02 | waiting | Review the brake gesture and trim state | X01, E03 |
+| X03 | waiting | Verify display semantics end to end | X01 |
+| X04 | waiting | Check live reporting and regression coverage | X02, X03 |
+| V01 | waiting | Reconcile recorded evidence | P01, D01, D02, D03, C01, C02, C03, R01, R02, R03 |
+| V02 | waiting | Reconcile implementation and interfaces | S01, S02, S03, E01, E02, E03, E04, E05, E06, E07, E08, E09, X01, X02, X03, X04 |
+| V03 | waiting | Independent challenge | V01, V02 |
+| F01 | waiting | Prepare consolidated review | V03 |
