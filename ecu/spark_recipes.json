@@ -8,11 +8,12 @@
   },
   "cylb-adv8-swing6-throttle-gate-wot4-air-closed-tel8": {
     "from": "cylb-adv8-swing6-throttle-gate-wot4-air-tel8",
-    "why": "The spark with the pedal released brought to the main map's from 1,800 rpm at loads 30 and over (the owner, 22/12/2026: docs/proposals.md's C29 taken up, S12 reopened on it): the ECU's closed-throttle flag -- the throttle body's idle switch -- turns on and off at a light held pedal, 3,629 times in 127 minutes of driving on nine drives (tools/closedflag.py), and each turn stepped the spark 11-15 degCA between this table and the main map; the nine cells are the main map's spark as the frame read it either side of the flag, by engine speed and load. The column at load 22, where the plate is really shut, and the idle's rows to 1,280 rpm as they were. Release 7 on 0x6B2: release 6's code and maps byte for byte, the kept records' compatibility release 6's too, so what release 6 saved and learnt reads whole.",
+    "why": "The spark with the pedal released brought to the main map's from 1,800 rpm at loads 26 and over (the owner, 22/12/2026: docs/proposals.md's C29 taken up, S12 reopened on it; the same night, before any write: the table's second column moved from load 30 to 26 as well, C30's first step): the ECU's closed-throttle flag -- the throttle body's idle switch -- turns on and off at a light held pedal, 3,629 times in 127 minutes of driving on nine drives (tools/closedflag.py), and each turn stepped the spark 11-15 degCA between this table and the main map; the nine cells are the main map's spark as the frame read it either side of the flag, by engine speed and load, and the main map is flat from load 20 to 30, so the column at 26 holds what the one at 30 would. The column at load 22, where the plate is really shut, and the idle's rows to 1,280 rpm as they were. Release 7 on 0x6B2: release 6's code and maps byte for byte, the kept records' compatibility release 6's too, so what release 6 saved and learnt reads whole.",
+    "closed_load": [22, 26, 36, 44],
     "closed": {
-      "1800": {"30": [45, 61], "36": [46, 63], "44": [47, 63]},
-      "3000": {"30": [51, 66], "36": [53, 69], "44": [54, 71]},
-      "4000": {"30": [53, 68], "36": [57, 70], "44": [58, 71]}
+      "1800": {"26": [45, 61], "36": [46, 63], "44": [47, 63]},
+      "3000": {"26": [51, 66], "36": [53, 69], "44": [54, 71]},
+      "4000": {"26": [53, 68], "36": [57, 70], "44": [58, 71]}
     },
     "release": 7
   }

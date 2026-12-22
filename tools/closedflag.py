@@ -74,9 +74,9 @@ SIDE_S = 0.25
 LAG_S = 0.03              # the spark byte is a firing behind the flag
 GAP_S = 0.1               # a frame's time counts for no more than this
 RPM_BANDS = (900, 1300, 1550, 2050, 2700, 3300, 4300)
-LOAD_BANDS = (0, 26, 30, 36, 44, 256)
+LOAD_BANDS = (0, 22, 26, 30, 36, 44, 256)
 CELLS_RPM = (1550, 4300)  # where the image's nine cells carry the table
-CELLS_LOAD = (30, 48)
+CELLS_LOAD = (26, 48)
 AFTER_FLIP_S = 0.6        # a count this soon after a flip follows it
 
 

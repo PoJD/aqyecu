@@ -1475,7 +1475,8 @@ def cylfuel_bytes(orig, maps, select=False, save=None, trim=None):
 #     {"NAME": {"from": "a recipe above or an earlier NAME",
 #               "spark": {"5000": {"130": [60, 59], "140": [58, 57]}},
 #               "air": {"5000": {"20": [30, 26], "40": [30, 23]}},
-#               "closed": {"3000": {"30": [51, 66], "36": [53, 69]}},
+#               "closed_load": [22, 26, 36, 44],
+#               "closed": {"3000": {"26": [51, 66], "36": [53, 69]}},
 #               "release": 7,
 #               "why": "..."}}
 #
@@ -1483,7 +1484,10 @@ def cylfuel_bytes(orig, maps, select=False, save=None, trim=None):
 # entry here; `air`: cells of the intake-air spark map below, a row of
 # engine speed and a column of the intake air in whole degC; `closed`:
 # cells of the released-pedal table below it, a row of engine speed from
-# 1,800 rpm and a column of its load. `release`: the number the image's
+# 1,800 rpm and a column of its load; `closed_load`: that table's load
+# axis, where the recipe moves its two inner columns (its `closed` cells
+# are then named by the new ones; a recipe without it keeps its
+# `from`'s). `release`: the number the image's
 # status on 0x6B2 carries -- its own, where the `from` carries one (a
 # `...-tel6` image or later: two images are never one release, and
 # ecu/tel_releases.json names each), and only there; the code and the
@@ -1550,21 +1554,54 @@ CLOSED_SPARK_DATA = 0x0B85F
 CLOSED_SPARK_RPM = (600, 760, 960, 1280, 1800, 3000, 4000)
 CLOSED_SPARK_LOAD = (22, 30, 36, 44)
 CLOSED_SPARK_FROM = 1800
+#: The load axis's four steps (`axis`: the first point is 256 less their
+#: sum, the last step only fills the sum up). A recipe's `closed_load`
+#: moves the two inner columns between the outer ones, which stay: under
+#: the first the table holds one column, the plate really shut.
+CLOSED_SPARK_LOAD_AT = 0x0B85B
 
 
-def closed_cell(rpm, load):
+def closed_load_cells(loads):
+    """{address: (the original's step, the new one)} that makes the
+    released-pedal table's load axis `loads`; refuses anything but four
+    rising loads between the original's first and last."""
+    orig = CLOSED_SPARK_LOAD
+    if (not isinstance(loads, (list, tuple)) or len(loads) != len(orig)
+            or not all(isinstance(v, int) and not isinstance(v, bool)
+                       for v in loads)
+            or any(b <= a for a, b in zip(loads, loads[1:]))
+            or loads[0] != orig[0] or loads[-1] != orig[-1]):
+        raise ValueError(
+            f"the released-pedal table's load axis is four rising loads "
+            f"from {orig[0]} to {orig[-1]}, the outer two kept: {loads!r}")
+    steps = lambda pts: [b - a for a, b in zip(pts, pts[1:])]
+    return {CLOSED_SPARK_LOAD_AT + i: (old, new)
+            for i, (old, new) in enumerate(zip(steps(orig), steps(loads)))
+            if new != old}
+
+
+def closed_load_of(cells):
+    """The released-pedal table's load axis under a recipe's `cells`."""
+    orig = CLOSED_SPARK_LOAD
+    out = [orig[0]]
+    for i, (a, b) in enumerate(zip(orig, orig[1:])):
+        out.append(out[-1] + cells.get(CLOSED_SPARK_LOAD_AT + i, (b - a, b - a))[1])
+    return tuple(out)
+
+
+def closed_cell(rpm, load, loads=CLOSED_SPARK_LOAD):
     """The address of the released-pedal spark table's cell at this row
-    and column; only the rows above the idle's."""
+    and column of the load axis `loads`; only the rows above the idle's."""
     if rpm not in CLOSED_SPARK_RPM or rpm < CLOSED_SPARK_FROM:
         raise ValueError(
             f"the released-pedal table has no row at {rpm} rpm a recipe may "
             f"move (rows: {', '.join(str(r) for r in CLOSED_SPARK_RPM if r >= CLOSED_SPARK_FROM)}"
             "; the rows below are the idle's)")
-    if load not in CLOSED_SPARK_LOAD:
+    if load not in loads:
         raise ValueError(f"the released-pedal table has no column at load "
-                         f"{load} (columns: {', '.join(map(str, CLOSED_SPARK_LOAD))})")
+                         f"{load} (columns: {', '.join(map(str, loads))})")
     return (CLOSED_SPARK_DATA + 4 * CLOSED_SPARK_RPM.index(rpm)
-            + CLOSED_SPARK_LOAD.index(load))
+            + list(loads).index(load))
 
 
 def spark_recipe(entry, recipes):
@@ -1573,9 +1610,15 @@ def spark_recipe(entry, recipes):
     if base not in recipes:
         raise ValueError(f"its `from`, {base!r}, is no recipe")
     cells = dict(recipes[base].get("cells", {}))
+    if "closed_load" in entry:
+        moved = closed_load_cells(entry["closed_load"])
+        for i in range(len(CLOSED_SPARK_LOAD) - 1):
+            cells.pop(CLOSED_SPARK_LOAD_AT + i, None)
+        cells.update(moved)
+    loads = closed_load_of(cells)
     for key, cell, what in (("spark", spark_cell, "load"),
                             ("air", air_cell, "degC of the intake air"),
-                            ("closed", closed_cell,
+                            ("closed", lambda r, c: closed_cell(r, c, loads),
                              "load of the released-pedal table")):
         for rpm, row in entry.get(key, {}).items():
             for col, pair in row.items():

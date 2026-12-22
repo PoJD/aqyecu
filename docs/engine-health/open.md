@@ -857,7 +857,7 @@ the load, 16/12)**; H4's form, the coil 2 and 3 share, set aside 17/12
   closed-throttle flag — the throttle body's idle switch, read
   straight — turns on and off there and steps the spark 12° with each
   turn; **release 7, built and in the plan, not written**, takes the
-  step out of the released-pedal table from 1,800 rpm at loads 30 and
+  step out of the released-pedal table from 1,800 rpm at loads 26 and
   over); **S31** a jerk every time the pedal is released
   (added 22/12, *the owner*; nothing read for it — the same image
   lets the spark fall with the load after a release); **S30** a jerk at
@@ -919,12 +919,14 @@ the engine's acceleration moves by 6 to 24 rpm/s at a flip. **Taken up
 by the owner the same night**: the jerk at a light held pedal is S12,
 reopened, the jerk at a release a symptom of its own (S31), **and the
 step is taken out in an image, release 7** — the table's nine cells
-from 1,800 rpm at loads 30 and over at the main map's spark, built and
+from 1,800 rpm at the main map's spark and its second column moved
+from load 30 down to 26 (*the owner*, later the same night: C30's first
+step into the same image), built and
 in the plan, not written (`../../ecu/README.md`, *The table brought to
 the main map*). The flag itself is the throttle body's idle switch read
 straight, no time and no hysteresis in it off the idle (the routine
-read to its end). What the image leaves — the flips under load 30, the
-switch itself — is `../proposals.md` C30; C25's gate last.
+read to its end). What the image leaves — the flips under load 26, the
+switch itself — is `../proposals.md` C30, on the drive's record; C25's gate last.
 
 **Next** (`plan.md` Part 1): **release 7 written and one captured
 drive** at a light pedal, no pulls and no long stop — the spark's step
@@ -4405,10 +4407,11 @@ straight** (the routine read to its end, 22/12 night;
 switch open clears it, and only at the plate's learnt stop is there a
 hold — off the idle nothing damps it. **What will tell**: the step
 taken out of the released-pedal table — **release 7, built, in the
-plan** (`plan.md`, *Next — release 7*; nine cells from 1,800 rpm at
-loads 30 and over brought to the main map's spark; of the flips in
-chatter 78 % stand there and lose their step, 11 % at `A6` 28–30 keep
-a quarter, the rest half and more) — and what he then says of the
+plan** (`plan.md`, *Next — release 7*; nine cells from 1,800 rpm
+brought to the main map's spark, the table's second column moved from
+load 30 to 26; of the flips in chatter at 1,550–4,300 rpm 94 % stand
+at `A6` 26 and over and lose their step, 4 % at 22–26 keep part of it,
+2.5 % under 22 all of it) — and what he then says of the
 seat: if the jerking goes with it, this is closed for good (*the
 owner*); "teď" at a jerk on a captured drive, read against the flag,
 beside it.
@@ -4923,12 +4926,15 @@ lag is in b7, which the ECU computes, not in any cylinder's stroke
 retard (H5). Its column as the drive's unevenness (the hopping, the
 wandering) left the tables 17/12 evening and its old marks are in
 `refuted.md` D18's history, not carried over. **The jerking at a light
-pedal, reopened 22/12, adds no mark**: what was read for it is the
+pedal, reopened 22/12, is H8's ~ and no other's** (*the owner's
+decision*, 22/12 night): what was read for it is the
 ECU's own closed-throttle flag and the idle's spark table, the
 factory's in every image and there on the old throttle body too (S12)
-— no hypothesis of the idle; whether H8 takes a mark back for it (the
-runs came about three times as often after the throttle body of 2/10,
-on three drives against six) is the owner's, not decided.
+— no hypothesis of the idle makes the step; **the trigger is the
+throttle body's idle switch**, and the runs came about three times as
+often after the throttle body of 2/10 (three drives against six), the
+old body's switch worn and silent on the bench (*owner*) — so H8 fits
+it in part: the switch its, the step of the spark the ECU's.
 **Dropped columns**: S21 15/11 (D14); S7 31/10 (D2); S25
 8/12 (D16); S27 the evening it was added, 28/11 (*the owner's decision*:
 the symptoms are what he sees or feels; its reading is H23's reason for
@@ -5504,7 +5510,7 @@ form (`refuted.md` C29).
 
 | S1 | S1s | S2 | S3 | S4 | S5 | S11 | S12 | S14 | S17 | S19 | S22 | S29 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| ~ | ~ | — | ~ | — | — | — | — | — | — | — | — | — |
+| ~ | ~ | — | ~ | — | — | — | ~ | — | — | — | — | — |
 
 Kept because it is in the idle air path, not because anything points
 here.
@@ -5547,7 +5553,9 @@ warm stops, r 0.02 within a stop.
 **For: S12's wandering speed** (that form closed 17/12 evening,
 `refuted.md` D18; S12 reopened 18/12 as the hesitation alone, — here:
 the plate is at its stop from the first frame — and 22/12 as the
-jerking at a light pedal, no mark: the closed throttle's flag chatters
+jerking at a light pedal, **~** (*the owner's decision*, 22/12 night:
+the trigger is this body's idle switch, the step of the spark the
+ECU's own): the closed throttle's flag chatters
 on the old body too, 0.4–0.8 runs a minute of driving on `17`, `19`
 and `24` for 0.7–3.3 on `30`–`66`, the old body's idle switch worn and
 silent on the bench where the new one's clicks, *owner* — S12), by its timing (*owner*, 26/10): hard to hold since the job of

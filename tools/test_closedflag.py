@@ -81,7 +81,8 @@ class Sides(unittest.TestCase):
         self.assertEqual(found, [(2.0, 2400.0, 33, 12.0, 24.75),
                                  (4.0, 2400.0, 33, 12.0, 24.75)])
         self.assertTrue(closedflag.in_cells(2400.0, 33))
-        self.assertFalse(closedflag.in_cells(2400.0, 26))
+        self.assertTrue(closedflag.in_cells(2400.0, 26))
+        self.assertFalse(closedflag.in_cells(2400.0, 25))
         self.assertFalse(closedflag.in_cells(1400.0, 33))
         self.assertFalse(closedflag.in_cells(2400.0, None))
 
@@ -159,9 +160,9 @@ class OnTheCar(unittest.TestCase):
                          (35, 367, 290, 19))
         cells = [clear - shut for _, rpm, load, shut, clear in cap["sides"]
                  if closedflag.in_cells(rpm, load)]
-        self.assertEqual(len(cells), 149)
+        self.assertEqual(len(cells), 192)
         self.assertEqual(sorted(cells)[len(cells) // 2], 12.0)
-        self.assertEqual(sum(abs(s) >= 6.0 for s in cells), 147)
+        self.assertEqual(sum(abs(s) >= 6.0 for s in cells), 190)
         self.assertEqual(cap["counts"], (4, 3))
 
     def test_a_capture_without_the_second_frame_has_its_flips_alone(self):

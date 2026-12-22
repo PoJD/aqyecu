@@ -541,23 +541,36 @@ nothing:
   flips inside them): by engine speed 0.6 % at 900–1,300 rpm, 2.2 % at
   1,300–1,550, 18.0 % at 1,550–2,050, **50.6 % at 2,050–2,700**,
   19.2 % at 2,700–3,300, 8.3 % at 3,300–4,300, 1.0 % over; by the
-  load `A6` 6.7 % under 26, 3.9 % at 26–28, 10.1 % at 28–30, **72.9 %
-  at 30–40**, 6.4 % over. **The step a turn makes** (0x6B1's spark
+  load `A6`, of the 2,559 at 1,550–4,300 rpm, 2.5 % under 22, 1.6 % at
+  22–24, 2.3 % at 24–26, 3.8 % at 26–28, 10.4 % at 28–30, **79.4 % at
+  30 and over**. **The step a turn makes** (0x6B1's spark
   beside each flip, the flag clear less the flag set): 0.4 °CA at
   900–1,300 rpm, 7.5 at 1,300–1,550, **12.0 / 12.75 / 11.25 / 11.25 at
   1,550–2,050 / –2,700 / –3,300 / –4,300**; over the cells below 12.0 at
-  the median, 99 % of 1,746 flips at 6 °CA and over.
-- **The nine cells** — rows 1,800 / 3,000 / 4,000 rpm by the loads
-  30 / 36 / 44: **61 / 63 / 63, 66 / 69 / 71, 68 / 70 / 71** for the
+  the median, 99 % of 2,084 flips at 6 °CA and over.
+- **The nine cells, and the second column at load 26** — rows 1,800 /
+  3,000 / 4,000 rpm by the table's second, third and fourth columns:
+  **61 / 63 / 63, 66 / 69 / 71, 68 / 70 / 71** for the
   factory's 45 / 46 / 47, 51 / 53 / 54, 53 / 57 / 58 (13 to 17 steps
   up, 9.75 to 12.75 °CA): the main map's spark at each cell's own
   point, by the frame either side of the flag and by the code's sum,
   never more than 0.75 °CA over it (`sparkmap.py` refuses more without
-  `--beyond`). **The step left, by the code's sum**: −0.5 to 1.75 °CA
-  at 1,800–4,000 rpm and the loads 30–36 (11.5 to 14.5 before), up to
-  2.5 at load 44; 4.75 to 5.5 at 1,400 rpm (7.75 before), where the
-  table runs down to the idle's row; **7 to 9.25 at load 26** (13 to
-  15.25 before), half-way to the column left alone.
+  `--beyond`). **The table's load axis is 22 / 26 / 36 / 44 for the
+  factory's 22 / 30 / 36 / 44** (*the owner*, 22/12 night, before any
+  write: the column moved down as well, "into this image"): two steps
+  of the axis, `0x0B85B`–`0x0B85C`, `08 06` to `04 0A` (*How an axis
+  is stored*). The main map holds one spark from load 20 to 30 in
+  these rows, so the second column's cells are the same at 26 as at
+  30; from 26 to 36 the table then runs in one line where the main
+  map turns at 30, and stands at most 0.5 °CA over it there (`sparkmap.py
+  closed` prints the least step). **The step left, by the code's
+  sum**: −0.5 to 1.75 °CA at 1,800–4,000 rpm and the loads 26–36 (11.5
+  to 15.25 before), up to 2.5 at load 44; 4.75 to 5.5 at 1,400 rpm
+  (7.75 before), where the table runs down to the idle's row; **7 to
+  9.25 at load 24** (13.75 to 16.75 before), half-way to the column
+  left alone. **Of the flips in chatter at 1,550–4,300 rpm 94 % stand
+  at load 26 and over** (79 % at 30 and over, the column where it
+  was).
 - **What is left alone, and why.** **The column at load 22**
   (43 / 46 / 46): the plate really shut — the overrun before the fuel
   is cut and as it comes back, and the fall to the idle with the
@@ -565,38 +578,50 @@ nothing:
   takes the spark down as the load falls away after a release, over a
   few tenths of a second and not in one pass (S31). **The rows to
   1,280 rpm**: the idle's, `adv8`'s (`m59img.closed_cell` refuses
-  them). **The axes**: the column at 30 moved down to 26 or 28 would
-  take in the 14 % of the flips at 26–30 — an edit of the table's
-  axis no tool here makes (`docs/proposals.md`). **The code**: a time
+  them). **The axis's outer columns**, 22 and 44
+  (`m59img.closed_load_cells` moves the inner two alone). **The code**: a time
   or a hysteresis on the switch would be the routine above changed,
   with the fuel cut and the idle control reading the same flag
   (`docs/proposals.md`).
 - **What else it moves** (*reasoned*): whenever the flag is set at
-  1,300 rpm and over with the load at 26 and over, the spark is that
+  1,300 rpm and over with the load over 22, the spark is that
   much earlier — the first tenths of a second after a release (S31:
   the torque falls with the load, not at the switch), a start's flare
   through 1,300–1,500 rpm (up to 3 °CA at 1,400 rpm), and a coast in gear down to
-  the fuel's return if the load stands over 26 there. Not the warm
+  the fuel's return if the load stands over 22 there. **How much of
+  the driving that is** (the nine drives, the flag set with the car
+  moving): at 1,550 rpm and over 2,535 s, **73 % of it under load 22**
+  — the column left alone — 5 % at 22–26, 5 % at 26–30, 16 % at 30
+  and over; at 1,300–1,550 rpm 246 s, 31 % under 22. Not the warm
   idle, not full throttle, not the knock control's range (it works
   from `A6` 50).
 
 ```
 python sparkmap.py closed original.bin [--recipe NAME]    # the table, and the spark's step at the flag by engine speed and load
 python sparkmap.py recipe NEW original.bin --from BASE --closed 3000:30=66 3000:36=69 --release N --why "..." --write
+python sparkmap.py recipe NEW original.bin --from BASE --closed-load 22,26,36,44 --closed 3000:26=66 --release N --why "..." --write
 ```
 
 `--closed` names a row from 1,800 rpm and a column of the table's load
-(22, 30, 36, 44). **`--release N`** is needed where BASE carries a
+(22, 30, 36, 44). **`--closed-load 22,L,L,44`** moves the axis's two
+inner columns between the outer ones, which stay; `--closed` then
+names its cells by the new columns, a recipe made from it keeps the
+axis, and a column that moves is held to the main map at its new load
+whether its cells are given or BASE's (the recipe's `closed_load`,
+`m59img.closed_load_cells`). **`--release N`** is needed where BASE carries a
 release (a `…-tel6` image or later): two images are never one release
 on 0x6B2, and `tel_releases.json` names each.
 
 **Built — `cylb-adv8-swing6-throttle-gate-wot4-air-closed-tel8`,
 release 7**: `cylb-adv8-swing6-throttle-gate-wot4-air-tel8` (release
-6, in the car) with those nine cells. **SHA-256
-`3af24e07ffabbb6c73c3f11b96555164a2c8a2ec88e1ff79fe20f4b3ab6910e7`**,
+6, in the car) with those nine cells and the axis. **SHA-256
+`6ba94ad822973a84d56d4276519071d4ab14e17ffd639e36f68b1355d34ef62d`**,
 `m59img.py verify` OK, built from the owner's original at the desk;
-**not written** (`docs/engine-health/plan.md`, *Next — release 7*). **Twelve bytes from release 6**: the nine cells,
-the release at `0x06CCA` (6 to 7) and the balance (2). The code, the
+**not written** (`docs/engine-health/plan.md`, *Next — release 7*). **Fourteen bytes from release 6**: the nine cells,
+the axis's two steps, the release at `0x06CCA` (6 to 7) and the
+balance (2). *Its first build*, the nine cells under the factory's
+axis (`3af24e07…10e7`, at `911f748`), stood for a few hours and was
+never written; release 7 names this one alone. The code, the
 maps, the trim's limits and **the kept records' compatibility (`8C
 0F`) are release 6's**, so a record release 6 kept — a SAVE, the
 learnt four — reads whole after the write; the tools at the car go by

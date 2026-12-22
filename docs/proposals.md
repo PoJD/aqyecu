@@ -510,24 +510,21 @@ throttle's flag, and the spark it switches*, *The table brought to the
 main map*; `engine-health/plan.md`, *Release 7 — why*). C29, the spark
 with the pedal released, left this list for the plan the same night.*
 Release 7 gives the released-pedal table the main map's spark in nine
-cells — 1,800 rpm and over, loads 30 and over. **What it does not
-reach**: the flips at a load under 30 (of those in chatter at
-1,550–4,300 rpm 11 % at `A6` 28–30, 4 % at 26–28, 7 % under 26; a
-quarter, a half and more of the step left), the flips at 1,300–1,550
+cells — 1,800 rpm and over — and moves the table's second column from
+load 30 down to 26 (**this proposal's first step, taken into the same
+image by the owner the night it was written**, before any write: the
+tool learnt the axis, `sparkmap.py --closed-load`). **What it does not
+reach**: the flips at a load under 26 (of those in chatter at
+1,550–4,300 rpm 4 % at `A6` 22–26, part of the step left, and 2.5 %
+under 22, all of it), the flips at 1,300–1,550
 rpm (5 °CA left, where the table runs down to the idle's row), and the
 switch itself, which goes on turning — and with it whatever else reads
 the flag (the overrun's fuel cut armed, the idle air's dashpot). **Only
 on what release 7's drive shows** (`tools/closedflag.py`: the step left
 by load; what he says of S12 and S31):
 
-- **The table's load axis moved** — the column at 30 down to 26
-  (`0x0B85B`–`0x0B85C`: the axis's steps `08 06` to `04 0A`), its cells
-  the main map's there. Takes in the flips at 26–30. `sparkmap.py`
-  holds the table's axes fixed today (`closed_grid` refuses another),
-  so the tool learns an axis first, with its tests; the spark between
-  22 and 26 is then twice as steep in the load. *Cells and two bytes of
-  an axis, no code.*
-- **The column at load 22 raised too** — the table from 1,800 rpm the
+- **The column at load 22 raised too** (*the owner*, 22/12 night: "by
+  the drive's record") — the table from 1,800 rpm the
   main map's throughout, the flag switching nothing in the spark above
   the idle's rows. Takes every flip. *Against*: the plate really shut
   then runs on the main map's spark — the overrun before the fuel is
@@ -544,8 +541,8 @@ by load; what he says of S12 and S31):
   control, so a late flag is a late cut and a late catch of the idle —
   each to be read on the car; the audit before a write.
 
-*A middle chance that any of it is needed*: about nine flips in ten
-are reached by release 7 as it is.
+*A small chance that either is needed*: nineteen flips in twenty in
+chatter are reached by release 7 as it is.
 
 **What no image can do**: for a seat, a guide or a ring the software
 only moves the margin — the fuel, the spark, the swing, the detection

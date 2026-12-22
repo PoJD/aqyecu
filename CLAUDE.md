@@ -130,6 +130,8 @@ ecu/              the engine ECU (M5.9.2): Stage Z's image tools; no image
                   spark; S12 reopened on it): `closed` shows the
                   table and the step at the flag, `recipe … --closed
                   RPM:LOAD=VALUE` moves its cells from 1,800 rpm,
+                  `--closed-load 22,L,L,44` its load axis's two
+                  inner columns,
                   **`--release N` gives an image on a released one
                   its own number on 0x6B2**; its first image,
                   `…-air-closed-tel8`, **release 7, built 22/12 and

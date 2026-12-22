@@ -459,6 +459,66 @@ class TheReleasedPedal(OnTheImage):
                 with mock.patch.dict(m59img.RECIPES, {"bad": r}):
                     m59img.shaped(self.orig, "bad")
 
+    def test_a_recipe_moves_the_tables_inner_columns(self):
+        # the column at load 30 moved to 26: two steps of the axis, the
+        # cells named by the new columns, their addresses as they were
+        self.assertEqual(sparkmap.closed_load(self.orig), (22, 30, 36, 44))
+        entry, img, _ = sparkmap.make(
+            self.orig, "shut", WOT4, {}, "the flag", closed={(4000, 26): 61},
+            closed_axis=(22, 26, 36, 44))
+        self.assertEqual(entry, {"from": WOT4, "why": "the flag",
+                                 "closed_load": [22, 26, 36, 44],
+                                 "closed": {"4000": {"26": [53, 61]}}})
+        self.assertEqual(sparkmap.closed_load(img), (22, 26, 36, 44))
+        self.assertEqual(sparkmap.closed_grid(img)[6], [46, 61, 57, 58])
+        base = m59img.shaped(self.orig, WOT4)[0]
+        lo, hi = m59img.BALANCE
+        at = m59img.CLOSED_SPARK_LOAD_AT
+        self.assertEqual({a: (base[a], img[a]) for a in range(len(img))
+                          if img[a] != base[a] and not lo <= a < hi},
+                         {at: (8, 4), at + 1: (6, 10), 0x0B878: (53, 61)})
+        sparkmap.store("shut", entry, self.store)
+        self.assertEqual(m59img.shaped(self.orig, "shut")[0], img)
+        self.assertEqual(sparkmap.closed_cells_of("shut"), {(4000, 26): (53, 61)})
+        with open(self.store, encoding="utf-8") as fh:
+            self.assertIn('    "closed_load": [22, 26, 36, 44],\n', fh.read())
+        # the step is read on the image's own axis: half-way from 22 to 26
+        rows, cv = sparkmap.grid(img), sparkmap.curve(self.orig)
+        self.assertEqual(
+            sparkmap.closed_step(rows, sparkmap.closed_grid(img), cv, 4000, 24,
+                                 (22, 26, 36, 44)),
+            sparkmap.angle(rows, cv, 4000, 24) - sparkmap.closed_angle(53))
+        # a recipe on it keeps the axis and names its cells by it
+        again, img2, _ = sparkmap.make(self.orig, "more", "shut", {},
+                                       closed={(3000, 26): 52})
+        self.assertNotIn("closed_load", again)
+        self.assertEqual(sparkmap.closed_load(img2), (22, 26, 36, 44))
+        self.assertEqual(sparkmap.closed_grid(img2)[5][1], 52)
+        with self.assertRaisesRegex(ValueError, "no column"):
+            sparkmap.make(self.orig, "more", "shut", {}, closed={(3000, 30): 55})
+        # the axis alone is a change; a moved column is held to the main map
+        entry, img3, _ = sparkmap.make(self.orig, "axis", WOT4, {},
+                                       closed_axis=(22, 24, 30, 44))
+        self.assertEqual(entry, {"from": WOT4, "closed_load": [22, 24, 30, 44]})
+        self.assertEqual(sparkmap.closed_grid(img3), sparkmap.closed_grid(base))
+        with self.assertRaisesRegex(ValueError, "already"):
+            sparkmap.make(self.orig, "same", "shut", {},
+                          closed_axis=(22, 26, 36, 44))
+        high, _, _ = sparkmap.make(self.orig, "high", WOT4, {},
+                                   closed={(4000, 36): 63}, beyond=True)
+        sparkmap.store("high", high, self.store)
+        with self.assertRaisesRegex(ValueError, "load 30 .* over the main"):
+            sparkmap.make(self.orig, "low", "high", {},
+                          closed_axis=(22, 26, 30, 44))
+        for axis in ([22, 26, 36], [22, 36, 26, 44], [20, 26, 36, 44],
+                     [22, 26, 36, 48], [22, 26, 26, 44], [22, 26.0, 36, 44]):
+            with self.assertRaisesRegex(ValueError, "four rising loads"):
+                m59img.closed_load_cells(axis)
+            with self.assertRaisesRegex(ValueError, "four rising loads"):
+                m59img.spark_recipe({"from": WOT4, "closed_load": axis},
+                                    m59img.RECIPES)
+        self.assertEqual(m59img.closed_load_cells([22, 30, 36, 44]), {})
+
     def test_an_image_with_a_release_takes_its_own(self):
         # a recipe that carries a release, as a ...-tel6 image does: the
         # spark recipe on it is another image, and 0x6B2 says which
@@ -503,6 +563,22 @@ class TheReleasedPedal(OnTheImage):
         self.assertEqual(code, 0)
         self.assertIn("    61*    61*", out)
         self.assertIn("     4000   30     6.25    0.25   <", out)
+        self.assertRegex(out, r"B: the least step from 1,800 rpm and load 30 on ")
+        code, out, _ = self.run_cli(
+            "recipe", "moved", self.path, "--from", WOT4, "--closed-load",
+            "22,26,36,44", "--closed", "4000:26=61", "--why", "the flag", "--write")
+        self.assertEqual(code, 0, out)
+        self.assertIn("and the released-pedal table's load axis 22, 26, 36, 44 "
+                      "for its 22, 30, 36, 44", out)
+        self.assertIn("4000 rpm, load  26:  53 ->  61  (+8 steps, +6.00 deg)", out)
+        code, out, _ = self.run_cli("closed", self.path, "--recipe", "moved")
+        self.assertEqual(code, 0)
+        self.assertIn("     22     26     36     44  load A6   (the original's "
+                      "columns: 22, 30, 36, 44)", out)
+        self.assertIn("   4000      46    61*     57     58\n", out)
+        code, _, err = self.run_cli("recipe", "bad", self.path, "--from", WOT4,
+                                    "--closed-load", "22,26,36")
+        self.assertNotEqual(code, 0)
 
 
 class TheFile(OnTheImage):

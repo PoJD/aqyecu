@@ -49,7 +49,8 @@ left the plan the same evening, on the owner's word.
 ## Next — release 7: the spark with the pedal released, one write and one drive
 
 `cylb-adv8-swing6-throttle-gate-wot4-air-closed-tel8`, **release 7**,
-SHA-256 `3af24e07…10e7` (*the owner*, 22/12: approved). A laptop session
+SHA-256 `6ba94ad8…f62d` (*the owner*, 22/12: approved, and the same
+night the table's column at load 30 moved to 26 in it). A laptop session
 at the car, on his word for the day.
 1. **Before, cold, the ignition on, the MFD in**: Adapt1 and Adapt2 off
    page 6, **CylConfig off page 3 and Learn off page 4**, said to the
@@ -263,38 +264,46 @@ off, and with the flag set the spark comes from the released-pedal table,
 nine drives (`97`–`103`, `107`, `109`; `tools/closedflag.py`): **3,629
 flips in 127 minutes of driving, 227 episodes of chatter — 1.79 a
 minute, 1.3 to 2.3 by the drive — and a step of 12.0 °CA at the median
-flip** (1,746 flips at 1,550–4,300 rpm and `A6` 30–48 with the spark
+flip** (2,084 flips at 1,550–4,300 rpm and `A6` 26–48 with the spark
 seen beside them: 99 % at 6 °CA and over).
 
 **What is written**: release 6 with nine cells of that table — the rows
-at 1,800, 3,000 and 4,000 rpm by the loads 30, 36 and 44 — at the main
-map's spark (`ecu/README.md`, *The table brought to the main map*). The
+at 1,800, 3,000 and 4,000 rpm by its second, third and fourth columns —
+at the main map's spark, **and the second column moved from load 30
+down to 26** (*the owner*, 22/12 night, before any write: `proposals.md`
+C30's first step into this image; the main map is flat from load 20 to
+30, so the column's cells are the same at 26) (`ecu/README.md`, *The
+table brought to the main map*). The
 switch still turns; the turn no longer steps the spark there. **Left as
 they were, on purpose**: the column at load 22 (the plate really shut:
 the overrun, and the fall to the idle that `afterpull.py` reads) and the
 rows to 1,280 rpm (the idle, `adv8`). Of the flips in chatter at
-1,550–4,300 rpm 78 % stand at `A6` 30 and over, 11 % at 28–30, 4 % at
-26–28 and 7 % under 26: **about nine in ten lose their step or keep a
-quarter of it, the rest keep half and more** — the table's axis moved or
+1,550–4,300 rpm 94 % stand at `A6` 26 and over, 4 % at 22–26 and
+2.5 % under 22: **nineteen in twenty lose their step, the rest keep
+part or all of it** — the column at load 22 raised or
 a time on the switch in the code is what would take those
 (`../proposals.md`, C30), on what this drive shows.
 
 **Why this drive, and no more**: the change reaches the spark with the
-flag set from 1,300 rpm up at a load of 26 and over — a light pedal on
+flag set from 1,300 rpm up at a load over 22 — a light pedal on
 the road, the first tenths of a second after a release, a start's flare.
 It cannot move full throttle (the flag is clear, the main map as it was)
 nor the warm idle (the rows to 1,280 rpm untouched): **no pulls and no
 25-minute stop** by the protocol. A write resets the adaptations whatever
 it changes.
 
-**Predicted before it is made** (`python tools/closedflag.py NN`, beside
+**Predicted before it is made** (`python tools/closedflag.py
+test/fixtures/NN_…_z1.txt`, which `aftercapture.py NN` runs, beside
 `109`'s and the nine drives' above):
 - **the spark's step at a flip over the cells moved** (1,550–4,300 rpm,
-  `A6` 30–48): **the median within 2 °CA of nought** (12.0; 11.25 to
+  `A6` 26–48): **the median within 2 °CA of nought** (12.0; 11.25 to
   12.75 by the drive), **fewer than one flip in ten at 6 °CA and over**
-  (99 %; 97 to 100 by the drive);
-- **at `A6` under 26 the step stays**, 9 °CA and over at the median
-  (13.5, 85 % at 6 and over) — the column left alone;
+  (99 %; 98 to 100 by the drive);
+- **at `A6` under 22 the step stays**, 9 °CA and over at the median
+  (13.5, 78 % at 6 and over; 230 flips) — the column left alone; **at
+  22–26 it falls to about half** (13.5; the table runs from that column
+  to the main map's over four of load), not predicted closer on 141
+  flips;
 - **the flips and the episodes a minute as before** (1.3 to 2.3 episodes
   a minute of driving): the switch is not touched. Fewer would say the
   spark's step itself rocked the car and the pedal with it;
@@ -309,8 +318,10 @@ it changes.
   before (`ecuframe.py --knocks`: the cells are under its load); the
   fall of the engine speed after a blip as before (`afterpull.py`, if
   the drive has one).
-- **Watched, not predicted**: the start's flare (the table is 3 °CA
-  earlier at 1,400 rpm); the stroke's scatter at a light pedal
+- **Watched, not predicted**: the start's flare and the fall into the
+  idle with the clutch in (the table is up to 3 °CA earlier at 1,400
+  rpm from load 26 up, 1.5 at 24; of the time the flag stands set at
+  1,300–1,550 rpm with the car moving, two thirds are over load 22); the stroke's scatter at a light pedal
   (`light_scatter`), which the steps may have been part of.
 
 **What he feels is his to say** (S12, S31): a jerk at a held light
