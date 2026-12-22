@@ -199,12 +199,13 @@ class AgainstTheFixtures(unittest.TestCase):
         the two drives of the -tel8 evening, 107 and 109 (21-22/12), the
         first on cylb-adv8-swing6-throttle-gate-wot4-air-tel8 -- its
         starts and its standing stops, 104 to 106, 108 and 110 to 114,
-        have none.
+        have none; and 27 in tel8r7, 115 (22/12, night), the first drive
+        on release 7.
 
         Counted per log, so a change to the detector shows where it moved
         rather than only that the total did.
         """
-        self.assertEqual(self.total, 2915)
+        self.assertEqual(self.total, 2942)
         self.assertEqual(self.per_log, {"17_drive_property_z1.txt": 4,
                                         "19_postfix_drive_z1.txt": 72,
                                         "24_mafswap_drive_z1.txt": 33,
@@ -276,7 +277,8 @@ class AgainstTheFixtures(unittest.TestCase):
                                         "102_cyl2860tel7a_z1.txt": 21,
                                         "103_cyl2860tel7b_z1.txt": 42,
                                         "107_tel8r6heldB_z1.txt": 29,
-                                        "109_tel8r6c14b1_z1.txt": 15})
+                                        "109_tel8r6c14b1_z1.txt": 15,
+                                        "115_tel8r7_z1.txt": 27})
 
     def test_the_cut_does_not_engage_the_moment_the_pedal_comes_up(self):
         """0.41-16.66 s after a real lift across the corpus, never at once.

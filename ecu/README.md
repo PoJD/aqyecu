@@ -525,7 +525,7 @@ pedal*):
 - **What the flag does on the road**: `open.md` S12 (the jerk at a
   light held pedal) and S31 (the jerk as the pedal is released).
 
-### The table brought to the main map — `…-air-target-closed-tel8`, release 7, built 22/12/2026, not written
+### The table brought to the main map — `…-air-target-closed-tel8`, release 7, written 22/12/2026
 
 **Asked by the owner** (22/12/2026, on the reading above: the image
 approved "with the change that softens the finding" — the end of the
@@ -619,7 +619,8 @@ below — built into this release at the owner's word, 22/12 night) with
 those nine cells and the axis. **SHA-256
 `10fdeee6a9a602da1a89d882a8d08c4f34ac5918f173a9b5bc55790bcce9b6cf`**,
 `m59img.py verify` OK, built from the owner's original at the desk;
-**not written** (`docs/engine-health/plan.md`, *Next — release 7*).
+**written 22/12/2026, 22:35, at the first try, the checksum matched, and
+read on `115`** (*Read on the car*, below).
 **153 bytes from release 6**: the nine cells and the axis's two steps
 (11), the trim's call at a window's end (1), `t_goal` behind the trim
 (90 of its 99 bytes; nine are the erased flash's `FF`), the four
@@ -630,12 +631,91 @@ targets (8), the release at `0x06CCA` (6 to 7) and the balance (42).
 stood for a few hours and were never written; release 7 names this one
 alone. The maps, the trim's limits and **the kept records'
 compatibility (`8C 0F`) are release 6's**, so a record release 6 kept —
-a SAVE, the learnt four — reads whole after the write; the tools at
-the car go by `--release 7` from then, and `tools/ecuframe.py`'s
+a SAVE, the learnt four — would read whole if the kept RAM outlived the
+write; **it did not** (0x6B2 after it: IMAGE, 128 / 128 / 138 / 134 on
+1 / 2 / 3 / 4, where 129 / 127 / 136 / 136 had stood) — as after
+release 3's write: **a write empties the kept RAM**. The tools at
+the car go by `--release 7`, and `tools/ecuframe.py`'s
 `trims()` knows release 7 as a trimming one by its recipe's ending.
 Rollback: release 6 (`…-air-tel8`, its recipe and its code as they
 were — the target is another recipe's and another code's), or release
 8 to keep the target without the table.
+
+**Read on the car** (`115`, 22/12 night, 19.4 minutes moving, asked for
+at a light held pedal; `tools/closedflag.py`): **the step at a turn over
+the cells moved 0.00 °CA at the median, one flip of 1,216 at 6 and over**
+(12.0 and 99 % before); under load 22, the column left alone, 13.9 °CA
+on 12 flips; at 22–26 4.5 at the median, 39 % at 6 and over (23 flips);
+at 1,300–1,550 rpm 4.5 (60 flips). The switch turned as before: 40
+episodes of chatter, 2.06 a minute. What it did to the drive, and what
+it left: `docs/engine-health/open.md` S12, *Release 7 read*.
+
+### The overrun's fuel cut, and why it comes at a held pedal — read 23/12/2026
+
+**Asked by the owner** (22/12 night, after release 7's drive: the
+jerking at a light pedal gone, but at a gentle pedal the car now and
+then still jerks "as if it lost power" — is it the column at load 22
+that was left alone?). *Measured* on `115`: it is the fuel. With the
+flag above set without a break for 1.2 s the ECU shuts all four
+injectors, the pedal held or not (0x280's b1 at 0, the fuel counter
+standing, the front probe lean) — eleven of the drive's 31 cuts came at
+a load over 22, where the plate stands 6 to 9° open and the pedal is
+held (`tools/closedflag.py`). Read in the listing of the original
+(`python3 ecu/m96dis.py original.bin 0x21540 0x21680`):
+
+- **The cut is register `98` bit 0**, set at `0x215B6` and cleared at
+  `0x2163B` and nowhere else.
+- **It is armed** in a pass where the engine speed `A4` is over `D382`
+  (`0x2155E`) **and**, with the released-pedal flag (`88` bit 1) clear,
+  the load `A6` is at or under `D384` (`0x21577`). **With the flag set
+  the load is not asked** — `0x21574 JBS 88,1,2157E` jumps over the
+  comparison. Armed, `D0` is loaded once from `D383` and counted down a
+  pass; at nought the cut is set (by the last gate, `0x215A7`, either
+  `D262` bit 3 is set or the load is under `D384`). A pass that fails
+  the condition starts the count again (`0x215BB`).
+- **It ends** with the flag clear once the load is over `D384` + 5
+  (`0x215E6`), or with the flag set or the load low once the engine
+  speed is down to `D381` (`0x215FA`).
+- **The figures.** The wait: slot `0x0384`, `0xADF4`, a row a gear by
+  the coolant, 20 ms a count — 60 warm in 1st to 3rd, 50 in 4th, 40 in
+  5th: **1.2, 1.0 and 0.8 s; on the car 1.20–1.21, 1.00 and 0.80–0.82**,
+  and the shortest the flag stood set before any of 319 cuts on ten
+  drives is 0.79 s. The speed it comes back at: slot `0x0388`,
+  `0xAE6C`, by the coolant, 1,320 rpm warm (*measured* about
+  1,300–1,430); the speed it goes in over is that and a term more,
+  about 1,830 rpm warm on the car (the sum not rebuilt to the end). The
+  load limit with the flag clear: slot `0x038E`, `0xAE9E`, **10 / 12 /
+  14 / 14 at 1,000 / 2,000 / 3,000 / 5,000 rpm**.
+- *Reasoned*: VW's rule takes the idle switch for a pedal let go. On
+  this throttle body the switch closes at a plate 8° open and more (*On the
+  car the switch turns at one plate angle*, above), so a pedal resting
+  there is, to the ECU, let go. The code is the original's, in every
+  image so far.
+
+**What would take it out — a design at the desk, nothing built**
+(`docs/proposals.md`, C33). Ten bytes in place, `0x21574`–`0x2157D`, no
+new code:
+
+| | now | then |
+|---|---|---|
+| `0x21574` | `39 88 07` — flag set: skip the load | `31 88 44` — flag clear: no cut (to `0x215BB`) |
+| `0x21577` | `9B 01 84 D3 A6` — `A6` against `D384` | `99 16 A6` — `A6` against 22 |
+| | `D9 3D` — over it: no cut | `D9 3F` — over it: no cut |
+| | | `FD FD` — nothing |
+
+The cut then needs the flag set **and** the load at 22 or under, and its
+1.2 s run from the load's fall there. **Why not the curve `0xAE9E`**
+raised: the flag skips it, and with the flag clear the same curve holds
+the cut's end. **Replayed** over the 319 cuts of ten drives (`97`–`103`,
+`107`, `109`, `115`; a scratch replay on the bus's own `A6`): **34 of the
+38 at a held pedal gone; of the 281 at a pedal let go 15 gone and the
+rest later by 0.38 s at the median, 0.64 at the ninth tenth; 92 % of the
+time without fuel kept.** A limit of 20 to 24 gives much the same: 274 of
+the 281 stand at a load of 20 or under, the 38 at 23 to 32. In the listing
+of the bank (`0x20000`–`0x24000`) nothing jumps into the ten bytes but to
+their first. *Not checked yet*: that the cut with the flag clear
+at a load of 10–14 is used by nothing (none of the 319 was one), the
+code run on the interpreter.
 
 ## The lambda controller — read 16/12/2026
 
@@ -5331,7 +5411,7 @@ path** — run again here on the built image before anything was changed
   write*: `--trim-speed 20` builds the other image (15 units, 19.2
   km/h).
 
-#### The trim's target — a cylinder's own: release 8 built 22/12/2026, the base of release 7; not written
+#### The trim's target — a cylinder's own: release 8 built 22/12/2026, the base of release 7, which is in the car
 
 **Asked by the owner** (22/12/2026 night: the trim takes fuel off
 cylinder 3 and its weak strokes rise — shift the learning without
@@ -5430,8 +5510,8 @@ python m59tel.py --image original.bin     # the listing and every desk check, th
 `--trim-target C=UNITS` stands beside `--trim`; a recipe made from one
 with targets keeps to `--trim-target`, and the same maps with other
 targets are a recipe of their own. **A recipe without it is the trim
-as it was, byte for byte** — `…-air-tel8`, release 6, the image in
-the car, builds to its hash as before.
+as it was, byte for byte** — `…-air-tel8`, release 6, builds to its
+hash as before.
 
 **At the desk** (`m59tel.checks_target`, on the interpreter against
 `Trim8` with `start`; `test_m59tel.py`, `Target`): the code read back
@@ -5457,10 +5537,17 @@ release 8**: release 6 (`…-air-tel8`) with the target, 1 and 3 at
 `m59img.py verify` OK, built from the owner's original at the desk.
 **142 bytes from release 6**: the call (1), `t_goal` (90 of its 99;
 nine are the erased flash's `FF`), the targets (8), the release (1),
-the balance (42). **Not written and not in the plan**: it is the base
+the balance (42). **Not written by itself and not in the plan**: it is the base
 release 7 stands on (*The table brought to the main map*) — numbered
 after it because release 7 was named first — and the way back from
 release 7's spark table that keeps the target.
+
+**Read on the car, in release 7** (`115`, 22/12 night, a warm stop of
+26½ minutes; `docs/engine-health/open.md` S1, *The trim with its
+target*): from the fifth minute the ECU's mean roughness stood at −0.13
+/ +0.16 / −0.15 / +0.14 of a unit on 1 / 2 / 3 / 4 — **1 and 3 0.28 to
+0.30 under 2 and 4, the target met** — in eighteen steps, the four's sum
+528 throughout.
 
 #### The requests with the engine running — a SET alone, standing at the idle (C16)
 

@@ -40,7 +40,7 @@ bytes on 0x604 are one of the instruments ([`docs/firmware/frames.md`](https://g
 
 ---
 
-## Where it stands — 22 December 2026
+## Where it stands — 23 December 2026
 
 *Only the current state. What was done and measured, day by day, is
 `idle-log.md`; each result is in the evidence of its symptom and
@@ -49,14 +49,18 @@ hypotheses below. Every reading of 16–17/12 as it was written that day:
 of 16/12, canfuel's [`ca2afc4:docs/engine-health/open.md`](https://github.com/PoJD/canfuel/blob/ca2afc4/docs/engine-health/open.md);
 of 2–8/12, canfuel's [`d8cbf35:docs/engine-health/open.md`](https://github.com/PoJD/canfuel/blob/d8cbf35/docs/engine-health/open.md).*
 
-**The image in the ECU: `cylb-adv8-swing6-throttle-gate-wot4-air-tel8`,
-release 6** (written 21/12 late evening, `5a8fdb09…30f8`, over release 3;
-*Last done*, below): release 3's maps, frames and front-probe ring, **set
-B — 1=128 3=138 4=134 2=128 — the image's own four, and the ECU trimming
-them itself at a standing idle**. **The trim runs**: the evening ended
-with a RESTORE (IMAGE, B, what it had learnt forgotten), so every
-standing idle since moves the four from B; it stays running, the
-owner's decision of 22/12 (*Next*). **The image before it,
+**The image in the ECU:
+`cylb-adv8-swing6-throttle-gate-wot4-air-target-closed-tel8`, release 7**
+(written 22/12, 22:35, `10fdeee6…b6cf`, over release 6; *Last done*,
+below): release 6 with **the released pedal's spark at the main map's
+from 1,800 rpm and a load of 26**, and **the trim feeding cylinders 1
+and 3 until they stand 0.3 units of roughness under 2 and 4**; the trim
+runs, from B, the owner's decision of 22/12. **The image before it,
+`cylb-adv8-swing6-throttle-gate-wot4-air-tel8`, release 6** (written
+21/12 late evening, `5a8fdb09…30f8`, over release 3): release 3's maps,
+frames and front-probe ring, **set B — 1=128 2=128 3=138 4=134 — the
+image's own four, and the ECU trimming them itself at a standing
+idle**. **The image before it,
 `cyl2860-adv8-swing6-throttle-gate-wot4-air-tel7`, release 3** (written
 21/12, about 11:00–11:30, `d4e431f1…85d9`, over release 2): release 2
 with **the intake-air spark map's row at 5,000 rpm lowered** and **the
@@ -129,7 +133,48 @@ code's order the same night**: the top's knock is cylinder 3's, the
 idle's weak cylinder; September's retard cylinder 2's, the strongest;
 H5 is cylinder 2's window on G61; **the ranking's order unchanged**.
 
-**Last done — release 6 written, the trim's first evening and C14's sets
+**Last done — release 7 written and driven** (22/12, 22:35 the write,
+22:57–23:54 the capture `115`; a drive of 20 minutes, most of it at a
+light held pedal as asked, and a warm stop of 26½ minutes; no VCDS;
+`idle-log.md`). *The owner*, the same night: **the jerking at a light
+pedal is gone; the jerk at a release "not even that much" (at the car
+"about as before"); and at a gentle pedal
+it now and then jerks still, "as if it lost power"** — is that the
+column at load 22, left alone?
+- **The spark no longer steps** (*measured*; S12, *Release 7 read*): at
+  the flag's turn 0.00 °CA at the median, one flip of 1,216 at 6 and
+  over (12.0, 99 % before); the unevenness of the car's acceleration at
+  a light pedal is half what it was.
+- **What is left at a gentle pedal is the fuel, not the spark** (S12,
+  *The fuel cut at a held pedal*): the ECU takes the closed idle switch
+  for a pedal let go and after 1.2 s of it shuts all four injectors,
+  the pedal held — eleven times on this drive, the largest jerk of it at
+  a cut of 0.06 s. It has always been so (27 on the nine drives before);
+  the spark's steps covered it. **The load of 22 is the line that tells
+  the two apart**: a cut at a pedal let go comes at 6 to 20, one at a
+  held pedal at 23 to 32. The way out is ten bytes in the ECU's own
+  routine, a design with nothing built: `../proposals.md`, C33.
+- **The idle is the calmest on file by the first ten minutes of the
+  stop** (S1, *The trim with its target*): the grade 34 in minutes 2–10,
+  the lowest of 59 stops, 33 over the whole; the four's weak strokes 1.6
+  a thousand (`108` 3.5), the ECU's misfires 0.52 a minute, the lowest
+  of 17; the trim's target met, 1 and 3 0.28–0.30 under 2 and 4. One
+  stop.
+- **A miss**: the ECU's misfire counts at a flip did not go with the
+  step — 19 where two or fewer were predicted. By the minute spent at
+  that load beside a flip they come as often as before (3.0 for 3.7), so
+  **the step was not what they count** (S3, *The same 64*).
+- **New, for him to decide on**: with the clutch in and the pedal let go
+  the engine speed rises a little (*owner*). It is on the bus: 48 rpm at
+  the median of 34 releases, for 33 on the nine drives before — S31,
+  *With the clutch in*; no symptom of its own until he says so.
+- The knock: one at full throttle (cylinder 1, 5,969 rpm), five at part
+  throttle about 1,300–1,550 rpm. 032 0 / 0 (the write) → −6.25 / +7.81.
+  What the trim had learnt did not outlive the write. The fault page
+  empty, the lamp only at the bulb check; 158,339 → 158,351 km. **The
+  ranking unchanged.**
+
+**Before that — release 6 written, the trim's first evening and C14's sets
 in one** (21/12 23:16 to 22/12 about 02:20, *the owner*; `104`–`114`,
 the captures alone, no VCDS; `idle-log.md`). Every request over CAN
 accepted, with the engine stopped and running; no FALLBACK, no status
@@ -207,10 +252,10 @@ the weak strokes, which 1 and 3 carry at a level mean; replayed, a
 target of their own for 1 and 3 puts the four's weak strokes within
 1.4 a thousand of each other for 2.5 today and keeps most of the catch
 on 4 and 2 — proposed as C31 and **taken by him straight into release
-7** (22/12 night: built, in the plan, not written). **What
+7** (22/12 night; written and read the same night, above). **What
 could be done about each is `../proposals.md`: C23–C26, C30, E12,
 F9** — proposals, none a step but the released pedal's spark and the
-trim's target, both taken into the plan the same night (below). **C28, the two adaptations given
+trim's target, both in the ECU since that night (above). **C28, the two adaptations given
 where 032 stands, was closed by *the owner* on 22/12, reopened by him
 that night and closed again on the code read for it — the gain is
 small** (2 to 5 % of fuel at the first drive's pulls after a reset,
@@ -245,7 +290,7 @@ that row had not been read in; one knock at full throttle all evening
 (cylinder 3, 5,673 rpm, 26 °C, 21 s into a pull). 032 0 / 0 (the write)
 → −4.69 / +7.03; 158,279 → 158,307 km. **The ranking unchanged.**
 
-**Before that — release 3 written and driven** (21/12, the write about
+**Before it — release 3 written and driven** (21/12, the write about
 11:00–11:30, `102` 11:42–12:00 and `103` 12:10–12:38, *the owner*; the
 captures alone, no VCDS; `idle-log.md`). The write emptied the kept
 RAM (IMAGE before the start), **B saved again** over CAN on his word;
@@ -870,11 +915,10 @@ the load, 16/12)**; H4's form, the coil 2 and 3 share, set aside 17/12
   at a light held pedal** (reopened 22/12 at his word: the ECU's
   closed-throttle flag — the throttle body's idle switch, read
   straight — turns on and off there and steps the spark 12° with each
-  turn; **release 7, built and in the plan, not written**, takes the
-  step out of the released-pedal table from 1,800 rpm at loads 26 and
-  over — and carries the trim's target for cylinders 1 and 3, S1); **S31** a jerk every time the pedal is released
-  (added 22/12, *the owner*; nothing read for it — the same image
-  lets the spark fall with the load after a release); **S30** a jerk at
+  turn; **release 7, in the ECU since 22/12 night, took the step out and
+  the jerking with it**, *owner*; what is left there, "as if it lost
+  power", is the ECU's fuel cut coming at a held pedal: C33); **S31** a jerk every time the pedal is released
+  (added 22/12, *the owner*; on release 7 not gone, "about as before" at the car); **S30** a jerk at
   a crawl and on moving off, the driveline's play — still there, not
   pursued (*the owner*, 17/12 evening).
 - **S22** a tick once per engine cycle, warm, and in waves at about
@@ -932,31 +976,25 @@ times. **Whether the flag's step is the jerk he feels is not shown**:
 the engine's acceleration moves by 6 to 24 rpm/s at a flip. **Taken up
 by the owner the same night**: the jerk at a light held pedal is S12,
 reopened, the jerk at a release a symptom of its own (S31), **and the
-step is taken out in an image, release 7** — the table's nine cells
+step was taken out in an image, release 7** — the table's nine cells
 from 1,800 rpm at the main map's spark and its second column moved
 from load 30 down to 26 (*the owner*, later the same night: C30's first
 step into the same image; and the trim's target for 1 and 3 with
-it, its third build), built and
-in the plan, not written (`../../ecu/README.md`, *The table brought to
+it, its third build), written the same night
+(`../../ecu/README.md`, *The table brought to
 the main map*, *The trim's target*). The flag itself is the throttle body's idle switch read
 straight, no time and no hysteresis in it off the idle (the routine
 read to its end). What the image leaves — the flips under load 26, the
-switch itself — is `../proposals.md` C30, on the drive's record; C25's gate last.
+switch itself — is `../proposals.md` C30 and, since its drive, C33; C25's gate last.
 
-**Next** (`plan.md` Part 1): **release 7 written — with no audit
-before it (*the owner*, 22/12 night: the auditor's credits are spent),
-on the desk's checks — and one captured drive** at a light pedal with a warm stop
-of 25 minutes at its end, no pulls — the spark's step
-at the closed throttle's flag predicted gone over the cells moved
-(`tools/closedflag.py`), what he feels of S12 and S31 his to say; **on
-the stop the trim's target**: 1 and 3 fed until their mean roughness
-stands 0.3 units under 2 and 4's, 3's and 1's weak strokes predicted
-under `108`'s. **The
-trim stays running** (*the owner*, 22/12), against Claude's proposal of
-FIX (B held, the trim off), made on the prediction's miss and on 3's
-weak strokes, both from one stop; the brake's gesture is the way to it
-at any time. C18 and C14 are done; beside release 7 the plan holds the
-spring's soak.
+**Next** (`plan.md` Part 1): **nothing to write and no captured drive
+planned** — release 7 driven as every day, its pages photographed, and
+the spring's soak. **What waits for the owner's word**: C33, the fuel
+cut held to a pedal let go (an image; nothing built), and whether the
+engine speed's rise with the clutch in is a symptom. **The
+trim stays running** (*the owner*, 22/12); on `115` nothing asks for
+FIX any more, and the brake's gesture is the way to it
+at any time. C18 and C14 are done.
 The evening's figures: S1, *The trim on
 the car*, *Weak strokes by the cylinder's own byte*. **The knock is
 watched on the MFD's display**, drive by drive, in heat too (*the
@@ -2327,14 +2365,38 @@ B, two steps
   release 7"): **1's and 3's target of −0.30 is built into release 7**
   — four words of the image added to a window's sums before the rule
   reads them, the rule itself and the roughness the ECU sends as they
-  were (`../../ecu/README.md`, *The trim's target*); not written. The
+  were (`../../ecu/README.md`, *The trim's target*); in the ECU since
+  22/12 night, its first stop next. The
   replay is in the tool now, `cylfuel.py trim … --centre 1=128 2=128
   3=138 4=134 --target 1=-0.3 3=-0.3`: over the same nine stops, in 35
   whole pieces of five minutes and with `108` read as if held on B (the
   tool puts no evaluation back), **4.2 / 1.7 / 3.5 / 1.7 by the rule
   that runs and 3.5 / 2.2 / 2.8 / 2.1 with the target** — the scratch
-  replay's rows within 0.1. What the first stop on it is read on:
-  `plan.md`, *Release 7 — why*, *The target, predicted*.
+  replay's rows within 0.1. What its first stop was read on:
+  [`plan.md` at 0b529d9](https://github.com/PoJD/aqyecu/blob/0b529d9/docs/engine-health/plan.md),
+  *The target, predicted*.
+- **The trim with its target** (`115`, 22/12 night, release 7; a warm
+  standing stop of 26½ minutes begun on B; 1 / 2 / 3 / 4 throughout;
+  `108`, release 6's trimmed stop, beside it). *Measured*: from the
+  fifth minute the ECU's mean roughness **−0.13 / +0.16 / −0.15 / +0.14
+  units — 1 and 3 0.28 to 0.30 under the mean of 2 and 4, the target
+  met** (0.3, within 0 to 0.6); eighteen steps, from 128 / 128 / 138 /
+  134 to 129 / 130 / 136 / 133 at the end, the stop's mean 130.0 /
+  129.2 / 136.4 / 132.3, the sum 528; **3 at 136 or 137, never at its
+  reach** (`108`: 134 for 15½ minutes). **Weak strokes by the mark,
+  minutes 0–25: 1.8 / 0.6 / 2.0 / 1.6 a thousand** (18, 6, 20 and 16 of
+  about 9,980 each) for `108`'s 5.5 / 3.4 / 4.3 / 1.3 and the replay's
+  3.5 / 2.2 / 2.8 / 2.1; the four together 1.6 for 3.5, the second
+  lowest of 75 stops. The levels by the mark +2.8 / −2.7 / +0.4 / −0.5
+  %. No spell on 4, no swell of 3 (its deepest half minute −3.0 %). The
+  ECU's misfires 0.52 a minute, the lowest of 17 (`108` 1.07). **The
+  grade 34 in minutes 2–10, the calmest of 59 stops; 31 in minutes
+  10–25, the third of 37; 33 over the whole stop, the third lowest of
+  77** (`108` 38). **What it says**: who carries the weak strokes moved
+  as the target meant it to; that all four have fewer was not predicted
+  (the replay's sum 2.6 for 2.7) and is one stop, where a stop's weak
+  strokes move by a factor of two between days whatever is done. By the
+  front probe nothing is read: the four's bytes moved inside the stop.
 - **The four against their fuel** (17/12, for *the owner's* question how
   to level the cylinders; every stop a cut names, `78` turned by 360°;
   `captures.csv`'s levels over the longest warm stop). After the loop a
@@ -3027,10 +3089,25 @@ count are 014's reading**, and a drive that never counts is no zero
   corrected**: the wheel's pair is not what brings 1 and 4 to the
   threshold — with the fuel on it is +0.25 to +0.36 of a unit at these
   speeds, the correction applied (S4, *The pair's term*, *by the
-  code*); what does is **the spark's step of 11 to 13° at the flip**, a
+  code*); what does was read as **the spark's step of 11 to 13° at the flip** (not upheld, below), a
   stroke's work gone and back between two firings at a load where the
   threshold is 4 to 5. *Not explained*: why 1 and 4. **A count here is
   a real step in the engine's work, and no misfire.**
+  **Corrected on `115`** (22/12 night, release 7: the flag turning as
+  before and the spark not stepping with it): **21 counts with the car
+  moving, 19 within 0.6 s after a flip, where two or fewer were
+  predicted — the spark's step is not what brings them.** *Measured*
+  over the load and speed they come at (`A6` 28–42, 1,450–2,500 rpm):
+  within 0.6 s of a flip **3.0 a minute on `115`** (19 in 6.3 min),
+  **3.7 on the nine drives with the step** (28 in 7.6); away from a flip
+  0.7 (1 in 1.5) and 1.6 (8 in 4.9). `115` has the most of them because
+  it was driven at a light held pedal, as asked — more of such driving
+  than on the other nine's best four together. At the counts nothing the
+  ECU commands moves: the spark, the load and the fuel stand, no fuel
+  cut within a second. On 1 nine, on 4 ten, on 3 and 2 one each. What
+  the cause is is open: something of a pedal at that place that is not
+  the spark — the lever on the actuator's rod, the plate's own small
+  moves — or the detection's margin there (*reasoned*, neither shown).
 - **The events are the S1 dips** (`tools/s3align.py`): half of 014's rises
   sit on a dip in the 1.5 s before (22 % by chance). **Whether it counts
   is decided by the load** (`refuted.md` C19): the A/C silences it, partly
@@ -4345,7 +4422,15 @@ by engine speed and load*).
 1,200–2,500 rpm and `A6` 24–40): 20–26° with the pedal on, **8–13.5°
 with it released** — the cells the lift's counts fall in (S3, *Off the
 idle on the frame*; S12, *The closed throttle's flag at a held pedal*;
-release 7 moves the released pedal's from 1,800 rpm, `plan.md`).
+release 7 brought the released pedal's to the main map's from 1,800
+rpm, 22/12 night).
+**`tel8r7` read** (`115`, 22/12 night, release 7; `ecuframe.py
+--knocks`): one full-throttle stretch, in 2nd to 6,458 rpm with the
+intake at 12 °C — **one knock on cylinder 1, 3 °CA, at 5,969 rpm**; five
+more at part throttle about 1,280–1,560 rpm at `A6` 57–68 in 1st and
+2nd, sixteen stored values put back; 1 / 2 / 3 / 4 3 / 2 / 0 / 1, the
+largest retard 6 / 3 / 0 / 3 °CA. The spark's table that release 7 moved
+lies under the control's load.
 
 **Why 4, and why the other way round from 3** (*reasoned*; the real
 cylinder 4, from the bus): **it is not the other way round** — 4 is a
@@ -4495,16 +4580,56 @@ flag would be. **The flag is the throttle body's idle switch, read
 straight** (the routine read to its end, 22/12 night;
 `../../ecu/README.md`): the switch closed sets it in that pass, the
 switch open clears it, and only at the plate's learnt stop is there a
-hold — off the idle nothing damps it. **What will tell**: the step
-taken out of the released-pedal table — **release 7, built, in the
-plan** (`plan.md`, *Next — release 7*; nine cells from 1,800 rpm
+hold — off the idle nothing damps it. **What was to tell**: the step
+taken out of the released-pedal table — **release 7** (nine cells from 1,800 rpm
 brought to the main map's spark, the table's second column moved from
 load 30 to 26; of the flips in chatter at 1,550–4,300 rpm 94 % stand
 at `A6` 26 and over and lose their step, 4 % at 22–26 keep part of it,
 2.5 % under 22 all of it) — and what he then says of the
 seat: if the jerking goes with it, this is closed for good (*the
-owner*); "teď" at a jerk on a captured drive, read against the flag,
-beside it.
+owner*). **It went, all but the rare one below.**
+
+**Release 7 read** (`115`, 22/12 night; 19.4 minutes moving, held at a
+light pedal as asked: 1,575 flips, 81 a minute, 40 episodes;
+`tools/closedflag.py`). *The owner*: at the car "definitely better, now
+and then it still jerks when lifting off, the oscillation I think is
+gone", then "the jerking when crawling along is gone, a really very
+positive change"; the same night "the jerking at a light pedal is
+fixed" — **and what is left: at a gentle pedal now and then a jerk "as
+if it lost power"**. *Measured*: **the spark's step at a flip 0.00 °CA
+at the median, one of 1,216 at 6 and over**; at a load of 22–26 4.5 at
+the median (23 flips), under 22 13.9 (12), at 1,300–1,550 rpm 4.5 (60).
+**The car's acceleration at a held light pedal is half as uneven**: its
+change across 0.7 s at 1,500–2,900 rpm and `A6` 20–42, one gear, the
+plate still, spreads by 0.81 km/h a second for 1.55 on the nine drives
+before (7.2 and 12.7 minutes), a loss of 3 and more in 0.58 % of the
+time for 3.07 % (a scratch script; the roads were not the same). **So
+the bus does show this jerk, against what is said above, and it went
+with the step.**
+
+**The fuel cut at a held pedal — what is left** (*measured* on `115`;
+`tools/closedflag.py`; the code: `../../ecu/README.md`, *The overrun's
+fuel cut, and why it comes at a held pedal*). With the flag set for 1.2 s
+on end (1.0 in 4th, 0.8 in 5th) over about 1,830 rpm the ECU shuts all
+four injectors as for a pedal let go, and does not ask the load. **Eleven
+of the drive's 31 cuts came at a pedal still held** — the plate at 6 to
+9°, `A6` 24 to 28 — from 0.04 to 3.1 s long, the engine speed swinging
+by 95 to 195 rpm; at 884.1 s a cut of 0.06 s, 2,193 → 2,079 → 2,256 rpm
+in 3rd, is the drive's largest jerk. Of the 30 changes of acceleration
+of 3 km/h a second and more at a light pedal 14 stand within a second of
+a cut, six of the largest twelve; **the other sixteen have no cause on
+the bus**, most with the spark and the plate still. **Not new**: 27 on
+the nine drives before, none to eight a drive, about as many for each
+minute of such driving. *Reasoned*: the spark's steps covered it.
+**His question, is it the column at load 22**: in small part. As the
+load falls through 26 to 22 with the flag set the spark still goes from
+25° to 10–16° in a tenth or two of a second, but that is a third to half
+a second after a release (S31) and at a few reopenings; at a held light
+pedal such a step stood in 1.2 % of the time. **What would take the cut
+out**: the ECU asking the load with the flag set too — ten bytes, 34 of
+38 such cuts gone in a replay of ten drives — `../proposals.md` C33, for
+the owner's word. *Not known*: whether each jerk he feels is one of
+these; a "teď" at one, or the cut taken out, says it.
 
 **What the bus shows** (18/12; `tools/tipinscan.py` over every `_z1`
 capture; the figures in full, by gear and image, in `refuted.md` D18,
@@ -4552,6 +4677,8 @@ seventeen reopenings, **two slow, both in 3rd** — 4,611 rpm, 0.62 s, and
 4,568 rpm, 0.54 s, 11 % of the first second missing in each; none in 4th
 or 5th (0.42 s the longest); the traction control's request in none. No
 "teď" from him.
+**Release 7 read** (`115`, 22/12 night): one reopening, 0.19 s; none
+slow.
 
 **To catch it**: on a captured drive **"teď" in the chat at once** —
 the capture names the reopening and `tipinscan.py` reads it; on a drive
@@ -4929,7 +5056,7 @@ a symptom: when I let go of the throttle the car always jerks a lot";
 then: "yes, make it a symptom of its own"). **Every time, by his word**
 — not now and then, as S30's. Since when is not said.
 
-**Nothing has been read for it.** What is known beside it:
+What is known beside it:
 - **By the code and the frames** (`../../ecu/README.md`, *The closed
   throttle's flag, and the spark it switches*; S12, *The closed
   throttle's flag at a held pedal*): at a release the ECU's flag for a
@@ -4941,12 +5068,34 @@ then: "yes, make it a symptom of its own"). **Every time, by his word**
   The factory's table (its rows from 1,800 rpm), in every image so far.
 - **The driveline's play** (S30) reverses at every release whatever
   the engine does (*general*).
-- **Which of the two he feels is not known.** The image that takes the
-  spark's step out of the idle's table for S12 lets the spark fall
-  with the load after a release instead of at once (release 7;
-  `plan.md`, *Next — release 7*): if the jerk at a release is
-  smaller on it, it was the spark's step; if it is the same, the play
+- **Which of the two he feels is not known.** Release 7, which took the
+  spark's step out of the idle's table for S12, lets the spark fall
+  with the load after a release instead of at once: if the jerk at a release was
+  smaller on it, it was the spark's step; if the same, the play
   or the fuel cut (*the owner*, 22/12: "it may help here too").
+
+- **On release 7** (`115`, 22/12 night). *The owner*: on the drive "now
+  and then it still jerks when lifting off", then "more of those jerks
+  at the release, but about as before"; the same night of the release
+  "not even that much" — less of a jerk, or less of it mended: not
+  clear from the words, asked. *Measured*: the spark no longer drops as the
+  switch closes; it goes from 25° to 10–16° as the load falls through
+  26 to 22, a third to half a second later and still within a tenth or
+  two, and the fuel's cut follows at 1.2 s. **So the spark's step was at
+  most a part of it**; what stands is the fall at the load of 22–26
+  (C30's column), the cut, and the play.
+- **With the clutch in** (*owner*, 22/12 night, new: "on shifting, the
+  clutch pressed and the pedal let go, the engine speed goes up a
+  little; nothing serious, but a bit, yes"). *Measured*: **48 rpm at the
+  median over 34 such releases on `115`, 60 and more in 38 %**, the peak
+  about 0.35 s after the switch closes; 33 rpm over the 127 of the nine
+  drives before, 60 and more in 25 %. *Reasoned*: release 7's: the spark
+  stands 10 to 12° earlier for the first third of a second after the
+  switch closes, while the actuator still holds the plate open and the
+  engine has nothing to pull. **Whether it is a symptom of its own is
+  the owner's to say.** What would lower it is less spark at 1,800–3,000
+  rpm in the table's second column, which is the step at a held pedal
+  back in part.
 
 **In the hypotheses**: left out of the fit tables — a driving symptom
 whose two candidates are named in it (the ECU's own table, the

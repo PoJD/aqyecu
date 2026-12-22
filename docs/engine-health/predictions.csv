@@ -288,3 +288,7 @@ c14-B,114,2026-12-22,,d4,=,-0.36,2.05,-0.72,hit,109,"every warm standing stop's 
 c14-B,114,2026-12-22,,fuel_lh,=,0.975,0.948,0.35,hit,109,the capture's figure as changecheck.py measure takes it
 c14-B,114,2026-12-22,,rpm,=,799.2,796.1,0.61,hit,109,the capture's figure as changecheck.py measure takes it
 c14-B,114,2026-12-22,,weak3,=,0.75,2.09,-0.19,hit,109,"every warm standing stop's half-minute windows, pooled (swellscan.floors)"
+closed-spark-target,115,2026-12-22,,advance,=,9.25,7.73,2.93,miss,108,the capture's figure as changecheck.py measure takes it
+closed-spark-target,115,2026-12-22,,fuel_lh,=,0.966,0.980,-0.18,hit,108,the capture's figure as changecheck.py measure takes it
+closed-spark-target,115,2026-12-22,,misf_ecu,=,0.515,1.074,,not read,108,the capture's figure as changecheck.py measure takes it
+closed-spark-target,115,2026-12-22,,rpm,=,798.1,797.3,0.16,hit,108,the capture's figure as changecheck.py measure takes it

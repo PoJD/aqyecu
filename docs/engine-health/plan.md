@@ -40,73 +40,47 @@ its reasons and prediction: this file at
 and predictions: this file at [`20ea56a`](https://github.com/PoJD/aqyecu/blob/20ea56a/docs/engine-health/plan.md); what
 they gave is `open.md` S1, *The trim on the car*, *One contrast at a
 time*, and `idle-log.md`. "020 with the pulls at about 20 °C" and `calm1`
-left the plan the same evening, on the owner's word.
+left the plan the same evening, on the owner's word. **Release 7**
+(`…-air-target-closed-tel8`: the released pedal's spark at the main
+map's, the trim's target for 1 and 3; written and driven 22/12 night,
+`115`), its steps, reasons and predictions: this file at
+[`0b529d9`](https://github.com/PoJD/aqyecu/blob/0b529d9/docs/engine-health/plan.md);
+what it gave is `open.md` S12, *Release 7 read*, S1, *The trim with its
+target*, and *After a change*, below.
 
 ---
 
 # Part 1 — what to do
 
-## Next — release 7: the spark with the pedal released and the trim's target, one write and one drive
+## Next — nothing to write: release 7 driven as every day
 
-`cylb-adv8-swing6-throttle-gate-wot4-air-target-closed-tel8`, **release
-7**, SHA-256
-`10fdeee6a9a602da1a89d882a8d08c4f34ac5918f173a9b5bc55790bcce9b6cf`
-(`ecu/tel_releases.json`; the image the write builds is held to it
-before anything is erased) (*the owner*, 22/12: approved; the same
-night the table's column at load 30 moved to 26 in it, and later that
-night **the trim's target for cylinders 1 and 3** built into it — its
-third build, none written). **No audit before this write** (*the
-owner*, 22/12 night). A laptop session at the car, **on his word for
-22/12 night**.
-**Before the write nothing is read at the car** (*the owner*, 22/12
-night): the display's photographs of 19:16 stand for it — Adapt1 −7.03,
-Adapt2 +7.03, CylConfig 6437, Learn 11, Fault 0 (`display.csv`).
-1. **The write**, the black cable: `python ecu/flash_m59.py write …
-   --recipe cylb-adv8-swing6-throttle-gate-wot4-air-target-closed-tel8 --slow`,
-   its output to a file, `ecu/writewatch.py FILE` by Monitor.
-2. The cable out, the ignition off a minute, on. He is asked whether he
-   clears the other units' codes and runs 098 now; both optional.
-3. **The USBtin in, the engine stopped**: `python tools/ecufuel.py
-   --release 7` (listening, nothing sent) — the release and whose four
-   the status carries, said to him.
-4. **The capture from before the start**, `framecheck.py` on its first
-   minute. **A drive of twenty minutes and more, town and road, as he
-   drives every day**: 3rd and 4th at a light held pedal between 1,800
-   and 3,300 rpm for most of it, the pedal let go and taken up again as
-   the road asks. **No pulls are asked.** A "teď" from him at a jerk,
-   if he feels one — at a held pedal or at a release — with which of
-   the two it was.
-5. **Then the warm stop, 25 minutes** (the target moves the idle): the
-   everyday state, the A/C off, the parking brake on, nothing touched,
-   **the trim left running** — no request sent. The session says from
-   the bus when the 25 minutes have run.
-6. "konec", and the session's usual end. From this write on **every
-   line at the car carries `--release 7`**.
+**No write and no captured drive is planned.** The MFD back in, its
+pages photographed after each drive (*Between the sessions*, below).
+Then Step 3, in the spring.
 
 ## The trim — left running
 
-**The owner's word, 22/12: the trim stays on**; release 7 gives it a
-target of each cylinder's own (*Next*, above) and changes nothing else
-in it — the requests and the gesture as they are. The way to B held, should he want it later: the ignition
+**The owner's word, 22/12: the trim stays on**, since release 7 with a
+target of their own for cylinders 1 and 3. The way to B held, should he want it later: the ignition
 on, the engine stopped, two seconds' wait, **the brake pressed three times
 within seven seconds**, released between; **Learn goes from 11 to 10** and
 CylConfig reads 5555. The same again is the way back to the trim (both
 tried in the car, 22/12). By the laptop, on his word: `python
-tools/ecufuel.py --release 6 --fix --confirm --persistent --out
-<downloads>/ecufuel-fix.txt`; the way back `--restore` (`--release 7`
-once release 7 is written).
+tools/ecufuel.py --release 7 --fix --confirm --persistent --out
+<downloads>/ecufuel-fix.txt`; the way back `--restore`.
 
 ## Between the sessions — the image in the ECU
 
-`cylb-adv8-swing6-throttle-gate-wot4-air-tel8`, **release 6** (written
-21/12 late evening, SHA-256 `5a8fdb09…30f8`, over release 3): release
-3's maps, frames and ring, set B — 1=128 2=128 3=138 4=134 — the image's
-own four, and the trim. **The trim running from B** (RESTORE at the end
-of 22/12's evening, what it had learnt forgotten): every warm standing
+`cylb-adv8-swing6-throttle-gate-wot4-air-target-closed-tel8`,
+**release 7** (written 22/12, 22:35, SHA-256 `10fdeee6…b6cf`, over
+release 6): release 6's maps, frames, ring and trim, set B — 1=128
+2=128 3=138 4=134 — the image's own four, the released pedal's spark at
+the main map's from 1,800 rpm, the trim's target 0.3 units under 2 and 4
+for 1 and 3. **The trim running**: every warm standing
 idle moves the four, at most four steps from B; 0x6B2 says which.
-**Until release 7 is written** (*Next*, above) — the same image with the
-released-pedal spark's nine cells and the trim's target for 1 and 3,
-and everything below as it stands.
+**Every line at the car carries `--release 7`.** The way back: release
+6 (`5a8fdb09…30f8`), or release 8 (`7afbdac2…108a`), the target kept
+and the spark's table the factory's; one write either.
 Refused, not taken in or no answer to a request: nothing more sent that
 day.
 1. **The MFD back in, the converter on 6.0** (22/12, 02:41; canfuel's
@@ -115,7 +89,9 @@ day.
    CylConfig and Learn kept through a step of the trim, and
    Knocks counting the ECU's steps, so **on 6.0 Knocks still counts a
    stored retard put back and CylConfig shows −1 now and then**; 6.0
-   reads release 7 as a trimming image like release 6); after each
+   reads release 7 as a trimming image like release 6; **1 and 3 resting
+   about 0.3 under 2 and 4 on page 3 is the trim's target met, not a
+   fault**); after each
    drive its pages photographed into the display's album, as before —
    **CylConfig on page 3 and Learn on page 4** (what the trim has done:
    5555 is B, each digit a cylinder's step from it; this line had both on
@@ -244,6 +220,11 @@ kelvin at most (`open.md` S3, *What it costs the converter*).
 
 ## The trim, kept or switched off — why
 
+*Written on release 6's one stop; with the target of release 7 the
+stop of `115` has 3 at 136 or 137, never at its reach, and 1's and 3's
+weak strokes under `108`'s (`open.md` S1, *The trim with its target*):
+nothing asks for FIX now.*
+
 **What the evening gave** (`108` against `107`, `109`, `114`; `open.md`
 S1, *The trim on the car*, *Weak strokes by the cylinder's own byte*):
 the ECU's roughness of the four levelled as predicted; the spread by the
@@ -263,159 +244,6 @@ thousand for B's 1.6.
   roughness — the count of weak evaluations by cylinder, or a reach held
   closer on 3 — would be a new image and is no step
   (`../proposals.md`, C22).
-
-## Release 7 — why, and how it is read
-
-**Asked by the owner** (22/12/2026, on the reading of the closed
-throttle's flag: the image approved, "but not by itself — with the change
-that softens the finding"; the idle's end higher, its loads lower, or
-both, "so that the plate's state turning over does not bring such a step
-of the spark"; S12 reopened on it, and the jerk at a release named a
-symptom of its own, S31). **What was found** (`open.md` S12, *The closed
-throttle's flag at a held pedal*; `ecu/README.md`, *The closed throttle's
-flag, and the spark it switches*): the flag is the throttle body's idle
-switch read straight, with no time and no hysteresis off the idle; a
-pedal held where the lever rests on the idle actuator turns it on and
-off, and with the flag set the spark comes from the released-pedal table,
-11 to 15 °CA later than the main map's at the same speed and load. On
-nine drives (`97`–`103`, `107`, `109`; `tools/closedflag.py`): **3,629
-flips in 127 minutes of driving, 227 episodes of chatter — 1.79 a
-minute, 1.3 to 2.3 by the drive — and a step of 12.0 °CA at the median
-flip** (2,084 flips at 1,550–4,300 rpm and `A6` 26–48 with the spark
-seen beside them: 99 % at 6 °CA and over).
-
-**No audit before the write** (*the owner*, 22/12 night: the
-auditor's credits are spent): the image stands on the desk's checks —
-`m59tel.py`'s 90 on the interpreter, the trim with every target nought
-equal to release 6's over 1,568 random evaluations, `cylfuel.py code`
-on the ECU's own lookup in every state of the status, `m59img.py
-verify` — and on release 6 one write away. What the new code can reach
-is the trim's choice of a step at a window's end; a FIX holds B and
-takes the trim, and the target with it, out without a write.
-
-**What is written**: release 6 with the trim's target (below, *The
-target*) and nine cells of that table — the rows
-at 1,800, 3,000 and 4,000 rpm by its second, third and fourth columns —
-at the main map's spark, **and the second column moved from load 30
-down to 26** (*the owner*, 22/12 night, before any write: `proposals.md`
-C30's first step into this image; the main map is flat from load 20 to
-30, so the column's cells are the same at 26) (`ecu/README.md`, *The
-table brought to the main map*). The
-switch still turns; the turn no longer steps the spark there. **Left as
-they were, on purpose**: the column at load 22 (the plate really shut:
-the overrun, and the fall to the idle that `afterpull.py` reads) and the
-rows to 1,280 rpm (the idle, `adv8`). Of the flips in chatter at
-1,550–4,300 rpm 94 % stand at `A6` 26 and over, 4 % at 22–26 and
-2.5 % under 22: **nineteen in twenty lose their step, the rest keep
-part or all of it** — the column at load 22 raised or
-a time on the switch in the code is what would take those
-(`../proposals.md`, C30), on what this drive shows.
-
-**Why this drive**: the spark's change reaches the flag set from 1,300
-rpm up at a load over 22 — a light pedal on the road, the first tenths
-of a second after a release, a start's flare. It cannot move full
-throttle (the flag is clear, the main map as it was) nor the warm idle
-(the rows to 1,280 rpm untouched): **no pulls** by the protocol. **The
-target moves the warm idle and nothing else** (the trim works standing,
-to 1,200 rpm): **the 25-minute warm stop** is for it. A write resets the
-adaptations whatever it changes.
-
-**Predicted before it is made** (`python tools/closedflag.py
-test/fixtures/NN_…_z1.txt`, which `aftercapture.py NN` runs, beside
-`109`'s and the nine drives' above):
-- **the spark's step at a flip over the cells moved** (1,550–4,300 rpm,
-  `A6` 26–48): **the median within 2 °CA of nought** (12.0; 11.25 to
-  12.75 by the drive), **fewer than one flip in ten at 6 °CA and over**
-  (99 %; 98 to 100 by the drive);
-- **at `A6` under 22 the step stays**, 9 °CA and over at the median
-  (13.5, 78 % at 6 and over; 230 flips) — the column left alone; **at
-  22–26 it falls to about half** (13.5; the table runs from that column
-  to the main map's over four of load), not predicted closer on 141
-  flips;
-- **the flips and the episodes a minute as before** (1.3 to 2.3 episodes
-  a minute of driving): the switch is not touched. Fewer would say the
-  spark's step itself rocked the car and the pedal with it;
-- **the ECU's counts with the car moving that follow a flip within
-  0.6 s** (34 of 52 on the nine drives, the car over 900 rpm; `open.md`
-  S3, *The same 64 against the closed throttle's flag*): **two or fewer
-  on the drive** (0 to 8 by the drive, 3.8 the mean) — one drive cannot
-  show it alone; it is read with the drives after;
-- **nothing else moves**: `python tools/aftercapture.py NN --before 108
-  --expect rpm= advance= fuel_lh= misf_ecu= --record closed-spark-target`
-  on the warm stop (the idle's rows are not touched; what the target
-  moves there is below); the knock control as
-  before (`ecuframe.py --knocks`: the cells are under its load); the
-  fall of the engine speed after a blip as before (`afterpull.py`, if
-  the drive has one).
-- **Watched, not predicted**: the start's flare and the fall into the
-  idle with the clutch in (the table is up to 3 °CA earlier at 1,400
-  rpm from load 26 up, 1.5 at 24; of the time the flag stands set at
-  1,300–1,550 rpm with the car moving, two thirds are over load 22); the stroke's scatter at a light pedal
-  (`light_scatter`), which the steps may have been part of.
-
-**What he feels is his to say** (S12, S31): a jerk at a held light
-pedal that is gone, or that stays with the spark's step gone — the
-second would put the jerk on the switch's other work (the fuel's cut
-armed and let go, the idle air), not on the spark. The jerk at a release
-(S31) is predicted softer, not gone: the spark now falls with the load
-over a few tenths of a second, the fuel's cut is where it was.
-
-**The target — why** (*the owner*, 22/12 night: the trim takes fuel off
-3 and its weak strokes rise; shift the learning without losing what it
-catches on 2 and 4 — `proposals.md`'s C31, taken straight into this
-release; `open.md` S1, *Why the trim takes from 3*; `ecu/README.md`,
-*The trim's target*). On B cylinder 3 is the calmest of the four by the
-mean roughness, the rule levels the means, and with the means level 1
-and 3 still carry two to four times 4's weak strokes. **What is
-written**: at a window's end 1,229 — 0.3 units of mean roughness — is
-added to the sums of 1 and of 3 before the rule reads them, so it feeds
-the two until their means stand 0.3 units under 2 and 4's; the dead
-band, the reach, the four's sum and every request as they are. The
-ECU's roughness as sent — 202, 0x6B0, the display's page 3 — is not
-touched: **1 and 3 resting about 0.3 under 2 and 4 on page 3 is the
-target met, not a fault of the reading.**
-
-**The target, predicted before it is made** — on the 25-minute stop,
-beside `108` (release 6 trimming from B, 41 minutes) and the replay of
-nine stops (`cylfuel.py trim … --centre 1=128 2=128 3=138 4=134 --target
-1=-0.3 3=-0.3`):
-- **the ECU's own roughness, the stop's mean from its fifth minute**
-  (`ecuframe.py --minutes`): **1 and 3 each under the mean of 2 and 4,
-  by 0.3 units and within 0 to 0.6** (the dead band either side of the
-  target); `108`: level, +0.00 / +0.01 / −0.05 / +0.04;
-- **the four bytes on 0x6B2 through the stop** (`ecuframe.py`, the
-  selection; `bursttime.py --steps`): **(1 + 3) less (2 + 4) of the
-  stop's mean bytes at +2 and over** — B's own is +4, `108` ended at
-  −2 (129 / 127 / 134 / 138), the replay's nine stops give +5.6 with
-  the target for +2.6 without; **3 not at its reach's floor, 134, at
-  the stop's end**; the four's sum 528 at every status;
-- **weak strokes by the mark, a thousand of each cylinder's own**
-  (`cylscan.py --windows`, 0–25): replayed over the nine stops **3.5 /
-  2.2 / 2.8 / 2.1 for 4.2 / 1.7 / 3.5 / 1.7** by release 6's rule;
-  `108` itself gave 5.5 / 3.4 / 4.3 / 1.3 and replays to 4.4 / 4.6 /
-  3.5 / 1.6. **On one stop: 3's under `108`'s 4.3 and 1's under its
-  5.5; 4's and 2's may stand higher than `108`'s — the price, as
-  replayed.** A stop's weak strokes move by a factor of two between
-  days whatever is done, so this line is settled on the stops after
-  it, not on this one;
-- **the four together as before**: `--expect rpm= advance= fuel_lh=
-  misf_ecu=` as above, IdleHealth and the four's weak strokes within
-  their ranges on the trim (the replay's sum 2.6 for 2.7 a thousand:
-  no gain predicted for the four, only who carries it); **032 not
-  moved by it** (the four's sum kept) beyond the write's reset;
-- **what would speak against it**: 3's or 1's weak strokes no lower
-  with their bytes higher (their `fall` in the fit not the engine's),
-  or 4's spells — five minutes at 8 weak strokes and more — left
-  longer than on `108`, where the trim cut them. Either is a reason to
-  go back, not to raise the target.
-
-**Rollback**: release 6 (`5a8fdb09…30f8`), one write — or **release 8**
-(`7afbdac2…108a`, `…-air-target-tel8`) to keep the target and drop the
-spark's table. **The target alone needs no write to switch off**: a FIX
-(the brake three times, or `ecufuel.py --fix`) holds B and stops the
-trim as before. The kept records' compatibility is release 6's, so the
-four the trim has learnt — or a FIX — are expected to read whole after
-the write, either way; step 3 reads which it is.
 
 ## The ECU's own frame, 0x6B0 — why it is read
 
@@ -847,8 +675,8 @@ figures only (003), there being no pulls.
 **Read on the image in the ECU** (*decision* of 11/12, made for
 Stage Z and kept through every image since): a repair is read with
 the captures on the same image as its baseline (today
-`cyl2860-adv8-swing6-throttle-gate-wot4-tel4`, from its first captured
-drive), or on the original written back before it.
+`cylb-adv8-swing6-throttle-gate-wot4-air-target-closed-tel8`, release 7,
+from `115`), or on the original written back before it.
 
 **The owner's decision** (10/12 evening, after the review of 10/12, `../proposals.md`): Step 3
 is **repair A** — the cleaner soaked in the chambers and inlet ports
@@ -1223,6 +1051,28 @@ ranking is.
   spread; **B again** (`114`) **1 against** (−4.0 → +2.5 %), the rest as
   predicted. The probe's own verdicts: `open.md` S1, *One contrast at a
   time* — **the two axes 59° apart, a miss as written**.
+- **Release 7, read on `115`** (22/12 night, a drive at a light pedal
+  and a warm stop of 26½ minutes, no pulls asked; `closedflag.py`;
+  `check 115 --before 108 --record closed-spark-target`; the text: this
+  file at [`0b529d9`](https://github.com/PoJD/aqyecu/blob/0b529d9/docs/engine-health/plan.md)).
+  **The spark's step at a flip gone, as predicted** (the median 0.00 °CA,
+  one flip of 1,216 at 6 and over; at `A6` 22–26 4.5, under 22 13.9:
+  both as predicted); **the episodes as before**, 2.06 a minute, as
+  predicted; **the ECU's counts after a flip against it: 19 for two or
+  fewer** — by the minute spent there no more and no fewer than with the
+  step (`open.md` S3, *The same 64*), so the step was not what they
+  count; the engine speed and the fuel as predicted, **the advance
+  against** (9.2° for 7.7°, the learnt idle air reset by the write, as
+  on `103`; *reasoned*), the ECU's misfires under their range (0.52 a
+  minute, not read for want of a spread). **The target met**: 1 and 3
+  0.28–0.30 of a unit under 2 and 4; (1 + 3) − (2 + 4) of the stop's
+  mean bytes +4.9; 3 never at its reach; the sum 528; the weak strokes a thousand on
+  1 / 2 / 3 / 4 1.8 / 0.6 / 2.0 / 1.6 for `108`'s 5.5 / 3.4 / 4.3 /
+  1.3 — 3's and 1's under it as predicted, further than replayed, and
+  on one stop. No knock at the pedal's cells, the fall after a blip not
+  read. **Not foreseen**: what the kept RAM held did not outlive the
+  write; the fuel cut at a held pedal, which the step had covered
+  (`open.md` S12, *The fuel cut at a held pedal*).
 - **Step 3, repair A — the soak of 3's and 4's chambers and inlet
   ports, and the EPR flush** (a repair: the pulls and the warm stop
   both): `--expect floor_d3+@H13 swells_h-@H1

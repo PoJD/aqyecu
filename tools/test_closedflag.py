@@ -121,7 +121,8 @@ class Sides(unittest.TestCase):
         tel, second = spark_rows(rows, 12.0, 24.75)
         cap = {"name": "x_z1.txt", "floor": 35, "moving_min": moving / 60, "flips": 2,
                "chatter": 0, "episodes": 0, "turns": turns, "in_chatter": set(),
-               "sides": closedflag.sides(rows, 35, turns, tel, second), "counts": (3, 2)}
+               "sides": closedflag.sides(rows, 35, turns, tel, second), "counts": (3, 2),
+               "cuts": [(3.2, 0.8, 1.2, 2400.0, 50.0, 17), (3.3, 0.1, 1.2, 2400.0, 50.0, 27)]}
         out = io.StringIO()
         closedflag.report([cap], out=out)
         text = out.getvalue()
@@ -131,6 +132,8 @@ class Sides(unittest.TestCase):
         self.assertIn("    the cells moved            2    12.00    24.75   +12.75    100%", text)
         self.assertNotIn("1,550-2,050 rpm", text)
         self.assertIn("misfire counts with the car moving: 3, 2 of them within 0.6 s", text)
+        self.assertIn("the fuel cut with the car moving: 2 times, 1 of them at a held pedal "
+                      "(A6 over 22; 10.02 a minute)", text)
         out = io.StringIO()
         closedflag.report([dict(cap, sides=None)], out=out)
         self.assertIn("no 0x6B1: the spark each side not read", out.getvalue())
@@ -150,6 +153,32 @@ class Counts(unittest.TestCase):
         self.assertEqual(closedflag.counts(rows, turns, []), (0, 0))
 
 
+class Cuts(unittest.TestCase):
+    @staticmethod
+    def with_b1(rows, spans):
+        return [(r[0], r[1], r[2], 0 if any(a <= r[0] < b for a, b in spans) else 39, *r[4:])
+                for r in rows]
+
+    def test_a_cut_is_b1_at_nought_dated_from_the_flag_and_named_by_the_load(self):
+        # the pedal let go at 2 s, cut at 3.2; held at the switch from 6 s, cut at 7.2
+        rows = self.with_b1(drive([(2, 60), (2, 35), (2, 60), (2, 36), (1, 60)]),
+                            [(3.2, 4.0), (7.2, 7.5)])
+        tel = [ecuframe.Row(3.1, 0, 0, {"load": 17}), ecuframe.Row(7.1, 1, 0, {"load": 27})]
+        found = closedflag.cuts(rows, 35, tel)
+        self.assertEqual([(t, round(long, 2), round(stood, 2), a6)
+                          for t, long, stood, _, _, a6 in found],
+                         [(3.2, 0.8, 1.2, 17), (7.2, 0.3, 1.2, 27)])
+        self.assertEqual([c[0] for c in closedflag.held(found)], [7.2])
+        # no load beside it: a cut, and not said to be at a held pedal
+        self.assertEqual([c[5] for c in closedflag.cuts(rows, 35, [])], [None, None])
+        self.assertEqual(closedflag.held(closedflag.cuts(rows, 35, [])), [])
+
+    def test_a_standing_or_stopped_engine_has_no_cut(self):
+        for rpm, kmh in ((0.0, 0.0), (800.0, 50.0), (2400.0, 0.0)):
+            rows = self.with_b1(drive([(2, 35)], rpm, kmh), [(0, 9)])
+            self.assertEqual(closedflag.cuts(rows, 35, []), [])
+
+
 class OnTheCar(unittest.TestCase):
     """`109`, the last drive on release 6: the factory's released-pedal
     table above the idle's rows -- what release 7 is read against."""
@@ -164,6 +193,26 @@ class OnTheCar(unittest.TestCase):
         self.assertEqual(sorted(cells)[len(cells) // 2], 12.0)
         self.assertEqual(sum(abs(s) >= 6.0 for s in cells), 190)
         self.assertEqual(cap["counts"], (4, 3))
+        self.assertEqual((len(cap["cuts"]), len(closedflag.held(cap["cuts"]))), (23, 0))
+
+    def test_115_turns_with_no_step_and_cuts_the_fuel_at_a_held_pedal(self):
+        """The first drive on release 7: the step gone over the cells
+        moved, the switch turning as before, and eleven of the overrun's
+        fuel cuts at a pedal still held."""
+        cap = closedflag.read(os.path.join(FIXTURES, "115_tel8r7_z1.txt"))
+        self.assertEqual((cap["floor"], cap["flips"], cap["chatter"], cap["episodes"]),
+                         (35, 1575, 1328, 40))
+        cells = [clear - shut for _, rpm, load, shut, clear in cap["sides"]
+                 if closedflag.in_cells(rpm, load)]
+        self.assertEqual(len(cells), 1216)
+        self.assertEqual(sorted(cells)[len(cells) // 2], 0.0)
+        self.assertEqual(sum(abs(s) >= 6.0 for s in cells), 1)
+        self.assertEqual(cap["counts"], (21, 19))
+        held = closedflag.held(cap["cuts"])
+        self.assertEqual((len(cap["cuts"]), len(held)), (31, 11))
+        self.assertTrue(all(23 <= c[5] <= 28 for c in held))
+        # never before the flag had stood set for the ECU's own delay
+        self.assertGreater(min(c[2] for c in cap["cuts"]), 0.75)
 
     def test_a_capture_without_the_second_frame_has_its_flips_alone(self):
         cap = closedflag.read(os.path.join(FIXTURES, "24_mafswap_drive_z1.txt"))

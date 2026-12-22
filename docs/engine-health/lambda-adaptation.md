@@ -23,7 +23,7 @@ row here says where it went. Marks as in `open.md`: *owner*, *general*
 
 ---
 
-## Where it stands — 22 December 2026
+## Where it stands — 23 December 2026
 
 *Each reading is in *The readings*, its drive in `idle-log.md`. (The
 full text before 18/12: [lambda-adaptation.md at b511687](https://github.com/PoJD/aqyecu/blob/b511687/docs/engine-health/lambda-adaptation.md).)*
@@ -70,6 +70,12 @@ part-load cell at the top of its range again (+8.59 on 21/12, +8.6 on
 `86`), **1.4 from VW's +10** (the workshop's reading; the ECU's own
 fault for it is at +22.7, *What 032 is, and how it learns*). No cause's
 rank moved.
+**Reset again on 22/12, 22:35** (the write of release 7, no fuel
+map touched) **and learnt as after every write**: 0 / 0 → **−6.25 /
++7.81** by the end of one drive of 20 minutes and a stop of 26½ (`115`;
+−7.81 and +8.59 the furthest each went). −7.03 / +7.03 stood before the
+write, so both cells are back within a step or two in under an hour. No
+cause's rank moved.
 
 **Read at the desk, 22/12 — the loop by engine speed and load** (*What
 032 is, and how it learns*, the bullet of that name): with the two cells
@@ -588,6 +594,7 @@ date; the files `test/fixtures/vcds/vcds-*-032*.csv`):
 | 22/12, 12:16 | **−7.81 / +7.81** (the display) | The end of that drive: seven minutes of warm idle in all, one full-throttle pull (*the owner*; Air 91.65 g/s at most), the intake at 21 °C — **the idle cell two steps down within the drive** |
 | 22/12, 14:00 | **−7.81 / +8.59** (the display) | The end of the second drive: 54.7 km on the trip, no pull, two minutes of warm idle, the intake at 26 °C (48 at most) — **the part-load cell a step up, at the top of its range** |
 | 22/12, 19:16 | **−7.03 / +7.03** (the display's page 6) | The last drive before release 7's write, a short one (oil 77–79 °C, no warm stop, no pull): both cells a step under 14:00's size; the last 032 before the write resets it |
+| 22/12, 22:57–23:54 | **0 / 0 → −6.25 / +7.81** (`115`, the frame; −7.81 and +8.59 at the furthest) | **Release 7 written** (the released pedal's spark, the trim's target; the four's sum kept): a drive of 20 minutes at a light pedal, a warm stop of 26½ minutes with the trim running, the intake 15 → 51 °C. As after every write since `90`; the learnt idle air −0.94 g/s at the end |
 
 ## What the data say
 

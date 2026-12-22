@@ -4577,3 +4577,44 @@ with the engine running and the hood open, no drive between the stops;
 **The rear lights renewed** that morning (`vehicle-history.md`): the
 supply at the idle does not tell the days before from the days after
 (13.41–13.57 V on `98`–`103`).
+
+## 22 December 2026, night — release 7 written; its drive at a light pedal and a warm stop
+
+- **Repairs:** the ECU written with
+  `cylb-adv8-swing6-throttle-gate-wot4-air-target-closed-tel8`,
+  **release 7** (SHA-256 `10fdeee6…b6cf`) over release 6, 22:35: the
+  black cable, `--slow`, the first try, the checksum 4F1E matched, no
+  read-back — the released pedal's spark at the main map's from 1,800
+  rpm, the trim's target for cylinders 1 and 3. Then VCDS by *the
+  owner*, no codes given. **What the trim had learnt did not outlive
+  the write** (the first status IMAGE, 128 / 128 / 138 / 134 on 1 / 2 /
+  3 / 4).
+- **Tests:** one captured drive, `115` (22:57–23:54, the capture alone,
+  no VCDS): the start at 23:00 with the oil at 45 °C, 20 minutes moving,
+  most of it at a light held pedal as asked, one full-throttle stretch,
+  then **26½ minutes standing with the trim running**.
+- **Changes after:**
+  - *measured:* **the spark's step at the closed-throttle flag gone**
+    (0.00 °CA at the median, 1 of 1,216 flips at 6 and over; 12.0 and
+    99 % before), the flag turning as before; the car's acceleration at
+    a light pedal half as uneven (0.81 for 1.55 km/h a second). **Eleven
+    fuel cuts at a pedal still held**, 27 on the nine drives before.
+    The ECU's misfire counts at a flip 19, predicted two or fewer.
+    **The stop**: the grade 33, minutes 2–10 at 34 the calmest of 59
+    stops; weak strokes 1.8 / 0.6 / 2.0 / 1.6 a thousand on 1 / 2 / 3 /
+    4 (`108` 5.5 / 3.4 / 4.3 / 1.3), the ECU's misfires 0.52 a minute
+    (1.07); 1 and 3 0.28–0.30 of a unit under 2 and 4, the target; the
+    four 129 / 130 / 136 / 133 at the end. The engine speed with the
+    clutch in and the pedal let go rises by 48 rpm at the median (33 on
+    the nine drives before). One knock at full throttle, five at part
+    throttle. 032 0 / 0 → −6.25 / +7.81. The fault page empty
+    throughout, the lamp only at the bulb check; 158,339 → 158,351 km.
+  - *felt* (*the owner*): the jerking when crawling along gone, "a
+    really very positive change"; at a release it still jerks, at the car
+    "about as before", the same night "not even that much"; **at a gentle pedal now and then a jerk "as if it
+    lost power"**; on shifting, the clutch in and the pedal let go, the
+    engine speed goes up a little; the idle very calm, `IdleHealth`
+    "definitely better, at times under 30, mean 32–35".
+  - *not known:* whether each jerk left at a gentle pedal is a fuel cut
+    (`open.md` S12); whether the stop's few weak strokes hold over a
+    second stop.

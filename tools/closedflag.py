@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """The closed-throttle flag while the car moves: how often it turns, and
-the spark each side of it.
+the spark each side of it -- and the fuel cuts it brings at a held pedal.
 
 Written 22/12/2026 for `docs/engine-health/open.md` S12, *the owner's*
 jerk at a light held pedal, and for the image that answers it
@@ -38,10 +38,18 @@ For each capture, **moving** (`MOVING_KMH` and over, the engine over
 * **the ECU's misfire counts with the car moving** (0x6B0's counters,
   `misfthreshold.rises()`), and how many of them came within
   `AFTER_FLIP_S` after a flip (open.md S3, *The same 64 against the
-  closed throttle's flag*).
+  closed throttle's flag*);
+* **the fuel cuts, and those at a held pedal** (a capture with 0x6B0):
+  with the flag set 1.2 s (1.0 in 4th, 0.8 in 5th) over about 1,830 rpm
+  the ECU shuts every injector, whatever the load (`ecu/README.md`,
+  *The overrun's fuel cut*), and 0x280's torque byte b1 reads 0 while it
+  does. A pedal let go leaves the load `A6` at 6 to 21; **a cut over
+  `HELD_LOAD` is at a pedal still held**, the flag set by the lever just
+  resting on the idle actuator -- the driver feels the engine go
+  (open.md S12).
 
     python tools/closedflag.py FILE...           a block a capture, and the captures together
-    python tools/closedflag.py FILE... --flips   every flip in an episode too: time, speed, load, the spark each side
+    python tools/closedflag.py FILE... --flips   every flip in an episode too: time, speed, load, the spark each side; and every fuel cut
 
 Read only. Standard library only."""
 from __future__ import annotations
@@ -78,6 +86,8 @@ LOAD_BANDS = (0, 22, 26, 30, 36, 44, 256)
 CELLS_RPM = (1550, 4300)  # where the image's nine cells carry the table
 CELLS_LOAD = (26, 48)
 AFTER_FLIP_S = 0.6        # a count this soon after a flip follows it
+CUT_RPM = 1100.0          # over the speed the fuel comes back at, less a margin
+HELD_LOAD = 22            # A6 at a cut over this: the pedal is held
 
 
 def floor_of(rows):
@@ -170,6 +180,37 @@ def sides(rows, floor, turns, tel, second):
     return out
 
 
+def cuts(rows, floor, tel):
+    """[(t, seconds, the seconds the flag had stood set, rpm, km/h, load)]
+    for every fuel cut with the car moving: 0x280's b1 at 0. The load is
+    0x6B0's last at the cut's start, None without one."""
+    load = [(r.t, r.fields["load"]) for r in tel
+            if r.page == 0 and "load" in r.fields]
+    load_t = [t for t, _ in load]
+    out, i, n = [], 0, len(rows)
+    while i < n:
+        t, rpm, _, b1, *_, kmh = rows[i]
+        if b1 != 0 or rpm <= CUT_RPM or kmh < MOVING_KMH:
+            i += 1
+            continue
+        end = i
+        while end < n - 1 and rows[end][3] == 0:
+            end += 1
+        first = i
+        while first > 0 and rows[first - 1][2] <= floor + FLOOR_OVER:
+            first -= 1
+        k = bisect.bisect_right(load_t, t) - 1
+        out.append((t, rows[end][0] - t, t - rows[first][0], rpm, kmh,
+                    load[k][1] if k >= 0 and t - load_t[k] < 1.0 else None))
+        i = end + 1
+    return out
+
+
+def held(found):
+    """The cuts at a pedal still held: the load over `HELD_LOAD`."""
+    return [c for c in found if c[5] is not None and c[5] > HELD_LOAD]
+
+
 def counts(rows, turns, tel):
     """(the ECU's misfire counts with the car moving, those within
     `AFTER_FLIP_S` after a flip)."""
@@ -208,11 +249,13 @@ def read(path):
     out = {"name": os.path.basename(path), "floor": floor,
            "moving_min": moving / 60.0, "flips": len(turns),
            "chatter": len(chat), "episodes": count, "turns": turns,
-           "in_chatter": set(chat), "sides": None, "counts": None}
+           "in_chatter": set(chat), "sides": None, "counts": None,
+           "cuts": None}
     if any(f.can_id == m59tel.CAN_ID2 for f in frames):
         tel, _, second = ecuframe.read_both(path, frames)
         out["sides"] = sides(rows, floor, turns, tel, second)
         out["counts"] = counts(rows, turns, tel)
+        out["cuts"] = cuts(rows, floor, tel)
     return out
 
 
@@ -240,6 +283,13 @@ def step_lines(found, out):
     line("the cells moved", [s for s in found if in_cells(s[1], s[2])])
 
 
+def cut_line(found, minutes, out):
+    at = held(found)
+    print(f"    the fuel cut with the car moving: {len(found)} times, {len(at)} of them "
+          f"at a held pedal (A6 over {HELD_LOAD}; {len(at) / minutes:.2f} a minute)",
+          file=out)
+
+
 def report(caps, show_flips=False, out=sys.stdout):
     pooled = []
     for c in caps:
@@ -258,6 +308,7 @@ def report(caps, show_flips=False, out=sys.stdout):
         step_lines(c["sides"], out)
         print(f"    the ECU's misfire counts with the car moving: {c['counts'][0]}, "
               f"{c['counts'][1]} of them within {AFTER_FLIP_S} s after a flip", file=out)
+        cut_line(c["cuts"], per, out)
         pooled += c["sides"]
         if show_flips:
             by_t = {s[0]: s for s in c["sides"]}
@@ -269,6 +320,12 @@ def report(caps, show_flips=False, out=sys.stdout):
                         if s else "    -        -        -")
                 print(f"      {'on ' if closing else 'off'}            {t:8.2f}  {rpm:5.0f}{tail}",
                       file=out)
+            print("    every fuel cut:      t      s   flag set    rpm   km/h   A6", file=out)
+            for t, long, stood, rpm, kmh, a6 in c["cuts"]:
+                print(f"                {t:8.2f}   {long:4.2f}       {stood:4.2f}  {rpm:5.0f}   "
+                      f"{kmh:4.0f}  {a6 if a6 is not None else '-':>3}"
+                      f"{'   the pedal held' if a6 is not None and a6 > HELD_LOAD else ''}",
+                      file=out)
     if len(caps) > 1 and pooled:
         moving = sum(c["moving_min"] for c in caps)
         print(f"together: {len(caps)} captures, {moving:.0f} min moving, "
@@ -279,6 +336,9 @@ def report(caps, show_flips=False, out=sys.stdout):
         both = [c["counts"] for c in caps if c["counts"]]
         print(f"    the ECU's misfire counts with the car moving: {sum(a for a, _ in both)}, "
               f"{sum(b for _, b in both)} of them within {AFTER_FLIP_S} s after a flip", file=out)
+        read_ = [c for c in caps if c["cuts"] is not None]
+        cut_line([x for c in read_ for x in c["cuts"]],
+                 sum(c["moving_min"] for c in read_), out)
 
 
 def main(argv=None):
@@ -286,7 +346,7 @@ def main(argv=None):
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("files", nargs="+", metavar="FILE")
     ap.add_argument("--flips", action="store_true",
-                    help="every flip in chatter too")
+                    help="every flip in chatter and every fuel cut too")
     a = ap.parse_args(argv)
     report([read(p) for p in a.files], a.flips)
     return 0
