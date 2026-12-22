@@ -1,6 +1,6 @@
 # R6 and C14 · resume here
 
-Snapshot `tel8-r6-20261222` · 0/30 completed · 0 blocked.
+Snapshot `tel8-r6-20261222` · 1/30 completed · 0 blocked.
 
 Read [SPEC.md](SPEC.md) before resuming. Run from the repository root.
 
@@ -8,21 +8,21 @@ Read [SPEC.md](SPEC.md) before resuming. Run from the repository root.
 
 `python3 -I docs/audit/engine-health/work/scripts/queue.py next`
 
-**Next: P01 · C14 pilot: verify the recording windows**
+**Next: S01 · Account for the change set**
 
-For each of six files report frame count, time span, gaps, resets and observed set markers versus plan. State clock units, detection rule and missing evidence. Save a reproducible offline counter. Stop here for the first handoff. No ranking or trim verdict.
+Map changed paths from A012 through the snapshot to task IDs or justified exclusions, using A015 and A018 as intermediate boundaries. Include active recipe components inherited from earlier work and companion interfaces. Split uncovered changes into new tasks before synthesis.
 
-Pilot only. End the batch after P01 and verify recovery in a fresh session.
+First resume: verify the remote P01 result and its counter before starting S01.
 
 [Task definitions](tasks/queue.json) · [Inputs](MANIFEST.json) · [Findings](findings/INDEX.md) · [Prior work](INVENTORY.md)
 
 | ID | State | Scope | Requires |
 |---|---|---|---|
-| P01 | ready | C14 pilot: verify the recording windows | — |
-| S01 | waiting | Account for the change set | P01 |
+| [P01](results/P01.json) | done | C14 pilot: verify the recording windows | — |
+| S01 | ready | Account for the change set | P01 |
 | S02 | waiting | Identify the release and the installed evidence | S01 |
 | S03 | waiting | Reconcile earlier reviews | S01 |
-| D01 | waiting | Check the telemetry decoder | P01 |
+| D01 | ready | Check the telemetry decoder | P01 |
 | D02 | waiting | Check capture boundaries and time alignment | D01 |
 | D03 | waiting | Check recognition and denominators | D02 |
 | C01 | waiting | Reconstruct the C14 sequence | D02 |
