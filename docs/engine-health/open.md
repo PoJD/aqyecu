@@ -2065,7 +2065,12 @@ B, two steps
   begins on the four the stop before left, not on the warm engine's;
   the long warm stops come to about the same place each time. Whether
   that costs the first minutes of a stop anything is not readable off
-  the display (`../proposals.md` C24).
+  the display (`../proposals.md` C24). *The owner*, 22/12: CylConfig
+  reads −1 now and then at an idle while the four move — the
+  converter's rule at each step (a status that differs from the one
+  before is "not known" for 160 ms), not the ECU's bytes, which move
+  two at once in one status on `108`'s eleven steps; nothing of the
+  engine's (`../proposals.md` E13).
 - **Weak strokes by the cylinder's own byte** (22/12, for *the owner's*
   question whether 4's weak spells answer its fuel; the 18 standing
   stretches of `97`–`114` in `cylinder-fuel.csv`, each cylinder's weak
