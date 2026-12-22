@@ -1,14 +1,12 @@
 # R6 and C14 · resume here
 
-Snapshot `tel8-r6-20261222` · 1/31 completed · 3 in progress · 0 blocked.
+Snapshot `tel8-r6-20261222` · 2/31 completed · 2 in progress · 0 blocked.
 
 Read [SPEC.md](SPEC.md) before resuming. Run from the repository root.
 
 `python3 -I docs/audit/engine-health/work/scripts/queue.py check`
 
 `python3 -I docs/audit/engine-health/work/scripts/queue.py next`
-
-**In progress · I01 · Idle stability with fewer ECU flashes** · started 2026-12-22 10:56:00 CET
 
 **In progress · S01 · Account for the change set** · started 2026-12-22 10:56:00 CET
 
@@ -21,7 +19,7 @@ Waiting for active tasks to finish.
 | ID | State | Scope | Requires |
 |---|---|---|---|
 | [P01](results/P01.json) | done | C14 pilot: verify the recording windows | — |
-| I01 | **in progress** | Idle stability with fewer ECU flashes | P01 |
+| [I01](results/I01.json) | done | Idle stability with fewer ECU flashes | P01 |
 | S01 | **in progress** | Account for the change set | P01 |
 | S02 | waiting | Identify the release and the installed evidence | S01 |
 | S03 | waiting | Reconcile earlier reviews | S01 |
