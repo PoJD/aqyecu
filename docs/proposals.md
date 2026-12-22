@@ -395,8 +395,9 @@ closed with C22).
 
 ### C26. The knock at part throttle — its cells first
 
-*New 22/12 (the display: Knocks 7 on each of the day's two drives, with
-no pulls on either — the owner; `103`: 28 knocks at part throttle on
+*New 22/12 (the display: Knocks 7 on each of the day's two drives, none
+in the first's one pull and the second without a pull — the owner;
+`103`: 28 knocks at part throttle on
 cylinder 2, most in 5th at 3,000–4,000 rpm, the retard held at 9–10.5
 °CA for minutes; `engine-health/open.md` S4, S5).* The image's knock
 work was all at full throttle from 4,500 rpm; part throttle was never

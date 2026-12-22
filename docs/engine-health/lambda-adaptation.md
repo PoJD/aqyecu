@@ -526,7 +526,7 @@ date; the files `test/fixtures/vcds/vcds-*-032*.csv`):
 | 22/12, 02:06–02:17 | **−3.12 → −4.69 / +7.03** (`114`) | B again: given back within the ten minutes |
 | 22/12, 03:43 | **−6.25 / +7.03** (the display's page 6, the engine running) | **The trim running, a second long stop**: a short drive and 27 minutes of warm idle (the MFD in, no capture), the four's sum kept, the intake at 38 °C (54 at most). The idle cell a step or two under `114`'s end — **it did not rise over this trimmed stop**, where it rose 2.35 points over `108`'s with the intake at 64 °C; its value at the stop's start not photographed |
 | 22/12, 11:54 | **−6.25 / +7.81** (the display's page 6, the engine running) | A minute into the warm idle of the first daylight drive with the trim running (no capture); the four at 132 / 126 / 134 / 136 on 1 / 2 / 3 / 4, the sum 528 |
-| 22/12, 12:16 | **−7.81 / +7.81** (the display) | The end of that drive: seven minutes of warm idle in all, no pull (*the owner*; Air 91.65 g/s at most), the intake at 21 °C — **the idle cell two steps down within the drive** |
+| 22/12, 12:16 | **−7.81 / +7.81** (the display) | The end of that drive: seven minutes of warm idle in all, one full-throttle pull (*the owner*; Air 91.65 g/s at most), the intake at 21 °C — **the idle cell two steps down within the drive** |
 | 22/12, 14:00 | **−7.81 / +8.59** (the display) | The end of the second drive: 54.7 km on the trip, no pull, two minutes of warm idle, the intake at 26 °C (48 at most) — **the part-load cell a step up, at the top of its range** |
 
 ## What the data say

@@ -183,8 +183,9 @@ is off is its two constants (032 **−7.81 / +8.59** on the display at
 window reads up to two thirds over 1's with the fuel cut as at full
 throttle** (S5). The display, two drives with the trim running:
 DrvHealth 46 and 40, the ECU's misfires 1.0 and 1.1 a minute of warm
-idle, no fault, **Knocks 7 on each, and no pulls on either** (*the
-owner*) — part throttle, its cells not known without a capture — the
+idle, no fault, **Knocks 7 on each — a pull on the first with nothing
+retarded in it, none on the second** (*the owner*) — part throttle, its
+cells not known without a capture — the
 trim's four walking with each stop (S1, *The trim on the car*), and
 `Unhealthy` latched on both (the converter's; *the owner*: while
 driving, when he does not know; he suspects the ECU's added frames,
@@ -819,8 +820,9 @@ the load, 16/12)**; H4's form, the coil 2 and 3 share, set aside 17/12
   every pull to the top on `gate`; on `wot3` none from 5,900 rpm and
   none at the limiter); S5 field 4 high in 026 in neutral — and with
   the fuel cut while driving (22/12); **by the display 7 knocks on each
-  of 22/12's two drives, with no pulls** (*the owner*; S4's, his
-  decision); 8w kept for later.
+  of 22/12's two drives, none in the first's one pull, the second
+  without a pull** (*the owner*; S4's, his decision); 8w kept for
+  later.
   **The fields run in firing order — 1, 3, 4, 2** (above; S4,
   *Which cylinder a field is*). *Until 17/12 this read "the cylinder 4
   knock window" (`refuted.md` B).*
@@ -3786,8 +3788,8 @@ retard — each knock's decay counted several times, *By events* below):
   then lugged in 5th — or the knock sensor's window on 2 (H5) reading
   more in that state; one drive, not read further until a second showed
   it. **22/12: the display has knocks at part throttle again, 7 on each
-  of two drives without a pull — the cylinder and the cells not shown**
-  (*The display's two drives of 22/12*, below).
+  of two drives, none in a pull — the cylinder and the cells not
+  shown** (*The display's two drives of 22/12*, below).
 - **Warm intake air on release 6** (`107`, `109`, 21–22/12; *measured*,
   `ecuframe.py --knocks`; the spark maps release 3's). `107`: eight
   pulls in air under 12 °C, 28.7 s at 4,800–5,900 rpm, **no knock**.
@@ -3810,13 +3812,12 @@ retard — each knock's decay counted several times, *By events* below):
   the car: a few knocks, far fewer than the other day. Eighteen seconds,
   one drive; he watches it on the MFD.
 - **The display's two drives of 22/12** (`display.csv`; the MFD in, no
-  capture): **Knocks 7 on each, and no pulls on either** (*the owner*).
-  The converter's page 5 has the first with DrvRetard 0.00 — one stretch
-  its rule took for a pull (Air 91.65 g/s, 164 Nm and 92 kW at most),
-  nothing retarded in it — and the second with none (Air 35.31 g/s at
-  most, DrvRetard not known). So the fourteen came in ordinary driving,
-  at part throttle, their engine speed, load and cylinder kept by
-  nothing (`../proposals.md` C26, E12). **S4's, not a symptom of its
+  capture): **Knocks 7 on each**. The first held a full-throttle pull
+  (*the owner*; Air 91.65 g/s, 164 Nm and 92 kW at most) with nothing
+  retarded in it (PullRetard and DrvRetard 0.00), the second none
+  (*the owner*; Air 35.31 g/s at most, DrvRetard not known) — so the
+  fourteen came outside a pull, at part throttle, their engine speed,
+  load and cylinder kept by nothing (`../proposals.md` C26, E12). **S4's, not a symptom of its
   own** (*the owner's decision*, 22/12). Fault 0 on both. Against the captures:
   `103` 28 at part throttle, `109` three, `101` two, none on `94`,
   `97`–`100`, `102` and `107`.
