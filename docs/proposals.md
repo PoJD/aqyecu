@@ -65,7 +65,7 @@ flash). The eleven drives on the ECU's frame were read by engine speed and
 load for it (`engine-health/open.md` S4, *The whole range on the frame*;
 S3, *Off the idle on the frame*; S5; `engine-health/lambda-adaptation.md`,
 *The loop by engine speed and load*). **What the data carry, strongest
-first**: the fuel's two constants (C28); the fuel maps from 1,480 rpm,
+first**: the fuel maps from 1,480 rpm,
 which nothing has ever fitted (C23, with F8 before it); the trim's four
 through a cold start (C24); the knock at part throttle, whose cells are
 not known (C26, E12); the crank wheel's pair in the ECU's roughness (C25);
@@ -453,40 +453,6 @@ code keeps a threshold by cylinder; a desk step. *General*: 10° of
 retard held on one cylinder at a cruise costs its work and heats its
 exhaust; seven knocks a drive that decay at once cost nothing.
 
-### C28. The fuel's two constants brought to where 032 stands
-
-*New 22/12 (`engine-health/lambda-adaptation.md`, *The loop by engine
-speed and load*).* By cell the lambda controller stands within 2 % of
-nought wherever the loop is closed: **the fuel's shape fits this
-engine. Its level does not** — after every reset the ECU learns +5 to
-+8.6 % at part load and −5 to −8 % at the idle, the part-load cell 1.4
-from VW's +10 on 22/12. **What that costs**: after every write or
-clearing the first drive runs on the unlearnt constants — full
-throttle, open loop, on up to 5–8 % less fuel than the learnt engine's
-(the front probe there 0.76–0.85 V from a reset, 0.79–0.87 learnt), on
-the very drives the pulls are read on; and a cell that reaches its
-limit files a fault (*general*). **The change**: the injection's
-constant up by what the part-load cell holds and the idle's additive
-term down by what the idle cell holds, so that 032 learns round 0 / 0
-and keeps its whole range for what moves by the day. **At the desk
-first, no car**: where `C829` is added (`ecu/README.md`, *The lambda
-controller*: not traced), which constant scales the injection time,
-and what the two cells are in its units. **A way with no new code**
-(*reasoned*, not checked): the four maps multiply every cylinder's
-fuel, so the idle's four lowered together (their sum from 528 towards
-512 — the idle cell followed the sets' sums on F, `100` and `113`)
-and the rows from 1,480 rpm raised together by what the
-part-load cell holds do most of it with `cylfuel.py recipe --idle …
---set …` alone. Not the cells' own arithmetic — an additive term works
-at every small injection, not on two rows of engine speed, and whether
-the factor runs at full load is C23's first question — so 032 after it
-says how near it came. **What it is not**: a repair —
-the causes in `lambda-adaptation.md` stay as ranked, and a cell that
-reads −2 after the change says what −8 said before: the record's zero
-moves, and the change's size is written with it. Read on 032 after the
-write: both cells within two steps of nought at the first warm stop's
-end. *The owner decides whether a reading he watches is to be moved.*
-
 ### C29. The spark with the pedal released, above the idle
 
 *New 22/12 (`engine-health/open.md` S3, *Off the idle on the frame*; S4,
@@ -816,6 +782,11 @@ is ever made for another reason**, by what it would give:
   It mixes 3's part, the crank wheel's alternation (about an eighth, not
   combustion) and the common part, and a steady pattern between the
   cylinders lifts it; but every capture since 24/9 is read on it.
+- **The fuel's two constants brought to where 032 stands** (was C28:
+  the injection's constant and the idle's additive term moved by what the
+  two cells hold, so that 032 learns round 0 / 0) — closed by the owner,
+  22/12: nought is not the goal, and the change would lose the clear tie
+  to the readings before it.
 - **A revision B of the board** — closed 18/12 (*G*).
 - **A PIC18F26K80 in the same socket** (was E1: 64 K of program memory
   for 32 K, the same pins, nothing on the board) — closed by the owner,

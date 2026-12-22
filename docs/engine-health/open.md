@@ -200,8 +200,9 @@ lower on 1 and 4 and levels the cylinders by the mark, the weak strokes
 the same and `IdleHealth` 2 to 4 higher on every stop — the grade is
 made of the same wheel (S1, *The target, were it the wheel's*); **left
 as it is** (*the owner*). **What
-could be done about each is `../proposals.md`: C23–C26, C28, C29, E12,
-F9** — proposals, none a step.
+could be done about each is `../proposals.md`: C23–C26, C29, E12,
+F9** — proposals, none a step (C28, the fuel's constants moved to where
+032 stands, closed by *the owner*, 22/12).
 
 **C14's evening — one contrast at a time** (`109`–`114`, six standing
 stops; S1, *One contrast at a time*). *Measured*: each contrast answered

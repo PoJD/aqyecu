@@ -75,9 +75,11 @@ learnt the live controller stands within 2 % of nought in every cell the
 loop is closed in, so **nothing in the fuel's shape asks for a map —
 what is off is the two constants the cells hold**; and full throttle,
 open loop, is corrected by the part-load cell alone, so the first pulls
-after every write run leaner than the learnt engine's. What could be
-done with that in the image is `../proposals.md` C28 — a proposal; it
-names no cause and moves no rank.
+after every write run leaner than the learnt engine's. Moving the
+constants in the image to meet the cells was proposed (C28) and
+**declined by the owner, 22/12**: nought is not the goal, and the
+record's tie to its past readings would be lost. It names no cause and
+moves no rank.
 
 **Read at the desk, 21/12 — the front probe by cylinder** (`open.md` S1, *The mixture by cylinder, from the front probe*;
 `tools/probecyl.py`): the probe's ripple once an engine cycle gives the
