@@ -192,8 +192,15 @@ driving, when he does not know; he suspects the ECU's added frames,
 though RxLost reads 0 — not pursued for now). **Both observations are
 S4's, no symptom of their own** (*the owner's decision*, 22/12): 4
 rougher under load its third part, the knock at part throttle its
-first. **What could be done about each is `../proposals.md`: C23–C26,
-C28, C29, E12, F9** — proposals, none a step.
+first. **And whether nought is the trim's right target, the wheel
+being in 202** (*the owner's* question, the same day): at the idle the
+wheel's term is about 0.15 of the ECU's unit, 1 and 4 over and 2 and 3
+under; replayed with it as the target the trim stands 0.7 of a step
+lower on 1 and 4 and levels the cylinders by the mark, the weak strokes
+the same and `IdleHealth` 2 to 4 higher on every stop — the grade is
+made of the same wheel (S1, *The target, were it the wheel's*). **What
+could be done about each is `../proposals.md`: C23–C26, C28, C29, E12,
+F9** — proposals, none a step.
 
 **C14's evening — one contrast at a time** (`109`–`114`, six standing
 stops; S1, *One contrast at a time*). *Measured*: each contrast answered
@@ -2073,6 +2080,58 @@ B, two steps
   before is "not known" for 160 ms), not the ECU's bytes, which move
   two at once in one status on `108`'s eleven steps; nothing of the
   engine's (`../proposals.md` E13).
+
+  **The target, were it the wheel's and not nought** (22/12, *the
+  owner's* question: 202 holds the crank wheel's own unevenness — S4,
+  *The pair's term with the fuel counter standing* — so is nought the
+  wrong target, and what would the overrun's figures as the target have
+  done to `IdleHealth`; a scratch script on `cylfuel.trim_replay`, not
+  kept: every evaluation less the target, +w on 1 and 4 and −w on 2 and
+  3, the plant the fit's line, the evaluations put back to B by it; the
+  warm standing stops within the reach of B — `98`, `99`, `101`, `103`,
+  `107`, `109`, `114`, 120 minutes held, and `108`'s 41 trimmed.
+  `IdleHealth` is `idledips.roughness()` on the stop's strokes as the
+  bus had them, each cylinder's standing level moved by the fit's line
+  and put into the steps by `cylscan.py`'s stroke model: the standing
+  part alone, the weak strokes as driven). **The check**: with nought
+  on `108` the replay makes 13 steps and ends on 129 / 128 / 134 / 137
+  on 1 / 2 / 3 / 4, where the car made 11 and ended on 129 / 127 / 134 /
+  138. *Measured*, the seven held stops by their minutes, 1 / 2 / 3 / 4:
+
+  | the target on 1 and 4, 2 and 3 as much under | the stop's mean steps from B | level by the mark, % | highest less lowest | weak strokes a thousand, the four | `IdleHealth` |
+  |---|---|---|---|---|---|
+  | nought — the rule that runs | +1.4 / −0.4 / −1.7 / +0.6 | +0.7 / −1.9 / −0.4 / +1.6 | 4.0 | 2.27 | 35.1 |
+  | **0.15 — the idle's** | +0.7 / +0.3 / −1.0 / 0.0 | −0.6 / −0.7 / +0.8 / +0.5 | 2.4 | 2.36 | 37.8 |
+  | 0.22 | +0.4 / +0.7 / −0.7 / −0.4 | −1.3 / +0.1 / +1.3 / −0.1 | 3.1 | 2.45 | 39.3 |
+  | 0.5 — the overrun's at 1,500 rpm, as it reads | −0.9 / +1.7 / +0.8 / −1.6 | −3.5 / +2.1 / +3.7 / −2.3 | 7.4 | 2.90 | 46.6 |
+
+  (As driven, held: 40.3.) On `108`: 38.2 as driven and with nought;
+  **41.8 at 0.15** — the end 128 / 128 / 135 / 137, the levels +0.3 /
+  −0.7 / +0.2 / +0.2 — 45.1 at 0.22, 52.4 at 0.5.
+
+  **What it says.** He is right about 202: the rule that runs leaves 1
+  and 4 a point to a point and a half of a stroke over 2 and 3 — the
+  levels `108` ended on, above. The idle's target takes that out for
+  about **0.7 of a step off 1 and 4 and onto 2 and 3**. **It buys
+  nothing that is counted**: the four's weak strokes the same (3's 2.7
+  → 2.2 a thousand and 2's 1.0 → 0.8, 1's 3.6 → 4.2 and 4's 1.8 → 2.2),
+  and **`IdleHealth` reads 1.7 to 3.6 higher on every one of the eight
+  stops** — the grade is made of the bus's raw steps, the wheel's
+  alternation whole in them (about 8 of a grade), and 1 and 4 a little
+  over 2 and 3 cancels a part of it. So nought on 202 is the target the
+  display's own figure likes best, and the wheel's the one that levels
+  the cylinders by the mark; a per cent of a stroke between the pairs
+  is far under what the strokes' own scatter leaves to feel
+  (*reasoned*: the common part is 8–9 % of a stroke rms). **The
+  overrun's figures as they read are no target for the idle** — 0.5 and
+  over is the term at 1,500 rpm and up, and at the idle it makes every
+  figure worse. Nor is it what the trim lacks: the four's count is the
+  fuel's own limit (*The four together, set by set*, below).
+  *Not checked*: the size of the grade's gain from the trim itself —
+  the model has 40.3 → 35.1 where the car's trimmed stop read 38.2
+  against 37.6 to 44.6 on B's five; the difference between two
+  targets rests on the stroke model alone and is the same sign on
+  every stop (`../proposals.md` C25).
 - **Weak strokes by the cylinder's own byte** (22/12, for *the owner's*
   question whether 4's weak spells answer its fuel; the 18 standing
   stretches of `97`–`114` in `cylinder-fuel.csv`, each cylinder's weak
@@ -3962,6 +4021,39 @@ pair's term is no constant to take off**: half of (1 + 4) − (2 + 3) is
 +2.7 at 3,500–4,000 rpm on the overrun and −0.8 to −1.2 at part load
 there — so one cylinder against the other pair is not read off it at
 all, on the display or here.
+
+**The pair's term with the fuel counter standing, and at the idle**
+(22/12, *the owner's* question whether nought is the trim's right
+target when 202 reads 1 and 4 over nought with nothing burning; a
+scratch script, not kept: the evaluations with 0x480's fuel counter
+still for a second round them, warm, the car moving; the same eleven
+drives). (1 + 4 − 2 − 3) / 4, the drives' median:
+
+| engine speed, rpm | 1,400–1,600 | 1,600–1,800 | 1,800–2,000 | 2,000–2,250 | 2,250–2,500 | 2,500–2,750 | 2,750–3,000 | 3,000–3,500 | 3,500–4,000 | 4,000–4,500 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| the pair's term | +0.49 | +0.63 | +0.61 | +0.71 | +0.88 | +1.06 | +1.15 | +1.32 | +1.47 | +1.52 |
+| drives | 4 | 8 | 11 | 11 | 11 | 11 | 10 | 10 | 10 | 10 |
+
+**One figure on every drive** — each within 0.03 to 0.05 of the median
+to 3,000 rpm, 0.1 to 0.25 above — **and nothing inside the pairs** (1
+less 4 −0.04 to −0.11, 3 less 2 0 to +0.07 to 3,000 rpm): the crank
+wheel's two halves, the alternation the bus's engine speed carries at
+0.217 % (`cylscan.py --wheel`; *What `IdleHealth` is made of*: about 8
+of a grade). It stands through band 1 (1,520–2,520 rpm) with the band
+learnt: the learning does not take it out of these words.
+**At the idle it is not read**: there is no fuel cut under about 1,400
+rpm. Three ways to it: the law through the bands to 3,500 rpm, the
+engine speed to the power 1.28, gives **+0.22 at 790 rpm** (a straight
+line through nought from the lowest band +0.26, the square +0.14); and
+the ECU's roughness against the mark's level, which has the wheel taken
+out — at equal roughness 1 and 4 stand 1.2 points of level over the
+four's mean and 2 and 3 as much under on the 26 pieces of `97`–`103`
+(S1, *The ECU's roughness is each cylinder's level*), 1.4 to 1.6 on
+`108`'s trimmed stop: **+0.12 to +0.16** of the ECU's unit. **So at the idle 202 reads 1 and 4 about
+0.15 too rough and 2 and 3 as much too smooth** (0.12–0.22) — a
+quarter to a third of what the bus's speed carries there (5.0 points of
+level). What that does to the trim: S1, *The target, were it the
+wheel's*.
 
 **What the wheel cannot make** — 1 less 4 and 3 less 2, each pair on the
 same teeth (within 0.2 of nought on the overrun to 4,000 rpm, 0.4

@@ -389,9 +389,41 @@ nothing; or misfire detection's load gate from 1,520 rpm (the curve at
 `0x9380`: 31 / 31 / 32 at 1,520 / 2,000 / 3,000 rpm) raised to about
 44, which drops the lift's counts and leaves the idle's and every
 loaded cell's. *The counts off the idle cost nothing but the display's
-figure, so the gate alone is not worth an image*; what the term means
-for the trim is the owner's to weigh (a target of a cylinder's own was
-closed with C22).
+figure, so the gate alone is not worth an image.*
+
+**The trim's target at the wheel's term — replayed 22/12, at the
+owner's question** (is nought the wrong target with the wheel in 202,
+and what would the overrun's figures have done to `IdleHealth`;
+`engine-health/open.md` S4, *The pair's term with the fuel counter
+standing*; S1, *The target, were it the wheel's*). With the fuel
+counter standing the term is one figure on every drive, to a few
+hundredths: +0.49 at 1,500 rpm to +1.5 at 4,250. **At the idle about
+0.15** (0.12–0.22, by its law and by the mark's level). Replayed over
+eight warm stops with that as the target, the trim stands **0.7 of a
+step lower on 1 and 4 and higher on 2 and 3**, the cylinders level by
+the mark (highest less lowest 4.0 → 2.4 points), **the four's weak
+strokes the same** (2.27 → 2.36 a thousand) **and `IdleHealth` 1.7 to
+3.6 higher on every stop**: the grade is made of the bus's raw steps,
+the same wheel whole in them. The overrun's figures as they read (0.5
+and over) make every figure worse. **So for the trim: nothing** — a
+target of a cylinder's own stays closed (was C22), now with its
+figures.
+
+**For what is sent, his other half of it** (the ECU works the term out
+and the bus carries the figures less it): a curve of ten points by
+engine speed, the same on every drive, taken off the four words. *In
+the ECU*, before 0x6B0's pages are filled, 202 by VCDS left the code's
+own — a few dozen bytes and the curve (*reasoned*, not written), with
+an image written for another reason; taken off the words themselves it would move the counts
+and the trim too, which is the desk reading's to judge first. *Or with
+no image*: the same curve in `ecuframe.py` and in the converter (E12).
+**What it gives**: Rough on the display that is the cylinders' once the
+car moves, and the lift's counts no longer on 1 and 4 if the words
+themselves are corrected. **What it shows then** (S4, half of (1 + 4)
+− (2 + 3) under load against the overrun's): under load the pair reads
+the other way — 2 and 3 the rougher by 0.3 to 0.4 a cylinder at
+2,000–2,500 rpm and part load, by nearly 2 at 3,500–4,000 — which is
+the engine's or the crankshaft's twist, not told apart.
 
 ### C26. The knock at part throttle — its cells first
 
