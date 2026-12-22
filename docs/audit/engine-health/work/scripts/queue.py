@@ -1,5 +1,7 @@
 """Read-only queue. Run with python3 -I from aqyecu. No capture is opened."""
 import argparse
+from datetime import datetime, timezone
+from zoneinfo import ZoneInfo
 import hashlib
 import json
 from pathlib import Path
@@ -48,8 +50,14 @@ def template(manifest, task, done):
                 state='draft', **dict.fromkeys(FIELDS, ''), scripts={}, findings=[])
 
 
+def start(manifest, task, done):
+    record = template(manifest, task, done)
+    record.update(state='in_progress', started_at=datetime.now(timezone.utc).isoformat(timespec='seconds'))
+    return record
+
+
 def evaluate(folder, manifest, tasks):
-    done, blocked, ready = {}, {}, []
+    done, blocked, ready, active = {}, {}, [], {}
     paths = {p.stem: p for p in (folder / 'results').glob('*.json')}
     require(paths.keys() <= tasks.keys(), 'unknown result ID')
     for key, task in tasks.items():
@@ -62,6 +70,13 @@ def evaluate(folder, manifest, tasks):
         result = read(paths[key])
         expected = template(manifest, task, done)
         require(result['task'] == key and result['basis'] == expected['basis'], f'{key}: stale or mismatched basis')
+        if result['state'] == 'in_progress':
+            stamp = datetime.fromisoformat(result['started_at'])
+            require(stamp.tzinfo is not None, f'{key}: start needs a timezone')
+            expected.update(state='in_progress', started_at=result['started_at'])
+            require(result == expected, f'{key}: keep partial evidence in scratch')
+            active[key] = stamp.astimezone(ZoneInfo('Europe/Prague')).strftime('%Y-%m-%d %H:%M:%S %Z')
+            continue
         require(result['state'] in ('done', 'blocked'), f'{key}: draft is not a checkpoint')
         for name in FIELDS:
             require(isinstance(result[name], str) and result[name].strip(), f'{key}: missing {name}')
@@ -84,30 +99,34 @@ def evaluate(folder, manifest, tasks):
     if 'F01' in done:
         require((folder / 'FINAL.md').read_text().strip() != (folder / 'FINAL.template.md').read_text().strip()
                 and (folder / 'FINAL.md').read_text().strip(), 'missing final report')
-    return done, blocked, ready
+    return done, blocked, ready, active
 
 
 def short(value):
     return ' '.join(value.split()).replace('|', '/').replace('<', '&lt;')[:180]
 
 
-def status(manifest, tasks, done, blocked, ready):
+def status(manifest, tasks, done, blocked, ready, active):
     lines = ['# R6 and C14 · resume here', '',
-             f"Snapshot `{manifest['id']}` · {len(done)}/{len(tasks)} completed · {len(blocked)} blocked.",
+             f"Snapshot `{manifest['id']}` · {len(done)}/{len(tasks)} completed · {len(active)} in progress · {len(blocked)} blocked.",
              '', 'Read [SPEC.md](SPEC.md) before resuming. Run from the repository root.', '',
              '`python3 -I docs/audit/engine-health/work/scripts/queue.py check`', '',
              '`python3 -I docs/audit/engine-health/work/scripts/queue.py next`', '']
+    for key, stamp in active.items():
+        lines.extend([f"**In progress · {key} · {tasks[key]['title']}** · started {stamp}", ''])
     if ready:
         key = ready[0]
         lines.append(f"**Next: {key} · {tasks[key]['title']}**")
         lines.extend(['', tasks[key]['acceptance']])
+    elif active:
+        lines.append("Waiting for active tasks to finish.")
     elif blocked:
         lines.append('**No runnable task. Resolve the blockers below.**')
     else:
         lines.append('**Queue complete.** Review [the draft](FINAL.md) separately before publication.')
     if 'P01' not in done:
         lines.extend(['', 'Pilot only. End the batch after P01 and verify recovery in a fresh session.'])
-    elif len(done) == 1:
+    elif len(done) == 1 and not active:
         lines.extend(['', 'First resume: verify the remote P01 result and its counter before starting the next task.'])
     for key, result in blocked.items():
         lines.extend(['', f"**{key} blocked** · {short(result['follow_up'])}"])
@@ -115,6 +134,8 @@ def status(manifest, tasks, done, blocked, ready):
               '', '| ID | State | Scope | Requires |', '|---|---|---|---|']
     for key, task in tasks.items():
         state = 'done' if key in done else 'blocked' if key in blocked else 'ready' if key in ready else 'waiting'
+        if key in active:
+            state = '**in progress**'
         label = f'[{key}](results/{key}.json)' if key in done or key in blocked else key
         lines.append(f"| {label} | {state} | {task['title']} | {', '.join(task['requires']) or '—'} |")
     return '\n'.join(lines) + '\n'
@@ -162,17 +183,17 @@ def inputs(manifest, tasks):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('action', choices=['check', 'inputs', 'next', 'template', 'status', 'findings'])
+    parser.add_argument('action', choices=['check', 'inputs', 'start', 'next', 'template', 'status', 'findings'])
     parser.add_argument('key', nargs='?')
     args = parser.parse_args()
     manifest, tasks = load(WORK)
-    done, blocked, ready = evaluate(WORK, manifest, tasks)
-    pages = {'status': (WORK / 'STATUS.md', status(manifest, tasks, done, blocked, ready)),
+    done, blocked, ready, active = evaluate(WORK, manifest, tasks)
+    pages = {'status': (WORK / 'STATUS.md', status(manifest, tasks, done, blocked, ready, active)),
              'findings': (WORK / 'findings/INDEX.md', index(tasks, done, blocked))}
     if args.action == 'check':
         for path, content in pages.values():
             require(content == path.read_text(encoding='utf-8'), f'regenerate {path.name}')
-        print(f'OK: {len(done)}/{len(tasks)} done, {len(blocked)} blocked, next {ready[:1]}')
+        print(f'OK: {len(done)}/{len(tasks)} done, {len(blocked)} blocked, active {list(active)}, next {ready[:1]}')
     elif args.action == 'inputs':
         inputs(manifest, tasks)
     elif args.action in pages:
@@ -180,9 +201,13 @@ def main():
     else:
         key = args.key or (ready[0] if ready else None)
         if not key:
-            print('Resolve blockers.' if blocked else 'Queue complete.')
+            print('Work in progress.' if active else 'Resolve blockers.' if blocked else 'Queue complete.')
             return
-        require(key in ready or key in blocked, f'{key}: already complete or waiting')
+        if args.action == 'start':
+            require(key in ready, f'{key}: cannot start a task that is not ready')
+            print(json.dumps(start(manifest, tasks[key], done), indent=2))
+            return
+        require(key in ready or key in blocked or key in active, f'{key}: already complete or waiting')
         item = tasks[key] if args.action == 'next' else template(manifest, tasks[key], done)
         print(json.dumps(item, indent=2))
 

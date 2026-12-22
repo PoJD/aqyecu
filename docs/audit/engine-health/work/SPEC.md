@@ -86,7 +86,39 @@ data only and send output to scratch. Include exact commands, input references,
 expected counts or tolerances and timestamps or source locations. No raw
 captures, images, secrets, personal details or scratch dumps in the checkpoint.
 
-## One checkpoint per task
+## Publish task starts
+
+The coordinator publishes a start checkpoint when taking a ready task,
+before analysis. Use explicit IDs for parallel workers. From a current,
+clean main checkout, with W and Q set as above, substitute the selected ID.
+
+```sh
+ID=I01
+T=$(mktemp -d)
+python3 -I "$Q" start "$ID" > "$T/start.json" &&
+cp "$T/start.json" "$W/results/$ID.json" &&
+python3 -I "$Q" status > "$T/STATUS.md" &&
+cp "$T/STATUS.md" "$W/STATUS.md" &&
+python3 -I "$Q" check
+```
+
+Publish the start record and STATUS.md together under the same path and
+fast-forward rules as results. A batch may publish several starts together.
+Verify on main before dispatch. If another publisher claimed the same ID,
+do not overwrite it. A start is a timestamped claim, not a heartbeat.
+It counts neither as completion nor as evidence. Plain `next` skips active
+tasks. Use `next ID` and `template ID` for the assigned task. Replace the
+start record with the done or blocked result in the completion commit.
+Never publish partial calculations in the start record.
+
+On restart check prior run and worker state. If the owner has stopped,
+resume its existing active ID with explicit commands, or release only its
+verified abandoned start record and regenerate STATUS.md in the same commit.
+Do not infer abandonment from elapsed time alone. If ownership is uncertain,
+keep the claim and process other ready work. A queue with active work and
+no ready tasks still needs a follow-up check.
+
+## One completion checkpoint per task
 
 Generate a fresh record outside the repo. Use the actual ID from `next`.
 

@@ -23,7 +23,7 @@ class Recovery(unittest.TestCase):
         return q.evaluate(self.root, self.m, self.tasks)
 
     def save(self, key, state='done', **changes):
-        done, _, _ = self.state()
+        done, _, _, _ = self.state()
         item = q.template(self.m, self.tasks[key], done)
         item.update(dict.fromkeys(q.FIELDS, 'synthetic'))
         item.update(state=state)
@@ -36,6 +36,32 @@ class Recovery(unittest.TestCase):
             (self.root / 'FINAL.md').write_text('synthetic')
         item.update(changes)
         (self.root / 'results' / (key + '.json')).write_text(json.dumps(item))
+
+    def test_concurrent_starts_and_completion(self):
+        self.save('P01')
+        for key in ('I01', 'S01'):
+            record = q.start(self.m, self.tasks[key], self.state()[0])
+            (self.root / 'results' / (key + '.json')).write_text(json.dumps(record))
+        state = self.state()
+        self.assertEqual(state[2][0], 'D01')
+        self.assertEqual(set(state[3]), {'I01', 'S01'})
+        self.assertNotIn('S02', state[2])
+        page = q.status(self.m, self.tasks, *state)
+        self.assertIn('2 in progress', page)
+        self.assertIn('| I01 | **in progress**', page)
+        self.save('I01')
+        self.save('S01', 'blocked')
+        self.assertFalse(self.state()[3])
+        self.assertIn('S01', self.state()[1])
+
+    def test_interrupted_pilot(self):
+        record = q.start(self.m, self.tasks['P01'], {})
+        path = self.root / 'results/P01.json'
+        path.write_text(json.dumps(record))
+        self.assertFalse(self.state()[2])
+        self.assertNotIn('Queue complete', q.status(self.m, self.tasks, *self.state()))
+        path.unlink()
+        self.assertEqual(self.state()[2], ['P01'])
 
     def test_full_recovery(self):
         self.assertEqual(self.state()[2], ['P01'])
@@ -50,7 +76,7 @@ class Recovery(unittest.TestCase):
         self.assertEqual(self.state()[2], [])
         self.save('P01', findings=[dict(id='P01.1', severity='low', claim='test',
                                        evidence='e', impact='i', action='a')])
-        done, blocked, ready = self.state()
+        done, blocked, ready, _ = self.state()
         self.assertEqual(ready[0], 'I01')
         self.save('I01')
         self.assertEqual(self.state()[2][0], 'S01')
