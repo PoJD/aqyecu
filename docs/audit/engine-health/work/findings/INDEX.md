@@ -11,3 +11,4 @@ Provisional IDs only. An empty register does not establish safety.
 - [D02.1](../results/D02.json) · medium · Seven of eight registered stops have incomplete 15-minute high-rpm histories.
 - [D02.2](../results/D02.json) · low · The registration check would flag nine correctly omitted zero-cut entries as missing.
 - [D02.3](../results/D02.json) · info · The first warm bin can precede the first observed trim status.
+- [R01.1](../results/R01.json) · medium · The reported absence of missing status is supported only under a bounded in-file loss definition.

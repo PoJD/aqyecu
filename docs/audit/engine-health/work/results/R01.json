@@ -1,13 +1,23 @@
 {
   "task": "R01",
   "basis": "35c853fbfc80b6a929d168a10fb78a03527993e06b47ad7a09ba2d6a88f0ad51",
-  "state": "in_progress",
-  "summary": "",
-  "method": "",
-  "evidence": "",
-  "limitations": "",
-  "follow_up": "",
-  "scripts": {},
-  "findings": [],
-  "started_at": "2026-12-22T13:53:49+00:00"
+  "state": "done",
+  "summary": "104 and 106 show the expected status before first positive rpm and again at cold idle. 105 begins running. All 1,555 retained statuses are intact R6 IMAGE B. No recorded FALLBACK, wrong setting or prolonged in-file loss. Continuous reception and normal operation throughout remain unverified.",
+  "method": "From pinned aqyecu 012cae494f1f0b22707f13d6df393759e899edf5 with W the absolute path of this audit's docs/audit/engine-health/work run python3 -IB \"$W/scripts/R01.py\" > /tmp/R01.jsonl with Python 3.10+ and assertions on. Expect three lines, 145,066 frames, zero status_errors (empty objects). Focused GitHub reads, no full checkout. Stream manifest blobs 104–106 with D01 timing, independent CRC-8/SMBUS over all eight bytes, D01 field maps. Times below are integer ms from each file's first frame. Compare A018-tel8.md:28–32, A018-replay.py (simulation only, not rerun), H/vehicle-history.md:105–106,266–268 and H/audit-responses.md:2776–2802. Use H/plan.md:51–98 at b94f470 as cited by A018, not the later plan.\nUse first positive 280 rpm as cranking proxy. For idle use the final uninterrupted positive <1200 rpm samples after any overshoot, bounded by last rpm. Check pedal and standing separately (tools/cylscan.py:122–128,209–218). This short cold screen differs from D02's 30 s run grid. Use 480 b1 bit 3 for MIL (C/tools/canlog.py:372 at manifest revision), 6B1 pages 5/2 for fault count/index and misfire sum, 6B0 pages 3/0 for cylinder counters and counting. Bound silence by actual wall intervals including edges, compare D02 running measure (tools/ecuframe.py:986–1056). No state carried across gaps.",
+  "evidence": "Prerequisites. S02 reports matching pre-write digest, checksum and no readback. The response reports pre-write 032 −4.69/+4.69 and no faults, passive check first and recheck at idle. History reports adaptation reset and 098. These post-write files cannot verify those actions, stable programming power, recovery equipment, verified rollback availability or installed bytes.\nPre-start and idle. 6B2 version 6, release 6, IMAGE, 128/138/134/128 in 1/3/4/2 order throughout. Lock clear before and set after first positive rpm. No rejected bit. Each row gives zero rpm, pre-start statuses, positive rpm, running statuses, peak rpm and time, then <1200 tail and status coverage. Counts precede spans.\n104 | 2848 4–30993 | 173 37–30915 | 2763 31003–60055 | 174 31150–59949 | 1436.25 at 33707 | 2428 34497–60055 | 153 34510–59949\n105 | unknown | unknown | 13165 2–142804 | 844 67–142781 | 1022 at 66218 | 13165 2–142804 | 844 67–142781\n106 | 1653 7–17366 | 105 80–17359 | 4260 17377–62647 | 259 17441–62551 | 1522.75 at 18650 | 3959 20620–62647 | 241 20634–62551\n104 retained bus break 23377–24093. Fresh evidence after it includes 35 pre-start statuses 24195–30915. Both starts and all three idle tails thus have >5 s of status span. All 33,033 qualified 1A0 words equal 1 (project scaled 5 vs gate 100). Pedal byte 35 throughout positive rpm. Tail rpm min/median/max 960/1016.25/1193.25, 791.25/872.25/1022, 799/851/1198.25. Maximum oil 24/26/31 °C.\nStop screens. Zero invalid or FALLBACK among 347/844/364. No >5 s silence inside any file. D02 running maxima 316/477/473 ms. Maximum wall spacing after first positive rpm 322 at 55789–56111, 480 at 110941–111421 (tied), 482 at 38873–39355. All >240 ms intervals in over_240ms_intervals. No observed return to zero, longest running rpm spacing 31/38/31 ms. MIL on 104 at 45–34076 then off from 34097, off throughout 105, on 106 at 18–20470 then off from 20520. Compatible with startup checks. 2583/2583 fault pages empty, 2535/2535 sums zero, 6357/6357 cylinder pages all zero. Counting active on 486/611, 3239/3239, 933/1067 page-zero samples after first positive rpm. No clear abnormal-running trigger in these indicators.",
+  "limitations": "High confidence in recorded status and timing under D01 assumptions. Ignition position, actual shutdown and restart cause, operator observations, passive-only behavior, live monitor coverage and request exchanges are unavailable. Request number 0 in 104–105 and 3 in 106 does not reconstruct the plan's TEMP/FIX/RESTORE sequence. No TEMP or SAVED observed here. These filtered files cannot exclude brief status changes, missed faults, misfires outside detection or physical abnormalities. A018 gives no numeric abnormal-running or missing-frame threshold. Simulation cannot establish hardware latency or actual consumer bytes.",
+  "follow_up": "Keep the two stationary observations separate from intervening events. Reconcile only against independently retained session evidence if available. Preserve gap masks in synthesis. Neither compliance with the full historical plan nor road or load clearance follows.",
+  "scripts": {
+    "R01.py": "ea6ea42743dfc8f04379199cbd55806dceeb26914297d42cc3a272cdda4ce1e3"
+  },
+  "findings": [
+    {
+      "id": "R01.1",
+      "severity": "medium",
+      "claim": "The reported absence of missing status is supported only under a bounded in-file loss definition.",
+      "evidence": "H/audit-responses.md:2785–2802 reports no missing status and a 0.63 s longest gap for the evening. Already in 104, 23235–24195 spans 960 ms before cranking, including a retained-bus break. Across 104–106, 21/346, 46/843 and 25/363 adjacent status intervals exceed 240 ms, including 7/46/21 wholly after first positive rpm. D02 estimates 7.033 and 427.086 s between captures from mixed clocks.",
+      "impact": "No >5 s running loss is flagged here. The unqualified maximum cannot describe wall spacing across all phases. Short gaps alone prove neither an ECU outage nor a violated stop condition.",
+      "action": "Label the phase, clock and threshold for each maximum. Report pre-start gaps separately, require fresh status after breaks and mark unrecorded periods unknown."
+    }
+  ]
 }

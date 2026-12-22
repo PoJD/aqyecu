@@ -1,6 +1,6 @@
 # R6 and C14 · resume here
 
-Snapshot `tel8-r6-20261222` · 7/32 completed · 3 in progress · 0 blocked.
+Snapshot `tel8-r6-20261222` · 8/32 completed · 2 in progress · 0 blocked.
 
 Read [SPEC.md](SPEC.md) before resuming. Run from the repository root.
 
@@ -12,11 +12,9 @@ Read [SPEC.md](SPEC.md) before resuming. Run from the repository root.
 
 **In progress · C01 · Reconstruct the C14 sequence** · started 2026-12-22 14:53:49 CET
 
-**In progress · R01 · Check first start and restart** · started 2026-12-22 14:53:49 CET
+**Next: R02 · Check held B and trim transitions**
 
-**Next: E01 · Trace image and calibration differences**
-
-Map active recipe changes to address ranges, overlaps, alignment and integrity coverage using source or available authorized offline evidence. Mark byte-level checks unverified without the images.
+Show held, enabled and inhibited intervals, factor changes, eligible counts and persistence evidence. Compare observed order and latency with stated expectations.
 
 [Task definitions](tasks/queue.json) · [Inputs](MANIFEST.json) · [Findings](findings/INDEX.md) · [Prior work](INVENTORY.md)
 
@@ -33,8 +31,8 @@ Map active recipe changes to address ranges, overlaps, alignment and integrity c
 | C01 | **in progress** | Reconstruct the C14 sequence | D02 |
 | C02 | waiting | Compare C14 on matched windows | C01, D03 |
 | C03 | waiting | Challenge the C14 interpretation | C02 |
-| R01 | **in progress** | Check first start and restart | D02, S02 |
-| R02 | waiting | Check held B and trim transitions | R01 |
+| [R01](results/R01.json) | done | Check first start and restart | D02, S02 |
+| R02 | ready | Check held B and trim transitions | R01 |
 | R03 | waiting | Assess comparability with earlier runs | R02, D03 |
 | E01 | ready | Trace image and calibration differences | S02 |
 | E02 | waiting | Review trim arithmetic and limits | E01 |
