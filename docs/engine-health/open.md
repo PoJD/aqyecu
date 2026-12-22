@@ -179,7 +179,8 @@ a stroke, the same on both fuel splits** — S4's third part, not a new
 symptom; **the lambda controller stands within 2 % of nought in every
 cell of engine speed and load**, so the fuel's shape is right and what
 is off is its two constants (032 **−7.81 / +8.59** on the display at
-14:00, the part-load cell 1.4 from VW's limit); **cylinder 2's knock
+14:00, the part-load cell 1.4 from VW's workshop limit, 14 from the
+ECU's own fault at +22.7); **cylinder 2's knock
 window reads up to two thirds over 1's with the fuel cut as at full
 throttle** (S5). The display, two drives with the trim running:
 DrvHealth 46 and 40, the ECU's misfires 1.0 and 1.1 a minute of warm
@@ -206,10 +207,14 @@ the weak strokes, which 1 and 3 carry at a level mean; replayed, a
 target of their own for 1 and 3 puts the four's weak strokes within
 1.4 a thousand of each other for 2.5 today and keeps most of the catch
 on 4 and 2 — a proposal, C31. **What
-could be done about each is `../proposals.md`: C23–C26, C30, C31, E12,
+could be done about each is `../proposals.md`: C23–C26, C28, C30, C31, E12,
 F9** — proposals, none a step but the released pedal's spark, taken
-into the plan the same night (below; C28, the fuel's constants moved to where
-032 stands, closed by *the owner*, 22/12).
+into the plan the same night (below). **C28, the two adaptations given
+where 032 stands, was closed by *the owner* on 22/12 and reopened by him
+that night**; the code read for it: the idle cell's negative is the
+part-load cell's positive taken back at the idle — the two together at
+the warm idle +1.0 % — and the ECU's own fault limits are ±22.7 and
+±17.2 %, not VW's ±10 (`lambda-adaptation.md`, *Where it stands*).
 
 **C14's evening — one contrast at a time** (`109`–`114`, six standing
 stops; S1, *One contrast at a time*). *Measured*: each contrast answered
@@ -4592,13 +4597,20 @@ of that afternoon (caught and died at once after 4 hours parked nose
 uphill); **suspected to be one event** (*owner's decision*, 24/10): one
 cause that puts in too much fuel, once at the start and once later in
 closed loop (*reasoned*). It cannot be dated more closely: this ECU's
-memory carries no freeze frame. **What sets it is not known**: not the
-idle cell reaching −10 % as VCDS shows it (−12.5 % for 40 s on 25/10
-left the memory empty). **Not back since.**
+memory carries no freeze frame. **What sets it, read in the code on
+22/12** (`ecu/README.md`, *The adaptations — learnt, applied, limited,
+reset*): **the idle cell at −17.2 %** (P0171 at +17.2; the part-load
+cell files P1128 / P1127 at ±22.7) — not the −10 % of VW's table, as
+25/10's −12.5 % for 40 s with the memory empty had shown ("not known"
+here until then). **Not back since**; the lowest reading since is
+12/11's −14.8.
 
 **What stands** (`lambda-adaptation.md`): **the idle cell −4 to −9 % on
 every settled reading since 25/10, the part-load cell +2 to +9 %** —
-a standing cause below the code's threshold. **No repair moved the idle
+a standing cause below the code's threshold; **on the frames since
+19/12 the idle cell only takes back the part-load cell, which is
+applied at the idle too** — the two together at the warm idle +1.0 %
+(`lambda-adaptation.md`, *At the warm idle the two cells cancel*). **No repair moved the idle
 cell towards zero past its noise**: both MAFs, both sets of injectors,
 both pairs of probes, both maps, the fuel, the regulator's reference
 (C20), the purge (C30), the meter's plug and the ECU's earth cleaned

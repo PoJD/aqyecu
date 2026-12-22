@@ -773,6 +773,44 @@ routine below resolves consistently under it.
   00,#00; JE`): one bank. From `C806` to the injection time
   (`0xE97E`, `0xEA6C`, `0xEBBE`, with the per-cylinder factor
   `0x048A`+i) is the review's static trace, not read again here.
+- **The adaptations — learnt, applied, limited, reset** (read 22/12, *the
+  owner's* question: what moving the fuel's constants to where 032 stands
+  would do). **Three cells, two alive**, each a word in the kept RAM with
+  a low word of its own under it: `C824` the factor (032.2, `0x8000` =
+  1.0), `C828` the idle's additive term (032.1, signed about nought) and
+  `C82C`, a second additive term that the calibration switches off
+  (`0x71CE` = `04`: bit 2 set, and `0x29E5B` writes it nought on every
+  pass; bit 0 would do the same to `C828`, bit 1 to `C824`). **Learnt**
+  at `0x29D40`–`0x2A01D`, each in its own range of the engine's
+  (`C2` bit 1 the factor, bit 0 the idle's term, bit 2 the dead one),
+  moved by `C830` — looked up afresh on every fifth pass — through a
+  filter whose constants are `0x71D0`–`0x71D4` (*not read through*).
+  **Applied**: the factor multiplies the controller into the fuel on
+  every pass (*The output*, above) — at the idle, at part load and at
+  full throttle, the loop closed or open; the idle's term is **`C82E` =
+  `C828` × 640 / the engine speed + `C82C`** (`0x2A022`–`0x2A05A`), × 50 /
+  256 added to the injection time after the load and its factors
+  (`0x0E47E`–`0x0E498`, before `CFDC` and the least time `0408`; left out
+  while `94` bit 7 stands, *not read*) — **a time added to every pulse
+  that falls as the engine speed rises: a mass of fuel a second**, the
+  cell's whole per cent at the idle and a share that shrinks as the
+  fuel's flow grows. **Limited**: the factor is held to ±25 %
+  (`0x71B6` `A000`, `0x71BA` `6000`) and files **P1128 at +22.7 %, P1127
+  at −22.7 %** (`0x7C8C` `9D0E`, `0x7C8E` `62F2`; entry `3A`, by
+  `0x19B4F`); the idle's term is held to ±18.0 % (`0x71BE` `1700`,
+  `0x71C2` `E900`) and files **P0171 at +17.2 %, P0172 at −17.2 %**
+  (`0x7C90` `1600`, `0x7C92` `EA00`; entry `3C`, by `0x19BA0`). VW's ±10 %
+  for 032 is the workshop's reading of it, not a limit of the code. A
+  second pair of limits (`0x71B8`/`0x71BC` ±22.8 %, `0x71C0`/`0x71C4`
+  +17.5 / −14.8 %) stands in while `D3A2` bit 7 does, and `0x199AE`–
+  `0x19A50` watches how far a cell has moved since its last look
+  (`C90A`, `C908`) — both *not read through*. **Reset** by one routine,
+  `0x03E2B` — `0x8000` to the factor, nought to the two terms and the
+  low words — called by the clearing (`0x2F742`), by `0x0C45F` and at
+  the start when a factor in the kept RAM is outside ±25 %
+  (`0x0D7BD`–`0x0D7E5`). **Nothing else reads the cells**: the
+  diagnosis above, VCDS's two handlers, a copy at `0x031EE` and the
+  frames of this project.
 - **The 2018 remap** changes none of `0xA57F`–`0xA83C`.
 
 ### The rear loop and the bias — read 18/12/2026

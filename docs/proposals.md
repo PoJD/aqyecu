@@ -504,6 +504,71 @@ it would take a second spell to say it is needed. *General*: 10° of
 retard held on one cylinder at a cruise costs its work and heats its
 exhaust; knocks that decay at once cost nothing.
 
+### C28. The two adaptations given where 032 stands — reopened
+
+*New 22/12, closed by the owner the same day (nought is not the goal,
+the tie to the past readings) and **reopened by him that night**: the
+tools can carry a shift baked into the ECU, and he asks what the change
+would really do — only a shorter learning after a reset, or more, for
+better and for worse.* The code was read for it (`ecu/README.md`, *The
+adaptations — learnt, applied, limited, reset*) and the frames
+(`engine-health/lambda-adaptation.md`, *What 032 is, and how it
+learns*).
+
+**What was found, before either form**:
+
+- **Once the cells are learnt the change moves no fuel anywhere**: the
+  loop and the two cells already give the engine what it needs, and
+  nothing but the mixture's own diagnosis reads the cells.
+- **The idle is not touched even unlearnt**: the part-load cell is
+  applied at the idle too, and the idle cell only takes it back — the
+  two together at the warm idle are +1.0 % (44 spans on 15 captures).
+  The engine idles the same on 0 / 0 and on −7.8 / +8.6.
+- **What a reset costs today is the open loop of the first drive**: at
+  the full-throttle pulls of the drives that began at 0 / 0 the
+  part-load cell stood at +2.3 to +6.3 (`97`, `98`, `107`; 215 s from
+  3,000 rpm), of the +7.0 to +8.6 it reaches in a day — **the pulls ran
+  2 to 5 % leaner than the learnt engine's** (the front probe 0.76–0.85
+  V there for 0.79–0.87), on the drives the knock is read on.
+- **No limit is near**: the ECU's own faults are at ±22.7 % for the
+  part-load cell and ±17.2 % for the idle's (P1128 / P1127, P0171 /
+  P0172); VW's ±10 is the workshop's reading, nothing in the code.
+
+**Form 1 — the reset writes the learnt pair** (the default): the one
+routine that resets the cells (`0x03E2B`, the clearing's and the
+start's) stores a factor and an idle term of the image's — about
+**+6.3 / −5.5**, the middle of where the cells have stood since 19/12 —
+in place of 1.0 and nought. *What changes*: after a write or a clearing
+032 begins there and the first drive's pulls run within about 2 % of
+the learnt engine's fuel; **nothing else** — the limits, the faults and
+every reading mean what they meant. *What is lost*: the relearn from
+nought, which every write so far has given as a reading of its own. If
+the pair is wrong one day — the cause repaired, the season — the cells
+learn on from it as they do from nought. About a dozen bytes of code
+(one constant and a store of the second), a new release, the audit
+before a write; what in the tools takes 0 / 0 for "reset" is read then.
+
+**Form 2 — the cells' zero moved** (the scale): the fuel's base raised
+by the factor and the idle's term given a constant where it is applied
+(`0x2A022`), so that 032 learns about 0 / 0. For the engine it is form
+1 and no more. *Beyond it*: **the faults move with the zero** — with
++6.3 / −5.5 baked in, P0172 at a real −22.7 % for −17.2 and P0171 at
++11.7 for +17.2, P1128 at +29 for +22.7 and P1127 at −16.4 for −22.7.
+For: a day like 12/11 (−14.8) stays further from the lamp. Against:
+the same — an idle really gone rich, a leaking injector or fuel in the
+oil, lights it 5.5 points later; 032 would show a healthy 0 / 0 to any
+reader who does not know of the shift; and the constant that scales
+the injection for every consumer of it is *not traced* (the
+consumption the ECU sends on the bus may be reckoned before or after
+it).
+
+**Claude's choice**: form 1 if either — it holds the whole gain and
+moves no reading; form 2 buys only a relabelled 032 and a shifted
+diagnosis. **And the gain is small**: 2 to 5 % of fuel at full throttle
+on the first drive after a write, which the protocol can also take by
+putting the pulls after a quarter of an hour of part load. *The owner
+decides.*
+
 ### C30. The closed throttle's flag — what release 7 leaves
 
 *New 22/12 night, with release 7 (`ecu/README.md`, *The closed
@@ -872,11 +937,6 @@ is ever made for another reason**, by what it would give:
   It mixes 3's part, the crank wheel's alternation (about an eighth, not
   combustion) and the common part, and a steady pattern between the
   cylinders lifts it; but every capture since 24/9 is read on it.
-- **The fuel's two constants brought to where 032 stands** (was C28:
-  the injection's constant and the idle's additive term moved by what the
-  two cells hold, so that 032 learns round 0 / 0) — closed by the owner,
-  22/12: nought is not the goal, and the change would lose the clear tie
-  to the readings before it.
 - **A revision B of the board** — closed 18/12 (*G*).
 - **A PIC18F26K80 in the same socket** (was E1: 64 K of program memory
   for 32 K, the same pins, nothing on the board) — closed by the owner,

@@ -67,7 +67,9 @@ one's warm idle, **−7.81 / +7.81 at its end** (12:16), **−7.81 / +8.59
 at the second's** (14:00, 54.7 km on the trip) — the idle cell at the
 low end of what the fuel images have read (−8.6 on `loop1`), the
 part-load cell at the top of its range again (+8.59 on 21/12, +8.6 on
-`86`), **1.4 from VW's +10**. No cause's rank moved.
+`86`), **1.4 from VW's +10** (the workshop's reading; the ECU's own
+fault for it is at +22.7, *What 032 is, and how it learns*). No cause's
+rank moved.
 
 **Read at the desk, 22/12 — the loop by engine speed and load** (*What
 032 is, and how it learns*, the bullet of that name): with the two cells
@@ -76,10 +78,23 @@ loop is closed in, so **nothing in the fuel's shape asks for a map —
 what is off is the two constants the cells hold**; and full throttle,
 open loop, is corrected by the part-load cell alone, so the first pulls
 after every write run leaner than the learnt engine's. Moving the
-constants in the image to meet the cells was proposed (C28) and
-**declined by the owner, 22/12**: nought is not the goal, and the
-record's tie to its past readings would be lost. It names no cause and
-moves no rank.
+constants in the image to meet the cells was proposed (C28),
+declined by the owner on 22/12 and **taken up again by him the same
+night** — the record's tie to its past readings is the tools' to keep —
+with the question what it would really do; the code was read for it
+(*What 032 is, and how it learns*, *In the code* and the two bullets
+after it): **the idle cell's negative is the part-load cell's positive
+taken back at the idle — the idle itself needs +1.0 % of the fuel the
+image gives it** — the ECU's own fault limits are ±22.7 % for the
+part-load cell and ±17.2 % for the idle's, not VW's ±10, and nothing
+but that diagnosis reads the cells. So moving the constants changes no
+fuel once the cells are learnt: it changes the first drive after a
+reset, and — in the form that moves the cells' zero — where the faults
+are filed (`../proposals.md` C28, a proposal). **What it changes in this
+file's question**: since 19/12 no rich idle is left to explain — what
+is to be explained is an engine that off the idle needs 5 to 8.6 % more
+fuel than the base. **No rank is moved by it here**: the ranking of the
+causes is the owner's to re-read.
 
 **Read at the desk, 21/12 — the front probe by cylinder** (`open.md` S1, *The mixture by cylinder, from the front probe*;
 `tools/probecyl.py`): the probe's ripple once an engine cycle gives the
@@ -414,18 +429,59 @@ kept*):
   V on the three drives that began at 0** (`97`, `98`, `107`), 0.77–0.85
   from +3.1 (`103`), **0.79–0.87 from +4.7 to +5.5** (`99`–`101`,
   `109`) — richer the more is learnt (a narrow-band probe: an order, not
-  a lambda). *Reasoned*: after every write or clearing the first drive's
-  pulls run on up to 5–8 % less fuel than the learnt engine's, and the
-  knock at the top has been read on such drives.
+  a lambda). **At those pulls the part-load cell stood at +2.3 to +6.3**
+  (`97`, `98`, `107`: 215 s at `A6` 130 and over from 3,000 rpm, the
+  cell learning within the drive) of the +7.0 to +8.6 it reaches in a
+  day: after every write or clearing the first drive's pulls run on 2
+  to 5 % less fuel than the learnt engine's (*measured*; "up to 5–8 %"
+  here until 22/12 night, reckoned from 0), and the knock at the top
+  has been read on such drives.
 - **The cell moves both ways within a drive**: −14.8 → −7.0 on 12/11's
   brisk drive, −6.3 → −3.9 → −4.7 at 10/11's stops, −5.5 → −7.0 at
   17/11's stop. **So a reading at the end of a drive is the need of its
   last warm idles.**
-- **In the code** (16/12, `ecu/README.md`, *The lambda controller*):
+- **In the code** (16/12 and 22/12, `ecu/README.md`, *The lambda
+  controller*, *The adaptations — learnt, applied, limited, reset*):
   032.2 reads `C825`, the high byte of the multiplicative word `C824`
   that multiplies the live controller `C802` (033.1) into the fuel at
-  `0x29636`; 032.1 reads `C829`, centred — where it is added was not
-  traced. The live controller's 0.78 % steps are its own high byte.
+  `0x29636` **on every pass — at the idle too, and with the loop open**;
+  032.1 reads `C829`, signed about nought, the high byte of `C828`, which
+  enters as **a time added to every injection that falls as the engine
+  speed rises** (`C828` × 640 / the engine speed, `0x2A022`; added at
+  `0x0E47E`) — a mass of fuel a second: the cell's whole per cent at the
+  idle (*measured*: set F's 2.3 % less fuel took the cell 2.34 up), about
+  a fifth of it at a light cruise and a fortieth at full throttle, by the
+  fuel's flow. The live controller's 0.78 % steps are its own high byte.
+- **The ECU's own limits are wider than VW's ±10** (22/12, the same
+  section): the part-load cell is held to ±25 % and files **P1128 at
+  +22.7 %, P1127 at −22.7 %**; the idle cell is held to ±18 % and files
+  **P0171 at +17.2 %, P0172 at −17.2 %** — O6's P0172 of 24/10 was the
+  idle cell there. VW's ±10 is what a workshop is told to read into
+  032; nothing in the code acts at it. **Nothing but that diagnosis
+  reads the two cells** — no other function is steered by them.
+- **At the warm idle the two cells cancel** (22/12, *measured*; the
+  ECU's frames, every warm standing idle of 30 s and more with the two
+  cells unchanged, `90`, `97`–`99`, `101`–`103`, `107`–`114`; a scratch
+  script, not kept): the controller × the part-load cell + the idle cell
+  — **what the idle needs of the fuel the image gives it with both cells
+  at nought — is +1.0 %** by time (44 spans, the median +0.8, half of
+  them −0.4 to +2.4), **whatever the two cells stood at**: −0.8 / +5.5
+  with the controller at −2.8 minutes after a reset (`90`), −5.5 / +6.3
+  with it at nought (`97`), −4.7 / +7.0 (`114`); on set F, which gives
+  the idle 2.3 % less, +0.6 to +2.5 (`100`). **So since 19/12 the idle
+  cell's negative is the part-load cell's positive taken back at the
+  idle** (*reasoned* from the code: the factor is applied there too, and
+  the idle's term is whatever then brings the controller to nought) —
+  22/12's −7.81 / +8.59 is an idle that needs +0.8 % and an engine off
+  the idle that needs 8.6 % more than the image's fuel. **The image's
+  idle fuel is 2.3 % over the factory's** (the idle's four bytes sum to
+  528 on the sets these stops ran, 524 on `90`, for the factory's 516),
+  so in the factory's terms the idle needs about +3 %. **Before that it was otherwise**: on the
+  factory's fuel the two read −5.5 to −7.0 / +3.9 to +4.7 in November —
+  the idle 1 to 3 % rich of its base — and −14.8 on 12/11, an idle ten
+  per cent rich that day. *Not known*: why the engine off the idle needs
+  5 to 8.6 % more than the base, and why that has grown from +4 since
+  November.
 
 ---
 
@@ -567,7 +623,11 @@ drives lack.
 together, the idle more negative where part load is more positive
 (r −0.45 without 12/11's −14.8, −0.08 with it). VW's *low at idle with
 part load normal* is this engine's case with the part-load cell on the
-high side of normal.
+high side of normal. **In the code the part-load cell is applied at the
+idle too** (22/12, *What 032 is, and how it learns*): a positive
+part-load cell makes the idle cell negative by itself, and on the
+frames since 19/12 that is the whole of it — the two together at the
+warm idle +1.0 %.
 
 **O5 — the stop's first minute is richer** (−1 to −2.3 % live, then
 −0.3 to −0.7), fading in a minute or two (*measured*, 25 logs; small).
@@ -687,6 +747,15 @@ as often in the loop's lean half as in its rich half.
 ## The causes, ranked
 
 ✔ fits, ~ fits weakly, ✘ does not fit, — says nothing.
+
+**Read with 22/12's finding** (*At the warm idle the two cells cancel*):
+every cause below makes the idle richer than the ECU reckons, and each
+was ranked on readings in which the idle was — 1 to 3 % in November, ten
+on 12/11. On the frames since 19/12 the idle needs +1.0 % of the image's
+fuel and the idle cell only takes back the part-load cell; **what none
+of the six explains is the part-load cell's own +5 to +8.6**. The table
+and its order stand as they were agreed; whether they are re-read on
+this is the owner's.
 
 | | O1 always | O2 the swing | O3 hot → 0 | O4 the split | O5 first minute | O6 P0172 once |
 |---|---|---|---|---|---|---|
