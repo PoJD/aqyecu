@@ -208,11 +208,13 @@ target of their own for 1 and 3 puts the four's weak strokes within
 1.4 a thousand of each other for 2.5 today and keeps most of the catch
 on 4 and 2 — proposed as C31 and **taken by him straight into release
 7** (22/12 night: built, in the plan, not written). **What
-could be done about each is `../proposals.md`: C23–C26, C28, C30, E12,
+could be done about each is `../proposals.md`: C23–C26, C30, E12,
 F9** — proposals, none a step but the released pedal's spark and the
 trim's target, both taken into the plan the same night (below). **C28, the two adaptations given
-where 032 stands, was closed by *the owner* on 22/12 and reopened by him
-that night**; the code read for it: the idle cell's negative is the
+where 032 stands, was closed by *the owner* on 22/12, reopened by him
+that night and closed again on the code read for it — the gain is
+small** (2 to 5 % of fuel at the first drive's pulls after a reset,
+nothing once learnt; `../proposals.md`, *Declined*): the idle cell's negative is the
 part-load cell's positive taken back at the idle — the two together at
 the warm idle +1.0 % — and the ECU's own fault limits are ±22.7 and
 ±17.2 %, not VW's ±10 (`lambda-adaptation.md`, *Where it stands*).
@@ -941,8 +943,9 @@ straight, no time and no hysteresis in it off the idle (the routine
 read to its end). What the image leaves — the flips under load 26, the
 switch itself — is `../proposals.md` C30, on the drive's record; C25's gate last.
 
-**Next** (`plan.md` Part 1): **release 7 written — after the audit,
-his to run — and one captured drive** at a light pedal with a warm stop
+**Next** (`plan.md` Part 1): **release 7 written — with no audit
+before it (*the owner*, 22/12 night: the auditor's credits are spent),
+on the desk's checks — and one captured drive** at a light pedal with a warm stop
 of 25 minutes at its end, no pulls — the spark's step
 at the closed throttle's flag predicted gone over the cells moved
 (`tools/closedflag.py`), what he feels of S12 and S31 his to say; **on

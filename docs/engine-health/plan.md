@@ -49,12 +49,15 @@ left the plan the same evening, on the owner's word.
 ## Next — release 7: the spark with the pedal released and the trim's target, one write and one drive
 
 `cylb-adv8-swing6-throttle-gate-wot4-air-target-closed-tel8`, **release
-7**, SHA-256 `10fdeee6…b6cf` (*the owner*, 22/12: approved; the same
+7**, SHA-256
+`10fdeee6a9a602da1a89d882a8d08c4f34ac5918f173a9b5bc55790bcce9b6cf`
+(`ecu/tel_releases.json`; the image the write builds is held to it
+before anything is erased) (*the owner*, 22/12: approved; the same
 night the table's column at load 30 moved to 26 in it, and later that
 night **the trim's target for cylinders 1 and 3** built into it — its
-third build, none written). **A release with new code: the audit before
-the write** (his to run). A laptop session at the car, on his word for
-the day.
+third build, none written). **No audit before this write** (*the
+owner*, 22/12 night). A laptop session at the car, **on his word for
+22/12 night**.
 1. **Before, cold, the ignition on, the MFD in**: Adapt1 and Adapt2 off
    page 6, **CylConfig off page 3 and Learn off page 4**, said to the
    session. The fault memory by VCDS, or with the USBtin in by
@@ -107,7 +110,12 @@ released-pedal spark's nine cells and the trim's target for 1 and 3,
 and everything below as it stands.
 Refused, not taken in or no answer to a request: nothing more sent that
 day.
-1. **The MFD back in, the converter on 6.0** (22/12, 02:41); after each
+1. **The MFD back in, the converter on 6.0** (22/12, 02:41; canfuel's
+   `main` holds two changes since, not cut as a version and not
+   flashed — CylConfig and Learn kept through a step of the trim, and
+   Knocks counting the ECU's steps, so **on 6.0 Knocks still counts a
+   stored retard put back and CylConfig shows −1 now and then**; 6.0
+   reads release 7 as a trimming image like release 6); after each
    drive its pages photographed into the display's album, as before —
    **CylConfig on page 3 and Learn on page 4** (what the trim has done:
    5555 is B, each digit a cylinder's step from it; this line had both on
@@ -275,6 +283,15 @@ flips in 127 minutes of driving, 227 episodes of chatter — 1.79 a
 minute, 1.3 to 2.3 by the drive — and a step of 12.0 °CA at the median
 flip** (2,084 flips at 1,550–4,300 rpm and `A6` 26–48 with the spark
 seen beside them: 99 % at 6 °CA and over).
+
+**No audit before the write** (*the owner*, 22/12 night: the
+auditor's credits are spent): the image stands on the desk's checks —
+`m59tel.py`'s 90 on the interpreter, the trim with every target nought
+equal to release 6's over 1,568 random evaluations, `cylfuel.py code`
+on the ECU's own lookup in every state of the status, `m59img.py
+verify` — and on release 6 one write away. What the new code can reach
+is the trim's choice of a step at a window's end; a FIX holds B and
+takes the trim, and the target with it, out without a write.
 
 **What is written**: release 6 with the trim's target (below, *The
 target*) and nine cells of that table — the rows

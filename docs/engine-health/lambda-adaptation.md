@@ -79,9 +79,10 @@ what is off is the two constants the cells hold**; and full throttle,
 open loop, is corrected by the part-load cell alone, so the first pulls
 after every write run leaner than the learnt engine's. Moving the
 constants in the image to meet the cells was proposed (C28),
-declined by the owner on 22/12 and **taken up again by him the same
-night** — the record's tie to its past readings is the tools' to keep —
-with the question what it would really do; the code was read for it
+declined by the owner on 22/12, taken up again by him the same
+night — the record's tie to its past readings is the tools' to keep —
+with the question what it would really do, **and closed by him again
+on the answer: the gain is small**; the code was read for it
 (*What 032 is, and how it learns*, *In the code* and the two bullets
 after it): **the idle cell's negative is the part-load cell's positive
 taken back at the idle — the idle itself needs +1.0 % of the fuel the
@@ -90,7 +91,7 @@ part-load cell and ±17.2 % for the idle's, not VW's ±10, and nothing
 but that diagnosis reads the cells. So moving the constants changes no
 fuel once the cells are learnt: it changes the first drive after a
 reset, and — in the form that moves the cells' zero — where the faults
-are filed (`../proposals.md` C28, a proposal). **What it changes in this
+are filed (`../proposals.md`, *Declined*: neither form is built). **What it changes in this
 file's question**: since 19/12 no rich idle is left to explain — what
 is to be explained is an engine that off the idle needs 5 to 8.6 % more
 fuel than the base. **No rank is moved by it here**: the ranking of the
