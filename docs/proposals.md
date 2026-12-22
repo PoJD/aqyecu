@@ -98,6 +98,38 @@ him the same night, read in the code and **closed by him again on what
 it showed — the gain is small** (*Declined*, below). **Nothing more is built and nothing more enters `plan.md`
 until he names it.**
 
+**Read against what is sold** (*the owner*, 22/12 night: the converter,
+the display and the ECU's images held against the vent gauges, trip
+computers, tuners' handhelds and dashes that are bought, for anything
+plainly worth adding — the whole car's use, not the idle). *A survey of
+the makers' manuals and pages, nothing tried*: P3's vent gauge,
+CANchecked's own range, AWRON, FIS-Control and Polar FIS; ScanGauge,
+UltraGauge, Banks' iDash and the phone apps; COBB's Accessport,
+EcuTek's RaceROM, the JB4, APR's programs and the ME7 patches; the
+dashes and the protections of the standalone ECUs. **None of them
+carries what this car's frames do**: the nearest are a tuner's knock
+monitors and Polar FIS's pages of retard and misfires by cylinder (for
+later platforms) — the roughness, the lambda loop, the fault memory
+with its times, a fuel factor of each cylinder's own and a trim are in
+none. **What nearly every one has and this car has not** is plainer: a
+warning that comes by itself, a trip set for the drive, a timed
+acceleration, a record with no laptop in the car, an oil pressure, a
+second map chosen from the seat, readiness in words. Each is an item
+below — **E14** (the display's own warnings and shift light, no code),
+**E6** (the drive's trip set and the times), **E8** (the oil pressure),
+**D2** (the logger, by name), **C32** (a table chosen over CAN),
+**F10** (readiness). **Read and not proposed**: launch control, a
+flat-shift limiter, a valet or anti-theft program and its PIN — nothing
+for a cable throttle and 85 kW, and the car has its immobiliser; the
+engine lamp as a knock or shift lamp — the display shows the retard,
+and the lamp on 0x604 was declined (22/11); an idle speed set from the
+seat (`refuted.md` D9); a rev limit by the coolant in the ECU — E14's
+lamp says it with no image; the other units' fault memories from the
+display — they are read on the K-line, a board that is closed (*G*);
+a record of the engine's hours by speed and load kept in the ECU — no
+RAM cell there can be shown free (`ecu/README.md`, *The design*), and
+D2 carries more; anything that takes an emissions monitor out.
+
 ---
 
 ## A. Cylinder 3's cause, read with the intake on
@@ -497,9 +529,8 @@ spell in 45 minutes of such driving, and its cost was a stored 10.5°
 on one cylinder for three minutes. **What the display's 7 a drive
 are** is not known without a capture — knocks, or a stored value
 counted at each return (the converter counts every rise through its
-version 6.0, the one in the car; the step's rule is in canfuel since
-22/12, under its changelog's *Next*, not flashed — `frames.md`,
-*0x607*).
+version 6.0, the one in the car; the step's rule is in canfuel's 6.1,
+cut 22/12 and not flashed — `frames.md`, *0x607*).
 **An option, not a recommendation**: the knock threshold for cylinder
 2's slot (`0xA0B5`, a row an engine speed: 171 / 170 / 171 at 2,760 /
 3,440 / 4,280 rpm, where its neighbours hold 174–176) raised to 174 on
@@ -550,6 +581,31 @@ by load; what he says of S12 and S31):
 *A small chance that either is needed*: nineteen flips in twenty in
 chatter are reached by release 7 as it is.
 
+### C32. A table chosen over CAN — two versions in one image
+
+*New 22/12 night, from what a tuner's handheld is bought for: a second
+map chosen from the seat (COBB's map slots, EcuTek's four modes on the
+cruise stalk, APR's programs — a survey of their manuals).* Every change
+to a spark table is a write and a drive of its own, read against drives
+of other days — other air, another tank, 032 learnt anew (*reasoned*).
+The idle's four bytes left that behind with `-tel5`: chosen over CAN,
+two sets compared on one evening and one engine. **The same for one
+table**: its second version in the erased flash, a request on 0x6B8
+beside SET and RESTORE naming which of the two the lookup reads, the
+choice shown on 0x6B2 — so that the released pedal's table of release 7
+against the one before it, C30's column at load 22 or a row at full
+throttle is read A against B inside one drive, and a step that does not
+hold is switched off, not written over. **What else it would be**: a
+spark for a tank of 95, a few degrees off the rows over the control's
+load, where the knock control alone answers today — he fills 100, so
+no need by itself. *Not read*: where each lookup takes its table's
+address and whether one hook serves several (the idle's two spark
+tables are chosen through the pointer list at `0x899C`, `ecu/README.md`,
+*The tables*); how many bytes; what a switch does in the pass that sees
+it — taken before the start alone, or like `-tel8`'s SET only standing
+at the idle. **With an image written for another reason and after the
+audit — not release 7, which is built.**
+
 **What no image can do**: for a seat, a guide or a ring the software
 only moves the margin — the fuel, the spark, the swing, the detection
 gate already have. **A higher idle and a richer mean were tried or
@@ -590,6 +646,25 @@ reads it as it reads a capture, and handing the files over from the garage.
   writing the bus down is enough.
 - *Not checked*: where it would sit and what powers it; its start-up time
   against the first frames of a cold start.
+- **Candidates, read 22/12 night** (*the makers' pages; none tried*).
+  **CSS Electronics' [CANedge2](https://www.csselectronics.com/products/can-bus-data-logger-wifi-canedge2)**
+  is the one unit found that does all of it as bought: a mode that
+  transmits nothing, every frame to its SD card from about a second
+  after power (the maker's figure), the files pushed by itself over the
+  garage's Wi-Fi to a server of one's own; about 480 EUR, closed
+  firmware, files in MF4 — a small converter to the USBtin's text
+  before the tools read them. **MeatPi's
+  [WiCAN Pro](https://www.meatpi.com/products/wican-pro)**: about 90 USD,
+  open firmware, listen-only, raw frames to its card as candump or ASC
+  text — but its plug is an OBD-II one (wired to the CAN pair at D1's
+  stub; *not checked*: whether this car's diagnostic socket carries the
+  bus at all), by default it wakes on the charging voltage and not on
+  the ignition, so the frames before the start are lost unless it is
+  fed switched and kept awake, its files are fetched by hand from its
+  own page, and its start-up time is not stated. **A Raspberry Pi with
+  a CAN board** starts too slowly for a cold start's first frames
+  unless it stays powered. *Not checked on any*: what it loses of the
+  ECU's burst (F2).
 
 ### D3. A ring of the last drives in the EEPROM, read out over CAN
 
@@ -617,16 +692,26 @@ are free). Need the program memory: E7, or what is left at 5.0.
 
 ### E6. Figures a car shows today
 
-*New 18/12, the second aim.* With code (the memory: E7): the gear engaged (engine
-speed over road speed), 0–100 and 80–120 km/h times, mean speed and the
-drive's time, the fuel burnt standing, a warning on high revs with cold
-oil, a reminder of the oil-level check every 500 km (`open.md`, *Routine*)
-off the odometer, and a watch on tyre pressure from the four wheel speeds
-of 0x4A0. Perhaps with no code at all, as rows of the TRI file on the
+*New 18/12, the second aim; read again 22/12 night with `mfd15` and
+against what is sold.* With code (the memory: E7): **the drive's own
+trip set** — distance, mean consumption, time and the fuel burnt
+standing since the start, beside the tank's (0x600 and 0x602 count from
+the fill alone; 0x609 keeps the drive's idle and knocks, nothing of its fuel):
+the first set of every trip computer read, ScanGauge's current trip
+beside its tank, UltraGauge's short trip, VW's own two memories
+(*general*) — a frame, rows of the TRI and RAM; 0–100 and 80–120 km/h
+times (the first perhaps the display's own, E14); mean speed; a
+reminder of the oil-level check every 500 km (`open.md`, *Routine*) off
+the odometer; and a watch on tyre pressure from the four wheel speeds
+of 0x4A0. **Gone from here, 22/12**: the gear — the display's own
+GearCalc since firmware 4.0's file, and off page 8 at his word (mfd15's
+`docs/pages.md`); the warning on high revs with cold oil — E14, with no
+code. Perhaps with no code at all, as rows of the TRI file on the
 car's own frames: the A/C and its cut, the brake, lateral acceleration,
 the steering angle, the injection time, the idle speed target (canfuel's
-`can-decoding.md`, *The bus byte by byte*). *Not checked*: `mfd15` was not
-read on 18/12.
+`can-decoding.md`, *The bus byte by byte*) — each at the price of a row
+and a tile: the file's 63 rows and the eight pages are full (mfd15's
+`docs/sensors.md`, *Overview*).
 
 ### E7. Program memory freed by what no longer watches anything
 
@@ -656,6 +741,17 @@ in the TRI file.
   needs a sensor boss in the exhaust.
 - **A fuel pressure sender, 0–5 V, on the rail** (H7; 8u would gauge it
   once): live, whether it moves when the idle stumbles.
+- **An oil pressure sender, 0–10 bar with a 0.5–4.5 V output, on a tee
+  at the oil pressure switch** (*new 22/12 night*): the first figure
+  every gauge sold for an older engine shows, and the one this car has
+  nowhere — the bus carries the switch's state alone (canfuel's
+  `can-decoding.md`, *The bus byte by byte*: 0x320 b0 bit 2, no byte a
+  pressure). Hot oil at the idle and at 2,000 rpm on an engine of this
+  age with hydraulic tappets, and the manual's own example of a warning
+  armed by engine speed (E14). **It bears on no open symptom by
+  itself** (*reasoned*) — a health figure, read beside S22's tick and
+  H1's tappet if either is taken up. *Not checked*: the thread and the
+  room at the switch on this engine; VW's figures for the AQY.
 
 Written as worth doing only if those questions were still open after the
 timing belt; the belt is done (8/12), S19 is watched, H7 stands low in the
@@ -690,10 +786,54 @@ within seven seconds: a FIX while the ECU trims, a RESTORE while it is
 saved off; CylConfig a digit a cylinder, its step from B (5555 is B);
 Learn's units 1 while the trim runs. **Both stay through a step of the
 trim** (was E13 here): in canfuel's code since 22/12/2026 (`fbe895f`, its
-`frames.md`, *CylConfig*), **not in the car** — for the converter's next
-version, which is not cut (*the owner*, 22/12). The other way to a −1,
+`frames.md`, *CylConfig*), **not in the car** — the converter's 6.1, cut
+22/12/2026 and not flashed (canfuel's `changelog.md`). The other way to a −1,
 statuses missing for over 500 ms, stays: `ecu/README.md`, *A run's four are
 known only while 0x6B2 is heard*.
+
+### E14. The display's own warnings, its lamp and its shift light — no code
+
+*New 22/12 night, from the display's manual and its firmware's changelog
+read against what is sold; the first of them was in E6 as code.* **The
+MFD15 warns by itself, and nothing of it is in use**: in mfd15's
+`tri/S-AQY.TRI` no row has Blink set, and Fault alone has Pop, the
+pop-up's time at nought (*the owner*, 20/12: it flashed and covered the
+bottom row). **The lamp over the screen is not the pop-up** — Pop and
+Blink are columns of their own (the manual's Table 1; the changelog's
+4.100a, 4.101: the lamp for a lower and an upper limit, the two options
+apart) — and **a warning can be armed by a second row**: RefSensor and
+RefValue, the limit live only while that row stands over the value
+(the manual, §8.2.2, its example a low oil pressure over 3,000 rpm). So,
+each a row's limits in the TRI and nothing in the converter:
+
+- **High revs on cold oil**: a second row on 0x420 b3 (`OilCold`), Min
+  about 60 °C, RefSensor RPM, RefValue about 3,500 — the lamp while the
+  oil is under 60 °C and the engine over 3,500 rpm. The byte's 0xFF with
+  the engine stopped reads 195 °C, over any Min.
+- **The supply with the engine running**: EcuVolt, Min about 13 V,
+  RefSensor RPM, RefValue about 1,000 — a belt or an alternator before
+  the cluster's lamp (*general*). "Not known" reads under any Min, so
+  the lamp would say a lost 0x6B1 too.
+- **The coolant and the oil hot**: OilTemp's Max is 115 °C already
+  (*the owner*, 15/10), CLT a Max over what the fan's cycle reaches
+  (100.5 °C on the recordings, canfuel's `can-decoding.md`) — Blink on.
+- **The shift light**: the same lamp and a bar along the screen's top,
+  by engine speed in steps of colour (the manual, §6.1.5; the
+  changelog's 4.001c, 4.100j); set in oDSS, not in the TRI.
+
+**It costs one row** (`OilCold` in the place of a row no page shows,
+mfd15's `docs/sensors.md`, *Overview*); every threshold is his. *Not
+checked on the display*: that the lamp blinks with the pop-up's time at
+nought; how the shift light and a warning share the one lamp; the
+lamp at night. **The manual also names a Performance Meter** — a
+widget of a page, set on Speed (§9.4) — which is none of the seven views
+mfd15's `docs/tri-proposal.md` lists: if firmware 4.112 offers it, E6's
+0–100 km/h is the display's own, at the price of one of the eight
+pages. *Read and left*: the paid licences — the live log of every row
+to a phone's browser (mfd15 knows it), and the CAN switches, six named
+switches of the display sent on 0x702 (the manual, §6.1.9), which could
+stand where the pedal's gestures do or mark a moment in a record; the
+gestures cost nothing and are built.
 
 ---
 
@@ -782,6 +922,22 @@ seconds spent in each cell** — and `changecheck.py` a figure or two from
 it (the two contrasts at `A6` 40–90, the lift's counts a drive). About
 200 lines on what the tools already read, and its test on `109`. It is
 what C23, C25, C26 and C30 would be read on.
+
+### F10. Readiness in words
+
+*New 22/12 night, from what every reader sold shows (ScanGauge lists the
+tests not yet run by name).* 0x6B1 carries VCDS 100's cells since
+`-tel3` (`C51D`, `CD2A`, `C128`; `ecu/README.md`, *A second frame*) and
+`ecuframe.py --vcds` holds them to a log bit by bit, but no tool says
+which of the ECU's own tests have run since the last clearing. A
+clearing — by VCDS, over CAN or by the pedal — puts them back with 032
+(`ecu/README.md`, *How the fault memory is cleared*: `C51D` to `6D`),
+and an emissions test reads them (*general*; *not checked*: what the
+Czech test does with an incomplete set on a car of this year). **A line
+in `ecuframe.py --faults`, in `ecuclear.py`'s listening and on the live
+page**: the tests complete and the tests left. *Not read*: which bit of
+`C51D` is which test — 100.1's eight digits against the label — and
+what a write of the flash leaves of them.
 
 ## G. A new board — closed 18/12/2026
 
