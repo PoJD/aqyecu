@@ -830,7 +830,8 @@ injectors', H23 the ECU's throttle model against the new throttle body.
 **Next** (`plan.md` Part 1): **the owner decides what the trim does from
 here** — C18 and C14 are done and nothing else stands in the plan but
 the spring's soak. Three ways, all without a write: **leave it
-running** (as now); **FIX, the image's own B saved and the trim off** —
+running** (as now); **FIX, the image's own B saved and the trim off** (from 22/12 by the
+brake pedal alone, the converter's 6.0; `plan.md`) —
 what the prediction written before the evening says after its miss, and
 what 3's weak strokes say (*Claude's proposal*); or a fixed set of
 another kind over CAN. The evening's figures for each: S1, *The trim on

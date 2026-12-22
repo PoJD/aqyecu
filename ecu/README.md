@@ -4660,8 +4660,10 @@ learning switched off over CAN**:
   with the engine running, standing at the idle** (`--set … --running`):
   the running engine judges that one request and refuses every other
   (*The requests with the engine running*, below).
-  **The converter's gesture for it is his, later** (`docs/proposals.md`,
-  E10), **and what it sends is decided** (the owner, 21/12): **FIX** —
+  **The converter's gesture for it is in the car since 22/12/2026**
+  (canfuel's 6.0: the brake three times, a FIX while the ECU trims, a
+  RESTORE while it is saved off), **and what it sends the owner decided**
+  (21/12): **FIX** —
   operation `64`, four noughts — **which saves the image's own four**:
   back to B whatever was learnt, the trim off. The learning is switched
   off when it is not trusted, and then what it learnt is not wanted
@@ -4702,10 +4704,10 @@ learning switched off over CAN**:
   none for an odd one or one under 128 (canfuel's `frames.md`,
   *CylConfig*), and a trim that steps by one and takes from the
   smoothest stands on such bytes most of the time — the replay's sets
-  end at 129 / 136 / 132 / 131 and the like. **Until the converter
-  learns them the display's CylConfig reads "not known" on a trimming
-  image most of the time**; the four live on the display are
-  `docs/proposals.md`'s E11. The trim is not bent to the number: steps
+  end at 129 / 136 / 132 / 131 and the like. **So to the converter's
+  5.0; from 6.0, in the car since 22/12/2026, each digit is the
+  cylinder's step from B** (5555 is B) and every set the trim can reach
+  has a number. The trim is not bent to the number: steps
   of one byte.
 
 **What the replay says** (`python cylfuel.py trim CAPTURES --centre
@@ -5272,8 +5274,8 @@ reasoned, the crystal not read off the board*):
   `98`–`103` the longest was 0.64–0.80 s, but for one of 1.92 s on `98`
   (release 2; the other frames heard through it, its cause *not known*).
 - **CylConfig on the display** reads a number only for even bytes from
-  128 (canfuel's `frames.md`): on a trimming image it reads "not
-  known" most of the time (`docs/proposals.md`, E11).
+  128 to the converter's 5.0; from 6.0 the steps from B, 5555 is B
+  (canfuel's `frames.md`).
 - **A status that stays on B says the image boots, not that the trim
   runs** (the audit's A016.3: a counter that never advanced would look
   the same). **The first capture is read for a step**: a change of

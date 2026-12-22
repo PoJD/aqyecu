@@ -739,7 +739,8 @@ his phone. Check the platform and for a VCDS install; if unclear, ask once.
   the session's commit; without `--confirm` it only listens. **Nothing
   else in this repository writes to the bus**, and the rule on VCDS
   above stands as it is. **The converter sends the same frame from its
-  version 4.0, on his pedal gesture alone** (19/12/2026: three times to
+  version 4.0, on his pedal gesture alone** (and since 6.0, in the car
+  since 22/12, a FIX or a RESTORE by the brake three times, the same way) (19/12/2026: three times to
   the floor, the ignition on, the engine stopped, a fault in the memory;
   canfuel's `frames.md`, *0x6B8*): the gesture is his word for that one
   clearing.

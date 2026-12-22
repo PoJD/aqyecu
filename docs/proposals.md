@@ -611,50 +611,13 @@ Written as worth doing only if those questions were still open after the
 timing belt; the belt is done (8/12), S19 is watched, H7 stands low in the
 ranking.
 
-### E10. A gesture that switches the ECU's trim off
-
-**Built: canfuel's 6.0, cut 21/12, not yet flashed** (canfuel's
-`frames.md`, *0x6B8 … switched by the brake*): the brake three times
-within seven seconds, FIX or RESTORE. **Its one open point is measured
-since `114`**: the brake's bit (0x1A0 b1 bit 3) shows every press with
-the ignition on and the engine stopped. Leaves this list when 6.0 is
-in the car.
-
-*The owner's, 21/12, with the trim's design* (`ecu/README.md`, *The idle's bytes trimmed by the ECU*, *The switch over
-CAN*). **For canfuel, once an image that trims is in the ECU.** A pedal
-gesture, as the fault memory's clearing has from version 4.0, the
-ignition on and the engine stopped — the ECU judges this request only
-before the start — on which the converter sends one request on 0x6B8
-that takes the learning out, and another (or the same again) that puts
-it back, a RESTORE. **What the first one is was decided by him and is
-built in the ECU** (21/12 evening, `…-tel8`): **FIX**, operation `64`
-with four noughts, on which the ECU saves the image's four — back to
-set B, the trim off (`ecu/README.md`, *The switch over CAN*). The
-request carries the number after the last one processed and the CRC-8;
-0x6B2 gives the number; **it would be the second frame the converter
-may send**, on his gesture alone, as the first. The trim has
-run on the car (22/12); until 6.0 is in it `tools/ecufuel.py --fix` (or a SAVE)
-from the laptop is the switch.
-
-### E11. The idle's four bytes live on the display
-
-**Built: canfuel's 6.0, cut 21/12, not yet flashed** — CylConfig's
-digits the steps from B (5555 is B), Learn whether the trim runs.
-Leaves this list when 6.0 is in the car.
-
-*The owner's, 21/12* ("in the end the four corrections, as they
-move"). CylConfig (version 5.0) is one number with a digit for an even
-byte from 128 to 140; **a trim steps by one byte and takes from the
-smoothest cylinder, so on an image that trims the number reads "not
-known" most of the time** (the replay's sets: 129 / 136 / 132 / 131
-and the like; odd bytes, and bytes under 128, have no digit). What
-would show them: the four as steps from the image's own — −4 to +4, a
-row a cylinder or two digits each — and whether the trim runs (0x6B2's
-source: the ECU's own, or a request's). The frame needs nothing: 0x6B2
-carries the four in force after every step. **Costs** program memory
-(E7) and rows of the TRI; the image's own four are not in the frame
-once the trim has moved them — a constant by the release, or the bytes
-shown as they are. Its shape was his and is in 6.0.
+**The gesture that switches the ECU's trim and the four bytes on the
+display** (were E10 and E11 here) **are in the car since 22/12/2026**:
+canfuel's 6.0, its `frames.md`, *0x6B8 … switched by the brake* and
+*CylConfig* — the ignition on, the engine stopped, the brake three times
+within seven seconds: a FIX while the ECU trims, a RESTORE while it is
+saved off; CylConfig a digit a cylinder, its step from B (5555 is B);
+Learn's units 1 while the trim runs.
 
 ---
 

@@ -50,13 +50,15 @@ left the plan the same evening, on the owner's word.
 
 Nothing is written and nothing is sent until he says which:
 1. **Leave it running** — as it is now; nothing to do.
-2. **FIX: B held, the trim off, no write** — the laptop on the bus, the
-   ignition on, the engine stopped, on his word: `python
+2. **FIX: B held, the trim off, no write** — **by the pedal, no laptop**
+   (the converter's 6.0, in the car since 22/12, 02:41): the ignition on,
+   the engine stopped, two seconds' wait, **the brake pressed three times
+   within seven seconds**, released between; **Learn goes from 11 to 10**
+   and CylConfig reads 5555. The same again is the way back to the trim.
+   Or by the laptop on the bus, on his word: `python
    tools/ecufuel.py --release 6 --fix --confirm --persistent --out
    <downloads>/ecufuel-fix.txt` — accepted, SAVED, 1=128 3=138 4=134
-   2=128; its lines into the session's commit. The way back to the trim:
-   the same line with `--restore`. (With the converter's 6.0 in the car:
-   the brake three times within seven seconds does either.)
+   2=128; its lines into the session's commit; the way back `--restore`.
 3. **A fixed set of another kind** — its four named by him first.
 
 ## Between the sessions — the image in the ECU
@@ -69,8 +71,10 @@ of 22/12's evening, what it had learnt forgotten): every warm standing
 idle moves the four, at most four steps from B; 0x6B2 says which.
 Refused, not taken in or no answer to a request: nothing more sent that
 day.
-1. **The MFD back in**; after each drive its pages photographed into
-   the display's album, as before — **Knocks (page 5) and DrvRetard
+1. **The MFD back in, the converter on 6.0** (22/12, 02:41); after each
+   drive its pages photographed into the display's album, as before —
+   **CylConfig and Learn on page 4** (what the trim has done: 5555 is B,
+   each digit a cylinder's step from it), **Knocks (page 5) and DrvRetard
    (page 7) read with each drive** (`displaylog.py add`): cylinder 2's
    knock at part throttle, new on `103` and not back on `109`, watched
    there, and the knock in warm air (*the owner*, 21/12: the knock

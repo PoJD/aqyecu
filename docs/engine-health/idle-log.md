@@ -4517,7 +4517,9 @@ C11). Every set read on its own bytes, never pooled.
   his word, all accepted**: SET, FIX and RESTORE as a check; SETs with
   the engine running for the held stop and for C14's sets; **a RESTORE at
   the end (IMAGE, B, the trim running from it, what it had learnt
-  forgotten)**.
+  forgotten)**. After the captures, by 02:41, **the converter flashed to
+  version 6.0** (canfuel's `flashing.md`): CylConfig as steps from B,
+  Learn, the trim switched by three presses of the brake.
 - **Tests:** eleven captures, no VCDS (`104`–`106` the first starts;
   `107` a cold stop, a drive with eight pulls and a 10-minute stop held
   on B; `108` **41 minutes standing with the trim running**; `109` a
