@@ -1,13 +1,39 @@
 {
   "task": "C01",
   "basis": "a87ef03c86057cf2fd79404593ab7c1de456d8f1c64ec10a0366f2b464f31f17",
-  "state": "in_progress",
-  "summary": "",
-  "method": "",
-  "evidence": "",
-  "limitations": "",
-  "follow_up": "",
-  "scripts": {},
-  "findings": [],
-  "started_at": "2026-12-22T13:53:49+00:00"
+  "state": "done",
+  "summary": "The six observed warm TEMP selections and nominal dwell match B, 2−3, 1−4, pairs, F, B. Only 109 has the historical pre-start evidence. The later joined rule recovers observed running segments. Time, prior load, adaptation and set change together. Preserve both B references and exclude the 114 tail.",
+  "method": "From aqyecu 012cae494f1f0b22707f13d6df393759e899edf5 with W the absolute path of this audit's docs/audit/engine-health/work run python3 -IB \"$W/scripts/C01.py\" > /tmp/C01.jsonl (Python 3.10+, assertions on, six lines). Focused GitHub reads, no full clone. Script uses this audit's P01.py constants and CRC decoder, manifest blob checks, H/predictions.csv and D02's six fixed half-open warm grids. Independent of project imports. Elapsed ms from first frame modulo 60001. D01 scales for 280 rpm, 420 oil, 6B1 page 1 intake and 6B0 page 1 adaptation. Channel tuples give n, first, last, min, max. Pair support clips adjacent matching TEMP statuses ≤240 ms apart to the grid. For the 900 s before each grid, align files by header plus elapsed, sum only within-file 280 intervals <500 ms clipped to lookback, classify by ending rpm. No bridging files. Transition bracket = next first TEMP minus previous last TEMP by the same clocks.\nHistorical check by revision and path, e.g. git show ba481573eecc0400778e2a11defcc05dfe6aa371:docs/engine-health/plan.md | sed -n '304,343p;1176,1193p'. Compare those blocks with 20ea56a H/plan.md:560–599,1402–1419 and git show -s --format=%B 20ea56a for the session. Revisions below in PoJD/aqyecu. Check the original signs against the pinned ledger, without using outcomes for selection.",
+  "evidence": "Protocol freeze. ba48157 H/plan.md:43–90,252–343,700–715,1168–1193 specifies release 3, saved B at each end, engine off between, no pulls, settled pre-start labels, warm probe changes against the two B mean with B drift as error. 570d68b:57–105,321–340 adds cold B for 6–7 min (both contrasts within 1.5 steps of bytes versus within 1.5 of warm B), checks at minutes 6 and 10 using two-minute pieces after minute 2 within 1.5 of their mean on both axes, final B within 2 of first. Failure calls for intake reset within 3 °C by drive, also four more minutes for a later miss. 8f4a548:124–133 postpones and adds SET for both B on trimming firmware. b94f470:150–214 and 20ea56a:128–192 retain older SAVED/no-request language alongside that exception. Use SET for R6. Stops 4/5 had explicit lamp, new misfire fault or shaking stop conditions. Refused or unanswered sets had a retry/omit rule.\nWarm predictions unchanged from ba48157 through b94f470:582–621,1461–1478 and capture commit 20ea56a. Exclude first 120 s for probe (20ea56a:530–537 resolves 'from the second minute'). Original tools/probecyl.py:160,734–744 uses 4.5 mV/step at 66° and includes whole runs and pieces starting at zero, so --windows alone does not enforce exclusion. Expect each single axis +8±2 steps, other within 2, 36 mV at 156° (2−3) or 66° (1−4), sizes ±20%, angle separation 90±15°. Explicit misses outside 5–11 steps or 70–110°, leaving intermediate cases. Pairs both within 2, second harmonic requires >3× B separation and common angle across threshold levels. F near engine-only contrasts (100: −4.1/−1.4 steps for 1−4/2−3, within 2), C3 dip at 0.33–0.45 s if ≥100 weak strokes. 9b8c69b and snapshot gain 4.03 mV/step at 63.9° (line 164) is later.\nSeparate stroke predictions against first B only. See 20ea56a:944–957,999–1006,1394–1419 for named pairs per thousand own strokes, full fixed windows only, no stitching or adding ECU counts. H/predictions.csv blob 6170d8bf at b94f470 and 20ea56a has no c14 rows. 9b8c69b and snapshot blob 1ec5f3e8 lines 248–290 have all 43 expected signs and base 109 (8/7/10/10/8). Recorded 30 hit, 11 not shown, one not read (F misf_ecu), one miss (final B d1 +2.46 vs −4.01 points, z=2.02). These are pooled/tool results, not matched probe tests.\nObserved order 1/3/4/2. Columns: ID, TEMP four, first–last TEMP ms (count), warm minutes/target, warm statuses, paired ms, first→last intake °C, additive 032 counts, observed lookback/high ms.\n109 128/138/134/128 63–1503320 (8791) 12/10 4199 628025 15→19.5 −4→−7 756698/153714\n110 128/134/134/132 97–632701 (3710) 10.5/10 3694 554592 19.5→24 −7→−7 880012/17691\n111 132/138/130/128 78–661323 (3806) 11/10 3799 562865 24→28.5 −7→−6 830691/0\n112 132/134/138/124 66–700030 (4077) 11.5/10 4017 599767 28.5→25.5 −6→−6 818667/0\n113 130/128/130/128 101–1234758 (7199) 20.5/20 7173 1070921 25.5→27 −6→−4 839655/0\n114 128/138/134/128 25–629754 (3638) 10/10 3457 511068 27→22.5 −4→−6 870911/0\n31,221 TEMP statuses, request numbers 1–6. Inter-file change brackets ≈20339/49424/32142/28462/29248 ms. No switch observed inside running segments. 26,339 warm statuses, 3,927,238/4,530,000 ms paired support. Oil 96–99 °C, multiplicative 032 +9 counts throughout grids (both 032 scales 0.78125 percentage point/count). 114 last positive rpm 629758, bus gap 629816–632110, then 449 IMAGE #0 129/134/138/127 at zero rpm. Exclude tail. Session's reported subsequent RESTORE to B is not seen there.\n20ea56a message and snapshot H/idle-log.md:4516–4532,4562–4564 place earlier stops 0/1 outside 109–114 (107 in message), trim stop 108, then B 1b in 109. Its 10 scheduled minutes begin about 757 s in, after a drive peaking at 6202 rpm, not a cold repeat or 20-minute no-pull lead-in. Session reports open hood, running changes without drives and a relaxed fault stop criterion. Reported 1b and 6 probe pairs −11.55/−7.6 and −10.6/−8.5 differ by +0.95/−0.9 steps. These summaries cannot certify every piece or checkpoint.",
+  "limitations": "High confidence in observed statuses, ledger mapping and protocol chronology. Warm grids are D02 proxies, not exact probe runs, continuous status or measured time since SET. Host/Z1 drift, missing whole periods and gaps limit transition and lookback estimates. Ignition cycles, request acceptance, actual application between samples, physical setup and complete check compliance are unverified. No independent probe or stroke verdict, installed-byte verification or operating approval.",
+  "follow_up": "C02/C03 should present original eligibility separately from joined segments, clip to status evidence and repeat after excluding 120 s. Compare to both Bs and describe unmatched temperatures and prior load. Keep the two distinct prediction baselines and avoid treating the refitted gain as prospective.",
+  "scripts": {
+    "C01.py": "722c15811cf35417da0c6f982781d3c8779053770eeb8d4eaee1ec4af77f9ee9"
+  },
+  "findings": [
+    {
+      "id": "C01.1",
+      "severity": "medium",
+      "claim": "Five of six stop labels rely on a post-capture eligibility change.",
+      "evidence": "20ea56a H/plan.md:536–537,919–929 and tools/ecuframe.py:1193–1207 require two matching statuses before start. 109 has 201 before positive rpm. 110–114 begin turning with none. 9b8c69b tools/ecuframe.py:1185–1226 admits joined runs. Their matching second statuses occur at 257/239/224/262/186 ms.",
+      "impact": "The original screen alone yields no between-set comparison. Later evidence supports segments with unknown lead-in.",
+      "action": "Report the amended analysis explicitly. Do not assign pre-capture state from later statuses."
+    },
+    {
+      "id": "C01.2",
+      "severity": "medium",
+      "claim": "The return to B does not reproduce the first B thermal and adaptation history.",
+      "evidence": "Intake ranges 13.5–19.5 versus 22.5–27 °C do not overlap. F ends its grid at −4 additive counts, 114 starts at −4 then shows −5 at 38.753 and −6 at 52.551 s. Even 110 includes about 17.691 s above 4000 rpm from 109 in the projected lookback.",
+      "impact": "Carry-over is plausible. Neither its cause nor a set-only effect is isolated by averaging the Bs.",
+      "action": "Keep early and later windows separate and disclose the lack of common intake support between Bs."
+    },
+    {
+      "id": "C01.3",
+      "severity": "low",
+      "claim": "The session commit transposes the last two F entries relative to status.",
+      "evidence": "20ea56a message for 113 gives 130/128/128/130 in 1/3/4/2 order. All 7199 statuses and H/plan.md:163 give 130/128/130/128.",
+      "impact": "Using the message would incorrectly assign nonzero contrasts to F.",
+      "action": "Use observed cylinder-labelled bytes. Leave the transmitted request itself unverified."
+    }
+  ]
 }

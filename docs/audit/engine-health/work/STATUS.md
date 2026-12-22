@@ -1,6 +1,6 @@
 # R6 and C14 · resume here
 
-Snapshot `tel8-r6-20261222` · 9/32 completed · 1 in progress · 0 blocked.
+Snapshot `tel8-r6-20261222` · 10/32 completed · 0 in progress · 0 blocked.
 
 Read [SPEC.md](SPEC.md) before resuming. Run from the repository root.
 
@@ -8,11 +8,9 @@ Read [SPEC.md](SPEC.md) before resuming. Run from the repository root.
 
 `python3 -I docs/audit/engine-health/work/scripts/queue.py next`
 
-**In progress · C01 · Reconstruct the C14 sequence** · started 2026-12-22 14:53:49 CET
+**Next: C02 · Compare C14 on matched windows**
 
-**Next: R02 · Check held B and trim transitions**
-
-Show held, enabled and inhibited intervals, factor changes, eligible counts and persistence evidence. Compare observed order and latency with stated expectations.
+Give per-set and per-cylinder estimates against both B windows, coverage, matching rules and sensitivity to warm-up and order. Report unmatched windows separately.
 
 [Task definitions](tasks/queue.json) · [Inputs](MANIFEST.json) · [Findings](findings/INDEX.md) · [Prior work](INVENTORY.md)
 
@@ -26,8 +24,8 @@ Show held, enabled and inhibited intervals, factor changes, eligible counts and 
 | [D01](results/D01.json) | done | Check the telemetry decoder | P01 |
 | [D02](results/D02.json) | done | Check capture boundaries and time alignment | D01 |
 | [D03](results/D03.json) | done | Check recognition and denominators | D02 |
-| C01 | **in progress** | Reconstruct the C14 sequence | D02 |
-| C02 | waiting | Compare C14 on matched windows | C01, D03 |
+| [C01](results/C01.json) | done | Reconstruct the C14 sequence | D02 |
+| C02 | ready | Compare C14 on matched windows | C01, D03 |
 | C03 | waiting | Challenge the C14 interpretation | C02 |
 | [R01](results/R01.json) | done | Check first start and restart | D02, S02 |
 | R02 | ready | Check held B and trim transitions | R01 |

@@ -12,4 +12,7 @@ Provisional IDs only. An empty register does not establish safety.
 - [D02.2](../results/D02.json) · low · The registration check would flag nine correctly omitted zero-cut entries as missing.
 - [D02.3](../results/D02.json) · info · The first warm bin can precede the first observed trim status.
 - [D03.1](../results/D03.json) · medium · Positive weighted 014.3 steps undercount observed C3 increments in 113 if substituted for the cylinder cells.
+- [C01.1](../results/C01.json) · medium · Five of six stop labels rely on a post-capture eligibility change.
+- [C01.2](../results/C01.json) · medium · The return to B does not reproduce the first B thermal and adaptation history.
+- [C01.3](../results/C01.json) · low · The session commit transposes the last two F entries relative to status.
 - [R01.1](../results/R01.json) · medium · The reported absence of missing status is supported only under a bounded in-file loss definition.
