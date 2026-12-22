@@ -198,7 +198,8 @@ wheel's term is about 0.15 of the ECU's unit, 1 and 4 over and 2 and 3
 under; replayed with it as the target the trim stands 0.7 of a step
 lower on 1 and 4 and levels the cylinders by the mark, the weak strokes
 the same and `IdleHealth` 2 to 4 higher on every stop — the grade is
-made of the same wheel (S1, *The target, were it the wheel's*). **What
+made of the same wheel (S1, *The target, were it the wheel's*); **left
+as it is** (*the owner*). **What
 could be done about each is `../proposals.md`: C23–C26, C28, C29, E12,
 F9** — proposals, none a step.
 
@@ -2131,7 +2132,8 @@ B, two steps
   the model has 40.3 → 35.1 where the car's trimmed stop read 38.2
   against 37.6 to 44.6 on B's five; the difference between two
   targets rests on the stroke model alone and is the same sign on
-  every stop (`../proposals.md` C25).
+  every stop (`../proposals.md` C25). **The owner, 22/12: nought stays
+  the target.**
 - **Weak strokes by the cylinder's own byte** (22/12, for *the owner's*
   question whether 4's weak spells answer its fuel; the 18 standing
   stretches of `97`–`114` in `cylinder-fuel.csv`, each cylinder's weak

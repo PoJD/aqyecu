@@ -423,7 +423,10 @@ themselves are corrected. **What it shows then** (S4, half of (1 + 4)
 − (2 + 3) under load against the overrun's): under load the pair reads
 the other way — 2 and 3 the rougher by 0.3 to 0.4 a cylinder at
 2,000–2,500 rpm and part load, by nearly 2 at 3,500–4,000 — which is
-the engine's or the crankshaft's twist, not told apart.
+the engine's or the crankshaft's twist, not told apart. **Left as it
+is** (*the owner*, 22/12, with the replay read: the trim's nought is
+fine, and the figures are sent as the ECU has them); the desk reading
+above stands as a proposal.
 
 ### C26. The knock at part throttle — its cells first
 
@@ -836,7 +839,9 @@ is ever made for another reason**, by what it would give:
   (`refuted.md` D9).
 - **A trim that steps on the weak strokes, not the mean roughness**, and
   its variant with a target of each cylinder's own (was C22) — closed by
-  the owner, 22/12: the trim stays as it is. The ECU's count is the tail
+  the owner, 22/12: the trim stays as it is; **a target at the crank
+  wheel's term, and the roughness sent less it**, replayed the same day
+  and left by him too (C25). The ECU's count is the tail
   of a cylinder's mean roughness, so a rule on the counts would settle
   within a step of the rule that runs; the four's count is the same on
   the base, on B and trimmed, and a second trimmed stop did not take 3
