@@ -1,14 +1,12 @@
 # R6 and C14 · resume here
 
-Snapshot `tel8-r6-20261222` · 8/32 completed · 2 in progress · 0 blocked.
+Snapshot `tel8-r6-20261222` · 9/32 completed · 1 in progress · 0 blocked.
 
 Read [SPEC.md](SPEC.md) before resuming. Run from the repository root.
 
 `python3 -I docs/audit/engine-health/work/scripts/queue.py check`
 
 `python3 -I docs/audit/engine-health/work/scripts/queue.py next`
-
-**In progress · D03 · Check recognition and denominators** · started 2026-12-22 14:53:49 CET
 
 **In progress · C01 · Reconstruct the C14 sequence** · started 2026-12-22 14:53:49 CET
 
@@ -27,7 +25,7 @@ Show held, enabled and inhibited intervals, factor changes, eligible counts and 
 | [S03](results/S03.json) | done | Reconcile earlier reviews | S01 |
 | [D01](results/D01.json) | done | Check the telemetry decoder | P01 |
 | [D02](results/D02.json) | done | Check capture boundaries and time alignment | D01 |
-| D03 | **in progress** | Check recognition and denominators | D02 |
+| [D03](results/D03.json) | done | Check recognition and denominators | D02 |
 | C01 | **in progress** | Reconstruct the C14 sequence | D02 |
 | C02 | waiting | Compare C14 on matched windows | C01, D03 |
 | C03 | waiting | Challenge the C14 interpretation | C02 |
