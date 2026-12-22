@@ -1,13 +1,31 @@
 {
   "task": "D01",
   "basis": "81d5da24b3975b2595cb2482600af3b6e1ded0b62f913cd7c5ec57b59b9b2e72",
-  "state": "in_progress",
-  "summary": "",
-  "method": "",
-  "evidence": "",
-  "limitations": "",
-  "follow_up": "",
-  "scripts": {},
-  "findings": [],
-  "started_at": "2026-12-22T09:56:00+00:00"
+  "state": "done",
+  "summary": "104–114. Independent byte extraction matched the project on 57,918 sampled target frames, including all 4 and 8 rotating pages. No first payload mismatch. The integrity checker loses 1 ms per rollover relative to the project decoder. Large numbers of counter skips limit continuity claims.",
+  "method": "From aqyecu 012cae494f1f0b22707f13d6df393759e899edf5 with sibling canfuel 1fb8c8fd89b8edd818bfedea187c5c966dd7a6fb and W the absolute path of this audit's docs/audit/engine-health/work, run python3 -IB \"$W/scripts/D01.py\" > /tmp/D01.jsonl (Python 3.10+, assertions enabled). One line per capture then totals. Omitted counters are zero. Used focused GitHub file reads at these revisions, including aqyecu tools/{faultwords,vcdslabels}.py and ecu/{m96asm,m96dis}.py for imports. Verified source Git blob hashes and all capture bytes against the manifest recording IDs. No full checkout or installed image verification.\nRequire one header then strict DLC 8 Z1 records. Count intervals per file from adjacent stamps modulo 60001 ms as in P01. Compare framecheck._times on overlapping chunks. Select 2,000 consecutive bus frames starting at floor(i*(N-2000)/4), i=0..4, zero-based per file. Compare independent ID, payload and relative times with C/tools/canlog.py:78–98,138–194,246–261. Feed those parsed and unwrapped samples to tools/ecuframe.py:524–577,587–597,883–901. Compare independent struct unpacking and arithmetic with project results, exact for rows, absolute tolerance 1e-9 in displayed units for scaled values. See ecu/m59tel.py:433–541,2404–2410,2461–2470,2789–2819,2842–2863,2901–2934,2960–3012,3028–3031. Compare CRC by polynomial division. Flip one checksum bit in scratch copies as a negative control.",
+  "evidence": "5,499,652 retained frames. All fit strict syntax. Of 110,000 sampled bus frames, 18,934/18,773/14,981/1,167/4,063 were 0x280/6B0/6B1/6B2/6B3 respectively. All 188,403 scale or identity checks agreed. Little-endian words including 280 b2–3 /4 rpm, signed 6B0 roughness /256 threshold units, lambda 100*(word/32768−1) %, signed additive adaptation *100/128 %, retard *0.75 deg, probes (byte−38)*0.005 V. Cylinder order 1/3/4/2. 6B1 air uses floor(12.5*word), then 1.421*high+low/182 g/s. Spark (96−byte)*0.75 deg BTDC. Signed rear term *10 ms and evap lambda *100/128 %. Fault code alone big-endian by source. 92,501/92,501 fault pages use b2=255 (empty, b3 clear count). No real fault parts tested. 6B3 six samples oldest first, b7 split 6+2 bits. No out-of-range burst counters. All 59,264 statuses format 6, release 6, CRC whole, none rejected. All 1,167 simulated checksum errors yielded whole=false. A decoded invalid row must still be excluded as in ecuframe.py:1199.\nSame ID order, totals 958366/909773/719155/59264/230396. Modal intervals 10/10/10/160/40 ms, maxima 2438/2439/2439/2356/360 ms. Denominators are totals minus 11 per ID. 57,764 speed intervals >15 ms, 3,903 status intervals >240 ms and 18,884 probe intervals >60 ms. For 6B0/6B1 separately exclude 107/796 intervals >=100 ms. Remaining adjacent pairs show zero repeated counters and 106,573/288,348 skipped positions (positive modulo-16 step less one, integer ms analogue of ecuframe.py:1426–1448). In 104, 6B0 goes 0 to 2 from 39 to 59 ms. No interpolation.",
+  "limitations": "High confidence in blob identity and sampled arithmetic. This checks consistency with the documented wire contract, not physical accuracy, firmware identity or the correctness of the contract. The sampled comparison excludes synthesized run_time, cross-frame reconstruction, unsampled values and other bus IDs. No universal analog invalid sentinel assumed. Counter jumps cannot separate adapter loss, unsent data, clock effects and reset. The half-period timing screen is descriptive. Gaps can conceal whole counter cycles. A probe interval spans overlapping histories and does not count lost conversions.",
+  "follow_up": "D02 should use canlog timing, retain the P01 split in 114 and flag discontinuities before aligning or carrying fields. Include the first few milliseconds of 112 in boundary checks. No change to tools or operating approval.",
+  "scripts": {
+    "D01.py": "07bebf41a31228123f724cd0e052f9cc2405f9442862d404d95a27906506545d"
+  },
+  "findings": [
+    {
+      "id": "D01.1",
+      "severity": "low",
+      "claim": "framecheck elapsed time falls behind the Z1 decoder by 1 ms per wrap.",
+      "evidence": "tools/framecheck.py:48,72–79 adds 60000 compared with 60001 at C/tools/canlog.py:60–98. First divergence in 104 line 18082, 59998 to 2, elapsed 34284 vs 34285 ms. Across 167 wraps the summed spans are 10186140 vs 10186307 ms. No >=5 s exclusion. Largest difference 41 ms in 108.",
+      "impact": "Millisecond alignment using integrity-check offsets can move a boundary by several frame periods. No demonstrated effect on the project payload decoder.",
+      "action": "Use the 60001 ms decoder clock consistently in offline joins and test rollover explicitly."
+    },
+    {
+      "id": "D01.2",
+      "severity": "info",
+      "claim": "Some counter skips imply more nominal burst periods than the recorded interval supports.",
+      "evidence": "112 starts with 6B0 counters 10 then 2 at 0 and 3 ms, contributing seven apparent omissions in 3 ms. For steps >1, dt < 10*step−5 ms flags 7 pairs on 6B0 and 2 on 6B1, contributing 39 and 5 skipped positions respectively.",
+      "impact": "The skipped-position statistic alone cannot establish exact frame loss or where the loss occurred.",
+      "action": "Keep the raw counter and elapsed interval together and distinguish timing outliers from confirmed omissions."
+    }
+  ]
 }

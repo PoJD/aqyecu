@@ -1,14 +1,12 @@
 # R6 and C14 · resume here
 
-Snapshot `tel8-r6-20261222` · 3/32 completed · 1 in progress · 0 blocked.
+Snapshot `tel8-r6-20261222` · 4/32 completed · 0 in progress · 0 blocked.
 
 Read [SPEC.md](SPEC.md) before resuming. Run from the repository root.
 
 `python3 -I docs/audit/engine-health/work/scripts/queue.py check`
 
 `python3 -I docs/audit/engine-health/work/scripts/queue.py next`
-
-**In progress · D01 · Check the telemetry decoder** · started 2026-12-22 10:56:00 CET
 
 **Next: S02 · Identify the release and the installed evidence**
 
@@ -23,8 +21,8 @@ Cross-reference release 3 through 6, registry, build source, claimed write and a
 | [S01](results/S01.json) | done | Account for the change set | P01 |
 | S02 | ready | Identify the release and the installed evidence | S01 |
 | S03 | ready | Reconcile earlier reviews | S01 |
-| D01 | **in progress** | Check the telemetry decoder | P01 |
-| D02 | waiting | Check capture boundaries and time alignment | D01 |
+| [D01](results/D01.json) | done | Check the telemetry decoder | P01 |
+| D02 | ready | Check capture boundaries and time alignment | D01 |
 | D03 | waiting | Check recognition and denominators | D02 |
 | C01 | waiting | Reconstruct the C14 sequence | D02 |
 | C02 | waiting | Compare C14 on matched windows | C01, D03 |
