@@ -173,16 +173,18 @@ moves to its *Declined, settled or tried* with the reason. **A new idea —
 whichever of the three repositories it is for — goes there and nowhere
 else.**
 
-**The private artifacts are kept current, unasked** (*the maintainer*,
-19/12/2026) — the ECU document (*Beetle AQY ECU — what we changed*) and
+**The private artifacts are updated only when he asks** (*the maintainer*,
+22/12/2026: he asks for it himself, after larger changes or when he wants
+something in them edited; until then, from 19/12, they were kept current
+unasked) — the ECU document (*Beetle AQY ECU — what we changed*) and
 the presentation (*One cylinder, 90 recordings, 404 bytes*; find both
-with `list_artifacts`): **whenever a fact one of them states changes** —
-an image built anew or written to the car, its SHA-256, a byte count, a
-figure, a step done, a reading that replaced another — **the artifact
-is corrected and republished in the same session**, and the answer says
-what was changed. **Only what is already there is kept true: no new
-section, slide or topic without his word.** The presentation's slides
-are edited in place. **The ECU document carries its own source**, `src/`
+with `list_artifacts`). **A session that changes a fact one of them
+states leaves the artifact as it is**: no update, no offer of one.
+**When he asks for an update**, everything already there is brought up to
+date with the repository — images, SHA-256, byte counts, figures, steps
+done, readings replaced since the artifact's last version — and the
+answer says what was changed; **no new section, slide or topic without
+his word.** The presentation's slides are edited in place. **The ECU document carries its own source**, `src/`
 in the artifact (the page's template and `figures.py`, as they left
 this repository at `0bb7953` and were kept up since): both into the
 scratchpad, the change made there, the page built from the factory
