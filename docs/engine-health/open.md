@@ -55,8 +55,8 @@ release 6** (written 21/12 late evening, `5a8fdb09…30f8`, over release 3;
 B — 1=128 3=138 4=134 2=128 — the image's own four, and the ECU trimming
 them itself at a standing idle**. **The trim runs**: the evening ended
 with a RESTORE (IMAGE, B, what it had learnt forgotten), so every
-standing idle since moves the four from B; what to do with it is the
-owner's next decision (*Next*). **The image before it,
+standing idle since moves the four from B; it stays running, the
+owner's decision of 22/12 (*Next*). **The image before it,
 `cyl2860-adv8-swing6-throttle-gate-wot4-air-tel7`, release 3** (written
 21/12, about 11:00–11:30, `d4e431f1…85d9`, over release 2): release 2
 with **the intake-air spark map's row at 5,000 rpm lowered** and **the
@@ -827,14 +827,12 @@ throttle and idle control, H7 the rail's pressure, H2 a leak ahead of
 the converter, H18 the stem seals, H22 the ECU's supply below the
 injectors', H23 the ECU's throttle model against the new throttle body.
 
-**Next** (`plan.md` Part 1): **the owner decides what the trim does from
-here** — C18 and C14 are done and nothing else stands in the plan but
-the spring's soak. Three ways, all without a write: **leave it
-running** (as now); **FIX, the image's own B saved and the trim off** (from 22/12 by the
-brake pedal alone, the converter's 6.0; `plan.md`) —
-what the prediction written before the evening says after its miss, and
-what 3's weak strokes say (*Claude's proposal*); or a fixed set of
-another kind over CAN. The evening's figures for each: S1, *The trim on
+**Next** (`plan.md` Part 1): nothing at the car — **the trim stays
+running** (*the owner*, 22/12), against Claude's proposal of FIX (B held,
+the trim off), made on the prediction's miss and on 3's weak strokes, both
+from one stop; the brake's gesture is the way to it at any time. C18 and
+C14 are done and nothing else stands in the plan but the spring's soak.
+The evening's figures: S1, *The trim on
 the car*, *Weak strokes by the cylinder's own byte*. **The knock is
 watched on the MFD's display**, drive by drive, in heat too (*the
 owner*, 21/12; "020 with the pulls at about 20 °C" and `calm1` taken
@@ -6966,7 +6964,7 @@ second frame and the clearing over CAN since that evening**
 original's cells), **the front probe at every conversion since
 21/12** (`…-wot4-air-tel7`, `102`, `103`), **the idle's four bytes trimmed
 by the ECU itself since that night** (`…-air-tel8`, `104`–`114`);
-**next, his word on the trim** (*Next*); **Step 3, repair A — the cleaner soaked in 3's and 4's chambers
+**the trim left running, his word of 22/12** (*Next*); **Step 3, repair A — the cleaner soaked in 3's and 4's chambers
 and inlet ports, the upper intake off — with a BG EPR oil flush, in the
 spring** (*the owner*, 10/12 evening), read by a captured drive by the
 protocol (Step 1 done 8/12 and read on `63`; Step 2 on `66`; Step 4

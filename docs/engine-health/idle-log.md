@@ -4521,7 +4521,8 @@ C11). Every set read on its own bytes, never pooled.
   version 6.0** (canfuel's `flashing.md`): CylConfig as steps from B,
   Learn, the trim switched by three presses of the brake — **made in the
   car the same night** (*the owner*): Learn 11 → 10, and back to 11, the
-  trim running from B again.
+  trim running from B again; **left running, his
+  decision** the same day.
 - **Tests:** eleven captures, no VCDS (`104`–`106` the first starts;
   `107` a cold stop, a drive with eight pulls and a 10-minute stop held
   on B; `108` **41 minutes standing with the trim running**; `109` a

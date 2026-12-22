@@ -46,21 +46,16 @@ left the plan the same evening, on the owner's word.
 
 # Part 1 — what to do
 
-## Next — the owner's word on the trim
+## Next — nothing at the car: the trim left running
 
-Nothing is written and nothing is sent until he says which:
-1. **Leave it running** — as it is now; nothing to do.
-2. **FIX: B held, the trim off, no write** — **by the pedal, no laptop**
-   (the converter's 6.0, in the car since 22/12, 02:41): the ignition on,
-   the engine stopped, two seconds' wait, **the brake pressed three times
-   within seven seconds**, released between; **Learn goes from 11 to 10**
-   and CylConfig reads 5555. The same again is the way back to the trim
-   (both tried in the car, 22/12).
-   Or by the laptop on the bus, on his word: `python
-   tools/ecufuel.py --release 6 --fix --confirm --persistent --out
-   <downloads>/ecufuel-fix.txt` — accepted, SAVED, 1=128 3=138 4=134
-   2=128; its lines into the session's commit; the way back `--restore`.
-3. **A fixed set of another kind** — its four named by him first.
+**The owner's word, 22/12: the trim stays on.** Nothing is written and
+nothing is sent. The way to B held, should he want it later: the ignition
+on, the engine stopped, two seconds' wait, **the brake pressed three times
+within seven seconds**, released between; **Learn goes from 11 to 10** and
+CylConfig reads 5555. The same again is the way back to the trim (both
+tried in the car, 22/12). By the laptop, on his word: `python
+tools/ecufuel.py --release 6 --fix --confirm --persistent --out
+<downloads>/ecufuel-fix.txt`; the way back `--restore`.
 
 ## Between the sessions — the image in the ECU
 
