@@ -1,6 +1,6 @@
 # R6 and C14 · resume here
 
-Snapshot `tel8-r6-20261222` · 11/32 completed · 3 in progress · 0 blocked.
+Snapshot `tel8-r6-20261222` · 12/32 completed · 2 in progress · 0 blocked.
 
 Read [SPEC.md](SPEC.md) before resuming. Run from the repository root.
 
@@ -12,9 +12,9 @@ Read [SPEC.md](SPEC.md) before resuming. Run from the repository root.
 
 **In progress · R02 · Check held B and trim transitions** · started 2026-12-22 15:52:26 CET
 
-**In progress · E01 · Trace image and calibration differences** · started 2026-12-22 15:52:26 CET
+**Next: E02 · Review trim arithmetic and limits**
 
-Waiting for active tasks to finish.
+Check units, signedness, saturation, rounding, direction and thresholds with boundary vectors and an independent arithmetic reference.
 
 [Task definitions](tasks/queue.json) · [Inputs](MANIFEST.json) · [Findings](findings/INDEX.md) · [Prior work](INVENTORY.md)
 
@@ -34,13 +34,13 @@ Waiting for active tasks to finish.
 | [R01](results/R01.json) | done | Check first start and restart | D02, S02 |
 | R02 | **in progress** | Check held B and trim transitions | R01 |
 | R03 | waiting | Assess comparability with earlier runs | R02, D03 |
-| E01 | **in progress** | Trace image and calibration differences | S02 |
-| E02 | waiting | Review trim arithmetic and limits | E01 |
+| [E01](results/E01.json) | done | Trace image and calibration differences | S02 |
+| E02 | ready | Review trim arithmetic and limits | E01 |
 | E03 | waiting | Review eligibility and reset logic | E02, R02 |
-| E04 | waiting | Review retained factors and startup ordering | E01, S03 |
+| E04 | ready | Review retained factors and startup ordering | E01, S03 |
 | E05 | waiting | Review CAN recovery and timing | E04 |
 | E06 | waiting | Review fuel and lambda interactions | E03 |
-| E07 | waiting | Review spark, temperature and protection paths | E01 |
+| E07 | ready | Review spark, temperature and protection paths | E01 |
 | E08 | waiting | Review front probe and calibration evidence | E05 |
 | E09 | waiting | Review offline write and rollback checks | S02, E04 |
 | X01 | waiting | Verify converter compatibility | D01, E05 |
