@@ -414,7 +414,7 @@ spark's table. **The target alone needs no write to switch off**: a FIX
 (the brake three times, or `ecufuel.py --fix`) holds B and stops the
 trim as before. The kept records' compatibility is release 6's, so the
 four the trim has learnt — or a FIX — are expected to read whole after
-the write, either way; step 4 reads which it is.
+the write, either way; step 3 reads which it is.
 
 ## The ECU's own frame, 0x6B0 — why it is read
 
