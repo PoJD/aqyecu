@@ -4536,7 +4536,7 @@ today: one sample in 40 ms, 3.75 an engine cycle at the idle).
     after it reads lean (*The lambda controller*, *The rear loop and
     the bias*).
 
-### The idle's bytes trimmed by the ECU — `…-tel8`: built 21/12/2026 at the desk, not written
+### The idle's bytes trimmed by the ECU — `…-tel8`: release 6 written 21/12/2026, read on `104`–`114`
 
 **Asked by the owner** (21/12/2026: `docs/proposals.md`'s C18 taken up
 before C17 and before C14's evening — the spark series left cylinder 3
@@ -4559,9 +4559,30 @@ written. **His review of release 5, A017, held the write once more**
 a status that is not whole, left the engine fed by a changed byte with
 nothing said on 0x6B2 — **and the image was built again as release 6**
 (*What the audit changed again*, below; `audit-responses.md`, A017);
-release 5 was never written either. **Not written to the car.** `python cylfuel.py trim` replays
+release 5 was never written either. **Release 6 was cleared by the
+audit's A018 for a controlled first write and written the same night**
+(21/12/2026, over release 3). `python cylfuel.py trim` replays
 its rule over the captures, and every figure of *What the replay says*
 is that tool's.
+
+**Read on the car** (*measured*, `104`–`114`, 21–22/12;
+`docs/engine-health/open.md` S1, *The trim on the car*):
+- **It boots IMAGE, release 6, B, and it trims**: eleven steps of one
+  byte up and one down in 41 minutes of a warm standing stop (`108`), to
+  129 / 134 / 138 / 127, none past four from B, the sum 528 at each; the
+  ECU's roughness of the four from 0.8–0.9 apart to 0.06–0.4. **3 stood
+  at its reach for the last 15½ minutes.**
+- **The learnt four came back** after the ignition off and after every
+  SET, until a RESTORE forgot them.
+- **SET, FIX and RESTORE on the stopped engine, SET at the standing idle
+  with the engine running: every one accepted**, the number one up each
+  time; the trim still while a SET held. No FALLBACK, no status lost.
+- **What a pass costs, on the bus**: the burst's period at the idle a
+  mean of 10.63 ms, 95 in a thousand of 13 ms and over, as on release 3
+  (10.59; 95); round the eleven steps the longest burst a median of 13
+  ms and 20 at most, against 18 and 22 half way between steps. *Not
+  measured*: the interrupt's stack, a loss of power in a step, a status
+  with its CRC broken — no fault came to read them on.
 
 **What it is.** The four idle bytes of *A factor for each cylinder* are
 fixed for a start, and what they answer moves: two stops on one set
@@ -4754,7 +4775,7 @@ ORIG --from cyl2860-adv8-swing6-throttle-gate-wot4-air-tel7 --idle 1=128
 limits than standing, 1,200 rpm, any coolant). **SHA-256
 `5a8fdb09de692d6ccf32e1e256406f857f5af3a4b7ab4b8f9cb8f047fb7830f8`**,
 `m59img.py verify` OK, built from the owner's original at the desk;
-**not written**. Release 6 on 0x6B2's b1 (`tel_releases.json`): a tool
+**written 21/12/2026** (the black cable, the checksum matched). Release 6 on 0x6B2's b1 (`tel_releases.json`): a tool
 knows by it that the image trims (`tools/ecuframe.py`, `trims()`).
 **Release 4** (`7fff1d4aabbc6fda392515919f13f31877d9da9000c72a7d49e3422262245afc`)
 **and release 5** (`5c9daf899f32fd1c5fb161e092f9d3d41d407c51440b0bdd4a3341ca902d268c`),
@@ -5258,8 +5279,8 @@ reasoned, the crystal not read off the board*):
   the same). **The first capture is read for a step**: a change of
   0x6B2's four by one byte up and one down, IMAGE, after 256 summed
   evaluations of a standing idle — and a stop held under TEMP proves
-  nothing of the trim, which is off there. Until a step is seen the
-  trim is *not shown to run on the car*.
+  nothing of the trim, which is off there. **Seen on `108`**,
+  eleven times (22/12).
 - **FALLBACK, locked, with the engine running** is the image's word
   that it found its status's CRC broken (*A status the code cannot
   vouch for*) — from release 6 also in an object the ECU's set-up had

@@ -48,8 +48,8 @@ which reads it** (was E9, with E2, E3 and E4), **is in the car since
 mean, 014 about one a minute, the grade 40. What makes cylinder 3 short
 is not named — H13, H1, H0, H20, H4 in the ranking's order (H4 to fifth 21/12) — and the
 confirmed steps are the
-spring's session (`plan.md` Step 3), a drive at about 20 °C and the
-rest of **`…-wot4-air-tel7`'s drive** — **written 21/12** and driven on
+spring's session (`plan.md` Step 3) and, first, **the owner's word on
+the trim** (`plan.md` *Next*). **`…-wot4-air-tel7`'s drive** — **written 21/12** and driven on
 `102` and `103` and closed there (*the owner*, 21/12: the knock watched
 on the MFD; its warm stop and the pulls over 30 °C dropped): the front probe at every conversion on a third frame (was C15
 here; `ecu/README.md`, *The front probe at every conversion*; **read by
@@ -60,19 +60,19 @@ every conversion*) and the
 spark taken off by the intake air from 5,000 rpm (`engine-health/open.md`
 S4, *The knock by the intake air*, *Release 3 read*). **C14's evening —
 the idle's bytes in four sets, one standing evening on release 3, no
-write** (was C14 here) — **taken into the plan by the owner, 21/12, and
-postponed by him the same day** behind **the idle's four bytes trimmed
+write** (was C14 here) — and **the idle's four bytes trimmed
 by the ECU itself** (was C18 here: each cylinder's roughness levelled
-as the engine runs), **now `plan.md` *Next*** — designed and built at
-the desk 21/12 as `…-air-tel8`, **release 6 since the audit's A016 held
-release 4 and its A017 release 5 the same night**, not written (`ecu/README.md`,
+as the engine runs) — **both done in one evening, 21–22/12**
+(`engine-health/open.md` S1, *The trim on the car*, *One contrast at a
+time*): the trim built 21/12 as `…-air-tel8`, **release 6 since the audit's A016 held
+release 4 and its A017 release 5**, written the same night (`ecu/README.md`,
 *The idle's bytes trimmed by the ECU*, *What the audit changed*, *What
 the audit changed again*;
 `ecu/cylfuel.py trim` replays its
 rule), **with the SET taken with the engine running in it** (was C16
 here: the sets alternated inside one stop — from release 5 standing at
 the idle only; *The requests with the
-engine running*); C14 is `plan.md`'s *Later*.
+engine running*), which C14's sets were sent by.
 **`wot4` and `tel3`** (were C7 and C8 here, with C9 and C10) **were
 written in one image 19/12 evening** and read on `92`–`94`
 (`engine-health/idle-log.md`): the knock held in 5th as predicted, the
@@ -385,7 +385,10 @@ into `plan.md` Part 2 if he takes it: the air over the model 0.95–1.0 at
 the base after a drive with pulls, A, F and B each after a calm drive
 that brings the intake air back to the stop before's start (*the
 owner*, 20/12, on A014.3), always in that order, so each set's stop
-starts from another history. A second
+starts from another history. **In part done 22/12**: C14's stops one
+after another, B first and last — the probe's contrasts held within two
+steps, **the strokes' work did not** (1 +6.5, 2 −6.4 points between the
+two B's), so the order and the time do move the levels. A second
 evening — **B before A**, and **one stop on the image's own four after a
 stop** (the restart and the calm drive alone, nothing changed) — would measure what the
 order and the restart move by themselves, beside what the bytes move. Its
@@ -401,7 +404,8 @@ today's calibration gave 3 its old floor and no swell (`open.md` S1,
 *No swell of 3 since the fuel images*). **One such stop proves
 little** (*the owner*, 21/12): the original map had stops on the floor
 without a swell too (`67`, `72`), so first a second and a third F
-stop; if the swell stays away on them, something else the images
+stop — **the second done, `113` (22/12, 20 minutes), again without a
+swell**; if the swell stays away on them, something else the images
 of 14–17/12 changed took it: the spark 8 steps earlier at the idle
 (`81`), the lambda controller's smaller swing and the throttle model's
 fit (`85`, together), the misfire gate (`86`, counts and does not act).
@@ -418,8 +422,8 @@ each, every one on a long warm stop (a swell's first minute has ranged
 
 *New 21/12, the owner's question: what else in software could mask or
 remove 3's fault, the mixture's or the burn's.* **Behind C18** (*the
-owner*, 21/12: the spark was seen to do nothing for 3; C18, now
-`engine-health/plan.md` *Next*, is the better chance). **Its ground as
+owner*, 21/12: the spark was seen to do nothing for 3; C18, the trim, was the
+better chance and is read: it levels the mean, `open.md` S1). **Its ground as
 first written here — "a slow burn wants its spark earlier" — was
 measured against on 13–14/12 and should not have been given**: the
 spark series (`70`–`73`, the factory's fuel, the idle's spark from
@@ -458,8 +462,8 @@ back unevenly (H13) — then where in the cycle the injector opens
 matters: onto the closed hot valve with time to evaporate, or into the
 open port past the deposit (*general*). *Not read*: where the ECU sets
 the injection's phase and whether a cylinder could have its own. A
-desk step first; the cold stop of C14's evening bears on it (the
-engine's own part of the contrasts absent cold, on one stop).
+desk step first; two cold stops bear on it (`102`, `107`: 4's extra over
+1 absent cold on both, 2 less 3 the bytes' own on the first alone).
 
 ### C21. The clearing's frame held to its length
 
@@ -473,6 +477,21 @@ stopped: a clearing nobody asked for would reset 032 and the
 readiness. **Small and unlikely**; three instructions in bank 5
 (`CFG_3` against `8x` before the key is compared) the next time that
 bank is opened for something else — not an image of its own.
+
+### C22. A trim that reads the weak strokes, not the mean
+
+*New 22/12, from `108`.* The trim levels the ECU's mean roughness and on
+its first evening took 3 to 134, where its weak strokes were 4.2 a
+thousand for 1.6 on B (`engine-health/open.md` S1, *The trim on the
+car*, *Weak strokes by the cylinder's own byte*). A step on **the number
+of weak evaluations by cylinder** in the window — the cylinder with most
+gets one, the one with fewest gives one, the sum kept — would aim at
+what is counted and felt. Cheaper and duller: the same trim with **a
+reach of its own on 3** (none below 136), or the rule as it is about
+another centre. *Reasoned*: weak strokes are few — some two a minute a
+cylinder on B — so its window would be many minutes and its steps rarer.
+A desk replay first (`cylfuel.py trim` has the captures), then a write,
+the auditor's review and an evening. **It hides, as every fuel does.**
 
 **What no image can do**: for a seat, a guide or a ring the software
 only moves the margin — the fuel, the spark, the swing, the detection
@@ -507,7 +526,7 @@ reads it as it reads a capture, and handing the files over from the garage.
 
 - **What it gives**: every drive a capture. 3's swells over hundreds of
   stops in place of nineteen (`open.md` S1: nothing measured follows
-  them); S12's rare reopenings with no "teď"; the drive at 20 °C with no
+  them); S12's rare reopenings with no "teď"; a hot day's pulls with no
   laptop; no photographs of the display (`tools/displaylog.py`).
 - **With a K-line transceiver, read-only**: 032, 014 and the fault memory
   after every drive. **The K-line was declined on 22/11** (the owner
@@ -544,7 +563,7 @@ are free). Need the program memory: E7, or what is left at 5.0.
   under about −15 %. It is what `plan.md` Step 3 is to move; a mean over
   the drive blurs floor and swell.
 - **What the drive was before its stops**: the highest engine speed, the
-  seconds above 3,000 rpm, the pulls — `calm1`'s question (whether a stop
+  seconds above 3,000 rpm, the pulls — the question of `calm1`, out of the plan since 21/12 (whether a stop
   swells without pulls before it) from everyday drives.
 
 ### E6. Figures a car shows today
@@ -594,8 +613,14 @@ ranking.
 
 ### E10. A gesture that switches the ECU's trim off
 
-*The owner's, 21/12, with the trim's design* (`plan.md` *Next*;
-`ecu/README.md`, *The idle's bytes trimmed by the ECU*, *The switch over
+**Built: canfuel's 6.0, cut 21/12, not yet flashed** (canfuel's
+`frames.md`, *0x6B8 … switched by the brake*): the brake three times
+within seven seconds, FIX or RESTORE. **Its one open point is measured
+since `114`**: the brake's bit (0x1A0 b1 bit 3) shows every press with
+the ignition on and the engine stopped. Leaves this list when 6.0 is
+in the car.
+
+*The owner's, 21/12, with the trim's design* (`ecu/README.md`, *The idle's bytes trimmed by the ECU*, *The switch over
 CAN*). **For canfuel, once an image that trims is in the ECU.** A pedal
 gesture, as the fault memory's clearing has from version 4.0, the
 ignition on and the engine stopped — the ECU judges this request only
@@ -607,11 +632,15 @@ with four noughts, on which the ECU saves the image's four — back to
 set B, the trim off (`ecu/README.md`, *The switch over CAN*). The
 request carries the number after the last one processed and the CRC-8;
 0x6B2 gives the number; **it would be the second frame the converter
-may send**, on his gesture alone, as the first. **Not before the trim
-has run on the car**: until then `tools/ecufuel.py --fix` (or a SAVE)
+may send**, on his gesture alone, as the first. The trim has
+run on the car (22/12); until 6.0 is in it `tools/ecufuel.py --fix` (or a SAVE)
 from the laptop is the switch.
 
 ### E11. The idle's four bytes live on the display
+
+**Built: canfuel's 6.0, cut 21/12, not yet flashed** — CylConfig's
+digits the steps from B (5555 is B), Learn whether the trim runs.
+Leaves this list when 6.0 is in the car.
 
 *The owner's, 21/12* ("in the end the four corrections, as they
 move"). CylConfig (version 5.0) is one number with a digit for an even
@@ -625,7 +654,7 @@ source: the ECU's own, or a request's). The frame needs nothing: 0x6B2
 carries the four in force after every step. **Costs** program memory
 (E7) and rows of the TRI; the image's own four are not in the frame
 once the trim has moved them — a constant by the release, or the bytes
-shown as they are. Its shape is his, after the trim's first evening.
+shown as they are. Its shape was his and is in 6.0.
 
 ---
 

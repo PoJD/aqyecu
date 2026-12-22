@@ -132,8 +132,8 @@ ecu/              the engine ECU (M5.9.2): Stage Z's image tools; no image
                   kept RAM, the status held to its CRC, a running
                   SET only standing at the idle, the status's
                   object taken back after a bus-off whatever its
-                  data — the auditor to see it before the
-                  write**; not written): `-tel7` and the trim, its limits
+                  data — written 21/12 night after the
+                  audit's A018 and read on `104`–`114`**): `-tel7` and the trim, its limits
                   three bytes of the recipe (`--trim-speed`,
                   `--trim-rpm`, `--trim-coolant`; standing, 1,200
                   rpm, any coolant), the release on 0x6B2 telling a
@@ -493,8 +493,8 @@ his phone. Check the platform and for a VCDS install; if unclear, ask once.
   laptop Claude **only runs the tools and gets the recordings to GitHub**:
   **no tests, no analysis, no fixes, no documents, no currency pass — not
   even when CI will be red.** The one reading there is a check a
-  `plan.md` step names for the car (C14's evening: `probecyl.py
-  --windows 2` on the stop as it runs, *the owner*, 21/12). All of that is a cloud session's, from what
+  `plan.md` step names for the car (as C14's evening named `probecyl.py
+  --windows 2` on the stop as it ran, *the owner*, 21/12). All of that is a cloud session's, from what
   the laptop pushed.
   - **He says "konec"** — typically at the last idle before home, up to
     about five minutes before the garage — **and everything closes at
@@ -733,8 +733,8 @@ his phone. Check the platform and for a VCDS install; if unclear, ask once.
   a SET may be sent with the engine running too** (`--running`, *the
   maintainer*, 21/12 evening: C16 built into the same image; **from
   release 5 the ECU takes it only with the car standing at the idle**,
-  and every line at the car carries `--release 6`, the release built
-  for the write, which sends nothing to an image of another release) — on his
+  and every line at the car carries `--release 6`, the release in the
+  ECU, which sends nothing to an image of another release) — on his
   word for that one request like every other; its lines go to him and into
   the session's commit; without `--confirm` it only listens. **Nothing
   else in this repository writes to the bus**, and the rule on VCDS

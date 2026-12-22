@@ -4505,3 +4505,53 @@ C11). Every set read on its own bytes, never pooled.
     sounds like at high revs (*the owner*).
   - *not known:* the knock from 30 °C of intake air, and the 25-minute
     stop on release 3 (`plan.md` Part 1).
+
+## 21–22 December 2026, night — `…-air-tel8` release 6 written; the ECU's trim and C14's sets in one evening
+
+- **Repairs:** the ECU written with
+  `cylb-adv8-swing6-throttle-gate-wot4-air-tel8`, **release 6** (SHA-256
+  `5a8fdb09…30f8`) over release 3, before 23:16: the black cable, the
+  checksum matched, no read-back — set B the image's own four, the ECU
+  trimming them itself at a standing idle; then by VCDS, by *the owner*:
+  the other units' codes cleared, 098 run. **Requests over CAN, each on
+  his word, all accepted**: SET, FIX and RESTORE as a check; SETs with
+  the engine running for the held stop and for C14's sets; **a RESTORE at
+  the end (IMAGE, B, the trim running from it, what it had learnt
+  forgotten)**.
+- **Tests:** eleven captures, no VCDS (`104`–`106` the first starts;
+  `107` a cold stop, a drive with eight pulls and a 10-minute stop held
+  on B; `108` **41 minutes standing with the trim running**; `109` a
+  drive with eleven pulls begun in intake air of 66 °C, then C14's six
+  standing stops, `109`–`114`: B, 2 less 3 alone, 1 less 4 alone, pair
+  against pair, F for 20 minutes, B); three presses of the brake with the
+  engine stopped, at the end of `114`.
+- **Changes after:**
+  - *measured:* **the trim**: eleven steps to 129 / 134 / 138 / 127 (1 /
+    3 / 4 / 2); the ECU's roughness of the four from 0.8–0.9 apart to
+    0.06–0.4; the mark's spread 3.4–4.8 points for 4.1–4.4 held; 3 at its
+    reach for the last 15½ minutes, its weak strokes 4.2 a thousand
+    against 1.6 on the evening's B stops. **C14**: each contrast answered
+    its bytes, 59° apart for the 90 assumed; pair against pair not
+    readable; F: 3 at −8.0 %, no swell, 63 of the ECU's misfires on it,
+    the probe has it level with 2. The stops by the mark, 1 / 3 / 4 / 2:
+    `107` −1.4 / +2.0 / −2.2 / +1.6, `109` −4.0 / +1.7 / +2.0 / +0.2,
+    `110` −3.2 / −5.1 / +2.9 / +5.3, `111` +4.8 / −0.4 / −5.0 / +0.7,
+    `112` +5.6 / +1.0 / +3.6 / −10.2, `113` +6.7 / −8.0 / −0.8 / +2.1,
+    `114` +2.5 / +4.1 / −0.4 / −6.2. The grade 43.7, 37.6 (the trim),
+    41.1, 41.5, 38.3, 34.0, 38.7, 36.5 in the captures' order. **No knock
+    at 4,800–5,900 rpm from 30 °C of intake air (18 s)**, one at full
+    throttle all evening. 032 0 / 0 → −4.69 / +7.03. The supply at the
+    idle 13.42–13.67 V, 13.26 with the lights on (`108`). The fault page
+    empty, the lamp only at the bulb checks; the brake's three presses on
+    0x1A0 b1 bit 3. 158,279 → 158,307 km.
+  - *felt:* a few knocks in the warm air, far fewer than the other day
+    (*the owner*).
+  - *not known:* how the car's everyday stops go with the trim running;
+    the display's days on release 6.
+
+**From the plan, his**: C14 the same evening as the write, the sets sent
+with the engine running and the hood open, no drive between the stops;
+"020 with the pulls at about 20 °C" and `calm1` taken out of the plan.
+**The rear lights renewed** that morning (`vehicle-history.md`): the
+supply at the idle does not tell the days before from the days after
+(13.41–13.57 V on `98`–`103`).

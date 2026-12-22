@@ -23,7 +23,7 @@ row here says where it went. Marks as in `open.md`: *owner*, *general*
 
 ---
 
-## Where it stands — 21 December 2026
+## Where it stands — 22 December 2026
 
 *Each reading is in *The readings*, its drive in `idle-log.md`. (The
 full text before 18/12: [lambda-adaptation.md at b511687](https://github.com/PoJD/aqyecu/blob/b511687/docs/engine-health/lambda-adaptation.md).)*
@@ -50,7 +50,15 @@ range. **Reset again on 21/12 about 11:30** (the write of
 `…-wot4-air-tel7` release 3, the idle's fuel untouched, B saved again)
 **and learnt as after every write**: 0 / 0 → −3.12 / +3.12 by `102`'s
 end (15 minutes, no stop), **−4.69 to −5.47 within two minutes of
-`103`'s warm stop, −4.69 / +4.69 at its end**.
+`103`'s warm stop, −4.69 / +4.69 at its end**. **Reset once more on 21/12
+late evening** (the write of `…-air-tel8` release 6, B its own four) **and
+learnt the same: −5.47 / +4.69 after the first drive and stop, −4.69 /
++7.03 at the evening's end** (`114`). The cell followed F's 2.3 % again
+(−4.69 → −3.12, and back on B) and stood on the sets that keep the four's
+sum; **over the trimmed stop it rose −5.47 → −3.12 with the sum kept** —
+41 minutes standing with the intake at 30 → 64 °C, one stop, not told
+apart from the trim (O3: towards zero after long hot running). No cause's
+rank moved.
 
 **Read at the desk, 21/12 — the front probe by cylinder** (`open.md` S1, *The mixture by cylinder, from the front probe*;
 `tools/probecyl.py`): the probe's ripple once an engine cycle gives the
@@ -471,6 +479,12 @@ date; the files `test/fixtures/vcds/vcds-*-032*.csv`):
 | 21/12, 01:53–02:46 | **−2.34 / +4.69** (`101`'s first frame) **→ −2.34 / +8.59** (449 s, driving) **→ −3.12** (539 s) **→ −3.91 / +7.03** (1,316 s, the stop's start) **→ −6.25** (1,653 s) **→ −5.47 / +7.03** (2,428 s to the end) | **Set B saved** (`101`, across two starts): the sum back at 528, **the idle cell back to −5.5 to −6.25 within six minutes of the stop** — F's 2.3 % given back. The part-load cell up to +8.6 at about 2,000–3,000 rpm, +7.0 at the end, the top of its range as on `86` |
 | 21/12, 04:11 and 09:33 | **−7.03 / +8.59** (the display's page 6 at the end of each drive, the engine running; the same on both) | **The first two drives on set B saved** with the display in (the converter's 5.0, CylConfig 1164; `display.csv`), no capture. Read off photographs, to the display's 0.78 % step. The idle cell a step below `101`'s end (−5.47) and a step below the range of the writes since `90` (−3.9 to −6.25); the part-load cell +8.59, the top of its range as on `86` and `101` |
 | 21/12, 11:42–12:38 | **0 / 0** (`102`'s first frame, release 3's write) **→ −0.78** (357 s) **→ −0.78 / +3.12** (820 s, driving) **→ −3.12 / +3.12** (1,145 s, `102`'s end) **→ −3.12 / +4.69** (`103`, 343 s, the pulls) **→ −4.69 to −5.47** (1,118–1,237 s, the 8-minute stop) **→ −4.69 / +4.69** (to the end) | **Release 3 written, set B saved again** (`102`, `103`, the captures alone): the write's reset, then the idle cell to −3.1 in `102`'s 15-minute drive with no stop and to −4.7 to −5.5 within two minutes of `103`'s stop — as after every write since `90` (−3.9 to −6.25), on B's sum (528) as `101`. The part-load cell +4.69, below `101`'s +7.03, after 45 minutes from the reset |
+| 21/12, 23:16 – 22/12, 00:02 | **0 / 0** (`104`–`106` and `107`'s first frame, release 6's write) **→ −5.47 / +4.69** (`107`'s end) | **Release 6 written** (`…-air-tel8`), B held by a SET: a cold stop, a drive with eight pulls, a warm stop of 10½ minutes. As after every write since `90` |
+| 22/12, 00:02–00:44 | **−5.47 / +4.69 → −3.12 / +4.69** (`108`) | **The ECU trimming the four, 41 minutes standing**, the intake 30 → 64 °C, the four's sum kept at 528 at every step. The cell rose 2.35 points with the four's mean fuel unmoved: the stop's own drift with the heat, or the trim — *not told apart* on one stop |
+| 22/12, 00:45–01:10 | **−3.12 / +4.69 → −5.47 / +7.03** (`109`; −6.25 at the lowest) | B by a SET, a drive with eleven pulls in warm intake air, a stop of 12 minutes: back down in one stop; the part-load cell a step up in the drive, the top of its range again |
+| 22/12, 01:10–01:45 | **−5.47 → −4.69 / +7.03** (`110`–`112`) | C14's three moved sets, the sum 528 on each: **the cell within a step, as predicted** |
+| 22/12, 01:45–02:06 | **−4.69 → −3.12 / +7.03** (`113`) | **Set F, 20 minutes, 2.3 % less fuel: taken back by 1.6 points**, as on `100` (2.35 in 25 minutes) |
+| 22/12, 02:06–02:17 | **−3.12 → −4.69 / +7.03** (`114`) | B again: given back within the ten minutes |
 
 ## What the data say
 
@@ -917,20 +931,12 @@ negative at idle; 002's idle air 3.0–3.2 g/s inside VW's 2.0–5.0.
   short trips.
 - **T4 — an oil analysis with fuel dilution** (a laboratory, at the
   next oil change), optional.
-- **C18's trim** (`plan.md` *Next*, *the owner*, 21/12; built at the
-  desk as `…-tel8`, not written; not a test of this cell, read beside
-  it): every step takes
-  from one cylinder what it gives another, the four's sum of 528 kept,
-  so the idle cell should stand where B's stop has it — a cell that
-  walks with the trim running would say the loop does not see the
-  four's sum as its fuel.
-- **C14's evening** (`plan.md` *Later*, *the owner*, 21/12, postponed
-  by him the same day behind C18; not a test
-  of this cell, read beside it): three sets keep B's sum of 528 and
-  should leave the idle cell where B's stop has it; **F's 20 minutes
-  feed the idle 2.3 % less**, and the cell is read following it again
-  (`100`: −4.69 → −2.34 % over 25 minutes, step by step), on the
-  capture's frame.
+- **Done 22/12, beside C18 and C14** (`108`–`114`): F's 20 minutes and B
+  after it — the cell follows the idle's fuel both ways again; the three
+  sets on B's sum leave it within a step; **the trimmed stop walked 2.35
+  points with the sum kept** — the loop may not see the four's sum as its
+  fuel, or the stop's heat did it; a second long stop on B held would
+  tell, no step.
 - **8af** (M2, M3) and **8u** (M5) — `open.md`, *Kept for later*.
 - Done or dropped: **the earth point C** (M2, M3; 4/12, read 7/12: back
   in the band, not the cell's earth, C27); **the earth point by the ECU**

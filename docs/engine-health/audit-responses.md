@@ -86,9 +86,10 @@ maintainer decides; a disputed finding keeps both views until he does.
 | A016.2 | accepted; the check at every send added, mine | 21/12/2026 night | `ecu/m59tel.py` (`sound`, `near`, `trim_near`, `trim_move`, `evaluate6`, `build_sel`); `ecu/README.md` *A status the code cannot vouch for*; `tools/ecuframe.py` (`selection`), `tools/test_ecuframe.py` |
 | A016.3 | accepted: the cells moved to kept RAM; **the controller's behaviour not settled, no longer asked** | 21/12/2026 night | `ecu/m59tel.py` (`T_N`, `T_LAST`, `T_SETTLE`); `plan.md` Part 1 *Next*, Part 2; `ecu/README.md` *Reading its captures* |
 | A016.4 | accepted; **a running SET only standing at the idle — the owner's to overturn**; the clearing's frame left (`proposals.md` C21) | 21/12/2026 night | `ecu/m59tel.py` (`request`, `t_listen`, `Ecu6._frame`), `tools/ecufuel.py` (`--release`), `tools/test_ecufuel.py`; `plan.md` Part 1 *Next*; `ecu/README.md` *The requests with the engine running*; `CLAUDE.md` |
-| A017.1 | accepted; **release 5 withdrawn, release 6 built, not written**; release 3 has the same branch | 21/12/2026 late night | `ecu/m59tel.py` (`build_sel`, `fault`, `checks_tel8`), `ecu/m59img.py`, `ecu/tel_releases.json`; `ecu/test_cylfuel.py`, `ecu/test_m59tel.py`; `ecu/README.md` *What the audit changed again*; `plan.md` |
+| A017.1 | accepted; **release 5 withdrawn, release 6 built, written 21/12 night after A018**; release 3 has the same branch | 21/12/2026 late night | `ecu/m59tel.py` (`build_sel`, `fault`, `checks_tel8`), `ecu/m59img.py`, `ecu/tel_releases.json`; `ecu/test_cylfuel.py`, `ecu/test_m59tel.py`; `ecu/README.md` *What the audit changed again*; `plan.md` |
 | A017.2 | accepted; the loss applied to releases 2 and 3 too | 21/12/2026 late night | `tools/ecuframe.py`, `tools/livepage.py`, `tools/livepage.html`; their tests; `ecu/README.md` *Reading its captures* |
 | A017.3 | accepted | 21/12/2026 late night | `tools/probecyl.py` (`held_bytes`, `stop_rows`, `write_table`), `tools/test_probecyl.py` |
+| A018 (conditional GO for release 6; no finding) | accepted; written and driven the same night — the drives beyond its clearance, the owner's decision | 22/12/2026 | `ecu/README.md` *Read on the car*; `open.md` S1; `plan.md` |
 
 ---
 
@@ -2766,3 +2767,33 @@ run**, and "all passing" did not cover them. Renamed and run: every
 failure was the tests' own (a fixture's lines out of order, recipes
 made twice, one message expected of another refusal), none the image's
 or the tools'. All pass now, A017.1's among them.
+
+## A018 — Release 6 before the first write (reviewed [`b94f470`](https://github.com/PoJD/aqyecu/commit/b94f470); answered 22/12/2026)
+
+**Accepted; no finding to dispute.** Its conditional GO was the ground
+of the write the same night, which came before this answer.
+
+**Checked here**: the image built again from the owner's original —
+`5a8fdb09…30f8`, the review's digest; its replay (`python3 -B`, from the
+root) ran to the end with every assertion held, the 256 combined faults
+among them.
+
+**Its conditions, against the evening** (`104`–`114`; the laptop's
+session commit `20ea56a`): the digest compared before the write; the
+adaptations and the faults read before it (032 −4.69 / +4.69, none); the
+status listened to first — IMAGE, release 6, 128 / 138 / 134 / 128 — and
+again at the idle; **none of its stop conditions met**: no FALLBACK, no
+invalid or missing status, no abnormal running.
+**It gave no clearance for road or load testing, and the car was driven
+that evening** — nineteen full-throttle pulls on `107` and `109` — **on
+the owner's decision, which is his; that is recorded, not argued.**
+Nothing in the logs speaks against it: the fault page empty, the lamp
+only at the bulb checks, the pulls' knock as on release 3 or better.
+
+**Its remaining limits, what the logs add**: the pass's time — the
+burst's period at the idle as on release 3 (10.63 ms for 10.59), and no
+longer round the trim's steps; CAN on the car — the status heard
+throughout, its longest gap 0.63 s (`114`), every request answered.
+**Still open, as it says**: an in-range byte changed is read until the
+next check; the interrupt's stack; a loss of power in a step; the
+recovery itself, which no fault on the car has called on.

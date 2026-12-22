@@ -40,7 +40,7 @@ bytes on 0x604 are one of the instruments ([`docs/firmware/frames.md`](https://g
 
 ---
 
-## Where it stands — 21 December 2026
+## Where it stands — 22 December 2026
 
 *Only the current state. What was done and measured, day by day, is
 `idle-log.md`; each result is in the evidence of its symptom and
@@ -49,14 +49,19 @@ hypotheses below. Every reading of 16–17/12 as it was written that day:
 of 16/12, canfuel's [`ca2afc4:docs/engine-health/open.md`](https://github.com/PoJD/canfuel/blob/ca2afc4/docs/engine-health/open.md);
 of 2–8/12, canfuel's [`d8cbf35:docs/engine-health/open.md`](https://github.com/PoJD/canfuel/blob/d8cbf35/docs/engine-health/open.md).*
 
-**The image in the ECU: `cyl2860-adv8-swing6-throttle-gate-wot4-air-tel7`,
-release 3** (written 21/12, about 11:00–11:30, `d4e431f1…85d9`, over
-release 2; *Last done*, below): release 2 with **the intake-air spark
-map's row at 5,000 rpm lowered** and **the front probe at every
-conversion on a third frame, 0x6B3**. **Set B, 1=128 3=138 4=134
-2=128, is SAVED in it** (saved again on the owner's word after the
-write, which emptied the kept RAM) **and kept, no RESTORE** (*the
-owner*, 21/12): every start uses B. **The image before it,
+**The image in the ECU: `cylb-adv8-swing6-throttle-gate-wot4-air-tel8`,
+release 6** (written 21/12 late evening, `5a8fdb09…30f8`, over release 3;
+*Last done*, below): release 3's maps, frames and front-probe ring, **set
+B — 1=128 3=138 4=134 2=128 — the image's own four, and the ECU trimming
+them itself at a standing idle**. **The trim runs**: the evening ended
+with a RESTORE (IMAGE, B, what it had learnt forgotten), so every
+standing idle since moves the four from B; what to do with it is the
+owner's next decision (*Next*). **The image before it,
+`cyl2860-adv8-swing6-throttle-gate-wot4-air-tel7`, release 3** (written
+21/12, about 11:00–11:30, `d4e431f1…85d9`, over release 2): release 2
+with **the intake-air spark map's row at 5,000 rpm lowered** and **the
+front probe at every conversion on a third frame, 0x6B3**, set B SAVED
+in it. **The image before it,
 `cyl2860-adv8-swing6-throttle-gate-wot4-tel6`, release 2** (written
 20/12, 23:06–23:22, `bc6e786f…09e2`, over release 1 of 21:37, which
 sent no status before the start and was never started): the image
@@ -124,7 +129,57 @@ code's order the same night**: the top's knock is cylinder 3's, the
 idle's weak cylinder; September's retard cylinder 2's, the strongest;
 H5 is cylinder 2's window on G61; **the ranking's order unchanged**.
 
-**Last done — release 3 written and driven** (21/12, the write about
+**Last done — release 6 written, the trim's first evening and C14's sets
+in one** (21/12 23:16 to 22/12 about 02:20, *the owner*; `104`–`114`,
+the captures alone, no VCDS; `idle-log.md`). Every request over CAN
+accepted, with the engine stopped and running; no FALLBACK, no status
+lost, the fault page empty throughout, the lamp only at the bulb checks.
+
+**The trim runs on the car, and does what it was built for on the ECU's
+own figure alone** (`108`, 41 minutes standing; S1, *The trim on the
+car*). *Measured*: eleven steps, 128 / 138 / 134 / 128 → 129 / 134 / 138
+/ 127; **the ECU's roughness of the four from 0.8–0.9 units apart held
+on B to 0.06–0.4 trimmed** — as predicted; **the four's spread by the
+camshaft's mark did not shrink** — 4.1–4.4 points held, 3.4–4.8
+trimmed after its first five minutes. **The written miss happened**: 3
+stood at its reach, 134, for the stop's last 15½ minutes (ten were the
+limit) and 4 at 138 for most of them. **What it costs is 3**: its weak
+strokes 4.2 a thousand trimmed against 1.6 on the evening's three
+stops on B, **the ECU's misfires on 3 13 in 41 minutes against 2 in
+33½** (`107`, `109`, `114`); the four together about as they were (3.5
+against 2.8). *One stop, and by `changecheck.py` inside what two drives
+differ by; what carries it is that eighteen stops say the same of 3's
+byte* (S1, *Weak strokes by the cylinder's own byte*). The trim levels
+the mean and takes fuel off the cylinder whose weak strokes need it —
+what the owner suspected at the car.
+
+**C14's evening — one contrast at a time** (`109`–`114`, six standing
+stops; S1, *One contrast at a time*). *Measured*: each contrast answered
+its own bytes, 32 and 36 mV for eight steps (36 predicted) — **but 59°
+apart where a quarter of a cycle was assumed, a miss as written**: the
+probe's reading is not straight along the two axes, and its gain was
+fitted again on fifteen stops of eight sets — **4.03 mV a step for 4.5**.
+Pair against pair does not show. **On F again, 3 level with 2 by the
+probe, not leaner** (−0.6 steps, `100` −1.4), and **3 gives 10 points
+less work** — as on `100`; 63 of the ECU's misfires on 3 in 20 minutes,
+no swell. With each contrast's own gain the engine's part of 2 less 3
+is +0.2 of a step: **"3 the richer" is withdrawn, "3 not leaner by the
+reading's step and a half" stands**, and with it H4's place.
+
+**Every cylinder's weak strokes answer its own fuel** (the stops of
+`97`–`114` by the byte; S1, *Weak strokes by the cylinder's own byte*):
+1 from 5.5 a thousand at 128 to 0.7 at 132, 3 from 13.3 at 128 to 1.8 at
+138, 4 from 2.5 at 130 to 0.3 at 138, 2 from 4.7 at 124 to none at 132
+— the owner's question about 4 answered: yes, it does too.
+
+**The knock in warm air** (`109`, the pulls on the intake at 66 → 10 °C;
+S4, *Warm intake air on release 6*): **from 30 °C 18 s at 4,800–5,900
+rpm without a knock, 9.84 a 10 s before release 3's row** — the band
+that row had not been read in; one knock at full throttle all evening
+(cylinder 3, 5,673 rpm, 26 °C, 21 s into a pull). 032 0 / 0 (the write)
+→ −4.69 / +7.03; 158,279 → 158,307 km. **The ranking unchanged.**
+
+**Before that — release 3 written and driven** (21/12, the write about
 11:00–11:30, `102` 11:42–12:00 and `103` 12:10–12:38, *the owner*; the
 captures alone, no VCDS; `idle-log.md`). The write emptied the kept
 RAM (IMAGE before the start), **B saved again** over CAN on his word;
@@ -170,7 +225,7 @@ misfires 1 3, 2 3, 3 0, 4 5 over the stop (1.4 a minute). The lamp only at the b
 check, the fault page empty throughout; 032 0 / 0 (the write's reset)
 → −4.69 / +4.69. 158,244 → 158,276 km. **The ranking unchanged.**
 
-**Before that — the `…-tel6` night: release 2 written, its requests over
+**Before it — the `…-tel6` night: release 2 written, its requests over
 CAN tried, four drives on four sets of the idle's bytes** (20/12 23:06
 to 21/12 02:46, *the owner*; `98`–`101`, the captures alone, no VCDS;
 `idle-log.md`). **0x6B2 came before the start and with the engine
@@ -257,7 +312,7 @@ cylinder's gas passing in its turn**: 50–70 mV on the fed sets, 20 mV
 on F, a tenth of a millivolt at the rear probe. Its first harmonic is
 two contrasts, **1 less 4 and 2 less 3**, and the idle's bytes, known
 on seven stops of five sets, calibrate it: 4.5 mV a step of the fuel
-factor, good to about a step and a half to two (1.2–1.6 %; `97`
+factor (4.03 since C14's evening, above), good to about a step and a half to two (1.2–1.6 %; `97`
 against `98`, the same bytes, 1.7). **At the factory's split 3 is not
 lean**: fed byte for byte with 2 on F, its gas reads 1.4 steps richer
 than 2's — within the reading's own step and a half, so *not leaner*
@@ -304,17 +359,9 @@ gas; the hold follows the rear probe (none at 0.535 V, nine to twelve
 updates at 0.59–0.65 V; S29). **A cold standing idle reads the bytes'
 own contrasts** (−6.1 and −9.5 steps for −6 and −10), nothing of what
 the warm stops add — one stop, the warm gain, *not read further*.
-The dip after a weak stroke at 10 ms waits for a stop with a hundred
-of them (45 on each). **No cylinder named, no hypothesis moved; the
-ranking unchanged.** What would sharpen the reading is a contrast
-moved against one base: **C14's evening, taken into the plan by the
-owner the same day and postponed by him the same day** (`plan.md`
-*Later*: four sets of the idle's bytes over CAN between two stops on
-B, one of them pair against pair alone);
-F8 stays a proposal; **C16 — a SET with the engine running, the sets
-alternated inside one stop — is built into `…-tel8`** (21/12 evening,
-not written; from release 5 taken only standing at the idle;
-`ecu/README.md`, *The requests with the engine running*).
+The dip after a weak stroke at 10 ms was read later, on `113`. **No cylinder named, no hypothesis moved; the
+ranking unchanged.** What would sharpen the reading was a contrast
+moved against one base: **C14's evening, done 22/12** (above).
 
 **Read again at the desk, 21/12 — the ECU's roughness as each
 cylinder's level, and a trim replayed** (*the owner*: the idle's four
@@ -333,26 +380,11 @@ cylinder to the roughest, within 4 steps of B, the four's sum kept —
 points with B held, 4.0 trimmed; **the weak strokes 2.8 and 2.6 a
 thousand: not moved**. What B bought is not bought again; the trim
 levels a long stop's last points and follows 2's fall. **Built the
-same evening on his word** — `cylb-adv8-swing6-throttle-gate-wot4-air-tel8`,
-release 4, at the desk — **which the auditor's review held the same
-night (A016: no-go), and built again as release 5 with its four
-findings answered** (`audit-responses.md`, A016;
-`ecu/README.md`, *What the audit changed*: the trim's cells in the
-kept RAM and no word at an odd address, the status held to its CRC
-before every step and send, all four bytes held to the trim's limits,
-a request eight received bytes, a running SET only standing at the
-idle); **his review of release 5 held the write again (A017), and it
-is release 6 now, `5a8fdb09…30f8`** (`audit-responses.md`, A017;
-*What the audit changed again*: with the engine running, the status's
-object taken back after a bus-off whatever its data — whole as it
-stood, else FALLBACK with the image's four — where release 5 left a
-status that was not whole alone and fed by its changed byte, silent);
-**not written, the auditor to see release 6 first**
-(`ecu/README.md`, *Built*): standing, to 1,200 rpm, at any coolant,
-the lambda loop closed, the crank wheel's band learnt and the ECU's
-detection counting; set B the image's own four; the requests the
-switch (FIX, his gesture's, saves B), a SET taken with the engine
-running too. **Read for its conditions** (S1, *The ECU's roughness
+same evening on his word** — releases 4 and 5 held by the audit's A016
+and A017, release 6 answering both and cleared by its A018 for a
+controlled first write (`audit-responses.md`; `ecu/README.md`, *The
+idle's bytes trimmed by the ECU*) — **and written the same night**
+(above). **Read for its conditions** (S1, *The ECU's roughness
 is each cylinder's level*): the crawl of a queue reads cylinder 2
 smoother by 0.43 units against standing, the band not learnt the
 pairs apart by up to 0.73. **Nothing was changed on the car; no
@@ -795,53 +827,24 @@ throttle and idle control, H7 the rail's pressure, H2 a leak ahead of
 the converter, H18 the stem seals, H22 the ECU's supply below the
 injectors', H23 the ECU's throttle model against the new throttle body.
 
-**Next** (`plan.md` Part 1; *the owner*: only confirmed steps, 12/12):
-**C18, the idle's four bytes trimmed by the ECU itself** (*the
-owner*, 21/12): designed and **built at the desk the same day**
-(`cylb-…-air-tel8`; **release 4 held by the audit's A016 the same
-night and release 5 by its A017, release 6 built in their place, not
-written, the auditor to see it first**; `ecu/README.md`, *The idle's
-bytes trimmed by the ECU*) — the ECU learns all the time and
-keeps what it learnt, the requests over CAN stay and switch the
-learning off, 0x6B2 as today, a SET with the engine running too
-(*his*); **standing alone in the first image** (*his*, the same
-evening: not in the crawl of a queue; the speed is a byte of the
-recipe); then, on his word, the write, **the requests checked with the
-ignition on and at once after the start** (*his*), and an evening at
-the idle alone: a stop held on B
-by a SET, a stop of 25 minutes trimmed.
-**C14's evening is postponed behind it** (*the owner*, 21/12; `plan.md`
-*Later*): release 3 and B as they are,
-no write: 6–7 minutes of cold standing idle on B (`102`'s reading
-again), a drive to oil 90 °C, then six standing stops one after
-another, B, **2 less 3 alone** (128 / 134 / 134 / 132), **1 less 4
-alone** (132 / 138 / 130 / 128), **pair against pair alone** (132 /
-134 / 138 / 124), **F** (130 / 128 / 130 / 128; 20 minutes), B again —
-each set a SET over CAN on his word, the stops one after another
-while the probe's contrasts hold to 1.5 steps (checked at the car),
-the front probe read at every
-conversion (S1, *The probe at every conversion*); the probe's gain
-along each contrast without F's leverage, the four against their mean
-if the second harmonic shows, 3's lean dip at 10 ms. Release 3's
-drive is closed with `102` and `103` (*the owner*, 21/12: the
-25-minute warm stop and the pulls in intake air over 30 °C dropped;
-**the knock watched on the MFD's display** instead, drive by drive).
-**Set B stays saved in the ECU, no RESTORE** (*the owner*, 21/12);
-between drives the MFD back in. **Later**: 020 with the pulls once
-more on the first captured drive at about 20 °C outside or over, the
-capture alone with no VCDS log (*the owner*, 20/12: a captured drive
-needs none) — **if it shows more knock, a new image then** (*the
-owner*, 18/12 night). Between sessions the MFD back in — the converter's 4.0 since 19/12 night,
-its TRI with it since 20/12 (put up by mfd15's `tools/odss.py`) —
-its pages photographed after each drive; the fault memory read at each session (on a capture its fault page), **any
-P0301–P0304 said to him at once, the lamp lit or not** (A008.3).
+**Next** (`plan.md` Part 1): **the owner decides what the trim does from
+here** — C18 and C14 are done and nothing else stands in the plan but
+the spring's soak. Three ways, all without a write: **leave it
+running** (as now); **FIX, the image's own B saved and the trim off** —
+what the prediction written before the evening says after its miss, and
+what 3's weak strokes say (*Claude's proposal*); or a fixed set of
+another kind over CAN. The evening's figures for each: S1, *The trim on
+the car*, *Weak strokes by the cylinder's own byte*. **The knock is
+watched on the MFD's display**, drive by drive, in heat too (*the
+owner*, 21/12; "020 with the pulls at about 20 °C" and `calm1` taken
+out of the plan by him the same night — `109`'s pulls in warm intake
+air stand in for the first). Between sessions the MFD back in, its
+pages photographed after each drive; the fault memory read at each
+session (on a capture its fault page), **any P0301–P0304 said to him at
+once, the lamp lit or not** (A008.3).
 
 **Kept for later** (the routine and every test: *The plan, the routine,
 and what is kept for later*, at the end of this file):
-- **`calm1`** (*the owner*, 11/12), no date: a gentle drive under 3,000
-  rpm with no pulls and a 25-minute warm stop, the capture alone —
-  whether a stop swells without pulls before it (S1, *After
-  the pulls and after a calm drive*).
 - **Step 3, repair A — the cleaner soaked in 3's and 4's chambers and
   inlet ports through the plug holes, the upper intake off, with a BG
   EPR oil flush, in the spring** (*the owner*, 10/12 evening; no reading
@@ -1627,6 +1630,11 @@ factory's own map left stops without a swell as well** (*the owner*,
 3's floor −7.6 %, no swell in the hour, 1.8 % of its half minutes in
 one) and `72` (14/12, −8.5 %, none, 1.8 %), so F's calm stop does not
 show that the swell is gone, only that it did not come that night.
+**A second F stop** (`113`, 22/12, 20 minutes, no pulls straight before
+it): **again none** — 3 at −8.0 %, flat (−7.8 to −8.3 by five minutes),
+its weak strokes 11.9 a thousand, 63 of the ECU's misfires on it; two
+calm stops of 25 and 20 minutes now, `../proposals.md` C12 asks for a
+third.
 B, two steps
   more on 3 than the base, brought it back to level within the drive
   (`101`, +1.0 % over 0–25, deepest −1.3); on `103`'s 8-minute stop,
@@ -1659,7 +1667,10 @@ B, two steps
   inside a pair that fires a revolution apart; pair against pair is the
   second harmonic's, 2–3 mV and the first one's distortion (shown on
   the ring, *The probe at every conversion*, below), not read.
-  **Calibrated on the idle's own bytes** (`probecyl.py --fit`): seven
+  **Calibrated on the idle's own bytes** (`probecyl.py --fit`; *as read on
+  21/12, seven stops; fitted again on fifteen 22/12, 4.03 mV a step at
+  63.9°, every figure in steps about a tenth larger and 2 less 3 not told
+  from level: One contrast at a time, below*): seven
   warm stops on five sets, ripple = gain × (what the bytes say + what
   the engine adds), give **4.5 mV a step of the fuel factor (1/128,
   0.78 %), the gas 0.82 of a cycle behind a cylinder's 0x280 frame**,
@@ -1701,7 +1712,8 @@ B, two steps
     reading's step and a half: **not leaner**, its sign not held.
     Over the seven stops what the engine adds to 2 less 3 is +0.6 to
     −3.6 steps: on none is 3 leaner than 2 by more than 0.6 of a step
-    (`99`). **3's floor is not fuel short against its
+    (`99`); **on C14's evening −0.6 on F again, and up to +3.6 on B**
+    (`109`, straight after the pulls; +2.4 on the new gain). **3's floor is not fuel short against its
     air: at the mixture 2 burns well on, 3 gives an eighth less.** A
     mixture, not a quantity: 3's fuel and air short together would read
     the same (A015.2) — that is no longer the injector's form (H4), and
@@ -1760,7 +1772,7 @@ B, two steps
       first harmonic on `103` is **71.9 mV at −62.7°** (standard error
       0.4) for page 2's 70.4 at −62.9 (0.9); on `102` 50.9 at −56.9
       for 51.8 at −56.6. Minute by minute the two stand 2.6 mV apart
-      (rms), page 2's own error. **One quantity: the 4.5 mV a step
+      (rms), page 2's own error. **One quantity: one gain
       holds for both, and the calibration stays on page 2**, which
       every capture has.
     - **The ripple is the probe's turn** (*measured*, by the cycle's
@@ -1813,9 +1825,9 @@ B, two steps
       its beginning) reads −6.1 and −9.5 steps for the bytes' −6 and
       −10 — nothing of the 4
       steps on 1 less 4 and 2 on 2 less 3 that the warm stops add.
-      **Not read further**: the gain is the warm stops', the cold
-      probe's turn is smaller (145 mV for 183), and it is one stop. A second cold stop on B opens C14's evening (`plan.md`
-      *Later*, postponed by *the owner*, 21/12).
+      The gain is the warm stops' and the cold probe's turn is smaller
+      (145 mV for 183). A second cold stop: *One contrast at a time*,
+      below.
     - **The lambda loop switches on the ripple** (*measured*,
       `ecuframe.py --lambda`): the controller jumps down 11 ms after
       the first conversion that reads rich — the pass after it — and
@@ -1827,17 +1839,49 @@ B, two steps
       does to the mean is not read). The hold itself is the rear
       loop's on the car (`ecu/README.md`, *The rear loop and the
       bias*; S29).
-    - **The lean dip after a weak stroke is not read yet**:
-      `probecyl.py --dips` reads the ring in bins of 10 ms, and `102`
-      and `103` hold 45 weak strokes each where a set needs a hundred.
     - **What it changes** (*reasoned*): **the samples' noise was never
       the limit** — a stop is good to half a millivolt and two stops
       on the same bytes stand 7 to 19 mV apart, with the time the
       probe spends in its turn. More samples sharpen a minute, not the
-      calibration; what would is one contrast moved against the same
-      base (`plan.md` *Later*, C14's evening; the SET with the engine
-      running, built into `…-tel8`: `ecu/README.md`, *The requests
-      with the engine running*).
+      calibration; what did is one contrast moved against the same
+      base (*One contrast at a time*, next).
+
+  - **One contrast at a time** (22/12, C14's evening: six standing stops
+    one after another, the car not moved, `109`–`114`;
+    predicted on the gain of 21/12 — 4.5 mV at 66° — and judged on it;
+    the prediction: `plan.md` at 20ea56a, *C14's evening*). *Measured*:
+
+    | set against the evening's two B's | predicted | read |
+    |---|---|---|
+    | `110`, 2 less 3 up 8 steps | 8 ± 2, the other within 2; 36 mV at 156° | **+6.5**, the other **+2.9 — a miss**; 32.0 mV at 132° |
+    | `111`, 1 less 4 up 8 steps | the same; 36 mV at 66° | **+7.9**, the other +1.0; 35.9 mV at 73° |
+    | the two angles apart | 90° ± 15, under 70 a miss | **59° — a miss** |
+    | `112`, pair against pair | both within 2; the second harmonic *not predicted* | both within 2; the second harmonic 4.8 mV for B's 1.5 and 1.9, **but at no one angle by the probe's level** — not read |
+    | `113`, F | −4.1 / −1.4 within 2 | **−4.3 / −0.6** |
+    | `114`, B again | within 2 of the first | −10.9 / −8.3 for −11.3 / −7.2: **held** |
+
+    **What it changes**: the probe answers one cylinder's bytes to the
+    size expected, and **the pairs' two axes do not stand a quarter of a
+    cycle apart** — the four cylinders' gas does not reach the probe
+    evenly spaced (*reasoned*: the branches' lengths, the firing's own
+    unevenness). Over all fifteen stops the free fit has 72°. **The gain
+    fitted again: 4.03 mV a step at 63.9°**, no one stop carrying it any
+    more (each left out: 3.92–4.28 mV, 62.6–65.6°), the residual 14 % and
+    7°. **What the engine adds, 1 less 4 / 2 less 3: −4.7 / −1.3** with
+    one gain, **−4.5 / +0.2** with each contrast's own (a stop left out
+    −4.1 to −4.6 and −2.5 to +0.9): **4 the richer of 1 and 4 by about
+    3.5 % either way; 2 and 3 not told apart.**
+    **3's lean dip at 10 ms** (`113`, `--dips`; 131 weak strokes, 98 of
+    them 3's — short of a hundred for 3 alone, so the four pooled): −118
+    mV deepest at **+0.38 s**, as predicted (0.33–0.45).
+    **Cold, a second time** (`107`'s first 454 s, B): −4.9 / −12.9 for
+    the bytes' −6 / −10 — **1 less 4 the bytes' own again**, as on `102`,
+    so 4's extra comes with the heat, twice now; 2 less 3 is not (2.9
+    off).
+    **The strokes' work drifts without the mixture** (`109` against
+    `114`, B both, the probe still): 1 +6.5 and 2 −6.4 points — `109`'s
+    stop came straight after the pulls. So a level read on one stop
+    carries that much of the stop's own history.
 
   **What it does not say.** Only inside the pairs: a part common to 2
   and 3, or to 1 and 4, is not in the first harmonic. The four
@@ -1851,7 +1895,7 @@ B, two steps
   032's idle cell, `lambda-adaptation.md`, M4.
 - **The ECU's roughness is each cylinder's level** (21/12, for *the
   owner's* step: the idle's four bytes trimmed by the ECU itself,
-  `plan.md` *Next*; `python ecu/cylfuel.py trim --signal` on `97`–`101`
+  `ecu/README.md`; `python ecu/cylfuel.py trim --signal` on `97`–`101`
   and `103`, 26 pieces of five minutes of six warm standing stops on
   four sets of bytes). *Measured*: the ECU's signed roughness of each
   cylinder (`CBF0`–`CBF6`, an evaluation a cylinder each 720°, on
@@ -1875,7 +1919,8 @@ B, two steps
   answer a step between cylinders; the weak strokes follow each
   cylinder's own fuel, which a trim round B barely changes. **A
   replay, not a reading**: 2's fall through `99`'s stop did not answer
-  two steps of fuel on the car, and the line says it does. *In the
+  two steps of fuel on the car, and the line says it does; **the reading
+  is *The trim on the car*, below**. *In the
   hypotheses*: nothing — it measures no cause.
   **By the car's state** (21/12 evening, for *the owner's* question
   whether the trim needs a warm engine and a standstill; `94`–`103`,
@@ -1894,6 +1939,62 @@ B, two steps
   wheel, not the cylinders — so the image sums standing alone, and the
   band's bit and the detection's stay its conditions (`ecu/README.md`,
   *When it learns*). *In the hypotheses*: nothing.
+- **The trim on the car** (`108`, 22/12, release 6 of `…-tel8`; a warm
+  standing stop of 41.1 minutes begun on B with the trim running; `107`
+  the same evening's stop held on B by a SET, 10.6 minutes; the
+  prediction: `plan.md` at 20ea56a, *C18*). *Measured*:
+
+  | minutes | 1 / 3 / 4 / 2 at the end | the ECU's roughness, highest less lowest | the mark's spread, points |
+  |---|---|---|---|
+  | `107`, held, 0–5 · 5–10 | 128 / 138 / 134 / 128 | 0.89 · 0.78 | 4.4 · 4.1 |
+  | `108`, 0–5 | 130 / 136 / 136 / 126 | 0.40 | 0.8 |
+  | 5–10 · 10–15 | the same | 0.13 · 0.14 | 4.4 · 4.8 |
+  | 15–20 · 20–25 | 129 / 135 / 137 / 127 | 0.09 · 0.19 | 3.5 · 3.4 |
+  | 25–30 · 30–35 · 35–41 | 129 / 134 / 137–138 / 127–128 | 0.18 · 0.06 · 0.07 | 4.4 · 3.5 · 3.9 |
+
+  **Against the prediction**: the roughness within 0.3 of the mean from
+  the tenth minute — **met**; the mark's spread 5 points or under, 3 and
+  2 inside ±3 % — **met, but no smaller than the held stop's**; the
+  engine speed, the fuel, the air — unmoved, as predicted; **fewer steps
+  than the replay** (four in eight minutes for 5–10, eight in 25 for
+  about 20, eleven in all); **a byte at its reach for more than ten
+  minutes — the miss as written**: 3 at 134 from 1,530 s to the end
+  (15½ minutes), 4 at 138 in three stretches between 991 s and the end.
+  **What it says**: the trim brings the ECU's own figure to nought, and
+  the levels by the mark then stand at the **offsets the two measures
+  have between them** (*The ECU's roughness is each cylinder's level*:
+  1 +0.6, 3 −1.0, 4 +1.8, 2 −1.3 — here 1 +1.7, 3 −1.1, 4 +1.5, 2 −2.1);
+  which of the two is nearer the cylinder's work is not known
+  (*reasoned*: the wheel's learnt band takes a standing part out of the
+  ECU's, the mark's carries it) — the owner's question why 202 lies flat
+  with 2 at −3 % on the display. **3's weak strokes 4.2 a thousand**
+  against 1.6 on the evening's three stops on B; the ECU's misfires 1
+  17, 2 7, 3 13, 4 7. The learnt four were kept over the engine off and
+  every SET until the RESTORE. The burst as before the trim (the idle's
+  mean 10.63 ms; round a step the longest burst's median 13 ms, 20 at
+  most, against 18 and 22 half way between steps): as predicted.
+- **Weak strokes by the cylinder's own byte** (22/12, for *the owner's*
+  question whether 4's weak spells answer its fuel; the 18 standing
+  stretches of `97`–`114` in `cylinder-fuel.csv`, each cylinder's weak
+  strokes a thousand pooled by its byte). *Measured*:
+
+  | cylinder | its byte: weak strokes a thousand |
+  |---|---|
+  | 1 | 128: 5.5 · 129: 4.4 · 130: 2.8 · 132: 0.7 |
+  | 3 | 128: 13.3 · 134: 5.2 · 135: 2.7 · 136: 4.0 · 138: 1.8 |
+  | 4 | 130: 2.5 · 134: 2.3 · 136: 2.3 · 137: 0.2 · 138: 0.3 |
+  | 2 | 124: 4.7 · 126: 5.4 · 127: 2.4 · 128: 1.1 · 130: 0.1 · 132: 0.0 |
+
+  **Every cylinder loses its weak strokes with more fuel of its own, 4
+  too** (6.6 on `111` at 130 with 18 of the ECU's misfires, nearly none
+  at 137–138). **1 and 3 at 1 per thousand or two want about 132 and
+  138, 2 is there at 128–130.** The loop holds the four's sum, so not
+  all can have it (*reasoned*). A pool of few stops a byte, the stops'
+  own drift in it. **And the grade does not follow the levels**
+  (*the owner's* other question): the calmest of the evening, 34.0, is
+  `112` with 2 at −10 %; the trimmed stop 37.6, B 43.7, 41.1 and 36.5, F
+  38.7 — a standing difference between cylinders is a small part of
+  `IdleHealth` (*What `IdleHealth` is made of*).
 - **The four against their fuel** (17/12, for *the owner's* question how
   to level the cylinders; every stop a cut names, `78` turned by 360°;
   `captures.csv`'s levels over the longest warm stop). After the loop a
@@ -2298,7 +2399,8 @@ made the swell — over nineteen long stops the high revs before predict
 nothing (*From the beginning*); and the first stop was the first warm
 idle on fresh adaptations (032, 055 from zero; 001 not logged). **What
 would tell**: a 25-minute warm stop after a calm drive with no pulls —
-`plan.md`'s `calm1` (since 11/12, at the owner's request).
+was `plan.md`'s `calm1`, taken out by the owner 21/12 (`../proposals.md`,
+E5's *What the drive was before its stops*).
 
 **3's swells more frequent since 8ae?** (*owner*, 3/12): the swells an
 hour and time in them on `60`, `62`, `63`, `65` (11.8 / 42 %, 5.5 / 6 %,
@@ -2742,6 +2844,14 @@ count are 014's reading**, and a drive that never counts is no zero
     over the 8-minute stop 1 / 2 / 3 / 4 **3 / 3 / 0 / 5**, 1.4 a minute
     — 3 none again on B; over the whole capture 4 / 4 / 0 / 5. No fault
     filed.
+  - **Release 6's evening** (`107`–`114`, 21–22/12; band 1 learnt at
+    819 s of `107`; whole captures, no fault filed), 1 / 2 / 3 / 4: B
+    `107` 11 / 1 / 0 / 13, `109` 13 / 0 / 2 / 3, `114` 0 / 4 / 0 / 4;
+    **the trim, 41 minutes (`108`) 17 / 7 / 13 / 7**; `110` (3 at 134)
+    6 / 0 / 9 / 0; `111` (4 at 130) 0 / 0 / 2 / **18**; `112` (3 at 134,
+    2 at 124) 0 / **19** / 7 / 0; **F (`113`, 20 minutes) 0 / 0 / 63 /
+    2** — each count goes to the cylinder short of its own fuel (S1,
+    *Weak strokes by the cylinder's own byte*).
 - **Misfire detection in the code** (17/12; `ecu/README.md`, *Misfire
   detection*). Three things decide whether 014 counts, and none is the
   engine's: **the crank wheel must be learnt** — on the overrun fuel cut
@@ -3490,6 +3600,27 @@ retard — each knock's decay counted several times, *By events* below):
   then lugged in 5th — or the knock sensor's window on 2 (H5) reading
   more in that state; one drive, not read further until a second shows
   it.
+- **Warm intake air on release 6** (`107`, `109`, 21–22/12; *measured*,
+  `ecuframe.py --knocks`; the spark maps release 3's). `107`: eight
+  pulls in air under 12 °C, 28.7 s at 4,800–5,900 rpm, **no knock**.
+  `109`: pulls begun with the intake at 66 °C after `108`'s 41 minutes
+  standing, eleven of them, the meter high, 4,800–5,900 rpm by the
+  intake air:
+
+  | intake air | seconds, knocks | before release 3's row, a 10 s |
+  |---|---|---|
+  | under 12 °C | 3.9 s, 0 | 0.11 |
+  | 12–20 °C | 25.5 s, 0 | 0.97 |
+  | 20–30 °C | 25.8 s, 1 | 2.92 |
+  | **30 °C and over** | **18.0 s, 0** | **9.84** |
+
+  **The band the row was lowered most for is read for the first time and
+  held**; the one knock on cylinder 3 at 5,673 rpm in 4th, 21.5 s into a
+  pull. Three more at part throttle (2 twice at 1,400–1,900 rpm pulling
+  away in 60 °C air, 4 once at 3,232 rpm) — **`103`'s spell on 2 in 5th
+  at 3,000–4,000 rpm did not come back**. Fits *the owner's* own words at
+  the car: a few knocks, far fewer than the other day. Eighteen seconds,
+  one drive; he watches it on the MFD.
 - **The row at 5,000 rpm before the fit** (17/12 night;
   `knockscan.py --cells` log by log, 003.4's median by a scratch
   script, not kept): at 4,800–5,300 rpm and full throttle the six
@@ -3720,6 +3851,11 @@ fourteen reopenings, **one slow in 3rd and up from 4,000 rpm** — 3rd
 at 4,416 rpm, 0.56 s to 95 %, 8 % of the first second missing, b4 −
 b1 5.1; four slow in 2nd (2,919–4,903 rpm, 0.57–1.05 s); the traction
 control's request in none. No "teď" from him.
+**Release 6 read** (`107` and `109`, 21–22/12; `tipinscan.py`):
+seventeen reopenings, **two slow, both in 3rd** — 4,611 rpm, 0.62 s, and
+4,568 rpm, 0.54 s, 11 % of the first second missing in each; none in 4th
+or 5th (0.42 s the longest); the traction control's request in none. No
+"teď" from him.
 
 **To catch it**: on a captured drive **"teď" in the chat at once** —
 the capture names the reopening and `tipinscan.py` reads it; on a drive
@@ -3999,7 +4135,7 @@ only what several half cycles add up to — slower than the front. It
 bears on S29's first cause (the store too small at idle) and not on air
 drawn in ahead of the converter, which would not wait seven minutes.
 **What would settle it**: a second long hot stop with the frame, and a
-stop after a gentle drive (`calm1`), where the converter starts
+stop after a gentle drive, where the converter starts
 cooler.
 **The cylinders' ripple behind the converter** (21/12, `probecyl.py`;
 S1, *The mixture by cylinder, from the front probe*): the front probe
@@ -4025,6 +4161,10 @@ the front loop a little as the rear probe climbs to its 0.63 V. **In
 mixture under 0.1 %**; it moves nothing of the idle and is not 032's
 (`lambda-adaptation.md`). One stop of eight minutes, before the slow
 swing's start.
+**The ripple behind the converter, C14's evening** (22/12): 0.02 and 0.3
+mV in the first ten minutes of `107`'s and `109`'s stops, **1.4 to 2.6
+mV through `110`–`114`**, which stood on after `109`'s stop with no
+drive between — the same clock again, the standing and not the set.
 
 ### S30. The driveline's play — a jerk at a crawl and on moving off
 
@@ -6738,8 +6878,11 @@ last of the forms that name a cylinder**, kept for the swell alone;
 and A3 (the injectors' current at the fuse, `../proposals.md`) no
 longer the floor's next reading. The order below is the new one. One evening's stops and a calibration that
 rests on F against the fed sets: a second evening (`../proposals.md`,
-C11) and the stops that move one contrast each (C14's evening,
-`plan.md` *Later*, postponed 21/12) would hold or break it.
+C11) and the stops that move one contrast each would hold or break it —
+**done 22/12 (S1, *One contrast at a time*): on F again 3 reads level with
+2 (−0.6 steps) and gives 10 points less, so the ground holds**; what the
+engine adds to 2 less 3 off F's split is no longer signed (+0.2, −2.5 to
++0.9 with a stop left out).
 
 | rank | hypothesis | what it explains, cylinder by cylinder | against | the next reading |
 |---|---|---|---|---|
@@ -6820,11 +6963,9 @@ in the ECU since 19/12** (`…-wot3-tel2`, `90`, `91`), **with the
 second frame and the clearing over CAN since that evening**
 (`…-wot4-tel3`, `92`–`94`, the row at 5,000 rpm back at the
 original's cells), **the front probe at every conversion since
-21/12** (`…-wot4-air-tel7`, `102`, `103`); **next, the idle's four
-bytes trimmed by the ECU itself — built at the desk 21/12 evening,
-the write his** (*the owner*, 21/12; *Next*); then 020 with the pulls once
-more on the first captured drive at about 20 °C; `calm1` and C14's
-evening, no date; **Step 3, repair A — the cleaner soaked in 3's and 4's chambers
+21/12** (`…-wot4-air-tel7`, `102`, `103`), **the idle's four bytes trimmed
+by the ECU itself since that night** (`…-air-tel8`, `104`–`114`);
+**next, his word on the trim** (*Next*); **Step 3, repair A — the cleaner soaked in 3's and 4's chambers
 and inlet ports, the upper intake off — with a BG EPR oil flush, in the
 spring** (*the owner*, 10/12 evening), read by a captured drive by the
 protocol (Step 1 done 8/12 and read on `63`; Step 2 on `66`; Step 4
