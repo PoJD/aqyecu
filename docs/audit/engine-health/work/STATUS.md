@@ -1,6 +1,6 @@
 # R6 and C14 · resume here
 
-Snapshot `tel8-r6-20261222` · 1/30 completed · 0 blocked.
+Snapshot `tel8-r6-20261222` · 1/31 completed · 0 blocked.
 
 Read [SPEC.md](SPEC.md) before resuming. Run from the repository root.
 
@@ -8,17 +8,18 @@ Read [SPEC.md](SPEC.md) before resuming. Run from the repository root.
 
 `python3 -I docs/audit/engine-health/work/scripts/queue.py next`
 
-**Next: S01 · Account for the change set**
+**Next: I01 · Idle stability with fewer ECU flashes**
 
-Map changed paths from A012 through the snapshot to task IDs or justified exclusions, using A015 and A018 as intermediate boundaries. Include active recipe components inherited from earlier work and companion interfaces. Split uncovered changes into new tasks before synthesis.
+Produce a ranked, evidence-linked design review for the AQY M5.9.2 at warm idle. Compare current fuel trim and no change with dynamic global and per-cylinder spark correction analogous to fuel trim, temporary shortening of the lean phase of lambda feedback when one cylinder runs rough, and at least one other independent option. Check actual actuator granularity, signal timing, shared probe delay, cylinder attribution, cause versus effect, loop interactions, knock, emissions, catalyst, misfire detection and fallback to stock behavior. Separate changes needing a new flash from reversible runtime parameter experiments, shadow logging, bounded presets, persistence and rollback. Estimate flashes saved under stated assumptions. Cite source locations, distinguish observed from hypothetical and identify conflicting evidence. Propose the smallest falsifiable offline comparison with baselines, metrics, rejection criteria and unresolved data needs. No live changes, protection bypass or flash instructions. Have V02 reassess proposals against subsequent measured evidence.
 
-First resume: verify the remote P01 result and its counter before starting S01.
+First resume: verify the remote P01 result and its counter before starting the next task.
 
 [Task definitions](tasks/queue.json) · [Inputs](MANIFEST.json) · [Findings](findings/INDEX.md) · [Prior work](INVENTORY.md)
 
 | ID | State | Scope | Requires |
 |---|---|---|---|
 | [P01](results/P01.json) | done | C14 pilot: verify the recording windows | — |
+| I01 | ready | Idle stability with fewer ECU flashes | P01 |
 | S01 | ready | Account for the change set | P01 |
 | S02 | waiting | Identify the release and the installed evidence | S01 |
 | S03 | waiting | Reconcile earlier reviews | S01 |
@@ -45,6 +46,6 @@ First resume: verify the remote P01 result and its counter before starting S01.
 | X03 | waiting | Verify display semantics end to end | X01 |
 | X04 | waiting | Check live reporting and regression coverage | X02, X03 |
 | V01 | waiting | Reconcile recorded evidence | P01, D01, D02, D03, C01, C02, C03, R01, R02, R03 |
-| V02 | waiting | Reconcile implementation and interfaces | S01, S02, S03, E01, E02, E03, E04, E05, E06, E07, E08, E09, X01, X02, X03, X04 |
+| V02 | waiting | Reconcile implementation and interfaces | S01, S02, S03, E01, E02, E03, E04, E05, E06, E07, E08, E09, X01, X02, X03, X04, I01, V01 |
 | V03 | waiting | Independent challenge | V01, V02 |
 | F01 | waiting | Prepare consolidated review | V03 |

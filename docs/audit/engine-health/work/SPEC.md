@@ -25,8 +25,13 @@ python3 -I "$Q" next
    criteria, direct dependencies and relevant source slices. P01 is a
    standalone pilot. Stop after its checkpoint. On the first fresh resume
    verify that the remote result and counter pass `check`, the status shows
-   1/30 and `next` selects S01. Do not silently repeat P01.
-4. After the pilot use batches of up to three tasks by default. End sooner
+   one completed task and `next` selects I01. Do not silently repeat P01.
+4. In coordinated runs dispatch I01 first. Give ready independent tasks to
+   separate subagents with fresh contexts. Keep raw outputs with workers.
+   Serialize publication, verify each checkpoint on main and resume from
+   the remote queue on the next run. Do not retry a blocked publication
+   without resolving its cause. Stop once F01 is done or no work is ready.
+   After the pilot use batches of up to three tasks by default. End sooner
    if scope grows. Aim for 5–15 minutes per task. If necessary split a task
    before execution, keeping its ID for the synthesis and inserting its
    new prerequisites earlier in [queue.json](tasks/queue.json). Validate

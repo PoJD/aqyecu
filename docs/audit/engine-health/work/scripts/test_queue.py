@@ -51,7 +51,9 @@ class Recovery(unittest.TestCase):
         self.save('P01', findings=[dict(id='P01.1', severity='low', claim='test',
                                        evidence='e', impact='i', action='a')])
         done, blocked, ready = self.state()
-        self.assertEqual(ready[0], 'S01')
+        self.assertEqual(ready[0], 'I01')
+        self.save('I01')
+        self.assertEqual(self.state()[2][0], 'S01')
         self.assertIn('P01.1', q.index(self.tasks, done, blocked))
         self.save('S01', 'blocked')
         self.assertEqual(self.state()[2][0], 'D01')

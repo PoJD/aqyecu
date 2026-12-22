@@ -108,7 +108,7 @@ def status(manifest, tasks, done, blocked, ready):
     if 'P01' not in done:
         lines.extend(['', 'Pilot only. End the batch after P01 and verify recovery in a fresh session.'])
     elif len(done) == 1:
-        lines.extend(['', 'First resume: verify the remote P01 result and its counter before starting S01.'])
+        lines.extend(['', 'First resume: verify the remote P01 result and its counter before starting the next task.'])
     for key, result in blocked.items():
         lines.extend(['', f"**{key} blocked** · {short(result['follow_up'])}"])
     lines += ['', '[Task definitions](tasks/queue.json) · [Inputs](MANIFEST.json) · [Findings](findings/INDEX.md) · [Prior work](INVENTORY.md)',

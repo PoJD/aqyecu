@@ -13,6 +13,28 @@
     "acceptance": "For each of six files report frame count, time span, gaps, resets and observed set markers versus plan. State clock units, detection rule and missing evidence. Save a reproducible offline counter. Stop here for the first handoff. No ranking or trim verdict."
   },
   {
+    "id": "I01",
+    "title": "Idle stability with fewer ECU flashes",
+    "requires": [
+      "P01"
+    ],
+    "inputs": [
+      "A003",
+      "A004",
+      "A006",
+      "A015",
+      "A018",
+      "H/open.md",
+      "H/plan.md",
+      "H/lambda-adaptation.md",
+      "ecu/m59tel.py",
+      "ecu/cylfuel.py",
+      "ecu/sparkmap.py",
+      "ecu/lambdasim.py"
+    ],
+    "acceptance": "Produce a ranked, evidence-linked design review for the AQY M5.9.2 at warm idle. Compare current fuel trim and no change with dynamic global and per-cylinder spark correction analogous to fuel trim, temporary shortening of the lean phase of lambda feedback when one cylinder runs rough, and at least one other independent option. Check actual actuator granularity, signal timing, shared probe delay, cylinder attribution, cause versus effect, loop interactions, knock, emissions, catalyst, misfire detection and fallback to stock behavior. Separate changes needing a new flash from reversible runtime parameter experiments, shadow logging, bounded presets, persistence and rollback. Estimate flashes saved under stated assumptions. Cite source locations, distinguish observed from hypothetical and identify conflicting evidence. Propose the smallest falsifiable offline comparison with baselines, metrics, rejection criteria and unresolved data needs. No live changes, protection bypass or flash instructions. Have V02 reassess proposals against subsequent measured evidence."
+  },
+  {
     "id": "S01",
     "title": "Account for the change set",
     "requires": [
@@ -417,10 +439,12 @@
       "X01",
       "X02",
       "X03",
-      "X04"
+      "X04",
+      "I01",
+      "V01"
     ],
     "inputs": [],
-    "acceptance": "Check scope ledger against completed tests, inherited assumptions and unverified interactions. Flag missing tasks and unresolved cross-system effects."
+    "acceptance": "Check scope ledger against completed tests, inherited assumptions and unverified interactions. Flag missing tasks and unresolved cross-system effects. Reassess I01 rankings against measured V01 evidence and document any change."
   },
   {
     "id": "V03",
