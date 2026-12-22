@@ -403,6 +403,21 @@
     "acceptance": "Compare reported states with independent aggregates. Check cache invalidation, stale counts and parser changes. Record untested paths and regression cases."
   },
   {
+    "id": "X05",
+    "title": "Review host confirmation and diagnostic evidence",
+    "requires": [
+      "S01",
+      "E05"
+    ],
+    "inputs": [
+      "tools/ecufuel.py",
+      "tools/test_ecufuel.py",
+      "tools/ecuclear.py",
+      "ecu/m59tel.py"
+    ],
+    "acceptance": "Static offline review only. Trace host interpretation of invalid, missing, stale or ambiguous responses and timeouts. Distinguish reported acceptance, observed factors, persistence and diagnostic evidence loss. Compare with ECU semantics and existing tests. No interface access, request generation or operating instructions."
+  },
+  {
     "id": "V01",
     "title": "Reconcile recorded evidence",
     "requires": [
@@ -440,6 +455,7 @@
       "X02",
       "X03",
       "X04",
+      "X05",
       "I01",
       "V01"
     ],

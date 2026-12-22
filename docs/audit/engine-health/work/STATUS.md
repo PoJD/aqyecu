@@ -1,6 +1,6 @@
 # R6 and C14 · resume here
 
-Snapshot `tel8-r6-20261222` · 2/31 completed · 2 in progress · 0 blocked.
+Snapshot `tel8-r6-20261222` · 3/32 completed · 1 in progress · 0 blocked.
 
 Read [SPEC.md](SPEC.md) before resuming. Run from the repository root.
 
@@ -8,11 +8,11 @@ Read [SPEC.md](SPEC.md) before resuming. Run from the repository root.
 
 `python3 -I docs/audit/engine-health/work/scripts/queue.py next`
 
-**In progress · S01 · Account for the change set** · started 2026-12-22 10:56:00 CET
-
 **In progress · D01 · Check the telemetry decoder** · started 2026-12-22 10:56:00 CET
 
-Waiting for active tasks to finish.
+**Next: S02 · Identify the release and the installed evidence**
+
+Cross-reference release 3 through 6, registry, build source, claimed write and any independent readback. Separate name, digest and actual device identity. Record missing binary evidence.
 
 [Task definitions](tasks/queue.json) · [Inputs](MANIFEST.json) · [Findings](findings/INDEX.md) · [Prior work](INVENTORY.md)
 
@@ -20,9 +20,9 @@ Waiting for active tasks to finish.
 |---|---|---|---|
 | [P01](results/P01.json) | done | C14 pilot: verify the recording windows | — |
 | [I01](results/I01.json) | done | Idle stability with fewer ECU flashes | P01 |
-| S01 | **in progress** | Account for the change set | P01 |
-| S02 | waiting | Identify the release and the installed evidence | S01 |
-| S03 | waiting | Reconcile earlier reviews | S01 |
+| [S01](results/S01.json) | done | Account for the change set | P01 |
+| S02 | ready | Identify the release and the installed evidence | S01 |
+| S03 | ready | Reconcile earlier reviews | S01 |
 | D01 | **in progress** | Check the telemetry decoder | P01 |
 | D02 | waiting | Check capture boundaries and time alignment | D01 |
 | D03 | waiting | Check recognition and denominators | D02 |
@@ -45,7 +45,8 @@ Waiting for active tasks to finish.
 | X02 | waiting | Review the brake gesture and trim state | X01, E03 |
 | X03 | waiting | Verify display semantics end to end | X01 |
 | X04 | waiting | Check live reporting and regression coverage | X02, X03 |
+| X05 | waiting | Review host confirmation and diagnostic evidence | S01, E05 |
 | V01 | waiting | Reconcile recorded evidence | P01, D01, D02, D03, C01, C02, C03, R01, R02, R03 |
-| V02 | waiting | Reconcile implementation and interfaces | S01, S02, S03, E01, E02, E03, E04, E05, E06, E07, E08, E09, X01, X02, X03, X04, I01, V01 |
+| V02 | waiting | Reconcile implementation and interfaces | S01, S02, S03, E01, E02, E03, E04, E05, E06, E07, E08, E09, X01, X02, X03, X04, X05, I01, V01 |
 | V03 | waiting | Independent challenge | V01, V02 |
 | F01 | waiting | Prepare consolidated review | V03 |
