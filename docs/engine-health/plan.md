@@ -54,7 +54,8 @@ Nothing is written and nothing is sent until he says which:
    (the converter's 6.0, in the car since 22/12, 02:41): the ignition on,
    the engine stopped, two seconds' wait, **the brake pressed three times
    within seven seconds**, released between; **Learn goes from 11 to 10**
-   and CylConfig reads 5555. The same again is the way back to the trim.
+   and CylConfig reads 5555. The same again is the way back to the trim
+   (both tried in the car, 22/12).
    Or by the laptop on the bus, on his word: `python
    tools/ecufuel.py --release 6 --fix --confirm --persistent --out
    <downloads>/ecufuel-fix.txt` — accepted, SAVED, 1=128 3=138 4=134

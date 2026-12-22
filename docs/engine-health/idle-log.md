@@ -4519,7 +4519,9 @@ C11). Every set read on its own bytes, never pooled.
   the end (IMAGE, B, the trim running from it, what it had learnt
   forgotten)**. After the captures, by 02:41, **the converter flashed to
   version 6.0** (canfuel's `flashing.md`): CylConfig as steps from B,
-  Learn, the trim switched by three presses of the brake.
+  Learn, the trim switched by three presses of the brake — **made in the
+  car the same night** (*the owner*): Learn 11 → 10, and back to 11, the
+  trim running from B again.
 - **Tests:** eleven captures, no VCDS (`104`–`106` the first starts;
   `107` a cold stop, a drive with eight pulls and a 10-minute stop held
   on B; `108` **41 minutes standing with the trim running**; `109` a
