@@ -478,37 +478,6 @@ readiness. **Small and unlikely**; three instructions in bank 5
 (`CFG_3` against `8x` before the key is compared) the next time that
 bank is opened for something else — not an image of its own.
 
-### C22. A trim that reads the weak strokes, not the mean
-
-*New 22/12, from `108`.* The trim levels the ECU's mean roughness and on
-its first evening took 3 to 134, where its weak strokes were 4.2 a
-thousand for 1.6 on B (`engine-health/open.md` S1, *The trim on the
-car*, *Weak strokes by the cylinder's own byte*). A step on **the number
-of weak evaluations by cylinder** in the window — the cylinder with most
-gets one, the one with fewest gives one, the sum kept — would aim at
-what is counted and felt. Cheaper and duller: the same trim with **a
-reach of its own on 3** (none below 136), or the rule as it is about
-another centre. *Reasoned*: weak strokes are few — some two a minute a
-cylinder on B — so its window would be many minutes and its steps rarer.
-A desk replay first (`cylfuel.py trim` has the captures), then a write,
-the auditor's review and an evening. **It hides, as every fuel does.**
-**Read at the desk 22/12, before any replay** (`engine-health/open.md`
-S1, *The four together, set by set*; S3, *A count, stroke by stroke*):
-the ECU's count is the tail of the cylinder's mean roughness (×1.33 a
-tenth of a unit, the four alike at the same mean), so a rule on the
-counts would settle within 0.2 units — about a step on 3, one off 2 —
-of the rule that runs, on one event a minute; and the four's count is
-the same on the base, on B and trimmed (0.46, 0.58, 0.50 a thousand;
-2.11 on F). **What is left of it, if anything**: the rule as it is with
-**a target of each cylinder's own** in place of nought (1 −0.05, 3
-−0.13, 4 +0.01, 2 +0.17 by the counts; 1 −0.3, 3 −0.3, 4 +0.2, 2 +0.4
-by the mark's weak strokes) — four bytes of the recipe and an addition
-in the rule; its gain inside what an evening can show. **A second
-trimmed stop the same night, by the display** (03:09–03:43, 27 minutes):
-the ECU's misfires 0.8 a minute as on `108`, and 3 at 135–137, never at
-its reach — the rule that runs did not take 3 down this time. *The owner
-decides whether it is worth an image.*
-
 **What no image can do**: for a seat, a guide or a ring the software
 only moves the margin — the fuel, the spark, the swing, the detection
 gate already have. **A higher idle and a richer mean were tried or
@@ -755,6 +724,14 @@ is ever made for another reason**, by what it would give:
   3's slot −3 ± 7 rpm over 44 starts (`open.md` S1).
 - **A richer idle bias** (`refuted.md` C39) and **a higher idle**
   (`refuted.md` D9).
+- **A trim that steps on the weak strokes, not the mean roughness**, and
+  its variant with a target of each cylinder's own (was C22) — closed by
+  the owner, 22/12: the trim stays as it is. The ECU's count is the tail
+  of a cylinder's mean roughness, so a rule on the counts would settle
+  within a step of the rule that runs; the four's count is the same on
+  the base, on B and trimmed, and a second trimmed stop did not take 3
+  down (`engine-health/open.md` S1, *The four together, set by set*, *The
+  trim on the car*; S3, *A count, stroke by stroke*).
 - **For S1 and S3 the reviews would not spend on** (*the owner decides;
   `plan.md` is unchanged*): 6n as a reading for the idle (A7 is its
   reshaped form), 8u the rail's gauge, 8af the supply's cables, 8ag the
