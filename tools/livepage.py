@@ -62,6 +62,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 sys.path.insert(1, os.path.join(HERE, "..", "ecu"))
 import canlog  # noqa: E402
+import closedflag  # noqa: E402
 import ecuframe  # noqa: E402
 import faultwords  # noqa: E402
 import framecheck  # noqa: E402
@@ -156,14 +157,18 @@ class TrimWindow:
             self.seen1 = self.batch
             self._add(4, f["rough4"]); self._add(2, f["rough2"])
 
-    def state(self):
+    def state(self, target=None):
+        """The window so far; `hi`, `lo` and `gap` as the ECU's rule reads
+        them, each cylinder less its `target` (`own_target()`, release 7
+        and 8), `means` as they are."""
         m = self._means()
         have = [c for c in CYLS if m[c] is not None]
-        hi = max(have, key=lambda c: m[c]) if len(have) == 4 else None
-        lo = min(have, key=lambda c: m[c]) if len(have) == 4 else None
+        less = {c: m[c] - (target or {}).get(c, 0.0) for c in have}
+        hi = max(have, key=less.get) if len(have) == 4 else None
+        lo = min(have, key=less.get) if len(have) == 4 else None
         return {"n": self.made, "seen": min(self.cnt.values()), "of": self.N, "dead": self.DEAD,
                 "means": [None if m[c] is None else round(m[c], 2) for c in CYLS],
-                "gap": None if hi is None else round(m[hi] - m[lo], 2),
+                "gap": None if hi is None else round(less[hi] - less[lo], 2),
                 "hi": hi, "lo": lo, "since": self.since, "settle": self.settle,
                 "last": None if self.last is None else
                 [None if self.last[c] is None else round(self.last[c], 2) for c in CYLS]}
@@ -177,6 +182,17 @@ def _page_mtime():
         return int(os.path.getmtime(os.path.join(HERE, "livepage.html")))
     except OSError:
         return 0
+
+
+def own_target(recipe):
+    """{cylinder: the trim's target, units of roughness} of a recipe, a
+    spark recipe's from the one it stands on; {} for one without."""
+    for _ in range(len(SPARK_RECIPES)):
+        if recipe not in SPARK_RECIPES:
+            break
+        recipe = SPARK_RECIPES[recipe].get("from")
+    return {int(c): u for c, u in
+            (CYL_RECIPES.get(recipe or "", {}).get("target") or {}).items()}
 
 
 def own_four(recipe):
@@ -308,6 +324,15 @@ class State:
         self.t_at = 0.0                 # the adapter's time then
         self.caught_up = False
         self.intake_goal = None         # (the stop before's start, the margin): the drive's goal
+        # the closed-throttle flag (closedflag.py's rule: 0x280's throttle
+        # byte at its floor, the byte most stood on at a standing idle),
+        # its turns with the car moving, and the spark's step at the last
+        self.thr_idle = collections.Counter()
+        self.closed = None
+        self.flips = collections.deque()    # the last WINDOW_S's
+        self.flip_wait = None               # (t, closing, the spark before it)
+        self.flip_step = None               # the spark, flag clear less set
+        self.spark_at = None
         self.claude = None              # {"text", "at"}: the session's message to the driver
 
 
@@ -368,6 +393,7 @@ class State:
             self.grade.feed(now, d[2] | d[3] << 8, d[5], self.speed_mmh)
             self.cyl.frame(round(now * 1000.0), d[2] | d[3] << 8, d[5])
             del self.cyl.out[:]                 # only the latest is shown
+            self._flag(d[5], now)
         elif cid == 0x1A0 and len(d) >= 4:
             if d[1] & 0x40 and not d[1] & 0x03:
                 self.speed = (d[2] | d[3] << 8) * 0.005
@@ -401,6 +427,41 @@ class State:
             self.rough_hist.append((now, tuple(self.f0[f"rough{c}"] for c in CYLS)))
         while self.rough_hist and self.rough_hist[0][0] < now - WINDOW_S:
             self.rough_hist.popleft()
+
+    def _flag(self, thr, now):
+        """The closed-throttle flag from 0x280's throttle byte, and its turns."""
+        if self.rpm <= RUNNING_RPM:
+            self.closed = self.flip_wait = None
+            return
+        if self.speed is not None and self.speed < closedflag.STANDING_KMH:
+            self.thr_idle[thr] += 1
+        if not self.thr_idle:
+            return
+        floor = self.thr_idle.most_common(1)[0][0]
+        was, self.closed = self.closed, thr <= floor + closedflag.FLOOR_OVER
+        while self.flips and self.flips[0] < now - WINDOW_S:
+            self.flips.popleft()
+        if (was is None or was == self.closed or self.speed is None
+                or self.speed < closedflag.MOVING_KMH or self.rpm <= closedflag.MOVING_RPM):
+            return
+        self.flips.append(now)
+        # as closedflag.sides(): no other turn between, the sample fresh
+        fresh = self.spark_at is not None and now - self.spark_at <= closedflag.SIDE_S
+        lone = len(self.flips) < 2 or self.spark_at is None or self.flips[-2] < self.spark_at
+        self.flip_wait = (now, self.closed, self.f1["spark"]) if fresh and lone else None
+
+    def _spark(self, raw, now):
+        """0x6B1's spark: the first LAG_S after a turn gives the turn's step."""
+        self.spark_at = now
+        if self.flip_wait is None:
+            return
+        t, closing, before = self.flip_wait
+        if now - t < closedflag.LAG_S:
+            return
+        if now - t <= closedflag.SIDE_S:
+            a, b = (m59tel.scaled2("spark", v) for v in (before, raw))
+            self.flip_step = round(a - b if closing else b - a, 1)
+        self.flip_wait = None
 
     def _frame0(self, d, now):
         counter, page, fields = m59tel.decode(d)
@@ -445,6 +506,8 @@ class State:
         _, page, fields = m59tel.decode2(d)
         if page != 5:
             self.f1.update(fields)
+            if "spark" in fields:
+                self._spark(fields["spark"], now)
             return
         n = fields.get("faults", 0)
         if self.faults_n is not None and n < self.faults_n:
@@ -510,7 +573,8 @@ class State:
                     "recipe": RELEASES.get(str(st["release"]), {}).get("recipe"),
                     "own": own_four(RELEASES.get(str(st["release"]), {}).get("recipe")),
                     "reach": m59tel.TRIM_REACH,
-                    "window": self.tw.state(),
+                    "window": self.tw.state(own_target(
+                        RELEASES.get(str(st["release"]), {}).get("recipe"))),
                     "crc_bad": self.status_bad,
                     # the status's age, how long the engine has run since it,
                     # and whether that is a loss (the audit's A017.2): the
@@ -552,6 +616,7 @@ class State:
             "load": self.f0.get("load"),
             "air": s1("air"), "plate": s1("plate"), "spark": s1("spark"),
             "supply": s1("supply"),
+            "closed": self.closed, "flips_min": len(self.flips), "flip_step": self.flip_step,
             "band1": self.band1, "band1_start": self.band1_start,
             "band1_at": self.wall(self.band1_at),
             "faults_n": self.faults_n, "records": records,

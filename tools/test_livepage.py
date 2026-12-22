@@ -51,6 +51,20 @@ class TheFour(unittest.TestCase):
         st.feed(canlog.Frame(round(t * 1000) & 0xFFFF, 0x280,
                              bytes((0, 0, q & 0xFF, q >> 8, 0, 0, 0, 0))), t)
 
+    def test_the_windows_step_is_read_less_the_target(self):
+        # release 7's window at the car, 22/12/2026: 2 is fed, and from 4,
+        # not from 1, which rests under it by its target
+        self.assertEqual(livepage.own_target(
+            livepage.RELEASES["7"]["recipe"]), {1: -0.3, 3: -0.3})
+        self.assertEqual(livepage.own_target(livepage.RELEASES["6"]["recipe"]), {})
+        w = livepage.TrimWindow()
+        for c, v in ((1, -0.32), (2, 0.68), (3, -0.26), (4, -0.08)):
+            w.acc[c], w.cnt[c] = v, 1
+        plain, less = w.state(), w.state({1: -0.3, 3: -0.3})
+        self.assertEqual((plain["hi"], plain["lo"], plain["gap"]), (2, 1, 1.0))
+        self.assertEqual((less["hi"], less["lo"], less["gap"]), (2, 4, 0.76))
+        self.assertEqual(less["means"], plain["means"])
+
     def test_a_status_that_stops_coming_is_shown_lost_with_its_age(self):
         """The audit's A017.2: the last whole status stays on the page,
         with its age, and is marked lost once the engine has run past

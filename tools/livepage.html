@@ -81,6 +81,12 @@
   .track .home { position:absolute; top:0; bottom:0; border-left:2px solid var(--dim); }
   .track .span { position:absolute; top:5px; height:6px; background:var(--acc); opacity:.45; }
   .track .dot { position:absolute; top:1px; width:14px; height:14px; margin-left:-7px; border-radius:7px; background:var(--dim); }
+  .flagtile { display:grid; grid-template-columns: 1.1fr 1.2fr 1fr; gap:10px; }
+  .flagtile svg.gauge { max-height:82px; }
+  .flag { font-size:22px; font-weight:700; text-align:center; border-radius:6px; padding:5px 0; margin-top:4px;
+          border:2px solid var(--line); color:var(--dim); }
+  .flag.closed { background:var(--warn); border-color:var(--warn); color:#000; }
+  .flag.open { background:#10253d; border-color:var(--acc); color:var(--acc); }
   .ok { color:var(--ok); } .warn { color:var(--warn); } .bad { color:var(--bad); }
   .dim { color:var(--dim); }
 </style>
@@ -128,8 +134,12 @@
     <div class="dim" id="ih_note"></div>
   </div>
   <div class="panel r2 w2 drive-only">
-    <div class="label" data-t="goal"></div>
-    <div class="big" id="goal">–</div>
+    <div class="flagtile">
+      <div><div class="label" data-t="flag"></div><div id="flag" class="flag">–</div>
+        <div class="dim" id="goal" style="font-size:12px"></div></div>
+      <div style="align-self:center"><div id="flips" class="mid">–</div><div id="flipstep" class="dim"></div></div>
+      <svg class="gauge" id="g_spark_d" viewBox="0 0 200 120"></svg>
+    </div>
   </div>
   <div class="panel r2 w2 drive-only">
     <div class="label" data-t="kdrive"></div>
@@ -195,7 +205,7 @@ const T = {
         idle:"STÁNÍ", drive:"JÍZDA", off:"motor stojí", b1yes:"band1 naučen", b1no:"band1 nenaučen",
         b1alert:"Band 1 naučen – misfiry se od teď počítají", start:"na začátku stání",
         faults:"chyby", nofault:"chybová paměť prázdná", ago:"s od posledního rámce",
-        left:"zbývá", min:"min", auto:"auto", loading:"Načítám záznam…", goal:"Cíl: nasávaný vzduch", front:"přední sonda", rear:"zadní sonda", a_add:"032 volnoběh", a_mul:"032 zátěž", lam:"regulace", ihmin:"průměr za minutu", caught:"zachyceno", kdrive:"za celou jízdu: nejvíc retardu (klepnutí) po válcích", rel:"vydání", crcbad:"vadné CRC, nečteno", stage:"stav před", trimon:"UČENÍ ZAPNUTO",trimnow:"učí se teď",trimwait:"čeká",trimwhy:{speed:"jízda",rpm:"otáčky nad 1 200",band1:"band1 nenaučen",lambda:"regulace lambdy stojí"},trimoff:"UČENÍ VYPNUTO",trimcyl:"učení válců: proti mapě (kroky), neklid v okně",window:"okno",gap:"rozdíl",dead:"práh",settle:"ustálení",stlost:"STAV 0x6B2 ZTRACEN – čtyři bajty nejsou potvrzené, motor běží bez něj", reached:"dosaženo – můžeš zastavit na stání", now:"teď", clean:"rámce čisté", atstart:"u klíče", damaged:"POŠKOZENÉ RÁMCE",
+        left:"zbývá", min:"min", auto:"auto", loading:"Načítám záznam…", goal:"Cíl: nasávaný vzduch", flag:"spínač klapky", fclosed:"VOLNOBĚH", fopen:"PLYN", fmin:"× za min", fstep:"skok předstihu", front:"přední sonda", rear:"zadní sonda", a_add:"032 volnoběh", a_mul:"032 zátěž", lam:"regulace", ihmin:"průměr za minutu", caught:"zachyceno", kdrive:"za celou jízdu: nejvíc retardu (klepnutí) po válcích", rel:"vydání", crcbad:"vadné CRC, nečteno", stage:"stav před", trimon:"UČENÍ ZAPNUTO",trimnow:"učí se teď",trimwait:"čeká",trimwhy:{speed:"jízda",rpm:"otáčky nad 1 200",band1:"band1 nenaučen",lambda:"regulace lambdy stojí"},trimoff:"UČENÍ VYPNUTO",trimcyl:"učení válců: proti mapě (kroky), neklid v okně",window:"okno",gap:"rozdíl",dead:"práh",settle:"ustálení",stlost:"STAV 0x6B2 ZTRACEN – čtyři bajty nejsou potvrzené, motor běží bez něj", reached:"dosaženo – můžeš zastavit na stání", now:"teď", clean:"rámce čisté", atstart:"u klíče", damaged:"POŠKOZENÉ RÁMCE",
         dalert:"Poškozené rámce v záznamu – zkontroluj zem USBtinu (GND na konektor B MFD), jinak notebook z nabíječky" },
   en: { rpm:"engine speed", speed:"road speed", coolant:"coolant", oil:"oil", intake:"intake air",
         stop:"stop", loadspark:"load / spark", rough:"roughness by cylinder (202), the minute's average", nowv:"now", shares:"each cylinder's share at idle (as on the MFD)", weakest:"weakest cylinder",
@@ -204,7 +214,7 @@ const T = {
         idle:"STOP", drive:"DRIVE", off:"engine stopped", b1yes:"band 1 learnt", b1no:"band 1 not learnt",
         b1alert:"Band 1 learnt – misfires counted from now", start:"at the stop's start",
         faults:"faults", nofault:"fault memory empty", ago:"s since the last frame",
-        left:"left", min:"min", auto:"auto", loading:"Reading the capture…", goal:"Goal: intake air", front:"front probe", rear:"rear probe", a_add:"032 idle", a_mul:"032 part load", lam:"controller", ihmin:"the minute's mean", caught:"caught", kdrive:"whole drive: largest retard (knocks) by cylinder", rel:"release", crcbad:"CRC wrong, not read", stage:"status age", trimon:"TRIM ON",trimnow:"learning now",trimwait:"waiting",trimwhy:{speed:"driving",rpm:"above 1,200 rpm",band1:"band 1 not learnt",lambda:"lambda loop open"},trimoff:"TRIM OFF",trimcyl:"the cylinders' trim: against the map (steps), the window's roughness",window:"window",gap:"gap",dead:"dead band",settle:"settling",stlost:"STATUS 0x6B2 LOST – the four are not borne out, the engine running without it for", reached:"reached – the stop can start", now:"now", clean:"frames clean", atstart:"at the key", damaged:"DAMAGED FRAMES",
+        left:"left", min:"min", auto:"auto", loading:"Reading the capture…", goal:"Goal: intake air", flag:"throttle switch", fclosed:"CLOSED", fopen:"OPEN", fmin:"× a min", fstep:"spark step", front:"front probe", rear:"rear probe", a_add:"032 idle", a_mul:"032 part load", lam:"controller", ihmin:"the minute's mean", caught:"caught", kdrive:"whole drive: largest retard (knocks) by cylinder", rel:"release", crcbad:"CRC wrong, not read", stage:"status age", trimon:"TRIM ON",trimnow:"learning now",trimwait:"waiting",trimwhy:{speed:"driving",rpm:"above 1,200 rpm",band1:"band 1 not learnt",lambda:"lambda loop open"},trimoff:"TRIM OFF",trimcyl:"the cylinders' trim: against the map (steps), the window's roughness",window:"window",gap:"gap",dead:"dead band",settle:"settling",stlost:"STATUS 0x6B2 LOST – the four are not borne out, the engine running without it for", reached:"reached – the stop can start", now:"now", clean:"frames clean", atstart:"at the key", damaged:"DAMAGED FRAMES",
         dalert:"Damaged frames in the capture – check the USBtin's GND lead to the MFD's connector B, else the laptop off its charger" } }[LANG];
 document.querySelectorAll("[data-t]").forEach(e => e.textContent = T[e.dataset.t]);
 
@@ -354,8 +364,15 @@ function render(s) {
   } else html("claude", `<div class="label">Claude</div>`);
   if (s.intake_goal) {
     const lim = s.intake_goal[0] + s.intake_goal[1], ok = s.intake != null && s.intake <= lim;
-    html("goal", `≤ ${num(lim, 1)} °C · <span class="${ok ? "ok" : "warn"}">${T.now} ${num(s.intake, 1)} °C${ok ? " ✓" : ""}</span>`);
+    html("goal", `${T.goal} ≤ ${num(lim, 1)} °C · <span class="${ok ? "ok" : "warn"}">${T.now} ${num(s.intake, 1)} °C${ok ? " ✓" : ""}</span>`);
   }
+  // the closed-throttle flag, its turns in the last minute (the car moving)
+  // and the spark's step at the last one that shows it (closedflag.py)
+  $("flag").className = "flag" + (s.closed == null ? "" : s.closed ? " closed" : " open");
+  text("flag", s.closed == null ? "–" : s.closed ? T.fclosed : T.fopen);
+  text("flips", `${s.flips_min} ${T.fmin}`);
+  text("flipstep", `${T.fstep} ${num(s.flip_step, 1)}°`);
+  gauge("g_spark_d", s.spark, -10, 45, 1, "°");
   const running = s.engine_s != null;
   const idle = s.stop_s != null;
   const shown = view == "auto" ? (idle ? "idle" : "drive") : view;
