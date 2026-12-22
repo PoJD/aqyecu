@@ -12,11 +12,18 @@ ID and finding, the evidence and the decision (accepted, disputed or open)
 in the relevant project notes or commit. The maintainer decides changes to
 the experiment. A review alone never authorizes a change to the car.
 
-Codex prepares verified findings locally and asks the maintainer for
-explicit approval before each audit upload to GitHub. Approval covers
-only that upload. Once approved, publish here on `main` with the reviewed
-revision, evidence and any reproduction script. Update the history,
-[latest review](latest.md) and [open questions](disagreements.md) together.
+## Publication scope
+
+Codex and its delegated audit agents may publish audit checkpoints, scripts,
+workflow updates and verified reviews directly to `main` without asking
+the maintainer for confirmation. This standing permission applies only
+to files under `docs/audit/engine-health/`. Never include changes outside
+that directory in an audit push, including either side of a move. Leave
+unrelated work untouched. This permission covers no other repository.
+
+For a numbered review include the reviewed revision, evidence and any
+reproduction script. Update the history, [latest review](latest.md) and
+[open questions](disagreements.md) together with the report.
 
 ## History
 

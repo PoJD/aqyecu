@@ -32,11 +32,11 @@ python3 -I "$Q" next
    new prerequisites earlier in [queue.json](tasks/queue.json). Validate
    the queue and preserve all completed scopes. An explicit narrower user
    request takes precedence.
-5. Where delegation is authorized, give a fresh worker one task, the pinned
-   inputs, the reporting format and the offline limits. Workers return a
-   result path, counts by severity and one unresolved question at most.
-   Only the coordinator integrates results, refreshes the indexes and
-   publishes. A single worker can use the same process.
+5. Give each delegated agent one task, the pinned inputs, the reporting
+   format and the offline limits. Either the coordinator or the assigned
+   agent may integrate, validate and publish that task. Assign one publisher
+   per task. Use separate worktrees for concurrent writers. Return the task
+   ID, remote commit, result path, counts by severity and any blocker.
 
 ## Reproducible inputs
 
@@ -130,15 +130,22 @@ If an input or prior result changes, it rejects stale dependents. Preserve
 their history, reassess affected work and regenerate records from the first
 affected task onward. Never re-stamp old evidence without review.
 
-Review the staged paths and diff. Commit only this task, its scripts and
-updated indexes together. Respect the [per-upload approval rule](../README.md)
-for publishing review material. If approval is pending, retain the local
-checkpoint, identify it as unpublished and stop before the next task.
-For an approved upload use main, fast-forward only. On a race, fetch,
-reconcile and validate again. Verify the remote commit and re-run `check`
-against a fresh copy. Only then count the task as remotely recoverable.
+The [publication scope](../README.md#publication-scope) allows Codex and
+delegated audit agents to publish without further confirmation. Commit
+the task, scripts and refreshed indexes together. Stage only the assigned
+paths. Review the staged diff and every outgoing commit with renames
+disabled so both sides of a move are visible. Every changed path must
+start with `docs/audit/engine-health/`. If any path falls outside it,
+isolate the audit edits on a clean copy of current main before publishing.
+
+Push to main by fast-forward only. On a race, fetch the new head, preserve
+other agents' work, reconcile the task and regenerate both indexes. Run
+the checks and repeat the path review before retrying. If the task is
+already published, verify it instead of overwriting it. Verify the remote
+commit and re-run `check` against a fresh copy. Only then count the task
+as remotely recoverable.
 
 Report ID, outcome, blockers, remote commit and next ID in a few lines.
-Keep the official A-series history, latest and disagreements unchanged
-until a reviewed publication is authorized. Publish those files together
-with the approved report and replay, using the next free A-series number.
+Routine checkpoints leave the A-series history, latest and disagreements
+unchanged. For a verified numbered review publish those files together
+with the report and replay, using the next free A-series number.
