@@ -399,8 +399,35 @@ TRIM_ZERO, TRIM_LOW, TRIM_HIGH = 0x7800, 0x7810, 0x87F0   # a roughness word and
 TRIM_DEAD = 1229                  # 0.3 units between the roughest's sum and the smoothest's
 TRIM_REACH = 4                    # steps of the image's own byte, either way
 DESK_TRIM = bytes((0, 30, 0))     # the desk's limits: standing, to 1,200 rpm, any coolant
+# -- a target of each cylinder's own (README, *The trim's target*; the owner,
+# 22/12/2026): inside `with target():` four words of the image are added
+# to a window's four sums before the rule reads them, a sum held at 0xFFFF
+TRIM_TARGET = TEL6_DATA - 8       # common area: four words, the firing order (`target_data`)
+TARGET_UNIT = 16 * 256            # a window's sum for one unit of mean roughness
+TARGET_MOST = 1.0                 # units between two cylinders' targets, at most
+FIRING = (1, 3, 4, 2)             # the firing order: the ECU's index 0-3 (m59img's `CYL_ORDER`)
+DESK_TARGET = bytes(8)            # the desk's: no target -- the trim as without one
 _TEL8 = False
 _TEL8_RING = True
+_TARGET = False
+
+
+@contextlib.contextmanager
+def target(on=True):
+    """Inside it `...-tel8`'s trim is the one with **a target of each
+    cylinder's own**: at a window's end `build_trim()` adds the four
+    words at `TRIM_TARGET` (`target_data`) to the four sums, each held
+    at 0xFFFF, before the rule reads them; `place()` puts the desk's
+    words there. The trim's code before that routine is as without it
+    but for one call, and everything else of `...-tel8` byte for byte.
+    `on=False`: the trim without one, whatever stands outside."""
+    global _TARGET
+    was = _TARGET
+    try:
+        _TARGET = bool(on)
+        yield
+    finally:
+        _TARGET = was
 
 
 @contextlib.contextmanager
@@ -1977,6 +2004,43 @@ def trim_limits(data):
     return (s * SPEED_UNIT, r * RPM_UNIT, None if c == 0 else c * COOLANT_UNIT + COOLANT_ZERO)
 
 
+def target_data(targets=None):
+    """The eight bytes at `TRIM_TARGET`: what is added to each
+    cylinder's sum at a window's end, four words in the firing order.
+    `targets`: {cylinder: the mean roughness the rule leaves it at, in
+    units, less the others'} -- a cylinder left out stands at 0. The
+    rule levels the sums, so the cylinder with the **lowest** target
+    gets the most (it reads rougher by the difference and is fed until
+    its mean stands that far under the others'); the highest target
+    gets nought. Refuses a
+    cylinder that is none, and targets more than `TARGET_MOST` apart."""
+    targets = dict(targets or {})
+    if any(c not in FIRING for c in targets):
+        raise ValueError("a target names a cylinder: 1, 2, 3 or 4")
+    units = [float(targets.get(c, 0.0)) for c in FIRING]
+    if max(units) - min(units) > TARGET_MOST:
+        raise ValueError(f"the targets stand more than {TARGET_MOST:g} units apart")
+    out = bytearray()
+    for u in units:
+        w = int(round((max(units) - u) * TARGET_UNIT))
+        out += bytes((w & 0xFF, w >> 8))
+    return bytes(out)
+
+
+def target_starts(data):
+    """`target_data()`'s bytes as the four words added to the sums, the
+    firing order."""
+    data = bytes(data)
+    if len(data) != 8:
+        raise ValueError("the targets are four words")
+    return tuple(data[2 * k] | data[2 * k + 1] << 8 for k in range(4))
+
+
+def target_units(data):
+    """`target_data()` read back: {cylinder: units}, the highest 0."""
+    return {c: -w / TARGET_UNIT for c, w in zip(FIRING, target_starts(data))}
+
+
 def trim_count(word):
     """One evaluation's count for the trim, 1 to 255 (128: no roughness):
     the ECU's roughness word (signed, 256ths of the threshold's unit) held
@@ -2008,7 +2072,9 @@ def trim_move(sums, four, own):
     `trim_near` the image's**: no byte past `TRIM_REACH` steps of its own
     nor `FUEL_LOW`-`FUEL_HIGH`, the total the image's -- all four, the
     two that do not move as well. `cylfuel.trim_step` is the same rule
-    on means."""
+    on means. With a target of each cylinder's own the sums come with
+    the targets' words in them (`Trim8`'s `start`), and the rule is this
+    one."""
     hi = max(range(4), key=lambda k: (sums[k], -k))
     lo = min(range(4), key=lambda k: (sums[k], k))
     if sums[hi] - sums[lo] < TRIM_DEAD:
@@ -2024,11 +2090,15 @@ def trim_move(sums, four, own):
 class Trim8:
     """The trim in Python, evaluation by evaluation, as `build_trim()`
     has it: `limits` the three bytes at `TRIM_DATA`, `own` the image's
-    four, `four` the bytes in use (both in the firing order)."""
+    four, `four` the bytes in use (both in the firing order). `start`:
+    what a window's end adds to the four sums before the rule
+    (`target_starts`; the code inside `with target():`), each held at
+    0xFFFF -- the sums are left so, as the code leaves its cells."""
 
-    def __init__(self, own, four=None, limits=DESK_TRIM):
+    def __init__(self, own, four=None, limits=DESK_TRIM, start=(0, 0, 0, 0)):
         self.own, self.four = tuple(own), list(four or own)
         self.limits = bytes(limits)
+        self.start = tuple(start)
         self.n = self.settle = 0
         self.sums = [0, 0, 0, 0]
 
@@ -2054,6 +2124,7 @@ class Trim8:
         self.n = (self.n + 1) & 0xFF
         if self.n:
             return None
+        self.sums = [min(s + g, 0xFFFF) for s, g in zip(self.sums, self.start)]
         move = trim_move(self.sums, self.four, self.own)
         if move:
             self.four[move[0]] += 1
@@ -2096,7 +2167,12 @@ def build_trim(sel=None):
     `WORK`'s eleven bytes of the kept window (release 5; the audit's
     A016.1 and A016.3: release 4 kept the sums in `REQ`'s eight bytes,
     words at odd addresses, and a request's copy ended the window); a
-    window begins by clearing the sums. **Before a step the status is
+    window begins by clearing the sums. **Inside `with target():`** the
+    window's end goes through `t_goal`, a routine behind everything
+    else: each cylinder's word at `TRIM_TARGET` (`target_data`: a target
+    of each cylinder's own) is added to its sum, held at 0xFFFF, before
+    the rule reads the four -- the one call at `t_end` is the only
+    instruction before it that is another. **Before a step the status is
     held to its CRC (`sound`) and the four with the step in them to the
     trim's limits (`near`)** -- both routines stand at this part's end,
     where bank 8's part calls them too (`trim_entries`); `fault` is
@@ -2269,7 +2345,7 @@ def build_trim(sel=None):
     a.jump("t_out")                      # not 256 yet
     # ---- the window's end: the status whole before anything is made of it
     a.label("t_end")
-    a.call("sound")
+    a.call("t_goal" if _TARGET else "sound")   # (the targets into the sums, then `sound`)
     a.cmpb_imm(F5, 0)
     a.je("t_find")
     a.ldb_imm(F6, 0xF7)                  # the fault's state: its hold let go, no step
@@ -2387,6 +2463,22 @@ def build_trim(sel=None):
     a.label("so_whole")
     a.clrb(F5)
     a.ret()
+    if _TARGET:
+        # ---- a target of each cylinder's own: its word at `TRIM_TARGET`
+        #      added to its sum at the window's end -- held at 0xFFFF, which
+        #      256 counts alone cannot reach -- and on into `sound`, whose
+        #      answer is the caller's. Behind everything else, so that not
+        #      a byte before it moves. Uses F2, F6.
+        a.label("t_goal")
+        for k in range(4):
+            a.ld_mem(F2, T_SUMS + 2 * k)
+            a.ld_mem(F6, TRIM_TARGET + 2 * k)
+            a.add(F2, F6)
+            a.jnc(f"t_top{k}")           # no carry: it fits
+            a.ld_imm(F2, 0xFFFF)
+            a.label(f"t_top{k}")
+            a.st_mem(F2, T_SUMS + 2 * k)
+        a.jump("sound")
     return a, a.finish()
 
 
@@ -2697,6 +2789,8 @@ def place(img=None, running=False, second=False, data=None):
         if _TEL8:
             if data is None:
                 parts.append((TRIM_DATA, DESK_TRIM, {}))
+                if _TARGET:
+                    parts.append((TRIM_TARGET, DESK_TARGET, {}))
             parts.append((TRIM, build_trim(a)[1], {}))
     for at, code, hk in parts:
         for off, (old, new) in hk.items():
@@ -5272,13 +5366,17 @@ def odd_words(img, lo, hi):
     return [w for w in word_ops(img, lo, hi) if w[1] & 1]
 
 
-def checks_all_tel8(img=None):
+def checks_all_tel8(img=None, targets=False):
     """Every desk check `...-tel8` stands: `...-tel6`'s on its code
-    without the ring, `...-tel7`'s on the ring in it, and its own."""
+    without the ring, `...-tel7`'s on the ring in it, and its own.
+    `targets`: all of them on the trim with a target of each cylinder's
+    own (`target()`, the desk's targets nought: the trim must be the one
+    without), and `checks_target()`."""
     import functools
     no_ring = functools.partial(tel8, ring=False)
-    return (checks_tel6(img, mode=no_ring) + checks_tel7(img, base=no_ring, mode=tel8)
-            + checks_tel8(img))
+    with target(targets):
+        return (checks_tel6(img, mode=no_ring) + checks_tel7(img, base=no_ring, mode=tel8)
+                + checks_tel8(img) + (checks_target(img) if targets else []))
 
 
 def trim_cells(batch, words, loop=True, band=True, counting=True, rpm=20, speed=0,
@@ -6110,6 +6208,207 @@ def checks_tel8(img=None):
     return out
 
 
+def listing_target():
+    """The trim's part with a target of each cylinder's own as
+    `m96dis.py` reads it back: the call at the window's end and `t_goal`
+    behind the trim."""
+    with tel8(), target():
+        img = place(second=True)
+        t, code = build_trim(build_sel()[0])
+        at = t.labels["t_end"] - m96dis.logical(TRIM)
+        goal = t.labels["t_goal"] - m96dis.logical(TRIM)
+    return (m96dis.listing(img, TRIM + at, TRIM + at + 3) + "\n\n"
+            + m96dis.listing(img, TRIM + goal, TRIM + len(code)))
+
+
+def checks_target(img=None):
+    """The trim with a target of each cylinder's own on the desk:
+    [(what, passed)] -- what `target()` adds to `...-tel8`
+    (`checks_all_tel8(targets=True)` runs every other check on its code
+    with the desk's targets, nought). On the interpreter against
+    `Trim8` with `start`. With the original image: the places erased."""
+    import random
+    out = []
+    with tel8():
+        with target(False):
+            pa, pc = build_trim(build_sel()[0])
+            plain = place(second=True)
+            ps = build_sel()[1]
+        with target():
+            sa, sc = build_sel()
+            ta, tc = build_trim(sa)
+            flash0 = place(second=True)
+        maps, own = desk_maps(), DESK_IDLE
+        org = m96dis.logical(TRIM)
+        end, goal = ta.labels["t_end"] - org, ta.labels["t_goal"] - org
+        differ = [i for i in range(len(pc)) if pc[i] != tc[i]]
+        image = {i for i in range(len(plain)) if plain[i] != flash0[i]}
+        out.append((f"the trim with a target: {len(tc)} bytes at {TRIM:05X} for {len(pc)}, "
+                    f"read back through m96dis.py as the {len(ta.lines)} instructions "
+                    f"written -- the trim without one byte for byte but the call at the "
+                    f"window's end ({TRIM + end:05X}: `t_goal` for `sound`), and `t_goal`'s "
+                    f"{len(tc) - goal} bytes behind it; bank 8's part, the ring and "
+                    f"everything else of `...-tel8` as they were; "
+                    f"{0x24000 - TRIM - len(tc)} bytes of bank 8 left; the targets eight "
+                    f"bytes at {TRIM_TARGET:05X}, an even address under the release's",
+                    _readback(flash0, ta, TRIM, len(tc)) and goal == len(pc) and sc == ps
+                    and bool(differ) and set(differ) <= {end + 1, end + 2}
+                    and pa.labels["t_end"] == ta.labels["t_end"]
+                    and all(pa.labels[k] == ta.labels[k] for k in ("near", "sound", "fault"))
+                    and image <= ({TRIM + i for i in differ}
+                                  | set(range(TRIM + goal, TRIM + len(tc)))
+                                  | set(range(TRIM_TARGET, TRIM_TARGET + 8)))
+                    and flash0[TRIM_TARGET:TRIM_TARGET + 8] == DESK_TARGET
+                    and TRIM_TARGET % 2 == 0 and TRIM_TARGET + 8 == TEL6_DATA
+                    and TRIM + len(tc) <= 0x24000))
+
+        def with_targets(data):
+            f = bytearray(flash0)
+            f[TRIM_TARGET:TRIM_TARGET + 8] = bytes(data)
+            return bytes(f)
+
+        def words_of(*starts):
+            return b"".join(bytes((w & 0xFF, w >> 8)) for w in starts)
+
+        def started(image):
+            ecu = Ecu6(image, maps)
+            ecu.burst()
+            ecu.crank = True
+            ecu.burst()
+            ecu.run(burst=1)
+            ecu.batch = 0
+            return ecu
+
+        def evaluation(ecu, words, burst=3, **cond):
+            ecu.batch += 1
+            return ecu.run(burst=burst, cells=trim_cells(ecu.batch, words, **cond))
+
+        def four_of(ecu):
+            return tuple(ecu.status()[2:6])
+
+        def cell(ecu, a):
+            return ecu.kam[a - KAM[0]]
+
+        def sums_of(ecu):
+            return [cell(ecu, T_SUMS + 2 * k) | cell(ecu, T_SUMS + 2 * k + 1) << 8
+                    for k in range(4)]
+
+        def window(image, words):
+            ecu = started(image)
+            for _ in range(TRIM_SETTLE):
+                evaluation(ecu, (0, 0, 0, 0))
+            for _ in range(256):
+                evaluation(ecu, words)
+            return four_of(ecu), sums_of(ecu)
+
+        # ---- the targets as data
+        data = target_data({1: -0.3, 3: -0.3})
+        starts = target_starts(data)
+        good = (starts == (TRIM_DEAD, TRIM_DEAD, 0, 0) and target_data() == DESK_TARGET
+                and target_data({2: 0.3, 4: 0.3}) == data
+                and target_units(data) == {c: -w / TARGET_UNIT for c, w in zip(FIRING, starts)}
+                and target_starts(target_data({4: -TARGET_MOST})) == (0, 0, TARGET_UNIT, 0))
+        for bad in ({5: 0.1}, {1: -TARGET_MOST, 2: 0.01}):
+            try:
+                target_data(bad)
+                good = False
+            except ValueError:
+                pass
+        out.append((f"the targets as data: four words in the firing order, the count a "
+                    f"cylinder's sum gains at a window's end -- {TARGET_UNIT} for a unit "
+                    f"of mean roughness under the highest target; 1 and 3 at -0.3 units "
+                    f"are {starts}, the dead band's own figure; a fifth cylinder and "
+                    f"targets more than {TARGET_MOST:g} units apart are refused", good))
+        # ---- nought: the trim without a target
+        rnd = random.Random(31)
+        a, b = started(plain), started(flash0)
+        good, moves = True, 0
+        bias = [0, 0, 0, 0]
+        for i in range(256 * 6 + TRIM_SETTLE):
+            if i % 500 == 0:
+                bias = [rnd.randint(-400, 400) for _ in range(4)]
+            words = [(rnd.randint(-2600, 2600) + bias[k]) & 0xFFFF for k in range(4)]
+            before = four_of(a)
+            evaluation(a, words, burst=i & 15)
+            evaluation(b, words, burst=i & 15)
+            moves += four_of(a) != before
+            good &= (four_of(a) == four_of(b) and bytes(a.kam) == bytes(b.kam)
+                     and a.status() == b.status())
+        out.append((f"with every target nought it is the trim without one: "
+                    f"{256 * 6 + TRIM_SETTLE} evaluations of random roughness on both "
+                    f"images, the four, the status and the whole kept window alike after "
+                    f"every one ({moves} steps)", good and moves >= 2))
+        # ---- a level engine, and one that stands at its targets
+        img13 = with_targets(data)
+        level, s_level = window(img13, (0, 0, 0, 0))
+        at_goal, s_goal = window(img13, (-77 & 0xFFFF, -77 & 0xFFFF, 0, 0))
+        base = 128 * 256
+        out.append((f"targets of -0.3 units for 1 and 3: four cylinders level leave the "
+                    f"sums {s_level} -- the two read {TRIM_DEAD} rougher -- and the first "
+                    f"of them in the firing order gains a step from the first of the "
+                    f"others ({own} -> {level}); with 1 and 3 0.3 units under 2 and 4 "
+                    f"(77 of a word a stroke, 5 counts) nothing moves, the sums "
+                    f"{s_goal[0] - s_goal[2]:+d} apart",
+                    s_level == [base + TRIM_DEAD, base + TRIM_DEAD, base, base]
+                    and level == (own[0] + 1, own[1], own[2] - 1, own[3])
+                    and at_goal == own and s_goal[0] - s_goal[2] == TRIM_DEAD - 5 * 256))
+        # ---- the dead band's edge, on a target alone
+        edge = [window(with_targets(words_of(w, 0, 0, 0)), (0, 0, 0, 0))[0] != own
+                for w in (TRIM_DEAD - 1, TRIM_DEAD)]
+        out.append((f"the dead band holds on the sums with the targets in them: a level "
+                    f"engine and one cylinder's word at {TRIM_DEAD - 1} moves nothing, at "
+                    f"{TRIM_DEAD} it does", edge == [False, True]))
+        # ---- a sum that would pass a word
+        top = with_targets(words_of(TARGET_UNIT, 0, 0, 0))
+        f_top, s_top = window(top, (0x7FFF, 0x7FFF, 0, 0))
+        model = Trim8(own, start=(TARGET_UNIT, 0, 0, 0))
+        model.settle = TRIM_SETTLE
+        for _ in range(256):
+            model.evaluation((0x7FFF, 0x7FFF, 0, 0))
+        out.append((f"a sum is held at FFFF: two cylinders at the count's top for a "
+                    f"whole window ({255 * 256} each) and {TARGET_UNIT} more for the "
+                    f"first leave {s_top[:2]} -- the first still the roughest, and it "
+                    f"gains the step ({own} -> {f_top})",
+                    s_top[:2] == [0xFFFF, 255 * 256] and s_top == model.sums
+                    and list(f_top) == model.four
+                    and f_top == (own[0] + 1, own[1], own[2] - 1, own[3])))
+        # ---- a long run against the rule in Python
+        rnd = random.Random(13)
+        start = (TRIM_DEAD, 300, 0, 2000)
+        ecu = started(with_targets(words_of(*start)))
+        model = Trim8(own, start=start)
+        regs = {F0: 0x77, F1: 0x88, F2: 0x11, F2 + 1: 0x22, F4: 0x33, F5: 0x44, F6: 0x55,
+                F7: 0x66}
+        good, kept, moves = True, True, 0
+        for i in range(256 * 12):
+            if i % 700 == 0:
+                bias = [rnd.randint(-400, 400) for _ in range(4)]
+            words = [(rnd.randint(-2600, 2600) + bias[k]) & 0xFFFF for k in range(4)]
+            cond = {}
+            if rnd.random() < 0.03:
+                cond = rnd.choice((dict(loop=False), dict(speed=3), dict(rpm=40),
+                                   dict(counting=False), dict(band=False)))
+            ecu.batch += 1
+            cpu = ecu.run(burst=i & 15, cells={**trim_cells(ecu.batch, words, **cond), **regs})
+            moves += model.evaluation(words, **cond) is not None
+            good &= (list(four_of(ecu)) == model.four and cell(ecu, T_N) == model.n
+                     and sums_of(ecu) == model.sums)
+            kept &= all(cpu.m[r] == v for r, v in regs.items()) and cpu.sp == Cpu.STACK
+        out.append((f"{256 * 12} evaluations of random roughness with the targets' words "
+                    f"{start}, the conditions falling out now and then: the four and the "
+                    f"four sums as `Trim8` has them after every one -- at a window's end "
+                    f"with the targets in them -- ({moves} steps), the status whole, "
+                    f"F0-F7 and the stack as they came at every pass",
+                    good and kept and moves >= 3 and status6(ecu.status())["whole"]))
+    if img is not None:
+        out.append((f"the places erased in the original: the trim with `t_goal` at "
+                    f"{TRIM:05X}-{TRIM + len(tc) - 1:05X}, the targets at "
+                    f"{TRIM_TARGET:05X}-{TRIM_TARGET + 7:05X}",
+                    all(b == 0xFF for b in img[TRIM:TRIM + len(tc)])
+                    and all(b == 0xFF for b in img[TRIM_TARGET:TRIM_TARGET + 8])))
+    return out
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=" ".join(__doc__.split("\n\n")[0].split()))
     ap.add_argument("--image", help="the original image, to check the patch's place in it")
@@ -6184,6 +6483,16 @@ def main(argv=None):
     print(listing_tel8())
     print()
     for what, ok in checks_all_tel8(img):
+        print(("ok     " if ok else "WRONG  ") + what)
+        bad += not ok
+    print()
+    print("the trim with a target of each cylinder's own (the call at the "
+          "window's end and `t_goal` behind the trim; every check of `...-tel8` "
+          "on its code with the targets nought, then its own)")
+    print()
+    print(listing_target())
+    print()
+    for what, ok in checks_all_tel8(img, targets=True):
         print(("ok     " if ok else "WRONG  ") + what)
         bad += not ok
     return 1 if bad else 0

@@ -1290,6 +1290,28 @@ TELEMETRY8_CODE = {
     **{TEL6_SEL_AT + i: (0xFF, b) for i, b in enumerate(TEL8_SEL)},
     **{TEL7_RING_AT + i: (0xFF, b) for i, b in enumerate(TEL8_RING)},
     **{TEL8_TRIM_AT + i: (0xFF, b) for i, b in enumerate(TEL8_TRIM)}}
+# -- the trim with **a target of each cylinder's own** (the owner,
+# 22/12/2026; README, *The trim's target*): the rule levels each
+# cylinder's mean roughness to its target and not to nought. `...-tel8`'s
+# code with one call turned -- at a window's end, to `t_goal` -- and
+# `t_goal` behind the trim: 99 bytes that add four words of the recipe
+# to the window's four sums, each held at 0xFFFF, and go on into the
+# routine the call was for. The four words at `TEL8_TARGET_AT`, under
+# the release's bytes, are the recipe's (`cylfuel_bytes`, `target`;
+# `m59tel.target_data`). m59tel.py assembles it inside `target()`.
+TEL8_GOAL_CALL = (TEL8_TRIM_AT + 0x2A3, 0xCB, 0xF9)   # the call's low byte: `sound`, `t_goal`
+TEL8_GOAL_AT = TEL8_TRIM_AT + len(TEL8_TRIM)
+TEL8_GOAL = bytes.fromhex(
+    "A30170C7F2A301C06CF664F6F2D304A1FFFFF2C30170C7F2A30172C7F2A301C2"
+    "6CF664F6F2D304A1FFFFF2C30172C7F2A30174C7F2A301C46CF664F6F2D304A1"
+    "FFFFF2C30174C7F2A30176C7F2A301C66CF664F6F2D304A1FFFFF2C30176C7F2"
+    "E76FFF")
+TEL8_TARGET_AT = TEL6_DATA_AT - 8      # the targets: four words, the firing order
+assert TEL8_TRIM[TEL8_GOAL_CALL[0] - TEL8_TRIM_AT] == TEL8_GOAL_CALL[1]
+TELEMETRY8T_CODE = {
+    **TELEMETRY8_CODE,
+    TEL8_GOAL_CALL[0]: (0xFF, TEL8_GOAL_CALL[2]),
+    **{TEL8_GOAL_AT + i: (0xFF, b) for i, b in enumerate(TEL8_GOAL)}}
 
 # Recipes with it are kept as data, like the spark map's, in
 # cyl_recipes.json beside this file (ecu/cylfuel.py writes them):
@@ -1315,7 +1337,12 @@ TELEMETRY8_CODE = {
 # speed (0: standing alone) and engine speed and from that coolant (null:
 # any) -- the three bytes at `TEL8_DATA_AT` (`m59tel.trim_data`); its
 # records are bound to another compatibility than `...-tel7`'s with the
-# same maps (the wrapper's meaning changed).
+# same maps (the wrapper's meaning changed). `"target": {"1": UNITS, ...}`
+# beside `"trim"` gives the trim a target of each cylinder's own
+# (`TELEMETRY8T_CODE`): the mean roughness the rule leaves that cylinder
+# at, in units, less the others' -- a cylinder left out stands at 0 --
+# the four words at `TEL8_TARGET_AT` (`m59tel.target_data`); the records'
+# compatibility is as without it.
 CYL_RECIPES = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                            "cyl_recipes.json")
 
@@ -1392,12 +1419,26 @@ def cylfuel_recipe(entry, recipes):
         code.update(TELEMETRY8_CODE)
     elif recipes[base].get("trim") is not None:
         raise ValueError("its `from` is a ...-tel8 image: `trim` stays")
+    target = entry.get("target")
+    if target is not None:
+        if trim is None:
+            raise ValueError("`target` stands beside `trim`: the trim's own")
+        if (not isinstance(target, dict) or not target
+                or any(k not in ("1", "2", "3", "4") or isinstance(v, bool)
+                       or not isinstance(v, (int, float)) for k, v in target.items())):
+            raise ValueError("`target` is {\"1\": units, ...}: a cylinder's mean "
+                             "roughness less the others'")
+        target = {int(k): float(v) for k, v in sorted(target.items())}
+        m59tel.target_data(target)          # refuses targets too far apart
+        code.update(TELEMETRY8T_CODE)
+    elif recipes[base].get("target") is not None:
+        raise ValueError("its `from` trims to a target: `target` stays")
     return dict(recipes[base], cells=cells, cylfuel=out, code=code,
                 fuelsel=select or save is not None, fuelsave=save,
-                probe=bool(probe), trim=trim)
+                probe=bool(probe), trim=trim, target=target)
 
 
-def cylfuel_bytes(orig, maps, select=False, save=None, trim=None):
+def cylfuel_bytes(orig, maps, select=False, save=None, trim=None, target=None):
     """{address: byte} of the four maps and their addresses, the axes
     taken from the original's map; refuses an image whose map at
     `FUEL_MAP` has other axes or whose flash for them is not erased.
@@ -1409,7 +1450,9 @@ def cylfuel_bytes(orig, maps, select=False, save=None, trim=None):
     highest road speed, km/h, the highest engine speed, rpm, the least
     coolant, C or None -- a `...-tel8` image): the compatibility as
     `...-tel8`'s code means a record, and the three limits at
-    `TEL8_DATA_AT` (`m59tel.trim_data`)."""
+    `TEL8_DATA_AT` (`m59tel.trim_data`). `target` (beside `trim`:
+    {cylinder: units}, a target of each cylinder's own): the four words
+    at `TEL8_TARGET_AT` (`m59tel.target_data`)."""
     try:
         r, c, start, _ = table(orig, FUEL_MAP)
     except ValueError as e:
@@ -1460,10 +1503,20 @@ def cylfuel_bytes(orig, maps, select=False, save=None, trim=None):
                 compat = m59tel.compat_of(rows, cells)
             for k, b in enumerate(m59tel.trim_data(*trim)):
                 out[TEL8_DATA_AT + k] = b
+            if target is not None:
+                if TEL8_TARGET_AT != m59tel.TRIM_TARGET:
+                    raise ValueError("the targets' place is m59tel.py's")
+                if any(b != 0xFF for b in orig[TEL8_TARGET_AT:TEL8_TARGET_AT + 8]):
+                    raise ValueError(f"0x{TEL8_TARGET_AT:05X}-0x{TEL8_TARGET_AT + 7:05X} "
+                                     "is not erased flash")
+                for k, b in enumerate(m59tel.target_data(target)):
+                    out[TEL8_TARGET_AT + k] = b
         for k, b in enumerate(m59tel.tel6_data(compat, save)):
             out[TEL6_DATA_AT + k] = b
     elif trim is not None:
         raise ValueError("`trim` stands beside `save`")
+    if target is not None and (save is None or trim is None):
+        raise ValueError("`target` stands beside `trim`")
     return out
 
 
@@ -1766,7 +1819,8 @@ def shaped(orig, name):
     if rec.get("cylfuel"):
         save = rec.get("fuelsave")
         want = {**CYL_FUEL_CODE,
-                **(TELEMETRY8_CODE if rec.get("trim") is not None
+                **(TELEMETRY8T_CODE if rec.get("target") is not None
+                   else TELEMETRY8_CODE if rec.get("trim") is not None
                    else TELEMETRY7_CODE if rec.get("probe")
                    else TELEMETRY6_CODE if save is not None
                    else TELEMETRY5_CODE if rec.get("fuelsel") else {})}
@@ -1776,7 +1830,7 @@ def shaped(orig, name):
                              "or with the mask moved")
         for a, b in cylfuel_bytes(orig, rec["cylfuel"],
                                   rec.get("fuelsel", False) and save is None,
-                                  save, rec.get("trim")).items():
+                                  save, rec.get("trim"), rec.get("target")).items():
             img[a] = b
     changes = [(a, orig[a], img[a]) for a in range(len(img))
                if img[a] != orig[a] and not BALANCE[0] <= a < BALANCE[1]]
@@ -1810,6 +1864,8 @@ def shaped_cells(name):
         allowed.update(range(TEL6_DATA_AT, TEL6_DATA_AT + 3))
     if rec.get("trim") is not None:
         allowed.update(range(TEL8_DATA_AT, TEL8_DATA_AT + 3))
+    if rec.get("target") is not None:
+        allowed.update(range(TEL8_TARGET_AT, TEL8_TARGET_AT + 8))
     return allowed
 
 

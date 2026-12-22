@@ -104,7 +104,8 @@ def synthetic():
     # they turn, and erased flash where their code goes
     for code in (m59img.TELEMETRY3_CODE, m59img.TELEMETRY4_CODE,
                  m59img.TELEMETRY5_CODE, m59img.TELEMETRY6_CODE,
-                 m59img.TELEMETRY7_CODE, m59img.TELEMETRY8_CODE):
+                 m59img.TELEMETRY7_CODE, m59img.TELEMETRY8_CODE,
+                 m59img.TELEMETRY8T_CODE):
         for a, (old, _) in code.items():
             img[a] = old
     lo, hi = m59img.FUELSEL_ROWS            # `...-tel5`'s table of rows
@@ -113,6 +114,8 @@ def synthetic():
     img[a:a + 3] = b"\xff" * 3
     a = m59img.TEL8_DATA_AT                 # `...-tel8`'s limits
     img[a:a + 3] = b"\xff" * 3
+    a = m59img.TEL8_TARGET_AT               # the trim's targets
+    img[a:a + 8] = b"\xff" * 8
     # the spark's intake-air map: its two axes at their real address, the
     # neutral 30 in the rows that hold it, a made-up fall with the air
     # in the others

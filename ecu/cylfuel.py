@@ -828,7 +828,7 @@ ROUGH_POINTS = 9.9
 TRIM_PIECE_MIN = 5
 
 
-def trim_step(means, steps, base, dead=TRIM_DEAD, reach=TRIM_REACH):
+def trim_step(means, steps, base, dead=TRIM_DEAD, reach=TRIM_REACH, target=None):
     """The rule at a window's end: (the cylinder that gains a step, the
     one that gives it), or None. `means`: each cylinder's mean roughness
     over the window, the ECU's sign (the higher the weaker); `steps`: how
@@ -836,7 +836,11 @@ def trim_step(means, steps, base, dead=TRIM_DEAD, reach=TRIM_REACH):
     from the smoothest** when the two stand `dead` apart and neither
     would leave `reach` steps of its base nor `LOWEST`-`HIGHEST` -- one
     step a window at most, and **the four's sum never moves**, so the
-    lambda loop and 032 see the fuel they saw."""
+    lambda loop and 032 see the fuel they saw. `target`: {cylinder: the
+    mean roughness the rule leaves it at, less the others'} -- each
+    cylinder is read less its target (`m59tel.target_data`, the image's)."""
+    if target:
+        means = {c: means[c] - target.get(c, 0.0) for c in CYL}
     hi = max(CYL, key=lambda c: means[c])
     lo = min(CYL, key=lambda c: means[c])
     if means[hi] - means[lo] < dead:
@@ -849,7 +853,8 @@ def trim_step(means, steps, base, dead=TRIM_DEAD, reach=TRIM_REACH):
 
 
 def trim_replay(evals, base, slope, n=TRIM_EVALUATIONS, dead=TRIM_DEAD,
-                reach=TRIM_REACH, clip=TRIM_CLIP, start=None, centre=None):
+                reach=TRIM_REACH, clip=TRIM_CLIP, start=None, centre=None,
+                target=None):
     """The rule replayed over a stop as it was driven. `evals`: [(t,
     cylinder, roughness)] in time's order, as the ECU made them on the
     bytes `base`. **The plant is the fit's line, not the engine**: a
@@ -860,7 +865,7 @@ def trim_replay(evals, base, slope, n=TRIM_EVALUATIONS, dead=TRIM_DEAD,
     evaluation counts for `clip` at most, either way, as it was driven.
     `centre`: the four the reach is counted from (an image's own; the
     default `base`); `start`: the four the stop begins on (what was
-    learnt before it; the default `centre`).
+    learnt before it; the default `centre`); `target`: `trim_step`'s.
 
     -> [(t, {cylinder: steps from base})]: the start's at the first
     evaluation, then one entry a step made."""
@@ -879,7 +884,7 @@ def trim_replay(evals, base, slope, n=TRIM_EVALUATIONS, dead=TRIM_DEAD,
             continue
         move = trim_step({x: acc[x] / cnt[x] for x in CYL},
                          {x: base[x] + steps[x] - centre[x] for x in CYL},
-                         centre, dead, reach)
+                         centre, dead, reach, target)
         if move:
             steps[move[0]] += 1
             steps[move[1]] -= 1
@@ -1004,20 +1009,22 @@ def trim_stops(path, given=None, table=None):
 
 def report_trim(paths, given=None, n=TRIM_EVALUATIONS, dead=TRIM_DEAD,
                 reach=TRIM_REACH, signal=False, centre=None, carry=False,
-                out=sys.stdout):
+                out=sys.stdout, target=None):
     """Prints the replay stop by stop and its sum; with `signal` the
     ECU's roughness beside the mark's level piece by piece and the line
     between them in place of the replay. `centre`: every stop read as if
     on these four -- held ("fixed") and trimmed within the reach of them
     -- whatever it was driven on; `carry`: each stop begins on the four
     the stop before ended on (what a trim that keeps its bytes would
-    do), the stops in the order given."""
+    do), the stops in the order given. `target`: a target of each
+    cylinder's own (`trim_step`), as an image with one would trim."""
     table = load_stops()
     model = fit(table)
     four = lambda v, fmt: " ".join(format(v[c], fmt) for c in SHOWN)  # noqa: E731
     spread = lambda v: max(v.values()) - min(v.values())           # noqa: E731
     points, sums, learnt = [], [0.0] * 6, None
     count = 0
+    by = [{c: 0.0 for c in CYL} for _ in range(4)]     # strokes; weak: driven, held, trimmed
     for path in paths:
         name = _cap_of(path)
         stops = trim_stops(path, given, table)
@@ -1043,7 +1050,7 @@ def report_trim(paths, given=None, n=TRIM_EVALUATIONS, dead=TRIM_DEAD,
             mid = centre or base
             first = learnt if carry and learnt else mid
             track = trim_replay(s["evals"], base, model["slope"], n, dead,
-                                reach, start=first, centre=mid)
+                                reach, start=first, centre=mid, target=target)
             learnt = {c: base[c] + track[-1][1][c] for c in CYL}
             held = {c: mid[c] - base[c] for c in CYL}
             print(head + f" -- from {' / '.join(str(first[c]) for c in SHOWN)}"
@@ -1056,6 +1063,9 @@ def report_trim(paths, given=None, n=TRIM_EVALUATIONS, dead=TRIM_DEAD,
                 strokes_ = sum(strokes.values())
                 w0, w1, w2 = (1000.0 * sum(w.values()) / strokes_
                               for w in (weak, w_fixed, fewer))
+                for c in CYL:
+                    for k, v in enumerate((strokes, weak, w_fixed, fewer)):
+                        by[k][c] += v[c]
                 line = (f"    {a:2d}-{b:<2d} min  as driven "
                         f"{four(level, '+5.1f')}  spread {spread(level):4.1f}"
                         f"  weak {w0:4.1f}")
@@ -1089,12 +1099,21 @@ def report_trim(paths, given=None, n=TRIM_EVALUATIONS, dead=TRIM_DEAD,
               f"{sums[3] / m:.1f}, "
               + (f"{sums[4] / m:.1f}, " if centre else "")
               + f"{sums[5] / m:.1f}", file=out)
+        per = lambda k: " / ".join(                                 # noqa: E731
+            f"{1000.0 * by[k][c] / by[0][c]:.1f}" for c in SHOWN)
+        print("  weak strokes a thousand of each cylinder's own, 1 / 2 / 3 / 4: "
+              f"{per(1)} as driven, "
+              + (f"{per(2)} held, " if centre else "") + f"{per(3)} trimmed",
+              file=out)
     print(f"  the rule: every {n} evaluations of each cylinder one step from "
           f"the smoothest to the roughest when they stand {dead:g} apart, "
           f"within {reach} steps of "
           + ("the centre's bytes" if centre else "the stop's own bytes")
           + f" and {LOWEST}-{HIGHEST}, an evaluation counting {TRIM_CLIP:g} "
           "at most; "
+          + ("each cylinder read less its target ("
+             + ", ".join(f"{c}: {target.get(c, 0.0):+.2f}" for c in SHOWN)
+             + "); " if target else "")
           + ("each stop begins on what the one before ended on; " if carry else
              "each stop begins on the centre's; " if centre else "")
           + "levels and bytes by cylinder, 1 2 3 4", file=out)
@@ -1148,8 +1167,20 @@ def parse_cells(specs):
     return out
 
 
+def parse_target(specs):
+    """--trim-target's C=UNITS as {cylinder: units}."""
+    out = {}
+    for spec in specs:
+        m = re.fullmatch(r"([1-4])=([+-]?\d+(?:\.\d+)?)", spec)
+        if not m or int(m.group(1)) in out:
+            raise ValueError(f"{spec!r}: a target is C=UNITS, a cylinder once "
+                             "(1=-0.3)")
+        out[int(m.group(1))] = float(m.group(2))
+    return out
+
+
 def make(orig, name, base, maps, why="", beyond=False, select=False,
-         save=None, probe=False, trim=None):
+         save=None, probe=False, trim=None, target=None):
     """(entry for cyl_recipes.json, the built image) for BASE with the
     four maps; refuses a name taken, maps that are BASE's own, a cell out
     of bounds and an image `m59img.verify()` does not pass. `select`: a
@@ -1167,7 +1198,10 @@ def make(orig, name, base, maps, why="", beyond=False, select=False,
     0 for standing alone; the highest engine speed in rpm; the least
     coolant in C or None) an evaluation is summed at (the name ends in
     -tel8, BASE in -tel4, -tel6, -tel7 or -tel8; maps that are BASE's
-    own are allowed when BASE is not -tel8)."""
+    own are allowed when BASE is not -tel8). `target`, beside `trim`:
+    {cylinder: units} -- the mean roughness the trim leaves each
+    cylinder at, less the others' (`m59tel.target_data`; maps that are
+    BASE's own are allowed when BASE's targets are others or none)."""
     if not NAME.match(name):
         raise ValueError(f"{name!r}: a name is lower-case words and figures "
                          "joined by hyphens")
@@ -1186,6 +1220,15 @@ def make(orig, name, base, maps, why="", beyond=False, select=False,
     if was_trim is not None and trim is None:
         raise ValueError(f"{base} trims its idle bytes: so must {name!r} "
                          "(--trim)")
+    was_target = m59img.RECIPES[base].get("target")
+    if target is not None:
+        if trim is None:
+            raise ValueError("--trim-target stands beside --trim: the trim's own")
+        target = {int(c): float(u) for c, u in sorted(target.items())}
+        m59tel.target_data(target)          # refuses a fifth cylinder, targets too far apart
+    if was_target is not None and target is None:
+        raise ValueError(f"{base} trims to a target of each cylinder's own: "
+                         f"so must {name!r} (--trim-target)")
     if probe and save is None:
         raise ValueError("--probe stands beside --save RELEASE: a ...-tel7 "
                          "image is a ...-tel6 one with the probe's frame")
@@ -1228,7 +1271,7 @@ def make(orig, name, base, maps, why="", beyond=False, select=False,
     base_img = m59img.shaped(orig, base)[0]
     if (patched(base_img) and maps_of(base_img) == maps and select == was_select
             and (save is None) == (was_save is None) and probe == was_probe
-            and (trim is None) == (was_trim is None)):
+            and (trim is None) == (was_trim is None) and target == was_target):
         raise ValueError(f"these are {base}'s own maps")
     for c in CYL:
         for rpm, row in zip(RPM, maps[c]):
@@ -1247,6 +1290,8 @@ def make(orig, name, base, maps, why="", beyond=False, select=False,
         entry["probe"] = True
     if trim is not None:
         entry["trim"] = dict(zip(("speed", "rpm", "coolant"), trim))
+    if target is not None:
+        entry["target"] = {str(c): u for c, u in target.items()}
     if why:
         entry["why"] = why
     entry["maps"] = {str(c): [list(r) for r in maps[c]] for c in CYL}
@@ -1276,6 +1321,8 @@ def dumps(data):
             lines.append('    "probe": true')
         if entry.get("trim") is not None:
             lines.append(f'    "trim": {json.dumps(entry["trim"])}')
+        if entry.get("target") is not None:
+            lines.append(f'    "target": {json.dumps(entry["target"])}')
         if entry.get("why"):
             lines.append(f'    "why": {json.dumps(entry["why"])}')
         blocks = []
@@ -1748,6 +1795,13 @@ def main(argv=None):
                    help="with --trim: the highest engine speed (default 1200)")
     s.add_argument("--trim-coolant", type=float, metavar="C",
                    help="with --trim: the least coolant (default: any)")
+    s.add_argument("--trim-target", nargs="+", default=[], metavar="C=UNITS",
+                   help="with --trim: a target of each cylinder's own -- the "
+                        "mean roughness the trim leaves cylinder C at, in the "
+                        "ECU's units, less the others' (1=-0.3 3=-0.3: 1 and "
+                        "3 fed until they stand 0.3 units under 2 and 4; a "
+                        "cylinder left out stands at 0; README, *The trim's "
+                        "target*)")
     s.add_argument("--write", action="store_true",
                    help="store it in cyl_recipes.json")
     s = sub.add_parser("stops", help="a capture's warm stops into the "
@@ -1783,6 +1837,11 @@ def main(argv=None):
     s.add_argument("--centre", nargs=4, metavar="C=V",
                    help="every stop read as if on these four (an image's "
                         "own): held, and trimmed within the reach of them")
+    s.add_argument("--target", nargs="+", default=[], metavar="C=UNITS",
+                   help="a target of each cylinder's own, as `recipe "
+                        "--trim-target` builds it into an image: the mean "
+                        "roughness the rule leaves cylinder C at, less the "
+                        "others' (1=-0.3 3=-0.3)")
     s.add_argument("--carry", action="store_true",
                    help="each stop begins on the four the stop before ended "
                         "on, in the order given: a trim that keeps its bytes")
@@ -1883,8 +1942,11 @@ def run(a, out=None):
         if a.carry and not centre:
             raise ValueError("--carry needs --centre: the four the reach is "
                              "counted from on every stop")
+        target = parse_target(a.target) if a.target else None
+        if target is not None:
+            m59tel.target_data(target)      # refuses what an image would
         return report_trim(a.captures, given, a.evaluations, a.dead, a.reach,
-                           a.signal, centre, a.carry, out)
+                           a.signal, centre, a.carry, out, target)
     if a.cmd in ("model", "predict", "suggest"):
         stops = load_stops()
         model = fit(stops)
@@ -1954,8 +2016,11 @@ def run(a, out=None):
     trim = (a.trim_speed, a.trim_rpm, a.trim_coolant) if a.trim else None
     if trim is not None:
         m59tel.trim_data(*trim)             # refuses limits out of range
+    target = parse_target(a.trim_target) if a.trim_target else None
+    if target is not None and trim is None:
+        raise ValueError("--trim-target stands beside --trim")
     entry, img = make(orig, a.name, a.base, maps, a.why, a.beyond, a.select,
-                      a.save, a.probe, trim)
+                      a.save, a.probe, trim, target)
     moved = sum(v != w for c in CYL for r, q in zip(maps[c], base_maps[c])
                 for v, w in zip(r, q))
     print(f"{a.name}: {a.base} with a map for each cylinder, {moved} cells "
@@ -1969,6 +2034,13 @@ def run(a, out=None):
               + f", to {rpm} rpm, "
               + ("at any coolant" if c is None else f"from {c:.0f} C")
               + f"; within {m59tel.TRIM_REACH} steps of them", file=out)
+    if target is not None:
+        units = m59tel.target_units(m59tel.target_data(target))
+        print("  to a target of each cylinder's own, mean roughness in units "
+              "less the highest's: "
+              + ", ".join(f"{c}: {units[c]:+.2f}" for c in SHOWN)
+              + " (a cylinder under the others is fed until it stands there)",
+              file=out)
     stops = load_stops()
     if stops:
         print("  what the stops so far expect at the warm idle:", file=out)

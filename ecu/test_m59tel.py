@@ -1377,6 +1377,16 @@ class Tel8(unittest.TestCase):
             self.assertEqual(rec["cylfuel"][c][2:], seven["cylfuel"][c][2:])
         self.assertIsNone(seven.get("trim"))
 
+    def test_release_6_is_the_trim_without_a_target(self):
+        # the image in the car stays its recipe's, byte for byte: the
+        # target is another recipe's and another code's
+        rec = m59img.RECIPES[self.NAME]
+        self.assertIsNone(rec.get("target"))
+        at, plain, _ = m59img.TEL8_GOAL_CALL
+        self.assertEqual(rec["code"][at], (0xFF, plain))
+        self.assertFalse(any(a in rec["code"] for a in range(
+            m59img.TEL8_GOAL_AT, m59img.TEL8_GOAL_AT + len(m59img.TEL8_GOAL))))
+
     def test_the_readme_lists_its_lines(self):
         with open(os.path.join(HERE, "README.md"), encoding="utf-8") as f:
             text = f.read()
@@ -1653,3 +1663,145 @@ class Interpreter(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class Target(unittest.TestCase):
+    """The trim with a target of each cylinder's own (README, *The trim's
+    target*; the owner, 22/12/2026): `target()` turns one call of the
+    trim to `t_goal`, 99 bytes behind it, which adds four words of the
+    recipe to a window's sums. Release 8 is release 6 with it, release 7
+    stands on release 8."""
+
+    NAME = "cylb-adv8-swing6-throttle-gate-wot4-air-target-tel8"
+    PLAIN = "cylb-adv8-swing6-throttle-gate-wot4-air-tel8"
+
+    def test_the_code_is_what_m59img_writes(self):
+        with t.tel8():
+            a = t.build_sel()[0]
+            plain = t.build_trim(a)[1]
+            with t.target():
+                sel = t.build_sel()[1]
+                trim = t.build_trim(t.build_sel()[0])[1]
+                flash = t.place(second=True)
+        at, was, now = m59img.TEL8_GOAL_CALL
+        self.assertEqual(sel, m59img.TEL8_SEL)
+        self.assertEqual(plain, m59img.TEL8_TRIM)
+        self.assertEqual(trim[len(plain):], m59img.TEL8_GOAL)
+        self.assertEqual([i for i in range(len(plain)) if plain[i] != trim[i]],
+                         [at - t.TRIM])
+        self.assertEqual((plain[at - t.TRIM], trim[at - t.TRIM]), (was, now))
+        self.assertEqual((t.TRIM + len(plain), t.TRIM_TARGET),
+                         (m59img.TEL8_GOAL_AT, m59img.TEL8_TARGET_AT))
+        self.assertEqual(set(m59img.TELEMETRY8T_CODE) - set(m59img.TELEMETRY8_CODE),
+                         set(range(m59img.TEL8_GOAL_AT, m59img.TEL8_GOAL_AT + 99)))
+        self.assertTrue(all(flash[i] == v for i, (_, v) in m59img.TELEMETRY8T_CODE.items()
+                            if not (m59img.FUELSEL_WRAP_AT <= i < m59img.FUELSEL_WRAP_AT + 0x200
+                                    or m59img.FUELSEL_CALL_AT <= i < m59img.FUELSEL_CALL_AT + 3)))
+        self.assertEqual(flash[t.TRIM_TARGET:t.TRIM_TARGET + 8], t.DESK_TARGET)
+        self.assertEqual(t.TRIM_TARGET + 8, t.TEL6_DATA)
+        self.assertEqual(t.TRIM_TARGET % 2, 0)
+        self.assertLessEqual(t.TRIM + len(trim), 0x24000)
+
+    def test_the_switch_is_put_back(self):
+        with t.tel8():
+            plain = t.build_trim()[1]
+            with t.target():
+                self.assertTrue(t._TARGET)
+                with t.target(False):
+                    self.assertEqual(t.build_trim()[1], plain)
+                self.assertNotEqual(t.build_trim()[1], plain)
+            with self.assertRaises(RuntimeError):
+                with t.target():
+                    raise RuntimeError
+            self.assertEqual(t.build_trim()[1], plain)
+        self.assertFalse(t._TARGET)
+
+    def test_every_check_passes_on_its_own(self):
+        plain = t.checks_all_tel8()
+        checks = t.checks_all_tel8(targets=True)
+        own = t.checks_target()
+        self.assertGreaterEqual(len(own), 7)
+        self.assertEqual(len(checks), len(plain) + len(own))
+        for what, ok in checks:
+            self.assertTrue(ok, what)
+
+    def test_the_targets_are_four_words_of_data(self):
+        self.assertEqual(t.target_data(), bytes(8))
+        self.assertEqual(t.FIRING, m59img.CYL_ORDER)
+        data = t.target_data({1: -0.3, 3: -0.3})
+        # the firing order 1, 3, 4, 2: the two fed more read 1,229 rougher
+        self.assertEqual(data, bytes.fromhex("CD04CD0400000000"))
+        self.assertEqual(t.target_starts(data), (1229, 1229, 0, 0))
+        self.assertEqual(t.target_starts(data)[0], t.TRIM_DEAD)
+        # only the differences count: 2 and 4 left rougher is the same
+        self.assertEqual(t.target_data({2: 0.3, 4: 0.3}), data)
+        self.assertEqual(t.target_starts(t.target_data({2: -0.5})), (0, 0, 0, 2048))
+        units = t.target_units(data)
+        self.assertEqual((units[2], units[4]), (0.0, 0.0))
+        self.assertAlmostEqual(units[1], -0.3, places=3)
+        self.assertAlmostEqual(units[3], -0.3, places=3)
+        for bad in ({0: 0.1}, {5: 0.1}, {1: -0.6, 2: 0.5}):
+            with self.assertRaises(ValueError):
+                t.target_data(bad)
+        with self.assertRaises(ValueError):
+            t.target_starts(bytes(7))
+
+    def test_the_rule_levels_to_the_targets(self):
+        own = (128, 138, 134, 128)
+        start = t.target_starts(t.target_data({1: -0.3, 3: -0.3}))
+
+        def run(words, n=1):
+            tr = t.Trim8(own, start=start)
+            tr.settle = t.TRIM_SETTLE
+            for _ in range(256 * n):
+                tr.evaluation(words)
+            return tr
+
+        # a level engine: the first of the two fed more gains from the
+        # first of the others, and the sums hold the targets
+        tr = run((0, 0, 0, 0))
+        self.assertEqual(tr.four, [129, 138, 133, 128])
+        self.assertEqual(tr.sums, [128 * 256 + 1229, 128 * 256 + 1229, 128 * 256, 128 * 256])
+        # 1 and 3 0.3 units under 2 and 4: at their targets, nothing moves
+        low = -77 & 0xFFFF
+        self.assertEqual(run((low, low, 0, 0), 4).four, list(own))
+        # 0.6 under: now they are the smooth ones, and give
+        low = -154 & 0xFFFF
+        self.assertEqual(run((low, low, 0, 0)).four, [127, 138, 135, 128])
+        # no target: the rule as it was
+        plain = t.Trim8(own)
+        plain.settle = t.TRIM_SETTLE
+        for _ in range(256):
+            plain.evaluation((0, 0, 0, 0))
+        self.assertEqual(plain.four, list(own))
+        # a sum is held at a word's top
+        tr = t.Trim8(own, start=(4096, 0, 0, 0))
+        tr.settle = t.TRIM_SETTLE
+        for _ in range(256):
+            tr.evaluation((0x7FFF, 0x7FFF, 0, 0))
+        self.assertEqual(tr.sums[:2], [0xFFFF, 255 * 256])
+
+    def test_the_readme_lists_its_lines(self):
+        with open(os.path.join(HERE, "README.md"), encoding="utf-8") as f:
+            text = f.read()
+        for ln in t.listing_target().splitlines():
+            if ln:
+                self.assertIn(ln, text)
+        self.assertIn(self.NAME, text)
+        self.assertIn(f"{t.TRIM_TARGET:05X}", text)
+
+    def test_the_recipes_are_their_code(self):
+        rec, plain = m59img.RECIPES[self.NAME], m59img.RECIPES[self.PLAIN]
+        self.assertEqual((rec["fuelsave"], rec["probe"], rec["trim"]), (8, True, (0, 1200, None)))
+        self.assertEqual(rec["target"], {1: -0.3, 3: -0.3})
+        self.assertTrue(all(rec["code"][a] == v for a, v in m59img.TELEMETRY8T_CODE.items()))
+        self.assertEqual(rec["cylfuel"], plain["cylfuel"])
+        differ = {a for a in set(rec["code"]) | set(plain["code"])
+                  if rec["code"].get(a) != plain["code"].get(a)}
+        self.assertEqual(differ, {m59img.TEL8_GOAL_CALL[0]}
+                         | set(range(m59img.TEL8_GOAL_AT, m59img.TEL8_GOAL_AT + 99)))
+        seven = m59img.RECIPES["cylb-adv8-swing6-throttle-gate-wot4-air-target-closed-tel8"]
+        self.assertEqual((seven["fuelsave"], seven["target"], seven["trim"]),
+                         (7, rec["target"], rec["trim"]))
+        self.assertEqual(seven["code"], rec["code"])
+        self.assertEqual(seven["cylfuel"], rec["cylfuel"])

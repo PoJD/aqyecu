@@ -206,10 +206,11 @@ owner's* question, 22/12 night; S1, *Why the trim takes from 3*): on B
 the weak strokes, which 1 and 3 carry at a level mean; replayed, a
 target of their own for 1 and 3 puts the four's weak strokes within
 1.4 a thousand of each other for 2.5 today and keeps most of the catch
-on 4 and 2 — a proposal, C31. **What
-could be done about each is `../proposals.md`: C23–C26, C28, C30, C31, E12,
-F9** — proposals, none a step but the released pedal's spark, taken
-into the plan the same night (below). **C28, the two adaptations given
+on 4 and 2 — proposed as C31 and **taken by him straight into release
+7** (22/12 night: built, in the plan, not written). **What
+could be done about each is `../proposals.md`: C23–C26, C28, C30, E12,
+F9** — proposals, none a step but the released pedal's spark and the
+trim's target, both taken into the plan the same night (below). **C28, the two adaptations given
 where 032 stands, was closed by *the owner* on 22/12 and reopened by him
 that night**; the code read for it: the idle cell's negative is the
 part-load cell's positive taken back at the idle — the two together at
@@ -869,7 +870,7 @@ the load, 16/12)**; H4's form, the coil 2 and 3 share, set aside 17/12
   straight — turns on and off there and steps the spark 12° with each
   turn; **release 7, built and in the plan, not written**, takes the
   step out of the released-pedal table from 1,800 rpm at loads 26 and
-  over); **S31** a jerk every time the pedal is released
+  over — and carries the trim's target for cylinders 1 and 3, S1); **S31** a jerk every time the pedal is released
   (added 22/12, *the owner*; nothing read for it — the same image
   lets the spark fall with the load after a release); **S30** a jerk at
   a crawl and on moving off, the driveline's play — still there, not
@@ -932,17 +933,22 @@ reopened, the jerk at a release a symptom of its own (S31), **and the
 step is taken out in an image, release 7** — the table's nine cells
 from 1,800 rpm at the main map's spark and its second column moved
 from load 30 down to 26 (*the owner*, later the same night: C30's first
-step into the same image), built and
+step into the same image; and the trim's target for 1 and 3 with
+it, its third build), built and
 in the plan, not written (`../../ecu/README.md`, *The table brought to
-the main map*). The flag itself is the throttle body's idle switch read
+the main map*, *The trim's target*). The flag itself is the throttle body's idle switch read
 straight, no time and no hysteresis in it off the idle (the routine
 read to its end). What the image leaves — the flips under load 26, the
 switch itself — is `../proposals.md` C30, on the drive's record; C25's gate last.
 
-**Next** (`plan.md` Part 1): **release 7 written and one captured
-drive** at a light pedal, no pulls and no long stop — the spark's step
+**Next** (`plan.md` Part 1): **release 7 written — after the audit,
+his to run — and one captured drive** at a light pedal with a warm stop
+of 25 minutes at its end, no pulls — the spark's step
 at the closed throttle's flag predicted gone over the cells moved
-(`tools/closedflag.py`), what he feels of S12 and S31 his to say. **The
+(`tools/closedflag.py`), what he feels of S12 and S31 his to say; **on
+the stop the trim's target**: 1 and 3 fed until their mean roughness
+stands 0.3 units under 2 and 4's, 3's and 1's weak strokes predicted
+under `108`'s. **The
 trim stays running** (*the owner*, 22/12), against Claude's proposal of
 FIX (B held, the trim off), made on the prediction's miss and on 3's
 weak strokes, both from one stop; the brake's gesture is the way to it
@@ -2314,7 +2320,18 @@ B, two steps
   no constant of a cylinder's but makes more steps for a little.
   *Not known*: the engine itself — the plant is the fit's line, the
   nine stops are few, and `108` alone is a trimmed stop.
-  `../proposals.md` C31.
+  **Taken up by *the owner* the same night** (C31, "and straight into
+  release 7"): **1's and 3's target of −0.30 is built into release 7**
+  — four words of the image added to a window's sums before the rule
+  reads them, the rule itself and the roughness the ECU sends as they
+  were (`../../ecu/README.md`, *The trim's target*); not written. The
+  replay is in the tool now, `cylfuel.py trim … --centre 1=128 2=128
+  3=138 4=134 --target 1=-0.3 3=-0.3`: over the same nine stops, in 35
+  whole pieces of five minutes and with `108` read as if held on B (the
+  tool puts no evaluation back), **4.2 / 1.7 / 3.5 / 1.7 by the rule
+  that runs and 3.5 / 2.2 / 2.8 / 2.1 with the target** — the scratch
+  replay's rows within 0.1. What the first stop on it is read on:
+  `plan.md`, *Release 7 — why*, *The target, predicted*.
 - **The four against their fuel** (17/12, for *the owner's* question how
   to level the cylinders; every stop a cut names, `78` turned by 360°;
   `captures.csv`'s levels over the longest warm stop). After the loop a

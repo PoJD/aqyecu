@@ -195,5 +195,47 @@
         [128, 128, 128, 128, 128, 128, 128, 128]
       ]
     }
+  },
+  "cylb-adv8-swing6-throttle-gate-wot4-air-target-tel8": {
+    "from": "cylb-adv8-swing6-throttle-gate-wot4-air-tel8",
+    "save": 8,
+    "probe": true,
+    "trim": {"speed": 0.0, "rpm": 1200, "coolant": null},
+    "target": {"1": -0.3, "3": -0.3},
+    "why": "Release 6's image with a target of each cylinder's own for the trim (the owner, 22/12/2026 night: docs/proposals.md's C31 taken up): the rule levels each cylinder's mean roughness to its target and not to nought -- 1 and 3 fed until they stand 0.3 units under 2 and 4 -- because with the means level 1 and 3 carry two to four times 4's weak strokes, and on B 3 is the calmest and gives the steps. Replayed on nine stops (187 minutes): weak strokes a thousand 3.5 / 2.1 / 2.7 / 2.2 on 1 / 2 / 3 / 4 for 4.2 / 1.7 / 3.4 / 1.7 by release 6's rule. The trim's code with one call turned and 99 bytes behind it, four words of data; maps, limits and the kept records' compatibility release 6's. The base of release 7; itself the way back from release 7's spark table that keeps the target.",
+    "maps": {
+      "1": [
+        [128, 128, 128, 128, 128, 128, 128, 128],
+        [128, 128, 128, 128, 128, 128, 128, 128],
+        [128, 128, 128, 128, 128, 128, 128, 128],
+        [128, 128, 128, 128, 128, 128, 128, 128],
+        [128, 128, 128, 128, 128, 128, 128, 128],
+        [128, 128, 128, 128, 128, 128, 128, 128]
+      ],
+      "3": [
+        [138, 138, 138, 138, 138, 138, 138, 138],
+        [138, 138, 138, 138, 138, 138, 138, 138],
+        [132, 132, 132, 130, 130, 130, 128, 128],
+        [132, 132, 132, 132, 132, 130, 130, 130],
+        [130, 130, 130, 130, 130, 130, 128, 128],
+        [132, 130, 130, 130, 130, 130, 132, 132]
+      ],
+      "4": [
+        [134, 134, 134, 134, 134, 134, 134, 134],
+        [134, 134, 134, 134, 134, 134, 134, 134],
+        [132, 132, 132, 130, 130, 130, 128, 128],
+        [132, 132, 132, 132, 132, 130, 130, 130],
+        [130, 130, 130, 130, 130, 130, 128, 128],
+        [132, 130, 130, 130, 130, 130, 132, 132]
+      ],
+      "2": [
+        [128, 128, 128, 128, 128, 128, 128, 128],
+        [128, 128, 128, 128, 128, 128, 128, 128],
+        [128, 128, 128, 128, 128, 128, 128, 128],
+        [128, 128, 128, 128, 128, 128, 128, 128],
+        [128, 128, 128, 128, 128, 128, 128, 128],
+        [128, 128, 128, 128, 128, 128, 128, 128]
+      ]
+    }
   }
 }

@@ -533,8 +533,8 @@ class TheReleasedPedal(OnTheImage):
                                  (7, "release 7 is another recipe's")):
                 with self.assertRaisesRegex(ValueError, why):
                     m59img.spark_recipe(dict(entry, release=release), m59img.RECIPES)
-            rec = m59img.spark_recipe(dict(entry, release=8), m59img.RECIPES)
-            self.assertEqual(rec["fuelsave"], 8)
+            rec = m59img.spark_recipe(dict(entry, release=200), m59img.RECIPES)
+            self.assertEqual(rec["fuelsave"], 200)
             self.assertEqual(m59img.RECIPES["kept"]["fuelsave"], 6)
             with self.assertRaisesRegex(ValueError, "--release N"):
                 sparkmap.make(self.orig, "shut", "kept", {}, closed=self.CELLS)

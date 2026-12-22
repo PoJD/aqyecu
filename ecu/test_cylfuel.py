@@ -851,6 +851,68 @@ class ATrim(SaveImages):
         with self.assertRaises(ValueError):
             m59img.cylfuel_bytes(self.orig, self.maps4, trim=(0, 1200, None))
 
+    def test_a_target_of_each_cylinders_own(self):
+        entry, plain = self.make8()
+        m59img.RECIPES["sel-tel8"] = m59img.cylfuel_recipe(entry, m59img.RECIPES)
+        target, img = cylfuel.make(self.orig, "goal-tel8", "sel-tel8", self.maps4,
+                                   "a test", save=12, probe=True, trim=(0, 1200, None),
+                                   target={3: -0.3, 1: -0.3})
+        self.assertEqual(target["target"], {"1": -0.3, "3": -0.3})
+        self.assertIn('"target": {"1": -0.3, "3": -0.3}', cylfuel.dumps({"goal-tel8": target}))
+        self.assertNotIn("target", cylfuel.dumps({"sel-tel8": entry}))
+        a, d = m59img.TEL8_TARGET_AT, m59img.TEL6_DATA_AT
+        self.assertEqual(img[a:a + 8], bytes.fromhex("CD04CD0400000000"))
+        self.assertEqual(plain[a:a + 8], bytes([0xFF] * 8))
+        g = m59img.TEL8_GOAL_AT
+        self.assertEqual(img[g:g + len(m59img.TEL8_GOAL)], m59img.TEL8_GOAL)
+        self.assertEqual(plain[g:g + len(m59img.TEL8_GOAL)], bytes([0xFF] * 99))
+        at, was, now = m59img.TEL8_GOAL_CALL
+        self.assertEqual((plain[at], img[at]), (was, now))
+        # the maps, the limits and the records' compatibility as without it
+        self.assertEqual(cylfuel.maps_of(img), self.maps4)
+        self.assertEqual(img[d:d + 2], plain[d:d + 2])
+        self.assertEqual((plain[d + 2], img[d + 2]), (11, 12))
+        self.assertEqual(img[d + 3:d + 6], plain[d + 3:d + 6])
+        other = [i for i in range(len(img)) if img[i] != plain[i]
+                 and not m59img.BALANCE[0] <= i < m59img.BALANCE[1]]
+        # (the four FF FF in `t_goal` and its last jump's high byte are erased flash's)
+        self.assertEqual(len(other), 8 + 1 + 1 + 99 - 9)
+        # what it refuses (`make` held the image to `m59img.verify()`)
+        m59img.RECIPES["goal-tel8"] = m59img.cylfuel_recipe(target, m59img.RECIPES)
+        try:
+            with self.assertRaisesRegex(ValueError, "so must"):
+                cylfuel.make(self.orig, "next-tel8", "goal-tel8", self.maps4, "a test",
+                             save=13, probe=True, trim=(0, 1200, None))
+            with self.assertRaisesRegex(ValueError, "own maps"):
+                cylfuel.make(self.orig, "next-tel8", "goal-tel8", self.maps4, "a test",
+                             save=13, probe=True, trim=(0, 1200, None),
+                             target={1: -0.3, 3: -0.3})
+            # other targets on the same maps are a recipe
+            cylfuel.make(self.orig, "next-tel8", "goal-tel8", self.maps4, "a test",
+                         save=13, probe=True, trim=(0, 1200, None), target={3: -0.2})
+            with self.assertRaisesRegex(ValueError, "`target` stays"):
+                m59img.cylfuel_recipe({**entry, "from": "goal-tel8", "save": 13},
+                                      m59img.RECIPES)
+        finally:
+            del m59img.RECIPES["goal-tel8"]
+        with self.assertRaisesRegex(ValueError, "beside --trim"):
+            cylfuel.make(self.orig, "goal-tel7", "sel-tel7", self.maps4, "a test",
+                         save=12, probe=True, target={1: -0.3})
+        with self.assertRaisesRegex(ValueError, "apart"):
+            cylfuel.make(self.orig, "goal-tel8", "sel-tel8", self.maps4, "a test",
+                         save=12, probe=True, trim=(0, 1200, None), target={1: -2.0})
+        for bad in ({}, {"5": 0.1}, {"1": "0.3"}, [0.3], {"1": True}):
+            with self.assertRaisesRegex(ValueError, "`target` is"):
+                m59img.cylfuel_recipe({**entry, "save": 12, "target": bad}, m59img.RECIPES)
+        with self.assertRaisesRegex(ValueError, "beside `trim`"):
+            m59img.cylfuel_recipe({**{k: v for k, v in entry.items() if k != "trim"},
+                                   "from": "sel-tel7", "save": 12,
+                                   "target": {"1": -0.3}}, m59img.RECIPES)
+        self.assertEqual(cylfuel.parse_target(["1=-0.3", "3=-0.25"]), {1: -0.3, 3: -0.25})
+        for bad in (["1"], ["5=0.1"], ["1=x"], ["1=-0.3", "1=-0.2"]):
+            with self.assertRaises(ValueError):
+                cylfuel.parse_target(bad)
+
     def test_at_the_desk_the_ecus_own_source_carries_the_trims_four(self):
         entry, _ = self.make8()
         m59img.RECIPES["sel-tel8"] = m59img.cylfuel_recipe(entry, m59img.RECIPES)
@@ -1355,6 +1417,28 @@ class TheTrimReplayed(OnTheImage):
         level = cylfuel.trim_replay(self.evals({c: 0.0 for c in CYL}, 5, 8),
                                     self.BASE4, self.SLOPE, n=8)
         self.assertEqual(len(level), 1)                 # nothing to level
+
+    def test_a_target_of_a_cylinders_own(self):
+        none = {c: 0 for c in CYL}
+        level = {c: 0.0 for c in CYL}
+        goal = {1: -0.3, 3: -0.3}
+        # four level cylinders: one with a target is fed by one without
+        self.assertIsNone(cylfuel.trim_step(level, none, self.BASE4, dead=0.3))
+        hi, lo = cylfuel.trim_step(level, none, self.BASE4, dead=0.3, target=goal)
+        self.assertIn(hi, (1, 3))
+        self.assertIn(lo, (2, 4))
+        # at their targets nothing moves, and past them they give
+        at = {1: -0.3, 3: -0.3, 4: 0.0, 2: 0.0}
+        self.assertIsNone(cylfuel.trim_step(at, none, self.BASE4, dead=0.3, target=goal))
+        past = {1: -0.3, 3: -0.7, 4: 0.0, 2: 0.0}
+        self.assertEqual(cylfuel.trim_step(past, none, self.BASE4, dead=0.3, target=goal)[1], 3)
+        # the replay: each of the two gains a step, and there it rests
+        track = cylfuel.trim_replay(self.evals(level, 30, 8), self.BASE4,
+                                    self.SLOPE, n=8, dead=0.3, target=goal)
+        self.assertEqual(track[-1][1], {1: 1, 3: 1, 4: -1, 2: -1})
+        self.assertEqual(len(track), 3)
+        self.assertEqual(len(cylfuel.trim_replay(self.evals(level, 30, 8), self.BASE4,
+                                                 self.SLOPE, n=8, dead=0.3)), 1)
 
     def test_one_freak_evaluation_is_not_a_windows_mean(self):
         calm = self.evals({c: 0.0 for c in CYL}, 2, 64)

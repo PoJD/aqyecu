@@ -134,10 +134,10 @@ ecu/              the engine ECU (M5.9.2): Stage Z's image tools; no image
                   inner columns,
                   **`--release N` gives an image on a released one
                   its own number on 0x6B2**; its first image,
-                  `…-air-closed-tel8`, **release 7, built 22/12 and
-                  in the plan, not written**; `ecu/README.md`, *The
-                  closed throttle's flag, and the spark it
-                  switches*. **`cylfuel.py trim
+                  `…-air-target-closed-tel8`, **release 7, built
+                  22/12 and in the plan, not written**;
+                  `ecu/README.md`, *The closed throttle's flag, and
+                  the spark it switches*. **`cylfuel.py trim
                   CAPTURE...` replays the idle's four bytes trimmed
                   by the ECU itself** (*the maintainer*, 21/12:
                   `docs/proposals.md`'s C18 taken up, its design
@@ -163,7 +163,21 @@ ecu/              the engine ECU (M5.9.2): Stage Z's image tools; no image
                   `--trim-rpm`, `--trim-coolant`; standing, 1,200
                   rpm, any coolant), the release on 0x6B2 telling a
                   tool it trims (`ecuframe.trims`); `ecu/README.md`,
-                  *The idle's bytes trimmed by the ECU*
+                  *The idle's bytes trimmed by the ECU*. **`recipe …
+                  --trim --trim-target C=UNITS` gives the trim a
+                  target of each cylinder's own** (*the maintainer*,
+                  22/12 night: the trim took from 3 and its weak
+                  strokes rose; `docs/proposals.md`'s C31 taken
+                  straight into release 7): the rule levels each
+                  cylinder's mean roughness less its target — 1 and
+                  3 at −0.3 units, fed until they stand that far
+                  under 2 and 4 — four words of the recipe, one call
+                  of the trim turned; `cylfuel.py trim … --target`
+                  replays it; a recipe without it is the trim as it
+                  was, byte for byte (release 6); release 8,
+                  `…-air-target-tel8`, is release 6 with it and the
+                  base of release 7; `ecu/README.md`, *The trim's
+                  target*
 tools/            Python, standard library unless noted below
 test/fixtures/    recordings from the car; README.md documents every one
 docs/engine-health/  the car's own engine

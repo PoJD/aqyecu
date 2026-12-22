@@ -38,7 +38,8 @@ carry what a drive used to need VCDS for, and the converter's 6.0 shows
 it and switches the trim. What makes cylinder 3 short is not named (the
 ranking: `engine-health/open.md`, *The idle's candidates, ranked*);
 the next step at the car is release 7 — the released pedal's spark
-brought to the main map's, one write and one drive (`plan.md`, *Next*) —
+brought to the main map's and a target of their own for cylinders 1
+and 3 in the trim, one write and one drive (`plan.md`, *Next*) —
 and after it the spring's session (`plan.md` Step 3).
 
 **What holds the work up:**
@@ -90,7 +91,11 @@ stored value — the rule that counts a knock was changed for it in
 load, and nothing measures a cylinder's mixture off the idle); **C30,
 what release 7 leaves, and C25's gate last**, each on what release 7's
 drive shows; **C31, a target of a cylinder's own for the trim**, read
-and replayed the same night at his question, his to take up. **Nothing more is built and nothing more enters `plan.md`
+and replayed the same night at his question, **taken by him into
+release 7** and gone from this list (`ecu/README.md`, *The trim's
+target*); **C28, the adaptations given where 032 stands**, reopened by
+him the same night and read in the code — two forms, his to choose or
+leave. **Nothing more is built and nothing more enters `plan.md`
 until he names it.**
 
 ---
@@ -609,59 +614,6 @@ by load; what he says of S12 and S31):
 
 *A small chance that either is needed*: nineteen flips in twenty in
 chatter are reached by release 7 as it is.
-
-### C31. The trim's target — a cylinder's own
-
-*New 22/12 night* (*the owner's* question: the trim takes fuel off 3
-and its weak strokes rise — shift the learning, 3 given up less often
-or left richer than 202 says, without losing what the trim catches on
-2 and 4; `engine-health/open.md` S1, *Why the trim takes from 3*).
-**What was found**: on B cylinder 3 is the calmest of the four, so a
-rule that levels the mean roughness takes from it first; with the
-means level 1 and 3 still carry two to four times 4's weak strokes,
-which the mean does not show; and 3 gives the steps 4 takes in its
-spells. The four's sum of weak strokes is the same under every rule
-— it can only be shared out. Replayed on nine stops (187 minutes, the
-fit's line as the plant), weak strokes a thousand on 1 / 2 / 3 / 4:
-**4.2 / 1.7 / 3.4 / 1.7 by the rule that runs, 5.8 / 1.4 / 2.0 / 2.5
-on B held**.
-
-- **A target of each cylinder's own, in the image** — the rule levels
-  a cylinder's mean roughness to its target and not to nought: **−0.30
-  units for 1 and for 3** (1.7 steps of their fuel), nought for 2 and
-  4. Replayed: **3.5 / 2.1 / 2.7 / 2.2** — the four within 1.4 a
-  thousand of each other for 2.5 and 4.4, the four's sum 2.65 for 2.74;
-  of the 85 weak strokes of 4's eight bad five-minute pieces held on B
-  the rule that runs leaves 58, this one 70; of 2's 26, 18 and 24.
-  **For 3 alone**: 4.6 / 1.9 / 2.5 / 1.9, 4's 63. *In the ECU*: the
-  window's four sums begin at a word of the recipe each (a target of
-  0.3 units is 1,229 in the sums' count, the dead band's own figure)
-  in place of nought — a few instructions where the sums are cleared
-  and eight bytes of data, `--trim-target C=UNITS` on `cylfuel.py
-  recipe`, the replay's `--target` beside it; **202, the display's
-  figures and the frames as they are** — on page 3 cylinders 1 and 3
-  then rest about 0.3 under 2 and 4, by design. A new release, the
-  audit before a write.
-- **A floor under 3's byte** — 3 never under 136 or 137, the other
-  three by the reach as today. Replayed as 3's target alone (3.0 and
-  2.5 a thousand on 3). One compare; it serves 3 and nothing else, and
-  stands where it is put whatever the engine does.
-- **The tail in the rule's place** — a window's count of each
-  cylinder's evaluations of 2 units and over levelled, not the mean
-  (5 to 10 a window; it follows the weak strokes by the mark cylinder
-  by cylinder, on B and trimmed). Replayed: 3.9 / 1.9 / 3.0 / 1.6,
-  the sum 2.60, a fifth more steps. No constant of a cylinder's, so it
-  would follow the engine if 3's cause were ever repaired; more code,
-  and it does not bring 3 nearer than the target does.
-
-*Claude's choice*: the first, with 1 and 3 — the least code, and the
-only one that serves cylinder 1, which has the most weak strokes on
-every set. *What it costs*: a part of what the trim catches on 4 and
-2 (above), and two figures in the image that are this engine's today.
-*Not known*: the engine's own answer — the replay stands on the fit's
-line and nine stops; the first trimmed stops on such an image would be
-read on each cylinder's weak strokes by the mark (`cylscan.py
---windows`) against `108`'s.
 
 **What no image can do**: for a seat, a guide or a ring the software
 only moves the margin — the fuel, the spark, the swing, the detection

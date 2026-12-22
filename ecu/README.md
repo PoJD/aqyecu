@@ -525,7 +525,7 @@ pedal*):
 - **What the flag does on the road**: `open.md` S12 (the jerk at a
   light held pedal) and S31 (the jerk as the pedal is released).
 
-### The table brought to the main map — `…-air-closed-tel8`, release 7, built 22/12/2026, not written
+### The table brought to the main map — `…-air-target-closed-tel8`, release 7, built 22/12/2026, not written
 
 **Asked by the owner** (22/12/2026, on the reading above: the image
 approved "with the change that softens the finding" — the end of the
@@ -612,22 +612,30 @@ whether its cells are given or BASE's (the recipe's `closed_load`,
 release (a `…-tel6` image or later): two images are never one release
 on 0x6B2, and `tel_releases.json` names each.
 
-**Built — `cylb-adv8-swing6-throttle-gate-wot4-air-closed-tel8`,
-release 7**: `cylb-adv8-swing6-throttle-gate-wot4-air-tel8` (release
-6, in the car) with those nine cells and the axis. **SHA-256
-`6ba94ad822973a84d56d4276519071d4ab14e17ffd639e36f68b1355d34ef62d`**,
+**Built — `cylb-adv8-swing6-throttle-gate-wot4-air-target-closed-tel8`,
+release 7**: `cylb-adv8-swing6-throttle-gate-wot4-air-target-tel8`
+(release 8: release 6 with the trim's target, *The trim's target*,
+below — built into this release at the owner's word, 22/12 night) with
+those nine cells and the axis. **SHA-256
+`10fdeee6a9a602da1a89d882a8d08c4f34ac5918f173a9b5bc55790bcce9b6cf`**,
 `m59img.py verify` OK, built from the owner's original at the desk;
-**not written** (`docs/engine-health/plan.md`, *Next — release 7*). **Fourteen bytes from release 6**: the nine cells,
-the axis's two steps, the release at `0x06CCA` (6 to 7) and the
-balance (2). *Its first build*, the nine cells under the factory's
-axis (`3af24e07…10e7`, at `911f748`), stood for a few hours and was
-never written; release 7 names this one alone. The code, the
-maps, the trim's limits and **the kept records' compatibility (`8C
-0F`) are release 6's**, so a record release 6 kept — a SAVE, the
-learnt four — reads whole after the write; the tools at the car go by
-`--release 7` from then, and `tools/ecuframe.py`'s `trims()` knows
-release 7 as a trimming one by its recipe's ending. Rollback: release
-6.
+**not written** (`docs/engine-health/plan.md`, *Next — release 7*).
+**153 bytes from release 6**: the nine cells and the axis's two steps
+(11), the trim's call at a window's end (1), `t_goal` behind the trim
+(90 of its 99 bytes; nine are the erased flash's `FF`), the four
+targets (8), the release at `0x06CCA` (6 to 7) and the balance (42).
+*Its two earlier builds* — the nine cells under the factory's axis
+(`3af24e07…10e7`, at `911f748`) and with the axis moved but no target
+(`6ba94ad8…f62d`, at `5cc8450`, the recipe `…-air-closed-tel8`) — each
+stood for a few hours and were never written; release 7 names this one
+alone. The maps, the trim's limits and **the kept records'
+compatibility (`8C 0F`) are release 6's**, so a record release 6 kept —
+a SAVE, the learnt four — reads whole after the write; the tools at
+the car go by `--release 7` from then, and `tools/ecuframe.py`'s
+`trims()` knows release 7 as a trimming one by its recipe's ending.
+Rollback: release 6 (`…-air-tel8`, its recipe and its code as they
+were — the target is another recipe's and another code's), or release
+8 to keep the target without the table.
 
 ## The lambda controller — read 16/12/2026
 
@@ -1670,7 +1678,7 @@ python cylfuel.py suggest [--from BASE] [--steps N] [--level PCT]
 python cylfuel.py recipe NEW original.bin --from BASE --idle 1=130 3=+2 [--share 1,4] [--set 3:2000:60=131]
 python cylfuel.py recipe NEW original.bin --from BASE --idle ... --why "..." --write
 python cylfuel.py stops ../test/fixtures/NN_name_z1.txt --recipe NAME --write   # a new capture's warm stops into the fit
-python cylfuel.py trim ../test/fixtures/NN_name_z1.txt... [--signal] [--centre 1=128 3=138 4=134 2=128 [--carry]]   # a trim by the ECU's roughness replayed on the fit's line (*The idle's bytes trimmed by the ECU*)
+python cylfuel.py trim ../test/fixtures/NN_name_z1.txt... [--signal] [--centre 1=128 3=138 4=134 2=128 [--carry]] [--target 1=-0.3 3=-0.3]   # a trim by the ECU's roughness replayed on the fit's line (*The idle's bytes trimmed by the ECU*)
 ```
 
 `--idle C=V` sets cylinder C's byte on the rows at 800 and 1,000 rpm,
@@ -5322,6 +5330,137 @@ path** — run again here on the built image before anything was changed
   standing stretch adds to the window. *His to decide before the
   write*: `--trim-speed 20` builds the other image (15 units, 19.2
   km/h).
+
+#### The trim's target — a cylinder's own: release 8 built 22/12/2026, the base of release 7; not written
+
+**Asked by the owner** (22/12/2026 night: the trim takes fuel off
+cylinder 3 and its weak strokes rise — shift the learning without
+losing what the trim catches on 2 and 4; `docs/proposals.md`'s C31,
+taken up the same night and built straight into release 7). **Why the
+rule that runs takes from 3** (`docs/engine-health/open.md` S1, *Why
+the trim takes from 3*): on set B cylinder 3 is the calmest of the
+four by the mean roughness, the rule levels the means, and with the
+means level 1 and 3 still carry two to four times 4's weak strokes —
+the mean does not show a cylinder's tail.
+
+**The rule is as it was; what it levels is each cylinder's mean
+roughness less a target of that cylinder's own.** At a window's end,
+before the roughest and the smoothest are found, a word of the image
+is added to each cylinder's sum: **1,229 for cylinders 1 and 3 — 0.3
+units of mean roughness, the dead band's own figure — and nought for 2
+and 4**. The two then read 0.3 units rougher than they are, and are
+fed until their means stand 0.3 units under the others'. The dead
+band, the reach of four steps, the range 124–140, the four's sum and
+every condition are release 6's.
+
+**In the ECU** — the one call at the window's end turned from `sound`
+to `t_goal`, and `t_goal` behind everything else of the trim, so that
+not a byte before it moves (`m59tel.py`, `target()`;
+`listing_target()`):
+
+```
+233A2 F3A2  EF F9 01           LCALL 2359E
+
+2359E F59E  A3 01 70 C7 F2     LD F2,C770[00]
+235A3 F5A3  A3 01 C0 6C F6     LD F6,6CC0[00]
+235A8 F5A8  64 F6 F2           ADD F2,F6
+235AB F5AB  D3 04              JNC 235B1
+235AD F5AD  A1 FF FF F2        LD F2,#FFFF
+235B1 F5B1  C3 01 70 C7 F2     ST F2,C770[00]
+235B6 F5B6  A3 01 72 C7 F2     LD F2,C772[00]
+235BB F5BB  A3 01 C2 6C F6     LD F6,6CC2[00]
+235C0 F5C0  64 F6 F2           ADD F2,F6
+235C3 F5C3  D3 04              JNC 235C9
+235C5 F5C5  A1 FF FF F2        LD F2,#FFFF
+235C9 F5C9  C3 01 72 C7 F2     ST F2,C772[00]
+235CE F5CE  A3 01 74 C7 F2     LD F2,C774[00]
+235D3 F5D3  A3 01 C4 6C F6     LD F6,6CC4[00]
+235D8 F5D8  64 F6 F2           ADD F2,F6
+235DB F5DB  D3 04              JNC 235E1
+235DD F5DD  A1 FF FF F2        LD F2,#FFFF
+235E1 F5E1  C3 01 74 C7 F2     ST F2,C774[00]
+235E6 F5E6  A3 01 76 C7 F2     LD F2,C776[00]
+235EB F5EB  A3 01 C6 6C F6     LD F6,6CC6[00]
+235F0 F5F0  64 F6 F2           ADD F2,F6
+235F3 F5F3  D3 04              JNC 235F9
+235F5 F5F5  A1 FF FF F2        LD F2,#FFFF
+235F9 F5F9  C3 01 76 C7 F2     ST F2,C776[00]
+235FE F5FE  E7 6F FF           LJMP 23570
+```
+
+Each sum is held at `FFFF`: a window's 256 counts alone reach 65,280
+at the most, and with a target on top a cylinder at the count's top
+for a whole window — one that does not fire — would wrap round to the
+smoothest and be starved. It then goes on into `sound`, whose answer
+is the caller's, as if the call had been to it. **The four words are
+data, at `0x06CC0`–`0x06CC7`** — the firing order, an even address
+under the release's bytes (`m59tel.target_data`: the cylinder with the
+lowest target gets the most, the highest nought; targets more than
+1.0 unit apart are refused). `C770`–`C776` hold the sums with the
+targets in them from a window's end until the next window clears them.
+
+**What it leaves alone**: the roughness the ECU makes and sends (202,
+0x6B0's four words, the display's page 3 — where **1 and 3 then rest
+about 0.3 under 2 and 4, by design**), 0x6B2 and every request, the
+records and their compatibility, the wrapper and the maps. **What a
+pass costs**: nothing but at a window's end, once in 256 evaluations
+of four (39 s at 780 rpm) — 21 instructions more in that pass.
+
+**Replayed** (`cylfuel.py trim CAPTURE... --centre 1=128 2=128 3=138
+4=134 [--target 1=-0.3 3=-0.3]`; `97`–`99`, `101`, `103`, `107`–`109`,
+`114`: nine warm stops, 35 pieces of five minutes, the fit's line as
+the plant), weak strokes a thousand of each cylinder's own, 1 / 2 / 3 /
+4: **5.3 / 1.7 / 2.5 / 2.2 held on B, 4.2 / 1.7 / 3.5 / 1.7 by release
+6's rule, 3.5 / 2.2 / 2.8 / 2.1 with the target**; the four's weak
+strokes 2.9, 2.7 and 2.6 a thousand, the spread of the four's levels
+6.4, 3.8 and 5.5 points — the levels are left further apart on
+purpose, the weak strokes nearer. (The tool reads `108`, a stop the
+ECU trimmed, as if it had been held on the four its 0x6B2 began with;
+the replay the proposal stood on put each evaluation back to B first
+and gave 5.8 / 1.4 / 2.0 / 2.5, 4.2 / 1.7 / 3.4 / 1.7 and 3.5 / 2.1 /
+2.7 / 2.2 — `docs/engine-health/open.md` S1, *Why the trim takes from
+3*.)
+
+```
+python cylfuel.py trim CAPTURE... --centre 1=128 2=128 3=138 4=134 --target 1=-0.3 3=-0.3
+python cylfuel.py recipe NEW original.bin --from BASE --save RELEASE --probe --trim --trim-target 1=-0.3 3=-0.3 --why "..." --write
+python m59tel.py --image original.bin     # the listing and every desk check, the target's last
+```
+
+`--trim-target C=UNITS` stands beside `--trim`; a recipe made from one
+with targets keeps to `--trim-target`, and the same maps with other
+targets are a recipe of their own. **A recipe without it is the trim
+as it was, byte for byte** — `…-air-tel8`, release 6, the image in
+the car, builds to its hash as before.
+
+**At the desk** (`m59tel.checks_target`, on the interpreter against
+`Trim8` with `start`; `test_m59tel.py`, `Target`): the code read back
+as written, one byte of the trim other and 99 behind it, bank 8's
+part, the ring and the rest of `…-tel8` as they were; **with every
+target nought it is the trim without one** — 1,568 evaluations of
+random roughness on both images, the four, the status and the whole
+kept window alike after every one — and all 82 checks `…-tel8`
+stands (`checks_all_tel8`, with the original image) pass on its code
+so; four cylinders level and targets of −0.3
+for 1 and 3: the first of the two gains a step from the first of the
+others, and with 1 and 3 0.3 units under 2 and 4 nothing moves; the
+dead band on a target alone (a word of 1,228 moves nothing, 1,229
+does); a sum held at `FFFF` with the cylinder still the roughest;
+3,072 random evaluations with four unlike targets, the four and the
+sums as `Trim8` has them after every one, F0–F7 and the stack as they
+came; the places erased in the original.
+
+**Built — `cylb-adv8-swing6-throttle-gate-wot4-air-target-tel8`,
+release 8**: release 6 (`…-air-tel8`) with the target, 1 and 3 at
+−0.3. **SHA-256
+`7afbdac2c09be59d77e93bcd5ce9841fce5d3c4e05b7d032952d2c8a3e89108a`**,
+`m59img.py verify` OK, built from the owner's original at the desk.
+**142 bytes from release 6**: the call (1), `t_goal` (90 of its 99;
+nine are the erased flash's `FF`), the targets (8), the release (1),
+the balance (42). **Not written and not in the plan**: it is the base
+release 7 stands on (*The table brought to the main map*) — numbered
+after it because release 7 was named first — and the way back from
+release 7's spark table that keeps the target.
 
 #### The requests with the engine running — a SET alone, standing at the idle (C16)
 
