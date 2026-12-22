@@ -4385,7 +4385,13 @@ the factory's image, 2.2 and 2.4 on `75` and `82`, 1.2, 1.0 and 1.0 on
 body, 35 since): on the three drives before it, `17`, `19` and `24`,
 0.8, 0.4 and 0.5 runs a minute of driving (3, 13 and 6 runs; 24, 10
 and 12 flips a minute for 21–43 on `25`–`30`) — there before, about a
-third as often; three drives, each its own roads. *Reasoned*: a pedal
+third as often; three drives, each its own roads. **The old body's
+idle switch was worn** (*owner*, 22/12 night, of the two bodies on the
+bench at the job of 1–2/10): the old one's switch made no sound as the
+plate came to rest, the new one's clicks — the two bodies differ in the
+very part the flag is read from. *Reasoned*: a switch that no longer
+snaps turns over at a less sharp point, which fits the old body
+turning a third as often; how it does so is not known. *Reasoned*: a pedal
 held at the plate's angle where the lever meets the idle actuator's
 dashpot position, the flag chattering there, and a step of 11 to 13°
 of spark with each turn — of the order of a tenth of the stroke's work
@@ -5543,7 +5549,8 @@ warm stops, r 0.02 within a stop.
 the plate is at its stop from the first frame — and 22/12 as the
 jerking at a light pedal, no mark: the closed throttle's flag chatters
 on the old body too, 0.4–0.8 runs a minute of driving on `17`, `19`
-and `24` for 0.7–3.3 on `30`–`66`, S12), by its timing (*owner*, 26/10): hard to hold since the job of
+and `24` for 0.7–3.3 on `30`–`66`, the old body's idle switch worn and
+silent on the bench where the new one's clicks, *owner* — S12), by its timing (*owner*, 26/10): hard to hold since the job of
 1–2/10, which fitted this throttle.
 
 **Against, the target** (10/11, 0x288 b5; S1, *The idle speed target*):
