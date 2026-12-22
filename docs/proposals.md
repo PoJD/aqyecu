@@ -115,7 +115,7 @@ none. **What nearly every one has and this car has not** is plainer: a
 warning that comes by itself, a trip set for the drive, a timed
 acceleration, a record with no laptop in the car, an oil pressure, a
 second map chosen from the seat, readiness in words. Each is an item
-below — **E14** (the display's own warnings and shift light, no code),
+below — **E14** (the display's own warnings, no code),
 **E6** (the drive's trip set and the times), **E8** (the oil pressure),
 **D2** (the logger, by name), **C32** (a table chosen over CAN),
 **F10** (readiness). **Read and not proposed**: launch control, a
@@ -604,7 +604,9 @@ tables are chosen through the pointer list at `0x899C`, `ecu/README.md`,
 *The tables*); how many bytes; what a switch does in the pass that sees
 it — taken before the start alone, or like `-tel8`'s SET only standing
 at the idle. **With an image written for another reason and after the
-audit — not release 7, which is built.**
+audit — not release 7, which is built.** *The owner*, 22/12: he had
+thought of it himself and has it on another car of his; on this engine
+there is less power to choose between — perhaps in time.
 
 **What no image can do**: for a seat, a guide or a ring the software
 only moves the margin — the fuel, the spark, the swing, the detection
@@ -791,7 +793,7 @@ trim** (was E13 here): in canfuel's code since 22/12/2026 (`fbe895f`, its
 statuses missing for over 500 ms, stays: `ecu/README.md`, *A run's four are
 known only while 0x6B2 is heard*.
 
-### E14. The display's own warnings, its lamp and its shift light — no code
+### E14. The display's own warnings and its lamp — no code
 
 *New 22/12 night, from the display's manual and its firmware's changelog
 read against what is sold; the first of them was in E6 as code.* **The
@@ -817,15 +819,12 @@ each a row's limits in the TRI and nothing in the converter:
 - **The coolant and the oil hot**: OilTemp's Max is 115 °C already
   (*the owner*, 15/10), CLT a Max over what the fan's cycle reaches
   (100.5 °C on the recordings, canfuel's `can-decoding.md`) — Blink on.
-- **The shift light**: the same lamp and a bar along the screen's top,
-  by engine speed in steps of colour (the manual, §6.1.5; the
-  changelog's 4.001c, 4.100j); set in oDSS, not in the TRI.
 
 **It costs one row** (`OilCold` in the place of a row no page shows,
 mfd15's `docs/sensors.md`, *Overview*); every threshold is his. *Not
 checked on the display*: that the lamp blinks with the pop-up's time at
-nought; how the shift light and a warning share the one lamp; the
-lamp at night. **The manual also names a Performance Meter** — a
+nought; how a warning shares the lamp with the rev LEDs he has on and likes
+(*the owner*, 22/12); the lamp at night. **The manual also names a Performance Meter** — a
 widget of a page, set on Speed (§9.4) — which is none of the seven views
 mfd15's `docs/tri-proposal.md` lists: if firmware 4.112 offers it, E6's
 0–100 km/h is the display's own, at the price of one of the eight
@@ -997,6 +996,9 @@ is ever made for another reason**, by what it would give:
   zero — P0171 at a real +11.7 % for +17.2, P0172 at −22.7 for −17.2 —
   with 032 reading a healthy 0 / 0 to anyone who does not know of the
   shift, and the injection's constant not traced to every consumer).
+- **The display's shift light** (was part of E14) — declined by the
+  owner, 22/12: he had turned it off because it disturbed him. The rev
+  LEDs he has on stay as they are.
 - **The engine lamp on 0x604** — declined by the owner, 22/11: the cluster
   shows the lamp, and it stays lit until the memory is cleared.
 - **`IdleHealth` on another scale** — it stays (*the owner*, 8/11,
