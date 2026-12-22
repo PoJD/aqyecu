@@ -1,6 +1,6 @@
 # R6 and C14 · resume here
 
-Snapshot `tel8-r6-20261222` · 14/32 completed · 3 in progress · 0 blocked.
+Snapshot `tel8-r6-20261222` · 15/32 completed · 2 in progress · 0 blocked.
 
 Read [SPEC.md](SPEC.md) before resuming. Run from the repository root.
 
@@ -10,13 +10,11 @@ Read [SPEC.md](SPEC.md) before resuming. Run from the repository root.
 
 **In progress · R03 · Assess comparability with earlier runs** · started 2026-12-22 15:59:44 CET
 
-**In progress · E02 · Review trim arithmetic and limits** · started 2026-12-22 15:58:46 CET
-
 **In progress · E04 · Review retained factors and startup ordering** · started 2026-12-22 16:02:13 CET
 
-**Next: E07 · Review spark, temperature and protection paths**
+**Next: E03 · Review eligibility and reset logic**
 
-Map active spark and intake temperature changes, interpolation edges, knock evidence and remaining safeguards. Identify unsupported load or temperature claims.
+Trace gating, window counts, interruptions, stale state and resets. Contrast traces with 107–108 and explain any unreachable or unmeasured state.
 
 [Task definitions](tasks/queue.json) · [Inputs](MANIFEST.json) · [Findings](findings/INDEX.md) · [Prior work](INVENTORY.md)
 
@@ -37,8 +35,8 @@ Map active spark and intake temperature changes, interpolation edges, knock evid
 | [R02](results/R02.json) | done | Check held B and trim transitions | R01 |
 | R03 | **in progress** | Assess comparability with earlier runs | R02, D03 |
 | [E01](results/E01.json) | done | Trace image and calibration differences | S02 |
-| E02 | **in progress** | Review trim arithmetic and limits | E01 |
-| E03 | waiting | Review eligibility and reset logic | E02, R02 |
+| [E02](results/E02.json) | done | Review trim arithmetic and limits | E01 |
+| E03 | ready | Review eligibility and reset logic | E02, R02 |
 | E04 | **in progress** | Review retained factors and startup ordering | E01, S03 |
 | E05 | waiting | Review CAN recovery and timing | E04 |
 | E06 | waiting | Review fuel and lambda interactions | E03 |

@@ -1,13 +1,31 @@
 {
   "task": "E02",
   "basis": "025bfeafa9d606295c678a708233d7e0758de3f3ec2bf991389fb9eb5ea1ea6c",
-  "state": "in_progress",
-  "summary": "",
-  "method": "",
-  "evidence": "",
-  "limitations": "",
-  "follow_up": "",
-  "scripts": {},
-  "findings": [],
-  "started_at": "2026-12-22T14:58:46+00:00"
+  "state": "done",
+  "summary": "The R6 trim matches an independent integer reference on intact windows. A single upset in a working sum can create a bounded, persistent step. The floating replay can disagree on either side of the dead band.",
+  "method": "From clean aqyecu 012cae494f1f0b22707f13d6df393759e899edf5 run python3 -IB \"$W/scripts/E02.py\" with W the absolute audit work directory. Repeat from the release source 6554ea7c98b23b15c3a78abef1c9f10fc92683f2 using the eight public files verified by E01. Outputs matched exactly. At the snapshot also run python3 -IB ecu/test_m59tel.py Tel8.test_the_limits_are_three_bytes_of_data Tel8.test_one_evaluations_count Tel8.test_the_rule Tel8.test_the_four_stand_near_the_images Tel8.test_the_trim_in_python (5/5 passed). Use Ecu6 with synthetic desk maps carrying B, E01 metadata 8C 0F 06 00 1E 00 and no original. Compare signed division, integer inequalities and candidate bounds to the helpers and assembled code on the project interpreter. Adapt the A016-replay.py:68–87 batch approach to the R6 desk. No private replay input.",
+  "evidence": "Snapshot ecu/README.md:1973,4610–4623, ecu/cylfuel.py:121–125 and ecu/m59tel.py:375–401,1959–2061,2200–2375. CBF0–CBF7 are signed little-endian words in 1/256 threshold units, firing order 1/3/4/2. Count = 128 + clamp(floor(signed/16), −127, 127). Thus −1→127, 0…15→128, 16→129. Endpoints represent ±7.9375 units, with the low plateau through −2017 and high from +2032 raw. All 65,536 inputs matched trim_count and every cumulative sum in 64 interpreted windows (each word once across four slots, no steps). C770–C777 hold unsigned sums of 256…65,280. Maximum intact difference 65,024 fits. No signed reversal at 32,768. C778 wraps on sample 256. First equal extreme wins, highest gains one factor count (1/128), lowest gives one. Gap ≥1,229 counts means ≥1,229/4,096 = 0.300048828125 quantized mean units. No second choice if blocked.\nAll 83,521 tuples within 124…140 tested against trim_near. Exactly 392 also meet total 528 and ±4 from (128,138,134,128). A016.2's (128,131,133,128) fails. For legal starts, 12 ordered pairs × gaps 1,228/1,229/1,230/65,024 gave 18,816 matching trim_move decisions including 11,574 steps. Separately 15 full interpreter windows exercised the three dead-band edges, extremes, ties and consecutive attempts through the first refusal at C3 +2 and C1 +4. R6 limits are speed and rpm floored in 1.28 km/h and 40 rpm units, optional coolant rounded nearest even in 0.75 °C from −48 with byte 0 disabling it. After 32 excluded batches, 12/12 checks matched at rpm bytes 29/30/31 × speed 0/1 × coolant 0/255. Only speed zero and rpm ≤30 counted.",
+  "limitations": "High confidence in these synthetic arithmetic and fault reproductions under the project's CPU model. Tuple enumeration tests helpers, not every path on silicon. Faults target working sums at one instant with a valid status. No estimate of physical likelihood, frequency on recordings, fuel delivery, engine response or actual installed bytes. No change to operating approval.",
+  "follow_up": "Carry the distinction between intact status and intact window into E03/E04 and final risk review. Use quantized windows for exact trim comparisons and keep plant predictions separate.",
+  "scripts": {
+    "E02.py": "71ddc449ce2f3a1379c90513efc2c2eb7266eeae6ee19fd81481f84a2067a21b"
+  },
+  "findings": [
+    {
+      "id": "E02.1",
+      "severity": "medium",
+      "claim": "A single working-sum error can produce a retained step with a valid status and legal factors.",
+      "evidence": "E02.py faults(), m59tel.py:2247–2375. After 255 summed zero batches flip one of 64 C770–C777 bits and feed one more zero batch. Control stays at B. Bits 11–15 of each word change the factors in 20/64 trials, all confirmed after simulated reboot. Clearing C3 sum bit 11 gives 32,768/30,720/32,768/32,768 and (129,137,134,128). In four bit-15 cases 65,408 + 128 wraps to zero. The other 16 changed cases have plausible sums.",
+      "impact": "The status CRC and candidate checks constrain the result but cannot establish the history that led to it. A spurious step can persist as IMAGE. This is separate from the out-of-range A016.2 failure.",
+      "action": "Include working RAM in offline fault coverage. Assess integrity protection for sums and counters and discarding a suspect window before commit. Range checks alone miss plausible errors."
+    },
+    {
+      "id": "E02.2",
+      "severity": "low",
+      "claim": "A floating replay can both add and miss a step near the firmware dead band.",
+      "evidence": "E02.py boundaries(), cylfuel.py:819–887 versus m59tel.py:1980–1985,2247–2300. At zero modeled slope, 256 repeats of raw (0,79,0,0) give 79/256 in replay and 4/16 on the desk, only replay steps. With (0,64,−1,0) the gaps are 65/256 and 5/16, only the interpreter steps (C3 up, C4 down).",
+      "impact": "Even complete, synchronized windows with no modeled feedback can diverge because the replay clips to ±8 and averages without flooring individual counts. These examples do not measure disagreement on the car.",
+      "action": "Label floating tracks as estimates. Compare per-sample integer counts and the 1,229-count threshold when attributing an observed step."
+    }
+  ]
 }
