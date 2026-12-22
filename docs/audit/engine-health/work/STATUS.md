@@ -1,6 +1,6 @@
 # R6 and C14 · resume here
 
-Snapshot `tel8-r6-20261222` · 15/32 completed · 3 in progress · 0 blocked.
+Snapshot `tel8-r6-20261222` · 15/32 completed · 2 in progress · 1 blocked.
 
 Read [SPEC.md](SPEC.md) before resuming. Run from the repository root.
 
@@ -12,11 +12,11 @@ Read [SPEC.md](SPEC.md) before resuming. Run from the repository root.
 
 **In progress · E03 · Review eligibility and reset logic** · started 2026-12-22 16:03:24 CET
 
-**In progress · E04 · Review retained factors and startup ordering** · started 2026-12-22 16:02:13 CET
-
 **Next: E07 · Review spark, temperature and protection paths**
 
 Map active spark and intake temperature changes, interpolation edges, knock evidence and remaining safeguards. Identify unsupported load or temperature claims.
+
+**E04 blocked** · Obtain an authorized, independently verified offline review of E04 acceptance criteria before resuming dependent work.
 
 [Task definitions](tasks/queue.json) · [Inputs](MANIFEST.json) · [Findings](findings/INDEX.md) · [Prior work](INVENTORY.md)
 
@@ -39,7 +39,7 @@ Map active spark and intake temperature changes, interpolation edges, knock evid
 | [E01](results/E01.json) | done | Trace image and calibration differences | S02 |
 | [E02](results/E02.json) | done | Review trim arithmetic and limits | E01 |
 | E03 | **in progress** | Review eligibility and reset logic | E02, R02 |
-| E04 | **in progress** | Review retained factors and startup ordering | E01, S03 |
+| [E04](results/E04.json) | blocked | Review retained factors and startup ordering | E01, S03 |
 | E05 | waiting | Review CAN recovery and timing | E04 |
 | E06 | waiting | Review fuel and lambda interactions | E03 |
 | E07 | ready | Review spark, temperature and protection paths | E01 |
