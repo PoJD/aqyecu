@@ -861,9 +861,8 @@ and what is kept for later*, at the end of this file):
   EPR oil flush, in the spring** (*the owner*, 10/12 evening; no reading
   before it).
 - **The two throttle bodies** compared on the bench and the kept
-  original refitted for one captured drive **stay a proposal**
-  (`../proposals.md`, C5 and C6) unless the factor is shown to
-  reach the idle (*the owner*, 16/12).
+  original refitted for one captured drive were **closed by the owner,
+  22/12** (`../proposals.md`, was C5 and C6).
 - `stagez-10.bin` (`73`) stays to go back to — the exhaust's heat at 10
   later sits badly with him. Not run or dropped: `ecu4`, `first3` (the
   low state was the cap, gone with the fit), Step 4 (the meter's plug
@@ -1644,8 +1643,8 @@ show that the swell is gone, only that it did not come that night.
 **A second F stop** (`113`, 22/12, 20 minutes, no pulls straight before
 it): **again none** — 3 at −8.0 %, flat (−7.8 to −8.3 by five minutes),
 its weak strokes 11.9 a thousand, 63 of the ECU's misfires on it; two
-calm stops of 25 and 20 minutes now, `../proposals.md` C12 asks for a
-third.
+calm stops of 25 and 20 minutes now. Which change took it is not asked
+further (`../proposals.md`, was C12, closed by *the owner* 22/12).
 B, two steps
   more on 3 than the base, brought it back to level within the drive
   (`101`, +1.0 % over 0–25, deepest −1.3); on `103`'s 8-minute stop,
@@ -5552,10 +5551,9 @@ not home shows at once** (near-stall, ASR lamp, P0102/P0112).
   fuel follows the same map** (`plan.md` at 27bb6c3, *The transient fuel, before
   and after*): on the original model a tip-in to 30° is dosed for 83
   counts of load where the air rises by 52, 30° to 40° for 8 where it
-  rises by 38. **Proposed, not planned** (`../proposals.md`, C5 and
-  C6): the two bodies on the bench, the original refitted for
-  one captured drive — kept there unless the factor is shown to reach
-  the idle (*the owner*, 16/12).
+  rises by 38. The two bodies on the bench and the original refitted for one captured
+  drive were **closed by *the owner*, 22/12** (`../proposals.md`, was C5
+  and C6).
   **8ae** — **the plug renewed the night of 1–2/12** (*the owner*; the
   test start without a fault; the new terminals closed tubes, not
   gold-plated, gripping tighter than the old split springs); **its
@@ -6931,7 +6929,8 @@ swell at the factory's dose says nothing about what took the swells,
 and H4's *for* stands where it stood. The swell comes and goes on the
 original map; what one stop of F shows is the floor's answer to the
 dose alone. The order below stands. What would part
-the swell's candidates: `../proposals.md`, C12.
+the swell's candidates was closed by *the owner*, 22/12
+(`../proposals.md`, was C12).
 
 **Re-read 21/12, the probe by cylinder — H4 to fifth, *agreed with the
 owner*** (*the owner*: the night's stops read again on the
@@ -7028,7 +7027,7 @@ on each; part of 1's and 4's place is the crank wheel's. *A list C for
 | A5 | **H2** a leak ahead of the converter | Widened 10/11 to the zone between the probes (the joint, the flex, the plugged boss), which gives a lean rear probe at idle but not 032 or the dips; S2, S11 and S14's air; **27/11** S17's knock on the exhaust, the flex behind the manifold suspected (*owner*; weak, a rattle is not a leak). Against: the cold tailpipe and smoke tests found nothing; the visible manifold has no soot and no holes (31/10); 032's idle cell takes fuel away, where air ahead of the front probe would add it; the front loop holds through 3's swell; the rear probe's sinking was the old probe's; cannot pick a cylinder. Untested: a crack open only hot, the part under the heat shield | none planned (the warm tailpipe test dropped 15/11, *the owner*) |
 | A6 | **H18** oil past the stem seals | All four alike: worse after idling, calm after a working drive; for one valve it is the swell's second reading (S1, *The swell's shape*). **For, 17/11**: a brown liquid stood round the backs of inlet valves 2, 3 and 4 with the manifold off (*owner*) — the first direct sight of oil at the valves, though it does not pick 3; the joint new and the swell as before (`54`; `refuted.md` C28). Against: it does not grow with the time into a stop; **no blue smoke ever**, the plugs dry; 3 no worse in the first seconds after a coast-down, the deepest vacuum (17/11); **10/12 evening**: the one-valve form weaker — the vacuum and the oil's supply are steady through `58`'s 32 level minutes | the oil level on the fresh oil (*Routine*, the oil level); the plugs at `plan.md` Step 3 (8v) |
 | A7 | **H22** the ECU's supply below the injectors' | **Measured 27/11**: 004 about 0.5 V under fuse 32 with every consumer on, 0.1 V with a seat heater only; **5/12, after the earth point C and the battery's clamps: the same, about 0.5 V under the battery** — not that earth's, and 032 back at −4.7 on its third drive (7/12); 004 0.4–0.5 V under the battery with no load, 0.54–0.63 V more with main beam. Not the common part: S19's idle cell and S25 — a fixed over-allowed opening delay where the ECU sees less voltage than the injectors get (*reasoned*; HP Academy, SAE 2025-36-0174), about 1–3 % of an idle pulse. Against: all four alike, not 3; whether M5.9.2 corrects from its supply pins not known; the idle calmest with the loads on; **Step 2's earth by the ECU (10/12): 004 holds at the pulls, 032 −3.1 from zero on the first drive** (as after 4/12's reset). Added last, *agreed with the owner*, 27/11 | 032's idle cell over the three drives after Step 2 (`plan.md`); the shared branch found and mended (*Kept for later*, 8af) another day |
-| A8 | **H23** the ECU's throttle model against the throttle body of 2/10 (until 16/12: the air mass meter's connector or signal) | **The new meter of 24/9**: the engine is sensitive to the meter at idle through the governor's model (the old meter: b7 twice, the 0.8 Hz hunt 60 % larger, the dips doubled, the common part and 3 unmoved). Against: no flicker or drift on the bus, the same injection for all four; it cannot make 3 or the common part's scatter; 8ah (1/12) drowned its governor form in a lean misfire on all four; 8ae's renewed plug (2/12) moved neither the idle, its air nor 032. **Two states since 3/11** (*Not one night*, *What the maxima follow*): eight of sixteen drives on the original map read 13–17 % low at full throttle while the car pulls the same, **only with the throttle open** — not the wire, a damp ECU board (`refuted.md` C36), the weather, the warm-up, the plus, 8ae or the ECU's earth; G42 the outside air's in both states (`refuted.md` C35); the low state's lambda loop at full throttle adds 6–22 % — the ECU's own probe finding more air than read (10/12); on the low drives 014 counted 4.5 a minute at the warm stop against 1.4 (S3). **A wet loom** (10/12): the meter's wires sound end to end at 8y, and the remap's nine high drives on the same loom stand against it; the wet loom stays H22's. **16/12 — the two states are the ECU's cap on the load, not the meter** (*The low state is the load's cap*; `refuted.md` C38): the load field at 99.5 % through the low pulls, the altitude factor that moves the cap learnt from the meter against a throttle model and standing at 0.60–0.78 since the throttle body of 2/10 (0.99 on 24/9); the meter sound at full throttle with the cap clear; **the idle's figures not following the factor** (17–20 captures), the 4.5 against 1.4 not holding on it. Added last, *at the owner's request*, 28/11 | the meter's inlet screen, the air box's putty and the filter's fit — a look, costs nothing, **not planned** (*the owner*, 9/12: no real effect, only 014 reads differently); **`alt1`**, 16/12: VCDS 014 006 003 on an ordinary captured drive (`plan.md` Part 1); the factor's readers **traced 16/12** — the idle air the one path into the warm idle; Step 4, the plug measured from behind, **dropped 16/12** (*the owner*); 032 at the end of drives; **proposed, not planned** (`../proposals.md`, C4 to C6): the two throttle bodies on the bench, the original back for one drive, a recipe that holds the factor up |
+| A8 | **H23** the ECU's throttle model against the throttle body of 2/10 (until 16/12: the air mass meter's connector or signal) | **The new meter of 24/9**: the engine is sensitive to the meter at idle through the governor's model (the old meter: b7 twice, the 0.8 Hz hunt 60 % larger, the dips doubled, the common part and 3 unmoved). Against: no flicker or drift on the bus, the same injection for all four; it cannot make 3 or the common part's scatter; 8ah (1/12) drowned its governor form in a lean misfire on all four; 8ae's renewed plug (2/12) moved neither the idle, its air nor 032. **Two states since 3/11** (*Not one night*, *What the maxima follow*): eight of sixteen drives on the original map read 13–17 % low at full throttle while the car pulls the same, **only with the throttle open** — not the wire, a damp ECU board (`refuted.md` C36), the weather, the warm-up, the plus, 8ae or the ECU's earth; G42 the outside air's in both states (`refuted.md` C35); the low state's lambda loop at full throttle adds 6–22 % — the ECU's own probe finding more air than read (10/12); on the low drives 014 counted 4.5 a minute at the warm stop against 1.4 (S3). **A wet loom** (10/12): the meter's wires sound end to end at 8y, and the remap's nine high drives on the same loom stand against it; the wet loom stays H22's. **16/12 — the two states are the ECU's cap on the load, not the meter** (*The low state is the load's cap*; `refuted.md` C38): the load field at 99.5 % through the low pulls, the altitude factor that moves the cap learnt from the meter against a throttle model and standing at 0.60–0.78 since the throttle body of 2/10 (0.99 on 24/9); the meter sound at full throttle with the cap clear; **the idle's figures not following the factor** (17–20 captures), the 4.5 against 1.4 not holding on it. Added last, *at the owner's request*, 28/11 | the meter's inlet screen, the air box's putty and the filter's fit — a look, costs nothing, **not planned** (*the owner*, 9/12: no real effect, only 014 reads differently); **`alt1`**, 16/12: VCDS 014 006 003 on an ordinary captured drive (`plan.md` Part 1); the factor's readers **traced 16/12** — the idle air the one path into the warm idle; Step 4, the plug measured from behind, **dropped 16/12** (*the owner*); 032 at the end of drives; the two throttle bodies on the bench, the original back for one drive and a recipe that holds the factor up **closed by *the owner*, 22/12** (`../proposals.md`, were C4 to C6) |
 
 **More than one at once** (*the owner's point*, 12/10): each repair may help
 only in part; a partial improvement is read as a share, not a miss.

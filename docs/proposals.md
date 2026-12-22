@@ -104,12 +104,14 @@ and G40), which was to read the cam's phase alone.
   capture, so G40 is not needed and the second channel is free for A2.
 - **Cost**: a USB sound card with a stereo line input and a few resistors,
   about 300–500 Kč; an evening for the tool; one session.
+- **Which valve it does not say alone**: an inlet and an exhaust valve
+  that leak both shorten the compression. A2, on the second channel of
+  the same recording, is what parts them.
+- **3 on its floor needs no write any more** (22/12): a SET over CAN
+  gives the factory's split at the idle and switches the trim off (`100`,
+  `113`: 3 at −8 %) — without its swell, which has not come since.
 - ***Not checked***: G28's amplitude at idle and the threshold that reads
-  it; where its wire is reached; whether the reading needs the factory's
-  fuel mask (3 on its floor of −6 to −9 % and swelling) rather than the
-  image in the ECU (3 at −3.6 % on `88`) — a write each way, each
-  forgetting the crank wheel's adaptation (`ecu/README.md`, *Misfire
-  detection*).
+  it; where its wire is reached.
 
 ### A2. The manifold's pulses, on the second channel (was 0b)
 
@@ -153,17 +155,6 @@ front probe read by cylinder answered it for the floor** (`open.md` S1,
 *The mixture by cylinder, from the front probe*) — fed alike, 3's gas is
 not lean of 2's, so its fuel arrives; what the clamp would still read is
 a pulse dropping out in a swell, and no swell has come since `75`.
-
-### A4. The vacuum gauge again, filmed through a swell (was 0a)
-
-Nothing to buy, 30 minutes. The gauge of 14–15/10 read steady, but the
-swell was not known until 12/11 and nobody watched which state 3 was in.
-The same gauge on the same tee, the engine warm, the MFD in and showing
-3's share; the needle filmed in slow motion from 3's floor through a swell
-and its fall. A regular flick once a cycle that comes with the swell and
-goes with its fall names a valve of 3 (`open.md`, *How the vacuum gauge is
-read*). Chance: low, about 1 in 4 if it is a valve; a steady needle says
-nothing.
 
 ### A5. The plenum looked into through the throttle (was 0c)
 
@@ -282,54 +273,6 @@ second or more in 36 of 130 reopenings before the throttle model's fit, 2
 of 33 since (`tools/tipinscan.py`; `open.md` S12). Which limiter holds it
 — the transient's term, the cap, the count in register `9E` — can be read
 in the image with `m96dis.py`, at the desk, with no car.
-
-### C4. A recipe that takes the altitude factor out of the idle air (was step A)
-
-*The review of 16/12; not built.* The two curves on the factor in the idle
-air's chain flat at 128 (`0xA267`, slot `0x024A`; `0xA41D`, slot
-`0x0292`), eight cells, never with another change: whether the factor
-reaches the idle in the car and not only in the code. Its question went
-unanswered when the swing and the fit went into one image (17/12); taken
-only if the fitted model does not hold the factor.
-
-### C5. The two throttle bodies on the bench (was step 4)
-
-Half an hour, no car: the labels; the bore at the plate and 20 mm either
-side of it; the plate's diameter; the potentiometer's volts against the
-plate's angle on both at 5 V. It tells the bore from the potentiometer's
-curve — which of the two a remedy would have to mend. **Kept here** (*the
-owner*, 16/12) unless the factor is shown to reach the idle.
-
-### C6. The original throttle body back for one captured drive (was step 5)
-
-About an hour and a drive (its idle stop is worn 1–2 mm and its idle
-switch silent, so for the drive only): 098, the fault memory cleared, the
-protocol with VCDS 014 006 003. **Behind the model's fit** (the new body
-stays, *the owner*, 16/12): only if the fitted model does not hold the
-factor — read on 006 at a session's start and end. Its `--expect`, written
-into `plan.md` Part 2 if he takes it: the air over the model 0.95–1.0 at
-20–35°, every pull high, the idle predicted unmoved.
-
-### C12. Which change of 14–17/12 took the swell
-
-*New 21/12, from set F (`100`).* The factory's split at the idle on
-today's calibration gave 3 its old floor and no swell (`open.md` S1,
-*No swell of 3 since the fuel images*). **One such stop proves
-little** (*the owner*, 21/12): the original map had stops on the floor
-without a swell too (`67`, `72`), so first a second and a third F
-stop — **the second done, `113` (22/12, 20 minutes), again without a
-swell**; if the swell stays away on them, something else the images
-of 14–17/12 changed took it: the spark 8 steps earlier at the idle
-(`81`), the lambda controller's smaller swing and the throttle model's
-fit (`85`, together), the misfire gate (`86`, counts and does not act).
-A `-tel8` image with **one of them taken back at a time**, set F's four
-written over CAN (a SET, the trim off with it) for its stop, would say which — the spark first (one
-recipe step, `ecu/sparkmap.py`), then the swing, then the fit. What it
-gives: the swell's own cause apart from 3's floor — for H23 and H8 if it
-is the fit, for a lean margin's kernel if it is the spark (`open.md`,
-*Re-read 21/12, set F*). Its cost: a write and a captured evening for
-each, every one on a long warm stop (a swell's first minute has ranged
-0–17); risk none beyond F's own misfires on that stop.
 
 ### C19. The coil's charge at the idle
 
@@ -625,6 +568,17 @@ is ever made for another reason**, by what it would give:
   redundant: the front probe read by cylinder has 3's fuel arriving
   (`open.md` S1, *The mixture by cylinder, from the front probe*), and
   no reading asks for a raised resistance in 3's branch.
+- **The altitude factor taken out of the idle air, the two throttle
+  bodies on the bench, the original body back for a drive** (were C4, C5,
+  C6) — closed by the owner, 22/12: the model fitted to the new body is
+  in the ECU and nothing has shown the factor in the idle's figures
+  (`open.md` H23).
+- **The vacuum gauge filmed through a swell** (was A4) — closed by the
+  owner, 22/12: no swell has come since the fuel maps, so there is
+  nothing for it to catch.
+- **Which change of 14–17/12 took the swell** (was C12) — closed by the
+  owner, 22/12: a write and a captured evening for each change, for a
+  question about a swell that is gone.
 - **For S1 and S3 the reviews would not spend on** (*the owner decides;
   `plan.md` is unchanged*): 6n as a reading for the idle, 8u the rail's gauge, 8af the supply's cables, 8ag the
   breather, 8e's checks, H2's leak, H8's throttle — none can pick a
@@ -732,4 +686,4 @@ the cap is learnt from the meter against a throttle model and stood at
 path into the warm idle is the idle air — a path in the code, not an
 effect in the data. **Since the model's fit** (17/12, `85`): 006.4 −1.6 %,
 every pull high; whether the factor now stands still is read on 006 at a
-session's start and end. C4, C5 and C6 are what is left of it.
+session's start and end. C4, C5 and C6 were what was left of it (closed 22/12).
