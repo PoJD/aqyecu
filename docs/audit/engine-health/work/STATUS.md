@@ -1,6 +1,6 @@
 # R6 and C14 · resume here
 
-Snapshot `tel8-r6-20261222` · 12/32 completed · 3 in progress · 0 blocked.
+Snapshot `tel8-r6-20261222` · 13/32 completed · 2 in progress · 0 blocked.
 
 Read [SPEC.md](SPEC.md) before resuming. Run from the repository root.
 
@@ -10,13 +10,11 @@ Read [SPEC.md](SPEC.md) before resuming. Run from the repository root.
 
 **In progress · C03 · Challenge the C14 interpretation** · started 2026-12-22 15:57:51 CET
 
-**In progress · R02 · Check held B and trim transitions** · started 2026-12-22 15:52:26 CET
-
 **In progress · E02 · Review trim arithmetic and limits** · started 2026-12-22 15:58:46 CET
 
-**Next: E04 · Review retained factors and startup ordering**
+**Next: R03 · Assess comparability with earlier runs**
 
-Recheck retained bytes, validation order, interrupted saves and restore defaults with bounded offline cases. Explain residual exposure before the first integrity check.
+Match comparable states across tel6, tel7 and tel8, document exclusions, sample sizes and residual confounding. Do not extrapolate to unobserved loads or cold starts.
 
 [Task definitions](tasks/queue.json) · [Inputs](MANIFEST.json) · [Findings](findings/INDEX.md) · [Prior work](INVENTORY.md)
 
@@ -34,8 +32,8 @@ Recheck retained bytes, validation order, interrupted saves and restore defaults
 | [C02](results/C02.json) | done | Compare C14 on matched windows | C01, D03 |
 | C03 | **in progress** | Challenge the C14 interpretation | C02 |
 | [R01](results/R01.json) | done | Check first start and restart | D02, S02 |
-| R02 | **in progress** | Check held B and trim transitions | R01 |
-| R03 | waiting | Assess comparability with earlier runs | R02, D03 |
+| [R02](results/R02.json) | done | Check held B and trim transitions | R01 |
+| R03 | ready | Assess comparability with earlier runs | R02, D03 |
 | [E01](results/E01.json) | done | Trace image and calibration differences | S02 |
 | E02 | **in progress** | Review trim arithmetic and limits | E01 |
 | E03 | waiting | Review eligibility and reset logic | E02, R02 |

@@ -1,13 +1,23 @@
 {
   "task": "R02",
   "basis": "d21d1c427014622bb253e2c0e5ed50e5e9e844eb45ae0b87df9915958ea3b4f8",
-  "state": "in_progress",
-  "summary": "",
-  "method": "",
-  "evidence": "",
-  "limitations": "",
-  "follow_up": "",
-  "scripts": {},
-  "findings": [],
-  "started_at": "2026-12-22T14:52:26+00:00"
+  "state": "done",
+  "summary": "107 holds TEMP B. 108 starts on IMAGE B, shows 11 paired steps and ends with the same learned four still visible at zero rpm. Observed directions and spacing fit the trim rule within sampling uncertainty. The live page starts counting early.",
+  "method": "From clean aqyecu 012cae494f1f0b22707f13d6df393759e899edf5 with W the absolute path to this audit's docs/audit/engine-health/work run python3 -IB \"$W/scripts/R02.py\" > /tmp/R02.jsonl with Python 3.10+ and assertions on. Expect two lines, 1068121 and 1349850 frames. Stream manifest blobs 107–108, check blob IDs, D01 timing and fields, R01 status CRC. Times are integer ms from first frame per file, four in 1/3/4/2 order.\nCompare H/plan.md:60–67,195–204,1005–1010 and its cited H/open.md:1952–1985 with ecu/cyl_recipes.json:158–164 and ecu/m59tel.py:379,396–400,1980–2021,2082–2093,2210–2235. Reconstruct eligibility on 6B0 page 0 using latest locked IMAGE, 0 < 280 rpm <= 1200, qualified 1A0 <1 km/h as standstill proxy, band 1 learned, counting and 6B1 page 3 b5 bit 2 closed. Any coolant. Drop context across retained-bus gaps >100 ms. Compare tools/livepage.py:125–146,339–362,380–405,454–464 with the same data.\nCount one evaluation per observed change of page-zero batch modulo 8, omit first sample, skip 32 eligible changes on entry or after an ineligible change. Preserve partial sums conceptually across interruptions. Compare elapsed changes to nearest 256 multiple and repeat adding skipped modulo advances. For direction only take last 256 settled changes through each first new status, pairing roughness with first following page 1 within 60 ms before next change. Floor signed raw /16, clamp to ±127 and divide by 16 for means in threshold units.",
+  "evidence": "All 26039 statuses valid v6 release 6, rejection clear. 107 all 11699 locked TEMP number 4, B (128/138/134/128), 29–2004917. Band first set 818865. Other conditions together 1368114–2004956, 14794/41151 pages and 4246/19090 changed batches, zero eligible under TEMP. Already turning at first rpm. D02 estimates 42876 ms unobserved before 108. No observable request or transition latency between files.\n108 all 14340 IMAGE number 0. Initially locked B at 0, even before first positive rpm at 594. Above 1200 at 1436–3596. Band already set. Ineligible on pages 119–11668, counting off through 6230 and front loop open through 11541. Closed first 11700. Eligible 11748–501722 (11414 pages), counting off 501762–506642 (118), eligible again 506682–2468820 (45361). Ineligible after gap 2470737–2476217. Total 56775/57301 eligible pages, 16284/16405 changed batches, 16220 after two settles (63 full windows + 92). Of eligible changes 208 span page gaps >=100 ms, including all three double advances. Counting both gives 16223 settled. Only 15124/16284 with status and loop ages <=240 ms and speed and rpm ages <=100 ms. Max ages respectively 1159/1970/27/35 ms.\nFirst new status and gaining/losing cylinder: 54549 +1/−3, 93267 +4/−3, 131665 +1/−2, 247178 +4/−2, 913382 +2/−3, 952098 +4/−2, 990655 +4/−1, 1144569 +2/−4, 1529829 +4/−3, 1876211 +2/−4, 2184675 +4/−2. Sum 528 throughout, each within four of B. Four by 8 min and eight by 25 min from file start against the reported replay's 5–10 and about 20. Nearest windows 1/2/3/6/23/24/25/29/39/48/56. First new status 42801 ms after first eligible change. Last old to first new brackets 159–318 ms. First new minus estimated boundary −557 to +2 ms, −119 to +2 with modulo advances. Direction matches 11/11 using 248–256 pairs per step, all estimated spreads >0.3. Unchanged windows do not require a step.\nCylinder 3 at 134 on 5395 successive running statuses 1529829–2468822 (938.993 s, max spacing 961 ms), consistent with the reported ten-minute criterion miss. Splitting at >240 ms leaves at most 26.558 s together. Cylinder 4 reaches 138 on three stretches. Last positive rpm 2468827. Bus gap 2468896–2470616. Final 129/134/138/127 reappears on all 35 later statuses to 2476135, 14 locked then 21 unlocked from 2472805. Zero rpm 2470703–2476232.",
+  "limitations": "High confidence in recorded bytes, moderate in eligibility and direction, low in exact timing. Speed and rpm proxies differ from internal bytes. Asynchronous samples, stale fields, unobserved batch wraps and missing pairs can move boundaries. Anchoring on observed steps tests compatibility only. Negative offsets reflect reconstruction uncertainty. No internal accumulator, commit or actuator times. The 160 ms running SET expectation (m59tel.py:2071–2080) cannot be tested here. A lock bit alone does not establish running. No uninterrupted coverage, confirmed power cycle, restart after 108 or subsequent SET/RESTORE sequence in scope.",
+  "follow_up": "Carry the 108 interruption and stale-field sensitivity into E03 and compare the proxy in the live-page review. Check later captures separately for the reported retention through SETs and reset. No operating decision follows.",
+  "scripts": {
+    "R02.py": "0388a9db0cb1dc89a9a566985a3d98cc10f32be255e605bc0f1ada287476252f"
+  },
+  "findings": [
+    {
+      "id": "R02.1",
+      "severity": "medium",
+      "claim": "The live page counts an initial open-loop interval toward trim progress in 108.",
+      "evidence": "tools/livepage.py:454–464 uses the nonzero controller word. All 113949 words are nonzero. Its page-zero proxy opens at 6270, 5478 ms before the first eligible page using the recorded loop bit (ecu/m59tel.py:379,500,2215–2216). This adds 130 pages and 40 changed batches. Reconstructed first live window ends at 48548, 6001 ms before the first new status at 54549. The loop-bit estimate ends at 54667.",
+      "impact": "High confidence in the signal mismatch. Initial window progress and roughness attribution can be early. This does not establish a premature ECU step.",
+      "action": "Use fresh front-loop closure evidence or label the window unavailable. Include the 108 startup and counting interruption in offline regression checks."
+    }
+  ]
 }

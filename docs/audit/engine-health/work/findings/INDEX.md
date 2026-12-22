@@ -17,3 +17,4 @@ Provisional IDs only. An empty register does not establish safety.
 - [C01.3](../results/C01.json) · low · The session commit transposes the last two F entries relative to status.
 - [C02.1](../results/C02.json) · medium · For 110 C1, both the work and weak-rate differences reverse sign with the B reference.
 - [R01.1](../results/R01.json) · medium · The reported absence of missing status is supported only under a bounded in-file loss definition.
+- [R02.1](../results/R02.json) · medium · The live page counts an initial open-loop interval toward trim progress in 108.
