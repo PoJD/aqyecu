@@ -587,6 +587,7 @@ date; the files `test/fixtures/vcds/vcds-*-032*.csv`):
 | 22/12, 11:54 | **−6.25 / +7.81** (the display's page 6, the engine running) | A minute into the warm idle of the first daylight drive with the trim running (no capture); the four at 132 / 126 / 134 / 136 on 1 / 2 / 3 / 4, the sum 528 |
 | 22/12, 12:16 | **−7.81 / +7.81** (the display) | The end of that drive: seven minutes of warm idle in all, one full-throttle pull (*the owner*; Air 91.65 g/s at most), the intake at 21 °C — **the idle cell two steps down within the drive** |
 | 22/12, 14:00 | **−7.81 / +8.59** (the display) | The end of the second drive: 54.7 km on the trip, no pull, two minutes of warm idle, the intake at 26 °C (48 at most) — **the part-load cell a step up, at the top of its range** |
+| 22/12, 19:16 | **−7.03 / +7.03** (the display's page 6) | The last drive before release 7's write, a short one (oil 77–79 °C, no warm stop, no pull): both cells a step under 14:00's size; the last 032 before the write resets it |
 
 ## What the data say
 

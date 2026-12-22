@@ -58,30 +58,29 @@ night **the trim's target for cylinders 1 and 3** built into it — its
 third build, none written). **No audit before this write** (*the
 owner*, 22/12 night). A laptop session at the car, **on his word for
 22/12 night**.
-1. **Before, cold, the ignition on, the MFD in**: Adapt1 and Adapt2 off
-   page 6, **CylConfig off page 3 and Learn off page 4**, said to the
-   session. The fault memory by VCDS, or with the USBtin in by
-   `ecuclear.py` listening.
-2. **The write**, the black cable: `python ecu/flash_m59.py write …
+**Before the write nothing is read at the car** (*the owner*, 22/12
+night): the display's photographs of 19:16 stand for it — Adapt1 −7.03,
+Adapt2 +7.03, CylConfig 6437, Learn 11, Fault 0 (`display.csv`).
+1. **The write**, the black cable: `python ecu/flash_m59.py write …
    --recipe cylb-adv8-swing6-throttle-gate-wot4-air-target-closed-tel8 --slow`,
    its output to a file, `ecu/writewatch.py FILE` by Monitor.
-3. The cable out, the ignition off a minute, on. He is asked whether he
+2. The cable out, the ignition off a minute, on. He is asked whether he
    clears the other units' codes and runs 098 now; both optional.
-4. **The USBtin in, the engine stopped**: `python tools/ecufuel.py
+3. **The USBtin in, the engine stopped**: `python tools/ecufuel.py
    --release 7` (listening, nothing sent) — the release and whose four
    the status carries, said to him.
-5. **The capture from before the start**, `framecheck.py` on its first
+4. **The capture from before the start**, `framecheck.py` on its first
    minute. **A drive of twenty minutes and more, town and road, as he
    drives every day**: 3rd and 4th at a light held pedal between 1,800
    and 3,300 rpm for most of it, the pedal let go and taken up again as
    the road asks. **No pulls are asked.** A "teď" from him at a jerk,
    if he feels one — at a held pedal or at a release — with which of
    the two it was.
-6. **Then the warm stop, 25 minutes** (the target moves the idle): the
+5. **Then the warm stop, 25 minutes** (the target moves the idle): the
    everyday state, the A/C off, the parking brake on, nothing touched,
    **the trim left running** — no request sent. The session says from
    the bus when the 25 minutes have run.
-7. "konec", and the session's usual end. From this write on **every
+6. "konec", and the session's usual end. From this write on **every
    line at the car carries `--release 7`**.
 
 ## The trim — left running
