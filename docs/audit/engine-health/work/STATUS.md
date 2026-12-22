@@ -1,6 +1,6 @@
 # R6 and C14 · resume here
 
-Snapshot `tel8-r6-20261222` · 15/32 completed · 2 in progress · 1 blocked.
+Snapshot `tel8-r6-20261222` · 15/32 completed · 3 in progress · 1 blocked.
 
 Read [SPEC.md](SPEC.md) before resuming. Run from the repository root.
 
@@ -12,9 +12,9 @@ Read [SPEC.md](SPEC.md) before resuming. Run from the repository root.
 
 **In progress · E03 · Review eligibility and reset logic** · started 2026-12-22 16:03:24 CET
 
-**Next: E07 · Review spark, temperature and protection paths**
+**In progress · E07 · Review spark, temperature and protection paths** · started 2026-12-22 16:04:59 CET
 
-Map active spark and intake temperature changes, interpolation edges, knock evidence and remaining safeguards. Identify unsupported load or temperature claims.
+Waiting for active tasks to finish.
 
 **E04 blocked** · Obtain an authorized, independently verified offline review of E04 acceptance criteria before resuming dependent work.
 
@@ -42,7 +42,7 @@ Map active spark and intake temperature changes, interpolation edges, knock evid
 | [E04](results/E04.json) | blocked | Review retained factors and startup ordering | E01, S03 |
 | E05 | waiting | Review CAN recovery and timing | E04 |
 | E06 | waiting | Review fuel and lambda interactions | E03 |
-| E07 | ready | Review spark, temperature and protection paths | E01 |
+| E07 | **in progress** | Review spark, temperature and protection paths | E01 |
 | E08 | waiting | Review front probe and calibration evidence | E05 |
 | E09 | waiting | Review offline write and rollback checks | S02, E04 |
 | X01 | waiting | Verify converter compatibility | D01, E05 |
