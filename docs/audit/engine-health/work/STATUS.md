@@ -1,6 +1,6 @@
 # R6 and C14 · resume here
 
-Snapshot `tel8-r6-20261222` · 7/32 completed · 0 in progress · 0 blocked.
+Snapshot `tel8-r6-20261222` · 7/32 completed · 3 in progress · 0 blocked.
 
 Read [SPEC.md](SPEC.md) before resuming. Run from the repository root.
 
@@ -8,9 +8,15 @@ Read [SPEC.md](SPEC.md) before resuming. Run from the repository root.
 
 `python3 -I docs/audit/engine-health/work/scripts/queue.py next`
 
-**Next: D03 · Check recognition and denominators**
+**In progress · D03 · Check recognition and denominators** · started 2026-12-22 14:53:49 CET
 
-Compare stroke counts, 014 updates and eligible windows. Establish which counters can be aligned and which cannot. Report exposure by cylinder and uncertainty.
+**In progress · C01 · Reconstruct the C14 sequence** · started 2026-12-22 14:53:49 CET
+
+**In progress · R01 · Check first start and restart** · started 2026-12-22 14:53:49 CET
+
+**Next: E01 · Trace image and calibration differences**
+
+Map active recipe changes to address ranges, overlaps, alignment and integrity coverage using source or available authorized offline evidence. Mark byte-level checks unverified without the images.
 
 [Task definitions](tasks/queue.json) · [Inputs](MANIFEST.json) · [Findings](findings/INDEX.md) · [Prior work](INVENTORY.md)
 
@@ -23,11 +29,11 @@ Compare stroke counts, 014 updates and eligible windows. Establish which counter
 | [S03](results/S03.json) | done | Reconcile earlier reviews | S01 |
 | [D01](results/D01.json) | done | Check the telemetry decoder | P01 |
 | [D02](results/D02.json) | done | Check capture boundaries and time alignment | D01 |
-| D03 | ready | Check recognition and denominators | D02 |
-| C01 | ready | Reconstruct the C14 sequence | D02 |
+| D03 | **in progress** | Check recognition and denominators | D02 |
+| C01 | **in progress** | Reconstruct the C14 sequence | D02 |
 | C02 | waiting | Compare C14 on matched windows | C01, D03 |
 | C03 | waiting | Challenge the C14 interpretation | C02 |
-| R01 | ready | Check first start and restart | D02, S02 |
+| R01 | **in progress** | Check first start and restart | D02, S02 |
 | R02 | waiting | Check held B and trim transitions | R01 |
 | R03 | waiting | Assess comparability with earlier runs | R02, D03 |
 | E01 | ready | Trace image and calibration differences | S02 |
