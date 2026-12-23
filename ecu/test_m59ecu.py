@@ -21,7 +21,7 @@ def ecu(code, vectors=(), at=(), **kw):
         img[a:a + len(b)] = b
     for a, v in vectors:
         img[a:a + 2] = v.to_bytes(2, "little")
-    e = m59ecu.Ecu(img, **kw)
+    e = m59ecu.Ecu(img, company=False, **kw)
     e.power()
     return e
 
@@ -155,6 +155,38 @@ class Bus(unittest.TestCase):
         self.assertEqual(e.can.r[0xC1] & 3, 2)
         self.assertEqual(e.can.r[0xC6] >> 4, 7)
         self.assertEqual(bytes(e.can.r[0xC7:0xCE]), bytes(range(7)))
+
+
+class Injection(unittest.TestCase):
+    def test_a_word_written_is_an_injection_and_none_is_none(self):
+        e = ecu(STORE_W(0xE002, 0x10000 - 8000) + b"\x27\xFE")
+        e.run(0.001)
+        self.assertEqual(e.pulses(), [0, 8000, 0, 0])
+
+
+class Speed(unittest.TestCase):
+    def test_the_road_speed_stands_whatever_the_program_writes(self):
+        e = ecu(b"\xC7\x01\x79\xD2\x00" + b"\x27\xFE")     # STB 00,D279[00]
+        e.drive(64)
+        e.run(0.001)
+        self.assertEqual(e.m[0xD279], 50)
+
+
+class Back(unittest.TestCase):
+    def test_the_ecu_put_back_runs_the_same_again(self):
+        code = (STORE(0x1F98, 0xC2) + STORE(0x1F9C, 0xE8) + STORE_W(0x1F60, 0x11)
+                + b"\x07\x30" + bytes((0x27, 0xFC)))
+        e = ecu(code)
+        e.crank(1000)
+        e.run(0.01)
+        was = e.save()
+        ends = []
+        for _ in range(2):
+            e.run(0.05)
+            ends.append((bytes(e.m), e.cpu.pc, e.cpu.states, e.timer(1), e.half))
+            e.back(was)
+        self.assertEqual(ends[0], ends[1])
+        self.assertAlmostEqual(e.time, 0.01, delta=1e-5)
 
 
 class Noise(unittest.TestCase):

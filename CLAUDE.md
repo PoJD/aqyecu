@@ -76,7 +76,19 @@ ecu/              the engine ECU (M5.9.2): Stage Z's image tools; no image
                   ever committed. **`flash_m59.py` is run without `--exe`,
                   and its default ecuflash is never changed** (*the
                   maintainer*, 15/12: the release locks this ECU out;
-                  `ecu/README.md`). **The main spark map is read and
+                  `ecu/README.md`). **No image but the original is written
+                  before it has passed `ecu/preflash.py`** (*the
+                  maintainer*, 23/12/2026: an emulator of the ECU, its
+                  checks before anything goes to the car): the image run
+                  whole from its reset on `ecu/m59ecu.py`, the ECU at
+                  the desk — **in the cloud, by the session that builds
+                  the image, unasked**, `preflash.py IMAGE ORIG --before
+                  THE_IMAGE_IN_THE_CAR --recipe NAME --write` (about
+                  three minutes, in the background), its verdict in
+                  `ecu/preflash.json` committed with the image's
+                  changelog section; `flash_m59.py write` refuses an
+                  image without one; `ecu/README.md`, *The whole ECU at
+                  the desk*, *The gate before a write*. **The main spark map is read and
                   changed with `ecu/sparkmap.py`** (*the maintainer*,
                   19/12: it will be changed again, and is never to be
                   found with the disassembler anew) — `show`, `line`,
@@ -307,6 +319,10 @@ cd tools && for t in test_*.py; do echo "$t: $(python3 -m unittest ${t%.py} 2>&1
 cd ecu   && python -m unittest discover -p "test_*.py"
 python tools/fixturesummary.py --check      # every fixture against summary.json
 ```
+
+The checks of an image itself, `ecu/preflash.py`, need the owner's original
+and are run by hand on the very image to be written (*Where everything
+lives*); CI runs the desk's own tests alone.
 
 The firmware's own gates (the C suite, `replay.py --host-build`,
 `checkdocs.py`, XC8) are canfuel's and run there.
@@ -570,7 +586,9 @@ his phone. Check the platform and for a VCDS install; if unclear, ask once.
   before the black cable goes in, **Adapt1 and Adapt2 as he reads them
   off the MFD's page 6** (the write resets 032; VCDS 032 055 only
   without the MFD) and the fault memory — by VCDS, or with the USBtin
-  in by `ecuclear.py` listening (the image in the ECU sends 0x6B1); then
+  in by `ecuclear.py` listening (the image in the ECU sends 0x6B1); the
+  image's verdict looked up (`ecu/preflash.py --verdict SHA256`: "may be
+  written", else no write; the laptop runs none of the checks); then
   `flash_m59.py write … --recipe NAME --slow` with the black cable (every
   write since `ecu8` used `--slow`; `ecu11`'s first try without it failed
   at the wake, nothing erased), its output redirected to a file and its

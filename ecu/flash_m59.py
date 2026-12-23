@@ -31,7 +31,10 @@ over a success line), 3 cancelled, 4 no verdict line.
           a Stage Z image (lowered, or raised with --advance) or a shaped
           image (--recipe NAME, m59img.RECIPES) that passes `m59img.py
           verify` (NefMoto's own preparation included) is written; anything
-          else is refused before the cable is opened. The maintainer's
+          else is refused before the cable is opened. **So is any image but
+          the original without a passed verdict of `preflash.py`** (the
+          owner, 23/12/2026; README, *The gate before a write*): the cloud
+          runs the image whole at the desk, this looks its SHA-256 up. The maintainer's
           session uses --recipe and --slow (CLAUDE.md, *The ECU write
           session at the car*).
 """
@@ -47,6 +50,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import m59img  # noqa: E402
+import preflash  # noqa: E402
 
 # The local build of NefMoto's source (README, *The ecuflash that reads*),
 # the only ecuflash that writes this ECU: the release v1.9.9.3 asks for
@@ -237,6 +241,12 @@ def main(argv=None):
                          + ": " + "; ".join(bad))
             what = (f"Stage Z, {way} {a.steps} steps"
                     + (", idle rows only" if a.idle_only else ""))
+        if sha != m59img.ORIGINAL_SHA256:           # the way back is never held up
+            why = preflash.refusal(sha)
+            if why:
+                sys.exit(f"REFUSED, not passed at the desk: {why}\n(sha256 {sha}; "
+                         "ecu/README.md, *The gate before a write*)")
+            what += "; passed at the desk (preflash.py)"
         print(f"image   {a.image}\nsha256  {sha}\nwhat    {what}\n"
               "NefMoto sends it unchanged (checked)")
         if not a.yes and not ask(

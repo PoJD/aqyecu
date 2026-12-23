@@ -59,7 +59,7 @@ what it gave is `refuted.md` D19, *Release 9 read*.
 ## Next — release 10 and the converter that reads it, together
 
 `cylb-adv8-swing6-throttle-gate-wot4-air-target-closed-cut-cap-tel9`,
-SHA-256 `55d42a29…df3d`, with the converter's **7.1** (cut 23/12). **Its day
+SHA-256 `3a341476…a590`, with the converter's **7.1** (cut 23/12). **Its day
 is the owner's word.** Should another change join it before, the image
 is built anew under the same number (`../../ecu/changelog.md`, *Versions*)
 and the SHA-256 here is the new one's. Until then release 9 is driven as
@@ -72,7 +72,9 @@ sessions*, below).
    with the USBtin in).
 2. The image built on the laptop from the original and checked:
    `python ecu/m59img.py shaped ORIG <name>.bin --recipe <name>`, then
-   `verify ORIG <name>.bin --recipe <name>`; the SHA-256 as above.
+   `verify ORIG <name>.bin --recipe <name>`; the SHA-256 as above. **Then
+   `python ecu/preflash.py --verdict <the whole SHA-256>`: "may be
+   written"** — anything else, no write (`flash_m59.py` refuses it too).
 3. The battery on a charger; the black cable; `python ecu/flash_m59.py
    write <name>.bin --orig ORIG --out DIR --recipe <name> --slow`, followed
    by `ecu/writewatch.py`.
@@ -504,8 +506,24 @@ write it, asked only to find what is wrong (**done 23/12: nothing that stops
 the engine; two weaknesses, both put right in this build** — the knock guard
 of the spark added over CAN stood still with the ECU off the bus, and a kept
 record's cells were not held to their limits at a start; `../../ecu/README.md`,
-*The frames made anew and the tuning over CAN*), and the check before the
-first start.
+*The frames made anew and the tuning over CAN*), the gate at the desk, and the
+check before the first start.
+
+**The gate at the desk** (*the owner*, 23/12/2026: an emulator of the ECU, its
+checks passed before any image is written; `../../ecu/README.md`, *The gate
+before a write*). **No image but the original is written without a passed
+verdict of `ecu/preflash.py`**, which runs it whole from its reset on the ECU
+rebuilt at the desk; release 9, the way back, has its own. **It has earned its
+place already**: release 10 as first built took every request for the spark
+and showed it on 0x6B6, and never moved a coil at full throttle — the hook
+stood where the program passes with the pedal released. The second reading
+had run that hook by itself 60,000 times and found it right, which it was;
+nothing asked when the ECU comes to it. The check before the first start could
+not have seen it either: the engine stands. The search for the spark would
+have run its two or three drives with pulls on nothing. Put right in four
+bytes, the image built anew under the same number. **What the gate does not
+show** is the write itself, the electrics and how the engine answers: the
+check before the start and the drive stay as they are.
 
 **Why the way back asks for `--expect image`**: release 9 does not know the
 tuning's bytes in the kept RAM and takes them for foreign ones. Every write

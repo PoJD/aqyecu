@@ -49,7 +49,8 @@ made anew and the spark and the fuel moved over CAN. **After its first drive
 the fuel and the spark are found with it, a step at a time** (*the owner*,
 23/12: C23 and C32 taken into `plan.md`, *After that drive is read*).
 Every new frame and request is checked before the first start (no audit: the
-auditor's credits have run out); after it comes
+auditor's credits have run out), and **no image is written before it has run
+whole at the desk and passed** (*the owner*, 23/12: `ecu/preflash.py`); after it comes
 the spring's session (`plan.md` Step 3).
 
 **What holds the work up:**
@@ -956,6 +957,35 @@ in `ecuframe.py --faults`, in `ecuclear.py`'s listening and on the live
 page**: the tests complete and the tests left. *Not read*: which bit of
 `C51D` is which test — 100.1's eight digits against the label — and
 what a write of the flash leaves of them.
+
+### F11. The ECU at the desk driven by a recording
+
+*New 23/12 (the owner: an emulator of the ECU); its first two steps, the
+processor and the board, and the gate every image passes before a write are
+done the same day: `ecu/README.md`, *The whole ECU at the desk*, *The gate
+before a write*.* What is left is the third.
+
+**What there is**: an image runs from its reset, the crank at any steady
+speed, the sensors at what they are given; two images are held beside each
+other at the coils and the injectors.
+
+**What it would be**: a capture as the input — the engine speed, the air,
+the plate, the coolant and the front probe from the ECU's own frames
+(`116` has them every 10 ms), and the ECU's answer held to what the car's
+sent at that moment: the load, the spark, the lambda controller, the frames.
+- **It would say how true the desk is**, which nothing does yet but the
+  steady points and the known differences between releases.
+- **A new image would be run through an old drive** before it is written: an
+  upshift with the cap raised, a pedal held at the switch, with the ECU's own
+  timing between its slow loop and the crank.
+- **It would not say what the engine does with it**: the recording's air and
+  speed are the old image's. For the idle and the knock the car stays.
+
+*Reasoned*: the work is in the air mass meter's voltage from its grams a
+second, the wheel's speed inside a turn, and the start of the recording from
+the right kept RAM. A few hours of a session for the first drive, no work on
+the car. **Of use when an image changes something that depends on time** —
+the cap, the cut, the trim —, less for a cell of a map.
 
 ## G. A new board — closed 18/12/2026
 

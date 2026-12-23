@@ -56,6 +56,10 @@ class Flash(unittest.TestCase):
                               hashlib.sha256(self.orig).hexdigest())
         p.start()
         self.addCleanup(p.stop)
+        p = mock.patch.object(flash_m59.preflash, "refusal", side_effect=lambda sha: self.why)
+        self.why = None                     # what the desk's gate says of the image
+        p.start()
+        self.addCleanup(p.stop)
         self.origf = self.path("orig.bin", self.orig)
         self.z4, _ = m59img.stagez(self.orig, 4)
         self.z4f = self.path("z4.bin", self.z4)
@@ -152,6 +156,15 @@ class Flash(unittest.TestCase):
             self.flash("write", self.z4f, "--orig", self.origf, "--out",
                        out, "--advance", "--yes")
         self.assertEqual(self.called(), [])
+
+    def test_write_refuses_what_the_desk_did_not_pass(self):
+        self.why = "no verdict"
+        out = os.path.join(self.d, "o")
+        with self.assertRaises(SystemExit) as x:
+            self.flash("write", self.z4f, "--orig", self.origf, "--out", out, "--yes")
+        self.assertIn("no verdict", str(x.exception))
+        self.assertEqual(self.called(), [])
+        self.assertEqual(self.flash("write", self.origf, "--orig", self.origf, "--out", out, "--yes"), 0)
 
     def test_write_asks_first(self):
         out = os.path.join(self.d, "o")

@@ -38,6 +38,9 @@ US = 8                              # states a microsecond: a count of TIMER1
 RAM = (0xC000, 0xE000)              # the RAM beside the CAN controller and the latch
 LATCH = 0xE040
 CAN = 0xE800
+COILS = 0xE02A                      # the two coils, bits 0 and 1: 0 while they charge
+PULSE = 0xE000                      # four words, the firing order: where an injector closes, in
+#                                     the counts of a timer read at 0xE010 (at the desk 0)
 NEVER = 1 << 62
 
 # the interrupts by their numbers (the manual's Table 5-3)
@@ -68,7 +71,7 @@ class Can:
     def read(self, a):
         v = self.r[a]
         if a == 1:
-            self.r[1] = v & ~0x18 & 0xFF | (v & 0x07)   # RxOK, TxOK read once
+            self.r[1] = v & 0xE7                    # RxOK, TxOK: read once
             return v | (0x80 if self.off else 0)
         if a == 0 and self.off:
             return v | 0x01
@@ -93,7 +96,7 @@ class Can:
                 self.off = False
                 self.look()
             return
-        r[a] = v
+        r[a] = v if a != 1 else r[1] & 0xE0 | v & 0x1F   # the controller's own bits stay
 
     def look(self):
         """The next frame asked for, taken onto the wire."""
@@ -113,7 +116,7 @@ class Can:
         r = self.r
         o = n << 4
         r[o | 1] = r[o | 1] & 0xCF | 0x10            # TxRqst cleared
-        r[1] |= 0x08                                 # TxOK
+        r[1] = r[1] & 0xF8 | 0x08                    # TxOK, the last error none
         ident = (r[o | 2] << 8 | r[o | 3]) >> 5
         size = min(r[o | 6] >> 4, 8)
         self.ecu.sent.append((self.ecu.time, ident, bytes(r[o + 7:o + 7 + size])))
@@ -138,7 +141,7 @@ class Can:
             r[o | 1] = r[o | 1] & 0xF0 | 0x02 | (0x08 if lost else 0x04)
             r[o | 6] = len(data) << 4 | r[o | 6] & 0x0F
             r[o + 7:o + 7 + len(data)] = data
-            r[1] |= 0x10
+            r[1] = r[1] & 0xF8 | 0x10                # RxOK
             return n
         return None
 
@@ -150,7 +153,7 @@ class Can:
 
 
 class Ecu:
-    def __init__(self, image, ram=0x00, analog=None):
+    def __init__(self, image, ram=0x00, analog=None, company=True):
         if len(image) != 0x40000:
             raise ValueError("an image is 262,144 bytes")
         self.flash = bytes(image)
@@ -164,13 +167,18 @@ class Ecu:
         for p in range(0xE1, 0x100):                # answers nothing: a read of it stops
             self.slow[p] = 1
         self.fill = ram
+        self.held = {}                              # cells that keep their value whatever is written
+        self.company = company                      # the other units' frames on the bus
         self.analog = dict(analog or {})
         self.pins = {}
         self.sent = []
         self.outputs = []                           # (time, channel, level) of the EPA's pins
         self.resets = []
+        self.fuel = [[], [], [], []]                # every injection's counts, the firing order
+        self.coils = []                             # (time, the byte, the crank's angle)
         self.serial = []                            # (time, byte) out of the serial port
         self.rpm = 0
+        self.shape = None                           # a tooth's time by the half tooth, 0-239, over the mean
         self.writes = None                          # a list: every write outside the registers
         self.bank = 0
         self.inst = False
@@ -196,7 +204,41 @@ class Ecu:
         if kept is not None:
             m[RAM[0]:RAM[1]] = kept
         self.can = Can(self)
+        self.at.clear()
+        self.rpm = 0
         self.reset()
+        if self.company:
+            self.units()
+
+    KEPT = ("bank", "inst", "t", "epa", "full", "pend", "level", "ad_done", "tx_done", "wd", "wd_at",
+            "when", "over", "rpm", "half", "turn", "tooth")
+
+    def save(self):
+        """The whole ECU as it stands between two instructions, for `back()`,
+        as often as wanted."""
+        c, copy = self.cpu, self._copy
+        return (bytes(self.m), bytes(self.can.r), self.can.sending, self.can.off,
+                {k: copy(getattr(self, k)) for k in self.KEPT if hasattr(self, k)},
+                {k: list(v) for k, v in self.at.items()}, len(self.sent), len(self.outputs), len(self.coils),
+                len(self.serial), [len(f) for f in self.fuel], (c.pc, c.psw, c.states, c.attn, c.due), bytes(self.slow))
+
+    def _copy(self, v):
+        return [self._copy(x) for x in v] if isinstance(v, list) else v
+
+    def back(self, was):
+        """The ECU as `save()` found it."""
+        c = self.cpu
+        self.m[:], self.can.r[:], self.can.sending, self.can.off = was[0], was[1], was[2], was[3]
+        for k, v in was[4].items():
+            setattr(self, k, self._copy(v))
+        self.at = {k: list(v) for k, v in was[5].items()}
+        for of, n in zip((self.sent, self.outputs, self.coils, self.serial), was[6:10]):
+            del of[n:]
+        for of, n in zip(self.fuel, was[10]):
+            del of[n:]
+        c.pc, c.psw, c.states, c.attn, c.due = was[11]
+        self.slow[:] = was[12]
+        c.rekey()
 
     def ram(self):
         """The RAM as it stands, for the next `power()`: what the ECU keeps."""
@@ -333,11 +375,16 @@ class Ecu:
                 self.bank = v & 0x0F
                 self.cpu.rekey()
         elif page == 0xE0 and a < 0xE050:
+            if a == COILS and v != self.m[a]:
+                self.coils.append((self.time, v, self.angle()))
             self.m[a] = v
+            if PULSE <= a < PULSE + 8 and a & 1:    # a word's high byte: an injection
+                k = a - PULSE >> 1
+                self.fuel[k].append(-(self.m[a - 1] | v << 8) & 0xFFFF)
         elif page == 0x1F:
             self._sfr_write(a, v)
         elif RAM[0] <= a < RAM[1] or a < 0x200 or 0x400 <= a < 0x500:
-            self.m[a] = v                           # the watched pages while `writes` is a list
+            self.m[a] = self.held.get(a, v)         # a page watched (`writes`) or with a cell held
         else:
             raise Fault(f"a write of {v:02X} to {a:04X}, where nothing takes it, "
                         f"near {self.cpu.pc:04X}")
@@ -418,7 +465,7 @@ class Ecu:
         """The ten bits of a channel (0-7) with the multiplexers as they
         stand (`0xE03D`): `analog[(mux, channel)]`, `analog[channel]`, a number
         or a function of the ECU."""
-        mux = self.m[0xE03D]
+        mux = self.m[0xE03D] & 7
         v = self.analog.get((mux, channel), self.analog.get(channel, 512))
         return v(self) if callable(v) else v
 
@@ -511,6 +558,20 @@ class Ecu:
                 if e and e[0] == 1 and e[1] == self.t[1][0]:
                     self.match(n)
 
+    # ---- the other units
+    UNITS = ((0x1A0, 7.5, "00400100FEFE001B"), (0x320, 20, "0102170000000000"))
+
+    def units(self):
+        """The brake unit's and the cluster's frames from now on, as a
+        capture has them with the car standing: without them the program
+        sets the controller up anew every half second."""
+        for ident, ms, data in self.UNITS:
+            self._unit(ident, ms, bytes.fromhex(data))
+
+    def _unit(self, ident, ms, data):
+        self.can.receive(ident, data)
+        self.later(1000 * ms, lambda: self._unit(ident, ms, data))
+
     # ---- time
     def later(self, us, what):
         """`what()` called `us` from now."""
@@ -583,6 +644,7 @@ class Ecu:
         the falling edge, the count on both."""
         was, self.rpm = self.rpm, rpm
         if rpm and not was:
+            self.tooth = self.cpu.states, 1
             self.half, self.turn = 0, 0
             self._tooth()
 
@@ -600,7 +662,45 @@ class Ecu:
         if self.half == self.CAM:
             self.edge(5, self.turn)
         self.half = (n + 1) % 120
-        self.later(500_000 / self.rpm, self._tooth)
+        t = 500_000 / self.rpm
+        t *= self.shape(self.half + 120 * self.turn) if self.shape else 1
+        self.tooth = self.cpu.states, t * US
+        self.later(t, self._tooth)
+
+    def angle(self):
+        """Degrees of the crank, 0-720, since the wheel's first tooth; 0
+        with the crank still."""
+        if not self.rpm:
+            return 0.0
+        at, long = self.tooth
+        n = (self.half - 1) % 120 + 120 * (self.turn ^ (not self.half))
+        return 3 * (n + min((self.cpu.states - at) / long, 1.0))
+
+    def pulses(self):
+        """The four injectors' mean pulse in counts since `fuel` was last
+        emptied, by the firing order; 0 for one that did not open."""
+        return [sum(f) / len(f) if f else 0 for f in self.fuel]
+
+    def key(self):
+        """What the desk has no hardware for put into its cells, from now
+        on every millisecond: the immobiliser's answer (without it the
+        spark is held back 0.7 s into the start), the throttle body's
+        faults as none (bits 1, 2 and 4 of C0F4: no actuator moves when it
+        is told to, and the ECU would keep to its substitute), the idle
+        switch (E028 bit 7, 0 closed) by the plate, and no fault of the
+        road speed's (bit 2 of C0F8), which `drive()` gives."""
+        self.m[0x98] &= ~0x10
+        self.m[0xC0F4] &= ~0x16
+        self.m[0xC0F8] &= ~0x04
+        shut = self.analog.get((0, 4), 0) > 820
+        self.m[0xE028] = self.m[0xE028] & 0x7F | (0 if shut else 0x80)
+        self.later(1000, self.key)
+
+    def drive(self, speed):
+        """The road speed from now on, km/h: the cell the speedometer's
+        pulses end in (D279, 1.28 km/h a unit) held at it."""
+        self.held[0xD279] = self.m[0xD279] = min(int(speed / 1.28 + 0.5), 255)
+        self.wslow[0xD2] = 1
 
     def run(self, seconds, stop=(), resets=3):
         """`seconds` of the ECU's time, or until the program counter stands

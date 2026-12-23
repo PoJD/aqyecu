@@ -17,7 +17,7 @@ SHA-256. The images before that go by the recipe's name.
 
 | Release | Recipe | SHA-256 | In the car | First capture |
 |---|---|---|---|---|
-| 10 | `cylb-adv8-swing6-throttle-gate-wot4-air-target-closed-cut-cap-tel9` | `55d42a29…df3d` | **not yet: the next write**, with the converter that reads it (7.1) | |
+| 10 | `cylb-adv8-swing6-throttle-gate-wot4-air-target-closed-cut-cap-tel9` | `3a341476…a590` | **not yet: the next write**, with the converter that reads it (7.1) | |
 | **9** | `cylb-adv8-swing6-throttle-gate-wot4-air-target-closed-cut-tel8` | `eff80e17…43ca` | **23/12/2026, 01:49 — in the ECU now** | `116` |
 | 8 | `cylb-adv8-swing6-throttle-gate-wot4-air-target-tel8` | `7afbdac2…` | never (the base of 7) | |
 | 7 | `cylb-adv8-swing6-throttle-gate-wot4-air-target-closed-tel8` | `10fdeee6…b6cf` | 22/12/2026, 22:35 | `115` |
@@ -83,7 +83,7 @@ Nothing. What comes before release 10 is written joins it, under its number.
 
 ## Release 10 — built 23/12/2026, not written yet
 
-SHA-256 `55d42a29a93f4c5a6cc676aa44fb0ef4fcfc789d3dcfcdf03dd35ebb791bdf3d`;
+SHA-256 `3a341476d08fddb87d2a56b04749221f8cf66d2b18f8457c4eab07de6402a590`;
 8,429 bytes from release 9, nearly all of them the frames' code. **All of
 23/12's work in one image**: the load's cap, the new frames, the tuning over
 CAN.
@@ -105,6 +105,10 @@ CAN.
   about the best the ECU knows, and eight later; at full throttle alone —
   from a load of 110 on, whole from 138 —, since at 100 to 120 the maps stand
   at that best already.
+  *Put right the evening of 23/12, before any write*: as first built
+  (`55d42a29…`) a step of the spark was accepted and shown and reached the
+  coils only with the pedal released, never at full throttle; the whole ECU
+  run at the desk found it (`README.md`, *The gate before a write*).
 - **Its guards**: a step at a time, each cell within its limits; spark added
   this way is taken back by the ECU itself once a cylinder's knock retard
   reaches 6 °CA, and a record that does not add up puts all 22 at nought —

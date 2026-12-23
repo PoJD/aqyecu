@@ -96,7 +96,7 @@ DEFAULT_AT = DATA + len(FULL_AXIS) + len(PART_AXIS)
 COUNT_AT = DEFAULT_AT + 1
 SETS_AT = COUNT_AT + 1
 MOST_SETS = min(16, (DATA_END - SETS_AT) // CELL_BYTES)
-SPARK_HOOK = 0x21065              # bank 8: SUB F0,#001E behind the intake air's map
+SPARK_HOOK = 0x20FE5              # bank 8: SUB F0,#001E, the main map's sum with the plate open
 SPARK_HOOK_OLD = bytes.fromhex("691E00F0")
 
 
@@ -1037,8 +1037,8 @@ def checks(img=None):
 def _checks_image(img, rnd):
     out = []
     img = bytes(img)
-    out.append((f"the original: SUB F0,#001E at {SPARK_HOOK:05X}, both ways from the intake "
-                f"air's map come to it, nothing jumps into it",
+    out.append((f"the original: SUB F0,#001E at {SPARK_HOOK:05X}, the main map's sum with the "
+                f"plate open, nothing jumps into it",
                 img[SPARK_HOOK:SPARK_HOOK + 4] == SPARK_HOOK_OLD
                 and not [i for i in m96dis.disasm(img, 0x20000, 0x24000)
                          if i.target is not None and SPARK_HOOK < i.target < SPARK_HOOK + 4]))

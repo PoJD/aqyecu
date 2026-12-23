@@ -28,8 +28,10 @@ SHA-256; every image is checked against it before use.
 | `m59tel.py` | the ECU's own frame, 0x6B0: its layout (the one description every reader works from), the source of the 404 bytes that make the ECU send it, and their desk checks; holds no ECU code |
 | `m59bus.py`, [`frames.md`](frames.md) | **the frames designed anew**, 0x6B4, 0x6B5 and 0x6B6 in the place of 0x6B0, 0x6B1 and 0x6B3 (`…-tel9`; *the owner*, 23/12/2026): the layout, the code, the reading, the desk checks; `--freeze` keeps the code by version in `tel9_code.json`, which the images are built from |
 | `m59tune.py` | **the spark and the fuel off the idle moved over CAN** (`…-tel9`; *The correction, its cells and its limits*, below): the correction's record, the requests, the code beside the maps, the same rules in Python, the desk checks; **`recipe`** builds an image with it (`tune_recipes.json`), **`image`** runs the checks on that very image |
+| `m96cpu.py`, `m59ecu.py` | **the whole ECU at the desk** (*The whole ECU at the desk*, below; *the owner*, 23/12/2026): the processor, every instruction with its interrupts and their transfers by the PTS; and the board round it — the banks, the RAM, the timers and compare channels, the crank wheel, the sensors, the CAN controller, the watchdog. An image runs on it from its reset as it is |
+| `preflash.py` | **the gate before a write**: 33 checks of an image on that ECU, its verdict kept by SHA-256 in `preflash.json`; `flash_m59.py write` refuses an image without a passed one |
 | `m96asm.py` | what `m59tel.py` and `cylfuel.py`'s loop are written with: an assembler for the MCS-96 instruction forms they use, and an interpreter of them — and of what the ECU's own map lookup is written in — for the desk checks |
-| `test_m59img.py`, `test_sparkmap.py`, `test_cylfuel.py`, `test_flash_m59.py`, `test_m96dis.py`, `test_lambdasim.py`, `test_m59tel.py`, `test_m59bus.py`, `test_m59tune.py` | the tests, on a synthetic image, a fake `ecuflash`, hand-built instruction bytes, the controller's model and the frame's code run at the desk (CI runs them) |
+| `test_m59img.py`, `test_sparkmap.py`, `test_cylfuel.py`, `test_flash_m59.py`, `test_m96dis.py`, `test_lambdasim.py`, `test_m59tel.py`, `test_m59bus.py`, `test_m59tune.py`, `test_m96cpu.py`, `test_m59ecu.py`, `test_preflash.py` | the tests, on a synthetic image, a fake `ecuflash`, hand-built instruction bytes, the controller's model and the frame's code run at the desk (CI runs them) |
 
 ## The tables — read off the image, no definition behind them
 
@@ -367,9 +369,11 @@ too, the summer in mind).
   rows of engine speed — 680 / 920 / 1,000 / 1,480 / 2,000 / 3,000 /
   4,000 / 5,000 rpm — by eight columns of the intake air (`9A`, the
   byte 0x6B1 sends: 0 / 9.75 / 20.25 / 39.75 / 50.25 / 60 / 75 / 90 °C),
-  a byte a cell, data from `0x0BABE`. In the spark's sum (`0x2103C`–
-  `0x21065`, *What 003.4 is, by the code*) the warm engine's branch
-  looks it up, adds the byte and takes 30 off: **30 adds nothing, a
+  a byte a cell, data from `0x0BABE`. The routine at `0x10762` looks it up
+  (slot `0x044A`) into `D403`, and the spark's sum adds the byte at
+  `0x21030` and takes 30 off (*corrected 23/12, on the whole ECU run at the
+  desk: this said the lookup stood at `0x2103C`–`0x21065`, which is the
+  released pedal's table*): **30 adds nothing, a
   byte under it takes that many steps of 0.75 °CA off**, the lookup
   floored like the main map's, so a line between two points takes a
   whole step off as soon as it leaves 30. The last row stands for
@@ -5994,7 +5998,7 @@ write. **One image, one number and one write with the load's cap.**
 
 **`cylb-adv8-swing6-throttle-gate-wot4-air-target-closed-cut-cap-tel9`,
 release 10**, SHA-256
-`55d42a29a93f4c5a6cc676aa44fb0ef4fcfc789d3dcfcdf03dd35ebb791bdf3d`, stands on
+`3a341476d08fddb87d2a56b04749221f8cf66d2b18f8457c4eab07de6402a590`, stands on
 release 9's recipe and keeps everything it feeds and sparks: the maps, the
 trim with its target, the overrun's cut, the kept records' compatibility.
 What is new:
@@ -6044,11 +6048,17 @@ reaches the idle.
   floor, which no pull reads. `sparkmap.py best` shows it by the load; now
   seven on all three rows pass the best by two at the most. Two bytes of the
   code.
-- **The spark goes in at `0x21065`** (bank 8), where the sum of the main map
-  and the intake air's comes together (`SUB F0,#001E`: a call and a NOP) —
-  behind the ECU's mixing of its two maps, ahead of its own hold to 0–255 and
-  of each cylinder's knock retard, which goes on as it is. **So it does not
-  know the intake air**: a step is the same step in July.
+- **The spark goes in at `0x20FE5`** (bank 8), where the main map's sum is
+  made with the plate open (`SUB F0,#001E`: a call and a NOP) — behind the
+  ECU's mixing of its two maps, ahead of the intake air's term, of its own
+  hold to 0–255 and of each cylinder's knock retard, which go on as they
+  are. **So it does not know the intake air**: a step is the same step in
+  July. **Until the evening of 23/12 it went in at `0x21065`**, taken from
+  the listing for the place where the main map and the intake air's come
+  together; run whole at the desk the ECU comes past it only with the pedal
+  released, so a step at full throttle was accepted, shown on 0x6B6 and
+  never reached a coil (*The gate before a write*). Release 10 was built
+  anew with it, not written yet.
 - **The fuel goes in the lookup's wrapper** this project already has (bank 7).
 - **The record lives in the kept RAM**, `C730`–`C74F`: the one in force and
   the copy a KEEP makes.
@@ -6146,6 +6156,101 @@ as foreign and would feed the image's own four with every request refused,
 so `ecufuel.py --release 9 --expect image` after that write says whether the
 write emptied it, as every one so far did; if not, the battery off for a
 minute.
+
+## The whole ECU at the desk — `m96cpu.py`, `m59ecu.py`, built 23/12/2026
+
+**Asked by the owner** (23/12/2026: an emulator of the ECU, used beside the
+tests, with checks every image has to pass before it is written). Until then
+the desk ran single routines on `m96asm.py`'s interpreter, from a memory each
+test had filled in: it answers what a routine does when it is called, and
+cannot say when it is.
+
+- **The processor** (`m96cpu.py`): every instruction of the 8XC196KR's
+  manual with its flags and its time in states, the interrupts by their
+  priority and the transfers of the peripheral transaction server between
+  them. `test_m96cpu.py` holds it to the manual's own words and examples,
+  and runs the forms `m96asm.py` knows on both, on random operands: two
+  readings of the same manual by this project, not a second maker's core. A
+  word at an odd address, an instruction the manual does not have or a jump
+  into erased flash stops it.
+- **The board** (`m59ecu.py`): the bank latch and the flash behind it, the
+  RAM kept over the key, both timers, the eight capture and compare channels
+  and the four that only compare, the A/D converter with its multiplexer,
+  the serial EEPROM's lines, the watchdog, the CAN controller's fifteen
+  message objects with a bus that can go off, the crank wheel with its gap
+  and the camshaft's mark turning at any speed, a tooth at a time, and the
+  brake unit's and the cluster's frames, without which the program sets the
+  controller up anew every half second.
+- **What it has shown of itself**: the original, release 9 and release 10
+  start from their reset, go through the checksum of the flash, send
+  0x280, 0x288, 0x480 and 0x488 at 100 a second each and name the right
+  engine speed from 250 to 6,200 rpm; the coils and the four injectors fire
+  at every cylinder. **Beside the car's own idle** (release 9 at 830 rpm
+  against `116` between 780 and 880): 0x280 byte for byte in the range the
+  car sent, 0x6B0 to 0x6B3 at the car's rates, 0x6B2's four and release the
+  same word. Outside it stand the engine lamp, lit at the desk by the faults
+  of what is not there, one flag byte of 0x288, and the fuel counter, which
+  counts from the start.
+- **It has to be led as the car is**: the released pedal's own spark table is
+  taken only with the road speed over nought and a pedal that was held
+  before; with either missing the desk showed release 7 and 6 alike, which
+  differ there by 12°. A check that finds nothing is held to two images known
+  to differ before it is believed.
+- **What it found of the factory's**: with the ignition on and the crank
+  coming to a stop the program ends in a reset of its own (`C594` = `72`),
+  the original as ours; a first start on an empty RAM is logged as a reset,
+  so our code takes no request until the next one.
+
+**What it does not have**: an engine — the crank turns as it is told and
+the sensors read what they are given; the immobiliser, whose answer is put
+into its cell; the throttle body, whose faults are held as none and whose idle
+switch goes by the plate (`Ecu.key()`); the speedometer's pulses, whose speed
+is given (`Ecu.drive()`); the flash's and the CAN controller's exact wait states; the
+output stages and everything electric; the write itself. What closes a loop
+in the car (lambda, the wheel's learnt band) is set by hand where a check
+needs it.
+
+## The gate before a write — `preflash.py`, from 23/12/2026
+
+`flash_m59.py write` sends **no image but the original without a passed
+verdict** for its SHA-256 in `preflash.json`. The verdict is the cloud's
+work, made on the very image and committed with it; the laptop looks it up
+and computes nothing.
+
+```
+python3 ecu/preflash.py IMAGE ORIG --before THE_IMAGE_IN_THE_CAR --recipe NAME --write
+python3 ecu/preflash.py --verdict SHA256
+```
+
+| the checks | what is run |
+|---|---|
+| the start | the RAM all `00`, all `FF` and three times noise: no reset, the factory's frames at their rate, 0x6B2 whole with the image's four, and those four fed |
+| the speeds | to 6,200 rpm and back to a stop, a light load and full throttle: no reset, every frame at its rate, the engine speed right on 0x280 |
+| the interrupts | before the start with every request, at the idle, driving: each instruction of ours stepped by itself, two interrupts brought forward behind it; nothing written outside our cells, no register of ours changed under it, the stack's depth |
+| the requests | good ones taken; out of range, a wrong CRC, a byte short not; a SAVE and a KEEP there at the next start |
+| the kept RAM | every bit of the records turned, one at a time, between two starts: the saved four or the image's, never others |
+| a SAVE and a KEEP cut off | the ignition lost behind every write: the old or the new, nothing between |
+| off the bus | the controller off and back, each bit of the status turned meanwhile: 0x6B2 back, whole, the image's four fed |
+| the trim | a window run through on an uneven crank: one step, fed and kept |
+| spark and fuel | at the coils and the injectors, 40 points of engine speed, air and plate, the pedal released among them, beside the image in the car: 0.5° and 1.2 %; where the two may differ is said by `--changes` |
+| the tuning | a step asked for over CAN measured at the coils and the injectors, where it should be and nowhere else |
+
+A point where the image before scatters by itself (the program samples the
+air each millisecond, the crank turns as it likes) is run again at four
+places of the crank, and the two have to meet.
+
+**The gate is held to images known bad or known to differ** (23/12/2026),
+and each was caught by the check that should: releases 4 and 5 off the bus
+(what the audit's A016 and A017 found: 0x6B2 never came back); release 10 as
+first built at the tuning's outputs, no step of the spark at the coils at
+full throttle; release 7 beside 6 at the released pedal's spark, 12°; release
+9 beside 7 at the fuel cut with the pedal held, and nowhere else; two rows of
+the main map three steps up, 2.1°. *Not run to the end*: a cylinder's fuel map
+three steps up, and single bits of our own code turned.
+
+**A passed verdict is not a drive**: `tools/firstlook.py` before the first
+start and the drive by `plan.md` stay as they were. **When a check is added
+or made harder, `FORMAT` goes up** and every image waiting is run again.
 
 ## The procedure
 
