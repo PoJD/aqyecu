@@ -120,6 +120,34 @@ class Model(unittest.TestCase):
         self.assertIn("rpm, A6", out.getvalue())
         self.assertIn("1 less 4 -", out.getvalue())
 
+    def test_the_ecus_own_factors_go_before_the_maps(self):
+        """A set over CAN: 1 and 4 a step apart, 2 and 3 alike, whatever the
+        recipe's maps say -- and a drive in two halves tells each contrast."""
+        def factors(set_at):
+            return {c: [(0.04 * k, 130 + (c == 1 if 0.04 * k >= set_at else 3 * (c == 4)))
+                        for k in range(int(200 / 0.04))] for c in (1, 2, 3, 4)}
+
+        def ripple_at(x):
+            return lambda rpm, load: pd.way(rpm, load, LAG, *WAY) * STEP * (x + OWN)
+        wins = []
+        for x, at in ((complex(-3, 0), 1e9), (complex(1, 0), 0.0)):
+            b, seen, samples, loads = drive(200.0, ripple_at(x))
+            got = pd.windows(pd.Turning(b, seen), samples, b, loads, factors(at))
+            self.assertEqual({w.fed for w in got}, {x})
+            wins += got
+        self.assertEqual(pd.fed_in(wins[0], self.maps), complex(-3, 0))
+        g, own, _, _ = pd.fit(pd.cells_of(wins, self.maps), LAG)
+        self.assertAlmostEqual(own.real, OWN.real, delta=0.25)
+        self.assertAlmostEqual(abs(g), abs(STEP), delta=0.0008)
+        out = io.StringIO()
+        pd.report([("made up", wins)], model=False, out=out)
+        self.assertIn("the factors the ECU sends", out.getvalue())
+
+    def test_a_window_without_all_four_factors_is_left_out(self):
+        b, seen, samples, loads = drive(20.0, None)
+        some = {c: [(0.04 * k, 130) for k in range(500)] for c in (1, 2, 3)}
+        self.assertEqual(pd.windows(pd.Turning(b, seen), samples, b, loads, some), [])
+
     def test_a_recipe_without_four_maps_is_refused(self):
         with self.assertRaises(SystemExit):
             pd.maps_of("fuel34b")

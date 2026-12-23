@@ -21,6 +21,9 @@ What it prints
 * **by engine speed and load**: the ripple, its error, the same at 0.8 of
   the cycle's frequency (the check: noise alone), and what the maps feed
   -- how many steps of 1/128 the recipe gives 3 and 4 over 1 and 2 there;
+  **on a capture with 0x6B5 (an image ending in `-tel9`) each cylinder's
+  factor as the injection took it**, so a numbered set or a cell of the
+  tuning moved over CAN is read for what it fed;
 * **the model**, on all the cells together: ripple = T x (g x bytes + own)
   with T the way to the probe -- a volume of gas (its share of a cycle
   falls as one over the load), a fixed time, the probe's own lag
@@ -99,7 +102,8 @@ LAGS = (0.0, 0.020, 0.050)
 #: The standing idle `probecyl.GAIN` belongs to: cycles a second, A6.
 IDLE_AT = (6.65, 30.0)
 
-Window = collections.namedtuple("Window", "t rpm load sums beside")
+#: `fed`: the two contrasts by the ECU's own factors, or None (the maps').
+Window = collections.namedtuple("Window", "t rpm load sums beside fed", defaults=(None,))
 
 
 class Turning:
@@ -174,9 +178,23 @@ def sums(phases, volts, level, of=1.0):
             sum(abs(a) ** 2 for a in e))
 
 
-def windows(turning, samples, bursts, loads):
+def own_fed(factors, t0, t1):
+    """The two contrasts between t0 and t1 by the ECU's own factors
+    ({cylinder: [(t, byte)]}, each one's mean): as `fed()`, or None unless
+    all four came."""
+    mean = {}
+    for c in (1, 2, 3, 4):
+        of = factors.get(c, [])
+        got = [v for _, v in of[bisect.bisect_left(of, (t0,)):bisect.bisect_right(of, (t1, 256))]]
+        if not got:
+            return None
+        mean[c] = sum(got) / len(got)
+    return complex(mean[1] - mean[4], mean[2] - mean[3])
+
+
+def windows(turning, samples, bursts, loads, factors=None):
     """[Window] of `samples` ([(t, volts)]): whole, steady, the loop at
-    work and the phase held; `loads` is [(t, A6)]."""
+    work and the phase held; `loads` is [(t, A6)], `factors` `own_fed()`'s."""
     bt = [t for t, _ in bursts]
     lt = [t for t, _ in loads]
     out = []
@@ -209,26 +227,32 @@ def windows(turning, samples, bursts, loads):
         if held < HOLD_MIN:
             continue
         level = _level(ts)
+        x = own_fed(factors, ts[0], ts[-1]) if factors else None
+        if factors and x is None:
+            continue
         out.append(Window(ts[0], rpm, load, sums(ph, vs, level),
-                          sums(ph, vs, level, BESIDE)))
+                          sums(ph, vs, level, BESIDE), x))
     return out
 
 
 def read(path):
-    """The windows of a `_z1` capture with 0x6B3; [] without the frame."""
+    """The windows of a `_z1` capture with 0x6B3 or 0x6B4; [] without."""
     frames = canlog.parse_file(path)
     probe = ecuframe.read_probe(path, frames)
     if not probe:
         return []
-    rows, bursts, _ = ecuframe.read_both(path, frames)
+    rows, bursts, second = ecuframe.read_both(path, frames)
     page0 = [r for r in rows if "load" in r.fields]
     cyls = [r for r in rows if "cyl" in r.fields]
     seen = sorted([(r.t, r.cyl) for r in probe]
                   + [(r.t, r.fields["cyl"]) for r in cyls if len(probe[0].six) > 1])
     samples = [(t, m59tel.scaled("front", v))
                for _, t, v, _ in ecuframe.probe_ring(probe)[0]]
+    factors = {c: [(r.t, r.fields[f"factor{c}"]) for r in second if f"factor{c}" in r.fields]
+               for c in (1, 2, 3, 4)}
     return windows(Turning(bursts, seen), samples, bursts,
-                   [(r.t, r.fields["load"]) for r in page0])
+                   [(r.t, r.fields["load"]) for r in page0],
+                   factors if any(factors.values()) else None)
 
 
 def pooled(pairs):
@@ -243,6 +267,11 @@ def fed(maps, rpm, load):
     less 3)."""
     b = {c: cylfuel.at(maps[c], int(rpm), int(round(load))) for c in (1, 2, 3, 4)}
     return complex(b[1] - b[4], b[2] - b[3])
+
+
+def fed_in(w, maps):
+    """What a window was fed: by the ECU's own factors, else by the maps."""
+    return fed(maps, w.rpm, w.load) if w.fed is None else w.fed
 
 
 # --- the model --------------------------------------------------------------
@@ -260,8 +289,11 @@ def cells_of(wins, maps):
     acc = {}
     for w in wins:
         n, d = w.sums
-        c = acc.setdefault((int(w.rpm // 50), int(w.load // 2)), [0.0, 0.0, 0j, 0j, 0.0])
-        x = fed(maps, w.rpm, w.load)
+        x = fed_in(w, maps)
+        key = (int(w.rpm // 50), int(w.load // 2))
+        if w.fed is not None:           # a request mid-drive: never averaged away
+            key += (round(x.real), round(x.imag))
+        c = acc.setdefault(key, [0.0, 0.0, 0j, 0j, 0.0])
         for k, v in enumerate((w.rpm * d, w.load * d, x * d, n, d)):
             c[k] += v
     return [(r / d, l / d, x / d, n, d) for r, l, x, n, d in acc.values()]
@@ -345,7 +377,8 @@ def report(taken, recipe=RECIPE, model=True, out=sys.stdout):
     if not wins:
         return
     print(f"the ripple once an engine cycle, mV at degrees +- error (at "
-          f"{BESIDE} of its frequency) -- fed: 3 and 4 over 1 and 2 by {recipe}, steps",
+          f"{BESIDE} of its frequency) -- fed: 4 over 1, by "
+          f"{recipe if wins[0].fed is None else 'the factors the ECU sends'}, steps",
           file=out)
     for a, b in zip(RPM_BANDS, RPM_BANDS[1:]):
         for lo, hi in zip(LOAD_BANDS, LOAD_BANDS[1:]):
@@ -354,7 +387,7 @@ def report(taken, recipe=RECIPE, model=True, out=sys.stdout):
                 continue
             h, e = pooled([w.sums for w in cell])
             c, _ = pooled([w.beside for w in cell])
-            x = sum(fed(maps, w.rpm, w.load) for w in cell) / len(cell)
+            x = sum(fed_in(w, maps) for w in cell) / len(cell)
             print(f"  {a}-{b} rpm, A6 {lo:3d}-{hi:<3d} {len(cell) * WINDOW_S:5.0f} s "
                   f"{1e3 * abs(h):5.1f} at {math.degrees(cmath.phase(h)):4.0f} "
                   f"+-{1e3 * e:.1f}  ({1e3 * abs(c):.1f})  fed {-x.real:.1f}", file=out)
@@ -392,10 +425,11 @@ def maps_of(recipe):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    ap.add_argument("files", nargs="+", metavar="FILE", help="_z1 captures with 0x6B3")
+    ap.add_argument("files", nargs="+", metavar="FILE", help="_z1 captures with 0x6B3 or 0x6B4")
     ap.add_argument("--recipe", default=RECIPE,
                     help="the image's recipe, for its maps (default: %(default)s, "
-                         "whose rows from 1,480 rpm every image to release 10 has)")
+                         "whose rows from 1,480 rpm every image to release 11 has; "
+                         "not used where the capture carries the ECU's own factors)")
     ap.add_argument("--no-model", action="store_true", help="the cells alone")
     args = ap.parse_args(argv)
     maps_of(args.recipe)
