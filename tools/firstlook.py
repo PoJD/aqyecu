@@ -54,6 +54,7 @@ SETTLE_S = 2.0
 AFTER_START_S, LEAST_S = 10.0, 10.0
 #: 0x280's throttle at the floor and at rest (the owner's pedal, 19/12/2026:
 #: 221 and 35), and the plate that goes with each (`95`: 211 and 12).
+GAPS_LEAST = 10                     # passes behind a gap that say something of the ECU
 FLOOR, REST_AT, PLATE_OPEN, PLATE_SHUT = 200, 45, 150, 40
 
 
@@ -176,6 +177,30 @@ def stretch(frames, idle):
     return None if a is None or b - a < LEAST_S else (a, b)
 
 
+def behind_a_gap(got):
+    """The passes 0x6B6 is due on whose 0x6B5 the adapter missed: (on how
+    many of them 0x6B6 came, how many). The USBtin loses the third of three
+    frames sent back to back -- the factory's own 0x480 behind 0x280 and
+    0x288 as well (`116`: a quarter of them came) --, so the rate alone
+    judges the adapter; with the second one missed the third stands behind a
+    gap, and what comes then is what the ECU sent (`117`, 23/12/2026: 357 of
+    409, against 123 of 1,564 behind a 0x6B5 caught)."""
+    def times(can_id):
+        by = {}
+        for at, f in got[can_id]:
+            by.setdefault(f["counter"], []).append(at)
+        return by
+
+    def near(by, counter, at):
+        v = by.get(counter, [])
+        k = bisect.bisect_left(v, at - 0.05)
+        return k < len(v) and v[k] < at + 0.05
+    cyl, rest = times(CYL), times(REST)
+    alone = [near(rest, f["counter"], at) for at, f in got[FAST]
+             if m59bus.due(f["counter"])[0] and not near(cyl, f["counter"], at)]
+    return sum(alone), len(alone)
+
+
 def rates(look, got, span_s):
     """The three frames by the ECU's own counter: how many it sent, how many
     came, none twice, the longest silence."""
@@ -199,10 +224,15 @@ def rates(look, got, span_s):
         n = len(got[can_id]) / (len(fast) * share)
         by = [sum(1 for _, f in got[can_id] if f["counter"] == c)
               for c in range(can_id == REST, 16, 1 if can_id == CYL else 2)]
-        look.line(0.5 <= n <= 1.35 and min(by) > 0.4 * sum(by) / len(by), f"0x{can_id:03X} rate",
+        enough, more = n >= 0.5, ""
+        if can_id == REST and not enough:
+            came, of = behind_a_gap(got)
+            enough = of >= GAPS_LEAST and came >= 0.5 * of
+            more = f"; where the adapter had missed the 0x6B5 before it, it came on {came} of {of}"
+        look.line(enough and n <= 1.35 and min(by) > 0.4 * sum(by) / len(by), f"0x{can_id:03X} rate",
                   f"{len(got[can_id]) / span_s:.0f} a second, {100 * n:.0f} % of what 0x6B4's give, on "
                   f"each of its {len(by)} passes of 16 (the adapter misses more of what goes out "
-                  "behind another frame)")
+                  f"behind another frame{more})")
     bad = sum(1 for _, f in got[REST]
               if m59bus.due(f["counter"]) != (True, f["page"] == 0))
     look.line(not bad, "0x6B6 turns", f"{bad} of {len(got[REST])} pages on a pass that is not theirs")

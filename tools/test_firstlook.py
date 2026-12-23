@@ -142,6 +142,32 @@ class BeforeTheStart(unittest.TestCase):
         code, text, wrong = look(capture(every=2))
         self.assertEqual(code, 1, text)
 
+    def lost(self, rest_sent):
+        """The adapter missing every third 0x6B5, and 0x6B6 wherever the
+        0x6B5 before it came; the ECU sending 0x6B6 on `rest_sent` of eight."""
+        out, k, came, due = [], 0, True, 0
+        for x in capture(40.0):
+            if x.startswith("t6B5"):
+                k += 1
+                came = k % 3 != 0
+                if not came:
+                    continue
+            if x.startswith("t6B6"):
+                due += 1
+                if due * 5 % 8 >= rest_sent or came and due % 11:
+                    continue
+            out.append(x)
+        return look(out)
+
+    def test_the_adapter_losing_the_third_frame_is_not_the_ecu(self):
+        code, text, no = self.lost(8)
+        self.assertEqual((code, no), (0, []), text)
+
+    def test_an_ecu_that_leaves_it_out_is_still_found(self):
+        code, _, no = self.lost(2)
+        self.assertEqual(code, 1)
+        self.assertIn(["0x6B6", "rate"], no)
+
     def test_too_little(self):
         self.assertEqual(look(capture(seconds=6))[0], 2)
         self.assertEqual(look([line(1000 + 10 * k, 0x280, bytes(8)) for k in range(2000)])[0], 2)
