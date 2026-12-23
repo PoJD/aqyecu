@@ -29,7 +29,7 @@ SHA-256; every image is checked against it before use.
 | `m59bus.py`, [`frames.md`](frames.md) | **the frames designed anew**, 0x6B4, 0x6B5 and 0x6B6 in the place of 0x6B0, 0x6B1 and 0x6B3 (`…-tel9`; *the owner*, 23/12/2026): the layout, the code, the reading, the desk checks; `--freeze` keeps the code by version in `tel9_code.json`, which the images are built from |
 | `m59tune.py` | **the spark and the fuel off the idle moved over CAN** (`…-tel9`; *The correction, its cells and its limits*, below): the correction's record, the requests, the code beside the maps, the same rules in Python, the desk checks; **`recipe`** builds an image with it (`tune_recipes.json`), **`image`** runs the checks on that very image |
 | `m96cpu.py`, `m59ecu.py` | **the whole ECU at the desk** (*The whole ECU at the desk*, below; *the owner*, 23/12/2026): the processor, every instruction with its interrupts and their transfers by the PTS; and the board round it — the banks, the RAM, the timers and compare channels, the crank wheel, the sensors, the CAN controller, the watchdog. An image runs on it from its reset as it is |
-| `preflash.py` | **the gate before a write**: 33 checks of an image on that ECU, its verdict kept by SHA-256 in `preflash.json`; `flash_m59.py write` refuses an image without a passed one |
+| `preflash.py` | **the gate before a write**: 37 checks of an image on that ECU, its verdict kept by SHA-256 in `preflash.json`; `flash_m59.py write` refuses an image without a passed one |
 | `m96asm.py` | what `m59tel.py` and `cylfuel.py`'s loop are written with: an assembler for the MCS-96 instruction forms they use, and an interpreter of them — and of what the ECU's own map lookup is written in — for the desk checks |
 | `test_m59img.py`, `test_sparkmap.py`, `test_cylfuel.py`, `test_flash_m59.py`, `test_m96dis.py`, `test_lambdasim.py`, `test_m59tel.py`, `test_m59bus.py`, `test_m59tune.py`, `test_m96cpu.py`, `test_m59ecu.py`, `test_preflash.py` | the tests, on a synthetic image, a fake `ecuflash`, hand-built instruction bytes, the controller's model and the frame's code run at the desk (CI runs them) |
 
@@ -1406,9 +1406,8 @@ none outside the rows round the ones moved, the most by 40.
 why not here; a scratch script on `m59ecu.py`): full throttle at 6,000 rpm,
 the plate shut until the slow loop had worked the cap out, then at once 4,600
 rpm and full throttle, the meter's load at 141–149, the factor held near the
-car's (`C00F` 124). **The cap of the shut plate held for 0.6 s**, as old as
-the car's gets, by hand: the desk's loop is quicker than the car's (*What it
-does not have*).
+car's (`C00F` 124). **The cap of the shut plate held for 0.6 s** by hand, as
+old as the car's gets.
 
 | | release 9 | release 10 |
 |---|---|---|
@@ -1416,8 +1415,10 @@ does not have*).
 | `A6` in the 0.6 s after | **120, cut to it** | 139–148, the meter's own |
 | the injection 0.15–0.45 s after | **17 % less than release 10's** | whole |
 
-The car's captures had 6 to 17 % missing. With the loop left at the desk's own
-pace the old cap is gone after 0.07 s and neither image is held. **At the
+The car's captures had 6 to 17 % missing. **With nothing held by hand, at the
+car's pace** (the gate's own check, four upshifts at four moments of the loop):
+release 9 is cut to 122 for 0.38 and 0.40 s in two of the four, release 10 in
+none. At the desk's own quick pace the old cap is gone after 0.07 s. **At the
 factor a write leaves, 0.898, release 10's shut plate gives 142** and an old
 cap still takes a little: `A6` at 141 where the air asked for about 156. It is
 right once the factor has learnt.
@@ -6227,11 +6228,38 @@ into its cell; the throttle body, whose faults are held as none and whose idle
 switch goes by the plate (`Ecu.key()`); the speedometer's pulses, whose speed
 is given (`Ecu.drive()`); the flash's and the CAN controller's exact wait states; the
 output stages and everything electric; the write itself. **So it runs faster
-than the car's, and how full a pass is it cannot say**: one turn of the slow
-loop at 5,200 and 6,000 rpm takes 0.08 and 0.11 s here, 0.6 to 1.2 on the car
-(release 10's 4 and 6 % longer than release 9's). What closes a loop
+than the car's** unless it is told to go at the car's pace (below): one turn of
+the slow loop at 5,200 and 6,000 rpm takes 0.08 and 0.11 s, 0.6 to 1.2 on the
+car. What closes a loop
 in the car (lambda, the wheel's learnt band) is set by hand where a check
 needs it.
+
+### The car's pace — `Ecu.pace()`
+
+**The owner's** (23/12/2026: the desk slowed to the car's, as an option for
+what depends on time, the rest left quick). The bus's width and wait states are
+in the processor's own memory and in no image, so one figure stands for them,
+`CAR_WAIT`: **0.4 states more for every byte of code**, chosen on the length of
+a pass and held to the slow loop's, which was not used to choose it. Release 9
+at full throttle:
+
+| rpm | a pass, the car's captures | at the desk | a turn of the slow loop, the car | at the desk |
+|---|---|---|---|---|
+| 3,000 | 10.00 ms | 10.00 | 0.12–0.16 s | 0.125 |
+| 5,250 | 10.18 | 10.27 | 1.12 | 1.01 |
+| 5,750 | 10.80 | 10.86 | 0.78 | 0.77 |
+| 6,150 | 11.28 | 11.42 | 0.61–0.65 | 0.73 |
+
+(0.3 gives 10.37 ms and 0.96 s at 6,150, 0.5 gives 12.40 and 0.62.) **It also
+says why the loop is quicker again above 5,400 rpm**: there the pass runs over
+its 10 ms, and the loop moves on by a call for each pass. *What it is not*: the
+wait states themselves; data read over the bus costs nothing more. **What our
+code costs**, a pass at 5,250 and 6,150 rpm: the original 9.99 and 10.99 ms,
+release 9 10.19 and 11.35, release 10 10.38 and 11.42.
+
+It runs about as quick as the desk's own pace a second of the clock, but an
+answer needs more of the ECU's seconds, so only the checks that ask about time
+use it.
 
 ## The gate before a write — `preflash.py`, from 23/12/2026
 
@@ -6257,6 +6285,8 @@ python3 ecu/preflash.py --verdict SHA256
 | the trim | a window run through on an uneven crank: one step, fed and kept |
 | spark and fuel | at the coils and the injectors, 40 points of engine speed, air and plate, the pedal released among them, beside the image in the car: 0.5° and 1.2 %; where the two may differ is said by `--changes` |
 | the tuning | a step asked for over CAN measured at the coils and the injectors, where it should be and nowhere else |
+| a pass in time | at the car's pace, 5,250 and 6,150 rpm at full throttle: a pass no more than 0.8 ms over the original's, no reset |
+| an upshift | at the car's pace, at four moments of the slow loop: 6,000 rpm, the plate shut 0.4 s, 4,600 rpm; how long the load is cut to an old cap is said, and fails where the image before was not cut |
 
 A point where the image before scatters by itself (the program samples the
 air each millisecond, the crank turns as it likes) is run again at four

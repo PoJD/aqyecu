@@ -84,7 +84,9 @@ ecu/              the engine ECU (M5.9.2): Stage Z's image tools; no image
                   the desk — **in the cloud, by the session that builds
                   the image, unasked**, `preflash.py IMAGE ORIG --before
                   THE_IMAGE_IN_THE_CAR --recipe NAME --write` (about
-                  three minutes, in the background), its verdict in
+                  five minutes, in the background; what depends on
+                  time runs at the car's own pace, `Ecu.pace()`, the
+                  rest at the desk's quicker one), its verdict in
                   `ecu/preflash.json` committed with the image's
                   changelog section; `flash_m59.py write` refuses an
                   image without one; `ecu/README.md`, *The whole ECU at

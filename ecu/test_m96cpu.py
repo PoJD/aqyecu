@@ -155,6 +155,30 @@ class TheManual(unittest.TestCase):
             self.assertEqual(self.one(code, regs).states, want, code)
 
 
+class Waits(unittest.TestCase):
+    """A slower bus: more states a byte of code, nothing else changed."""
+
+    def test_a_loop_back_costs_its_own_two_bytes(self):
+        took = []
+        for wait in (0, 0.5):
+            c = cpu("fd27fd")                               # NOP; SJMP back to it
+            if wait:
+                c.waits(wait)
+            c.run(limit=None, states=0)
+            for _ in range(20):
+                c.step()
+            took.append(c.states)
+        self.assertEqual(took[1] - took[0], 15)             # ten turns of three bytes
+
+    def test_the_parts_of_a_state_add_up(self):
+        c, d = cpu("fd" * 10), cpu("fd" * 10)
+        d.waits(0.4)
+        for _ in range(10):
+            c.step()
+            d.step()
+        self.assertEqual((d.pc, d.states - c.states), (c.pc, 4))
+
+
 class Interrupts(unittest.TestCase):
     def setup_cpu(self, code, **sfr):
         c = cpu(code)

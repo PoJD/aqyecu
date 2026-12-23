@@ -13,11 +13,11 @@ reset, with the interrupts coming where they come:
 where they may differ is said by `--changes`, engine speeds. `--write`
 stores the verdict under the image's SHA-256 in `preflash.json`;
 **`flash_m59.py write` sends nothing without a passed one** made by the
-checks as they stand (`FORMAT`). The checks take two to three minutes on
+checks as they stand (`FORMAT`). The checks take about five minutes on
 four processors and are the cloud's; the laptop only looks the verdict up.
 
 What it does not show is in the README: the write itself, the electrics,
-the wait states, the engine's answer. `firstlook.py` and the first drive
+the engine's answer. `firstlook.py` and the first drive
 stay.
 
 `python3 ecu/preflash.py --verdict SHA256` prints what is stored.
@@ -44,7 +44,7 @@ import m96cpu            # noqa: E402
 import m96dis            # noqa: E402
 from m59img import ORIGINAL_SHA256  # noqa: E402
 
-FORMAT = 1                          # raised when a check is added or made harder: an older
+FORMAT = 2                          # raised when a check is added or made harder: an older
 #                                     verdict is then no verdict
 VERDICTS = os.path.join(HERE, "preflash.json")
 FACTORY = (0x280, 0x288, 0x480, 0x488)
@@ -801,6 +801,72 @@ def tuning(image, before, arg):
         f"{100 * max(map(abs, df[1][1:])):.1f} %")
 
 
+PASS_LIMIT = 0.8                    # ms a pass may take over the original's
+
+
+def in_time(image, before, rpm):
+    """At the car's own pace, where a pass no longer fits its 10 ms: how
+    long it takes beside the original's (0x280 opens each)."""
+    def period(img):
+        e = engine(img, 1000)
+        e.drive(rpm / 40)
+        e.analog[AIR], e.analog[PLATE] = 880, OPEN
+        for r in list(range(1500, rpm, 750)) + [rpm]:
+            e.crank(r)
+            e.run(0.1)
+        e.pace()
+        e.run(0.4)
+        since = e.time
+        e.run(2.0)
+        at = [a for a, i, _ in e.sent if i == 0x280 and a >= since]
+        return 1000 * (at[-1] - at[0]) / (len(at) - 1), len(own_reset(e))
+    (was, _), (now, resets) = period(image.orig), period(image.img)
+    return not resets and now <= was + PASS_LIMIT, (
+        f"a pass {now:.2f} ms at {rpm:,} rpm, the original's {was:.2f}; {resets} resets")
+
+
+def upshift(image, before, phases):
+    """An upshift at the car's own pace: full throttle at 6,000 rpm, the
+    plate shut for 0.4 s, full throttle again at 4,600 -- by the moment it
+    comes at in the slow loop, how long the load stood cut to an old cap."""
+    def held(img):
+        e = engine(img, 1000)
+        e.held[0xC00F] = e.m[0xC00F] = 124          # the altitude factor learnt, 0.97
+        e.wslow[0xC0] = 1
+
+        def at(plate, air, rpm):
+            e.analog[PLATE], e.analog[AIR], e.rpm = plate, air, rpm
+        e.drive(150)
+        for r in range(1500, 6001, 500):
+            at(OPEN, 880, r)
+            e.run(0.1)
+        e.pace()
+        e.run(1.2)
+        was, out = e.save(), []
+        for phase in phases:
+            e.back(was)
+            at(OPEN, 880, 6000)
+            e.run(phase)
+            for k in range(40):
+                at(SHUT, 200, 6000 - 10 * k)
+                e.run(0.01)
+            n = 0
+            for _ in range(90):
+                at(OPEN, 930, 4600)
+                e.run(0.01)
+                n += e.m[0xA6] >= (e.m[0xCA92] | e.m[0xCA93] << 8) / 100 - 1.5
+            out.append((n / 100, e.m[0xA6]))
+        return out, len(own_reset(e))
+    now, resets = held(image.img)
+    words = f"the load cut to an old cap for {', '.join(f'{x:.2f}' for x, _ in now)} s, {now[-1][1]} at the end"
+    ok = not resets and all(a > 130 for _, a in now)
+    if before is not None:
+        was, _ = held(before[0])
+        words += f"; the image before {', '.join(f'{x:.2f}' for x, _ in was)} s"
+        ok = ok and not (max(x for x, _ in now) > 0.15 and max(x for x, _ in was) <= 0.15)
+    return ok, words
+
+
 CHECKS = ([("start, the RAM all 00", start, 0x00), ("start, the RAM all FF", start, 0xFF)]
           + [(f"start, the RAM noise {i}", start, 1000 + i) for i in (1, 2, 3)]
           + [("speeds, a light load", sweep, (200, HALF)), ("speeds, full throttle", sweep, (900, OPEN)),
@@ -813,9 +879,11 @@ CHECKS = ([("start, the RAM all 00", start, 0x00), ("start, the RAM all FF", sta
           + [(f"off the bus {i + 1}/4", bus, [None] + list(range(i, 64, 4))) for i in range(4)]
           + [("the trim's step", trimmed, None)]
           + [(f"spark and fuel beside {i + 1}/{PARTS}", beside, i) for i in range(PARTS)]
-          + [("the tuning at the outputs", tuning, None)])
+          + [("the tuning at the outputs", tuning, None)]
+          + [(f"a pass in time at {r:,} rpm, the car's pace", in_time, r) for r in (5250, 6150)]
+          + [("an upshift 1/2, the car's pace", upshift, (0, 0.25)), ("an upshift 2/2, the car's pace", upshift, (0.5, 0.75))])
 #: the slowest first, so that four processors end together
-SLOW = (trimmed, traced, beside, damaged, tuning, bus)
+SLOW = (trimmed, traced, beside, upshift, damaged, tuning, in_time, bus)
 
 
 def one(args):

@@ -35,6 +35,12 @@ divide) are left at what is easiest, none of ours may lean on one.
 Holds no ECU code and reads no image. Standard library only.
 """
 
+import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import m96dis   # noqa: E402  (an instruction's length, for `Cpu.waits`)
+
 SP = 0x18
 Z, N, V, VT, C, PSE, I, ST = 0x80, 0x40, 0x20, 0x10, 0x08, 0x04, 0x02, 0x01
 
@@ -127,6 +133,7 @@ class Cpu:
         self.taken = []             # nothing, or the interrupts taken if `log`
         self.log = False
         self.instructions = 0
+        self.wait = self.debt = 0   # more states for each byte of code, and the part of one owed
         self._cache = {}
         self._ops = self._key = None
         self.rekey()
@@ -359,6 +366,23 @@ class Cpu:
         self.instructions += n
         return self.pc
 
+    def waits(self, a_byte):
+        """The bus slower from now on: `a_byte` more states for every byte of
+        code fetched, a part of a state kept until it is a whole one."""
+        self.wait, self.debt = a_byte, 0
+        self._cache = {}
+        self._ops = self._key = None
+        self.rekey()
+
+    def _waiting(self, fn, more):
+        def run():
+            took = fn()
+            self.debt += more
+            whole = int(self.debt)
+            self.debt -= whole
+            return took + whole
+        return run
+
     # ---- the decoder: a closure for each instruction, the way on from it,
     #      whether an interrupt waits one instruction more
     def _decode(self, pc):
@@ -379,6 +403,9 @@ class Cpu:
             held = d[0] in _LOGIC
         else:
             fn, p, held = self._other(p, op, start)
+        if self.wait:
+            size = m96dis.decode(bytes(code(start + i) for i in range(8)), 0).size   # p may be where a jump goes
+            fn = self._waiting(fn, size * self.wait)
         entry = (fn, p & 0xFFFF, held)
         self._ops[start] = entry
         return entry

@@ -35,6 +35,7 @@ from m96cpu import Cpu, Fault, Reset  # noqa: F401  (the callers catch them here
 
 STATES = 8_000_000                  # a second, at 16 MHz
 US = 8                              # states a microsecond: a count of TIMER1
+CAR_WAIT = 0.4                      # states more for a byte of code that give the car's own pace (`pace()`)
 RAM = (0xC000, 0xE000)              # the RAM beside the CAN controller and the latch
 LATCH = 0xE040
 CAN = 0xE800
@@ -695,6 +696,13 @@ class Ecu:
         shut = self.analog.get((0, 4), 0) > 820
         self.m[0xE028] = self.m[0xE028] & 0x7F | (0 if shut else 0x80)
         self.later(1000, self.key)
+
+    def pace(self, wait=CAR_WAIT):
+        """From now on as slow as the car's: its bus's wait states are in
+        none of what we have, and `CAR_WAIT` is the one figure that gives
+        the pass and the slow loop the lengths measured on the car
+        (README, *The car's pace*). Slower to run; 0 is the desk's own."""
+        self.cpu.waits(wait)
 
     def drive(self, speed):
         """The road speed from now on, km/h: the cell the speedometer's
