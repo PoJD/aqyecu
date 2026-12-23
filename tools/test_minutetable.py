@@ -28,6 +28,38 @@ class Labels(unittest.TestCase):
         self.assertEqual(set(mt.LABELS["en"]), set(mt.LABELS["cs"]))
 
 
+class TheFuelOfTheLastMinute(unittest.TestCase):
+    """The window is a minute of the clock, however many of the ECU's
+    0x480 the adapter caught."""
+
+    @staticmethod
+    def drive(steps):
+        """Frames of (gap ms, ul, count) runs, the engine at 800 rpm."""
+        t, c, out = 0, 1000, []
+        for gap, ul, n in steps:
+            for _ in range(n):
+                t, c = t + gap, (c + ul) % 32768
+                out.append(mt.canlog.Frame(t, 0x280, bytes([1, 0, 0x80, 0x0C, 0, 38, 0, 0])))
+                out.append(mt.canlog.Frame(t, 0x480, bytes([0, 0, c & 255, c >> 8, 0, 0, 0, 0])))
+        return out
+
+    def test_a_minute_is_a_minute_at_any_catch(self):
+        # 2 minutes at 1,000 ul/s, then one at 400 ul/s, caught often or seldom
+        for gap in (10, 100):
+            n = 60000 // gap
+            line = mt.fuel_line(self.drive([(gap, gap, 2 * n), (gap, gap * 4 // 10, n)]),
+                                {"fuel_v": "{lh}|{now}|{v}", "per100": ""}, "en")
+            mean, now, _ = line.split("|")
+            self.assertEqual(now, "1.44", gap)
+            self.assertAlmostEqual(float(mean), 1.45, delta=0.02, msg=str(gap))
+
+    def test_the_mean_is_over_time_not_over_frames(self):
+        # half a minute caught every 10 ms at 1,000 ul/s, half every 100 at 400
+        line = mt.fuel_line(self.drive([(10, 10, 3000), (100, 40, 300)]),
+                            {"fuel_v": "{lh}|{now}|{v}", "per100": ""}, "en")
+        self.assertAlmostEqual(float(line.split("|")[0]), 2.53, delta=0.03)
+
+
 class TheVcdsLog(unittest.TestCase):
 
     @classmethod

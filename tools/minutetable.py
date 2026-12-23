@@ -62,7 +62,7 @@ import canlog  # noqa: E402
 import replay  # noqa: E402
 
 LIVEWATCH = os.path.join(HERE, "livewatch.py")
-FRAMES_PER_MINUTE = 1212   # 0x480 every 49.5 ms
+FUEL_WINDOW_MS = 60000.0
 
 #: No prefix on the ECU's own figures: the owner knows where they come from;
 #: what is VCDS's alone says so (his word, at the car, 19/12/2026).
@@ -145,25 +145,27 @@ def num(lang, x):
     return x.replace(".", ",") if lang == "cs" else x
 
 
-def read_frames(capture):
-    frames = []
-    with open(capture, encoding="ascii", errors="replace") as fh:
-        for ln in fh:
-            f = canlog.parse_line(ln.strip())
-            if f is not None:
-                frames.append(f)
-    return frames
-
-
 def fuel_line(frames, L, lang):
-    pts = [(cp.flow_lh, st.speed_kmh if st.speed_valid else 0.0)
-           for _t, st, cp in replay.walk(frames)]
+    """The last minute's mean flow and speed, by the clock: `frames` as
+    canlog.parse_file gives them, the clock unwrapped. (Until 23/12/2026
+    the last 1,212 frames of 0x480, taken for a minute at 49.5 ms each: the
+    adapter catches a fifth to a quarter of the hundred sent a second, and
+    on `116` those frames were anything from 23 to 71 s.)"""
+    pts = [(t, cp.flow_lh, st.speed_kmh if st.speed_valid else 0.0)
+           for t, st, cp in replay.walk(frames)]
     if len(pts) < 2:
         return "-"
-    win = pts[-FRAMES_PER_MINUTE:]
-    lh = sum(p[0] for p in win) / len(win)
-    v = sum(p[1] for p in win) / len(win)
-    s = L["fuel_v"].format(lh=num(lang, f"{lh:.2f}"), now=num(lang, f"{pts[-1][0]:.2f}"),
+    start = pts[-1][0] - FUEL_WINDOW_MS
+    # each row stands for the time since the one before; a gap longer than
+    # the flow's own window is the bus stopped, not that flow going on
+    win = [(b[0] - max(a[0], start), b[1], b[2]) for a, b in zip(pts, pts[1:])
+           if b[0] > start and 0 < b[0] - a[0] <= replay.FLOW_WINDOW_MS]
+    took = sum(w[0] for w in win)
+    if not took:
+        return "-"
+    lh = sum(w[0] * w[1] for w in win) / took
+    v = sum(w[0] * w[2] for w in win) / took
+    s = L["fuel_v"].format(lh=num(lang, f"{lh:.2f}"), now=num(lang, f"{pts[-1][1]:.2f}"),
                            v=f"{v:.0f}")
     if v > 5:
         s += L["per100"].format(c=num(lang, f"{lh / v * 100:.1f}"))
@@ -437,15 +439,13 @@ def main(argv=None):
         lw = subprocess.run([sys.executable, LIVEWATCH, a.capture, "--once"],
                             capture_output=True, text=True).stdout.strip()
         try:
-            frames = read_frames(a.capture)
+            frames = canlog.parse_file(a.capture)
             fuel = fuel_line(frames, L, a.lang)
         except Exception as e:  # a half-written line must not end the watch
             frames, fuel = None, "? (%s)" % e
         try:
-            # canlog.parse_file unwraps the adapter's minute-long clock;
-            # read_frames' raw stamps would put every minute on the last
             st = STOP_RE.search(lw)
-            ecu = ecu_rows(canlog.parse_file(a.capture), L, a.lang,
+            ecu = ecu_rows(frames, L, a.lang,
                            stood_s=60.0 * float(st.group(1)) if st else None,
                            goal=a.intake_goal, margin=a.intake_margin) if frames else []
         except Exception:  # the frame's rows are extra: never end the watch

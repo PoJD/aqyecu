@@ -9,7 +9,7 @@ and the converter are out and VCDS is busy logging, so **the driver has no oil
 temperature at all** -- and a stop that lands outside its band has to be
 driven again, which is exactly the idling the plan is trying to avoid.
 
-The capture file already carries 0x420 byte 3 at ninety-odd frames a second,
+The capture file already carries 0x420 byte 3 five times a second,
 so the oil temperature is on the laptop the whole time. This reads the file
 **while usbtin_capture.py is still writing it**, measures how fast the oil is
 climbing, says how long there is before the next band arrives -- in time for

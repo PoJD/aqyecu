@@ -29,7 +29,8 @@ the page, so each page comes every 40 ms:
 
 * **what the adapter caught** -- by the frame's own counter (a step of
   more than one is frames lost; none is a frame sent twice) and against
-  0x280, of which the adapter loses none; and **when the frame was
+  0x280, of which the adapter loses about 6 % itself (so the share
+  against it reads high; the counter's does not); and **when the frame was
   sent**: milliseconds after the ECU's burst on the adapter's clock, and
   page 0's own time in the pass. Before the start the rule is 4.9 to
   5.4 ms after the send routine's call; with the engine running the
@@ -353,7 +354,8 @@ SUMMARY = os.path.join(HERE, "..", "test", "fixtures", "summary.json")
 #: this of the 0x6B0 of its burst (a frame lasts a quarter of a
 #: millisecond; the adapter's clock counts whole ones).
 PAIR_S = 0.004
-#: The first frame of the ECU's burst; the adapter loses none of it.
+#: The first frame of the ECU's burst; the adapter catches about 94 % of it
+#: (canfuel's `busload.py --catch`), the most of the four.
 BURST_ID = 0x280
 #: Two frames this far apart are a gap (the ignition off, the frame not
 #: sent), not frames lost: the counter turns over in 160 ms.

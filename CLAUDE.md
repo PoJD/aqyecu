@@ -850,7 +850,7 @@ Windows) are the only third-party dependencies (`injscope.py` calls
 `requirements.txt` because CI needs neither.
 
 ```
-python tools/usbtin_capture.py --seconds 60 --out idle_z1.txt
+python tools/usbtin_capture.py --seconds 60 --out idle_z1.txt   # --filter kept|split: only the identifiers a fixture keeps, not yet tried on the car (docs/proposals.md, F2); never in place of the unfiltered capture
 python tools/framecheck.py idle_z1.txt [--seconds 60]   # the adapter's damage: malformed, r/R/T, a line twice, an identifier not on this bus; CLEAN or DAMAGED (exit 1) -- run after every capture's first minute
 python tools/minutetable.py idle_z1.txt ["C:/.../name 3 YY-MM-DD.CSV"] --lang cs   # the minute table sent to him at the car; the VCDS log of any groups, or none; on an image with 0x6B0 the ECU's own rows too (roughness, misfires, retard by cylinder, lambda, 032), with 0x6B1 003's air, plate and spark, and the intake air (at a stop with the stop's first minute); --intake-goal C: whether the drive between two sets of -tel5, -tel6, -tel7 or -tel8 has brought it back to the stop before's start
 python tools/livepage.py idle_z1.txt [--intake-goal C] [--lang cs] [--table]   # the live page at the car, http://127.0.0.1:8765/: a standing and a driving view, the ECU's own frames, the fault page, the frames caught and damaged, messages from idle_z1.txt.message.txt

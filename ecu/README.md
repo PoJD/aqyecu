@@ -2376,7 +2376,14 @@ lines, 134,121 frames of 0x280) read for the four frames, pass by pass:
 | | 0x280 | 0x288 | 0x488 | 0x480 |
 |---|---|---|---|---|
 | frames caught | 134,121 | 112,681 | 97,680 | 30,740 |
-| of the passes | 100 % | 84 % | 73 % | 23 % |
+| of the passes with a 0x280 | 100 % | 84 % | 73 % | 23 % |
+| **of all the passes** (23/12/2026) | **94 %** | **79 %** | **69 %** | **22 %** |
+
+**0x280 is lost too, about 6 in 100** (corrected 23/12: the passes were
+counted by it, so it read as always caught). By any one of the four the
+passes at an idle stand 10.00 ms apart and none in 55,762 is missing; by
+0x280 alone 50 in a thousand look 17 ms and longer. canfuel's `busload.py
+--catch` counts it so.
 
 - **The ECU sends all four every 10 ms** (the code above; the pass on the
   adapter's clock is 9.9996 ms), **and the USBtin drops what it cannot
@@ -2387,8 +2394,9 @@ lines, 134,121 frames of 0x280) read for the four frames, pass by pass:
   of the passes and 0x480 in 6.5 %; with one, 0x480 in 26.4 %. Where a
   pass shows both 0x288 and 0x480 their multiplex counters agree 8,484
   times in 8,882. **So 0x480 has a period, 10 ms, and what the captures
-  show of it is the adapter's choice** — canfuel's document has it
-  without one (`docs/proposals.md`).
+  show of it is the adapter's choice** (canfuel's `can-decoding.md`,
+  question 1, corrected 23/12/2026; whether a filter helps:
+  `docs/proposals.md`, F2).
 - **Any frame near the burst is lost alike.** 0x1A0, the brake unit's,
   counts its frames in b7: **46.5 % are missing of those due in the
   millisecond of a 0x280, 41.0 % a millisecond after it, 5.4 % at 2 ms,
@@ -2930,7 +2938,7 @@ ignition on only, not with the engine running: find out why and propose
 a fix"; then, on the proposal: **a frame the USBtin loses is no loss —
 the converter loses none** (the adapter's older transceiver and small
 buffers; seen on the bench in the summer) — and to build it at once.
-(*Read in canfuel's source the same night, `../docs/proposals.md`, F2*:
+(*Read in canfuel's source the same night*:
 none of a burst — the PIC's receiver is a FIFO of eight in hardware —
 and three or four of the frame at each write of its EEPROM.)
 
@@ -5869,8 +5877,15 @@ reasoned, the crystal not read off the board*):
   | `101` (`-tel6`) | 10.65, 102 | 114 | 11.54 |
   | `103` (`-tel7`, in the car) | 10.59, 95 | 110 | 11.49 |
 
-  **One burst in ten comes 13 ms and more after the one before on the
-  factory's code already**, at every engine speed, and above 5,200 rpm
+  ⚠ **Corrected 23/12/2026: at the idle that is the adapter, not the
+  ECU.** It misses about 6 % of 0x280, and each miss reads as one period
+  of two passes. By any frame of the burst (`alt2`, `tel7a`, unfiltered)
+  the mean is **10.00 ms** at the idle and 9.99 at 4,000–5,200 rpm, with
+  about 40 and 77 in a thousand of 13 ms and over and none, or one, of 17;
+  only above 5,200 rpm does the pass itself run long, 10.9 ms (`alt2`, 418
+  passes). The comparison between images stands, the adapter being the same
+  in all of them. As it was read then: **one burst in ten comes 13 ms and
+  more after the one before on the factory's code already**, at every engine speed, and above 5,200 rpm
   the mean period is 11.3 to 11.5 ms on every image, the factory's
   among them: the loop that our code rides in is not a strict 10 ms
   one, and nothing we added up to `…-tel7` shows in it. A step's 2 to

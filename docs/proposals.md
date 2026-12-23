@@ -768,7 +768,8 @@ and §5, 1,230 bytes (a build with plain `/` and `*`: 32,594 → 31,364 on
 time: a division about 1,030 cycles against 300, a multiplication 850
 against 140, so the 0x600 gather from about 3 to about 6.5 ms of its
 25 ms slot and the worst pass up by about 4 ms (*reasoned*), against a
-receive FIFO of about 14–15 ms on the bus with 0x6B0 (F2). The larger
+receive FIFO of 11.7 ms on the bus with the ECU's own frames (canfuel's
+`timing.md`). The larger
 PIC that would have made it moot is closed (21/12). **`FuelCntRaw` gives none**: it is a row of the TRI reading
 0x480 itself, no byte of the firmware (canfuel's `install.md`, its check
 of `FuelNow`).
@@ -880,41 +881,48 @@ gestures cost nothing and are built.
 
 ## F. The tools
 
-### F2. The ECU's burst in canfuel's bus document, and what the adapter loses
+### F2. The adapter with a filter set — does it lose less of the ECU's burst?
 
-*New 18/12, from the desk's reading of the ECU's send routine
-(`ecu/README.md`, *The ECU's own figures on the bus*).* **The ECU sends
-0x280, 0x288, 0x480 and 0x488 one after another in every 10 ms pass**
-(*the code*), and **the USBtin catches 0x280 always, 0x288 in 84 % of
-the passes, 0x488 in 73 % and 0x480 in 23 %** (*measured* on
-`2026-12-16_alt2_unfiltered`); of the brake unit's 0x1A0, 46 % of the
-frames due in the millisecond of a burst are missing, under 1 % from
-3 ms after it. canfuel's
-[`can-decoding.md`](https://github.com/PoJD/canfuel/blob/main/docs/firmware/can-decoding.md)
-has 0x480 at 26 frames a second at an idle and 18 at 2,586 rpm, on a
-10 ms grid "but there is no single multiple of it", and rules dropped
-frames out. Proposed, in canfuel, by its rules:
+*New 18/12; the documents and the tools done 23/12, this one recording
+left. **Optional** (the owner, 23/12): beside the next recording, never a
+drive for itself.*
 
-- **the document corrected**: 0x480's period is 10 ms, and what a
-  capture shows of it is what the adapter took in — more of 0x480 when
-  another unit's frame stands just before the burst (26 % against 6.5 %);
-- **`timing.md`'s rate table** (357 frames a second, the captures',
-  where the adapter has dropped three quarters of 0x480 and a fifth of
-  0x288) **recounted on the bus's own traffic**: about 445 to 470 a
-  second, with 0x6B0 about 540 to 570 (*measured*, `88`, the accepted
-  traffic rebuilt with 0x288 and 0x480 behind every 0x280). Version 3.0
-  carries the bus's figure in `timing.md`'s FIFO row already, and counts
-  lost frames on 0x603 (b2 RxLost, with JP1); what the converter's
-  receiver takes of the burst is canfuel's `spec-3.0.md`, *the
-  receiver's losses*;
-- ***not checked*: the adapter with a filter set** (its acceptance
-  mask), so that only the identifiers a capture keeps fill its two
-  buffers — whether it then loses less of the burst. One capture of a
-  few minutes at an idle, beside one without.
+**What is known.** The ECU sends 0x280, 0x288, 0x480 and 0x488 back to
+back every 10 ms, and an unfiltered capture holds 94, 79, 22 and 69 % of
+them, and 92 % of 0x1A0 (canfuel's
+[`can-decoding.md`](https://github.com/PoJD/canfuel/blob/main/docs/firmware/can-decoding.md),
+question 1). The ECU leaves none out: by any one of the four its passes
+stand 10.00 ms apart at an idle with none missing (`ecu/README.md`, *What
+the bus shows of it*). *Reasoned, not measured*: the USBtin loses them, its
+MCP2515 having two receive buffers. By its datasheet (DS20001801J §4.1.1)
+a frame the filter refuses takes no buffer.
 
-The tools here read the fuel by 0x480's counter and every stroke from
-0x280, which is always caught; *not checked* tool by tool: that none
-reads a rate off 0x480's or 0x288's frames.
+**The recording**, warm, standing, one idle, the A/C and the loads left
+alone; three minutes each, straight after one another:
+
+```
+python tools/usbtin_capture.py --seconds 180 --out f2-none_z1.txt
+python tools/usbtin_capture.py --seconds 180 --out f2-kept_z1.txt --filter kept
+python tools/usbtin_capture.py --seconds 180 --out f2-split_z1.txt --filter split
+python ../canfuel/tools/busload.py --catch f2-none_z1.txt f2-kept_z1.txt f2-split_z1.txt
+```
+
+`kept` gives both buffers to most of the traffic, `split` parts the burst
+between them; both refuse the car's other seven identifiers, about 450
+frames a second (`FILTERS` in canfuel's `usbtin_capture.py`).
+
+- **0x480 well over its 22 %, with 0x280 and 0x1A0 no lower**: the loss is
+  the adapter's, settled, and the better filter is worth using.
+- **No change**: the buffers are not what it runs out of; the filter goes.
+- **`The filter did not take`, or no frames**: nothing is lost but the
+  minute; run without it. The tool clears it at the next run, and
+  unplugging the adapter does too.
+
+The tool prints the adapter's firmware as it opens: by the maker's change
+log the second buffer is used only from 1.7 and the queue behind it is
+doubled in 1.8, so an older one is a cause of its own, and an update the
+first cure. **A filtered capture never stands in for the unfiltered one**
+that goes to `raw-captures` until the owner says so.
 
 ### F8. The ripple off the idle — the ring read through a drive
 

@@ -9,6 +9,12 @@ percentile and how many bursts in a thousand come 13 ms and more after
 the one before, by engine speed, capture by capture -- to set beside the
 captures on the images before it (the factory's code: `66`, `75`).
 
+**A 0x280 the adapter missed reads here as a period of two passes**, and it
+misses about 6 % of them (canfuel's `busload.py --catch`): most of the
+bursts of 17 ms and more, and a mean of about 10.6 ms, are the adapter's and
+not the ECU's, on every image alike. Only a difference between captures
+says anything of the pass.
+
     python tools/bursttime.py FILE...
     python tools/bursttime.py --steps FILE      # a ...-tel8 capture
 
