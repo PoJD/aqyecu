@@ -25,7 +25,10 @@ at work and the engine steady. The error is a jackknife over pieces of
 (`102`-`116`, the maps as they were: -0.9 to -0.3 and -0.1 to +1.0 about
 their mean). A step is worth asking for only where the contrast stands
 further from level than half of one and its error together; with an error
-over `FUEL_SURE` it says nothing yet. **What it cannot
+over `FUEL_SURE` it says nothing yet, and over `FUEL_LEVEL` never *done*.
+**STOP**: the contrast did not move as it was asked to (by more than a step,
+`FUEL_MISS` errors where that is more) -- the scale is wrong, nothing further
+is named, the cloud reads it first. **What it cannot
 see**: the pair 1 and 4 against 2 and 3, and the four together, which the
 lambda loop sets.
 
@@ -33,6 +36,14 @@ lambda loop sets.
 (`ecuframe.knocks()`) and the seconds of full throttle, by the stretches of
 engine speed `knockbus.py --gears` has and by the step that stood there. The
 owner's limit is `KNOCK_RATE`; `KNOCK_S` is the time that reads it.
+**Only the seconds that say something of the step are counted**: in 4th and 5th
+(`READ_GEARS`; the owner, 23/12: in 3rd it hardly knocks -- in air under 20 C
+at 4,800-5,900 rpm on `91`-`101` 0.2 a 10 s against 0.45 and 0.53, and in 4th
+one knock in the first five seconds of the pulls' 99 against twelve in the 196
+after), where the step that acts is the row's own or one short of it (between
+two rows it runs in a line), and with the retards heard. **A knock is counted
+wherever added spark acted**, any gear, the pedal to the floor or not: the
+count is held to the time's rule from the safe side.
 * over it: **go back** a step, and that stretch is done there. Two knocks
   are over it whatever the time;
 * `CLEAN_S` without a knock, or `KNOCK_S` within the limit: **go on**;
@@ -48,11 +59,18 @@ by the ECU's own maps, 0.3 to 0.5 % at 4,000-5,000 rpm and less past the
 fourth. **A step read in cold air is not read in warm**: the knock rises
 steeply with the intake air (`open.md` S4, *The knock by the intake air*).
 The ECU's map of the spark by that air takes the rise off at 5,000 rpm and
-nothing at 4,000, and the correction lies on top of it, so the last line says what the steps that stand have met from `WARM_C`; under `WARM_S`
-there without a knock they are for the key cycle alone. **Where the ECU's
+nothing at 4,000, and the correction lies on top of it. **The last line says
+whether the steps that stand may be kept**: each raised row read for `KNOCK_S`
+within the limit, no guard fallen on it, and from `WARM_C` `WARM_S` over the
+rows together, `WARM_EACH` on each, without a knock; the first thing missing is
+named. Twenty seconds without a knock shut out, at 95 %, a rate over 1.5 a 10
+s, not 0.3: what is found is held to by the ECU's own knock control and looked
+at again in summer. **Where the ECU's
 guard fell** (0x6B6: a cylinder's retard at 6
-degCA) no added spark acted from then to the key's end: those seconds are
-read as nought's, and the stretch of the last knock before it is over.
+degCA with spark added) no added spark acted from then to the key's end: those
+seconds are read as nought's, and **the stretch the engine was in then is over,
+whatever brought the retard there** -- a knock counted, two between two
+frames, or the value two knocks had left stored, put back.
 
 **Each step it names is a request of its own, on the owner's word for that
 one** (CLAUDE.md): this prints the cell and its value, `ecutune.py` asks.
@@ -91,14 +109,19 @@ PIECE_S = 30.0
 FUEL_S = 180.0                    # steady seconds that read a contrast
 FUEL_ERR = 0.3                    # steps: from one drive to another
 FUEL_SURE = 0.7                   # an error over this says nothing of half a step
+FUEL_LEVEL = 0.5                  # and over this never that it is level
+FUEL_MISS = 1.5                   # errors a move may miss what was asked by, or a step
 FUEL_MORE_S = 60.0                # then so much more is asked for
 #: (the contrast, its two cylinders)
 PAIRS = ((1, 4), (2, 3))
 
 KNOCK_RATE = 0.03                 # a second: 0.3 a 10 s of full throttle
-KNOCK_S = 40.0
+KNOCK_S = 60.0                    # a last step's: 40 left 6 searches in 10 within the limit, 60 leaves 8
 CLEAN_S = 20.0
-WARM_C, WARM_S = 20.0, 20.0       # the intake air, and the seconds wanted in it
+READ_GEARS = (4, 5)               # the seconds; a knock counts in any
+HEARD_S = 0.5                     # no retard caught for so long: nothing is known
+GUARD_DEG = m59tune.GUARD * 0.75
+WARM_C, WARM_S, WARM_EACH = 20.0, 20.0, 5.0      # the intake air, and the seconds wanted in it
 #: the stretches (`knockbus.GEAR_BANDS`) and the spark's rows that rule them
 ROWS = {3000: (4000,), 4300: (4600,), 4800: (5000,), 5300: (), 5900: ()}
 WATCHED = 5300                    # over the limit here: the row at 5,000 back
@@ -121,22 +144,30 @@ TEXT = {
         "spark": "Spark at full throttle: seconds and knocks at each step",
         "scols": "  rpm            step      s   knocks 1/2/3/4   a 10 s   of it at {w:.0f} C and over",
         "go": "GO ON", "back": "GO BACK", "done": "DONE", "more": "NOT ENOUGH YET",
+        "stop": "STOP", "f_stop": "{d:+.1f} read where {w:+d} was asked: nothing more asked for, "
+                                  "the cloud reads it first",
         "s_more": "{s:.0f} s more", "s_last": "the next step was over; {s:.0f} s more before it is the last",
-        "s_over": "over 0.3 knocks a 10 s", "s_top": "the last step the ECU takes",
+        "s_over": "over 0.3 knocks a 10 s", "s_fell": "the guard fell here", "s_top": "the last step the ECU takes",
         "s_next": "the next step was over", "s_clean": "within the limit",
         "s_nought": "nought is known",
         "f_level": "level within half a step and the error", "f_off": "{r:+.1f} steps off",
         "f_worse": "it stood nearer at {c:+d}", "f_same": "the next step reads no better",
         "f_limit": "the cells are at their limit",
         "did": "  the last change of {a} less {b}: {d:+.1f} read, {w:+d} asked",
-        "fell": "THE GUARD FELL at {t:.0f} s of {f}: no added spark from then on. Ignition "
-                "off and on, then the cells asked for again.",
-        "warm": "  in air of {w:.0f} C and over, 3,000-5,300 rpm, the spark as it stands: {s:.0f} s, {k} knocks -- {x}",
-        "warm_ok": "read, it may be kept",
-        "warm_more": "NOT TO BE KEPT YET: {s:.0f} s without a knock wanted there, pulls "
-                     "straight after a long stop at the idle",
-        "warm_bad": "NOT TO BE KEPT: it knocks in warm air",
-        "off": "  knocks off full throttle: {n}",
+        "fell": "THE GUARD FELL at {t:.0f} s of {f}, {rpm} rpm: no added spark from then on.",
+        "fell_now": "Two more pulls through there first, nothing is added now: they use up what the "
+                    "knock control has stored. Then the ignition off and on, and from what stands "
+                    "after it, a step a request: {c}",
+        "again": "  with the ignition off these are gone; the way back up, a step a request: {c}",
+        "keep_ok": "THE SPARK AS IT STANDS MAY BE KEPT: {s:.0f} s of it in air of {w:.0f} C and over, no knock",
+        "keep_no": "NOT TO BE KEPT YET: {x}",
+        "k_over": "{b} rpm is over the limit", "k_more": "{b} rpm has {s:.0f} s of {n:.0f} at its step",
+        "k_hot": "it knocked in air of {w:.0f} C and over at {b} rpm",
+        "k_warm": "{s:.0f} s of {n:.0f} in air of {w:.0f} C and over{b}, pulls straight after a long "
+                  "stop at the idle",
+        "k_at": " at {b} rpm",
+        "off": "  not counted: {s:.0f} s of full throttle (2nd or 3rd gear, on the way to the step, or no retard caught); "
+               "knocks with no spark added there: {n}; stored retards put back at full throttle: {p}",
         "ask": "To ask him for, each on his word: {c}",
         "nothing": "Nothing to ask for: {w}",
         "all_done": "everything read is done", "drive": "drive on at this step",
@@ -157,22 +188,30 @@ TEXT = {
         "spark": "Předstih na plný plyn: sekundy a klepnutí v každém kroku",
         "scols": "  otáčky         krok      s   klepnutí 1/2/3/4  za 10 s  z toho při {w:.0f} °C a víc",
         "go": "DÁL", "back": "VRÁTIT", "done": "HOTOVO", "more": "ZATÍM MÁLO",
+        "stop": "STOP", "f_stop": "čteno {d:+.1f}, žádáno {w:+d}: nic dalšího nežádat, nejdřív to "
+                                  "přečte cloud",
         "s_more": "ještě {s:.0f} s", "s_last": "další krok byl přes; než bude poslední, ještě {s:.0f} s",
-        "s_over": "přes 0,3 klepnutí za 10 s", "s_top": "poslední krok, který řídicí jednotka vezme",
+        "s_over": "přes 0,3 klepnutí za 10 s", "s_fell": "tady zabrala pojistka", "s_top": "poslední krok, který řídicí jednotka vezme",
         "s_next": "další krok byl přes", "s_clean": "v mezích",
         "s_nought": "nula je známá",
         "f_level": "srovnáno na půl kroku a chybu", "f_off": "{r:+.1f} kroku vedle",
         "f_worse": "blíž to bylo při {c:+d}", "f_same": "další krok nečte lépe",
         "f_limit": "buňky jsou na mezi",
         "did": "  poslední změna {a} proti {b}: čteno {d:+.1f}, žádáno {w:+d}",
-        "fell": "POJISTKA ZABRALA v {t:.0f} s záznamu {f}: přidaný předstih od té chvíle nepůsobí. "
-                "Vypnout a zapnout zapalování a buňky vyžádat znovu.",
-        "warm": "  ve vzduchu {w:.0f} °C a víc, 3 000-5 300 ot., předstih jak teď stojí: {s:.0f} s, klepnutí {k} -- {x}",
-        "warm_ok": "přečteno, může se uložit",
-        "warm_more": "ZATÍM NEUKLÁDAT: chce to tam {s:.0f} s bez klepnutí, tahy hned po "
-                     "delším stání na volnoběh",
-        "warm_bad": "NEUKLÁDAT: v teplém vzduchu klepe",
-        "off": "  klepnutí mimo plný plyn: {n}",
+        "fell": "POJISTKA ZABRALA v {t:.0f} s záznamu {f}, {rpm} ot.: přidaný předstih od té chvíle nepůsobí.",
+        "fell_now": "Nejdřív ještě dva tahy přes ty otáčky, nic se teď nepřidává: vyčerpají, co si "
+                    "řízení klepání uložilo. Pak vypnout a zapnout zapalování a od toho, co po něm "
+                    "stojí, po kroku: {c}",
+        "again": "  po vypnutí zapalování jsou pryč; zpátky nahoru po kroku: {c}",
+        "keep_ok": "PŘEDSTIH, JAK STOJÍ, SE MŮŽE ULOŽIT: {s:.0f} s ve vzduchu {w:.0f} °C a víc bez klepnutí",
+        "keep_no": "ZATÍM NEUKLÁDAT: {x}",
+        "k_over": "{b} ot. je přes mez", "k_more": "{b} ot. má na svém kroku {s:.0f} s ze {n:.0f}",
+        "k_hot": "ve vzduchu {w:.0f} °C a víc klepl na {b} ot.",
+        "k_warm": "{s:.0f} s ze {n:.0f} ve vzduchu {w:.0f} °C a víc{b}, tahy hned po delším stání "
+                  "na volnoběh",
+        "k_at": " na {b} ot.",
+        "off": "  nepočítáno: {s:.0f} s plného plynu (dvojka a trojka, cestou ke kroku, nebo bez zachyceného retardu); klepnutí "
+               "tam, kde se nic nepřidávalo: {n}; uložený retard vrácený na plný plyn: {p}",
         "ask": "Vyžádat, každé na jeho slovo: {c}",
         "nothing": "Nic k vyžádání: {w}",
         "all_done": "všechno čtené je hotové", "drive": "v tomhle kroku jezdit dál",
@@ -182,8 +221,11 @@ TEXT = {
 #: One capture: its name, the release (None: not known), `spans` [(from,
 #: the 22 cells, the guard fell)], `kind` the last record's (None: no 0x6B6), `fuel` [(t, n,
 #: d x |T|^2 as `piece()` adds them)], `pull` {(stretch, its step's cells,
-#: warm): s}, `knock` [(t, cylinder, stretch or None, its cells, warm)].
-Round = collections.namedtuple("Round", "name release spans kind fuel pull knock")
+#: warm): s}, `knock` [(t, cylinder, stretch or None, its cells, warm)],
+#: `fall` (t, rpm, stretch) of the guard's fall or None, `left` the seconds of
+#: full throttle not counted, `back` the stored retards put back in them.
+Round = collections.namedtuple("Round", "name release spans kind fuel pull knock fall left back",
+                               defaults=(None, 0.0, 0))
 Verdict = collections.namedtuple("Verdict", "word why asks")
 
 
@@ -232,10 +274,17 @@ def fuel_of(windows, law=LAW):
     return out
 
 
-def pulls_of(drive, spans, air):
-    """{(stretch, its cells, warm): seconds of full throttle}, by
-    `knockbus.Drive.seconds()`'s rule."""
-    out = collections.Counter()
+def acting(cells, fell, rpm, load):
+    """The step the ECU adds there, by its own rule."""
+    return m59tune.spark_step(cells, int(rpm / m59tune.RPM), int(load), fell)
+
+
+def pulls_of(drive, spans, air, load, heard):
+    """({(stretch, its cells, warm): seconds of full throttle}, the seconds
+    left out), by `knockbus.Drive.seconds()`'s rule: in `READ_GEARS`, a
+    retard heard within `HEARD_S`, and where a row is raised with its step
+    acting or one short of it."""
+    out, left = collections.Counter(), 0.0
     held = 0
     for a, r in zip(drive.rows, drive.rows[1:]):
         if r[2] < knockbus.PULL_THROTTLE:
@@ -245,8 +294,47 @@ def pulls_of(drive, spans, air):
         b = stretch_of(r[1])
         if held <= knockbus.HOLD_FRAMES or r[0] - a[0] > 0.1 or b is None:
             continue
-        out[b, rows_at(*at(spans, r[0]), b), air(r[0]) >= WARM_C] += r[0] - a[0]
-    return out
+        cells, fell = at(spans, r[0])
+        key = rows_at(cells, fell, b)
+        if (knockbus.gear_of(r[1], r[7]) not in READ_GEARS
+                or r[0] - before(heard, r[0], -math.inf) > HEARD_S
+                or ROWS[b] and max(key) > 0
+                and acting(cells, fell, r[1], load(r[0])) < max(key) - 1):
+            left += r[0] - a[0]
+            continue
+        out[b, key, air(r[0]) >= WARM_C] += r[0] - a[0]
+    return out, left
+
+
+def before(times, t, none):
+    """The last of `times` up to second t."""
+    i = bisect.bisect_right(times, t)
+    return times[i - 1] if i else none
+
+
+def placed(cells, fell, rpm, load):
+    """The stretch a knock is laid to: its own -- or, where its row has
+    nothing added and a neighbour's added spark acts, the nearest one's."""
+    b = stretch_of(rpm)
+    if acting(cells, fell, rpm, load) > 0 and (b is None or max(rows_at(cells, False, b), default=0) <= 0):
+        up = [x for x in ROWS if ROWS[x] and max(rows_at(cells, False, x)) > 0]
+        return min(up, key=lambda x: abs(ROWS[x][0] - rpm), default=b)
+    return b
+
+
+def fall_of(spans, retard, drive, load):
+    """(t, rpm, stretch) of the guard's fall: where a cylinder's retard came
+    to `GUARD_DEG` within the two seconds before the record says so, else
+    where the record does; None without one."""
+    said, cells = next(((t, c) for t, c, f in spans if f), (None, None))
+    if said is None:
+        return None
+    up = [t for samples in retard for (_, u), (t, v) in zip(samples, samples[1:])
+          if u < GUARD_DEG <= v and said - 2.0 <= t <= said + 0.1]
+    t = max(up, default=said)
+    rpm = drive.at(t)[0]
+    b = placed(cells, False, rpm, load(t))
+    return t, rpm, min(max(b or 0, min(ROWS)), WATCHED)
 
 
 def read(path, release=None):
@@ -266,22 +354,31 @@ def read(path, release=None):
 
     def air(t):
         return intake[min(bisect.bisect_left(at_t, t), len(at_t) - 1)][1] if intake else -99.0
+    a6 = ecuframe.series(rows, "load") if rows else []
+    a6_t = [t for t, _ in a6]
+
+    def load(t):
+        return a6[max(bisect.bisect_right(a6_t, t) - 1, 0)][1] if a6 else 0
+    retard = [s for s, _ in ecuframe.retards(rows).values()] if rows else []
     drive = knockbus.Drive(tipinscan.read(path, frames))
-    knock = []
+    knock, back = [], 0
     for t, c, _, kind in ecuframe.knocks(rows) if rows else ():
-        if kind != "knock":
-            continue
         rpm, _, since = drive.at(t)
-        b = stretch_of(rpm) if since is not None else None
+        if kind != "knock":
+            back += since is not None
+            continue
         # the record of a guard that fell on this knock may be there already
         cells, _ = at(spans, t)
         fell = any(f and s < t - 0.5 for s, _, f in spans)
+        b = (placed(cells, fell, rpm, load(t))
+             if since is not None or acting(cells, fell, rpm, load(t)) > 0 else None)
         knock.append((t, c, b, None if b is None else rows_at(cells, fell, b),
                       air(t) >= WARM_C))
+    pull, left = pulls_of(drive, spans, air, load, sorted(t for s in retard for t, _ in s))
     return Round(os.path.basename(path), release, spans,
                  records[-1][1]["kind"] if records else None,
                  fuel_of(probedrive.read(path, frames, both)),
-                 pulls_of(drive, spans, air), knock)
+                 pull, knock, fall_of(spans, retard, drive, load), left, back)
 
 
 # --- the fuel ---------------------------------------------------------------
@@ -363,11 +460,16 @@ def judge_fuel(four, reads, k, tx):
         return Verdict("more", tx["s_more"].format(
             s=FUEL_S - s if s < FUEL_S else FUEL_MORE_S), {})
     known = {x: r for x, r in reads.items() if read_enough(r)}
+    for x, (_, was, e) in known.items():
+        if abs((rest - was) - (c - x)) > max(1.0, FUEL_MISS * math.hypot(err, e)):
+            return Verdict("stop", tx["f_stop"].format(d=rest - was, w=c - x), {})
     best = min(known, key=lambda x: abs(known[x][1]))
     if abs(rest) > abs(known[best][1]) + err:
         asks, _ = shifted(four, k, best - c)
         return Verdict("back", tx["f_worse"].format(c=best), asks)
     if abs(rest) <= 0.5 + err:
+        if err > FUEL_LEVEL:
+            return Verdict("more", tx["s_more"].format(s=FUEL_MORE_S), {})
         return Verdict("done", tx["f_level"], {})
     by = -int(math.copysign(max(1, round(abs(rest))), rest))
     asks, got = shifted(four, k, by)
@@ -401,10 +503,9 @@ def spark_states(rounds):
             if b is not None:
                 of(b, cells)[1][c] += 1
                 of(b, cells)[3] += warm
-        fell = next((t for t, _, f in r.spans if f), None)
-        before = [k for k in r.knock if fell is not None and k[0] <= fell + 0.5 and k[2] is not None]
-        if before:
-            of(before[-1][2], before[-1][3])[4] = True
+        if r.fall:
+            stood = next(c for _, c, f in r.spans if f)
+            of(r.fall[2], rows_at(stood, False, r.fall[2]))[4] = True
     return out
 
 
@@ -414,8 +515,8 @@ def judge_spark(cells, reads, tx):
     n = sum(by.values())
     up = tuple(v + 1 for v in cells)
     bad = {x for x, r in reads.items() if r[4] or over(sum(r[1].values()), r[0])}
-    if cells in bad or forced:
-        return Verdict("back", tx["s_over"], tuple(v - 1 for v in cells))
+    if cells in bad:
+        return Verdict("back", tx["s_fell" if forced else "s_over"], tuple(v - 1 for v in cells))
     last = any(all(b >= u for b, u in zip(x, up)) for x in bad)
     if last or max(up) > m59tune.SPARK_MOST:
         if s < KNOCK_S and any(cells):
@@ -480,6 +581,8 @@ def report(rounds, lang="en", fuel=True, spark=True, out=sys.stdout):
                 say(num(tx["did"].format(a=a, b=b, d=reads[c][1] - reads[others[-1]][1],
                                          w=c - others[-1])))
             asks += [f"fuel {cyl} part={step}" for cyl, step in sorted(v.asks.items())]
+        if any(got[p].word == "stop" for p in PAIRS):     # the scale is one: neither pair moves
+            asks = []
     if spark:
         reads = spark_states(rounds)
         say(tx["spark"])
@@ -508,25 +611,68 @@ def report(rounds, lang="en", fuel=True, spark=True, out=sys.stdout):
             say(f"      {tx[v.word]} -- {num(v.why)}")
             if v.asks and not fell_now:
                 asks += [f"full {r}={x}" for r, x in zip(ROWS[b], v.asks)]
+        say(tx["off"].format(n=sum(1 for r in rounds for k in r.knock if k[2] is None),
+                             s=sum(r.left for r in rounds), p=sum(r.back for r in rounds)))
         for r in rounds:
-            for t, _, f in r.spans:
-                if f:
-                    say(tx["fell"].format(t=t, f=r.name))
-                    break
-        off = sum(1 for r in rounds for k in r.knock if k[2] is None)
-        say(tx["off"].format(n=off))
-        added = {b: rows_at(cells, False, b) for b in ROWS if ROWS[b]}
-        if any(v > 0 for key in added.values() for v in key):
-            hot = [reads[b][key] for b, key in added.items() if key in reads[b]]
-            s, k = sum(x[2] for x in hot), sum(x[3] for x in hot)
-            say(tx["warm"].format(w=WARM_C, s=s, k=k, x=tx[
-                "warm_bad" if k else "warm_ok" if s >= WARM_S else "warm_more"].format(s=WARM_S)))
-    if asks:
+            if r.fall:
+                say(tx["fell"].format(t=r.fall[0], f=r.name, rpm=num(f"{r.fall[1]:,.0f}")))
+        up = {n: v for n, v in zip(NAMES, cells) if n.startswith("full") and v}
+        if fell_now:
+            for b in (x for x in ROWS if ROWS[x]):
+                for r, x in zip(ROWS[b], got[b].asks or ()):
+                    if got[b].word == "back":
+                        up[f"full {r}"] = x
+            say(tx["fell_now"].format(c=way_up(up) or tx["nought"]))
+        elif last.kind == "TEMP" and up:
+            say(tx["again"].format(c=way_up(up)))
+    if spark and last.spans[-1][2] and not asks:
+        pass                                 # two pulls and the key come first: said above
+    elif asks:
         say(tx["ask"].format(c="; ".join(f'--cell "{a}"' for a in asks)))
     else:
         say(tx["nothing"].format(w=tx["all_done" if all(v.word == "done" for v in got.values())
                                       else "drive"]))
+    if spark:
+        line = keep(cells, reads, got, tx, num)
+        if line:
+            say(line)
     return got
+
+
+def way_up(cells):
+    """`full 4000 1, 2, 3; ...`: the requests that bring nought there."""
+    return "; ".join(f"{n} " + ", ".join(f"{x * (1 if v > 0 else -1):+d}"
+                                         for x in range(1, abs(v) + 1))
+                     for n, v in cells.items() if v)
+
+
+def keep(cells, reads, got, tx, num):
+    """The last line: whether the added spark that stands may be kept, or
+    the first thing it lacks; None with none added."""
+    up = {b: rows_at(cells, False, b) for b in ROWS if ROWS[b]}
+    up = {b: k for b, k in up.items() if max(k) > 0}
+    if not up:
+        return None
+    name = {b: num(knockbus.band_name(knockbus.GEAR_BANDS, b).replace(" rpm", "")) for b in up}
+    at_step = {b: reads[b].get(k, [0.0, {}, 0.0, 0, False]) for b, k in up.items()}
+    no = lambda x: tx["keep_no"].format(x=x)  # noqa: E731
+    for b in up:
+        if got[b].word == "back":
+            return no(tx["k_over"].format(b=name[b]))
+    for b, x in at_step.items():
+        if x[3]:
+            return no(tx["k_hot"].format(b=name[b], w=WARM_C))
+    for b, x in at_step.items():
+        if x[0] < KNOCK_S:
+            return no(tx["k_more"].format(b=name[b], s=x[0], n=KNOCK_S))
+    for b, x in at_step.items():
+        if x[2] < WARM_EACH:
+            return no(tx["k_warm"].format(s=x[2], n=WARM_EACH, w=WARM_C,
+                                          b=tx["k_at"].format(b=name[b])))
+    s = sum(x[2] for x in at_step.values())
+    if s < WARM_S:
+        return no(tx["k_warm"].format(s=s, n=WARM_S, w=WARM_C, b=""))
+    return tx["keep_ok"].format(s=s, w=WARM_C)
 
 
 def law(paths, out=sys.stdout):

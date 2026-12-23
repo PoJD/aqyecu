@@ -568,6 +568,7 @@ class State:
                "least": m59tune.SPARK_LEAST, "most": m59tune.SPARK_MOST,
                "full_rpm": [v * m59tune.RPM for v in m59tune.FULL_AXIS],
                "part_rpm": [v * m59tune.RPM for v in m59tune.PART_AXIS],
+               "spark_load": [m59tune.SPARK_FROM, m59tune.SPARK_FROM + m59tune.SPARK_SPAN],
                "step": self.f1.get("spark_tune"), "spark": None,
                "factor": [self.f1.get(f"factor{c}") for c in CYLS],
                "fuel_step": [None] * 4, "at_work": None, "band": False}

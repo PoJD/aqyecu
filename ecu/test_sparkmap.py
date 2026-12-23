@@ -394,6 +394,21 @@ class TheBest(unittest.TestCase):
         self.assertEqual(sparkmap.brings(self.COST, 2, 9), sparkmap.brings(self.COST, 2, 2))
         self.assertEqual(sparkmap.brings(self.COST, -3, 4), 0.0)
 
+    def test_the_table_by_the_load(self):
+        """The steps after the best at each load, in the coldest air."""
+        out = io.StringIO()
+        flat = ([[58] * 16 for _ in range(16)], [[30] * 8 for _ in range(8)],
+                [[61] * 4 + [68] * 5 for _ in range(12)])
+        with mock.patch.multiple(sparkmap, grid=lambda i: flat[0], air_grid=lambda i: flat[1],
+                                 best_grid=lambda i: flat[2]):
+            sparkmap.report_best_load(b"", out)
+        lines = out.getvalue().splitlines()
+        self.assertEqual([int(x) for x in lines[1].split()[2:]], list(sparkmap.BEST_AT_LOAD))
+        self.assertEqual(len(lines), 2 + len(sparkmap.BEST_AT_RPM))
+        self.assertEqual(lines[3].split()[0], "4000")
+        for x, a6 in zip(lines[3].split()[1:], sparkmap.BEST_AT_LOAD):
+            self.assertEqual(int(x), sparkmap.after_best(*flat, 4000, a6, 5))
+
     def test_the_curve_is_read_and_other_axes_are_refused(self):
         img = bytearray(synthetic())
         with self.assertRaisesRegex(ValueError, "best spark"):

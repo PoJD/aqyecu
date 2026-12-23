@@ -21,8 +21,12 @@ four bits, signed, two a byte (the lower cell the lower half):
   4,000), 1/128 a step.
 
 Between its cells it runs in a line, as the maps do: by the engine speed,
-and by the load from `LOAD_PART` to `LOAD_FULL`. Under the first speed it
-fades out: nothing of it reaches the idle.
+and by the load: the spark's part from `SPARK_FROM` on and whole at
+`SPARK_FROM + SPARK_SPAN`, the fuel's from `LOAD_PART` to `LOAD_FULL`. Under
+the first speed it fades out: nothing of it reaches the idle. **The spark's
+is the higher** (23/12, an audit of the plan): at a load of 100 to 120 the
+maps stand at the ECU's own best already, and what full throttle still has
+to gain begins at about 110 and is whole at about 140.
 
 **The record** (`TUNE`, 14 bytes of the kept window, sent as it stands on
 pages 7 and 8 of 0x6B6): b0 the state -- bits 1-0 `KINDS`, bit 2 the last
@@ -69,7 +73,8 @@ SPARK_FULL_RPM = (3000, 4000, 4600, 5000, 5600, 6200)
 SPARK_PART_RPM = (2000, 3000, 4000, 5000)
 FULL_AXIS = (65, 75, 100, 115, 125, 140, 155)     # the engine speed's units; the
 PART_AXIS = (37, 50, 75, 100, 125)                # first is where it begins at nought
-LOAD_PART, LOAD_SPAN = 70, 32     # A6: part throttle to 70, full from 102
+LOAD_PART, LOAD_SPAN = 70, 32     # the fuel, A6: part throttle to 70, full from 102
+SPARK_FROM, SPARK_SPAN = 110, 28  # the spark: part throttle to 110, full from 138
 LOAD_FULL = LOAD_PART + LOAD_SPAN
 FUEL_FROM, FUEL_WHOLE = 37, 50    # 1,480 rpm, where the idle's bytes end, to 2,000
 FUEL_LOW, FUEL_SPAN = 75, 25      # full throttle: 3,000 rpm and 4,000
@@ -225,8 +230,8 @@ def _lerp(lo, hi, f, d):
     return (lo * (d - f) + hi * f) // d
 
 
-def _weight(load):
-    return min(max(load - LOAD_PART, 0), LOAD_SPAN)
+def _weight(load, least=LOAD_PART, span=LOAD_SPAN):
+    return min(max(load - least, 0), span)
 
 
 def _curve(axis, steps, speed):
@@ -246,7 +251,7 @@ def spark_step(cells, speed, load, fell=False):
     """The steps of 0.75 degCA the code adds to the four's spark at an
     engine speed (units of 40 rpm) and a load (A6)."""
     v = _lerp(_curve(PART_AXIS, cells[6:10], speed), _curve(FULL_AXIS, cells[:6], speed),
-              _weight(load), LOAD_SPAN)
+              _weight(load, SPARK_FROM, SPARK_SPAN), SPARK_SPAN)
     s = (v + 8 >> 4) - 8
     return 0 if fell and s > 0 else s
 
@@ -301,15 +306,15 @@ def emit_lerp(a, name="lerp"):
     a.ret()
 
 
-def emit_weight(a, name="weight"):
+def emit_weight(a, least, span, name="weight"):
     """EC = how far the load stands from part to full throttle, of EE."""
     a.label(name)
     a.ldbze(EC, t.Y_REG)
-    a.sub_imm(EC, LOAD_PART)
+    a.sub_imm(EC, least)
     a.jc(name + "_up")                   # no borrow
     a.clr(EC)
     a.label(name + "_up")
-    a.ld_imm(EE, LOAD_SPAN)
+    a.ld_imm(EE, span)
     a.cmp(EC, EE)
     a.jnc(name + "_in")                  # a borrow: under full throttle
     a.ld(EC, EE)
@@ -409,7 +414,7 @@ def build(sel=None):
     a.ret()
     emit_nib(a)
     emit_lerp(a)
-    emit_weight(a)
+    emit_weight(a, SPARK_FROM, SPARK_SPAN)
     # ---- the boot (F0-F7 free)
     a.label("boot")
     ours("weight_in")                    # the RET just above
@@ -754,7 +759,7 @@ def emit_fuel(a):
     a.ret()
     emit_nib(a)
     emit_lerp(a)
-    emit_weight(a)
+    emit_weight(a, LOAD_PART, LOAD_SPAN)
 
 
 def spark_call():
@@ -976,7 +981,7 @@ def checks(img=None):
             x.ecu.burst()
             x.ecu.kam[TUNE - t.KAM[0]:TUNE - t.KAM[0] + SIZE] = record(
                 cells, TEMP, x.release, fell=k % 4 == 3)
-            pts = ([(s, load) for s in range(0, 170) for load in (30, 86, 130)] if k < 4 else
+            pts = ([(s, load) for s in range(0, 170) for load in (30, 110, 124, 140)] if k < 4 else
                    [(rnd.randint(0, 170), rnd.randint(0, 200)) for _ in range(60)])
             for s, load in pts:
                 got, n = x.spark(s, load)
@@ -999,25 +1004,25 @@ def checks(img=None):
         x.ecu.burst()
         x.ecu.kam[TUNE - t.KAM[0]:TUNE - t.KAM[0] + SIZE] = record(cells, TEMP, x.release)
         x.ecu.crank = True
-        added = x.spark(125, 130)[0]
+        added = x.spark(125, 140)[0]
         x.ecu.run(burst=1, cells={0xCDFD: GUARD - 1})
         no = x.read()["fell"]
-        x.spark(125, 130)
+        x.spark(125, 140)
         x.ecu.run(burst=2, cells={0xCDFD: GUARD})
         fell = x.read()
-        after = x.spark(125, 130)[0], x.spark(100, 130)[0]
+        after = x.spark(125, 140)[0], x.spark(100, 140)[0]
         z = Desk()                       # off the bus: the burst counter stands
         z.ecu.burst()
         z.ecu.kam[TUNE - t.KAM[0]:TUNE - t.KAM[0] + SIZE] = record(cells, TEMP, z.release)
         z.ecu.crank = True
         z.ecu.run(burst=7)
-        z.spark(125, 130)
+        z.spark(125, 140)
         z.ecu.run(burst=7, cells={0xCDFD: GUARD})
-        off = z.read()["fell"] and z.spark(125, 130)[0] == 0
+        off = z.read()["fell"] and z.spark(125, 140)[0] == 0
         y = Desk()
         y.ecu.burst()
         y.ecu.kam[TUNE - t.KAM[0]:TUNE - t.KAM[0] + SIZE] = record(cells, TEMP, y.release)
-        y.spark(100, 130)
+        y.spark(100, 140)
         y.ecu.run(burst=2, cells={0xCDFD: 20})
         out.append(("the guard: a cylinder's knock retard at 6 degCA with spark added -- the "
                     "added steps gone, the taken ones stand, said in the record; at 5.25 not, "

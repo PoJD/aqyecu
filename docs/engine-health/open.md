@@ -4338,6 +4338,12 @@ retard — each knock's decay counted several times, *By events* below):
   does not. The spark at full throttle is release 3's, untouched since;
   the engine speed, the gear and the air it came in are kept by nothing.
   One drive; watched on the next ones.
+- **3rd against 4th** (23/12, *the owner's*: in 3rd it hardly knocks; *measured*
+  on `91`–`101`, before release 3's row, full throttle at 4,800–5,900 rpm in
+  intake air under 20 °C): **3rd 50 s and one knock, 4th 135 s and six, 5th
+  225 s and twelve — 0.2, 0.45 and 0.53 a 10 s**. In 4th one knock came in the
+  99 s of the pulls' first five seconds and twelve in the 196 s after; in 3rd
+  a pull is over by then. So the spark is found in 4th (`plan.md`).
 - **How far from the best the spark stands** (23/12, `ecu/sparkmap.py best`;
   *read in the code and the maps*, the ECU's model and not a torque measured
   here): at full throttle on release 9 and 10, in intake air of 5 °C, 4 steps
@@ -4348,7 +4354,9 @@ retard — each knock's decay counted several times, *By events* below):
   of about 187 (`97`–`101`; release 3's row not in them), which is what the
   curve gives from there; from the best itself it gives under one. So spark
   taken off for the knock does cost torque here, about 1 % for four steps in
-  cold air and 2 to 3 % for as many more in warm. **What a row can take back
+  cold air and 2 to 3 % for as many more in warm. **At a load `A6` of 100 to
+  110 nothing is left to gain** (at the best or two steps before it at
+  4,000–5,400 rpm), at 120 one or two steps. **What a row can take back
   within the rule is `plan.md`'s to find.**
 - **The row at 5,000 rpm before the fit** (17/12 night;
   `knockscan.py --cells` log by log, 003.4's median by a scratch

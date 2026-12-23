@@ -116,6 +116,7 @@
 <body class="idle">
 <header>
   <span class="mode" id="mode">–</span>
+  <span id="guard" class="not-tune"></span>
   <span id="band1"></span>
   <span id="trim"></span>
   <span id="faults"></span>
@@ -448,11 +449,12 @@ function tuning(s) {
   text("t_spark", t.spark == null ? "–" : `${num(t.spark, 1)}°`);
   $("t_step").className = "step" + (t.step > 0 ? " up" : t.step < 0 ? " down" : "");
   text("t_step", `${T.tstep} ${signed(t.step)}`);
-  const w = s.load == null ? null : Math.max(0, Math.min(1, (s.load - 70) / 32));
+  const w = s.load == null ? null : Math.max(0, Math.min(1, (s.load - t.spark_load[0]) / (t.spark_load[1] - t.spark_load[0])));
   html("t_side", r && r.fell ? `<span class="alarm">${T.tfell}</span><br>${T.tfell2}` : t.lost ? `<span class="alarm">${T.tlost}</span>`
     : `${T.tmap} <b style="color:var(--fg)">${t.spark == null || t.step == null ? "–" : num(t.spark - 0.75 * t.step, 1) + "°"}</b>`
       + `<br>${w == null ? "" : w >= 1 ? T.tfullw : w <= 0 ? T.tpartw : T.tbetween}, ${T.tload} ${s.load ?? "–"}`);
   html("t_state", !r ? "" : `${r.number ? `${T.treq} ${r.number} · ` : ""}<span class="${r.kind == "FAULT" ? "bad" : ""}">${T.tkind[r.kind]}</span>`);
+  html("guard", r && r.fell ? `<span class="alarm">${T.tfell}</span>` : "");   // the other views' own
   chart(t, s.rpm);
   fuelRows(t);
   $("t_band").className = "band" + (t.band ? " on" : "");

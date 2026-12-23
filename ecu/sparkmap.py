@@ -1164,6 +1164,22 @@ def report_best(img, out=sys.stdout, points=FULL_LOAD, air_c=BEST_AIR):
                         for x in (after[0], after[-1])), file=out)
 
 
+#: `best`'s second table: the loads a pedal short of the floor stands at
+BEST_AT_RPM, BEST_AT_LOAD = (3500, 4000, 4600, 5000, 5400), tuple(range(90, 151, 10))
+
+
+def report_best_load(img, out=sys.stdout, c=BEST_AIR[0]):
+    """The same by load: where under full throttle nothing is left to gain
+    (the tuning's spark begins at `m59tune.SPARK_FROM` for it)."""
+    rows, air, best = grid(img), air_grid(img), best_grid(img)
+    print(f"  the same by the load, in air of {c} C (0: at the best, under it: before the best)",
+          file=out)
+    print("      rpm  A6 " + "".join(f"{a:6d}" for a in BEST_AT_LOAD), file=out)
+    for rpm in BEST_AT_RPM:
+        print(f"    {rpm:5d}     " + "".join(f"{after_best(rows, air, best, rpm, a, c):6d}"
+                                             for a in BEST_AT_LOAD), file=out)
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(
         description="The engine ECU's main spark map: show it, read the "
@@ -1327,6 +1343,7 @@ def run(a, out=None):
     if a.cmd == "best":
         print(a.recipe or whose(a.orig, orig), file=out)
         report_best(image(orig, a.recipe), out)
+        report_best_load(image(orig, a.recipe), out)
         return 0
     if a.cmd == "cut":
         if hashlib.sha256(orig).hexdigest() != m59img.ORIGINAL_SHA256:

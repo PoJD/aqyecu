@@ -59,7 +59,7 @@ what it gave is `refuted.md` D19, *Release 9 read*.
 ## Next — release 10 and the converter that reads it, together
 
 `cylb-adv8-swing6-throttle-gate-wot4-air-target-closed-cut-cap-tel9`,
-SHA-256 `bc827ca2…32b5`, with the converter's **7.1** (cut 23/12). **Its day
+SHA-256 `55d42a29…df3d`, with the converter's **7.1** (cut 23/12). **Its day
 is the owner's word.** Should another change join it before, the image
 is built anew under the same number (`../../ecu/changelog.md`, *Versions*)
 and the SHA-256 here is the new one's. Until then release 9 is driven as
@@ -128,8 +128,9 @@ meanwhile: the way back, below.
 **The drive**
 11. **The pulls, on the warm engine only**: twenty minutes of driving first
     and the oil at 90 °C, **five of them held in 5th at 65 to 85 km/h**,
-    then three full-throttle pulls in 3rd or 4th and, where it is safe, **ten changes up from high revs — the pedal floored to
-    about 6,000 rpm in 3rd and 4th, a quick change, floored again at once
+    then three full-throttle pulls in 4th from 3,000 to 5,300 rpm and, where
+    it is safe, **ten changes up from high revs — the pedal floored to about
+    6,000 rpm in 3rd and 4th, a quick change, floored again at once
     and held three seconds**; "teď" at once if the engine hesitates. No
     request before them, and no clearing.
 12. **A warm stop of ten minutes** in the everyday state, nothing touched.
@@ -166,8 +167,10 @@ expected; if it says *fallback*, the battery off for a minute, then again.
 **The owner's word** (23/12): the values found by driving, a step at a time,
 then kept, or written for good by the next image. **Only once the cloud has
 read the drive above and found nothing against release 10.** The USBtin in,
-the MFD out. **The ignition stays on from the first request to the last**:
-off, what was not kept is gone and is asked for again. **The live page**
+the MFD out. **100-octane in the tank, as always**: with 95 in it no search,
+and spark that was kept goes back to nought until the next full tank of 100
+(*The way back*, below). **The ignition stays on from the first request to the
+last**: off, what was not kept is gone and is asked for again. **The live page**
 (`tools/livepage.py`) shows it as he drives, by itself on this image: the
 spark now and the step in it, each cylinder's fuel and its step, green
 where the fuel is being read, red where the guard fell.
@@ -176,12 +179,15 @@ where the fuel is being read, red where the guard fell.
 1. The capture stopped.
 2. `python tools/tunestep.py <every capture of this search so far, in
    order> --release 10 --lang cs`, with `--fuel` or `--spark` — seconds; its
-   verdict told him: **DÁL, VRÁTIT, HOTOVO or ZATÍM MÁLO**.
+   verdict told him: **DÁL, VRÁTIT, HOTOVO, ZATÍM MÁLO or STOP**.
 3. What it names asked for, **each request on his word for that one**:
    `python tools/ecutune.py --cell "<name>=<step>" --confirm --running
    --release 10 --out <downloads>/ask-N.txt` — accepted. Refused, not taken
    in or no answer: nothing more sent that day.
-4. A new capture, and driving on.
+4. A new capture, the live page started on it anew (`--no-open`: the
+   browser's page stays), and driving on.
+5. **On the drive the captures are only saved.** Uploads, fixtures and the one
+   commit after his "konec", all rounds together.
 
 **The fuel — one evening, about an hour**
 1. Twenty minutes to warm; then **five minutes held in 5th at 65 to 85 km/h,
@@ -191,7 +197,9 @@ where the fuel is being read, red where the guard fell.
    six cells. A new capture; five minutes held the same way.
 3. The round with `--fuel`. **ZATÍM MÁLO**: held on for as long as it says.
    **DÁL** or **VRÁTIT**: the cells it names, five minutes, the round again.
-   **HOTOVO on both pairs**: found. Three rounds at the most that evening.
+   **HOTOVO on both pairs**: found. **STOP**: the mixture did not move as it
+   was asked to; nothing more is asked for, the cloud reads it first. Three
+   rounds at the most that evening.
 4. **Kept, on his word**: `python tools/ecutune.py --keep --confirm
    --persistent --running --release 10 --out <downloads>/ask-keep.txt` —
    accepted: kept over the key. The spark's cells are at nought then.
@@ -201,28 +209,43 @@ where the fuel is being read, red where the guard fell.
 where the road allows, the oil at 90 °C first
 1. Standing, three requests, each on his word: `full 4000=1`, `full 4600=1`,
    `full 5000=1`. **The rows at 3,000, 5,600 and 6,200 rpm are left.**
-2. **Eight pulls**: four in 3rd from 2,500 to 5,500 rpm, four in 4th from
-   3,700 to 5,300, the pedal to the floor at once and held to the end — or
-   twelve in 3rd alone, which ends at 110 km/h.
-   Once the row at 4,000 alone goes on: five in 3rd from 2,500 to 4,500 rpm,
-   to 91 km/h.
+2. **Six pulls, all in 4th** (*the owner*: in 3rd it hardly knocks): from 3,000
+   to 5,300 rpm, the pedal to the floor at once and held to the end, some 16
+   seconds. The tool counts no seconds of 2nd and 3rd.
 3. The round with `--spark`, row by row. **DÁL**: one step more, **to seven
    at the most**; he may stop a row at any step before, past the fourth it
-   brings little.
-   **VRÁTIT**: one less, and that row is done. **ZATÍM MÁLO**: more pulls
-   there. **HOTOVO**: left alone. Then the same pulls again, twice as many at
-   a row's last step.
-4. **All rows done: the warm air.** Fifteen minutes standing at the idle,
-   the engine running, then four pulls at once; the round once more.
-5. **Kept, on his word, only where its last line says it may be** (the line
-   of the fuel's step 4). Else nothing is kept: the ignition off, and the
-   fuel stays.
-6. **POJISTKA ZABRALA**: no more pulls that drive. The ignition off and on,
-   the cells asked for again, that row a step lower.
-7. The fault memory: the capture's last fault page.
+   brings little. **VRÁTIT**: one less, and that row is done. **ZATÍM MÁLO**:
+   more pulls. **HOTOVO**: left alone. Then the same pulls again; **a row's
+   last step wants a minute of full throttle, some eighteen pulls** — the warm
+   ones count in.
+4. **All rows done, or stopped: the warm air.** Fifteen minutes standing at
+   the idle, the engine running, then four pulls at once; the round once more.
+5. **Kept, on his word, only where the round's last line says PŘEDSTIH, JAK
+   STOJÍ, SE MŮŽE ULOŽIT** (the line of the fuel's step 4). ZATÍM NEUKLÁDAT:
+   nothing is kept; the ignition off, and the fuel stays.
+6. **POJISTKA ZABRALA**: **two more pulls first, through the same engine
+   speeds** — nothing is added then, and they use up the retard the ECU has
+   stored, which would trip the guard again. Then the ignition off and on, and
+   the cells asked for again a step at a time as the round lists them, that row
+   a step lower. A second time the same evening: no more that evening.
+7. **Another evening begins at nought**: the cells up again as the last
+   round's line says (*zpátky nahoru po kroku*), each on his word, some ten
+   seconds a request; `tunestep.py` is given the earlier evenings' captures
+   as well.
+8. The fault memory: the capture's last fault page.
+
+**Whether he feels it — only if there is time, after the KEEP**, the same day
+and road, the live page closed. Six runs of one pull in 4th, the session
+drawing the order, three of each: before every run the ignition off and on,
+then on his word for that run either the correction at nought (`python
+tools/ecutune.py --load 0 --confirm --running --release 10 --out …`) or
+`ecutune.py` listening alone — he is not told which. He says which
+three pulled better; then the order is opened. It decides nothing.
 
 **The way back**, on his word: `ecutune.py --load 0`, then `--keep
---persistent`; a battery off for a minute does the same.
+--persistent`; a battery off for a minute does the same. **The spark alone at
+nought and the fuel left**: `--load 1`, then `--keep --persistent` (and what
+the fuel's rounds moved from set 1).
 
 **Then what was found becomes the next image's own**, in the cloud.
 
@@ -632,14 +655,14 @@ of the time on six drives, in 4th 14 %; so 5th. **Three minutes read a
 contrast to about 0.3 to 0.6 of a step**, and one drive differs from another
 by 0.3 to 0.5. A step is asked for only where the contrast is off by more
 than half of one and the error together: under that it could as well make it
-worse.
+worse. An error over half a step never says *done*.
 
 **Predicted before it is made**:
 - set 1 (+1 / +2 / −1 / −2 on 1 / 2 / 3 / 4) moves both contrasts by +3, **read as
   +3 within 0.8**, and leaves them within a step of level: done in the first
   round, or after one step more. **A miss: a move under 2 or over 4** — then
   the scale is wrong, and no further cell is asked for before the cloud has
-  read it;
+  read it (the tool's STOP);
 - the idle, the roughness, 032 and the fuel together unmoved: the `part`
   cells fade out by 1,480 rpm and their sum is kept at nought;
 - **nothing he would feel**: a mixture some 3 % more even, and moving these
@@ -670,22 +693,54 @@ seven 3.9. What the bus reads in a knock agrees: four steps of retard cost
 **Up to seven steps, 5.25 °CA** (*the owner*, 23/12: why four, with the best
 seven higher). Four was caution, not a limit of the engine or of the code;
 seven is what a cell holds, reaches the best spark at 4,000 rpm and stands one
-short of it at 4,600 and 5,000; with all three rows there the line passes the
-best nowhere from 3,000 to 5,600 rpm, in any air. **The map's own spark is not raised
+short of it at 4,600 and 5,000 at full throttle, in any air.
+
+**It acts from a load `A6` of 110, whole from 138** (an audit of this plan,
+23/12, before the write; release 10 built anew, two bytes of the code). It was
+whole from 102, and there the maps stand at the ECU's best already: seven
+steps would have gone up to nine past it at 100 to 120 — nothing to gain, only
+knock, and at a pedal short of the floor, where no pull reads it. What full
+throttle has to gain begins at about 110 (0 steps after the best at 4,000–5,000
+rpm in cold air, 1 or 2 at 120, 4 at 130, 6 or 7 at 140), and the correction
+now rises with it: seven steps on all three rows pass the best by two at the
+most. The pulls stand at 136 to 148 there and have it whole, or within a
+step.
+
+**The map's own spark is not raised
 beforehand**, his other thought: nought is then what is known to hold the
 rule, and it is what the ECU falls back to by itself — at its guard, at a
 record broken, at a battery off. The map is raised by the next image, by what
 was found.
 
+**In 4th** (*the owner*, 23/12: in 3rd it hardly knocks). *Measured*, full
+throttle at 4,800–5,900 rpm in intake air under 20 °C, `91`–`101`: **3rd 50 s
+and one knock, 4th 135 s and six, 5th 225 s and twelve — 0.2, 0.45 and 0.53 a
+10 s**. And in 4th it comes late in a pull: one in the 99 s of the first five
+seconds, twelve in the 196 after. So a second in 3rd is not a second in 4th,
+and `tunestep.py` counts the seconds of 4th and 5th alone, the knocks of every
+gear.
+
 **How a round is read**: seconds and knocks at the step that stood, by
-stretches of engine speed. Two knocks are over the limit whatever the time;
-twenty seconds without one, or forty within the limit, go on; the last step
-of a row wants forty. **Eight pulls give about 28, 22 and 27 s** at
-3,000–4,300, 4,300–4,800 and 4,800–5,300 rpm (*reckoned* from the pulls of
-ten drives: 4.7, 1.7 and 2.0 s in 3rd, 4th 3.9 and 4.9 in the last two), so a
-step is eight pulls and the last one sixteen; twelve in 3rd alone give about
-56, 20 and 24 s. A knock over the limit at
-5,300–5,900 rpm sends the row at 5,000 back, which reaches to 5,600.
+stretches of engine speed; **only where that step acts, or one short of it** —
+between two rows it runs in a line, and from 3,000 to 4,000 rpm up from nought
+—, and a knock wherever added spark acted, the pedal to the floor or not. Two
+knocks are over the limit whatever the time; twenty seconds without one, or
+a minute within the limit, go on; the last step of a row wants a minute. **A pull in
+4th from 3,000 to 5,300 rpm is 8.1, 3.5 and 4.3 s** of 3,000–4,300, 4,300–4,800
+and 4,800–5,300 rpm (*measured*, the medians of 2, 16 and 22 pulls), of the
+first some 4 s at a step of four and 3 at seven: **six pulls a step, some
+eighteen the last**. A knock over the limit at 5,300–5,900 rpm sends the row
+at 5,000 back, which reaches to 5,600.
+
+**What so few seconds say** (*reckoned*): twenty without a knock shut out, at
+95 %, only a rate over 1.5 a 10 s, a minute with one over about 0.8. With the
+knock doubling a step (19,200 searches run by the tool's own rule, the rate at
+nought anywhere over a doubling) a row ends within his limit in eight searches
+of ten, over 0.6 a 10 s in one of fifty, after about eight rounds; with forty
+seconds for the last step it was six of ten and one of fourteen. **So what is
+found is provisional**:
+the ECU's knock control stands behind it, every later drive's Knocks (page 5)
+is held against it, and the summer reads it again.
 
 **Predicted before it is made** (*reasoned*, the knock about doubling with a
 step, S4): **the knock ends each row before the seventh** — the row at 5,000 at
@@ -709,12 +764,23 @@ the doubling brings every band to the same 0.1 a 10 s — so a step that holds
 in December should hold in July there. **At 4,000 rpm it takes nothing under
 40 °C**, at 4,600 about half: these two rows are what the warm pulls are for.
 A quarter of an hour at the idle heats the intake (66 °C after 41 minutes,
-`109`), and the pulls straight after it read the step there. **Twenty seconds
-from 20 °C without a knock, or it is not kept.**
+`109`; 32 and 36 °C after a quarter of an hour on two December stops), and the
+pulls straight after it read the step there, the first two or so before the
+intake is under 20 °C. **Twenty seconds from 20 °C over the three rows, five on
+each, without a knock, or it is not kept.** 20 °C is not July: that is the
+summer's to read.
 
 **What stands guard**: the ECU's own knock control as ever, and the
-correction's own — a cylinder's retard at 6 °CA drops every added step to the
-key's end.
+correction's own — a cylinder's retard at 6 °CA while spark is being added
+drops every added step to the key's end. **The stretch it fell in is over,
+whatever brought the retard there**: a knock counted; two between two frames
+(9 °CA at once, which the tools book as a stored retard put back); or a stored
+retard itself. **The store is why two pulls come before the key**: a knock
+leaves what it met plus two steps in the ECU's memory by engine speed and load
+(`../../ecu/README.md`, *It remembers by region*), it outlives the key, and
+two knocks within two seconds leave 6 °CA — the next pull would trip the guard
+with no knock at all. A pull or two at nought through the region uses it up
+(*reckoned* by the code's rule: 6 to 10.5 °CA gone in one, 15 in two).
 
 ### How it becomes final
 
@@ -722,13 +788,22 @@ key's end.
   written. Enough to drive with, not for good.
 - **The next image** has the fuel in its maps (`cylfuel.py`) and the spark in
   the main map's rows (`sparkmap.py recipe … --step`), its own correction at
-  nought again. **Where a step was not read clean in warm air the image takes
-  it off again there**: the ECU's map of the spark by the intake air a cell
-  lower by as many steps from 20 °C (`sparkmap.py recipe … --air`), so that
-  warm air has today's spark and the cold air what was found in it. It joins
-  whatever else is ready then; it earns no write alone. With the fuel's maps
-  changed the trim's learnt four start again from the image's own (its kept
-  record is bound to the maps).
+  nought again. It joins whatever else is ready then; it earns no write alone.
+  With the fuel's maps changed the trim's learnt four start again from the
+  image's own (its kept record is bound to the maps).
+- **The correction's shape goes with it, not the row alone**: the map's rows at
+  3,200, 3,600 and 3,800 rpm by a fifth, three fifths and four fifths of the step
+  at 4,000, and by the load a third of a step at 120, seven tenths at 130, the
+  whole from 140. The map already stands 2 steps over the original at 4,600, so
+  `sparkmap.py` asks for `--beyond` over two more there and over four at 4,000
+  and 5,000: his word then.
+- **The fuel's recipe is made on the `…-tel8` base** and the `-tel9` one on
+  that: `cylfuel.py` takes no `-tel9` base.
+- **Where a step was not read clean in warm air** the ECU's map of the spark by
+  the intake air could take it off again from 20 °C (`sparkmap.py recipe …
+  --air`) — **at part throttle too**: that map knows no load, and would hold
+  warm air at 3,000–5,000 rpm that much later at every pedal. Sooner a step
+  less in the main map; decided with the figures.
 
 ## `…-wot4-air-tel7` — why, and how it is read
 

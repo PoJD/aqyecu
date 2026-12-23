@@ -43,11 +43,13 @@ def windows(seconds, level, noise=0.0, t0=0.0, rpm=2300.0, load=55.0, seed=1):
     return out
 
 
-def made(fuel=(), pull=None, knock=(), stood=NOUGHT, fell=None, name="x_z1.txt"):
-    """A `Round`, `stood` from its start on."""
+def made(fuel=(), pull=None, knock=(), stood=NOUGHT, fell=None, name="x_z1.txt", at=(4900, 4800)):
+    """A `Round`, `stood` from its start on; the guard fallen at `fell`, the
+    engine at `at` (rpm, its stretch)."""
     spans = [(0.0, stood, False)] + ([(fell, stood, True)] if fell is not None else [])
     return ts.Round(name, 10, spans, "TEMP", ts.fuel_of(fuel),
-                    collections.Counter(pull or {}), list(knock))
+                    collections.Counter(pull or {}), list(knock),
+                    None if fell is None else (fell, *at))
 
 
 class TheFuel(unittest.TestCase):
@@ -84,13 +86,26 @@ class TheFuel(unittest.TestCase):
         one, two = self.judge((0, 0, 0, 0), complex(-3.5, -2.6))
         self.assertEqual((one.word, one.asks), ("go", {1: 1, 4: -1}))
         self.assertEqual((two.word, two.asks), ("go", {2: 1, 3: -1}))
-        one, two = self.judge((1, 2, -1, -2), complex(1.2, -0.9), s_0_0_0_0=complex(-3.5, -2.6))
+        one, two = self.judge((1, 2, -1, -2), complex(1.2, -0.9), s_0_0_0_0=complex(-2.2, -3.4))
         self.assertEqual((one.word, one.asks), ("go", {4: -1}))        # 1 less 4 down by one
         self.assertEqual((two.word, two.asks), ("go", {2: 3}))
 
     def test_level_within_half_a_step_and_the_error_is_done(self):
         self.assertEqual([v.word for v in self.judge((1, 2, -1, -2), complex(-0.7, 0.6))],
                          ["done", "done"])
+        read = {0: (240.0, 0.9, 0.6)}              # as loose as that: never level
+        self.assertEqual(ts.judge_fuel((0, 0, 0, 0), read, 0, EN).word, "more")
+
+    def test_a_move_that_is_not_the_one_asked_for_stops_it(self):
+        one, two = self.judge((1, 2, -1, -2), complex(-1.8, 0.2), s_0_0_0_0=complex(-3.5, -2.6))
+        self.assertEqual((one.word, one.asks, two.word), ("stop", {}, "done"))
+        self.assertIn("+1.7 read where +3 was asked", one.why)
+        a = made(fuel=windows(240, complex(-3.5, -2.6)))
+        b = made(fuel=windows(240, complex(-1.8, 1.3)),
+                 stood=cells(fuel_1_part=1, fuel_2_part=2, fuel_3_part=-1, fuel_4_part=-2))
+        got, text = said(a, b, spark=False)
+        self.assertEqual((got[1, 4].word, got[2, 3].word), ("stop", "go"))
+        self.assertNotIn("--cell", text)           # the scale is one: neither pair is moved
 
     def test_too_little_or_too_loose_is_said(self):
         for v in self.judge((0, 0, 0, 0), complex(-3.5, -2.6), seconds=100):
@@ -136,26 +151,26 @@ class TheSpark(unittest.TestCase):
     def test_nought_goes_on_as_it_is(self):
         self.assertEqual(self.judge(0), ("go", (1,)))
 
-    def test_twenty_seconds_clean_or_forty_within_the_limit_go_on(self):
+    def test_twenty_seconds_clean_or_a_minute_within_the_limit_go_on(self):
         self.assertEqual(self.judge(1, at_1=(19.0, 0))[0], "more")
         self.assertEqual(self.judge(1, at_1=(21.0, 0)), ("go", (2,)))
         self.assertEqual(self.judge(1, at_1=(21.0, 1))[0], "more")
-        self.assertEqual(self.judge(1, at_1=(41.0, 1)), ("go", (2,)))
+        self.assertEqual(self.judge(1, at_1=(61.0, 1)), ("go", (2,)))
 
     def test_two_knocks_go_back_whatever_the_time(self):
         self.assertEqual(self.judge(2, at_2=(5.0, 2)), ("back", (1,)))
         self.assertEqual(self.judge(2, at_2=(66.0, 2)), ("back", (1,)))
         self.assertEqual(self.judge(2, at_2=(67.0, 2)), ("go", (3,)))
 
-    def test_the_step_under_one_that_was_over_wants_its_forty_seconds(self):
-        self.assertEqual(self.judge(1, at_1=(25.0, 0), at_2=(9.0, 2))[0], "more")
-        self.assertEqual(self.judge(1, at_1=(40.0, 1), at_2=(9.0, 2)), ("done", None))
+    def test_the_step_under_one_that_was_over_wants_its_minute(self):
+        self.assertEqual(self.judge(1, at_1=(45.0, 0), at_2=(9.0, 2))[0], "more")
+        self.assertEqual(self.judge(1, at_1=(60.0, 1), at_2=(9.0, 2)), ("done", None))
         self.assertEqual(self.judge(0, at_1=(9.0, 2)), ("done", None))
 
     def test_the_last_step_the_ecu_takes(self):
         top = m59tune.SPARK_MOST
         self.assertEqual(self.judge(top, **{f"at_{top}": (25.0, 0)})[0], "more")
-        self.assertEqual(self.judge(top, **{f"at_{top}": (45.0, 0)}), ("done", None))
+        self.assertEqual(self.judge(top, **{f"at_{top}": (65.0, 0)}), ("done", None))
 
     def test_a_fallen_guard_adds_nothing_and_its_stretch_goes_back(self):
         stood = cells(full_5000=2, full_4600=-1)
@@ -164,9 +179,23 @@ class TheSpark(unittest.TestCase):
         self.assertEqual(ts.rows_at(stood, True, 4300), (-1,))
         got, text = said(made(pull={(4800, (2,), False): 6.0, (4800, (0,), False): 30.0},
                               knock=[(50.0, 2, 4800, (2,), False)], stood=stood, fell=50.1))
-        self.assertEqual(got[4800].word, "back")
-        self.assertIn("THE GUARD FELL at 50 s of x_z1.txt", text)
-        self.assertNotIn("full 5000=1", text)            # first the key
+        self.assertEqual((got[4800].word, got[4800].why), ("back", "the guard fell here"))
+        self.assertIn("THE GUARD FELL at 50 s of x_z1.txt, 4,900 rpm", text)
+        self.assertNotIn("full 5000=1", text)            # first two pulls and the key
+        self.assertIn("a step a request: full 4600 -1; full 5000 +1", text)
+
+    def test_a_guard_fallen_without_a_knock_counted_is_over_for_good(self):
+        """The audit of 23/12: nine degrees between two frames, or a stored
+        retard put back, is no knock to `ecuframe.knocks()`."""
+        stood = cells(full_4000=3, full_4600=3, full_5000=3)
+        fell = made(pull={(4300, (3,), False): 2.0}, stood=stood, fell=24.0, at=(4500, 4300))
+        after = made(pull={(b, (3,), w): 65.0 for b in (3000, 4300, 4800) for w in (False, True)},
+                     stood=stood)
+        got, text = said(fell, after, fuel=False)
+        self.assertEqual([got[b].word for b in (3000, 4300, 4800)], ["go", "back", "go"])
+        self.assertIn("NOT TO BE KEPT YET: 4,300-4,800 rpm is over the limit", text)
+        self.assertNotIn("MAY BE KEPT", text)
+        self.assertIn("the way back up, a step a request: full 4000 +1, +2, +3;", text)
 
     def test_a_knock_over_5300_sends_the_row_at_5000_back(self):
         got, text = said(made(pull={(4800, (2,), False): 25.0, (5300, (2,), False): 25.0},
@@ -175,6 +204,67 @@ class TheSpark(unittest.TestCase):
         self.assertEqual((got[4800].word, got[4800].asks), ("back", (1,)))
         self.assertIn('--cell "full 5000=1"', text)
         self.assertNotIn("5600", text)                   # never asked for
+
+
+KMH = {3: 20.2, 4: 26.4, 5: 32.7}                 # a 1,000 rpm
+
+
+def pull(gear, rpm=(3000, 5300), seconds=16.0, throttle=250, t0=0.0):
+    """A `knockbus.Drive` of one pull at full throttle, a frame every 10 ms."""
+    n = int(seconds * 100)
+    speeds = [rpm[0] + (rpm[1] - rpm[0]) * i / n for i in range(n)]
+    return ts.knockbus.Drive([(t0 + i / 100, r, throttle, 0, 0, 0, 0, KMH[gear] * r / 1000)
+                              for i, r in enumerate(speeds)])
+
+
+class WhatIsCounted(unittest.TestCase):
+    HEARD = [i / 25 for i in range(500)]              # to the twentieth second
+
+    def counted(self, stood, drive, load=142, heard=HEARD, fell=None):
+        spans = [(0.0, stood, False)] + ([(fell, stood, True)] if fell is not None else [])
+        out, left = ts.pulls_of(drive, spans, lambda t: 10.0, lambda t: load, heard)
+        return {k[:2]: round(v, 1) for k, v in out.items()}, round(left, 1)
+
+    def test_the_seconds_of_4th_and_5th_alone(self):
+        four, left = self.counted(NOUGHT, pull(4))
+        self.assertEqual((sum(four.values()), left), (15.0, 0.0))     # the first second is never read
+        self.assertEqual(self.counted(NOUGHT, pull(5))[0], four)
+        self.assertEqual(self.counted(NOUGHT, pull(3)), ({}, 15.0))
+
+    def test_only_where_the_step_acts(self):
+        """Between 3,000 and 4,000 rpm the step runs up from nought (the audit
+        of 23/12: 20 s of the stretch were 2 to 7 at the step judged)."""
+        four, left = self.counted(cells(full_4000=6, full_4600=6, full_5000=6), pull(4))
+        self.assertAlmostEqual(four[3000, (6,)], (4300 - 3750) / 2300 * 16, delta=0.4)
+        self.assertAlmostEqual(four[4300, (6,)], 500 / 2300 * 16, delta=0.2)
+        self.assertGreater(left, 3.0)
+        # at a load where the maps stand at the best already nothing is added, nothing read
+        self.assertEqual(self.counted(cells(full_4600=4), pull(4, (4400, 4700)), load=110)[0], {})
+
+    def test_without_the_retards_nothing_is_known(self):
+        self.assertEqual(self.counted(NOUGHT, pull(4), heard=[]), ({}, 15.0))
+        half = self.counted(NOUGHT, pull(4), heard=[i / 25 for i in range(200)])      # to 8 s
+        self.assertAlmostEqual(half[1], 16.0 - 8.0 - ts.HEARD_S, delta=0.1)
+
+    def test_a_knock_is_laid_to_the_step_that_acted(self):
+        stood = cells(full_4600=4)
+        self.assertEqual(ts.placed(stood, False, 4250, 142), 4300)    # the row at 4,000 has none
+        self.assertEqual(ts.placed(stood, False, 4900, 142), 4300)
+        self.assertEqual(ts.placed(stood, True, 4250, 142), 3000)     # fallen: nothing acted
+        self.assertEqual(ts.placed(stood, False, 4250, 90), 3000)
+        self.assertEqual(ts.placed(cells(full_5000=3), False, 5450, 142), 5300)
+        self.assertIsNone(ts.placed(NOUGHT, False, 2500, 142))
+
+    def test_the_guard_s_fall_is_where_the_retard_came_to_six_degrees(self):
+        stood, drive = cells(full_4000=3, full_4600=3, full_5000=3), pull(4)
+        spans = [(0.0, stood, False), (9.4, stood, True)]
+        at = lambda t: 3000 + 2300 * t / 16  # noqa: E731
+        up = [(9.0, 0.0), (9.04, 9.0), (9.3, 9.0)]
+        t, rpm, b = ts.fall_of(spans, [up, [(9.0, 0.0)]], drive, lambda t: 142)
+        self.assertEqual((t, b), (9.04, 4300) if at(9.04) >= 4300 else (9.04, 3000))
+        self.assertAlmostEqual(rpm, at(9.04), delta=3)
+        self.assertEqual(ts.fall_of(spans, [[]], drive, lambda t: 142)[0], 9.4)    # never seen to rise
+        self.assertIsNone(ts.fall_of(spans[:1], [up], drive, lambda t: 142))
 
 
 def said(*rounds, **kw):
@@ -196,16 +286,23 @@ class TheReport(unittest.TestCase):
         self.assertIn("the last change of 1 less 4: +2.9 read, +3 asked", text)
         self.assertIn("Nothing to ask for: everything read is done", text)
 
-    def test_warm_air_is_asked_for_before_it_is_kept(self):
-        r = made(pull={(4800, (1,), False): 30.0, (4800, (1,), True): 4.0},
-                 stood=cells(full_5000=1))
-        self.assertIn("4 s, 0 knocks -- NOT TO BE KEPT YET", said(r, fuel=False)[1])
-        r.pull[4800, (1,), True] = 22.0
-        self.assertIn("22 s, 0 knocks -- read, it may be kept", said(r, fuel=False)[1])
-        r.knock.append((9.0, 2, 4800, (1,), True))
-        self.assertIn("22 s, 1 knocks -- NOT TO BE KEPT: it knocks", said(r, fuel=False)[1])
+    def test_the_last_line_says_whether_it_may_be_kept(self):
+        last = lambda *r: said(*r, fuel=False)[1].splitlines()[-1]  # noqa: E731
+        r = made(pull={(4800, (1,), False): 30.0, (4800, (1,), True): 4.0,
+                       (4300, (2,), False): 61.0, (4300, (2,), True): 8.0},
+                 stood=cells(full_5000=1, full_4600=2))
+        self.assertEqual(last(r), "NOT TO BE KEPT YET: 4,800-5,300 rpm has 34 s of 60 at its step")
+        r.pull[4800, (1,), False] = 65.0
+        self.assertIn("4 s of 5 in air of 20 C and over at 4,800-5,300 rpm", last(r))
+        r.pull[4800, (1,), True] = 9.0           # each row its five, the two not twenty
+        self.assertIn("NOT TO BE KEPT YET: 17 s of 20 in air of 20 C and over, pulls", last(r))
         r.pull[4800, (2,), True] = 30.0          # another step's warm air is not this one's
-        self.assertIn("22 s, 1 knocks", said(r, fuel=False)[1])
+        self.assertIn("17 s of 20", last(r))
+        r.pull[4800, (1,), True] = 13.0
+        self.assertEqual(last(r), "THE SPARK AS IT STANDS MAY BE KEPT: 21 s of it in air of 20 C "
+                                  "and over, no knock")
+        r.knock.append((9.0, 2, 4800, (1,), True))
+        self.assertIn("it knocked in air of 20 C and over at 4,800-5,300 rpm", last(r))
         self.assertNotIn("KEPT", said(made(pull=r.pull), fuel=False)[1])      # nought: nothing added
 
     def test_both_languages_say_the_same(self):
@@ -226,17 +323,10 @@ class ACapture(unittest.TestCase):
     def setUpClass(cls):
         cls.dir = tempfile.TemporaryDirectory()
         cls.addClassCleanup(cls.dir.cleanup)
-        frames = canlog.parse_file(os.path.join(FIXTURES, DRIVE))
-        base, open_at, k = frames[0].ts_ms, None, 0
-        for f in frames:                                   # the first pull that lasts
-            if f.can_id == 0x280 and len(f.data) == 8:
-                if f.data[5] < 205:
-                    open_at = None
-                elif open_at is None:
-                    open_at = f.ts_ms
-                elif f.ts_ms - open_at > 4000:
-                    k = (open_at - base) / 1000.0
-                    break
+        path = os.path.join(FIXTURES, DRIVE)
+        drive = ts.knockbus.Drive(ts.tipinscan.read(path, canlog.parse_file(path)))
+        k = next(r[0] - s for r, s in zip(drive.rows, drive.since)     # the first that lasts in 4th
+                 if s is not None and s > 6.0 and ts.knockbus.gear_of(r[1], r[7]) == 4)
         cls.old = piece(DRIVE, k - 20, k + 15)
         cls.stood = cells(full_5000=2, full_4600=2, full_4000=1, full_3000=1, fuel_1_part=1)
 
@@ -260,6 +350,7 @@ class ACapture(unittest.TestCase):
             return {k: round(v, 1) for k, v in out.items()}
         self.assertEqual(by_stretch(a), by_stretch(b))
         self.assertEqual(len(a.knock), len(b.knock))
+        self.assertEqual((a.fall, b.fall), (None, None))
         self.assertTrue(all(set(k[1]) <= {0} for k in a.pull))
         self.assertTrue(all(k[1] == ts.rows_at(self.stood, False, k[0]) for k in b.pull))
         self.assertIn("full 5000 +2", said(b)[1])

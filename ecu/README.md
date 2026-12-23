@@ -2260,7 +2260,8 @@ canfuel's [`docs/firmware/frames.md`](https://github.com/PoJD/canfuel/blob/main/
 throttle stands after the one the ECU holds to be the best — `7F` − `D359`,
 the curve on engine speed falling out: 126 less the main map, the intake-air
 map's steps and the best's map — and what one, two, four and seven steps
-earlier bring by the efficiency curve above. **On release 9 and 10, whose spark is the same**:
+earlier bring by the efficiency curve above; and, by the load, the same steps
+at a pedal short of the floor. **On release 9 and 10, whose spark is the same**:
 
 | rpm | in air of 5 °C | 15 | 25 | 35 | four / seven steps earlier bring, at 5 °C |
 |---|---|---|---|---|---|
@@ -2270,6 +2271,10 @@ earlier bring by the efficiency curve above. **On release 9 and 10, whose spark 
 | 5,000 | 8 | 10 | 13 | 15 | 1.2 / 1.5 % |
 | 5,400 | 7 | 9 | 12 | 14 | 1.0 / 1.3 % |
 | 6,000 | 4 | 6 | 9 | 11 | 0.4 / 0.4 % |
+
+By the load, at 5 °C: at `A6` 100 to 110 the spark stands at the best or two
+steps before it at 4,000–5,400 rpm, at 120 one or two after it, at 130 three or
+four, at 140 six or seven. **All there is to gain is at full throttle.**
 
 Held to the car by what a knock costs: four steps of one cylinder's retard
 read 3 to 4 bits of about 187 on the bus (above, and `97`–`101`); the curve
@@ -5989,7 +5994,7 @@ write. **One image, one number and one write with the load's cap.**
 
 **`cylb-adv8-swing6-throttle-gate-wot4-air-target-closed-cut-cap-tel9`,
 release 10**, SHA-256
-`bc827ca29486487354832155d27ec880cb6f5050c5a64fa3e2d55d27f62832b5`, stands on
+`55d42a29a93f4c5a6cc676aa44fb0ef4fcfc789d3dcfcdf03dd35ebb791bdf3d`, stands on
 release 9's recipe and keeps everything it feeds and sparks: the maps, the
 trim with its target, the overrun's cut, the kept records' compatibility.
 What is new:
@@ -6028,9 +6033,17 @@ asked for more the same day, before the image had been in the car (one byte of
 the code). It reaches the ECU's own best spark at 4,000 rpm and stands one
 short of it at 4,600 and 5,000 (*How far the spark stands from the ECU's own
 best*). Between them it runs in a line,
-by engine speed and by the load from `A6` 70 to 102; under the first row it
+by engine speed and by the load: **the fuel's from `A6` 70 to 102, the spark's
+from 110 to 138** (`SPARK_FROM`, `SPARK_SPAN`); under the first row it
 fades out, by 1,480 rpm at part throttle and 2,600 at full: nothing of it
 reaches the idle.
+- **Why the spark's is the higher** (23/12, an audit of the plan before the
+  write, asked for by the owner and re-derived): with one load for both, seven
+  steps stood whole from `A6` 102, where the main map is at the ECU's own best
+  already — up to nine steps past it at 100 to 120, at a pedal short of the
+  floor, which no pull reads. `sparkmap.py best` shows it by the load; now
+  seven on all three rows pass the best by two at the most. Two bytes of the
+  code.
 - **The spark goes in at `0x21065`** (bank 8), where the sum of the main map
   and the intake air's comes together (`SUB F0,#001E`: a call and a NOP) —
   behind the ECU's mixing of its two maps, ahead of its own hold to 0–255 and
@@ -6050,7 +6063,10 @@ after a battery off.
 **Its guards**: a request taken standing at the idle or with the engine still,
 one step a request; more spark than the image's own by a step alone; the ECU
 drops every added step by itself, to the key's end, once a cylinder's knock
-retard reaches 6 °CA; a record not whole is nought.
+retard reaches 6 °CA while spark is being added — a retard the knock control
+had stored and puts back trips it like a fresh one, and what is stored
+outlives the key (`plan.md`, *What stands guard*) —; a record not whole is
+nought.
 
 **What it is used for**: the fuel and the spark found by driving, a step at a
 time (`docs/engine-health/plan.md`, *After that drive is read*), each step

@@ -160,6 +160,8 @@ class TheTuning(unittest.TestCase):
         self.assertEqual((got["at_work"], got["fuel_step"]), ([0, 0, 1], [0, 4, 0, 0]))
         self.assertEqual((got["full_rpm"][1:], got["most"]),
                          ([3000, 4000, 4600, 5000, 5600, 6200], m59tune.SPARK_MOST))
+        self.assertEqual(got["spark_load"], [m59tune.SPARK_FROM,
+                                             m59tune.SPARK_FROM + m59tune.SPARK_SPAN])
         self.assertFalse(got["band"])
         self.engine(3480, 86)                     # between the maps, half-way each
         got = self.shown()

@@ -82,19 +82,20 @@ class TheRules(unittest.TestCase):
     def test_a_row_moves_itself_and_the_way_to_its_neighbours(self):
         cells = [0] * u.CELLS
         cells[u.cell_of("full", 4000)] = -4
-        at = lambda rpm, load=130: u.spark_step(cells, rpm // u.RPM, load)  # noqa: E731
+        at = lambda rpm, load=140: u.spark_step(cells, rpm // u.RPM, load)  # noqa: E731
         self.assertEqual([at(r) for r in (3000, 3480, 4000, 4320, 4600, 5000)],
                          [0, -2, -4, -2, 0, 0])
-        self.assertEqual(at(4000, u.LOAD_PART), 0)      # part throttle has its own
-        self.assertEqual(at(4000, u.LOAD_PART + 16), -2)
+        self.assertEqual(at(4000, u.SPARK_FROM), 0)     # part throttle has its own
+        self.assertEqual(at(4000, u.SPARK_FROM + u.SPARK_SPAN // 2), -2)
+        self.assertEqual(at(4000, u.SPARK_FROM + u.SPARK_SPAN), -4)
         cells[u.cell_of("full", 6200)] = -2
         self.assertEqual((at(6200), at(6800)), (-2, -2))
 
     def test_the_guard_takes_what_was_added_alone(self):
         cells = [3] * 10 + [0] * 12
-        self.assertEqual(u.spark_step(cells, 125, 130), 3)
-        self.assertEqual(u.spark_step(cells, 125, 130, fell=True), 0)
-        self.assertEqual(u.spark_step([-3] * 10 + [0] * 12, 125, 130, fell=True), -3)
+        self.assertEqual(u.spark_step(cells, 125, 140), 3)
+        self.assertEqual(u.spark_step(cells, 125, 140, fell=True), 0)
+        self.assertEqual(u.spark_step([-3] * 10 + [0] * 12, 125, 140, fell=True), -3)
 
     def test_the_fuel(self):
         cells = [0] * u.CELLS
