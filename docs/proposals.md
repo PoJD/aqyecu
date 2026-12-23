@@ -751,6 +751,50 @@ is an exhaust valve that does not seat: it stays hot where it leaks
 and can burn its seat in time (*general*), whatever the idle feels
 like — the spring's session (`plan.md` Step 3, B) is what reads that.
 
+### C37. The spark at full throttle by cylinder — 2 and 3 held, 1 and 4 given back
+
+*New 23/12, the owner's: 2 looks the best filled and so the one that
+knocks, and the spark is taken from all four for it; could 2 have a
+standing correction of its own, at load? **After C32's image is put
+together**, his word.*
+
+**What the drives say** (`ecuframe.py --knocks`, single steps at `A6` 110
+and over, 4,800–5,900 rpm, before release 3's row): **1 / 11 / 8 / 1
+knocks on cylinders 1 / 2 / 3 / 4** (`97`–`101`; every one in intake air
+over 12 °C). So it is the two middle ones, not 2 alone, and 3 is the weak
+one at the idle. *The best filled* does not explain that; the middle pair
+running hotter between its neighbours would (*general*), and the
+compression was 12 bar on all four (17/9/2026). Since release 3 one knock
+in 138 s over 12 °C: nothing left to cure, only spark to give back.
+
+**What it would bring, by the ECU's own maps** (the best spark, slot
+`0x0358`, and the curve of what a later one costs, `0x035A`; `ecu/README.md`,
+*The torque bytes of 0x280*): in cold air the spark at full throttle stands
+at the ECU's best within a step at 4,600–5,400 rpm and ahead of it at 6,000
+— **more than that brings nothing on any cylinder**. What release 3 takes
+in warm air, given back to 1 and 4 alone, is 0.2 to 0.3 % of the engine's
+torque at 20 °C of intake air, 0.4 to 0.6 % at 30 and 0.7 to 1.0 % at 40,
+at 5,000–5,400 rpm; under half a kilowatt but in a summer's pull. *Not
+measurable on the bus.*
+
+**Can it be done: yes, in one place.** The ignition routine adds each
+slot's own knock retard to the common spark at `0x0F1F2` (`LDBZE
+F0,CDF7[F0]`, five bytes, `E0` the slot); a signed step of the cylinder's
+own is added there, from four cells reckoned once a pass beside C32's
+spark, with 855 bytes erased in the same bank (`0x0FCA9`). The knock
+control goes on as it is, over it. **Its cells have room without a new
+frame**: C32's four "full throttle low" fuel cells are nought in every set
+thought of; they become the four cylinders' spark at full throttle, fading
+in from 4,000 rpm to 4,600. Held to −4 to +4 steps, ahead of the ECU's best
+never.
+
+- **Before the image, not after it**, if it is wanted: afterwards it is
+  another write, and another meaning of a kept record.
+- **To read first**: which registers the ignition routine has free there —
+  it is the most time-bound code of the ECU —, and that 0x280's `b4 − b1`
+  (`knockbus.py`) then shows the standing step as well as a knock's.
+- **Judged by** the knocks of 1 and 4 in warm air, the rule 0.3 a 10 s.
+
 ---
 
 ## D. A record of every drive
