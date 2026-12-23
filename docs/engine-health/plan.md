@@ -128,15 +128,18 @@ meanwhile: the way back, below.
     drive**.
 
 **The converter**
-15. **7.1 is in the car already** (flashed 23/12, the EEPROM kept); the MFD's
-    file stays.
+15. **7.2 in place of 7.1**, any time before 16, the ignition off: `git -C
+    ../canfuel pull --ff-only`, then in canfuel `python tools/flash.py
+    --power-from-programmer --preserve-eeprom`; its `flashed:` line says
+    version 7.2, hex `51866610…893b`. The MFD's file stays. It may wait:
+    7.1 has Air alone wrong.
 16. **The MFD in, the ignition on, before the engine is started**: Adapt1,
     Adapt2 and CylConfig show figures, Learn ends in 1. Adapt1 and Adapt2
     said, then **the accelerator three times to the floor within seven
     seconds with no fault in the memory: both go to 0**. The brake three
     times: Learn ends in 0; three times again: in 1, CylConfig 5555. Then
     the engine: Air, Load and Rough1–Rough4 show figures and not −1. **Air
-    shows half of what it is on 7.1** (Part 2); the consumption is right.
+    about 2.5 to 3.5 g/s at the warm idle**; on 7.1 half of that (Part 2).
 
 **The way back**: release 9 (`eff80e17…43ca`) **and the converter's 7.0**,
 both; with release 9 alone the MFD shows "not known" wherever a figure is
@@ -523,7 +526,8 @@ stores as `CD6E` (`0x0DC57`) and makes the load of the one before
 tools and the converter took it for twice that. The image run at the desk
 gives both 250 at a steady 3,000 rpm; with the factor put right `119` reads
 1.007 of the load and 4.9 g/s for 2.3 l/h, the rich mixture of a cold engine.
-**The converter's 7.1 halves it still**, its Air alone: the consumption, the
+**The converter's 7.1 halves it still**, its Air alone, put right in 7.2
+(canfuel's `changelog.md`; built 23/12, not flashed yet): the consumption, the
 range and the torque are made of other frames. The two fuel factors the
 laptop saw a unit low stood over 1,000 rpm, where their map runs down;
 `firstlook.py` judges them at 1,000 and under.
