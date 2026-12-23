@@ -105,20 +105,27 @@ def passes(rows):
     return [r for r in rows if r.page == FAST] if is_new(rows) else rows
 
 
-def tunings(second, release):
-    """[(t, the tuning's record read by `m59tune.read()`)], a line for every
-    record that differs from the one before; its two halves come on two
-    pages, 40 ms apart, and one that does not read whole is taken only
-    where it stood so twice."""
-    out, half, last = [], None, None
+def tuning_records(second, release):
+    """[(t, the tuning's record read by `m59tune.read()`)], every one shown:
+    its two halves come on two pages, 40 ms apart, so one read across a
+    change is not `whole`."""
+    out, half = [], None
     for r in second:
         if r.page == PAGE + m59bus.TUNE_PAGES[0]:
             half = [r.fields[f"tune{k}"] for k in range(7)]
         elif r.page == PAGE + m59bus.TUNE_PAGES[1] and half is not None:
             data = bytes(half + [r.fields[f"tune{k}"] for k in range(7, 14)])
             half = None
-            got = m59tune.read(data, release)
-            if (got["whole"] or data == last) and (not out or out[-1][1] != got):
-                out.append((r.t, got))
-            last = data
+            out.append((r.t, m59tune.read(data, release)))
+    return out
+
+
+def tunings(second, release):
+    """`tuning_records()`' changes alone; one that is not whole only where
+    it stood so twice."""
+    out, last = [], None
+    for t, got in tuning_records(second, release):
+        if (got["whole"] or got == last) and (not out or out[-1][1] != got):
+            out.append((t, got))
+        last = got
     return out

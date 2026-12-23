@@ -661,10 +661,11 @@ moved by a step over CAN, in RAM or the kept RAM, the fuel too, to find
 the optimum by driving; and several versions in the flash, the choice
 kept. **Taken up by him 23/12: the frames first, then the code. Both are
 written and stand at the desk** (`ecu/m59bus.py`, `ecu/frames.md`,
-`ecu/m59tune.py`), and release 11 is the image with them** (`ecu/README.md`,
+`ecu/m59tune.py`), and **release 11 is the image with them** (`ecu/README.md`,
 *The frames made anew and the tuning over CAN*; release 10's load cap in
-it, C23 its set 1), built 23/12 and not written: the tools, the converter
-and the audit come first.*
+it, C23 its set 1), built 23/12 and not written. The tools read its frames
+(`tools/busframes.py`) and one sends its requests (`tools/ecutune.py`);
+the converter and the audit come first.*
 
 **The proposal: one correction added to the maps, not second maps.** A
 small table in RAM, nought by default:
@@ -740,8 +741,8 @@ the answer on the bus, the code, its desk checks, the audit. (2) One
 image: release 10's load cap, this correction at nought and C23 as its
 first numbered one, under a number of its own. At nought it feeds and
 sparks as release 10 does, so the cap is read on its first drive all the
-same (0x6B1), and the same drive takes one step down and sees it on
-0x6B1's spark, then C23 against today's. (3) The spark from 4,600 rpm in
+same (0x6B6), and the same drive takes one step down and sees it on
+0x6B6's spark, then C23 against today's. (3) The spark from 4,600 rpm in
 warm air, a step at a time. (4) What is found is an image's default.
 **Release 10 as built stays the way back from the new code** that keeps
 the cap; written alone only if S32 is not to wait for the desk. **Later,

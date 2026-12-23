@@ -6014,8 +6014,10 @@ finds the maps' four bytes at every one of 65,536 points, and
 instructions on the mean for `…-tel8`'s 148, with every cell set some 630
 more at full throttle — under a millisecond of the pass's ten
 (*reasoned*); `tools/bursttime.py` reads it on the first drive.
-**Before the write**: the tools and the converter that read the new
-frames, and the audit. **Rollback: release 9.**
+**The tools read the new frames** (`tools/busframes.py`: an old drive's
+cells sent again in them give the old figures), and `tools/ecutune.py`
+sends a request on the owner's word. **Before the write**: the converter
+that reads the new frames, and the audit. **Rollback: release 9.**
 
 ## The procedure
 

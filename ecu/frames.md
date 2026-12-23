@@ -1,7 +1,8 @@
 # The ECU's own frames — designed anew (`…-tel9`)
 
 **Built and checked at the desk 23/12/2026, in release 11 (`README.md`, *The
-frames made anew and the tuning over CAN*), never sent on the car.** The images in and before release 10 send `0x6B0`, `0x6B1`,
+frames made anew and the tuning over CAN*), never sent on the car; the
+tools read them (`tools/busframes.py`).** The images in and before release 10 send `0x6B0`, `0x6B1`,
 `0x6B2` and `0x6B3` (`README.md`); this design keeps `0x6B2` and puts three
 frames of its own in the others' place. The layout, the code and the reading
 are one table, `m59bus.py`; `test_m59bus.py` holds this file to it.
@@ -157,6 +158,5 @@ bytes, b6 a number other than the last one's, b7 the CRC-8 over the seven.
 | `73` KEEP | the correction as it stands, for every later start | 0 | 0 |
 
 Taken before the start, or with the engine running while the car stands at
-the idle; refused otherwise, and the record's b0 bit 2 says so. **Nothing
-sends one yet**: no tool here has the request, and one is sent on the owner's
-word alone, each time, as every write to the bus.
+the idle; refused otherwise, and the record's b0 bit 2 says so. **`tools/ecutune.py`
+sends one**, on the owner's word alone, each time, as every write to the bus.

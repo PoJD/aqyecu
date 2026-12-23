@@ -193,7 +193,8 @@ def words(r):
     return (f"{kind}, from set {r['set']}: {cells or 'every cell at nought'}; "
             + (f"request {r['number']} last" if r["number"] else "no request since the reset")
             + (", REFUSED" if r["refused"] else "")
-            + (", a kept record that did not hold dropped" if r["fell"] else ""))
+            + (", THE GUARD FELL: no spark added until the next key (a cylinder's "
+               "knock retard reached 6 degCA)" if r["fell"] else ""))
 
 
 def request(op, number, *args):
