@@ -147,10 +147,8 @@ meanwhile: the way back, below.
     drive**.
 
 **The converter**
-15. **Flashed to 7.1** (canfuel, `python tools/flash.py
-    --power-from-programmer --preserve-eeprom`) — asked first each time: the
-    PICkit connected, JP2 off, the ignition off. That day or before the MFD
-    goes back in; the MFD's file stays.
+15. **7.1 is in the car already** (flashed 23/12, the EEPROM kept); the MFD's
+    file stays.
 16. **The MFD in, the ignition on, before the engine is started**: Adapt1,
     Adapt2 and CylConfig show figures, Learn ends in 1. Adapt1 and Adapt2
     said, then **the accelerator three times to the floor within seven
@@ -578,7 +576,10 @@ reopenings since the frames carry the cap are this.
 **What the image does** (`../../ecu/README.md`, *The load's cap at the top
 row*): nine cells of the cap's map in both its tables, no code; a shut
 plate's cap is 155 at the least from 4,000 rpm at the factor 0.97. An old
-cap is as old as before and no longer cuts.
+cap is as old as before and no longer cuts. **Run through at the desk 23/12**
+(the same section): release 9 loses 17 % of the fuel for the 0.6 s, release 10
+none — at the car's factor; at the one a write leaves (0.898) the shut plate's
+cap is 142 and may still show under 150 until it has learnt.
 
 **What it can move**: full throttle, in the second after the pedal is
 floored again. The idle's cap is the same

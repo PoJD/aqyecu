@@ -58,6 +58,12 @@ class TheStored(unittest.TestCase):
             self.assertEqual(v["passed"], all(c["passed"] for c in v["checks"]))
 
 
+class TheProcessorStopped(unittest.TestCase):
+    def test_an_image_that_does_not_start_fails_every_check(self):
+        got = p.judge(b"\xFF" * 0x40000, b"\xFF" * 0x40000)
+        self.assertEqual({n for n, ok, _ in got if not ok}, {n for n, _, _ in p.CHECKS})
+
+
 class TheComparison(unittest.TestCase):
     A = ((80.0,) * 4, (8000.0,) * 4, 90)
 

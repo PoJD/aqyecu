@@ -5255,7 +5255,11 @@ must show** (`plan.md` Part 2, *The load's cap*): on 0x6B6 no cap under
 no reopening in 3rd to 5th from 4,000 rpm at half a second or more. **What
 it can say of him**: the bus's part of this symptom is gone with it for
 certain if the first holds; whether the second or two he feels goes too is
-the seat's to say, and if it does not, the cause is another.
+the seat's to say, and if it does not, the cause is another. **The change run
+through at the desk** (23/12, the whole ECU; `../../ecu/README.md`, the same
+section): with a shut plate's cap held 0.6 s into the new gear release 9 cuts
+the load to 120 and gives 17 % less fuel, release 10 follows the meter and
+cuts nothing.
 
 **In the hypotheses**: H23 ✔ (the model whose fit took most of it);
 — everywhere else (*The open hypotheses*, the column's note). **The

@@ -1402,6 +1402,26 @@ images over 3,066 passes (800–6,560 rpm, fourteen angles, two altitude
 factors, both ends of the twins' blend) — 954 end apart, **none lower**,
 none outside the rows round the ones moved, the most by 40.
 
+**The upshift run through on the whole ECU at the desk** (*the owner*, 23/12:
+why not here; a scratch script on `m59ecu.py`): full throttle at 6,000 rpm,
+the plate shut until the slow loop had worked the cap out, then at once 4,600
+rpm and full throttle, the meter's load at 141–149, the factor held near the
+car's (`C00F` 124). **The cap of the shut plate held for 0.6 s**, as old as
+the car's gets, by hand: the desk's loop is quicker than the car's (*What it
+does not have*).
+
+| | release 9 | release 10 |
+|---|---|---|
+| the cap worked out at the shut plate | 120 | 153 |
+| `A6` in the 0.6 s after | **120, cut to it** | 139–148, the meter's own |
+| the injection 0.15–0.45 s after | **17 % less than release 10's** | whole |
+
+The car's captures had 6 to 17 % missing. With the loop left at the desk's own
+pace the old cap is gone after 0.07 s and neither image is held. **At the
+factor a write leaves, 0.898, release 10's shut plate gives 142** and an old
+cap still takes a little: `A6` at 141 where the air asked for about 156. It is
+right once the factor has learnt.
+
 **Read on the car by** the cap itself on 0x6B6 (never under 150 from 4,000
 rpm, where nine captures' lowest is 115 to 139 on eight) and by
 `tools/tipinscan.py`: `docs/engine-health/plan.md`, *The load's cap*.
@@ -6206,7 +6226,10 @@ the sensors read what they are given; the immobiliser, whose answer is put
 into its cell; the throttle body, whose faults are held as none and whose idle
 switch goes by the plate (`Ecu.key()`); the speedometer's pulses, whose speed
 is given (`Ecu.drive()`); the flash's and the CAN controller's exact wait states; the
-output stages and everything electric; the write itself. What closes a loop
+output stages and everything electric; the write itself. **So it runs faster
+than the car's, and how full a pass is it cannot say**: one turn of the slow
+loop at 5,200 and 6,000 rpm takes 0.08 and 0.11 s here, 0.6 to 1.2 on the car
+(release 10's 4 and 6 % longer than release 9's). What closes a loop
 in the car (lambda, the wheel's learnt band) is set by hand where a check
 needs it.
 
@@ -6245,8 +6268,12 @@ and each was caught by the check that should: releases 4 and 5 off the bus
 first built at the tuning's outputs, no step of the spark at the coils at
 full throttle; release 7 beside 6 at the released pedal's spark, 12°; release
 9 beside 7 at the fuel cut with the pedal held, and nowhere else; two rows of
-the main map three steps up, 2.1°. *Not run to the end*: a cylinder's fuel map
-three steps up, and single bits of our own code turned.
+the main map three steps up, 2.1°; cylinder 3's fuel map three steps up, 1.4 to 2 %. **Single bits of our
+own code turned, two run and one caught**: `0x232AA` stopped the trim's step;
+`0x23620`'s jump turned into one that is never taken went through all 17
+checks run on it. A third stopped the processor before the checks began, which
+since then counts as not passed. So a passed verdict is not a proof of every
+byte: that the image is the recipe's is `m59img.py verify`'s to say.
 
 **A passed verdict is not a drive**: `tools/firstlook.py` before the first
 start and the drive by `plan.md` stay as they were. **When a check is added

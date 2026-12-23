@@ -837,7 +837,10 @@ def judge(img, orig, before=None, changes=(), only=None, jobs=None, say=None):
     order = {n: i for i, (n, _, _) in enumerate(CHECKS)}
     fun = {n: f for n, f, _ in CHECKS}
     todo = sorted(names, key=lambda n: SLOW.index(fun[n]) if fun[n] in SLOW else 99)
-    kept = settle(img)
+    try:
+        kept = settle(img)
+    except m96cpu.Fault as e:                    # it does not get through a start
+        return [(n, False, f"the processor stopped before the checks: {e}") for n in sorted(names, key=order.get)]
     work = [(n, img, orig, (before, tuple(changes)) if before is not None else None, kept) for n in todo]
     out = []
     with multiprocessing.Pool(jobs or min(4, os.cpu_count() or 1)) as pool:

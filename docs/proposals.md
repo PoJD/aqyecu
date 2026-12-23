@@ -983,7 +983,10 @@ sent at that moment: the load, the spark, the lambda controller, the frames.
 
 *Reasoned*: the work is in the air mass meter's voltage from its grams a
 second, the wheel's speed inside a turn, and the start of the recording from
-the right kept RAM. A few hours of a session for the first drive, no work on
+the right kept RAM, **and in the desk's pace**: its slow loop turns some ten
+times quicker than the car's above 5,000 rpm (`ecu/README.md`, *The whole ECU
+at the desk*), so the wait states come first. An upshift drawn by hand has been
+run already (23/12, the load's cap, the same file). A few hours of a session for the first drive, no work on
 the car. **Of use when an image changes something that depends on time** —
 the cap, the cut, the trim —, less for a cell of a map.
 
