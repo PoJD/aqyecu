@@ -22,10 +22,10 @@ REST = {"maf": 40, "plate": 13, "spark": 96, "front": 125, "lambda": 0x8000, "no
         "supply": 172, "adapt_mul": 128, "rear_term": -2, "idle_reg": 0x8000,
         "idle_learnt": 0x8000, "idle_c5": 38, "evap_state": 36, "ready": 109,
         "heat_front": 20, "heat_rear": 20}
-IDLE = {**REST, "maf": 90, "plate": 4, "spark": 80, "front": 120, "lambda": 32000, "nocount": 0,
+IDLE = {**REST, "maf": 45, "plate": 4, "spark": 80, "front": 120, "lambda": 32000, "nocount": 0,
         "loop": 1, "rough": -300, "knock": 18, "cap": 14000, "spark_all": 79, "supply": 190,
         "idle_set": 80, "idle_reg": 29000, "ready4": 192, "heat_front_on": 27, "evap_state": 110}
-IDLE["load"] = round(90 * firstlook.busframes.LOAD_OF_AIR / 800)
+IDLE["load"] = round(45 * firstlook.busframes.LOAD_OF_AIR / 800)
 FIRED = {1: 128, 2: 128, 3: 138, 4: 134}
 
 
@@ -189,7 +189,7 @@ class TheFirstIdle(unittest.TestCase):
         self.assertIn("GO for the first drive", text)
 
     def test_what_is_out_of_place(self):
-        for what, kw in {"cyl counts": dict(turns=False), "maf": dict(cells={"maf": 45}),
+        for what, kw in {"cyl counts": dict(turns=False), "maf": dict(cells={"maf": 22}),
                          "factor 2": dict(cells={"factor": 134}),
                          "spark_tune": dict(cells={"spark_tune": 1}),
                          "maf to": dict(cells={"load": 6000})}.items():
@@ -197,6 +197,16 @@ class TheFirstIdle(unittest.TestCase):
                 code, text, wrong = look(capture(40, rpm=800, start=5, **kw), "--idle")
                 self.assertEqual(code, 1, text)
                 self.assertIn(what.split(), [w[:len(what.split())] for w in wrong], text)
+
+    def test_the_first_start_on_the_car(self):
+        """`119`, whole and to its first quarter of a minute of idle: the air
+        of `4E`'s own size, and the factors of a cold idle over 1,000 rpm."""
+        path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "test", "fixtures", "119_tel9r10idle1_z1.txt")
+        with open(path, encoding="ascii") as fh:
+            lines = fh.read().splitlines()
+        for part in (lines, lines[:len(lines) * 6 // 10]):
+            code, text, no = look(part, "--idle")
+            self.assertEqual((code, no), (0, []), text)
 
     def test_no_idle_yet(self):
         self.assertEqual(look(capture(24), "--idle")[0], 2)

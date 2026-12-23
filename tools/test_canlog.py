@@ -268,7 +268,8 @@ class TestFixtureContent(unittest.TestCase):
                 "112_tel8r6c14s4_z1.txt", "113_tel8r6c14F_z1.txt",
                 "114_tel8r6c14b6_z1.txt", "115_tel8r7_z1.txt",
                 "116_tel8r9_z1.txt",
-                "117_tel9r10look1_z1.txt", "118_tel9r10look2_z1.txt"}
+                "117_tel9r10look1_z1.txt", "118_tel9r10look2_z1.txt",
+                "119_tel9r10idle1_z1.txt"}
     ACCEPTED_IDS = {0x1A0, 0x280, 0x288, 0x320, 0x420, 0x480}
     #: From 10/11/2026 the filter keeps 0x520 as well, for the odometer
     #: (the maintainer's request; canfuel's docs/firmware/can-decoding.md, *The bus
@@ -660,7 +661,9 @@ class TestFixtureContent(unittest.TestCase):
         its first seconds), 108_tel8r6trim_z1 (started before the
         ignition, and the key turned on again after the trim's stop) and
         114_tel8r6c14b6_z1 (the engine off at the evening's end, the
-        ignition on again for the three presses of the brake).
+        ignition on again for the three presses of the brake) and
+        119_tel9r10idle1_z1 (started before the ignition, release 10's
+        first start).
         """
         boundary = ("01_ign_only.txt", "06_trip_reset.txt",
                     "25_sessionA_cold_z1.txt", "26_sessionA_warm_z1.txt",
@@ -674,7 +677,8 @@ class TestFixtureContent(unittest.TestCase):
                     "89_wot3tel_z1.txt", "91_wot3tel2b_z1.txt",
                     "92_wot4tel3cut_z1.txt", "94_wot4tel3_z1.txt",
                     "96_wot4tel4_z1.txt", "102_cyl2860tel7a_z1.txt",
-                    "108_tel8r6trim_z1.txt", "114_tel8r6c14b6_z1.txt")
+                    "108_tel8r6trim_z1.txt", "114_tel8r6c14b6_z1.txt",
+                    "119_tel9r10idle1_z1.txt")
         for name, facts in self.facts.items():
             gates = set(facts["b1_1a0"])
             if name in boundary:

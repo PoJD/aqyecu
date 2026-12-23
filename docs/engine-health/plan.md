@@ -60,8 +60,8 @@ what it gave is `refuted.md` D19, *Release 9 read*.
 
 `cylb-adv8-swing6-throttle-gate-wot4-air-target-closed-cut-cap-tel9`,
 SHA-256 `3a341476…a590`, **written 23/12/2026, 22:12** (steps 1 to 4); the
-converter's **7.1** is in the car. **5 is GO** (`117`, `118`): **go on from
-6.** *The numbers stay as they were until the drive is read.*
+converter's **7.1** is in the car. **5 to 10 are GO** (`117` to `119`; every
+request taken): **go on from 11.** *The numbers stay as they were until the drive is read.*
 
 **The check before the first start** (the USBtin in, the MFD and the
 converter out; the ignition on, the engine stopped). **Anything not as
@@ -135,7 +135,8 @@ meanwhile: the way back, below.
     said, then **the accelerator three times to the floor within seven
     seconds with no fault in the memory: both go to 0**. The brake three
     times: Learn ends in 0; three times again: in 1, CylConfig 5555. Then
-    the engine: Air, Load and Rough1–Rough4 show figures and not −1.
+    the engine: Air, Load and Rough1–Rough4 show figures and not −1. **Air
+    shows half of what it is on 7.1** (Part 2); the consumption is right.
 
 **The way back**: release 9 (`eff80e17…43ca`) **and the converter's 7.0**,
 both; with release 9 alone the MFD shows "not known" wherever a figure is
@@ -514,6 +515,18 @@ and 3 would mostly have heard too little. **So a capture holds about a quarter
 of 0x6B6**: page 0, the cap, some six to twelve times a second of 25, the
 others about once in 1.3 s. The converter takes the frame itself. No
 `--filter` for these captures: `split` lost more of it.
+
+**The air at the first idle** (23/12, `119`): NO GO, the air half of the load.
+**The image is right, the reading was wrong.** The ECU halves the word it
+stores as `CD6E` (`0x0DC57`) and makes the load of the one before
+(`0x0DC5F`), so `CD6E` is as large as the `4E` the older frame sent; the
+tools and the converter took it for twice that. The image run at the desk
+gives both 250 at a steady 3,000 rpm; with the factor put right `119` reads
+1.007 of the load and 4.9 g/s for 2.3 l/h, the rich mixture of a cold engine.
+**The converter's 7.1 halves it still**, its Air alone: the consumption, the
+range and the torque are made of other frames. The two fuel factors the
+laptop saw a unit low stood over 1,000 rpm, where their map runs down;
+`firstlook.py` judges them at 1,000 and under.
 
 **Why the way back asks for `--expect image`**: release 9 does not know the
 tuning's bytes in the kept RAM and takes them for foreign ones. Every write

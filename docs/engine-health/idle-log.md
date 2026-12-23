@@ -4677,8 +4677,13 @@ supply at the idle does not tell the days before from the days after
   and `118`: every new frame's cell where it belongs, the image's own four,
   the trim on, the tuning at nought, the fault page empty; **NO GO on the rate
   of 0x6B6 alone, which was the adapter's loss and not the ECU's**
-  (`test/fixtures/README.md`, `117`), the tools put right and both GO. The
-  engine not started on them, nothing sent.
+  (`test/fixtures/README.md`, `117`), the tools put right and both GO. Then
+  the ten requests, each taken, everything back at nought and the image's own
+  four; the first start, `119`, 148 s: **NO GO on the air, half of the load,
+  which was the tools' factor and not the image's** (`plan.md` Part 2), put
+  right, GO.
 - **Changes after:**
   - *measured:* before the write Adapt1 −4.69, Adapt2 +7.81, no fault.
-  - *not known:* everything with the engine running.
+  - *measured:* the first cold idle: no misfire counted, no fault, the
+    roughness −0.6 / −0.8 / 0.0 / +1.0 units.
+  - *not known:* the engine warm and driven.

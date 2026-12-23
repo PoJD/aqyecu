@@ -54,6 +54,7 @@ SETTLE_S = 2.0
 AFTER_START_S, LEAST_S = 10.0, 10.0
 #: 0x280's throttle at the floor and at rest (the owner's pedal, 19/12/2026:
 #: 221 and 35), and the plate that goes with each (`95`: 211 and 12).
+IDLE_ROW = 1000                     # above it the factor's map runs down to 1,480's row (`119`, a cold idle)
 GAPS_LEAST = 10                     # passes behind a gap that say something of the ECU
 FLOOR, REST_AT, PLATE_OPEN, PLATE_SHUT = 200, 45, 150, 40
 
@@ -80,7 +81,7 @@ ANY = span(0, 0xFFFF)
 #: The second is held by the middle 98 % of its values; None is not judged.
 CELLS = {
     "cyl": (one(0), None), "nocount": (one(1), None), "loop": (one(0), None),
-    "maf": (one(40), span(70, 280)), "plate": (span(8, 215), span(1, 35)),
+    "maf": (one(40), span(35, 140)), "plate": (span(8, 215), span(1, 35)),
     "spark": (one(96), span(60, 114)), "front": (span(80, 135), span(38, 222)),
     "lambda": (one(0x8000), span(28000, 37500)),
     "batch": (one(0), None), "band": (one(0, 1), None),
@@ -118,7 +119,7 @@ def fields_of(can_id, page=None):
 def in_units(name, v):
     """" = 21.0 degC", or nothing for a cell with no scale."""
     if name == "maf":
-        return f" = {m59tel.scaled2('air', v // 2):.2f} g/s"
+        return f" = {m59tel.scaled2('air', v):.2f} g/s"
     if name in ("load", "cap", "knock"):       # as the ECU holds them
         return ""
     for scale in (m59tel.SCALE, m59tel.SCALE2):
@@ -389,6 +390,10 @@ def look_at(path, release, idle, out):
         return look.verdict(stage)
     _, bursts, second = ecuframe.read_both(path, frames)
     rates(look, got, t1 - t0)
+    bt = [t for t, _ in bursts]
+    for t, d in got[CYL]:                      # the idle's row of the factor's map alone
+        near = [r for _, r in bursts[bisect.bisect_left(bt, t - 0.1):bisect.bisect_right(bt, t + 0.1)]]
+        d["slow"] = bool(near) and max(near) <= IDLE_ROW
     ctx = {"four": own_state(look, path, frames, second, release, t0, t1)}
     k = 1 if idle else 0
     for can_id, page in [(FAST, None), (CYL, None)] + [(REST, p) for p in range(m59bus.LAST_PAGE + 1)]:
@@ -402,6 +407,8 @@ def look_at(path, release, idle, out):
             if rule is None:
                 continue
             if can_id == CYL and f.name in ("rough", "misf", "retard", "knock", "factor"):
+                if f.name == "factor" and idle:
+                    rows = [r for r in rows if r["slow"]]
                 for c in (1, 2, 3, 4):
                     own = {"four": {c: ctx["four"].get(c)}}
                     cell(look, f.name, [r[f.name] for r in rows if r["cylinder"] == c], rule, own, f,

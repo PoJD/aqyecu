@@ -16,8 +16,8 @@ capture of either kind. **Nothing of an old capture is read by this file.**
   and retard (`rough3`, `misf3`, `retard3`) in a row of 0x6B5 every 40 ms,
   the lambda controller and the front probe in every row of 0x6B4, 10 ms
   apart. A reader goes by the field, not by the page's number;
-* **`air` is the air mass meter's own** (`CD6E`, half of it: register `4E`,
-  which the older frame sent, is that in a steady state). `4E` was the load
+* **`air` is the air mass meter's own** (`CD6E`; register `4E`, which the
+  older frame sent, is equal to it in a steady state). `4E` was the load
   the ECU settled on turned back into air: under the load's cap, and while
   the load's filter is catching up, the two part, and this one is the air
   that came in. `load_raw`, the load before the cap, is reckoned from it and
@@ -42,10 +42,12 @@ import m59tune  # noqa: E402
 FAST, CYL, REST, IDS = m59bus.FAST, m59bus.CYL, m59bus.REST, m59bus.IDS
 PAGE = 0x6B60                     # a 0x6B6 row's page: this and the frame's own
 FAULT_ROW = 5
-#: The load before the cap (`CD70`) = `CD6E` x this / the engine speed: the
-#: ECU's constant over two (0x0DC5F-0x0DC74), as `4E` / (`CD70` x rpm) reads
-#: on `97`, `102`, `115` and `116`: 1.683, 1.685, 1.683 and 1.687e-5.
-LOAD_OF_AIR = 1.0 / (2 * 1.685e-5)
+#: The load before the cap (`CD70`) = `CD6E` x this / the engine speed, as
+#: `4E` / (`CD70` x rpm) reads on `97`, `102`, `115` and `116`: 1.683, 1.685,
+#: 1.683 and 1.687e-5. `CD6E` is `4E`'s own size, not twice it: 0x0DC57 halves
+#: the word that is stored, and the load is made of `F8`, the word before it
+#: was halved (0x0DC5F). `119`, 23/12/2026: read as twice, half the air.
+LOAD_OF_AIR = 1.0 / 1.685e-5
 #: the fields the readers look for in the first frame's rows
 FIRST = {"front", "lambda", "cyl", "counting", "batch", "band1", "load", "load_word",
          "rear", "altitude", "adapt_add", "adapt_mul", "loop"}
@@ -72,7 +74,7 @@ def fields_of(can_id, data, rpm=None):
     counter = f.pop("counter")
     if can_id == FAST:
         maf = f.pop("maf")
-        second = {"maf": maf, "air": maf >> 1, "plate": f.pop("plate"), "spark": f.pop("spark")}
+        second = {"maf": maf, "air": maf, "plate": f.pop("plate"), "spark": f.pop("spark")}
         if rpm:
             second["load_raw"] = min(round(maf * LOAD_OF_AIR / rpm), 0xFFFF)
         f["counting"] = not f.pop("nocount")

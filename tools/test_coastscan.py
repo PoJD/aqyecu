@@ -201,7 +201,7 @@ class AgainstTheFixtures(unittest.TestCase):
         starts and its standing stops, 104 to 106, 108 and 110 to 114,
         have none; and 27 in tel8r7, 115 (22/12, night), the first drive
         on release 7, and 23 in tel8r9, 116 (23/12, night), the first on
-        release 9. 117 and 118 are release 10 with the engine stopped: none.
+        release 9. 117 to 119 are release 10 standing: none.
 
         Counted per log, so a change to the detector shows where it moved
         rather than only that the total did.

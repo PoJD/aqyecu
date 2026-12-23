@@ -83,7 +83,7 @@ def every_pass(frames):
 def reframed(frames, release=10, tune=None):
     """`frames` with 0x6B0, 0x6B1 and 0x6B3 taken out and 0x6B4, 0x6B5 and
     0x6B6 put in: at every 0x6B0 the cells as the older frames last showed
-    them. `air` goes back as twice itself (`CD6E`)."""
+    them. `air` goes back as `CD6E`, of its own size."""
     tune = tune or bytes(14)
     out, cells, faults, turn, low = [], {}, bytes((0, 0xFF, 0, 0, 0, 0, 0)), 0, 0
     turns, passes = iter(ignitions(frames)), every_pass(frames)
@@ -110,7 +110,7 @@ def reframed(frames, release=10, tune=None):
             continue
         counter, _, got = m59tel.decode(f.data)
         cells.update(got)
-        cells["maf"] = 2 * cells.get("air", 0)
+        cells["maf"] = cells.get("air", 0)
         cells["nocount"] = int(not cells.get("counting", True))
         cells["loop"], cells["cyl"] = 1, next(turns)
         front, cells["lambda"] = next(passes)
@@ -167,8 +167,8 @@ class TheCells(unittest.TestCase):
         self.assertEqual(one, {"front": 130, "lambda": 0x8100, "cyl": 2, "loop": 1,
                                "counting": False})
         self.assertEqual((two["maf"], two["air"], two["plate"], two["spark"]),
-                         (524, 262, 4, 79))
-        self.assertEqual(m59tel.scaled2("air", 262), m59tel.scaled2("air", two["air"]))
+                         (524, 524, 4, 79))
+        self.assertEqual(m59tel.scaled2("air", 524), m59tel.scaled2("air", two["air"]))
 
     def test_the_load_before_the_cap_is_the_air_by_the_engine_speed(self):
         two = self.row(m59bus.FAST, rpm=3000.0, maf=1500)[3]

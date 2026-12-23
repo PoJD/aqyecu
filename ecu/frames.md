@@ -22,7 +22,10 @@ that needs it; the air as the sensor measures it.
   reckons back from the load it settled on (`0x186A6`–`0x186BD`). The air
   mass meter's own is `CD6E`: the samples of a segment summed (register
   `20`, their number in `58`), their mean less `0x640`, times the meter's
-  correction `CD72` (`0x0DC32`–`0x0DC90`). The load follows from it: `CD6E`
+  correction `CD72` (`0x0DC32`–`0x0DC90`). **It is of `4E`'s own size**, equal
+  to it in a steady state (0.069 g/s a count), not twice it: `0x0DC57` halves
+  the word that is stored, and the load is made of the one before. Read as
+  twice until 23/12/2026, when `119` showed half the air. The load follows from it: `CD6E`
   × a constant ÷ the engine speed is `CD70`, filtered (`CA96`) and held under
   the cap (`CA92`) it is `CA90`, and the maps' `A6` is a hundredth of that.
   `0x6B4` sends `CD6E`, `0x6B6` the load the ECU used; the load before the

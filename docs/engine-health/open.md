@@ -1041,8 +1041,8 @@ correction without effect at full throttle, put right in the image). **Every
 new frame and every request checked before the first start** (*the owner*, 23/12: anything not right, no drive;
 no audit, the auditor's credits have run out), then a captured
 drive with pulls and upshifts from high revs, a warm stop of ten minutes and
-the first request. **The frames read before the start, all in place** (`117`,
-`118`); the requests next. **Then the fuel at part throttle and the
+the first request. **The frames, the requests and the first idle all in place**
+(`117` to `119`); the drive next. **Then the fuel at part throttle and the
 spark at full throttle found by driving**, a step at a time over CAN, each
 step read on the laptop at once (*the owner*, 23/12; `tools/tunestep.py`):
 one evening for the fuel, two or three drives with pulls for the spark, what is
