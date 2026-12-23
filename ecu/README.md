@@ -1358,7 +1358,7 @@ these tables or constants.
   6,000 rpm stands on into the next gear. **What else of banks 4 and 7
   is as old up there is not read.** **The way out is release 10**, next:
 
-#### The load's cap at the top row — `…-cut-cap-tel8`, release 10, built 23/12/2026 at the desk, not written yet
+#### The load's cap at the top row — `…-cut-cap-tel8`, release 10, built 23/12/2026 at the desk, not written: its cells go in with release 11
 
 **Asked by the owner** (23/12: the hesitation after an upshift a symptom
 of its own, `docs/engine-health/open.md` S32, and its fix built at once for
@@ -1399,9 +1399,9 @@ images over 3,066 passes (800–6,560 rpm, fourteen angles, two altitude
 factors, both ends of the twins' blend) — 954 end apart, **none lower**,
 none outside the rows round the ones moved, the most by 40.
 
-**Read on the car by** the cap itself on 0x6B1 (never under 150 from 4,000
+**Read on the car by** the cap itself on 0x6B6 (0x6B1 on release 10; never under 150 from 4,000
 rpm, where nine captures' lowest is 115 to 139 on eight) and by
-`tools/tipinscan.py`: `docs/engine-health/plan.md`, *Release 10 — why*.
+`tools/tipinscan.py`: `docs/engine-health/plan.md`, *The load's cap*.
 Rollback: release 9.
 
 **One recipe holds the factor still** (16/12, `ALTITUDE_HOLD`:
@@ -6016,8 +6016,10 @@ more at full throttle — under a millisecond of the pass's ten
 (*reasoned*); `tools/bursttime.py` reads it on the first drive.
 **The tools read the new frames** (`tools/busframes.py`: an old drive's
 cells sent again in them give the old figures), and `tools/ecutune.py`
-sends a request on the owner's word. **Before the write**: the converter
-that reads the new frames, and the audit. **Rollback: release 9.**
+sends a request on the owner's word. **The converter reads them** on
+canfuel's `main` (its `changelog.md`, *Next*; the MFD's file stays) and goes in
+the same day. **Before the write**: the audit. **Rollback: release 9 and the
+converter's 7.0, both.**
 
 ## The procedure
 

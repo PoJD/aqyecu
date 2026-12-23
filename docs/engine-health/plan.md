@@ -56,36 +56,70 @@ what it gave is `refuted.md` D19, *Release 9 read*.
 
 # Part 1 — what to do
 
-## Next — release 10, with the next write
+## Next — release 11 and the converter that reads it, together
 
-`cylb-adv8-swing6-throttle-gate-wot4-air-target-closed-cut-cap-tel8`,
-SHA-256 `d492cab2…ae5c`. **Its day is the owner's word**; should another
-change join it first, the image is built anew under a number of its own
-and these steps are written for that one. Until then release 9 is driven as
-every day, the MFD in, its pages photographed after each drive (*Between
-the sessions*, below).
-1. **Before, cold**: Adapt1 and Adapt2 read off the MFD's page 6, the
+`cylb-adv8-swing6-throttle-gate-wot4-air-target-closed-cut-cap-tel9`,
+SHA-256 `c6722e6c…2265`. **Its day is the owner's word, and the auditor's
+review of it comes first.** Should another change join it before, the image
+is built anew under a number of its own and these steps are written for that
+one. Until then release 9 is driven as every day, the MFD in, its pages
+photographed after each drive (*Between the sessions*, below).
+
+**Before the day**
+1. The auditor's review of release 11 read and answered
+   (`audit-responses.md`).
+2. The converter's next version cut on the owner's word (canfuel's
+   `docs/firmware/changelog.md`, *Next*).
+
+**The write**
+3. **Before, cold**: Adapt1 and Adapt2 read off the MFD's page 6, the
    ignition on; the fault memory by VCDS (or by `ecuclear.py` listening
    with the USBtin in).
-2. The image built on the laptop from the original and checked:
+4. The image built on the laptop from the original and checked:
    `python ecu/m59img.py shaped ORIG <name>.bin --recipe <name>`, then
    `verify ORIG <name>.bin --recipe <name>`; the SHA-256 as above.
-3. The battery on a charger; the black cable; `python ecu/flash_m59.py
+5. The battery on a charger; the black cable; `python ecu/flash_m59.py
    write <name>.bin --orig ORIG --out DIR --recipe <name> --slow`, followed
    by `ecu/writewatch.py`.
-4. The cable out, the ignition off for a minute, then on. He is asked
+6. The cable out, the ignition off for a minute, then on. He is asked
    whether the other units' "no communication" and 098 are done now, both
    optional; the engine's own codes read.
-5. The USBtin in, the capture from before the ignition: 0x6B2 in it says
-   release 10 and the image's own four (128 / 128 / 138 / 134).
-6. **A captured drive by the protocol, the pulls** (no warm stop): 20
-   minutes to oil 90 °C, three full-throttle pulls in 3rd or 4th, and,
-   where it is safe, **ten changes up from high revs — the pedal floored to
-   about 6,000 rpm in 3rd and 4th, a quick change, floored again at once
-   and held three seconds**; "teď" at once if the engine hesitates.
-7. The fault memory at the end: the capture's last fault page.
+7. **The converter flashed** (canfuel, `python tools/flash.py
+   --power-from-programmer --preserve-eeprom`) — asked first each time: the
+   PICkit connected, JP2 off, the ignition off. That day or before the MFD
+   goes back in; the MFD's file stays.
 
-**The way back**: release 9 (`eff80e17…43ca`), one write.
+**The drive** (the USBtin in, the MFD and the converter out)
+8. The capture from before the ignition, `framecheck.py` after its first
+   minute, `ecuframe.py` on the same: 0x6B4, 0x6B5 and 0x6B6 come, 0x6B2
+   says release 11 and the image's own four (128 / 128 / 138 / 134), the
+   tuning at nought. **Any of it not so: no drive, the way back.**
+9. **The pulls, the tuning at nought**: 20 minutes to oil 90 °C, three
+   full-throttle pulls in 3rd or 4th, and, where it is safe, **ten changes
+   up from high revs — the pedal floored to about 6,000 rpm in 3rd and 4th,
+   a quick change, floored again at once and held three seconds**; "teď" at
+   once if the engine hesitates.
+10. **A warm stop of ten minutes** in the everyday state, nothing touched.
+11. **At that stop, on his word for that one request**: the capture
+    stopped, then `python tools/ecutune.py --cell "full 4600=-1" --confirm
+    --running --release 11 --out <downloads>/ecutune-1.txt`; accepted — a
+    new capture, and one pull in 3rd from 3,500 to 5,500 rpm.
+12. **At the next standing idle, on his word for that one request**: the
+    capture stopped, `python tools/ecutune.py --load 1 --confirm --running
+    --release 11 --out <downloads>/ecutune-2.txt`; accepted — a new
+    capture, and the way home driven gently, **ten minutes of it held at
+    1,900 to 2,600 rpm**.
+13. The fault memory at the end: the capture's last fault page. The
+    ignition off puts the tuning back to nought; **no KEEP that day**.
+14. The MFD back in: Air, Load and Rough1–Rough4 show figures and not −1.
+
+Refused, not taken in or no answer to a request: nothing more sent that day;
+steps 11 and 12 may wait for another drive.
+
+**The way back**: release 9 (`eff80e17…43ca`) **and the converter's 7.0**,
+both; with release 9 alone the MFD shows "not known" wherever a figure is
+the ECU's own, and nothing worse. The load's cap without the new code is release 10
+(`d492cab2…ae5c`), with the converter's 7.0 as well.
 
 ## The trim — left running
 
@@ -212,7 +246,8 @@ change's own step says which.
      *the owner*, 20/12: whichever is plugged in); on a captured drive
      alone the capture's first fault page (0x6B1) is it.
 2. The USBtin capture from before the ignition, **no VCDS log** on an
-   image with both frames (`…-tel3` to `…-tel7`; the image in the ECU)
+   image with both frames (`…-tel3` to `…-tel8`, the image in the ECU, and
+   `…-tel9`)
    unless the step names groups. On an image with 0x6B0 alone: 003,
    014 003 on a drive read on the idle; without the frame: 014 001
    003.
@@ -321,12 +356,27 @@ the check). *Not known*: why the ECU does it — an image that changed
 its code, not its maps, could move it; a run the mark does not name
 has no names.
 
-## Release 10 — why, and how it is read
+## Release 11 with the converter — why, and how it is read
 
-**Asked by the owner** (23/12/2026): the hesitation after an upshift a
-symptom of its own, S32, its fix *Next* in this plan and built at once;
-into the car with the next write, perhaps with other changes. Until then
-`../proposals.md` C36.
+**One write, the owner's word** (23/12/2026): release 10, the load's cap
+alone, would bring a write and a drive more and nothing else. So one image
+carries the cap (S32, asked by him the same day), the ECU's frames made anew
+and the spark and the fuel moved over CAN (`../proposals.md` C32), with C23
+as its first numbered set.
+
+**Why the auditor first**: some 6,600 bytes of new code, on every pass of the
+ECU and in the path of its spark and fuel. Each of `…-tel8`'s first two
+builds was held by a review (A016, A017). What there is to look at: the hook
+in the spark's sum (`0x21065`) and in the fuel's lookup; the correction's
+bounds, a record not whole, the guard that drops every added step at 6 °CA of
+knock retard; the requests' receive path; the kept RAM (`C730`–`C74F`)
+through a write and a battery off; what a pass costs above 5,200 rpm.
+
+**Why the converter the same day**: it reads the new frames alone and the
+image sends no other. Neither is harmed by the other's absence — the display
+says "not known" (canfuel's `frames.md`, *The ECU's own frames*).
+
+### The load's cap (release 10's change)
 
 **What holds the engine** (`open.md` S32, *What holds it*): the ECU works
 the cap on the load out in its slowest loop, a second a turn above 5,000
@@ -340,11 +390,12 @@ plate's cap is 155 at the least from 4,000 rpm at the factor 0.97. An old
 cap is as old as before and no longer cuts.
 
 **What it can move**: full throttle, in the second after the pedal is
-floored again — so the pulls and no warm stop. The idle's cap is the same
+floored again. The idle's cap is the same
 byte for byte, its load 27–33 under a cap of 155 and more.
 
 **Predicted before it is made**:
-- **the cap itself, the reading that decides** (0x6B1's page 1): from
+- **the cap itself, the reading that decides** (0x6B6's page 0, every 40
+  ms): from
   4,000 rpm **never under 150**, at any plate, once the altitude factor has
   learnt (006.4 at about −2 %). On eight of nine captures the lowest is
   115 to 139 today; the ninth, `116`, had 68 samples up there and 152. It
@@ -356,8 +407,7 @@ byte for byte, its load 27–33 under a cap of 155 and more.
   first frames. **Ten changes do not prove it**: six of the 46 with the
   frames were slow, so ten clean ones come by chance about one drive in
   four; the cap above is what says it;
-- **the pulls unchanged**: `--before 109 --expect wot_mg= wot_b7=
-  pull_ratio= --record load-cap`; the knock at 4,800–5,900 rpm by the
+- **the pulls unchanged**, by the `--expect` below; the knock at 4,800–5,900 rpm by the
   intake air as on `103` and `109`. The cap was never reached on a fresh
   one at full throttle, so a pull held from low revs has nothing to gain;
 - **the fuel at a reopening** right from the first tenth or two: no 6 to
@@ -369,6 +419,48 @@ throttle, as loose as the factory has it at 4,000–5,000. And **no gain in
 the car's acceleration was measured** where the cap held it, so he may feel
 nothing: if the second or two he speaks of stays with the cap out of the
 way, S32 has another cause and goes on without this one.
+
+### The frames and the tuning at nought
+
+**What they can move: nothing, if the desk is right** — at nought the hook
+adds nothing at any speed and load, and the maps' four bytes come out of the
+ECU's own lookup at every one of 65,536 points (`../../ecu/README.md`,
+*release 11*). The pulls because the cap reaches them; **the warm stop of
+ten minutes because new code runs on every pass**, the idle's too, not because
+the idle is meant to change. The evening's order puts
+all of it before the first request.
+
+**Predicted before it is made**: `--before 109 --expect wot_mg= wot_b7=
+pull_ratio= rpm= fuel_lh= air= --record release11`, on the first capture. `air=`
+is a check of its own: the figure is now half the meter's own word, which at a
+steady idle is the old one exactly. And on the frames:
+- 0x6B4 and 0x6B5 a hundred a second and 0x6B6 fifty at the idle, by the
+  ECU's counter, the adapter's catch no worse than 0x6B0's and 0x6B1's;
+  0x280's no worse;
+- **the pass** (`tools/bursttime.py`): 10.0 ms at the idle, and above 5,200
+  rpm no more than 0.2 ms over `75`'s and `115`'s 11.3 to 11.6 — sixty
+  instructions more at the desk, about a tenth (*reasoned*). **A miss: half a
+  millisecond or more**, and then no set is loaded for full throttle before it
+  is explained;
+- the trim going on as on `115`: 1 and 3 about 0.3 of a unit under 2 and 4,
+  at most four steps from B;
+- the tuning's step on 0x6B6 nought throughout, no FELL.
+
+### The first request, and C23
+
+- **"full 4600=-1"**: accepted; on 0x6B6 the step nought at the idle and at
+  part throttle, one step (0.75 °CA) later at 4,600 rpm at full throttle,
+  fading to nought at 4,000 and 5,000; 0x6B4's spark later by as much. **It is
+  tried to see the way work**, not for what it does: one step on one pull says
+  nothing of the knock or the torque.
+- **Set 1, C23**: the ripple of the front probe at 1,900–2,200 rpm and `A6`
+  60–75 from 11.8 mV to 2 to 5 (`tools/probedrive.py`, that capture alone,
+  beside the first one); 1 less 4 within 1.3 steps of level for 3.5 and 2 less
+  3 within 0.9 for 2.9; the idle, the roughness and 032 unmoved. Ten minutes
+  read each contrast to about a step; under five there is no model. **A set
+  that levels both is what the next image has as its own**, or a KEEP before
+  it, on his word.
+- **Not to be felt**: neither.
 
 ## `…-wot4-air-tel7` — why, and how it is read
 

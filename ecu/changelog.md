@@ -17,8 +17,8 @@ SHA-256. The images before that go by the recipe's name.
 
 | Release | Recipe | SHA-256 | In the car | First capture |
 |---|---|---|---|---|
-| 11 | `cylb-adv8-swing6-throttle-gate-wot4-air-target-closed-cut-cap-tel9` | `c6722e6c…2265` | not yet: the tools, the converter and the audit first | |
-| 10 | `cylb-adv8-swing6-throttle-gate-wot4-air-target-closed-cut-cap-tel8` | `d492cab2…ae5c` | **not yet: the next write** | |
+| 11 | `cylb-adv8-swing6-throttle-gate-wot4-air-target-closed-cut-cap-tel9` | `c6722e6c…2265` | **not yet: the next write**, with the converter that reads it; the audit first | |
+| 10 | `cylb-adv8-swing6-throttle-gate-wot4-air-target-closed-cut-cap-tel8` | `d492cab2…ae5c` | not written: its change is in 11 | |
 | **9** | `cylb-adv8-swing6-throttle-gate-wot4-air-target-closed-cut-tel8` | `eff80e17…43ca` | **23/12/2026, 01:49 — in the ECU now** | `116` |
 | 8 | `cylb-adv8-swing6-throttle-gate-wot4-air-target-tel8` | `7afbdac2…` | never (the base of 7) | |
 | 7 | `cylb-adv8-swing6-throttle-gate-wot4-air-target-closed-tel8` | `10fdeee6…b6cf` | 22/12/2026, 22:35 | `115` |
@@ -97,10 +97,13 @@ SHA-256 `c6722e6cf0451445e88270b4fe3274ccc7f7d2d50a9341c2b57bddb43a5a2265`;
   among them, the front probe's and the lambda controller's at every pass.
   **A tool or a converter that reads the old three reads nothing here.**
 - Has release 10's load cap in it.
+- **Goes in with the converter's version after 7.0** (canfuel's
+  `changelog.md`), which reads these frames and no older ones; with either one
+  alone the display says "not known" wherever a figure is the ECU's own. The MFD's file stays.
 
 ---
 
-## Release 10 — built 23/12/2026, not written yet
+## Release 10 — built 23/12/2026, not written: its change is in release 11
 
 SHA-256 `d492cab2b8f9c137ec185676ed14ae06beb8e60158f8807e2c32560687f6ae5c`;
 22 bytes from release 9. No code.

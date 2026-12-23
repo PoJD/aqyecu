@@ -43,9 +43,10 @@ ranking: `engine-health/open.md`, *The idle's candidates, ranked*);
 release 7 (22/12) took the spark's step out at a light pedal and release 9
 (23/12, `116`) the fuel cut at a held one, and with them the jerking there
 (S12, closed 23/12); the jerk as the pedal is released stays (S31).
-**Release 10 is built and goes into the car with the next write**: the
-load's cap that holds the engine after an upshift (S32; `plan.md`, *Next*).
-Another change taken up before then can go in with it; after it comes
+**Release 11 is built and is the next write, with the converter that reads
+it**: the load's cap that holds the engine after an upshift (S32), the frames
+made anew and the spark and the fuel moved over CAN (C32; `plan.md`, *Next*).
+The auditor's review comes first; after it comes
 the spring's session (`plan.md` Step 3).
 
 **What holds the work up:**
@@ -664,8 +665,9 @@ written and stand at the desk** (`ecu/m59bus.py`, `ecu/frames.md`,
 `ecu/m59tune.py`), and **release 11 is the image with them** (`ecu/README.md`,
 *The frames made anew and the tuning over CAN*; release 10's load cap in
 it, C23 its set 1), built 23/12 and not written. The tools read its frames
-(`tools/busframes.py`) and one sends its requests (`tools/ecutune.py`);
-the converter and the audit come first.*
+(`tools/busframes.py`), one sends its requests (`tools/ecutune.py`), and the
+converter reads them on canfuel's `main`; **the write is `plan.md`'s, the audit
+comes first**.*
 
 **The proposal: one correction added to the maps, not second maps.** A
 small table in RAM, nought by default:
@@ -873,7 +875,7 @@ the same and more with no program memory (*reasoned*).
 rows in the TRI file and a longer drive record (224 bytes of the EEPROM
 are free). Need the program memory: E7, or what is left at 5.0.
 
-- **Slow reopenings a drive** (S32; of use only if release 10 leaves any): `tipinscan.py`'s rule — a
+- **Slow reopenings a drive** (S32; of use only if release 11 leaves any): `tipinscan.py`'s rule — a
   full-throttle reopening whose torque takes half a second or more to come
   back.
 

@@ -145,7 +145,7 @@ ecu/              the engine ECU (M5.9.2): Stage Z's image tools; no image
                   `recipe … --cap RPM:PLATE=VALUE` moves its cells in
                   both twins, its first image
                   `…-cut-cap-tel8`, **release 10, built 23/12, not
-                  written: the next write**; `ecu/README.md`, *The
+                  written: its cells are in release 11**; `ecu/README.md`, *The
                   load's cap at the top row*,
                   **`--release N` gives an image on a released one
                   its own number on 0x6B2**; its first image,
@@ -202,7 +202,10 @@ ecu/              the engine ECU (M5.9.2): Stage Z's image tools; no image
                   the image (`ecu/tune_recipes.json`, the code kept by
                   version in `ecu/tel9_code.json`) and `image` the
                   checks on it; **release 11, built 23/12 on release
-                  10's maps, not written**
+                  10's maps, not written: the next write, with the
+                  converter that reads its frames** (canfuel's
+                  changelog, *Next*; one without the other shows "not
+                  known")
 tools/            Python, standard library unless noted below
 test/fixtures/    recordings from the car; README.md documents every one
 docs/engine-health/  the car's own engine
