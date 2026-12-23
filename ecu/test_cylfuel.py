@@ -29,6 +29,8 @@ from m96asm import Cpu  # noqa: E402
 
 BASE = "fuel34b-adv8-swing6-throttle-gate-wot4-tel4"
 CYL = cylfuel.CYL
+#: a release no recipe of the repository has: real ones count up from 1
+FREE = 190
 
 
 class TheInterpreter(unittest.TestCase):
@@ -566,7 +568,7 @@ class SaveImages(OnTheImage):
         entry, _ = cylfuel.make(self.orig, "sel-tel4", BASE, self.maps4, "a test")
         m59img.RECIPES["sel-tel4"] = m59img.cylfuel_recipe(entry, m59img.RECIPES)
 
-    def make6(self, name="sel-tel6", base="sel-tel4", maps=None, save=9, **kw):
+    def make6(self, name="sel-tel6", base="sel-tel4", maps=None, save=FREE, **kw):
         return cylfuel.make(self.orig, name, base, maps or self.maps4, "a test",
                             save=save, **kw)
 
@@ -585,7 +587,7 @@ class ASave(SaveImages):
 
     def test_the_image_holds_its_wrapper_rows_and_release(self):
         entry, img = self.make6()
-        self.assertEqual(entry["save"], 9)
+        self.assertEqual(entry["save"], FREE)
         self.assertTrue(cylfuel.patched(img) and cylfuel.selects(img) and cylfuel.saves(img))
         self.assertFalse(cylfuel.saves(m59img.shaped(self.orig, "sel-tel4")[0]))
         self.assertEqual(cylfuel.maps_of(img), self.maps4)
@@ -597,7 +599,7 @@ class ASave(SaveImages):
         a = m59img.TEL6_DATA_AT
         compat = cylfuel.m59tel.compat_of(rows, [[v for r in self.maps4[c] for v in r]
                                                  for c in CYL])
-        self.assertEqual(img[a:a + 3], compat + bytes((9,)))
+        self.assertEqual(img[a:a + 3], compat + bytes((FREE,)))
         for at, code in ((m59img.FUELSEL_WRAP_AT, m59img.FUELSEL6_WRAP),
                          (m59img.TEL6_SEL_AT, m59img.TEL6_SEL),
                          (m59img.TEL6_TRAMP_AT, m59img.TEL6_TRAMP),
@@ -605,10 +607,10 @@ class ASave(SaveImages):
             self.assertEqual(img[at:at + len(code)], code)
         (hook, (_, new)), = m59img.TEL6_HOOK.items()
         self.assertEqual(img[hook:hook + 3], new)
-        self.assertIn('"save": 9', cylfuel.dumps({"sel-tel6": entry}))
+        self.assertIn(f'"save": {FREE}', cylfuel.dumps({"sel-tel6": entry}))
         # other maps, another compatibility: no record of these is read there
         other = self.maps({**self.OWN, 4: 132})
-        _, img2 = self.make6("other-tel6", maps=other, save=10)
+        _, img2 = self.make6("other-tel6", maps=other, save=FREE + 1)
         self.assertNotEqual(img2[a:a + 2], img[a:a + 2])
 
     def test_what_a_save_refuses(self):
@@ -622,31 +624,31 @@ class ASave(SaveImages):
         with self.assertRaises(ValueError):
             self.make6(save=0)
         self.keep()
-        with self.assertRaisesRegex(ValueError, "release 9 is another recipe's"):
+        with self.assertRaisesRegex(ValueError, f"release {FREE} is another recipe's"):
             self.make6(name="again-tel6", maps=self.maps({**self.OWN, 4: 132}))
         with self.assertRaisesRegex(ValueError, "so must"):
             cylfuel.make(self.orig, "more-tel6", "sel-tel6",
                          self.maps({**self.OWN, 4: 133}), "a test")
         with self.assertRaisesRegex(ValueError, "own maps"):
-            self.make6(name="again-tel6", base="sel-tel6", save=11)
+            self.make6(name="again-tel6", base="sel-tel6", save=FREE + 2)
         # a new release of other maps stands on a -tel6 recipe
-        _, img = self.make6(name="next-tel6", base="sel-tel6", save=11,
+        _, img = self.make6(name="next-tel6", base="sel-tel6", save=FREE + 2,
                             maps=self.maps({**self.OWN, 4: 132}))
         self.assertTrue(cylfuel.saves(img))
-        self.assertEqual(img[m59img.TEL6_DATA_AT + 2], 11)
+        self.assertEqual(img[m59img.TEL6_DATA_AT + 2], FREE + 2)
         uneven = self.maps(self.OWN, cells={(3, 800, 36): 140})
         with self.assertRaisesRegex(ValueError, "one byte"):
-            self.make6(name="uneven-tel6", maps=uneven, save=12)
+            self.make6(name="uneven-tel6", maps=uneven, save=FREE + 3)
 
     def test_a_probe_makes_it_a_tel7_image(self):
         # `...-tel7`: `...-tel6`'s image and the front probe's frame
         # (README, *The front probe at every conversion*)
         _, six = self.keep()
         entry, img = cylfuel.make(self.orig, "sel-tel7", "sel-tel6", self.maps4,
-                                  "a test", save=10, probe=True)
-        self.assertEqual((entry["save"], entry["probe"]), (10, True))
+                                  "a test", save=FREE + 1, probe=True)
+        self.assertEqual((entry["save"], entry["probe"]), (FREE + 1, True))
         self.assertIn('"probe": true', cylfuel.dumps({"sel-tel7": entry}))
-        self.assertNotIn("probe", cylfuel.dumps({"sel-tel6": self.make6("b-tel6", save=12)[0]}))
+        self.assertNotIn("probe", cylfuel.dumps({"sel-tel6": self.make6("b-tel6", save=FREE + 3)[0]}))
         (hook, (_, new)), = m59img.TEL7_HOOK.items()
         at, ring = m59img.TEL7_RING_AT, m59img.TEL7_RING
         self.assertEqual(img[hook:hook + 3], new)
@@ -664,11 +666,11 @@ class ASave(SaveImages):
         self.assertEqual(m59img.shaped(self.orig, "sel-tel7")[0], img)
         # straight from -tel4 too, and other maps on a -tel7 recipe
         _, img4 = cylfuel.make(self.orig, "direct-tel7", "sel-tel4", self.maps4,
-                               "a test", save=11, probe=True)
+                               "a test", save=FREE + 2, probe=True)
         self.assertEqual(img4[at:at + len(ring)], ring)
         _, img7 = cylfuel.make(self.orig, "next-tel7", "sel-tel7",
                                self.maps({**self.OWN, 4: 132}), "a test",
-                               save=11, probe=True)
+                               save=FREE + 2, probe=True)
         self.assertEqual(img7[at:at + len(ring)], ring)
 
     def test_what_a_probe_refuses(self):
@@ -682,19 +684,19 @@ class ASave(SaveImages):
         entry, _ = self.make6(name="sel-tel7", probe=True)
         m59img.RECIPES["sel-tel7"] = m59img.cylfuel_recipe(entry, m59img.RECIPES)
         with self.assertRaisesRegex(ValueError, "so must"):
-            self.make6(name="back-tel6", base="sel-tel7", save=10,
+            self.make6(name="back-tel6", base="sel-tel7", save=FREE + 1,
                        maps=self.maps({**self.OWN, 4: 132}))
         with self.assertRaisesRegex(ValueError, "own maps"):
-            self.make6(name="again-tel7", base="sel-tel7", save=10, probe=True)
+            self.make6(name="again-tel7", base="sel-tel7", save=FREE + 1, probe=True)
         # the recipes' reader holds the same
         with self.assertRaisesRegex(ValueError, "beside `save`"):
             m59img.cylfuel_recipe({k: v for k, v in entry.items() if k != "save"},
                                   m59img.RECIPES)
         with self.assertRaisesRegex(ValueError, "`probe` stays"):
             m59img.cylfuel_recipe({**{k: v for k, v in entry.items() if k != "probe"},
-                                   "from": "sel-tel7", "save": 10}, m59img.RECIPES)
+                                   "from": "sel-tel7", "save": FREE + 1}, m59img.RECIPES)
         with self.assertRaisesRegex(ValueError, "true or false"):
-            m59img.cylfuel_recipe({**entry, "save": 12, "probe": 1}, m59img.RECIPES)
+            m59img.cylfuel_recipe({**entry, "save": FREE + 3, "probe": 1}, m59img.RECIPES)
 
     def test_at_the_desk_every_state_of_format_6(self):
         self.keep()
@@ -735,21 +737,21 @@ class ASave(SaveImages):
             return TheTable.capture(self, name, lines)
 
         fake = TheTable.fake_cylscan(self)
-        saved = m59tel.state6((128, 136, 134, 130), m59tel.SRC_SAVED, 9)
+        saved = m59tel.state6((128, 136, 134, 130), m59tel.SRC_SAVED, FREE)
         with mock.patch.dict(sys.modules, {"cylscan": fake}):
             rows = cylfuel.measure(capture("98_a_z1.txt", saved,
                                            m59tel.state6((128, 136, 134, 130),
-                                                         m59tel.SRC_SAVED, 9, locked=True)),
+                                                         m59tel.SRC_SAVED, FREE, locked=True)),
                                    "sel-tel6")
             self.assertEqual(tuple(rows[0][f"f{c}"] for c in CYL), (128, 136, 134, 130))
-            image = m59tel.state6((130, 136, 134, 128), m59tel.SRC_IMAGE, 9)
+            image = m59tel.state6((130, 136, 134, 128), m59tel.SRC_IMAGE, FREE)
             rows = cylfuel.measure(capture("99_a_z1.txt", image), "sel-tel6")
             self.assertEqual(tuple(rows[0][f"f{c}"] for c in CYL), (130, 136, 134, 128))
             with self.assertRaisesRegex(ValueError, "format 5 and sel-tel6's is 6"):
                 cylfuel.measure(capture("100_a_z1.txt", m59tel.state3((130, 136, 134, 128))),
                                 "sel-tel6")
-            temp = m59tel.state6((128, 136, 134, 130), m59tel.SRC_TEMP, 9, 1)
-            lost = m59tel.state6((130, 136, 134, 128), m59tel.SRC_IMAGE, 9, locked=True)
+            temp = m59tel.state6((128, 136, 134, 130), m59tel.SRC_TEMP, FREE, 1)
+            lost = m59tel.state6((130, 136, 134, 128), m59tel.SRC_IMAGE, FREE, locked=True)
             with self.assertRaisesRegex(ValueError, "other four, another source or another release"):
                 cylfuel.measure(capture("101_a_z1.txt", temp, lost), "sel-tel6")
 
@@ -762,10 +764,10 @@ class ATrim(SaveImages):
     def setUp(self):
         super().setUp()
         entry, self.seven = cylfuel.make(self.orig, "sel-tel7", "sel-tel4", self.maps4,
-                                         "a test", save=10, probe=True)
+                                         "a test", save=FREE + 1, probe=True)
         m59img.RECIPES["sel-tel7"] = m59img.cylfuel_recipe(entry, m59img.RECIPES)
 
-    def make8(self, name="sel-tel8", base="sel-tel7", maps=None, save=11,
+    def make8(self, name="sel-tel8", base="sel-tel7", maps=None, save=FREE + 2,
               trim=(0, 1200, None)):
         return cylfuel.make(self.orig, name, base, maps or self.maps4, "a test",
                             save=save, probe=True, trim=trim)
@@ -789,7 +791,7 @@ class ATrim(SaveImages):
             self.assertEqual(img[at:at + len(code)], code)
         a, d = m59img.TEL8_DATA_AT, m59img.TEL6_DATA_AT
         self.assertEqual(img[a:a + 3], bytes((0, 30, 0)))
-        self.assertEqual(img[d + 2], 11)
+        self.assertEqual(img[d + 2], FREE + 2)
         # the same maps, another meaning of a record: another compatibility
         self.assertNotEqual(img[d:d + 2], self.seven[d:d + 2])
         # from `...-tel7`'s image: the four parts, the limits, the release
@@ -804,13 +806,13 @@ class ATrim(SaveImages):
         self.assertEqual(m59img.shaped(self.orig, "sel-tel8")[0], img)
         self.assertFalse(m59img.verify(self.orig, img, 0, recipe="sel-tel8"))
         # the limits are data: a crawl summed too, the records still read
-        _, crawl = self.make8("crawl-tel8", save=12, trim=(20, 1000, 60))
+        _, crawl = self.make8("crawl-tel8", save=FREE + 3, trim=(20, 1000, 60))
         self.assertEqual(crawl[a:a + 3], bytes((15, 25, 144)))
         self.assertEqual(crawl[d:d + 2], img[d:d + 2])
         # straight from -tel4, and other maps on a -tel8 recipe
-        _, img4 = self.make8("direct-tel8", base="sel-tel4", save=12)
+        _, img4 = self.make8("direct-tel8", base="sel-tel4", save=FREE + 3)
         self.assertEqual(img4[a - 3:a - 1], img[a - 3:a - 1])
-        _, nxt = self.make8("next-tel8", base="sel-tel8", save=12,
+        _, nxt = self.make8("next-tel8", base="sel-tel8", save=FREE + 3,
                             maps=self.maps({**self.OWN, 4: 132}))
         self.assertTrue(cylfuel.trims(nxt))
         self.assertNotEqual(nxt[d:d + 2], img[d:d + 2])
@@ -819,35 +821,35 @@ class ATrim(SaveImages):
         self.keep()
         with self.assertRaisesRegex(ValueError, "beside --save RELEASE --probe"):
             cylfuel.make(self.orig, "sel-tel8", "sel-tel6", self.maps4, "a test",
-                         save=11, trim=(0, 1200, None))
+                         save=FREE + 2, trim=(0, 1200, None))
         with self.assertRaisesRegex(ValueError, "ends in -tel8"):
             self.make8(name="again-tel7")
         with self.assertRaisesRegex(ValueError, "ends in -tel7"):
             cylfuel.make(self.orig, "sel-tel8", "sel-tel4", self.maps4, "a test",
-                         save=11, probe=True)
+                         save=FREE + 2, probe=True)
         entry, _ = self.make8()
         m59img.RECIPES["sel-tel8"] = m59img.cylfuel_recipe(entry, m59img.RECIPES)
         with self.assertRaisesRegex(ValueError, "so must"):
             cylfuel.make(self.orig, "back-tel7", "sel-tel8",
-                         self.maps({**self.OWN, 4: 132}), "a test", save=12, probe=True)
+                         self.maps({**self.OWN, 4: 132}), "a test", save=FREE + 3, probe=True)
         with self.assertRaisesRegex(ValueError, "own maps"):
-            self.make8("again-tel8", base="sel-tel8", save=12)
+            self.make8("again-tel8", base="sel-tel8", save=FREE + 3)
         with self.assertRaises(ValueError):
-            self.make8("far-tel8", save=12, trim=(0, 1480, None))
+            self.make8("far-tel8", save=FREE + 3, trim=(0, 1480, None))
         # the recipes' reader holds the same
-        bare = {k: v for k, v in entry.items() if k != "probe"} | {"save": 12}
+        bare = {k: v for k, v in entry.items() if k != "probe"} | {"save": FREE + 3}
         with self.assertRaisesRegex(ValueError, "`probe` stays"):
             m59img.cylfuel_recipe(bare, m59img.RECIPES)
         with self.assertRaisesRegex(ValueError, "beside `save` and `probe`"):
             m59img.cylfuel_recipe({**bare, "from": "sel-tel4"}, m59img.RECIPES)
         with self.assertRaisesRegex(ValueError, "`trim` stays"):
             m59img.cylfuel_recipe({**{k: v for k, v in entry.items() if k != "trim"},
-                                   "from": "sel-tel8", "save": 12}, m59img.RECIPES)
+                                   "from": "sel-tel8", "save": FREE + 3}, m59img.RECIPES)
         for bad in (True, [0, 1200, None], {"speed": 0, "rpm": 1200},
                     {"speed": "0", "rpm": 1200, "coolant": None},
                     {"speed": 0, "rpm": None, "coolant": None}):
             with self.assertRaisesRegex(ValueError, "`trim` is"):
-                m59img.cylfuel_recipe({**entry, "save": 12, "trim": bad}, m59img.RECIPES)
+                m59img.cylfuel_recipe({**entry, "save": FREE + 3, "trim": bad}, m59img.RECIPES)
         with self.assertRaises(ValueError):
             m59img.cylfuel_bytes(self.orig, self.maps4, trim=(0, 1200, None))
 
@@ -855,7 +857,7 @@ class ATrim(SaveImages):
         entry, plain = self.make8()
         m59img.RECIPES["sel-tel8"] = m59img.cylfuel_recipe(entry, m59img.RECIPES)
         target, img = cylfuel.make(self.orig, "goal-tel8", "sel-tel8", self.maps4,
-                                   "a test", save=12, probe=True, trim=(0, 1200, None),
+                                   "a test", save=FREE + 3, probe=True, trim=(0, 1200, None),
                                    target={3: -0.3, 1: -0.3})
         self.assertEqual(target["target"], {"1": -0.3, "3": -0.3})
         self.assertIn('"target": {"1": -0.3, "3": -0.3}', cylfuel.dumps({"goal-tel8": target}))
@@ -871,7 +873,7 @@ class ATrim(SaveImages):
         # the maps, the limits and the records' compatibility as without it
         self.assertEqual(cylfuel.maps_of(img), self.maps4)
         self.assertEqual(img[d:d + 2], plain[d:d + 2])
-        self.assertEqual((plain[d + 2], img[d + 2]), (11, 12))
+        self.assertEqual((plain[d + 2], img[d + 2]), (FREE + 2, FREE + 3))
         self.assertEqual(img[d + 3:d + 6], plain[d + 3:d + 6])
         other = [i for i in range(len(img)) if img[i] != plain[i]
                  and not m59img.BALANCE[0] <= i < m59img.BALANCE[1]]
@@ -882,14 +884,14 @@ class ATrim(SaveImages):
         try:
             with self.assertRaisesRegex(ValueError, "so must"):
                 cylfuel.make(self.orig, "next-tel8", "goal-tel8", self.maps4, "a test",
-                             save=13, probe=True, trim=(0, 1200, None))
+                             save=FREE + 4, probe=True, trim=(0, 1200, None))
             with self.assertRaisesRegex(ValueError, "own maps"):
                 cylfuel.make(self.orig, "next-tel8", "goal-tel8", self.maps4, "a test",
-                             save=13, probe=True, trim=(0, 1200, None),
+                             save=FREE + 4, probe=True, trim=(0, 1200, None),
                              target={1: -0.3, 3: -0.3})
             # other targets on the same maps are a recipe
             cylfuel.make(self.orig, "next-tel8", "goal-tel8", self.maps4, "a test",
-                         save=13, probe=True, trim=(0, 1200, None), target={3: -0.2})
+                         save=FREE + 4, probe=True, trim=(0, 1200, None), target={3: -0.2})
             with self.assertRaisesRegex(ValueError, "`target` stays"):
                 m59img.cylfuel_recipe({**entry, "from": "goal-tel8", "save": 13},
                                       m59img.RECIPES)
@@ -897,16 +899,16 @@ class ATrim(SaveImages):
             del m59img.RECIPES["goal-tel8"]
         with self.assertRaisesRegex(ValueError, "beside --trim"):
             cylfuel.make(self.orig, "goal-tel7", "sel-tel7", self.maps4, "a test",
-                         save=12, probe=True, target={1: -0.3})
+                         save=FREE + 3, probe=True, target={1: -0.3})
         with self.assertRaisesRegex(ValueError, "apart"):
             cylfuel.make(self.orig, "goal-tel8", "sel-tel8", self.maps4, "a test",
-                         save=12, probe=True, trim=(0, 1200, None), target={1: -2.0})
+                         save=FREE + 3, probe=True, trim=(0, 1200, None), target={1: -2.0})
         for bad in ({}, {"5": 0.1}, {"1": "0.3"}, [0.3], {"1": True}):
             with self.assertRaisesRegex(ValueError, "`target` is"):
-                m59img.cylfuel_recipe({**entry, "save": 12, "target": bad}, m59img.RECIPES)
+                m59img.cylfuel_recipe({**entry, "save": FREE + 3, "target": bad}, m59img.RECIPES)
         with self.assertRaisesRegex(ValueError, "beside `trim`"):
             m59img.cylfuel_recipe({**{k: v for k, v in entry.items() if k != "trim"},
-                                   "from": "sel-tel7", "save": 12,
+                                   "from": "sel-tel7", "save": FREE + 3,
                                    "target": {"1": -0.3}}, m59img.RECIPES)
         self.assertEqual(cylfuel.parse_target(["1=-0.3", "3=-0.25"]), {1: -0.3, 3: -0.25})
         for bad in (["1"], ["5=0.1"], ["1=x"], ["1=-0.3", "1=-0.2"]):
@@ -994,7 +996,7 @@ class ATrim(SaveImages):
                     st = m59tel.status6(ecu.status())
                     self.assertEqual((st["source"], st["whole"], st["locked"], st["four"],
                                       st["number"], st["release"]),
-                                     ("FALLBACK", True, True, own, 0, 11))
+                                     ("FALLBACK", True, True, own, 0, FREE + 2))
                     self.assertEqual(ecu.can[m59tel.CTL0_4], 0x95)
                     self.assertEqual(fed(ecu), own)     # the maps, at once
                     self.assertEqual(fed(ecu, 37), fed(base, 37))

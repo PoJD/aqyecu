@@ -20,7 +20,10 @@ operands, `DJNZ`, the long call and jump, `RET`; ecu/README.md, *The
 idle's four bytes chosen over CAN*); from 20/12/2026 what `...-tel6`'s
 saved selection adds (`m59tel.py`, `tel6`: `XORB` and `SHLB` for its
 CRC-8, a byte through a register stepped on, a byte stored at a short
-index, word compares, `CLR`; ecu/README.md, *The idle's four bytes saved*); and
+index, word compares, `CLR`; ecu/README.md, *The idle's four bytes saved*); from
+23/12/2026, in `Cpu` alone, `JNH` and the three that do nothing here (`DI`,
+`EI`, `NOP`), for the desk run of the ECU's own overrun fuel cut
+(`sparkmap.py`, `cut_check`; ecu/README.md, *The overrun's fuel cut*); and
 no more. **From 21/12/2026 a word lies at an even address or nothing is
 assembled and nothing runs** (the audit's A016.1: `...-tel8`'s first
 build kept four sums as words at odd addresses, and this interpreter ran
@@ -612,11 +615,12 @@ class Cpu:
             self._push(self.rw(self._fetch()))
         elif op == 0xCC:                                     # POP register
             self.ww(self._fetch(), self._pop())
-        elif op in (0xD7, 0xD3, 0xDF, 0xDB, 0xD9):           # JNE, JNC, JE, JC, JH
+        elif op in (0xD7, 0xD3, 0xDF, 0xDB, 0xD9, 0xD1):     # JNE, JNC, JE, JC, JH, JNH
             d = self._fetch()
             d -= 256 if d >= 128 else 0
             take = {0xD7: not self.z, 0xD3: not self.c, 0xDF: self.z,
-                    0xDB: self.c, 0xD9: self.c and not self.z}[op]
+                    0xDB: self.c, 0xD9: self.c and not self.z,
+                    0xD1: not self.c or self.z}[op]
             if take:
                 self.pc = (self.pc + d) & 0xFFFF
         elif 0x30 <= op <= 0x3F:                             # JBC, JBS
@@ -635,6 +639,8 @@ class Cpu:
             if op == 0xEF:
                 self._push(self.pc)
             self.pc = (self.pc + d) & 0xFFFF
+        elif op in (0xFA, 0xFB, 0xFD):                       # DI, EI, NOP: nothing
+            pass                                             # here to mask or pass
         else:
             raise NotImplementedError(f"opcode {op:02X} at {at:04X}")
 

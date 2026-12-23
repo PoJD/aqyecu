@@ -38,6 +38,23 @@ THR_DATA = [[min(250, 20 + i + c * (30 + 2 * i) // 40) for c in THR_COLS]
             for i in range(16)]
 
 
+#: A stand-in of the routine round the fuel cut's ten bytes
+#: (`sparkmap.CUT_START` to `CUT_END`; README, *The overrun's fuel cut*).
+CUT_STAND_IN = {
+    0x2154C: bytes.fromhex("389811"          # JBS 98,0 -> 21560: the cut is on
+                           "3B8A0E"          # JBS 8A,3 -> 21560: the other rule
+                           "9B0182D3A4"      # CMPB A4,D382[00]
+                           "D162"            # JNH 215BB: too slow, nothing armed
+                           "2019"),          # SJMP 21574
+    0x21560: bytes.fromhex("211E"),          # SJMP 21680
+    0x2157E: bytes.fromhex("910889"          # ORB 89,#08: armed
+                           "20FD"),          # SJMP 21680
+    0x215BB: bytes.fromhex("71F789"          # ANDB 89,#F7: nothing armed
+                           "B30183D3D0"      # LDB D0,D383[00]: the wait whole
+                           "20BB"),          # SJMP 21680
+}
+
+
 def synthetic():
     img = bytearray(b"\x5a" * m59img.SIZE)
     img[0:0x200] = b"\xff" * 0x200          # as NefMoto fills them
@@ -108,6 +125,16 @@ def synthetic():
                  m59img.TELEMETRY8T_CODE):
         for a, (old, _) in code.items():
             img[a] = old
+    # the overrun's fuel cut: the factory's ten bytes where a recipe's
+    # `cut_load` turns them, in a stand-in of the routine round them --
+    # this project's own few instructions, none of the ECU's: no cut
+    # armed with the cut on, with register 8A bit 3 set or with the
+    # engine at the speed `D382` or under; armed is register 89 bit 3,
+    # not armed clears it and loads the wait
+    for at, code in CUT_STAND_IN.items():
+        img[at:at + len(code)] = code
+    a = m59img.CUT_AT
+    img[a:a + len(m59img.CUT_OLD)] = m59img.CUT_OLD
     lo, hi = m59img.FUELSEL_ROWS            # `...-tel5`'s table of rows
     img[lo:hi] = b"\xff" * (hi - lo)
     a = m59img.TEL6_DATA_AT                 # `...-tel6`'s release

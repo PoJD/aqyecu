@@ -16,5 +16,11 @@
       "4000": {"26": [53, 68], "36": [57, 70], "44": [58, 71]}
     },
     "release": 7
+  },
+  "cylb-adv8-swing6-throttle-gate-wot4-air-target-closed-cut-tel8": {
+    "from": "cylb-adv8-swing6-throttle-gate-wot4-air-target-closed-tel8",
+    "why": "Release 7 with the overrun's fuel cut held to a pedal let go: with the closed-throttle flag set the ECU asks the load too, and cuts only at an A6 of 22 or under (ten bytes in place at 0x21574; the factory's rule skips the load with the flag set, and this throttle body's switch closes at a pedal still held). Against the jerk 'as if it lost power' at a gentle pedal: 38 of 319 cuts on ten drives came at a held pedal, all at a load of 23 to 32.",
+    "cut_load": 22,
+    "release": 9
   }
 }

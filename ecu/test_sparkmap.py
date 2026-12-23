@@ -581,6 +581,113 @@ class TheReleasedPedal(OnTheImage):
         self.assertNotEqual(code, 0)
 
 
+class TheFuelCut(OnTheImage):
+    """A recipe's `cut_load`: the overrun's fuel cut armed only with the
+    closed-throttle flag set and the load at that figure or under."""
+
+    def test_the_ten_bytes_read_as_the_three_instructions_and_two_nops(self):
+        import m96dis
+        img = bytearray(self.orig)
+        a = m59img.CUT_AT
+        self.assertEqual([i.text for i in m96dis.disasm(img, a, a + 10)],
+                         ["JBS 88,1,2157E", "CMPB A6,D384[00]", "JH 215BB"])
+        img[a:a + 10] = m59img.cut_bytes(22)
+        self.assertEqual([i.text for i in m96dis.disasm(img, a, a + 10)],
+                         ["JBC 88,1,215BB", "CMPB A6,#16", "JH 215BB",
+                          "NOP", "NOP"])
+        self.assertEqual(m59img.cut_load_of(img), 22)
+        self.assertIsNone(m59img.cut_load_of(self.orig))
+        img[a + 9] = 0x00
+        with self.assertRaisesRegex(ValueError, "neither the factory's"):
+            m59img.cut_load_of(img)
+        for load in (17, 27, True, 22.0, "22"):
+            with self.assertRaisesRegex(ValueError, "18 to 26"):
+                m59img.cut_bytes(load)
+
+    def test_a_recipe_turns_the_ten_bytes_and_nothing_else(self):
+        entry, img, _ = sparkmap.make(self.orig, "cut", WOT4, {}, cut_load=22)
+        self.assertEqual(entry, {"from": WOT4, "cut_load": 22})
+        base, _ = m59img.shaped(self.orig, WOT4)
+        lo, hi = m59img.BALANCE
+        apart = [a for a in range(m59img.SIZE)
+                 if img[a] != base[a] and not lo <= a < hi]
+        a = m59img.CUT_AT
+        self.assertEqual(apart, [a, a + 2, a + 3, a + 4, a + 5, a + 6,
+                                 a + 7, a + 8, a + 9])
+        self.assertEqual(bytes(img[a:a + 10]), m59img.cut_bytes(22))
+        # the recipe's own cells and code stay its `from`'s
+        rec = m59img.spark_recipe(entry, m59img.RECIPES)
+        self.assertEqual(rec["cells"], m59img.RECIPES[WOT4].get("cells", {}))
+        self.assertEqual({k: v for k, v in rec["code"].items()
+                          if not a <= k < a + 10},
+                         m59img.RECIPES[WOT4].get("code", {}))
+        self.assertNotIn(a, m59img.RECIPES[WOT4].get("code", {}))
+
+    def test_the_desk_run_holds_the_two_routines_together(self):
+        _, img, _ = sparkmap.make(self.orig, "cut", WOT4, {}, cut_load=22)
+        passes, apart = sparkmap.cut_check(self.orig, img, 22)
+        self.assertEqual(passes, 2 * 256 * 4 * 2 * 2 * 3 * 2 * 2)
+        # the stand-in arms on the flag and the load alone: the passes
+        # apart are the flag set over 22 and the flag clear at the limit
+        # or under, the cut off, the engine fast, the other rule off
+        limit = sparkmap.CUT_CELLS[0xD384]
+        self.assertEqual(apart, ((255 - 22) + (limit + 1)) * 2 * 2 * 3 * 2)
+        self.assertEqual(sparkmap.cut_runs(self.orig, [[(1, 30, 60)] * 3,
+                                                       [(0, 30, 60)] * 3]),
+                         [None, None])      # the stand-in sets no cut
+
+    def test_the_desk_run_refuses_a_routine_that_arms_elsewhere(self):
+        _, img, _ = sparkmap.make(self.orig, "cut", WOT4, {}, cut_load=22)
+        with self.assertRaisesRegex(ValueError, "nothing turned"):
+            sparkmap.cut_check(self.orig, self.orig, 22)
+        # armed, and apart from the original's, where the load given says
+        # nothing is: the two NOPs made a step of the wait, on the way
+        # the flag set takes at every load
+        other = bytearray(img)
+        other[m59img.CUT_AT + 7] = 0x00                     # JH to the next
+        other[m59img.CUT_AT + 8:m59img.CUT_AT + 10] = bytes.fromhex("17D0")
+        with self.assertRaisesRegex(ValueError, "armed where `cut_load`"):
+            sparkmap.cut_check(self.orig, other, -1)
+        # a routine apart where the factory's arms nothing
+        other = bytearray(img)
+        other[0x215BB:0x215BE] = bytes.fromhex("910889")    # ORB 89,#08
+        with self.assertRaisesRegex(ValueError, "where it may not"):
+            sparkmap.cut_check(self.orig, other, 22)
+
+    def test_what_it_refuses(self):
+        with self.assertRaisesRegex(ValueError, "18 to 26"):
+            sparkmap.make(self.orig, "cut", WOT4, {}, cut_load=40)
+        with self.assertRaisesRegex(ValueError, "no cell given"):
+            sparkmap.make(self.orig, "cut", WOT4, {})
+        entry, _, _ = sparkmap.make(self.orig, "cut", WOT4, {}, cut_load=22)
+        sparkmap.store("cut", entry)
+        with self.assertRaisesRegex(ValueError, "turned already"):
+            sparkmap.make(self.orig, "again", "cut", {}, cut_load=20)
+        with self.assertRaisesRegex(ValueError, "turned already"):
+            m59img.spark_recipe({"from": "cut", "cut_load": 20}, m59img.RECIPES)
+
+    def test_the_command_line_and_the_file(self):
+        code, out, err = self.run_cli("cut", self.path)
+        self.assertEqual((code, err), (0, ""))
+        self.assertIn("the factory's", out)
+        self.assertIn("JBS 88,1,2157E", out)
+        self.assertNotIn("at the desk", out)
+        code, out, err = self.run_cli("recipe", "cut", self.path, "--from", WOT4,
+                                      "--cut-load", "22", "--why", "w", "--write")
+        self.assertEqual((code, err), (0, ""))
+        self.assertIn("only with the flag set and the load A6 at 22 or under", out)
+        self.assertIn("CMPB A6,#16", out)
+        self.assertIn("at the desk: 98,304 passes", out)
+        with open(self.store, encoding="utf-8") as fh:
+            text = fh.read()
+        self.assertIn('    "cut_load": 22\n', text)
+        self.assertEqual(json.loads(text)["cut"], {"from": WOT4, "why": "w",
+                                                   "cut_load": 22})
+        code, out, err = self.run_cli("cut", self.path, "--recipe", "cut")
+        self.assertEqual((code, err), (0, ""))
+        self.assertIn("at the desk", out)
+
+
 class TheFile(OnTheImage):
     """spark_recipes.json as m59img.py reads it."""
 
@@ -621,7 +728,7 @@ class TheFile(OnTheImage):
             self.assertRegex(name, sparkmap.NAME)
             self.assertIn(name, m59img.RECIPES)
             self.assertTrue(entry.get("spark") or entry.get("air")
-                            or entry.get("closed"))
+                            or entry.get("closed") or entry.get("cut_load"))
             self.assertTrue(entry.get("why"), f"{name}: no `why`")
 
 

@@ -1657,6 +1657,59 @@ def closed_cell(rpm, load, loads=CLOSED_SPARK_LOAD):
             + list(loads).index(load))
 
 
+# ---- the overrun's fuel cut, asked the load with the flag set too --------
+# (README, *The overrun's fuel cut, and why it comes at a held pedal*). The
+# factory's routine arms the cut with the closed-throttle flag (register `88`
+# bit 1) set whatever the load, and with it clear at a load under the curve
+# `D384` (10 to 14). A recipe's `cut_load` turns the ten bytes at `CUT_AT`:
+# the cut is armed only with the flag set **and** the load `A6` at that
+# figure or under -- a pedal let go, not one held where the idle switch
+# closes. Ten bytes in place, no new code; `sparkmap.cut_check` runs both
+# routines at the desk.
+CUT_AT = 0x21574
+CUT_OLD = bytes.fromhex("398807" "9B0184D3A6" "D93D")
+CUT_NONE = 0x215BB                 # the pass that arms nothing
+CUT_FLAG, CUT_LOAD_REG = 0x88, 0xA6
+#: The limits of a `cut_load`: a pedal let go leaves `A6` at 6 to 21 and one
+#: held where the switch closes at 23 and over (README: 274 of 281 cuts at a
+#: pedal let go stand at 20 or under, the 38 at a held pedal at 23 to 32).
+CUT_LOAD_LOW, CUT_LOAD_HIGH = 18, 26
+
+
+def cut_bytes(load):
+    """The ten bytes at `CUT_AT` for the cut armed only with the flag set
+    and `A6` at `load` or under: `JBC 88,1` to the pass that arms nothing,
+    `CMPB A6,#load`, `JH` to the same, two `NOP`."""
+    if (isinstance(load, bool) or not isinstance(load, int)
+            or not CUT_LOAD_LOW <= load <= CUT_LOAD_HIGH):
+        raise ValueError(f"`cut_load` is the load `A6` the cut is armed "
+                         f"under, {CUT_LOAD_LOW} to {CUT_LOAD_HIGH}: {load!r}")
+    return bytes([0x31, CUT_FLAG, CUT_NONE - (CUT_AT + 3),
+                  0x99, load, CUT_LOAD_REG,
+                  0xD9, CUT_NONE - (CUT_AT + 8),
+                  0xFD, 0xFD])
+
+
+def cut_code(load):
+    """`cut_bytes()` as a recipe's `code`: {address: (the original's byte,
+    the new one)}, the bytes that stay left out."""
+    return {CUT_AT + i: (old, new)
+            for i, (old, new) in enumerate(zip(CUT_OLD, cut_bytes(load)))
+            if old != new}
+
+
+def cut_load_of(img):
+    """The `cut_load` an image holds, None for the factory's ten bytes;
+    refuses anything else there."""
+    got = bytes(img[CUT_AT:CUT_AT + len(CUT_OLD)])
+    if got == CUT_OLD:
+        return None
+    if CUT_LOAD_LOW <= got[4] <= CUT_LOAD_HIGH and got == cut_bytes(got[4]):
+        return got[4]
+    raise ValueError(f"0x{CUT_AT:05X}: neither the factory's fuel cut nor "
+                     "a `cut_load`")
+
+
 def spark_recipe(entry, recipes):
     """RECIPES' form of one entry of spark_recipes.json."""
     base = entry.get("from")
@@ -1690,19 +1743,28 @@ def spark_recipe(entry, recipes):
                     cells.pop(a, None)
                 else:
                     cells[a] = (old, new)
+    more = {}
+    if "cut_load" in entry:
+        code = dict(recipes[base].get("code", {}))
+        turned = cut_code(entry["cut_load"])
+        if any(a in code for a in range(CUT_AT, CUT_AT + len(CUT_OLD))):
+            raise ValueError("its `from` has the fuel cut's ten bytes turned "
+                             "already")
+        code.update(turned)
+        more["code"] = code
     release = entry.get("release")
     if recipes[base].get("fuelsave") is None:
         if release is not None:
             raise ValueError("`release` is for a `from` that carries one "
                              "(a ...-tel6 image or later)")
-        return dict(recipes[base], cells=cells)
+        return dict(recipes[base], cells=cells, **more)
     if (isinstance(release, bool) or not isinstance(release, int)
             or not 1 <= release <= 255):
         raise ValueError(f"its `from` is release {recipes[base]['fuelsave']}: "
                          "`release` names this image's own, 1 to 255")
     if any(r.get("fuelsave") == release for r in recipes.values()):
         raise ValueError(f"release {release} is another recipe's")
-    return dict(recipes[base], cells=cells, fuelsave=release)
+    return dict(recipes[base], cells=cells, fuelsave=release, **more)
 
 
 def load_spark_recipes(path=SPARK_RECIPES, recipes=RECIPES):

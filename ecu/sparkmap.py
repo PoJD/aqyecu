@@ -72,10 +72,16 @@ kept here once:
         the released-pedal table, and the spark's step as the
         closed-throttle flag turns on -- the main map's by the code's sum
         less the table's -- at the points the flag was seen to turn at
+    python sparkmap.py cut FILE [--recipe NAME]
+        the overrun's fuel cut: the ten bytes that arm it as instructions
+        -- the factory's, or a recipe's `cut_load` -- and, for a recipe
+        that turns them, the two routines run at the desk against each
+        other (`cut_check`)
     python sparkmap.py recipe NAME ORIG --from BASE
             [--set RPM:LOAD=VALUE ...] [--step RPM:LOAD=+-N ...]
             [--air RPM:C=VALUE ...] [--closed RPM:LOAD=VALUE ...]
-            [--closed-load 22,L,L,44] [--release N] [--why TEXT] [--beyond] [--write]
+            [--closed-load 22,L,L,44] [--cut-load A6] [--release N]
+            [--why TEXT] [--beyond] [--write]
         a new recipe: BASE with those cells. RPM and LOAD are the map's
         own rows and columns, one, several (`130,140`) or a run
         (`120-150`); VALUE is a byte or `orig`, the original's cell;
@@ -85,7 +91,12 @@ kept here once:
         rpm and its column of load (`3000:30,36=66`). --closed-load: that
         table's load axis with its two inner columns moved, --closed's
         columns then named by it (`--closed-load 22,26,36,44 --closed
-        3000:26=66`). --release: the
+        3000:26=66`). --cut-load: the overrun's fuel cut armed only with
+        the closed-throttle flag set **and** the load `A6` at that figure
+        or under (ten bytes of the ECU's own routine turned in place,
+        `m59img.cut_bytes`; the factory's cut asks no load with the flag
+        set, and comes at a pedal held where the idle switch closes);
+        the recipe is refused unless `cut_check` passes. --release: the
         number the image's status on 0x6B2 carries, its own -- needed
         where BASE carries one (a `...-tel6` image or later), with its
         entry in tel_releases.json. Prints the cells, what looks odd
@@ -98,7 +109,7 @@ kept here once:
 
 **What a recipe may do.** Only cells of this map, of the intake-air
 map and of the released-pedal table's rows from 1,800 rpm, on their own
-rows and columns; **a cell of the intake-air map never over the
+rows and columns, **and the one turn of code `--cut-load` names**; **a cell of the intake-air map never over the
 original's** (that would add spark in warm air) nor more than
 `MOST_UNDER` under it without --beyond; **a cell of the released-pedal
 table raised no more than 0.75 degCA over the main map's spark at its
@@ -134,6 +145,8 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import m59img  # noqa: E402
+import m96dis  # noqa: E402
+from m96asm import Cpu  # noqa: E402
 
 RPM = m59img.SPARK_MAP_RPM
 LOAD = m59img.SPARK_MAP_LOAD
@@ -450,14 +463,155 @@ def closed_edits(specs, orig_rows, loads=CLOSED_LOAD):
     return out
 
 
+# --- the overrun's fuel cut at the desk ---------------------------------------
+#: The routine: from where the cut is armed to where its pass is over.
+CUT_START, CUT_END = 0x2154C, 0x21680
+#: The cells the routine reads, as the car has them warm in 1st to 3rd
+#: (README, *The overrun's fuel cut*): the speed the fuel comes back at
+#: and the one the cut goes in over (x 40 rpm), the wait (x 20 ms), the
+#: load limit with the flag clear, and the gates the cut passes
+#: (`7D` at `D386`, `8B` bit 7).
+CUT_CELLS = {0xD381: 33, 0xD382: 46, 0xD383: 60, 0xD384: 12, 0xD385: 1,
+             0xD386: 3, 0xD387: 5, 0x7D: 3, 0x8B: 0x80}
+CUT_BIT, CUT_ARMED, CUT_WAIT = (0x98, 0x01), (0x89, 0x08), 0xD0
+
+
+def _cut_memory(img):
+    data = bytearray(0x10000)
+    data[0x2000:m96dis.FIXED_END] = img[0x2000:m96dis.FIXED_END]
+    code = bytearray(0x10000)
+    code[:m96dis.FIXED_END] = img[:m96dis.FIXED_END]
+    bank = CUT_START - CUT_START % m96dis.WINDOW
+    code[m96dis.FIXED_END:] = img[bank:bank + m96dis.WINDOW]
+    data[0x24:0x26] = (0x6D00).to_bytes(2, "little")    # the calibration's base
+    return data, code
+
+
+def cut_pass(data, code, state):
+    """One pass of the fuel cut's routine on `data` with `state` =
+    {cell: byte} written first (and `CUT_CELLS`, which other code keeps)."""
+    for a, v in {**CUT_CELLS, **state}.items():
+        data[a] = v
+    Cpu(data, code).run(m96dis.logical(CUT_START), {m96dis.logical(CUT_END)},
+                        limit=400)
+    return data
+
+
+def cut_check(orig, img, load):
+    """(passes run, passes that end apart) of the fuel cut's routine in
+    `img` against the original's, one pass from every state of: the flag,
+    the load `A6` 0 to 255, the engine speed under and over both limits,
+    the cut on or off, the wait armed or not and run down or not, `D262`
+    bit 3, and register `8A` bit 3 (the routine's other rule, which the
+    ten bytes are no part of). **The two may end apart only where the
+    factory's rule arms the cut and `cut_load`'s does not** -- the flag
+    set with the load over `load`, or the flag clear with the load at the
+    curve's limit or under, the cut off, the engine over the speed it
+    goes in at, `8A` bit 3 clear -- **and there the new routine leaves
+    the cut off, the wait unarmed and whole**. Raises ValueError
+    otherwise."""
+    over, limit, wait = CUT_CELLS[0xD382], CUT_CELLS[0xD384], CUT_CELLS[0xD383]
+    ours, theirs = _cut_memory(img), _cut_memory(orig)
+    passes = apart = 0
+    for flag in (0, 2):
+        for a6 in range(256):
+            for a4 in (over - 16, over - 6, over + 1, over + 14):
+                for cut in (0, CUT_BIT[1]):
+                    for armed in (0, CUT_ARMED[1]):
+                        for d0 in (0, 1, wait):
+                            for d262 in (0, 8):
+                                for other in (0, 8):
+                                    state = {0x88: flag, 0xA6: a6, 0xA4: a4,
+                                             CUT_BIT[0]: cut, CUT_ARMED[0]: armed,
+                                             CUT_WAIT: d0, 0xD262: d262, 0x8A: other,
+                                             0xCF54: 0}
+                                    a = cut_pass(bytearray(theirs[0]), theirs[1], state)
+                                    b = cut_pass(bytearray(ours[0]), ours[1], state)
+                                    passes += 1
+                                    if (a[:0x2000] == b[:0x2000]      # the RAM: the
+                                            and a[m96dis.FIXED_END:]  # calibration
+                                            == b[m96dis.FIXED_END:]):  # is a recipe's
+                                        continue
+                                    apart += 1
+                                    where = (f"the flag {'set' if flag else 'clear'}, "
+                                             f"A6 {a6}, engine speed {a4 * 40}")
+                                    if (other or cut or a4 <= over or not (
+                                            a6 > load if flag else a6 <= limit)):
+                                        raise ValueError(
+                                            "the fuel cut's routine ends apart from "
+                                            f"the original's where it may not: {where}")
+                                    if (b[CUT_BIT[0]] & CUT_BIT[1]
+                                            or b[CUT_ARMED[0]] & CUT_ARMED[1]
+                                            or b[CUT_WAIT] != wait):
+                                        raise ValueError(
+                                            "the fuel cut is armed where `cut_load` "
+                                            f"says it is not: {where}")
+    if not apart:
+        raise ValueError("the fuel cut's routine is the original's: nothing turned")
+    return passes, apart
+
+
+def cut_runs(img, runs):
+    """For each run of passes [(flag, A6, engine speed in units of 40
+    rpm), ...] the pass the cut first stands at, None for never -- the
+    routine of `img` from rest, pass after pass on one memory."""
+    out = []
+    for run in runs:
+        data, code = _cut_memory(img)
+        first = None
+        for i, (flag, a6, a4) in enumerate(run):
+            cut_pass(data, code, {0x88: 2 if flag else 0, 0xA6: a6, 0xA4: a4,
+                                  0xD262: 8, 0xCF54: 0})
+            if first is None and data[CUT_BIT[0]] & CUT_BIT[1]:
+                first = i
+        out.append(first)
+    return out
+
+
+def report_cut(orig, img, out=sys.stdout):
+    """The ten bytes as instructions, and the desk run where they are turned."""
+    load = m59img.cut_load_of(img)
+    at, n = m59img.CUT_AT, len(m59img.CUT_OLD)
+    print(f"the overrun's fuel cut, armed at 0x{at:05X}: "
+          + ("the factory's -- with the closed-throttle flag set the load is "
+             "not asked" if load is None else
+             f"only with the flag set and the load A6 at {load} or under"),
+          file=out)
+    for line in m96dis.listing(img, at, at + n).splitlines():
+        print(f"    {line}", file=out)
+    if load is None:
+        return
+    passes, apart = cut_check(orig, img, load)
+    print(f"  at the desk: {passes:,} passes of the routine against the "
+          f"original's, {apart:,} end apart -- every one where the factory "
+          "arms the cut and this does not (the flag set over the load, or "
+          "the flag clear under the curve's limit), the cut left off there",
+          file=out)
+    wait = CUT_CELLS[0xD383]
+    fast = CUT_CELLS[0xD382] + 4
+    runs = (("a pedal held at the switch (the flag set, A6 30)",
+             [(1, 30, fast)] * (3 * wait)),
+            ("a pedal let go (the flag set, A6 15)", [(1, 15, fast)] * (3 * wait)),
+            (f"held {wait - 10} passes, then let go",
+             [(1, 30, fast)] * (wait - 10) + [(1, 15, fast)] * (3 * wait)),
+            ("the flag clear, A6 10", [(0, 10, fast)] * (3 * wait)))
+    was, now = cut_runs(orig, [r for _, r in runs]), cut_runs(img, [r for _, r in runs])
+    said = lambda v: "never" if v is None else f"at pass {v}"   # noqa: E731
+    for (label, _), a, b in zip(runs, was, now):
+        print(f"    {label}: the cut {said(a)} in the original, {said(b)} here",
+              file=out)
+
+
 def make(orig, name, base, changed, why="", beyond=False, air=None,
-         closed=None, release=None, closed_axis=None):
+         closed=None, release=None, closed_axis=None, cut_load=None):
     """(entry for spark_recipes.json, the built image, its rows) for BASE
     with the cells `changed` = {(rpm, load): value}, the intake-air
     map's `air` = {(rpm, degC): value} and the released-pedal table's
     `closed` = {(rpm, load): value}, its columns named by `closed_axis`,
     the table's load axis where the recipe moves its inner two (else
-    BASE's); `release`: the image's own number
+    BASE's); `cut_load`: the load the overrun's fuel cut is armed under
+    with the flag set (`m59img.cut_bytes`; the image then has to pass
+    `cut_check`); `release`: the image's own number
     on 0x6B2, needed where BASE carries one and refused where it does
     not; refuses a name taken, a change that changes nothing, a cell out
     of bounds and an image `m59img.verify()` does not pass."""
@@ -476,11 +630,17 @@ def make(orig, name, base, changed, why="", beyond=False, air=None,
     if closed_axis:
         m59img.closed_load_cells(list(loads))
     moved = loads != base_loads
-    if not changed and not air and not closed and not moved:
+    if cut_load is not None:
+        m59img.cut_bytes(cut_load)
+        if m59img.cut_load_of(base_img) is not None:
+            raise ValueError(f"{base} has the fuel cut's ten bytes turned "
+                             "already")
+    if not changed and not air and not closed and not moved and cut_load is None:
         raise ValueError(
             f"the released-pedal table's load axis is {base}'s already"
             if closed_axis else
-            "no cell given: --set, --step, --air, --closed or --closed-load")
+            "no cell given: --set, --step, --air, --closed, --closed-load "
+            "or --cut-load")
     for rpm, load in closed:
         m59img.closed_cell(rpm, load, loads)
     orig_rows, base_rows = grid(orig), grid(base_img)
@@ -492,7 +652,7 @@ def make(orig, name, base, changed, why="", beyond=False, air=None,
                     for (rpm, c), new in air.items())
             and all(base_closed[CLOSED_RPM.index(rpm)][loads.index(load)] == new
                     for (rpm, load), new in closed.items())
-            and not moved):
+            and not moved and cut_load is None):
         raise ValueError(f"every cell given is {base}'s already")
     spark = {}
     for (rpm, load), new in sorted(changed.items()):
@@ -554,6 +714,8 @@ def make(orig, name, base, changed, why="", beyond=False, air=None,
         entry["closed_load"] = list(loads)
     if shut:
         entry["closed"] = shut
+    if cut_load is not None:
+        entry["cut_load"] = cut_load
     if release is not None:
         entry["release"] = release
     elif m59img.RECIPES[base].get("fuelsave") is not None:
@@ -571,6 +733,8 @@ def make(orig, name, base, changed, why="", beyond=False, air=None,
         del m59img.RECIPES[name]
     if bad:
         raise ValueError("the built image fails verify(): " + "; ".join(bad))
+    if cut_load is not None:
+        cut_check(orig, img, cut_load)
     return entry, img, grid(img)
 
 
@@ -588,6 +752,8 @@ def dumps(data):
                 rows = [f"      {json.dumps(rpm)}: {json.dumps(row)}"
                         for rpm, row in entry[key].items()]
                 lines.append(f'    "{key}": {{\n' + ",\n".join(rows) + "\n    }")
+        if "cut_load" in entry:
+            lines.append(f'    "cut_load": {json.dumps(entry["cut_load"])}')
         if "release" in entry:
             lines.append(f'    "release": {json.dumps(entry["release"])}')
         out.append(f"  {json.dumps(name)}: {{\n" + ",\n".join(lines) + "\n  }")
@@ -783,6 +949,10 @@ def main(argv=None):
                                    "the spark")
     s.add_argument("orig", metavar="FILE")
     s.add_argument("--recipe")
+    s = sub.add_parser("cut", help="the overrun's fuel cut: the bytes that "
+                       "arm it, and a recipe's turn of them run at the desk")
+    s.add_argument("orig", metavar="FILE")
+    s.add_argument("--recipe")
     s = sub.add_parser("closed", help="the released-pedal table: the spark "
                        "with the closed-throttle flag set, and the step to "
                        "the main map")
@@ -805,6 +975,9 @@ def main(argv=None):
                    help="the released-pedal table's load axis with its two "
                         "inner columns moved; --closed then names its cells "
                         "by these")
+    s.add_argument("--cut-load", type=int, metavar="A6",
+                   help="the overrun's fuel cut armed only with the flag "
+                        "set and the load at A6 or under")
     s.add_argument("--release", type=int, metavar="N",
                    help="the image's own release on 0x6B2, where BASE "
                         "carries one (a ...-tel6 image or later)")
@@ -846,7 +1019,7 @@ def run(a, out=None):
     orig = m59img.load(a.orig)
     cv = curve(orig)
     for name in ([a.recipe, a.against] if a.cmd == "show" else
-                 [a.recipe] if a.cmd in ("air", "closed") else
+                 [a.recipe] if a.cmd in ("air", "closed", "cut") else
                  a.recipe if a.cmd == "line" else
                  [] if a.cmd == "diff" else [a.base]):
         if name and name not in known:
@@ -897,6 +1070,12 @@ def run(a, out=None):
             named.append((a.recipe, rows))
         report_air_line(named, out=out)
         return 0
+    if a.cmd == "cut":
+        if hashlib.sha256(orig).hexdigest() != m59img.ORIGINAL_SHA256:
+            raise ValueError(f"{a.orig} is not the original image")
+        print(a.recipe or whose(a.orig, orig), file=out)
+        report_cut(orig, image(orig, a.recipe), out)
+        return 0
     if a.cmd == "closed":
         img = image(orig, a.recipe)
         crows = closed_grid(img)
@@ -945,7 +1124,7 @@ def run(a, out=None):
     closed = closed_edits(a.closed, closed_grid(orig), loads)
     entry, img, rows = make(orig, a.name, a.base, changed, a.why, a.beyond,
                             air, closed, a.release,
-                            loads if a.closed_load else None)
+                            loads if a.closed_load else None, a.cut_load)
     apart = {k: (base_rows[RPM.index(k[0])][LOAD.index(k[1])], v)
              for k, v in changed.items()
              if base_rows[RPM.index(k[0])][LOAD.index(k[1])] != v}
@@ -976,6 +1155,8 @@ def run(a, out=None):
         report_closed_cells(shut, a.base, a.name, out)
         report_closed_step([(a.base, base_rows, base_closed, base_loads),
                             (a.name, rows, closed_grid(img), loads)], cv, out=out)
+    if a.cut_load is not None:
+        report_cut(orig, img, out)
     print(f"  sha256 {hashlib.sha256(img).hexdigest()}  (verify: OK)", file=out)
     if a.write:
         store(a.name, entry)
