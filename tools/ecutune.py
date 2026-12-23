@@ -2,7 +2,7 @@
 """The spark and the fuel off the idle moved over CAN: one request at a time.
 
 Written 23/12/2026 for the images whose recipe ends in `-tel9` (release 10
-on; `ecu/m59tune.py`, `ecu/frames.md`; docs/proposals.md C32). Such an
+on; `ecu/m59tune.py`, `ecu/frames.md`). Such an
 image adds a correction to its spark and fuel maps, 22 cells of whole
 steps, **at nought until a request changes it**, and shows it on 0x6B6
 three times a second. This tool listens, and with `--confirm` sends **one**
@@ -23,7 +23,8 @@ part`, `fuel C low`, `fuel C high`, cylinder C's fuel factor at part
 throttle, at full throttle to 3,000 and from 4,000 rpm, 1/128 (0.78 %) a
 step, + richer, -4 to +7 at part throttle and 0 to +7 at full. **A CELL
 moves by one step from where it stands**, by the ECU's own rule; a second
-step is a second request.
+step is a second request. **Which cell, and when to stop**:
+`tunestep.py`, on the captures between two requests.
 
 **When.** The ECU takes a request before the start or with the engine
 running, **the car standing and the engine at the idle or still**; else it

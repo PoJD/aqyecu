@@ -1,0 +1,569 @@
+#!/usr/bin/env python3
+"""After one step of the tuning over CAN: go on, go back, or done.
+
+Written 23/12/2026 at the owner's word: the fuel off the idle and the spark
+at full throttle are found by driving, a step at a time (`ecutune.py`, an
+image ending in -tel9), and **each step is to be read on the laptop at once**
+-- not the whole drive by the protocol, that one alone. Seconds a capture;
+it sends nothing and reads one still being written.
+
+    python tools/tunestep.py ROUND1 ROUND2 ... [--release N] [--lang cs]
+
+**The captures of one search, all of them, in the order they were made**:
+what stood in the ECU is taken from 0x6B6 by the second, and everything read
+with a cell at the same step is read together. The last record of the last
+capture is what stands *now*, and the verdicts are for it. A capture without
+0x6B6 is read as the correction at nought.
+
+**The fuel, at part throttle** (`fuel C part`). The front probe's ripple
+once an engine cycle, over what one step makes of it there (`probedrive.py`'s
+way to the probe, `LAW`), is how far cylinder 1 stands from 4 and 2 from 3,
+in steps of the factor, 1/128: **0 is level**. Read on the windows at
+`FUEL_RPM` and `FUEL_LOAD`, where the `part` cells act whole, with the loop
+at work and the engine steady. The error is a jackknife over pieces of
+`PIECE_S`, never taken under `FUEL_ERR`, what one drive differs from another
+(`102`-`116`, the maps as they were: -0.9 to -0.3 and -0.1 to +1.0 about
+their mean). A step is worth asking for only where the contrast stands
+further from level than half of one and its error together; with an error
+over `FUEL_SURE` it says nothing yet. **What it cannot
+see**: the pair 1 and 4 against 2 and 3, and the four together, which the
+lambda loop sets.
+
+**The spark, at full throttle** (`full RPM`). The knock control's rises
+(`ecuframe.knocks()`) and the seconds of full throttle, by the stretches of
+engine speed `knockbus.py --gears` has and by the step that stood there. The
+owner's limit is `KNOCK_RATE`; `KNOCK_S` is the time that reads it.
+* over it: **go back** a step, and that stretch is done there. Two knocks
+  are over it whatever the time;
+* `CLEAN_S` without a knock, or `KNOCK_S` within the limit: **go on**;
+* a step whose next one was over, or the last the ECU takes: **done**, once
+  it has `KNOCK_S` of its own.
+At nought a stretch goes on as it is: 251 s of full throttle at 3,000-5,300
+rpm on `102`-`116`, none. The rows at 5,600 and 6,200 rpm are watched and
+never raised (three knocks in 109 s there at nought); a knock over the limit
+at 5,300-5,900 sends the row at 5,000 back, which reaches to 5,600. The row
+at 3,000 is left: four steps bring 0.4 % there. **What a step brings is not
+read here**, no figure of a drive is that fine: `ecu/sparkmap.py best` has it
+by the ECU's own maps, 0.3 to 0.5 % at 4,000-5,000 rpm. **A step read in cold air is not read
+in warm**: the knock rises steeply with the intake air (`open.md` S4, *The
+knock by the intake air*) and the correction does not know it, so the last
+line says what the steps that stand have met from `WARM_C`; under `WARM_S`
+there without a knock they are for the key cycle alone. **Where the ECU's
+guard fell** (0x6B6: a cylinder's retard at 6
+degCA) no added spark acted from then to the key's end: those seconds are
+read as nought's, and the stretch of the last knock before it is over.
+
+**Each step it names is a request of its own, on the owner's word for that
+one** (CLAUDE.md): this prints the cell and its value, `ecutune.py` asks.
+
+`--law FILE...` prints `LAW` anew from captures whose maps feed more than
+one contrast (`probedrive.fit()`): to be done once if the first drive on a
+-tel9 image, at nought, does not read the maps' own two contrasts.
+"""
+import argparse
+import bisect
+import collections
+import concurrent.futures
+import math
+import os
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import busframes  # noqa: E402
+import canlog  # noqa: E402
+import ecuframe  # noqa: E402
+import knockbus  # noqa: E402
+import m59tel  # noqa: E402
+import probedrive  # noqa: E402
+import tipinscan  # noqa: E402
+from busframes import m59tune  # noqa: E402
+
+#: `probedrive.fit()` on `102`, `103`, `107`, `109`, `115` and `116` with the
+#: probe's lag in the middle: (a step's ripple, volts; the lag; the way).
+#: The engine's own part by it: 1 less 4 -0.7, 2 less 3 +0.6.
+LAW = (0.0013372 - 0.0052518j, 0.020, (14.0, 0.008125, 1.15625))
+LAW_LAG = 0.020
+FUEL_RPM = (2000, 2700)
+FUEL_LOAD = (40, 75)
+PIECE_S = 30.0
+FUEL_S = 180.0                    # steady seconds that read a contrast
+FUEL_ERR = 0.3                    # steps: from one drive to another
+FUEL_SURE = 0.7                   # an error over this says nothing of half a step
+FUEL_MORE_S = 60.0                # then so much more is asked for
+#: (the contrast, its two cylinders)
+PAIRS = ((1, 4), (2, 3))
+
+KNOCK_RATE = 0.03                 # a second: 0.3 a 10 s of full throttle
+KNOCK_S = 40.0
+CLEAN_S = 20.0
+WARM_C, WARM_S = 20.0, 20.0       # the intake air, and the seconds wanted in it
+#: the stretches (`knockbus.GEAR_BANDS`) and the spark's rows that rule them
+ROWS = {3000: (4000,), 4300: (4600,), 4800: (5000,), 5300: (), 5900: ()}
+WATCHED = 5300                    # over the limit here: the row at 5,000 back
+NAMES = m59tune.cell_names()
+
+TEXT = {
+    "en": {
+        "head": "{n} captures, release {r}. Now: {w}",
+        "old": "no 0x6B6, read as the correction at nought",
+        "kind": {"DEFAULT": "the image's own", "TEMP": "until the ignition goes off",
+                 "KEPT": "kept over the key", "FAULT": "at nought after a fault"},
+        "nought": "every cell at nought",
+        "lost": "{f}: the tuning's record is not seen whole for release {r} -- what stood "
+                "is not known, nothing is read (--release N?)",
+        "fuel": "Fuel at part throttle, {a:,}-{b:,} rpm at A6 {c}-{d}: how far the "
+                "first stands from the second, steps of 0.78 % (+ the richer, 0 level)",
+        "fcols": "  part 1/2/3/4        s    1 less 4       2 less 3",
+        "now": "  <- now", "none": "  nothing steady there yet",
+        "pair": "  {a} less {b}: {v}",
+        "spark": "Spark at full throttle: seconds and knocks at each step",
+        "scols": "  rpm            step      s   knocks 1/2/3/4   a 10 s   of it at {w:.0f} C and over",
+        "go": "GO ON", "back": "GO BACK", "done": "DONE", "more": "NOT ENOUGH YET",
+        "s_more": "{s:.0f} s more", "s_last": "the next step was over; {s:.0f} s more before it is the last",
+        "s_over": "over 0.3 knocks a 10 s", "s_top": "the last step the ECU takes",
+        "s_next": "the next step was over", "s_clean": "within the limit",
+        "s_nought": "nought is known",
+        "f_level": "level within half a step and the error", "f_off": "{r:+.1f} steps off",
+        "f_worse": "it stood nearer at {c:+d}", "f_same": "the next step reads no better",
+        "f_limit": "the cells are at their limit",
+        "did": "  the last change of {a} less {b}: {d:+.1f} read, {w:+d} asked",
+        "fell": "THE GUARD FELL at {t:.0f} s of {f}: no added spark from then on. Ignition "
+                "off and on, then the cells asked for again.",
+        "warm": "  in air of {w:.0f} C and over, 3,000-5,300 rpm, the spark as it stands: {s:.0f} s, {k} knocks -- {x}",
+        "warm_ok": "read, it may be kept",
+        "warm_more": "NOT TO BE KEPT YET: {s:.0f} s without a knock wanted there, pulls "
+                     "straight after a long stop at the idle",
+        "warm_bad": "NOT TO BE KEPT: it knocks in warm air",
+        "off": "  knocks off full throttle: {n}",
+        "ask": "To ask him for, each on his word: {c}",
+        "nothing": "Nothing to ask for: {w}",
+        "all_done": "everything read is done", "drive": "drive on at this step",
+    },
+    "cs": {
+        "head": "Záznamů {n}, verze {r}. Teď: {w}",
+        "old": "bez 0x6B6, čteno jako korekce na nule",
+        "kind": {"DEFAULT": "vlastní obrazu", "TEMP": "do vypnutí zapalování",
+                 "KEPT": "uloženo přes klíč", "FAULT": "po chybě na nule"},
+        "nought": "všechny buňky na nule",
+        "lost": "{f}: záznam ladění není pro verzi {r} celý -- co v řídicí jednotce stálo, se "
+                "neví a nic se nečte (--release N?)",
+        "fuel": "Palivo na částečný plyn, {a:,}-{b:,} ot. při zátěži {c}-{d}: o kolik stojí "
+                "první proti druhému, kroky po 0,78 % (+ je bohatší, 0 srovnáno)",
+        "fcols": "  part 1/2/3/4        s    1 proti 4      2 proti 3",
+        "now": "  <- teď", "none": "  zatím tu není nic ustáleného",
+        "pair": "  {a} proti {b}: {v}",
+        "spark": "Předstih na plný plyn: sekundy a klepnutí v každém kroku",
+        "scols": "  otáčky         krok      s   klepnutí 1/2/3/4  za 10 s  z toho při {w:.0f} °C a víc",
+        "go": "DÁL", "back": "VRÁTIT", "done": "HOTOVO", "more": "ZATÍM MÁLO",
+        "s_more": "ještě {s:.0f} s", "s_last": "další krok byl přes; než bude poslední, ještě {s:.0f} s",
+        "s_over": "přes 0,3 klepnutí za 10 s", "s_top": "poslední krok, který řídicí jednotka vezme",
+        "s_next": "další krok byl přes", "s_clean": "v mezích",
+        "s_nought": "nula je známá",
+        "f_level": "srovnáno na půl kroku a chybu", "f_off": "{r:+.1f} kroku vedle",
+        "f_worse": "blíž to bylo při {c:+d}", "f_same": "další krok nečte lépe",
+        "f_limit": "buňky jsou na mezi",
+        "did": "  poslední změna {a} proti {b}: čteno {d:+.1f}, žádáno {w:+d}",
+        "fell": "POJISTKA ZABRALA v {t:.0f} s záznamu {f}: přidaný předstih od té chvíle nepůsobí. "
+                "Vypnout a zapnout zapalování a buňky vyžádat znovu.",
+        "warm": "  ve vzduchu {w:.0f} °C a víc, 3 000-5 300 ot., předstih jak teď stojí: {s:.0f} s, klepnutí {k} -- {x}",
+        "warm_ok": "přečteno, může se uložit",
+        "warm_more": "ZATÍM NEUKLÁDAT: chce to tam {s:.0f} s bez klepnutí, tahy hned po "
+                     "delším stání na volnoběh",
+        "warm_bad": "NEUKLÁDAT: v teplém vzduchu klepe",
+        "off": "  klepnutí mimo plný plyn: {n}",
+        "ask": "Vyžádat, každé na jeho slovo: {c}",
+        "nothing": "Nic k vyžádání: {w}",
+        "all_done": "všechno čtené je hotové", "drive": "v tomhle kroku jezdit dál",
+    },
+}
+
+#: One capture: its name, the release (None: not known), `spans` [(from,
+#: the 22 cells, the guard fell)], `kind` the last record's (None: no 0x6B6), `fuel` [(t, n,
+#: d x |T|^2 as `piece()` adds them)], `pull` {(stretch, its step's cells,
+#: warm): s}, `knock` [(t, cylinder, stretch or None, its cells, warm)].
+Round = collections.namedtuple("Round", "name release spans kind fuel pull knock")
+Verdict = collections.namedtuple("Verdict", "word why asks")
+
+
+# --- one capture ------------------------------------------------------------
+
+def spans_of(second, records):
+    """[(from, cells, fell)]: what stood, by the second, of
+    `busframes.tunings()`'s records. Nought where the capture is of an image
+    without them; [] where they are there and none is whole -- the release
+    is not the one that made them, and what stood is not known."""
+    out = [(t, tuple(r["cells"]), r["fell"]) for t, r in records if r["whole"]]
+    return out if out or records or busframes.is_new(second) else [
+        (0.0, (0,) * m59tune.CELLS, False)]
+
+
+def at(spans, t):
+    """(the cells, fell) at second t; the first span reaches back."""
+    i = max(bisect.bisect_right([s[0] for s in spans], t) - 1, 0)
+    return spans[i][1], spans[i][2]
+
+
+def rows_at(cells, fell, stretch):
+    """The steps that acted on a stretch: its rows' cells, and for the
+    watched one the row at 5,000's; a fallen guard adds nothing."""
+    rows = ROWS[stretch] or ((5000,) if stretch == WATCHED else ())
+    got = (cells[m59tune.cell_of("full", r)] for r in rows)
+    return tuple(min(v, 0) if fell else v for v in got)
+
+
+def stretch_of(rpm):
+    b = bisect.bisect_right(knockbus.GEAR_BANDS, rpm) - 1
+    return knockbus.GEAR_BANDS[b] if b >= 0 else None
+
+
+def fuel_of(windows, law=LAW):
+    """[(t, n, d)] of the windows the `part` cells act on whole: a window's
+    ripple over a step's own there; added up, n / d is (1 less 4) + i (2
+    less 3), steps from level."""
+    g, lag, way = law
+    out = []
+    for w in windows:
+        if (FUEL_RPM[0] <= w.rpm < FUEL_RPM[1] and FUEL_LOAD[0] <= w.load < FUEL_LOAD[1]):
+            t = probedrive.way(w.rpm, w.load, lag, *way) * g
+            n, d = w.sums
+            out.append((w.t, n * t.conjugate(), d * abs(t) ** 2))
+    return out
+
+
+def pulls_of(drive, spans, air):
+    """{(stretch, its cells, warm): seconds of full throttle}, by
+    `knockbus.Drive.seconds()`'s rule."""
+    out = collections.Counter()
+    held = 0
+    for a, r in zip(drive.rows, drive.rows[1:]):
+        if r[2] < knockbus.PULL_THROTTLE:
+            held = 0
+            continue
+        held += 1
+        b = stretch_of(r[1])
+        if held <= knockbus.HOLD_FRAMES or r[0] - a[0] > 0.1 or b is None:
+            continue
+        out[b, rows_at(*at(spans, r[0]), b), air(r[0]) >= WARM_C] += r[0] - a[0]
+    return out
+
+
+def read(path, release=None):
+    """One capture's `Round`."""
+    frames = canlog.parse_file(path)
+    rows, bursts, second = both = ecuframe.read_both(path, frames)
+    if release is None:
+        release = next((s["release"] for _, s in reversed(ecuframe.fuel_status(path, frames))
+                        if s["whole"]), None)
+    records = busframes.tunings(second, release or 0)
+    spans = spans_of(second, records)
+    if not spans:
+        return Round(os.path.basename(path), release, [], None, [], {}, [])
+    intake = [(r.t, m59tel.scaled2("intake", r.fields["intake"]))
+              for r in second if "intake" in r.fields]
+    at_t = [t for t, _ in intake]
+
+    def air(t):
+        return intake[min(bisect.bisect_left(at_t, t), len(at_t) - 1)][1] if intake else -99.0
+    drive = knockbus.Drive(tipinscan.read(path, frames))
+    knock = []
+    for t, c, _, kind in ecuframe.knocks(rows) if rows else ():
+        if kind != "knock":
+            continue
+        rpm, _, since = drive.at(t)
+        b = stretch_of(rpm) if since is not None else None
+        # the record of a guard that fell on this knock may be there already
+        cells, _ = at(spans, t)
+        fell = any(f and s < t - 0.5 for s, _, f in spans)
+        knock.append((t, c, b, None if b is None else rows_at(cells, fell, b),
+                      air(t) >= WARM_C))
+    return Round(os.path.basename(path), release, spans,
+                 records[-1][1]["kind"] if records else None,
+                 fuel_of(probedrive.read(path, frames, both)),
+                 pulls_of(drive, spans, air), knock)
+
+
+# --- the fuel ---------------------------------------------------------------
+
+def reading(windows):
+    """(seconds, (1 less 4) + i (2 less 3), the two errors) of `fuel_of()`'s
+    windows together; the errors infinite under three pieces."""
+    size = int(round(PIECE_S / probedrive.WINDOW_S))
+    pieces = [(sum(w[1] for w in p), sum(w[2] for w in p))
+              for p in (windows[i:i + size] for i in range(0, len(windows), size))]
+    n, d = sum(p[0] for p in pieces), sum(p[1] for p in pieces)
+    k = len(pieces)
+    if k < 3:
+        return len(windows) * probedrive.WINDOW_S, n / d, (math.inf, math.inf)
+    left = [(n - a) / (d - b) for a, b in pieces]
+    mean = sum(left) / k
+    return (len(windows) * probedrive.WINDOW_S, n / d,
+            tuple(max(FUEL_ERR, math.sqrt((k - 1) / k * sum(part(z - mean) ** 2 for z in left)))
+                  for part in (lambda z: z.real, lambda z: z.imag)))
+
+
+def part_cells(cells):
+    return tuple(cells[m59tune.cell_of("fuel", c, "part")] for c in (1, 2, 3, 4))
+
+
+def fuel_states(rounds):
+    """{the four `part` steps: the windows read with them}, in the order
+    they first stood."""
+    out = {}
+    for r in rounds:
+        for w in r.fuel:
+            out.setdefault(part_cells(at(r.spans, w[0])[0]), []).append(w)
+    return out
+
+
+def by_contrast(states, k):
+    """{the contrast's step: (s, steps from level, error)}: every state that
+    has it, read together."""
+    a, b = PAIRS[k]
+    got = {}
+    for four, wins in states.items():
+        got.setdefault(four[a - 1] - four[b - 1], []).extend(wins)
+    out = {}
+    for c, wins in got.items():
+        s, z, e = reading(wins)
+        out[c] = (s, z.imag if k else z.real, e[k])
+    return out
+
+
+def read_enough(r):
+    """Whether `by_contrast()`'s reading says anything of half a step."""
+    return r[0] >= FUEL_S and r[2] <= FUEL_SURE
+
+
+def shifted(four, k, by):
+    """The cells to ask for that move contrast `k` by `by` steps (at most
+    two), one step of one cylinder each and the four's sum kept near
+    nought: ({cylinder: its new step}, how far it got)."""
+    a, b = PAIRS[k]
+    up, down = (a, b) if by > 0 else (b, a)
+    lo, hi = m59tune.FUEL_PART
+    now, new = dict(enumerate(four, 1)), {}
+    for _ in range(min(abs(by), 2)):
+        total = sum({**now, **new}.values())
+        order = [(up, 1), (down, -1)] if total <= 0 else [(down, -1), (up, 1)]
+        for c, d in order:
+            if c not in new and lo <= now[c] + d <= hi:
+                new[c] = now[c] + d
+                break
+    return new, len(new) * (1 if by > 0 else -1)
+
+
+def judge_fuel(four, reads, k, tx):
+    """The verdict on contrast `k` with `four` standing."""
+    a, b = PAIRS[k]
+    c = four[a - 1] - four[b - 1]
+    s, rest, err = reads.get(c, (0.0, 0.0, math.inf))
+    if not read_enough((s, rest, err)):
+        return Verdict("more", tx["s_more"].format(
+            s=FUEL_S - s if s < FUEL_S else FUEL_MORE_S), {})
+    known = {x: r for x, r in reads.items() if read_enough(r)}
+    best = min(known, key=lambda x: abs(known[x][1]))
+    if abs(rest) > abs(known[best][1]) + err:
+        asks, _ = shifted(four, k, best - c)
+        return Verdict("back", tx["f_worse"].format(c=best), asks)
+    if abs(rest) <= 0.5 + err:
+        return Verdict("done", tx["f_level"], {})
+    by = -int(math.copysign(max(1, round(abs(rest))), rest))
+    asks, got = shifted(four, k, by)
+    if not got:
+        return Verdict("done", tx["f_limit"], {})
+    if c + got in known:
+        return Verdict("done", tx["f_same"], {})
+    return Verdict("go", tx["f_off"].format(r=rest), asks)
+
+
+# --- the spark --------------------------------------------------------------
+
+def over(knocks, seconds):
+    """Whether so many knocks are over the owner's limit, the time under
+    `KNOCK_S` taken as that."""
+    return knocks > KNOCK_RATE * max(seconds, KNOCK_S)
+
+
+def spark_states(rounds):
+    """{stretch: {its cells: [seconds, Counter(knocks by cylinder), warm
+    seconds, warm knocks, forced over]}}."""
+    out = {b: {} for b in ROWS}
+
+    def of(b, cells):
+        return out[b].setdefault(cells, [0.0, collections.Counter(), 0.0, 0, False])
+    for r in rounds:
+        for (b, cells, warm), s in r.pull.items():
+            of(b, cells)[0] += s
+            of(b, cells)[2] += s if warm else 0.0
+        for _, c, b, cells, warm in r.knock:
+            if b is not None:
+                of(b, cells)[1][c] += 1
+                of(b, cells)[3] += warm
+        fell = next((t for t, _, f in r.spans if f), None)
+        before = [k for k in r.knock if fell is not None and k[0] <= fell + 0.5 and k[2] is not None]
+        if before:
+            of(before[-1][2], before[-1][3])[4] = True
+    return out
+
+
+def judge_spark(cells, reads, tx):
+    """The verdict on a stretch whose rows stand at `cells`."""
+    s, by, _, _, forced = reads.get(cells, (0.0, {}, 0.0, 0, False))
+    n = sum(by.values())
+    up = tuple(v + 1 for v in cells)
+    bad = {x for x, r in reads.items() if r[4] or over(sum(r[1].values()), r[0])}
+    if cells in bad or forced:
+        return Verdict("back", tx["s_over"], tuple(v - 1 for v in cells))
+    last = any(all(b >= u for b, u in zip(x, up)) for x in bad)
+    if last or max(up) > m59tune.SPARK_MOST:
+        if s < KNOCK_S and any(cells):
+            why = "s_last" if last else "s_more"
+            return Verdict("more", tx[why].format(s=KNOCK_S - s), None)
+        return Verdict("done", tx["s_next" if last else "s_top"], None)
+    if not any(cells):
+        return Verdict("go", tx["s_nought"], up)
+    if s >= KNOCK_S or (not n and s >= CLEAN_S):
+        return Verdict("go", tx["s_clean"], up)
+    return Verdict("more", tx["s_more"].format(s=(KNOCK_S if n else CLEAN_S) - s), None)
+
+
+# --- the report -------------------------------------------------------------
+
+def _steps(v):
+    return "/".join(f"{x:+d}" if x else "0" for x in v)
+
+
+def report(rounds, lang="en", fuel=True, spark=True, out=sys.stdout):
+    """Prints the reading; returns {what: Verdict}, or None where what
+    stood is not known in one of the captures."""
+    tx = TEXT[lang]
+    num = (lambda x: x.replace(",", " ").replace(".", ",")) if lang == "cs" else (lambda x: x)
+
+    def say(line):
+        print(line, file=out)
+    lost = [r for r in rounds if not r.spans]
+    for r in lost:
+        say(tx["lost"].format(f=r.name, r="?" if r.release is None else r.release))
+    if lost:
+        return None
+    last = rounds[-1]
+    cells = last.spans[-1][1]
+    say(tx["head"].format(n=len(rounds), r=last.release if last.release is not None else "?",
+                          w=tx["old"] if last.kind is None else
+                          (", ".join(f"{n} {v:+d}" for n, v in zip(NAMES, cells) if v)
+                           or tx["nought"]) + f" ({tx['kind'][last.kind]})"))
+    got, asks = {}, []
+    if fuel:
+        states, four = fuel_states(rounds), part_cells(cells)
+        head = tx["fuel"].format(a=FUEL_RPM[0], b=FUEL_RPM[1], c=FUEL_LOAD[0], d=FUEL_LOAD[1])
+        say(head.replace(f"{FUEL_RPM[0]:,}-{FUEL_RPM[1]:,}",
+                         num(f"{FUEL_RPM[0]:,}-{FUEL_RPM[1]:,}")))
+        if states:
+            say(tx["fcols"])
+        else:
+            say(tx["none"])
+        for k, wins in states.items():
+            s, z, e = reading(wins)
+            both = "   ".join(num(f"{v:+5.1f} +-{x:.1f}") if x < math.inf else num(f"{v:+5.1f}      ")
+                              for v, x in zip((z.real, z.imag), e))
+            say(f"  {_steps(k):<16s} {s:5.0f}   {both}{tx['now'] if k == four else ''}")
+        for k, (a, b) in enumerate(PAIRS):
+            reads = by_contrast(states, k)
+            v = judge_fuel(four, reads, k, tx)
+            got[a, b] = v
+            say(tx["pair"].format(a=a, b=b, v=f"{tx[v.word]} -- {num(v.why)}"))
+            c = four[a - 1] - four[b - 1]
+            others = [x for x in reads if x != c and read_enough(reads[x])]
+            if others and c in reads and read_enough(reads[c]):
+                say(num(tx["did"].format(a=a, b=b, d=reads[c][1] - reads[others[-1]][1],
+                                         w=c - others[-1])))
+            asks += [f"fuel {cyl} part={step}" for cyl, step in sorted(v.asks.items())]
+    if spark:
+        reads = spark_states(rounds)
+        say(tx["spark"])
+        say(tx["scols"].format(w=WARM_C))
+        fell_now = last.spans[-1][2]
+        for b in ROWS:
+            now = rows_at(cells, False, b)
+            for key in sorted(set(reads[b]) | {now}):
+                s, by, warm, hot, _ = reads[b].get(key, (0.0, {}, 0.0, 0, False))
+                n = sum(by.values())
+                rate = f"{10 * n / s:.2f}" if s >= KNOCK_S else ""
+                say(num(f"  {knockbus.band_name(knockbus.GEAR_BANDS, b).replace(' rpm', ''):<14s}")
+                    + f" {_steps(key[:1]) if len(set(key)) < 2 else _steps(key):<6s}{s:6.0f}   "
+                    + f"{'/'.join(str(by.get(c, 0)) for c in (1, 2, 3, 4)):<15s}  "
+                    + f"{num(rate):<6s}   {warm:4.0f} s  {hot}"
+                    + (tx["now"] if key == now and ROWS[b] else ""))
+            if not ROWS[b]:
+                continue
+            v = judge_spark(now, reads[b], tx)
+            if b == 4800 and v.word != "back":        # the row at 5,000 reaches to 5,600
+                w = reads[WATCHED].get(now)
+                if w and any(now) and (w[4] or over(sum(w[1].values()), w[0])):
+                    v = Verdict("back", tx["s_over"] + num(" (5,300-5,900)"),
+                                tuple(x - 1 for x in now))
+            got[b] = v
+            say(f"      {tx[v.word]} -- {num(v.why)}")
+            if v.asks and not fell_now:
+                asks += [f"full {r}={x}" for r, x in zip(ROWS[b], v.asks)]
+        for r in rounds:
+            for t, _, f in r.spans:
+                if f:
+                    say(tx["fell"].format(t=t, f=r.name))
+                    break
+        off = sum(1 for r in rounds for k in r.knock if k[2] is None)
+        say(tx["off"].format(n=off))
+        added = {b: rows_at(cells, False, b) for b in ROWS if ROWS[b]}
+        if any(v > 0 for key in added.values() for v in key):
+            hot = [reads[b][key] for b, key in added.items() if key in reads[b]]
+            s, k = sum(x[2] for x in hot), sum(x[3] for x in hot)
+            say(tx["warm"].format(w=WARM_C, s=s, k=k, x=tx[
+                "warm_bad" if k else "warm_ok" if s >= WARM_S else "warm_more"].format(s=WARM_S)))
+    if asks:
+        say(tx["ask"].format(c="; ".join(f'--cell "{a}"' for a in asks)))
+    else:
+        say(tx["nothing"].format(w=tx["all_done" if all(v.word == "done" for v in got.values())
+                                      else "drive"]))
+    return got
+
+
+def law(paths, out=sys.stdout):
+    maps = probedrive.maps_of(probedrive.RECIPE)
+    wins = [w for p in paths for w in probedrive.read(p)]
+    g, own, way, _ = probedrive.fit(probedrive.cells_of(wins, maps), LAW_LAG)
+    print(f"LAW = ({g.real:.7f} {g.imag:+.7f}j, {LAW_LAG}, "
+          f"({', '.join(f'{x:.6g}' for x in way)})); the engine's own part 1 less 4 "
+          f"{own.real:+.1f}, 2 less 3 {own.imag:+.1f}; {len(wins) * probedrive.WINDOW_S:.0f} s",
+          file=out)
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    ap.add_argument("files", nargs="+", metavar="CAPTURE",
+                    help="the search's _z1 captures, in the order they were made")
+    ap.add_argument("--release", type=int, help="the image's number (default: 0x6B2's)")
+    ap.add_argument("--fuel", action="store_true", help="the fuel alone")
+    ap.add_argument("--spark", action="store_true", help="the spark alone")
+    ap.add_argument("--lang", choices=sorted(TEXT), default="en")
+    ap.add_argument("--law", action="store_true",
+                    help="the way to the probe fitted anew on these captures, and nothing else")
+    args = ap.parse_args(argv)
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    if args.law:
+        law(args.files)
+        return 0
+    rel = [args.release] * len(args.files)
+    if len(args.files) == 1:
+        rounds = [read(args.files[0], args.release)]
+    else:
+        with concurrent.futures.ProcessPoolExecutor(min(4, len(args.files))) as ex:
+            rounds = list(ex.map(read, args.files, rel))
+    both = args.fuel == args.spark
+    got = report(rounds, args.lang, args.fuel or both, args.spark or both)
+    return 0 if got is not None else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

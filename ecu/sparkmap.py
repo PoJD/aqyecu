@@ -68,6 +68,10 @@ kept here once:
     python sparkmap.py air FILE [--recipe NAME]
         the intake-air map, and what it takes off the spark in steps at
         each of its points
+    python sparkmap.py best FILE [--recipe NAME]
+        how many steps the spark at full throttle stands after the one the
+        ECU itself holds to be the best, by engine speed and intake air,
+        and what one to four steps earlier would bring by its own curve
     python sparkmap.py closed FILE [--recipe NAME]
         the released-pedal table, and the spark's step as the
         closed-throttle flag turns on -- the main map's by the code's sum
@@ -182,6 +186,16 @@ MOST_OVER = 4
 MOST_UNDER = 12
 AIR_RPM = m59img.AIR_SPARK_RPM
 AIR_C = m59img.AIR_SPARK_C
+#: The spark the ECU holds to be the best (slot `0x0358`) and what a later
+#: one costs (slot `0x035A`; ecu/README.md, *The torque bytes of 0x280*):
+#: the steps after it are `7F` - `D359` = (156 - `D3F9` - map) - (best + 30
+#: - `D3F9`), nought where the spark stands before it.
+BEST_MAP = 0x0AB51
+BEST_RPM = (800, 1400, 1800, 2000, 2600, 3000, 3600, 4000, 4600, 5000, 5600, 6200)
+BEST_LOAD = (20, 40, 60, 80, 100, 120, 130, 150, 160)
+BEST_COST = 0x0ABD6
+BEST_SUM = 126
+BEST_AIR = (5, 15, 25, 35)
 CLOSED_RPM = m59img.CLOSED_SPARK_RPM
 CLOSED_LOAD = m59img.CLOSED_SPARK_LOAD
 #: The released-pedal table's spark is 0.75 x cell - 25 by the scale
@@ -305,6 +319,47 @@ def lookup(rows, rpm, a6):
     j, fl = _between(LOAD, a6)
     return (rows[i][j] * (1 - fr) * (1 - fl) + rows[i + 1][j] * fr * (1 - fl)
             + rows[i][j + 1] * (1 - fr) * fl + rows[i + 1][j + 1] * fr * fl)
+
+
+def best_grid(img):
+    """The best spark's twelve rows of nine cells; refuses other axes."""
+    try:
+        r, c, _, rows = m59img.table(img, BEST_MAP)
+    except ValueError as e:
+        raise ValueError(f"no best spark at 0x{BEST_MAP:05X}: {e}") from None
+    if tuple(p * m59img.RPM_PER_UNIT for p in r[2]) != BEST_RPM or tuple(c[2]) != BEST_LOAD:
+        raise ValueError(f"the table at 0x{BEST_MAP:05X} is not the best spark "
+                         "this tool knows (other axes)")
+    return rows
+
+
+def best_cost(img):
+    """([steps after the best], [the torque left, of 255])."""
+    n = img[BEST_COST + 1]                # its first point is 0: `m59img.axis()` takes none
+    inc = img[BEST_COST + 2:BEST_COST + 2 + n]
+    if sum(inc) != 256 or n != 11:
+        raise ValueError(f"no curve at 0x{BEST_COST:05X}")
+    return ([sum(inc[:k]) for k in range(n)],
+            list(img[BEST_COST + 2 + n:BEST_COST + 2 + 2 * n]))
+
+
+def after_best(rows, air, best, rpm, a6, c):
+    """Steps the spark stands after the ECU's best (under nought: before
+    it), each lookup floored as the code does."""
+    i, fr = _between(BEST_RPM, rpm)
+    j, fl = _between(BEST_LOAD, a6)
+    b = (best[i][j] * (1 - fr) * (1 - fl) + best[i + 1][j] * fr * (1 - fl)
+         + best[i][j + 1] * (1 - fr) * fl + best[i + 1][j + 1] * fr * fl)
+    return (BEST_SUM - math.floor(lookup(rows, rpm, a6) + 1e-9) - air_steps(air, rpm, c)
+            - math.floor(b + 1e-9))
+
+
+def brings(cost, after, steps):
+    """Per cent of torque so many steps earlier give, by the ECU's curve."""
+    def left(x):
+        i, f = _between(cost[0], x)
+        return cost[1][i] * (1 - f) + cost[1][i + 1] * f
+    return 100.0 * (left(max(after - steps, 0)) / left(max(after, 0)) - 1)
 
 
 def curve_at(cv, rpm):
@@ -1092,6 +1147,21 @@ def report_line(named_rows, cv, points=FULL_LOAD, out=sys.stdout):
               + ("   <" if len(set(angles)) > 1 else ""), file=out)
 
 
+def report_best(img, out=sys.stdout, points=FULL_LOAD, air_c=BEST_AIR):
+    """How far the spark at full throttle stands from the ECU's best."""
+    rows, air, best, cost = grid(img), air_grid(img), best_grid(img), best_cost(img)
+    print("  full throttle: the steps (0.75 degCA) the spark stands after the ECU's own best, "
+          "by the\n  intake air, and what 1 / 2 / 3 / 4 steps earlier bring by its curve, % of "
+          "torque", file=out)
+    print("      rpm   A6 " + "".join(f"{c:>5d} C" for c in air_c)
+          + f"     at {air_c[0]} C                   at {air_c[-1]} C", file=out)
+    for rpm, a6 in points:
+        after = [after_best(rows, air, best, rpm, a6, c) for c in air_c]
+        print(f"    {rpm:5d}  {a6:3d} " + "".join(f"{x:7d}" for x in after)
+              + "".join("     " + " / ".join(f"{brings(cost, x, n):3.1f}" for n in (1, 2, 3, 4))
+                        for x in (after[0], after[-1])), file=out)
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(
         description="The engine ECU's main spark map: show it, read the "
@@ -1117,6 +1187,10 @@ def main(argv=None):
     s.add_argument("--at", nargs="+", default=[], metavar="RPM:A6")
     s = sub.add_parser("air", help="the intake-air map: what it takes off "
                                    "the spark")
+    s.add_argument("orig", metavar="FILE")
+    s.add_argument("--recipe")
+    s = sub.add_parser("best", help="how far the spark at full throttle "
+                       "stands from the ECU's own best, and what a step brings")
     s.add_argument("orig", metavar="FILE")
     s.add_argument("--recipe")
     s = sub.add_parser("cut", help="the overrun's fuel cut: the bytes that "
@@ -1197,7 +1271,7 @@ def run(a, out=None):
     orig = m59img.load(a.orig)
     cv = curve(orig)
     for name in ([a.recipe, a.against] if a.cmd == "show" else
-                 [a.recipe] if a.cmd in ("air", "closed", "cut", "cap") else
+                 [a.recipe] if a.cmd in ("air", "best", "closed", "cut", "cap") else
                  a.recipe if a.cmd == "line" else
                  [] if a.cmd == "diff" else [a.base]):
         if name and name not in known:
@@ -1247,6 +1321,10 @@ def run(a, out=None):
             report_air_cells(cells, second=a.recipe, out=out)
             named.append((a.recipe, rows))
         report_air_line(named, out=out)
+        return 0
+    if a.cmd == "best":
+        print(a.recipe or whose(a.orig, orig), file=out)
+        report_best(image(orig, a.recipe), out)
         return 0
     if a.cmd == "cut":
         if hashlib.sha256(orig).hexdigest() != m59img.ORIGINAL_SHA256:

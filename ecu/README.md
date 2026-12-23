@@ -27,7 +27,7 @@ SHA-256; every image is checked against it before use.
 | `lambdasim.py` | the front lambda controller's update as the listing reads, against a pure delay: what a step of the bias is worth; holds no ECU code and reads no image |
 | `m59tel.py` | the ECU's own frame, 0x6B0: its layout (the one description every reader works from), the source of the 404 bytes that make the ECU send it, and their desk checks; holds no ECU code |
 | `m59bus.py`, [`frames.md`](frames.md) | **the frames designed anew**, 0x6B4, 0x6B5 and 0x6B6 in the place of 0x6B0, 0x6B1 and 0x6B3 (`…-tel9`; *the owner*, 23/12/2026): the layout, the code, the reading, the desk checks; `--freeze` keeps the code by version in `tel9_code.json`, which the images are built from |
-| `m59tune.py` | **the spark and the fuel off the idle moved over CAN** (`…-tel9`; `docs/proposals.md` C32): the correction's record, the requests, the code beside the maps, the same rules in Python, the desk checks; **`recipe`** builds an image with it (`tune_recipes.json`), **`image`** runs the checks on that very image |
+| `m59tune.py` | **the spark and the fuel off the idle moved over CAN** (`…-tel9`; *The correction, its cells and its limits*, below): the correction's record, the requests, the code beside the maps, the same rules in Python, the desk checks; **`recipe`** builds an image with it (`tune_recipes.json`), **`image`** runs the checks on that very image |
 | `m96asm.py` | what `m59tel.py` and `cylfuel.py`'s loop are written with: an assembler for the MCS-96 instruction forms they use, and an interpreter of them — and of what the ECU's own map lookup is written in — for the desk checks |
 | `test_m59img.py`, `test_sparkmap.py`, `test_cylfuel.py`, `test_flash_m59.py`, `test_m96dis.py`, `test_lambdasim.py`, `test_m59tel.py`, `test_m59bus.py`, `test_m59tune.py` | the tests, on a synthetic image, a fake `ecuflash`, hand-built instruction bytes, the controller's model and the frame's code run at the desk (CI runs them) |
 
@@ -2240,8 +2240,9 @@ canfuel's [`docs/firmware/frames.md`](https://github.com/PoJD/canfuel/blob/main/
   2), less above 6,000 rpm on `gate-wot` (3 to 5 °CA read 2, once
   nothing). **On the original calibration nothing shows above about
   5,900 rpm** (`49`, `55`: three slots at 3–4.5 °CA in 020 and b1 is b4
-  in every frame) — *reasoned*, not read off the tables: its spark there
-  stands before `D359`, where the curve is held at its top.
+  in every frame) — read off the tables 23/12: its spark stands one to
+  three steps after `D359` there, where four steps of retard cost one part
+  in 255 (`sparkmap.py best`).
 - **What else the difference holds, in a pull** (*measured*, 0x280's
   frames with the throttle byte at 205 or more): nought in 99.7–100 %
   of the frames at 3,600–5,900 rpm with 020 at zero; **two bits on every
@@ -2252,6 +2253,29 @@ canfuel's [`docs/firmware/frames.md`](https://github.com/PoJD/canfuel/blob/main/
   or under the traction control; b1 nought in the fuel cut.
 - *Not known*: which term makes the two bits; what `D25A` and the table
   `0464` limit b4 by; the scale in `FD`.
+
+### How far the spark stands from the ECU's own best — `sparkmap.py best`, 23/12/2026
+
+`python sparkmap.py best ORIG [--recipe NAME]`: the steps the spark at full
+throttle stands after the one the ECU holds to be the best — `7F` − `D359`,
+the curve on engine speed falling out: 126 less the main map, the intake-air
+map's steps and the best's map — and what one to four steps earlier bring by
+the efficiency curve above. **On release 9 and 10, whose spark is the same**:
+
+| rpm | in air of 5 °C | 15 | 25 | 35 | four steps earlier bring, at 5 °C |
+|---|---|---|---|---|---|
+| 3,300 | 4 | 4 | 5 | 5 | 0.4 % |
+| 4,000 | 7 | 7 | 7 | 7 | 1.0 % |
+| 4,600 | 8 | 10 | 11 | 12 | 1.2 % |
+| 5,000 | 8 | 10 | 13 | 15 | 1.2 % |
+| 5,400 | 7 | 9 | 12 | 14 | 1.0 % |
+| 6,000 | 4 | 6 | 9 | 11 | 0.4 % |
+
+Held to the car by what a knock costs: four steps of one cylinder's retard
+read 3 to 4 bits of about 187 on the bus (above, and `97`–`101`); the curve
+gives as much from 7 or 8 steps after the best, and under one bit from the
+best itself. *The ECU's model*, made on VW's engines, not a torque measured
+on this one.
 
 ## The ECU's own figures on the bus — written 18/12/2026 night: the frame comes before the start only
 
@@ -5978,15 +6002,58 @@ What is new:
 - **The correction beside the maps** (`m59tune.py`): 22 cells, a step each
   way at a time over 0x6B8, on 0x6B6's pages 7 and 8. **At nought from the
   start: release 9's spark and fuel until something is asked of it.** What
-  the cells are, their limits and the requests: `docs/proposals.md` C32.
-- **One numbered set in the flash, C23** — the four cylinders fed alike
+  the cells are and their limits: below.
+- **One numbered set in the flash, set 1** — the four cylinders fed alike
   from 1,480 rpm, in whole steps of the fuel factor: at part throttle +1 /
   +2 / −1 / −2 on cylinders 1 / 2 / 3 / 4, at full throttle from 4,000 rpm
   +4 / +4 / 0 / 0. Over the 32 minutes `tools/probedrive.py` reads on
   `102`–`116` it leaves 1 less 4 off by 1.3 steps for 3.5 and 2 less 3 by
   0.9 for 2.9, and the four's mean where it was.
 
-**How the image is made.** The code is assembled once and kept by version
+### The correction, its cells and its limits
+
+**One correction added to the maps, not second maps** (worked out 23/12 at
+the owner's request; `docs/proposals.md` had it as C32 until the search with
+it entered `plan.md` the same day):
+
+| | the cells | a step | held to |
+|---|---|---|---|
+| spark, full throttle | six: 3,000 / 4,000 / 4,600 / 5,000 / 5,600 / 6,200 rpm and over | 0.75 °CA | −8 to +4 off the image's own |
+| spark, part throttle | four: 2,000 / 3,000 / 4,000 / 5,000 rpm and over | the same | the same |
+| fuel, each cylinder | three: part throttle; full throttle to 3,000 rpm; full throttle from 4,000 | 1/128, 0.78 % | part −4 to +7, full 0 to +7 — never under the image's own there —, and 124–140 a byte |
+
+Twenty-two cells of four bits, eleven bytes. Between them it runs in a line,
+by engine speed and by the load from `A6` 70 to 102; under the first row it
+fades out, by 1,480 rpm at part throttle and 2,600 at full: nothing of it
+reaches the idle.
+- **The spark goes in at `0x21065`** (bank 8), where the sum of the main map
+  and the intake air's comes together (`SUB F0,#001E`: a call and a NOP) —
+  behind the ECU's mixing of its two maps, ahead of its own hold to 0–255 and
+  of each cylinder's knock retard, which goes on as it is. **So it does not
+  know the intake air**: a step is the same step in July.
+- **The fuel goes in the lookup's wrapper** this project already has (bank 7).
+- **The record lives in the kept RAM**, `C730`–`C74F`: the one in force and
+  the copy a KEEP makes.
+
+**Kept how long.** A step or a set: until the ignition goes off. KEEP: every
+later start, until a battery off or a write of the flash. **For good: the
+next image's maps**, or a numbered set as its default. The ECU's serial
+EEPROM is left alone: no routine of the ECU's that writes one is identified,
+the immobiliser's data are there (*general*), and the gain is one request
+after a battery off.
+
+**Its guards**: a request taken standing at the idle or with the engine still,
+one step a request; more spark than the image's own by a step alone; the ECU
+drops every added step by itself, to the key's end, once a cylinder's knock
+retard reaches 6 °CA; a record not whole is nought.
+
+**What it is used for**: the fuel and the spark found by driving, a step at a
+time (`docs/engine-health/plan.md`, *After that drive is read*), each step
+read on the laptop at once by `tools/tunestep.py`.
+
+### How the image is made
+
+The code is assembled once and kept by version
 in `tel9_code.json` (`m59bus.py --freeze N`; 6,649 bytes, the call in the
 loop over the cylinders beside them), and a recipe in `tune_recipes.json`
 names the version: an image that is in the car is built again from the

@@ -373,6 +373,40 @@ class TheIntakeAir(OnTheImage):
         self.assertIn("     5000  B        0   -1   -3   -4", out)
 
 
+class TheBest(unittest.TestCase):
+    """The ECU's own best spark and what a step after it costs."""
+    COST = ([0, 4, 8, 12, 16], [255, 254, 251, 246, 240])
+
+    def test_the_steps_after_it_are_the_codes_difference(self):
+        rows = [[58] * 16 for _ in range(16)]
+        best = [[61] * 9 for _ in range(12)]
+        air = [[30] * 8 for _ in range(8)]
+        self.assertEqual(sparkmap.after_best(rows, air, best, 5000, 141, 5), 7)
+        air[7] = [30, 30, 26, 23, 22, 21, 20, 19]          # 5,000 rpm, 5 steps off at 25 degC
+        self.assertEqual(sparkmap.after_best(rows, air, best, 5000, 141, 5), 7)
+        self.assertEqual(sparkmap.after_best(rows, air, best, 5000, 141, 25), 12)
+        rows = [[68] * 16 for _ in range(16)]
+        self.assertEqual(sparkmap.after_best(rows, air, best, 5000, 141, 5), -3)
+
+    def test_a_step_brings_less_the_nearer_it_stands_and_nothing_before_it(self):
+        self.assertAlmostEqual(sparkmap.brings(self.COST, 12, 4), 100 * (251 / 246 - 1))
+        self.assertAlmostEqual(sparkmap.brings(self.COST, 4, 4), 100 * (255 / 254 - 1))
+        self.assertEqual(sparkmap.brings(self.COST, 2, 9), sparkmap.brings(self.COST, 2, 2))
+        self.assertEqual(sparkmap.brings(self.COST, -3, 4), 0.0)
+
+    def test_the_curve_is_read_and_other_axes_are_refused(self):
+        img = bytearray(synthetic())
+        with self.assertRaisesRegex(ValueError, "best spark"):
+            sparkmap.best_grid(img)
+        with self.assertRaisesRegex(ValueError, "no curve"):
+            sparkmap.best_cost(img)
+        img[sparkmap.BEST_COST:sparkmap.BEST_COST + 24] = bytes(
+            [240, 11] + 8 * [4] + [8, 16, 200] + [255, 254, 251, 246, 240, 231, 220, 207, 190, 153, 79])
+        self.assertEqual(sparkmap.best_cost(img), (
+            [0, 4, 8, 12, 16, 20, 24, 28, 32, 40, 56],
+            [255, 254, 251, 246, 240, 231, 220, 207, 190, 153, 79]))
+
+
 class TheReleasedPedal(OnTheImage):
     """The spark with the closed-throttle flag set (README, *The closed
     throttle's flag, and the spark it switches*): the table read, its

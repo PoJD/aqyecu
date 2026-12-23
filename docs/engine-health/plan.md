@@ -126,8 +126,8 @@ meanwhile: the way back, below.
 
 **The drive**
 11. **The pulls, on the warm engine only**: twenty minutes of driving first
-    and the oil at 90 °C, then three full-throttle pulls in 3rd or 4th and,
-    where it is safe, **ten changes up from high revs — the pedal floored to
+    and the oil at 90 °C, **five of them held in 5th at 65 to 85 km/h**,
+    then three full-throttle pulls in 3rd or 4th and, where it is safe, **ten changes up from high revs — the pedal floored to
     about 6,000 rpm in 3rd and 4th, a quick change, floored again at once
     and held three seconds**; "teď" at once if the engine hesitates. No
     request before them, and no clearing.
@@ -135,23 +135,19 @@ meanwhile: the way back, below.
 13. **At that stop, on his word for that one request**: the capture
     stopped, then `python tools/ecutune.py --cell "full 4600=-1" --confirm
     --running --release 10 --out <downloads>/ecutune-1.txt`; accepted — a
-    new capture, and one pull in 3rd from 3,500 to 5,500 rpm.
-14. **At the next standing idle, on his word for that one request**: the
-    capture stopped, `python tools/ecutune.py --load 1 --confirm --running
-    --release 10 --out <downloads>/ecutune-2.txt`; accepted — a new
-    capture, and the way home driven gently, **ten minutes of it held at
-    1,900 to 2,600 rpm**. Steps 13 and 14 may wait for another drive;
-    refused, not taken in or no answer: nothing more sent that day.
-15. The fault memory at the end: the capture's last fault page. The
+    new capture, and one pull in 3rd from 3,500 to 5,500 rpm. It may wait
+    for another drive; refused, not taken in or no answer: nothing more
+    sent that day.
+14. The fault memory at the end: the capture's last fault page. The
     ignition off puts the correction back to nought; **no KEEP on the
     drive**.
 
 **The converter**
-16. **Flashed to 7.1** (canfuel, `python tools/flash.py
+15. **Flashed to 7.1** (canfuel, `python tools/flash.py
     --power-from-programmer --preserve-eeprom`) — asked first each time: the
     PICkit connected, JP2 off, the ignition off. That day or before the MFD
     goes back in; the MFD's file stays.
-17. **The MFD in, the ignition on, before the engine is started**: Adapt1,
+16. **The MFD in, the ignition on, before the engine is started**: Adapt1,
     Adapt2 and CylConfig show figures, Learn ends in 1. Adapt1 and Adapt2
     said, then **the accelerator three times to the floor within seven
     seconds with no fault in the memory: both go to 0**. The brake three
@@ -163,6 +159,64 @@ both; with release 9 alone the MFD shows "not known" wherever a figure is
 the ECU's own, and nothing worse. After that write, the ignition on and
 before the start: `python tools/ecufuel.py --release 9 --expect image` — as
 expected; if it says *fallback*, the battery off for a minute, then again.
+
+## After that drive is read — the fuel and the spark found over CAN
+
+**The owner's word** (23/12): the values found by driving, a step at a time,
+then kept, or written for good by the next image. **Only once the cloud has
+read the drive above and found nothing against release 10.** The USBtin in,
+the MFD out. **The ignition stays on from the first request to the last**:
+off, what was not kept is gone and is asked for again.
+
+**One round**, the same each time, standing at the idle:
+1. The capture stopped.
+2. `python tools/tunestep.py <every capture of this search so far, in
+   order> --release 10 --lang cs`, with `--fuel` or `--spark` — seconds; its
+   verdict told him: **DÁL, VRÁTIT, HOTOVO or ZATÍM MÁLO**.
+3. What it names asked for, **each request on his word for that one**:
+   `python tools/ecutune.py --cell "<name>=<step>" --confirm --running
+   --release 10 --out <downloads>/ask-N.txt` — accepted. Refused, not taken
+   in or no answer: nothing more sent that day.
+4. A new capture, and driving on.
+
+**The fuel — one evening, about an hour**
+1. Twenty minutes to warm; then **five minutes held in 5th at 65 to 85 km/h,
+   a flat road, the pedal still**.
+2. Standing, on his word: `python tools/ecutune.py --load 1 --confirm
+   --running --release 10 --out <downloads>/ask-1.txt` — accepted: set 1's
+   six cells. A new capture; five minutes held the same way.
+3. The round with `--fuel`. **ZATÍM MÁLO**: held on for as long as it says.
+   **DÁL** or **VRÁTIT**: the cells it names, five minutes, the round again.
+   **HOTOVO on both pairs**: found. Three rounds at the most that evening.
+4. **Kept, on his word**: `python tools/ecutune.py --keep --confirm
+   --persistent --running --release 10 --out <downloads>/ask-keep.txt` —
+   accepted: kept over the key. The spark's cells are at nought then.
+5. The fault memory: the capture's last fault page.
+
+**The spark at full throttle — one or two drives, another day**, dry and
+where the road allows, the oil at 90 °C first
+1. Standing, three requests, each on his word: `full 4000=1`, `full 4600=1`,
+   `full 5000=1`. **The rows at 3,000, 5,600 and 6,200 rpm are left.**
+2. **Eight pulls**: four in 3rd from 2,500 to 5,500 rpm, four in 4th from
+   3,700 to 5,300, the pedal to the floor at once and held to the end — or
+   twelve in 3rd alone, which ends at 110 km/h.
+3. The round with `--spark`, row by row. **DÁL**: one step more.
+   **VRÁTIT**: one less, and that row is done. **ZATÍM MÁLO**: more pulls
+   there. **HOTOVO**: left alone. Then the same pulls again, twice as many at
+   a row's last step.
+4. **All rows done: the warm air.** Fifteen minutes standing at the idle,
+   the engine running, then four pulls at once; the round once more.
+5. **Kept, on his word, only where its last line says it may be** (the line
+   of the fuel's step 4). Else nothing is kept: the ignition off, and the
+   fuel stays.
+6. **POJISTKA ZABRALA**: no more pulls that drive. The ignition off and on,
+   the cells asked for again, that row a step lower.
+7. The fault memory: the capture's last fault page.
+
+**The way back**, on his word: `ecutune.py --load 0`, then `--keep
+--persistent`; a battery off for a minute does the same.
+
+**Then what was found becomes the next image's own**, in the cloud.
 
 ## The trim — left running
 
@@ -404,8 +458,9 @@ has no names.
 **One write, the owner's word** (23/12/2026): the load's cap
 alone would bring a write and a drive more and nothing else. So one image,
 one number, carries the cap (S32, asked by him the same day), the ECU's frames made anew
-and the spark and the fuel moved over CAN (`../proposals.md` C32), with C23
-as its first numbered set.
+and the spark and the fuel moved over CAN (`../../ecu/README.md`, *The
+correction, its cells and its limits*), with the four cylinders fed alike
+off the idle as its first numbered set.
 
 **No audit before it** (*the owner*, 23/12/2026: the auditor's credits have
 run out; until then his review came first). It is some 6,600 bytes of new
@@ -532,21 +587,121 @@ steady idle is the old one exactly. And on the frames:
   at most four steps from B;
 - the tuning's step on 0x6B6 nought throughout, no FELL.
 
-### The first request, and C23
+### The first request
 
-- **"full 4600=-1"**: accepted; on 0x6B6 the step nought at the idle and at
-  part throttle, one step (0.75 °CA) later at 4,600 rpm at full throttle,
-  fading to nought at 4,000 and 5,000; 0x6B4's spark later by as much. **It is
-  tried to see the way work**, not for what it does: one step on one pull says
-  nothing of the knock or the torque.
-- **Set 1, C23**: the ripple of the front probe at 1,900–2,200 rpm and `A6`
-  60–75 from 11.8 mV to 2 to 5 (`tools/probedrive.py`, that capture alone,
-  beside the first one); 1 less 4 within 1.3 steps of level for 3.5 and 2 less
-  3 within 0.9 for 2.9; the idle, the roughness and 032 unmoved. Ten minutes
-  read each contrast to about a step; under five there is no model. **A set
-  that levels both is what the next image has as its own**, or a KEEP before
-  it, on his word.
-- **Not to be felt**: neither.
+**"full 4600=-1"**: accepted; on 0x6B6 the step nought at the idle and at
+part throttle, one step (0.75 °CA) later at 4,600 rpm at full throttle,
+fading to nought at 4,000 and 5,000; 0x6B4's spark later by as much. **It is
+tried to see the way work**, not for what it does: one step on one pull says
+nothing of the knock or the torque, and he will not feel it.
+
+**The five minutes held in 5th** are read on that drive already:
+`tools/tunestep.py` on its first capture, the correction at nought, has to
+say **1 less 4 −3.5 and 2 less 3 −2.9, each within a step** (`109`: −3.5 and
+−2.3, `116`: −3.5 and −2.8). The new frame brings the probe once a pass with
+its age unknown. **A miss**: the way to the probe is fitted anew in the cloud
+(`tunestep.py --law`) before any fuel is asked for.
+
+## The fuel and the spark found over CAN — why, and how it is read
+
+**The owner's word** (23/12/2026): each step read on the laptop at once — not
+the whole drive by the protocol, that step alone — so that what is left at the
+end are values that can be kept or written as final. It is the one reading
+made at the car besides the first minute's check; the rest of it stays the
+cloud's, every round's capture uploaded and registered as any other, and
+`tunestep.py` run there again on all of them.
+
+### The fuel at part throttle
+
+**What is looked for**: cylinders 1 and 4 fed so that they burn alike, and 2
+and 3 (`open.md` S4, *The mixture by cylinder off the idle*). On the maps as
+they are 4 stands 3.5 steps over 1 and 3 some 2.9 over 2, a step 0.78 %.
+
+**How a round is read**: the front probe's ripple once an engine cycle over
+what a step makes of it there, on 2,000–2,700 rpm and `A6` 40–75, where the
+`part` cells act whole. In 5th at 65–85 km/h the load stood in that band 82 %
+of the time on six drives, in 4th 14 %; so 5th. **Three minutes read a
+contrast to about 0.3 to 0.6 of a step**, and one drive differs from another
+by 0.3 to 0.5. A step is asked for only where the contrast is off by more
+than half of one and the error together: under that it could as well make it
+worse.
+
+**Predicted before it is made**:
+- set 1 (+1 / +2 / −1 / −2 on 1 / 2 / 3 / 4) moves both contrasts by +3, **read as
+  +3 within 0.8**, and leaves them within a step of level: done in the first
+  round, or after one step more. **A miss: a move under 2 or over 4** — then
+  the scale is wrong, and no further cell is asked for before the cloud has
+  read it;
+- the idle, the roughness, 032 and the fuel together unmoved: the `part`
+  cells fade out by 1,480 rpm and their sum is kept at nought;
+- **nothing he would feel**: a mixture some 3 % more even, and moving these
+  rows once already changed nothing the crank can see.
+
+**What it does not read**: the pair 1 and 4 against 2 and 3, and the four
+together, which the lambda loop sets. **At full throttle nothing reads a
+cylinder's mixture**: set 1 gives 1 and 2 there, over 4,000 rpm, what 3 and 4
+have (+3.1 %), and that is left as it is.
+
+### The spark at full throttle
+
+**What is looked for**: how much earlier each row can burn within his limit,
+**0.3 knocks a 10 s**. Since release 3's row none came in 251 s at
+3,000–5,300 rpm, one in 91 s at 5,300–5,900 and two in 17 s over that — so
+the rows above 5,000 rpm are not raised.
+
+**What there is to gain, by the ECU's own maps** (`ecu/sparkmap.py best`; the
+spark it holds to be the best and what a later one costs): in cold air the
+spark at full throttle stands 7 to 9 steps after it at 4,000–5,000 rpm, 4 at
+3,000–3,300. **A step brings 0.3 to 0.5 % of torque there, four 1.0 to 1.4 %
+— some two newton metres, a kilowatt at the most** —, at 3,000 rpm 0.4 %
+in all, so that row is left. Four steps, the most the ECU takes, pass
+the best spark on none of the three. What the bus reads in a knock agrees:
+four steps of retard cost 3 to 4 bits of some 187, where at the best spark
+they would cost under one.
+
+**How a round is read**: seconds and knocks at the step that stood, by
+stretches of engine speed. Two knocks are over the limit whatever the time;
+twenty seconds without one, or forty within the limit, go on; the last step
+of a row wants forty. **Eight pulls give about 28, 22 and 27 s** at
+3,000–4,300, 4,300–4,800 and 4,800–5,300 rpm (*reckoned* from the pulls of
+ten drives: 4.7, 1.7 and 2.0 s in 3rd, 4th 3.9 and 4.9 in the last two), so a
+step is eight pulls and the last one sixteen; twelve in 3rd alone give about
+56, 20 and 24 s. A knock over the limit at
+5,300–5,900 rpm sends the row at 5,000 back, which reaches to 5,600.
+
+**Predicted before it is made** (*reasoned*, the knock about doubling with a
+step, S4): the row at 5,000 ends at one or two steps; those at 4,000 and 4,600
+at two to four, neither having shown where its knock begins. **The most the ECU
+takes is four, 3 °CA.**
+
+**What a drive cannot say is what a step brought**: a third of a per cent is
+under anything the bus reads and anything he would feel.
+
+**The warm air, and why keeping waits for it.** The knock rises steeply with
+the intake air — before release 3 from 0.11 a 10 s under 12 °C to 9.84 from
+30 (S4, *The knock by the intake air*) — and the correction does not know the
+air: a step that passed in December has not passed for July. A quarter of an
+hour at the idle heats the intake (66 °C after 41 minutes, `109`), and the
+pulls straight after it read the step there. **Twenty seconds from 20 °C
+without a knock, or it is not kept.**
+
+**What stands guard**: the ECU's own knock control as ever, and the
+correction's own — a cylinder's retard at 6 °CA drops every added step to the
+key's end.
+
+### How it becomes final
+
+- **KEEP** holds it over the key, until the battery is off or the flash is
+  written. Enough to drive with, not for good.
+- **The next image** has the fuel in its maps (`cylfuel.py`) and the spark in
+  the main map's rows (`sparkmap.py recipe … --step`), its own correction at
+  nought again. **Where a step was not read clean in warm air the image takes
+  it off again there**: the ECU's map of the spark by the intake air a cell
+  lower by as many steps from 20 °C (`sparkmap.py recipe … --air`), so that
+  warm air has today's spark and the cold air what was found in it. It joins
+  whatever else is ready then; it earns no write alone. With the fuel's maps
+  changed the trim's learnt four start again from the image's own (its kept
+  record is bound to the maps).
 
 ## `…-wot4-air-tel7` — why, and how it is read
 

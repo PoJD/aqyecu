@@ -106,7 +106,7 @@ CAN.
   reaches 6 °CA, and a record that does not add up puts all 22 at nought —
   both looked at on every pass, whether the ECU sends on the bus or not.
 - **The first stored set to try is the four cylinders fed alike from 1,480
-  rpm** (C23): at part throttle +0.8 / +1.6 / −0.8 / −1.6 % of fuel on 1 /
+  rpm**: at part throttle +0.8 / +1.6 / −0.8 / −1.6 % of fuel on 1 /
   2 / 3 / 4, at full throttle from 4,000 rpm 3 % more on 1 and 2.
 - **The ECU's frames are new**: 0x6B4, 0x6B5 and 0x6B6 for 0x6B0, 0x6B1
   and 0x6B3 — its raw values, each once, the air mass meter's own reading

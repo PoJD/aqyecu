@@ -22,7 +22,7 @@
   },
   "sets": [
    {
-    "why": "the four fed alike from 1,480 rpm (docs/proposals.md C23) in whole steps, the mean unchanged at part throttle; at full throttle 1 and 2 at what 3 and 4 have over 4,000 rpm",
+    "why": "the four fed alike from 1,480 rpm (docs/engine-health/open.md S4, the mixture by cylinder off the idle) in whole steps, the mean unchanged at part throttle; at full throttle 1 and 2 at what 3 and 4 have over 4,000 rpm",
     "fuel 1 part": 1,
     "fuel 2 part": 2,
     "fuel 3 part": -1,
@@ -32,6 +32,6 @@
    }
   ],
   "default": 0,
-  "why": "Release 9 with everything of 23/12/2026 in one image, on the owner's word: the load's cap at the row of 6,240 rpm raised to the row of 5,040's and a shut plate's cell of both rows to 160, nine cells in each of the map's twins (docs/engine-health/open.md S32: the cap of a lift near 6,000 rpm stood on into the next gear); the ECU's frames made anew (ecu/frames.md: 0x6B4, 0x6B5 and 0x6B6 in the place of 0x6B0, 0x6B1 and 0x6B3; nothing sent twice, the raw values); the spark and the fuel moved over CAN by a correction beside the maps (docs/proposals.md C32), at nought from the start, C23 its first numbered set."
+  "why": "Release 9 with everything of 23/12/2026 in one image, on the owner's word: the load's cap at the row of 6,240 rpm raised to the row of 5,040's and a shut plate's cell of both rows to 160, nine cells in each of the map's twins (docs/engine-health/open.md S32: the cap of a lift near 6,000 rpm stood on into the next gear); the ECU's frames made anew (ecu/frames.md: 0x6B4, 0x6B5 and 0x6B6 in the place of 0x6B0, 0x6B1 and 0x6B3; nothing sent twice, the raw values); the spark and the fuel moved over CAN by a correction beside the maps (ecu/README.md, the correction, its cells and its limits), at nought from the start, the four fed alike off the idle its first numbered set."
  }
 }

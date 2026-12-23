@@ -285,7 +285,7 @@ target of their own for 1 and 3 puts the four's weak strokes within
 1.4 a thousand of each other for 2.5 today and keeps most of the catch
 on 4 and 2 — proposed as C31 and **taken by him straight into release
 7** (22/12 night; written and read the same night, above). **What
-could be done about each is `../proposals.md`: C23–C26, C30, E12,
+could be done about each is `../proposals.md`: C24–C26, C30, E12 (the fuel maps `plan.md`'s since 23/12),
 F9** — proposals, none a step but the released pedal's spark and the
 trim's target, both in the ECU since that night (above). **C28, the two adaptations given
 where 032 stands, was closed by *the owner* on 22/12, reopened by him
@@ -300,8 +300,15 @@ the warm idle +1.0 % — and the ECU's own fault limits are ±22.7 and
 at the desk, on six drives; S4, *The mixture by cylinder off the idle*):
 it is the fuel maps' own rows that part the cylinders there, 3 and 4 up
 to 3 % richer; the engine adds about a step, where at the idle 4 reads 4
-to 5 richer than 1. **The ranking unchanged**; the maps' part is
-`../proposals.md` C23, an option.
+to 5 richer than 1. **The ranking unchanged**; the maps' part is set right by
+driving, after release 10's first drive (`plan.md`, *After that drive is
+read*; *the owner*, 23/12).
+
+**What the spark at full throttle still has in it** (23/12, at the desk, off
+the ECU's own maps; S4, *How far from the best the spark stands*): 7 to 9
+steps to the spark the ECU holds to be the best at 4,000–5,400 rpm in cold
+air, a step worth 0.3 to 0.5 % of torque. **Found by driving with the fuel**,
+within his 0.3 knocks a 10 s.
 
 **C14's evening — one contrast at a time** (`109`–`114`, six standing
 stops; S1, *One contrast at a time*). *Measured*: each contrast answered
@@ -1031,8 +1038,12 @@ CAN, at nought from the start. **Every new frame and every request checked
 before the first start** (*the owner*, 23/12: anything not right, no drive;
 no audit, the auditor's credits have run out), then a captured
 drive with pulls and upshifts from high revs, a warm stop of ten minutes and
-the first two requests; until then release 9 driven as
-every day, its pages photographed. Then the spring's soak (Step 3). **The
+the first request; until then release 9 driven as
+every day, its pages photographed. **Then the fuel at part throttle and the
+spark at full throttle found by driving**, a step at a time over CAN, each
+step read on the laptop at once (*the owner*, 23/12; `tools/tunestep.py`):
+one evening for the fuel, one or two drives with pulls for the spark, what is
+found kept or in the next image. Then the spring's soak (Step 3). **The
 trim stays running** (*the owner*, 22/12); on `115` nothing asks for
 FIX any more, and the brake's gesture is the way to it
 at any time. C18 and C14 are done.
@@ -4327,6 +4338,18 @@ retard — each knock's decay counted several times, *By events* below):
   does not. The spark at full throttle is release 3's, untouched since;
   the engine speed, the gear and the air it came in are kept by nothing.
   One drive; watched on the next ones.
+- **How far from the best the spark stands** (23/12, `ecu/sparkmap.py best`;
+  *read in the code and the maps*, the ECU's model and not a torque measured
+  here): at full throttle on release 9 and 10, in intake air of 5 °C, 4 steps
+  after the ECU's best at 3,300 rpm, 7 at 4,000, 9 at 4,300, 8 at 4,600 and
+  5,000, 7 at 5,400, 4 at 6,000; in air of 35 °C 12 at 4,600 and 15 at 5,000.
+  Four steps earlier in cold air bring 0.4 / 1.0 / 1.4 / 1.2 / 1.2 / 1.0 /
+  0.4 %. **The bus agrees**: a knock's four steps of retard cost 3 to 4 bits
+  of about 187 (`97`–`101`; release 3's row not in them), which is what the
+  curve gives from there; from the best itself it gives under one. So spark
+  taken off for the knock does cost torque here, about 1 % for four steps in
+  cold air and 2 to 3 % for as many more in warm. **What a row can take back
+  within the rule is `plan.md`'s to find.**
 - **The row at 5,000 rpm before the fit** (17/12 night;
   `knockscan.py --cells` log by log, 003.4's median by a scratch
   script, not kept): at 4,800–5,300 rpm and full throttle the six
@@ -4553,7 +4576,7 @@ differ by (0.5–1.5), and at full load not at all. *Reasoned*: under
 load a cylinder's work is its charge of air; near lambda 1 fuel moves
 it little, so **no fuel cell makes up 4's or 3's two to four per
 cent** — the maps from 1,480 rpm are for each cylinder's mixture, not
-its work (`../proposals.md` C23). **Read with care at the top**
+its work (the fuel at part throttle, `plan.md`). **Read with care at the top**
 (*general*): 3 and 4 are neighbours on the crank and fire one after
 the other, and a figure that grows with load and engine speed on two
 neighbours is also what the crankshaft's twist gives a wheel read at
@@ -4606,7 +4629,8 @@ its way to the probe makes it, one law on every drive.
   no want of fuel.
 - **Not read**: the pair 1 and 4 against 2 and 3; full throttle, open
   loop; the two contrasts' gains apart, since the maps moved both
-  together. What it opens for the fuel maps: `../proposals.md` C23.
+  together. What it opens for the fuel maps: `plan.md`, *The fuel
+  at part throttle*.
 
 **The stroke's scatter by load** (the same script; the four cylinders'
 standard deviation of an evaluation, the median of the drives): 0.9 at

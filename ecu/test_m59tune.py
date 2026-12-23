@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""The spark and the fuel tuned over CAN (m59tune.py; docs/proposals.md
-C32): the desk's checks as tests, the rules in Python. No ECU image."""
+"""The spark and the fuel tuned over CAN (m59tune.py; README.md, *The
+correction, its cells and its limits*): the desk's checks as tests, the rules in Python. No ECU image."""
 
 import json
 import os
@@ -203,7 +203,7 @@ class TheImage(unittest.TestCase):
                 self.recipe(maps=bad)
 
     def test_release_10s_first_set(self):
-        """C23 in whole steps: no fuel together, at full throttle none less."""
+        """The four fed alike, in whole steps: no fuel together, at full throttle none less."""
         r = [x for x in m59img.RECIPES.values() if x.get("tune") and x["fuelsave"] == 10][0]
         self.assertEqual(r["tune"]["default"], 0)
         s = r["tune"]["sets"][1]

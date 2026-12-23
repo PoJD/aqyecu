@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """The spark and the fuel off the idle moved over CAN (`...-tel9`; the
-owner, 23/12/2026, docs/proposals.md C32): the record, the requests, the
-code that adds the correction to the maps, and the same rules in Python.
+owner, 23/12/2026; ecu/README.md, *The correction, its cells and its
+limits*): the record, the requests, the code that adds the correction to
+the maps, and the same rules in Python.
 
     python3 ecu/m59tune.py              # the code's sizes, the desk's checks
     python3 ecu/m59tune.py --listing    # and the code as m96dis.py reads it back
@@ -1079,8 +1080,8 @@ def image_checks(orig, name):
     send it -- its own maps, sets, release and compatibility, no desk's
     data: the first start, the correction at nought, each numbered set
     loaded, a set kept over the key; and [(set, rpm, load, the four
-    bytes of the maps, the four with the set)] on `docs/proposals.md`
-    C23's grid."""
+    bytes of the maps, the four with the set)] on the grid
+    set 1 is read on (`tools/probedrive.py`)."""
     import m59img
     img = m59img.shaped(orig, name)[0]
     rec = m59img.RECIPES[name]

@@ -45,7 +45,9 @@ release 7 (22/12) took the spark's step out at a light pedal and release 9
 (S12, closed 23/12); the jerk as the pedal is released stays (S31).
 **Release 10 is built and is the next write, with the converter that reads
 it**: the load's cap that holds the engine after an upshift (S32), the frames
-made anew and the spark and the fuel moved over CAN (C32; `plan.md`, *Next*).
+made anew and the spark and the fuel moved over CAN. **After its first drive
+the fuel and the spark are found with it, a step at a time** (*the owner*,
+23/12: C23 and C32 taken into `plan.md`, *After that drive is read*).
 Every new frame and request is checked before the first start (no audit: the
 auditor's credits have run out); after it comes
 the spring's session (`plan.md` Step 3).
@@ -76,7 +78,8 @@ load for it (`engine-health/open.md` S4, *The whole range on the frame*;
 S3, *Off the idle on the frame*; S5; `engine-health/lambda-adaptation.md`,
 *The loop by engine speed and load*). **What the data carry, strongest
 first**: the fuel maps from 1,480 rpm,
-never fitted, and read by cylinder since 23/12 (C23); the trim's four
+never fitted, and read by cylinder since 23/12 (C23 until then; now
+`plan.md`'s); the trim's four
 through a cold start (C24); the knock at part throttle (C26, E12); the
 crank wheel's pair in the ECU's roughness (C25);
 the spark with the pedal released (taken into `plan.md` 22/12 night as
@@ -96,7 +99,7 @@ change to the ECU** (the knock at part throttle was three knocks and a
 stored value — the rule that counts a knock was changed for it in
 `ecuframe.py` and in the converter; the fuel factor runs at every
 load, and nothing measured a cylinder's mixture off the idle then —
-`tools/probedrive.py` does since 23/12, C23); **C30,
+`tools/probedrive.py` does since 23/12); **C30,
 what release 7 leaves, and C25's gate last**, each on what release 7's
 drive showed (22/12 night, `115`; **C33, the fuel cut held to a pedal let go**, came of it and was taken into `plan.md` by him on 23/12; **C34**, the cut's end, is what its image leaves, **C35** what the counts at the switch were traced to; **C36**, the load's cap that holds the engine after an upshift, C3 read to its end, was taken into `plan.md` by him the same day, in release 10); **C31, a target of a cylinder's own for the trim**, read
 and replayed the same night at his question, **taken by him into
@@ -125,7 +128,8 @@ acceleration, a record with no laptop in the car, an oil pressure, a
 second map chosen from the seat, readiness in words. Each is an item
 below — **E14** (the display's own warnings, no code),
 **E6** (the drive's trip set and the times), **E8** (the oil pressure),
-**D2** (the logger, by name), **C32** (the spark and the fuel tuned over CAN),
+**D2** (the logger, by name), the spark and the fuel tuned over CAN (C32,
+since in `plan.md`),
 **F10** (readiness). **Read and not proposed**: launch control, a
 flat-shift limiter, a valet or anti-theft program and its PIN — nothing
 for a cable throttle and 85 kW, and the car has its immobiliser; the
@@ -380,73 +384,6 @@ readiness. **Small and unlikely**; three instructions in bank 5
 (`CFG_3` against `8x` before the key is compared) the next time that
 bank is opened for something else — not an image of its own.
 
-### C23. The fuel maps from 1,480 rpm — each cylinder's by a measurement
-
-*New 22/12, from the whole range read on the frame (`engine-health/open.md`
-S4, *The whole range on the frame*); **measured 23/12** with F8's tool,
-`tools/probedrive.py` (S4, *The mixture by cylinder off the idle*).*
-The four maps' rows at 800 and 1,000 rpm were fitted on this engine;
-**the four rows from 1,480 rpm never were**. They are the factory's one
-map — 130 to 132 where it feeds, made for the two end cylinders, 1 and 4
-— handed to 3 and 4 when `fuel34b` moved the mask for the idle's sake,
-and every image since has kept them (`ecu/README.md`, *A factor for each
-cylinder*).
-
-**What the probe says** (six drives, 38 minutes on the loop at
-1,500–3,600 rpm): **off the idle the mixture is parted by our own rows,
-and by little else.** They make 4 up to 3 % richer than 1 and 3 as much
-richer than 2; the engine's own part beside them is about a step — 4 the
-richer of 1 and 4 by 0.4 to 0.8 of a step (`116` alone 1.2 to 1.8),
-2 and 3 level within 0.8. So 3 and 4 do not need there what they need at the idle, and
-**with 1 and 4 fed alike, and 2 and 3 alike, both contrasts would stand
-within about 1 %**.
-
-**The change, an option: the four fed alike** (*the owner's* question,
-23/12: 3 a little leaner again, and could 2, which knocks, be helped).
-At a cruise each cell at the mean of what the four get today, so the
-fuel together, and with it 032, stays where it is; at full throttle over
-4,000 rpm all four at what 3 and 4 have. One map for 1, 2, 3 and 4 from
-1,480 rpm (`cylfuel.py recipe … --set`, no code; the idle's rows stay):
-
-| all four, by `A6` | 36 | 43 | 50 | 60 | 70 | 90 | 110 | 130 |
-|---|---|---|---|---|---|---|---|---|
-| 1,480 rpm | 130 | 130 | 130 | 129 | 129 | 129 | 128 | 128 |
-| 2,000 | 130 | 130 | 130 | 130 | 130 | 129 | 130 | 130 |
-| 3,000 | 129 | 129 | 129 | 129 | 129 | 129 | 128 | 128 |
-| 4,000 and over | 130 | 129 | 129 | 129 | 129 | 129 | 132 | 132 |
-
-At a cruise 3 and 4 get up to 1.6 % less than today and 1 and 2 as much
-more; **at full throttle over 4,000 rpm 2 (and 1) 3.1 % more, 3 and 4 no
-less**. It takes the place of the factory's split (`--share 1,4`),
-written here first the same day: that levels the same two contrasts but
-leaves 2 with the least fuel. **Release 10 carries it as its set 1, in
-whole steps** (C32): at part throttle +1 / +2 / −1 / −2 on 1 / 2 / 3 / 4,
-from 4,000 rpm at full throttle +4 on 1 and 2 — each contrast left within
-about a step, the four's mean unmoved.
-
-- **2's knock at full throttle is mostly gone already** (`ecuframe.py
-  --knocks`, single steps at `A6` 128 and over): 13 on 2 and 8 on 3 on
-  `97`–`101`, in 146 s at 4,800–5,900 rpm; **one each on 1, 2 and 3 since
-  release 3's row of spark, in 218 s**. So more fuel on 2 is a margin
-  for the summer's air and cannot be shown on a winter's drive. *Weak*:
-  3 had the 3.1 % on those first drives and knocked 8 times all the same.
-- **A further step, if this one runs well**: the spark release 3 took
-  away in warm air given back a step at a time, 2's knocks the judge —
-  the only way the fuel could turn into torque. A build of its own.
-- **Predicted**: the ripple at 1,900–2,200 rpm and `A6` 60–75 from 11.8
-  mV to 2 to 5; no change in the roughness, the idle or 032.
-  Read on one ordinary drive (a drive reads each contrast to about a
-  step), and the known step gives each contrast's gain off the idle.
-- **What it is worth: a mixture some 3 % more even at a cruise, and
-  nothing he would feel** — moving these rows once already changed
-  nothing the crank can see (S4). It earns no write of its own; it can
-  ride with one made for something else, and its reading (the probe)
-  does not mix with the load cap's (the torque after an upshift).
-- **Or without an image of its own**: C32's first numbered correction,
-  this against today's on one drive.
-- **What it costs beside the build**: the kept records are bound to the
-  maps, so the trim's learnt four start again from the image's own.
-
 ### C24. The trim's four kept through a cold start
 
 *New 22/12, from the display's two daylight drives (`engine-health/open.md`
@@ -655,114 +592,24 @@ sits beside the idle's, is not read yet. **Release 9's
 drive** (`116`, 23/12) weakened it (`open.md` S3, *On release 9*); only if
 the counts are worth an image to him.
 
-### C32. The spark and the fuel tuned over CAN — a correction in RAM, tables chosen by number
+### C38. What the tuning over CAN leaves to be thought of
 
-*New 22/12 night as "a table chosen over CAN" (COBB's map slots, EcuTek's
-modes); **worked out 23/12 at the owner's request**: a row of the spark
-moved by a step over CAN, in RAM or the kept RAM, the fuel too, to find
-the optimum by driving; and several versions in the flash, the choice
-kept. **Taken up by him 23/12: the frames first, then the code. Both are
-written and stand at the desk** (`ecu/m59bus.py`, `ecu/frames.md`,
-`ecu/m59tune.py`), and **release 10 is the image with them** (`ecu/README.md`,
-*The frames made anew and the tuning over CAN*; the load's cap in
-it, C23 its set 1), built 23/12 and not written. The tools read its frames
-(`tools/busframes.py`), one sends its requests (`tools/ecutune.py`), and the
-converter reads them from its 7.1; **the write is `plan.md`'s, and every
-frame and request is checked before the first start**.*
-
-**The proposal: one correction added to the maps, not second maps.** A
-small table in RAM, nought by default:
-
-| | the cells | a step | held to |
-|---|---|---|---|
-| spark, full throttle | six: 3,000 / 4,000 / 4,600 / 5,000 / 5,600 / 6,200 rpm and over | 0.75 °CA | −8 to +4 off the image's own |
-| spark, part throttle | four: 2,000 / 3,000 / 4,000 / 5,000 rpm and over | the same | the same |
-| fuel, each cylinder | three: part throttle; full throttle to 3,000 rpm; full throttle from 4,000 | 1/128, 0.78 % | part −4 to +7, full 0 to +7 — never under the image's own there —, and 124–140 a byte |
-
-Twenty-two cells of four bits, eleven bytes. "The row at 4,000 one step
-down" is one request. Between the cells it runs in a line, as the map
-does, by engine speed and by the load from `A6` 70 to 102; under the first
-row it fades out, by 1,480 rpm at part throttle and 2,600 at full: nothing
-of it reaches the idle.
-
-**Read in the original for it** (23/12, `m96dis.py`):
-- **The spark has one place for it**: `0x21065`, where the sum of the main
-  map and the intake air's comes together (`SUB F0,#001E`, four bytes: a
-  call and a NOP). It stands behind the ECU's mixing of its two maps
-  (slots `0x0440` and `0x0448`, the weight `D08D`), so the correction
-  holds whatever the weight, and ahead of the ECU's own hold to 0–255
-  (`0x2107C`) and of each cylinder's knock retard. **The place is in bank
-  8, where the trim is**: 2,658 bytes erased there in one piece, no
-  trampoline.
-- **The fuel's is the wrapper this project already has in the lookup**
-  (bank 7, some 537 bytes erased).
-- **The kept RAM has room**: 32 bytes of `C700`–`C77F` are the tuning's
-  now (`C730`–`C74F`: the record in force and the copy a KEEP makes); the
-  test for foreign bytes there knows them.
-- **The answer back** (*the owner*, 23/12: the frames made anew, nothing
-  sent twice, the raw cells, the sensor's own air): `ecu/frames.md` — the
-  record on two pages of 0x6B6, the step in the spark on its page 0, each
-  cylinder's factor as the injection took it on 0x6B5.
-- **What it costs, at the desk**: a pass some 210 instructions in the mean
-  where release 9's code takes 148; with every cell of the correction set, some
-  630 more at full throttle — *an estimate*, under a millisecond of the
-  pass's ten, which above 5,200 rpm run 11.3 to 11.6 already (`75`, `115`).
-  Read first on its first capture (`tools/bursttime.py`).
-
-**Kept how long.** A step: until the ignition goes off. KEEP: the kept RAM,
-every later start; **a battery off or a write of the flash loses it, and
-the image's own comes back**. **For good: numbered corrections in the
-flash** — eleven bytes each where a whole spark map takes some 290 — the
-number kept in the kept RAM, the image's default after a battery off. So a
-finished tune survives everything by being the next image's default.
-**The ECU's serial EEPROM: no.** No routine of the ECU's that writes one
-is identified here, the immobiliser's data are there (*general*), and
-a write gone wrong is a car that does not start; the gain is one request
-after a battery off.
-
-**Its guards**: a change taken standing at the idle alone, as `-tel8`'s
-running SET is — never in a pull, and nobody types at the wheel; one
-step a request; more spark than the image's own by a step alone, not kept, until a
-drive has passed it; **the ECU drops every added step by itself, to the
-key's end, once a cylinder's knock retard reaches 6 °CA**; a record not
-whole is nought; the knock control untouched.
-
-**What it does not shorten: the pulls.** The rule is 0.3 knocks a 10 s;
-a step about doubles the rate. Telling one step from the next takes
-some 100 to 150 s at 4,800–5,900 rpm in one band of intake air, and a
-drive of pulls has given 73 to 113 (`109`, `103`). **So a step a drive or
-two.** What it saves is the write between them, and it reads A against B
-in the same air. **And nothing on the bus measures a per cent of
-torque**: the knock says how far the spark may go, not what it brings —
-some 0.2 to 0.5 % a step (*general*), 1 to 2 % for all release 3 took
-in warm air. The fuel's reading by cylinder is the part-load one
-(`probedrive.py`); at full throttle only the knock.
-
-**The order proposed — one write** (*the owner*, 23/12: the load's cap alone
-would bring a write and a drive more and nothing else): (1) at the desk:
-the answer on the bus, the code, its desk checks, the audit. (2) One
-image: the load's cap, this correction at nought and C23 as its
-first numbered one. At nought it feeds and sparks as the maps do, so the
-cap is read on its first drive all the same (0x6B6), and the same drive takes one step down and sees it on
-0x6B6's spark, then C23 against today's. (3) The spark from 4,600 rpm in
-warm air, a step at a time. (4) What is found is an image's default.
-The way back from the new code is release 9. **Later,
-if at all**: the ECU stepping the spark by its own knocks, as it trims
-the idle; a correction for a tank of 95.
-
-**What no image can do**: for a seat, a guide or a ring the software
-only moves the margin — the fuel, the spark, the swing, the detection
-gate already have. **A higher idle and a richer mean were tried or
-settled** (`refuted.md` D9, C39). And a mask has a price if the cause
-is an exhaust valve that does not seat: it stays hot where it leaks
-and can burn its seat in time (*general*), whatever the idle feels
-like — the spring's session (`plan.md` Step 3, B) is what reads that.
+*New 23/12, what was left of C32 when the search itself was taken into
+`plan.md` (*the owner*, the same day).* None is asked for:
+- **the ECU stepping the spark by its own knocks**, as it trims the idle's
+  four bytes: up a step after so many clean seconds, down at a knock, by row
+  and kept. It would find in months what the search finds in two drives, and
+  keep it by the season — its worth is the warm air, where the ECU's own
+  maps have 2 to 4 % of torque between today's spark and the cold air's
+  (`ecu/sparkmap.py best`);
+- **a numbered set for a tank of 95**: the rows a few steps later, chosen
+  over CAN before the start.
 
 ### C37. The spark at full throttle by cylinder — 2 and 3 held, 1 and 4 given back
 
 *New 23/12, the owner's: 2 looks the best filled and so the one that
 knocks, and the spark is taken from all four for it; could 2 have a
-standing correction of its own, at load? **Not in C32's image, his word
+standing correction of its own, at load? **Not in release 10, his word
 the same day: it stays a proposal.***
 
 **What the drives say** (`ecuframe.py --knocks`, single steps at `A6` 110
@@ -776,21 +623,21 @@ in 138 s over 12 °C: nothing left to cure, only spark to give back.
 
 **What it would bring, by the ECU's own maps** (the best spark, slot
 `0x0358`, and the curve of what a later one costs, `0x035A`; `ecu/README.md`,
-*The torque bytes of 0x280*): in cold air the spark at full throttle stands
-at the ECU's best within a step at 4,600–5,400 rpm and ahead of it at 6,000
-— **more than that brings nothing on any cylinder**. What release 3 takes
-in warm air, given back to 1 and 4 alone, is 0.2 to 0.3 % of the engine's
-torque at 20 °C of intake air, 0.4 to 0.6 % at 30 and 0.7 to 1.0 % at 40,
-at 5,000–5,400 rpm; under half a kilowatt but in a summer's pull. *Not
-measurable on the bus.*
+*How far the spark stands from the ECU's own best*): in cold air the spark at
+full throttle stands 7 to 9 steps after the ECU's best at 4,000–5,400 rpm and 4
+at 6,000. What release 3 takes in warm air, given back to 1 and 4 alone, is
+0.9 to 1.0 % of the engine's torque at 20 °C of intake air, 1.5 to 1.6 % at 30
+and 2.1 to 2.3 % at 40, at 5,000–5,400 rpm. *Not measurable on the bus.*
+(Corrected 23/12: this said "at the ECU's best within a step" and a third of
+those gains; the map's axes had been read wrongly.)
 
 **Can it be done: yes, in one place.** The ignition routine adds each
 slot's own knock retard to the common spark at `0x0F1F2` (`LDBZE
 F0,CDF7[F0]`, five bytes, `E0` the slot); a signed step of the cylinder's
-own is added there, from four cells reckoned once a pass beside C32's
-spark, with 855 bytes erased in the same bank (`0x0FCA9`). The knock
+own is added there, from four cells reckoned once a pass beside the
+tuning's spark, with 855 bytes erased in the same bank (`0x0FCA9`). The knock
 control goes on as it is, over it. **Its cells have room without a new
-frame**: C32's four "full throttle low" fuel cells are nought in every set
+frame**: the tuning's four "full throttle low" fuel cells are nought in every set
 thought of; they become the four cylinders' spark at full throttle, fading
 in from 4,000 rpm to 4,600. Held to −4 to +4 steps, ahead of the ECU's best
 never.
@@ -801,6 +648,14 @@ never.
   it is the most time-bound code of the ECU —, and that 0x280's `b4 − b1`
   (`knockbus.py`) then shows the standing step as well as a knock's.
 - **Judged by** the knocks of 1 and 4 in warm air, the rule 0.3 a 10 s.
+
+**What no image can do**: for a seat, a guide or a ring the software
+only moves the margin — the fuel, the spark, the swing, the detection
+gate already have. **A higher idle and a richer mean were tried or
+settled** (`refuted.md` D9, C39). And a mask has a price if the cause
+is an exhaust valve that does not seat: it stays hot where it leaks
+and can burn its seat in time (*general*), whatever the idle feels
+like — the spring's session (`plan.md` Step 3, B) is what reads that.
 
 ---
 
@@ -1084,7 +939,7 @@ and the loop's state, the front probe at full throttle against where
 seconds spent in each cell** — and `changecheck.py` a figure or two from
 it (the two contrasts at `A6` 40–90, the lift's counts a drive). About
 200 lines on what the tools already read, and its test on `109`. It is
-what C25, C26 and C30 would be read on (C23 has `tools/probedrive.py`).
+what C25, C26 and C30 would be read on (the fuel by cylinder has `tools/probedrive.py`).
 
 ### F10. Readiness in words
 

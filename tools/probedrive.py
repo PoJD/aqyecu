@@ -235,13 +235,16 @@ def windows(turning, samples, bursts, loads, factors=None):
     return out
 
 
-def read(path):
-    """The windows of a `_z1` capture with 0x6B3 or 0x6B4; [] without."""
-    frames = canlog.parse_file(path)
+def read(path, frames=None, both=None):
+    """The windows of a `_z1` capture with 0x6B3 or 0x6B4; [] without.
+    `frames`, `both`: `canlog.parse_file()`'s and `ecuframe.read_both()`'s,
+    where the caller has them already."""
+    if frames is None:
+        frames = canlog.parse_file(path)
     probe = ecuframe.read_probe(path, frames)
     if not probe:
         return []
-    rows, bursts, second = ecuframe.read_both(path, frames)
+    rows, bursts, second = both or ecuframe.read_both(path, frames)
     page0 = [r for r in rows if "load" in r.fields]
     cyls = [r for r in rows if "cyl" in r.fields]
     seen = sorted([(r.t, r.cyl) for r in probe]
