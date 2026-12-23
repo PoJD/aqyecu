@@ -329,18 +329,18 @@ play's or the spark's fall.
 **The counts at the switch — read at the desk, 23/12** (`open.md` S3,
 *Read again at the desk*). **Three quarters of what crossed the ECU's
 threshold there came with the spark's step**, by the shake it gave the
-car, and went with release 7; **what is left stands on 1 and 4 as long as
-the switch is closed, and its cause is not found**. Each cylinder's own
-spark is ruled out, the plate too; the fuel each cylinder gets is not on
-the bus. **Nothing follows from it for the image**: what is left is 4 a
-minute, a small unevenness and no fault, and a higher threshold would
-only hide it.
+car, and went with release 7; **what is left, 4 a minute and mostly on 1 and
+4, are weak strokes at the lean end of the lambda loop's swing at a light
+load**; at the same load the switch adds nothing that shows. **Nothing of
+it is in release 9**: it is a small unevenness and no fault, a higher
+threshold would only hide it, and the change that would go to its cause,
+a smaller swing there, is a proposal (`../proposals.md` C35).
 **On the drive** the two held pedals, at the switch and a touch over it,
 at one speed, load and road, are the comparison no capture has: the
 nine drives and `115` have the two sides from different moments. **What
-it settles**: the unevenness of 1 and 4 there at the switch and gone a
-touch over it, at the same load, and it is the switch's state; there on
-both sides, and it is that load, the engine neither pulling nor pulled.
+is expected**: at the same load the counts on both sides alike, and most
+of them within 0.24 s after the loop's jump back to rich. At the switch
+alone, and the reading above is wrong.
 
 **Rollback**: release 7, one write.
 

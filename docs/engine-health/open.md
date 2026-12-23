@@ -166,8 +166,10 @@ column at load 22, left alone?
   3.7). **Read at the desk 23/12** (S3, *Read again at the desk*): what
   crosses the ECU's threshold there fell from 15 to 4 a minute, so the
   step, by the shake it gave the car, made three quarters of it; **the
-  4 left are cylinders 1's and 4's while the switch is closed, their
-  cause not found** — not a cylinder's own spark, not the plate.
+  4 left, mostly on 1 and 4, are weak strokes at the lean end of the
+  lambda loop's swing at a light load**, 13 of 18 within 0.24 s after its
+  jump back to rich; the switch itself adds nothing that shows. A smaller
+  swing there is `../proposals.md` C35.
 - **With the clutch in and the pedal let go
   the engine speed rises a little** (*owner*; no symptom of its own, *his
   decision*, 23/12). It is on the bus: 48 rpm at
@@ -3137,20 +3139,53 @@ count are 014's reading**, and a drive that never counts is no zero
   ECU counted 25 of 68, on `115` 14 of 18. *Reasoned*: detection steps
   aside while the engine speed or the load jumps (`../../ecu/README.md`,
   *Misfire detection*), which the shake did for it; not shown.
-  **What is left, 4 a minute, is on 1 and 4 and stands on the flag's
-  state, not its turn**: at 2 to 5 evaluations a thousand from 0.06 to
-  2 s after the switch closes, none of about 1,150 once it has been open
-  for 0.12 s. *Ruled out*: each cylinder's own spark (0x280's b4 − b1
-  moved a bit or more in 13 % of `115`'s evaluations at a spike, 10 % at
-  the others; the knock control's retard nought on all four with the
-  switch closed on `98`, `102` and `115`, the three looked at); the
-  plate (still within half a degree); the fuel factor's map, which feeds
-  1 as 2 and 4 as 3 there. *Not ruled out*: what a cylinder is fed beyond
-  that factor, since no frame carries it; four of the 68 places in the
-  code that test the flag, not followed to their end; the engine itself
-  at a load where it neither pulls nor is pulled. *Not explained*: why 1
-  and 4. What tells the state of the switch from the load: the two held
-  pedals of release 9's drive (`plan.md`, Part 2).
+  **What is left, 4 a minute, and mostly on 1 and 4: real weak strokes,
+  at the lean end of the lambda loop's swing, at a light load** (23/12,
+  asked by the owner; the same ten captures; scratch scripts). *This said
+  "stands on the flag's state", and its cause not found.*
+  - **The loop.** The controller's half cycle there is 0.44 s, its jump
+    about 3 %. On `115`, by the time since the jump (no fuel cut in the
+    1.5 s before): **13 of the 18 evaluations over the threshold came in
+    the 0.24 s after the jump back to rich, 12.8 a thousand, and 5 in all
+    the rest, 1.9 a thousand** (p 0.0001) — a stroke fuelled at the end
+    of the lean half is burnt, evaluated and sent 0.1 to 0.2 s later.
+    With the milder spikes in, on 1 and 4 (2.3 units over the cylinder's
+    own middle), the same, and never as uneven in 200 draws with the loop
+    displaced by 3 to 40 s. The nine drives before: 17.7 against 8.8 a
+    thousand (p 0.007), the spark's step over it. The front probe (`115`,
+    0x6B3) stands 0.18 V lower 0.1 s after such a stroke, and again a
+    second before and after it: the loop's phase, not the stroke's own
+    oxygen alone.
+  - **The load.** The lower, the more: on `115`, flag set, 1 / 2 / 3 / 4
+    16.4 / 2.0 / 7.9 / 11.8 a thousand at `A6` 29–32, 10.3 / 0 / 2.2 /
+    3.8 at 32–35. **The switch itself adds nothing that shows**: at the
+    same load the flag set against clear for longer ×1.04 on `115` (40
+    of 2,220, 10 of 661: a half to a doubling is not excluded); on the
+    nine drives ×6, where the switch still changed the spark.
+  - **Not the measuring**: with the fuel cut in force (19,110
+    evaluations at 1,450–3,500 rpm, nothing burning) such spikes all but vanish, under one a
+    thousand on every cylinder, and the four scatter alike.
+  - **Why 1 and 4.** *In part the crank wheel's pair*: with nothing
+    burning it lifts 1 and 4 by 0.6 to 0.8 of a unit below 2,500 rpm and
+    lowers 2 and 3 by as much; with the fuel on 1 and 4 stand half a unit nearer the
+    threshold. The middles levelled, `115`'s 7 / 1 / 1 / 9 are 5 / 1 / 1
+    / 7, the nine's 27 / 2 / 7 / 32 are 23 / 3 / 8 / 22. *The milder ones
+    are 3's as well*: over its own middle by 2.3 units 8.4 / 0.4 / 4.8 /
+    4.8 a thousand — **2 is the one that burns evenly there**. *Not
+    explained*: why the strongest fall on 1 and 4. **Not their common
+    ignition coil**: a spike on 1 and one on 4 come within 0.4 s of each
+    other no oftener than any other two cylinders' (these ten captures and `90`,
+    `91`, `94`: ×2.8 what chance gives, the others ×3.4 to ×5.5).
+  - *Ruled out before*: each cylinder's own spark (0x280's b4 − b1 moved
+    a bit or more in 13 % of `115`'s evaluations at a spike, 10 % at the
+    others; the knock control's retard nought on all four with the switch
+    closed on `98`, `102` and `115`, the three looked at); the plate
+    (still within half a degree); the fuel factor's map, which feeds 1 as
+    2 and 4 as 3 there. *Not ruled out*: what a cylinder is fed beyond
+    that factor, since no frame carries it.
+  - **What could be done**: a smaller swing of the loop at a light load,
+    as the idle has had since `85` (`../proposals.md` C35). No fault, and
+    nothing he feels is tied to it.
 - **The events are the S1 dips** (`tools/s3align.py`): half of 014's rises
   sit on a dip in the 1.5 s before (22 % by chance). **Whether it counts
   is decided by the load** (`refuted.md` C19): the A/C silences it, partly

@@ -93,7 +93,7 @@ stored value — the rule that counts a knock was changed for it in
 `ecuframe.py` and in the converter; the fuel factor runs at every
 load, and nothing measures a cylinder's mixture off the idle); **C30,
 what release 7 leaves, and C25's gate last**, each on what release 7's
-drive showed (22/12 night, `115`; **C33, the fuel cut held to a pedal let go**, came of it and was taken into `plan.md` by him on 23/12; **C34**, the cut's end, is what its image leaves); **C31, a target of a cylinder's own for the trim**, read
+drive showed (22/12 night, `115`; **C33, the fuel cut held to a pedal let go**, came of it and was taken into `plan.md` by him on 23/12; **C34**, the cut's end, is what its image leaves, **C35** what the counts at the switch were traced to); **C31, a target of a cylinder's own for the trim**, read
 and replayed the same night at his question, **taken by him into
 release 7** and gone from this list (`ecu/README.md`, *The trim's
 target*); **C28, the adaptations given where 032 stands**, reopened by
@@ -470,8 +470,8 @@ idle's and every loaded cell's. **Release 7's drive is read** (`115`):
 the spark no longer steps at the flag and **the counts did not fall with
 it** — 3.0 a minute beside a flip at that load for 3.7 before (S3), though
 what crosses the threshold there fell from 15 to 4 a minute; the 4 left
-are 1's and 4's while the switch is closed, their cause looked for on
-23/12 and not found. So
+are weak strokes at the lean end of the lambda loop's swing at a light
+load (S3, 23/12; C35). So
 the gate would silence counts whose cause is not named and which he does
 not feel as such; it gives the drive nothing, and **it stays last**. With that image, 204.1 whole (`C012`, `C013`) on a spare byte
 of 0x6B1, for the bands.
@@ -607,6 +607,23 @@ the same kind. *Against*: the room there is 23 bytes and holds it only
 without the factory's guard against an overflow; and how often it
 happens is not known. **To be read first** on release 9's drive
 (`tools/closedflag.py`): cuts that go on with the load back over 22.
+
+### C35. A smaller swing of the lambda loop at a light load
+
+*New 23/12, from the counts at the closed switch (`open.md` S3, *Read
+again at the desk*).* Off the idle the loop still moves the fuel by the
+factory's ramp and jump, about 3 % at a jump; the idle alone has had the
+smaller ones, since `85` (`swing6`). At 1,450–2,500 rpm and `A6` 24–45
+the weak strokes the ECU counts gather at the lean end of that swing: 13
+of `115`'s 18 within 0.24 s after the jump back to rich. **The change
+would be** the ramp and the jump lower in the light-load cells of the two
+gain maps (`0xA593`, `0xA5E7`), their ratio kept, as at the idle. *What it
+would give*: at most the counts there, from 4 to about 1.5 a minute if
+the lean end behaved as the rest does (*reasoned*); **nothing he feels is
+tied to them**. *Against*: the loop slower to follow a change of load,
+and the catalyst's own need of a swing; which cells, and how the change
+sits beside the idle's, is not read yet. **After release 9's drive**, and
+only if the counts are worth an image to him.
 
 ### C32. A table chosen over CAN — two versions in one image
 
