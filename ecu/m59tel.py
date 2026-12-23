@@ -2872,6 +2872,20 @@ def place(img=None, running=False, second=False, data=None):
     release, `tel6_data()`; the desk's own when None). Inside `with
     tel7():` `build_ring()` at `RING` too, the hook turned to it."""
     out = bytearray(img) if img is not None else bytearray(b"\xff" * 0x40000)
+    for at, code, hk in placed(running, second, data):
+        for off, (old, new) in hk.items():
+            if img is not None and bytes(out[off:off + len(old)]) != old:
+                raise ValueError(f"0x{off:05X} is not the original's call")
+            out[off:off + len(new)] = new
+        if any(b != 0xFF for b in out[at:at + len(code)]):
+            raise ValueError("the patch's place is not erased flash")
+        out[at:at + len(code)] = code
+    return bytes(out)
+
+
+def placed(running=False, second=False, data=None):
+    """What `place()` puts on an image: [(its place in erased flash, its
+    bytes, {the place of a hook: (the original's bytes, ours)})]."""
     a, code = build(second)
     parts = [(PATCH, code, hooks(a))]
     if second:
@@ -2904,15 +2918,7 @@ def place(img=None, running=False, second=False, data=None):
                           {m59tune.SPARK_HOOK: m59tune.spark_call()}))
             if data is None:
                 parts.append((m59tune.DATA, m59tune.data_bytes(), {}))
-    for at, code, hk in parts:
-        for off, (old, new) in hk.items():
-            if img is not None and bytes(out[off:off + len(old)]) != old:
-                raise ValueError(f"0x{off:05X} is not the original's call")
-            out[off:off + len(new)] = new
-        if any(b != 0xFF for b in out[at:at + len(code)]):
-            raise ValueError("the patch's place is not erased flash")
-        out[at:at + len(code)] = code
-    return bytes(out)
+    return parts
 
 
 def _listing(img, hk, at, n):

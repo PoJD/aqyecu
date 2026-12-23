@@ -9,7 +9,7 @@ and the recipes themselves. The converter's own notes are canfuel's
 ## Versions
 
 **An image is the owner's original and a recipe** (`m59img.RECIPES`,
-`spark_recipes.json`, `cyl_recipes.json`), never a file here. **From
+`spark_recipes.json`, `cyl_recipes.json`, `tune_recipes.json`), never a file here. **From
 20/12/2026 each has a number, its release**, which the ECU itself sends on
 0x6B2 and the tools at the car ask for (`--release N`);
 `tel_releases.json` maps it to the recipe, the commit and the whole
@@ -17,6 +17,7 @@ SHA-256. The images before that go by the recipe's name.
 
 | Release | Recipe | SHA-256 | In the car | First capture |
 |---|---|---|---|---|
+| 11 | `cylb-adv8-swing6-throttle-gate-wot4-air-target-closed-cut-cap-tel9` | `c6722e6c…2265` | not yet: the tools, the converter and the audit first | |
 | 10 | `cylb-adv8-swing6-throttle-gate-wot4-air-target-closed-cut-cap-tel8` | `d492cab2…ae5c` | **not yet: the next write** | |
 | **9** | `cylb-adv8-swing6-throttle-gate-wot4-air-target-closed-cut-tel8` | `eff80e17…43ca` | **23/12/2026, 01:49 — in the ECU now** | `116` |
 | 8 | `cylb-adv8-swing6-throttle-gate-wot4-air-target-tel8` | `7afbdac2…` | never (the base of 7) | |
@@ -73,7 +74,29 @@ about 0.8 % of fuel.
 
 ## Next — not cut yet
 
-Whatever joins release 10 before it is written gets a number of its own.
+Whatever joins release 10 or 11 before it is written gets a number of its
+own.
+
+---
+
+## Release 11 — built 23/12/2026, not written yet
+
+SHA-256 `c6722e6cf0451445e88270b4fe3274ccc7f7d2d50a9341c2b57bddb43a5a2265`;
+8,339 bytes from release 10, nearly all of them the frames' code.
+
+- **The spark and the fuel can be moved from the seat**: a step at a time
+  over CAN, 22 cells — the spark at full throttle at six engine speeds and
+  at part throttle at four, the fuel of each cylinder off the idle — put
+  back at the key or kept, no write needed. **At nought from the start: the
+  car runs as on release 10.**
+- **The first stored set to try is the four cylinders fed alike from 1,480
+  rpm** (C23): at part throttle +0.8 / +1.6 / −0.8 / −1.6 % of fuel on 1 /
+  2 / 3 / 4, at full throttle from 4,000 rpm 3 % more on 1 and 2.
+- **The ECU's frames are new**: 0x6B4, 0x6B5 and 0x6B6 for 0x6B0, 0x6B1
+  and 0x6B3 — its raw values, each once, the air mass meter's own reading
+  among them, the front probe's and the lambda controller's at every pass.
+  **A tool or a converter that reads the old three reads nothing here.**
+- Has release 10's load cap in it.
 
 ---
 

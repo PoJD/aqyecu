@@ -1346,12 +1346,82 @@ TELEMETRY8T_CODE = {
 CYL_RECIPES = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                            "cyl_recipes.json")
 
+# `...-tel9` (the owner, 23/12/2026: the frames made anew and the spark and
+# the fuel moved over CAN, in one write; frames.md, docs/proposals.md C32):
+# `...-tel8`'s records, requests, trim and wrapper with m59bus.py's three
+# frames in the place of 0x6B0, 0x6B1 and 0x6B3, and m59tune.py's
+# correction beside the maps. Its code is kept by version in
+# tel9_code.json (`m59bus.py --freeze`: the assembler's bytes as they
+# stood), and its recipes in tune_recipes.json (`m59tune.py recipe`):
+#
+#     {"NAME": {"from": "a ...-tel8 recipe that trims to targets, or a -tel9",
+#               "release": N, "code": VERSION,
+#               "sets": [{"why": "...", "fuel 1 part": 2, "full 4000": -1}],
+#               "default": 0, "why": "..."}}
+#
+# -- everything of `from` but its frames' code; `sets` the numbered
+# corrections 1, 2 ... in the flash (set 0 is always nought), a cell left
+# out 0; `default` the set a start without a kept one takes.
+TUNE_RECIPES = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                            "tune_recipes.json")
+TEL9_CODE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "tel9_code.json")
+
+
+def tel9_code(version, path=None):
+    """{address: (the original's byte, ours)} of a version of the code,
+    the call of its wrapper in the loop over the four cylinders with it."""
+    with open(path or TEL9_CODE, encoding="utf-8") as fh:
+        data = json.load(fh)
+    if str(version) not in data:
+        raise ValueError(f"no version {version!r} of the ...-tel9 code")
+    out = {a: v for a, v in TELEMETRY5_CODE.items()
+           if FUELSEL_CALL_AT <= a < FUELSEL_CALL_AT + len(FUELSEL_CALL)}
+    for a, run in data[str(version)].items():
+        now = bytes.fromhex(run["is"])
+        was = bytes.fromhex(run["was"]) if "was" in run else b"\xff" * len(now)
+        if len(was) != len(now):
+            raise ValueError(f"version {version}, 0x{a}: two lengths")
+        out.update({int(a, 16) + i: p for i, p in enumerate(zip(was, now))})
+    return out
+
+
+def tune_recipe(entry, recipes):
+    """RECIPES' form of one entry of tune_recipes.json."""
+    import m59tune
+    base = recipes.get(entry.get("from"))
+    if base is None:
+        raise ValueError(f"its `from`, {entry.get('from')!r}, is no recipe")
+    if base.get("target") is None or base.get("cylfuel") is None:
+        raise ValueError("its `from` must be a ...-tel8 recipe that trims to targets, "
+                         "or a ...-tel9 one")
+    release = entry.get("release")
+    if isinstance(release, bool) or not isinstance(release, int) or not 1 <= release <= 255:
+        raise ValueError("`release` is 1 to 255")
+    if any(r.get("fuelsave") == release for r in recipes.values()):
+        raise ValueError(f"release {release} is another recipe's")
+    sets = m59tune.sets_of(entry.get("sets", []))
+    default = entry.get("default", 0)
+    m59tune.data_bytes(sets, default)         # refuses a step out of its limits
+    frames = (tel9_code(base["tune"]["code"]) if base.get("tune")
+              else {**TELEMETRY4_CODE, **TELEMETRY8T_CODE})
+    code = {a: v for a, v in base["code"].items()
+            if a not in frames and a not in CYL_FUEL_CODE}
+    new = tel9_code(entry.get("code"))
+    hit = sorted(a for a in new if a in code or a in base["cells"])
+    if hit:
+        raise ValueError(f"the ...-tel9 code meets its `from`'s at 0x{hit[0]:05X}")
+    return dict(base, code={**code, **CYL_FUEL_CODE, **new}, fuelsave=release,
+                tune={"sets": sets, "default": default, "code": entry.get("code")})
+
 
 def cylfuel_recipe(entry, recipes):
     """RECIPES' form of one entry of cyl_recipes.json."""
     base = entry.get("from")
     if base not in recipes:
         raise ValueError(f"its `from`, {base!r}, is no recipe")
+    if recipes[base].get("tune"):
+        raise ValueError("its `from` is a ...-tel9 image: move the maps of the "
+                         "...-tel8 one it stands on, then `m59tune.py recipe` on that")
     maps = entry.get("maps")
     if not isinstance(maps, dict) or sorted(maps) != ["1", "2", "3", "4"]:
         raise ValueError("`maps` is not a map for each of the cylinders "
@@ -1816,11 +1886,12 @@ def load_spark_recipes(path=SPARK_RECIPES, recipes=RECIPES):
 
 
 def load_stored_recipes(recipes=RECIPES, stores=None):
-    """Adds the recipes of both stores -- spark_recipes.json and
-    cyl_recipes.json -- to `recipes`, each after the one it stands on,
+    """Adds the recipes of the three stores -- spark_recipes.json,
+    cyl_recipes.json and tune_recipes.json -- to `recipes`, each after the one it stands on,
     whichever file that is in; returns their names in that order."""
     if stores is None:
-        stores = ((SPARK_RECIPES, spark_recipe), (CYL_RECIPES, cylfuel_recipe))
+        stores = ((SPARK_RECIPES, spark_recipe), (CYL_RECIPES, cylfuel_recipe),
+                  (TUNE_RECIPES, tune_recipe))
     waiting = []
     for path, make in stores:
         if os.path.exists(path):
@@ -1910,7 +1981,8 @@ def shaped(orig, name):
     if rec.get("cylfuel"):
         save = rec.get("fuelsave")
         want = {**CYL_FUEL_CODE,
-                **(TELEMETRY8T_CODE if rec.get("target") is not None
+                **(tel9_code(rec["tune"]["code"]) if rec.get("tune")
+                   else TELEMETRY8T_CODE if rec.get("target") is not None
                    else TELEMETRY8_CODE if rec.get("trim") is not None
                    else TELEMETRY7_CODE if rec.get("probe")
                    else TELEMETRY6_CODE if save is not None
@@ -1923,6 +1995,13 @@ def shaped(orig, name):
                                   rec.get("fuelsel", False) and save is None,
                                   save, rec.get("trim"), rec.get("target")).items():
             img[a] = b
+        if rec.get("tune"):
+            import m59tune
+            data = m59tune.data_bytes(rec["tune"]["sets"], rec["tune"]["default"])
+            lo, hi = m59tune.DATA, m59tune.DATA + len(data)
+            if any(b != 0xFF for b in orig[lo:hi]):
+                raise ValueError(f"0x{lo:05X}-0x{hi - 1:05X} is not erased flash")
+            img[lo:hi] = data
     changes = [(a, orig[a], img[a]) for a in range(len(img))
                if img[a] != orig[a] and not BALANCE[0] <= a < BALANCE[1]]
     _balance(img, sum(new - old for _, old, new in changes))
@@ -1957,6 +2036,9 @@ def shaped_cells(name):
         allowed.update(range(TEL8_DATA_AT, TEL8_DATA_AT + 3))
     if rec.get("target") is not None:
         allowed.update(range(TEL8_TARGET_AT, TEL8_TARGET_AT + 8))
+    if rec.get("tune"):
+        import m59tune
+        allowed.update(range(m59tune.DATA, m59tune.DATA_END))
     return allowed
 
 

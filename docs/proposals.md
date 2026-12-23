@@ -417,7 +417,10 @@ At a cruise 3 and 4 get up to 1.6 % less than today and 1 and 2 as much
 more; **at full throttle over 4,000 rpm 2 (and 1) 3.1 % more, 3 and 4 no
 less**. It takes the place of the factory's split (`--share 1,4`),
 written here first the same day: that levels the same two contrasts but
-leaves 2 with the least fuel.
+leaves 2 with the least fuel. **Release 11 carries it as its set 1, in
+whole steps** (C32): at part throttle +1 / +2 / −1 / −2 on 1 / 2 / 3 / 4,
+from 4,000 rpm at full throttle +4 on 1 and 2 — each contrast left within
+about a step, the four's mean unmoved.
 
 - **2's knock at full throttle is mostly gone already** (`ecuframe.py
   --knocks`, single steps at `A6` 128 and over): 13 on 2 and 8 on 3 on
@@ -658,8 +661,10 @@ moved by a step over CAN, in RAM or the kept RAM, the fuel too, to find
 the optimum by driving; and several versions in the flash, the choice
 kept. **Taken up by him 23/12: the frames first, then the code. Both are
 written and stand at the desk** (`ecu/m59bus.py`, `ecu/frames.md`,
-`ecu/m59tune.py`); **no recipe builds them into an image yet, and nothing
-of it is in the plan.***
+`ecu/m59tune.py`), and release 11 is the image with them** (`ecu/README.md`,
+*The frames made anew and the tuning over CAN*; release 10's load cap in
+it, C23 its set 1), built 23/12 and not written: the tools, the converter
+and the audit come first.*
 
 **The proposal: one correction added to the maps, not second maps.** A
 small table in RAM, nought by default:
@@ -755,8 +760,8 @@ like — the spring's session (`plan.md` Step 3, B) is what reads that.
 
 *New 23/12, the owner's: 2 looks the best filled and so the one that
 knocks, and the spark is taken from all four for it; could 2 have a
-standing correction of its own, at load? **After C32's image is put
-together**, his word.*
+standing correction of its own, at load? **Not in C32's image, his word
+the same day: it stays a proposal.***
 
 **What the drives say** (`ecuframe.py --knocks`, single steps at `A6` 110
 and over, 4,800–5,900 rpm, before release 3's row): **1 / 11 / 8 / 1
@@ -788,8 +793,8 @@ thought of; they become the four cylinders' spark at full throttle, fading
 in from 4,000 rpm to 4,600. Held to −4 to +4 steps, ahead of the ECU's best
 never.
 
-- **Before the image, not after it**, if it is wanted: afterwards it is
-  another write, and another meaning of a kept record.
+- **It would be a write of its own**, and the kept record would mean
+  another thing (its seed, the release, tells the two apart).
 - **To read first**: which registers the ignition routine has free there —
   it is the most time-bound code of the ECU —, and that 0x280's `b4 − b1`
   (`knockbus.py`) then shows the standing step as well as a knock's.

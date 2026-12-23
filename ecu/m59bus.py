@@ -23,10 +23,12 @@ Holds no ECU code but this project's own. Standard library only.
 
 import argparse
 import collections
+import json
 import os
 import sys
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
 import m59tel as t   # noqa: E402
 import m96dis        # noqa: E402
 from m96asm import Asm  # noqa: E402
@@ -414,6 +416,47 @@ def build(run=None, sel=None):
     return a, a.finish()
 
 
+# ------------------------------------------------- the code as an image has it
+
+FROZEN = os.path.join(HERE, "tel9_code.json")
+
+
+def image_code():
+    """Every byte of the code `...-tel9` adds to the original, the desk's
+    data left out: {address: (the original's byte, ours)}."""
+    out = {}
+    with t.tel9(), t.target():
+        for at, code, hk in t.placed(second=True, data=b""):
+            out.update({at + i: (0xFF, b) for i, b in enumerate(code)})
+            for off, (old, new) in hk.items():
+                out.update({off + i: (o, b) for i, (o, b) in enumerate(zip(old, new))})
+        out.update({t.WRAP + i: (0xFF, b) for i, b in enumerate(t.build_wrap()[1])})
+    return out
+
+
+def freeze(version, path=FROZEN):
+    """The code kept under a version (`tel9_code.json`), which a recipe
+    names: an image is built from the bytes kept, whatever the source is
+    by then. A version is never written over with other bytes unless no
+    release has it (the caller's to know)."""
+    data = {}
+    if os.path.exists(path):
+        with open(path, encoding="utf-8") as fh:
+            data = json.load(fh)
+    code, runs = image_code(), []
+    for a in sorted(code):
+        if not runs or a != runs[-1][0] + len(runs[-1][1]):
+            runs.append((a, [], []))
+        runs[-1][1].append(code[a][0])
+        runs[-1][2].append(code[a][1])
+    data[str(version)] = {
+        f"{a:05X}": {**({} if set(was) == {0xFF} else {"was": bytes(was).hex()}),
+                     "is": bytes(now).hex()} for a, was, now in runs}
+    with open(path, "w", encoding="utf-8") as fh:
+        fh.write(json.dumps(data, indent=1) + "\n")
+    return len(code)
+
+
 # --------------------------------------------------------------- the desk
 
 def cells_of(can_id, page=None, cylinder=None):
@@ -727,7 +770,14 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=" ".join(__doc__.split("\n\n")[0].split()))
     ap.add_argument("--image", help="the original image, to check the places in it")
     ap.add_argument("--listing", action="store_true", help="the code as m96dis.py reads it back")
+    ap.add_argument("--freeze", type=int, metavar="VERSION",
+                    help="keep the code as it stands under this version in tel9_code.json, "
+                         "which the recipes build from; only while no release has the version")
     a = ap.parse_args(argv)
+    if a.freeze is not None:
+        print(f"version {a.freeze}: {freeze(a.freeze)} bytes of code kept in "
+              f"{os.path.basename(FROZEN)}")
+        return 0
     img = None
     if a.image:
         with open(a.image, "rb") as f:

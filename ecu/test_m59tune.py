@@ -2,11 +2,15 @@
 """The spark and the fuel tuned over CAN (m59tune.py; docs/proposals.md
 C32): the desk's checks as tests, the rules in Python. No ECU image."""
 
+import json
 import os
 import sys
 import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import m59bus         # noqa: E402
+import m59img         # noqa: E402
+import m59tel as t    # noqa: E402
 import m59tune as u   # noqa: E402
 
 
@@ -61,6 +65,89 @@ class TheRules(unittest.TestCase):
                     dict(sets=((0,) * 22, u.unpack(u.pack({11: -1})))), dict(sets=())):
             with self.assertRaises(ValueError):
                 u.data_bytes(**bad)
+
+
+class TheImage(unittest.TestCase):
+    """The `...-tel9` image form: m59img.py's recipes and the code kept."""
+
+    BASE = "cylb-adv8-swing6-throttle-gate-wot4-air-target-closed-cut-cap-tel8"
+
+    def recipe(self, **more):
+        return m59img.tune_recipe({"from": self.BASE, "release": 255, "code": 1, **more},
+                                  dict(m59img.RECIPES))
+
+    def test_the_last_version_kept_is_the_source(self):
+        with open(m59img.TEL9_CODE, encoding="utf-8") as fh:
+            last = max(json.load(fh), key=int)
+        kept = m59img.tel9_code(last)
+        built = m59bus.image_code()
+        with t.tel9():
+            old, new = t.wrap_call()
+        call = {t.CYL_CALL + i: b for i, b in enumerate(new)}
+        self.assertEqual({a: b for a, (_, b) in kept.items()},
+                         {**{a: b for a, (_, b) in built.items()}, **call})
+        self.assertEqual({a: v for a, v in kept.items() if a not in call}, built)
+
+    def test_the_same_way_gives_the_older_design_m59img_keeps(self):
+        out = {}
+        with t.tel8(), t.target():
+            for at, code, hk in t.placed(second=True, data=b""):
+                out.update({at + i: b for i, b in enumerate(code)})
+                for off, (_, new) in hk.items():
+                    out.update({off + i: b for i, b in enumerate(new)})
+            out.update({t.WRAP + i: b for i, b in enumerate(t.build_wrap()[1])})
+        kept = {a: b for a, (_, b) in {**m59img.TELEMETRY4_CODE,
+                                       **m59img.TELEMETRY8T_CODE}.items()}
+        self.assertEqual({a: kept.get(a) for a in out}, out)
+        self.assertEqual(set(kept) - set(out),
+                         {a for a in kept if m59img.FUELSEL_CALL_AT <= a
+                          < m59img.FUELSEL_CALL_AT + 3})
+
+    def test_a_recipe_takes_the_frames_and_leaves_the_rest(self):
+        base, r = m59img.RECIPES[self.BASE], self.recipe()
+        for k in ("base", "rows", "idle", "remap", "cylfuel", "cells", "trim", "target"):
+            self.assertEqual(r[k], base[k])
+        self.assertEqual((r["fuelsave"], r["tune"]["default"]), (255, 0))
+        self.assertEqual(r["tune"]["sets"], [(0,) * u.CELLS])
+        ours = {**m59img.CYL_FUEL_CODE, **m59img.tel9_code(1)}
+        self.assertEqual({a: v for a, v in r["code"].items() if a in ours}, ours)
+        # beside it the base's own alone: the overrun's fuel cut
+        self.assertEqual({a for a in r["code"] if a not in ours},
+                         {a for a, (old, new) in base["code"].items()
+                          if 0x21570 <= a < 0x21580})
+        self.assertTrue(any(0x21570 <= a < 0x21580 for a in r["code"]))
+
+    def test_what_it_refuses(self):
+        for bad in (dict(release=10), dict(release=0), dict(code=99), dict(default=1),
+                    dict(sets=[{"why": "nothing"}]), dict(sets=[{"fuel 5 part": 1}]),
+                    dict(sets=[{"fuel 1 low": -1}]), dict(sets=[{"full 4000": 5}]),
+                    dict(sets=[{"full 4000": 1.5}])):
+            with self.assertRaises(ValueError, msg=bad):
+                self.recipe(**bad)
+        with self.assertRaises(ValueError):
+            m59img.tune_recipe({"from": "cylb-adv8-swing6-throttle-gate-wot4-air-tel8",
+                                "release": 255, "code": 1}, dict(m59img.RECIPES))
+        rec = dict(m59img.RECIPES, x=self.recipe())
+        maps = {str(c): [list(r) for r in rows] for c, rows in rec["x"]["cylfuel"].items()}
+        with self.assertRaisesRegex(ValueError, "tel9"):
+            m59img.cylfuel_recipe({"from": "x", "maps": maps}, rec)
+
+    def test_the_sets_by_name(self):
+        n = u.cell_names()
+        self.assertEqual((len(n), n[0], n[9], n[10], n[21]),
+                         (u.CELLS, "full 3000", "part 5000", "fuel 1 part", "fuel 4 high"))
+        s = u.sets_of([{"why": "x", "fuel 2 part": 2, "full 4000": -1}])
+        self.assertEqual((s[1][u.cell_of("fuel", 2, "part")], s[1][u.cell_of("full", 4000)]),
+                         (2, -1))
+
+    def test_release_11s_first_set(self):
+        """C23 in whole steps: no fuel together, at full throttle none less."""
+        r = [x for x in m59img.RECIPES.values() if x.get("tune") and x["fuelsave"] == 11][0]
+        self.assertEqual(r["tune"]["default"], 0)
+        s = r["tune"]["sets"][1]
+        self.assertEqual([s[u.cell_of("fuel", c, "part")] for c in (1, 2, 3, 4)], [1, 2, -1, -2])
+        self.assertEqual([s[u.cell_of("fuel", c, "high")] for c in (1, 2, 3, 4)], [4, 4, 0, 0])
+        self.assertFalse(any(s[:10]))
 
 
 if __name__ == "__main__":

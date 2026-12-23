@@ -6,6 +6,9 @@ code that adds the correction to the maps, and the same rules in Python.
     python3 ecu/m59tune.py              # the code's sizes, the desk's checks
     python3 ecu/m59tune.py --listing    # and the code as m96dis.py reads it back
     python3 ecu/m59tune.py --image ORIG # and its places in the original image
+    python3 ecu/m59tune.py recipe NEW ORIG --from BASE --release N --code VERSION
+        [--set "WHY: CELL=N, CELL=N" ...] --why ".." --write   # an image with it
+    python3 ecu/m59tune.py image ORIG --recipe NAME   # the checks on that very image
 
 **One correction beside the maps, nought until asked for** -- 22 cells of
 four bits, signed, two a byte (the lower cell the lower half):
@@ -32,7 +35,9 @@ Holds no ECU code but this project's own. Standard library only.
 """
 
 import argparse
+import json
 import os
+import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -128,6 +133,29 @@ def unpack(data):
     out = []
     for b in bytes(data):
         out += [(v ^ 8) - 8 for v in (b & 15, b >> 4)]
+    return out
+
+
+def cell_names():
+    """The cells' names in their order, as a recipe and a tool write them:
+    "full 4000", "part 2000", "fuel 1 part", "fuel 1 low", "fuel 1 high"."""
+    return ([f"full {r}" for r in SPARK_FULL_RPM] + [f"part {r}" for r in SPARK_PART_RPM]
+            + [f"fuel {c} {k}" for c in (1, 2, 3, 4) for k in ("part", "low", "high")])
+
+
+def sets_of(entries):
+    """A recipe's `sets` as lists of 22 steps, set 0 (nought) before them."""
+    names, out = cell_names(), [(0,) * CELLS]
+    if not isinstance(entries, list):
+        raise ValueError("`sets` is a list")
+    for e in entries:
+        odd = sorted(set(e) - set(names) - {"why"})
+        if odd:
+            raise ValueError(f"no cell {odd[0]!r} (they are: {', '.join(names)})")
+        v = [e.get(n, 0) for n in names]
+        if any(isinstance(x, bool) or not isinstance(x, int) for x in v) or not any(v):
+            raise ValueError("a set is whole steps, one of them at least not 0")
+        out.append(tuple(v))
     return out
 
 
@@ -986,7 +1014,205 @@ def _checks_image(img, rnd):
     return out
 
 
+def image_checks(orig, name):
+    """[(what, passed)] on the image a recipe builds, as the write would
+    send it -- its own maps, sets, release and compatibility, no desk's
+    data: the first start, the correction at nought, each numbered set
+    loaded, a set kept over the key; and [(set, rpm, load, the four
+    bytes of the maps, the four with the set)] on `docs/proposals.md`
+    C23's grid."""
+    import m59img
+    img = m59img.shaped(orig, name)[0]
+    rec = m59img.RECIPES[name]
+    sets, default = rec["tune"]["sets"], rec["tune"]["default"]
+    out, rows = [], []
+    with t.tel9(), t.target():
+        built = m59bus.image_code()
+        out.append(("every byte of the ...-tel9 code is the source's as it stands",
+                    all(img[a] == b for a, (_, b) in built.items())))
+
+        def new(kam=None):
+            d = Desk(flash=img, kam=kam)
+            d.ecu.extra = {**t.DESK_CELLS, 0xCDFB: 0}
+            d.release = rec["fuelsave"]
+            d.ecu.boot()
+            d.ecu.burst()
+            return d
+
+        d = new()
+        st = d.ecu.status()
+        idle = [rec["cylfuel"][c][0][0] for c in t.FIRING]
+        r = d.read()
+        out.append((f"a start on an empty RAM: 0x6B2 says release {st[1]} and the maps' own "
+                    f"idle bytes, the correction is set {r['set']}, its record whole",
+                    st[1] == rec["fuelsave"] and list(st[2:6]) == idle
+                    and r["whole"] and r["set"] == default and r["cells"] == list(sets[default])))
+        if not any(sets[default]):
+            out.append(("at nought the spark's hook adds nothing, at every speed to 6,800 rpm "
+                        "and any load",
+                        not any(d.spark(s, load)[0] for s in range(171)
+                                for load in (20, 70, 86, 110, 140))))
+        d.ecu.run(burst=1)
+        seen = {}
+        for k in range(1, 41):
+            d.ecu.run(burst=k & 15)
+            if k & 1:
+                f = m59bus.decode(m59bus.REST, m59bus._bytes(d.ecu, m59bus.REST))
+                seen[f["page"]] = f
+        out.append(("the engine running, 0x6B6 goes through all its pages",
+                    set(seen) == set(range(m59bus.LAST_PAGE + 1))))
+        words = {}
+
+        def word(rec_, p, rpm, load):
+            k = (rec_, p, rpm, load)
+            if k not in words:
+                words[k] = fuel_run(img, {}, rec_, p, rpm // RPM, load)[0]
+            return words[k]
+
+        plain = record(release=rec["fuelsave"])
+        for i, cells in enumerate(sets):
+            d = new()
+            d.ask(OP_LOAD, i)
+            r = d.read()
+            out.append((f"set {i} asked for: taken, its {sum(map(bool, cells))} cells in the "
+                        f"record", r["whole"] and not r["refused"] and r["set"] == i
+                        and r["cells"] == list(cells)))
+            good, now = True, d.record()
+            for rpm in (800, 1000, 1240, 1480, 2000, 2520, 3000, 3520, 4000, 5000, 6240):
+                for load in (20, 36, 43, 50, 60, 70, 90, 110, 130):
+                    was = [word(plain, p, rpm, load) for p in range(4)]
+                    got = [word(now, p, rpm, load) for p in range(4)]
+                    good &= got == [fuel_word(w, cells, t.FIRING[p], rpm // RPM, load)
+                                    for p, w in enumerate(was)]
+                    if i:
+                        rows.append((i, rpm, load, *(
+                            [w[t.FIRING.index(c)] / 256 for c in (1, 2, 3, 4)]
+                            for w in (was, got))))
+            out.append((f"set {i}'s fuel through the image's wrapper and the ECU's own lookup "
+                        f"is the rule's on its maps, 99 points a cylinder", good))
+            if i:
+                good = all(d.spark(s, load)[0] == spark_step(cells, s, load)
+                           for s in range(20, 171, 3) for load in (30, 86, 130))
+                d.ask(OP_KEEP)
+                x = new(d.ecu.kam)
+                r = x.read()
+                out.append((f"set {i}'s spark is the rule's; kept, it stands after the key",
+                            good and r["whole"] and r["kind"] == "KEPT" and r["set"] == i
+                            and r["cells"] == list(cells)))
+    return out, rows
+
+
+def image(argv):
+    """`image ORIG --recipe NAME`: `image_checks()` and the table."""
+    ap = argparse.ArgumentParser(prog="m59tune.py image", description="the desk's checks on "
+                                 "the very image a ...-tel9 recipe builds")
+    ap.add_argument("orig", help="the original image")
+    ap.add_argument("--recipe", required=True)
+    a = ap.parse_args(argv)
+    import m59img
+    if not m59img.RECIPES.get(a.recipe, {}).get("tune"):
+        raise ValueError(f"{a.recipe!r} is no ...-tel9 recipe")
+    with open(a.orig, "rb") as fh:
+        out, rows = image_checks(fh.read(), a.recipe)
+    for what, ok in out:
+        print(("ok     " if ok else "WRONG  ") + what)
+    last = None
+    for i, rpm, load, was, got in rows:
+        if i != last:
+            print(f"\nset {i}, the bytes of cylinders 1 2 3 4 (128 = the lookup's 1.0):\n"
+                  f"   rpm   A6   the maps                        with the set")
+            last = i
+        if was != got:
+            print(f"  {rpm:4d}  {load:3d}   " + " ".join(f"{v:6.1f}" for v in was) + "     "
+                  + " ".join(f"{v:6.1f}" for v in got))
+    return 0 if all(ok for _, ok in out) else 1
+
+
+def make(orig, name, entry):
+    """(the built image) of a recipe not stored yet; refuses one
+    `m59img.verify()` does not pass."""
+    import m59img
+    if not re.fullmatch(r"[a-z0-9]+(-[a-z0-9]+)*-tel9", name):
+        raise ValueError(f"{name!r}: a name is lower-case words and figures joined by "
+                         "hyphens and ends in -tel9 (the routines know an image's frames "
+                         "by its name's ending)")
+    if name in m59img.RECIPES:
+        raise ValueError(f"{name!r} is a recipe already")
+    m59img.RECIPES[name] = m59img.tune_recipe(entry, m59img.RECIPES)
+    try:
+        img, _ = m59img.shaped(orig, name)
+        bad = m59img.verify(orig, img, 0, recipe=name)
+    finally:
+        del m59img.RECIPES[name]
+    if bad:
+        raise ValueError("the built image fails verify(): " + "; ".join(bad))
+    return img
+
+
+def recipe(argv):
+    """`recipe NEW ORIG --from BASE --release N [--set ...] --why ".." --write`."""
+    import hashlib
+    import m59img
+    ap = argparse.ArgumentParser(prog="m59tune.py recipe", description="a ...-tel9 image: "
+                                 "BASE's maps, trim and code with the frames of frames.md "
+                                 "and this correction beside the maps")
+    ap.add_argument("name")
+    ap.add_argument("orig", help="the original image")
+    ap.add_argument("--from", dest="base", required=True)
+    ap.add_argument("--release", type=int, required=True)
+    ap.add_argument("--code", type=int, required=True, metavar="VERSION",
+                    help="the code's version in tel9_code.json")
+    ap.add_argument("--set", action="append", default=[], metavar="'WHY: CELL=N, CELL=N'",
+                    help="a numbered correction, in its order from 1 (cells: "
+                         + ", ".join(cell_names()) + ")")
+    ap.add_argument("--default", type=int, default=0, help="the set a start without a kept "
+                    "one takes (0: nought, the maps as they are)")
+    ap.add_argument("--why", default="")
+    ap.add_argument("--write", action="store_true", help="store it in tune_recipes.json")
+    a = ap.parse_args(argv)
+    if a.write and not a.why.strip():
+        raise ValueError("--write needs --why")
+    sets = []
+    for spec in a.set:
+        why, _, cells = spec.rpartition(":")
+        e = {"why": why.strip()}
+        for c in cells.split(","):
+            k, _, v = c.partition("=")
+            e[k.strip()] = int(v)
+        sets.append(e)
+    entry = {"from": a.base, "release": a.release, "code": a.code, "sets": sets,
+             "default": a.default, "why": a.why}
+    with open(a.orig, "rb") as fh:
+        orig = fh.read()
+    img = make(orig, a.name, entry)
+    base = m59img.shaped(orig, a.base)[0]
+    lo, hi = m59img.BALANCE
+    n = sum(x != y for i, (x, y) in enumerate(zip(img, base)) if not lo <= i < hi)
+    print(f"{a.name}: release {a.release}, {n} bytes from {a.base} besides the balance; "
+          f"{len(sets)} numbered sets, the default {a.default}")
+    print(f"  sha256 {hashlib.sha256(img).hexdigest()}  (verify: OK)")
+    if a.write:
+        data = {}
+        if os.path.exists(m59img.TUNE_RECIPES):
+            with open(m59img.TUNE_RECIPES, encoding="utf-8") as fh:
+                data = json.load(fh)
+        data[a.name] = entry
+        with open(m59img.TUNE_RECIPES, "w", encoding="utf-8") as fh:
+            fh.write(json.dumps(data, indent=1, ensure_ascii=False) + "\n")
+        print(f"  stored in {os.path.basename(m59img.TUNE_RECIPES)}")
+    else:
+        print("  not stored: --write keeps it")
+    return 0
+
+
 def main(argv=None):
+    argv = sys.argv[1:] if argv is None else argv
+    if argv[:1] in (["recipe"], ["image"]):
+        try:
+            return {"recipe": recipe, "image": image}[argv[0]](argv[1:])
+        except ValueError as e:
+            print(f"m59tune.py: {e}", file=sys.stderr)
+            return 2
     ap = argparse.ArgumentParser(description=" ".join(__doc__.split("\n\n")[0].split()))
     ap.add_argument("--image", help="the original image, to check the places and the fuel in it")
     ap.add_argument("--listing", action="store_true", help="the code as m96dis.py reads it back")

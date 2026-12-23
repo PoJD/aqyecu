@@ -26,8 +26,8 @@ SHA-256; every image is checked against it before use.
 | `m96dis.py` | a small MCS-96 disassembler: a listing of any range of an image, or every instruction that names an address (`--xref`); reads only |
 | `lambdasim.py` | the front lambda controller's update as the listing reads, against a pure delay: what a step of the bias is worth; holds no ECU code and reads no image |
 | `m59tel.py` | the ECU's own frame, 0x6B0: its layout (the one description every reader works from), the source of the 404 bytes that make the ECU send it, and their desk checks; holds no ECU code |
-| `m59bus.py`, [`frames.md`](frames.md) | **the frames designed anew**, 0x6B4, 0x6B5 and 0x6B6 in the place of 0x6B0, 0x6B1 and 0x6B3 (`…-tel9`; *the owner*, 23/12/2026): the layout, the code, the reading, the desk checks; in no image yet |
-| `m59tune.py` | **the spark and the fuel off the idle moved over CAN** (`…-tel9`; `docs/proposals.md` C32): the correction's record, the requests, the code beside the maps, the same rules in Python, the desk checks; in no image yet |
+| `m59bus.py`, [`frames.md`](frames.md) | **the frames designed anew**, 0x6B4, 0x6B5 and 0x6B6 in the place of 0x6B0, 0x6B1 and 0x6B3 (`…-tel9`; *the owner*, 23/12/2026): the layout, the code, the reading, the desk checks; `--freeze` keeps the code by version in `tel9_code.json`, which the images are built from |
+| `m59tune.py` | **the spark and the fuel off the idle moved over CAN** (`…-tel9`; `docs/proposals.md` C32): the correction's record, the requests, the code beside the maps, the same rules in Python, the desk checks; **`recipe`** builds an image with it (`tune_recipes.json`), **`image`** runs the checks on that very image |
 | `m96asm.py` | what `m59tel.py` and `cylfuel.py`'s loop are written with: an assembler for the MCS-96 instruction forms they use, and an interpreter of them — and of what the ECU's own map lookup is written in — for the desk checks |
 | `test_m59img.py`, `test_sparkmap.py`, `test_cylfuel.py`, `test_flash_m59.py`, `test_m96dis.py`, `test_lambdasim.py`, `test_m59tel.py`, `test_m59bus.py`, `test_m59tune.py` | the tests, on a synthetic image, a fake `ecuflash`, hand-built instruction bytes, the controller's model and the frame's code run at the desk (CI runs them) |
 
@@ -5956,6 +5956,66 @@ reasoned, the crystal not read off the board*):
   unsettled from that second; the four from there are the image's (B),
   and the next start is the last record's again.
 - **The filter of a capture is `…-tel7`'s** (`|6B0|6B1|6B2|6B3`).
+
+## The frames made anew and the tuning over CAN — `…-tel9`: release 11, built 23/12/2026 at the desk, not written yet
+
+*The owner*, 23/12/2026: the frames designed clean, the ECU's raw values,
+nothing sent twice, the converter and the MFD changed with them; and the
+spark and the fuel moved from the seat, so that the next steps need no
+write. **One image and one write with release 10's load cap.**
+
+**`cylb-adv8-swing6-throttle-gate-wot4-air-target-closed-cut-cap-tel9`,
+release 11**, SHA-256
+`c6722e6cf0451445e88270b4fe3274ccc7f7d2d50a9341c2b57bddb43a5a2265`, stands on
+release 10's recipe and keeps everything it feeds and sparks: the maps, the
+trim with its target, the overrun's cut, the cap, the kept records'
+compatibility. What is new:
+
+- **Three frames in the place of three**: 0x6B4 on every pass, 0x6B5 a
+  cylinder a pass, 0x6B6 every other pass by pages
+  ([`frames.md`](frames.md) has every byte). **0x6B0, 0x6B1 and 0x6B3 are
+  gone**; 0x6B2 (the idle's four bytes) and 0x6B8 (the requests) stay.
+- **The correction beside the maps** (`m59tune.py`): 22 cells, a step each
+  way at a time over 0x6B8, on 0x6B6's pages 7 and 8. **At nought from the
+  start, so the image is release 10 until something is asked of it.** What
+  the cells are, their limits and the requests: `docs/proposals.md` C32.
+- **One numbered set in the flash, C23** — the four cylinders fed alike
+  from 1,480 rpm, in whole steps of the fuel factor: at part throttle +1 /
+  +2 / −1 / −2 on cylinders 1 / 2 / 3 / 4, at full throttle from 4,000 rpm
+  +4 / +4 / 0 / 0. Over the 32 minutes `tools/probedrive.py` reads on
+  `102`–`116` it leaves 1 less 4 off by 1.3 steps for 3.5 and 2 less 3 by
+  0.9 for 2.9, and the four's mean where it was.
+
+**How the image is made.** The code is assembled once and kept by version
+in `tel9_code.json` (`m59bus.py --freeze N`; 6,603 bytes, the call in the
+loop over the cylinders beside them), and a recipe in `tune_recipes.json`
+names the version: an image that is in the car is built again from the
+bytes kept, whatever the source has become. `test_m59tune.py` holds the
+last version to the source, and the same way of taking the code to
+`…-tel8`'s bytes in `m59img.py`.
+
+```
+python3 ecu/m59tune.py recipe NEW ORIG --from cylb-adv8-swing6-throttle-gate-wot4-air-target-closed-cut-cap-tel8
+    --release N --code 1 --set "WHY: fuel 1 part=1, full 4000=-1" --why ".." --write
+python3 ecu/m59tune.py image ORIG --recipe NEW
+```
+
+**Checked at the desk on the very image** (`m59tune.py image`; the original
+in the scratchpad): every byte of the code is the source's; the first start
+on an empty RAM says release 11, set B and set 0; at nought the spark's
+hook adds nothing at any speed and load; each set loaded gives the rule's
+fuel through the ECU's own lookup and the rule's spark, and a kept one
+stands after the key; 0x6B6 goes through its nine pages. `cylfuel.py code`
+finds the maps' four bytes at every one of 65,536 points, and
+`sparkmap.py`'s `closed`, `cut`, `cap` and `air` read as on release 10.
+`m59img.py verify`: OK, 8,339 bytes from release 10 besides the balance.
+
+**Not known until it runs**: what a pass costs. At the desk 208
+instructions on the mean for `…-tel8`'s 148, with every cell set some 630
+more at full throttle — under a millisecond of the pass's ten
+(*reasoned*); `tools/bursttime.py` reads it on the first drive.
+**Before the write**: the tools and the converter that read the new
+frames, and the audit. **Rollback: release 9.**
 
 ## The procedure
 

@@ -390,11 +390,20 @@ def selects(img):
     return bytes(img[a:a + len(m59img.CYL_FUEL_PATCH)]) == m59img.CYL_FUEL_PATCH5
 
 
+def tunes(img):
+    """Whether a file's wrapper is `...-tel9`'s: `...-tel8`'s with the
+    tuning's fuel on the lookup's answer from 1,480 rpm (m59tune.py)."""
+    with m59tel.tel9():
+        w = m59tel.build_wrap()[1]
+    a = m59img.FUELSEL_WRAP_AT
+    return selects(img) and bytes(img[a:a + len(w)]) == w
+
+
 def saves(img):
     """Whether a file's wrapper is `...-tel6`'s or `...-tel8`'s: it reads
     the format 6 status, the four may be saved in the ECU's kept memory."""
     a = m59img.FUELSEL_WRAP_AT
-    return selects(img) and bytes(img[a:a + len(m59img.FUELSEL6_WRAP)]) in (
+    return tunes(img) or selects(img) and bytes(img[a:a + len(m59img.FUELSEL6_WRAP)]) in (
         m59img.FUELSEL6_WRAP, m59img.FUELSEL8_WRAP)
 
 
@@ -402,7 +411,8 @@ def trims(img):
     """Whether a file's wrapper is `...-tel8`'s: it takes the status's
     four for the ECU's own source too -- the four the trim has reached."""
     a = m59img.FUELSEL_WRAP_AT
-    return selects(img) and bytes(img[a:a + len(m59img.FUELSEL8_WRAP)]) == m59img.FUELSEL8_WRAP
+    return tunes(img) or (
+        selects(img) and bytes(img[a:a + len(m59img.FUELSEL8_WRAP)]) == m59img.FUELSEL8_WRAP)
 
 
 def maps_of(img):
