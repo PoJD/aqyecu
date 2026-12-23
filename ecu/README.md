@@ -524,6 +524,28 @@ pedal*):
   `0x0B87B` by `FF` bit 2.
 - **What the flag does on the road**: `open.md` S12 (the jerk at a
   light held pedal) and S31 (the jerk as the pedal is released).
+- **What else reads the flag** (23/12, the 68 places that test `88` bit 1
+  found in the image, each read a few instructions either side; what a
+  cell is for is said only where its readers were followed). *Into the
+  spark*: the table's choice (above); the knock control's stored
+  retards, kept apart for the two states, by cylinder (`CDEE` clear,
+  `CE10` set: `0x0F8C8`, `0x11963`, `0x2193F`); the terms of the start
+  and the warm-up (`0x108AD`, `0x1F78D`); the filter of the driver's
+  wish (`0x2866B`: two constants of its own with the flag set), whose
+  distance from the engine's torque becomes a retard (`D40D`) for all
+  four; and the transient's retard `D2A3`, held at nought with the flag
+  set (`0x2900C`). *Into the fuel*: the overrun's cut (below) and
+  nothing else found — the fuel factor by cylinder asks `88` bit 2 and
+  the camshaft's phase alone (*A factor for each cylinder*). *Into the
+  misfire detection*: nothing. The rest are the idle's control, the
+  learning of the plate's stop and the altitude, the bus's throttle
+  byte (`0x24F38`) and conditions of diagnoses; **not followed to what
+  they move**: `0x205A2`, `0x209F8`, `0x1CC2A`, `0x283BC`. **The damping of the driveline's shuffle** (`D09B`,
+  `0x21209`–`0x213CB`) tests the flag for the speed it starts from, and
+  both values are the same (2): it is alike on both sides.
+- **The spark's step shook the car, and the shake is what the ECU
+  counted most of** (23/12, on the frames of `97`–`103`, `107`, `109`
+  against `115`): `open.md` S3, *Read again at the desk*.
 
 ### The table brought to the main map — `…-air-target-closed-tel8`, release 7, written 22/12/2026
 
@@ -692,11 +714,14 @@ held (`tools/closedflag.py`). Read in the listing of the original
   there is, to the ECU, let go. The code is the original's, in every
   image so far.
 
-**What would take it out — a design at the desk, nothing built**
-(`docs/engine-health/plan.md`, *Next*). Ten bytes in place, `0x21574`–`0x2157D`, no
-new code:
+**What takes it out — release 9, `cylb-adv8-swing6-throttle-gate-wot4-air-target-closed-cut-tel8`,
+built 23/12/2026 at the desk, not written** (SHA-256
+`eff80e17406d97a8ea91208090f0acf4fb9e2488e452cb76cf4869c3150643ca`,
+twelve bytes from release 7; `docs/engine-health/plan.md`, *Next*). Ten
+bytes in place, `0x21574`–`0x2157D`, no new code beside them (two of
+the twelve are the balance, one the release):
 
-| | now | then |
+| | release 7 and the original | release 9 |
 |---|---|---|
 | `0x21574` | `39 88 07` — flag set: skip the load | `31 88 44` — flag clear: no cut (to `0x215BB`) |
 | `0x21577` | `9B 01 84 D3 A6` — `A6` against `D384` | `99 16 A6` — `A6` against 22 |
@@ -713,9 +738,40 @@ rest later by 0.38 s at the median, 0.64 at the ninth tenth; 92 % of the
 time without fuel kept.** A limit of 20 to 24 gives much the same: 274 of
 the 281 stand at a load of 20 or under, the 38 at 23 to 32. In the listing
 of the bank (`0x20000`–`0x24000`) nothing jumps into the ten bytes but to
-their first. *Not checked yet*: that the cut with the flag clear
-at a load of 10–14 is used by nothing (none of the 319 was one), the
-code run on the interpreter.
+their first.
+
+**The tool** is `ecu/sparkmap.py`: `cut FILE [--recipe NAME]` prints the
+rule an image has and runs it, `recipe NEW ORIG --from BASE --cut-load 22
+--release N --why ".."` builds one (a limit of 18 to 26, between the two
+kinds of cut). **Run at the desk before it is stored** (`cut_check`, the
+routine `0x2154C`–`0x21680` of both images on `m96asm.Cpu` with the
+owner's original, 98,304 single passes over the flag, the load, the
+engine speed, the wait's state and the gates): 5,904 passes end apart,
+**every one where the factory arms the cut and this rule does not, and
+there the cut stays off, unarmed, its wait whole**; anything else would
+have refused the image. Pass by pass (the wait of 60, warm 1st to 3rd):
+
+| | the original | release 9 |
+|---|---|---|
+| a pedal held at the switch: flag set, `A6` 30 | cut at pass 60 | never |
+| a pedal let go: flag set, `A6` 15 | cut at pass 60 | cut at pass 60 |
+| held for 50 passes, then let go | cut at pass 60 | at pass 110 |
+| flag clear, `A6` 10 | cut at pass 60 | never |
+
+The last row is the one thing the change takes away beside its aim: a cut
+with the switch open at a load of 10 to 14. None of the 319 was one: the
+flag had stood set 0.79 s or longer before each.
+
+**What it leaves.** (1) *The cut's end is the factory's*: with the flag
+set the cut ends only by the engine speed (`0x215FA`), the load not
+asked. A pedal let go for the wait, the fuel cut, and the pedal then
+taken up only as far as the switch keeps the injectors shut in both
+images until it goes past the switch or the engine falls to about 1,320
+rpm (`docs/proposals.md`, C34). (2) *A second rule is not touched*: with
+`8A` bit 3 set (`0x21565`) the cut is armed by the flag and a compare of
+`4E` with `CF50`, without a wait and before the ten bytes; what sets
+that bit is not read, and every cut measured waited its 0.8 to 1.2 s, so
+none was by it.
 
 ## The lambda controller — read 16/12/2026
 
@@ -1333,6 +1389,21 @@ What VCDS shows in group 014 and what stores P0300–P0304.
   (rebuilt from the bus), which is why **the cut of injector 4 on `85`
   stored P1240 alone, no P0300 and no P0304**, where every earlier cut
   stored both.
+- **What else holds a count back, and a second level** (read 23/12).
+  *Gates* (`0x219CE`–`0x21A6C`), beside the load and the engine speed:
+  |`D0D6`|, the load's change, over 20; **the engine speed's change
+  between two readings of its ring (`CA6E`–`CA80`), ÷ 32, over 15**
+  (`0x7C24`); and bits of `94`, `A2`, `C4`, `D0BF` and `D0C2`, not
+  traced. After any of them detection comes back some batches later
+  (`CBB1`). *The second level* (`0x22201`–`0x2226A`): beside the
+  roughness each evaluation makes `CBEC`, the third difference of four
+  segment times over the time cubed, without its sign and through a
+  filter — how unsteady the engine speed is running. **Where its high
+  byte is over the map of slot `0x009C`** (`0x9442`; at 2,000 rpm 6 / 9
+  / 14 at load 24 / 36 / 52) **the threshold is taken × 115 / 256, 0.45**
+  (slot `0x00A0`, `0x94FC`; `0x222DC`–`0x222FA`), never under `CBCA`:
+  while the engine already shakes, a smaller roughness counts. `CBEC` is
+  not on the bus, so when it was in force on a drive is not known.
 - **The crank wheel's adaptation** (`0x21960`–`0x21C2F`; register `98`
   bit 0 → `0x21A95`): learnt only **on the overrun fuel cut**, in four
   bands of engine speed whose edges are the bytes at `0x6DD9` × 40 rpm

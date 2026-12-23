@@ -57,5 +57,12 @@
     "sha256": "7afbdac2c09be59d77e93bcd5ce9841fce5d3c4e05b7d032952d2c8a3e89108a",
     "built": "22/12/2026",
     "why": "Release 6 with a target of each cylinder's own for the trim (the owner, 22/12/2026 night: docs/proposals.md's C31 taken up): at a window's end four words of the image are added to the four sums before the rule reads them -- 1,229, the dead band's own figure, for cylinders 1 and 3, nought for 2 and 4 -- so the rule feeds 1 and 3 until their mean roughness stands 0.3 units under 2 and 4's. The trim's code is release 6's with one call turned (to `t_goal`, 99 bytes behind the trim, which goes on into the routine the call was for) and eight bytes of data under the release's; every instruction before it, bank 8's part, the ring, the wrapper, the maps, the limits and the kept records' compatibility are release 6's. 142 bytes from release 6: the call (1), `t_goal` (90 of 99), the targets (8), the release (1), the balance (42). The base release 7 is built on, numbered after it because release 7 was named first; itself the way back from release 7's spark table that keeps the target. Built from the owner's original at the desk; not written, and not in the plan."
+  },
+  "9": {
+    "recipe": "cylb-adv8-swing6-throttle-gate-wot4-air-target-closed-cut-tel8",
+    "commit": "f13f7f5",
+    "sha256": "eff80e17406d97a8ea91208090f0acf4fb9e2488e452cb76cf4869c3150643ca",
+    "built": "23/12/2026",
+    "why": "Release 7 with the overrun's fuel cut held to a pedal let go (the owner, 23/12/2026: docs/proposals.md's C33 taken as the next step): ten bytes in place at 0x21574, in the factory's own routine -- with the closed-throttle flag set the ECU asks the load too and arms the cut only at an A6 of 22 or under, where the factory's rule skips the load; with the flag clear it is not armed at all (none of 319 cuts on ten drives was one). Against the jerk 'as if it lost power' at a gentle pedal: 38 of those cuts came at a pedal still held, at a load of 23 to 32. Twelve bytes from release 7: nine of the ten, the release, the balance (2). The maps, the trim, its target, the frames and the kept records' compatibility are release 7's. Checked at the desk by ecu/sparkmap.py's cut_check, the routine of both images run over 98,304 passes. Built from the owner's original at the desk; not written."
   }
 }

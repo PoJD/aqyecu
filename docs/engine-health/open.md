@@ -152,7 +152,8 @@ column at load 22, left alone?
   the spark's steps covered it. **The load of 22 is the line that tells
   the two apart**: a cut at a pedal let go comes at 6 to 20, one at a
   held pedal at 23 to 32. The way out is ten bytes in the ECU's own
-  routine: the next step (`plan.md`), its image not built yet.
+  routine: **release 9, built 23/12 and not written**, the next step
+  (`plan.md`).
 - **The idle is the calmest on file by the first ten minutes of the
   stop** (S1, *The trim with its target*): the grade 34 in minutes 2–10,
   the lowest of 59 stops, 33 over the whole; the four's weak strokes 1.6
@@ -161,8 +162,12 @@ column at load 22, left alone?
   stop.
 - **A miss**: the ECU's misfire counts at a flip did not go with the
   step — 19 where two or fewer were predicted. By the minute spent at
-  that load beside a flip they come as often as before (3.0 for 3.7), so
-  **the step was not what they count** (S3, *The same 64*).
+  that load beside a flip they come nearly as often as before (3.0 for
+  3.7). **Read at the desk 23/12** (S3, *Read again at the desk*): what
+  crosses the ECU's threshold there fell from 15 to 4 a minute, so the
+  step, by the shake it gave the car, made three quarters of it; **the
+  4 left are cylinders 1's and 4's while the switch is closed, their
+  cause not found** — not a cylinder's own spark, not the plate.
 - **With the clutch in and the pedal let go
   the engine speed rises a little** (*owner*; no symptom of its own, *his
   decision*, 23/12). It is on the bus: 48 rpm at
@@ -987,10 +992,10 @@ straight, no time and no hysteresis in it off the idle (the routine
 read to its end). What the image leaves — the flips under load 26, the
 switch itself — is `../proposals.md` C30 and, since its drive, the plan's next step; C25's gate last.
 
-**Next** (`plan.md` Part 1): **the fuel cut held to a pedal let go,
-and the real cause of the ECU's counts at the switch looked for first**
-(*the owner*, 23/12) — the counts at the desk on the captures there are,
-then the image on his word (not built yet), one write and one drive;
+**Next** (`plan.md` Part 1): **release 9, the fuel cut held to a pedal
+let go** (*the owner*, 23/12; built the same night, `eff80e17…43ca`, the
+counts at the switch read at the desk before it) — one write on his word
+and one drive;
 until then release 7 driven as every day, its pages photographed. After
 it the spring's soak. **The
 trim stays running** (*the owner*, 22/12); on `115` nothing asks for
@@ -3090,7 +3095,7 @@ count are 014's reading**, and a drive that never counts is no zero
   corrected**: the wheel's pair is not what brings 1 and 4 to the
   threshold — with the fuel on it is +0.25 to +0.36 of a unit at these
   speeds, the correction applied (S4, *The pair's term*, *by the
-  code*); what does was read as **the spark's step of 11 to 13° at the flip** (not upheld, below), a
+  code*); what does was read as **the spark's step of 11 to 13° at the flip** (upheld in the main, below), a
   stroke's work gone and back between two firings at a load where the
   threshold is 4 to 5. *Not explained*: why 1 and 4. **A count here is
   a real step in the engine's work, and no misfire.**
@@ -3109,7 +3114,43 @@ count are 014's reading**, and a drive that never counts is no zero
   the cause is is open: something of a pedal at that place that is not
   the spark — the lever on the actuator's rod, the plate's own small
   moves — or the detection's margin there (*reasoned*, neither shown);
-  how it is looked for: `plan.md`, *The counts at the switch*.
+  how it was looked for is below.
+  **Read again at the desk** (23/12, the same ten captures and the
+  original's listing; scratch scripts): *this said "the spark's step is
+  not what brings them"; it brought most of what they were made of.*
+  *Measured*, warm, moving, 1,450–2,500 rpm, `A6` 31–42, with the flag
+  set or within 0.6 s of a turn, a minute of detection running:
+
+  | | roughness over the threshold | by cylinder 1 / 2 / 3 / 4 | counted |
+  |---|---|---|---|
+  | the nine drives, 4.4 min | **15.1 a minute** | 26 / 2 / 7 / 31 | 6.6 ± 1.2 |
+  | `115`, 4.5 min | **4.0 a minute** | 7 / 1 / 1 / 9 | 4.2 ± 1.0 |
+
+  and with the flag clear for longer 0.7 a minute (two in 2.7 min; none
+  in `115`'s half minute). **Three quarters of them went with the
+  step.** Why: the engine speed's shake at a steady load, over 0.6 s and
+  the wheel's pair averaged out, was 32 rpm peak to peak at the median
+  in the nine drives' chatter for 15 with the flag clear, and is 13 for
+  13 on `115` — **the step shook the car on its driveline, and the shake
+  read as roughness**. That the counts fell less than what they are made
+  of (a third, hardly past the drives' scatter): on the nine drives the
+  ECU counted 25 of 68, on `115` 14 of 18. *Reasoned*: detection steps
+  aside while the engine speed or the load jumps (`../../ecu/README.md`,
+  *Misfire detection*), which the shake did for it; not shown.
+  **What is left, 4 a minute, is on 1 and 4 and stands on the flag's
+  state, not its turn**: at 2 to 5 evaluations a thousand from 0.06 to
+  2 s after the switch closes, none of about 1,150 once it has been open
+  for 0.12 s. *Ruled out*: each cylinder's own spark (0x280's b4 − b1
+  moved a bit or more in 13 % of `115`'s evaluations at a spike, 10 % at
+  the others; the knock control's retard nought on all four with the
+  switch closed on `98`, `102` and `115`, the three looked at); the
+  plate (still within half a degree); the fuel factor's map, which feeds
+  1 as 2 and 4 as 3 there. *Not ruled out*: what a cylinder is fed beyond
+  that factor, since no frame carries it; four of the 68 places in the
+  code that test the flag, not followed to their end; the engine itself
+  at a load where it neither pulls nor is pulled. *Not explained*: why 1
+  and 4. What tells the state of the switch from the load: the two held
+  pedals of release 9's drive (`plan.md`, Part 2).
 - **The events are the S1 dips** (`tools/s3align.py`): half of 014's rises
   sit on a dip in the 1.5 s before (22 % by chance). **Whether it counts
   is decided by the load** (`refuted.md` C19): the A/C silences it, partly
@@ -4629,7 +4670,8 @@ load falls through 26 to 22 with the flag set the spark still goes from
 a second after a release (S31) and at a few reopenings; at a held light
 pedal such a step stood in 1.2 % of the time. **What would take the cut
 out**: the ECU asking the load with the flag set too — ten bytes, 34 of
-38 such cuts gone in a replay of ten drives — the plan's next step
+38 such cuts gone in a replay of ten drives — **release 9, built 23/12,
+not written**, the plan's next step
 (`plan.md`, *The fuel cut held to a pedal let go*). *Not known*: whether each jerk he feels is one of
 these; a "teď" at one, or the cut taken out, says it.
 

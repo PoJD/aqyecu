@@ -42,7 +42,8 @@ it and switches the trim. What makes cylinder 3 short is not named (the
 ranking: `engine-health/open.md`, *The idle's candidates, ranked*);
 release 7 was driven on 22/12 night and did what it was built for; **what
 it uncovered, the fuel cut at a held pedal, is the next step** (*the
-owner*, 23/12; `plan.md`, *Next*), its image not built yet; after it
+owner*, 23/12; `plan.md`, *Next*), its image, release 9, built that night
+and not written; after it
 the spring's session (`plan.md` Step 3).
 
 **What holds the work up:**
@@ -92,7 +93,7 @@ stored value — the rule that counts a knock was changed for it in
 `ecuframe.py` and in the converter; the fuel factor runs at every
 load, and nothing measures a cylinder's mixture off the idle); **C30,
 what release 7 leaves, and C25's gate last**, each on what release 7's
-drive showed (22/12 night, `115`; **C33, the fuel cut held to a pedal let go**, came of it and was taken into `plan.md` by him on 23/12); **C31, a target of a cylinder's own for the trim**, read
+drive showed (22/12 night, `115`; **C33, the fuel cut held to a pedal let go**, came of it and was taken into `plan.md` by him on 23/12; **C34**, the cut's end, is what its image leaves); **C31, a target of a cylinder's own for the trim**, read
 and replayed the same night at his question, **taken by him into
 release 7** and gone from this list (`ecu/README.md`, *The trim's
 target*); **C28, the adaptations given where 032 stands**, reopened by
@@ -467,8 +468,10 @@ jerk): misfire detection's load gate from 1,520 rpm (the curve at
 44, which would drop the counts at a flip and at a lift and leave the
 idle's and every loaded cell's. **Release 7's drive is read** (`115`):
 the spark no longer steps at the flag and **the counts did not fall with
-it** — 3.0 a minute beside a flip at that load for 3.7 before (S3); what
-they are is looked for in `plan.md`'s next step. So
+it** — 3.0 a minute beside a flip at that load for 3.7 before (S3), though
+what crosses the threshold there fell from 15 to 4 a minute; the 4 left
+are 1's and 4's while the switch is closed, their cause looked for on
+23/12 and not found. So
 the gate would silence counts whose cause is not named and which he does
 not feel as such; it gives the drive nothing, and **it stays last**. With that image, 204.1 whole (`C012`, `C013`) on a spare byte
 of 0x6B1, for the bands.
@@ -590,6 +593,20 @@ load goes through 26 to 22:
 a little more on release 7 (48 rpm for 33 at the median, S31), and the
 column at 22 raised would add to it; a time on the switch is the aim of
 `plan.md`'s next step by a longer way.
+
+### C34. The fuel back at a pedal taken up again under the switch
+
+*New 23/12, found while release 9 was run at the desk (`ecu/README.md`,
+*The overrun's fuel cut*, *What it leaves*).* Release 9 changes how the
+cut begins, not how it ends: with the closed-throttle flag set it ends
+only by the engine speed, about 1,320 rpm warm, the load not asked. So a
+pedal let go for the wait, then taken up only as far as the switch,
+finds the injectors shut until it goes past the switch. **The change
+would be** the load asked at the end too (`0x215E3`), above a limit of
+the same kind. *Against*: the room there is 23 bytes and holds it only
+without the factory's guard against an overflow; and how often it
+happens is not known. **To be read first** on release 9's drive
+(`tools/closedflag.py`): cuts that go on with the load back over 22.
 
 ### C32. A table chosen over CAN — two versions in one image
 

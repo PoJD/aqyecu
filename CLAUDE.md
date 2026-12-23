@@ -131,7 +131,13 @@ ecu/              the engine ECU (M5.9.2): Stage Z's image tools; no image
                   table and the step at the flag, `recipe … --closed
                   RPM:LOAD=VALUE` moves its cells from 1,800 rpm,
                   `--closed-load 22,L,L,44` its load axis's two
-                  inner columns,
+                  inner columns; **the overrun's fuel cut held to a
+                  pedal let go too** (*the maintainer*, 23/12):
+                  `cut` shows the rule and runs it, `recipe …
+                  --cut-load A6` turns it, its first image
+                  `…-air-target-closed-cut-tel8`, **release 9, built
+                  23/12, not written**; `ecu/README.md`, *The
+                  overrun's fuel cut*,
                   **`--release N` gives an image on a released one
                   its own number on 0x6B2**; its first image,
                   `…-air-target-closed-tel8`, **release 7, written
