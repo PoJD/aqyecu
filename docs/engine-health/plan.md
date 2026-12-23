@@ -189,7 +189,7 @@ where the fuel is being read, red where the guard fell.
 5. **On the drive the captures are only saved.** Uploads, fixtures and the one
    commit after his "konec", all rounds together.
 
-**The fuel — one evening, about an hour**
+**The fuel — first, about an hour**
 1. Twenty minutes to warm; then **five minutes held in 5th at 65 to 85 km/h,
    a flat road, the pedal still**.
 2. Standing, on his word: `python tools/ecutune.py --load 1 --confirm
@@ -205,8 +205,10 @@ where the fuel is being read, red where the guard fell.
    accepted: kept over the key. The spark's cells are at nought then.
 5. The fault memory: the capture's last fault page.
 
-**The spark at full throttle — two or three drives, another day**, dry and
-where the road allows, the oil at 90 °C first
+**The spark at full throttle — two or three drives, the first the same day as
+the fuel if he likes, only once the fuel is kept** (its step 4); no KEEP — STOP,
+or not done in three rounds — and the spark waits for the cloud's reading. Dry
+and where the road allows, the oil at 90 °C first
 1. Standing, three requests, each on his word: `full 4000=1`, `full 4600=1`,
    `full 5000=1`. **The rows at 3,000, 5,600 and 6,200 rpm are left.**
 2. **Six pulls, all in 4th** (*the owner*: in 3rd it hardly knocks): from 3,000
@@ -674,6 +676,13 @@ cylinder's mixture**: set 1 gives 1 and 2 there, over 4,000 rpm, what 3 and 4
 have (+3.1 %), and that is left as it is.
 
 ### The spark at full throttle
+
+**After the fuel, the same day or another** (*the owner*, 23/12: both in one
+day). The two are read apart — the fuel's rounds on the steady minutes, the
+spark's on the pulls — and the order is what matters: set 1 changes what 1 and
+2 get at full throttle over 4,000 rpm, so the knock is read on the fuel that
+stays; and a key off, after a fallen guard or for the night, leaves the kept
+fuel standing.
 
 **What is looked for**: how much earlier each row can burn within his limit,
 **0.3 knocks a 10 s**. Since release 3's row none came in 251 s at
