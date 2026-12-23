@@ -1,7 +1,7 @@
 """ecutune.py: a request of the tuning over CAN.
 
 No adapter and no car here: the port is a made-up USBtin on a bus whose ECU
-sends 0x6B2, 0x6B4, 0x6B5 and 0x6B6 as release 11 does (`m59bus.encode()`)
+sends 0x6B2, 0x6B4, 0x6B5 and 0x6B6 as release 10 does (`m59bus.encode()`)
 and takes a request by the rules `ecu/m59tune.py` holds its code to. Its
 clock is the port's own: every read is 10 ms of the bus."""
 import contextlib
@@ -19,7 +19,7 @@ import m59bus
 import m59tel
 import m59tune
 
-RELEASE = 11
+RELEASE = 10
 NAMES = m59tune.cell_names()
 FULL4000 = NAMES.index("full 4000")
 with open(ecutune.RECIPES, encoding="utf-8") as _f:
@@ -119,10 +119,10 @@ def run(port, ask=None, confirm=True, **kw):
 class TheRequests(unittest.TestCase):
     def test_a_cell_moves_by_one_step_and_one_frame_goes_out(self):
         port = Port()
-        code, text = run(port, ("cell", FULL4000, -1), release=11)
+        code, text = run(port, ("cell", FULL4000, -1), release=10)
         self.assertEqual((code, len(port.sent)), (0, 1))
         self.assertEqual(port.sent[0], ecutune.frame(m59tune.OP_CELL, 1, FULL4000, -1) + b"\r")
-        self.assertIn("before: release 11; the image's own, from set 0: every cell at nought", text)
+        self.assertIn("before: release 10; the image's own, from set 0: every cell at nought", text)
         self.assertIn("full 4000 +0 -> -1", text)
         self.assertIn("ACCEPTED: for this key cycle, from set 0: full 4000 -1; request 1 last", text)
         self.assertEqual([r["cells"][FULL4000] for _, r in port.shown], [0, -1])
@@ -155,7 +155,7 @@ class TheRequests(unittest.TestCase):
         self.assertEqual((code, port.cells, port.number), (0, [0] * m59tune.CELLS, 2))
         code, text = run(port, ("load", 2))
         self.assertEqual((code, len(port.sent)), (2, 2))
-        self.assertIn("release 11 has the sets 0 to 1", text)
+        self.assertIn("release 10 has the sets 0 to 1", text)
 
     def test_a_keep_needs_to_be_meant(self):
         port = Port({"full 4000": -1}, kind=m59tune.TEMP)
@@ -180,10 +180,10 @@ class TheRequests(unittest.TestCase):
             self.assertIn(why, text)
 
     def test_never_to_another_image(self):
-        port = Port(release=12)
-        code, text = run(port, ("cell", FULL4000, 1), release=11)
+        port = Port(release=11)
+        code, text = run(port, ("cell", FULL4000, 1), release=10)
         self.assertEqual((code, port.sent), (2, []))
-        self.assertIn("0x6B2 names release 12, not 11", text)
+        self.assertIn("0x6B2 names release 11, not 10", text)
         port = Port(new=False)
         code, text = run(port, ("cell", FULL4000, 1))
         self.assertEqual((code, port.sent), (2, []))
@@ -200,9 +200,9 @@ class TheRequests(unittest.TestCase):
         code, text = run(Port(dies=True), ("cell", FULL4000, 1))
         self.assertEqual(code, 1)
         self.assertIn("NO ANSWER", text)
-        before = dict(records=[(0, m59tune.read(m59tune.record(release=11), 11))])
+        before = dict(records=[(0, m59tune.read(m59tune.record(release=10), 10))])
         after = dict(alike=3, records=[(1, m59tune.read(
-            m59tune.record(release=11, number=1, refused=True), 11))])
+            m59tune.record(release=10, number=1, refused=True), 10))])
         self.assertEqual(ecutune.verdict(before, after, m59tune.OP_CELL, 1, None)[0], "refused")
         self.assertEqual(ecutune.verdict(before, after, m59tune.OP_CELL, 2, None)[0], "odd")
 

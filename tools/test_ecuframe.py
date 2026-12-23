@@ -2183,7 +2183,7 @@ class WhichImage(unittest.TestCase):
         stretch is read on the four it was held on."""
         with open(ecuframe.RELEASES, encoding="utf-8") as fh:
             names = {int(k): e["recipe"] for k, e in json.load(fh).items()}
-        trimming = [k for k, n in names.items() if n.endswith("-tel8")]
+        trimming = [k for k, n in names.items() if n.endswith(("-tel8", "-tel9"))]
         self.assertEqual(trimming, [4, 5, 6, 7, 8, 9, 10])
         REL = 6
         B, B1, B2 = (128, 138, 134, 128), (128, 139, 134, 127), (129, 139, 133, 127)

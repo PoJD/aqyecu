@@ -17,8 +17,7 @@ SHA-256. The images before that go by the recipe's name.
 
 | Release | Recipe | SHA-256 | In the car | First capture |
 |---|---|---|---|---|
-| 11 | `cylb-adv8-swing6-throttle-gate-wot4-air-target-closed-cut-cap-tel9` | `c6722e6c…2265` | **not yet: the next write**, with the converter that reads it (7.1) | |
-| 10 | `cylb-adv8-swing6-throttle-gate-wot4-air-target-closed-cut-cap-tel8` | `d492cab2…ae5c` | not written: its change is in 11 | |
+| 10 | `cylb-adv8-swing6-throttle-gate-wot4-air-target-closed-cut-cap-tel9` | `bfd70afc…28f1` | **not yet: the next write**, with the converter that reads it (7.1) | |
 | **9** | `cylb-adv8-swing6-throttle-gate-wot4-air-target-closed-cut-tel8` | `eff80e17…43ca` | **23/12/2026, 01:49 — in the ECU now** | `116` |
 | 8 | `cylb-adv8-swing6-throttle-gate-wot4-air-target-tel8` | `7afbdac2…` | never (the base of 7) | |
 | 7 | `cylb-adv8-swing6-throttle-gate-wot4-air-target-closed-tel8` | `10fdeee6…b6cf` | 22/12/2026, 22:35 | `115` |
@@ -56,12 +55,16 @@ day; they are what this tree builds from the original today (23/12/2026).
 Every image from `fuel134` on that was built again gave the hash recorded
 at its write.*
 
-**A release is cut when its image is built for the car**, under a number no
-other image has had. Its row and its section are written in that commit,
-its entry in `tel_releases.json` in the next, which knows the first one's
-hash. **A number that was never written stays, and says why.** An image that
-is in the car is never built anew under its number. **When it is written to
-the car**, its row gets the day and *in the ECU now* moves to it.
+**The number goes up only when the last one is in the car** (*the owner*,
+23/12/2026). Until then everything new joins that one image: it is built
+anew under the same number, its row, its section and its SHA-256 written
+over, and only the last build is ever written to the car. **A number that
+has been in the car is never built anew**: a capture carries it. Its row and
+its section are written in the commit that builds it, its entry in
+`tel_releases.json` in the next, which knows the first one's hash. **When it
+is written to the car**, its row gets the day and *in the ECU now* moves to
+it. *Until that day each build had a number of its own: 4, 5 and 8 never
+ran in the car and stay as they were.*
 
 **Every write resets the ECU's adaptations** — 032, the learnt idle air,
 the altitude factor, the crank wheel's bands, and the kept memory with a
@@ -74,21 +77,34 @@ about 0.8 % of fuel.
 
 ## Next — not cut yet
 
-Whatever joins release 10 or 11 before it is written gets a number of its
-own.
+Nothing. What comes before release 10 is written joins it, under its number.
 
 ---
 
-## Release 11 — built 23/12/2026, not written yet
+## Release 10 — built 23/12/2026, not written yet
 
-SHA-256 `c6722e6cf0451445e88270b4fe3274ccc7f7d2d50a9341c2b57bddb43a5a2265`;
-8,339 bytes from release 10, nearly all of them the frames' code.
+SHA-256 `bfd70afc2e2943499b020117a16122df1fec504bd900b4835f8d4224c0b928f1`;
+8,402 bytes from release 9, nearly all of them the frames' code. **All of
+23/12's work in one image**: the load's cap, the new frames, the tuning over
+CAN.
 
+- **The load's cap no longer falls off at the top**: its map's row at 6,240
+  rpm (119–149) takes the row at 5,040's (150–184), and a shut plate reads
+  160 in both. **Fixes the hesitation after an upshift with the pedal
+  floored again** (S32) as far as the bus shows it: the ECU works the cap
+  out about once a second at high revs, and the cap of the lift stood on
+  into the next gear, taking 6 to 17 % of the fuel for 0.3 to 0.9 s. Given
+  up for it: the cap guards against an air mass meter reading too high, and
+  is a quarter looser at full throttle about 6,240 rpm.
 - **The spark and the fuel can be moved from the seat**: a step at a time
   over CAN, 22 cells — the spark at full throttle at six engine speeds and
   at part throttle at four, the fuel of each cylinder off the idle — put
-  back at the key or kept, no write needed. **At nought from the start: the
-  car runs as on release 10.**
+  back at the key or kept, no write needed. **Nothing is moved until it is
+  asked for: from the start the car runs on release 9's spark and fuel.**
+- **Its guards**: a step at a time, each cell within its limits; spark added
+  this way is taken back by the ECU itself once a cylinder's knock retard
+  reaches 6 °CA, and a record that does not add up puts all 22 at nought —
+  both looked at on every pass, whether the ECU sends on the bus or not.
 - **The first stored set to try is the four cylinders fed alike from 1,480
   rpm** (C23): at part throttle +0.8 / +1.6 / −0.8 / −1.6 % of fuel on 1 /
   2 / 3 / 4, at full throttle from 4,000 rpm 3 % more on 1 and 2.
@@ -96,26 +112,9 @@ SHA-256 `c6722e6cf0451445e88270b4fe3274ccc7f7d2d50a9341c2b57bddb43a5a2265`;
   and 0x6B3 — its raw values, each once, the air mass meter's own reading
   among them, the front probe's and the lambda controller's at every pass.
   **A tool or a converter that reads the old three reads nothing here.**
-- Has release 10's load cap in it.
-- **Goes in with the converter's 7.1** (canfuel's
-  `changelog.md`), which reads these frames and no older ones; with either one
-  alone the display says "not known" wherever a figure is the ECU's own. The MFD's file stays.
-
----
-
-## Release 10 — built 23/12/2026, not written: its change is in release 11
-
-SHA-256 `d492cab2b8f9c137ec185676ed14ae06beb8e60158f8807e2c32560687f6ae5c`;
-22 bytes from release 9. No code.
-
-- **The load's cap no longer falls off at the top**: its map's row at 6,240
-  rpm (119–149) takes the row at 5,040's (150–184), and a shut plate reads
-  160 in both. **Fixes the hesitation after an upshift with the pedal
-  floored again** (S32) as far as the bus shows it: the ECU works the cap
-  out about once a second at high revs, and the cap of the lift stood on
-  into the next gear, taking 6 to 17 % of the fuel for 0.3 to 0.9 s.
-- Given up for it: the cap guards against an air mass meter reading too
-  high, and is a quarter looser at full throttle about 6,240 rpm.
+- **Goes in with the converter's 7.1** (canfuel's `changelog.md`), which
+  reads these frames and no older ones; with either one alone the display
+  says "not known" wherever a figure is the ECU's own. The MFD's file stays.
 
 ## Release 9 — written 23/12/2026
 

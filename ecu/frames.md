@@ -1,9 +1,9 @@
 # The ECU's own frames — designed anew (`…-tel9`)
 
-**Built and checked at the desk 23/12/2026, in release 11 (`README.md`, *The
+**Built and checked at the desk 23/12/2026, in release 10 (`README.md`, *The
 frames made anew and the tuning over CAN*), never sent on the car; the
 tools read them (`tools/busframes.py`), and `tools/firstlook.py` holds each
-cell to where it stands with the engine stopped, before the first start.** The images in and before release 10 send `0x6B0`, `0x6B1`,
+cell to where it stands with the engine stopped, before the first start.** The images to release 9 send `0x6B0`, `0x6B1`,
 `0x6B2` and `0x6B3` (`README.md`); this design keeps `0x6B2` and puts three
 frames of its own in the others' place. The layout, the code and the reading
 are one table, `m59bus.py`; `test_m59bus.py` holds this file to it.
@@ -134,9 +134,9 @@ kept RAM: `m59tune.py` (its docstring has them, `read()` reads them).
 
 ## What it costs and what is lost
 
-- **The code**: 206 bytes in bank 6 and 1,449 in bank 8 for 0x6B0's, 0x6B1's
-  and 0x6B3's 2,595. A pass of the running engine takes 208 instructions in
-  the mean (147 to 575) where `…-tel8`'s takes 148 (123 to 375), `0x6B2` and
+- **The code**: 206 bytes in bank 6 and 1,460 in bank 8 for 0x6B0's, 0x6B1's
+  and 0x6B3's 2,595. A pass of the running engine takes some 210 instructions
+  in the mean (146 to 610) where `…-tel8`'s takes 148 (123 to 375), `0x6B2` and
   the trim in both (*at the desk*; what that is in time is read on the first
   capture, `tools/bursttime.py`).
 - **The adapter's misses.** On `115` the USBtin caught 94 % of `0x6B0` and

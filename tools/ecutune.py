@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The spark and the fuel off the idle moved over CAN: one request at a time.
 
-Written 23/12/2026 for the images whose recipe ends in `-tel9` (release 11
+Written 23/12/2026 for the images whose recipe ends in `-tel9` (release 10
 on; `ecu/m59tune.py`, `ecu/frames.md`; docs/proposals.md C32). Such an
 image adds a correction to its spark and fuel maps, 22 cells of whole
 steps, **at nought until a request changes it**, and shows it on 0x6B6
@@ -10,11 +10,11 @@ request on 0x6B8, listens again and says what the ECU made of it.
 
     python tools/ecutune.py                                  # what stands: listens alone
     python tools/ecutune.py --cell "full 4000=-1"            # what it would send
-    python tools/ecutune.py --cell "full 4000=-1" --confirm --release 11
-    python tools/ecutune.py --load 1 --confirm --release 11      # a numbered set
-    python tools/ecutune.py --load 0 --confirm --release 11      # back to nought
-    python tools/ecutune.py --keep --confirm --persistent --release 11   # for every later start
-    python tools/ecutune.py --expect "full 4000=-1" --release 11    # exit 1 unless it stands so
+    python tools/ecutune.py --cell "full 4000=-1" --confirm --release 10
+    python tools/ecutune.py --load 1 --confirm --release 10      # a numbered set
+    python tools/ecutune.py --load 0 --confirm --release 10      # back to nought
+    python tools/ecutune.py --keep --confirm --persistent --release 10   # for every later start
+    python tools/ecutune.py --expect "full 4000=-1" --release 10    # exit 1 unless it stands so
 
 **The cells** (`m59tune.cell_names()`): `full 3000` ... `full 6200` and
 `part 2000` ... `part 5000`, the spark at full and at part throttle by the
@@ -61,7 +61,7 @@ from busframes import m59tune  # noqa: E402
 from ecuframe import m59tel  # noqa: E402
 
 #: The engine speed and the road speed up to which a request goes out with
-#: the engine running: the trim's own limits (release 11's recipe).
+#: the engine running: the trim's own limits (release 10's recipe).
 RUNNING_RPM, STANDING_KMH = 1200, 0.5
 RECIPES = os.path.join(HERE, "..", "ecu", "tune_recipes.json")
 

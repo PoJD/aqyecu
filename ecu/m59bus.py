@@ -384,11 +384,23 @@ def build(run=None, sel=None):
     a.push(F6)
     emit_fast(a)
     a.pop(F6)
+    a.push(F2)
+    a.push(F4)
+    a.push(F6)
+    a.lcall(t._tune("step"))             # its record's CRC
+    a.pop(F6)
     a.call("frames")
+    a.pop(F4)
+    a.pop(F2)
     a.sjmp("w_done")
     a.label("b_run")
     a.push(F6)
     a.push(F0)
+    a.push(F2)
+    a.push(F4)
+    a.lcall(t._tune("step"))             # the tuning's guard, its record's CRC: every
+    #                                      pass, ahead of the burst -- off the bus the
+    #                                      counter stands and the engine runs on
     a.ldb_mem(F6, t.BURST)               # 0x6B5 gone out for this burst already?
     a.ldb_mem(F7, OBJECTS[CYL] + 7)
     a.xorb(F7, F6)
@@ -396,19 +408,14 @@ def build(run=None, sel=None):
     a.je("n_done")
     a.call("frames")
     a.label("n_done")
+    a.pop(F4)
+    a.pop(F2)
     a.pop(F0)
     a.pop(F6)
     a.ljmp(run)
-    a.label("frames")
+    a.label("frames")                    # F0-F2, F6 and F7 used
     a.andb_imm(F6, 0x0F)
-    a.push(F2)
-    a.push(F4)
-    a.push(F6)
-    a.lcall(t._tune("step"))             # the tuning's guard, its record's CRC
-    a.pop(F6)
-    a.pop(F4)
     emit_cyl(a)
-    a.pop(F2)
     a.jbs(F6, 0, "odd")
     a.ret()
     a.label("odd")
@@ -437,8 +444,8 @@ def image_code():
 def freeze(version, path=FROZEN):
     """The code kept under a version (`tel9_code.json`), which a recipe
     names: an image is built from the bytes kept, whatever the source is
-    by then. A version is never written over with other bytes unless no
-    release has it (the caller's to know)."""
+    by then. A version whose image has been in the car is never written
+    over with other bytes (the caller's to know)."""
     data = {}
     if os.path.exists(path):
         with open(path, encoding="utf-8") as fh:
@@ -509,6 +516,7 @@ def checks(img=None):
     With the original image: the places erased, every opcode the ECU's
     own, the cells named by its own code."""
     import random
+    import m59tune
     out, rnd = [], random.Random(4)
     good = True
     for fields in (FAST_FIELDS, CYL_FIELDS, *REST_PAGES.values()):
@@ -550,7 +558,7 @@ def checks(img=None):
                     f"m96dis.py as the {len(a.lines)} instructions written; bank 6's hook "
                     f"{len(bc)} bytes, bank 5's patch A {len(pc)} (0x6B0 and 0x6B1 took "
                     f"1,184 and 1,212)",
-                    t._readback(flash, a, CODE, len(code)) and len(code) <= 0x23BC0 - CODE
+                    t._readback(flash, a, CODE, len(code)) and len(code) <= m59tune.CODE - CODE
                     and t._readback(flash, ba, t.PASS_PATCH, len(bc))
                     and t._readback(flash, pa, t.PATCH, len(pc))))
         names = {OBJECTS[i] for i in IDS} | {t.OBJ4}
@@ -772,7 +780,7 @@ def main(argv=None):
     ap.add_argument("--listing", action="store_true", help="the code as m96dis.py reads it back")
     ap.add_argument("--freeze", type=int, metavar="VERSION",
                     help="keep the code as it stands under this version in tel9_code.json, "
-                         "which the recipes build from; only while no release has the version")
+                         "which the recipes build from; only while no image in the car has had the version")
     a = ap.parse_args(argv)
     if a.freeze is not None:
         print(f"version {a.freeze}: {freeze(a.freeze)} bytes of code kept in "

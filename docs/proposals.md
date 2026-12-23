@@ -43,7 +43,7 @@ ranking: `engine-health/open.md`, *The idle's candidates, ranked*);
 release 7 (22/12) took the spark's step out at a light pedal and release 9
 (23/12, `116`) the fuel cut at a held one, and with them the jerking there
 (S12, closed 23/12); the jerk as the pedal is released stays (S31).
-**Release 11 is built and is the next write, with the converter that reads
+**Release 10 is built and is the next write, with the converter that reads
 it**: the load's cap that holds the engine after an upshift (S32), the frames
 made anew and the spark and the fuel moved over CAN (C32; `plan.md`, *Next*).
 Every new frame and request is checked before the first start (no audit: the
@@ -98,7 +98,7 @@ stored value — the rule that counts a knock was changed for it in
 load, and nothing measured a cylinder's mixture off the idle then —
 `tools/probedrive.py` does since 23/12, C23); **C30,
 what release 7 leaves, and C25's gate last**, each on what release 7's
-drive showed (22/12 night, `115`; **C33, the fuel cut held to a pedal let go**, came of it and was taken into `plan.md` by him on 23/12; **C34**, the cut's end, is what its image leaves, **C35** what the counts at the switch were traced to; **C36**, the load's cap that holds the engine after an upshift, C3 read to its end, was taken into `plan.md` by him the same day as release 10); **C31, a target of a cylinder's own for the trim**, read
+drive showed (22/12 night, `115`; **C33, the fuel cut held to a pedal let go**, came of it and was taken into `plan.md` by him on 23/12; **C34**, the cut's end, is what its image leaves, **C35** what the counts at the switch were traced to; **C36**, the load's cap that holds the engine after an upshift, C3 read to its end, was taken into `plan.md` by him the same day, in release 10); **C31, a target of a cylinder's own for the trim**, read
 and replayed the same night at his question, **taken by him into
 release 7** and gone from this list (`ecu/README.md`, *The trim's
 target*); **C28, the adaptations given where 032 stands**, reopened by
@@ -419,7 +419,7 @@ At a cruise 3 and 4 get up to 1.6 % less than today and 1 and 2 as much
 more; **at full throttle over 4,000 rpm 2 (and 1) 3.1 % more, 3 and 4 no
 less**. It takes the place of the factory's split (`--share 1,4`),
 written here first the same day: that levels the same two contrasts but
-leaves 2 with the least fuel. **Release 11 carries it as its set 1, in
+leaves 2 with the least fuel. **Release 10 carries it as its set 1, in
 whole steps** (C32): at part throttle +1 / +2 / −1 / −2 on 1 / 2 / 3 / 4,
 from 4,000 rpm at full throttle +4 on 1 and 2 — each contrast left within
 about a step, the four's mean unmoved.
@@ -441,7 +441,7 @@ about a step, the four's mean unmoved.
   nothing he would feel** — moving these rows once already changed
   nothing the crank can see (S4). It earns no write of its own; it can
   ride with one made for something else, and its reading (the probe)
-  does not mix with release 10's (the torque after an upshift).
+  does not mix with the load cap's (the torque after an upshift).
 - **Or without an image of its own**: C32's first numbered correction,
   this against today's on one drive.
 - **What it costs beside the build**: the kept records are bound to the
@@ -663,8 +663,8 @@ moved by a step over CAN, in RAM or the kept RAM, the fuel too, to find
 the optimum by driving; and several versions in the flash, the choice
 kept. **Taken up by him 23/12: the frames first, then the code. Both are
 written and stand at the desk** (`ecu/m59bus.py`, `ecu/frames.md`,
-`ecu/m59tune.py`), and **release 11 is the image with them** (`ecu/README.md`,
-*The frames made anew and the tuning over CAN*; release 10's load cap in
+`ecu/m59tune.py`), and **release 10 is the image with them** (`ecu/README.md`,
+*The frames made anew and the tuning over CAN*; the load's cap in
 it, C23 its set 1), built 23/12 and not written. The tools read its frames
 (`tools/busframes.py`), one sends its requests (`tools/ecutune.py`), and the
 converter reads them from its 7.1; **the write is `plan.md`'s, and every
@@ -703,8 +703,8 @@ of it reaches the idle.
   sent twice, the raw cells, the sensor's own air): `ecu/frames.md` — the
   record on two pages of 0x6B6, the step in the spark on its page 0, each
   cylinder's factor as the injection took it on 0x6B5.
-- **What it costs, at the desk**: a pass 208 instructions in the mean where
-  release 10's code takes 148; with every cell of the correction set, some
+- **What it costs, at the desk**: a pass some 210 instructions in the mean
+  where release 9's code takes 148; with every cell of the correction set, some
   630 more at full throttle — *an estimate*, under a millisecond of the
   pass's ten, which above 5,200 rpm run 11.3 to 11.6 already (`75`, `115`).
   Read first on its first capture (`tools/bursttime.py`).
@@ -738,17 +738,15 @@ some 0.2 to 0.5 % a step (*general*), 1 to 2 % for all release 3 took
 in warm air. The fuel's reading by cylinder is the part-load one
 (`probedrive.py`); at full throttle only the knock.
 
-**The order proposed — one write** (*the owner*, 23/12: release 10 alone
+**The order proposed — one write** (*the owner*, 23/12: the load's cap alone
 would bring a write and a drive more and nothing else): (1) at the desk:
 the answer on the bus, the code, its desk checks, the audit. (2) One
-image: release 10's load cap, this correction at nought and C23 as its
-first numbered one, under a number of its own. At nought it feeds and
-sparks as release 10 does, so the cap is read on its first drive all the
-same (0x6B6), and the same drive takes one step down and sees it on
+image: the load's cap, this correction at nought and C23 as its
+first numbered one. At nought it feeds and sparks as the maps do, so the
+cap is read on its first drive all the same (0x6B6), and the same drive takes one step down and sees it on
 0x6B6's spark, then C23 against today's. (3) The spark from 4,600 rpm in
 warm air, a step at a time. (4) What is found is an image's default.
-**Release 10 as built stays the way back from the new code** that keeps
-the cap; written alone only if S32 is not to wait for the desk. **Later,
+The way back from the new code is release 9. **Later,
 if at all**: the ECU stepping the spark by its own knocks, as it trims
 the idle; a correction for a tank of 95.
 
@@ -876,7 +874,7 @@ the same and more with no program memory (*reasoned*).
 rows in the TRI file and a longer drive record (224 bytes of the EEPROM
 are free). Need the program memory: E7, or what is left at 5.0.
 
-- **Slow reopenings a drive** (S32; of use only if release 11 leaves any): `tipinscan.py`'s rule — a
+- **Slow reopenings a drive** (S32; of use only if release 10 leaves any): `tipinscan.py`'s rule — a
   full-throttle reopening whose torque takes half a second or more to come
   back.
 

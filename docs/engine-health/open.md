@@ -177,8 +177,8 @@ column at load 22, left alone?
   load's cap of that moment for up to a second into the next gear — all
   six slow reopenings since the frames carry it. Today it costs 6 to 17 %
   of the fuel for 0.3 to 0.9 s and no acceleration that shows; a change
-  of nine cells takes it out: release 10, built 23/12 and **carried by
-  release 11, the next write** (`plan.md`, *Next*).
+  of nine cells takes it out: in **release 10, built 23/12, the next
+  write** (`plan.md`, *Next*).
 - **The idle is the calmest on file by the first ten minutes of the
   stop** (S1, *The trim with its target*): the grade 34 in minutes 2–10,
   the lowest of 59 stops, 33 over the whole; the four's weak strokes 1.6
@@ -952,7 +952,7 @@ the load, 16/12)**; H4's form, the coil 2 and 3 share, set aside 17/12
   floored again, in 4th and 5th too (S12's until 23/12: now and then, rarer
   since the throttle model's fit; on the bus the ECU's torque slow to
   come back, 36 of 130 before the fit, 2 of 33 since; **its cause on the
-  bus the load's cap, up to a second old, its fix built, in release 11**);
+  bus the load's cap, up to a second old, its fix built, in release 10**);
   **S31** a jerk every time the pedal is released
   (added 22/12, *the owner*; on release 7 the same, on release 9 not said
   to be gone, *owner*); **S30** a jerk at
@@ -1024,7 +1024,7 @@ straight, no time and no hysteresis in it off the idle (the routine
 read to its end). What the image leaves — the flips under load 26, the
 switch itself — is `../proposals.md` C30 and, since its drive, release 9 (above); C25's gate last.
 
-**Next** (`plan.md` Part 1): **release 11, built, one write with the
+**Next** (`plan.md` Part 1): **release 10, built, one write with the
 converter that reads it** (*the owner*, 23/12): S32's fix, the load's cap at
 the top row; the ECU's frames made anew; the spark and the fuel moved over
 CAN, at nought from the start. **Every new frame and every request checked
@@ -5145,7 +5145,7 @@ perhaps not at all any more; he watches for it and reports it (*owner*).
 **In the higher gears, 4th and 5th, where the car never spins a wheel**
 (*owner*): the engine "does not want to go" for a second or two after the
 change. **What the bus shows of it has a cause in the ECU — an old cap on
-the load — and a fix, built and waiting for the next write (release 11).**
+the load — and a fix, built and waiting for the next write (release 10).**
 
 **What the bus shows** (18/12; `tools/tipinscan.py` over every `_z1`
 capture; the figures in full, by gear and image, in `refuted.md` D18,
@@ -5210,7 +5210,7 @@ meanwhile.
   climbs as the engine does. Nothing holds it.
 
 **The fix: release 10** (*the owner*, 23/12: built at once, into the car
-with the next write, which is release 11's; `../../ecu/README.md`, *The load's
+with the next write; `../../ecu/README.md`, *The load's
 cap at the top row*). Nine cells of the cap's map, in both its tables: the row at 6,240
 rpm takes 5,040's, a shut plate reads 160 in both. **The cap stays as old
 as it is; an old one no longer cuts**: about 155 at the least from 4,000
@@ -5253,7 +5253,7 @@ slow. **Release 9** (`116`, 23/12 night): no reopening.
 the capture names the reopening and `tipinscan.py` reads it; on a drive
 with the MFD in, the time, the gear and whether it was after a change
 from high revs. Every captured drive is read for it unasked (*Routine*).
-**Tests**: the captured drive after release 11 (`plan.md`, *Next*).
+**Tests**: the captured drive after release 10 (`plan.md`, *Next*).
 
 ---
 

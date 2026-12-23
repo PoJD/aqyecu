@@ -428,7 +428,7 @@ def main(argv=None):
     ap.add_argument("files", nargs="+", metavar="FILE", help="_z1 captures with 0x6B3 or 0x6B4")
     ap.add_argument("--recipe", default=RECIPE,
                     help="the image's recipe, for its maps (default: %(default)s, "
-                         "whose rows from 1,480 rpm every image to release 11 has; "
+                         "whose rows from 1,480 rpm every image to release 10 has; "
                          "not used where the capture carries the ECU's own factors)")
     ap.add_argument("--no-model", action="store_true", help="the cells alone")
     args = ap.parse_args(argv)

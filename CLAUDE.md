@@ -143,9 +143,8 @@ ecu/              the engine ECU (M5.9.2): Stage Z's image tools; no image
                   the hesitation after an upshift, S32): `cap` shows
                   its map and the cap by the ECU's own routine,
                   `recipe … --cap RPM:PLATE=VALUE` moves its cells in
-                  both twins, its first image
-                  `…-cut-cap-tel8`, **release 10, built 23/12, not
-                  written: its cells are in release 11**; `ecu/README.md`, *The
+                  both twins, in
+                  **release 10** (below); `ecu/README.md`, *The
                   load's cap at the top row*,
                   **`--release N` gives an image on a released one
                   its own number on 0x6B2**; its first image,
@@ -201,11 +200,11 @@ ecu/              the engine ECU (M5.9.2): Stage Z's image tools; no image
                   the correction beside the maps, its `recipe` command
                   the image (`ecu/tune_recipes.json`, the code kept by
                   version in `ecu/tel9_code.json`) and `image` the
-                  checks on it; **release 11, built 23/12 on release
-                  10's maps, not written: the next write, with the
-                  converter that reads its frames** (canfuel's
-                  changelog, *Next*; one without the other shows "not
-                  known")
+                  checks on it; **release 10, `…-cut-cap-tel9`,
+                  built 23/12 on release 9 with the load's cap in it, not
+                  written: the next write, with the converter that reads
+                  its frames** (canfuel's 7.1; one without the other shows
+                  "not known")
 tools/            Python, standard library unless noted below
 test/fixtures/    recordings from the car; README.md documents every one
 docs/engine-health/  the car's own engine
@@ -221,7 +220,13 @@ its section, its row in *Versions* and its entry in
 is new in it against the one before, in plain words, its SHA-256; **the
 day it is written, the row and the section say so**, in the cloud
 session's commit that reads its drive. `ecu/test_tel_releases.py` holds
-the two files together.
+the two files together. **The ECU's number goes up only when the last one
+is in the car** (*the maintainer*, 23/12/2026, after three numbers in a day
+of which none had been written): until then everything new — a map, code, a
+fix — joins that one image, built anew under the same number, its row, its
+section, its entry and the plan's SHA-256 written over; one that has been in
+the car is never built anew. **The converter's and the MFD's versions go on
+as they did.**
 
 **The specs of the owner's two private artifacts made from this work**
 (the ECU document, the presentation) **were deleted once both were done**

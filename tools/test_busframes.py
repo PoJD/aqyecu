@@ -3,7 +3,7 @@
 
 No capture holds them yet (23/12/2026). `reframed()` makes one: a piece of a
 capture of the older frames with the cells the ECU showed in them sent again
-as release 11 would send them, by `m59bus.encode()` -- which
+as release 10 would send them, by `m59bus.encode()` -- which
 `ecu/test_m59bus.py` holds against the code's own bytes. The figures the
 readers give on the two are then set beside each other."""
 import bisect
@@ -80,7 +80,7 @@ def every_pass(frames):
     return zip(fronts, words)
 
 
-def reframed(frames, release=11, tune=None):
+def reframed(frames, release=10, tune=None):
     """`frames` with 0x6B0, 0x6B1 and 0x6B3 taken out and 0x6B4, 0x6B5 and
     0x6B6 put in: at every 0x6B0 the cells as the older frames last showed
     them. `air` goes back as twice itself (`CD6E`)."""
@@ -209,7 +209,7 @@ class TheCells(unittest.TestCase):
 
 class AnOldDriveInTheNewFrames(unittest.TestCase):
     """Two minutes of `105`: the stop's own figures from the older frames
-    and from the same cells sent as release 11 sends them."""
+    and from the same cells sent as release 10 sends them."""
 
     @classmethod
     def setUpClass(cls):
@@ -298,9 +298,9 @@ class AnOldDriveInTheNewFrames(unittest.TestCase):
     def test_the_report_names_the_frames_and_prints_the_tuning(self):
         cells = [0] * m59tune.CELLS
         cells[1] = -2
-        rec = m59tune.record(cells, kind=m59tune.KINDS.index("TEMP"), release=11, number=3)
+        rec = m59tune.record(cells, kind=m59tune.KINDS.index("TEMP"), release=10, number=3)
         frames = reframed(self.old, tune=rec)
-        for f in frames:                 # 0x6B2 names the release: a status of 11's
+        for f in frames:                 # 0x6B2 names the release: a status of 10's
             if f.can_id == m59tel.CAN_ID3:
                 break
         else:
@@ -316,11 +316,11 @@ class AnOldDriveInTheNewFrames(unittest.TestCase):
         self.assertIn("0x6B5, a cylinder a pass", text)
         self.assertNotIn("0x6B0", text)
         release = ecuframe.fuel_status("", self.old)[0][1]["release"]
-        got = busframes.tunings(ecuframe.read_both("", frames)[2], 11)
+        got = busframes.tunings(ecuframe.read_both("", frames)[2], 10)
         self.assertEqual(got[0][1]["cells"][1], -2)
         self.assertIn("full 4000 -2", m59tune.words(got[0][1]))
-        self.assertNotEqual(release, 11)
-        self.assertIn("NOT WHOLE", text)            # its sum is release 11's, the capture 6's
+        self.assertNotEqual(release, 10)
+        self.assertIn("NOT WHOLE", text)            # its sum is release 10's, the capture 6's
 
 
 if __name__ == "__main__" and len(sys.argv) == 3:      # a whole capture made anew, to try a tool on

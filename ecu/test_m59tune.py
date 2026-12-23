@@ -120,7 +120,7 @@ class TheRules(unittest.TestCase):
 class TheImage(unittest.TestCase):
     """The `...-tel9` image form: m59img.py's recipes and the code kept."""
 
-    BASE = "cylb-adv8-swing6-throttle-gate-wot4-air-target-closed-cut-cap-tel8"
+    BASE = "cylb-adv8-swing6-throttle-gate-wot4-air-target-closed-cut-tel8"
 
     def recipe(self, **more):
         return m59img.tune_recipe({"from": self.BASE, "release": 255, "code": 1, **more},
@@ -190,9 +190,21 @@ class TheImage(unittest.TestCase):
         self.assertEqual((s[1][u.cell_of("fuel", 2, "part")], s[1][u.cell_of("full", 4000)]),
                          (2, -1))
 
-    def test_release_11s_first_set(self):
+    def test_cells_of_the_maps_in_the_same_recipe(self):
+        """One image that goes to the car is one recipe and one release."""
+        cap = {"6240": {"40": [119, 160]}}
+        r, plain = self.recipe(maps={"cap": cap}), self.recipe()
+        moved = {a: v for a, v in r["cells"].items() if a not in plain["cells"]}
+        self.assertEqual(moved, {a: (119, 160) for a in m59img.cap_cells(6240, 40)})
+        self.assertEqual((r["fuelsave"], r["code"], r["tune"]), (255, plain["code"], plain["tune"]))
+        for bad in ({}, {"cap": {"6240": {"40": [118, 160, 1]}}}, {"rows": {}},
+                    {"cap": cap, "release": 3}):
+            with self.assertRaises(ValueError, msg=bad):
+                self.recipe(maps=bad)
+
+    def test_release_10s_first_set(self):
         """C23 in whole steps: no fuel together, at full throttle none less."""
-        r = [x for x in m59img.RECIPES.values() if x.get("tune") and x["fuelsave"] == 11][0]
+        r = [x for x in m59img.RECIPES.values() if x.get("tune") and x["fuelsave"] == 10][0]
         self.assertEqual(r["tune"]["default"], 0)
         s = r["tune"]["sets"][1]
         self.assertEqual([s[u.cell_of("fuel", c, "part")] for c in (1, 2, 3, 4)], [1, 2, -1, -2])

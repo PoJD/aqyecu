@@ -16,7 +16,7 @@ import m59tel
 import m59tune
 from test_ecutune import line, status
 
-RELEASE = 11
+RELEASE = 10
 REST = {"maf": 40, "plate": 13, "spark": 96, "front": 125, "lambda": 0x8000, "nocount": 1,
         "factor": 128, "spark_all": 96, "rear": 123, "altitude": 115, "intake": 130,
         "supply": 172, "adapt_mul": 128, "rear_term": -2, "idle_reg": 0x8000,

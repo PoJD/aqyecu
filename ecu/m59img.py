@@ -1356,10 +1356,14 @@ CYL_RECIPES = os.path.join(os.path.dirname(os.path.abspath(__file__)),
 #
 #     {"NAME": {"from": "a ...-tel8 recipe that trims to targets, or a -tel9",
 #               "release": N, "code": VERSION,
+#               "maps": {"cap": {"6240": {"40": [119, 160]}}},
 #               "sets": [{"why": "...", "fuel 1 part": 2, "full 4000": -1}],
 #               "default": 0, "why": "..."}}
 #
-# -- everything of `from` but its frames' code; `sets` the numbered
+# -- `maps`, where the image moves cells of the maps as well: the fields of
+# spark_recipes.json's form, by the same rules (one image that goes to the
+# car is one recipe and one release: the owner, 23/12/2026) --
+# everything of `from` but its frames' code; `sets` the numbered
 # corrections 1, 2 ... in the flash (set 0 is always nought), a cell left
 # out 0; `default` the set a start without a kept one takes.
 TUNE_RECIPES = os.path.join(os.path.dirname(os.path.abspath(__file__)),
@@ -1385,6 +1389,9 @@ def tel9_code(version, path=None):
     return out
 
 
+MAP_FIELDS = ("spark", "air", "closed", "closed_load", "cut_load", "cap")
+
+
 def tune_recipe(entry, recipes):
     """RECIPES' form of one entry of tune_recipes.json."""
     import m59tune
@@ -1399,6 +1406,11 @@ def tune_recipe(entry, recipes):
         raise ValueError("`release` is 1 to 255")
     if any(r.get("fuelsave") == release for r in recipes.values()):
         raise ValueError(f"release {release} is another recipe's")
+    if "maps" in entry:
+        maps = entry["maps"]
+        if not isinstance(maps, dict) or not maps or set(maps) - set(MAP_FIELDS):
+            raise ValueError(f"`maps` holds {', '.join(MAP_FIELDS)}, one of them at least")
+        base = spark_recipe({**maps, "from": entry["from"], "release": release}, recipes)
     sets = m59tune.sets_of(entry.get("sets", []))
     default = entry.get("default", 0)
     m59tune.data_bytes(sets, default)         # refuses a step out of its limits

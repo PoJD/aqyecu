@@ -56,13 +56,13 @@ what it gave is `refuted.md` D19, *Release 9 read*.
 
 # Part 1 — what to do
 
-## Next — release 11 and the converter that reads it, together
+## Next — release 10 and the converter that reads it, together
 
 `cylb-adv8-swing6-throttle-gate-wot4-air-target-closed-cut-cap-tel9`,
-SHA-256 `c6722e6c…2265`, with the converter's **7.1** (cut 23/12). **Its day
+SHA-256 `bfd70afc…28f1`, with the converter's **7.1** (cut 23/12). **Its day
 is the owner's word.** Should another change join it before, the image
-is built anew under a number of its own and these steps are written for that
-one. Until then release 9 is driven as every day, the MFD in, its pages
+is built anew under the same number (`../../ecu/changelog.md`, *Versions*)
+and the SHA-256 here is the new one's. Until then release 9 is driven as every day, the MFD in, its pages
 photographed after each drive (*Between the sessions*, below).
 
 **The write**
@@ -89,10 +89,10 @@ meanwhile: the way back, below.
    --out <downloads>/look1_z1.txt`; while it runs **the accelerator once
    slowly to the floor, held there two seconds, released**. Then `python
    tools/framecheck.py` on it — CLEAN — and `python tools/firstlook.py
-   <downloads>/look1_z1.txt --release 11` — **GO**.
+   <downloads>/look1_z1.txt --release 10` — **GO**.
 6. **What the ECU takes, one request at a time, each on his word for that
    one**; every line with `--confirm --out <downloads>/ask-N.txt`, all but
-   the first with `--release 11`:
+   the first with `--release 10`:
 
    | | the line | the answer |
    |---|---|---|
@@ -104,9 +104,9 @@ meanwhile: the way back, below.
    | 6 | `ecufuel.py --save 1=128 2=128 3=136 4=134 --persistent` | accepted: these four, saved |
 
 7. **The ignition off for a minute, then on; listening alone**: `python
-   tools/ecutune.py --release 11 --expect "fuel 1 part=1, fuel 2 part=2,
+   tools/ecutune.py --release 10 --expect "fuel 1 part=1, fuel 2 part=2,
    fuel 3 part=-1, fuel 4 part=-2, fuel 1 high=4, fuel 2 high=4"` and
-   `python tools/ecufuel.py --release 11 --expect saved 1=128 2=128 3=136
+   `python tools/ecufuel.py --release 10 --expect saved 1=128 2=128 3=136
    4=134` — both as expected: what was kept stands, the SET is gone.
 8. **Back again, the same way**:
 
@@ -122,7 +122,7 @@ meanwhile: the way back, below.
    5; `firstlook.py` on the file being written: **GO — the correction at
    nought, the image's own four, the trim on. Now the engine is started.**
 10. **A minute standing at the idle**, nothing touched: `firstlook.py …
-    --release 11 --idle` on the same file: **GO — now the car is driven.**
+    --release 10 --idle` on the same file: **GO — now the car is driven.**
 
 **The drive**
 11. **The pulls, on the warm engine only**: twenty minutes of driving first
@@ -134,11 +134,11 @@ meanwhile: the way back, below.
 12. **A warm stop of ten minutes** in the everyday state, nothing touched.
 13. **At that stop, on his word for that one request**: the capture
     stopped, then `python tools/ecutune.py --cell "full 4600=-1" --confirm
-    --running --release 11 --out <downloads>/ecutune-1.txt`; accepted — a
+    --running --release 10 --out <downloads>/ecutune-1.txt`; accepted — a
     new capture, and one pull in 3rd from 3,500 to 5,500 rpm.
 14. **At the next standing idle, on his word for that one request**: the
     capture stopped, `python tools/ecutune.py --load 1 --confirm --running
-    --release 11 --out <downloads>/ecutune-2.txt`; accepted — a new
+    --release 10 --out <downloads>/ecutune-2.txt`; accepted — a new
     capture, and the way home driven gently, **ten minutes of it held at
     1,900 to 2,600 rpm**. Steps 13 and 14 may wait for another drive;
     refused, not taken in or no answer: nothing more sent that day.
@@ -160,8 +160,9 @@ meanwhile: the way back, below.
 
 **The way back**: release 9 (`eff80e17…43ca`) **and the converter's 7.0**,
 both; with release 9 alone the MFD shows "not known" wherever a figure is
-the ECU's own, and nothing worse. The load's cap without the new code is release 10
-(`d492cab2…ae5c`), with the converter's 7.0 as well.
+the ECU's own, and nothing worse. After that write, the ignition on and
+before the start: `python tools/ecufuel.py --release 9 --expect image` — as
+expected; if it says *fallback*, the battery off for a minute, then again.
 
 ## The trim — left running
 
@@ -398,11 +399,11 @@ the check). *Not known*: why the ECU does it — an image that changed
 its code, not its maps, could move it; a run the mark does not name
 has no names.
 
-## Release 11 with the converter — why, and how it is read
+## Release 10 with the converter — why, and how it is read
 
-**One write, the owner's word** (23/12/2026): release 10, the load's cap
-alone, would bring a write and a drive more and nothing else. So one image
-carries the cap (S32, asked by him the same day), the ECU's frames made anew
+**One write, the owner's word** (23/12/2026): the load's cap
+alone would bring a write and a drive more and nothing else. So one image,
+one number, carries the cap (S32, asked by him the same day), the ECU's frames made anew
 and the spark and the fuel moved over CAN (`../proposals.md` C32), with C23
 as its first numbered set.
 
@@ -411,8 +412,17 @@ run out; until then his review came first). It is some 6,600 bytes of new
 code, on every pass of the ECU and in the path of its spark and fuel, and
 each of `…-tel8`'s first two builds was held by a review (A016, A017). What
 stands in its place: a second reading of the code by a session that did not
-write it, asked only to find what is wrong (under way, 23/12; the write
-waits for it), and the check before the first start.
+write it, asked only to find what is wrong (**done 23/12: nothing that stops
+the engine; two weaknesses, both put right in this build** — the knock guard
+of the spark added over CAN stood still with the ECU off the bus, and a kept
+record's cells were not held to their limits at a start; `../../ecu/README.md`,
+*The frames made anew and the tuning over CAN*), and the check before the
+first start.
+
+**Why the way back asks for `--expect image`**: release 9 does not know the
+tuning's bytes in the kept RAM and takes them for foreign ones. Every write
+so far has emptied that RAM; should one not, release 9 would run on its own
+four, the trim off and every request refused, until the battery is off.
 
 **Why the check before the first start** (*the owner*, the same day: every
 new frame, what the ECU sends and what it takes, before the engine is first
@@ -451,7 +461,7 @@ stopped, before a start.
 image sends no other (7.1; 7.0 reads the old ones alone). Neither is harmed by the other's absence — the display
 says "not known" (canfuel's `frames.md`, *The ECU's own frames*).
 
-### The load's cap (release 10's change)
+### The load's cap
 
 **What holds the engine** (`open.md` S32, *What holds it*): the ECU works
 the cap on the load out in its slowest loop, a second a turn above 5,000
@@ -500,14 +510,14 @@ way, S32 has another cause and goes on without this one.
 **What they can move: nothing, if the desk is right** — at nought the hook
 adds nothing at any speed and load, and the maps' four bytes come out of the
 ECU's own lookup at every one of 65,536 points (`../../ecu/README.md`,
-*release 11*). The pulls because the cap reaches them; **the warm stop of
+*release 10*). The pulls because the cap reaches them; **the warm stop of
 ten minutes because new code runs on every pass**, the idle's too, not because
 the idle is meant to change. The drive's order puts
 all of it before its first request; those of the check before the start are
 gone with the key and their RESTORE.
 
 **Predicted before it is made**: `--before 109 --expect wot_mg= wot_b7=
-pull_ratio= rpm= fuel_lh= air= --record release11`, on the first capture. `air=`
+pull_ratio= rpm= fuel_lh= air= --record release10`, on the first capture. `air=`
 is a check of its own: the figure is now half the meter's own word, which at a
 steady idle is the old one exactly. And on the frames:
 - 0x6B4 and 0x6B5 a hundred a second and 0x6B6 fifty at the idle, by the

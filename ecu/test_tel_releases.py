@@ -11,6 +11,10 @@ entry's own commit. The SHA-256 itself is checked by building the image
 from the owner's original (`m59img.py shaped`), which the repository
 never holds.
 
+From 23/12/2026 (*the owner*) the number goes up only when the last one is
+in the car: an image not yet written is built anew under its own number and
+its entry written over, so no `superseded_by` comes of it any more.
+
 Standard library only."""
 import json
 import os

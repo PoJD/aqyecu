@@ -2,7 +2,7 @@
 """The ECU's frames of a `...-tel9` image, 0x6B4, 0x6B5 and 0x6B6, in the
 shape this folder's readers know.
 
-Written 23/12/2026 with the image that sends them (release 11;
+Written 23/12/2026 with the image that sends them (release 10;
 ecu/frames.md: the ECU's raw cells, each once, *the owner*). The bytes are
 described once, in `ecu/m59bus.py`, and read through it. The readers were
 written on the older frames -- 0x6B0 (four pages), 0x6B1 (eight) and 0x6B3

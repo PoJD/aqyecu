@@ -467,6 +467,14 @@ def _cells9():
             SPARE6, SHOWN, *range(*TUNE_ROOM)}
 
 
+def _tick():
+    """Where the `...-tel9` tuning counts its passes, None on an older image."""
+    if not _TEL9:
+        return None
+    import m59tune
+    return m59tune.TICK
+
+
 def _tune(entry):
     """The logical address of one of the tuning's four ways in, bank 8."""
     import m59tune
@@ -3637,8 +3645,17 @@ class Ecu6:
         return (CTL1_4, 0xE6) in self.last
 
     def kam_writes(self):
-        """The last run's writes into `KAM`, in order."""
-        return [(a, v) for a, v in self.last if KAM[0] <= a < KAM[1]]
+        """The last run's writes into `KAM`, in order; the tuning's count
+        of the passes, which every pass moves, is not one."""
+        return [(a, v) for a, v in self.last
+                if KAM[0] <= a < KAM[1] and a != _tick()]
+
+    def standing(self):
+        """The kept window less the tuning's count of the passes."""
+        k = bytearray(self.kam)
+        if _tick() is not None:
+            k[_tick() - KAM[0]] = 0
+        return bytes(k)
 
 
 #: cells set to values a wrong byte order or a wrong cell would show
@@ -4754,7 +4771,7 @@ def checks_tel6(img=None, mode=None):
         ecu.burst()
         ecu.request(request6(OP_SAVE, DESK_A, 9))
         st = ecu.status()
-        kam = bytes(ecu.kam)
+        kam = ecu.standing()
         dropped = []
         tel5_set = request3(FUEL_SET, DESK_F, 7)
         for what, frame in (
@@ -4767,7 +4784,7 @@ def checks_tel6(img=None, mode=None):
                 ecu.request(request6(OP_SET, DESK_F, 13), again=True)
             else:
                 ecu.request(frame)
-            dropped.append(ecu.status() == st and bytes(ecu.kam) == kam
+            dropped.append(ecu.status() == st and ecu.standing() == kam
                            and not ecu.kam_writes())
         out.append(("dropped, nothing answered, nothing written: number 0, a CRC not "
                     "whole, tel5's SET as tel5 sends it (b7 no CRC), a frame another "
@@ -4794,7 +4811,7 @@ def checks_tel6(img=None, mode=None):
             n = 20 + tried
             ecu.request(request6(op, four, n))
             good &= (ecu.status() == state6(DESK_A, SRC_SAVED, release, n, rejected=True)
-                     and bytes(ecu.kam) == kam and ecu.can[PENDING] == 1)
+                     and ecu.standing() == kam and ecu.can[PENDING] == 1)
         out.append((f"refused ({tried} tried: tel5's two operations with a CRC, operation "
                     f"{none:02X}, each byte at {FUEL_LOW - 1}, {FUEL_HIGH + 1}, 0 and 255 for SET "
                     f"and the first two for SAVE, four over {SUM_HIGH}, a byte under "
@@ -5626,7 +5643,7 @@ def checks_tel8(img=None, mode=None):
         def held(ecu):
             """The kept window less the trim's working cells: the records
             and the mark."""
-            k = bytearray(ecu.kam)
+            k = bytearray(ecu.standing())
             k[WORK[0] - KAM[0]:WORK[1] - KAM[0]] = bytes(WORK[1] - WORK[0])
             return bytes(k)
 
@@ -5769,7 +5786,7 @@ def checks_tel8(img=None, mode=None):
         words = (0, 0x100, -0x100 & 0xFFFF, 0)      # place 1 a unit rougher, place 2 smoother
         for _ in range(255):
             evaluation(ecu, words)
-        before = four_of(ecu), bytes(ecu.kam)
+        before = four_of(ecu), ecu.standing()
         evaluation(ecu, words)
         step_n = ecu.n
         w = mine(ecu)

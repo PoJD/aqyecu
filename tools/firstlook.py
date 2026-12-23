@@ -7,8 +7,8 @@ there is no drive, and the ECU's code is put right. For the images whose
 recipe ends in `-tel9` (0x6B4, 0x6B5, 0x6B6 and 0x6B2; `ecu/frames.md`).
 It reads a capture, one still being written too, and sends nothing:
 
-    python tools/firstlook.py CAPTURE --release 11           # before the start
-    python tools/firstlook.py CAPTURE --release 11 --idle    # the first idle, standing
+    python tools/firstlook.py CAPTURE --release 10           # before the start
+    python tools/firstlook.py CAPTURE --release 10 --idle    # the first idle, standing
 
 **Before the start** (the ignition on, the engine stopped, twenty seconds
 and one slow press of the accelerator to the floor): the frames come at

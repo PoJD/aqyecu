@@ -47,6 +47,7 @@ import m96dis        # noqa: E402
 from m96asm import Asm  # noqa: E402
 
 TUNE, SIZE, APPLIED = m59bus.TUNE, m59bus.TUNE_SIZE, m59bus.APPLIED
+TICK = APPLIED + 1                # `step`'s own count of the passes, whatever the bus does
 KEPT_AT = 0xC740                  # the kept copy, fourteen bytes
 ROOM = (0xC730, 0xC750)           # the kept window's bytes that are the tuning's
 CELLS_AT, CELL_BYTES, CELLS = 2, 11, 22
@@ -78,7 +79,7 @@ FACTOR = (t.FUEL_LOW, t.FUEL_HIGH)               # what the factor is held to: 1
 GUARD = 8                         # units of 0.75 degCA: 6 degCA of a cylinder's retard
 
 # ---- the places
-CODE = 0x23BC0                    # bank 8, behind the frames' code
+CODE = 0x23BD0                    # bank 8, behind the frames' code
 END = 0x24000
 DATA = 0x06C44                    # the common area: the axes, the numbered sets
 DATA_END = 0x06CC0
@@ -324,7 +325,8 @@ def build(sel=None):
     before the start or with the engine running alike -- taken only with
     the car standing and the engine at the idle or still (the trim's own
     limits, `TRIM_DATA`), one step of one cell at most. `step`, once a
-    pass: the guard, and once in 16 the record held to its CRC. `spark`,
+    pass by its own count, a burst sent or not (off the bus the engine
+    runs on): the guard, and once in 16 the record held to its CRC. `spark`,
     in the place of `SPARK_HOOK`'s instruction."""
     if sel is None:
         sel = t.build_sel()[0].labels
@@ -409,7 +411,7 @@ def build(sel=None):
     emit_weight(a)
     # ---- the boot (F0-F7 free)
     a.label("boot")
-    ours("b_out")
+    ours("weight_in")                    # the RET just above
     a.stb_mem(0x00, APPLIED)
     a.ldb_mem(F7, KEPT_AT)
     a.cmpb_imm(F7, 0)
@@ -426,6 +428,17 @@ def build(sel=None):
     a.ldb_idx(F7, KEPT_AT - 1, F0)
     a.stb_idx(F7, TUNE - 1, F0)
     a.djnz(F0, "b_copy")
+    a.ldb_imm(F2, CELLS - 1)             # and every cell within its limits: a CRC
+    a.label("b_limit")                   # of one byte lets one wrong record in 256 by
+    a.ldbze(E0, F2)
+    a.call("nib")
+    a.call("bounds")
+    a.cmpb(E0, F4)
+    a.jnc("fault")
+    a.cmpb(F5, E0)
+    a.jnc("fault")
+    a.subb_imm(F2, 1)
+    a.jc("b_limit")                      # no borrow: down to cell 0
     a.ldb_mem(F7, TUNE)
     a.andb_imm(F7, 0xFF ^ (REFUSED | FELL))
     a.sjmp("b_state")
@@ -470,10 +483,26 @@ def build(sel=None):
     a.ldb(F7, F6)
     a.shlb(F7, 4)
     a.ret()
-    # ---- once a pass: the guard; once in 16 the record held to its CRC
-    #      (F0-F7 free: the caller keeps them)
+    a.label("bounds")                    # cell F2's least and most, plus 8: F4, F5.
+    a.ldb_imm(F4, 8 + SPARK_LEAST)       # Uses F0
+    a.ldb_imm(F5, 8 + SPARK_MOST)
+    a.ldb(F0, F2)
+    a.subb_imm(F0, 10)
+    a.jnc("n_out")                       # a borrow: the spark's
+    a.ldb_imm(F4, 8 + FUEL_PART[0])
+    a.ldb_imm(F5, 8 + FUEL_PART[1])
+    a.label("n_third")
+    a.cmpb_imm(F0, 0)
+    a.je("n_out")                        # a part-throttle cell
+    a.subb_imm(F0, 3)
+    a.jc("n_third")
+    a.ldb_imm(F4, 8 + FUEL_FULL[0])
+    a.label("n_out")
+    a.ret()
+    # ---- once a pass, a burst sent or not: the guard; once in 16 the
+    #      record held to its CRC (F0-F7 free: the caller keeps them)
     a.label("step")
-    ours("b_out")
+    ours("s_out")
     a.ldb_mem(F7, APPLIED)
     a.jbs(F7, 7, "s_crc")                # spark taken away
     a.cmpb_imm(F7, 0)
@@ -483,9 +512,10 @@ def build(sel=None):
         a.cmpb_imm(F7, GUARD)
         a.jc("s_fell")                   # no borrow: 6 degCA or more
     a.label("s_crc")
-    a.ldb_mem(F7, t.BURST)
+    a.ldb_mem(F7, TICK)
+    a.incb(F7)
+    a.stb_mem(F7, TICK)
     a.andb_imm(F7, 0x0F)
-    a.cmpb_imm(F7, 4)
     a.jne("s_out")
     a.ld_imm(F2, TUNE)
     a.call("sum")
@@ -604,20 +634,7 @@ def build(sel=None):
     a.ldb_mem(F6, t.REQ + 3)
     a.add_imm(F6, 8)                     # (F7 its high byte, taken after:
     a.ldb(F7, E2)                        #  where the cell stands, plus 8)
-    a.ldb_imm(F4, 8 + SPARK_LEAST)
-    a.ldb_imm(F5, 8 + SPARK_MOST)
-    a.ldb(F0, F2)
-    a.subb_imm(F0, 10)
-    a.jnc("q_within")                    # a borrow: the spark's
-    a.ldb_imm(F4, 8 + FUEL_PART[0])
-    a.ldb_imm(F5, 8 + FUEL_PART[1])
-    a.label("q_third")
-    a.cmpb_imm(F0, 0)
-    a.je("q_within")                     # a part-throttle cell
-    a.subb_imm(F0, 3)
-    a.jc("q_third")
-    a.ldb_imm(F4, 8 + FUEL_FULL[0])
-    a.label("q_within")
+    a.call("bounds")
     a.cmpb(F6, F4)
     a.jnc("q_refuse")                    # below
     a.cmpb(F5, F6)
@@ -920,16 +937,36 @@ def checks(img=None):
         out.append(("something foreign in the kept window: not a byte of it written, and the "
                     "spark's hook adds nothing whatever stands there",
                     held and x.spark(100, 130)[0] == 0 and bytes(x.ecu.kam) == bytes(kam)))
-        x = Desk(kam=d.ecu.kam)
-        x.ecu.burst()
-        x.ecu.kam[TUNE - t.KAM[0] + 3] ^= 0x10
-        x.ecu.run(burst=3)
-        before = x.read()
-        x.ecu.run(burst=4)
-        out.append(("a cell changed by nobody: found on the burst that holds the record to its "
-                    "CRC, once in 160 ms; FAULT, nought",
-                    not before["whole"] and x.read()["kind"] == "FAULT"
-                    and not any(x.read()["cells"])))
+        good = True
+        for bursts in (range(1, 17), [5] * 16):          # the bus running, then off it
+            x = Desk(kam=d.ecu.kam)
+            x.ecu.burst()
+            x.ecu.crank = True
+            for k in bursts[:3]:
+                x.ecu.run(burst=k)
+            x.ecu.kam[TUNE - t.KAM[0] + 3] ^= 0x10
+            n = 0
+            while not x.read()["whole"] and n < 40:
+                x.ecu.run(burst=bursts[n % 16])
+                n += 1
+            good &= 0 < n <= 16 and x.read()["kind"] == "FAULT" and not any(x.read()["cells"])
+        out.append(("a cell changed by nobody: found within 16 passes, 160 ms, the ECU sending or "
+                    "off the bus; FAULT, nought", good))
+        good = True
+        for i in range(CELLS):
+            for v in range(-8, 8):
+                cells = [0] * CELLS
+                cells[i] = v
+                kam = bytearray(d.ecu.kam)
+                kam[KEPT_AT - t.KAM[0]:KEPT_AT - t.KAM[0] + SIZE] = record(cells, KEPT, d.release)
+                x = Desk(kam=kam)
+                x.ecu.burst()
+                r = x.read()
+                fits = limits(i)[0] <= v <= limits(i)[1]
+                good &= r["whole"] and (r["kind"], r["cells"]) == (
+                    ("KEPT", cells) if fits else ("FAULT", [0] * CELLS))
+        out.append(("a kept copy with its CRC right and any one cell at any of its sixteen values: "
+                    "taken within that cell's limits, FAULT and nought past them", good))
         # ---- the spark against the rule
         good, most, regs = True, 0, set()
         for k in range(40):
@@ -968,6 +1005,14 @@ def checks(img=None):
         x.ecu.run(burst=2, cells={0xCDFD: GUARD})
         fell = x.read()
         after = x.spark(125, 130)[0], x.spark(100, 130)[0]
+        z = Desk()                       # off the bus: the burst counter stands
+        z.ecu.burst()
+        z.ecu.kam[TUNE - t.KAM[0]:TUNE - t.KAM[0] + SIZE] = record(cells, TEMP, z.release)
+        z.ecu.crank = True
+        z.ecu.run(burst=7)
+        z.spark(125, 130)
+        z.ecu.run(burst=7, cells={0xCDFD: GUARD})
+        off = z.read()["fell"] and z.spark(125, 130)[0] == 0
         y = Desk()
         y.ecu.burst()
         y.ecu.kam[TUNE - t.KAM[0]:TUNE - t.KAM[0] + SIZE] = record(cells, TEMP, y.release)
@@ -975,8 +1020,8 @@ def checks(img=None):
         y.ecu.run(burst=2, cells={0xCDFD: 20})
         out.append(("the guard: a cylinder's knock retard at 6 degCA with spark added -- the "
                     "added steps gone, the taken ones stand, said in the record; at 5.25 not, "
-                    "nor where the tuning takes spark away",
-                    added == 2 and not no and fell["fell"] and fell["whole"]
+                    "nor where the tuning takes spark away; off the bus as on it",
+                    off and added == 2 and not no and fell["fell"] and fell["whole"]
                     and after == (0, -2) and not y.read()["fell"]))
         if img is not None:
             out += _checks_image(img, rnd)
@@ -1180,6 +1225,9 @@ def recipe(argv):
     ap.add_argument("--set", action="append", default=[], metavar="'WHY: CELL=N, CELL=N'",
                     help="a numbered correction, in its order from 1 (cells: "
                          + ", ".join(cell_names()) + ")")
+    ap.add_argument("--maps", default="", metavar="JSON", help="cells of the maps this image "
+                    "moves as well, the fields of spark_recipes.json's form, e.g. "
+                    '{"cap": {"6240": {"40": [119, 160]}}}')
     ap.add_argument("--default", type=int, default=0, help="the set a start without a kept "
                     "one takes (0: nought, the maps as they are)")
     ap.add_argument("--why", default="")
@@ -1197,6 +1245,11 @@ def recipe(argv):
         sets.append(e)
     entry = {"from": a.base, "release": a.release, "code": a.code, "sets": sets,
              "default": a.default, "why": a.why}
+    if a.maps:
+        try:
+            entry["maps"] = json.loads(a.maps)
+        except json.JSONDecodeError as e:
+            raise ValueError(f"--maps is not JSON: {e}")
     with open(a.orig, "rb") as fh:
         orig = fh.read()
     img = make(orig, a.name, entry)

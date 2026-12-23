@@ -635,7 +635,8 @@ axis, and a column that moves is held to the main map at its new load
 whether its cells are given or BASE's (the recipe's `closed_load`,
 `m59img.closed_load_cells`). **`--release N`** is needed where BASE carries a
 release (a `…-tel6` image or later): two images are never one release
-on 0x6B2, and `tel_releases.json` names each.
+on 0x6B2, and `tel_releases.json` names each. (An image not yet in the car
+is built anew under its number: `changelog.md`, *Versions*.)
 
 **Built — `cylb-adv8-swing6-throttle-gate-wot4-air-target-closed-tel8`,
 release 7**: `cylb-adv8-swing6-throttle-gate-wot4-air-target-tel8`
@@ -1358,15 +1359,13 @@ these tables or constants.
   6,000 rpm stands on into the next gear. **What else of banks 4 and 7
   is as old up there is not read.** **The way out is release 10**, next:
 
-#### The load's cap at the top row — `…-cut-cap-tel8`, release 10, built 23/12/2026 at the desk, not written: its cells go in with release 11
+#### The load's cap at the top row — in release 10, built 23/12/2026 at the desk, not written yet
 
 **Asked by the owner** (23/12: the hesitation after an upshift a symptom
 of its own, `docs/engine-health/open.md` S32, and its fix built at once for
-the next write). `cylb-adv8-swing6-throttle-gate-wot4-air-target-closed-cut-cap-tel8`,
-SHA-256
-`d492cab2b8f9c137ec185676ed14ae06beb8e60158f8807e2c32560687f6ae5c`: 22
-bytes from release 9 — nine cells in each of the map's twins (`0x08D26`,
-`0x08D7A`), the release, the balance — and no code.
+the next write). Nine cells in each of the map's twins (`0x08D26`,
+`0x08D7A`) and no code: the `maps` of release 10's recipe
+(`tune_recipes.json`; *The frames made anew and the tuning over CAN*, below).
 
 | the throttle, degrees | 40 | 50 | 55 | 60 | 65 | 70 | 75 | 80 |
 |---|---|---|---|---|---|---|---|---|
@@ -1399,7 +1398,7 @@ images over 3,066 passes (800–6,560 rpm, fourteen angles, two altitude
 factors, both ends of the twins' blend) — 954 end apart, **none lower**,
 none outside the rows round the ones moved, the most by 40.
 
-**Read on the car by** the cap itself on 0x6B6 (0x6B1 on release 10; never under 150 from 4,000
+**Read on the car by** the cap itself on 0x6B6 (never under 150 from 4,000
 rpm, where nine captures' lowest is 115 to 139 on eight) and by
 `tools/tipinscan.py`: `docs/engine-health/plan.md`, *The load's cap*.
 Rollback: release 9.
@@ -5957,27 +5956,28 @@ reasoned, the crystal not read off the board*):
   and the next start is the last record's again.
 - **The filter of a capture is `…-tel7`'s** (`|6B0|6B1|6B2|6B3`).
 
-## The frames made anew and the tuning over CAN — `…-tel9`: release 11, built 23/12/2026 at the desk, not written yet
+## The frames made anew and the tuning over CAN — `…-tel9`: release 10, built 23/12/2026 at the desk, not written yet
 
 *The owner*, 23/12/2026: the frames designed clean, the ECU's raw values,
 nothing sent twice, the converter and the MFD changed with them; and the
 spark and the fuel moved from the seat, so that the next steps need no
-write. **One image and one write with release 10's load cap.**
+write. **One image, one number and one write with the load's cap.**
 
 **`cylb-adv8-swing6-throttle-gate-wot4-air-target-closed-cut-cap-tel9`,
-release 11**, SHA-256
-`c6722e6cf0451445e88270b4fe3274ccc7f7d2d50a9341c2b57bddb43a5a2265`, stands on
-release 10's recipe and keeps everything it feeds and sparks: the maps, the
-trim with its target, the overrun's cut, the cap, the kept records'
-compatibility. What is new:
+release 10**, SHA-256
+`bfd70afc2e2943499b020117a16122df1fec504bd900b4835f8d4224c0b928f1`, stands on
+release 9's recipe and keeps everything it feeds and sparks: the maps, the
+trim with its target, the overrun's cut, the kept records' compatibility.
+What is new:
 
+- **The load's cap** (*The load's cap at the top row*, above).
 - **Three frames in the place of three**: 0x6B4 on every pass, 0x6B5 a
   cylinder a pass, 0x6B6 every other pass by pages
   ([`frames.md`](frames.md) has every byte). **0x6B0, 0x6B1 and 0x6B3 are
   gone**; 0x6B2 (the idle's four bytes) and 0x6B8 (the requests) stay.
 - **The correction beside the maps** (`m59tune.py`): 22 cells, a step each
   way at a time over 0x6B8, on 0x6B6's pages 7 and 8. **At nought from the
-  start, so the image is release 10 until something is asked of it.** What
+  start: release 9's spark and fuel until something is asked of it.** What
   the cells are, their limits and the requests: `docs/proposals.md` C32.
 - **One numbered set in the flash, C23** — the four cylinders fed alike
   from 1,480 rpm, in whole steps of the fuel factor: at part throttle +1 /
@@ -5987,7 +5987,7 @@ compatibility. What is new:
   0.9 for 2.9, and the four's mean where it was.
 
 **How the image is made.** The code is assembled once and kept by version
-in `tel9_code.json` (`m59bus.py --freeze N`; 6,603 bytes, the call in the
+in `tel9_code.json` (`m59bus.py --freeze N`; 6,649 bytes, the call in the
 loop over the cylinders beside them), and a recipe in `tune_recipes.json`
 names the version: an image that is in the car is built again from the
 bytes kept, whatever the source has become. `test_m59tune.py` holds the
@@ -5995,22 +5995,52 @@ last version to the source, and the same way of taking the code to
 `…-tel8`'s bytes in `m59img.py`.
 
 ```
-python3 ecu/m59tune.py recipe NEW ORIG --from cylb-adv8-swing6-throttle-gate-wot4-air-target-closed-cut-cap-tel8
+python3 ecu/m59tune.py recipe NEW ORIG --from cylb-adv8-swing6-throttle-gate-wot4-air-target-closed-cut-tel8
     --release N --code 1 --set "WHY: fuel 1 part=1, full 4000=-1" --why ".." --write
 python3 ecu/m59tune.py image ORIG --recipe NEW
 ```
 
+Cells of the maps that the same image moves go in the recipe's `maps`
+(`--maps`), in `spark_recipes.json`'s form and by its rules (`sparkmap.py
+cap`, `closed`, `cut` and `air` with `--recipe` run their checks on them):
+one image that goes to the car is one recipe and one release.
+
 **Checked at the desk on the very image** (`m59tune.py image`; the original
 in the scratchpad): every byte of the code is the source's; the first start
-on an empty RAM says release 11, set B and set 0; at nought the spark's
+on an empty RAM says release 10, set B and set 0; at nought the spark's
 hook adds nothing at any speed and load; each set loaded gives the rule's
 fuel through the ECU's own lookup and the rule's spark, and a kept one
 stands after the key; 0x6B6 goes through its nine pages. `cylfuel.py code`
 finds the maps' four bytes at every one of 65,536 points, and
-`sparkmap.py`'s `closed`, `cut`, `cap` and `air` read as on release 10.
-`m59img.py verify`: OK, 8,339 bytes from release 10 besides the balance.
+`sparkmap.py`'s `closed`, `cut` and `air` read as on release 9.
+`m59img.py verify`: OK, 8,402 bytes from release 9 besides the balance.
 
-**Not known until it runs**: what a pass costs. At the desk 208
+**Read a second time before the write** (23/12, by a session that had not
+written the code, asked only to find what is wrong; the image's bytes run on
+its own model of the ECU: 60,000 cases of the spark's hook, 150,000 of the
+fuel's, 118,000 passes with requests good and bad, 207,000 beside the old
+image with the same inputs, a KEEP broken off at every write). Nothing in it
+stops the engine or feeds or sparks wrongly. **Two things were put right in
+this release**:
+- **the knock guard and the record's check stood still with the ECU off the
+  bus.** They ran in the pass that sends, which the factory leaves out while
+  the CAN controller is off (`0x15978`–`0x15988` go round the burst's
+  counter), so spark added over CAN — +3 °CA at the most — would have stayed
+  with a cylinder knocking. Both now run on every pass, by a count of their
+  own (`C73F`);
+- **a kept record's cells were not held to their limits at a start**, only
+  its CRC was: other bytes with a CRC that happens to be right were taken (6
+  of 4,000 at random). Every cell is now held to its limits there too.
+
+Left as they are, none of them felt: with the ECU off the bus before a start
+an unkept correction is gone; 0x6B6's *step last given* keeps its last value
+where the factory goes round the hook; a request is ready one pass later than
+on release 9; the fuel byte sent is cut down to a whole step.
+**Not read by it**: what a pass takes in time, the stack under the ECU's
+interrupts, the controller sending while an object is filled — the first
+capture's to show.
+
+**Not known until it runs**: what a pass costs. At the desk some 210
 instructions on the mean for `…-tel8`'s 148, with every cell set some 630
 more at full throttle — under a millisecond of the pass's ten
 (*reasoned*); `tools/bursttime.py` reads it on the first drive.
@@ -6023,7 +6053,11 @@ every request checked with the ignition alone (`tools/firstlook.py`;
 `docs/engine-health/plan.md`, *The check before the first start*) — the
 owner, 23/12: anything not right, no drive. No audit before the write, the
 auditor's credits having run out. **Rollback: release 9 and the
-converter's 7.0, both.**
+converter's 7.0, both**; release 9 reads the tuning's bytes in the kept RAM
+as foreign and would feed the image's own four with every request refused,
+so `ecufuel.py --release 9 --expect image` after that write says whether the
+write emptied it, as every one so far did; if not, the battery off for a
+minute.
 
 ## The procedure
 
