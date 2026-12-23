@@ -14,6 +14,7 @@ from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import m59img  # noqa: E402
+from m96asm import Asm  # noqa: E402
 
 
 def axis_bytes(t, sums):
@@ -53,6 +54,34 @@ CUT_STAND_IN = {
                            "B30183D3D0"      # LDB D0,D383[00]: the wait whole
                            "20BB"),          # SJMP 21680
 }
+
+
+def cap_stand_in():
+    """The load cap's routine in this project's own few instructions, none
+    of the ECU's: the map's cell of the row and column at or under the
+    engine speed `A4` and the plate `B9` (nothing between two points), a
+    load x 100 in register F0 where the ECU's own stores it."""
+    a = Asm(0x1E3C3 % 0x4000 + 0xC000)
+    a.clr(0xF6)
+    for k in range(1, 8):
+        a.cmpb_imm(0xA4, m59img.CAP_RPM[k] // m59img.RPM_PER_UNIT)
+        a.jnc("row")
+        a.add_imm(0xF6, 8)
+    a.label("row")
+    for p in m59img.CAP_PLATE_POINTS[1:]:
+        a.cmpb_imm(0xB9, p)
+        a.jnc("column")
+        a.incb(0xF6)
+    a.label("column")
+    a.ldb_idx(0xF0, min(m59img.CAP_MAPS.values()), 0xF6)
+    a.mulub_imm(0xF0, 0xF0, 100)
+    a.sjmp("end")
+    a.code += b"\xfd" * (0x1E446 - 0x1E3C3 - len(a.code))
+    a.label("end")
+    return a.finish()
+
+
+CAP_STAND_IN = cap_stand_in()
 
 
 def synthetic():
@@ -135,6 +164,17 @@ def synthetic():
         img[at:at + len(code)] = code
     a = m59img.CUT_AT
     img[a:a + len(m59img.CUT_OLD)] = m59img.CUT_OLD
+    # the load cap's map, twice: its two axes, made-up loads that fall off
+    # in the last row, and a stand-in of the routine that reads it
+    head = (axis_points(164, [r // m59img.RPM_PER_UNIT for r in m59img.CAP_RPM])
+            + axis_points(185, list(m59img.CAP_PLATE_POINTS)))
+    for at, data in m59img.CAP_MAPS.items():
+        assert at + len(head) == data
+        img[at:data] = head
+        img[data:data + 64] = bytes(
+            (100 if i == 7 else 120 if (i, j) == (6, 0) else 130 + i) + j
+            for i in range(8) for j in range(8))
+    img[0x1E3C3:0x1E3C3 + len(CAP_STAND_IN)] = CAP_STAND_IN
     lo, hi = m59img.FUELSEL_ROWS            # `...-tel5`'s table of rows
     img[lo:hi] = b"\xff" * (hi - lo)
     a = m59img.TEL6_DATA_AT                 # `...-tel6`'s release
@@ -1156,7 +1196,8 @@ class Walk(unittest.TestCase):
         # the walk keeps a table only when its data end on the next axis:
         # 0x0B850 does (0x0B87B follows), 0x0B87B here does not
         found = {t[1] for t in m59img.walk(synthetic()) if t[0] == "2d"}
-        self.assertEqual(found, {0x0B850})
+        # and the first of the load cap's twins, which ends on the second
+        self.assertEqual(found, {0x0B850, 0x08D26})
         r, c, start, rows = m59img.table(synthetic(), 0x0B87B)
         self.assertEqual((start, len(rows), len(rows[0])), (0x0B88A, 7, 4))
 

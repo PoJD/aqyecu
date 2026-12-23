@@ -1657,6 +1657,32 @@ def closed_cell(rpm, load, loads=CLOSED_SPARK_LOAD):
             + list(loads).index(load))
 
 
+# ---- the load's cap ------------------------------------------------------
+# (README, *The load's cap at the top row*). The map the ECU works the cap
+# on the load `CA92` out of: eight rows of engine speed by eight columns of
+# the throttle's angle (`B9`, 0.434 deg a count), a load a cell, in two
+# tables the code blends that are byte for byte the same -- a recipe's `cap`
+# cells go into both. A column is named here by its angle's nearest five
+# degrees; under the first the map holds that column.
+CAP_MAPS = {0x08D26: 0x08D3A, 0x08D7A: 0x08D8E}
+CAP_RPM = (1040, 1840, 2000, 2640, 3040, 4000, 5040, 6240)
+CAP_PLATE = (40, 50, 55, 60, 65, 70, 75, 80)
+CAP_PLATE_POINTS = (92, 115, 127, 138, 150, 161, 173, 185)
+
+
+def cap_cells(rpm, plate):
+    """The addresses, one in each twin, of the cap's cell at this row of
+    engine speed and column of the throttle's angle."""
+    if rpm not in CAP_RPM:
+        raise ValueError(f"the cap's map has no row at {rpm} rpm "
+                         f"(rows: {', '.join(map(str, CAP_RPM))})")
+    if plate not in CAP_PLATE:
+        raise ValueError(f"the cap's map has no column at {plate} deg "
+                         f"(columns: {', '.join(map(str, CAP_PLATE))})")
+    at = 8 * CAP_RPM.index(rpm) + CAP_PLATE.index(plate)
+    return tuple(data + at for data in CAP_MAPS.values())
+
+
 # ---- the overrun's fuel cut, asked the load with the flag set too --------
 # (README, *The overrun's fuel cut, and why it comes at a held pedal*). The
 # factory's routine arms the cut with the closed-throttle flag (register `88`
@@ -1722,13 +1748,15 @@ def spark_recipe(entry, recipes):
             cells.pop(CLOSED_SPARK_LOAD_AT + i, None)
         cells.update(moved)
     loads = closed_load_of(cells)
-    for key, cell, what in (("spark", spark_cell, "load"),
-                            ("air", air_cell, "degC of the intake air"),
-                            ("closed", lambda r, c: closed_cell(r, c, loads),
-                             "load of the released-pedal table")):
+    for key, cell, what in (("spark", lambda r, c: (spark_cell(r, c),), "load"),
+                            ("air", lambda r, c: (air_cell(r, c),),
+                             "degC of the intake air"),
+                            ("closed", lambda r, c: (closed_cell(r, c, loads),),
+                             "load of the released-pedal table"),
+                            ("cap", cap_cells, "deg of the throttle, the cap's map")):
         for rpm, row in entry.get(key, {}).items():
             for col, pair in row.items():
-                a = cell(int(rpm), int(col))
+                at = cell(int(rpm), int(col))
                 where = f"{rpm} rpm, {what} {col}"
                 if (not isinstance(pair, list) or len(pair) != 2
                         or not all(isinstance(v, int) and not isinstance(v, bool)
@@ -1736,13 +1764,14 @@ def spark_recipe(entry, recipes):
                     raise ValueError(f"{where}: not [the original's cell, "
                                      f"the new one]: {pair!r}")
                 old, new = pair
-                if a in cells and cells[a][0] != old:
-                    raise ValueError(f"{where}: the original's cell is "
-                                     f"{cells[a][0]} in {base!r}, {old} here")
-                if new == old:
-                    cells.pop(a, None)
-                else:
-                    cells[a] = (old, new)
+                for a in at:
+                    if a in cells and cells[a][0] != old:
+                        raise ValueError(f"{where}: the original's cell is "
+                                         f"{cells[a][0]} in {base!r}, {old} here")
+                    if new == old:
+                        cells.pop(a, None)
+                    else:
+                        cells[a] = (old, new)
     more = {}
     if "cut_load" in entry:
         code = dict(recipes[base].get("code", {}))

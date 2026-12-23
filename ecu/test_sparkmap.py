@@ -688,6 +688,98 @@ class TheFuelCut(OnTheImage):
         self.assertIn("at the desk", out)
 
 
+class TheLoadsCap(OnTheImage):
+    """A recipe's `cap`: cells of the map the cap on the load comes from,
+    always in both of its twins."""
+
+    TOP = {(6240, p): v for p, v in zip(m59img.CAP_PLATE, range(135, 143))}
+
+    def test_the_map_is_read_and_its_twins_held_together(self):
+        rows = sparkmap.cap_grid(self.orig)
+        self.assertEqual(rows[7], list(range(100, 108)))
+        img = bytearray(self.orig)
+        img[0x8D8E] += 1
+        with self.assertRaisesRegex(ValueError, "not alike"):
+            sparkmap.cap_grid(img)
+        img = bytearray(self.orig)
+        img[0x8D26 + 3] += 1                    # an axis step further on
+        img[0x8D26 + 4] -= 1
+        with self.assertRaisesRegex(ValueError, "other axes"):
+            sparkmap.cap_grid(img)
+
+    def test_a_recipe_moves_both_twins_and_nothing_else(self):
+        entry, img, _ = sparkmap.make(self.orig, "cap", WOT4, {}, cap=self.TOP)
+        self.assertEqual(entry["cap"]["6240"]["40"], [100, 135])
+        base, _ = m59img.shaped(self.orig, WOT4)
+        lo, hi = m59img.BALANCE
+        self.assertEqual([a for a in range(m59img.SIZE)
+                          if img[a] != base[a] and not lo <= a < hi],
+                         [*range(0x8D72, 0x8D7A), *range(0x8DC6, 0x8DCE)])
+        self.assertEqual(sparkmap.cap_grid(img)[7], list(range(135, 143)))
+
+    def test_the_specs_take_a_byte_the_original_or_another_row(self):
+        rows = sparkmap.cap_grid(self.orig)
+        self.assertEqual(sparkmap.cap_edits(["6240:50-60=row5040", "6240:40=130",
+                                             "5040:40=orig"], rows),
+                         {(6240, 50): 137, (6240, 55): 138, (6240, 60): 139,
+                          (6240, 40): 130, (5040, 40): 120})
+        for spec in ("6240:40", "6240:41=130", "6000:40=130", "6240:40=row6000"):
+            with self.assertRaises(ValueError):
+                sparkmap.cap_edits([spec], rows)
+        with self.assertRaisesRegex(ValueError, "given twice"):
+            sparkmap.cap_edits(["6240:40=130", "6240:40-50=131"], rows)
+
+    def test_the_desk_run_holds_the_cap_over_the_originals(self):
+        _, img, _ = sparkmap.make(self.orig, "cap", WOT4, {}, cap=self.TOP)
+        passes, apart, most = sparkmap.cap_check(self.orig, img)
+        self.assertEqual(passes, 73 * 14 * 3)
+        # the stand-in weighs nothing between two rows: apart at 6,240 rpm
+        # and over it alone, at every plate
+        self.assertEqual(apart, len(range(6240, 6601, 80)) * 14 * 3)
+        self.assertEqual(most, 35)
+        with self.assertRaisesRegex(ValueError, "nothing moved"):
+            sparkmap.cap_check(self.orig, self.orig)
+        low = bytearray(img)
+        for data in m59img.CAP_MAPS.values():
+            low[data] -= 1
+        with self.assertRaisesRegex(ValueError, "lower than"):
+            sparkmap.cap_check(self.orig, low)
+        # a routine that reads another cell of the map than the one moved
+        off = bytearray(img)
+        off[off.index(bytes([0x99, 156, 0xA4]), 0x1E3C3) + 1] = 100
+        with self.assertRaisesRegex(ValueError, "outside the rows"):
+            sparkmap.cap_check(self.orig, off)
+
+    def test_what_it_refuses(self):
+        for value in (99, 136):
+            with self.assertRaisesRegex(ValueError, "is outside 100"):
+                sparkmap.make(self.orig, "cap", WOT4, {}, beyond=True,
+                              cap={(6240, 40): value})
+        with self.assertRaisesRegex(ValueError, "already"):
+            sparkmap.make(self.orig, "cap", WOT4, {}, cap={(6240, 40): 100})
+
+    def test_the_command_line_and_the_file(self):
+        code, out, err = self.run_cli("cap", self.path)
+        self.assertEqual((code, err), (0, ""))
+        self.assertNotIn("at the desk", out)
+        code, out, err = self.run_cli("recipe", "cap", self.path, "--from", WOT4,
+                                      "--cap", "6240:40-80=row4000",
+                                      "--why", "w", "--write")
+        self.assertEqual((code, err), (0, ""))
+        self.assertIn("135*", out)
+        self.assertIn("at the desk: 3,066 passes", out)
+        with open(self.store, encoding="utf-8") as fh:
+            text = fh.read()
+        self.assertIn('      "6240": {"40": [100, 135],', text)
+        # read back by m59img.py, on an image that has the cap already
+        rec = m59img.spark_recipe(json.loads(text)["cap"], m59img.RECIPES)
+        self.assertEqual(rec["cells"][0x8D72], (100, 135))
+        self.assertEqual(rec["cells"][0x8DC6], (100, 135))
+        code, out, err = self.run_cli("cap", self.path, "--recipe", "cap")
+        self.assertEqual((code, err), (0, ""))
+        self.assertIn("at the desk", out)
+
+
 class TheFile(OnTheImage):
     """spark_recipes.json as m59img.py reads it."""
 
@@ -728,7 +820,8 @@ class TheFile(OnTheImage):
             self.assertRegex(name, sparkmap.NAME)
             self.assertIn(name, m59img.RECIPES)
             self.assertTrue(entry.get("spark") or entry.get("air")
-                            or entry.get("closed") or entry.get("cut_load"))
+                            or entry.get("closed") or entry.get("cut_load")
+                            or entry.get("cap"))
             self.assertTrue(entry.get("why"), f"{name}: no `why`")
 
 

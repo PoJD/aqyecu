@@ -77,10 +77,15 @@ kept here once:
         -- the factory's, or a recipe's `cut_load` -- and, for a recipe
         that turns them, the two routines run at the desk against each
         other (`cut_check`)
+    python sparkmap.py cap FILE [--recipe NAME]
+        the map the ECU's cap on the load comes from, and the cap a shut
+        and an open plate give by engine speed, worked out by the ECU's
+        own routine run at the desk -- for a recipe beside the original's
     python sparkmap.py recipe NAME ORIG --from BASE
             [--set RPM:LOAD=VALUE ...] [--step RPM:LOAD=+-N ...]
             [--air RPM:C=VALUE ...] [--closed RPM:LOAD=VALUE ...]
-            [--closed-load 22,L,L,44] [--cut-load A6] [--release N]
+            [--closed-load 22,L,L,44] [--cut-load A6]
+            [--cap RPM:PLATE=VALUE ...] [--release N]
             [--why TEXT] [--beyond] [--write]
         a new recipe: BASE with those cells. RPM and LOAD are the map's
         own rows and columns, one, several (`130,140`) or a run
@@ -96,7 +101,12 @@ kept here once:
         or under (ten bytes of the ECU's own routine turned in place,
         `m59img.cut_bytes`; the factory's cut asks no load with the flag
         set, and comes at a pedal held where the idle switch closes);
-        the recipe is refused unless `cut_check` passes. --release: the
+        the recipe is refused unless `cut_check` passes. --cap: cells of
+        the map the cap on the load comes from, its row and the throttle's
+        angle in whole degrees (`6240:50-80=184`), or `rowRPM`, the
+        original's cell of the same column in another row
+        (`6240:50-80=row5040`); in both of its twins; refused unless
+        `cap_check` passes. --release: the
         number the image's status on 0x6B2 carries, its own -- needed
         where BASE carries one (a `...-tel6` image or later), with its
         entry in tel_releases.json. Prints the cells, what looks odd
@@ -108,8 +118,12 @@ kept here once:
         --recipe NAME` and `flash_m59.py write ... --recipe NAME` know it.
 
 **What a recipe may do.** Only cells of this map, of the intake-air
-map and of the released-pedal table's rows from 1,800 rpm, on their own
-rows and columns, **and the one turn of code `--cut-load` names**; **a cell of the intake-air map never over the
+map, of the released-pedal table's rows from 1,800 rpm and of the load
+cap's map, on their own
+rows and columns, **and the one turn of code `--cut-load` names**; **a cell
+of the cap's map never under the original's nor over the most the factory
+has in its column** (lower would cut a load the engine does make, higher
+is a guard the factory nowhere gives, --beyond or not); **a cell of the intake-air map never over the
 original's** (that would add spark in warm air) nor more than
 `MOST_UNDER` under it without --beyond; **a cell of the released-pedal
 table raised no more than 0.75 degCA over the main map's spark at its
@@ -344,6 +358,25 @@ def closed_cells_of(recipe):
     return out
 
 
+def cap_grid(img):
+    """The cap's map, eight rows of eight cells; refuses an image whose
+    two tables are not this map or not alike."""
+    got = []
+    for at, data in m59img.CAP_MAPS.items():
+        try:
+            r, c, start, rows = m59img.table(img, at)
+        except ValueError as e:
+            raise ValueError(f"no map of the load's cap at 0x{at:05X}: {e}") from None
+        if (tuple(p * m59img.RPM_PER_UNIT for p in r[2]) != m59img.CAP_RPM
+                or tuple(c[2]) != m59img.CAP_PLATE_POINTS or start != data):
+            raise ValueError(f"the table at 0x{at:05X} is not the load cap's "
+                             "map this tool knows (other axes)")
+        got.append(rows)
+    if got[0] != got[1]:
+        raise ValueError("the two tables of the load's cap are not alike")
+    return got[0]
+
+
 # --- making a recipe ----------------------------------------------------------
 
 def _points(text, axis, what):
@@ -416,6 +449,32 @@ def air_edits(specs, orig_rows):
     return out
 
 
+def cap_edits(specs, orig_rows):
+    """{(rpm, plate): new value} from --cap specs."""
+    out = {}
+    rows, plates = m59img.CAP_RPM, m59img.CAP_PLATE
+    for spec in specs:
+        m = re.fullmatch(r"([\d,-]+):([\d,-]+)=(orig|\d+|row\d+)", spec)
+        if not m:
+            raise ValueError(f"{spec!r}: write RPM:PLATE=VALUE, VALUE a byte, "
+                             "`orig` or `rowRPM`")
+        value = m.group(3)
+        for rpm in _points(m.group(1), rows, "row"):
+            for plate in _points(m.group(2), plates, "column"):
+                if value.isdigit():
+                    new = int(value)
+                else:
+                    src = rpm if value == "orig" else int(value[3:])
+                    if src not in rows:
+                        raise ValueError(f"{spec!r}: the cap's map has no row "
+                                         f"at {src} rpm")
+                    new = orig_rows[rows.index(src)][plates.index(plate)]
+                if (rpm, plate) in out and out[(rpm, plate)] != new:
+                    raise ValueError(f"{rpm} rpm, {plate} deg is given twice")
+                out[(rpm, plate)] = new
+    return out
+
+
 def odd(new_rows, changed):
     """What looks odd about the changed cells, as sentences: a row that
     rises with load at one of them, a cell under the row before it at the
@@ -476,12 +535,12 @@ CUT_CELLS = {0xD381: 33, 0xD382: 46, 0xD383: 60, 0xD384: 12, 0xD385: 1,
 CUT_BIT, CUT_ARMED, CUT_WAIT = (0x98, 0x01), (0x89, 0x08), 0xD0
 
 
-def _cut_memory(img):
+def _cut_memory(img, start=CUT_START):
     data = bytearray(0x10000)
     data[0x2000:m96dis.FIXED_END] = img[0x2000:m96dis.FIXED_END]
     code = bytearray(0x10000)
     code[:m96dis.FIXED_END] = img[:m96dis.FIXED_END]
-    bank = CUT_START - CUT_START % m96dis.WINDOW
+    bank = start - start % m96dis.WINDOW
     code[m96dis.FIXED_END:] = img[bank:bank + m96dis.WINDOW]
     data[0x24:0x26] = (0x6D00).to_bytes(2, "little")    # the calibration's base
     return data, code
@@ -568,6 +627,95 @@ def cut_runs(img, runs):
     return out
 
 
+# --- the load's cap at the desk -----------------------------------------------
+#: The background loop's routine from the map's lookup to the instruction
+#: that stores the cap `CA92`, its value then in register `F0`: a load x 100.
+CAP_START, CAP_END, CAP_REG = 0x1E3C3, 0x1E446, 0xF0
+#: What the routine reads beside the engine speed (`A4`, 40 rpm a count) and
+#: the plate (`B9`): no offset into the slot table, no flag at `D0C5`.
+CAP_CELLS = {0xC5DD: 0, 0xD0C5: 0}
+#: The altitude factor the reports use, of 128: 0.97, where the fitted
+#: throttle model has it.
+CAP_FACTOR = 124
+CAP_SPEEDS = (4000, 4520, 5040, 5400, 5720, 6000, 6240)
+
+
+def cap_pass(memory, rpm, plate, factor=CAP_FACTOR, air=128, blend=128):
+    """The cap (a load x 100) the image's own routine works out at this
+    engine speed and plate (`B9`), the altitude factor and the intake
+    air's (both of 128) and the twins' blend `D367` given."""
+    data, code = memory
+    for a, v in {**CAP_CELLS, 0xA4: rpm // m59img.RPM_PER_UNIT, 0xB9: plate,
+                 0xC00F: factor, 0xD0D5: air, 0xD367: blend}.items():
+        data[a] = v
+    cpu = Cpu(data, code)
+    cpu.run(m96dis.logical(CAP_START), {m96dis.logical(CAP_END)})
+    return cpu.rw(CAP_REG)
+
+
+def cap_check(orig, img):
+    """(passes, passes that end apart, the most the cap is raised, as a
+    load) of the ECU's own routine in `img` against the original's, over
+    the engine speed, the plate, the altitude factor and the twins' blend.
+    **The cap may stand nowhere under the original's, and over it only
+    between the row before the first one moved and the row after the
+    last.** Raises ValueError otherwise."""
+    was, now = cap_grid(orig), cap_grid(img)
+    moved = [i for i in range(8) if was[i] != now[i]]
+    if not moved:
+        raise ValueError("the load's cap is the original's: nothing moved")
+    rows = m59img.CAP_RPM
+    lo = rows[moved[0] - 1] if moved[0] else 0
+    hi = rows[moved[-1] + 1] if moved[-1] < 7 else math.inf
+    old, new = _cut_memory(orig, CAP_START), _cut_memory(img, CAP_START)
+    passes = apart = most = 0
+    for rpm in range(800, 6601, 80):
+        for plate in (0, 60, *m59img.CAP_PLATE_POINTS, 104, 121, 167, 200):
+            for factor, blend in ((90, 128), (CAP_FACTOR, 0), (CAP_FACTOR, 255)):
+                a = cap_pass(old, rpm, plate, factor, blend=blend)
+                b = cap_pass(new, rpm, plate, factor, blend=blend)
+                passes += 1
+                if a == b:
+                    continue
+                apart += 1
+                where = f"{rpm} rpm, the plate at {plate * 0.434:.0f} deg"
+                if b < a:
+                    raise ValueError(f"the load's cap is lower than the "
+                                     f"original's: {where}")
+                if not lo < rpm < hi:
+                    raise ValueError("the load's cap moves outside the rows "
+                                     f"given: {where}")
+                most = max(most, b - a)
+    return passes, apart, most / 100
+
+
+def report_cap(orig, img, out=sys.stdout):
+    """The cap's map, a recipe's cells starred, and the cap by engine
+    speed with the plate shut and open, by the ECU's own routine."""
+    was, now = cap_grid(orig), cap_grid(img)
+    print("    rpm \\ plate " + "".join(f"{p:>6d}" for p in m59img.CAP_PLATE),
+          file=out)
+    for rpm, a, b in zip(m59img.CAP_RPM, was, now):
+        print(f"    {rpm:11d} " + "".join(
+            f"{str(y) + ('*' if x != y else ' '):>6s}" for x, y in zip(a, b)),
+            file=out)
+    print(f"  the cap by the ECU's own routine, the altitude factor "
+          f"{CAP_FACTOR / 128:.2f}:", file=out)
+    print(f"    {'rpm':20s}" + "".join(f"{r:>7d}" for r in CAP_SPEEDS), file=out)
+    for name, image_ in (("the original", orig), ("this one", img)):
+        memory = _cut_memory(image_, CAP_START)
+        for what, plate in (("shut", 0), ("open", 185)):
+            print(f"    {name + ', ' + what:20s}" + "".join(
+                f"{cap_pass(memory, r, plate) / 100:>7.0f}" for r in CAP_SPEEDS),
+                file=out)
+        if was == now:
+            return
+    passes, apart, most = cap_check(orig, img)
+    print(f"  at the desk: {passes:,} passes of the routine against the "
+          f"original's, {apart:,} end apart, none lower, the most by "
+          f"{most:.0f}", file=out)
+
+
 def report_cut(orig, img, out=sys.stdout):
     """The ten bytes as instructions, and the desk run where they are turned."""
     load = m59img.cut_load_of(img)
@@ -603,7 +751,7 @@ def report_cut(orig, img, out=sys.stdout):
 
 
 def make(orig, name, base, changed, why="", beyond=False, air=None,
-         closed=None, release=None, closed_axis=None, cut_load=None):
+         closed=None, release=None, closed_axis=None, cut_load=None, cap=None):
     """(entry for spark_recipes.json, the built image, its rows) for BASE
     with the cells `changed` = {(rpm, load): value}, the intake-air
     map's `air` = {(rpm, degC): value} and the released-pedal table's
@@ -611,12 +759,15 @@ def make(orig, name, base, changed, why="", beyond=False, air=None,
     the table's load axis where the recipe moves its inner two (else
     BASE's); `cut_load`: the load the overrun's fuel cut is armed under
     with the flag set (`m59img.cut_bytes`; the image then has to pass
-    `cut_check`); `release`: the image's own number
+    `cut_check`); `cap` = {(rpm, plate): value}, cells of the map the
+    cap on the load comes from (the image then has to pass `cap_check`);
+    `release`: the image's own number
     on 0x6B2, needed where BASE carries one and refused where it does
     not; refuses a name taken, a change that changes nothing, a cell out
     of bounds and an image `m59img.verify()` does not pass."""
     air = air or {}
     closed = closed or {}
+    cap = cap or {}
     if not NAME.match(name):
         raise ValueError(f"{name!r}: a name is lower-case words and figures "
                          "joined by hyphens")
@@ -635,12 +786,13 @@ def make(orig, name, base, changed, why="", beyond=False, air=None,
         if m59img.cut_load_of(base_img) is not None:
             raise ValueError(f"{base} has the fuel cut's ten bytes turned "
                              "already")
-    if not changed and not air and not closed and not moved and cut_load is None:
+    if (not changed and not air and not closed and not moved and not cap
+            and cut_load is None):
         raise ValueError(
             f"the released-pedal table's load axis is {base}'s already"
             if closed_axis else
-            "no cell given: --set, --step, --air, --closed, --closed-load "
-            "or --cut-load")
+            "no cell given: --set, --step, --air, --closed, --closed-load, "
+            "--cut-load or --cap")
     for rpm, load in closed:
         m59img.closed_cell(rpm, load, loads)
     orig_rows, base_rows = grid(orig), grid(base_img)
@@ -652,8 +804,22 @@ def make(orig, name, base, changed, why="", beyond=False, air=None,
                     for (rpm, c), new in air.items())
             and all(base_closed[CLOSED_RPM.index(rpm)][loads.index(load)] == new
                     for (rpm, load), new in closed.items())
+            and all(cap_grid(base_img)[m59img.CAP_RPM.index(rpm)]
+                    [m59img.CAP_PLATE.index(p)] == new
+                    for (rpm, p), new in cap.items())
             and not moved and cut_load is None):
         raise ValueError(f"every cell given is {base}'s already")
+    caps = {}
+    for (rpm, plate), new in sorted(cap.items()):
+        j = m59img.CAP_PLATE.index(plate)
+        column = [row[j] for row in cap_grid(orig)]
+        old = column[m59img.CAP_RPM.index(rpm)]
+        if not old <= new <= max(column):
+            raise ValueError(
+                f"{rpm} rpm, the plate at {plate} deg: a cap of {new} is "
+                f"outside {old}, the original's, to {max(column)}, the most "
+                "the factory has in that column")
+        caps.setdefault(str(rpm), {})[str(plate)] = [old, new]
     spark = {}
     for (rpm, load), new in sorted(changed.items()):
         old = orig_rows[RPM.index(rpm)][LOAD.index(load)]
@@ -716,6 +882,8 @@ def make(orig, name, base, changed, why="", beyond=False, air=None,
         entry["closed"] = shut
     if cut_load is not None:
         entry["cut_load"] = cut_load
+    if caps:
+        entry["cap"] = caps
     if release is not None:
         entry["release"] = release
     elif m59img.RECIPES[base].get("fuelsave") is not None:
@@ -735,6 +903,8 @@ def make(orig, name, base, changed, why="", beyond=False, air=None,
         raise ValueError("the built image fails verify(): " + "; ".join(bad))
     if cut_load is not None:
         cut_check(orig, img, cut_load)
+    if caps:
+        cap_check(orig, img)
     return entry, img, grid(img)
 
 
@@ -747,7 +917,7 @@ def dumps(data):
             lines.append(f'    "why": {json.dumps(entry["why"])}')
         if "closed_load" in entry:
             lines.append(f'    "closed_load": {json.dumps(entry["closed_load"])}')
-        for key in ("spark", "air", "closed"):
+        for key in ("spark", "air", "closed", "cap"):
             if key in entry:
                 rows = [f"      {json.dumps(rpm)}: {json.dumps(row)}"
                         for rpm, row in entry[key].items()]
@@ -953,6 +1123,10 @@ def main(argv=None):
                        "arm it, and a recipe's turn of them run at the desk")
     s.add_argument("orig", metavar="FILE")
     s.add_argument("--recipe")
+    s = sub.add_parser("cap", help="the map the load's cap comes from, and "
+                       "the cap by the ECU's own routine run at the desk")
+    s.add_argument("orig", metavar="FILE")
+    s.add_argument("--recipe")
     s = sub.add_parser("closed", help="the released-pedal table: the spark "
                        "with the closed-throttle flag set, and the step to "
                        "the main map")
@@ -978,6 +1152,10 @@ def main(argv=None):
     s.add_argument("--cut-load", type=int, metavar="A6",
                    help="the overrun's fuel cut armed only with the flag "
                         "set and the load at A6 or under")
+    s.add_argument("--cap", nargs="+", default=[], metavar="RPM:PLATE=VALUE",
+                   help="cells of the map the load's cap comes from, the "
+                        "plate in whole degrees (40 to 80 by five): a byte, "
+                        "`orig` or `rowRPM`")
     s.add_argument("--release", type=int, metavar="N",
                    help="the image's own release on 0x6B2, where BASE "
                         "carries one (a ...-tel6 image or later)")
@@ -1019,7 +1197,7 @@ def run(a, out=None):
     orig = m59img.load(a.orig)
     cv = curve(orig)
     for name in ([a.recipe, a.against] if a.cmd == "show" else
-                 [a.recipe] if a.cmd in ("air", "closed", "cut") else
+                 [a.recipe] if a.cmd in ("air", "closed", "cut", "cap") else
                  a.recipe if a.cmd == "line" else
                  [] if a.cmd == "diff" else [a.base]):
         if name and name not in known:
@@ -1076,6 +1254,13 @@ def run(a, out=None):
         print(a.recipe or whose(a.orig, orig), file=out)
         report_cut(orig, image(orig, a.recipe), out)
         return 0
+    if a.cmd == "cap":
+        img = image(orig, a.recipe)
+        print(f"the load cap's map, 0x{min(m59img.CAP_MAPS):05X} and its twin: "
+              "engine speed by the throttle's angle, a load a cell -- "
+              f"{a.recipe or whose(a.orig, orig)}", file=out)
+        report_cap(orig, img, out)
+        return 0
     if a.cmd == "closed":
         img = image(orig, a.recipe)
         crows = closed_grid(img)
@@ -1124,7 +1309,8 @@ def run(a, out=None):
     closed = closed_edits(a.closed, closed_grid(orig), loads)
     entry, img, rows = make(orig, a.name, a.base, changed, a.why, a.beyond,
                             air, closed, a.release,
-                            loads if a.closed_load else None, a.cut_load)
+                            loads if a.closed_load else None, a.cut_load,
+                            cap_edits(a.cap, cap_grid(orig)) if a.cap else None)
     apart = {k: (base_rows[RPM.index(k[0])][LOAD.index(k[1])], v)
              for k, v in changed.items()
              if base_rows[RPM.index(k[0])][LOAD.index(k[1])] != v}
@@ -1157,6 +1343,10 @@ def run(a, out=None):
                             (a.name, rows, closed_grid(img), loads)], cv, out=out)
     if a.cut_load is not None:
         report_cut(orig, img, out)
+    if a.cap:
+        print("  and the load cap's map (the cells apart from the original "
+              "starred)", file=out)
+        report_cap(orig, img, out)
     print(f"  sha256 {hashlib.sha256(img).hexdigest()}  (verify: OK)", file=out)
     if a.write:
         store(a.name, entry)

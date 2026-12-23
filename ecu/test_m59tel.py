@@ -1544,6 +1544,17 @@ class Interpreter(unittest.TestCase):
             with self.assertRaises(OddWord):
                 Cpu(bytearray(0x10000), code).run(0xF000, {0xF005})
 
+    def test_a_long_shifts_right_as_one_number(self):
+        # the load cap's scaling, SHRL F0,#7 (0C 07 F0), run on its bytes
+        code = bytearray(0x10000)
+        code[0xF000:0xF003] = bytes.fromhex("0C07F0")
+        cpu = Cpu(bytearray(0x10000), code)
+        cpu.ww(0xF0, 0x3456)
+        cpu.ww(0xF2, 0x0012)
+        cpu.run(0xF000, {0xF003})
+        self.assertEqual(cpu.rw(0xF0) | cpu.rw(0xF2) << 16, 0x123456 >> 7)
+        self.assertTrue(cpu.c)                  # the last bit shifted out
+
     def test_a_call_is_assembled_by_its_distance(self):
         # the same reader's LCALL 032EF at 0x15370 (logical D370): EF 7C 5F
         a = Asm(0xD370)

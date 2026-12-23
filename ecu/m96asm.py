@@ -23,8 +23,9 @@ CRC-8, a byte through a register stepped on, a byte stored at a short
 index, word compares, `CLR`; ecu/README.md, *The idle's four bytes saved*); from
 23/12/2026, in `Cpu` alone, `JNH` and the three that do nothing here (`DI`,
 `EI`, `NOP`), for the desk run of the ECU's own overrun fuel cut
-(`sparkmap.py`, `cut_check`; ecu/README.md, *The overrun's fuel cut*); and
-no more. **From 21/12/2026 a word lies at an even address or nothing is
+(`sparkmap.py`, `cut_check`; ecu/README.md, *The overrun's fuel cut*),
+and `SHRL`, for that of its load cap (`cap_check`; *The load's cap at the
+top row*); and no more. **From 21/12/2026 a word lies at an even address or nothing is
 assembled and nothing runs** (the audit's A016.1: `...-tel8`'s first
 build kept four sums as words at odd addresses, and this interpreter ran
 them as two bytes each):
@@ -611,6 +612,16 @@ class Cpu:
             v >>= n
             self.z = v == 0
             self.ww(reg, v)
+        elif op == 0x0C:                                     # SHRL, a long
+            n, reg = self._fetch(), self._fetch()
+            if n > 15:
+                raise NotImplementedError("a shift by a register")
+            v = self.rw(reg) | self.rw(reg + 2) << 16
+            self.c = bool(n and (v >> (n - 1)) & 1)
+            v >>= n
+            self.z = v == 0
+            self.ww(reg, v)
+            self.ww(reg + 2, v >> 16)
         elif op == 0xC8:                                     # PUSH register
             self._push(self.rw(self._fetch()))
         elif op == 0xCC:                                     # POP register

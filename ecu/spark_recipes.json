@@ -22,5 +22,14 @@
     "why": "Release 7 with the overrun's fuel cut held to a pedal let go: with the closed-throttle flag set the ECU asks the load too, and cuts only at an A6 of 22 or under (ten bytes in place at 0x21574; the factory's rule skips the load with the flag set, and this throttle body's switch closes at a pedal still held). Against the jerk 'as if it lost power' at a gentle pedal: 38 of 319 cuts on ten drives came at a held pedal, all at a load of 23 to 32.",
     "cut_load": 22,
     "release": 9
+  },
+  "cylb-adv8-swing6-throttle-gate-wot4-air-target-closed-cut-cap-tel8": {
+    "from": "cylb-adv8-swing6-throttle-gate-wot4-air-target-closed-cut-tel8",
+    "why": "Release 9 with the load's cap at the row of 6,240 rpm raised to the row of 5,040's, and the shut plate's cell of both rows to 160, as at 4,000 rpm: nine cells in each of the map's twins (0x8D26, 0x8D7A), no code. Against the hesitation at a full-throttle reopening after a lift at high revs (docs/engine-health/open.md S32): the cap is worked out in the background loop, about a second a turn from 5,000 rpm, and a cap taken with the plate shut near 6,000 rpm (about 121) stands on into the next gear and holds the load and the fuel under it. No cap stands lower than the factory's, none higher than the factory has in its column.",
+    "cap": {
+      "5040": {"40": [150, 160]},
+      "6240": {"40": [119, 160], "50": [138, 174], "55": [143, 179], "60": [146, 181], "65": [146, 182], "70": [148, 184], "75": [149, 184], "80": [149, 184]}
+    },
+    "release": 10
   }
 }
