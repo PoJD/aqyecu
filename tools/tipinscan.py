@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The pedal floored again after a lift: how fast the ECU's torque comes back.
 
-Written 18/12/2026 for `docs/engine-health/open.md` S12, *the owner's*
+Written 18/12/2026 for `docs/engine-health/open.md` S32 (S12 until 23/12), *the owner's*
 hesitation after an upshift with the pedal floored again ("the engine does
 not want to go for a second or two", in 4th and 5th too). It is the scan
 `refuted.md` D18 was first read with, kept.

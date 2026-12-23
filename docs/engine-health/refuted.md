@@ -2430,15 +2430,15 @@ left the standing items at his request.)* *(16/11, the upper intake off for
 the lower gasket, `plan.md` 8z: the cover's nuts tried by the owner, all
 tight, none turned.)*
 
-### D6. S12 — a hesitation on tip-in and after a gearchange — closed 4/10/2026 (reopened 10/11/2026 in a new form, `open.md` S12)
+### D6. S12 — a hesitation on tip-in and after a gearchange — closed 4/10/2026 (reopened 10/11/2026 in a new form: D18, D19; `open.md` S30, S32)
 Withdrawn by the owner after watching for it: in his judgement mechanical play
 in the mounting or the driveline, and the hesitation itself no longer felt.
-*Reopened 27/10 at the owner's request (`open.md` S12): felt all along,
+*Reopened 27/10 at the owner's request (D18): felt all along,
 and 014 counted on the road at such moments. Whether play or combustion
 is open there.*
 
 **Reopened 10/11/2026 night at the owner's request, in a new form**
-(`open.md` S12): a sudden hard jerk now and then at a crawl and on
+(D18): a sudden hard jerk now and then at a crawl and on
 moving off, as if the throttle were let go — not the pedal. What
 follows stays as it was.
 
@@ -3396,11 +3396,11 @@ full entry: canfuel's [`2754a61:docs/engine-health/open.md`](https://github.com/
 *S26*. **Heard again → it reopens**, and then the compressor, the
 steering pump and the ribbed belt's tensioner are what is left.
 
-### D18. S12 — the drive's unevenness: the speed wandering at a held pedal, a hopping at a light pedal — closed 17/12/2026 (reopened 18/12/2026 as the hesitation after an upshift, and 22/12/2026 as the jerking at a light pedal, `open.md` S12; the wandering stays closed)
+### D18. S12 — the drive's unevenness: the speed wandering at a held pedal, a hopping at a light pedal — closed 17/12/2026 (reopened 18/12/2026 as the hesitation after an upshift, S32 since 23/12, and 22/12/2026 as the jerking at a light pedal, closed again 23/12, D19; the wandering stays closed)
 **Reopened 22/12 at the owner's word, the jerking at a light pedal**:
 "maybe we closed it, but it still happens" — on the reading of the
 ECU's closed-throttle flag, which chatters at a light held pedal and
-steps the spark 11–13° with each turn (`open.md` S12). The speed
+steps the spark 11–13° with each turn (D19). The speed
 wandering at a held pedal stays closed here.
 
 **Reopened 18/12 at the owner's decision**: the hesitation after an
@@ -3471,7 +3471,7 @@ within the four seconds before, then 205 or over for 2.3 s on end —
   pulls 020 never rode* — and costs that cylinder's share only.
 - **What shows: the ECU's own torque comes back slowly** (what holds it
   was read on 23/12: the load's cap, up to a second old after a lift at
-  high revs; `open.md` S12, *What holds it*). 0x280's b7 —
+  high revs; `open.md` S32, *What holds it*). 0x280's b7 —
   and b1 and b4 with it, so the load, not the spark — against its own
   level 1.5–2.5 s after the plate is open: the time until it holds 95 %
   of that level for five frames, and the share of the first second's
@@ -3518,7 +3518,7 @@ within the four seconds before, then 205 or over for 2.3 s on end —
   the air the engine takes (below, *Since the image of 16/12*). Which
   part of the old model lagged is not read in the code. **So what he
   felt on `85` is measured, on four drives** — and he still feels it
-  now and then (18/12): S12 reopened in this form.
+  now and then (18/12): S12 reopened in this form, S32 since 23/12.
 
 *Condensed 2/12/2026 at the owner's request; the full text, S20's
 included, is in canfuel's [`fc201d5:docs/engine-health/open.md`](https://github.com/PoJD/canfuel/blob/fc201d5/docs/engine-health/open.md), this
@@ -3606,6 +3606,150 @@ part lives in the pedal, the cable and the plate**, a little better since
 
 **To catch any of it**: "teď" in the chat at once on a captured drive;
 the capture reads the stroke, the load, the pedal and the cylinder.
+
+### D19. S12 — the jerking at a light held pedal — closed 23/12/2026
+
+**Closed at the owner's word, 23/12**, after release 9: "completely solved
+for me, not a single jerk", then "close S12". It was the ECU's, not the
+engine's, and two things of it: **the spark's step at each turn of the
+closed-throttle flag** (release 7 took it out) **and the overrun's fuel cut
+coming at a pedal still held** (release 9). **What would revive it**: a jerk
+at a held light pedal on an image with both changes.
+
+**S12 as it stood**: reopened 22/12 at his word on the reading below ("that
+jumping of the spark is, to me, exactly the jerking at a light throttle.
+Maybe we closed it, but it still happens"), five days after D18 closed its
+older form. It had been open since 18/12 for the hesitation after an
+upshift too: **that is S32 now, a symptom of its own** (`open.md`; *the
+owner*, 23/12). The speed wandering at a held pedal was not said to be back
+(D18); the jerk at a crawl is S30's; **the jerk as the pedal is released is
+S31's and stays open** (*the owner*, 23/12: "not a single jerk" does not
+cover it). In the hypotheses it was H8's ~ and no other's: the throttle
+body's idle switch is the trigger, the step and the cut the ECU's own. The
+symptoms by number below are `open.md`'s.
+
+**The closed throttle's flag at a held pedal** (22/12 evening, *the
+owner*: the counts off the idle might be the jerk; *measured*, by
+scratch scripts then and `tools/closedflag.py` since;
+`../../ecu/README.md`, *The closed throttle's flag,
+and the spark it switches*). The ECU's flag for a released pedal
+(register `88` bit 1; on the bus 0x280's throttle byte at its floor,
+35) **flips 3,629 times in 127 minutes of driving** on `97`–`103`, `107`
+and `109`, **2,661 of the flips in 227 runs of three and more inside a
+second and a half**: a median of 1.1 s, the longest 25 s and 139 flips
+(`109`), 497 s together — 6.5 % of the driving — at a median 43 km/h
+(a quarter under 32, a quarter over 70). In a run **the plate stands
+still** at the angle the flag turns on — 8.2° at 1,000–1,500 rpm, 10.0
+at 1,750–2,000, 10.8, 11.7, 12.6 at 2,500–2,750, to 16.5 at 3,500 —
+the load `A6` 31–35 on both sides, **and the spark steps between the
+idle's table and the main map at every flip: 12.0 / 19.5° at
+1,000–1,500 rpm, 12.0 / 23.2 at 1,500–2,000, 13.5 / 26.2 at
+2,000–2,500, 15.0 / 27.0 at 2,500–3,500**. The fuel goes on (no cut
+inside a run); the ECU's torque byte moves two counts; **the engine's
+acceleration, a quarter of a second either side, by 6 to 24 rpm/s down
+at a closing and 11 to 18 up at an opening** (medians, 1,500–3,000
+rpm) — small, of the order of 0.5 km/h a second in 3rd. **35 of the 64
+counts with the car moving follow a flip within 0.6 s** (S3). **Not
+this image's**: by 0x280 alone, the runs come 1.5, 2.5, 3.3, 2.3, 0.7
+and 1.6 a minute of driving on `30`, `40`, `47`, `55`, `60` and `66`,
+the factory's image, 2.2 and 2.4 on `75` and `82`, 1.2, 1.0 and 1.0 on
+`85`, `91` and `94`, 1.8 on the nine. **And not the throttle body of
+2/10 alone** (22/12 night; the floor of the byte was 38 on the old
+body, 35 since): on the three drives before it, `17`, `19` and `24`,
+0.8, 0.4 and 0.5 runs a minute of driving (3, 13 and 6 runs; 24, 10
+and 12 flips a minute for 21–43 on `25`–`30`) — there before, about a
+third as often; three drives, each its own roads. **The old body's
+idle switch was worn** (*owner*, 22/12 night, of the two bodies on the
+bench at the job of 1–2/10): the old one's switch made no sound as the
+plate came to rest, the new one's clicks — the two bodies differ in the
+very part the flag is read from. *Reasoned*: a switch that no longer
+snaps turns over at a less sharp point, which fits the old body
+turning a third as often; how it does so is not known. *Reasoned*: a pedal
+held at the plate's angle where the lever meets the idle actuator's
+dashpot position, the flag chattering there, and a step of 11 to 13°
+of spark with each turn — of the order of a tenth of the stroke's work
+at that load (*general*; a twentieth by the ECU's own torque byte).
+**What it is not shown to be**: the jerk he feels. The bus cannot show
+a jerk (S30), the engine's own answer is small, and a jerk "as if the
+throttle were let go" with the pedal held is what one closing of the
+flag would be. **The flag is the throttle body's idle switch, read
+straight** (the routine read to its end, 22/12 night;
+`../../ecu/README.md`): the switch closed sets it in that pass, the
+switch open clears it, and only at the plate's learnt stop is there a
+hold — off the idle nothing damps it. **What was to tell**: the step
+taken out of the released-pedal table — **release 7** (nine cells from 1,800 rpm
+brought to the main map's spark, the table's second column moved from
+load 30 to 26; of the flips in chatter at 1,550–4,300 rpm 94 % stand
+at `A6` 26 and over and lose their step, 4 % at 22–26 keep part of it,
+2.5 % under 22 all of it) — and what he then says of the
+seat: if the jerking goes with it, this is closed for good (*the
+owner*). **It went, all but the rare one
+below, and that one with release 9.**
+
+**Release 7 read** (`115`, 22/12 night; 19.4 minutes moving, held at a
+light pedal as asked: 1,575 flips, 81 a minute, 40 episodes;
+`tools/closedflag.py`). *The owner*: at the car "definitely better, now
+and then it still jerks when lifting off, the oscillation I think is
+gone", then "the jerking when crawling along is gone, a really very
+positive change"; the same night "the jerking at a light pedal is
+fixed" — **and what is left: at a gentle pedal now and then a jerk "as
+if it lost power"**. *Measured*: **the spark's step at a flip 0.00 °CA
+at the median, one of 1,216 at 6 and over**; at a load of 22–26 4.5 at
+the median (23 flips), under 22 13.9 (12), at 1,300–1,550 rpm 4.5 (60).
+**The car's acceleration at a held light pedal is half as uneven**: its
+change across 0.7 s at 1,500–2,900 rpm and `A6` 20–42, one gear, the
+plate still, spreads by 0.81 km/h a second for 1.55 on the nine drives
+before (7.2 and 12.7 minutes), a loss of 3 and more in 0.58 % of the
+time for 3.07 % (a scratch script; the roads were not the same). **So
+the bus does show this jerk, against what is said above, and it went
+with the step.**
+
+**The fuel cut at a held pedal — what is left** (*measured* on `115`;
+`tools/closedflag.py`; the code: `../../ecu/README.md`, *The overrun's
+fuel cut, and why it comes at a held pedal*). With the flag set for 1.2 s
+on end (1.0 in 4th, 0.8 in 5th) over about 1,830 rpm the ECU shuts all
+four injectors as for a pedal let go, and does not ask the load. **Eleven
+of the drive's 31 cuts came at a pedal still held** — the plate at 6 to
+9°, `A6` 24 to 28 — from 0.04 to 3.1 s long, the engine speed swinging
+by 95 to 195 rpm; at 884.1 s a cut of 0.06 s, 2,193 → 2,079 → 2,256 rpm
+in 3rd, is the drive's largest jerk. Of the 30 changes of acceleration
+of 3 km/h a second and more at a light pedal 14 stand within a second of
+a cut, six of the largest twelve; **the other sixteen have no cause on
+the bus**, most with the spark and the plate still. **Not new**: 27 on
+the nine drives before, none to eight a drive, about as many for each
+minute of such driving. *Reasoned*: the spark's steps covered it.
+**His question, is it the column at load 22**: in small part. As the
+load falls through 26 to 22 with the flag set the spark still goes from
+25° to 10–16° in a tenth or two of a second, but that is a third to half
+a second after a release (S31) and at a few reopenings; at a held light
+pedal such a step stood in 1.2 % of the time. **What would take the cut
+out**: the ECU asking the load with the flag set too — ten bytes, 34 of
+38 such cuts gone in a replay of ten drives — **release 9**.
+
+**Release 9 read** (`116`, 23/12 night; 21.1 minutes moving, the second
+half at a light held pedal; `tools/closedflag.py`, the rest scratch
+scripts). *The owner*, at the car: **"completely solved for me, not a
+single jerk"**; no "teď" at any time. *Measured*:
+- **28 fuel cuts, none at a held pedal** (none or one predicted; `115`
+  eleven of 31), all at a load of 11 to 21. **It is the change and not
+  the road**: eleven times the switch stood closed for the ECU's wait on
+  end with the load at 24 to 27, where the factory's rule cuts, and the
+  fuel stayed on every time (on `115` ten such, nine cut).
+- **The overrun's cut**: the flag set for 1.61 s before it at the median
+  (about 1.6 predicted, 1.21 on `115`); 173 s without fuel in all.
+- **The spark at a flip as on `115`**: 0.00 °CA over the cells moved,
+  none of 914 at 6 and over; 61 flips and 1.57 episodes a minute (81 and
+  2.06).
+- **The car's acceleration at a held light pedal is more even again**:
+  its change across 0.7 s (the plate within 1.5°, one gear, 1,500–2,900
+  rpm, `A6` 20–42) spreads by 0.29 km/h a second for 0.45 on `115`, a
+  loss of 2 and more in 0.12 % of the time for 0.47 (6.9 and 6.7
+  minutes; a stricter measure than the one above, so the two rows of
+  figures are not to be set side by side; the roads were not the same).
+- **The cut's end, C34's question**: seven cuts went on for 0.3 to 2.7 s
+  with the plate taken up from its rest by 3 to 4° under the switch
+  (eight on `115`), each ended by the switch opening. He felt none of
+  them.
 
 ### D9. "A higher idle quiets the misfires" — measured, 12/10/2026
 The specified idle raised from 780 to 830 rpm, the ECU's limit (VW's

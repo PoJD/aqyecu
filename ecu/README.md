@@ -20,7 +20,8 @@ SHA-256; every image is checked against it before use.
 | --- | --- |
 | `m59img.py` | reads an image: ident, checksums, every table, one table, a comparison; builds Stage Z and the shaped images and verifies them |
 | `cylfuel.py` | the fuel factor, a map for each cylinder: shows each cylinder's factor, holds the 27 bytes of code that give each its own map and runs them at the desk, fits what the warm stops have answered and reads a set of bytes ahead on it, makes a recipe from bytes named by cylinder (*A factor for each cylinder*, below), and replays a trim of the idle's four bytes by the ECU's own roughness (`trim`; *The idle's bytes trimmed by the ECU*); `cyl_recipes.json` holds what it stored |
-| `sparkmap.py` | the main spark map alone: shows it by engine speed and load, the spark along the full-throttle line, and makes a recipe from cells named that way (*The main spark map*, below); `spark_recipes.json`, when a recipe has been stored, holds what it made |
+| [`changelog.md`](changelog.md) | **the release notes**: every image written or built, newest first, what changed in each, its SHA-256 and the day it went into the car |
+| `sparkmap.py` | the main spark map: shows it by engine speed and load, the spark along the full-throttle line, and makes a recipe from cells named that way (*The main spark map*, below); and the intake air's, the released pedal's, the overrun's fuel cut and the load's cap, each with a view of its own (`air`, `closed`, `cut`, `cap`); `spark_recipes.json`, when a recipe has been stored, holds what it made |
 | `flash_m59.py` | drives NefMoto's `ecuflash.exe` on the laptop: `check`, `read`, `probe`, `write`, each guarded and logged |
 | `m96dis.py` | a small MCS-96 disassembler: a listing of any range of an image, or every instruction that names an address (`--xref`); reads only |
 | `lambdasim.py` | the front lambda controller's update as the listing reads, against a pure delay: what a step of the bias is worth; holds no ECU code and reads no image |
@@ -466,7 +467,7 @@ shown.**
 **Asked by the owner** (22/12: which map the released pedal reads, and
 whether the counts off the idle could be the jerk he feels). On the
 frames of nine drives (`97`–`103`, `107`, `109`;
-`docs/engine-health/open.md` S12, *The closed throttle's flag at a held
+`docs/engine-health/refuted.md` D19, *The closed throttle's flag at a held
 pedal*):
 
 - **The flag is register `88` bit 1**, and the bus shows it: 0x280's
@@ -504,7 +505,7 @@ pedal*):
   pedal held just there rocks the lever on and off it**, and the
   switch — so the flag — with it. On the throttle body before
   (`17`, `19`, `24`) the same was there at about a third of the rate
-  (`open.md` S12).
+  (`refuted.md` D19).
 - **The spark it switches** (*measured*, 0x6B1's ignition byte each
   side of a flip): with the flag set the engine runs on the idle's
   table `0x0B850` (*The tables*) at every engine speed, with the flag
@@ -522,7 +523,7 @@ pedal*):
   loads 22 / 30 / 36 / 44. The sum is made at `0x20FFE`–`0x21097`
   (into `D401`); `0x21042` chooses between this table and its twin
   `0x0B87B` by `FF` bit 2.
-- **What the flag does on the road**: `open.md` S12 (the jerk at a
+- **What the flag does on the road**: `refuted.md` D19 (the jerk at a
   light held pedal) and S31 (the jerk as the pedal is released).
 - **What else reads the flag** (23/12, the 68 places that test `88` bit 1
   found in the image, each read a few instructions either side; what a
@@ -670,7 +671,7 @@ the cells moved 0.00 °CA at the median, one flip of 1,216 at 6 and over**
 on 12 flips; at 22–26 4.5 at the median, 39 % at 6 and over (23 flips);
 at 1,300–1,550 rpm 4.5 (60 flips). The switch turned as before: 40
 episodes of chatter, 2.06 a minute. What it did to the drive, and what
-it left: `docs/engine-health/open.md` S12, *Release 7 read*.
+it left: `docs/engine-health/refuted.md` D19, *Release 7 read*.
 
 ### The overrun's fuel cut, and why it comes at a held pedal — read 23/12/2026
 
@@ -768,7 +769,7 @@ flag had stood set 0.79 s or longer before each.
 times the factory's rule would have cut there; the flag set for 1.61 s
 before a cut at the median, 1.21 on release 7. The tools at the car go by
 `--release 9`. Rollback: release 7. What he felt:
-`docs/engine-health/open.md` S12, *Release 9 read*.
+`docs/engine-health/refuted.md` D19, *Release 9 read*.
 
 **What it leaves.** (1) *The cut's end is the factory's*: with the flag
 set the cut ends only by the engine speed (`0x215FA`), the load not
@@ -1331,7 +1332,8 @@ these tables or constants.
   −34.4 % with 032 at 0.0 / 0.0, after the owner's clear (16/12).
 
 - **The cap is up to a second old at high revs** (read 23/12/2026, on
-  `docs/proposals.md` C3: what holds the torque after a reopening, S12).
+  `docs/proposals.md` C3: what holds the torque after a reopening,
+  `docs/engine-health/open.md` S32).
   *The code*: the engine running, `CA92` is written at one place alone,
   `0x1E446`, in bank 7 — **the background loop**, not the 10 ms pass
   (`0x1477F` is the loop's before the start) — while the load is cut to
@@ -1352,7 +1354,53 @@ these tables or constants.
   the plate under 40°**, against 184 and 150 at 5,040. A lift at 6,000
   rpm, one turn of the loop just then, and the cap of a shut plate at
   6,000 rpm stands on into the next gear. **What else of banks 4 and 7
-  is as old up there is not read.**
+  is as old up there is not read.** **The way out is release 10**, next:
+
+#### The load's cap at the top row — `…-cut-cap-tel8`, release 10, built 23/12/2026 at the desk, not written yet
+
+**Asked by the owner** (23/12: the hesitation after an upshift a symptom
+of its own, `docs/engine-health/open.md` S32, and its fix built at once for
+the next write). `cylb-adv8-swing6-throttle-gate-wot4-air-target-closed-cut-cap-tel8`,
+SHA-256
+`d492cab2b8f9c137ec185676ed14ae06beb8e60158f8807e2c32560687f6ae5c`: 22
+bytes from release 9 — nine cells in each of the map's twins (`0x08D26`,
+`0x08D7A`), the release, the balance — and no code.
+
+| the throttle, degrees | 40 | 50 | 55 | 60 | 65 | 70 | 75 | 80 |
+|---|---|---|---|---|---|---|---|---|
+| 4,000 rpm, untouched | 160 | 178 | 181 | 182 | 181 | 184 | 184 | 185 |
+| 5,040 rpm | 150 → **160** | 174 | 179 | 181 | 182 | 184 | 184 | 184 |
+| 6,240 rpm, the original | 119 | 138 | 143 | 146 | 146 | 148 | 149 | 149 |
+| 6,240 rpm, release 10 | **160** | **174** | **179** | **181** | **182** | **184** | **184** | **184** |
+
+**What it does**: the cap is as old as before — the loop is not touched —
+but an old one no longer cuts. By the ECU's own routine at the factor 0.97
+a shut plate gives 121 at 6,000 rpm and 115 at 6,240 on the original, **155
+at every speed from 4,000 on this image**; the most the meter read after a
+reopening is 154.6 (46 of them on nine captures).
+
+**What it gives away**: the cap is the ECU's guard against a meter that
+reads too high. At 6,240 rpm it stands a quarter looser at full throttle
+(178 for 144), a third with the plate shut (155 for 115); at 4,000–5,000
+rpm the factory has it that loose. At full throttle it was never reached
+on a fresh cap: 4,978 samples from 4,800 rpm on ten captures, the most 136
+against 143 at 6,000–6,300 rpm.
+
+**The tool** is `ecu/sparkmap.py`: `cap FILE [--recipe NAME]` prints the
+map and the cap by engine speed, a plate shut and open, worked out by the
+ECU's own routine (`0x1E3C3`–`0x1E446`) run on `m96asm.Cpu`; `recipe NEW
+ORIG --from BASE --cap 6240:50-80=row5040 5040,6240:40=160 --release N
+--why ".."` builds one, always in both twins. A cell may stand neither
+under the original's nor over the most the factory has in its column, and
+**the image is refused unless `cap_check` passes**: the routine of both
+images over 3,066 passes (800–6,560 rpm, fourteen angles, two altitude
+factors, both ends of the twins' blend) — 954 end apart, **none lower**,
+none outside the rows round the ones moved, the most by 40.
+
+**Read on the car by** the cap itself on 0x6B1 (never under 150 from 4,000
+rpm, where nine captures' lowest is 115 to 139 on eight) and by
+`tools/tipinscan.py`: `docs/engine-health/plan.md`, *Release 10 — why*.
+Rollback: release 9.
 
 **One recipe holds the factor still** (16/12, `ALTITUDE_HOLD`:
 `fuel134-adv8-alt` and `fuel134-adv8-swing-alt`, nine cells on either

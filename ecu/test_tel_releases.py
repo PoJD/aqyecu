@@ -81,6 +81,21 @@ class Releases(unittest.TestCase):
                 self.assertIn(entry["recipe"], readme)
                 self.assertTrue(re.search(rf"release {key}\b", readme))
 
+    def test_the_release_notes_have_each_release(self):
+        """changelog.md: a row of *Versions* and a section for every
+        release, its SHA-256's first eight digits in the row."""
+        with open(os.path.join(HERE, "changelog.md"), encoding="utf-8") as f:
+            notes = f.read()
+        table, _, sections = notes.partition("## Next — not cut yet")
+        self.assertTrue(sections)
+        for key, entry in self.releases.items():
+            with self.subTest(release=key):
+                row = [line for line in table.splitlines()
+                       if re.match(rf"\| \**{key}\** \|", line)]
+                self.assertEqual(len(row), 1)
+                self.assertIn(entry["sha256"][:8], row[0])
+                self.assertEqual(sections.count(f"\n## Release {key} — "), 1)
+
 
 if __name__ == "__main__":
     unittest.main()

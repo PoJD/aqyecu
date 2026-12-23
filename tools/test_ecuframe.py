@@ -2184,7 +2184,7 @@ class WhichImage(unittest.TestCase):
         with open(ecuframe.RELEASES, encoding="utf-8") as fh:
             names = {int(k): e["recipe"] for k, e in json.load(fh).items()}
         trimming = [k for k, n in names.items() if n.endswith("-tel8")]
-        self.assertEqual(trimming, [4, 5, 6, 7, 8, 9])
+        self.assertEqual(trimming, [4, 5, 6, 7, 8, 9, 10])
         REL = 6
         B, B1, B2 = (128, 138, 134, 128), (128, 139, 134, 127), (129, 139, 133, 127)
         s6 = lambda four, src=m59tel.SRC_IMAGE, locked=True, rel=REL: m59tel.state6(  # noqa: E731

@@ -41,8 +41,11 @@ carry what a drive used to need VCDS for, and the converter's 7.0 shows
 it and switches the trim. What makes cylinder 3 short is not named (the
 ranking: `engine-health/open.md`, *The idle's candidates, ranked*);
 release 7 (22/12) took the spark's step out at a light pedal and release 9
-(23/12, `116`) the fuel cut at a held one, and he felt "not a single
-jerk" since; **no image is planned**, and what comes next is
+(23/12, `116`) the fuel cut at a held one, and with them the jerking there
+(S12, closed 23/12); the jerk as the pedal is released stays (S31).
+**Release 10 is built and goes into the car with the next write**: the
+load's cap that holds the engine after an upshift (S32; `plan.md`, *Next*).
+Another change taken up before then can go in with it; after it comes
 the spring's session (`plan.md` Step 3).
 
 **What holds the work up:**
@@ -86,13 +89,13 @@ for him to approve; C24 not yet). What the reading gave turned the
 order round, and he took it up the same night: **C29 was taken into the plan** —
 the ECU's closed-throttle flag turns on and off at a light held pedal
 and steps the spark 11 to 15° with each turn; the image that takes the
-step out is release 7, in the ECU since 22/12 night, S12 reopened on it and S31 added; **C26 and C23 with no
+step out is release 7, in the ECU since 22/12 night, S12 reopened on it (closed 23/12) and S31 added; **C26 and C23 with no
 change to the ECU** (the knock at part throttle was three knocks and a
 stored value — the rule that counts a knock was changed for it in
 `ecuframe.py` and in the converter; the fuel factor runs at every
 load, and nothing measures a cylinder's mixture off the idle); **C30,
 what release 7 leaves, and C25's gate last**, each on what release 7's
-drive showed (22/12 night, `115`; **C33, the fuel cut held to a pedal let go**, came of it and was taken into `plan.md` by him on 23/12; **C34**, the cut's end, is what its image leaves, **C35** what the counts at the switch were traced to; **C36** what holds the engine after an upshift, C3 read to its end on 23/12); **C31, a target of a cylinder's own for the trim**, read
+drive showed (22/12 night, `115`; **C33, the fuel cut held to a pedal let go**, came of it and was taken into `plan.md` by him on 23/12; **C34**, the cut's end, is what its image leaves, **C35** what the counts at the switch were traced to; **C36**, the load's cap that holds the engine after an upshift, C3 read to its end, was taken into `plan.md` by him the same day as release 10); **C31, a target of a cylinder's own for the trim**, read
 and replayed the same night at his question, **taken by him into
 release 7** and gone from this list (`ecu/README.md`, *The trim's
 target*); **C28, the adaptations given where 032 stands**, reopened by
@@ -598,7 +601,8 @@ without the factory's guard against an overflow; and how often it
 happens was not known. **Read on release 9's drive**
 (`116`, 23/12): seven cuts in 21 minutes went on for 0.3 to 2.7 s with the
 plate taken up 3 to 4° under the switch, eight on `115`; each ended as the
-switch opened. **He felt no jerk on that drive, so nothing asks for it.**
+switch opened. **He felt no jerk at a held
+pedal on that drive, so nothing asks for it**; the jerk at a release stays (S31).
 
 ### C35. A smaller swing of the lambda loop at a light load
 
@@ -618,33 +622,6 @@ and the catalyst's own need of a swing; which cells, and how the change
 sits beside the idle's, is not read yet. **Release 9's
 drive** (`116`, 23/12) weakened it (`open.md` S3, *On release 9*); only if
 the counts are worth an image to him.
-
-### C36. The load's cap at the top row — the hesitation after an upshift
-
-*New 23/12, from C3 read to its end (`engine-health/open.md` S12, *What
-holds it*; `ecu/README.md`, *The cap is up to a second old at high
-revs*).* The cap is worked out in the ECU's slowest loop, a second a turn
-above 5,000 rpm, and its map falls off a step there: at 6,240 rpm 119 to
-149, at 5,040 150 to 184. A cap from the lift stands on into the next
-gear and cuts the load. **The change would be** the map alone, no code:
-the row at 6,240 rpm (119 / 138 / 143 / 146 / 146 / 148 / 149 / 149)
-given the one at 5,040, and the first cell of both 160 as at 4,000 —
-nine cells in each of the twins at `0x8D26` and `0x8D7A`, 18 bytes. An
-old cap would then stand at about 155 at the least (the factor 0.97), over
-every load the meter read after a reopening (154.6 the most). *What it
-would give*: the fuel right from the first stroke after the change, where 6 to
-17 % of it is missing now for 0.3 to 0.9 s, on about one reopening in six
-in 3rd to 5th from 4,000 rpm. *Against*: **no gain in the car's
-acceleration is measured**, so it may be nothing he feels; and the cap is
-the ECU's guard against a meter reading too high, looser there by a
-quarter — though at full throttle it was never reached (4,978 samples from
-4,800 rpm on ten captures, none on a fresh cap; the most 136 against 143
-at 6,000–6,300 rpm), and at 4,000–5,000 the factory has it as loose.
-**With an image written for another reason, another
-time** (*the owner*, 23/12; release 9 went into the car without it);
-predicted: no reopening in
-3rd to 5th from 4,000 rpm at half a second or more
-(`tools/tipinscan.py`), the pulls unchanged.
 
 ### C32. A table chosen over CAN — two versions in one image
 
@@ -706,7 +683,7 @@ reads it as it reads a capture, and handing the files over from the garage.
 
 - **What it gives**: every drive a capture. 3's swells over hundreds of
   stops in place of nineteen (`open.md` S1: nothing measured follows
-  them); S12's rare reopenings with no "teď"; a hot day's pulls with no
+  them); S32's rare reopenings with no "teď"; a hot day's pulls with no
   laptop; no photographs of the display (`tools/displaylog.py`).
 - **No K-line needed**: 032, the misfires by cylinder and the fault
   memory are on the ECU's own frames 0x6B0 and 0x6B1 (since 19/12), so
@@ -753,7 +730,7 @@ the same and more with no program memory (*reasoned*).
 rows in the TRI file and a longer drive record (224 bytes of the EEPROM
 are free). Need the program memory: E7, or what is left at 5.0.
 
-- **Slow reopenings a drive** (S12): `tipinscan.py`'s rule — a
+- **Slow reopenings a drive** (S32; of use only if release 10 leaves any): `tipinscan.py`'s rule — a
   full-throttle reopening whose torque takes half a second or more to come
   back.
 

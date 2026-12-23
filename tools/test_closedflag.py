@@ -1,5 +1,5 @@
 """closedflag.py: the closed-throttle flag's turns while moving, and the
-spark each side of one (open.md S12; ecu/README.md, *The closed throttle's
+spark each side of one (refuted.md D19; ecu/README.md, *The closed throttle's
 flag, and the spark it switches*)."""
 import io
 import os

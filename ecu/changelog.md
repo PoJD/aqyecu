@@ -1,0 +1,261 @@
+# Release notes — the engine ECU's images
+
+What each image changed against the one before it, newest first; put
+together on 23/12/2026 at the owner's word, the older sections from
+`docs/engine-health/vehicle-history.md`, `idle-log.md`, `README.md` here
+and the recipes themselves. The converter's own notes are canfuel's
+[`changelog.md`](https://github.com/PoJD/canfuel/blob/main/docs/firmware/changelog.md).
+
+## Versions
+
+**An image is the owner's original and a recipe** (`m59img.RECIPES`,
+`spark_recipes.json`, `cyl_recipes.json`), never a file here. **From
+20/12/2026 each has a number, its release**, which the ECU itself sends on
+0x6B2 and the tools at the car ask for (`--release N`);
+`tel_releases.json` maps it to the recipe, the commit and the whole
+SHA-256. The images before that go by the recipe's name.
+
+| Release | Recipe | SHA-256 | In the car | First capture |
+|---|---|---|---|---|
+| 10 | `cylb-adv8-swing6-throttle-gate-wot4-air-target-closed-cut-cap-tel8` | `d492cab2…ae5c` | **not yet: the next write** | |
+| **9** | `cylb-adv8-swing6-throttle-gate-wot4-air-target-closed-cut-tel8` | `eff80e17…43ca` | **23/12/2026, 01:49 — in the ECU now** | `116` |
+| 8 | `cylb-adv8-swing6-throttle-gate-wot4-air-target-tel8` | `7afbdac2…` | never (the base of 7) | |
+| 7 | `cylb-adv8-swing6-throttle-gate-wot4-air-target-closed-tel8` | `10fdeee6…b6cf` | 22/12/2026, 22:35 | `115` |
+| 6 | `cylb-adv8-swing6-throttle-gate-wot4-air-tel8` | `5a8fdb09…30f8` | 21/12/2026, late evening | `104` |
+| 5 | the same | `5c9daf89…` | never (held by the audit's A017) | |
+| 4 | the same | `7fff1d4a…` | never (held by the audit's A016) | |
+| 3 | `cyl2860-adv8-swing6-throttle-gate-wot4-air-tel7` | `d4e431f1…85d9` | 21/12/2026, about 11:00 | `102` |
+| 2 | `cyl2860-adv8-swing6-throttle-gate-wot4-tel6` | `bc6e786f…09e2` | 20/12/2026, 23:06 | `98` |
+| 1 | the same | `8a09da68…` | 20/12/2026, 21:37 | none |
+| — | `cyl2860-adv8-swing6-throttle-gate-wot4-tel4` | `8f975bc1…4f33` | 20/12/2026, 03:57 | `97` |
+| — | `fuel34b-adv8-swing6-throttle-gate-wot4-tel4` | `12c9196b…f1a5` | 19/12/2026, 23:30 | `96` |
+| — | `fuel34b-adv8-swing6-throttle-gate-wot4-tel3` | `ae64df76…5789` | 19/12/2026, about 20:29 | `92` |
+| — | `fuel34b-adv8-swing6-throttle-gate-wot3-tel2` | `72119708…b460` | 18–19/12/2026, midnight | `90` |
+| — | `fuel34b-adv8-swing6-throttle-gate-wot3-tel` | `dd047d82…0274` | 18/12/2026, late evening | `89` |
+| — | `fuel34b-adv8-swing6-throttle-gate-wot3` | `69cc4028…8707` | 17/12/2026, about 16:30 | `87` |
+| — | `fuel34b-adv8-swing6-throttle-gate-wot` | `e16cf98e…3d82` | 17/12/2026, 11:01 | `86` |
+| — | `fuel134-adv8-swing6-throttle` | `34aa1829…f62b` | 16/12/2026, before midnight | `85` |
+| — | `fuel134-adv8` | `a8dbe515…4c92` | 15/12/2026, 22:20 | `81` |
+| — | `fuel134b` | `4946e33c…542f` | 15/12/2026, afternoon | `80` |
+| — | `fuel134` | `d7c98f6b…37dd` | 15/12/2026, about 11:00 | `79` |
+| — | `fuel34` | `35e59e47…e798` | 15/12/2026, 04:46 | `78` |
+| — | `fuel13` | `131d021d…66cf` | 15/12/2026, 03:13 | `77` |
+| — | `fuel3` | `992fcde1…46ee` | 15/12/2026, 01:20 | `76` |
+| — | `idle860-z10` (`ecu8`) | `fd6cbf0e…daae` | 14/12/2026, 16:35 | `75` |
+| — | `steep` (`ecu7`) | `7cee391c…450f` | 14/12/2026, 12:09 | `74` |
+| — | Stage Z 10 later (`ecu6`) | `87270dba…da77` | 14/12/2026, 02:31 | `73` |
+| — | 8 earlier (`ecu5c`) | `9bbf71e6…58b1` | 14/12/2026, 01:11 | `72` |
+| — | Stage Z 8 later (`ecu3c`) | `283b5f90…a0a2` | 13/12/2026, 23:33 | `71` |
+| — | Stage Z 8 later, the idle rows alone (`ecu3`) | `c88b5f82…969a` | 13/12/2026, 21:44 | `70` |
+| — | Stage Z 4 later (`ecu2`) | `709a9002…5bd5` | 12/12/2026, 01:06 | `67` |
+| — | the original | `4b7b4682…ca8f` | 3/11/2026 by the tuner; again 12/12/2026, 00:25 | |
+
+*The SHA-256 of the images before `fuel134` were not written down on the
+day; they are what this tree builds from the original today (23/12/2026).
+Every image from `fuel134` on that was built again gave the hash recorded
+at its write.*
+
+**A release is cut when its image is built for the car**, under a number no
+other image has had. Its row and its section are written in that commit,
+its entry in `tel_releases.json` in the next, which knows the first one's
+hash. **A number that was never written stays, and says why.** An image that
+is in the car is never built anew under its number. **When it is written to
+the car**, its row gets the day and *in the ECU now* moves to it.
+
+**Every write resets the ECU's adaptations** — 032, the learnt idle air,
+the altitude factor, the crank wheel's bands, and the kept memory with a
+saved or learnt set of the idle's four bytes (`README.md`, *The
+procedure*). Below, cylinders are 1 / 2 / 3 / 4; **set B** is the idle's
+fuel bytes 128 / 128 / 138 / 134, of which 128 is no change and a step
+about 0.8 % of fuel.
+
+---
+
+## Next — not cut yet
+
+Whatever joins release 10 before it is written gets a number of its own.
+
+---
+
+## Release 10 — built 23/12/2026, not written yet
+
+SHA-256 `d492cab2b8f9c137ec185676ed14ae06beb8e60158f8807e2c32560687f6ae5c`;
+22 bytes from release 9. No code.
+
+- **The load's cap no longer falls off at the top**: its map's row at 6,240
+  rpm (119–149) takes the row at 5,040's (150–184), and a shut plate reads
+  160 in both. **Fixes the hesitation after an upshift with the pedal
+  floored again** (S32) as far as the bus shows it: the ECU works the cap
+  out about once a second at high revs, and the cap of the lift stood on
+  into the next gear, taking 6 to 17 % of the fuel for 0.3 to 0.9 s.
+- Given up for it: the cap guards against an air mass meter reading too
+  high, and is a quarter looser at full throttle about 6,240 rpm.
+
+## Release 9 — written 23/12/2026
+
+SHA-256 `eff80e17406d97a8ea91208090f0acf4fb9e2488e452cb76cf4869c3150643ca`;
+twelve bytes from release 7.
+
+- **The fuel is cut on the overrun only with the pedal let go**: the load
+  has to be at 22 or under with the idle switch closed, where the factory
+  does not ask it. **Fixed the jerk "as if it lost power" at a gentle
+  pedal** (S12, closed with it): 28 cuts on `116`, none at a held pedal,
+  eleven of 31 on `115`. The cut at a release comes about 0.4 s later.
+
+## Release 8 — built 22/12/2026, never written
+
+SHA-256 `7afbdac2…`: release 6 with the trim's target alone (release 7,
+below). The base release 7 was built on, and the way back that keeps the
+target without release 7's spark.
+
+## Release 7 — written 22/12/2026
+
+SHA-256 `10fdeee6a9a602da1a89d882a8d08c4f34ac5918f173a9b5bc55790bcce9b6cf`;
+153 bytes from release 6.
+
+- **The spark no longer steps as the idle switch turns at a light held
+  pedal**: the released pedal's spark table brought to the main map's from
+  1,800 rpm, its second column moved from a load of 30 to 26. **Took out
+  the jerking at a light pedal**: the step 0.00 °CA at the median on
+  `115`, 12.0 before.
+- **A target of each cylinder's own for the trim**: it feeds 1 and 3 until
+  they stand 0.3 units of roughness under 2 and 4.
+- Built twice more earlier the same evening, without the target; neither
+  was written.
+
+## Release 6 — written 21/12/2026
+
+SHA-256 `5a8fdb09de692d6ccf32e1e256406f857f5af3a4b7ab4b8f9cb8f047fb7830f8`;
+2,769 bytes from release 3.
+
+- **The ECU trims the idle's four fuel bytes by itself** from each
+  cylinder's own roughness: a step from the smoothest to the roughest,
+  standing, to 1,200 rpm, at most four steps from the image's own, what it
+  learnt kept over the ignition.
+- **Set B is the image's own four** (128 / 128 / 138 / 134).
+- A request FIX that holds the image's four, and a SET with the engine
+  running, standing at the idle alone.
+- Against release 5: a CAN controller reset with the engine running no
+  longer leaves a status of unknown content (the audit's A017.1).
+
+## Release 5 — built 21/12/2026, never written
+
+Release 4 with the audit's A016 answered: the trim's sums at even
+addresses, the status held to its CRC, a request taken whole or not at all.
+Held by the audit's A017; release 6 in its place.
+
+## Release 4 — built 21/12/2026, never written
+
+The first image with the trim. Held by the audit's A016 before the write:
+its sums were words at odd addresses, which the processor does not promise
+to read.
+
+## Release 3 — written 21/12/2026
+
+SHA-256 `d4e431f1562ec5cd3116720b605d5ca9d707d2b8f7ae3ea267dbeca4f1a585d9`;
+272 bytes from release 2.
+
+- **Less spark in warm intake air at 5,000 rpm and over**: nothing under
+  9.75 °C, 5 steps of 0.75° at 25 °C, 8 from 40 °C. The original takes
+  nothing off there, and the engine knocked about ten times a 10 s of full
+  throttle from 30 °C. No knock on `103`'s pulls to 30 °C; warmer air was
+  not reached there.
+- **A third frame, 0x6B3**: the front probe at every conversion, 100 a
+  second.
+
+## Release 2 — written 20/12/2026
+
+SHA-256 `bc6e786f5d9e75bbba36d2564566b33ec21dc22861e238fbe261bd5beb6209e2`;
+124 bytes from release 1.
+
+- The status 0x6B2 comes before the start again, every 160 ms. Set B was
+  chosen and saved on it (`98`–`101`).
+
+## Release 1 — written 20/12/2026, never driven
+
+SHA-256 `8a09da68…`.
+
+- **The idle's four fuel bytes chosen over CAN** before the start: for one
+  key cycle (SET), for every later one (SAVE), or back to the image's
+  (RESTORE); a status frame, 0x6B2, says which are in use and whose.
+- *Fault*: the status went silent soon after the ignition came on.
+  Release 2 the same night.
+- Its forerunner `…-tel5`, the choice for one key cycle alone, was built
+  the same day and never written.
+
+---
+
+## Before the numbers
+
+### `cyl2860-…-wot4-tel4` — written 20/12/2026
+
+**The fuel factor a map for each cylinder**, 27 bytes of new code: 130 /
+128 / 136 / 134 at the idle. Until then the ECU had one map and a mask of
+the cylinders it held for.
+
+### `fuel34b-…-wot4-tel4` — written 19/12/2026
+
+One byte of the second frame: the spark VCDS shows at a standing idle.
+
+### `fuel34b-…-wot4-tel3` — written 19/12/2026
+
+- **A second frame, 0x6B1**: the air, the plate, the spark, the idle
+  regulator and the whole fault memory. A captured drive needs no VCDS
+  since.
+- **The fault memory cleared on a frame from the bus**, 0x6B8.
+- The spark at 5,000 rpm on loads 130 and 140 back at the original's
+  (`wot4`).
+
+### `fuel34b-…-wot3-tel2` — written 18–19/12/2026
+
+The frame 0x6B0 with the engine running too.
+
+### `fuel34b-…-wot3-tel` — written 18/12/2026
+
+**The first code of our own in the ECU**, 408 bytes: a frame of its own
+figures, 0x6B0 — roughness, misfires and knock retard by cylinder, the
+lambda loop, 032. *Fault*: it came with the engine stopped alone.
+
+### `fuel34b-…-gate-wot3` — written 17/12/2026
+
+The spark at 6,200 and 6,520 rpm capped at 29°, two steps back at 5,000:
+one knock in 212 s of full throttle on `87`, none from 5,900 rpm.
+
+### `fuel34b-…-gate-wot` — written 17/12/2026
+
+- The fuel factor on 3 and 4 alone, 134.
+- **Misfire detection counts the warm idle**: its load gate at 26 for 30
+  and 32.
+- **More spark at the top**: up to 3° at 4,600–6,520 rpm.
+
+### `fuel134-adv8-swing6-throttle` — written 16/12/2026
+
+- **The throttle model fitted to the throttle body of 2/10**: five columns
+  read at the angles this body really has. The hesitation after an upshift
+  fell from 36 of 130 reopenings to 2 of 33 with it.
+- **A smaller swing of the lambda loop at the idle**, 6 / 20.
+
+### `fuel134-adv8` — written 15/12/2026
+
+`fuel134`'s fuel with the idle's spark 8 steps (6°) earlier; kept since.
+
+### `fuel3`, `fuel13`, `fuel34`, `fuel134`, `fuel134b` — written 15/12/2026
+
+The factory's per-cylinder fuel factor at the idle, tried on 3 alone (148),
+on 1 and 3 (138), on 3 and 4 (138), on 1, 3 and 4 at 138 and at 134.
+
+### `steep`, `idle860-z10` — written 14/12/2026
+
+The idle's spark tilted about 780 rpm; then the idle at 860 rpm on the
+spark of Stage Z 10. Neither kept.
+
+### Stage Z and the spark series — written 12–14/12/2026
+
+The idle's spark later by 4, 8 (the idle rows alone, then every row) and
+10 steps of 0.75°, and earlier by 8.
+
+### The original — 3/11/2026 and 12/12/2026
+
+The factory calibration back in place of the 2018 remap, by the tuner; on
+12/12 the same file written by the owner himself, his first write over OBD,
+half an hour before Stage Z.

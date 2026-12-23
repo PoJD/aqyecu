@@ -1010,7 +1010,7 @@ def report_air_line(named_rows, rpms=(4000, 4500, 5000),
 
 
 #: Where the closed-throttle flag's step is read: the engine speeds and
-#: loads a light held pedal makes the idle switch chatter at (open.md S12).
+#: loads a light held pedal makes the idle switch chatter at (refuted.md D19).
 CLOSED_POINTS = tuple((rpm, a6) for rpm in (1400, 1800, 2200, 2600, 3000, 3500, 4000)
                       for a6 in (24, 26, 28, 30, 33, 36, 44))
 

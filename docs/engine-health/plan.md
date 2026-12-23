@@ -45,21 +45,47 @@ left the plan the same evening, on the owner's word. **Release 7**
 map's, the trim's target for 1 and 3; written and driven 22/12 night,
 `115`), its steps, reasons and predictions: this file at
 [`0b529d9`](https://github.com/PoJD/aqyecu/blob/0b529d9/docs/engine-health/plan.md);
-what it gave is `open.md` S12, *Release 7 read*, S1, *The trim with its
+what it gave is `refuted.md` D19, *Release 7 read*, `open.md` S1, *The trim with its
 target*, and *After a change*, below. **Release 9**
 (`…-air-target-closed-cut-tel8`: the overrun's fuel cut held to a pedal
 let go; written and driven 23/12 night, `116`), its steps, reasons and
 predictions: this file at [`b07af0d`](https://github.com/PoJD/aqyecu/blob/b07af0d/docs/engine-health/plan.md);
-what it gave is `open.md` S12, *Release 9 read*.
+what it gave is `refuted.md` D19, *Release 9 read*.
 
 ---
 
 # Part 1 — what to do
 
-## Next — Step 3, in the spring; no image is planned
+## Next — release 10, with the next write
 
-Release 9 is driven as every day, the MFD in, its pages photographed
-after each drive (*Between the sessions*, below).
+`cylb-adv8-swing6-throttle-gate-wot4-air-target-closed-cut-cap-tel8`,
+SHA-256 `d492cab2…ae5c`. **Its day is the owner's word**; should another
+change join it first, the image is built anew under a number of its own
+and these steps are written for that one. Until then release 9 is driven as
+every day, the MFD in, its pages photographed after each drive (*Between
+the sessions*, below).
+1. **Before, cold**: Adapt1 and Adapt2 read off the MFD's page 6, the
+   ignition on; the fault memory by VCDS (or by `ecuclear.py` listening
+   with the USBtin in).
+2. The image built on the laptop from the original and checked:
+   `python ecu/m59img.py shaped ORIG <name>.bin --recipe <name>`, then
+   `verify ORIG <name>.bin --recipe <name>`; the SHA-256 as above.
+3. The battery on a charger; the black cable; `python ecu/flash_m59.py
+   write <name>.bin --orig ORIG --out DIR --recipe <name> --slow`, followed
+   by `ecu/writewatch.py`.
+4. The cable out, the ignition off for a minute, then on. He is asked
+   whether the other units' "no communication" and 098 are done now, both
+   optional; the engine's own codes read.
+5. The USBtin in, the capture from before the ignition: 0x6B2 in it says
+   release 10 and the image's own four (128 / 128 / 138 / 134).
+6. **A captured drive by the protocol, the pulls** (no warm stop): 20
+   minutes to oil 90 °C, three full-throttle pulls in 3rd or 4th, and,
+   where it is safe, **ten changes up from high revs — the pedal floored to
+   about 6,000 rpm in 3rd and 4th, a quick change, floored again at once
+   and held three seconds**; "teď" at once if the engine hesitates.
+7. The fault memory at the end: the capture's last fault page.
+
+**The way back**: release 9 (`eff80e17…43ca`), one write.
 
 ## The trim — left running
 
@@ -294,6 +320,55 @@ cylinders**, and no control drive (*the owner*: the whole corpus is
 the check). *Not known*: why the ECU does it — an image that changed
 its code, not its maps, could move it; a run the mark does not name
 has no names.
+
+## Release 10 — why, and how it is read
+
+**Asked by the owner** (23/12/2026): the hesitation after an upshift a
+symptom of its own, S32, its fix *Next* in this plan and built at once;
+into the car with the next write, perhaps with other changes. Until then
+`../proposals.md` C36.
+
+**What holds the engine** (`open.md` S32, *What holds it*): the ECU works
+the cap on the load out in its slowest loop, a second a turn above 5,000
+rpm; a cap taken with the plate shut near 6,000 rpm, 115 to 134, stands on
+into the next gear, where the air asks for up to 155. All six slow
+reopenings since the frames carry the cap are this.
+
+**What the image does** (`../../ecu/README.md`, *The load's cap at the top
+row*): nine cells of the cap's map in both its tables, no code; a shut
+plate's cap is 155 at the least from 4,000 rpm at the factor 0.97. An old
+cap is as old as before and no longer cuts.
+
+**What it can move**: full throttle, in the second after the pedal is
+floored again — so the pulls and no warm stop. The idle's cap is the same
+byte for byte, its load 27–33 under a cap of 155 and more.
+
+**Predicted before it is made**:
+- **the cap itself, the reading that decides** (0x6B1's page 1): from
+  4,000 rpm **never under 150**, at any plate, once the altitude factor has
+  learnt (006.4 at about −2 %). On eight of nine captures the lowest is
+  115 to 139 today; the ninth, `116`, had 68 samples up there and 152. It
+  needs a lift near 6,000 rpm, not a slow reopening, so one drive shows it.
+  **A miss: any cap under 150 there** — then the ECU takes the cap from
+  somewhere this reading of the code does not know;
+- **no reopening in 3rd to 5th from 4,000 rpm at half a second or more to
+  95 %** (`tools/tipinscan.py`), and `A6` at the meter's own load from the
+  first frames. **Ten changes do not prove it**: six of the 46 with the
+  frames were slow, so ten clean ones come by chance about one drive in
+  four; the cap above is what says it;
+- **the pulls unchanged**: `--before 109 --expect wot_mg= wot_b7=
+  pull_ratio= --record load-cap`; the knock at 4,800–5,900 rpm by the
+  intake air as on `103` and `109`. The cap was never reached on a fresh
+  one at full throttle, so a pull held from low revs has nothing to gain;
+- **the fuel at a reopening** right from the first tenth or two: no 6 to
+  17 % missing.
+
+**What is weighed against it**: the cap is the guard against an air mass
+meter that reads too high, looser by a quarter at 6,240 rpm and full
+throttle, as loose as the factory has it at 4,000–5,000. And **no gain in
+the car's acceleration was measured** where the cap held it, so he may feel
+nothing: if the second or two he speaks of stays with the cap out of the
+way, S32 has another cause and goes on without this one.
 
 ## `…-wot4-air-tel7` — why, and how it is read
 
@@ -1074,7 +1149,7 @@ ranking is.
   on one stop. No knock at the pedal's cells, the fall after a blip not
   read. **Not foreseen**: what the kept RAM held did not outlive the
   write; the fuel cut at a held pedal, which the step had covered
-  (`open.md` S12, *The fuel cut at a held pedal*).
+  (`refuted.md` D19, *The fuel cut at a held pedal*).
 - **Step 3, repair A — the soak of 3's and 4's chambers and inlet
   ports, and the EPR flush** (a repair: the pulls and the warm stop
   both): `--expect floor_d3+@H13 swells_h-@H1

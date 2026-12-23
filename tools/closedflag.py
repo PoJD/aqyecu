@@ -2,7 +2,7 @@
 """The closed-throttle flag while the car moves: how often it turns, and
 the spark each side of it -- and the fuel cuts it brings at a held pedal.
 
-Written 22/12/2026 for `docs/engine-health/open.md` S12, *the owner's*
+Written 22/12/2026 for `docs/engine-health/refuted.md` D19 (S12), *the owner's*
 jerk at a light held pedal, and for the image that answers it
 (`ecu/README.md`, *The closed throttle's flag, and the spark it
 switches*, *The table brought to the main map*): the ECU's closed-throttle
@@ -46,7 +46,7 @@ For each capture, **moving** (`MOVING_KMH` and over, the engine over
   does. A pedal let go leaves the load `A6` at 6 to 21; **a cut over
   `HELD_LOAD` is at a pedal still held**, the flag set by the lever just
   resting on the idle actuator -- the driver feels the engine go
-  (open.md S12).
+  (refuted.md D19).
 
     python tools/closedflag.py FILE...           a block a capture, and the captures together
     python tools/closedflag.py FILE... --flips   every flip in an episode too: time, speed, load, the spark each side; and every fuel cut

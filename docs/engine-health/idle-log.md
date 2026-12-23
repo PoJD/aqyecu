@@ -4616,7 +4616,7 @@ supply at the idle does not tell the days before from the days after
     engine speed goes up a little; the idle very calm, `IdleHealth`
     "definitely better, at times under 30, mean 32–35".
   - *not known:* whether each jerk left at a gentle pedal is a fuel cut
-    (`open.md` S12); whether the stop's few weak strokes hold over a
+    (`refuted.md` D19); whether the stop's few weak strokes hold over a
     second stop.
 
 ## 23 December 2026, night — release 9 written; its drive at a light pedal

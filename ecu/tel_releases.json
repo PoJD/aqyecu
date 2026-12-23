@@ -64,5 +64,12 @@
     "sha256": "eff80e17406d97a8ea91208090f0acf4fb9e2488e452cb76cf4869c3150643ca",
     "built": "23/12/2026",
     "why": "Release 7 with the overrun's fuel cut held to a pedal let go (the owner, 23/12/2026: docs/proposals.md's C33 taken as the next step): ten bytes in place at 0x21574, in the factory's own routine -- with the closed-throttle flag set the ECU asks the load too and arms the cut only at an A6 of 22 or under, where the factory's rule skips the load; with the flag clear it is not armed at all (none of 319 cuts on ten drives was one). Against the jerk 'as if it lost power' at a gentle pedal: 38 of those cuts came at a pedal still held, at a load of 23 to 32. Twelve bytes from release 7: nine of the ten, the release, the balance (2). The maps, the trim, its target, the frames and the kept records' compatibility are release 7's. Checked at the desk by ecu/sparkmap.py's cut_check, the routine of both images run over 98,304 passes. Built from the owner's original at the desk; written 23/12/2026 night, read on 116: the image in the ECU."
+  },
+  "10": {
+    "recipe": "cylb-adv8-swing6-throttle-gate-wot4-air-target-closed-cut-cap-tel8",
+    "commit": "13ac4f5",
+    "sha256": "d492cab2b8f9c137ec185676ed14ae06beb8e60158f8807e2c32560687f6ae5c",
+    "built": "23/12/2026",
+    "why": "Release 9 with the load's cap raised where the engine speed is high (the owner, 23/12/2026: docs/proposals.md's C36 built for the next write): in both tables the cap CA92 is worked out from (0x8D26 and its twin 0x8D7A) the row at 6,240 rpm takes the cells of the row at 5,040, and a shut plate's cell of both rows is 160 for 119 and 150, as at 4,000 rpm; no code. Against the hesitation when the pedal is floored again after a lift at high revs (docs/engine-health/open.md S32): the cap is worked out in the background loop, about a second a turn above 5,000 rpm, so the cap of a shut plate near 6,000 rpm, about 121, stood on into the next gear. 22 bytes from release 9: nine cells in each twin (18), the release, the balance (3). The spark, the fuel cells, the trim, its target, the fuel cut, the frames and the kept records' compatibility are release 9's. Checked at the desk by ecu/sparkmap.py's cap_check, the ECU's own routine of both images run over 3,066 passes: 954 end apart, none lower than the factory's. Built from the owner's original at the desk; not written yet."
   }
 }
