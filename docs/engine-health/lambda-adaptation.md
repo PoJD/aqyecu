@@ -76,6 +76,8 @@ map touched) **and learnt as after every write**: 0 / 0 → **−6.25 /
 −7.81 and +8.59 the furthest each went). −7.03 / +7.03 stood before the
 write, so both cells are back within a step or two in under an hour. No
 cause's rank moved.
+**And on 23/12, 01:49** (the write of release 9, no fuel map touched): 0 / 0
+→ **−5.47 / +4.69** after 21 minutes of driving and no long stop (`116`).
 
 **Read at the desk, 22/12 — the loop by engine speed and load** (*What
 032 is, and how it learns*, the bullet of that name): with the two cells
@@ -595,6 +597,7 @@ date; the files `test/fixtures/vcds/vcds-*-032*.csv`):
 | 22/12, 14:00 | **−7.81 / +8.59** (the display) | The end of the second drive: 54.7 km on the trip, no pull, two minutes of warm idle, the intake at 26 °C (48 at most) — **the part-load cell a step up, at the top of its range** |
 | 22/12, 19:16 | **−7.03 / +7.03** (the display's page 6) | The last drive before release 7's write, a short one (oil 77–79 °C, no warm stop, no pull): both cells a step under 14:00's size; the last 032 before the write resets it |
 | 22/12, 22:57–23:54 | **0 / 0 → −6.25 / +7.81** (`115`, the frame; −7.81 and +8.59 at the furthest) | **Release 7 written** (the released pedal's spark, the trim's target; the four's sum kept): a drive of 20 minutes at a light pedal, a warm stop of 26½ minutes with the trim running, the intake 15 → 51 °C. As after every write since `90`; the learnt idle air −0.94 g/s at the end |
+| 23/12, 02:10–02:39 | **0 / 0 → −5.47 / +4.69** (`116`, the frame; +5.47 at the furthest) | **Release 9 written** (the overrun's fuel cut alone, no fuel map; the cells before the write not read): 21 minutes at a light pedal, two minutes of warm idle, the intake at 12–17 °C on the road. As after every write since `90` |
 
 ## What the data say
 

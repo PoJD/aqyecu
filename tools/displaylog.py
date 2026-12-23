@@ -22,6 +22,9 @@ Adapt2 (032 as the ECU's frame carries it, live). **DrvMisf from 3.0 is
 the ECU's own count** -- misfires a minute of warm idling counting
 seconds -- not the converter's estimate from the dips, which read
 several times 014: it goes to `drv_misf_ecu`, never to `drv_misf`.
+**From 7.0** (in the car since 23/12/2026) the display calls that figure
+DrvMisfIdle, and DrvMisf is every misfire of the whole drive, which has
+no column here.
 **DrvWeakBy** is the roughest cylinder's roughness (VCDS 202) less the
 four's mean, higher rougher, where `drv_weak` was its stroke share in %:
 it goes to `weak_by`. DrvHealth is the same IdleHealth scale throughout;

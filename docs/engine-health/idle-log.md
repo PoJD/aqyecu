@@ -4618,3 +4618,33 @@ supply at the idle does not tell the days before from the days after
   - *not known:* whether each jerk left at a gentle pedal is a fuel cut
     (`open.md` S12); whether the stop's few weak strokes hold over a
     second stop.
+
+## 23 December 2026, night — release 9 written; its drive at a light pedal
+
+- **Repairs:** the ECU written with
+  `cylb-adv8-swing6-throttle-gate-wot4-air-target-closed-cut-tel8`,
+  **release 9** (SHA-256 `eff80e17…43ca`) over release 7, from 01:49:
+  the black cable, `--slow`, the first try, the checksum 4F1E matched, no
+  read-back — the overrun's fuel cut only at a load of 22 or under.
+  Adapt1, Adapt2 and the fault memory not read before it (*the owner*:
+  the last drive had them). Then VCDS by *the owner*, no codes given.
+  The trim's four back at the image's own, 128 / 128 / 138 / 134 on 1 /
+  2 / 3 / 4. The same night the converter's version 7.0.
+- **Tests:** one captured drive, `116` (02:10–02:39, the capture alone,
+  no VCDS): the oil at 48 °C at the start, 21 minutes moving, from
+  02:26 at a light held pedal, at the switch and a touch over it — not
+  all at one speed, gear and road; no pulls, no warm stop.
+- **Changes after:**
+  - *measured:* **28 fuel cuts, none at a held pedal** (`115` eleven of
+    31); the overrun's cut after 1.61 s of the switch closed for 1.21;
+    the car's acceleration at a light pedal more even; the ECU's
+    misfires with the car moving 16, 12 within 0.6 s after a flip; two
+    knocks at part throttle (cylinder 2 by 3.0 °CA, 3 by 4.5). 032 0 / 0
+    → −5.47 / +4.69; the trim's six steps to 130 / 125 / 138 / 135; the
+    fault page empty throughout, the lamp only at the bulb check;
+    158,354 → 158,368 km.
+  - *felt* (*the owner*): **"completely solved for me, not a single
+    jerk"**.
+  - *not known:* whether the jerk at a release is gone with it (S31;
+    asked); the idle on a long warm stop, which nothing in the image
+    touches.

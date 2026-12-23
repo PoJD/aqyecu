@@ -214,6 +214,19 @@ class OnTheCar(unittest.TestCase):
         # never before the flag had stood set for the ECU's own delay
         self.assertGreater(min(c[2] for c in cap["cuts"]), 0.75)
 
+    def test_116_cuts_no_fuel_at_a_held_pedal(self):
+        """The first drive on release 9: the switch turning as before, no
+        step, and the overrun's cut only at a load of 22 or under, after a
+        longer wait than release 7's 1.2 s."""
+        cap = closedflag.read(os.path.join(FIXTURES, "116_tel8r9_z1.txt"))
+        self.assertEqual((cap["floor"], cap["flips"], cap["chatter"], cap["episodes"]),
+                         (35, 1286, 1120, 33))
+        self.assertEqual(cap["counts"], (16, 12))
+        self.assertEqual((len(cap["cuts"]), closedflag.held(cap["cuts"])), (28, []))
+        self.assertLessEqual(max(c[5] for c in cap["cuts"]), 22)
+        stood = sorted(c[2] for c in cap["cuts"])
+        self.assertGreater(stood[len(stood) // 2], 1.5)
+
     def test_a_capture_without_the_second_frame_has_its_flips_alone(self):
         cap = closedflag.read(os.path.join(FIXTURES, "24_mafswap_drive_z1.txt"))
         self.assertEqual((cap["floor"], cap["flips"], cap["episodes"]), (38, 147, 6))

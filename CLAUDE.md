@@ -135,14 +135,14 @@ ecu/              the engine ECU (M5.9.2): Stage Z's image tools; no image
                   pedal let go too** (*the maintainer*, 23/12):
                   `cut` shows the rule and runs it, `recipe …
                   --cut-load A6` turns it, its first image
-                  `…-air-target-closed-cut-tel8`, **release 9, built
-                  23/12, not written**; `ecu/README.md`, *The
+                  `…-air-target-closed-cut-tel8`, **release 9, written
+                  23/12 night and read on `116`: the image in the
+                  ECU**; `ecu/README.md`, *The
                   overrun's fuel cut*,
                   **`--release N` gives an image on a released one
                   its own number on 0x6B2**; its first image,
                   `…-air-target-closed-tel8`, **release 7, written
-                  22/12 night and read on `115`: the image in the
-                  ECU**;
+                  22/12 night and read on `115`**;
                   `ecu/README.md`, *The closed throttle's flag, and
                   the spark it switches*. **`cylfuel.py trim
                   CAPTURE...` replays the idle's four bytes trimmed
@@ -739,7 +739,9 @@ his phone. Check the platform and for a VCDS install; if unclear, ask once.
   since 19/12/2026, the pages redrawn by him; *the maintainer*, 19/12)
   **the drive's page (7) is the one read** — DrvHealth, DrvMisf (the
   ECU's own misfires a minute, written as `--drv-misf-ecu`, never mixed
-  with 2.1's dips), DrvIdleMin, DrvRetard, DrvWeakCyl and DrvWeakBy
+  with 2.1's dips; **since the converter's 7.0, 23/12/2026, that figure is
+  DrvMisfIdle on the page, and DrvMisf, on page 4, every misfire of the
+  whole drive: never that one into `--drv-misf-ecu`**), DrvIdleMin, DrvRetard, DrvWeakCyl and DrvWeakBy
   (`--weak-by`) — with Knocks from page 5 and Adapt1/Adapt2 from page 6;
   to version 2.1 it was the summary page (DrvHealth, DrvMisf, DrvWeak and
   the previous drive's). Its link
@@ -784,7 +786,7 @@ his phone. Check the platform and for a VCDS install; if unclear, ask once.
   a SET may be sent with the engine running too** (`--running`, *the
   maintainer*, 21/12 evening: C16 built into the same image; **from
   release 5 the ECU takes it only with the car standing at the idle**,
-  and every line at the car carries `--release 7`, the release in the
+  and every line at the car carries `--release 9`, the release in the
   ECU, which sends nothing to an image of another release) — on his
   word for that one request like every other; its lines go to him and into
   the session's commit; without `--confirm` it only listens. **Nothing

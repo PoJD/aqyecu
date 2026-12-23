@@ -32,18 +32,17 @@ at home. A symptom or hypothesis by its number (S1, H13) is `open.md`'s.
 ## Where the work stands, and what holds it up — 23/12/2026
 
 **The image in the ECU holds the symptom, not the cause**:
-`…-air-target-closed-tel8`, release 7, a fuel factor for each cylinder,
+`…-air-target-closed-cut-tel8`, release 9, a fuel factor for each cylinder,
 the ECU trimming the four
 itself at a standing idle (*the owner*, 22/12: left running) with a
-target of their own for 1 and 3, and the released pedal's spark at the
-main map's. Its frames
-carry what a drive used to need VCDS for, and the converter's 6.0 shows
+target of their own for 1 and 3, the released pedal's spark at the
+main map's, and the overrun's fuel cut held to a pedal let go. Its frames
+carry what a drive used to need VCDS for, and the converter's 7.0 shows
 it and switches the trim. What makes cylinder 3 short is not named (the
 ranking: `engine-health/open.md`, *The idle's candidates, ranked*);
-release 7 was driven on 22/12 night and did what it was built for; **what
-it uncovered, the fuel cut at a held pedal, is the next step** (*the
-owner*, 23/12; `plan.md`, *Next*), its image, release 9, built that night
-and not written; after it
+release 7 (22/12) took the spark's step out at a light pedal and release 9
+(23/12, `116`) the fuel cut at a held one, and he felt "not a single
+jerk" since; **no image is planned**, and what comes next is
 the spring's session (`plan.md` Step 3).
 
 **What holds the work up:**
@@ -526,8 +525,8 @@ spell in 45 minutes of such driving, and its cost was a stored 10.5°
 on one cylinder for three minutes. **What the display's 7 a drive
 are** is not known without a capture — knocks, or a stored value
 counted at each return (the converter counts every rise through its
-version 6.0, the one in the car; the step's rule is in canfuel's 6.1,
-cut 22/12 and not flashed — `frames.md`, *0x607*).
+version 6.0; the ECU's steps since 7.0, in the car from 23/12 —
+`frames.md`, *0x607*).
 **An option, not a recommendation**: the knock threshold for cylinder
 2's slot (`0xA0B5`, a row an engine speed: 171 / 170 / 171 at 2,760 /
 3,440 / 4,280 rpm, where its neighbours hold 174–176) raised to 174 on
@@ -553,7 +552,7 @@ reach**: the flips at a load under 26 (of those in chatter at
 under 22, all of it), the flips at 1,300–1,550
 rpm (5 °CA left, where the table runs down to the idle's row), and the
 switch itself, which goes on turning — and with it whatever else reads
-the flag (the overrun's fuel cut armed — `plan.md`, *Next* —, the idle air's
+the flag (the overrun's fuel cut armed — held to the load since release 9 —, the idle air's
 dashpot). **Release 7's drive** (`115`, 22/12 night;
 `tools/closedflag.py`): the step gone at the median over the cells moved,
 4.5 °CA left at a load of 22–26 (23 flips) and 13.9 under 22 (12); the
@@ -583,7 +582,7 @@ load goes through 26 to 22:
 *Not recommended now*: with the clutch in the engine speed already rises
 a little more on release 7 (48 rpm for 33 at the median, S31), and the
 column at 22 raised would add to it; a time on the switch is the aim of
-`plan.md`'s next step by a longer way.
+release 9 by a longer way.
 
 ### C34. The fuel back at a pedal taken up again under the switch
 
@@ -596,8 +595,10 @@ finds the injectors shut until it goes past the switch. **The change
 would be** the load asked at the end too (`0x215E3`), above a limit of
 the same kind. *Against*: the room there is 23 bytes and holds it only
 without the factory's guard against an overflow; and how often it
-happens is not known. **To be read first** on release 9's drive
-(`tools/closedflag.py`): cuts that go on with the load back over 22.
+happens was not known. **Read on release 9's drive**
+(`116`, 23/12): seven cuts in 21 minutes went on for 0.3 to 2.7 s with the
+plate taken up 3 to 4° under the switch, eight on `115`; each ended as the
+switch opened. **He felt no jerk on that drive, so nothing asks for it.**
 
 ### C35. A smaller swing of the lambda loop at a light load
 
@@ -610,11 +611,13 @@ of `115`'s 18 within 0.24 s after the jump back to rich. **The change
 would be** the ramp and the jump lower in the light-load cells of the two
 gain maps (`0xA593`, `0xA5E7`), their ratio kept, as at the idle. *What it
 would give*: at most the counts there, from 4 to about 1.5 a minute if
-the lean end behaved as the rest does (*reasoned*); **nothing he feels is
+the lean end behaved as the rest does (*reasoned*, on `115`; **on `116` only
+three of nine fell there, so it would be less**); **nothing he feels is
 tied to them**. *Against*: the loop slower to follow a change of load,
 and the catalyst's own need of a swing; which cells, and how the change
-sits beside the idle's, is not read yet. **After release 9's drive**, and
-only if the counts are worth an image to him.
+sits beside the idle's, is not read yet. **Release 9's
+drive** (`116`, 23/12) weakened it (`open.md` S3, *On release 9*); only if
+the counts are worth an image to him.
 
 ### C36. The load's cap at the top row — the hesitation after an upshift
 
@@ -637,7 +640,9 @@ the ECU's guard against a meter reading too high, looser there by a
 quarter — though at full throttle it was never reached (4,978 samples from
 4,800 rpm on ten captures, none on a fresh cap; the most 136 against 143
 at 6,000–6,300 rpm), and at 4,000–5,000 the factory has it as loose.
-**With an image written for another reason**; predicted: no reopening in
+**With an image written for another reason, another
+time** (*the owner*, 23/12; release 9 went into the car without it);
+predicted: no reopening in
 3rd to 5th from 4,000 rpm at half a second or more
 (`tools/tipinscan.py`), the pulls unchanged.
 
@@ -664,7 +669,7 @@ tables are chosen through the pointer list at `0x899C`, `ecu/README.md`,
 *The tables*); how many bytes; what a switch does in the pass that sees
 it — taken before the start alone, or like `-tel8`'s SET only standing
 at the idle. **With an image written for another reason and after the
-audit — not release 7, which is in the car.** *The owner*, 22/12: he had
+audit.** *The owner*, 22/12: he had
 thought of it himself and has it on another car of his; on this engine
 there is less power to choose between — perhaps in time.
 

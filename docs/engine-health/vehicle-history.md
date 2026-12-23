@@ -105,6 +105,7 @@ symptom in `docs/` is dated after it, with a working lamp.
 | At 21 Dec 2026, late morning | **158,244 → 158,276 km**, release 3's two captured drives (the bus, 0x520, captures `102` and `103`) |
 | At 21–22 Dec 2026, night | **158,279 → 158,307 km**, release 6's first evening (the bus, 0x520, captures `104`–`114`) |
 | At 22 Dec 2026, night | **158,339 → 158,351 km**, release 7's first drive (the bus, 0x520, capture `115`) |
+| At 23 Dec 2026, night | **158,354 → 158,368 km**, release 9's first drive (the bus, 0x520, capture `116`) |
 | **Covered in ownership** | **29,800 km over 9.1 years** (to 12 Nov 2026), about 3,300 km a year *(derived)* |
 
 Odometer at the start of each year, from the owner's expense sheet
@@ -268,7 +269,8 @@ Owner-supplied from service records or from his own work.
 | **The ECU reflashed over OBD by the owner, `cylb-adv8-swing6-throttle-gate-wot4-air-tel8`, release 6** (release 3 with set B the image's own four and the ECU trimming the idle's four fuel bytes itself at a standing idle; SHA-256 `5a8fdb09…30f8`, verified before the write; the black cable, the checksum matched, no read-back; every adaptation reset; the other units' codes cleared and 098 run by the owner) over release 3. **Release 6 in the ECU** | **21/12/2026** late evening, before 23:16, by the owner with Claude; 158,279 km (the bus, `104`) | 0 |
 | **The idle's four bytes over CAN on release 6** (each request on the owner's word): SET, FIX and RESTORE as a check, SETs of B and of C14's four sets for their stops; **at the end RESTORE** — the image's own four (B), the ECU's trim running from them | **21–22/12/2026** night, by the owner with Claude | 0 |
 | **The ECU's trim switched off and on again by the brake's gesture** (the converter's 6.0, 0x6B8: a FIX, then a RESTORE; a check, read on the display as Learn 11 → 10 → 11, CylConfig 5555) — **the trim running, from the image's own four (B)**, what it had learnt before forgotten | **22/12/2026**, by the owner | 0 |
-| **The ECU reflashed over OBD by the owner, `cylb-adv8-swing6-throttle-gate-wot4-air-target-closed-tel8`, release 7** (release 6 with the released pedal's spark at the main map's from 1,800 rpm and the trim's target for cylinders 1 and 3; SHA-256 `10fdeee6…b6cf`; the black cable, `--slow`, the checksum 4F1E matched, no read-back; every adaptation reset and the kept RAM emptied) over release 6. **Release 7 in the ECU** | **22/12/2026**, 22:35, by the owner with Claude; 158,339 km (the bus, `115`) | 0 |
+| **The ECU reflashed over OBD by the owner, `cylb-adv8-swing6-throttle-gate-wot4-air-target-closed-tel8`, release 7** (release 6 with the released pedal's spark at the main map's from 1,800 rpm and the trim's target for cylinders 1 and 3; SHA-256 `10fdeee6…b6cf`; the black cable, `--slow`, the checksum 4F1E matched, no read-back; every adaptation reset and the kept RAM emptied) over release 6 | **22/12/2026**, 22:35, by the owner with Claude; 158,339 km (the bus, `115`) | 0 |
+| **The ECU reflashed over OBD by the owner, `cylb-adv8-swing6-throttle-gate-wot4-air-target-closed-cut-tel8`, release 9** (release 7 with the overrun's fuel cut held to a pedal let go; SHA-256 `eff80e17…43ca`; the black cable, `--slow`, the checksum 4F1E matched, no read-back; every adaptation reset and the kept RAM emptied) over release 7. **Release 9 in the ECU** | **23/12/2026**, 01:49, by the owner with Claude; 158,354 km (the bus, `116`) | 0 |
 
 ### Notes to the table
 

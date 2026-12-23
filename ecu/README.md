@@ -657,7 +657,7 @@ a SAVE, the learnt four — would read whole if the kept RAM outlived the
 write; **it did not** (0x6B2 after it: IMAGE, 128 / 128 / 138 / 134 on
 1 / 2 / 3 / 4, where 129 / 127 / 136 / 136 had stood) — as after
 release 3's write: **a write empties the kept RAM**. The tools at
-the car go by `--release 7`, and `tools/ecuframe.py`'s
+the car went by `--release 7` while it was in the ECU, and `tools/ecuframe.py`'s
 `trims()` knows release 7 as a trimming one by its recipe's ending.
 Rollback: release 6 (`…-air-tel8`, its recipe and its code as they
 were — the target is another recipe's and another code's), or release
@@ -715,9 +715,10 @@ held (`tools/closedflag.py`). Read in the listing of the original
   image so far.
 
 **What takes it out — release 9, `cylb-adv8-swing6-throttle-gate-wot4-air-target-closed-cut-tel8`,
-built 23/12/2026 at the desk, not written** (SHA-256
+built 23/12/2026 at the desk, written the same night: the image in the
+ECU** (SHA-256
 `eff80e17406d97a8ea91208090f0acf4fb9e2488e452cb76cf4869c3150643ca`,
-twelve bytes from release 7; `docs/engine-health/plan.md`, *Next*). Ten
+twelve bytes from release 7). Ten
 bytes in place, `0x21574`–`0x2157D`, no new code beside them (two of
 the twelve are the balance, one the release):
 
@@ -761,6 +762,13 @@ have refused the image. Pass by pass (the wait of 60, warm 1st to 3rd):
 The last row is the one thing the change takes away beside its aim: a cut
 with the switch open at a load of 10 to 14. None of the 319 was one: the
 flag had stood set 0.79 s or longer before each.
+
+**Read on the car** (`116`, 23/12 night, 21 minutes moving;
+`tools/closedflag.py`): **28 cuts, none at a load over 22**, and eleven
+times the factory's rule would have cut there; the flag set for 1.61 s
+before a cut at the median, 1.21 on release 7. The tools at the car go by
+`--release 9`. Rollback: release 7. What he felt:
+`docs/engine-health/open.md` S12, *Release 9 read*.
 
 **What it leaves.** (1) *The cut's end is the factory's*: with the flag
 set the cut ends only by the engine speed (`0x215FA`), the load not
@@ -5506,7 +5514,7 @@ path** — run again here on the built image before anything was changed
   write*: `--trim-speed 20` builds the other image (15 units, 19.2
   km/h).
 
-#### The trim's target — a cylinder's own: release 8 built 22/12/2026, the base of release 7, which is in the car
+#### The trim's target — a cylinder's own: release 8 built 22/12/2026, the base of releases 7 and 9
 
 **Asked by the owner** (22/12/2026 night: the trim takes fuel off
 cylinder 3 and its weak strokes rise — shift the learning without

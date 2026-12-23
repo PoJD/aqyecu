@@ -50,9 +50,12 @@ of 16/12, canfuel's [`ca2afc4:docs/engine-health/open.md`](https://github.com/Po
 of 2–8/12, canfuel's [`d8cbf35:docs/engine-health/open.md`](https://github.com/PoJD/canfuel/blob/d8cbf35/docs/engine-health/open.md).*
 
 **The image in the ECU:
+`cylb-adv8-swing6-throttle-gate-wot4-air-target-closed-cut-tel8`,
+release 9** (written 23/12, 01:49, `eff80e17…43ca`, over release 7; *Last
+done*, below): release 7 with **the overrun's fuel cut held to a pedal
+let go**, a load of 22 or under. **The image before it,
 `cylb-adv8-swing6-throttle-gate-wot4-air-target-closed-tel8`, release 7**
-(written 22/12, 22:35, `10fdeee6…b6cf`, over release 6; *Last done*,
-below): release 6 with **the released pedal's spark at the main map's
+(written 22/12, 22:35, `10fdeee6…b6cf`, over release 6): release 6 with **the released pedal's spark at the main map's
 from 1,800 rpm and a load of 26**, and **the trim feeding cylinders 1
 and 3 until they stand 0.3 units of roughness under 2 and 4**; the trim
 runs, from B, the owner's decision of 22/12. **The image before it,
@@ -133,7 +136,23 @@ code's order the same night**: the top's knock is cylinder 3's, the
 idle's weak cylinder; September's retard cylinder 2's, the strongest;
 H5 is cylinder 2's window on G61; **the ranking's order unchanged**.
 
-**Last done — release 7 written and driven** (22/12, 22:35 the write,
+**Last done — release 9 written and driven** (23/12, 01:49 the write,
+02:10–02:39 the capture `116`; 21 minutes moving, no VCDS, no warm stop
+and no pulls asked; `idle-log.md`). *The owner*, at the car: **"completely
+solved for me, not a single jerk"**.
+- **The fuel is no longer cut at a held pedal** (*measured*; S12,
+  *Release 9 read*): 28 cuts, none at a load over 22, where `115` had
+  eleven of 31; eleven times on this drive the factory's rule would have
+  cut it. The overrun's cut comes at about 1.6 s for 1.2, as predicted.
+- **The ECU's counts at the switch did not move with it**, as predicted:
+  2.9 a minute for 3.9. That most of them fall at the lean end of the
+  loop's swing is **not repeated**: three of nine, for 13 of 18 (S3,
+  *On release 9*).
+- The jerk at a release (S31): he spoke of no jerk at all, not of the
+  release apart; asked.
+- 032 0 / 0 (the write) → −5.47 / +4.69; no fault.
+
+**Before it — release 7 written and driven** (22/12, 22:35 the write,
 22:57–23:54 the capture `115`; a drive of 20 minutes, most of it at a
 light held pedal as asked, and a warm stop of 26½ minutes; no VCDS;
 `idle-log.md`). *The owner*, the same night: **the jerking at a light
@@ -152,8 +171,7 @@ column at load 22, left alone?
   the spark's steps covered it. **The load of 22 is the line that tells
   the two apart**: a cut at a pedal let go comes at 6 to 20, one at a
   held pedal at 23 to 32. The way out is ten bytes in the ECU's own
-  routine: **release 9, built 23/12 and not written**, the next step
-  (`plan.md`).
+  routine: **release 9**, above.
 - **The hesitation after an upshift is named** (read at the desk 23/12;
   S12, *What holds it*): after a lift near 6,000 rpm the ECU keeps the
   load's cap of that moment for up to a second into the next gear — all
@@ -930,7 +948,8 @@ the load, 16/12)**; H4's form, the coil 2 and 3 share, set aside 17/12
   straight — turns on and off there and steps the spark 12° with each
   turn; **release 7, in the ECU since 22/12 night, took the step out and
   the jerking with it**, *owner*; what is left there, "as if it lost
-  power", is the ECU's fuel cut coming at a held pedal, the plan's next step); **S31** a jerk every time the pedal is released
+  power", was the ECU's fuel cut coming at a held pedal, **and release 9, in
+  the ECU since 23/12 night, took that out: "not a single jerk"**, *owner*); **S31** a jerk every time the pedal is released
   (added 22/12, *the owner*; on release 7 the same, *owner*); **S30** a jerk at
   a crawl and on moving off, the driveline's play — still there, not
   pursued (*the owner*, 17/12 evening).
@@ -998,14 +1017,12 @@ it, its third build), written the same night
 the main map*, *The trim's target*). The flag itself is the throttle body's idle switch read
 straight, no time and no hysteresis in it off the idle (the routine
 read to its end). What the image leaves — the flips under load 26, the
-switch itself — is `../proposals.md` C30 and, since its drive, the plan's next step; C25's gate last.
+switch itself — is `../proposals.md` C30 and, since its drive, release 9 (above); C25's gate last.
 
-**Next** (`plan.md` Part 1): **release 9, the fuel cut held to a pedal
-let go** (*the owner*, 23/12; built the same night, `eff80e17…43ca`, the
-counts at the switch read at the desk before it) — one write on his word
-and one drive;
-until then release 7 driven as every day, its pages photographed. After
-it the spring's soak. **The
+**Next** (`plan.md` Part 1): **no image is planned**; release 9 driven as
+every day, its pages photographed, then the spring's soak (Step 3). The
+load's cap after an upshift (`../proposals.md` C36) waits for another
+image (*the owner*, 23/12: "we will write it another time"). **The
 trim stays running** (*the owner*, 22/12); on `115` nothing asks for
 FIX any more, and the brake's gesture is the way to it
 at any time. C18 and C14 are done.
@@ -3189,6 +3206,23 @@ count are 014's reading**, and a drive that never counts is no zero
     (still within half a degree); the fuel factor's map, which feeds 1 as
     2 and 4 as 3 there. *Not ruled out*: what a cylinder is fed beyond
     that factor, since no frame carries it.
+  - **On release 9** (`116`, 23/12 night; the same scripts, which give
+    `115`'s figures again). Flag set or just turned, `A6` 31–42: **2.9
+    counts a minute** (9 in 3.1 min: 0 / 1 / 1 / 7) for 3.9, what is
+    over the threshold 2.9 for 3.5 — **not moved by the cut, as
+    predicted**. **The lean end is not repeated for the strong ones:
+    three of nine in the 0.24 s after the jump** (24 % of the
+    evaluations stand there), where most were expected; the milder
+    spikes still gather there, 8.0 a thousand for 4.4 (36 of 98, never
+    in 400 draws with the loop displaced), less than on `115` (10.5 for
+    3.0). So the swing is a part of it, and how large a part of the
+    counted ones is open. **The switch against a touch over it, at one
+    load**: the drive gave little of it, since the switch turns where
+    the load is 31 to 35 and over it the load is higher. At `A6` 33–38
+    the milder spikes 7.6 a thousand at the switch and 3.2 over it (53
+    of 6,936, 8 of 2,484), the counts three and one: **alike was
+    expected, and this leans the other way**; levelled for the load
+    inside that band 8 where 14 would be alike — not settled.
   - **What could be done**: a smaller swing of the loop at a light load,
     as the idle has had since `85` (`../proposals.md` C35). No fault, and
     nothing he feels is tied to it.
@@ -4671,7 +4705,10 @@ load 30 to 26; of the flips in chatter at 1,550–4,300 rpm 94 % stand
 at `A6` 26 and over and lose their step, 4 % at 22–26 keep part of it,
 2.5 % under 22 all of it) — and what he then says of the
 seat: if the jerking goes with it, this is closed for good (*the
-owner*). **It went, all but the rare one below.**
+owner*). **It went, all but the rare one
+below, and that one with release 9: by this rule the jerk at a light held
+pedal is closed (23/12), and S12 stays open for the hesitation after an
+upshift alone.** Its evidence stays here, where the links point.
 
 **Release 7 read** (`115`, 22/12 night; 19.4 minutes moving, held at a
 light pedal as asked: 1,575 flips, 81 a minute, 40 episodes;
@@ -4711,10 +4748,32 @@ load falls through 26 to 22 with the flag set the spark still goes from
 a second after a release (S31) and at a few reopenings; at a held light
 pedal such a step stood in 1.2 % of the time. **What would take the cut
 out**: the ECU asking the load with the flag set too — ten bytes, 34 of
-38 such cuts gone in a replay of ten drives — **release 9, built 23/12,
-not written**, the plan's next step
-(`plan.md`, *The fuel cut held to a pedal let go*). *Not known*: whether each jerk he feels is one of
-these; a "teď" at one, or the cut taken out, says it.
+38 such cuts gone in a replay of ten drives — **release 9**.
+
+**Release 9 read** (`116`, 23/12 night; 21.1 minutes moving, the second
+half at a light held pedal; `tools/closedflag.py`, the rest scratch
+scripts). *The owner*, at the car: **"completely solved for me, not a
+single jerk"**; no "teď" at any time. *Measured*:
+- **28 fuel cuts, none at a held pedal** (none or one predicted; `115`
+  eleven of 31), all at a load of 11 to 21. **It is the change and not
+  the road**: eleven times the switch stood closed for the ECU's wait on
+  end with the load at 24 to 27, where the factory's rule cuts, and the
+  fuel stayed on every time (on `115` ten such, nine cut).
+- **The overrun's cut**: the flag set for 1.61 s before it at the median
+  (about 1.6 predicted, 1.21 on `115`); 173 s without fuel in all.
+- **The spark at a flip as on `115`**: 0.00 °CA over the cells moved,
+  none of 914 at 6 and over; 61 flips and 1.57 episodes a minute (81 and
+  2.06).
+- **The car's acceleration at a held light pedal is more even again**:
+  its change across 0.7 s (the plate within 1.5°, one gear, 1,500–2,900
+  rpm, `A6` 20–42) spreads by 0.29 km/h a second for 0.45 on `115`, a
+  loss of 2 and more in 0.12 % of the time for 0.47 (6.9 and 6.7
+  minutes; a stricter measure than the one above, so the two rows of
+  figures are not to be set side by side; the roads were not the same).
+- **The cut's end, C34's question**: seven cuts went on for 0.3 to 2.7 s
+  with the plate taken up from its rest by 3 to 4° under the switch
+  (eight on `115`), each ended by the switch opening. He felt none of
+  them.
 
 **What the bus shows** (18/12; `tools/tipinscan.py` over every `_z1`
 capture; the figures in full, by gear and image, in `refuted.md` D18,
@@ -4805,7 +4864,7 @@ seventeen reopenings, **two slow, both in 3rd** — 4,611 rpm, 0.62 s, and
 or 5th (0.42 s the longest); the traction control's request in none. No
 "teď" from him.
 **Release 7 read** (`115`, 22/12 night): one reopening, 0.19 s; none
-slow.
+slow. **Release 9** (`116`, 23/12 night): no reopening.
 
 **To catch it**: on a captured drive **"teď" in the chat at once** —
 the capture names the reopening and `tipinscan.py` reads it; on a drive
@@ -5221,6 +5280,11 @@ What is known beside it:
   owner's decision*, 23/12). What would lower it is less spark at 1,800–3,000
   rpm in the table's second column, which is the step at a held pedal
   back in part.
+- **On release 9** (`116`, 23/12 night), the cut 0.4 s later at a
+  release: *the owner*: "completely solved for me, not a single jerk".
+  **Whether that takes in the jerk at a release he was not asked at the
+  car**; asked in the answer of 23/12, and the symptom stands until he
+  says so.
 
 **In the hypotheses**: left out of the fit tables — a driving symptom
 whose two candidates are named in it (the ECU's own table, the

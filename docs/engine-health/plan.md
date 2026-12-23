@@ -46,40 +46,20 @@ map's, the trim's target for 1 and 3; written and driven 22/12 night,
 `115`), its steps, reasons and predictions: this file at
 [`0b529d9`](https://github.com/PoJD/aqyecu/blob/0b529d9/docs/engine-health/plan.md);
 what it gave is `open.md` S12, *Release 7 read*, S1, *The trim with its
-target*, and *After a change*, below.
+target*, and *After a change*, below. **Release 9**
+(`…-air-target-closed-cut-tel8`: the overrun's fuel cut held to a pedal
+let go; written and driven 23/12 night, `116`), its steps, reasons and
+predictions: this file at [`b07af0d`](https://github.com/PoJD/aqyecu/blob/b07af0d/docs/engine-health/plan.md);
+what it gave is `open.md` S12, *Release 9 read*.
 
 ---
 
 # Part 1 — what to do
 
-## Next — write release 9: the fuel cut held to a pedal let go
+## Next — Step 3, in the spring; no image is planned
 
-**`cylb-adv8-swing6-throttle-gate-wot4-air-target-closed-cut-tel8`,
-release 9** (built 23/12, `ecu/tel_releases.json`), SHA-256
-`eff80e17406d97a8ea91208090f0acf4fb9e2488e452cb76cf4869c3150643ca`.
-Not written. A laptop session at the car, **on his word for that
-evening**.
-1. **Before the write**: Adapt1 and Adapt2 off the display's page 6, and
-   the fault memory.
-2. **The write**, the black cable: `python ecu/flash_m59.py write …
-   --recipe cylb-adv8-swing6-throttle-gate-wot4-air-target-closed-cut-tel8 --slow`,
-   its output to a file, `ecu/writewatch.py FILE` by Monitor.
-3. The cable out, the ignition off a minute, on. He is asked whether he
-   clears the other units' codes and runs 098 now; both optional. The
-   USBtin in, the engine stopped: `python tools/ecufuel.py --release 9`
-   (listening, nothing sent).
-4. **The capture from before the start**, `framecheck.py` on its first
-   minute. A drive of twenty minutes and more to a warm engine, then
-   **on an even road in 3rd at about 2,100 rpm, each for a minute or so
-   and twice over**: the pedal held where the car used to jerk; the pedal
-   held a touch further down. Between them the pedal let go and taken up
-   as the road asks. **"teď" at a jerk**, and whether it was at a held
-   pedal or at a release. No pulls and no warm stop are asked.
-5. "konec", and the session's usual end. From this write on every line
-   at the car carries `--release 9`.
-
-Until then release 7 is driven as every day, the MFD in, its pages
-photographed after each drive (*Between the sessions*, below).
+Release 9 is driven as every day, the MFD in, its pages photographed
+after each drive (*Between the sessions*, below).
 
 ## The trim — left running
 
@@ -89,32 +69,31 @@ on, the engine stopped, two seconds' wait, **the brake pressed three times
 within seven seconds**, released between; **Learn goes from 11 to 10** and
 CylConfig reads 5555. The same again is the way back to the trim (both
 tried in the car, 22/12). By the laptop, on his word: `python
-tools/ecufuel.py --release 7 --fix --confirm --persistent --out
+tools/ecufuel.py --release 9 --fix --confirm --persistent --out
 <downloads>/ecufuel-fix.txt`; the way back `--restore`.
 
 ## Between the sessions — the image in the ECU
 
-`cylb-adv8-swing6-throttle-gate-wot4-air-target-closed-tel8`,
-**release 7** (written 22/12, 22:35, SHA-256 `10fdeee6…b6cf`, over
-release 6): release 6's maps, frames, ring and trim, set B — 1=128
+`cylb-adv8-swing6-throttle-gate-wot4-air-target-closed-cut-tel8`,
+**release 9** (written 23/12, 01:49, SHA-256 `eff80e17…43ca`, over
+release 7): release 7's maps, frames, ring and trim, set B — 1=128
 2=128 3=138 4=134 — the image's own four, the released pedal's spark at
 the main map's from 1,800 rpm, the trim's target 0.3 units under 2 and 4
-for 1 and 3. **The trim running**: every warm standing
+for 1 and 3, and the overrun's fuel cut only at a load of 22 or under.
+**The trim running**: every warm standing
 idle moves the four, at most four steps from B; 0x6B2 says which.
-**Every line at the car carries `--release 7`.** The way back: release
-6 (`5a8fdb09…30f8`), or release 8 (`7afbdac2…108a`), the target kept
-and the spark's table the factory's; one write either.
+**Every line at the car carries `--release 9`.** The way back: release
+7 (`10fdeee6…b6cf`), one write.
 Refused, not taken in or no answer to a request: nothing more sent that
 day.
-1. **The MFD back in, the converter on 6.0** (22/12, 02:41; canfuel's
-   6.1, cut 22/12 and not flashed, holds two changes (`flash.py
-   --power-from-programmer --preserve-eeprom`, whenever he flashes it) —
-   CylConfig and Learn kept through a step of the trim, and
-   Knocks counting the ECU's steps, so **on 6.0 Knocks still counts a
-   stored retard put back and CylConfig shows −1 now and then**; 6.0
-   reads release 7 as a trimming image like release 6; **1 and 3 resting
+1. **The MFD back in, the converter on 7.0** (flashed 23/12, with its
+   TRI file; canfuel's `changelog.md`): CylConfig and Learn kept through
+   a step of the trim, Knocks counting the ECU's steps; **DrvMisf (page
+   4) is now every misfire of the whole drive, and the misfires a minute
+   of warm idle, DrvMisf until then, are DrvMisfIdle (page 7)** — the
+   one written as `--drv-misf-ecu`; **1 and 3 resting
    about 0.3 under 2 and 4 on page 3 is the trim's target met, not a
-   fault**); after each
+   fault**; after each
    drive its pages photographed into the display's album, as before —
    **CylConfig on page 3 and Learn on page 4** (what the trim has done:
    5555 is B, each digit a cylinder's step from it; this line had both on
@@ -267,82 +246,6 @@ thousand for B's 1.6.
   roughness — the count of weak evaluations by cylinder, or a reach held
   closer on 3 — would be a new image and is no step
   (`../proposals.md`, C22).
-
-## The fuel cut held to a pedal let go — why, and how it is read
-
-**Asked by the owner** (23/12/2026, on release 7's drive: at a gentle
-pedal the car now and then still jerks "as if it lost power"; the
-proposal, C33 of `../proposals.md` for an hour, taken as the next step,
-"and with it we try to find the real cause of the misfires at the
-switch"; built the same night on his word, not written). **What was found** (`open.md`
-S12, *The fuel cut at a held pedal*; `ecu/README.md`, *The overrun's fuel
-cut, and why it comes at a held pedal*): with the idle switch closed for
-1.2 s over about 1,830 rpm the ECU shuts every injector and does not look
-at the load; on this throttle body the switch closes at a pedal still
-held — eleven such cuts on `115`, 27 on the nine drives before.
-
-**What is written**: release 7 with ten bytes in place at
-`0x21574`: the cut only with the switch closed **and** the load `A6` at
-22 or under. **Replayed over 319 cuts of ten drives**: 34 of 38 at a held
-pedal gone, 92 % of the overrun's time without fuel kept, its cut later
-by 0.4 s at the median. **Against**: the first change in the factory's
-own routine, where every image so far added code beside it or moved a
-map; the overrun burns fuel those tenths longer; the crank wheel's
-correction learns on the cut (it still has it); and fourteen of the
-thirty jerks on the bus stand beside a cut, so some may stay. **The two
-lesser ways**, not taken: the wait made longer in its table (`0xADF4`, no
-code; every overrun's cut put off as much as a held pedal's) and a time
-on the switch (`../proposals.md` C30).
-
-**Checked at the desk** (`../../ecu/README.md`, *The overrun's fuel
-cut*): the routine of both images run over 98,304 passes, apart only
-where the factory arms the cut under a held pedal or with the switch
-open, and there no cut; none of the 319 cuts was one with the switch
-open; `m59img.py verify` OK; twelve bytes from release 7 and no other —
-nine of the ten, the release, the balance. **What it leaves**: a pedal
-let go long enough for the cut and then taken up only as far as the
-switch keeps the fuel off, as before (`../proposals.md` C34) — a jerk
-there would not speak against release 9.
-
-**Predicted before it is made** (`tools/closedflag.py`, which
-`aftercapture.py NN` runs, beside `115`):
-- **cuts at a held pedal** (`A6` over 22): **none or one on the drive**
-  (`115` 11; about 1.5 a minute of light driving there, 1.3 on the nine);
-- **the overrun's cut there as before**, the flag set for longer before
-  it: about 1.6 s at the median for 1.2;
-- **the spark at the switch, the flips and the episodes as on `115`**;
-- **the ECU's counts at the switch not moved by it**: about 3 to 4 a
-  minute within 0.6 s of a flip at 1,450–2,500 rpm and `A6` 28–42 (4.2
-  ± 1.0 a minute of live detection at `A6` 31–42) — no
-  count on `115` stood within a second of a cut. **Fewer would say the
-  cut had a part in them after all**;
-- **the idle and full throttle not moved** (the routine works over about
-  1,300 rpm at a light load): **no warm stop, no pulls** by the protocol,
-  and no `--expect` of theirs.
-
-**What he feels is his to say**: the jerk at a held pedal gone, or what
-is left of it; and **the jerk at a release** (S31), which release 7 left
-the same to him: with the cut 0.4 s later there, a jerk that moves with
-it is the cut's, one that stays at the instant the pedal comes up is the
-play's or the spark's fall.
-
-**The counts at the switch — read at the desk, 23/12** (`open.md` S3,
-*Read again at the desk*). **Three quarters of what crossed the ECU's
-threshold there came with the spark's step**, by the shake it gave the
-car, and went with release 7; **what is left, 4 a minute and mostly on 1 and
-4, are weak strokes at the lean end of the lambda loop's swing at a light
-load**; at the same load the switch adds nothing that shows. **Nothing of
-it is in release 9**: it is a small unevenness and no fault, a higher
-threshold would only hide it, and the change that would go to its cause,
-a smaller swing there, is a proposal (`../proposals.md` C35).
-**On the drive** the two held pedals, at the switch and a touch over it,
-at one speed, load and road, are the comparison no capture has: the
-nine drives and `115` have the two sides from different moments. **What
-is expected**: at the same load the counts on both sides alike, and most
-of them within 0.24 s after the loop's jump back to rich. At the switch
-alone, and the reading above is wrong.
-
-**Rollback**: release 7, one write.
 
 ## The ECU's own frame, 0x6B0 — why it is read
 
@@ -774,8 +677,8 @@ figures only (003), there being no pulls.
 **Read on the image in the ECU** (*decision* of 11/12, made for
 Stage Z and kept through every image since): a repair is read with
 the captures on the same image as its baseline (today
-`cylb-adv8-swing6-throttle-gate-wot4-air-target-closed-tel8`, release 7,
-from `115`), or on the original written back before it.
+`cylb-adv8-swing6-throttle-gate-wot4-air-target-closed-cut-tel8`, release 9,
+from `116`; at the idle release 7's `115` as well, the same there), or on the original written back before it.
 
 **The owner's decision** (10/12 evening, after the review of 10/12, `../proposals.md`): Step 3
 is **repair A** — the cleaner soaked in the chambers and inlet ports
