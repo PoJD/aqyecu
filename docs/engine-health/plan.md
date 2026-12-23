@@ -59,62 +59,104 @@ what it gave is `refuted.md` D19, *Release 9 read*.
 ## Next — release 11 and the converter that reads it, together
 
 `cylb-adv8-swing6-throttle-gate-wot4-air-target-closed-cut-cap-tel9`,
-SHA-256 `c6722e6c…2265`. **Its day is the owner's word, and the auditor's
-review of it comes first.** Should another change join it before, the image
+SHA-256 `c6722e6c…2265`, with the converter's **7.1** (cut 23/12). **Its day
+is the owner's word.** Should another change join it before, the image
 is built anew under a number of its own and these steps are written for that
 one. Until then release 9 is driven as every day, the MFD in, its pages
 photographed after each drive (*Between the sessions*, below).
 
-**Before the day**
-1. The auditor's review of release 11 read and answered
-   (`audit-responses.md`).
-2. The converter's next version cut on the owner's word (canfuel's
-   `docs/firmware/changelog.md`, *Next*).
-
 **The write**
-3. **Before, cold**: Adapt1 and Adapt2 read off the MFD's page 6, the
+1. **Before, cold**: Adapt1 and Adapt2 read off the MFD's page 6, the
    ignition on; the fault memory by VCDS (or by `ecuclear.py` listening
    with the USBtin in).
-4. The image built on the laptop from the original and checked:
+2. The image built on the laptop from the original and checked:
    `python ecu/m59img.py shaped ORIG <name>.bin --recipe <name>`, then
    `verify ORIG <name>.bin --recipe <name>`; the SHA-256 as above.
-5. The battery on a charger; the black cable; `python ecu/flash_m59.py
+3. The battery on a charger; the black cable; `python ecu/flash_m59.py
    write <name>.bin --orig ORIG --out DIR --recipe <name> --slow`, followed
    by `ecu/writewatch.py`.
-6. The cable out, the ignition off for a minute, then on. He is asked
+4. The cable out, the ignition off for a minute, then on. He is asked
    whether the other units' "no communication" and 098 are done now, both
-   optional; the engine's own codes read.
-7. **The converter flashed** (canfuel, `python tools/flash.py
-   --power-from-programmer --preserve-eeprom`) — asked first each time: the
-   PICkit connected, JP2 off, the ignition off. That day or before the MFD
-   goes back in; the MFD's file stays.
+   optional; the engine's own codes read. **The engine is not started.**
 
-**The drive** (the USBtin in, the MFD and the converter out)
-8. The capture from before the ignition, `framecheck.py` after its first
-   minute, `ecuframe.py` on the same: 0x6B4, 0x6B5 and 0x6B6 come, 0x6B2
-   says release 11 and the image's own four (128 / 128 / 138 / 134), the
-   tuning at nought. **Any of it not so: no drive, the way back.**
-9. **The pulls, the tuning at nought**: 20 minutes to oil 90 °C, three
-   full-throttle pulls in 3rd or 4th, and, where it is safe, **ten changes
-   up from high revs — the pedal floored to about 6,000 rpm in 3rd and 4th,
-   a quick change, floored again at once and held three seconds**; "teď" at
-   once if the engine hesitates.
-10. **A warm stop of ten minutes** in the everyday state, nothing touched.
-11. **At that stop, on his word for that one request**: the capture
+**The check before the first start** (the USBtin in, the MFD and the
+converter out; the ignition on, the engine stopped). **Anything not as
+written here: the engine is not started, nothing more is sent, the
+recordings go to GitHub and the ECU's code is put right.** To have the car
+meanwhile: the way back, below.
+
+5. **What the ECU sends.** `python tools/usbtin_capture.py --seconds 40
+   --out <downloads>/look1_z1.txt`; while it runs **the accelerator once
+   slowly to the floor, held there two seconds, released**. Then `python
+   tools/framecheck.py` on it — CLEAN — and `python tools/firstlook.py
+   <downloads>/look1_z1.txt --release 11` — **GO**.
+6. **What the ECU takes, one request at a time, each on his word for that
+   one**; every line with `--confirm --out <downloads>/ask-N.txt`, all but
+   the first with `--release 11`:
+
+   | | the line | the answer |
+   |---|---|---|
+   | 1 | `ecuclear.py` | cleared, the memory empty before it too: the count one more, 032 at 0 / 0 |
+   | 2 | `ecutune.py --cell "full 4600=-1"` | accepted: full 4600 −1 |
+   | 3 | `ecutune.py --load 1` | accepted: set 1's six cells |
+   | 4 | `ecutune.py --keep --persistent` | accepted: kept over the key |
+   | 5 | `ecufuel.py --set 1=128 2=130 3=136 4=134` | accepted: these four, this key's |
+   | 6 | `ecufuel.py --save 1=128 2=128 3=136 4=134 --persistent` | accepted: these four, saved |
+
+7. **The ignition off for a minute, then on; listening alone**: `python
+   tools/ecutune.py --release 11 --expect "fuel 1 part=1, fuel 2 part=2,
+   fuel 3 part=-1, fuel 4 part=-2, fuel 1 high=4, fuel 2 high=4"` and
+   `python tools/ecufuel.py --release 11 --expect saved 1=128 2=128 3=136
+   4=134` — both as expected: what was kept stands, the SET is gone.
+8. **Back again, the same way**:
+
+   | | the line | the answer |
+   |---|---|---|
+   | 7 | `ecutune.py --load 0` | accepted: every cell at nought |
+   | 8 | `ecutune.py --keep --persistent` | accepted: kept over the key, at nought |
+   | 9 | `ecufuel.py --fix --persistent` | accepted: 128 / 128 / 138 / 134 saved, the trim off |
+   | 10 | `ecufuel.py --restore --persistent` | accepted: the image's own, the trim on |
+
+9. **The ignition off for a minute.** The drive's own capture started, the
+   ignition on, twenty seconds with the accelerator once to the floor as in
+   5; `firstlook.py` on the file being written: **GO — the correction at
+   nought, the image's own four, the trim on. Now the engine is started.**
+10. **A minute standing at the idle**, nothing touched: `firstlook.py …
+    --release 11 --idle` on the same file: **GO — now the car is driven.**
+
+**The drive**
+11. **The pulls, on the warm engine only**: twenty minutes of driving first
+    and the oil at 90 °C, then three full-throttle pulls in 3rd or 4th and,
+    where it is safe, **ten changes up from high revs — the pedal floored to
+    about 6,000 rpm in 3rd and 4th, a quick change, floored again at once
+    and held three seconds**; "teď" at once if the engine hesitates. No
+    request before them, and no clearing.
+12. **A warm stop of ten minutes** in the everyday state, nothing touched.
+13. **At that stop, on his word for that one request**: the capture
     stopped, then `python tools/ecutune.py --cell "full 4600=-1" --confirm
     --running --release 11 --out <downloads>/ecutune-1.txt`; accepted — a
     new capture, and one pull in 3rd from 3,500 to 5,500 rpm.
-12. **At the next standing idle, on his word for that one request**: the
+14. **At the next standing idle, on his word for that one request**: the
     capture stopped, `python tools/ecutune.py --load 1 --confirm --running
     --release 11 --out <downloads>/ecutune-2.txt`; accepted — a new
     capture, and the way home driven gently, **ten minutes of it held at
-    1,900 to 2,600 rpm**.
-13. The fault memory at the end: the capture's last fault page. The
-    ignition off puts the tuning back to nought; **no KEEP that day**.
-14. The MFD back in: Air, Load and Rough1–Rough4 show figures and not −1.
+    1,900 to 2,600 rpm**. Steps 13 and 14 may wait for another drive;
+    refused, not taken in or no answer: nothing more sent that day.
+15. The fault memory at the end: the capture's last fault page. The
+    ignition off puts the correction back to nought; **no KEEP on the
+    drive**.
 
-Refused, not taken in or no answer to a request: nothing more sent that day;
-steps 11 and 12 may wait for another drive.
+**The converter**
+16. **Flashed to 7.1** (canfuel, `python tools/flash.py
+    --power-from-programmer --preserve-eeprom`) — asked first each time: the
+    PICkit connected, JP2 off, the ignition off. That day or before the MFD
+    goes back in; the MFD's file stays.
+17. **The MFD in, the ignition on, before the engine is started**: Adapt1,
+    Adapt2 and CylConfig show figures, Learn ends in 1. Adapt1 and Adapt2
+    said, then **the accelerator three times to the floor within seven
+    seconds with no fault in the memory: both go to 0**. The brake three
+    times: Learn ends in 0; three times again: in 1, CylConfig 5555. Then
+    the engine: Air, Load and Rough1–Rough4 show figures and not −1.
 
 **The way back**: release 9 (`eff80e17…43ca`) **and the converter's 7.0**,
 both; with release 9 alone the MFD shows "not known" wherever a figure is
@@ -364,16 +406,49 @@ carries the cap (S32, asked by him the same day), the ECU's frames made anew
 and the spark and the fuel moved over CAN (`../proposals.md` C32), with C23
 as its first numbered set.
 
-**Why the auditor first**: some 6,600 bytes of new code, on every pass of the
-ECU and in the path of its spark and fuel. Each of `…-tel8`'s first two
-builds was held by a review (A016, A017). What there is to look at: the hook
-in the spark's sum (`0x21065`) and in the fuel's lookup; the correction's
-bounds, a record not whole, the guard that drops every added step at 6 °CA of
-knock retard; the requests' receive path; the kept RAM (`C730`–`C74F`)
-through a write and a battery off; what a pass costs above 5,200 rpm.
+**No audit before it** (*the owner*, 23/12/2026: the auditor's credits have
+run out; until then his review came first). It is some 6,600 bytes of new
+code, on every pass of the ECU and in the path of its spark and fuel, and
+each of `…-tel8`'s first two builds was held by a review (A016, A017). What
+stands in its place: a second reading of the code by a session that did not
+write it, asked only to find what is wrong (under way, 23/12; the write
+waits for it), and the check before the first start.
+
+**Why the check before the first start** (*the owner*, the same day: every
+new frame, what the ECU sends and what it takes, before the engine is first
+started and not after a drive; anything not right, no drive and the ECU's
+code is put right). It is possible because the ECU sends all it has with the
+ignition alone, and takes every request then:
+- **What it sends** (`tools/firstlook.py`): with the engine stopped nearly
+  every cell stands at one known number. The older frames carried the same
+  cells through that state on 18 captures, `90` to `116`: the lambda
+  controller 32,768, the spark 96, the cap 0, every roughness, misfire
+  and retard 0 on all of them; the air's new word is 40, read in the
+  ECU's code. A byte in the wrong place, a word turned round or a wrong
+  cell shows there. The plate is moved by the pedal, against 0x280's own.
+- **What it takes**: each of the eight requests once — the clearing, CELL,
+  LOAD, KEEP, SET, SAVE, FIX, RESTORE — and what is kept, through the key.
+  Run in this order on the image's code at the desk
+  (`ecu/test_m59tune.py`, *The check before the start*), it answers as the
+  plan's tables say and ends where it began.
+- **What it cannot show**: a cell that rests at a constant is the right
+  constant, not yet a cell that moves. That is the minute at the idle,
+  `--idle`, before the car is driven: the roughness, the air against the
+  load the maps read, the knock sensor, each cylinder's fuel factor against
+  0x6B2's, the cylinder counter against the engine speed. A request refused
+  while driving is the desk's alone.
+
+**The correction at nought is not the adaptations at nought.** *At nought*
+here is the correction of the spark and the fuel sent over CAN: no request
+made, the maps as they are in the image. Nothing in the plan needs 032 at
+nought and no pull is made cold: the write itself puts 032 back to nought,
+and twenty minutes of driving come before the first pull. The clearing over
+CAN does the same, with no fault needed in the memory — the ECU never asked
+for one, the converter's gesture did until 7.1 — and only with the engine
+stopped, before a start.
 
 **Why the converter the same day**: it reads the new frames alone and the
-image sends no other. Neither is harmed by the other's absence — the display
+image sends no other (7.1; 7.0 reads the old ones alone). Neither is harmed by the other's absence — the display
 says "not known" (canfuel's `frames.md`, *The ECU's own frames*).
 
 ### The load's cap (release 10's change)
@@ -420,15 +495,16 @@ the car's acceleration was measured** where the cap held it, so he may feel
 nothing: if the second or two he speaks of stays with the cap out of the
 way, S32 has another cause and goes on without this one.
 
-### The frames and the tuning at nought
+### The frames, and the correction at nought
 
 **What they can move: nothing, if the desk is right** — at nought the hook
 adds nothing at any speed and load, and the maps' four bytes come out of the
 ECU's own lookup at every one of 65,536 points (`../../ecu/README.md`,
 *release 11*). The pulls because the cap reaches them; **the warm stop of
 ten minutes because new code runs on every pass**, the idle's too, not because
-the idle is meant to change. The evening's order puts
-all of it before the first request.
+the idle is meant to change. The drive's order puts
+all of it before its first request; those of the check before the start are
+gone with the key and their RESTORE.
 
 **Predicted before it is made**: `--before 109 --expect wot_mg= wot_b7=
 pull_ratio= rpm= fuel_lh= air= --record release11`, on the first capture. `air=`

@@ -6016,9 +6016,13 @@ more at full throttle — under a millisecond of the pass's ten
 (*reasoned*); `tools/bursttime.py` reads it on the first drive.
 **The tools read the new frames** (`tools/busframes.py`: an old drive's
 cells sent again in them give the old figures), and `tools/ecutune.py`
-sends a request on the owner's word. **The converter reads them** on
-canfuel's `main` (its `changelog.md`, *Next*; the MFD's file stays) and goes in
-the same day. **Before the write**: the audit. **Rollback: release 9 and the
+sends a request on the owner's word. **The converter reads them** from
+its 7.1 (canfuel's `changelog.md`; the MFD's file stays) and goes in
+the same day. **After the write, before the first start**: every frame and
+every request checked with the ignition alone (`tools/firstlook.py`;
+`docs/engine-health/plan.md`, *The check before the first start*) — the
+owner, 23/12: anything not right, no drive. No audit before the write, the
+auditor's credits having run out. **Rollback: release 9 and the
 converter's 7.0, both.**
 
 ## The procedure

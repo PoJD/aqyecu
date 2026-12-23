@@ -1,7 +1,7 @@
 """Clear the engine ECU's fault memory over CAN, through the USBtin.
 
 For an image that takes the frame -- a recipe ending in `-tel3`, `-tel4`,
-`-tel5`, `-tel6`, `-tel7` or `-tel8`, built 19/12/2026 (ecu/README.md, *The fault memory cleared over CAN*): eight
+`-tel5`, `-tel6`, `-tel7`, `-tel8` or `-tel9`, built 19/12/2026 (ecu/README.md, *The fault memory cleared over CAN*): eight
 bytes, "CLRFAULT", on identifier 0x6B8 run the ECU's own clearing, the one
 VCDS's 05 runs. **That clearing resets the lambda adaptations (032 to
 0 / 0), the readiness and the misfire counters with the faults** -- so

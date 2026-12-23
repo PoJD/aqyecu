@@ -1,0 +1,407 @@
+#!/usr/bin/env python3
+"""The ECU's new frames looked at before the first start, cell by cell.
+
+*The owner*, 23/12/2026: every new frame checked before the engine is first
+started on an image, and not after a drive -- with anything out of place
+there is no drive, and the ECU's code is put right. For the images whose
+recipe ends in `-tel9` (0x6B4, 0x6B5, 0x6B6 and 0x6B2; `ecu/frames.md`).
+It reads a capture, one still being written too, and sends nothing:
+
+    python tools/firstlook.py CAPTURE --release 11           # before the start
+    python tools/firstlook.py CAPTURE --release 11 --idle    # the first idle, standing
+
+**Before the start** (the ignition on, the engine stopped, twenty seconds
+and one slow press of the accelerator to the floor): the frames come at
+their rates by the ECU's own counter, each page in its turn, no older frame
+beside them; 0x6B2 is whole, of this release, the image's own four; the
+tuning's record is whole and nought; the fault page reads; and **every cell
+stands where it does with the engine stopped**. Those values are not
+guessed: the older frames carried the same cells through the same state on
+18 captures (`90`-`116`), and most are one number on all of them -- the
+lambda controller 32,768, the spark 96, the cap 0. The air by the meter was
+never sent before: its value at rest is read in the ECU's code (0x0D46E, the
+word 40 of the image's table).
+
+**What that cannot show**: a cell that rests at a constant is shown to be
+the right constant, not to move. `--idle` reads the cells that live only
+with the engine turning, from ten seconds after the start to the first
+metre driven: the roughness, the air and the load it makes, the spark and
+its step from the tuning (nought), the knock sensor, the fuel factor
+against 0x6B2's four, the cylinder counter against 0x280's engine speed.
+
+GO (exit 0) with every line in place; **NO GO (exit 1)** with one out of
+it; exit 2 where too little was heard to say. Standard library only.
+"""
+import argparse
+import bisect
+import os
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+
+import busframes  # noqa: E402
+import canlog  # noqa: E402
+import ecuframe  # noqa: E402
+from busframes import m59bus, m59tune  # noqa: E402
+from ecuframe import m59tel  # noqa: E402
+
+FAST, CYL, REST = m59bus.FAST, m59bus.CYL, m59bus.REST
+OLDER = (m59tel.CAN_ID, m59tel.CAN_ID2, m59tel.CAN_ID4)
+#: The first seconds after the ignition, left out: the ECU still fills them.
+SETTLE_S = 2.0
+#: From the start to the idle that is read, and the least of either stretch.
+AFTER_START_S, LEAST_S = 10.0, 10.0
+#: 0x280's throttle at the floor and at rest (the owner's pedal, 19/12/2026:
+#: 221 and 35), and the plate that goes with each (`95`: 211 and 12).
+FLOOR, REST_AT, PLATE_OPEN, PLATE_SHUT = 200, 45, 150, 40
+
+
+def one(*values):
+    return lambda v, _: v in values
+
+
+def span(lo, hi):
+    return lambda v, _: lo <= v <= hi
+
+
+def within(mask):
+    return lambda v, _: not v & ~mask
+
+
+def own_factor(v, ctx):
+    """128, or the cylinder's byte of 0x6B2."""
+    return v == 128 or v in ctx.get("four", {}).values()
+
+
+ANY = span(0, 0xFFFF)
+#: name: (what must hold with the engine stopped, what at a standing idle).
+#: The second is held by the middle 98 % of its values; None is not judged.
+CELLS = {
+    "cyl": (one(0), None), "nocount": (one(1), None), "loop": (one(0), None),
+    "maf": (one(40), span(70, 280)), "plate": (span(8, 215), span(1, 35)),
+    "spark": (one(96), span(60, 114)), "front": (span(80, 135), span(38, 222)),
+    "lambda": (one(0x8000), span(28000, 37500)),
+    "batch": (one(0), None), "band": (one(0, 1), None),
+    "rough": (one(0), span(-4000, 4000)), "misf": (one(0), None),
+    "retard": (one(0), one(0)), "knock": (one(0), span(1, 80)),
+    "factor": (own_factor, own_factor),
+    "load": (span(0, 99), span(2200, 6900)), "cap": (one(0), span(12000, 19000)),
+    "rear": (span(80, 135), span(38, 222)), "spark_all": (one(96), span(68, 100)),
+    "spark_tune": (one(0), one(0)),
+    "altitude": (span(108, 135), span(108, 135)), "intake": (span(30, 190), span(30, 190)),
+    "supply": (span(143, 214), span(171, 214)), "adapt_add": (span(-32, 32), span(-32, 32)),
+    "adapt_mul": (span(96, 160), span(96, 160)), "rear_term": (span(-20, 20), span(-20, 20)),
+    "idle_set": (one(0), span(74, 170)),
+    "idle_reg": (one(0x8000), span(27500, 36500)),
+    "idle_learnt": (span(29500, 34000), span(29500, 34000)),
+    "idle_c5": (one(38, 166), None), "idle_c4": (one(0), one(0)),
+    "loop_front": (one(0), None), "loop_rear": (one(0), None),
+    "heat_front_on": (one(0), None), "heat_rear_on": (one(0), None),
+    "evap_state": (one(0, 36), None), "ready": (within(0x6D), within(0x6D)),
+    "ready4": (one(0), None),
+    "heat_front": (one(20), span(6, 26)), "heat_rear": (one(20), span(6, 26)),
+    "evap_duty": (one(0), None), "evap_lambda": (one(0), None), "evap_flow": (one(0), None),
+    "cleared": (span(0, 20), span(0, 20)),
+    "run_time": (ANY, ANY), "since": (one(0), None), "misf_sum": (one(0), None),
+}
+#: What the ECU's memory holds after a write or a battery off.
+FRESH = {"adapt_add": 0, "adapt_mul": 128, "altitude": 115, "band": 0, "ready": 0x6D,
+         "idle_learnt": 0x8000}
+
+
+def fields_of(can_id, page=None):
+    return {FAST: m59bus.FAST_FIELDS, CYL: m59bus.CYL_FIELDS}.get(can_id) or m59bus.REST_PAGES[page]
+
+
+def in_units(name, v):
+    """" = 21.0 degC", or nothing for a cell with no scale."""
+    if name == "maf":
+        return f" = {m59tel.scaled2('air', v // 2):.2f} g/s"
+    if name in ("load", "cap", "knock"):       # as the ECU holds them
+        return ""
+    for scale in (m59tel.SCALE, m59tel.SCALE2):
+        if name in scale:
+            unit, f = scale[name]
+            return f" = {f(v):.4g} {unit}".rstrip()
+    return ""
+
+
+class Look:
+    """The lines of one stretch, and what is wrong or wanting in it."""
+
+    def __init__(self, out):
+        self.out, self.wrong, self.wanting = out, [], []
+
+    def line(self, ok, what, text):
+        """`ok`: True, False, or None for not enough heard."""
+        word = {True: "ok ", False: "NO ", None: "?  "}[ok]
+        print(f"  {word} {what:<14} {text}", file=self.out)
+        if ok is False:
+            self.wrong.append(what)
+        elif ok is None:
+            self.wanting.append(what)
+
+    def verdict(self, stage):
+        if self.wrong:
+            print(f"NO GO {stage}: {', '.join(self.wrong)}", file=self.out)
+            return 1
+        if self.wanting:
+            print(f"NOT ENOUGH HEARD {stage}: {', '.join(self.wanting)}", file=self.out)
+            return 2
+        print(f"GO {stage}: every line in place", file=self.out)
+        return 0
+
+
+def stretch(frames, idle):
+    """(t0, t1) in seconds of the part that is read, or None: before the
+    start -- to the end where there was none --, or from `AFTER_START_S`
+    after it to the first metre."""
+    t = lambda f: (f.ts_ms - frames[0].ts_ms) / 1000.0  # noqa: E731
+    start = move = None
+    for f in frames:
+        if f.can_id == 0x280 and start is None and len(f.data) >= 4 and (f.data[2] or f.data[3]):
+            start = t(f)
+        if (f.can_id == 0x1A0 and start is not None and move is None and len(f.data) >= 4
+                and (f.data[2] | f.data[3] << 8) * 0.005 > 0.5):
+            move = t(f)
+    end = t(frames[-1])
+    first = next((t(f) for f in frames if f.can_id in m59bus.IDS or f.can_id in OLDER), None)
+    if first is None:
+        return None
+    if idle:
+        a, b = (None, None) if start is None else (start + AFTER_START_S, end if move is None else move)
+    else:
+        a, b = first + SETTLE_S, end if start is None else start - 0.3
+    return None if a is None or b - a < LEAST_S else (a, b)
+
+
+def rates(look, got, span_s):
+    """The three frames by the ECU's own counter: how many it sent, how many
+    came, none twice, the longest silence."""
+    fast = got[FAST]
+    passes = lost = twice = 0
+    silence = 0.0
+    for (ta, a), (tb, b) in zip(fast, fast[1:]):
+        step = (b["counter"] - a["counter"]) & 15
+        twice += step == 0 and tb - ta < 0.05
+        gap = tb - ta
+        silence = max(silence, gap)
+        passes += step + 16 * max(0, round((gap * 100 - step) / 16))
+    lost = passes - (len(fast) - 1)
+    rate = passes / (fast[-1][0] - fast[0][0])
+    look.line(97 <= rate <= 101, "0x6B4 rate",
+              f"{rate:.1f} passes a second by its counter, {100 * lost / max(passes, 1):.0f} % not caught, "
+              f"the longest silence {silence:.2f} s")
+    look.line(not twice, "0x6B4 twice", f"{twice} sent twice")
+    look.line(silence < 1.0, "0x6B4 silence", f"{silence:.2f} s at the most")
+    for can_id, share in ((CYL, 1.0), (REST, 0.5)):
+        n = len(got[can_id]) / (len(fast) * share)
+        by = [sum(1 for _, f in got[can_id] if f["counter"] == c)
+              for c in range(can_id == REST, 16, 1 if can_id == CYL else 2)]
+        look.line(0.5 <= n <= 1.35 and min(by) > 0.4 * sum(by) / len(by), f"0x{can_id:03X} rate",
+                  f"{len(got[can_id]) / span_s:.0f} a second, {100 * n:.0f} % of what 0x6B4's give, on "
+                  f"each of its {len(by)} passes of 16 (the adapter misses more of what goes out "
+                  "behind another frame)")
+    bad = sum(1 for _, f in got[REST]
+              if m59bus.due(f["counter"]) != (True, f["page"] == 0))
+    look.line(not bad, "0x6B6 turns", f"{bad} of {len(got[REST])} pages on a pass that is not theirs")
+    by_page = [sum(1 for _, f in got[REST] if f["page"] == p) for p in range(m59bus.LAST_PAGE + 1)]
+    look.line(min(by_page) >= 5 or (None if span_s < 20 else False), "0x6B6 pages",
+              "0 to 8 came " + " / ".join(map(str, by_page)) + " times")
+
+
+def cell(look, name, values, rule, ctx, field, idle, tag=""):
+    """One cell against its rule: every value with the engine stopped, the
+    middle 98 % of them at the idle."""
+    v = sorted(values)
+    if not v:
+        look.line(None, name + tag, "never came")
+        return
+    cut = len(v) // 100 if idle else 0
+    lo, hi = v[cut], v[-1 - cut]
+    ok = all(rule(x, ctx) for x in v[cut:len(v) - cut])
+    text = f"{lo}{in_units(name, lo)}" + ("" if lo == hi else f"  to  {hi}{in_units(name, hi)}")
+    look.line(ok, name + tag, f"{text}   ({field.what})")
+
+
+def pedal(look, frames, got, t0, t1):
+    """The plate against 0x280's own throttle, over one press to the floor."""
+    base = frames[0].ts_ms
+    seen = [((f.ts_ms - base) / 1000.0, f.data[5]) for f in frames
+            if f.can_id == 0x280 and len(f.data) == 8]
+    seen = [(t, v) for t, v in seen if t0 <= t < t1]
+    ts = [t for t, _ in seen]
+    down = up = bad = 0
+    for t, f in got[FAST]:
+        k = bisect.bisect_left(ts, t - 0.3)
+        near = [v for _, v in seen[k:bisect.bisect_right(ts, t + 0.3)]]
+        if len(near) < 10:
+            continue
+        if min(near) >= FLOOR:
+            down += 1
+            bad += f["plate"] < PLATE_OPEN
+        elif max(near) <= REST_AT:
+            up += 1
+            bad += f["plate"] > PLATE_SHUT
+    if down < 20 or up < 20:
+        look.line(None, "plate moves", "the accelerator was not held on the floor for a second: "
+                                       "the plate is not shown to move")
+        return
+    look.line(not bad, "plate moves", f"open with 0x280's throttle at the floor and shut with it at rest, "
+                                      f"{bad} of {down + up} against it")
+
+
+def turning(look, got, bursts):
+    """The cylinder counter against the engine speed: four ignitions in two
+    turns."""
+    bt = [t for t, _ in bursts]
+    steps = want = 0.0
+    for (ta, a), (tb, b) in zip(got[FAST], got[FAST][1:]):
+        if tb - ta > 0.045:
+            continue
+        rpm = [r for _, r in bursts[bisect.bisect_left(bt, ta - 0.05):bisect.bisect_right(bt, tb + 0.05)]]
+        if rpm:
+            steps += (b["cyl"] - a["cyl"]) & 3
+            want += (tb - ta) * sum(rpm) / len(rpm) / 30.0
+    if want < 100:
+        look.line(None, "cyl counts", "too few passes in a row")
+        return
+    look.line(abs(steps / want - 1) < 0.05, "cyl counts",
+              f"{steps:.0f} ignitions for {want:.0f} by 0x280's engine speed")
+
+
+def meter(look, got, bursts):
+    """The load the maps read against the air the meter gives at that speed."""
+    bt = [t for t, _ in bursts]
+    maf = [(t, f["maf"]) for t, f in got[FAST]]
+    mt = [t for t, _ in maf]
+    ratio = []
+    for t, f in got[REST]:
+        if f["page"]:
+            continue
+        r = [x for _, x in bursts[bisect.bisect_left(bt, t - 0.25):bisect.bisect_right(bt, t + 0.05)]]
+        m = [x for _, x in maf[bisect.bisect_left(mt, t - 0.25):bisect.bisect_right(mt, t + 0.05)]]
+        if r and m and f["load"]:
+            ratio.append(sum(m) / len(m) * busframes.LOAD_OF_AIR / (sum(r) / len(r)) / f["load"])
+    if len(ratio) < 20:
+        look.line(None, "maf to load", "too few")
+        return
+    mid = sorted(ratio)[len(ratio) // 2]
+    look.line(0.9 <= mid <= 1.1, "maf to load",
+              f"the air makes {mid:.3f} of the load the maps read, in the middle of {len(ratio)}")
+
+
+def own_state(look, path, frames, second, release, t0, t1):
+    """0x6B2, the tuning's record, the fault page. Returns the four."""
+    status = [(t, s) for t, s in ecuframe.fuel_status(path, frames) if t0 <= t < t1]
+    whole = [s for _, s in status if s.get("version") == 6 and s["whole"]]
+    if not whole:
+        look.line(False if status else None, "0x6B2", "no whole status")
+        return {}
+    last = whole[-1]
+    four = {c: last["bytes"][m59bus.place_of(c)] for c in (1, 2, 3, 4)}
+    look.line(len(whole) == len(status), "0x6B2 whole", f"{len(whole)} of {len(status)} statuses")
+    look.line(last["release"] == release, "0x6B2 release", f"{last['release']}, asked for {release}")
+    look.line(last["source"] in ("IMAGE", "SAVED") and not last["rejected"], "0x6B2 the four",
+              ", ".join(f"{c}={four[c]}" for c in (1, 2, 3, 4)) + f", "
+              + {"IMAGE": "the image's own, the trim on", "SAVED": "saved, the trim off",
+                 "TEMP": "a SET of this key's: the ignition off for a minute"}.get(
+                     last["source"], last["source"])
+              + ("; the last request refused" if last["rejected"] else ""))
+    records = [r for t, r in busframes.tuning_records(second, release) if t0 <= t < t1]
+    if len(records) < 2:
+        look.line(None, "the tuning", "its record was not seen twice")
+    else:
+        r = records[-1]
+        look.line(r["whole"] and not any(r["cells"]) and not r["fell"] and not r["refused"],
+                  "the tuning", m59tune.words(r))
+    n, held = ecuframe.fault_memory([r for r in second if t0 <= r.t < t1])
+    look.line(None if n is None else True, "fault page",
+              "not read twice alike" if n is None else "the memory empty" if not n else
+              f"{n} record{'s' if n != 1 else ''}: ecuframe.py --faults")
+    return four
+
+
+def look_at(path, release, idle, out):
+    """The exit code of one capture's stretch."""
+    frames = [f for f in canlog.parse_file(path)] if os.path.getsize(path) else []
+    where = stretch(frames, idle) if frames else None
+    stage = "for the first drive" if idle else "for the first start"
+    look = Look(out)
+    if where is None:
+        print(f"{os.path.basename(path)}: no {LEAST_S:.0f} s "
+              + ("of a standing idle, ten seconds after a start" if idle else
+                 "of the ECU's frames with the engine stopped"), file=out)
+        return 2
+    t0, t1 = where
+    base = frames[0].ts_ms
+    at = [((f.ts_ms - base) / 1000.0, f) for f in frames]
+    here = [(t, f) for t, f in at if t0 <= t < t1]
+    print(f"{os.path.basename(path)}: {t0:.1f} to {t1:.1f} s, "
+          + ("a standing idle" if idle else "the engine stopped"), file=out)
+    old = {f.can_id for _, f in here if f.can_id in OLDER}
+    look.line(not old, "older frames", "none" if not old else
+              ", ".join(f"0x{i:03X}" for i in sorted(old)) + " on the bus: not a -tel9 image")
+    got = {i: [] for i in m59bus.IDS}
+    unread = 0
+    for t, f in here:
+        if f.can_id in got:
+            d = m59bus.decode(f.can_id, f.data)
+            unread += d is None
+            if d is not None:
+                got[f.can_id].append((t, d))
+    look.line(not unread, "unread", f"{unread} of the three frames with a length or a page not theirs")
+    for i in m59bus.IDS:
+        if len(got[i]) < 100:
+            look.line(False, f"0x{i:03X}", f"{len(got[i])} came")
+    if min(map(len, got.values())) < 100:
+        return look.verdict(stage)
+    _, bursts, second = ecuframe.read_both(path, frames)
+    rates(look, got, t1 - t0)
+    ctx = {"four": own_state(look, path, frames, second, release, t0, t1)}
+    k = 1 if idle else 0
+    for can_id, page in [(FAST, None), (CYL, None)] + [(REST, p) for p in range(m59bus.LAST_PAGE + 1)]:
+        if page == m59bus.FAULT_PAGE or page in m59bus.TUNE_PAGES:
+            continue
+        print(f"  0x{can_id:03X}" + ("" if page is None else f" page {page}"), file=out)
+        rows = [f for _, f in got[can_id] if page is None or f["page"] == page]
+        bits = [m59bus.t.Field(n, "", None, 0, "b0") for n, _, _ in m59bus.HIGH[can_id] if n != "page"]
+        for f in list(fields_of(can_id, page)) + bits:
+            rule = CELLS[f.name][k] if f.kind != "spare" else None
+            if rule is None:
+                continue
+            if can_id == CYL and f.name in ("rough", "misf", "retard", "knock", "factor"):
+                for c in (1, 2, 3, 4):
+                    own = {"four": {c: ctx["four"].get(c)}}
+                    cell(look, f.name, [r[f.name] for r in rows if r["cylinder"] == c], rule, own, f,
+                         idle, f" {c}")
+            else:
+                cell(look, f.name, [r[f.name] for r in rows], rule, ctx, f, idle)
+    if idle:
+        near = [(t, r) for t, r in bursts if t0 - 1 <= t < t1 + 1]
+        turning(look, got, near)
+        meter(look, got, near)
+    else:
+        pedal(look, frames, got, t0, t1)
+        last = {}
+        for i in m59bus.IDS:
+            for _, d in got[i]:
+                last.update({n: d[n] for n in FRESH if n in d})
+        fresh = all(last.get(n) == v for n, v in FRESH.items())
+        print("       the memory     " + ("as a write or a battery off leaves it" if fresh else
+                                          "with what earlier drives taught it"), file=out)
+    return look.verdict(stage)
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    ap.add_argument("capture", help="a _z1 capture, one still being written too")
+    ap.add_argument("--release", type=int, required=True, help="the image's, as 0x6B2 must name it")
+    ap.add_argument("--idle", action="store_true", help="the first standing idle, not before the start")
+    args = ap.parse_args(argv)
+    return look_at(args.capture, args.release, args.idle, sys.stdout)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

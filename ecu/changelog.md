@@ -17,7 +17,7 @@ SHA-256. The images before that go by the recipe's name.
 
 | Release | Recipe | SHA-256 | In the car | First capture |
 |---|---|---|---|---|
-| 11 | `cylb-adv8-swing6-throttle-gate-wot4-air-target-closed-cut-cap-tel9` | `c6722e6c…2265` | **not yet: the next write**, with the converter that reads it; the audit first | |
+| 11 | `cylb-adv8-swing6-throttle-gate-wot4-air-target-closed-cut-cap-tel9` | `c6722e6c…2265` | **not yet: the next write**, with the converter that reads it (7.1) | |
 | 10 | `cylb-adv8-swing6-throttle-gate-wot4-air-target-closed-cut-cap-tel8` | `d492cab2…ae5c` | not written: its change is in 11 | |
 | **9** | `cylb-adv8-swing6-throttle-gate-wot4-air-target-closed-cut-tel8` | `eff80e17…43ca` | **23/12/2026, 01:49 — in the ECU now** | `116` |
 | 8 | `cylb-adv8-swing6-throttle-gate-wot4-air-target-tel8` | `7afbdac2…` | never (the base of 7) | |
@@ -97,7 +97,7 @@ SHA-256 `c6722e6cf0451445e88270b4fe3274ccc7f7d2d50a9341c2b57bddb43a5a2265`;
   among them, the front probe's and the lambda controller's at every pass.
   **A tool or a converter that reads the old three reads nothing here.**
 - Has release 10's load cap in it.
-- **Goes in with the converter's version after 7.0** (canfuel's
+- **Goes in with the converter's 7.1** (canfuel's
   `changelog.md`), which reads these frames and no older ones; with either one
   alone the display says "not known" wherever a figure is the ECU's own. The MFD's file stays.
 

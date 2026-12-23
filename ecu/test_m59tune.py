@@ -20,6 +20,56 @@ class TheCode(unittest.TestCase):
             self.assertTrue(ok, what)
 
 
+class TheCheckBeforeTheStart(unittest.TestCase):
+    """Every request the ECU takes, in the order of docs/engine-health/plan.md's
+    check before the first start, run on the code: the answers it is held to."""
+
+    def test_the_requests_in_order(self):
+        path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "tune_recipes.json")
+        with open(path, encoding="utf-8") as f:
+            sets = u.sets_of(next(iter(json.load(f).values()))["sets"])
+        set_a, saved = (128, 136, 134, 130), (128, 136, 134, 128)    # the firing order
+        with t.tel9():
+            d = u.Desk(sets)
+            own = t.status6(d.ecu.burst() and d.ecu.status())["four"]
+
+            def four(op, values, number):
+                d.ecu.request(t.request6(op, values, number))
+                d.ecu.burst()
+                s = t.status6(d.ecu.status())
+                self.assertTrue(s["whole"])
+                return s["source"], s["four"], s["number"], s["rejected"]
+
+            def key():
+                d.ecu.boot()
+                d.ecu.burst()
+                s = t.status6(d.ecu.status())
+                return s["source"], s["four"], d.read()
+
+            r = d.ask(u.OP_CELL, u.cell_of("full", 4600), -1)
+            self.assertEqual((r["kind"], r["refused"], sum(r["cells"])), ("TEMP", False, -1))
+            r = d.ask(u.OP_LOAD, 1)
+            self.assertEqual((r["kind"], r["refused"], tuple(r["cells"])), ("TEMP", False, sets[1]))
+            r = d.ask(u.OP_KEEP)
+            self.assertEqual((r["kind"], r["refused"], tuple(r["cells"])), ("KEPT", False, sets[1]))
+            self.assertEqual(four(t.OP_SET, set_a, 1), ("TEMP", set_a, 1, False))
+            self.assertEqual(four(t.OP_SAVE, saved, 2), ("SAVED", saved, 2, False))
+
+            source, values, r = key()
+            self.assertEqual((source, values), ("SAVED", saved))
+            self.assertEqual((r["kind"], tuple(r["cells"])), ("KEPT", sets[1]))
+            r = d.ask(u.OP_LOAD, 0)
+            self.assertEqual((r["kind"], any(r["cells"])), ("TEMP", False))
+            r = d.ask(u.OP_KEEP)
+            self.assertEqual((r["kind"], any(r["cells"])), ("KEPT", False))
+            self.assertEqual(four(t.OP_FIX, None, 3), ("SAVED", own, 3, False))
+            self.assertEqual(four(t.OP_RESTORE, None, 4), ("IMAGE", own, 4, False))
+
+            source, values, r = key()
+            self.assertEqual((source, values), ("IMAGE", own))
+            self.assertTrue(r["whole"] and not any(r["cells"]))
+
+
 class TheRules(unittest.TestCase):
     def test_cells(self):
         n = [u.cell_of("full", r) for r in u.SPARK_FULL_RPM]

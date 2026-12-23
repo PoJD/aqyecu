@@ -1,0 +1,180 @@
+"""firstlook.py: the new frames' check before the first start.
+
+Made-up captures of a `...-tel9` image (`m59bus.encode()`) with every cell
+where it stands with the engine stopped, or at an idle. The cells' ranges themselves
+were held to real captures put into the new frames when the tool was made
+(`99`, `101`, `104`, `116` GO at the idle; ecu/frames.md)."""
+import contextlib
+import io
+import os
+import tempfile
+import unittest
+
+import firstlook
+import m59bus
+import m59tel
+import m59tune
+from test_ecutune import line, status
+
+RELEASE = 11
+REST = {"maf": 40, "plate": 13, "spark": 96, "front": 125, "lambda": 0x8000, "nocount": 1,
+        "factor": 128, "spark_all": 96, "rear": 123, "altitude": 115, "intake": 130,
+        "supply": 172, "adapt_mul": 128, "rear_term": -2, "idle_reg": 0x8000,
+        "idle_learnt": 0x8000, "idle_c5": 38, "evap_state": 36, "ready": 109,
+        "heat_front": 20, "heat_rear": 20}
+IDLE = {**REST, "maf": 90, "plate": 4, "spark": 80, "front": 120, "lambda": 32000, "nocount": 0,
+        "loop": 1, "rough": -300, "knock": 18, "cap": 14000, "spark_all": 79, "supply": 190,
+        "idle_set": 80, "idle_reg": 29000, "ready4": 192, "heat_front_on": 27, "evap_state": 110}
+IDLE["load"] = round(90 * firstlook.busframes.LOAD_OF_AIR / 800)
+FIRED = {1: 128, 2: 128, 3: 138, 4: 134}
+
+
+def fault_page(k):
+    return bytes((m59bus.FAULT_PAGE << 4 | k & 15, 0, 0xFF, 0, 0, 0, 0, 0))
+
+
+def capture(seconds=24.0, cells=None, rpm=0.0, pedal=True, release=RELEASE, tune=None,
+            four=None, pages=range(9), older=False, every=1, start=0.0, turns=True):
+    """The lines of `seconds` at 100 passes a second: `start` of them with
+    the engine stopped, then at `rpm`."""
+    record = m59tune.record(tune or [0] * m59tune.CELLS, m59tune.DEFAULT, release, 0, 0, False)
+    out, turn, ignitions = [], 0, 0.0
+    for k in range(int(seconds * 100)):
+        ms, running = 1000 + 10 * k, rpm and k >= start * 100
+        c = dict(IDLE if running else REST, **(cells or {}))
+        if running:
+            ignitions += rpm / 3000.0
+            c["cyl"] = int(ignitions) & 3 if turns else 0
+        floor = pedal and not running and 1000 <= k < 1300
+        if floor:
+            c["plate"] = 210
+        q = int((rpm if running else 0) * 4)
+        out.append(line(ms, 0x280, (0, 0, q & 0xFF, q >> 8, 0, 221 if floor else 35, 0, 0)))
+        out.append(line(ms, 0x1A0, (0, 0x40, 0, 0, 0, 0, 0, 0)))
+        if not k % 16:
+            s = bytearray(status(release))
+            if four:
+                s[0] |= m59tel.SRC_TEMP
+                s[2:6] = bytes(four)
+                s[7] = m59tel.crc8(bytes(s[:7]))
+            out.append(line(ms, m59tel.CAN_ID3, s))
+        if k % every:
+            continue
+        if older:
+            out.append(line(ms, m59tel.CAN_ID, (k & 15, 0, 0, 0, 0, 0, 0, 0)))
+        out.append(line(ms, m59bus.FAST, m59bus.encode(m59bus.FAST, k & 15, c)))
+        cylinder = (k & 3) + 1
+        if running and "factor" not in (cells or {}):
+            c["factor"] = FIRED[cylinder]
+        out.append(line(ms, m59bus.CYL, m59bus.encode(m59bus.CYL, k & 15, c)))
+        rest, nought = m59bus.due(k & 15)
+        if not rest:
+            continue
+        if not nought:
+            turn = turn % m59bus.LAST_PAGE + 1
+        page = 0 if nought else turn
+        if page not in pages:
+            continue
+        out.append(line(ms, m59bus.REST, fault_page(k) if page == m59bus.FAULT_PAGE else
+                        m59bus.encode(m59bus.REST, k & 15, {
+                            **c, "page": page, **{f"tune{i}": record[i] for i in range(14)}})))
+    return out
+
+
+def look(lines, *args):
+    out = io.StringIO()
+    with tempfile.TemporaryDirectory() as tmp:
+        path = os.path.join(tmp, "a_z1.txt")
+        with open(path, "w", encoding="ascii") as f:
+            f.write("\n".join(lines) + "\n")
+        with contextlib.redirect_stdout(out):
+            code = firstlook.main([path, "--release", str(RELEASE), *args])
+    text = out.getvalue()
+    return code, text, [x.split()[1:3] for x in text.splitlines() if x.startswith("  NO ")]
+
+
+class BeforeTheStart(unittest.TestCase):
+    def test_every_field_has_its_rule(self):
+        names = {f.name for f in (*m59bus.FAST_FIELDS, *m59bus.CYL_FIELDS)}
+        names |= {n for bits in m59bus.HIGH.values() for n, _, _ in bits if n != "page"}
+        for page, fields in m59bus.REST_PAGES.items():
+            if page != m59bus.FAULT_PAGE and page not in m59bus.TUNE_PAGES:
+                names |= {f.name for f in fields if f.kind != "spare"}
+        self.assertEqual(names, set(firstlook.CELLS))
+
+    def test_all_in_place(self):
+        code, text, wrong = look(capture())
+        self.assertEqual((code, wrong), (0, []), text)
+        self.assertIn("GO for the first start", text)
+        self.assertIn("as a write or a battery off leaves it", text)
+        self.assertIn("the memory empty", text)
+
+    def test_the_pedal_not_pressed_is_not_a_go(self):
+        code, text, wrong = look(capture(pedal=False))
+        self.assertEqual((code, wrong), (2, []))
+        self.assertIn("NOT ENOUGH HEARD for the first start: plate moves", text)
+
+    def test_what_is_out_of_place(self):
+        for what, kw in {
+                "maf": dict(cells={"maf": 40 << 8}),            # its bytes turned round
+                "lambda": dict(cells={"lambda": 0x0080}),
+                "spark_tune": dict(cells={"spark_tune": -1}),
+                "altitude": dict(cells={"altitude": 0}),
+                "loop": dict(cells={"loop": 1}),
+                "rough 1": dict(cells={"rough": 5}),
+                "factor 1": dict(cells={"factor": 131}),
+                "the tuning": dict(tune=[-1] + [0] * (m59tune.CELLS - 1)),
+                "0x6B2 the": dict(four=(130, 138, 134, 128)),
+                "0x6B2 release": dict(release=9),
+                "older frames": dict(older=True),
+                "0x6B6 pages": dict(pages=(0, 1, 2, 3, 4, 6, 7, 8)),
+                "plate moves": {}}.items():
+            with self.subTest(what):
+                lines = capture(**kw)
+                if what == "plate moves":
+                    lines = [shut(x) for x in lines]
+                code, text, wrong = look(lines)
+                self.assertEqual(code, 1, text)
+                self.assertIn(what.split(), [w[:len(what.split())] for w in wrong], text)
+                self.assertIn("NO GO for the first start", text)
+
+    def test_half_the_passes(self):
+        code, text, wrong = look(capture(every=2))
+        self.assertEqual(code, 1, text)
+
+    def test_too_little(self):
+        self.assertEqual(look(capture(seconds=6))[0], 2)
+        self.assertEqual(look([line(1000 + 10 * k, 0x280, bytes(8)) for k in range(2000)])[0], 2)
+
+
+def shut(text):
+    """The line with 0x6B4's plate shut, whatever the pedal does."""
+    if not text.startswith("t6B4"):
+        return text
+    d = bytearray.fromhex(text[5:21])
+    d[3] = 13
+    return text[:5] + d.hex().upper() + text[21:]
+
+
+class TheFirstIdle(unittest.TestCase):
+    def test_all_in_place(self):
+        code, text, wrong = look(capture(40, rpm=800, start=5), "--idle")
+        self.assertEqual((code, wrong), (0, []), text)
+        self.assertIn("GO for the first drive", text)
+
+    def test_what_is_out_of_place(self):
+        for what, kw in {"cyl counts": dict(turns=False), "maf": dict(cells={"maf": 45}),
+                         "factor 2": dict(cells={"factor": 134}),
+                         "spark_tune": dict(cells={"spark_tune": 1}),
+                         "maf to": dict(cells={"load": 6000})}.items():
+            with self.subTest(what):
+                code, text, wrong = look(capture(40, rpm=800, start=5, **kw), "--idle")
+                self.assertEqual(code, 1, text)
+                self.assertIn(what.split(), [w[:len(what.split())] for w in wrong], text)
+
+    def test_no_idle_yet(self):
+        self.assertEqual(look(capture(24), "--idle")[0], 2)
+
+
+if __name__ == "__main__":
+    unittest.main()

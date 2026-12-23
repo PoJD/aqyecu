@@ -334,8 +334,9 @@ The firmware's own gates (the C suite, `replay.py --host-build`,
 ### Independent audit — `docs/audit/engine-health/` (*the maintainer*, 15/12/2026)
 
 An independent auditor (OpenAI Codex, which the maintainer runs in
-parallel through ChatGPT) reviews the engine-health investigation. The
-rules are standing:
+parallel through ChatGPT) reviews the engine-health investigation.
+**Nothing waits for a review at present** (*the maintainer*, 23/12/2026: the
+auditor's credits have run out). The rules are standing:
 
 1. **`docs/audit/engine-health/` belongs to the auditor alone.** Claude
    only reads it: never edits, deletes, moves, renames or rewrites
@@ -567,7 +568,11 @@ his phone. Check the platform and for a VCDS install; if unclear, ask once.
   the cable out, ignition OFF a minute, ignition on — **he is asked
   whether he clears the other units' "no communication" codes and runs
   098 now, both optional** (above) — the engine's own codes by VCDS, or over CAN on his word with
-  the USBtin in, the new image sending 0x6B1; no read-back.
+  the USBtin in, the new image sending 0x6B1; no read-back. **On an image ending in
+  `-tel9` the engine is not started until `tools/firstlook.py` says GO**,
+  and every request of the plan's check has answered as written there (*the
+  maintainer*, 23/12/2026); then the first standing idle by its `--idle`,
+  before the car is driven.
 - **A laptop session ends fast and does no desk work** (*the maintainer*,
   12/11 night, after waiting nearly ten minutes at the laptop). On the
   laptop Claude **only runs the tools and gets the recordings to GitHub**:
@@ -832,7 +837,8 @@ his phone. Check the platform and for a VCDS install; if unclear, ask once.
   engine at the idle or still, its lines to him and into the session's commit. **The converter sends the same frame from its
   version 4.0, on his pedal gesture alone** (and since 6.0, in the car
   since 22/12, a FIX or a RESTORE by the brake three times, the same way) (19/12/2026: three times to
-  the floor, the ignition on, the engine stopped, a fault in the memory;
+  the floor, the ignition on, the engine stopped; to 7.0 a fault in the memory too, from 7.1 without
+  one, *the maintainer*, 23/12;
   canfuel's `frames.md`, *0x6B8*): the gesture is his word for that one
   clearing.
 - **The A/C, the parking brake, the brake pedal, the lights, the
@@ -869,6 +875,7 @@ Windows) are the only third-party dependencies (`injscope.py` calls
 
 ```
 python tools/usbtin_capture.py --seconds 60 --out idle_z1.txt   # --filter kept|split: only the identifiers a fixture keeps, not yet tried on the car (docs/proposals.md, F2); never in place of the unfiltered capture
+python tools/firstlook.py CAPTURE --release N [--idle]   # a -tel9 image's new frames held cell by cell before the first start (*the maintainer*, 23/12: every new frame before the first start, anything not right and there is no drive): with the ignition on and the engine stopped, twenty seconds and the accelerator once to the floor -- the rates by the ECU's own counter, every page, 0x6B2, the tuning's record at nought, the fault page, each cell where 18 captures had it at rest; --idle: the cells that live only with the engine turning, on the first standing idle; GO (exit 0), NO GO (1), not enough heard (2); reads a capture still being written, sends nothing
 python tools/framecheck.py idle_z1.txt [--seconds 60]   # the adapter's damage: malformed, r/R/T, a line twice, an identifier not on this bus; CLEAN or DAMAGED (exit 1) -- run after every capture's first minute
 python tools/minutetable.py idle_z1.txt ["C:/.../name 3 YY-MM-DD.CSV"] --lang cs   # the minute table sent to him at the car; the VCDS log of any groups, or none; on an image with 0x6B0 the ECU's own rows too (roughness, misfires, retard by cylinder, lambda, 032), with 0x6B1 003's air, plate and spark, and the intake air (at a stop with the stop's first minute); --intake-goal C: whether the drive between two sets of -tel5, -tel6, -tel7 or -tel8 has brought it back to the stop before's start
 python tools/livepage.py idle_z1.txt [--intake-goal C] [--lang cs] [--table]   # the live page at the car, http://127.0.0.1:8765/: a standing and a driving view, the ECU's own frames, the fault page, the frames caught and damaged, messages from idle_z1.txt.message.txt

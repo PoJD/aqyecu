@@ -46,7 +46,8 @@ release 7 (22/12) took the spark's step out at a light pedal and release 9
 **Release 11 is built and is the next write, with the converter that reads
 it**: the load's cap that holds the engine after an upshift (S32), the frames
 made anew and the spark and the fuel moved over CAN (C32; `plan.md`, *Next*).
-The auditor's review comes first; after it comes
+Every new frame and request is checked before the first start (no audit: the
+auditor's credits have run out); after it comes
 the spring's session (`plan.md` Step 3).
 
 **What holds the work up:**
@@ -666,8 +667,8 @@ written and stand at the desk** (`ecu/m59bus.py`, `ecu/frames.md`,
 *The frames made anew and the tuning over CAN*; release 10's load cap in
 it, C23 its set 1), built 23/12 and not written. The tools read its frames
 (`tools/busframes.py`), one sends its requests (`tools/ecutune.py`), and the
-converter reads them on canfuel's `main`; **the write is `plan.md`'s, the audit
-comes first**.*
+converter reads them from its 7.1; **the write is `plan.md`'s, and every
+frame and request is checked before the first start**.*
 
 **The proposal: one correction added to the maps, not second maps.** A
 small table in RAM, nought by default:

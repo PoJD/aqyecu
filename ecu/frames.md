@@ -2,7 +2,8 @@
 
 **Built and checked at the desk 23/12/2026, in release 11 (`README.md`, *The
 frames made anew and the tuning over CAN*), never sent on the car; the
-tools read them (`tools/busframes.py`).** The images in and before release 10 send `0x6B0`, `0x6B1`,
+tools read them (`tools/busframes.py`), and `tools/firstlook.py` holds each
+cell to where it stands with the engine stopped, before the first start.** The images in and before release 10 send `0x6B0`, `0x6B1`,
 `0x6B2` and `0x6B3` (`README.md`); this design keeps `0x6B2` and puts three
 frames of its own in the others' place. The layout, the code and the reading
 are one table, `m59bus.py`; `test_m59bus.py` holds this file to it.

@@ -1027,7 +1027,9 @@ switch itself — is `../proposals.md` C30 and, since its drive, release 9 (abov
 **Next** (`plan.md` Part 1): **release 11, built, one write with the
 converter that reads it** (*the owner*, 23/12): S32's fix, the load's cap at
 the top row; the ECU's frames made anew; the spark and the fuel moved over
-CAN, at nought from the start. **The auditor's review first**, then a captured
+CAN, at nought from the start. **Every new frame and every request checked
+before the first start** (*the owner*, 23/12: anything not right, no drive;
+no audit, the auditor's credits have run out), then a captured
 drive with pulls and upshifts from high revs, a warm stop of ten minutes and
 the first two requests; until then release 9 driven as
 every day, its pages photographed. Then the spring's soak (Step 3). **The
