@@ -93,7 +93,7 @@ stored value — the rule that counts a knock was changed for it in
 `ecuframe.py` and in the converter; the fuel factor runs at every
 load, and nothing measures a cylinder's mixture off the idle); **C30,
 what release 7 leaves, and C25's gate last**, each on what release 7's
-drive showed (22/12 night, `115`; **C33, the fuel cut held to a pedal let go**, came of it and was taken into `plan.md` by him on 23/12; **C34**, the cut's end, is what its image leaves, **C35** what the counts at the switch were traced to); **C31, a target of a cylinder's own for the trim**, read
+drive showed (22/12 night, `115`; **C33, the fuel cut held to a pedal let go**, came of it and was taken into `plan.md` by him on 23/12; **C34**, the cut's end, is what its image leaves, **C35** what the counts at the switch were traced to; **C36** what holds the engine after an upshift, C3 read to its end on 23/12); **C31, a target of a cylinder's own for the trim**, read
 and replayed the same night at his question, **taken by him into
 release 7** and gone from this list (`ecu/README.md`, *The trim's
 target*); **C28, the adaptations given where 032 stands**, reopened by
@@ -339,15 +339,6 @@ estimate**, read off its odds (*The review of 10/12*).
 ---
 
 ## C. The engine ECU — its code and its images
-
-### C3. S12 traced in the code
-
-*New 18/12.* The hesitation after an upshift with the pedal floored again
-is, on the bus, the ECU's own torque byte coming back slowly: half a
-second or more in 36 of 130 reopenings before the throttle model's fit, 2
-of 33 since (`tools/tipinscan.py`; `open.md` S12). Which limiter holds it
-— the transient's term, the cap, the count in register `9E` — can be read
-in the image with `m96dis.py`, at the desk, with no car.
 
 ### C19. The coil's charge at the idle
 
@@ -624,6 +615,31 @@ tied to them**. *Against*: the loop slower to follow a change of load,
 and the catalyst's own need of a swing; which cells, and how the change
 sits beside the idle's, is not read yet. **After release 9's drive**, and
 only if the counts are worth an image to him.
+
+### C36. The load's cap at the top row — the hesitation after an upshift
+
+*New 23/12, from C3 read to its end (`engine-health/open.md` S12, *What
+holds it*; `ecu/README.md`, *The cap is up to a second old at high
+revs*).* The cap is worked out in the ECU's slowest loop, a second a turn
+above 5,000 rpm, and its map falls off a step there: at 6,240 rpm 119 to
+149, at 5,040 150 to 184. A cap from the lift stands on into the next
+gear and cuts the load. **The change would be** the map alone, no code:
+the row at 6,240 rpm (119 / 138 / 143 / 146 / 146 / 148 / 149 / 149)
+given the one at 5,040, and the first cell of both 160 as at 4,000 —
+nine cells in each of the twins at `0x8D26` and `0x8D7A`, 18 bytes. An
+old cap would then stand at about 155 at the least (the factor 0.97), over
+every load the meter read after a reopening (154.6 the most). *What it
+would give*: the fuel right from the first stroke after the change, where 6 to
+17 % of it is missing now for 0.3 to 0.9 s, on about one reopening in six
+in 3rd to 5th from 4,000 rpm. *Against*: **no gain in the car's
+acceleration is measured**, so it may be nothing he feels; and the cap is
+the ECU's guard against a meter reading too high, looser there by a
+quarter — though at full throttle it was never reached (4,978 samples from
+4,800 rpm on ten captures, none on a fresh cap; the most 136 against 143
+at 6,000–6,300 rpm), and at 4,000–5,000 the factory has it as loose.
+**With an image written for another reason**; predicted: no reopening in
+3rd to 5th from 4,000 rpm at half a second or more
+(`tools/tipinscan.py`), the pulls unchanged.
 
 ### C32. A table chosen over CAN — two versions in one image
 

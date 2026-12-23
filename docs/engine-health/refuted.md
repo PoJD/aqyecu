@@ -3469,7 +3469,9 @@ within the four seconds before, then 205 or over for 2.3 s on end —
   5th from 4,000 rpm 0.89 against 0.91, 42 and 108 of them). The large
   retard as the plate opens is real — one cylinder's, `open.md` S4, *The
   pulls 020 never rode* — and costs that cylinder's share only.
-- **What shows: the ECU's own torque comes back slowly.** 0x280's b7 —
+- **What shows: the ECU's own torque comes back slowly** (what holds it
+  was read on 23/12: the load's cap, up to a second old after a lift at
+  high revs; `open.md` S12, *What holds it*). 0x280's b7 —
   and b1 and b4 with it, so the load, not the spark — against its own
   level 1.5–2.5 s after the plate is open: the time until it holds 95 %
   of that level for five frames, and the share of the first second's

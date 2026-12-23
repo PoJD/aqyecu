@@ -154,6 +154,12 @@ column at load 22, left alone?
   held pedal at 23 to 32. The way out is ten bytes in the ECU's own
   routine: **release 9, built 23/12 and not written**, the next step
   (`plan.md`).
+- **The hesitation after an upshift is named** (read at the desk 23/12;
+  S12, *What holds it*): after a lift near 6,000 rpm the ECU keeps the
+  load's cap of that moment for up to a second into the next gear — all
+  six slow reopenings since the frames carry it. Today it costs 6 to 17 %
+  of the fuel for 0.3 to 0.9 s and no acceleration that shows; a change
+  of nine cells is proposed (`../proposals.md` C36), nothing planned.
 - **The idle is the calmest on file by the first ten minutes of the
   stop** (S1, *The trim with its target*): the grade 34 in minutes 2–10,
   the lowest of 59 stops, 33 over the whole; the four's weak strokes 1.6
@@ -4732,6 +4738,48 @@ capture; the figures in full, by gear and image, in `refuted.md` D18,
   four drives: rarer, shorter — *reasoned*: what is left may be the
   same lag at its tail, or something the four drives did not catch.
 
+**What holds it: the cap on the load, up to a second old** (read 23/12
+at the desk, `../proposals.md` C3; the code: `../../ecu/README.md`, *The
+cap is up to a second old at high revs*; scratch scripts). The ECU works
+the cap out in its slowest loop, a turn of which lasts about 0.16 s to
+4,200 rpm and 0.6 to 1.2 s above 5,000. Lifted at 6,000 rpm, it may
+work out a cap for a shut plate at those revs — 115 to 134 where the new
+gear needs 178 — and hold it until the next turn; the load is cut to it
+meanwhile.
+- **Seen in the ECU's own cells** (0x6B1; 46 reopenings in 3rd to 5th
+  from 4,000 rpm on `94`, `97`–`101`, `103`, `107`, `109`): **all six
+  slow ones are this**. `97` at 1,225.1 s: the meter's own load 140–151
+  from the first frame, the cap 128.8, `A6` 128 for half a second; the
+  cap goes to 179.6 and `A6` to 145 within 0.15 s. Three more, 0.40 to
+  0.49 s, the same.
+- **The old captures agree** (every one read again, 0x280 alone, 215
+  reopenings in 3rd to 5th from 4,000 rpm): **of 37 after a lift under
+  5,400 rpm none is slow, of 178 after one above it 44** — and the
+  shorter the plate was shut the more often, 14 of 40 at 0.4 to 0.6 s,
+  none of 9 at a second and more.
+- **Why the throttle model's fit took most of it**: the same old cap is
+  scaled by the altitude factor, which the fit brought from 0.6–0.8 to
+  about 0.97. In the slow ones b4 stood at 0.73–0.80 of its level
+  before it (medians by gear), at 0.88–0.92 since.
+- **What it costs today**: the air goes in all the same — the plate is
+  on a cable — and the fuel is dosed for the load that was cut: **6 to
+  17 % less injection for 0.3 to 0.9 s** (eight reopenings). The front
+  probe stays on its rich side (0.82–0.89 V). **The car's acceleration
+  does not show it**: on the four where it can be read 6.0, 5.3, 1.4 and
+  0.8 km/h a second meanwhile, 5.8, 5.8, 1.1 and 1.2 after. So that this
+  is the second or two he feels is **not shown**; before the fit, with
+  up to a third of the fuel missing, it is likely (*reasoned*).
+- **Not the other two candidates**: the transient's retard and the count
+  in register `9E` lower b1 alone, and b1 stands within 0 to 2 bits of b4
+  through the wait on all six; b1 is held down (the spark late, to −14°) for the first tenth or
+  two only, the ECU's own softening of the reopening. b7 is the driver's
+  wish let up by a filter, 0.1 to 0.2 s behind b4 on the six.
+- **2nd gear is another thing**: the slow ones there start at 2,000 to
+  3,500 rpm, the cap clear and `A6` at the meter's own load, which
+  climbs as the engine does. Nothing holds it.
+- **The way out**, if he wants it: nine cells of the cap's map,
+  `../proposals.md` C36.
+
 **In the hypotheses**: H23 ✔ (the model whose fit took most of it);
 — everywhere else (*The open hypotheses*, the column's note). **The
 idle's ranking is untouched**: S12 is a driving symptom and ranks
@@ -5241,8 +5289,9 @@ zone's, which does not; — everywhere else. The converter's own store,
 its likeliest reading, is no hypothesis of the idle.
 **S12** (reopened 18/12, *the owner's decision*, as the hesitation
 after an upshift alone) — ✔ for H23: what lags is the load the ECU
-reckons after a reopening, and the hesitation fell from 36 of 130 to 2
-of 33 with the fit of that model (S12, *What the bus shows*); — for
+reckons after a reopening, held by a cap worked out up to a second
+before (23/12, S12, *What holds it*), and the hesitation fell from 36 of
+130 to 2 of 33 with the fit of that model (*What the bus shows*); — for
 every other: the plate is at its stop from the first frame (H8), the
 lag is in b7, which the ECU computes, not in any cylinder's stroke
 (H0, H1, H4, H7, H13, H18, H20, H22), and not the knock control's

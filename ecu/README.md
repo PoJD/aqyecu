@@ -1322,6 +1322,30 @@ these tables or constants.
   **A fault-memory clear does not reach it**: `alt1` read 006.4
   −34.4 % with 032 at 0.0 / 0.0, after the owner's clear (16/12).
 
+- **The cap is up to a second old at high revs** (read 23/12/2026, on
+  `docs/proposals.md` C3: what holds the torque after a reopening, S12).
+  *The code*: the engine running, `CA92` is written at one place alone,
+  `0x1E446`, in bank 7 — **the background loop**, not the 10 ms pass
+  (`0x1477F` is the loop's before the start) — while the load is cut to
+  it in every pass that reads the meter (`0x0DF85`). That loop calls the
+  dispatcher `0x022D4` from 118 places (45 in bank 4, 73 in bank 7), and
+  each call runs a pass if 10 ms have gone. *Measured* (0x6B1's page 1,
+  80 ms apart; the plate open, the engine speed moving where the map
+  slopes): **one turn of the loop is 0.12–0.16 s at 2,400–4,200 rpm and
+  about a second just above 5,000** — medians 1.12 s at 5,100–5,400
+  (four), 0.78 at 5,400–5,700 (13), 0.61 at 5,700–6,000 (eight), 0.65
+  above (two); between 4,200 and 5,100 the map is flat and says nothing.
+  *Reasoned*: from 5,000 rpm a pass lasts its whole 10 ms (*Where the
+  burst stands in the running engine's pass*), so every call finds the
+  next one due and the loop moves one call on for each pass — 118 of
+  them at 10.2 ms are 1.2 s, the longest turn seen; why it is quicker
+  again above 5,400 is *not read*. **The map's last row makes it
+  matter**: at 6,240 rpm the cap is 149 at full throttle and **119 with
+  the plate under 40°**, against 184 and 150 at 5,040. A lift at 6,000
+  rpm, one turn of the loop just then, and the cap of a shut plate at
+  6,000 rpm stands on into the next gear. **What else of banks 4 and 7
+  is as old up there is not read.**
+
 **One recipe holds the factor still** (16/12, `ALTITUDE_HOLD`:
 `fuel134-adv8-alt` and `fuel134-adv8-swing-alt`, nine cells on either
 image): the window's lower limit at 255, the second writer's curve at
