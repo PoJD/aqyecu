@@ -50,6 +50,11 @@ from ecuframe import m59tel  # noqa: E402
 
 CR = b"\r"
 BEL = b"\x07"
+#: seconds heard before a frame and after it, here and in `ecutune.py`: 0x6B6 is
+#: the third frame in a row and the USBtin loses most of them, so a page comes
+#: about once in 1.3 s (`117`: the tuning's record whole and twice alike in 2 of
+#: 24 stretches of 2 s, 20 of 4, all of 6)
+LISTEN_S = 8.0
 
 #: The one command this tool ever sends on the bus: slcan's `t`, the
 #: identifier, eight bytes, the key.
@@ -172,7 +177,7 @@ def read_lines(lines, path):
     return ecuframe.read_both(path)
 
 
-def session(ser, confirm, path, listen_s=3.0, wait_s=4.0, out=sys.stdout,
+def session(ser, confirm, path, listen_s=LISTEN_S, wait_s=LISTEN_S, out=sys.stdout,
             clock=time.monotonic):
     """Listens, sends the frame when `confirm` and nothing refuses it,
     listens again; the lines heard go to `path`. Returns the exit code: 0
@@ -212,10 +217,10 @@ def main(argv=None):
     ap.add_argument("--confirm", action="store_true",
                     help="send the frame: the ECU's own clearing, 032 reset with it")
     ap.add_argument("--port", help="serial port, e.g. COM5 (default: autodetect)")
-    ap.add_argument("--listen", type=float, default=3.0, metavar="S",
-                    help="seconds heard before the frame (default 3)")
-    ap.add_argument("--wait", type=float, default=4.0, metavar="S",
-                    help="seconds heard after it (default 4)")
+    ap.add_argument("--listen", type=float, default=LISTEN_S, metavar="S",
+                    help="seconds heard before the frame (default %(default)s)")
+    ap.add_argument("--wait", type=float, default=LISTEN_S, metavar="S",
+                    help="seconds heard after it (default %(default)s)")
     ap.add_argument("--out", metavar="FILE",
                     help="keep the frames heard as a capture (the recorder's format)")
     args = ap.parse_args(argv)

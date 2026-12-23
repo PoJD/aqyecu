@@ -195,7 +195,7 @@ def verdict(before, after, op, number, cells):
     return "accepted", m59tune.words(new)
 
 
-def session(ser, ask, confirm, path, listen_s=2.0, wait_s=2.0, out=sys.stdout,
+def session(ser, ask, confirm, path, listen_s=ecuclear.LISTEN_S, wait_s=ecuclear.LISTEN_S, out=sys.stdout,
             clock=time.monotonic, expect=None, persistent=False, running=False,
             release=None):
     """Listens, sends `ask` -- None, ("cell", number, step), ("load", set)
@@ -286,8 +286,8 @@ def main(argv=None):
     ap.add_argument("--release", type=int, metavar="N",
                     help="nothing sent to an image of another release")
     ap.add_argument("--port", help="serial port, e.g. COM5 (default: autodetect)")
-    ap.add_argument("--listen", type=float, default=2.0, metavar="S")
-    ap.add_argument("--wait", type=float, default=2.0, metavar="S")
+    ap.add_argument("--listen", type=float, default=ecuclear.LISTEN_S, metavar="S")
+    ap.add_argument("--wait", type=float, default=ecuclear.LISTEN_S, metavar="S")
     ap.add_argument("--out", metavar="FILE", help="keep what was heard as a capture")
     a = ap.parse_args(argv)
     ask = expect = None
