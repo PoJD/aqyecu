@@ -98,7 +98,10 @@ def evaluations(rows, bursts, clt=()):
     roughness by cylinder in whole units (floor of the signed word / 256,
     what the code compares) -- 1 and 3 from that page, 4 and 2 from the
     page 1 frame after it (10 ms on, the same evaluation unless the batch
-    turned between)."""
+    turned between). On a `...-tel9` capture by `ecuframe`'s
+    `evaluations_by_batch()`."""
+    if ecuframe.busframes.is_new(rows):
+        return _evaluations9(rows, bursts, clt)
     p1 = [r for r in rows if r.page == 1]
     p1t = [r.t for r in p1]
     bt = [b[0] for b in bursts]
@@ -124,19 +127,43 @@ def evaluations(rows, bursts, clt=()):
     return out
 
 
-def rises(rows):
-    """[(t, cylinder)]: every count the ECU added, at the page 3 frame that
-    first showed it; a fall is a new count window (the value since)."""
-    out, prev = [], None
-    for r in rows:
-        if r.page != 3:
+def _evaluations9(rows, bursts, clt):
+    """`evaluations()` of a `...-tel9` capture: the load, whether detection
+    counts and band 1 as the frames last said at the evaluation's first."""
+    bt = [b[0] for b in bursts]
+    ct = [c[0] for c in clt]
+    held = {k: ecuframe.series(rows, k) for k in ("load", "counting", "band1")}
+    times = {k: [t for t, _ in v] for k, v in held.items()}
+    out = []
+    for t, _, rough, _ in ecuframe.evaluations_by_batch(rows):
+        now = {}
+        for k, v in held.items():
+            i = bisect.bisect_right(times[k], t) - 1
+            now[k] = v[i][1] if i >= 0 else None
+        if None in now.values():
             continue
-        if prev is not None:
-            for c in CYLS:
-                a, b = prev[f"misf{c}"], r.fields[f"misf{c}"]
-                n = b - a if b >= a else b
-                out += [(r.t, c)] * n
-        prev = r.fields
+        j = bisect.bisect_right(bt, t) - 1
+        k = bisect.bisect_right(ct, t) - 1
+        out.append(Evaluation(t, {c: int(v // 256) for c, (_, v) in rough.items()},
+                              now["load"], now["counting"], now["band1"],
+                              bursts[j][1] if j >= 0 else 0,
+                              k >= 0 and clt[k][1] >= WARM_C))
+    return out
+
+
+def rises(rows):
+    """[(t, cylinder)]: every count the ECU added, at the frame that first
+    showed it; a fall is a new count window (the value since)."""
+    out, prev = [], {}
+    for r in rows:
+        for c in CYLS:
+            b = r.fields.get(f"misf{c}")
+            if b is None:
+                continue
+            if c in prev:
+                a = prev[c]
+                out += [(r.t, c)] * (b - a if b >= a else b)
+            prev[c] = b
     return out
 
 
@@ -192,7 +219,7 @@ def threshold(cells):
 def read(path):
     frames = canlog.parse_file(path)
     rows, bursts, _ = ecuframe.read_both(path, frames)
-    if not any(r.page == 0 for r in rows):
+    if not any("load" in r.fields for r in rows):
         return None
     t0 = frames[0].ts_ms
     clt = coolant(frames, t0)

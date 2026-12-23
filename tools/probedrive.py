@@ -221,9 +221,10 @@ def read(path):
     if not probe:
         return []
     rows, bursts, _ = ecuframe.read_both(path, frames)
-    page0 = [r for r in rows if r.page == 0]
+    page0 = [r for r in rows if "load" in r.fields]
+    cyls = [r for r in rows if "cyl" in r.fields]
     seen = sorted([(r.t, r.cyl) for r in probe]
-                  + [(r.t, r.fields["cyl"]) for r in page0])
+                  + [(r.t, r.fields["cyl"]) for r in cyls if len(probe[0].six) > 1])
     samples = [(t, m59tel.scaled("front", v))
                for _, t, v, _ in ecuframe.probe_ring(probe)[0]]
     return windows(Turning(bursts, seen), samples, bursts,

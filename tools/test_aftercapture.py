@@ -126,7 +126,7 @@ class NoVcdsLog(unittest.TestCase):
         with mock.patch.object(ac, "has_frame", lambda path, frame=ac.ECU_FRAME: True):
             _, calls = self.steps("frame")
         self.assertEqual(calls[-1][1:], ["--probe", ac.fixture("95")])
-        self.assertEqual(ac.ECU_FRAME4, "t6B3")
+        self.assertEqual(ac.ECU_FRAME4, ("t6B3", "t6B4"))
 
     def test_add_wants_a_date(self):
         text, calls = self.steps("change")

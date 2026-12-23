@@ -43,6 +43,7 @@ import time
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
+import busframes  # noqa: E402
 import ecuframe  # noqa: E402
 import usbtin_capture  # noqa: E402
 from ecuframe import m59tel  # noqa: E402
@@ -68,7 +69,10 @@ def state(rows, bursts, second):
         (r.fields[field] for r in reversed(rs) if field in r.fields), None)
     add, mul, ready = last(rows, "adapt_add"), last(rows, "adapt_mul"), last(second, "ready")
     return dict(
-        frames0=len(rows), frames1=len(second), speeds=len(bursts),
+        frames0=len(busframes.passes(rows)), frames1=len(second), speeds=len(bursts),
+        names=((f"0x{busframes.FAST:03X}", f"0x{busframes.CYL:03X} and 0x{busframes.REST:03X}")
+               if busframes.is_new(rows) else
+               (f"0x{m59tel.CAN_ID:03X}", f"0x{m59tel.CAN_ID2:03X}")),
         rpm=max((v for _, v in bursts), default=None),
         records=records, held=held,
         count=counts[-1].count if counts and records == 0 else None,
@@ -80,8 +84,8 @@ def state(rows, bursts, second):
 def refusal(before):
     """Why the frame is not sent on what was heard, or None."""
     if not before["frames1"]:
-        return (f"no 0x{m59tel.CAN_ID2:03X} on the bus -- this image takes no "
-                "clearing over CAN (a recipe ending in -tel3, -tel4, -tel5, -tel6, -tel7 or -tel8), or the ignition is off")
+        return (f"no 0x{m59tel.CAN_ID2:03X}, nor 0x{busframes.REST:03X}, on the bus -- this image "
+                "takes no clearing over CAN (a recipe ending in -tel3 to -tel9), or the ignition is off")
     if not before["speeds"]:
         return "no 0x280: the engine's speed is not known"
     if before["rpm"]:
@@ -130,8 +134,7 @@ def words(s):
     ready = "" if s["ready"] is None else f", readiness {s['ready']:02X}"
     rpm = "no 0x280" if s["rpm"] is None else f"{s['rpm']:.0f} /min"
     return (f"{memory}; {adapt}{ready}; {rpm} "
-            f"({s['frames0']} of 0x{m59tel.CAN_ID:03X}, {s['frames1']} of "
-            f"0x{m59tel.CAN_ID2:03X})")
+            f"({s['frames0']} of {s['names'][0]}, {s['frames1']} of {s['names'][1]})")
 
 
 def listen(ser, seconds, clock=time.monotonic):

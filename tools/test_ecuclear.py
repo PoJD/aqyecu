@@ -132,7 +132,7 @@ class Session(unittest.TestCase):
         port = Port(second=False)
         code, text, _ = run(port)
         self.assertEqual((code, port.sent), (2, []))
-        self.assertIn("NOT SENT: no 0x6B1 on the bus", text)
+        self.assertIn("NOT SENT: no 0x6B1, nor 0x6B6, on the bus", text)
 
     def test_no_fault_page_after_it_is_no_answer(self):
         port = Port(records=1, dies=True)

@@ -182,6 +182,20 @@ def read(data, release):
             "whole": crc(data[:CRC_AT], release) == data[CRC_AT]}
 
 
+def words(r):
+    """`read()`'s record in a line: whose it is, the set, the cells off
+    nought by name, the last request."""
+    if not r["whole"]:
+        return "NOT WHOLE: its sum is wrong for this release"
+    kind = {"DEFAULT": "the image's own", "TEMP": "for this key cycle",
+            "KEPT": "kept over the key", "FAULT": "at nought after a fault"}[r["kind"]]
+    cells = ", ".join(f"{n} {v:+d}" for n, v in zip(cell_names(), r["cells"]) if v)
+    return (f"{kind}, from set {r['set']}: {cells or 'every cell at nought'}; "
+            + (f"request {r['number']} last" if r["number"] else "no request since the reset")
+            + (", REFUSED" if r["refused"] else "")
+            + (", a kept record that did not hold dropped" if r["fell"] else ""))
+
+
 def request(op, number, *args):
     """The eight bytes on 0x6B8: CELL (cell, step), LOAD (set), KEEP."""
     b = bytes((KEY, op, *(v & 0xFF for v in args), *(0,) * (4 - len(args)), number))

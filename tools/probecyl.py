@@ -657,15 +657,15 @@ def read_all(path, cold=False):
     data = cylscan.read(path, frames)
     rows, _, _ = ecuframe.read_both(path, frames)
     front = [(r.t, m59tel.scaled("front", r.fields["front"]))
-             for r in rows if r.page == 2]
+             for r in rows if "front" in r.fields]
     rear = [(r.t, m59tel.scaled("rear", r.fields["rear"]))
-            for r in rows if r.page == 3]
+            for r in rows if "rear" in r.fields]
     runs = [run for run in cylscan.idle_runs(data)
             if run.named and run.T[-1] - run.T[1] >= MIN_STOP_S
             and (cold or (cylscan.oil_at(data["oil"], run.T[1]) or 0.0)
                  >= cylscan.WARM_OIL_C)]
     probe = ecuframe.read_probe(path, frames)
-    late = _after_page2(probe, [r for r in rows if r.page == 2])
+    late = _after_page2(probe, [r for r in rows if "front" in r.fields])
     ring = []
     for n, t, raw, age in ecuframe.probe_ring(probe)[0]:
         if not ring or (n > ring[-1][0] and t - late > ring[-1][1]):

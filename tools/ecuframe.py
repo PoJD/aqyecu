@@ -7,7 +7,11 @@ Written 18/12/2026 with the recipe that makes the engine ECU send it
 `ecu/m59tel.py`'s `LAYOUT`, and this tool reads them through it: nothing
 about the frame is written down a second time here. **The second frame,
 0x6B1** (a recipe ending in `-tel3`, `-tel4`, `-tel5`, `-tel6`, `-tel7` or `-tel8`; `92` on; `LAYOUT2`),
-is read the same way -- *The second frame*, below.
+is read the same way -- *The second frame*, below. **The frames made anew,
+0x6B4, 0x6B5 and 0x6B6** (a recipe ending in `-tel9`; `ecu/frames.md`,
+23/12/2026), stand in the place of all three: `busframes.py` gives their
+cells the names below, so everything here reads a capture of either kind,
+and `--dump` prints theirs as the ECU holds them, nothing reckoned.
 
 **What the frame is.** Eight bytes, one frame for each of the ECU's own
 bursts (0x280, 0x288, 0x480, 0x488: every 10 ms), sent about 5 ms after
@@ -307,6 +311,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 sys.path.insert(1, os.path.join(HERE, "..", "ecu"))
+import busframes  # noqa: E402
 import canlog  # noqa: E402
 import faultwords  # noqa: E402
 import m59tel  # noqa: E402
@@ -559,7 +564,9 @@ def read_both(path, frames=None):
     **The ECU's running time** comes as a low byte on page 3 and a high
     one on page 7: a page 7 row gets `run_time`, the word, where the low
     byte stood the same before and after it (the counter steps once in
-    six minutes; a step between the two bytes would read 25.6 h off)."""
+    six minutes; a step between the two bytes would read 25.6 h off).
+    **A capture of a `...-tel9` image** (0x6B4, 0x6B5 and 0x6B6) gives the
+    same fields, a row a frame: `busframes.py` says where they differ."""
     if frames is None:
         frames = canlog.parse_file(path)
     if not frames or frames[0].ts_ms is None:
@@ -583,6 +590,16 @@ def read_both(path, frames=None):
             elif page == 7:
                 waiting = row if low is not None else None
             second.append(row)
+        elif f.can_id in busframes.IDS and len(f.data) == 8:
+            t = (f.ts_ms - t0) / 1000.0
+            rpm = bursts[-1][1] if bursts and t - bursts[-1][0] < GAP_S else None
+            got = busframes.fields_of(f.can_id, f.data, rpm)
+            if got is not None:
+                counter, page, one, two = got
+                if one:
+                    rows.append(Row(t, counter, page, one))
+                if two:
+                    second.append(Row(t, counter, page, two))
         elif f.can_id == BURST_ID and len(f.data) >= 8:
             bursts.append(((f.ts_ms - t0) / 1000.0,
                            (f.data[2] | f.data[3] << 8) / 4.0))
@@ -601,14 +618,23 @@ def read_probe(path, frames=None):
     """Every 0x6B3 frame of a `_z1` capture (`...-tel7`): [ProbeRow] --
     t in seconds from the capture's first frame, the burst counter, the
     front probe's byte at the six passes up to the frame's (the oldest
-    first), the A/D scan's place and the cylinder counter."""
+    first), the A/D scan's place and the cylinder counter. **On a
+    `...-tel9` image every 0x6B4 is one**: a single sample, its own
+    pass's, `place` None (not sent)."""
     if frames is None:
         frames = canlog.parse_file(path)
     if not frames or frames[0].ts_ms is None:
         return []
     t0 = frames[0].ts_ms
-    return [ProbeRow((f.ts_ms - t0) / 1000.0, *m59tel.decode_probe(f.data))
-            for f in frames if f.can_id == CAN_ID4 and len(f.data) == 8]
+    out = []
+    for f in frames:
+        if f.can_id == CAN_ID4 and len(f.data) == 8:
+            out.append(ProbeRow((f.ts_ms - t0) / 1000.0, *m59tel.decode_probe(f.data)))
+        elif f.can_id == busframes.FAST and len(f.data) == 8:
+            v = busframes.m59bus.decode(f.can_id, f.data)
+            out.append(ProbeRow((f.ts_ms - t0) / 1000.0, v["counter"],
+                                (v["front"],), None, v["cyl"]))
+    return out
 
 
 #: 0x6B3's b0 is the ECU's burst counter `D0DE`, which counts 0 to 15:
@@ -637,9 +663,26 @@ def probe_ring(probe):
     numbers twice. (Read as an eight-bit counter until 21/12/2026: every
     turn of the counter, one frame in four, then started afresh and gave
     two passes twice -- 104-106 samples a second where the probe is
-    converted 100 times.)"""
+    converted 100 times.) **0x6B4 carries one sample** (a `...-tel9`
+    image): a frame follows when it is the next burst's, and the age is
+    None."""
     out, fig = [], {"frames": len(probe), "follow": 0, "breaks": 0, "torn": 0,
                     "missing": 0}
+    if probe and len(probe[0].six) == 1:
+        last, n = None, 0
+        for r in probe:
+            if last is not None:
+                step = (r.counter - last.counter) % PROBE_COUNTER
+                turns = round(((r.t - last.t) / PASS_S - step) / PROBE_COUNTER)
+                step += PROBE_COUNTER * max(turns, 0)
+                if step == 0:
+                    step = PROBE_COUNTER
+                n += step
+                fig["follow" if step == 1 else "breaks"] += 1
+                fig["missing"] += step - 1
+            out.append((n, r.t, r.six[0], None))
+            last = r
+        return out, fig
     last, n = None, m59tel.PROBE_N - 1
     for r in probe:
         new = m59tel.PROBE_N
@@ -672,9 +715,9 @@ def probe_samples(probe):
     at its conversion -- the last converted `m59tel.probe_age()` of the
     frame's place before the frame's own time (the five before it are
     given that age too: the frame says the scan's place at its own pass
-    alone)."""
+    alone). A sample of no known age (0x6B4) is dated at its pass."""
     ring, fig = probe_ring(probe)
-    return [(t - age / 1000.0, v) for _, t, v, age in ring], fig
+    return [(t - (age or 0) / 1000.0, v) for _, t, v, age in ring], fig
 
 
 def report_probe(path, out=sys.stdout):
@@ -685,10 +728,21 @@ def report_probe(path, out=sys.stdout):
     name = os.path.basename(path)
     if not probe:
         print(f"{name}: no 0x{CAN_ID4:03X} (the front probe at every conversion: "
-              "an image whose recipe ends in -tel7 or -tel8, the engine running)", file=out)
+              f"an image whose recipe ends in -tel7 or -tel8, the engine running) and no "
+              f"0x{busframes.FAST:03X} (-tel9)", file=out)
         return False
     samples, fig = probe_samples(probe)
     span = probe[-1].t - probe[0].t
+    if probe[0].place is None:
+        volts = [m59tel.scaled("front", v) for _, v in samples]
+        took = samples[-1][0] - samples[0][0]
+        print(f"{name}: the front probe at every pass, 0x{busframes.FAST:03X} -- "
+              f"{fig['frames']} frames over {span:.0f} s", file=out)
+        print(f"  samples: {len(samples)}, {(len(samples) - 1) / took if took else 0:.0f} a "
+              f"second of the 100 converted ({fig['missing']} passes lost with their frames); "
+              f"mean {statistics.fmean(volts):.3f} V, {min(volts):.3f} to {max(volts):.3f}; "
+              "the probe's age at the pass is not sent", file=out)
+        return True
     places = collections.Counter(r.place for r in probe)
     ages = collections.Counter(m59tel.probe_age(r.place) for r in probe)
     volts = [m59tel.scaled("front", v) for _, v in samples]
@@ -937,12 +991,13 @@ def _trim_releases(path):
             data = json.load(fh)
     except OSError:
         return frozenset()
-    return frozenset(int(k) for k, e in data.items() if e["recipe"].endswith("-tel8"))
+    return frozenset(int(k) for k, e in data.items()
+                     if e["recipe"].endswith(("-tel8", "-tel9")))
 
 
 def trims(status, releases=None):
     """Whether a status is a trimming image's (`...-tel8`): format 6 and
-    its release one of `RELEASES`' whose recipe ends in `-tel8`.
+    its release one of `RELEASES`' whose recipe ends in `-tel8` or `-tel9`.
     `releases`: another tel_releases.json."""
     return (status.get("version") == 6
             and status["release"] in _trim_releases(RELEASES if releases is None else releases))
@@ -1439,7 +1494,9 @@ def vcds_log(path, step=0.3, tel3=None):
 def caught(rows, bursts):
     """The adapter's catch: frames, lost (by the frame's counter), repeats
     (one burst's frame twice), gaps and their seconds, the 0x280 frames of
-    the same span, and the frames of each page."""
+    the same span, and the frames of each page. On a `...-tel9` image by
+    0x6B4, the frame of every pass."""
+    rows = busframes.passes(rows)
     lost = repeats = gaps = 0
     gap_s = 0.0
     for a, b in zip(rows, rows[1:]):
@@ -1474,7 +1531,7 @@ def timing(rows, bursts):
         if k < len(times) and times[k] - r.t < 0.02:
             before[round((times[k] - r.t) * 1000)] += 1
     in_pass = [m59tel.scaled("pass", r.fields["pass"])
-               for r in rows if r.page == 0]
+               for r in rows if "pass" in r.fields]
     return after, before, in_pass
 
 
@@ -1491,6 +1548,12 @@ def evaluations(rows):
     say were made between page 0's frames)."""
     out = {c: [] for c in CYLINDERS}
     made = 0
+    if busframes.is_new(rows):
+        for t, _, rough, step in evaluations_by_batch(rows):
+            made += step
+            for c, (t1, v) in rough.items():
+                out[c].append((t1, m59tel.scaled(f"rough{c}", v)))
+        return out, made
     batch = seen0 = seen1 = pair1 = None
     t0 = t1 = None                       # page 0's last frame; page 1's last taken
     for r in rows:
@@ -1519,6 +1582,28 @@ def evaluations(rows):
             for c in (4, 2):
                 out[c].append((r.t, m59tel.scaled(f"rough{c}", r.fields[f"rough{c}"])))
     return out, made
+
+
+def evaluations_by_batch(rows):
+    """A `...-tel9` capture's evaluations: [(t of its first frame, the
+    count, {cylinder: (t, the raw roughness)}, how many the count says were
+    made since the one before)]. 0x6B5 brings a cylinder a pass and the
+    count with each, so one evaluation's four stand in the frames that show
+    its count; above about 3,000 rpm the count turns before the four are
+    through, and an evaluation has those it had time for."""
+    out, last = [], None
+    for r in rows:
+        if r.page != busframes.CYL:
+            continue
+        b = r.fields["batch"]
+        c = next(int(k[5:]) for k in r.fields if k.startswith("rough"))
+        new = last is None or r.t - last[0] >= GAP_S or b != last[1]
+        if new:
+            step = 0 if last is None or r.t - last[0] >= GAP_S else (b - last[1]) % BATCHES
+            out.append((r.t, b, {}, step))
+        out[-1][2].setdefault(c, (r.t, r.fields[f"rough{c}"]))
+        last = (r.t, b)
+    return out
 
 
 def rises(samples, cleared=False):
@@ -1555,7 +1640,7 @@ def band_learnt(rows):
     learnt; 0.0 if its first frame does, None if none does."""
     first = True
     for r in rows:
-        if r.page == 0:
+        if "band1" in r.fields:
             if r.fields["band1"]:
                 return 0.0 if first else r.t
             first = False
@@ -1566,13 +1651,13 @@ def figures(rows, bursts):
     """Every figure of a stretch of rows, as the reports print them."""
     rough, made = evaluations(rows)
     lam = [m59tel.scaled("lambda", v) for _, v in series(rows, "lambda")]
-    page0 = [r for r in rows if r.page == 0]
+    loads = [v for _, v in series(rows, "load")]
+    counted = [v for _, v in series(rows, "counting")]
     ret = retards(rows)
     return dict(
         rpm=statistics.median(r for _, r in bursts) if bursts else None,
-        load=statistics.median(r.fields["load"] for r in page0) if page0 else None,
-        counting=(sum(r.fields["counting"] for r in page0) / len(page0)
-                  if page0 else None),
+        load=statistics.median(loads) if loads else None,
+        counting=sum(counted) / len(counted) if counted else None,
         rough={c: [v for _, v in rough[c]] for c in CYLINDERS},
         made=made,
         misf={c: sum(n for _, n in v) for c, v in misfires(rows).items()},
@@ -1962,7 +2047,7 @@ def names_against(runs, rows, deviation):
         steps = collections.Counter()
         if run.named:
             for r in rows:
-                if r.page != 0 or not t0 <= r.t <= t1:
+                if "cyl" not in r.fields or not t0 <= r.t <= t1:
                     continue
                 i = bisect.bisect_right(run.T, r.t) - 1
                 if i < 1 or i + 1 >= len(run.T):
@@ -2331,9 +2416,9 @@ def lambda_loop(rows, t0, t1, span=5.0, ring=None):
     lam = [(r.t, r.fields["lambda"]) for r in rows
            if "lambda" in r.fields and t0 <= r.t <= t1]
     front = [(r.t, r.fields["front"]) for r in rows
-             if r.page == 2 and t0 <= r.t <= t1]
+             if "front" in r.fields and t0 <= r.t <= t1]
     rear = [m59tel.scaled("rear", r.fields["rear"]) for r in rows
-            if r.page == 3 and t0 <= r.t <= t1]
+            if "rear" in r.fields and t0 <= r.t <= t1]
     if len(lam) < 100:
         return None
     near = collections.Counter()
@@ -2346,6 +2431,11 @@ def lambda_loop(rows, t0, t1, span=5.0, ring=None):
     ramp = max((k for k in near if k), key=lambda k: near[k], default=None)
     if not ramp:
         return None
+    if busframes.is_new(rows):           # 0x6B4, every pass: three of them on
+        far.clear()
+        for (ta, a), (tb, b) in zip(lam, lam[3:]):
+            if 0.025 < tb - ta < 0.035:
+                far[abs(b - a)] += 1
     per_far = max((k for k in far if k), key=lambda k: far[k], default=None)
     pct = 100.0 / 0x8000
     jumps = []
@@ -2429,8 +2519,9 @@ def report_lambda(path, out=sys.stdout, minutes=None):
     runs = [(r.T[1], r.T[-1]) for r in cylscan.idle_runs(cylscan.read(path, frames))
             if r.T[-1] - r.T[1] >= LAMBDA_RUN_S]
     print(f"{name}: the lambda loop at every standing idle, from the frame "
-          f"(the controller every 10/30 ms, the front probe every 40 ms"
-          + (f" and, on 0x{CAN_ID4:03X}, at every conversion" if ring else "") + ")",
+          + ("(the controller and the front probe at every pass, 10 ms)" if busframes.is_new(rows)
+             else "(the controller every 10/30 ms, the front probe every 40 ms"
+             + (f" and, on 0x{CAN_ID4:03X}, at every conversion" if ring else "") + ")"),
           file=out)
     if not runs:
         print(f"  no standing idle of {LAMBDA_RUN_S:.0f} s", file=out)
@@ -2952,11 +3043,11 @@ def report_faults(name, second, out=sys.stdout, bursts=(), image=None):
     record keeps from its filings."""
     pages = sum(1 for r in second if r.page == 5)
     if not pages:
-        print(f"{name}: no fault page -- no 0x{CAN_ID2:03X} in this capture "
-              "(m59img.py, a recipe ending in -tel3, -tel4, -tel5, -tel6, -tel7 or -tel8)", file=out)
+        print(f"{name}: no fault page -- no 0x{CAN_ID2:03X} and no 0x{busframes.REST:03X} in this "
+              "capture (m59img.py, a recipe ending in -tel3 to -tel9)", file=out)
         return False
     log = fault_log(second)
-    print(f"{name}: the fault memory by 0x{CAN_ID2:03X}'s fault page, "
+    print(f"{name}: the fault memory by 0x{busframes.REST if busframes.is_new(second) else CAN_ID2:03X}'s fault page, "
           f"{pages:,} frames -- read only, as VCDS words a record "
           "(a record is taken when two frames running agree; a change is "
           "dated between the last frame that showed what stood before and "
@@ -3040,9 +3131,8 @@ def _unit(name):
     return m59tel.SCALE2[key][0] if key in m59tel.SCALE2 else ""
 
 
-def report_second(name, rows, second, out=sys.stdout):
-    """The second frame's part of the report: its catch, its place behind
-    0x6B0, each cell's range, the fault memory in a line."""
+def _report_behind(name, rows, second, out):
+    """0x6B1's catch and its place behind 0x6B0."""
     c = caught(second, [])
     print(f"{name}: 0x{CAN_ID2:03X}, the ECU's second frame", file=out)
     sent = c["frames"] + c["lost"]
@@ -3053,6 +3143,34 @@ def report_second(name, rows, second, out=sys.stdout):
           f"the 0x{CAN_ID:03X} of their burst", file=out)
     print("  pages      " + "  ".join(
         f"{p}: {c['pages'][p]:,}" for p in range(8)), file=out)
+
+
+def _report_rest(name, rows, second, out):
+    """0x6B5's and 0x6B6's catch against 0x6B4's, 0x6B6's by its pages,
+    and the tuning's record as the ECU sent it."""
+    fast = len(busframes.passes(rows))
+    cyl = sum(1 for r in rows if r.page == busframes.CYL)
+    pages = collections.Counter(0 if r.page == busframes.PAGE else r.page - busframes.PAGE
+                                if r.page > busframes.PAGE else busframes.m59bus.FAULT_PAGE
+                                for r in second if r.page not in (busframes.FAST, busframes.CYL))
+    rest = sum(pages.values())
+    print(f"{name}: 0x{busframes.CYL:03X}, a cylinder a pass, and 0x{busframes.REST:03X}, "
+          "the rest, every second pass", file=out)
+    print(f"  frames     {cyl:,} and {rest:,}: {100 * cyl / fast:.1f} % of "
+          f"0x{busframes.FAST:03X}'s and {200 * rest / fast:.1f} % of every second one's", file=out)
+    print(f"  0x{busframes.REST:03X}'s pages   " + "  ".join(
+        f"{p}: {pages[p]:,}" for p in range(busframes.m59bus.LAST_PAGE + 1)), file=out)
+
+
+def report_second(name, rows, second, out=sys.stdout):
+    """The second frame's part of the report: its catch, its place behind
+    0x6B0, each cell's range, the fault memory in a line. On a `...-tel9`
+    capture the catch is 0x6B5's and 0x6B6's, and the tuning's record
+    stands behind the cells."""
+    if busframes.is_new(rows):
+        _report_rest(name, rows, second, out)
+    else:
+        _report_behind(name, rows, second, out)
     for field, what, fmt in SECOND_LINES:
         v = [m59tel.scaled2(field, raw) for _, raw in series(second, field)]
         if not v:
@@ -3124,14 +3242,16 @@ def _by_ms(counts):
 def report(name, rows, bursts, out=sys.stdout, second=(), labels=None,
            where=None):
     if not rows:
-        print(f"{name}: no 0x{CAN_ID:03X} frame -- the ECU's image is not "
+        print(f"{name}: no 0x{CAN_ID:03X} frame, nor 0x{busframes.FAST:03X} -- the ECU's image is not "
               "one that sends it (m59img.py, the recipes ending in -tel, "
-              "-tel2, -tel3, -tel4, -tel5, -tel6, -tel7 and -tel8), "
+              "-tel2 to -tel9), "
               "or the capture was filtered without it", file=out)
         return
     c = caught(rows, bursts)
     span = rows[-1].t - rows[0].t
-    print(f"{name}: 0x{CAN_ID:03X}, the ECU's own frame", file=out)
+    new = busframes.is_new(rows)
+    print(f"{name}: 0x{busframes.FAST if new else CAN_ID:03X}, the ECU's own frame"
+          + (" of every pass" if new else ""), file=out)
     line = f"  frames     {c['frames']:,} over {span:,.1f} s"
     if c["bursts"]:
         line += (f"; 0x280 in the same span {c['bursts']:,}: "
@@ -3141,9 +3261,10 @@ def report(name, rows, bursts, out=sys.stdout, second=(), labels=None,
     print(f"  counter    {c['lost']:,} lost by the frame's own count "
           f"({100 * c['lost'] / sent:.2f} %), {c['repeats']:,} sent twice, "
           f"{c['gaps']} gaps of {GAP_S} s or more ({c['gap_s']:,.1f} s)", file=out)
-    print("  pages      " + "  ".join(f"{p}: {c['pages'][p]:,}" for p in range(4)),
-          file=out)
-    after, before, in_pass = timing(rows, bursts)
+    if not new:
+        print("  pages      " + "  ".join(f"{p}: {c['pages'][p]:,}" for p in range(4)),
+              file=out)
+    after, before, in_pass = timing(busframes.passes(rows), bursts)
     if after:
         print(f"  sent       ms after 0x280   {_by_ms(after)}", file=out)
         print(f"             ms before the next   {_by_ms(before)}", file=out)
@@ -3160,7 +3281,7 @@ def report(name, rows, bursts, out=sys.stdout, second=(), labels=None,
           file=out)
     if f["counting"] is not None:
         print(f"  counting   misfire detection in {100 * f['counting']:.0f} % "
-              f"of page 0's frames (014.4)", file=out)
+              + ("of its frames" if new else "of page 0's frames") + " (014.4)", file=out)
     for key, what, fmt, unit in (("altitude", "altitude factor (006.4)", ".2f", ""),
                                  ("add", "032.1", "+.2f", " %"),
                                  ("mul", "032.2", "+.2f", " %")):
@@ -3204,7 +3325,8 @@ def report(name, rows, bursts, out=sys.stdout, second=(), labels=None,
 def report_minutes(name, rows, bursts, out=sys.stdout):
     if not rows:
         return report(name, rows, bursts, out)
-    print(f"{name}: 0x{CAN_ID:03X} minute by minute, cylinders 1 2 3 4 -- "
+    print(f"{name}: 0x{busframes.FAST if busframes.is_new(rows) else CAN_ID:03X} minute by "
+          "minute, cylinders 1 2 3 4 -- "
           "caught: of 0x280's frames; count: misfire detection counting "
           "(014.4); knocks: the retard's rises", file=out)
     numbers = lambda width: " ".join(f"{c:>{width}d}" for c in CYLINDERS)  # noqa: E731
@@ -3233,7 +3355,8 @@ def report_minutes(name, rows, bursts, out=sys.stdout):
 
         mean = {c: statistics.fmean(v) if v else None for c, v in f["rough"].items()}
         top = {c: max(v, default=None) for c, v in f["rough"].items()}
-        share = f"{100 * len(part) / len(beside):5.1f}%" if beside else "     -"
+        share = (f"{100 * len(busframes.passes(part)) / len(beside):5.1f}%" if beside
+                 else "     -")
         rpm = f"{f['rpm']:6.0f}" if f["rpm"] is not None else "     -"
         load = f"{f['load']:3.0f}" if f["load"] is not None else "  -"
         counting = (f"{100 * f['counting']:4.0f}%" if f["counting"] is not None
@@ -3245,6 +3368,51 @@ def report_minutes(name, rows, bursts, out=sys.stdout):
               f"{four(mean, '+.2f', 6)}  {four(top, '+.1f', 5)} | "
               f"{four(f['misf'], 'd', 3)} | {four(f['retard'], '.1f', 4)}  "
               f"{four(f['knocks'], 'd', 2)} | {lam}  {front:>5s} {rear:>5s}", file=out)
+
+
+def report_dump_raw(path, page=None, t0=None, t1=None, second=False, out=sys.stdout):
+    """`--dump` of a `...-tel9` capture: every frame of 0x6B4 to 0x6B6 with
+    its cells **as the ECU holds them**, nothing reckoned (*the owner*:
+    ecu/frames.md). `page`: 0x6B6's that page alone; `second`: 0x6B6
+    alone. False for a capture without them."""
+    frames = canlog.parse_file(path)
+    if not frames or not any(f.can_id == busframes.FAST for f in frames):
+        return False
+    start = frames[0].ts_ms
+    for f in frames:
+        if f.can_id not in busframes.IDS or len(f.data) != 8:
+            continue
+        t = (f.ts_ms - start) / 1000.0
+        if (t0 is not None and t < t0) or (t1 is not None and t > t1):
+            continue
+        got = busframes.m59bus.decode(f.can_id, f.data)
+        if got is None or ((second or page is not None) and f.can_id != busframes.REST):
+            continue
+        if page is not None and got["page"] != page:
+            continue
+        counter = got.pop("counter")
+        where = f"page {got.pop('page')}  " if "page" in got else ""
+        if got.get("faults") is not None:
+            text = m59tel.fault_text(got) or "the fault memory is empty"
+        else:
+            text = "  ".join(f"{k} {v}" for k, v in got.items())
+        print(f"{t:10.3f}  {counter:2d}  0x{f.can_id:03X}  {where}{text}", file=out)
+    return True
+
+
+def report_tuning(path, second, out=sys.stdout):
+    """A `...-tel9` capture's tuning over CAN: each record the ECU showed,
+    with its cells off nought (`ecu/m59tune.py`); nothing for another."""
+    if not busframes.is_new(second):
+        return
+    status = fuel_status(path)
+    release = next((s.get("release") for _, s in reversed(status) if s.get("whole")), None)
+    if release is None:
+        print("  the tuning  not read: no whole 0x6B2 names the release its sum is held to",
+              file=out)
+        return
+    for t, r in busframes.tunings(second, release):
+        print(f"  {t:10.2f} s  the tuning: {busframes.m59tune.words(r)}", file=out)
 
 
 def report_dump(rows, page=None, t0=None, t1=None, out=sys.stdout):
@@ -3291,9 +3459,10 @@ def main(argv=None):
     ap.add_argument("--dump", action="store_true",
                     help="every frame, decoded")
     ap.add_argument("--second", action="store_true",
-                    help="--dump: the second frame's, 0x6B1 (pages 0 to 7)")
-    ap.add_argument("--page", type=int, choices=range(8),
-                    help="--dump: this page only (0 to 3; 0 to 7 with --second)")
+                    help="--dump: the second frame's, 0x6B1 (pages 0 to 7), or 0x6B6 alone")
+    ap.add_argument("--page", type=int, choices=range(9),
+                    help="--dump: this page only (0 to 3; 0 to 7 with --second; "
+                         "of a -tel9 capture 0x6B6's, 0 to 8)")
     ap.add_argument("--faults", action="store_true",
                     help="the fault memory by 0x6B1's fault page: every "
                          "record and every change, and what the ECU stored "
@@ -3400,7 +3569,9 @@ def main(argv=None):
         name = os.path.basename(path)
         if a.dump:
             try:
-                if a.second:
+                if report_dump_raw(path, a.page, a.t0, a.t1, a.second, out=sys.stdout):
+                    pass
+                elif a.second:
                     report_dump_second(second, a.page, a.t0, a.t1, out=sys.stdout)
                 else:
                     report_dump(rows, a.page, a.t0, a.t1, out=sys.stdout)
@@ -3418,6 +3589,7 @@ def main(argv=None):
             report(name, rows, bursts, out=sys.stdout, second=second,
                    labels=labels, where=where)
             report_selection(path, out=sys.stdout)
+            report_tuning(path, second, out=sys.stdout)
     return 0 if found else 1
 
 

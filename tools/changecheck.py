@@ -947,7 +947,7 @@ def frame_part(wcap, path, frames, rows=None):
             out[key] = _mean(v)
             if key == "lambda":
                 out["lambda_sd"] = statistics.pstdev(v)
-    page0 = [r for r in rows if r.page == 0]
+    page0 = [r for r in rows if "counting" in r.fields]
     idle = sampled = 0.0
     for a, b in zip(page0, page0[1:]):
         if not (0.0 < b.t - a.t <= FRAME_GAP_S and at_idle(a.t) and at_idle(b.t)):

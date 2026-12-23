@@ -316,8 +316,8 @@ def ecu_rows(frames, L, lang, window_s=60.0, stood_s=None, goal=None, margin=3.0
     def n(x, d=1):
         return num(lang, f"{x:+.{d}f}").replace("-", "−") if x is not None else "?"
     rough = " / ".join(n(statistics.mean(f["rough"][c]), 2) if f["rough"][c] else "?" for c in cyl)
-    page0 = [r for r in rows_ if r.page == 0]
-    band1 = bool(page0[-1].fields["band1"]) if page0 else None
+    learnt = [r.fields["band1"] for r in rows_ if "band1" in r.fields]
+    band1 = bool(learnt[-1]) if learnt else None
     rough += " (%s)" % L["band1"][band1]
     misf = " / ".join(str(f["misf"][c]) for c in cyl)
 

@@ -61,6 +61,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 sys.path.insert(1, os.path.join(HERE, "..", "ecu"))
+import busframes  # noqa: E402
 import canlog  # noqa: E402
 import closedflag  # noqa: E402
 import ecuframe  # noqa: E402
@@ -89,6 +90,12 @@ try:
         SPARK_RECIPES = json.load(_fh)
 except (OSError, ValueError):
     SPARK_RECIPES = {}
+try:
+    # and so does one with the frames made anew and the tuning (`...-tel9`)
+    with open(os.path.join(HERE, "..", "ecu", "tune_recipes.json"), encoding="utf-8") as _fh:
+        TUNE_RECIPES = json.load(_fh)
+except (OSError, ValueError):
+    TUNE_RECIPES = {}
 
 
 class TrimWindow:
@@ -105,6 +112,7 @@ class TrimWindow:
 
     def __init__(self):
         self.batch = self.t0 = self.seen1 = None
+        self.taken = set()               # the cylinders of this evaluation taken (0x6B5)
         self.settle = self.SETTLE
         self.since = "start"
         self.last = None                 # the last full window's means
@@ -157,6 +165,28 @@ class TrimWindow:
             self.seen1 = self.batch
             self._add(4, f["rough4"]); self._add(2, f["rough2"])
 
+    def one(self, c, batch, rough, now, holds):
+        """A frame of 0x6B5 (a `...-tel9` image): cylinder `c`'s roughness
+        and the count of its evaluation, a cylinder a pass."""
+        fresh = self.t0 is not None and now - self.t0 < ecuframe.GAP_S
+        step = (batch - self.batch) % ecuframe.BATCHES if fresh else 1
+        self.batch, self.t0 = batch, now
+        if not holds:
+            self.settle = self.SETTLE
+            return
+        if step:
+            self.taken = set()
+            if self.settle > 0:
+                self.settle = max(0, self.settle - step)
+            else:
+                self.made += step
+        if self.settle > 0 or not self.made or c in self.taken:
+            return
+        self.taken.add(c)
+        self._add(c, rough)
+        if self.made >= self.N and len(self.taken) == len(CYLS):
+            self.reset("window")
+
     def state(self, target=None):
         """The window so far; `hi`, `lo` and `gap` as the ECU's rule reads
         them, each cylinder less its `target` (`own_target()`, release 7
@@ -184,13 +214,21 @@ def _page_mtime():
         return 0
 
 
+def with_maps(recipe):
+    """The recipe whose maps for each cylinder a recipe holds: itself, or
+    the one a spark recipe or a `...-tel9` one (`tune_recipes.json`)
+    stands on."""
+    for _ in range(len(SPARK_RECIPES) + len(TUNE_RECIPES)):
+        if recipe not in SPARK_RECIPES and recipe not in TUNE_RECIPES:
+            break
+        recipe = (SPARK_RECIPES.get(recipe) or TUNE_RECIPES[recipe]).get("from")
+    return recipe
+
+
 def own_target(recipe):
     """{cylinder: the trim's target, units of roughness} of a recipe, a
     spark recipe's from the one it stands on; {} for one without."""
-    for _ in range(len(SPARK_RECIPES)):
-        if recipe not in SPARK_RECIPES:
-            break
-        recipe = SPARK_RECIPES[recipe].get("from")
+    recipe = with_maps(recipe)
     return {int(c): u for c, u in
             (CYL_RECIPES.get(recipe or "", {}).get("target") or {}).items()}
 
@@ -200,10 +238,7 @@ def own_four(recipe):
     cell), or None for a recipe without its maps here. A spark recipe
     (release 7, the released-pedal table moved on release 6) holds the
     maps of the recipe it stands on."""
-    for _ in range(len(SPARK_RECIPES)):
-        if recipe not in SPARK_RECIPES:
-            break
-        recipe = SPARK_RECIPES[recipe].get("from")
+    recipe = with_maps(recipe)
     maps = CYL_RECIPES.get(recipe or "", {}).get("maps")
     if not maps:
         return None
@@ -406,6 +441,8 @@ class State:
             self._frame0(d, now)
         elif cid == m59tel.CAN_ID2 and len(d) == 8:
             self._frame1(d, now)
+        elif cid in busframes.IDS and len(d) == 8:
+            self._frame9(cid, d, now)
         elif cid == 0x6B2 and len(d) == 8:
             try:
                 st = ecuframe.status_of(d)
@@ -465,6 +502,30 @@ class State:
 
     def _frame0(self, d, now):
         counter, page, fields = m59tel.decode(d)
+        self._caught(counter, now)
+        self.f0.update(fields)
+        self.tw.frame(page, fields, now, self._trim_holds())
+        self._events(fields, now)
+
+    def _frame9(self, cid, d, now):
+        """0x6B4, 0x6B5 and 0x6B6 (a `...-tel9` image), by the older
+        frames' names (busframes.py)."""
+        counter, page, one, two = busframes.fields_of(cid, d, self.rpm) or (0, 0, {}, {})
+        if page == busframes.FAST:
+            self._caught(counter, now)
+        self.f0.update(one)
+        if page == busframes.CYL:
+            c = (counter & 3) + 1
+            self.tw.one(c, one["batch"], one[f"rough{c}"], now, self._trim_holds())
+        self._events(one, now)
+        if page == busframes.FAULT_ROW:
+            self._faults(two, now)
+        else:
+            self.f1.update(two)
+            if "spark" in two:
+                self._spark(two["spark"], now)
+
+    def _caught(self, counter, now):
         # the share of the ECU's frames that reached the laptop, the last
         # minute, by the frame's own counter (ecuframe.caught()'s rule)
         if self.f0_last is not None and now - self.f0_last[0] < ecuframe.GAP_S:
@@ -474,27 +535,28 @@ class State:
         self.f0_last = (now, counter)
         while self.catch_hist and now - self.catch_hist[0][0] > WINDOW_S:
             self.catch_hist.popleft()
-        self.f0.update(fields)
-        self.tw.frame(page, fields, now, self._trim_holds())
-        if page == 0:
+
+    def _events(self, fields, now):
+        """Band 1 learnt, a retard's rise, a misfire's count, of the cells
+        a frame brings."""
+        if "band1" in fields:
             b = bool(fields["band1"])
             if self.band1_start is None:
                 self.band1_start = b
             if b and self.band1 is False:
                 self.band1_at = now
             self.band1 = b
-        elif page == 2:
-            for c in CYLS:
-                v = fields[f"retard{c}"]
+        for c in CYLS:
+            v = fields.get(f"retard{c}")
+            if v is not None:
                 p = self.retard_prev.get(c)
                 if p is not None and v > p:
                     self.knock_rises[c].append(now)
                     self.knock_total[c] += 1
                 self.retard_max[c] = max(self.retard_max[c], v)
                 self.retard_prev[c] = v
-        elif page == 3:
-            for c in CYLS:
-                v = fields[f"misf{c}"]
+            v = fields.get(f"misf{c}")
+            if v is not None:
                 p = self.misf_prev.get(c)
                 if p is not None and v != p:
                     step = (v - p) & 0xFF
@@ -509,6 +571,9 @@ class State:
             if "spark" in fields:
                 self._spark(fields["spark"], now)
             return
+        self._faults(fields, now)
+
+    def _faults(self, fields, now):
         n = fields.get("faults", 0)
         if self.faults_n is not None and n < self.faults_n:
             self.records = {i: r for i, r in self.records.items() if i < n}

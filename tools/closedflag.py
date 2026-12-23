@@ -148,7 +148,7 @@ def sides(rows, floor, turns, tel, second):
     the turn itself, not of what the load does after a release. The load is 0x6B0's last at the flip,
     None without one."""
     load = [(r.t, r.fields["load"]) for r in tel
-            if r.page == 0 and "load" in r.fields]
+            if "load" in r.fields]
     load_t = [t for t, _ in load]
     spark = [(r.t, m59tel.scaled2("spark_all", r.fields["spark_all"]))
              for r in second if "spark_all" in r.fields]
@@ -185,7 +185,7 @@ def cuts(rows, floor, tel):
     for every fuel cut with the car moving: 0x280's b1 at 0. The load is
     0x6B0's last at the cut's start, None without one."""
     load = [(r.t, r.fields["load"]) for r in tel
-            if r.page == 0 and "load" in r.fields]
+            if "load" in r.fields]
     load_t = [t for t, _ in load]
     out, i, n = [], 0, len(rows)
     while i < n:
@@ -251,7 +251,7 @@ def read(path):
            "chatter": len(chat), "episodes": count, "turns": turns,
            "in_chatter": set(chat), "sides": None, "counts": None,
            "cuts": None}
-    if any(f.can_id == m59tel.CAN_ID2 for f in frames):
+    if any(f.can_id in (m59tel.CAN_ID2, ecuframe.busframes.FAST) for f in frames):
         tel, _, second = ecuframe.read_both(path, frames)
         out["sides"] = sides(rows, floor, turns, tel, second)
         out["counts"] = counts(rows, turns, tel)

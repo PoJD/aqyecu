@@ -104,13 +104,13 @@ FIXTURES = os.path.join(ROOT, "test", "fixtures")
 VCDS = os.path.join(FIXTURES, "vcds")
 STEPS = ("register", "faults", "lamp", "frame", "lambda", "probe", "cylinders",
          "knock", "share", "change")
-ECU_FRAME = "t6B0"
+ECU_FRAME = ("t6B0", "t6B4")           # the second: a recipe ending in -tel9
 #: The second frame, of a recipe ending in -tel3, -tel4, -tel5, -tel6, -tel7 or -tel8 (`ecuframe.py`, *The
 #: second frame*): 003, 004, 055 ... and the fault memory.
-ECU_FRAME2 = "t6B1"
+ECU_FRAME2 = ("t6B1", "t6B6")
 #: The front probe at every conversion, of a recipe ending in -tel7 or -tel8
 #: (`ecuframe.py --probe`).
-ECU_FRAME4 = "t6B3"
+ECU_FRAME4 = ("t6B3", "t6B4")
 
 
 def fixture(arg):
@@ -128,8 +128,8 @@ def number(path):
 
 
 def has_frame(path, frame=ECU_FRAME):
-    """True when the capture carries 0x6B0 -- or `frame` -- (read until
-    the first one)."""
+    """True when the capture carries 0x6B0 or 0x6B4 -- or `frame`, one
+    identifier or several -- (read until the first one)."""
     with open(path, encoding="ascii", errors="replace") as f:
         return any(line.startswith(frame) for line in f)
 
@@ -265,7 +265,7 @@ def step_frame(path, a, out):
     run("the camshaft's mark and knockbus's pulls against the frame",
         [tool("ecuframe.py"), "--bus", path], out)
     if has_frame(path, ECU_FRAME4):
-        run("the front probe at every conversion, 0x6B3",
+        run("the front probe at every conversion, 0x6B3 or 0x6B4",
             [tool("ecuframe.py"), "--probe", path], out)
 
 

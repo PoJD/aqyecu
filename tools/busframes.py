@@ -1,0 +1,124 @@
+#!/usr/bin/env python3
+"""The ECU's frames of a `...-tel9` image, 0x6B4, 0x6B5 and 0x6B6, in the
+shape this folder's readers know.
+
+Written 23/12/2026 with the image that sends them (release 11;
+ecu/frames.md: the ECU's raw cells, each once, *the owner*). The bytes are
+described once, in `ecu/m59bus.py`, and read through it. The readers were
+written on the older frames -- 0x6B0 (four pages), 0x6B1 (eight) and 0x6B3
+(the front probe at every pass) -- as rows of named fields, so a new frame
+is given the older fields' names and units here, and one reader serves a
+capture of either kind. **Nothing of an old capture is read by this file.**
+
+**Where the two designs are not alike**
+
+* **a row holds what one frame holds**: one cylinder's roughness, misfires
+  and retard (`rough3`, `misf3`, `retard3`) in a row of 0x6B5 every 40 ms,
+  the lambda controller and the front probe in every row of 0x6B4, 10 ms
+  apart. A reader goes by the field, not by the page's number;
+* **`air` is the air mass meter's own** (`CD6E`, half of it: register `4E`,
+  which the older frame sent, is that in a steady state). `4E` was the load
+  the ECU settled on turned back into air: under the load's cap, and while
+  the load's filter is catching up, the two part, and this one is the air
+  that came in. `load_raw`, the load before the cap, is reckoned from it and
+  0x280's engine speed (`LOAD_OF_AIR`);
+* **`load` is `A6`**, a hundredth of the word sent (`load_word`), as the
+  ECU itself makes it;
+* the front probe comes once a pass, its age unknown: the A/D scan's place
+  is not sent (3 to 7 ms on the captures that carry it, `102`-`116`).
+
+`page` of a row is the frame's identifier (0x6B4, 0x6B5), or for 0x6B6
+`PAGE + its page`; **the fault memory keeps the older frame's 5**
+(`FAULT_ROW`), which every reader of it goes by."""
+import os
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+sys.path.insert(1, os.path.join(HERE, "..", "ecu"))
+import m59bus  # noqa: E402
+import m59tune  # noqa: E402
+
+FAST, CYL, REST, IDS = m59bus.FAST, m59bus.CYL, m59bus.REST, m59bus.IDS
+PAGE = 0x6B60                     # a 0x6B6 row's page: this and the frame's own
+FAULT_ROW = 5
+#: The load before the cap (`CD70`) = `CD6E` x this / the engine speed: the
+#: ECU's constant over two (0x0DC5F-0x0DC74), as `4E` / (`CD70` x rpm) reads
+#: on `97`, `102`, `115` and `116`: 1.683, 1.685, 1.683 and 1.687e-5.
+LOAD_OF_AIR = 1.0 / (2 * 1.685e-5)
+#: the fields the readers look for in the first frame's rows
+FIRST = {"front", "lambda", "cyl", "counting", "batch", "band1", "load", "load_word",
+         "rear", "altitude", "adapt_add", "adapt_mul", "loop"}
+
+
+def _digits(f):
+    """`ecuframe._derived()`'s digits, of the cells a page holds."""
+    if "idle_c5" in f:
+        f["idle_state"] = ((f["idle_c5"] >> 6 & 1) << 2 | (f["idle_c4"] >> 1 & 1) << 1
+                           | f["idle_c5"] & 1)
+    if "loop_front" in f:
+        f["loop1"] = (f["loop_front"] & 1) << 1 | f["loop_front"] >> 2 & 1
+        f["loop2"] = (f["loop_front"] >> 1 & 1) << 1 | f["loop_rear"] >> 1 & 1
+        f["heat1"], f["heat2"] = f["heat_front_on"] & 1, f["heat_rear_on"] & 1
+
+
+def fields_of(can_id, data, rpm=None):
+    """One frame: (its counter, its row's page, the first frame's fields,
+    the second's), either {} where it carries none; None for no frame of
+    these. `rpm`: the engine speed then, for `load_raw`."""
+    f = m59bus.decode(can_id, data)
+    if f is None:
+        return None
+    counter = f.pop("counter")
+    if can_id == FAST:
+        maf = f.pop("maf")
+        second = {"maf": maf, "air": maf >> 1, "plate": f.pop("plate"), "spark": f.pop("spark")}
+        if rpm:
+            second["load_raw"] = min(round(maf * LOAD_OF_AIR / rpm), 0xFFFF)
+        f["counting"] = not f.pop("nocount")
+        return counter, FAST, f, second
+    if can_id == CYL:
+        c = f.pop("cylinder")
+        p = m59bus.place_of(c)
+        first = {f"rough{c}": f["rough"], f"misf{c}": f["misf"], f"retard{c}": f["retard"],
+                 "batch": f["batch"], "band1": bool(f["band"])}
+        return counter, CYL, first, {f"knock_s{p}": min(f["knock"] >> 3, 0xFF),
+                                     f"factor{c}": f["factor"]}
+    page = f.pop("page")
+    if page == m59bus.FAULT_PAGE:
+        return counter, FAULT_ROW, {}, f
+    if page == 0:
+        f["load_word"] = f["load"]
+        f["load"] = min(f["load"] // 100, 0xFF)
+    _digits(f)
+    first = {k: v for k, v in f.items() if k in FIRST}
+    return counter, PAGE + page, first, {k: v for k, v in f.items() if k not in FIRST}
+
+
+def is_new(rows):
+    """Whether `ecuframe.read_both()`'s rows are of these frames."""
+    return any(r.page >= FAST for r in rows[:20])
+
+
+def passes(rows):
+    """The rows of the frame sent on every pass: 0x6B0's all, or 0x6B4's."""
+    return [r for r in rows if r.page == FAST] if is_new(rows) else rows
+
+
+def tunings(second, release):
+    """[(t, the tuning's record read by `m59tune.read()`)], a line for every
+    record that differs from the one before; its two halves come on two
+    pages, 40 ms apart, and one that does not read whole is taken only
+    where it stood so twice."""
+    out, half, last = [], None, None
+    for r in second:
+        if r.page == PAGE + m59bus.TUNE_PAGES[0]:
+            half = [r.fields[f"tune{k}"] for k in range(7)]
+        elif r.page == PAGE + m59bus.TUNE_PAGES[1] and half is not None:
+            data = bytes(half + [r.fields[f"tune{k}"] for k in range(7, 14)])
+            half = None
+            got = m59tune.read(data, release)
+            if (got["whole"] or data == last) and (not out or out[-1][1] != got):
+                out.append((r.t, got))
+            last = data
+    return out
