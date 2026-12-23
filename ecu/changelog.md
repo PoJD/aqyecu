@@ -17,8 +17,8 @@ SHA-256. The images before that go by the recipe's name.
 
 | Release | Recipe | SHA-256 | In the car | First capture |
 |---|---|---|---|---|
-| 10 | `cylb-adv8-swing6-throttle-gate-wot4-air-target-closed-cut-cap-tel9` | `3a341476…a590` | **not yet: the next write**, with the converter that reads it (7.1) | |
-| **9** | `cylb-adv8-swing6-throttle-gate-wot4-air-target-closed-cut-tel8` | `eff80e17…43ca` | **23/12/2026, 01:49 — in the ECU now** | `116` |
+| **10** | `cylb-adv8-swing6-throttle-gate-wot4-air-target-closed-cut-cap-tel9` | `3a341476…a590` | **23/12/2026, 22:12 — in the ECU now**, with the converter's 7.1 | `117` (the engine stopped) |
+| 9 | `cylb-adv8-swing6-throttle-gate-wot4-air-target-closed-cut-tel8` | `eff80e17…43ca` | 23/12/2026, 01:49 | `116` |
 | 8 | `cylb-adv8-swing6-throttle-gate-wot4-air-target-tel8` | `7afbdac2…` | never (the base of 7) | |
 | 7 | `cylb-adv8-swing6-throttle-gate-wot4-air-target-closed-tel8` | `10fdeee6…b6cf` | 22/12/2026, 22:35 | `115` |
 | 6 | `cylb-adv8-swing6-throttle-gate-wot4-air-tel8` | `5a8fdb09…30f8` | 21/12/2026, late evening | `104` |
@@ -81,7 +81,7 @@ Nothing. What comes before release 10 is written joins it, under its number.
 
 ---
 
-## Release 10 — built 23/12/2026, not written yet
+## Release 10 — written 23/12/2026, 22:12
 
 SHA-256 `3a341476d08fddb87d2a56b04749221f8cf66d2b18f8457c4eab07de6402a590`;
 8,429 bytes from release 9, nearly all of them the frames' code. **All of

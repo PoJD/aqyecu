@@ -4667,3 +4667,18 @@ supply at the idle does not tell the days before from the days after
     (S4); 032 −4.69 / +7.81; Fault, RxLost and `UNHEALTHY` 0.
   - *felt* (*the owner*): the start of the idle worse, before the trim had
     learnt properly.
+
+## 23 December 2026, evening — release 10 written, the converter on 7.1; the check before the start
+
+- **Repairs:** release 10 over release 9 (22:12, first try, the checksum
+  matched), then the other units' codes and 098 by VCDS, the owner; the
+  converter on 7.1 since earlier the same day.
+- **Tests:** the check with the engine stopped, two captures of 40 s, `117`
+  and `118`: every new frame's cell where it belongs, the image's own four,
+  the trim on, the tuning at nought, the fault page empty; **NO GO on the rate
+  of 0x6B6 alone, which was the adapter's loss and not the ECU's**
+  (`test/fixtures/README.md`, `117`), the tools put right and both GO. The
+  engine not started on them, nothing sent.
+- **Changes after:**
+  - *measured:* before the write Adapt1 −4.69, Adapt2 +7.81, no fault.
+  - *not known:* everything with the engine running.

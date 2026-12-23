@@ -150,8 +150,7 @@ ecu/              the engine ECU (M5.9.2): Stage Z's image tools; no image
                   `cut` shows the rule and runs it, `recipe …
                   --cut-load A6` turns it, its first image
                   `…-air-target-closed-cut-tel8`, **release 9, written
-                  23/12 night and read on `116`: the image in the
-                  ECU**; `ecu/README.md`, *The
+                  23/12 night and read on `116`**; `ecu/README.md`, *The
                   overrun's fuel cut*; **the load's cap is
                   `sparkmap.py`'s as well** (*the maintainer*, 23/12:
                   the hesitation after an upshift, S32): `cap` shows
@@ -215,9 +214,9 @@ ecu/              the engine ECU (M5.9.2): Stage Z's image tools; no image
                   the image (`ecu/tune_recipes.json`, the code kept by
                   version in `ecu/tel9_code.json`) and `image` the
                   checks on it; **release 10, `…-cut-cap-tel9`,
-                  built 23/12 on release 9 with the load's cap in it, not
-                  written: the next write, with the converter that reads
-                  its frames** (canfuel's 7.1; one without the other shows
+                  release 9 with the load's cap in it, written 23/12
+                  evening: the image in the ECU, with the converter
+                  that reads its frames** (canfuel's 7.1; one without the other shows
                   "not known"); **after its first drive the fuel at part
                   throttle and the spark at full throttle are found by
                   driving** (*the maintainer*, 23/12: each step read on the
@@ -861,7 +860,7 @@ his phone. Check the platform and for a VCDS install; if unclear, ask once.
   a SET may be sent with the engine running too** (`--running`, *the
   maintainer*, 21/12 evening: C16 built into the same image; **from
   release 5 the ECU takes it only with the car standing at the idle**,
-  and every line at the car carries `--release 9`, the release in the
+  and every line at the car carries `--release 10`, the release in the
   ECU, which sends nothing to an image of another release) — on his
   word for that one request like every other; its lines go to him and into
   the session's commit; without `--confirm` it only listens. **Nothing

@@ -267,12 +267,16 @@ class TestFixtureContent(unittest.TestCase):
                 "110_tel8r6c14s2_z1.txt", "111_tel8r6c14s3_z1.txt",
                 "112_tel8r6c14s4_z1.txt", "113_tel8r6c14F_z1.txt",
                 "114_tel8r6c14b6_z1.txt", "115_tel8r7_z1.txt",
-                "116_tel8r9_z1.txt"}
+                "116_tel8r9_z1.txt",
+                "117_tel9r10look1_z1.txt", "118_tel9r10look2_z1.txt"}
     ACCEPTED_IDS = {0x1A0, 0x280, 0x288, 0x320, 0x420, 0x480}
     #: From 10/11/2026 the filter keeps 0x520 as well, for the odometer
     #: (the maintainer's request; canfuel's docs/firmware/can-decoding.md, *The bus
     #: byte by byte*). Fixtures cut before it carry the six alone.
     KEPT_FROM_10_11 = {0x520}
+    #: From release 10 (23/12/2026, a recipe ending in -tel9) the status and
+    #: the three frames made anew, in the place of 0x6B0, 0x6B1 and 0x6B3.
+    KEPT_MADE_ANEW = {0x6B2, 0x6B4, 0x6B5, 0x6B6}
     #: From the first capture on an image that sends it (a recipe of
     #: ecu/m59img.py ending in `-tel` or `-tel2`; plan.md, 18/12/2026) the filter
     #: keeps the ECU's own frame as well, read by tools/ecuframe.py: `89`
@@ -332,7 +336,9 @@ class TestFixtureContent(unittest.TestCase):
                                      | self.KEPT_WITH_THE_ECUS_FRAME
                                      | self.KEPT_WITH_THE_SECOND_FRAME
                                      | self.KEPT_WITH_THE_STATUS
-                                     | self.KEPT_WITH_THE_PROBE), name)
+                                     | self.KEPT_WITH_THE_PROBE,
+                                     self.ACCEPTED_IDS | self.KEPT_FROM_10_11
+                                     | self.KEPT_MADE_ANEW), name)
                 continue
             unexpected = seen - self.REGULAR_IDS - self.ONE_SHOT_IDS
             self.assertEqual(unexpected, set(), f"{name}: unknown IDs")

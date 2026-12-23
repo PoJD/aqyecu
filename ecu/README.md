@@ -1363,7 +1363,7 @@ these tables or constants.
   6,000 rpm stands on into the next gear. **What else of banks 4 and 7
   is as old up there is not read.** **The way out is release 10**, next:
 
-#### The load's cap at the top row — in release 10, built 23/12/2026 at the desk, not written yet
+#### The load's cap at the top row — in release 10, written 23/12/2026
 
 **Asked by the owner** (23/12: the hesitation after an upshift a symptom
 of its own, `docs/engine-health/open.md` S32, and its fix built at once for
@@ -6010,7 +6010,7 @@ reasoned, the crystal not read off the board*):
   and the next start is the last record's again.
 - **The filter of a capture is `…-tel7`'s** (`|6B0|6B1|6B2|6B3`).
 
-## The frames made anew and the tuning over CAN — `…-tel9`: release 10, built 23/12/2026 at the desk, not written yet
+## The frames made anew and the tuning over CAN — `…-tel9`: release 10, written 23/12/2026
 
 *The owner*, 23/12/2026: the frames designed clean, the ECU's raw values,
 nothing sent twice, the converter and the MFD changed with them; and the
@@ -6079,7 +6079,7 @@ reaches the idle.
   together; run whole at the desk the ECU comes past it only with the pedal
   released, so a step at full throttle was accepted, shown on 0x6B6 and
   never reached a coil (*The gate before a write*). Release 10 was built
-  anew with it, not written yet.
+  anew with it, and written 23/12/2026.
 - **The fuel goes in the lookup's wrapper** this project already has (bank 7).
 - **The record lives in the kept RAM**, `C730`–`C74F`: the one in force and
   the copy a KEEP makes.

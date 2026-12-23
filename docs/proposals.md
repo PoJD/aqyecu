@@ -31,7 +31,7 @@ at home. A symptom or hypothesis by its number (S1, H13) is `open.md`'s.
 
 ## Where the work stands, and what holds it up — 23/12/2026
 
-**The image in the ECU holds the symptom, not the cause**:
+**The image that was driven holds the symptom, not the cause**:
 `…-air-target-closed-cut-tel8`, release 9, a fuel factor for each cylinder,
 the ECU trimming the four
 itself at a standing idle (*the owner*, 22/12: left running) with a
@@ -43,7 +43,7 @@ ranking: `engine-health/open.md`, *The idle's candidates, ranked*);
 release 7 (22/12) took the spark's step out at a light pedal and release 9
 (23/12, `116`) the fuel cut at a held one, and with them the jerking there
 (S12, closed 23/12); the jerk as the pedal is released stays (S31).
-**Release 10 is built and is the next write, with the converter that reads
+**Release 10 is in the ECU since 23/12 evening, not driven yet, with the converter that reads
 it**: the load's cap that holds the engine after an upshift (S32), the frames
 made anew and the spark and the fuel moved over CAN. **After its first drive
 the fuel and the spark are found with it, a step at a time** (*the owner*,
