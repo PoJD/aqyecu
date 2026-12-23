@@ -1,6 +1,6 @@
 {
  "3a341476d08fddb87d2a56b04749221f8cf66d2b18f8457c4eab07de6402a590": {
-  "format": 1,
+  "format": 2,
   "passed": true,
   "date": "23/12/2026",
   "recipe": "cylb-adv8-swing6-throttle-gate-wot4-air-target-closed-cut-cap-tel9",
@@ -171,11 +171,31 @@
     "check": "the tuning at the outputs",
     "passed": true,
     "words": "two steps later at full throttle: -1.51 deg at the coils at 3,000 rpm (load 153), -0.01 at 2,500 and half throttle and -0.28 at a light load; cylinder 1 two steps richer: +1.5 % at its injector at 2,500 rpm (load 49), the others within 0.1 %"
+   },
+   {
+    "check": "a pass in time at 5,250 rpm, the car's pace",
+    "passed": true,
+    "words": "a pass 10.38 ms at 5,250 rpm, the original's 9.99; 0 resets"
+   },
+   {
+    "check": "a pass in time at 6,150 rpm, the car's pace",
+    "passed": true,
+    "words": "a pass 11.42 ms at 6,150 rpm, the original's 10.99; 0 resets"
+   },
+   {
+    "check": "an upshift 1/2, the car's pace",
+    "passed": true,
+    "words": "the load cut to an old cap for 0.00, 0.00 s, 146 at the end; the image before 0.38, 0.00 s"
+   },
+   {
+    "check": "an upshift 2/2, the car's pace",
+    "passed": true,
+    "words": "the load cut to an old cap for 0.00, 0.00 s, 146 at the end; the image before 0.40, 0.03 s"
    }
   ]
  },
  "eff80e17406d97a8ea91208090f0acf4fb9e2488e452cb76cf4869c3150643ca": {
-  "format": 1,
+  "format": 2,
   "passed": true,
   "date": "23/12/2026",
   "recipe": "cylb-adv8-swing6-throttle-gate-wot4-air-target-closed-cut-tel8",
@@ -349,6 +369,26 @@
     "check": "the tuning at the outputs",
     "passed": true,
     "words": "the image has no tuning over CAN"
+   },
+   {
+    "check": "a pass in time at 5,250 rpm, the car's pace",
+    "passed": true,
+    "words": "a pass 10.19 ms at 5,250 rpm, the original's 9.99; 0 resets"
+   },
+   {
+    "check": "a pass in time at 6,150 rpm, the car's pace",
+    "passed": true,
+    "words": "a pass 11.35 ms at 6,150 rpm, the original's 10.99; 0 resets"
+   },
+   {
+    "check": "an upshift 1/2, the car's pace",
+    "passed": true,
+    "words": "the load cut to an old cap for 0.38, 0.00 s, 143 at the end; the image before 0.39, 0.00 s"
+   },
+   {
+    "check": "an upshift 2/2, the car's pace",
+    "passed": true,
+    "words": "the load cut to an old cap for 0.40, 0.03 s, 146 at the end; the image before 0.39, 0.01 s"
    }
   ]
  }
