@@ -296,6 +296,13 @@ part-load cell's positive taken back at the idle — the two together at
 the warm idle +1.0 % — and the ECU's own fault limits are ±22.7 and
 ±17.2 %, not VW's ±10 (`lambda-adaptation.md`, *Where it stands*).
 
+**The mixture by cylinder off the idle, read for the first time** (23/12,
+at the desk, on six drives; S4, *The mixture by cylinder off the idle*):
+it is the fuel maps' own rows that part the cylinders there, 3 and 4 up
+to 3 % richer; the engine adds about a step, where at the idle 4 reads 4
+to 5 richer than 1. **The ranking unchanged**; the maps' part is
+`../proposals.md` C23, an option.
+
 **C14's evening — one contrast at a time** (`109`–`114`, six standing
 stops; S1, *One contrast at a time*). *Measured*: each contrast answered
 its own bytes, 32 and 36 mV for eight steps (36 predicted) — **but 59°
@@ -4551,9 +4558,51 @@ one place, with the four cylinders' work the same; at part load and
 one unit. What the crank cannot say, the knock control says in part (2
 the cylinder that knocks, 4's field almost never moving: the best
 filled against the least), and the front probe by cylinder off the
-idle would say for the mixture (`../proposals.md` F8). **Not a new
+idle says for the mixture (*The mixture by cylinder off the idle*,
+below). **Not a new
 symptom** (*the owner's decision*, 22/12): the same observation as
 19/12's, S4's own third part.
+
+**The mixture by cylinder off the idle** (23/12, for *the owner's*
+question whether `../proposals.md`'s F8 could serve C23; `102`, `103`,
+`107`, `109`, `115` and `116`, 38 minutes steady on the lambda loop at
+1,500–3,600 rpm; `tools/probedrive.py`). The front probe at every
+conversion (0x6B3) read against the engine's cycle as at the idle (S1,
+*The mixture by cylinder, from the front probe*), the phase kept through
+the drive by the ECU's own cylinder counter. The first try, 22/12, took
+the size of two-second pieces and found the noise; added up with its
+sign over minutes **the ripple is there on every drive** (*measured*):
+
+| mV, error 0.4–2.4 | `A6` 30–40 | 40–50 | 50–60 | 60–75 | 75–95 | 95–130 |
+|---|---|---|---|---|---|---|
+| 1,500–1,900 rpm | 6.7 | 12.3 | 13.1 | 14.1 | 12.9 | |
+| 1,900–2,200 | 5.7 | 9.6 | 10.5 | 11.8 | 10.1 | 8.7 |
+| 2,200–2,600 | 3.4 | 5.8 | 8.5 | 9.7 | 7.8 | 5.6 |
+| 2,600–3,000 | 1.6 | 3.6 | 5.6 | 6.0 | 6.2 | 4.4 |
+| 3,000–3,600 | 0.3 | 2.4 | 4.9 | 4.5 | 5.4 | |
+
+(46 to 80 at the warm idle; 0.1 to 3.8 at 0.8 of the frequency beside
+it.) Its angle turns with the load and the speed as a volume of gas on
+its way to the probe makes it, one law on every drive.
+- **It is the maps' own** (*measured*, by that law): 3 and 4 are fed 0
+  to 4 steps of 1/128 over 1 and 2 there, and the ripple follows those
+  steps. **What the engine adds is about a step**: 1 less 4 −0.4 to
+  −0.8 (±0.3), 2 less 3 +0.6 to +0.7 (±0.2), whichever lag the probe is
+  given; `116` alone −1.2 to −1.8 and +0.8 to +1.1 (±0.5 to 1.2).
+- **The check**: a step's angle carried back to the idle by the law
+  stands 7 to 23° from the one fitted on the idle's bytes, which this
+  reading does not use. The cylinders are named right.
+- **At the idle 4 reads 4 to 5 steps richer than 1 at equal bytes; off
+  it about one.** *Reasoned*: an injector that flows more flows more at
+  every speed, so injector 4 against 1 (H7) is not what parts them at
+  the idle; less air into 4 there, or air at 1's exhaust branch (H2),
+  each shrinking as the engine breathes more, still fit.
+- **3 is not lean of 2 by more than a step off the idle either.** What
+  it gives short under load (3 less 2, below nought on every drive) is
+  no want of fuel.
+- **Not read**: the pair 1 and 4 against 2 and 3; full throttle, open
+  loop; the two contrasts' gains apart, since the maps moved both
+  together. What it opens for the fuel maps: `../proposals.md` C23.
 
 **The stroke's scatter by load** (the same script; the four cylinders'
 standard deviation of an evaluation, the median of the drives): 0.9 at
@@ -5561,7 +5610,11 @@ of the fuel factor (2–5 %) lean of 4 at equal bytes on every stop**,
 which air at 1's branch would give — and so would injector 4 against 1,
 or less air into 4: a weak possible for the first zone at 1, not told
 apart; it would add fuel at the idle, a per cent at most on the four's
-mean, where 032 takes fuel away.
+mean, where 032 takes fuel away. **23/12: off the idle about one step is
+left of it** (S4, *The mixture by cylinder off the idle*) — as air at 1's
+branch would do, its share falling as the exhaust's flow grows, and as
+an injector would not (*reasoned*); less air into 4 at the idle fits too.
+No change to its mark.
 
 **1/12 (`56`, S29)**: the new rear probe swings with the front, 0.3 s
 behind, from the third minute of a warm stop and at once at short stops,
@@ -5786,8 +5839,10 @@ and the ECU's driver (H4). **21/12, the front probe by cylinder**
 again from another side, its wiring and driver with it; **4 reads 2–5 %
 richer than 1 at equal bytes**, which injector 4 flowing that much over
 1 would give (a pair of injectors a few per cent apart is ordinary,
-*general*), or less air into 4, or air at 1's exhaust branch (H2) — not
-told apart. The rail's pressure is common to the four and not in a
+*general*), or less air into 4, or air at 1's exhaust branch (H2).
+**23/12: off the idle 4 reads about one step richer, not 4 to 5** (S4,
+*The mixture by cylinder off the idle*) — against the injector, whose
+flow would part them at every speed (*reasoned*). The rail's pressure is common to the four and not in a
 contrast inside a pair.
 
 | S1 | S1s | S2 | S3 | S4 | S5 | S11 | S14 | S17 | S19 | S22 | S29 | S32 |

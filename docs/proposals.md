@@ -74,7 +74,7 @@ load for it (`engine-health/open.md` S4, *The whole range on the frame*;
 S3, *Off the idle on the frame*; S5; `engine-health/lambda-adaptation.md`,
 *The loop by engine speed and load*). **What the data carry, strongest
 first**: the fuel maps from 1,480 rpm,
-which nothing has ever fitted (C23, with F8 before it); the trim's four
+never fitted, and read by cylinder since 23/12 (C23); the trim's four
 through a cold start (C24); the knock at part throttle (C26, E12); the
 crank wheel's pair in the ECU's roughness (C25);
 the spark with the pedal released (taken into `plan.md` 22/12 night as
@@ -93,7 +93,8 @@ step out is release 7, in the ECU since 22/12 night, S12 reopened on it (closed 
 change to the ECU** (the knock at part throttle was three knocks and a
 stored value — the rule that counts a knock was changed for it in
 `ecuframe.py` and in the converter; the fuel factor runs at every
-load, and nothing measures a cylinder's mixture off the idle); **C30,
+load, and nothing measured a cylinder's mixture off the idle then —
+`tools/probedrive.py` does since 23/12, C23); **C30,
 what release 7 leaves, and C25's gate last**, each on what release 7's
 drive showed (22/12 night, `115`; **C33, the fuel cut held to a pedal let go**, came of it and was taken into `plan.md` by him on 23/12; **C34**, the cut's end, is what its image leaves, **C35** what the counts at the switch were traced to; **C36**, the load's cap that holds the engine after an upshift, C3 read to its end, was taken into `plan.md` by him the same day as release 10); **C31, a target of a cylinder's own for the trim**, read
 and replayed the same night at his question, **taken by him into
@@ -380,40 +381,50 @@ bank is opened for something else — not an image of its own.
 ### C23. The fuel maps from 1,480 rpm — each cylinder's by a measurement
 
 *New 22/12, from the whole range read on the frame (`engine-health/open.md`
-S4, *The whole range on the frame*); read at the desk the same evening.*
-The four maps' rows at 800 and
-1,000 rpm were fitted on this engine; **the four rows from 1,480 rpm
-never were**. They are the factory's one map — 130 to 133, made for the
-two end cylinders, 1 and 4 — handed to 3 and 4 when `fuel34b` moved the
-mask for the idle's sake, and every image since has kept them
-(`ecu/README.md`, *A factor for each cylinder*): off the idle 3 and 4
-get up to 3.1 % more fuel than 1 and 2, where the factory fed 1 and 4.
-*Measured*: the move changed nothing the crank can see — 4 is two to
-four per cent of a stroke short of 1, and 3 of 2, under load on both
-splits — so **the rows are no lever on a cylinder's work**; they set
-each cylinder's mixture, which nothing has read off the idle.
+S4, *The whole range on the frame*); **measured 23/12** with F8's tool,
+`tools/probedrive.py` (S4, *The mixture by cylinder off the idle*).*
+The four maps' rows at 800 and 1,000 rpm were fitted on this engine;
+**the four rows from 1,480 rpm never were**. They are the factory's one
+map — 130 to 132 where it feeds, made for the two end cylinders, 1 and 4
+— handed to 3 and 4 when `fuel34b` moved the mask for the idle's sake,
+and every image since has kept them (`ecu/README.md`, *A factor for each
+cylinder*).
 
-**The desk reading, 22/12 evening.** (1) **The factor runs at every
-load, full throttle with it**: the gate at `0x1F08A` is the start
-(register `88` bit 2, set under 240 rpm and cleared over 680–760) and
-the camshaft's phase known (`7B` bit 6) — neither is the load
-(`ecu/README.md`, *A factor for each cylinder*, *The gate*). So the
-rows 3 and 4 hold at load 110–130 are fed in every pull. (2) **F8 does
-not read the mixture off the idle as the ring stands**: the engine
-cycle's line in the front probe's ring is 2 to 3 counts while driving,
-0.9 to 1.4 times the lines beside it, for 12.5 counts and 2.7 times at
-the idle (`107`, `109`; F8). **So there is no measurement to fit the
-rows by, and no change is proposed**: `--share 1,4` or `--share none`
-would be a guess either way. **What is left of it, as an option and
-not a recommendation**: cylinder 2 is the one that knocks at full
-throttle (26 of the 41 single steps on the eleven drives, 3 has 14;
-S4) and is one of the two fed least there; two or three steps on 2's
-cells at load 110–130 from 3,000 rpm (`cylfuel.py recipe … --set
-2:3000:110=131 …`, no code) cool that one cylinder (*general*), read
-on its knocks a 10 s of full throttle at 4,800–5,900 rpm by the intake
-air. *Not known*: how much of its knock two per cent of fuel buys;
-little (*reasoned*), and at 0.2 knocks a 10 s it would take many pulls
-to show.
+**What the probe says** (six drives, 38 minutes on the loop at
+1,500–3,600 rpm): **off the idle the mixture is parted by our own rows,
+and by little else.** They make 4 up to 3 % richer than 1 and 3 as much
+richer than 2; the engine's own part beside them is about a step — 4 the
+richer of 1 and 4 by 0.4 to 0.8 of a step (`116` alone 1.2 to 1.8),
+2 and 3 level within 0.8. So 3 and 4 do not need there what they need at the idle, and
+**with 1 and 4 fed alike, and 2 and 3 alike, both contrasts would stand
+within about 1 %**.
+
+**The change, an option**: the factory's own split back from 1,480 rpm,
+1 and 4 — `cylfuel.py recipe … --share 1,4`, no code — **but 3 kept as
+it is at load 110 and 130** (`--set 3:2000:110=130 3:2000:130=130
+3:4000:110=132 3:4000:130=132`): full throttle is open loop, and 3 is
+one of the two that knock there (14 of the 41 single steps, 2 has 26),
+so nothing is taken from it. `--share none` would level the same two
+contrasts; the factory's split is preferred because **the pair 1 and 4
+against 2 and 3 is not read by the probe**, and the factory chose it for
+this engine's family (*reasoned*). The idle's rows stay.
+
+- **Predicted**: the ripple at 1,900–2,200 rpm and `A6` 60–75 from 11.8
+  mV to 2 to 5; no change in the roughness, the idle or the knock.
+  Read on one ordinary drive (a drive reads each contrast to about a
+  step), and the known step gives each contrast's gain off the idle.
+- **What it is worth: a mixture some 3 % more even at a cruise, and
+  nothing he would feel** — moving these rows once already changed
+  nothing the crank can see (S4). It earns no write of its own; it can
+  ride with one made for something else, and its reading (the probe)
+  does not mix with release 10's (the torque after an upshift).
+- **What it costs beside the build**: the kept records are bound to the
+  maps, so the trim's learnt four start again from the image's own.
+
+**Apart from it, still only an option**: two or three steps on 2's cells
+at load 110–130 from 3,000 rpm (`--set 2:3000:110=131 …`) cool the
+cylinder that knocks most (*general*); at 0.2 knocks a 10 s of full
+throttle it would take many pulls to show.
 
 ### C24. The trim's four kept through a cold start
 
@@ -924,36 +935,6 @@ doubled in 1.8, so an older one is a cause of its own, and an update the
 first cure. **A filtered capture never stands in for the unfiltered one**
 that goes to `raw-captures` until the owner says so.
 
-### F8. The ripple off the idle — the ring read through a drive
-
-*New 21/12, from the ring's first reading (was F7; `engine-health/open.md`
-S1, *The probe at every conversion*).* Every reading of the probe by
-cylinder is a warm standing idle: `probecyl.py` takes the cycle's phase
-from the mark's stroke count, which only a standing run has. **0x6B3
-carries the ECU's own cylinder counter in every frame** (b7), and 0x280
-the engine speed: a phase kept through a drive — the counter's turns
-held to the speed's integral — would read the same ripple at a steady
-2,000–3,500 rpm, 5 to 3 samples a cycle, each dated by the scan's place.
-What it would say: **whether what the engine adds to the contrasts is
-there off the idle** (4 the richer of 1 and 4, 3 level with 2 at equal
-bytes), where the four maps feed other cells and the valves, the
-branches and the injectors each stand differently — for H13, H1 and H4
-by the load it lives at. *Not checked*: that the ripple survives the
-faster gas (less mixing, less time at the probe) and the probe's own
-lag at 20–30 Hz; the gain there is not the idle's and would be fitted
-on the maps' own cells. At the desk, on `102` and `103` as they are.
-**22/12: it is what C23 waits for** — the fuel maps from 1,480 rpm set
-each cylinder's mixture off the idle and nothing else reads it.
-**Tried the same evening, in its simplest form** (`107`, `109`; a
-scratch script, not kept: windows of 2 s with the engine speed within
-3 %, the ring's amplitude at the cycle's frequency against the mean at
-0.8 and 1.25 times it): at a standing idle 12.5 counts and 2.7 times
-the lines beside it; **driving at 1,600–2,800 rpm 2 to 3 counts and 0.9
-to 1.4 times, on 72 windows** — the ripple is four to six times
-smaller and at the floor. A phase kept through the drive and minutes
-of one steady cruise might still lift it out; two ordinary drives do
-not hold them. *A low chance as it stands.*
-
 ### F9. The whole range in one tool — `enginemap.py`
 
 *New 22/12.* The reading of 22/12 (`engine-health/open.md` S4, *The whole
@@ -970,7 +951,7 @@ and the loop's state, the front probe at full throttle against where
 seconds spent in each cell** — and `changecheck.py` a figure or two from
 it (the two contrasts at `A6` 40–90, the lift's counts a drive). About
 200 lines on what the tools already read, and its test on `109`. It is
-what C23, C25, C26 and C30 would be read on.
+what C25, C26 and C30 would be read on (C23 has `tools/probedrive.py`).
 
 ### F10. Readiness in words
 
