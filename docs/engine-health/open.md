@@ -2428,6 +2428,26 @@ B, two steps
   (the replay's sum 2.6 for 2.7) and is one stop, where a stop's weak
   strokes move by a factor of two between days whatever is done. By the
   front probe nothing is read: the four's bytes moved inside the stop.
+  **A drive on release 9 by the display** (23/12, to 03:32; the MFD in,
+  no capture, 34 photographs, `display.csv`; the converter's 7.0).
+  *Measured*, on 1 / 2 / 3 / 4: at the first standing idle the four stood
+  at 132 / 125 / 136 / 135 (9236) and **2 was the roughest by far**,
+  Rough +0.8 to +1.4 with 4 at −0.6 to −1.1; in seven and a half minutes
+  the trim gave 2 four steps and took three off 1 — 129 / 129 / 136 / 134
+  (6635) — and the four stood within 0.4 of each other. At the second,
+  thirteen minutes later, it went back towards 1: 131 / 127 / 138 / 132
+  (8453) at the end, 0.5 apart. *The owner*: the start of the idle was
+  worse, before the trim had learnt properly. The roughness by cylinder
+  says so; IdleHealth does not on the first stop (45–62 throughout, 39
+  only at its last photograph) and does on the second, 53 → 32 in two
+  minutes. **It is the same as on 22/12**: a stop begins on the four the
+  one before it left (`../proposals.md` C24). **With every electrical
+  load on for about half a minute** (*the owner*; EcuVolt 12.2)
+  IdleHealth fell 21 → 10, and stood at 45 with them off again — S1 ↔
+  load, as ever; it moves the drive's mean a little, not in essence
+  (*owner*). The drive's page: DrvHealth 47, the ECU's misfires 1.0 a
+  minute over 20 minutes of warm idle and 21 in the whole drive,
+  DrvWeakCyl 2 by 0.18, Fault 0.
 - **The four against their fuel** (17/12, for *the owner's* question how
   to level the cylinders; every stop a cut names, `78` turned by 360°;
   `captures.csv`'s levels over the longest warm stop). After the loop a
@@ -4288,6 +4308,15 @@ retard — each knock's decay counted several times, *By events* below):
   `103` 28 at part throttle by the tool (three or four knocks and a
   stored value, *`103`'s spell read step by step*, above), `109` three, `101` two, none on `94`,
   `97`–`100`, `102` and `107`.
+- **The display's drive of 23/12, on release 9** (`display.csv`; no
+  capture): **DrvRetard 9.00 °CA on cylinder 2, Knocks 3** — a drive with
+  a full-throttle pull in it (Air 92.90 g/s, 168 Nm and 92 kW at most),
+  the last pull's retard nought. The largest the display has shown (3.00
+  twice, 0.00 once), and what `99` had on the same cylinder, where half of
+  the 9.0 was a stored value put back, which DrvRetard takes in and Knocks
+  does not. The spark at full throttle is release 3's, untouched since;
+  the engine speed, the gear and the air it came in are kept by nothing.
+  One drive; watched on the next ones.
 - **The row at 5,000 rpm before the fit** (17/12 night;
   `knockscan.py --cells` log by log, 003.4's median by a scratch
   script, not kept): at 4,800–5,300 rpm and full throttle the six

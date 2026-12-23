@@ -8,10 +8,12 @@ short ones left out, the shift in drive-to-drive noise.
 
 from __future__ import annotations
 
+import io
 import json
 import os
 import tempfile
 import unittest
+from unittest import mock
 
 import displaylog as dl
 
@@ -23,9 +25,35 @@ class AlbumTest(unittest.TestCase):
                        ["id2", ["https://x/b", 1, 1], 1795669512145, "h", 3600000]]]
         html = ("<script>AF_initDataCallback({key: 'ds:1', hash: '2', data:"
                 + json.dumps(data) + ", sideChannel: {}});</script>")
-        got = dl.album_items(html)
+        got = dl.block_items(dl.album_block(html))
         self.assertEqual(got[0], ("2026-11-26 06:05:03", "https://x/a"))
         self.assertEqual(len(got), 2)
+
+    def test_every_page_of_the_album_is_read(self):
+        """The share page holds the oldest 300 items: on 23/12/2026 the
+        drive's last twenty stood on the next page."""
+        item = lambda n, ms: [n, [f"https://x/{n}", 1, 1], ms, "h", 3600000]  # noqa: E731
+        first = ("<script>AF_initDataCallback({key: 'ds:1', hash: '2', data:"
+                 + json.dumps([None, [item("a", 1795669503915)], "TOKEN"])
+                 + ", sideChannel: {}});</script>")
+        second = ")]}'\n\n" + json.dumps([["wrb.fr", dl.PAGE_CALL, json.dumps(
+            [None, [item("b", 1795669512145)], ""]), None], ["di", 5]]) + "\n25\n[]"
+        asked = []
+
+        class Answer(io.BytesIO):
+            def geturl(self):
+                return "https://photos.google.com/share/NAME?key=KEY"
+
+        def opened(url, data=None, timeout=None):
+            asked.append(data)
+            return Answer((second if data else first).encode())
+
+        with mock.patch.object(dl.urllib.request, "urlopen", opened):
+            got = dl.album("https://short/link")
+        self.assertEqual([u for _, u in got], ["https://x/a", "https://x/b"])
+        self.assertEqual(len(asked), 2)
+        sent = json.loads(dl.urllib.parse.parse_qs(asked[1].decode())["f.req"][0])
+        self.assertEqual(json.loads(sent[0][0][1]), ["NAME", "TOKEN", None, "KEY"])
 
 
 class DataTest(unittest.TestCase):
@@ -84,6 +112,21 @@ class NotKnownTest(unittest.TestCase):
         self.assertEqual(got["drv_misf_ecu"][:4], (None, 0, 1.0, 1))
         self.assertEqual(set(dl.NOT_KNOWN) | {"time", "drv_min", "note"},
                          set(dl.FIELDS))
+
+    def test_version_7_0_s_names(self):
+        """DrvMisfIdle is 3.0's DrvMisf renamed; 7.0's DrvMisf, every
+        misfire of the drive, has a column of its own and is not compared;
+        the dips' option is refused on a drive since 3.0."""
+        with mock.patch.object(dl, "load", lambda: []), \
+                mock.patch.object(dl, "save") as kept:
+            dl.main(["add", "--time", "2026-12-23 03:58", "--drv-misf-idle", "1.4",
+                     "--drv-misf-all", "37"])
+            row = kept.call_args[0][0][0]
+            with self.assertRaises(SystemExit):
+                dl.main(["add", "--time", "2026-12-23 03:58", "--drv-misf", "37"])
+        self.assertEqual((row["drv_misf_ecu"], row["drv_misf_all"], row["drv_misf"]),
+                         ("1.4", "37", ""))
+        self.assertNotIn("drv_misf_all", [f[0] for f in dl.FIGURES])
 
 
 if __name__ == "__main__":

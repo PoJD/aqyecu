@@ -91,7 +91,7 @@ day.
    a step of the trim, Knocks counting the ECU's steps; **DrvMisf (page
    4) is now every misfire of the whole drive, and the misfires a minute
    of warm idle, DrvMisf until then, are DrvMisfIdle (page 7)** — the
-   one written as `--drv-misf-ecu`; **1 and 3 resting
+   one written as `--drv-misf-idle`; **1 and 3 resting
    about 0.3 under 2 and 4 on page 3 is the trim's target met, not a
    fault**; after each
    drive its pages photographed into the display's album, as before —

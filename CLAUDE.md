@@ -737,17 +737,19 @@ his phone. Check the platform and for a VCDS install; if unclear, ask once.
   maintainer*, 29/11): he photographs the MFD after each drive into a
   shared album of its own. **From the converter's 3.0** (in the car
   since 19/12/2026, the pages redrawn by him; *the maintainer*, 19/12)
-  **the drive's page (7) is the one read** — DrvHealth, DrvMisf (the
-  ECU's own misfires a minute, written as `--drv-misf-ecu`, never mixed
-  with 2.1's dips; **since the converter's 7.0, 23/12/2026, that figure is
-  DrvMisfIdle on the page, and DrvMisf, on page 4, every misfire of the
-  whole drive: never that one into `--drv-misf-ecu`**), DrvIdleMin, DrvRetard, DrvWeakCyl and DrvWeakBy
-  (`--weak-by`) — with Knocks from page 5 and Adapt1/Adapt2 from page 6;
+  **the drive's page (7) is the one read** — DrvHealth, DrvMisfIdle
+  (the ECU's own misfires a minute of warm idle, `--drv-misf-idle`; called
+  DrvMisf until the converter's 7.0, 23/12/2026, only the name changed;
+  never mixed with 2.1's dips), DrvIdleMin, DrvRetard, DrvWeakCyl and DrvWeakBy
+  (`--weak-by`) — with **DrvMisf from page 4** (`--drv-misf-all`; from
+  7.0 every misfire of the whole drive), Knocks from page 5 and
+  Adapt1/Adapt2 from page 6;
   to version 2.1 it was the summary page (DrvHealth, DrvMisf, DrvWeak and
   the previous drive's). Its link
   is the owner's and **never goes into the repository**; it is in the
   private artifact *New Beetle Photo Album*. `tools/displaylog.py fetch
-  LINK --out <scratchpad>` downloads the photographs not yet read; each is
+  LINK --out <scratchpad>` downloads the photographs not yet read, the album's
+  every page (it passed the 300 its first one holds on 23/12); each is
   looked at and its drive written with `add` (a figure that does not read
   is left out, never guessed, and so is "not known" — from the
   converter's 3.0 a figure under the row's range, −1, −0.02 on WeakBy,
@@ -859,7 +861,7 @@ python tools/bursttime.py FILE... [--steps]   # the period of the ECU's burst (0
 python tools/closedflag.py FILE... [--flips]   # the ECU's closed-throttle flag while the car moves (0x280's throttle byte at its floor): its flips and the episodes of chatter a minute of driving, and on a capture with 0x6B0 and 0x6B1 the spark each side of a flip -- the step the turn makes -- by engine speed, by load and over the cells release 7 moves, the ECU's misfire counts that follow a flip, and the overrun's fuel cuts, those at a pedal still held (the load over 22) apart (open.md S12, S31; ecu/README.md, *The overrun's fuel cut*)
 python tools/tipinscan.py FILE... [--slow]   # every full-throttle reopening after a lift: how long the ECU's torque (0x280 b7) takes to come back, the share of the first second missing, gear, rpm, the traction control's request, b4 - b1 (open.md S12)
 python tools/changecheck.py add FILE [--event-en .. --event-cs .. --until S --date D]; check NN [--expect KEY+@H KEY-@H KEY=@H --record CHANGE]; score; share014; render [--lang cs --out X]   # every capture against every one since 24/9, ~90 figures; on a capture with 0x6B0, 032, the lambda loop, the probes, 014.4 and the ECU's own misfires (misf_ecu) from the frame, with 0x6B1 003's air, plate and (from -tel4) spark, 055, 004 and the pulls' air a stroke where no VCDS log gave them -- each named in the row's src, and check says where a series changes its source; a session with no VCDS log is dated by the capture's host clock line (`canlog.host_clock()`), else --date (add refuses one with none)
-python tools/displaylog.py fetch LINK --out DIR; add --time T --drv-health H --drv-min N [--drv-misf-ecu M --weak-by B --weak-cyl C --drv-retard R --drv-knocks K --adapt1 A --adapt2 A]; compare [--at DATE]   # the display's drive summaries from his photographs (to 2.1 --drv-misf, --drv-weak)
+python tools/displaylog.py fetch LINK --out DIR; add --time T --drv-health H --drv-min N [--drv-misf-idle M --drv-misf-all N --weak-by B --weak-cyl C --drv-retard R --drv-knocks K --adapt1 A --adapt2 A]; compare [--at DATE]   # the display's drive summaries from his photographs (to 2.1 --drv-misf, --drv-weak)
 python tools/weakcontext.py --bus FILE...   # 6 s before to 4 s after every weak stroke, 3's and the others', less random moments; --strokes, --coupling, --split CH, --vcds (the logs SESSIONS lists, set and trimmed on the idle; on a capture without, the fields the ECU's frames carry), --spark (003's advance against engine speed), --phase (the strokes against the lambda loop's swing; on a capture without a VCDS log the frame's controller, every frame), --svg OUT [--lang cs]
 python tools/swingscan.py shape LOG... | dose NN... [--pairs] | phase NN...   # the lambda loop's swing: its shape, weak strokes by its value (scenarios only), 2 and 3 apart by phase, state and load; dose and phase on a capture without a VCDS log from the ECU's frame 0x6B0
 python tools/probecyl.py FILE... [--windows MIN] [--bytes 1=V 2=V 3=V 4=V] [--dips] [--cold] [--write] | --fit   # the mixture by cylinder from the front probe (a capture with 0x6B0): the probe's ripple once an engine cycle, read against the mark's stroke count, as two contrasts inside the pairs -- 1 less 4, 2 less 3 -- in steps of the fuel factor, by the probe and less the idle's bytes (--bytes, else cylinder-fuel.csv by each stretch's own time, else 0x6B2; a stop or a piece with more than one set in it on none, and no row of the table), the rear probe as the control and the strokes' work beside it, and the same with the probe in its turn alone; **on a capture with 0x6B3 the ring beside it** -- the probe at every conversion: the same ripple at half the error, the cycle's harmonics 2-4, and by the probe's level the second harmonic against the first (the probe's bent curve, or a pair against the other); --windows: each stop in pieces; --dips: the probe after weak strokes (a lean dip 0.4 s on; at 10 ms on the ring, a hundred weak strokes or none); --cold: the cold standing stops too, never written; --write: the whole stops into docs/engine-health/probe-cylinders.csv; --fit: the gain and the engine's own part from that table, each stop left out in turn (open.md S1, *The mixture by cylinder, from the front probe*, *The probe at every conversion*)

@@ -77,7 +77,9 @@ map touched) **and learnt as after every write**: 0 / 0 → **−6.25 /
 write, so both cells are back within a step or two in under an hour. No
 cause's rank moved.
 **And on 23/12, 01:49** (the write of release 9, no fuel map touched): 0 / 0
-→ **−5.47 / +4.69** after 21 minutes of driving and no long stop (`116`).
+→ **−5.47 / +4.69** after 21 minutes of driving and no long stop (`116`),
+**−4.69 / +7.81** at the end of the night's second drive (03:32, the
+display, 20 minutes of warm idle in it).
 
 **Read at the desk, 22/12 — the loop by engine speed and load** (*What
 032 is, and how it learns*, the bullet of that name): with the two cells
@@ -598,6 +600,7 @@ date; the files `test/fixtures/vcds/vcds-*-032*.csv`):
 | 22/12, 19:16 | **−7.03 / +7.03** (the display's page 6) | The last drive before release 7's write, a short one (oil 77–79 °C, no warm stop, no pull): both cells a step under 14:00's size; the last 032 before the write resets it |
 | 22/12, 22:57–23:54 | **0 / 0 → −6.25 / +7.81** (`115`, the frame; −7.81 and +8.59 at the furthest) | **Release 7 written** (the released pedal's spark, the trim's target; the four's sum kept): a drive of 20 minutes at a light pedal, a warm stop of 26½ minutes with the trim running, the intake 15 → 51 °C. As after every write since `90`; the learnt idle air −0.94 g/s at the end |
 | 23/12, 02:10–02:39 | **0 / 0 → −5.47 / +4.69** (`116`, the frame; +5.47 at the furthest) | **Release 9 written** (the overrun's fuel cut alone, no fuel map; the cells before the write not read): 21 minutes at a light pedal, two minutes of warm idle, the intake at 12–17 °C on the road. As after every write since `90` |
+| 23/12, 03:32 | **−4.69 / +7.81** (the display's page 6, the engine running) | The night's second drive on release 9, the MFD in, no capture: at least one full-throttle pull, 20 minutes of warm idle with the trim running, about half a minute of it with every electrical load on; the intake at 33 °C (38 at most). The idle cell a step up, the part-load cell four steps — back inside the range it holds once it has been driven at load |
 
 ## What the data say
 

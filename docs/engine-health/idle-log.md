@@ -4644,7 +4644,26 @@ supply at the idle does not tell the days before from the days after
     fault page empty throughout, the lamp only at the bulb check;
     158,354 → 158,368 km.
   - *felt* (*the owner*): **"completely solved for me, not a single
-    jerk"**.
-  - *not known:* whether the jerk at a release is gone with it (S31;
-    asked); the idle on a long warm stop, which nothing in the image
+    jerk"** — of the jerk at a held pedal; the one as the pedal is
+    released is not in it (asked, his answer the same night: no; S31).
+  - *not known:* the idle on a long warm stop, which nothing in the image
     touches.
+
+## 23 December 2026, night — a drive on release 9 by the display, the converter on its 7.0
+
+- **Repairs:** none; the image and the converter as the entry before
+  left them.
+- **Tests:** a drive with the MFD in, no capture (34 photographs,
+  03:06–03:32, `display.csv`): at least one full-throttle pull, two
+  standing idles, 20 minutes of warm idle in all; near the end every
+  electrical load on for about half a minute.
+- **Changes after:**
+  - *measured:* DrvHealth 47, the ECU's misfires 1.0 a minute of warm idle
+    (DrvMisfIdle, the DrvMisf of before renamed) and 21 in the whole drive
+    (the new DrvMisf); the trim 132 / 125 / 136 / 135 → 129 / 129 / 136 /
+    134 over the first stop, 131 / 127 / 138 / 132 at the end, the four's
+    roughness from 2.5 units apart to 0.5; IdleHealth down to 10 with the
+    loads on; the largest retard 9.0 °CA on cylinder 2, three knocks
+    (S4); 032 −4.69 / +7.81; Fault, RxLost and `UNHEALTHY` 0.
+  - *felt* (*the owner*): the start of the idle worse, before the trim had
+    learnt properly.

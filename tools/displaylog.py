@@ -23,8 +23,11 @@ the ECU's own count** -- misfires a minute of warm idling counting
 seconds -- not the converter's estimate from the dips, which read
 several times 014: it goes to `drv_misf_ecu`, never to `drv_misf`.
 **From 7.0** (in the car since 23/12/2026) the display calls that figure
-DrvMisfIdle, and DrvMisf is every misfire of the whole drive, which has
-no column here.
+DrvMisfIdle -- renamed and nothing else, so it goes on in `drv_misf_ecu`
+(`--drv-misf-idle` is the same option) -- and **DrvMisf, on page 4, is a
+new one**: every misfire the ECU counted on the whole drive, a count that
+stands at 254 once there. It goes to `drv_misf_all` and is not compared:
+it grows with the drive.
 **DrvWeakBy** is the roughest cylinder's roughness (VCDS 202) less the
 four's mean, higher rougher, where `drv_weak` was its stroke share in %:
 it goes to `weak_by`. DrvHealth is the same IdleHealth scale throughout;
@@ -35,7 +38,9 @@ not read.
 ``fetch URL --out DIR``
     The album's photos not yet in `DATA`, downloaded into DIR (the
     scratchpad, never the repository: the album is the owner's), each
-    named by the local time it was taken. **The album's link is not kept in
+    named by the local time it was taken. The album's page holds its
+    oldest 300 items; the rest are asked for page by page (`album()`),
+    as the browser does. **The album's link is not kept in
     the repository**: it is the owner's, like the repairs' album.
 ``add --time T --drv-health H --drv-min N [--drv-misf M --drv-weak W | --drv-misf-ecu M --weak-by B] [...]``
     One drive's row into `DATA`, read off the photographs by the session;
@@ -44,7 +49,9 @@ not read.
     deviations, from the converter's 3.0). Replaces a row
     of the same time. From the converter's 3.0 also `--drv-retard`,
     `--drv-knocks`, `--prv-knocks` (the knock control through the pulls),
-    `--drv-misf-ecu`, `--weak-by`, `--adapt1`, `--adapt2`.
+    `--drv-misf-ecu`, `--weak-by`, `--adapt1`, `--adapt2`; from 7.0
+    `--drv-misf-idle` and `--drv-misf-all`. `--drv-misf` is refused on a
+    drive since 3.0 (`SINCE_3_0`): the name has meant three figures.
 ``compare [--at YYYY-MM-DD[THH:MM]]``
     Drives before the moment against drives after it (by default the last
     change of docs/engine-health/captures.csv): the median of each figure,
@@ -69,6 +76,7 @@ import os
 import re
 import statistics
 import sys
+import urllib.parse
 import urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -76,7 +84,8 @@ DATA = os.path.join(HERE, "..", "docs", "engine-health", "display.csv")
 CAPTURES = os.path.join(HERE, "..", "docs", "engine-health", "captures.csv")
 FIELDS = ("time", "drv_min", "drv_health", "drv_misf", "drv_weak", "weak_cyl",
           "prv_health", "prv_misf", "prv_weak", "drv_retard", "drv_knocks",
-          "prv_knocks", "drv_misf_ecu", "weak_by", "adapt1", "adapt2", "note")
+          "prv_knocks", "drv_misf_ecu", "weak_by", "adapt1", "adapt2",
+          "drv_misf_all", "note")
 #: From the converter's version 3.0 (19/12/2026) DrvRetard (the drive's
 #: largest knock retard, degrees of crank) and Knocks: written as read,
 #: never compared here -- they follow how hard he drove. Adapt1 and
@@ -94,11 +103,15 @@ NOT_KNOWN = {"drv_health": (-1.0,), "drv_misf": (-1.0,), "drv_weak": (-64.5,),
              "prv_weak": (-64.5,), "drv_retard": (-0.75, -1.0),
              "drv_knocks": (-1.0,), "prv_knocks": (-1.0,),
              "drv_misf_ecu": (-1.0,), "weak_by": (-0.02,),
-             "adapt1": (-100.8,), "adapt2": (-100.8,)}
+             "adapt1": (-100.8,), "adapt2": (-100.8,),
+             "drv_misf_all": (-1.0,)}
+#: The day the converter's 3.0 went into the car: from it on the display's
+#: DrvMisf is never the dips' (`drv_misf`).
+SINCE_3_0 = "2026-12-19"
 #: The figures compared: (key, label, better: -1 lower, +1 higher).
 FIGURES = (("drv_health", "DrvHealth", -1),
            ("drv_misf", "DrvMisf to 2.1, the dips", -1),
-           ("drv_misf_ecu", "DrvMisf from 3.0, the ECU's", -1),
+           ("drv_misf_ecu", "DrvMisf(Idle) from 3.0, the ECU's", -1),
            ("drv_weak", "DrvWeak to 2.1, the weakest %", 1),
            ("weak_by", "DrvWeakBy from 3.0, roughness", -1))
 #: A drive is compared only with this much warm idle in it.
@@ -108,18 +121,33 @@ Z_MOVED = 2.0
 NOISE_PAIRS = 5
 #: The album's local time: the photographs carry their own offset.
 DS1 = re.compile(r"AF_initDataCallback\(\{key: 'ds:1'.*?data:(.*?), sideChannel", re.S)
+#: The call the album's own page makes for its next items.
+PAGE_CALL = "snAcKc"
+PAGE_URL = "https://photos.google.com/_/PhotosUi/data/batchexecute?rpcids="
 
 
 # --- the album ------------------------------------------------------------------
 
-def album_items(html):
-    """[(local time 'YYYY-MM-DD HH:MM:SS', image url)] from the share page's
-    first block (the first 300 items; the display's album is short)."""
+def album_block(html):
+    """The share page's item block: [.., the items, the next page's token]."""
     m = DS1.search(html)
     if not m:
         raise SystemExit("the album page holds no item block")
+    return json.loads(m.group(1))
+
+
+def next_block(text):
+    """The same block out of the answer to `PAGE_CALL`."""
+    for part in json.JSONDecoder().raw_decode(text[text.index("[["):])[0]:
+        if part[0] == "wrb.fr" and part[1] == PAGE_CALL and part[2]:
+            return json.loads(part[2])
+    raise SystemExit("the album's next page did not come")
+
+
+def block_items(block):
+    """[(local time 'YYYY-MM-DD HH:MM:SS', image url)] of one block."""
     out = []
-    for it in json.loads(m.group(1))[1] or []:
+    for it in block[1] or []:
         try:
             url, taken, tz = it[1][0], int(it[2]), int(it[4] or 0)
         except (IndexError, TypeError, ValueError):
@@ -130,15 +158,33 @@ def album_items(html):
     return sorted(out)
 
 
+def album(url):
+    """Every item of the album, page after page: the share page's own (the
+    oldest 300), then `PAGE_CALL` with each block's token until one has
+    none."""
+    with urllib.request.urlopen(url, timeout=60) as r:
+        at, html = urllib.parse.urlparse(r.geturl()), r.read().decode("utf-8", "replace")
+    block = album_block(html)
+    out = block_items(block)
+    name = at.path.rstrip("/").split("/")[-1]
+    key = urllib.parse.parse_qs(at.query).get("key", [None])[0]
+    while len(block) > 2 and block[2]:
+        ask = json.dumps([name, block[2], None, key])
+        body = urllib.parse.urlencode(
+            {"f.req": json.dumps([[[PAGE_CALL, ask, None, "generic"]]])}).encode()
+        with urllib.request.urlopen(PAGE_URL + PAGE_CALL, body, timeout=60) as r:
+            block = next_block(r.read().decode("utf-8", "replace"))
+        out += block_items(block)
+    return sorted(out)
+
+
 def fetch(url, out_dir, rows):
     """Download the photos taken after the last drive in `rows`; returns
     [(time, path)]."""
-    with urllib.request.urlopen(url, timeout=60) as r:
-        html = r.read().decode("utf-8", "replace")
     last = max((r["time"] for r in rows), default="")
     os.makedirs(out_dir, exist_ok=True)
     got = []
-    for t, img in album_items(html):
+    for t, img in album(url):
         if t[:16] <= last:
             continue
         path = os.path.join(out_dir, t.replace(":", "").replace(" ", "_") + ".jpg")
@@ -234,7 +280,10 @@ def main(argv=None):
     a = sub.add_parser("add")
     a.add_argument("--time", required=True, help="YYYY-MM-DD HH:MM, local")
     for k in FIELDS[1:-1]:
-        a.add_argument("--" + k.replace("_", "-"), type=float)
+        names = ["--" + k.replace("_", "-")]
+        if k == "drv_misf_ecu":
+            names.append("--drv-misf-idle")     # its name on the display from 7.0
+        a.add_argument(*names, type=float, dest=k)
     a.add_argument("--note", default="")
     c = sub.add_parser("compare")
     c.add_argument("--at", help="YYYY-MM-DD[THH:MM]; the last change by default")
@@ -246,6 +295,12 @@ def main(argv=None):
         return 0
     if args.cmd == "add":
         t = args.time[:16]
+        if args.drv_misf is not None and t >= SINCE_3_0:
+            raise SystemExit(
+                "--drv-misf is the dips' estimate, to the converter's 2.1: the "
+                "ECU's misfires a minute of warm idle (DrvMisf from 3.0, "
+                "DrvMisfIdle from 7.0) are --drv-misf-idle, the whole drive's "
+                "count (DrvMisf from 7.0) --drv-misf-all")
         rec = {"time": t, "note": args.note}
         for k in FIELDS[1:-1]:
             rec[k] = reading(k, getattr(args, k))
