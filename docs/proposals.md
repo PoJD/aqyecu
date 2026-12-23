@@ -717,13 +717,17 @@ some 0.2 to 0.5 % a step (*general*), 1 to 2 % for all release 3 took
 in warm air. The fuel's reading by cylinder is the part-load one
 (`probedrive.py`); at full throttle only the knock.
 
-**The order proposed**: (1) release 10 written as it is built; C23 not
-put into it but made this image's first numbered correction, read A
-against B on one drive. (2) At the desk: the answer on the bus, the
-code, its desk checks, the audit. (3) The first drive with the
-correction at nought, to read as release 10 does; then one step down and
-seen on 0x6B1's spark. (4) C23. (5) The spark from 4,600 rpm in warm
-air, a step at a time. (6) What is found is an image's default. **Later,
+**The order proposed — one write** (*the owner*, 23/12: release 10 alone
+would bring a write and a drive more and nothing else): (1) at the desk:
+the answer on the bus, the code, its desk checks, the audit. (2) One
+image: release 10's load cap, this correction at nought and C23 as its
+first numbered one, under a number of its own. At nought it feeds and
+sparks as release 10 does, so the cap is read on its first drive all the
+same (0x6B1), and the same drive takes one step down and sees it on
+0x6B1's spark, then C23 against today's. (3) The spark from 4,600 rpm in
+warm air, a step at a time. (4) What is found is an image's default.
+**Release 10 as built stays the way back from the new code** that keeps
+the cap; written alone only if S32 is not to wait for the desk. **Later,
 if at all**: the ECU stepping the spark by its own knocks, as it trims
 the idle; a correction for a tank of 95.
 
