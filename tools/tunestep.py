@@ -44,10 +44,11 @@ never raised (three knocks in 109 s there at nought); a knock over the limit
 at 5,300-5,900 sends the row at 5,000 back, which reaches to 5,600. The row
 at 3,000 is left: four steps bring 0.4 % there. **What a step brings is not
 read here**, no figure of a drive is that fine: `ecu/sparkmap.py best` has it
-by the ECU's own maps, 0.3 to 0.5 % at 4,000-5,000 rpm. **A step read in cold air is not read
-in warm**: the knock rises steeply with the intake air (`open.md` S4, *The
-knock by the intake air*) and the correction does not know it, so the last
-line says what the steps that stand have met from `WARM_C`; under `WARM_S`
+by the ECU's own maps, 0.3 to 0.5 % at 4,000-5,000 rpm and less past the
+fourth. **A step read in cold air is not read in warm**: the knock rises
+steeply with the intake air (`open.md` S4, *The knock by the intake air*).
+The ECU's map of the spark by that air takes the rise off at 5,000 rpm and
+nothing at 4,000, and the correction lies on top of it, so the last line says what the steps that stand have met from `WARM_C`; under `WARM_S`
 there without a knock they are for the key cycle alone. **Where the ECU's
 guard fell** (0x6B6: a cylinder's retard at 6
 degCA) no added spark acted from then to the key's end: those seconds are

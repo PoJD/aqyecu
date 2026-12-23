@@ -59,11 +59,12 @@ what it gave is `refuted.md` D19, *Release 9 read*.
 ## Next — release 10 and the converter that reads it, together
 
 `cylb-adv8-swing6-throttle-gate-wot4-air-target-closed-cut-cap-tel9`,
-SHA-256 `bfd70afc…28f1`, with the converter's **7.1** (cut 23/12). **Its day
+SHA-256 `bc827ca2…32b5`, with the converter's **7.1** (cut 23/12). **Its day
 is the owner's word.** Should another change join it before, the image
 is built anew under the same number (`../../ecu/changelog.md`, *Versions*)
-and the SHA-256 here is the new one's. Until then release 9 is driven as every day, the MFD in, its pages
-photographed after each drive (*Between the sessions*, below).
+and the SHA-256 here is the new one's. Until then release 9 is driven as
+every day, the MFD in, its pages photographed after each drive (*Between the
+sessions*, below).
 
 **The write**
 1. **Before, cold**: Adapt1 and Adapt2 read off the MFD's page 6, the
@@ -193,14 +194,18 @@ off, what was not kept is gone and is asked for again.
    accepted: kept over the key. The spark's cells are at nought then.
 5. The fault memory: the capture's last fault page.
 
-**The spark at full throttle — one or two drives, another day**, dry and
+**The spark at full throttle — two or three drives, another day**, dry and
 where the road allows, the oil at 90 °C first
 1. Standing, three requests, each on his word: `full 4000=1`, `full 4600=1`,
    `full 5000=1`. **The rows at 3,000, 5,600 and 6,200 rpm are left.**
 2. **Eight pulls**: four in 3rd from 2,500 to 5,500 rpm, four in 4th from
    3,700 to 5,300, the pedal to the floor at once and held to the end — or
    twelve in 3rd alone, which ends at 110 km/h.
-3. The round with `--spark`, row by row. **DÁL**: one step more.
+   Once the row at 4,000 alone goes on: five in 3rd from 2,500 to 4,500 rpm,
+   to 91 km/h.
+3. The round with `--spark`, row by row. **DÁL**: one step more, **to seven
+   at the most**; he may stop a row at any step before, past the fourth it
+   brings little.
    **VRÁTIT**: one less, and that row is done. **ZATÍM MÁLO**: more pulls
    there. **HOTOVO**: left alone. Then the same pulls again, twice as many at
    a row's last step.
@@ -652,12 +657,22 @@ the rows above 5,000 rpm are not raised.
 **What there is to gain, by the ECU's own maps** (`ecu/sparkmap.py best`; the
 spark it holds to be the best and what a later one costs): in cold air the
 spark at full throttle stands 7 to 9 steps after it at 4,000–5,000 rpm, 4 at
-3,000–3,300. **A step brings 0.3 to 0.5 % of torque there, four 1.0 to 1.4 %
-— some two newton metres, a kilowatt at the most** —, at 3,000 rpm 0.4 %
-in all, so that row is left. Four steps, the most the ECU takes, pass
-the best spark on none of the three. What the bus reads in a knock agrees:
-four steps of retard cost 3 to 4 bits of some 187, where at the best spark
-they would cost under one.
+3,000–3,300. **A step brings 0.3 to 0.5 % of torque there, four 1.0 to 1.4 %,
+seven 1.3 to 1.9 %** — two to three newton metres, a kilowatt or a little over
+—, at 3,000 rpm 0.4 % in all, so that row is left. **In warm air more**,
+today's spark standing later there: at 5,000 rpm and 35 °C four steps 2.4 %,
+seven 3.9. What the bus reads in a knock agrees: four steps of retard cost
+3 to 4 bits of some 187, where at the best spark they would cost under one.
+
+**Up to seven steps, 5.25 °CA** (*the owner*, 23/12: why four, with the best
+seven higher). Four was caution, not a limit of the engine or of the code;
+seven is what a cell holds, reaches the best spark at 4,000 rpm and stands one
+short of it at 4,600 and 5,000; with all three rows there the line passes the
+best nowhere from 3,000 to 5,600 rpm, in any air. **The map's own spark is not raised
+beforehand**, his other thought: nought is then what is known to hold the
+rule, and it is what the ECU falls back to by itself — at its guard, at a
+record broken, at a battery off. The map is raised by the next image, by what
+was found.
 
 **How a round is read**: seconds and knocks at the step that stood, by
 stretches of engine speed. Two knocks are over the limit whatever the time;
@@ -670,20 +685,29 @@ step is eight pulls and the last one sixteen; twelve in 3rd alone give about
 5,300–5,900 rpm sends the row at 5,000 back, which reaches to 5,600.
 
 **Predicted before it is made** (*reasoned*, the knock about doubling with a
-step, S4): the row at 5,000 ends at one or two steps; those at 4,000 and 4,600
-at two to four, neither having shown where its knock begins. **The most the ECU
-takes is four, 3 °CA.**
+step, S4): **the knock ends each row before the seventh** — the row at 5,000 at
+one or two steps, those at 4,000 and 4,600 at two to four. At nought the
+stretch at 3,000–4,300 rpm, its spark the same on every capture with the
+frame, had one knock in 179 s (`94`, `97`–`103`, `107`, `109`, `116`; cylinder
+2, in warm air), 0.06 a 10 s: two or three doublings from the limit. **A row
+that goes further says the doubling does not hold there**, and is free to go
+on to seven.
 
 **What a drive cannot say is what a step brought**: a third of a per cent is
-under anything the bus reads and anything he would feel.
+under anything the bus reads. *The owner* expects to feel the whole of it, 1 to
+2 % (23/12); what he reports is written down, the knocks decide.
 
 **The warm air, and why keeping waits for it.** The knock rises steeply with
 the intake air — before release 3 from 0.11 a 10 s under 12 °C to 9.84 from
-30 (S4, *The knock by the intake air*) — and the correction does not know the
-air: a step that passed in December has not passed for July. A quarter of an
-hour at the idle heats the intake (66 °C after 41 minutes, `109`), and the
-pulls straight after it read the step there. **Twenty seconds from 20 °C
-without a knock, or it is not kept.**
+30 (S4, *The knock by the intake air*). **The ECU's map of the spark by the
+intake air takes that off already**, as he says, and goes on doing it under
+the correction: at 5,000 rpm 3, 5 and 7 steps at 16, 25 and 35 °C, which by
+the doubling brings every band to the same 0.1 a 10 s — so a step that holds
+in December should hold in July there. **At 4,000 rpm it takes nothing under
+40 °C**, at 4,600 about half: these two rows are what the warm pulls are for.
+A quarter of an hour at the idle heats the intake (66 °C after 41 minutes,
+`109`), and the pulls straight after it read the step there. **Twenty seconds
+from 20 °C without a knock, or it is not kept.**
 
 **What stands guard**: the ECU's own knock control as ever, and the
 correction's own — a cylinder's retard at 6 °CA drops every added step to the

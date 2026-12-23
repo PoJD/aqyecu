@@ -307,8 +307,8 @@ read*; *the owner*, 23/12).
 **What the spark at full throttle still has in it** (23/12, at the desk, off
 the ECU's own maps; S4, *How far from the best the spark stands*): 7 to 9
 steps to the spark the ECU holds to be the best at 4,000–5,400 rpm in cold
-air, a step worth 0.3 to 0.5 % of torque. **Found by driving with the fuel**,
-within his 0.3 knocks a 10 s.
+air, a step worth 0.3 to 0.5 % of torque and less towards the best. **Found
+by driving with the fuel**, up to seven steps, within his 0.3 knocks a 10 s.
 
 **C14's evening — one contrast at a time** (`109`–`114`, six standing
 stops; S1, *One contrast at a time*). *Measured*: each contrast answered
@@ -1042,7 +1042,7 @@ the first request; until then release 9 driven as
 every day, its pages photographed. **Then the fuel at part throttle and the
 spark at full throttle found by driving**, a step at a time over CAN, each
 step read on the laptop at once (*the owner*, 23/12; `tools/tunestep.py`):
-one evening for the fuel, one or two drives with pulls for the spark, what is
+one evening for the fuel, two or three drives with pulls for the spark, what is
 found kept or in the next image. Then the spring's soak (Step 3). **The
 trim stays running** (*the owner*, 22/12); on `115` nothing asks for
 FIX any more, and the brake's gesture is the way to it

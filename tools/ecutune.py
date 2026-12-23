@@ -18,7 +18,7 @@ request on 0x6B8, listens again and says what the ECU made of it.
 
 **The cells** (`m59tune.cell_names()`): `full 3000` ... `full 6200` and
 `part 2000` ... `part 5000`, the spark at full and at part throttle by the
-engine speed, 0.75 degCA a step, + earlier and - later, -8 to +4; `fuel C
+engine speed, 0.75 degCA a step, + earlier and - later, -8 to +7; `fuel C
 part`, `fuel C low`, `fuel C high`, cylinder C's fuel factor at part
 throttle, at full throttle to 3,000 and from 4,000 rpm, 1/128 (0.78 %) a
 step, + richer, -4 to +7 at part throttle and 0 to +7 at full. **A CELL

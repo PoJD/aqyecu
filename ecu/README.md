@@ -2259,17 +2259,17 @@ canfuel's [`docs/firmware/frames.md`](https://github.com/PoJD/canfuel/blob/main/
 `python sparkmap.py best ORIG [--recipe NAME]`: the steps the spark at full
 throttle stands after the one the ECU holds to be the best — `7F` − `D359`,
 the curve on engine speed falling out: 126 less the main map, the intake-air
-map's steps and the best's map — and what one to four steps earlier bring by
-the efficiency curve above. **On release 9 and 10, whose spark is the same**:
+map's steps and the best's map — and what one, two, four and seven steps
+earlier bring by the efficiency curve above. **On release 9 and 10, whose spark is the same**:
 
-| rpm | in air of 5 °C | 15 | 25 | 35 | four steps earlier bring, at 5 °C |
+| rpm | in air of 5 °C | 15 | 25 | 35 | four / seven steps earlier bring, at 5 °C |
 |---|---|---|---|---|---|
-| 3,300 | 4 | 4 | 5 | 5 | 0.4 % |
-| 4,000 | 7 | 7 | 7 | 7 | 1.0 % |
-| 4,600 | 8 | 10 | 11 | 12 | 1.2 % |
-| 5,000 | 8 | 10 | 13 | 15 | 1.2 % |
-| 5,400 | 7 | 9 | 12 | 14 | 1.0 % |
-| 6,000 | 4 | 6 | 9 | 11 | 0.4 % |
+| 3,300 | 4 | 4 | 5 | 5 | 0.4 / 0.4 % |
+| 4,000 | 7 | 7 | 7 | 7 | 1.0 / 1.3 % |
+| 4,600 | 8 | 10 | 11 | 12 | 1.2 / 1.5 % |
+| 5,000 | 8 | 10 | 13 | 15 | 1.2 / 1.5 % |
+| 5,400 | 7 | 9 | 12 | 14 | 1.0 / 1.3 % |
+| 6,000 | 4 | 6 | 9 | 11 | 0.4 / 0.4 % |
 
 Held to the car by what a knock costs: four steps of one cylinder's retard
 read 3 to 4 bits of about 187 on the bus (above, and `97`–`101`); the curve
@@ -5989,7 +5989,7 @@ write. **One image, one number and one write with the load's cap.**
 
 **`cylb-adv8-swing6-throttle-gate-wot4-air-target-closed-cut-cap-tel9`,
 release 10**, SHA-256
-`bfd70afc2e2943499b020117a16122df1fec504bd900b4835f8d4224c0b928f1`, stands on
+`bc827ca29486487354832155d27ec880cb6f5050c5a64fa3e2d55d27f62832b5`, stands on
 release 9's recipe and keeps everything it feeds and sparks: the maps, the
 trim with its target, the overrun's cut, the kept records' compatibility.
 What is new:
@@ -6018,11 +6018,16 @@ it entered `plan.md` the same day):
 
 | | the cells | a step | held to |
 |---|---|---|---|
-| spark, full throttle | six: 3,000 / 4,000 / 4,600 / 5,000 / 5,600 / 6,200 rpm and over | 0.75 °CA | −8 to +4 off the image's own |
+| spark, full throttle | six: 3,000 / 4,000 / 4,600 / 5,000 / 5,600 / 6,200 rpm and over | 0.75 °CA | −8 to +7 off the image's own |
 | spark, part throttle | four: 2,000 / 3,000 / 4,000 / 5,000 rpm and over | the same | the same |
 | fuel, each cylinder | three: part throttle; full throttle to 3,000 rpm; full throttle from 4,000 | 1/128, 0.78 % | part −4 to +7, full 0 to +7 — never under the image's own there —, and 124–140 a byte |
 
-Twenty-two cells of four bits, eleven bytes. Between them it runs in a line,
+Twenty-two cells of four bits, eleven bytes. **The spark's +7 is the most
+the four bits carry**: it was +4 at first, for caution alone, and the owner
+asked for more the same day, before the image had been in the car (one byte of
+the code). It reaches the ECU's own best spark at 4,000 rpm and stands one
+short of it at 4,600 and 5,000 (*How far the spark stands from the ECU's own
+best*). Between them it runs in a line,
 by engine speed and by the load from `A6` 70 to 102; under the first row it
 fades out, by 1,480 rpm at part throttle and 2,600 at full: nothing of it
 reaches the idle.
@@ -6092,7 +6097,7 @@ this release**:
 - **the knock guard and the record's check stood still with the ECU off the
   bus.** They ran in the pass that sends, which the factory leaves out while
   the CAN controller is off (`0x15978`–`0x15988` go round the burst's
-  counter), so spark added over CAN — +3 °CA at the most — would have stayed
+  counter), so spark added over CAN — up to 5.25 °CA — would have stayed
   with a cylinder knocking. Both now run on every pass, by a count of their
   own (`C73F`);
 - **a kept record's cells were not held to their limits at a start**, only

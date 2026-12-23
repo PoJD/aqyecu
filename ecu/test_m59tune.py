@@ -170,7 +170,8 @@ class TheImage(unittest.TestCase):
     def test_what_it_refuses(self):
         for bad in (dict(release=10), dict(release=0), dict(code=99), dict(default=1),
                     dict(sets=[{"why": "nothing"}]), dict(sets=[{"fuel 5 part": 1}]),
-                    dict(sets=[{"fuel 1 low": -1}]), dict(sets=[{"full 4000": 5}]),
+                    dict(sets=[{"fuel 1 low": -1}]),
+                    dict(sets=[{"full 4000": u.SPARK_MOST + 1}]),
                     dict(sets=[{"full 4000": 1.5}])):
             with self.assertRaises(ValueError, msg=bad):
                 self.recipe(**bad)

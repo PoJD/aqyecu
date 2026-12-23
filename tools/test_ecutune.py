@@ -139,10 +139,10 @@ class TheRequests(unittest.TestCase):
             code, text = run(port, ("cell", FULL4000, step))
             self.assertEqual((code, port.sent), (2, []))
             self.assertIn("a request moves it by one step", text)
-        port = Port({"full 4000": 4})
-        code, text = run(port, ("cell", FULL4000, 5))
+        port = Port({"full 4000": 7})
+        code, text = run(port, ("cell", FULL4000, 8))
         self.assertEqual((code, port.sent), (2, []))
-        self.assertIn("full 4000 goes from -8 to +4", text)
+        self.assertIn("full 4000 goes from -8 to +7", text)
         self.assertIn("NOT SENT: fuel 2 high goes from +0 to +7",
                       run(Port(), ("cell", NAMES.index("fuel 2 high"), -1))[1])
 

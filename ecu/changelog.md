@@ -17,7 +17,7 @@ SHA-256. The images before that go by the recipe's name.
 
 | Release | Recipe | SHA-256 | In the car | First capture |
 |---|---|---|---|---|
-| 10 | `cylb-adv8-swing6-throttle-gate-wot4-air-target-closed-cut-cap-tel9` | `bfd70afc…28f1` | **not yet: the next write**, with the converter that reads it (7.1) | |
+| 10 | `cylb-adv8-swing6-throttle-gate-wot4-air-target-closed-cut-cap-tel9` | `bc827ca2…32b5` | **not yet: the next write**, with the converter that reads it (7.1) | |
 | **9** | `cylb-adv8-swing6-throttle-gate-wot4-air-target-closed-cut-tel8` | `eff80e17…43ca` | **23/12/2026, 01:49 — in the ECU now** | `116` |
 | 8 | `cylb-adv8-swing6-throttle-gate-wot4-air-target-tel8` | `7afbdac2…` | never (the base of 7) | |
 | 7 | `cylb-adv8-swing6-throttle-gate-wot4-air-target-closed-tel8` | `10fdeee6…b6cf` | 22/12/2026, 22:35 | `115` |
@@ -83,8 +83,8 @@ Nothing. What comes before release 10 is written joins it, under its number.
 
 ## Release 10 — built 23/12/2026, not written yet
 
-SHA-256 `bfd70afc2e2943499b020117a16122df1fec504bd900b4835f8d4224c0b928f1`;
-8,402 bytes from release 9, nearly all of them the frames' code. **All of
+SHA-256 `bc827ca29486487354832155d27ec880cb6f5050c5a64fa3e2d55d27f62832b5`;
+8,429 bytes from release 9, nearly all of them the frames' code. **All of
 23/12's work in one image**: the load's cap, the new frames, the tuning over
 CAN.
 
@@ -101,6 +101,8 @@ CAN.
   at part throttle at four, the fuel of each cylinder off the idle — put
   back at the key or kept, no write needed. **Nothing is moved until it is
   asked for: from the start the car runs on release 9's spark and fuel.**
+  The spark can go seven steps (5.25 °CA) earlier than the image's own, to
+  about the best the ECU knows, and eight later.
 - **Its guards**: a step at a time, each cell within its limits; spark added
   this way is taken back by the ECU itself once a cylinder's knock retard
   reaches 6 °CA, and a record that does not add up puts all 22 at nought —

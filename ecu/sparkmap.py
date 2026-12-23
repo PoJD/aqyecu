@@ -71,7 +71,7 @@ kept here once:
     python sparkmap.py best FILE [--recipe NAME]
         how many steps the spark at full throttle stands after the one the
         ECU itself holds to be the best, by engine speed and intake air,
-        and what one to four steps earlier would bring by its own curve
+        and what 1, 2, 4 and 7 steps earlier would bring by its own curve
     python sparkmap.py closed FILE [--recipe NAME]
         the released-pedal table, and the spark's step as the
         closed-throttle flag turns on -- the main map's by the code's sum
@@ -196,6 +196,7 @@ BEST_LOAD = (20, 40, 60, 80, 100, 120, 130, 150, 160)
 BEST_COST = 0x0ABD6
 BEST_SUM = 126
 BEST_AIR = (5, 15, 25, 35)
+BEST_STEPS = (1, 2, 4, 7)             # 7: the most the tuning over CAN adds (m59tune.py)
 CLOSED_RPM = m59img.CLOSED_SPARK_RPM
 CLOSED_LOAD = m59img.CLOSED_SPARK_LOAD
 #: The released-pedal table's spark is 0.75 x cell - 25 by the scale
@@ -1151,14 +1152,15 @@ def report_best(img, out=sys.stdout, points=FULL_LOAD, air_c=BEST_AIR):
     """How far the spark at full throttle stands from the ECU's best."""
     rows, air, best, cost = grid(img), air_grid(img), best_grid(img), best_cost(img)
     print("  full throttle: the steps (0.75 degCA) the spark stands after the ECU's own best, "
-          "by the\n  intake air, and what 1 / 2 / 3 / 4 steps earlier bring by its curve, % of "
+          "by the\n  intake air, and what " + " / ".join(map(str, BEST_STEPS)) +
+          " steps earlier bring by its curve, % of "
           "torque", file=out)
     print("      rpm   A6 " + "".join(f"{c:>5d} C" for c in air_c)
           + f"     at {air_c[0]} C                   at {air_c[-1]} C", file=out)
     for rpm, a6 in points:
         after = [after_best(rows, air, best, rpm, a6, c) for c in air_c]
         print(f"    {rpm:5d}  {a6:3d} " + "".join(f"{x:7d}" for x in after)
-              + "".join("     " + " / ".join(f"{brings(cost, x, n):3.1f}" for n in (1, 2, 3, 4))
+              + "".join("     " + " / ".join(f"{brings(cost, x, n):3.1f}" for n in BEST_STEPS)
                         for x in (after[0], after[-1])), file=out)
 
 
