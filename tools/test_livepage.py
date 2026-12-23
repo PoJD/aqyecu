@@ -3,6 +3,9 @@ and of the tuning over CAN (0x6B6, a `...-tel9` image)."""
 import os
 import re
 import sys
+import tempfile
+import threading
+import time
 import unittest
 
 sys.path[:0] = [os.path.dirname(os.path.abspath(__file__)),
@@ -109,6 +112,46 @@ class TheFour(unittest.TestCase):
         four = st.snapshot(90.01)["four"]
         self.assertEqual((four["age"], four["lost"]), (90.0, False))
         self.assertLess(four["ran"], 0.02)
+
+
+class TheKey(unittest.TestCase):
+    """The capture followed over a key-off with the engine running to the end
+    (23/12/2026: the first frame behind the silence, half of one, was shown as
+    the adapter's damage)."""
+
+    def follow(self, lines):
+        st, stop = livepage.State(), threading.Event()
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "x_z1.txt")
+            with open(path, "w", encoding="ascii") as f:
+                f.write("\n".join(lines) + "\n")
+            th = threading.Thread(target=livepage.follow, args=(path, st, stop), daemon=True)
+            th.start()
+            for _ in range(200):
+                if st.caught_up:
+                    break
+                time.sleep(0.02)
+            stop.set()
+            th.join(5)
+        self.assertTrue(st.caught_up)
+        return st
+
+    @staticmethod
+    def running(t0, t1):
+        return [f"t28080000800C00000000{t % 60000:04X}" for t in range(t0, t1, 10)]
+
+    BAD = "t07841FC5FF00"
+
+    def test_a_broken_frame_first_behind_the_silence_is_the_keys(self):
+        st = self.follow(self.running(0, 20000) + [f"{self.BAD}{50000:04X}"]
+                         + self.running(50010, 58000))
+        self.assertIsNone(st.damage_first)
+        self.assertEqual(st.damage_start, 1)
+
+    def test_the_same_frame_with_the_engine_running_is_damage(self):
+        st = self.follow(self.running(0, 20000) + [f"{self.BAD}{20000:04X}"]
+                         + self.running(20010, 28000))
+        self.assertIsNotNone(st.damage_first)
 
 
 class TheTuning(unittest.TestCase):

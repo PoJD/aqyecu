@@ -809,6 +809,9 @@ def follow(path, state, stop):
                                 if step > SILENCE_S:        # the key went off
                                     state.damage_start += len(state.damage_wait)
                                     state.damage_wait.clear()
+                                    # and the engine with it: what comes first
+                                    # behind the silence is the key's, coming on
+                                    state.engine_since = None
                             prev = f.ts_ms
                         state.feed(f, acc)
                     raw = ln.rstrip("\r")
