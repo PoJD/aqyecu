@@ -656,19 +656,25 @@ the counts are worth an image to him.
 modes); **worked out 23/12 at the owner's request**: a row of the spark
 moved by a step over CAN, in RAM or the kept RAM, the fuel too, to find
 the optimum by driving; and several versions in the flash, the choice
-kept. **The analysis alone: nothing built, nothing in the plan.***
+kept. **Taken up by him 23/12: the frames first, then the code. Both are
+written and stand at the desk** (`ecu/m59bus.py`, `ecu/frames.md`,
+`ecu/m59tune.py`); **no recipe builds them into an image yet, and nothing
+of it is in the plan.***
 
 **The proposal: one correction added to the maps, not second maps.** A
 small table in RAM, nought by default:
 
-| | the table | a step | held to |
+| | the cells | a step | held to |
 |---|---|---|---|
-| spark | six rows of engine speed (3,000 / 4,000 / 4,600 / 5,000 / 5,600 / 6,200 and over) by two of load (part, full throttle) | 0.75 °CA | −8 to +4 off the image's own |
-| fuel off the idle | each cylinder by two of load | 1/128, 0.78 % | 124–140 a byte; at full throttle never under the image's own |
+| spark, full throttle | six: 3,000 / 4,000 / 4,600 / 5,000 / 5,600 / 6,200 rpm and over | 0.75 °CA | −8 to +4 off the image's own |
+| spark, part throttle | four: 2,000 / 3,000 / 4,000 / 5,000 rpm and over | the same | the same |
+| fuel, each cylinder | three: part throttle; full throttle to 3,000 rpm; full throttle from 4,000 | 1/128, 0.78 % | part −4 to +7, full 0 to +7 — never under the image's own there —, and 124–140 a byte |
 
-Twelve and eight figures of four bits, ten bytes. "The row at 4,000 one
-step down" is one request. Between the rows it runs in a line, as the
-map does.
+Twenty-two cells of four bits, eleven bytes. "The row at 4,000 one step
+down" is one request. Between the cells it runs in a line, as the map
+does, by engine speed and by the load from `A6` 70 to 102; under the first
+row it fades out, by 1,480 rpm at part throttle and 2,600 at full: nothing
+of it reaches the idle.
 
 **Read in the original for it** (23/12, `m96dis.py`):
 - **The spark has one place for it**: `0x21065`, where the sum of the main
@@ -681,17 +687,23 @@ map does.
   trampoline.
 - **The fuel's is the wrapper this project already has in the lookup**
   (bank 7, some 537 bytes erased).
-- **The kept RAM has room**: 32 of `C700`–`C77F`'s 128 bytes are used; two
-  records of the correction, as the idle's four have, take 32 more. The
-  test for foreign bytes there has to know them.
-- **Not settled — the answer back**: 0x6B2's eight bytes are full and the
-  CAN controller's fifteen message objects are spoken for. The state must
-  be on the bus or no drive can be read; how is the first desk step.
+- **The kept RAM has room**: 32 bytes of `C700`–`C77F` are the tuning's
+  now (`C730`–`C74F`: the record in force and the copy a KEEP makes); the
+  test for foreign bytes there knows them.
+- **The answer back** (*the owner*, 23/12: the frames made anew, nothing
+  sent twice, the raw cells, the sensor's own air): `ecu/frames.md` — the
+  record on two pages of 0x6B6, the step in the spark on its page 0, each
+  cylinder's factor as the injection took it on 0x6B5.
+- **What it costs, at the desk**: a pass 208 instructions in the mean where
+  release 10's code takes 148; with every cell of the correction set, some
+  630 more at full throttle — *an estimate*, under a millisecond of the
+  pass's ten, which above 5,200 rpm run 11.3 to 11.6 already (`75`, `115`).
+  Read first on its first capture (`tools/bursttime.py`).
 
-**Kept how long.** SET: until the ignition goes off. SAVE: the kept RAM,
+**Kept how long.** A step: until the ignition goes off. KEEP: the kept RAM,
 every later start; **a battery off or a write of the flash loses it, and
 the image's own comes back**. **For good: numbered corrections in the
-flash** — ten bytes each where a whole spark map takes some 290 — the
+flash** — eleven bytes each where a whole spark map takes some 290 — the
 number kept in the kept RAM, the image's default after a battery off. So a
 finished tune survives everything by being the next image's default.
 **The ECU's serial EEPROM: no.** No routine of the ECU's that writes one
@@ -701,7 +713,7 @@ after a battery off.
 
 **Its guards**: a change taken standing at the idle alone, as `-tel8`'s
 running SET is — never in a pull, and nobody types at the wheel; one
-step a request; more spark than the image's own by SET alone until a
+step a request; more spark than the image's own by a step alone, not kept, until a
 drive has passed it; **the ECU drops every added step by itself, to the
 key's end, once a cylinder's knock retard reaches 6 °CA**; a record not
 whole is nought; the knock control untouched.

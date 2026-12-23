@@ -26,8 +26,10 @@ SHA-256; every image is checked against it before use.
 | `m96dis.py` | a small MCS-96 disassembler: a listing of any range of an image, or every instruction that names an address (`--xref`); reads only |
 | `lambdasim.py` | the front lambda controller's update as the listing reads, against a pure delay: what a step of the bias is worth; holds no ECU code and reads no image |
 | `m59tel.py` | the ECU's own frame, 0x6B0: its layout (the one description every reader works from), the source of the 404 bytes that make the ECU send it, and their desk checks; holds no ECU code |
+| `m59bus.py`, [`frames.md`](frames.md) | **the frames designed anew**, 0x6B4, 0x6B5 and 0x6B6 in the place of 0x6B0, 0x6B1 and 0x6B3 (`…-tel9`; *the owner*, 23/12/2026): the layout, the code, the reading, the desk checks; in no image yet |
+| `m59tune.py` | **the spark and the fuel off the idle moved over CAN** (`…-tel9`; `docs/proposals.md` C32): the correction's record, the requests, the code beside the maps, the same rules in Python, the desk checks; in no image yet |
 | `m96asm.py` | what `m59tel.py` and `cylfuel.py`'s loop are written with: an assembler for the MCS-96 instruction forms they use, and an interpreter of them — and of what the ECU's own map lookup is written in — for the desk checks |
-| `test_m59img.py`, `test_sparkmap.py`, `test_cylfuel.py`, `test_flash_m59.py`, `test_m96dis.py`, `test_lambdasim.py`, `test_m59tel.py` | the tests, on a synthetic image, a fake `ecuflash`, hand-built instruction bytes, the controller's model and the frame's code run at the desk (CI runs them) |
+| `test_m59img.py`, `test_sparkmap.py`, `test_cylfuel.py`, `test_flash_m59.py`, `test_m96dis.py`, `test_lambdasim.py`, `test_m59tel.py`, `test_m59bus.py`, `test_m59tune.py` | the tests, on a synthetic image, a fake `ecuflash`, hand-built instruction bytes, the controller's model and the frame's code run at the desk (CI runs them) |
 
 ## The tables — read off the image, no definition behind them
 

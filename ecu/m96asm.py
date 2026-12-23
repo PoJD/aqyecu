@@ -278,6 +278,13 @@ class Asm:
             raise ValueError("a short index is -128 to 127 off an even register")
         self._emit(f"ORB {dst:02X},{disp:+X}[{base:02X}]", 0x93, base, disp & 0xFF, dst)
 
+    # ---- `...-tel9`'s tuning (`m59tune.py`): two byte registers
+    def subb_reg(self, dst, src):
+        self._emit(f"SUBB {dst:02X},{src:02X}", 0x78, src, dst)
+
+    def andb(self, dst, src):
+        self._emit(f"ANDB {dst:02X},{src:02X}", 0x70, src, dst)
+
     def ret(self):
         self._emit("RET", 0xF0)
 

@@ -1,0 +1,1009 @@
+#!/usr/bin/env python3
+"""The spark and the fuel off the idle moved over CAN (`...-tel9`; the
+owner, 23/12/2026, docs/proposals.md C32): the record, the requests, the
+code that adds the correction to the maps, and the same rules in Python.
+
+    python3 ecu/m59tune.py              # the code's sizes, the desk's checks
+    python3 ecu/m59tune.py --listing    # and the code as m96dis.py reads it back
+    python3 ecu/m59tune.py --image ORIG # and its places in the original image
+
+**One correction beside the maps, nought until asked for** -- 22 cells of
+four bits, signed, two a byte (the lower cell the lower half):
+
+* 0-5 the spark at full throttle at `SPARK_FULL_RPM`, 6-9 at part throttle
+  at `SPARK_PART_RPM`, 0.75 degCA a step;
+* 10-21 the fuel factor of cylinders 1, 2, 3, 4, three cells each: part
+  throttle, full throttle low (to 3,000 rpm), full throttle high (from
+  4,000), 1/128 a step.
+
+Between its cells it runs in a line, as the maps do: by the engine speed,
+and by the load from `LOAD_PART` to `LOAD_FULL`. Under the first speed it
+fades out: nothing of it reaches the idle.
+
+**The record** (`TUNE`, 14 bytes of the kept window, sent as it stands on
+pages 7 and 8 of 0x6B6): b0 the state -- bits 1-0 `KINDS`, bit 2 the last
+request refused, bit 3 the guard fell, bits 7-4 the numbered set it began
+from --, b1 the number of the request taken last, b2-b12 the cells, b13
+the CRC-8 over b0-b12 begun from the image's release. **A record that is
+not whole is nought.** `KEPT_AT` holds a copy a KEEP made, read at every
+boot; without one the image's default set stands.
+
+Holds no ECU code but this project's own. Standard library only.
+"""
+
+import argparse
+import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import m59tel as t   # noqa: E402
+import m59bus        # noqa: E402
+import m96dis        # noqa: E402
+from m96asm import Asm  # noqa: E402
+
+TUNE, SIZE, APPLIED = m59bus.TUNE, m59bus.TUNE_SIZE, m59bus.APPLIED
+KEPT_AT = 0xC740                  # the kept copy, fourteen bytes
+ROOM = (0xC730, 0xC750)           # the kept window's bytes that are the tuning's
+CELLS_AT, CELL_BYTES, CELLS = 2, 11, 22
+CRC_AT = SIZE - 1
+KINDS = ("DEFAULT", "TEMP", "KEPT", "FAULT")
+DEFAULT, TEMP, KEPT, FAULT = range(4)
+REFUSED, FELL = 0x04, 0x08        # b0's bits 2 and 3
+
+# ---- the requests, on 0x6B8 as the idle's: 'T', the operation, four
+# bytes, the number, the CRC-8 over the seven
+KEY = ord("T")
+OP_CELL, OP_LOAD, OP_KEEP = 0x71, 0x72, 0x73
+OPS = {OP_CELL: "CELL", OP_LOAD: "LOAD", OP_KEEP: "KEEP"}
+
+# ---- the shape
+RPM = 40
+SPARK_FULL_RPM = (3000, 4000, 4600, 5000, 5600, 6200)
+SPARK_PART_RPM = (2000, 3000, 4000, 5000)
+FULL_AXIS = (65, 75, 100, 115, 125, 140, 155)     # the engine speed's units; the
+PART_AXIS = (37, 50, 75, 100, 125)                # first is where it begins at nought
+LOAD_PART, LOAD_SPAN = 70, 32     # A6: part throttle to 70, full from 102
+LOAD_FULL = LOAD_PART + LOAD_SPAN
+FUEL_FROM, FUEL_WHOLE = 37, 50    # 1,480 rpm, where the idle's bytes end, to 2,000
+FUEL_LOW, FUEL_SPAN = 75, 25      # full throttle: 3,000 rpm and 4,000
+SPARK_LEAST, SPARK_MOST = -8, 4
+FUEL_PART = (-4, 7)
+FUEL_FULL = (0, 7)                # never leaner than the maps at full throttle
+FACTOR = (t.FUEL_LOW, t.FUEL_HIGH)               # what the factor is held to: 124-140
+GUARD = 8                         # units of 0.75 degCA: 6 degCA of a cylinder's retard
+
+# ---- the places
+CODE = 0x23BC0                    # bank 8, behind the frames' code
+END = 0x24000
+DATA = 0x06C44                    # the common area: the axes, the numbered sets
+DATA_END = 0x06CC0
+ENTRY = {k: m96dis.logical(CODE) + 3 * i
+         for i, k in enumerate(("boot", "request", "step", "spark"))}
+AXES_AT = DATA
+DEFAULT_AT = DATA + len(FULL_AXIS) + len(PART_AXIS)
+COUNT_AT = DEFAULT_AT + 1
+SETS_AT = COUNT_AT + 1
+MOST_SETS = min(16, (DATA_END - SETS_AT) // CELL_BYTES)
+SPARK_HOOK = 0x21065              # bank 8: SUB F0,#001E behind the intake air's map
+SPARK_HOOK_OLD = bytes.fromhex("691E00F0")
+
+
+# ------------------------------------------------------------ the rules
+
+def limits(cell):
+    """(least, most) step a request may leave in `cell`."""
+    if not 0 <= cell < CELLS:
+        raise ValueError(f"a cell is 0 to {CELLS - 1}")
+    if cell < 10:
+        return SPARK_LEAST, SPARK_MOST
+    return FUEL_FULL if (cell - 10) % 3 else FUEL_PART
+
+
+def cell_of(kind, *where):
+    """A cell's number: ("full", rpm), ("part", rpm) for the spark,
+    ("fuel", cylinder, "part" | "low" | "high")."""
+    if kind == "full":
+        return SPARK_FULL_RPM.index(where[0])
+    if kind == "part":
+        return 6 + SPARK_PART_RPM.index(where[0])
+    if kind == "fuel":
+        c, k = where
+        if c not in (1, 2, 3, 4):
+            raise ValueError("a cylinder is 1 to 4")
+        return 10 + 3 * (c - 1) + ("part", "low", "high").index(k)
+    raise ValueError(kind)
+
+
+def pack(cells):
+    """22 steps, or {cell: step}, as the record's eleven bytes."""
+    if isinstance(cells, dict):
+        cells = [cells.get(i, 0) for i in range(CELLS)]
+    if len(cells) != CELLS or any(not -8 <= v <= 7 for v in cells):
+        raise ValueError(f"{CELLS} steps of -8 to 7")
+    return bytes((cells[i] & 15) | (cells[i + 1] & 15) << 4 for i in range(0, CELLS, 2))
+
+
+def unpack(data):
+    """The eleven bytes as 22 steps."""
+    out = []
+    for b in bytes(data):
+        out += [(v ^ 8) - 8 for v in (b & 15, b >> 4)]
+    return out
+
+
+def crc(data, release):
+    return t.crc8(bytes(data), release)
+
+
+def record(cells=(0,) * CELLS, kind=DEFAULT, release=1, number=0, base=0,
+           refused=False, fell=False):
+    """The fourteen bytes."""
+    b = bytes((kind | (REFUSED if refused else 0) | (FELL if fell else 0) | base << 4,
+               number)) + pack(cells)
+    return b + bytes((crc(b, release),))
+
+
+def read(data, release):
+    """A record's fields; `whole` False where its CRC is not the release's."""
+    data = bytes(data)
+    if len(data) != SIZE:
+        raise ValueError("a record is fourteen bytes")
+    return {"kind": KINDS[data[0] & 3], "refused": bool(data[0] & REFUSED),
+            "fell": bool(data[0] & FELL), "set": data[0] >> 4, "number": data[1],
+            "cells": unpack(data[CELLS_AT:CRC_AT]),
+            "whole": crc(data[:CRC_AT], release) == data[CRC_AT]}
+
+
+def request(op, number, *args):
+    """The eight bytes on 0x6B8: CELL (cell, step), LOAD (set), KEEP."""
+    b = bytes((KEY, op, *(v & 0xFF for v in args), *(0,) * (4 - len(args)), number))
+    return b + bytes((t.crc8(b),))
+
+
+def data_bytes(sets=((0,) * CELLS,), default=0):
+    """The common area's part: the two axes, the default set's number, how
+    many sets there are, the sets. Set 0 is the image's own maps: nought."""
+    sets = [pack(s) for s in sets]
+    if not 1 <= len(sets) <= MOST_SETS:
+        raise ValueError(f"1 to {MOST_SETS} sets")
+    if any(sets[0]) or not 0 <= default < len(sets):
+        raise ValueError("set 0 is nought, and the default is one of the sets")
+    for s in sets:
+        for i, v in enumerate(unpack(s)):
+            if not limits(i)[0] <= v <= limits(i)[1]:
+                raise ValueError(f"cell {i}: {v:+d} is out of its limits {limits(i)}")
+    return (bytes(FULL_AXIS) + bytes(PART_AXIS) + bytes((default, len(sets)))
+            + b"".join(sets))
+
+
+def _lerp(lo, hi, f, d):
+    return (lo * (d - f) + hi * f) // d
+
+
+def _weight(load):
+    return min(max(load - LOAD_PART, 0), LOAD_SPAN)
+
+
+def _curve(axis, steps, speed):
+    """In 16ths of a step, 128 for nought, as the code has it."""
+    if speed < axis[0]:
+        return 128
+    lo = 128
+    for k, v in enumerate(steps):
+        hi = (v + 8) * 16
+        if speed < axis[k + 1]:
+            return _lerp(lo, hi, speed - axis[k], axis[k + 1] - axis[k])
+        lo = hi
+    return lo
+
+
+def spark_step(cells, speed, load, fell=False):
+    """The steps of 0.75 degCA the code adds to the four's spark at an
+    engine speed (units of 40 rpm) and a load (A6)."""
+    v = _lerp(_curve(PART_AXIS, cells[6:10], speed), _curve(FULL_AXIS, cells[:6], speed),
+              _weight(load), LOAD_SPAN)
+    s = (v + 8 >> 4) - 8
+    return 0 if fell and s > 0 else s
+
+
+def fuel_word(word, cells, cylinder, speed, load):
+    """The factor (256ths of a byte) the injection takes for the lookup's
+    `word`, at an engine speed (units) and a load."""
+    if speed <= FUEL_FROM or not any(cells[10:]):
+        return word
+    part, low, high = ((v + 8) * 16 for v in cells[7 + 3 * cylinder:10 + 3 * cylinder])
+    full = _lerp(low, high, min(max(speed - FUEL_LOW, 0), FUEL_SPAN), FUEL_SPAN)
+    v = _lerp(part, full, _weight(load), LOAD_SPAN)
+    if speed < FUEL_WHOLE:
+        v = _lerp(128, v, speed - FUEL_FROM, FUEL_WHOLE - FUEL_FROM)
+    return min(max(word + v * 16 - 2048, FACTOR[0] << 8), FACTOR[1] << 8)
+
+
+# ------------------------------------------------------------- the code
+# Registers: the map lookup's own scratch, E0-EF and 1A-1F, which every
+# caller here has just let the lookup use; F0-F7 as each part says.
+F0, F1, F2, F4, F5, F6, F7 = 0xF0, 0xF1, 0xF2, 0xF4, 0xF5, 0xF6, 0xF7
+FA, FB = 0xFA, 0xFB
+E0, E2, E4, E6, E8, EC, EE = 0xE0, 0xE2, 0xE4, 0xE6, 0xE8, 0xEC, 0xEE
+R1A, R1C, R1E = 0x1A, 0x1C, 0x1E
+
+
+def emit_nib(a, name="nib"):
+    """E0 (a cell's number) -> E0, its step plus 8. Uses E2."""
+    a.label(name)
+    a.ld(E2, E0)
+    a.shr(E2, 1)
+    a.ldb_idx(E2, TUNE + CELLS_AT, E2)
+    a.jbc(E0, 0, name + "_low")
+    a.shrb(E2, 4)
+    a.label(name + "_low")
+    a.andb_imm(E2, 0x0F)
+    a.xorb_imm(E2, 0x08)
+    a.ldbze(E0, E2)
+    a.ret()
+
+
+def emit_lerp(a, name="lerp"):
+    """E4 = (E4 x (EE - EC) + E8 x EC) / EE. Uses E2, E4-EB."""
+    a.label(name)
+    a.ld(E2, EE)
+    a.sub(E2, EC)
+    a.mulu(E4, E2)
+    a.mulu(E8, EC)
+    a.add(E4, E8)
+    a.clr(E6)
+    a.divu(E4, EE)
+    a.ret()
+
+
+def emit_weight(a, name="weight"):
+    """EC = how far the load stands from part to full throttle, of EE."""
+    a.label(name)
+    a.ldbze(EC, t.Y_REG)
+    a.sub_imm(EC, LOAD_PART)
+    a.jc(name + "_up")                   # no borrow
+    a.clr(EC)
+    a.label(name + "_up")
+    a.ld_imm(EE, LOAD_SPAN)
+    a.cmp(EC, EE)
+    a.jnc(name + "_in")                  # a borrow: under full throttle
+    a.ld(EC, EE)
+    a.label(name + "_in")
+    a.ret()
+
+
+def build(sel=None):
+    """Bank 8's part: (the assembler, its bytes), for erased flash at
+    `CODE`: a table of four jumps (`ENTRY`), then
+
+    `boot`, from `build_sel()`'s once the records are read: the kept copy,
+    or the image's default set. `request`: a frame whose b0 is `KEY`,
+    before the start or with the engine running alike -- taken only with
+    the car standing and the engine at the idle or still (the trim's own
+    limits, `TRIM_DATA`), one step of one cell at most. `step`, once a
+    pass: the guard, and once in 16 the record held to its CRC. `spark`,
+    in the place of `SPARK_HOOK`'s instruction."""
+    if sel is None:
+        sel = t.build_sel()[0].labels
+    a = Asm(m96dis.logical(CODE))
+    for name in ("boot", "request", "step", "spark"):
+        a.jump(name)
+
+    def ours(no):
+        a.ldb_mem(F7, t.OURS)            # something foreign in the window: hands off
+        a.cmpb_imm(F7, t.OURS_KEY)
+        a.jne(no)
+
+    # ---- the spark, every pass: F0 the sum so far
+    a.label("spark")
+    a.sub_imm(F0, 0x001E)                # the ECU's own instruction
+    a.ldb_mem(FA, t.OURS)
+    a.cmpb_imm(FA, t.OURS_KEY)
+    a.jne("k_out")
+    a.ldb_mem(FA, TUNE + CELLS_AT)
+    for k in range(1, 5):
+        a.orb_mem(FA, TUNE + CELLS_AT + k)
+    a.je("k_none")                       # ten noughts: FA is nought
+    a.ldbze(R1C, t.X_REG)
+    a.ld_imm(R1A, AXES_AT + len(FULL_AXIS))
+    a.ldb_imm(FA, 6)
+    a.ldb_imm(FB, 4)
+    a.call("curve")
+    a.push(E4)
+    a.ld_imm(R1A, AXES_AT)
+    a.clrb(FA)
+    a.ldb_imm(FB, 6)
+    a.call("curve")
+    a.ld(E8, E4)
+    a.pop(E4)
+    a.call("weight")
+    a.call("lerp")
+    a.add_imm(E4, 8)
+    a.shr(E4, 4)
+    a.sub_imm(E4, 8)                     # the steps, signed
+    a.jbs(E4, 7, "k_add")
+    a.ldb_mem(FA, TUNE)
+    a.jbc(FA, 3, "k_add")
+    a.clr(E4)                            # the guard fell: nothing added
+    a.label("k_add")
+    a.add(F0, E4)
+    a.ldb(FA, E4)
+    a.label("k_none")
+    a.stb_mem(FA, APPLIED)
+    a.label("k_out")
+    a.ret()
+    # ---- a row of the spark by the engine speed (1C): 1A its axis, FA its
+    #      first cell, FB how many -> E4 in 16ths of a step, 128 nought
+    a.label("curve")
+    a.ld_imm(R1E, 128)
+    a.ldbze_inc(EC, R1A)
+    a.cmp(R1C, EC)
+    a.jnc("v_out")                       # a borrow: below where it begins
+    a.label("v_next")
+    a.ldbze(E0, FA)
+    a.call("nib")
+    a.shl(E0, 4)
+    a.ld(E8, E0)
+    a.ldbze_inc(EE, R1A)
+    a.cmp(R1C, EE)
+    a.jc("v_on")                         # no borrow: at this cell's speed or over
+    a.sub(EE, EC)
+    a.ld(E0, R1C)
+    a.sub(E0, EC)
+    a.ld(EC, E0)
+    a.ld(E4, R1E)
+    a.sjmp("lerp")
+    a.label("v_on")
+    a.ld(R1E, E8)
+    a.ld(EC, EE)
+    a.incb(FA)
+    a.djnz(FB, "v_next")
+    a.label("v_out")
+    a.ld(E4, R1E)
+    a.ret()
+    emit_nib(a)
+    emit_lerp(a)
+    emit_weight(a)
+    # ---- the boot (F0-F7 free)
+    a.label("boot")
+    ours("b_out")
+    a.stb_mem(0x00, APPLIED)
+    a.ldb_mem(F7, KEPT_AT)
+    a.cmpb_imm(F7, 0)
+    a.je("b_own")                        # nothing kept
+    a.andb_imm(F7, 0x03)
+    a.cmpb_imm(F7, KEPT)
+    a.jne("fault")
+    a.ld_imm(F2, KEPT_AT)
+    a.call("sum")
+    a.cmpb_mem(F5, KEPT_AT + CRC_AT)
+    a.jne("fault")
+    a.ldbze_imm(F0, SIZE)
+    a.label("b_copy")
+    a.ldb_idx(F7, KEPT_AT - 1, F0)
+    a.stb_idx(F7, TUNE - 1, F0)
+    a.djnz(F0, "b_copy")
+    a.ldb_mem(F7, TUNE)
+    a.andb_imm(F7, 0xFF ^ (REFUSED | FELL))
+    a.sjmp("b_state")
+    a.label("b_own")
+    a.ldb_mem(F6, DEFAULT_AT)
+    a.call("load")
+    a.label("b_state")
+    a.stb_mem(F7, TUNE)
+    a.stb_mem(0x00, TUNE + 1)
+    a.sjmp("seal")
+    # ---- a record that is not whole: nought, and said so
+    a.label("fault")
+    a.ldbze_imm(F0, SIZE)
+    a.label("f_clear")
+    a.stb_idx(0x00, TUNE - 1, F0)
+    a.djnz(F0, "f_clear")
+    a.ldb_imm(F7, FAULT)
+    a.stb_mem(F7, TUNE)
+    a.label("seal")
+    a.ld_imm(F2, TUNE)
+    a.call("sum")
+    a.stb_mem(F5, TUNE + CRC_AT)
+    a.label("b_out")
+    a.ret()
+    a.label("sum")                       # F5 the CRC of thirteen bytes from F2
+    a.ldb_mem(F5, t.TEL6_DATA + 2)       # begun from the image's release
+    a.ldb_imm(F4, CRC_AT)
+    a.lcall(sel["crc_on"])
+    a.ret()
+    a.label("load")                      # set F6's cells into the record; F7 its
+    a.mulub_imm(F2, F6, CELL_BYTES)      # number in b0's high half
+    a.ldbze_imm(F0, CELL_BYTES)
+    a.label("l_copy")
+    a.ldb_idx(F7, SETS_AT, F2)
+    a.push(F2)
+    a.ld_imm(F2, TUNE + CELLS_AT + CELL_BYTES)
+    a.sub(F2, F0)
+    a.stb_short(F7, 0, F2)
+    a.pop(F2)
+    a.add_imm(F2, 1)
+    a.djnz(F0, "l_copy")
+    a.ldb(F7, F6)
+    a.shlb(F7, 4)
+    a.ret()
+    # ---- once a pass: the guard; once in 16 the record held to its CRC
+    #      (F0-F7 free: the caller keeps them)
+    a.label("step")
+    ours("b_out")
+    a.ldb_mem(F7, APPLIED)
+    a.jbs(F7, 7, "s_crc")                # spark taken away
+    a.cmpb_imm(F7, 0)
+    a.je("s_crc")
+    for k in range(4):
+        a.ldb_mem(F7, 0xCDF7 + 2 * k)
+        a.cmpb_imm(F7, GUARD)
+        a.jc("s_fell")                   # no borrow: 6 degCA or more
+    a.label("s_crc")
+    a.ldb_mem(F7, t.BURST)
+    a.andb_imm(F7, 0x0F)
+    a.cmpb_imm(F7, 4)
+    a.jne("s_out")
+    a.ld_imm(F2, TUNE)
+    a.call("sum")
+    a.cmpb_mem(F5, TUNE + CRC_AT)
+    a.jne("s_bad")
+    a.label("s_out")
+    a.ret()
+    a.label("s_bad")
+    a.jump("fault")
+    a.label("s_fell")
+    a.ldb_mem(F7, TUNE)
+    a.jbs(F7, 3, "s_crc")
+    a.ld_imm(F2, TUNE)                   # never a seal on a record not whole
+    a.call("sum")
+    a.cmpb_mem(F5, TUNE + CRC_AT)
+    a.jne("s_bad")
+    a.ldb_mem(F7, TUNE)
+    a.orb_imm(F7, FELL)
+    a.stb_mem(F7, TUNE)
+    a.jump("seal")
+    # ---- a request (F0-F7 free)
+    a.label("request")
+    ours("s_out")
+    a.ldb_mem(F7, t.CFG_3)               # eight bytes received
+    a.andb_imm(F7, 0xF0)
+    a.cmpb_imm(F7, 0x80)
+    a.jne("s_out")
+    a.ldbze_imm(F0, 8)
+    a.label("q_copy")
+    a.ldb_idx(F7, t.DATA3 - 1, F0)
+    a.stb_idx(F7, t.REQ - 1, F0)
+    a.djnz(F0, "q_copy")
+    a.ldb_mem(F7, t.CTL1_3)
+    a.jbs(F7, 1, "q_no")                 # another came while this one was read
+    a.ld_imm(F2, t.REQ)
+    a.ldb_imm(F4, 7)
+    a.lcall(sel["crc"])
+    a.cmpb_mem(F5, t.REQ + 7)
+    a.jne("q_no")
+    a.ldb_mem(F7, t.REQ + 6)
+    a.cmpb_imm(F7, 0)
+    a.je("q_no")
+    a.cmpb_mem(F7, TUNE + 1)
+    a.jne("q_new")                       # taken already: the record says how
+    a.label("q_no")
+    a.ret()
+    a.label("q_new")
+    a.ld_imm(F2, TUNE)                   # the record whole before it is changed
+    a.call("sum")
+    a.cmpb_mem(F5, TUNE + CRC_AT)
+    a.je("q_whole")
+    a.call("fault")
+    a.label("q_whole")
+    a.ldb_mem(F7, t.REQ + 6)
+    a.stb_mem(F7, TUNE + 1)
+    a.ldb_mem(F7, TUNE)
+    a.andb_imm(F7, 0xFF ^ REFUSED)
+    a.stb_mem(F7, TUNE)
+    a.ldb_mem(F7, t.SPEED)               # the car standing, the engine at the idle
+    a.cmpb_mem(F7, t.TRIM_DATA)          # or still
+    a.jh("q_near")
+    a.ldb(F7, t.X_REG)
+    a.cmpb_mem(F7, t.TRIM_DATA + 1)
+    a.jh("q_near")
+    a.ldb_mem(F7, t.REQ + 4)             # b4 and b5 are nobody's yet
+    a.orb_mem(F7, t.REQ + 5)
+    a.jne("q_near")
+    a.ldb_mem(F7, t.REQ + 1)
+    a.cmpb_imm(F7, OP_CELL)
+    a.je("q_cell")
+    a.cmpb_imm(F7, OP_LOAD)
+    a.je("q_load")
+    a.cmpb_imm(F7, OP_KEEP)
+    a.je("q_keep")
+    a.label("q_near")
+    a.jump("q_refuse")
+    a.label("q_load")
+    a.ldb_mem(F6, t.REQ + 2)
+    a.cmpb_mem(F6, COUNT_AT)
+    a.jc("q_near")                       # no borrow: no such set
+    a.ldb_mem(F7, t.REQ + 3)
+    a.cmpb_imm(F7, 0)
+    a.jne("q_near")
+    a.call("load")
+    a.orb_imm(F7, TEMP)
+    a.ldb_mem(F6, TUNE)
+    a.andb_imm(F6, FELL)
+    a.orb(F7, F6)
+    a.stb_mem(F7, TUNE)
+    a.jump("seal")
+    a.label("q_keep")
+    a.ldb_mem(F7, t.REQ + 2)
+    a.orb_mem(F7, t.REQ + 3)
+    a.jne("q_near")
+    a.ldb_mem(F7, TUNE)
+    a.andb_imm(F7, 0xFC)
+    a.orb_imm(F7, KEPT)
+    a.stb_mem(F7, TUNE)
+    a.call("seal")
+    a.stb_mem(0x00, KEPT_AT)             # out of use while it is written
+    a.ldbze_imm(F0, SIZE)
+    a.label("q_store")                   # its first byte, the state, last
+    a.ldb_idx(F7, TUNE - 1, F0)
+    a.stb_idx(F7, KEPT_AT - 1, F0)
+    a.djnz(F0, "q_store")
+    a.ret()
+    # ---- one step of one cell: F6 the new step plus 8, F2 the cell
+    a.label("q_cell")
+    a.ldb_mem(F2, t.REQ + 2)
+    a.cmpb_imm(F2, CELLS)
+    a.jc("q_near")
+    a.ldbze(E0, F2)
+    a.push(E0)
+    a.call("nib")
+    a.pop(E0)
+    a.ldb_mem(F6, t.REQ + 3)
+    a.add_imm(F6, 8)                     # (F7 its high byte, taken after:
+    a.ldb(F7, E2)                        #  where the cell stands, plus 8)
+    a.ldb_imm(F4, 8 + SPARK_LEAST)
+    a.ldb_imm(F5, 8 + SPARK_MOST)
+    a.ldb(F0, F2)
+    a.subb_imm(F0, 10)
+    a.jnc("q_within")                    # a borrow: the spark's
+    a.ldb_imm(F4, 8 + FUEL_PART[0])
+    a.ldb_imm(F5, 8 + FUEL_PART[1])
+    a.label("q_third")
+    a.cmpb_imm(F0, 0)
+    a.je("q_within")                     # a part-throttle cell
+    a.subb_imm(F0, 3)
+    a.jc("q_third")
+    a.ldb_imm(F4, 8 + FUEL_FULL[0])
+    a.label("q_within")
+    a.cmpb(F6, F4)
+    a.jnc("q_refuse")                    # below
+    a.cmpb(F5, F6)
+    a.jnc("q_refuse")                    # above
+    a.ldb(F0, F6)                        # one step from where it stands, at most
+    a.incb(F0)
+    a.subb_reg(F0, F7)
+    a.cmpb_imm(F0, 3)
+    a.jc("q_refuse")
+    a.xorb_imm(F6, 0x08)                 # as the record has it
+    a.ldb_imm(F7, 0xF0)
+    a.jbc(E0, 0, "q_put")
+    a.shlb(F6, 4)
+    a.ldb_imm(F7, 0x0F)
+    a.label("q_put")
+    a.shr(E0, 1)
+    a.ldb_idx(F0, TUNE + CELLS_AT, E0)
+    a.andb(F0, F7)
+    a.orb(F0, F6)
+    a.stb_idx(F0, TUNE + CELLS_AT, E0)
+    a.ldb_mem(F7, TUNE)
+    a.andb_imm(F7, 0xFC)
+    a.orb_imm(F7, TEMP)
+    a.sjmp("q_state")
+    a.label("q_refuse")
+    a.ldb_mem(F7, TUNE)
+    a.orb_imm(F7, REFUSED)
+    a.label("q_state")
+    a.stb_mem(F7, TUNE)
+    a.jump("seal")
+    return a, a.finish()
+
+
+def emit_fuel(a):
+    """The wrapper's own part (bank 7, `m59tel.build_wrap`), where from
+    1,480 rpm it leaves for the lookup: the lookup called, then the
+    cylinder's three cells on its answer (1C, 256ths of a byte). `INDEX`
+    is the cylinder's place in the firing order. Uses F0, F1 and the
+    lookup's registers."""
+    a.lcall(t.LOOKUP)
+    a.ldbze(F0, t.X_REG)                 # the engine speed (F1 its high byte: nought)
+    a.sub_imm(F0, FUEL_FROM)
+    a.je("u_ret")
+    a.jnc("u_ret")                       # a borrow: the idle's rows
+    a.ldb_mem(E0, t.OURS)
+    a.cmpb_imm(E0, t.OURS_KEY)
+    a.jne("u_ret")
+    a.ldb_mem(E0, TUNE + CELLS_AT + 5)
+    for k in range(6, CELL_BYTES):
+        a.orb_mem(E0, TUNE + CELLS_AT + k)
+    a.jne("u_on")
+    a.label("u_ret")
+    a.ret()
+    a.label("u_on")
+    a.push(R1C)
+    a.ldbze(E0, t.INDEX)                 # places 0, 1, 2, 3 are cylinders 1, 3, 4, 2
+    a.cmpb_imm(E0, 0)
+    a.je("u_cyl")
+    a.incb(E0)
+    a.cmpb_imm(E0, 4)
+    a.jne("u_cyl")
+    a.ldb_imm(E0, 1)
+    a.label("u_cyl")
+    a.ld(E2, E0)
+    a.shl(E0, 1)
+    a.add(E0, E2)
+    a.add_imm(E0, 10)
+    a.ld(R1E, E0)                        # its first cell
+    a.add_imm(E0, 1)
+    a.call("nib")
+    a.shl(E0, 4)
+    a.ld(E4, E0)                         # full throttle, low
+    a.ld(E0, R1E)
+    a.add_imm(E0, 2)
+    a.call("nib")
+    a.shl(E0, 4)
+    a.ld(E8, E0)                         # and high
+    a.ld_imm(EE, FUEL_SPAN)
+    a.ld(EC, F0)
+    a.sub_imm(EC, FUEL_LOW - FUEL_FROM)
+    a.jc("u_up")
+    a.clr(EC)
+    a.label("u_up")
+    a.cmp(EC, EE)
+    a.jnc("u_mid")
+    a.ld(EC, EE)
+    a.label("u_mid")
+    a.call("lerp")
+    a.ld(E8, E4)
+    a.ld(E0, R1E)
+    a.call("nib")
+    a.shl(E0, 4)
+    a.ld(E4, E0)                         # part throttle
+    a.call("weight")
+    a.call("lerp")
+    a.cmp_imm(F0, FUEL_WHOLE - FUEL_FROM)
+    a.jc("u_whole")
+    a.ld(E8, E4)                         # 1,480 to 2,000 rpm: fading in
+    a.ld_imm(E4, 128)
+    a.ld(EC, F0)
+    a.ld_imm(EE, FUEL_WHOLE - FUEL_FROM)
+    a.call("lerp")
+    a.label("u_whole")
+    a.shl(E4, 4)
+    a.pop(R1C)
+    a.add(R1C, E4)
+    a.sub_imm(R1C, 2048)
+    a.cmp_imm(R1C, FACTOR[0] << 8)
+    a.jc("u_low")
+    a.ld_imm(R1C, FACTOR[0] << 8)
+    a.label("u_low")
+    a.cmp_imm(R1C, FACTOR[1] << 8)
+    a.jnc("u_high")
+    a.ld_imm(R1C, FACTOR[1] << 8)
+    a.label("u_high")
+    a.ret()
+    emit_nib(a)
+    emit_lerp(a)
+    emit_weight(a)
+
+
+def spark_call():
+    """(the four bytes at `SPARK_HOOK`, the call of `spark` and a NOP)."""
+    d = (ENTRY["spark"] - (m96dis.logical(SPARK_HOOK) + 3)) & 0xFFFF
+    return SPARK_HOOK_OLD, bytes((0xEF, d & 0xFF, d >> 8, 0xFD))
+
+
+# ------------------------------------------------------------ the desk
+
+class Desk:
+    """One `...-tel9` ECU at the desk (`m59tel.Ecu6`), its tuning asked
+    and read. Everything inside `with m59tel.tel9():`."""
+
+    def __init__(self, sets=((0,) * CELLS,), default=0, kam=None, flash=None):
+        self.release = t.DESK_DATA6[2]
+        if flash is None:
+            flash = bytearray(t.place(second=True))
+            d = data_bytes(sets, default)
+            flash[DATA:DATA + len(d)] = d
+        self.flash = bytes(flash)
+        self.ecu = t.Ecu6(self.flash, {**t.desk_maps(), **t.DESK_CELLS, 0xCDFB: 0}, kam)
+        self.n = 0
+
+    def record(self):
+        return bytes(self.ecu.kam[TUNE - t.KAM[0]:TUNE - t.KAM[0] + SIZE])
+
+    def read(self):
+        return read(self.record(), self.release)
+
+    def ask(self, op, *args, running=False, number=None, cells=None, frame=None):
+        self.n = self.n % 255 + 1 if number is None else number
+        f = request(op, self.n, *args) if frame is None else frame
+        if running:
+            self.ecu.run(burst=1, cells=cells, frame=f)
+        else:
+            self.ecu.burst(cells=cells, frame=f)
+        return self.read()
+
+    def spark(self, speed, load, start=0x8040):
+        """The spark's hook run once: (the steps it added, instructions)."""
+        data = t._data6(self.flash, {**self.ecu._cells({}), t.LATCH + 1: 0x38,
+                                     t.X_REG: speed, t.Y_REG: load}, self.ecu.kam)
+        cpu = t._Banked(data, self.flash)
+        cpu.ww(F0, start)
+        before = bytes(cpu.m[0x20:0x100])
+        n = cpu.run(m96dis.logical(SPARK_HOOK), {m96dis.logical(SPARK_HOOK) + 4}, 2000)
+        after = bytes(cpu.m[0x20:0x100])
+        self.touched = {0x20 + i for i, (x, y) in enumerate(zip(before, after)) if x != y}
+        self.ecu._keep(cpu)
+        return (cpu.rw(F0) - (start - 0x1E) + 0x8000 & 0xFFFF) - 0x8000, n
+
+
+def fuel_run(flash, maps_cells, rec, place, speed, load):
+    """The wrapper run on the ECU's own lookup, which `flash` must hold
+    (the original image with this design on it): (1C, instructions)."""
+    data = t._data6(flash, {**maps_cells, t.LATCH + 1: 0x37, t.X_REG: speed, t.Y_REG: load,
+                            t.OURS: t.OURS_KEY})
+    data[TUNE:TUNE + SIZE] = rec
+    cpu = t._Banked(data, flash)
+    cpu.ww(t.INDEX, place)
+    cpu.ww(R1A, t.CYL_PTRS + 2 * place)
+    n = cpu.run(m96dis.logical(t.CYL_CALL), {m96dis.logical(t.CYL_CALL) + 3}, 3000)
+    return cpu.rw(R1C), n
+
+
+def checks(img=None):
+    """[(what, passed)] -- the code on the interpreter against the rules
+    above; with the original image its places, and the fuel on the ECU's
+    own lookup."""
+    import random
+    out, rnd = [], random.Random(9)
+    with t.tel9():
+        sa = t.build_sel()[0]
+        a, code = build(sa.labels)
+        flash = t.place(second=True)
+        out.append((f"bank 8's part: {len(code)} bytes at {CODE:05X}, {END - CODE - len(code)} "
+                    f"left, read back through m96dis.py as the {len(a.lines)} instructions "
+                    f"written; the four ways in stand at its head",
+                    t._readback(flash, a, CODE, len(code)) and CODE + len(code) <= END
+                    and all(a.lines[i][2] == k for i, k in enumerate(ENTRY))))
+        wa, wc = t.build_wrap()
+        w = bytearray(b"\xff" * 0x40000)
+        w[t.WRAP:t.WRAP + len(wc)] = wc
+        out.append((f"the wrapper with the fuel's part: {len(wc)} bytes at {t.WRAP:05X}, "
+                    f"{0x20000 - t.WRAP - len(wc)} of bank 7 left",
+                    t._readback(bytes(w), wa, t.WRAP, len(wc)) and t.WRAP + len(wc) <= 0x20000))
+        # ---- the boot
+        d = Desk()
+        d.ecu.burst()
+        first = d.record()
+        out.append(("an empty kept window at the boot: the default set, nought, whole",
+                    first == record(release=d.release)))
+        one = [0] * CELLS
+        one[cell_of("full", 4000)] = -1
+        d2 = Desk(sets=((0,) * CELLS, one), default=1)
+        d2.ecu.burst()
+        out.append(("an image whose default is set 1: its cells at the boot, set 1 named",
+                    d2.record() == record(one, release=d2.release, base=1)))
+        # ---- the requests
+        d = Desk(sets=((0,) * CELLS, one))
+        d.ecu.burst()
+        c = cell_of("full", 4000)
+        r = d.ask(OP_CELL, c, -1)
+        out.append(("'the row at 4,000 one step down' is one request: that cell -1, TEMP, whole",
+                    r == {"kind": "TEMP", "refused": False, "fell": False, "set": 0,
+                          "number": 1, "cells": one, "whole": True}))
+        same = d.record()
+        d.ask(OP_CELL, c, -2, number=1)
+        out.append(("a number taken already changes nothing", d.record() == same))
+        bad = bytearray(request(OP_CELL, 9, c, -2))
+        bad[7] ^= 1
+        d.ask(0, frame=bytes(bad), number=1)
+        short = request(OP_CELL, 9, c, -2)[:7]
+        d.ask(0, frame=short, number=1)
+        out.append(("a frame whose CRC is wrong, or of seven bytes: nothing", d.record() == same))
+        good = True
+        for args, op in (((c, -3), OP_CELL), ((CELLS, 0), OP_CELL), ((c, 9), OP_CELL),
+                         ((cell_of("fuel", 2, "high"), -1), OP_CELL), ((2, 0), OP_LOAD),
+                         ((1, 1), OP_LOAD), ((1, 0), OP_KEEP), ((c, -2, 1), OP_CELL),
+                         ((0, 0), 0x61)):
+            r = d.ask(op, *args)
+            good &= r["refused"] and r["cells"] == one and r["whole"] and r["kind"] == "TEMP"
+        out.append(("refused, the cells as they stood: two steps at once, no such cell, a step "
+                    "out of range, less fuel at full throttle, no such set, a byte too many, "
+                    "another operation", good))
+        walk, cells = Desk(), [0] * CELLS
+        walk.ecu.burst()
+        good = True
+        for i in range(CELLS):
+            for to in (1, -1):
+                lim = limits(i)[to > 0]
+                while cells[i] != lim:
+                    cells[i] += to if (lim - cells[i]) * to > 0 else 0
+                    r = walk.ask(OP_CELL, i, cells[i])
+                    good &= not r["refused"] and r["cells"] == cells and r["whole"]
+                r = walk.ask(OP_CELL, i, lim + to)
+                good &= r["refused"] and r["cells"] == cells
+        out.append(("every cell walked step by step to both its limits and refused past them, "
+                    "the other 21 untouched", good))
+        # ---- when it is taken
+        d.ecu.crank = True
+        d.ecu.burst()
+        d.ecu.run(burst=1)
+        idle = {t.SPEED: 0, t.X_REG: 20}
+        r1 = d.ask(OP_CELL, c, -2, running=True, cells=idle)
+        r2 = d.ask(OP_CELL, c, -3, running=True, cells={**idle, t.SPEED: 1})
+        r3 = d.ask(OP_CELL, c, -3, running=True, cells={**idle, t.X_REG: 31})
+        out.append(("with the engine running: taken standing at the idle, refused with the car "
+                    "moving or the engine over 1,200 rpm",
+                    not r1["refused"] and r1["cells"][c] == -2 and r2["refused"]
+                    and r3["refused"] and r3["cells"][c] == -2))
+        # ---- kept, and what a key does
+        r = d.ask(OP_LOAD, 1, running=True, cells=idle)
+        d.ask(OP_CELL, c + 1, -1, running=True, cells=idle)
+        k = d.ask(OP_KEEP, running=True, cells=idle)
+        kept = list(one)
+        kept[c + 1] = -1
+        d.ask(OP_CELL, c, -2, running=True, cells=idle)
+        again = Desk(sets=((0,) * CELLS, one), kam=d.ecu.kam)
+        again.ecu.burst()
+        out.append(("a LOAD brings a numbered set; a KEEP outlives the key, a step after it "
+                    "does not: the next boot has the kept one, KEPT, set 1 named",
+                    r["set"] == 1 and r["cells"] == one and k["kind"] == "KEPT"
+                    and again.record() == record(kept, KEPT, again.release, base=1)))
+        good = True
+        for at in range(SIZE):
+            for flip in (0x01, 0x80):
+                kam = bytearray(d.ecu.kam)
+                kam[KEPT_AT - t.KAM[0] + at] ^= flip
+                x = Desk(kam=kam)
+                x.ecu.burst()
+                r = x.read()
+                good &= r["whole"] and r["kind"] == "FAULT" and not any(r["cells"])
+        out.append(("a kept copy with any one bit of its bytes' ends turned: FAULT, nought", good))
+        kam = bytearray(d.ecu.kam)
+        kam[0xC760 - t.KAM[0]] = 1
+        x = Desk(kam=kam)
+        x.ecu.burst()
+        held = bytes(x.ecu.kam) == bytes(kam)
+        out.append(("something foreign in the kept window: not a byte of it written, and the "
+                    "spark's hook adds nothing whatever stands there",
+                    held and x.spark(100, 130)[0] == 0 and bytes(x.ecu.kam) == bytes(kam)))
+        x = Desk(kam=d.ecu.kam)
+        x.ecu.burst()
+        x.ecu.kam[TUNE - t.KAM[0] + 3] ^= 0x10
+        x.ecu.run(burst=3)
+        before = x.read()
+        x.ecu.run(burst=4)
+        out.append(("a cell changed by nobody: found on the burst that holds the record to its "
+                    "CRC, once in 160 ms; FAULT, nought",
+                    not before["whole"] and x.read()["kind"] == "FAULT"
+                    and not any(x.read()["cells"])))
+        # ---- the spark against the rule
+        good, most, regs = True, 0, set()
+        for k in range(40):
+            cells = [rnd.randint(*limits(i)) for i in range(CELLS)]
+            x = Desk()
+            x.ecu.burst()
+            x.ecu.kam[TUNE - t.KAM[0]:TUNE - t.KAM[0] + SIZE] = record(
+                cells, TEMP, x.release, fell=k % 4 == 3)
+            pts = ([(s, load) for s in range(0, 170) for load in (30, 86, 130)] if k < 4 else
+                   [(rnd.randint(0, 170), rnd.randint(0, 200)) for _ in range(60)])
+            for s, load in pts:
+                got, n = x.spark(s, load)
+                good &= got == spark_step(cells, s, load, k % 4 == 3)
+                good &= x.ecu.kam[APPLIED - t.KAM[0]] == got & 0xFF
+                most, regs = max(most, n), regs | x.touched
+        free = set(range(0xE0, 0xF0)) | set(range(0x1A, 0x20)) | {0xF0, 0xF1, 0xFA, 0xFB}
+        out.append((f"the spark's hook gives `spark_step` at every speed to 6,800 rpm and any "
+                    f"load, 40 records; {most} instructions at most; it changes the lookup's "
+                    f"registers, FA, FB and the sum alone", good and regs <= free))
+        idle_free = all(spark_step([SPARK_LEAST] * 6 + [SPARK_LEAST] * 4 + [0] * 12, s, load) == 0
+                        for s in range(0, PART_AXIS[0] + 1) for load in range(30))
+        out.append(("nothing of the spark's reaches the idle: nought to 1,480 rpm at any "
+                    "light load, whatever the cells", idle_free))
+        # ---- the guard
+        cells = [0] * CELLS
+        cells[cell_of("full", 5000)] = 2
+        cells[cell_of("full", 4000)] = -2
+        x = Desk()
+        x.ecu.burst()
+        x.ecu.kam[TUNE - t.KAM[0]:TUNE - t.KAM[0] + SIZE] = record(cells, TEMP, x.release)
+        x.ecu.crank = True
+        added = x.spark(125, 130)[0]
+        x.ecu.run(burst=1, cells={0xCDFD: GUARD - 1})
+        no = x.read()["fell"]
+        x.spark(125, 130)
+        x.ecu.run(burst=2, cells={0xCDFD: GUARD})
+        fell = x.read()
+        after = x.spark(125, 130)[0], x.spark(100, 130)[0]
+        y = Desk()
+        y.ecu.burst()
+        y.ecu.kam[TUNE - t.KAM[0]:TUNE - t.KAM[0] + SIZE] = record(cells, TEMP, y.release)
+        y.spark(100, 130)
+        y.ecu.run(burst=2, cells={0xCDFD: 20})
+        out.append(("the guard: a cylinder's knock retard at 6 degCA with spark added -- the "
+                    "added steps gone, the taken ones stand, said in the record; at 5.25 not, "
+                    "nor where the tuning takes spark away",
+                    added == 2 and not no and fell["fell"] and fell["whole"]
+                    and after == (0, -2) and not y.read()["fell"]))
+        if img is not None:
+            out += _checks_image(img, rnd)
+    return out
+
+
+def _checks_image(img, rnd):
+    out = []
+    img = bytes(img)
+    out.append((f"the original: SUB F0,#001E at {SPARK_HOOK:05X}, both ways from the intake "
+                f"air's map come to it, nothing jumps into it",
+                img[SPARK_HOOK:SPARK_HOOK + 4] == SPARK_HOOK_OLD
+                and not [i for i in m96dis.disasm(img, 0x20000, 0x24000)
+                         if i.target is not None and SPARK_HOOK < i.target < SPARK_HOOK + 4]))
+    out.append((f"{DATA:05X}-{DATA_END - 1:05X} of the common area is erased flash",
+                all(b == 0xFF for b in img[DATA:DATA_END])))
+    base = bytearray(img)
+    base[t.WRAP:0x20000] = b"\xff" * (0x20000 - t.WRAP)
+    wc = t.build_wrap()[1]
+    base[t.WRAP:t.WRAP + len(wc)] = wc
+    old, new = t.wrap_call()
+    base[t.CYL_CALL:t.CYL_CALL + 3] = new
+    import m59img
+    head = bytes(img[m59img.FUEL_MAP:m59img.FUEL_MAP_DATA])
+    maps = {}
+    for i, (c, at) in enumerate(m59img.CYL_FUEL_MAPS.items()):
+        for k, b in enumerate(head + bytes(128 + (k * 7 + 3 * i) % 5 for k in range(48))):
+            maps[at + k] = b
+    for i, c in enumerate(m59img.CYL_ORDER):
+        at = m59img.CYL_FUEL_MAPS[c]
+        maps[t.CYL_PTRS + 2 * i], maps[t.CYL_PTRS + 2 * i + 1] = at & 0xFF, at >> 8
+    for a_, b in maps.items():
+        base[a_] = b
+    base = bytes(base)
+    plain = record(release=t.DESK_DATA6[2])
+    good, most, idle = True, 0, True
+    for k in range(24):
+        cells = [rnd.randint(*limits(i)) for i in range(CELLS)]
+        rec = record(cells, TEMP, t.DESK_DATA6[2])
+        for _ in range(60):
+            p, s, load = rnd.randrange(4), rnd.randint(18, 165), rnd.randint(20, 150)
+            word, _ = fuel_run(base, maps, plain, p, s, load)
+            got, n = fuel_run(base, maps, rec, p, s, load)
+            good &= got == fuel_word(word, cells, t.FIRING[p], s, load)
+            idle &= s > FUEL_FROM or got == word
+            most = max(most, n)
+    out.append((f"the wrapper on the ECU's own lookup gives `fuel_word`: 24 records, 1,440 "
+                f"points, each cylinder by its own cells; to 1,480 rpm the lookup's answer "
+                f"itself; {most} instructions at most a cylinder", good and idle))
+    return out
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=" ".join(__doc__.split("\n\n")[0].split()))
+    ap.add_argument("--image", help="the original image, to check the places and the fuel in it")
+    ap.add_argument("--listing", action="store_true", help="the code as m96dis.py reads it back")
+    a = ap.parse_args(argv)
+    img = None
+    if a.image:
+        with open(a.image, "rb") as f:
+            img = f.read()
+    if a.listing:
+        with t.tel9():
+            print(m96dis.listing(t.place(second=True), CODE, CODE + len(build()[1])))
+    bad = 0
+    for what, ok in checks(img):
+        print(("ok     " if ok else "WRONG  ") + what)
+        bad += not ok
+    return 1 if bad else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

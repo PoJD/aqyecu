@@ -1,0 +1,749 @@
+#!/usr/bin/env python3
+"""The ECU's own frames on the bus, designed anew (`...-tel9`; the owner,
+23/12/2026): their layout, their code and their reading, from one table.
+
+    python3 ecu/m59bus.py              # the layout, the code's size, the desk's checks
+    python3 ecu/m59bus.py --listing    # and the code as m96dis.py reads it back
+    python3 ecu/m59bus.py --image ORIG # and its places in the original image
+
+`frames.md` says what the frames are and why. Three identifiers of their
+own, `FAST` (0x6B4, every pass), `CYL` (0x6B5, a cylinder a pass) and
+`REST` (0x6B6, every second pass, by pages), stand in the place of 0x6B0,
+0x6B1 and 0x6B3, which an image of this design never sends: an identifier
+says by itself which layout it carries. 0x6B2 (the idle's four bytes) and
+0x6B8 (the requests) stay as `m59tel.py` has them.
+
+**Every value is the ECU's own cell as it stands** (the owner: raw, no
+arithmetic on the way): a word low byte first, a byte, a register. b0
+alone is put together, of bits: its low half the ECU's burst counter
+(0-15: the same number, the same pass), its high half named by `HIGH`.
+
+Holds no ECU code but this project's own. Standard library only.
+"""
+
+import argparse
+import collections
+import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import m59tel as t   # noqa: E402
+import m96dis        # noqa: E402
+from m96asm import Asm  # noqa: E402
+
+FAST, CYL, REST = 0x6B4, 0x6B5, 0x6B6
+IDS = (FAST, CYL, REST)
+PASS_MS = 10                      # a burst, and with it the counter's step
+OBJECTS = {FAST: 0xE890, CYL: 0xE8B0, REST: 0xE8E0}   # message objects 9, 11, 14
+
+# ---- where the code stands (bank 8; the ring's place is left erased)
+CODE = 0x23610                    # behind the trim with its targets
+END = 0x24000
+# ---- the tuning's record, as `m59tune.py` keeps it; sent as it stands
+TUNE = 0xC730                     # fourteen bytes of the kept window
+TUNE_SIZE = 14
+APPLIED = TUNE + TUNE_SIZE        # behind it: the tuning's step in the spark, as last given
+TURN = t.SPARE6                   # object 10's E8AC: the page of `REST` sent last but page 0
+
+Field = collections.namedtuple("Field", "name kind addr at what")
+#: kinds: "word" a 16-bit cell, low byte first; "byte" an 8-bit cell; "reg"
+#: a register; "spark" the ignition byte as VCDS shows it (003.4: register
+#: 7F, or `IDLE_SPARK` while the spark is fired by time); "w1", "b1", "b2"
+#: a cell by the cylinder's place in the firing order: a word, a byte in a
+#: word's room, a byte in a byte's.
+FAST_FIELDS = (
+    Field("maf", "word", 0xCD6E, 1, "the air by the air mass meter: the mean of a segment's samples, corrected (0x0DC5A)"),
+    Field("plate", "reg", 0xB9, 3, "the throttle plate (003.3)"),
+    Field("spark", "spark", 0x7F, 4, "the last cylinder's spark, its knock retard in it (003.4)"),
+    Field("front", "byte", 0xC816, 5, "the front probe (033.2): one conversion a pass"),
+    Field("lambda", "word", 0xC802, 6, "the front lambda controller (033.1 its high byte)"),
+)
+CYL_FIELDS = (
+    Field("rough", "w1", 0xCBF0, 1, "the roughness (202), a signed word"),
+    Field("misf", "b1", 0xCC06, 3, "the misfires counted, the low byte (015 / 016)"),
+    Field("retard", "b1", 0xCDF7, 4, "the knock control's retard, 0.75 degCA a unit (020)"),
+    Field("knock", "w1", 0xCDB4, 5, "the knock sensor's level (026)"),
+    Field("factor", "b2", 0x048A, 7, "the fuel factor the injection took, 128 = 1.0"),
+)
+REST_PAGES = {
+    0: (Field("load", "word", 0xCA90, 1, "the load the maps read, behind the filter and the cap: A6 is a hundredth of it"),
+        Field("cap", "word", 0xCA92, 3, "the cap on the load"),
+        Field("rear", "byte", 0xC817, 5, "the rear probe (036.1)"),
+        Field("spark_all", "reg", 0x7E, 6, "the spark before the cylinder's own retard"),
+        Field("spark_tune", "byte", None, 7, "the tuning's step in that spark, signed, 0.75 degCA a unit")),
+    1: (Field("altitude", "byte", 0xC00D, 1, "the altitude factor (006.4)"),
+        Field("intake", "reg", 0x9A, 2, "the intake air (004.4, 006.3)"),
+        Field("supply", "reg", 0x9C, 3, "the ECU's supply (004.2)"),
+        Field("adapt_add", "byte", 0xC829, 4, "the additive adaptation (032.1), a signed byte"),
+        Field("adapt_mul", "byte", 0xC825, 5, "the multiplicative adaptation (032.2)"),
+        Field("rear_term", "byte", 0xC86D, 6, "the rear loop's integrator (037.3), a signed byte"),
+        Field("idle_set", "reg", 0x5D, 7, "the idle speed asked for (056.2)")),
+    2: (Field("idle_reg", "word", 0xCEA8, 1, "the idle regulator (055.2, 056.3), about 0x8000"),
+        Field("idle_learnt", "word", 0xC4CE, 3, "the learnt idle air (055.3), about 0x8000"),
+        Field("idle_c5", "reg", 0xC5, 5, "the idle's states: bits 6 and 0 are 055.4's"),
+        Field("idle_c4", "reg", 0xC4, 6, "the idle's states: bit 1 is 055.4's"),
+        Field("spare2", "spare", None, 7, "sent as 0")),
+    3: (Field("loop_front", "byte", 0xC804, 1, "the front lambda loop's states (030.1)"),
+        Field("loop_rear", "byte", 0xC873, 2, "the rear loop's states (030.2)"),
+        Field("heat_front_on", "byte", 0xD280, 3, "the front heater's state: bit 0 is 041.2's"),
+        Field("heat_rear_on", "byte", 0xD288, 4, "the rear heater's state: bit 0 is 041.4's"),
+        Field("evap_state", "byte", 0xC126, 5, "the venting test's states (070.4 reads its bit 0)"),
+        Field("ready", "byte", 0xC51D, 6, "readiness (100.1)"),
+        Field("ready4", "byte", 0xC128, 7, "100.4's byte")),
+    4: (Field("heat_front", "byte", 0xD158, 1, "the front probe's heater (041.1)"),
+        Field("heat_rear", "byte", 0xD159, 2, "the rear probe's heater (041.3)"),
+        Field("evap_duty", "byte", 0xD3A5, 3, "the tank's venting valve (070.1)"),
+        Field("evap_lambda", "byte", 0xD224, 4, "the lambda controller's move in the venting test (070.2), a signed byte"),
+        Field("evap_flow", "word", 0xCD24, 5, "the venting's flow (070.3)"),
+        Field("cleared", "byte", t.CLEARED, 7, "the fault memory's clearings over CAN since the key")),
+    5: (Field("run_time", "word", t.RUN_TIME, 1, "the ECU's running time, a count every six minutes"),
+        Field("since", "word", 0xCD2A, 3, "100.3's word"),
+        Field("misf_sum", "word", 0xCC18, 5, "014.3's own sum"),
+        Field("spare5", "spare", None, 7, "sent as 0")),
+    6: t.LAYOUT2[5],                      # the fault memory: a record in three parts
+    7: tuple(Field(f"tune{k}", "byte", TUNE + k, k + 1, "the tuning's record")
+             for k in range(7)),
+    8: tuple(Field(f"tune{k + 7}", "byte", TUNE + k + 7, k + 1, "the tuning's record, its other half")
+             for k in range(7)),
+}
+FAULT_PAGE, TUNE_PAGES, LAST_PAGE = 6, (7, 8), 8
+SIGNED = {"adapt_add", "rear_term", "evap_lambda", "spark_tune"}
+#: b0's high half, as (name, bit, bits): the cylinder counter counts the
+#: ignitions (0-3); `nocount` 1 while the misfire detection does not count
+#: (014.4); `loop` 1 while the front lambda loop is closed; `batch` steps
+#: with every evaluation of the four; `band` 1 once the crank wheel's band
+#: 1 is learnt.
+HIGH = {FAST: (("cyl", 4, 2), ("nocount", 6, 1), ("loop", 7, 1)),
+        CYL: (("batch", 4, 3), ("band", 7, 1)),
+        REST: (("page", 4, 4),)}
+WIDE = ("word", "w1")
+
+
+def place_of(cylinder):
+    """A cylinder's place in the firing order, 0 to 3."""
+    return t.FIRING.index(cylinder)
+
+
+def due(counter):
+    """(whether `REST` goes out on this burst, whether it is page 0)."""
+    return bool(counter & 1), counter & 3 == 1
+
+
+# --------------------------------------------------------------- the reading
+
+def _values(fields, data):
+    out = {}
+    for f in fields:
+        if f.kind == "spare":
+            continue
+        v = data[f.at] | data[f.at + 1] << 8 if f.kind in WIDE else data[f.at]
+        if f.name in SIGNED:
+            v -= 256 if v >= 128 else 0
+        elif f.name == "rough":
+            v -= 65536 if v >= 32768 else 0
+        out[f.name] = v
+    return out
+
+
+def decode(can_id, data):
+    """One frame's cells as the ECU holds them, {name: number}: `counter`,
+    b0's other bits by `HIGH`, the fields; 0x6B5's with `cylinder` (1-4),
+    the fault page as `m59tel.decode2` words it. None for what is no
+    frame of this design."""
+    data = bytes(data)
+    if can_id not in IDS or len(data) != 8:
+        return None
+    out = {"counter": data[0] & 15}
+    for name, bit, bits in HIGH[can_id]:
+        out[name] = data[0] >> bit & (1 << bits) - 1
+    if can_id == FAST:
+        out.update(_values(FAST_FIELDS, data))
+    elif can_id == CYL:
+        out["cylinder"] = (data[0] & 3) + 1
+        out.update(_values(CYL_FIELDS, data))
+    elif out["page"] == FAULT_PAGE:
+        fields = t.decode2(bytes((5,)) + data[1:])
+        out.update(fields if isinstance(fields, dict) else fields[-1])
+    elif out["page"] in REST_PAGES:
+        out.update(_values(REST_PAGES[out["page"]], data))
+    else:
+        return None
+    return out
+
+
+def encode(can_id, counter, values):
+    """The eight bytes `decode()` reads so (not the fault page): `values`
+    by name, b0's bits among them; a name left out is 0."""
+    b = bytearray(8)
+    b[0] = counter & 15
+    for name, bit, bits in HIGH[can_id]:
+        b[0] |= (values.get(name, 0) & (1 << bits) - 1) << bit
+    fields = {FAST: FAST_FIELDS, CYL: CYL_FIELDS}.get(can_id)
+    if fields is None:
+        if values["page"] == FAULT_PAGE:
+            raise ValueError("the fault page is the fault memory's: `m59tel.fault_page`")
+        fields = REST_PAGES[values["page"]]
+    for f in fields:
+        v = 0 if f.kind == "spare" else values.get(f.name, 0)
+        b[f.at] = v & 0xFF
+        if f.kind in WIDE:
+            b[f.at + 1] = v >> 8 & 0xFF
+    return bytes(b)
+
+
+# --------------------------------------------------------------- the code
+
+F0, F1, F2, F4, F6, F7 = 0xF0, 0xF1, 0xF2, 0xF4, 0xF6, 0xF7
+
+
+def _object(a, can_id, tag):
+    """The message object set up to send `can_id` when the ECU's own
+    set-up has cleared it, then held. Uses F7."""
+    o = OBJECTS[can_id]
+    a.ldb_mem(F7, o)
+    a.jbs(F7, 7, tag + "_valid")
+    a.ldb_imm(F7, can_id >> 3)
+    a.stb_mem(F7, o + 2)
+    a.ldb_imm(F7, (can_id & 7) << 5)
+    a.stb_mem(F7, o + 3)
+    a.stb_mem(0x00, o + 4)
+    a.stb_mem(0x00, o + 5)
+    a.ldb_imm(F7, 0x88)                  # eight bytes, sent, a standard identifier
+    a.stb_mem(F7, o + 6)
+    a.ldb_imm(F7, 0x55)                  # control 1: nothing pending
+    a.stb_mem(F7, o + 1)
+    a.ldb_imm(F7, 0x95)                  # control 0: valid, no interrupt
+    a.stb_mem(F7, o)
+    a.label(tag + "_valid")
+    a.ldb_imm(F7, 0xFB)                  # held while it is filled
+    a.stb_mem(F7, o + 1)
+    return o + 7
+
+
+def _send(a, can_id):
+    a.ldb_imm(F7, 0xE6)                  # TxRqst and NewDat set, the hold released
+    a.stb_mem(F7, OBJECTS[can_id] + 1)
+
+
+def _fill(a, f, at, tag=""):
+    """One field into the frame's byte `at`. Uses F0 and F1."""
+    if f.kind == "word":
+        a.ld_mem(F0, f.addr)
+        a.stb_mem(F0, at)
+        a.stb_mem(F1, at + 1)
+    elif f.kind == "byte":
+        a.ldb_mem(F0, f.addr if f.addr is not None else APPLIED)
+        a.stb_mem(F0, at)
+    elif f.kind == "reg":
+        a.stb_mem(f.addr, at)
+    elif f.kind == "spare":
+        a.stb_mem(0x00, at)
+    elif f.kind == "spark":              # as VCDS's own handler (`m59tel.SPARK_AS`)
+        a.ldb(F0, f.addr)
+        a.jbc(*t.TIMED, tag + "_angle")
+        a.ldb_mem(F0, t.IDLE_SPARK)
+        a.label(tag + "_angle")
+        a.stb_mem(F0, at)
+    elif f.kind == "w1":
+        a.ld_idx(F0, f.addr, F2)
+        a.stb_mem(F0, at)
+        a.stb_mem(F1, at + 1)
+    elif f.kind == "b1":
+        a.ldb_idx(F0, f.addr, F2)
+        a.stb_mem(F0, at)
+    else:
+        raise ValueError(f.kind)
+
+
+def new_burst(a, no):
+    """F6 the burst counter; on to `no` when 0x6B4 has gone out for it."""
+    a.ldb_mem(F6, t.BURST)
+    a.ldb_mem(F7, OBJECTS[FAST] + 7)
+    a.xorb(F7, F6)
+    a.andb_imm(F7, 0x0F)
+    a.je(no)
+
+
+def emit_fast(a):
+    """0x6B4, with the burst counter in F6. Uses F0, F1, F6 and F7."""
+    d = _object(a, FAST, "f")
+    a.andb_imm(F6, 0x0F)
+    a.ldb(F7, t.CYL_REG)
+    a.andb_imm(F7, 0x03)
+    a.shlb(F7, 4)
+    a.orb(F6, F7)
+    a.ldb_mem(F7, t.COUNTING)
+    a.jbc(F7, 7, "f_counts")
+    a.orb_imm(F6, 0x40)
+    a.label("f_counts")
+    a.ldb_mem(F7, t.LOOP[0])
+    a.jbc(F7, t.LOOP[1], "f_open")
+    a.orb_imm(F6, 0x80)
+    a.label("f_open")
+    a.stb_mem(F6, d)
+    for f in FAST_FIELDS:
+        _fill(a, f, d + f.at, "f")
+    _send(a, FAST)
+
+
+def emit_cyl(a):
+    """0x6B5, with the burst counter in F6 (kept). Uses F0-F2 and F7."""
+    d = _object(a, CYL, "c")
+    a.ldb_mem(F0, t.BATCH)
+    a.andb_imm(F0, 0x38)
+    a.shlb(F0, 1)                        # its three bits to 6-4
+    a.ldb_mem(F7, t.BAND)
+    a.jbc(F7, 0, "c_band")
+    a.orb_imm(F0, 0x80)
+    a.label("c_band")
+    a.orb(F0, F6)
+    a.stb_mem(F0, d)
+    a.ldbze(F2, F6)                      # cylinder 1, 2, 3, 4 by the counter
+    a.andb_imm(F2, 0x03)                 # and its place in the firing order:
+    a.je("c_place")                      # 0 -> 0
+    a.dec(F2)                            # 2 -> 1, 3 -> 2
+    a.jne("c_place")
+    a.ldb_imm(F2, 3)                     # 1 -> 3
+    a.label("c_place")
+    a.shl(F2, 1)
+    for f in CYL_FIELDS[:-1]:
+        _fill(a, f, d + f.at)
+    a.shr(F2, 1)
+    f = CYL_FIELDS[-1]                   # the factor: four bytes running
+    a.ldb_idx(F0, f.addr, F2)
+    a.stb_mem(F0, d + f.at)
+    _send(a, CYL)
+
+
+def emit_rest(a):
+    """0x6B6, with the burst counter in F6, and back to the caller. Uses F0, F1, F6 and F7."""
+    d = _object(a, REST, "r")
+    a.jbs(F6, 1, "r_turn")
+    a.clrb(F0)                           # bursts 1, 5, 9, 13: page 0
+    a.sjmp("r_page")
+    a.label("r_turn")                    # 3, 7, 11, 15: the next of the others
+    a.ldb_mem(F0, TURN)
+    a.incb(F0)
+    a.cmpb_imm(F0, LAST_PAGE + 1)
+    a.jnc("r_in")                        # a borrow: 0 to 8
+    a.ldb_imm(F0, 1)
+    a.label("r_in")
+    a.cmpb_imm(F0, 0)
+    a.jne("r_on")
+    a.ldb_imm(F0, 1)
+    a.label("r_on")
+    a.stb_mem(F0, TURN)
+    a.label("r_page")
+    a.ldb(F7, F0)
+    a.shlb(F7, 4)
+    a.orb(F7, F6)
+    a.stb_mem(F7, d)
+    a.ldb(F7, F0)                        # which page
+    for n, fields in REST_PAGES.items():
+        a.cmpb_imm(F7, n)
+        a.jne(f"r_not{n}")
+        if n == FAULT_PAGE:
+            a.jump("r_fault")            # behind everything: a short jump's reach
+        else:
+            for f in fields:
+                _fill(a, f, d + f.at)
+            if n != LAST_PAGE:
+                a.jump("r_send")
+        a.label(f"r_not{n}")
+    a.label("r_send")
+    _send(a, REST)
+    a.ret()
+    a.label("r_fault")
+    t.fault_page_code(a, d, SHOWN_AT, "r_sent")
+    a.label("r_sent")
+    a.jump("r_send")
+
+
+SHOWN_AT = t.SHOWN                       # object 10's second data byte, as before
+
+
+def build(run=None, sel=None):
+    """Bank 8's part: (the assembler, its bytes), for erased flash at
+    `CODE`. Two ways in: `b_wait`, from the loop before the start once a
+    burst (`m59tel.build_tramp`), all three frames and on into `sel`;
+    `b_run`, from the dispatcher once a pass of the running engine, 0x6B5
+    and 0x6B6 -- 0x6B4 went out at the pass's start, from bank 6
+    (`m59tel.build_pass`) -- and on into `run`."""
+    if run is None or sel is None:
+        s = t.build_sel()[0].labels
+        run, sel = s["run"], s["sel"]
+    a = Asm(m96dis.logical(CODE))
+    a.label("b_wait")
+    new_burst(a, "w_done")
+    a.sjmp("w_go")
+    a.label("w_done")
+    a.ljmp(sel)
+    a.label("w_go")
+    a.push(F6)
+    emit_fast(a)
+    a.pop(F6)
+    a.call("frames")
+    a.sjmp("w_done")
+    a.label("b_run")
+    a.push(F6)
+    a.push(F0)
+    a.ldb_mem(F6, t.BURST)               # 0x6B5 gone out for this burst already?
+    a.ldb_mem(F7, OBJECTS[CYL] + 7)
+    a.xorb(F7, F6)
+    a.andb_imm(F7, 0x0F)
+    a.je("n_done")
+    a.call("frames")
+    a.label("n_done")
+    a.pop(F0)
+    a.pop(F6)
+    a.ljmp(run)
+    a.label("frames")
+    a.andb_imm(F6, 0x0F)
+    a.push(F2)
+    a.push(F4)
+    a.push(F6)
+    a.lcall(t._tune("step"))             # the tuning's guard, its record's CRC
+    a.pop(F6)
+    a.pop(F4)
+    emit_cyl(a)
+    a.pop(F2)
+    a.jbs(F6, 0, "odd")
+    a.ret()
+    a.label("odd")
+    emit_rest(a)
+    return a, a.finish()
+
+
+# --------------------------------------------------------------- the desk
+
+def cells_of(can_id, page=None, cylinder=None):
+    """[(byte of the frame, the cell's address)] a frame is filled from,
+    b0 aside; the fault page's and a spare byte left out."""
+    fields = {FAST: FAST_FIELDS, CYL: CYL_FIELDS}.get(can_id) or REST_PAGES[page]
+    p = place_of(cylinder) if cylinder else 0
+    out = []
+    for f in fields:
+        if f.kind == "spare":
+            continue
+        at = {"w1": 2 * p, "b1": 2 * p, "b2": p}.get(f.kind, 0) + (
+            f.addr if f.addr is not None else APPLIED)
+        out += [(f.at + k, at + k) for k in range(2 if f.kind in WIDE else 1)]
+    return out
+
+
+def _bytes(ecu, can_id):
+    return bytes(ecu.can.get(OBJECTS[can_id] + 7 + k, 0) for k in range(8))
+
+
+def _asked(ecu, can_id):
+    """Whether the last run asked the frame's object to send, last of its
+    writes, with the object held while its bytes moved."""
+    o = OBJECTS[can_id]
+    mine = [w for w in ecu.last9 if o <= w[0] < o + 15]
+    hold = [i for i, w in enumerate(mine) if w == (o + 1, 0xFB)]
+    data = [i for i, w in enumerate(mine) if w[0] >= o + 7]
+    return (bool(mine) and mine[-1] == (o + 1, 0xE6) and len(hold) == 1
+            and all(i > hold[0] for i in data) and len(data) >= 8)
+
+
+def bank6(ecu, burst, cells=None):
+    """The running engine's own hook at the pass's start (`PASS_PATCH`),
+    on an `m59tel.Ecu6`: the instructions it took."""
+    data = t._data6(ecu.flash, {**ecu._cells(cells or {}), t.LATCH + 1: 0x36,
+                                t.BURST: burst}, ecu.kam)
+    cpu = t._Banked(data, ecu.flash)
+    regs = {r: 0x30 + i for i, r in enumerate(range(0xF2, 0xF8))}
+    for r, v in regs.items():
+        cpu.wb(r, v)
+    n = cpu.run(m96dis.logical(t.PASS_PATCH), {t.PASS_ENTRY}, 3000)
+    ecu._keep(cpu)
+    ecu.whole = all(cpu.rb(r) == v for r, v in regs.items()) and cpu.sp == cpu.STACK
+    return n
+
+
+def checks(img=None):
+    """[(what, passed)]: the code on the interpreter against the layout.
+    With the original image: the places erased, every opcode the ECU's
+    own, the cells named by its own code."""
+    import random
+    out, rnd = [], random.Random(4)
+    good = True
+    for fields in (FAST_FIELDS, CYL_FIELDS, *REST_PAGES.values()):
+        if fields is REST_PAGES[FAULT_PAGE]:
+            continue
+        used = [f.at + k for f in fields for k in range(2 if f.kind in WIDE else 1)]
+        good &= sorted(used) == list(range(1, 8))
+    was = {f.name: f.addr for fs in t.LAYOUT2.values() for f in fs if f.addr is not None}
+    both = [(f, was[f.name]) for fs in REST_PAGES.values() for f in fs
+            if f.name in was and f.addr is not None]
+    out.append((f"b1-b7 of every frame and page used once each; the {len(both)} cells the "
+                f"second frame had by the same name are the same cells",
+                good and len(both) >= 20 and all(f.addr == a for f, a in both)))
+    good = True
+    for _ in range(400):
+        i = rnd.choice(IDS)
+        page = rnd.choice([p for p in REST_PAGES if p != FAULT_PAGE])
+        fields = {FAST: FAST_FIELDS, CYL: CYL_FIELDS}.get(i) or REST_PAGES[page]
+        v = {n: rnd.randrange(1 << bits) for n, _, bits in HIGH[i]}
+        if i == REST:
+            v["page"] = page
+        for f in fields:
+            if f.kind != "spare":
+                n = 16 if f.kind in WIDE else 8
+                x = rnd.randrange(1 << n)
+                v[f.name] = x - (1 << n) if (f.name in SIGNED or f.name == "rough") \
+                    and x >> n - 1 else x
+        c = rnd.randrange(16)
+        d = decode(i, encode(i, c, v))
+        good &= d.pop("counter") == c and (i != CYL or d.pop("cylinder") == (c & 3) + 1) \
+            and d == v
+    out.append(("400 frames of random cells written and read back the same", good))
+    with t.tel9(), t.target():
+        a, code = build()
+        flash = t.place(second=True)
+        pa, pc = t.build(second=True)
+        ba, bc = t.build_pass(True)
+        out.append((f"bank 8's part: {len(code)} bytes at {CODE:05X}, read back through "
+                    f"m96dis.py as the {len(a.lines)} instructions written; bank 6's hook "
+                    f"{len(bc)} bytes, bank 5's patch A {len(pc)} (0x6B0 and 0x6B1 took "
+                    f"1,184 and 1,212)",
+                    t._readback(flash, a, CODE, len(code)) and len(code) <= 0x23BC0 - CODE
+                    and t._readback(flash, ba, t.PASS_PATCH, len(bc))
+                    and t._readback(flash, pa, t.PATCH, len(pc))))
+        names = {OBJECTS[i] for i in IDS} | {t.OBJ4}
+        out.append(("the three frames' objects are their own, none the ECU's nor 0x6B2's",
+                    len(names) == 4 and set(OBJECTS.values()) == {t.OBJ, t.OBJ2, t.OBJ6}))
+
+        def cells():
+            c = {k: rnd.randrange(256) for fs in (FAST_FIELDS, *(
+                 REST_PAGES[p] for p in REST_PAGES if p != FAULT_PAGE and p not in TUNE_PAGES))
+                 for f in fs if f.addr is not None
+                 for k in range(f.addr, f.addr + (2 if f.kind in WIDE else 1))}
+            c.update({x: rnd.randrange(256) for x in range(0xCBF0, 0xCBF8)})
+            c.update({x: rnd.randrange(256) for x in range(0xCC06, 0xCC0E)})
+            c.update({x: rnd.randrange(256) for x in range(0xCDF7, 0xCDFF)})
+            c.update({x: rnd.randrange(256) for x in range(0xCDB4, 0xCDBC)})
+            c.update({x: rnd.randrange(256) for x in range(0x048A, 0x048E)})
+            c.update({t.CYL_REG: rnd.randrange(256), t.COUNTING: rnd.randrange(256),
+                      t.LOOP[0]: rnd.randrange(256), t.BATCH: rnd.randrange(256),
+                      t.BAND: rnd.randrange(256), t.TIMED[0]: rnd.randrange(256),
+                      t.IDLE_SPARK: rnd.randrange(256),
+                      t.CLEARED: 0})     # (the clearing's own cell: nought since the key)
+            for r in (0x5D,):
+                c[r] = rnd.randrange(256)
+            return c
+
+        def holds(ecu, can_id, c, burst, page=None):
+            """The frame in the object is the cells'."""
+            got = _bytes(ecu, can_id)
+            if got[0] & 15 != burst & 15:
+                return False
+            hi = got[0] >> 4
+            if can_id == FAST:
+                want = (c[t.CYL_REG] & 3 | (c[t.COUNTING] >> 7) << 2
+                        | (c[t.LOOP[0]] >> t.LOOP[1] & 1) << 3)
+            elif can_id == CYL:
+                want = c[t.BATCH] >> 3 & 7 | (c[t.BAND] & 1) << 3
+            else:
+                want = page
+            if hi != want:
+                return False
+            if page == FAULT_PAGE:
+                return True
+            mem = {**{TUNE + k: ecu.kam[TUNE - t.KAM[0] + k] for k in range(TUNE_SIZE + 1)},
+                   **c}
+            if can_id == FAST and c[t.TIMED[0]] >> t.TIMED[1] & 1:
+                mem[0x7F] = c[t.IDLE_SPARK]
+            spare = {f.at for f in REST_PAGES.get(page, ()) if f.kind == "spare"} \
+                if can_id == REST else set()
+            return (all(got[k] == mem[at] for k, at in cells_of(
+                        can_id, page, (burst & 3) + 1 if can_id == CYL else None))
+                    and all(got[k] == 0 for k in spare))
+
+        # ---- before the start
+        maps = t.desk_maps()
+        ecu = t.Ecu6(flash, maps)
+        good, seen, held = True, [], True
+        ecu.burst()
+        for k in range(2, 66):
+            c = cells()
+            ecu.burst(cells=c)
+            b = ecu.step & 15
+            rest, zero = due(b)
+            good &= holds(ecu, FAST, c, b) and holds(ecu, CYL, c, b)
+            held &= _asked(ecu, FAST) and _asked(ecu, CYL) and _asked(ecu, REST) == rest
+            if rest:
+                page = _bytes(ecu, REST)[0] >> 4
+                seen.append(page)
+                good &= (page == 0) == zero and holds(ecu, REST, c, b, page)
+        turn = [p for p in seen if p]
+        out.append(("before the start, 64 bursts of random cells: 0x6B4 and 0x6B5 on every "
+                    "one, 0x6B6 on the odd ones, each byte its cell's; page 0 every other "
+                    "time, pages 1 to 8 round and round between",
+                    good and seen.count(0) == 16 and all(
+                        y == x % LAST_PAGE + 1 for x, y in zip(turn, turn[1:]))))
+        out.append(("each object held while its bytes move and asked to send last, once "
+                    "a burst", held))
+        # (the desk's `behind()` writes 0x6B4's b0 itself, the burst alone)
+        before = [_bytes(ecu, i)[i == FAST:] for i in IDS]
+        ecu.behind(cells=cells())
+        ecu.behind(cells=cells())
+        out.append(("the wait turning on in the same burst sends none of them again",
+                    before == [_bytes(ecu, i)[i == FAST:] for i in IDS]
+                    and not ecu.last9))
+        # ---- the running engine
+        ecu.crank = True
+        ecu.burst()
+        good, held, whole, seen, cost = True, True, True, [], []
+        regs = {t.F2: 0x11, t.F2 + 1: 0x22, t.F4: 0x33, t.F5: 0x44, F6: 0x55, F7: 0x66}
+        for k in range(1, 65):
+            c = {x: v for x, v in cells().items()}
+            b = (ecu.step + k) & 15
+            n = bank6(ecu, b, c)
+            good &= holds(ecu, FAST, c, b)
+            held &= _asked(ecu, FAST)
+            whole &= ecu.whole and not [w for w in ecu.last if w[0] >= 0x100]
+            c2 = {**cells(), t.X_REG: 100, **regs}
+            c2.pop(t.CLEARED)
+            cpu = ecu.run(burst=b, cells=c2)
+            whole &= all(cpu.rb(r) == v for r, v in regs.items()) and cpu.sp == cpu.STACK
+            rest, zero = due(b)
+            good &= holds(ecu, CYL, c2, b)
+            held &= (_asked(ecu, CYL) and _asked(ecu, REST) == rest
+                     and not [w for w in ecu.last9 if OBJECTS[FAST] <= w[0]
+                              < OBJECTS[FAST] + 15])
+            if rest:
+                page = _bytes(ecu, REST)[0] >> 4
+                seen.append(page)
+                good &= (page == 0) == zero and holds(ecu, REST, {**c2, t.CLEARED: 0}, b, page)
+            cost.append(n + ecu.n)
+        out.append(("with the engine running, 64 passes: 0x6B4 from the pass's start (bank "
+                    "6), 0x6B5 and 0x6B6 behind the dispatcher (bank 8), byte for byte the "
+                    "cells of their moment, the same order of pages", good
+                    and {0, *range(1, 9)} == set(seen)))
+        out.append((f"objects held and asked last there too; registers F2-F7 and the stack "
+                    f"as they came, nothing of the ECU's written; {min(cost)} to {max(cost)} "
+                    f"instructions a pass with 0x6B2, the trim and the tuning's nought in "
+                    f"them", held and whole))
+        # ---- an object the ECU's own set-up cleared
+        good = True
+        for i in IDS:
+            ecu.can[OBJECTS[i]] = 0x55
+            c = cells()
+            bank6(ecu, 9, c)
+            ecu.run(burst=9, cells=c)
+            o = OBJECTS[i]
+            arb = (i >> 3, (i & 7) << 5, 0, 0, 0x88)
+            good &= (ecu.can[o] == 0x95 and ecu.can[o + 1] == 0xE6
+                     and tuple(ecu.can[o + 2 + k] for k in range(5)) == arb)
+            bank6(ecu, 10, c)
+            ecu.run(burst=10, cells=c)
+        out.append(("an object cleared by the ECU's own set-up (after a bus-off) is set up "
+                    "again in the next pass -- its identifier, eight bytes, valid last -- "
+                    "and sent", good))
+        # ---- the fault memory
+        ecu = t.Ecu6(flash, maps)
+        ecu.burst()
+        good, shown, parts = True, None, []
+        recs = ((0x6A, 0xC1, 0xC1, 3), (0x04, 0x84, 0x00, 1), (0x70, 0x42, 0x00, 9))
+        for k in range(400):
+            ecu.burst(cells=t.fault_cells(recs, shown=ecu.can.get(SHOWN_AT, 0)))
+            d = _bytes(ecu, REST)
+            if _asked(ecu, REST) and d[0] >> 4 == FAULT_PAGE:
+                want, shown2 = t.fault_page(recs, shown if shown is not None else d[2])
+                f = decode(REST, d)
+                parts.append((f["fault_i"], f["fault_part"]))
+                if shown is not None:
+                    good &= d[1:] == want
+                shown = d[2]
+        out.append(("the fault page: three records in three parts each, one after another, "
+                    "as `m59tel.fault_page` has them; a record every 0.96 s",
+                    good and parts[:9] == [((parts[0][0] + (parts[0][1] + k) // 3) % 3,
+                                            (parts[0][1] + k) % 3) for k in range(9)]))
+    if img is not None:
+        out += _checks_image(img)
+    return out
+
+
+def _checks_image(img):
+    out = []
+    import m59tune
+    with t.tel9(), t.target():
+        parts = {"bank 5": ((t.PATCH, t.build(True)[1]), (t.CLEAR_PATCH, t.build_clear()[1])),
+                 "bank 6": ((t.PASS_PATCH, t.build_pass(True)[1]),),
+                 "bank 7": ((t.WRAP, t.build_wrap()[1]),),
+                 "bank 8": ((t.SEL, t.build_sel()[1]), (t.TRIM, t.build_trim()[1]),
+                            (CODE, build()[1]), (m59tune.CODE, m59tune.build()[1])),
+                 "the common area": ((t.TRAMP, t.build_tramp()[1]),
+                                     (m59tune.DATA, m59tune.data_bytes()))}
+        spans = sorted((at, at + len(c)) for ps in parts.values() for at, c in ps)
+        out.append(("every part's place is erased in the original, and no two meet",
+                    all(set(img[lo:hi]) == {0xFF} for lo, hi in spans)
+                    and all(x[1] <= y[0] for x, y in zip(spans, spans[1:]))))
+        own = set()
+        for lo, hi in ((0x3800, 0x4000), (0xC000, 0x18000), (0x20000, 0x21EC4),
+                       (0x2000, 0x2400)):
+            own |= {i.op for i in m96dis.disasm(img, lo, hi)}
+        used = set()
+        for ps in parts.values():
+            for at, c in ps:
+                if at != m59tune.DATA:
+                    f = bytearray(b"\xff" * 0x40000)
+                    f[at:at + len(c)] = c
+                    used |= {i.op for i in m96dis.disasm(bytes(f), at, at + len(c))}
+        gone = sorted(used - own)
+        out.append((f"each of the {len(used)} opcodes of the whole design stands in the ECU's "
+                    f"own code" + (f"; not: {', '.join(f'{o:02X}' for o in gone)}"
+                                   if gone else ""), not gone))
+        out.append((f"0x{0xCD6E:04X} is written once, at 0x0DC5A-0x0DC90's end, from the "
+                    f"samples' mean and the meter's correction",
+                    len([i for i in m96dis.disasm(img, 0xC000, 0x10000)
+                         if i.text.startswith("ST ") and "CD6E[00]" in i.text]) >= 1))
+    return out
+
+
+def layout():
+    """The frames as a table, for `frames.md`."""
+    out = []
+    for i, name, fields in ((FAST, "every pass", FAST_FIELDS),
+                            (CYL, "a cylinder a pass", CYL_FIELDS)):
+        out.append(f"0x{i:03X}  {name}")
+        out += [_line(f) for f in fields]
+    for p, fields in REST_PAGES.items():
+        out.append(f"0x{REST:03X} page {p}" + ("  the fault memory" if p == FAULT_PAGE else ""))
+        if p != FAULT_PAGE:
+            out += [_line(f) for f in fields]
+    return "\n".join(out)
+
+
+def _line(f):
+    b = f"b{f.at}-{f.at + 1}" if f.kind in WIDE else f"b{f.at}"
+    cell = ("-" if f.kind == "spare" else f"{f.addr or APPLIED:04X}"
+            + {"w1": "+2p", "b1": "+2p", "b2": "+p"}.get(f.kind, ""))
+    return f"  {b:<5} {cell:<8} {f.name:<14} {f.what}"
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=" ".join(__doc__.split("\n\n")[0].split()))
+    ap.add_argument("--image", help="the original image, to check the places in it")
+    ap.add_argument("--listing", action="store_true", help="the code as m96dis.py reads it back")
+    a = ap.parse_args(argv)
+    img = None
+    if a.image:
+        with open(a.image, "rb") as f:
+            img = f.read()
+    print(layout())
+    if a.listing:
+        with t.tel9():
+            print()
+            print(m96dis.listing(t.place(second=True), CODE, CODE + len(build()[1])))
+    print()
+    bad = 0
+    for what, ok in checks(img):
+        print(("ok     " if ok else "WRONG  ") + what)
+        bad += not ok
+    return 1 if bad else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

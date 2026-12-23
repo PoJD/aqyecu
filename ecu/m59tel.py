@@ -452,6 +452,47 @@ def tel8(ring=True):
             _TEL8, _TEL8_RING, _TEL7, SEMANTICS = was
 
 
+# ---- `...-tel9`: the frames designed anew (`m59bus.py`; frames.md; the
+# owner, 23/12/2026)
+TUNE_KEY = ord("T")               # b0 of a request on `CLEAR_ID` for the tuning
+TUNE_ROOM = (0xC730, 0xC750)      # its bytes of the kept window (`m59tune.py`)
+_TEL9 = False
+
+
+def _cells9():
+    """The memory cells `...-tel9`'s frames and tuning write, and nothing
+    before them does: objects 9, 11 and 14, the two cells of `REST`'s
+    turn, the tuning's room in the kept window."""
+    return {*range(OBJ, OBJ + 15), *range(OBJ2, OBJ2 + 15), *range(OBJ6, OBJ6 + 15),
+            SPARE6, SHOWN, *range(*TUNE_ROOM)}
+
+
+def _tune(entry):
+    """The logical address of one of the tuning's four ways in, bank 8."""
+    import m59tune
+    return m59tune.ENTRY[entry]
+
+
+@contextlib.contextmanager
+def tel9():
+    """Inside it the code is `...-tel9`'s: `...-tel8`'s records, requests,
+    trim and wrapper, and **`m59bus.py`'s three frames in the place of
+    0x6B0, 0x6B1 and 0x6B3**. Their code stands once, in bank 8
+    (`m59bus.build`): patch A in bank 5 keeps its place in the pass and
+    sends nothing itself -- it goes on to the clearing, whose way into
+    bank 8 (`build_tramp`) comes in at `b_wait`; bank 6's hook sends
+    0x6B4 at the pass's start; the dispatcher's jump into bank 8 goes to
+    `b_run`. No ring, no second frame's code in banks 5 and 6."""
+    global _TEL9, CLEAR_PATCH
+    with tel8(ring=False):
+        was = _TEL9, CLEAR_PATCH
+        try:
+            _TEL9, CLEAR_PATCH = True, PATCH2
+            yield
+        finally:
+            _TEL9, CLEAR_PATCH = was
+
+
 Field = collections.namedtuple("Field", "name kind addr at what")
 #: page -> its fields, in the order the code fills them. kind: "word" a
 #: 16-bit cell, low byte first; "byte" an 8-bit cell; "reg" a register;
@@ -650,6 +691,82 @@ def _frame(a):
     a.stb_mem(F6, CTL1)
 
 
+def fault_page_code(a, data, shown, send):
+    """The fault memory's page into the message object's data bytes at
+    `data` (b1-b7), a record in three frames running: `shown` the cell
+    that keeps b2 of the page sent last, `send` the label it leaves for.
+    Uses F0, F1, F6 and F7."""
+    a.ld_mem(F6, FAULTS_END)             # behind the last record
+    a.sub_imm(F6, FAULTS)
+    a.jnc("none")                        # below the list: as the ECU's own readers, nothing
+    a.cmp_imm(F6, FAULTS_END - FAULTS)
+    a.jh("none")                         # beyond its room
+    a.shr(F6, 4)                         # how many records
+    a.jne("some")
+    a.label("none")
+    a.stb_mem(0x00, data + 1)
+    a.stb_mem(0x02, data + 2)           # register 02 reads all ones: no record
+    a.ldb_mem(F0, CLEARED)               # clearings over CAN since the ignition came on
+    a.stb_mem(F0, data + 3)
+    for at in range(4, 8):
+        a.stb_mem(0x00, data + at)
+    a.sjmp(send)
+    a.label("some")
+    a.stb_mem(F6, data + 1)
+    a.ldb_mem(F0, shown)                 # b2 of the fault page sent last
+    a.add_imm(F0, 0x40)                  # the same record's next part (F1 is scratch)
+    a.cmpb_imm(F0, 0xC0)
+    a.jnc("part")                        # a borrow: one of its three
+    a.andb_imm(F0, 0x3F)
+    a.incb(F0)                           # the next record, from its first part
+    a.label("part")
+    a.clrb(F1)
+    a.orb(F1, F0)
+    a.andb_imm(F1, 0x3F)                 # which record
+    a.cmpb(F1, F6)
+    a.jnc("inside")                      # a borrow: still inside the list
+    a.clrb(F0)
+    a.label("inside")
+    a.stb_mem(F0, shown)
+    a.stb_mem(F0, data + 2)
+    a.ldbze(F6, F0)
+    a.shl(F6, 4)
+    a.andb_imm(F7, 0x03)                 # the record's place in the list, the part's bits off
+    a.jbs(F0, 6, "first")
+    a.jbc(F0, 7, "record")
+    for name, part in (("last", 2), ("first", 1)):
+        a.label(name)                    # what a filing stored: two cells, the time
+        for f in FAULT_PARTS[part]:
+            for k in range(2 if f.kind == "recw" else 1):
+                a.ldb_idx(F0, FAULTS + f.addr + k, F6)
+                a.stb_mem(F0, data + f.at + k)
+        a.sjmp(send)
+    a.label("record")                    # the record: its bytes 2, 7 and 1
+    for f in FAULT_PARTS[0][1:]:
+        if f.name != "fault_state":
+            a.ldb_idx(F0, FAULTS + f.addr, F6)
+            a.stb_mem(F0, data + f.at)
+    a.ldb_idx(F1, FAULTS + 1, F6)        # the kind's bits and the states
+    a.stb_mem(F1, data + 5)
+    a.ldb_idx(F0, FAULTS, F6)            # the entry's number
+    a.stb_mem(0x00, data + 3)           # no code unless the table has one
+    a.stb_mem(0x00, data + 4)
+    a.cmpb_imm(F0, CODES_N)
+    a.jc(send)                         # no borrow: beyond the table
+    a.andb_imm(F1, 0x0F)
+    a.je(send)                         # no kind
+    a.mulub_imm(F6, F0, 5)               # the entry's five bytes, as 0x2C22C
+    a.ldb_idx(F0, CODES, F6)
+    a.stb_mem(F0, data + 3)             # the code's high byte
+    a.add_imm(F6, 5)
+    a.label("kind")
+    a.dec(F6)                            # bit 0 the entry's byte 4, bit 1 its 3, ...
+    a.shrb(F1, 1)
+    a.jnc("kind")
+    a.ldb_idx(F0, CODES, F6)
+    a.stb_mem(F0, data + 4)             # its low byte, the lowest kind's
+
+
 def _frame2(a):
     """The second frame, 0x6B1, written into `a`: object 11 set up when
     the ECU's own set-up has cleared it, held, filled by `LAYOUT2` and
@@ -740,75 +857,7 @@ def _frame2(a):
     page(7)
     # ---- page 5: the fault memory, a record in three frames running
     a.label("p5")
-    a.ld_mem(F6, FAULTS_END)             # behind the last record
-    a.sub_imm(F6, FAULTS)
-    a.jnc("none")                        # below the list: as the ECU's own readers, nothing
-    a.cmp_imm(F6, FAULTS_END - FAULTS)
-    a.jh("none")                         # beyond its room
-    a.shr(F6, 4)                         # how many records
-    a.jne("some")
-    a.label("none")
-    a.stb_mem(0x00, DATA2 + 1)
-    a.stb_mem(0x02, DATA2 + 2)           # register 02 reads all ones: no record
-    a.ldb_mem(F0, CLEARED)               # clearings over CAN since the ignition came on
-    a.stb_mem(F0, DATA2 + 3)
-    for at in range(4, 8):
-        a.stb_mem(0x00, DATA2 + at)
-    a.sjmp("send")
-    a.label("some")
-    a.stb_mem(F6, DATA2 + 1)
-    a.ldb_mem(F0, SHOWN)                 # b2 of the fault page sent last
-    a.add_imm(F0, 0x40)                  # the same record's next part (F1 is scratch)
-    a.cmpb_imm(F0, 0xC0)
-    a.jnc("part")                        # a borrow: one of its three
-    a.andb_imm(F0, 0x3F)
-    a.incb(F0)                           # the next record, from its first part
-    a.label("part")
-    a.clrb(F1)
-    a.orb(F1, F0)
-    a.andb_imm(F1, 0x3F)                 # which record
-    a.cmpb(F1, F6)
-    a.jnc("inside")                      # a borrow: still inside the list
-    a.clrb(F0)
-    a.label("inside")
-    a.stb_mem(F0, SHOWN)
-    a.stb_mem(F0, DATA2 + 2)
-    a.ldbze(F6, F0)
-    a.shl(F6, 4)
-    a.andb_imm(F7, 0x03)                 # the record's place in the list, the part's bits off
-    a.jbs(F0, 6, "first")
-    a.jbc(F0, 7, "record")
-    for name, part in (("last", 2), ("first", 1)):
-        a.label(name)                    # what a filing stored: two cells, the time
-        for f in FAULT_PARTS[part]:
-            for k in range(2 if f.kind == "recw" else 1):
-                a.ldb_idx(F0, FAULTS + f.addr + k, F6)
-                a.stb_mem(F0, DATA2 + f.at + k)
-        a.sjmp("send")
-    a.label("record")                    # the record: its bytes 2, 7 and 1
-    for f in FAULT_PARTS[0][1:]:
-        if f.name != "fault_state":
-            a.ldb_idx(F0, FAULTS + f.addr, F6)
-            a.stb_mem(F0, DATA2 + f.at)
-    a.ldb_idx(F1, FAULTS + 1, F6)        # the kind's bits and the states
-    a.stb_mem(F1, DATA2 + 5)
-    a.ldb_idx(F0, FAULTS, F6)            # the entry's number
-    a.stb_mem(0x00, DATA2 + 3)           # no code unless the table has one
-    a.stb_mem(0x00, DATA2 + 4)
-    a.cmpb_imm(F0, CODES_N)
-    a.jc("send")                         # no borrow: beyond the table
-    a.andb_imm(F1, 0x0F)
-    a.je("send")                         # no kind
-    a.mulub_imm(F6, F0, 5)               # the entry's five bytes, as 0x2C22C
-    a.ldb_idx(F0, CODES, F6)
-    a.stb_mem(F0, DATA2 + 3)             # the code's high byte
-    a.add_imm(F6, 5)
-    a.label("kind")
-    a.dec(F6)                            # bit 0 the entry's byte 4, bit 1 its 3, ...
-    a.shrb(F1, 1)
-    a.jnc("kind")
-    a.ldb_idx(F0, CODES, F6)
-    a.stb_mem(F0, DATA2 + 4)             # its low byte, the lowest kind's
+    fault_page_code(a, DATA2, SHOWN, "send")
     a.label("send")
     a.ldb_imm(F6, 0xE6)                  # send: TxRqst and NewDat set, the hold released
     a.stb_mem(F6, CTL1_2)
@@ -1149,7 +1198,10 @@ def build_wrap():
     a.ldb(R1D, F1)                       # to 1,000 rpm: the byte itself
     a.ret()
     a.label("image")
-    a.ljmp(LOOKUP)
+    if _TEL9:
+        a.jump("tuned")                  # the lookup, and the tuning on its answer
+    else:
+        a.ljmp(LOOKUP)
     a.label("between")                   # 1,040 to 1,440 rpm
     a.ld_imm(0xE0, ROWS)                 # the row of 1,480 rpm, by the lookup:
     a.ld_imm(R1A, 0xE0)                  # its slot the register E0 itself
@@ -1171,6 +1223,10 @@ def build_wrap():
     a.divu(R1C, e6)
     a.sub3(R1C, e2, R1C)
     a.ret()
+    if _TEL9:
+        import m59tune
+        a.label("tuned")
+        m59tune.emit_fuel(a)
     return a, a.finish()
 
 
@@ -1223,7 +1279,11 @@ def build_tramp():
     a.andb_imm(F6, 0xF0)
     a.orb_imm(F6, SEL >> 14)
     a.stb_mem(F6, LATCH)
-    a.lcall(m96dis.logical(SEL))
+    if _TEL9:
+        import m59bus
+        a.lcall(m59bus.build()[0].labels["b_wait"])
+    else:
+        a.lcall(m96dis.logical(SEL))
     a.pop(F6)
     a.stb_mem(F6, LATCH)
     a.ret()
@@ -1293,6 +1353,8 @@ def build_sel():
     a.stb_mem(F7, OURS)
     a.label("theirs")
     a.call("apply")
+    if _TEL9:
+        a.lcall(_tune("boot"))           # the tuning's record: the kept one or the default
     a.ldb_mem(F7, TEL6_DATA + 2)
     a.stb_mem(F7, ST_RELEASE)
     a.stb_mem(0x00, ST_NUMBER)
@@ -1389,7 +1451,15 @@ def build_sel():
     a.je("drop")
     a.ldb_mem(F7, DATA3)
     a.cmpb_imm(F7, FUEL_KEY)
-    a.jne("drop")                        # neither key: dropped, as before
+    if _TEL9:
+        a.je("q_idle")                   # the tuning's requests: `m59tune.py`'s
+        a.cmpb_imm(F7, TUNE_KEY)
+        a.jne("drop")
+        a.lcall(_tune("request"))
+        a.sjmp("drop")
+        a.label("q_idle")
+    else:
+        a.jne("drop")                    # neither key: dropped, as before
     if _TEL8:
         a.ldb_mem(F7, CFG_3)             # the length the controller received: eight
         a.andb_imm(F7, 0xF0)             # bytes or no request (a shorter frame leaves
@@ -1584,7 +1654,10 @@ def build_sel():
     a.stb_mem(0x00, EV)
     for lo, n in ((SLOTS[0] + RECORD, SLOTS[1] - SLOTS[0] - RECORD),
                   (SLOTS[1] + RECORD, MARK - SLOTS[1] - RECORD),
-                  *(((MARK + 1, WORK[0] - MARK - 1), (WORK[1], KAM[1] - WORK[1]))
+                  *(((MARK + 1, TUNE_ROOM[0] - MARK - 1),
+                     (TUNE_ROOM[1], WORK[0] - TUNE_ROOM[1]), (WORK[1], KAM[1] - WORK[1]))
+                    if _TEL9 else
+                    ((MARK + 1, WORK[0] - MARK - 1), (WORK[1], KAM[1] - WORK[1]))
                     if _TEL8 else ((MARK + 1, KAM[1] - MARK - 1),))):
         a.ld_imm(F2, lo)
         a.ldb_imm(F4, n)
@@ -1901,7 +1974,11 @@ def run_hook(a=None):
     which goes on to `run`)."""
     if a is None:
         a = build_sel()[0]
-    to = m96dis.logical(RING) if _TEL7 else a.labels["run"]
+    if _TEL9:
+        import m59bus
+        to = m59bus.build()[0].labels["b_run"]
+    else:
+        to = m96dis.logical(RING) if _TEL7 else a.labels["run"]
     d = (to - (m96dis.logical(HOOK_RUN) + 3)) & 0xFFFF
     return {HOOK_RUN: (HOOK_RUN_OLD, bytes((0xE7, d & 0xFF, d >> 8)))}
 
@@ -2211,7 +2288,15 @@ def build_trim(sel=None):
     a.stb_mem(F7, CTL1_3)
     a.ldb_mem(F7, DATA3)
     a.cmpb_imm(F7, FUEL_KEY)
-    a.jne("t_none")                      # the clearing's key or any other: not now
+    if _TEL9:
+        a.je("t_idle")
+        a.cmpb_imm(F7, TUNE_KEY)
+        a.jne("t_none")
+        a.lcall(_tune("request"))
+        a.sjmp("t_none")
+        a.label("t_idle")
+    else:
+        a.jne("t_none")                  # the clearing's key or any other: not now
     a.ldb_mem(F7, CFG_3)                 # the length the controller received: eight
     a.andb_imm(F7, 0xF0)                 # bytes or no request
     a.cmpb_imm(F7, 0x80)
@@ -2617,7 +2702,8 @@ def evaluate6(window, compat, own=None):
     foreign = any(at(a) for a in range(lo, KAM[1])
                   if not (SLOTS[0] <= a < SLOTS[0] + RECORD
                           or SLOTS[1] <= a < SLOTS[1] + RECORD or a == MARK
-                          or (_TEL8 and WORK[0] <= a < WORK[1])))
+                          or (_TEL8 and WORK[0] <= a < WORK[1])
+                          or (_TEL9 and TUNE_ROOM[0] <= a < TUNE_ROOM[1])))
     foreign |= at(MARK) not in (0, RUN) or any(at(s) not in (0, MAGIC) for s in SLOTS)
     if foreign:
         return SRC_FALLBACK, None, None, True
@@ -2662,9 +2748,14 @@ def build(second=False):
     the ECU's routine — the same jump's two bytes."""
     a = Asm(m96dis.logical(PATCH))
     # ---- patch A, called where the wait called IDLE
-    a.ldb_mem(F6, BURST)
-    a.cmpb_mem(F6, DATA)                 # b0 of the frame last sent
-    a.jne("go")
+    if _TEL9:
+        import m59bus
+        m59bus.new_burst(a, "out")       # 0x6B4 gone out for this burst already
+        a.sjmp("go")
+    else:
+        a.ldb_mem(F6, BURST)
+        a.cmpb_mem(F6, DATA)             # b0 of the frame last sent
+        a.jne("go")
     a.label("out")
     a.ljmp(build_clear()[0].labels["late"] if _TEL6 else IDLE)
     a.label("go")
@@ -2672,7 +2763,8 @@ def build(second=False):
     a.subb_mem(F1, STAMP)                # counts of 256 us since the send routine's call
     a.cmpb_imm(F1, SEND_AFTER)
     a.jnc("out")
-    _frame(a)
+    if not _TEL9:                        # (its frames: bank 8's, behind the clearing)
+        _frame(a)
     a.ljmp(m96dis.logical(PATCH2) if second else IDLE)
     # ---- patch B, called where that loop called the send routine
     a.label("stamp")
@@ -2699,7 +2791,7 @@ def build2():
 def build_clear():
     """The clearing over CAN, behind `build2()`'s code in bank 5: (the
     assembler, its bytes)."""
-    if CLEAR_PATCH != PATCH2 + len(build2()[1]):
+    if not _TEL9 and CLEAR_PATCH != PATCH2 + len(build2()[1]):
         raise ValueError("the clearing's code stands right behind the second frame's")
     a = Asm(m96dis.logical(CLEAR_PATCH))
     _clear(a)
@@ -2726,6 +2818,17 @@ def build_pass(second=False):
     `build_pass2()`."""
     a = Asm(m96dis.logical(PASS_PATCH))
     a.push(F6)
+    if _TEL9:
+        import m59bus
+        m59bus.new_burst(a, "out")
+        a.sjmp("go")
+        a.label("out")
+        a.pop(F6)
+        a.ljmp(PASS_ENTRY)
+        a.label("go")
+        m59bus.emit_fast(a)
+        a.sjmp("out")
+        return a, a.finish()
     a.ldb_mem(F6, BURST)
     a.cmpb_mem(F6, DATA)                 # b0 of the frame last sent
     a.jne("go")
@@ -2772,12 +2875,13 @@ def place(img=None, running=False, second=False, data=None):
     a, code = build(second)
     parts = [(PATCH, code, hooks(a))]
     if second:
-        parts.append((PATCH2, build2()[1], {}))
+        if not _TEL9:
+            parts.append((PATCH2, build2()[1], {}))
         parts.append((CLEAR_PATCH, build_clear()[1], {}))
     if running or second:
         a, code = build_pass(second)
         parts.append((PASS_PATCH, code, pass_hook(a)))
-    if second:
+    if second and not _TEL9:
         parts.append((PASS_PATCH2, build_pass2()[1], {}))
     if second and _TEL6:
         parts.append((TEL6_DATA, DESK_DATA6 if data is None else data, {}))
@@ -2792,11 +2896,19 @@ def place(img=None, running=False, second=False, data=None):
                 if _TARGET:
                     parts.append((TRIM_TARGET, DESK_TARGET, {}))
             parts.append((TRIM, build_trim(a)[1], {}))
+        if _TEL9:
+            import m59bus
+            import m59tune
+            parts.append((m59bus.CODE, m59bus.build(a.labels["run"], a.labels["sel"])[1], {}))
+            parts.append((m59tune.CODE, m59tune.build(a.labels)[1],
+                          {m59tune.SPARK_HOOK: m59tune.spark_call()}))
+            if data is None:
+                parts.append((m59tune.DATA, m59tune.data_bytes(), {}))
     for at, code, hk in parts:
         for off, (old, new) in hk.items():
-            if img is not None and bytes(out[off:off + 3]) != old:
+            if img is not None and bytes(out[off:off + len(old)]) != old:
                 raise ValueError(f"0x{off:05X} is not the original's call")
-            out[off:off + 3] = new
+            out[off:off + len(new)] = new
         if any(b != 0xFF for b in out[at:at + len(code)]):
             raise ValueError("the patch's place is not erased flash")
         out[at:at + len(code)] = code
@@ -3415,7 +3527,9 @@ class Ecu6:
     def _keep(self, cpu):
         self.kam[:] = cpu.m[KAM[0]:KAM[1]]
         self.can = {a: cpu.m[a] for a in range(*self.CAN)}
-        self.last = list(cpu.writes)
+        own9 = _cells9() if _TEL9 else ()
+        self.last = [w for w in cpu.writes if w[0] not in own9]
+        self.last9 = [w for w in cpu.writes if w[0] in own9]   # `...-tel9`'s own: the frames,
         if self.can[CTL1_4] == 0xE6:      # the controller sends it and clears TxRqst
             self.can[CTL1_4] = 0x55
         for a in (RESET_WHY, RESET_RUNS, RESET_AT, RESET_AT + 1):
@@ -4925,7 +5039,7 @@ def checks_tel6(img=None, mode=None):
         allowed = (set(range(*KAM)) | set(range(OBJ4, OBJ4 + 15))
                    | set(range(OBJ5, OBJ5 + 15)) | set(range(STAGE, STAGE + 5))
                    | set(range(OBJ, OBJ + 15)) | set(range(OBJ2, OBJ2 + 15))
-                   | {CTL1_3, SHOWN, LATCH})
+                   | {CTL1_3, SHOWN, LATCH} | (_cells9() if _TEL9 else set()))
         stray = [a for a in ram if a not in allowed]
         out.append(("everything the code writes beyond the registers: the window, objects "
                     "9 to 13 and 15, object 10's spare bytes, the latch -- nothing of the "
@@ -4966,10 +5080,11 @@ def checks_tel6(img=None, mode=None):
     with mode():
         late = build_clear()[0].labels["late"]
     diff = [(p, q) for p, q in zip(a4.lines, a6.lines) if p != q]
-    out.append(("patch A as `...-tel4` has it, its one way out to the ECU's routine "
-                "turned to the status's window",
-                len(a4.lines) == len(a6.lines) and len(diff) == 1
-                and diff[0][0][2] == IDLE and diff[0][1][2] == late))
+    if mode is not tel9:                 # (there `m59bus.checks` holds it)
+        out.append(("patch A as `...-tel4` has it, its one way out to the ECU's routine "
+                    "turned to the status's window",
+                    len(a4.lines) == len(a6.lines) and len(diff) == 1
+                    and diff[0][0][2] == IDLE and diff[0][1][2] == late))
     if img is not None:
         with mode():
             sel_ops = {i.op for i in m96dis.disasm(place(second=True), SEL,
@@ -4988,6 +5103,8 @@ def checks_tel6(img=None, mode=None):
                     late_ops <= own5))
         own7 = ({i.op for i in m96dis.disasm(img, 0x1C000, 0x1F000)}
                 | {i.op for i in m96dis.disasm(img, 0x3CC9, 0x3D9D)})
+        if mode is tel9:                 # the tuning's PUSH, POP and SHRB: bank 8's own
+            own7 |= own8 | common
         out.append(("the wrapper: each opcode in bank 7's own code or the lookup's",
                     {i.op for i in m96dis.disasm(bytes(wimg), WRAP, WRAP + len(wc))}
                     <= own7))
@@ -5417,13 +5534,14 @@ TRIM_READ = ((0x2DA43, "A10780FA" "B30133D2FC"), (0x05F6C, "B30179D2F3" "C70133D
              (0x2DA95, "B30104C8FA" "3AFA03"))
 
 
-def checks_tel8(img=None):
+def checks_tel8(img=None, mode=None):
     """`...-tel8` on the desk: [(what, passed)] -- what it adds to
     `...-tel7` (`checks_tel6` and `checks_tel7` run on its code as well:
     `main`). On the interpreter with the banks switched; the trim against
     `Trim8`, the same rule in Python. With the original image: the
     trim's place erased, its opcodes in the ECU's own code, the cells'
-    reading."""
+    reading. `mode`: `tel9`, for the same checks on its code, which has
+    no ring."""
     import random
     out = []
     with tel7():
@@ -5437,7 +5555,9 @@ def checks_tel8(img=None):
         e7.run(burst=1)
         e7.run(burst=3)
         plain7 = e7.n
-    with tel8():
+    ringed = mode is None
+    mode = mode or tel8
+    with mode():
         flash = place(second=True)
         maps = desk_maps()
         own = DESK_IDLE
@@ -5445,7 +5565,7 @@ def checks_tel8(img=None):
         clean = bytes(KAM[1] - KAM[0])
         sa, sc = build_sel()
         ta, tc = build_trim(sa)
-        ra, rc = build_ring(sa.labels["run"])
+        ra, rc = build_ring(sa.labels["run"]) if ringed else (None, b"")
         w8 = build_wrap()[0]
         # ---- the code as written
         out.append((f"bank 8's part: {len(sc)} bytes at {SEL:05X} ({len(s7)} in `...-tel7`), "
@@ -5453,17 +5573,18 @@ def checks_tel8(img=None):
                     f"read back through m96dis.py as the {len(ta.lines)} instructions "
                     f"written; {0x24000 - TRIM - len(tc)} bytes of bank 8 left",
                     _readback(flash, sa, SEL, len(sc)) and _readback(flash, ta, TRIM, len(tc))
-                    and SEL + len(sc) <= RING and RING + len(rc) <= TRIM
+                    and SEL + len(sc) <= (RING if ringed else TRIM) and RING + len(rc) <= TRIM
                     and TRIM + len(tc) <= 0x24000))
         other = [(p[1], q[1]) for p, q in zip(w7.lines, w8.lines) if p[1] != q[1]]
-        out.append((f"bank 5's part and the trampoline are `...-tel7`'s byte for byte; the "
-                    f"ring its instruction for instruction, the last jump to `run` where "
-                    f"that stands now; the wrapper its length, the source's test alone "
-                    f"other ({len(other)} instructions)",
-                    build_clear()[1] == c7 and build_tramp()[1] == t7
-                    and [(o, t) for o, t, _ in ra.lines] == [(o, t) for o, t, _ in r7.lines]
-                    and ra.lines[-1][2] == sa.labels["run"]
-                    and len(w7.lines) == len(w8.lines) and len(other) == 4))
+        if ringed:
+            out.append((f"bank 5's part and the trampoline are `...-tel7`'s byte for byte; the "
+                            f"ring its instruction for instruction, the last jump to `run` where "
+                        f"that stands now; the wrapper its length, the source's test alone "
+                        f"other ({len(other)} instructions)",
+                        build_clear()[1] == c7 and build_tramp()[1] == t7
+                        and [(o, t) for o, t, _ in ra.lines] == [(o, t) for o, t, _ in r7.lines]
+                        and ra.lines[-1][2] == sa.labels["run"]
+                        and len(w7.lines) == len(w8.lines) and len(other) == 4))
 
         def mine(ecu):
             """The last pass's writes but the ring's own (object 14)."""
@@ -6179,10 +6300,11 @@ def checks_tel8(img=None):
                     f"it), {each} with an evaluation summed ({first} the window's "
                     f"first), {end} at a window's end that moves nothing, {step_n} with a "
                     f"step and its record, {req_n} with a SET taken",
-                    plain7 < plain < each <= first < send_n < end < step_n
-                    and req_n < step_n))
+                    (plain7 < plain < each <= first < send_n < end < step_n if ringed else
+                     plain7 < min(plain, each) and max(send_n, first, end) < step_n)
+                    and req_n < step_n))  # (without the ring: the frames' pages in it)
     if img is not None:
-        with tel8():
+        with mode():
             ops = {i.op for i in m96dis.disasm(place(second=True), TRIM,
                                                TRIM + len(build_trim()[1]))}
             n = len(build_trim()[1])
@@ -6221,7 +6343,7 @@ def listing_target():
             + m96dis.listing(img, TRIM + goal, TRIM + len(code)))
 
 
-def checks_target(img=None):
+def checks_target(img=None, mode=None):
     """The trim with a target of each cylinder's own on the desk:
     [(what, passed)] -- what `target()` adds to `...-tel8`
     (`checks_all_tel8(targets=True)` runs every other check on its code
@@ -6229,7 +6351,7 @@ def checks_target(img=None):
     `Trim8` with `start`. With the original image: the places erased."""
     import random
     out = []
-    with tel8():
+    with (mode or tel8)():
         with target(False):
             pa, pc = build_trim(build_sel()[0])
             plain = place(second=True)

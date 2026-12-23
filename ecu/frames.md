@@ -1,0 +1,162 @@
+# The ECU's own frames — designed anew (`…-tel9`)
+
+**Built and checked at the desk 23/12/2026, in no image yet, never sent on
+the car.** The images in and before release 10 send `0x6B0`, `0x6B1`,
+`0x6B2` and `0x6B3` (`README.md`); this design keeps `0x6B2` and puts three
+frames of its own in the others' place. The layout, the code and the reading
+are one table, `m59bus.py`; `test_m59bus.py` holds this file to it.
+
+## Why
+
+*The owner*, 23/12/2026: the values sent twice are dropped and the fast copy
+alone stays; **the ECU's raw cells, no arithmetic on the way**; clean frames
+before compatibility, the converter and the display changed with them where
+that needs it; the air as the sensor measures it.
+
+- **Sent twice until now**: the lambda controller on two pages of `0x6B0`;
+  the front probe on `0x6B0` every 40 ms beside `0x6B3`'s every conversion;
+  `0x6B1`'s pages 0 and 4 alike.
+- **The air was never sent.** `0x6B1`'s "air" is register `4E`, which the ECU
+  reckons back from the load it settled on (`0x186A6`–`0x186BD`). The air
+  mass meter's own is `CD6E`: the samples of a segment summed (register
+  `20`, their number in `58`), their mean less `0x640`, times the meter's
+  correction `CD72` (`0x0DC32`–`0x0DC90`). The load follows from it: `CD6E`
+  × a constant ÷ the engine speed is `CD70`, filtered (`CA96`) and held under
+  the cap (`CA92`) it is `CA90`, and the maps' `A6` is a hundredth of that.
+  `0x6B4` sends `CD6E`, `0x6B6` the load the ECU used; the load before the
+  cap is the air over the engine speed (`0x280`) and is not sent.
+- **New identifiers**, so that a capture says by itself which layout it
+  carries: an image of this design never sends `0x6B0`, `0x6B1`, `0x6B3`,
+  and the tools go on reading the old captures as they are.
+
+## The frames
+
+| | when | what |
+|---|---|---|
+| `0x6B4` | every pass, 10 ms | the engine: the air, the plate, the spark, the front probe, the lambda controller |
+| `0x6B5` | every pass, one cylinder each: 1, 2, 3, 4, 1 … (40 ms a cylinder) | roughness, misfires, knock retard, knock level, the fuel factor the injection took |
+| `0x6B6` | every second pass, 20 ms, by pages: page 0 every 40 ms, pages 1 to 8 in turn between, 320 ms each | the load, and everything slow: temperatures, adaptations, states, the fault memory, the tuning |
+| `0x6B2` | every 160 ms, as before | the idle's four bytes, whose they are, the release |
+| `0x6B8` | into the ECU | the requests: the clearing, the idle's four, **and the tuning's** (below) |
+
+**b0 of the three**: the low half is the ECU's burst counter, 0 to 15 — the
+same number, the same pass, and the pass `0x280` went out in. The high half,
+from bit 4: `0x6B4` the cylinder counter (2 bits), 1 while the misfire
+detection does not count, 1 while the front lambda loop is closed; `0x6B5`
+the evaluation's batch (3 bits), 1 once the crank wheel's band 1 is learnt;
+`0x6B6` the page.
+
+A word is low byte first. `p` is the cylinder's place in the firing order (1,
+3, 4, 2: 0 to 3); `0x6B5` itself runs in the cylinders' own order, cylinder =
+counter mod 4 + 1.
+
+```
+0x6B4  every pass
+  b1-2  CD6E     maf            the air by the air mass meter: the mean of a segment's samples, corrected (0x0DC5A)
+  b3    00B9     plate          the throttle plate (003.3)
+  b4    007F     spark          the last cylinder's spark, its knock retard in it (003.4)
+  b5    C816     front          the front probe (033.2): one conversion a pass
+  b6-7  C802     lambda         the front lambda controller (033.1 its high byte)
+0x6B5  a cylinder a pass
+  b1-2  CBF0+2p  rough          the roughness (202), a signed word
+  b3    CC06+2p  misf           the misfires counted, the low byte (015 / 016)
+  b4    CDF7+2p  retard         the knock control's retard, 0.75 degCA a unit (020)
+  b5-6  CDB4+2p  knock          the knock sensor's level (026)
+  b7    048A+p   factor         the fuel factor the injection took, 128 = 1.0
+0x6B6 page 0
+  b1-2  CA90     load           the load the maps read, behind the filter and the cap: A6 is a hundredth of it
+  b3-4  CA92     cap            the cap on the load
+  b5    C817     rear           the rear probe (036.1)
+  b6    007E     spark_all      the spark before the cylinder's own retard
+  b7    C73E     spark_tune     the tuning's step in that spark, signed, 0.75 degCA a unit
+0x6B6 page 1
+  b1    C00D     altitude       the altitude factor (006.4)
+  b2    009A     intake         the intake air (004.4, 006.3)
+  b3    009C     supply         the ECU's supply (004.2)
+  b4    C829     adapt_add      the additive adaptation (032.1), a signed byte
+  b5    C825     adapt_mul      the multiplicative adaptation (032.2)
+  b6    C86D     rear_term      the rear loop's integrator (037.3), a signed byte
+  b7    005D     idle_set       the idle speed asked for (056.2)
+0x6B6 page 2
+  b1-2  CEA8     idle_reg       the idle regulator (055.2, 056.3), about 0x8000
+  b3-4  C4CE     idle_learnt    the learnt idle air (055.3), about 0x8000
+  b5    00C5     idle_c5        the idle's states: bits 6 and 0 are 055.4's
+  b6    00C4     idle_c4        the idle's states: bit 1 is 055.4's
+  b7    -        spare2         sent as 0
+0x6B6 page 3
+  b1    C804     loop_front     the front lambda loop's states (030.1)
+  b2    C873     loop_rear      the rear loop's states (030.2)
+  b3    D280     heat_front_on  the front heater's state: bit 0 is 041.2's
+  b4    D288     heat_rear_on   the rear heater's state: bit 0 is 041.4's
+  b5    C126     evap_state     the venting test's states (070.4 reads its bit 0)
+  b6    C51D     ready          readiness (100.1)
+  b7    C128     ready4         100.4's byte
+0x6B6 page 4
+  b1    D158     heat_front     the front probe's heater (041.1)
+  b2    D159     heat_rear      the rear probe's heater (041.3)
+  b3    D3A5     evap_duty      the tank's venting valve (070.1)
+  b4    D224     evap_lambda    the lambda controller's move in the venting test (070.2), a signed byte
+  b5-6  CD24     evap_flow      the venting's flow (070.3)
+  b7    E8A9     cleared        the fault memory's clearings over CAN since the key
+0x6B6 page 5
+  b1-2  C12C     run_time       the ECU's running time, a count every six minutes
+  b3-4  CD2A     since          100.3's word
+  b5-6  CC18     misf_sum       014.3's own sum
+  b7    -        spare5         sent as 0
+0x6B6 page 6  the fault memory
+0x6B6 page 7
+  b1    C730     tune0          the tuning's record
+  b2    C731     tune1          the tuning's record
+  b3    C732     tune2          the tuning's record
+  b4    C733     tune3          the tuning's record
+  b5    C734     tune4          the tuning's record
+  b6    C735     tune5          the tuning's record
+  b7    C736     tune6          the tuning's record
+0x6B6 page 8
+  b1    C737     tune7          the tuning's record, its other half
+  b2    C738     tune8          the tuning's record, its other half
+  b3    C739     tune9          the tuning's record, its other half
+  b4    C73A     tune10         the tuning's record, its other half
+  b5    C73B     tune11         the tuning's record, its other half
+  b6    C73C     tune12         the tuning's record, its other half
+  b7    C73D     tune13         the tuning's record, its other half
+```
+
+**Page 6, the fault memory**, is `0x6B1`'s page 5 as it was: b1 the records,
+b2 which record and which part of it, the part's cells; the code looked up in
+the ECU's own table — the one value here that is not a cell. A record is
+three parts, 0.96 s.
+
+**Page 7 and 8, the tuning's record**, fourteen bytes as they stand in the
+kept RAM: `m59tune.py` (its docstring has them, `read()` reads them).
+
+## What it costs and what is lost
+
+- **The code**: 206 bytes in bank 6 and 1,449 in bank 8 for 0x6B0's, 0x6B1's
+  and 0x6B3's 2,595. A pass of the running engine takes 208 instructions in
+  the mean (147 to 575) where `…-tel8`'s takes 148 (123 to 375), `0x6B2` and
+  the trim in both (*at the desk*; what that is in time is read on the first
+  capture, `tools/bursttime.py`).
+- **The adapter's misses.** On `115` the USBtin caught 94 % of `0x6B0` and
+  `0x6B3` and **75 % of `0x6B1`**, which went out right behind `0x6B0`.
+  Now `0x6B4` leaves at the pass's start and `0x6B5` and `0x6B6` later in
+  it, one behind the other: the larger loss is left on the slow frame
+  (*expected, not measured*). A lost `0x6B4` is one probe sample lost;
+  `0x6B3` carried six, two of them again in the frame after.
+- **The slow cells** come every 320 ms where some came every 80.
+
+## The requests of the tuning, on `0x6B8`
+
+b0 `54` ("T"; the idle's four have "F", the clearing "C"), b1 what, b2–b5 its
+bytes, b6 a number other than the last one's, b7 the CRC-8 over the seven.
+
+| b1 | | b2 | b3 |
+|---|---|---|---|
+| `71` CELL | one cell to a step | the cell, 0–21 | the step, signed, at most one from where it stands |
+| `72` LOAD | a numbered set from the flash into the correction | the set | 0 |
+| `73` KEEP | the correction as it stands, for every later start | 0 | 0 |
+
+Taken before the start, or with the engine running while the car stands at
+the idle; refused otherwise, and the record's b0 bit 2 says so. **Nothing
+sends one yet**: no tool here has the request, and one is sent on the owner's
+word alone, each time, as every write to the bus.
