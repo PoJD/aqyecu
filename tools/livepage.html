@@ -13,10 +13,10 @@
   header { display:flex; gap:16px; align-items:baseline; padding:6px 14px;
            border-bottom:1px solid var(--line); }
   header > span { white-space:nowrap; }
-  #four { overflow:hidden; text-overflow:ellipsis; min-width:0; }
+  #four, #trim { overflow:hidden; text-overflow:ellipsis; min-width:0; } #four { flex-shrink:50; }
   header .mode { font-size:22px; font-weight:600; }
   header .dim { color:var(--dim); }
-  header .sw { margin-left:auto; }
+  header .sw { margin-left:auto; flex:none; }
   header .sw button { background:var(--panel); color:var(--dim); border:1px solid var(--line);
                       padding:3px 10px; font-size:14px; cursor:pointer; }
   header .sw button.on { color:var(--fg); border-color:var(--acc); }
@@ -34,7 +34,7 @@
   .chips { display:flex; flex-direction:column; gap:6px; }
   .chip { display:flex; justify-content:space-between; align-items:center; border-radius:6px; padding:5px 9px;
           border:1px solid var(--line); background:#0b0f14; font-variant-numeric: tabular-nums; }
-  .chip b { font-size:21px; } .chip span { color:var(--dim); font-size:12px; }
+  .chip b { font-size:21px; white-space:nowrap; } .chip span { color:var(--dim); font-size:12px; }
   .chip.neg { border-color:var(--acc); background:#10253d; } .chip.neg b { color:var(--acc); }
   .chip.pos { border-color:#f0883e; background:#35200f; } .chip.pos b { color:#f0883e; }
   .w2 { grid-column: span 2; } .w4 { grid-column: span 4; }
@@ -59,8 +59,30 @@
   aside table { border-collapse:collapse; width:100%; font-size:13px; }
   aside td { border-bottom:1px solid var(--line); padding:3px 4px; vertical-align:top; }
   aside td:first-child { color:var(--dim); width:42%; }
-  .idle-only, .drive-only { display:none; }
-  body.idle .idle-only, body.drive .drive-only { display:block; }
+  .idle-only, .drive-only, .tune-only { display:none; }
+  body.idle .idle-only, body.drive .drive-only, body.tune .tune-only, body.tune .tune-too { display:block; }
+  body.tune .not-tune { display:none; }
+  /* the tuning over CAN: figures to be read at a glance from the driver's seat */
+  .rt { height:284px; overflow:hidden; }
+  .thead { display:flex; justify-content:space-between; align-items:baseline; gap:8px; white-space:nowrap; }
+  .tbig { display:flex; align-items:baseline; gap:14px; white-space:nowrap; font-variant-numeric: tabular-nums; }
+  .tbig .now { font-size:42px; font-weight:700; line-height:1.1; }
+  .tbig .step { font-size:30px; font-weight:700; border-radius:8px; padding:0 12px; border:2px solid var(--line); color:var(--dim); }
+  .step.up { color:#000; background:#f0883e; border-color:#f0883e; } .step.down { color:#000; background:var(--acc); border-color:var(--acc); }
+  .tbig .side { font-size:14px; color:var(--dim); line-height:1.25; }
+  .alarm { background:var(--bad); color:#000; font-weight:700; border-radius:6px; padding:2px 10px; }
+  svg.tune { width:100%; height:196px; display:block; }
+  .frow { display:grid; grid-template-columns: 22px repeat(3, minmax(0, 1fr)) minmax(0, 1.7fr) 92px; gap:7px; align-items:center; height:54px; }
+  .frow.head { height:30px; align-items:end; font-size:12px; color:var(--dim); text-align:center; line-height:1.1; }
+  .frow .c { font-size:24px; font-weight:700; color:var(--dim); }
+  .fcell { position:relative; height:42px; border-radius:6px; border:1px solid var(--line); background:#0b0f14; overflow:hidden;
+           font-size:26px; font-weight:700; text-align:center; line-height:40px; font-variant-numeric: tabular-nums; }
+  .fcell i { position:absolute; inset:0; background:var(--acc); opacity:0; } .fcell b { position:relative; }
+  .frow .f { text-align:right; font-variant-numeric: tabular-nums; } .frow .f b { font-size:23px; } .frow .f div { font-size:12px; color:var(--dim); }
+  @media (max-height:720px) { .rt { height:240px; } svg.tune { height:152px; } .frow { height:44px; } .frow.head { height:26px; }
+    .fcell { height:36px; line-height:34px; font-size:23px; } .frow .f b { font-size:20px; } }
+  .band { border-radius:6px; padding:1px 10px; font-weight:700; border:1px solid var(--line); color:var(--dim); }
+  .band.on { background:var(--ok); border-color:var(--ok); color:#000; }
   #modal { display:none; position:fixed; inset:0; background:rgba(0,0,0,.6); align-items:center;
            justify-content:center; }
   #modal .box { background:var(--panel); border:3px solid var(--bad); border-radius:10px;
@@ -101,7 +123,7 @@
   <span id="catch" class="dim"></span>
   <span id="four" class="dim"></span>
   <span class="dim" id="age"></span>
-  <span class="sw"><button data-v="auto" data-t="auto"></button><button data-v="idle" data-t="idle"></button><button data-v="drive" data-t="drive"></button></span>
+  <span class="sw"><button data-v="auto" data-t="auto"></button><button data-v="idle" data-t="idle"></button><button data-v="drive" data-t="drive"></button><button data-v="tune" data-t="tune" id="b_tune" style="display:none"></button></span>
 </header>
 <div id="loading" style="display:none;position:fixed;inset:0;background:rgba(13,17,23,.92);z-index:5;align-items:center;justify-content:center;font-size:30px;font-weight:600"></div>
 <div id="banner" class="bannerbox"></div>
@@ -114,7 +136,7 @@
     <div><div class="label" data-t="intake"></div><svg class="gauge" id="g_intake" viewBox="0 0 200 120"></svg>
       <div class="dim" id="intake_start" style="text-align:center;font-size:12px"></div></div>
   </div></div>
-  <div class="panel r1 w2 drive-only"><div class="duo">
+  <div class="panel r1 w2 drive-only tune-too"><div class="duo">
     <div><div class="label" data-t="rpm"></div><svg class="gauge" id="g_rpm_d" viewBox="0 0 200 120"></svg></div>
     <div><div class="label" data-t="speed"></div><svg class="gauge" id="g_speed" viewBox="0 0 200 120"></svg></div>
   </div></div>
@@ -146,6 +168,16 @@
     <div class="mid" id="knock_drive" style="margin-top:10px">–</div>
   </div>
 
+  <div class="panel rt w2 tune-only">
+    <div class="thead"><span class="label" data-t="tspark"></span><span id="t_state" class="dim"></span></div>
+    <div class="tbig"><span class="now" id="t_spark">–</span><span class="step" id="t_step">–</span><span class="side" id="t_side"></span></div>
+    <svg class="tune" id="t_chart"></svg>
+  </div>
+  <div class="panel rt w2 tune-only">
+    <div class="thead"><span class="label" data-t="tfuel"></span><span class="band" id="t_band"></span></div>
+    <div id="t_fuel"></div>
+  </div>
+
   <div class="panel r3 w2">
     <div class="label" data-t="lambda"></div>
     <div class="lam">
@@ -163,16 +195,17 @@
     <div class="cyl" id="c_shares"></div>
     <div class="dim" id="shares_note"></div>
   </div>
-  <div class="panel r3 w2 drive-only">
+  <div class="panel r3 w2 drive-only tune-too">
     <div class="label" data-t="retard"></div>
     <div class="cyl" id="c_retard"></div>
+    <div class="tune-only dim" id="knock_tune" style="white-space:nowrap"></div>
   </div>
 
-  <div class="panel r3 w2">
+  <div class="panel r3 w2 not-tune">
     <div class="label" data-t="misf"></div>
     <div class="cyl" id="c_misf"></div>
   </div>
-  <div class="panel r3 w2">
+  <div class="panel r3 w2 not-tune">
     <div class="label" data-t="rough"></div>
     <div class="cyl" id="c_rough"></div>
     <div class="dim" id="rough_now"></div>
@@ -206,6 +239,7 @@ const T = {
         b1alert:"Band 1 naučen – misfiry se od teď počítají", start:"na začátku stání",
         faults:"chyby", nofault:"chybová paměť prázdná", ago:"s od posledního rámce",
         left:"zbývá", min:"min", auto:"auto", loading:"Načítám záznam…", goal:"Cíl: nasávaný vzduch", flag:"spínač klapky", fclosed:"VOLNOBĚH", fopen:"PLYN", fmin:"× za min", fstep:"skok předstihu", front:"přední sonda", rear:"zadní sonda", a_add:"032 volnoběh", a_mul:"032 zátěž", lam:"regulace", ihmin:"průměr za minutu", caught:"zachyceno", kdrive:"za celou jízdu: nejvíc retardu (klepnutí) po válcích", rel:"vydání", crcbad:"vadné CRC, nečteno", stage:"stav před", trimon:"UČENÍ ZAPNUTO",trimnow:"učí se teď",trimwait:"čeká",trimwhy:{speed:"jízda",rpm:"otáčky nad 1 200",band1:"band1 nenaučen",lambda:"regulace lambdy stojí"},trimoff:"UČENÍ VYPNUTO",trimcyl:"učení válců: proti mapě (kroky), neklid v okně",window:"okno",gap:"rozdíl",dead:"práh",settle:"ustálení",stlost:"STAV 0x6B2 ZTRACEN – čtyři bajty nejsou potvrzené, motor běží bez něj", reached:"dosaženo – můžeš zastavit na stání", now:"teď", clean:"rámce čisté", atstart:"u klíče", damaged:"POŠKOZENÉ RÁMCE",
+        tune:"LADĚNÍ", tspark:"předstih a krok v něm", tfuel:"palivo a krok v něm, po válcích", tstep:"krok", tnow:"teď", tload:"zátěž", tfullw:"plný plyn", tpartw:"částečný plyn", tbetween:"mezi mapami", tpart:"částečný plyn", tlow:"plný do 3\u00a0000", thigh:"plný od 4\u00a0000", tmap:"z mapy", tband:"V PÁSMU", tnoband:"mimo pásmo měření", tfell:"POJISTKA ZABRALA", tfell2:"bez kroku do vypnutí klíče", tlost:"KROKY SE NEČTOU", tkind:{DEFAULT:"vlastní obrazu", TEMP:"do vypnutí zapalování", KEPT:"uloženo přes klíč", FAULT:"PO CHYBĚ NA NULE"}, treq:"žádost", tdrive:"za jízdu nejvíc",
         dalert:"Poškozené rámce v záznamu – zkontroluj zem USBtinu (GND na konektor B MFD), jinak notebook z nabíječky" },
   en: { rpm:"engine speed", speed:"road speed", coolant:"coolant", oil:"oil", intake:"intake air",
         stop:"stop", loadspark:"load / spark", rough:"roughness by cylinder (202), the minute's average", nowv:"now", shares:"each cylinder's share at idle (as on the MFD)", weakest:"weakest cylinder",
@@ -215,6 +249,7 @@ const T = {
         b1alert:"Band 1 learnt – misfires counted from now", start:"at the stop's start",
         faults:"faults", nofault:"fault memory empty", ago:"s since the last frame",
         left:"left", min:"min", auto:"auto", loading:"Reading the capture…", goal:"Goal: intake air", flag:"throttle switch", fclosed:"CLOSED", fopen:"OPEN", fmin:"× a min", fstep:"spark step", front:"front probe", rear:"rear probe", a_add:"032 idle", a_mul:"032 part load", lam:"controller", ihmin:"the minute's mean", caught:"caught", kdrive:"whole drive: largest retard (knocks) by cylinder", rel:"release", crcbad:"CRC wrong, not read", stage:"status age", trimon:"TRIM ON",trimnow:"learning now",trimwait:"waiting",trimwhy:{speed:"driving",rpm:"above 1,200 rpm",band1:"band 1 not learnt",lambda:"lambda loop open"},trimoff:"TRIM OFF",trimcyl:"the cylinders' trim: against the map (steps), the window's roughness",window:"window",gap:"gap",dead:"dead band",settle:"settling",stlost:"STATUS 0x6B2 LOST – the four are not borne out, the engine running without it for", reached:"reached – the stop can start", now:"now", clean:"frames clean", atstart:"at the key", damaged:"DAMAGED FRAMES",
+        tune:"TUNING", tspark:"spark and the step in it", tfuel:"fuel and the step in it, by cylinder", tstep:"step", tnow:"now", tload:"load", tfullw:"full throttle", tpartw:"part throttle", tbetween:"between the maps", tpart:"part throttle", tlow:"full to 3,000", thigh:"full from 4,000", tmap:"by the map", tband:"IN THE BAND", tnoband:"outside the band read", tfell:"THE GUARD FELL", tfell2:"no step added until the key", tlost:"THE STEPS DO NOT READ", tkind:{DEFAULT:"the image's own", TEMP:"until the ignition goes off", KEPT:"kept over the key", FAULT:"AT NOUGHT AFTER A FAULT"}, treq:"request", tdrive:"the drive's most",
         dalert:"Damaged frames in the capture – check the USBtin's GND lead to the MFD's connector B, else the laptop off its charger" } }[LANG];
 document.querySelectorAll("[data-t]").forEach(e => e.textContent = T[e.dataset.t]);
 
@@ -327,6 +362,106 @@ function chip(id, label, v, d) {
   html(id, `<span>${label}</span><b>${v > 0 ? "+" : ""}${num(v, d)} %</b>`);
 }
 
+// ---- the tuning over CAN (a -tel9 image): the ECU's 22 steps as they act
+const signed = (v, d = 0) => v == null ? "–" : (v > 0 ? "+" : "") + num(v, d);
+const thousands = r => LANG == "cs" ? String(r).replace(/(\d)(\d{3})$/, "$1\u00a0$2") : String(r).replace(/(\d)(\d{3})$/, "$1,$2");
+const X0 = 2300, X1 = 6500, TOP = 20, FOOT = 22, LEFT = 26;
+let W = 460, H = 196;                 // the chart's own size on the screen
+let chartKey = null, chartNow = null;
+const chartX = r => LEFT + (W - LEFT - 10) * (Math.max(X0, Math.min(X1, r)) - X0) / (X1 - X0);
+// the steps over the engine speed as the ECU draws them: nought at the
+// first point of its axis, a line between two rows, the last row's above it
+function chart(t, rpm) {
+  const box = $("t_chart");
+  if (!box.clientWidth) return;       // another view shown
+  W = box.clientWidth; H = box.clientHeight;
+  const r = t.record, full = r ? r.full : Array(6).fill(0), part = r ? r.part : Array(4).fill(0);
+  const lo = Math.min(-2, ...full, ...part), hi = t.most, y = v => TOP + (H - TOP - FOOT) * (hi - v) / (hi - lo);
+  const key = JSON.stringify([full, part, W, H]);
+  if (key !== chartKey) {
+    chartKey = key;
+    box.setAttribute("viewBox", `0 0 ${W} ${H}`);
+    const line = (rows, axis) => rows.map((v, i) => [axis[i + 1], v]);
+    const path = (pts, x0) => "M" + [[x0, 0], ...pts, [X1, pts[pts.length - 1][1]]]
+      .filter((p, i, a) => p[0] >= X0 || (a[i + 1] && a[i + 1][0] > X0)).map(p => `${chartX(p[0]).toFixed(1)} ${y(p[1]).toFixed(1)}`).join(" L");
+    const f = line(full, t.full_rpm), p = line(part, t.part_rpm);
+    let h = "";
+    for (let v = lo; v <= hi; v++) {
+      h += `<line x1="${LEFT}" x2="${W - 10}" y1="${y(v)}" y2="${y(v)}" stroke="${v ? "#21262d" : "#6e7681"}" stroke-width="${v ? 1 : 1.5}"/>`;
+      if (v == 0 || v == hi || v == lo || v == 4) h += `<text x="${LEFT - 5}" y="${y(v) + 4}" text-anchor="end" fill="var(--dim)" font-size="12">${signed(v)}</text>`;
+    }
+    h += `<path d="${path(p, t.part_rpm[0])}" fill="none" stroke="var(--dim)" stroke-width="2" stroke-dasharray="5 5"/>`;
+    h += `<path d="${path(f, t.full_rpm[0])}" fill="none" stroke="#f0883e" stroke-width="3"/>`;
+    f.forEach(([rp, v]) => {
+      h += `<circle cx="${chartX(rp)}" cy="${y(v)}" r="4.5" fill="#f0883e"/>`
+        + `<text x="${chartX(rp)}" y="${y(v) - 13}" text-anchor="middle" fill="var(--fg)" font-size="16" font-weight="700">${signed(v)}</text>`
+        + `<text x="${chartX(rp)}" y="${H - 5}" text-anchor="middle" fill="var(--dim)" font-size="12">${thousands(rp)}</text>`;
+    });
+    h += `<line class="nx" y1="${TOP - 6}" y2="${H - FOOT}" stroke="var(--fg)" stroke-width="1.5" opacity=".55"/>`
+      + `<circle class="nd" r="9" fill="var(--fg)" stroke="#000" stroke-width="2"/>`;
+    box.innerHTML = h;
+    chartNow = [box.querySelector(".nx"), box.querySelector(".nd")];
+  }
+  const show = rpm != null && t.step != null ? "" : "none";
+  chartNow.forEach(e => e.style.display = show);
+  if (!show) {
+    const x = chartX(rpm).toFixed(1);
+    chartNow[0].setAttribute("x1", x); chartNow[0].setAttribute("x2", x);
+    chartNow[1].setAttribute("cx", x); chartNow[1].setAttribute("cy", y(t.step).toFixed(1));
+  }
+}
+let fuelBuilt = null, guardShown = false;
+const FLO = 124, FHI = 140, fpos = v => 100 * (Math.max(FLO, Math.min(FHI, v)) - FLO) / (FHI - FLO);
+function fuelRows(t) {
+  if (!fuelBuilt) {
+    $("t_fuel").innerHTML = `<div class="frow head"><span></span><span>${T.tpart}</span><span>${T.tlow}</span><span>${T.thigh}</span><span></span><span style="text-align:right">${T.tnow}</span></div>`
+      + [1, 2, 3, 4].map(c => `<div class="frow"><span class="c">${c}</span>${'<div class="fcell"><i></i><b></b></div>'.repeat(3)}`
+        + `<div class="track"><div class="home"></div><div class="span"></div><div class="dot"></div></div><div class="f"><b></b><div></div></div></div>`).join("");
+    fuelBuilt = [...$("t_fuel").querySelectorAll(".frow:not(.head)")].map(e => ({
+      cells: [...e.querySelectorAll(".fcell")].map(x => [x.querySelector("i"), x.querySelector("b")]),
+      home: e.querySelector(".home"), span: e.querySelector(".span"), dot: e.querySelector(".dot"),
+      f: e.querySelector(".f b"), s: e.querySelector(".f div") }));
+  }
+  fuelBuilt.forEach((e, i) => {
+    e.cells.forEach(([lit, b], k) => {
+      const v = t.record ? t.record.fuel[i][k] : null;
+      lit.style.opacity = t.at_work ? 0.75 * t.at_work[k] : 0;
+      b.textContent = signed(v);
+      b.style.color = v ? "var(--fg)" : "var(--dim)";
+    });
+    const f = t.factor[i], st = t.fuel_step[i] || 0, on = f == null ? "none" : "";
+    e.dot.style.display = e.span.style.display = e.home.style.display = on;
+    if (f == null) { e.f.textContent = "–"; e.s.textContent = ""; return; }
+    const base = f - st, a = fpos(base), b = fpos(f);
+    e.home.style.left = a + "%"; e.dot.style.left = b + "%";
+    e.span.style.left = Math.min(a, b) + "%"; e.span.style.width = Math.abs(b - a) + "%";
+    e.dot.style.background = st > 0 ? "#f0883e" : st < 0 ? "var(--acc)" : "var(--dim)";
+    e.f.textContent = signed(100 * (f / 128 - 1), 1) + " %";
+    e.s.textContent = `${T.tstep} ${signed(Math.round(10 * st) / 10, Number.isInteger(Math.round(10 * st) / 10) ? 0 : 1)}`;
+  });
+}
+function tuning(s) {
+  const t = s.tune;
+  $("b_tune").style.display = t ? "" : "none";
+  if (!t) return;
+  const r = t.record;
+  text("t_spark", t.spark == null ? "–" : `${num(t.spark, 1)}°`);
+  $("t_step").className = "step" + (t.step > 0 ? " up" : t.step < 0 ? " down" : "");
+  text("t_step", `${T.tstep} ${signed(t.step)}`);
+  const w = s.load == null ? null : Math.max(0, Math.min(1, (s.load - 70) / 32));
+  html("t_side", r && r.fell ? `<span class="alarm">${T.tfell}</span><br>${T.tfell2}` : t.lost ? `<span class="alarm">${T.tlost}</span>`
+    : `${T.tmap} <b style="color:var(--fg)">${t.spark == null || t.step == null ? "–" : num(t.spark - 0.75 * t.step, 1) + "°"}</b>`
+      + `<br>${w == null ? "" : w >= 1 ? T.tfullw : w <= 0 ? T.tpartw : T.tbetween}, ${T.tload} ${s.load ?? "–"}`);
+  html("t_state", !r ? "" : `${r.number ? `${T.treq} ${r.number} · ` : ""}<span class="${r.kind == "FAULT" ? "bad" : ""}">${T.tkind[r.kind]}</span>`);
+  chart(t, s.rpm);
+  fuelRows(t);
+  $("t_band").className = "band" + (t.band ? " on" : "");
+  text("t_band", t.band ? T.tband : T.tnoband);
+  text("knock_tune", `${T.tdrive}: ` + [0, 1, 2, 3].map(i => `${i + 1}: ${num(s.retard_max[i], 1)}° (${s.knocks_drive[i]})`).join(" · "));
+  if (r && r.fell && !guardShown) { beep(300); setTimeout(() => beep(300), 450); setTimeout(() => beep(300), 900); }
+  guardShown = !!(r && r.fell);
+}
+
 let view = new URLSearchParams(location.search).get("view") || "auto", lastTable = null, lastClaude = null;
 document.querySelectorAll(".sw button").forEach(b => b.onclick = () => { view = b.dataset.v; });
 function mdTable(md) {
@@ -375,7 +510,8 @@ function render(s) {
   gauge("g_spark_d", s.spark, -10, 45, 1, "°");
   const running = s.engine_s != null;
   const idle = s.stop_s != null;
-  const shown = view == "auto" ? (idle ? "idle" : "drive") : view;
+  // driving, an image with the tuning over CAN shows it by itself
+  const shown = view == "auto" ? (idle ? "idle" : s.tune ? "tune" : "drive") : view;
   if (document.body.className !== shown) document.body.className = shown;
   document.querySelectorAll(".sw button").forEach(b => b.classList.toggle("on", b.dataset.v == view));
   text("mode", !running ? T.off : idle ? T.idle : T.drive);
@@ -387,6 +523,7 @@ function render(s) {
     + `${s.four.source} ${s.four.display ?? "?"} = ${s.four.bytes.map((b, i) => `${i + 1}:${b}`).join(" ")} ${s.four.recipe ? ` · <span title="${s.four.recipe}">${shortRecipe(s.four.recipe)}</span>` : ""} · ${T.rel} ${s.four.release}${s.four.crc_bad ? ` · ${T.crcbad} ${s.four.crc_bad}` : ""}`
     + ` · ${T.stage} ${num(s.four.age, 1)} s`);
   html("trim", trimText(s));
+  tuning(s);
   html("trimstate", trimText(s) || `<span class="dim">${s.four ? s.four.source : "–"}</span>`);
   html("trimrows", trimRows(s.four));
   html("faults", s.faults_n == null ? "" : s.faults_n
@@ -432,7 +569,7 @@ function render(s) {
   chip("a_add", T.a_add, s.adapt_add, 1);
   chip("a_mul", T.a_mul, s.adapt_mul, 1);
   // the scales open while driving: idle's figures would be a sliver on the road's
-  const road = shown == "drive";
+  const road = shown != "idle";
   gauge("g_air", s.air, 0, road ? 100 : 10, 2, "g/s");
   gauge("g_plate", s.plate, 0, road ? 90 : 10, 1, "°");
   gauge("g_spark", s.spark, -10, 45, 1, "°");

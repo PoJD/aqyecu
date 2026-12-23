@@ -20,6 +20,13 @@ on http://127.0.0.1:PORT/ that asks for the state ten times a second:
 - at a standstill with the engine running, the stop's own layout: its
   length against the warm stop's 25 minutes and the intake air against
   the stop's start; while driving, the load, the spark and the retard;
+- **driving on an image with the tuning over CAN (`...-tel9`), a view of
+  its own** (*the owner*, 23/12/2026): the spark now and the step in it,
+  each row's step on a line over the engine speed with the engine's own
+  place moving on it; and by cylinder the fuel factor the injection took,
+  the step in it, the three cells it comes from -- the ones at work lit --
+  and whether the driving is where `tunestep.py` reads the fuel. In red
+  where the ECU's guard fell or the record does not read;
 - **an alert when the crank wheel's band 1 becomes learnt** (misfires
   counted from then), and **a popup when the fault page (0x6B1 page 5)
   shows a record that was not there at the page's first reading**, its
@@ -69,7 +76,9 @@ import faultwords  # noqa: E402
 import framecheck  # noqa: E402
 import idledips  # noqa: E402
 import m59tel  # noqa: E402
+import m59tune  # noqa: E402
 import replay  # noqa: E402
+import tunestep  # noqa: E402
 
 CYLS = (1, 2, 3, 4)
 try:
@@ -253,6 +262,7 @@ TABLE_S = 60.0            # minutetable.py --once, how often
 POLL_S = 0.05             # the capture read again
 
 
+TUNE_LOST_S = 2.0         # the tuning's record goes round in 0.32 s: this long unread is lost
 START_S = 15.0   # a damaged line until this long after the engine runs is the start's
 KEYOFF_S = 3.0   # one with a silence this soon after it is the key's, going off
 SILENCE_S = 1.0  # a gap between two frames that is the bus stopped
@@ -368,6 +378,9 @@ class State:
         self.flip_wait = None               # (t, closing, the spark before it)
         self.flip_step = None               # the spark, flag clear less set
         self.spark_at = None
+        self.tune = None                # the tuning's record, the last whole one (0x6B6)
+        self.tune_at = self.tune_seen = None    # when it was read; the first half ever
+        self.tune_half = None
         self.claude = None              # {"text", "at"}: the session's message to the driver
 
 
@@ -524,6 +537,65 @@ class State:
             self.f1.update(two)
             if "spark" in two:
                 self._spark(two["spark"], now)
+            if "tune0" in two or "tune7" in two:
+                self._tune(two, now)
+
+    def _tune(self, two, now):
+        """The tuning's record from its two pages, 40 ms apart: one read
+        across a change, or damaged, does not add up and is passed over."""
+        if self.tune_seen is None:
+            self.tune_seen = now
+        if "tune0" in two:
+            self.tune_half = [two[f"tune{k}"] for k in range(7)]
+            return
+        half, self.tune_half = self.tune_half, None
+        if half is None or not self.status or self.status.get("release") is None:
+            return
+        r = m59tune.read(bytes(half + [two[f"tune{k}"] for k in range(7, 14)]),
+                         self.status["release"])
+        if r["whole"]:
+            self.tune, self.tune_at = r, now
+
+    def tuning(self, now):
+        """What the page shows of the tuning over CAN; None on an image
+        without it. The step in each cylinder's fuel is not sent: it is
+        reckoned by the ECU's own rule from the record, the engine speed
+        and the load."""
+        if self.tune_seen is None:
+            return None
+        lost = now - (self.tune_at if self.tune_at is not None else self.tune_seen)
+        out = {"record": None, "lost": lost > TUNE_LOST_S,
+               "least": m59tune.SPARK_LEAST, "most": m59tune.SPARK_MOST,
+               "full_rpm": [v * m59tune.RPM for v in m59tune.FULL_AXIS],
+               "part_rpm": [v * m59tune.RPM for v in m59tune.PART_AXIS],
+               "step": self.f1.get("spark_tune"), "spark": None,
+               "factor": [self.f1.get(f"factor{c}") for c in CYLS],
+               "fuel_step": [None] * 4, "at_work": None, "band": False}
+        if self.f1.get("spark_all") is not None:
+            out["spark"] = round(m59tel.scaled2("spark_all", self.f1["spark_all"]), 2)
+        load, speed = self.f0.get("load"), None if self.rpm is None else int(self.rpm / m59tune.RPM)
+        if speed is not None and load is not None:
+            full = min(max(load - m59tune.LOAD_PART, 0), m59tune.LOAD_SPAN) / m59tune.LOAD_SPAN
+            high = min(max(speed - m59tune.FUEL_LOW, 0), m59tune.FUEL_SPAN) / m59tune.FUEL_SPAN
+            fade = (min(max(speed - m59tune.FUEL_FROM, 0), m59tune.FUEL_WHOLE - m59tune.FUEL_FROM)
+                    / (m59tune.FUEL_WHOLE - m59tune.FUEL_FROM))
+            # how much of each cylinder's three cells is in its fuel now
+            out["at_work"] = [round(fade * x, 2) for x in
+                              (1 - full, full * (1 - high), full * high)]
+            (a, b), (lo, hi) = tunestep.FUEL_RPM, tunestep.FUEL_LOAD
+            out["band"] = bool(a <= self.rpm <= b and lo <= load <= hi and self.f0.get("loop"))
+        if self.tune is not None:
+            r = self.tune
+            out["record"] = {
+                "kind": r["kind"], "set": r["set"], "number": r["number"],
+                "refused": r["refused"], "fell": r["fell"], "full": r["cells"][:6],
+                "part": r["cells"][6:10],
+                "fuel": [r["cells"][10 + 3 * k:13 + 3 * k] for k in range(4)]}
+            if out["at_work"]:
+                out["fuel_step"] = [
+                    round(m59tune.fuel_word(128 << 8, r["cells"], c, speed, load) / 256 - 128, 2)
+                    for c in CYLS]
+        return out
 
     def _caught(self, counter, now):
         # the share of the ECU's frames that reached the laptop, the last
@@ -681,6 +753,7 @@ class State:
             "load": self.f0.get("load"),
             "air": s1("air"), "plate": s1("plate"), "spark": s1("spark"),
             "supply": s1("supply"),
+            "tune": self.tuning(now),
             "closed": self.closed, "flips_min": len(self.flips), "flip_step": self.flip_step,
             "band1": self.band1, "band1_start": self.band1_start,
             "band1_at": self.wall(self.band1_at),

@@ -167,7 +167,10 @@ expected; if it says *fallback*, the battery off for a minute, then again.
 then kept, or written for good by the next image. **Only once the cloud has
 read the drive above and found nothing against release 10.** The USBtin in,
 the MFD out. **The ignition stays on from the first request to the last**:
-off, what was not kept is gone and is asked for again.
+off, what was not kept is gone and is asked for again. **The live page**
+(`tools/livepage.py`) shows it as he drives, by itself on this image: the
+spark now and the step in it, each cylinder's fuel and its step, green
+where the fuel is being read, red where the guard fell.
 
 **One round**, the same each time, standing at the idle:
 1. The capture stopped.

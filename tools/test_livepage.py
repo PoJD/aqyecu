@@ -1,5 +1,7 @@
-"""livepage.py's State: what the page shows of 0x6B2 (the audit's A015.3, A017.2)."""
+"""livepage.py's State: what the page shows of 0x6B2 (the audit's A015.3, A017.2)
+and of the tuning over CAN (0x6B6, a `...-tel9` image)."""
 import os
+import re
 import sys
 import unittest
 
@@ -8,7 +10,9 @@ sys.path[:0] = [os.path.dirname(os.path.abspath(__file__)),
 
 import canlog    # noqa: E402
 import livepage  # noqa: E402
+import m59bus    # noqa: E402
 import m59tel    # noqa: E402
+import m59tune   # noqa: E402
 
 
 class TheFour(unittest.TestCase):
@@ -105,6 +109,96 @@ class TheFour(unittest.TestCase):
         four = st.snapshot(90.01)["four"]
         self.assertEqual((four["age"], four["lost"]), (90.0, False))
         self.assertLess(four["ran"], 0.02)
+
+
+class TheTuning(unittest.TestCase):
+    """The spark and the fuel moved over CAN, as the driving view has them."""
+    STEPS = {"full 4000": 2, "full 4600": 2, "full 5000": 1, "fuel 1 part": 1,
+             "fuel 2 part": 2, "fuel 3 part": -1, "fuel 4 part": -2, "fuel 2 high": 4}
+
+    def setUp(self):
+        self.st, self.t = livepage.State(), 0.0
+        self.st.feed(canlog.Frame(0, 0x6B2, bytes(m59tel.state6(
+            (128, 138, 134, 128), m59tel.SRC_IMAGE, 10, 0, True))), 0.0)
+
+    def put(self, can_id, **cells):
+        self.t += 0.02
+        self.st.feed(canlog.Frame(round(self.t * 1000), can_id,
+                                  m59bus.encode(can_id, 0, cells)), self.t)
+
+    def record(self, release=10, halves=(7, 8), **more):
+        names = m59tune.cell_names()
+        rec = m59tune.record({names.index(n): v for n, v in self.STEPS.items()},
+                             kind=1, release=release, number=6, base=1, **more)
+        for page in halves:
+            self.put(m59bus.REST, page=page, **{f"tune{k}": rec[k] for k in range(14)})
+
+    def engine(self, rpm, load):
+        q = int(rpm * 4)
+        self.t += 0.01
+        self.st.feed(canlog.Frame(round(self.t * 1000), 0x280,
+                                  bytes((0, 0, q & 0xFF, q >> 8, 0, 0, 0, 0))), self.t)
+        self.put(m59bus.REST, page=0, load=100 * load, spark_all=70,
+                 spark_tune=m59tune.spark_step(self.st.tune["cells"], int(rpm / 40), load)
+                 if self.st.tune else 0)
+
+    def shown(self):
+        return self.st.snapshot(self.t)["tune"]
+
+    def test_an_image_without_it_shows_none(self):
+        self.assertIsNone(self.shown())
+
+    def test_the_steps_the_spark_and_the_cells_at_work(self):
+        self.record()
+        self.engine(4300, 140)
+        got = self.shown()
+        self.assertEqual(got["record"]["full"], [0, 2, 2, 1, 0, 0])
+        self.assertEqual(got["record"]["fuel"], [[1, 0, 0], [2, 0, 4], [-1, 0, 0], [-2, 0, 0]])
+        self.assertEqual((got["record"]["kind"], got["record"]["number"], got["lost"]),
+                         ("TEMP", 6, False))
+        self.assertEqual((got["spark"], got["step"]), (19.5, 2))
+        self.assertEqual((got["at_work"], got["fuel_step"]), ([0, 0, 1], [0, 4, 0, 0]))
+        self.assertEqual((got["full_rpm"][1:], got["most"]),
+                         ([3000, 4000, 4600, 5000, 5600, 6200], m59tune.SPARK_MOST))
+        self.assertFalse(got["band"])
+        self.engine(3480, 86)                     # between the maps, half-way each
+        got = self.shown()
+        self.assertEqual(got["at_work"], [0.5, 0.26, 0.24])
+        self.assertAlmostEqual(got["fuel_step"][1], 0.5 * 2 + 0.5 * 0.48 * 4, delta=0.1)
+
+    def test_the_band_the_fuel_is_read_in_wants_the_loop(self):
+        self.record()
+        for rpm, load, loop, band in ((2300, 55, 1, True), (2300, 55, 0, False),
+                                      (2900, 55, 1, False), (2300, 90, 1, False)):
+            self.put(m59bus.FAST, maf=900, spark=70, loop=loop, **{"lambda": 0x8000})
+            self.engine(rpm, load)
+            self.assertEqual(self.shown()["band"], band, (rpm, load, loop))
+        self.engine(2300, 55)
+        self.assertEqual(self.shown()["fuel_step"], [1, 2, -1, -2])
+
+    def test_a_record_that_does_not_add_up_is_never_shown_and_said_lost(self):
+        self.record(release=9)                    # another release's sum
+        self.assertIsNone(self.shown()["record"])
+        self.t += livepage.TUNE_LOST_S + 0.1
+        self.assertTrue(self.shown()["lost"])
+        self.record()
+        self.assertEqual((self.shown()["lost"], self.shown()["record"]["number"]), (False, 6))
+        self.record(halves=(8,))                  # half of one: passed over
+        self.assertEqual(self.shown()["record"]["number"], 6)
+
+    def test_the_guard_fallen_is_said(self):
+        self.record(fell=True)
+        self.assertTrue(self.shown()["record"]["fell"])
+
+    def test_the_page_has_each_word_in_both_languages(self):
+        with open(os.path.join(livepage.HERE, "livepage.html"), encoding="utf-8") as fh:
+            page = fh.read()
+        words = page[page.index("const T = {"):page.index("}[LANG];")]
+        cs, en = words.split("\n  en: ")
+        used = set(re.findall(r"\bT\.(\w+)", page)) | set(re.findall(r'data-t="(\w+)"', page))
+        for name in used:
+            for text in (cs, en):
+                self.assertRegex(text, rf"\b{name}:")
 
 
 if __name__ == "__main__":
