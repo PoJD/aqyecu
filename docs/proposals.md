@@ -123,7 +123,7 @@ acceleration, a record with no laptop in the car, an oil pressure, a
 second map chosen from the seat, readiness in words. Each is an item
 below — **E14** (the display's own warnings, no code),
 **E6** (the drive's trip set and the times), **E8** (the oil pressure),
-**D2** (the logger, by name), **C32** (a table chosen over CAN),
+**D2** (the logger, by name), **C32** (the spark and the fuel tuned over CAN),
 **F10** (readiness). **Read and not proposed**: launch control, a
 flat-shift limiter, a valet or anti-theft program and its PIN — nothing
 for a cable throttle and 85 kW, and the car has its immobiliser; the
@@ -437,6 +437,8 @@ leaves 2 with the least fuel.
   nothing the crank can see (S4). It earns no write of its own; it can
   ride with one made for something else, and its reading (the probe)
   does not mix with release 10's (the torque after an upshift).
+- **Or without an image of its own**: C32's first numbered correction,
+  this against today's on one drive.
 - **What it costs beside the build**: the kept records are bound to the
   maps, so the trim's learnt four start again from the image's own.
 
@@ -648,32 +650,82 @@ sits beside the idle's, is not read yet. **Release 9's
 drive** (`116`, 23/12) weakened it (`open.md` S3, *On release 9*); only if
 the counts are worth an image to him.
 
-### C32. A table chosen over CAN — two versions in one image
+### C32. The spark and the fuel tuned over CAN — a correction in RAM, tables chosen by number
 
-*New 22/12 night, from what a tuner's handheld is bought for: a second
-map chosen from the seat (COBB's map slots, EcuTek's four modes on the
-cruise stalk, APR's programs — a survey of their manuals).* Every change
-to a spark table is a write and a drive of its own, read against drives
-of other days — other air, another tank, 032 learnt anew (*reasoned*).
-The idle's four bytes left that behind with `-tel5`: chosen over CAN,
-two sets compared on one evening and one engine. **The same for one
-table**: its second version in the erased flash, a request on 0x6B8
-beside SET and RESTORE naming which of the two the lookup reads, the
-choice shown on 0x6B2 — so that the released pedal's table of release 7
-against the one before it, C30's column at load 22 or a row at full
-throttle is read A against B inside one drive, and a step that does not
-hold is switched off, not written over. **What else it would be**: a
-spark for a tank of 95, a few degrees off the rows over the control's
-load, where the knock control alone answers today — he fills 100, so
-no need by itself. *Not read*: where each lookup takes its table's
-address and whether one hook serves several (the idle's two spark
-tables are chosen through the pointer list at `0x899C`, `ecu/README.md`,
-*The tables*); how many bytes; what a switch does in the pass that sees
-it — taken before the start alone, or like `-tel8`'s SET only standing
-at the idle. **With an image written for another reason and after the
-audit.** *The owner*, 22/12: he had
-thought of it himself and has it on another car of his; on this engine
-there is less power to choose between — perhaps in time.
+*New 22/12 night as "a table chosen over CAN" (COBB's map slots, EcuTek's
+modes); **worked out 23/12 at the owner's request**: a row of the spark
+moved by a step over CAN, in RAM or the kept RAM, the fuel too, to find
+the optimum by driving; and several versions in the flash, the choice
+kept. **The analysis alone: nothing built, nothing in the plan.***
+
+**The proposal: one correction added to the maps, not second maps.** A
+small table in RAM, nought by default:
+
+| | the table | a step | held to |
+|---|---|---|---|
+| spark | six rows of engine speed (3,000 / 4,000 / 4,600 / 5,000 / 5,600 / 6,200 and over) by two of load (part, full throttle) | 0.75 °CA | −8 to +4 off the image's own |
+| fuel off the idle | each cylinder by two of load | 1/128, 0.78 % | 124–140 a byte; at full throttle never under the image's own |
+
+Twelve and eight figures of four bits, ten bytes. "The row at 4,000 one
+step down" is one request. Between the rows it runs in a line, as the
+map does.
+
+**Read in the original for it** (23/12, `m96dis.py`):
+- **The spark has one place for it**: `0x21065`, where the sum of the main
+  map and the intake air's comes together (`SUB F0,#001E`, four bytes: a
+  call and a NOP). It stands behind the ECU's mixing of its two maps
+  (slots `0x0440` and `0x0448`, the weight `D08D`), so the correction
+  holds whatever the weight, and ahead of the ECU's own hold to 0–255
+  (`0x2107C`) and of each cylinder's knock retard. **The place is in bank
+  8, where the trim is**: 2,658 bytes erased there in one piece, no
+  trampoline.
+- **The fuel's is the wrapper this project already has in the lookup**
+  (bank 7, some 537 bytes erased).
+- **The kept RAM has room**: 32 of `C700`–`C77F`'s 128 bytes are used; two
+  records of the correction, as the idle's four have, take 32 more. The
+  test for foreign bytes there has to know them.
+- **Not settled — the answer back**: 0x6B2's eight bytes are full and the
+  CAN controller's fifteen message objects are spoken for. The state must
+  be on the bus or no drive can be read; how is the first desk step.
+
+**Kept how long.** SET: until the ignition goes off. SAVE: the kept RAM,
+every later start; **a battery off or a write of the flash loses it, and
+the image's own comes back**. **For good: numbered corrections in the
+flash** — ten bytes each where a whole spark map takes some 290 — the
+number kept in the kept RAM, the image's default after a battery off. So a
+finished tune survives everything by being the next image's default.
+**The ECU's serial EEPROM: no.** No routine of the ECU's that writes one
+is identified here, the immobiliser's data are there (*general*), and
+a write gone wrong is a car that does not start; the gain is one request
+after a battery off.
+
+**Its guards**: a change taken standing at the idle alone, as `-tel8`'s
+running SET is — never in a pull, and nobody types at the wheel; one
+step a request; more spark than the image's own by SET alone until a
+drive has passed it; **the ECU drops every added step by itself, to the
+key's end, once a cylinder's knock retard reaches 6 °CA**; a record not
+whole is nought; the knock control untouched.
+
+**What it does not shorten: the pulls.** The rule is 0.3 knocks a 10 s;
+a step about doubles the rate. Telling one step from the next takes
+some 100 to 150 s at 4,800–5,900 rpm in one band of intake air, and a
+drive of pulls has given 73 to 113 (`109`, `103`). **So a step a drive or
+two.** What it saves is the write between them, and it reads A against B
+in the same air. **And nothing on the bus measures a per cent of
+torque**: the knock says how far the spark may go, not what it brings —
+some 0.2 to 0.5 % a step (*general*), 1 to 2 % for all release 3 took
+in warm air. The fuel's reading by cylinder is the part-load one
+(`probedrive.py`); at full throttle only the knock.
+
+**The order proposed**: (1) release 10 written as it is built; C23 not
+put into it but made this image's first numbered correction, read A
+against B on one drive. (2) At the desk: the answer on the bus, the
+code, its desk checks, the audit. (3) The first drive with the
+correction at nought, to read as release 10 does; then one step down and
+seen on 0x6B1's spark. (4) C23. (5) The spark from 4,600 rpm in warm
+air, a step at a time. (6) What is found is an image's default. **Later,
+if at all**: the ECU stepping the spark by its own knocks, as it trims
+the idle; a correction for a tank of 95.
 
 **What no image can do**: for a seat, a guide or a ring the software
 only moves the margin — the fuel, the spark, the swing, the detection
