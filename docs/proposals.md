@@ -399,18 +399,37 @@ richer of 1 and 4 by 0.4 to 0.8 of a step (`116` alone 1.2 to 1.8),
 **with 1 and 4 fed alike, and 2 and 3 alike, both contrasts would stand
 within about 1 %**.
 
-**The change, an option**: the factory's own split back from 1,480 rpm,
-1 and 4 — `cylfuel.py recipe … --share 1,4`, no code — **but 3 kept as
-it is at load 110 and 130** (`--set 3:2000:110=130 3:2000:130=130
-3:4000:110=132 3:4000:130=132`): full throttle is open loop, and 3 is
-one of the two that knock there (14 of the 41 single steps, 2 has 26),
-so nothing is taken from it. `--share none` would level the same two
-contrasts; the factory's split is preferred because **the pair 1 and 4
-against 2 and 3 is not read by the probe**, and the factory chose it for
-this engine's family (*reasoned*). The idle's rows stay.
+**The change, an option: the four fed alike** (*the owner's* question,
+23/12: 3 a little leaner again, and could 2, which knocks, be helped).
+At a cruise each cell at the mean of what the four get today, so the
+fuel together, and with it 032, stays where it is; at full throttle over
+4,000 rpm all four at what 3 and 4 have. One map for 1, 2, 3 and 4 from
+1,480 rpm (`cylfuel.py recipe … --set`, no code; the idle's rows stay):
 
+| all four, by `A6` | 36 | 43 | 50 | 60 | 70 | 90 | 110 | 130 |
+|---|---|---|---|---|---|---|---|---|
+| 1,480 rpm | 130 | 130 | 130 | 129 | 129 | 129 | 128 | 128 |
+| 2,000 | 130 | 130 | 130 | 130 | 130 | 129 | 130 | 130 |
+| 3,000 | 129 | 129 | 129 | 129 | 129 | 129 | 128 | 128 |
+| 4,000 and over | 130 | 129 | 129 | 129 | 129 | 129 | 132 | 132 |
+
+At a cruise 3 and 4 get up to 1.6 % less than today and 1 and 2 as much
+more; **at full throttle over 4,000 rpm 2 (and 1) 3.1 % more, 3 and 4 no
+less**. It takes the place of the factory's split (`--share 1,4`),
+written here first the same day: that levels the same two contrasts but
+leaves 2 with the least fuel.
+
+- **2's knock at full throttle is mostly gone already** (`ecuframe.py
+  --knocks`, single steps at `A6` 128 and over): 13 on 2 and 8 on 3 on
+  `97`–`101`, in 146 s at 4,800–5,900 rpm; **one each on 1, 2 and 3 since
+  release 3's row of spark, in 218 s**. So more fuel on 2 is a margin
+  for the summer's air and cannot be shown on a winter's drive. *Weak*:
+  3 had the 3.1 % on those first drives and knocked 8 times all the same.
+- **A further step, if this one runs well**: the spark release 3 took
+  away in warm air given back a step at a time, 2's knocks the judge —
+  the only way the fuel could turn into torque. A build of its own.
 - **Predicted**: the ripple at 1,900–2,200 rpm and `A6` 60–75 from 11.8
-  mV to 2 to 5; no change in the roughness, the idle or the knock.
+  mV to 2 to 5; no change in the roughness, the idle or 032.
   Read on one ordinary drive (a drive reads each contrast to about a
   step), and the known step gives each contrast's gain off the idle.
 - **What it is worth: a mixture some 3 % more even at a cruise, and
@@ -420,11 +439,6 @@ this engine's family (*reasoned*). The idle's rows stay.
   does not mix with release 10's (the torque after an upshift).
 - **What it costs beside the build**: the kept records are bound to the
   maps, so the trim's learnt four start again from the image's own.
-
-**Apart from it, still only an option**: two or three steps on 2's cells
-at load 110–130 from 3,000 rpm (`--set 2:3000:110=131 …`) cool the
-cylinder that knocks most (*general*); at 0.2 knocks a 10 s of full
-throttle it would take many pulls to show.
 
 ### C24. The trim's four kept through a cold start
 
