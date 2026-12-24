@@ -145,6 +145,38 @@ code's order the same night**: the top's knock is cylinder 3's, the
 idle's weak cylinder; September's retard cylinder 2's, the strongest;
 H5 is cylinder 2's window on G61; **the ranking's order unchanged**.
 
+**Read whole at the desk — why the idle still jumps to 60 and 70, and what
+else stands in the engine's running** (24/12, *the owner*: at times 30 and
+lower, at times still 60 to 70, and anything else worth mending; the captures
+`85`–`132` and the ECU's code, nothing driven for it).
+- **The jumps** (S1, *The jumps to 60 and 70*): 60 and over is 4.0 % of the
+  warm idle on releases 6 to 11, nine times an hour for three seconds and more,
+  half of that time in a stop's first minute. **Not misfires**: the scatter
+  common to all four makes about half of it, the four not level a third, the
+  slow swing a sixth. **A tenth to a fifth is the display's own**, the clutch's
+  shake of moving off carried into the next stop — what the converter's 7.5
+  is for (canfuel's `changelog.md`).
+- **Any electrical load takes a third of the scatter's variance away within a
+  second**, on all four alike (S1, *The electrical load*): the radiator fan
+  alone −13.7 ± 0.5 points. Neither the charge, the volts nor the speed does
+  it; what does is *not known*, suspected the ribbed belt's drive, loose under
+  a light alternator (`../proposals.md` A8). With the fan off about half of the
+  deepest strokes leave no unburnt mixture at the probe: some of what 014 and
+  the ECU count at a light load may be no misfire (*reasoned*).
+- **Every write sets the learnt idle air to nought**, and the first four to six
+  warm stops after it hang over the target and ring; **the venting valve's own
+  test** roughens some fifteen seconds of every drive's first long stand
+  (`../../ecu/README.md`; what both do to a reading: `plan.md`, *After a
+  change*; what could be done: `../proposals.md` C45, C44).
+- **What the ECU could still give the idle** is `../proposals.md` C42, its
+  spark stabiliser given the last tooth's speed; not in the car.
+- **Gone through and found in order**: full throttle, the cruise, the
+  injectors, the probes, the transient fuel, the start and the warm-up (S4,
+  *The whole range gone through*; S1, *The first half minute of a cold
+  start*). The jerk at a release is the drive's play taken up, not the fuel's
+  cut nor the spark's table (S31, *reasoned*).
+- **No symptom and no hypothesis added, the ranking unchanged.**
+
 **Last done — release 11 written and driven once** (24/12, 03:38 the write,
 03:44–04:27 `132`, 23 km in the rain; `idle-log.md`). One pull and half a second
 of another, the A/C on for 21 minutes, a warm stop of ten.
@@ -406,12 +438,13 @@ and over not reached (the warm stop cut to 8 minutes on his word).
 intake-air map's steps, within a step in 98 % (S4, *Release 3 read*).
 **The twelve `--expect` of the idle and full throttle** (`check 103
 --before 101`): eleven as predicted; **the advance at the idle against
-it** (10.2° for 9.0°, +2.3) — **the write's reset of the learnt idle
-air, not the row** (*reasoned*: the advance at the idle has followed
-055.3 on every image: 10.7 / 9.55 with the learnt air at −0.28 / −0.27
-after the writes of `94` and `97`, falling to 9.04 by `101` as it
-learnt to −1.25; on `102` and `103` −0.31 and −0.86 again, the regulator
-negative); the row lies above every engine speed of the idle. **0x6B3
+it** (10.2° for 9.0°, +2.3) — **`101`'s warm intake air, not the row**
+(*measured* 24/12; *this said the write's reset of the learnt idle air*).
+Over 21 warm stops of `97`–`132` the spark fired goes with the engine speed,
+−0.19° a rpm, and with the intake air over 40 °C, −0.17° a °C — the ECU's own
+curve (`../proposals.md` C47) — to 0.14° of a spread of 0.80, and with the
+learnt air not at all (−0.15 ± 0.10° a g/s): `101`'s stop ran to 54 °C of
+intake, `103`'s to 24. The row lies above every engine speed of the idle. **0x6B3
 came**: 94–95 samples a second of the 100 converted (read that day as
 104–106: the reader took the frame's counter for eight bits where it
 turns at sixteen, and gave two passes twice at every turn; corrected
@@ -821,7 +854,9 @@ the load, 16/12)**; H4's form, the coil 2 and 3 share, set aside 17/12
   2 69, 3 18, 4 4, 1 none of 91**.
   **The common part**: 2.6–3.2 rpm rms on all four at every warm idle
   since 24/9, moved by a load, the provider's gas and temperature, by
-  no repair — **and by the spark, a little**: Stage Z's 3° nothing
+  no repair — **a third of its variance gone within a second of any
+  electrical load, and back within a second of its end** (24/12; S1, *The
+  electrical load*) — **and by the spark, a little**: Stage Z's 3° nothing
   (`67`), the series' 14° about a quarter as much as the governor's
   lever, **later spark rougher** (2.55 at +9.8°, 3.27 at −4.4°; S1,
   *The spark series read*), on 1, 4 and 2, not on 3; with the spark
@@ -1015,9 +1050,10 @@ the load, 16/12)**; H4's form, the coil 2 and 3 share, set aside 17/12
   C27 stays settled.
 - **The drive**: **S31** a jerk every time the pedal is released
   (added 22/12, *the owner*; on release 7 the same, on release 9 not said
-  to be gone, *owner*; nothing said of it on release 10); **S30** a jerk at
-  a crawl and on moving off, the driveline's play — still there, not
-  pursued (*the owner*, 17/12 evening).
+  to be gone, *owner*; nothing said of it on release 10) — by the recordings
+  the drive's play, S30's, taken up from the other side (24/12, *reasoned*);
+  **S30** a jerk at a crawl and on moving off, the driveline's play — still
+  there, not pursued (*the owner*, 17/12 evening).
 - **S22** a tick once per engine cycle, warm, and in waves at about
   2,400 rpm in neutral; **S28** oil leaking at the oil cooler's line;
   **S17** a resonance and a metal knock on the exhaust; **S29** the
@@ -1194,6 +1230,72 @@ recovery the idle governor. **How many strokes make a dip**: one weak
 firing in 75 %, two in a row in 22 % (mostly on two cylinders), three or
 more in 3 %; no repair changed the mix.
 
+**The jumps to 60 and 70** (24/12, *the owner*: at times 30 and lower, at
+times still 60 to 70; *measured* on releases 6 to 11, 231 minutes of warm
+standing idle of `104`–`132` with the A/C off, by the converter's rule as it
+was to 7.4; scratch scripts, the display's figure rebuilt from the strokes).
+- **How often.** 60 and over 4.0 % of the time, 50 and over 26, 70 and over
+  1.2; the median 45. Nine episodes an hour last three seconds and more, nine
+  at the median, up in 8 s and back in 11 — the filter's own time: the engine
+  changes faster than the display. **Half of that time is in a stop's first
+  minute** (18 % of that minute, 2.1 % of the rest), **and four stops hold 74 %
+  of it**: `108`'s first thirteen minutes, `128`'s 91 s, one each of `109` and
+  `125`. No release can be told from another by it. A stop's own even scatter
+  alone, after the first minute, would bring 60 up 0.12 % of the time for 1.58
+  read; 50 is mostly such chance (10.8 for 17.6).
+- **What of** (the display run again with one cause made ordinary; its share
+  is the mean over every order of taking them out, in brackets 68 % by
+  captures):
+
+  | | share of the time at 60 and over |
+  |---|---|
+  | the scatter common to all four | **48 %** (31–59) |
+  | the four not level | **32 %** (17–47) |
+  | the slow swing of the speed, two fifths of it the ring at the arrival | 16 % (11–24) |
+  | single strokes beyond 15 rpm | 2 % |
+  | the last three seconds before moving off | 2 % |
+
+- **The common scatter** wanders over ten seconds to minutes as one thing on
+  all four. Of some twenty things set beside it inside the stops, those of the
+  load and the speed go with it weakly, and **the lambda controller, the front
+  probe, the venting and the spark not at all**; what moves it by a step is an
+  electrical load (*The electrical load*, below). `108`, a warm restart, began
+  with all four 30 to 45 % rougher than usual for a minute and a half and 15 to
+  30 % for five more: *not known* why; the other warm restarts do not.
+- **The four not level.** A step of a cylinder's byte moves its own strokes by
+  0.23 ± 0.02 rpm (82 changes) and the ECU's roughness by 0.14 ± 0.01 of a
+  unit. **What a stop asks for moves by 1.3 steps rms from stop to stop, and
+  nothing foretells it**: not the intake air, the load nor the time since the
+  start, and the last stop's end worse (1.7) than the image's own centre. Nine
+  of 46 stops began more than two steps off; `128`'s four off, and read 59 to
+  79 for all its 91 s. His 62 on the display of 23/12, 03:11, the trim having
+  taken 4 from 135 to 130, is of this kind: five steps are worth it. The trims
+  set against each other: *The trim on release 10*, below.
+- **The arrival.** After a write the learnt idle air stands at nought: the
+  engine hangs 50 to 270 rpm over the target for up to 25 s and, from 40 over,
+  the air regulator rings at 1.1–1.3 s by ±20–27 rpm (`../../ecu/README.md`,
+  *The learnt idle air, and what every write does to it*). Without the ring 60
+  and over would be 3.5 % of the time for 4.0. Otherwise the arrival is soft:
+  the lowest speed 21 rpm over the target at the median of 86 warm ones, no
+  stall; the three readings under 600 rpm in 40 captures are all at moving off.
+  **The venting valve's test**, once a drive, 18 to 26 s into the first long
+  warm stand, adds 7.4 ± 1.7 points over some fifteen seconds and passed 60 in
+  8 of 14 (the same file, *The venting valve's own test*).
+- **The display's own part**: to 7.4 the converter carries the grade from one
+  idle into the next, and an idle ends with the clutch taking hold — its last
+  four seconds graded 108, 58, 66 and 53 where the idle before them stands at
+  37–38. So a stop is pulled up to on 107 (`120`), 82 (`121`), 92 to 104
+  (`123`): in its first three seconds the display is over 55 for 44 % of the
+  time, on the stop's own strokes 25; after 15 s that is gone. **Of all the
+  time at 60 and over a tenth (releases 6 to 11) to a fifth (`94`–`132`)**;
+  the converter's 7.5 takes it out. **The engine itself is hardly rougher in
+  the first minute on the mean** (43 to 51 by the strokes, 42 to 45 from then
+  to the tenth minute), only calmer after ten (35.7 ± 0.9): what the first minute
+  has beyond the common scatter is that carry, the ring, the test and the stops
+  begun off level.
+- **What could be done**: `../proposals.md` C42 for the common scatter, C45 for
+  the arrival, C44 for the test, C48 for the trim; a load switched on.
+
 **From the beginning — every capture since 24/9, read again** (2/12, the
 fifth research, *the owner's request*; re-read 9/12, the sixth;
 `captures.csv`; scripts not kept).
@@ -1247,25 +1349,113 @@ ear (*owner*, 28/10).
 
 **Load smooths it.** Every consumer at idle makes the ECU open up the air
 and the idle calms (loads off about 100, every load on about 50, 19/10); a
-higher idle speed does not (`refuted.md` D9). **What fails answers to the
-charge a stroke**, not to air flow, speed or volts: one cylinder runs at
-the edge of stable combustion at the idle's charge (*reasoned*). With the
+higher idle speed does not (`refuted.md` D9). **It is not the charge a
+stroke that calms it** (24/12, *The electrical load*, next; *this said that
+it was*), nor the volts or the speed. With the
 A/C on the ECU sets the learnt idle air aside and corrects live; the A/C
 calms most. **Load by load** (12/12, `53`, about 45 s each, three rounds;
-*measured*, ad-hoc): nothing on, b7 19.7, 3 −10.5 % (10.3 weak per 1000);
+*measured*, ad-hoc; b7 is the torque the ECU wishes, not the charge):
+nothing on, b7 19.7, 3 −10.5 % (10.3 weak per 1000);
 rear window heater 22.9, −15.8 % (12.1); main beam 24.4, −13.7 % (7.0);
-blower 3–4 21.8, −11.0 % (10.6); **the A/C 40.9 — twice the charge — 3
-−7.9 % (6.7), 4 −8.0 % beside it**. The electrical loads raise the charge
-a tenth to a fifth and 3 does no better; only the A/C reaches the charge
-where 3's weak strokes thin — a charge no spark map can make at idle
-(`../proposals.md`, *The ECU's images*); its charge or its mode, not told
-apart.
+blower 3–4 21.8, −11.0 % (10.6); **the A/C 40.9, 3
+−7.9 % (6.7), 4 −8.0 % beside it**. By the fuel counter the A/C adds some
+30 % to the charge, not twice (*corrected* 24/12), the fan 3 %. The electrical
+loads leave 3's own deficit where it was, and in `53`'s 45 seconds of each only
+the A/C thinned 3's weak strokes; over 170 turns of the radiator fan they go to
+two fifths on 3 and lower on the others (24/12, next). The A/C's calm is not in
+step with the charge it adds: 15 to 43 % less scatter for 2 to 45 % of fuel (20
+switchings).
 
-**Temperature.** Roughest cold, calmest hot, every session (*general*).
+**The electrical load** (24/12; *measured* unless marked, on `94`–`132`;
+scratch scripts). The radiator fan throws the switch by itself, 18 to 20 s in
+every 75 to 110, inside one stop. Over 170 such turns in 24 captures, *a
+stroke's scatter* being what its speed misses its forecast by:
+
+| | before | the fan on | after |
+|---|---|---|---|
+| the grade, the strokes' plain mean | 38.9 | **25.9** | 40.5 |
+| a stroke's scatter, rpm | 2.57 | **2.13** | 2.62 |
+| strokes 8 rpm and more under the forecast, a thousand | 5.8 | **2.1** | 6.0 |
+| fuel a stroke, µl | 10.06 | 10.43 | 10.18 |
+| supply, V | 13.44 | 13.29 | 13.44 |
+
+- **−13.7 ± 0.5 points, a step within a second both ways, on all four alike**
+  (the scatter ×0.83 / 0.83 / 0.80 / 0.81 on 1 / 2 / 3 / 4), in 21 of 21
+  captures; the same windows moved by 30 or 45 s show nothing. **The ECU's
+  misfires 1.32 ± 0.08 a minute with the fan off, 0.80 ± 0.12 with it on.** The
+  grade passes 50 in 0.2 % of the time and 60 never with it on, in 9.6 and
+  1.0 % with it off.
+- **Any load does it, and once**: the lights −10 to −14 (± 3 to 4); with the
+  blower and the rear window heater on the fan adds nothing (three turns on
+  `85`). So the display's 32, 75, 21 of 23/12, every load switched on inside
+  51 s: the switching the jump (*reasoned*), the load the calm. The 10 to 21 seen
+  on the display is the loaded engine's alone: in 225 minutes with the A/C off it
+  never reached 20 on a capture.
+- **It did not come nor go with the renewal of 8/12** (the alternator, the
+  ribbed belt, the pump): −12.4 ± 0.7 on `19`–`62`, −13.6 ± 0.7 since.
+- **What it is not**: the charge (inside a stop 0.1 ± 0.65 % of scatter for
+  1 % of it; the unrest is back within two seconds with the charge still up),
+  the volts (0.15 V of slow drift is worth 4.7 points, the fan's 0.15 V 13.5),
+  the inertia (the same within 2 %), the speed. At the most a quarter goes
+  through the spark, which the ECU sets a degree earlier as the engine sags.
+- **What it looks like**: a noise added to the burn's own, 1.5 rpm with the fan
+  off and none with it on, on every spark image alike — a third of the variance
+  of a stroke, the burn's own about 2.1 rpm. **After a deep stroke the front
+  probe reads leaner by 8.3 ± 1.3 counts a stroke with the fan on, by 4.8 ± 0.4
+  with it off**: about half of the deep strokes with it off left no unburnt
+  mixture, and were no weak burns.
+- **Suspected, not proven** (*reasoned*, and a model of the crank and the
+  belt): the ribbed belt's drive running loose under a lightly loaded
+  alternator, whose rotor the crank's unevenness throws to and fro. A slack
+  side that gives way has the step the car shows, a belt held tight or a
+  freewheel in the pulley has none. The belt and the alternator were renewed
+  on 8/12, the belt's tensioner was not; whether the pulley has a freewheel is
+  not on record. What would tell: `../proposals.md` A8. **No hypothesis added.**
+- **A part of the wandering inside a stop is this**: the fan's cycle carries
+  29 % of the grade's variance between quarter minutes, the supply's slow
+  drift beside it 17.
+
+**What the ECU can set, against that scatter** (24/12; *measured* between the
+sixteen spark images and inside the stops). A degree of earlier spark −2.2 ±
+0.4 % of it — with the dates and the air moving along; the burn's own part is
+about 1 %, the rest the stabiliser's grip — and −2.0 ± 0.1 % of the fuel; 1 %
+richer −2.3 ± 0.3 %; the engine speed not resolved. **Nothing driven stands a
+tenth better than today's idle.** Beyond it: `../proposals.md` C46, and C47 for
+the spark the ECU takes back in warm intake air.
+
+**Temperature.** Roughest cold, calmest hot, every session on the factory's
+maps (*general*); since the fuel images rough only in a cold start's first half
+minute (below).
 **The cold idle has come down since 21/10** (*owner*); **warm oil alone
 does not bring the calm idle, driving does** — warmed at idle the grade
 stops at about 90–110 (*owner's reading*: the chambers carry something a
 working drive clears, H13, H18).
+
+**The first half minute of a cold start** (24/12; the 93 starts on file since
+24/9; *measured* unless marked).
+- **Every start is as it should be**: 0.65 to 0.95 s of cranking at 30 °C and
+  over, 0.84 to 1.51 under it; one stall (`54`, the rail opened that day).
+- **Rough is only the first 30 to 45 s**: 80 to 150 at 5–15 s in seven of the
+  twelve starts under 41 °C since `76`, 22 to 65 in the other five. In all
+  forty cold starts it goes with one thing, how much air and fuel the engine is
+  given: half as rough again for every 0.9 g/s or so, between starts and inside
+  one alike. The surplus is the catalyst's heating and, after a write, the
+  learnt idle air at nought; the ECU burns it off by a late spark, and which of
+  the two the burn feels is *not known*.
+- **An unevenness, not misfires**: 1 and 2 strong (+3.3 and +4.0 rpm a stroke
+  at 0–25 °C), 3 and 4 weak (−4.1 and −3.4), the scatter smaller than warm.
+  Misfires cannot be counted there: until the crank wheel is learnt the ECU's
+  coarse threshold stands.
+- **Refuted as its cause: the spark fired by time** (`../../ecu/README.md`,
+  *The idle's spark is fired by time*). The starts with it on from the run-up
+  looked rougher (p 0.01 to 0.04); at the same fuel the two kinds are alike,
+  and the moment it comes on changes nothing.
+- **From 41 °C the idle is as calm as warm**: 40 to 60 at 41–70 °C since `76`,
+  where the factory's maps had 117 to 124. The warm-up's mixture stands within
+  −4 and +3 %; driving off cold shows no hesitation and no deeper dip.
+- *Not known*: an ordinary cold start on release 11, the learnt air and the
+  crank wheel's kept from the drive before: none is on record. `../proposals.md`
+  C50.
 
 **What comes before a dip, and what a dip is** (`dipcontext.py`,
 `dipshape.py`). The ECU has trimmed the charge about 1 % just before a dip
@@ -1273,7 +1463,8 @@ working drive clears, H13, H18).
 dips ride the idle loop's 0.8 Hz swing (the lambda controller's 1.2 s).
 **A steady pattern over the cylinders, apart from the dips**: the split of
 the grade above. **The radiator fan's cycle** (coolant 92–100.5 °C every
-74–90 s) moves the grade a little through b7, and does not pick 3.
+74–90 s) moves the grade by 13.7 points while it runs, on all four alike
+(*The electrical load*, above; *this said a little, through b7*).
 
 **Around a weak stroke, by cylinder** (29/11; `tools/weakcontext.py`;
 every warm standing idle `19`–`55`, 2,321 weak strokes on 3 and 1,448 on
@@ -1442,6 +1633,20 @@ marked; `weakcontext.py`'s `offsets`, `detrended`, `phase_bins`;
   (`scenario()`, not a prediction), where the factory's 14 % was. **Not
   a ranking change**: the swing touches every cylinder about equally,
   as `probecyl.py` reads 3 not leaner at F (H4).
+- **What the whole swing is worth** (24/12; 23 warm stops of `91`–`132`, held to
+  the change from 10 / 34 to 6 / 20 that was made; *measured*, "none at all"
+  *modelled*). The loop is sound: 1.32 to 1.64 s a cycle, never open in a warm
+  stop. A quarter of the speed's slow swing (0.5–1.2 Hz) goes with it, at the
+  most. **No swing at all would take 14 % off the slow swing, 0.8 % off
+  `IdleHealth` and 1.5 % off the weak strokes** — these are 4.6 a thousand at
+  its leanest and 2.1 to 2.4 on its rich side, and the halves cancel. The change
+  made took 15.8 % off the slow swing (17.5 to 20.5 foretold) and moved neither
+  the grade nor the weak strokes. **The jumps to 60 do not go with it** (rank
+  correlation with its size −0.15, the wrong way). A weak stroke does turn the
+  loop the wrong way, its oxygen read as lean, and nothing follows: another
+  comes within three seconds after 20.8 % of them and after 19.7 % of any other
+  stroke. The ordinary venting, the rear loop and the probes' heaters have no
+  part. What is left of it: `../proposals.md` C51.
 
 **Every stroke named: one weak cylinder, and it is 3** (12/11, the third
 research; `tools/cylscan.py`; *Naming the cylinder*). Per cent of one
@@ -2581,6 +2786,14 @@ B, two steps
     the fit's line, not the engine. **The bold line is in release 11** (his word,
     24/12; `../../ecu/README.md`, *Release 11*); the one under it is
     `../proposals.md` C39.
+  - **Run again through the display** (24/12; 241 minutes of `102`–`132`, the
+    strokes and the ECU's roughness as recorded; *modelled*): the mean and the
+    time at 60 and over held on the centre 44.7 and 4.4 %, on release 10's rule
+    43.1 and 3.2, on release 11's 43.1 and 3.1, **each stop begun on the centre
+    besides 43.1 and 3.0** — +0.06 ± 0.09 and −0.1 ± 0.4, nothing to be had from
+    C39 — and with a trim four to eight times as quick 42.9 and 2.3 to 2.5
+    (C48). All four dead level would be 2.0 %: **the trim takes most of what a
+    trim can.**
   - **On release 11** (`132`, ten minutes): 131 / 127 / 136 / 134 → 131 / 126 /
     138 / 133 in three steps at the stop (two more at a stand in traffic), never
     over two steps from the centre; the four's distance from their targets in
@@ -2958,11 +3171,10 @@ minutes or more since `40`; "3's floor" the minutes with 3 above −11 %).
   - **"Later spark, rougher strokes on all four" was half of it**: rougher
     on 1 and 4, a little on 2, not on 3. **`IdleHealth` compared across
     images overstates the late ones**; the seat said as much.
-  - **The series never made the charge that helps**: 12–16 % more air
-    (b7 21.7 → 23.0) left 3 as it was; the A/C doubles the work a stroke
-    (b7 41), which thins 3's weak strokes (*Load smooths it*) — the
-    charge a spark map can make is not that load (`../proposals.md`, *The
-    ECU's images*).
+  - **The charge is not what helps** (*corrected* 24/12; *this said the
+    series never made the charge that does*): 12–16 % more air (b7 21.7 →
+    23.0) left 3 as it was, and the load that thins 3's weak strokes does it
+    with 3 % (*The electrical load*); the A/C adds 30, not twice.
   - **3's floor has lost both readings it was given on 17/11** (*The
     floor and the common part read apart*) — the first to the mixture's
     mean (10/12), the second to C37. What stands: an amount of the order
@@ -3392,6 +3604,44 @@ count are 014's reading**, and a drive that never counts is no zero
   - **What could be done**: a smaller swing of the loop at a light load,
     as the idle has had since `85` (was `../proposals.md` C35, closed by the owner 24/12). No fault, and
     nothing he feels is tied to it.
+- **The counts by what the car is doing** (24/12; the ECU's own, warm, on 22
+  captures of `94`–`132`; *measured*, scratch scripts):
+
+  | | a thousand firings | counted on 1 / 2 / 3 / 4 |
+  |---|---|---|
+  | standing at the idle, 316 min | 0.72 ± 0.13 (1.15 a minute) | 91 / 56 / 142 / 74 |
+  | **the pedal shut in gear, the fuel on** | **1.29 ± 0.13** (4.63 a minute) | 26 / 3 / 6 / 54 |
+  | three seconds after the fuel's return at a shut pedal | 2.0 ± 0.7 | 6 / 2 / 1 / 3 |
+  | the pedal taken up from shut | 0.21 ± 0.05 | 7 / 0 / 2 / 6 |
+  | a steady load, `A6` 30–60 | 0.034 ± 0.009 | 0 / 0 / 1 / 11 |
+  | the same, 60–100, and over 100 | 0.015, and none | |
+
+  Of the 89 at a shut pedal 59 came within 0.3 s of the closing. The chatter of
+  a light held pedal brought 54 counts in 3,011 closings, a pedal let go with
+  the gear kept 39 in 1,049. **Some of the standing idle's counts may be no
+  misfires** (*reasoned*): at a light electrical load about half of the strokes
+  8 rpm and more under their forecast left no unburnt mixture, and with the
+  radiator fan on the ECU counts two fifths fewer (S1, *The electrical load*).
+  How large a share, and on which cylinder, is *not known*.
+- **A stroke lost at a quick closing** (24/12; 799 closings in gear, 40 °C and
+  up, on every capture with the ECU's frames; *measured*, "lost" being one
+  cylinder's roughness 8 units and more over its own middle; scratch scripts).
+  The pedal let go quickly from 2,000 rpm and over, `A6` falling by ten and
+  more in the first tenth of a second: **125 of 387, 32 %, lose one stroke**, 62
+  ms after the flag. None in the 0.3 s before, 2 of 32 from under 2,000 rpm, some
+  2 % at a gentler closing. The crank gives up 24 to 28 rpm in it, a whole
+  stroke's work; that it did not burn is suggested by the probe (leaner after it
+  by 2.3 standard errors), not shown. On every image alike, so *reasoned* the
+  factory's own; 24 / 27 / 14 / 37 on 1 / 2 / 3 / 4 of the 102 warm ones. **Not
+  shown to be felt**, and not the jerk at a release (S31).
+  - **Refuted as its cause: the mixture thinned** by the transient fuel taken
+    back too fast. The lambda loop stands at a random place in its swing as the
+    foot lifts, and the lost strokes do not follow it (382 closings: −0.009 ±
+    0.046 a per cent, for the −0.37 it would take). **Nor the ECU's schedule**: at
+    the desk no pulse and no spark is missing, doubled or out of order through
+    such a closing.
+  - The more torque is let go, the more often — of thirteen things looked at,
+    none strong enough for that many. The cause is *not known*.
 - **The events are the S1 dips** (`tools/s3align.py`): half of 014's rises
   sit on a dip in the 1.5 s before (22 % by chance). **Whether it counts
   is decided by the load** (`refuted.md` C19): the A/C silences it, partly
@@ -4836,6 +5086,12 @@ nothing added over CAN). *Measured*:
   no rank moves on one drive.** Under load (`A6` over 48) one misfire was
   counted in 12.4 minutes. Whether 4 should get a step or two back at a light
   load is `../proposals.md` C41.
+- **Most of `132`'s counts on 4 are the closed throttle's flag's, not the
+  cruise's** (24/12; *measured*): of its sixteen off the idle twelve came within
+  0.4 s of a closing, five of them in five seconds of the flag's chatter at about
+  2,235 rpm and `A6` 32–35; two at a steady pedal. And over ten drives 4's mean
+  roughness follows the fuel it is given (r −0.83, about 0.1 of a unit a step)
+  but its counts do not: 1.1 a minute before, 1.0 on four steps less.
 - **The spark** at the pull in 2nd within a step of the map less the intake
   air's from 4,200 to 6,100 rpm, no knock (4.7 s, 14 °C). **Two knocks on 1**, 4.5
   °CA each, 0.3 and 0.5 s into a pull in 3rd (4,077 and 4,105 rpm, `A6` 148 and
@@ -4872,6 +5128,37 @@ full throttle in 4th and 5th where the step acts; a step 0.75 °CA earlier).
   and two on 2 at part throttle.
 - **What becomes of it** is his word (24/12): into the next image's main map,
   the warm air answered by the intake-air map (`plan.md`, *Next*).
+
+**The whole range gone through** (24/12, *the owner*: anything else in the
+engine's running that is worth going through or mending; the drives of
+`94`–`132`, some sixty figures; *measured* unless marked, scratch scripts).
+**Nothing is broken in it.**
+- **Full throttle**: λ 0.91 to 0.93 from 2,500 rpm to the top, after 032's
+  part-load cell (0.95 to 0.97 just after a write); the injectors open 67 to 76 %
+  of the time at the top; the load's cap never bites; the air a stroke at its
+  most 514 mg, at 4,375 rpm. The knock goes with the intake air (0.9 / 1.4 /
+  2.8 % of the half seconds by its thirds) and with the spark (0.4 / 1.5 / 3.7),
+  not with λ.
+- **Part throttle**: a step of the throttle has its fuel within half a per cent
+  (404 steps; two to three per cent rich for half a second after a large lift);
+  a pedal taken up from shut has no hole, the ECU's torque at its wish in 0.4 to
+  0.6 s; over 512 upshifts the engine falls more slowly than he shifts and does
+  not hang. At a load under `A6` 40 the spark stands 5 to 12° under the ECU's
+  own best (`../proposals.md` C49).
+- **The rest**: the supply 13.16 / 13.53 / 13.77 V at the idle (1, 50 and 99 %
+  of the time), the coolant 92 to 99 °C, the altitude factor 0.98 to 0.99, the
+  front probe 0.00 to 0.73–0.79 V with no ageing, the knock sensors' levels 20 /
+  28 / 10 / 8 and steady, no fault on any capture; the ECU's burst takes 10.6 ms
+  as on the factory's code, so the code added costs it nothing; the warm idle
+  burns 0.98 ± 0.03 l/h.
+- **The secondary air's readiness never completes, and it is no fault**
+  (`C51D`, VCDS 100: its bit alone still open on every capture since `94`). *Read
+  in the code, the asking run at the desk*: its test is asked for at a start
+  with the coolant some 10 °C and more under where it last stood, and a write
+  sets that memory to nought; every cool start since 19/12 was the first after a
+  write. *Reasoned*: it completes at the first warm idle after a cool start with
+  no write between, and **the pump may then run for a moment at a warm idle**.
+  `../proposals.md` F10.
 
 **The stroke's scatter by load** (the same script; the four cylinders'
 standard deviation of an evaluation, the median of the drives): 0.9 at
@@ -5048,7 +5335,8 @@ here until then). **Not back since**; the lowest reading since is
 12/11's −14.8.
 
 **What stands** (`lambda-adaptation.md`): **the idle cell −4 to −9 % on
-every settled reading since 25/10, the part-load cell +2 to +9 %** —
+every settled reading since 25/10, the part-load cell +2 to +9 %** — the
+second one error of gain, alike from 4 to 50 g/s of air (24/12) —
 a standing cause below the code's threshold; **on the frames since
 19/12 the idle cell only takes back the part-load cell, which is
 applied at the idle too** — the two together at the warm idle +1.0 %
@@ -5156,8 +5444,10 @@ squeal at idle only. *Not known*: whether the fan was running or had
 just stopped on 11/12.
 
 **It bears on the idle not at all** (*reasoned*: the squeal of
-28/11–8/12 went with no change in the grade; the fan's load does not
-pick 3), so it stands outside the fit tables. **How often** (*owner*,
+28/11–8/12 went with no change in the grade), so it stands outside the fit
+tables. *That is the squeal*: the ribbed belt's drive as such is suspected in
+the scatter of all four since 24/12, and the fan's electrical load, not its
+bearing, moves the grade (S1, *The electrical load*). **How often** (*owner*,
 11/12): **very rarely and at random — this time after about four hours
 of driving since the last**; his reading: a bearing that sticks now and
 then. **Not pursued until it comes more often** (*the owner's
@@ -5290,6 +5580,8 @@ swing's start.
 mV in the first ten minutes of `107`'s and `109`'s stops, **1.4 to 2.6
 mV through `110`–`114`**, which stood on after `109`'s stop with no
 drive between — the same clock again, the standing and not the set.
+**At the cruise the rear stands higher since 22/12** (24/12, *measured*):
+0.35 to 0.56 V on the captures to 21/12, 0.56 to 0.61 since; *not known* why.
 
 ### S30. The driveline's play — a jerk at a crawl and on moving off
 
@@ -5335,6 +5627,10 @@ each turn — read in `refuted.md` D19, *The closed throttle's flag at a held pe
 which the owner reopened on it; a jerk "as if the throttle were let
 go" at a crawl is what one closing of the flag would be too, or the
 play, as he reads it — not told apart, and not asked of this symptom.
+
+**How much play there is** (24/12, *a model fitted to the recordings*): 36 / 33 /
+28 / 27° of crank in 2nd / 3rd / 4th / 5th (S31, *What the recordings show of
+it*).
 
 **What H12 held** (kept here): **not the idle's dips** — the MAF swap
 halved the dips; play repeats every 360°, the pairs 1+4 and 2+3, while
@@ -5394,19 +5690,39 @@ What is known beside it:
   **asked the same day whether that takes in the jerk at a release: no.**
   The symptom stands. *Reasoned*: the cut half a second later did not take
   it away, so of the three left above the fall of the spark at a load of
-  22–26 and the play are the likelier; not measured.
+  22–26 and the play are the likelier (measured since: the play, next).
+- **What the recordings show of it** (24/12; 338 releases in gear on twenty
+  drives of `94`–`132`, the wheels' own speed on thirteen of them; *measured*
+  unless marked; scratch scripts). **The kick comes as the engine's net torque
+  goes through nought**, 0.2 to 0.4 s after the pedal, and alike every time: in
+  3rd −22 ± 2 and +24 ± 3 rpm within a third of a second, in 2nd, 4th and 5th of
+  the same size. Lined up on the fuel's cut a quarter of it is left, at the wheels
+  nothing. **It is the drive's play taken up from the other side**
+  (*reasoned*): two masses with play between them, fitted to the engine's speed
+  alone, have 36 / 33 / 28 / 27° of crank of it in 2nd / 3rd / 4th / 5th, and
+  give the wheels' speed, which the fit never saw, to R² 0.83 / 0.85 / 0.78 /
+  0.68. The looseness is S30's.
+- **Refuted: a softer spark with the pedal let go** (24/12). The same model
+  wants 15 % less swing at the wheels at gentle lifts from release 7's table;
+  the car gave **19 ± 3 % more** there and 4 ± 11 % more in the engine's speed (307
+  releases, the pedal, gear, speed and torque before held alike), and he felt the
+  same. No change of that table is worth building for this. The ECU's own damping
+  of the driveline by the spark runs only at 960–2,200 rpm and does nothing that
+  can be measured at a release. Untried: how fast the air is let go
+  (`../proposals.md` C52), on the word of that same model.
 
 **In the hypotheses**: left out of the fit tables — a driving symptom
-whose two candidates are named in it (the ECU's own table, the
-driveline); no hypothesis of the idle predicts it.
+whose two candidates are named in it (the ECU's own table, by the car
+against it since 24/12, and the driveline); no hypothesis of the idle predicts
+it.
 
 ## How the symptoms relate — what is measured
 
 | pair | link | evidence |
 |---|---|---|
 | S1 ↔ S3 | **the same events, but 014 is switched** | half of 014's rises sit on a dip; whether it counts follows load and the learned idle air, not the grade (S3) |
-| S1 ↔ oil temperature | **strong** | roughest cold, calmest hot, every session |
-| S1 ↔ load | **strong** | every load on calms it (S1) |
+| S1 ↔ oil temperature | **strong** | roughest cold, calmest hot, every session on the factory's maps; since the fuel images rough only in a cold start's first half minute (S1) |
+| S1 ↔ load | **strong** | any electrical load calms it within a second, all four alike (S1, *The electrical load*); the A/C most |
 | S1 ↔ the drive before a warm stop | **medium, 11/11** | four captures of five after high revs (`46` the exception; `49` 12/11), nine after gentle drives: after high revs the stop starts rough on 3 and settles in 5–8 minutes, after a gentle drive it is level or slowly worse (S1, *The rough start of a warm stop*) |
 | S2 ↔ S3 | **likely** | the owner heard the puffs come with the dips (12/10); never aligned |
 | S14 ↔ S2 | **likely one mechanism** (*owner*), **in doubt since 27/11** | a misfire's charge burning in the exhaust, loud when the fuel cut adds air; but S14 goes on through the fuel cut at a steady slow rhythm, and the owner hears it somewhat differently from S2 (S14) |
@@ -5415,6 +5731,7 @@ driveline); no hypothesis of the idle predicts it.
 | S4 ↔ S5 | **very likely one thing** | same window — field 4's, cylinder 2's by the code (17/12), on G61 — same speeds; S5 needs no combustion |
 | S4/S5 ↔ S1/S3 | **possible through cylinder 3** (17/12, *reasoned*) | by the code the knock from about 5,900 rpm is cylinder 3's (020's field 2), the cylinder of the idle's deficit and of 014's misfires; both fit the most deposit of the four (H13) or a valve of 3 (H1), neither shown. Still no retard and no 026 signal at idle, and the field that has retarded since September is cylinder 2's, the strongest at idle. |
 | S19 ↔ the bad start of 24/10 | **suspected one event** (*owner*) | same window, both what a cylinder flooded while standing gives (S19) |
+| S31 ↔ S30 | **one looseness** (24/12, *reasoned*) | the kick at a release comes as the net torque goes through nought; a model with 27 to 36° of crank of play gives the wheels (S31) |
 | S30 ↔ S3 | **possible, weak** (*reasoned*) | 014 counted seven single misfires on `47`, each in a window holding a moving-off; the owner reads the jerk as the driveline's play (S30) |
 | S3 on the road ↔ S17, S5 | **possible, one engine-speed band** (6/11) | 014's road episodes at 21–32 % load: 2000–2400 rpm about twice 1600–1800 and 2400–2600 (S17); the bus shows no stroke-to-stroke roughness peak there |
 | S17 ↔ S5 | **possible** (27/11, *reasoned*; with S14, the owner's guess) | on 26/11 4's excess over 1 in 026 stood out most at 2,000–2,700 rpm, S17's band of 15/10; one log, and S17's band is wide (*owner*, 27/11) |
@@ -5471,7 +5788,7 @@ being). H24 (the belt) had its own table until settled 8/12 (C34).
 **Left out**: **S30** (its cause, the driveline, is named in it);
 **S31** (added 22/12: a driving symptom, its two candidates — the
 ECU's own spark table at a release, the driveline's play — named in
-it);
+it, the second by the recordings of 24/12);
 **S28** (the oil cooler's line: no hypothesis here makes an outside
 leak; it bears only on H18's evidence, the dipstick); S24 (G62's own
 fault, closed 12/11, D12). The closed ones are in `refuted.md` §D.
@@ -5505,6 +5822,11 @@ fixed fault on all four would read the same; no healthy AQY says which.
   alternation** (S1, *A steady pattern over the cylinders*) — no
   combustion, nothing to find.
 - **For:** no code is stored (2 % threshold: *under 2 %*, not *healthy*).
+- **24/12, a third of that scatter may not be the engine's own** (S1, *The
+  electrical load*): the fifth less a load brings comes within a second and is a
+  noise taken away, not a burn made better; what is left, about 2.1 rpm a stroke,
+  is this engine's at its spark and mixture. Where the noise comes from is
+  suspected (the ribbed belt's drive), not known. **No mark changed.**
 - **17/11, the fourth research** (*What the forums say*): still no healthy
   M5.9.2 log of 014 or 032, and no statement that the family idles
   unevenly by design — nothing either way.
@@ -6124,6 +6446,19 @@ minutes (*measured*, 003 on 4/10), and 6k's calm is the A/C's load. The
 one state that moved the sum: every load but the A/C, −0.69. The −1.1 is
 what this engine needs at a warm idle (`refuted.md` C19).
 
+**The regulator read whole** (24/12; `../../ecu/README.md`, *The idle's spark
+stabiliser and its air regulator*, *The learnt idle air*; S1, *The jumps to 60
+and 70*): **its part is the arrival's.** After a write the learnt air is at
+nought, the engine hangs over the target and from 40 rpm over it the
+proportional part rings: a tenth of the time at 60 and over. At a settled warm
+idle it has next to nothing to do with the unrest: no proportional part within
+30 rpm over and 20 under the target, the differential one switched off in the
+data, the integral slow to take a surplus away (*read in the code*); beside it
+the stops' scatter moves by a few per cent of its variance at the most
+(*measured*). **The spark stabiliser, whose
+work the settled idle is, is held back by the age of the speed it goes by, one
+stroke, not by its gain** (`../proposals.md` C42).
+
 **Do 055 and 032 belong together?** (*the owner's question*, 26/10;
 *reasoned*): **not through one cause** — unseen air pushes 055 negative
 but 032 positive; extra fuel pushes 032 negative and leaves 055. Both are
@@ -6439,14 +6774,18 @@ widens the gap (*reasoned*).
 - **The common part** (27/11, *the owner's question*): a flicker faster
   than a multimeter or VCDS shows would vary every pulse on all four (not
   excluded). **Against** (*reasoned*): **the idle is calmest with the
-  loads on** (S1, *Load smooths it*), where the gap is largest; an ECU
+  loads on** (S1, *Load smooths it*), where the gap is largest, and the volts as
+  such do nothing (24/12: 0.15 V of slow drift is worth a third of what the
+  fan's 0.15 V is, S1, *The electrical load*); an ECU
   usually filters its supply reading; the injectors' own feed (fuse 32)
   read steady. Measurable only with the analyser across the drop (8-bit,
   about 0.08 V a step).
 - **More fuel, a calmer idle?** (30/11, *the owner's question*):
   **against** (*reasoned*): (1) **the loop takes it back** within seconds
   and 032 learns it within a minute or two (`lambda-adaptation.md`); (2)
-  **what calms is the charge a stroke** (S1, *Load smooths it*): the A/C
+  **what calms is a load, not the fuel it brings** (S1, *The electrical load*;
+  *this said the charge a stroke*): the fan's 3 % of charge comes with 13.7
+  points, the charge alone with nothing; the A/C
   alone calmed it more than every other load on 27/10 (35–50 against
   about 57), and off idle 3's step lies at the same b7 loop closed and
   open (S1, *Off idle*, F); (3) **the provider's gas calmed it most**
@@ -8131,7 +8470,7 @@ on each; part of 1's and 4's place is the crank wheel's. *A list C for
 
 | rank | hypothesis | why here | what settles it |
 |---|---|---|---|
-| A1 | **H0** normal for this engine | A common part that no repair, day or drive has moved, and that answers only to the charge, is what an engine's own scatter looks like; a fixed fault reads the same, and no healthy AQY says which. Against: 014 far above VW's 0–5 — but that is 3's, list B. Still no healthy M5.9.2 log found (17/11) | 014 on a healthy AQY, VCDS only (a capture is not obtainable) |
+| A1 | **H0** normal for this engine | A common part that no repair, day or drive has moved, and that answers only to a load, is what an engine's own scatter looks like; a fixed fault reads the same, and no healthy AQY says which. **24/12**: the load takes a third of its variance away within a second, and that third is no burn's (S1, *The electrical load*; *this said it answers to the charge*). Against: 014 far above VW's 0–5 — but that is 3's, list B. Still no healthy M5.9.2 log found (17/11) | 014 on a healthy AQY, VCDS only (a capture is not obtainable) |
 | A2 | **H13** deposits on all four, each in its own measure (the common part's form; *added 8/12 at the owner's question*) | **The borescope** (19–20/10): a thin layer on every crown, a crust on 4's bowl edge, 3's breaking up — ports and chambers **3 > 4 > 2 > 1**; **each cylinder's stroke-to-stroke scatter 3 > 4 ≈ 1 > 2** at every capture (S1, *Every stroke named*; `cylinders-share.csv`) and each its own floor (3 −9.7, 4 −4.4, 1 +1.6, 2 +2.8 %; 18/11) — nearly the deposit's order; nine years seldom above 3,000 rpm (*owner*), where deposit builds (*general*); the common part is the flame kernel's scatter at the lowest load, which the bottled gas's faster burn took nearly all of (9/11). **Against**: no cleaner moved it — the DFI can, Liqui Moly, two 44K Platinum tanks, the hydrogen — flat at 2.6–3.2 rpm rms since 24/9 (S1, *From the beginning*); the inlet valves' backs carry only lacquer; H0 reads the same. **13/12, weakly against the slow-burn form**: Stage Z 4's 15–22 % stronger lever left the common part where it was (S1, *What Stage Z 4 changed, measured*). **14/12, the spark series**: **the common part followed the spark** — −0.046 rpm rms a degree of advance, about +25 % from +9.8° to −4.4°: part of it the burn's timing or the edge of stability at a late spark, most of it not (S1, *The spark series read*); but the late spark roughened 4 by over a quarter, 1 by a fifth, 2 by a seventh and 3 by a twentieth — not the deposit's order, so no "for" by cylinder (S1, *The spark series, cylinder by cylinder*). Its form for 3 is B3 | `plan.md` Step 3, repair A, in the spring — reaches list A only if 1 and 2 are soaked as well as 3 and 4: then `--expect common-@H13`, the scatter's order 3 > 4 ≈ 1 > 2 kept |
 | A3 | **H8** throttle and idle control | The air and the idle regulation act on all four alike, and S12's wandering speed (S20 until 25/11) dated from this throttle (*owner*; that form of S12 closed 17/12 evening, no longer felt since the throttle model's fit, D18; the hesitation after an upshift, S32, is H23's, not this throttle's). Against: 055's two fields sum to the same correction at every warm idle (27/10), so a reset or the A/C gives no more air; the advance's scatter does not go with the common part (003, 12/11); 014 does not follow 055's learnt value (`refuted.md` C19); the regulator holds through 3's swells on 18 stops (15/11) | no test left for the idle; S12's wandering speed keeps it |
 | A4 | **H7** the rail's pressure | A hot rail after a hot drive fits the time of the rough start, not its one cylinder; S19 fits it. Against: the regulator answers its reference (`refuted.md` C20); a high base pressure does not fit 032's positive part load, nor a return restriction, which would pull both cells negative (S19, *re-reckoned*); the common part is the same after high revs as after none; never gauged | a rail gauge (*Kept for later*, 8u): 2.5 bar at idle, 3.0 with the regulator's hose off, 2.0 or more ten minutes after switching off (`vcds.md`) |
