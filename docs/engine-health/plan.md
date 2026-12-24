@@ -122,9 +122,9 @@ two gestures and Air at the warm idle are what 7.4's check left over.
    about 2.5 to 3.5 g/s at the warm idle** (Part 2).
 3. **On a drive with a few stops, IdleHealth looked at three times**: as the car
    moves off it stays where it was; on the move it stands; at the next stop it
-   stands for the first eight seconds or so and then goes to that stop's own. A
-   leap as the car moves off, or −1 for longer than half a minute with the engine at
-   the idle: said to the session.
+   stands on, **usually for some twenty seconds**, and then goes to that stop's own; at
+   a shorter one it does not move. A leap as the car moves off, or −1 for longer than
+   half a minute with the engine at the idle: said to the session.
 
 ## The trim — left running
 
@@ -336,9 +336,15 @@ late**, so what happens as the car leaves is thrown away before it is shown (`op
 S1, *How it is measured*). The flash alone brings it: no other figure, the MFD's
 file nor the ECU has a part in it.
 
-- **What is to be seen**: the first figure of a start after about 12 s and not 7; the
-  last stop's figure for the first eight seconds of the next, a stop shorter than
-  that leaving it as it was; no leap as the car moves off. On the recorded idles of
+- **What is to be seen**: the first figure of a start after 12 quiet seconds in one
+  stand and not 7 — driving off before that leaves −1 until the first stop that has
+  them; **the last stop's figure standing into the next one, eight seconds at the
+  best and usually some twenty**: on `94`–`132` the twelve stops of 26 s and longer
+  had their own after 17 to 24 s (7.4: 3 to 30), since the engine hangs 40 rpm and
+  more over its target that long after an arrival; on the three stops where the ECU
+  had its idle's air learnt again after a write, 8, 13 and 18 s. A shorter stop
+  leaves it as it was, and IdleNow says so: it comes on some 4 s before a figure of
+  the stop's own. No leap as the car moves off. On the recorded idles of
   releases 6 to 11 the first quarter minute of a stop reads 40 on the mean for 52, 60
   and over stands 8 % of a stop's first minute for 17, 2.7 % of all the time for 3.9.
 - **By another reader's measure**, the stop's own first strokes against what the display
@@ -352,14 +358,20 @@ file nor the ECU has a part in it.
   engine's** (`open.md` S1, *The jumps to 60 and 70*). IdleSec and IdleMin begin about a
   second later at a calm stop; the misfires, the roughness by cylinder, the trim and the
   rest are other figures and do not move.
-- **What it costs**: a real change of the idle shows two to four seconds later than it did.
+- **What it costs**: a real change of the idle shows two to four seconds later than it
+  did, a cylinder that dies at a stand 3 to 13 (the misfires beside it at once).
+- **An independent reader went over it before the flash** (24/12): the very hex, run on
+  a model of the chip, does what the source does in 6 million calls; nothing but
+  IdleHealth, IdleSec, IdleMin, IdleNow and DrvHealth differs from 7.4 over 125
+  captures. Not read on a bench.
 - **What speaks against it**: a figure that leaps as the clutch takes hold, or none after
   half a minute at the idle (after 20 s of standing it grades whatever the engine
   does). The way back is 7.4, canfuel's `73ec742`.
 - **Photographs before and after are one series**: DrvHealth, the mean of the same figure,
   comes out 0.4 lower on the mean over 84 recorded drives of five minutes of warm idle
   and more, within a point on 80 of them, 5 at most (`displaylog.py compare` says so); the
-  more stops a minute, the more (about 0.8 of a point for each).
+  more stops a minute, the more (about 0.8 of a point for each). On a drive with less
+  warm idle than that it can be up to 10.
 
 ## The trim, kept or switched off — why
 
