@@ -129,8 +129,15 @@ def load(path=DATA):
         return list(csv.DictReader(fh))
 
 
+def _order(r):
+    """The captures by their number -- as text `100` stood before `19`, and
+    the figure drew the last captures first (24/12/2026) -- the gas behind."""
+    cap = r["cap"]
+    return r["kind"] != "capture", int(cap) if cap.isdigit() else 0, cap
+
+
 def save(rows, path=DATA):
-    rows = sorted(rows, key=lambda r: (r["kind"] != "capture", r["cap"]))
+    rows = sorted(rows, key=_order)
     with open(path, "w", newline="", encoding="utf-8") as fh:
         w = csv.DictWriter(fh, FIELDS, lineterminator="\n")
         w.writeheader()

@@ -39,6 +39,14 @@ class TestData(unittest.TestCase):
         self.assertEqual(rows[1]["a1"], "1.23")
         self.assertEqual(rows[0]["b3"], "")
 
+    def test_the_captures_go_by_their_number_not_as_text(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "x.csv")
+            cylshare.save([_row("100"), _row("45", kind="gas"), _row("99"),
+                           _row("19")], path)
+            self.assertEqual([r["cap"] for r in cylshare.load(path)],
+                             ["19", "99", "100", "45"])
+
 
 class TestRender(unittest.TestCase):
     def rows(self):
