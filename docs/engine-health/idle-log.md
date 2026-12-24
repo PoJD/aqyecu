@@ -4740,4 +4740,5 @@ supply at the idle does not tell the days before from the days after
     feels.
 - The MFD back in the same day (*owner*): EcuVolt −0.1, IAT −50, CylConfig −1,
   Learn 10, the adaptations not known — the converter's fault (7.1 to 7.3 do not
-  receive 0x6B6), not the ECU's; 7.4 cut for it.
+  receive 0x6B6), not the ECU's; 7.4 flashed for it, the display right again
+  (*owner*).

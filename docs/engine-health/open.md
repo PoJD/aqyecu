@@ -1083,10 +1083,8 @@ switch itself — is `../proposals.md` C30 and, since its drive, release 9 (abov
 
 **Next** (`plan.md` Part 1): **release 11's second captured drive**, for what
 `132` left: the pulls in warm intake air, the warm stop of 25 minutes, and a
-light pedal with the A/C off for cylinder 4. The converter is on 7.3 since 24/12, **which does not receive
-0x6B6** (the supply, the intake air, the adaptations, CylConfig and Learn's units
-not known on the display, *the owner*; the ECU is right): 7.4, to be flashed,
-puts it right (Air right since 7.2; CylConfig counted
+light pedal with the A/C off for cylinder 4. The converter is on 7.4 since 24/12, the display right with it (*the owner*;
+7.1 to 7.3 did not receive 0x6B6) (Air right since 7.2; CylConfig counted
 from the four the image says are its own); its check on the display is
 `plan.md`'s. Then the spring's soak (Step 3). **The
 trim stays running** (*the owner*, 22/12); on `115` nothing asks for

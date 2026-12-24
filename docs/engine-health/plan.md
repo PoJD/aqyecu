@@ -79,11 +79,11 @@ off throughout; a dry road; every line at the car carries `--release 11`.**
    warm intake air**.
 4. **The warm stop of 25 minutes with nothing touched.**
 
-## The converter's 7.4 — to be flashed, then its check on the display
+## The converter's 7.4 — in the car, its check on the display
 
-0. The PICkit on the board in the car, JP2 off, the ignition off, canfuel pulled:
-   `python tools/flash.py --power-from-programmer --preserve-eeprom`. The MFD's
-   file and the ECU stay as they are.
+The figures are back on the display (*the owner*, 24/12: the MFD is right);
+the two gestures and Air at the warm idle are what is left of it.
+
 1. **The MFD in, the ignition on, before the engine is started**: Adapt1,
    Adapt2 and CylConfig show figures, EcuVolt about 12, IAT a
    temperature and not −50, Learn ends in 1. Adapt1 and Adapt2
@@ -396,9 +396,10 @@ cent of torque at full throttle is less than one drive shows. Beside it:
 MFD's first time on any of the three: EcuVolt −0.1, IAT −50, CylConfig −1, Learn
 10, the adaptations not known): ten identifiers and nine receive filters, the
 tenth dropped by the hardware. The ECU was right throughout (`132`: 0x6B6 whole,
-the trim running). Put right in 7.4; the brake's gesture does nothing until it
-is flashed, and Knocks counts none that rises from nought (canfuel's
-`changelog.md`).
+the trim running). Put right in 7.4, flashed the
+same day, the display right with it (*the owner*); on the three before it the
+brake's gesture did nothing and Knocks counted none that rose from nought
+(canfuel's `changelog.md`).
 
 **The converter's 7.1 halved the air** (7.2 in its place since 24/12, 7.3 the same day): the ECU halves the word it
 stores as `CD6E` (`0x0DC57`) and makes the load of the one before
