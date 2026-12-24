@@ -6794,9 +6794,11 @@ python ecu/m59loop.py IMAGE [--seconds 30] [--out ROWS.csv]    # the program its
   band, the lambda loop swings once in 1.3 to 1.4 s, the speed settles at 795 — on the
   car 1.4 s and 796.
 
-**The engine's figures** (`CAR` in `ecu/m59loop.py`, each with where it is from)
-are fitted to releases 7 to 11 alone (`115`–`132`), so that every image before
-them is a question to it:
+**The engine's figures** (`CAR` in `ecu/m59loop.py`, each with where it is from).
+What makes the idle uneven and how it answers is fitted to releases 7 to 11 alone
+(`115`–`132`), so that every image before them is a question to it; only the worth
+of the spark is from the older ones as well, from their air and from the experiment
+the speed's rounding makes at every stroke, not from how they idled.
 
 | what | from |
 |---|---|

@@ -225,6 +225,7 @@ class Table(unittest.TestCase):
         was, said = t.pop("misses"), []
         T.score(t, seconds=100, seeds=(1,), out=said.append)
         self.assertEqual(set(t["misses"]), set(was))
+        self.assertEqual(set(t["score"]), set(few))
         text = "\n".join(said)
         for w in few[:3] + ("the spark 6 deg earlier", "6 deg later"):
             self.assertIn(w, text)

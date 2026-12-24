@@ -83,5 +83,27 @@
  "quick": {"own": 0.0554, "own_change": 0.0686, "blind": 0.0691, "blind_change": 0.0844},
  "wander": {"own": 0.1243, "own_change": 0.1588, "blind": 0.1256, "blind_change": 0.1578},
  "falls": {"own": 0.2436, "own_change": 0.4203, "blind": 0.3592, "blind_change": 0.6509}
+},
+"score": {
+ "original": {"own": {"health": 0.0, "step": 0.009, "swing": -0.089, "quick": 0.042, "wander": 0.104, "falls": -0.003}, "blind": {"health": 0.098, "step": 0.062, "swing": -0.071, "quick": 0.097, "wander": 0.124, "falls": 0.207}},
+ "4 later": {"own": {"health": -0.006, "step": 0.006, "swing": -0.057, "quick": 0.007, "wander": 0.23, "falls": 0.074}, "blind": {"health": 0.245, "step": 0.141, "swing": 0.005, "quick": 0.146, "wander": 0.232, "falls": 0.836}},
+ "8 later, the idle's rows alone": {"own": {"health": 0.079, "step": 0.043, "swing": -0.057, "quick": 0.056, "wander": 0.013, "falls": -0.164}, "blind": {"health": 0.008, "step": 0.001, "swing": -0.086, "quick": 0.013, "wander": 0.006, "falls": -0.29}},
+ "8 later": {"own": {"health": 0.029, "step": 0.036, "swing": -0.092, "quick": 0.077, "wander": 0.254, "falls": 0.193}, "blind": {"health": 0.066, "step": 0.058, "swing": -0.091, "quick": 0.102, "wander": 0.267, "falls": 0.264}},
+ "8 earlier": {"own": {"health": 0.006, "step": 0.0, "swing": -0.042, "quick": 0.04, "wander": 0.106, "falls": -0.29}, "blind": {"health": 0.013, "step": 0.004, "swing": -0.032, "quick": 0.043, "wander": 0.106, "falls": -0.276}},
+ "10 later": {"own": {"health": 0.027, "step": 0.037, "swing": -0.1, "quick": 0.09, "wander": 0.297, "falls": 0.091}, "blind": {"health": 0.011, "step": 0.028, "swing": -0.108, "quick": 0.081, "wander": 0.293, "falls": 0.063}},
+ "steep": {"own": {"health": 0.089, "step": 0.048, "swing": -0.07, "quick": 0.068, "wander": 0.051, "falls": -0.188}, "blind": {"health": -0.068, "step": -0.044, "swing": -0.132, "quick": -0.025, "wander": 0.013, "falls": -0.425}},
+ "10 later, 860 rpm": {"own": {"health": -0.017, "step": 0.017, "swing": -0.024, "quick": 0.069, "wander": 0.137, "falls": 0.002}, "blind": {"health": -0.118, "step": -0.044, "swing": -0.059, "quick": 0.005, "wander": 0.124, "falls": -0.176}},
+ "fuel 3": {"own": {"health": 0.064, "step": 0.038, "swing": -0.134, "quick": 0.097, "wander": 0.085, "falls": 0.099}, "blind": {"health": -0.047, "step": -0.024, "swing": -0.146, "quick": 0.031, "wander": 0.064, "falls": -0.131}},
+ "fuel 1 3": {"own": {"health": 0.03, "step": 0.024, "swing": -0.153, "quick": 0.079, "wander": 0.163, "falls": 0.092}, "blind": {"health": 0.029, "step": 0.023, "swing": -0.154, "quick": 0.083, "wander": 0.164, "falls": 0.088}},
+ "fuel 3 4": {"own": {"health": 0.032, "step": 0.023, "swing": -0.077, "quick": 0.07, "wander": 0.119, "falls": 0.083}, "blind": {"health": 0.156, "step": 0.09, "swing": -0.033, "quick": 0.144, "wander": 0.139, "falls": 0.37}},
+ "fuel 1 3 4, 8 earlier": {"own": {"health": -0.028, "step": -0.008, "swing": -0.111, "quick": 0.028, "wander": 0.015, "falls": -0.24}, "blind": {"health": -0.122, "step": -0.06, "swing": -0.127, "quick": -0.035, "wander": 0.004, "falls": -0.489}},
+ "... and the lambda swing 6/20": {"own": {"health": -0.016, "step": -0.007, "swing": -0.117, "quick": 0.02, "wander": -0.04, "falls": -0.216}, "blind": {"health": -0.061, "step": -0.031, "swing": -0.135, "quick": -0.007, "wander": -0.047, "falls": -0.352}},
+ "release 2": {"own": {"health": -0.004, "step": -0.007, "swing": -0.082, "quick": 0.018, "wander": -0.043, "falls": -0.267}, "blind": {"health": -0.025, "step": -0.018, "swing": -0.095, "quick": 0.006, "wander": -0.037, "falls": -0.339}},
+ "release 3": {"own": {"health": -0.053, "step": -0.035, "swing": -0.055, "quick": -0.063, "wander": -0.01, "falls": -0.486}, "blind": {"health": -0.027, "step": -0.021, "swing": -0.045, "quick": -0.048, "wander": -0.002, "falls": -0.441}},
+ "release 6": {"own": {"health": -0.024, "step": -0.014, "swing": -0.092, "quick": 0.006, "wander": 0.016, "falls": -0.325}, "blind": {"health": -0.041, "step": -0.023, "swing": -0.097, "quick": -0.007, "wander": 0.019, "falls": -0.37}},
+ "release 7": {"own": {"health": -0.08, "step": -0.043, "swing": -0.11, "quick": -0.05, "wander": 0.001, "falls": -0.433}, "blind": {"health": 0.105, "step": 0.051, "swing": -0.05, "quick": 0.059, "wander": 0.005, "falls": 0.217}},
+ "release 9": {"own": {"health": -0.142, "step": -0.082, "swing": -0.217, "quick": -0.041, "wander": -0.064, "falls": -0.294}, "blind": {"health": -0.068, "step": -0.042, "swing": -0.204, "quick": 0.008, "wander": -0.067, "falls": -0.028}},
+ "release 10": {"own": {"health": -0.037, "step": -0.022, "swing": -0.122, "quick": -0.017, "wander": -0.037, "falls": -0.332}, "blind": {"health": -0.045, "step": -0.027, "swing": -0.131, "quick": -0.021, "wander": -0.035, "falls": -0.343}},
+ "release 11": {"own": {"health": -0.048, "step": -0.022, "swing": -0.074, "quick": -0.028, "wander": 0.047, "falls": -0.249}, "blind": {"health": -0.154, "step": -0.08, "swing": -0.111, "quick": -0.093, "wander": 0.049, "falls": -0.507}}
 }
 }

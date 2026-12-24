@@ -696,7 +696,8 @@ def score(table, seconds=1200, seeds=(1, 2), air=None, out=print):
     the burn's scatter that image's own captures show (what is judged is
     the ECU's rules and the engine round them), and with what the *other*
     images' line gives it (a forecast made blind). Returns the table with
-    its `misses`: the rms of them, and of the ratio to today's, each way."""
+    its `score`, image by image, and its `misses`: the rms of them, and of
+    the ratio to today's, each way."""
     if "burn" not in table:
         fit(table, out=lambda *_: None)
     known = points(table)
@@ -733,6 +734,7 @@ def score(table, seconds=1200, seeds=(1, 2), air=None, out=print):
                      for m in (dict.fromkeys(own, dict.fromkeys(JUDGED, 0.0)), own, blind)] for k in ("health", "step", "swing")]
             out(f"{words:46}" + "".join(f"{x:+8.0f} |{y:+4.0f} |{z:+4.0f}" for x, y, z in told))
     table["misses"] = misses
+    table["score"] = {n: {w: {k: round(x[n][k], 3) for k in JUDGED} for w, x in (("own", own), ("blind", blind))} for n in own}
     return table
 
 
