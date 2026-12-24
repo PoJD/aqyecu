@@ -2,6 +2,8 @@
 figures of an idle, the table. In seconds, without an image: the twin is
 held to the real program by `idletwin.py referee IMAGE`, by hand, and to
 the car by `idletwin.py score`."""
+import argparse
+import contextlib
 import io
 import json
 import math
@@ -53,6 +55,15 @@ class Rules(unittest.TestCase):
                          (15.75, 820, (6, 4), 0.23, 0.23, 4.6, True))
         for w in ("+3 deg", "820 rpm", "6/4", "last tooth", "half turn earlier"):
             self.assertIn(w, words)
+
+    def test_a_unit_that_slipped_is_no_question(self):
+        """48 us a rpm of the last tooth are 0.23 degrees: asked as 48 the
+        twin would answer, and the answer be nonsense."""
+        with contextlib.redirect_stderr(io.StringIO()) as said, self.assertRaises(SystemExit):
+            T.main(["ask", "--tooth", "48"])
+        self.assertIn("--tooth 48: it is asked from 0 to 1", said.getvalue())
+        a = argparse.Namespace(curves=0.5, spark=3.0, target=820, fresh=0.23, tooth=0.23, cap=4.6, burn=1.0)
+        self.assertIsNone(T.refused(a))
 
 
 class Run(unittest.TestCase):

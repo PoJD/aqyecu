@@ -2,7 +2,7 @@
 were changed like this, what would the idle do?*
 
     python tools/idletwin.py ask --curves 0.5                 # the stabiliser's two curves at half their slope
-    python tools/idletwin.py ask --curves 0.5 --fresh 0.23 --tooth 0.23     # ... and the crank's last tooth heard
+    python tools/idletwin.py ask --fresh 0.23 --tooth 0.23 --cap 4.6        # the crank's last tooth heard, C42's law
     python tools/idletwin.py ask --swing 6/4 --spark 3 --target 820
     python tools/idletwin.py score [--write]                  # every image already driven, asked and set against the car
     python tools/idletwin.py fit [--write]                    # the burn's own scatter by capture and by the spark
@@ -877,6 +877,22 @@ def _pair(text):
     return got
 
 
+#: What a question may be about, from and to: past it no ECU's rule stands,
+#: and mostly the unit has slipped (the last tooth's gain is in degrees: the
+#: code's 48 us a rpm are 0.23).
+MAY_BE = {"curves": (0, 3), "spark": (-15, 15), "target": (650, 1100), "fresh": (0, 1), "tooth": (0, 1),
+          "cap": (0, 20), "burn": (0.2, 3), "minutes": (1, 240), "seeds": (1, 20)}
+
+
+def refused(a):
+    """What of a command line is no question for the twin, in words, or None."""
+    for name, (lo, hi) in MAY_BE.items():
+        x = getattr(a, name, None)
+        if x is not None and not lo <= x <= hi:
+            return f"--{name} {x:g}: it is asked from {lo} to {hi}"
+    return None
+
+
 def asked(a):
     """The rules a command line asks for, and what they are in words."""
     under, over, words = UNDER, OVER, []
@@ -950,6 +966,8 @@ def main(argv=None):
         return 0
     table = kept()
     if a.what == "ask":
+        if refused(a):
+            p.error(refused(a))
         rule, words = asked(a)
         print("asked: " + words)
         ask(rule, table, 60 * a.minutes, range(1, a.seeds + 1), a.burn)
