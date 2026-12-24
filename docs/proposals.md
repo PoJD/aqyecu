@@ -128,10 +128,11 @@ S30; S31) and `ecu/README.md` (five sections from *When the fuel is injected* on
 - **C42**, the stabiliser's answer to the last tooth: the one change of the ECU's
   seen that reaches the largest share of the high readings; built at the desk with
   **C43**, not in the car.
-- **The ribbed belt's drive**: a third of the scatter goes within a second of the
-  radiator fan coming on, on all four alike, and nothing of the ECU's does that.
-  Its tensioner's film is in the plan (*the owner*, the same day,
-  `engine-health/plan.md`); **A8** is what would prove it.
+- **The ribbed belt's drive**, the first suspect and no more: a third of the
+  scatter's variance goes within a second of the radiator fan coming on, on all four
+  alike, and nothing of the ECU's was found to do that. Its tensioner's film is in the
+  plan (*the owner*, the same day, `engine-health/plan.md`); **A8** is what would prove
+  it or clear it.
 - **C44 and C45**, one curve and one byte that take a known part each out of a
   drive's first stops: riders on the next image.
 - **C20**, the injection's end, a few per cent at best and unknown: by C43 only.
@@ -293,15 +294,32 @@ clear test does not clear a small weep. Put back while the level holds
 into the plan the same day (*the owner*; `engine-health/plan.md`, *The ribbed belt's
 tensioner, filmed*).* Not cylinder 3's, but read with the intake on and for nothing.
 **The radiator fan coming on takes 13.7 ± 0.5 points off `IdleHealth` within a second,
-all four cylinders alike, and going off gives them back as fast** (170 switchings), and
-what fits is a noise added to the burn's own while the alternator is lightly loaded:
-the ribbed belt's drive (*reasoned*, and *modelled*; `engine-health/open.md` S1, *The
+all four cylinders alike, and going off gives them back as fast** (170 switchings; a
+second reader's 187 say the same). What in the load does it is *not known*; the first
+suspect is the ribbed belt's drive, loose while the alternator is lightly loaded
+(*reasoned*, and *modelled*; for and against it: `engine-health/open.md` S1, *The
 electrical load*). The belt and the alternator are of 8/12, its tensioner is not, and
-whether the alternator's pulley has a freewheel is not recorded; the same step was
-there on the old belt and the old alternator.
+whether the alternator's pulley has a freewheel is not recorded. The same step was
+there on the old belt and the old alternator: **if it is the drive, neither of those
+two was it.**
 
+- **The steering held near its stop**: a load on that belt which is no electrical one.
+  It takes a captured warm stop and nothing else: neutral, the parking brake on, the
+  lights, the blower and the A/C off; the wheel turned almost to its stop and held there
+  **for ten seconds, no longer** (*general*: carmakers warn against holding a hydraulic
+  steering at its stop), then let go; five times, a minute apart. `tools/loadstep.py
+  CAPTURE --cycles` lists the holds among its steps, `--on` reads them.
+  - *The scatter at about 0.85 or under, as with the fan*: a load as such does it, on
+    the belt or on the engine; the electrics are out of it, and the belt off tells the
+    two apart.
+  - *About 1*: not the torque the engine is asked for, but something of the
+    alternator's own: its rotor on its stretch of the belt, its pulley, its regulator.
+  - *Between, 0.90 to 0.95*: nothing said. Five holds read are good to ± 0.04 (rehearsed
+    on ten seconds each of the fan's own runs). **One the radiator fan runs into is not
+    read**: made blindly, 37 in a hundred (rehearsed on five warm stops), three of five
+    left as a rule. So each is begun when the fan has just gone off, or eight are made.
 - **The idle with that belt off**, a minute, the lights and the blower off: the
-  proof. The scatter falling by about a fifth, to what it is with the fan on,
+  proof. The scatter falling by about a sixth, to what it is with the fan on,
   says it is the drive; no change clears it. The battery alone feeds the car then
   and the steering is without its pump; the water pump is the timing belt's
   (*general*, to be made sure of first). Which session it would ride on is his.
@@ -309,8 +327,15 @@ there on the old belt and the old alternator.
   freewheel turns one way only.
 - **What it would give**: with the loads on at all times the display would stand
   over 50 for 2.6 % of the warm time and not 26, over 60 for 0.8 and not 4
-  (*modelled*, the recordings run again); a cure shows in the figures as the fan's
-  step gone. **Worth it if the film names the drive or leaves it open.**
+  (*modelled*, the recordings run again). **Worth it if the film names the drive or
+  leaves it open.**
+- **A cure is read with `tools/loadstep.py`** on a captured warm stop of ten minutes
+  and more, **the same loads on as before it**: the fan's step gone (the ratio 1, now
+  0.83) *and* the scatter with the fan off come down to what it is with it on, 2.0 to
+  2.4 rpm for 2.5 to 2.9. Another large load left on takes the step away as well and
+  reads the same.
+
+*Which of the three, and when, is his to decide.*
 
 ---
 

@@ -95,7 +95,9 @@ Before the drive above or after it; the MFD stays in, no laptop.
 4. **The lights, the blower on 4 and the rear window heater on: fifteen seconds**,
    the phone not moved.
 5. All of them off again: fifteen seconds more.
-6. The film into the album, and said to the session.
+6. The engine off: **one photograph of the alternator's pulley, its front**, as far
+   as the phone reaches.
+7. The film and the photograph into the album, and said to the session.
 
 ## The converter's 7.4 — in the car, its check on the display
 
@@ -280,19 +282,25 @@ kelvin at most (`open.md` S3, *What it costs the converter*).
 
 In the plan on the owner's word (24/12). **Any electrical load takes a third of the
 variance of a stroke away within a second**, on all four cylinders alike, and
-nothing of the ECU's nor of the burn's was found to do it (`open.md` S1, *The
-electrical load*). What fits is the ribbed belt's drive, handing the rotor's
-swinging on to the crank while the alternator is lightly loaded (*reasoned*, and
-*modelled* on a crank with an elastic belt): the belt and the alternator are of
-8/12, **the belt's tensioner is not** (`vehicle-history.md`). A film costs nothing
-and can speak for that or against it; nothing on the car is changed by it, so no
-drive follows.
+nothing of the ECU's was found to do it (`open.md` S1, *The electrical load*). The
+first suspect is the ribbed belt's drive, handing the rotor's swinging on to the
+crank while the alternator is lightly loaded (*reasoned*, and *modelled* on a crank
+with an elastic belt; *this said that it is what fits*: a cylinder that does not
+fire gains a quarter of what a firing one does, which speaks against it). The belt
+and the alternator are of 8/12 and the step was there before them as it is since:
+if it is the drive, neither of the old ones was it, and **the belt's tensioner,
+which was not renewed** (`vehicle-history.md`), is what is left to look at. A film
+costs nothing and can speak for that or against it; nothing on the car is changed by
+it, so no drive follows.
 
 - **Slow motion**, because the engine fires 26 times a second at this idle: at 30
   frames a second a shiver of that rate shows as a slow sway or as nothing.
 - **Off, on and off again with the phone not moved**, so that the film is held to
   itself: how much this tensioner's arm may move is not on record. **The radiator
   fan's run waited out**, being a load itself, 18 to 20 s in every 75 to 110.
+- **The alternator's pulley**: whether it has a freewheel is not on record, and a
+  plastic cap on its front shows one (*general*). With a freewheel that works the
+  model has no such step, so it would speak against the drive.
 - **How it is read**, written down before the film: the arm's movement picture by
   picture at the firings' rate and at the crank's, 26 and 13 a second, on against
   off.

@@ -158,12 +158,13 @@ lower, at times still 60 to 70, and anything else worth mending; the captures
   is for (canfuel's `changelog.md`).
 - **Any electrical load takes a third of the scatter's variance away within a
   second**, on all four alike (S1, *The electrical load*): the radiator fan
-  alone −13.7 ± 0.5 points. Neither the charge, the volts nor the speed does
-  it; what does is *not known*, suspected the ribbed belt's drive, loose under
-  a light alternator — its tensioner is to be filmed (`plan.md`, *the owner*,
-  24/12). With the fan off about half of the
-  deepest strokes leave no unburnt mixture at the probe: some of what 014 and
-  the ECU count at a light load may be no misfire (*reasoned*).
+  alone −13.7 ± 0.5 points; a second reader, given the question alone, found the
+  same size and the same step. Neither the charge, the volts nor the speed does
+  it; what does is *not known*. The ribbed belt's drive, loose under a light
+  alternator, is the first suspect, less surely than this said: a cylinder that
+  does not fire gains about a quarter of what a firing one does. Its tensioner is
+  to be filmed (`plan.md`, *the owner*, 24/12). Some of what 014 and the ECU
+  count at a light load may be no misfire (*reasoned*, on two errors; S3).
 - **Every write sets the learnt idle air to nought**, and the first four to six
   warm stops after it hang over the target and ring; **the venting valve's own
   test** roughens some fifteen seconds of every drive's first long stand
@@ -1370,9 +1371,9 @@ step with the charge it adds: 15 to 43 % less scatter for 2 to 45 % of fuel (20
 switchings).
 
 **The electrical load** (24/12; *measured* unless marked, on `94`–`132`;
-scratch scripts). The radiator fan throws the switch by itself, 18 to 20 s in
-every 75 to 110, inside one stop. Over 170 such turns in 24 captures, *a
-stroke's scatter* being what its speed misses its forecast by:
+scratch scripts, `tools/loadstep.py` since). The radiator fan throws the switch
+by itself, 18 to 20 s in every 75 to 110, inside one stop. Over 170 such turns in
+24 captures, *a stroke's scatter* being what its speed misses its forecast by:
 
 | | before | the fan on | after |
 |---|---|---|---|
@@ -1388,34 +1389,58 @@ stroke's scatter* being what its speed misses its forecast by:
   misfires 1.32 ± 0.08 a minute with the fan off, 0.80 ± 0.12 with it on.** The
   grade passes 50 in 0.2 % of the time and 60 never with it on, in 9.6 and
   1.0 % with it off.
+- **Worked out anew by a second reader**, given the question and none of this
+  (24/12; 187 turns in 26 captures): the scatter **×0.836 ± 0.004** (×0.85 / 0.85
+  / 0.83 / 0.82 on 1 / 2 / 3 / 4) for the ×0.82 of the table, the grade 39.2 →
+  26.0, the ECU's misfires 1.35 → 0.79 a minute, the step within one to two
+  seconds both ways, the moved windows at nought, and neither the charge, the
+  volts nor the speed the whole of it. The way the forecast is made moves the
+  ratio by itself, 0.826 to 0.852: **it is known to about 0.02**. *What it looks
+  like*, below, is corrected by that reading.
 - **Any load does it, and once**: the lights −10 to −14 (± 3 to 4); with the
   blower and the rear window heater on the fan adds nothing (three turns on
-  `85`). So the display's 32, 75, 21 of 23/12, every load switched on inside
-  51 s: the switching the jump (*reasoned*), the load the calm. The 10 to 21 seen
-  on the display is the loaded engine's alone: in 225 minutes with the A/C off it
-  never reached 20 on a capture.
+  `85`; by the second reader ×1.03 ± 0.04 on four, ×0.99 ± 0.06 on `53` with one
+  of the two on). So the display's 32, 75, 21 of 23/12, every load switched on
+  inside 51 s: the switching the jump (*reasoned*), the load the calm. The 10 to
+  21 seen on the display is the loaded engine's alone: in 225 minutes with the A/C
+  off it never reached 20 on a capture.
 - **It did not come nor go with the renewal of 8/12** (the alternator, the
-  ribbed belt, the pump): −12.4 ± 0.7 on `19`–`62`, −13.6 ± 0.7 since.
+  ribbed belt, the pump): −12.4 ± 0.7 on `19`–`62`, −13.6 ± 0.7 since. **If it is
+  the belt's drive, then neither the old belt nor the old alternator was it.**
 - **What it is not**: the charge (inside a stop 0.1 ± 0.65 % of scatter for
   1 % of it; the unrest is back within two seconds with the charge still up),
   the volts (0.15 V of slow drift is worth 4.7 points, the fan's 0.15 V 13.5),
   the inertia (the same within 2 %), the speed. At the most a quarter goes
   through the spark, which the ECU sets a degree earlier as the engine sags.
-- **What it looks like**: a noise added to the burn's own, 1.5 rpm with the fan
-  off and none with it on, on every spark image alike — a third of the variance
-  of a stroke, the burn's own about 2.1 rpm. **After a deep stroke the front
-  probe reads leaner by 8.3 ± 1.3 counts a stroke with the fan on, by 4.8 ± 0.4
-  with it off**: about half of the deep strokes with it off left no unburnt
-  mixture, and were no weak burns.
+- **What it looks like: not settled** (*corrected* 24/12; *this said a noise
+  added to the burn's own, 1.5 rpm, none with the fan on, on every spark image
+  alike*). One added noise of 1.5 rpm describes all 59 captures better than one
+  factor (χ² 98 against 143), and `19`–`80` by themselves (33 against 55); **on
+  `81`–`132` the factor does, 32 against 60**; neither fits well. And a noise from
+  outside the burn would sit on every stroke: **with injector 4 pulled**
+  (`79`–`82`) **the fan takes 0.77 ± 0.27 rpm² off 4's dead strokes, 2.73 ± 0.13
+  off a stroke in the same captures with all four firing** — unless the cut's own
+  lurch undoes the calm: the three still firing lose 1.8 ± 1.1 in it, too loose to
+  say. The cylinders' standing differences shrink with it as well (×0.83 ± 0.025).
+- **After a deep stroke the front probe reads leaner by 8.3 ± 1.3 counts a stroke
+  with the fan on, by 4.8 ± 0.4 with it off** (the second reader: the same share).
+  So **perhaps** two fifths of the deep strokes with it off are no weak burns
+  (*reasoned*; *this said about half, and that they were none*): it is two to two
+  and a half errors, and it takes every deep stroke with the fan on for a weak
+  burn. Stroke by stroke about one in six shows a clear lean dip at all.
 - **Suspected, not proven** (*reasoned*, and a model of the crank and the
   belt): the ribbed belt's drive running loose under a lightly loaded
   alternator, whose rotor the crank's unevenness throws to and fro. A slack
   side that gives way has the step the car shows, a belt held tight or a
   freewheel in the pulley has none. The belt and the alternator were renewed
   on 8/12, the belt's tensioner was not; whether the pulley has a freewheel is
-  not on record. What would tell: the tensioner's arm filmed with the loads off
-  and on (`plan.md`, *The ribbed belt's tensioner, filmed*), and the idle without
-  that belt (`../proposals.md` A8). **No hypothesis added.**
+  not on record. *For it*: a second load adds nothing. *Against it*: the dead
+  strokes, and the two of its parts that were renewed for nothing. The other way
+  to read it, a burn that runs evener as more is asked of it, has against it that
+  second load, and that more charge by itself calms nothing. What would tell: the
+  tensioner's arm filmed with the loads off and on (`plan.md`, *The ribbed belt's
+  tensioner, filmed*), the steering held near its stop, and the idle without that
+  belt (`../proposals.md` A8). **No hypothesis added.**
 - **A part of the wandering inside a stop is this**: the fan's cycle carries
   29 % of the grade's variance between quarter minutes, the supply's slow
   drift beside it 17.
@@ -3624,10 +3649,11 @@ count are 014's reading**, and a drive that never counts is no zero
   Of the 89 at a shut pedal 59 came within 0.3 s of the closing. The chatter of
   a light held pedal brought 54 counts in 3,011 closings, a pedal let go with
   the gear kept 39 in 1,049. **Some of the standing idle's counts may be no
-  misfires** (*reasoned*): at a light electrical load about half of the strokes
-  8 rpm and more under their forecast left no unburnt mixture, and with the
-  radiator fan on the ECU counts two fifths fewer (S1, *The electrical load*).
-  How large a share, and on which cylinder, is *not known*.
+  misfires** (*reasoned*): with the radiator fan on the ECU counts two fifths
+  fewer, and the strokes 8 rpm and more under their forecast leave two fifths
+  less unburnt mixture at the front probe with it off than with it on (two to two
+  and a half errors; S1, *The electrical load*; *this said that about half of them
+  left none*). How large a share, and on which cylinder, is *not known*.
 - **A stroke lost at a quick closing** (24/12; 799 closings in gear, 40 °C and
   up, on every capture with the ECU's frames; *measured*, "lost" being one
   cylinder's roughness 8 units and more over its own middle; scratch scripts).
@@ -5828,11 +5854,12 @@ fixed fault on all four would read the same; no healthy AQY says which.
   alternation** (S1, *A steady pattern over the cylinders*) — no
   combustion, nothing to find.
 - **For:** no code is stored (2 % threshold: *under 2 %*, not *healthy*).
-- **24/12, a third of that scatter may not be the engine's own** (S1, *The
-  electrical load*): the fifth less a load brings comes within a second and is a
-  noise taken away, not a burn made better; what is left, about 2.1 rpm a stroke,
-  is this engine's at its spark and mixture. Where the noise comes from is
-  suspected (the ribbed belt's drive), not known. **No mark changed.**
+- **24/12, a third of that scatter's variance may not be the engine's own** (S1,
+  *The electrical load*): any load takes it away within a second. Whether that is
+  a noise from outside the burn, the ribbed belt's drive the suspect, or the burn
+  running evener under a load is *not known* (*this said the first*). In the first
+  case what is left, about 2.1 rpm a stroke, is this engine's at its spark and
+  mixture; in the second all of it is. **No mark changed.**
 - **17/11, the fourth research** (*What the forums say*): still no healthy
   M5.9.2 log of 014 or 032, and no statement that the family idles
   unevenly by design — nothing either way.
@@ -8483,7 +8510,7 @@ on each; part of 1's and 4's place is the crank wheel's. *A list C for
 
 | rank | hypothesis | why here | what settles it |
 |---|---|---|---|
-| A1 | **H0** normal for this engine | A common part that no repair, day or drive has moved, and that answers only to a load, is what an engine's own scatter looks like; a fixed fault reads the same, and no healthy AQY says which. **24/12**: the load takes a third of its variance away within a second, and that third is no burn's (S1, *The electrical load*; *this said it answers to the charge*). Against: 014 far above VW's 0–5 — but that is 3's, list B. Still no healthy M5.9.2 log found (17/11) | 014 on a healthy AQY, VCDS only (a capture is not obtainable) |
+| A1 | **H0** normal for this engine | A common part that no repair, day or drive has moved, and that answers only to a load, is what an engine's own scatter looks like; a fixed fault reads the same, and no healthy AQY says which. **24/12**: the load takes a third of its variance away within a second; whether that third is the burn's is *not known* (S1, *The electrical load*; *this said that it answers to the charge, then that it is no burn's*). Against: 014 far above VW's 0–5 — but that is 3's, list B. Still no healthy M5.9.2 log found (17/11) | 014 on a healthy AQY, VCDS only (a capture is not obtainable) |
 | A2 | **H13** deposits on all four, each in its own measure (the common part's form; *added 8/12 at the owner's question*) | **The borescope** (19–20/10): a thin layer on every crown, a crust on 4's bowl edge, 3's breaking up — ports and chambers **3 > 4 > 2 > 1**; **each cylinder's stroke-to-stroke scatter 3 > 4 ≈ 1 > 2** at every capture (S1, *Every stroke named*; `cylinders-share.csv`) and each its own floor (3 −9.7, 4 −4.4, 1 +1.6, 2 +2.8 %; 18/11) — nearly the deposit's order; nine years seldom above 3,000 rpm (*owner*), where deposit builds (*general*); the common part is the flame kernel's scatter at the lowest load, which the bottled gas's faster burn took nearly all of (9/11). **Against**: no cleaner moved it — the DFI can, Liqui Moly, two 44K Platinum tanks, the hydrogen — flat at 2.6–3.2 rpm rms since 24/9 (S1, *From the beginning*); the inlet valves' backs carry only lacquer; H0 reads the same. **13/12, weakly against the slow-burn form**: Stage Z 4's 15–22 % stronger lever left the common part where it was (S1, *What Stage Z 4 changed, measured*). **14/12, the spark series**: **the common part followed the spark** — −0.046 rpm rms a degree of advance, about +25 % from +9.8° to −4.4°: part of it the burn's timing or the edge of stability at a late spark, most of it not (S1, *The spark series read*); but the late spark roughened 4 by over a quarter, 1 by a fifth, 2 by a seventh and 3 by a twentieth — not the deposit's order, so no "for" by cylinder (S1, *The spark series, cylinder by cylinder*). Its form for 3 is B3 | `plan.md` Step 3, repair A, in the spring — reaches list A only if 1 and 2 are soaked as well as 3 and 4: then `--expect common-@H13`, the scatter's order 3 > 4 ≈ 1 > 2 kept |
 | A3 | **H8** throttle and idle control | The air and the idle regulation act on all four alike, and S12's wandering speed (S20 until 25/11) dated from this throttle (*owner*; that form of S12 closed 17/12 evening, no longer felt since the throttle model's fit, D18; the hesitation after an upshift, S32, is H23's, not this throttle's). Against: 055's two fields sum to the same correction at every warm idle (27/10), so a reset or the A/C gives no more air; the advance's scatter does not go with the common part (003, 12/11); 014 does not follow 055's learnt value (`refuted.md` C19); the regulator holds through 3's swells on 18 stops (15/11) | no test left for the idle; S12's wandering speed keeps it |
 | A4 | **H7** the rail's pressure | A hot rail after a hot drive fits the time of the rough start, not its one cylinder; S19 fits it. Against: the regulator answers its reference (`refuted.md` C20); a high base pressure does not fit 032's positive part load, nor a return restriction, which would pull both cells negative (S19, *re-reckoned*); the common part is the same after high revs as after none; never gauged | a rail gauge (*Kept for later*, 8u): 2.5 bar at idle, 3.0 with the regulator's hose off, 2.0 or more ten minutes after switching off (`vcds.md`) |
