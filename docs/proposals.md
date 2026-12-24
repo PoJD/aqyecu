@@ -629,9 +629,15 @@ and what every write does to it*).
   (*modelled*). **Nothing at all on a car that is not written any more.**
 - *Against*: one odd idle — a stop with a load left on — may teach it five times as
   far wrong; its limits of ± 5,120 stand.
+- **Without a byte**: an opening of the throttle begins a new idle for it (*read in
+  the code*; seen once on the car, `96`). So after a write one stand of some five
+  minutes, the coolant over 85 °C, the A/C off, the accelerator touched every 45 s,
+  should take it nine tenths of the way (*reasoned*, by the code's 50 s), the
+  session reading 055.3 from the bus.
 
-**Worth a place on the next image** while images are written: the comparisons gain
-more than the seat.
+**The stand first, it costs nothing**; the byte has a place on the next image only
+if that is not done after every write. The comparisons gain by either more than the
+seat.
 
 ### C46. The idle's spark three degrees earlier
 

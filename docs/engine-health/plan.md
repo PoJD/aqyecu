@@ -1086,7 +1086,10 @@ tank, whether 032 began at zero.
   it comes to a stand. `92`, `94`, `97`, `98`, `102`, `104`, `115`, `116`, `120`
   and `132` were driven so. An arrival is compared once 055.3 has come to about
   −1.1 g/s; until then the seconds over 30 rpm above the target are left out. The
-  long stop itself, some minutes in, is not touched by it.
+  long stop itself, some minutes in, is not touched by it. **It can be had in one
+  stand** (*reasoned* from the code, seen once, on `96`): the accelerator touched
+  begins a new idle for it, so five touches 45 s apart, the coolant over 85 °C and
+  the A/C off, should take it nine tenths of the way.
 - **Some fifteen seconds in the drive's first long warm stand**, from 18 to 26 s
   into it: the venting valve's test (7 points).
 - **The radiator fan's runs**, 18 to 20 s in every 75 to 110, and any other

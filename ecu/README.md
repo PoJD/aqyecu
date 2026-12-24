@@ -611,6 +611,11 @@ with is the learnt value alone**.
   the integral with a time constant of 50 s (26 / 65,536 a pass, `0x7174`) — **and by
   no more than 512 counts either way from where this idle found it** (`0x716E` =
   `0x8200`, one reader, `0x1DAD3`); within ± 5,120 in all (`0x716A`, `0x716C`).
+- **An opening of the throttle begins a new idle for it**, with its own 20 s and
+  its own 512: the pass that finds the idle ended forgets where it began
+  (`0x1DA4A`), the next one lets it begin anew (`0x1DA5E`–`0x1DA6E`). Seen once on
+  the car, on `96`: at −512 and held there for 20 s, one blip at a stand, and 20 s
+  after it the value went on, by some 200 in the nine seconds that were left.
 - **A write and the battery off set it to nought** (`0x0C40E`, in the start-up
   that finds the kept memory invalid; a clearing of the faults does not).
 - *Measured* (`94`–`132`): a warm idle wants some −2,500 counts of the two
