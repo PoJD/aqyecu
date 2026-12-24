@@ -248,7 +248,7 @@ column at load 22, left alone?
   4 left, mostly on 1 and 4, are weak strokes at the lean end of the
   lambda loop's swing at a light load**, 13 of 18 within 0.24 s after its
   jump back to rich; the switch itself adds nothing that shows. A smaller
-  swing there is `../proposals.md` C35.
+  swing there was `../proposals.md` C35, closed 24/12.
 - **With the clutch in and the pedal let go
   the engine speed rises a little** (*owner*; no symptom of its own, *his
   decision*, 23/12). It is on the bus: 48 rpm at
@@ -339,7 +339,7 @@ target of their own for 1 and 3 puts the four's weak strokes within
 1.4 a thousand of each other for 2.5 today and keeps most of the catch
 on 4 and 2 — proposed as C31 and **taken by him straight into release
 7** (22/12 night; written and read the same night, above). **What
-could be done about each is `../proposals.md`: C24–C26, C30, E12 (the fuel maps `plan.md`'s since 23/12),
+could be done about each is `../proposals.md`: C30, E12 (the fuel maps `plan.md`'s since 23/12; C24–C26 closed by him 24/12),
 F9** — proposals, none a step but the released pedal's spark and the
 trim's target, both in the ECU since that night (above). **C28, the two adaptations given
 where 032 stands, was closed by *the owner* on 22/12, reopened by him
@@ -1079,7 +1079,7 @@ it, its third build), written the same night
 the main map*, *The trim's target*). The flag itself is the throttle body's idle switch read
 straight, no time and no hysteresis in it off the idle (the routine
 read to its end). What the image leaves — the flips under load 26, the
-switch itself — is `../proposals.md` C30 and, since its drive, release 9 (above); C25's gate last.
+switch itself — is `../proposals.md` C30 and, since its drive, release 9 (above); C25's gate, last then, was closed 24/12.
 
 **Next** (`plan.md` Part 1): **release 11's second captured drive**, for what
 `132` left: the pulls in warm intake air, the warm stop of 25 minutes, and a
@@ -2278,7 +2278,7 @@ B, two steps
   begins on the four the stop before left, not on the warm engine's;
   the long warm stops come to about the same place each time. Whether
   that costs the first minutes of a stop anything is not readable off
-  the display (`../proposals.md` C24). *The owner*, 22/12: CylConfig
+  the display (was `../proposals.md` C24, closed 24/12). *The owner*, 22/12: CylConfig
   reads −1 now and then at an idle while the four move — the
   converter's rule at each step (a status that differs from the one
   before is "not known" for 160 ms), not the ECU's bytes, which move
@@ -2505,7 +2505,7 @@ B, two steps
   says so; IdleHealth does not on the first stop (45–62 throughout, 39
   only at its last photograph) and does on the second, 53 → 32 in two
   minutes. **It is the same as on 22/12**: a stop begins on the four the
-  one before it left (`../proposals.md` C24). **With every electrical
+  one before it left (was `../proposals.md` C24, closed 24/12; C39). **With every electrical
   load on for about half a minute** (*the owner*; EcuVolt 12.2)
   IdleHealth fell 21 → 10, and stood at 45 with them off again — S1 ↔
   load, as ever; it moves the drive's mean a little, not in essence
@@ -3367,7 +3367,7 @@ count are 014's reading**, and a drive that never counts is no zero
     expected, and this leans the other way**; levelled for the load
     inside that band 8 where 14 would be alike — not settled.
   - **What could be done**: a smaller swing of the loop at a light load,
-    as the idle has had since `85` (`../proposals.md` C35). No fault, and
+    as the idle has had since `85` (was `../proposals.md` C35, closed by the owner 24/12). No fault, and
     nothing he feels is tied to it.
 - **The events are the S1 dips** (`tools/s3align.py`): half of 014's rises
   sit on a dip in the 1.5 s before (22 % by chance). **Whether it counts

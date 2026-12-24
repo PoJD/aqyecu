@@ -789,7 +789,7 @@ set the cut ends only by the engine speed (`0x215FA`), the load not
 asked. A pedal let go for the wait, the fuel cut, and the pedal then
 taken up only as far as the switch keeps the injectors shut in both
 images until it goes past the switch or the engine falls to about 1,320
-rpm (`docs/proposals.md`, C34). (2) *A second rule is not touched*: with
+rpm (was `docs/proposals.md`, C34; closed by the owner 24/12). (2) *A second rule is not touched*: with
 `8A` bit 3 set (`0x21565`) the cut is armed by the flag and a compare of
 `4E` with `CF50`, without a wait and before the ten bytes; what sets
 that bit is not read, and every cut measured waited its 0.8 to 1.2 s, so

@@ -83,8 +83,8 @@ S3, *Off the idle on the frame*; S5; `engine-health/lambda-adaptation.md`,
 first**: the fuel maps from 1,480 rpm,
 never fitted, and read by cylinder since 23/12 (C23 until then; found by
 driving the night of 23–24/12); the trim's four
-through a cold start (C24); the knock at part throttle (C26, E12); the
-crank wheel's pair in the ECU's roughness (C25);
+through a cold start (was C24); the knock at part throttle (was C26; E12); the
+crank wheel's pair in the ECU's roughness (was C25);
 the spark with the pedal released (taken into `plan.md` 22/12 night as
 release 7; what it leaves is C30). **What they do not carry**: a
 misfire under load — there is none — and a fuel cell that would give 4
@@ -93,7 +93,7 @@ or 3 its two to four per cent back. F9 keeps the reading as a tool.
 **C23, C25, C26 and C29 read together, the data and the code first**
 (*the owner*, 22/12 evening: all four, the gate at which 014 counts
 last — the counts off the idle may be the car's jerk — and a proposal
-for him to approve; C24 not yet). What the reading gave turned the
+for him to approve; C24 not then). What the reading gave turned the
 order round, and he took it up the same night: **C29 was taken into the plan** —
 the ECU's closed-throttle flag turns on and off at a light held pedal
 and steps the spark 11 to 15° with each turn; the image that takes the
@@ -111,6 +111,11 @@ target*); **C28, the adaptations given where 032 stands**, reopened by
 him the same night, read in the code and **closed by him again on what
 it showed — the gain is small** (*Declined*, below). **Nothing more is built and nothing more enters `plan.md`
 until he names it.**
+
+**Section C cleared, 24/12** (*the owner*): C19, C24, C25, C26, C34, C35, C37
+and C38 closed, with C39's wider reach and C30's time on the switch
+(*Declined*, below). Left in it: C20, C21, C30's column at load 22, C39's stop
+begun on the centre and C41, the last two for release 11's second drive.
 
 **Read against what is sold** (*the owner*, 22/12 night: the converter,
 the display and the ECU's images held against the vent gauges, trip
@@ -352,17 +357,6 @@ estimate**, read off its odds (*The review of 10/12*).
 
 ## C. The engine ECU — its code and its images
 
-### C19. The coil's charge at the idle
-
-*New 21/12, the same question.* A stronger spark lights a diluted or a
-lean charge more surely (*general*). The ECU sets the coil's charging
-time by engine speed and the supply; longer at the idle is a
-calibration change, both pairs (the coil fires 1 with 4 and 2 with 3).
-*Not read*: where that table is, and how near the coil's limit the
-factory's charge stands. The coil, the leads and the plugs are new and
-moved nothing, so the spark's energy is not short by a fault — **a low
-chance**, and cheap only if the table is found at the desk first.
-
 ### C20. When the fuel is injected, at the idle
 
 *New 21/12, the same question.* If 3's fault is how its fuel is
@@ -387,130 +381,6 @@ readiness. **Small and unlikely**; three instructions in bank 5
 (`CFG_3` against `8x` before the key is compared) the next time that
 bank is opened for something else — not an image of its own.
 
-### C24. The trim's four kept through a cold start
-
-*New 22/12, from the display's two daylight drives (`engine-health/open.md`
-S1, *The trim on the car*).* The trim sums at any coolant (*the owner*,
-21/12) and steps at every stop; by the display the four it leaves walk
-— 1 and 3 at the reach a minute into the morning's first warm idle, 4's
-byte 136 → 131 → 136 and 2's 126 → 131 → 127 inside two hours. A warm
-stop so begins on what the last stop, short or cold, left. **One byte
-of the recipe, no code**: `--trim-coolant 80` — the trim on a warm
-engine alone, the four it learnt warm kept through the cold start.
-*Not measured*: no cold start with the trim running is on a capture;
-its steps are on 0x6B2 with the coolant beside them, so **one captured
-morning says which stops moved the four, before any image**, and
-`cylfuel.py trim` replays the rule over it. For the next image written
-for another reason.
-
-### C25. The crank wheel's pair in the ECU's roughness
-
-*New 22/12 (`engine-health/open.md` S4, *The whole range on the frame*;
-S3, *Off the idle on the frame*); read at the desk the same evening.*
-With the fuel cut — nothing burning —
-the ECU's roughness reads 1 and 4 a half to a unit and a half over
-nought and 2 and 3 as much under, on every drive, band 1 learnt.
-
-**The desk reading, 22/12 evening** (`ecu/README.md`, *Misfire
-detection*, *Where the wheel's correction enters*; `open.md` S4, *The
-pair's term*, *By the code*). **On the fuel cut the ECU stores each
-segment's time uncorrected, by design** (`0x0DDE3`): the cut is where
-it learns the wheel. With the fuel on the time is corrected, and the
-pair's term at a steady light load is **+0.36 / +0.33 / +0.25 of a
-unit at 1,520–3,000 rpm** (the cut's +0.62 / +0.81 / +1.09), −0.13 and
-−0.63 above — against a threshold of 4 and more. A band never learnt
-runs on band 1's correction; which of the bands above 2,520 rpm are
-learnt is not on the bus. **So nothing in the wheel's handling is
-wrong, and the wheel is not what makes the counts off the idle** —
-they follow the closed throttle's flag (S3, *The same 64 against
-the closed throttle's flag*), and not its spark (`115`). The display's Rough on the overrun is
-the wheel's, as E12 has it.
-
-**What is left to change, and last** (*the owner*, 22/12 evening: the
-gate at which 014 counts is moved last — the counts may be the car's
-jerk): misfire detection's load gate from 1,520 rpm (the curve at
-`0x9380`: 31 / 31 / 32 at 1,520 / 2,000 / 3,000 rpm) raised to about
-44, which would drop the counts at a flip and at a lift and leave the
-idle's and every loaded cell's. **Release 7's drive is read** (`115`):
-the spark no longer steps at the flag and **the counts did not fall with
-it** — 3.0 a minute beside a flip at that load for 3.7 before (S3), though
-what crosses the threshold there fell from 15 to 4 a minute; the 4 left
-are weak strokes at the lean end of the lambda loop's swing at a light
-load (S3, 23/12; C35). So
-the gate would silence counts whose cause is not named and which he does
-not feel as such; it gives the drive nothing, and **it stays last**. With that image, 204.1 whole (`C012`, `C013`) on two spare bytes
-of 0x6B6, for the bands.
-
-**The trim's target at the wheel's term — replayed 22/12, at the
-owner's question** (is nought the wrong target with the wheel in 202,
-and what would the overrun's figures have done to `IdleHealth`;
-`engine-health/open.md` S4, *The pair's term with the fuel counter
-standing*; S1, *The target, were it the wheel's*). With the fuel
-counter standing the term is one figure on every drive, to a few
-hundredths: +0.49 at 1,500 rpm to +1.5 at 4,250. **At the idle about
-0.15** (0.12–0.22, by its law and by the mark's level). Replayed over
-eight warm stops with that as the target, the trim stands **0.7 of a
-step lower on 1 and 4 and higher on 2 and 3**, the cylinders level by
-the mark (highest less lowest 4.0 → 2.4 points), **the four's weak
-strokes the same** (2.27 → 2.36 a thousand) **and `IdleHealth` 1.7 to
-3.6 higher on every stop**: the grade is made of the bus's raw steps,
-the same wheel whole in them. The overrun's figures as they read (0.5
-and over) make every figure worse. **So for the trim: nothing** — a
-target of a cylinder's own stays closed (was C22), now with its
-figures.
-
-**For what is sent, his other half of it** (the ECU works the term out
-and the bus carries the figures less it): a curve of ten points by
-engine speed, the same on every drive, taken off the four words. *In
-the ECU*, before 0x6B5 is filled, 202 by VCDS left the code's
-own — a few dozen bytes and the curve (*reasoned*, not written), with
-an image written for another reason; taken off the words themselves it would move the counts
-and the trim too, which is the desk reading's to judge first. *Or with
-no image*: the same curve in `ecuframe.py` and in the converter (E12).
-**What it gives**: Rough on the display that is the cylinders' once the
-car moves, and the lift's counts no longer on 1 and 4 if the words
-themselves are corrected. **What it shows then** (S4, half of (1 + 4)
-− (2 + 3) under load against the overrun's): under load the pair reads
-the other way — 2 and 3 the rougher by 0.3 to 0.4 a cylinder at
-2,000–2,500 rpm and part load, by nearly 2 at 3,500–4,000 — which is
-the engine's or the crankshaft's twist, not told apart. **Left as it
-is** (*the owner*, 22/12, with the replay read: the trim's nought is
-fine, and the figures are sent as the ECU has them); the desk reading
-above stands as a proposal.
-
-### C26. The knock at part throttle — read, and no cell to change
-
-*New 22/12 (the display: Knocks 7 on each of the day's two drives, none
-in the first's one pull and the second without a pull — the owner);
-read on the frames the same evening (`engine-health/open.md` S4,
-*`103`'s spell read step by step*; S5).* **`103`'s 28 knocks at part
-throttle were three knocks and one stored value**: three single steps
-at 3,925 rpm, `A6` 71–90, in 5th at 128 km/h, the retard to 10.5 °CA —
-and that value put back about twenty-five times in the next three
-minutes, each return over the control's load booked as a knock by
-`ecuframe.py --knocks` until its rule was changed the same evening
-(a knock is one step with the control working; `103` 7 knocks and 42
-values put back by it). On all eleven drives with the frame:
-2,680 s at part throttle over the control's load, cylinder 2 retarded
-for 48 s (23 s by 6 °CA and more), 44 of them on `103`; nine single
-steps at most. During the three knocks cylinder 2's window read 84–100
-for cylinder 1's 32–36 — S5's noise, standing for seconds. **So no
-cell of the spark map is proposed**: there is no cell that knocks, one
-spell in 45 minutes of such driving, and its cost was a stored 10.5°
-on one cylinder for three minutes. **What the display's 7 a drive
-are** is not known without a capture — knocks, or a stored value
-counted at each return (the converter counts every rise through its
-version 6.0; the ECU's steps since 7.0, in the car from 23/12 —
-`frames.md`, *0x607*).
-**An option, not a recommendation**: the knock threshold for cylinder
-2's slot (`0xA0B5`, a row an engine speed: 171 / 170 / 171 at 2,760 /
-3,440 / 4,280 rpm, where its neighbours hold 174–176) raised to 174 on
-those three rows — 4 to 5 % more of the window's level before a knock
-is booked (`ecu/README.md`, *Knock control*, *What counts as a knock*);
-it would take a second spell to say it is needed. *General*: 10° of
-retard held on one cylinder at a cruise costs its work and heats its
-exhaust; knocks that decay at once cost nothing.
-
 ### C30. The closed throttle's flag — what release 7 leaves
 
 *New 22/12 night, with release 7 (`ecu/README.md`, *The closed
@@ -531,9 +401,9 @@ the flag (the overrun's fuel cut armed — held to the load since release 9 —,
 dashpot). **Release 7's drive** (`115`, 22/12 night;
 `tools/closedflag.py`): the step gone at the median over the cells moved,
 4.5 °CA left at a load of 22–26 (23 flips) and 13.9 under 22 (12); the
-jerking at a held pedal gone, at a release the same, *the owner*. **So neither
-is asked for by the held pedal**; the first is what is left of the spark's
-part in S31's jerk — it falls from 25° to 10–16° in a tenth or two as the
+jerking at a held pedal gone, at a release the same, *the owner*. **So nothing
+more is asked for by the held pedal**; what follows is what is left of the
+spark's part in S31's jerk — it falls from 25° to 10–16° in a tenth or two as the
 load goes through 26 to 22:
 
 - **The column at load 22 raised too** (*the owner*, 22/12 night: "by
@@ -544,69 +414,21 @@ load goes through 26 to 22:
   cut, the fall to the idle with the clutch in — the engine pushes on
   a little longer and the speed falls a little slower into the idle's
   rows; `afterpull.py` and the start would be what it is read on.
-- **A time on the switch, in the code** — the flag cleared only once
-  the switch has stood open for some passes, or set only once it has
-  stood closed (the routine at `0x18449`–`0x1849D`: today each in the
-  pass that sees it). It would stop the chatter itself, for the spark
-  and for everything else that reads the flag. *Against*: a patch in
-  the factory's own routine, where every image so far has only added
-  code beside it; the same flag arms the fuel's cut and the idle
-  control, so a late flag is a late cut and a late catch of the idle —
-  each to be read on the car; the audit before a write.
 
 *Not recommended now*: with the clutch in the engine speed already rises
 a little more on release 7 (48 rpm for 33 at the median, S31), and the
-column at 22 raised would add to it; a time on the switch is the aim of
-release 9 by a longer way.
+column at 22 raised would add to it. *The other way, a time on the switch, was
+closed 24/12 (*Declined*).*
 
-### C34. The fuel back at a pedal taken up again under the switch
-
-*New 23/12, found while release 9 was run at the desk (`ecu/README.md`,
-*The overrun's fuel cut*, *What it leaves*).* Release 9 changes how the
-cut begins, not how it ends: with the closed-throttle flag set it ends
-only by the engine speed, about 1,320 rpm warm, the load not asked. So a
-pedal let go for the wait, then taken up only as far as the switch,
-finds the injectors shut until it goes past the switch. **The change
-would be** the load asked at the end too (`0x215E3`), above a limit of
-the same kind. *Against*: the room there is 23 bytes and holds it only
-without the factory's guard against an overflow; and how often it
-happens was not known. **Read on release 9's drive**
-(`116`, 23/12): seven cuts in 21 minutes went on for 0.3 to 2.7 s with the
-plate taken up 3 to 4° under the switch, eight on `115`; each ended as the
-switch opened. **He felt no jerk at a held
-pedal on that drive, so nothing asks for it**; the jerk at a release stays (S31).
-
-### C35. A smaller swing of the lambda loop at a light load
-
-*New 23/12, from the counts at the closed switch (`open.md` S3, *Read
-again at the desk*).* Off the idle the loop still moves the fuel by the
-factory's ramp and jump, about 3 % at a jump; the idle alone has had the
-smaller ones, since `85` (`swing6`). At 1,450–2,500 rpm and `A6` 24–45
-the weak strokes the ECU counts gather at the lean end of that swing: 13
-of `115`'s 18 within 0.24 s after the jump back to rich. **The change
-would be** the ramp and the jump lower in the light-load cells of the two
-gain maps (`0xA593`, `0xA5E7`), their ratio kept, as at the idle. *What it
-would give*: at most the counts there, from 4 to about 1.5 a minute if
-the lean end behaved as the rest does (*reasoned*, on `115`; **on `116` only
-three of nine fell there, so it would be less**); **nothing he feels is
-tied to them**. *Against*: the loop slower to follow a change of load,
-and the catalyst's own need of a swing; which cells, and how the change
-sits beside the idle's, is not read yet. **Release 9's
-drive** (`116`, 23/12) weakened it (`open.md` S3, *On release 9*); only if
-the counts are worth an image to him.
-
-### C39. The idle's trim: each stop begun on the centre, and a wider reach
+### C39. The idle's trim: each stop begun on the centre
 
 *New 24/12; the centre and the step of two are in release 11
-(`ecu/README.md`, *Release 11*). What is left of it, neither asked for:*
-- **Each stop begun on the centre** instead of the last stop's end is worth a
-  little more in the replay than the centre itself (0.50 for 0.58 of a unit on
-  the night of 23–24/12; `engine-health/open.md` S1, *The trim on release 10*),
-  since a stop's beginning asks for another four than its end. It is new code,
-  and it would replace C24.
-- **The reach from 4 to 6** wants 124–140 widened in the ECU's code, and
-  CylConfig made anew: one digit a cylinder, 1 to 9, holds four steps either
-  way and no more. With the new centre there is little left for it.
+(`ecu/README.md`, *Release 11*), the wider reach closed the same day
+(*Declined*).* Each stop begun on the centre instead of the last stop's end is
+worth a little more in the replay than the centre itself (0.50 for 0.58 of a
+unit on the night of 23–24/12; `engine-health/open.md` S1, *The trim on release
+10*), since a stop's beginning asks for another four than its end. It is new
+code. **Read on the second drive's warm stop first** (`plan.md`, *Next*).
 
 ### C41. Cylinder 4 given a step or two of fuel back at a light load
 
@@ -620,64 +442,6 @@ one `part` cell a cylinder, so it can try the step on the road but not the
 light load by itself. *What it would give*: an evener light cruise; *against*:
 the mixture there a step or two apart again, and nothing he feels is tied to it.
 **Only after the second drive has shown it with the A/C off** (`plan.md`, *Next*).
-
-### C38. What the tuning over CAN leaves to be thought of
-
-*New 23/12, what was left of C32 when the search itself was taken into
-`plan.md` (*the owner*, the same day; the search done the night of 23–24/12).*
-None is asked for:
-- **the ECU stepping the spark by its own knocks**, as it trims the idle's
-  four bytes: up a step after so many clean seconds, down at a knock, by row
-  and kept. It would find in months what the search finds in two drives, and
-  keep it by the season — its worth is the warm air, where the ECU's own
-  maps have 2 to 4 % of torque between today's spark and the cold air's
-  (`ecu/sparkmap.py best`);
-- **a numbered set for a tank of 95**: the rows a few steps later, chosen
-  over CAN before the start.
-
-### C37. The spark at full throttle by cylinder — 2 and 3 held, 1 and 4 given back
-
-*New 23/12, the owner's: 2 looks the best filled and so the one that
-knocks, and the spark is taken from all four for it; could 2 have a
-standing correction of its own, at load? **Not in release 10, his word
-the same day: it stays a proposal.***
-
-**What the drives say** (`ecuframe.py --knocks`, single steps at `A6` 110
-and over, 4,800–5,900 rpm, before release 3's row): **1 / 11 / 8 / 1
-knocks on cylinders 1 / 2 / 3 / 4** (`97`–`101`; every one in intake air
-over 12 °C). So it is the two middle ones, not 2 alone, and 3 is the weak
-one at the idle. *The best filled* does not explain that; the middle pair
-running hotter between its neighbours would (*general*), and the
-compression was 12 bar on all four (17/9/2026). Since release 3 one knock
-in 138 s over 12 °C: nothing left to cure, only spark to give back.
-
-**What it would bring, by the ECU's own maps** (the best spark, slot
-`0x0358`, and the curve of what a later one costs, `0x035A`; `ecu/README.md`,
-*How far the spark stands from the ECU's own best*): in cold air the spark at
-full throttle stands 7 to 9 steps after the ECU's best at 4,000–5,400 rpm and 4
-at 6,000. What release 3 takes in warm air, given back to 1 and 4 alone, is
-0.9 to 1.0 % of the engine's torque at 20 °C of intake air, 1.5 to 1.6 % at 30
-and 2.1 to 2.3 % at 40, at 5,000–5,400 rpm. *Not measurable on the bus.*
-(Corrected 23/12: this said "at the ECU's best within a step" and a third of
-those gains; the map's axes had been read wrongly.)
-
-**Can it be done: yes, in one place.** The ignition routine adds each
-slot's own knock retard to the common spark at `0x0F1F2` (`LDBZE
-F0,CDF7[F0]`, five bytes, `E0` the slot); a signed step of the cylinder's
-own is added there, from four cells reckoned once a pass beside the
-tuning's spark, with 855 bytes erased in the same bank (`0x0FCA9`). The knock
-control goes on as it is, over it. **Its cells have room without a new
-frame**: the tuning's four "full throttle low" fuel cells are nought in every set
-thought of; they become the four cylinders' spark at full throttle, fading
-in from 4,000 rpm to 4,600. Held to −4 to +4 steps, ahead of the ECU's best
-never.
-
-- **It would be a write of its own**, and the kept record would mean
-  another thing (its seed, the release, tells the two apart).
-- **To read first**: which registers the ignition routine has free there —
-  it is the most time-bound code of the ECU —, and that 0x280's `b4 − b1`
-  (`knockbus.py`) then shows the standing step as well as a knock's.
-- **Judged by** the knocks of 1 and 4 in warm air, the rule 0.3 a 10 s.
 
 **What no image can do**: for a seat, a guide or a ring the software
 only moves the margin — the fuel, the spark, the swing, the detection
@@ -854,7 +618,7 @@ are missing once the car moves; each needs program memory (E7).
 - **The knock outside a pull**: `Knocks` counts them (7 on each drive of
   22/12) with no engine speed, load or cylinder kept — the largest
   retard outside a pull with its cylinder and the engine speed it came
-  at, on page 5 beside the pull's. C26 needs it or a capture.
+  at, on page 5 beside the pull's. Without it only a capture says.
 
 **The gesture that switches the ECU's trim and the four bytes on the
 display** (were E10 and E11 here) **are in the car since 22/12/2026**:
@@ -973,7 +737,7 @@ and the loop's state, the front probe at full throttle against where
 seconds spent in each cell** — and `changecheck.py` a figure or two from
 it (the two contrasts at `A6` 40–90, the lift's counts a drive). About
 200 lines on what the tools already read, and its test on `109`. It is
-what C25, C26 and C30 would be read on (the fuel by cylinder has `tools/probedrive.py`).
+what C30 would be read on (the fuel by cylinder has `tools/probedrive.py`).
 
 ### F10. Readiness in words
 
@@ -1056,6 +820,45 @@ is ever made for another reason**, by what it would give:
 
 ## Declined, settled or tried — not to be proposed again
 
+**Closed by the owner, 24/12/2026, section C gone through** (each as it stood,
+with its figures: [this file at 9dfa373](https://github.com/PoJD/aqyecu/blob/9dfa373/docs/proposals.md)):
+
+- **The coil's charge at the idle** (was C19) — a low chance: the coil, the
+  leads and the plugs are new and moved nothing, so the spark's energy is not
+  short by a fault.
+- **The trim on a warm engine alone, its four kept through a cold start** (was
+  C24) — release 11's centre and its step of two bring a stop level sooner;
+  what is left of the question is C39.
+- **The crank wheel's pair in the ECU's roughness** (was C25: misfire
+  detection's load gate raised off the idle, the figures sent less the wheel's
+  term) — read: the ECU handles the wheel as designed, the gate would silence
+  counts he does not feel, and the trim's target at the wheel's term gave
+  nothing in the replay (`ecu/README.md`, *Misfire detection*;
+  `engine-health/open.md` S4, *The pair's term*). The display's side is E12.
+- **The knock at part throttle** (was C26) — read: no cell of the map knocks;
+  `103`'s 28 were three knocks and one stored value. The threshold for cylinder
+  2's slot (`0xA0B5`, to 174 at 2,760–4,280 rpm) was an option for a second such
+  spell.
+- **The fuel back at a pedal taken up again under the switch** (was C34) — he
+  felt none of the seven such cuts on `116`.
+- **A smaller swing of the lambda loop at a light load** (was C35) — `116`
+  weakened it, three of nine counts at the lean end for 13 of 18, and nothing
+  he feels is tied to them.
+- **The spark at full throttle by cylinder** (was C37, his own idea) — 1 to 2 %
+  of torque in warm air, not measurable on the bus, for a change in the ECU's
+  most time-bound code; and 1, to which it would give spark back, knocked on
+  `130` and twice on `132`.
+- **The ECU stepping the spark by its own knocks, and a numbered set for a tank
+  of 95** (was C38) — much code for a spark already found by driving; he drives
+  on 100.
+- **The trim's reach from 4 steps to 6** (was C39's second half) — little left
+  for it with release 11's centre, and CylConfig would have to be made anew.
+- **A time on the closed throttle's switch** (was C30's second half) — a patch in
+  the factory's own routine that would delay the fuel's cut and the catch of
+  the idle too; release 9 reached its aim, the held pedal, another way.
+
+**Closed before**:
+
 - **The two adaptations given where 032 stands** (was C28: the fuel's
   two constants in the image brought to the cells, so that 032 rests
   nearer nought) — **closed by the owner, 22/12 night, for the second
@@ -1119,7 +922,7 @@ is ever made for another reason**, by what it would give:
   its variant with a target of each cylinder's own (was C22) — closed by
   the owner, 22/12: the trim stays as it is; **a target at the crank
   wheel's term, and the roughness sent less it**, replayed the same day
-  and left by him too (C25). The ECU's count is the tail
+  and left by him too (was C25, above). The ECU's count is the tail
   of a cylinder's mean roughness, so a rule on the counts would settle
   within a step of the rule that runs; the four's count is the same on
   the base, on B and trimmed, and a second trimmed stop did not take 3
