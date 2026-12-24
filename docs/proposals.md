@@ -115,7 +115,9 @@ until he names it.**
 **Section C cleared, 24/12** (*the owner*): C19, C24, C25, C26, C34, C35, C37
 and C38 closed, with C39's wider reach and C30's time on the switch
 (*Declined*, below). Left in it: C20, C21, C30's column at load 22, C39's stop
-begun on the centre and C41, the last two for release 11's second drive.
+begun on the centre and C41, the last two for release 11's second drive;
+**C42 and C43 new the same day**, with C20 read, at his question what could
+still calm the idle.
 
 **Read against what is sold** (*the owner*, 22/12 night: the converter,
 the display and the ECU's images held against the vent gauges, trip
@@ -359,14 +361,24 @@ estimate**, read off its odds (*The review of 10/12*).
 
 ### C20. When the fuel is injected, at the idle
 
-*New 21/12, the same question.* If 3's fault is how its fuel is
-prepared — deposits on the valve's back that soak it up and give it
-back unevenly (H13) — then where in the cycle the injector opens
-matters: onto the closed hot valve with time to evaporate, or into the
-open port past the deposit (*general*). *Not read*: where the ECU sets
-the injection's phase and whether a cylinder could have its own. A
-desk step first; two cold stops bear on it (`102`, `107`: 4's extra over
-1 absent cold on both, 2 less 3 the bytes' own on the first alone).
+*New 21/12; the desk step done 24/12 (`ecu/README.md`, *When the fuel is
+injected*).* If 3's fault is how its fuel is prepared — deposits on the
+valve's back that soak it up and give it back unevenly (H13) — then where in
+the cycle the injector closes matters. **Read, on release 11 at the desk**: the
+ECU holds the end of the injection to an angle by one map, `0x98FA`, a tooth
+(6°) a unit; at the idle it ends 37° before the top dead centre between the
+exhaust and the intake stroke, from 1,600 rpm 80 to 98° before. **Four bytes
+move the idle's alone**, all four cylinders together; one cylinder apart would
+be code. **No recording says what it does**: it stood where the factory put it
+on every one of them, so nothing of ours can predict it. **First, at the
+desk**: whether the car injects 1 and 4 a turn away in the cold, as the
+emulator does (*not explained* there) — then the cold starts hold such a change
+already. *General*: fuel onto a closed valve burns steadier than into an open
+one, and inside the closed part the emissions of a fast idle hardly followed
+the timing (SAE 2006-01-3400, by a search's summary of it) — so little is as
+likely as much; *reasoned*: one in four that it shows. **The change would be** 42 to 52 (98° before) and back, read by C43.
+Two cold stops bear on it (`102`, `107`: 4's extra over 1 absent cold on both,
+2 less 3 the bytes' own on the first alone).
 
 ### C21. The clearing's frame held to its length
 
@@ -442,6 +454,46 @@ one `part` cell a cylinder, so it can try the step on the road but not the
 light load by itself. *What it would give*: an evener light cruise; *against*:
 the mixture there a step or two apart again, and nothing he feels is tied to it.
 **Only after the second drive has shown it with the A/C off** (`plan.md`, *Next*).
+
+### C42. The idle's spark stabiliser made softer, the lambda swing smaller with it
+
+*New 24/12 (the owner: what in the ECU could still calm the idle — the
+misfires, the cylinders' unrest, `IdleHealth`).* Read on 23 captures of ten
+kinds of image (the idle's spark, its gain, the fuel) with a model of the idle fitted for it
+(F14; scratch scripts, not kept).
+- **What is left of the grade is the burn's own scatter.** `115`: 26.2 on the
+  mean step, 22.7 of it with the steady pattern over the cylinders taken out,
+  and that pattern is about the crank wheel's own size: the trim has little
+  left to level. Of the scatter most is new at each stroke; the ECU's answer
+  adds the rest.
+- **The stabiliser** (the curves `0xA9D5`, `0xA9E3`, `0xA9F1`, fifteen bytes,
+  never changed) was only ever made steeper, by the idle's rows (`70`, `74`:
+  worse). **At about half its present lever**:
+  the scatter of the steps −7.5 % (−5 to −10), and with the burn's scatter 8 %
+  less about a third fewer deep strokes; **the slow swing the seat feels +20 %**
+  (+14 to +26). *An extrapolation*: no image has stood under the present lever, and
+  what ties the burn's scatter to it (0.72 ± 0.14 rpm a unit of the original's
+  lever) rests on images whose spark was mostly later as well.
+- **The lambda swing**, 6 / 20 now: at two thirds the slow swing −8 %, at one
+  third −12 %; deep strokes 3 % fewer at most. The same reckoning gives −17 %
+  for the step from the factory's to 6 / 20, measured −16 (`81` to `85`).
+  *Against*: the loop takes a real error back as much slower.
+- **The two together** about cancel in the slow swing and leave the gain in the
+  scatter. *Not shown at the desk*: the emulator's idle does not enter the
+  state in which the stabiliser fires by time, so its curves there move nothing.
+
+### C43. Two settings against each other in one stop, the ECU changing them
+
+*New 24/12.* C20 and C42 are a few per cent each, and two drives differ by
+about that: the burn's scatter by 6 % from drive to drive, the steps by 4. **In
+one 20-minute stop, one minute against the next with nothing changed, the two
+halves differ by 2.3 and 2.6 %** (22 pieces of ten captures). So the ECU would
+change between A and B by itself every two minutes and say which on 0x6B2 or
+0x6B6: the injection's end, the stabiliser's gain, the swing. A difference of
+5 % shows in one stop, 3 % in three. *What it takes*: our code behind three
+lookups and three cells in the tuning's record, all at nought until asked for;
+the design first, the gate as ever. **It is also what F14 lacks**: changes made
+on purpose.
 
 **What no image can do**: for a seat, a guide or a ring the software
 only moves the margin — the fuel, the spark, the swing, the detection
@@ -785,6 +837,29 @@ pace, which it has since 23/12 (`ecu/README.md`, *The car's pace*). An upshift
 drawn by hand is one of the gate's checks already. A few hours of a session for the first drive, no work on
 the car. **Of use when an image changes something that depends on time** —
 the cap, the cut, the trim —, less for a cell of a map.
+
+### F14. A model of this idle to ask "what if" — in place of a language model of our own
+
+*New 24/12 (the owner: a small LLM over the recordings and the emulator, to be
+asked how the car would answer a change).*
+- **Why not one trained on the recordings**: it can be done, and would learn
+  what the bus looks like under the maps that were driven. What it is to answer
+  is a map that was not, and of those there are about thirty, not five
+  gigabytes. It would answer C20 as surely as anything else, and no recording
+  holds a word on it.
+- **What would answer**: the ECU as it is (`ecu/m59ecu.py` runs the image
+  itself), the engine as a small model fitted to the strokes, and Claude asking
+  the two in words. **Tried 24/12 on the idle**: a stroke from the twelve before
+  it and the spark's lever. Each kind of image left out in turn and predicted
+  from the others, its burn's scatter given: the steps' scatter to 3 % at the
+  median (13 at the worst, `74`), the slow swing to 5 % (10), 2–4 Hz to 8 %
+  (23).
+- **What it would be**: `tools/idletwin.py` — `fit`, `score` (the left-out
+  test, printed with every answer), `ask` with the change. **Every answer says
+  which it is**: inside what was driven, outside it, or never seen — then no
+  figure. The misfires, the seat's band, the grade and the cylinders' split.
+- **What it would not say**: what a valve does, a cold engine, knock.
+F11 is its other half: the ECU driven by a recording.
 
 ## G. A new board — closed 18/12/2026
 

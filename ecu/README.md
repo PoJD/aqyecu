@@ -429,6 +429,37 @@ axes are held against the figures above every time. A recipe may move
 cells of both maps; `spark_recipes.json` keeps them apart (`spark`,
 `air`).
 
+## When the fuel is injected — read at the desk 24/12/2026
+
+Asked by the owner (what in the ECU could still calm the idle; C20 of
+`docs/proposals.md`). **Release 11 run whole on `m59ecu.py`**, the crank's angle
+taken as each injector's latch is written; scratch scripts, not kept.
+
+- **The end of the injection stands at an angle, the start follows from its
+  length.** Before the top dead centre between a cylinder's exhaust and intake
+  stroke, warm: 36–38° at 780–860 rpm, 41 at 960, 49 at 1,100, 61 at 1,300,
+  81 at 1,600, 91 at 2,000, 96 at 2,600 — 6 to 8 ms at every speed. The
+  load moves it by a tooth at most. All four alike, warm; 2 and 3 at any
+  coolant.
+- ***Not explained*: 1 and 4 a turn away in the cold.** From about a second
+  after a start their latches are written at times 360° from there: 0.4 s long at
+  84 °C, coming and going at 28–39 °C, for the whole 14 s run at 7 and 23 °C;
+  at 1,100 rpm and −14 °C not at all. Whether the car does it or the desk (its
+  camshaft mark, a state of the start not there) is *not known*. If the car
+  does, its cold starts hold the only change of the injection's time on file.
+- **Which dead centre** is the ECU's own: cylinder 1's retard cell (`CDF7`)
+  held at another value moved the spark at the dead centre one turn away from it.
+- **The map is `0x98FA`**: engine speed 800 / 1,400 / 2,000 / 3,000 / 4,000 /
+  5,000 rpm, load (type 166) 30 / 40 / 60 / 90, data at `0x9908`: 42, 48, then
+  52, the same in every column. **A unit is a tooth, 6°, earlier.** Tried: the
+  first row at 45 / 48 / 52 / 56 ended it 18 / 36 / 60 / 84° earlier at 795 rpm;
+  the spark and the load stood, no reset; at 2,600 rpm nothing moved. Between
+  800 and 1,400 rpm the change fades out.
+- **Nothing of it was ever changed**, by the 2018 remap (the same bytes) or
+  here, so no recording of a warm idle says what it does. *Not
+  read*: the code between the map and the latch (`0x02D9E`), and what sets it
+  in a start.
+
 ## Which rows the idle runs on — read 13/12, settled 14/12
 
 **Measured** (`70`, `stagez-8-idle.bin`; VCDS 003 at the warm stop,
