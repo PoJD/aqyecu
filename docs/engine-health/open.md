@@ -5126,8 +5126,9 @@ full throttle in 4th and 5th where the step acts; a step 0.75 °CA earlier).
   1 one, 4 none**; seven of them on `129`'s +3 / +4 / +2, six on 2. At nought
   (`120`, nineteen pulls) two at full throttle, 2 at 5,216 rpm and 3 at 5,879,
   and two on 2 at part throttle.
-- **What becomes of it** is his word (24/12): into the next image's main map,
-  the warm air answered by the intake-air map (`plan.md`, *Next*).
+- **What became of it**, on his word (24/12): into release 11's main map, the
+  warm air answered by the intake-air map (written 24/12, 03:38; *Release 11
+  read*).
 
 **The whole range gone through** (24/12, *the owner*: anything else in the
 engine's running that is worth going through or mending; the drives of
@@ -6582,6 +6583,13 @@ hard use burns them off (*general*).
   and answer more fuel** — what a deposit that soaks or deflects the
   spray, or holds a valve off, gives, and not a cylinder short of fuel.
   H1's valve reads the same; the cause is not named by it.
+- **24/12, when the fuel is injected** (*read at the desk*,
+  `../../ecu/README.md`, *When the fuel is injected*): at the idle it ends 36–42°
+  before the dead centre between the exhaust and the intake stroke, about as the
+  inlet valve begins to open (*reasoned*), later than anywhere else on the map — and
+  the same on all four cylinders and on every image the car has had. No capture
+  says, then, whether a deposit that soaks the fuel up answers to it: **neither for
+  nor against**. An earlier end would ask it (`../proposals.md` C20).
 - **Against:** a detergent premium fuel since 2017; compression even;
   **the strong first 44K tank changed nothing** (23–24/10, ~450 km,
   `IdleHealth` 70–80).
@@ -8514,7 +8522,8 @@ second frame and the clearing over CAN since that evening**
 original's cells), **the front probe at every conversion since
 21/12** (`…-wot4-air-tel7`, `102`, `103`), **the idle's four bytes trimmed
 by the ECU itself since that night** (`…-air-tel8`, `104`–`114`), **the
-fuel and the spark moved over CAN since 23/12** (`…-tel9`, `120`–`130`);
+fuel and the spark moved over CAN since 23/12** (`…-tel9`, `120`–`130`), what
+that found in the maps since 24/12 (release 11, `131`, `132`);
 **the trim left running, his word of 22/12** (*Next*); **Step 3, repair A — the cleaner soaked in 3's and 4's chambers
 and inlet ports, the upper intake off — with a BG EPR oil flush, in the
 spring** (*the owner*, 10/12 evening), read by a captured drive by the
