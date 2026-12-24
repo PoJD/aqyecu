@@ -376,7 +376,8 @@ emulator does (*not explained* there) — then the cold starts hold such a chang
 already. *General*: fuel onto a closed valve burns steadier than into an open
 one, and inside the closed part the emissions of a fast idle hardly followed
 the timing (SAE 2006-01-3400, by a search's summary of it) — so little is as
-likely as much; *reasoned*: one in four that it shows. **The change would be** 42 to 52 (98° before) and back, read by C43.
+likely as much; *reasoned*: one in four that it shows. **The change would
+be** 42 to 52 (98° before) and back, read by C43.
 Two cold stops bear on it (`102`, `107`: 4's extra over 1 absent cold on both,
 2 less 3 the bytes' own on the first alone).
 
@@ -459,8 +460,9 @@ the mixture there a step or two apart again, and nothing he feels is tied to it.
 
 *New 24/12 (the owner: what in the ECU could still calm the idle — the
 misfires, the cylinders' unrest, `IdleHealth`).* Read on 23 captures of ten
-kinds of image (the idle's spark, its gain, the fuel) with a model of the idle fitted for it
-(F14; scratch scripts, not kept).
+kinds of image (the idle's spark, its gain, the fuel) with a model of the idle
+fitted for it (F14; scratch scripts, not kept).
+
 - **What is left of the grade is the burn's own scatter.** `115`: 26.2 on the
   mean step, 22.7 of it with the steady pattern over the cylinders taken out,
   and that pattern is about the crank wheel's own size: the trim has little
@@ -471,9 +473,12 @@ kinds of image (the idle's spark, its gain, the fuel) with a model of the idle f
   worse). **At about half its present lever**:
   the scatter of the steps −7.5 % (−5 to −10), and with the burn's scatter 8 %
   less about a third fewer deep strokes; **the slow swing the seat feels +20 %**
-  (+14 to +26). *An extrapolation*: no image has stood under the present lever, and
-  what ties the burn's scatter to it (0.72 ± 0.14 rpm a unit of the original's
-  lever) rests on images whose spark was mostly later as well.
+  (+14 to +26). *An extrapolation*: no image has stood under the present
+  lever, and **the whole gain rests on one link**, the burn's scatter falling
+  with the lever (0.72 ± 0.14 rpm a unit of the original's lever), read on
+  images whose spark was mostly later as well. With the burn's scatter held
+  where it is the model gives the steps no gain at all, and the slow swing
+  rises all the same.
 - **The lambda swing**, 6 / 20 now: at two thirds the slow swing −8 %, at one
   third −12 %; deep strokes 3 % fewer at most. The same reckoning gives −17 %
   for the step from the factory's to 6 / 20, measured −16 (`81` to `85`).
@@ -859,6 +864,7 @@ asked how the car would answer a change).*
   which it is**: inside what was driven, outside it, or never seen — then no
   figure. The misfires, the seat's band, the grade and the cylinders' split.
 - **What it would not say**: what a valve does, a cold engine, knock.
+
 F11 is its other half: the ECU driven by a recording.
 
 ## G. A new board — closed 18/12/2026
