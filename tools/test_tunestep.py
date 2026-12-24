@@ -1,9 +1,9 @@
 """tools/tunestep.py: what it reads of one step of the tuning over CAN, and
-what it says next (docs/engine-health/plan.md, *The tuning over CAN*).
+what it says next (docs/engine-health/open.md S4, *Found by driving*, *The spark over CAN*).
 
 The fuel's windows are made up from a known imbalance and the way to the
 probe; the captures of a -tel9 image are pieces of older ones sent again in
-its frames (`test_busframes.reframed()`), as none exists yet."""
+its frames (`test_busframes.reframed()`)."""
 import collections
 import io
 import math
@@ -37,7 +37,7 @@ def windows(seconds, level, noise=0.0, t0=0.0, rpm=2300.0, load=55.0, seed=1):
     r, out = random.Random(seed), []
     for i in range(int(round(seconds / probedrive.WINDOW_S))):
         d = 20.0
-        z = (level + complex(r.gauss(0, noise), r.gauss(0, noise))) * g * \
+        z = ts.as_ripple(level + complex(r.gauss(0, noise), r.gauss(0, noise))) * g * \
             probedrive.way(rpm, load, lag, *way)
         out.append(probedrive.Window(t0 + i * probedrive.WINDOW_S, rpm, load, (z * d, d), (0j, d)))
     return out
@@ -64,15 +64,33 @@ class TheFuel(unittest.TestCase):
         for rpm, load in ((1900, 55), (2700, 55), (2300, 39), (2300, 75)):
             self.assertEqual(ts.fuel_of(windows(10, 1.0, rpm=rpm, load=load)), [])
 
-    def test_the_drive_of_109_reads_what_six_drives_did(self):
-        """1 less 4 at -3.5 and 2 less 3 at -2.9 on the maps as they are
+    def test_the_two_contrasts_make_ripples_of_their_own(self):
+        """The night of 23-24/12 (`120`-`130`, open.md S4): what stood, and the
+        ripple's size there, mV at 2,350 rpm and A6 57 -- which no age of the
+        probe's sample changes. The maps feed -3 and -3 there, the engine's own
+        part is -3.65 and +0.06."""
+        z = complex(-3.5, 2.0)
+        self.assertAlmostEqual(abs(ts.as_steps(ts.as_ripple(z)) - z), 0.0, places=9)
+        g, lag, way = ts.LAW
+        mv = abs(g * probedrive.way(2350, 57, lag, *way)) * 1e3
+        for four, read, err in (((0, 0, 0, 0), 9.98, 0.60), ((1, 2, -1, -2), 5.83, 1.00),
+                                ((0, 0, 0, 0), 9.81, 0.82), ((1, 2, -1, -2), 5.67, 0.44),
+                                ((3, 4, -3, -4), 8.04, 0.96), ((3, 1, -1, -4), 2.12, 0.48),
+                                ((3, 2, -1, -4), 0.50, 0.44)):
+            level = complex(-3 + four[0] - four[3] - 3.65, -3 + four[1] - four[2] + 0.06)
+            self.assertLess(abs(mv * abs(ts.as_ripple(level)) - read), 0.5 * err, four)
+
+    def test_the_drive_of_109_reads_far_from_level(self):
+        """1 less 4 near six steps and 2 less 3 near two on the maps as they
+        were: the night of 23-24/12 has them at 6.7 and 2.9 by the ripple's
+        size; on `109` the age of the probe's sample slipped by 3 ms
         (open.md S4, *The mixture by cylinder off the idle*)."""
         got = ts.read(os.path.join(FIXTURES, DRIVE))
         self.assertEqual(got.spans, [(0.0, NOUGHT, False)])
         s, z, _ = ts.reading(got.fuel)
         self.assertGreater(s, 120)
-        self.assertAlmostEqual(z.real, -3.5, delta=0.8)
-        self.assertAlmostEqual(z.imag, -2.9, delta=0.8)
+        self.assertAlmostEqual(z.real, -5.5, delta=0.8)
+        self.assertAlmostEqual(z.imag, -1.9, delta=0.8)
 
     def judge(self, four, level, seconds=240, noise=0.0, **before):
         """The two verdicts with `four` standing at `level`; `before`:
@@ -374,7 +392,8 @@ class TheLimits(unittest.TestCase):
             for r in rows:
                 self.assertIn(f"full {r}", ts.NAMES)
         g, lag, way = ts.LAW
-        self.assertAlmostEqual(abs(g) * 1e3, 5.42, delta=0.05)
+        self.assertAlmostEqual(abs(g) * 1e3, 4.36, delta=0.05)
+        self.assertAlmostEqual(abs(g * probedrive.way(2350, 57, lag, *way)) * 1e3, 1.55, delta=0.02)
         self.assertEqual((lag, len(way)), (ts.LAW_LAG, 3))
         self.assertFalse(ts.over(1, 40.0))
         self.assertTrue(ts.over(2, 0.0))

@@ -17,8 +17,9 @@ capture is what stands *now*, and the verdicts are for it. A capture without
 
 **The fuel, at part throttle** (`fuel C part`). The front probe's ripple
 once an engine cycle, over what one step makes of it there (`probedrive.py`'s
-way to the probe, `LAW`), is how far cylinder 1 stands from 4 and 2 from 3,
-in steps of the factor, 1/128: **0 is level**. Read on the windows at
+way to the probe, `LAW`, and what a step of 2 less 3 makes over one of 1 less
+4, `PAIR`), is how far cylinder 1 stands from 4 and 2 from 3, in steps of the
+factor, 1/128: **0 is level**. Read on the windows at
 `FUEL_RPM` and `FUEL_LOAD`, where the `part` cells act whole, with the loop
 at work and the engine steady. The error is a jackknife over pieces of
 `PIECE_S`, never taken under `FUEL_ERR`, what one drive differs from another
@@ -26,6 +27,15 @@ at work and the engine steady. The error is a jackknife over pieces of
 their mean). A step is worth asking for only where the contrast stands
 further from level than half of one and its error together; with an error
 over `FUEL_SURE` it says nothing yet, and over `FUEL_LEVEL` never *done*.
+**What the search of 23-24/12 taught it** (`120`-`130`, `open.md` S4): to
+then `LAW` had one gain for the two contrasts, a quarter too large for 1 less
+4, and said -3.8 where the cylinders stood 6.7 steps apart; both are now read
+from the sizes of the ripple over seven states of the four. **The phase still
+turns from one capture to another** -- by 21 to 38 degrees on `121`-`123`,
+half of it at most the age of the probe's sample, which -tel9 does not send --
+and a contrast far from level then lends the other up to two and a half
+steps: near level the reading holds whatever the turn, far from it STOP is to
+be expected and is right.
 **STOP**: the contrast did not move as it was asked to (by more than a step,
 `FUEL_MISS` errors where that is more) -- the scale is wrong, nothing further
 is named, the cloud reads it first. **What it cannot
@@ -76,8 +86,8 @@ frames, or the value two knocks had left stored, put back.
 one** (CLAUDE.md): this prints the cell and its value, `ecutune.py` asks.
 
 `--law FILE...` prints `LAW` anew from captures whose maps feed more than
-one contrast (`probedrive.fit()`): to be done once if the first drive on a
--tel9 image, at nought, does not read the maps' own two contrasts.
+one contrast (`probedrive.fit()`, with `PAIR` as it stands): where a drive at
+a known four does not read as those did.
 """
 import argparse
 import bisect
@@ -98,10 +108,18 @@ import probedrive  # noqa: E402
 import tipinscan  # noqa: E402
 from busframes import m59tune  # noqa: E402
 
-#: `probedrive.fit()` on `102`, `103`, `107`, `109`, `115` and `116` with the
-#: probe's lag in the middle: (a step's ripple, volts; the lag; the way).
-#: The engine's own part by it: 1 less 4 -0.7, 2 less 3 +0.6.
-LAW = (0.0013372 - 0.0052518j, 0.020, (14.0, 0.008125, 1.15625))
+#: (a step's ripple of 1 less 4, volts; the probe's lag; the way). The way is
+#: `probedrive.fit()`'s on `102`, `103`, `107`, `109`, `115` and `116` with the
+#: lag in the middle; the gain is `120`-`130`'s (24/12/2026): the ripple's
+#: *size* in the seven states of the four that stood for 180 s and more, which
+#: no age of the probe's sample changes, its phase that of `120`, `124` and
+#: `125`. 1.55 mV a step at 2,350 rpm and A6 57. The engine's own part by it:
+#: 1 less 4 -3.7, 2 less 3 +0.1 (one gain for both, fitted on the older
+#: captures alone, had said -0.7 and +0.6).
+LAW = (0.0015139 - 0.0040916j, 0.020, (14.0, 0.008125, 1.15625))
+#: What a step of 2 less 3 makes over a step of 1 less 4, beside the quarter
+#: turn between them: 1.30 times, 20 degrees on.
+PAIR = 1.2237 + 0.4405j
 LAW_LAG = 0.020
 FUEL_RPM = (2000, 2700)
 FUEL_LOAD = (40, 75)
@@ -260,6 +278,17 @@ def stretch_of(rpm):
     return knockbus.GEAR_BANDS[b] if b >= 0 else None
 
 
+def as_ripple(z, pair=PAIR):
+    """(1 less 4) + i (2 less 3), steps, as the ripple they make over a step
+    of 1 less 4's."""
+    return z.real + 1j * pair * z.imag
+
+
+def as_steps(z, pair=PAIR):
+    """`as_ripple()` taken back."""
+    return complex(z.real + pair.imag / pair.real * z.imag, z.imag / pair.real)
+
+
 def fuel_of(windows, law=LAW):
     """[(t, n, d)] of the windows the `part` cells act on whole: a window's
     ripple over a step's own there; added up, n / d is (1 less 4) + i (2
@@ -270,7 +299,7 @@ def fuel_of(windows, law=LAW):
         if (FUEL_RPM[0] <= w.rpm < FUEL_RPM[1] and FUEL_LOAD[0] <= w.load < FUEL_LOAD[1]):
             t = probedrive.way(w.rpm, w.load, lag, *way) * g
             n, d = w.sums
-            out.append((w.t, n * t.conjugate(), d * abs(t) ** 2))
+            out.append((w.t, as_steps(n * t.conjugate()), d * abs(t) ** 2))
     return out
 
 
@@ -678,7 +707,10 @@ def keep(cells, reads, got, tx, num):
 def law(paths, out=sys.stdout):
     maps = probedrive.maps_of(probedrive.RECIPE)
     wins = [w for p in paths for w in probedrive.read(p)]
-    g, own, way, _ = probedrive.fit(probedrive.cells_of(wins, maps), LAW_LAG)
+    cells = [(rpm, load, as_ripple(x), n, d)
+             for rpm, load, x, n, d in probedrive.cells_of(wins, maps)]
+    g, own, way, _ = probedrive.fit(cells, LAW_LAG)
+    own = as_steps(own)
     print(f"LAW = ({g.real:.7f} {g.imag:+.7f}j, {LAW_LAG}, "
           f"({', '.join(f'{x:.6g}' for x in way)})); the engine's own part 1 less 4 "
           f"{own.real:+.1f}, 2 less 3 {own.imag:+.1f}; {len(wins) * probedrive.WINDOW_S:.0f} s",
