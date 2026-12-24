@@ -660,8 +660,8 @@ change between A and B by itself every two minutes and say which on the bus: the
 stabiliser's law, the injection's end, the swing. A difference of
 5 % shows in one stop, 3 % in three. *What it takes*: our code behind the
 lookups and cells in the tuning's record, all at nought until asked for;
-the design first, the gate as ever. **It is also what F14 lacks**: changes made
-on purpose. *Being built* with C42. **The radiator fan is to be read off the
+the design first, the gate as ever. **It is also what the idle's twin lacks**
+(`tools/idletwin.py`): changes made on purpose. *Being built* with C42. **The radiator fan is to be read off the
 supply and its windows kept apart**: at 13.7 points it is larger than anything the
 ECU could change (A8).
 
@@ -686,8 +686,8 @@ fifteen seconds about it (*measured*, 14 runs), at 60 and more in 8 of the 14.
 
 *New 24/12.* Every write puts the learnt idle air at nought, and it may move by 512
 counts in one idle, so the first four to six warm stops begin with too much air:
-the engine hangs over its target and rings (`ecu/README.md`, *The learnt idle air,
-and what every write does to it*).
+the engine hangs over its target and swings there (`ecu/README.md`, *The learnt idle
+air, and what every write does to it*; the swing alone: C53).
 
 - **The change**: one byte, `0x716F` `82` → `8A`, 512 → 2,560 counts an idle. By the
   code's own 50 seconds it would then be 55 % of the way after a warm stop of one
@@ -816,6 +816,27 @@ times as slow** would take 34 % off the swing at gentle lifts and 11 at hard one
 foretold, 19 more measured. *Against*: the engine hangs in every change of gear, unless
 it is code that asks for a gear first. **Not now** — a guess with a certain price; most of
 the kick is the play, and no map takes that out.
+
+### C53. The stabiliser on from the moment it is armed
+
+*New 24/12*, found on the engine at the desk and then on the car (`ecu/README.md`, *An
+engine on its crank*). Come to a stop with too much air, the engine hangs over its
+target and swings ± 22 to 26 rpm every 1.2 s: the spark's stabiliser is armed but waits
+until the speed has once been under the target. Where it has, the same hang swings ± 8.
+
+- **The change**: two bytes. `0x2140A` `0B` → `00`, the jump that keeps it waiting goes
+  nowhere; `0x7215` `FF` → `5A`, the byte the factory left for it: not from 900 rpm up.
+- **What it gives**: that swing at 40 to 70 rpm over the target from ± 35 to 7–10 (the
+  image's whole program on the fitted engine, two arrivals; C42 beside it 4–5). The hang
+  lasts as long, the air has still to be taken away. Without the swing 60 and over would
+  be 3.5 % of the time for 4.0 (`engine-health/open.md` S1, *The jumps to 60 and 70*).
+- *Not known*: rolling in gear at 780 to 900 rpm with the pedal released it would be on
+  as well, where it is not today.
+- **C45's stand after a write takes the hang itself away**, and then there is little left
+  to swing.
+
+**Not now**: only beside another change, and only if a car with its idle air learnt
+still hangs.
 
 **What no image can do**: for a seat, a guide or a ring the software
 only moves the margin — the fuel, the spark, the swing, the detection
@@ -1154,37 +1175,33 @@ sent at that moment: the load, the spark, the lambda controller, the frames.
 - **It would not say what the engine does with it**: the recording's air and
   speed are the old image's. For the idle and the knock the car stays.
 
-*Reasoned*: the work is in the air mass meter's voltage from its grams a
-second, the wheel's speed inside a turn, and the start of the recording from
-the right kept RAM, with the desk at the car's
-pace, which it has since 23/12 (`ecu/README.md`, *The car's pace*). An upshift
-drawn by hand is one of the gate's checks already. A few hours of a session for the first drive, no work on
-the car. **Of use when an image changes something that depends on time** —
-the cap, the cut, the trim —, less for a cell of a map.
+**Three parts of it are there since 24/12**, in `ecu/m59loop.py` (`ecu/README.md`,
+*An engine on its crank*): the air mass meter's voltage from its grams a second, by
+the image's own table; the crank's speed inside a turn and the wheel's own error;
+the start from the right kept RAM — and the desk goes at the car's pace. *Left*: the
+recording as the input, its speed, air and plate put on the board and the answer
+read beside the car's. An upshift drawn by hand is one of the gate's checks already.
+A few hours of a session for the first drive, no work on the car. **Of use when an
+image changes something that depends on time** — the cap, the cut, the trim —, less
+for a cell of a map.
 
-### F14. A model of this idle to ask "what if" — in place of a language model of our own
+### F14. The idle's twin taken past the warm idle
 
-*New 24/12 (the owner: a small LLM over the recordings and the emulator, to be
-asked how the car would answer a change).*
-- **Why not one trained on the recordings**: it can be done, and would learn
-  what the bus looks like under the maps that were driven. What it is to answer
-  is a map that was not, and of those there are about thirty, not five
-  gigabytes. It would answer C20 as surely as anything else, and no recording
-  holds a word on it.
-- **What would answer**: the ECU as it is (`ecu/m59ecu.py` runs the image
-  itself), the engine as a small model fitted to the strokes, and Claude asking
-  the two in words. **Tried 24/12 on the idle**: a stroke from the twelve before
-  it and the spark's lever. Each kind of image left out in turn and predicted
-  from the others, its burn's scatter given: the steps' scatter to 3 % at the
-  median (13 at the worst, `74`), the slow swing to 5 % (10), 2–4 Hz to 8 %
-  (23).
-- **Being built, 24/12.**
-- **What it would be**: `tools/idletwin.py` — `fit`, `score` (the left-out
-  test, printed with every answer), `ask` with the change. **Every answer says
-  which it is**: inside what was driven, outside it, or never seen — then no
-  figure. The misfires, the seat's band, the grade and the cylinders' split.
-- **What it would not say**: what a valve does, a cold engine, knock.
+*The twin itself is built* (24/12, the owner: something to ask how his car would
+answer a change of the ECU): `tools/idletwin.py` and `ecu/m59loop.py` — what it is,
+how far it was off on every image already driven, what it may be asked and what it
+has answered: `ecu/README.md`, *An engine on its crank*. It speaks for a warm idle,
+standing, the A/C off, and for nothing else.
 
+- **What is left**: its engine off that idle. The program already goes through an
+  arrival, a start and a dab at the pedal on it, but there the engine is reasoned.
+  The recordings have what to fit it to (86 warm arrivals, 44 starts by 18/12): the
+  friction and the burn by the coolant, the air by the plate's angle.
+- **What it would give**: an answer to what the warm idle cannot be asked — C45, C50,
+  C53, the regulator's bytes over the target — before the car is.
+- **What no fit gives**: what a valve does, knock, the drive's play.
+
+*Reasoned*: a day of a session. **Of use when one of those is taken up**, not before.
 F11 is its other half: the ECU driven by a recording.
 
 ## G. A new board — closed 18/12/2026

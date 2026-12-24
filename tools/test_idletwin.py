@@ -85,6 +85,18 @@ class Run(unittest.TestCase):
         self.assertLess(f["step"], 1.0)
         self.assertEqual(f["falls"], 0)
 
+    def test_a_cylinders_next_burn_answers_the_one_before(self):
+        quiet = dict(slow=0.0, mid=0.0, mixs=0.0, mixn=0.0, loose=0.0)
+        burns = [(0.0, 0.0)] * 200
+        once = burns[:120] + [(0.0, -0.2)] + burns[121:]
+        work = lambda x, prior: [r[4] for r in T.run(T.rules(), 6, engine=dict(quiet, prior=prior), burns=x, settle=0,       # noqa: E731
+                                                     lambda_on=False)]
+        with_it, without = ([a / b for a, b in zip(work(once, k), work(burns, k))][120:129] for k in (-0.25, 0.0))
+        self.assertAlmostEqual(with_it[0], 0.8, places=6)
+        self.assertEqual(with_it[:4], without[:4])          # the other three do not know of it
+        self.assertAlmostEqual(with_it[4] / without[4], 1 + 0.25 * 0.2, delta=0.004)
+        self.assertAlmostEqual(with_it[8] / without[8], 1 - 0.25 ** 2 * 0.2, delta=0.006)
+
     def missed(self, **rule):
         """What one burn in a quiet idle that falls short by 0.3 does to the
         strokes round it, the speed and the spark: [(rpm, deg)] from its
@@ -110,6 +122,7 @@ class Run(unittest.TestCase):
         d, now = self.missed(fresh=0.23, tooth=0.23, cap=4.6), self.missed()
         self.assertGreater(d[1][1], now[1][1] + 1)
         self.assertGreater(min(x for x, _ in d), min(x for x, _ in now))
+
 
 class Figures(unittest.TestCase):
     def test_the_transform_against_the_sum(self):
@@ -186,7 +199,7 @@ class Table(unittest.TestCase):
 
     def test_the_answers_come_with_their_errors(self):
         for k in T.JUDGED:
-            for x in ("own", "blind", "change"):
+            for x in ("own", "blind", "own_change", "blind_change"):
                 self.assertGreater(self.table["misses"][k][x], 0)
         said = []
         got = T.ask(T.rules(swing=(6, 10)), self.table, seconds=60, seeds=(1,), out=said.append)

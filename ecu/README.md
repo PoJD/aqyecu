@@ -698,9 +698,10 @@ with is the learnt value alone**.
 - **Until then the engine comes to a stop with that much too much air.** The
   integral takes it away at some 150 counts a second; the speed hangs 50 to 270
   rpm over its target for up to 25 s and longer in the cold (the surplus against
-  the seconds over +35 rpm: r 0.86, 51 arrivals), and from 40 rpm over **the
-  regulator's P rings**: a swing of ± 20 to 27 rpm every 1.24 s, where it is 5 to
-  8 within 30 rpm. What that is to the display:
+  the seconds over +35 rpm: r 0.86, 51 arrivals), and from 40 rpm over **it swings
+  ± 20 to 27 rpm every 1.24 s**, where it is 5 to 8 within 30 rpm: the regulator's P
+  with nothing beside it, for the stabiliser waits until the speed has once been under
+  the target (*An engine on its crank*, below, has it on the car). What that is to the display:
   `docs/engine-health/open.md` S1, *The jumps to 60 and 70*; to a comparison of
   two images: `docs/engine-health/plan.md`, *After a change*.
 - **What could be turned**: the 512 (`docs/proposals.md` C45).
@@ -6683,7 +6684,8 @@ cannot say when it is.
   so our code takes no request until the next one.
 
 **What it does not have**: an engine — the crank turns as it is told and the
-sensors read what they are given; the air's pulsing, the meter reading the mean
+sensors read what they are given (for the warm idle it has one since 24/12:
+*An engine on its crank*, below); the air's pulsing, the meter reading the mean
 the car has at that engine speed and load; the immobiliser, whose answer the
 desk gives (`Ecu.key()`); the throttle body, whose faults are held as none
 and whose idle switch goes by the plate; the speedometer's pulses, whose speed

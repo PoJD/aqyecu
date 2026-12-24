@@ -116,6 +116,19 @@ class Work(unittest.TestCase):
         k = next(i for i, x in enumerate(d) if abs(x) > 0.05)
         self.assertAlmostEqual(d[k] / d[k + 1], 0.46, delta=0.06)
 
+    def test_a_cylinders_next_burn_answers_the_one_before(self):
+        def work(prior, short, prior_m=1e9):
+            e = m59loop.Engine(**dict(QUIET, prior=prior, prior_m=prior_m))
+            e.burns = [(0.0, 0.0)] * 40 + [(0.0, short)] + [(0.0, 0.0)] * 200
+            e, _ = turning(3.0, engine=e, spark=10.0)
+            return [r[m59loop.HEAD.index("work J")] for r in e.rows][36:49]
+        told, not_told = ([x / y for x, y in zip(work(p, -0.2), work(p, 0.0))] for p in (-0.25, 0.0))
+        self.assertAlmostEqual(told[4], 0.8, places=6)
+        self.assertEqual(told[:8], not_told[:8])            # the other three do not know of it
+        self.assertAlmostEqual(told[8] / not_told[8], 1 + 0.25 * 0.2, delta=0.004)
+        full = work(-0.25, -0.2, 0.01)[8] / work(-0.25, 0.0, 0.01)[8]
+        self.assertAlmostEqual(full, not_told[8], places=6)         # a full cylinder forgets
+
     def test_a_cylinder_left_out_costs_what_the_injector_cuts_showed(self):
         _, v = turning(14, spark=10.0, cut=0, **QUIET)
         v = v[-40:]

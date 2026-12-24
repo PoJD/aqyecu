@@ -58,23 +58,26 @@ CAR = dict(
     # air by image (five sparks, 9.6 to -4.4 deg) and the rpm a degree is worth, 20 readings from 13.3 to -4.4 deg
     work=2.441, m0=61.63, cs=1.1113e-3, adv0=38.44, bend=1.781e-3, bend0=10.2,
     al_s=24.0,          # deg after the dead centre where a change by the spark acts: 0.46 of it in the stroke's own half turn
-    al_n=42.8,          # ... and by the burn's own scatter: from what the last tooth before a mark knows of the half turn after it
-    al_f=53.7,          # ... and by a burn that falls short: later, for the last tooth before the next mark has read the deep ones whole
+    al_n=40.3,          # ... and by the burn's own scatter: from what the last tooth before a mark knows of the half turn after it
+    al_f=47.1,          # ... and by a burn that falls short: later, for the last tooth before the next mark has read the deep ones whole
     al_k=1.0,           # all three move with the spark, degree for degree (reasoned)
-    vman=10.57e-3,       # m3: the manifold as it acts on the slow swing; twice what one can hold, so more than it is in it
-    film=0.606, film_t=0.472,   # the share of the fuel that goes by the port's wall and its time, s
+    vman=11.0e-3,       # m3: the manifold as it acts on the slow swing; twice what one can hold, so more than it is in it
+    film=0.580, film_t=0.492,   # the share of the fuel that goes by the port's wall and its time, s
     p_res=7.0, eta_v=0.85,      # kPa of the manifold's pressure the residual gas takes, the filling of the rest: general
-    lam_slope=2.99, lam_quad=3.0,   # the work by richness x: 1 + slope (x - 1) - quad (x - 1)^2
-    delay=0.310, mix=0.0810,    # s: the gas's way to the front probe and its mixing there
+    lam_slope=3.07, lam_quad=3.0,   # the work by richness x: 1 + slope (x - 1) - quad (x - 1)^2
+    delay=0.302, mix=0.0846,    # s: the gas's way to the front probe and its mixing there
     plag=0.03, width=0.0053,    # s, and the share of lambda the probe turns over in: general
     scatter=1.0,        # the burn's own scatter: 1 is release 10 and 11's; it multiplies the next two (or four figures, 1 to 4)
-    sigma=0.0348,       # ... every burn's, a share of its work
-    fall=0.120, fall_depth=0.0846,      # ... and the share of burns that fall short, by how much of their work (the mean)
-    loose=0.0478, whole=67.5,   # torque on the crank that is not a burn's scatter at `al_n`, white: a half turn's, a share of `whole` J (a burn's work)
-    slow=0.0358, slow_t=4.44, mid=0.0137, mid_t=0.532,  # two slower parts of the work and their times, s
-    mixs=0.0030, mixs_t=0.855, mixn=0.0098,      # the mixture's own wandering, and each burn's at the probe alone
+    sigma=0.0363,       # ... every burn's, a share of its work
+    fall=0.117, fall_depth=0.0958,      # ... and the share of burns that fall short, by how much of their work (the mean)
+    loose=0.0457, whole=67.5,   # torque on the crank that is not a burn's scatter at `al_n`, white: a half turn's, a share of `whole` J (a burn's work)
+    slow=0.0422, slow_t=4.44, mid=0.0140, mid_t=0.501,  # two slower parts of the work and their times, s
+    mixs=0.0030, mixs_t=0.823, mixn=0.0097,      # the mixture's own wandering, and each burn's at the probe alone
     K=0.00061, lag=0.05,        # g/s of idle air a count of the regulator's sum (CEA8), s: the plate's
-    prior=0.0,          # what a cylinder's burn has of its own burn before, a share of that one's scatter
+    # what a cylinder's burn has of its own burn before: after a weak one it is stronger. From what the half turns four to six
+    # back foretell on the car, 0.7 with the spark at 10 deg (at 1,000 rpm cold too: it goes by strokes, not by time) and next
+    # to nothing at 5 and later, where the cylinder is fuller: less by e for every `prior_m` mg over 107
+    prior=-0.23, prior_m=5.0,
     offs=(0.0, 0.0, 0.0, 0.0),  # each cylinder's steady part of the work
 )
 CHARGE = 600.0                      # us of a coil's charge under which it gives no spark: assumed (the idle's are 4,200)
@@ -288,7 +291,7 @@ class Engine:
         q, m, sp = self.c, self.charge[c], self.sparked[c]
         lam = self.mixture(c, m, ecu)
         by, short = self.scatter(c)
-        n = by + q["prior"] * self.before[c]
+        n = by + q["prior"] * math.exp(min((107 - m) / q["prior_m"], 0.0)) * self.before[c]
         self.before[c] = n + short
         x = 1 / lam
         rich = max(1 + q["lam_slope"] * (x - 1) - q["lam_quad"] * (x - 1) ** 2, 0.0) if 0.75 < x < 1.35 else 0.0
@@ -441,8 +444,7 @@ def idle(image, seed=1, kept=None, burns=None, still=False, servo=True, supply=1
     loop.analog[0] = lambda _: max(0, min(1023, int(reads(e.flow) + rng.uniform(-3, 3))))
     loop.analog[(0, 1)] = loop.probe
     loop.power(kept or preflash.settle(image))
-    if not quick:
-        loop.pace()
+    loop.pace(0 if quick else m59ecu.CAR_WAIT)
     loop.run(0.5)
     loop.key()
     loop.m[0xE028] = 0x26

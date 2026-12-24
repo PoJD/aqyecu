@@ -210,7 +210,7 @@ def run(rule, seconds, seed=1, engine=None, air=None, settle=30.0, burns=None, m
     scatter = q["scatter"] if isinstance(q["scatter"], (tuple, list)) else (q["scatter"],) * 4
     sigma = [x * q["sigma"] for x in scatter]
     depth = [x * q["fall_depth"] for x in scatter]
-    offs, share, prior = q["offs"], q["fall"], q["prior"]
+    offs, share, prior, prior_m = q["offs"], q["fall"], q["prior"], q["prior_m"]
     last = [0.0] * 4
     step_s = 30 / 795
     ka, kb = exp(-step_s / q["slow_t"]), exp(-step_s / q["mid_t"])
@@ -365,7 +365,7 @@ def run(rule, seconds, seed=1, engine=None, air=None, settle=30.0, burns=None, m
             n = g_burn.gauss(0, sigma[ORDER[c]]) + slow + mid
             falls, short = g_fall.random() < share, math.log(1 - g_fall.random()) * depth[ORDER[c]]
             short = short if falls else 0.0
-        n += prior * last[c]
+        n += prior * exp(min((107 - m) / prior_m, 0.0)) * last[c]
         last[c] = n + short
         mean = sp if mean is None else mean + (sp - mean) / 64
         x = adv0 - sp
@@ -688,7 +688,7 @@ def score(table, seconds=1200, seeds=(1, 2), air=None, out=print):
     the burn's scatter that image's own captures show (what is judged is
     the ECU's rules and the engine round them), and with what the *other*
     images' line gives it (a forecast made blind). Returns the table with
-    its `misses`: the rms of the misses, and of the ratio to today's."""
+    its `misses`: the rms of them, and of the ratio to today's, each way."""
     if "burn" not in table:
         fit(table, out=lambda *_: None)
     known = points(table)
@@ -707,13 +707,14 @@ def score(table, seconds=1200, seeds=(1, 2), air=None, out=print):
     rms = lambda xs: math.sqrt(statistics.fmean(x * x for x in xs))         # noqa: E731
     misses = {}
     for k in JUDGED:
-        now = 1 + own[TODAY][k]
-        misses[k] = dict(own=round(rms(x[k] for x in own.values()), 4), blind=round(rms(x[k] for x in blind.values()), 4),
-                         change=round(rms((1 + x[k]) / now - 1 for n, x in own.items() if n != TODAY), 4))
-    for word, key in (("rms", None), ("... of the ratio to today's", "change")):
-        a = " ".join(f"{100 * misses[k][key or 'own']:7.0f}" for k in JUDGED)
-        b = "" if key else "  |      " + " ".join(f"{100 * misses[k]['blind']:7.0f}" for k in JUDGED)
-        out(f"{word:46} " + a + b)
+        misses[k] = {}
+        for word, miss in (("own", own), ("blind", blind)):
+            now = 1 + miss[TODAY][k]
+            misses[k][word] = round(rms(x[k] for x in miss.values()), 4)
+            misses[k][word + "_change"] = round(rms((1 + x[k]) / now - 1 for n, x in miss.items() if n != TODAY), 4)
+    for word, key in (("rms", ""), ("... of the ratio to today's", "_change")):
+        out(f"{word:46} " + " ".join(f"{100 * misses[k]['own' + key]:7.0f}" for k in JUDGED)
+            + "  |      " + " ".join(f"{100 * misses[k]['blind' + key]:7.0f}" for k in JUDGED))
     table["misses"] = misses
     return table
 
@@ -771,7 +772,7 @@ def ask(rule, table, seconds=1200, seeds=(1, 2, 3), burn=1.0, air=None, out=prin
     for k, words in FIGURES:
         parts = [y[k] / x[k] - 1 for x, y in zip(now, then)]
         got[k] = b[k] / a[k] - 1
-        give = table.get("misses", {}).get(k, {}).get("change")
+        give = table.get("misses", {}).get(k, {}).get("own_change" if burn == 1.0 else "blind_change")
         luck = statistics.stdev(parts) / math.sqrt(len(parts)) if len(parts) > 1 else 0.0
         pm = f" +-{100 * math.hypot(give, luck):.0f}" if give is not None else ""
         out(f"{words:38} {car[k]:9.1f}      {a[k]:9.1f}     {b[k]:9.1f}   {100 * got[k]:+6.0f} %{pm}")
@@ -782,7 +783,8 @@ def ask(rule, table, seconds=1200, seeds=(1, 2, 3), burn=1.0, air=None, out=prin
         out(f"the burn's own scatter taken as {burn:.2f} of today's"
             + (f": the images' line, {100 * per:+.1f} % a degree earlier" if abs(moved) >= 0.2 else ""))
     out(f"{word}: " + "; ".join(why))
-    out("+- is how far the twin was off in the ratio to today's idle over the images already driven (`score`)"
+    out("+- is how far the twin was off, asked for the ratio to today's idle of each image already driven"
+        + (" with its burn's scatter foretold by the others'" if burn != 1.0 else "") + " (`score`)"
         + ("; of a rule that never ran it says too little" if word == "NEVER RUN" else ""))
     return dict(now=a, then=b, change=got, stands=word, why=why, burn=burn)
 

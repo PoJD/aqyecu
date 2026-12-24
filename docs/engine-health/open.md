@@ -1296,8 +1296,9 @@ was to 7.4; scratch scripts, the display's figure rebuilt from the strokes).
   set against each other: *The trim on release 10*, below.
 - **The arrival.** After a write the learnt idle air stands at nought: the
   engine hangs 50 to 270 rpm over the target for up to 25 s and, from 40 over,
-  the air regulator rings at 1.1–1.3 s by ±20–27 rpm (`../../ecu/README.md`,
-  *The learnt idle air, and what every write does to it*). Without the ring 60
+  the speed rings at 1.1–1.3 s by ±20–27 rpm: the air regulator alone, the
+  spark's stabiliser still waiting (`../../ecu/README.md`, *The learnt idle air,
+  and what every write does to it*; *An engine on its crank*). Without the ring 60
   and over would be 3.5 % of the time for 4.0. Otherwise the arrival is soft:
   the lowest speed 21 rpm over the target at the median of 86 warm ones, no
   stall; the three readings under 600 rpm in 40 captures are all at moving off.
