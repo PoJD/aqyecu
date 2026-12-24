@@ -50,7 +50,7 @@ found with it over CAN and kept, the spark at full throttle found and not
 kept** (C23 and C32, done). **Release 11 is built** (24/12, on his word): both
 in the maps, the warm air's knock answered by the intake-air map, the trim's
 centre at 131 / 127 / 136 / 134 with a step of two (C39), the image's own four
-and the scan's place sent (E15, C40) — `plan.md`, *Next*, for the write. **No
+and the scan's place sent — `plan.md`, *Next*, for the write. **No
 image is written before it has run whole at the desk and passed** (*the owner*,
 23/12: `ecu/preflash.py`); no audit, the auditor's credits have run out. After
 it comes the spring's session (`plan.md` Step 3).
