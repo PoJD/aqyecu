@@ -103,15 +103,9 @@ the capture running, the ignition on, the engine stopped):
    straight after a quarter of an hour at the idle, in warm intake air**; the
    warm stop of 25 minutes with nothing touched.
 
-## The converter's 7.3 — flashed before the write or after it, and its check
+## The converter's 7.3 — in the car, its check on the display
 
-Neither waits for the other: 7.3 reads release 10 as 7.2 does, and release 11
-runs with 7.2, which shows CylConfig 8435 for the image's own four.
-
-1. In canfuel, at its `main`: `python tools/flash.py --power-from-programmer
-   --preserve-eeprom`; its `flashed:` line says *version 7.3*. The MFD's file
-   stays.
-2. **The MFD in, the ignition on, before the engine is started**: Adapt1,
+1. **The MFD in, the ignition on, before the engine is started**: Adapt1,
    Adapt2 and CylConfig show figures, Learn ends in 1. Adapt1 and Adapt2
    said, then **the accelerator three times to the floor within seven
    seconds with no fault in the memory: both go to 0**. The brake three
@@ -156,7 +150,7 @@ before the start: `python tools/ecufuel.py --release 9 --expect image` — as
 expected; if it says *fallback*, the battery off for a minute, then again.
 Refused, not taken in or no answer to a request: nothing more sent that
 day.
-1. **The MFD back in, the converter on 7.2** (canfuel's `changelog.md`; the
+1. **The MFD back in, the converter on 7.3** (canfuel's `changelog.md`; the
    MFD's file is 7.0's): CylConfig and Learn kept through
    a step of the trim, Knocks counting the ECU's steps; **DrvMisf (page
    4) is now every misfire of the whole drive, and the misfires a minute
@@ -416,7 +410,7 @@ cent of torque at full throttle is less than one drive shows. Beside it:
 - **the advance at the idle is not named**: after every write it has stood
   above its range for a drive, the learnt idle air at nought.
 
-**The converter's 7.1 halved the air** (7.2 in its place since 24/12): the ECU halves the word it
+**The converter's 7.1 halved the air** (7.2 in its place since 24/12, 7.3 the same day): the ECU halves the word it
 stores as `CD6E` (`0x0DC57`) and makes the load of the one before
 (`0x0DC5F`), so `CD6E` is as large as the `4E` the older frame sent; 7.1 takes
 it for twice that. Its Air alone was wrong, put right in 7.2 (canfuel's
