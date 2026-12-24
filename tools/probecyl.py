@@ -780,17 +780,22 @@ def stop_rows(path, minutes=None, four=None, cold=False):
                 rows = cycle_rows(phase, ring, a, b)
                 h, hse, hn = harmonics(rows)
                 if h:
-                    ages = sorted(g for _, t, _, g in ring[
-                        bisect.bisect_left(ring, (0, a), key=lambda r: (0, r[1])):
-                        bisect.bisect_left(ring, (0, b), key=lambda r: (0, r[1]))])
                     row["ring"] = dict(
                         h=h, se=hse, n=hn,
                         # the whole stop alone is read by the probe's level
                         levels=by_level(rows) if i == 0 else None,
-                        age=(ages[len(ages) // 4], ages[3 * len(ages) // 4])
-                        if ages else None)
+                        age=ages_of(ring, a, b))
             out.append(row)
     return out
+
+
+def ages_of(ring, a, b):
+    """The probe's age at its quarters from second a to b of the ring; None
+    where the capture does not say it (a -tel9 image sends no scan's place)."""
+    at = [t for _, t, _, _ in ring]
+    ages = sorted(g for _, _, _, g in ring[bisect.bisect_left(at, a):bisect.bisect_left(at, b)]
+                  if g is not None)
+    return (ages[len(ages) // 4], ages[3 * len(ages) // 4]) if ages else None
 
 
 def table_rows(table=TABLE):

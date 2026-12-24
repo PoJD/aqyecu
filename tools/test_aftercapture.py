@@ -3,6 +3,7 @@
 Only its own small parts are held here; every figure it prints is another
 tool's, tested there.
 """
+import contextlib
 import io
 import os
 import unittest
@@ -127,6 +128,17 @@ class NoVcdsLog(unittest.TestCase):
             _, calls = self.steps("frame")
         self.assertEqual(calls[-1][1:], ["--probe", ac.fixture("95")])
         self.assertEqual(ac.ECU_FRAME4, ("t6B3", "t6B4"))
+
+    def test_a_tool_that_broke_off_is_named_at_the_end(self):
+        for code, exit_ in (("raise TypeError('x')", 1), ("raise SystemExit(1)", 0), ("pass", 0)):
+            out = io.StringIO()
+            step = lambda path, a, o, c=code: ac.run("the probe", ["-c", c], out)  # noqa: E731
+            with mock.patch.object(ac, "step_probe", step), \
+                    contextlib.redirect_stdout(io.StringIO()) as said:
+                self.assertEqual(ac.main(["95", "--only", "probe"]), exit_)
+            last = said.getvalue().strip().splitlines()[-1]
+            self.assertIn({"raise TypeError('x')": "the probe (BROKE OFF 1)",
+                           "raise SystemExit(1)": "the probe (exit 1)", "pass": ": none"}[code], last)
 
     def test_add_wants_a_date(self):
         text, calls = self.steps("change")

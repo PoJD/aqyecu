@@ -84,6 +84,10 @@ what it leaves out -- the frame held to no log, 014 by cylinder, 020 by
 cell; the figures VCDS gave are the frames' (`changecheck.py`'s
 `second_part`).
 
+**The report's last line names every step that did not end with 0**, and
+this ends with 1 where a tool broke off (on `130` one had, and nothing said
+so); a tool that only says no -- a check that does not agree -- leaves it 0.
+
 What it does not do: the reading, the currency pass, the commit -- and the
 display's photographs (`displaylog.py`), which are not the capture's.
 Standard library only.
@@ -158,6 +162,11 @@ def frame_logs(logs, second=False):
     return [g for g in logs if carried & set(groups(g))]
 
 
+#: The steps of this run that did not end with 0: [(title, exit, whether the
+#: tool broke off -- a traceback -- or only said no)].
+ENDED: list[tuple[str, int, bool]] = []
+
+
 def run(title, args, out=sys.stdout):
     """One tool in a process of its own, under a heading."""
     print(f"\n=== {title}\n$ python " + " ".join(
@@ -168,6 +177,7 @@ def run(title, args, out=sys.stdout):
     print(p.stdout.rstrip(), file=out)
     if p.returncode:
         print(f"(exit {p.returncode})", file=out)
+        ENDED.append((title, p.returncode, "Traceback (most recent call last)" in p.stdout))
     return p.returncode
 
 
@@ -397,13 +407,19 @@ def main(argv=None):
     out = sys.stdout
     if a.out:
         out = _Tee(a.out)
+    broke = False
     for arg in a.captures:
         path = fixture(arg)
         print(f"##### {os.path.basename(path)}", file=out)
+        del ENDED[:]
         for s in STEPS:
             if s in a.only:
                 globals()["step_" + s](path, a, out)
-    return 0
+        print(f"\n=== the steps of {os.path.basename(path)} that did not end with 0: "
+              + ("; ".join(f"{t} ({'BROKE OFF' if b else 'exit'} {c})" for t, c, b in ENDED)
+                 or "none"), file=out)
+        broke |= any(b for _, _, b in ENDED)
+    return int(broke)
 
 
 class _Tee:

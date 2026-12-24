@@ -588,6 +588,14 @@ class Ring(unittest.TestCase):
         # a level nothing stands at: too few pairs
         self.assertIsNone(pc.ripple(pc.Phase(r), page2, level=(2.0, 3.0))[0])
 
+    def test_a_ring_that_says_no_age_has_none(self):
+        """A -tel9 image sends the samples without the scan's place: `130`
+        ended the whole reading there (24/12/2026)."""
+        ring = [(n, n * PASS_S, 0.4, 3 + n % 2) for n in range(100)]
+        self.assertEqual(pc.ages_of(ring, 0.0, 1.0), (3, 4))
+        self.assertIsNone(pc.ages_of([(n, t, v, None) for n, t, v, _ in ring], 0.0, 1.0))
+        self.assertIsNone(pc.ages_of(ring, 5.0, 6.0))
+
     def test_a_cycle_with_a_pass_missing_is_left_out(self):
         r = run()
         whole = pc.cycle_rows(pc.Phase(r), ring_of(r, wave(0.05 + 0j), 60.0))
