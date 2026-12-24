@@ -6208,7 +6208,9 @@ minute.
 *The owner*, 24/12/2026: the night's fuel and spark fixed in the maps, the
 knock in warm air answered by the intake-air map, the trim's centre and its
 step of two, and the image's own four sent, so that the display's 5555 is
-always the image's own. **`cylg-adv8-swing6-throttle-gate-wot5-air2-target-closed-cut-cap-tel9`**
+always the image's own. **`cylg-adv8-swing6-throttle-gate-wot5-air2-target-closed-cut-cap-tel9`**,
+**release 11**, SHA-256
+`829d277f1c4bcb57d52c4a0cb252c73bee8c87ce94419eddbd61d61e0c1071b1`,
 stands on release 10's recipe; the correction over CAN stays in it, **at
 nought, with no numbered set but the nought** (release 10's set 1 would feed
 on top of the maps). Made in one line:
