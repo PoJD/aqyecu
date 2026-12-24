@@ -432,33 +432,242 @@ cells of both maps; `spark_recipes.json` keeps them apart (`spark`,
 ## When the fuel is injected — read at the desk 24/12/2026
 
 Asked by the owner (what in the ECU could still calm the idle; C20 of
-`docs/proposals.md`). **Release 11 run whole on `m59ecu.py`**, the crank's angle
-taken as each injector's latch is written; scratch scripts, not kept.
+`docs/proposals.md`). Read in the listing, the original's bytes and release
+11's alike, and **release 11 run whole on `m59ecu.py`**, each injector's
+opening dated by the crank's own time; scratch scripts, not kept.
 
 - **The end of the injection stands at an angle, the start follows from its
   length.** Before the top dead centre between a cylinder's exhaust and intake
   stroke, warm: 36–38° at 780–860 rpm, 41 at 960, 49 at 1,100, 61 at 1,300,
-  81 at 1,600, 91 at 2,000, 96 at 2,600 — 6 to 8 ms at every speed. The
-  load moves it by a tooth at most. All four alike, warm; 2 and 3 at any
-  coolant.
-- ***Not explained*: 1 and 4 a turn away in the cold.** From about a second
-  after a start their latches are written at times 360° from there: 0.4 s long at
-  84 °C, coming and going at 28–39 °C, for the whole 14 s run at 7 and 23 °C;
-  at 1,100 rpm and −14 °C not at all. Whether the car does it or the desk (its
-  camshaft mark, a state of the start not there) is *not known*. If the car
-  does, its cold starts hold the only change of the injection's time on file.
+  81 at 1,600, 91 at 2,000, 96 at 2,600 — 6 to 8 ms at every speed, and the
+  idle's is the latest end on the whole map. The load moves it by a tooth at
+  most. All four alike, at any coolant, any pulse and from any place the crank
+  starts at.
 - **Which dead centre** is the ECU's own: cylinder 1's retard cell (`CDF7`)
   held at another value moved the spark at the dead centre one turn away from it.
-- **The map is `0x98FA`**: engine speed 800 / 1,400 / 2,000 / 3,000 / 4,000 /
-  5,000 rpm, load (type 166) 30 / 40 / 60 / 90, data at `0x9908`: 42, 48, then
-  52, the same in every column. **A unit is a tooth, 6°, earlier.** Tried: the
-  first row at 45 / 48 / 52 / 56 ended it 18 / 36 / 60 / 84° earlier at 795 rpm;
-  the spark and the load stood, no reset; at 2,600 rpm nothing moved. Between
-  800 and 1,400 rpm the change fades out.
+- **The map is `0x98FA`** (slot `0x012C`): engine speed 800 / 1,400 / 2,000 /
+  3,000 / 4,000 / 5,000 rpm, load (type 166) 30 / 40 / 60 / 90, data at
+  `0x9908`: 42, 48, then 52, the same in every column. **A unit is a tooth, 6°,
+  earlier: the end is 6 × the value − 216°**, and up to 6° more, the start being
+  rounded up to a whole tooth. Tried: the first row at 45 / 48 / 52 / 56 ended
+  it 18 / 36 / 60 / 84° earlier at 795 rpm; the spark and the load stood, no
+  reset; at 2,600 rpm nothing moved. Between 800 and 1,400 rpm the change fades
+  out.
+- **How the ECU comes to it** (`0x10640`–`0x1071C`). The map less 128, a curve on
+  the coolant (slot `0x012E`, `0x9920`, flat at 128) and 12 (`032F`) added; at a
+  high load (bit 0 of `88`) a curve on the engine speed in the map's place (slot
+  `0x0132`, `0x9938`, flat at 47); **in a start two curves of its own**, on the
+  coolant (slot `0x0130`, `0x992E`: 128 / 128 / 138 / 138) and on the engine speed
+  (slot `0x0134`, `0x9946`: 48 / 49 / 56 / 56 / 56 / 46), so its first injections
+  end 140–250° before that dead centre. Never later than a curve on the engine
+  speed lets it (slot `0x0138`, `0x9962`: 13 / 22 / 33 / 46 / 54, and the 12). The
+  end then walks to the new value by 12° a half turn at most (`041E`, `033A`).
+  **`0x106C6`–`0x106E1` is Bosch's own way in**: with bit 2 of `8B` set the cell
+  `D3CB` less 128 is added; nothing on the car sets it.
+- **From the angle to the injector.** One pulse for all four (`0400`), turned into
+  half teeth by the last tooth's time (`041A`, `0x0E87B`–`0x0E8AB`); the start is
+  the end plus that. The cylinder is the half turns ahead plus the counter `3E`,
+  modulo four (`0x0EE57`; 0 to 3 are cylinders 1, 3, 4, 2); `3E` steps once a half
+  turn (`0x0DB5F`) and is set at the wheel's gap by the camshaft sensor's level
+  alone (`0x0DCD7`–`0x0DD8E`): neither the temperature nor the pulse has a say in
+  which half of the cycle a cylinder is injected in. The interrupt
+  `0x02CD2`–`0x02E0D` opens the valve and writes the time it closes, the pulse ×
+  the cylinder's own factor (`048A`): **the four open at one angle and the richer
+  one closes later.**
+- **A longer pulse** (cold, the A/C, load) opens earlier by whole teeth and ends
+  where it did. Swept from 780 to 1,300 rpm and back: no injection lost, none
+  twice.
+- **No extra injection at a tip-in.** The code for it is there
+  (`0x0E70E`–`0x0E803`: a running one lengthened, further cylinders given one
+  more), and the data switch it off: its bit (4 of `88`, `0x0E36B`) wants the
+  throttle model's load `D0D2` over 240 (`0x7349`), and with the throttle thrown
+  open at 795, 1,500 and 3,000 rpm it reached 145 at the desk. The transient's
+  fuel goes into the ordinary pulse.
+- ***Until the evening of 24/12 this said* "1 and 4 a turn away in the cold"**,
+  not explained. **It was the desk's**: `Ecu.angle()` read a whole turn out in
+  the wheel's last half tooth, where 1's and 4's valves open on a pulse of 8.8 to
+  10.3 ms. By the crank's own time not one injection stands a turn away, at any
+  pulse from 8.7 to 37.5 ms, coolant, intake air or place of the start, on the
+  original as on release 11.
 - **Nothing of it was ever changed**, by the 2018 remap (the same bytes) or
-  here, so no recording of a warm idle says what it does. *Not
-  read*: the code between the map and the latch (`0x02D9E`), and what sets it
-  in a start.
+  here, and no recording holds another end by accident: a warm standing idle is
+  over 880 rpm in 0.12 % of its strokes. What the end does to this engine only
+  the car can say.
+
+## The idle's spark stabiliser and its air regulator, as they are — read 24/12/2026
+
+For the owner's question what could still calm the idle (`docs/proposals.md`
+C42). The original's code and tables; release 11 has the same. It closes what
+*The idle's spark is fired by time* (below, 19/12) left open. *Read*, unless it
+says that it was moved at the desk or measured on the car.
+
+**The speed both go by.** `CA8C` is the mean speed of the last half turn, made at
+the segment's mark (its time is `CD5C`), **72° before the dead centre of the
+cylinder about to fire** — at the desk the spark comes `CEE0` microseconds after
+that mark, to 0.01°. `D0C8` is that speed in steps of 10 rpm, rounded down; `5D`
+the target in the same steps (78 warm); `C0` how far they stand apart; bit 6 of
+`91` is set over the target, **and at it**.
+
+**The stabiliser** (bank 8, `0x213D0`–`0x214A3`, every 20 ms).
+
+- **When it works.** Not with the throttle open (bit 1 of `88` clear), in a start
+  (bit 2 of `88`), at the reset (bit 5 of `89`), on bit 3 of `8A` or bit 4 of
+  `D346`, nor over the speed in `0x7215` (255: never by that); the overrun's fuel
+  cut puts it off too (bit 0 of `98`). Otherwise it is armed once the speed has
+  been at the target or over it, and **comes on at the first pass that finds the
+  speed under it** (moved at the desk: an engine held at 781 rpm never gets it, at
+  779 it does); then it works on both sides. `0x7216` at 1 would keep it off while
+  the catalyst is heated; it is 0.
+- **What it fires**: `CEE0` = 12,500 / `5D` (a whole number, 160 at 780 rpm) × (`7E`
+  + `D2B9`) × the curve's factor / 128, held to 8–14 periods of the last tooth.
+  `D2B9` is the mean of the knock control's stored retards, nought at this car's
+  idle. The curves are *The idle's spark is fired by time*'s table; for five
+  passes after a start (`0x7214`) the side over the target stands at 128.
+- **What it has not**: no filter, no dead band but the rounding to 10 rpm, and
+  no part that answers how fast the speed is changing.
+- **The law that comes out**, at the coils of release 11 (moved at the desk;
+  degrees after the mark, more is later):
+
+  | rpm | 740 | 762 | 772 | 785 | 792 | 802 | 812 | 832 | 862 |
+  |---|---|---|---|---|---|---|---|---|---|
+  | the spark | 51.7 | 55.0 | 57.1 | 59.5 | 61.0 | 63.2 | 64.9 | 68.0 | 72.0 |
+
+  It is two laws. **The time's own**, 0.076° a rpm, has no delay at all: it acts
+  on the stroke in compression, by the speed the crank has then. **The curves'**,
+  0.09 to 0.14° a rpm near the target, goes by the half turn's mean.
+- **By angle**, while it is off, the regulator has a spark term of its own
+  (`0x20140`–`0x20251`; tables `0x815E` over the target, `0x816E` under it): 0.043°
+  a rpm at the desk. **A term on the speed's change stands in that code and the
+  data switch it off** (the curve at `0x0A333`, all nought; its filter `0x7196`).
+
+**Held to the car** (`94`–`132`, the ECU's own frames; *measured*):
+
+- The law above gives 91 to 97 % of 107,000 sparks to about a unit (0.75°).
+- **98.5 % of the sparks go by the speed of the mark before**, a stroke, 38 ms,
+  old: the pass that makes the time has not yet seen the new one.
+- The idle stands at 796 rpm, 16 over the target, so on the curve for over it,
+  and the spark at 9.5–10.5° before the dead centre.
+- **What a degree does.** The rounding to 10 rpm moves the spark by a third of a
+  degree from stroke to stroke in a way nothing else does, an experiment at every
+  stroke: a degree later, the next frame's speed is 0.67 rpm lower and the one
+  after 1.45 ± 0.03. It depends on where the spark stands: 2.05 rpm at 3.5° after
+  the dead centre, 1.71 at 3.4° before it, 1.46 at 9.7, 1.14 at 11.5, 0.85 at
+  13.3. *Reasoned*: the best torque lies near 17–20°, and from about 11° on the
+  stabiliser has less and less to work with.
+- 69 % of what the spark does answers the last four strokes (81 % the last
+  eight): it runs after each stroke's own scatter, and the most of it too late to
+  undo the step. What that leaves to be had is C42.
+
+**The air regulator** (bank 8, `0x20000`–`0x2052E`, every 20 ms), in counts of
+055.2, 0.00054 g/s each:
+
+| the speed off its target, rpm | 0 | 10 | 20 | 30 | 40 | 50 | 60 | 70 |
+|---|---|---|---|---|---|---|---|---|
+| over: P (`CEAE`), −128 × `0x812E` | 0 | 0 | 0 | 1 | 2 | 3 | 4 | 5 |
+| over: I (`CEAC`), less a pass, `0x810E` | 0 | 0 | 0 | 1 | 1 | 2 | 2 | 2 |
+| under: P, +128 × `0x813E` | 0 | 0 | 1 | 1 | 2 | 2 | 3 | 3 |
+| under: I, more a pass, `0x811E` | 0 | 1 | 5 | 11 | 23 | 31 | 40 | 49 |
+
+- Their sum is `CEA8`. **Nearer than 30 rpm over or 20 under the P does nothing, and
+  nearer than 30 over the I takes nothing either**; from there it feeds ten to
+  twenty-five times as fast under the target as it takes away as far over it. Moved
+  at the desk, the tables did to the count what is written here. **A term on the
+  speed's change is switched off here too** (`CEAA`; the curve at `0x0A31B`, all
+  nought).
+- *Measured*: at a warm stop the speed it reads stands at 780–809 rpm for 96.6 % of
+  the time, where the sum does not move.
+- *Modelled* on the fitted engine: with no regulator at all the step from stroke
+  to stroke would be 0.6 % smaller and the slow swing 3 %; with the switched-off
+  term on, the swing 9 to 18 % smaller and what is faster than it 17 to 41 %
+  larger. The air comes ten to twenty strokes late. **It neither feeds the warm
+  idle's unrest nor can calm it: its bytes are left alone there.** What it does
+  after an arrival is the next section's.
+
+## The learnt idle air, and what every write does to it — read 24/12/2026
+
+055.3, the word `C4CE`: what the regulator's integral has had to add or take at a
+warm idle, kept over the ignition. The actuator gets it and the regulator's sum
+alike (twice each, `0x0534C`; *The altitude factor, the throttle model and the
+cap*). On the road the integral stands at nought, so **what the engine arrives
+with is the learnt value alone**.
+
+- **How it learns** (`0x1D951`–`0x1DB6D`, *read*): only from 85 °C of coolant
+  (`0x7170`), after 1,000 passes, 20 s, of idling (`0x7172`), towards itself plus
+  the integral with a time constant of 50 s (26 / 65,536 a pass, `0x7174`) — **and by
+  no more than 512 counts either way from where this idle found it** (`0x716E` =
+  `0x8200`, one reader, `0x1DAD3`); within ± 5,120 in all (`0x716A`, `0x716C`).
+- **A write and the battery off set it to nought** (`0x0C40E`, in the start-up
+  that finds the kept memory invalid; a clearing of the faults does not).
+- *Measured* (`94`–`132`): a warm idle wants some −2,500 counts of the two
+  together (38 stops, ± 250 between them; −1.3 g/s). After a write the learnt part
+  goes 0 → −512 → … → −2,200 to −2,800 **over four to six warm stops**: ten stops
+  moved it by exactly 512 each, in 10–31 s, beginning 20–49 s in.
+- **Until then the engine comes to a stop with that much too much air.** The
+  integral takes it away at some 150 counts a second; the speed hangs 50 to 270
+  rpm over its target for up to 25 s and longer in the cold (the surplus against
+  the seconds over +35 rpm: r 0.86, 51 arrivals), and from 40 rpm over **the
+  regulator's P rings**: a swing of ± 20 to 27 rpm every 1.24 s, where it is 5 to
+  8 within 30 rpm. What that is to the display:
+  `docs/engine-health/open.md` S1, *The jumps to 60 and 70*; to a comparison of
+  two images: `docs/engine-health/plan.md`, *After a change*.
+- **What could be turned**: the 512 (`docs/proposals.md` C45).
+
+## The venting valve's own test — read 24/12/2026
+
+The diagnosis of the tank's venting valve (N80; VCDS 070), which puts a lean and a
+rich swing into the first long stand of every drive. *Read*, the opening curve run
+on the ECU's own code, and held to the car (`94`–`132`).
+
+- **The routine** `0x12D60`–`0x13365`; its state `D22D`, `CD10` bit 1 = still to be
+  done in this key cycle (set in the start, `0x3AB3`; cleared at the answer,
+  `0x1322F`). At a closed throttle, standing, warm, with the altitude factor at 0.72
+  and over (`0x7D05`), it waits, takes the lambda controller's mean (`D338`)
+  **and opens the valve by a curve on the time** (slot `0x012A`, `0x98E8`, one
+  reader, `0x13258`): 3 / 12 / 20 / 31 / 64 / 156 / 254 of 256 at 0 / 4 / 6 / 6.5 /
+  7.5 / 11 / 14 s.
+- **It ends** when the controller has moved by 7.8 % either way (`0x7CF3`, `0x7CF4`:
+  10 counts of 100 / 128 %) or the idle's air has fallen by 0.60 g/s (`0x7CFA`,
+  1,229); at 98 % open (`0x7D02`) with neither the fault is filed (index `0x63`,
+  P0440). Then it shuts by 9 % a second and the controller is put back to its mean
+  (`0x4BFA`). `0x7D06` = 1 switches the test on.
+- **On the car** (*measured*, 19 runs in 17 captures): once a drive, in its first
+  long warm stand, the answer 18 to 26 s after the standstill (14 of 16; the other
+  two 43 and 69), 9–10 s long, the valve to 40–55 %. Sixteen times the mixture
+  answered, once the air, twice it was broken off and run again. The valve opens
+  faster than the loop can follow (3 to 4 % of mixture a second against 1.8), so the
+  cylinders run 5–6 % lean for two to three seconds (*modelled*: fitted to the
+  loop's own course, no probe reads it) and then 3–5 % rich.
+- What it does to the idle is in `docs/engine-health/open.md` S1, *The jumps to 60
+  and 70*; a gentler curve is `docs/proposals.md` C44.
+
+## A hole in the coils' interrupt — found at the desk 24/12/2026
+
+In the original's code as in every image. **Never seen on the car**: in 527,000
+warm strokes none was as short as a stroke with no spark.
+
+- **The code** (`0x02837`, run when a coil's charge has begun). It sets a compare on
+  the tooth counter for the eighth tooth after the mark (`0x02854`–`0x02860`),
+  reads the counter again (`0x02865`), and if a tooth has gone by meanwhile goes
+  round and to `0x028A9`, which sets a new event 6 µs on. The compare just set may
+  have matched in between and left its interrupt pending. The two then follow
+  each other: the first makes the spark ready, the second fires it at once, **after
+  72 µs of charge — no spark**.
+- **When**: the charge begins within 2–3 µs before the eighth tooth, 48° after the
+  mark, 24° before the dead centre.
+- **How near the car comes to it** (the charge is 60 µs × the byte `CF67`, which goes
+  by the load; run at the desk at 795 rpm and the car's supply): 4.25 ms at `A6`
+  25–30, 3.7 at 32, 2.6 at 36, 2.05 at 38, 1.5 at 42–59. The car's warm idle stands at
+  `A6` 27–33, 30–35 with the A/C on: the charge begins about 41° after the mark
+  and well clear of the tooth. **The hole is met at about `A6` 35 to 37**, an
+  idle with more load on than that.
+- *Not known*: whether the chip does what the emulator does; it hangs on about a
+  microsecond between the event and the interrupt's entry.
+- **The repair, in place, no RAM**: `0x028A9` `FA EC 71 EF 8B A1 40 00 F0 C3 01 64 1F
+  F0` → `71 EF 8B AD 40 F0 C3 01 64 1F F0 71 F7 09` — `DI` and `DPTS` are not needed
+  after the interrupt's `PUSHA`, `LD F0,#0040` has a shorter form, and what that
+  frees takes the pending interrupt back (`ANDB 09,#F7`), as the program does
+  itself at `0x0278A`. The desk's runs that lost sparks lose none with it. It is
+  meant for the next image; nothing on the car waits for it.
 
 ## Which rows the idle runs on — read 13/12, settled 14/12
 
@@ -1050,8 +1259,14 @@ pointer offset 0 (`C5EA`; at `0x12` those slots do not hold these tables).
   with the controller's reset. **No other instruction names it.** Two
   indexed arrays start under it (`C504` + `FC` at `0x02F91`…, `C51E` +
   `F2` at `0x12294`) and would reach it at index `0x35` / `0x1B`; their
-  indices were not followed. So it is zero unless one of those reaches
-  it: *not known*, and nothing in the lambda code fills it.
+  indices were not followed. **What fills it is a tester** (read 24/12):
+  KWP1281's adaptation writes `C534`–`C53D` by its channels 1 to 10
+  (`0x2C8AB`–`0x2C8DE`; the pointers at `0x0530`, the defaults at `0x0544`,
+  `C539`'s 0) — 1 the idle speed, 2 and 3 the transient fuel on a rise
+  (`C535`, × 1.0–2.0) and on a fall (`C536`, × 0.90–1.10), 6 this one, 8 the
+  start's fuel, 9 the spark, 10 the injection's factor. Whether this ECU
+  takes the login they ask for is *not known*, and an adaptation written by
+  VCDS is the owner's alone.
 - **The rear loop is a PI controller** (`0x1B171`, called from
   `0x1949E`: the set point and the actual value; `0x1B2D9`, called from
   the task at `0x1AC49`: the controller; its gains loaded at
@@ -1287,9 +1502,8 @@ these tables or constants.
   - **Four diagnoses that do not run under a threshold** — each only at
     a closed throttle (register `88` bit 1) with the car standing
     (`D233` zero: `D233` is the road speed by this use, *reasoned*):
-    `0x12E34`, `C00D` under 92 (0.72; `0x7D05`) — it steps an output
-    (`CD29`) and watches the lambda controller `C803` and the idle air
-    `CE90` move, the tank ventilation's check by its shape (*reasoned*);
+    `0x12E34`, `C00D` under 92 (0.72; `0x7D05`) — the venting valve's
+    own test (*The venting valve's own test*, above);
     `0x1DC78`, `C00D` 92 or less (`0x6F2E`) — the idle speed's own
     check (fault index `0x44`: the speed off its target with the air at
     a limit); `0x19D79`, the factor 0.72 or less (`0x7CDE`, 23,560) — a
@@ -1328,7 +1542,8 @@ these tables or constants.
   (`0x734C`), × 100 × `CFE2` / 128 (`CFE4` for a fall) is `CFEC`, in
   the injection time's own unit (0404, about 1 µs a count by 002.3's
   format). `CFE2` is slot `0x03F4` (on the engine speed) × slot
-  `0x03F8` (on the coolant) × the learnt `C535` × `CFEE`: **about 384
+  `0x03F8` (on the coolant) × `C535` (*"the learnt" until 24/12*: a
+  tester's adaptation, at its default) × `CFEE`: **about 384
   warm at 2,000 rpm with `C535` at its floor 128 and `CFEE` settled at
   0x2000 — some 300 µs for each count of the model's step**, against
   about 10,000 µs for a full load; up to four times that cold by the
@@ -3964,8 +4179,9 @@ image; what was built of it is the next section.
   `016C` points into) it sets bit 7 of `8D`, takes **the time
   `CEE0`**, holds it between 8 and 14 of that tooth's periods and
   **asks for the spark that time after the reference** (`5E` = `CD5C`
-  + the time; that `CD5C` is the reference tooth's own stamp is
-  *reasoned*, not traced). **`D348` is that time × 8 over the tooth's
+  + the time; `CD5C` is the time of the segment's mark: 24/12, *The idle's
+  spark stabiliser and its air regulator, as they are*, above).
+  **`D348` is that time × 8 over the tooth's
   period**: the ignition byte the timed spark comes to at the crank's
   present speed, in `7F`'s unit — 0.75° a count from 72° BTDC, an
   eighth of a 6° tooth, so the hold is 48 to 84° behind the reference
@@ -3974,8 +4190,9 @@ image; what was built of it is the next section.
   is cleared (`0x0F501`) and the spark is `7F`'s, by angle.
 - **Where the time comes from** (bank 8, `0x213D0`–`0x214A3`): 12,500
   over `5D` — the microseconds 0.75° of crank takes **at the idle
-  speed asked for** — times `7E`, the common ignition byte (`D2B9`
-  added to it while bit 7 of `88` stands, *not read*), times a factor
+  speed asked for** — times `7E`, the common ignition byte (`D2B9`,
+  the knock control's mean stored retard, added to it while bit 7 of
+  `88` stands), times a factor
   over 128 from a curve on register `C0`, breakpoints 0, 1, 2, 4, 8
   and 16:
 
@@ -3987,8 +4204,7 @@ image; what was built of it is the next section.
   | set, `D347` not 0 | — | 128 | | | | | |
 
   The state is `D346`'s: bit 2 on while the idle's conditions hold
-  (bits of `88`, `89`, `8A`, `90` and `98`, `D0C8` under a limit, a
-  hysteresis on bit 6 of `91`; *not read one by one*), bit 0 once the
+  (read one by one 24/12, the section named above), bit 0 once the
   time is made.
 - **So the idle's spark stabiliser is a spark fired at a time.** The
   angle asked for is turned into the time it takes at the *target*
