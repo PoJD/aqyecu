@@ -38,7 +38,7 @@ itself at a standing idle (*the owner*, 22/12: left running) with a
 target of their own for 1 and 3, the released pedal's spark at the
 main map's, the overrun's fuel cut held to a pedal let go and the load's
 cap raised at the top row. Its frames
-carry what a drive used to need VCDS for, and the converter's 7.1 shows
+carry what a drive used to need VCDS for, and the converter's 7.2 shows
 it and switches the trim. What makes cylinder 3 short is not named (the
 ranking: `engine-health/open.md`, *The idle's candidates, ranked*);
 release 7 (22/12) took the spark's step out at a light pedal and release 9
@@ -609,7 +609,8 @@ release 11, his to choose**:
   itself calmer held than B in the replay (0.75 for 0.98). **The converter
   follows with four constants** (canfuel's `CYL_B_1` to `CYL_B_4`: CylConfig
   counts its digits from them; without it 5555 is still the old B and a 1 over
-  132 reads "not known"), which can go in with the 7.2 that is not flashed yet.
+  132 reads "not known") — **or for good, with the image sending its own four
+  (E15)**.
 - **The reach from 4 to 6 with B kept** does the same in the replay, but wants
   124–140 widened in the ECU's code, and CylConfig made anew: one digit a
   cylinder, 1 to 9, holds four steps either way and no more.
@@ -875,6 +876,30 @@ trim** (was E13 here): in canfuel's code since 22/12/2026 (`fbe895f`, its
 22/12/2026 and not flashed (canfuel's `changelog.md`). The other way to a −1,
 statuses missing for over 500 ms, stays: `ecu/README.md`, *A run's four are
 known only while 0x6B2 is heard*.
+
+### E15. CylConfig counted from the four the image itself says are its own
+
+*New 24/12, the owner's: is set B wired into the converter, can it not read
+the default, and could the ECU send the image's own setting beside the one in
+use?* **It is wired in**: `CYL_B_1` to `CYL_B_4` in canfuel's `config.h`, 128 /
+128 / 138 / 134. 0x6B2 carries the four in use, whose they are and the release,
+and is full; nothing on the bus says the image's own. So an image with another
+four of its own reads something else than 5555 until the converter is flashed
+again.
+- **The ECU**: a page 9 on 0x6B6, seven bytes: the image's own four, read from
+  its maps as the FIX already reads them (`m59tel.py`, `own4`), and with them
+  the A/D scan's place (C40). The slow cells then come every 360 ms for 320.
+  Three frames, no fourth. A converter to 7.2 passes the page over.
+- **The converter**: takes the four from the page and counts the digits from
+  them: **5555 is then the image's own four, always**, whatever they are, and a
+  digit the trim's steps from it. "Not known" until the page has come, under
+  half a second; for the releases to 10, which send none, today's constants
+  stay. 566 bytes of its program memory are free (7.2); this is some tens to a
+  hundred of them (*reckoned, not compiled*).
+- **What it does not say**: which four they are; that is the changelog's by the
+  release, or a capture's.
+- **When**: the page belongs in release 11, whose own four move if C39 is taken;
+  the converter's 7.3 then before it or after it. In between 5555 is the old B.
 
 ### E14. The display's own warnings and its lamp — no code
 

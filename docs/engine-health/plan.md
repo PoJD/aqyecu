@@ -89,20 +89,15 @@ limits wait for his answer, `../proposals.md` C39):
    in it **five minutes held in 5th at 65 to 85 km/h**. The first pulls
    straight after a quarter of an hour at the idle, in warm intake air.
 
-## The converter's 7.2
+## The converter's 7.2 — in the car, its check on the display
 
-1. **7.2 in place of 7.1**, any time, the ignition off: `git -C
-   ../canfuel pull --ff-only`, then in canfuel `python tools/flash.py
-   --power-from-programmer --preserve-eeprom`; its `flashed:` line says
-   version 7.2, hex `51866610…893b`. The MFD's file stays. It may wait:
-   7.1 has Air alone wrong.
-2. **The MFD in, the ignition on, before the engine is started**: Adapt1,
+1. **The MFD in, the ignition on, before the engine is started**: Adapt1,
    Adapt2 and CylConfig show figures, Learn ends in 1. Adapt1 and Adapt2
    said, then **the accelerator three times to the floor within seven
    seconds with no fault in the memory: both go to 0**. The brake three
    times: Learn ends in 0; three times again: in 1, CylConfig 5555. Then
    the engine: Air, Load and Rough1–Rough4 show figures and not −1. **Air
-   about 2.5 to 3.5 g/s at the warm idle**; on 7.1 half of that (Part 2).
+   about 2.5 to 3.5 g/s at the warm idle** (Part 2).
 
 ## The trim — left running
 
@@ -138,7 +133,7 @@ before the start: `python tools/ecufuel.py --release 9 --expect image` — as
 expected; if it says *fallback*, the battery off for a minute, then again.
 Refused, not taken in or no answer to a request: nothing more sent that
 day.
-1. **The MFD back in, the converter on 7.1** (canfuel's `changelog.md`; the
+1. **The MFD back in, the converter on 7.2** (canfuel's `changelog.md`; the
    MFD's file is 7.0's): CylConfig and Learn kept through
    a step of the trim, Knocks counting the ECU's steps; **DrvMisf (page
    4) is now every misfire of the whole drive, and the misfires a minute
@@ -393,11 +388,11 @@ on release 10*.
 **Predicted before it is made**: written with the image, in the commit that
 builds it.
 
-**The converter's 7.1 halves the air still**: the ECU halves the word it
+**The converter's 7.1 halved the air** (7.2 in its place since 24/12): the ECU halves the word it
 stores as `CD6E` (`0x0DC57`) and makes the load of the one before
 (`0x0DC5F`), so `CD6E` is as large as the `4E` the older frame sent; 7.1 takes
-it for twice that. Its Air alone is wrong, put right in 7.2 (canfuel's
-`changelog.md`; built 23/12): the consumption, the range and the torque are
+it for twice that. Its Air alone was wrong, put right in 7.2 (canfuel's
+`changelog.md`): the consumption, the range and the torque are
 made of other frames.
 
 **Why the way back asks for `--expect image`**: release 9 does not know the

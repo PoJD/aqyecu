@@ -1064,7 +1064,8 @@ switch itself — is `../proposals.md` C30 and, since its drive, release 9 (abov
 (*the owner*, 24/12): the fuel and the spark of the night in the maps, the warm
 air's knock answered by the intake-air map, the trim as he decides
 (`../proposals.md` C39); then one captured drive, the pulls and the warm stop
-both. Before or after it the converter's 7.2, which puts Air right. Then the spring's soak (Step 3). **The
+both. The converter is on 7.2 since 24/12, Air right with it; its check on the
+display is `plan.md`'s. Then the spring's soak (Step 3). **The
 trim stays running** (*the owner*, 22/12); on `115` nothing asks for
 FIX any more, and the brake's gesture is the way to it
 at any time. C18 and C14 are done.
