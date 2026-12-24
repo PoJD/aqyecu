@@ -1019,6 +1019,45 @@ drawn by hand is one of the gate's checks already. A few hours of a session for 
 the car. **Of use when an image changes something that depends on time** —
 the cap, the cut, the trim —, less for a cell of a map.
 
+### F13. mfd15's `odss.py` checks that the display's values make sense
+
+*New 24/12 (the owner, after the converter's 7.1 to 7.3 dropped 0x6B6 and no
+test said so: it would at least cover the changes of the TRI).* `odss.py`
+uploads the TRI and `check` reads back that the display holds its 63 sensors,
+by name and in order; **not one value is looked at**. A row with a wrong byte, scale or
+offset passes, and so does a frame that never comes. The work is mfd15's.
+
+**What it would be**: every row given a plausible range for the ignition on and the
+engine stopped (EcuVolt 11 to 13 V, IAT and CLT a temperature, RPM 0,
+CylConfig and the adaptations known, Learn ending in 0 or 1), a second one
+for the warm idle, "not known" named as such, and each row that fails printed
+with its identifier — several rows of one frame failing together say the
+frame, one alone its row in the TRI. The ranges beside the TRI, a test holding that no row is
+without one. Run after every TRI upload and every flash of the converter.
+
+**Where the values come from is the question**, to be settled first:
+
+- **oDSS's *Live Log*** shows every sensor of the TRI as the display decodes it
+  and exports a CSV (the manual, §6.2): the whole way, the converter's
+  filters and the TRI in one — **but it is a paid licence**, not bought; its price
+  *not known*. *Not read*: whether oDSS gives any row's value
+  without it.
+- **With no licence, at the desk**: the TRI's own rows applied to the frames
+  the converter's code makes of a recording (canfuel's `replay.py`), the
+  ranges held to the result. It covers a change of the TRI — byte, scale,
+  offset — in CI, before anything is uploaded; mfd15's tests hold the
+  converter's rows to `frames.md` already, not to a value. **It would not have
+  found 0x6B6**: the
+  frames there pass no receive filter (canfuel's `test_rxfilters.py` holds
+  those since 7.4).
+- **The owner's look at the pages after a flash** stays either way (canfuel's
+  `CLAUDE.md`, a rule since 24/12): the only check of the real chip and wires.
+
+*Reasoned*: the desk half first, it costs nothing and is what covers the TRI;
+the ranges it needs are the ones the Live Log would use. ⚠ oDSS puts errors on the CAN bus:
+the converter's UNHEALTHY after a check is its doing, and the ignition goes
+off and on after it.
+
 ## G. A new board — closed 18/12/2026
 
 **No revision B** (*the owner*, 18/12/2026, with the review): the board
