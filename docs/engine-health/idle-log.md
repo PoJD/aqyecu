@@ -4493,7 +4493,8 @@ C11). Every set read on its own bytes, never pooled.
     **29 knocks on cylinder 2, 28 at part throttle** on `103`, mostly in
     5th at 3,000–4,000 rpm after the pulls; none at part throttle on
     `102`. `check 103 --before 101`: eleven of twelve as predicted, the
-    advance at the idle above (the learnt idle air reset by the write).
+    advance at the idle above (*corrected* 24/12: `101`'s stop ran in warmer
+    intake air; this said the learnt idle air reset by the write).
     The 8-minute stop by the mark 1 / 3 / 4 / 2 +0.5 / +5.4 / +0.5 /
     −6.4 %, the ECU's misfires 3 / 0 / 5 / 3. 0x6B3 94–95 samples a
     second (first read as 104–106; the reader's count of the frame's

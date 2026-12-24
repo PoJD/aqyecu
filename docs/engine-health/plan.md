@@ -392,8 +392,10 @@ cent of torque at full throttle is less than one drive shows. Beside it:
   targets over the stop's first four windows under `120`'s and `130`'s; the sum
   528 throughout. *Miss*: a pair of steps of two going back and forth, which
   would say 0.9 is too near.
-- **the advance at the idle is not named**: after every write it has stood
-  above its range for a drive, the learnt idle air at nought.
+- **the advance at the idle is not named**: it goes with the stop's mean engine
+  speed and the intake air over 40 °C, not with the image (*measured* 24/12,
+  *What is left out of a comparison*, below; *this said the learnt idle air at
+  nought after a write*).
 
 **The converter's 7.1 to 7.3 never received 0x6B6** (*the owner*, 24/12, the
 MFD's first time on any of the three: EcuVolt −0.1, IAT −50, CylConfig −1, Learn
@@ -1076,6 +1078,24 @@ second capture or the display's days. **The circumstances are figures
 too** — the stop's length, the high revs before it, the oil, the
 tank, whether 032 began at zero.
 
+**What is left out of a comparison, or waited for** (24/12, *measured* on
+`94`–`132`; `open.md` S1, *The jumps to 60 and 70*, *The electrical load*):
+- **The first four to six warm stops after a write, or after the battery was
+  off, arrive worse than the ones before it, whatever the image**: the learnt
+  idle air starts at nought, and the engine hangs over its target and rings as
+  it comes to a stand. `92`, `94`, `97`, `98`, `102`, `104`, `115`, `116`, `120`
+  and `132` were driven so. An arrival is compared once 055.3 has come to about
+  −1.1 g/s; until then the seconds over 30 rpm above the target are left out. The
+  long stop itself, some minutes in, is not touched by it.
+- **Some fifteen seconds in the drive's first long warm stand**, from 18 to 26 s
+  into it: the venting valve's test (7 points).
+- **The radiator fan's runs**, 18 to 20 s in every 75 to 110, and any other
+  electrical load: 13.7 points off the grade. Two stops are compared without
+  those seconds, or with the same share of them.
+- **The advance and the fuel** go with the stop's mean engine speed (−0.19° a
+  rpm) and with the intake air over 40 °C (−0.17° a °C, the ECU's own curve): a
+  step in either is read against those two first.
+
 **Each change is predicted before it is made**, and the verdict is read
 on the prediction (`changecheck.py check NN --expect ... --record
 CHANGE`): with some ninety figures two or three shift by chance on any
@@ -1140,10 +1160,10 @@ ranking is.
   spark against the map read beside it, as written there. **Read on
   `103`** (21/12, `check 103 --before 101`; `open.md` S4, *Release 3
   read*): **eleven as predicted, the advance at the idle against**
-  (10.2° for 9.0°, +2.3) — the write's reset of the learnt idle air,
-  which the advance has followed on every image, not the row
-  (*reasoned*; `open.md` *Where it stands*); **the knock at 4,800–5,900
-  rpm none in every band read** (46.5 s under 12 °C, 41.5 s at 12–20,
+  (10.2° for 9.0°, +2.3) — `101`'s warm intake air, to 54 °C where `103`'s
+  stop had 24 at the most, not the row (*measured* 24/12, `open.md` *Where it
+  stands*; *this said the write's reset of the learnt idle air*); **the knock
+  at 4,800–5,900 rpm none in every band read** (46.5 s under 12 °C, 41.5 s at 12–20,
   25.5 s at 20–30; 30 °C and over not reached); **the spark the map's
   less the intake-air steps** within a step in 98 % of the pulls'
   samples; **0x6B3** 94–95 samples a second of the 100 converted (first
@@ -1185,9 +1205,9 @@ ranking is.
   fewer** — by the minute spent there no more and no fewer than with the
   step (`open.md` S3, *The same 64*), so the step was not what they
   count; the engine speed and the fuel as predicted, **the advance
-  against** (9.2° for 7.7°, the learnt idle air reset by the write, as
-  on `103`; *reasoned*), the ECU's misfires under their range (0.52 a
-  minute, not read for want of a spread). **The target met**: 1 and 3
+  against** (9.2° for 7.7°: `108`'s stop ran in intake air of 32 to 62 °C,
+  `115`'s in 16 to 50, as on `103`; *measured* 24/12), the ECU's misfires under
+  their range (0.52 a minute, not read for want of a spread). **The target met**: 1 and 3
   0.28–0.30 of a unit under 2 and 4; (1 + 3) − (2 + 4) of the stop's
   mean bytes +4.9; 3 never at its reach; the sum 528; the weak strokes a thousand on
   1 / 2 / 3 / 4 1.8 / 0.6 / 2.0 / 1.6 for `108`'s 5.5 / 3.4 / 4.3 /
