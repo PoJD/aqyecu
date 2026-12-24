@@ -23,7 +23,7 @@ row here says where it went. Marks as in `open.md`: *owner*, *general*
 
 ---
 
-## Where it stands — 23 December 2026
+## Where it stands — 24 December 2026
 
 *Each reading is in *The readings*, its drive in `idle-log.md`. (The
 full text before 18/12: [lambda-adaptation.md at b511687](https://github.com/PoJD/aqyecu/blob/b511687/docs/engine-health/lambda-adaptation.md).)*
@@ -80,6 +80,15 @@ cause's rank moved.
 → **−5.47 / +4.69** after 21 minutes of driving and no long stop (`116`),
 **−4.69 / +7.81** at the end of the night's second drive (03:32, the
 display, 20 minutes of warm idle in it).
+**And on 23/12, 22:12** (the write of release 10, no fuel map touched): 0 / 0
+→ **−5.47 / +5.47** by the end of its first drive and ten-minute stop (`120`),
+then through the night's search **−5.47 to −7.03 / +7.81 to +8.59**, −6.25 /
++8.59 at the end (`130`). **The four cylinders fed alike at part throttle moved
+neither cell** (*measured*: the kept fuel's four steps sum to nought, and the
+part-load cell read +8.59 before it and after): how the fuel is shared between
+the cylinders is not what the part-load cell answers to. It touched **+10.16 in
+`130`**, after the pulls in warm air — the highest read here (+9.4 on 10/12),
+for one drive, back to +8.59 within it. No cause's rank moved.
 
 **Read at the desk, 22/12 — the loop by engine speed and load** (*What
 032 is, and how it learns*, the bullet of that name): with the two cells
@@ -601,6 +610,10 @@ date; the files `test/fixtures/vcds/vcds-*-032*.csv`):
 | 22/12, 22:57–23:54 | **0 / 0 → −6.25 / +7.81** (`115`, the frame; −7.81 and +8.59 at the furthest) | **Release 7 written** (the released pedal's spark, the trim's target; the four's sum kept): a drive of 20 minutes at a light pedal, a warm stop of 26½ minutes with the trim running, the intake 15 → 51 °C. As after every write since `90`; the learnt idle air −0.94 g/s at the end |
 | 23/12, 02:10–02:39 | **0 / 0 → −5.47 / +4.69** (`116`, the frame; +5.47 at the furthest) | **Release 9 written** (the overrun's fuel cut alone, no fuel map; the cells before the write not read): 21 minutes at a light pedal, two minutes of warm idle, the intake at 12–17 °C on the road. As after every write since `90` |
 | 23/12, 03:32 | **−4.69 / +7.81** (the display's page 6, the engine running) | The night's second drive on release 9, the MFD in, no capture: at least one full-throttle pull, 20 minutes of warm idle with the trim running, about half a minute of it with every electrical load on; the intake at 33 °C (38 at most). The idle cell a step up, the part-load cell four steps — back inside the range it holds once it has been driven at load |
+| 23/12, 22:51–23:39 | **0 / 0 → −5.47 / +5.47** (`120`, the frame; −6.25 at the lowest; −4.69 / +7.81 on the display before the write) | **Release 10 written** (the load's cap, the frames, the tuning at nought; no fuel map): a first drive from cold with nineteen pulls, a warm stop of ten minutes. As after every write since `90`; the learnt idle air −0.84 g/s |
+| 23–24/12, 23:41–01:20 | **−5.47 / +5.47 → −6.25 / +8.59** (`121`–`127`) | The fuel at part throttle moved between the cylinders over CAN, the steps' sum nought or −1: the part-load cell two steps up over `121`'s calm drive, then level on whichever set stood; the idle cell between −5.47 and −7.03 |
+| 24/12, 01:06–01:34 | **−6.25 / +8.59 → −7.03 / +7.81** (`128`, `129`) | The kept fuel, nineteen pulls with the spark moved |
+| 24/12, 01:34–01:59 | **−7.03 / +7.81 → −6.25 / +8.59** (`130`; **+10.16 at the furthest**) | Sixteen minutes at the warm idle, the intake to 42 °C, pulls in warm air, a calm drive home; the learnt idle air −1.30 g/s |
 
 ## What the data say
 

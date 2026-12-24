@@ -1,4 +1,4 @@
-"""tipinscan.py: the ECU's torque after the pedal is floored again (open.md S32)."""
+"""tipinscan.py: the ECU's torque after the pedal is floored again (refuted.md D20)."""
 import fixturecache  # noqa: F401  (first: it memoises canlog.parse_file)
 
 import os

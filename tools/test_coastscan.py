@@ -201,12 +201,15 @@ class AgainstTheFixtures(unittest.TestCase):
         starts and its standing stops, 104 to 106, 108 and 110 to 114,
         have none; and 27 in tel8r7, 115 (22/12, night), the first drive
         on release 7, and 23 in tel8r9, 116 (23/12, night), the first on
-        release 9. 117 to 119 are release 10 standing: none.
+        release 9. 117 to 119 are release 10 standing: none; 57 in
+        tel9r10drive, 120 (23/12, night), the first drive on it, and 3, 7,
+        8, 6, 9, 17, 10 and 11 in the night's search over CAN, 121 to 125
+        and 128 to 130 -- 126 and 127, standing, have none.
 
         Counted per log, so a change to the detector shows where it moved
         rather than only that the total did.
         """
-        self.assertEqual(self.total, 2965)
+        self.assertEqual(self.total, 3093)
         self.assertEqual(self.per_log, {"17_drive_property_z1.txt": 4,
                                         "19_postfix_drive_z1.txt": 72,
                                         "24_mafswap_drive_z1.txt": 33,
@@ -280,7 +283,16 @@ class AgainstTheFixtures(unittest.TestCase):
                                         "107_tel8r6heldB_z1.txt": 29,
                                         "109_tel8r6c14b1_z1.txt": 15,
                                         "115_tel8r7_z1.txt": 27,
-                                        "116_tel8r9_z1.txt": 23})
+                                        "116_tel8r9_z1.txt": 23,
+                                        "120_tel9r10drive_z1.txt": 57,
+                                        "121_tel9r10tune1_z1.txt": 3,
+                                        "122_tel9r10tune2_z1.txt": 7,
+                                        "123_tel9r10tune3_z1.txt": 8,
+                                        "124_tel9r10tune4_z1.txt": 6,
+                                        "125_tel9r10tune5_z1.txt": 9,
+                                        "128_tel9r10spark2_z1.txt": 17,
+                                        "129_tel9r10spark3_z1.txt": 10,
+                                        "130_tel9r10spark4_z1.txt": 11})
 
     def test_the_cut_does_not_engage_the_moment_the_pedal_comes_up(self):
         """0.41-16.66 s after a real lift across the corpus, never at once.

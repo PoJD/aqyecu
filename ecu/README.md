@@ -1340,7 +1340,7 @@ these tables or constants.
 
 - **The cap is up to a second old at high revs** (read 23/12/2026, on
   `docs/proposals.md` C3: what holds the torque after a reopening,
-  `docs/engine-health/open.md` S32).
+  `docs/engine-health/refuted.md` D20).
   *The code*: the engine running, `CA92` is written at one place alone,
   `0x1E446`, in bank 7 — **the background loop**, not the 10 ms pass
   (`0x1477F` is the loop's before the start) — while the load is cut to
@@ -1366,8 +1366,9 @@ these tables or constants.
 #### The load's cap at the top row — in release 10, written 23/12/2026
 
 **Asked by the owner** (23/12: the hesitation after an upshift a symptom
-of its own, `docs/engine-health/open.md` S32, and its fix built at once for
-the next write). Nine cells in each of the map's twins (`0x08D26`,
+of its own, S32, and its fix built at once for
+the next write; **driven the same night, the cap never under 150 from 4,000
+rpm, and S32 closed**: `docs/engine-health/refuted.md` D20). Nine cells in each of the map's twins (`0x08D26`,
 `0x08D7A`) and no code: the `maps` of release 10's recipe
 (`tune_recipes.json`; *The frames made anew and the tuning over CAN*, below).
 
@@ -1425,7 +1426,7 @@ right once the factor has learnt.
 
 **Read on the car by** the cap itself on 0x6B6 (never under 150 from 4,000
 rpm, where nine captures' lowest is 115 to 139 on eight) and by
-`tools/tipinscan.py`: `docs/engine-health/plan.md`, *The load's cap*.
+`tools/tipinscan.py`: `docs/engine-health/refuted.md` D20.
 Rollback: release 9.
 
 **One recipe holds the factor still** (16/12, `ALTITUDE_HOLD`:
@@ -6038,7 +6039,9 @@ What is new:
   +2 / −1 / −2 on cylinders 1 / 2 / 3 / 4, at full throttle from 4,000 rpm
   +4 / +4 / 0 / 0. Over the 32 minutes `tools/probedrive.py` reads on
   `102`–`116` it leaves 1 less 4 off by 1.3 steps for 3.5 and 2 less 3 by
-  0.9 for 2.9, and the four's mean where it was.
+  0.9 for 2.9, and the four's mean where it was. *Driven, it left 1 less 4 off
+  by 3.7*: the reading it was made from had one gain of the probe for both
+  contrasts (below, *What it is used for*).
 
 ### The correction, its cells and its limits
 
@@ -6096,12 +6099,21 @@ one step a request; more spark than the image's own by a step alone; the ECU
 drops every added step by itself, to the key's end, once a cylinder's knock
 retard reaches 6 °CA while spark is being added — a retard the knock control
 had stored and puts back trips it like a fresh one, and what is stored
-outlives the key (`plan.md`, *What stands guard*) —; a record not whole is
+outlives the key —; a record not whole is
 nought.
 
 **What it is used for**: the fuel and the spark found by driving, a step at a
-time (`docs/engine-health/plan.md`, *After that drive is read*), each step
-read on the laptop at once by `tools/tunestep.py`.
+time, each step
+read on the laptop at once by `tools/tunestep.py`. **Done in one night,
+23–24/12/2026** (`120`–`130`, 29 requests, every one taken;
+`docs/engine-health/open.md` S4, *Found by driving, and what it corrects*, *The
+spark over CAN*): the fuel at part throttle **+3 / +2 / −1 / −4 on 1 / 2 / 3 /
+4, kept**, the probe's ripple once a cycle from 10.0 mV to 0.5; the spark +2 /
++2 / +1 at 4,000 / 4,600 / 5,000 rpm clean in cold air and not in warm, back at
+nought. The guard never fell in. Both go into the next image's maps.
+**The next image does not add it a second time**: the record's CRC is begun
+from the image's release number, so release 11 finds release 10's not whole and
+starts from nought.
 
 ### How the image is made
 
@@ -6159,17 +6171,21 @@ on release 9; the fuel byte sent is cut down to a whole step.
 interrupts, the controller sending while an object is filled — the first
 capture's to show.
 
-**Not known until it runs**: what a pass costs. At the desk some 210
+**What a pass costs** (`tools/bursttime.py`, `120` and `129`): 10.6 to 10.7 ms at
+the idle, as release 7's; over 5,200 rpm 11.89 and 11.71 for its 11.62, the
+factory's code 11.26 (`75`). *Before it ran*: at the desk some 210
 instructions on the mean for `…-tel8`'s 148, with every cell set some 630
 more at full throttle — under a millisecond of the pass's ten
-(*reasoned*); `tools/bursttime.py` reads it on the first drive.
+(*reasoned*).
 **The tools read the new frames** (`tools/busframes.py`: an old drive's
 cells sent again in them give the old figures), and `tools/ecutune.py`
 sends a request on the owner's word. **The converter reads them** from
 its 7.1 (canfuel's `changelog.md`; the MFD's file stays) and goes in
 the same day. **After the write, before the first start**: every frame and
 every request checked with the ignition alone (`tools/firstlook.py`;
-`docs/engine-health/plan.md`, *The check before the first start*) — the
+the plan of that day,
+[15309f1](https://github.com/PoJD/aqyecu/blob/15309f1/docs/engine-health/plan.md),
+*The check before the first start*) — the
 owner, 23/12: anything not right, no drive. No audit before the write, the
 auditor's credits having run out. **Rollback: release 9 and the
 converter's 7.0, both**; release 9 reads the tuning's bytes in the kept RAM

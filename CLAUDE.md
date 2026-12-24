@@ -153,7 +153,7 @@ ecu/              the engine ECU (M5.9.2): Stage Z's image tools; no image
                   23/12 night and read on `116`**; `ecu/README.md`, *The
                   overrun's fuel cut*; **the load's cap is
                   `sparkmap.py`'s as well** (*the maintainer*, 23/12:
-                  the hesitation after an upshift, S32): `cap` shows
+                  the hesitation after an upshift, S32, closed 24/12): `cap` shows
                   its map and the cap by the ECU's own routine,
                   `recipe … --cap RPM:PLATE=VALUE` moves its cells in
                   both twins, in
@@ -221,9 +221,10 @@ ecu/              the engine ECU (M5.9.2): Stage Z's image tools; no image
                   throttle and the spark at full throttle are found by
                   driving** (*the maintainer*, 23/12: each step read on the
                   laptop at once, the values then kept or written as
-                  final), `tools/ecutune.py` asking and
-                  `tools/tunestep.py` saying go on, go back or done
-                  (`plan.md`, *After that drive is read*); how far the
+                  final; **done the night of 23–24/12: the fuel kept in the ECU, the
+                  spark left at nought, both for release 11's maps**, `plan.md`,
+                  *Next*), `tools/ecutune.py` asking and
+                  `tools/tunestep.py` saying go on, go back or done; how far the
                   spark stands from the ECU's own best, and what a step
                   brings, is `sparkmap.py best`
 tools/            Python, standard library unless noted below
@@ -801,7 +802,8 @@ his phone. Check the platform and for a VCDS install; if unclear, ask once.
   row at 5,000 rpm by gear*); and `tools/tipinscan.py` — every full-throttle reopening after a lift,
   the slow ones (half a second or more for the ECU's torque to come
   back) by gear and engine speed, set against any "teď" he sent, in
-  S32; **and `tools/closedflag.py`** (*the maintainer*, 22/12: S12
+  `refuted.md` D20 (S32, closed 24/12/2026: one that is slow in 3rd to 5th in the
+  dry is told him at once); **and `tools/closedflag.py`** (*the maintainer*, 22/12: S12
   reopened as the jerk at a light held pedal) — the closed-throttle
   flag's flips and chatter a minute of driving and the spark's step at
   a flip, in S3 and S31 (S12 itself closed 23/12, `refuted.md` D19).
@@ -939,7 +941,7 @@ python tools/vcdslabels.py [--labels FILE] [--group GGG]   # the copy of VCDS's 
 python tools/aftercapture.py NN... [--write] [--only STEP...] [--expect ... --before CAPS --record X] [--event-en .. --event-cs ..] [--until S] [--date D] [--out FILE]   # the whole reading after a captured session, every tool in order, one report (the routine above)
 python tools/bursttime.py FILE... [--steps]   # the period of the ECU's burst (0x280) by engine speed, what its pass costs, against the captures before (the factory's code: 66, 75); --steps: on a -tel8 capture the bursts round each change of 0x6B2's four (ecu/README.md, *What a pass costs*)
 python tools/closedflag.py FILE... [--flips]   # the ECU's closed-throttle flag while the car moves (0x280's throttle byte at its floor): its flips and the episodes of chatter a minute of driving, and on a capture with 0x6B0 and 0x6B1 the spark each side of a flip -- the step the turn makes -- by engine speed, by load and over the cells release 7 moves, the ECU's misfire counts that follow a flip, and the overrun's fuel cuts, those at a pedal still held (the load over 22) apart (refuted.md D19, open.md S31; ecu/README.md, *The overrun's fuel cut*)
-python tools/tipinscan.py FILE... [--slow]   # every full-throttle reopening after a lift: how long the ECU's torque (0x280 b7) takes to come back, the share of the first second missing, gear, rpm, the traction control's request, b4 - b1 (open.md S32)
+python tools/tipinscan.py FILE... [--slow]   # every full-throttle reopening after a lift: how long the ECU's torque (0x280 b7) takes to come back, the share of the first second missing, gear, rpm, the traction control's request, b4 - b1 (refuted.md D20)
 python tools/changecheck.py add FILE [--event-en .. --event-cs .. --until S --date D]; check NN [--expect KEY+@H KEY-@H KEY=@H --record CHANGE]; score; share014; render [--lang cs --out X]   # every capture against every one since 24/9, ~90 figures; on a capture with 0x6B0, 032, the lambda loop, the probes, 014.4 and the ECU's own misfires (misf_ecu) from the frame, with 0x6B1 003's air, plate and (from -tel4) spark, 055, 004 and the pulls' air a stroke where no VCDS log gave them -- each named in the row's src, and check says where a series changes its source; a session with no VCDS log is dated by the capture's host clock line (`canlog.host_clock()`), else --date (add refuses one with none)
 python tools/displaylog.py fetch LINK --out DIR; add --time T --drv-health H --drv-min N [--drv-misf-idle M --drv-misf-all N --weak-by B --weak-cyl C --drv-retard R --drv-knocks K --adapt1 A --adapt2 A]; compare [--at DATE]   # the display's drive summaries from his photographs (to 2.1 --drv-misf, --drv-weak)
 python tools/weakcontext.py --bus FILE...   # 6 s before to 4 s after every weak stroke, 3's and the others', less random moments; --strokes, --coupling, --split CH, --vcds (the logs SESSIONS lists, set and trimmed on the idle; on a capture without, the fields the ECU's frames carry), --spark (003's advance against engine speed), --phase (the strokes against the lambda loop's swing; on a capture without a VCDS log the frame's controller, every frame), --svg OUT [--lang cs]

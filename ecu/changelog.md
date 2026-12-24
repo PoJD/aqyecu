@@ -77,7 +77,11 @@ about 0.8 % of fuel.
 
 ## Next — not cut yet
 
-Nothing. What comes before release 10 is written joins it, under its number.
+**Release 11, asked for by the owner on 24/12/2026, not built yet**
+(`docs/engine-health/plan.md`, *Next*): the fuel at part throttle and the spark
+at full throttle found by driving, in the maps; the spark taken back in warm
+intake air by the intake-air map; the idle's trim as he decides
+(`docs/proposals.md` C39).
 
 ---
 
@@ -120,6 +124,13 @@ CAN.
   and 0x6B3 — its raw values, each once, the air mass meter's own reading
   among them, the front probe's and the lambda controller's at every pass.
   **A tool or a converter that reads the old three reads nothing here.**
+- **Driven the night it was written** (`120`–`130`,
+  `docs/engine-health/idle-log.md`): the cap never under 150 from 4,000 rpm and
+  no slow reopening in 3rd to 5th — **S32 closed at the owner's word**; the fuel
+  at part throttle found over CAN and **kept in the ECU, +3 / +2 / −1 / −4 steps
+  on 1 / 2 / 3 / 4** (set 1's +1 / +2 / −1 / −2 was not enough on 1 and 4); the
+  spark sought and left at nought. A pass over 5,200 rpm takes 11.7 to 11.9 ms,
+  release 7's 11.6.
 - **Goes in with the converter's 7.1** (canfuel's `changelog.md`), which
   reads these frames and no older ones; with either one alone the display
   says "not known" wherever a figure is the ECU's own. The MFD's file stays.

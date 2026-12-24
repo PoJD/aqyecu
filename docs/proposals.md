@@ -29,29 +29,30 @@ at home. A symptom or hypothesis by its number (S1, H13) is `open.md`'s.
 
 ---
 
-## Where the work stands, and what holds it up — 23/12/2026
+## Where the work stands, and what holds it up — 24/12/2026
 
-**The image that was driven holds the symptom, not the cause**:
-`…-air-target-closed-cut-tel8`, release 9, a fuel factor for each cylinder,
+**The image in the ECU holds the symptom, not the cause**:
+`…-air-target-closed-cut-cap-tel9`, release 10, a fuel factor for each cylinder,
 the ECU trimming the four
 itself at a standing idle (*the owner*, 22/12: left running) with a
 target of their own for 1 and 3, the released pedal's spark at the
-main map's, and the overrun's fuel cut held to a pedal let go. Its frames
-carry what a drive used to need VCDS for, and the converter's 7.0 shows
+main map's, the overrun's fuel cut held to a pedal let go and the load's
+cap raised at the top row. Its frames
+carry what a drive used to need VCDS for, and the converter's 7.1 shows
 it and switches the trim. What makes cylinder 3 short is not named (the
 ranking: `engine-health/open.md`, *The idle's candidates, ranked*);
 release 7 (22/12) took the spark's step out at a light pedal and release 9
 (23/12, `116`) the fuel cut at a held one, and with them the jerking there
 (S12, closed 23/12); the jerk as the pedal is released stays (S31).
-**Release 10 is in the ECU since 23/12 evening, not driven yet, with the converter that reads
-it**: the load's cap that holds the engine after an upshift (S32), the frames
-made anew and the spark and the fuel moved over CAN. **After its first drive
-the fuel and the spark are found with it, a step at a time** (*the owner*,
-23/12: C23 and C32 taken into `plan.md`, *After that drive is read*).
-Every new frame and request is checked before the first start (no audit: the
-auditor's credits have run out), and **no image is written before it has run
-whole at the desk and passed** (*the owner*, 23/12: `ecu/preflash.py`); after it comes
-the spring's session (`plan.md` Step 3).
+**Release 10 was driven the night of 23–24/12**: the load's cap holds the
+engine after an upshift no more (S32, closed); **the fuel at part throttle was
+found with it over CAN and kept, the spark at full throttle found and not
+kept** (C23 and C32, done). **Release 11 is next, on his word**: both in the
+maps, the warm air's knock answered by the intake-air map, the trim as he
+chooses (C39), the scan's place if he likes (C40) — `plan.md`, *Next*. **No
+image is written before it has run whole at the desk and passed** (*the owner*,
+23/12: `ecu/preflash.py`); no audit, the auditor's credits have run out. After
+it comes the spring's session (`plan.md` Step 3).
 
 **What holds the work up:**
 
@@ -79,8 +80,8 @@ load for it (`engine-health/open.md` S4, *The whole range on the frame*;
 S3, *Off the idle on the frame*; S5; `engine-health/lambda-adaptation.md`,
 *The loop by engine speed and load*). **What the data carry, strongest
 first**: the fuel maps from 1,480 rpm,
-never fitted, and read by cylinder since 23/12 (C23 until then; now
-`plan.md`'s); the trim's four
+never fitted, and read by cylinder since 23/12 (C23 until then; found by
+driving the night of 23–24/12); the trim's four
 through a cold start (C24); the knock at part throttle (C26, E12); the
 crank wheel's pair in the ECU's roughness (C25);
 the spark with the pedal released (taken into `plan.md` 22/12 night as
@@ -593,10 +594,48 @@ sits beside the idle's, is not read yet. **Release 9's
 drive** (`116`, 23/12) weakened it (`open.md` S3, *On release 9*); only if
 the counts are worth an image to him.
 
+### C39. The idle's trim: its centre, its reach and a double step
+
+*New 24/12, asked for by the owner at the car (the limits further out, a step
+of two where the difference is twice as large); replayed the same day on 34
+warm stops (`engine-health/open.md` S1, *The trim on release 10*).* **For
+release 11, his to choose**:
+- **Proposed: the image's own four from 128 / 128 / 138 / 134 to 131 / 127 /
+  136 / 134 on 1 / 2 / 3 / 4, the reach left at 4, a step of two from 0.9 of a
+  unit.** The four's sum stays 528, so 032 and the fuel do; every byte stays
+  within the 124–140 the image takes; 1 gets
+  room to 135 where it stands at 132 today. What is given up: B, the set the
+  trim is switched off to (the brake three times), is then the new one —
+  itself calmer held than B in the replay (0.75 for 0.98). **The converter
+  follows with four constants** (canfuel's `CYL_B_1` to `CYL_B_4`: CylConfig
+  counts its digits from them; without it 5555 is still the old B and a 1 over
+  132 reads "not known"), which can go in with the 7.2 that is not flashed yet.
+- **The reach from 4 to 6 with B kept** does the same in the replay, but wants
+  124–140 widened in the ECU's code, and CylConfig made anew: one digit a
+  cylinder, 1 to 9, holds four steps either way and no more.
+- **Each stop begun on the centre** instead of the last stop's end is worth a
+  little more than either (0.50 for 0.58 on the night), since a stop's
+  beginning asks for another four than its end. It is new code, and it would
+  replace C24. Not proposed for release 11.
+- **What it can bring**: the first two or three minutes of a stop a tenth to a
+  fifth of a unit nearer level. It is a replay, and the seat may not tell.
+
+### C40. The scan's place on the new frames
+
+*New 24/12.* The front probe's sample on 0x6B4 is some 3 to 7 ms old by where
+the A/D scan stood, and the new frames do not say it; 0x6B3 did. The angle of
+the probe's ripple hangs on it, 14° for a millisecond at 2,350 rpm, and three
+captures of the night of 23–24/12 turned by 21 to 38° (`engine-health/open.md`
+S4, *Found by driving, and what it corrects*). One byte on 0x6B6 — there is
+room on its pages — would say how much of the turn is that. Of use only if a
+cylinder's mixture is to be read again; for an image written for another
+reason, and release 11 is one.
+
 ### C38. What the tuning over CAN leaves to be thought of
 
 *New 23/12, what was left of C32 when the search itself was taken into
-`plan.md` (*the owner*, the same day).* None is asked for:
+`plan.md` (*the owner*, the same day; the search done the night of 23–24/12).*
+None is asked for:
 - **the ECU stepping the spark by its own knocks**, as it trims the idle's
   four bytes: up a step after so many clean seconds, down at a knock, by row
   and kept. It would find in months what the search finds in two drives, and
@@ -683,7 +722,7 @@ reads it as it reads a capture, and handing the files over from the garage.
 
 - **What it gives**: every drive a capture. 3's swells over hundreds of
   stops in place of nineteen (`open.md` S1: nothing measured follows
-  them); S32's rare reopenings with no "teď"; a hot day's pulls with no
+  them); a slow full-throttle reopening with no "teď" (S32's, closed 24/12); a hot day's pulls with no
   laptop; no photographs of the display (`tools/displaylog.py`).
 - **No K-line needed**: 032, the misfires by cylinder and the fault
   memory are on the ECU's own frames 0x6B0 and 0x6B1 (since 19/12), so
@@ -730,7 +769,8 @@ the same and more with no program memory (*reasoned*).
 rows in the TRI file and a longer drive record (224 bytes of the EEPROM
 are free). Need the program memory: E7, or what is left at 5.0.
 
-- **Slow reopenings a drive** (S32; of use only if release 10 leaves any): `tipinscan.py`'s rule — a
+- **Slow reopenings a drive** (S32's, closed 24/12 with none left on release
+  10: of use only if it comes back): `tipinscan.py`'s rule — a
   full-throttle reopening whose torque takes half a second or more to come
   back.
 

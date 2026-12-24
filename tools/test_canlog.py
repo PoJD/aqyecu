@@ -269,7 +269,13 @@ class TestFixtureContent(unittest.TestCase):
                 "114_tel8r6c14b6_z1.txt", "115_tel8r7_z1.txt",
                 "116_tel8r9_z1.txt",
                 "117_tel9r10look1_z1.txt", "118_tel9r10look2_z1.txt",
-                "119_tel9r10idle1_z1.txt"}
+                "119_tel9r10idle1_z1.txt",
+                "120_tel9r10drive_z1.txt", "121_tel9r10tune1_z1.txt",
+                "122_tel9r10tune2_z1.txt", "123_tel9r10tune3_z1.txt",
+                "124_tel9r10tune4_z1.txt", "125_tel9r10tune5_z1.txt",
+                "126_tel9r10kept_z1.txt", "127_tel9r10spark1_z1.txt",
+                "128_tel9r10spark2_z1.txt", "129_tel9r10spark3_z1.txt",
+                "130_tel9r10spark4_z1.txt"}
     ACCEPTED_IDS = {0x1A0, 0x280, 0x288, 0x320, 0x420, 0x480}
     #: From 10/11/2026 the filter keeps 0x520 as well, for the odometer
     #: (the maintainer's request; canfuel's docs/firmware/can-decoding.md, *The bus
@@ -663,7 +669,8 @@ class TestFixtureContent(unittest.TestCase):
         114_tel8r6c14b6_z1 (the engine off at the evening's end, the
         ignition on again for the three presses of the brake) and
         119_tel9r10idle1_z1 (started before the ignition, release 10's
-        first start).
+        first start), 120_tel9r10drive_z1 (the engine off at a petrol
+        station) and 122_tel9r10tune2_z1 (the ignition off at its end).
         """
         boundary = ("01_ign_only.txt", "06_trip_reset.txt",
                     "25_sessionA_cold_z1.txt", "26_sessionA_warm_z1.txt",
@@ -678,7 +685,8 @@ class TestFixtureContent(unittest.TestCase):
                     "92_wot4tel3cut_z1.txt", "94_wot4tel3_z1.txt",
                     "96_wot4tel4_z1.txt", "102_cyl2860tel7a_z1.txt",
                     "108_tel8r6trim_z1.txt", "114_tel8r6c14b6_z1.txt",
-                    "119_tel9r10idle1_z1.txt")
+                    "119_tel9r10idle1_z1.txt", "120_tel9r10drive_z1.txt",
+                    "122_tel9r10tune2_z1.txt")
         for name, facts in self.facts.items():
             gates = set(facts["b1_1a0"])
             if name in boundary:

@@ -43,8 +43,11 @@ What it does not say
 The two contrasts inside the pairs alone, 1 less 4 and 2 less 3; **the
 pair 1 and 4 against 2 and 3 is the second harmonic's and is not read**.
 The recipes so far feed 3 and 4 alike and 1 and 2 alike off the idle, so
-both contrasts' bytes always moved together: a gain apart for each is not
-known. Closed loop only (the probe between `PROBE_V`): nothing of full
+both contrasts' bytes always moved together, and **the model takes one gain
+for the two. The search over CAN of 23-24/12/2026 moved them apart and read
+1.55 mV a step for 1 less 4 and 2.01 for 2 less 3 (`tunestep.PAIR`): the own
+part this tool gives for 1 less 4, about a step, is too small -- it is three
+to four** (open.md S4, *Found by driving, and what it corrects*). Closed loop only (the probe between `PROBE_V`): nothing of full
 throttle, where the probe stands on its plateau.
 
     python probedrive.py FILE... [--recipe NAME] [--no-model]

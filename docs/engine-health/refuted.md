@@ -3471,7 +3471,7 @@ within the four seconds before, then 205 or over for 2.3 s on end —
   pulls 020 never rode* — and costs that cylinder's share only.
 - **What shows: the ECU's own torque comes back slowly** (what holds it
   was read on 23/12: the load's cap, up to a second old after a lift at
-  high revs; `open.md` S32, *What holds it*). 0x280's b7 —
+  high revs; D20, *What holds it*). 0x280's b7 —
   and b1 and b4 with it, so the load, not the spark — against its own
   level 1.5–2.5 s after the plate is open: the time until it holds 95 %
   of that level for five frames, and the share of the first second's
@@ -3518,7 +3518,8 @@ within the four seconds before, then 205 or over for 2.3 s on end —
   the air the engine takes (below, *Since the image of 16/12*). Which
   part of the old model lagged is not read in the code. **So what he
   felt on `85` is measured, on four drives** — and he still feels it
-  now and then (18/12): S12 reopened in this form, S32 since 23/12.
+  now and then (18/12): S12 reopened in this form, S32 from 23/12, closed
+  24/12 (D20).
 
 *Condensed 2/12/2026 at the owner's request; the full text, S20's
 included, is in canfuel's [`fc201d5:docs/engine-health/open.md`](https://github.com/PoJD/canfuel/blob/fc201d5/docs/engine-health/open.md), this
@@ -3620,7 +3621,7 @@ at a held light pedal on an image with both changes.
 jumping of the spark is, to me, exactly the jerking at a light throttle.
 Maybe we closed it, but it still happens"), five days after D18 closed its
 older form. It had been open since 18/12 for the hesitation after an
-upshift too: **that is S32 now, a symptom of its own** (`open.md`; *the
+upshift too: **that was S32 from then, a symptom of its own** (D20; *the
 owner*, 23/12). The speed wandering at a held pedal was not said to be back
 (D18); the jerk at a crawl is S30's; **the jerk as the pedal is released is
 S31's and stays open** (*the owner*, 23/12: "not a single jerk" does not
@@ -3750,6 +3751,151 @@ single jerk"**; no "teď" at any time. *Measured*:
   with the plate taken up from its rest by 3 to 4° under the switch
   (eight on `115`), each ended by the switch opening. He felt none of
   them.
+
+### D20. S32 — a hesitation after an upshift with the pedal floored again — closed 24/12/2026
+
+**Closed at the owner's word, 24/12** (01:59, at the end of the night's
+driving on release 10): one hesitation in some two hours, and that from 1st to
+2nd on a wet road with the ESP lamp blinking — the traction control, not this.
+**It was the ECU's own cap on the load**, worked out about once a second at high
+revs and carried from the lift into the next gear; release 10 raised it at the
+top row, so that an old cap no longer cuts. **What would revive it**: the
+hesitation in 3rd to 5th, dry, on an image with that change — and then its
+cause is another, since the cap is out of the way.
+
+**Release 10 read** (*measured*, `120`–`130`; `tools/tipinscan.py`, the cap from
+0x6B6's page 0; predicted in `plan.md` at
+[15309f1](https://github.com/PoJD/aqyecu/blob/15309f1/docs/engine-health/plan.md),
+*The load's cap*):
+- **The cap never under 150 from 4,000 rpm, as predicted**: 11,924 samples over
+  the night, the lowest 158.7 / 157.5 / 158.8 / 152.6 on `120` / `128` / `129`
+  / `130` (115 to 139 on eight of the nine captures before).
+- **No slow reopening in 3rd to 5th from 4,000 rpm**: nine, the longest 0.15 s
+  (six slow of 46 before). *By itself nine clean ones say little* — by the old
+  rate they come by chance in about three nights of ten; the cap is what says
+  it.
+- **Two slow ones in 2nd on `128`**, at about 2,500 to 3,000 rpm: the other
+  thing, below, which no cap holds and he did not report.
+- One reopening of `120` with the traction control's request in it, in 2nd
+  (1,454 s).
+- The pulls as before: the air a stroke, b7 and the pulls' torque within what
+  two drives differ by.
+
+**S32 as it stood**: *a symptom of its own since 23/12/2026* (*the owner's decision*, S12
+closed the same day: D19). First felt and gone in 10/2026
+(D6), gone again with the throttle model's fit of 16/12
+(D18), **reopened 18/12**: "now and then it still happens" — surely less
+often than before, on the motorway in 3rd, 4th and 5th at full throttle
+perhaps not at all any more; he watches for it and reports it (*owner*).
+**In the higher gears, 4th and 5th, where the car never spins a wheel**
+(*owner*): the engine "does not want to go" for a second or two after the
+change.
+
+**What the bus shows** (18/12; `tools/tipinscan.py` over every `_z1`
+capture; the figures in full, by gear and image, in D18,
+*The hesitation after an upshift, read on the bus*): a reopening is
+0x280's throttle under 80 within four seconds, then at 205 or over for
+2.3 s on end — 413 on file.
+- **Not the traction control**: its request in 3 of 413, each in 2nd
+  after a 1→2 change; none of 148 in 3rd, none of 142 in 4th and 5th.
+- **Not the knock control**: the reopenings with four bits of b4 − b1
+  or more gain speed as the others do.
+- **The ECU's own torque comes back slowly** — b7, with b1 and b4, so
+  the load it reckons, not the spark — while the plate is at its stop
+  from the first frame. Half a second or more to 95 % of its level in
+  **36 of 130 reopenings in 3rd to 5th from 4,000 rpm before the
+  throttle model's fit (16/12)**, to 1.18 s, a quarter with 15–30 % of
+  the first second's torque missing, the car gaining less speed
+  meanwhile; in 4th and 5th 28 of 113, **every one taken at 4,000 rpm
+  or over in the new gear, none of the 33 below**. **Since the fit 2 of
+  33** (0.64 and 0.66 s), none with 15 % missing.
+- So the "now and then" he still feels is about what the bus shows:
+  rarer, shorter — *reasoned*: what is left may be the same lag at its
+  tail, or something the drives did not catch.
+
+**What holds it: the cap on the load, up to a second old** (read 23/12
+at the desk, `../proposals.md` C3; the code: `../../ecu/README.md`, *The
+cap is up to a second old at high revs*; scratch scripts). The ECU works
+the cap out in its slowest loop, a turn of which lasts about 0.16 s to
+4,200 rpm and 0.6 to 1.2 s above 5,000. Lifted at 6,000 rpm, it may
+work out a cap for a shut plate at those revs — 115 to 134 where the new
+gear needs 178 — and hold it until the next turn; the load is cut to it
+meanwhile.
+- **Seen in the ECU's own cells** (0x6B1; 46 reopenings in 3rd to 5th
+  from 4,000 rpm on `94`, `97`–`101`, `103`, `107`, `109`): **all six
+  slow ones are this**. `97` at 1,225.1 s: the meter's own load 140–151
+  from the first frame, the cap 128.8, `A6` 128 for half a second; the
+  cap goes to 179.6 and `A6` to 145 within 0.15 s. Three more, 0.40 to
+  0.49 s, the same.
+- **The old captures agree** (every one read again, 0x280 alone, 215
+  reopenings in 3rd to 5th from 4,000 rpm): **of 37 after a lift under
+  5,400 rpm none is slow, of 178 after one above it 44** — and the
+  shorter the plate was shut the more often, 14 of 40 at 0.4 to 0.6 s,
+  none of 9 at a second and more.
+- **Why the throttle model's fit took most of it**: the same old cap is
+  scaled by the altitude factor, which the fit brought from 0.6–0.8 to
+  about 0.97. In the slow ones b4 stood at 0.73–0.80 of its level
+  before it (medians by gear), at 0.88–0.92 since.
+- **What it costs today**: the air goes in all the same — the plate is
+  on a cable — and the fuel is dosed for the load that was cut: **6 to
+  17 % less injection for 0.3 to 0.9 s** (eight reopenings). The front
+  probe stays on its rich side (0.82–0.89 V). **The car's acceleration
+  does not show it**: on the four where it can be read 6.0, 5.3, 1.4 and
+  0.8 km/h a second meanwhile, 5.8, 5.8, 1.1 and 1.2 after. So that this
+  is the second or two he feels is **not shown**; before the fit, with
+  up to a third of the fuel missing, it is likely (*reasoned*).
+- **Not the other two candidates**: the transient's retard and the count
+  in register `9E` lower b1 alone, and b1 stands within 0 to 2 bits of b4
+  through the wait on all six; b1 is held down (the spark late, to −14°) for the first tenth or
+  two only, the ECU's own softening of the reopening. b7 is the driver's
+  wish let up by a filter, 0.1 to 0.2 s behind b4 on the six.
+- **2nd gear is another thing**: the slow ones there start at 2,000 to
+  3,500 rpm, the cap clear and `A6` at the meter's own load, which
+  climbs as the engine does. Nothing holds it.
+
+**The fix: release 10** (*the owner*, 23/12: built at once, into the car
+with the next write; `../../ecu/README.md`, *The load's
+cap at the top row*). Nine cells of the cap's map, in both its tables: the row at 6,240
+rpm takes 5,040's, a shut plate reads 160 in both. **The cap stays as old
+as it is; an old one no longer cuts**: about 155 at the least from 4,000
+rpm, where the most the meter read after a reopening is 154.6. **What it
+must show** (the plan of 23/12, linked above, *The load's cap*): on 0x6B6 no cap under
+150 from 4,000 rpm (the lowest 115 to 139 on eight of nine captures), and
+no reopening in 3rd to 5th from 4,000 rpm at half a second or more. **What
+it can say of him**: the bus's part of this symptom is gone with it for
+certain if the first holds; whether the second or two he feels goes too is
+the seat's to say, and if it does not, the cause is another. **The change run
+through at the desk** (23/12, the whole ECU; `../../ecu/README.md`, the same
+section): with a shut plate's cap held 0.6 s into the new gear release 9 cuts
+the load to 120 and gives 17 % less fuel, release 10 follows the meter and
+cuts nothing.
+
+**In the hypotheses** it was H23's ✔ (the model whose fit took most of it);
+— everywhere else. **The
+idle's ranking is untouched**: S32 is a driving symptom and ranks
+nothing.
+
+**`…-tel2` read** (`91`, 19/12 night; `tipinscan.py`): ten reopenings
+after a lift, **none slow in 3rd and up from 4,000 rpm** (six, the
+longest 0.31 s); two slow in 2nd (2,875 and 2,507 rpm, 0.99 and 1.31
+s); the traction control's request in none. No "teď" from him.
+**`wot4tel3` read** (`94`, 19/12 evening; `tipinscan.py`): fourteen
+reopenings, **one slow in 3rd and up from 4,000 rpm** — 5th at 4,656
+rpm, 0.67 s to 95 %, 6 % of the first second missing, b4 − b1 4.0;
+the rest 0.19 s or under; the traction control's request
+in none. No "teď" from him.
+**`cyl2860` read** (`97`, 20/12 early morning; `tipinscan.py`):
+fourteen reopenings, **one slow in 3rd and up from 4,000 rpm** — 3rd
+at 4,416 rpm, 0.56 s to 95 %, 8 % of the first second missing, b4 −
+b1 5.1; four slow in 2nd (2,919–4,903 rpm, 0.57–1.05 s); the traction
+control's request in none. No "teď" from him.
+**Release 6 read** (`107` and `109`, 21–22/12; `tipinscan.py`):
+seventeen reopenings, **two slow, both in 3rd** — 4,611 rpm, 0.62 s, and
+4,568 rpm, 0.54 s, 11 % of the first second missing in each; none in 4th
+or 5th (0.42 s the longest); the traction control's request in none. No
+"teď" from him.
+**Release 7 read** (`115`, 22/12 night): one reopening, 0.19 s; none
+slow. **Release 9** (`116`, 23/12 night): no reopening.
 
 ### D9. "A higher idle quiets the misfires" — measured, 12/10/2026
 The specified idle raised from 780 to 830 rpm, the ECU's limit (VW's

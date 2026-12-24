@@ -4687,3 +4687,31 @@ supply at the idle does not tell the days before from the days after
   - *measured:* the first cold idle: no misfire counted, no fault, the
     roughness −0.6 / −0.8 / 0.0 / +1.0 units.
   - *not known:* the engine warm and driven.
+
+## 23–24 December 2026, night — release 10 driven; the fuel at part throttle found over CAN and kept, the spark sought
+
+- **Repairs:** no part. **The fuel at part throttle +3 / +2 / −1 / −4 steps
+  of 0.78 % on 1 / 2 / 3 / 4, and over 4,000 rpm +4 / +4 / 0 / 0, kept in the
+  ECU over the key** (24/12 about 01:00). The spark at nought again at the end.
+- **Tests:** eleven captures, `120`–`130` (22:51–01:59, 115 km, no VCDS): the
+  first drive with nineteen pulls and a warm stop of ten minutes; five calm
+  drives in 5th at 65–85 km/h, each on another share of the fuel; three with
+  pulls on +2 / +2 / +1, +3 / +4 / +2 and +2 / +2 / +1 steps of spark at 4,000
+  / 4,600 / 5,000 rpm, the last in warm air after sixteen minutes standing.
+  Every request on the owner's word, 29 taken, none refused.
+- **Changes after:**
+  - *measured:* the load's cap never under 150 from 4,000 rpm, no slow
+    reopening in 3rd to 5th; **the front probe's ripple at part throttle from
+    10.0 mV to 0.5**; two steps of spark at 4,000 and 4,600 rpm and one at
+    5,000 within 0.3 knocks a 10 s in cold air, one knock on 1 by 4.5 °CA in
+    air of 30 °C; 14 knocks in all, ten on 2. The warm stops: IdleHealth 40
+    (`120`, ten minutes) and 33 (`130`, sixteen), 37 to 53 on the short ones
+    straight after a drive; the ECU's misfires 1.1 and 0.9 a minute on the two
+    long ones. The trim's four from the image's own to 132 / 127 / 137 / 132.
+    032 0 / 0 → −6.25 / +8.59. The fault page empty throughout, the lamp only
+    at the bulb checks. 158,379 → 158,494 km.
+  - *felt* (*the owner*): one hesitation, 1st to 2nd on a wet road with the
+    ESP lamp blinking, all else fine — **S32 closed**; the idle needlessly
+    restless between the changes.
+  - *not known:* how the kept fuel feels; whether a warm day's pulls knock on
+    it.
