@@ -160,7 +160,8 @@ lower, at times still 60 to 70, and anything else worth mending; the captures
   second**, on all four alike (S1, *The electrical load*): the radiator fan
   alone −13.7 ± 0.5 points. Neither the charge, the volts nor the speed does
   it; what does is *not known*, suspected the ribbed belt's drive, loose under
-  a light alternator (`../proposals.md` A8). With the fan off about half of the
+  a light alternator — its tensioner is to be filmed (`plan.md`, *the owner*,
+  24/12). With the fan off about half of the
   deepest strokes leave no unburnt mixture at the probe: some of what 014 and
   the ECU count at a light load may be no misfire (*reasoned*).
 - **Every write sets the learnt idle air to nought**, and the first four to six
@@ -1122,7 +1123,9 @@ switch itself — is `../proposals.md` C30 and, since its drive, release 9 (abov
 
 **Next** (`plan.md` Part 1): **release 11's second captured drive**, for what
 `132` left: the pulls in warm intake air, the warm stop of 25 minutes, and a
-light pedal with the A/C off for cylinder 4. The converter is on 7.4 since 24/12, the display right with it (*the owner*;
+light pedal with the A/C off for cylinder 4. **Beside it, at any warm standing
+idle, the ribbed belt's tensioner filmed with the loads off and on** (*the owner*,
+24/12; the phone alone). The converter is on 7.4 since 24/12, the display right with it (*the owner*;
 7.1 to 7.3 did not receive 0x6B6) (Air right since 7.2; CylConfig counted
 from the four the image says are its own); its check on the display is
 `plan.md`'s. Then the spring's soak (Step 3). **The
@@ -1410,7 +1413,9 @@ stroke's scatter* being what its speed misses its forecast by:
   side that gives way has the step the car shows, a belt held tight or a
   freewheel in the pulley has none. The belt and the alternator were renewed
   on 8/12, the belt's tensioner was not; whether the pulley has a freewheel is
-  not on record. What would tell: `../proposals.md` A8. **No hypothesis added.**
+  not on record. What would tell: the tensioner's arm filmed with the loads off
+  and on (`plan.md`, *The ribbed belt's tensioner, filmed*), and the idle without
+  that belt (`../proposals.md` A8). **No hypothesis added.**
 - **A part of the wandering inside a stop is this**: the fan's cycle carries
   29 % of the grade's variance between quarter minutes, the supply's slow
   drift beside it 17.

@@ -79,6 +79,24 @@ off throughout; a dry road; every line at the car carries `--release 11`.**
    warm intake air**.
 4. **The warm stop of 25 minutes with nothing touched.**
 
+## The ribbed belt's tensioner, filmed — at any warm standing idle, the phone alone
+
+Before the drive above or after it; the MFD stays in, no laptop.
+1. The engine warm (coolant 90 °C and over), neutral, the parking brake on, the
+   bonnet open. **Every load off**: the A/C, the lights, the blower, the rear
+   window heater, the seat heaters, the radio.
+2. The phone in slow motion (120 or 240 frames a second), leaned on something
+   firm, a torch on the place; **in the picture the tensioner's arm and a piece of
+   the belt beside it** — if the arm is not to be seen from above, the belt's
+   longest free run. Hands, sleeves and the phone's strap clear of the belts and
+   of the radiator fan.
+3. The radiator fan let run and stop once, then **fifteen seconds filmed**; if the
+   fan comes in meanwhile, again after it.
+4. **The lights, the blower on 4 and the rear window heater on: fifteen seconds**,
+   the phone not moved.
+5. All of them off again: fifteen seconds more.
+6. The film into the album, and said to the session.
+
 ## The converter's 7.4 — in the car, its check on the display
 
 The figures are back on the display (*the owner*, 24/12: the MFD is right);
@@ -257,6 +275,33 @@ it, from a few pulls, *the owner*, 9/12). `open.md`'s tests are reference, **not
 list**; what goes into this plan is the owner's choice. Run the engine
 as the day needs it: the idle's misfires heat the converter by tens of
 kelvin at most (`open.md` S3, *What it costs the converter*).
+
+## The ribbed belt's tensioner, filmed — why, and how it is read
+
+In the plan on the owner's word (24/12). **Any electrical load takes a third of the
+variance of a stroke away within a second**, on all four cylinders alike, and
+nothing of the ECU's nor of the burn's was found to do it (`open.md` S1, *The
+electrical load*). What fits is the ribbed belt's drive, handing the rotor's
+swinging on to the crank while the alternator is lightly loaded (*reasoned*, and
+*modelled* on a crank with an elastic belt): the belt and the alternator are of
+8/12, **the belt's tensioner is not** (`vehicle-history.md`). A film costs nothing
+and can speak for that or against it; nothing on the car is changed by it, so no
+drive follows.
+
+- **Slow motion**, because the engine fires 26 times a second at this idle: at 30
+  frames a second a shiver of that rate shows as a slow sway or as nothing.
+- **Off, on and off again with the phone not moved**, so that the film is held to
+  itself: how much this tensioner's arm may move is not on record. **The radiator
+  fan's run waited out**, being a load itself, 18 to 20 s in every 75 to 110.
+- **How it is read**, written down before the film: the arm's movement picture by
+  picture at the firings' rate and at the crank's, 26 and 13 a second, on against
+  off.
+  - *It shivers with the loads off, goes still with them on and shivers again*: the
+    drive is what the load calms. The tensioner and the alternator's pulley are
+    next, with the belt off (`../proposals.md` A8), on his word.
+  - *Still in all three*: against it; what the load does stays *not known*.
+  - *Alive in all three alike*: a loose tensioner perhaps, but not what the load
+    calms. A8 would tell.
 
 ## The trim, kept or switched off — why
 

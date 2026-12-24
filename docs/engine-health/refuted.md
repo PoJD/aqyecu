@@ -2272,7 +2272,8 @@ cylinder by cylinder*).
 **What goes with it**: the volts, the lower speed and the inertia of what is
 switched on, each settled against in the same place.
 **What it does not refute:** that a load calms the idle — that is measured, on
-all four alike. What in the load does it is *not known* (`../proposals.md` A8).
+all four alike. What in the load does it is *not known* (`plan.md`, *The ribbed
+belt's tensioner, filmed*; `../proposals.md` A8).
 **What would revive it:** more charge at a held spark and load with the scatter
 down by more than the drives' noise.
 

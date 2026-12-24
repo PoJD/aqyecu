@@ -128,9 +128,10 @@ S30; S31) and `ecu/README.md` (five sections from *When the fuel is injected* on
 - **C42**, the stabiliser's answer to the last tooth: the one change of the ECU's
   seen that reaches the largest share of the high readings; built at the desk with
   **C43**, not in the car.
-- **A8**, the ribbed belt's drive looked at: a third of the scatter goes within a
-  second of the radiator fan coming on, on all four alike, and nothing of the
-  ECU's does that.
+- **The ribbed belt's drive**: a third of the scatter goes within a second of the
+  radiator fan coming on, on all four alike, and nothing of the ECU's does that.
+  Its tensioner's film is in the plan (*the owner*, the same day,
+  `engine-health/plan.md`); **A8** is what would prove it.
 - **C44 and C45**, one curve and one byte that take a known part each out of a
   drive's first stops: riders on the next image.
 - **C20**, the injection's end, a few per cent at best and unknown: by C43 only.
@@ -286,35 +287,30 @@ and the swell came back at once. Chance: low.
 clear test does not clear a small weep. Put back while the level holds
 (the independent review, agreed).
 
-### A8. The ribbed belt's drive looked at, and the idle without that belt
+### A8. The idle without the ribbed belt
 
-*New 24/12.* Not cylinder 3's, but read with the intake on and for nothing. **The
-radiator fan coming on takes 13.7 ± 0.5 points off `IdleHealth` within a second,
-all four cylinders alike, and going off gives them back as fast** (170 switchings,
-`engine-health/open.md` S1, *The electrical load*). It is not the charge, the
-volts, the speed or the inertia, and at most a quarter of it the spark; what fits
-is a noise added to the burn's own while the alternator is lightly loaded.
-*Reasoned*, and *modelled* on a crank with an elastic belt: a belt whose slack side
-gives way lets the rotor be thrown back and forth by the crank, and a load holds
-it tight. The alternator and the ribbed belt were renewed on 8/12, **that belt's
-tensioner is not among the parts of that day** (`engine-health/vehicle-history.md`),
-and whether the alternator's pulley has a freewheel is not recorded; the same step
-was there on the old belt and the old alternator.
+*New 24/12; its first half, the tensioner's arm filmed with the loads off and on, went
+into the plan the same day (*the owner*; `engine-health/plan.md`, *The ribbed belt's
+tensioner, filmed*).* Not cylinder 3's, but read with the intake on and for nothing.
+**The radiator fan coming on takes 13.7 ± 0.5 points off `IdleHealth` within a second,
+all four cylinders alike, and going off gives them back as fast** (170 switchings), and
+what fits is a noise added to the burn's own while the alternator is lightly loaded:
+the ribbed belt's drive (*reasoned*, and *modelled*; `engine-health/open.md` S1, *The
+electrical load*). The belt and the alternator are of 8/12, its tensioner is not, and
+whether the alternator's pulley has a freewheel is not recorded; the same step was
+there on the old belt and the old alternator.
 
-- **The look**: the tensioner's arm filmed for half a minute at a warm idle, the
-  loads off, then the lights, the blower and the rear window on. **An arm that
-  shivers with the loads off and stands still with them on** names it; one that
-  stands still in both speaks against it. The pulley's freewheel is felt by hand
-  with the belt off: it turns one way only.
 - **The idle with that belt off**, a minute, the lights and the blower off: the
   proof. The scatter falling by about a fifth, to what it is with the fan on,
   says it is the drive; no change clears it. The battery alone feeds the car then
   and the steering is without its pump; the water pump is the timing belt's
   (*general*, to be made sure of first). Which session it would ride on is his.
+- **The alternator's pulley felt by hand while the belt is off**: one with a
+  freewheel turns one way only.
 - **What it would give**: with the loads on at all times the display would stand
   over 50 for 2.6 % of the warm time and not 26, over 60 for 0.8 and not 4
   (*modelled*, the recordings run again); a cure shows in the figures as the fan's
-  step gone. **Worth it**: the cheapest reading in this list.
+  step gone. **Worth it if the film names the drive or leaves it open.**
 
 ---
 
