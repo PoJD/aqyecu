@@ -547,7 +547,9 @@ it is: `ecu/README.md`, *The idle's spark stabiliser and its air regulator*.
 - **The ECU holds a fresher one**: the last tooth's time, which its spark
   interrupt divides by anyway and which the bus has carried all along (`D348`).
   It already knows 40 % of what the next frame's speed will miss its forecast by,
-  and nearly all of a deep fall (*measured*, 95,967 strokes of `119`–`132`).
+  and nearly all of a deep fall (*measured*, 95,967 strokes of `119`–`132`). Why the
+  factory did not use it: `ecu/README.md`, the same section — chiefly the wheel's
+  own error in that tooth, which on this one car is measured.
 - **The law**: today's curves, and 0.23° for every rpm the last tooth stands off
   the half turn's mean, the wheel's own error taken out, held to ± 20 rpm; 93
   bytes in the interrupt, no RAM, 17 µs a stroke. Against release 11:
@@ -556,7 +558,7 @@ it is: `ecu/README.md`, *The idle's spark stabiliser and its air regulator*.
   |---|---|---|---|---|
   | the recorded stops run again, by the stop | −12 to −14 % | −20 to −24 | −16 | −73 to −80 |
   | the ECU's whole program closing the loop, six recorded blocks | −11 | −25 | | |
-  | a second engine, built apart (F14): the whole program on it, 75 s | −11 | −22 | −15 | −50 |
+  | a second engine, built apart (F14): the whole program on it at the car's pace, twice 75 s | −11 | −22 | −12 | −37 |
   | the same engine under the rules alone, an hour | −12 | −24 | −15 | −43 |
 
   All *modelled*; what the desk cannot show is the engine. The spark's lever taken

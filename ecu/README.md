@@ -525,6 +525,21 @@ the target in the same steps (78 warm); `C0` how far they stand apart; bit 6 of
   passes after a start (`0x7214`) the side over the target stands at 128.
 - **What it has not**: no filter, no dead band but the rounding to 10 rpm, and
   no part that answers how fast the speed is changing.
+- **A fresher speed lies beside it.** The interrupt that sets the spark (`0x0F415`)
+  has made the half turn's new speed itself, under a millisecond before
+  (`CA8C`, `0x0DC2A`), and divides by the last tooth's period (`0x0F3CF`–`0x0F407`;
+  the quotient `D348`); but the time it sets, `CEE0`, was made in the slow task
+  out of the speed before (`0x1816F`, `0x200DB`, `0x21496`). *Reasoned*, why the
+  factory left it so: the interrupt was to do no arithmetic (a Siemens patent of
+  such a timed spark gives that reason, an angle reckoned anew for every ignition
+  wanting a faster and dearer computer:
+  [US 4,872,436](https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/4872436));
+  and **the last tooth before the mark of 1 and 4 is the first whole one after the
+  wheel's gap** (`0x059A`, `0x0592`: 2 teeth on from it, then 30), read about 24 rpm
+  high where the one before the mark of 2 and 3 is 4 low (*measured*). The ECU
+  learns the wheel's halves for its misfires and nothing of single teeth, so a law
+  for every car could not lean on one. In the spark by angle, that is in all
+  driving, it does.
 - **The law that comes out**, at the coils of release 11 (moved at the desk;
   degrees after the mark, more is later):
 
