@@ -728,9 +728,10 @@ anyway.
 *New 24/12.* The kick at a release comes as the net torque goes through nought and the
 drive's play is taken up from the other side (`engine-health/open.md` S31, S30), not at
 the fuel's cut nor from the spark's table. What is left to the ECU is how fast the torque
-falls: the dashpot, `0xB036`, 12 / 14 / 16 / 22 / 28 / 34 of its decay a pass by engine
-speed, bigger faster (the like of it for the clutch, `0xB052`). **One and a half times as
-slow** would take 34 % off the swing at gentle lifts and 11 at hard ones (*modelled*).
+falls: the dashpot, `0xB036`, 12 / 14 / 16 / 22 / 28 / 34, its decay a pass by engine
+speed, bigger faster (`0xB052` in its place while bit 0 of `C5` is set). **One and a half
+times as slow** would take 34 % off the swing at gentle lifts and 11 at hard ones
+(*modelled*).
 
 *But that model has failed the one test it was put to*, release 7's spark: 15 % less was
 foretold, 19 more measured. *Against*: the engine hangs in every change of gear, unless
