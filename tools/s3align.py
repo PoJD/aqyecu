@@ -31,7 +31,8 @@ default        per capture: the share of rises with a dip in the
                rise within `NEAR_S`, against random idle moments.
 ``--windows``  `WINDOW_S` stretches of continuous active idle (or
                ``--window-s``): rises a minute, dips a minute and
-               `IdleHealth` (`idledips --roughness` x 50), with Spearman's
+               `IdleHealth` (the mean step of `idledips.IdleTrack` x 50,
+               the settled idle as the display takes it in), with Spearman's
                rank correlation between each pair; then, warm and on the
                new MAF, by `IdleHealth` band in three groups -- fresh
                adaptations (`FRESH`), settled ones, and loads on (014's
@@ -112,7 +113,7 @@ def _at(pairs, keys, t, default=None):
 
 
 def load(dip_rpm=DIP_RPM):
-    """[(capture, intervals, dips, gated)]: intervals are
+    """[(capture, intervals, dips, idledips.IdleTrack)]: intervals are
     (t0, t1, rose, oil, load %, count)."""
     out = []
     for cap, logs in PAIRS:
@@ -154,7 +155,7 @@ def load(dip_rpm=DIP_RPM):
                     continue
                 iv.append((a, b, m1 > m0, _at(oil, ot, b), l1, m1))
         iv.sort()
-        out.append((cap, iv, dips, gated))
+        out.append((cap, iv, dips, idledips.idle_track(gated)))
     return out
 
 
@@ -258,7 +259,7 @@ def spearman(a, b):
 
 def windows(data, window_s=WINDOW_S):
     rows = []
-    for cap, iv, dips, gated in data:
+    for cap, iv, dips, idle in data:
         cur = []
 
         def flush():
@@ -267,8 +268,8 @@ def windows(data, window_s=WINDOW_S):
             a, b = cur[0][0], cur[-1][1]
             if b - a < window_s - 10:
                 return
-            g = idledips.roughness(gated, a, b)[0]
-            if g is None:
+            g, n = idle.mean(a * 1000.0, b * 1000.0)
+            if not n:
                 return
             nd = bisect.bisect_left(dips, b) - bisect.bisect_left(dips, a)
             rows.append((cap[:2], 60 * sum(x[2] for x in cur) / (b - a),

@@ -16,8 +16,10 @@ What it does, per capture:
   sustained revs -- 4000+ in second with a light foot as often as full
   throttle -- so the load is not a condition (`PULL_B7` is 0). The first
   version wanted 4500 rpm at full load and missed most of it;
-* finds every **warm standing idle** with the gate, settle rule and dead band
-  of `idledips.roughness()`, so that the grade is the one the display shows;
+* finds every **warm standing idle** as the converter takes it in
+  (`idledips.IdleTrack`: its gate, its rule of when an idle has settled, its
+  dead band, and nothing of the car's leaving), so that the grade is the one
+  the display shows;
 * for each idle that began within `LOOK_S` of one, prints the stretches in
   that window -- how many, the seconds above `PULL_RPM`, the longest single
   stretch, and how long before the idle the last one ended -- and the grade
@@ -33,12 +35,16 @@ dead cylinder would read as the roughest idle on record.
 like-with-like control.
 
 The constants are the ones the reading in open.md was made with. Change them
-and the numbers there no longer reproduce.
+and the numbers there no longer reproduce. **The converter's rule of a settled
+idle has changed since, on 24/12/2026 (its 7.5)**: an idle's first bins were
+then read from three seconds without a fall, falling or hanging speed and all,
+and read calmer now where the engine took longer to come to rest.
 """
 
 from __future__ import annotations
 
 import argparse
+import bisect
 import os
 import sys
 
@@ -70,12 +76,13 @@ CUT_PAD_S = 5.0
 
 
 def samples(path):
-    """(t, rpm_q4, throttle, speed_mmh, b7, oil_c) per 0x280 frame."""
+    """(t, rpm_q4, throttle, speed_mmh, b7, oil_c, the ECU's idle target as
+    0x288 b5 has it) per 0x280 frame."""
     frames = canlog.parse_file(path)
     if not frames or frames[0].ts_ms is None:
         raise SystemExit(f"{path}: no adapter timestamps; only _z1 logs.")
     t0 = frames[0].ts_ms
-    speed_mmh, oil, out = 0, None, []
+    speed_mmh, oil, target, out = 0, None, idledips.IDLE_NO_TARGET, []
     for f in frames:
         t = (f.ts_ms - t0) / 1000.0
         if f.can_id == 0x1A0 and len(f.data) >= 4:
@@ -84,9 +91,11 @@ def samples(path):
                 speed_mmh = (f.data[2] | (f.data[3] << 8)) * 5
         elif f.can_id == 0x420 and len(f.data) >= 4 and f.data[3] != 0xFF:
             oil = canlog.oil_c(f.data[3])
+        elif f.can_id == 0x288 and len(f.data) >= 6:
+            target = f.data[5]
         elif f.can_id == 0x280 and len(f.data) >= 8:
             out.append((t, f.data[2] | (f.data[3] << 8), f.data[5], speed_mmh,
-                        f.data[7], oil))
+                        f.data[7], oil, target))
     return out
 
 
@@ -94,7 +103,7 @@ def pulls(smp, rpm=PULL_RPM, b7=PULL_B7):
     """[start, end, seconds above, integral of (rpm - PULL_RPM) dt] per stretch."""
     out, cur = [], None
     for k in range(len(smp) - 1):
-        t, rq4, _, _, torque, _ = smp[k]
+        t, rq4, _, _, torque, *_ = smp[k]
         dt = smp[k + 1][0] - t
         r = rq4 / 4.0
         if r > rpm and torque >= b7 and dt < MAX_DT_S:
@@ -108,50 +117,28 @@ def pulls(smp, rpm=PULL_RPM, b7=PULL_B7):
 
 
 def idle_runs(smp, cuts=()):
-    """Every standing idle, graded the way idledips.roughness() grades.
+    """Every standing idle, graded the way the converter grades.
 
     Each run is a dict: ``t_idle`` when the gate opened, ``t0``/``t1`` the
-    first and last settled sample, ``oil`` at the end, ``b7`` the median
+    first and last settled second, ``oil`` at the end, ``b7`` the median
     indicated torque while settled (the load state), and ``steps`` as
     (seconds since t0, dead-banded step in 0.25 rpm).
     """
     dead = idledips.ROUGH_DEADBAND_RPM * 4
-    trip = idledips.TRIP_RPM * 4
-    out, cur = [], None
-    base = since = prev = None
-    b7s = []
-
-    def close():
-        if cur is not None and "t0" in cur:
-            b7s.sort()
-            cur["b7"] = b7s[len(b7s) // 2]
-            out.append(cur)
-
-    for t, r, thr, spd, torque, oil in smp:
-        if (spd > idledips.GATE_SPEED_MMH or thr > idledips.GATE_THROTTLE
-                or r == 0):
-            close()
-            cur, base, since, prev, b7s = None, None, None, None, []
-            continue
-        if since is None:
-            since = t
-            base = r << idledips.EWMA_SHIFT
-            cur = {"t_idle": t, "steps": []}
-        baseline = base >> idledips.EWMA_SHIFT
-        settled = (t - since) >= idledips.SETTLE_S
-        if not settled and baseline - r >= trip:
-            since = t
-        if settled:
-            cur.setdefault("t0", t)
-            cur["t1"], cur["oil"] = t, oil
-            b7s.append(torque)
-            in_cut = any(a <= t < b for a, b in cuts)
-            if prev is not None and r != prev and not in_cut:
-                cur["steps"].append((t - cur["t0"], max(0, abs(r - prev) - dead)))
-        if prev is None or r != prev:
-            prev = r
-        base += r - baseline
-    close()
+    track = idledips.idle_track([s[:4] + s[6:7] for s in smp])
+    at = [s[0] for s in smp]
+    out = []
+    for span in track.spans:
+        t0, t1 = span.start / 1000.0, span.end / 1000.0
+        inside = smp[bisect.bisect_left(at, t0 - 0.0005):
+                     bisect.bisect_right(at, t1 + 0.0005)]
+        b7s = sorted(s[4] for s in inside)
+        out.append({
+            "t_idle": span.gate / 1000.0, "t0": t0, "t1": t1,
+            "oil": inside[-1][5], "b7": b7s[len(b7s) // 2],
+            "steps": [(ms / 1000.0 - t0, max(0, step - dead))
+                      for ms, step in track.steps[span.first:span.last]
+                      if not any(a <= ms / 1000.0 < b for a, b in cuts)]})
     return out
 
 
@@ -164,7 +151,7 @@ def grade(steps, a, b=None):
 
 
 def cut_spans(smp):
-    gated = [(t, r, thr, spd) for t, r, thr, spd, _, _ in smp]
+    gated = [s[:4] for s in smp]
     return [(a - CUT_PAD_S, b + CUT_PAD_S)
             for a, b in cutscan.find_cuts(cutscan.stroke_runs(gated))]
 

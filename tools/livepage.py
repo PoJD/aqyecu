@@ -277,51 +277,25 @@ SILENCE_S = 1.0  # a gap between two frames that is the bus stopped
 
 
 class Grade:
-    """IdleHealth as the display carries it, stepped frame by frame:
-    `idledips.roughness()`'s gate, settle rule, dead band and accumulator,
-    carried from the engine's start. `minute` is its mean step x 50 over the
-    last minute of settled idle."""
+    """IdleHealth as the display carries it, stepped frame by frame: the
+    converter's own walk (`idledips.IdleTrack`, its 7.5), from the engine's
+    start. `minute` is the mean step x 50 over the last minute of the settled
+    idle; both None before there is one."""
 
     def __init__(self):
-        self.acc = self.n = 0
-        self.steps = collections.deque()        # (t, step), the last WINDOW_S
-        self._break()
+        self.track = idledips.IdleTrack(keep=True)
 
-    def _break(self):
-        self.base = self.since = self.prev = None
-
-    def feed(self, t, rpm_q4, throttle, speed_mmh):
-        if (speed_mmh > idledips.GATE_SPEED_MMH or throttle > idledips.GATE_THROTTLE
-                or rpm_q4 == 0):
-            self._break()
-            return
-        if self.since is None:
-            self.since = t
-        if self.base is None:
-            self.base = rpm_q4 << idledips.EWMA_SHIFT
-        baseline = self.base >> idledips.EWMA_SHIFT
-        settled = t - self.since >= idledips.SETTLE_S
-        if not settled and baseline - rpm_q4 >= idledips.TRIP_RPM * 4:
-            self.since = t
-        if settled and self.prev is not None and rpm_q4 != self.prev:
-            step = max(0, abs(rpm_q4 - self.prev) - idledips.ROUGH_DEADBAND_RPM * 4)
-            self.acc, self.n = idledips.rough_step(self.acc, self.n, step)
-            self.steps.append((t, step))
-            while t - self.steps[0][0] > WINDOW_S:
-                self.steps.popleft()
-        self.prev = rpm_q4
-        self.base += rpm_q4 - baseline
+    def feed(self, t, rpm_q4, throttle, speed_mmh, target):
+        self.track.frame(round(t * 1000.0), rpm_q4, throttle, speed_mmh, target)
 
     def index(self):
-        if not self.n:
-            return None
-        return idledips.idle_index(idledips.rough_scaled(self.acc, self.n)
-                                   >> idledips.ROUGH_OUT_SHIFT)
+        return None if self.track.shown == idledips.UNKNOWN else self.track.shown
 
     def minute(self):
-        if not self.steps:
+        if not self.track.steps:
             return None
-        return round(sum(v for _, v in self.steps) / len(self.steps) / 4.0 * 50.0)
+        rpm, _ = self.track.mean(self.track.steps[-1][0] - WINDOW_S * 1000.0)
+        return round(rpm * 50.0)
 
 
 class State:
@@ -359,6 +333,7 @@ class State:
         self.engine_since = None
         self.grade = Grade()
         self.speed_mmh = 0
+        self.idle_target = idledips.IDLE_NO_TARGET      # 0x288 b5, 10 rpm a step
         self.f0_last = None                     # 0x6B0's last: (t, counter)
         self.catch_hist = collections.deque()   # (t, frames lost before it)
         self.decoded, self.compute = replay.Decoded(), replay.Compute()
@@ -448,7 +423,8 @@ class State:
                     self.cyl = idledips.CylTrack()
             else:
                 self.engine_since = None
-            self.grade.feed(now, d[2] | d[3] << 8, d[5], self.speed_mmh)
+            self.grade.feed(now, d[2] | d[3] << 8, d[5], self.speed_mmh,
+                            self.idle_target)
             self.cyl.frame(round(now * 1000.0), d[2] | d[3] << 8, d[5])
             del self.cyl.out[:]                 # only the latest is shown
             self._flag(d[5], now)
@@ -458,6 +434,8 @@ class State:
                 self.speed_mmh = (d[2] | d[3] << 8) * 5
         elif cid == 0x288 and len(d) >= 2:
             self.coolant = None if d[1] == 0xFF else d[1] * 0.75 - 48.0
+            if len(d) >= 6:
+                self.idle_target = d[5]
         elif cid == 0x420 and len(d) >= 4:
             self.oil = canlog.oil_c(d[3])
         elif cid == 0x320 and len(d) >= 3:

@@ -103,8 +103,13 @@ DEFICIT_BANDS = ((-13.0, -10.0), (-16.0, -13.0), (-19.0, -16.0),
                  (-23.0, -19.0), (-100.0, -23.0))
 #: A window's grade: the mean dead-banded step, on `IdleHealth`'s scale
 #: (`idledips.IDLE_ROUGH_100` thirty-seconds of an rpm read 100). Computed
-#: over the strokes of the window, so near the display's byte, not it.
+#: over the strokes of the window, so near the display's byte, not it --
+#: **those the display's figure takes in, from 24/12/2026** (the converter's
+#: 7.5, `idledips.IdleTrack`): of the settled idle, without the seconds the
+#: engine takes to come to rest at a stop and the last ones before the car
+#: leaves. A window with fewer strokes of it than `GRADE_STROKES` has none.
 GRADE_PER_RPM = 100.0 * 32 / idledips.IDLE_ROUGH_100
+GRADE_STROKES = 8
 
 #: What a window carries beside the cylinders; `--corr` reads these.
 COVARIATES = ("oil", "cool", "b7", "b6", "inj", "fuel", "rpm", "dim",
@@ -170,6 +175,10 @@ class Capture:
                      if r.named or unnamed]
         e = self.data["e"]
         self._et = [x[0] for x in e]
+        t0 = frames[0].ts_ms
+        #: when the converter's figure took the idle in, [(from, to)] seconds
+        self.settled = [((s.start - t0) / 1000.0, (s.end - t0) / 1000.0)
+                        for s in idledips.idle_frames(frames, keep=True).spans]
         self._high = [0.0]
         for k in range(1, len(e)):
             dt = e[k][0] - e[k - 1][0]
@@ -181,6 +190,11 @@ class Capture:
         i = max(bisect.bisect_left(self._et, t0) - 1, 0)
         j = max(bisect.bisect_left(self._et, t1) - 1, 0)
         return self._high[j] - self._high[i]
+
+    def is_settled(self, t):
+        """Whether the display's figure takes in what the engine did at t."""
+        i = bisect.bisect_right(self.settled, (t, math.inf)) - 1
+        return i >= 0 and t <= self.settled[i][1]
 
     def fuel_rate(self, t0, t1):
         """The fuel counter's counts a second over t0..t1."""
@@ -205,6 +219,13 @@ def grade(steps):
     v = [max(abs(s) - idledips.ROUGH_DEADBAND_RPM, 0.0)
          for s in steps if s is not None]
     return GRADE_PER_RPM * sum(v) / len(v) if v else math.nan
+
+
+def settled_grade(cap, run, i0, i1):
+    """The grade of a run's strokes i0 to i1 as the display would have it:
+    of the settled idle alone (`GRADE_PER_RPM`); NaN with too few of them."""
+    v = [run.S[i] for i in range(max(i0, 1), i1) if cap.is_settled(run.T[i])]
+    return grade(v) if len(v) >= GRADE_STROKES else math.nan
 
 
 def window(cap, run, t0, t1):
@@ -239,7 +260,7 @@ def window(cap, run, t0, t1):
            "wall": sum(1 for i in range(max(i0, 1), i1)
                        if run.E[i] is not None and run.E[i] <= -cylscan.WEAK_RPM),
            "common": rms(E[2]), "common_all": common_all, "n": i1 - i0,
-           "grade": grade(run.S[max(i0, 1):i1]),
+           "grade": settled_grade(cap, run, i0, i1),
            "dips": (bisect.bisect_left(dip_times(run), t1)
                     - bisect.bisect_left(dip_times(run), t0)),
            "rpm": sum(run.R[i0:i1]) / (i1 - i0),

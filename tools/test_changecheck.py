@@ -27,6 +27,8 @@ What is held:
   alone; a capture with no VCDS log runs through, dated by `--date`,
   `misf014` left empty, every figure the frames gave in VCDS's place
   named in `src`, and `check` says where a series changes its source
+- `regrade`'s figures are the row's own, and a capture read to a second
+  keeps that second in its row
 - the figure draws, in both languages, with no script
 """
 
@@ -36,6 +38,7 @@ import fixturecache  # noqa: F401 -- before any canlog import; see its docstring
 import io
 import math
 import os
+import re
 import statistics
 import tempfile
 import unittest
@@ -50,8 +53,10 @@ class TableTest(unittest.TestCase):
 
     def test_keys(self):
         self.assertEqual(len(cc.KEYS), len(set(cc.KEYS)))
-        self.assertEqual(cc.FIELDS[2:-4], cc.KEYS + cc.RISES)
-        self.assertEqual(cc.FIELDS[-4:], ("wot_pulls", "src", "event_en", "event_cs"))
+        self.assertEqual(cc.FIELDS[2:-5], cc.KEYS + cc.RISES)
+        self.assertEqual(cc.FIELDS[-5:], ("wot_pulls", "src", "until",
+                                          "event_en", "event_cs"))
+        self.assertLessEqual(set(cc.GRADES), set(cc.KEYS))
         for m in cc.METRICS:
             if m[0] == "--":
                 self.assertEqual(len(m), 3)
@@ -290,6 +295,7 @@ class RealCaptureTest(unittest.TestCase):
     def setUpClass(cls):
         cls.path = os.path.join(FIXTURES, "49_warm_drive_z1.txt")
         cls.row = cc.measure(cls.path)
+        cls.grades = cc.grades(cls.path)
 
     def test_row(self):
         r = self.row
@@ -329,6 +335,57 @@ class RealCaptureTest(unittest.TestCase):
 
     def test_no_frame_no_figure_of_it(self):
         self.assertIsNone(self.row.get("misf_ecu"))
+
+    def test_the_grades_alone_are_the_rows_own(self):
+        """What `regrade` writes into a row is what `add` would."""
+        got = self.grades
+        self.assertEqual(set(got), {*cc.GRADES, "idle_min"})
+        self.assertEqual(got, {k: self.row.get(k) for k in got})
+        self.assertIsNotNone(got["grade_e"])
+
+    def test_a_row_is_regraded_only_on_its_own_reading(self):
+        row = {k: cc._fmt(k, self.row.get(k)) for k in cc.FIELDS}
+        row["event_en"], new = "a change", dict(self.grades, grade=12.0)
+        kept = dict(row)
+        self.assertEqual(cc.regraded(row, new), f"grade {kept['grade']} -> 12.0")
+        self.assertEqual(row, dict(kept, grade="12.0"))
+        self.assertEqual(cc.regraded(row, new), "as it was")
+        row = dict(kept)
+        self.assertIn("NOT THE ROW'S READING",
+                      cc.regraded(row, dict(new, idle_min=1.0)))
+        self.assertEqual(row, kept)
+
+
+class TheCutKeptTest(unittest.TestCase):
+    """A capture read only to a second (`--until`) says so in its row, and
+    is read to it again by whatever reads it again."""
+
+    def test_the_row_keeps_it_and_gives_it_back(self):
+        rows = _rows([60, 62])
+        rows[0]["until"] = "1690"
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "captures.csv")
+            cc.save(rows, path)
+            back = cc.load(path)
+        self.assertEqual(back[0]["until"], "1690")
+        self.assertEqual(cc.kept_until(back, back[0]["cap"]), 1690.0)
+        self.assertIsNone(cc.kept_until(back, back[1]["cap"]))
+        self.assertIsNone(cc.kept_until(back, "none such"))
+
+    def test_the_captures_cut_short_are_all_in_the_file(self):
+        """Each `--until` test/fixtures/README.md names is its row's."""
+        with open(os.path.join(FIXTURES, "README.md"), encoding="utf-8") as fh:
+            said = {m.group(1): float(u) for line in fh
+                    for m in [re.match(r"\| `(\d+)_", line)] if m
+                    for u in re.findall(r"--until (\d+)", line)[-1:]}
+        rows = cc.load()
+        self.assertGreaterEqual(len(said), 4)
+        self.assertEqual({c: cc.kept_until(rows, c) for c in said}, said)
+
+    def test_a_captures_file_by_its_number(self):
+        self.assertEqual(os.path.basename(cc.fixture_of("49")),
+                         "49_warm_drive_z1.txt")
+        self.assertIsNone(cc.fixture_of("4"))
 
 
 class FrameTest(unittest.TestCase):

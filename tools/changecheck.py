@@ -9,8 +9,8 @@ mostly by `IdleHealth` alone; from now on every capture after a change is
 run through every reading the tools make, and each figure is set against
 the same figure of **every capture since 24/9** (the owner's choice).
 
-Four commands
--------------
+The commands
+------------
 
 ``add CAPTURE [--event-en .. --event-cs ..] [--until S] [--date D]``
     Measure one capture (`measure`) and put its row into `DATA`
@@ -22,7 +22,8 @@ Four commands
     its first frame (`capture_date()`: the line canfuel's
     `usbtin_capture.py` writes from 20/12/2026) or, on a capture without
     it, by ``--date`` (refused with neither). The event names the change the capture is the first
-    after.
+    after. ``--until`` and the events stay in the row: a capture added again
+    without them keeps its own.
 ``check CAPTURE [--expect KEY+ KEY-@HYP KEY= ...] [--hyp H] [--before CAPS] [--record CHANGE]``
     Each figure two ways. **Against every earlier capture since 24/9**
     (the owner's choice): the median, the range, the rank, and whether the
@@ -46,6 +47,13 @@ Four commands
 ``score``
     Each hypothesis's record of predictions: as predicted, against, not
     shown.
+``regrade [CAPTURE...]``
+    The figures that rest on the converter's rule of a settled idle
+    (`GRADES`), read again for every capture of the file or for those named,
+    and nothing else of their rows: for the day canfuel changes that rule, as
+    it did on 24/12/2026 (its 7.5: the settled idle alone, without the car's
+    arriving and leaving). A row whose minutes of idle do not come out as they
+    stand in it is left as it is, and said.
 ``render [--lang cs] [--out FILE]``
     The figure (docs/engine-health/captures.svg): the figures that read a
     change best, capture by capture, the events under the axis.
@@ -500,7 +508,14 @@ SPEC = {m[0]: m for m in METRICS if m[0] != "--"}
 #: 014's rises put to each cylinder (`cylscan.misfires_014`), kept so that
 #: the share can be pooled over any span (`share014`), not compared.
 RISES = tuple(f"rises014_{c}" for c in (1, 3, 4, 2))
-FIELDS = ("cap", "date") + KEYS + RISES + ("wot_pulls", "src", "event_en", "event_cs")
+#: The figures that rest on which seconds of an idle the display's figure
+#: takes in (canfuel's `idledips.IdleTrack`): `regrade` reads them alone.
+GRADES = ("grade", "floor_grade", "swell_grade", "calmest", "grade_e",
+          "grade_l", "health606")
+FIELDS = (("cap", "date") + KEYS + RISES
+          + ("wot_pulls", "src", "until", "event_en", "event_cs"))
+#: What of a row is text, not a figure.
+WORDS_OF_A_ROW = ("cap", "date", "wot_pulls", "src", "until")
 #: The share quoted in the documents: every capture of the last this many
 #: days, pooled (the owner, 29/11).
 SHARE_DAYS = 30
@@ -579,7 +594,9 @@ def idle_part(scap):
     for (run, rows), warm in zip(st, fr):
         for a, b in zip(warm, warm[1:]):
             if a is not None and b is not None:
-                calm.append((a["grade"] + b["grade"]) / 2.0)
+                g = (a["grade"] + b["grade"]) / 2.0
+                if g == g:          # a stop's first window may have none
+                    calm.append(g)
         read = [r for r in warm if r is not None]
         if not read:
             continue
@@ -1284,6 +1301,52 @@ def maf_state(b7):
     return "high" if b7 >= MAF_HIGH_FROM else "between"
 
 
+def cap_of(path):
+    """The number a capture goes by in the data file: that of the fixture it is
+    the same as byte for byte, else its name's."""
+    found = ecuframe.capture_id(path)[0] if os.path.exists(path) else None
+    return found or os.path.basename(path).split("_")[0]
+
+
+def frames_until(path, until=None):
+    """A capture's frames, to `until` seconds of its time or whole."""
+    frames = canlog.parse_file(path)
+    if not frames or frames[0].ts_ms is None:
+        raise SystemExit(f"{path}: no adapter timestamps (_z1 logs only)")
+    if until is not None:
+        t0 = frames[0].ts_ms
+        frames = [f for f in frames if f.ts_ms - t0 <= until * 1000.0]
+    return frames
+
+
+def grades(path, until=None):
+    """A row's `GRADES` alone, None where the capture has none, and the
+    minutes of idle they are of (`idle_min`)."""
+    frames = frames_until(path, until)
+    row = idle_part(swellscan.Capture(path, frames, unnamed=True))
+    health = idledips.drive_summary(frames)[1]
+    if health != 255:
+        row["health606"] = health
+    return {k: _num(row.get(k)) for k in GRADES + ("idle_min",)}
+
+
+def regraded(row, new):
+    """What `regrade` says of a row, whose `GRADES` it replaces by `new`'s --
+    unless the minutes of idle are not the row's own: then it is another
+    reading than the row was made of, and the row is left as it is."""
+    old_min, new_min = row["idle_min"], _fmt("idle_min", new["idle_min"])
+    if old_min != new_min:
+        return (f"NOT THE ROW'S READING, left as it is: "
+                f"{new_min or 'no'} minutes of idle, the row's {old_min or 'none'}")
+    said = []
+    for k in GRADES:
+        v = _fmt(k, new[k])
+        if row[k] != v:
+            said.append(f"{k} {row[k] or '-'} -> {v or '-'}")
+            row[k] = v
+    return ", ".join(said) or "as it was"
+
+
 def measure(path, vcds_dir=VCDS_DIR, logs=None, until=None, date=None):
     """One capture's row, without its events. `logs`: its VCDS logs, by
     default `LOGS`'s. `until`: seconds of capture time after which nothing
@@ -1291,14 +1354,9 @@ def measure(path, vcds_dir=VCDS_DIR, logs=None, until=None, date=None):
     unplugged at the end of 8e's stop). `date`: the session's day,
     'YYYY-MM-DD', for a capture with no VCDS log to take it from (a log's
     header wins)."""
-    name = ecuframe.capture_id(path)[0] or os.path.basename(path).split("_")[0]
-    frames = canlog.parse_file(path)
-    if not frames or frames[0].ts_ms is None:
-        raise SystemExit(f"{path}: no adapter timestamps (_z1 logs only)")
-    if until is not None:
-        t0 = frames[0].ts_ms
-        frames = [f for f in frames if f.ts_ms - t0 <= until * 1000.0]
-    row = {"cap": name}
+    name = cap_of(path)
+    frames = frames_until(path, until)
+    row = {"cap": name, "until": None if until is None else f"{until:g}"}
     # unnamed runs too: a stop cylscan cannot name (77, the fuel moved
     # between cylinders) still gives every figure that needs no names
     scap = swellscan.Capture(path, frames, unnamed=True)
@@ -1331,7 +1389,7 @@ def measure(path, vcds_dir=VCDS_DIR, logs=None, until=None, date=None):
                                    and row.get("a032_part_before") == 0.0)
     row.update(cold_part(wcap, frames))
     row.update(drive_part(path, frames))
-    return {k: (_num(v) if k not in ("cap", "date", "wot_pulls", "src") else v)
+    return {k: (_num(v) if k not in WORDS_OF_A_ROW else v)
             for k, v in row.items()}
 
 
@@ -1411,6 +1469,18 @@ def _fmt(key, v):
     if key in SPEC and not isinstance(v, str):
         return f"{v:.{SPEC[key][5] + 1}f}"
     return v
+
+
+def kept_until(rows, cap):
+    """Where the capture's row says its reading ends, seconds, or None."""
+    row = next((r for r in rows if r["cap"] == cap), None)
+    return float(row["until"]) if row is not None and row.get("until") else None
+
+
+def fixture_of(cap, fixtures=FIXTURES):
+    """The capture's file, by the number in the data file, or None."""
+    return next((os.path.join(fixtures, f) for f in sorted(os.listdir(fixtures))
+                 if f.endswith("_z1.txt") and f.split("_")[0] == cap), None)
 
 
 def upsert(rows, rec):
@@ -2034,6 +2104,9 @@ def main(argv=None):
     sh.add_argument("--last-cap", default=SHARE_LAST_CAP,
                     help=f"the last capture pooled (default {SHARE_LAST_CAP}); "
                          "'all' for every capture")
+    g = sub.add_parser("regrade", help="the figures resting on the converter's "
+                       "rule of a settled idle, read again; nothing else of a row")
+    g.add_argument("captures", nargs="*", help="their numbers; every one by default")
     r = sub.add_parser("render", help="the figure")
     r.add_argument("--lang", choices=("en", "cs"), default="en")
     r.add_argument("--out", default=os.path.join(HERE, "..", "docs",
@@ -2042,7 +2115,9 @@ def main(argv=None):
     if args.cmd == "add":
         rows = load()
         for p in args.captures:
-            rec = measure(p, until=args.until, date=args.date)
+            rec = measure(p, until=(args.until if args.until is not None
+                                    else kept_until(rows, cap_of(p))),
+                          date=args.date)
             if not rec.get("date"):
                 raise SystemExit(f"{p}: neither a VCDS log of the session "
                                  "(LOGS) nor the capture's host clock dates "
@@ -2064,6 +2139,20 @@ def main(argv=None):
             if not outcomes:
                 raise SystemExit("--record wants --expect")
             record(args.record, rows, cap, got, outcomes)
+        return 0
+    if args.cmd == "regrade":
+        rows = load()
+        for row in rows:
+            if args.captures and row["cap"] not in args.captures:
+                continue
+            path = fixture_of(row["cap"])
+            if path is None:
+                print(f"{row['cap']}: no capture here, left as it is")
+                continue
+            print(f"{row['cap']}: "
+                  + regraded(row, grades(path, kept_until(rows, row["cap"]))),
+                  flush=True)
+            save(rows)
         return 0
     if args.cmd == "score":
         score()

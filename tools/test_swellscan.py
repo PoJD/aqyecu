@@ -13,8 +13,11 @@ from __future__ import annotations
 import fixturecache  # noqa: F401 -- before any canlog import; see its docstring
 import math
 import os
+import types
 import unittest
 
+import canlog
+import idledips
 import swellscan
 from swellscan import (FALL_FROM, corr, fall_seconds, find_falls, mean_in,
                        warm_off, within)
@@ -153,6 +156,20 @@ class Floors(unittest.TestCase):
         self.assertAlmostEqual(swellscan.grade([2.0, -3.0]), 0.0)
         self.assertTrue(math.isnan(swellscan.grade([])))
 
+    def test_only_the_settled_idle_is_graded(self):
+        """The strokes of an arrival and of a departure are not the idle's:
+        the converter's own rule says which are (idledips.IdleTrack)."""
+        cap = swellscan.Capture.__new__(swellscan.Capture)
+        cap.settled = [(10.0, 20.0), (30.0, 40.0)]
+        self.assertEqual([cap.is_settled(t) for t in (9.9, 10.0, 20.0, 25.0, 31.0, 41.0)],
+                         [False, True, True, False, True, False])
+        run = types.SimpleNamespace(T=[float(k) for k in range(50)],
+                                    S=[None] + [5.0 if 10 <= k <= 20 else 13.0
+                                                for k in range(1, 50)])
+        self.assertAlmostEqual(swellscan.settled_grade(cap, run, 0, 30), 100.0)
+        self.assertAlmostEqual(swellscan.settled_grade(cap, run, 25, 50), 500.0)
+        self.assertTrue(math.isnan(swellscan.settled_grade(cap, run, 0, 17)))
+
 
 class TheStopOfTwelveEleven(unittest.TestCase):
     """`49`: 18 minutes standing after a hot drive, no cut, the A/C off."""
@@ -167,6 +184,18 @@ class TheStopOfTwelveEleven(unittest.TestCase):
         self.assertGreaterEqual(len(self.rows), 34)
         self.assertTrue(all(warm_off(r) for r in self.rows))
         self.assertGreater(self.rows[0]["high"], 300.0)
+
+    def test_the_windows_grades_are_the_displays(self):
+        """The mean of the stop's windows against the converter's own steps
+        over the same minutes."""
+        frames = canlog.parse_file(os.path.join(FIXTURES, "49_warm_drive_z1.txt"))
+        track = idledips.idle_frames(frames, keep=True)
+        t0 = frames[0].ts_ms
+        a, b = self.rows[0]["t"], self.rows[-1]["t"] + swellscan.WINDOW_S
+        rpm, n = track.mean(t0 + a * 1000.0, t0 + b * 1000.0)
+        self.assertGreater(n, 20000)
+        g = [r["grade"] for r in self.rows]
+        self.assertAlmostEqual(sum(g) / len(g), rpm * 50.0, delta=1.5)
 
     def test_one_fall_from_the_swell_to_the_floor(self):
         falls = find_falls(self.rows)

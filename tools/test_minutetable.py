@@ -20,6 +20,9 @@ STANDING = ("12:13:00  oil 100 C, coolant 97 C, 790 rpm, 0 km/h | standing 12.5 
             "MisfAvg 5.2) | cylinders 1:+5.0% 2:+0.5% 3:-12.5% 4:+7.0%, weakest 3, "
             "figure 12 4 s ago")
 DRIVING = "11:40:00  oil 92 C, coolant 90 C, 2100 rpm, 48 km/h | -"
+#: A stop's first seconds after an engine start: no figure of the idle yet.
+NOT_SETTLED = STANDING.replace("standing 12.5", "standing 0.1").replace(
+    "IdleHealth 40 (last 60 s idle), EWMA 45", "IdleHealth -- (last 0 s idle), EWMA --")
 
 
 class Labels(unittest.TestCase):
@@ -243,6 +246,13 @@ class TheTable(unittest.TestCase):
             names, t = self.rows(STANDING, lang)
             self.assertEqual(names[0], mt.LABELS[lang]["stop"].strip("*"))
             self.assertIn("12.5" if lang == "en" else "12,5", t.splitlines()[2])
+
+    def test_a_stop_not_settled_yet_keeps_its_rows(self):
+        for lang in ("en", "cs"):
+            names, t = self.rows(NOT_SETTLED, lang)
+            L = mt.LABELS[lang]
+            self.assertEqual(names[:2], [L["stop"].strip("*"), L["ih"]])
+            self.assertIn(L["ih_v"].format(v="--", e="--", s="0"), t)
 
     def test_driving_leaves_the_idle_rows_out(self):
         for lang in ("en", "cs"):

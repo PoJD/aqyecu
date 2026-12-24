@@ -44,13 +44,33 @@ class OnARealStop(unittest.TestCase):
         self.assertIsNotNone(s["stop_s"])
         self.assertGreater(s["stop_s"], 60)
         t0 = gated[-1][0] - s["stop_s"]
-        mean, _, _, _ = idledips.roughness(gated, t_from=max(t0, gated[-1][0] - 60))
+        track = idledips.idle_track(gated)
+        mean, _ = track.mean(max(t0, gated[-1][0] - 60) * 1000.0)
         self.assertAlmostEqual(s["idle_health"], mean * 50.0)
+        self.assertEqual(s["ewma_index"], track.shown)
+        self.assertAlmostEqual(s["idle_window_s"], 60.0, delta=0.1)
         _, total, _ = idledips.misfires(gated, t_from=t0)
         self.assertEqual(s["misf_total"], total)
         line = fmt(s, "12:00:00")
         self.assertIn("standing", line)
         self.assertIn("IdleHealth", line)
+
+    def test_a_stop_not_settled_yet_has_no_figure_of_its_own(self):
+        """Two seconds into a stop: the display still shows what the last
+        idle left, the stop's own strokes are not the idle's yet; after an
+        engine start neither is known."""
+        path = os.path.join(FIXTURES, "47_relearn_drive_z1.txt")
+        rpm, oil, clt, gated = idledips.series(path)
+        t0 = gated[-1][0] - status(rpm, oil, clt, gated)["stop_s"]
+        early = [g for g in gated if g[0] <= t0 + 2.0]
+        s = status(rpm, oil, clt, early)
+        self.assertIsNone(s["idle_health"])
+        self.assertIsNotNone(s["ewma_index"])
+        self.assertIn("IdleHealth -- (last 0 s idle), EWMA %d," % s["ewma_index"],
+                      fmt(s, "12:00:00"))
+        s = status(rpm, oil, clt, [g for g in early if g[0] >= t0])
+        self.assertIsNone(s["ewma_index"])
+        self.assertIn("IdleHealth -- (last 0 s idle), EWMA --,", fmt(s, "12:00:00"))
 
     def test_the_cylinders_are_0x605s_own(self):
         path = os.path.join(FIXTURES, "47_relearn_drive_z1.txt")

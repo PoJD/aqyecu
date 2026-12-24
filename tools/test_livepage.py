@@ -12,6 +12,7 @@ sys.path[:0] = [os.path.dirname(os.path.abspath(__file__)),
                 os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "ecu")]
 
 import canlog    # noqa: E402
+import idledips  # noqa: E402
 import livepage  # noqa: E402
 import m59bus    # noqa: E402
 import m59img    # noqa: E402
@@ -118,6 +119,29 @@ class TheFour(unittest.TestCase):
         four = st.snapshot(90.01)["four"]
         self.assertEqual((four["age"], four["lost"]), (90.0, False))
         self.assertLess(four["ran"], 0.02)
+
+
+class TheIdle(unittest.TestCase):
+    """IdleHealth on the page is the display's: the converter's own walk over
+    the same frames (idledips.IdleTrack)."""
+
+    def test_the_figure_is_the_converters(self):
+        path = os.path.join(idledips.FIXTURES, "09_idle_60s_z1.txt")
+        st = livepage.State()
+        frames = canlog.parse_file(path)
+        t0 = frames[0].ts_ms
+        first = None
+        for f in frames:
+            now = (f.ts_ms - t0) / 1000.0
+            st.feed(f, now)
+            if first is None and st.grade.index() is not None:
+                first = now
+        self.assertGreater(first, 8.0)      # 4 s to settle and two ticks of 2 s
+        s = st.snapshot((frames[-1].ts_ms - t0) / 1000.0)
+        self.assertEqual(s["ih"], idledips.health_summary(path)["idle_health"])
+        track = idledips.idle_frames(frames, keep=True)
+        rpm, _ = track.mean(track.steps[-1][0] - 60000)
+        self.assertEqual(s["ih_min"], round(rpm * 50.0))
 
 
 class TheKey(unittest.TestCase):

@@ -132,7 +132,7 @@ def stroke_runs(gated, t_from=None, t_to=None):
             if IDLE_RPM[0] <= mean <= IDLE_RPM[1]:
                 out.append(list(cur))
 
-    for t, q4, throttle, speed in gated:
+    for t, q4, throttle, speed, *_ in gated:
         if (t_from is not None and t < t_from) or (t_to is not None and t >= t_to):
             continue
         if (speed > idledips.GATE_SPEED_MMH or throttle > idledips.GATE_THROTTLE
@@ -605,11 +605,12 @@ def read_session(capture, order, cuts_arg=None, vcds_path=None):
     print("%-4s %-19s %6s %8s %8s" % ("cut", "capture s", "dips", "strokes",
                                        "grade"))
     counts, exposures = [], []
+    idle = idledips.idle_track(gated)
     for c, (a, b) in zip(order, cuts):
         ev, ex = firing_dips(runs, a + CUT_SETTLE_S, b)
         counts.append(ev)
         exposures.append(ex)
-        grade = idledips.roughness(gated, a, b)[0]
+        grade = idle.mean(a * 1000.0, b * 1000.0)[0]
         print("%-4d %8.1f-%8.1f %6d %8d %8.2f" % (c, a, b, ev, ex, grade))
     named = [named_dips(runs, a + CUT_SETTLE_S, b, c)
              for c, (a, b) in zip(order, cuts)]

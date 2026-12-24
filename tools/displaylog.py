@@ -30,7 +30,8 @@ stands at 254 once there. It goes to `drv_misf_all` and is not compared:
 it grows with the drive.
 **DrvWeakBy** is the roughest cylinder's roughness (VCDS 202) less the
 four's mean, higher rougher, where `drv_weak` was its stroke share in %:
-it goes to `weak_by`. DrvHealth is the same IdleHealth scale throughout;
+it goes to `weak_by`. DrvHealth is the same IdleHealth scale throughout,
+**from the converter's 7.5 of the settled idle alone** (`HEALTH_7_5`);
 DrvRetard from 3.0 is in degrees of crank (0.75 a step). The small
 figures in a tile's corner are the display's own minimum and maximum,
 not read.
@@ -108,6 +109,13 @@ NOT_KNOWN = {"drv_health": (-1.0,), "drv_misf": (-1.0,), "drv_weak": (-64.5,),
 #: The day the converter's 3.0 went into the car: from it on the display's
 #: DrvMisf is never the dips' (`drv_misf`).
 SINCE_3_0 = "2026-12-19"
+#: From the converter's 7.5 (cut 24/12/2026) IdleHealth, and DrvHealth its mean,
+#: leave out the car's arriving and leaving. Both rules run over the captures'
+#: engine starts with `MIN_IDLE_MIN` of warm idle, 84 of them from `19` to `132`:
+#: the same at the median, within 1 on 80, at most 5 less by the new one (`35`,
+#: three short stops a minute). So the drives of both are one series here.
+HEALTH_7_5 = ("DrvHealth from the converter's 7.5 leaves out the car's arriving and "
+              "leaving: over 84 captured starts 0.4 less on the mean, at most 5")
 #: The figures compared: (key, label, better: -1 lower, +1 higher).
 FIGURES = (("drv_health", "DrvHealth", -1),
            ("drv_misf", "DrvMisf to 2.1, the dips", -1),
@@ -321,6 +329,7 @@ def main(argv=None):
             moved = " moved, " + ("better" if (z > 0) == (better > 0) else "worse")
         print(f"  {label:36} before {fmt(bm):>6} ({bn})  after {fmt(am):>6} ({an})"
               f"  shift {zs}{moved}")
+    print(HEALTH_7_5)
     return 0
 
 

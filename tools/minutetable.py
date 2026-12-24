@@ -125,8 +125,10 @@ LABELS = {
 
 LW_RE = re.compile(r"(\d\d:\d\d:\d\d)\s+oil (\S+) C, coolant (\S+) C, (\d+) rpm, "
                    r"(\d+) km/h\s*\|\s*(.*)")
-STOP_RE = re.compile(r"standing ([\d.]+) min: IdleHealth (\d+) \(last (\d+) s idle\), "
-                     r"EWMA (\d+),")
+#: The two figures are "--" until livewatch.py has one: a stop whose idle has
+#: not settled yet, the first of a start.
+STOP_RE = re.compile(r"standing ([\d.]+) min: IdleHealth (\d+|--) \(last (\d+) s idle\), "
+                     r"EWMA (\d+|--),")
 
 # VCDS column labels (the label file's, Czech) -> the table's row
 #: "hmotn" (003.2, hmotn.nasav.vzduchu), not "vzduchu": with 006 in the

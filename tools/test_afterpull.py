@@ -6,7 +6,7 @@ What is held:
 - a stretch is engine speed above 4000 rpm at any load, and two stretches
   a moment apart are one
 - a standing idle is graded on idledips.roughness()'s scale: the same
-  dead band, the same settle, the same gate
+  dead band, the same settle, the same gate, and nothing of the car's leaving
 - on `37`, the one capture with a cleaner in the tank and high revs before
   a stop, the stop after them is found and starts calm -- the reading
   open.md S1 quotes
@@ -67,15 +67,20 @@ class IdleTest(unittest.TestCase):
         runs = afterpull.idle_runs(smp)
         self.assertEqual(len(runs), 1)
         g = afterpull.grade(runs[0]["steps"], 0)
-        gated = [(a, b, c, d) for a, b, c, d, _, _ in smp]
+        gated = [s[:4] for s in smp]
         mean_rpm = idledips.roughness(gated)[0]
         self.assertAlmostEqual(g, mean_rpm * 50, places=6)
         self.assertAlmostEqual(g, 250.0, places=6)
 
     def test_moving_ends_an_idle(self):
-        smp = _drive([(10, 800, 22, 0, 35), (5, 2000, 80, 30000, 120),
-                      (10, 800, 22, 0, 35)])
-        self.assertEqual(len(afterpull.idle_runs(smp)), 2)
+        idle = [(0.04, 800 + 8 * (k % 2), 22, 0, 35) for k in range(300)]  # 12 s
+        runs = afterpull.idle_runs(_drive(idle + [(5, 2000, 80, 30000, 120)] + idle))
+        self.assertEqual([round(r["t_idle"]) for r in runs], [0, 17])
+        # from four quiet seconds on, and nothing of the last two to four
+        # before the car left; the recording's own end throws nothing away
+        self.assertAlmostEqual(runs[0]["t0"], 4.0, delta=0.05)
+        self.assertTrue(8.0 <= runs[0]["t1"] <= 10.0, runs[0]["t1"])
+        self.assertAlmostEqual(runs[1]["t1"], 29.0, delta=0.05)
 
     def test_too_few_steps_is_not_a_reading(self):
         self.assertIsNone(afterpull.grade([(0.1, 4)] * 10, 0, 15))

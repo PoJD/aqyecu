@@ -12,11 +12,13 @@ to its end, every captured session (*the owner*, 12/11/2026).
 At a standstill the line carries, from the moment the road speed last fell to
 zero:
 
-* **IdleHealth over the last window** -- `idledips.roughness()`'s mean step
-  x 50, the scale `CLAUDE.md` fixes (*lower is calmer*). This is the figure
-  to quote; the display's own value is an EWMA and lags it.
-* **The EWMA index since the stop** -- `idledips.idle_index()`, the byte the
-  converter would put on the bus for the same stretch.
+* **IdleHealth over the last window** -- the mean step x 50 of the settled
+  idle in it (`idledips.IdleTrack`), the scale `CLAUDE.md` fixes (*lower is
+  calmer*). This is the figure to quote; the display's own value is a running
+  mean and lags it. None before the idle has settled.
+* **EWMA**, the display's own figure -- the byte the converter would have on
+  the bus at that moment, carried from the engine's start through the drive
+  and every stop as it does (the converter's 7.5: two to four seconds old).
 * **Misfires** -- `idledips.misfires()`, the converter's estimate line for
   line: the events in the last minute of settled idle, the stop's total, and
   MisfAvg (events per minute of settled idle).
@@ -28,10 +30,10 @@ zero:
   figure (*the owner*, 26/11/2026: so the driver knows whether cylinder
   3's swell is on as the MFD would have shown it).
 
-⚠ **These are the oracle's numbers over one stop, not the converter's over a
-trip.** The converter clears its grade at a start, not at a stop, so a
-display in the car would show something else over the same minute. Within a
-stop the two are the same arithmetic.
+⚠ **The misfires and the cylinders are the oracle's numbers over one stop, not
+the converter's over a trip**: the converter clears them at a start, not at a
+stop, so a display in the car would show something else over the same minute.
+Within a stop the two are the same arithmetic.
 
 ⚠ **A standstill is the road speed at rest (`STANDSTILL_MMH`) by 0x1A0's validity rule**
 (`idledips.series()`), so a car held on the brake in traffic starts a new
@@ -88,7 +90,7 @@ def stop_start(gated):
     if not gated:
         return None
     start = None
-    for t, rpm_q4, _thr, speed_mmh in gated:
+    for t, rpm_q4, _thr, speed_mmh, *_ in gated:
         if speed_mmh <= STANDSTILL_MMH and rpm_q4 > 0:
             if start is None:
                 start = t
@@ -114,15 +116,18 @@ def status(rpm, oil, clt, gated, window_s=WINDOW_S):
     t0 = stop_start(gated)
     if t0 is None:
         return out
-    mean, _, _, idle_s = idledips.roughness(gated, t_from=max(t0, t_end - window_s))
-    _, counts_all, _, _ = idledips.roughness(gated, t_from=t0)
+    idle = idledips.idle_track(gated)
+    since = max(t0, t_end - window_s)
+    mean, n = idle.mean(since * 1000.0)
+    # the last idle's settled part: this stop's, once it has settled
+    settled = max(idle.spans[-1].start / 1000.0, since) if idle.spans else t_end
     wsum, total, idle_ms = idledips.misfires(gated, t_from=t0)
     avg = idledips.misf_avg(total, idle_ms)
     out.update({
         "stop_s": t_end - t0,
-        "idle_health": mean * 50.0,
-        "idle_window_s": idle_s,
-        "ewma_index": idledips.idle_index(counts_all),
+        "idle_health": mean * 50.0 if n else None,
+        "idle_window_s": max(t_end - settled, 0.0) if n else 0.0,
+        "ewma_index": None if idle.shown == idledips.UNKNOWN else idle.shown,
         "misf_window": wsum,
         "misf_total": total,
         "misf_avg": None if avg is None else avg / 10.0,
@@ -153,9 +158,11 @@ def fmt(s, clock):
     if s["stop_s"] is None:
         return line + "  | driving"
     avg = "--" if s["misf_avg"] is None else f"{s['misf_avg']:.1f}"
+    ih = "--" if s["idle_health"] is None else f"{s['idle_health']:.0f}"
+    shown = "--" if s["ewma_index"] is None else s["ewma_index"]
     return (line + f"  | standing {s['stop_s'] / 60:.1f} min: "
-            f"IdleHealth {s['idle_health']:.0f} (last {s['idle_window_s']:.0f} s idle), "
-            f"EWMA {s['ewma_index']}, Misfires {s['misf_window']} "
+            f"IdleHealth {ih} (last {s['idle_window_s']:.0f} s idle), "
+            f"EWMA {shown}, Misfires {s['misf_window']} "
             f"(stop {s['misf_total']}, MisfAvg {avg})" + fmt_cyl(s["cyl"]))
 
 
