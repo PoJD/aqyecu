@@ -556,15 +556,27 @@ it is: `ecu/README.md`, *The idle's spark stabiliser and its air regulator*.
   | the ECU's whole program closing the loop, six recorded blocks | −11 | −25 | | |
   | a second engine, built apart (F14): the whole program on it at the car's pace, twice 75 s | −11 | −22 | −12 | −37 |
   | the same engine under the rules alone, an hour | −12 | −24 | −15 | −43 |
+  | **a reader who had not seen any of this**, the question alone: a replay of their own on 16 stops, and on 20 older ones | −10 | −25 | −13 | −46 |
 
   All *modelled*; what the desk cannot show is the engine. The spark's lever taken
-  for half to two and a half times what was measured, it stays 9 to 19 % better.
-  **The deep falls go to about a half, not to a quarter**: a deep fall is the burn
-  before, done already as the spark is set, and the replay lets an earlier spark
-  mend it.
+  for half to two and a half times what was measured, it stays 9 to 19 % better; at
+  four times it would be worse than today's. **The deep falls go to about a half, not
+  to a quarter**: a deep fall is the burn before, done already as the spark is set, and
+  the replay lets an earlier spark mend it. The figure hangs on the measure too — against
+  a mean of two seconds −46 %, against one of 0.6 s −72 (the first line's).
+- **What the reader's check adds** (24/12, *measured* unless marked): the last tooth
+  explains 21 % of what the past leaves unsaid of the next half turn, over half with
+  the byte's rounding taken off, and nothing when shuffled or made up; the wheel's
+  own error is +23.6 rpm before 1 and 4 and −3.8 before 2 and 3, the same to half a rpm
+  from stop to stop, two more with the A/C on, and six to seven more on 1 and 4 at
+  840–900 rpm — **a cold or a fast idle would have those two fire up to 1.7° late**.
+  A tooth read with 5 rpm of jitter would cost a third of the gain; today's is clean
+  (no false one in 94,940 half turns). As the clutch takes hold it changes next to
+  nothing (*modelled*, seven of them). On the wrong half of the wheel the gain is lost
+  and the halves fire 9° apart, which only `D348` shows.
 - **With the curves halved beside it** the replay has a little more in the steps
-  (−15 to −18), the second engine nothing, and both give the slow swing back (−5
-  and +20 %): **the last tooth alone**.
+  (−15 to −18), the second engine nothing, the reader a point, and all three give the
+  slow swing back (−5, +20 and +1 %): **the last tooth alone**.
 - **The lambda swing is out of it**: with none at all the slow swing would lose 14 %
   and `IdleHealth` 0.8 (C51).
 - **How it would show**: by C43, two minutes against two in one stop, where the same
