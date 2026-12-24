@@ -294,7 +294,10 @@ display** (22/12, 03:09–03:43, 27 minutes of warm idle, no capture; S1,
 *The trim on the car*): from B to 130 / 135 / 136 / 127 by way of the
 base's own four, **3 never at its reach**; the ECU's misfires 0.8 a
 minute, the four level by the ECU to 0.04, DrvHealth 43 for B's 54 and
-54, 032 −6.25 / +7.03, no fault.
+54, 032 −6.25 / +7.03, no fault. **All of this is release 6, before the
+trim had its target**: with it (release 7 on, four stops, 63 minutes; S1,
+*The trim with its target, four stops together*) 3 has 2.6 weak strokes a
+thousand and the four 2.0 to 2.6.
 
 **The whole engine read on the frame, and two drives on the display**
 (22/12, *the owner's request*: all of the running, the misfires too, not
@@ -2512,6 +2515,26 @@ B, two steps
   (*owner*). The drive's page: DrvHealth 47, the ECU's misfires 1.0 a
   minute over 20 minutes of warm idle and 21 in the whole drive,
   DrvWeakCyl 2 by 0.18, Fault 0.
+- **The trim with its target, four stops together** (24/12, *the owner's*
+  question whether 3's 4.2 a thousand still holds; every warm standing stop
+  of ten minutes and more on file since release 7: `115`, `120`, `130`, `132`; whole
+  stops, 63 minutes; 1 / 2 / 3 / 4 throughout; ad-hoc, not kept). *Measured*:
+
+  | the idle's four | stops, minutes | weak strokes a thousand by the mark | the four | the ECU's counts a thousand evaluations | the four |
+  |---|---|---|---|---|---|
+  | B held | `101`, `103`, `107`, `109`, `114`; 69 | 5.1 / 1.5 / 1.7 / 2.4 | 2.7 | 1.20 / 0.29 / 0.07 / 0.73 | 0.57 |
+  | trimmed, no target | `108`; 41 | 5.4 / 3.4 / **4.2** / 1.2 | 3.5 | 1.04 / 0.43 / 0.79 / 0.43 | 0.67 |
+  | **trimmed to the target** | `115`, `120`, `130`, `132`; 63 | **2.2 / 2.4 / 2.6 / 2.0** | **2.3** | 0.16 / 0.72 / 0.56 / 0.40 | **0.46** |
+
+  **3's 4.2 is release 6's one stop; with the target 3 stands at 2.6 and
+  the four within 0.6 of each other**, as the replay had it (3.5 / 2.2 / 2.8 /
+  2.1) but for 1, which has fewer. By stop 3 has 1.9, 2.5, 2.7 and 4.4: the last is
+  release 11's ten minutes, where the other three had 3.2 to 3.9. With the
+  night's three stops of about five minutes (`121`, `122`, `124`) added, 78
+  minutes, 2.2 / 2.7 / 2.8 / 1.9 and 0.49 counted. The four
+  together are a little under B, inside what a stop's weak strokes move by
+  from day to day. (`108`'s 0.50 in *The four together* is from its
+  fifth minute; the counts here are of whole stops.)
 - **The trim on release 10 — too small a reach, or a rule chasing chance?**
   (*the owner's* question at the car, 24/12: 1 at 132, 2 at 124 and 4 at 138
   too often, the idle restless after some of the night's drives; `120`–`130`,
