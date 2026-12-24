@@ -94,6 +94,18 @@ the maps): 0 / 0 → **−6.25 / +7.03** after 26 minutes of driving and a
 ten-minute stop (`132`), −6.25 and +7.81 the furthest. As after every write; no
 cause's rank moved.
 
+**Read at the desk, 24/12 — the need by the air's flow, and the loop itself**
+(the captures `91`–`132`; *measured*, scratch scripts). **What the part-load cell
+holds is one error of gain off the idle**, +4.5 to +6.5 % alike from 4 to 50 g/s
+of air, and it is not shown to have grown since November; **most of it is the
+idle's too**, and the idle stands apart from it by 4 % (*What 032 is, and how it
+learns*, *The need by the air's flow*). **The loop is sound**: 1.32 to 1.64 s a
+turn, its mean within ±0.25 % at every warm stop, never open in 22 of them; the
+tank's ordinary venting moves it by +0.2 ± 0.08 %, the rear loop and the probes'
+heaters stand still. The one thing that throws it is the venting valve's own
+test, ten seconds once a drive (`../../ecu/README.md`, *The venting valve's own
+test*). No cause's rank moved.
+
 **Read at the desk, 22/12 — the loop by engine speed and load** (*What
 032 is, and how it learns*, the bullet of that name): with the two cells
 learnt the live controller stands within 2 % of nought in every cell the
@@ -503,9 +515,26 @@ kept*):
   so in the factory's terms the idle needs about +3 %. **Before that it was otherwise**: on the
   factory's fuel the two read −5.5 to −7.0 / +3.9 to +4.7 in November —
   the idle 1 to 3 % rich of its base — and −14.8 on 12/11, an idle ten
-  per cent rich that day. *Not known*: why the engine off the idle needs
-  5 to 8.6 % more than the base, and why that has grown from +4 since
-  November.
+  per cent rich that day.
+- **The need by the air's flow** (24/12, *measured* on `97`–`132`, warm, the loop
+  closed, the pedal steady; scratch scripts). Off the idle the controller times
+  the part-load cell is +5.6 / 5.6 / 5.9 / 6.4 / 6.5 / 5.1 / 4.5 / 4.6 % in eight
+  bands from 4 to 50 g/s: **one error of gain, no curve**. Without the cells,
+  **the ECU's own air over its own fuel count at λ 1** (petrol at 0.745 kg/l):
+
+  | | drives | air to fuel | more fuel than 14.7 asks for |
+  |---|---|---|---|
+  | the warm idle, 2.8 g/s | 29 | 13.93 ± 0.05 | 5.6 % |
+  | the pedal down, 4 to 27 g/s | up to 17 | 13.43 to 13.56 | 8 to 9½ % |
+  | the same, 27 to 36 g/s | 4 | 13.62 ± 0.08 | 8 % |
+
+  Inside one drive the idle stands **4.2 ± 0.6 %** over the pedal down from 8 g/s
+  (19 drives): what the idle cell takes back, seen without it. *Reasoned*: of the
+  part common to both, 3 to 4 % is petrol with its oxygen in it, the rest the
+  meter's and the injectors' tolerance; **why the idle asks for some 4 % less
+  than the rest stays this file's question**, and every cause below would read so.
+  **Not shown to have grown** (*this said from +4 since November*): the part-load
+  cell read +2.3 to +8.6 through November too.
 
 ---
 
@@ -786,7 +815,8 @@ every cause below makes the idle richer than the ECU reckons, and each
 was ranked on readings in which the idle was — 1 to 3 % in November, ten
 on 12/11. On the frames since 19/12 the idle needs +1.0 % of the image's
 fuel and the idle cell only takes back the part-load cell; **what none
-of the six explains is the part-load cell's own +5 to +8.6**. The table
+of the six explains is the part-load cell's own +5 to +8.6** (24/12: one error
+of gain, some of it petrol's own oxygen, *reasoned*). The table
 and its order stand as they were agreed; whether they are re-read on
 this is the owner's.
 
@@ -1027,7 +1057,10 @@ make it read off): the genuine meter of 24/9 reading a little high at
 idle.
 **For:** O1, O4.
 **Against:** O2; the old meter (rich everywhere, S9) and the new both
-negative at idle; 002's idle air 3.0–3.2 g/s inside VW's 2.0–5.0.
+negative at idle; 002's idle air 3.0–3.2 g/s inside VW's 2.0–5.0. **24/12**:
+from 4 g/s up the meter shows no curve (*What 032 is, and how it learns*, *The
+need by the air's flow*); the idle's flow, where this claim has its error, stands
+4 % apart, as any of the causes would have it.
 **Tests:** none cheap; a borrowed meter.
 
 ---

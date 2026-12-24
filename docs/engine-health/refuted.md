@@ -2242,10 +2242,39 @@ nothing.
 **What would revive it:** 036.1 at warm stops lying low most of the
 time with 037.3 at a limit — the rear loop wanting richer than it can
 reach; or a wideband reading (declined 6/12) showing the warm idle
-lean of λ 1. The whole reading — the map, a step's worth, the rear
+lean of λ 1.
+**Read again with the ECU's frame** (24/12; 29 warm stops, 1,877 weak strokes
+set against the mixture of their moment; *measured*, the hold *modelled* on the
+loop's own rule): a quarter of a per cent richer would take some 7 to 9 % of the
+weak strokes away — under what a stop can show, whose weak strokes differ by
+some 20 % from one twenty minutes to the next — and the map brings +0.1 / 0.2 /
+0.3 / 0.5 % for 10 / 20 / 40 / 60 updates of the hold, the loop's turn 1.5 → 2.0
+s at the last. It stays settled.
+The whole reading — the map, a step's worth, the rear
 loop's PI, how an edit would be read — is in git:
 [`plan.md` at f58a011](https://github.com/PoJD/aqyecu/blob/f58a011/docs/engine-health/plan.md),
 *A richer mean through the bias map*.
+
+### C40. "It is the larger charge that calms the idle when a load is switched on — so an image that makes the idle's charge larger would too" (`open.md` S1, *Load smooths it*, as it read to 24/12) — measured
+
+**Believed:** 19/10 to 24/12: the idle at about half its grade with every
+consumer on, and calmest with the A/C, which was taken to double the charge (by
+0x280 b7, which is the torque the ECU wishes and not the charge). The late-spark
+series of 12–14/12 and `ecu8` were read for it.
+**Refuted by:** the radiator fan, which switches a load of 0.15 V on and off by
+itself inside one stop (`open.md` S1, *The electrical load*; 170 turns of 24
+captures, 24/12). **The scatter falls by 18 % within a second for 3 % more fuel,
+and is back within two seconds of the fan's going off with the charge still 1.5
+to 2.3 % up**; without a load, inside a stop, a per cent of charge is worth 0.1 ±
+0.65 % of scatter. The A/C's own calm does not go with the charge it adds. And
+the series had 12 to 16 % more air with 3 as before (S1, *The spark series,
+cylinder by cylinder*).
+**What goes with it**: the volts, the lower speed and the inertia of what is
+switched on, each settled against in the same place.
+**What it does not refute:** that a load calms the idle — that is measured, on
+all four alike. What in the load does it is *not known* (`../proposals.md` A8).
+**What would revive it:** more charge at a held spark and load with the scatter
+down by more than the drives' noise.
 
 ## D. Symptoms closed
 

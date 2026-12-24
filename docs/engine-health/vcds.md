@@ -141,7 +141,7 @@ for good.
 | **032** | lambda adaptations, idle and part load | the rich trim that was the MAF (S9); slightly negative at idle since (`open.md` H16; `refuted.md` C21) |
 | **055 / 056** | idle regulator, its adaptation, target idle speed | 055 logged once, on the cold start of 11/9 (`vcds-coldstart-014-055.csv`): regulator −0.46 → −0.08 g/s as the engine warmed, adaptation **−0.73 g/s** throughout, load-state bits `0000`. The cold-start baseline for the sessions of 3–4/10 (`open.md` S3). **In the code** (16/12, `ecu/README.md`, *Who else reads it*): 055.2 is `CEA8` and 055.3 `C4CE`, both centred, and the idle air they correct is multiplied by 128 / the altitude factor after them — the same g/s shown moves 1.45 times the air at a factor of 0.70 or below (`open.md` H23, *What the factor reaches*) |
 | **070** | evaporative valve test | TEV OK (27/9, the old valve, lambda deviation 0.0 %; **14/11, the new one: the valve to 23.4 %, the lambda controller to −7.8 %, 0.24 g/s**; **15/11, run by the ECU itself on a drive: 39.1 %, +7.8 %, 0.08 g/s**; **read as a measuring block, field 1 is the ECU's own purge**, *070 on this ECU* below) — the valve opens; whether it seals it cannot show (`refuted.md` A6, `open.md` H16). P0440 stored 6/11 (S21). *This said "purge ruled out" until 6/11.* |
-| **100** | readiness bits, OBD status, time since start | all monitors complete |
+| **100** | readiness bits, OBD status, time since start | all monitors complete (24/9); **on every capture since `94` (19/12) all but the secondary air's**, whose test no start since the writes has asked for — no fault (`open.md` S4, *The whole range gone through*) |
 
 **Specifications worth quoting, because they turn an observation into a
 finding:**
@@ -452,12 +452,18 @@ looks — the controller following (−3.9, then −7.8 %) and the flow 0.10,
   fill it ran at the first try. **The tank was on its reserve before**
   (0x320: 5–6 l indicated, the reserve lamp's bit set) **and at 51 l
   after**. *Reasoned, not from a source*: a fuel-level condition on the
-  test, which this project's label notes do not name; one day.
+  test, which this project's label notes do not name; one day. **Likelier
+  another** (24/12, *read in the code*; *reasoned* for that evening): the test
+  waits for an altitude factor of 0.72 and over, and the ECU stood under it on
+  many warm stops from 2/10 to 16/12 (`open.md` H23); whether the tank's level is
+  asked for as well is not read.
 - **It runs once.** Started again two and four minutes later, the
   screen showed the first run's figures with the valve at 0.0 %, and
   the bus showed no second purge (the fuel counter's rate did not dip,
-  where the first run took 8 % off it for 40 s). Whether a key cycle
-  re-arms it was not tried.
+  where the first run took 8 % off it for 40 s). **A start re-arms it**
+  (*read in the code*, 24/12), and the ECU runs it by itself once in every drive
+  with a long enough warm stand, 18 to 26 s into the first (`../../ecu/README.md`,
+  *The venting valve's own test*).
 - **As a measuring block field 1 lives; fields 2–4 are the test's**
   (15/11, `52`, 014 070 004 logged through a whole drive, nothing
   clicked; `open.md` S1, *The second drive on the new N80*). **Field 1
