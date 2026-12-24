@@ -517,7 +517,9 @@ the target in the same steps (78 warm); `C0` how far they stand apart; bit 6 of
   been at the target or over it, and **comes on at the first pass that finds the
   speed under it** (moved at the desk: an engine held at 781 rpm never gets it, at
   779 it does); then it works on both sides. `0x7216` at 1 would keep it off while
-  the catalyst is heated; it is 0.
+  the catalyst is heated; it is 0. **Rolling with the pedal up it comes on the same
+  way, and no jerk of the car goes with it** (`docs/engine-health/open.md` S30):
+  `0x7215` stays as it is.
 - **What it fires**: `CEE0` = 12,500 / `5D` (a whole number, 160 at 780 rpm) × (`7E`
   + `D2B9`) × the curve's factor / 128, held to 8–14 periods of the newest tooth.
   `D2B9` is the mean of the knock control's stored retards, nought at this car's

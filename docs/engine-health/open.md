@@ -5654,8 +5654,10 @@ hesitation after an upshift alone (S32 from 23/12, closed 24/12: D20).
 **The jerk** (*owner*, reopened 10/11; its earlier forms, play and a
 sticking pedal, closed in `refuted.md` D6): now and then, creeping
 gently or moving off, **one hard jerk, as if the throttle were let go**;
-not every time; not the pedal. **The bus cannot show a jerk at a crawl**
-(0x1A0 steps below 10 km/h); on `47` 014 counted seven single misfires
+not every time; not the pedal. **The car's speed on 0x1A0 cannot show a
+jerk at a crawl** (it steps below 10 km/h; until 24/12 this said the bus);
+**0x4A0 can**, each wheel to 0.01 km/h 105 times a second, from 2 km/h up,
+in the unfiltered captures. On `47` 014 counted seven single misfires
 on the road, **each in a window holding a moving-off**, and at a crawl
 014's rises are two thirds 3's (*Off idle*, C). **The owner's reading,
 2/12**: the jerk is **the driveline's play**. **Measured in part**:
@@ -5685,6 +5687,21 @@ play, as he reads it — not told apart, and not asked of this symptom.
 **How much play there is** (24/12, *a model fitted to the recordings*): 36 / 33 /
 28 / 27° of crank in 2nd / 3rd / 4th / 5th (S31, *What the recordings show of
 it*).
+
+**Not the idle's timed spark coming on** (24/12, *measured* on the wheels' own
+speed, 32 captures, 10.4 h of rolling; scratch scripts). With the pedal up, the
+ECU goes over from firing by the crank's angle to firing by time at the engine's
+first dip under its idle speed, and back at the pedal (`../../ecu/README.md`, *The
+idle's spark stabiliser and its air regulator, as they are*). With the clutch, the
+brake and the road quiet that came five times; the spark did not step at it (−5 to
++6°) and the car did what it does without it (−0.01 ± 0.11 m/s²; an ordinary
+release is −0.67). **Of the 101 hard jerks back** — 0.8 m/s² and more, in gear, the
+pedal up and still, 2.5 to 25 km/h — **none had it in the half second before.** What
+did stand at them: a bump of the road at 73 % (at random 27 %), and of the 57
+without one 25 **where the clutch meets**, the engine's speed and the wheels' coming
+together (44 % for 9 %). *Reasoned*: that is the one thing found that fits the
+owner's words, but no "teď" for this symptom stands on any capture, so none of the
+101 is shown to be what he feels. **No change of the ECU follows from it.**
 
 **What H12 held** (kept here): **not the idle's dips** — the MAF swap
 halved the dips; play repeats every 360°, the pairs 1+4 and 2+3, while
