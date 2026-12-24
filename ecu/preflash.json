@@ -1,8 +1,8 @@
 {
  "3a341476d08fddb87d2a56b04749221f8cf66d2b18f8457c4eab07de6402a590": {
-  "format": 2,
+  "format": 3,
   "passed": true,
-  "date": "23/12/2026",
+  "date": "24/12/2026",
   "recipe": "cylb-adv8-swing6-throttle-gate-wot4-air-target-closed-cut-cap-tel9",
   "before": "eff80e17406d97a8ea91208090f0acf4fb9e2488e452cb76cf4869c3150643ca",
   "changes": [],
@@ -115,7 +115,7 @@
    {
     "check": "the trim's step",
     "passed": true,
-    "words": "one step after 32 s, (128, 138, 134, 128) to (128, 138, 135, 127) in the firing order, fed at once, there at the next start"
+    "words": "a step after 32 s, (128, 138, 134, 128) to (128, 138, 135, 127) in the firing order, fed at once, there at the next start"
    },
    {
     "check": "spark and fuel beside 1/10",
