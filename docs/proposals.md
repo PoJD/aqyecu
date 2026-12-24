@@ -896,7 +896,7 @@ the same and more with no program memory (*reasoned*).
 
 *New 18/12.* 0x606 and 0x607 are full, so these are a frame of their own,
 rows in the TRI file and a longer drive record (224 bytes of the EEPROM
-are free). Need the program memory: E7, or what is left (354 bytes at 7.4).
+are free). Need the program memory: E7, or what is left (642 bytes at 7.5).
 
 - **Slow reopenings a drive** (S32's, closed 24/12 with none left on release
   10: of use only if it comes back): `tipinscan.py`'s rule — a

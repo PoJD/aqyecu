@@ -154,8 +154,9 @@ lower, at times still 60 to 70, and anything else worth mending; the captures
   half of that time in a stop's first minute. **Not misfires**: the scatter
   common to all four makes about half of it, the four not level a third, the
   slow swing a sixth. **A tenth to a fifth is the display's own**, the clutch's
-  shake of moving off carried into the next stop — what the converter's 7.5
-  is for (canfuel's `changelog.md`).
+  shake of moving off carried into the next stop; the converter's 7.5, to be
+  flashed (`plan.md`), leaves that and the arrival out: 2.7 % for 3.9 on the
+  same idles.
 - **Any electrical load takes a third of the scatter's variance away within a
   second**, on all four alike (S1, *The electrical load*): the radiator fan
   alone −13.7 ± 0.5 points; a second reader, given the question alone, found the
@@ -832,7 +833,8 @@ the load, 16/12)**; H4's form, the coil 2 and 3 share, set aside 17/12
 **What is known about the idle**:
 - **It came a long way, then stood** (S1, *From the beginning*): **the
   new air mass meter (24/9) and the plugs, leads and intake gasket
-  (10–12/10)** moved it — the warm grade 113 → about 83 → 61–67, 3's
+  (10–12/10)** moved it — the warm grade 110 → about 82 → 60–65 by the
+  converter's rule from 7.5 (113, 83 and 61–67 as it was read then), 3's
   weak strokes about halved, 014 from about 10 misfires a minute to
   3–4. **Since 12/10 the grade over minutes 2–10 of a long warm stop
   ran 45–70, median 61, through every repair** — the belt, the pump,
@@ -1128,8 +1130,9 @@ light pedal with the A/C off for cylinder 4. **Beside it, at any warm standing
 idle, the ribbed belt's tensioner filmed with the loads off and on** (*the owner*,
 24/12; the phone alone). The converter is on 7.4 since 24/12, the display right with it (*the owner*;
 7.1 to 7.3 did not receive 0x6B6) (Air right since 7.2; CylConfig counted
-from the four the image says are its own); its check on the display is
-`plan.md`'s. Then the spring's soak (Step 3). **The
+from the four the image says are its own); **7.5 is ready to be
+flashed** (*the owner*, 24/12: `IdleHealth` without the car's pulling away and
+coming to a stop), the check on the display after it `plan.md`'s. Then the spring's soak (Step 3). **The
 trim stays running** (*the owner*, 22/12); on `115` nothing asks for
 FIX any more, and the brake's gesture is the way to it
 at any time. C18 and C14 are done.
@@ -1217,6 +1220,22 @@ reading without the oil temperature beside it compares with nothing**;
 since 23/10 only the everyday state is read. Fresh adaptations are not
 shown to read calmer or rougher (`refuted.md` C19).
 
+**The rule changed on 24/12/2026** (*the owner*: the car's pulling away and its
+coming to a stop move the figure, and it is to say neither; the converter's 7.5,
+canfuel's `frames.md`, *The idle grade*, and with it every tool here): **the settled
+idle alone is graded**, from the moment the engine has come to rest at a stop to
+the last seconds before the car leaves, on the same scale. `captures.csv` is read
+again by it, all 101 captures (`changecheck.py regrade`; the seven figures that rest
+on the rule, nothing else): a capture's warm grade is 0.3 lower at the median and
+1.0 on the mean, a point and more on 20 of 88, most where a stop was short (`102`
+59.7 → 38.0, `36` 73.1 → 64.4, `123` 44.2 → 38.1); **over minutes 2–10 of a long stop
+nothing moved**, and no verdict recorded on a change turns. **From drive to drive the
+grade now scatters less**: 9.6 points for 11.4, on 3's floor 5.0 for 9.1, so a smaller
+change shows. ⚠ **A dated figure of the grade from before that day, here and in the
+other documents, is by the older rule and stays as it was read**; so do the
+photographs of the display (`display.csv`), whose DrvHealth the new rule reads 0.4
+lower on the mean, 5 at most (`displaylog.py compare`).
+
 **What `IdleHealth` is made of** (17/11; `idlehealth-parts.svg`). Of a
 typical warm grade of about 68: **about 8 the crank wheel's
 alternation** (no combustion; every engine with this wheel); **about 22
@@ -1291,8 +1310,11 @@ was to 7.4; scratch scripts, the display's figure rebuilt from the strokes).
   37–38. So a stop is pulled up to on 107 (`120`), 82 (`121`), 92 to 104
   (`123`): in its first three seconds the display is over 55 for 44 % of the
   time, on the stop's own strokes 25; after 15 s that is gone. **Of all the
-  time at 60 and over a tenth (releases 6 to 11) to a fifth (`94`–`132`)**;
-  the converter's 7.5 takes it out. **The engine itself is hardly rougher in
+  time at 60 and over that is a tenth (releases 6 to 11) to a fifth (`94`–`132`)**.
+  **The converter's 7.5 takes it out, and the arrival's hanging and ringing with
+  it** (*How it is measured*, above): by its rule the same idles stand at 60 and over
+  2.7 % of the time for 3.9 (`94`–`132` 3.3 for 4.1), in a stop's first minute 7.5 %
+  for 17, from then on 2.1 as before, the median 45 as before. **The engine itself is hardly rougher in
   the first minute on the mean** (43 to 51 by the strokes, 42 to 45 from then
   to the tenth minute), only calmer after ten (35.7 ± 0.9): what the first minute
   has beyond the common scatter is that carry, the ring, the test and the stops

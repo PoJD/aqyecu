@@ -99,21 +99,32 @@ Before the drive above or after it; the MFD stays in, no laptop.
    as the phone reaches.
 7. The film and the photograph into the album, and said to the session.
 
-## The converter's 7.4 — in the car, its check on the display
+## The converter's 7.5 — to be flashed, then its check on the display
 
-The figures are back on the display (*the owner*, 24/12: the MFD is right);
-the two gestures and Air at the warm idle are what is left of it.
+With any session at the car. The MFD's file and the ECU stay as they are. The
+two gestures and Air at the warm idle are what 7.4's check left over.
 
-1. **The MFD in, the ignition on, before the engine is started**: Adapt1,
+0. canfuel pulled. **Three things said to the session before it runs anything: the
+   PICkit is on the board in the car, JP2 is off, the ignition is off.** Then
+   `python tools/flash.py --power-from-programmer --preserve-eeprom`.
+1. **The MFD in, the ignition on, before the engine is started**, every page gone
+   through: Adapt1,
    Adapt2 and CylConfig show figures, EcuVolt about 12, IAT a
    temperature and not −50, Learn ends in 1. Adapt1 and Adapt2
    said, then **the accelerator three times to the floor within seven
    seconds with no fault in the memory: both go to 0**. The brake three
-   times: Learn ends in 0; three times again: in 1, CylConfig 5555. Then
-   the engine: Air, Load and Rough1–Rough4 show figures and not −1. **Air
-   about 2.5 to 3.5 g/s at the warm idle** (Part 2). **CylConfig
+   times: Learn ends in 0; three times again: in 1, CylConfig 5555. **CylConfig
    5555 is 131 / 127 / 136 / 134 now**; the trim has moved since (131 / 126 / 138 /
    133 at `132`'s end).
+2. **The engine started and left at the idle, the car standing: IdleHealth −1 for
+   about twelve seconds, then a figure**, at the latest after half a minute. Air,
+   Load and Rough1–Rough4 show figures and not −1. **Air
+   about 2.5 to 3.5 g/s at the warm idle** (Part 2).
+3. **On a drive with a few stops, IdleHealth looked at three times**: as the car
+   moves off it stays where it was; on the move it stands; at the next stop it
+   stands for the first eight seconds or so and then goes to that stop's own. A
+   leap as the car moves off, or −1 for longer than half a minute with the engine at
+   the idle: said to the session.
 
 ## The trim — left running
 
@@ -144,7 +155,8 @@ the ignition on and before the start: `python tools/ecufuel.py --release 10
 minute, then again.
 Refused, not taken in or no answer to a request: nothing more sent that
 day.
-1. **The MFD back in, the converter on 7.4** (canfuel's `changelog.md`; the
+1. **The MFD back in, the converter on 7.4, or on 7.5 once it is flashed**
+   (canfuel's `changelog.md`; the
    MFD's file is 7.0's): CylConfig and Learn kept through
    a step of the trim, Knocks counting the ECU's steps; **DrvMisf (page
    4) is now every misfire of the whole drive, and the misfires a minute
@@ -310,6 +322,44 @@ it, so no drive follows.
   - *Still in all three*: against it; what the load does stays *not known*.
   - *Alive in all three alike*: a loose tensioner perhaps, but not what the load
     calms. A8 would tell.
+
+## The converter's 7.5 — why, and what is to be seen
+
+The owner, 24/12: pulling away and coming to a stop move `IdleHealth`, and it is to
+say neither. Both were in it (*measured*, the recordings `19` to `132` read again; canfuel's
+`config.h`, *THE SETTLED IDLE*): the clutch takes hold while the car still stands,
+and the last half second before it moves reads 50 points over the idle it ends, the
+one before 18, carried by the display through the drive into the next stop; and a
+stop was graded from its third quiet second on, the engine still hanging over
+its idle speed. **7.5 grades the settled idle alone and shows it two to four seconds
+late**, so what happens as the car leaves is thrown away before it is shown (`open.md`
+S1, *How it is measured*). The flash alone brings it: no other figure, the MFD's
+file nor the ECU has a part in it.
+
+- **What is to be seen**: the first figure of a start after about 12 s and not 7; the
+  last stop's figure for the first eight seconds of the next, a stop shorter than
+  that leaving it as it was; no leap as the car moves off. On the recorded idles of
+  releases 6 to 11 the first quarter minute of a stop reads 40 on the mean for 52, 60
+  and over stands 8 % of a stop's first minute for 17, 2.7 % of all the time for 3.9.
+- **By another reader's measure**, the stop's own first strokes against what the display
+  shows in its first ten seconds (`94`–`132`, 29 warm stops after driving): 55 and more
+  shown where the strokes do not bear it out at 10 stops by 7.4, at 2 by 7.5; from the
+  20th second on the two differ by 0.1. The other way round, of the 8 stops whose first
+  strokes, the arrival's among them, do stand at 55 and over, 7 do not show it within
+  those ten seconds, by 7.4 three.
+- **What is not**: a calmer engine. The median is 45 by both rules, and **after a
+  stop's first minute 60 and over comes as often as before (2.1 %): those jumps are the
+  engine's** (`open.md` S1, *The jumps to 60 and 70*). IdleSec and IdleMin begin about a
+  second later at a calm stop; the misfires, the roughness by cylinder, the trim and the
+  rest are other figures and do not move.
+- **What it costs**: a real change of the idle shows two to four seconds later than it did.
+- **What speaks against it**: a figure that leaps as the clutch takes hold, or none after
+  half a minute at the idle (after 20 s of standing it grades whatever the engine
+  does). The way back is 7.4, canfuel's `73ec742`.
+- **Photographs before and after are one series**: DrvHealth, the mean of the same figure,
+  comes out 0.4 lower on the mean over 84 recorded drives of five minutes of warm idle
+  and more, within a point on 80 of them, 5 at most (`displaylog.py compare` says so); the
+  more stops a minute, the more (about 0.8 of a point for each).
 
 ## The trim, kept or switched off — why
 
@@ -915,7 +965,8 @@ at a warm standing idle and came back inside after about 13 minutes
 on an idle air adaptation that has relearnt.
 
 **What mending 3 would give, measured** (`58`, 3 level for 32 minutes;
-`../proposals.md`): the grade about 36–42 instead of 61–67, 014 about 0.3 a
+`../proposals.md`): the grade about 36–42 instead of 60–65 (by the converter's rule
+from 7.5; 61–67 by the older one), 014 about 0.3 a
 minute instead of 3–5 — **not by itself the zero of *When S3 closes***.
 
 **Predicted before it is made** (`changecheck.py check NN --expect
