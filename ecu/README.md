@@ -6885,7 +6885,8 @@ quicker pace the program idles the same.
 what does is paid for in the slow swing or in fuel**; the last tooth is the one that
 does more, with the fan on as well (−32 % and −16). The image's whole program says
 the same of it: the steps −11 %, the grade −23, the slow swing −11, the falls −39
-(three times 75 s).
+(three times 75 s, one of them with the law as it was mended; two minutes more, in
+C42's own check, −9 % of the steps).
 
 **What the slow one showed of the arrival** (off the warm idle its engine is
 *reasoned*, the program is the real one): **the swing of an engine that hangs over
