@@ -386,6 +386,8 @@ class State:
         self.flip_wait = None               # (t, closing, the spark before it)
         self.flip_step = None               # the spark, flag clear less set
         self.spark_at = None
+        self.tank_hist = collections.deque()    # (t, litres indicated) of the last WINDOW_S
+        self.reserve = None             # the cluster's reserve lamp
         self.tune = None                # the tuning's record, the last whole one (0x6B6)
         self.tune_at = self.tune_seen = None    # when it was read; the first half ever
         self.tune_half = None
@@ -458,6 +460,13 @@ class State:
             self.coolant = None if d[1] == 0xFF else d[1] * 0.75 - 48.0
         elif cid == 0x420 and len(d) >= 4:
             self.oil = canlog.oil_c(d[3])
+        elif cid == 0x320 and len(d) >= 3:
+            # canfuel's can-decoding.md: whole litres as the sender says them,
+            # bit 7 the reserve lamp; the float swings, so a minute's median
+            self.tank_hist.append((now, d[2] & 0x7F))
+            while now - self.tank_hist[0][0] > WINDOW_S:
+                self.tank_hist.popleft()
+            self.reserve = bool(d[2] & 0x80)
         elif cid == m59tel.CAN_ID and len(d) == 8:
             self._frame0(d, now)
         elif cid == m59tel.CAN_ID2 and len(d) == 8:
@@ -750,6 +759,9 @@ class State:
             "frames": self.frames,
             "rpm": self.rpm, "speed": self.speed,
             "coolant": self.coolant, "oil": self.oil, "intake": self._intake(),
+            "tank": None if not self.tank_hist else
+            sorted(v for _, v in self.tank_hist)[len(self.tank_hist) // 2],
+            "reserve": self.reserve,
             "rough": [s0(f"rough{c}") for c in CYLS],
             "rough_avg": [None] * 4 if not self.rough_hist else
             [round(m59tel.scaled(f"rough{c}", sum(r[c - 1] for _, r in self.rough_hist)
