@@ -204,12 +204,14 @@ class AgainstTheFixtures(unittest.TestCase):
         release 9. 117 to 119 are release 10 standing: none; 57 in
         tel9r10drive, 120 (23/12, night), the first drive on it, and 3, 7,
         8, 6, 9, 17, 10 and 11 in the night's search over CAN, 121 to 125
-        and 128 to 130 -- 126 and 127, standing, have none.
+        and 128 to 130 -- 126 and 127, standing, have none; 34 in
+        tel9r11drive, 132 (24/12, night), the first on release 11 -- 131,
+        the engine stopped, has none.
 
         Counted per log, so a change to the detector shows where it moved
         rather than only that the total did.
         """
-        self.assertEqual(self.total, 3093)
+        self.assertEqual(self.total, 3127)
         self.assertEqual(self.per_log, {"17_drive_property_z1.txt": 4,
                                         "19_postfix_drive_z1.txt": 72,
                                         "24_mafswap_drive_z1.txt": 33,
@@ -292,10 +294,11 @@ class AgainstTheFixtures(unittest.TestCase):
                                         "125_tel9r10tune5_z1.txt": 9,
                                         "128_tel9r10spark2_z1.txt": 17,
                                         "129_tel9r10spark3_z1.txt": 10,
-                                        "130_tel9r10spark4_z1.txt": 11})
+                                        "130_tel9r10spark4_z1.txt": 11,
+                                        "132_tel9r11drive_z1.txt": 34})
 
     def test_the_cut_does_not_engage_the_moment_the_pedal_comes_up(self):
-        """0.41-16.66 s after a real lift across the corpus, never at once.
+        """0.41-39.48 s after a real lift across the corpus, never at once.
 
         17's four sat at 1.2-1.3 s, which once read as a fixed delay; the
         drives show it is not one, and the shortest is still most of a second.
@@ -327,9 +330,15 @@ class AgainstTheFixtures(unittest.TestCase):
         about 4,500 rpm and 120 km/h was split by a 0.29 s brush of the
         pedal (throttle 58-61, 1,104.32-1,104.52 s) with the fuel's
         counter still at nought, and the next window began shut.
+
+        The longest stood under 17 s to release 9, whose cut is held to a
+        pedal let go (the load at 22 or under, 23/12): a light pedal held
+        with the idle switch closed is no longer cut, and this reads it as
+        one long coast. 132 (24/12) holds about 50 km/h so for 39.5 s before
+        the pedal comes up and the cut follows.
         """
         self.assertGreater(min(self.delays), 0.01)
-        self.assertLess(max(self.delays), 17.0)
+        self.assertLess(max(self.delays), 40.0)
 
     def test_fuel_comes_back_well_above_idle(self):
         """1,380-5,642 rpm across the corpus, and never near idle.

@@ -107,6 +107,7 @@ symptom in `docs/` is dated after it, with a working lamp.
 | At 22 Dec 2026, night | **158,339 → 158,351 km**, release 7's first drive (the bus, 0x520, capture `115`) |
 | At 23 Dec 2026, night | **158,354 → 158,368 km**, release 9's first drive (the bus, 0x520, capture `116`) |
 | At 23–24 Dec 2026, night | **158,379 → 158,494 km**, release 10's first drive and the search over CAN (the bus, 0x520, captures `120`–`130`) |
+| At 24 Dec 2026, about 04:30 | **158,497 → 158,520 km**, release 11's first drive (the bus, 0x520, captures `131` and `132`) |
 | **Covered in ownership** | **29,800 km over 9.1 years** (to 12 Nov 2026), about 3,300 km a year *(derived)* |
 
 Odometer at the start of each year, from the owner's expense sheet
@@ -274,6 +275,7 @@ Owner-supplied from service records or from his own work.
 | **The ECU reflashed over OBD by the owner, `cylb-adv8-swing6-throttle-gate-wot4-air-target-closed-cut-tel8`, release 9** (release 7 with the overrun's fuel cut held to a pedal let go; SHA-256 `eff80e17…43ca`; the black cable, `--slow`, the checksum 4F1E matched, no read-back; every adaptation reset and the kept RAM emptied) over release 7. | **23/12/2026**, 01:49, by the owner with Claude; 158,354 km (the bus, `116`) | 0 |
 | **The ECU reflashed over OBD by the owner, `cylb-adv8-swing6-throttle-gate-wot4-air-target-closed-cut-cap-tel9`, release 10** (the load's cap raised at the top row, the frames made anew, the spark and the fuel moved over CAN, all at nought; SHA-256 `3a341476…a590`; the black cable, `--slow`, the checksum 4F1E matched, no read-back; every adaptation reset) over release 9; then the other units' codes and 098 by VCDS. **Release 10 in the ECU**, the converter on 7.1 | **23/12/2026**, 22:12, by the owner with Claude; under 158,379 km (`120`'s start) | 0 |
 | **The fuel off the idle kept over CAN on release 10** (each request on the owner's word): at part throttle +3 / +2 / −1 / −4 steps of 0.78 % on cylinders 1 / 2 / 3 / 4, at full throttle from 4,000 rpm +4 / +4 / 0 / 0; it stands until a battery off or the next write. The spark moved the same night and put back to nought | **24/12/2026**, about 01:00, by the owner with Claude; 158,456 km (the bus, `125`) | 0 |
+| **The ECU reflashed over OBD by the owner, `cylg-adv8-swing6-throttle-gate-wot5-air2-target-closed-cut-cap-tel9`, release 11** (the fuel off the idle and the spark at full throttle found by driving in the maps, less spark in warm intake air, the trim's centre and its step of two; SHA-256 `829d277f…71b1`; the black cable, `--slow`, the checksum 4F1E matched, no read-back; every adaptation reset and the fuel kept over CAN gone) over release 10; then VCDS. **Release 11 in the ECU**, the converter on 7.3 | **24/12/2026**, 03:38, by the owner with Claude; 158,497 km (the bus, `131`) | 0 |
 
 ### Notes to the table
 

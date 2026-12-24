@@ -58,61 +58,42 @@ full throttle found and not kept; the night of 23–24/12, `121`–`130`), their
 steps, reasons and predictions: this file at
 [`15309f1`](https://github.com/PoJD/aqyecu/blob/15309f1/docs/engine-health/plan.md);
 what they gave is `refuted.md` D20, `open.md` S4, *The mixture by cylinder
-off the idle*, *The spark over CAN*, and *After a change*, below.
+off the idle*, *The spark over CAN*, and *After a change*, below. **Release 11**
+(written 24/12, 03:38; `131`, `132`), the steps of its write and its check: this
+file at [`89066d9`](https://github.com/PoJD/aqyecu/blob/89066d9/docs/engine-health/plan.md).
 
 ---
 
 # Part 1 — what to do
 
-## Next — release 11 written, and one captured drive
+## Next — release 11's second captured drive
 
-`cylg-adv8-swing6-throttle-gate-wot5-air2-target-closed-cut-cap-tel9`, SHA-256
-`829d277f1c4bcb57d52c4a0cb252c73bee8c87ce94419eddbd61d61e0c1071b1`.
+What `132` left undriven (rain, the tank on the reserve, the A/C on). **The A/C
+off throughout; a dry road; every line at the car carries `--release 11`.**
+1. Before the ignition: the converter out, the USBtin in, its GND lead on, the
+   capture running. No write, no request over CAN.
+2. Oil 90 °C; **five minutes held in 5th at 65 to 85 km/h**, then **three
+   minutes at a light pedal, 40 to 50 km/h at 2,000 to 2,500 rpm**.
+3. A quarter of an hour at the idle, then **three to five full-throttle pulls
+   in 4th and 5th to about 5,300 rpm, the first of them straight after it, in
+   warm intake air**.
+4. **The warm stop of 25 minutes with nothing touched.**
 
-**On the laptop, before the car** (both repositories pulled):
-1. `python ecu/m59img.py shaped --recipe
-   cylg-adv8-swing6-throttle-gate-wot5-air2-target-closed-cut-cap-tel9
-   original.bin r11.bin` — the SHA-256 it prints is the one above; `python
-   ecu/preflash.py --verdict 829d277f1c4bcb57d52c4a0cb252c73bee8c87ce94419eddbd61d61e0c1071b1`
-   — *may be written*. Anything else: no write.
+## The converter's 7.4 — to be flashed, then its check on the display
 
-**The write** (the engine cold, parked, everything off):
-2. The ignition on, the MFD in: Adapt1 and Adapt2 said. The fault memory by
-   VCDS, saved. VCDS closed, the ignition off, a minute.
-3. The black cable in, the ignition on, the engine not started: `python
-   ecu/flash_m59.py write r11.bin --orig original.bin --out DIR --recipe
-   cylg-adv8-swing6-throttle-gate-wot5-air2-target-closed-cut-cap-tel9 --slow`,
-   its progress by `ecu/writewatch.py`.
-4. The cable out, the ignition off a minute, on again. Asked whether the other
-   units' "no communication" codes and 098 are done now or left.
-
-**Before the first start** (the converter out, the USBtin in, its GND lead on;
-the capture running, the ignition on, the engine stopped):
-5. After twenty seconds with the accelerator once to the floor: `python
-   tools/firstlook.py CAPTURE --release 11` — **GO**. With the capture stopped,
-   `python tools/ecutune.py --release 11 --expect nought`, listening alone —
-   every cell at nought. **Anything else: the engine not started, nothing
-   sent**; the way back is release 10, *Between the sessions*.
-6. The capture started again, the engine started; a minute at the idle, `python
-   tools/firstlook.py CAPTURE --release 11 --idle` — **GO**, before the car is
-   driven.
-
-**The drive**, captured, by the protocol — **the pulls and the warm stop both**:
-7. Oil 90 °C; **five minutes held in 5th at 65 to 85 km/h**; three to five
-   full-throttle pulls in 4th and 5th to about 5,300 rpm, **the first of them
-   straight after a quarter of an hour at the idle, in warm intake air**; the
-   warm stop of 25 minutes with nothing touched.
-
-## The converter's 7.3 — in the car, its check on the display
-
+0. The PICkit on the board in the car, JP2 off, the ignition off, canfuel pulled:
+   `python tools/flash.py --power-from-programmer --preserve-eeprom`. The MFD's
+   file and the ECU stay as they are.
 1. **The MFD in, the ignition on, before the engine is started**: Adapt1,
-   Adapt2 and CylConfig show figures, Learn ends in 1. Adapt1 and Adapt2
+   Adapt2 and CylConfig show figures, EcuVolt about 12, IAT a
+   temperature and not −50, Learn ends in 1. Adapt1 and Adapt2
    said, then **the accelerator three times to the floor within seven
    seconds with no fault in the memory: both go to 0**. The brake three
    times: Learn ends in 0; three times again: in 1, CylConfig 5555. Then
    the engine: Air, Load and Rough1–Rough4 show figures and not −1. **Air
-   about 2.5 to 3.5 g/s at the warm idle** (Part 2). **On release 11,
-   CylConfig 5555 after the write, before the trim's first step.**
+   about 2.5 to 3.5 g/s at the warm idle** (Part 2). **CylConfig
+   5555 is 131 / 127 / 136 / 134 now**; the trim has moved since (131 / 126 / 138 /
+   133 at `132`'s end).
 
 ## The trim — left running
 
@@ -122,35 +103,28 @@ on, the engine stopped, two seconds' wait, **the brake pressed three times
 within seven seconds**, released between; **Learn goes from 11 to 10** and
 CylConfig reads 5555. The same again is the way back to the trim (both
 tried in the car, 22/12). By the laptop, on his word: `python
-tools/ecufuel.py --release 10 --fix --confirm --persistent --out
+tools/ecufuel.py --release 11 --fix --confirm --persistent --out
 <downloads>/ecufuel-fix.txt`; the way back `--restore`.
 
 ## Between the sessions — the image in the ECU
 
-`cylb-adv8-swing6-throttle-gate-wot4-air-target-closed-cut-cap-tel9`,
-**release 10** (written 23/12, 22:12, SHA-256 `3a341476…a590`, over
-release 9): release 9's maps and trim, set B — 1=128 2=128 3=138 4=134 — the
-image's own four, the load's cap at the top row, the new frames, and **kept
-over the key since 24/12 about 01:00 the fuel off the idle found by driving:
-at part throttle +3 / +2 / −1 / −4, over 4,000 rpm +4 / +4 / 0 / 0 on 1 / 2 /
-3 / 4. The spark is not kept: at nought.** A battery off or a write puts the
-fuel back to nought.
-**The trim running**: every warm standing
-idle moves the four, at most four steps from B; 0x6B2 says which.
-**Every line at the car carries `--release 10`.**
-**The kept fuel back to nought**, on his word: `python tools/ecutune.py --load
-0 --confirm --running --release 10 --out <downloads>/ask.txt`, then `--keep
---persistent` in its place; a battery off for a minute does the same.
-**The way back**: release 9 (`eff80e17…43ca`) **and the converter's 7.0**,
-both; with release 9 alone the MFD shows "not known" wherever a figure is
-the ECU's own, and nothing worse. **From release 11 the way back is release
-10**, the converter as it is; its fuel over CAN is then at nought and has to be
-asked for again. After a write of release 9, the ignition on and
-before the start: `python tools/ecufuel.py --release 9 --expect image` — as
-expected; if it says *fallback*, the battery off for a minute, then again.
+`cylg-adv8-swing6-throttle-gate-wot5-air2-target-closed-cut-cap-tel9`,
+**release 11** (written 24/12, 03:38, SHA-256 `829d277f…71b1`, over release
+10): the fuel off the idle and the spark at full throttle found by driving in
+its maps, the warm air's spark in the intake-air map, the image's own four 1=131
+2=127 3=136 4=134, the trim's step of two. **The correction over CAN at nought**;
+nothing is kept in it.
+**The trim running**: every warm standing idle moves the four, at most four
+steps from the image's own; 0x6B2 says which.
+**Every line at the car carries `--release 11`.**
+**The way back**: release 10 (`3a341476…a590`), the converter as it is; its fuel
+over CAN is then at nought and has to be asked for again. After a write of it,
+the ignition on and before the start: `python tools/ecufuel.py --release 10
+--expect image` — as expected; if it says *fallback*, the battery off for a
+minute, then again.
 Refused, not taken in or no answer to a request: nothing more sent that
 day.
-1. **The MFD back in, the converter on 7.3** (canfuel's `changelog.md`; the
+1. **The MFD back in, the converter on 7.4** (canfuel's `changelog.md`; the
    MFD's file is 7.0's): CylConfig and Learn kept through
    a step of the trim, Knocks counting the ECU's steps; **DrvMisf (page
    4) is now every misfire of the whole drive, and the misfires a minute
@@ -160,8 +134,7 @@ day.
    fault**; after each
    drive its pages photographed into the display's album, as before —
    **CylConfig on page 3 and Learn on page 4** (what the trim has done:
-   5555 is the image's own four, each digit a cylinder's step from it — on release
-   11 with a converter to 7.2 those read 8435; this line had both on
+   5555 is the image's own four, each digit a cylinder's step from it; this line had both on
    page 4 until the photographs of 22/12), **Knocks (page 5) and DrvRetard
    (page 7) read with each drive** (`displaylog.py add`): cylinder 2's
    knock at part throttle, new on `103` and not back on `109`, watched
@@ -384,7 +357,14 @@ not whole is nought (`ecu/m59tune.py`, *The record*) — so release 11 does not
 take release 10's. Every write so far has emptied that memory besides. Step 5
 looks all the same.
 
-**Predicted before it is made** (24/12/2026): `--before 120 --expect rpm=
+**The second drive's light pedal** (step 2) is for cylinder 4: rougher and with
+more misfires at `A6` 22–48 over 2,000 rpm since it has less fuel there, but on
+`132` most of that was driven with the A/C on. *Predicted*: its mean roughness
+there again 1.0 to 1.3 units with the A/C off. *Miss*: under 0.8, as before the
+fuel was moved — then it was the A/C.
+
+**Predicted before it is made** (24/12/2026; what `132` answered is in *After a
+change*, below): `--before 120 --expect rpm=
 fuel_lh= air= wot_mg= wot_b7= misf_ecu= --record release11`. The four's sum is
 528 as before, so the idle's speed, fuel and air stand; the spark's one per
 cent of torque at full throttle is less than one drive shows. Beside it:
@@ -398,7 +378,9 @@ cent of torque at full throttle is less than one drive shows. Beside it:
 - **the knock at full throttle**: in air under 12 °C no more than 0.3 a 10 s at
   4,000–5,300 rpm; **in air of 20 °C and over none at 4,300–4,800 rpm** in the
   pulls after the idle's quarter of an hour. One in 20 s would not decide it;
-  two there are a miss, and the row at 4,000 goes a step lower.
+  two there are a miss, and the row at 4,000 goes a step lower. *`132` had two on
+  1 at 4,077 and 4,105 rpm in air of 14 °C, half a second of a pull in 3rd: too
+  short to count, the next pulls there say.*
 - **the spark**: at full throttle the map's less the intake air's step within
   one step of 0.75 °CA (0x6B4 against `sparkmap.py`), 0x6B6's `spark_tune` 0.
 - **the trim over the warm stop**: no byte at its reach for ten minutes
@@ -409,6 +391,14 @@ cent of torque at full throttle is less than one drive shows. Beside it:
   would say 0.9 is too near.
 - **the advance at the idle is not named**: after every write it has stood
   above its range for a drive, the learnt idle air at nought.
+
+**The converter's 7.1 to 7.3 never received 0x6B6** (*the owner*, 24/12, the
+MFD's first time on any of the three: EcuVolt −0.1, IAT −50, CylConfig −1, Learn
+10, the adaptations not known): ten identifiers and nine receive filters, the
+tenth dropped by the hardware. The ECU was right throughout (`132`: 0x6B6 whole,
+the trim running). Put right in 7.4; the brake's gesture does nothing until it
+is flashed, and Knocks counts none that rises from nought (canfuel's
+`changelog.md`).
 
 **The converter's 7.1 halved the air** (7.2 in its place since 24/12, 7.3 the same day): the ECU halves the word it
 stores as `CD6E` (`0x0DC57`) and makes the load of the one before
@@ -1220,6 +1210,21 @@ ranking is.
   idle*); the fuel found all the same and kept. **The spark**: the row at 5,000
   ended at one step and those at 4,000 and 4,600 at two or three, as predicted
   (*one or two*, *two to four*); the warm air not clean, nothing kept.
+- **Release 11, read on `132`** (24/12 night, 26 minutes moving, one pull in
+  2nd and half a second of one in 3rd, a warm stop of ten minutes; `check 132
+  --before 120 --record release11`; what was predicted: *Release 11*, above).
+  Of the six `--expect` **four as predicted** (the idle's speed, fuel and air,
+  the air a stroke at full throttle), b7 not read for want of a pull in 3rd or
+  4th, the ECU's misfires 0.78 a minute for 1.10, not judged for want of a
+  spread. **The own four 131 / 127 / 136 / 134** on page 9 and 0x6B2 before the
+  trim's first step; **the mixture in 5th level** (1 less 4 +0.1 ± 0.3, 2 less 3
+  −0.2 ± 0.3 of a step, 354 s); **the spark within a step of the map** through
+  the pull, 0x6B6's step at nought. **The trim**: no byte over two steps from
+  its centre, the distance from the targets over the first four windows 0.10 of
+  a unit for `120`'s 0.29 and `130`'s 0.12, the sum 528. **Not read**: the step
+  of two (the four never stood over 0.58 apart), the knock under 12 °C and in
+  warm air, the stop past ten minutes. **Not foreseen**: cylinder 4 rougher at
+  a light load (`open.md` S4, *Release 11 read*).
 - **Step 3, repair A — the soak of 3's and 4's chambers and inlet
   ports, and the EPR flush** (a repair: the pulls and the warm stop
   both): `--expect floor_d3+@H13 swells_h-@H1

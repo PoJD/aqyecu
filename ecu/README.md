@@ -6203,7 +6203,7 @@ so `ecufuel.py --release 9 --expect image` after that write says whether the
 write emptied it, as every one so far did; if not, the battery off for a
 minute.
 
-### Release 11 — what was found by driving, in the maps; built 24/12/2026
+### Release 11 — what was found by driving, in the maps; written 24/12/2026
 
 *The owner*, 24/12/2026: the night's fuel and spark fixed in the maps, the
 knock in warm air answered by the intake-air map, the trim's centre and its

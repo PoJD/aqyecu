@@ -17,8 +17,8 @@ SHA-256. The images before that go by the recipe's name.
 
 | Release | Recipe | SHA-256 | In the car | First capture |
 |---|---|---|---|---|
-| **11** | `cylg-adv8-swing6-throttle-gate-wot5-air2-target-closed-cut-cap-tel9` | `829d277f…71b1` | not yet | |
-| **10** | `cylb-adv8-swing6-throttle-gate-wot4-air-target-closed-cut-cap-tel9` | `3a341476…a590` | **23/12/2026, 22:12 — in the ECU now**, with the converter's 7.1 | `117` (the engine stopped) |
+| **11** | `cylg-adv8-swing6-throttle-gate-wot5-air2-target-closed-cut-cap-tel9` | `829d277f…71b1` | **24/12/2026, 03:38 — in the ECU now**, with the converter's 7.3 | `131` (the engine stopped) |
+| **10** | `cylb-adv8-swing6-throttle-gate-wot4-air-target-closed-cut-cap-tel9` | `3a341476…a590` | 23/12/2026, 22:12, with the converter's 7.1 | `117` (the engine stopped) |
 | 9 | `cylb-adv8-swing6-throttle-gate-wot4-air-target-closed-cut-tel8` | `eff80e17…43ca` | 23/12/2026, 01:49 | `116` |
 | 8 | `cylb-adv8-swing6-throttle-gate-wot4-air-target-tel8` | `7afbdac2…` | never (the base of 7) | |
 | 7 | `cylb-adv8-swing6-throttle-gate-wot4-air-target-closed-tel8` | `10fdeee6…b6cf` | 22/12/2026, 22:35 | `115` |
@@ -82,7 +82,7 @@ Nothing.
 
 ---
 
-## Release 11 — built 24/12/2026, not in the car yet
+## Release 11 — written 24/12/2026, 03:38
 
 SHA-256 `829d277f1c4bcb57d52c4a0cb252c73bee8c87ce94419eddbd61d61e0c1071b1`;
 2,569 bytes from release 10 besides the balance. **What the night of 23–24/12
@@ -111,6 +111,11 @@ footing (`README.md`, *Release 11*).
   probe's age is on the same page.
 - **Set 1 of release 10 is gone**: its fuel is in the maps.
 - **Rollback: release 10**, the converter as it is.
+- **Read on its first drive** (`132`): the image's own four, the mixture by
+  cylinder, the spark and the idle as predicted; **cylinder 4, on less fuel at
+  a light load, runs rougher there and has more misfires counted**
+  (`docs/engine-health/open.md` S4, *Release 11 read*). The knock in warm air
+  was not driven.
 
 ---
 

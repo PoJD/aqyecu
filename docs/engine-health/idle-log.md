@@ -4715,3 +4715,29 @@ supply at the idle does not tell the days before from the days after
     restless between the changes.
   - *not known:* how the kept fuel feels; whether a warm day's pulls knock on
     it.
+
+## 24 December 2026, night — release 11 written, its first drive
+
+- **Repairs:** no part. **Release 11 written over release 10** (03:38): the fuel
+  off the idle and the spark at full throttle found the night before in the
+  maps, the warm air's spark in the intake-air map, the trim's centre 131 / 127
+  / 136 / 134 and its step of two. VCDS after it (*owner*: "including VCDS";
+  which of the codes and 098 not said).
+- **Tests:** `131`, 90 s with the engine stopped; `132`, 42 minutes, 23 km in
+  the rain, no VCDS: five minutes in 5th, one pull in 2nd and half a second of
+  one in 3rd, a warm stop of ten minutes. The A/C was on, unnoticed, from 03:55
+  to 04:16.
+- **Changes after:**
+  - *measured:* the front probe's two contrasts within 0.2 of a step in 5th with
+    nothing added over CAN; the warm stop's IdleHealth 41 (40 on `120`), its
+    misfires 0.78 a minute (1.10), the four within 0.6 of a unit of their
+    targets from the first minute; two knocks on 1, 4.5 °CA each, at about 4,090
+    rpm in air of 14 °C; **cylinder 4 at a light load over 2,000 rpm rougher
+    than on any drive before, 14 misfires counted on it there in 4.4 minutes**,
+    six of them in five seconds. 032 0 / 0 → −6.25 / +7.03. The fault page
+    empty, the lamp only before the start. 158,497 → 158,520 km.
+  - *not known:* the knock in warm air; the idle past ten minutes; how the car
+    feels.
+- The MFD back in the same day (*owner*): EcuVolt −0.1, IAT −50, CylConfig −1,
+  Learn 10, the adaptations not known — the converter's fault (7.1 to 7.3 do not
+  receive 0x6B6), not the ECU's; 7.4 cut for it.

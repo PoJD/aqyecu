@@ -218,7 +218,7 @@ ecu/              the engine ECU (M5.9.2): Stage Z's image tools; no image
                   version in `ecu/tel9_code.json`) and `image` the
                   checks on it; **release 10, `…-cut-cap-tel9`,
                   release 9 with the load's cap in it, written 23/12
-                  evening: the image in the ECU, with the converter
+                  evening, with the converter
                   that reads its frames** (canfuel's 7.1; one without the other shows
                   "not known"); **after its first drive the fuel at part
                   throttle and the spark at full throttle are found by
@@ -226,8 +226,8 @@ ecu/              the engine ECU (M5.9.2): Stage Z's image tools; no image
                   laptop at once, the values then kept or written as
                   final; **done the night of 23–24/12: the fuel kept in the ECU, the
                   spark left at nought, both in release 11's maps**
-                  (`m59tune.py recipe … --fold`, built 24/12, the write
-                  `plan.md`'s *Next*; from it on the image sends its own
+                  (`m59tune.py recipe … --fold`, written 24/12, 03:38: the
+                  image in the ECU; from it on the image sends its own
                   idle four, 0x6B6's page 9, and CylConfig 5555 is
                   those)), `tools/ecutune.py` asking and
                   `tools/tunestep.py` saying go on, go back or done; how far the
@@ -868,7 +868,7 @@ his phone. Check the platform and for a VCDS install; if unclear, ask once.
   a SET may be sent with the engine running too** (`--running`, *the
   maintainer*, 21/12 evening: C16 built into the same image; **from
   release 5 the ECU takes it only with the car standing at the idle**,
-  and every line at the car carries `--release 10` (`11` once that is written), the release in the
+  and every line at the car carries `--release 11`, the release in the
   ECU, which sends nothing to an image of another release) — on his
   word for that one request like every other; its lines go to him and into
   the session's commit; without `--confirm` it only listens. **Nothing

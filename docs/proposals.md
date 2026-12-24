@@ -32,13 +32,13 @@ at home. A symptom or hypothesis by its number (S1, H13) is `open.md`'s.
 ## Where the work stands, and what holds it up — 24/12/2026
 
 **The image in the ECU holds the symptom, not the cause**:
-`…-air-target-closed-cut-cap-tel9`, release 10, a fuel factor for each cylinder,
+`…-air2-target-closed-cut-cap-tel9`, release 11, a fuel factor for each cylinder,
 the ECU trimming the four
 itself at a standing idle (*the owner*, 22/12: left running) with a
 target of their own for 1 and 3, the released pedal's spark at the
 main map's, the overrun's fuel cut held to a pedal let go and the load's
 cap raised at the top row. Its frames
-carry what a drive used to need VCDS for, and the converter's 7.3 shows
+carry what a drive used to need VCDS for, and the converter's 7.4 (cut 24/12, to be flashed) shows
 it and switches the trim. What makes cylinder 3 short is not named (the
 ranking: `engine-health/open.md`, *The idle's candidates, ranked*);
 release 7 (22/12) took the spark's step out at a light pedal and release 9
@@ -47,10 +47,10 @@ release 7 (22/12) took the spark's step out at a light pedal and release 9
 **Release 10 was driven the night of 23–24/12**: the load's cap holds the
 engine after an upshift no more (S32, closed); **the fuel at part throttle was
 found with it over CAN and kept, the spark at full throttle found and not
-kept** (C23 and C32, done). **Release 11 is built** (24/12, on his word): both
+kept** (C23 and C32, done). **Release 11 is in the car** (written 24/12, 03:38, `132` its first drive): both
 in the maps, the warm air's knock answered by the intake-air map, the trim's
 centre at 131 / 127 / 136 / 134 with a step of two (C39), the image's own four
-and the scan's place sent — `plan.md`, *Next*, for the write. **No
+and the scan's place sent — `plan.md`, *Next*, for its second drive. **No
 image is written before it has run whole at the desk and passed** (*the owner*,
 23/12: `ecu/preflash.py`); no audit, the auditor's credits have run out. After
 it comes the spring's session (`plan.md` Step 3).
@@ -607,6 +607,19 @@ the counts are worth an image to him.
 - **The reach from 4 to 6** wants 124–140 widened in the ECU's code, and
   CylConfig made anew: one digit a cylinder, 1 to 9, holds four steps either
   way and no more. With the new centre there is little left for it.
+
+### C41. Cylinder 4 given a step or two of fuel back at a light load
+
+*New 24/12, from release 11's first drive (`open.md` S4, *Release 11 read*).*
+The four are fed for one mixture off the idle, and for it 4 has four steps less.
+At a light load over 2,000 rpm its strokes are weaker for it: the ECU's
+roughness of 4 0.5–0.7 units before, 1.05–1.15 since, and more misfires counted
+there. **The change would be** one or two steps back on 4, the sum held by 1, in
+the maps' cells under a load of about 48 alone; the correction over CAN knows
+one `part` cell a cylinder, so it can try the step on the road but not the
+light load by itself. *What it would give*: an evener light cruise; *against*:
+the mixture there a step or two apart again, and nothing he feels is tied to it.
+**Only after the second drive has shown it with the A/C off** (`plan.md`, *Next*).
 
 ### C38. What the tuning over CAN leaves to be thought of
 

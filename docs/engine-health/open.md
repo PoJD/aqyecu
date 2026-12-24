@@ -50,11 +50,15 @@ of 16/12, canfuel's [`ca2afc4:docs/engine-health/open.md`](https://github.com/Po
 of 2–8/12, canfuel's [`d8cbf35:docs/engine-health/open.md`](https://github.com/PoJD/canfuel/blob/d8cbf35/docs/engine-health/open.md).*
 
 **The image in the ECU:
-`cylb-adv8-swing6-throttle-gate-wot4-air-target-closed-cut-cap-tel9`,
-release 10** (written 23/12, 22:12, `3a341476…a590`, over release 9; *Last
-done*, below): release 9 with **the load's cap at the top row raised**, the
+`cylg-adv8-swing6-throttle-gate-wot5-air2-target-closed-cut-cap-tel9`,
+release 11** (written 24/12, 03:38, `829d277f…71b1`, over release 10; *Last
+done*, below): release 10 with the fuel off the idle and the spark at full
+throttle found by driving in the maps, less spark in warm intake air, the
+image's own idle four 131 / 127 / 136 / 134 and the trim's step of two. **The
+image before it, `cylb-adv8-swing6-throttle-gate-wot4-air-target-closed-cut-cap-tel9`,
+release 10** (written 23/12, 22:12, `3a341476…a590`, over release 9): release 9 with **the load's cap at the top row raised**, the
 ECU's frames made anew and the spark and the fuel moved over CAN — **and kept
-in it since 24/12 the fuel off the idle found by driving**, +3 / +2 / −1 / −4
+in it from 24/12 the fuel off the idle found by driving**, +3 / +2 / −1 / −4
 steps on 1 / 2 / 3 / 4 at part throttle. **The image before it,
 `cylb-adv8-swing6-throttle-gate-wot4-air-target-closed-cut-tel8`,
 release 9** (written 23/12, 01:49, `eff80e17…43ca`, over release 7): release 7 with **the overrun's fuel cut held to a pedal
@@ -141,7 +145,23 @@ code's order the same night**: the top's knock is cylinder 3's, the
 idle's weak cylinder; September's retard cylinder 2's, the strongest;
 H5 is cylinder 2's window on G61; **the ranking's order unchanged**.
 
-**Last done — release 10's first drive, then the fuel and the spark sought
+**Last done — release 11 written and driven once** (24/12, 03:38 the write,
+03:44–04:27 `132`, 23 km in the rain; `idle-log.md`). One pull and half a second
+of another, the A/C on for 21 minutes, a warm stop of ten.
+- **What it was built for holds as far as it was driven**: the four's mixture
+  level in 5th with nothing added over CAN, the spark the map's within a step,
+  the idle's speed, fuel and air unmoved; the trim within two steps of its new
+  centre and the four within 0.6 of a unit of their targets from the first
+  minute (`120` 1.2).
+- **It has a price, on 4** (S4, *Release 11 read*): fed four steps less at a
+  light load, 4 runs rougher there and has more misfires counted, 1 fewer. The
+  probe says level, the crank says 4 is weaker for it.
+- **Two knocks on 1** at about 4,090 rpm in air of 14 °C, half a second into a
+  pull in 3rd: too short to judge the row. **The warm air, the plan's question,
+  was not driven.**
+- The fault page empty; 032 0 / 0 → −6.25 / +7.03. **The ranking unchanged.**
+
+**Before it — release 10's first drive, then the fuel and the spark sought
 over CAN in one night** (23/12 22:51 to 24/12 01:59, `120`–`130`, 115 km, the
 captures alone; `idle-log.md`). *The owner*: one hesitation in the whole night,
 1st to 2nd on a wet road with the ESP lamp blinking, all else fine — **S32
@@ -160,7 +180,7 @@ closed at his word** (`refuted.md` D20).
   CAN*): two steps earlier at 4,000 and 4,600 rpm and one at 5,000 hold his 0.3
   knocks a 10 s in cold air, two more are over it; in air of 30 °C one knock at
   4,572 rpm. **His word: both into the next image, the warm air answered by the
-  intake-air map** — release 11, built 24/12, not in the car yet (`plan.md`, *Next*).
+  intake-air map** — release 11 (above).
 - **The trim's restlessness is not chance** (S1, *The trim on release 10*): a
   stop begins on the four the last one ended with and asks for another — the
   need moves within a stop by one to two steps on 2 and 4 —, and 1 stands at its
@@ -1061,11 +1081,12 @@ straight, no time and no hysteresis in it off the idle (the routine
 read to its end). What the image leaves — the flips under load 26, the
 switch itself — is `../proposals.md` C30 and, since its drive, release 9 (above); C25's gate last.
 
-**Next** (`plan.md` Part 1): **the write of release 11, built on his word**
-(*the owner*, 24/12): the fuel and the spark of the night in the maps, the warm
-air's knock answered by the intake-air map, the trim's centre at 131 / 127 /
-136 / 134 with a step of two; then one captured drive, the pulls and the warm
-stop both. The converter is on 7.3 since 24/12 (Air right since 7.2; CylConfig counted
+**Next** (`plan.md` Part 1): **release 11's second captured drive**, for what
+`132` left: the pulls in warm intake air, the warm stop of 25 minutes, and a
+light pedal with the A/C off for cylinder 4. The converter is on 7.3 since 24/12, **which does not receive
+0x6B6** (the supply, the intake air, the adaptations, CylConfig and Learn's units
+not known on the display, *the owner*; the ECU is right): 7.4, to be flashed,
+puts it right (Air right since 7.2; CylConfig counted
 from the four the image says are its own); its check on the display is
 `plan.md`'s. Then the spring's soak (Step 3). **The
 trim stays running** (*the owner*, 22/12); on `115` nothing asks for
@@ -2539,6 +2560,14 @@ B, two steps
     the fit's line, not the engine. **The bold line is in release 11** (his word,
     24/12; `../../ecu/README.md`, *Release 11*); the one under it is
     `../proposals.md` C39.
+  - **On release 11** (`132`, ten minutes): 131 / 127 / 136 / 134 → 131 / 126 /
+    138 / 133 in three steps at the stop (two more at a stand in traffic), never
+    over two steps from the centre; the four's distance from their targets in
+    the first four windows 0.10 of a unit, `120` 0.29, `130` 0.12 (the mean of
+    the four's distances from their own mean, a smaller figure than the
+    table's). The four stood 0.58 apart at most, so **the step of two was not
+    called for**. Weak strokes a thousand 3.2 / 3.6 / 4.4 / 3.9. A calm drive
+    before it, not pulls: a harder beginning is still to be read.
   - **The weak strokes of the night's long stops by the mark, a thousand**:
     `120` (10 min) 2.8 / 2.8 / 2.5 / 3.0, `130` (16 min) 1.6 / 4.1 / 2.7 / 0.9;
     the ECU's misfires 1.1 and 0.9 a minute; the grade 40 and 33, `130`'s
@@ -4755,7 +4784,43 @@ as it stands at 2,350 rpm and `A6` 57, on 1 / 2 / 3 / 4:
   the A/D scan's place — 3 ms after every key-on on `102`–`116`, slipping once
   the engine has passed about 5,000 rpm (`109`: 3 to 6 or 7) — and at the most
   that makes 21° of it; the frames of `-tel9` do not send the place. The purge
-  valve is not it. Release 11 sends the place again (0x6B6's page 9).
+  valve is not it. Release 11 sends the place again (0x6B6's page 9; on `132` the sample 2 ms old in 52 %
+  of the passes, 8 ms in 27 %).
+
+**Release 11 read** (`132`, 24/12 night: the correction's fuel now in the maps,
+nothing added over CAN). *Measured*:
+- **The mixture is level**: 1 less 4 +0.1 ± 0.3, 2 less 3 −0.2 ± 0.3 of a step
+  over 354 s in 5th; the engine's own part −3.4 ± 0.3 and −0.3 ± 0.3
+  (`probedrive.py`), as the search gave it.
+- **Cylinder 4 pays for it at a light load** (moving, `A6` 22–48, 2,000 rpm and
+  over; the ECU's roughness and its counts, scratch scripts). 4's mean roughness
+  by the fuel it was given there:
+
+  | steps on 4 | captures | 4's mean roughness | evaluations of 4 at 4 units and over, a 1,000 | counts on 4 | on 1 | min |
+  |---|---|---|---|---|---|---|
+  | nought | `97`–`122`, seven read (not `103`) | 0.50 to 0.71 | 1 to 10 | 29 | 14 | 35 |
+  | −2 | `121`, `123` | 0.92, 0.83 | 3, 6 | 1 | 0 | 5 |
+  | −4 | `124`, `128`, `130` | 1.05, 0.75, 1.09 | 5, 12, 9 | 9 | 1 | 9 |
+  | **−4, in the maps** | **`132`** | **1.15** | **20** | **14** | 1 | 4.4 |
+
+  (`121` is not in the first line, `122` is; `103` read the four in another
+  pattern, 4 at −0.10. The minutes and counts are of every drive on that fuel,
+  `101`, `103`, `125` and `129` with them.) **The mean is
+  the firm part: it follows the fuel step by step.** The counts are not — six of
+  the 14 fell within 5.3 s at 45 km/h and 2,240 rpm — and `132` was driven
+  mostly with the A/C on, though 4 read 1.32 before it came on too.
+- *Reasoned*: 4 on the same mixture as the others gives less work, which is what
+  *less air into 4* says and an injector that flows too much says less well: that
+  one would be put right by less fuel. **It supports that reading (H2), and
+  no rank moves on one drive.** Under load (`A6` over 48) one misfire was
+  counted in 12.4 minutes. Whether 4 should get a step or two back at a light
+  load is `../proposals.md` C41.
+- **The spark** at the pull in 2nd within a step of the map less the intake
+  air's from 4,200 to 6,100 rpm, no knock (4.7 s, 14 °C). **Two knocks on 1**, 4.5
+  °CA each, 0.3 and 0.5 s into a pull in 3rd (4,077 and 4,105 rpm, `A6` 148 and
+  146, 14 °C), at 18.75 °BTDC: at most one step more than release 10 gave there.
+  1 knocked once in the four captures of the search, 2 ten times. Half a second
+  judges no row.
 
 **The spark over CAN** (the same night, `120`, `128`–`130`; `tools/tunestep.py`;
 full throttle in 4th and 5th where the step acts; a step 0.75 °CA earlier).

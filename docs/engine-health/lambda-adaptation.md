@@ -89,6 +89,10 @@ part-load cell read +8.59 before it and after): how the fuel is shared between
 the cylinders is not what the part-load cell answers to. It touched **+10.16 in
 `130`**, after the pulls in warm air — the highest read here (+9.4 on 10/12),
 for one drive, back to +8.59 within it. No cause's rank moved.
+**And on 24/12, 03:38** (the write of release 11, the same fuel shares now in
+the maps): 0 / 0 → **−6.25 / +7.03** after 26 minutes of driving and a
+ten-minute stop (`132`), −6.25 and +7.81 the furthest. As after every write; no
+cause's rank moved.
 
 **Read at the desk, 22/12 — the loop by engine speed and load** (*What
 032 is, and how it learns*, the bullet of that name): with the two cells
@@ -614,6 +618,7 @@ date; the files `test/fixtures/vcds/vcds-*-032*.csv`):
 | 23–24/12, 23:41–01:20 | **−5.47 / +5.47 → −6.25 / +8.59** (`121`–`127`) | The fuel at part throttle moved between the cylinders over CAN, the steps' sum nought or −1: the part-load cell two steps up over `121`'s calm drive, then level on whichever set stood; the idle cell between −5.47 and −7.03 |
 | 24/12, 01:06–01:34 | **−6.25 / +8.59 → −7.03 / +7.81** (`128`, `129`) | The kept fuel, nineteen pulls with the spark moved |
 | 24/12, 01:34–01:59 | **−7.03 / +7.81 → −6.25 / +8.59** (`130`; **+10.16 at the furthest**) | Sixteen minutes at the warm idle, the intake to 42 °C, pulls in warm air, a calm drive home; the learnt idle air −1.30 g/s |
+| 24/12, 03:44–04:27 | **0 / 0 → −6.25 / +7.03** (`132`, the frame; +7.81 at the furthest) | **Release 11 written** (the four's fuel shares off the idle in the maps, the steps' sum nought): 26 minutes of driving, 21 of the drive with the A/C on, a warm stop of ten minutes, the intake to 27 °C; the learnt idle air −0.28 g/s |
 
 ## What the data say
 
