@@ -681,6 +681,11 @@ def fit(table, out=print):
 
 # ---- asked what is already known -------------------------------------------
 JUDGED = ("health", "step", "swing", "quick", "wander", "falls")
+#: two images of the table that differ by one thing the idle goes by, and what it is
+PAIRS = (("the lambda controller's swing 10/34 -> 6/20", "fuel 1 3 4, 8 earlier", "... and the lambda swing 6/20"),
+         ("the spark 6 deg earlier", "original", "8 earlier"), ("3 deg later", "original", "4 later"),
+         ("6 deg later", "original", "8 later"), ("7.5 deg later", "original", "10 later"),
+         ("the target 780 -> 860 rpm", "10 later", "10 later, 860 rpm"), ("the map's steep start", "original", "steep"))
 
 
 def score(table, seconds=1200, seeds=(1, 2), air=None, out=print):
@@ -715,6 +720,15 @@ def score(table, seconds=1200, seeds=(1, 2), air=None, out=print):
     for word, key in (("rms", ""), ("... of the ratio to today's", "_change")):
         out(f"{word:46} " + " ".join(f"{100 * misses[k]['own' + key]:7.0f}" for k in JUDGED)
             + "  |      " + " ".join(f"{100 * misses[k]['blind' + key]:7.0f}" for k in JUDGED))
+    out("")
+    out("one change at a time, %: the car | the twin, the burn's scatter as it was | the twin blind")
+    out(f"{'':46}" + "".join(f"{k:>20}" for k in ("health", "step", "swing")))
+    cars = {n: car for n, (_, car, _) in driven(table).items()}
+    for words, was, then in PAIRS:
+        if was in own and then in own:
+            told = [[100 * (cars[then][k] * (1 + m[then][k]) / cars[was][k] / (1 + m[was][k]) - 1)
+                     for m in (dict.fromkeys(own, dict.fromkeys(JUDGED, 0.0)), own, blind)] for k in ("health", "step", "swing")]
+            out(f"{words:46}" + "".join(f"{x:+8.0f} |{y:+4.0f} |{z:+4.0f}" for x, y, z in told))
     table["misses"] = misses
     return table
 

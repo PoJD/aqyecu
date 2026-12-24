@@ -3,6 +3,7 @@ figures of an idle, the table. In seconds, without an image: the twin is
 held to the real program by `idletwin.py referee IMAGE`, by hand, and to
 the car by `idletwin.py score`."""
 import io
+import json
 import math
 import os
 import random
@@ -207,6 +208,23 @@ class Table(unittest.TestCase):
         text = "\n".join(said)
         self.assertIn("+-", text)
         self.assertIn("IdleHealth", text)
+
+    def test_the_score_asks_each_image_and_each_single_change(self):
+        few = ("original", "8 earlier", "8 later", "release 9", T.TODAY)
+        t = json.loads(json.dumps(self.table))
+        for at in (t["images"], t["burn"]["images"]):
+            for k in set(at) - set(few):
+                del at[k]
+        t["captures"] = {k: v for k, v in t["captures"].items() if v["image"] in few}
+        was, said = t.pop("misses"), []
+        T.score(t, seconds=100, seeds=(1,), out=said.append)
+        self.assertEqual(set(t["misses"]), set(was))
+        text = "\n".join(said)
+        for w in few[:3] + ("the spark 6 deg earlier", "6 deg later"):
+            self.assertIn(w, text)
+        self.assertNotIn("the target 780 -> 860", text)
+        car, twin, blind = (float(x) for x in next(x for x in said if x.startswith("6 deg later"))[86:].split("|"))
+        self.assertLess(max(car, twin, blind), 0)           # a later spark swings less, on the car and here
 
 
 if __name__ == "__main__":

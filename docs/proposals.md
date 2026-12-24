@@ -721,11 +721,13 @@ tenth on a straight line, by a third and more by the bend of the measured lever
 (1.46 rpm a degree at 9.7°, 0.85 at 13.3), and then the swing rises by half
 (*reasoned*).
 
-*Only on top of C42*, which takes the swing back (the replay of both: two points more
-in the steps, six in the grade, six of the slow swing's sixteen given up). The hole in
-the coils' interrupt is no reason against it: at the car's pace there is none, and at
-this idle's charge an earlier spark moves away from where it would be. He declined ten
-and twelve steps for the swing on 16/12. **Not now.**
+**Asked of the idle's twin** (`tools/idletwin.py`, whose engine has that bend): alone the
+steps −3 % and **the slow swing +77**; **beside C42 it takes from it**: the steps −10 % for
+−14, the swing +67 for −13, since the last tooth's degree is worth less there as well. The
+replay of both had two points more in the steps, but on a straight line. The hole in the
+coils' interrupt is no reason against it: at the car's pace there is none, and at this
+idle's charge an earlier spark moves away from where it would be. He declined ten and
+twelve steps for the swing on 16/12. **Not worth it**, alone or with C42.
 
 ### C47. The idle's spark given back on warm intake air
 
@@ -797,7 +799,8 @@ kept off in the heating (`0x7216` 0 → 1; refuted as the cause) and the heating
 *New 24/12; what is left of C42's swing.* The idle's jump `0xA5E7`–`0xA5E8` `14 14` → `04
 04` (6 / 4 for 6 / 20): the cycle a third slower, **the slow swing −9 ± 3 %, `IdleHealth`
 −0.6**, the return from a real error 2.6 s for 2.2 (*modelled* on the loop's own rule,
-which gave the step from 10 / 34 to 6 / 20 within a sixth). Not a smaller ramp — 4 / 4 or
+which gave the step from 10 / 34 to 6 / 20 within a sixth; the idle's twin has −6, and
+beside C42 −20 for −13). Not a smaller ramp — 4 / 4 or
 4 / 14 make the venting valve's test 8 % lean and more (C44). Two hours of C43's
 alternation to see it. **Only as a rider**, and only while a stop is being alternated
 anyway.
