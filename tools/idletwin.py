@@ -28,8 +28,7 @@ loads (the fan, the alternator), nor of what a leaner mixture or a warmer
 day does to a burn.
 
 The figures come from `docs/engine-health/idle-twin.json`. No image is
-needed; `--image` reads the air regulator's four tables off the owner's
-own, and `referee` runs its whole program.
+needed, but for `referee`, which runs the owner's.
 """
 import argparse
 import cmath
@@ -82,16 +81,19 @@ def curve(six):
 def regulator(image=None):
     """The air regulator every 20 ms, by tens of rpm from the target: what
     its sum loses over it and gains under it, and the part that comes and
-    goes with the speed. From the owner's image, or a stand-in of the same
-    shape: nothing between 20 under and 30 over, a slope outside."""
-    if image is not None:
-        t = lambda a, n: list(image[a:a + n])   # noqa: E731
-        up, by = t(0x811E, 16), t(0x813E, 16)
-        return dict(less=t(0x810E, 16), more=up, less_now=[128 * x for x in t(0x812E, 16)],
-                    more_now=[128 * by[min(c // 2, 15)] for c in range(16)])
-    far = lambda c, n: max(c - n, 0)            # noqa: E731
-    return dict(less=[0.35 * far(c, 1) for c in range(16)], more=[5.0 * far(c, 0.8) for c in range(16)],
-                less_now=[128.0 * far(c, 3) for c in range(16)], more_now=[64.0 * far(c, 1.5) for c in range(16)])
+    goes with the speed. To 70 rpm off as `ecu/README.md` has them (*The
+    idle's spark stabiliser and its air regulator*), farther than a warm
+    idle goes; from an image, the whole of them."""
+    if image is None:
+        on = lambda *eight: list(eight) + [eight[-1]] * 8                   # noqa: E731
+        less, more, less_now, more_now = (on(0, 0, 0, 1, 1, 2, 2, 2), on(0, 1, 5, 11, 23, 31, 40, 49),
+                                          on(0, 0, 0, 1, 2, 3, 4, 5), on(0, 0, 1, 1, 2, 2, 3, 3))
+    else:
+        t = lambda a, n: list(image[a:a + n])                               # noqa: E731
+        by = t(0x813E, 16)
+        less, more, less_now, more_now = (t(0x810E, 16), t(0x811E, 16), t(0x812E, 16),
+                                          [by[min(c // 2, 15)] for c in range(16)])
+    return dict(less=less, more=more, less_now=[128 * x for x in less_now], more_now=[128 * x for x in more_now])
 
 
 def scaled(six, by):
@@ -615,13 +617,14 @@ def keep(table, path=TABLE):
 
 
 def driven(table):
-    """{image: (its rule, its captures' figures as one, the captures)}"""
+    """{image: (its rule, its captures' figures as one, the captures)}. An
+    image's entry has what of `rules()` is its own, and how it is fuelled."""
     out = {}
     for name, x in table["images"].items():
         caps = [c for c, f in table["captures"].items() if f["image"] == name]
         if caps:
             sets = [{k: v for k, v in table["captures"][c].items() if k != "image"} for c in caps]
-            rule = rules(spark=x["spark"], swing=tuple(x["swing"]), target=x["target"])
+            rule = rules(**{k: tuple(v) if k in ("swing", "under", "over") else v for k, v in x.items() if k != "fuel"})
             out[name] = rule, middle(sets, [f["strokes"] for f in sets]), caps
     return out
 
@@ -742,10 +745,10 @@ def answer(rule):
 
 def stands(rule, table, spark=None):
     """Where a question stands: (a word, what makes it so)."""
+    ran = [r for r, _, _ in driven(table).values()]
     new = [w for k, w in (("fresh", "the newest half turn in the spark's own interrupt"),
                           ("tooth", "the crank's last tooth in it"),
-                          ("older", "the fuel decided earlier")) if rule[k]]
-    ran = [r for r, _, _ in driven(table).values()]
+                          ("older", "the fuel decided earlier")) if rule[k] and not any(r[k] for r in ran)]
     out = []
     soft, hard = (f(map(answer, ran)) for f in (min, max))
     if not soft - 0.004 <= answer(rule) <= hard + 0.004:
@@ -838,16 +841,21 @@ def referee(image, seconds=40.0, seed=3, quick=False, out=print, **laws):
         skip = min(60, m // 3)
         a = [(got[i][2], got[i][3]) for i in range(skip, m)]
         b = [(get(i0 + i, "rpm"), get(i0 + i, "spark")) for i in range(skip, m)]
-        off = [statistics.pstdev(x[j] - y[j] for x, y in zip(a, b)) for j in (0, 1)]
+        # each cylinder's steady part off: the program reads the wheel's own error, the rules do not
+        off = [math.sqrt(statistics.fmean(statistics.pvariance([a[i][j] - b[i][j] for i in range(c, len(a), 4)])
+                                          for c in range(4))) for j in (0, 1)]
         if best is None or off[0] < best["rpm_off"]:
             va, vb = [x[0] for x in a], [y[0] for y in b]
-            best = dict(strokes=len(a), rpm_off=off[0], rpm_sd=statistics.pstdev(vb),
-                        together=statistics.correlation(va, vb), mean_off=statistics.fmean(va) - statistics.fmean(vb),
-                        spark_off=off[1], spark_sd=statistics.pstdev(y[1] for y in b))
+            la, lb = levelled(va, [c % 4 for c in range(len(a))]), levelled(vb, [c % 4 for c in range(len(b))])
+            best = dict(strokes=len(a), rpm_off=off[0], rpm_sd=statistics.pstdev(lb),
+                        together=statistics.correlation(la, lb), mean_off=statistics.fmean(va) - statistics.fmean(vb),
+                        spark_off=off[1], spark_sd=statistics.pstdev(y[1] for y in b),
+                        steps=[statistics.pstdev(y - x for x, y in zip(v, v[1:])) for v in (la, lb)])
     out(f"{best['strokes']} strokes on the same burns, the program at the {'desk' if quick else 'car'}'s pace: the speed "
         f"{best['rpm_off']:.2f} rpm apart (sd; its own {best['rpm_sd']:.2f}), correlation {best['together']:.3f}, "
         f"the mean {best['mean_off']:+.1f} rpm")
-    out(f"the spark {best['spark_off']:.2f} deg apart (its own {best['spark_sd']:.2f})")
+    out(f"the spark {best['spark_off']:.2f} deg apart (its own {best['spark_sd']:.2f}); from stroke to stroke "
+        f"{best['steps'][0]:.2f} rpm by the rules, {best['steps'][1]:.2f} by the program")
     best["loop"] = m59loop.figures(rs, i0)
     return best
 
@@ -917,7 +925,6 @@ def main(argv=None):
     q.add_argument("--burn", type=float, default=1.0, help="the burn's own scatter, today's 1")
     q.add_argument("--minutes", type=float, default=20.0, help="of idling, each time (20)")
     q.add_argument("--seeds", type=int, default=3, help="how many times (3)")
-    q.add_argument("--image", help="the owner's image, for the air regulator's own tables")
     q = sub.add_parser("score", help="every image already driven, asked and set against the car")
     q.add_argument("--write", action="store_true", help="the misses into the table")
     q = sub.add_parser("fit", help="the burn's own scatter by capture and by the spark, anew")
@@ -941,13 +948,9 @@ def main(argv=None):
         return 0
     table = kept()
     if a.what == "ask":
-        air = None
-        if a.image:
-            with open(a.image, "rb") as f:
-                air = regulator(f.read())
         rule, words = asked(a)
         print("asked: " + words)
-        ask(rule, table, 60 * a.minutes, range(1, a.seeds + 1), a.burn, air)
+        ask(rule, table, 60 * a.minutes, range(1, a.seeds + 1), a.burn)
         return 0
     if a.what == "measure":
         if a.write and a.image not in table["images"]:

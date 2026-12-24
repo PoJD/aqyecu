@@ -6756,6 +6756,156 @@ the car's a pass in the gate's short runs came out 3 to 6 % shorter than the car
 *Time enough*, *A hole in the coils' interrupt* and `docs/proposals.md` C42 were run at
 that, the code's own pace by what a long run shows.
 
+### An engine on its crank — `m59loop.py`, and the idle's twin, `tools/idletwin.py`, built 24/12/2026
+
+**A copy of this car's warm idle in the computer: the ECU with its real
+program, and in the place of the engine a calculation of it fitted to the
+recordings of this very car. A change of the ECU is tried on it first, and it
+says by how much the idle would be calmer or rougher — and how far off it was
+each time it was asked about a change the car has already driven.**
+
+*The owner's*, 24/12/2026: something to ask how his car would answer a change
+of the ECU. **It has learnt nothing by heart**: the ECU's part is the image
+itself, or its rules written out; the engine's is mechanics with some forty
+figures, most of them found in the recordings and the rest general. So it can be
+asked what was never driven.
+
+```
+python tools/idletwin.py ask --curves 0.5             # what would the idle do? --help has every rule; no image needed
+python tools/idletwin.py score                        # every image already driven, asked and set against the car
+python tools/idletwin.py referee IMAGE                # its rules against the image's own program
+python ecu/m59loop.py IMAGE [--seconds 30] [--out ROWS.csv]    # the program itself, holding this idle
+```
+
+- **The slow one, `ecu/m59loop.py`**: the whole program of an image on
+  `m59ecu.py`, **at the car's pace** (`--quick`: the desk's), and its crank no
+  longer told a speed but turned by an engine, three degrees at a time: the air
+  the plate lets in, what each cylinder draws of it, the burn its spark and its
+  fuel give, the friction, the moving masses; the air meter, the front probe and
+  the wheel's teeth answer the program back. Some four seconds of the machine
+  for one of idling.
+- **The quick one, `tools/idletwin.py`**: the same engine, and the warm idle's
+  rules written out — the stabiliser, the map's spark, the lambda controller, the
+  air regulator, each at its own pace and as late as the ECU is. An hour of
+  idling in some five seconds.
+- **What comes by itself on the slow one, put in by nobody**: let go at 785 rpm,
+  the stabiliser switches itself on within a second and fires every spark by time
+  — the desk alone had never shown it —, the air regulator stands in its dead
+  band, the lambda loop swings once in 1.3 to 1.4 s, the speed settles at 795 — on the
+  car 1.4 s and 796.
+
+**The engine's figures** (`CAR` in `ecu/m59loop.py`, each with where it is from)
+are fitted to releases 7 to 11 alone (`115`–`132`), so that every image before
+them is a question to it:
+
+| what | from |
+|---|---|
+| the inertia | the steps round a stroke left out, six captures with an injector cut |
+| the work by the charge and the spark | the idle's air at five sparks; what a degree is worth at twenty places from 13.3° to −4.4° |
+| where in the turn a change acts | 0.46 of a degree's worth stands in the burn's own half turn; what the last tooth before a mark knows of the half turn after it |
+| the burn's scatter, its slow parts, the burns that fall short, a torque that is no burn's | the speed's spectrum from 0.03 to 11 Hz, the percentiles of what no forecast has |
+| **a cylinder's next burn answers the one before**: after a weak one it is stronger by a quarter of it | what the half turns four to six back foretell: plain with the spark at 10°, next to nothing at 5° and later; at 1,000 rpm cold as well, so it goes by strokes and not by time |
+| the gas's way to the front probe and its mixing, the fuel on the port's wall | the lambda controller's swing and the speed's answer to it |
+| the filling, the residual gas, the probe's own curve | *general* |
+
+**A torque that is no burn's came out of the fit by itself**, two fifths of a
+stroke's variance; on the car the radiator fan, coming on, takes a third of it away
+(`docs/engine-health/open.md` S1, *The electrical load*). With as much taken out of
+the engine its grade falls by 31 %, the car's by 35.
+
+**How good it is** (`score`): the twenty images driven to a warm stop, 47
+captures, 1.65 million half turns; the twin's miss against the car, rms, %.
+*Blind*: the burn's own scatter too is what the other images' line gives, −2.0 %
+a degree earlier, each image 9 % off it.
+
+| | `IdleHealth` | steps | slow swing, 0.5–1.2 Hz | 2–4 Hz | under 0.5 Hz | falls over 10 rpm |
+|---|---|---|---|---|---|---|
+| the burn's scatter as the captures have it | 5 | 3 | 10 | 6 | 12 | 24 |
+| blind | 10 | 5 | 11 | 7 | 13 | 36 |
+| the *change* against release 10, the burn as it was | 7 | 4 | 6 | 7 | 16 | 42 |
+| the change, blind | 11 | 6 | 7 | 8 | 16 | 65 |
+
+**One change at a time** — two images of the car's that differ by it alone, %:
+
+| | `IdleHealth`: the car | the twin | blind | steps: the car | the twin | blind | slow swing: the car | the twin | blind |
+|---|---|---|---|---|---|---|---|---|---|
+| the lambda swing 10 / 34 → 6 / 20 | **−8** | −7 | −2 | **−4** | −4 | −1 | **−19** | −19 | −19 |
+| the spark 6° earlier | **−6** | −6 | −13 | **−2** | −3 | −8 | **+26** | +33 | +32 |
+| 3° later | **−2** | −2 | +12 | **−1** | −1 | +6 | **−15** | −12 | −8 |
+| 6° later | **+24** | +28 | +21 | **+12** | +15 | +11 | **−15** | −15 | −16 |
+| 7.5° later | **+37** | +41 | +26 | **+18** | +21 | +14 | **−16** | −17 | −19 |
+| the target 780 → 860 rpm | **−2** | −6 | −15 | **−1** | −3 | −8 | **−8** | 0 | −3 |
+| the map's steep start | **+83** | +99 | +55 | **+37** | +43 | +24 | **−24** | −23 | −29 |
+
+Two drives on one image differ by 4 % in the steps. So: **the rules' part it has;
+what an image does to the burn itself, beyond the spark's line, it can only be
+told** (the steep start: a third of what came). The slow swing it has a tenth too
+small on every image, which a change does not feel; the deep falls a quarter off
+either way.
+
+**What it may be asked** is a change of those rules at a warm idle, standing, the
+A/C off: the stabiliser's curves and what it listens to, the map's spark, the
+target, the lambda loop's swing. **Every answer says where it stands** — *inside*
+what this car has driven, *outside* it, or a rule it has *never run* — and
+carries the miss above. **What it may not**: a cold engine, driving, knock, what a
+valve does, the four cylinders' split (`cylfuel.py predict`), what a warmer day or
+a leaner mixture does to a burn. The engine is the same in both, so **what it
+does not carry is in neither**: a twist of the crank, errors of the wheel's other
+teeth, the pulses of the valve gear, a cylinder's own steady part.
+
+**The rules held to the program** (`referee`: 40 s of the image's own at the car's
+pace, the rules on the same burns, each cylinder's steady part off): the speed of
+every half turn 1.0 rpm apart on release 11 where it moves by 7.1 itself, 1.0 of
+7.3 on the original, 0.9 of 6.5 on the image with the last tooth (C42), the
+correlation 0.99 each time and the steps alike to 0.06 rpm. At the desk's own
+quicker pace the program idles the same.
+
+**What it has answered**, an hour of idling each, against release 11, %:
+
+| | `IdleHealth` | steps | slow swing | 2–4 Hz | falls | |
+|---|---|---|---|---|---|---|
+| the last tooth heard (C42) | −27 | −14 | −13 | −33 | −42 | never run |
+| … and the curves halved | −30 | −16 | **+18** | −38 | −38 | never run |
+| … and the lambda swing 6 / 4 | −27 | −14 | −20 | −33 | −42 | never run |
+| … and the spark 3° earlier | −22 | −10 | **+67** | −31 | −23 | never run |
+| … and the spark 3° later, the air 4 % more | −24 | −12 | −27 | −37 | −49 | never run |
+| the curves at a quarter of their slope | −11 | −5 | **+76** | −20 | −10 | outside |
+| at half | −8 | −4 | +29 | −12 | −9 | outside |
+| half as steep again | +23 | +10 | −24 | +22 | +19 | outside |
+| the lambda swing 6 / 4 for 6 / 20 | −1 | 0 | −6 | 0 | 0 | outside |
+| 2 / 7 | −1 | 0 | −12 | 0 | 0 | outside |
+| the target 820 rpm, the air 6 % more | −7 | −4 | +2 | −2 | −12 | inside |
+| 740 rpm, 6 % less | +8 | +4 | +4 | +1 | +15 | outside |
+| the spark 3° earlier | −7 | −3 | **+77** | −15 | −14 | outside |
+| 3° later, the air 4 % more | +8 | +4 | −14 | +6 | +21 | inside |
+
+**Within today's rules nothing calms the strokes by more than a few per cent, and
+what does is paid for in the slow swing or in fuel**; the last tooth is the one that
+does more, with the fan on as well (−32 % and −16). The image's whole program says
+the same of it: the steps −11 %, the grade −23, the slow swing −11, the falls −39
+(three times 75 s).
+
+**What the slow one showed of the arrival** (off the warm idle its engine is
+*reasoned*, the program is the real one): **the swing of an engine that hangs over
+its target is the stabiliser's absence.** Armed at the target or over it, the
+stabiliser waits until the speed has once been under it (the jump at `0x2140A`),
+and until then the regulator's P is alone. **The car has it so** (`94`–`132`,
+three seconds at a time at a standstill; whether it is on told by the spark, which
+answers the speed only then), the swing between 0.4 and 1.6 Hz, ± rpm:
+
+| over the target | 30–40 | 40–50 | 50–70 | 70–100 rpm |
+|---|---|---|---|---|
+| waiting (112 pieces, 13 captures) | 17.2 | **26.2** | **22.1** | 17.2 |
+| on, after a dip under the target (127) | 8.1 | 8.0 | 7 | 5.9 |
+
+What could be turned: `docs/proposals.md` C53.
+
+**After a drive on an image that changes one of these rules**: the image's line in
+`docs/engine-health/idle-twin.json` by hand (what of `rules()` is its own, how the
+four are fuelled), `measure CAPTURE --image NAME --write`, then `fit --write` and
+`score --write` (some four minutes); what it had foretold beside what came is the
+drive's own reading of it.
+
 ## The gate before a write — `preflash.py`, from 23/12/2026
 
 `flash_m59.py write` sends **no image but the original without a passed

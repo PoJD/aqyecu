@@ -1473,8 +1473,9 @@ sixteen spark images and inside the stops). A degree of earlier spark −2.2 ±
 0.4 % of it — with the dates and the air moving along; the burn's own part is
 about 1 %, the rest the stabiliser's grip — and −2.0 ± 0.1 % of the fuel; 1 %
 richer −2.3 ± 0.3 %; the engine speed not resolved. **Nothing driven stands a
-tenth better than today's idle.** Beyond it: `../proposals.md` C46, and C47 for
-the spark the ECU takes back in warm intake air.
+tenth better than today's idle.** Beyond it, at 13°, the slow swing would rise by
+half and more, the stabiliser losing its grip (`../proposals.md` C46); C47 is the
+spark the ECU takes back in warm intake air.
 
 **Temperature.** Roughest cold, calmest hot, every session on the factory's
 maps (*general*); since the fuel images rough only in a cold start's first half

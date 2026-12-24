@@ -17,6 +17,9 @@ write it back over the diagnostic socket.
 - **Run the whole ECU at the desk**: an emulator of the processor and the
   board around it. No image but the original is written to the car before it
   has passed 37 checks on it.
+- **Ask before the car is**: a copy of its warm idle in the computer, the ECU's
+  own program or its rules on an engine fitted to the recordings, says what a
+  change would do to it — and how far off it was on the changes already driven.
 - **Write it over OBD**, with NefMoto's ECUFlasher and guards around it.
 - **Talk to the running ECU over CAN**: read and clear the fault memory, move
   the spark and the fuel a step at a time from the seat.

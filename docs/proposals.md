@@ -136,7 +136,7 @@ S30; S31) and `ecu/README.md` (five sections from *When the fuel is injected* on
 - **C44 and C45**, one curve and one byte that take a known part each out of a
   drive's first stops: riders on the next image.
 - **C20**, the injection's end, a few per cent at best and unknown: by C43 only.
-- C46 to C52 are small, uncertain, or only on top of something else; each says why.
+- C46 to C53 are small, uncertain, or only on top of something else; each says why.
 - **Gone through and in order, nothing to change**: full throttle, the cruise, the
   injectors, the probes, the air path, the start and the warm-up
   (`engine-health/open.md` S4, *The whole range gone through*).
@@ -582,8 +582,8 @@ it is: `ecu/README.md`, *The idle's spark stabiliser and its air regulator*.
   |---|---|---|---|---|
   | the recorded stops run again, by the stop | −12 to −14 % | −20 to −24 | −16 | −73 to −80 |
   | the ECU's whole program closing the loop, six recorded blocks | −11 | −25 | | |
-  | a second engine, built apart (F14): the whole program on it at the car's pace, twice 75 s | −11 | −22 | −12 | −37 |
-  | the same engine under the rules alone, an hour | −12 | −24 | −15 | −43 |
+  | a second engine, built apart (`ecu/README.md`, *An engine on its crank*): the whole program on it at the car's pace, three times 75 s | −11 | −23 | −11 | −39 |
+  | the same engine under the rules alone, `tools/idletwin.py`, an hour | −14 | −27 | −13 | −42 |
   | **a reader who had not seen any of this**, the question alone: a replay of their own on 16 stops, and on 20 older ones | −10 | −25 | −13 | −46 |
 
   All *modelled*; what the desk cannot show is the engine. The spark's lever taken

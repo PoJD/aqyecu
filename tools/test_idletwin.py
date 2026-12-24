@@ -198,6 +198,12 @@ class Table(unittest.TestCase):
             word, why = T.stands(T.rules(**k), self.table)
             self.assertEqual((word, len(why) > 0), ("OUTSIDE", True), k)
 
+    def test_a_law_an_image_has_driven_is_new_no_more(self):
+        t = json.loads(json.dumps(self.table))
+        t["images"]["release 11"].update(tooth=0.23, fresh=0.23, cap=4.6)
+        self.assertEqual(T.driven(t)["release 11"][0]["tooth"], 0.23)
+        self.assertEqual(T.stands(T.rules(tooth=0.23, fresh=0.23, cap=4.6), t)[0], "INSIDE")
+
     def test_the_answers_come_with_their_errors(self):
         for k in T.JUDGED:
             for x in ("own", "blind", "own_change", "blind_change"):
@@ -225,6 +231,17 @@ class Table(unittest.TestCase):
         self.assertNotIn("the target 780 -> 860", text)
         car, twin, blind = (float(x) for x in next(x for x in said if x.startswith("6 deg later"))[86:].split("|"))
         self.assertLess(max(car, twin, blind), 0)           # a later spark swings less, on the car and here
+
+
+@unittest.skipUnless(os.path.exists(os.environ.get("M59_IMAGE", "")), "no image: M59_IMAGE names the owner's file")
+class Image(unittest.TestCase):
+    def test_the_rules_are_the_programs(self):
+        """About two minutes: the program goes at the car's pace."""
+        with open(os.environ["M59_IMAGE"], "rb") as f:
+            got = T.referee(f.read(), seconds=15, out=lambda *_: None)
+        self.assertGreater(got["together"], 0.97)
+        self.assertLess(got["rpm_off"], 0.25 * got["rpm_sd"])
+        self.assertAlmostEqual(got["mean_off"], 0, delta=2)
 
 
 if __name__ == "__main__":
