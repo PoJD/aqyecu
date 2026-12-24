@@ -862,9 +862,24 @@ def trim_step(means, steps, base, dead=TRIM_DEAD, reach=TRIM_REACH, target=None)
     return hi, lo
 
 
+def trim_far(means, steps, base, move, double, reach=TRIM_REACH, target=None):
+    """How many steps `move` (`trim_step`'s) is: two where the roughest
+    stands `double` or more from the smoothest and both have two to go,
+    else one -- the rule of release 11 (`m59tel.TRIM_DOUBLE`)."""
+    if double is None:
+        return 1
+    hi, lo = move
+    apart = means[hi] - means[lo]
+    if target:
+        apart -= target.get(hi, 0.0) - target.get(lo, 0.0)
+    room = (steps[hi] + 2 <= reach and steps[lo] - 2 >= -reach
+            and base[hi] + steps[hi] + 2 <= HIGHEST and base[lo] + steps[lo] - 2 >= LOWEST)
+    return 2 if apart >= double and room else 1
+
+
 def trim_replay(evals, base, slope, n=TRIM_EVALUATIONS, dead=TRIM_DEAD,
                 reach=TRIM_REACH, clip=TRIM_CLIP, start=None, centre=None,
-                target=None):
+                target=None, double=None):
     """The rule replayed over a stop as it was driven. `evals`: [(t,
     cylinder, roughness)] in time's order, as the ECU made them on the
     bytes `base`. **The plant is the fit's line, not the engine**: a
@@ -875,7 +890,8 @@ def trim_replay(evals, base, slope, n=TRIM_EVALUATIONS, dead=TRIM_DEAD,
     evaluation counts for `clip` at most, either way, as it was driven.
     `centre`: the four the reach is counted from (an image's own; the
     default `base`); `start`: the four the stop begins on (what was
-    learnt before it; the default `centre`); `target`: `trim_step`'s.
+    learnt before it; the default `centre`); `target`: `trim_step`'s;
+    `double`: `trim_far`'s.
 
     -> [(t, {cylinder: steps from base})]: the start's at the first
     evaluation, then one entry a step made."""
@@ -892,12 +908,13 @@ def trim_replay(evals, base, slope, n=TRIM_EVALUATIONS, dead=TRIM_DEAD,
         cnt[c] += 1
         if min(cnt.values()) < n:
             continue
-        move = trim_step({x: acc[x] / cnt[x] for x in CYL},
-                         {x: base[x] + steps[x] - centre[x] for x in CYL},
-                         centre, dead, reach, target)
+        means = {x: acc[x] / cnt[x] for x in CYL}
+        away = {x: base[x] + steps[x] - centre[x] for x in CYL}
+        move = trim_step(means, away, centre, dead, reach, target)
         if move:
-            steps[move[0]] += 1
-            steps[move[1]] -= 1
+            far = trim_far(means, away, centre, move, double, reach, target)
+            steps[move[0]] += far
+            steps[move[1]] -= far
             track.append((t, dict(steps)))
         acc = {x: 0.0 for x in CYL}
         cnt = {x: 0 for x in CYL}
@@ -1019,7 +1036,7 @@ def trim_stops(path, given=None, table=None):
 
 def report_trim(paths, given=None, n=TRIM_EVALUATIONS, dead=TRIM_DEAD,
                 reach=TRIM_REACH, signal=False, centre=None, carry=False,
-                out=sys.stdout, target=None):
+                out=sys.stdout, target=None, double=None):
     """Prints the replay stop by stop and its sum; with `signal` the
     ECU's roughness beside the mark's level piece by piece and the line
     between them in place of the replay. `centre`: every stop read as if
@@ -1027,7 +1044,8 @@ def report_trim(paths, given=None, n=TRIM_EVALUATIONS, dead=TRIM_DEAD,
     -- whatever it was driven on; `carry`: each stop begins on the four
     the stop before ended on (what a trim that keeps its bytes would
     do), the stops in the order given. `target`: a target of each
-    cylinder's own (`trim_step`), as an image with one would trim."""
+    cylinder's own (`trim_step`), as an image with one would trim;
+    `double`: a step of two from so many units on (`trim_far`)."""
     table = load_stops()
     model = fit(table)
     four = lambda v, fmt: " ".join(format(v[c], fmt) for c in SHOWN)  # noqa: E731
@@ -1060,7 +1078,7 @@ def report_trim(paths, given=None, n=TRIM_EVALUATIONS, dead=TRIM_DEAD,
             mid = centre or base
             first = learnt if carry and learnt else mid
             track = trim_replay(s["evals"], base, model["slope"], n, dead,
-                                reach, start=first, centre=mid, target=target)
+                                reach, start=first, centre=mid, target=target, double=double)
             learnt = {c: base[c] + track[-1][1][c] for c in CYL}
             held = {c: mid[c] - base[c] for c in CYL}
             print(head + f" -- from {' / '.join(str(first[c]) for c in SHOWN)}"
@@ -1838,6 +1856,9 @@ def main(argv=None):
     s.add_argument("--dead", type=float, default=TRIM_DEAD,
                    help="the roughest less the smoothest before a step, in "
                         f"the roughness's units (default {TRIM_DEAD})")
+    s.add_argument("--double", type=float, metavar="UNITS",
+                   help="two steps at once where the two stand so far apart "
+                        "(release 11's rule: 0.9; without it always one)")
     s.add_argument("--reach", type=int, default=TRIM_REACH,
                    help="steps a byte may leave the stop's own (default "
                         f"{TRIM_REACH})")
@@ -1956,7 +1977,8 @@ def run(a, out=None):
         if target is not None:
             m59tel.target_data(target)      # refuses what an image would
         return report_trim(a.captures, given, a.evaluations, a.dead, a.reach,
-                           a.signal, centre, a.carry, out, target)
+                           a.signal, centre, a.carry, out, target,
+                           a.double)
     if a.cmd in ("model", "predict", "suggest"):
         stops = load_stops()
         model = fit(stops)

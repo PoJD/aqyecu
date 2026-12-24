@@ -620,20 +620,28 @@ def read_probe(path, frames=None):
     front probe's byte at the six passes up to the frame's (the oldest
     first), the A/D scan's place and the cylinder counter. **On a
     `...-tel9` image every 0x6B4 is one**: a single sample, its own
-    pass's, `place` None (not sent)."""
+    pass's, `place` by the nearest 0x6B6 page 9 within `SCAN_S` (release
+    11 on, `m59bus.scan_age()`), None without one (release 10)."""
     if frames is None:
         frames = canlog.parse_file(path)
     if not frames or frames[0].ts_ms is None:
         return []
     t0 = frames[0].ts_ms
     out = []
+    own = busframes.m59bus.OWN_PAGE << 4
+    scans = [((f.ts_ms - t0) / 1000.0, busframes.scan_place(f.data)) for f in frames
+             if f.can_id == busframes.REST and len(f.data) == 8 and f.data[0] & 0xF0 == own]
+    at = 0
     for f in frames:
         if f.can_id == CAN_ID4 and len(f.data) == 8:
             out.append(ProbeRow((f.ts_ms - t0) / 1000.0, *m59tel.decode_probe(f.data)))
         elif f.can_id == busframes.FAST and len(f.data) == 8:
             v = busframes.m59bus.decode(f.can_id, f.data)
-            out.append(ProbeRow((f.ts_ms - t0) / 1000.0, v["counter"],
-                                (v["front"],), None, v["cyl"]))
+            t = (f.ts_ms - t0) / 1000.0
+            while at + 1 < len(scans) and abs(scans[at + 1][0] - t) <= abs(scans[at][0] - t):
+                at += 1
+            place = scans[at][1] if scans and abs(scans[at][0] - t) <= SCAN_S else None
+            out.append(ProbeRow(t, v["counter"], (v["front"],), place, v["cyl"]))
     return out
 
 
@@ -641,6 +649,9 @@ def read_probe(path, frames=None):
 #: two frames stand a multiple of four bursts apart modulo this, and the
 #: adapter's clock says how many sixteens lie between them.
 PROBE_COUNTER = 16
+#: How far from a 0x6B6 page 9 (every 0.36 s) its scan's place is taken
+#: for a 0x6B4's: three of them lost in a row, no more.
+SCAN_S = 0.8
 
 
 def probe_ring(probe):
@@ -665,7 +676,7 @@ def probe_ring(probe):
     two passes twice -- 104-106 samples a second where the probe is
     converted 100 times.) **0x6B4 carries one sample** (a `...-tel9`
     image): a frame follows when it is the next burst's, and the age is
-    None."""
+    None where no place is known (release 10)."""
     out, fig = [], {"frames": len(probe), "follow": 0, "breaks": 0, "torn": 0,
                     "missing": 0}
     if probe and len(probe[0].six) == 1:
@@ -680,7 +691,7 @@ def probe_ring(probe):
                 n += step
                 fig["follow" if step == 1 else "breaks"] += 1
                 fig["missing"] += step - 1
-            out.append((n, r.t, r.six[0], None))
+            out.append((n, r.t, r.six[0], None if r.place is None else m59tel.probe_age(r.place)))
             last = r
         return out, fig
     last, n = None, m59tel.PROBE_N - 1
@@ -715,7 +726,8 @@ def probe_samples(probe):
     at its conversion -- the last converted `m59tel.probe_age()` of the
     frame's place before the frame's own time (the five before it are
     given that age too: the frame says the scan's place at its own pass
-    alone). A sample of no known age (0x6B4) is dated at its pass."""
+    alone). A sample of no known age (0x6B4 of release 10) is dated at its
+    pass."""
     ring, fig = probe_ring(probe)
     return [(t - (age or 0) / 1000.0, v) for _, t, v, age in ring], fig
 
@@ -733,7 +745,7 @@ def report_probe(path, out=sys.stdout):
         return False
     samples, fig = probe_samples(probe)
     span = probe[-1].t - probe[0].t
-    if probe[0].place is None:
+    if len(probe[0].six) == 1:
         volts = [m59tel.scaled("front", v) for _, v in samples]
         took = samples[-1][0] - samples[0][0]
         print(f"{name}: the front probe at every pass, 0x{busframes.FAST:03X} -- "
@@ -741,7 +753,11 @@ def report_probe(path, out=sys.stdout):
         print(f"  samples: {len(samples)}, {(len(samples) - 1) / took if took else 0:.0f} a "
               f"second of the 100 converted ({fig['missing']} passes lost with their frames); "
               f"mean {statistics.fmean(volts):.3f} V, {min(volts):.3f} to {max(volts):.3f}; "
-              "the probe's age at the pass is not sent", file=out)
+              + ("the probe's age at the pass is not sent" if not any(r.place is not None for r in probe)
+                 else "the probe's age at the pass, ms: " + ", ".join(
+                     f"{a} {100 * c / len(probe):.0f} %" for a, c in sorted(collections.Counter(
+                         m59tel.probe_age(r.place) for r in probe if r.place is not None).items()))),
+              file=out)
         return True
     places = collections.Counter(r.place for r in probe)
     ages = collections.Counter(m59tel.probe_age(r.place) for r in probe)
@@ -3159,7 +3175,11 @@ def _report_rest(name, rows, second, out):
     print(f"  frames     {cyl:,} and {rest:,}: {100 * cyl / fast:.1f} % of "
           f"0x{busframes.FAST:03X}'s and {200 * rest / fast:.1f} % of every second one's", file=out)
     print(f"  0x{busframes.REST:03X}'s pages   " + "  ".join(
-        f"{p}: {pages[p]:,}" for p in range(busframes.m59bus.LAST_PAGE + 1)), file=out)
+        f"{p}: {pages[p]:,}" for p in range(max(pages, default=0) + 1)), file=out)
+    own = busframes.own_four(second)
+    if own:
+        print("  the image's own idle bytes, 1 / 2 / 3 / 4: "
+              + "; then ".join(" / ".join(map(str, four)) for four in own), file=out)
 
 
 def report_second(name, rows, second, out=sys.stdout):
@@ -3462,7 +3482,7 @@ def main(argv=None):
                     help="--dump: the second frame's, 0x6B1 (pages 0 to 7), or 0x6B6 alone")
     ap.add_argument("--page", type=int, choices=range(9),
                     help="--dump: this page only (0 to 3; 0 to 7 with --second; "
-                         "of a -tel9 capture 0x6B6's, 0 to 8)")
+                         "of a -tel9 capture 0x6B6's, 0 to 9)")
     ap.add_argument("--faults", action="store_true",
                     help="the fault memory by 0x6B1's fault page: every "
                          "record and every change, and what the ECU stored "

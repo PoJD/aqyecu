@@ -17,6 +17,7 @@ SHA-256. The images before that go by the recipe's name.
 
 | Release | Recipe | SHA-256 | In the car | First capture |
 |---|---|---|---|---|
+| **11** | `cylg-adv8-swing6-throttle-gate-wot5-air2-target-closed-cut-cap-tel9` | `829d277f…71b1` | not yet | |
 | **10** | `cylb-adv8-swing6-throttle-gate-wot4-air-target-closed-cut-cap-tel9` | `3a341476…a590` | **23/12/2026, 22:12 — in the ECU now**, with the converter's 7.1 | `117` (the engine stopped) |
 | 9 | `cylb-adv8-swing6-throttle-gate-wot4-air-target-closed-cut-tel8` | `eff80e17…43ca` | 23/12/2026, 01:49 | `116` |
 | 8 | `cylb-adv8-swing6-throttle-gate-wot4-air-target-tel8` | `7afbdac2…` | never (the base of 7) | |
@@ -77,11 +78,39 @@ about 0.8 % of fuel.
 
 ## Next — not cut yet
 
-**Release 11, asked for by the owner on 24/12/2026, not built yet**
-(`docs/engine-health/plan.md`, *Next*): the fuel at part throttle and the spark
-at full throttle found by driving, in the maps; the spark taken back in warm
-intake air by the intake-air map; the idle's trim as he decides
-(`docs/proposals.md` C39).
+Nothing.
+
+---
+
+## Release 11 — built 24/12/2026, not in the car yet
+
+SHA-256 `829d277f1c4bcb57d52c4a0cb252c73bee8c87ce94419eddbd61d61e0c1071b1`;
+2,569 bytes from release 10 besides the balance. **What the night of 23–24/12
+found by driving, in the maps for good**, and the idle's trim on a better
+footing (`README.md`, *Release 11*).
+
+- **The four cylinders fed for one mixture off the idle**: at part throttle
+  +2.3 / +1.6 / −0.8 / −3.1 % of fuel on 1 / 2 / 3 / 4, at full throttle from
+  4,000 rpm +3.1 % on 1 and 2. In the car since 24/12 as a correction over CAN;
+  now a write or a dead battery no longer takes it away.
+- **More spark at full throttle**: 1.5 °CA at 4,000 and 4,600 rpm, 0.75 at
+  5,000, in cold air. By the ECU's own maps 0.6 to 1 % of torque and 0.3 to
+  0.5 %.
+- **In warm intake air that spark is taken off again** by the intake-air map:
+  from 20 °C full throttle is release 10's. **What it gives up**: that map
+  knows no load, so at part throttle about 4,000 rpm warm air has up to
+  2.25 °CA less too; at most about 1 % of torque, at the lightest loads.
+- **The idle's own four are 131 / 127 / 136 / 134** (128 / 128 / 138 / 134): what
+  the engine has asked for on 34 warm stops, so the trim has room both ways;
+  the fuel together is the same.
+- **The trim takes two steps at once where the cylinders stand far apart**
+  (0.9 of a unit): after a drive the idle is level sooner.
+- **The ECU says what its own four are** (0x6B6's page 9), so that the
+  converter from 7.3 on shows 5555 for the image's own, whatever they are. **A
+  converter to 7.2 works on**, and reads 8435 there until then. The front
+  probe's age is on the same page.
+- **Set 1 of release 10 is gone**: its fuel is in the maps.
+- **Rollback: release 10**, the converter as it is.
 
 ---
 

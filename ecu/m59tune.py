@@ -8,7 +8,9 @@ the maps, and the same rules in Python.
     python3 ecu/m59tune.py --listing    # and the code as m96dis.py reads it back
     python3 ecu/m59tune.py --image ORIG # and its places in the original image
     python3 ecu/m59tune.py recipe NEW ORIG --from BASE --release N --code VERSION
-        [--set "WHY: CELL=N, CELL=N" ...] --why ".." --write   # an image with it
+        [--set "WHY: CELL=N, CELL=N" ...] [--fold "CELL=N, ..."] [--idle C=V ...]
+        [--air RPM:C=VALUE ...] --why ".." --write   # an image with it; --fold: a
+        correction found by driving put into BASE's maps for good
     python3 ecu/m59tune.py image ORIG --recipe NAME   # the checks on that very image
 
 **One correction beside the maps, nought until asked for** -- 22 cells of
@@ -1086,7 +1088,9 @@ def image_checks(orig, name):
     data: the first start, the correction at nought, each numbered set
     loaded, a set kept over the key; and [(set, rpm, load, the four
     bytes of the maps, the four with the set)] on the grid
-    set 1 is read on (`tools/probedrive.py`)."""
+    set 1 is read on (`tools/probedrive.py`). For a recipe of the last
+    version of the code in tel9_code.json alone: an older image's own
+    checks are this file's as they were when it was built."""
     import m59img
     img = m59img.shaped(orig, name)[0]
     rec = m59img.RECIPES[name]
@@ -1194,6 +1198,89 @@ def image(argv):
     return 0 if all(ok for _, ok in out) else 1
 
 
+def fold_fuel(maps, cells, idle=None):
+    """The fuel's twelve cells put into the four maps, as a recipe's
+    `fuel`: at every cell of the maps from 2,000 rpm up what the
+    correction gives there (`fuel_word`, not held to its limits), in whole
+    steps, the four's sum that of the exact figures' -- what is left of it
+    to the largest remainders. `idle`: {cylinder: byte} for the rows under
+    1,480 rpm. The rows meet the correction's own corners, 1,480, 2,000,
+    3,000 and 4,000 rpm; by the load it is whole from A6 102, the map's
+    column is 110."""
+    import math
+    import m59img
+    out = {}
+    for c, v in sorted((idle or {}).items()):
+        if v != maps[c][0][0]:
+            out.setdefault(str(c), {})["idle"] = [maps[c][0][0], v]
+    for i, rpm in enumerate(m59img.CYL_FUEL_RPM):
+        for j, load in enumerate(m59img.CYL_FUEL_LOAD):
+            if rpm < FUEL_WHOLE * RPM:
+                continue
+            w, up = _weight(load) / LOAD_SPAN, min(max(rpm / RPM - FUEL_LOW, 0), FUEL_SPAN) / FUEL_SPAN
+            exact = {}
+            for c in (1, 2, 3, 4):
+                part, low, high = cells[7 + 3 * c:10 + 3 * c]
+                exact[c] = part * (1 - w) + (low * (1 - up) + high * up) * w
+            whole = {c: math.floor(v) for c, v in exact.items()}
+            left = round(sum(exact.values())) - sum(whole.values())
+            for c in sorted(exact, key=lambda c: whole[c] - exact[c])[:left]:
+                whole[c] += 1
+            for c, n in whole.items():
+                if n:
+                    was = maps[c][i][j]
+                    out.setdefault(str(c), {}).setdefault(str(rpm), {})[str(load)] = [was, was + n]
+    return out
+
+
+def fold_spark(rows, orig_rows, cells):
+    """The spark's ten cells put into the main map, as a recipe's `spark`
+    ([the original's cell, the new one]): at every cell of the map the
+    correction's own figure there, to the nearest step."""
+    import math
+    import sparkmap
+    out = {}
+    for i, rpm in enumerate(sparkmap.RPM):
+        for j, load in enumerate(sparkmap.LOAD):
+            v = _lerp(_curve(PART_AXIS, cells[6:10], rpm / RPM) * 1024,
+                      _curve(FULL_AXIS, cells[:6], rpm / RPM) * 1024,
+                      _weight(load, SPARK_FROM, SPARK_SPAN), SPARK_SPAN) / 16384 - 8
+            n = math.floor(v + 0.5)
+            if n:
+                out.setdefault(str(rpm), {})[str(load)] = [orig_rows[i][j], rows[i][j] + n]
+    return out
+
+
+def folded(orig, base, specs, idle, air):
+    """`maps` of a recipe from `--fold`, `--idle` and `--air`: a correction
+    found over CAN put into the maps of `base` for good."""
+    import m59img
+    import sparkmap
+    names, cells = cell_names(), [0] * CELLS
+    for spec in (specs or "").split(","):
+        if spec.strip():
+            k, _, v = spec.partition("=")
+            if k.strip() not in names:
+                raise ValueError(f"no cell {k.strip()!r} (they are: {', '.join(names)})")
+            cells[names.index(k.strip())] = int(v)
+    idle = {int(c): int(v) for c, _, v in (s.partition("=") for s in idle)}
+    if set(idle) - {1, 2, 3, 4}:
+        raise ValueError("--idle names cylinders: 1=V 2=V 3=V 4=V")
+    img = m59img.shaped(orig, base)[0]
+    maps = {}
+    fuel = fold_fuel(m59img.RECIPES[base]["cylfuel"], cells, idle)
+    if fuel:
+        maps["fuel"] = fuel
+    spark = fold_spark(sparkmap.grid(img), sparkmap.grid(orig), cells)
+    if spark:
+        maps["spark"] = spark
+    first = sparkmap.air_grid(orig)
+    for (rpm, c), v in sorted(sparkmap.air_edits(air, first).items()):
+        was = first[sparkmap.AIR_RPM.index(rpm)][sparkmap.AIR_C.index(c)]
+        maps.setdefault("air", {}).setdefault(str(rpm), {})[str(c)] = [was, v]
+    return maps
+
+
 def make(orig, name, entry):
     """(the built image) of a recipe not stored yet; refuses one
     `m59img.verify()` does not pass."""
@@ -1234,6 +1321,13 @@ def recipe(argv):
     ap.add_argument("--maps", default="", metavar="JSON", help="cells of the maps this image "
                     "moves as well, the fields of spark_recipes.json's form, e.g. "
                     '{"cap": {"6240": {"40": [119, 160]}}}')
+    ap.add_argument("--fold", default="", metavar="'CELL=N, CELL=N'", help="a correction found "
+                    "over CAN put into BASE's fuel and spark maps for good, beside --maps' cells "
+                    "(the cells' names as --set's)")
+    ap.add_argument("--idle", nargs="+", default=[], metavar="C=V",
+                    help="the image's own idle bytes, by cylinder")
+    ap.add_argument("--air", nargs="+", default=[], metavar="RPM:C=VALUE",
+                    help="cells of the spark's intake-air map (sparkmap.py recipe --air)")
     ap.add_argument("--default", type=int, default=0, help="the set a start without a kept "
                     "one takes (0: nought, the maps as they are)")
     ap.add_argument("--why", default="")
@@ -1258,6 +1352,14 @@ def recipe(argv):
             raise ValueError(f"--maps is not JSON: {e}")
     with open(a.orig, "rb") as fh:
         orig = fh.read()
+    if a.fold or a.idle or a.air:
+        if a.base not in m59img.RECIPES:
+            raise ValueError(f"no recipe {a.base!r}")
+        more = folded(orig, a.base, a.fold, a.idle, a.air)
+        both = set(more) & set(entry.get("maps", {}))
+        if both:
+            raise ValueError(f"--maps has {', '.join(sorted(both))} as well")
+        entry["maps"] = {**entry.get("maps", {}), **more}
     img = make(orig, a.name, entry)
     base = m59img.shaped(orig, a.base)[0]
     lo, hi = m59img.BALANCE

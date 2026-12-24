@@ -40,7 +40,7 @@ RAM = (0xC000, 0xE000)              # the RAM beside the CAN controller and the 
 LATCH = 0xE040
 CAN = 0xE800
 COILS = 0xE02A                      # the two coils, bits 0 and 1: 0 while they charge
-PULSE = 0xE000                      # four words, the firing order: where an injector closes, in
+PULSE = 0xE000                      # four words, cylinders 1, 2, 3, 4: where an injector closes, in
 #                                     the counts of a timer read at 0xE010 (at the desk 0)
 NEVER = 1 << 62
 
@@ -175,7 +175,7 @@ class Ecu:
         self.sent = []
         self.outputs = []                           # (time, channel, level) of the EPA's pins
         self.resets = []
-        self.fuel = [[], [], [], []]                # every injection's counts, the firing order
+        self.fuel = [[], [], [], []]                # every injection's counts, cylinders 1, 2, 3, 4
         self.coils = []                             # (time, the byte, the crank's angle)
         self.serial = []                            # (time, byte) out of the serial port
         self.rpm = 0
@@ -679,7 +679,10 @@ class Ecu:
 
     def pulses(self):
         """The four injectors' mean pulse in counts since `fuel` was last
-        emptied, by the firing order; 0 for one that did not open."""
+        emptied, cylinders 1, 2, 3, 4; 0 for one that did not open. **Not
+        the firing order the ECU's own cells stand in** (`FED` in
+        preflash.py is 1, 3, 4, 2): read off the four fed at the idle,
+        131 / 136 / 134 / 127 there, against what the latches took."""
         return [sum(f) / len(f) if f else 0 for f in self.fuel]
 
     def key(self):

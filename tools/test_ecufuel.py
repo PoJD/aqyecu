@@ -498,6 +498,17 @@ class Session8(unittest.TestCase):
     engine running."""
     B = {1: 128, 2: 128, 3: 138, 4: 134}
 
+    def test_the_displays_number_by_the_release(self):
+        """From release 11 5555 is the image's own four, to 10 set B's."""
+        own = ecufuel.own_of(11)
+        self.assertIsNone(ecufuel.own_of(10))
+        self.assertEqual(own, (131, 136, 134, 127))
+        self.assertIn("shows 5555", ecufuel.shown(own, 11))
+        self.assertIn("shows 8435", ecufuel.shown(own, 10))
+        self.assertIn("shows 5555", ecufuel.shown((128, 138, 134, 128), 10))
+        self.assertIn("no number (a byte more than 4 steps from the image's own",
+                      ecufuel.shown((131, 141, 134, 127), 11))
+
     def test_the_release_says_it_trims(self):
         self.assertTrue(ecuframe.trims(ecuframe.status_of(Port8().status())))
         self.assertFalse(ecuframe.trims(ecuframe.status_of(Port6().status())))

@@ -15,6 +15,7 @@ inside `tel4()` (`TELEMETRY4_PATCH`, `TELEMETRY4_PASS_PATCH`,
 """
 
 import itertools
+import math
 import os
 import re
 import sys
@@ -1000,6 +1001,11 @@ class Tel6(unittest.TestCase):
                                     ((129, 127, 136, 136), 6437), ((130, 127, 135, 136), 7427)):
             self.assertEqual(t.cylconfig((c1, c3, c4, c2)), n)
         self.assertIsNone(t.cylconfig((128, 138, 134)))
+        # from release 11 the image's own four are 5555, whatever they are
+        own = (131, 136, 134, 127)
+        self.assertEqual((t.cylconfig(own, own), t.cylconfig((132, 136, 133, 127), own),
+                          t.cylconfig(own), t.cylconfig((131, 141, 134, 127), own)),
+                         (5555, 6554, 8435, None))
         # of the fours the ECU takes, 124 to 140 each: one number each
         codes = [t.cylconfig(f) for f in itertools.product(range(124, 141), repeat=4)]
         known = [n for n in codes if n is not None]
@@ -1231,6 +1237,27 @@ class Tel8(unittest.TestCase):
                                       (128, t.FUEL_HIGH - 1, 134, 128)))
         self.assertIsNone(t.trim_move(far, (128, 138, 134, t.FUEL_LOW),
                                       (128, 138, 134, t.FUEL_LOW + 1)))
+
+    def test_the_step_of_two(self):
+        # release 11's: two steps from 0.9 of a unit on, one where two do not fit
+        self.assertEqual(t.TRIM_DOUBLE, math.ceil(0.9 * 16 * 256))
+        own = (131, 136, 134, 127)
+        level = [256 * 128] * 4
+        for apart, n in ((t.TRIM_DEAD, 1), (t.TRIM_DOUBLE - 1, 1), (t.TRIM_DOUBLE, 2), (9000, 2)):
+            sums = [level[0], level[0] + apart, level[0], level[0]]
+            self.assertEqual(t.trim_steps(sums, own, own, t.TRIM_DOUBLE), (1, 0, n), apart)
+            self.assertEqual(t.trim_steps(sums, own, own), (1, 0, 1), apart)
+        self.assertIsNone(t.trim_steps(level, own, own, t.TRIM_DOUBLE))
+        far = [level[0], level[0] + 5000, level[0], level[0] - 5000]
+        for four, n in (((131, 139, 134, 124), None),          # 140, but 2's at its lowest
+                        ((131, 138, 134, 125), 1), ((131, 137, 134, 126), 2),
+                        ((131, 136, 134, 127), 2)):
+            got = t.trim_steps(far, four, own, t.TRIM_DOUBLE)
+            self.assertEqual(got, n and (1, 3, n), four)
+        # what the object does by itself is what the code around it is
+        self.assertIsNone(t.Trim8(own).double)
+        with t.tel9():
+            self.assertEqual(t.Trim8(own).double, t.TRIM_DOUBLE)
 
     def test_the_four_stand_near_the_images(self):
         # the audit's A016.2: what the trim may write and what the boot

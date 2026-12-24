@@ -200,6 +200,42 @@ class TheCells(unittest.TestCase):
                        heat_front_on=1)[3]
         self.assertEqual((two["loop1"], two["heat1"], two["heat2"]), (3, 1, 0))
 
+    def test_page_9_is_the_images_own_four_and_the_scans_place(self):
+        """Release 11's: by cylinder, and the probe's age by the scan's place."""
+        at = m59tel.SCAN_TABLE[0] & 0xFF
+        data = m59bus.encode(m59bus.REST, 3, dict(page=9, own1=131, own2=127, own3=136, own4=134,
+                                                  scan=at + 4 * 13))
+        self.assertEqual(data[1:5], bytes((131, 136, 134, 127)))
+        self.assertEqual(busframes.scan_place(data), 13)
+        self.assertEqual(m59bus.scan_age(at + 4 * 13), m59tel.probe_age(13))
+        self.assertIsNone(busframes.scan_place(m59bus.encode(m59bus.REST, 3, dict(page=9, scan=1))))
+
+        class Row:
+            def __init__(self, own1):
+                self.page = busframes.PAGE + m59bus.OWN_PAGE
+                self.fields = dict(own1=own1, own2=127, own3=136, own4=134)
+        self.assertEqual(busframes.own_four([Row(131), Row(131)]), [[131, 127, 136, 134]])
+        self.assertEqual(len(busframes.own_four([Row(131), Row(130)])), 2)
+
+    def test_the_probes_age_comes_from_the_nearest_page_9(self):
+        """...within ecuframe.SCAN_S; a release 10 capture has none."""
+        at = m59tel.SCAN_TABLE[0] & 0xFF
+
+        def frames(place):
+            out = []
+            for k in range(300):
+                out.append(Frame(10.0 * k, m59bus.FAST, m59bus.encode(m59bus.FAST, k & 15, {"front": 100})))
+                if place is not None and k in (3, 39):
+                    out.append(Frame(10.0 * k, m59bus.REST, m59bus.encode(
+                        m59bus.REST, k & 15, dict(page=9, scan=at + 4 * place(k)))))
+            return out
+        rows = ecuframe.read_probe("made up", frames(lambda k: 14 if k == 3 else 16))
+        self.assertEqual([r.place for r in rows[:21] + rows[22:40]], [14] * 21 + [16] * 18)
+        self.assertEqual((rows[118].place, rows[125].place), (16, None))
+        ring, _ = ecuframe.probe_ring(rows)
+        self.assertEqual({a for _, _, _, a in ring}, {m59tel.probe_age(14), m59tel.probe_age(16), None})
+        self.assertEqual({r.place for r in ecuframe.read_probe("made up", frames(None))}, {None})
+
     def test_the_fault_page_reads_as_the_older_one(self):
         old = bytes((5, 0, 0xFF, 2, 0, 0, 0, 0))
         page, fields = m59tel.decode2(old)[1:]

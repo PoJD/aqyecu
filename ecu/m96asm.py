@@ -210,6 +210,9 @@ class Asm:
         self._emit(f"LD {dst:02X},{addr:04X}[{base:02X}]", 0xA3, base | 1,
                    *self._w(addr), dst)
 
+    def addb(self, dst, src):
+        self._emit(f"ADDB {dst:02X},{src:02X}", 0x74, src, dst)
+
     def addb_mem(self, reg, addr):
         self._emit(f"ADDB {reg:02X},{addr:04X}[00]", 0x77, 0x01, *self._w(addr), reg)
 

@@ -24,8 +24,9 @@ capture of either kind. **Nothing of an old capture is read by this file.**
   0x280's engine speed (`LOAD_OF_AIR`);
 * **`load` is `A6`**, a hundredth of the word sent (`load_word`), as the
   ECU itself makes it;
-* the front probe comes once a pass, its age unknown: the A/D scan's place
-  is not sent (3 to 7 ms on the captures that carry it, `102`-`116`).
+* the front probe comes once a pass; release 11 says its age on page 9 (the
+  A/D scan's place), release 10 (`119`-`130`) does not (3 to 7 ms on the
+  captures of 0x6B3, `102`-`116`).
 
 `page` of a row is the frame's identifier (0x6B4, 0x6B5), or for 0x6B6
 `PAGE + its page`; **the fault memory keeps the older frame's 5**
@@ -105,6 +106,25 @@ def is_new(rows):
 def passes(rows):
     """The rows of the frame sent on every pass: 0x6B0's all, or 0x6B4's."""
     return [r for r in rows if r.page == FAST] if is_new(rows) else rows
+
+
+def scan_place(data):
+    """The A/D scan's place (`m59tel.probe_age()`'s) of a 0x6B6 page 9, or
+    None for a byte that is none."""
+    scan = m59bus.decode(REST, data)["scan"]
+    return None if m59bus.scan_age(scan) is None else (scan - (m59bus.t.SCAN_TABLE[0] & 0xFF) & 0xFF) >> 2
+
+
+def own_four(second):
+    """[[the image's own idle bytes of 1, 2, 3, 4]] as page 9 sent them
+    (release 11 on), each change of them once: one in a capture."""
+    out = []
+    for r in second:
+        if r.page == PAGE + m59bus.OWN_PAGE:
+            four = [r.fields[f"own{c}"] for c in (1, 2, 3, 4)]
+            if not out or out[-1] != four:
+                out.append(four)
+    return out
 
 
 def tuning_records(second, release):

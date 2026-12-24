@@ -47,9 +47,10 @@ release 7 (22/12) took the spark's step out at a light pedal and release 9
 **Release 10 was driven the night of 23–24/12**: the load's cap holds the
 engine after an upshift no more (S32, closed); **the fuel at part throttle was
 found with it over CAN and kept, the spark at full throttle found and not
-kept** (C23 and C32, done). **Release 11 is next, on his word**: both in the
-maps, the warm air's knock answered by the intake-air map, the trim as he
-chooses (C39), the scan's place if he likes (C40) — `plan.md`, *Next*. **No
+kept** (C23 and C32, done). **Release 11 is built** (24/12, on his word): both
+in the maps, the warm air's knock answered by the intake-air map, the trim's
+centre at 131 / 127 / 136 / 134 with a step of two (C39), the image's own four
+and the scan's place sent (E15, C40) — `plan.md`, *Next*, for the write. **No
 image is written before it has run whole at the desk and passed** (*the owner*,
 23/12: `ecu/preflash.py`); no audit, the auditor's credits have run out. After
 it comes the spring's session (`plan.md` Step 3).
@@ -594,43 +595,18 @@ sits beside the idle's, is not read yet. **Release 9's
 drive** (`116`, 23/12) weakened it (`open.md` S3, *On release 9*); only if
 the counts are worth an image to him.
 
-### C39. The idle's trim: its centre, its reach and a double step
+### C39. The idle's trim: each stop begun on the centre, and a wider reach
 
-*New 24/12, asked for by the owner at the car (the limits further out, a step
-of two where the difference is twice as large); replayed the same day on 34
-warm stops (`engine-health/open.md` S1, *The trim on release 10*).* **For
-release 11, his to choose**:
-- **Proposed: the image's own four from 128 / 128 / 138 / 134 to 131 / 127 /
-  136 / 134 on 1 / 2 / 3 / 4, the reach left at 4, a step of two from 0.9 of a
-  unit.** The four's sum stays 528, so 032 and the fuel do; every byte stays
-  within the 124–140 the image takes; 1 gets
-  room to 135 where it stands at 132 today. What is given up: B, the set the
-  trim is switched off to (the brake three times), is then the new one —
-  itself calmer held than B in the replay (0.75 for 0.98). **The converter
-  follows with four constants** (canfuel's `CYL_B_1` to `CYL_B_4`: CylConfig
-  counts its digits from them; without it 5555 is still the old B and a 1 over
-  132 reads "not known") — **or for good, with the image sending its own four
-  (E15)**.
-- **The reach from 4 to 6 with B kept** does the same in the replay, but wants
-  124–140 widened in the ECU's code, and CylConfig made anew: one digit a
-  cylinder, 1 to 9, holds four steps either way and no more.
+*New 24/12; the centre and the step of two are in release 11
+(`ecu/README.md`, *Release 11*). What is left of it, neither asked for:*
 - **Each stop begun on the centre** instead of the last stop's end is worth a
-  little more than either (0.50 for 0.58 on the night), since a stop's
-  beginning asks for another four than its end. It is new code, and it would
-  replace C24. Not proposed for release 11.
-- **What it can bring**: the first two or three minutes of a stop a tenth to a
-  fifth of a unit nearer level. It is a replay, and the seat may not tell.
-
-### C40. The scan's place on the new frames
-
-*New 24/12.* The front probe's sample on 0x6B4 is some 3 to 7 ms old by where
-the A/D scan stood, and the new frames do not say it; 0x6B3 did. The angle of
-the probe's ripple hangs on it, 14° for a millisecond at 2,350 rpm, and three
-captures of the night of 23–24/12 turned by 21 to 38° (`engine-health/open.md`
-S4, *Found by driving, and what it corrects*). One byte on 0x6B6 — there is
-room on its pages — would say how much of the turn is that. Of use only if a
-cylinder's mixture is to be read again; for an image written for another
-reason, and release 11 is one.
+  little more in the replay than the centre itself (0.50 for 0.58 of a unit on
+  the night of 23–24/12; `engine-health/open.md` S1, *The trim on release 10*),
+  since a stop's beginning asks for another four than its end. It is new code,
+  and it would replace C24.
+- **The reach from 4 to 6** wants 124–140 widened in the ECU's code, and
+  CylConfig made anew: one digit a cylinder, 1 to 9, holds four steps either
+  way and no more. With the new centre there is little left for it.
 
 ### C38. What the tuning over CAN leaves to be thought of
 
@@ -876,30 +852,6 @@ trim** (was E13 here): in canfuel's code since 22/12/2026 (`fbe895f`, its
 22/12/2026 and not flashed (canfuel's `changelog.md`). The other way to a −1,
 statuses missing for over 500 ms, stays: `ecu/README.md`, *A run's four are
 known only while 0x6B2 is heard*.
-
-### E15. CylConfig counted from the four the image itself says are its own
-
-*New 24/12, the owner's: is set B wired into the converter, can it not read
-the default, and could the ECU send the image's own setting beside the one in
-use?* **It is wired in**: `CYL_B_1` to `CYL_B_4` in canfuel's `config.h`, 128 /
-128 / 138 / 134. 0x6B2 carries the four in use, whose they are and the release,
-and is full; nothing on the bus says the image's own. So an image with another
-four of its own reads something else than 5555 until the converter is flashed
-again.
-- **The ECU**: a page 9 on 0x6B6, seven bytes: the image's own four, read from
-  its maps as the FIX already reads them (`m59tel.py`, `own4`), and with them
-  the A/D scan's place (C40). The slow cells then come every 360 ms for 320.
-  Three frames, no fourth. A converter to 7.2 passes the page over.
-- **The converter**: takes the four from the page and counts the digits from
-  them: **5555 is then the image's own four, always**, whatever they are, and a
-  digit the trim's steps from it. "Not known" until the page has come, under
-  half a second; for the releases to 10, which send none, today's constants
-  stay. 566 bytes of its program memory are free (7.2); this is some tens to a
-  hundred of them (*reckoned, not compiled*).
-- **What it does not say**: which four they are; that is the changelog's by the
-  release, or a capture's.
-- **When**: the page belongs in release 11, whose own four move if C39 is taken;
-  the converter's 7.3 then before it or after it. In between 5555 is the old B.
 
 ### E14. The display's own warnings and its lamp — no code
 

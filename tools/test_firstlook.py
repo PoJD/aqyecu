@@ -34,9 +34,11 @@ def fault_page(k):
 
 
 def capture(seconds=24.0, cells=None, rpm=0.0, pedal=True, release=RELEASE, tune=None,
-            four=None, pages=range(9), older=False, every=1, start=0.0, turns=True):
+            four=None, pages=None, older=False, every=1, start=0.0, turns=True):
     """The lines of `seconds` at 100 passes a second: `start` of them with
     the engine stopped, then at `rpm`."""
+    last = m59bus.last_page(release)
+    pages = range(last + 1) if pages is None else pages
     record = m59tune.record(tune or [0] * m59tune.CELLS, m59tune.DEFAULT, release, 0, 0, False)
     out, turn, ignitions = [], 0, 0.0
     for k in range(int(seconds * 100)):
@@ -71,7 +73,7 @@ def capture(seconds=24.0, cells=None, rpm=0.0, pedal=True, release=RELEASE, tune
         if not rest:
             continue
         if not nought:
-            turn = turn % m59bus.LAST_PAGE + 1
+            turn = turn % last + 1
         page = 0 if nought else turn
         if page not in pages:
             continue
@@ -81,14 +83,14 @@ def capture(seconds=24.0, cells=None, rpm=0.0, pedal=True, release=RELEASE, tune
     return out
 
 
-def look(lines, *args):
+def look(lines, *args, release=RELEASE):
     out = io.StringIO()
     with tempfile.TemporaryDirectory() as tmp:
         path = os.path.join(tmp, "a_z1.txt")
         with open(path, "w", encoding="ascii") as f:
             f.write("\n".join(lines) + "\n")
         with contextlib.redirect_stdout(out):
-            code = firstlook.main([path, "--release", str(RELEASE), *args])
+            code = firstlook.main([path, "--release", str(release), *args])
     text = out.getvalue()
     return code, text, [x.split()[1:3] for x in text.splitlines() if x.startswith("  NO ")]
 
@@ -108,6 +110,21 @@ class BeforeTheStart(unittest.TestCase):
         self.assertIn("GO for the first start", text)
         self.assertIn("as a write or a battery off leaves it", text)
         self.assertIn("the memory empty", text)
+
+    def test_release_11_sends_its_own_four_and_the_scans_place(self):
+        """Page 9: the image's own idle bytes, held to its recipe's maps."""
+        own = dict(zip(("own1", "own3", "own4", "own2"), firstlook.m59img.own_idle(11)))
+        self.assertEqual(own, {"own1": 131, "own2": 127, "own3": 136, "own4": 134})
+        good = {**own, "scan": m59tel.SCAN_TABLE[0] + 12 & 0xFF}
+        code, text, wrong = look(capture(cells=good, release=11), release=11)
+        self.assertEqual((code, wrong), (0, []), text)
+        self.assertIn("0 to 9 came", text)
+        for what, cells in {"own3": {**good, "own3": 138}, "scan": {**good, "scan": 1}}.items():
+            code, text, wrong = look(capture(cells=cells, release=11), release=11)
+            self.assertEqual((code, [w[0] for w in wrong]), (1, [what]), text)
+        # an image to release 10 sends none, and page 9 missing on 11 is no GO
+        code, text, wrong = look(capture(cells=good, release=11, pages=range(9)), release=11)
+        self.assertNotEqual(code, 0)
 
     def test_the_pedal_not_pressed_is_not_a_go(self):
         code, text, wrong = look(capture(pedal=False))

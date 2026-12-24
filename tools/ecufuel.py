@@ -69,10 +69,11 @@ operation gives (TEMP, SAVED, IMAGE), the release heard before it and
 the four sent; anything else is said as it is, never retried. Retention
 is shown only by a later key-on with nothing sent (`--expect`). The
 display's number (CylConfig: a digit a cylinder in the order 1, 2, 3, 4,
-its step from set B, 5555 being B; `m59tel.cylconfig`) exists only
-within four steps of B's 1=128 2=128 3=138 4=134: a set with a byte
-further off, F's 3=128 among them, needs --unshown, and is said to read
-unknown there.
+its step from the image's own four, 5555 being those; `m59tel.cylconfig`)
+exists only within four steps of them -- of B's 1=128 2=128 3=138 4=134
+on every release to 10, of the four in the image's maps from release 11 --:
+a set with a byte further off, F's 3=128 among them, needs --unshown, and
+is said to read unknown there.
 
 **An image ending in `-tel8`** (ecu/README.md, *The idle's bytes trimmed
 by the ECU*) is told by the release its status names
@@ -124,6 +125,8 @@ import ecuclear  # noqa: E402
 import ecuframe  # noqa: E402
 import usbtin_capture  # noqa: E402
 from ecuframe import m59tel  # noqa: E402
+import m59bus  # noqa: E402
+import m59img  # noqa: E402
 
 CR = ecuclear.CR
 CYL = (1, 3, 4, 2)                       # the firing order: the wire's order
@@ -184,12 +187,20 @@ def by_cylinder(four):
     return " ".join(f"{c}={named[c]}" for c in sorted(named))
 
 
-def shown(four):
-    """The display's number for four bytes in the firing order, or why
-    it has none."""
-    n = m59tel.cylconfig(four)
+def own_of(release):
+    """The four the display's number is counted from, in the firing order:
+    the image's own from release 11 on, which sends them; None (set B's)
+    before."""
+    return m59img.own_idle(release) if release >= m59bus.OWN_RELEASE else None
+
+
+def shown(four, release=0):
+    """The display's number for four bytes in the firing order on an image
+    of this release, or why it has none."""
+    n = m59tel.cylconfig(four, own_of(release))
     return (f"the display shows {n}" if n is not None else
-            "the display shows no number (a byte more than 4 steps from B's)")
+            "the display shows no number (a byte more than 4 steps from "
+            + ("the image's own" if own_of(release) else "B's") + ")")
 
 
 def words6(status, n=None, rpm=None):
@@ -210,7 +221,7 @@ def words6(status, n=None, rpm=None):
         "" if rpm is None else f", {rpm:.0f} /min")
     return (f"{by_cylinder(status['four'])} {status['source']}"
             + (", " + ", ".join(extra) if extra else "")
-            + f" ({shown(status['four'])}), release {status['release']}, format 6{tail}")
+            + f" ({shown(status['four'], status['release'])}), release {status['release']}, format 6{tail}")
 
 
 def write(lines, path):
@@ -543,14 +554,14 @@ def session6(ser, op, four, confirm, path, lines, before, n, out, clock,
                   f"{m59tel.SUM_LOW} to {m59tel.SUM_HIGH} (a mean of 124 to 136): "
                   "the ECU would refuse it", file=out)
             return 2
-        if m59tel.cylconfig(wire) is None:
-            print(f"WARNING: {by_cylinder(wire)} -- {shown(wire)}: the display "
+        if m59tel.cylconfig(wire, own_of(before["release"])) is None:
+            print(f"WARNING: {by_cylinder(wire)} -- {shown(wire, before['release'])}: the display "
                   "will read unknown while it is in force", file=out)
             if not unshown:
                 print("NOT SENT: a set the display cannot show needs --unshown", file=out)
                 return 2
         else:
-            print(f"{name} {by_cylinder(wire)}: {shown(wire)}", file=out)
+            print(f"{name} {by_cylinder(wire)}: {shown(wire, before['release'])}", file=out)
     if op == m59tel.OP_SET:
         print("note: a SET holds for this key cycle alone; "
               + (f"the SAVED {by_cylinder(before['four'])} comes back at the next key-on"

@@ -1,7 +1,8 @@
 # The ECU's own frames — designed anew (`…-tel9`)
 
-**Built and checked at the desk 23/12/2026, in release 10 (`README.md`, *The
-frames made anew and the tuning over CAN*), never sent on the car; the
+**In release 10 (`README.md`, *The frames made anew and the tuning over
+CAN*), in the car since 23/12/2026 and read on `120`–`130`; release 11 adds
+`0x6B6`'s page 9; the
 tools read them (`tools/busframes.py`), and `tools/firstlook.py` holds each
 cell to where it stands with the engine stopped, before the first start.** The images to release 9 send `0x6B0`, `0x6B1`,
 `0x6B2` and `0x6B3` (`README.md`); this design keeps `0x6B2` and puts three
@@ -40,7 +41,7 @@ that needs it; the air as the sensor measures it.
 |---|---|---|
 | `0x6B4` | every pass, 10 ms | the engine: the air, the plate, the spark, the front probe, the lambda controller |
 | `0x6B5` | every pass, one cylinder each: 1, 2, 3, 4, 1 … (40 ms a cylinder) | roughness, misfires, knock retard, knock level, the fuel factor the injection took |
-| `0x6B6` | every second pass, 20 ms, by pages: page 0 every 40 ms, pages 1 to 8 in turn between, 320 ms each | the load, and everything slow: temperatures, adaptations, states, the fault memory, the tuning |
+| `0x6B6` | every second pass, 20 ms, by pages: page 0 every 40 ms, pages 1 to 9 in turn between, 360 ms each (to release 10 pages 1 to 8, 320 ms) | the load, and everything slow: temperatures, adaptations, states, the fault memory, the tuning |
 | `0x6B2` | every 160 ms, as before | the idle's four bytes, whose they are, the release |
 | `0x6B8` | into the ECU | the requests: the clearing, the idle's four, **and the tuning's** (below) |
 
@@ -125,19 +126,43 @@ counter mod 4 + 1.
   b5    C73B     tune11         the tuning's record, its other half
   b6    C73C     tune12         the tuning's record, its other half
   b7    C73D     tune13         the tuning's record, its other half
+0x6B6 page 9
+  b1    map      own1           the image's own idle byte for cylinder 1, from its fuel map
+  b2    map      own3           for cylinder 3
+  b3    map      own4           for cylinder 4
+  b4    map      own2           for cylinder 2
+  b5    E8A2     scan           the A/D scan's place as 0x6B4 took the front probe: a pointer's low byte, A2 + 4 an entry
+  b6    -        spare9a        sent as 0
+  b7    -        spare9b        sent as 0
 ```
 
 **Page 6, the fault memory**, is `0x6B1`'s page 5 as it was: b1 the records,
 b2 which record and which part of it, the part's cells; the code looked up in
 the ECU's own table — the one value here that is not a cell. A record is
-three parts, 0.96 s.
+three parts, 1.08 s (0.96 s to release 10).
 
 **Page 7 and 8, the tuning's record**, fourteen bytes as they stand in the
 kept RAM: `m59tune.py` (its docstring has them, `read()` reads them).
 
+**Page 9, from release 11** (*the owner*, 24/12/2026): what the image itself
+says, whatever was saved in the ECU or trimmed by it since.
+
+- **`own1`–`own4`**: the idle's four as this image's maps have them, read from
+  the maps on every page. `0x6B2` says what the ECU feeds *now*; the
+  difference of the two is how far the trim, a FIX or a request stands from
+  the image, and **the converter counts `CylConfig` from these four from its
+  7.3 on: 5555 is the image's own, in every image from release 11**. A
+  release to 10 sends no page 9 and the converter keeps the four of set B,
+  128 / 128 / 138 / 134, for it.
+- **`scan`**: the A/D scan converts a channel a millisecond and comes to
+  the front probe on every tenth; where it stands as `0x6B4` takes the
+  probe says how old that sample is (`m59bus.scan_age()`, 0 to 9 ms). `0x6B3` carried it to release 9; without it `120`–`130`'s probe
+  has no age.
+
 ## What it costs and what is lost
 
-- **The code**: 206 bytes in bank 6 and 1,460 in bank 8 for 0x6B0's, 0x6B1's
+- **The code**: 206 bytes in bank 6 and 1,460 in bank 8 (release 11, with page 9: 211
+  and 1,471, and 47 that read the own four) for 0x6B0's, 0x6B1's
   and 0x6B3's 2,595. A pass of the running engine takes some 210 instructions
   in the mean (146 to 610) where `…-tel8`'s takes 148 (123 to 375), `0x6B2` and
   the trim in both (*at the desk*; what that is in time is read on the first
@@ -148,7 +173,7 @@ kept RAM: `m59tune.py` (its docstring has them, `read()` reads them).
   it, one behind the other: the larger loss is left on the slow frame
   (*expected, not measured*). A lost `0x6B4` is one probe sample lost;
   `0x6B3` carried six, two of them again in the frame after.
-- **The slow cells** come every 320 ms where some came every 80.
+- **The slow cells** come every 360 ms (320 ms in release 10) where some came every 80.
 
 ## The requests of the tuning, on `0x6B8`
 

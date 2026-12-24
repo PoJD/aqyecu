@@ -1362,7 +1362,10 @@ CYL_RECIPES = os.path.join(os.path.dirname(os.path.abspath(__file__)),
 #
 # -- `maps`, where the image moves cells of the maps as well: the fields of
 # spark_recipes.json's form, by the same rules (one image that goes to the
-# car is one recipe and one release: the owner, 23/12/2026) --
+# car is one recipe and one release: the owner, 23/12/2026), and `fuel`,
+# the cylinders' fuel maps: {"1": {"idle": [128, 131], "2000": {"36":
+# [128, 131]}}}, each pair [the byte in `from`'s map, the new one], `idle`
+# both rows under 1,480 rpm whole --
 # everything of `from` but its frames' code; `sets` the numbered
 # corrections 1, 2 ... in the flash (set 0 is always nought), a cell left
 # out 0; `default` the set a start without a kept one takes.
@@ -1389,7 +1392,42 @@ def tel9_code(version, path=None):
     return out
 
 
-MAP_FIELDS = ("spark", "air", "closed", "closed_load", "cut_load", "cap")
+MAP_FIELDS = ("spark", "air", "closed", "closed_load", "cut_load", "cap", "fuel")
+
+
+def fuel_moved(maps, moved):
+    """The four fuel maps with a recipe's `fuel` cells moved: refuses a
+    cell that does not hold what its pair says it does, and a byte out of
+    124 to 140."""
+    out = {c: [list(r) for r in rows] for c, rows in maps.items()}
+
+    def put(c, i, j, pair, where):
+        if (not isinstance(pair, list) or len(pair) != 2
+                or not all(isinstance(v, int) and not isinstance(v, bool) for v in pair)):
+            raise ValueError(f"{where}: not [the byte in `from`'s map, the new one]: {pair!r}")
+        if out[c][i][j] != pair[0]:
+            raise ValueError(f"{where}: `from`'s byte is {out[c][i][j]}, {pair[0]} here")
+        if not 124 <= pair[1] <= 140:
+            raise ValueError(f"{where}: {pair[1]} is not 124 to 140")
+        out[c][i][j] = pair[1]
+
+    if not isinstance(moved, dict) or not moved or set(moved) - {"1", "2", "3", "4"}:
+        raise ValueError("`fuel` names cylinders, 1 to 4")
+    for c, rows in moved.items():
+        for rpm, row in rows.items():
+            if rpm == "idle":
+                for i in (0, 1):
+                    for j in range(len(CYL_FUEL_LOAD)):
+                        put(int(c), i, j, row, f"cylinder {c}, the idle")
+                continue
+            if int(rpm) not in CYL_FUEL_RPM[2:]:
+                raise ValueError(f"cylinder {c}: no row at {rpm} rpm over the idle's")
+            for load, pair in row.items():
+                if int(load) not in CYL_FUEL_LOAD:
+                    raise ValueError(f"cylinder {c}, {rpm} rpm: no column at load {load}")
+                put(int(c), CYL_FUEL_RPM.index(int(rpm)), CYL_FUEL_LOAD.index(int(load)), pair,
+                    f"cylinder {c}, {rpm} rpm, load {load}")
+    return {c: tuple(tuple(r) for r in rows) for c, rows in out.items()}
 
 
 def tune_recipe(entry, recipes):
@@ -1410,7 +1448,11 @@ def tune_recipe(entry, recipes):
         maps = entry["maps"]
         if not isinstance(maps, dict) or not maps or set(maps) - set(MAP_FIELDS):
             raise ValueError(f"`maps` holds {', '.join(MAP_FIELDS)}, one of them at least")
-        base = spark_recipe({**maps, "from": entry["from"], "release": release}, recipes)
+        fuel = maps.get("fuel")
+        base = spark_recipe({**{k: v for k, v in maps.items() if k != "fuel"},
+                             "from": entry["from"], "release": release}, recipes)
+        if fuel is not None:
+            base["cylfuel"] = fuel_moved(base["cylfuel"], fuel)
     sets = m59tune.sets_of(entry.get("sets", []))
     default = entry.get("default", 0)
     m59tune.data_bytes(sets, default)         # refuses a step out of its limits
@@ -2052,6 +2094,16 @@ def shaped_cells(name):
         import m59tune
         allowed.update(range(m59tune.DATA, m59tune.DATA_END))
     return allowed
+
+
+def own_idle(release):
+    """The idle's four a released image has in its own maps, in the firing
+    order (1, 3, 4, 2), by its number on 0x6B2; None for a number no
+    recipe has or one without a map for each cylinder."""
+    for r in RECIPES.values():
+        if r.get("fuelsave") == release and r.get("cylfuel"):
+            return tuple(r["cylfuel"][c][0][0] for c in CYL_ORDER)
+    return None
 
 
 # --------------------------------------------------------------- checks

@@ -1391,6 +1391,20 @@ class TheTrimReplayed(OnTheImage):
                                             {1: 128, 3: 138, 4: 134, 2: 128},
                                             reach=6))      # 138 + 2 is the top
 
+    def test_two_steps_at_once_where_they_stand_far_apart(self):
+        none, base = {c: 0 for c in CYL}, {1: 131, 3: 132, 4: 134, 2: 131}
+        far = {1: 0.0, 3: 0.5, 4: 0.0, 2: -0.4}
+        self.assertEqual(cylfuel.trim_far(far, none, base, (3, 2), 0.9), 2)
+        self.assertEqual(cylfuel.trim_far(far, none, base, (3, 2), 0.91), 1)
+        self.assertEqual(cylfuel.trim_far(far, none, base, (3, 2), None), 1)
+        # a target is read into the distance; no room for two is one
+        self.assertEqual(cylfuel.trim_far(far, none, base, (3, 2), 0.9, target={3: 0.1}), 1)
+        self.assertEqual(cylfuel.trim_far(far, {**none, 3: 3}, base, (3, 2), 0.9), 1)
+        self.assertEqual(cylfuel.trim_far(far, none, {**base, 2: 125}, (3, 2), 0.9), 1)
+        track = cylfuel.trim_replay(self.evals({**far, 3: 0.6}, 1, 8), base, self.SLOPE, n=8,
+                                    double=0.9)
+        self.assertEqual(track[1][1], {1: 0, 3: 2, 4: 0, 2: -2})
+
     def test_the_replay_walks_the_roughest_level_and_stops(self):
         rough = {1: -0.2, 3: 0.9, 4: -0.2, 2: -0.5}
         base = {1: 130, 3: 128, 4: 130, 2: 128}

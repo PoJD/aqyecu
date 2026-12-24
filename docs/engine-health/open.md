@@ -160,12 +160,13 @@ closed at his word** (`refuted.md` D20).
   CAN*): two steps earlier at 4,000 and 4,600 rpm and one at 5,000 hold his 0.3
   knocks a 10 s in cold air, two more are over it; in air of 30 °C one knock at
   4,572 rpm. **His word: both into the next image, the warm air answered by the
-  intake-air map** (`plan.md`, *Next*).
+  intake-air map** — release 11, built 24/12, not in the car yet (`plan.md`, *Next*).
 - **The trim's restlessness is not chance** (S1, *The trim on release 10*): a
   stop begins on the four the last one ended with and asks for another — the
   need moves within a stop by one to two steps on 2 and 4 —, and 1 stands at its
-  reach because the centre, B, lies beside what the engine asks for. What to
-  do is `../proposals.md` C39, his to decide.
+  reach because the centre, B, lies beside what the engine asks for. **Release 11
+  has the centre at 131 / 127 / 136 / 134 and a step of two from 0.9 of a unit**
+  (his word, 24/12).
 - The fault page empty on all eleven, the lamp only at the bulb checks; 032
   0 / 0 (the write) → −5.47 / +5.47 after `120`, −6.25 / +8.59 at the end.
   **The ranking unchanged.**
@@ -1060,12 +1061,13 @@ straight, no time and no hysteresis in it off the idle (the routine
 read to its end). What the image leaves — the flips under load 26, the
 switch itself — is `../proposals.md` C30 and, since its drive, release 9 (above); C25's gate last.
 
-**Next** (`plan.md` Part 1): **release 11, built in the cloud on his word**
+**Next** (`plan.md` Part 1): **the write of release 11, built on his word**
 (*the owner*, 24/12): the fuel and the spark of the night in the maps, the warm
-air's knock answered by the intake-air map, the trim as he decides
-(`../proposals.md` C39); then one captured drive, the pulls and the warm stop
-both. The converter is on 7.2 since 24/12, Air right with it; its check on the
-display is `plan.md`'s. Then the spring's soak (Step 3). **The
+air's knock answered by the intake-air map, the trim's centre at 131 / 127 /
+136 / 134 with a step of two; then one captured drive, the pulls and the warm
+stop both. The converter is on 7.2 since 24/12, Air right with it; **7.3 is ready**
+(CylConfig counted from the four the image says are its own), its flash and its
+check on the display `plan.md`'s. Then the spring's soak (Step 3). **The
 trim stays running** (*the owner*, 22/12); on `115` nothing asks for
 FIX any more, and the brake's gesture is the way to it
 at any time. C18 and C14 are done.
@@ -2534,7 +2536,9 @@ B, two steps
     **Each is worth a tenth of a unit; the trim itself is worth six.** A
     centre put where the engine asks does what a wider reach does. Two steps
     from 0.6 gain no more than from 0.9 and take more of them back. A replay on
-    the fit's line, not the engine. The choice: `../proposals.md` C39.
+    the fit's line, not the engine. **The bold line is in release 11** (his word,
+    24/12; `../../ecu/README.md`, *Release 11*); the one under it is
+    `../proposals.md` C39.
   - **The weak strokes of the night's long stops by the mark, a thousand**:
     `120` (10 min) 2.8 / 2.8 / 2.5 / 3.0, `130` (16 min) 1.6 / 4.1 / 2.7 / 0.9;
     the ECU's misfires 1.1 and 0.9 a minute; the grade 40 and 33, `130`'s
@@ -4751,7 +4755,7 @@ as it stands at 2,350 rpm and `A6` 57, on 1 / 2 / 3 / 4:
   the A/D scan's place — 3 ms after every key-on on `102`–`116`, slipping once
   the engine has passed about 5,000 rpm (`109`: 3 to 6 or 7) — and at the most
   that makes 21° of it; the frames of `-tel9` do not send the place. The purge
-  valve is not it. Sending it again is `../proposals.md` C40.
+  valve is not it. Release 11 sends the place again (0x6B6's page 9).
 
 **The spark over CAN** (the same night, `120`, `128`–`130`; `tools/tunestep.py`;
 full throttle in 4th and 5th where the step acts; a step 0.75 °CA earlier).

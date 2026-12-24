@@ -791,7 +791,8 @@ def stop_rows(path, minutes=None, four=None, cold=False):
 
 def ages_of(ring, a, b):
     """The probe's age at its quarters from second a to b of the ring; None
-    where the capture does not say it (a -tel9 image sends no scan's place)."""
+    where the capture does not say it (release 10 sends no scan's place; 11 and on
+    every 0.36 s, 0x6B6's page 9)."""
     at = [t for _, t, _, _ in ring]
     ages = sorted(g for _, _, _, g in ring[bisect.bisect_left(at, a):bisect.bisect_left(at, b)]
                   if g is not None)

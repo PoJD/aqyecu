@@ -45,6 +45,7 @@ import canlog  # noqa: E402
 import ecuframe  # noqa: E402
 from busframes import m59bus, m59tune  # noqa: E402
 from ecuframe import m59tel  # noqa: E402
+import m59img  # noqa: E402
 
 FAST, CYL, REST = m59bus.FAST, m59bus.CYL, m59bus.REST
 OLDER = (m59tel.CAN_ID, m59tel.CAN_ID2, m59tel.CAN_ID4)
@@ -74,6 +75,16 @@ def within(mask):
 def own_factor(v, ctx):
     """128, or the cylinder's byte of 0x6B2."""
     return v == 128 or v in ctx.get("four", {}).values()
+
+
+def own_byte(c):
+    """The image's own idle byte of cylinder c, by its recipe's maps."""
+    return lambda v, ctx: v == ctx.get("own", {}).get(c)
+
+
+def a_place(v, _):
+    """A place in the A/D scan's table (`m59bus.scan_age`)."""
+    return m59bus.scan_age(v) is not None
 
 
 ANY = span(0, 0xFFFF)
@@ -106,6 +117,7 @@ CELLS = {
     "evap_duty": (one(0), None), "evap_lambda": (one(0), None), "evap_flow": (one(0), None),
     "cleared": (span(0, 20), span(0, 20)),
     "run_time": (ANY, ANY), "since": (one(0), None), "misf_sum": (one(0), None),
+    **{f"own{c}": (own_byte(c), own_byte(c)) for c in (1, 2, 3, 4)}, "scan": (a_place, a_place),
 }
 #: What the ECU's memory holds after a write or a battery off.
 FRESH = {"adapt_add": 0, "adapt_mul": 128, "altitude": 115, "band": 0, "ready": 0x6D,
@@ -202,7 +214,7 @@ def behind_a_gap(got):
     return sum(alone), len(alone)
 
 
-def rates(look, got, span_s):
+def rates(look, got, span_s, last):
     """The three frames by the ECU's own counter: how many it sent, how many
     came, none twice, the longest silence."""
     fast = got[FAST]
@@ -237,9 +249,9 @@ def rates(look, got, span_s):
     bad = sum(1 for _, f in got[REST]
               if m59bus.due(f["counter"]) != (True, f["page"] == 0))
     look.line(not bad, "0x6B6 turns", f"{bad} of {len(got[REST])} pages on a pass that is not theirs")
-    by_page = [sum(1 for _, f in got[REST] if f["page"] == p) for p in range(m59bus.LAST_PAGE + 1)]
+    by_page = [sum(1 for _, f in got[REST] if f["page"] == p) for p in range(last + 1)]
     look.line(min(by_page) >= 5 or (None if span_s < 20 else False), "0x6B6 pages",
-              "0 to 8 came " + " / ".join(map(str, by_page)) + " times")
+              f"0 to {last} came " + " / ".join(map(str, by_page)) + " times")
 
 
 def cell(look, name, values, rule, ctx, field, idle, tag=""):
@@ -389,14 +401,16 @@ def look_at(path, release, idle, out):
     if min(map(len, got.values())) < 100:
         return look.verdict(stage)
     _, bursts, second = ecuframe.read_both(path, frames)
-    rates(look, got, t1 - t0)
+    last = m59bus.last_page(release)
+    rates(look, got, t1 - t0, last)
     bt = [t for t, _ in bursts]
     for t, d in got[CYL]:                      # the idle's row of the factor's map alone
         near = [r for _, r in bursts[bisect.bisect_left(bt, t - 0.1):bisect.bisect_right(bt, t + 0.1)]]
         d["slow"] = bool(near) and max(near) <= IDLE_ROW
-    ctx = {"four": own_state(look, path, frames, second, release, t0, t1)}
+    ctx = {"four": own_state(look, path, frames, second, release, t0, t1),
+           "own": dict(zip((1, 3, 4, 2), m59img.own_idle(release) or ()))}
     k = 1 if idle else 0
-    for can_id, page in [(FAST, None), (CYL, None)] + [(REST, p) for p in range(m59bus.LAST_PAGE + 1)]:
+    for can_id, page in [(FAST, None), (CYL, None)] + [(REST, p) for p in range(last + 1)]:
         if page == m59bus.FAULT_PAGE or page in m59bus.TUNE_PAGES:
             continue
         print(f"  0x{can_id:03X}" + ("" if page is None else f" page {page}"), file=out)

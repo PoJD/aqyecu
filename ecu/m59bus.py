@@ -40,6 +40,7 @@ OBJECTS = {FAST: 0xE890, CYL: 0xE8B0, REST: 0xE8E0}   # message objects 9, 11, 1
 
 # ---- where the code stands (bank 8; the ring's place is left erased)
 CODE = 0x23610                    # behind the trim with its targets
+OWN_CODE = 0x23010                # behind `m59tel.SEL`'s: page 9 (`build_own`)
 END = 0x24000
 # ---- the tuning's record, as `m59tune.py` keeps it; sent as it stands
 TUNE = 0xC730                     # fourteen bytes of the kept window
@@ -49,7 +50,8 @@ TURN = t.SPARE6                   # object 10's E8AC: the page of `REST` sent la
 
 Field = collections.namedtuple("Field", "name kind addr at what")
 #: kinds: "word" a 16-bit cell, low byte first; "byte" an 8-bit cell; "reg"
-#: a register; "spark" the ignition byte as VCDS shows it (003.4: register
+#: a register; "own" the image's own idle byte, from its map (`addr` the
+#: cylinder's place in the firing order); "spark" the ignition byte as VCDS shows it (003.4: register
 #: 7F, or `IDLE_SPARK` while the spark is fired by time); "w1", "b1", "b2"
 #: a cell by the cylinder's place in the firing order: a word, a byte in a
 #: word's room, a byte in a byte's.
@@ -107,8 +109,16 @@ REST_PAGES = {
              for k in range(7)),
     8: tuple(Field(f"tune{k + 7}", "byte", TUNE + k + 7, k + 1, "the tuning's record, its other half")
              for k in range(7)),
+    9: (Field("own1", "own", 0, 1, "the image's own idle byte for cylinder 1, from its fuel map"),
+        Field("own3", "own", 1, 2, "for cylinder 3"),
+        Field("own4", "own", 2, 3, "for cylinder 4"),
+        Field("own2", "own", 3, 4, "for cylinder 2"),
+        Field("scan", "byte", t.SCAN_AT, 5, "the A/D scan's place as 0x6B4 took the front probe: a pointer's low byte, A2 + 4 an entry"),
+        Field("spare9a", "spare", None, 6, "sent as 0"),
+        Field("spare9b", "spare", None, 7, "sent as 0")),
 }
-FAULT_PAGE, TUNE_PAGES, LAST_PAGE = 6, (7, 8), 8
+FAULT_PAGE, TUNE_PAGES, OWN_PAGE, LAST_PAGE = 6, (7, 8), 9, 9
+OWN_RELEASE = 11                  # the first release that sends page 9
 SIGNED = {"adapt_add", "rear_term", "evap_lambda", "spark_tune"}
 #: b0's high half, as (name, bit, bits): the cylinder counter counts the
 #: ignitions (0-3); `nocount` 1 while the misfire detection does not count
@@ -124,6 +134,22 @@ WIDE = ("word", "w1")
 def place_of(cylinder):
     """A cylinder's place in the firing order, 0 to 3."""
     return t.FIRING.index(cylinder)
+
+
+def last_page(release):
+    """The last of 0x6B6's pages that an image of a release sends: 8 to
+    release 10, 9 from 11 on."""
+    return LAST_PAGE if release >= OWN_RELEASE else OWN_PAGE - 1
+
+
+def scan_age(scan):
+    """How old 0x6B4's front probe was as it was taken, in runs of the
+    A/D scan (ms, 0 to 9), from page 9's byte; None for a byte that is no
+    place in the table (`m59tel.SCAN_TABLE`)."""
+    at = scan - (t.SCAN_TABLE[0] & 0xFF) & 0xFF
+    if at & 3 or at >= t.SCAN_TABLE[1] - t.SCAN_TABLE[0]:
+        return None
+    return t.probe_age(at >> 2)
 
 
 def due(counter):
@@ -285,6 +311,8 @@ def emit_fast(a):
     a.stb_mem(F6, d)
     for f in FAST_FIELDS:
         _fill(a, f, d + f.at, "f")
+        if f.name == "front":            # how old that conversion is: page 9 says it
+            a.stb_mem(t.SCAN, t.SCAN_AT)
     _send(a, FAST)
 
 
@@ -327,7 +355,7 @@ def emit_rest(a):
     a.ldb_mem(F0, TURN)
     a.incb(F0)
     a.cmpb_imm(F0, LAST_PAGE + 1)
-    a.jnc("r_in")                        # a borrow: 0 to 8
+    a.jnc("r_in")                        # a borrow: 0 to the last
     a.ldb_imm(F0, 1)
     a.label("r_in")
     a.cmpb_imm(F0, 0)
@@ -342,6 +370,9 @@ def emit_rest(a):
     a.stb_mem(F7, d)
     a.ldb(F7, F0)                        # which page
     for n, fields in REST_PAGES.items():
+        if n == OWN_PAGE:                # the last, and none of the others: its own part
+            a.lcall(m96dis.logical(OWN_CODE))
+            continue
         a.cmpb_imm(F7, n)
         a.jne(f"r_not{n}")
         if n == FAULT_PAGE:
@@ -349,8 +380,7 @@ def emit_rest(a):
         else:
             for f in fields:
                 _fill(a, f, d + f.at)
-            if n != LAST_PAGE:
-                a.jump("r_send")
+            a.jump("r_send")
         a.label(f"r_not{n}")
     a.label("r_send")
     _send(a, REST)
@@ -362,6 +392,28 @@ def emit_rest(a):
 
 
 SHOWN_AT = t.SHOWN                       # object 10's second data byte, as before
+
+
+def build_own():
+    """Page 9 into 0x6B6's object, which the caller holds: (the assembler,
+    its bytes), for erased flash at `OWN_CODE`. The four are read from the
+    maps each time, as a FIX and the boot read them (`m59tel.build_sel`'s
+    `own4`), whatever is in use. Uses F0, F1, F6 and F7."""
+    d = OBJECTS[REST] + 7
+    a = Asm(m96dis.logical(OWN_CODE))
+    first = REST_PAGES[OWN_PAGE][0].at
+    a.ldbze_imm(F0, 4)
+    a.label("w_map")
+    a.ldbze(F6, F0)
+    a.add(F6, F6)
+    a.ld_idx(F6, t.CYL_PTRS - 2, F6)
+    a.ldb_short(F7, t.MAP_IDLE, F6)
+    a.stb_idx(F7, d + first - 1, F0)
+    a.djnz(F0, "w_map")
+    for f in REST_PAGES[OWN_PAGE][4:]:
+        _fill(a, f, d + f.at)
+    a.ret()
+    return a, a.finish()
 
 
 def build(run=None, sel=None):
@@ -468,12 +520,13 @@ def freeze(version, path=FROZEN):
 
 def cells_of(can_id, page=None, cylinder=None):
     """[(byte of the frame, the cell's address)] a frame is filled from,
-    b0 aside; the fault page's and a spare byte left out."""
+    b0 aside; the fault page's, a spare byte and the image's own four
+    (flash, not a cell) left out."""
     fields = {FAST: FAST_FIELDS, CYL: CYL_FIELDS}.get(can_id) or REST_PAGES[page]
     p = place_of(cylinder) if cylinder else 0
     out = []
     for f in fields:
-        if f.kind == "spare":
+        if f.kind in ("spare", "own"):
             continue
         at = {"w1": 2 * p, "b1": 2 * p, "b2": p}.get(f.kind, 0) + (
             f.addr if f.addr is not None else APPLIED)
@@ -568,8 +621,10 @@ def checks(img=None):
         def cells():
             c = {k: rnd.randrange(256) for fs in (FAST_FIELDS, *(
                  REST_PAGES[p] for p in REST_PAGES if p != FAULT_PAGE and p not in TUNE_PAGES))
-                 for f in fs if f.addr is not None
+                 for f in fs if f.addr is not None and f.kind != "own"
                  for k in range(f.addr, f.addr + (2 if f.kind in WIDE else 1))}
+            c.pop(t.SCAN_AT)               # the code's own cell, from the scan's register
+            c[t.SCAN] = rnd.randrange(256)
             c.update({x: rnd.randrange(256) for x in range(0xCBF0, 0xCBF8)})
             c.update({x: rnd.randrange(256) for x in range(0xCC06, 0xCC0E)})
             c.update({x: rnd.randrange(256) for x in range(0xCDF7, 0xCDFF)})
@@ -602,7 +657,11 @@ def checks(img=None):
             if page == FAULT_PAGE:
                 return True
             mem = {**{TUNE + k: ecu.kam[TUNE - t.KAM[0] + k] for k in range(TUNE_SIZE + 1)},
-                   **c}
+                   **c, t.SCAN_AT: ecu.can.get(t.SCAN_AT)}
+            if can_id == REST and page == OWN_PAGE and got[1:5] != bytes(t.DESK_IDLE):
+                return False
+            if can_id == FAST and mem[t.SCAN_AT] != c[t.SCAN]:
+                return False
             if can_id == FAST and c[t.TIMED[0]] >> t.TIMED[1] & 1:
                 mem[0x7F] = c[t.IDLE_SPARK]
             spare = {f.at for f in REST_PAGES.get(page, ()) if f.kind == "spare"} \
@@ -630,7 +689,7 @@ def checks(img=None):
         turn = [p for p in seen if p]
         out.append(("before the start, 64 bursts of random cells: 0x6B4 and 0x6B5 on every "
                     "one, 0x6B6 on the odd ones, each byte its cell's; page 0 every other "
-                    "time, pages 1 to 8 round and round between",
+                    f"time, pages 1 to {LAST_PAGE} round and round between",
                     good and seen.count(0) == 16 and all(
                         y == x % LAST_PAGE + 1 for x, y in zip(turn, turn[1:]))))
         out.append(("each object held while its bytes move and asked to send last, once "
@@ -647,7 +706,7 @@ def checks(img=None):
         ecu.burst()
         good, held, whole, seen, cost = True, True, True, [], []
         regs = {t.F2: 0x11, t.F2 + 1: 0x22, t.F4: 0x33, t.F5: 0x44, F6: 0x55, F7: 0x66}
-        for k in range(1, 65):
+        for k in range(1, 81):
             c = {x: v for x, v in cells().items()}
             b = (ecu.step + k) & 15
             n = bank6(ecu, b, c)
@@ -668,10 +727,10 @@ def checks(img=None):
                 seen.append(page)
                 good &= (page == 0) == zero and holds(ecu, REST, {**c2, t.CLEARED: 0}, b, page)
             cost.append(n + ecu.n)
-        out.append(("with the engine running, 64 passes: 0x6B4 from the pass's start (bank "
+        out.append(("with the engine running, 80 passes: 0x6B4 from the pass's start (bank "
                     "6), 0x6B5 and 0x6B6 behind the dispatcher (bank 8), byte for byte the "
                     "cells of their moment, the same order of pages", good
-                    and {0, *range(1, 9)} == set(seen)))
+                    and set(range(LAST_PAGE + 1)) == set(seen)))
         out.append((f"objects held and asked last there too; registers F2-F7 and the stack "
                     f"as they came, nothing of the ECU's written; {min(cost)} to {max(cost)} "
                     f"instructions a pass with 0x6B2, the trim and the tuning's nought in "
@@ -708,7 +767,7 @@ def checks(img=None):
                     good &= d[1:] == want
                 shown = d[2]
         out.append(("the fault page: three records in three parts each, one after another, "
-                    "as `m59tel.fault_page` has them; a record every 0.96 s",
+                    f"as `m59tel.fault_page` has them; a record every {0.12 * LAST_PAGE:.2f} s",
                     good and parts[:9] == [((parts[0][0] + (parts[0][1] + k) // 3) % 3,
                                             (parts[0][1] + k) % 3) for k in range(9)]))
     if img is not None:
@@ -724,7 +783,8 @@ def _checks_image(img):
                  "bank 6": ((t.PASS_PATCH, t.build_pass(True)[1]),),
                  "bank 7": ((t.WRAP, t.build_wrap()[1]),),
                  "bank 8": ((t.SEL, t.build_sel()[1]), (t.TRIM, t.build_trim()[1]),
-                            (CODE, build()[1]), (m59tune.CODE, m59tune.build()[1])),
+                            (OWN_CODE, build_own()[1]), (CODE, build()[1]),
+                            (m59tune.CODE, m59tune.build()[1])),
                  "the common area": ((t.TRAMP, t.build_tramp()[1]),
                                      (m59tune.DATA, m59tune.data_bytes()))}
         spans = sorted((at, at + len(c)) for ps in parts.values() for at, c in ps)
@@ -769,7 +829,7 @@ def layout():
 
 def _line(f):
     b = f"b{f.at}-{f.at + 1}" if f.kind in WIDE else f"b{f.at}"
-    cell = ("-" if f.kind == "spare" else f"{f.addr or APPLIED:04X}"
+    cell = ("-" if f.kind == "spare" else "map" if f.kind == "own" else f"{f.addr or APPLIED:04X}"
             + {"w1": "+2p", "b1": "+2p", "b2": "+p"}.get(f.kind, ""))
     return f"  {b:<5} {cell:<8} {f.name:<14} {f.what}"
 

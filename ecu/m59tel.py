@@ -398,6 +398,8 @@ TRIM_ZERO, TRIM_LOW, TRIM_HIGH = 0x7800, 0x7810, 0x87F0   # a roughness word and
 #                                   held to 8 units either way, less ZERO, a 16th a count
 TRIM_DEAD = 1229                  # 0.3 units between the roughest's sum and the smoothest's
 TRIM_REACH = 4                    # steps of the image's own byte, either way
+TRIM_DOUBLE = 3687                # 0.9 units between the same two: a step of two (`...-tel9`'s
+#                                   code from version 2 on, release 11; the owner, 24/12/2026)
 DESK_TRIM = bytes((0, 30, 0))     # the desk's limits: standing, to 1,200 rpm, any coolant
 # -- a target of each cylinder's own (README, *The trim's target*; the owner,
 # 22/12/2026): inside `with target():` four words of the image are added
@@ -456,6 +458,10 @@ def tel8(ring=True):
 # owner, 23/12/2026)
 TUNE_KEY = ord("T")               # b0 of a request on `CLEAR_ID` for the tuning
 TUNE_ROOM = (0xC730, 0xC750)      # its bytes of the kept window (`m59tune.py`)
+TRIM9 = 0x230D0                   # `TRIM` from version 2 of its code on (`tel9_code.json`): the
+#                                   ring's place is free, and the step of two needs the room
+SCAN_AT = OBJ + 0x12              # object 10's first arbitration byte, E8A2 (the object is never
+#                                   valid): the scan's place as 0x6B4 took the front probe
 _TEL9 = False
 
 
@@ -464,7 +470,7 @@ def _cells9():
     before them does: objects 9, 11 and 14, the two cells of `REST`'s
     turn, the tuning's room in the kept window."""
     return {*range(OBJ, OBJ + 15), *range(OBJ2, OBJ2 + 15), *range(OBJ6, OBJ6 + 15),
-            SPARE6, SHOWN, *range(*TUNE_ROOM)}
+            SPARE6, SHOWN, SCAN_AT, *range(*TUNE_ROOM)}
 
 
 def _tick():
@@ -490,15 +496,19 @@ def tel9():
     sends nothing itself -- it goes on to the clearing, whose way into
     bank 8 (`build_tramp`) comes in at `b_wait`; bank 6's hook sends
     0x6B4 at the pass's start; the dispatcher's jump into bank 8 goes to
-    `b_run`. No ring, no second frame's code in banks 5 and 6."""
-    global _TEL9, CLEAR_PATCH
+    `b_run`. No ring, no second frame's code in banks 5 and 6. **The code
+    is the last version's** (`tel9_code.json`; an older one stands there
+    as bytes): version 2, release 11's, has the image's own four and the
+    scan's place on 0x6B6's page 9, and the trim's step of two
+    (`TRIM_DOUBLE`) in a part that begins at `TRIM9`."""
+    global _TEL9, CLEAR_PATCH, TRIM
     with tel8(ring=False):
-        was = _TEL9, CLEAR_PATCH
+        was = _TEL9, CLEAR_PATCH, TRIM
         try:
-            _TEL9, CLEAR_PATCH = True, PATCH2
+            _TEL9, CLEAR_PATCH, TRIM = True, PATCH2, TRIM9
             yield
         finally:
-            _TEL9, CLEAR_PATCH = was
+            _TEL9, CLEAR_PATCH, TRIM = was
 
 
 Field = collections.namedtuple("Field", "name kind addr at what")
@@ -2147,6 +2157,25 @@ def trim_near(four, own):
             and sum(four) == sum(own))
 
 
+def trim_steps(sums, four, own, double=None):
+    """`trim_move()` with how many steps the two move by: (the place that
+    gains, the place that gives, 1 or 2), or None. **Two where their sums
+    stand `double` apart** (`TRIM_DOUBLE`; None: never, the trim to
+    release 10) and the four with two steps in them are `trim_near` the
+    image's -- else one, where that is."""
+    hi = max(range(4), key=lambda k: (sums[k], -k))
+    lo = min(range(4), key=lambda k: (sums[k], k))
+    if sums[hi] - sums[lo] < TRIM_DEAD:
+        return None
+    for n in (2, 1) if double is not None and sums[hi] - sums[lo] >= double else (1,):
+        after = list(four)
+        after[hi] += n
+        after[lo] -= n
+        if trim_near(after, own):
+            return hi, lo, n
+    return None
+
+
 def trim_move(sums, four, own):
     """The rule at a window's end, as the code has it: (the place that
     gains a step, the place that gives one) in the firing order, or None.
@@ -2160,16 +2189,8 @@ def trim_move(sums, four, own):
     on means. With a target of each cylinder's own the sums come with
     the targets' words in them (`Trim8`'s `start`), and the rule is this
     one."""
-    hi = max(range(4), key=lambda k: (sums[k], -k))
-    lo = min(range(4), key=lambda k: (sums[k], k))
-    if sums[hi] - sums[lo] < TRIM_DEAD:
-        return None
-    after = list(four)
-    after[hi] += 1
-    after[lo] -= 1
-    if not trim_near(after, own):
-        return None
-    return hi, lo
+    move = trim_steps(sums, four, own)
+    return move and move[:2]
 
 
 class Trim8:
@@ -2178,9 +2199,13 @@ class Trim8:
     four, `four` the bytes in use (both in the firing order). `start`:
     what a window's end adds to the four sums before the rule
     (`target_starts`; the code inside `with target():`), each held at
-    0xFFFF -- the sums are left so, as the code leaves its cells."""
+    0xFFFF -- the sums are left so, as the code leaves its cells.
+    `double`: from how far apart a step is of two (`trim_steps`); left
+    out, as the code has it where the object is made -- `TRIM_DOUBLE`
+    inside `with tel9():`, never outside it."""
 
-    def __init__(self, own, four=None, limits=DESK_TRIM, start=(0, 0, 0, 0)):
+    def __init__(self, own, four=None, limits=DESK_TRIM, start=(0, 0, 0, 0), double=...):
+        self.double = (TRIM_DOUBLE if _TEL9 else None) if double is ... else double
         self.own, self.four = tuple(own), list(four or own)
         self.limits = bytes(limits)
         self.start = tuple(start)
@@ -2210,11 +2235,11 @@ class Trim8:
         if self.n:
             return None
         self.sums = [min(s + g, 0xFFFF) for s, g in zip(self.sums, self.start)]
-        move = trim_move(self.sums, self.four, self.own)
+        move = trim_steps(self.sums, self.four, self.own, self.double)
         if move:
-            self.four[move[0]] += 1
-            self.four[move[1]] -= 1
-        return move
+            self.four[move[0]] += move[2]
+            self.four[move[1]] -= move[2]
+        return move and move[:2]
 
 
 def build_trim(sel=None):
@@ -2246,7 +2271,9 @@ def build_trim(sel=None):
     smoothest's one down, written as a record of the ECU's own four
     (`commit`, the kind a RESTORE writes) and only then into object 13,
     held and sealed again. An evaluation outside the conditions leaves
-    the sums waiting and the settling to begin again.
+    the sums waiting and the settling to begin again. **Inside `with
+    tel9():` the step is of two where the two sums stand `TRIM_DOUBLE`
+    apart** (release 11), and of one where two would pass a limit.
 
     The sums, the count, the batch seen last and the settling are
     `WORK`'s eleven bytes of the kept window (release 5; the audit's
@@ -2465,6 +2492,16 @@ def build_trim(sel=None):
     a.sub(F2, F4)
     a.cmp_imm(F2, TRIM_DEAD)
     a.jnc("t_near")                      # a borrow: within the dead band
+    if _TEL9:
+        # ---- F4 how many steps: two from `TRIM_DOUBLE` on, and one after all
+        #      where two do not stand `near`
+        a.ldb_imm(F4, 1)
+        a.cmp_imm(F2, TRIM_DOUBLE)
+        a.jnc("t_steps")                 # a borrow: under it
+        a.incb(F4)
+        a.label("t_steps")
+        a.push(F4)
+        a.push(F0)                       # and the two places
     # ---- the step: the four as a request's, the roughest's byte one up and
     #      the smoothest's one down -- and all four of them held to the
     #      trim's limits (`near`) before anything is written
@@ -2474,15 +2511,31 @@ def build_trim(sel=None):
         a.ldb_mem(F7, ST_BYTES + k)
         a.stb_mem(F7, REQ + 2 + k)
     a.ldb_idx(F7, REQ + 2, F0)
-    a.incb(F7)
+    if _TEL9:
+        a.addb(F7, F4)
+    else:
+        a.incb(F7)
     a.stb_idx(F7, REQ + 2, F0)
     a.ldb_idx(F7, REQ + 2, F2)
-    a.subb_imm(F7, 1)
+    if _TEL9:
+        a.subb_reg(F7, F4)
+    else:
+        a.subb_imm(F7, 1)
     a.stb_idx(F7, REQ + 2, F2)
     a.ld_imm(F2, REQ + 2)
     a.call("near")
-    a.cmpb_imm(F5, 0)
-    a.jne("t_out")                       # a byte past its reach or its range, or the
+    if _TEL9:
+        a.ldb(F6, F5)                    # its answer, over the two words off the stack
+        a.pop(F0)
+        a.pop(F4)
+        a.cmpb_imm(F6, 0)
+        a.je("t_take2")
+        a.djnz(F4, "t_steps")            # two steps would not stand: one
+        a.sjmp("t_out")
+        a.label("t_take2")
+    else:
+        a.cmpb_imm(F5, 0)
+        a.jne("t_out")                   # a byte past its reach or its range, or the
     #                                      four not the image's total: nothing moves
     a.ldb_imm(F7, OP_RESTORE)            # the record's kind: the ECU's own four
     a.stb_mem(F7, REQ + 1)
@@ -2663,18 +2716,21 @@ DISPLAY_B = (128, 138, 134, 128)
 DISPLAY_REACH = 4
 
 
-def cylconfig(four):
+def cylconfig(four, own=None):
     """The four-digit number the display shows (CylConfig, the converter's
     from 6.0) for four bytes in the firing order (1, 3, 4, 2): a digit a
     cylinder, in the cylinders' own order 1, 2, 3, 4 from the left, its
-    step from set B (`DISPLAY_B`), 5 being B's own -- B is 5555 --, 1111
-    to 9999; None when a byte is further than `DISPLAY_REACH` from B's --
-    the whole number unknown, never rounded."""
-    four = tuple(four)
+    step from the image's own four, 5 being that one's -- 5555 is the
+    image's own --, 1111 to 9999; None when a byte is further than
+    `DISPLAY_REACH` from it -- the whole number unknown, never rounded.
+    `own`: the image's own four in the firing order, as release 11 and
+    later send them (`m59bus.py`, page 9; the converter's 7.3); left out,
+    set B (`DISPLAY_B`), the four of releases 4 to 10, which send none."""
+    four, own = tuple(four), tuple(own or DISPLAY_B)
     if len(four) != 4 or any(abs(v - b) > DISPLAY_REACH
-                             for v, b in zip(four, DISPLAY_B)):
+                             for v, b in zip(four, own)):
         return None
-    d1, d3, d4, d2 = (5 + v - b for v, b in zip(four, DISPLAY_B))
+    d1, d3, d4, d2 = (5 + v - b for v, b in zip(four, own))
     d = (d1, d2, d3, d4)
     return 1000 * d[0] + 100 * d[1] + 10 * d[2] + d[3]
 
@@ -2922,6 +2978,7 @@ def placed(running=False, second=False, data=None):
             import m59bus
             import m59tune
             parts.append((m59bus.CODE, m59bus.build(a.labels["run"], a.labels["sel"])[1], {}))
+            parts.append((m59bus.OWN_CODE, m59bus.build_own()[1], {}))
             parts.append((m59tune.CODE, m59tune.build(a.labels)[1],
                           {m59tune.SPARK_HOOK: m59tune.spark_call()}))
             if data is None:
@@ -5590,6 +5647,7 @@ def checks_tel8(img=None, mode=None):
         ta, tc = build_trim(sa)
         ra, rc = build_ring(sa.labels["run"]) if ringed else (None, b"")
         w8 = build_wrap()[0]
+        by = 2 if _TEL9 else 1               # a step at two units' difference
         # ---- the code as written
         out.append((f"bank 8's part: {len(sc)} bytes at {SEL:05X} ({len(s7)} in `...-tel7`), "
                     f"before the ring at {RING:05X}; the trim: {len(tc)} bytes at {TRIM:05X} "
@@ -5793,10 +5851,11 @@ def checks_tel8(img=None, mode=None):
         kam_w = [i for i, (a, _) in enumerate(w)
                  if KAM[0] <= a < KAM[1] and a != MARK and not work(a)]
         st_w = [i for i, (a, _) in enumerate(w) if ST_BYTES <= a < ST_BYTES + 4]
-        want = (own[0], own[1] + 1, own[2] - 1, own[3])
+        want = (own[0], own[1] + by, own[2] - by, own[3])
         st4, _ = _boot_state(flash, ecu.kam, maps)
         out.append((f"256 evaluations with one cylinder a unit rougher and one a unit "
-                    f"smoother: its byte one up and the other's one down ({own} -> {want}), "
+                    f"smoother: its byte {'two' if by == 2 else 'one'} up and the other's as "
+                    f"many down ({own} -> {want}), "
                     f"the four's sum as it was; first the record of the ECU's own four "
                     f"written and read back, then object 13's four with the object held, "
                     f"sealed again -- IMAGE, locked, whole; the next boot holds them "
@@ -5838,21 +5897,47 @@ def checks_tel8(img=None, mode=None):
         good = (window(at_reach, (up, 0, 0, dn)) == at_reach          # the roughest at +4
                 and window(at_reach, (0, up, dn, 0)) == at_reach      # the smoothest at -4
                 and window(at_reach, (dn, 0, up, 0))
-                == (at_reach[0] - 1, at_reach[1], at_reach[2] + 1, at_reach[3])
+                == (at_reach[0] - by, at_reach[1], at_reach[2] + by, at_reach[3])
                 and window(ends, (dn, 0, 0, up), low_maps) == ends    # at 124: no lower
                 and window(ends, (0, up, dn, 0), low_maps) == ends    # at 140: no higher
-                and window(ends, (up, dn, 0, 0), low_maps) == (125, 139, 134, 130)
+                and window(ends, (up, dn, 0, 0), low_maps)
+                == (124 + by, 140 - by, 134, 130)
                 and window(own, (up, 0, 0, up))                       # the first of equals
-                == (own[0] + 1, own[1] - 1, own[2], own[3])           # either way
+                == (own[0] + by, own[1] - by, own[2], own[3])         # either way
                 and window(own, (up, 0, dn, up))
-                == (own[0] + 1, own[1], own[2] - 1, own[3])
+                == (own[0] + by, own[1], own[2] - by, own[3])
                 and window(own, (dn, 0, up, dn))
-                == (own[0] - 1, own[1], own[2] + 1, own[3]))
+                == (own[0] - by, own[1], own[2] + by, own[3]))
         out.append((f"no step past {TRIM_REACH} steps of the image's own byte either way, "
                     f"nor past {FUEL_LOW} or {FUEL_HIGH} (tried on an image whose own four "
                     f"stand 2 from the ends), and none at all when the roughest or the "
                     f"smoothest may not move; back towards the image's four at once; of "
                     f"two equal the first in the firing order", good))
+        if _TEL9:
+            # ---- the step of two: from where, and where it does not fit
+            edge = []
+            for more in (102, 103):          # 102 * 15 + 154 * 14 = 3686; 3687
+                ecu = started()
+                settled(ecu)
+                for i in range(256):
+                    evaluation(ecu, (0, 240 if i < more else 224, 112, 112))
+                edge.append(four_of(ecu))
+            o = own
+            fit = (window((o[0] + 3, o[1], o[2] - 3, o[3]), (up, 0, dn, 0))
+                   == (o[0] + 4, o[1], o[2] - 4, o[3])              # both a step from the reach
+                   and window((o[0] + 3, o[1], o[2], o[3] - 3), (up, 0, dn, 0))
+                   == (o[0] + 4, o[1], o[2] - 1, o[3] - 3)          # the roughest alone
+                   and window((o[0] + 3, o[1], o[2], o[3] - 3), (0, up, 0, dn))
+                   == (o[0] + 3, o[1] + 1, o[2], o[3] - 4)          # the smoothest alone
+                   and window((o[0] + 2, o[1], o[2] - 2, o[3]), (up, 0, dn, 0))
+                   == (o[0] + 4, o[1], o[2] - 4, o[3])              # just room for two
+                   and window((125, 139, 134, 130), (dn, up, 0, 0), low_maps) == ends)
+            out.append((f"the step of two (release 11): the two sums {TRIM_DOUBLE - 1} apart "
+                        f"move one step, {TRIM_DOUBLE} (0.9 units a mean) two; where two would "
+                        f"pass the reach of either or {FUEL_LOW} or {FUEL_HIGH} it is one, and "
+                        f"with room for just two it is two",
+                        edge == [(o[0] - 1, o[1] + 1, o[2], o[3]), (o[0] - 2, o[1] + 2, o[2], o[3])]
+                        and fit))
         # ---- a long run against the rule in Python
         rnd = random.Random(8)
         ecu = started()
@@ -6014,7 +6099,7 @@ def checks_tel8(img=None, mode=None):
                 evaluation(ecu, (dn, 0, 0, up))
             now = four_of(ecu)
             writes = [(a, v) for a, v in ecu.kam_writes() if a != MARK]
-            good &= now == (was[0] - 1, was[1], was[2], was[3] + 1)
+            good &= now == (was[0] - by, was[1], was[2], was[3] + by)
             start = bytearray(kam)
             start[MARK - KAM[0]] = RUN
             for cut in range(len(writes) + 1):
@@ -6073,13 +6158,13 @@ def checks_tel8(img=None, mode=None):
         last_s = sums_of(ecu) == [255 * 255, 255, 255 * 128, 255 * 129]
         evaluation(ecu, (most, least, 0, 0x10))
         top = (sums_of(ecu) == [65280, 256, 32768, 33024] and cell(ecu, T_N) == 0
-               and four_of(ecu) == (own[0] + 1, own[1] - 1, own[2], own[3]))
+               and four_of(ecu) == (own[0] + by, own[1] - by, own[2], own[3]))
         ecu = started()
         settled(ecu)
         for _ in range(256):
             evaluation(ecu, (0, least, 0x10, most))
         top &= (sums_of(ecu) == [32768, 256, 33024, 65280]
-                and four_of(ecu) == (own[0], own[1] - 1, own[2], own[3] + 1))
+                and four_of(ecu) == (own[0], own[1] - by, own[2], own[3] + by))
         out.append(("the sums as words: the window's first evaluation alone in them (255, "
                     "1, 128, 129), the second carried into the high byte (510), 255 of "
                     "them, and at 256 the highest sum a word can be asked to hold here, "
@@ -6118,7 +6203,7 @@ def checks_tel8(img=None, mode=None):
                              and stb == state6(learnt, SRC_IMAGE, release, locked=True))
         ecu = copy.deepcopy(base)
         evaluation(ecu, (0, up, dn, 0))
-        stepped = four_of(ecu) == (learnt[0], learnt[1] + 1, learnt[2] - 1, learnt[3])
+        stepped = four_of(ecu) == (learnt[0], learnt[1] + by, learnt[2] - by, learnt[3])
         out.append((f"a status the code cannot vouch for (the audit's A016.2): each of "
                     f"its {tried} bits changed just before the evaluation that ends a "
                     f"window with a step due -- cylinder 3's bit 3, the review's, among "
@@ -6513,10 +6598,11 @@ def checks_target(img=None, mode=None):
         out.append((f"a sum is held at FFFF: two cylinders at the count's top for a "
                     f"whole window ({255 * 256} each) and {TARGET_UNIT} more for the "
                     f"first leave {s_top[:2]} -- the first still the roughest, and it "
-                    f"gains the step ({own} -> {f_top})",
+                    f"gains the step{'' if model.double is None else ', of two'} ({own} -> {f_top})",
                     s_top[:2] == [0xFFFF, 255 * 256] and s_top == model.sums
                     and list(f_top) == model.four
-                    and f_top == (own[0] + 1, own[1], own[2] - 1, own[3])))
+                    and f_top == (own[0] + (1 if model.double is None else 2), own[1],
+                                  own[2] - (1 if model.double is None else 2), own[3])))
         # ---- a long run against the rule in Python
         rnd = random.Random(13)
         start = (TRIM_DEAD, 300, 0, 2000)

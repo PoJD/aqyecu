@@ -88,7 +88,9 @@ ecu/              the engine ECU (M5.9.2): Stage Z's image tools; no image
                   time runs at the car's own pace, `Ecu.pace()`, the
                   rest at the desk's quicker one), its verdict in
                   `ecu/preflash.json` committed with the image's
-                  changelog section; `flash_m59.py write` refuses an
+                  changelog section; `--changes maps` where the image moves
+                  its maps (each point held to what the two images' maps
+                  say); `flash_m59.py write` refuses an
                   image without one; `ecu/README.md`, *The whole ECU at
                   the desk*, *The gate before a write*. **The main spark map is read and
                   changed with `ecu/sparkmap.py`** (*the maintainer*,
@@ -172,7 +174,8 @@ ecu/              the engine ECU (M5.9.2): Stage Z's image tools; no image
                   requests kept and switching it off, 0x6B2 as
                   today): a step from the smoothest cylinder to the
                   roughest by the ECU's own roughness, on the fuel
-                  fit's line (`--signal`, `--centre`, `--carry`).
+                  fit's line (`--signal`, `--centre`, `--carry`; `--double 0.9`
+                  release 11's step of two).
                   **`recipe … --save RELEASE --probe --trim` makes a
                   `-tel8` image that does it** (*the maintainer*,
                   21/12 evening: built — the gesture's request FIX
@@ -222,8 +225,11 @@ ecu/              the engine ECU (M5.9.2): Stage Z's image tools; no image
                   driving** (*the maintainer*, 23/12: each step read on the
                   laptop at once, the values then kept or written as
                   final; **done the night of 23–24/12: the fuel kept in the ECU, the
-                  spark left at nought, both for release 11's maps**, `plan.md`,
-                  *Next*), `tools/ecutune.py` asking and
+                  spark left at nought, both in release 11's maps**
+                  (`m59tune.py recipe … --fold`, built 24/12, the write
+                  `plan.md`'s *Next*; from it on the image sends its own
+                  idle four, 0x6B6's page 9, and CylConfig 5555 is
+                  those)), `tools/ecutune.py` asking and
                   `tools/tunestep.py` saying go on, go back or done; how far the
                   spark stands from the ECU's own best, and what a step
                   brings, is `sparkmap.py best`
@@ -862,7 +868,7 @@ his phone. Check the platform and for a VCDS install; if unclear, ask once.
   a SET may be sent with the engine running too** (`--running`, *the
   maintainer*, 21/12 evening: C16 built into the same image; **from
   release 5 the ECU takes it only with the car standing at the idle**,
-  and every line at the car carries `--release 10`, the release in the
+  and every line at the car carries `--release 10` (`11` once that is written), the release in the
   ECU, which sends nothing to an image of another release) — on his
   word for that one request like every other; its lines go to him and into
   the session's commit; without `--confirm` it only listens. **Nothing

@@ -7,10 +7,13 @@ be written runs first on `m59ecu.py`, the whole ECU at the desk, from its
 reset, with the interrupts coming where they come:
 
     python3 ecu/preflash.py IMAGE ORIG --before THE_IMAGE_IN_THE_CAR \\
-        [--changes "RPM-RPM"] [--recipe NAME] [--write]
+        [--changes "RPM-RPM" | --changes maps] [--recipe NAME] [--write]
 
 `--before` is held to spark and injection beside it, cylinder by cylinder;
-where they may differ is said by `--changes`, engine speeds. `--write`
+where they may differ is said by `--changes`, engine speeds, or `maps`: at
+every point by as much as the two images' own maps (the main spark, the
+spark by the intake air, the fuel by cylinder) say, and no more -- the way
+for an image that moves them over the whole range. `--write`
 stores the verdict under the image's SHA-256 in `preflash.json`;
 **`flash_m59.py write` sends nothing without a passed one** made by the
 checks as they stand (`FORMAT`). The checks take about five minutes on
@@ -37,6 +40,7 @@ import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+import m59bus            # noqa: E402
 import m59ecu            # noqa: E402
 import m59tel as t       # noqa: E402
 import m59tune as tune   # noqa: E402
@@ -44,7 +48,7 @@ import m96cpu            # noqa: E402
 import m96dis            # noqa: E402
 from m59img import ORIGINAL_SHA256  # noqa: E402
 
-FORMAT = 2                          # raised when a check is added or made harder: an older
+FORMAT = 3                          # raised when a check is added or made harder: an older
 #                                     verdict is then no verdict
 VERDICTS = os.path.join(HERE, "preflash.json")
 FACTORY = (0x280, 0x288, 0x480, 0x488)
@@ -139,6 +143,20 @@ def four_of(image):
     return s and s["four"]
 
 
+def says_own(e, since, own, running=True):
+    """What is wrong with 0x6B6's page 9 since a time, on an image that
+    sends it: its four the image's own and, with the engine running, the
+    A/D scan's place one in its table."""
+    n = [d for d in frames(e, since)[m59bus.REST] if d[0] >> 4 == m59bus.OWN_PAGE]
+    if not n:
+        return ["no page 9 on 0x6B6"]
+    if any(tuple(d[1:5]) != tuple(own) or d[6:] != b"\0\0" for d in n):
+        return [f"page 9 {n[-1].hex()}, the image's four {own}"]
+    if running and any(m59bus.scan_age(d[5]) is None for d in n):
+        return [f"page 9's scan {sorted({d[5] for d in n})}"]
+    return []
+
+
 def ask(e, data):
     return e.can.receive(ASK, bytes(data))
 
@@ -166,6 +184,9 @@ def start(image, before, arg):
             words += f", 0x6B2 {s['source']} with the image's four"
         if tuple(e.m[FED:FED + 4]) != own:
             bad.append(f"fed {tuple(e.m[FED:FED + 4])}")
+        if image.release >= m59bus.OWN_RELEASE:
+            bad += says_own(e, e.time - 0.8, own)
+            words += ", and 0x6B6 says them as its own"
     return not bad, "; ".join(bad) or words
 
 
@@ -386,7 +407,9 @@ def requests(image, number):
 
 
 def trims(image):
-    return image.own[t.TRIM] and image.own[t.TRIM + 1]
+    """Whether the image trims the idle's bytes itself: the trim's code at
+    `-tel8`'s place or at the later `-tel9`'s (`m59tel.TRIM9`)."""
+    return any(image.own[a] and image.own[a + 1] for a in (t.TRIM, t.TRIM9))
 
 
 def tunes(image):
@@ -630,8 +653,11 @@ def trimmed(image, before, arg):
         bad.append("no step in 38 s")
     if s and not bad:
         d = [a - b for a, b in zip(s["four"], own)]
-        if sorted(d) != [-1, 0, 0, 1]:
+        if sorted(d) not in ([-1, 0, 0, 1], [-2, 0, 0, 2]) or (
+                max(d) == 2 and image.release < m59bus.OWN_RELEASE):
             bad.append(f"the step {d}")
+        if image.release >= m59bus.OWN_RELEASE:
+            bad += says_own(e, e.time - 0.8, own)
         e.crank(900)                                # under the maps' row of 1,000 rpm: nothing between
         e.run(1.0)
         if tuple(e.m[FED:FED + 4]) != s["four"]:
@@ -642,7 +668,7 @@ def trimmed(image, before, arg):
             bad.append(f"the next start {s2}")
     if e.resets:
         bad.append(f"resets {e.resets[:2]}")
-    return not bad, "; ".join(bad) or (f"one step after {e.time:.0f} s, {own} to {s['four']} in the firing "
+    return not bad, "; ".join(bad) or (f"a step after {e.time:.0f} s, {own} to {s['four']} in the firing "
                                        f"order, fed at once, there at the next start")
 
 
@@ -664,7 +690,8 @@ def outputs(e, rpm, air, plate):
     """The engine a second at one point (three with the plate shut: the
     overrun's cut waits 1.2), then eight tenths of a second of
     its outputs: each cylinder's spark by the coils (the crank's degrees
-    from half a turn's start) and pulse, their means; the load A6."""
+    from half a turn's start) and pulse, their means; the load A6, the
+    intake air's byte (009A, 0.75 degC a unit from -48)."""
     if plate == SHUT and rpm >= 1500:                # a pedal let go was held before
         e.analog[AIR], e.analog[PLATE] = 300, HALF
         e.crank(rpm)
@@ -682,7 +709,7 @@ def outputs(e, rpm, air, plate):
             spark[int((a + 60) % 720 // 180)].append(a % 180)
         was = v
     return (tuple(sum(s) / len(s) for _, s in sorted(spark.items())),
-            tuple(e.pulses()), e.m[0xA6])
+            tuple(e.pulses()), e.m[0xA6], e.m[0x9A])
 
 
 def fired(img, points):
@@ -729,33 +756,76 @@ def nearest(xs, ys):
     return d if far(d) > 1 else None
 
 
+def maps_step(old, new, point, x, y):
+    """What the two images' own maps change at a point, by the ECU's
+    lookups at the load and the intake air each of the readings `x` (of
+    `old`) and `y` has: (degrees of spark, + earlier, all four alike; the
+    injection's ratio for cylinders 1, 2, 3, 4, as `Ecu.pulses` has them). With the plate shut
+    the spark is the released pedal's table's or the idle's, and the
+    intake air's map alone may move it; with the fuel cut nothing may: the
+    ECU then holds the spark at an angle of its own, neither map in it."""
+    import cylfuel
+    import sparkmap as s
+    rpm, steps = point[0], [0, 0]
+    for i, (img, r) in enumerate(((old, x), (new, y))):
+        steps[i] = s.air_steps(s.air_grid(img), rpm, 0.75 * r[3] - 48)
+        if point[2] != SHUT:
+            steps[i] += math.floor(s.lookup(s.grid(img), rpm, r[2]) + 1e-9)
+    if max(x[1]) == max(y[1]) == 0:
+        steps = [0, 0]
+    a, b = cylfuel.maps_of(old), cylfuel.maps_of(new)
+    return ((steps[1] - steps[0]) * s.STEP_DEG,
+            tuple(cylfuel.at(b[c], rpm, y[2]) / cylfuel.at(a[c], rpm, x[2]) for c in cylfuel.SHOWN))
+
+
+def as_maps(old, new, point, x, y):
+    """The reading `x` of `old` as `new`'s maps would have made it."""
+    if len(x[0]) != 4:
+        return x
+    deg, fuel = maps_step(old, new, point, x, y)
+    return (tuple(p - deg for p in x[0]), tuple(p * f for p, f in zip(x[1], fuel)), *x[2:])
+
+
 def beside(image, before, arg):
     """Spark and injection against `before` at a part of the grid. Where
     the two stand apart, the point is run again with the crank at four
     places to the millisecond, for the image before scatters by itself
-    there; a reading of the one has to meet one of the other."""
+    there; a reading of the one has to meet one of the other. With
+    `maps` for the changes the reading of the image before is first moved
+    by what the maps of the two say (`as_maps`)."""
     if before is None:
         return False, "no image to stand beside: --before"
     img, changes = before
     points = GRID[arg::PARTS]
     bad, moved, most, again = [], [], [0.0, 0.0], 0
+    by_maps = changes == ("maps",)
+    said = [0.0, 0.0]                       # the most the maps themselves move
     for point, x, y in zip(points, fired(img, points), fired(image.img, points)):
+        if by_maps:
+            deg, fuel = maps_step(img, image.img, point, x, y)
+            said = [max(said[0], abs(deg)), max(said[1], *(abs(f - 1) for f in fuel))]
+            x = as_maps(img, image.img, point, x, y)
         ds, df = apart(x, y)
         if df is None or abs(ds) > SPARK_LIMIT or abs(df) > FUEL_LIMIT:
             again += 1
             xs = [x] + scatter(img, point)
             ys = scatter(image.img, point)
+            if by_maps:
+                xs = [x] + [as_maps(img, image.img, point, a, y) for a in xs[1:]]
             far = nearest(xs, ys)
             if far:
                 ds, df = far
                 words = (f"{point[0]} rpm at a load of {x[2]} / {y[2]}: the spark {-ds:+.1f} deg, "
                          + ("the injection cut in one alone" if df is None else f"the injection {100 * df:+.1f} %"))
-                (moved if any(lo <= point[0] <= hi for lo, hi in changes) else bad).append(words)
+                if by_maps:
+                    words += " beside what the maps say"
+                (moved if not by_maps and any(lo <= point[0] <= hi for lo, hi in changes) else bad).append(words)
         else:
             most = [max(most[0], abs(ds)), max(most[1], abs(df))]
     return not bad, "; ".join(bad or moved) or (
         f"{len(points)} points, each cylinder's spark within {most[0]:.2f} deg and injection within "
-        f"{100 * most[1]:.1f} %" + (f", {again} within the scatter of the image before" if again else ""))
+        f"{100 * most[1]:.1f} %" + (f" of what the maps of the two say (up to {said[0]:.2f} deg, "
+                                    f"{100 * said[1]:.1f} %)" if by_maps else "") + (f", {again} within the scatter of the image before" if again else ""))
 
 
 def tuning(image, before, arg):
@@ -949,7 +1019,8 @@ def main(argv=None):
     ap.add_argument("orig", nargs="?")
     ap.add_argument("--before", help="the image in the car, whose spark and injection are held beside")
     ap.add_argument("--changes", action="append", default=[], metavar="RPM-RPM",
-                    help="engine speeds at which the two may differ")
+                    help="engine speeds at which the two may differ; `maps`: everywhere, by "
+                    "what the two images' own maps say")
     ap.add_argument("--recipe", help="the image's recipe, for the verdict's record")
     ap.add_argument("--only", action="append", help="checks with this in their name; never stored")
     ap.add_argument("--write", action="store_true", help="store the verdict")
@@ -970,7 +1041,9 @@ def main(argv=None):
     if hashlib.sha256(orig).hexdigest() != ORIGINAL_SHA256:
         sys.exit("ORIG is not the original image (SHA-256 differs)")
     before = read(a.before) if a.before else None
-    changes = [tuple(int(x) for x in c.split("-")) for c in a.changes]
+    if "maps" in a.changes and a.changes != ["maps"]:
+        ap.error("--changes maps stands alone")
+    changes = a.changes if a.changes == ["maps"] else [tuple(int(x) for x in c.split("-")) for c in a.changes]
     sha = hashlib.sha256(img).hexdigest()
     print(f"{a.image}  {sha}")
     began = time.time()

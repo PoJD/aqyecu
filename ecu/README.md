@@ -1936,7 +1936,7 @@ python cylfuel.py suggest [--from BASE] [--steps N] [--level PCT]
 python cylfuel.py recipe NEW original.bin --from BASE --idle 1=130 3=+2 [--share 1,4] [--set 3:2000:60=131]
 python cylfuel.py recipe NEW original.bin --from BASE --idle ... --why "..." --write
 python cylfuel.py stops ../test/fixtures/NN_name_z1.txt --recipe NAME --write   # a new capture's warm stops into the fit
-python cylfuel.py trim ../test/fixtures/NN_name_z1.txt... [--signal] [--centre 1=128 3=138 4=134 2=128 [--carry]] [--target 1=-0.3 3=-0.3]   # a trim by the ECU's roughness replayed on the fit's line (*The idle's bytes trimmed by the ECU*)
+python cylfuel.py trim ../test/fixtures/NN_name_z1.txt... [--signal] [--centre 1=128 3=138 4=134 2=128 [--carry]] [--target 1=-0.3 3=-0.3] [--double 0.9]   # a trim by the ECU's roughness replayed on the fit's line (*The idle's bytes trimmed by the ECU*)
 ```
 
 `--idle C=V` sets cylinder C's byte on the rows at 800 and 1,000 rpm,
@@ -5128,6 +5128,10 @@ audit's A018 for a controlled first write and written the same night**
 its rule over the captures, and every figure of *What the replay says*
 is that tool's.
 
+**From release 11 its centre and its step are others** (*Release 11 — what was
+found by driving, in the maps*): the image's own four 131 / 127 / 136 / 134,
+two steps at once from 0.9 of a unit; what stands below is release 6's to 10's.
+
 **Read on the car** (*measured*, `104`–`114`, 21–22/12;
 `docs/engine-health/open.md` S1, *The trim on the car*):
 - **It boots IMAGE, release 6, B, and it trims**: eleven steps of one
@@ -6118,7 +6122,8 @@ starts from nought.
 ### How the image is made
 
 The code is assembled once and kept by version
-in `tel9_code.json` (`m59bus.py --freeze N`; 6,649 bytes, the call in the
+in `tel9_code.json` (`m59bus.py --freeze N`; version 1, release 10's, 6,649
+bytes, version 2, release 11's, 6,740, the call in the
 loop over the cylinders beside them), and a recipe in `tune_recipes.json`
 names the version: an image that is in the car is built again from the
 bytes kept, whatever the source has become. `test_m59tune.py` holds the
@@ -6134,7 +6139,11 @@ python3 ecu/m59tune.py image ORIG --recipe NEW
 Cells of the maps that the same image moves go in the recipe's `maps`
 (`--maps`), in `spark_recipes.json`'s form and by its rules (`sparkmap.py
 cap`, `closed`, `cut` and `air` with `--recipe` run their checks on them):
-one image that goes to the car is one recipe and one release.
+one image that goes to the car is one recipe and one release. **A correction
+found by driving goes into the maps the same way**, by `--fold "CELL=N, ..."`
+(the cells' names as `--set`'s), with `--idle C=V` for the image's own idle
+bytes and `--air RPM:C=VALUE` for the spark's intake-air map (*Release 11*,
+below).
 
 **Checked at the desk on the very image** (`m59tune.py image`; the original
 in the scratchpad): every byte of the code is the source's; the first start
@@ -6171,7 +6180,7 @@ on release 9; the fuel byte sent is cut down to a whole step.
 interrupts, the controller sending while an object is filled — the first
 capture's to show.
 
-**What a pass costs** (`tools/bursttime.py`, `120` and `129`): 10.6 to 10.7 ms at
+**What a pass costs** (release 10; `tools/bursttime.py`, `120` and `129`): 10.6 to 10.7 ms at
 the idle, as release 7's; over 5,200 rpm 11.89 and 11.71 for its 11.62, the
 factory's code 11.26 (`75`). *Before it ran*: at the desk some 210
 instructions on the mean for `…-tel8`'s 148, with every cell set some 630
@@ -6193,6 +6202,70 @@ as foreign and would feed the image's own four with every request refused,
 so `ecufuel.py --release 9 --expect image` after that write says whether the
 write emptied it, as every one so far did; if not, the battery off for a
 minute.
+
+### Release 11 — what was found by driving, in the maps; built 24/12/2026
+
+*The owner*, 24/12/2026: the night's fuel and spark fixed in the maps, the
+knock in warm air answered by the intake-air map, the trim's centre and its
+step of two, and the image's own four sent, so that the display's 5555 is
+always the image's own. **`cylg-adv8-swing6-throttle-gate-wot5-air2-target-closed-cut-cap-tel9`**
+stands on release 10's recipe; the correction over CAN stays in it, **at
+nought, with no numbered set but the nought** (release 10's set 1 would feed
+on top of the maps). Made in one line:
+
+```
+python3 ecu/m59tune.py recipe NEW ORIG --from RELEASE_10 --release 11 --code 2
+    --fold "fuel 1 part=3, fuel 2 part=2, fuel 3 part=-1, fuel 4 part=-4, fuel 1 high=4,
+            fuel 2 high=4, full 4000=2, full 4600=2, full 5000=1"
+    --idle 1=131 2=127 3=136 4=134 --air 4000:20=27 4000:40=27 ... --why ".." --write
+```
+
+- **The fuel**: `--fold` puts into every cell of the four maps from 2,000 rpm
+  what the correction gave there. The maps' rows stand at the correction's own
+  corners (1,480, 2,000, 3,000, 4,000 rpm); by the load it is the part
+  throttle's to `A6` 70 and full throttle's from 110, and at 90, between the
+  two, whole steps whose sum over the four is the exact one's. The row at
+  1,480 rpm is untouched.
+- **The spark**: likewise in the main map, each cell the correction's figure
+  to the nearest step: 3,800, 4,000 and 4,600 rpm +2 from a load of 140 and +1
+  at 120 and 130, 5,000 and 3,600 rpm +1 from 130; 3,200 rounds to none. Over 3,000–5,800 rpm and loads of 100–170 the map
+  gives what was driven in 86 of 100 points and a step beside it in the rest,
+  as often under it as over (*at the desk*).
+- **The spark in warm intake air** (`sparkmap.py air`): the row at 4,000 rpm
+  from 30 / 30 / 28 / 27 / 26 / 25 at 20 / 40 / 50 / 60 / 75 / 90 °C to 27 / 27 /
+  25 / 24 / 23 / 22, the row at 5,000 one lower from 20 °C on. **From 20 °C the
+  spark at full throttle is release 10's again**, within a step, from 3,700 to
+  5,000 rpm; under 10 °C the whole of what was found stands, between the two it
+  goes over. **That map knows no load**, so the part throttle in warm air
+  stands up to three steps later about 4,000 rpm — where the main map stood
+  two to five steps *before* the ECU's own best at `A6` 60 to 80 (`sparkmap.py
+  best`), so nothing is lost there by the ECU's own curve; at the lightest
+  loads and about 4,600 rpm it costs about one per cent of torque at the most.
+- **The idle's own four**: 131 / 127 / 136 / 134 on 1 / 2 / 3 / 4 for 128 / 128 /
+  138 / 134; the sum stays 528, so the mean fuel and 032 do. The trim's reach
+  is counted from them (*The idle's bytes trimmed by the ECU*).
+- **The trim's step of two**: where the roughest stands **0.9 of a unit or
+  more** from the smoothest (each less its target) and both have two steps to
+  go, the two move by two; else by one from 0.3, as before (`TRIM_DOUBLE`,
+  `trim_steps()`). Replayed on 34 warm stops (`docs/engine-health/open.md` S1,
+  *The trim on release 10*) with the new centre: the four's distance from their
+  targets 0.58 of a unit for 0.65 on the night of 23–24/12, 0.77 for 0.86 at its
+  stops' beginnings, 0.36 for 0.39 over all 34. `cylfuel.py trim … --double 0.9` replays it.
+- **0x6B6's page 9** ([`frames.md`](frames.md)): the image's own four from its
+  maps and the A/D scan's place. The slow cells come every 360 ms for 320. **A
+  converter to 7.2 passes the page over** and counts CylConfig from set B: on
+  this image it then reads 8435 at the image's own four; from 7.3 it reads
+  5555.
+- **Code version 2** (`tel9_code.json`): the frames' part 1,471 bytes and the
+  own four's reader 47 at `0x23010`, the trim 1,319 at `0x230D0` (it moved down
+  for its step of two); everything else is version 1's, byte for byte.
+
+**A write empties the kept memory**, and a record of release 10's would not be
+taken by release 11 if one did not (its CRC begins from the release number;
+the trim's by the maps' own two bytes): the correction starts at nought, the
+trim on the image's own four. **Rollback: release 10**, with the converter as
+it is (7.1 and later read both); its fuel over CAN then has to be asked for
+again.
 
 ## The whole ECU at the desk — `m96cpu.py`, `m59ecu.py`, built 23/12/2026
 
@@ -6291,15 +6364,15 @@ python3 ecu/preflash.py --verdict SHA256
 
 | the checks | what is run |
 |---|---|
-| the start | the RAM all `00`, all `FF` and three times noise: no reset, the factory's frames at their rate, 0x6B2 whole with the image's four, and those four fed |
+| the start | the RAM all `00`, all `FF` and three times noise: no reset, the factory's frames at their rate, 0x6B2 whole with the image's four, and those four fed; from release 11 page 9 of 0x6B6 says the same four |
 | the speeds | to 6,200 rpm and back to a stop, a light load and full throttle: no reset, every frame at its rate, the engine speed right on 0x280 |
 | the interrupts | before the start with every request, at the idle, driving: each instruction of ours stepped by itself, two interrupts brought forward behind it; nothing written outside our cells, no register of ours changed under it, the stack's depth |
 | the requests | good ones taken; out of range, a wrong CRC, a byte short not; a SAVE and a KEEP there at the next start |
 | the kept RAM | every bit of the records turned, one at a time, between two starts: the saved four or the image's, never others |
 | a SAVE and a KEEP cut off | the ignition lost behind every write: the old or the new, nothing between |
 | off the bus | the controller off and back, each bit of the status turned meanwhile: 0x6B2 back, whole, the image's four fed |
-| the trim | a window run through on an uneven crank: one step, fed and kept |
-| spark and fuel | at the coils and the injectors, 40 points of engine speed, air and plate, the pedal released among them, beside the image in the car: 0.5° and 1.2 %; where the two may differ is said by `--changes` |
+| the trim | a window run through on an uneven crank: one step, fed and kept (from release 11 of one or two bytes) |
+| spark and fuel | at the coils and the injectors, 40 points of engine speed, air and plate, the pedal released among them, beside the image in the car: 0.5° and 1.2 %; where the two may differ is said by `--changes`: engine speeds, or `maps` — everywhere, by as much as the two images' own maps say at that point and no more |
 | the tuning | a step asked for over CAN measured at the coils and the injectors, where it should be and nowhere else |
 | a pass in time | at the car's pace, 5,250 and 6,150 rpm at full throttle: a pass no more than 0.8 ms over the original's, no reset |
 | an upshift | at the car's pace, at four moments of the slow loop: 6,000 rpm, the plate shut 0.4 s, 4,600 rpm; how long the load is cut to an old cap is said, and fails where the image before was not cut |
@@ -6324,6 +6397,14 @@ byte: that the image is the recipe's is `m59img.py verify`'s to say.
 **A passed verdict is not a drive**: `tools/firstlook.py` before the first
 start and the drive by `plan.md` stay as they were. **When a check is added
 or made harder, `FORMAT` goes up** and every image waiting is run again.
+**Format 3** (24/12/2026): `--changes maps`, page 9 and the step of two. Two
+things the comparison by the maps showed of the desk itself, on release 11's
+first runs: **the four injector latches `0xE000`–`0xE006` are cylinders 1, 2, 3,
+4**, not the firing order the ECU's own cells stand in (the idle's 131 / 136 /
+134 / 127 at `048A` came out on latches 1, 3, 4 and 2) — nothing had compared
+them by cylinder before; and **with the overrun's fuel cut the spark stands at
+an angle of its own**, neither the released pedal's table nor the intake-air
+map in it (both images 67.5° at 5,000 rpm, their air steps −6 and −7).
 
 ## The procedure
 

@@ -75,6 +75,7 @@ import ecuframe  # noqa: E402
 import faultwords  # noqa: E402
 import framecheck  # noqa: E402
 import idledips  # noqa: E402
+import m59bus  # noqa: E402
 import m59tel  # noqa: E402
 import m59tune  # noqa: E402
 import replay  # noqa: E402
@@ -247,11 +248,18 @@ def own_four(recipe):
     cell), or None for a recipe without its maps here. A spark recipe
     (release 7, the released-pedal table moved on release 6) holds the
     maps of the recipe it stands on."""
-    recipe = with_maps(recipe)
-    maps = CYL_RECIPES.get(recipe or "", {}).get("maps")
+    stands = with_maps(recipe)
+    maps = CYL_RECIPES.get(stands or "", {}).get("maps")
     if not maps:
         return None
-    return [maps[str(c)][0][0] for c in CYLS]
+    own = {c: maps[str(c)][0][0] for c in CYLS}
+    moved = {}                    # a -tel9 recipe's own (release 11), its `from`'s where it has none
+    for _ in range(len(TUNE_RECIPES)):
+        if recipe not in TUNE_RECIPES:
+            break
+        moved = {**TUNE_RECIPES[recipe].get("maps", {}).get("fuel", {}), **moved}
+        recipe = TUNE_RECIPES[recipe].get("from")
+    return [moved.get(str(c), {}).get("idle", [0, own[c]])[1] for c in CYLS]
 
 
 WINDOW_S = 60.0           # the minute the misfires and knocks are counted over
@@ -706,10 +714,13 @@ class State:
         four = None
         if st and st.get("version") == 6:
             c1, c3, c4, c2 = st["four"]
+            own = own_four(RELEASES.get(str(st["release"]), {}).get("recipe"))
             four = {"source": st["source"], "bytes": [c1, c2, c3, c4],
-                    "display": m59tel.cylconfig(st["four"]), "release": st["release"],
+                    "display": m59tel.cylconfig(
+                        st["four"], own and st["release"] >= m59bus.OWN_RELEASE
+                        and (own[0], own[2], own[3], own[1])), "release": st["release"],
                     "recipe": RELEASES.get(str(st["release"]), {}).get("recipe"),
-                    "own": own_four(RELEASES.get(str(st["release"]), {}).get("recipe")),
+                    "own": own,
                     "reach": m59tel.TRIM_REACH,
                     "window": self.tw.state(own_target(
                         RELEASES.get(str(st["release"]), {}).get("recipe"))),

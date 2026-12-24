@@ -14,6 +14,7 @@ sys.path[:0] = [os.path.dirname(os.path.abspath(__file__)),
 import canlog    # noqa: E402
 import livepage  # noqa: E402
 import m59bus    # noqa: E402
+import m59img    # noqa: E402
 import m59tel    # noqa: E402
 import m59tune   # noqa: E402
 
@@ -50,6 +51,11 @@ class TheFour(unittest.TestCase):
         self.assertEqual(own[6], [128, 128, 138, 134])
         self.assertEqual(own[7], own[6])
         self.assertNotIn(None, own.values())
+        # release 11's own, in its -tel9 recipe over the maps it stands on
+        self.assertEqual(own.get(11, [131, 127, 136, 134]), [131, 127, 136, 134])
+        for k, four in own.items():
+            c1, c3, c4, c2 = m59img.own_idle(k) or (four[0], four[2], four[3], four[1])
+            self.assertEqual(four, [c1, c2, c3, c4], k)
         self.assertIsNone(livepage.own_four(None))
         self.assertIsNone(livepage.own_four("no-such-recipe"))
 

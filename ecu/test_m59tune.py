@@ -204,6 +204,45 @@ class TheImage(unittest.TestCase):
             with self.assertRaises(ValueError, msg=bad):
                 self.recipe(maps=bad)
 
+    def test_a_found_correction_put_into_the_maps(self):
+        """Release 11's: the shape the correction had over CAN, in whole steps."""
+        r11 = [n for n, x in m59img.RECIPES.items() if x.get("tune") and x["fuelsave"] == 11][0]
+        r, was = m59img.RECIPES[r11], m59img.RECIPES[self.BASE]
+        self.assertEqual((r["tune"]["sets"], r["tune"]["default"]), ([(0,) * u.CELLS], 0))
+        self.assertEqual({c: r["cylfuel"][c][0] for c in r["cylfuel"]},
+                         {c: (v,) * 8 for c, v in {1: 131, 2: 127, 3: 136, 4: 134}.items()})
+        names = u.cell_names()
+        cells = [0] * u.CELLS
+        for k, v in (("fuel 1 part", 3), ("fuel 2 part", 2), ("fuel 3 part", -1),
+                     ("fuel 4 part", -4), ("fuel 1 high", 4), ("fuel 2 high", 4)):
+            cells[names.index(k)] = v
+        for c in (1, 2, 3, 4):
+            self.assertEqual(r["cylfuel"][c][2], was["cylfuel"][c][2])     # 1,480 rpm: untouched
+            for i, rpm in ((3, 2000), (4, 3000), (5, 4000)):
+                for j, load in enumerate(m59img.CYL_FUEL_LOAD):
+                    moved = r["cylfuel"][c][i][j] - was["cylfuel"][c][i][j]
+                    part, _, high = cells[7 + 3 * c:10 + 3 * c]
+                    if load <= 70:
+                        self.assertEqual(moved, part, (c, rpm, load))
+                    elif load >= 110:
+                        self.assertEqual(moved, high if rpm == 4000 else 0, (c, rpm, load))
+        # at 90, between the two, the four's sum is the exact one's to half a step
+        for i, rpm in ((3, 2000), (4, 3000), (5, 4000)):
+            moved = sum(r["cylfuel"][c][i][5] - was["cylfuel"][c][i][5] for c in (1, 2, 3, 4))
+            self.assertIn(moved, ((0,) if rpm < 4000 else (4, 5)), rpm)
+        maps = {c: [list(x) for x in rows] for c, rows in was["cylfuel"].items()}
+        again = m59img.fuel_moved(maps, u.fold_fuel(maps, cells, {1: 131, 2: 127, 3: 136, 4: 134}))
+        self.assertEqual({c: [list(x) for x in v] for c, v in again.items()},
+                         {c: [list(x) for x in v] for c, v in r["cylfuel"].items()})
+
+    def test_a_fuel_cell_that_is_not_as_it_says(self):
+        maps = m59img.RECIPES[self.BASE]["cylfuel"]
+        for bad in ({}, {"5": {}}, {"1": {"idle": [127, 131]}}, {"1": {"idle": [128, 141]}},
+                    {"1": {"1000": {"36": [128, 129]}}}, {"1": {"2000": {"37": [128, 129]}}},
+                    {"1": {"2000": {"36": [128]}}}):
+            with self.assertRaises(ValueError, msg=bad):
+                m59img.fuel_moved(maps, bad)
+
     def test_release_10s_first_set(self):
         """The four fed alike, in whole steps: no fuel together, at full throttle none less."""
         r = [x for x in m59img.RECIPES.values() if x.get("tune") and x["fuelsave"] == 10][0]

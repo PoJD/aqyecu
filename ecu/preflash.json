@@ -391,5 +391,202 @@
     "words": "the load cut to an old cap for 0.40, 0.03 s, 146 at the end; the image before 0.39, 0.01 s"
    }
   ]
+ },
+ "829d277f1c4bcb57d52c4a0cb252c73bee8c87ce94419eddbd61d61e0c1071b1": {
+  "format": 3,
+  "passed": true,
+  "date": "24/12/2026",
+  "recipe": "cylg-adv8-swing6-throttle-gate-wot5-air2-target-closed-cut-cap-tel9",
+  "before": "3a341476d08fddb87d2a56b04749221f8cf66d2b18f8457c4eab07de6402a590",
+  "changes": [
+   "maps"
+  ],
+  "checks": [
+   {
+    "check": "start, the RAM all 00",
+    "passed": true,
+    "words": "0 resets, the factory's four frames at their 100 a second, 0x6B2 IMAGE with the image's four, and 0x6B6 says them as its own"
+   },
+   {
+    "check": "start, the RAM all FF",
+    "passed": true,
+    "words": "0 resets, the factory's four frames at their 100 a second, 0x6B2 IMAGE with the image's four, and 0x6B6 says them as its own"
+   },
+   {
+    "check": "start, the RAM noise 1",
+    "passed": true,
+    "words": "0 resets, the factory's four frames at their 100 a second, 0x6B2 IMAGE with the image's four, and 0x6B6 says them as its own"
+   },
+   {
+    "check": "start, the RAM noise 2",
+    "passed": true,
+    "words": "0 resets, the factory's four frames at their 100 a second, 0x6B2 IMAGE with the image's four, and 0x6B6 says them as its own"
+   },
+   {
+    "check": "start, the RAM noise 3",
+    "passed": true,
+    "words": "0 resets, the factory's four frames at their 100 a second, 0x6B2 IMAGE with the image's four, and 0x6B6 says them as its own"
+   },
+   {
+    "check": "speeds, a light load",
+    "passed": true,
+    "words": "no reset to 6,200 rpm and back to a stop, every frame at its rate: 0x6B2, 0x6B4, 0x6B5, 0x6B6"
+   },
+   {
+    "check": "speeds, full throttle",
+    "passed": true,
+    "words": "no reset to 6,200 rpm and back to a stop, every frame at its rate: 0x6B2, 0x6B4, 0x6B5, 0x6B6"
+   },
+   {
+    "check": "interrupts, before the start",
+    "passed": true,
+    "words": "990 of our instructions run, an interrupt behind 987 of them; nothing written outside our cells, no register of ours changed under it, the stack down to 04E2 of 0400-04FF"
+   },
+   {
+    "check": "interrupts, at the idle",
+    "passed": true,
+    "words": "518 of our instructions run, an interrupt behind 515 of them; nothing written outside our cells, no register of ours changed under it, the stack down to 04E8 of 0400-04FF"
+   },
+   {
+    "check": "interrupts, driving",
+    "passed": true,
+    "words": "625 of our instructions run, an interrupt behind 619 of them; nothing written outside our cells, no register of ours changed under it, the stack down to 04E2 of 0400-04FF"
+   },
+   {
+    "check": "requests",
+    "passed": true,
+    "words": "the good ones taken, one out of range, one with a wrong CRC and one a byte short not; a SAVE and a KEEP there at the next start"
+   },
+   {
+    "check": "kept RAM damaged 1/4",
+    "passed": true,
+    "words": "66 starts, each with one bit of the kept RAM turned: {'FALLBACK': 38, 'SAVED': 28}, the saved four or the image's, never others"
+   },
+   {
+    "check": "kept RAM damaged 2/4",
+    "passed": true,
+    "words": "65 starts, each with one bit of the kept RAM turned: {'FALLBACK': 37, 'SAVED': 28}, the saved four or the image's, never others"
+   },
+   {
+    "check": "kept RAM damaged 3/4",
+    "passed": true,
+    "words": "65 starts, each with one bit of the kept RAM turned: {'FALLBACK': 36, 'SAVED': 29}, the saved four or the image's, never others"
+   },
+   {
+    "check": "kept RAM damaged 4/4",
+    "passed": true,
+    "words": "65 starts, each with one bit of the kept RAM turned: {'FALLBACK': 35, 'SAVED': 30}, the saved four or the image's, never others"
+   },
+   {
+    "check": "a SAVE cut off",
+    "passed": true,
+    "words": "the ignition lost behind 31 of 31 states of the kept RAM: {'IMAGE': 11, 'SAVED': 20} at the next start, nothing between"
+   },
+   {
+    "check": "a KEEP cut off",
+    "passed": true,
+    "words": "the ignition lost behind 28 of 28 states of the kept RAM: {'without': 8, 'with it': 20} at the next start, nothing between"
+   },
+   {
+    "check": "off the bus 1/4",
+    "passed": true,
+    "words": "17 times off the bus and back, a bit of the status turned meanwhile: 0x6B2 back each time, whole, the image's four fed"
+   },
+   {
+    "check": "off the bus 2/4",
+    "passed": true,
+    "words": "17 times off the bus and back, a bit of the status turned meanwhile: 0x6B2 back each time, whole, the image's four fed"
+   },
+   {
+    "check": "off the bus 3/4",
+    "passed": true,
+    "words": "17 times off the bus and back, a bit of the status turned meanwhile: 0x6B2 back each time, whole, the image's four fed"
+   },
+   {
+    "check": "off the bus 4/4",
+    "passed": true,
+    "words": "17 times off the bus and back, a bit of the status turned meanwhile: 0x6B2 back each time, whole, the image's four fed"
+   },
+   {
+    "check": "the trim's step",
+    "passed": true,
+    "words": "a step after 32 s, (131, 136, 134, 127) to (131, 136, 136, 125) in the firing order, fed at once, there at the next start"
+   },
+   {
+    "check": "spark and fuel beside 1/10",
+    "passed": true,
+    "words": "4 points, each cylinder's spark within 0.03 deg and injection within 0.9 % of what the maps of the two say (up to 0.00 deg, 3.1 %)"
+   },
+   {
+    "check": "spark and fuel beside 2/10",
+    "passed": true,
+    "words": "4 points, each cylinder's spark within 0.02 deg and injection within 0.9 % of what the maps of the two say (up to 0.00 deg, 3.1 %), 1 within the scatter of the image before"
+   },
+   {
+    "check": "spark and fuel beside 3/10",
+    "passed": true,
+    "words": "4 points, each cylinder's spark within 0.06 deg and injection within 0.9 % of what the maps of the two say (up to 0.75 deg, 3.1 %)"
+   },
+   {
+    "check": "spark and fuel beside 4/10",
+    "passed": true,
+    "words": "4 points, each cylinder's spark within 0.06 deg and injection within 0.8 % of what the maps of the two say (up to 0.75 deg, 3.1 %)"
+   },
+   {
+    "check": "spark and fuel beside 5/10",
+    "passed": true,
+    "words": "4 points, each cylinder's spark within 0.05 deg and injection within 0.7 % of what the maps of the two say (up to 0.75 deg, 3.1 %), 1 within the scatter of the image before"
+   },
+   {
+    "check": "spark and fuel beside 6/10",
+    "passed": true,
+    "words": "4 points, each cylinder's spark within 0.04 deg and injection within 0.1 % of what the maps of the two say (up to 0.00 deg, 3.1 %)"
+   },
+   {
+    "check": "spark and fuel beside 7/10",
+    "passed": true,
+    "words": "4 points, each cylinder's spark within 0.04 deg and injection within 0.1 % of what the maps of the two say (up to 0.00 deg, 3.1 %), 1 within the scatter of the image before"
+   },
+   {
+    "check": "spark and fuel beside 8/10",
+    "passed": true,
+    "words": "4 points, each cylinder's spark within 0.17 deg and injection within 0.5 % of what the maps of the two say (up to 1.50 deg, 3.1 %)"
+   },
+   {
+    "check": "spark and fuel beside 9/10",
+    "passed": true,
+    "words": "4 points, each cylinder's spark within 0.14 deg and injection within 0.1 % of what the maps of the two say (up to 1.50 deg, 3.1 %)"
+   },
+   {
+    "check": "spark and fuel beside 10/10",
+    "passed": true,
+    "words": "4 points, each cylinder's spark within 0.34 deg and injection within 0.7 % of what the maps of the two say (up to 1.50 deg, 3.1 %)"
+   },
+   {
+    "check": "the tuning at the outputs",
+    "passed": true,
+    "words": "two steps later at full throttle: -1.52 deg at the coils at 3,000 rpm (load 153), -0.00 at 2,500 and half throttle and -0.30 at a light load; cylinder 1 two steps richer: +1.4 % at its injector at 2,500 rpm (load 49), the others within 0.2 %"
+   },
+   {
+    "check": "a pass in time at 5,250 rpm, the car's pace",
+    "passed": true,
+    "words": "a pass 10.37 ms at 5,250 rpm, the original's 9.99; 0 resets"
+   },
+   {
+    "check": "a pass in time at 6,150 rpm, the car's pace",
+    "passed": true,
+    "words": "a pass 11.44 ms at 6,150 rpm, the original's 10.99; 0 resets"
+   },
+   {
+    "check": "an upshift 1/2, the car's pace",
+    "passed": true,
+    "words": "the load cut to an old cap for 0.00, 0.00 s, 144 at the end; the image before 0.00, 0.00 s"
+   },
+   {
+    "check": "an upshift 2/2, the car's pace",
+    "passed": true,
+    "words": "the load cut to an old cap for 0.00, 0.00 s, 144 at the end; the image before 0.00, 0.00 s"
+   }
+  ]
  }
 }
