@@ -701,9 +701,15 @@ air, and what every write does to it*; the swing alone: C53).
   far wrong; its limits of ± 5,120 stand.
 - **Without a byte**: an opening of the throttle begins a new idle for it (*read in
   the code*; seen once on the car, `96`). So after a write one stand of some five
-  minutes, the coolant over 85 °C, the A/C off, the accelerator touched every 45 s,
-  should take it nine tenths of the way (*reasoned*, by the code's 50 s), the
-  session reading 055.3 from the bus.
+  minutes, the coolant over 85 °C, the A/C off, the accelerator touched every 45 s to
+  some 1,700 rpm, five times, takes it there, the session reading 055.3 from the bus.
+  *Run at the desk* (24/12, release 11's own program on `ecu/m59loop.py`'s engine,
+  given as much air too much as the car has after a write): it hangs at 1,070 rpm and
+  is at 845 after half a minute, as the car does (`132`: 1,050 and 26 s); the 512 are
+  learnt 31 s into the idle, and each touch lets the next 512 begin — −512, −1,024,
+  −1,536, −2,048 —, at the car's own pace as at the quick one. **A touch so light that
+  the ECU still takes the throttle for shut (some four degrees of the plate) begins
+  nothing.**
 
 **The stand first, it costs nothing**; the byte has a place on the next image only
 if that is not done after every write. The comparisons gain by either more than the
