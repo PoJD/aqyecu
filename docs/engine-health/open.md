@@ -8191,7 +8191,7 @@ slightly; put back the same day (`refuted.md` D9).
 - **The engine lamp**: **flashing** — ease off at once, stop where safe,
   engine off, into the chat (the one real converter risk); **steady** —
   drive on, the memory read when VCDS is next connected or on the next
-  capture's fault page (0x6B1). At any lamp the
+  capture's fault page (0x6B6). At any lamp the
   odometer, the tank's needle and the outside temperature into the chat,
   and 032 read before the code is cleared — off the display's page 6,
   the ignition on (8a: no freeze frame).
@@ -8201,12 +8201,13 @@ slightly; put back the same day (`refuted.md` D9).
 - **What the ECU's frame or the display carries is not asked of VCDS**
   (*the owner*, 19/12; `vcds.md`, *What VCDS is still needed for*): 032,
   020, 014's state and the misfires by cylinder, 033, 036, 202 and
-  006.4 come from the capture (0x6B0) and stand on the MFD between
+  006.4 come from the capture (0x6B4 to 0x6B6 since release 10, 0x6B0
+  before) and stand on the MFD between
   captures; **003, 004, 055/056 and the fault memory from the second
-  frame 0x6B1** (*the owner*, 20/12: a captured drive needs no VCDS
+  frame 0x6B1, now 0x6B4 and 0x6B6** (*the owner*, 20/12: a captured drive needs no VCDS
   log; `plan.md`, *The tools off VCDS's logs*). **The engine's fault
   memory goes either way** (*the owner*, 20/12): with the USBtin in,
-  read off 0x6B1 and cleared over CAN on his word; without it — a
+  read off its fault page and cleared over CAN on his word; without it — a
   write alone, the MFD in — by VCDS. **VCDS alone is for the other
   units' memories; after a write their "no communication" codes
   and 098 are optional, he is asked each time** (*the owner*, 20/12

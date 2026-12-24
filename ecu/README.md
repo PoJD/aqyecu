@@ -7,7 +7,11 @@ exists for the ECU's image changes: first **Stage Z**, the idle's ignition
 taken later so that the idle governor holds 780 rpm on more air, then the
 **shaped images** — the idle-speed curves, the per-cylinder fuel factor,
 the lambda swing, the throttle model and full throttle
-(`docs/engine-health/idle-log.md`, 12–19/12).
+(`docs/engine-health/idle-log.md`, 12–19/12) — and since 18/12 **code of our
+own**: the ECU's figures on the bus, requests over CAN, the idle's trim.
+**What is in the car now, and what each image changed, is
+[`changelog.md`](changelog.md)**; the sections below stand in the order the
+work was done, each written as of its day.
 
 **No image ever enters the repository** — not the original, not the remap,
 not a Stage Z image (VW/Bosch software; the repository is public).
@@ -30,8 +34,10 @@ SHA-256; every image is checked against it before use.
 | `m59tune.py` | **the spark and the fuel off the idle moved over CAN** (`…-tel9`; *The correction, its cells and its limits*, below): the correction's record, the requests, the code beside the maps, the same rules in Python, the desk checks; **`recipe`** builds an image with it (`tune_recipes.json`), **`image`** runs the checks on that very image |
 | `m96cpu.py`, `m59ecu.py` | **the whole ECU at the desk** (*The whole ECU at the desk*, below; *the owner*, 23/12/2026): the processor, every instruction with its interrupts and their transfers by the PTS; and the board round it — the banks, the RAM, the timers and compare channels, the crank wheel, the sensors, the CAN controller, the watchdog. An image runs on it from its reset as it is |
 | `preflash.py` | **the gate before a write**: 37 checks of an image on that ECU, its verdict kept by SHA-256 in `preflash.json`; `flash_m59.py write` refuses an image without a passed one |
+| `writewatch.py` | follows a write's output at the car: its progress every 5 %, every error, the verdict |
+| `tel_releases.json` | each release's recipe, commit and SHA-256, held to `changelog.md` by its test |
 | `m96asm.py` | what `m59tel.py` and `cylfuel.py`'s loop are written with: an assembler for the MCS-96 instruction forms they use, and an interpreter of them — and of what the ECU's own map lookup is written in — for the desk checks |
-| `test_m59img.py`, `test_sparkmap.py`, `test_cylfuel.py`, `test_flash_m59.py`, `test_m96dis.py`, `test_lambdasim.py`, `test_m59tel.py`, `test_m59bus.py`, `test_m59tune.py`, `test_m96cpu.py`, `test_m59ecu.py`, `test_preflash.py` | the tests, on a synthetic image, a fake `ecuflash`, hand-built instruction bytes, the controller's model and the frame's code run at the desk (CI runs them) |
+| `test_m59img.py`, `test_sparkmap.py`, `test_cylfuel.py`, `test_flash_m59.py`, `test_m96dis.py`, `test_lambdasim.py`, `test_m59tel.py`, `test_m59bus.py`, `test_m59tune.py`, `test_m96cpu.py`, `test_m59ecu.py`, `test_preflash.py`, `test_tel_releases.py`, `test_writewatch.py` | the tests, on a synthetic image, a fake `ecuflash`, hand-built instruction bytes, the controller's model and the frame's code run at the desk (CI runs them) |
 
 ## The tables — read off the image, no definition behind them
 
@@ -1981,7 +1987,8 @@ same loop on the synthetic image with the lookup stood in for):
   map, the 206 bytes behind the balance block, the 27 of code and the
   balance.
 
-**Not checked, and not known**: **nothing here has run in the car.**
+**Not checked, and not known** (*as written 20/12, before the write; it has
+run in the car since that night, `97` on*): **nothing here has run in the car.**
 The desk run is this project's reading of each instruction, not the
 processor (`m96asm.py`); the time a pass takes is counted, not
 measured; the two bits of the gate were not named then, and whether the
@@ -1998,7 +2005,7 @@ cylinder-pairs, one lower at 3,684 (5,000 rpm, `A6` 100: 130 → 131) —
 and 1 and 2, 128 there, not at all. These are points of the grid,
 not time driven. A code patch that is wrong can stop the engine
 running; the flash itself is rewritten over the same cable, and the
-image now in the car goes back the same way.
+image then in the car goes back the same way.
 
 **What the car has answered so far — the fit** (`cylfuel.py model`;
 `docs/engine-health/cylinder-fuel.csv`, 31 warm standing stops of four
@@ -4096,7 +4103,7 @@ fires the spark by time (*The idle's spark is fired by time*, above).
   byte costs that one field at the idle; `…-wot4-tel3` goes back in
   if anything else is seen.
 
-### The idle's four bytes chosen over CAN — `…-tel5`: built 20/12/2026 at the desk, not written; `…-tel6` in its place in the plan
+### The idle's four bytes chosen over CAN — `…-tel5`: built 20/12/2026 at the desk, never written; `…-tel6` in its place
 
 *The owner's* word (20/12: the audit looked at and everything taken in,
 **the new flash prepared** — the audit's A012.5 and its design
@@ -4375,7 +4382,7 @@ them as `…-tel4` does at every engine speed and load.
   the ECU does not set up itself. `cyl2860-…-tel4` goes back in the same
   way if anything is seen.
 
-### The idle's four bytes saved — `…-tel6`: release 1 written 20/12/2026 evening, its status silent; release 2 written over it 20–21/12 night, in the car
+### The idle's four bytes saved — `…-tel6`: release 1 written 20/12/2026 evening, its status silent; release 2 written over it 20–21/12 night
 
 *The owner's* word (20/12: the ECU's part of the audit's tel6 brief,
 `docs/audit/engine-health/AQY-tel6-CylConfig.md`; the converter's
@@ -4390,7 +4397,7 @@ this beside it and nothing else, **release 2**:
 its maps are `cyl2860`'s, and with nothing set and nothing saved it reads
 them as `…-tel4` does at every engine speed and load. It is built from
 the original as every recipe is; `…-tel5` is not needed first.
-**Release 2 is the image in the car** (written 20–21/12/2026 night,
+**Release 2 was in the car from 20 to 21/12/2026** (written that night,
 23:06–23:22, over release 1, which was written 20/12, 21:37, and whose
 status did not come: twice at most after the key, then never —
 *Release 1: two statuses after the key*, below). Release 2 is release 1
@@ -5353,7 +5360,7 @@ the audit's A016 and A017 (*What the audit changed*, *What the audit
 changed again*, below); `tel_releases.json` keeps them, superseded.
 
 - **What it is made of**: `…-air-tel7`'s spark, frames, clearing and
-  ring (release 3, in the car), and **2,769 bytes from it** — set B at
+  ring (release 3), and **2,769 bytes from it** — set B at
   the idle's rows of the four maps (32: 128 / 138 / 134 / 128 on 1 / 3
   / 4 / 2, so that an emptied RAM starts where the saved set stood —
   the name's `cylb`), the wrapper (5 bytes of its 108), bank 8's part
@@ -5756,7 +5763,7 @@ release 8**: release 6 (`…-air-tel8`) with the target, 1 and 3 at
 `m59img.py verify` OK, built from the owner's original at the desk.
 **142 bytes from release 6**: the call (1), `t_goal` (90 of its 99;
 nine are the erased flash's `FF`), the targets (8), the release (1),
-the balance (42). **Not written by itself and not in the plan**: it is the base
+the balance (42). **Never written by itself**: it is the base
 release 7 stands on (*The table brought to the main map*) — numbered
 after it because release 7 was named first — and the way back from
 release 7's spark table that keeps the target.
@@ -5898,7 +5905,7 @@ reasoned, the crystal not read off the board*):
 
 | a pass of the running engine | instructions | states | at 16 MHz | how often |
 | --- | --- | --- | --- | --- |
-| `…-tel7`, in the car | 44 | 304 | 38 µs | every 10 ms |
+| `…-tel7` | 44 | 304 | 38 µs | every 10 ms |
 | `…-tel8`, no new evaluation | 70 | 490 | 61 µs | every 10 ms |
 | **the status's burst, its CRC held to it** (release 5) | 322 | 2,100 | **0.26 ms** | one pass in 16: every 160 ms |
 | an evaluation summed | 141 (145 a window's first) | 895 | 0.11 ms | once a batch, about 150 ms at the idle |
@@ -5920,7 +5927,7 @@ reasoned, the crystal not read off the board*):
   counted on the interpreter and put into states by the same table.
 - **The stack** (the interpreter's deepest, bytes below the
   dispatcher's own): 8 in a plain pass, 14 on the status's burst and
-  with a SET taken, 20 in a step; `…-tel7`, in the car, 2 with the
+  with a SET taken, 20 in a step; `…-tel7` 2 with the
   engine running; 24 for a SAVE before the start on every image since
   release 1. *Not measured*: the headroom under the interrupts with
   the engine running.
@@ -5935,7 +5942,7 @@ reasoned, the crystal not read off the board*):
   | `91` (`-tel2`) | 10.59, 95 | 105 | 11.49 |
   | `97` (`-tel4`, a factor for each cylinder) | 10.62, 96 | 102 | 11.43 |
   | `101` (`-tel6`) | 10.65, 102 | 114 | 11.54 |
-  | `103` (`-tel7`, in the car) | 10.59, 95 | 110 | 11.49 |
+  | `103` (`-tel7`) | 10.59, 95 | 110 | 11.49 |
 
   ⚠ **Corrected 23/12/2026: at the idle that is the adapter, not the
   ECU.** It misses about 6 % of 0x280, and each miss reads as one period
@@ -5998,7 +6005,8 @@ reasoned, the crystal not read off the board*):
   converter's version after 6.0: a −1 is then a status missing, no longer
   a step of the trim.
 - **CylConfig on the display** reads a number only for even bytes from
-  128 to the converter's 5.0; from 6.0 the steps from B, 5555 is B
+  128 to the converter's 5.0; from 6.0 the steps from B, 5555 is B; from
+  7.3 the steps from the image's own four, which release 11 sends
   (canfuel's `frames.md`).
 - **A status that stays on B says the image boots, not that the trim
   runs** (the audit's A016.3: a counter that never advanced would look
@@ -6092,8 +6100,8 @@ reaches the idle.
   the copy a KEEP makes.
 
 **Kept how long.** A step or a set: until the ignition goes off. KEEP: every
-later start, until a battery off or a write of the flash. **For good: the
-next image's maps**, or a numbered set as its default. The ECU's serial
+later start, until a battery off or a write of the flash. **For good: an
+image's maps**, or a numbered set as its default. The ECU's serial
 EEPROM is left alone: no routine of the ECU's that writes one is identified,
 the immobiliser's data are there (*general*), and the gain is one request
 after a battery off.
@@ -6114,9 +6122,9 @@ read on the laptop at once by `tools/tunestep.py`. **Done in one night,
 spark over CAN*): the fuel at part throttle **+3 / +2 / −1 / −4 on 1 / 2 / 3 /
 4, kept**, the probe's ripple once a cycle from 10.0 mV to 0.5; the spark +2 /
 +2 / +1 at 4,000 / 4,600 / 5,000 rpm clean in cold air and not in warm, back at
-nought. The guard never fell in. Both go into the next image's maps.
-**The next image does not add it a second time**: the record's CRC is begun
-from the image's release number, so release 11 finds release 10's not whole and
+nought. The guard never fell in. Both are in release 11's maps (below).
+**Release 11 does not add it a second time**: the record's CRC is begun
+from the image's release number, so it finds release 10's not whole and
 starts from nought.
 
 ### How the image is made
@@ -6557,9 +6565,9 @@ and he is asked each time** (*the owner*, 20/12 night: they bear on no
 reading, and no effect of 098 after a write was ever seen; after a
 battery disconnect or a throttle body 098 stays a step,
 `docs/engine-health/vcds.md`) — the engine's own codes
-by VCDS, or over CAN on his word with the USBtin in; then the captured drive by `plan.md`'s protocol (on an
-image that sends the ECU's frame VCDS logs 003 alone, with 014 and
-055 only on a drive read on the idle;
+by VCDS, or over CAN on his word with the USBtin in; then the captured drive by `plan.md`'s protocol (no VCDS
+log on an image from `…-tel3` on; on a `…-tel9` image `tools/firstlook.py`
+says GO before the first start;
 `docs/engine-health/vcds.md`, *What VCDS is still needed for*). No switch (the black cable carries the OBD 13 bridge) and no
 charger.
 

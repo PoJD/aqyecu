@@ -2,9 +2,9 @@
 
 The ECU's own view of the engine comes through VCDS on the OBD socket.
 On the original calibration none of it is on the CAN bus; **since
-19/12/2026 the ECU's image sends part of it itself** (the frame 0x6B0,
-a recipe ending in `-tel2`), and a block the frame carries is no longer
-asked of VCDS — *What VCDS is still needed for*, below. This file is
+19/12/2026 the ECU's image sends most of it itself** (frames of our own;
+0x6B4, 0x6B5 and 0x6B6 since release 10, `../../ecu/frames.md`), and a block
+they carry is no longer asked of VCDS — *What VCDS is still needed for*, below. This file is
 **our own summary of the blocks this project uses** and the one
 recording technique everything in `open.md` rests on.
 
@@ -52,14 +52,17 @@ was first recorded counted from the wrong end and corrected on 28/9/2026.
 
 *The owner*, 19/12/2026: what the ECU's own frame or the display carries
 is not asked of VCDS; **20/12: a captured drive needs no VCDS log at
-all** on an image with both frames (`…-tel3` to `…-tel7`; the image in
-the ECU). **On a captured session** (the USBtin in, the
-converter out) the frames 0x6B0 and 0x6B1 are in the capture from the
+all** on an image with both frames (`…-tel3` to `…-tel8`) or with the new
+ones (`…-tel9`, the image in the ECU: **0x6B4, 0x6B5 and 0x6B6 carry what
+0x6B0 and 0x6B1 did**, and every tool below reads them alike; where the
+table says 0x6B0 or 0x6B1, on release 10 and later read those). **On a
+captured session** (the USBtin in, the
+converter out) the frames are in the capture from the
 ignition on (`tools/ecuframe.py`; `ecuframe.py --vcds` held 0x6B0 to
 VCDS field by field on `90` and `91`, 0x6B1 on `94` and `96`; the
 tools read 0x6B1 in VCDS's place, `plan.md`, *The tools off VCDS's
-logs*). **Between the sessions** the converter (version
-3.0) puts the same cells on the MFD. The two are one or the other.
+logs*). **Between the sessions** the converter (from its version
+3.0; 7.1 and later for the new frames) puts the same cells on the MFD. The two are one or the other.
 
 | block | on a capture, from 0x6B0 or 0x6B1 | on the MFD | VCDS |
 |---|---|---|---|
@@ -69,14 +72,14 @@ logs*). **Between the sessions** the converter (version
 | **001.3 / 033.1** the lambda controller, **033.2** the front probe, **036.1** the rear | all three; `ecuframe.py --lambda` (the loop update by update), `changecheck.py` | Lambda, Front, Rear | no |
 | **202** — each cylinder's roughness, **204.1** the crank wheel's band learnt | both | each cylinder's roughness | no |
 | **006.4** — the altitude factor | yes | Altitude | no (006.3, the intake air's temperature, is VCDS's) |
-| **the fault memory** | 0x6B1's fault page (`…-tel3` on): every record through the capture, the first and the last reading of the session (`ecuframe.py --faults`, `aftercapture.py`); the engine lamp is on the bus (`canlog.py --states`) | — | **without the USBtin in** (a write alone, the MFD in — *the owner*, 20/12: the VCDS cable is the quicker to plug in), on an image without 0x6B1, and at the end of every session with VCDS connected; **with the USBtin in** read off the fault page (`ecuclear.py` listening before a write) and cleared over CAN on his word (`ecuclear.py --confirm`, below) — his choice; the other units' memories are VCDS's alone; after a write their "no communication" codes and 098 are optional, he is asked each time (*the owner*, 20/12 night; below); **on a capture with 0x6B1 every reading VCDS saves is held to the frame's fault page** (`ecuframe.py --faults --vcds`, *the owner*, 19/12: the faults both ways, as the new fields are) |
-| **003** — the air mass, the throttle plate, the spark | 0x6B1 (`…-tel3` on) every 40 ms: the air and the plate; the spark at a standing idle as VCDS shows it from `…-tel4` on; `changecheck.py`'s `second_part` (the idle's air, advance and the spark's gain, the pulls' air a stroke), the minute table | — | **on an image without 0x6B1**: every captured drive. Alone in the log it comes about three times as often as in a log of three |
+| **the fault memory** | 0x6B1's fault page (`…-tel3` on): every record through the capture, the first and the last reading of the session (`ecuframe.py --faults`, `aftercapture.py`); the engine lamp is on the bus (`canlog.py --states`) | Fault: the stored codes one after another (the converter's 4.0 on) | **without the USBtin in** (a write alone, the MFD in — *the owner*, 20/12: the VCDS cable is the quicker to plug in), on an image without 0x6B1, and at the end of every session with VCDS connected; **with the USBtin in** read off the fault page (`ecuclear.py` listening before a write) and cleared over CAN on his word (`ecuclear.py --confirm`, below) — his choice; the other units' memories are VCDS's alone; after a write their "no communication" codes and 098 are optional, he is asked each time (*the owner*, 20/12 night; below); **on a capture with 0x6B1 every reading VCDS saves is held to the frame's fault page** (`ecuframe.py --faults --vcds`, *the owner*, 19/12: the faults both ways, as the new fields are) |
+| **003** — the air mass, the throttle plate, the spark | 0x6B1 (`…-tel3` on) every 40 ms: the air and the plate; the spark at a standing idle as VCDS shows it from `…-tel4` on; `changecheck.py`'s `second_part` (the idle's air, advance and the spark's gain, the pulls' air a stroke), the minute table | Air, Plate, Spark (4.0 on) | **on an image without 0x6B1**: every captured drive. Alone in the log it comes about three times as often as in a log of three |
 | **055 / 056** — the idle regulator, the learnt idle air | 0x6B1: 055.2–055.4, 056.2–056.4 | — | on an image without 0x6B1: **20 s at the end of a warm stop**, on a drive read on the idle; after the intake was off (`plan.md`, Step 3) |
-| **004** (the supply, the intake air), **006.3**, **026** (the knock sensors' levels), **037.3**, **030**, **070**, **041**, **100** | 0x6B1 (`ecu/README.md`, *A second frame, 0x6B1*) | — | on an image without 0x6B1, when a test names them |
+| **004** (the supply, the intake air), **006.3**, **026** (the knock sensors' levels), **037.3**, **030**, **070**, **041**, **100** | 0x6B1 (`ecu/README.md`, *A second frame, 0x6B1*) | EcuVolt and IAT, 004's two (4.0 on); the rest no | on an image without 0x6B1, when a test names them |
 | **010**, **037**'s verdict, the basic-setting blocks, any block neither frame carries | — | — | when a test names them |
 
 **What follows for a session** (`plan.md`, *The protocol after every
-change*): **on an image with both frames no VCDS log** — the capture
+change*): **on an image with both frames, or the new ones, no VCDS log** — the capture
 alone, its first and last fault page the fault memory. Before a write
 the fault memory by VCDS or, with the USBtin in, by `ecuclear.py`
 listening; clearing by VCDS or over CAN, whichever is plugged in
@@ -548,15 +551,11 @@ clock time taken from capture time after such a gap
     is reported on forums to gain a little and to make some ECUs drop the
     link. It cannot pass the ECU's own ceiling; not worth losing a session
     to.
-  - **A change inside the ECU** — a flag, a remapped CAN frame carrying
-    lambda — would mean reading and rewriting its flash. Nobody publishes
-    an open tool or a map definition for Motronic M5.9.2 (NefMoto's flasher
-    covers ME7, Simos 3 and EDC15), forum posts say an M5 file comes out
-    only by desoldering the chip, and a mistake leaves the car without an
-    engine ECU. **Decided against (11/10).**
-  - So a faster lambda is a **separate measurement**, not a faster VCDS:
-    the scope on the probe signal or a wideband in the blanked boss,
-    `refuted.md` C32 (H11, settled 1/12).
+  - **What did help is a change inside the ECU**: decided against on 11/10,
+    when no open tool for Motronic M5.9.2 was known, and done since — the
+    flash written over OBD from 12/12, the ECU's own frames from 19/12.
+    **Lambda and the front probe come every 10 ms** (0x6B4,
+    `../../ecu/frames.md`), where VCDS gives a few samples a second.
 - **For a single quantity at speed, log one group that carries engine
   speed** — 001 has engine speed and the lambda correction together, so it
   aligns to the capture by itself; 033 has no engine speed and cannot be

@@ -438,8 +438,8 @@ what crosses the threshold there fell from 15 to 4 a minute; the 4 left
 are weak strokes at the lean end of the lambda loop's swing at a light
 load (S3, 23/12; C35). So
 the gate would silence counts whose cause is not named and which he does
-not feel as such; it gives the drive nothing, and **it stays last**. With that image, 204.1 whole (`C012`, `C013`) on a spare byte
-of 0x6B1, for the bands.
+not feel as such; it gives the drive nothing, and **it stays last**. With that image, 204.1 whole (`C012`, `C013`) on two spare bytes
+of 0x6B6, for the bands.
 
 **The trim's target at the wheel's term — replayed 22/12, at the
 owner's question** (is nought the wrong target with the wheel in 202,
@@ -462,7 +462,7 @@ figures.
 **For what is sent, his other half of it** (the ECU works the term out
 and the bus carries the figures less it): a curve of ten points by
 engine speed, the same on every drive, taken off the four words. *In
-the ECU*, before 0x6B0's pages are filled, 202 by VCDS left the code's
+the ECU*, before 0x6B5 is filled, 202 by VCDS left the code's
 own — a few dozen bytes and the curve (*reasoned*, not written), with
 an image written for another reason; taken off the words themselves it would move the counts
 and the trim too, which is the desk reading's to judge first. *Or with
@@ -715,7 +715,8 @@ reads it as it reads a capture, and handing the files over from the garage.
   them); a slow full-throttle reopening with no "teď" (S32's, closed 24/12); a hot day's pulls with no
   laptop; no photographs of the display (`tools/displaylog.py`).
 - **No K-line needed**: 032, the misfires by cylinder and the fault
-  memory are on the ECU's own frames 0x6B0 and 0x6B1 (since 19/12), so
+  memory are on the ECU's own frames (since 19/12; 0x6B4 to 0x6B6 since
+  release 10), so
   writing the bus down is enough.
 - *Not checked*: where it would sit and what powers it; its start-up time
   against the first frames of a cold start.
@@ -757,7 +758,7 @@ the same and more with no program memory (*reasoned*).
 
 *New 18/12.* 0x606 and 0x607 are full, so these are a frame of their own,
 rows in the TRI file and a longer drive record (224 bytes of the EEPROM
-are free). Need the program memory: E7, or what is left at 5.0.
+are free). Need the program memory: E7, or what is left (354 bytes at 7.4).
 
 - **Slow reopenings a drive** (S32's, closed 24/12 with none left on release
   10: of use only if it comes back): `tipinscan.py`'s rule — a
@@ -845,7 +846,9 @@ are missing once the car moves; each needs program memory (E7).
   wheel's. What the wheel cannot make is **1 less 4 and 3 less 2** —
   two figures of the converter's from the frame's four words; or the
   four rows held at a standing idle alone.
-- **DrvMisf by where it fell**: standing against moving. Four counts in
+- **DrvMisf by where it fell**: standing against moving — **half done in the
+  converter's 7.0** (23/12): DrvMisf every misfire of the drive, DrvMisfIdle
+  those a minute of warm idle. Four counts in
   five are the idle's; the rest fall as the pedal is released, on 1 and
   4, and are no cylinder's failure.
 - **The knock outside a pull**: `Knocks` counts them (7 on each drive of
@@ -858,11 +861,11 @@ display** (were E10 and E11 here) **are in the car since 22/12/2026**:
 canfuel's 6.0, its `frames.md`, *0x6B8 … switched by the brake* and
 *CylConfig* — the ignition on, the engine stopped, the brake three times
 within seven seconds: a FIX while the ECU trims, a RESTORE while it is
-saved off; CylConfig a digit a cylinder, its step from B (5555 is B);
+saved off; CylConfig a digit a cylinder, its step from the image's own four (5555 is
+those; to 7.2 from B);
 Learn's units 1 while the trim runs. **Both stay through a step of the
-trim** (was E13 here): in canfuel's code since 22/12/2026 (`fbe895f`, its
-`frames.md`, *CylConfig*), **not in the car** — the converter's 6.1, cut
-22/12/2026 and not flashed (canfuel's `changelog.md`). The other way to a −1,
+trim** (was E13 here) since the converter's 6.1, in the car since 23/12/2026
+(canfuel's `changelog.md`; `frames.md`, *CylConfig*). The other way to a −1,
 statuses missing for over 500 ms, stays: `ecu/README.md`, *A run's four are
 known only while 0x6B2 is heard*.
 
@@ -888,7 +891,7 @@ each a row's limits in the TRI and nothing in the converter:
 - **The supply with the engine running**: EcuVolt, Min about 13 V,
   RefSensor RPM, RefValue about 1,000 — a belt or an alternator before
   the cluster's lamp (*general*). "Not known" reads under any Min, so
-  the lamp would say a lost 0x6B1 too.
+  the lamp would say a lost 0x6B6 too.
 - **The coolant and the oil hot**: OilTemp's Max is 115 °C already
   (*the owner*, 15/10), CLT a Max over what the fan's cycle reaches
   (100.5 °C on the recordings, canfuel's `can-decoding.md`) — Blink on.
@@ -975,8 +978,8 @@ what C25, C26 and C30 would be read on (the fuel by cylinder has `tools/probedri
 ### F10. Readiness in words
 
 *New 22/12 night, from what every reader sold shows (ScanGauge lists the
-tests not yet run by name).* 0x6B1 carries VCDS 100's cells since
-`-tel3` (`C51D`, `CD2A`, `C128`; `ecu/README.md`, *A second frame*) and
+tests not yet run by name).* The ECU's frames carry VCDS 100's cells since
+`-tel3` (0x6B1; 0x6B6's pages 3 and 5 since release 10; `C51D`, `CD2A`, `C128`; `ecu/README.md`, *A second frame*) and
 `ecuframe.py --vcds` holds them to a log bit by bit, but no tool says
 which of the ECU's own tests have run since the last clearing. A
 clearing — by VCDS, over CAN or by the pedal — puts them back with 032

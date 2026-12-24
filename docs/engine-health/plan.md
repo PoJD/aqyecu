@@ -219,12 +219,12 @@ change's own step says which.
      left out when the image sends the ECU's frame and nothing is
      written that day (the capture's first frames carry 032).
    - **The fault memory**: before a write by VCDS, or with the USBtin
-     in by `ecuclear.py` listening (the image in the ECU sends 0x6B1;
+     in by `ecuclear.py` listening (the image in the ECU sends its fault page;
      *the owner*, 20/12: whichever is plugged in); on a captured drive
-     alone the capture's first fault page (0x6B1) is it.
+     alone the capture's first fault page (0x6B6; 0x6B1 to release 9) is it.
 2. The USBtin capture from before the ignition, **no VCDS log** on an
-   image with both frames (`…-tel3` to `…-tel8`, the image in the ECU, and
-   `…-tel9`)
+   image with both frames (`…-tel3` to `…-tel8`) or the new ones
+   (`…-tel9`, the image in the ECU)
    unless the step names groups. On an image with 0x6B0 alone: 003,
    014 003 on a drive read on the idle; without the frame: 014 001
    003.
@@ -234,12 +234,12 @@ change's own step says which.
    5,500 rpm, where it is safe.
 5. **A change that can move the idle**: **a warm stop of at least 25
    minutes** in the everyday state, the A/C off, the parking brake on,
-   nothing touched; on an image without 0x6B1 **055 for 20 s** at its
+   nothing touched; on an image to `…-tel2` **055 for 20 s** at its
    end.
 6. **A change that can move both, or whose reach is not known — a
    repair, a part**: both.
 7. The fault memory at the end: the capture's last fault page on an
-   image with 0x6B1; else by VCDS, and on an image without the frame
+   image from `…-tel3` on; else by VCDS, and on an image without the frame
    032 and 055 for 20 s before it.
 
 ---
@@ -289,6 +289,9 @@ thousand for B's 1.6.
   (`../proposals.md`, C22).
 
 ## The ECU's own frame, 0x6B0 — why it is read
+
+*Since release 10 (23/12) its cells come on 0x6B4, 0x6B5 and 0x6B6
+(`../../ecu/frames.md`); why a capture keeps them is the same.*
 
 *The owner's choice*, 18/12/2026 evening, from the review of that day
 (`../proposals.md`, where it was C1). **Done**: designed, built and
