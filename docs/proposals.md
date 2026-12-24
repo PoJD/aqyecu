@@ -547,8 +547,11 @@ it is: `ecu/README.md`, *The idle's spark stabiliser and its air regulator*.
   factory did not use it: `ecu/README.md`, the same section — chiefly the wheel's
   own error in that tooth, which on this one car is measured.
 - **The law**: today's curves, and 0.23° for every rpm the last tooth stands off
-  the half turn's mean, the wheel's own error taken out, held to ± 20 rpm; 93
-  bytes in the interrupt, no RAM, 17 µs a stroke. Against release 11:
+  the half turn's mean, the wheel's own error taken out, held to ± 20 rpm. The
+  tooth is **the mark's own two edges**, `0448` less `0446`, and **from 1,024 rpm up
+  nothing is added**: every spark there is release 11's. 176 bytes in the interrupt
+  with its switch (113 alone), no RAM, 45 µs a stroke at the car's pace. Against
+  release 11:
 
   | | steps | the grade | slow swing | falls over 10 rpm |
   |---|---|---|---|---|
@@ -574,9 +577,43 @@ it is: `ecu/README.md`, *The idle's spark stabiliser and its air regulator*.
   (no false one in 94,940 half turns). As the clutch takes hold it changes next to
   nothing (*modelled*, seven of them). On the wrong half of the wheel the gain is lost
   and the halves fire 9° apart, which only `D348` shows.
+- **Will the ECU keep up** (*the owner*, the same evening: simulate it at the car's
+  pace too, in case the factory had a reason): yes. The candidate's image, 1,589
+  strokes of the warm idle: the spark is set 0.98 ms after the mark for 0.93, 7.6 ms
+  before the coil has to be charged; nothing is lost and nothing else waits longer.
+  Slowed further, the ECU gives way at the same places with the term and without it,
+  the spark last, at more than four times slower. Why the factory's way is as it is,
+  and the tables: `ecu/README.md`, the same section.
+- **What that check found, and mended.** The law as first written divided the
+  ring's *newest* tooth, as the ECU's own limits do. That is the tooth before the mark
+  at the idle, by some 0.15 ms; from about 1,000 rpm it is the one after, without the
+  wheel's error, **and cylinders 1 and 4 would have fired 8 to 14° before 2 and 3 at
+  1,200–2,100 rpm with the pedal released**, where this spark runs on the car too. No
+  run at the idle, at either pace, had shown it. Mended, the image's sparks from 1,024
+  to 2,400 rpm are release 11's to half a degree in the mean, both pairs alike; at the
+  idle the two forms are one (the same two minutes −8.6 and −9.0 % of the steps, the
+  curves halved beside both), and the table above holds.
+- **A tooth read wrong** (the loop closed at the desk; one stroke in eleven): 10 %
+  off moves the next strokes by 3 to 6 rpm, where it is 1 or 2 in release 11; at half
+  and at one and a half times its length the ECU's own limits fire the stroke 10 to
+  13° off in every image. On the car none of 122,837 steady strokes was 10 % off, 48
+  more than 5 (*measured*). Noise of 1 % on every tooth, ten times today's, takes the
+  whole gain; 3 % makes the steps 17 % larger than release 11's. **An error of the
+  wheel's that has moved is the one to fear**: every tooth 1 % longer (8 rpm) takes half
+  the gain, 3 % makes the steps 39 % larger than release 11's. So **after anything done to
+  the crank's sensor or the flywheel the two constants are read anew**, off one captured
+  idle (`D348` against the time), the setting at nought until then.
+- **The ECU will count fewer misfires at the idle** (*modelled*, 480,000 strokes of
+  `94`–`132` run again): its roughness stands over 4 units 0.12 times in a thousand strokes
+  for 0.71, over 5 0.02 for 0.11, and its mean where it stood, so the trim sees nothing.
+  A part of that is the spark stepping in before a weak burn has shown, not a better
+  burn: **`DrvMisfIdle` before it and after is not the same yardstick.** A burn that fails
+  altogether reads as before, 8 units, on its own cylinder 26 times of 26.
 - **With the curves halved beside it** the replay has a little more in the steps
   (−15 to −18), the second engine nothing, the reader a point, and all three give the
-  slow swing back (−5, +20 and +1 %): **the last tooth alone**.
+  slow swing back (−5, +20 and +1 %); and off the idle, rolling with the pedal
+  released at 1,000–2,400 rpm, they move the spark 1 to 3° earlier (the desk), which
+  the term does not: **the last tooth alone**.
 - **The lambda swing is out of it**: with none at all the slow swing would lose 14 %
   and `IdleHealth` 0.8 (C51).
 - **How it would show**: by C43, two minutes against two in one stop, where the same
@@ -661,8 +698,9 @@ tenth on a straight line, by a third and more by the bend of the measured lever
 
 *Only on top of C42*, which takes the swing back (the replay of both: two points more
 in the steps, six in the grade, six of the slow swing's sixteen given up). The hole in
-the coils' interrupt is no reason against it: at this idle's charge an earlier spark
-moves away from it. He declined ten and twelve steps for the swing on 16/12. **Not now.**
+the coils' interrupt is no reason against it: at the car's pace there is none, and at
+this idle's charge an earlier spark moves away from where it would be. He declined ten
+and twelve steps for the swing on 16/12. **Not now.**
 
 ### C47. The idle's spark given back on warm intake air
 

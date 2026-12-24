@@ -519,27 +519,60 @@ the target in the same steps (78 warm); `C0` how far they stand apart; bit 6 of
   779 it does); then it works on both sides. `0x7216` at 1 would keep it off while
   the catalyst is heated; it is 0.
 - **What it fires**: `CEE0` = 12,500 / `5D` (a whole number, 160 at 780 rpm) × (`7E`
-  + `D2B9`) × the curve's factor / 128, held to 8–14 periods of the last tooth.
+  + `D2B9`) × the curve's factor / 128, held to 8–14 periods of the newest tooth.
   `D2B9` is the mean of the knock control's stored retards, nought at this car's
   idle. The curves are *The idle's spark is fired by time*'s table; for five
   passes after a start (`0x7214`) the side over the target stands at 128.
 - **What it has not**: no filter, no dead band but the rounding to 10 rpm, and
   no part that answers how fast the speed is changing.
 - **A fresher speed lies beside it.** The interrupt that sets the spark (`0x0F415`)
-  has made the half turn's new speed itself, under a millisecond before
-  (`CA8C`, `0x0DC2A`), and divides by the last tooth's period (`0x0F3CF`–`0x0F407`;
-  the quotient `D348`); but the time it sets, `CEE0`, was made in the slow task
-  out of the speed before (`0x1816F`, `0x200DB`, `0x21496`). *Reasoned*, why the
-  factory left it so: the interrupt was to do no arithmetic (a Siemens patent of
-  such a timed spark gives that reason, an angle reckoned anew for every ignition
-  wanting a faster and dearer computer:
-  [US 4,872,436](https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/4872436));
-  and **the last tooth before the mark of 1 and 4 is the first whole one after the
-  wheel's gap** (`0x059A`, `0x0592`: 2 teeth on from it, then 30), read about 24 rpm
-  high where the one before the mark of 2 and 3 is 4 low (*measured*). The ECU
-  learns the wheel's halves for its misfires and nothing of single teeth, so a law
-  for every car could not lean on one. In the spark by angle, that is in all
-  driving, it does.
+  has made the half turn's new speed itself, 0.6 ms and more before (`CA8C`,
+  `0x0DC2A`), and divides by the newest tooth's period (`0x0F3CA`–`0x0F407`; the
+  quotient `D348`); but the time it sets, `CEE0`, was made in the slow task out of
+  the speed before (`0x1816F`, `0x200DB`, `0x21496`).
+- **Why the factory left it so** (*the owner's* question; gone through in the code
+  the same evening). *Not for want of time*: C42's sum on a fresh speed takes 45 µs
+  of the 7.6 ms that are left (*Time enough*, below). *Nothing else needs the old one*:
+  the timed spark's cells are read by the coils' interrupt alone and `D348` by VCDS's
+  handler; the knock control, 0x280's torque, the misfire detection, the lambda
+  control and the crank sensor's diagnosis hear of this spark only through the
+  engine. Two reasons are left, both *reasoned*:
+  - **the interrupt was to do no arithmetic**: the sums stand in the time task, the
+    interrupt takes the finished number. A Siemens patent of such a timed spark says
+    it outright, an angle reckoned anew for every ignition wanting a faster and
+    dearer computer
+    ([US 4,872,436](https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/4872436));
+    Lucas's, the same spark between the same two kinds of limit, would have a term on
+    the speed's change put to it
+    ([US 5,000,147](https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/5000147));
+  - **the last tooth before the mark of 1 and 4 is the first whole one after the
+    wheel's gap** (`0x059A`, `0x0592`: 2 teeth on from it, then 30; followed edge by
+    edge at the desk), read about 24 rpm high where the one before the mark of 2 and 3
+    is 4 low (*measured*). The ECU learns the wheel's halves for its misfires and
+    nothing of single teeth, so a law for every car could not lean on one. On one car
+    whose error is measured it can — and in the spark by angle, that is in all
+    driving, the ECU does lean on single teeth (`0x026AA`), as the coils' charge
+    (`0x0F35B`) and the injection (`0x0E87B`) do.
+
+  *Not known*: Bosch's own word on it; no description of this ECU's functions was
+  found.
+- **Which tooth it divides by hangs on the engine speed.** `F8` is the difference of
+  the two **newest** edges (`0x0F3CA`, behind the PTS's pointer `016C`), and the
+  interrupt gets there 0.91 ms after the mark, 1.09 at the most (the desk at the car's
+  pace, 3,185 marks). At 800 rpm the next edge comes at 1.25 ms: it is the tooth
+  before the mark, with some 0.15 ms to spare. **From about 1,000 rpm it is the one
+  after the mark**, which has none of the wheel's error. *Measured* on the car, the
+  same change (`118`–`132`; the period by `D348` over the crank's mean tooth, ± 0.001
+  to 0.005):
+
+  | rpm | 740–830 | 830–900 | 900–1,000 | 1,000–1,050 | 1,050–1,100 | 1,100–1,200 | 1,200–1,800 |
+  |---|---|---|---|---|---|---|---|
+  | before 1 and 4 | 0.975 | 0.974 | 0.986 | 0.989 | 1.001 | 1.006 | 1.000–1.006 |
+  | before 2 and 3 | 1.009 | 1.010 | 1.014 | 1.000 | 1.007 | 1.005 | 1.001–1.010 |
+
+  It changes over where the desk does: the desk's pace held to the car in this very
+  interrupt. The mark's own two edges are kept beside the ring, `0448` and `0446`
+  (`0x016B1`–`0x016D2`): their difference is the tooth before the mark at any speed.
 - **The law that comes out**, at the coils of release 11 (moved at the desk;
   degrees after the mark, more is later):
 
@@ -560,6 +593,17 @@ the target in the same steps (78 warm); `C0` how far they stand apart; bit 6 of
 - The law above gives 91 to 97 % of 107,000 sparks to about a unit (0.75°).
 - **98.5 % of the sparks go by the speed of the mark before**, a stroke, 38 ms,
   old: the pass that makes the time has not yet seen the new one.
+- **Not at the idle alone** (`118`–`132`, 154,000 strokes with the pedal released):
+  the timed spark fires all of them at the warm idle, some 65 % at 830–900 rpm, 7 to
+  12 % at 900–1,100, **18 to 29 % at 1,100–1,600**, 10 at 1,600–1,800, 7 at
+  1,800–2,000 — rolling in gear, in 402 stretches over 1,050 rpm in 122 minutes, half of
+  them under 0.15 s, the longest 5.7. The target is lifted after every drive (it
+  follows the speed up with the pedal down, `0x20B79`, to 1,520 rpm at the most on the
+  car, and runs down again by 150 to 400 rpm a second); an engine that falls faster
+  comes under it and the stabiliser on, and on it stays until the pedal goes down, the
+  fuel is cut or 2,550 rpm. From 1,300 rpm up the spark then stands 0 to 12° **after**
+  the dead centre, where the angle would have 10 to 12 before it: the original's law,
+  the same in every image.
 - The idle stands at 796 rpm, 16 over the target, so on the curve for over it,
   and the spark at 9.5–10.5° before the dead centre.
 - **What a degree does.** The rounding to 10 rpm moves the spark by a third of a
@@ -572,6 +616,32 @@ the target in the same steps (78 warm); `C0` how far they stand apart; bit 6 of
 - 69 % of what the spark does answers the last four strokes (81 % the last
   eight): it runs after each stroke's own scatter, and the most of it too late to
   undo the step. What that leaves to be had is C42.
+
+**Time enough** (*the owner*, 24/12: does the ECU keep up, and was it not left so
+for a reason; the whole program at the car's pace, `Ecu.pace()`, turning a fitted
+engine). At the warm idle, 3,171 and 3,185 strokes, with the term 1,589:
+
+| | the original | release 11 | C42's image, the term on |
+|---|---|---|---|
+| the mark's edge → the spark set, the mean / the most | 0.93 / 1.13 ms | 0.93 / 1.13 | 0.98 / 1.17 |
+| then left until the coil's charge begins, the mean / the least | 9.5 / 8.4 ms | 7.8 / 6.8 | 7.6 / 6.5 |
+| a pass of the 10 ms task | 7.5 ms | 7.8 | 7.8 |
+
+No spark, tooth or injection lost in any of them, every other interrupt served as
+soon as before, 65 bytes of the stack to spare. **The processor slowed further**, to
+find what gives way first (release 11; with C42's term the same to 0.3 ms, and at
+the same places):
+
+| times slower than the car's | 1 | 1.2 | 1.5 | 2.2 | 2.8 | 3.5 | 4.2 | 4.8 |
+|---|---|---|---|---|---|---|---|---|
+| passes of the 10 ms task that run, of 100 | 100 | 100 | 68 | 38 | 23 | 13 | 7 | |
+| left until the charge has to begin, the least, ms | 6.9 | 6.5 | 6.1 | 4.9 | 2.9 | 0.8 | −2.0 | |
+| what is lost | | | passes | passes | passes | passes | 0.8 ms of 4.2 of the charge | the ECU resets itself |
+
+So the first to give way is the 10 ms task, from about 1.25 times slower (on the car
+it runs over its 10 ms above 5,400 rpm as it is), and the spark is the last: it
+would take an ECU four times slower. The reset is the program's own, `RST` at
+`0x018DD`, the next mark there before the last one's work is done.
 
 **The air regulator** (bank 8, `0x20000`–`0x2052E`, every 20 ms), in counts of
 055.2, 0.00054 g/s each:
@@ -662,8 +732,9 @@ on the ECU's own code, and held to the car (`94`–`132`).
 
 ## A hole in the coils' interrupt — found at the desk 24/12/2026
 
-In the original's code as in every image. **Never seen on the car**: in 527,000
-warm strokes none was as short as a stroke with no spark.
+In the original's code as in every image. **At the car's pace it is shut**, and the
+car's recordings show no spark lost in it: found at the desk's quick pace, it is no
+fault of the car's.
 
 - **The code** (`0x02837`, run when a coil's charge has begun). It sets a compare on
   the tooth counter for the eighth tooth after the mark (`0x02854`–`0x02860`),
@@ -672,22 +743,40 @@ warm strokes none was as short as a stroke with no spark.
   have matched in between and left its interrupt pending. The two then follow
   each other: the first makes the spark ready, the second fires it at once, **after
   72 µs of charge — no spark**.
-- **When**: the charge begins within 2–3 µs before the eighth tooth, 48° after the
-  mark, 24° before the dead centre.
+- **When**: the charge begins just before the eighth tooth, 48° after the mark, 24°
+  before the dead centre — and within how much of it hangs on how fast the program
+  runs. 24 charges run again at each pace, the tooth's edge moved past them by half
+  microseconds:
+
+  | states a byte of code (`Ecu.pace()`) | 0, the desk's quick pace | 0.1 | 0.2 | 0.25 | 0.3 | 0.35 | **0.4, the car's** | 0.45 to 2 |
+  |---|---|---|---|---|---|---|---|---|
+  | the hole, release 11 | 0.67 µs | 0.69 | 0.38 | 0.35 | 0.19 | 0.06 | **none** | none |
+  | the original | 0.60 µs | | 0.50 | | 0.25 | | **none** | |
+
+  At the quick pace that was four sparks lost of some two thousand, with the charge
+  held beside the tooth.
 - **How near the car comes to it** (the charge is 60 µs × the byte `CF67`, which goes
   by the load; run at the desk at 795 rpm and the car's supply): 4.25 ms at `A6`
   25–30, 3.7 at 32, 2.6 at 36, 2.05 at 38, 1.5 at 42–59. The car's warm idle stands at
   `A6` 27–33, 30–35 with the A/C on: the charge begins about 41° after the mark
-  and well clear of the tooth. **The hole is met at about `A6` 35 to 37**, an
-  idle with more load on than that.
-- *Not known*: whether the chip does what the emulator does; it hangs on about a
-  microsecond between the event and the interrupt's entry.
-- **The repair, in place, no RAM**: `0x028A9` `FA EC 71 EF 8B A1 40 00 F0 C3 01 64 1F
-  F0` → `71 EF 8B AD 40 F0 C3 01 64 1F F0 71 F7 09` — `DI` and `DPTS` are not needed
-  after the interrupt's `PUSHA`, `LD F0,#0040` has a shorter form, and what that
-  frees takes the pending interrupt back (`ANDB 09,#F7`), as the program does
-  itself at `0x0278A`. The desk's runs that lost sparks lose none with it. It is
-  meant for the next image; nothing on the car waits for it.
+  and well clear of the tooth, and an earlier spark takes it further away. It would
+  stand beside the tooth at about `A6` 35 to 37, an idle with more load on than that.
+- **On the car** (*measured*; a lost spark is a fall of 39 rpm two frames on): in 450
+  minutes of idle of `94`–`132` the charge began within 0.4 ms of the tooth 26,671
+  times, and two falls over 30 rpm followed where chance gives 1.4. **At the most five
+  sparks in those 450 minutes** (95 %), as well none; the quick pace's hole would have
+  taken 22. The original's spark had the charge right beside the tooth: in 720 minutes
+  of `19`–`66` cylinders 2 and 4 fell so 14 times in 572,600 strokes, everything
+  counted.
+- **The repair is still worth its 33 bytes**: the hole opens at code 2 to 5 % quicker
+  than the car's, that is a mean, and how the waits fall on these very instructions
+  is not known. In place from `0x028A9`, no RAM: `FA EC 71 EF 8B A1 40 00 F0 C3 01 64
+  1F F0 A3 01 9A 1F F0 65 06 00 F0 C3 01 66 1F F0 B1 02 C3 F5 F0` → `EC 71 EF 8B AD
+  40 F0 A1 64 1F F4 C2 F5 F0 71 F7 09 A3 F4 34 F0 65 06 00 F0 C2 F4 F0 B1 02 C3 F5
+  F0`. Shorter forms of the same instructions, and what they free takes the pending
+  interrupt back once the channel is switched over (`ANDB 09,#F7`), as the program does
+  itself at `0x0278A`. With it none of 3,168 such charges was lost at 0, nor at 0.1,
+  0.2 or 0.3. It is meant for the next image; nothing on the car waits for it.
 
 ## Which rows the idle runs on — read 13/12, settled 14/12
 
