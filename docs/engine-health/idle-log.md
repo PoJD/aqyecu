@@ -4805,7 +4805,5 @@ supply at the idle does not tell the days before from the days after
   Learn in four digits, each 1 or 2 — band 1, the idle's air, the trim, the last
   tooth's law —, the law switched by the parking brake, the coolant's figure
   yellow from 105 °C and the oil's from 110.
-- **Tests:** the display, Learn and the gestures tried after it (*owner*: all ok;
-  the figures not noted down).
-- **Changes after:**
-  - *not known:* Air at a warm idle; IdleHealth through a drive's stops; Learn's digit of the air at 1.
+- **Tests:** the display, Learn and the gestures tried after it, and what 8.0's
+  check had left done before it (*owner*: all ok; the figures not noted down).

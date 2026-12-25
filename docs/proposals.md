@@ -830,7 +830,7 @@ known only while 0x6B2 is heard*.
 **The idle's spark law on the display and its switch by the parking brake** (was
 E15 here) **are built and in the car since 25/12/2026**: canfuel's 9.0, its
 `frames.md`, *Learn* and *0x6B8 … the parking brake*, and mfd15's file with it;
-what its check left is `engine-health/plan.md`'s. Learn is four digits, each
+checked there by the owner the same day. Learn is four digits, each
 1 or 2 — band 1, the idle's air, the trim, the law —, and three pulls, the
 ignition on and the engine stopped, turn the law off and back on. **Left out by
 decision**: a fifth digit (a fault or readiness is nothing learnt), and the switch

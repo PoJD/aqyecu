@@ -1193,8 +1193,7 @@ heating are switched five times** (*the owner*, 24/12; the phone alone). **The c
 flashed by itself). From 8.0 it has `IdleHealth` without the car's pulling away and coming to a
 stop, and in Learn whether the idle's air is learnt (Air
 right since 7.2, 0x6B6 received since 7.4, CylConfig counted from the four the
-image says are its own). **The checks have left** (`plan.md`): Air
-at a warm idle, `IdleHealth` through a drive's stops, Learn's digit of the air seen at 1. **New
+image says are its own). **Checked by the owner** (25/12), nothing of it left. **New
 in 9.0** (25/12, *the owner's* wish):
 Learn in four digits, the last whether release 12's spark law is in force, and that
 law switched off and on by the parking brake pulled three times, no laptop. **After every write

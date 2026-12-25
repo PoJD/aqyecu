@@ -68,6 +68,10 @@ the two laws against each other in one stop, step by step: this file at
 *Next*; what they gave is `open.md` S1, *The last tooth read on the car*, and *Release
 12*, below.
 
+**The converter's 7.5, 8.0 and 9.0**, flashed and checked on the display by the owner
+(25/12/2026), their reasons and what was to be seen: this file at
+[`plan.md` at 5e59867](https://github.com/PoJD/aqyecu/blob/5e59867/docs/engine-health/plan.md).
+
 ---
 
 # Part 1 — what to do
@@ -128,25 +132,6 @@ Before the drive above or after it; the MFD stays in, no laptop.
    as the phone reaches.
 7. The film and the photograph into the album, and said to the session.
 
-## The converter's 9.0 — what its check on the display left over
-
-With any session at the car. The ECU stays as it is; the converter and the display's
-file are in.
-
-1. **At a warm standing idle: Air
-   about 2.5 to 3.5 g/s** (Part 2), Load and Rough1–Rough4 figures and not −1.
-2. **On a drive with a few stops, IdleHealth looked at three times**: as the car
-   moves off it stays where it was; on the move it stands; at the next stop it
-   stands on, **usually for some twenty seconds**, and then goes to that stop's own; at
-   a shorter one it does not move. A leap as the car moves off, or −1 for longer than
-   half a minute with the engine at the idle: said to the session.
-3. **Learn at the warm stops, the A/C off: 2222.** Its second digit is the idle's air,
-   2 learnt, 1 not, and **since the stand of 25/12 it is learnt** (`134`, `135`); a 2122
-   at a warm stop: said to the session, or page 4
-   photographed after the drive as always. **Any other digit than 1 or 2 in it,
-   or −1 with the engine running: said at once.** A last digit of 1 that nobody asked
-   for: said to the session the same day.
-
 ## The trim — left running
 
 **The owner's word, 22/12: the trim stays on**, since release 7 with a
@@ -178,7 +163,8 @@ steps from the image's own; 0x6B2 says which.
   `python tools/ecutry.py --stand 0 --confirm --persistent --release 12`, with the
   engine running `--running` besides; kept for every later start until `--stand
   tooth48`, a write or the battery off. **Without a laptop, from the converter's 9.0:
-  the parking brake pulled three times** (above), Learn's last digit 1. **If it is lost
+  the parking brake pulled three times** within seven seconds, the ignition on, the
+  engine stopped, four seconds after the key at the soonest; Learn's last digit 1. **If it is lost
   by itself, the law is back by
   itself**, and the bus says so (`ecutry.py --expect 0 --release 12`), or that digit at 2. **Before
   any work on the crank's sensor or its sender wheel the idle goes to 0** this way,
@@ -390,138 +376,6 @@ it, so no drive follows.
     and what the load does stays *not known* (*this said a still arm speaks
     against the drive, and an arm alive throughout for a loose tensioner
     perhaps*).
-
-## The converter's 9.0 — why, and what is to be seen
-
-The owner, 25/12: whether the idle's new spark law is in force is to be seen on the
-display, and he wants to turn it on and off with the converter alone (was
-`../proposals.md` E15). **In the car since 25/12/2026**, about 21:13: canfuel's
-`0bb4d78`, mfd15's `79baf6d`, the trip record kept, the file uploaded and read back, and
-checked on the display the same evening (*the owner*: Learn and the gestures tried,
-all ok; the figures not noted down). **Not read yet**: Air at a warm idle, IdleHealth
-through a drive's stops, Learn at the warm stops (Part 1).
-
-- **Learn, in a new order**: the ECU's own learning first, ours behind it — the crank
-  wheel's band 1, the idle's air, the trim, **the last tooth's law in force**; 2222 all
-  four, 2221 the law off, 2122 or 1122 after a write. Four digits are over the byte
-  it had, so it moved to another frame and **the display's file has to go in with
-  it**: one without the other reads −1 in that tile, and nothing else is touched.
-- **The switch** is one STAND, what `ecutry.py --stand` sends: 0 with the law in
-  force, `tooth48` without it, kept for every later start. It goes out only with the
-  engine stopped, to release 12 or later, with no order running.
-- **Why four seconds after the key**: the cluster sends the parking brake as
-  released for its first three seconds, brake on or not (*measured* on 19 key-ons of
-  these captures; canfuel's `can-decoding.md`, *The parking brake at the key*). The
-  converter leaves out the first 3.5 s; a pull in them is not counted.
-- **Why it is left at 2222**: release 12's captured drive and the injection's end are
-  read on `tooth48`.
-- **What speaks against it**: a digit that goes over by itself; one that does not in
-  two tries; 2221 that reads 2222 after a key (the setting was not kept). The way
-  back is 8.0, canfuel's `19e7a5b`, with mfd15's `cb0fd07`, both together.
-- **Not read on a bench.**
-
-## The converter's 8.0 — why, and what is to be seen
-
-The owner, 24/12: whether the ECU's idle regulator has learnt is to be seen, "the
-correction at the idle under ±0.2", and Learn is to carry it as a third digit, each
-1 or 2 since a nought in front would not show. **8.0 is 7.5 — the next section,
-all of it — with that**: Learn's hundreds band 1, its tens the trim, its units the
-idle's air; 222 everything learnt and running. One column of the display's file
-changed with it (Learn's Max), hence the two went in together; the ECU already
-sends what is read, 0x6B6's page 2, on release 10 and 11. **In the car since
-25/12/2026** (canfuel's `changelog.md`, mfd15's `docs/pages.md`): flashed with the
-trip record kept, the file uploaded and read back, and read on the display the same
-night (*the owner*) — every page in order, Learn 222, IdleHealth down to 23 during
-a cold start. **Not read yet**: Air at a warm idle, IdleHealth
-through a drive's stops, Learn at 221 (Part 1, with what 9.0's check left). *From 9.0 Learn's
-digits stand otherwise: this section's 222, 221 and 212 are 2222, 2122 and 2212.*
-
-- **Why the idle's air**: every write of the ECU puts its learnt idle air at
-  nought, and it takes it back at warm standing idles, one step of 0.28 g/s a
-  stop at the most; until then the regulator (VCDS 055.2) carries the rest, −1.2
-  to −1.6 g/s after a write, and the engine hangs over its idle speed after
-  every arrival (the section below).
-- **The rule** (canfuel's `frames.md`, *The idle's air learnt*), at a standing
-  idle with the pedal at rest and the A/C off: **1 at once** while the ECU's
-  learnt word stands at its reset value; **2** once the regulator has stood within
-  ±0.20 g/s of nought for 10 s, the idle 20 s old and the coolant at 85.5 °C or
-  over, the ECU's own conditions for learning; **1 again** only after 60 s of one
-  idle with it more than 0.55 g/s under nought. With the A/C on nothing is read:
-  the ECU then holds the regulator about 1 g/s under nought for good.
-- **What it gave on the recordings** (`92` to `132`, `tools/idleair.py`, the same
-  rule by the clock): 2 at the third
-  to the fifth warm stop of half a minute and more after a write — after 1,722 s
-  on release 9, 2,150 s on release 7, in the second drive on releases 2, 6 and 10;
-  **release 11 was three steps short at `132`'s end**, the regulator at −0.98 g/s.
-  In 14,000 s of warm idle with the air learnt the digit never fell by mistake;
-  it fell once, rightly (`108`).
-- **What is to be seen**: 222 with the ignition on and at the start of every
-  drive (read so on 25/12). **Release 12's air is learnt since the stand after its
-  write** (`134`: the regulator at −0.07 g/s at its end, −0.02 at `135`'s), so 222
-  throughout; a 221 at a warm stop with the A/C off would say the air has gone
-  more than 0.55 g/s off for a minute. After a write: 221 within a second of the
-  first idle.
-- **What a 2 does not say**: the converter keeps nothing over the ignition, and
-  starts every drive at 2. **A 1 is always measured; a 2 before the first warm
-  stop of a drive is only the default** — with the air a step or two short it
-  stays 2 for the whole drive.
-- **What speaks against it**: a digit that is neither 1 nor 2, −1 with the
-  engine running, or 221 still after six warm stops of half a minute and more
-  with the A/C off. Not read on a bench; in the car only 222 has been seen, the
-  digit has not been seen to change. The way back is 7.4, canfuel's
-  `73ec742`; the display's file may stay (Learn then reads 0, 1, 10, 11).
-- **What it costs**: 388 bytes of the converter's program memory, 254 left.
-
-## The converter's 7.5 — why, and what is to be seen
-
-The owner, 24/12: pulling away and coming to a stop move `IdleHealth`, and it is to
-say neither. Both were in it (*measured*, the recordings `19` to `132` read again; canfuel's
-`config.h`, *THE SETTLED IDLE*): the clutch takes hold while the car still stands,
-and the last half second before it moves reads 50 points over the idle it ends, the
-one before 18, carried by the display through the drive into the next stop; and a
-stop was graded from its third quiet second on, the engine still hanging over
-its idle speed. **7.5 grades the settled idle alone and shows it two to four seconds
-late**, so what happens as the car leaves is thrown away before it is shown (`open.md`
-S1, *How it is measured*). The flash alone brings it: no other figure, the MFD's
-file nor the ECU has a part in it. **In the car as 8.0 since 25/12/2026**, 7.5 never
-flashed by itself; what is to be seen on a drive is not read yet (Part 1).
-
-- **What is to be seen**: the first figure of a start after 12 quiet seconds in one
-  stand and not 7 — driving off before that leaves −1 until the first stop that has
-  them; **the last stop's figure standing into the next one, eight seconds at the
-  best and usually some twenty**: on `94`–`132` the twelve stops of 26 s and longer
-  had their own after 17 to 24 s (7.4: 3 to 30), since the engine hangs 40 rpm and
-  more over its target that long after an arrival; on the three stops where the ECU
-  had its idle's air learnt again after a write, 8, 13 and 18 s. A shorter stop
-  leaves it as it was, and IdleNow says so: it comes on some 4 s before a figure of
-  the stop's own. No leap as the car moves off. On the recorded idles of
-  releases 6 to 11 the first quarter minute of a stop reads 40 on the mean for 52, 60
-  and over stands 8 % of a stop's first minute for 17, 2.7 % of all the time for 3.9.
-- **By another reader's measure**, the stop's own first strokes against what the display
-  shows in its first ten seconds (`94`–`132`, 29 warm stops after driving): 55 and more
-  shown where the strokes do not bear it out at 10 stops by 7.4, at 2 by 7.5; from the
-  20th second on the two differ by 0.1. The other way round, of the 8 stops whose first
-  strokes, the arrival's among them, do stand at 55 and over, 7 do not show it within
-  those ten seconds, by 7.4 three.
-- **What is not**: a calmer engine. The median is 45 by both rules, and **after a
-  stop's first minute 60 and over comes as often as before (2.1 %): those jumps are the
-  engine's** (`open.md` S1, *The jumps to 60 and 70*). IdleSec and IdleMin begin about a
-  second later at a calm stop; the misfires, the roughness by cylinder, the trim and the
-  rest are other figures and do not move.
-- **What it costs**: a real change of the idle shows two to four seconds later than it
-  did, a cylinder that dies at a stand 3 to 13 (the misfires beside it at once).
-- **An independent reader went over it before the flash** (24/12): the very hex, run on
-  a model of the chip, does what the source does in 6 million calls; nothing but
-  IdleHealth, IdleSec, IdleMin, IdleNow and DrvHealth differs from 7.4 over 125
-  captures. Not read on a bench.
-- **What speaks against it**: a figure that leaps as the clutch takes hold, or none after
-  half a minute at the idle (after 20 s of standing it grades whatever the engine
-  does). The way back is 7.4, canfuel's `73ec742`.
-- **Photographs before and after are one series**: DrvHealth, the mean of the same figure,
-  comes out 0.4 lower on the mean over 84 recorded drives of five minutes of warm idle
-  and more, within a point on 80 of them, 5 at most (`displaylog.py compare` says so); the
-  more stops a minute, the more (about 0.8 of a point for each). On a drive with less
-  warm idle than that it can be up to 10.
 
 ## The trim, kept or switched off — why
 
@@ -1445,7 +1299,7 @@ swinging ± 20 to 27 rpm there.
   no longer hanging over its target, nor ringing there, at the first four to six
   stops after a write**; **the wait for a stop's own figure on the display
   shorter** — 8, 13 and 18 s on the three stops with the air learnt again, 17 to
-  24 on the twelve without (*The converter's 7.5*, above); and a drive after a
+  24 on the twelve without (*The converter's 7.5*, [`plan.md` at 5e59867](https://github.com/PoJD/aqyecu/blob/5e59867/docs/engine-health/plan.md)); and a drive after a
   write compared from its first stop on (*After a change*, *What is left out of a
   comparison*, below).
 - **How it is read**: on a captured session from the bus — 055.3 a step of 512
