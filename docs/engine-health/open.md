@@ -170,7 +170,10 @@ lower, at times still 60 to 70, and anything else worth mending; the captures
   warm stops after it hang over the target and ring; **the venting valve's own
   test** roughens some fifteen seconds of every drive's first long stand
   (`../../ecu/README.md`; what both do to a reading: `plan.md`, *After a
-  change*; what could be done: `../proposals.md` C45, C44).
+  change*). **After every write one stand with the accelerator touched five
+  times is to let it settle** (*the owner*, 24/12 late evening; `plan.md`, *After
+  every write*; never done on the car so far); the test's curve is
+  `../proposals.md` C44.
 - **What the ECU could still give the idle** is `../proposals.md` C42, its
   spark stabiliser given the last tooth's speed; not in the car.
 - **Gone through and found in order**: full throttle, the cruise, the
@@ -178,6 +181,12 @@ lower, at times still 60 to 70, and anything else worth mending; the captures
   *The whole range gone through*; S1, *The first half minute of a cold
   start*). The jerk at a release is the drive's play taken up, not the fuel's
   cut nor the spark's table (S31, *reasoned*).
+- **The owner's answers on it, late the same evening**: the stand after every
+  write into the plan; of `../proposals.md`, C39 (each stop of the trim begun on
+  the centre) and C46 (the idle's spark three degrees earlier) closed, C30's
+  last step (the released pedal's spark at a load of 22) dropped, a captured
+  cold start postponed; **S30 and S31 stay two symptoms, and the stroke lost at a
+  quick closing stays a note under S3**.
 - **No symptom and no hypothesis added, the ranking unchanged.**
 
 **Last done — release 11 written and driven once** (24/12, 03:38 the write,
@@ -377,7 +386,7 @@ target of their own for 1 and 3 puts the four's weak strokes within
 1.4 a thousand of each other for 2.5 today and keeps most of the catch
 on 4 and 2 — proposed as C31 and **taken by him straight into release
 7** (22/12 night; written and read the same night, above). **What
-could be done about each is `../proposals.md`: C30, E12 (the fuel maps `plan.md`'s since 23/12; C24–C26 closed by him 24/12),
+could be done about each is `../proposals.md`: E12 (the fuel maps `plan.md`'s since 23/12; C24–C26 and C30 closed by him 24/12),
 F9** — proposals, none a step but the released pedal's spark and the
 trim's target, both in the ECU since that night (above). **C28, the two adaptations given
 where 032 stands, was closed by *the owner* on 22/12, reopened by him
@@ -1122,7 +1131,9 @@ it, its third build), written the same night
 the main map*, *The trim's target*). The flag itself is the throttle body's idle switch read
 straight, no time and no hysteresis in it off the idle (the routine
 read to its end). What the image leaves — the flips under load 26, the
-switch itself — is `../proposals.md` C30 and, since its drive, release 9 (above); C25's gate, last then, was closed 24/12.
+switch itself — was `../proposals.md` C30 and, since its drive, release 9 (above); C25's gate, last then, was closed 24/12,
+**and C30 with its last step, the column at load 22, dropped by the owner late the same evening**: a softer spark with the
+pedal let go is refuted for S31 (S31, below; `../proposals.md`, *Declined*).
 
 **Next** (`plan.md` Part 1): **release 11's second captured drive**, for what
 `132` left: the pulls in warm intake air, the warm stop of 25 minutes, and a
@@ -1132,7 +1143,10 @@ idle, the ribbed belt's tensioner filmed with the loads off and on** (*the owner
 7.1 to 7.3 did not receive 0x6B6) (Air right since 7.2; CylConfig counted
 from the four the image says are its own); **7.5 is ready to be
 flashed** (*the owner*, 24/12: `IdleHealth` without the car's pulling away and
-coming to a stop), the check on the display after it `plan.md`'s. Then the spring's soak (Step 3). **The
+coming to a stop), the check on the display after it `plan.md`'s. **After every write
+from now on, on the first warm engine, one stand of about five minutes with the
+accelerator touched five times, for the learnt idle air** (*the owner*, 24/12 late
+evening; `plan.md`, *After every write*; no write is in the plan at present). Then the spring's soak (Step 3). **The
 trim stays running** (*the owner*, 22/12); on `115` nothing asks for
 FIX any more, and the brake's gesture is the way to it
 at any time. C18 and C14 are done.
@@ -1320,8 +1334,10 @@ was to 7.4; scratch scripts, the display's figure rebuilt from the strokes).
   to the tenth minute), only calmer after ten (35.7 ± 0.9): what the first minute
   has beyond the common scatter is that carry, the ring, the test and the stops
   begun off level.
-- **What could be done**: `../proposals.md` C42 for the common scatter, C45 for
-  the arrival, C44 for the test, C48 for the trim; a load switched on.
+- **What could be done**: `../proposals.md` C42 for the common scatter, C44 for
+  the test, C48 for the trim; a load switched on. **For the arrival after a
+  write, one stand is in the plan** (*the owner*, 24/12 late evening; `plan.md`,
+  *After every write*; it was C45).
 
 **From the beginning — every capture since 24/9, read again** (2/12, the
 fifth research, *the owner's request*; re-read 9/12, the sixth;
@@ -1474,8 +1490,9 @@ sixteen spark images and inside the stops). A degree of earlier spark −2.2 ±
 about 1 %, the rest the stabiliser's grip — and −2.0 ± 0.1 % of the fuel; 1 %
 richer −2.3 ± 0.3 %; the engine speed not resolved. **Nothing driven stands a
 tenth better than today's idle.** Beyond it, at 13°, the slow swing would rise by
-half and more, the stabiliser losing its grip (`../proposals.md` C46); C47 is the
-spark the ECU takes back in warm intake air.
+half and more, the stabiliser losing its grip (it was `../proposals.md` C46,
+**declined by the owner, 24/12 late evening**: the idle's twin has the slow swing
++77 % for it alone); C47 is the spark the ECU takes back in warm intake air.
 
 **Temperature.** Roughest cold, calmest hot, every session on the factory's
 maps (*general*); since the fuel images rough only in a cold start's first half
@@ -1508,8 +1525,9 @@ working drive clears, H13, H18).
   where the factory's maps had 117 to 124. The warm-up's mixture stands within
   −4 and +3 %; driving off cold shows no hesitation and no deeper dip.
 - *Not known*: an ordinary cold start on release 11, the learnt air and the
-  crank wheel's kept from the drive before: none is on record. `../proposals.md`
-  C50.
+  crank wheel's kept from the drive before: none is on record. **A captured one
+  is postponed** (*the owner*, 24/12 late evening); what it would bring is in
+  `../proposals.md` C50.
 
 **What comes before a dip, and what a dip is** (`dipcontext.py`,
 `dipshape.py`). The ECU has trimmed the charge about 1 % just before a dip
@@ -2767,7 +2785,7 @@ B, two steps
   says so; IdleHealth does not on the first stop (45–62 throughout, 39
   only at its last photograph) and does on the second, 53 → 32 in two
   minutes. **It is the same as on 22/12**: a stop begins on the four the
-  one before it left (was `../proposals.md` C24, closed 24/12; C39). **With every electrical
+  one before it left (was `../proposals.md` C24 and C39, both closed 24/12). **With every electrical
   load on for about half a minute** (*the owner*; EcuVolt 12.2)
   IdleHealth fell 21 → 10, and stood at 45 with them off again — S1 ↔
   load, as ever; it moves the drive's mean a little, not in essence
@@ -2838,14 +2856,15 @@ B, two steps
     centre put where the engine asks does what a wider reach does. Two steps
     from 0.6 gain no more than from 0.9 and take more of them back. A replay on
     the fit's line, not the engine. **The bold line is in release 11** (his word,
-    24/12; `../../ecu/README.md`, *Release 11*); the one under it is
-    `../proposals.md` C39.
+    24/12; `../../ecu/README.md`, *Release 11*); the one under it was
+    `../proposals.md` C39, **closed by the owner, 24/12 late evening**, on the
+    run below.
   - **Run again through the display** (24/12; 241 minutes of `102`–`132`, the
     strokes and the ECU's roughness as recorded; *modelled*): the mean and the
     time at 60 and over held on the centre 44.7 and 4.4 %, on release 10's rule
     43.1 and 3.2, on release 11's 43.1 and 3.1, **each stop begun on the centre
     besides 43.1 and 3.0** — +0.06 ± 0.09 and −0.1 ± 0.4, nothing to be had from
-    C39 — and with a trim four to eight times as quick 42.9 and 2.3 to 2.5
+    it (C39 then) — and with a trim four to eight times as quick 42.9 and 2.3 to 2.5
     (C48). All four dead level would be 2.0 %: **the trim takes most of what a
     trim can.**
   - **On release 11** (`132`, ten minutes): 131 / 127 / 136 / 134 → 131 / 126 /
@@ -3688,7 +3707,8 @@ count are 014's reading**, and a drive that never counts is no zero
   stroke's work; that it did not burn is suggested by the probe (leaner after it
   by 2.3 standard errors), not shown. On every image alike, so *reasoned* the
   factory's own; 24 / 27 / 14 / 37 on 1 / 2 / 3 / 4 of the 102 warm ones. **Not
-  shown to be felt**, and not the jerk at a release (S31).
+  shown to be felt**, and not the jerk at a release (S31). **A note here and no
+  symptom of its own** (*the owner*, 24/12/2026).
   - **Refuted as its cause: the mixture thinned** by the transient fuel taken
     back too fast. The lambda loop stands at a random place in its swing as the
     foot lifts, and the lost strokes do not follow it (382 closings: −0.009 ±
@@ -5745,7 +5765,8 @@ What is known beside it:
   26 to 22, a third to half a second later and still within a tenth or
   two, and the fuel's cut follows at 1.2 s. **So the spark's step at
   the switch was not it**; what stands is the fall at the load of 22–26
-  (C30's column), the cut, and the play.
+  (the column `../proposals.md` C30 would have raised; dropped 24/12, below),
+  the cut, and the play.
 - **With the clutch in** (*owner*, 22/12 night, new: "on shifting, the
   clutch pressed and the pedal let go, the engine speed goes up a
   little; nothing serious, but a bit, yes"). *Measured*: **48 rpm at the
@@ -5774,12 +5795,15 @@ What is known beside it:
   (*reasoned*): two masses with play between them, fitted to the engine's speed
   alone, have 36 / 33 / 28 / 27° of crank of it in 2nd / 3rd / 4th / 5th, and
   give the wheels' speed, which the fit never saw, to R² 0.83 / 0.85 / 0.78 /
-  0.68. The looseness is S30's.
+  0.68. The looseness is S30's; **S30 and S31 stay two symptoms** (*the owner*,
+  24/12/2026).
 - **Refuted: a softer spark with the pedal let go** (24/12). The same model
   wants 15 % less swing at the wheels at gentle lifts from release 7's table;
   the car gave **19 ± 3 % more** there and 4 ± 11 % more in the engine's speed (307
   releases, the pedal, gear, speed and torque before held alike), and he felt the
-  same. No change of that table is worth building for this. The ECU's own damping
+  same. No change of that table is worth building for this: **the column at load 22
+  raised too, `../proposals.md` C30's last step, was dropped on it** (*the owner*,
+  24/12/2026). The ECU's own damping
   of the driveline by the spark runs only at 960–2,200 rpm and does nothing that
   can be measured at a release. Untried: how fast the air is let go
   (`../proposals.md` C52), on the word of that same model.
@@ -5804,7 +5828,7 @@ it.
 | S4 ↔ S5 | **very likely one thing** | same window — field 4's, cylinder 2's by the code (17/12), on G61 — same speeds; S5 needs no combustion |
 | S4/S5 ↔ S1/S3 | **possible through cylinder 3** (17/12, *reasoned*) | by the code the knock from about 5,900 rpm is cylinder 3's (020's field 2), the cylinder of the idle's deficit and of 014's misfires; both fit the most deposit of the four (H13) or a valve of 3 (H1), neither shown. Still no retard and no 026 signal at idle, and the field that has retarded since September is cylinder 2's, the strongest at idle. |
 | S19 ↔ the bad start of 24/10 | **suspected one event** (*owner*) | same window, both what a cylinder flooded while standing gives (S19) |
-| S31 ↔ S30 | **one looseness** (24/12, *reasoned*) | the kick at a release comes as the net torque goes through nought; a model with 27 to 36° of crank of play gives the wheels (S31) |
+| S31 ↔ S30 | **one looseness** (24/12, *reasoned*); **they stay two symptoms** (*the owner*, 24/12/2026) | the kick at a release comes as the net torque goes through nought; a model with 27 to 36° of crank of play gives the wheels (S31) |
 | S30 ↔ S3 | **possible, weak** (*reasoned*) | 014 counted seven single misfires on `47`, each in a window holding a moving-off; the owner reads the jerk as the driveline's play (S30) |
 | S3 on the road ↔ S17, S5 | **possible, one engine-speed band** (6/11) | 014's road episodes at 21–32 % load: 2000–2400 rpm about twice 1600–1800 and 2400–2600 (S17); the bus shows no stroke-to-stroke roughness peak there |
 | S17 ↔ S5 | **possible** (27/11, *reasoned*; with S14, the owner's guess) | on 26/11 4's excess over 1 in 026 stood out most at 2,000–2,700 rpm, S17's band of 15/10; one log, and S17's band is wide (*owner*, 27/11) |
@@ -8597,7 +8621,8 @@ original's cells), **the front probe at every conversion since
 by the ECU itself since that night** (`…-air-tel8`, `104`–`114`), **the
 fuel and the spark moved over CAN since 23/12** (`…-tel9`, `120`–`130`), what
 that found in the maps since 24/12 (release 11, `131`, `132`);
-**the trim left running, his word of 22/12** (*Next*); **Step 3, repair A — the cleaner soaked in 3's and 4's chambers
+**the trim left running, his word of 22/12** (*Next*); **one stand after every write
+for the learnt idle air** (*the owner*, 24/12); **Step 3, repair A — the cleaner soaked in 3's and 4's chambers
 and inlet ports, the upper intake off — with a BG EPR oil flush, in the
 spring** (*the owner*, 10/12 evening), read by a captured drive by the
 protocol (Step 1 done 8/12 and read on `63`; Step 2 on `66`; Step 4

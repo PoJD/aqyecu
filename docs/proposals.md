@@ -49,7 +49,7 @@ engine after an upshift no more (S32, closed); **the fuel at part throttle was
 found with it over CAN and kept, the spark at full throttle found and not
 kept** (C23 and C32, done). **Release 11 is in the car** (written 24/12, 03:38, `132` its first drive): both
 in the maps, the warm air's knock answered by the intake-air map, the trim's
-centre at 131 / 127 / 136 / 134 with a step of two (C39), the image's own four
+centre at 131 / 127 / 136 / 134 with a step of two (was C39), the image's own four
 and the scan's place sent — `plan.md`, *Next*, for its second drive. **No
 image is written before it has run whole at the desk and passed** (*the owner*,
 23/12: `ecu/preflash.py`); no audit, the auditor's credits have run out. After
@@ -86,7 +86,7 @@ driving the night of 23–24/12); the trim's four
 through a cold start (was C24); the knock at part throttle (was C26; E12); the
 crank wheel's pair in the ECU's roughness (was C25);
 the spark with the pedal released (taken into `plan.md` 22/12 night as
-release 7; what it leaves is C30). **What they do not carry**: a
+release 7; what it left was C30, closed 24/12). **What they do not carry**: a
 misfire under load — there is none — and a fuel cell that would give 4
 or 3 its two to four per cent back. F9 keeps the reading as a tool.
 
@@ -103,7 +103,7 @@ stored value — the rule that counts a knock was changed for it in
 `ecuframe.py` and in the converter; the fuel factor runs at every
 load, and nothing measured a cylinder's mixture off the idle then —
 `tools/probedrive.py` does since 23/12); **C30,
-what release 7 leaves, and C25's gate last**, each on what release 7's
+what release 7 left, and C25's gate last**, each on what release 7's
 drive showed (22/12 night, `115`; **C33, the fuel cut held to a pedal let go**, came of it and was taken into `plan.md` by him on 23/12; **C34**, the cut's end, is what its image leaves, **C35** what the counts at the switch were traced to; **C36**, the load's cap that holds the engine after an upshift, C3 read to its end, was taken into `plan.md` by him the same day, in release 10); **C31, a target of a cylinder's own for the trim**, read
 and replayed the same night at his question, **taken by him into
 release 7** and gone from this list (`ecu/README.md`, *The trim's
@@ -114,9 +114,13 @@ until he names it.**
 
 **Section C cleared, 24/12** (*the owner*): C19, C24, C25, C26, C34, C35, C37
 and C38 closed, with C39's wider reach and C30's time on the switch
-(*Declined*, below). Left in it: C20, C21, C30's column at load 22, C39's stop
+(*Declined*, below). Left in it then: C20, C21, C30's column at load 22, C39's stop
 begun on the centre and C41; **C42 and C43 new the same day**, at his question
-what could still calm the idle.
+what could still calm the idle. **Late the same evening** (*the owner*, on the
+day's reading): **C39's stop begun on the centre and C46 closed, C30's column at
+load 22 dropped** — C30 is gone with it — (*Declined*, below); **C45's stand after
+every write taken into `engine-health/plan.md`**, its byte not needed with it; C53
+stays "not now"; the captured cold start C50 waits for is postponed.
 
 **The idle read whole, the same day** (*the owner*: more time on it, the idle now
 and then at 30 and lower and still jumping to 60 and 70, and whatever else in the
@@ -133,10 +137,12 @@ S30; S31) and `ecu/README.md` (five sections from *When the fuel is injected* on
   alike, and nothing of the ECU's was found to do that. Its tensioner's film is in the
   plan (*the owner*, the same day, `engine-health/plan.md`); **A8** is what would prove
   it or clear it.
-- **C44 and C45**, one curve and one byte that take a known part each out of a
-  drive's first stops: riders on the next image.
+- **C44**, one curve that takes a known part out of a drive's first stops: a rider
+  on the next image. What every write does to those stops is the plan's since the
+  same evening: one stand after every write (`engine-health/plan.md`, *After every
+  write*; was C45).
 - **C20**, the injection's end, a few per cent at best and unknown: by C43 only.
-- C46 to C53 are small, uncertain, or only on top of something else; each says why.
+- C47 to C53 are small, uncertain, or only on top of something else; each says why.
 - **Gone through and in order, nothing to change**: full throttle, the cruise, the
   injectors, the probes, the air path, the start and the warm-up
   (`engine-health/open.md` S4, *The whole range gone through*).
@@ -478,60 +484,6 @@ readiness. **Small and unlikely**; three instructions in bank 5
 (`CFG_3` against `8x` before the key is compared) the next time that
 bank is opened for something else — not an image of its own.
 
-### C30. The closed throttle's flag — what release 7 leaves
-
-*New 22/12 night, with release 7 (`ecu/README.md`, *The closed
-throttle's flag, and the spark it switches*, *The table brought to the
-main map*, *Read on the car*). C29, the spark
-with the pedal released, left this list for the plan the same night.*
-Release 7 gives the released-pedal table the main map's spark in nine
-cells — 1,800 rpm and over — and moves the table's second column from
-load 30 down to 26 (**this proposal's first step, taken into the same
-image by the owner the night it was written**, before any write: the
-tool learnt the axis, `sparkmap.py --closed-load`). **What it does not
-reach**: the flips at a load under 26 (of those in chatter at
-1,550–4,300 rpm 4 % at `A6` 22–26, part of the step left, and 2.5 %
-under 22, all of it), the flips at 1,300–1,550
-rpm (5 °CA left, where the table runs down to the idle's row), and the
-switch itself, which goes on turning — and with it whatever else reads
-the flag (the overrun's fuel cut armed — held to the load since release 9 —, the idle air's
-dashpot). **Release 7's drive** (`115`, 22/12 night;
-`tools/closedflag.py`): the step gone at the median over the cells moved,
-4.5 °CA left at a load of 22–26 (23 flips) and 13.9 under 22 (12); the
-jerking at a held pedal gone, at a release the same, *the owner*. **So nothing
-more is asked for by the held pedal**; what follows is what is left of the
-spark's part in S31's jerk — it falls from 25° to 10–16° in a tenth or two as the
-load goes through 26 to 22:
-
-- **The column at load 22 raised too** (*the owner*, 22/12 night: "by
-  the drive's record") — the table from 1,800 rpm the
-  main map's throughout, the flag switching nothing in the spark above
-  the idle's rows. Takes every flip. *Against*: the plate really shut
-  then runs on the main map's spark — the overrun before the fuel is
-  cut, the fall to the idle with the clutch in — the engine pushes on
-  a little longer and the speed falls a little slower into the idle's
-  rows; `afterpull.py` and the start would be what it is read on.
-
-*Not recommended* (24/12): **the raise release 7 made did not soften the
-release** — a driveline model fitted to 338 releases said ×0.85 at the gentle
-lifts, the wheels gave ×1.19 ± 0.03 (S31) — so the same model's gain for this
-column is not to be believed, and with the clutch in the speed would fall by 317,
-298 or 239 rpm in 0.4 s for a third, half or all of the raise, where it falls 366
-now (*modelled*): the engine hangs in the changes. *The other way, a time on the
-switch, was closed 24/12 (*Declined*).*
-
-### C39. The idle's trim: each stop begun on the centre
-
-*New 24/12; the centre and the step of two are in release 11
-(`ecu/README.md`, *Release 11*), the wider reach closed the same day
-(*Declined*).* Each stop begun on the centre instead of the last stop's end. The
-replay on the night of 23–24/12 gave a little for it (0.50 for 0.58 of a unit).
-**Run again on 241 minutes of the warm stops since `102`, it gives nothing**:
-the mean 0.06 ± 0.09 of a point worse, the time over 60 0.1 ± 0.4 of a point less,
-for half as many steps again. What a stop wants stands 1.3 steps rms from the
-centre and 1.7 from the last stop's end, but the trim has caught either up within
-a minute. *Not worth the code*; closing it is his.
-
 ### C41. Cylinder 4 given a step or two of fuel back at a light load
 
 *New 24/12, from release 11's first drive (`open.md` S4, *Release 11 read*).*
@@ -682,59 +634,6 @@ fifteen seconds about it (*measured*, 14 runs), at 60 and more in 8 of the 14.
   and is **worth a place on the next image**, not an image. Read on 070 and the
   fifteen seconds in every drive's first long stop.
 
-### C45. The learnt idle air free to settle in one stop
-
-*New 24/12.* Every write puts the learnt idle air at nought, and it may move by 512
-counts in one idle, so the first four to six warm stops begin with too much air:
-the engine hangs over its target and swings there (`ecu/README.md`, *The learnt idle
-air, and what every write does to it*; the swing alone: C53).
-
-- **The change**: one byte, `0x716F` `82` → `8A`, 512 → 2,560 counts an idle. By the
-  code's own 50 seconds it would then be 55 % of the way after a warm stop of one
-  minute and 86 % after two, where it takes four to six stops now (*reasoned*; not
-  run at the desk). *Or* the reset itself, `0x0C40E`'s `#8000` → `#7700`, right from
-  the first start on — but a value nobody learnt.
-- **What it gives**: the hang gone from the second warm stop after a write; over
-  December's mix of stops 0.4 ± 0.2 of a point less of the time at 60 and more
-  (*modelled*). **Nothing at all on a car that is not written any more.**
-- *Against*: one odd idle — a stop with a load left on — may teach it five times as
-  far wrong; its limits of ± 5,120 stand.
-- **Without a byte**: an opening of the throttle begins a new idle for it (*read in
-  the code*; seen once on the car, `96`). So after a write one stand of some five
-  minutes, the coolant over 85 °C, the A/C off, the accelerator touched every 45 s to
-  some 1,700 rpm, five times, takes it there, the session reading 055.3 from the bus.
-  *Run at the desk* (24/12, release 11's own program on `ecu/m59loop.py`'s engine,
-  given as much air too much as the car has after a write): it hangs at 1,070 rpm and
-  is at 845 after half a minute, as the car does (`132`: 1,050 and 26 s); the 512 are
-  learnt 31 s into the idle, and each touch lets the next 512 begin — −512, −1,024,
-  −1,536, −2,048 —, at the car's own pace as at the quick one. **A touch so light that
-  the ECU still takes the throttle for shut (some four degrees of the plate) begins
-  nothing.**
-
-**The stand first, it costs nothing**; the byte has a place on the next image only
-if that is not done after every write. The comparisons gain by either more than the
-seat.
-
-### C46. The idle's spark three degrees earlier
-
-*New 24/12.* `0x0B85F`–`0x0B86E`, the released pedal's table to 1,280 rpm, 48 / 47 /
-47 / 47 → 52 / 51 / 51 / 51, and its twin `0x0B88A`–`0x0B8A1` four up as well (the
-cells `adv8` moved). By sixteen images of the spark the scatter falls
-2.2 ± 0.4 % a degree — dates and air moved with it, and the burn itself seems to be
-worth about 1. So **scatter −5 ± 2 %, the grade −4 ± 2 points, the idle's fuel −6 %**;
-the slow swing +15 to +20 % at the least, since the stabiliser's grip goes — by a
-tenth on a straight line, by a third and more by the bend of the measured lever
-(1.46 rpm a degree at 9.7°, 0.85 at 13.3), and then the swing rises by half
-(*reasoned*).
-
-**Asked of the idle's twin** (`tools/idletwin.py`, whose engine has that bend): alone the
-steps −3 % and **the slow swing +77**; **beside C42 it takes from it**: the steps −10 % for
-−14, the swing +67 for −13, since the last tooth's degree is worth less there as well. The
-replay of both had two points more in the steps, but on a straight line. The hole in the
-coils' interrupt is no reason against it: at the car's pace there is none, and at this
-idle's charge an earlier spark moves away from where it would be. He declined ten and
-twelve steps for the swing on 16/12. **Not worth it**, alone or with C42.
-
 ### C47. The idle's spark given back on warm intake air
 
 *New 24/12.* A curve on the intake air takes spark off with the pedal released:
@@ -753,7 +652,7 @@ factory's. *Measured* on four captures alike: the idle at 12.75° to 40 °C, 11.
 ### C48. A quicker trim
 
 *New 24/12.* The four's level is a third of the time at 60 and more, and what a stop
-wants cannot be foretold (C39), only followed faster: the trim's window 64 evaluations
+wants cannot be foretold (was C39, *Declined*), only followed faster: the trim's window 64 evaluations
 (10 s) for 256 (39 s), and one, two or three steps at a gap of 0.5, 0.9 or 1.3 units.
 *Modelled* on the recorded strokes against release 11's rule: the mean 0.2 ± 0.1 of a
 point lower, the time at 60 and more 0.5 ± 0.35 of a point less, in a stop's first 90 s
@@ -797,7 +696,12 @@ of a cold start*). Two ways to less of it:
   there has not been modelled.
 
 **Not now**: no ordinary cold start on release 11 is on record — with the learnt air kept
-the first half minute may be calm as it is. Looked at and *not* proposed: the timed spark
+the first half minute may be calm as it is. **A captured one would say**: an ordinary
+cold start, no write and no clearing since the drive before, captured from before the
+ignition for two minutes, shows the learnt air kept, the surplus of air that is really
+left, and whether the first 45 s are rough at all now; without it the two gains above
+are a regression's, not a measurement's. **Postponed by the owner, 24/12/2026**: it
+stays here, and neither way is taken up before it. Looked at and *not* proposed: the timed spark
 kept off in the heating (`0x7216` 0 → 1; refuted as the cause) and the heating half as long.
 
 ### C51. The lambda loop's jump cut to a fifth
@@ -841,8 +745,8 @@ until the speed has once been under the target. Where it has, the same hang swin
   be 3.5 % of the time for 4.0 (`engine-health/open.md` S1, *The jumps to 60 and 70*).
 - *Not known*: rolling in gear at 780 to 900 rpm with the pedal released it would be on
   as well, where it is not today.
-- **C45's stand after a write takes the hang itself away**, and then there is little left
-  to swing.
+- **The stand after every write takes the hang itself away** (`engine-health/plan.md`,
+  *After every write*; was C45), and then there is little left to swing.
 
 **Not now**: only beside another change, and only if a car with its idle air learnt
 still hangs.
@@ -1141,7 +1045,8 @@ and the loop's state, the front probe at full throttle against where
 seconds spent in each cell** — and `changecheck.py` a figure or two from
 it (the two contrasts at `A6` 40–90, the lift's counts a drive). About
 200 lines on what the tools already read, and its test on `109`. It is
-what C30 would be read on (the fuel by cylinder has `tools/probedrive.py`).
+what C30 would have been read on (closed 24/12; the fuel by cylinder has
+`tools/probedrive.py`).
 
 ### F10. Readiness in words
 
@@ -1206,8 +1111,9 @@ standing, the A/C off, and for nothing else.
   arrival, a start and a dab at the pedal on it, but there the engine is reasoned.
   The recordings have what to fit it to (86 warm arrivals, 44 starts by 18/12): the
   friction and the burn by the coolant, the air by the plate's angle.
-- **What it would give**: an answer to what the warm idle cannot be asked — C45, C50,
-  C53, the regulator's bytes over the target — before the car is.
+- **What it would give**: an answer to what the warm idle cannot be asked — the stand
+  after a write (`engine-health/plan.md`; was C45), C50, C53, the regulator's bytes
+  over the target — before the car is.
 - **What no fit gives**: what a valve does, knock, the drive's play.
 
 *Reasoned*: a day of a session. **Of use when one of those is taken up**, not before.
@@ -1247,6 +1153,52 @@ is ever made for another reason**, by what it would give:
 
 ## Declined, settled or tried — not to be proposed again
 
+**Closed by the owner, 24/12/2026, late evening** (his answers on the day's reading):
+
+- **The idle's trim: each stop begun on the centre** (was C39; the centre and the
+  step of two are in release 11, `ecu/README.md`, *Release 11*, the wider reach was
+  closed earlier the same day, below) — each stop begun on the centre instead of the
+  last stop's end. The replay of the night of 23–24/12 gave a little for it (0.50 for
+  0.58 of a unit); **run again on 241 minutes of the warm stops since `102`, it gives
+  nothing**: the mean 0.06 ± 0.09 of a point worse, the time over 60 0.1 ± 0.4 of a
+  point less, for half as many steps again. What a stop wants stands 1.3 steps rms
+  from the centre and 1.7 from the last stop's end, but the trim has caught either
+  up within a minute. Not worth the code.
+- **The idle's spark three degrees earlier** (was C46: `0x0B85F`–`0x0B86E`, the
+  released pedal's table to 1,280 rpm, 48 / 47 / 47 / 47 → 52 / 51 / 51 / 51, and its
+  twin `0x0B88A`–`0x0B8A1` four up as well) — **declined**. By sixteen images of the
+  spark the scatter falls 2.2 ± 0.4 % a degree, the burn itself worth about 1: scatter
+  −5 ± 2 %, the grade −4 ± 2 points, the idle's fuel −6 %; but the slow swing +15 to
+  +20 % at the least, since the stabiliser's grip goes. **Asked of the idle's twin**
+  (`tools/idletwin.py`): alone the steps −3 % and **the slow swing +77**; **beside C42
+  it takes from it** — the steps −10 % for −14, the swing +67 for −13, the last
+  tooth's degree being worth less there as well. He declined ten and twelve steps
+  for the swing on 16/12. Not worth it, alone or with C42.
+- **The closed-throttle spark's column at load 22 raised too** (was C30's last step:
+  the released pedal's table from 1,800 rpm the main map's throughout, the flag
+  switching nothing in the spark above the idle's rows; C30's first step, the second
+  column moved from load 30 to 26, is in release 7, and a time on the switch was
+  closed earlier the same day, below) — **dropped. A softer spark with the pedal let
+  go was refuted for S31**: release 7's raise did not soften the release — a
+  driveline model fitted to 338 releases said ×0.85 at the gentle lifts, the wheels
+  gave ×1.19 ± 0.03, and he felt the same (`engine-health/open.md` S31) — so the same
+  model's gain for this column is not to be believed; and with the clutch in the
+  speed would fall by 317, 298 or 239 rpm in 0.4 s for a third, half or all of the
+  raise, where it falls 366 now (*modelled*): the engine would hang in the changes.
+  The held pedal, which C30 was for, is answered by releases 7 and 9
+  (`engine-health/refuted.md` D19). **C30 is gone from the list with it.**
+
+**Settled the same evening**: **the learnt idle air free to settle in one stop** (was
+C45). **Its stand after every write is in `engine-health/plan.md`** (*After every
+write*; *the owner*, 24/12/2026) — about five minutes warm, the accelerator touched
+five times. **Its byte is not needed with it**: `0x716F` `82` → `8A`, 512 → 2,560
+counts an idle (55 % of the way after a warm stop of one minute and 86 % after two,
+*reasoned*, not run at the desk; *or* the reset itself, `0x0C40E`'s `#8000` →
+`#7700`, a value nobody learnt). It had a place on an image only if the stand was
+not done after every write; one odd idle, a stop with a load left on, could teach
+it five times as far wrong; and it gives nothing at all on a car that is not
+written any more.
+
 **Closed by the owner, 24/12/2026, section C gone through** (each as it stood,
 with its figures: [this file at 9dfa373](https://github.com/PoJD/aqyecu/blob/9dfa373/docs/proposals.md)):
 
@@ -1255,7 +1207,7 @@ with its figures: [this file at 9dfa373](https://github.com/PoJD/aqyecu/blob/9df
   short by a fault.
 - **The trim on a warm engine alone, its four kept through a cold start** (was
   C24) — release 11's centre and its step of two bring a stop level sooner;
-  what is left of the question is C39.
+  what was left of the question, C39, was closed the same evening (above).
 - **The crank wheel's pair in the ECU's roughness** (was C25: misfire
   detection's load gate raised off the idle, the figures sent less the wheel's
   term) — read: the ECU handles the wheel as designed, the gate would silence
@@ -1298,7 +1250,8 @@ none is worth finding again:
 - **The idle air regulator's bytes at the warm stop**, the switched-off part on the
   speed's change included (`0x0A31B`) — the air comes ten to twenty strokes late
   (`ecu/README.md`, *The idle's spark stabiliser and its air regulator*). What it does
-  over the target after an arrival is C45's and C50's.
+  over the target after an arrival is the stand's after every write
+  (`engine-health/plan.md`; was C45) and C50's.
 - **The stabiliser on today's speed in another shape** — a dead band, the mean of four
   strokes, no rounding, the change over a whole turn: each a trade of the steps for the
   slow swing, or worse in both (C42).

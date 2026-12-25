@@ -238,6 +238,19 @@ cleaner's label wins on the product's own limits.
 14. The top-ups, the plugs' photographs and the jars' photographs into
     the chat.
 
+## After every write — one stand, the accelerator touched five times
+
+*The owner*, 24/12/2026. After every write of the ECU, on the first warm engine.
+1. **The coolant at 85 °C and over**, the car standing, neutral, the parking
+   brake on; **the everyday state, the A/C off**.
+2. **About five minutes at the idle, and in them the accelerator touched to
+   about 1,700 rpm five times, 45 s apart**, let go at once each time.
+3. **A touch too light to open the throttle for the ECU does nothing**: the
+   engine speed has to rise to about 1,700 rpm.
+4. The protocol's warm stop of 25 minutes is not this stand: where the
+   change's step holds one, it begins after the last touch at the earliest,
+   nothing touched in it.
+
 ## The protocol after every change
 
 One captured drive, the laptop session (*the owner*, 29/11). **What it
@@ -260,7 +273,9 @@ change's own step says which.
    unless the step names groups. On an image with 0x6B0 alone: 003,
    014 003 on a drive read on the idle; without the frame: 014 001
    003.
-3. A drive of at least 20 minutes to oil 90 °C.
+3. A drive of at least 20 minutes to oil 90 °C. **After a write, on the
+   first warm engine: the stand of *After every write*, above**, before any
+   stop that is read.
 4. **A change that can move the pulls**: a motorway stretch and
    **three to five full-throttle pulls in 3rd or 4th** to about
    5,500 rpm, where it is safe.
@@ -1112,6 +1127,53 @@ after a write was ever seen; after a battery disconnect or a throttle
 body 098 stays a step, `vcds.md`). **VCDS's alone**: the other units'
 memories and any block neither frame carries.
 
+## After every write — why, and how it is read
+
+In the plan on the owner's word (24/12/2026); it was `../proposals.md` C45.
+**Every write sets the learnt idle air to nought** (055.3, the word `C4CE`; the
+battery off does the same; `../../ecu/README.md`, *The learnt idle air, and what
+every write does to it*), a warm idle wants some −2,500 counts of it, **and the ECU
+learns no more than 512 counts in one idle**: from 85 °C of coolant, after 20 s of
+idling, towards where the regulator stands, with a time constant of 50 s. So it
+took four to six warm stops (*measured*, `94`–`132`: ten stops moved it by exactly
+512 each, in 10 to 31 s, beginning 20 to 49 s in), and until then the engine came
+to every stop with too much air: 50 to 270 rpm over its target for up to 25 s,
+swinging ± 20 to 27 rpm there.
+
+- **An opening of the throttle begins a new idle for it**, with its own 20 s and
+  its own 512 (*read in the code*; seen once on the car, on `96`: one blip at a
+  stand, and 20 s after it the value went on). One stand can so do what the stops
+  did; the 45 s between two touches are those 20 s and the step's own time.
+- **Run at the desk** (24/12; release 11's own program on `ecu/m59loop.py`'s
+  engine, given as much air too much as the car has after a write): it hangs at
+  1,070 rpm and is at 845 after half a minute, as the car does (`132`: 1,050 and
+  26 s); the first 512 are learnt 31 s into the idle, and each touch lets the next
+  512 begin — −512, −1,024, −1,536, −2,048 —, **at the car's own pace as at the
+  desk's quick one**. **A touch so light that the ECU still takes the throttle for
+  shut, some four degrees of the plate, begins nothing**: hence about 1,700 rpm.
+- **The coolant at 85 °C and over** because it learns nothing under it; **the
+  everyday state and the A/C off** because what it learns is the air this idle
+  needs: a stand with another load on would teach it that load's (its limits are
+  ± 5,120).
+- **What is expected** (*reasoned*, and by the desk's run): 055.3 after the stand
+  where four to six stops used to bring it, −2,200 to −2,800 counts; **the engine
+  no longer hanging over its target, nor ringing there, at the first four to six
+  stops after a write**; **the wait for a stop's own figure on the display
+  shorter** — 8, 13 and 18 s on the three stops with the air learnt again, 17 to
+  24 on the twelve without (*The converter's 7.5*, above); and a drive after a
+  write compared from its first stop on (*After a change*, *What is left out of a
+  comparison*, below).
+- **How it is read**: on a captured session from the bus — 055.3 a step of 512
+  further some 20 to 50 s after each touch, and at the stops after the stand the
+  seconds over 30 rpm above the target against the ten drives made after a write
+  without it (`92`, `94`, `97`, `98`, `102`, `104`, `115`, `116`, `120`, `132`).
+  With the MFD in, by `IdleHealth` at the stops after.
+- **Not known: it has never been done on the car.** `96`'s one blip is all the
+  car has shown of it. *A miss*: 055.3 standing still after a touch at 85 °C and
+  over, or a stop after the stand that still hangs.
+- **The other way, a byte that lets one idle learn five steps, was not taken**:
+  the stand costs nothing (`../proposals.md`, *Declined, settled or tried*).
+
 ## After a change — why, and how it is read
 
 **Every change on the car is read by every reading the tools make, not by
@@ -1203,9 +1265,11 @@ tank, whether 032 began at zero.
   and `132` were driven so. An arrival is compared once 055.3 has come to about
   −1.1 g/s; until then the seconds over 30 rpm above the target are left out. The
   long stop itself, some minutes in, is not touched by it. **It can be had in one
-  stand** (*reasoned* from the code, seen once, on `96`): the accelerator touched
-  begins a new idle for it, so five touches 45 s apart, the coolant over 85 °C and
-  the A/C off, should take it nine tenths of the way.
+  stand** (*reasoned* from the code, seen once, on `96`, and run at the desk): the
+  accelerator touched begins a new idle for it, so five touches 45 s apart, the
+  coolant over 85 °C and the A/C off, should take it nine tenths of the way —
+  **in the plan after every write since 24/12** (*After every write*, above; *the
+  owner*); never done on the car so far.
 - **Some fifteen seconds in the drive's first long warm stand**, from 18 to 26 s
   into it: the venting valve's test (7 points).
 - **The radiator fan's runs**, 18 to 20 s in every 75 to 110, and any other

@@ -618,7 +618,10 @@ his phone. Check the platform and for a VCDS install; if unclear, ask once.
   `-tel9` the engine is not started until `tools/firstlook.py` says GO**,
   and every request of the plan's check has answered as written there (*the
   maintainer*, 23/12/2026); then the first standing idle by its `--idle`,
-  before the car is driven.
+  before the car is driven. **After every write, on the first warm engine,
+  the stand that lets the learnt idle air settle** (*the maintainer*,
+  24/12/2026): about five minutes at the idle, the accelerator touched to
+  about 1,700 rpm five times, 45 s apart (`plan.md`, *After every write*).
 - **A laptop session ends fast and does no desk work** (*the maintainer*,
   12/11 night, after waiting nearly ten minutes at the laptop). On the
   laptop Claude **only runs the tools and gets the recordings to GitHub**:

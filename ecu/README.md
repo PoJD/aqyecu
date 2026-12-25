@@ -704,7 +704,11 @@ with is the learnt value alone**.
   the target (*An engine on its crank*, below, has it on the car). What that is to the display:
   `docs/engine-health/open.md` S1, *The jumps to 60 and 70*; to a comparison of
   two images: `docs/engine-health/plan.md`, *After a change*.
-- **What could be turned**: the 512 (`docs/proposals.md` C45).
+- **What is done about it**: one stand after every write, the accelerator touched
+  five times 45 s apart, each touch a new idle with its own 512 — in the plan since
+  24/12/2026, never done on the car so far (`docs/engine-health/plan.md`, *After
+  every write*). The 512 itself could be turned (one byte, `0x716F`), and was not
+  (`docs/proposals.md`, *Declined, settled or tried*; was C45).
 
 ## The venting valve's own test — read 24/12/2026
 
