@@ -255,8 +255,10 @@ docs/proposals.md what could be done next, in one list (below)
 lab/              neural networks on the recordings (*the maintainer*,
                   25/12/2026: for the learning of it; `docs/proposals.md`
                   F15): `numpy` its own dependency and no other directory's,
-                  the tables and the training outside the repository, only
-                  code, small weights and scores committed; `lab/README.md`
+                  PyTorch the teaching's alone (`lab/teach.py`; no test, no
+                  tool and not CI needs it), the tables and the training
+                  outside the repository, only code, small weights and
+                  scores committed; `lab/README.md`
 ```
 
 **The ECU's release notes are `ecu/changelog.md`** (*the maintainer*,

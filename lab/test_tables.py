@@ -67,7 +67,8 @@ class Capture(unittest.TestCase):
         self.assertGreater(np.mean(~np.isnan(tb["rpm"])), 0.85)
         for name, low, high in (("rpm", 700, 900), ("air", 2.2, 3.5), ("plate", 0.8, 3.0),
                                 ("coolant", 80, 105), ("load", 25, 35), ("supply", 12, 15),
-                                ("front", 0.0, 1.0), ("kmh", 0, 0.01), ("gear", 0, 0)):   # 0x1A0 says 1 count standing
+                                ("front", 0.0, 1.0), ("kmh", 0, 0.01), ("gear", 0, 0),    # 0x1A0 says 1 count standing
+                                ("cut", 0, 0)):                                         # no overrun at a stop
             v = tb[name][~np.isnan(tb[name])]
             self.assertTrue(len(v) and low <= v.min() and v.max() <= high, (name, v.min(), v.max()))
 

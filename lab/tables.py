@@ -24,6 +24,8 @@ its own limit; what is older, or never heard, is NaN:
     throttle  0x280's b5, the throttle byte the bus carries, raw
     torque    0x280's b7, the ECU's own torque, raw (ecu/README.md, *The
               torque bytes of 0x280*)
+    cut       1 while the injection is cut on the overrun: 0x280's b1 at 0
+              (ecu/README.md, *The torque bytes of 0x280*)
     air       g/s, the air mass meter's own (`CD6E`)
     plate     degrees, the throttle plate (003.3)
     spark     degrees before the dead centre (003.4)
@@ -82,7 +84,9 @@ PAIR_S = 0.009
 OLD_S = {"page0": 0.1, "page1": 1.0, "0x288": 1.0, "0x1A0": 0.3}
 #: `lost` of a capture's first row: more than any run allows.
 LONG = 1e6
-COLUMNS = ("t", "lost", "rpm", "throttle", "torque", "air", "plate", "spark", "front", "lam",
+#: The kept tables' layout: a table kept under another one is made again.
+LAYOUT = 2
+COLUMNS = ("t", "lost", "rpm", "throttle", "torque", "cut", "air", "plate", "spark", "front", "lam",
            "loop", "cyl", "load", "cap", "rear", "intake", "supply", "altitude", "coolant",
            "ac", "kmh", "gear")
 #: The captures of release 10 on, by image: `split()` goes by these.
@@ -147,7 +151,7 @@ def build(path, frames=None):
                 page1.append((t, _unit("intake", c["intake"]), _unit("supply", c["supply"]),
                               _unit("altitude", c["altitude"])))
         elif f.can_id == 0x280 and len(d) >= 8:
-            burst.append((t, (d[2] | d[3] << 8) / 4.0, d[5], d[7]))
+            burst.append((t, (d[2] | d[3] << 8) / 4.0, d[5], d[7], d[1] == 0))
         elif f.can_id == 0x288 and len(d) >= 3:
             body.append((t, np.nan if d[1] == 0xFF else d[1] * 0.75 - 48.0, bool(d[2] & 0x08)))
         elif f.can_id == 0x1A0 and len(d) >= 4:
@@ -167,7 +171,7 @@ def build(path, frames=None):
         for k, name in enumerate(names):
             out[name] = got[:, k]
 
-    beside(burst, ("rpm", "throttle", "torque"), _held, PAIR_S)
+    beside(burst, ("rpm", "throttle", "torque", "cut"), _held, PAIR_S)
     beside(page0, ("load", "cap", "rear"), _held, OLD_S["page0"])
     beside(page1, ("intake", "supply", "altitude"), _held, OLD_S["page1"])
     beside(body, ("coolant", "ac"), _held, OLD_S["0x288"])
@@ -204,7 +208,7 @@ def table_of(capture, tables=None):
     """A capture's table, made once and kept in `directory()` under the
     capture's name and size."""
     path = capture if os.path.isfile(capture) else find(capture)
-    name = f"{os.path.basename(path)[:-4]}-{os.path.getsize(path)}.npz"
+    name = f"{os.path.basename(path)[:-4]}-{os.path.getsize(path)}-{LAYOUT}.npz"
     kept = os.path.join(directory(tables), name)
     if not os.path.isfile(kept):
         np.savez_compressed(kept, **build(path))

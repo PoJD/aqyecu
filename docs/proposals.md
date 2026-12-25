@@ -982,11 +982,17 @@ mechanics fitted by regression, good to 5–10 % of the grade (`ecu/README.md`, 
 engine on its crank*). This is a second engine for the same ECU, learnt and not
 reasoned, **set against the twin and against the car**.
 
-**Its first two steps are done** (25/12, the owner's word the same day; `lab/README.md`):
-the recordings as tables, a row a pass of the ECU, and a network written by hand in
+**Its first three steps are done** (25/12, the owner's word the same day; `lab/README.md`):
+the recordings as tables, a row a pass of the ECU; a network written by hand in
 `numpy` — the air by the plate, the engine speed and the intake air on 41 weights,
 2.3 % off on four captures it never saw where a map of 105 cells is 4.1 % off and a
-quadratic regression 12 %. What follows is what is left.
+quadratic regression 12 %; and **an engine with a memory** (a GRU of 32, 4,578 weights,
+taught by PyTorch and run by `numpy`) that gives the air and the engine's own speed pass
+after pass, judged let go for 30 s on those four captures: a calm idle held to 0.9 %,
+the speed through a blip or an arrival 3.8 % off in the first second with its worst
+tenth at 12 %, where "nothing changes" has 5.4 and 31. **And it learnt the regulator,
+not the engine: asked for an earlier spark that nothing answers, it has the speed
+fall**, by the ECU's own stabiliser read backwards. What follows is what is left.
 
 **What there is to learn from** (*measured*, `test/fixtures/summary.json`): 25.9
 million frames of 0x280 in 135 captures, some 76 hours at `135`'s 94 caught a second;
@@ -1013,16 +1019,30 @@ F11 and F14 by another way.
 
 **The steps left, each of use by itself**:
 
-3. *An engine with a memory* (a GRU, PyTorch): 10 ms ahead, judged running free over
-   5 to 30 s; beside it a linear model of the same inputs, and "nothing changes".
-   **The adapter loses a pass in five on a drive** (`lab/README.md`, *Step 1*): the
-   model is fed runs with the lost passes marked, or the time since the last row.
-4. *In the simulator*: its weights in a file `numpy` reads, so that the desk and CI
-   need no PyTorch; a recorded drive on the image's program and the learnt engine —
-   the load, the spark, the lambda controller and 0x480's fuel beside the car's; at
-   the warm idle against the twin by the twin's own `score`. The program takes some
-   four seconds of the machine for one of the car's: `135`'s 44 minutes in four
-   pieces, about three quarters of an hour (*reasoned*).
+4. *In the simulator* — **and first an engine that answers a cause the right way.**
+   Step 3's model cannot stand under the image's program: the stabiliser's earlier
+   spark, given to raise the speed, would be answered with a fall (`lab/engine.py
+   nudge`, the question any model is held to before it is let under the program).
+   Three ways to one, by what they cost (*reasoned*):
+   - *the mechanics written, the burn learnt*: the crank's own law with the twin's
+     inertia and friction, and a network only for the work of a burn by its air, its
+     spark and its mixture — a spark that can do nothing but make work cannot be read
+     as a gauge of the speed;
+   - *taught on the twin first*: `m59loop.py`'s engine run on sparks and plates that
+     nothing answers, hours of it in minutes, the network taught there and then on the
+     car;
+   - *the car's own experiments*: release 12's two idle settings set against each
+     other in one stop (`135`, `abtest.py`) are one engine under two rules, and the
+     turn from one to the other is a change the speed did not ask for.
+
+   Then, as it was: the model's weights in a file `numpy` reads (step 3's are), a
+   recorded drive on the image's program and the learnt engine — the load, the spark,
+   the lambda controller and 0x480's fuel beside the car's; at the warm idle against
+   the twin by the twin's own `score`. The program takes some four seconds of the
+   machine for one of the car's: `135`'s 44 minutes in four pieces, about three
+   quarters of an hour (*reasoned*). **The front probe comes in here and not before**:
+   on a recording the lambda controller gives its side away at 86 to 88 % of the
+   passes, and only a loop that is closed on the model asks it for the mixture.
 5. *A small language model*, a transformer that foretells the next token: first on
    this repository's own text (2.6 MB), then the same code on a drive cut into
    tokens. It gives a distribution and draws from it, which a network trained on the
@@ -1038,8 +1058,7 @@ the two part on a drive left out.
 
 **Where it lives**: `lab/`, `numpy` and PyTorch its alone; the tables and the
 training outside the repository; only code, small weights and scores committed.
-*Reasoned*: one or two sessions for 3, a day for 4 (F11 and F14 in it), one or two
-for 5. Nothing on the car, and nothing waits for it.
+*Reasoned*: a day or two for 4 (F11 and F14 in it), one or two sessions for 5. Nothing on the car, and nothing waits for it.
 
 ## G. A new board — closed 18/12/2026
 
