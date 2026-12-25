@@ -721,17 +721,6 @@ reads it as it reads a capture, and handing the files over from the garage.
 
 ## E. The converter
 
-### E5. Figures for the open symptoms
-
-*New 18/12.* 0x606 and 0x607 are full, so these are a frame of their own,
-rows in the TRI file and a longer drive record (224 bytes of the EEPROM
-are free). Need the program memory: E7, or what is left (254 bytes at 8.0).
-
-- **Slow reopenings a drive** (S32's, closed 24/12 with none left on release
-  10: of use only if it comes back): `tipinscan.py`'s rule — a
-  full-throttle reopening whose torque takes half a second or more to come
-  back.
-
 ### E6. Figures a car shows today
 
 *New 18/12, the second aim; read again 22/12 night with `mfd15` and
@@ -1184,6 +1173,9 @@ none is worth finding again:
 - **A ring of the last drives in the converter's EEPROM, read out over CAN** (was
   D3) — closed by the owner, 25/12. A logger in the car (D2) would carry the same
   and more.
+- **The slow full-throttle reopenings counted by the converter** (was E5) — closed
+  by the owner, 25/12: S32, which it would have counted, is gone since release 10
+  (`engine-health/refuted.md` D20), and `tools/tipinscan.py` reads it off a capture.
 - **The display's shift light** (was part of E14) — declined by the
   owner, 22/12: he had turned it off because it disturbed him. The rev
   LEDs he has on stay as they are.
