@@ -6790,8 +6790,8 @@ one, until the battery has been off or an image is written; `tools/firstlook.py`
 `tools/ecutry.py` show it, and the display from the converter's 9.0: Learn's last digit
 is 1 while no gain on the last tooth is in force. **The same 9.0 asks for STAND without
 a laptop**: the parking brake pulled three times, the ignition on and the engine
-stopped (canfuel's `frames.md`, *0x6B8 … the parking brake*; cut 25/12/2026, not flashed
-yet). Requests are the tuning's
+stopped (canfuel's `frames.md`, *0x6B8 … the parking brake*; in the car since
+25/12/2026). Requests are the tuning's
 (`frames.md`): numbered, held to a CRC, taken standing at the idle or with the engine
 stopped (an order at the idle alone), refused otherwise. 0x6B6 says at every moment
 which setting is in force, the block, what is left of it, why the last order ended,

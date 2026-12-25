@@ -906,8 +906,8 @@ his phone. Check the platform and for a VCDS install; if unclear, ask once.
   start's) (and `tools/ecutry.py --confirm`, the idle's settings of release 12, the image in the ECU since 25/12: `ecu/README.md`, *The idle's settings, tried against each other*) -- **on his word for that one request, each time**, by the same rule, the car standing and the
   engine at the idle or still, its lines to him and into the session's commit. **The converter sends the same frame from its
   version 4.0, on his pedal gesture alone** (and since 6.0, in the car
-  since 22/12, a FIX or a RESTORE by the brake three times, the same way; since 9.0, cut
-25/12 and not flashed yet, a STAND by the parking brake pulled three times, the last tooth's law off or
+  since 22/12, a FIX or a RESTORE by the brake three times, the same way; since 9.0, in the car
+since 25/12, a STAND by the parking brake pulled three times, the last tooth's law off or
 on) (19/12/2026: three times to
   the floor, the ignition on, the engine stopped; to 7.0 a fault in the memory too, from 7.1 without
   one, *the maintainer*, 23/12;

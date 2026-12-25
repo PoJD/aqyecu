@@ -4796,3 +4796,18 @@ supply at the idle does not tell the days before from the days after
   converter's the same. *The owner's decision*: it stays as it is.
 - `ecutry.py --stand 0` said NO ANSWER of a request the ECU had taken, and
   `abtest.py --lang cs` died on the laptop's cp1250: both mended the same day.
+
+## 25 December 2026, evening — the converter on 9.0, the display on its file
+
+- **Repairs:** no part, nothing on the engine. **The converter flashed to 9.0**
+  (21:13; canfuel's `0bb4d78`, the trip record kept) **and the display's file for
+  it uploaded** (mfd15's `79baf6d`, read back: 63 sensors, the pages as they were):
+  Learn in four digits, each 1 or 2 — band 1, the idle's air, the trim, the last
+  tooth's law —, the law switched by the parking brake, the coolant's figure
+  yellow from 105 °C and the oil's from 110.
+- **Tests:** the display and the parking brake's gesture checked after it (*owner*:
+  "all ok and works"; the figures not noted down).
+- **Changes after:**
+  - *not known:* the law's setting kept over a key when switched this way; the
+    accelerator's and the brake's gestures on 8.0 or 9.0; Air at a warm idle;
+    IdleHealth through a drive's stops; Learn's digit of the air at 1.

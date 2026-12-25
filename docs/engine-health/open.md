@@ -1188,14 +1188,14 @@ light pedal with the A/C off for cylinder 4. **After its warm stop, at the same 
 the injection ended ten teeth earlier set against `tooth48` by the ECU itself**, no
 write (*the owner*, 25/12; H13). **Beside it, at any warm standing
 idle, the ribbed belt's tensioner filmed while the lights and the rear window's
-heating are switched five times** (*the owner*, 24/12; the phone alone). **The converter is on 8.0 since 25/12, the display on its file the same night**
-(*the owner*: every page in order, Learn 222; 7.4 from 24/12 until then, 7.5 never
-flashed by itself): `IdleHealth` without the car's pulling away and coming to a
-stop, and Learn in three digits, the last whether the idle's air is learnt (Air
+heating are switched five times** (*the owner*, 24/12; the phone alone). **The converter is on 9.0 since the evening of 25/12, the display on its file with it**
+(*the owner*: all in order; 8.0 from the night before until then, 7.4 before that, 7.5 never
+flashed by itself). From 8.0 it has `IdleHealth` without the car's pulling away and coming to a
+stop, and in Learn whether the idle's air is learnt (Air
 right since 7.2, 0x6B6 received since 7.4, CylConfig counted from the four the
-image says are its own). **Its check has left** (`plan.md`): the two gestures, Air
-at a warm idle, `IdleHealth` through a drive's stops, Learn's last digit seen at 1. **Its 9.0
-is cut and waits for the flash, the display's file with it** (25/12, *the owner's* wish):
+image says are its own). **The checks have left** (`plan.md`): the accelerator's and the brake's gestures, Air
+at a warm idle, `IdleHealth` through a drive's stops, Learn's digit of the air seen at 1, the law's setting kept over a key. **New
+in 9.0** (25/12, *the owner's* wish):
 Learn in four digits, the last whether release 12's spark law is in force, and that
 law switched off and on by the parking brake pulled three times, no laptop. **After every write
 from now on, on the first warm engine, one stand of about five minutes with the

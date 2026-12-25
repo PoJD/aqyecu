@@ -38,9 +38,9 @@ itself at a standing idle (*the owner*, 22/12: left running) with a
 target of their own for 1 and 3, the released pedal's spark at the
 main map's, the overrun's fuel cut held to a pedal let go and the load's
 cap raised at the top row. Its frames
-carry what a drive used to need VCDS for, and the converter's 8.0 (in the car since 25/12) shows
-it and switches the trim; its 9.0, cut the same day and not flashed, shows and switches the
-idle's new spark law as well. What makes cylinder 3 short is not named (the
+carry what a drive used to need VCDS for, and the converter's 9.0 (in the car since 25/12) shows
+it and switches the trim and the
+idle's new spark law. What makes cylinder 3 short is not named (the
 ranking: `engine-health/open.md`, *The idle's candidates, ranked*);
 release 7 (22/12) took the spark's step out at a light pedal and release 9
 (23/12, `116`) the fuel cut at a held one, and with them the jerking there
@@ -828,9 +828,9 @@ statuses missing for over 500 ms, stays: `ecu/README.md`, *A run's four are
 known only while 0x6B2 is heard*.
 
 **The idle's spark law on the display and its switch by the parking brake** (was
-E15 here) **are built, 25/12/2026, and not in the car yet**: canfuel's 9.0, its
+E15 here) **are built and in the car since 25/12/2026**: canfuel's 9.0, its
 `frames.md`, *Learn* and *0x6B8 … the parking brake*, and mfd15's file with it;
-the flash and its check are `engine-health/plan.md`'s. Learn is four digits, each
+what its check left is `engine-health/plan.md`'s. Learn is four digits, each
 1 or 2 — band 1, the idle's air, the trim, the law —, and three pulls, the
 ignition on and the engine stopped, turn the law off and back on. **Left out by
 decision**: a fifth digit (a fault or readiness is nothing learnt), and the switch
@@ -1234,7 +1234,7 @@ none is worth finding again:
   the owner, 25/12: he had tried it and it disturbs a great deal. **What he keeps is
   the colour of the figure itself**: OilTemp yellow from 110 °C (115 before; he has been
   over 110 once and wants to see it in time to ease off), the coolant from 105 — in
-  mfd15's file, up with the converter's 9.0. The two that needed the engine speed as
+  mfd15's file, on the display since 25/12 with the converter's 9.0. The two that needed the engine speed as
   a condition went with it: *cold oil and high revs* — of the 135 captures one has
   the oil under 60 °C over 3,500 rpm, 9 s of `19` (*measured* 25/12) — and *the
   supply under 13 V with the engine running*, which the cluster's lamp has.

@@ -128,28 +128,16 @@ Before the drive above or after it; the MFD stays in, no laptop.
    as the phone reaches.
 7. The film and the photograph into the album, and said to the session.
 
-## The converter's 9.0 and the display's file — to be flashed and uploaded together, then the check on the display
+## The converter's 9.0 — what its check on the display left over
 
-With any session at the car. The ECU stays as it is. **New in it: Learn in four
-digits, and the idle's spark law switched by the parking brake.** Steps 2 to 4 are
-what 8.0's check left over; with 8.0 still in, they may be done on it, Learn then in
-its three digits (222, the brake 212).
+With any session at the car. The ECU stays as it is; the converter and the display's
+file are in.
 
-0. canfuel and mfd15 pulled. **Three things said to the session before it runs
-   anything: the PICkit is on the board in the car, JP2 is off, the ignition is
-   off.** Then `python tools/flash.py --power-from-programmer --preserve-eeprom`.
-   **Then the display's file, the same day**: the MFD in, the iPhone on its
-   cable with the hotspot on, the ignition on, in mfd15 `python tools/odss.py
-   tri`, both of the display's buttons held until the QR code shows whenever it
-   asks; the ignition off and on after it. No capture running meanwhile.
-1. **The ignition on, the engine stopped**, every page gone through: figures and not
-   −1 but for those that need the engine; **Learn 2222**. Then, in gear or a foot on
-   the brake if the road slopes, **four seconds after the key and no sooner, the
-   parking brake pulled three times within seven seconds**, released before each:
-   **Learn 2221**. The ignition off and on: 2221 still. Three pulls again: **2222**,
-   and it is left so. New in the display's file besides: the coolant's figure turns
-   yellow at 105 °C and the oil's at 110. **If the digit stands, nothing more than one further try, and
-   said to the session.**
+1. **The ignition on, the engine stopped, Learn 2222. Four seconds after the key and no
+   sooner, the parking brake pulled three times within seven seconds**, released before
+   each, in gear or a foot on the brake if the road slopes: 2221. **The ignition off and
+   on: 2221 still.** Three pulls again: **2222**, and it is left so. If the digit stands,
+   nothing more than one further try, and said to the session.
 2. Adapt1 and Adapt2 said, then **the accelerator three times to the floor within
    seven seconds with no fault in the memory: both go to 0**. The brake three
    times: Learn 2212; three times again: 2222, CylConfig 5555. **CylConfig
@@ -214,9 +202,9 @@ steps from the image's own; 0x6B2 says which.
   request refused, though nobody asked for 0): the battery off for a minute.
 Refused, not taken in or no answer to a request: nothing more sent that
 day.
-1. **The MFD back in, the converter on 8.0, or on 9.0 once it is flashed** (8.0 in the
+1. **The MFD back in, the converter on 9.0** (in the
    car since 25/12, canfuel's `changelog.md`; the
-   MFD's file is 8.0's, 9.0's with it): CylConfig and Learn kept through
+   MFD's file is 9.0's): CylConfig and Learn kept through
    a step of the trim, Knocks counting the ECU's steps; **DrvMisf (page
    4) is now every misfire of the whole drive, and the misfires a minute
    of warm idle, DrvMisf until then, are DrvMisfIdle (page 7)** — the
@@ -417,8 +405,10 @@ it, so no drive follows.
 
 The owner, 25/12: whether the idle's new spark law is in force is to be seen on the
 display, and he wants to turn it on and off with the converter alone (was
-`../proposals.md` E15). **Cut 25/12/2026 and not flashed**: canfuel's `0bb4d78`,
-mfd15's `79baf6d`.
+`../proposals.md` E15). **In the car since 25/12/2026**, about 21:13: canfuel's
+`0bb4d78`, mfd15's `79baf6d`, the trip record kept, the file uploaded and read back, and
+checked on the display the same evening (*the owner*: "all ok and works"; the figures not
+noted down). **Not read yet**: 2221 kept over a key, and what 8.0's check left (Part 1).
 
 - **Learn, in a new order**: the ECU's own learning first, ours behind it — the crank
   wheel's band 1, the idle's air, the trim, **the last tooth's law in force**; 2222 all
@@ -437,7 +427,7 @@ mfd15's `79baf6d`.
 - **What speaks against it**: a digit that goes over by itself; one that does not in
   two tries; 2221 that reads 2222 after a key (the setting was not kept). The way
   back is 8.0, canfuel's `19e7a5b`, with mfd15's `cb0fd07`, both together.
-- **Not read on a bench**, and neither the digits nor the gesture seen in the car.
+- **Not read on a bench.**
 
 ## The converter's 8.0 — why, and what is to be seen
 
@@ -452,7 +442,7 @@ sends what is read, 0x6B6's page 2, on release 10 and 11. **In the car since
 trip record kept, the file uploaded and read back, and read on the display the same
 night (*the owner*) — every page in order, Learn 222, IdleHealth down to 23 during
 a cold start. **Not read yet**: the two gestures, Air at a warm idle, IdleHealth
-through a drive's stops, Learn at 221 (Part 1, with 9.0's check). *From 9.0 Learn's
+through a drive's stops, Learn at 221 (Part 1, with what 9.0's check left). *From 9.0 Learn's
 digits stand otherwise: this section's 222, 221 and 212 are 2222, 2122 and 2212.*
 
 - **Why the idle's air**: every write of the ECU puts its learnt idle air at
