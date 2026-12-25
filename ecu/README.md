@@ -720,7 +720,7 @@ with is the learnt value alone**.
   (`docs/proposals.md`, *Declined, settled or tried*; was C45).
 - **Whether it is learnt, by rule** (*the owner*, 24/12/2026: the regulator at the
   idle "under ±0.2"; `tools/idleair.py`, the live page's standing view, and the
-  last digit of the converter's Learn from its 8.0). At a standing idle with the
+  last digit of the converter's Learn from its 8.0, the second of four from 9.0). At a standing idle with the
   A/C off: **not learnt, at once**, while `C4CE` stands on `0x8000`; **learnt**
   once the regulator `CEA8` has stood within 370 counts (0.20 g/s) of nought for
   10 s, the idle 20 s old and the coolant byte over 177, the code's own two
@@ -6787,7 +6787,11 @@ turned bit in a byte of the kept window where nothing of ours stands** makes the
 window foreign, as on every release since 2: the idle then runs at 0, the image's own
 four are fed, and no request is taken, STAND among them, at that start and every later
 one, until the battery has been off or an image is written; `tools/firstlook.py` and
-`tools/ecutry.py` show it, the display does not. Requests are the tuning's
+`tools/ecutry.py` show it, and the display from the converter's 9.0: Learn's last digit
+is 1 while no gain on the last tooth is in force. **The same 9.0 asks for STAND without
+a laptop**: the parking brake pulled three times, the ignition on and the engine
+stopped (canfuel's `frames.md`, *0x6B8 … the parking brake*; cut 25/12/2026, not flashed
+yet). Requests are the tuning's
 (`frames.md`): numbered, held to a CRC, taken standing at the idle or with the engine
 stopped (an order at the idle alone), refused otherwise. 0x6B6 says at every moment
 which setting is in force, the block, what is left of it, why the last order ended,

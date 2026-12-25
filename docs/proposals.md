@@ -39,7 +39,8 @@ target of their own for 1 and 3, the released pedal's spark at the
 main map's, the overrun's fuel cut held to a pedal let go and the load's
 cap raised at the top row. Its frames
 carry what a drive used to need VCDS for, and the converter's 8.0 (in the car since 25/12) shows
-it and switches the trim. What makes cylinder 3 short is not named (the
+it and switches the trim; its 9.0, cut the same day and not flashed, shows and switches the
+idle's new spark law as well. What makes cylinder 3 short is not named (the
 ranking: `engine-health/open.md`, *The idle's candidates, ranked*);
 release 7 (22/12) took the spark's step out at a light pedal and release 9
 (23/12, `116`) the fuel cut at a held one, and with them the jerking there
@@ -839,11 +840,20 @@ canfuel's 6.0, its `frames.md`, *0x6B8 … switched by the brake* and
 within seven seconds: a FIX while the ECU trims, a RESTORE while it is
 saved off; CylConfig a digit a cylinder, its step from the image's own four (5555 is
 those; to 7.2 from B);
-Learn's units 1 while the trim runs. **Both stay through a step of the
+Learn's tens 2 while the trim runs (to 7.5 its units 1). **Both stay through a step of the
 trim** (was E13 here) since the converter's 6.1, in the car since 23/12/2026
 (canfuel's `changelog.md`; `frames.md`, *CylConfig*). The other way to a −1,
 statuses missing for over 500 ms, stays: `ecu/README.md`, *A run's four are
 known only while 0x6B2 is heard*.
+
+**The idle's spark law on the display and its switch by the parking brake** (was
+E15 here) **are built, 25/12/2026, and not in the car yet**: canfuel's 9.0, its
+`frames.md`, *Learn* and *0x6B8 … the parking brake*, and mfd15's file with it;
+the flash and its check are `engine-health/plan.md`'s. Learn is four digits, each
+1 or 2 — band 1, the idle's air, the trim, the law —, and three pulls, the
+ignition on and the engine stopped, turn the law off and back on. **Left out by
+decision**: a fifth digit (a fault or readiness is nothing learnt), and the switch
+at the standing idle, where the parking brake is used every day.
 
 ### E14. The display's own warnings and its lamp — no code
 
@@ -885,38 +895,6 @@ to a phone's browser (mfd15 knows it), and the CAN switches, six named
 switches of the display sent on 0x702 (the manual, §6.1.9), which could
 stand where the pedal's gestures do or mark a moment in a record; the
 gestures cost nothing and are built.
-
-### E15. The idle's spark law on the display, and its switch by the parking brake
-
-*New 25/12/2026* (*the owner*: the law's state on the display, a switch with
-the converter alone, Learn put in a new order; the proposal only). **Nothing is
-built. It was left until release 12's first drive was read: the law has proved
-itself** (25/12, `135`: the steps 15 % smaller within one stop), so the display's
-part has its reason now; until it is named `tools/ecutry.py` switches the law from
-the laptop.
-
-- **Learn as four digits, each 1 or 2, 1111–2222**, the ECU's own learning
-  first and ours behind it: the crank wheel's band 1; the idle's air learnt; the
-  trim running; **the last tooth's law in force**. 2222 is the usual reading, 2221
-  the law off, 2122 or 1122 after a write. The new digit is `trial_now`'s bits 1–0
-  on 0x6B6's page 9 (`../ecu/frames.md`) — what is in force, not what is kept, so
-  that a foreign window's fall to 0 shows; 1 on an image before release 12.
-- **It no longer fits its byte** (0x604 b6, 255 at the most): 0x609 b5–b6 are free
-  (canfuel's `docs/firmware/frames.md`). The display's file changes with it, so the
-  two go into the car on one day.
-- **The switch**: the parking brake (0x320 b1 bit 1) pulled three times, released
-  between, the ignition on and the engine stopped, as the two gestures there are.
-  One STAND on 0x6B8 (`75`): 0 with the law in force, `tooth48` with it off, kept
-  for every later start; the digit is the acknowledgement. Nothing is sent to an
-  image before release 12, on a state not known, or while an order runs. The ECU
-  would take it at the standing idle too; left out, since the parking brake is
-  used there every day. On a slope: in gear, or a foot on the brake.
-- **To settle first**: the program memory, 254 bytes free in 8.0 against some
-  200–350 needed (*estimated*, nothing compiled); the gestures' slot, 0.48 ms of
-  its 0.5; the request's number, which has to differ from the last one in the
-  tuning's record (0x6B6), a page the converter does not read; and from the
-  recordings, that 0x320 comes with the engine stopped and shows a quick pull.
-- **No fifth digit**: a fault or readiness is nothing learnt.
 
 ---
 

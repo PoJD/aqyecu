@@ -1194,7 +1194,10 @@ flashed by itself): `IdleHealth` without the car's pulling away and coming to a
 stop, and Learn in three digits, the last whether the idle's air is learnt (Air
 right since 7.2, 0x6B6 received since 7.4, CylConfig counted from the four the
 image says are its own). **Its check has left** (`plan.md`): the two gestures, Air
-at a warm idle, `IdleHealth` through a drive's stops, Learn's last digit seen at 1. **After every write
+at a warm idle, `IdleHealth` through a drive's stops, Learn's last digit seen at 1. **Its 9.0
+is cut and waits for the flash, the display's file with it** (25/12, *the owner's* wish):
+Learn in four digits, the last whether release 12's spark law is in force, and that
+law switched off and on by the parking brake pulled three times, no laptop. **After every write
 from now on, on the first warm engine, one stand of about five minutes with the
 accelerator touched five times, for the learnt idle air** (*the owner*, 24/12 late
 evening; `plan.md`, *After every write*; release 12's write was the first to have it). Then the spring's soak (Step 3). **The

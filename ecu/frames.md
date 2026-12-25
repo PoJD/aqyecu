@@ -164,7 +164,9 @@ says, whatever was saved in the ECU or trimmed by it since.
 idle's settings, tried against each other*): the four bytes to release 11 sent
 as 0. While nothing is asked of release 12 the first is 1, `tooth48`, which
 it runs by itself, and the other three 0. A converter to 8.0 reads none of
-the four.
+the four; **from its 9.0 it reads `trial_now`** (bits 1–0 are Learn's last digit,
+bit 7 holds its STAND back) and page 7's `b2`, the number of the record's last
+request, which its own has to follow.
 
 - **`trial_now`**, page 9: bits 5–0 the setting in force, 0 to 63 (0 is
   release 11's idle); bit 7 set while an order of two settings runs.
@@ -213,4 +215,6 @@ bytes, b6 a number other than the last one's, b7 the CRC-8 over the seven.
 Taken before the start, or with the engine running while the car stands at
 the idle (an order, TRY, with the engine running alone); refused otherwise,
 and the record's b0 bit 2 says so. **`tools/ecutune.py`
-sends one**, on the owner's word alone, each time, as every write to the bus.
+sends one**, on the owner's word alone, each time, as every write to the bus;
+the converter from its 9.0 a STAND of 0 or 1, on his three pulls of the parking
+brake (canfuel's `frames.md`, *0x6B8*).

@@ -148,7 +148,8 @@ in force from the first start; read the same night on `133`–`135`
 - **The coils' interrupt cannot lose a spark any more** where a tooth falls into the
   start of a charge. At the car's pace it does not lose one today: margin, no cure.
 - **The converter stays as it is** (neither 7.4 nor 8.0 reads any of the four new
-  bytes). After a write the tuning over CAN stands at nought, its record of release 11
+  bytes; its 9.0, cut the same day and not flashed yet, shows whether the law is in
+  force and switches it by the parking brake). After a write the tuning over CAN stands at nought, its record of release 11
   not taken.
 - **Rollback: release 11**, the converter as it is; release 11's idle alone is one
   request away (above), proved on the car before the first start: asked for, kept

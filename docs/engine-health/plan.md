@@ -128,38 +128,53 @@ Before the drive above or after it; the MFD stays in, no laptop.
    as the phone reaches.
 7. The film and the photograph into the album, and said to the session.
 
-## The converter's 8.0 — what its check on the display left
+## The converter's 9.0 and the display's file — to be flashed and uploaded together, then the check on the display
 
-With the MFD in, at any time; nothing is flashed, and what is seen is said to a
-session. The converter is on 8.0 and the display on its file since 25/12 (*the
-owner*: every page in order, Learn 222, IdleHealth a figure at a cold start).
+With any session at the car. The ECU stays as it is. **New in it: Learn in four
+digits, and the idle's spark law switched by the parking brake.** Steps 2 to 4 are
+what 8.0's check left over; with 8.0 still in, they may be done on it, Learn then in
+its three digits (222, the brake 212).
 
-1. **The ignition on, the engine stopped**: Adapt1 and Adapt2
-   said, then **the accelerator three times to the floor within seven
-   seconds with no fault in the memory: both go to 0**. The brake three
-   times: Learn 212; three times again: 222, CylConfig 5555. **CylConfig
+0. canfuel and mfd15 pulled. **Three things said to the session before it runs
+   anything: the PICkit is on the board in the car, JP2 is off, the ignition is
+   off.** Then `python tools/flash.py --power-from-programmer --preserve-eeprom`.
+   **Then the display's file, the same day**: the MFD in, the iPhone on its
+   cable with the hotspot on, the ignition on, in mfd15 `python tools/odss.py
+   tri`, both of the display's buttons held until the QR code shows whenever it
+   asks; the ignition off and on after it. No capture running meanwhile.
+1. **The ignition on, the engine stopped**, every page gone through: figures and not
+   −1 but for those that need the engine; **Learn 2222**. Then, in gear or a foot on
+   the brake if the road slopes, **four seconds after the key and no sooner, the
+   parking brake pulled three times within seven seconds**, released before each:
+   **Learn 2221**. The ignition off and on: 2221 still. Three pulls again: **2222**,
+   and it is left so. **If the digit stands, nothing more than one further try, and
+   said to the session.**
+2. Adapt1 and Adapt2 said, then **the accelerator three times to the floor within
+   seven seconds with no fault in the memory: both go to 0**. The brake three
+   times: Learn 2212; three times again: 2222, CylConfig 5555. **CylConfig
    5555 is 131 / 127 / 136 / 134**, on release 12 as on 11; the trim stood at 131 / 130
    / 135 / 132 at `135`'s end, 5843.
-2. **At a warm standing idle: Air
+3. **At a warm standing idle: Air
    about 2.5 to 3.5 g/s** (Part 2), Load and Rough1–Rough4 figures and not −1.
-3. **On a drive with a few stops, IdleHealth looked at three times**: as the car
+4. **On a drive with a few stops, IdleHealth looked at three times**: as the car
    moves off it stays where it was; on the move it stands; at the next stop it
    stands on, **usually for some twenty seconds**, and then goes to that stop's own; at
    a shorter one it does not move. A leap as the car moves off, or −1 for longer than
    half a minute with the engine at the idle: said to the session.
-4. **Learn's last digit, at the warm stops, the A/C off**: 2 is the idle's air
-   learnt, 1 not. **Since the stand of 25/12 it is learnt** (`134`, `135`), so 222
-   is expected at every stop; a 221 at a warm stop: said to the session, or page 4
+5. **Learn at the warm stops, the A/C off: 2222.** Its second digit is the idle's air,
+   2 learnt, 1 not, and **since the stand of 25/12 it is learnt** (`134`, `135`); a 2122
+   at a warm stop: said to the session, or page 4
    photographed after the drive as always. **Any other digit than 1 or 2 in it,
-   or −1 with the engine running: said at once.**
+   or −1 with the engine running: said at once.** A last digit of 1 that nobody asked
+   for: said to the session the same day.
 
 ## The trim — left running
 
 **The owner's word, 22/12: the trim stays on**, since release 7 with a
 target of their own for cylinders 1 and 3. The way to B held, should he want it later: the ignition
 on, the engine stopped, two seconds' wait, **the brake pressed three times
-within seven seconds**, released between; **Learn goes from 11 to 10** (from
-the converter's 8.0 its middle digit, 222 to 212) and
+within seven seconds**, released between; **Learn goes from 222 to 212** (on the
+converter's 9.0 from 2222 to 2212) and
 CylConfig reads 5555. The same again is the way back to the trim (both
 tried in the car, 22/12). By the laptop, on his word: `python
 tools/ecufuel.py --release 12 --fix --confirm --persistent --out
@@ -183,8 +198,10 @@ steps from the image's own; 0x6B2 says which.
 - **Release 11's idle at once, without a write** (each request on the owner's word):
   `python tools/ecutry.py --stand 0 --confirm --persistent --release 12`, with the
   engine running `--running` besides; kept for every later start until `--stand
-  tooth48`, a write or the battery off. **If it is lost by itself, the law is back by
-  itself**, and only the bus says so (`ecutry.py --expect 0 --release 12`). **Before
+  tooth48`, a write or the battery off. **Without a laptop, from the converter's 9.0:
+  the parking brake pulled three times** (above), Learn's last digit 1. **If it is lost
+  by itself, the law is back by
+  itself**, and the bus says so (`ecutry.py --expect 0 --release 12`), or that digit at 2. **Before
   any work on the crank's sensor or its sender wheel the idle goes to 0** this way,
   and `python tools/abtest.py CAPTURE --wheel` says RIGHT on a warm idle after it
   before `tooth48` is asked back.
@@ -196,9 +213,9 @@ steps from the image's own; 0x6B2 says which.
   request refused, though nobody asked for 0): the battery off for a minute.
 Refused, not taken in or no answer to a request: nothing more sent that
 day.
-1. **The MFD back in, the converter on 8.0** (in the car since 25/12,
-   canfuel's `changelog.md`; the
-   MFD's file is 8.0's): CylConfig and Learn kept through
+1. **The MFD back in, the converter on 8.0, or on 9.0 once it is flashed** (8.0 in the
+   car since 25/12, canfuel's `changelog.md`; the
+   MFD's file is 8.0's, 9.0's with it): CylConfig and Learn kept through
    a step of the trim, Knocks counting the ECU's steps; **DrvMisf (page
    4) is now every misfire of the whole drive, and the misfires a minute
    of warm idle, DrvMisf until then, are DrvMisfIdle (page 7)** — the
@@ -395,6 +412,32 @@ it, so no drive follows.
     against the drive, and an arm alive throughout for a loose tensioner
     perhaps*).
 
+## The converter's 9.0 — why, and what is to be seen
+
+The owner, 25/12: whether the idle's new spark law is in force is to be seen on the
+display, and he wants to turn it on and off with the converter alone (was
+`../proposals.md` E15). **Cut 25/12/2026 and not flashed**: canfuel's `0bb4d78`,
+mfd15's `79baf6d`.
+
+- **Learn, in a new order**: the ECU's own learning first, ours behind it — the crank
+  wheel's band 1, the idle's air, the trim, **the last tooth's law in force**; 2222 all
+  four, 2221 the law off, 2122 or 1122 after a write. Four digits are over the byte
+  it had, so it moved to another frame and **the display's file has to go in with
+  it**: one without the other reads −1 in that tile, and nothing else is touched.
+- **The switch** is one STAND, what `ecutry.py --stand` sends: 0 with the law in
+  force, `tooth48` without it, kept for every later start. It goes out only with the
+  engine stopped, to release 12 or later, with no order running.
+- **Why four seconds after the key**: the cluster sends the parking brake as
+  released for its first three seconds, brake on or not (*measured* on 19 key-ons of
+  these captures; canfuel's `can-decoding.md`, *The parking brake at the key*). The
+  converter leaves out the first 3.5 s; a pull in them is not counted.
+- **Why it is left at 2222**: release 12's captured drive and the injection's end are
+  read on `tooth48`.
+- **What speaks against it**: a digit that goes over by itself; one that does not in
+  two tries; 2221 that reads 2222 after a key (the setting was not kept). The way
+  back is 8.0, canfuel's `19e7a5b`, with mfd15's `cb0fd07`, both together.
+- **Not read on a bench**, and neither the digits nor the gesture seen in the car.
+
 ## The converter's 8.0 — why, and what is to be seen
 
 The owner, 24/12: whether the ECU's idle regulator has learnt is to be seen, "the
@@ -408,7 +451,8 @@ sends what is read, 0x6B6's page 2, on release 10 and 11. **In the car since
 trip record kept, the file uploaded and read back, and read on the display the same
 night (*the owner*) — every page in order, Learn 222, IdleHealth down to 23 during
 a cold start. **Not read yet**: the two gestures, Air at a warm idle, IdleHealth
-through a drive's stops, Learn at 221 (Part 1).
+through a drive's stops, Learn at 221 (Part 1, with 9.0's check). *From 9.0 Learn's
+digits stand otherwise: this section's 222, 221 and 212 are 2222, 2122 and 2212.*
 
 - **Why the idle's air**: every write of the ECU puts its learnt idle air at
   nought, and it takes it back at warm standing idles, one step of 0.28 g/s a

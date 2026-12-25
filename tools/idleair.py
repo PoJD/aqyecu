@@ -15,7 +15,8 @@ the two words the ECU sends: `0x6B6`'s page 2 on a `...-tel9` image,
 `0x6B1`'s pages 1 and 2 on the images before it (`92` on).
 
 **The rule** (`Track`; canfuel's converter keeps the same one from its
-version 8.0, counting pages where this file counts seconds):
+version 8.0, counting pages where this file counts seconds; Learn's last
+digit there, the second of four from 9.0):
 
 * **An idle** is the converter's own gate -- the car standing
   (`STANDSTILL_MMH`), the pedal at rest (`THROTTLE_REST`), the engine
