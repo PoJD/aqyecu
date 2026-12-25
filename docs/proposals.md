@@ -973,6 +973,73 @@ standing, the A/C off, and for nothing else.
 *Reasoned*: a day of a session. **Of use when one of those is taken up**, not before.
 F11 is its other half: the ECU driven by a recording.
 
+### F15. A learnt engine beside the fitted one — neural networks on the recordings
+
+*New 25/12 (the owner: machine learning, or a small language model of his own, tried
+on the simulator — for the learning of it more than for what it gives; the whole
+drive, not the idle alone).* The idle's twin stays what it is: some forty figures of
+mechanics fitted by regression, good to 5–10 % of the grade (`ecu/README.md`, *An
+engine on its crank*). This is a second engine for the same ECU, learnt and not
+reasoned, **set against the twin and against the car**.
+
+**What there is to learn from** (*measured*, `test/fixtures/summary.json`): 25.9
+million frames of 0x280 in 135 captures, some 76 hours at `135`'s 94 caught a second;
+with the ECU's first frame 28 captures and 3.7 million (11 h); with 0x6B4 to 0x6B6 —
+the air, the plate, the spark, the front probe and the lambda controller every 10 ms —
+19 captures and 1.6 million (4.8 h). One car, some twenty images, one winter.
+
+**What a cloud session can run** (*measured* 25/12: four processors, 16 GB, no
+graphics card; PyTorch's processor build installs, 223 MB; `numpy` is there). Training,
+samples a second: a million for a small plain network (8-64-64-3), 335,000 for one
+with a memory (a GRU of 64 over two seconds at 100 Hz) — every capture with the ECU's
+frames in some ten seconds a pass —, 22,600 tokens for a transformer of 1.1 million
+parameters (four layers, a context of 256), 5,600 for one of 5.4 million. No large
+model and none fine-tuned: a small one from nothing, in runs of minutes to an hour in
+the background.
+
+**Where it goes**: the ECU's part stays the image's own program (`m59ecu.py`); the
+network stands where `m59loop.py`'s engine does — given what the ECU orders (the
+spark, the fuel) and what the driver and the road force (the plate, the speed in a
+gear), it gives back what the sensors would (the air, the front probe, the crank's
+acceleration). With F11's recording as the driver and the road that is a whole drive
+at the desk, scored on what the car itself sent on drives the network never saw:
+F11 and F14 by another way.
+
+**In steps, each of use by itself**:
+
+1. *The recordings as tables*: every capture on one clock of 10 ms, the gaps marked;
+   training and test split by whole captures and by whole images, never by samples.
+2. *A first network by hand*, plain `numpy`, some hundred lines, its gradients held to
+   differences: the air by the plate, the engine speed and the intake air — what
+   `altfactor.py --fit` fits as one angle curve — against that regression on drives
+   left out.
+3. *An engine with a memory* (a GRU, PyTorch): 10 ms ahead, judged running free over
+   5 to 30 s; beside it a linear model of the same inputs, and "nothing changes".
+4. *In the simulator*: its weights in a file `numpy` reads, so that the desk and CI
+   need no PyTorch; a recorded drive on the image's program and the learnt engine —
+   the load, the spark, the lambda controller and 0x480's fuel beside the car's; at
+   the warm idle against the twin by the twin's own `score`. The program takes some
+   four seconds of the machine for one of the car's: `135`'s 44 minutes in four
+   pieces, about three quarters of an hour (*reasoned*).
+5. *A small language model*, a transformer that foretells the next token: first on
+   this repository's own text (2.6 MB), then the same code on a drive cut into
+   tokens. It gives a distribution and draws from it, which a network trained on the
+   mean error does not: **the idle's roughness and its deep falls are scatter, and a
+   model of the mean idles smooth.**
+
+**What it would not give** (*reasoned*): an answer on a rule never run that is better
+than the twin's — a network knows what it was shown, and the twin's 5–10 % at the warm
+idle stand beside 4 % between two drives on one image. **What it could**: the engine
+off the idle without each mechanism reasoned (the arrivals, the starts, the cold), the
+tail of the falls, which the twin has a quarter off, and a second opinion wherever
+the two part on a drive left out.
+
+**Where it would live**: a directory of its own (`lab/`), `numpy` and PyTorch its
+alone and none of CI's; the tables and the training in the scratchpad; only code,
+small weights and scores committed. *Reasoned*: a session for 1 and 2, one or two for
+3, a day for 4 (F11 and F14 in it), one or two for 5. Nothing on the car, and nothing
+waits for it.
+
 ## G. A new board — closed 18/12/2026
 
 **No revision B** (*the owner*, 18/12/2026, with the review): the board
