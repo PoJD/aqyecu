@@ -46,9 +46,12 @@ the one the verdict goes by); `IdleHealth` over the block, unfiltered; the
 falls of more than 8 and 10 rpm from one stroke to the next; the slow
 swing, 0.5 to 1.2 Hz; the misfires the ECU counted; its spark and the
 engine speed, which say what the change cost. **The misfires are no
-yardstick between a setting with the last tooth and one without**: the
-spark steps in sooner, a weak stroke reads less rough and fewer are
-counted without a better burn (docs/proposals.md C42); the row says so.
+yardstick between a setting with the last tooth and one without**: with
+it the engine speed turns back a stroke sooner behind a weak burn, and
+that turn is what the ECU's roughness is made of -- on the car (`135`,
+25/12/2026) the roughness scattered a fifth more for a crank 15 % calmer,
+and as many or more were counted (ecu/README.md, *Read on the car*; the
+desk had said fewer); the row says so.
 
 **The verdict**, one line at the end. *B calmer* (or A) where the steps or
 `IdleHealth` part by more than the 99 % interval and the other does not
@@ -477,10 +480,10 @@ def no_yardstick(settings, lang="en"):
     the last tooth alike, else None."""
     if len({m59try.fields(s)[0] for s in settings if s is not None}) < 2:
         return None
-    return ("není to měřítko: předstih se zubem zasáhne dřív a jednotka jich napočítá míň, "
-            "i když se nehoří líp" if lang == "cs" else
-            "no yardstick here: with the last tooth the spark steps in sooner and fewer are "
-            "counted, a better burn or not")
+    return ("není to měřítko: se zubem má neklid podle jednotky asi o pětinu větší rozptyl i při "
+            "klidnější klice, napočítá jich stejně nebo víc" if lang == "cs" else
+            "no yardstick here: with the last tooth the ECU's roughness scatters a fifth more "
+            "for a calmer crank, and as many or more are counted")
 
 
 def report(paths, drop=DROP_S, least=LEAST, each=False, lang="en", out=sys.stdout):

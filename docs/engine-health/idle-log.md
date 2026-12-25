@@ -4756,3 +4756,43 @@ supply at the idle does not tell the days before from the days after
 - **Changes after:**
   - *not known:* the two gestures on 8.0; Air at a warm idle; IdleHealth through
     a drive's stops; Learn's last digit at 1 — it has not been seen to change.
+
+## 25 December 2026, night — release 12 written; the idle's new spark law against the old one in one stop
+
+- **Repairs:** no part. **Release 12 written over release 11** (about 03:14):
+  release 11's maps, and the idle's timed spark told the crank's last tooth
+  (`tooth48`), in force from the first start; the coils' interrupt mended; the
+  venting valve's test opened more gently. VCDS after it (*owner*; which of the
+  codes and 098 not said). **The stand after a write, for the first time**: five
+  touches of the accelerator in eight minutes at the warm idle.
+- **Tests:** before the write no fault (*owner*; Adapt1 and Adapt2 not read).
+  `133`, 150 s with the engine stopped, `firstlook.py` GO. **The way back proved
+  before the first start**: setting 0 asked for over CAN and kept over a key
+  cycle, `tooth48` asked back and kept over the next. `134`: the start at 35 °C
+  of coolant, 14 km to warm it with five full-throttle pulls, the stand. `135`,
+  44 minutes standing: **the ECU itself changing between release 11's idle and
+  `tooth48` 64 times in 24.6 minutes**, then `tooth48` and the trim to the end.
+  The MFD out, no VCDS log.
+- **Changes after:**
+  - *measured:* within the one stop, the new law less the old: **the steps from
+    stroke to stroke −15.2 ± 2.5 %, IdleHealth 38.8 → 28.7, the falls over 10 rpm
+    4.6 → 1.4 a thousand strokes**, the slow swing 3.41 → 2.64 rpm; the idle's
+    speed and mean spark unmoved. After the order, the trim running, IdleHealth
+    22 to 24 over the last quarter of an hour. The whole stop's grade 28, the
+    second lowest of 90 captures; its calmest minute 20, the lowest read. **The
+    ECU's own roughness scatters 19 % more under the law and it counts no fewer
+    misfires**: 0.88 a minute on the old law, 1.74 on the new while cylinder 2
+    ran lean with the trim held, 0.73 once the trim had levelled the four (130 /
+    127 / 136 / 135 → 131 / 130 / 135 / 132). The crank wheel's two constants as
+    built in. The learnt idle air 0 → −1.06 g/s in the stand, the regulator
+    home. The venting valve's test passed at 30 % of its opening. One knock in
+    five pulls, on 2, 3 °CA at 5,040 rpm in 5th, the intake at 10 °C. 032 0 / 0
+    → −4.69 / +3.91 → −2.34 / +3.91. The fault page empty throughout, the lamp
+    only before the start. 158,530 → 158,544 km.
+  - *not known:* a warm stop of 25 minutes with nothing touched behind a drive;
+    the arrivals after the stand; the knock in warm air; how the car feels.
+- The display's live IdleHealth reads some 5 over the exact minute mean (28.5
+  for 23.2 over 629 s of `135`): the rule drops the fraction at every step, the
+  converter's the same. *The owner's decision*: it stays as it is.
+- `ecutry.py --stand 0` said NO ANSWER of a request the ECU had taken, and
+  `abtest.py --lang cs` died on the laptop's cp1250: both mended the same day.

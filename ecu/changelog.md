@@ -17,8 +17,8 @@ SHA-256. The images before that go by the recipe's name.
 
 | Release | Recipe | SHA-256 | In the car | First capture |
 |---|---|---|---|---|
-| 12 | `cylg-adv8-swing6-throttle-gate-wot5-air2-target-closed-cut-cap-tooth-vent-tel9` | `1adba47d…be3f` | not yet: built 25/12/2026, to be written | |
-| **11** | `cylg-adv8-swing6-throttle-gate-wot5-air2-target-closed-cut-cap-tel9` | `829d277f…71b1` | **24/12/2026, 03:38 — in the ECU now**, with the converter's 7.3 | `131` (the engine stopped) |
+| **12** | `cylg-adv8-swing6-throttle-gate-wot5-air2-target-closed-cut-cap-tooth-vent-tel9` | `1adba47d…be3f` | **25/12/2026, about 03:14 — in the ECU now**, with the converter's 8.0 | `133` (the engine stopped) |
+| **11** | `cylg-adv8-swing6-throttle-gate-wot5-air2-target-closed-cut-cap-tel9` | `829d277f…71b1` | 24/12/2026, 03:38, with the converter's 7.3 | `131` (the engine stopped) |
 | **10** | `cylb-adv8-swing6-throttle-gate-wot4-air-target-closed-cut-cap-tel9` | `3a341476…a590` | 23/12/2026, 22:12, with the converter's 7.1 | `117` (the engine stopped) |
 | 9 | `cylb-adv8-swing6-throttle-gate-wot4-air-target-closed-cut-tel8` | `eff80e17…43ca` | 23/12/2026, 01:49 | `116` |
 | 8 | `cylb-adv8-swing6-throttle-gate-wot4-air-target-tel8` | `7afbdac2…` | never (the base of 7) | |
@@ -83,36 +83,50 @@ Nothing.
 
 ---
 
-## Release 12 — built 25/12/2026, not in the car yet
+## Release 12 — written 25/12/2026, about 03:14
 
 SHA-256 `1adba47d3248e893cbc3d7d43b5484fa47598bbbca4eecc579705bdf45f7be3f`; 4,997
 bytes from release 11 besides the balance. **A new law for the idle's spark, in
 force by itself and switched over CAN, and a way to set it against the old one
 within one stop**; two small repairs beside it (`README.md`, *The idle's settings,
-tried against each other*; the reasons: `docs/proposals.md` C42 to C44). To be written
-on the owner's word (25/12), the new law in force from the first start:
-`docs/engine-health/plan.md`, *Next*.
+tried against each other*). Written over release 11 on the owner's word, the new law
+in force from the first start; read the same night on `133`–`135`
+(`docs/engine-health/open.md` S1, *The last tooth read on the car*).
 
 - **The idle runs at the setting `tooth48`**, from the first start after the write
   (the owner's wish, 24/12): its spark, which the ECU times by the speed of the
   half turn before, also looks at the crank's very last tooth, so a weak stroke is
   answered with what the crank does now, not with what it did half a turn ago.
-  Expected at the desk and in the recordings run again, **not seen on the car**:
-  steps from stroke to stroke 10–14 % smaller, IdleHealth 20–25 % lower, the deep
-  falls to about a half.
+  **Read on the car the night it was written** (`135`: the ECU itself went between
+  it and release 11's idle 64 times in one warm stop): **the steps from stroke to
+  stroke 15 % smaller (± 2.5), IdleHealth 38.8 → 28.7, the falls over 10 rpm to
+  less than a third**, the slow swing a quarter smaller. The desk had said 10–14 %,
+  20–25 % and a half.
 - **Release 11's idle is one request away, without a write**: setting 0 asked for over
   CAN and kept (`tools/ecutry.py --stand 0 --confirm --persistent`), on the owner's
   word. It holds for every later start, until another is kept or the ECU's memory of
   it is lost, with the battery off or by damage, which 0x6B6 says; then `tooth48` runs
   again.
-- **IdleHealth and the crank's falls are what is compared, not the misfires.** The
-  spark steps in sooner, so a weak stroke reads less rough and the ECU counts fewer
-  misfires without a better burn: its counts, and the display's DrvMisfIdle, before
-  and after `tooth48` are not one yardstick.
+- **IdleHealth and the crank's falls are what is compared, not the misfires — and
+  the car turned round what the desk had said of them.** With the law the ECU's own
+  roughness scatters about a fifth **more** on every cylinder, though the crank runs
+  calmer: the spark answers a weak stroke at once, the engine speed turns back one
+  stroke sooner, and that turn is what the roughness measures. So the ECU counts **no
+  fewer** misfires (0.9 a minute on the old law, 0.7 on the new with the four level)
+  and **more on a cylinder that is not level** (2, lean while the trim waited: 5 on
+  the old law, 15 on the new, in nine minutes each). Rough1–4, DrvWeakBy and
+  DrvMisfIdle on the display read the same or a little higher for a calmer idle:
+  before and after `tooth48` they are not one yardstick.
+- **The trim goes elsewhere under it**: the law makes a weak cylinder read
+  rougher and the one that fires after it smoother, so the four went from 130 / 127 /
+  136 / 135 to 131 / 130 / 135 / 132 in the nineteen minutes after the order, 2
+  three steps richer and a step still taken near the end; the idle then stood at an
+  IdleHealth of 22 to 23.
 - **Two figures in it are this car's own, its crank wheel's**: the last tooth
   reads 23.75 rpm quick before cylinders 1 and 4 and 4 slow before 2 and 3.
   `tools/abtest.py CAPTURE --wheel` reads them off any warm idle from release 10
-  on: right on all twelve captures of `120` to `132`. **Before any work on the
+  on: right on all twelve captures of `120` to `132`, **and on the car after the
+  write** (+25.2 / −2.5 on `134`, +23.7 / −3.3 on `135`). **Before any work on the
   crank's sensor (G28) or its sender wheel on the crankshaft the idle goes to 0**, and
   they are read anew after it; after a flywheel or a clutch of another mass one
   `--wheel` on a warm idle is enough (`README.md`). A tooth 3 % off them makes the steps 39 % larger instead of smaller.
@@ -124,17 +138,21 @@ on the owner's word (25/12), the new law in force from the first start:
   itself, a block at a time, in an order no drift and no fan can fall in step with,
   and says on the bus which is in force. It ends by itself when the car no longer
   stands at the idle, and at the key. `tools/ecutry.py` asks, `tools/abtest.py`
-  reads.
+  reads. **Used the night of the write**: 64 blocks, through to its end.
 - **The venting valve's test opens more gently** (C44): the lean dip it puts into the
   first long stand of a drive should be less than half as deep (*modelled*). At the
   desk its answer comes about as soon as before, a weak one passes as it does on
-  release 11, and a stuck valve is filed after 17 s for 14.
+  release 11, and a stuck valve is filed after 17 s for 14. **Its first run on the
+  car** (`134`): the answer 12 s after the valve began to open, at 30 % of its
+  opening for the 40 to 55 before, no P0440, and the idle no rougher through it.
 - **The coils' interrupt cannot lose a spark any more** where a tooth falls into the
   start of a charge. At the car's pace it does not lose one today: margin, no cure.
 - **The converter stays as it is** (neither 7.4 nor 8.0 reads any of the four new
   bytes). After a write the tuning over CAN stands at nought, its record of release 11
   not taken.
-- **Rollback: release 11**, the converter as it is.
+- **Rollback: release 11**, the converter as it is; release 11's idle alone is one
+  request away (above), proved on the car before the first start: asked for, kept
+  over a key cycle, and `tooth48` asked back.
 
 ---
 

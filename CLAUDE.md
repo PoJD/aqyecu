@@ -229,13 +229,23 @@ ecu/              the engine ECU (M5.9.2): Stage Z's image tools; no image
                   laptop at once, the values then kept or written as
                   final; **done the night of 23–24/12: the fuel kept in the ECU, the
                   spark left at nought, both in release 11's maps**
-                  (`m59tune.py recipe … --fold`, written 24/12, 03:38: the
-                  image in the ECU; from it on the image sends its own
+                  (`m59tune.py recipe … --fold`, written 24/12, 03:38;
+                  from it on the image sends its own
                   idle four, 0x6B6's page 9, and CylConfig 5555 is
                   those)), `tools/ecutune.py` asking and
                   `tools/tunestep.py` saying go on, go back or done; how far the
                   spark stands from the ECU's own best, and what a step
-                  brings, is `sparkmap.py best`
+                  brings, is `sparkmap.py best`; **the idle's settings are
+                  `ecu/m59try.py`'s** (*the maintainer*, 24–25/12: the
+                  crank's last tooth in the idle's timed spark, in force by
+                  itself and switched over CAN): **release 12,
+                  `…-cut-cap-tooth-vent-tel9`, written 25/12/2026, about
+                  03:14: the image in the ECU**, its idle at `tooth48`,
+                  release 11's one request away (`tools/ecutry.py --stand
+                  0`), two settings set against each other in one stop by
+                  the ECU itself and read by `tools/abtest.py`;
+                  `ecu/README.md`, *The idle's settings, tried against
+                  each other*
 tools/            Python, standard library unless noted below
 test/fixtures/    recordings from the car; README.md documents every one
 docs/engine-health/  the car's own engine
@@ -880,14 +890,14 @@ his phone. Check the platform and for a VCDS install; if unclear, ask once.
   a SET may be sent with the engine running too** (`--running`, *the
   maintainer*, 21/12 evening: C16 built into the same image; **from
   release 5 the ECU takes it only with the car standing at the idle**,
-  and every line at the car carries `--release 11`, the release in the
+  and every line at the car carries `--release 12`, the release in the
   ECU, which sends nothing to an image of another release) — on his
   word for that one request like every other; its lines go to him and into
   the session's commit; without `--confirm` it only listens. **Nothing
   else in this repository writes to the bus**, and the rule on VCDS
   above stands as it is, but **`tools/ecutune.py --confirm`** (23/12/2026, for an image ending in
   `-tel9`): one step of one cell of the tuning, a numbered set, or a KEEP (`--persistent`: every later
-  start's) (and `tools/ecutry.py --confirm`, the idle's settings of release 12, from its write on: `plan.md`, *Next*) -- **on his word for that one request, each time**, by the same rule, the car standing and the
+  start's) (and `tools/ecutry.py --confirm`, the idle's settings of release 12, the image in the ECU since 25/12: `ecu/README.md`, *The idle's settings, tried against each other*) -- **on his word for that one request, each time**, by the same rule, the car standing and the
   engine at the idle or still, its lines to him and into the session's commit. **The converter sends the same frame from its
   version 4.0, on his pedal gesture alone** (and since 6.0, in the car
   since 22/12, a FIX or a RESTORE by the brake three times, the same way) (19/12/2026: three times to
@@ -954,7 +964,7 @@ python tools/ecuframe.py FILE... [--minutes | --dump [--second] [--page N --from
 python tools/ecuclear.py [--confirm] [--out FILE] [--port P --listen S --wait S]   # the engine's fault memory cleared over CAN through the USBtin (an image ending in -tel3, -tel4, -tel5, -tel6, -tel7 or -tel8; **only on the owner's word, each time** -- above): listens (the two frames, the engine stopped, the fault page, 032), sends the one frame only with --confirm, listens again and says cleared (the memory empty, the empty page's count one more), not taken in or no answer; without --confirm listen-only; --out keeps what it heard as a capture
 python tools/ecufuel.py [--set 1=V 2=V 3=V 4=V | --save 1=V 2=V 3=V 4=V | --restore | --fix | --expect own|set|image|temp|saved|fallback [1=V 2=V 3=V 4=V]] [--confirm [--persistent] [--unshown] [--running]] [--release N] [--out FILE] [--port P --listen S --wait S]   # the idle's four bytes chosen over CAN before the start (an image ending in -tel5, -tel6, -tel7 or -tel8; **only on the owner's word, each time** -- above; on -tel6 --save and --restore change every later start and need --persistent, a byte the display cannot show --unshown, the four together 496-544; on -tel8, which trims the four itself, SAVE, FIX -- the image's own four saved -- and SET switch the trim off, RESTORE on, and a SET with the engine running goes with --running -- from release 5 taken only standing at the idle; --release N: nothing sent to an image of another release, and --expect holds it): listens -- 0x6B2's four by cylinder and whose they are, the engine stopped -- and with --confirm sends one request (124-140 each, numbered one past the last accepted), then says accepted (the last two statuses alike and carrying the four), refused, not taken in or no answer; the bytes hold until the ignition goes off; without --confirm listen-only, and with --expect exit 1 unless the last two statuses carry those four (own: not active, set: active); --out keeps what it heard as a capture
 python tools/ecutune.py [--cell "NAME=STEP" | --load SET | --keep | --expect "NAME=STEP, ..."] [--confirm [--persistent] [--running]] [--release N] [--out FILE] [--port P --listen S --wait S]   # the spark and the fuel off the idle moved over CAN (an image ending in -tel9; **only on the owner's word, each time** -- above): listens -- the correction's 22 cells as 0x6B6 shows them -- and with --confirm sends one request: a cell by one step ("full 4000=-1": 0.75 degCA later at full throttle at 4,000 rpm; "fuel 1 part=1": cylinder 1 0.78 % richer), a numbered set of the image's (0 is nought), or a KEEP for every later start; then says accepted, refused, not taken in or no answer; without --confirm listen-only, and with --expect exit 1 unless those cells stand
-python tools/ecutry.py [--try A B [--block S --blocks N] | --stop | --stand S | --expect S] [--confirm [--persistent] [--running]] [--release N] [--out FILE] [--port P]   # the idle's settings over CAN (a -tel9 image from release 12 on, built 25/12 and to be written; **only on the owner's word, each time** -- above): listens, and with --confirm --release N (N required, in ecutune.py and ecufuel.py too) sends one request: two settings against each other in one stop, which the ECU itself changes block by block and ends when the car leaves the standing idle; or one kept for every later start (--persistent), 0 like any other: 0 is release 11's idle, and release 12 runs `tooth48` by itself
+python tools/ecutry.py [--try A B [--block S --blocks N] | --stop | --stand S | --expect S] [--confirm [--persistent] [--running]] [--release N] [--out FILE] [--port P]   # the idle's settings over CAN (a -tel9 image from release 12 on, the image in the ECU since 25/12; **only on the owner's word, each time** -- above): listens, and with --confirm --release N (N required, in ecutune.py and ecufuel.py too) sends one request: two settings against each other in one stop, which the ECU itself changes block by block and ends when the car leaves the standing idle; or one kept for every later start (--persistent), 0 like any other: 0 is release 11's idle, and release 12 runs `tooth48` by itself
 python tools/abtest.py CAPTURE [--wheel] [--lang cs]   # reads such an order, also from a capture still being written: by setting the steps, IdleHealth, the falls, the slow swing, the misfires (no yardstick between a setting with the last tooth and one without), the difference with its error, one last line: B calmer / no difference / not enough yet; the first block's spark held to the formula at once (STOP); --wheel: the crank wheel's two constants off a warm idle at any setting, from release 10's captures on -- NOT RIGHT: the idle to 0
 python tools/tunestep.py ROUND1 ROUND2 ... [--fuel | --spark] [--release N] [--lang cs] | --law FILE...   # after one step of the tuning over CAN (an image ending in -tel9), at the car, in seconds: every capture of the search in the order made, what stood read from 0x6B6 by the second and everything at the same step read together -- how far cylinder 1 stands from 4 and 2 from 3 at part throttle in steps of 0.78 % (the front probe's ripple, 2,000-2,700 rpm at A6 40-75: 5th at 65-85 km/h; three minutes and more), the seconds and knocks at full throttle by the stretch of engine speed and the step that stood there, and in warm air -- and for each: GO ON, GO BACK, DONE, NOT ENOUGH YET or STOP (DÁL, VRÁTIT, HOTOVO, ZATÍM MÁLO, STOP), with the cells `ecutune.py` is to ask for, each on his word; the seconds of 4th and 5th alone and where the step acts, a stretch the guard fell in over, the last line whether the spark as it stands may be kept; sends nothing, reads a capture still being written; exit 1 where the tuning's record is not whole for the release; --law: the way to the probe fitted anew
 python tools/faultwords.py [CODE...] [--image ORIGINAL]   # every fault code this ECU can file in words: the 99 P-codes of the image's table at 0x79EE, this project's own lines (the P1 from VW's fault table for the 2.0 l Motronic), kept with the tool; a code or VCDS's number; --image: the list against the image's table, exit 1 unless the same codes; `ecuframe.py --faults` and `ecuclear.py` print them beside every record

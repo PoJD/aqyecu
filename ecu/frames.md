@@ -2,7 +2,7 @@
 
 **In release 10 (`README.md`, *The frames made anew and the tuning over
 CAN*), in the car since 23/12/2026 and read on `120`–`130`; release 11 adds
-`0x6B6`'s page 9; **release 12, built 25/12 and to be written,
+`0x6B6`'s page 9; **release 12, written 25/12 and read on `133`–`135`,
 puts the idle's two settings into the four bytes that were spare**; the
 tools read them (`tools/busframes.py`), and `tools/firstlook.py` holds each
 cell to where it stands with the engine stopped, before the first start.** The images to release 9 send `0x6B0`, `0x6B1`,

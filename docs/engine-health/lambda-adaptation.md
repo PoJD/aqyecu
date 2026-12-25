@@ -23,7 +23,7 @@ row here says where it went. Marks as in `open.md`: *owner*, *general*
 
 ---
 
-## Where it stands — 24 December 2026
+## Where it stands — 25 December 2026
 
 *Each reading is in *The readings*, its drive in `idle-log.md`. (The
 full text before 18/12: [lambda-adaptation.md at b511687](https://github.com/PoJD/aqyecu/blob/b511687/docs/engine-health/lambda-adaptation.md).)*
@@ -93,6 +93,14 @@ for one drive, back to +8.59 within it. No cause's rank moved.
 the maps): 0 / 0 → **−6.25 / +7.03** after 26 minutes of driving and a
 ten-minute stop (`132`), −6.25 and +7.81 the furthest. As after every write; no
 cause's rank moved.
+**And on 25/12, about 03:14** (the write of release 12, no fuel map touched): 0 / 0
+→ **−4.69 / +3.91** after 14 minutes of driving and the stand (`134`), then **−2.34
+/ +3.91** at the end of 44 minutes standing (`135`): the idle cell went to −4.69 in
+the stand and came back three steps in the long stop, with the four's sum at 528
+throughout and the intake air rising from 24 to 60 °C (*not explained*; `100` saw
+it follow the idle's fuel so, there with a set 2.3 % leaner); the part-load cell
+had only 14 minutes of driving to learn in. As after every write; no cause's rank
+moved.
 
 **Read at the desk, 24/12 — the need by the air's flow, and the loop itself**
 (the captures `91`–`132`; *measured*, scratch scripts). **What the part-load cell
@@ -648,6 +656,7 @@ date; the files `test/fixtures/vcds/vcds-*-032*.csv`):
 | 24/12, 01:06–01:34 | **−6.25 / +8.59 → −7.03 / +7.81** (`128`, `129`) | The kept fuel, nineteen pulls with the spark moved |
 | 24/12, 01:34–01:59 | **−7.03 / +7.81 → −6.25 / +8.59** (`130`; **+10.16 at the furthest**) | Sixteen minutes at the warm idle, the intake to 42 °C, pulls in warm air, a calm drive home; the learnt idle air −1.30 g/s |
 | 24/12, 03:44–04:27 | **0 / 0 → −6.25 / +7.03** (`132`, the frame; +7.81 at the furthest) | **Release 11 written** (the four's fuel shares off the idle in the maps, the steps' sum nought): 26 minutes of driving, 21 of the drive with the A/C on, a warm stop of ten minutes, the intake to 27 °C; the learnt idle air −0.28 g/s |
+| 25/12, 03:28–04:39 | **0 / 0 → −4.69 / +3.91** (`134`) **→ −2.34 / +3.91** (`135`, the frame) | **Release 12 written** (no fuel map touched; the idle's spark law): a cold start, 14 minutes of driving with five pulls, the stand after the write, then 44 minutes standing, the intake to 60 °C; the learnt idle air 0 → −1.06 → −1.30 g/s |
 
 ## What the data say
 

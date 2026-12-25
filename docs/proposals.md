@@ -29,10 +29,10 @@ at home. A symptom or hypothesis by its number (S1, H13) is `open.md`'s.
 
 ---
 
-## Where the work stands, and what holds it up — 24/12/2026
+## Where the work stands, and what holds it up — 25/12/2026
 
 **The image in the ECU holds the symptom, not the cause**:
-`…-air2-target-closed-cut-cap-tel9`, release 11, a fuel factor for each cylinder,
+`…-air2-target-closed-cut-cap-tooth-vent-tel9`, release 12, a fuel factor for each cylinder,
 the ECU trimming the four
 itself at a standing idle (*the owner*, 22/12: left running) with a
 target of their own for 1 and 3, the released pedal's spark at the
@@ -47,12 +47,15 @@ release 7 (22/12) took the spark's step out at a light pedal and release 9
 **Release 10 was driven the night of 23–24/12**: the load's cap holds the
 engine after an upshift no more (S32, closed); **the fuel at part throttle was
 found with it over CAN and kept, the spark at full throttle found and not
-kept** (C23 and C32, done). **Release 11 is in the car** (written 24/12, 03:38, `132` its first drive): both
+kept** (C23 and C32, done). **Release 11** (written 24/12, 03:38, `132` its first drive) has both
 in the maps, the warm air's knock answered by the intake-air map, the trim's
 centre at 131 / 127 / 136 / 134 with a step of two (was C39), the image's own four
-and the scan's place sent. **Release 12 is to be written** (*the owner*, 25/12;
-`plan.md`, *Next*): the same maps and a new law for the idle's spark (C42 to C44, below),
-what is left of release 11's second drive driven on it. **No
+and the scan's place sent. **Release 12 is in the car** (written 25/12, about 03:14;
+`133`–`135`): the same maps and a new law for the idle's spark, the crank's last tooth
+taken into it, **which the car showed to be worth what the desk had said — the steps
+from stroke to stroke 15 % smaller, `IdleHealth` 38.8 → 28.7 in one stop** (C42 to C44,
+done: `ecu/README.md`, *The idle's settings, tried against each other*); its drive by
+the protocol, with what is left of release 11's second drive, is the plan's next. **No
 image is written before it has run whole at the desk and passed** (*the owner*,
 23/12: `ecu/preflash.py`); no audit, the auditor's credits have run out. After
 it comes the spring's session (`plan.md` Step 3).
@@ -131,10 +134,11 @@ engine's running is worth mending). What the recordings and the code gave is in
 S30; S31) and `ecu/README.md` (five sections from *When the fuel is injected* on);
 **what could be done about it is here**, each with its bytes. Strongest first:
 
-- **C42**, the stabiliser's answer to the last tooth: the one change of the ECU's
-  seen that reaches the largest share of the high readings; built at the desk with
-  **C43** as release 12, in force by itself, **to be written** (*the owner*, 25/12;
-  `engine-health/plan.md`, *Next*).
+- **C42**, the stabiliser's answer to the last tooth, the one change of the ECU's
+  seen that reaches the largest share of the high readings, **and C43**, two
+  settings against each other in one stop: **done, release 12, in the car since
+  25/12 and read the same night** (`ecu/README.md`, *The idle's settings, tried
+  against each other*; `engine-health/open.md` S1, *The last tooth read on the car*).
 - **The ribbed belt's drive**, the first suspect and no more: a third of the
   scatter's variance goes within two seconds of the radiator fan coming on, on all
   four alike, and nothing of the ECU's was found to do that; read again 25/12, what
@@ -142,11 +146,12 @@ S30; S31) and `ecu/README.md` (five sections from *When the fuel is injected* on
   S1, *The electrical load*). Its tensioner's film is in the plan (*the owner*,
   24/12, `engine-health/plan.md`); **A8** is what could prove the drive — a calm idle
   without the belt — though not clear it.
-- **C44**, one curve that takes a known part out of a drive's first stops: in
+- **C44**, one curve that takes a known part out of a drive's first stops: done, in
   release 12 as well. What every write does to those stops is the plan's since the
   same evening: one stand after every write (`engine-health/plan.md`, *After every
-  write*; was C45).
-- **C20**, the injection's end, a few per cent at best and unknown: by C43 only.
+  write*; was C45; done on the car for the first time 25/12, `134`).
+- **C20**, the injection's end, a few per cent at best and unknown: release 12 can
+  try it with no write, one order of `ecutry.py` in a warm stop.
 - C47 to C53 are small, uncertain, or only on top of something else; each says why.
 - **Gone through and in order, nothing to change**: full throttle, the cruise, the
   injectors, the probes, the air path, the start and the warm-up
@@ -496,7 +501,9 @@ map's first row in 0.12 % of its strokes. Only the car can say.
   teeth, in a second stop parts "the last of it comes late" from "too little time
   to evaporate". **If neither moves anything, C20 is closed for good.**
 
-*Worth it* once C43 stands, not before.
+**C43 stands since release 12** (in the car 25/12, its first order read): the end ten
+teeth earlier is its setting `early10`, thirty `early30`, each beside the law in force —
+`ecutry.py --try tooth48 tooth48+early10` at a warm stop, **no write, on his word**.
 
 ### C21. The clearing's frame held to its length
 
@@ -529,159 +536,6 @@ roughness follows its factor, 0.1 of a unit a step (r −0.83); **its counts do
 not** (1.1 a minute before, 1.0 on four steps less). *Not urgent*, and not an
 image of its own; the second drive with the A/C off still says whether `132` was
 the A/C's (`plan.md`, *Next*).
-
-### C42. The idle's spark stabiliser given the last tooth's speed — in the plan since 25/12, release 12
-
-*New 24/12 (the owner: what in the ECU could still calm the idle — the misfires,
-the cylinders' unrest, `IdleHealth`), rewritten the same day: the halved curves
-and the smaller lambda swing that stood here do not carry it.* The stabiliser as
-it is: `ecu/README.md`, *The idle's spark stabiliser and its air regulator*.
-
-- **The limit is the age of the speed, not the gain.** 98.5 % of the sparks go by
-  a speed one stroke old (*measured*). On that speed no law, of any shape, takes
-  more than 5 % off the stroke-to-stroke steps without giving the slow swing back
-  (*modelled*: the best linear law on the fitted engine). **The curves halved**, 15
-  bytes, are such a trade: steps −3 to −7 %, the grade −6 to −14, the slow swing +20
-  to +47 — and the twenty images the car has had speak for the worse end: their swing
-  goes with the stabiliser's gain by the power −1.22 ± 0.09 (*measured*, 47 captures).
-- **The ECU holds a fresher one**: the last tooth's time, which its spark
-  interrupt divides by anyway and which the bus has carried all along (`D348`).
-  It already knows 40 % of what the next frame's speed will miss its forecast by,
-  and nearly all of a deep fall (*measured*, 95,967 strokes of `119`–`132`). Why the
-  factory did not use it: `ecu/README.md`, the same section — chiefly the wheel's
-  own error in that tooth, which on this one car is measured.
-- **The law**: today's curves, and 0.23° for every rpm the last tooth stands off
-  the half turn's mean, the wheel's own error taken out, held to ± 20 rpm. The
-  tooth is **the mark's own two edges**, `0448` less `0446`, and **from 1,024 rpm up
-  nothing is added**: every spark there is release 11's. 176 bytes in the interrupt
-  with its switch (113 alone), no RAM, 45 µs a stroke at the car's pace. Against
-  release 11:
-
-  | | steps | the grade | slow swing | falls over 10 rpm |
-  |---|---|---|---|---|
-  | the recorded stops run again, by the stop | −12 to −14 % | −20 to −24 | −16 | −73 to −80 |
-  | the ECU's whole program closing the loop, six recorded blocks | −11 | −25 | | |
-  | a second engine, built apart (`ecu/README.md`, *An engine on its crank*): the whole program on it at the car's pace, three times 75 s | −11 | −23 | −11 | −39 |
-  | the same engine under the rules alone, `tools/idletwin.py`, an hour | −14 | −27 | −13 | −42 |
-  | **a reader who had not seen any of this**, the question alone: a replay of their own on 16 stops, and on 20 older ones | −10 | −25 | −13 | −46 |
-
-  All *modelled*; what the desk cannot show is the engine. The spark's lever taken
-  for half to two and a half times what was measured, it stays 9 to 19 % better; at
-  four times it would be worse than today's. **The deep falls go to about a half, not
-  to a quarter**: a deep fall is the burn before, done already as the spark is set, and
-  the replay lets an earlier spark mend it. The figure hangs on the measure too — against
-  a mean of two seconds −46 %, against one of 0.6 s −72 (the first line's).
-- **What the reader's check adds** (24/12, *measured* unless marked): the last tooth
-  explains 21 % of what the past leaves unsaid of the next half turn, over half with
-  the byte's rounding taken off, and nothing when shuffled or made up; the wheel's
-  own error is +23.6 rpm before 1 and 4 and −3.8 before 2 and 3, the same to half a rpm
-  from stop to stop, two more with the A/C on, and six to seven more on 1 and 4 at
-  840–900 rpm — **a cold or a fast idle would have those two fire up to 1.7° late**.
-  A tooth read with 5 rpm of jitter would cost a third of the gain; today's is clean
-  (no false one in 94,940 half turns). As the clutch takes hold it changes next to
-  nothing (*modelled*, seven of them). On the wrong half of the wheel the gain is lost
-  and the halves fire 9° apart, which only `D348` shows.
-- **Will the ECU keep up** (*the owner*, the same evening: simulate it at the car's
-  pace too, in case the factory had a reason): yes. The candidate's image, 1,589
-  strokes of the warm idle: the spark is set 0.98 ms after the mark for 0.93, 7.6 ms
-  before the coil has to be charged; nothing is lost and nothing else waits longer.
-  Slowed further, the ECU gives way at the same places with the term and without it,
-  the spark last, at more than four times slower. Why the factory's way is as it is,
-  and the tables: `ecu/README.md`, the same section.
-- **What that check found, and mended.** The law as first written divided the
-  ring's *newest* tooth, as the ECU's own limits do. That is the tooth before the mark
-  at the idle, by some 0.15 ms; from about 1,000 rpm it is the one after, without the
-  wheel's error, **and cylinders 1 and 4 would have fired 8 to 14° before 2 and 3 at
-  1,200–2,100 rpm with the pedal released**, where this spark runs on the car too. No
-  run at the idle, at either pace, had shown it. Mended, the image's sparks from 1,024
-  to 2,400 rpm are release 11's to half a degree in the mean, both pairs alike; at the
-  idle the two forms are one (the same two minutes −8.6 and −9.0 % of the steps, the
-  curves halved beside both), and the table above holds.
-- **A tooth read wrong** (the loop closed at the desk; one stroke in eleven): 10 %
-  off moves the next strokes by 3 to 6 rpm, where it is 1 or 2 in release 11; at half
-  and at one and a half times its length the ECU's own limits fire the stroke 10 to
-  13° off in every image. On the car none of 122,837 steady strokes was 10 % off, 48
-  more than 5 (*measured*). Noise of 1 % on every tooth, ten times today's, takes the
-  whole gain; 3 % makes the steps 17 % larger than release 11's. **An error of the
-  wheel's that has moved is the one to fear**: every tooth 1 % longer (8 rpm) takes half
-  the gain, 3 % makes the steps 39 % larger than release 11's. So **after anything done to
-  the crank's sensor, G28, or its sender wheel on the crankshaft the two constants are
-  read anew**, off one captured idle (`D348` against the time), the setting at nought
-  until then. Not for the flywheel or the clutch: they have no part in the wheel's error,
-  and one look at a warm idle after one of another mass is enough (`ecu/README.md`, *The
-  idle's settings, tried against each other*).
-- **The ECU will count fewer misfires at the idle** (*modelled*, 480,000 strokes of
-  `94`–`132` run again): its roughness stands over 4 units 0.12 times in a thousand strokes
-  for 0.71, over 5 0.02 for 0.11, and its mean where it stood, so the trim sees nothing.
-  A part of that is the spark stepping in before a weak burn has shown, not a better
-  burn: **`DrvMisfIdle` before it and after is not the same yardstick.** A burn that fails
-  altogether reads as before, 8 units, on its own cylinder 26 times of 26.
-- **With the curves halved beside it** the replay has a little more in the steps
-  (−15 to −18), the second engine nothing, the reader a point, and all three give the
-  slow swing back (−5, +20 and +1 %); and off the idle, rolling with the pedal
-  released at 1,000–2,400 rpm, they move the spark 1 to 3° earlier (the desk), which
-  the term does not: **the last tooth alone**.
-- **The lambda swing is out of it**: with none at all the slow swing would lose 14 %
-  and `IdleHealth` 0.8 (C51).
-- **How it would show**: by C43, two minutes against two in one stop, where the same
-  setting against itself differs by 1.9 %. The spark fired is on the bus, so a wheel's
-  error put on the wrong half shows within a second.
-
-**Taken into the plan by the owner, 25/12** (`engine-health/plan.md`, *Next* and *Release
-12*, how it is read and what it should bring; the evidence stays here until it has been
-driven). Built into release 12, with C43, **in force by itself** (his wish, 24/12) **and
-at setting 0 release 11's idle, switched over CAN** (`ecu/README.md`, *The idle's
-settings, tried against each other*). Two readers who had no part in it
-read the image from its bytes and ran it on their own: one found that the law lost
-sparks at a supply under 7.5 V, which is mended; of the image as it stands both say
-that it may be written, and it has passed the gate, 53 checks of 53. Not in the car
-yet. **What only the car can show**: whether
-the idle is calmer; where the trim takes its four under the law (*modelled* on 15,900
-strokes a cylinder of six captures: about a step more for 3, two thirds of one less for
-1 and 2, no more than it wanders by from stop to stop); and how many misfires the ECU
-counts then, which is another yardstick, not a better burn.
-
-### C43. Two settings against each other in one stop, the ECU changing them — in the plan since 25/12, release 12
-
-*New 24/12.* C20 and C42's like are a few per cent each, and two drives differ by
-about that: the burn's scatter by 6 % from drive to drive, the steps by 4. **In
-one 20-minute stop, one minute against the next with nothing changed, the two
-halves differ by 2.3 and 2.6 %** (22 pieces of ten captures; `IdleHealth` itself by
-5 to 7 % in ten minutes, 3 to 4 in twenty-five). So the ECU would
-change between A and B by itself every two minutes and say which on the bus: the
-stabiliser's law, the injection's end, the swing. A difference of
-5 % shows in one stop, 3 % in three. *What it takes*: our code behind the
-lookups and cells in the tuning's record, all at nought until asked for;
-the design first, the gate as ever. **It is also what the idle's twin lacks**
-(`tools/idletwin.py`): changes made on purpose. **Built with C42 into release
-12**: `tools/ecutry.py` asks for it, `tools/abtest.py` reads
-it. **The radiator fan is to be read off the
-supply and its windows kept apart**: at 13.7 points it is larger than anything the
-ECU could change (A8).
-
-### C44. The venting valve's test opened more gently — in the plan since 25/12, release 12
-
-*New 24/12.* Once in every drive, 18 to 26 s into its first long warm stand, the
-ECU opens the tank's venting valve faster than its lambda loop can follow
-(`ecu/README.md`, *The venting valve's own test*): the cylinders run 5–6 % lean for
-two to three seconds, and `IdleHealth` stands 7.4 ± 1.7 points higher over the
-fifteen seconds about it (*measured*, 14 runs), at 60 and more in 8 of the 14.
-
-- **The change**: four bytes of the curve `0x98E8`, `0x98F5`–`0x98F8` `1F 40 9C FE` →
-  `18 24 50 B2`. The answer comes half a second later and the leanest is 2.3 % for 4.9
-  to 6.4 (*modelled* on the loop's own rule; the curve run on the ECU's code).
-- **Not the first three alone**, as this was first written and built: with full opening
-  still at 14 s the valve makes up its gentle start at the end, and a sound valve's
-  weak answer, a quarter of the car's usual one, is filed as P0440 where release 11
-  passes it (*the desk*, 24/12). The fourth byte moves full opening to 17 s; the
-  weakest answer that passes is then release 11's or a little weaker, and a stuck valve
-  is filed after 17 s for 14 (`ecu/README.md`, *The idle's settings, tried against
-  each other*).
-- The test itself stays as it is — its answer, its limits, P0440. *The other way*,
-  the answer taken at 6 counts for 10 (`0x7CF3`), weakens it.
-- **What it gives**: most of those seven points, once a drive. **In release 12**;
-  it was worth a place on the next image, not an image.
-  Read on 070 and the fifteen seconds in every drive's first long stop.
 
 ### C47. The idle's spark given back on warm intake air
 
@@ -1035,9 +889,10 @@ gestures cost nothing and are built.
 
 *New 25/12/2026* (*the owner*: the law's state on the display, a switch with
 the converter alone, Learn put in a new order; the proposal only). **Nothing is
-built, and it is best left until release 12's first drive is read**: if the law
-(C42) does not prove itself, neither is needed; until then
-`tools/ecutry.py` switches it from the laptop.
+built. It was left until release 12's first drive was read: the law has proved
+itself** (25/12, `135`: the steps 15 % smaller within one stop), so the display's
+part has its reason now; until it is named `tools/ecutry.py` switches the law from
+the laptop.
 
 - **Learn as four digits, each 1 or 2, 1111–2222**, the ECU's own learning
   first and ours behind it: the crank wheel's band 1; the idle's air learnt; the

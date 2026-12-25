@@ -33,7 +33,7 @@ SHA-256; every image is checked against it before use.
 | `m59tel.py` | the ECU's own frame, 0x6B0: its layout (the one description every reader works from), the source of the 404 bytes that make the ECU send it, and their desk checks; holds no ECU code |
 | `m59bus.py`, [`frames.md`](frames.md) | **the frames designed anew**, 0x6B4, 0x6B5 and 0x6B6 in the place of 0x6B0, 0x6B1 and 0x6B3 (`…-tel9`; *the owner*, 23/12/2026): the layout, the code, the reading, the desk checks; `--freeze` keeps the code by version in `tel9_code.json`, which the images are built from |
 | `m59tune.py` | **the spark and the fuel off the idle moved over CAN** (`…-tel9`; *The correction, its cells and its limits*, below): the correction's record, the requests, the code beside the maps, the same rules in Python, the desk checks; **`recipe`** builds an image with it (`tune_recipes.json`), **`image`** runs the checks on that very image |
-| `m59try.py` | **the idle's settings, tried against each other** (`…-tel9` from release 12 on, built 25/12 and to be written; its section below): the crank's last tooth in the idle's timed spark, the injection's end, the curves halved, the order of blocks, the coils' interrupt mended; the same rules in Python and the desk's checks; holds no ECU code |
+| `m59try.py` | **the idle's settings, tried against each other** (`…-tel9` from release 12 on, written 25/12; its section below): the crank's last tooth in the idle's timed spark, the injection's end, the curves halved, the order of blocks, the coils' interrupt mended; the same rules in Python and the desk's checks; holds no ECU code |
 | `m96cpu.py`, `m59ecu.py` | **the whole ECU at the desk** (*The whole ECU at the desk*, below; *the owner*, 23/12/2026): the processor, every instruction with its interrupts and their transfers by the PTS; and the board round it — the banks, the RAM, the timers and compare channels, the crank wheel, the sensors, the CAN controller, the watchdog. An image runs on it from its reset as it is |
 | `preflash.py` | **the gate before a write**: 46 checks of an image on that ECU at the car's pace, 53 of one with the idle's settings, its verdict kept by SHA-256 in `preflash.json`; `flash_m59.py write` refuses an image without a passed one |
 | `writewatch.py` | follows a write's output at the car: its progress every 5 %, every error, the verdict |
@@ -707,7 +707,10 @@ with is the learnt value alone**.
   two images: `docs/engine-health/plan.md`, *After a change*.
 - **What is done about it**: one stand after every write, the accelerator touched
   five times 45 s apart, each touch a new idle with its own 512 — in the plan since
-  24/12/2026, never done on the car so far (`docs/engine-health/plan.md`, *After
+  24/12/2026, **done for the first time 25/12** (`134`, release 12's write: the first
+  512 by themselves a minute into the stand, then nothing until the first touch, and
+  a further step behind each of the five; −1,955 counts and the regulator at −0.07
+  g/s eight minutes after the car stopped; `docs/engine-health/plan.md`, *After
   every write*). The 512 itself could be turned (one byte, `0x716F`), and was not
   (`docs/proposals.md`, *Declined, settled or tried*; was C45).
 - **Whether it is learnt, by rule** (*the owner*, 24/12/2026: the regulator at the
@@ -761,7 +764,8 @@ on the ECU's own code, and held to the car (`94`–`132`).
   cylinders run 5–6 % lean for two to three seconds (*modelled*: fitted to the
   loop's own course, no probe reads it) and then 3–5 % rich.
 - What it does to the idle is in `docs/engine-health/open.md` S1, *The jumps to 60
-  and 70*; a gentler curve is `docs/proposals.md` C44.
+  and 70*; a gentler curve is in release 12 (*The idle's settings, tried against each
+  other*, below; it was `docs/proposals.md` C44).
 
 ## A hole in the coils' interrupt — found at the desk 24/12/2026
 
@@ -810,8 +814,8 @@ fault of the car's.
   interrupt back once the channel is switched over (`ANDB 09,#F7`), as the program does
   itself at `0x0278A`. With it none of 3,168 such charges was lost at 0, nor at 0.1,
   0.2 or 0.3. It is meant for the next image; nothing on the car waits for it.
-  (*It is in release 12, built at the desk: *The idle's settings, tried against each
-  other*, below.*)
+  (*It is in release 12, in the car since 25/12: *The idle's settings, tried against
+  each other*, below.*)
 
 ## Which rows the idle runs on — read 13/12, settled 14/12
 
@@ -6670,19 +6674,20 @@ trim on the image's own four. **Rollback: release 10**, with the converter as
 it is (7.1 and later read both); its fuel over CAN then has to be asked for
 again.
 
-### The idle's settings, tried against each other — release 12, built 25/12/2026, to be written
+### The idle's settings, tried against each other — release 12, written 25/12/2026
 
 Built for the owner's question what could still calm the idle, and for his word to
 try it at the desk first; that the new law is in force by itself is his wish (24/12,
-late evening). **It is to be written** (his word, 25/12, the law in force from the
-first start; `docs/engine-health/plan.md`, *Next*); not in the car yet.
+late evening). **Written 25/12/2026, about 03:14, over release 11** (his word, the law
+in force from the first start), and read the same night: *Read on the car*, below.
 **`cylg-adv8-swing6-throttle-gate-wot5-air2-target-closed-cut-cap-tooth-vent-tel9`**,
 **release 12**, SHA-256
 `1adba47d3248e893cbc3d7d43b5484fa47598bbbca4eecc579705bdf45f7be3f`,
 is release 11 with four things:
 
 - **a second law for the idle's timed spark**, the crank's last tooth taken into it,
-  **in force by itself** (why, and what it should bring: `docs/proposals.md` C42);
+  **in force by itself** (why, and what the desk said of it: *The last tooth — why*,
+  at this section's end);
 - **two settings of the idle set against each other within one stop** (C43);
 - **the repair of the coils' interrupt** (*A hole in the coils' interrupt*, above),
   always on;
@@ -6785,9 +6790,44 @@ and what is kept. The idle's trim holds still while an order runs.
 
 **What is compared, and what is not.** `IdleHealth` and the crank's falls, by
 `tools/abtest.py`, A against B in one stop. **The misfires the ECU counts before and
-after `tooth48` are not one yardstick**, nor is the display's DrvMisfIdle: the spark
-steps in sooner, a weak stroke reads less rough, and fewer are counted without a
-better burn (C42).
+after `tooth48` are not one yardstick**, nor is the display's DrvMisfIdle — **and not
+the way this said until the car was read**: the desk had a weak stroke read less
+rough and fewer counted; on the car the roughness scatters a fifth more and no fewer
+are counted (*Read on the car*, next).
+
+**Read on the car** (25/12/2026, `133`–`135`; `docs/engine-health/open.md` S1, *The
+last tooth read on the car*, and S3, *The roughness under the last tooth's law*).
+*Measured*:
+- **The order, 64 blocks of 23 s in one warm stop, `tooth48` less 0** (`abtest.py`, 32
+  pairs, ± 95 %): the steps from stroke to stroke 3.02 → 2.56 rpm, **−15.2 ± 2.5 %**;
+  `IdleHealth` 38.8 → 28.7; the falls over 8 rpm 12.5 → 4.5 a thousand strokes, over
+  10 rpm 4.6 → 1.4; the slow swing 3.41 → 2.64 rpm; the speed and the mean spark
+  where they were (799 rpm, 8.8°). Every pair but one calmer on the law. **The
+  desk's four ways had said −10 to −14 %, the grade −20 to −27, the falls −39 to
+  −80**: the car is at their better end, and `tools/idletwin.py`'s hour (−14, −27,
+  −13, −42) nearest.
+- **The spark fired is the formula's**: with the tooth in it −0.1° on cylinders 1 and
+  4 and +0.3° on 2 and 3 of what `m59try.py` makes of the tooth on the bus.
+- **The wheel's two constants**: +25.2 and −2.5 rpm on `134` (5,991 sparks a half),
+  +23.7 and −3.3 on `135` (29,389), for the +23.75 and −4.0 built in.
+- **What the crank does under it**: a fall no longer runs on into the next stroke —
+  the steps' correlation with the step before +0.40 on the old law, +0.12 on the new,
+  with the one two before −0.05 and −0.19 — so the speed's scatter about its level is
+  6.2 → 5.1 rpm, but **the turn from one step to the next is no smaller** (the second
+  difference 3.22 → 3.34 rpm).
+- **And that turn is what the ECU's roughness is made of** (*Misfire detection*,
+  above: differences over seven segment times): its scatter on the four cylinders
+  0.85 / 0.89 / 0.78 / 0.80 units on the old law, 0.97 / 1.09 / 0.93 / 0.95 on the new,
+  **+19 %**, the four level or not. A cylinder that runs weak reads weaker and the one
+  that fires after it, which gets the earlier spark each time, smoother: 2, lean
+  while the trim waited, +0.39 → +0.71 of a unit, 1 behind it +0.22 → −0.18.
+  **Misfires counted**: 8 in 546 s on the old law and 16 in 551 s on the new, 15 of
+  them on 2; with the trim running again and the four level, 14 in 1,158 s — 0.88,
+  1.74 and 0.73 a minute. **The replay that foretold fewer** (C42, 480,000 strokes)
+  moved the spark and let the recorded strokes stand; it could not show the stroke
+  after answering.
+- **The way back**, before the first start: `--stand 0` taken and kept over a key
+  cycle, `--stand tooth48` taken and kept over the next.
 
 **The repair** changes 33 bytes in place from `0x028A9`. At the car's pace no spark is
 lost there today: it is margin, not a cure.
@@ -6898,9 +6938,10 @@ quick pace and at the car's (`Ecu.pace()`) unless it says otherwise.
   5,250 rpm and 11.84 at 6,150 (release 11 10.68 and 11.76, the original 10.16 and
   11.23).
 
-**What the desk does not show** is the engine: what the law is worth is *modelled*
-(C42) — the steps from stroke to stroke 10 to 14 % smaller, `IdleHealth` 20 to 25 %
-lower, the falls over 10 rpm to about a half.
+**What the desk does not show** is the engine: what the law is worth was *modelled*
+(below) — the steps from stroke to stroke 10 to 14 % smaller, `IdleHealth` 20 to 25 %
+lower, the falls over 10 rpm to about a half — **and then measured** (*Read on the car*,
+above: 15, 26 and to less than a third).
 
 **Its known limits.** Over the warm idle the constant of 1 and 4 falls short: at
 830–870 rpm the car's own strokes have +28.5 rpm (386 on eight captures), at 840–900
@@ -6911,6 +6952,158 @@ tooth signal with 5 rpm of jitter would cost a third of the gain; today's is cle
 (no false tooth in 94,940 half turns). With the two constants on the wrong halves
 nothing would be gained and the spark would stand 9° apart between them: `IdleHealth`
 need not show it, `D348` does, which is why the tool looks at it first.
+
+**The last tooth — why, and what the desk said of it** (`docs/proposals.md` C42 until it was driven, 25/12).
+
+*New 24/12 (the owner: what in the ECU could still calm the idle — the misfires,
+the cylinders' unrest, `IdleHealth`), rewritten the same day: the halved curves
+and the smaller lambda swing that stood here do not carry it.* The stabiliser as
+it is: *The idle's spark stabiliser and its air regulator*.
+
+- **The limit is the age of the speed, not the gain.** 98.5 % of the sparks go by
+  a speed one stroke old (*measured*). On that speed no law, of any shape, takes
+  more than 5 % off the stroke-to-stroke steps without giving the slow swing back
+  (*modelled*: the best linear law on the fitted engine). **The curves halved**, 15
+  bytes, are such a trade: steps −3 to −7 %, the grade −6 to −14, the slow swing +20
+  to +47 — and the twenty images the car has had speak for the worse end: their swing
+  goes with the stabiliser's gain by the power −1.22 ± 0.09 (*measured*, 47 captures).
+- **The ECU holds a fresher one**: the last tooth's time, which its spark
+  interrupt divides by anyway and which the bus has carried all along (`D348`).
+  It already knows 40 % of what the next frame's speed will miss its forecast by,
+  and nearly all of a deep fall (*measured*, 95,967 strokes of `119`–`132`). Why the
+  factory did not use it: the same section — chiefly the wheel's
+  own error in that tooth, which on this one car is measured.
+- **The law**: today's curves, and 0.23° for every rpm the last tooth stands off
+  the half turn's mean, the wheel's own error taken out, held to ± 20 rpm. The
+  tooth is **the mark's own two edges**, `0448` less `0446`, and **from 1,024 rpm up
+  nothing is added**: every spark there is release 11's. 176 bytes in the interrupt
+  with its switch (113 alone), no RAM, 45 µs a stroke at the car's pace. Against
+  release 11:
+
+  | | steps | the grade | slow swing | falls over 10 rpm |
+  |---|---|---|---|---|
+  | the recorded stops run again, by the stop | −12 to −14 % | −20 to −24 | −16 | −73 to −80 |
+  | the ECU's whole program closing the loop, six recorded blocks | −11 | −25 | | |
+  | a second engine, built apart (*An engine on its crank*): the whole program on it at the car's pace, three times 75 s | −11 | −23 | −11 | −39 |
+  | the same engine under the rules alone, `tools/idletwin.py`, an hour | −14 | −27 | −13 | −42 |
+  | **a reader who had not seen any of this**, the question alone: a replay of their own on 16 stops, and on 20 older ones | −10 | −25 | −13 | −46 |
+
+  All *modelled*; what the desk cannot show is the engine. The spark's lever taken
+  for half to two and a half times what was measured, it stays 9 to 19 % better; at
+  four times it would be worse than today's. **The deep falls go to about a half, not
+  to a quarter**: a deep fall is the burn before, done already as the spark is set, and
+  the replay lets an earlier spark mend it. The figure hangs on the measure too — against
+  a mean of two seconds −46 %, against one of 0.6 s −72 (the first line's).
+- **What the reader's check adds** (24/12, *measured* unless marked): the last tooth
+  explains 21 % of what the past leaves unsaid of the next half turn, over half with
+  the byte's rounding taken off, and nothing when shuffled or made up; the wheel's
+  own error is +23.6 rpm before 1 and 4 and −3.8 before 2 and 3, the same to half a rpm
+  from stop to stop, two more with the A/C on, and six to seven more on 1 and 4 at
+  840–900 rpm — **a cold or a fast idle would have those two fire up to 1.7° late**.
+  A tooth read with 5 rpm of jitter would cost a third of the gain; today's is clean
+  (no false one in 94,940 half turns). As the clutch takes hold it changes next to
+  nothing (*modelled*, seven of them). On the wrong half of the wheel the gain is lost
+  and the halves fire 9° apart, which only `D348` shows.
+- **Will the ECU keep up** (*the owner*, the same evening: simulate it at the car's
+  pace too, in case the factory had a reason): yes. The candidate's image, 1,589
+  strokes of the warm idle: the spark is set 0.98 ms after the mark for 0.93, 7.6 ms
+  before the coil has to be charged; nothing is lost and nothing else waits longer.
+  Slowed further, the ECU gives way at the same places with the term and without it,
+  the spark last, at more than four times slower. Why the factory's way is as it is,
+  and the tables: the same section.
+- **What that check found, and mended.** The law as first written divided the
+  ring's *newest* tooth, as the ECU's own limits do. That is the tooth before the mark
+  at the idle, by some 0.15 ms; from about 1,000 rpm it is the one after, without the
+  wheel's error, **and cylinders 1 and 4 would have fired 8 to 14° before 2 and 3 at
+  1,200–2,100 rpm with the pedal released**, where this spark runs on the car too. No
+  run at the idle, at either pace, had shown it. Mended, the image's sparks from 1,024
+  to 2,400 rpm are release 11's to half a degree in the mean, both pairs alike; at the
+  idle the two forms are one (the same two minutes −8.6 and −9.0 % of the steps, the
+  curves halved beside both), and the table above holds.
+- **A tooth read wrong** (the loop closed at the desk; one stroke in eleven): 10 %
+  off moves the next strokes by 3 to 6 rpm, where it is 1 or 2 in release 11; at half
+  and at one and a half times its length the ECU's own limits fire the stroke 10 to
+  13° off in every image. On the car none of 122,837 steady strokes was 10 % off, 48
+  more than 5 (*measured*). Noise of 1 % on every tooth, ten times today's, takes the
+  whole gain; 3 % makes the steps 17 % larger than release 11's. **An error of the
+  wheel's that has moved is the one to fear**: every tooth 1 % longer (8 rpm) takes half
+  the gain, 3 % makes the steps 39 % larger than release 11's. So **after anything done to
+  the crank's sensor, G28, or its sender wheel on the crankshaft the two constants are
+  read anew**, off one captured idle (`D348` against the time), the setting at nought
+  until then. Not for the flywheel or the clutch: they have no part in the wheel's error,
+  and one look at a warm idle after one of another mass is enough (*Its known
+  limits*, above).
+- **"The ECU will count fewer misfires at the idle"** (*modelled*, 480,000 strokes of
+  `94`–`132` run again: its roughness over 4 units 0.12 times in a thousand strokes
+  for 0.71, its mean where it stood, so the trim would see nothing) — **not so on the
+  car** (*Read on the car*, above): the scatter of the roughness a fifth larger, no
+  fewer counted, the means moved and the trim with them. The replay changed the spark
+  and kept the recorded strokes. **`DrvMisfIdle` before it and after is not the same
+  yardstick** stands, for the other reason.
+- **With the curves halved beside it** the replay has a little more in the steps
+  (−15 to −18), the second engine nothing, the reader a point, and all three give the
+  slow swing back (−5, +20 and +1 %); and off the idle, rolling with the pedal
+  released at 1,000–2,400 rpm, they move the spark 1 to 3° earlier (the desk), which
+  the term does not: **the last tooth alone**.
+- **The lambda swing is out of it**: with none at all the slow swing would lose 14 %
+  and `IdleHealth` 0.8 (`docs/proposals.md` C51).
+- **How it would show**: by C43, two minutes against two in one stop, where the same
+  setting against itself differs by 1.9 %. The spark fired is on the bus, so a wheel's
+  error put on the wrong half shows within a second.
+
+**Taken into the plan by the owner, 25/12, and built into release 12** with the order
+of blocks, **in force by itself** (his wish, 24/12) **and at setting 0 release 11's
+idle, switched over CAN**. Two readers who had no part in it read the image from its
+bytes and ran it on their own: one found that the law lost sparks at a supply under
+7.5 V, which is mended; of the image as it stands both said that it may be written,
+and it passed the gate, 53 checks of 53. **What only the car could show, it has
+shown** (*Read on the car*, above): the idle is calmer by what the desk said; the
+trim's four moved otherwise than *modelled* (about a step more for 3, two thirds of
+one less for 1 and 2); the ECU counts no fewer misfires.
+
+**Two settings against each other in one stop — why** (C43 until then).
+
+*New 24/12.* The injection's end (`docs/proposals.md` C20) and the last tooth's like are a few per cent each, and two drives differ by
+about that: the burn's scatter by 6 % from drive to drive, the steps by 4. **In
+one 20-minute stop, one minute against the next with nothing changed, the two
+halves differ by 2.3 and 2.6 %** (22 pieces of ten captures; `IdleHealth` itself by
+5 to 7 % in ten minutes, 3 to 4 in twenty-five). So the ECU would
+change between A and B by itself every two minutes and say which on the bus: the
+stabiliser's law, the injection's end, the swing. A difference of
+5 % shows in one stop, 3 % in three. *What it takes*: our code behind the
+lookups and cells in the tuning's record, all at nought until asked for;
+the design first, the gate as ever. **It is also what the idle's twin lacks**
+(`tools/idletwin.py`): changes made on purpose. **Built into release
+12**: `tools/ecutry.py` asks for it, `tools/abtest.py` reads
+it; **its first order, 25/12, knew the steps' difference to ± 2.5 % in 24.6 minutes**
+(95 %; `135`). **The radiator fan is to be read off the
+supply and its windows kept apart**: at 13.7 points it is larger than anything the
+ECU could change (`docs/proposals.md` A8).
+
+**The venting valve's test opened more gently — why** (C44 until then).
+
+*New 24/12.* Once in every drive, 18 to 26 s into its first long warm stand, the
+ECU opens the tank's venting valve faster than its lambda loop can follow
+(*The venting valve's own test*): the cylinders run 5–6 % lean for
+two to three seconds, and `IdleHealth` stands 7.4 ± 1.7 points higher over the
+fifteen seconds about it (*measured*, 14 runs), at 60 and more in 8 of the 14.
+
+- **The change**: four bytes of the curve `0x98E8`, `0x98F5`–`0x98F8` `1F 40 9C FE` →
+  `18 24 50 B2`. The answer comes half a second later and the leanest is 2.3 % for 4.9
+  to 6.4 (*modelled* on the loop's own rule; the curve run on the ECU's code).
+- **Not the first three alone**, as this was first written and built: with full opening
+  still at 14 s the valve makes up its gentle start at the end, and a sound valve's
+  weak answer, a quarter of the car's usual one, is filed as P0440 where release 11
+  passes it (*the desk*, 24/12). The fourth byte moves full opening to 17 s; the
+  weakest answer that passes is then release 11's or a little weaker, and a stuck valve
+  is filed after 17 s for 14 (*The venting valve's curve*, above).
+- The test itself stays as it is — its answer, its limits, P0440. *The other way*,
+  the answer taken at 6 counts for 10 (`0x7CF3`), weakens it.
+- **What it gives**: most of those seven points, once a drive. **In release 12**;
+  it was worth a place on the next image, not an image.
+  Read on 070 and the fifteen seconds in every drive's first long stop; **its first
+  run on the car**, `134`: the valve to 30 %, the answer 12 s after it began to open,
+  no P0440, the idle no rougher through it.
 
 ## The whole ECU at the desk — `m96cpu.py`, `m59ecu.py`, built 23/12/2026
 
@@ -7032,7 +7225,7 @@ What our code costs is the same in both within 0.1 ms.
 
 **It was 0.4 until the evening of 24/12**, fitted at the loads the gate had then; at
 the car's a pass in the gate's short runs came out 3 to 6 % shorter than the car's.
-*Time enough*, *A hole in the coils' interrupt* and `docs/proposals.md` C42 were run at
+*Time enough*, *A hole in the coils' interrupt* and the last tooth's law (C42 then) were run at
 that, the code's own pace by what a long run shows.
 
 ### An engine on its crank — `m59loop.py`, and the idle's twin, `tools/idletwin.py`, built 24/12/2026

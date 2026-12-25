@@ -594,7 +594,7 @@
   "sets": [],
   "default": 0,
   "stands": "tooth48",
-  "why": "release 12, built at the desk 24-25/12/2026, to be written on the owner's word of 25/12: release 11 with the idle's settings beside it (ecu/m59try.py; ecu/README.md, The idle's settings, tried against each other), one byte that says how the idle runs: the crank's last tooth taken into the idle's timed spark (docs/proposals.md C42) in force by itself, `stands`, the owner's wish of 24/12/2026, and 0, release 11's idle, or another asked for over CAN -- the injection's end earlier, the stabiliser's curves halved -- and an order that sets two of them against each other within one stop (C43); the coils' interrupt taking back a stale end of the charge before (ecu/README.md, A hole in the coils' interrupt); the venting valve's test opened more gently, 24 / 36 / 80 / 178 for 31 / 64 / 156 / 254 in its curve (C44)",
+  "why": "release 12, built at the desk 24-25/12/2026 and written on the owner's word 25/12/2026, about 03:14: release 11 with the idle's settings beside it (ecu/m59try.py; ecu/README.md, The idle's settings, tried against each other), one byte that says how the idle runs: the crank's last tooth taken into the idle's timed spark (docs/proposals.md C42) in force by itself, `stands`, the owner's wish of 24/12/2026, and 0, release 11's idle, or another asked for over CAN -- the injection's end earlier, the stabiliser's curves halved -- and an order that sets two of them against each other within one stop (C43); the coils' interrupt taking back a stale end of the charge before (ecu/README.md, A hole in the coils' interrupt); the venting valve's test opened more gently, 24 / 36 / 80 / 178 for 31 / 64 / 156 / 254 in its curve (C44)",
   "maps": {
    "vent": [
     [

@@ -295,14 +295,15 @@ class Table(unittest.TestCase):
 
     def test_every_stop_of_the_table_is_held_on_one_set(self):
         """The audit's A017.3 on the car's own tables: only the captures
-        the ECU's own trim moved the bytes in, `108` and `115`, hold more
-        than one set, and neither has a row in the probe's table, whose every
+        the ECU's own trim moved the bytes in, `108`, `115` and `135` (the
+        trim let go after the order of release 12's first night), hold more
+        than one set, and none has a row in the probe's table, whose every
         row is the fuel factor's four through that whole stop."""
         import csv
         with open(pc.FUEL_TABLE, newline="") as fh:
             caps = sorted({int(row["cap"]) for row in csv.DictReader(fh)})
         many = [cap for cap in caps if len({f for _, _, f in pc.fuel_spans(cap)}) > 1]
-        self.assertEqual(many, [108, 115])
+        self.assertEqual(many, [108, 115, 135])
         with open(pc.TABLE, newline="") as fh:
             for row in csv.DictReader(fh):
                 self.assertNotIn(int(row["cap"]), many)
