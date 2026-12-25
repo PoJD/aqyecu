@@ -289,7 +289,7 @@ else.**
 22/12/2026: he asks for it himself, after larger changes or when he wants
 something in them edited; until then, from 19/12, they were kept current
 unasked) — the ECU document (*Beetle AQY ECU — what we changed*) and
-the presentation (*One cylinder, 131 recordings, 7,445 bytes*; find both
+the presentation (*One cylinder, 134 recordings, 8,589 bytes*; find both
 with `list_artifacts`). **A session that changes a fact one of them
 states leaves the artifact as it is**: no update, no offer of one.
 **When he asks for an update**, everything already there is brought up to
