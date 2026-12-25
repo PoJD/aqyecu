@@ -147,7 +147,8 @@ its three digits (222, the brake 212).
    the brake if the road slopes, **four seconds after the key and no sooner, the
    parking brake pulled three times within seven seconds**, released before each:
    **Learn 2221**. The ignition off and on: 2221 still. Three pulls again: **2222**,
-   and it is left so. **If the digit stands, nothing more than one further try, and
+   and it is left so. New in the display's file besides: the coolant's figure turns
+   yellow at 105 °C and the oil's at 110. **If the digit stands, nothing more than one further try, and
    said to the session.**
 2. Adapt1 and Adapt2 said, then **the accelerator three times to the floor within
    seven seconds with no fault in the memory: both go to 0**. The brake three

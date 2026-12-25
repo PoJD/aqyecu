@@ -208,7 +208,7 @@ none. **What nearly every one has and this car has not** is plainer: a
 warning that comes by itself, a trip set for the drive, a timed
 acceleration, a record with no laptop in the car, an oil pressure, a
 second map chosen from the seat, readiness in words. Each is an item
-below — **E14** (the display's own warnings, no code),
+below, but for the warning, declined by the owner since —
 **E6** (the drive's trip set and the times), **E8** (the oil pressure),
 **D2** (the logger, by name), the spark and the fuel tuned over CAN (C32,
 since in `plan.md`),
@@ -217,8 +217,8 @@ flat-shift limiter, a valet or anti-theft program and its PIN — nothing
 for a cable throttle and 85 kW, and the car has its immobiliser; the
 engine lamp as a knock or shift lamp — the display shows the retard,
 and the lamp on 0x604 was declined (22/11); an idle speed set from the
-seat (`refuted.md` D9); a rev limit by the coolant in the ECU — E14's
-lamp says it with no image; the other units' fault memories from the
+seat (`refuted.md` D9); a rev limit by the coolant in the ECU — the
+display's own colour says it with no image; the other units' fault memories from the
 display — they are read on the K-line, a board that is closed (*G*);
 a record of the engine's hours by speed and load kept in the ECU — no
 RAM cell there can be shown free (`ecu/README.md`, *The design*), and
@@ -717,16 +717,6 @@ reads it as it reads a capture, and handing the files over from the garage.
   unless it stays powered. *Not checked on any*: what it loses of the
   ECU's burst (F2).
 
-### D3. A ring of the last drives in the EEPROM, read out over CAN
-
-*From canfuel's ideas, 29/11; not started.* About thirty drives' records
-written once at a drive's end and sent on a request frame from the USBtin,
-so that the laptop collects them now and then. It takes the EEPROM's map
-(224 bytes free of 1,024), one more write a drive against D120, a frame
-the converter answers (it transmits only on its own schedule now), a dump
-tool and the coupling to `mfd15`. **Only if D2 is not built** — D2 carries
-the same and more with no program memory (*reasoned*).
-
 ---
 
 ## E. The converter
@@ -752,13 +742,15 @@ the fill alone; 0x609 keeps the drive's idle and knocks, nothing of its fuel):
 the first set of every trip computer read, ScanGauge's current trip
 beside its tank, UltraGauge's short trip, VW's own two memories
 (*general*) — a frame, rows of the TRI and RAM; 0–100 and 80–120 km/h
-times (the first perhaps the display's own, E14); mean speed; a
+times (the first perhaps the display's own: the manual names a Performance
+Meter, a widget of a page set on Speed, §9.4, none of the seven views known;
+*not checked* on firmware 4.112, and it would cost a page); mean speed; a
 reminder of the oil-level check every 500 km (`open.md`, *Routine*) off
 the odometer; and a watch on tyre pressure from the four wheel speeds
 of 0x4A0. **Gone from here, 22/12**: the gear — the display's own
 GearCalc since firmware 4.0's file, and off page 8 at his word (mfd15's
-`docs/pages.md`); the warning on high revs with cold oil — E14, with no
-code. Perhaps with no code at all, as rows of the TRI file on the
+`docs/pages.md`); the warning on high revs with cold oil — declined with the
+display's lamp, 25/12. Perhaps with no code at all, as rows of the TRI file on the
 car's own frames: the A/C and its cut, the brake, lateral acceleration,
 the steering angle, the injection time, the idle speed target (canfuel's
 `can-decoding.md`, *The bus byte by byte*) — each at the price of a row
@@ -801,7 +793,7 @@ in the TRI file.
   `can-decoding.md`, *The bus byte by byte*: 0x320 b0 bit 2, no byte a
   pressure). Hot oil at the idle and at 2,000 rpm on an engine of this
   age with hydraulic tappets, and the manual's own example of a warning
-  armed by engine speed (E14). **It bears on no open symptom by
+  armed by engine speed (§8.2.2: a second row over its value). **It bears on no open symptom by
   itself** (*reasoned*) — a health figure, read beside S22's tick and
   H1's tappet if either is taken up. *Not checked*: the thread and the
   room at the switch on this engine; VW's figures for the AQY.
@@ -854,47 +846,6 @@ the flash and its check are `engine-health/plan.md`'s. Learn is four digits, eac
 ignition on and the engine stopped, turn the law off and back on. **Left out by
 decision**: a fifth digit (a fault or readiness is nothing learnt), and the switch
 at the standing idle, where the parking brake is used every day.
-
-### E14. The display's own warnings and its lamp — no code
-
-*New 22/12 night, from the display's manual and its firmware's changelog
-read against what is sold; the first of them was in E6 as code.* **The
-MFD15 warns by itself, and nothing of it is in use**: in mfd15's
-`tri/S-AQY.TRI` no row has Blink set, and Fault alone has Pop, the
-pop-up's time at nought (*the owner*, 20/12: it flashed and covered the
-bottom row). **The lamp over the screen is not the pop-up** — Pop and
-Blink are columns of their own (the manual's Table 1; the changelog's
-4.100a, 4.101: the lamp for a lower and an upper limit, the two options
-apart) — and **a warning can be armed by a second row**: RefSensor and
-RefValue, the limit live only while that row stands over the value
-(the manual, §8.2.2, its example a low oil pressure over 3,000 rpm). So,
-each a row's limits in the TRI and nothing in the converter:
-
-- **High revs on cold oil**: a second row on 0x420 b3 (`OilCold`), Min
-  about 60 °C, RefSensor RPM, RefValue about 3,500 — the lamp while the
-  oil is under 60 °C and the engine over 3,500 rpm. The byte's 0xFF with
-  the engine stopped reads 195 °C, over any Min.
-- **The supply with the engine running**: EcuVolt, Min about 13 V,
-  RefSensor RPM, RefValue about 1,000 — a belt or an alternator before
-  the cluster's lamp (*general*). "Not known" reads under any Min, so
-  the lamp would say a lost 0x6B6 too.
-- **The coolant and the oil hot**: OilTemp's Max is 115 °C already
-  (*the owner*, 15/10), CLT a Max over what the fan's cycle reaches
-  (100.5 °C on the recordings, canfuel's `can-decoding.md`) — Blink on.
-
-**It costs one row** (`OilCold` in the place of a row no page shows,
-mfd15's `docs/sensors.md`, *Overview*); every threshold is his. *Not
-checked on the display*: that the lamp blinks with the pop-up's time at
-nought; how a warning shares the lamp with the rev LEDs he has on and likes
-(*the owner*, 22/12); the lamp at night. **The manual also names a Performance Meter** — a
-widget of a page, set on Speed (§9.4) — which is none of the seven views
-mfd15's `docs/tri-proposal.md` lists: if firmware 4.112 offers it, E6's
-0–100 km/h is the display's own, at the price of one of the eight
-pages. *Read and left*: the paid licences — the live log of every row
-to a phone's browser (mfd15 knows it), and the CAN switches, six named
-switches of the display sent on 0x702 (the manual, §6.1.9), which could
-stand where the pedal's gestures do or mark a moment in a record; the
-gestures cost nothing and are built.
 
 ---
 
@@ -1222,6 +1173,17 @@ none is worth finding again:
   F13, a few minutes of 24/12) — dropped by the owner: the script sees the
   configuration alone, not a value (oDSS shows those on its paid Live Log).
   He looks at the pages himself after every flash (canfuel's `CLAUDE.md`).
+- **The display's own warnings, its lamp and its pop-up** (was E14) — declined by
+  the owner, 25/12: he had tried it and it disturbs a great deal. **What he keeps is
+  the colour of the figure itself**: OilTemp yellow from 110 °C (115 before; he has been
+  over 110 once and wants to see it in time to ease off), the coolant from 105 — in
+  mfd15's file, up with the converter's 9.0. The two that needed the engine speed as
+  a condition went with it: *cold oil and high revs* — of the 135 captures one has
+  the oil under 60 °C over 3,500 rpm, 9 s of `19` (*measured* 25/12) — and *the
+  supply under 13 V with the engine running*, which the cluster's lamp has.
+- **A ring of the last drives in the converter's EEPROM, read out over CAN** (was
+  D3) — closed by the owner, 25/12. A logger in the car (D2) would carry the same
+  and more.
 - **The display's shift light** (was part of E14) — declined by the
   owner, 22/12: he had turned it off because it disturbed him. The rev
   LEDs he has on stay as they are.
