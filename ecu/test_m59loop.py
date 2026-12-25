@@ -1,12 +1,16 @@
 """The engine of m59loop.py by itself, and the board turned by it on a
 program that does nothing. The real program needs the owner's image: the
-last class runs it where `M59_IMAGE` names the file, and skips itself
-elsewhere."""
+last class runs it where `M59_IMAGE` names the file, the desk's side file
+beside it, and skips itself elsewhere."""
+import json
 import math
 import os
 import statistics
+import tempfile
 import unittest
+from unittest import mock
 
+import m59ecu
 import m59loop
 from m59loop import CAR, COILS, FIRES, ORDER, STEP
 
@@ -217,11 +221,38 @@ class Board(unittest.TestCase):
         self.assertAlmostEqual(sum(w.get(i, 0) for i in range(61, 65)), 0)
 
 
+class SideFile(unittest.TestCase):
+    """`owned()`: no idle of an image without the owner's side file, here made up."""
+
+    def setUp(self):
+        self.of = tempfile.TemporaryDirectory()
+        self.addCleanup(self.of.cleanup)
+        clean = mock.patch.dict(os.environ)
+        clean.start()
+        self.addCleanup(clean.stop)
+        os.environ.pop(m59ecu.WHERE, None)
+        self.image = os.path.join(self.of.name, "image.bin")
+        with open(self.image, "wb") as f:
+            f.write(HERE)
+
+    def test_without_it_an_image_is_refused_by_name(self):
+        """The desk leaves injections and sparks out then: the idle would not be the image's."""
+        for ask in (lambda: m59loop.owned(self.image), lambda: m59loop.idle(HERE)):
+            with self.assertRaisesRegex(SystemExit, "^no desk_extras.json beside the image, nor where M59_DESK_EXTRAS"):
+                ask()
+
+    def test_beside_the_image_it_is_taken(self):
+        with open(os.path.join(self.of.name, m59ecu.EXTRAS), "w", encoding="utf-8") as f:
+            json.dump({"hold": [["C700", "55"]]}, f)
+        self.assertEqual(m59loop.owned(self.image), HERE)
+        self.assertEqual(m59loop.owned(), None)             # and every idle after it has it
+
+
 @unittest.skipUnless(os.path.exists(os.environ.get("M59_IMAGE", "")), "no image: M59_IMAGE names the owner's file")
 class Image(unittest.TestCase):
     def test_the_stabiliser_comes_on_and_fires_by_time(self):
-        with open(os.environ["M59_IMAGE"], "rb") as f:
-            x = m59loop.idle(f.read(), seed=2)
+        with mock.patch.dict(os.environ):
+            x = m59loop.idle(m59loop.owned(os.environ["M59_IMAGE"]), seed=2)
         x.run(14)
         rs = m59loop.rows(x)
         self.assertEqual((x.resets, x.engine.unfed), ([], 0))

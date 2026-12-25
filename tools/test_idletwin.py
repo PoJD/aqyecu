@@ -11,6 +11,7 @@ import os
 import random
 import statistics
 import unittest
+from unittest import mock
 
 import idletwin as T
 
@@ -249,8 +250,8 @@ class Table(unittest.TestCase):
 class Image(unittest.TestCase):
     def test_the_rules_are_the_programs(self):
         """About two minutes: the program goes at the car's pace."""
-        with open(os.environ["M59_IMAGE"], "rb") as f:
-            got = T.referee(f.read(), seconds=15, out=lambda *_: None)
+        with mock.patch.dict(os.environ):                   # the side file beside the image, for this test alone
+            got = T.referee(T.m59loop.owned(os.environ["M59_IMAGE"]), seconds=15, out=lambda *_: None)
         self.assertGreater(got["together"], 0.97)
         self.assertLess(got["rpm_off"], 0.25 * got["rpm_sd"])
         self.assertAlmostEqual(got["mean_off"], 0, delta=2)

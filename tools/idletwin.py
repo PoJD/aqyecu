@@ -28,7 +28,8 @@ loads (the fan, the alternator), nor of what a leaner mixture or a warmer
 day does to a burn.
 
 The figures come from `docs/engine-health/idle-twin.json`. No image is
-needed, but for `referee`, which runs the owner's.
+needed, but for `referee`, which runs the owner's, with the desk's side file
+beside it (`m59loop.owned`).
 """
 import argparse
 import cmath
@@ -960,9 +961,8 @@ def main(argv=None):
         q.add_argument("--" + name, type=float, help="the image's law on the last tooth, as under ask")
     a = p.parse_args(argv)
     if a.what == "referee":
-        with open(a.image, "rb") as f:
-            referee(f.read(), a.seconds, a.seed, a.quick,
-                    **{k: getattr(a, k) for k in ("fresh", "tooth", "cap") if getattr(a, k) is not None})
+        referee(m59loop.owned(a.image), a.seconds, a.seed, a.quick,
+                **{k: getattr(a, k) for k in ("fresh", "tooth", "cap") if getattr(a, k) is not None})
         return 0
     table = kept()
     if a.what == "ask":

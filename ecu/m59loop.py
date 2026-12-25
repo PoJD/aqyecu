@@ -13,7 +13,10 @@ swings.
 
     python ecu/m59loop.py IMAGE [--seconds 30] [--seed 1] [--quick] [--quiet-burn] [--out ROWS.csv]
 
-`IMAGE` is a file of the owner's, never the repository's. **The program runs
+`IMAGE` is a file of the owner's, never the repository's, **with the desk's
+side file beside it** (`desk_extras.json`, or where `M59_DESK_EXTRAS` says;
+`m59ecu.extras`): without it the desk leaves injections and sparks out, so
+no idle is run (`owned()`). **The program runs
 at the car's own pace** (`Ecu.pace()`; `--quick`: at the desk's), a second
 of it in some three of the desk's, after ten to start. For anything longer
 than a few minutes of idling the fast twin, `tools/idletwin.py`, has the
@@ -427,14 +430,32 @@ def meter(image):
     return reading
 
 
+def owned(path=None):
+    """The image at `path`, the owner's, and the desk's side file taken with
+    it: `desk_extras.json` beside it, or where `M59_DESK_EXTRAS` says
+    (`m59ecu.extras`). **Without that file the desk leaves injections and
+    sparks out, and the idle would not be the image's**: refused by name,
+    as the gate refuses. `idle()` asks the same of an image read another
+    way."""
+    if not m59ecu.extras(beside=path):
+        raise SystemExit(f"no {m59ecu.EXTRAS} beside the image, nor where {m59ecu.WHERE} says: without the owner's "
+                         "side file the desk leaves injections and sparks out, so no idle is run (README, *The gate "
+                         "before a write*)")
+    if path:
+        with open(path, "rb") as f:
+            return f.read()
+
+
 def idle(image, seed=1, kept=None, burns=None, still=False, servo=True, supply=193, quick=False, **figures):
     """The ECU of `image` warm, with its engine: held at 785 rpm for some
     seconds, the air found that carries the friction there, then let go.
     Returns the `Loop`; `loop.run(seconds)` idles on, `rows(loop)` has
     every stroke since. The program runs at the car's own pace
     (`Ecu.pace()`), `quick` at the desk's. `still`: burns without
-    scatter; `supply`: the battery as the ECU has it (193 the car's)."""
+    scatter; `supply`: the battery as the ECU has it (193 the car's).
+    Not without the owner's side file (`owned()`)."""
     import preflash
+    owned()
     e = Engine(seed, burns, **figures)
     loop = Loop(image, e, analog={
         (4, 5): preflash.WARM[preflash.COOLANT], (0, 2): 400, (0, 4): preflash.SHUT, 3: 512,
@@ -518,9 +539,7 @@ def main(argv=None):
     p.add_argument("--quiet-burn", action="store_true", help="burns without scatter: the loop alone")
     p.add_argument("--out", help="every stroke, as a CSV")
     a = p.parse_args(argv)
-    with open(a.image, "rb") as f:
-        image = f.read()
-    loop = idle(image, seed=a.seed, still=a.quiet_burn, quick=a.quick)
+    loop = idle(owned(a.image), seed=a.seed, still=a.quiet_burn, quick=a.quick)
     loop.run(a.seconds)
     rs = rows(loop)
     if a.out:

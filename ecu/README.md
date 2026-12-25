@@ -6777,6 +6777,11 @@ python tools/idletwin.py referee IMAGE                # its rules against the im
 python ecu/m59loop.py IMAGE [--seconds 30] [--out ROWS.csv]    # the program itself, holding this idle
 ```
 
+`IMAGE` is the owner's, with the desk's side file beside it (`desk_extras.json`,
+or where `M59_DESK_EXTRAS` says; *The gate before a write*): without it the desk
+leaves injections and sparks out, so `m59loop.py` and `referee` refuse by name and
+run no idle (`m59loop.owned()`).
+
 - **The slow one, `ecu/m59loop.py`**: the whole program of an image on
   `m59ecu.py`, **at the car's pace** (`--quick`: the desk's), and its crank no
   longer told a speed but turned by an engine, three degrees at a time: the air
