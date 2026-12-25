@@ -6730,8 +6730,16 @@ one earlier, some 0.23° a rpm.
   first whole one behind the wheel's gap and reads 23.75 rpm quick, the one before 2
   and 3 reads 4 slow. *Measured* on 36 warm stops: +23.6 and −3.8, half a rpm from
   stop to stop, 2 more with the A/C on. **The two are this car's own, its wheel's and
-  its sensor's. Before any work on the crank's sensor or the flywheel the setting is
-  put at 0 (`--stand 0`), and they are read anew after it.** A tooth 3 % off the
+  its sensor's.** What can really move them: **the crank's sensor, G28** — another one, or
+  the same one taken out and put back, by its magnet and its gap to the teeth — **and the
+  sender wheel on the crankshaft. Before work on either the setting is put at 0
+  (`--stand 0`), and they are read anew after it.** That wheel is bolted to the crank
+  inside the block on this family of engines and is no part of the flywheel (*general*,
+  the 06A blocks; nobody has looked at this car's: a photograph or the manual outranks
+  it). **The flywheel and the clutch have no part in the wheel's error**; only ones of
+  another mass could shift both figures, a little and alike, by the crank's own swing
+  within a turn (*reasoned*, not measured): after such a job one `abtest.py --wheel` on
+  a warm idle is enough, no setting 0 before it. A tooth 3 % off the
   constant (24 rpm) at every stroke makes the steps from stroke to stroke 39 % larger
   than release 11's instead of smaller, 1 % takes half the gain (*modelled*).
   `tools/abtest.py CAPTURE --wheel` reads both off a warm idle at any setting, on
@@ -7316,9 +7324,9 @@ doctored for it are caught, two of which the first form let through.
 loads of full throttle from 3,000 rpm, `A6` over 110, and with them every cell from
 120 on that releases 10 and 11 move; the maps' rows between the gate's eight engine
 speeds; the spark of an engine that does not knock.
-**Releases 11 and 12 have passed format 6**, 53 checks of 53 each. Release 10 has passed
-format 5 and is run again on 6, release 9's verdict is still of format 3:
-`flash_m59.py` refuses an image until it has one of the present format.
+**Releases 10, 11 and 12 have passed format 6**, 53 checks of 53 each. Release 9's verdict
+is still of format 3, and `flash_m59.py` refuses an image whose verdict is not of the
+present format.
 **What format 6 still leaves**: the cells the ECU does not come near enough to, read with
 less than half their share, where a step too much in the map would stay under the limit
 (of the 39 moved in release 11's main spark map nine: five at a load of 180, over the

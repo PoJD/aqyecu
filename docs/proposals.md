@@ -605,8 +605,11 @@ it is: `ecu/README.md`, *The idle's spark stabiliser and its air regulator*.
   whole gain; 3 % makes the steps 17 % larger than release 11's. **An error of the
   wheel's that has moved is the one to fear**: every tooth 1 % longer (8 rpm) takes half
   the gain, 3 % makes the steps 39 % larger than release 11's. So **after anything done to
-  the crank's sensor or the flywheel the two constants are read anew**, off one captured
-  idle (`D348` against the time), the setting at nought until then.
+  the crank's sensor, G28, or its sender wheel on the crankshaft the two constants are
+  read anew**, off one captured idle (`D348` against the time), the setting at nought
+  until then. Not for the flywheel or the clutch: they have no part in the wheel's error,
+  and one look at a warm idle after one of another mass is enough (`ecu/README.md`, *The
+  idle's settings, tried against each other*).
 - **The ECU will count fewer misfires at the idle** (*modelled*, 480,000 strokes of
   `94`–`132` run again): its roughness stands over 4 units 0.12 times in a thousand strokes
   for 0.71, over 5 0.02 for 0.11, and its mean where it stood, so the trim sees nothing.

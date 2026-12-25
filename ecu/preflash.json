@@ -1,8 +1,8 @@
 {
  "3a341476d08fddb87d2a56b04749221f8cf66d2b18f8457c4eab07de6402a590": {
-  "format": 5,
+  "format": 6,
   "passed": true,
-  "date": "24/12/2026",
+  "date": "25/12/2026",
   "recipe": "cylb-adv8-swing6-throttle-gate-wot4-air-target-closed-cut-cap-tel9",
   "before": "eff80e17406d97a8ea91208090f0acf4fb9e2488e452cb76cf4869c3150643ca",
   "changes": [],
@@ -46,7 +46,7 @@
    {
     "check": "interrupts, before the start",
     "passed": true,
-    "words": "972 of our instructions run, an interrupt behind 969 of them; nothing written outside our cells, no register of ours changed under it, the stack down to 04E2 of 0400-04FF"
+    "words": "824 of our instructions run, an interrupt behind 821 of them; nothing written outside our cells, no register of ours changed under it, the stack down to 04E2 of 0400-04FF"
    },
    {
     "check": "interrupts, at the idle",
@@ -56,32 +56,37 @@
    {
     "check": "interrupts, driving",
     "passed": true,
-    "words": "606 of our instructions run, an interrupt behind 600 of them; nothing written outside our cells, no register of ours changed under it, the stack down to 04E4 of 0400-04FF"
+    "words": "465 of our instructions run, an interrupt behind 459 of them; nothing written outside our cells, no register of ours changed under it, the stack down to 04E8 of 0400-04FF"
+   },
+   {
+    "check": "interrupts, the idle's settings",
+    "passed": true,
+    "words": "the idle has one setting"
    },
    {
     "check": "requests",
     "passed": true,
-    "words": "the good ones taken, one out of range, one with a wrong CRC and one a byte short not; a SAVE and a KEEP there at the next start"
+    "words": "the good ones taken, one out of range, one with a wrong CRC and one a byte short not; a SAVE there at the next start"
    },
    {
     "check": "kept RAM damaged 1/4",
     "passed": true,
-    "words": "66 starts, each with one bit of the kept RAM turned: {'FALLBACK': 38, 'SAVED': 28}, the saved four or the image's, never others"
+    "words": "53 starts, each with one bit of the kept RAM turned: {'FALLBACK': 37, 'SAVED': 16}, the saved four or the image's, never others"
    },
    {
     "check": "kept RAM damaged 2/4",
     "passed": true,
-    "words": "65 starts, each with one bit of the kept RAM turned: {'FALLBACK': 37, 'SAVED': 28}, the saved four or the image's, never others"
+    "words": "53 starts, each with one bit of the kept RAM turned: {'FALLBACK': 37, 'SAVED': 16}, the saved four or the image's, never others"
    },
    {
     "check": "kept RAM damaged 3/4",
     "passed": true,
-    "words": "65 starts, each with one bit of the kept RAM turned: {'FALLBACK': 36, 'SAVED': 29}, the saved four or the image's, never others"
+    "words": "53 starts, each with one bit of the kept RAM turned: {'FALLBACK': 36, 'SAVED': 17}, the saved four or the image's, never others"
    },
    {
     "check": "kept RAM damaged 4/4",
     "passed": true,
-    "words": "65 starts, each with one bit of the kept RAM turned: {'FALLBACK': 35, 'SAVED': 30}, the saved four or the image's, never others"
+    "words": "53 starts, each with one bit of the kept RAM turned: {'FALLBACK': 36, 'SAVED': 17}, the saved four or the image's, never others"
    },
    {
     "check": "a SAVE cut off",
@@ -91,7 +96,12 @@
    {
     "check": "a KEEP cut off",
     "passed": true,
-    "words": "the ignition lost behind 28 of 28 states of the kept RAM: {'without': 8, 'with it': 20} at the next start, nothing between"
+    "words": "nothing of the kind in the image"
+   },
+   {
+    "check": "a STAND cut off",
+    "passed": true,
+    "words": "nothing of the kind in the image"
    },
    {
     "check": "off the bus 1/4",
@@ -216,7 +226,32 @@
    {
     "check": "the tuning at the outputs",
     "passed": true,
-    "words": "two steps later at full throttle: -1.50 deg at the coils at 3,000 rpm (load 145), +0.01 at 2,500 and half throttle and +0.00 at a light load; cylinder 1 two steps richer: +1.6 % at its injector at 2,500 rpm (load 51), the others within 0.0 %"
+    "words": "the image has no tuning over CAN"
+   },
+   {
+    "check": "the idle's settings, their law",
+    "passed": true,
+    "words": "the idle has one setting"
+   },
+   {
+    "check": "the idle's settings, an order",
+    "passed": true,
+    "words": "the idle has one setting"
+   },
+   {
+    "check": "the idle's settings, a start to a stall with tooth48",
+    "passed": true,
+    "words": "the idle has one setting"
+   },
+   {
+    "check": "the idle's settings, the same with tooth48 and early10",
+    "passed": true,
+    "words": "the idle has one setting"
+   },
+   {
+    "check": "the idle's settings, the same with tooth48 at 7 V",
+    "passed": true,
+    "words": "the idle has one setting"
    },
    {
     "check": "a pass in time at 5,250 rpm",

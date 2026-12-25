@@ -41,8 +41,9 @@ to release 11's idle**, and is kept like any other.
 
 **The wheel.** `tooth...` leans on two constants of this car's crank
 wheel, which `abtest.py CAPTURE --wheel` reads off any warm idle. **Before
-work on the crank's sensor or the flywheel `--stand 0`**, and the check at the
-first warm stop behind it before the last tooth is let back in.
+work on the crank's sensor or its sender wheel `--stand 0`**, and the check at the
+first warm stop behind it before the last tooth is let back in; after a flywheel or a
+clutch of another mass the check alone (ecu/README.md).
 
 **When.** The ECU takes a request before the start (an order never) or
 with the engine running, the car standing and the engine at the idle; else

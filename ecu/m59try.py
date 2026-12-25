@@ -79,7 +79,7 @@ WHEEL = (95, -16)                 # quarters of a rpm by which the wheel itself 
 #                                   the firing order -- cylinders 1 and 4, the first whole
 #                                   tooth behind the wheel's gap -- and at 1 and 3, cylinders
 #                                   3 and 2. This car's own (36 warm stops: README): read anew
-#                                   after any work on the crank's sensor or the flywheel
+#                                   after any work on the crank's sensor or its sender wheel
 REACH = 80                        # quarters of a rpm, either way: 20 rpm, 0.96 ms at 48 us
 TOP = 0x1000                      # the half turn's speed the tooth is left out from: 1,024 rpm.
 #                                   (The wheel's error is a share of the speed; `WHEEL` is it

@@ -113,8 +113,9 @@ on the owner's word (25/12), the new law in force from the first start:
   reads 23.75 rpm quick before cylinders 1 and 4 and 4 slow before 2 and 3.
   `tools/abtest.py CAPTURE --wheel` reads them off any warm idle from release 10
   on: right on all twelve captures of `120` to `132`. **Before any work on the
-  crank's sensor or the flywheel the idle goes to 0**, and they are read anew
-  after it. A tooth 3 % off them makes the steps 39 % larger instead of smaller.
+  crank's sensor (G28) or its sender wheel on the crankshaft the idle goes to 0**, and
+  they are read anew after it; after a flywheel or a clutch of another mass one
+  `--wheel` on a warm idle is enough (`README.md`). A tooth 3 % off them makes the steps 39 % larger instead of smaller.
 - **At a very low supply the old law is in force stroke by stroke**: where the coil's
   charge needs more time than the new one would leave it, the spark is release 11's.
 - **Also there to be tried**, neither of them a candidate: the injection's end
