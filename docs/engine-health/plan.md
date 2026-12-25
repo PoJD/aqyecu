@@ -133,24 +133,14 @@ Before the drive above or after it; the MFD stays in, no laptop.
 With any session at the car. The ECU stays as it is; the converter and the display's
 file are in.
 
-1. **The ignition on, the engine stopped, Learn 2222. Four seconds after the key and no
-   sooner, the parking brake pulled three times within seven seconds**, released before
-   each, in gear or a foot on the brake if the road slopes: 2221. **The ignition off and
-   on: 2221 still.** Three pulls again: **2222**, and it is left so. If the digit stands,
-   nothing more than one further try, and said to the session.
-2. Adapt1 and Adapt2 said, then **the accelerator three times to the floor within
-   seven seconds with no fault in the memory: both go to 0**. The brake three
-   times: Learn 2212; three times again: 2222, CylConfig 5555. **CylConfig
-   5555 is 131 / 127 / 136 / 134**, on release 12 as on 11; the trim stood at 131 / 130
-   / 135 / 132 at `135`'s end, 5843.
-3. **At a warm standing idle: Air
+1. **At a warm standing idle: Air
    about 2.5 to 3.5 g/s** (Part 2), Load and Rough1–Rough4 figures and not −1.
-4. **On a drive with a few stops, IdleHealth looked at three times**: as the car
+2. **On a drive with a few stops, IdleHealth looked at three times**: as the car
    moves off it stays where it was; on the move it stands; at the next stop it
    stands on, **usually for some twenty seconds**, and then goes to that stop's own; at
    a shorter one it does not move. A leap as the car moves off, or −1 for longer than
    half a minute with the engine at the idle: said to the session.
-5. **Learn at the warm stops, the A/C off: 2222.** Its second digit is the idle's air,
+3. **Learn at the warm stops, the A/C off: 2222.** Its second digit is the idle's air,
    2 learnt, 1 not, and **since the stand of 25/12 it is learnt** (`134`, `135`); a 2122
    at a warm stop: said to the session, or page 4
    photographed after the drive as always. **Any other digit than 1 or 2 in it,
@@ -407,8 +397,9 @@ The owner, 25/12: whether the idle's new spark law is in force is to be seen on 
 display, and he wants to turn it on and off with the converter alone (was
 `../proposals.md` E15). **In the car since 25/12/2026**, about 21:13: canfuel's
 `0bb4d78`, mfd15's `79baf6d`, the trip record kept, the file uploaded and read back, and
-checked on the display the same evening (*the owner*: "all ok and works"; the figures not
-noted down). **Not read yet**: 2221 kept over a key, and what 8.0's check left (Part 1).
+checked on the display the same evening (*the owner*: Learn and the gestures tried,
+all ok; the figures not noted down). **Not read yet**: Air at a warm idle, IdleHealth
+through a drive's stops, Learn at the warm stops (Part 1).
 
 - **Learn, in a new order**: the ECU's own learning first, ours behind it — the crank
   wheel's band 1, the idle's air, the trim, **the last tooth's law in force**; 2222 all
@@ -441,7 +432,7 @@ sends what is read, 0x6B6's page 2, on release 10 and 11. **In the car since
 25/12/2026** (canfuel's `changelog.md`, mfd15's `docs/pages.md`): flashed with the
 trip record kept, the file uploaded and read back, and read on the display the same
 night (*the owner*) — every page in order, Learn 222, IdleHealth down to 23 during
-a cold start. **Not read yet**: the two gestures, Air at a warm idle, IdleHealth
+a cold start. **Not read yet**: Air at a warm idle, IdleHealth
 through a drive's stops, Learn at 221 (Part 1, with what 9.0's check left). *From 9.0 Learn's
 digits stand otherwise: this section's 222, 221 and 212 are 2222, 2122 and 2212.*
 
