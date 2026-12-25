@@ -64,6 +64,39 @@ class Port(TunePort):
         return "\r".join(got).encode()
 
 
+class Sparse(Port):
+    """The bus as the adapter caught it with the engine stopped (`133`): of
+    0x6B6's frames one in `keep`, so a page comes round every second or two;
+    and the ECU takes a request in `late` s behind the frame."""
+
+    def __init__(self, keep=13, late=2.0, **kw):
+        super().__init__(**kw)
+        self.keep, self.seen, self.late, self.due = keep, 0, late, None
+
+    def write(self, data):
+        if data.startswith(b"t6B88"):
+            self.sent.append(bytes(data))
+            self.pending += b"z\r"
+            self.due = (self.ms + 1000 * self.late, bytes(data))
+        else:
+            super().write(data)
+
+    def read(self, n):
+        if self.due and self.ms >= self.due[0]:
+            sent, (_, data), self.due = len(self.sent), self.due, None
+            super().write(data)
+            del self.sent[sent:]
+            self.pending = self.pending.replace(b"z\r", b"", 1)
+        got = []
+        for ln in super().read(n).decode().split("\r"):
+            if ln.startswith("t6B68"):
+                self.seen += 1
+                if self.seen % self.keep:
+                    continue
+            got.append(ln)
+        return "\r".join(got).encode()
+
+
 def args(*argv):
     """`ask_of()` of a command line."""
     pair = list(argv[1:3]) if argv[0] == "--try" else None
@@ -90,6 +123,34 @@ class TheRequests(unittest.TestCase):
         self.assertIn("setting tooth48; kept nothing, the image's own; no order since the key", text)
         self.assertIn("A 0 against B tooth48, 4 blocks of 5.1 s, 0.3 min", text)
         self.assertIn("ACCEPTED: an order runs: block 1, setting tooth48", text)
+
+    def test_the_answer_is_waited_for_where_the_pages_come_seldom(self):
+        """25/12/2026, the engine stopped: `--stand 0` said NO ANSWER of a
+        request the ECU had taken -- 8 s behind the frame did not hold two
+        readings alike of each page. The tool listens on until the answer
+        is in, and no longer."""
+        with mock.patch.object(ecutune, "LONGEST_S", 0.0):     # as it was: 8 s and no more
+            code, text = run(Sparse(), args("--stand", "0"), persistent=True, release=12, listen_s=20.0)
+        self.assertEqual(code, 1, text)
+        self.assertIn("NO ANSWER", text)
+        port = Sparse()
+        code, text = run(port, args("--stand", "0"), persistent=True, release=12)
+        self.assertEqual((code, len(port.sent)), (0, 1), text)
+        self.assertIn("ACCEPTED: setting 0; kept 0", text)
+        self.assertRegex(text, r"\(listened \d+ s for it\)")
+        self.assertLess(port.ms / 1000.0, 2 * ecutune.LONGEST_S, text)
+        # an answer in the first seconds is not waited behind
+        port = Port()
+        code, text = run(port, args("--stand", "0"), persistent=True, release=12)
+        self.assertEqual(code, 0, text)
+        self.assertNotIn("listened", text)
+        self.assertLess(port.ms / 1000.0, 1 + 2 * ecutry.ecuclear.LISTEN_S + 0.5, text)
+        # and an ECU gone silent is given up on: the longest listening, no more
+        port = Sparse(dies=True)
+        code, text = run(port, args("--stand", "0"), persistent=True, release=12)
+        self.assertEqual(code, 1, text)
+        self.assertIn("NO ANSWER", text)
+        self.assertLess(port.ms / 1000.0, 1 + 2 * ecutune.LONGEST_S + 1, text)
 
     def test_nothing_is_sent_without_the_confirmation(self):
         port = Port(rpm=800.0)

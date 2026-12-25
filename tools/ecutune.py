@@ -176,6 +176,43 @@ def not_now(s, running):
     return None
 
 
+#: How long is listened in all where the first listening leaves the answer
+#: open, and the slice it goes on by. With the engine stopped the adapter
+#: catches a page of 0x6B6 every 1.4 s and at the worst once in 7 s (`133`,
+#: 25/12/2026), and the ECU takes a request in up to 2 s behind the frame:
+#: two records alike -- and for `ecutry.py` two settings alike, the kept one
+#: off another page -- need not be there in the 8 s of `--listen` and
+#: `--wait`. That night `ecutry.py --stand 0` said NO ANSWER of a request
+#: the ECU had taken.
+LONGEST_S, MORE_S = 30.0, 2.0
+
+
+def heard(ser, path, seconds, clock, enough, lines=(), after=None):
+    """(the lines, the adapter's answers, `state()`, the seconds listened):
+    listens `seconds` and on, `MORE_S` at a time and `LONGEST_S` at the
+    most, until `enough(state)`. `lines`: what was heard before, written to
+    `path` in front; `after`: the state from that second of it on."""
+    more, answers = ecuclear.listen(ser, seconds, clock)
+    while True:
+        ecufuel.write(list(lines) + more, path)
+        s = state(path, after=after)
+        if enough(s) or seconds >= LONGEST_S:
+            return more, answers, s, seconds
+        m, a = ecuclear.listen(ser, MORE_S, clock)
+        more, answers, seconds = more + m, answers + a, seconds + MORE_S
+
+
+def waited_words(waited, wait_s):
+    """What is said of a listening that went on past `wait_s`."""
+    return f" (listened {waited:.0f} s for it)" if waited > wait_s else ""
+
+
+def settled(word):
+    """Whether a verdict's word is the ECU's own answer to the request --
+    the others may only say that it has not been heard yet."""
+    return word in ("accepted", "refused")
+
+
 def verdict(before, after, op, number, cells):
     """(word, what happened): "accepted", "refused", "not taken in", "no
     answer" or "odd". `cells`: what must stand, None where not known."""
@@ -205,9 +242,7 @@ def session(ser, ask, confirm, path, listen_s=ecuclear.LISTEN_S, wait_s=ecuclear
     again. The exit code: 0 accepted, or nothing asked for and nothing in
     the way, or as `expect` ({cell: step}); 1 sent and not accepted, or
     not as expected; 2 not sent."""
-    lines, _ = ecuclear.listen(ser, listen_s, clock)
-    ecufuel.write(lines, path)
-    before = state(path)
+    lines, _, before, _ = heard(ser, path, listen_s, clock, lambda s: refusal(s, release) is None)
     print(f"before: {words(before)}", file=out)
     why = refusal(before, release)
     if why is not None:
@@ -256,14 +291,14 @@ def session(ser, ask, confirm, path, listen_s=ecuclear.LISTEN_S, wait_s=ecuclear
     cut = before["end"]
     ser.write(send + ecuclear.CR)
     ser.flush()
-    more, answers = ecuclear.listen(ser, wait_s, clock)
+    _, answers, after, waited = heard(
+        ser, path, wait_s, clock, lambda s: settled(verdict(before, s, op, number, cells)[0]),
+        lines, cut)
     print(f"sent {send.decode()} ({what}; request {number}) at {cut:.2f} s of the capture; "
           "the adapter: " + ("took it" if "z" in answers else
                              "REFUSED it (BEL)" if "BEL" in answers else
                              "no answer to the command"), file=out)
-    ecufuel.write(lines + more, path)
-    after = state(path, after=cut)
-    print(f"after:  {words(after)}", file=out)
+    print(f"after:  {words(after)}" + waited_words(waited, wait_s), file=out)
     word, said = verdict(before, after, op, number, cells)
     print(f"{word.upper()}: {said}", file=out)
     return 0 if word == "accepted" else 1

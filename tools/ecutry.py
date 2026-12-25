@@ -51,6 +51,11 @@ it refuses, and says so. With the engine running this tool wants
 `--running` besides. **Accepted** only where the last two of the tuning's
 records after the frame are alike and carry the request's number, and the
 setting shown is the one asked for. Nothing is sent again by itself.
+**Until the ECU's answer is heard the tool listens on**, `--listen` and
+`--wait` seconds and then two at a time up to 30 in all: with the engine
+stopped the adapter catches a page of 0x6B6 every second or two, and 8 s
+did not hold two readings alike of each (25/12/2026: `--stand 0` said NO
+ANSWER of a request the ECU had taken).
 
 **Who runs it** (CLAUDE.md): the owner, or a session on his word for that
 one request, each time -- never as a step of a routine, never on an
@@ -61,7 +66,6 @@ import sys
 
 import busframes  # noqa: F401  (puts ecu/ on the path)
 import ecuclear
-import ecufuel
 import ecutune
 import m59bus
 import m59img
@@ -137,9 +141,9 @@ def session(ser, ask, confirm, path, listen_s=ecuclear.LISTEN_S, wait_s=ecuclear
     against it, listens again. The exit code: 0 accepted, or nothing asked
     for, or as `expect` (a setting, no order running); 1 sent and not
     accepted, or not as expected; 2 not sent."""
-    lines, _ = ecuclear.listen(ser, listen_s, clock)
-    ecufuel.write(lines, path)
-    before = ecutune.state(path)
+    lines, _, before, _ = ecutune.heard(
+        ser, path, listen_s, clock,
+        lambda s: ecutune.refusal(s, release) is None and standing(s) is not None)
     print(f"before: {ecutune.words(before)}", file=out)
     now = standing(before)
     why = ecutune.refusal(before, release)
@@ -178,15 +182,16 @@ def session(ser, ask, confirm, path, listen_s=ecuclear.LISTEN_S, wait_s=ecuclear
     cut = before["end"]
     ser.write(send + ecuclear.CR)
     ser.flush()
-    more, answers = ecuclear.listen(ser, wait_s, clock)
+    _, answers, after, waited = ecutune.heard(
+        ser, path, wait_s, clock,
+        lambda s: ecutune.settled(verdict(before, s, standing(s), op, args, number)[0]), lines, cut)
     print(f"sent {send.decode()} ({what}; request {number}) at {cut:.2f} s of the capture; "
           "the adapter: " + ("took it" if "z" in answers else
                              "REFUSED it (BEL)" if "BEL" in answers else
                              "no answer to the command"), file=out)
-    ecufuel.write(lines + more, path)
-    after = ecutune.state(path, after=cut)
     then = standing(after)
-    print(f"after:  {ecutune.words(after)}" + (f"\n        {words(then)}" if then else ""), file=out)
+    print(f"after:  {ecutune.words(after)}" + ecutune.waited_words(waited, wait_s)
+          + (f"\n        {words(then)}" if then else ""), file=out)
     word, said = verdict(before, after, then, op, args, number)
     print(f"{word.upper()}: {said}", file=out)
     return 0 if word == "accepted" else 1
