@@ -63,6 +63,7 @@ from __future__ import annotations
 import argparse
 import collections
 import json
+import math
 import os
 import subprocess
 import sys
@@ -84,6 +85,7 @@ import idleair  # noqa: E402
 import idledips  # noqa: E402
 import m59bus  # noqa: E402
 import m59tel  # noqa: E402
+import m59try  # noqa: E402
 import m59tune  # noqa: E402
 import replay  # noqa: E402
 import tunestep  # noqa: E402
@@ -305,6 +307,78 @@ class Grade:
         return round(rpm * 50.0)
 
 
+def without_tooth(byte, place, before, spark, target, setting):
+    """The spark's byte (8 x the time after the mark / the last tooth, 96
+    the TDC) a stroke would have had without the last tooth in it --
+    release 11's idle -- beside the `byte` fired, off what the bus carries
+    (`abtest.by_half()`'s arithmetic): the half turn's speed one mark before
+    in quarters of a rpm, `7E`, the speed asked for in tens. None where the
+    stroke was held to the ECU's limits or was no spark by time."""
+    if not 64 < byte < 112 or not target or before >= m59try.TOP:
+        return None
+    gain, half, _ = m59try.fields(setting)
+    time_us = m59try.timed(before, spark, target, half)
+    wheel, eighth = m59try.WHEEL[place & 1] / 4, 125000 * (byte + 0.5)
+    if not gain:
+        return byte
+    p = time_us - gain * (before / 4 + wheel)
+    tooth = (math.sqrt(p * p + 4 * gain * eighth) - p) / (2 * gain)
+    if abs(tooth - before / 4 - wheel) > 60:
+        return None
+    if half:
+        time_us = m59try.timed(before, spark, target)
+    return min(max(time_us * tooth / 125000 - 0.5, 64), 112)
+
+
+class Sparks:
+    """Each cylinder's spark at the idle over the last SPARK_S, as fired and
+    as release 11 would have had it, stroke by stroke off 0x6B4 and 0x280."""
+    KEEP_S = 10.0
+
+    def __init__(self):
+        self.group, self.before, self.speeds = [], None, collections.deque(maxlen=6)
+        self.seen = collections.deque()         # (t, cylinder, fired, without)
+        self.setting = None                     # a mean never spans two settings
+
+    def speed(self, t, quarters):
+        self.speeds.append((t, quarters))
+
+    def frame(self, t, place, byte, f1, setting):
+        if setting != self.setting:
+            self.setting = setting
+            self.seen.clear()
+        g = self.group
+        if g and (place != g[-1][1] or t - g[-1][0] > 0.05):
+            at, was, fired = g[-1]
+            near = min(self.speeds, key=lambda x: abs(x[0] - at), default=(-9, 0))
+            speed = near[1] if len(g) > 1 and abs(near[0] - at) < 0.006 else None
+            spark, target = f1.get("spark_all"), f1.get("idle_set")
+            if self.before and spark is not None and target:
+                old = without_tooth(fired, was, self.before, spark, target, setting)
+                if old is not None:
+                    self.seen.append((at, (1, 3, 4, 2)[was], fired, old))
+            follows = (place - was) % 4 == 1 and t - g[0][0] < 0.06
+            self.before = speed if follows else None
+            self.group = g = []
+        g.append((t, place, byte))
+        while self.seen and t - self.seen[0][0] > self.KEEP_S:
+            self.seen.popleft()
+
+    def read(self, now):
+        """{fired, without, moved} by cylinder: the means in degCA before
+        TDC, and how far the last tooth moved a spark on the average."""
+        out = {"fired": [], "without": [], "moved": []}
+        for c in CYLS:
+            rows = [x for x in self.seen if x[1] == c and now - x[0] <= self.KEEP_S]
+            n = len(rows)
+            deg = lambda b: m59tel.scaled2("spark", b)          # linear in the byte
+            out["fired"].append(round(sum(deg(x[2]) for x in rows) / n, 1) if n > 5 else None)
+            out["without"].append(round(sum(deg(x[3]) for x in rows) / n, 1) if n > 5 else None)
+            out["moved"].append(round(sum(abs(deg(x[2]) - deg(x[3])) for x in rows) / n, 1)
+                                if n > 5 else None)
+        return out if any(v is not None for v in out["fired"]) else None
+
+
 class State:
     """Everything the page shows, folded frame by frame."""
 
@@ -340,6 +414,8 @@ class State:
         self.engine_since = None
         self.grade = Grade()
         self.air = idleair.Track()      # whether the idle's air is learnt (idleair.py's rule)
+        self.sparks = Sparks()
+        self.trial_at = None            # the idle's setting last heard (0x6B6's page 9)
         self.speed_mmh = 0
         self.idle_target = idledips.IDLE_NO_TARGET      # 0x288 b5, 10 rpm a step
         self.f0_last = None                     # 0x6B0's last: (t, counter)
@@ -425,6 +501,7 @@ class State:
                     and now - self.rpm_at <= ecuframe.RUN_GAP_S):
                 self.status_ran += now - max(self.rpm_at, self.status_at)
             self.rpm_at = now
+            self.sparks.speed(now, d[2] | d[3] << 8)
             if self.rpm > RUNNING_RPM:
                 if self.engine_since is None:
                     self.engine_since = now
@@ -539,8 +616,13 @@ class State:
             self._faults(two, now)
         else:
             self.f1.update(two)
+            if "trial_now" in two:
+                self.trial_at = now
             if "spark" in two:
                 self._spark(two["spark"], now)
+                if page == busframes.FAST:
+                    self.sparks.frame(now, one["cyl"], two["spark"], self.f1,
+                                      self.f1.get("trial_now", 0) & m59try.MOST - 1)
             if "tune0" in two or "tune7" in two:
                 self._tune(two, now)
 
@@ -559,6 +641,20 @@ class State:
                          self.status["release"])
         if r["whole"]:
             self.tune, self.tune_at = r, now
+
+    def law(self, now):
+        """The idle's setting in force (`m59try.py`): the setting in words,
+        the kept one, an order's block; None on an image without one."""
+        release = (self.status or {}).get("release")
+        if self.trial_at is None or release is None or release < m59bus.TRIAL_RELEASE:
+            return None
+        f = self.f1
+        t = m59try.read(f["trial_now"], f.get("trial_block", 0), f.get("trial_left", 0),
+                        f.get("trial_kept", 0))
+        return {"setting": t["setting"], "words": m59try.words(t["setting"]),
+                "kept": None if t["kept"] is None else m59try.words(t["kept"]),
+                "runs": t["runs"], "block": t["block"], "left": t["left"],
+                "lost": now - self.trial_at > TUNE_LOST_S}
 
     def tuning(self, now):
         """What the page shows of the tuning over CAN; None on an image
@@ -786,6 +882,7 @@ class State:
             # and the steps left (idleair.Track.state()); None on an image
             # that sends neither 0x6B6 nor 0x6B1
             "idleair": None if self.air.at is None else self.air.state(),
+            "law": self.law(now), "sparks": self.sparks.read(now),
             "table": self.table,
             "damage": self.damage, "damage_start": self.damage_start,
             "damage_first": None if self.damage_first is None else

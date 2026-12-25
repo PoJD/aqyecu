@@ -277,6 +277,26 @@ class TheTuning(unittest.TestCase):
                 self.assertRegex(text, rf"\b{name}:")
 
 
+class TheSparkWithoutTheLastTooth(unittest.TestCase):
+    """Release 11's spark beside the one fired, off the ECU's own formula."""
+
+    def test_it_is_the_formula_read_back(self):
+        t = livepage.m59try
+        for before, off, place in ((3200, 40, 0), (3260, -30, 1), (3120, 25, 3), (3200, 0, 2)):
+            time = t.timed(before, 88, 78)
+            tooth = before / 4 + t.WHEEL[place & 1] / 4 + off / 4
+            fired = int((time + 48 * off / 4) * tooth / 125000)
+            old = livepage.without_tooth(fired, place, before, 88, 78, t.parse("tooth48"))
+            self.assertAlmostEqual(old, time * tooth / 125000 - 0.5, delta=0.6)
+
+    def test_at_setting_0_it_is_the_one_fired(self):
+        self.assertEqual(livepage.without_tooth(90, 0, 3200, 88, 78, 0), 90)
+
+    def test_a_spark_at_the_limit_or_a_fast_engine_is_not_read(self):
+        self.assertIsNone(livepage.without_tooth(112, 0, 3200, 88, 78, 1))
+        self.assertIsNone(livepage.without_tooth(90, 0, 4400, 88, 78, 1))
+
+
 class TheIdlesAir(unittest.TestCase):
     """Whether the idle's air is learnt, in the standing view (the owner,
     24/12/2026): idleair.py's rule over the page's own frames."""
