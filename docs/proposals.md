@@ -1031,6 +1031,37 @@ switches of the display sent on 0x702 (the manual, §6.1.9), which could
 stand where the pedal's gestures do or mark a moment in a record; the
 gestures cost nothing and are built.
 
+### E15. The idle's spark law on the display, and its switch by the parking brake
+
+*New 25/12/2026* (*the owner*: the law's state on the display, a switch with
+the converter alone, Learn put in a new order; the proposal only). **Nothing is
+built, and it is best left until release 12's first drive is read**: if the law
+(C42) does not prove itself, neither is needed; until then
+`tools/ecutry.py` switches it from the laptop.
+
+- **Learn as four digits, each 1 or 2, 1111–2222**, the ECU's own learning
+  first and ours behind it: the crank wheel's band 1; the idle's air learnt; the
+  trim running; **the last tooth's law in force**. 2222 is the usual reading, 2221
+  the law off, 2122 or 1122 after a write. The new digit is `trial_now`'s bits 1–0
+  on 0x6B6's page 9 (`../ecu/frames.md`) — what is in force, not what is kept, so
+  that a foreign window's fall to 0 shows; 1 on an image before release 12.
+- **It no longer fits its byte** (0x604 b6, 255 at the most): 0x609 b5–b6 are free
+  (canfuel's `docs/firmware/frames.md`). The display's file changes with it, so the
+  two go into the car on one day.
+- **The switch**: the parking brake (0x320 b1 bit 1) pulled three times, released
+  between, the ignition on and the engine stopped, as the two gestures there are.
+  One STAND on 0x6B8 (`75`): 0 with the law in force, `tooth48` with it off, kept
+  for every later start; the digit is the acknowledgement. Nothing is sent to an
+  image before release 12, on a state not known, or while an order runs. The ECU
+  would take it at the standing idle too; left out, since the parking brake is
+  used there every day. On a slope: in gear, or a foot on the brake.
+- **To settle first**: the program memory, 254 bytes free in 8.0 against some
+  200–350 needed (*estimated*, nothing compiled); the gestures' slot, 0.48 ms of
+  its 0.5; the request's number, which has to differ from the last one in the
+  tuning's record (0x6B6), a page the converter does not read; and from the
+  recordings, that 0x320 comes with the engine stopped and shows a quick pull.
+- **No fifth digit**: a fault or readiness is nothing learnt.
+
 ---
 
 ## F. The tools
