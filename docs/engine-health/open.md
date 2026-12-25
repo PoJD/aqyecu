@@ -155,7 +155,7 @@ lower, at times still 60 to 70, and anything else worth mending; the captures
   common to all four makes about half of it, the four not level a third, the
   slow swing a sixth. **A tenth to a fifth is the display's own**, the clutch's
   shake of moving off carried into the next stop; the converter's 7.5, to be
-  flashed (`plan.md`), leaves that and the arrival out: 2.7 % for 3.9 on the
+  flashed as its 8.0 (`plan.md`), leaves that and the arrival out: 2.7 % for 3.9 on the
   same idles.
 - **Any electrical load takes a third of the scatter's variance away within two
   seconds**, on all four alike (S1, *The electrical load*): the radiator fan
@@ -1149,9 +1149,11 @@ light pedal with the A/C off for cylinder 4. **Beside it, at any warm standing
 idle, the ribbed belt's tensioner filmed while the lights and the rear window's
 heating are switched five times** (*the owner*, 24/12; the phone alone). The converter is on 7.4 since 24/12, the display right with it (*the owner*;
 7.1 to 7.3 did not receive 0x6B6) (Air right since 7.2; CylConfig counted
-from the four the image says are its own); **7.5 is ready to be
-flashed** (*the owner*, 24/12: `IdleHealth` without the car's pulling away and
-coming to a stop), the check on the display after it `plan.md`'s. **After every write
+from the four the image says are its own); **8.0 is ready to be
+flashed, the display's file with it** (*the owner*, 24/12: `IdleHealth` without
+the car's pulling away and coming to a stop, 7.5's, never flashed by itself; and
+Learn in three digits, the last whether the idle's air is learnt), the check on
+the display after it `plan.md`'s. **After every write
 from now on, on the first warm engine, one stand of about five minutes with the
 accelerator touched five times, for the learnt idle air** (*the owner*, 24/12 late
 evening; `plan.md`, *After every write*; no write is in the plan at present). Then the spring's soak (Step 3). **The

@@ -100,21 +100,26 @@ Before the drive above or after it; the MFD stays in, no laptop.
    as the phone reaches.
 7. The film and the photograph into the album, and said to the session.
 
-## The converter's 7.5 — to be flashed, then its check on the display
+## The converter's 8.0 and the display's file — to be flashed and uploaded together, then the check on the display
 
-With any session at the car. The MFD's file and the ECU stay as they are. The
-two gestures and Air at the warm idle are what 7.4's check left over.
+With any session at the car. The ECU stays as it is. **8.0 is 7.5 and Learn in
+three digits**; 7.5 by itself is not flashed. The two gestures and Air at the
+warm idle are what 7.4's check left over.
 
-0. canfuel pulled. **Three things said to the session before it runs anything: the
-   PICkit is on the board in the car, JP2 is off, the ignition is off.** Then
-   `python tools/flash.py --power-from-programmer --preserve-eeprom`.
-1. **The MFD in, the ignition on, before the engine is started**, every page gone
+0. canfuel and mfd15 pulled. **Three things said to the session before it runs
+   anything: the PICkit is on the board in the car, JP2 is off, the ignition is
+   off.** Then `python tools/flash.py --power-from-programmer --preserve-eeprom`.
+   **Then the display's file, the same day**: the MFD in, the iPhone on its
+   cable with the hotspot on, the ignition on, in mfd15 `python tools/odss.py
+   tri`, both of the display's buttons held until the QR code shows whenever it
+   asks; the ignition off and on after it. No capture running meanwhile.
+1. **The ignition on, before the engine is started**, every page gone
    through: Adapt1,
    Adapt2 and CylConfig show figures, EcuVolt about 12, IAT a
-   temperature and not −50, Learn ends in 1. Adapt1 and Adapt2
+   temperature and not −50, **Learn 222**. Adapt1 and Adapt2
    said, then **the accelerator three times to the floor within seven
    seconds with no fault in the memory: both go to 0**. The brake three
-   times: Learn ends in 0; three times again: in 1, CylConfig 5555. **CylConfig
+   times: Learn 212; three times again: 222, CylConfig 5555. **CylConfig
    5555 is 131 / 127 / 136 / 134 now**; the trim has moved since (131 / 126 / 138 /
    133 at `132`'s end).
 2. **The engine started and left at the idle, the car standing: IdleHealth −1 for
@@ -126,13 +131,19 @@ two gestures and Air at the warm idle are what 7.4's check left over.
    stands on, **usually for some twenty seconds**, and then goes to that stop's own; at
    a shorter one it does not move. A leap as the car moves off, or −1 for longer than
    half a minute with the engine at the idle: said to the session.
+4. **Learn's last digit, at the warm stops, the A/C off**: 2 is the idle's air
+   learnt, 1 not. Whether it went to 221 at a warm stop of a minute and a half,
+   and at which stop it came back to 222: said to the session, or page 4
+   photographed after the drive as always. **Any other digit than 1 or 2 in it,
+   or −1 with the engine running: said at once.**
 
 ## The trim — left running
 
 **The owner's word, 22/12: the trim stays on**, since release 7 with a
 target of their own for cylinders 1 and 3. The way to B held, should he want it later: the ignition
 on, the engine stopped, two seconds' wait, **the brake pressed three times
-within seven seconds**, released between; **Learn goes from 11 to 10** and
+within seven seconds**, released between; **Learn goes from 11 to 10** (from
+the converter's 8.0 its middle digit, 222 to 212) and
 CylConfig reads 5555. The same again is the way back to the trim (both
 tried in the car, 22/12). By the laptop, on his word: `python
 tools/ecufuel.py --release 11 --fix --confirm --persistent --out
@@ -156,9 +167,9 @@ the ignition on and before the start: `python tools/ecufuel.py --release 10
 minute, then again.
 Refused, not taken in or no answer to a request: nothing more sent that
 day.
-1. **The MFD back in, the converter on 7.4, or on 7.5 once it is flashed**
+1. **The MFD back in, the converter on 7.4, or on 8.0 once it is flashed**
    (canfuel's `changelog.md`; the
-   MFD's file is 7.0's): CylConfig and Learn kept through
+   MFD's file is 7.0's, 8.0's with it): CylConfig and Learn kept through
    a step of the trim, Knocks counting the ECU's steps; **DrvMisf (page
    4) is now every misfire of the whole drive, and the misfires a minute
    of warm idle, DrvMisf until then, are DrvMisfIdle (page 7)** — the
@@ -352,6 +363,51 @@ it, so no drive follows.
     and what the load does stays *not known* (*this said a still arm speaks
     against the drive, and an arm alive throughout for a loose tensioner
     perhaps*).
+
+## The converter's 8.0 — why, and what is to be seen
+
+The owner, 24/12: whether the ECU's idle regulator has learnt is to be seen, "the
+correction at the idle under ±0.2", and Learn is to carry it as a third digit, each
+1 or 2 since a nought in front would not show. **8.0 is 7.5 — the next section,
+all of it — with that**: Learn's hundreds band 1, its tens the trim, its units the
+idle's air; 222 everything learnt and running. One column of the display's file
+changes with it (Learn's Max), hence the two together; the ECU already sends what
+is read, 0x6B6's page 2, on release 10 and 11.
+
+- **Why the idle's air**: every write of the ECU puts its learnt idle air at
+  nought, and it takes it back at warm standing idles, one step of 0.28 g/s a
+  stop at the most; until then the regulator (VCDS 055.2) carries the rest, −1.2
+  to −1.6 g/s after a write, and the engine hangs over its idle speed after
+  every arrival (the section below).
+- **The rule** (canfuel's `frames.md`, *The idle's air learnt*), at a standing
+  idle with the pedal at rest and the A/C off: **1 at once** while the ECU's
+  learnt word stands at its reset value; **2** once the regulator has stood within
+  ±0.20 g/s of nought for 10 s, the idle 20 s old and the coolant at 85.5 °C or
+  over, the ECU's own conditions for learning; **1 again** only after 60 s of one
+  idle with it more than 0.55 g/s under nought. With the A/C on nothing is read:
+  the ECU then holds the regulator about 1 g/s under nought for good.
+- **What it gave on the recordings** (`92` to `132`): 2 at the third
+  to the fifth warm stop of half a minute and more after a write — after 1,722 s
+  on release 9, 2,150 s on release 7, in the second drive on releases 2, 6 and 10;
+  **release 11 was three steps short at `132`'s end**, the regulator at −0.98 g/s.
+  In 14,000 s of warm idle with the air learnt the digit never fell by mistake;
+  it fell once, rightly (`108`).
+- **What is to be seen**: 222 with the ignition on and at the start of every
+  drive. **If release 11's air is still short, 221 at a warm stop of 80 s with
+  the A/C off early in the drive** — shorter warm stops before it may have taken
+  the air within 0.55 g/s, and then it never shows — and 222 again a stop or three
+  later, for good until the next write. If it has learnt since `132`, 222
+  throughout. After a write: 221 within a second of the first idle.
+- **What a 2 does not say**: the converter keeps nothing over the ignition, and
+  starts every drive at 2. **A 1 is always measured; a 2 before the first warm
+  stop of a drive is only the default** — with the air a step or two short it
+  stays 2 for the whole drive.
+- **What speaks against it**: a digit that is neither 1 nor 2, −1 with the
+  engine running, or 221 still after six warm stops of half a minute and more
+  with the A/C off. Not read on a bench,
+  and the rule not yet seen in the car. The way back is 7.4, canfuel's
+  `73ec742`; the display's file may stay (Learn then reads 0, 1, 10, 11).
+- **What it costs**: 388 bytes of the converter's program memory, 254 left.
 
 ## The converter's 7.5 — why, and what is to be seen
 
