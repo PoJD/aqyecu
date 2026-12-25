@@ -133,10 +133,12 @@ S30; S31) and `ecu/README.md` (five sections from *When the fuel is injected* on
   seen that reaches the largest share of the high readings; built at the desk with
   **C43**, not in the car.
 - **The ribbed belt's drive**, the first suspect and no more: a third of the
-  scatter's variance goes within a second of the radiator fan coming on, on all four
-  alike, and nothing of the ECU's was found to do that. Its tensioner's film is in the
-  plan (*the owner*, the same day, `engine-health/plan.md`); **A8** is what would prove
-  it or clear it.
+  scatter's variance goes within two seconds of the radiator fan coming on, on all
+  four alike, and nothing of the ECU's was found to do that; read again 25/12, what
+  goes is real motion that leaves no trace at the front probe (`engine-health/open.md`
+  S1, *The electrical load*). Its tensioner's film is in the plan (*the owner*,
+  24/12, `engine-health/plan.md`); **A8** is what could prove the drive — a calm idle
+  without the belt — though not clear it.
 - **C44**, one curve that takes a known part out of a drive's first stops: a rider
   on the next image. What every write does to those stops is the plan's since the
   same evening: one stand after every write (`engine-health/plan.md`, *After every
@@ -296,15 +298,17 @@ clear test does not clear a small weep. Put back while the level holds
 
 ### A8. The idle without the ribbed belt
 
-*New 24/12; its first half, the tensioner's arm filmed with the loads off and on, went
+*New 24/12; its first half, the tensioner's arm filmed while the loads are switched, went
 into the plan the same day (*the owner*; `engine-health/plan.md`, *The ribbed belt's
 tensioner, filmed*).* Not cylinder 3's, but read with the intake on and for nothing.
-**The radiator fan coming on takes 13.7 ± 0.5 points off `IdleHealth` within a second,
-all four cylinders alike, and going off gives them back as fast** (170 switchings; a
-second reader's 187 say the same). What in the load does it is *not known*; the first
-suspect is the ribbed belt's drive, loose while the alternator is lightly loaded
-(*reasoned*, and *modelled*; for and against it: `engine-health/open.md` S1, *The
-electrical load*). The belt and the alternator are of 8/12, its tensioner is not, and
+**The radiator fan coming on takes 13.7 ± 0.5 points off `IdleHealth` within two
+seconds, all four cylinders alike, and going off gives them back within half a
+second** (170 switchings; a second reader's 187 say the same; timed anew 25/12, *this
+said within a second and as fast*). What in the load does it is *not known*: **by a
+fresh reading of 25/12 a torque that is no burn's and goes with the alternator's
+load, by elimination and not by proof**; the first suspect is the ribbed belt's
+drive, loose while the alternator is lightly loaded (*reasoned*, and *modelled*; for
+and against it: `engine-health/open.md` S1, *The electrical load*). The belt and the alternator are of 8/12, its tensioner is not, and
 whether the alternator's pulley has a freewheel is not recorded. The same step was
 there on the old belt and the old alternator: **if it is the drive, neither of those
 two was it.**
@@ -324,11 +328,31 @@ two was it.**
     on ten seconds each of the fan's own runs). **One the radiator fan runs into is not
     read**: made blindly, 37 in a hundred (rehearsed on five warm stops), three of five
     left as a rule. So each is begun when the fan has just gone off, or eight are made.
-- **The idle with that belt off**, a minute, the lights and the blower off: the
-  proof. The scatter falling by about a sixth, to what it is with the fan on,
-  says it is the drive; no change clears it. The battery alone feeds the car then
-  and the steering is without its pump; the water pump is the timing belt's
-  (*general*, to be made sure of first). Which session it would ride on is his.
+  - **Read again 25/12**: the charge is out already (`engine-health/open.md` S1), so it
+    settles little that is still open — a calm would speak for the belt's tension, no
+    calm for nothing new. Free, and last in worth.
+- **The idle with that belt off**, captured, **three minutes and not one, the first
+  of them after the restart left out** (25/12; *this said a minute*), the lights and
+  the blower off. **Only "calm" is decisive**: the scatter at about what it is with
+  the fan on (0.86 of the everyday, up to a tenth more for the inertia that is
+  gone), the front probe answering a stroke as it does with the fan on, the steps
+  paid back as they are then — it is then the belt's drive, or the alternator's own
+  output. **"Rough" is not** (*this said no change clears the drive*): the engine's
+  load falls by a quarter to a third without the belt, and a burn at so little charge
+  may be rougher by itself. So it is right as the last test, not the first. The
+  battery alone feeds the car then and the steering is without its pump; the water
+  pump is the timing belt's (*general*, to be made sure of first). Which session it
+  would ride on is his.
+- **A thought beside it, not checked for this car: the alternator's small plug off**
+  — no field — for three minutes, captured, through one run of the radiator fan. *If
+  the rotor is thrown about by the crank*: the roughest idle of all, nothing pulling
+  on the rotor, and the fan then changes nothing. *If the alternator's output swings*
+  (its regulator): calm as with the fan on, and the fan changes nothing. *If something
+  electrical acts on the burn*: the fan still calms. It is the one that would part
+  those three should the film show nothing; a "rough" it shares with the charge's
+  reading, which is out. **Not checked**: that this alternator stays without field
+  with its plug off, and what the ECU and the cluster file then. Not a step, and not
+  to be tried before that is known.
 - **The alternator's pulley felt by hand while the belt is off**: one with a
   freewheel turns one way only.
 - **What it would give**: with the loads on at all times the display would stand

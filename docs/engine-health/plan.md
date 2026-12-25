@@ -90,11 +90,12 @@ Before the drive above or after it; the MFD stays in, no laptop.
    the belt beside it** — if the arm is not to be seen from above, the belt's
    longest free run. Hands, sleeves and the phone's strap clear of the belts and
    of the radiator fan.
-3. The radiator fan let run and stop once, then **fifteen seconds filmed**; if the
-   fan comes in meanwhile, again after it.
-4. **The lights, the blower on 4 and the rear window heater on: fifteen seconds**,
-   the phone not moved.
-5. All of them off again: fifteen seconds more.
+3. The radiator fan let run and stop once, then the film started: **fifteen
+   seconds with every load off**; if the fan comes in meanwhile, again after it.
+4. **The film running on and the phone not moved: the lights and the rear
+   window's heating switched on together by hand and off again, five times**,
+   at a steady count, about five seconds on and five off.
+5. Fifteen seconds more with every load off, then the film stopped.
 6. The engine off: **one photograph of the alternator's pulley, its front**, as far
    as the phone reaches.
 7. The film and the photograph into the album, and said to the session.
@@ -308,8 +309,12 @@ kelvin at most (`open.md` S3, *What it costs the converter*).
 ## The ribbed belt's tensioner, filmed — why, and how it is read
 
 In the plan on the owner's word (24/12). **Any electrical load takes a third of the
-variance of a stroke away within a second**, on all four cylinders alike, and
-nothing of the ECU's was found to do it (`open.md` S1, *The electrical load*). The
+variance of a stroke away within two seconds, and it is back half a second after
+the load goes off**, on all four cylinders alike, and nothing of the ECU's was
+found to do it (`open.md` S1, *The electrical load*; *this said within a second*).
+**Read again 25/12**: it is real motion, not the charge and not the spark, and
+what goes leaves no trace at the front probe — by elimination, not by proof, a
+torque that is no burn's and goes with the alternator's load. The
 first suspect is the ribbed belt's drive, handing the rotor's swinging on to the
 crank while the alternator is lightly loaded (*reasoned*, and *modelled* on a crank
 with an elastic belt; *this said that it is what fits*: a cylinder that does not
@@ -322,21 +327,31 @@ it, so no drive follows.
 
 - **Slow motion**, because the engine fires 26 times a second at this idle: at 30
   frames a second a shiver of that rate shows as a slow sway or as nothing.
-- **Off, on and off again with the phone not moved**, so that the film is held to
-  itself: how much this tensioner's arm may move is not on record. **The radiator
+- **The lights and the rear window's heating switched by hand five times while the
+  film runs, the phone not moved** (25/12; *this had the lights, the blower on 4 and
+  the rear window heater on once, fifteen seconds, between two stretches with them
+  off*): the film is held to itself five times over — how much this tensioner's arm
+  may move is not on record —, and the moment of each switching is in it. The calm
+  comes 1.5 to 2 s after a load comes on and is gone half a second after it goes
+  off, so five seconds each way are enough; the lights alone take 10 to 14 points
+  (`open.md`). **At a steady count**, since nothing in the picture shows the
+  switch: the switchings are found in the film by their rhythm. **The radiator
   fan's run waited out**, being a load itself, 18 to 20 s in every 75 to 110.
 - **The alternator's pulley**: whether it has a freewheel is not on record, and a
   plastic cap on its front shows one (*general*). With a freewheel that works the
   model has no such step, so it would speak against the drive.
 - **How it is read**, written down before the film: the arm's movement picture by
   picture at the firings' rate and at the crank's, 26 and 13 a second, on against
-  off.
-  - *It shivers with the loads off, goes still with them on and shivers again*: the
-    drive is what the load calms. The tensioner and the alternator's pulley are
-    next, with the belt off (`../proposals.md` A8), on his word.
-  - *Still in all three*: against it; what the load does stays *not known*.
-  - *Alive in all three alike*: a loose tensioner perhaps, but not what the load
-    calms. A8 would tell.
+  off, at each of the five switchings.
+  - *The arm rocks, by millimetres, with the loads off and stands within a second
+    or two of their coming on, each time*: **the tensioner or the belt's slack** —
+    that form of the drive is what the load calms. What follows is a proposal
+    (`../proposals.md` A8), on his word.
+  - *No change* — still throughout, or alive throughout alike: **only the
+    tensioner is cleared**. The alternator's pulley and its own output are not,
+    and what the load does stays *not known* (*this said a still arm speaks
+    against the drive, and an arm alive throughout for a loose tensioner
+    perhaps*).
 
 ## The converter's 7.5 — why, and what is to be seen
 
