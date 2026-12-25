@@ -154,8 +154,8 @@ lower, at times still 60 to 70, and anything else worth mending; the captures
   half of that time in a stop's first minute. **Not misfires**: the scatter
   common to all four makes about half of it, the four not level a third, the
   slow swing a sixth. **A tenth to a fifth is the display's own**, the clutch's
-  shake of moving off carried into the next stop; the converter's 7.5, to be
-  flashed as its 8.0 (`plan.md`), leaves that and the arrival out: 2.7 % for 3.9 on the
+  shake of moving off carried into the next stop; the converter's rule from 7.5,
+  in the car as its 8.0 since 25/12, leaves that and the arrival out: 2.7 % for 3.9 on the
   same idles.
 - **Any electrical load takes a third of the scatter's variance away within two
   seconds**, on all four alike (S1, *The electrical load*): the radiator fan
@@ -1147,13 +1147,13 @@ pedal let go is refuted for S31 (S31, below; `../proposals.md`, *Declined*).
 `132` left: the pulls in warm intake air, the warm stop of 25 minutes, and a
 light pedal with the A/C off for cylinder 4. **Beside it, at any warm standing
 idle, the ribbed belt's tensioner filmed while the lights and the rear window's
-heating are switched five times** (*the owner*, 24/12; the phone alone). The converter is on 7.4 since 24/12, the display right with it (*the owner*;
-7.1 to 7.3 did not receive 0x6B6) (Air right since 7.2; CylConfig counted
-from the four the image says are its own); **8.0 is ready to be
-flashed, the display's file with it** (*the owner*, 24/12: `IdleHealth` without
-the car's pulling away and coming to a stop, 7.5's, never flashed by itself; and
-Learn in three digits, the last whether the idle's air is learnt), the check on
-the display after it `plan.md`'s. **After every write
+heating are switched five times** (*the owner*, 24/12; the phone alone). **The converter is on 8.0 since 25/12, the display on its file the same night**
+(*the owner*: every page in order, Learn 222; 7.4 from 24/12 until then, 7.5 never
+flashed by itself): `IdleHealth` without the car's pulling away and coming to a
+stop, and Learn in three digits, the last whether the idle's air is learnt (Air
+right since 7.2, 0x6B6 received since 7.4, CylConfig counted from the four the
+image says are its own). **Its check has left** (`plan.md`): the two gestures, Air
+at a warm idle, `IdleHealth` through a drive's stops, Learn's last digit seen at 1. **After every write
 from now on, on the first warm engine, one stand of about five minutes with the
 accelerator touched five times, for the learnt idle air** (*the owner*, 24/12 late
 evening; `plan.md`, *After every write*; no write is in the plan at present). Then the spring's soak (Step 3). **The
@@ -1246,7 +1246,8 @@ shown to read calmer or rougher (`refuted.md` C19).
 
 **The rule changed on 24/12/2026** (*the owner*: the car's pulling away and its
 coming to a stop move the figure, and it is to say neither; the converter's 7.5,
-canfuel's `frames.md`, *The idle grade*, and with it every tool here): **the settled
+in the car as its 8.0 since 25/12, canfuel's `frames.md`, *The idle grade*, and with
+it every tool here): **the settled
 idle alone is graded**, from the moment the engine has come to rest at a stop to
 the last seconds before the car leaves, on the same scale. `captures.csv` is read
 again by it, all 101 captures (`changecheck.py regrade`; the seven figures that rest
@@ -1340,7 +1341,7 @@ was to 7.4; scratch scripts, the display's figure rebuilt from the strokes).
   time, on the stop's own strokes 25; after 15 s that is gone. **Of all the
   time at 60 and over that is a tenth (releases 6 to 11) to a fifth (`94`–`132`)**.
   **The converter's 7.5 takes it out, and the arrival's hanging and ringing with
-  it** (*How it is measured*, above): by its rule the same idles stand at 60 and over
+  it** (*How it is measured*, above; on the display since 25/12, with 8.0): by its rule the same idles stand at 60 and over
   2.7 % of the time for 3.9 (`94`–`132` 3.3 for 4.1), in a stop's first minute 7.5 %
   for 17, from then on 2.1 as before, the median 45 as before. **The engine itself is hardly rougher in
   the first minute on the mean** (43 to 51 by the strokes, 42 to 45 from then

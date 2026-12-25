@@ -100,32 +100,20 @@ Before the drive above or after it; the MFD stays in, no laptop.
    as the phone reaches.
 7. The film and the photograph into the album, and said to the session.
 
-## The converter's 8.0 and the display's file — to be flashed and uploaded together, then the check on the display
+## The converter's 8.0 — what its check on the display left
 
-With any session at the car. The ECU stays as it is. **8.0 is 7.5 and Learn in
-three digits**; 7.5 by itself is not flashed. The two gestures and Air at the
-warm idle are what 7.4's check left over.
+With the MFD in, at any time; nothing is flashed, and what is seen is said to a
+session. The converter is on 8.0 and the display on its file since 25/12 (*the
+owner*: every page in order, Learn 222, IdleHealth a figure at a cold start).
 
-0. canfuel and mfd15 pulled. **Three things said to the session before it runs
-   anything: the PICkit is on the board in the car, JP2 is off, the ignition is
-   off.** Then `python tools/flash.py --power-from-programmer --preserve-eeprom`.
-   **Then the display's file, the same day**: the MFD in, the iPhone on its
-   cable with the hotspot on, the ignition on, in mfd15 `python tools/odss.py
-   tri`, both of the display's buttons held until the QR code shows whenever it
-   asks; the ignition off and on after it. No capture running meanwhile.
-1. **The ignition on, before the engine is started**, every page gone
-   through: Adapt1,
-   Adapt2 and CylConfig show figures, EcuVolt about 12, IAT a
-   temperature and not −50, **Learn 222**. Adapt1 and Adapt2
+1. **The ignition on, the engine stopped**: Adapt1 and Adapt2
    said, then **the accelerator three times to the floor within seven
    seconds with no fault in the memory: both go to 0**. The brake three
    times: Learn 212; three times again: 222, CylConfig 5555. **CylConfig
    5555 is 131 / 127 / 136 / 134 now**; the trim has moved since (131 / 126 / 138 /
    133 at `132`'s end).
-2. **The engine started and left at the idle, the car standing: IdleHealth −1 for
-   about twelve seconds, then a figure**, at the latest after half a minute. Air,
-   Load and Rough1–Rough4 show figures and not −1. **Air
-   about 2.5 to 3.5 g/s at the warm idle** (Part 2).
+2. **At a warm standing idle: Air
+   about 2.5 to 3.5 g/s** (Part 2), Load and Rough1–Rough4 figures and not −1.
 3. **On a drive with a few stops, IdleHealth looked at three times**: as the car
    moves off it stays where it was; on the move it stands; at the next stop it
    stands on, **usually for some twenty seconds**, and then goes to that stop's own; at
@@ -167,9 +155,9 @@ the ignition on and before the start: `python tools/ecufuel.py --release 10
 minute, then again.
 Refused, not taken in or no answer to a request: nothing more sent that
 day.
-1. **The MFD back in, the converter on 7.4, or on 8.0 once it is flashed**
-   (canfuel's `changelog.md`; the
-   MFD's file is 7.0's, 8.0's with it): CylConfig and Learn kept through
+1. **The MFD back in, the converter on 8.0** (in the car since 25/12,
+   canfuel's `changelog.md`; the
+   MFD's file is 8.0's): CylConfig and Learn kept through
    a step of the trim, Knocks counting the ECU's steps; **DrvMisf (page
    4) is now every misfire of the whole drive, and the misfires a minute
    of warm idle, DrvMisf until then, are DrvMisfIdle (page 7)** — the
@@ -371,8 +359,13 @@ correction at the idle under ±0.2", and Learn is to carry it as a third digit, 
 1 or 2 since a nought in front would not show. **8.0 is 7.5 — the next section,
 all of it — with that**: Learn's hundreds band 1, its tens the trim, its units the
 idle's air; 222 everything learnt and running. One column of the display's file
-changes with it (Learn's Max), hence the two together; the ECU already sends what
-is read, 0x6B6's page 2, on release 10 and 11.
+changed with it (Learn's Max), hence the two went in together; the ECU already
+sends what is read, 0x6B6's page 2, on release 10 and 11. **In the car since
+25/12/2026** (canfuel's `changelog.md`, mfd15's `docs/pages.md`): flashed with the
+trip record kept, the file uploaded and read back, and read on the display the same
+night (*the owner*) — every page in order, Learn 222, IdleHealth down to 23 during
+a cold start. **Not read yet**: the two gestures, Air at a warm idle, IdleHealth
+through a drive's stops, Learn at 221 (Part 1).
 
 - **Why the idle's air**: every write of the ECU puts its learnt idle air at
   nought, and it takes it back at warm standing idles, one step of 0.28 g/s a
@@ -394,7 +387,7 @@ is read, 0x6B6's page 2, on release 10 and 11.
   In 14,000 s of warm idle with the air learnt the digit never fell by mistake;
   it fell once, rightly (`108`).
 - **What is to be seen**: 222 with the ignition on and at the start of every
-  drive. **If release 11's air is still short, 221 at a warm stop of 80 s with
+  drive (read so on 25/12). **If release 11's air is still short, 221 at a warm stop of 80 s with
   the A/C off early in the drive** — shorter warm stops before it may have taken
   the air within 0.55 g/s, and then it never shows — and 222 again a stop or three
   later, for good until the next write. If it has learnt since `132`, 222
@@ -405,8 +398,8 @@ is read, 0x6B6's page 2, on release 10 and 11.
   stays 2 for the whole drive.
 - **What speaks against it**: a digit that is neither 1 nor 2, −1 with the
   engine running, or 221 still after six warm stops of half a minute and more
-  with the A/C off. Not read on a bench,
-  and the rule not yet seen in the car. The way back is 7.4, canfuel's
+  with the A/C off. Not read on a bench; in the car only 222 has been seen, the
+  digit has not been seen to change. The way back is 7.4, canfuel's
   `73ec742`; the display's file may stay (Learn then reads 0, 1, 10, 11).
 - **What it costs**: 388 bytes of the converter's program memory, 254 left.
 
@@ -421,7 +414,8 @@ stop was graded from its third quiet second on, the engine still hanging over
 its idle speed. **7.5 grades the settled idle alone and shows it two to four seconds
 late**, so what happens as the car leaves is thrown away before it is shown (`open.md`
 S1, *How it is measured*). The flash alone brings it: no other figure, the MFD's
-file nor the ECU has a part in it.
+file nor the ECU has a part in it. **In the car as 8.0 since 25/12/2026**, 7.5 never
+flashed by itself; what is to be seen on a drive is not read yet (Part 1).
 
 - **What is to be seen**: the first figure of a start after 12 quiet seconds in one
   stand and not 7 — driving off before that leaves −1 until the first stop that has

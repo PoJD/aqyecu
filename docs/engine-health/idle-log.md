@@ -4743,3 +4743,16 @@ supply at the idle does not tell the days before from the days after
   Learn 10, the adaptations not known — the converter's fault (7.1 to 7.3 do not
   receive 0x6B6), not the ECU's; 7.4 flashed for it, the display right again
   (*owner*).
+
+## 25 December 2026, night — the converter on 8.0, the display on its file
+
+- **Repairs:** no part, nothing on the engine. **The converter flashed to 8.0**
+  (02:15; canfuel's `19e7a5b`, the trip record kept) **and the display's file
+  for it uploaded** (mfd15's `cb0fd07`, read back: 63 sensors, the pages as they
+  were): `IdleHealth` of the settled idle alone, 7.5's rule, never flashed by
+  itself; Learn in three digits, each 1 or 2 — band 1, the trim, the idle's air.
+- **Tests:** the display read after it (*owner*): every page in order, Learn 222,
+  IdleHealth down to 23 during a cold start.
+- **Changes after:**
+  - *not known:* the two gestures on 8.0; Air at a warm idle; IdleHealth through
+    a drive's stops; Learn's last digit at 1 — it has not been seen to change.

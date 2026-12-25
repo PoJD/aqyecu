@@ -38,7 +38,7 @@ itself at a standing idle (*the owner*, 22/12: left running) with a
 target of their own for 1 and 3, the released pedal's spark at the
 main map's, the overrun's fuel cut held to a pedal let go and the load's
 cap raised at the top row. Its frames
-carry what a drive used to need VCDS for, and the converter's 7.4 (in the car since 24/12) shows
+carry what a drive used to need VCDS for, and the converter's 8.0 (in the car since 25/12) shows
 it and switches the trim. What makes cylinder 3 short is not named (the
 ranking: `engine-health/open.md`, *The idle's candidates, ranked*);
 release 7 (22/12) took the spark's step out at a light pedal and release 9
