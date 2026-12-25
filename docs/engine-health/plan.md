@@ -386,7 +386,8 @@ is read, 0x6B6's page 2, on release 10 and 11.
   over, the ECU's own conditions for learning; **1 again** only after 60 s of one
   idle with it more than 0.55 g/s under nought. With the A/C on nothing is read:
   the ECU then holds the regulator about 1 g/s under nought for good.
-- **What it gave on the recordings** (`92` to `132`): 2 at the third
+- **What it gave on the recordings** (`92` to `132`, `tools/idleair.py`, the same
+  rule by the clock): 2 at the third
   to the fifth warm stop of half a minute and more after a write — after 1,722 s
   on release 9, 2,150 s on release 7, in the second drive on releases 2, 6 and 10;
   **release 11 was three steps short at `132`'s end**, the regulator at −0.98 g/s.
@@ -1235,7 +1236,9 @@ swinging ± 20 to 27 rpm there.
   write compared from its first stop on (*After a change*, *What is left out of a
   comparison*, below).
 - **How it is read**: on a captured session from the bus — 055.3 a step of 512
-  further some 20 to 50 s after each touch, and at the stops after the stand the
+  further some 20 to 50 s after each touch (**the live page's standing view says
+  it as it goes**: the regulator, the steps left, and LEARNT once it has stood
+  within ±0.20 g/s for 10 s; `tools/idleair.py CAPTURE` after it, stop by stop), and at the stops after the stand the
   seconds over 30 rpm above the target against the ten drives made after a write
   without it (`92`, `94`, `97`, `98`, `102`, `104`, `115`, `116`, `120`, `132`).
   With the MFD in, by `IdleHealth` at the stops after.

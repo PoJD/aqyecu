@@ -20,6 +20,12 @@ on http://127.0.0.1:PORT/ that asks for the state ten times a second:
 - at a standstill with the engine running, the stop's own layout: its
   length against the warm stop's 25 minutes and the intake air against
   the stop's start; while driving, the load, the spark and the retard;
+- **whether the idle's air is learnt** (*the owner*, 24/12/2026), in the
+  standing view under IdleHealth: LEARNT or LEARNING by `idleair.py`'s
+  rule, the idle regulator now (055.2) against its band of 0.20 g/s, the
+  learnt value (055.3) and the ECU's steps of 0.28 g/s still to come, or
+  why the idle is not being read (the A/C on, the first 20 s, the coolant
+  under 85.5 degC); "not judged yet" until an idle of the capture has said;
 - **driving on an image with the tuning over CAN (`...-tel9`), a view of
   its own** (*the owner*, 23/12/2026): the spark now and the step in it,
   each row's step on a line over the engine speed with the engine's own
@@ -74,6 +80,7 @@ import closedflag  # noqa: E402
 import ecuframe  # noqa: E402
 import faultwords  # noqa: E402
 import framecheck  # noqa: E402
+import idleair  # noqa: E402
 import idledips  # noqa: E402
 import m59bus  # noqa: E402
 import m59tel  # noqa: E402
@@ -332,6 +339,7 @@ class State:
         self.stop_intake = None
         self.engine_since = None
         self.grade = Grade()
+        self.air = idleair.Track()      # whether the idle's air is learnt (idleair.py's rule)
         self.speed_mmh = 0
         self.idle_target = idledips.IDLE_NO_TARGET      # 0x288 b5, 10 rpm a step
         self.f0_last = None                     # 0x6B0's last: (t, counter)
@@ -399,6 +407,7 @@ class State:
         d = f.data
         cid = f.can_id
         self.frames += 1
+        idleair.feed(self.air, now, f)
         replay.decode(f, self.decoded)          # the consumption, as compute.c
         if cid == 0x480:
             self.compute.on_counter(self.decoded, now * 1000.0)
@@ -773,6 +782,10 @@ class State:
             "fuel_min": (sum(v for _, v in self.flow_hist) / len(self.flow_hist)
                          if self.flow_hist else None),
             "ih": self.grade.index(), "ih_min": self.grade.minute(),
+            # the idle's air: the verdict and what it rests on, the regulator
+            # and the steps left (idleair.Track.state()); None on an image
+            # that sends neither 0x6B6 nor 0x6B1
+            "idleair": None if self.air.at is None else self.air.state(),
             "table": self.table,
             "damage": self.damage, "damage_start": self.damage_start,
             "damage_first": None if self.damage_first is None else

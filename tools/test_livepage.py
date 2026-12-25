@@ -1,5 +1,5 @@
-"""livepage.py's State: what the page shows of 0x6B2 (the audit's A015.3, A017.2)
-and of the tuning over CAN (0x6B6, a `...-tel9` image)."""
+"""livepage.py's State: what the page shows of 0x6B2 (the audit's A015.3, A017.2),
+of the tuning over CAN (0x6B6, a `...-tel9` image) and of the idle's air."""
 import os
 import re
 import sys
@@ -12,6 +12,7 @@ sys.path[:0] = [os.path.dirname(os.path.abspath(__file__)),
                 os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "ecu")]
 
 import canlog    # noqa: E402
+import idleair   # noqa: E402
 import idledips  # noqa: E402
 import livepage  # noqa: E402
 import m59bus    # noqa: E402
@@ -274,6 +275,60 @@ class TheTuning(unittest.TestCase):
         for name in used:
             for text in (cs, en):
                 self.assertRegex(text, rf"\b{name}:")
+
+
+class TheIdlesAir(unittest.TestCase):
+    """Whether the idle's air is learnt, in the standing view (the owner,
+    24/12/2026): idleair.py's rule over the page's own frames."""
+
+    def setUp(self):
+        self.st, self.t = livepage.State(), 0.0
+
+    def idle(self, seconds, reg, word, c5=0x26):
+        for n in range(round(seconds / 0.36)):
+            self.t += 0.36
+            ms = round(self.t * 1000)
+            q = 800 * 4
+            for cid, data in ((0x280, bytes((0, 0, q & 0xFF, q >> 8, 0, 30, 0, 0))),
+                              (0x1A0, bytes((0, 0x40, 0, 0, 0, 0, 0, 0))),
+                              (0x288, bytes((0, idleair.WARM_RAW, 0, 0, 0, 78, 0, 0))),
+                              (m59bus.REST, m59bus.encode(m59bus.REST, n, dict(
+                                  page=2, idle_reg=idleair.RESET + reg,
+                                  idle_learnt=idleair.RESET + word, idle_c5=c5)))):
+                self.st.feed(canlog.Frame(ms, cid, data), self.t)
+        return self.st.snapshot(self.t)["idleair"]
+
+    def test_an_image_without_the_cells_shows_nothing(self):
+        self.assertIsNone(self.st.snapshot(0.0)["idleair"])
+
+    def test_after_a_write_learning_with_the_steps_left(self):
+        a = self.idle(2, -2400, 0)
+        self.assertEqual((a["learnt"], a["basis"], a["hold"], a["steps"]),
+                         (False, "fresh", "settling", None))
+        a = self.idle(40, -1815, -512)
+        self.assertEqual((a["learnt"], a["reg"], a["word"], a["steps"], a["band"]),
+                         (False, -0.98, -0.28, 3, 0.2))
+
+    def test_learnt_once_the_regulator_has_stood_in_the_band(self):
+        self.idle(2, -2400, 0)
+        a = self.idle(40, -100, -2300)
+        self.assertEqual((a["learnt"], a["basis"], a["steps"]), (True, "idle", 0))
+
+    def test_with_the_ac_on_it_says_why_nothing_is_read(self):
+        a = self.idle(40, -2000, -2300, c5=0x67)
+        self.assertEqual((a["learnt"], a["basis"], a["hold"]), (True, None, "ac"))
+
+    def test_the_page_has_the_line_and_a_word_for_every_hold(self):
+        with open(os.path.join(livepage.HERE, "livepage.html"), encoding="utf-8") as fh:
+            page = fh.read()
+        self.assertIn('id="idleair"', page)
+        self.assertIn('html("idleair", airText(s.idleair));', page)
+        words = page[page.index("const T = {"):page.index("}[LANG];")]
+        for text in words.split("\n  en: "):
+            held = text[text.index("airhold:{"):]
+            held = held[:held.index("}")]
+            for hold in idleair.HOLDS:
+                self.assertRegex(held, rf"\b{hold}:")
 
 
 if __name__ == "__main__":

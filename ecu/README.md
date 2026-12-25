@@ -709,6 +709,20 @@ with is the learnt value alone**.
   24/12/2026, never done on the car so far (`docs/engine-health/plan.md`, *After
   every write*). The 512 itself could be turned (one byte, `0x716F`), and was not
   (`docs/proposals.md`, *Declined, settled or tried*; was C45).
+- **Whether it is learnt, by rule** (*the owner*, 24/12/2026: the regulator at the
+  idle "under ±0.2"; `tools/idleair.py`, the live page's standing view, and the
+  last digit of the converter's Learn from its 8.0). At a standing idle with the
+  A/C off: **not learnt, at once**, while `C4CE` stands on `0x8000`; **learnt**
+  once the regulator `CEA8` has stood within 370 counts (0.20 g/s) of nought for
+  10 s, the idle 20 s old and the coolant byte over 177, the code's own two
+  conditions above; **not learnt again** only after 60 s of one idle with it more
+  than 1,024 counts under nought — under only, a load asks for more air. With the
+  A/C on (`C5` bit 0) nothing is read: the cell the frame then carries cannot go
+  under `0x8000`, and the regulator stands 1,900 to 2,100 counts under nought
+  whatever was learnt. *Measured* (`92`–`132`): learnt at the third to the fifth
+  warm stop of half a minute and more after a write; with the value learnt, in
+  14,000 s of warm idle, the regulator was more than 1,024 under for 5 s at the
+  longest, and one or two steps short for 27 to 53 s.
 
 ## The venting valve's own test — read 24/12/2026
 

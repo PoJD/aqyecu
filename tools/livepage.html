@@ -158,6 +158,7 @@
     <div class="label">IdleHealth</div>
     <div class="big" id="ih">–</div>
     <div class="dim" id="ih_note"></div>
+    <div id="idleair" style="margin-top:6px;font-size:15px"></div>
   </div>
   <div class="panel r2 w2 drive-only">
     <div class="flagtile">
@@ -244,6 +245,7 @@ const T = {
         faults:"chyby", nofault:"chybová paměť prázdná", ago:"s od posledního rámce",
         tank:"nádrž", reserve:"rezerva", left:"zbývá", min:"min", auto:"auto", loading:"Načítám záznam…", goal:"Cíl: nasávaný vzduch", flag:"spínač klapky", fclosed:"VOLNOBĚH", fopen:"PLYN", fmin:"× za min", fstep:"skok předstihu", front:"přední sonda", rear:"zadní sonda", a_add:"032 volnoběh", a_mul:"032 zátěž", lam:"regulace", ihmin:"průměr za minutu", caught:"zachyceno", kdrive:"za celou jízdu: nejvíc retardu (klepnutí) po válcích", rel:"vydání", crcbad:"vadné CRC, nečteno", stage:"stav před", trimon:"UČENÍ ZAPNUTO",trimnow:"učí se teď",trimwait:"čeká",trimwhy:{speed:"jízda",rpm:"otáčky nad 1 200",band1:"band1 nenaučen",lambda:"regulace lambdy stojí"},trimoff:"UČENÍ VYPNUTO",trimcyl:"učení válců: proti mapě (kroky), neklid v okně",window:"okno",gap:"rozdíl",dead:"práh",settle:"ustálení",stlost:"STAV 0x6B2 ZTRACEN – čtyři bajty nejsou potvrzené, motor běží bez něj", reached:"dosaženo – můžeš zastavit na stání", now:"teď", clean:"rámce čisté", atstart:"u klíče", damaged:"POŠKOZENÉ RÁMCE",
         tune:"LADĚNÍ", tspark:"předstih a krok v něm", tfuel:"palivo a krok v něm, po válcích", tstep:"krok", tnow:"teď", tload:"zátěž", tfullw:"plný plyn", tpartw:"částečný plyn", tbetween:"mezi mapami", tpart:"částečný plyn", tlow:"plný do 3\u00a0000", thigh:"plný od 4\u00a0000", tmap:"z mapy", tband:"V PÁSMU", tnoband:"mimo pásmo měření", tfell:"POJISTKA ZABRALA", tfell2:"bez kroku do vypnutí klíče", tlost:"KROKY SE NEČTOU", tkind:{DEFAULT:"vlastní obrazu", TEMP:"do vypnutí zapalování", KEPT:"uloženo přes klíč", FAULT:"PO CHYBĚ NA NULE"}, treq:"žádost", tdrive:"za jízdu nejvíc",
+        airl:"vzduch volnoběhu", airyes:"NAUČENO", airno:"UČÍ SE", airnone:"zatím neposouzeno", airfresh:"po zápisu, nic naučeno", airreg:"regulátor", airword:"naučená hodnota", airband:"pásmo", airsteps:"zbývá kroků", airhold:{stopped:"motor stojí", moving:"jízda", pedal:"plyn", ac:"klima zapnutá – nečte se", settling:"ustálení 20 s", cold:"voda pod 85,5 °C"},
         dalert:"Poškozené rámce v záznamu – zkontroluj zem USBtinu (GND na konektor B MFD), jinak notebook z nabíječky" },
   en: { rpm:"engine speed", speed:"road speed", coolant:"coolant", oil:"oil", intake:"intake air",
         stop:"stop", loadspark:"load / spark", rough:"roughness by cylinder (202), the minute's average", nowv:"now", shares:"each cylinder's share at idle (as on the MFD)", weakest:"weakest cylinder",
@@ -254,6 +256,7 @@ const T = {
         faults:"faults", nofault:"fault memory empty", ago:"s since the last frame",
         left:"left", min:"min", auto:"auto", loading:"Reading the capture…", goal:"Goal: intake air", flag:"throttle switch", fclosed:"CLOSED", fopen:"OPEN", fmin:"× a min", fstep:"spark step", front:"front probe", rear:"rear probe", a_add:"032 idle", a_mul:"032 part load", lam:"controller", ihmin:"the minute's mean", caught:"caught", kdrive:"whole drive: largest retard (knocks) by cylinder", rel:"release", crcbad:"CRC wrong, not read", stage:"status age", trimon:"TRIM ON",trimnow:"learning now",trimwait:"waiting",trimwhy:{speed:"driving",rpm:"above 1,200 rpm",band1:"band 1 not learnt",lambda:"lambda loop open"},trimoff:"TRIM OFF",trimcyl:"the cylinders' trim: against the map (steps), the window's roughness",window:"window",gap:"gap",dead:"dead band",settle:"settling",stlost:"STATUS 0x6B2 LOST – the four are not borne out, the engine running without it for", reached:"reached – the stop can start", now:"now", clean:"frames clean", atstart:"at the key", damaged:"DAMAGED FRAMES",
         tank:"tank", reserve:"reserve", tune:"TUNING", tspark:"spark and the step in it", tfuel:"fuel and the step in it, by cylinder", tstep:"step", tnow:"now", tload:"load", tfullw:"full throttle", tpartw:"part throttle", tbetween:"between the maps", tpart:"part throttle", tlow:"full to 3,000", thigh:"full from 4,000", tmap:"by the map", tband:"IN THE BAND", tnoband:"outside the band read", tfell:"THE GUARD FELL", tfell2:"no step added until the key", tlost:"THE STEPS DO NOT READ", tkind:{DEFAULT:"the image's own", TEMP:"until the ignition goes off", KEPT:"kept over the key", FAULT:"AT NOUGHT AFTER A FAULT"}, treq:"request", tdrive:"the drive's most",
+        airl:"idle air", airyes:"LEARNT", airno:"LEARNING", airnone:"not judged yet", airfresh:"after a write, nothing learnt", airreg:"regulator", airword:"learnt value", airband:"band", airsteps:"steps left", airhold:{stopped:"engine stopped", moving:"driving", pedal:"pedal", ac:"A/C on – not read", settling:"settling 20 s", cold:"coolant under 85.5 °C"},
         dalert:"Damaged frames in the capture – check the USBtin's GND lead to the MFD's connector B, else the laptop off its charger" } }[LANG];
 document.querySelectorAll("[data-t]").forEach(e => e.textContent = T[e.dataset.t]);
 
@@ -301,6 +304,26 @@ const windowLine = w => {
     + (w.gap != null ? ` · ${T.gap} ${num(w.gap, 2)} (${T.dead} ${num(w.dead, 1)})${step}` : "")
     + (w.settle ? ` · ${T.settle} ${w.settle}` : "") + `</div>`;
 };
+// the idle's air (idleair.py): the verdict in colour only where an idle or
+// the learnt word's reset value bears it out -- before that the converter's
+// Learn says 2 by default, and the page says "not judged yet"; then the
+// regulator (055.2) now against the band, the learnt word (055.3), the
+// ECU's steps of 0.28 g/s still to come, or why the idle is not being read
+function airText(a) {
+  if (!a) return "";
+  const sg = x => x == null ? "–" : (x > 0 ? "+" : "") + num(x, 2);
+  const judged = a.basis == "idle" || a.basis == "fresh";
+  const verdict = !judged ? `<span class="dim">${T.airnone}</span>`
+    : `<span class="${a.learnt ? "ok" : "warn"}" style="font-weight:700">${a.learnt ? T.airyes : T.airno}</span>`
+      + (a.basis == "fresh" && !a.word ? ` <span class="dim">(${T.airfresh})</span>` : "");
+  const inband = a.reg != null && Math.abs(a.reg) <= a.band;
+  let out = `<span class="dim">${T.airl}:</span> ${verdict} · ${T.airreg} `
+    + `<span class="${a.hold ? "dim" : inband ? "ok" : "warn"}">${sg(a.reg)} g/s</span>`
+    + ` <span class="dim">(${T.airband} ±${num(a.band, 2)}) · ${T.airword} ${sg(a.word)} g/s</span>`;
+  if (a.steps) out += ` · ${T.airsteps} ${a.steps}`;
+  else if (a.steps == null && a.hold) out += ` · <span class="dim">${T.airhold[a.hold]}</span>`;
+  return out;
+}
 const num = (x, d=0) => x == null ? "–" : x.toFixed(d).replace(".", LANG == "cs" ? "," : ".").replace("-", "−");
 const $ = id => document.getElementById(id);
 const html = (id, h) => { const e = $(id); if (e._h !== h) { e._h = h; e.innerHTML = h; } };
@@ -589,6 +612,7 @@ function render(s) {
   // the display's figure, live; the minute's mean beside it (lower is calmer)
   text("ih", s.ih == null ? "–" : `${s.ih}`);
   text("ih_note", s.ih_min == null ? "" : `${T.ihmin} ${s.ih_min}`);
+  html("idleair", airText(s.idleair));
 
   // the green bar for five minutes at most (the owner, 21/12/2026: longer
   // it only gets in the way); none after a reload once they have passed
