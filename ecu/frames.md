@@ -2,7 +2,8 @@
 
 **In release 10 (`README.md`, *The frames made anew and the tuning over
 CAN*), in the car since 23/12/2026 and read on `120`–`130`; release 11 adds
-`0x6B6`'s page 9; the
+`0x6B6`'s page 9; **release 12, built 25/12 and to be written,
+puts the idle's two settings into the four bytes that were spare**; the
 tools read them (`tools/busframes.py`), and `tools/firstlook.py` holds each
 cell to where it stands with the engine stopped, before the first start.** The images to release 9 send `0x6B0`, `0x6B1`,
 `0x6B2` and `0x6B3` (`README.md`); this design keeps `0x6B2` and puts three
@@ -88,7 +89,7 @@ counter mod 4 + 1.
   b3-4  C4CE     idle_learnt    the learnt idle air (055.3), about 0x8000
   b5    00C5     idle_c5        the idle's states: bits 6 and 0 are 055.4's
   b6    00C4     idle_c4        the idle's states: bit 1 is 055.4's
-  b7    -        spare2         sent as 0
+  b7    C74E     trial_kept     the idle's setting kept for every start, 128 + it; 0 none (m59try.py; 0 to release 11)
 0x6B6 page 3
   b1    C804     loop_front     the front lambda loop's states (030.1)
   b2    C873     loop_rear      the rear loop's states (030.2)
@@ -108,7 +109,7 @@ counter mod 4 + 1.
   b1-2  C12C     run_time       the ECU's running time, a count every six minutes
   b3-4  CD2A     since          100.3's word
   b5-6  CC18     misf_sum       014.3's own sum
-  b7    -        spare5         sent as 0
+  b7    C755     trial_left     what is left of the order's block, 2.56 s a unit (0 to release 11)
 0x6B6 page 6  the fault memory
 0x6B6 page 7
   b1    C730     tune0          the tuning's record
@@ -132,8 +133,8 @@ counter mod 4 + 1.
   b3    map      own4           for cylinder 4
   b4    map      own2           for cylinder 2
   b5    E8A2     scan           the A/D scan's place as 0x6B4 took the front probe: a pointer's low byte, A2 + 4 an entry
-  b6    -        spare9a        sent as 0
-  b7    -        spare9b        sent as 0
+  b6    E8A3     trial_now      the idle's setting in force: bits 1-0 the last tooth's gain, 2 the curves halved, 5-3 the injection's teeth; bit 7 an order of two settings runs (0 to release 11)
+  b7    E8A6     trial_block    4 x the order's block, from 0 -- or 4 x why the last one ended (0 to release 11)
 ```
 
 **Page 6, the fault memory**, is `0x6B1`'s page 5 as it was: b1 the records,
@@ -158,6 +159,27 @@ says, whatever was saved in the ECU or trimmed by it since.
   the front probe on every tenth; where it stands as `0x6B4` takes the
   probe says how old that sample is (`m59bus.scan_age()`, 0 to 9 ms). `0x6B3` carried it to release 9; without it `120`–`130`'s probe
   has no age.
+
+**The idle's setting, from release 12** (`m59try.py`; `README.md`, *The
+idle's settings, tried against each other*): the four bytes to release 11 sent
+as 0. While nothing is asked of release 12 the first is 1, `tooth48`, which
+it runs by itself, and the other three 0. A converter to 8.0 reads none of
+the four.
+
+- **`trial_now`**, page 9: bits 5–0 the setting in force, 0 to 63 (0 is
+  release 11's idle); bit 7 set while an order of two settings runs.
+- **`trial_block`**, page 9, a multiple of 4: with an order running four times
+  the block that runs, from 0; with none, four times why the last one ended —
+  0 none since the key, 1 it went through, 2 a request ended it, 3 the car
+  left the standing idle, 4 a cell of it was not whole.
+- **`trial_left`**, page 5: with an order running how much of its block is
+  left, in 2.56 s.
+- **`trial_kept`**, page 2: the setting kept for every later start, with bit
+  7 on it — `80` is release 11's idle, asked for and kept; `00` is nothing
+  kept: the image's own runs.
+
+A page comes every 360 ms, and a block's number and its setting stand on one
+page: a switch is known to 0.36 s. `m59try.read()` reads the four.
 
 ## What it costs and what is lost
 
@@ -185,7 +207,10 @@ bytes, b6 a number other than the last one's, b7 the CRC-8 over the seven.
 | `71` CELL | one cell to a step | the cell, 0–21 | the step, signed, at most one from where it stands |
 | `72` LOAD | a numbered set from the flash into the correction | the set | 0 |
 | `73` KEEP | the correction as it stands, for every later start | 0 | 0 |
+| `74` TRY | from release 12: two of the idle's settings against each other. b4 the block's length in 2.56 s, 1–255; b5 the blocks, even, 2–64. Four noughts end the order that runs | setting A, 0–63 | setting B, 0–63 |
+| `75` STAND | from release 12: one setting for this and every later start, 0 release 11's idle, kept like any other; ends an order. b4, b5 0 | the setting | 0 |
 
 Taken before the start, or with the engine running while the car stands at
-the idle; refused otherwise, and the record's b0 bit 2 says so. **`tools/ecutune.py`
+the idle (an order, TRY, with the engine running alone); refused otherwise,
+and the record's b0 bit 2 says so. **`tools/ecutune.py`
 sends one**, on the owner's word alone, each time, as every write to the bus.

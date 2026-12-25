@@ -457,7 +457,8 @@ def tel8(ring=True):
 # ---- `...-tel9`: the frames designed anew (`m59bus.py`; frames.md; the
 # owner, 23/12/2026)
 TUNE_KEY = ord("T")               # b0 of a request on `CLEAR_ID` for the tuning
-TUNE_ROOM = (0xC730, 0xC750)      # its bytes of the kept window (`m59tune.py`)
+TUNE_ROOM = (0xC730, 0xC757)      # its bytes of the kept window (`m59tune.py`), and from C74E
+#                                   on the idle's setting and its order (`m59try.py`)
 TRIM9 = 0x230D0                   # `TRIM` from version 2 of its code on (`tel9_code.json`): the
 #                                   ring's place is free, and the step of two needs the room
 SCAN_AT = OBJ + 0x12              # object 10's first arbitration byte, E8A2 (the object is never
@@ -468,9 +469,11 @@ _TEL9 = False
 def _cells9():
     """The memory cells `...-tel9`'s frames and tuning write, and nothing
     before them does: objects 9, 11 and 14, the two cells of `REST`'s
-    turn, the tuning's room in the kept window."""
+    turn, the tuning's room in the kept window, and the idle's setting,
+    its complement and its order's block (`m59try.py`)."""
     return {*range(OBJ, OBJ + 15), *range(OBJ2, OBJ2 + 15), *range(OBJ6, OBJ6 + 15),
-            SPARE6, SHOWN, SCAN_AT, *range(*TUNE_ROOM)}
+            SPARE6, SHOWN, SCAN_AT, *range(*TUNE_ROOM),
+            OBJ + 0x13, OBJ + 0x14, OBJ + 0x16}
 
 
 def _tick():
@@ -485,6 +488,12 @@ def _tune(entry):
     """The logical address of one of the tuning's four ways in, bank 8."""
     import m59tune
     return m59tune.ENTRY[entry]
+
+
+def _try():
+    """The idle's settings and their order (`m59try.py`)."""
+    import m59try
+    return m59try
 
 
 @contextlib.contextmanager
@@ -1373,6 +1382,8 @@ def build_sel():
     a.call("apply")
     if _TEL9:
         a.lcall(_tune("boot"))           # the tuning's record: the kept one or the default
+        a.clrb(F7)
+        a.lcall(_try().TRAMP9)           # the idle's setting: the kept one or none
     a.ldb_mem(F7, TEL6_DATA + 2)
     a.stb_mem(F7, ST_RELEASE)
     a.stb_mem(0x00, ST_NUMBER)
@@ -2983,6 +2994,7 @@ def placed(running=False, second=False, data=None):
                           {m59tune.SPARK_HOOK: m59tune.spark_call()}))
             if data is None:
                 parts.append((m59tune.DATA, m59tune.data_bytes(), {}))
+            parts += _try().placed()
     return parts
 
 

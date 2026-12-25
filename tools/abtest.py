@@ -1,0 +1,568 @@
+#!/usr/bin/env python3
+"""Two settings of the idle against each other in one stop: what the ECU's
+own changing between them says.
+
+Written 24/12/2026 with the image that changes them (release 12 on,
+`ecu/m59try.py`; ecu/README.md, *The idle's settings, tried against each
+other*). `ecutry.py --try A B` asks for the order; the ECU then goes A B B
+A B A A B ... by itself and names the block and the setting on 0x6B6 three
+times a second. This reads them off a capture, one still being written too.
+
+    python tools/abtest.py CAPTURE --wheel            # the crank wheel's two constants
+    python tools/abtest.py CAPTURE                    # what is there so far
+    python tools/abtest.py CAPTURE --lang cs          # its last line for the car
+    python tools/abtest.py CAPTURE CAPTURE2           # the same two settings in two stops
+    python tools/abtest.py CAPTURE --pairs            # and every pair of blocks
+
+**First the wheel** (`--wheel`, a warm stop at any setting). The settings
+with the last tooth lean on the one before the ECU's mark, and
+the wheel makes that tooth read quicker than the half turn before cylinders
+1 and 4, slower before 2 and 3: two constants measured on this car and
+built into the code (`m59try.WHEEL`). The ECU sends its timed spark in
+eighths of that very tooth, so an ordinary idle shows both, from release 10
+on; with the tooth in the spark its share is worked out of the byte first.
+RIGHT, exit 0: each within `WHEEL_OFF` rpm of the one built in; NOT RIGHT,
+exit 1: further off, or the two the wrong way round -- then the idle is put
+at 0 (`ecutry.py --stand 0`) until the constants are read anew: the gain is
+lost and the spark can stand 9 degrees apart between the halves; 2: not
+enough heard. **And in an order, from its first block with the last tooth in
+the spark**: the spark fired by half against the formula; the halves
+`SPARK_APART` degrees apart and more is a STOP.
+
+**How it is read.** The first `--drop` seconds of a block are left out.
+Blocks 0 and 1, 2 and 3, ... are a pair, one of A and one of B, in turned
+order: a pair's difference B less A is free of what drifts, and **the
+error is the pairs' own scatter**, no model of the engine. **The radiator
+fan is held apart**: it comes on by itself for some twenty seconds in
+every hundred, seen in the supply, and calms the idle by more than a
+setting may; what it does is measured inside the blocks that have it on
+and off, and that step is taken off the strokes with it on. (Strokes set
+only against their like would lose a pair in five: a short block can be
+the fan's whole.)
+
+**What is read**: the scatter of the stroke-to-stroke step, the steady
+pattern of the four strokes taken off (the figure with the least error,
+the one the verdict goes by); `IdleHealth` over the block, unfiltered; the
+falls of more than 8 and 10 rpm from one stroke to the next; the slow
+swing, 0.5 to 1.2 Hz; the misfires the ECU counted; its spark and the
+engine speed, which say what the change cost. **The misfires are no
+yardstick between a setting with the last tooth and one without**: the
+spark steps in sooner, a weak stroke reads less rough and fewer are
+counted without a better burn (docs/proposals.md C42); the row says so.
+
+**The verdict**, one line at the end. *B calmer* (or A) where the steps or
+`IdleHealth` part by more than the 99 % interval and the other does not
+speak against it: the capture is looked at again and again while it grows,
+so the usual 95 % would be fooled too often. *No difference* where the
+steps' 90 % interval lies inside +-`--least` per cent (the usual test that
+two things are alike). Else *not enough yet*, and about how long still.
+Under eight pairs it is always that.
+
+**What it can see** (the warm stands of `94`-`132`, 353 minutes, read as if
+an order had run in them with nothing changed): with blocks of 23 to 26 s
+the steps part by some 9 % from one half of a pair to the other, so 25
+minutes know them to 1.5 % (one standard error), `IdleHealth` to 2.9; with
+blocks of a minute to 2.0 and 3.0, of two minutes to 2.9 and 3.7. The
+fan not looked at: 2.0 and 4.3.
+"""
+import argparse
+import math
+import os
+import statistics
+import sys
+
+import busframes
+import canlog
+import cylscan
+import ecuframe
+import m59try
+from ecuframe import m59tel
+
+DROP_S, LEAST = 5.0, 5.0
+#: Strokes a block must have to be read, and a part of it with the fan on
+#: or off; the blocks with both that its step is measured in; the pairs
+#: before anything is said.
+STROKES, PART, FAN_BLOCKS, PAIRS = 100, 40, 3, 8
+DEADBAND = 3.0                          # rpm, IdleHealth's own (canfuel's idledips.py)
+SWING = (0.5, 1.2)                      # Hz
+WINDOW_S, RATE = 12.0, 20.0             # the swing's windows, half over each other, and its samples
+#: The fan in the supply (raw, 0.07 V a unit): this far under the level of
+#: the minute and a half about it; looked for on the medians of 3.5 s.
+FAN_DROP, FAN_HALF_S, FAN_LEVEL = 1.3, 45.0, 0.65
+FAN_EDGE_S = 1.0                        # either side of its edges nothing is read
+#: The wheel's check: the strokes of a half it wants, at these speeds; how
+#: far a constant may stand from the one built in (rpm: from stop to stop
+#: they moved by 0.5, with the A/C on by 2, over 840 rpm by 7); how far
+#: apart the two halves' sparks may stand from their formula (degCA).
+WHEEL_STROKES, WHEEL_RPM = 150, (765, 830)
+WHEEL_OFF, SPARK_APART = 4.0, 2.0
+HALVES = ("1 and 4", "2 and 3")         # by the place in the firing order, 1-3-4-2, even and odd
+
+FIGURES = (
+    ("steps", "the steps' scatter, rpm", "rozptyl kroků, ot/min", 2),
+    ("health", "IdleHealth", "IdleHealth", 1),
+    ("falls8", "falls over 8 rpm, of 1,000", "propady přes 8 ot/min, z 1 000", 1),
+    ("falls10", "falls over 10 rpm, of 1,000", "propady přes 10 ot/min, z 1 000", 1),
+    ("swing", "slow swing 0.5-1.2 Hz, rpm", "pomalé houpání 0,5-1,2 Hz, ot/min", 2),
+    ("misf", "the ECU's misfires a minute", "vynechání podle jednotky, za min", 2),
+    ("spark", "the spark, deg before TDC", "předstih, ° před HÚ", 2),
+    ("rpm", "engine speed, /min", "otáčky, 1/min", 1),
+)
+
+
+def blocks_of(second):
+    """[[(its number, setting, from, to)] of every order seen]: a block
+    from the first reading that names it to the last."""
+    orders = []
+    for t, s in busframes.trials(second):
+        if not s["runs"]:
+            if orders and orders[-1]:
+                orders.append([])
+            continue
+        n = s["block"]
+        if not orders or (orders[-1] and n < orders[-1][-1][0]):
+            orders.append([])
+        order = orders[-1]
+        if order and order[-1][0] == n:
+            order[-1][3] = t
+        else:
+            order.append([n, s["setting"], t, t])
+    return [[tuple(b) for b in o] for o in orders if o]
+
+
+def fan(second, t0, t1):
+    """[(from, to)] with the radiator fan on between `t0` and `t1`, by the
+    supply's fall."""
+    got = [(t, v) for t, v in ecuframe.series(second, "supply") if t0 <= t <= t1]
+    if len(got) < 20:
+        return []
+    ts = [t for t, _ in got]
+    step = statistics.median(b - a for a, b in zip(ts, ts[1:])) or 0.36
+    half, wide = max(1, round(1.75 / step)), max(5, round(FAN_HALF_S / step))
+    v = [x for _, x in got]
+    m = [statistics.fmean(sorted(v[max(0, i - half):i + half + 1])[half // 2:-(half // 2) or None])
+         for i in range(len(v))]
+    out = []
+    for i, x in enumerate(m):
+        near = sorted(m[max(0, i - wide):i + wide + 1])
+        if x - near[int(FAN_LEVEL * (len(near) - 1))] < -FAN_DROP:
+            if out and ts[i] - out[-1][1] < 3.0:
+                out[-1][1] = ts[i]
+            else:
+                out.append([ts[i], ts[i]])
+    return [(a - half * step / 2, b + half * step / 2) for a, b in out if 6.0 <= b - a <= 70.0]
+
+
+def marks(rows, bursts, second, spans):
+    """[(t, the setting in force, the place in the firing order, the half
+    turn's speed at the mark before and at this one in quarters of a rpm,
+    the spark's byte, `7E`, the speed asked for)] of every mark in `spans`
+    that 0x6B4 and 0x280 showed whole: the frames of the second pass behind
+    a mark and later hold its counter, its spark and its speed."""
+    spark = {r.t: r.fields["spark"] for r in second if "spark" in r.fields}
+    slow = {k: ecuframe.series(second, k) for k in ("spark_all", "idle_set")}
+    tried = [(t, s["setting"]) for t, s in busframes.trials(second)] or [(-1, 0)]    # release 10: no page 9, no setting
+    cells = [dict(at=0, seen=v) for v in (slow["spark_all"], slow["idle_set"], tried)]
+    out, group, before, b = [], [], None, 0
+    for r in rows:
+        if r.page != busframes.FAST or r.t not in spark:
+            continue
+        place = r.fields["cyl"]
+        if group and (place != group[-1][1] or r.t - group[-1][0] > 0.05):
+            t, was, byte = group[-1]
+            while b + 1 < len(bursts) and bursts[b + 1][0] <= t:
+                b += 1
+            near = min(bursts[b:b + 2], key=lambda x: abs(x[0] - t), default=(-9, 0))
+            speed = round(4 * near[1]) if len(group) > 1 and abs(near[0] - t) < 0.006 else None
+            if speed and before and any(a <= t < z for a, z in spans):
+                have = []
+                for c in cells:
+                    while c["at"] < len(c["seen"]) and c["seen"][c["at"]][0] <= t:
+                        c["at"] += 1
+                    have.append(c["seen"][c["at"] - 1][1] if c["at"] else None)
+                if None not in have:
+                    out.append((t, have[2], was, before, speed, byte, have[0], have[1]))
+            follows = (place - was) % 4 == 1 and r.t - group[0][0] < 0.06
+            before, group = (speed if follows else None), []
+        group.append((r.t, place, spark[r.t]))
+    return out
+
+
+def by_half(seen, tooth=None):
+    """[(the last tooth less its half turn, rpm; the spark fired less the
+    formula's, degCA; the strokes)] of the two `HALVES`, of `marks()` at
+    settings with the last tooth in the spark (`tooth` True), without it
+    (False), or at any (None)."""
+    got = [([], []), ([], [])]
+    for _, s, place, before, speed, byte, spark, target in seen:
+        gain, half, _ = m59try.fields(s)
+        if (tooth is not None and bool(gain) != tooth or not target
+                or not WHEEL_RPM[0] <= speed / 4 <= WHEEL_RPM[1]):
+            continue
+        time = m59try.timed(before, spark, target, half)
+        if not 64 < byte < 112:                       # held to the ECU's 8 and 14 teeth
+            continue
+        wheel, g = m59try.WHEEL[place & 1] / 4, gain
+        # the spark is sent as 8 x time / the tooth, and the time has g x (tooth - ...) in it
+        eighth = 125000 * (byte + 0.5)
+        if g:
+            p = time - g * (before / 4 + wheel)
+            tooth_rpm = (math.sqrt(p * p + 4 * g * eighth) - p) / (2 * g)
+        else:
+            tooth_rpm = eighth / time
+        if abs(tooth_rpm - speed / 4 - wheel) > 40:   # not a spark by time, or a mark lost
+            continue
+        foretold = (time + g * (speed - before) / 4) * (speed / 4 + wheel) / 125000
+        got[place & 1][0].append(tooth_rpm - speed / 4)
+        got[place & 1][1].append(0.75 * (byte + 0.5 - foretold))
+    return [(statistics.fmean(a), statistics.fmean(b), len(a)) if a else (None, None, 0)
+            for a, b in got]
+
+
+def halves_line(got, lang, each):
+    """`by_half()`'s two as one phrase, `each(k, its three)` the figure."""
+    names = [h.replace(" and ", " a ") if lang == "cs" else h for h in HALVES]
+    return ", ".join(f"{names[k]} {each(k, g)}" for k, g in enumerate(got))
+
+
+def wheel(path, lang="en", out=sys.stdout, frames=None):
+    """`--wheel`: the wheel's two constants as this capture's standing
+    idles show them, beside the two built in; 0 right, 1 not right, 2 not
+    enough heard."""
+    if frames is None:
+        frames = canlog.parse_file(path)
+    rows, bursts, second = ecuframe.read_both(path, frames)
+    spans = [(r.T[1], r.T[-1]) for r in cylscan.idle_runs(cylscan.read(path, frames))]
+    got = by_half(marks(rows, bursts, second, spans))
+    cs = lang == "cs"
+    n = min(g[2] for g in got)
+    if n < WHEEL_STROKES:
+        print((f"KOLO ZATÍM NEPŘEČTENO: {n} zážehů na půlku kola, chce to {WHEEL_STROKES} při "
+               f"{WHEEL_RPM[0]}-{WHEEL_RPM[1]} ot/min, stojící auto." if cs else
+               f"THE WHEEL NOT READ YET: {n} sparks a half of it, {WHEEL_STROKES} wanted at "
+               f"{WHEEL_RPM[0]}-{WHEEL_RPM[1]} rpm, standing."), file=out)
+        return 2
+    line = halves_line(got, lang, lambda k, g:
+                       f"{number(g[0], 1, lang, True)} ({'v kódu' if cs else 'built in'} "
+                       f"{number(m59try.WHEEL[k] / 4, 1, lang, True)})")
+    turned = got[0][0] < got[1][0]
+    right = not turned and all(abs(g[0] - m59try.WHEEL[k] / 4) <= WHEEL_OFF for k, g in enumerate(got))
+    what = (f"poslední zub proti půlotáčce, ot/min: válce {line}; {n} zážehů na půlku" if cs else
+            f"the last tooth less its half turn, rpm: cylinders {line}; {n} sparks a half")
+    if right:
+        print(f"KOLO SEDÍ: {what}." if cs else f"THE WHEEL IS RIGHT: {what}.", file=out)
+        return 0
+    why = (("půlky jsou prohozené" if cs else "the halves are the wrong way round") if turned else
+           (f"víc než {WHEEL_OFF:.0f} ot/min vedle" if cs else f"more than {WHEEL_OFF:.0f} rpm off"))
+    print(f"KOLO NESEDÍ, VOLNOBĚH NA 0 ({why}): {what}." if cs else
+          f"THE WHEEL IS NOT RIGHT, THE IDLE TO 0 ({why}): {what}.", file=out)
+    return 1
+
+
+def swing_power(run, spans):
+    """(the power of the engine speed in `SWING` over `spans` [(from, to)],
+    rpm^2, the windows it is the mean of)."""
+    n = int(WINDOW_S * RATE)
+    hann = [0.5 - 0.5 * math.cos(2 * math.pi * (k + 0.5) / n) for k in range(n)]
+    norm = sum(w * w for w in hann)
+    bins = range(math.ceil(SWING[0] * WINDOW_S - 1e-9), math.floor(SWING[1] * WINDOW_S + 1e-9) + 1)
+    waves = [[(math.cos(2 * math.pi * b * k / n), math.sin(2 * math.pi * b * k / n))
+              for k in range(n)] for b in bins]
+    got = []
+    for a, z in spans:
+        while a + WINDOW_S <= z + 0.5:
+            i, _ = run.span(a - 0.2, z)
+            i, x = max(i, 1), []
+            for k in range(n):
+                t = a + k / RATE
+                while i + 1 < len(run) and run.T[i] < t:
+                    i += 1
+                p, q = run.T[i - 1], run.T[i]
+                part = 0.0 if q <= p else min(max((t - p) / (q - p), 0.0), 1.0)
+                x.append(run.R[i - 1] + part * (run.R[i] - run.R[i - 1]))
+            mean = statistics.fmean(x)
+            x = [(v - mean) * w for v, w in zip(x, hann)]
+            got.append(sum(2 * (sum(v * c for v, (c, _) in zip(x, wave)) ** 2
+                                + sum(v * s for v, (_, s) in zip(x, wave)) ** 2)
+                           for wave in waves) / (n * norm))
+            a += WINDOW_S / 2
+    return (statistics.fmean(got) if got else None), len(got)
+
+
+def cut_out(spans, holes, edge=FAN_EDGE_S):
+    """`spans` without `holes` and `edge` seconds round each."""
+    for a, b in holes:
+        spans = [s for x, y in spans
+                 for s in ((x, min(y, a - edge)), (max(x, b + edge), y)) if s[1] - s[0] > 1.0]
+    return spans
+
+
+def figures(run, spans, sparks, misfires):
+    """What a stretch says: ({figure: value}, the strokes in it); None
+    under `PART` strokes."""
+    step, held = [[], [], [], []], []
+    for a, b in spans:
+        i, j = run.span(a, b)
+        for k in range(max(i, 1), j):
+            if run.S[k] is not None and not run.cut[k]:
+                step[k % 4].append(run.S[k])
+                held.append(run.R[k])
+    n = len(held)
+    if n < PART or min(map(len, step)) < PART // 8:
+        return None
+    rest = [s - statistics.fmean(q) for q in step for s in q]
+    power, windows = swing_power(run, spans)
+    inside = lambda t: any(a <= t < b for a, b in spans)  # noqa: E731
+    lit = [v for t, v in sparks if inside(t)]
+    out = {"steps": math.sqrt(sum(r * r for r in rest) / (n - 4)),
+           "health": 50 * statistics.fmean(max(0.0, abs(s) - DEADBAND) for q in step for s in q),
+           "falls8": 1000 * sum(r < -8 for r in rest) / n,
+           "falls10": 1000 * sum(r < -10 for r in rest) / n,
+           "misf": 60 * sum(x for t, x in misfires if inside(t)) / sum(b - a for a, b in spans),
+           "rpm": statistics.fmean(held)}
+    if windows:
+        out["swing"] = math.sqrt(power)
+    if lit:
+        out["spark"] = statistics.fmean(lit)
+    return out, n
+
+
+def without_fan(blocks):
+    """{its number: ({figure: value}, the share of its strokes with the fan
+    on)} of {number: (`figures()` with the fan off, on)}: what the fan does
+    to each figure, the mean of the blocks that have both, taken off the
+    strokes with it on -- or those left out where too few say it."""
+    step = {}
+    for key, *_ in FIGURES:
+        both = [(on[0][key] - off[0][key], off[1] * on[1] / (off[1] + on[1]))
+                for off, on in blocks.values() if off and on and key in off[0] and key in on[0]]
+        if len(both) >= FAN_BLOCKS:
+            step[key] = sum(d * w for d, w in both) / sum(w for _, w in both)
+    out = {}
+    for n, (off, on) in blocks.items():
+        got = {}
+        for key, *_ in FIGURES:
+            parts = [(off[0][key], off[1])] if off and key in off[0] else []
+            if on and key in on[0] and key in step:
+                parts.append((on[0][key] - step[key], on[1]))
+            if key == "swing" and parts or sum(w for _, w in parts) >= STROKES:
+                got[key] = sum(v * w for v, w in parts) / sum(w for _, w in parts)
+        if "steps" in got:
+            out[n] = got, (on[1] if on else 0) / ((on[1] if on else 0) + (off[1] if off else 0))
+    return out
+
+
+def pairs_of(path, drop=DROP_S, frames=None):
+    """[dict(a, b -- the two settings --, order, blocks -- (a's, b's) number
+    --, fan -- the share of it in the two --, got -- {figure: (A, B)})] of a
+    capture; what was seen: [(the order's settings, blocks, seconds)]; and
+    `marks()` in the blocks with the last tooth in the spark."""
+    if frames is None:
+        frames = canlog.parse_file(path)
+    data = cylscan.read(path, frames)
+    rows, bursts, second = ecuframe.read_both(path, frames)
+    orders = blocks_of(second)
+    if not orders:
+        return [], [], []
+    runs = cylscan.idle_runs(data)
+    sparks = [(t, m59tel.scaled2("spark", v)) for t, v in ecuframe.series(second, "spark")]
+    misfires = [x for got in ecuframe.misfires(rows).values() for x in got]
+    out, seen = [], []
+    with_tooth = marks(rows, bursts, second, [(t0 + 0.5, t1) for order in orders
+                                              for _, s, t0, t1 in order if m59try.fields(s)[0]])
+    for o, order in enumerate(orders):
+        settings = [{s for n, s, _, _ in order if m59try.turn(n) == w} for w in (0, 1)]
+        if max(map(len, settings)) > 1:
+            raise SystemExit(f"{path}: an order names more than two settings: read the capture")
+        a, b = (next(iter(s), None) for s in settings)
+        seen.append(((a, b), len(order), order[-1][3] - order[0][2]))
+        fans = fan(second, order[0][2] - FAN_HALF_S, order[-1][3] + FAN_HALF_S)
+        read = {}
+        for n, _, t0, t1 in order:
+            run = next((r for r in runs if r.T[1] <= t0 + drop < r.T[-1]), None)
+            if run is None or b is None:
+                continue
+            span = (t0 + drop, min(t1, run.T[-1]))
+            on = [(max(x, span[0]), min(y, span[1])) for x, y in fans if y > span[0] and x < span[1]]
+            read[n] = [figures(run, s, sparks, misfires) for s in (
+                cut_out([span], on),
+                [(x + FAN_EDGE_S, y - FAN_EDGE_S) for x, y in on if y - x > 2 * FAN_EDGE_S])]
+        read = without_fan(read)
+        for n in range(0, max(read, default=-1) + 1, 2):
+            if n in read and n + 1 in read:
+                one, two = (n, n + 1) if not m59try.turn(n) else (n + 1, n)
+                out.append(dict(a=a, b=b, order=o, blocks=(one, two),
+                                fan=(read[one][1] + read[two][1]) / 2,
+                                got={k: (v, read[two][0][k]) for k, v in read[one][0].items()
+                                     if k in read[two][0]}))
+    return out, seen, with_tooth
+
+
+def student(p, df):
+    """The two-sided `p` point of Student's t (0.95, 0.99) with `df`
+    degrees of freedom: from the normal's by its expansion, within 3 % from
+    three on."""
+    z = statistics.NormalDist().inv_cdf(0.5 + p / 2)
+    return (z + (z ** 3 + z) / (4 * df) + (5 * z ** 5 + 16 * z ** 3 + 3 * z) / (96 * df ** 2)
+            + (3 * z ** 7 + 19 * z ** 5 + 17 * z ** 3 - 15 * z) / (384 * df ** 3))
+
+
+def differences(pairs):
+    """{figure: (A, B, B - A, the standard error, the pairs)} over the
+    pairs, each counting alike; None for the error of a single one."""
+    out = {}
+    for key, *_ in FIGURES:
+        got = [p["got"][key] for p in pairs if key in p["got"]]
+        if not got:
+            continue
+        d = [b - a for a, b in got]
+        out[key] = (statistics.fmean(a for a, _ in got), statistics.fmean(b for _, b in got),
+                    statistics.fmean(d),
+                    statistics.stdev(d) / math.sqrt(len(d)) if len(d) > 1 else None, len(d))
+    return out
+
+
+def judged(diff, least=LEAST):
+    """("B", "A", "none" or "more", the pairs still wanted for "more")."""
+    if "steps" not in diff or diff["steps"][4] < PAIRS:
+        return "more", PAIRS - (diff["steps"][4] if "steps" in diff else 0)
+    parts = []
+    for key in ("steps", "health"):
+        a, _, d, se, n = diff[key]
+        parts.append((d, d / (student(0.99, n - 1) * se) if se else math.copysign(math.inf, d)))
+    for sign, name in ((-1, "B"), (1, "A")):
+        if (any(z * sign >= 1 for _, z in parts)
+                and all(d * sign > 0 or abs(z) < 0.5 for d, z in parts)):
+            return name, 0
+    a, _, d, se, n = diff["steps"]
+    reach = 100 * student(0.95, n - 1) * se / a
+    if abs(100 * d / a) + 100 * student(0.90, n - 1) * se / a <= least:
+        return "none", 0
+    goal = max(least - abs(100 * d / a), abs(100 * d / a) / 1.4, 1.0)      # one of the two will do
+    return "more", max(1, math.ceil(n * (reach / goal) ** 2) - n)
+
+
+def number(v, digits, lang, signed=False):
+    text = f"{v:{'+' if signed else ''},.{digits}f}"
+    return text.replace(",", " ").replace(".", ",") if lang == "cs" else text
+
+
+def last_line(diff, least, pair_min, names, lang="en"):
+    """The verdict in a line."""
+    verdict, more = judged(diff, least)
+    if "steps" not in diff:
+        return ("ZATÍM MÁLO: žádný celý pár bloků." if lang == "cs" else
+                "NOT ENOUGH YET: no whole pair of blocks.")
+    f = lambda v, n=1: number(v, n, lang)  # noqa: E731
+    a, b, d, se, n = diff["steps"]
+    ha, hb = diff["health"][:2]
+    reach = 100 * student(0.95, n - 1) * se / a if se is not None else float("nan")
+    share = f"{'+' if d >= 0 else '−'}{f(abs(100 * d / a))} % ± {f(reach)}"
+    names = {"A": f"A ({names[0]})", "B": f"B ({names[1]})"}
+    if lang == "cs":
+        what = f"kroky B proti A {share}, IdleHealth {f(ha)} → {f(hb)}, {n} párů bloků"
+        return {"B": f"{names['B']} JE KLIDNĚJŠÍ: {what}.",
+                "A": f"{names['A']} JE KLIDNĚJŠÍ, B neklidnější: {what}.",
+                "none": f"ŽÁDNÝ ROZDÍL, který by stál za řeč (do {f(least, 0)} %): {what}.",
+                "more": f"ZATÍM MÁLO: {what}; ještě asi {max(1, round(more * pair_min))} min."}[verdict]
+    what = f"the steps of B against A {share}, IdleHealth {f(ha)} -> {f(hb)}, {n} pairs of blocks"
+    return {"B": f"{names['B']} IS CALMER: {what}.",
+            "A": f"{names['A']} IS CALMER, B rougher: {what}.",
+            "none": f"NO DIFFERENCE worth having (within {f(least, 0)} %): {what}.",
+            "more": f"NOT ENOUGH YET: {what}; about {max(1, round(more * pair_min))} min more."}[verdict]
+
+
+def no_yardstick(settings, lang="en"):
+    """The words under the misfires' row where the two settings do not take
+    the last tooth alike, else None."""
+    if len({m59try.fields(s)[0] for s in settings if s is not None}) < 2:
+        return None
+    return ("není to měřítko: předstih se zubem zasáhne dřív a jednotka jich napočítá míň, "
+            "i když se nehoří líp" if lang == "cs" else
+            "no yardstick here: with the last tooth the spark steps in sooner and fewer are "
+            "counted, a better burn or not")
+
+
+def report(paths, drop=DROP_S, least=LEAST, each=False, lang="en", out=sys.stdout):
+    """Prints the table and the verdict; the verdict's word, "stop" where
+    the spark with the last tooth in it is not the formula's, or None with
+    no order in the captures."""
+    pairs, orders, teeth = [], [], []
+    for path in paths:
+        got, seen, fired = pairs_of(path, drop)
+        teeth += fired
+        name = os.path.basename(path)
+        for (a, b), blocks, seconds in seen:
+            who = f"A {m59try.words(a)}" + ("" if b is None else f" against B {m59try.words(b)}")
+            print(f"{name}: {who}, {blocks} blocks seen, {seconds / 60:.1f} min", file=out)
+        pairs += got
+        orders += seen
+    if not orders:
+        print("no order of two settings in the capture" if lang != "cs" else
+              "v záznamu není žádné střídání dvou nastavení", file=out)
+        return None
+    two = {s for s, _, _ in orders if s[1] is not None}
+    if len(two) > 1:
+        raise SystemExit("the captures' orders are not of the same two settings: "
+                         + ", ".join(f"{m59try.words(a)} / {m59try.words(b)}" for a, b in sorted(two)))
+    names = [m59try.words(s) for s in next(iter(two))] if two else ["?", "?"]
+    cs = lang == "cs"
+    halves = by_half(teeth, True)
+    if min(n for *_, n in halves) >= PART:
+        line = halves_line(halves, lang, lambda k, g: f"{number(g[1], 1, lang, True)}°")
+        apart = abs(halves[0][1] - halves[1][1])
+        if apart >= SPARK_APART or max(abs(g[1]) for g in halves) >= SPARK_APART:
+            print((f"STOP: předstih se zubem není, jaký má být (proti vzorci válce {line}). "
+                   f"Sešlápnout plyn: střídání tím samo skončí; pak volnoběh na 0." if cs else
+                   f"STOP: the spark with the last tooth in it is not the formula's (cylinders "
+                   f"{line} later). Press the accelerator: the order ends by itself; then the "
+                   f"idle to 0."), file=out)
+            return "stop"
+        print((f"  předstih se zubem proti vzorci (+ = později): válce {line} — v pořádku" if cs else
+               f"  the spark with the last tooth against its formula (+ = later): cylinders "
+               f"{line} -- as it should be"), file=out)
+    if each:
+        for p in pairs:
+            a, b = p["got"]["steps"]
+            print(f"  blocks {p['blocks'][0]:2d} (A), {p['blocks'][1]:2d} (B): steps {a:.2f} -> {b:.2f} "
+                  f"({100 * (b / a - 1):+.1f} %), IdleHealth {p['got']['health'][0]:.1f} -> "
+                  f"{p['got']['health'][1]:.1f}, the fan on in {100 * p['fan']:.0f} %", file=out)
+    diff = differences(pairs)
+    if diff:
+        print(f"  {'':34s}{'A':>9s}{'B':>9s}{'B - A':>9s}{'± 95 %':>9s}{'%':>8s}", file=out)
+    for key, en, czech, digits in FIGURES:
+        if key not in diff:
+            continue
+        a, b, d, se, n = diff[key]
+        reach = "" if se is None else number(student(0.95, n - 1) * se, digits, lang)
+        share = "" if key in ("spark", "rpm") or a <= 0 else number(100 * d / a, 1, lang)
+        print(f"  {czech if cs else en:34s}{number(a, digits, lang):>9s}{number(b, digits, lang):>9s}"
+              f"{number(d, digits, lang):>9s}{reach:>9s}{share:>8s}", file=out)
+        if key == "misf" and no_yardstick(next(iter(two)), lang):
+            print(f"    ({no_yardstick(next(iter(two)), lang)})", file=out)
+    whole = [(blocks, s) for _, blocks, s in orders if blocks > 1]
+    pair_min = 2 * sum(s for _, s in whole) / sum(b for b, _ in whole) / 60 if whole else 2.0
+    print(last_line(diff, least, pair_min, names, lang), file=out)
+    return judged(diff, least)[0]
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    ap.add_argument("captures", nargs="+", help="_z1 captures, one still being written too")
+    ap.add_argument("--drop", type=float, default=DROP_S, metavar="S",
+                    help="seconds of each block left out behind the change (default %(default).0f)")
+    ap.add_argument("--least", type=float, default=LEAST, metavar="PCT",
+                    help="the steps' difference that would be worth having (default %(default).0f %%)")
+    ap.add_argument("--wheel", action="store_true",
+                    help="the wheel's two constants as the capture's standing idles show them: "
+                         "exit 0 right, 1 not right, 2 not enough heard")
+    ap.add_argument("--pairs", action="store_true", help="every pair of blocks as well")
+    ap.add_argument("--lang", choices=("en", "cs"), default="en")
+    a = ap.parse_args(argv)
+    if a.wheel:
+        return max(wheel(path, a.lang) for path in a.captures)
+    return 0 if report(a.captures, a.drop, a.least, a.pairs, a.lang) not in (None, "stop") else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

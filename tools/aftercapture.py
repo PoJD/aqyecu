@@ -56,6 +56,10 @@ does not print itself. The steps, in CLAUDE.md's order:
                (0x6B0 only; the idle's bytes from the fuel factor's
                table, else 0x6B2); with --write its whole stops into
                docs/engine-health/probe-cylinders.csv
+    wheel      `abtest.py --wheel`, on a capture with 0x6B4 (a recipe
+               ending in -tel9): the crank wheel's two constants, which
+               release 12's idle leans on, as the standing idles show
+               them -- NOT RIGHT there: the idle to 0 (`ecutry.py`)
     cylinders  `cylscan.py --minutes`, and `--vcds` with each 014 log:
                the strokes named by the camshaft's mark. **On a capture
                with 0x6B0 it is a check, not the names**: the ECU names
@@ -106,7 +110,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 FIXTURES = os.path.join(ROOT, "test", "fixtures")
 VCDS = os.path.join(FIXTURES, "vcds")
-STEPS = ("register", "faults", "lamp", "frame", "lambda", "probe", "cylinders",
+STEPS = ("register", "faults", "lamp", "frame", "lambda", "probe", "wheel", "cylinders",
          "knock", "share", "change")
 ECU_FRAME = ("t6B0", "t6B4")           # the second: a recipe ending in -tel9
 #: The second frame, of a recipe ending in -tel3, -tel4, -tel5, -tel6, -tel7 or -tel8 (`ecuframe.py`, *The
@@ -296,6 +300,14 @@ def step_probe(path, a, out):
     run("the mixture by cylinder from the front probe",
         [tool("probecyl.py"), "--windows", "5", path]
         + (["--write"] if a.write else []), out)
+
+
+def step_wheel(path, a, out):
+    if not has_frame(path, ("t6B4",)):
+        print("\n=== wheel: no 0x6B4 -- the crank wheel's constants want the "
+              "spark it carries", file=out)
+        return
+    run("the crank wheel's two constants", [tool("abtest.py"), path, "--wheel"], out)
 
 
 def step_cylinders(path, a, out):

@@ -126,6 +126,24 @@ class BeforeTheStart(unittest.TestCase):
         code, text, wrong = look(capture(cells=good, release=11, pages=range(9)), release=11)
         self.assertNotEqual(code, 0)
 
+    def test_release_12_runs_a_setting_by_itself(self):
+        """The one its recipe names and none kept; with `--setting` the one
+        kept since the write, a 0 too, and why the last order ended may be
+        that request's."""
+        own = dict(zip(("own1", "own3", "own4", "own2"), firstlook.m59img.own_idle(12)))
+        after = {**own, "scan": m59tel.SCAN_TABLE[0] + 12 & 0xFF, "trial_now": 1}
+        for cells, args, no in (
+                ({}, (), []), ({"trial_now": 0}, (), ["trial_now"]),
+                ({"trial_kept": 0x81}, (), ["trial_kept"]), ({"trial_block": 8}, (), ["trial_block"]),
+                ({"trial_block": 16}, (), ["trial_block"]),
+                ({"trial_now": 0, "trial_kept": 0x80, "trial_block": 8}, ("--setting", "0"), []),
+                ({"trial_now": 0, "trial_kept": 0x80}, ("--setting", "0"), []),
+                ({}, ("--setting", "0"), ["trial_kept", "trial_now"]),
+                ({"trial_kept": 0x81}, ("--setting", "tooth48"), []),
+                ({"trial_kept": 0x81, "trial_block": 16}, ("--setting", "tooth48"), ["trial_block"])):
+            code, text, wrong = look(capture(cells={**after, **cells}, release=12), *args, release=12)
+            self.assertEqual((code, [w[0] for w in wrong]), (1 if no else 0, no), (cells, args, text))
+
     def test_the_pedal_not_pressed_is_not_a_go(self):
         code, text, wrong = look(capture(pedal=False))
         self.assertEqual((code, wrong), (2, []))

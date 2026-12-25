@@ -3435,6 +3435,34 @@ def report_tuning(path, second, out=sys.stdout):
         print(f"  {t:10.2f} s  the tuning: {busframes.m59tune.words(r)}", file=out)
 
 
+def report_trials(second, out=sys.stdout):
+    """The idle's settings on an image that has them (release 12 on;
+    `ecu/m59try.py`): each one that stood, and each order in one line, the
+    time from its first page to its last with it; `abtest.py` reads what the
+    engine did. Nothing where nought stood all through and none was kept."""
+    if not busframes.is_new(second):
+        return
+    name, was, order = busframes.m59try.words, None, None
+    for t, r in busframes.trials(second):
+        if r["runs"]:
+            order = order or {"from": t, "blocks": {}}
+            order["blocks"][r["block"]], order["to"] = r["setting"], t
+            continue
+        if order:
+            print(f"  {order['from']:10.2f} s  settings against each other: "
+                  f"{' and '.join(map(name, sorted(set(order['blocks'].values()))))}, {len(order['blocks'])} "
+                  f"blocks to {order['to']:.2f} s, then: {r['ended']} (abtest.py reads them)", file=out)
+            order = None
+        if (r["setting"], r["kept"]) != was and (was or r["setting"] or r["kept"] is not None):
+            print(f"  {t:10.2f} s  the idle's setting: {name(r['setting'])}; kept for every start: "
+                  f"{busframes.m59try.kept_words(r['kept'])}", file=out)
+        was = r["setting"], r["kept"]
+    if order:
+        print(f"  {order['from']:10.2f} s  settings against each other: "
+              f"{' and '.join(map(name, sorted(set(order['blocks'].values()))))}, {len(order['blocks'])} "
+              f"blocks to the capture's end (abtest.py reads them)", file=out)
+
+
 def report_dump(rows, page=None, t0=None, t1=None, out=sys.stdout):
     for r in rows:
         if page is not None and r.page != page:
@@ -3610,6 +3638,7 @@ def main(argv=None):
                    labels=labels, where=where)
             report_selection(path, out=sys.stdout)
             report_tuning(path, second, out=sys.stdout)
+            report_trials(second, out=sys.stdout)
     return 0 if found else 1
 
 

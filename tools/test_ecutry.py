@@ -1,0 +1,237 @@
+"""ecutry.py: the idle's settings asked for over CAN.
+
+No adapter and no car: `test_ecutune.py`'s made-up USBtin, its ECU given
+release 12's settings by the rule `ecu/m59try.py` holds its code to
+(`Order`), a pass at a read."""
+import contextlib
+import functools
+import io
+import os
+import tempfile
+import unittest
+from unittest import mock
+
+import ecutry
+import ecutune
+import m59bus
+import m59img
+import m59tel
+import m59try
+import m59tune
+from test_ecutune import NAMES, line, status  # noqa: F401
+from test_ecutune import Port as TunePort
+
+RELEASE = 12
+OWN = m59img.own_setting(RELEASE)              # tooth48, in force with none kept
+
+
+class Port(TunePort):
+    """Release 12 on the bus: the four bytes of the idle's setting beside
+    the tuning's record."""
+
+    def __init__(self, kept=None, own=OWN, shows=True, **kw):
+        super().__init__(**{"release": RELEASE, **kw})
+        self.shows = shows
+        self.order = m59try.Order(self.release, (0, 0) if kept is None else m59try.pair(kept, self.release), own)
+
+    def write(self, data):
+        req = bytes.fromhex(data[5:21].decode()) if data.startswith(b"t6B88") else bytes(8)
+        if req[1] not in (m59try.OP_TRY, m59try.OP_STAND) or not self.takes:
+            return super().write(data)
+        self.sent.append(bytes(data))
+        self.pending += b"z\r"
+        self.new = not self.dies
+        assert req[0] == m59tune.KEY and m59tel.crc8(req[:7]) == req[7]
+        self.number = req[6]
+        self.refused = bool(self.kmh > 0.5 or self.rpm > 1200)
+        if not self.refused:
+            self.refused = not self.order.request(*req[1:6], idle=bool(self.rpm))
+
+    def read(self, n):
+        self.order.step()
+        out = super().read(n)
+        now, block, left, kept = self.order.shown() if self.shows else (0, 0, 0, 0)
+        got = []
+        for ln in out.decode().split("\r"):
+            d = bytes.fromhex(ln[5:21]) if ln.startswith("t6B68") else b"\xFF"
+            if d[0] >> 4 == 2:
+                ln = ln[:19] + f"{kept:02X}" + ln[21:]
+            elif d[0] >> 4 == 5:
+                ln = ln[:19] + f"{left:02X}" + ln[21:]
+            elif d[0] >> 4 == m59bus.OWN_PAGE:
+                ln = ln[:17] + f"{now:02X}{block:02X}" + ln[21:]
+            got.append(ln)
+        return "\r".join(got).encode()
+
+
+def args(*argv):
+    """`ask_of()` of a command line."""
+    pair = list(argv[1:3]) if argv[0] == "--try" else None
+    ns = type("A", (), dict(stop=argv[0] == "--stop", stand=argv[1] if argv[0] == "--stand" else None,
+                            pair=pair, block=float(argv[3]) if len(argv) > 3 else ecutry.BLOCK_S,
+                            blocks=int(argv[4]) if len(argv) > 4 else 64))
+    return ecutry.ask_of(ns)
+
+
+def run(port, ask=None, confirm=True, **kw):
+    out = io.StringIO()
+    with tempfile.TemporaryDirectory() as tmp:
+        path = os.path.join(tmp, "try_z1.txt")
+        code = ecutry.session(port, ask, confirm, path, out=out, clock=port.clock, **kw)
+    return code, out.getvalue()
+
+
+class TheRequests(unittest.TestCase):
+    def test_an_order_is_asked_for_and_runs(self):
+        port = Port(rpm=800.0)
+        code, text = run(port, args("--try", "0", "tooth48", "5", "4"), running=True, release=12)
+        self.assertEqual((code, len(port.sent)), (0, 1), text)
+        self.assertEqual(port.sent[0], ecutune.frame(m59try.OP_TRY, 1, 0, 1, 2, 4) + b"\r")
+        self.assertIn("setting tooth48; kept nothing, the image's own; no order since the key", text)
+        self.assertIn("A 0 against B tooth48, 4 blocks of 5.1 s, 0.3 min", text)
+        self.assertIn("ACCEPTED: an order runs: block 1, setting tooth48", text)
+
+    def test_nothing_is_sent_without_the_confirmation(self):
+        port = Port(rpm=800.0)
+        code, text = run(port, args("--try", "0", "tooth48"), confirm=False, running=True)
+        self.assertEqual((code, port.sent), (0, []))
+        self.assertIn("nothing sent (no --confirm); with it: t6B88547400010940", text)
+        self.assertIn("64 blocks of 23.0 s, 24.6 min", text)
+        port = Port(rpm=800.0)
+        port.order.request(m59try.OP_TRY, 0, 1, 9, 64)
+        for ask, kw in ((args("--stop"), {}), (args("--try", "1", "9"), {}), (None, {}),
+                        (args("--stand", "1"), dict(persistent=True)),
+                        (args("--stand", "0"), dict(persistent=True)), (None, dict(expect=OWN))):
+            code, text = run(port, ask, confirm=False, running=True, release=12, **kw)
+            self.assertEqual(port.sent, [], text)
+            self.assertEqual("nothing sent (no --confirm)" in text, ask is not None, text)
+        self.assertTrue(port.order.runs)
+
+    def test_an_order_needs_the_engine_at_the_idle_and_the_word_for_it(self):
+        ask = args("--try", "0", "1")
+        for port, kw, why in ((Port(), {}, "the engine is not running"),
+                              (Port(rpm=800.0), {}, "that needs --running"),
+                              (Port(rpm=1500.0), dict(running=True), "not at the idle"),
+                              (Port(rpm=800.0, kmh=5.0), dict(running=True), "the car is moving")):
+            code, text = run(port, ask, **kw)
+            self.assertEqual((code, port.sent), (2, []), text)
+            self.assertIn(why, text)
+
+    def test_stopping_what_runs(self):
+        port = Port(rpm=800.0)
+        code, text = run(port, args("--stop"), running=True)
+        self.assertEqual((code, port.sent), (2, []))
+        self.assertIn("no order runs", text)
+        self.assertEqual(run(port, args("--try", "0", "5"), running=True)[0], 0)
+        code, text = run(port, args("--stop"), running=True)
+        self.assertEqual(code, 0, text)
+        self.assertIn("ACCEPTED: setting tooth48; kept nothing, the image's own; stopped on request", text)
+        # no order, and yet not the image's own: said so
+        port = Port(own=0, rpm=800.0)
+        self.assertEqual(run(port, args("--try", "0", "5"), running=True)[0], 0)
+        code, text = run(port, args("--stop"), running=True)
+        self.assertEqual(code, 1, text)
+        self.assertIn("ODD", text)
+
+    def test_one_setting_kept_needs_to_be_meant(self):
+        port = Port()
+        code, text = run(port, args("--stand", "tooth48"))
+        self.assertEqual((code, port.sent), (2, []))
+        self.assertIn("needs --persistent", text)
+        code, text = run(port, args("--stand", "tooth48"), persistent=True)
+        self.assertEqual((code, port.order.kept), (0, m59try.pair(1, RELEASE)), text)
+        self.assertIn("ACCEPTED: setting tooth48; kept tooth48", text)
+        code, text = run(port, args("--stand", "0"), persistent=True)
+        self.assertEqual((code, port.order.kept), (0, m59try.pair(0, RELEASE)))
+        self.assertIn("ACCEPTED: setting 0; kept 0; stopped on request", text)
+
+    def test_a_nought_kept_stands_against_the_images_own(self):
+        """And an order over it falls back to the nought, not to the image's."""
+        self.assertEqual(OWN, 1)
+        port = Port(rpm=800.0)
+        self.assertEqual(run(port, args("--stand", "0"), running=True, persistent=True)[0], 0)
+        self.assertEqual(run(port, args("--try", "0", "tooth48"), running=True)[0], 0)
+        code, text = run(port, args("--stop"), running=True)
+        self.assertEqual(code, 0, text)
+        self.assertIn("ACCEPTED: setting 0; kept 0; stopped on request", text)
+
+    def test_never_to_another_image(self):
+        ask = args("--stand", "0")
+        for port, kw, why in ((Port(release=13), dict(release=12), "names release 13, not 12"),
+                              (Port(release=11), {}, "release 11 has no settings of the idle"),
+                              (Port(new=False), {}, "no 0x6B6 on the bus"),
+                              (Port(corrupt=True), {}, "the tuning's record is not whole")):
+            code, text = run(port, ask, persistent=True, **kw)
+            self.assertEqual((code, port.sent), (2, []), text)
+            self.assertIn(why, text)
+
+    def test_what_the_ecu_made_of_it_is_said_as_it_is(self):
+        ask = args("--stand", "early10")
+        for port, why in ((Port(takes=False), "NOT TAKEN IN"), (Port(dies=True), "NO ANSWER"),
+                          (Port(shows=False), "ODD")):
+            code, text = run(port, ask, persistent=True)
+            self.assertEqual((code, len(port.sent)), (1, 1), text)
+            self.assertIn(why, text)
+
+        class Moves(Port):
+            def write(self, data):
+                self.kmh = 5.0
+                super().write(data)
+        code, text = run(Moves(rpm=800.0), args("--try", "0", "1"), running=True)
+        self.assertEqual(code, 1)
+        self.assertIn("REFUSED", text)
+
+    def test_listening_with_what_should_stand(self):
+        self.assertEqual(run(Port(), confirm=False, expect=OWN)[0], 0)
+        self.assertEqual(run(Port(), confirm=False, expect=0)[0], 1)
+        self.assertEqual(run(Port(kept=0), confirm=False, expect=0)[0], 0)
+        self.assertEqual(run(Port(kept=2), confirm=False, expect=2)[0], 0)
+        self.assertEqual(run(Port(kept=2), confirm=False, expect=OWN)[0], 1)
+        self.assertEqual(run(Port(release=11), confirm=False, expect=0)[0], 1)
+
+    def test_what_is_no_setting_is_refused_at_the_line(self):
+        for argv in (["--try", "0", "tooth50"], ["--try", "0", "64"], ["--stand", "early7"],
+                     ["--try", "0", "1", "--blocks", "7"], ["--try", "0", "1", "--blocks", "66"],
+                     ["--try", "0", "1", "--block", "700"], ["--try", "0", "1", "--block", "0"],
+                     ["--try", "0", "1", "--block", "-23"], ["--try", "0", "1", "--block", "nan"],
+                     ["--try", "0", "1", "--blocks", "0"], ["--try", "0", "1", "--blocks", "-2"],
+                     ["--try", "0"], ["--stand", "-1"], ["--stand", "256"], ["--confirm"],
+                     ["--stop", "--stand", "0"], ["--try", "0", "1", "--stop"],
+                     ["--expect", "0", "--confirm"], ["--stand", "0", "--confirm", "--persistent"]):   # for which image?
+            with self.assertRaises(SystemExit) as got, contextlib.redirect_stderr(io.StringIO()):
+                ecutry.main(argv)
+            self.assertEqual(got.exception.code, 2, argv)      # (the line's own error, no port tried)
+
+    def test_the_adapter_only_listens_without_the_confirmation(self):
+        def line(*argv):
+            port = Port(rpm=800.0)
+            wire = mock.MagicMock()
+            wire.serial.Serial.return_value.__enter__.return_value = port
+            port.reset_input_buffer = lambda: None
+            commands = []
+            wire.command = lambda ser, cmd: commands.append(cmd)
+            with mock.patch.object(ecutune, "usbtin_capture", wire), \
+                    mock.patch.object(ecutune.time, "sleep"), \
+                    mock.patch.object(ecutry, "session", functools.partial(
+                        ecutry.session, clock=port.clock, out=io.StringIO())), \
+                    contextlib.redirect_stdout(io.StringIO()) as said:
+                code = ecutry.main([*argv, "--port", "COM9"])
+            return code, commands, [w for w in port.sent if w != b"C\r"], said.getvalue()
+        for argv in ([], ["--expect", "0"], ["--try", "0", "1", "--running"], ["--stop"],
+                     ["--stand", "1", "--persistent"]):
+            _, commands, sent, said = line(*argv)
+            self.assertEqual((commands[-1], sent), (b"L", []), argv)
+            self.assertNotIn(b"O", commands)
+            self.assertIn("LISTEN ONLY", said)
+        code, commands, sent, said = line("--try", "0", "1", "--running", "--confirm", "--release", "12")
+        self.assertEqual((code, commands[-1], len(sent)), (0, b"O", 1), said)
+        self.assertEqual(sent[0], ecutune.frame(m59try.OP_TRY, 1, 0, 1, 9, 64) + b"\r")
+
+    def test_a_setting_by_its_number_or_its_words(self):
+        for s in range(m59try.MOST):
+            self.assertEqual(ecutry.setting(str(s)), s)
+            self.assertEqual(ecutry.setting(m59try.words(s)), s)
+
+
+if __name__ == "__main__":
+    unittest.main()

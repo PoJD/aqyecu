@@ -50,7 +50,9 @@ found with it over CAN and kept, the spark at full throttle found and not
 kept** (C23 and C32, done). **Release 11 is in the car** (written 24/12, 03:38, `132` its first drive): both
 in the maps, the warm air's knock answered by the intake-air map, the trim's
 centre at 131 / 127 / 136 / 134 with a step of two (was C39), the image's own four
-and the scan's place sent — `plan.md`, *Next*, for its second drive. **No
+and the scan's place sent. **Release 12 is to be written** (*the owner*, 25/12;
+`plan.md`, *Next*): the same maps and a new law for the idle's spark (C42 to C44, below),
+what is left of release 11's second drive driven on it. **No
 image is written before it has run whole at the desk and passed** (*the owner*,
 23/12: `ecu/preflash.py`); no audit, the auditor's credits have run out. After
 it comes the spring's session (`plan.md` Step 3).
@@ -131,7 +133,8 @@ S30; S31) and `ecu/README.md` (five sections from *When the fuel is injected* on
 
 - **C42**, the stabiliser's answer to the last tooth: the one change of the ECU's
   seen that reaches the largest share of the high readings; built at the desk with
-  **C43**, not in the car.
+  **C43** as release 12, in force by itself, **to be written** (*the owner*, 25/12;
+  `engine-health/plan.md`, *Next*).
 - **The ribbed belt's drive**, the first suspect and no more: a third of the
   scatter's variance goes within two seconds of the radiator fan coming on, on all
   four alike, and nothing of the ECU's was found to do that; read again 25/12, what
@@ -139,8 +142,8 @@ S30; S31) and `ecu/README.md` (five sections from *When the fuel is injected* on
   S1, *The electrical load*). Its tensioner's film is in the plan (*the owner*,
   24/12, `engine-health/plan.md`); **A8** is what could prove the drive — a calm idle
   without the belt — though not clear it.
-- **C44**, one curve that takes a known part out of a drive's first stops: a rider
-  on the next image. What every write does to those stops is the plan's since the
+- **C44**, one curve that takes a known part out of a drive's first stops: in
+  release 12 as well. What every write does to those stops is the plan's since the
   same evening: one stand after every write (`engine-health/plan.md`, *After every
   write*; was C45).
 - **C20**, the injection's end, a few per cent at best and unknown: by C43 only.
@@ -527,7 +530,7 @@ not** (1.1 a minute before, 1.0 on four steps less). *Not urgent*, and not an
 image of its own; the second drive with the A/C off still says whether `132` was
 the A/C's (`plan.md`, *Next*).
 
-### C42. The idle's spark stabiliser given the last tooth's speed
+### C42. The idle's spark stabiliser given the last tooth's speed — in the plan since 25/12, release 12
 
 *New 24/12 (the owner: what in the ECU could still calm the idle — the misfires,
 the cylinders' unrest, `IdleHealth`), rewritten the same day: the halved curves
@@ -621,11 +624,20 @@ it is: `ecu/README.md`, *The idle's spark stabiliser and its air regulator*.
   setting against itself differs by 1.9 %. The spark fired is on the bus, so a wheel's
   error put on the wrong half shows within a second.
 
-**Worth it.** In the candidate for release 12, being built with C43, **switchable
-and at nought the image as it is**; not in the car, and not in the plan until he
-names it.
+**Taken into the plan by the owner, 25/12** (`engine-health/plan.md`, *Next* and *Release
+12*, how it is read and what it should bring; the evidence stays here until it has been
+driven). Built into release 12, with C43, **in force by itself** (his wish, 24/12) **and at setting 0 release 11's idle, switched over CAN** (`ecu/README.md`,
+*The idle's settings, tried against each other*). Two readers who had no part in it
+read the image from its bytes and ran it on their own: one found that the law lost
+sparks at a supply under 7.5 V, which is mended; of the image as it stands both say
+that it may be written, and it has passed the gate, 53 checks of 53. Not in the car
+yet. **What only the car can show**: whether
+the idle is calmer; where the trim takes its four under the law (*modelled* on 15,900
+strokes a cylinder of six captures: about a step more for 3, two thirds of one less for
+1 and 2, no more than it wanders by from stop to stop); and how many misfires the ECU
+counts then, which is another yardstick, not a better burn.
 
-### C43. Two settings against each other in one stop, the ECU changing them
+### C43. Two settings against each other in one stop, the ECU changing them — in the plan since 25/12, release 12
 
 *New 24/12.* C20 and C42's like are a few per cent each, and two drives differ by
 about that: the burn's scatter by 6 % from drive to drive, the steps by 4. **In
@@ -637,11 +649,13 @@ stabiliser's law, the injection's end, the swing. A difference of
 5 % shows in one stop, 3 % in three. *What it takes*: our code behind the
 lookups and cells in the tuning's record, all at nought until asked for;
 the design first, the gate as ever. **It is also what the idle's twin lacks**
-(`tools/idletwin.py`): changes made on purpose. *Being built* with C42. **The radiator fan is to be read off the
+(`tools/idletwin.py`): changes made on purpose. **Built with C42 into release
+12**: `tools/ecutry.py` asks for it, `tools/abtest.py` reads
+it. **The radiator fan is to be read off the
 supply and its windows kept apart**: at 13.7 points it is larger than anything the
 ECU could change (A8).
 
-### C44. The venting valve's test opened more gently
+### C44. The venting valve's test opened more gently — in the plan since 25/12, release 12
 
 *New 24/12.* Once in every drive, 18 to 26 s into its first long warm stand, the
 ECU opens the tank's venting valve faster than its lambda loop can follow
@@ -649,14 +663,21 @@ ECU opens the tank's venting valve faster than its lambda loop can follow
 two to three seconds, and `IdleHealth` stands 7.4 ± 1.7 points higher over the
 fifteen seconds about it (*measured*, 14 runs), at 60 and more in 8 of the 14.
 
-- **The change**: three bytes of the curve `0x98E8`, `0x98F5`–`0x98F7` `1F 40 9C` →
-  `18 24 50`. The answer comes a second later and the leanest is 2.3 % for 4.9 to
-  6.4 (*modelled* on the loop's own rule; the curve run on the ECU's code).
+- **The change**: four bytes of the curve `0x98E8`, `0x98F5`–`0x98F8` `1F 40 9C FE` →
+  `18 24 50 B2`. The answer comes half a second later and the leanest is 2.3 % for 4.9
+  to 6.4 (*modelled* on the loop's own rule; the curve run on the ECU's code).
+- **Not the first three alone**, as this was first written and built: with full opening
+  still at 14 s the valve makes up its gentle start at the end, and a sound valve's
+  weak answer, a quarter of the car's usual one, is filed as P0440 where release 11
+  passes it (*the desk*, 24/12). The fourth byte moves full opening to 17 s; the
+  weakest answer that passes is then release 11's or a little weaker, and a stuck valve
+  is filed after 17 s for 14 (`ecu/README.md`, *The idle's settings, tried against
+  each other*).
 - The test itself stays as it is — its answer, its limits, P0440. *The other way*,
   the answer taken at 6 counts for 10 (`0x7CF3`), weakens it.
-- **What it gives**: most of those seven points, once a drive. It costs three bytes
-  and is **worth a place on the next image**, not an image. Read on 070 and the
-  fifteen seconds in every drive's first long stop.
+- **What it gives**: most of those seven points, once a drive. **In release 12**;
+  it was worth a place on the next image, not an image.
+  Read on 070 and the fifteen seconds in every drive's first long stop.
 
 ### C47. The idle's spark given back on warm intake air
 

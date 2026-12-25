@@ -1,0 +1,291 @@
+#!/usr/bin/env python3
+"""abtest.py: two settings against each other in one stop -- its rules on
+figures made here, and on a piece of the car's own idle (`132`, release
+11) that is given an order of blocks it never had: with nothing changed in
+it, and with the engine's unrest made smaller in every B block."""
+
+import io
+import os
+import random
+import sys
+import tempfile
+import unittest
+from unittest import mock
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import abtest       # noqa: E402
+import busframes    # noqa: E402
+import cylscan      # noqa: E402
+import ecuframe     # noqa: E402
+import m59bus       # noqa: E402
+import m59try       # noqa: E402
+
+FIXTURES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "test", "fixtures")
+DRIVE = os.path.join(FIXTURES, "132_tel9r11drive_z1.txt")
+STAND = 2060.0                          # s, in its warm stop
+BLOCK, BLOCKS = 10.24, 24
+
+
+def ordered(path, out, start, block, blocks, calm=1.0, a=0, b=1):
+    """The capture `path` from `start` on, its 0x6B6 saying an order of
+    `blocks` of `block` seconds as release 12 does, written to `out`; in
+    the B blocks the engine speed's (0x280 b2-b3) distance from its own
+    mean made `calm` times what it was. No fixture is touched."""
+    wrap, last, first, mean = 0, None, None, None
+    with open(path) as src, open(out, "w") as dst:
+        for line in src:
+            if line[0] != "t" or len(line) < 9:
+                continue
+            n = int(line[4])
+            stamp = int(line[5 + 2 * n:9 + 2 * n], 16)
+            wrap += 60000 if last is not None and stamp < last - 30000 else 0
+            last = stamp
+            first = wrap + stamp if first is None else first
+            t = (wrap + stamp - first) / 1000 - start
+            if t < -8:
+                continue
+            if t > block * blocks + 4:
+                break
+            k = int(t // block) if t >= 0 else -1
+            runs = 0 <= k < blocks
+            data = bytearray.fromhex(line[5:5 + 2 * n])
+            if line[1:4] == "6B6" and data[0] >> 4 == 5:
+                data[7] = int((block - t % block) / 2.56) if runs else 0
+            elif line[1:4] == "6B6" and data[0] >> 4 == 9:
+                data[6] = m59try.RUNS | (b if m59try.turn(k) else a) if runs else 0
+                data[7] = 4 * k if runs else 4 * m59try.THROUGH if t > 0 else 0
+            elif line[1:4] == "280":
+                v = data[2] | data[3] << 8
+                mean = v if mean is None else mean + (v - mean) * 0.012
+                if runs and m59try.turn(k):
+                    v = round(mean + (v - mean) * calm)
+                    data[2], data[3] = v & 255, v >> 8
+            dst.write(line[:5] + data.hex().upper() + line[5 + 2 * n:])
+
+
+def refired(path, out, swapped=False):
+    """The capture `path`, its order's spark bytes as release 12 would have
+    sent them: every mark at a setting with the last tooth in the spark
+    gets the time of `m59try`'s formula, the tooth's speed the one the
+    recorded byte holds; `swapped`: the code with the wheel's two constants
+    at the wrong halves."""
+    rows, bursts, second = ecuframe.read_both(path)
+    runs = cylscan.idle_runs(cylscan.read(path))
+    new = {}
+    for t, s, place, before, speed, byte, spark, target in abtest.marks(
+            rows, bursts, second, [(r.T[1], r.T[-1]) for r in runs]):
+        gain = m59try.fields(s)[0]
+        if gain:
+            time = m59try.timed(before, spark, target)
+            period = 8 * time / (byte + 0.5)
+            fired = m59try.fired(s, time, round(period), before, place + swapped)
+            new[t] = place, int(8 * fired / period)
+    times, wrap, last, first = sorted(new), 0, None, None
+    with open(path) as src, open(out, "w") as dst:
+        k = 0
+        for line in src:
+            n = int(line[4])
+            stamp = int(line[5 + 2 * n:9 + 2 * n], 16)
+            wrap += 60000 if last is not None and stamp < last - 30000 else 0
+            last = stamp
+            first = wrap + stamp if first is None else first
+            t = (wrap + stamp - first) / 1000
+            while k < len(times) and times[k] < t - 1e-6:
+                k += 1
+            data = bytearray.fromhex(line[5:5 + 2 * n])
+            if (line[1:4] == "6B4" and k < len(times) and times[k] - t < 0.04
+                    and data[0] >> 4 & 3 == new[times[k]][0]):
+                data[4] = new[times[k]][1]
+                line = line[:5] + data.hex().upper() + line[5 + 2 * n:]
+            dst.write(line)
+
+
+class OnTheCarsOwnIdle(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.dir = tempfile.TemporaryDirectory()
+        cls.said, cls.path = {}, {}
+        for name, calm in (("same", 1.0), ("calm", 0.7), ("fired", 1.0), ("swapped", 1.0)):
+            path = cls.path[name] = os.path.join(cls.dir.name, name + "_z1.txt")
+            if name in ("same", "calm"):
+                ordered(DRIVE, path, STAND, BLOCK, BLOCKS, calm)
+            else:
+                refired(cls.path["same"], path, name == "swapped")
+            text = io.StringIO()
+            verdict = abtest.report([path], lang="en" if name in ("same", "fired") else "cs", out=text)
+            cls.said[name] = verdict, text.getvalue().splitlines()
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.dir.cleanup()
+
+    def test_nothing_changed_is_never_a_calmer_setting(self):
+        verdict, lines = self.said["same"]
+        self.assertIn(verdict, ("none", "more"))
+        self.assertIn("A 0 against B tooth48, 24 blocks seen, 4.1 min", lines[0])
+        self.assertRegex(lines[-1], "^(NO DIFFERENCE|NOT ENOUGH YET)")
+        self.assertIn("12 pairs of blocks", lines[-1])
+
+    def test_a_calmer_setting_is_found_and_said_in_czech(self):
+        verdict, lines = self.said["calm"]
+        self.assertEqual(verdict, "B")
+        self.assertRegex(lines[-1], r"^B \(tooth48\) JE KLIDNĚJŠÍ: kroky B proti A −(2|3)\d,\d %")
+        steps = next(x for x in lines if "rozptyl kroků" in x)
+        share = float(steps.split()[-1].replace(",", "."))
+        self.assertAlmostEqual(share, -30, delta=6)
+
+    def test_the_misfires_are_said_to_be_no_yardstick(self):
+        """0 against `tooth48`: under their row, in both languages."""
+        for name, row, words in (("same", "the ECU's misfires", "(no yardstick here: "),
+                                 ("calm", "vynechání podle", "(není to měřítko: ")):
+            lines = self.said[name][1]
+            at = next(i for i, x in enumerate(lines) if row in x)
+            self.assertTrue(lines[at + 1].strip().startswith(words), lines[at:at + 2])
+
+    def test_the_frames_report_says_the_order_in_a_line(self):
+        text = io.StringIO()
+        ecuframe.report_trials(ecuframe.read_both(self.path["same"])[2], out=text)
+        lines = text.getvalue().splitlines()
+        self.assertEqual(len(lines), 1, lines)
+        self.assertRegex(lines[0], r"settings against each other: 0 and tooth48, 24 blocks to \d+\.\d\d s, "
+                                   r"then: the order went through")
+
+    def test_the_wheel_read_off_an_ordinary_idle(self):
+        """`132` itself is release 11's: its own drive says the constants, and
+        the same with the last tooth in half its sparks."""
+        for name in ("same", "fired"):
+            text = io.StringIO()
+            self.assertEqual(abtest.wheel(self.path[name], out=text), 0)
+            said = text.getvalue()
+            self.assertRegex(said, r"^THE WHEEL IS RIGHT: the last tooth less its half turn, rpm: "
+                                   r"cylinders 1 and 4 \+2[2-5]\.\d \(built in \+23\.8\), "
+                                   r"2 and 3 -[2-5]\.\d \(built in -4\.0\); \d{3,4} sparks a half")
+
+    def test_an_image_without_the_idles_page_has_no_setting(self):
+        """Release 10 sends no page 9: its idle is read as at 0."""
+        rows, bursts, second = ecuframe.read_both(self.path["same"])
+        nine = busframes.PAGE + m59bus.OWN_PAGE
+        read, text = ecuframe.read_both, io.StringIO()
+        ecuframe.read_both = lambda *_: (rows, bursts, [r for r in second if r.page != nine])
+        try:
+            self.assertEqual(abtest.wheel(self.path["same"], out=text), 0)
+        finally:
+            ecuframe.read_both = read
+        self.assertIn("THE WHEEL IS RIGHT", text.getvalue())
+
+    def test_a_wheel_the_wrong_way_round_or_far_off_is_said(self):
+        """On the piece as it was driven, at 0 all through."""
+        rows, bursts, second = ecuframe.read_both(self.path["same"])
+        for r in second:
+            if "trial_now" in r.fields:
+                r.fields["trial_now"] = 0
+
+        def said(constants=m59try.WHEEL):
+            with mock.patch.object(m59try, "WHEEL", constants), \
+                    mock.patch.object(ecuframe, "read_both", lambda *_: (rows, bursts, second)):
+                text = io.StringIO()
+                return abtest.wheel(self.path["same"], "cs", text), text.getvalue()
+        self.assertEqual(said()[0], 0)
+        one, other = m59try.WHEEL
+        for constants in ((other, one), (one - 20, other)):
+            code, text = said(constants)
+            self.assertEqual(code, 1)
+            self.assertIn("KOLO NESEDÍ, VOLNOBĚH NA 0 (víc než 4 ot/min vedle", text)
+        for r in rows:                                   # the counter a cylinder on: a car wired so
+            if "cyl" in r.fields:
+                r.fields["cyl"] = (r.fields["cyl"] + 1) & 3
+        code, text = said()
+        self.assertEqual(code, 1)
+        self.assertIn("půlky jsou prohozené", text)
+
+    def test_the_spark_with_the_tooth_in_it_is_held_to_its_formula(self):
+        """Release 11's own sparks in blocks that name the last tooth are not
+        that law's, but stand where it does; fired by it, they are its own;
+        with the wheel's constants swapped the halves part by 9 degrees."""
+        verdict, lines = self.said["fired"]
+        self.assertNotEqual(verdict, "stop")
+        self.assertRegex(lines[1], r"the last tooth against its formula \(\+ = later\): cylinders "
+                                   r"1 and 4 [+-]0\.[0-4]°, 2 and 3 [+-]0\.[0-4]° -- as it should be")
+        verdict, lines = self.said["swapped"]
+        self.assertEqual((verdict, len(lines)), ("stop", 2))
+        self.assertRegex(lines[1], r"^STOP: předstih se zubem není, jaký má být \(proti vzorci "
+                                   r"válce 1 a 4 \+[34],\d°, 2 a 3 -[34],\d°\)")
+
+
+class TheRules(unittest.TestCase):
+    def made(self, effect, noise=0.09, pairs=32, health=2.0, seed=1):
+        rnd = random.Random(seed)
+        out = []
+        for _ in range(pairs):
+            a = 3.0 * (1 + rnd.gauss(0, 0.05))
+            d = effect + rnd.gauss(0, noise)
+            e = health * effect + rnd.gauss(0, 2 * noise)
+            out.append(dict(got={"steps": (a, a * (1 + d)), "health": (35.0, 35.0 * (1 + e))}))
+        return abtest.differences(out)
+
+    def test_the_verdicts(self):
+        self.assertEqual(abtest.judged(self.made(-0.12)), ("B", 0))
+        self.assertEqual(abtest.judged(self.made(+0.12)), ("A", 0))
+        self.assertEqual(abtest.judged(self.made(0.0, noise=0.04)), ("none", 0))
+        self.assertEqual(abtest.judged(self.made(-0.12, pairs=7)), ("more", 1))
+        verdict, more = abtest.judged(self.made(-0.03, noise=0.12, pairs=10))
+        self.assertEqual(verdict, "more")
+        self.assertGreater(more, 5)
+        self.assertEqual(abtest.judged({}), ("more", abtest.PAIRS))
+
+    def test_steps_and_idlehealth_against_each_other_say_nothing(self):
+        diff = self.made(-0.12, noise=0.02, health=-2.0)
+        self.assertEqual(abtest.judged(diff)[0], "more")
+
+    def test_nothing_changed_seldom_fools_it(self):
+        """Looked at after every fourth pair from the eighth to the 32nd."""
+        wrong = 0
+        for seed in range(300):
+            wrong += any(abtest.judged(self.made(0.0, pairs=n, seed=seed))[0] in "AB"
+                         for n in range(8, 33, 4))
+        self.assertLess(wrong / 300, 0.08)
+
+    def test_the_fans_step_is_measured_and_taken_off(self):
+        f = lambda v, n: ({"steps": v}, n)  # noqa: E731
+        blocks = {0: (f(3.0, 400), f(2.0, 200)), 1: (f(3.2, 300), f(2.2, 300)),
+                  2: (f(2.8, 500), f(1.8, 100)), 3: (None, f(2.1, 600)), 4: (f(3.0, 600), None)}
+        got = abtest.without_fan(blocks)
+        self.assertAlmostEqual(got[3][0]["steps"], 3.1)
+        self.assertAlmostEqual(got[0][0]["steps"], 3.0)
+        self.assertEqual((got[3][1], got[4][1]), (1.0, 0.0))
+        # too few blocks with both: the fan's strokes are left out, its whole block with them
+        few = abtest.without_fan({k: blocks[k] for k in (0, 3, 4)})
+        self.assertEqual(sorted(few), [0, 4])
+        self.assertAlmostEqual(few[0][0]["steps"], 3.0)
+
+    def test_the_blocks_are_the_ecus_own(self):
+        """An order, the car driving off in its fourth block, another order."""
+        page = []
+        now = lambda s, n: (m59try.RUNS | s, 4 * n)  # noqa: E731
+        for t, (one, block) in enumerate([(0, 0)] * 2 + [now(0, 0)] * 3 + [now(1, 1)] * 3
+                                         + [now(1, 2)] * 3 + [now(0, 3)] + [(0, 4 * m59try.GONE)] * 2
+                                         + [now(0, 0)] * 2 + [now(9, 1)] * 2):
+            page.append((float(t), m59try.read(one, block, 0, 0)))
+        old, busframes.trials = busframes.trials, lambda second: page
+        try:
+            got = abtest.blocks_of(None)
+        finally:
+            busframes.trials = old
+        self.assertEqual([[b[:2] for b in o] for o in got],
+                         [[(0, 0), (1, 1), (2, 1), (3, 0)], [(0, 0), (1, 9)]])
+        self.assertEqual(got[0][1][2:], (5.0, 7.0))
+
+    def test_only_the_last_tooth_takes_the_misfires_for_a_yardstick_away(self):
+        tooth, half, early = (m59try.parse(x) for x in ("tooth48", "half", "early10"))
+        for pair in ((0, half), (0, early), (tooth, tooth | half), (0, None)):
+            self.assertIsNone(abtest.no_yardstick(pair), pair)
+        for pair in ((0, tooth), (tooth, half), (m59try.parse("tooth32"), tooth)):
+            self.assertTrue(abtest.no_yardstick(pair, "cs"), pair)
+
+    def test_students_points(self):
+        for p, df, want in ((0.95, 7, 2.365), (0.99, 7, 3.499), (0.95, 31, 2.040), (0.99, 31, 2.744)):
+            self.assertAlmostEqual(abtest.student(p, df) / want, 1, delta=0.01)
+
+
+if __name__ == "__main__":
+    unittest.main()

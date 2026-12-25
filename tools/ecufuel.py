@@ -653,6 +653,8 @@ def main(argv=None):
     args = ap.parse_args(argv)
     if args.confirm and not (args.set or args.save or args.restore or args.fix):
         ap.error("--confirm sends a request: give --set, --save, --restore or --fix")
+    if args.confirm and args.release is None:
+        ap.error("--confirm sends: say which image it is for, --release N (0x6B2 names it when listening)")
     if args.expect and (args.set or args.save or args.restore or args.fix):
         ap.error("--expect goes with listening alone")
     if args.running and not args.set:

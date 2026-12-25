@@ -1392,7 +1392,7 @@ def tel9_code(version, path=None):
     return out
 
 
-MAP_FIELDS = ("spark", "air", "closed", "closed_load", "cut_load", "cap", "fuel")
+MAP_FIELDS = ("spark", "air", "closed", "closed_load", "cut_load", "cap", "vent", "fuel")
 
 
 def fuel_moved(maps, moved):
@@ -1465,7 +1465,27 @@ def tune_recipe(entry, recipes):
     if hit:
         raise ValueError(f"the ...-tel9 code meets its `from`'s at 0x{hit[0]:05X}")
     return dict(base, code={**code, **CYL_FUEL_CODE, **new}, fuelsave=release,
-                tune={"sets": sets, "default": default, "code": entry.get("code")})
+                tune={"sets": sets, "default": default, "code": entry.get("code"),
+                      "stands": own_stands(entry, base, new)})
+
+
+def own_stands(entry, base, code):
+    """The idle's setting an image runs where none is kept (`m59try.py`), of
+    its recipe's `stands`: 0, release 11's idle, where that names none --
+    and it must be named, "0" too, where its `from` runs another."""
+    import m59try
+    if "stands" not in entry:
+        was = (base.get("tune") or {}).get("stands", 0)
+        if was:
+            raise ValueError(f"its `from` runs {m59try.words(was)} at the idle by itself: "
+                             f"say `stands`, \"0\" or a setting")
+        return 0
+    if not isinstance(entry["stands"], str):
+        raise ValueError("`stands` is a setting in words, as m59try.parse() reads them")
+    s = m59try.parse(entry["stands"])
+    if s and m59try.ORDER not in code:
+        raise ValueError(f"code version {entry.get('code')} has no settings of the idle")
+    return s
 
 
 def cylfuel_recipe(entry, recipes):
@@ -1860,6 +1880,46 @@ def cut_load_of(img):
                      "a `cut_load`")
 
 
+# ---- the venting valve's own test ------------------------------------------
+# (README, *The venting valve's own test*). `vent`: its opening curve
+# (`0x98E8`, eight points in half seconds, read at `0x13258` alone), the
+# fourth to the seventh byte: how quickly the valve opens where the answer
+# comes, and after it. The test, its limits, its end at 98 % and its fault
+# stay. **From 11 s on no stretch may be steeper than the original's last**:
+# the answer runs behind the valve (the gas's way to the probe, the lambda
+# loop's ramp, the idle air's filter), so a curve that is slow at first and
+# makes it up at the end stands at 98 %, and files the fault, before a sound
+# valve's weak answer has come.
+VENT_AT, VENT_OLD = 0x98F5, (31, 64, 156, 254)
+VENT_TIMES = (6.0, 6.5, 7.5, 11.0, 14.0, 17.0)  # s after the opening: the four, and the points either side
+VENT_BEFORE, VENT_BEHIND = 20, 255              # the curve's bytes at those two
+VENT_STEEPEST = (254 - 156) / 3                 # of 256 a second, 11 to 14 s in the original
+
+
+def vent_slopes(four):
+    """How fast the curve opens between its points from 6 s on, of 256 a second."""
+    duty = (VENT_BEFORE, *four, VENT_BEHIND)
+    return [(b - a) / (t1 - t0) for a, b, t0, t1 in zip(duty, duty[1:], VENT_TIMES, VENT_TIMES[1:])]
+
+
+def vent_cells(pairs):
+    """{address: (the original's byte, the new one)} of a recipe's `vent`,
+    [[31, a], [64, b], [156, c], [254, d]]."""
+    if (not isinstance(pairs, list) or len(pairs) != 4
+            or [p[0] if isinstance(p, list) and len(p) == 2 else None
+                for p in pairs] != list(VENT_OLD)):
+        raise ValueError("`vent` is [[31, a], [64, b], [156, c], [254, d]]")
+    new = [p[1] for p in pairs]
+    if (any(isinstance(v, bool) or not isinstance(v, int) for v in new)
+            or not VENT_BEFORE <= new[0] <= new[1] <= new[2] <= new[3] <= VENT_BEHIND):
+        raise ValueError(f"`vent` opens step by step, {VENT_BEFORE} to {VENT_BEHIND}")
+    late = max(vent_slopes(new)[-2:])
+    if late > VENT_STEEPEST:
+        raise ValueError(f"`vent` opens by {late:.0f} of 256 a second after 11 s, the original by "
+                         f"{VENT_STEEPEST:.0f}: a sound valve's weak answer would come after the fault")
+    return {VENT_AT + i: (o, n) for i, (o, n) in enumerate(zip(VENT_OLD, new)) if o != n}
+
+
 def spark_recipe(entry, recipes):
     """RECIPES' form of one entry of spark_recipes.json."""
     base = entry.get("from")
@@ -1896,6 +1956,8 @@ def spark_recipe(entry, recipes):
                         cells.pop(a, None)
                     else:
                         cells[a] = (old, new)
+    if "vent" in entry:
+        cells.update(vent_cells(entry["vent"]))
     more = {}
     if "cut_load" in entry:
         code = dict(recipes[base].get("code", {}))
@@ -2056,6 +2118,11 @@ def shaped(orig, name):
             if any(b != 0xFF for b in orig[lo:hi]):
                 raise ValueError(f"0x{lo:05X}-0x{hi - 1:05X} is not erased flash")
             img[lo:hi] = data
+            if rec["tune"].get("stands"):
+                import m59try
+                if orig[m59try.OWN] != 0xFF:
+                    raise ValueError(f"0x{m59try.OWN:05X} is not erased flash")
+                img[m59try.OWN] = rec["tune"]["stands"]
     changes = [(a, orig[a], img[a]) for a in range(len(img))
                if img[a] != orig[a] and not BALANCE[0] <= a < BALANCE[1]]
     _balance(img, sum(new - old for _, old, new in changes))
@@ -2093,6 +2160,9 @@ def shaped_cells(name):
     if rec.get("tune"):
         import m59tune
         allowed.update(range(m59tune.DATA, m59tune.DATA_END))
+        if rec["tune"].get("stands"):
+            import m59try
+            allowed.add(m59try.OWN)
     return allowed
 
 
@@ -2103,6 +2173,16 @@ def own_idle(release):
     for r in RECIPES.values():
         if r.get("fuelsave") == release and r.get("cylfuel"):
             return tuple(r["cylfuel"][c][0][0] for c in CYL_ORDER)
+    return None
+
+
+def own_setting(release):
+    """The idle's setting a released image runs by itself, with none kept
+    (`m59try.py`; 0 for one that has no settings), by its number on 0x6B2;
+    None for a number no recipe has."""
+    for r in RECIPES.values():
+        if r.get("fuelsave") == release:
+            return (r.get("tune") or {}).get("stands", 0)
     return None
 
 

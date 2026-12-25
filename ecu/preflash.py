@@ -18,7 +18,7 @@ stores the verdict under the image's SHA-256 in `preflash.json`;
 **`flash_m59.py write` sends nothing without a passed one** made by the
 checks as they stand (`FORMAT`). **Every check runs at the car's own pace**
 (*the maintainer*, 24/12/2026; `Ecu.pace()`, what an `Ecu` starts at): none
-asks for the desk's quicker one. **The air is the load the car has** at that
+asks for the desk's quicker one, and one goes slower for its last part (`law`). **The air is the load the car has** at that
 engine speed (`IDLE`, `FULL`), and every cell the image moves in the spark's
 and the fuel's maps is stood on (`cells`). **A reading of the maps is one or
 the check fails** (`OffThePoint`): where the ECU has gone over to something
@@ -53,13 +53,14 @@ sys.path.insert(0, HERE)
 import m59bus            # noqa: E402
 import m59ecu            # noqa: E402
 import m59tel as t       # noqa: E402
+import m59try as y       # noqa: E402
 import m59tune as tune   # noqa: E402
 import m96cpu            # noqa: E402
 import m96dis            # noqa: E402
 import m59img            # noqa: E402
 from m59img import ORIGINAL_SHA256  # noqa: E402
 
-FORMAT = 5                          # raised when a check is added or made harder: an older
+FORMAT = 6                          # raised when a check is added or made harder: an older
 #                                     verdict is then no verdict
 VERDICTS = os.path.join(HERE, "preflash.json")
 FACTORY = (0x280, 0x288, 0x480, 0x488)
@@ -81,6 +82,7 @@ AIR_OF_LOAD = 2 * 1.685e-3           # the curve's units a load (`A6`) and rpm: 
 #: meter's reading by engine speed and plate (`CD72`); under 2,500 rpm, never
 #: held open on either, *reasoned*
 IDLE = 30
+HOLE = 36                           # an idle at which a coil's charge begins beside a tooth (README, *A hole in the coils' interrupt*)
 FULL = {1000: 108, 1500: 113, 2000: 123, 2500: 132, 3000: 126, 3750: 134, 4600: 140, 5000: 135, 5500: 131, 6000: 119}
 FED = 0x048A                        # the fuel factor the maps' lookup leaves, the firing order
 LAMBDA = 0xC802                     # the lambda controller's word, 0x8000 = 1
@@ -206,15 +208,16 @@ def four_of(image):
     return s and s["four"]
 
 
-def says_own(e, since, own, running=True):
+def says_own(e, since, own, running=True, setting=0):
     """What is wrong with 0x6B6's page 9 since a time, on an image that
-    sends it: its four the image's own and, with the engine running, the
-    A/D scan's place one in its table."""
+    sends it: its four the image's own, the idle's `setting` in force and no
+    order, and, with the engine running, the A/D scan's place one in its
+    table."""
     n = [d for d in frames(e, since)[m59bus.REST] if d[0] >> 4 == m59bus.OWN_PAGE]
     if not n:
         return ["no page 9 on 0x6B6"]
-    if any(tuple(d[1:5]) != tuple(own) or d[6:] != b"\0\0" for d in n):
-        return [f"page 9 {n[-1].hex()}, the image's four {own}"]
+    if any(tuple(d[1:5]) != tuple(own) or d[6:] != bytes((setting, 0)) for d in n):
+        return [f"page 9 {n[-1].hex()}, the image's four {own}, its idle's setting {setting}"]
     if running and any(m59bus.scan_age(d[5]) is None for d in n):
         return [f"page 9's scan {sorted({d[5] for d in n})}"]
     return []
@@ -248,8 +251,10 @@ def start(image, before, arg):
         if tuple(e.m[FED:FED + 4]) != own:
             bad.append(f"fed {tuple(e.m[FED:FED + 4])}")
         if image.release >= m59bus.OWN_RELEASE:
-            bad += says_own(e, e.time - 0.8, own)
+            bad += says_own(e, e.time - 0.8, own, setting=by_itself(image.img))
             words += ", and 0x6B6 says them as its own"
+        if by_itself(image.img):
+            words += f"; the idle at {y.words(by_itself(image.img))}, none kept"
     return not bad, "; ".join(bad) or words
 
 
@@ -426,7 +431,15 @@ def traced(image, before, arg):
     with every kind of request, at the idle, at speed."""
     tr = Trace(image, push=True)
     bad = []
-    if arg == "stopped":
+    if arg == "settings":
+        if not tries(image):
+            return True, "the idle has one setting"
+        e = at_idle(image)
+        rough(e)
+        for n, (op, *a) in enumerate(((y.OP_TRY, 5, 25, 1, 2), (y.OP_STAND, 25), (y.OP_STAND, 0)), 1):
+            ask(e, tune.request(op, n, *a))
+            tr.run(e, 1.6)
+    elif arg == "stopped":
         e = engine(image.img, wait=0.3, kept=image.kept)
         for k, data in enumerate(requests(image, 1)):
             ask(e, data)
@@ -511,6 +524,10 @@ def requests(image, number):
         out += [tune.request(tune.OP_CELL, n, 1, -1), tune.request(tune.OP_KEEP, n + 1),
                 tune.request(tune.OP_LOAD, n + 2, 1), tune.request(tune.OP_LOAD, n + 3, 0),
                 tune.request(tune.OP_KEEP, n + 4)]
+    if tries(image):
+        n = number + len(out)
+        out += [tune.request(y.OP_TRY, n, 0, 9, 1, 2), tune.request(y.OP_STAND, n + 1, 1),
+                tune.request(y.OP_TRY, n + 2), tune.request(y.OP_STAND, n + 3)]
     return out
 
 
@@ -522,6 +539,17 @@ def trims(image):
 
 def tunes(image):
     return image.own[tune.CODE] and image.own[tune.CODE + 1]
+
+
+def tries(image):
+    """Whether the idle has settings to try against each other (`m59try.py`)."""
+    return all(image.own[a] and image.own[a + 1] for a in (y.TOOTH, y.ORDER))
+
+
+def by_itself(img):
+    """The idle's setting an image runs where none is kept: `m59try.OWN`,
+    erased flash in one that has none."""
+    return img[y.OWN] if img[y.OWN] < y.MOST else 0
 
 
 def asked(image, before, arg):
@@ -595,6 +623,9 @@ def damaged(image, before, arg):
         e.run(0.3)
         ask(e, tune.request(tune.OP_KEEP, 3))
         e.run(0.45)
+    if tries(image):
+        ask(e, tune.request(y.OP_STAND, 4, ANOTHER))
+        e.run(0.45)
     kept = e.ram()
     rnd = random.Random(1)
     base = t.KAM[0] - m59ecu.RAM[0]
@@ -602,7 +633,7 @@ def damaged(image, before, arg):
     used = [i for i in range(size) if kept[base + i]]
     flips = [(i, b) for i in used for b in range(8)] + [(i, rnd.randrange(8)) for i in range(size)
                                                        if i not in used]
-    bad, seen = [], collections.Counter()
+    bad, seen, stood = [], collections.Counter(), collections.Counter()
     for i, b in flips[arg::4]:
         k = bytearray(kept)
         k[base + i] ^= 1 << b
@@ -620,22 +651,34 @@ def damaged(image, before, arg):
             cells = {j: v for j, v in enumerate(r["cells"]) if v}
             if r["whole"] and cells not in ({}, {1: -1}):
                 bad.append(f"bit {b} of {t.KAM[0] + i:04X}: the tuning {cells}")
+        if tries(image):
+            # something foreign in the window: 0, and 0x6B2 says FALLBACK; its own pair not whole:
+            # the image's own; a bit anywhere else: the kept one, untouched
+            with t.tel9():
+                foreign = t.evaluate6(k[base:base + size], image.img[t.TEL6_DATA:t.TEL6_DATA + 2], own)[3]
+            want = (0 if foreign else by_itself(image.img) if t.KAM[0] + i in (y.KEPT, y.KEPT2) else ANOTHER)
+            if in_force(e) != want or foreign and s and s["source"] != "FALLBACK":
+                bad.append(f"bit {b} of {t.KAM[0] + i:04X}: the idle at {in_force(e)} for {want}")
+            stood[y.words(want) + (", the window foreign" if foreign else "")] += 1
         if e.resets:
             bad.append(f"bit {b} of {t.KAM[0] + i:04X}: a reset")
     return not bad, "; ".join(bad[:4]) or (f"{len(flips[arg::4])} starts, each with one bit of the kept RAM "
-                                           f"turned: {dict(seen)}, the saved four or the image's, never others")
+                                           f"turned: {dict(seen)}, the saved four or the image's, never others"
+                                           + (f"; the idle at {dict(stood)}, each as it should" if tries(image) else ""))
 
 
 def cut(image, before, arg):
-    """The ignition lost behind every write of a SAVE (0) or a KEEP (1)."""
-    if not image.sends or (arg and not tunes(image)):
+    """The ignition lost behind every write of a SAVE (0), a KEEP (1) or a
+    STAND over another one (2)."""
+    if not image.sends or (arg and not (tunes if arg == 1 else tries)(image)):
         return True, "nothing of the kind in the image"
     own, saved = four_of(image), (128, 136, 132, 130)
     e = engine(image.img, wait=0.3, kept=image.kept)
     if arg:
-        ask(e, tune.request(tune.OP_CELL, 2, 1, -1))
+        ask(e, tune.request(tune.OP_CELL, 2, 1, -1) if arg == 1 else tune.request(y.OP_STAND, 2, ANOTHER))
         e.run(0.3)
-    ask(e, tune.request(tune.OP_KEEP, 3) if arg else t.request6(t.OP_SAVE, saved, 1))
+    ask(e, (t.request6(t.OP_SAVE, saved, 1), tune.request(tune.OP_KEEP, 3),
+            tune.request(y.OP_STAND, 3, 0))[arg])
     shots, last = [], None
     end = e.cpu.states + m59ecu.STATES // 5
     lo, hi = t.KAM
@@ -663,7 +706,12 @@ def cut(image, before, arg):
             s = s or status(e, 0.05)
         if not s or not s["whole"] or s["four"] not in (own, saved) or e.resets:
             bad.append(f"cut {i}: {s}")
-        if arg:
+        if arg == 2:
+            s = in_force(e)
+            seen[y.words(s)] += 1
+            if s not in (ANOTHER, 0, by_itself(image.img)):
+                bad.append(f"cut {i}: the idle at {s}")
+        elif arg:
             r = record(e, image)
             cells = {j: v for j, v in enumerate(r["cells"]) if v}
             seen["with it" if cells else "without"] += 1
@@ -709,13 +757,16 @@ def bus(image, before, arg):
             bad.append(f"{what}: 0x6B2 never came back, {fed} fed")
         elif not s["whole"] or s["four"] != own or fed != own:
             bad.append(f"{what}: {s}, {fed} fed")
+        if tries(image) and (in_force(e), r[y.BLOCK & 0xFF]) != (by_itself(image.img), 0):
+            bad.append(f"{what}: the idle at {in_force(e)}, its block {r[y.BLOCK & 0xFF]:02X}")
     n = frames(e, e.time - 0.3)
     if any(not n[i] for i in FACTORY):
         bad.append("the factory's frames did not come back")
     if e.resets:
         bad.append(f"resets {e.resets[:2]}")
     return not bad, "; ".join(bad[:4]) or (f"{len(arg)} times off the bus and back, a bit of the status turned "
-                                           f"meanwhile: 0x6B2 back each time, whole, the image's four fed")
+                                           f"meanwhile: 0x6B2 back each time, whole, the image's four fed"
+                                           + (", the idle's setting its own" if tries(image) else ""))
 
 
 def rough(e, share=0.012):
@@ -765,7 +816,7 @@ def trimmed(image, before, arg):
                 max(d) == 2 and image.release < m59bus.OWN_RELEASE):
             bad.append(f"the step {d}")
         if image.release >= m59bus.OWN_RELEASE:
-            bad += says_own(e, e.time - 0.8, own)
+            bad += says_own(e, e.time - 0.8, own, setting=by_itself(image.img))
         e.crank(900)                                # under the maps' row of 1,000 rpm: nothing between
         e.run(1.0)
         if tuple(e.m[FED:FED + 4]) != s["four"]:
@@ -857,6 +908,28 @@ def on_maps(img, **sensors):
     return e
 
 
+def beside_the_maps(point):
+    """Whether the idle's settings have a part in what is read at `point`: the
+    pedal released, under `m59try.TOP` -- the spark is then fired by time."""
+    rpm, _, plate = point
+    return plate == SHUT and 4 * rpm < y.TOP
+
+
+def bare(e, point):
+    """The setting an image runs by itself asked away (a STAND of 0) where it
+    has a part in the reading; the ECU as it stood before that, else None.
+    **Everywhere else the image is read as it runs in the car, its own setting
+    in force**: that it has no part there is read with the rest."""
+    if not by_itself(e.flash) or not beside_the_maps(point):
+        return None
+    was = e.save()
+    ask(e, tune.request(y.OP_STAND, 255, 0))
+    e.run(0.1)
+    if in_force(e):
+        raise OffThePoint("the idle's setting did not go to 0")
+    return was
+
+
 def off_the_maps(e, retards):
     """Why what `e` has just done is no reading of its maps, or None.
     `retards`: the four cells of the knock control's, as they stood through it.
@@ -945,11 +1018,16 @@ def reading(e, seconds):
 
 
 def fired(img, points):
-    """`outputs` at each of `points`."""
-    e = on_maps(img)
-    out = [outputs(e, *p) for p in points]
-    if e.resets:
-        raise m59ecu.Fault(f"resets {e.resets[:2]}")
+    """`outputs` at each of `points`, the idle's own setting asked away for
+    those alone that it has a part in (`bare`)."""
+    e, out = on_maps(img), []
+    for p in points:
+        was = bare(e, p)
+        out.append(outputs(e, *p))
+        if e.resets:
+            raise m59ecu.Fault(f"resets {e.resets[:2]}")
+        if was:
+            e.back(was)
     return out
 
 
@@ -960,6 +1038,7 @@ def scatter(img, point, times=4):
     pedal released the ECU judges the knock sensors dead after 16 s
     (`off_the_maps`), and four readings one behind the other take 22."""
     e = on_maps(img)
+    bare(e, point)
     was, out = e.save(), []
     for i in range(times):
         e.back(was)
@@ -1308,6 +1387,303 @@ def tuning(image, before, arg):
         f"{100 * max(map(abs, df[1][1:])):.1f} %")
 
 
+class Crank:
+    """The crank as the car's turns at an idle: every half turn's own speed,
+    and its last tooth's before the mark with the wheel's own error in it
+    (`m59try.WHEEL`, a share of the speed). `spread`: the half turns' and the
+    teeth's scatter, rpm."""
+
+    def __init__(self, e, spread=(12, 6), seed=1):
+        self.e, self.spread, self.rnd = e, spread, random.Random(seed)
+        self.v = self.w = None
+        e.shape = self
+
+    def __call__(self, h):
+        q = h % 120
+        if q in (4, 64) or self.v is None:          # behind a mark: the next half turn's
+            own = y.WHEEL[0 if q != 4 else 1] / 4 / 797
+            self.v = self.e.rpm + self.rnd.gauss(0, self.spread[0])
+            self.w = self.v * (1 + own) + self.rnd.gauss(0, self.spread[1])
+        last = q in (2, 3, 62, 63)
+        return (5e5 / self.w if last else (3e7 / self.v - 1e6 / self.w) / 58) / (5e5 / self.e.rpm)
+
+
+SET_AT = 0xF415                     # bank 3: the time from the mark in F4, the spark about to be set
+
+
+def at_marks(e, seconds):
+    """`seconds` run: for every mark whose spark is fired by time what the
+    interrupt made the time of, `m59try.fired()`'s arguments, the time, and
+    when on the ECU's clock its spark is due. A mark once: another interrupt
+    before that place's own instruction has it met twice."""
+    out, end, edge = [], e.time + seconds, None
+    while e.time < end:
+        e.run(end - e.time, stop=(SET_AT,))
+        if e.cpu.pc == SET_AT and e.bank == 3 and e.m[0xD346] & 1 and edge != word(e, y.EDGE):
+            edge = word(e, y.EDGE)
+            newest, set_ = word(e, e.cpu.reg(0xF8)), word(e, e.cpu.reg(0xF4))
+            out.append({"cee0": word(e, y.CEE0), "period": word(e, y.EDGE) - word(e, y.EDGE_BEFORE) & 0xFFFF,
+                        "before": word(e, y.CA8E), "place": e.m[y.PLACE], "newest": newest, "set": set_,
+                        "charge": word(e, y.CEDE),
+                        "due": e.time + (set_ - (e.timer(0) - word(e, y.EDGE) & 0xFFFF)) / 1e6})
+        if e.time < end:
+            e.cpu.step()
+    return out
+
+
+def not_the_law(marks, s):
+    """The marks whose time is not the setting's own."""
+    keys = ("cee0", "period", "before", "place", "newest", "charge")
+    return [m for m in marks if m["set"] != y.fired(s, *(m[k] for k in keys))]
+
+
+def unfired(marks, sparks, now):
+    """What is wrong with the sparks, their times, to `at_marks`: each mark
+    has one, on its time to 0.06 ms, and there is none between them that is
+    no mark's. A time beside the eighth tooth behind the mark is held more
+    loosely. Every image fires at that tooth at the earliest: up to half a
+    millisecond late where the teeth run slower than the one the time was
+    made from; and it fires there at once where less than 0.16 ms is left
+    (`0x02878`-`0x028A7`). One still to come at `now` is not asked for."""
+    due = [m for m in marks if m["due"] < now - 1e-3]
+    if not due:
+        return "no spark was due"
+
+    def on_time(m, at):
+        soon, late = (2e-4, 6e-4) if m["set"] < 8.6 * m["newest"] else (6e-5, 6e-5)
+        return -soon < at - m["due"] < late
+    without = sum(1 for m in due if sum(1 for at in sparks if on_time(m, at)) != 1)
+    there = sum(1 for at in sparks if due[0]["due"] - 1e-3 < at < due[-1]["due"] + 1e-3)
+    if without or there != len(due):
+        return f"{without} of {len(due)} marks without their one spark, {there} sparks between the first and the last"
+    return None
+
+
+ANOTHER = 2                         # a setting to be kept in a check that no image runs by itself: `tooth32`
+WEAK = 7.0                          # V: the coil's charge asks for more time at an idle than the last tooth leaves
+
+
+def supply(volts):
+    """The ECU's supply as its converter reads it, for an engine's `analog`."""
+    return {m59ecu.SUPPLY[0]: round((m59ecu.SUPPLY[1] - 2) * volts / 13.6) + 2}
+
+
+def in_force(e):
+    """The idle's setting in force, off its cell."""
+    return e.can.r[y.NOW & 0xFF]
+
+
+def shown(e, wait=0.45):
+    """The idle's setting as 0x6B6 has it (`m59try.read()`)."""
+    since, got = e.time, {}
+    e.run(wait)
+    for d in frames(e, since, m59bus.REST):
+        got.update({k: v for k, v in m59bus.decode(m59bus.REST, d).items() if k.startswith("trial")})
+    return y.read(got["trial_now"], got["trial_block"], got["trial_left"], got["trial_kept"])
+
+
+def at_idle(image, kept=None):
+    """The warm idle with the stabiliser on: it comes with the speed under
+    its target once."""
+    e = engine(image.img, 800, kept=kept or image.kept)
+    e.crank(760)
+    e.run(0.4)
+    e.crank(797)
+    e.run(0.4)
+    return e
+
+
+def law(image, before, arg):
+    """Every time set at the marks held to the settings' own formula, on a
+    crank with the car's wheel, and a spark to each of them, also where the
+    coil's charge begins beside the tooth (`HOLE`) and where the supply is so
+    low (`WEAK`) that it asks for more time than the tooth would leave; from
+    1,024 rpm up release 11's law. At the end once slower than the car, the
+    interrupt so late that the ring's newest tooth is no longer the mark's."""
+    if not tries(image):
+        return True, "the idle has one setting"
+    e, n, bad, words = at_idle(image), 0, [], []
+    Crank(e)
+
+    def held(s, what, seconds=1.6, least=30):
+        nonlocal n
+        n += 1
+        ask(e, tune.request(y.OP_STAND, n, s))
+        e.run(0.1)
+        c0 = max(len(e.coils) - 1, 0)
+        got = at_marks(e, seconds)
+        wrong, lost = not_the_law(got, s), unfired(got, [at for at, _ in sparks_of(e, c0)], e.time)
+        if wrong or len(got) < least or e.m[y.FLAGS] >> 5 != s & 7:
+            bad.append(f"{what}, {y.words(s)}: {len(wrong)} of {len(got)} times not its own {wrong[:1]}")
+        if lost:
+            bad.append(f"{what}, {y.words(s)}: {lost}")
+        return got
+    count = sum(len(held(s, "at the idle")) for s in (0, 1, 2, 3, 5))
+    e.load = HOLE
+    e.run(1.0)
+    count += sum(len(held(s, f"at a load of {HOLE}")) for s in (0, 1))
+    e.load = IDLE
+    e.analog.update(supply(WEAK))
+    e.run(1.0)
+    weak = [m for s in (0, 1) for m in held(s, f"at {WEAK:.0f} V")]
+    own = sum(m["set"] < m["charge"] for m in weak)
+    if not own:
+        bad.append(f"the coil's charge has its time at every mark at {WEAK:.0f} V: it shows nothing")
+    count += len(weak)
+    e.analog.update(supply(13.6))
+    e.run(1.0)
+    moved = [m["set"] - m["cee0"] for m in held(1, "at the idle", 3.2)]
+    if max(moved) - min(moved) < 300:
+        bad.append(f"the tooth moves nothing: {min(moved)} to {max(moved)} us")
+    e.crank(1000)
+    e.run(0.4)
+    held(1, "at 1,000 rpm", 1.2)
+    for rpm in (1060, 1500):
+        e.crank(rpm)
+        e.run(0.4)
+        got = held(1, f"at {rpm:,} rpm", 1.0)
+        put = [m for m in got if m["set"] != min(max(m["cee0"], 8 * m["newest"]), 14 * m["newest"])]
+        if put:
+            bad.append(f"the tooth is in {len(put)} sparks at {rpm:,} rpm")
+    e.crank(797)
+    e.pace(2)                                       # a pass half as long again as the car's
+    e.run(0.4)
+    late = held(1, "slower than the car")
+    behind = sum(m["period"] != m["newest"] for m in late)
+    if 2 * behind < len(late):
+        bad.append(f"the next edge is there already at {behind} of {len(late)} marks only: it shows nothing")
+    if own_reset(e):
+        bad.append(f"resets {own_reset(e)}")
+    return not bad, "; ".join(bad) or (
+        f"{count + len(moved)} sparks at the idle by five settings, at loads of {IDLE} and {HOLE} and at {WEAK:.0f} V "
+        f"({own} of {len(weak)} there with less time than the coil's charge asks for), and those at 1,000, 1,060 and "
+        f"1,500 rpm as the formula has them, to the microsecond, none lost; the last tooth moves them {min(moved):+} to "
+        f"{max(moved):+} us, from 1,024 rpm up not at all; the same with the interrupt so late that the next tooth is in "
+        f"the ring at {behind} of {len(late)} marks")
+
+
+def order(image, before, arg):
+    """Two settings against each other: through a whole order, broken off by
+    each of its ends, refused where it should be; one kept over the key, 0 as
+    well, against the one the image runs by itself; a kept one damaged."""
+    if not tries(image):
+        return True, "the idle has one setting"
+    bad, n = [], 0
+
+    def step(what, op, a=(), wait=0.3, number=None, **want):
+        nonlocal n
+        n += number is None
+        ask(e, tune.request(op, number or n, *a))
+        if wait:
+            e.run(wait)
+        s = shown(e)
+        if any(s[k] != v for k, v in want.items()) or e.m[y.FLAGS] >> 5 != s["setting"] & 7:
+            bad.append(f"{what}: {s}, D346 {e.m[y.FLAGS]:02X}")
+    def start(what, ram, **want):
+        e = at_idle(image, kept=ram)
+        s = shown(e)
+        if any(s[k] != v for k, v in want.items()) or own_reset(e):
+            bad.append(f"{what}: {s}, resets {own_reset(e)}")
+        return e
+    own = dict(setting=by_itself(image.img), kept=None, runs=False)
+    e = start("the first start", None, ended=y.ENDS[0], **own)
+    step("an order with none kept", y.OP_TRY, (0, 9, 1, 4), runs=True, kept=None)
+    step("and stopped", y.OP_TRY, ended=y.ENDS[y.ASKED], **own)
+    step("an order as the key goes off", y.OP_TRY, (0, 9, 1, 4), runs=True, kept=None)
+    e = start("the next start after it", e.ram(), ended=y.ENDS[0], **own)
+    step("a setting kept", y.OP_STAND, (ANOTHER,), setting=ANOTHER, kept=ANOTHER, runs=False)
+    e = start("the next start after it", e.ram(), setting=ANOTHER, kept=ANOTHER)
+    # a whole order over it: 0 / 9 / 9 / 0, the kept one behind
+    n += 1
+    ask(e, tune.request(y.OP_TRY, n, 0, 9, 1, 4))
+    turns, end = [], e.time + 4 * 2.56 + 0.5
+    while e.time < end:
+        e.run(0.05)
+        now = e.can.r[y.NOW & 0xFF]
+        if not turns or turns[-1] != now:
+            turns.append(now)
+    want = [y.RUNS | (9 if y.turn(k) else 0) for k in range(4)]
+    want = [v for k, v in enumerate(want) if not k or want[k - 1] != v] + [ANOTHER]
+    if turns != want:
+        bad.append(f"an order of 0 and 9: {[f'{v:02X}' for v in turns]}, not {[f'{v:02X}' for v in want]}")
+    step("a request with an odd number of blocks", y.OP_TRY, (0, 9, 1, 3), setting=ANOTHER, runs=False)
+    ends = [("stopped on request", y.ASKED, lambda: ask(e, tune.request(y.OP_TRY, n + 1))),
+            ("the accelerator", y.GONE, lambda: e.analog.update({PLATE: HALF})),
+            ("the car rolling", y.GONE, lambda: e.drive(6)),
+            ("a cell of it damaged", y.LOST, lambda: e.wb(y.LENGTH, e.m[y.LENGTH] ^ 0x40))]
+    for what, why, do in ends:
+        step(f"an order before {what}", y.OP_TRY, (0, 9, 1, 4), runs=True, kept=ANOTHER)
+        do()
+        n += 1
+        e.run(0.4)
+        s = shown(e)
+        if s["runs"] or s["ended"] != y.ENDS[why] or s["setting"] != ANOTHER:
+            bad.append(f"an order ended by {what}: {s}")
+        if why == y.GONE:
+            step(f"asked for with {what}", y.OP_TRY, (0, 9, 1, 4), runs=False, setting=ANOTHER)
+            e.analog[PLATE] = SHUT
+            e.drive(0)
+            e.run(1.0)
+    step("nought kept", y.OP_STAND, (0,), setting=0, kept=0, runs=False)
+    if own_reset(e):
+        bad.append(f"resets {own_reset(e)}")
+    e = start("the next start after nought", e.ram(), setting=0, kept=0)
+    e.wb(y.KEPT, e.m[y.KEPT] ^ 1)
+    for what in ("the kept one damaged", "the start after that"):       # said until the next STAND
+        e = start(what, e.ram(), setting=by_itself(image.img), kept=None, ended=y.ENDS[y.LOST])
+    return not bad, "; ".join(bad) or (
+        f"{y.words(by_itself(image.img))} with none kept, behind an order too and where the key went off in one; "
+        "another kept over the key, and 0; an order of four blocks in its turns and the kept one behind it; stopped "
+        "on request, by the accelerator, by the car rolling, by a damaged cell of it, each time back to the kept "
+        "one; refused with an odd number of blocks, with the plate open and rolling; a kept one damaged: the image's "
+        "own, and said so at the next start too")
+
+
+def lived(image, before, arg):
+    """A start, an arrival hanging 150 rpm over, a blip, a clutch taken up
+    and a stall with a setting kept, beside the same at 0; `arg`: the setting
+    and the supply."""
+    if not tries(image):
+        return True, "the idle has one setting"
+    k = engine(image.img, wait=0.3, kept=image.kept)
+    runs, (setting, volts) = [], arg
+    for s in (0, setting):
+        ask(k, tune.request(y.OP_STAND, 1 + s, s))
+        k.run(0.2)
+        e = engine(image.img, kept=k.ram(), analog=supply(volts))
+        e.key()
+        turn, c0 = Crank(e), len(e.coils)
+        for rpm, ramp, hold, plate in (
+                    (200, 0, 0.6, SHUT), (1100, 0.3, 0.2, SHUT), (760, 0.8, 0.3, SHUT), (797, 0.1, 1.0, SHUT),
+                (947, 0.3, 0.3, SHUT), (775, 2.0, 0.6, SHUT),          # an arrival that hangs
+                (2600, 0.35, 0, OPEN), (700, 1.0, 0, SHUT), (650, 0.2, 0, SHUT), (797, 0.4, 0.8, SHUT),   # a blip
+                (620, 0.5, 0.1, SHUT), (840, 0.5, 0.2, SHUT), (797, 0.2, 0.5, SHUT),     # a clutch taken up
+                (400, 0.4, 0, SHUT), (250, 0.3, 0, SHUT), (0, 0, 0.5, SHUT)):            # a stall
+            e.analog[PLATE], was = plate, e.rpm or rpm
+            e.load = full(rpm) if plate == OPEN else 15 if rpm < was - 300 else IDLE
+            for i in range(1, round(ramp / 0.05) + 1):
+                e.crank(was + (rpm - was) * i * 0.05 / ramp)
+                e.run(0.05)
+            e.crank(rpm)
+            e.run(hold)
+        e.shape = None
+        fired_ = [a for _, a in sparks_of(e, c0)]
+        runs.append((len(fired_), len(e.opened), own_reset(e), fired_))
+        del turn
+    (a, fa, ra, sa), (b, fb, rb, sb) = runs
+    far = max((abs((x - z + 180) % 360 - 180) for x, z in zip(sa, sb)), default=0)
+    ok = not ra and not rb and a == b and abs(fa - fb) <= 1
+    return ok, (f"with {y.words(setting)} {b} sparks and {fb} injections, with 0 {a} and {fa}; the sparks at most "
+                f"{far:.1f} deg apart; resets {rb or 'none'}")
+
+
+def sparks_of(e, since):
+    """The coils' sparks behind the `since`-th change, (seconds, degrees):
+    a coil let go, its bit back up; its bit going down begins the charge."""
+    return [(at, a) for (_, was, _), (at, now, a) in zip(e.coils[since:], e.coils[since + 1:])
+            for b in (1, 2) if now & ~was & b]
+
+
 def in_time(image, before, rpm):
     """Where a pass no longer fits its 10 ms: how long it takes beside the
     original's (0x280 opens each)."""
@@ -1374,9 +1750,10 @@ CHECKS = ([("start, the RAM all 00", start, 0x00), ("start, the RAM all FF", sta
              ("interrupts, before the start", traced, "stopped"),
              ("interrupts, at the idle", traced, "idle"),
              ("interrupts, driving", traced, "driving"),
+             ("interrupts, the idle's settings", traced, "settings"),
              ("requests", asked, None)]
           + [(f"kept RAM damaged {i + 1}/4", damaged, i) for i in range(4)]
-          + [("a SAVE cut off", cut, 0), ("a KEEP cut off", cut, 1)]
+          + [("a SAVE cut off", cut, 0), ("a KEEP cut off", cut, 1), ("a STAND cut off", cut, 2)]
           + [(f"off the bus {i + 1}/4", bus, [None] + list(range(i, 64, 4))) for i in range(4)]
           + [("the trim's step", trimmed, None)]
           + [(f"spark and fuel beside {i + 1}/{PARTS}", beside, i) for i in range(PARTS)]
@@ -1384,10 +1761,14 @@ CHECKS = ([("start, the RAM all 00", start, 0x00), ("start, the RAM all FF", sta
              for name, which in (("the spark map's", "spark"), ("the intake air's", "air"), ("the fuel maps'", "fuel"))
              for i in range(CELL_PARTS[which])]
           + [("the tuning at the outputs", tuning, None)]
+          + [("the idle's settings, their law", law, None), ("the idle's settings, an order", order, None)]
+          + [(f"the idle's settings, {w}", lived, s) for w, s in
+             (("a start to a stall with tooth48", (1, 13.6)), ("the same with tooth48 and early10", (25, 13.6)),
+              (f"the same with tooth48 at {WEAK:.0f} V", (1, WEAK)))]
           + [(f"a pass in time at {r:,} rpm", in_time, r) for r in (5250, 6150)]
           + [("an upshift 1/2", upshift, (0, 0.25)), ("an upshift 2/2", upshift, (0.5, 0.75))])
 #: the slowest first, so that four processors end together
-SLOW = (cells, trimmed, traced, beside, upshift, damaged, tuning, in_time, bus)
+SLOW = (cells, order, trimmed, traced, law, lived, beside, upshift, damaged, tuning, in_time, bus)
 
 
 def one(args):

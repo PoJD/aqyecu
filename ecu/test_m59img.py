@@ -6,6 +6,7 @@ SHA-256 guard is pointed at it for the duration of each test.
 """
 
 import hashlib
+import json
 import os
 import sys
 import tempfile
@@ -1076,6 +1077,54 @@ class Shaped(unittest.TestCase):
                 self.assertEqual(m59img.main(
                     ["verify", src, out, "--recipe", "steep"]), 0)
                 self.assertEqual(m59img.main(["verify", src, out]), 1)
+
+
+class TheVentingValvesTest(unittest.TestCase):
+    """A recipe's `vent`: the opening curve of the ECU's own test of the
+    tank's venting valve (README, *The venting valve's own test*)."""
+
+    # s after the opening, and the original's eight points of it, of 256
+    TIMES = (0, 4, 6, 6.5, 7.5, 11, 14, 17)
+    CURVE = (3, 12, 20, 31, 64, 156, 254, 255)
+
+    def ends(self, curve):
+        """How fast a curve opens over its last two stretches, a second."""
+        return [(b - a) / (t1 - t0) for a, b, t0, t1 in
+                list(zip(curve, curve[1:], self.TIMES, self.TIMES[1:]))[-2:]]
+
+    def test_no_recipe_makes_up_its_gentle_start_at_the_end(self):
+        """Release 12 as first built stood at 80 at 11 s for 156 and at 254
+        at 14 s as before, 58 a second for 33: the answer of a sound valve
+        runs behind the valve, and a weak one came after the fault (the desk,
+        24/12/2026)."""
+        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                               "tune_recipes.json"), encoding="utf-8") as fh:
+            vents = {n: e["maps"]["vent"] for n, e in json.load(fh).items()
+                     if "vent" in e.get("maps", {})}
+        self.assertTrue(vents)
+        for name, pairs in vents.items():
+            curve = list(self.CURVE)
+            for old, new in pairs:
+                curve[self.CURVE.index(old)] = new
+            self.assertLessEqual(max(self.ends(curve)), max(self.ends(self.CURVE)), name)
+
+    def test_such_a_curve_is_refused(self):
+        with self.assertRaisesRegex(ValueError, "opens by 58 of 256 a second after 11 s"):
+            m59img.vent_cells([[31, 24], [64, 36], [156, 80], [254, 254]])
+        with self.assertRaisesRegex(ValueError, r"\[254, d\]"):   # and one that leaves the end unsaid
+            m59img.vent_cells([[31, 24], [64, 36], [156, 80]])
+
+    def test_the_four_bytes(self):
+        self.assertEqual(m59img.vent_cells([[31, 24], [64, 36], [156, 80], [254, 178]]),
+                         {0x98F5: (31, 24), 0x98F6: (64, 36), 0x98F7: (156, 80),
+                          0x98F8: (254, 178)})
+        for bad in ([[31, 24], [64, 20], [156, 80], [254, 178]],     # it only opens
+                    [[31, 19], [64, 36], [156, 80], [254, 178]],     # not under the point before
+                    [[31, 24], [64, 36], [156, 80], [254, 256]],
+                    [[31, 24], [64, 36], [156, 80], [254, True]],
+                    [[31, 24], [64, 36], [255, 80], [254, 178]]):    # not the original's byte
+            with self.assertRaises(ValueError, msg=bad):
+                m59img.vent_cells(bad)
 
 
 class Sums(unittest.TestCase):

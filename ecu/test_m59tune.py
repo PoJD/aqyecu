@@ -184,6 +184,26 @@ class TheImage(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "tel9"):
             m59img.cylfuel_recipe({"from": "x", "maps": maps}, rec)
 
+    def test_the_idles_setting_it_runs_by_itself(self):
+        """`stands`: 0, release 11's idle, where a recipe names none; named,
+        "0" too, on an image that runs another; refused without the code."""
+        self.assertEqual(self.recipe()["tune"]["stands"], 0)
+        with self.assertRaisesRegex(ValueError, "no settings"):
+            self.recipe(stands="tooth48")                   # version 1 of the code
+        self.assertEqual(self.recipe(stands="0")["tune"]["stands"], 0)
+        x = self.recipe(code=3, stands="tooth48")
+        self.assertEqual(x["tune"]["stands"], 1)
+        for bad in (1, None, "tooth47", "64"):
+            with self.assertRaises(ValueError, msg=bad):
+                self.recipe(code=3, stands=bad)
+        on = dict(m59img.RECIPES, x=dict(x, fuelsave=254))
+        entry = {"from": "x", "release": 255, "code": 3}
+        with self.assertRaisesRegex(ValueError, "tooth48.*say `stands`"):
+            m59img.tune_recipe(entry, on)
+        for s, want in (("0", 0), ("tooth32+half", 6)):
+            self.assertEqual(m59img.tune_recipe(dict(entry, stands=s), on)["tune"]["stands"], want)
+        self.assertEqual([m59img.own_setting(n) for n in (6, 10, 11, 12, 250)], [0, 0, 0, 1, None])
+
     def test_the_sets_by_name(self):
         n = u.cell_names()
         self.assertEqual((len(n), n[0], n[9], n[10], n[21]),

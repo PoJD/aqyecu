@@ -9,12 +9,15 @@ It reads a capture, one still being written too, and sends nothing:
 
     python tools/firstlook.py CAPTURE --release 10           # before the start
     python tools/firstlook.py CAPTURE --release 10 --idle    # the first idle, standing
+    python tools/firstlook.py CAPTURE --release 12 --setting 0   # after `ecutry.py --stand 0`
 
 **Before the start** (the ignition on, the engine stopped, twenty seconds
 and one slow press of the accelerator to the floor): the frames come at
 their rates by the ECU's own counter, each page in its turn, no older frame
 beside them; 0x6B2 is whole, of this release, the image's own four; the
-tuning's record is whole and nought; the fault page reads; and **every cell
+tuning's record is whole and nought; the idle's setting (release 12 on) is
+the image's own by its recipe and none is kept, or, with `--setting`, the
+one kept since the write; the fault page reads; and **every cell
 stands where it does with the engine stopped**. Those values are not
 guessed: the older frames carried the same cells through the same state on
 18 captures (`90`-`116`), and most are one number on all of them -- the
@@ -43,7 +46,7 @@ sys.path.insert(0, HERE)
 import busframes  # noqa: E402
 import canlog  # noqa: E402
 import ecuframe  # noqa: E402
-from busframes import m59bus, m59tune  # noqa: E402
+from busframes import m59bus, m59try, m59tune  # noqa: E402
 from ecuframe import m59tel  # noqa: E402
 import m59img  # noqa: E402
 
@@ -82,6 +85,22 @@ def own_byte(c):
     return lambda v, ctx: v == ctx.get("own", {}).get(c)
 
 
+def own_setting(v, ctx):
+    """The idle's setting that should be in force: the image's own by its
+    recipe, or the one kept since (`--setting`)."""
+    return v == ctx.get("setting")
+
+
+def kept_setting(v, ctx):
+    """Nothing kept, or the setting kept since."""
+    return v == ctx.get("kept", 0)
+
+
+def no_order(v, ctx):
+    """No order since the key; the one asked to be kept may be this key's."""
+    return v == 0 or bool(ctx.get("kept")) and v == 4 * m59try.ASKED
+
+
 def a_place(v, _):
     """A place in the A/D scan's table (`m59bus.scan_age`)."""
     return m59bus.scan_age(v) is not None
@@ -118,6 +137,10 @@ CELLS = {
     "cleared": (span(0, 20), span(0, 20)),
     "run_time": (ANY, ANY), "since": (one(0), None), "misf_sum": (one(0), None),
     **{f"own{c}": (own_byte(c), own_byte(c)) for c in (1, 2, 3, 4)}, "scan": (a_place, a_place),
+    # the idle's setting (release 12 on): after a write the image's own, none kept, no order;
+    # with --setting the one kept since
+    "trial_now": (own_setting, own_setting), "trial_block": (no_order, no_order),
+    "trial_left": (one(0), one(0)), "trial_kept": (kept_setting, kept_setting),
 }
 #: What the ECU's memory holds after a write or a battery off.
 FRESH = {"adapt_add": 0, "adapt_mul": 128, "altitude": 115, "band": 0, "ready": 0x6D,
@@ -130,6 +153,10 @@ def fields_of(can_id, page=None):
 
 def in_units(name, v):
     """" = 21.0 degC", or nothing for a cell with no scale."""
+    if name == "trial_now":
+        return f" = {m59try.words(v)}"
+    if name == "trial_kept":
+        return f" = {m59try.kept_words(m59try.read(0, kept=v)['kept'])}"
     if name == "maf":
         return f" = {m59tel.scaled2('air', v):.2f} g/s"
     if name in ("load", "cap", "knock"):       # as the ECU holds them
@@ -366,8 +393,9 @@ def own_state(look, path, frames, second, release, t0, t1):
     return four
 
 
-def look_at(path, release, idle, out):
-    """The exit code of one capture's stretch."""
+def look_at(path, release, idle, out, setting=None):
+    """The exit code of one capture's stretch. `setting`: the idle's setting
+    kept over CAN since the write, None for none."""
     frames = [f for f in canlog.parse_file(path)] if os.path.getsize(path) else []
     where = stretch(frames, idle) if frames else None
     stage = "for the first drive" if idle else "for the first start"
@@ -408,7 +436,9 @@ def look_at(path, release, idle, out):
         near = [r for _, r in bursts[bisect.bisect_left(bt, t - 0.1):bisect.bisect_right(bt, t + 0.1)]]
         d["slow"] = bool(near) and max(near) <= IDLE_ROW
     ctx = {"four": own_state(look, path, frames, second, release, t0, t1),
-           "own": dict(zip((1, 3, 4, 2), m59img.own_idle(release) or ()))}
+           "own": dict(zip((1, 3, 4, 2), m59img.own_idle(release) or ())),
+           "setting": m59img.own_setting(release) if setting is None else setting,
+           "kept": 0 if setting is None else m59try.IS_KEPT | setting}
     k = 1 if idle else 0
     for can_id, page in [(FAST, None), (CYL, None)] + [(REST, p) for p in range(last + 1)]:
         if page == m59bus.FAULT_PAGE or page in m59bus.TUNE_PAGES:
@@ -450,8 +480,14 @@ def main(argv=None):
     ap.add_argument("capture", help="a _z1 capture, one still being written too")
     ap.add_argument("--release", type=int, required=True, help="the image's, as 0x6B2 must name it")
     ap.add_argument("--idle", action="store_true", help="the first standing idle, not before the start")
+    ap.add_argument("--setting", metavar="S", help="the idle's setting kept since the write "
+                    "(ecutry.py --stand S), held to in the place of the image's own")
     args = ap.parse_args(argv)
-    return look_at(args.capture, args.release, args.idle, sys.stdout)
+    try:
+        setting = None if args.setting is None else m59try.parse(args.setting)
+    except ValueError as e:
+        ap.error(str(e))
+    return look_at(args.capture, args.release, args.idle, sys.stdout, setting)
 
 
 if __name__ == "__main__":

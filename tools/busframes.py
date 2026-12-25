@@ -38,6 +38,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 sys.path.insert(1, os.path.join(HERE, "..", "ecu"))
 import m59bus  # noqa: E402
+import m59try  # noqa: E402
 import m59tune  # noqa: E402
 
 FAST, CYL, REST, IDS = m59bus.FAST, m59bus.CYL, m59bus.REST, m59bus.IDS
@@ -139,6 +140,21 @@ def tuning_records(second, release):
             data = bytes(half + [r.fields[f"tune{k}"] for k in range(7, 14)])
             half = None
             out.append((r.t, m59tune.read(data, release)))
+    return out
+
+
+def trials(second):
+    """[(t, `m59try.read()`'s)]: the idle's setting at every page 9 (release
+    12 on; nought and none kept before it), what is left of an order's block
+    and the kept setting off the pages 5 and 2 before it."""
+    out, left, kept = [], 0, 0
+    for r in second:
+        if r.page == PAGE + 2:
+            kept = r.fields["trial_kept"]
+        elif r.page == PAGE + 5:
+            left = r.fields["trial_left"]
+        elif r.page == PAGE + m59bus.OWN_PAGE:
+            out.append((r.t, m59try.read(r.fields["trial_now"], r.fields["trial_block"], left, kept)))
     return out
 
 

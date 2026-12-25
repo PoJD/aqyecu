@@ -179,10 +179,12 @@ lower, at times still 60 to 70, and anything else worth mending; the captures
   (`../../ecu/README.md`; what both do to a reading: `plan.md`, *After a
   change*). **After every write one stand with the accelerator touched five
   times is to let it settle** (*the owner*, 24/12 late evening; `plan.md`, *After
-  every write*; never done on the car so far); the test's curve is
-  `../proposals.md` C44.
-- **What the ECU could still give the idle** is `../proposals.md` C42, its
-  spark stabiliser given the last tooth's speed; not in the car.
+  every write*; never done on the car so far); the test's gentler curve is
+  in release 12 (`../proposals.md` C44).
+- **What the ECU could still give the idle** is its spark stabiliser given the last
+  tooth's speed (`../proposals.md` C42): built at the desk as release 12 and read there
+  by two readers who had no part in it, **in the plan to be written since 25/12** (*the
+  owner*; `plan.md`, *Next*), not in the car yet; what it should bring is *modelled*.
 - **Gone through and found in order**: full throttle, the cruise, the
   injectors, the probes, the transient fuel, the start and the warm-up (S4,
   *The whole range gone through*; S1, *The first half minute of a cold
@@ -1143,9 +1145,13 @@ switch itself — was `../proposals.md` C30 and, since its drive, release 9 (abo
 **and C30 with its last step, the column at load 22, dropped by the owner late the same evening**: a softer spark with the
 pedal let go is refuted for S31 (S31, below; `../proposals.md`, *Declined*).
 
-**Next** (`plan.md` Part 1): **release 11's second captured drive**, for what
-`132` left: the pulls in warm intake air, the warm stop of 25 minutes, and a
-light pedal with the A/C off for cylinder 4. **Beside it, at any warm standing
+**Next** (`plan.md` Part 1): **release 12 written, the new law for the idle's spark
+in force from the first start** (*the owner*, 25/12; built and through the gate at the
+desk, not in the car yet), at the first warm stop the wheel's check, the way back
+proved once and the law set against release 11's idle within one stop; **then its
+captured drive**, the warm stop of 25 minutes, and with it what `132` left of release
+11, whose maps it keeps: the pulls in warm intake air and a light pedal with the A/C
+off for cylinder 4. **Beside it, at any warm standing
 idle, the ribbed belt's tensioner filmed while the lights and the rear window's
 heating are switched five times** (*the owner*, 24/12; the phone alone). **The converter is on 8.0 since 25/12, the display on its file the same night**
 (*the owner*: every page in order, Learn 222; 7.4 from 24/12 until then, 7.5 never
@@ -1156,7 +1162,7 @@ image says are its own). **Its check has left** (`plan.md`): the two gestures, A
 at a warm idle, `IdleHealth` through a drive's stops, Learn's last digit seen at 1. **After every write
 from now on, on the first warm engine, one stand of about five minutes with the
 accelerator touched five times, for the learnt idle air** (*the owner*, 24/12 late
-evening; `plan.md`, *After every write*; no write is in the plan at present). Then the spring's soak (Step 3). **The
+evening; `plan.md`, *After every write*; release 12's write is the first to have it). Then the spring's soak (Step 3). **The
 trim stays running** (*the owner*, 22/12); on `115` nothing asks for
 FIX any more, and the brake's gesture is the way to it
 at any time. C18 and C14 are done.
@@ -1348,8 +1354,9 @@ was to 7.4; scratch scripts, the display's figure rebuilt from the strokes).
   to the tenth minute), only calmer after ten (35.7 ± 0.9): what the first minute
   has beyond the common scatter is that carry, the ring, the test and the stops
   begun off level.
-- **What could be done**: `../proposals.md` C42 for the common scatter, C44 for
-  the test, C48 for the trim; a load switched on. **For the arrival after a
+- **What could be done**: for the common scatter and for the test release 12, to be
+  written (`plan.md`, *Next*; `../proposals.md` C42, C44), C48 for the trim; a load
+  switched on. **For the arrival after a
   write, one stand is in the plan** (*the owner*, 24/12 late evening; `plan.md`,
   *After every write*; it was C45).
 

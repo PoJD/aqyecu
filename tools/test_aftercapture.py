@@ -119,6 +119,16 @@ class NoVcdsLog(unittest.TestCase):
         self.assertEqual(calls, [])
         self.assertIn("probe: no 0x6B0", out.getvalue())
 
+    def test_the_wheels_constants_are_read_where_the_spark_is_sent(self):
+        """0x6B4, a recipe ending in `-tel9`: what release 12's idle leans on."""
+        for nn, want in (("132", True), ("95", False)):
+            calls, out = [], io.StringIO()
+            with mock.patch.object(ac, "run", lambda title, args, o: calls.append(args)):
+                ac.step_wheel(ac.fixture(nn), self.A, out)
+            self.assertEqual([[os.path.basename(x) for x in c] for c in calls],
+                             [["abtest.py", os.path.basename(ac.fixture(nn)), "--wheel"]] if want else [])
+            self.assertEqual("wheel: no 0x6B4" in out.getvalue(), not want)
+
     def test_the_probes_own_frame_is_reported_where_it_is(self):
         """`...-tel7`: 0x6B3 gets `ecuframe.py --probe`; a capture
         without it does not."""

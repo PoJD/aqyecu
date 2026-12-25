@@ -66,18 +66,94 @@ file at [`89066d9`](https://github.com/PoJD/aqyecu/blob/89066d9/docs/engine-heal
 
 # Part 1 — what to do
 
-## Next — release 11's second captured drive
+## Next — release 12 written, the new law in force from the first start
 
-What `132` left undriven (rain, the tank on the reserve, the A/C on). **The A/C
-off throughout; a dry road; every line at the car carries `--release 11`.**
+`cylg-adv8-swing6-throttle-gate-wot5-air2-target-closed-cut-cap-tooth-vent-tel9`,
+SHA-256 `1adba47d3248e893cbc3d7d43b5484fa47598bbbca4eecc579705bdf45f7be3f`.
+**The owner's choice (25/12): the first start with the law in force**, nothing sent
+before it.
+
+**On the laptop, before the car** (both repositories pulled):
+1. `python ecu/m59img.py shaped --recipe
+   cylg-adv8-swing6-throttle-gate-wot5-air2-target-closed-cut-cap-tooth-vent-tel9
+   original.bin r12.bin` — the SHA-256 it prints is the one above; `python
+   ecu/preflash.py --verdict 1adba47d3248e893cbc3d7d43b5484fa47598bbbca4eecc579705bdf45f7be3f`
+   — *may be written*. Anything else: no write.
+
+**The write** (the engine cold, parked, everything off):
+2. The ignition on, the MFD in: Adapt1, Adapt2 and CylConfig said. The fault memory
+   by VCDS, saved. VCDS closed, the ignition off, a minute.
+3. The black cable in, the ignition on, the engine not started: `python
+   ecu/flash_m59.py write r12.bin --orig original.bin --out DIR --recipe
+   cylg-adv8-swing6-throttle-gate-wot5-air2-target-closed-cut-cap-tooth-vent-tel9 --slow`,
+   its progress by `ecu/writewatch.py`.
+4. The cable out, the ignition off a minute, on again. Asked whether the other
+   units' "no communication" codes and 098 are done now or left.
+
+**Before the first start** (the converter out, the USBtin in, its GND lead on; the
+capture running, the ignition on, the engine stopped):
+5. After twenty seconds with the accelerator once to the floor: `python
+   tools/firstlook.py CAPTURE --release 12` — **GO**; its lines `trial_now` 1 =
+   tooth48, `trial_kept` 0 (nothing kept) and `trial_block` 0 (no order). With the
+   capture stopped, both listening alone: `python tools/ecutry.py --expect tooth48
+   --release 12` — *AS EXPECTED* — and `python tools/ecutune.py --release 12 --expect
+   nought`. **Anything else: the engine not started, nothing sent**; *The way back*,
+   below.
+6. The capture started again, the engine started; a minute at the idle, `python
+   tools/firstlook.py CAPTURE --release 12 --idle` — **GO**, before the car is driven.
+
+**The first warm stop** (the same day or another, always captured; the everyday
+state, the A/C off; **every request on the owner's word for that one request**, the
+capture stopped for it and started again at once):
+7. The coolant at 85 °C and over: **the stand of *After every write***, the accelerator
+   touched five times, the live page counting the steps left. In it, after two quiet
+   minutes: `python tools/abtest.py CAPTURE --wheel` — **RIGHT**. *NOT RIGHT*: `python
+   tools/ecutry.py --stand 0 --confirm --persistent --running --release 12` at once,
+   and the rest of this step left; *not enough heard*: again a minute later.
+8. **The way back proved, once**: `python tools/ecutry.py --stand 0 --confirm
+   --persistent --running --release 12` — *ACCEPTED*; the ignition off a minute, on;
+   `python tools/ecutry.py --expect 0 --release 12` — *AS EXPECTED*; then, the engine
+   still stopped, `python tools/ecutry.py --stand tooth48 --confirm --persistent
+   --release 12` — *ACCEPTED*. (From here on `firstlook.py` is asked with `--setting
+   tooth48`.)
+9. **The two laws against each other**, 25 minutes: the car standing, nothing
+   touched, the idle's four said off the live page; `python tools/ecutry.py --try 0
+   tooth48 --confirm --running --release 12` — *ACCEPTED*; the capture on again at
+   once, `python tools/abtest.py CAPTURE --lang cs` every five minutes, its last line
+   to him. **STOP in it, or an idle that shakes or hunts: the accelerator touched** —
+   that ends the order — **and `--stand 0` as in 7.**
+10. The order over by itself: `abtest.py`'s last line and the four again; at the end of
+    the drive the four a third time, CylConfig with the MFD back in.
+    - *tooth48 calmer*, or no difference: it stays in force.
+    - *tooth48 rougher*: `--stand 0`, as in 7.
+    - *Not enough yet*: 9 once more, at another warm stop.
+
+**The way back**, two of them:
+- **Release 11's idle at once, without a write**: `--stand 0`, as in 7; kept for every
+  later start until `--stand tooth48`, a write or the battery off. **If it is lost by
+  itself, the law is back by itself**, and only the bus says so (`ecutry.py --expect
+  0 --release 12`).
+- **Release 11 by a write**, the converter as it is, once `python ecu/preflash.py
+  --verdict 829d277f1c4bcb57d52c4a0cb252c73bee8c87ce94419eddbd61d61e0c1071b1` says
+  *may be written*; until then `flash_m59.py` refuses it.
+- **The law off and no request taken** (`firstlook.py`, `ecutry.py`: the idle at 0, the
+  request refused, though nobody asked for 0): the battery off for a minute.
+
+## Then — release 12's captured drive, by the protocol
+
+Another day; the change can move the idle: **the warm stop**. The pulls are not due
+for it; they are here for what `132` left of release 11, whose maps are in release 12
+as they were. **The A/C off throughout; a dry road; every line at the car carries
+`--release 12`.** No request over CAN.
 1. Before the ignition: the converter out, the USBtin in, its GND lead on, the
-   capture running. No write, no request over CAN.
+   capture running.
 2. Oil 90 °C; **five minutes held in 5th at 65 to 85 km/h**, then **three
    minutes at a light pedal, 40 to 50 km/h at 2,000 to 2,500 rpm**.
 3. A quarter of an hour at the idle, then **three to five full-throttle pulls
    in 4th and 5th to about 5,300 rpm, the first of them straight after it, in
    warm intake air**.
-4. **The warm stop of 25 minutes with nothing touched.**
+4. **The warm stop of 25 minutes with nothing touched**; the four at its start and its
+   end.
 
 ## The ribbed belt's tensioner, filmed — at any warm standing idle, the phone alone
 
@@ -135,7 +211,8 @@ the converter's 8.0 its middle digit, 222 to 212) and
 CylConfig reads 5555. The same again is the way back to the trim (both
 tried in the car, 22/12). By the laptop, on his word: `python
 tools/ecufuel.py --release 11 --fix --confirm --persistent --out
-<downloads>/ecufuel-fix.txt`; the way back `--restore`.
+<downloads>/ecufuel-fix.txt` (`--release 12` once that is written); the way back
+`--restore`.
 
 ## Between the sessions — the image in the ECU
 
@@ -147,7 +224,9 @@ its maps, the warm air's spark in the intake-air map, the image's own four 1=131
 nothing is kept in it.
 **The trim running**: every warm standing idle moves the four, at most four
 steps from the image's own; 0x6B2 says which.
-**Every line at the car carries `--release 11`.**
+**Every line at the car carries `--release 11`, and from release 12's write on
+`--release 12`**: its maps, its own four, the trim, the converter and what is below
+are the same; its idle runs at `tooth48` (*Next*, above, with its own way back).
 **The way back**: release 10 (`3a341476…a590`), the converter as it is; its fuel
 over CAN is then at nought and has to be asked for again. After a write of it,
 the ignition on and before the start: `python tools/ecufuel.py --release 10
@@ -535,6 +614,80 @@ the check). *Not known*: why the ECU does it — an image that changed
 its code, not its maps, could move it; a run the mark does not name
 has no names.
 
+## Release 12 — why, and how it is read
+
+**The owner's word** (24 and 25/12/2026): the data look promising, so the new law for
+the idle's spark by itself and not on request, switched off and on over CAN; the first
+start with it in force. It is C42, C43 and C44 of `../proposals.md`, where the evidence
+stands; the image, `../../ecu/README.md`, *The idle's settings, tried against each
+other*.
+
+**What is in it**: release 11, its maps to the byte, and (1) the idle's timed spark told
+the crank's last tooth, `tooth48`, up to 1,024 rpm and nowhere else; (2) an order in
+which the ECU itself changes between two settings, block by block; (3) the coils'
+interrupt mended; (4) a gentler curve in the venting valve's test. **(3) and (4) no
+setting switches off**: only release 11 written back does.
+
+**Why the pulls are not due and the warm stop is**: from 1,024 rpm up every spark is
+release 11's (*the desk*), and so are the maps; the coils' mend cannot reach a stroke
+the ECU does not lose today (*the desk*, at the car's pace: margin, no cure); the
+venting valve's curve runs once a drive, at a standing idle.
+
+**Predicted before it is made** (25/12/2026; every figure of the law's is *modelled*,
+no such spark has ever fired on this car):
+- **the order, `abtest.py`, tooth48 against 0 within one stop**: the steps from stroke
+  to stroke 10 to 14 % smaller, `IdleHealth` 20 to 25 % lower, the falls over 10 rpm to
+  about a half, the slow swing no larger. 25 minutes know the steps to 1.5 % and
+  `IdleHealth` to 2.9 (one standard error). *Miss*: *no difference*, the steps within 5 %
+  either way — the law then does nothing here and stays or goes by his choice; tooth48
+  rougher — the spark's lever is over some three times what was measured, or the wheel's
+  two figures are not right: `--stand 0`.
+- **the wheel, `--wheel`**: +23.75 rpm before cylinders 1 and 4, −4.0 before 2 and 3,
+  each within 4 rpm; read so on all twelve captures `120` to `132`. *Miss*: further off,
+  or the two the wrong way round — the gain is lost and the spark can stand 9° apart
+  between the pairs.
+- **the trim's four under the law** (the drive's 25 minutes, not the order, in which the
+  trim waits): about a step more for 3, two thirds of a step less for 1 and 2, 4 as it
+  was, within the 1.3 steps they wander from stop to stop; on releases 10 and 11 they
+  stood at 129–132 / 124–130 / 134–138 / 132–137 on 1 / 2 / 3 / 4. *Miss*: a byte two
+  steps and more outside those, or at its reach for ten minutes together.
+- **the drive's warm stop**: `--before 108,109,115,120,130,132 --expect grade-
+  common_all- rpm= fuel_lh= air= advance= hunt_rpm= --record release12`. **"Not shown"
+  is what one drive should say of the first two**: the grade 38 before it and 29 to 31
+  predicted, where a drive shows a move only from 17 down; the scatter 3.1 and 2.7, from
+  2.5 down. The order is what decides; the `=` are what the drive is for.
+- **the venting valve's test**, some 18 to 26 s into the drive's first long warm stand:
+  the leanest 2 to 3 % for 5 to 6, no P0440. *Miss*: P0440 filed.
+- **What `132` left of release 11** keeps its predictions, in the next section: the knock
+  in warm intake air, the mixture in 5th, cylinder 4 at a light pedal.
+
+**What is not comparable across the law**, before the write and after it, and between the
+two halves of the order: **the ECU's own misfire counts** (`misf_ecu`, the display's
+DrvMisfIdle) and the high end of its roughness by cylinder, which DrvWeakCyl and
+DrvWeakBy are made of. The spark steps in sooner, a weak stroke reads less rough, and
+three to five times fewer are counted **without a better burn**. `IdleHealth`, the
+steps and the falls are the crank's own and are compared.
+
+**What the first drive may not be read as**:
+- **The first stops after the write hang over the idle speed and ring, whatever the
+  image** (*After every write*): not the law's doing, nor against it.
+- **The first minutes of a cold or a fast idle**: at 840 to 900 rpm the wheel's figure
+  for 1 and 4 is six to seven rpm short, and those two fire up to 1.7° late there; the
+  law is read warm.
+- **One stop's `IdleHealth` against another day's**: it moved between 33 and 53 from drive to
+  drive on releases 6 to 11 with nothing of this changed. A calm evening proves nothing,
+  a rough one neither; the order does.
+- **Fewer misfires**: above.
+
+**What a lost memory does** (*the desk*): the setting kept is one byte and its check in
+the ECU's kept RAM. Nothing kept, a battery off, a write or a damaged pair: `tooth48`,
+the image's own, 0x6B6 saying *lost* where it was damage. **One turned bit in a byte of
+that memory where nothing of ours stands** makes the ECU take the whole of it for
+somebody else's: the idle then runs at 0, the image's own four are fed, and no request is
+taken, at this start and every later one, until the battery has been off or an image is
+written. Release 11 does the same with its own requests. Neither is dangerous; both show
+on `firstlook.py` and `ecutry.py`, not on the display.
+
 ## Release 11 — why, and how it is read
 
 **The owner's word** (24/12/2026, at the car): what was found that night fixed
@@ -556,7 +709,8 @@ not whole is nought (`ecu/m59tune.py`, *The record*) — so release 11 does not
 take release 10's. Every write so far has emptied that memory besides. Step 5
 looks all the same.
 
-**The second drive's light pedal** (step 2) is for cylinder 4: rougher and with
+**What its second drive was for is driven on release 12**, whose maps are these (*Then*,
+in Part 1; 25/12). **The light pedal there** (step 2) is for cylinder 4: rougher and with
 more misfires at `A6` 22–48 over 2,000 rpm since it has less fuel there, but on
 `132` most of that was driven with the A/C on. *Predicted*: its mean roughness
 there again 1.0 to 1.3 units with the A/C off. *Miss*: under 0.8, as before the

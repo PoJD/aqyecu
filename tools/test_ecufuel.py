@@ -6,6 +6,7 @@ request as `m59tel._fuel` does (ecu/README.md, *The idle's four bytes
 chosen over CAN*; `ecu/test_m59tel.py` runs the patch's own bytes on the
 same requests). Its clock is the port's own: every read is 10 ms.
 """
+import contextlib
 import io
 import os
 import tempfile
@@ -649,6 +650,15 @@ class Session8(unittest.TestCase):
         self.assertEqual(code, 2)
         self.assertIn("the engine is turning", text)
         self.assertNotIn("--running", text)
+
+
+class TheLine(unittest.TestCase):
+    def test_a_request_says_which_image_it_is_for(self):
+        for argv in (["--set", "1=130", "2=130", "3=134", "4=134", "--confirm"], ["--restore", "--confirm", "--persistent"]):
+            with self.assertRaises(SystemExit) as got, contextlib.redirect_stderr(io.StringIO()) as said:
+                ecufuel.main(argv)
+            self.assertEqual(got.exception.code, 2)
+            self.assertIn("--release N", said.getvalue())
 
 
 if __name__ == "__main__":

@@ -124,7 +124,7 @@ class TheEngineGiven(unittest.TestCase):
         """*The maintainer*, 24/12/2026: the slowed ECU has to manage it too."""
         self.assertEqual(p.engine(standing(), wait=0.001).cpu.wait, m59ecu.CAR_WAIT)
         with open(p.__file__, encoding="utf-8") as f:
-            self.assertNotRegex(f.read(), r"\.pace\([^)]|\.waits\(|Ecu\([^)]*wait=")
+            self.assertNotRegex(f.read(), r"\.pace\((?!2\))[^)]|\.waits\(|Ecu\([^)]*wait=")     # 2: slower than the car
 
     def test_the_air_is_read_wherever_the_multiplexer_stands(self):
         """The program reads the meter every millisecond, 466 of a thousand
@@ -221,6 +221,77 @@ class TheComparison(unittest.TestCase):
         far = ((82.0,) * 4, (8000.0,) * 4, 90)
         self.assertIsNone(p.nearest([self.A, far], [far]))
         self.assertEqual(p.nearest([self.A], [far])[0], 2.0)
+
+
+class TheTimedSparks(unittest.TestCase):
+    """The marks' times against the coils': a charge of 4 ms before each spark."""
+
+    @staticmethod
+    def found(times):
+        """The sparks `sparks_of` finds in the log of two coils that let go in turn at `times`."""
+        log = [(0.0, 3, 0)]
+        for k, at in enumerate(times):
+            log += [(at - 4e-3, 3 & ~(1 << k % 2), 30), (at, 3, 58)]
+        return p.sparks_of(mock.Mock(coils=log), 0)
+
+    def said(self, due, times, now=1.0, teeth=9.0):
+        """The marks' times `teeth` teeth of 1.25 ms behind them."""
+        return p.unfired([{"due": d, "set": teeth * 1250, "newest": 1250} for d in due],
+                         [at for at, _ in self.found(times)], now)
+
+    def test_a_spark_is_the_coil_let_go(self):
+        self.assertEqual(self.found([.1, .14]), [(.1, 58), (.14, 58)])
+
+    def test_one_to_each_mark(self):
+        due = [.1, .1376, .1752, .2128]
+        self.assertIsNone(self.said(due, [d + 5e-6 for d in due]))
+        self.assertIsNone(self.said(due + [.9995], due), "one still to come")
+
+    def test_one_lost_one_late_one_twice_one_of_no_mark(self):
+        due = [.1, .1376, .1752, .2128]
+        for times in (due[:2] + due[3:], [.1, .1376, .1756, .2128], [.1, .1376, .13765, .1752, .2128],
+                      [.1, .1376, .16, .1752, .2128], [.096, .1336, .1712, .2088]):
+            self.assertIsNotNone(self.said(due, times), times)
+        self.assertIsNotNone(self.said([], due))
+
+    def test_at_the_eighth_tooth_the_ecu_has_it_later_or_at_once(self):
+        """No more than that: one lost there is still one lost."""
+        due = [.1, .1376, .1752, .2128]
+        for off, fine in ((4.7e-4, True), (-1.5e-4, True), (7e-4, False), (-3e-4, False)):
+            times = [.1, .1376, .1752 + off, .2128]
+            self.assertEqual(self.said(due, times, teeth=8.0) is None, fine, off)
+            self.assertIsNotNone(self.said(due, times), off)
+        self.assertIsNotNone(self.said(due, due[:2] + due[3:], teeth=8.0))
+
+    def test_a_mark_is_met_once(self):
+        """Another interrupt before that place's own instruction, and the
+        program comes to it a second time: one mark, one spark asked for."""
+        class Comes:
+            bank, time = 3, 0.0
+
+            def __init__(self, edges):
+                self.m, self.edges, self.cpu = bytearray(0x10000), list(edges), self
+                self.m[0xD346], self.pc = 1, 0
+
+            def run(self, seconds, stop=()):
+                self.pc, self.time = (stop[0], self.time + 0.01) if self.edges else (0, self.time + seconds)
+                if self.edges:
+                    self.m[p.y.EDGE:p.y.EDGE + 2] = self.edges.pop(0).to_bytes(2, "little")
+
+            def step(self):
+                pass
+
+            def reg(self, r):
+                return r
+
+            def timer(self, _):
+                return p.word(self, p.y.EDGE)
+        self.assertEqual(len(p.at_marks(Comes([1000, 1000, 38600, 10664, 10664]), 0.2)), 3)
+
+    def test_the_supply_as_the_converter_reads_it(self):
+        channel, usual = m59ecu.SUPPLY
+        self.assertEqual(p.supply(13.6), {channel: usual})
+        self.assertAlmostEqual((p.supply(7.0)[channel] - 2) / (usual - 2), 7 / 13.6, delta=0.001)
 
 
 class ByTheMaps(unittest.TestCase):
@@ -523,6 +594,41 @@ class OnTheMaps(unittest.TestCase):
         for (q, v), own in {(140, 140): 1.0, (140, 134): 0.4, (140, 145): 0.5, (140, 130): 0.0, (20, 5): 1.0,
                             (180, 200): 1.0}.items():
             self.assertEqual(p.share(sparkmap.LOAD, q, v), own)
+
+
+class ASettingOfItsOwn(unittest.TestCase):
+    """An image that runs the idle at a setting by itself, `m59try.OWN`."""
+
+    def test_erased_flash_is_none(self):
+        self.assertEqual([p.by_itself(b"\xFF" * p.y.OWN + bytes((b,))) for b in (0, 1, 25, 63, 64, 0xFF)],
+                         [0, 1, 25, 63, 0, 0])
+
+    def read(self, points, own=1, takes=True):
+        """(the setting each of `points` was read at, the one in force at the end)"""
+        e, at = Walker(), []
+        e.flash = bytes(p.y.OWN) + bytes((own,))
+        e.can = type("Can", (), {"r": bytearray(256)})()
+        e.can.r[p.y.NOW & 0xFF] = own
+        e.save = lambda: bytes(e.can.r)
+        e.back = lambda was: e.can.r.__setitem__(slice(None), was)
+
+        def ask(e, data):
+            self.assertEqual(data, p.tune.request(p.y.OP_STAND, 255, 0))
+            if takes:
+                e.can.r[p.y.NOW & 0xFF] = 0
+        with mock.patch.multiple(p, on_maps=lambda img: e, ask=ask, outputs=lambda e, *q: at.append(p.in_force(e))):
+            p.fired(None, points)
+        return at, p.in_force(e)
+
+    def test_it_is_asked_away_where_it_has_a_part_and_nowhere_else(self):
+        """The spark is fired by time with the pedal released, and under 1,024 rpm alone the setting is in it."""
+        points = [(1000, 15, p.SHUT), (1000, 45, p.HALF), (1000, 108, p.OPEN), (1500, 15, p.SHUT), (3000, 126, p.OPEN)]
+        self.assertEqual(self.read(points), ([0, 1, 1, 1, 1], 1))
+        self.assertEqual(self.read(points, own=0), ([0] * 5, 0))
+
+    def test_one_that_does_not_go_is_said(self):
+        with self.assertRaisesRegex(p.OffThePoint, "did not go to 0"):
+            self.read([(1000, 15, p.SHUT)], takes=False)
 
 
 class TheMovedCells(unittest.TestCase):

@@ -216,7 +216,8 @@ class TheRequests(unittest.TestCase):
 
     def test_a_name_that_is_no_cell_is_refused_at_the_line(self):
         for argv in (["--cell", "full 4100=1"], ["--cell", "full 4000=1, full 5000=1"],
-                     ["--cell", "full 4000"], ["--confirm"], ["--load", "1", "--keep"]):
+                     ["--cell", "full 4000"], ["--confirm"], ["--load", "1", "--keep"],
+                     ["--load", "1", "--confirm"]):                  # for which image?
             with self.assertRaises(SystemExit), contextlib.redirect_stderr(io.StringIO()):
                 ecutune.main(argv)
 

@@ -56,7 +56,8 @@ from m96asm import Asm  # noqa: E402
 TUNE, SIZE, APPLIED = m59bus.TUNE, m59bus.TUNE_SIZE, m59bus.APPLIED
 TICK = APPLIED + 1                # `step`'s own count of the passes, whatever the bus does
 KEPT_AT = 0xC740                  # the kept copy, fourteen bytes
-ROOM = (0xC730, 0xC750)           # the kept window's bytes that are the tuning's
+ROOM = (0xC730, 0xC750)           # the kept window's bytes that are the tuning's, the last two
+#                                   the idle's kept setting (`m59try.py`)
 CELLS_AT, CELL_BYTES, CELLS = 2, 11, 22
 CRC_AT = SIZE - 1
 KINDS = ("DEFAULT", "TEMP", "KEPT", "FAULT")
@@ -87,10 +88,11 @@ FACTOR = (t.FUEL_LOW, t.FUEL_HIGH)               # what the factor is held to: 1
 GUARD = 8                         # units of 0.75 degCA: 6 degCA of a cylinder's retard
 
 # ---- the places
-CODE = 0x23BD0                    # bank 8, behind the frames' code
-END = 0x24000
+CODE = 0x23BC4                    # bank 8, behind the frames' code (to version 2 0x23BD0)
+END = 0x23FF0                     # not to the bank's end: the processor fetches ahead of what it
+#                                   runs, and the original leaves those bytes erased in every bank
 DATA = 0x06C44                    # the common area: the axes, the numbered sets
-DATA_END = 0x06CC0
+DATA_END = 0x06C90                # (`m59try.py`'s tables behind)
 ENTRY = {k: m96dis.logical(CODE) + 3 * i
          for i, k in enumerate(("boot", "request", "step", "spark"))}
 AXES_AT = DATA
@@ -336,8 +338,10 @@ def build(sel=None):
     pass by its own count, a burst sent or not (off the bus the engine
     runs on): the guard, and once in 16 the record held to its CRC. `spark`,
     in the place of `SPARK_HOOK`'s instruction."""
+    import m59try
     if sel is None:
         sel = t.build_sel()[0].labels
+    every = m59try.entry("every")
     a = Asm(m96dis.logical(CODE))
     for name in ("boot", "request", "step", "spark"):
         a.jump(name)
@@ -511,6 +515,7 @@ def build(sel=None):
     #      record held to its CRC (F0-F7 free: the caller keeps them)
     a.label("step")
     ours("s_out")
+    a.lcall(every)                       # the idle's order, while one runs
     a.ldb_mem(F7, APPLIED)
     a.jbs(F7, 7, "s_crc")                # spark taken away
     a.cmpb_imm(F7, 0)
@@ -588,7 +593,12 @@ def build(sel=None):
     a.ldb(F7, t.X_REG)
     a.cmpb_mem(F7, t.TRIM_DATA + 1)
     a.jh("q_near")
-    a.ldb_mem(F7, t.REQ + 4)             # b4 and b5 are nobody's yet
+    a.ldb_mem(F7, t.REQ + 1)
+    a.cmpb_imm(F7, m59try.OP_TRY)        # the idle's settings: `m59try.py`'s
+    a.je("q_try")
+    a.cmpb_imm(F7, m59try.OP_STAND)
+    a.je("q_try")
+    a.ldb_mem(F7, t.REQ + 4)             # b4 and b5 are nobody's here
     a.orb_mem(F7, t.REQ + 5)
     a.jne("q_near")
     a.ldb_mem(F7, t.REQ + 1)
@@ -599,7 +609,12 @@ def build(sel=None):
     a.cmpb_imm(F7, OP_KEEP)
     a.je("q_keep")
     a.label("q_near")
-    a.jump("q_refuse")
+    a.sjmp("q_refuse")
+    a.label("q_try")
+    a.lcall(m59try.TRAMP9)
+    a.cmpb_imm(F5, 0)
+    a.jne("q_near")
+    a.sjmp("seal")
     a.label("q_load")
     a.ldb_mem(F6, t.REQ + 2)
     a.cmpb_mem(F6, COUNT_AT)
@@ -1092,6 +1107,7 @@ def image_checks(orig, name):
     version of the code in tel9_code.json alone: an older image's own
     checks are this file's as they were when it was built."""
     import m59img
+    import m59try
     img = m59img.shaped(orig, name)[0]
     rec = m59img.RECIPES[name]
     sets, default = rec["tune"]["sets"], rec["tune"]["default"]
@@ -1117,6 +1133,10 @@ def image_checks(orig, name):
                     f"idle bytes, the correction is set {r['set']}, its record whole",
                     st[1] == rec["fuelsave"] and list(st[2:6]) == idle
                     and r["whole"] and r["set"] == default and r["cells"] == list(sets[default])))
+        own, got = rec["tune"].get("stands", 0), d.ecu.can[m59try.NOW]
+        out.append((f"and the idle's setting is {m59try.words(own)}, none kept",
+                    got == own and d.ecu.can[m59try.NOW2] == got ^ 0xFF
+                    and not any(d.ecu.kam[m59try.KEPT - t.KAM[0]:m59try.CELLS[1] - t.KAM[0]])))
         if not any(sets[default]):
             out.append(("at nought the spark's hook adds nothing, at every speed to 6,800 rpm "
                         "and any load",
@@ -1330,6 +1350,9 @@ def recipe(argv):
                     help="cells of the spark's intake-air map (sparkmap.py recipe --air)")
     ap.add_argument("--default", type=int, default=0, help="the set a start without a kept "
                     "one takes (0: nought, the maps as they are)")
+    ap.add_argument("--stands", metavar="SETTING", help="the idle's setting in force where none "
+                    "is kept, in m59try.py's words: tooth48, 0 (release 11's idle, and with "
+                    "none said)")
     ap.add_argument("--why", default="")
     ap.add_argument("--write", action="store_true", help="store it in tune_recipes.json")
     a = ap.parse_args(argv)
@@ -1345,6 +1368,8 @@ def recipe(argv):
         sets.append(e)
     entry = {"from": a.base, "release": a.release, "code": a.code, "sets": sets,
              "default": a.default, "why": a.why}
+    if a.stands is not None:
+        entry["stands"] = a.stands
     if a.maps:
         try:
             entry["maps"] = json.loads(a.maps)
@@ -1365,7 +1390,8 @@ def recipe(argv):
     lo, hi = m59img.BALANCE
     n = sum(x != y for i, (x, y) in enumerate(zip(img, base)) if not lo <= i < hi)
     print(f"{a.name}: release {a.release}, {n} bytes from {a.base} besides the balance; "
-          f"{len(sets)} numbered sets, the default {a.default}")
+          f"{len(sets)} numbered sets, the default {a.default}; the idle by itself at "
+          f"{a.stands or 0}")
     print(f"  sha256 {hashlib.sha256(img).hexdigest()}  (verify: OK)")
     if a.write:
         data = {}

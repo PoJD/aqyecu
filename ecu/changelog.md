@@ -17,6 +17,7 @@ SHA-256. The images before that go by the recipe's name.
 
 | Release | Recipe | SHA-256 | In the car | First capture |
 |---|---|---|---|---|
+| 12 | `cylg-adv8-swing6-throttle-gate-wot5-air2-target-closed-cut-cap-tooth-vent-tel9` | `1adba47d…be3f` | not yet: built 25/12/2026, to be written | |
 | **11** | `cylg-adv8-swing6-throttle-gate-wot5-air2-target-closed-cut-cap-tel9` | `829d277f…71b1` | **24/12/2026, 03:38 — in the ECU now**, with the converter's 7.3 | `131` (the engine stopped) |
 | **10** | `cylb-adv8-swing6-throttle-gate-wot4-air-target-closed-cut-cap-tel9` | `3a341476…a590` | 23/12/2026, 22:12, with the converter's 7.1 | `117` (the engine stopped) |
 | 9 | `cylb-adv8-swing6-throttle-gate-wot4-air-target-closed-cut-tel8` | `eff80e17…43ca` | 23/12/2026, 01:49 | `116` |
@@ -79,6 +80,60 @@ about 0.8 % of fuel.
 ## Next — not cut yet
 
 Nothing.
+
+---
+
+## Release 12 — built 25/12/2026, not in the car yet
+
+SHA-256 `1adba47d3248e893cbc3d7d43b5484fa47598bbbca4eecc579705bdf45f7be3f`; 4,997
+bytes from release 11 besides the balance. **A new law for the idle's spark, in
+force by itself and switched over CAN, and a way to set it against the old one
+within one stop**; two small repairs beside it (`README.md`, *The idle's settings,
+tried against each other*; the reasons: `docs/proposals.md` C42 to C44). To be written
+on the owner's word (25/12), the new law in force from the first start:
+`docs/engine-health/plan.md`, *Next*.
+
+- **The idle runs at the setting `tooth48`**, from the first start after the write
+  (the owner's wish, 24/12): its spark, which the ECU times by the speed of the
+  half turn before, also looks at the crank's very last tooth, so a weak stroke is
+  answered with what the crank does now, not with what it did half a turn ago.
+  Expected at the desk and in the recordings run again, **not seen on the car**:
+  steps from stroke to stroke 10–14 % smaller, IdleHealth 20–25 % lower, the deep
+  falls to about a half.
+- **Release 11's idle is one request away, without a write**: setting 0 asked for over
+  CAN and kept (`tools/ecutry.py --stand 0 --confirm --persistent`), on the owner's
+  word. It holds for every later start, until another is kept or the ECU's memory of
+  it is lost, with the battery off or by damage, which 0x6B6 says; then `tooth48` runs
+  again.
+- **IdleHealth and the crank's falls are what is compared, not the misfires.** The
+  spark steps in sooner, so a weak stroke reads less rough and the ECU counts fewer
+  misfires without a better burn: its counts, and the display's DrvMisfIdle, before
+  and after `tooth48` are not one yardstick.
+- **Two figures in it are this car's own, its crank wheel's**: the last tooth
+  reads 23.75 rpm quick before cylinders 1 and 4 and 4 slow before 2 and 3.
+  `tools/abtest.py CAPTURE --wheel` reads them off any warm idle from release 10
+  on: right on all twelve captures of `120` to `132`. **Before any work on the
+  crank's sensor or the flywheel the idle goes to 0**, and they are read anew
+  after it. A tooth 3 % off them makes the steps 39 % larger instead of smaller.
+- **At a very low supply the old law is in force stroke by stroke**: where the coil's
+  charge needs more time than the new one would leave it, the spark is release 11's.
+- **Also there to be tried**, neither of them a candidate: the injection's end
+  earlier at the standing idle, and the stabiliser's own curves halved.
+- **Two settings against each other**: one request, and the ECU changes them by
+  itself, a block at a time, in an order no drift and no fan can fall in step with,
+  and says on the bus which is in force. It ends by itself when the car no longer
+  stands at the idle, and at the key. `tools/ecutry.py` asks, `tools/abtest.py`
+  reads.
+- **The venting valve's test opens more gently** (C44): the lean dip it puts into the
+  first long stand of a drive should be less than half as deep (*modelled*). At the
+  desk its answer comes about as soon as before, a weak one passes as it does on
+  release 11, and a stuck valve is filed after 17 s for 14.
+- **The coils' interrupt cannot lose a spark any more** where a tooth falls into the
+  start of a charge. At the car's pace it does not lose one today: margin, no cure.
+- **The converter stays as it is** (neither 7.4 nor 8.0 reads any of the four new
+  bytes). After a write the tuning over CAN stands at nought, its record of release 11
+  not taken.
+- **Rollback: release 11**, the converter as it is.
 
 ---
 

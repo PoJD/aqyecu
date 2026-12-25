@@ -39,14 +39,20 @@ PASS_MS = 10                      # a burst, and with it the counter's step
 OBJECTS = {FAST: 0xE890, CYL: 0xE8B0, REST: 0xE8E0}   # message objects 9, 11, 14
 
 # ---- where the code stands (bank 8; the ring's place is left erased)
-CODE = 0x23610                    # behind the trim with its targets
+CODE = 0x235F8                    # behind the trim with its targets
 OWN_CODE = 0x23010                # behind `m59tel.SEL`'s: page 9 (`build_own`)
-END = 0x24000
+END = 0x23FF0                     # `m59tune.END`
+AHEAD = 8                         # bytes the processor may fetch ahead: none of ours stands so near a
+#                                   bank's end, where they would come from the registers
 # ---- the tuning's record, as `m59tune.py` keeps it; sent as it stands
 TUNE = 0xC730                     # fourteen bytes of the kept window
 TUNE_SIZE = 14
 APPLIED = TUNE + TUNE_SIZE        # behind it: the tuning's step in the spark, as last given
 TURN = t.SPARE6                   # object 10's E8AC: the page of `REST` sent last but page 0
+# ---- the idle's settings and their order, `m59try.py`'s cells (imported there, not here)
+TRIAL_NOW = t.OBJ + 0x13          # E8A3
+TRIAL_BLOCK = t.OBJ + 0x16        # E8A6
+TRIAL_LEFT, TRIAL_KEPT = 0xC755, 0xC74E
 
 Field = collections.namedtuple("Field", "name kind addr at what")
 #: kinds: "word" a 16-bit cell, low byte first; "byte" an 8-bit cell; "reg"
@@ -86,7 +92,7 @@ REST_PAGES = {
         Field("idle_learnt", "word", 0xC4CE, 3, "the learnt idle air (055.3), about 0x8000"),
         Field("idle_c5", "reg", 0xC5, 5, "the idle's states: bits 6 and 0 are 055.4's"),
         Field("idle_c4", "reg", 0xC4, 6, "the idle's states: bit 1 is 055.4's"),
-        Field("spare2", "spare", None, 7, "sent as 0")),
+        Field("trial_kept", "byte", TRIAL_KEPT, 7, "the idle's setting kept for every start, 128 + it; 0 none (m59try.py; 0 to release 11)")),
     3: (Field("loop_front", "byte", 0xC804, 1, "the front lambda loop's states (030.1)"),
         Field("loop_rear", "byte", 0xC873, 2, "the rear loop's states (030.2)"),
         Field("heat_front_on", "byte", 0xD280, 3, "the front heater's state: bit 0 is 041.2's"),
@@ -103,7 +109,7 @@ REST_PAGES = {
     5: (Field("run_time", "word", t.RUN_TIME, 1, "the ECU's running time, a count every six minutes"),
         Field("since", "word", 0xCD2A, 3, "100.3's word"),
         Field("misf_sum", "word", 0xCC18, 5, "014.3's own sum"),
-        Field("spare5", "spare", None, 7, "sent as 0")),
+        Field("trial_left", "byte", TRIAL_LEFT, 7, "what is left of the order's block, 2.56 s a unit (0 to release 11)")),
     6: t.LAYOUT2[5],                      # the fault memory: a record in three parts
     7: tuple(Field(f"tune{k}", "byte", TUNE + k, k + 1, "the tuning's record")
              for k in range(7)),
@@ -114,11 +120,12 @@ REST_PAGES = {
         Field("own4", "own", 2, 3, "for cylinder 4"),
         Field("own2", "own", 3, 4, "for cylinder 2"),
         Field("scan", "byte", t.SCAN_AT, 5, "the A/D scan's place as 0x6B4 took the front probe: a pointer's low byte, A2 + 4 an entry"),
-        Field("spare9a", "spare", None, 6, "sent as 0"),
-        Field("spare9b", "spare", None, 7, "sent as 0")),
+        Field("trial_now", "byte", TRIAL_NOW, 6, "the idle's setting in force: bits 1-0 the last tooth's gain, 2 the curves halved, 5-3 the injection's teeth; bit 7 an order of two settings runs (0 to release 11)"),
+        Field("trial_block", "byte", TRIAL_BLOCK, 7, "4 x the order's block, from 0 -- or 4 x why the last one ended (0 to release 11)")),
 }
 FAULT_PAGE, TUNE_PAGES, OWN_PAGE, LAST_PAGE = 6, (7, 8), 9, 9
 OWN_RELEASE = 11                  # the first release that sends page 9
+TRIAL_RELEASE = 12                # the first with the idle's settings: before it their four bytes are 0
 SIGNED = {"adapt_add", "rear_term", "evap_lambda", "spark_tune"}
 #: b0's high half, as (name, bit, bits): the cylinder counter counts the
 #: ignitions (0-3); `nocount` 1 while the misfire detection does not count
@@ -503,6 +510,8 @@ def freeze(version, path=FROZEN):
         with open(path, encoding="utf-8") as fh:
             data = json.load(fh)
     code, runs = image_code(), []
+    if [a for a in code if a >= 0xC000 and a & 0x3FFF >= 0x4000 - AHEAD]:
+        raise ValueError(f"code in the last {AHEAD} bytes of a bank")
     for a in sorted(code):
         if not runs or a != runs[-1][0] + len(runs[-1][1]):
             runs.append((a, [], []))
@@ -637,6 +646,8 @@ def checks(img=None):
                       t.CLEARED: 0})     # (the clearing's own cell: nought since the key)
             for r in (0x5D,):
                 c[r] = rnd.randrange(256)
+            c[TRIAL_NOW] &= 0x3F           # a setting in force, whole, and no order running
+            c[TRIAL_NOW + 1] = c[TRIAL_NOW] ^ 0xFF       # (`m59try.py` has its own desk)
             return c
 
         def holds(ecu, can_id, c, burst, page=None):
@@ -777,6 +788,7 @@ def checks(img=None):
 
 def _checks_image(img):
     out = []
+    import m59try
     import m59tune
     with t.tel9(), t.target():
         parts = {"bank 5": ((t.PATCH, t.build(True)[1]), (t.CLEAR_PATCH, t.build_clear()[1])),
@@ -786,11 +798,17 @@ def _checks_image(img):
                             (OWN_CODE, build_own()[1]), (CODE, build()[1]),
                             (m59tune.CODE, m59tune.build()[1])),
                  "the common area": ((t.TRAMP, t.build_tramp()[1]),
-                                     (m59tune.DATA, m59tune.data_bytes()))}
+                                     (m59tune.DATA, m59tune.data_bytes())),
+                 "the idle's settings": tuple((at, c) for at, c, _ in m59try.placed())}
         spans = sorted((at, at + len(c)) for ps in parts.values() for at, c in ps)
         out.append(("every part's place is erased in the original, and no two meet",
                     all(set(img[lo:hi]) == {0xFF} for lo, hi in spans)
                     and all(x[1] <= y[0] for x, y in zip(spans, spans[1:]))))
+        ends = [b + 0x4000 - AHEAD for b in range(0xC000, 0x40000, 0x4000)]
+        out.append((f"no part reaches the last {AHEAD} bytes of its bank, which the original leaves "
+                    f"erased in every one: the processor fetches ahead of what it runs",
+                    all(set(img[e:e + AHEAD]) == {0xFF} for e in ends)
+                    and not any(lo < e + AHEAD and hi > e for lo, hi in spans for e in ends)))
         own = set()
         for lo, hi in ((0x3800, 0x4000), (0xC000, 0x18000), (0x20000, 0x21EC4),
                        (0x2000, 0x2400)):
@@ -798,7 +816,7 @@ def _checks_image(img):
         used = set()
         for ps in parts.values():
             for at, c in ps:
-                if at != m59tune.DATA:
+                if at not in (m59tune.DATA, m59try.DATA):
                     f = bytearray(b"\xff" * 0x40000)
                     f[at:at + len(c)] = c
                     used |= {i.op for i in m96dis.disasm(bytes(f), at, at + len(c))}

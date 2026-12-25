@@ -39,8 +39,8 @@ refused, and hold the cells asked for. Nothing is sent again by itself.
 
 **Who runs it** (CLAUDE.md): the owner, or a session on his word for that
 one request, each time -- never as a step of a routine, never on an
-earlier word. `ecuclear.py`, `ecufuel.py` and this are all that writes to
-the bus here. The adapter's port is one program's: no capture runs then.
+earlier word. `ecuclear.py`, `ecufuel.py`, `ecutry.py` and this are all
+that writes to the bus here. The adapter's port is one program's: no capture runs then.
 """
 import argparse
 import json
@@ -106,8 +106,9 @@ def state(path, after=None):
     """What a capture says from `after` seconds on: dict(new -- whether
     0x6B6 is there --, release by the last whole 0x6B2 or None, records --
     [(t, `m59tune.read()`'s)] of every one shown --, alike -- how many at
-    the end are the same --, rpm the largest or None, kmh the largest)."""
-    empty = dict(new=False, release=None, records=[], alike=0, rpm=None, kmh=0.0, end=0.0)
+    the end are the same --, trials -- `busframes.trials()`' --, rpm the
+    largest or None, kmh the largest)."""
+    empty = dict(new=False, release=None, records=[], alike=0, trials=[], rpm=None, kmh=0.0, end=0.0)
     if not os.path.getsize(path):
         return empty
     frames = canlog.parse_file(path)
@@ -129,6 +130,7 @@ def state(path, after=None):
             break
         alike += 1
     return dict(new=busframes.is_new(second), release=release, records=records, alike=alike,
+                trials=[(t, r) for t, r in busframes.trials(second) if late(t)],
                 rpm=max((v for t, v in bursts if late(t)), default=None),
                 kmh=max(kmh, default=0.0), end=(frames[-1].ts_ms - t0) / 1000.0)
 
@@ -267,6 +269,53 @@ def session(ser, ask, confirm, path, listen_s=ecuclear.LISTEN_S, wait_s=ecuclear
     return 0 if word == "accepted" else 1
 
 
+def options(ap):
+    """The options of every tool that sends one request (`ecutry.py` too)."""
+    ap.add_argument("--confirm", action="store_true",
+                    help="send the one request (on the owner's word, each time)")
+    ap.add_argument("--running", action="store_true",
+                    help="the engine may run, the car standing at the idle")
+    ap.add_argument("--release", type=int, metavar="N",
+                    help="nothing sent to an image of another release")
+    ap.add_argument("--port", help="serial port, e.g. COM5 (default: autodetect)")
+    ap.add_argument("--listen", type=float, default=ecuclear.LISTEN_S, metavar="S")
+    ap.add_argument("--wait", type=float, default=ecuclear.LISTEN_S, metavar="S")
+    ap.add_argument("--out", metavar="FILE", help="keep what was heard as a capture")
+
+
+def at_the_adapter(a, run):
+    """`run(ser, path)` on the USBtin opened by `options()`' arguments:
+    listening only but with `--confirm`; its exit code."""
+    usbtin_capture.require_serial()
+    port = a.port or usbtin_capture.find_port()
+    path = a.out or tempfile.NamedTemporaryFile(suffix="_z1.txt", delete=False).name
+    try:
+        with usbtin_capture.serial.Serial(port, baudrate=115200, timeout=0.1) as ser:
+            ser.write(b"C" + ecuclear.CR)    # a channel left open: not checked
+            ser.flush()
+            time.sleep(0.1)
+            ser.reset_input_buffer()
+            usbtin_capture.command(ser, usbtin_capture.BITRATE_CMD)
+            usbtin_capture.command(ser, b"Z1")
+            usbtin_capture.command(ser, b"O" if a.confirm else b"L")
+            print(f"USBtin on {port}, 500 kbit/s, "
+                  + ("NORMAL -- this node ACKs the bus and may send" if a.confirm
+                     else "LISTEN ONLY -- nothing can be sent"))
+            try:
+                code = run(ser, path)
+            finally:
+                ser.write(b"C" + ecuclear.CR)
+                ser.flush()
+                time.sleep(0.1)
+                usbtin_capture.report_flags(usbtin_capture.read_flags(ser))
+    finally:
+        if not a.out and os.path.exists(path):
+            os.remove(path)
+    if a.out:
+        print(f"the frames heard: {a.out}")
+    return code
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     what = ap.add_mutually_exclusive_group()
@@ -278,17 +327,8 @@ def main(argv=None):
     what.add_argument("--expect", metavar="CELLS",
                       help='listening alone: exit 1 unless these cells stand, "NAME=STEP, ..." '
                            'or "nought"')
-    ap.add_argument("--confirm", action="store_true",
-                    help="send the one request (on the owner's word, each time)")
     ap.add_argument("--persistent", action="store_true", help="--keep: meant so")
-    ap.add_argument("--running", action="store_true",
-                    help="the engine may run, the car standing at the idle")
-    ap.add_argument("--release", type=int, metavar="N",
-                    help="nothing sent to an image of another release")
-    ap.add_argument("--port", help="serial port, e.g. COM5 (default: autodetect)")
-    ap.add_argument("--listen", type=float, default=ecuclear.LISTEN_S, metavar="S")
-    ap.add_argument("--wait", type=float, default=ecuclear.LISTEN_S, metavar="S")
-    ap.add_argument("--out", metavar="FILE", help="keep what was heard as a capture")
+    options(ap)
     a = ap.parse_args(argv)
     ask = expect = None
     try:
@@ -307,35 +347,11 @@ def main(argv=None):
         ap.error(str(e))
     if a.confirm and ask is None:
         ap.error("--confirm sends a request: --cell, --load or --keep")
-    usbtin_capture.require_serial()
-    port = a.port or usbtin_capture.find_port()
-    path = a.out or tempfile.NamedTemporaryFile(suffix="_z1.txt", delete=False).name
-    try:
-        with usbtin_capture.serial.Serial(port, baudrate=115200, timeout=0.1) as ser:
-            ser.write(b"C" + ecuclear.CR)    # a channel left open: not checked
-            ser.flush()
-            time.sleep(0.1)
-            ser.reset_input_buffer()
-            usbtin_capture.command(ser, usbtin_capture.BITRATE_CMD)
-            usbtin_capture.command(ser, b"Z1")
-            usbtin_capture.command(ser, b"O" if a.confirm else b"L")
-            print(f"USBtin on {port}, 500 kbit/s, "
-                  + ("NORMAL -- this node ACKs the bus and may send" if a.confirm
-                     else "LISTEN ONLY -- nothing can be sent"))
-            try:
-                code = session(ser, ask, a.confirm, path, a.listen, a.wait, expect=expect,
-                               persistent=a.persistent, running=a.running, release=a.release)
-            finally:
-                ser.write(b"C" + ecuclear.CR)
-                ser.flush()
-                time.sleep(0.1)
-                usbtin_capture.report_flags(usbtin_capture.read_flags(ser))
-    finally:
-        if not a.out and os.path.exists(path):
-            os.remove(path)
-    if a.out:
-        print(f"the frames heard: {a.out}")
-    return code
+    if a.confirm and a.release is None:
+        ap.error("--confirm sends: say which image it is for, --release N (0x6B2 names it when listening)")
+    return at_the_adapter(a, lambda ser, path: session(
+        ser, ask, a.confirm, path, a.listen, a.wait, expect=expect, persistent=a.persistent,
+        running=a.running, release=a.release))
 
 
 if __name__ == "__main__":
