@@ -19,7 +19,8 @@
  "release 7": {"spark": 12.75, "swing": [6, 20], "target": 780, "fuel": "the four levelled"},
  "release 9": {"spark": 12.75, "swing": [6, 20], "target": 780, "fuel": "the four levelled"},
  "release 10": {"spark": 12.75, "swing": [6, 20], "target": 780, "fuel": "the four levelled"},
- "release 11": {"spark": 12.75, "swing": [6, 20], "target": 780, "fuel": "the four levelled"}
+ "release 11": {"spark": 12.75, "swing": [6, 20], "target": 780, "fuel": "the four levelled"},
+ "release 12": {"spark": 12.75, "swing": [6, 20], "target": 780, "fresh": 0.23, "tooth": 0.23, "cap": 4.6, "fuel": "the four levelled"}
 },
 "captures": {
  "55": {"image": "original", "strokes": 60880, "rpm": 796.541, "step": 3.37, "health": 43.263, "high": 57.809, "shown": 54.278, "scatter": 2.825, "weak": 7.56, "falls": 6.817, "wander": 3.098, "swing": 3.477, "middle": 3.463, "quick": 3.133, "burn": 1.144},

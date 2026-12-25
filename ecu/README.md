@@ -7365,6 +7365,40 @@ the same of it: the steps −11 %, the grade −23, the slow swing −11, the fa
 (three times 75 s, one of them with the law as it was mended; two minutes more, in
 C42's own check, −9 % of the steps).
 
+**The twin held to the car** (25/12, release 12 driven; the law asked of it before
+the write, the car's answer inside one stop, `135`):
+
+| | the twin, asked | the car, `tooth48` less release 11's idle |
+|---|---|---|
+| the steps from stroke to stroke | −14 % | −15.2 ± 2.5 % |
+| `IdleHealth` | −27 % | −26 % |
+| the falls over 10 rpm | −42 % | −69 % |
+| the slow swing | −13 % | −23 ± 16 % |
+| a step with the one before it (correlation) | +0.42 → +0.18 | +0.40 → +0.12 |
+| with the one two before | 0.00 → −0.16 | −0.05 → −0.19 |
+| the speed about its level, rpm | 6.6 → 5.7 | 6.2 → 5.1 |
+| the turn of the speed (the second difference), rpm | 3.32 → 3.41 | 3.22 → 3.34 |
+
+- **Right in size and in how it comes about**: a fall no longer runs on into the
+  next stroke. Release 12's own program against the twin's rules on the same burns
+  (`referee --quick`): the steps 2.28 rpm by both, the speed's correlation 0.98.
+- **The law's strength stands at the knee** (`ask`, 20 minutes, three seeds; the law
+  at 32 / 48 / 64 / 80 / 96 / 125 µs a rpm, the cap moved with it): the steps −11 /
+  −14 / −16 / −16 / −16 / −13 %, `IdleHealth` −21 / −27 / −30 / −31 / −31 / −26, a
+  step's correlation with the one before +0.25 / +0.18 / +0.10 / +0.04 / −0.02 /
+  −0.10. By that correlation the car stands between the twin's 48 and its 64. **The
+  turn of the speed, which the ECU's roughness is made of, grows all the way**: +1 /
+  +3 / +5 / +8 / +11 / +20 %. So `tooth64` would buy a point or two of the steps for
+  a roughness that scatters more, `tooth32` give three back: neither is worth a stop
+  (`docs/proposals.md`, *Declined*). The cap at twice its size, and the law's two
+  halves weighed otherwise: nothing.
+- **What is left is not the spark's**: with the law the twin's steps stand at 2.65
+  rpm where what no forecast from the strokes before has is 2.4; the car's at 2.47
+  with the trim running.
+- **`135` is not measured into the twin's table**: half its stop ran on the old
+  law and the trim moved after it. Release 12's line stands in the table since
+  25/12; the first whole warm stop on it is the one to `measure`.
+
 **What the slow one showed of the arrival** (off the warm idle its engine is
 *reasoned*, the program is the real one): **the swing of an engine that hangs over
 its target is the stabiliser's absence.** Armed at the target or over it, the

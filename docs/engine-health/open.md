@@ -225,6 +225,12 @@ stop** (25/12, about 03:14 the write, 03:23–04:39 `133`–`135`, 14 km; `idle-
   at 5,040 rpm in 5th. The air mass meter's state high (b7 191).
 - The fault page empty; 032 0 / 0 → −4.69 / +3.91 → −2.34 / +3.91. **No symptom and no
   hypothesis added, the ranking unchanged**: the law calms the idle, it names no cause.
+- **The day's research read again with the law driven** (25/12; `../proposals.md`,
+  *Gone through again*): the idle's twin bore out, in size and in how the calm comes
+  about; the law stands at its knee, stronger or weaker is not worth a stop; what is
+  left of the steps is the burns' own. **Off the idle the law has nothing to take**
+  (S3, *The misfires counted while driving*): three of four counts in driving follow
+  the pedal's release within a second, and a knock wants spark taken, not given.
 - **Still due**: the drive by the protocol — a warm stop of 25 minutes behind a
   drive, the trim's four over it, and what `132` left of release 11.
 
@@ -3761,6 +3767,43 @@ rougher**:
   altogether counts as before.
 - ⚠ **S3's closing rule reads 014**, which counts on this roughness: under the law the
   same engine stands a little further from a zero. The rule is the owner's.
+
+**The misfires counted while driving** (25/12, *the owner's* question: could the
+last tooth in the spark help in driving too — the misfires, the knock; every capture
+with the ECU's frame, `90`–`134`, 46 of them, 355 minutes with the car moving;
+*measured*, a scratch script on `closedflag.py`'s rows and `misfthreshold.rises()`).
+**148 counts, 0.42 a minute, and they are the pedal's:**
+
+| where | counts | cylinders 1 / 2 / 3 / 4 | |
+|---|---|---|---|
+| within 1 s after the closed throttle's flag turned on (the pedal let go) | 91 | 27 / 5 / 5 / 54 | 0.18 s after it at the median, 70 of them within 0.3 s; 2,065–2,250 rpm, `A6` 35 |
+| within 1 s after it turned off | 19 | 5 / 0 / 3 / 11 | |
+| the pedal up, later (coasting, a crawl) | 20 | 12 / 3 / 2 / 3 | 970–1,390 rpm |
+| a steady open pedal | 18 | 2 / 0 / 1 / 15 | 1,860–2,400 rpm, `A6` 33–49 but one; one in 20 minutes |
+
+- **Three of four follow a turn of the flag within a second**: 1.6 a minute of such
+  seconds for 0.13 elsewhere; two counts a hundred releases. **87 % are 1's and 4's**,
+  the pair behind the wheel's gap. **Eight of the 148 came under 1,024 rpm**, where the
+  last tooth's law works.
+- **The steady pedal's are 4's at a light load** — 11 in the 315 minutes before
+  release 11 and 3 in `132`'s 26, none in `134`'s 13 (`../proposals.md` C41).
+- **What a law on the crank's speed could do with them** (*reasoned*, and *measured*
+  where it says): nothing. It does not make a burn — it gives the next strokes more
+  after a weak one, which is what the standing idle wants, where the speed is the
+  engine's alone and the spark stands far after its best (*general*), a degree of it
+  worth torque. In gear the steps from
+  stroke to stroke are 0.10–0.17 % of the speed for the idle's 0.38 (`120`, `132`,
+  `116`, `drivescan.py`'s windows), and a step goes with the one two before as well
+  (+0.26 to +0.30; at the idle +0.02): the speed there moves slowly, with the
+  driveline, not stroke by stroke. At a release the fall of the speed is what the
+  driver asked for, and a spark that answered it would hold against him.
+- **The crawl with the pedal up, under 1,024 rpm, has the law already** (the
+  stabiliser comes on there as at a standstill): on `134` the speed shook by 11.6 rpm
+  about its second's mean there (25 s), inside the 9.1–18.6 of the twenty drives
+  before. Nothing seen of it in S30; the protocol's drive has more of it.
+- **The knock**: `../proposals.md`, *Declined* — the law gives spark to a slowing
+  crank, a knock wants it taken; at full throttle the spark is set by angle off single
+  teeth already, and a step of it is 0.1–0.6 % of torque.
 
 - **Only at idle, and that is the car.** Detection switches off below
   about 20 % load (22–25 % at 1,400–3,000 rpm, 27–30 % above) and while

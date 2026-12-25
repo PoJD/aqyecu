@@ -1649,7 +1649,16 @@ ranking is.
   (each the lowest read), all four's scatter 2.58 (the second lowest), 0.0 swells an
   hour; **one stop, on the night of a write, no verdict by itself**. `check 134`:
   b7 at full throttle 191 at 4,500 rpm, the meter's state high; one knock in five
-  pulls (`open.md` S4, *Release 12's first pulls*).
+  pulls (`open.md` S4, *Release 12's first pulls*). **The protocol's stop is read for
+  three things more** (25/12, the research gone through again): where the trim's four
+  rest under the law and what the front probe says of the mixture there
+  (`probecyl.py --windows 5`; `135` ended at 131 / 130 / 135 / 132, still stepping);
+  the stop into the twin's table, the first whole one on the law (`idletwin.py
+  measure NN --image "release 12" --write`, then `fit --write`, `score --write`);
+  and the crawl with the pedal up under 1,024 rpm, where the law works too (`open.md`
+  S3, *The misfires counted while driving*). **The ECU's misfire counts and Rough1–4
+  are not held against the captures before the write** (S3, *The roughness under the
+  last tooth's law*).
 - **Step 3, repair A — the soak of 3's and 4's chambers and inlet
   ports, and the EPR flush** (a repair: the pulls and the warm stop
   both): `--expect floor_d3+@H13 swells_h-@H1

@@ -157,6 +157,38 @@ S30; S31) and `ecu/README.md` (five sections from *When the fuel is injected* on
   injectors, the probes, the air path, the start and the warm-up
   (`engine-health/open.md` S4, *The whole range gone through*).
 
+**Gone through again with release 12 driven, 25/12** (*the owner*: the result
+being good, the research of 24 and 25/12 read again with the emulator and every
+recording, for what in the ECU could still move the idle or the driving; and whether
+the last tooth in the spark could help in driving, the misfires and the knock).
+
+- **The twin called the law right, and for the right reason**: asked before the
+  write, the steps −14 %, `IdleHealth` −27, the falls −42; the car in one stop −15.2 ±
+  2.5, −26, −69, and a step's tie to the one before it +0.40 → +0.12 for the twin's
+  +0.42 → +0.18. Its rules against release 12's own program on the emulator: the same
+  steps (`ecu/README.md`, *The twin held to the car*). What it says of a rule of the
+  idle can be taken at its ±.
+- **The law is at its knee**: stronger brings a point or two and a roughness that
+  scatters more, weaker gives three back (*Declined*, below). The cap and the law's
+  shape: nothing.
+- **What is left is not the spark's**: the steps stand at 2.47 rpm with the law and
+  the trim, where what no forecast from the strokes before has is 2.4. The rest is
+  each burn's own scatter and the part that goes with a load (A8).
+- **The others, asked again beside the law**: C51 as it stood (the slow swing −20 %
+  for −13, a rider); the stabiliser's curves halved or doubled, worse in the steps or
+  in the swing; a higher target, 5 points of a hundred (tried, `refuted.md` D9). C47:
+  `135` ended with the intake air at 60 °C and its last five minutes the calmest; no
+  need seen. C48, C50 and C53 as they stand. **C20 is the one lever on the burn
+  itself not tried, and release 12 tries it with no write.**
+- **To watch, no change asked**: the trim under the law. The ECU's roughness scatters
+  a fifth more and the four went to 131 / 130 / 135 / 132 on `135`; by the front probe
+  the mixture inside the pairs came from 9 and 8 steps apart to 4 and 5 as the trim
+  ran again, and 2's work from −7 % to −2. Where the four rest, and whether the trim's
+  target (0.3 units for 1 and 3, set on the old law's roughness) still fits, is the
+  protocol's stop's to say.
+- **Off the idle the law has nothing to take** (*Declined*, below;
+  `engine-health/open.md` S3, *The misfires counted while driving*).
+
 **Read against what is sold** (*the owner*, 22/12 night: the converter,
 the display and the ECU's images held against the vent gauges, trip
 computers, tuners' handhelds and dashes that are bought, for anything
@@ -535,7 +567,11 @@ flag's chatter at some 2,235 rpm, and two at a steady pedal. Over ten drives 4's
 roughness follows its factor, 0.1 of a unit a step (r −0.83); **its counts do
 not** (1.1 a minute before, 1.0 on four steps less). *Not urgent*, and not an
 image of its own; the second drive with the A/C off still says whether `132` was
-the A/C's (`plan.md`, *Next*).
+the A/C's (`plan.md`, *Next*). **Every drive with the ECU's frame, 25/12**: at a
+steady open pedal the ECU counted 18 misfires in 355 minutes, 15 of them 4's at
+1,860–2,400 rpm and a load of 33–49 — 11 in the 315 minutes before release 11, 3 in
+`132`'s 26, none in `134`'s 13 (`engine-health/open.md` S3, *The misfires counted
+while driving*). So 4 was the steady pedal's cylinder before its four steps went.
 
 ### C47. The idle's spark given back on warm intake air
 
@@ -613,7 +649,8 @@ kept off in the heating (`0x7216` 0 → 1; refuted as the cause) and the heating
 04` (6 / 4 for 6 / 20): the cycle a third slower, **the slow swing −9 ± 3 %, `IdleHealth`
 −0.6**, the return from a real error 2.6 s for 2.2 (*modelled* on the loop's own rule,
 which gave the step from 10 / 34 to 6 / 20 within a sixth; the idle's twin has −6, and
-beside C42 −20 for −13). Not a smaller ramp — 4 / 4 or
+beside C42 −20 for −13 — asked again 25/12 beside the law as the car bore it out, the
+same; the law alone took 23 ± 16 % off the slow swing on `135`). Not a smaller ramp — 4 / 4 or
 4 / 14 make the venting valve's test 8 % lean and more (C44). Two hours of C43's
 alternation to see it. **Only as a rider**, and only while a stop is being alternated
 anyway.
@@ -1170,6 +1207,28 @@ with its figures: [this file at 9dfa373](https://github.com/PoJD/aqyecu/blob/9df
 - **A time on the closed throttle's switch** (was C30's second half) — a patch in
   the factory's own routine that would delay the fuel's cut and the catch of
   the idle too; release 9 reached its aim, the held pedal, another way.
+
+- **The last tooth's law made stronger or weaker** (`tooth64`, `tooth32`; 25/12,
+  asked of the twin once the car had borne it out) — at 32 / 48 / 64 / 80 µs a rpm the
+  steps −11 / −14 / −16 / −16 % and `IdleHealth` −21 / −27 / −30 / −31, while the turn
+  of the speed, which the ECU's roughness and its misfire counts are made of, grows by
+  +1 / +3 / +5 / +8 %. A point or two is under what an order of 25 minutes tells apart
+  (± 2.5 %). Both settings stay in release 12 for the day a reason comes.
+- **The last tooth's law off the idle — for the misfires and the knock in driving**
+  (*the owner's* question, 25/12). *The misfires*: of 148 counted with the car moving
+  on 46 captures, 110 came within a second of the closed throttle's flag turning, 87 %
+  on 1 and 4, eight under the 1,024 rpm the law works to (`engine-health/open.md` S3,
+  *The misfires counted while driving*). The law makes no burn; it gives the next
+  strokes more after a weak one, and in gear the speed is the car's: the steps a third
+  of the idle's share and slow. *The knock*: the law gives spark to a slowing crank and
+  a knock wants it taken; no tooth's speed tells a knock before the sensor does, which
+  the ECU answers a cylinder at a time, with a quick part for a tip-in and a memory by
+  region (`ecu/README.md`, *Knock control*); at full throttle the spark is set by angle
+  off single teeth already, 3 to 11° after the ECU's own best, where a step is 0.1–0.6 %
+  of torque (`sparkmap.py best`) — nothing for a law to work with, and the wrong way.
+  **What the driving's own symptoms want is elsewhere**: the kick at a release is the
+  driveline's play (S31, C52), the steady pedal's counts are 4's fuel at a light load
+  (C41), the knock in warm air the intake-air map's (`plan.md`, *Next*).
 
 **Looked at and dropped at the desk, 24/12/2026** — none was ever in the car, and
 none is worth finding again:
