@@ -16,36 +16,69 @@ ours, with the interrupts coming where they come.
     e.run(0.5)                      # seconds
     e.sent                          # [(time, identifier, bytes)]
 
+Before `e.key()` on one of the owner's images comes, once, `extras(beside=ORIG)`,
+ORIG the original's path: without the owner's side file injections and sparks
+are left out.
+
 **The clock**: TIMER1 is set to count every microsecond if the crystal is
 16 MHz (`T1CONTROL` = C2: a quarter of the crystal, by four), the pass is
 10,000 of its counts and stands 10.00 ms apart on the car, so the crystal
 is 16 MHz and a state 125 ns.
 
 **What is not the car**: the sensors' voltages are figures given
-(`ANALOG`), a pin nobody drives reads as it is pulled, what the board's own
-chips at 0xE010-0xE04A answer is what was last written there. The bus takes
-every frame. Wait states are not counted. README, *The whole ECU at the
-desk*, keeps the list.
+(`analog`; the supply alone is the car's unless another is given), a pin
+nobody drives reads as it is pulled, what the board's own chips at
+0xE010-0xE04A answer is what was last written there. The bus takes every
+frame. The wait states are one figure for every byte of code (`CAR_WAIT`).
+README, *The whole ECU at the desk*, keeps the list.
 
 Reads an image the owner keeps; none is in the repository. Standard library
 only.
 """
+import functools
+import json
+import os
+
 import m96cpu
 from m96cpu import Cpu, Fault, Reset  # noqa: F401  (the callers catch them here)
 
+WHERE, EXTRAS = "M59_DESK_EXTRAS", "desk_extras.json"   # the owner's side file (`extras`)
 STATES = 8_000_000                  # a second, at 16 MHz
 US = 8                              # states a microsecond: a count of TIMER1
-CAR_WAIT = 0.4                      # states more for a byte of code that give the car's own pace (`pace()`)
+CAR_WAIT = 0.45                     # states more for a byte of code that give the car's own pace (`pace()`)
 RAM = (0xC000, 0xE000)              # the RAM beside the CAN controller and the latch
 LATCH = 0xE040
 CAN = 0xE800
 COILS = 0xE02A                      # the two coils, bits 0 and 1: 0 while they charge
 PULSE = 0xE000                      # four words, cylinders 1, 2, 3, 4: where an injector closes, in
 #                                     the counts of a timer read at 0xE010 (at the desk 0)
+SUPPLY = 6, 4 * 194 + 2             # the converter's channel of the ECU's supply, and the car's with the
+#                                     engine running: 009C at 194, 13.6 V, the median of `120`-`132`
 NEVER = 1 << 62
 
 # the interrupts by their numbers (the manual's Table 5-3)
 EPAX, EPA3, EPA2, EPA1, EPA0, AD, TI, RI, EXTINT = 0, 1, 2, 3, 4, 5, 11, 12, 14
+
+
+def extras(beside=None):
+    """**The desk's side file**: RAM cells that `Ecu.key()` holds or sets
+    beside its own, and which of its own it leaves alone. It is the owner's,
+    as the images are, and in no repository: at the path the environment's
+    `M59_DESK_EXTRAS` gives, or, for one who says where the original image lies
+    (`beside`), `desk_extras.json` next to it, which every ECU started from
+    here on then takes. {} without one: such a desk will do for a look at the
+    program, not for a verdict (`preflash.py`)."""
+    if beside and not os.environ.get(WHERE):
+        path = os.path.join(os.path.dirname(os.path.abspath(beside)), EXTRAS)
+        if os.path.exists(path):
+            os.environ[WHERE] = path
+    return _extras(os.environ[WHERE]) if os.environ.get(WHERE) else {}
+
+
+@functools.lru_cache
+def _extras(path):
+    with open(path, encoding="utf-8") as f:
+        return {what: [[int(x, 16) for x in row] for row in rows] for what, rows in json.load(f).items()}
 
 
 class Can:
@@ -154,7 +187,7 @@ class Can:
 
 
 class Ecu:
-    def __init__(self, image, ram=0x00, analog=None, company=True):
+    def __init__(self, image, ram=0x00, analog=None, company=True, wait=CAR_WAIT):
         if len(image) != 0x40000:
             raise ValueError("an image is 262,144 bytes")
         self.flash = bytes(image)
@@ -169,13 +202,15 @@ class Ecu:
             self.slow[p] = 1
         self.fill = ram
         self.held = {}                              # cells that keep their value whatever is written
+        self.low = {}                               # cells' bits that stay 0 whatever is written (`hold()`)
         self.company = company                      # the other units' frames on the bus
-        self.analog = dict(analog or {})
+        self.analog = {SUPPLY[0]: SUPPLY[1], **(analog or {})}
         self.pins = {}
         self.sent = []
         self.outputs = []                           # (time, channel, level) of the EPA's pins
         self.resets = []
         self.fuel = [[], [], [], []]                # every injection's counts, cylinders 1, 2, 3, 4
+        self.opened = []                            # (time, cylinder, counts, the crank's angle): each injection
         self.coils = []                             # (time, the byte, the crank's angle)
         self.serial = []                            # (time, byte) out of the serial port
         self.rpm = 0
@@ -185,6 +220,7 @@ class Ecu:
         self.inst = False
         self.at = {}                                # state: [what is to happen then]
         self.cpu = Cpu(self)
+        self.pace(wait)
         self.can = Can(self)
         self.unknown = {}                           # reads of what the board does not model
 
@@ -206,6 +242,8 @@ class Ecu:
             m[RAM[0]:RAM[1]] = kept
         self.can = Can(self)
         self.at.clear()
+        self.held.clear()
+        self.low.clear()
         self.rpm = 0
         self.reset()
         if self.company:
@@ -220,8 +258,11 @@ class Ecu:
         c, copy = self.cpu, self._copy
         return (bytes(self.m), bytes(self.can.r), self.can.sending, self.can.off,
                 {k: copy(getattr(self, k)) for k in self.KEPT if hasattr(self, k)},
-                {k: list(v) for k, v in self.at.items()}, len(self.sent), len(self.outputs), len(self.coils),
-                len(self.serial), [len(f) for f in self.fuel], (c.pc, c.psw, c.states, c.attn, c.due), bytes(self.slow))
+                {k: list(v) for k, v in self.at.items()}, [len(f) for f in self._lists()],
+                (c.pc, c.psw, c.states, c.attn, c.due, c.debt), bytes(self.slow))
+
+    def _lists(self):
+        return [self.sent, self.outputs, self.coils, self.serial, self.opened, *self.fuel]
 
     def _copy(self, v):
         return [self._copy(x) for x in v] if isinstance(v, list) else v
@@ -233,12 +274,10 @@ class Ecu:
         for k, v in was[4].items():
             setattr(self, k, self._copy(v))
         self.at = {k: list(v) for k, v in was[5].items()}
-        for of, n in zip((self.sent, self.outputs, self.coils, self.serial), was[6:10]):
+        for of, n in zip(self._lists(), was[6]):
             del of[n:]
-        for of, n in zip(self.fuel, was[10]):
-            del of[n:]
-        c.pc, c.psw, c.states, c.attn, c.due = was[11]
-        self.slow[:] = was[12]
+        c.pc, c.psw, c.states, c.attn, c.due, c.debt = was[7]
+        self.slow[:] = was[8]
         c.rekey()
 
     def ram(self):
@@ -381,11 +420,14 @@ class Ecu:
             self.m[a] = v
             if PULSE <= a < PULSE + 8 and a & 1:    # a word's high byte: an injection
                 k = a - PULSE >> 1
-                self.fuel[k].append(-(self.m[a - 1] | v << 8) & 0xFFFF)
+                counts = -(self.m[a - 1] | v << 8) & 0xFFFF
+                self.fuel[k].append(counts)
+                self.opened.append((self.time, k + 1, counts, self.angle()))
         elif page == 0x1F:
             self._sfr_write(a, v)
         elif RAM[0] <= a < RAM[1] or a < 0x200 or 0x400 <= a < 0x500:
-            self.m[a] = self.held.get(a, v)         # a page watched (`writes`) or with a cell held
+            # a page watched (`writes`) or with a cell held
+            self.m[a] = self.held.get(a, v) & ~self.low.get(a, 0)
         else:
             raise Fault(f"a write of {v:02X} to {a:04X}, where nothing takes it, "
                         f"near {self.cpu.pc:04X}")
@@ -403,8 +445,19 @@ class Ecu:
     def watch(self, on=True):
         """Every write outside the registers kept in `writes` from now."""
         self.writes = [] if on else None
+        held = {a >> 8 for a in (*self.held, *self.low)}
         for p in [0x04] + list(range(RAM[0] >> 8, RAM[1] >> 8)):
-            self.wslow[p] = 1 if on else 0
+            self.wslow[p] = 1 if on or p in held else 0
+
+    def hold(self, a, v=None, low=0):
+        """From now on the RAM cell `a` stands at `v`, or its bits `low` at 0,
+        whatever the program writes there: at the write, so that not one
+        instruction reads anything else."""
+        if v is not None:
+            self.held[a] = self.m[a] = v
+        self.low[a] = self.low.get(a, 0) | low
+        self.m[a] &= ~low
+        self.wslow[a >> 8] = 1
 
     # ---- the peripherals
     def _sfr_write(self, a, v):
@@ -670,11 +723,13 @@ class Ecu:
 
     def angle(self):
         """Degrees of the crank, 0-720, since the wheel's first tooth; 0
-        with the crank still."""
+        with the crank still. **`turn` turns over as half tooth 0 is taken**,
+        so through the last one (`half` 0 already, 357-360) it is still
+        this turn's: to 24/12/2026 the angle read a whole turn out there."""
         if not self.rpm:
             return 0.0
         at, long = self.tooth
-        n = (self.half - 1) % 120 + 120 * (self.turn ^ (not self.half))
+        n = (self.half - 1) % 120 + 120 * self.turn
         return 3 * (n + min((self.cpu.states - at) / long, 1.0))
 
     def pulses(self):
@@ -686,32 +741,51 @@ class Ecu:
         return [sum(f) / len(f) if f else 0 for f in self.fuel]
 
     def key(self):
-        """What the desk has no hardware for put into its cells, from now
-        on every millisecond: the immobiliser's answer (without it the
-        spark is held back 0.7 s into the start), the throttle body's
-        faults as none (bits 1, 2 and 4 of C0F4: no actuator moves when it
-        is told to, and the ECU would keep to its substitute), the idle
-        switch (E028 bit 7, 0 closed) by the plate, and no fault of the
-        road speed's (bit 2 of C0F8), which `drive()` gives."""
+        """What the desk has no hardware for, from now on: the immobiliser's
+        answer (without it the spark is held back 0.7 s into the start), the
+        throttle body's faults as none (bits 1, 2 and 4 of C0F4: no actuator
+        moves when it is told to, and the ECU would keep to its substitute),
+        no fault of the road speed's (bit 2 of C0F8), which `drive()` gives,
+        and the idle switch (E028 bit 7, 0 closed) by the plate.
+
+        **Held, not put right every millisecond** as all of it was to
+        24/12/2026: what was put right from outside up to a millisecond
+        later the program had found wrong in between, and of a hundred half
+        turns one to four went without their injection.
+
+        **The side file of the owner's** (`extras`) adds cells to hold and to
+        set, and says which of these to leave alone."""
+        more = extras()
+        leave = [a for a, in more.get("leave", ())]
+        for a, v in more.get("hold", ()):
+            self.hold(a, v)
+        for a, keep, put in more.get("set", ()):
+            self.m[a] = self.m[a] & keep | put
+        for a, low in ((0xC0F4, 0x16), (0xC0F8, 0x04)):
+            if a not in leave:
+                self.hold(a, low=low)
+        self.pins[0xE028] = lambda e: 0x00 if e.analog.get((0, 4), 0) > 820 else 0x80
+        if 0x98 not in leave:
+            self.answer()
+
+    def answer(self):
+        """The immobiliser's put into its cell, every millisecond."""
         self.m[0x98] &= ~0x10
-        self.m[0xC0F4] &= ~0x16
-        self.m[0xC0F8] &= ~0x04
-        shut = self.analog.get((0, 4), 0) > 820
-        self.m[0xE028] = self.m[0xE028] & 0x7F | (0 if shut else 0x80)
-        self.later(1000, self.key)
+        self.later(1000, self.answer)
 
     def pace(self, wait=CAR_WAIT):
-        """From now on as slow as the car's: its bus's wait states are in
-        none of what we have, and `CAR_WAIT` is the one figure that gives
-        the pass and the slow loop the lengths measured on the car
-        (README, *The car's pace*). Slower to run; 0 is the desk's own."""
+        """As slow as the car's from now on, **as an `Ecu` is from the start**
+        (*the maintainer*, 24/12/2026: whatever is simulated is run at the
+        car's pace too); 0 is the desk's own quicker one, for a figure
+        beside it. The car's bus's wait states are in none of what we have,
+        and `CAR_WAIT` is the one figure that gives the pass and the slow
+        loop the lengths measured on the car (README, *The car's pace*)."""
         self.cpu.waits(wait)
 
     def drive(self, speed):
         """The road speed from now on, km/h: the cell the speedometer's
         pulses end in (D279, 1.28 km/h a unit) held at it."""
-        self.held[0xD279] = self.m[0xD279] = min(int(speed / 1.28 + 0.5), 255)
-        self.wslow[0xD2] = 1
+        self.hold(0xD279, min(int(speed / 1.28 + 0.5), 255))
 
     def run(self, seconds, stop=(), resets=3):
         """`seconds` of the ECU's time, or until the program counter stands

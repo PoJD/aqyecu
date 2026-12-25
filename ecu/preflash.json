@@ -1,11 +1,12 @@
 {
  "3a341476d08fddb87d2a56b04749221f8cf66d2b18f8457c4eab07de6402a590": {
-  "format": 3,
+  "format": 5,
   "passed": true,
   "date": "24/12/2026",
   "recipe": "cylb-adv8-swing6-throttle-gate-wot4-air-target-closed-cut-cap-tel9",
   "before": "eff80e17406d97a8ea91208090f0acf4fb9e2488e452cb76cf4869c3150643ca",
   "changes": [],
+  "pace": 0.45,
   "checks": [
    {
     "check": "start, the RAM all 00",
@@ -35,12 +36,12 @@
    {
     "check": "speeds, a light load",
     "passed": true,
-    "words": "no reset to 6,200 rpm and back to a stop, every frame at its rate: 0x6B2, 0x6B4, 0x6B5, 0x6B6"
+    "words": "no reset to 6,200 rpm and back to a stop, a burst every 10 ms, but 11.0 at 4,500 (the original's 10.5), 11.9 at 5,500 (the original's 11.3), 12.8 at 6,200 (the original's 12.2) rpm; each of our frames its share of them at every speed: 0x6B2, 0x6B4, 0x6B5, 0x6B6"
    },
    {
     "check": "speeds, full throttle",
     "passed": true,
-    "words": "no reset to 6,200 rpm and back to a stop, every frame at its rate: 0x6B2, 0x6B4, 0x6B5, 0x6B6"
+    "words": "no reset to 6,200 rpm and back to a stop, a burst every 10 ms, but 10.4 at 4,500 (the original's 10.0), 11.8 at 5,500 (the original's 11.2), 12.8 at 6,200 (the original's 12.2) rpm; each of our frames its share of them at every speed: 0x6B2, 0x6B4, 0x6B5, 0x6B6"
    },
    {
     "check": "interrupts, before the start",
@@ -55,7 +56,7 @@
    {
     "check": "interrupts, driving",
     "passed": true,
-    "words": "610 of our instructions run, an interrupt behind 604 of them; nothing written outside our cells, no register of ours changed under it, the stack down to 04E6 of 0400-04FF"
+    "words": "606 of our instructions run, an interrupt behind 600 of them; nothing written outside our cells, no register of ours changed under it, the stack down to 04E4 of 0400-04FF"
    },
    {
     "check": "requests",
@@ -120,77 +121,122 @@
    {
     "check": "spark and fuel beside 1/10",
     "passed": true,
-    "words": "4 points, each cylinder's spark within 0.02 deg and injection within 0.1 %"
+    "words": "4 points, each cylinder's spark within 0.02 deg and injection within 0.0 %"
    },
    {
     "check": "spark and fuel beside 2/10",
     "passed": true,
-    "words": "4 points, each cylinder's spark within 0.02 deg and injection within 0.1 %, 1 within the scatter of the image before"
+    "words": "4 points, each cylinder's spark within 0.01 deg and injection within 0.0 %"
    },
    {
     "check": "spark and fuel beside 3/10",
     "passed": true,
-    "words": "4 points, each cylinder's spark within 0.02 deg and injection within 0.5 %"
+    "words": "4 points, each cylinder's spark within 0.02 deg and injection within 0.1 %"
    },
    {
     "check": "spark and fuel beside 4/10",
     "passed": true,
-    "words": "4 points, each cylinder's spark within 0.06 deg and injection within 0.3 %"
+    "words": "4 points, each cylinder's spark within 0.05 deg and injection within 0.0 %"
    },
    {
     "check": "spark and fuel beside 5/10",
     "passed": true,
-    "words": "4 points, each cylinder's spark within 0.46 deg and injection within 0.2 %"
+    "words": "4 points, each cylinder's spark within 0.03 deg and injection within 0.0 %"
    },
    {
     "check": "spark and fuel beside 6/10",
     "passed": true,
-    "words": "4 points, each cylinder's spark within 0.03 deg and injection within 0.3 %"
+    "words": "4 points, each cylinder's spark within 0.02 deg and injection within 0.0 %"
    },
    {
     "check": "spark and fuel beside 7/10",
     "passed": true,
-    "words": "4 points, each cylinder's spark within 0.05 deg and injection within 0.1 %, 1 within the scatter of the image before"
+    "words": "4 points, each cylinder's spark within 0.03 deg and injection within 0.1 %"
    },
    {
     "check": "spark and fuel beside 8/10",
     "passed": true,
-    "words": "4 points, each cylinder's spark within 0.06 deg and injection within 0.4 %"
+    "words": "4 points, each cylinder's spark within 0.02 deg and injection within 0.0 %"
    },
    {
     "check": "spark and fuel beside 9/10",
     "passed": true,
-    "words": "4 points, each cylinder's spark within 0.04 deg and injection within 0.1 %, 1 within the scatter of the image before"
+    "words": "4 points, each cylinder's spark within 0.02 deg and injection within 0.3 %"
    },
    {
     "check": "spark and fuel beside 10/10",
     "passed": true,
-    "words": "4 points, each cylinder's spark within 0.02 deg and injection within 0.0 %, 2 within the scatter of the image before"
+    "words": "4 points, each cylinder's spark within 0.03 deg and injection within 0.1 %"
+   },
+   {
+    "check": "the spark map's moved cells 1/4",
+    "passed": true,
+    "words": "3 of 3 moved cells stood on, each cylinder's spark within 0.03 deg and injection within 0.1 % of what the maps of the two say (up to 0.00 deg, 0.0 %); as near as the ECU goes, with the cell's share in what the maps gave: none"
+   },
+   {
+    "check": "the spark map's moved cells 2/4",
+    "passed": true,
+    "words": "4 of 4 moved cells stood on, each cylinder's spark within 0.15 deg and injection within 0.1 % of what the maps of the two say (up to 0.38 deg, 0.0 %); as near as the ECU goes, with the cell's share in what the maps gave: none"
+   },
+   {
+    "check": "the spark map's moved cells 3/4",
+    "passed": true,
+    "words": "3 of 3 moved cells stood on, each cylinder's spark within 0.08 deg and injection within 0.0 % of what the maps of the two say (up to 0.00 deg, 0.0 %); as near as the ECU goes, with the cell's share in what the maps gave: none"
+   },
+   {
+    "check": "the spark map's moved cells 4/4",
+    "passed": true,
+    "words": "1 of 4 moved cells stood on, each cylinder's spark within 0.10 deg and injection within 0.1 % of what the maps of the two say (up to 0.00 deg, 0.0 %); as near as the ECU goes, with the cell's share in what the maps gave: 6520 rpm at 110 (0.45), 6520 rpm at 130 (0.45), 6520 rpm at 140 (0.15)"
+   },
+   {
+    "check": "the intake air's moved cells 1/2",
+    "passed": true,
+    "words": "6 of 6 moved cells stood on, each cylinder's spark within 0.06 deg and injection within 0.1 % of what the maps of the two say (up to 0.00 deg, 0.0 %); as near as the ECU goes, with the cell's share in what the maps gave: none"
+   },
+   {
+    "check": "the intake air's moved cells 2/2",
+    "passed": true,
+    "words": "none of the 6 moved cells falls to this part"
+   },
+   {
+    "check": "the fuel maps' moved cells 1/3",
+    "passed": true,
+    "words": "12 of 12 moved cells stood on, each cylinder's spark within 0.03 deg and injection within 0.1 % of what the maps of the two say (up to 0.00 deg, 0.0 %); as near as the ECU goes, with the cell's share in what the maps gave: none"
+   },
+   {
+    "check": "the fuel maps' moved cells 2/3",
+    "passed": true,
+    "words": "14 of 14 moved cells stood on, each cylinder's spark within 0.04 deg and injection within 0.1 % of what the maps of the two say (up to 0.00 deg, 0.0 %); as near as the ECU goes, with the cell's share in what the maps gave: none"
+   },
+   {
+    "check": "the fuel maps' moved cells 3/3",
+    "passed": true,
+    "words": "18 of 18 moved cells stood on, each cylinder's spark within 0.06 deg and injection within 0.1 % of what the maps of the two say (up to 0.00 deg, 0.0 %); as near as the ECU goes, with the cell's share in what the maps gave: none; read again, a pulse out of its cylinder's line: 2000 rpm at 36"
    },
    {
     "check": "the tuning at the outputs",
     "passed": true,
-    "words": "two steps later at full throttle: -1.51 deg at the coils at 3,000 rpm (load 153), -0.01 at 2,500 and half throttle and -0.28 at a light load; cylinder 1 two steps richer: +1.5 % at its injector at 2,500 rpm (load 49), the others within 0.1 %"
+    "words": "two steps later at full throttle: -1.50 deg at the coils at 3,000 rpm (load 145), +0.01 at 2,500 and half throttle and +0.00 at a light load; cylinder 1 two steps richer: +1.6 % at its injector at 2,500 rpm (load 51), the others within 0.0 %"
    },
    {
-    "check": "a pass in time at 5,250 rpm, the car's pace",
+    "check": "a pass in time at 5,250 rpm",
     "passed": true,
-    "words": "a pass 10.38 ms at 5,250 rpm, the original's 9.99; 0 resets"
+    "words": "a pass 10.67 ms at 5,250 rpm, the original's 10.16; 0 resets"
    },
    {
-    "check": "a pass in time at 6,150 rpm, the car's pace",
+    "check": "a pass in time at 6,150 rpm",
     "passed": true,
-    "words": "a pass 11.42 ms at 6,150 rpm, the original's 10.99; 0 resets"
+    "words": "a pass 11.79 ms at 6,150 rpm, the original's 11.23; 0 resets"
    },
    {
-    "check": "an upshift 1/2, the car's pace",
+    "check": "an upshift 1/2",
     "passed": true,
-    "words": "the load cut to an old cap for 0.00, 0.00 s, 146 at the end; the image before 0.38, 0.00 s"
+    "words": "the load cut to an old cap for 0.00, 0.00 s, 148 at the end; the image before 0.55, 0.49 s"
    },
    {
-    "check": "an upshift 2/2, the car's pace",
+    "check": "an upshift 2/2",
     "passed": true,
-    "words": "the load cut to an old cap for 0.00, 0.00 s, 146 at the end; the image before 0.40, 0.03 s"
+    "words": "the load cut to an old cap for 0.00, 0.00 s, 148 at the end; the image before 0.81, 0.78 s"
    }
   ]
  },
@@ -393,7 +439,7 @@
   ]
  },
  "829d277f1c4bcb57d52c4a0cb252c73bee8c87ce94419eddbd61d61e0c1071b1": {
-  "format": 3,
+  "format": 5,
   "passed": true,
   "date": "24/12/2026",
   "recipe": "cylg-adv8-swing6-throttle-gate-wot5-air2-target-closed-cut-cap-tel9",
@@ -401,6 +447,7 @@
   "changes": [
    "maps"
   ],
+  "pace": 0.45,
   "checks": [
    {
     "check": "start, the RAM all 00",
@@ -430,12 +477,12 @@
    {
     "check": "speeds, a light load",
     "passed": true,
-    "words": "no reset to 6,200 rpm and back to a stop, every frame at its rate: 0x6B2, 0x6B4, 0x6B5, 0x6B6"
+    "words": "no reset to 6,200 rpm and back to a stop, a burst every 10 ms, but 11.2 at 4,500 (the original's 10.5), 11.9 at 5,500 (the original's 11.3), 12.7 at 6,200 (the original's 12.2) rpm; each of our frames its share of them at every speed: 0x6B2, 0x6B4, 0x6B5, 0x6B6"
    },
    {
     "check": "speeds, full throttle",
     "passed": true,
-    "words": "no reset to 6,200 rpm and back to a stop, every frame at its rate: 0x6B2, 0x6B4, 0x6B5, 0x6B6"
+    "words": "no reset to 6,200 rpm and back to a stop, a burst every 10 ms, but 10.5 at 4,500 (the original's 10.0), 11.8 at 5,500 (the original's 11.2), 12.6 at 6,200 (the original's 12.2) rpm; each of our frames its share of them at every speed: 0x6B2, 0x6B4, 0x6B5, 0x6B6"
    },
    {
     "check": "interrupts, before the start",
@@ -450,7 +497,7 @@
    {
     "check": "interrupts, driving",
     "passed": true,
-    "words": "625 of our instructions run, an interrupt behind 619 of them; nothing written outside our cells, no register of ours changed under it, the stack down to 04E2 of 0400-04FF"
+    "words": "621 of our instructions run, an interrupt behind 615 of them; nothing written outside our cells, no register of ours changed under it, the stack down to 04E4 of 0400-04FF"
    },
    {
     "check": "requests",
@@ -515,77 +562,122 @@
    {
     "check": "spark and fuel beside 1/10",
     "passed": true,
-    "words": "4 points, each cylinder's spark within 0.03 deg and injection within 0.9 % of what the maps of the two say (up to 0.00 deg, 3.1 %)"
+    "words": "4 points, each cylinder's spark within 0.06 deg and injection within 0.0 % of what the maps of the two say (up to 0.00 deg, 3.1 %)"
    },
    {
     "check": "spark and fuel beside 2/10",
     "passed": true,
-    "words": "4 points, each cylinder's spark within 0.02 deg and injection within 0.9 % of what the maps of the two say (up to 0.00 deg, 3.1 %), 1 within the scatter of the image before"
+    "words": "4 points, each cylinder's spark within 0.03 deg and injection within 0.0 % of what the maps of the two say (up to 0.00 deg, 3.1 %)"
    },
    {
     "check": "spark and fuel beside 3/10",
     "passed": true,
-    "words": "4 points, each cylinder's spark within 0.06 deg and injection within 0.9 % of what the maps of the two say (up to 0.75 deg, 3.1 %)"
+    "words": "4 points, each cylinder's spark within 0.03 deg and injection within 0.1 % of what the maps of the two say (up to 0.75 deg, 3.1 %)"
    },
    {
     "check": "spark and fuel beside 4/10",
     "passed": true,
-    "words": "4 points, each cylinder's spark within 0.06 deg and injection within 0.8 % of what the maps of the two say (up to 0.75 deg, 3.1 %)"
+    "words": "4 points, each cylinder's spark within 0.02 deg and injection within 0.0 % of what the maps of the two say (up to 0.75 deg, 3.1 %)"
    },
    {
     "check": "spark and fuel beside 5/10",
     "passed": true,
-    "words": "4 points, each cylinder's spark within 0.05 deg and injection within 0.7 % of what the maps of the two say (up to 0.75 deg, 3.1 %), 1 within the scatter of the image before"
+    "words": "4 points, each cylinder's spark within 0.02 deg and injection within 0.0 % of what the maps of the two say (up to 0.00 deg, 3.1 %)"
    },
    {
     "check": "spark and fuel beside 6/10",
     "passed": true,
-    "words": "4 points, each cylinder's spark within 0.04 deg and injection within 0.1 % of what the maps of the two say (up to 0.00 deg, 3.1 %)"
+    "words": "4 points, each cylinder's spark within 0.02 deg and injection within 0.0 % of what the maps of the two say (up to 0.00 deg, 3.1 %)"
    },
    {
     "check": "spark and fuel beside 7/10",
     "passed": true,
-    "words": "4 points, each cylinder's spark within 0.04 deg and injection within 0.1 % of what the maps of the two say (up to 0.00 deg, 3.1 %), 1 within the scatter of the image before"
+    "words": "4 points, each cylinder's spark within 0.01 deg and injection within 0.1 % of what the maps of the two say (up to 0.00 deg, 3.1 %)"
    },
    {
     "check": "spark and fuel beside 8/10",
     "passed": true,
-    "words": "4 points, each cylinder's spark within 0.17 deg and injection within 0.5 % of what the maps of the two say (up to 1.50 deg, 3.1 %)"
+    "words": "4 points, each cylinder's spark within 0.08 deg and injection within 0.0 % of what the maps of the two say (up to 1.50 deg, 3.1 %)"
    },
    {
     "check": "spark and fuel beside 9/10",
     "passed": true,
-    "words": "4 points, each cylinder's spark within 0.14 deg and injection within 0.1 % of what the maps of the two say (up to 1.50 deg, 3.1 %)"
+    "words": "4 points, each cylinder's spark within 0.03 deg and injection within 0.1 % of what the maps of the two say (up to 1.50 deg, 2.3 %)"
    },
    {
     "check": "spark and fuel beside 10/10",
     "passed": true,
-    "words": "4 points, each cylinder's spark within 0.34 deg and injection within 0.7 % of what the maps of the two say (up to 1.50 deg, 3.1 %)"
+    "words": "4 points, each cylinder's spark within 0.07 deg and injection within 0.0 % of what the maps of the two say (up to 0.75 deg, 3.1 %)"
+   },
+   {
+    "check": "the spark map's moved cells 1/4",
+    "passed": true,
+    "words": "8 of 10 moved cells stood on, each cylinder's spark within 0.28 deg and injection within 0.0 % of what the maps of the two say (up to 0.75 deg, 3.1 %); as near as the ECU goes, with the cell's share in what the maps gave: 3600 rpm at 180 (0.00), 5000 rpm at 180 (0.15)"
+   },
+   {
+    "check": "the spark map's moved cells 2/4",
+    "passed": true,
+    "words": "9 of 10 moved cells stood on, each cylinder's spark within 0.33 deg and injection within 0.0 % of what the maps of the two say (up to 0.75 deg, 3.1 %); as near as the ECU goes, with the cell's share in what the maps gave: 3800 rpm at 180 (0.05)"
+   },
+   {
+    "check": "the spark map's moved cells 3/4",
+    "passed": true,
+    "words": "8 of 9 moved cells stood on, each cylinder's spark within 0.15 deg and injection within 0.1 % of what the maps of the two say (up to 0.75 deg, 3.1 %); as near as the ECU goes, with the cell's share in what the maps gave: 4000 rpm at 180 (0.40)"
+   },
+   {
+    "check": "the spark map's moved cells 4/4",
+    "passed": true,
+    "words": "5 of 10 moved cells stood on, each cylinder's spark within 0.10 deg and injection within 0.1 % of what the maps of the two say (up to 1.59 deg, 3.1 %); as near as the ECU goes, with the cell's share in what the maps gave: 4600 rpm at 180 (0.30), 6520 rpm at 110 (0.45), 6520 rpm at 120 (0.48), 6520 rpm at 130 (0.44), 6520 rpm at 140 (0.41)"
+   },
+   {
+    "check": "the intake air's moved cells 1/2",
+    "passed": true,
+    "words": "6 of 6 moved cells stood on, each cylinder's spark within 0.13 deg and injection within 0.0 % of what the maps of the two say (up to 0.75 deg, 3.1 %); as near as the ECU goes, with the cell's share in what the maps gave: none"
+   },
+   {
+    "check": "the intake air's moved cells 2/2",
+    "passed": true,
+    "words": "6 of 6 moved cells stood on, each cylinder's spark within 0.07 deg and injection within 0.0 % of what the maps of the two say (up to 0.00 deg, 3.1 %); as near as the ECU goes, with the cell's share in what the maps gave: none"
+   },
+   {
+    "check": "the fuel maps' moved cells 1/3",
+    "passed": true,
+    "words": "12 of 12 moved cells stood on, each cylinder's spark within 0.07 deg and injection within 0.1 % of what the maps of the two say (up to 0.75 deg, 3.1 %); as near as the ECU goes, with the cell's share in what the maps gave: none"
+   },
+   {
+    "check": "the fuel maps' moved cells 2/3",
+    "passed": true,
+    "words": "14 of 14 moved cells stood on, each cylinder's spark within 0.03 deg and injection within 0.1 % of what the maps of the two say (up to 0.00 deg, 3.1 %); as near as the ECU goes, with the cell's share in what the maps gave: none"
+   },
+   {
+    "check": "the fuel maps' moved cells 3/3",
+    "passed": true,
+    "words": "18 of 18 moved cells stood on, each cylinder's spark within 0.11 deg and injection within 0.1 % of what the maps of the two say (up to 0.75 deg, 3.1 %); as near as the ECU goes, with the cell's share in what the maps gave: none"
    },
    {
     "check": "the tuning at the outputs",
     "passed": true,
-    "words": "two steps later at full throttle: -1.52 deg at the coils at 3,000 rpm (load 153), -0.00 at 2,500 and half throttle and -0.30 at a light load; cylinder 1 two steps richer: +1.4 % at its injector at 2,500 rpm (load 49), the others within 0.2 %"
+    "words": "two steps later at full throttle: -1.50 deg at the coils at 3,000 rpm (load 145), +0.00 at 2,500 and half throttle and -0.00 at a light load; cylinder 1 two steps richer: +1.5 % at its injector at 2,500 rpm (load 51), the others within 0.0 %"
    },
    {
-    "check": "a pass in time at 5,250 rpm, the car's pace",
+    "check": "a pass in time at 5,250 rpm",
     "passed": true,
-    "words": "a pass 10.37 ms at 5,250 rpm, the original's 9.99; 0 resets"
+    "words": "a pass 10.68 ms at 5,250 rpm, the original's 10.16; 0 resets"
    },
    {
-    "check": "a pass in time at 6,150 rpm, the car's pace",
+    "check": "a pass in time at 6,150 rpm",
     "passed": true,
-    "words": "a pass 11.44 ms at 6,150 rpm, the original's 10.99; 0 resets"
+    "words": "a pass 11.76 ms at 6,150 rpm, the original's 11.23; 0 resets"
    },
    {
-    "check": "an upshift 1/2, the car's pace",
+    "check": "an upshift 1/2",
     "passed": true,
-    "words": "the load cut to an old cap for 0.00, 0.00 s, 144 at the end; the image before 0.00, 0.00 s"
+    "words": "the load cut to an old cap for 0.00, 0.00 s, 148 at the end; the image before 0.00, 0.00 s"
    },
    {
-    "check": "an upshift 2/2, the car's pace",
+    "check": "an upshift 2/2",
     "passed": true,
-    "words": "the load cut to an old cap for 0.00, 0.00 s, 144 at the end; the image before 0.00, 0.00 s"
+    "words": "the load cut to an old cap for 0.00, 0.00 s, 148 at the end; the image before 0.00, 0.00 s"
    }
   ]
  }

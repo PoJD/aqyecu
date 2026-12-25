@@ -629,6 +629,34 @@ class TheReleasedPedal(OnTheImage):
                                     "--closed-load", "22,26,36")
         self.assertNotEqual(code, 0)
 
+    def test_a_built_image_given_alone_is_read_on_its_own_axis(self):
+        """To 24/12/2026 the step of a file given without --recipe was reckoned
+        on the original's columns whatever the file held."""
+        entry, img, _ = sparkmap.make(self.orig, "moved", WOT4, {}, "the flag",
+                                      closed={(4000, 26): 61},
+                                      closed_axis=(22, 26, 36, 44))
+        sparkmap.store("moved", entry, self.store)
+        built = os.path.join(self.dir.name, "built.bin")
+        with open(built, "wb") as fh:
+            fh.write(img)
+
+        def steps(out, column):
+            """{(rpm, load): the step} of one of the images shown"""
+            rows = (line.split() for line in out.split("  rpm   A6 ")[1].splitlines()[1:])
+            return {(int(r[0]), int(r[1])): float(r[column]) for r in rows
+                    if len(r) > 2 and r[0].isdigit()}
+        code, out, _ = self.run_cli("closed", built)
+        self.assertEqual(code, 0)
+        self.assertIn("built.bin, not the original", out)
+        alone = steps(out, 2)
+        code, out, _ = self.run_cli("closed", self.path, "--recipe", "moved")
+        self.assertEqual(code, 0)
+        self.assertGreater(len(alone), 40)
+        self.assertEqual(alone, steps(out, 3))
+        self.assertEqual(alone[4000, 26], sparkmap.closed_step(
+            sparkmap.grid(img), sparkmap.closed_grid(img), sparkmap.curve(img), 4000, 26,
+            (22, 26, 36, 44)))
+
 
 class TheFuelCut(OnTheImage):
     """A recipe's `cut_load`: the overrun's fuel cut armed only with the
@@ -827,6 +855,15 @@ class TheLoadsCap(OnTheImage):
         code, out, err = self.run_cli("cap", self.path, "--recipe", "cap")
         self.assertEqual((code, err), (0, ""))
         self.assertIn("at the desk", out)
+        # the image it makes, given alone: not called the original
+        rows = [line for line in out.splitlines() if "this one, " in line]
+        built = os.path.join(self.dir.name, "built.bin")
+        with open(built, "wb") as fh:
+            fh.write(m59img.shaped(self.orig, "cap")[0])
+        code, out, err = self.run_cli("cap", built)
+        self.assertEqual((code, err), (0, ""))
+        self.assertNotIn("the original,", out)
+        self.assertEqual([line for line in out.splitlines() if "this one, " in line], rows)
 
 
 class TheFile(OnTheImage):

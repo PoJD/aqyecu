@@ -1,7 +1,11 @@
 """The board of m59ecu.py, piece by piece, on programs of a few bytes; the
 whole images are `preflash.py`'s, which needs the owner's original."""
+import json
+import os
 import random
+import tempfile
 import unittest
+from unittest import mock
 
 import m59ecu
 from m96cpu import Fault, Reset
@@ -99,6 +103,16 @@ class Around(unittest.TestCase):
         self.assertEqual(e.m[0x1FAB] << 2 | e.m[0x1FAA] >> 6, 0x2A5)
         self.assertEqual(e.m[0x1FAA] & 0x0F, 3)
 
+    def test_the_supply_is_the_cars_unless_another_is_given(self):
+        """The coils' charge and the injectors' dead time hang on it: at 512,
+        any other channel's figure, a coil charged for 3.3 ms in the place of
+        1.9 at the same load."""
+        code = STORE(0x1FAF, 0xD0) + STORE(0x1FAC, 0x0E) + HERE
+        for given, raw in (({}, 194), ({6: 512}, 128)):
+            e = ecu(code, analog=given)
+            e.run(0.001)
+            self.assertEqual(e.m[0x1FAB], raw)
+
     def test_an_empty_vector_stops(self):
         e = ecu(STACK + b"\xB1\x20\x08" + STORE(0x1FAC, 0x08) + EI + HERE)
         with self.assertRaises(Fault):
@@ -164,12 +178,184 @@ class Injection(unittest.TestCase):
         self.assertEqual(e.pulses(), [0, 8000, 0, 0])
 
 
+class Pace(unittest.TestCase):
+    """INC 30 and a jump back: 3 and 7 states by the manual, two bytes each."""
+    LOOP = b"\x07\x30" + b"\x27\xFC"
+
+    def rounds(self, **kw):
+        e = ecu(self.LOOP, **kw)
+        e.run(0.01)
+        return e.m[0x30] | e.m[0x31] << 8
+
+    def test_an_ecu_goes_at_the_cars_from_the_start(self):
+        """The desk's own quicker pace has to be asked for."""
+        self.assertAlmostEqual(self.rounds(), 80_000 / (10 + 4 * m59ecu.CAR_WAIT), delta=3)
+        self.assertAlmostEqual(self.rounds(wait=0), 80_000 / 10, delta=3)
+
+    def test_it_is_put_back_with_the_rest(self):
+        e = ecu(self.LOOP)
+        e.run(0.001)
+        was, ends = e.save(), []
+        for _ in (0, 1):
+            e.back(was)
+            e.run(0.00123)
+            ends.append((e.cpu.states, e.cpu.debt, e.m[0x30], e.cpu.pc))
+        self.assertEqual(*ends)
+
+
+class Angle(unittest.TestCase):
+    """1,000 rpm: 6 degrees a millisecond, a half tooth half a millisecond."""
+
+    def crank(self):
+        e = ecu(HERE)
+        e.crank(1000)
+        return e
+
+    def test_it_runs_on_without_a_jump_over_two_turns(self):
+        e = self.crank()
+        was = e.time, e.angle()
+        for _ in range(1300):                       # 0.13 s: two turns are 0.12
+            e.run(0.0001)
+            now = e.time, e.angle()
+            self.assertAlmostEqual((now[1] - was[1]) % 720, 6000 * (now[0] - was[0]), delta=0.01)
+            was = now
+
+    def test_a_coil_and_an_injection_in_the_wheels_last_half_tooth(self):
+        """357-360 of the turn they are in: `half` stands at 0 there and
+        `turn` has not turned over yet."""
+        e = self.crank()
+        for turn in (1, 0, 1):                      # the first turn is 360-720
+            while e.half or e.turn != turn:
+                e.run(0.0001)
+            e.wb(m59ecu.COILS, e.m[m59ecu.COILS] ^ 1)
+            e.ww(m59ecu.PULSE + 2, 0x10000 - 8000)
+            for at in (e.coils[-1][2], e.opened[-1][3]):
+                self.assertTrue(357 <= at - 360 * turn < 360, (turn, at))
+            self.assertEqual(e.opened[-1][1:3], (2, 8000))
+            e.run(0.001)
+        self.assertEqual((len(e.coils), len(e.opened), e.pulses()), (3, 3, [0, 8000, 0, 0]))
+
+
 class Speed(unittest.TestCase):
     def test_the_road_speed_stands_whatever_the_program_writes(self):
         e = ecu(b"\xC7\x01\x79\xD2\x00" + b"\x27\xFE")     # STB 00,D279[00]
         e.drive(64)
         e.run(0.001)
         self.assertEqual(e.m[0xD279], 50)
+
+    def test_and_after_a_watch_of_the_writes(self):
+        e = ecu(b"\xC7\x01\x79\xD2\x00" + b"\x27\xFE")
+        e.drive(64)
+        e.watch()
+        e.watch(False)
+        e.run(0.001)
+        self.assertEqual(e.m[0xD279], 50)
+
+
+READ = lambda a, r: bytes((0xB3, 0x01, a & 0xFF, a >> 8, 0x1C, 0x90, 0x1C, r))  # noqa: E731  LDB, ORB
+AGAIN = lambda code: code + bytes((0x27, 0xFE - len(code)))  # noqa: E731  round and round
+
+
+class StandIns(unittest.TestCase):
+    """`key()`: what the desk has no hardware for, on a program that goes on
+    as the ECU's does without it -- the throttle body's and the road speed's
+    faults filed, round and round -- and gathers in 31, 32 and 33 what it
+    finds at every pass of its own."""
+    ROUND = AGAIN(STORE(0xC0F4, 0x5E) + READ(0xC0F4, 0x31) + STORE(0xC0F8, 0xFF) + READ(0xC0F8, 0x32)
+                  + READ(0xE028, 0x33))
+
+    def seen(self, plate, key=True):
+        e = ecu(self.ROUND, analog={(0, 4): plate})
+        if key:
+            e.key()
+        e.run(0.02)
+        return [e.m[r] for r in (0x31, 0x32, 0x33)]
+
+    def test_they_stand_at_every_look(self):
+        """Put right once a millisecond, as to 24/12/2026, they were found wrong in between."""
+        self.assertEqual(self.seen(870), [0x48, 0xFB, 0])
+        self.assertEqual(self.seen(870, key=False), [0x5E, 0xFF, 0])
+
+    def test_the_idle_switch_goes_by_the_plate(self):
+        self.assertEqual(self.seen(600)[2], 0x80)
+
+    def test_a_new_ignition_on_begins_without_them(self):
+        e = ecu(STORE(0xC0F8, 0xFF) + HERE)
+        e.key()
+        e.power()
+        e.run(0.001)
+        self.assertEqual(e.m[0xC0F8], 0xFF)
+
+
+class TheSideFile(unittest.TestCase):
+    """`extras()`: cells of the owner's to hold, to set and to leave alone, here made up."""
+
+    def setUp(self):
+        self.of = tempfile.TemporaryDirectory()
+        self.addCleanup(self.of.cleanup)
+        clean = mock.patch.dict(os.environ)
+        clean.start()
+        self.addCleanup(clean.stop)
+        os.environ.pop(m59ecu.WHERE, None)
+        self.path = os.path.join(self.of.name, m59ecu.EXTRAS)
+        with open(self.path, "w", encoding="utf-8") as f:
+            json.dump({"hold": [["C700", "55"]], "set": [["C701", "F0", "03"]], "leave": [["C0F8"]]}, f)
+
+    def seen(self):
+        e = ecu(AGAIN(STORE(0xC700, 0x12) + READ(0xC700, 0x31) + STORE(0xC0F8, 0xFF) + READ(0xC0F8, 0x32)))
+        e.m[0xC701] = 0xA5
+        e.key()
+        e.run(0.02)
+        return [e.m[a] for a in (0x31, 0xC701, 0x32)]
+
+    def test_it_is_found_beside_the_original_and_every_ecu_takes_it(self):
+        self.assertEqual(self.seen(), [0x12, 0xA5, 0xFB])
+        self.assertTrue(m59ecu.extras(beside=os.path.join(self.of.name, "original.bin")))
+        self.assertEqual(self.seen(), [0x55, 0xA3, 0xFF])
+
+    def test_or_where_the_environment_says(self):
+        os.environ[m59ecu.WHERE] = self.path
+        self.assertEqual(self.seen(), [0x55, 0xA3, 0xFF])
+        self.assertTrue(m59ecu.extras(beside="/nowhere/original.bin"))
+
+    def test_none_is_none(self):
+        self.assertEqual(m59ecu.extras(beside="/nowhere/original.bin"), {})
+        os.environ[m59ecu.WHERE] = os.path.join(self.of.name, "another.json")
+        with self.assertRaises(FileNotFoundError):              # named and not there: said, not passed over
+            m59ecu.extras()
+
+
+HOME = os.path.dirname(os.environ.get(m59ecu.WHERE, ""))
+
+
+@unittest.skipUnless(HOME and os.path.exists(os.path.join(HOME, "original.bin")),
+                     "needs the owner's side file (M59_DESK_EXTRAS) and original.bin beside it")
+class OnTheOriginal(unittest.TestCase):
+    """The owner's own side file, on the owner's image."""
+
+    def half_turns(self):
+        """(sparks, injections by cylinder) in a hundred half turns at 795 and at 3,000 rpm."""
+        import preflash
+        with open(os.path.join(HOME, "original.bin"), "rb") as f:
+            e = preflash.engine(f.read(), 795)
+        out = []
+        for rpm in (795, 3000):
+            e.crank(rpm)
+            e.run(0.3)
+            e.coils.clear()
+            e.fuel = [[], [], [], []]
+            e.run(3000 / rpm)
+            sparks = sum(1 for (_, was, _), (_, now, _) in zip(e.coils, e.coils[1:]) if now & ~was & 3)
+            out.append((sparks, [len(f) for f in e.fuel]))
+        return out
+
+    def test_no_half_turn_goes_without_its_spark_and_its_injection(self):
+        for sparks, injections in self.half_turns():
+            self.assertGreaterEqual(sparks, 98)
+            self.assertTrue(all(24 <= n <= 26 for n in injections), injections)
+        with mock.patch.dict(os.environ):
+            del os.environ[m59ecu.WHERE]
+            self.assertLess(min(sum(injections) for _, injections in self.half_turns()), 99)
 
 
 class Back(unittest.TestCase):

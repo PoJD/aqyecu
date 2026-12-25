@@ -83,10 +83,13 @@ ecu/              the engine ECU (M5.9.2): Stage Z's image tools; no image
                   whole from its reset on `ecu/m59ecu.py`, the ECU at
                   the desk — **in the cloud, by the session that builds
                   the image, unasked**, `preflash.py IMAGE ORIG --before
-                  THE_IMAGE_IN_THE_CAR --recipe NAME --write` (about
-                  five minutes, in the background; what depends on
-                  time runs at the car's own pace, `Ecu.pace()`, the
-                  rest at the desk's quicker one), its verdict in
+                  THE_IMAGE_IN_THE_CAR --recipe NAME --write`
+                  (some 30 minutes of a processor, up to four checks
+                  at a time, in the background; every check at the
+                  car's own pace, `Ecu.pace()`, and the car's loads,
+                  every moved cell of the maps stood on; **beside ORIG it
+                  needs the owner's side file `desk_extras.json`, in no
+                  repository either, and refuses without it**), its verdict in
                   `ecu/preflash.json` committed with the image's
                   changelog section; `--changes maps` where the image moves
                   its maps (each point held to what the two images' maps
@@ -501,7 +504,11 @@ itself is not finished.
   3/11) are in the private artifact *Beetle AQY ECU flashes*, base64 with
   their SHA-256 and how to fetch them into the scratchpad; the comparison
   is *Beetle AQY remap diff*. **Never commit either image** (VW/Bosch
-  software, and the repository is public).
+  software, and the repository is public). **The desk's side file is kept
+  there with them** (`files/desk_extras.json`; *the maintainer*, 24/12/2026):
+  a cloud session saves it beside the original, under that name, before it
+  runs the gate, which refuses without it (`ecu/README.md`, *The gate before
+  a write*) — never into the repository either.
 - The dated log before `open.md` lives only in git
   (canfuel's [`7c69883:docs/engine-health.md`](https://github.com/PoJD/canfuel/blob/7c69883/docs/engine-health.md)); nothing cites it.
 

@@ -3,7 +3,11 @@
 write*): the verdicts kept and what refuses one. No ECU image: the checks
 themselves need the owner's, and are run on the very image to be written."""
 
+import contextlib
+import hashlib
+import io
 import json
+import math
 import os
 import sys
 import tempfile
@@ -12,10 +16,23 @@ from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import cylfuel         # noqa: E402
+import m59ecu          # noqa: E402
+import m59img          # noqa: E402
 import preflash as p   # noqa: E402
 import sparkmap        # noqa: E402
 
 SHA = "ab" * 32
+engine = p.engine                   # as it is, where a test puts another in its place
+
+
+def standing():
+    """An image that stands on a jump to itself, its air meter's curve a
+    straight line: 10 units a reading from no flow at the 51st."""
+    img = bytearray(b"\xFF" * 0x40000)
+    img[0x2080:0x2082] = b"\x27\xFE"
+    for i in range(256):
+        img[p.METER + 2 * i:p.METER + 2 * i + 2] = (p.NO_FLOW + 10 * (i - 51)).to_bytes(2, "little")
+    return bytes(img)
 
 
 def verdict(**more):
@@ -61,6 +78,129 @@ class TheStored(unittest.TestCase):
             self.assertEqual(v["passed"], all(c["passed"] for c in v["checks"]))
 
 
+class WithoutTheSideFile(unittest.TestCase):
+    """No verdict without the owner's side file: the desk then leaves
+    injections and sparks out."""
+
+    def run_main(self, side):
+        """(what `main` says, the checks run, the verdicts stored) with the
+        file beside the original, where the environment says, or nowhere."""
+        ran = []
+        with tempfile.TemporaryDirectory() as of, tempfile.TemporaryDirectory() as other, \
+                mock.patch.dict(os.environ):
+            os.environ.pop(m59ecu.WHERE, None)
+            orig, stored = os.path.join(of, "original.bin"), os.path.join(other, "stored.json")
+            with open(orig, "wb") as f:
+                f.write(standing())
+            path = os.path.join({"beside": of}.get(side, other), m59ecu.EXTRAS)
+            if side:
+                with open(path, "w", encoding="utf-8") as f:
+                    f.write('{"leave": [["C700"]]}')
+            if side == "said":
+                os.environ[m59ecu.WHERE] = path
+            with mock.patch.multiple(p, ORIGINAL_SHA256=hashlib.sha256(standing()).hexdigest(), VERDICTS=stored,
+                                     verdicts=lambda: {}, judge=lambda *a, **k: ran.append(a) or [("a", True, "w")]), \
+                    contextlib.redirect_stdout(io.StringIO()):
+                try:
+                    said = p.main([orig, orig, "--write"])
+                except SystemExit as x:
+                    said = str(x)
+            return said, len(ran), os.path.exists(stored)
+
+    def test_nothing_is_run_and_nothing_stored(self):
+        said, ran, stored = self.run_main(None)
+        self.assertRegex(said, "^no desk_extras.json beside ORIG, nor where M59_DESK_EXTRAS says")
+        self.assertEqual((ran, stored), (0, False))
+
+    def test_with_it_the_checks_run(self):
+        for side in ("beside", "said"):
+            self.assertEqual(self.run_main(side), (0, 1, True))
+
+
+class TheEngineGiven(unittest.TestCase):
+    """What every check starts from: the car's own pace, the car's own air."""
+
+    def test_every_check_runs_at_the_cars_pace(self):
+        """*The maintainer*, 24/12/2026: the slowed ECU has to manage it too."""
+        self.assertEqual(p.engine(standing(), wait=0.001).cpu.wait, m59ecu.CAR_WAIT)
+        with open(p.__file__, encoding="utf-8") as f:
+            self.assertNotRegex(f.read(), r"\.pace\([^)]|\.waits\(|Ecu\([^)]*wait=")
+
+    def test_the_air_is_read_wherever_the_multiplexer_stands(self):
+        """The program reads the meter every millisecond, 466 of a thousand
+        times with the multiplexer at another place than 0."""
+        e = p.engine(standing(), wait=0.001)
+        e.rpm = 800
+        want = 51 + p.AIR_OF_LOAD * p.IDLE * 800 / 10
+        for place in range(8):
+            e.m[0xE03D] = place
+            self.assertEqual(e.volts(0) >> 2, round(want))
+        e.rpm = 0
+        self.assertEqual(e.volts(0) >> 2, 51)                # a still engine draws none
+
+    def test_the_engine_does_not_knock(self):
+        """An empty channel reads 512, to the knock control a knock at every
+        stroke: its last step, 15 degCA, on all four cylinders."""
+        e = p.engine(standing(), wait=0.001)
+        for place in range(8):
+            e.m[0xE03D] = place
+            self.assertEqual(e.volts(7), p.QUIET)
+
+    def test_the_meter_is_the_cars_whatever_the_images_curve(self):
+        bent = bytearray(standing())
+        bent[p.METER + 200:p.METER + 512] = b"\x00\x30" * 156
+        with mock.patch.object(p, "_original", standing()):
+            self.assertEqual(p.meter(bytes(bent))(130, 5000), p.meter(standing())(130, 5000))
+
+    def test_full_throttle_between_its_speeds(self):
+        self.assertEqual([p.full(r) for r in (500, 3000, 3375, 6000, 7000)],
+                         [p.FULL[1000], p.FULL[3000], (p.FULL[3000] + p.FULL[3750]) / 2, p.FULL[6000], p.FULL[6000]])
+
+
+class TheSpeeds(unittest.TestCase):
+    """`sweep`: how long a pass may take is the original's to say."""
+
+    class Sender:
+        """An ECU that sends the factory's four frames every `ms` of a table by engine speed."""
+        def __init__(self, ms):
+            self.ms, self.time, self.sent, self.resets, self.analog = ms, 0.0, [], [], {}
+
+        def crank(self, rpm):
+            self.rpm = rpm
+
+        def run(self, seconds):
+            end = self.time + seconds
+            while self.rpm and self.time < end:
+                said = b"\0\0" + (4 * self.rpm).to_bytes(2, "little") + bytes(4)
+                self.sent += [(self.time, i, said) for i in p.FACTORY]
+                self.time += self.ms.get(self.rpm, 10.0) / 1000
+            self.time = end
+
+    def swept(self, factory, ours):
+        ecus = {b"orig": self.Sender(factory), b"img": self.Sender(ours)}
+        with mock.patch.object(p, "engine", lambda img, rpm: ecus[img]):
+            return p.sweep(mock.Mock(img=b"img", orig=b"orig", sends=False), None, (40, p.HALF))
+
+    def test_the_factorys_own_pass_is_the_measure_where_it_is_over_its_10_ms(self):
+        """At 4,500 rpm and a light load the original takes 10.3 to 10.5 ms
+        itself; 47 bursts in half a second, 10.6 ms, was asked of every image."""
+        ok, words = self.swept({4500: 10.27, 5500: 11.23, 6200: 12.12}, {4500: 10.97, 5500: 11.81, 6200: 12.79})
+        self.assertTrue(ok, words)
+        self.assertIn("11.0 at 4,500 (the original's 10.3)", words)
+        ok, words = self.swept({4500: 10.27}, {4500: 11.2})
+        self.assertFalse(ok)
+        self.assertIn("at 4500 rpm a pass 11.20 ms, the original's 10.27", words)
+
+    def test_where_the_original_keeps_its_10_ms_an_image_has_to(self):
+        self.assertTrue(self.swept({}, {3500: 10.6, 4500: 10.6})[0])
+        for rpm in (800, 3500, 4500):
+            self.assertIn(f"at {rpm} rpm a pass 10.70 ms", self.swept({}, {rpm: 10.7})[1])
+
+    def test_no_pass_at_speed_longer_than_it_was_let_be(self):
+        self.assertTrue(self.swept({6200: 12.1}, {6200: 13.8})[0])          # `in_time` is closer there
+        self.assertFalse(self.swept({6200: 13.5}, {6200: 14.0})[0])
+
+
 class TheProcessorStopped(unittest.TestCase):
     def test_an_image_that_does_not_start_fails_every_check(self):
         got = p.judge(b"\xFF" * 0x40000, b"\xFF" * 0x40000)
@@ -86,28 +226,373 @@ class TheComparison(unittest.TestCase):
 class ByTheMaps(unittest.TestCase):
     """`--changes maps`: the reading of the image before moved by what the
     two images' maps say, each cylinder by its own."""
-    OLD = {"fuel": {1: 128, 2: 128, 3: 138, 4: 134}, "spark": 20, "air": 0}
-    NEW = {"fuel": {1: 131, 2: 127, 3: 136, 4: 134}, "spark": 22, "air": -1}
+    OLD = {"fuel": {1: 128, 2: 128, 3: 138, 4: 134}, m59img.SPARK_MAP: 20, m59img.AIR_SPARK_MAP: 0,
+           m59img.IDLE_TABLE: 50, p.START_TABLE: 40}
+    NEW = {"fuel": {1: 131, 2: 127, 3: 136, 4: 134}, m59img.SPARK_MAP: 22, m59img.AIR_SPARK_MAP: -1,
+           m59img.IDLE_TABLE: 50, p.START_TABLE: 40}
+    HELD, RELEASED = (m59img.SPARK_MAP, m59img.AIR_SPARK_MAP), (m59img.IDLE_TABLE,)
 
-    def moved(self, plate, pulse=8000.0):
-        x = ((80.0,) * 4, (pulse,) * 4, 90, 91)
-        with mock.patch.multiple(sparkmap, air_grid=lambda i: i["air"], grid=lambda i: i["spark"],
-                                 air_steps=lambda g, rpm, c: g, lookup=lambda g, rpm, a6: g), \
+    def moved(self, summed, theirs=None, pulse=8000.0, new=None):
+        """A reading of the old image as the new one's maps would make it, the ECU's sum holding `summed`."""
+        x, y = (((80.0,) * 4, (pulse,) * 4, 90, 91, [(75, 90, 91, s)]) for s in (summed, theirs or summed))
+        with mock.patch.object(p, "looked_up", lambda i, at, *_: i[at]), \
                 mock.patch.multiple(cylfuel, maps_of=lambda i: i["fuel"], at=lambda rows, rpm, a6: rows):
-            return x, p.as_maps(self.OLD, self.NEW, (3000, 850, plate), x, x)
+            return x, p.as_maps(self.OLD, new or self.NEW, x, y)
 
     def test_each_cylinder_by_its_own_map(self):
         """The latches' order is 1, 2, 3, 4 and not the ECU's firing order."""
-        _, got = self.moved(p.OPEN)
+        _, got = self.moved(self.HELD)
         self.assertEqual([round(8 * v) for v in got[1]],
                          [round(64000 * f) for f in (131 / 128, 127 / 128, 136 / 138, 1.0)])
 
-    def test_the_spark_is_the_main_maps_with_the_plate_open_alone(self):
-        x, got = self.moved(p.OPEN)
+    def test_a_held_pedals_spark_is_the_main_maps_and_the_intake_airs(self):
+        x, got = self.moved(self.HELD)
         self.assertEqual(got[0], (80.0 - sparkmap.STEP_DEG,) * 4)       # two steps earlier, one off by the air
-        self.assertEqual(self.moved(p.SHUT)[1][0], (80.0 + sparkmap.STEP_DEG,) * 4)
-        self.assertEqual(self.moved(p.SHUT, 0.0)[1][0], (80.0,) * 4)            # the fuel cut: no map in it
-        self.assertEqual(p.as_maps(self.OLD, self.NEW, (3000, 850, p.OPEN), (x[0][:3], *x[1:]), x)[0], x[0][:3])
+        self.assertEqual(p.as_maps(self.OLD, self.NEW, (x[0][:3], *x[1:]), x)[0], x[0][:3])
+
+    def test_a_released_pedals_is_its_own_tables_alone(self):
+        """Release 11 beside 10 at a load of 30 and 3,750, 5,000 and 6,000 rpm:
+        the intake air's map moved, the spark did not -- and the gate asked for it."""
+        self.assertEqual(self.moved(self.RELEASED)[1][0], (80.0,) * 4)
+        other = {**self.NEW, m59img.IDLE_TABLE: 61}                     # the original beside release 11, 1,500 rpm
+        for pulse in (8000.0, 0.0):                                     # under the fuel cut as well
+            self.assertEqual(self.moved(self.RELEASED, pulse=pulse, new=other)[1][0],
+                             (80.0 - 11 * sparkmap.STEP_DEG,) * 4)
+
+    def test_one_released_and_one_held_is_no_maps_doing(self):
+        self.assertEqual(self.moved(self.RELEASED, self.HELD)[1][0], (80.0,) * 4)
+
+    def test_what_the_ecu_has_in_its_sum_by_its_own_flags(self):
+        m = bytearray(0x10000)
+        m[0xD409] = 1
+        self.assertEqual(p.tables(m), self.HELD)
+        m[0xD409] = 0                                                   # under a load of 10
+        self.assertEqual(p.tables(m), (m59img.SPARK_MAP,))
+        m[0x8B] = 0x80
+        self.assertEqual(p.tables(m), (p.START_TABLE,))                 # the pedal not held since the start
+        m[0xD409] = 4 | 1
+        self.assertEqual(p.tables(m), self.RELEASED)
+
+
+class Walker:
+    """An ECU as `stand_on` leads one: a clock, a load that follows the meter,
+    whose reading goes in steps of `step`, and is cut to a cap."""
+    step = 0.0001
+
+    def __init__(self, cap=16789):
+        self.m, self.flash, self.cap = bytearray(0x10000), bytes(0x40000), cap
+        self.time, self.rpm, self.load, self.resets = 1.7, 1000, 30, []
+        self.analog = {p.AIR: lambda e: int(4 * math.log(e.load) / e.step) + 2}
+        self.coils, self.fuel, self.known = [], [[], [], [], []], {}
+        self.run(0)
+
+    def put(self, a, v):
+        self.m[a:a + 2] = int(v).to_bytes(2, "little")
+
+    def metered(self):
+        return 106 * math.exp(self.step * (self.analog[p.AIR](self) >> 2))
+
+    def run(self, seconds):
+        self.time += seconds
+        self.put(p.METERED, self.metered())
+        self.put(p.CAP, self.cap)
+        self.put(p.LOAD, min(self.metered(), self.cap))
+        self.m[0xA4], self.m[0xA6] = int(self.rpm / 40), p.word(self, p.LOAD) // 100
+
+    def crank(self, rpm):
+        self.rpm = rpm
+
+    def drive(self, speed):
+        pass
+
+    def save(self):
+        return self.time, self.rpm
+
+    def back(self, was):
+        self.time, self.rpm = was
+
+    def pulses(self):
+        return [8000.0] * 4
+
+
+class OnTheMaps(unittest.TestCase):
+    """What a reading of the maps is, and when there is none."""
+
+    @staticmethod
+    def quick(img, rpm=0, **sensors):
+        return engine(img, wait=0.001)
+
+    def test_the_lambda_controller_stands_at_one(self):
+        """Under a probe that says one thing it ran to its end, 1.25, in each
+        image at a moment of its own: 18 to 20 % of injection beside the maps."""
+        got = []
+        with mock.patch.multiple(p, engine=self.quick, outputs=lambda e, *_: got.append(e)):
+            p.fired(standing(), [(4000, 60, p.HALF)])
+            p.scatter(standing(), (4000, 60, p.HALF), 1)
+        with mock.patch.multiple(p, engine=self.quick, still=lambda *_: None, reading=lambda e, _: got.append(e)):
+            p.stand_on((standing(),), [[(1000, 60)]], "spark", lambda *_: True)
+        self.assertEqual(len(got), 3)
+        for e in got:
+            e.ww(p.LAMBDA, 0xA000)                                      # what the program would write
+            self.assertEqual(p.word(e, p.LAMBDA), 0x8000)
+
+    def file(self, e, n, kind=1):
+        at = p.word(e, p.t.FAULTS_END) or p.t.FAULTS
+        e.m[at], e.m[at + 1] = n, 0x40 | kind
+        e.put(p.t.FAULTS_END, at + 16)
+
+    def refused(self, happens):
+        """What `reading` says of an ECU to which something happens half way through."""
+        e = Walker()
+        row = p.t.CODES + 5 * 0x6A
+        e.flash = bytes(row) + b"\x03\x27\x27\x27\x27" + bytes(0x40000 - row - 5)
+        plain, since = e.run, e.time
+
+        def run(seconds):
+            plain(seconds)
+            if e.time > since + 0.1:
+                happens(e)
+        e.run = run
+        try:
+            p.reading(e, 0.2)
+        except p.OffThePoint as x:
+            return str(x)
+
+    def test_a_reading_across_a_filed_fault_is_none(self):
+        """The knock sensors judged dead after 95 s at 5,000 rpm and full load:
+        16 steps later on all four, read as release 11's +4.51 deg."""
+        self.assertIsNone(self.refused(lambda e: None))
+        said = self.refused(lambda e: e.m[p.t.FAULTS] or self.file(e, 0x6A))
+        self.assertRegex(said, r"^1000 rpm at a load of 31: the ECU has filed P0327, knock sensor 1")
+
+    def test_nor_is_one_with_a_retard_in_it(self):
+        def retard(e):
+            e.m[p.RETARD[2]] = 16
+        self.assertRegex(self.refused(retard), "holds the spark back, up to 16 steps")
+
+    def test_nor_one_with_injections_left_out(self):
+        def out(e):
+            e.fuel = [[1, 2, 3], [1, 2, 3], [], [1, 2]]
+        self.assertRegex(self.refused(out), "3 / 3 / 0 / 2 of cylinders 1 / 2 / 3 / 4")
+
+    def test_what_the_ecu_files_for_want_of_an_engine_is_let_be(self):
+        for n in p.DESKS:
+            self.assertIsNone(self.refused(lambda e: e.m[p.t.FAULTS] or self.file(e, n)))
+
+    def test_the_check_fails_and_says_why(self):
+        why = "5000 rpm at a load of 149: the ECU has filed P0327"
+
+        def f(image, before, arg):
+            raise p.OffThePoint(why)
+        with mock.patch.object(p, "CHECKS", [("cells", f, None)]):
+            _, ok, words, _ = p.one(("cells", standing(), standing(), None, None))
+        self.assertFalse(ok)
+        self.assertEqual(words, "the gate did not stand on the point: " + why)
+
+    def walked(self, places, which="spark", caps=(16789, 16789)):
+        """(the ECU's clock, its load, the crank's speed) at every reading."""
+        ecus, got = [Walker(c) for c in caps], []
+        with mock.patch.multiple(p, on_maps=lambda i, **_: ecus[i], slow_maps=lambda flash: lambda n, load, air: load,
+                                 reading=lambda e, seconds: got.append((e.time + seconds, e.m[0xA6], e.rpm))):
+            p.stand_on((0, 1), p.walks_of(places, which == "air"), which, lambda *_: True)
+        self.assertEqual(len(got), 2 * len(places))
+        return got
+
+    def test_no_walk_lasts_until_the_ecu_misses_the_engine(self):
+        """Every cell of each map moved: the first diagnosis to touch a map
+        comes after 95 s; the walks were one, some minutes long."""
+        for which, rows, columns in (("spark", sparkmap.RPM, sparkmap.LOAD), ("fuel", cylfuel.RPM, cylfuel.LOAD),
+                                     ("air", sparkmap.AIR_RPM, sparkmap.AIR_C)):
+            got = self.walked([(r, c) for r in rows for c in columns], which)
+            self.assertLess(max(at for at, *_ in got), 40)
+
+    def test_nor_does_a_point_read_again(self):
+        """Release 9 beside 7 at 3,000 rpm, the pedal released: the knock
+        sensors were filed after 16 s, and the difference went unsaid."""
+        e, got = Walker(), []
+        with mock.patch.multiple(p, on_maps=lambda img: e, reading=lambda e, seconds: got.append(e.time + seconds)):
+            p.scatter(None, (3000, 30, p.SHUT))
+        self.assertEqual(len(got), 4)
+        self.assertLess(max(got), 8)
+
+    def test_the_load_stays_under_the_caps_of_both(self):
+        """Release 9 lets 135 through at the top row, release 10 167: read at
+        140, the one was fed 10.3 % less than the other."""
+        for at, load, _ in self.walked([(6520, 120), (6520, 140)], caps=(13595, 16789))[2:]:
+            self.assertIn(load, (133, 134))
+        self.assertEqual({load for _, load, _ in self.walked([(6520, 140)])}, {140})
+
+    def test_the_crank_stays_where_the_limiter_leaves_the_fuel(self):
+        self.assertEqual({rpm for *_, rpm in self.walked([(6520, 110)])}, {6420})
+        self.assertEqual([p.centred(r) for r in (1000, 6200, 6520)], [1020, 6268.0, 6420])
+
+    class Lagging(Walker):
+        """One whose load comes behind the meter's, a tenth of the way every 0.02 s, and swings by `sway`."""
+        behind, sway = 3000.0, 0.0
+
+        def run(self, seconds):
+            self.behind += 0.1 * (self.metered() - self.behind)
+            super().run(seconds)
+            self.sway = -self.sway
+            self.put(p.LOAD, self.behind + self.sway)
+            self.m[0xA6] = p.word(self, p.LOAD) // 100
+            self.was = getattr(self, "was", []) + [(self.time, p.word(self, p.LOAD))]
+
+    def stand(self, es, load, rpm=1000, maps=lambda n, load, air: load):
+        """`still`, the slow loop's maps as `maps` has them; the loads seen in the last turn."""
+        with mock.patch.object(p, "slow_maps", lambda flash: maps):
+            p.still(es, load / 1.06, rpm)
+        return [[v / 100 for at, v in e.was if at > e.time - p.turn(rpm)] for e in es]
+
+    def test_a_cell_is_read_once_its_load_has_stood_for_a_turn_of_the_slow_loop(self):
+        """The fuel's maps are looked up in it: at 4,000 rpm and 90 the ECU
+        still fed what they say at 89, at 1,000 the load was on its way."""
+        for rpm in (1000, 4000):
+            e = self.Lagging()
+            e.rpm = rpm
+            stood, = self.stand((e,), 90.5, rpm)
+            self.assertLess(max(stood) - min(stood), 0.31)
+            self.assertEqual({int(v) for v in stood}, {90})
+            self.assertGreater(e.time - 1.7, p.turn(rpm) + 0.5)
+
+    def test_at_an_edge_of_the_maps_it_is_given_the_meters_next_step_down(self):
+        """Release 11 at 4,600 rpm and 160: a step of the meter's is 1.8 %
+        there, and 1.5 % more in five parts moved nothing."""
+        e = self.Lagging()
+        e.sway, e.step = 10.0, math.log(160 / 1.06) / 278                      # 1.8 %, one reading's load just 160
+        stood, = self.stand((e,), 160)
+        self.assertEqual({int(v) for v in stood}, {157})
+
+    def test_but_an_edge_where_the_maps_say_one_thing_is_none(self):
+        """Release 11 at 2,000 rpm: under the fuel maps' first column, 36,
+        five steps down all stood at one."""
+        e = self.Lagging()
+        e.sway, e.step = 10.0, math.log(35 / 1.06) / 120
+        stood, = self.stand((e,), 35, maps=lambda n, load, air: max(load, 36))
+        self.assertEqual({int(v) for v in stood}, {34, 35})
+
+    def test_nor_does_it_stand_at_a_cap(self):
+        """Fed by the cap the one image gets less than the other."""
+        e, f = self.Lagging(cap=16700), self.Lagging(cap=15950)
+        e.step = f.step = math.log(160.5 / 1.06) / 278
+        for stood in self.stand((e, f), 160.5):
+            self.assertEqual({int(v) for v in stood}, {157})
+
+    def test_a_load_that_never_stands_still_is_no_place(self):
+        e = self.Lagging()
+        e.sway = 60.0
+        with self.assertRaisesRegex(p.OffThePoint, "1000 rpm: a load of .* does not come to stand still"):
+            self.stand((e,), 90.5)
+
+    def read(self, *readings):
+        """A place read by both images, cylinder 3's pulses in each reading as
+        given for the second one, 4162 in all others: (the pulses of the pair
+        that counts, how often it was read again)."""
+        ecus, left = [Walker(), Walker()], list(readings)
+
+        def reading(e, seconds):
+            e.fuel = [[4162] * 6 for _ in range(4)]
+            if e is ecus[1]:
+                e.fuel[2] = left.pop(0)
+            return [sum(f) / len(f) for f in e.fuel]
+        with mock.patch.multiple(p, on_maps=lambda i, **_: ecus[i], reading=reading, still=lambda *_: None):
+            (_, y, again), = p.stand_on((0, 1), [[(2000, 36)]], "fuel",
+                                        lambda x, y: abs(y[2] / x[2] - 1) < p.FUEL_LIMIT)
+        return y[2], again
+
+    def test_a_pulse_out_of_line_has_the_place_read_again(self):
+        """Release 12 beside 11 at 2,000 rpm and 36, -0.7 % where the maps say
+        one thing: a load's byte had gone a unit down."""
+        out = [3961, 4146, 4163, 4162, 4162, 4162]
+        self.assertEqual(self.read(out, [4162] * 6), (4162, 1))
+        self.assertEqual(self.read(out, out, [4162] * 6), (4162, 2))
+
+    def test_a_wrong_factor_is_in_every_pulse(self):
+        """A step of a fuel map, 0.78 %: never read away."""
+        wrong = [4129] * 6
+        self.assertEqual(self.read(wrong), (4129, 0))
+        self.assertEqual(self.read([3930] + wrong[1:], wrong), (4129, 1))
+
+    def test_nor_do_uneven_pulses_make_a_wrong_one_right(self):
+        """Once read again only an even pair counts, or the last."""
+        wrong, chance = [3930] + [4129] * 5, [4327] + [4129] * 5
+        self.assertAlmostEqual(self.read(wrong, chance, [4129] * 6)[0], 4129)
+        self.assertEqual(self.read(wrong, chance, wrong, wrong)[1], 3)
+
+    def test_a_cells_share_in_a_lookup(self):
+        for (q, v), own in {(140, 140): 1.0, (140, 134): 0.4, (140, 145): 0.5, (140, 130): 0.0, (20, 5): 1.0,
+                            (180, 200): 1.0}.items():
+            self.assertEqual(p.share(sparkmap.LOAD, q, v), own)
+
+
+class TheMovedCells(unittest.TestCase):
+    """`cells`: every cell an image moves is stood on, and one that is not is named."""
+
+    def run_with(self, load=None, spark=80.0 - 2 * sparkmap.STEP_DEG, changes=("maps",), again=0):
+        """An image with the main map's cell (4,000 rpm, 140) two steps up; the
+        four parts of the check's words, the first that is not without a cell."""
+        rows = [[20] * 16 for _ in range(16)]
+        up = [list(r) for r in rows]
+        up[sparkmap.RPM.index(4000)][sparkmap.LOAD.index(140)] = 22
+        same = {c: [[128] * 8] * 6 for c in cylfuel.SHOWN}
+        air = [[30] * 8] * 8
+        old, new = {"spark": rows, "air": air, "fuel": same}, {"spark": up, "air": air, "fuel": same}
+
+        def stood(images, walks, which, met):
+            out = [tuple(((80.0 if img is old else spark,) * 4, (8000.0,) * 4, load or c, 78,
+                          [(rpm // 40, load or c, 78, (m59img.SPARK_MAP,))]) for img in images)
+                   for walk in walks for rpm, c in walk]
+            self.assertEqual([met(*pair) for pair in out], [spark < 80 or load is not None] * len(out))
+            return [(*pair, again) for pair in out]
+
+        def at(img, table, x, y):
+            c = min(sparkmap.LOAD, key=lambda q: abs(q - y))
+            return img["spark"][sparkmap.RPM.index(40 * x)][sparkmap.LOAD.index(c)]
+        image = mock.Mock(img=new, orig=old)
+        with mock.patch.multiple(sparkmap, grid=lambda i: i["spark"], air_grid=lambda i: i["air"]), \
+                mock.patch.multiple(cylfuel, maps_of=lambda i: i["fuel"], at=lambda rows, rpm, a6: 128), \
+                mock.patch.multiple(p, stand_on=stood, looked_up=at):
+            got = [p.cells(image, (old, changes), ("spark", i)) for i in range(p.CELL_PARTS["spark"])]
+        said = [g for g in got if "falls to this part" not in g[1]]
+        self.assertEqual(len(said), len(got) if changes == () else 1)
+        return said[0]
+
+    def test_a_cell_that_acts_as_the_map_says_passes(self):
+        ok, words = self.run_with()
+        self.assertTrue(ok, words)
+        self.assertIn("1 of 1 moved cells stood on", words)
+        self.assertIn("(up to 1.50 deg, 0.0 %)", words)
+        self.assertTrue(words.endswith(": none"), words)
+
+    def test_one_that_does_not_act_fails(self):
+        ok, words = self.run_with(spark=80.0)
+        self.assertFalse(ok)
+        self.assertIn("4000 rpm at 140", words)
+
+    def test_one_read_again_is_named(self):
+        ok, words = self.run_with(again=1)
+        self.assertTrue(ok, words)
+        self.assertTrue(words.endswith("read again, a pulse out of its cylinder's line: 4000 rpm at 140"), words)
+
+    def test_one_moved_and_not_said_fails(self):
+        ok, words = self.run_with(changes=())
+        self.assertFalse(ok)
+        self.assertIn("--changes does not say so: 4000 rpm at 140", words)
+        self.assertTrue(self.run_with(changes=((3900, 4100),))[0])
+
+    def test_one_the_ecu_does_not_go_to_is_named(self):
+        ok, words = self.run_with(load=113, spark=80.0)
+        self.assertTrue(ok, words)
+        self.assertIn("0 of 1 moved cells stood on", words)
+        self.assertTrue(words.endswith(": 4000 rpm at 140 (0.00)"), words)
+
+    def test_every_cell_falls_to_a_part(self):
+        places = [(r, c) for r in sparkmap.RPM for c in sparkmap.LOAD]
+        walks = p.walks_of(places, False)
+        n = p.CELL_PARTS["spark"]
+        self.assertEqual(sorted(c for i in range(n) for w in walks[i::n] for c in w), places)
+        self.assertEqual({len({r for r, _ in w}) for w in walks}, {1})
+        self.assertLessEqual(max(map(len, walks)), p.WALK)
 
 
 class TheImage(unittest.TestCase):

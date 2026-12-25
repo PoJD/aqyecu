@@ -15,7 +15,8 @@ work was done, each written as of its day.
 
 **No image ever enters the repository** — not the original, not the remap,
 not a Stage Z image (VW/Bosch software; the repository is public).
-`.gitignore` refuses `*.bin` here. The original and the 2018 remap are in
+`.gitignore` refuses `*.bin` here, and the desk's side file anywhere
+(*The gate before a write*). The original and the 2018 remap are in
 the owner's private artifact *Beetle AQY ECU flashes*; the Stage Z images
 are in the private artifact *Beetle AQY Stage Z flash*. Each carries its
 SHA-256; every image is checked against it before use.
@@ -33,7 +34,7 @@ SHA-256; every image is checked against it before use.
 | `m59bus.py`, [`frames.md`](frames.md) | **the frames designed anew**, 0x6B4, 0x6B5 and 0x6B6 in the place of 0x6B0, 0x6B1 and 0x6B3 (`…-tel9`; *the owner*, 23/12/2026): the layout, the code, the reading, the desk checks; `--freeze` keeps the code by version in `tel9_code.json`, which the images are built from |
 | `m59tune.py` | **the spark and the fuel off the idle moved over CAN** (`…-tel9`; *The correction, its cells and its limits*, below): the correction's record, the requests, the code beside the maps, the same rules in Python, the desk checks; **`recipe`** builds an image with it (`tune_recipes.json`), **`image`** runs the checks on that very image |
 | `m96cpu.py`, `m59ecu.py` | **the whole ECU at the desk** (*The whole ECU at the desk*, below; *the owner*, 23/12/2026): the processor, every instruction with its interrupts and their transfers by the PTS; and the board round it — the banks, the RAM, the timers and compare channels, the crank wheel, the sensors, the CAN controller, the watchdog. An image runs on it from its reset as it is |
-| `preflash.py` | **the gate before a write**: 37 checks of an image on that ECU, its verdict kept by SHA-256 in `preflash.json`; `flash_m59.py write` refuses an image without a passed one |
+| `preflash.py` | **the gate before a write**: 46 checks of an image on that ECU at the car's pace, its verdict kept by SHA-256 in `preflash.json`; `flash_m59.py write` refuses an image without a passed one |
 | `writewatch.py` | follows a write's output at the car: its progress every 5 %, every error, the verdict |
 | `tel_releases.json` | each release's recipe, commit and SHA-256, held to `changelog.md` by its test |
 | `m96asm.py` | what `m59tel.py` and `cylfuel.py`'s loop are written with: an assembler for the MCS-96 instruction forms they use, and an interpreter of them — and of what the ECU's own map lookup is written in — for the desk checks |
@@ -1769,21 +1770,23 @@ none outside the rows round the ones moved, the most by 40.
 **The upshift run through on the whole ECU at the desk** (*the owner*, 23/12:
 why not here; a scratch script on `m59ecu.py`): full throttle at 6,000 rpm,
 the plate shut until the slow loop had worked the cap out, then at once 4,600
-rpm and full throttle, the meter's load at 141–149, the factor held near the
+rpm and full throttle, the meter's load at 148, the factor held near the
 car's (`C00F` 124). **The cap of the shut plate held for 0.6 s** by hand, as
-old as the car's gets.
+old as the car's gets. (Run again 24/12 at the car's pace; at the desk's quick one
+17 % of the injection was missing.)
 
 | | release 9 | release 10 |
 |---|---|---|
 | the cap worked out at the shut plate | 120 | 153 |
-| `A6` in the 0.6 s after | **120, cut to it** | 139–148, the meter's own |
-| the injection 0.15–0.45 s after | **17 % less than release 10's** | whole |
+| `A6` 0.15–0.45 s after | **120, cut to it** | 142–148, the meter's own |
+| the injection then | **19 % less than release 10's** | whole |
 
 The car's captures had 6 to 17 % missing. **With nothing held by hand, at the
-car's pace** (the gate's own check, four upshifts at four moments of the loop):
-release 9 is cut to 122 for 0.38 and 0.40 s in two of the four, release 10 in
-none. At the desk's own quick pace the old cap is gone after 0.07 s. **At the
-factor a write leaves, 0.898, release 10's shut plate gives 142** and an old
+car's pace and its loads** (the gate's own check, four upshifts at four moments of
+the loop; run again 24/12): release 9 is cut to an old cap in all four, for
+0.55, 0.49, 0.81 and 0.78 s, release 10 in none. At the desk's own quick
+pace the old cap is gone after 0.07 s. **At the factor a write leaves, 0.898,
+release 10's shut plate gives 142** and an old
 cap still takes a little: `A6` at 141 where the air asked for about 156. It is
 right once the factor has learnt.
 
@@ -6659,16 +6662,16 @@ cannot say when it is.
   and the camshaft's mark turning at any speed, a tooth at a time, and the
   brake unit's and the cluster's frames, without which the program sets the
   controller up anew every half second.
-- **What it has shown of itself**: the original, release 9 and release 10
+- **What it has shown of itself**: the original and releases 9 to 11
   start from their reset, go through the checksum of the flash, send
   0x280, 0x288, 0x480 and 0x488 at 100 a second each and name the right
-  engine speed from 250 to 6,200 rpm; the coils and the four injectors fire
-  at every cylinder. **Beside the car's own idle** (release 9 at 830 rpm
-  against `116` between 780 and 880): 0x280 byte for byte in the range the
-  car sent, 0x6B0 to 0x6B3 at the car's rates, 0x6B2's four and release the
-  same word. Outside it stand the engine lamp, lit at the desk by the faults
-  of what is not there, one flag byte of 0x288, and the fuel counter, which
-  counts from the start.
+  engine speed from 250 to 6,200 rpm. At every half turn one coil fires and
+  one injector opens, none left out at 795, 3,000 and 6,000 rpm. **Beside the
+  car's own idle** (release 9 at 830 rpm against `116` between 780 and 880;
+  read again 24/12/2026): 0x280, 0x288, 0x6B2 and 0x6B3 byte for byte in the
+  range the car sent, the four of ours at the car's rates. Outside it stand the
+  fuel counter on 0x480, which counts from the start, and a few cells of 0x6B0's
+  and 0x6B1's pages.
 - **It has to be led as the car is**: the released pedal's own spark table is
   taken only with the road speed over nought and a pedal that was held
   before; with either missing the desk showed release 7 and 6 alike, which
@@ -6679,44 +6682,77 @@ cannot say when it is.
   the original as ours; a first start on an empty RAM is logged as a reset,
   so our code takes no request until the next one.
 
-**What it does not have**: an engine — the crank turns as it is told and
-the sensors read what they are given; the immobiliser, whose answer is put
-into its cell; the throttle body, whose faults are held as none and whose idle
-switch goes by the plate (`Ecu.key()`); the speedometer's pulses, whose speed
-is given (`Ecu.drive()`); the flash's and the CAN controller's exact wait states; the
-output stages and everything electric; the write itself. **So it runs faster
-than the car's** unless it is told to go at the car's pace (below): one turn of
-the slow loop at 5,200 and 6,000 rpm takes 0.08 and 0.11 s, 0.6 to 1.2 on the
-car. What closes a loop
-in the car (lambda, the wheel's learnt band) is set by hand where a check
-needs it.
+**What it does not have**: an engine — the crank turns as it is told and the
+sensors read what they are given; the air's pulsing, the meter reading the mean
+the car has at that engine speed and load; the immobiliser, whose answer the
+desk gives (`Ecu.key()`); the throttle body, whose faults are held as none
+and whose idle switch goes by the plate; the speedometer's pulses, whose speed
+is given (`Ecu.drive()`); the flash's and the CAN controller's exact wait
+states, for which one figure stands (*The car's pace*, below); the output stages
+and everything electric; the write itself. What closes a loop in the car
+(lambda, the wheel's learnt band) is set by hand where a check needs it.
+
+**What was wrong with it until 24/12/2026.** Five faults, found that day while the
+idle was gone through on it, each mended the same evening with a test of its own
+(`test_m59ecu.py`, `test_preflash.py`):
+
+| what was wrong | what it bent |
+|---|---|
+| the crank's angle (`Ecu.angle()`) was a whole turn out while the wheel stood in its last half tooth, 357 to 360° | the date of an injection or of a coil falling there, by 360°: the "1 and 4 a turn away in the cold" that *When the fuel is injected* had. No check of the gate, which reads a spark within its half turn |
+| what the desk stands in for (`Ecu.key()`) was put right once a millisecond, and the program found it wrong in between | of a hundred, one to four injections and one spark left out (release 11, 795 and 3,000 rpm). The means of pulses and angles, which the gate compares, are the same without them |
+| the supply read 9 V; the car's is 13.6 | a coil charged for 3.3 ms in the place of 1.9 and an injector held open 9 % longer at the same load; no angle, no load |
+| the gate's air mass meter read right at one place of the multiplexer alone, the program reads it wherever that stands | the loads: `A6` 63 to 70 at the idle, where the car has 29 to 31, and 80 to 110 at full throttle from 3,000 rpm, where it has 130 to 148; and a load that wandered by itself, 1.2 to 3.3° of spark at a steady 800 rpm for 0.01 now |
+| the gate's knock sensor stood at a knocking engine's reading | the spark 15° late on all four cylinders wherever the plate was open |
+
+**So until 24/12/2026 both images of every verdict had been compared at loads the
+car does not have.**
 
 ### The car's pace — `Ecu.pace()`
 
-**The owner's** (23/12/2026: the desk slowed to the car's, as an option for
-what depends on time, the rest left quick). The bus's width and wait states are
-in the processor's own memory and in no image, so one figure stands for them,
-`CAR_WAIT`: **0.4 states more for every byte of code**, chosen on the length of
-a pass and held to the slow loop's, which was not used to choose it. Release 9
-at full throttle:
+**The owner's** (23/12/2026: the desk slowed to the car's). From 24/12/2026 an `Ecu`
+goes at the car's pace from its reset, and with it every check of the gate; the
+desk's own quicker one has to be asked for (`Ecu(image, wait=0)`, `pace(0)`). A
+second of the ECU's takes as long to work out at either.
 
-| rpm | a pass, the car's captures | at the desk | a turn of the slow loop, the car | at the desk |
+The bus's width and wait states are in the processor's own memory and in no
+image, so one figure stands for them, `CAR_WAIT`: **0.45 states more for every
+byte of code**. It was chosen on the length of a pass at full throttle and the
+car's own loads (`A6` 142 to 130), read two or three seconds after the start, as the
+gate reads it:
+
+| rpm | the original, the car (`66`, `75`; VCDS logging beside) | at the desk | release 10, the car (`120`, `128`–`130`) | at the desk |
 |---|---|---|---|---|
-| 3,000 | 10.00 ms | 10.00 | 0.12–0.16 s | 0.125 |
-| 5,250 | 10.18 | 10.27 | 1.12 | 1.01 |
-| 5,750 | 10.80 | 10.86 | 0.78 | 0.77 |
-| 6,150 | 11.28 | 11.42 | 0.61–0.65 | 0.73 |
+| 5,250 | 10.37 ms | 10.19 | 10.69 | 10.65 |
+| 5,750 | 11.05 | 10.89 | 11.20 | 11.42 |
+| 6,150 | 11.53 | 11.32 | 11.71 | 11.80 |
 
-(0.3 gives 10.37 ms and 0.96 s at 6,150, 0.5 gives 12.40 and 0.62.) **It also
-says why the loop is quicker again above 5,400 rpm**: there the pass runs over
-its 10 ms, and the loop moves on by a call for each pass. *What it is not*: the
-wait states themselves; data read over the bus costs nothing more. **What our
-code costs**, a pass at 5,250 and 6,150 rpm: the original 9.99 and 10.99 ms,
-release 9 10.19 and 11.35, release 10 10.38 and 11.42.
+It is held to the slow loop's turn, which was not used to choose it (release 9):
 
-It runs about as quick as the desk's own pace a second of the clock, but an
-answer needs more of the ECU's seconds, so only the checks that ask about time
-use it.
+| rpm | 4,000 | 5,250 | 5,750 | 6,150 |
+|---|---|---|---|---|
+| the car (`94`–`116`) | about 0.16 s | 1.12 | 0.78 | 0.61–0.65 |
+| at the desk | 0.29 | 0.98 | 0.76 | 0.70 |
+
+**It also says why the loop is quicker again above 5,400 rpm**: there the pass runs
+over its 10 ms, and the loop moves on by a call for each pass. *What it is not*:
+the wait states themselves; data read over the bus costs nothing more. So one
+figure is not right for every piece of code: at 4,000 rpm, where a pass just
+fills its 10 ms, the desk's loop is the slower. **What our code costs**, a pass at
+5,250 and 6,150 rpm: the original 10.16 and 11.23 ms, release 10 10.67 and 11.79,
+release 11 10.68 and 11.76.
+
+**An engine that has run longer has a longer pass**: after 25 s of warm idle the same
+place takes about half a millisecond more (the original at 0.45, 5,250 / 5,750 /
+6,150 rpm: 10.17 / 10.80 / 11.23 ms before it, 10.71 / 11.45 / 11.86
+after), and there the car's figures are met at 0.38 to 0.41. So the code itself goes
+at about 0.4, and 0.45 gives the gate's short runs passes as long as the car's; a long
+run at the desk is slower than the car by 0.3 to 0.8 ms a pass, which is the safe side.
+What our code costs is the same in both within 0.1 ms.
+
+**It was 0.4 until the evening of 24/12**, fitted at the loads the gate had then; at
+the car's a pass in the gate's short runs came out 3 to 6 % shorter than the car's.
+*Time enough*, *A hole in the coils' interrupt* and `docs/proposals.md` C42 were run at
+that, the code's own pace by what a long run shows.
 
 ## The gate before a write — `preflash.py`, from 23/12/2026
 
@@ -6730,24 +6766,71 @@ python3 ecu/preflash.py IMAGE ORIG --before THE_IMAGE_IN_THE_CAR --recipe NAME -
 python3 ecu/preflash.py --verdict SHA256
 ```
 
+**What it needs beside the images**: the desk's side file, `desk_extras.json`, the
+owner's as they are and in no repository — cells `Ecu.key()` is to hold or set
+beside its own. It lies in ORIG's folder, or where the environment's `M59_DESK_EXTRAS`
+says. It is kept with the images in the owner's private artifact *Beetle AQY ECU
+flashes*, as `files/desk_extras.json`; a cloud session saves it beside the original
+before the gate. **Without it the gate refuses by name, runs no check and stores
+nothing**: the desk then leaves injections and sparks out. With `M59_DESK_EXTRAS` set and
+`original.bin` beside the file, `test_m59ecu.py` runs its one test on the image as well.
+
 | the checks | what is run |
 |---|---|
 | the start | the RAM all `00`, all `FF` and three times noise: no reset, the factory's frames at their rate, 0x6B2 whole with the image's four, and those four fed; from release 11 page 9 of 0x6B6 says the same four |
-| the speeds | to 6,200 rpm and back to a stop, a light load and full throttle: no reset, every frame at its rate, the engine speed right on 0x280 |
+| the speeds | to 6,200 rpm and back to a stop, a light load and full throttle, the original run beside: no reset; a pass keeps its 10 ms wherever the original's does, and under 5,000 rpm takes 0.8 ms more than its own at the most where that does not; the factory's four frames with every pass, each of ours its share of them; the engine speed right on 0x280 |
 | the interrupts | before the start with every request, at the idle, driving: each instruction of ours stepped by itself, two interrupts brought forward behind it; nothing written outside our cells, no register of ours changed under it, the stack's depth |
 | the requests | good ones taken; out of range, a wrong CRC, a byte short not; a SAVE and a KEEP there at the next start |
 | the kept RAM | every bit of the records turned, one at a time, between two starts: the saved four or the image's, never others |
 | a SAVE and a KEEP cut off | the ignition lost behind every write: the old or the new, nothing between |
 | off the bus | the controller off and back, each bit of the status turned meanwhile: 0x6B2 back, whole, the image's four fed |
 | the trim | a window run through on an uneven crank: one step, fed and kept (from release 11 of one or two bytes) |
-| spark and fuel | at the coils and the injectors, 40 points of engine speed, air and plate, the pedal released among them, beside the image in the car: 0.5° and 1.2 %; where the two may differ is said by `--changes`: engine speeds, or `maps` — everywhere, by as much as the two images' own maps say at that point and no more |
+| spark and fuel | at the coils and the injectors, 40 points of engine speed, load and plate — the pedal released on both sides of the overrun's cut, a light and a middling pedal, full throttle at the car's own loads, `A6` 130 to 148 from 2,500 rpm — beside the image in the car: 0.4° and 0.6 %, under one step of a spark map and one of a fuel map; where the two may differ is said by `--changes`: engine speeds, or `maps` — everywhere, by as much as the two images' own maps say at that point and no more |
+| the moved cells | every cell the image moves in the main spark map, in the spark's by the intake air and in the four of the fuel, against the image in the car and against the original, stood on by both images side by side: the spark and each injection apart by what the maps say, the same 0.4° and 0.6 %. A cell the ECU does not go to is read as near as it goes and named with its share; one moved against the image in the car that `--changes` is quiet about fails |
 | the tuning | a step asked for over CAN measured at the coils and the injectors, where it should be and nowhere else |
-| a pass in time | at the car's pace, 5,250 and 6,150 rpm at full throttle: a pass no more than 0.8 ms over the original's, no reset |
-| an upshift | at the car's pace, at four moments of the slow loop: 6,000 rpm, the plate shut 0.4 s, 4,600 rpm; how long the load is cut to an old cap is said, and fails where the image before was not cut |
+| a pass in time | 5,250 and 6,150 rpm at full throttle: a pass no more than 0.8 ms over the original's, no reset |
+| an upshift | at four moments of the slow loop: 6,000 rpm, the plate shut 0.4 s, 4,600 rpm; how long the load is cut to an old cap is said, and fails where the image before was not cut |
 
-A point where the image before scatters by itself (the program samples the
-air each millisecond, the crank turns as it likes) is run again at four
-places of the crank, and the two have to meet.
+**Every check runs at the car's own pace.** The 46 took 31 minutes of a
+processor on release 10 and 28 on release 11: 19 and 26 by the clock, two at a
+time on a machine others used too.
+
+**The air is given as a load** (`e.load`, in `A6`'s units: 30 at the idle, `FULL` at
+full throttle, both the car's) and turned into the meter's reading by its own
+curve in the original (`0x07D1C`). A point then stands still, and two images that
+do the same are apart by hundredths of a degree. Where they are not, the point is
+run again at four places of the crank, and the two have to meet.
+
+**A reading of the maps is one, or the check fails and says why** (24/12/2026):
+
+- *The lambda controller is held at one.* The front probe stands still at the
+  desk, so some ten seconds on the loop closed on it and ran its controller to the end,
+  1.25, in each image at moments of its own: 18 to 20 % of injection between two
+  images whose maps say none. Until the loop closes, not a byte of the RAM is
+  changed by the holding.
+- *The maps are those the ECU itself has in its sum.* With the pedal released
+  that is the released pedal's table alone, under the overrun's fuel cut as well;
+  the intake air's map has no part in it.
+- *The place stands still first*: the load and the intake air through a whole turn
+  of the slow loop, which looks the fuel's and the intake air's maps up and takes up to
+  1.2 s, and those maps say one thing at every load seen in it. The load is the
+  column's, or as near as the meter's 256 readings and the caps of both images let it: a
+  reading is 1.8 to 2.6 % of load from the next, at a load of 70 and more and from
+  1,480 rpm up. The crank goes to 6,420 rpm, the highest speed the limiter leaves every
+  injection at; the rows above are read by their share in the lookup.
+- *A pulse out of line is read again.* For a load's byte that goes a unit down the ECU
+  takes 4.5 % out of one pulse (2,000 rpm, a load of 36), and that may fall into the
+  reading of one image alone. Two readings that do not meet with such a pulse in them
+  are taken again, three times at the most, and the check names the place; two that are
+  apart in every pulse fail at once.
+- *No run lasts until the ECU misses the engine.* With none to hear, it judges both
+  knock sensors dead: at 5,000 rpm and full load release 11 after 95 s and the
+  original after 112, firing 12° later on all four cylinders from then on; at
+  3,000 rpm with the pedal released releases 7 and 9 after 16 and 19. A walk
+  through the cells is over 20 s after the start, and a point run again starts from
+  the same moment each time. **A reading in which the ECU has filed a
+  fault, holds the spark back or left an injection out is refused**, by the fault's
+  name.
 
 **The gate is held to images known bad or known to differ** (23/12/2026),
 and each was caught by the check that should: releases 4 and 5 off the bus
@@ -6762,6 +6845,15 @@ checks run on it. A third stopped the processor before the checks began, which
 since then counts as not passed. So a passed verdict is not a proof of every
 byte: that the image is the recipe's is `m59img.py verify`'s to say.
 
+**Held to them again on the evening of 24/12/2026**, at the car's pace and loads
+(format 5), and caught by the same checks: release 10 as first built at the tuning,
+release 7 beside 6 by 12.0° with the pedal released, release 9 beside 7 at the fuel
+cut with the pedal held, two rows of the main map three steps up by 2.2° at full
+throttle and each of their 32 cells named as unsaid, cylinder 3's fuel map three steps
+up by 2.0 to 2.3 % and each of its 48 cells; the last two pass where `--changes maps`
+says them. Off the bus, a check as it was in format 4, releases 4 and 5 failed and
+release 6 passed.
+
 **A passed verdict is not a drive**: `tools/firstlook.py` before the first
 start and the drive by `plan.md` stay as they were. **When a check is added
 or made harder, `FORMAT` goes up** and every image waiting is run again.
@@ -6770,9 +6862,31 @@ things the comparison by the maps showed of the desk itself, on release 11's
 first runs: **the four injector latches `0xE000`–`0xE006` are cylinders 1, 2, 3,
 4**, not the firing order the ECU's own cells stand in (the idle's 131 / 136 /
 134 / 127 at `048A` came out on latches 1, 3, 4 and 2) — nothing had compared
-them by cylinder before; and **with the overrun's fuel cut the spark stands at
-an angle of its own**, neither the released pedal's table nor the intake-air
-map in it (both images 67.5° at 5,000 rpm, their air steps −6 and −7).
+them by cylinder before; and
+**with the overrun's fuel cut the intake air's map has no part in the spark**
+(both images 67.5° at 5,000 rpm, their air steps −6 and −7): the released pedal's
+table alone, its cells moved by eight steps moving it 6.0° (read again 24/12; it was
+put down to an angle of the cut's own).
+**Format 4** (24/12/2026, evening): every check at the car's pace, the car's loads and
+supply, no knock, the moved cells, 0.4° and 0.6 % for 0.5° and 1.2 %. Its first runs
+failed release 10 at three checks and release 11 at five, **each the gate's own
+fault and none an image's**. **Format 5**, the same night, is without them: a
+reading is one or is refused (above), and under 5,000 rpm a pass is held to the
+original's own.
+
+**What a verdict of format 3 did not cover** (releases 9, 10 and 11 had one): the
+loads of full throttle from 3,000 rpm, `A6` over 110, and with them every cell from
+120 on that releases 10 and 11 move; the maps' rows between the gate's eight engine
+speeds; the spark of an engine that does not knock.
+**Releases 10 and 11 have passed format 5**; release 9's verdict is still of format
+3, and it would have to be run again before it could be written.
+**What format 5 still leaves**: the cells the ECU does not come near enough to, read with
+less than half their share, where a step too much in the map would stay under the limit
+(of the 39 moved in release 11's main spark map nine: five at a load of 180, over the
+cap, four of the row at 6,520 rpm, over the limiter); the other tables a recipe moves
+(the released pedal's spark, the idle's, the cap, the lambda gains, the throttle
+model), which the 40 points and the upshift stand on, not cell by cell; the lambda loop
+at work; a cold engine; the air's pulsing; and what the engine makes of it.
 
 ## The procedure
 

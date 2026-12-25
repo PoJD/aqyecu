@@ -758,7 +758,8 @@ def report_cap(orig, img, out=sys.stdout):
     print(f"  the cap by the ECU's own routine, the altitude factor "
           f"{CAP_FACTOR / 128:.2f}:", file=out)
     print(f"    {'rpm':20s}" + "".join(f"{r:>7d}" for r in CAP_SPEEDS), file=out)
-    for name, image_ in (("the original", orig), ("this one", img)):
+    mine = hashlib.sha256(orig).hexdigest() == m59img.ORIGINAL_SHA256
+    for name, image_ in (("the original" if mine else "this one", orig), ("this one", img)):
         memory = _cut_memory(image_, CAP_START)
         for what, plate in (("shut", 0), ("open", 185)):
             print(f"    {name + ', ' + what:20s}" + "".join(
@@ -1366,7 +1367,7 @@ def run(a, out=None):
               "engine speed by load A6, the spark with the closed-throttle "
               f"flag set -- {a.recipe or whose(a.orig, orig)}", file=out)
         report_closed(crows, cells, out, closed_load(img))
-        named = [(whose(a.orig, orig), grid(orig), closed_grid(orig), CLOSED_LOAD)]
+        named = [(whose(a.orig, orig), grid(orig), closed_grid(orig), closed_load(orig))]
         if a.recipe:
             print("the cells apart from the original in the rows above the "
                   "idle's (starred):", file=out)

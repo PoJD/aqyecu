@@ -16,20 +16,30 @@ spark by the intake air, the fuel by cylinder) say, and no more -- the way
 for an image that moves them over the whole range. `--write`
 stores the verdict under the image's SHA-256 in `preflash.json`;
 **`flash_m59.py write` sends nothing without a passed one** made by the
-checks as they stand (`FORMAT`). The checks take about five minutes on
-four processors and are the cloud's; the laptop only looks the verdict up.
+checks as they stand (`FORMAT`). **Every check runs at the car's own pace**
+(*the maintainer*, 24/12/2026; `Ecu.pace()`, what an `Ecu` starts at): none
+asks for the desk's quicker one. **The air is the load the car has** at that
+engine speed (`IDLE`, `FULL`), and every cell the image moves in the spark's
+and the fuel's maps is stood on (`cells`). **A reading of the maps is one or
+the check fails** (`OffThePoint`): where the ECU has gone over to something
+else than its maps the reason is said by name and nothing is compared. They
+are the cloud's; the laptop only looks the verdict up.
 
-What it does not show is in the README: the write itself, the electrics,
-the engine's answer. `firstlook.py` and the first drive
+What it does not show is in the README: the write itself, the electrics, the
+lambda loop at work, the engine's answer. `firstlook.py` and the first drive
 stay.
 
 `python3 ecu/preflash.py --verdict SHA256` prints what is stored.
-Reads the owner's images; none is in the repository. Standard library only.
+Reads the owner's images, and the desk's side file that lies beside the
+original (`m59ecu.extras`): none is in the repository, and **without the side
+file there is no verdict**. Standard library only.
 """
 import argparse
+import bisect
 import collections
 import datetime
 import hashlib
+import itertools
 import json
 import math
 import multiprocessing
@@ -46,19 +56,37 @@ import m59tel as t       # noqa: E402
 import m59tune as tune   # noqa: E402
 import m96cpu            # noqa: E402
 import m96dis            # noqa: E402
+import m59img            # noqa: E402
 from m59img import ORIGINAL_SHA256  # noqa: E402
 
-FORMAT = 3                          # raised when a check is added or made harder: an older
+FORMAT = 5                          # raised when a check is added or made harder: an older
 #                                     verdict is then no verdict
 VERDICTS = os.path.join(HERE, "preflash.json")
 FACTORY = (0x280, 0x288, 0x480, 0x488)
 STATUS = 0x6B2
 ASK = 0x6B8
-# the sensors, by the multiplexer and the channel, ten bits each
-AIR, INTAKE, PLATE, FRONT, COOLANT = (0, 0), (0, 2), (0, 4), (0, 1), (4, 5)
+# the sensors, by the multiplexer and the channel, ten bits each; the air mass
+# meter hangs on the converter's channel 0 itself and is read every millisecond
+# wherever the multiplexer stands, the knock's on channel 7 likewise
+AIR, INTAKE, PLATE, FRONT, COOLANT, KNOCK = 0, (0, 2), (0, 4), (0, 1), (4, 5), 7
 SHUT, HALF, OPEN = 870, 600, 100     # the throttle plate's
-WARM = {COOLANT: 100, INTAKE: 400, AIR: 120, PLATE: SHUT, FRONT: 100}
+INTAKE_AT = {0: 668, 10: 570, 20: 476, 40: 312, 50: 257, 60: 209, 75: 142, 90: 101}  # degC: the reading
+QUIET = 60                           # no knock: at 512 the control stands at its last step, 15 degCA, on all four
+WARM = {COOLANT: 100, INTAKE: 400, PLATE: SHUT, FRONT: 100, KNOCK: QUIET}
+METER, NO_FLOW = 0x07D1C, 1600       # the meter's curve: a word for each of 256 readings, and no flow's
+AIR_OF_LOAD = 2 * 1.685e-3           # the curve's units a load (`A6`) and rpm: twice `CD6E`'s (`busframes.LOAD_OF_AIR`)
+#: the car's loads, by `A6` (`120` and `129`), as the meter has to have them:
+#: the warm idle's 30, and at full throttle its 139 / 133 / 143 / 148 / 142 /
+#: 141 / 130 from 2,500 rpm on, less the 1 to 9 % the ECU itself puts on the
+#: meter's reading by engine speed and plate (`CD72`); under 2,500 rpm, never
+#: held open on either, *reasoned*
+IDLE = 30
+FULL = {1000: 108, 1500: 113, 2000: 123, 2500: 132, 3000: 126, 3750: 134, 4600: 140, 5000: 135, 5500: 131, 6000: 119}
 FED = 0x048A                        # the fuel factor the maps' lookup leaves, the firing order
+LAMBDA = 0xC802                     # the lambda controller's word, 0x8000 = 1
+METERED, CAP, LOAD = 0xCD70, 0xCA92, 0xCA90   # the load by the meter, the cap on it and what the two leave (`A6`
+#                                     its whole units), words, 100 a unit
+RETARD = (0xCDF7, 0xCDF9, 0xCDFB, 0xCDFD)   # the knock control's, 0.75 deg a step, the firing order
 #: RAM our code may write, and nobody else's: the kept window, the frames'
 #: own message objects (9 and 11 to 15, and 10's spare bytes), the bank latch, the
 #: cylinders' fuel factors
@@ -94,9 +122,44 @@ class Image:
         return pc if pc < 0xC000 else e.bank * 0x4000 + pc - 0xC000
 
 
+_original = None                     # the owner's, while a check runs (`one()`): whose curve the car's meter has
+
+
+def meter(img):
+    """What the air mass meter reads at a load and an engine speed, by the
+    original's curve -- the meter is the car's, whatever an image makes of its
+    reading -- or `img`'s without one: the car's mean there, not its pulsing."""
+    img = _original or img
+    curve = [(img[METER + 2 * i] | img[METER + 2 * i + 1] << 8) - NO_FLOW for i in range(256)]
+
+    def reading(load, rpm):
+        air = AIR_OF_LOAD * load * rpm
+        i = min(max(bisect.bisect_right(curve, air) - 1, 0), 254)
+        part = (air - curve[i]) / max(curve[i + 1] - curve[i], 1)
+        return min(max(int(4 * (i + part) + 2), 0), 1023)
+    return reading
+
+
+def full(rpm):
+    """The car's load at full throttle, between the speeds of `FULL`."""
+    at = sorted(FULL)
+    i = min(max(bisect.bisect_right(at, rpm) - 1, 0), len(at) - 2)
+    a, b = at[i], at[i + 1]
+    return FULL[a] + (FULL[b] - FULL[a]) * min(max((rpm - a) / (b - a), 0), 1)
+
+
+def word(e, a):
+    return e.m[a] | e.m[a + 1] << 8
+
+
 def engine(img, rpm=0, kept=None, ram=0, key=True, wait=0.5, **sensors):
-    """An ECU with the ignition on for `wait` seconds, then the crank."""
+    """An ECU with the ignition on for `wait` seconds, then the crank. **The
+    air is given as the load**, `e.load` in `A6`'s units, the warm idle's
+    until a check says another: the meter reads what that is at the crank's
+    speed."""
     e = m59ecu.Ecu(img, ram=ram, analog={**WARM, **sensors.pop("analog", {})})
+    e.load, reads = IDLE, meter(img)
+    e.analog.setdefault(AIR, lambda e: reads(e.load, e.rpm))
     e.power(kept)
     e.run(wait)
     if rpm:
@@ -190,41 +253,86 @@ def start(image, before, arg):
     return not bad, "; ".join(bad) or words
 
 
+KEEPS, FAST = 500 / 47, 500 / 36    # ms: a pass that keeps to its 10 -- 47 bursts and more in half a second -- and
+#                                     the most from 5,000 rpm on, where `in_time` holds it beside the original's
+PASS_LIMIT = 0.8                    # ms a pass may take over the original's, where that keeps to its 10 no more
+
+
+def passes(e, since):
+    """How long a pass has taken since a time, ms: 0x280 opens each."""
+    at = [a for a, i, _ in e.sent if i == 0x280 and a >= since]
+    return 1000 * (at[-1] - at[0]) / (len(at) - 1) if len(at) > 1 else 999.0
+
+
+def late(rpm, now, was):
+    """Whether a pass takes longer than it may beside the original's, `was`,
+    at the same speed and load. **Under 5,000 rpm the factory's own program
+    is the measure**: where it keeps its 10 ms an image has to as well; at
+    4,500 and a light load it takes 10.4 to 10.9 itself, 46 to 48 bursts in
+    half a second, so that 47 there was a limit the original did not keep."""
+    return now > (FAST if rpm >= 5000 else KEEPS if was < 10.1 else was + PASS_LIMIT)
+
+
 def sweep(image, before, arg):
-    """The engine through its speeds at one load: `arg` (air, plate)."""
-    e = engine(image.img, 800)
-    e.analog[AIR], e.analog[PLATE] = arg
-    lines, bad = [], []
-    for rpm in (800, 1500, 2500, 3500, 4500, 5500, 6200, 1000):
-        e.crank(rpm)
-        e.run(0.25)
-        since = e.time
-        e.run(0.5)
-        n = frames(e, since)
+    """The engine through its speeds at one load, `arg` (load, plate), the
+    original beside it."""
+    speeds = (800, 1500, 2500, 3500, 4500, 5500, 6200, 1000)
+
+    def through(img):
+        e = engine(img, 800)
+        e.load, e.analog[PLATE] = arg
+        out = []
+        for rpm in speeds:
+            e.crank(rpm)
+            e.run(0.25)
+            since = e.time
+            e.run(2.0)                              # a pass over 10 ms is not the same twice: +-0.3 ms in half a second
+            out.append((frames(e, since), passes(e, since)))
+        return e, out
+    (_, factory), (e, ours) = through(image.orig), through(image.img)
+    lines, bad, longer = [], [], []
+    for rpm, (_, was), (n, now) in zip(speeds, factory, ours):
         said = n[0x280][-1] if n[0x280] else bytes(8)
         got = (said[2] | said[3] << 8) / 4
         if abs(got - rpm) > 0.015 * rpm + 5:
             bad.append(f"{rpm} rpm said as {got:.0f}")
-        rates = {i: len(n[i]) for i in n}
-        if any(not 47 <= rates.get(i, 0) <= 53 for i in FACTORY):
-            bad.append(f"at {rpm} rpm {({hex(i): rates.get(i, 0) for i in FACTORY})} in half a second")
+        rates = collections.Counter({i: len(n[i]) for i in n})
+        four = [rates[i] for i in FACTORY]
+        if late(rpm, now, was):
+            bad.append(f"at {rpm} rpm a pass {now:.2f} ms, the original's {was:.2f}")
+        if max(four) > min(203, min(four) + 2):
+            bad.append(f"at {rpm} rpm {({hex(i): rates[i] for i in FACTORY})} in two seconds")
+        if now >= 10.1:
+            longer.append(f"{now:.1f} at {rpm:,} (the original's {was:.1f})")
         lines.append(rates)
     if e.resets:
         bad.append(f"resets {e.resets[:2]}")
     own = sorted({i for r in lines for i in r} - set(FACTORY))
-    if image.sends:
-        for i in own:
-            r = [x.get(i, 0) for x in lines]
-            if i != STATUS and min(r) < 0.8 * max(r):
-                bad.append(f"0x{i:03X} {r} in half a second at each speed")
-        if not own:
-            bad.append("none of our frames")
+    bad += uneven(lines, own)
+    if image.sends and not own:
+        bad.append("none of our frames")
     e.crank(0)
     e.run(0.6)
     if own_reset(e):
         bad.append(f"as the engine stopped: {own_reset(e)[:2]}")
-    return not bad, "; ".join(bad) or ("no reset to 6,200 rpm and back to a stop, every frame at its "
-                                       "rate: " + (", ".join(f"0x{i:03X}" for i in own) or "none of ours"))
+    return not bad, "; ".join(bad) or (
+        "no reset to 6,200 rpm and back to a stop, a burst every 10 ms"
+        + (f", but {', '.join(longer)} rpm" if longer else "")
+        + "; each of our frames its share of them at every speed: "
+        + (", ".join(f"0x{i:03X}" for i in own) or "none of ours"))
+
+
+def uneven(lines, own):
+    """What is wrong with our frames' numbers at each speed: every one but
+    the status goes with the bursts, all or one in so many of them, so its
+    share of them has to stand."""
+    bad, bursts = [], [r[FACTORY[0]] for r in lines]
+    for i in own:
+        n = [r[i] for r in lines]
+        share = sum(n) / max(sum(bursts), 1)
+        if i != STATUS and any(abs(a - share * b) > 2 for a, b in zip(n, bursts)):
+            bad.append(f"0x{i:03X} {n} of {bursts} bursts, two seconds at each speed")
+    return bad
 
 
 class Trace:
@@ -332,7 +440,7 @@ def traced(image, before, arg):
                                                   ("fuel 3 high", 1))):
                     ask(e, tune.request(tune.OP_CELL, n + 1, tune.cell_names().index(cell), step))
                     e.run(0.2)
-            e.analog[AIR], e.analog[PLATE] = 800, OPEN
+            e.load, e.analog[PLATE] = 130, OPEN
         for k in range(3):
             if arg == "driving":
                 e.crank((2400, 4200, 5600)[k])
@@ -674,47 +782,171 @@ def trimmed(image, before, arg):
 
 # ---- spark and injection beside the image before
 
-#: engine speeds at which half a turn is whole milliseconds: the program
-#: samples the air each millisecond, and at any other speed one sample more
-#: or less in the half turn moves the load, the spark and the pulse about
-#: with it, what the air mass meter reads at full throttle for the loads the
-#: car has there (A6 80 to 110)
-SPEEDS = {1000: 420, 1500: 550, 2000: 620, 2500: 660, 3000: 720, 3750: 780, 5000: 860, 6000: 880}
-GRID = [(rpm, air, plate) for rpm, full in SPEEDS.items()
-        for air, plate in ((120, SHUT), (250, SHUT), (250, HALF + 150), (full - 150, HALF), (full, OPEN))]
+#: engine speed, load, plate: the pedal released at a load on either side of
+#: the overrun's cut (`A6` 22), a light and a middling pedal, full throttle at
+#: the car's own load
+GRID = [(rpm, load, plate) for rpm in (1000, 1500, 2000, 2500, 3000, 3750, 5000, 6000)
+        for load, plate in ((15, SHUT), (30, SHUT), (45, HALF + 150), (90, HALF), (FULL[rpm], OPEN))]
 PARTS = 10
-SPARK_LIMIT, FUEL_LIMIT = 0.5, 0.012    # deg, a part; the same image twice stays under 0.2 and 0.6 %
+STEP_DEG = 0.75                         # a step of the spark's maps; a unit of the fuel's is 0.7 to 0.8 %
+SPARK_LIMIT, FUEL_LIMIT = 0.4, 0.006    # deg, a part: one of either is caught
 
 
-def outputs(e, rpm, air, plate):
+#: the highest crank speed the limiter leaves alone, on the original as on
+#: ours: every injection whole for as long as it was run, 15 s; at 6,440 each
+#: loses a quarter within a second and a half, at 6,480 one cylinder has none.
+#: `A4` stands at 158 and 159 there, not quite half way between the maps' rows
+#: of 6,200 and 6,520 rpm: the last row is read by its share in the lookup
+HIGHEST = 6420
+
+
+def centred(rpm):
+    """The crank's speed in the middle of the unit an engine speed is in, of
+    the byte the maps are looked up with (00A4, 40 rpm a unit, up to 0.7 % low
+    at the top), so that it stands still; **at the most the highest the
+    limiter leaves alone** (`HIGHEST`)."""
+    return min(rpm // 40 * 40 + 20 + max(0, rpm - 3000) * 0.015, HIGHEST)
+
+
+class OffThePoint(Exception):
+    """The ECU was not on its maps where the gate meant to read them: said by
+    name and the check failed, never averaged into a reading."""
+
+
+#: what the ECU files for want of an engine and no map hangs on: a throttle
+#: body that does not move (P1579, P1558, P1565; they come and go, and
+#: `Ecu.key()` keeps the ECU from the substitute), and from 6,200 rpm misfires
+#: (P0300 to P0304, P1300), the crank at the desk turning without a cylinder's
+#: push -- spark and injection the same to 0.05 deg and 0.05 % before and after it
+DESKS = {0x24, 0x27, 0x28, *range(0x12, 0x1E)}
+
+
+def filed(e):
+    """{the test's number: where its record stands} of the faults in the
+    ECU's own memory, `DESKS` left out."""
+    end = min(word(e, t.FAULTS_END), t.FAULTS_END)
+    return {e.m[a]: a for a in range(t.FAULTS, end, 16) if e.m[a] not in DESKS}
+
+
+def in_words(e, at):
+    """A record of the fault memory by its code, as VCDS makes it of the
+    record (README, *VCDS's fault reading, traced*), and what that means."""
+    tools = os.path.join(HERE, "..", "tools")
+    if tools not in sys.path:
+        sys.path.insert(1, tools)
+    import faultwords
+    kinds, row = e.m[at + 1] & 0x0F or 1, t.CODES + 5 * e.m[at]
+    code = e.flash[row] << 8 | e.flash[row + 5 - (kinds & -kinds).bit_length()]
+    return f"P{code:04X}, {faultwords.words(code)}"
+
+
+def on_maps(img, **sensors):
+    """The engine the maps are read on, at 1,000 rpm, **the lambda controller
+    held at one**. The front probe stands at one reading here: some ten
+    seconds on the loop closes on it, runs the controller to its end, 1.25,
+    and opens again, in each image at moments of its own -- 18 to 20 % of
+    injection between two images whose maps said none. Held at the write
+    (`Ecu.hold`) and not divided out of the pulses, for it moves within a
+    reading. Nothing else is changed by it: until the loop closes the coils,
+    the injections and every byte of the RAM are the same with it and without
+    (release 11 at 2,500 rpm)."""
+    e = engine(img, 1000, **sensors)
+    e.hold(LAMBDA, 0x00)
+    e.hold(LAMBDA + 1, 0x80)
+    e.known = filed(e)
+    return e
+
+
+def off_the_maps(e, retards):
+    """Why what `e` has just done is no reading of its maps, or None.
+    `retards`: the four cells of the knock control's, as they stood through it.
+    The case it was made for: with no engine to hear, the ECU judges both
+    knock sensors dead at 5,000 rpm and full load, release 11 after 95 s, the
+    original after 112, files P0327 and P0332 and puts 16 steps, 12 deg, into
+    all four."""
+    new = [at for n, at in filed(e).items() if n not in e.known]
+    if new:
+        return "the ECU has filed " + " and ".join(in_words(e, at) for at in new)
+    if any(any(r) for r in retards):
+        return f"the knock control holds the spark back, up to {max(max(r) for r in retards)} steps"
+    fired = [len(f) for f in e.fuel]
+    if max(fired) - min(fired) > 1:
+        return "injections left out, {} / {} / {} / {} of cylinders 1 / 2 / 3 / 4".format(*fired)
+    return None
+
+
+#: the released pedal's table until a pedal has been held since the start; `IDLE_TABLE` after it
+START_TABLE = 0x0B87B
+
+
+def tables(m):
+    """The maps in the spark as the ECU has just summed it (0x20EE1-0x21097),
+    by the flags the sum goes by and leaves. **With the pedal released the
+    released pedal's table alone** (`sparkmap.py closed`), under the overrun's
+    fuel cut as well, and no step of the intake air's; with it held the main
+    map and that step, over a load of 10."""
+    left = m[0xD409]
+    if left & 8:                                    # a table of a state no check has met
+        return ()
+    if m[0x8B] & 0x80:
+        return (m59img.IDLE_TABLE if left & 4 else START_TABLE,)
+    return (() if left & 2 else (m59img.SPARK_MAP,)) + ((m59img.AIR_SPARK_MAP,) if left & 1 or m[0x88] & 1 else ())
+
+
+def turn(rpm):
+    """No turn of the slow loop is longer, s: in it the ECU looks up the
+    fuel's maps, the intake air's and the cap on the load. Release 11 at the
+    car's pace: up to 0.10 s at 800 rpm, 0.25 at 3,000, 0.92 at 3,500 and a
+    part load, 1.22 at 4,600 and full load, 0.83 at 6,200."""
+    return 0.4 if rpm <= 3000 else 1.3
+
+
+def outputs(e, rpm, load, plate):
     """The engine a second at one point (three with the plate shut: the
-    overrun's cut waits 1.2), then eight tenths of a second of
-    its outputs: each cylinder's spark by the coils (the crank's degrees
-    from half a turn's start) and pulse, their means; the load A6, the
-    intake air's byte (009A, 0.75 degC a unit from -48)."""
+    overrun's cut waits 1.2; two and a half where the slow loop takes its
+    time, `turn`), then eight tenths of a second of its outputs
+    (`reading`)."""
     if plate == SHUT and rpm >= 1500:                # a pedal let go was held before
-        e.analog[AIR], e.analog[PLATE] = 300, HALF
+        e.load, e.analog[PLATE] = 50, HALF
         e.crank(rpm)
         e.run(0.6)
-    e.analog[AIR], e.analog[PLATE] = air, plate
+    e.load, e.analog[PLATE] = load, plate
     e.drive(rpm / 40 if rpm >= 1500 else 0)     # 3rd gear, about
-    e.crank(rpm)
-    e.run(3.0 if plate == SHUT else 1.0)
+    e.crank(centred(rpm))
+    e.run(3.0 if plate == SHUT else 2.5 if turn(rpm) > 1 else 1.0)
+    return reading(e, 0.8)
+
+
+def reading(e, seconds):
+    """What comes out in so many seconds: each cylinder's spark by the coils
+    (the crank's degrees from half a turn's start) and pulse, their means; the
+    load `A6` and the intake air's byte `9A` (0.75 degC a unit from -48) at
+    the end; and the three bytes the maps are looked up with, `A4` (the engine
+    speed, 40 rpm a unit), `A6` and `9A`, and the maps in the spark's sum
+    (`tables`), at sixteen moments: what stands at the edge of a unit goes to
+    and fro. Raises `OffThePoint` where the ECU was not on its maps."""
     e.coils.clear()
     e.fuel = [[], [], [], []]
-    e.run(0.8)
+    at, retards = [], set()
+    for _ in range(16):
+        e.run(seconds / 16)
+        at.append((e.m[0xA4], e.m[0xA6], e.m[0x9A], tables(e.m)))
+        retards.add(tuple(e.m[a] for a in RETARD))
+    why = off_the_maps(e, retards)
+    if why:
+        raise OffThePoint(f"{40 * e.m[0xA4]} rpm at a load of {e.m[0xA6]}: {why}")
     spark, was = collections.defaultdict(list), None
     for _, v, a in e.coils:
         if was is not None and v & ~was & 3:
             spark[int((a + 60) % 720 // 180)].append(a % 180)
         was = v
     return (tuple(sum(s) / len(s) for _, s in sorted(spark.items())),
-            tuple(e.pulses()), e.m[0xA6], e.m[0x9A])
+            tuple(e.pulses()), e.m[0xA6], e.m[0x9A], at)
 
 
 def fired(img, points):
     """`outputs` at each of `points`."""
-    e = engine(img, 1000)
+    e = on_maps(img)
     out = [outputs(e, *p) for p in points]
     if e.resets:
         raise m59ecu.Fault(f"resets {e.resets[:2]}")
@@ -724,11 +956,13 @@ def fired(img, points):
 def scatter(img, point, times=4):
     """One point read `times` times, the crank at another place to the
     program's millisecond each time: a tenth of a second at another speed
-    moves it."""
-    e = engine(img, 1000)
-    outputs(e, *point)
-    out = []
+    moves it. **Each time from where the start ended**: at 3,000 rpm with the
+    pedal released the ECU judges the knock sensors dead after 16 s
+    (`off_the_maps`), and four readings one behind the other take 22."""
+    e = on_maps(img)
+    was, out = e.save(), []
     for i in range(times):
+        e.back(was)
         e.crank(point[0] * (1.013 + 0.004 * i))
         e.run(0.1)
         out.append(outputs(e, *point))
@@ -756,41 +990,49 @@ def nearest(xs, ys):
     return d if far(d) > 1 else None
 
 
-def maps_step(old, new, point, x, y):
-    """What the two images' own maps change at a point, by the ECU's
-    lookups at the load and the intake air each of the readings `x` (of
-    `old`) and `y` has: (degrees of spark, + earlier, all four alike; the
-    injection's ratio for cylinders 1, 2, 3, 4, as `Ecu.pulses` has them). With the plate shut
-    the spark is the released pedal's table's or the idle's, and the
-    intake air's map alone may move it; with the fuel cut nothing may: the
-    ECU then holds the spark at an angle of its own, neither map in it."""
+def looked_up(img, at, x, y):
+    """A map's byte by the ECU's own lookup, its divisions cut off as the
+    ECU's are, at the bytes its two axes had."""
     import cylfuel
-    import sparkmap as s
-    rpm, steps = point[0], [0, 0]
-    for i, (img, r) in enumerate(((old, x), (new, y))):
-        steps[i] = s.air_steps(s.air_grid(img), rpm, 0.75 * r[3] - 48)
-        if point[2] != SHUT:
-            steps[i] += math.floor(s.lookup(s.grid(img), rpm, r[2]) + 1e-9)
-    if max(x[1]) == max(y[1]) == 0:
+    r, c, _, rows = m59img.table(img, at)
+    return cylfuel.ecu_lookup(cylfuel._steps(list(r[2])), cylfuel._steps(list(c[2])), rows, x, y)
+
+
+def maps_step(old, new, x, y):
+    """What the two images' own maps change at a point, by the ECU's
+    lookups at the bytes each of the readings `x` (of `old`) and `y` had,
+    their means: (degrees of spark, + earlier, all four alike; the
+    injection's ratio for cylinders 1, 2, 3, 4, as `Ecu.pulses` has them).
+    **The spark by the maps the ECU itself had in its sum** (`tables`), not
+    by the plate; and by none where the two summed others: that one image
+    takes the released pedal's table where the other takes the main map is
+    no map's doing, and has to stand out."""
+    import cylfuel
+    steps, fuel = [], []
+    for img, r in ((old, x), (new, y)):
+        steps.append(sum(looked_up(img, at, n, air if at == m59img.AIR_SPARK_MAP else load)
+                         for n, load, air, summed in r[4] for at in summed) / len(r[4]))
+        rows = cylfuel.maps_of(img)
+        fuel.append([sum(cylfuel.at(rows[c], m59img.RPM_PER_UNIT * n, load) for n, load, *_ in r[4]) / len(r[4])
+                     for c in cylfuel.SHOWN])
+    if {a[3] for a in x[4]} != {a[3] for a in y[4]}:
         steps = [0, 0]
-    a, b = cylfuel.maps_of(old), cylfuel.maps_of(new)
-    return ((steps[1] - steps[0]) * s.STEP_DEG,
-            tuple(cylfuel.at(b[c], rpm, y[2]) / cylfuel.at(a[c], rpm, x[2]) for c in cylfuel.SHOWN))
+    return (steps[1] - steps[0]) * STEP_DEG, tuple(b / a for a, b in zip(*fuel))
 
 
-def as_maps(old, new, point, x, y):
+def as_maps(old, new, x, y):
     """The reading `x` of `old` as `new`'s maps would have made it."""
     if len(x[0]) != 4:
         return x
-    deg, fuel = maps_step(old, new, point, x, y)
+    deg, fuel = maps_step(old, new, x, y)
     return (tuple(p - deg for p in x[0]), tuple(p * f for p, f in zip(x[1], fuel)), *x[2:])
 
 
 def beside(image, before, arg):
     """Spark and injection against `before` at a part of the grid. Where
     the two stand apart, the point is run again with the crank at four
-    places to the millisecond, for the image before scatters by itself
-    there; a reading of the one has to meet one of the other. With
+    places to the millisecond, for a load at a unit's edge may stand a unit
+    apart in them; a reading of the one has to meet one of the other. With
     `maps` for the changes the reading of the image before is first moved
     by what the maps of the two say (`as_maps`)."""
     if before is None:
@@ -802,16 +1044,16 @@ def beside(image, before, arg):
     said = [0.0, 0.0]                       # the most the maps themselves move
     for point, x, y in zip(points, fired(img, points), fired(image.img, points)):
         if by_maps:
-            deg, fuel = maps_step(img, image.img, point, x, y)
+            deg, fuel = maps_step(img, image.img, x, y)
             said = [max(said[0], abs(deg)), max(said[1], *(abs(f - 1) for f in fuel))]
-            x = as_maps(img, image.img, point, x, y)
+            x = as_maps(img, image.img, x, y)
         ds, df = apart(x, y)
         if df is None or abs(ds) > SPARK_LIMIT or abs(df) > FUEL_LIMIT:
             again += 1
             xs = [x] + scatter(img, point)
             ys = scatter(image.img, point)
             if by_maps:
-                xs = [x] + [as_maps(img, image.img, point, a, y) for a in xs[1:]]
+                xs = [x] + [as_maps(img, image.img, a, y) for a in xs[1:]]
             far = nearest(xs, ys)
             if far:
                 ds, df = far
@@ -825,7 +1067,202 @@ def beside(image, before, arg):
     return not bad, "; ".join(bad or moved) or (
         f"{len(points)} points, each cylinder's spark within {most[0]:.2f} deg and injection within "
         f"{100 * most[1]:.1f} %" + (f" of what the maps of the two say (up to {said[0]:.2f} deg, "
-                                    f"{100 * said[1]:.1f} %)" if by_maps else "") + (f", {again} within the scatter of the image before" if again else ""))
+                                    f"{100 * said[1]:.1f} %)" if by_maps else "")
+        + (f", {again} within the scatter of the image before" if again else ""))
+
+
+def moved_cells(image, other):
+    """{map: its cells that differ from another image's}, (row, column) by
+    their values: the main spark's, the spark's by the intake air, the fuel's
+    of any cylinder."""
+    import cylfuel
+    import sparkmap as s
+
+    def of(rows, columns, a, b):
+        return {(r, c) for r, x, y in zip(rows, a, b) for c, u, v in zip(columns, x, y) if u != v}
+    f, g = cylfuel.maps_of(image), cylfuel.maps_of(other)
+    return {"spark": of(s.RPM, s.LOAD, s.grid(image), s.grid(other)),
+            "air": of(s.AIR_RPM, s.AIR_C, s.air_grid(image), s.air_grid(other)),
+            "fuel": set().union(*(of(cylfuel.RPM, cylfuel.LOAD, f[c], g[c]) for c in cylfuel.SHOWN))}
+
+
+def share(points, q, v):
+    """How much of a lookup at `v` along an axis is its point `q`'s own: 1 on it, 0 from the next one on."""
+    i = points.index(q) + (1 if v > q else -1)
+    return max(0.0, 1 - abs(v - q) / abs(points[i] - q)) if 0 <= i < len(points) else 1.0
+
+
+CELL_PARTS = {"spark": 4, "air": 2, "fuel": 3}      # each a check of its own, so that they run beside each other
+UNDER_CAP = 2.5                     # units of `A6` the load aimed at stays under the cap: the meter can be told one
+#                                     to 1.5 of them at the top (`still`)
+WALK = 8                            # cells read behind one start at the most: the last ends 20 s after it (release 11)
+
+
+def walks_of(places, by_air):
+    """The places in walks: one engine speed, the plate half open or open, `WALK` cells at the most."""
+    out = []
+    for _, row in itertools.groupby(places, key=lambda p: (p[0], by_air or p[1] >= 100)):
+        row = list(row)
+        out += [row[i:i + WALK] for i in range(0, len(row), WALK)]
+    return out
+
+
+def slow_maps(img):
+    """What the ECU looks up in its slow loop and not in every pass, by the
+    three bytes it looks them up with (`reading`): the four fuel factors and
+    the intake air's step."""
+    import cylfuel
+    rows = cylfuel.maps_of(img)
+    return lambda n, load, air: (*(cylfuel.at(rows[c], m59img.RPM_PER_UNIT * n, load) for c in cylfuel.SHOWN),
+                                 looked_up(img, m59img.AIR_SPARK_MAP, n, air))
+
+
+def still(es, load, rpm):
+    """The engines run on at a load of the meter's until it and the intake
+    air have stood still through a whole turn of the slow loop in every one,
+    the load under the cap and **the slow loop's maps saying one thing at
+    every byte seen in that turn**: a load at the edge of a unit goes to and
+    fro between two, and where the maps differ there the ECU may have the one
+    while the reading sees the other. Such a load is given as the next one
+    down the meter can tell from it: the ECU reads it in 256 steps, 1.8 to
+    2.6 % apart at a load of 70 and more from 1,480 rpm up, 5 at 1,000 rpm and
+    30."""
+    n, maps = int(turn(rpm) / 0.02), [slow_maps(e.flash) for e in es]
+    for _ in range(6):
+        seen = [collections.deque(maxlen=n) for _ in es]
+        for _ in range(n + 100):
+            for e, was in zip(es, seen):
+                e.load = load
+                e.run(0.02)
+                was.append((word(e, LOAD), word(e, METERED) < word(e, CAP), (e.m[0xA4], e.m[0xA6], e.m[0x9A])))
+            if all(len(was) == n and max(was)[0] - min(was)[0] <= 30 and len({at[2] for *_, at in was}) == 1
+                   for was in seen):
+                break
+        else:
+            break
+        if all(len({say(*at) for at in {at for *_, at in was}}) == 1 and all(under for _, under, _ in was)
+               for say, was in zip(maps, seen)):
+            return
+        e = es[0]
+        told = e.analog[AIR](e) >> 2
+        while e.analog[AIR](e) >> 2 == told:
+            load = e.load = load * 0.998
+    raise OffThePoint(f"{rpm} rpm: a load of {es[0].m[0xA6]} does not come to stand still")
+
+
+def even(e):
+    """No pulse of the reading stands more than 1 % off the others of its cylinder."""
+    return all(max(f) <= 1.01 * min(f) for f in e.fuel if f)
+
+
+def stand_on(images, walks, which, met):
+    """Both images side by side at each place of `walks`, lists of (rpm, the
+    column's value), warm and on the road: [(a reading of the one, one of the
+    other, how often they were read again)]. **Every walk begins where the
+    start ended** (`Ecu.save`), so none lasts until the ECU's own diagnoses
+    find that there is no engine: the first cost a comparison at 95 s
+    (`off_the_maps`). The meter's load is found on the first image and given
+    to both, so that `A6` is the column's -- **or as high as the lower of the
+    two caps lets it**: over that the one is fed for less air than the other.
+
+    **Two readings that do not meet (`met`) while one pulse stands out of its
+    cylinder's others are taken again** 0.3 s later, up to three times, and
+    then only a pair of even pulses counts, or the last. For a load's byte
+    that goes a unit down the ECU takes 4.5 % out of one pulse at 2,000 rpm
+    and 36: in the one image it fell into the reading, in the other just
+    before it, 0.7 % of a mean of six. What two images' maps or code do
+    otherwise is in every pulse, and fails at once."""
+    es = [on_maps(img, analog={INTAKE: INTAKE_AT[10]}) for img in images]   # no image's intake-air map steps there
+    begin, out, by_air = [e.save() for e in es], [], which == "air"
+    for walk in walks:
+        rpm, wide = walk[0][0], by_air or walk[0][1] >= 100
+        for e, was in zip(es, begin):
+            e.back(was)
+            e.load, e.analog[PLATE], e.analog[INTAKE] = 60, OPEN if wide else HALF, INTAKE_AT[10]
+            for r in range(1750, rpm, 750):
+                e.crank(r)
+                e.run(0.05)
+            e.drive(rpm / 40)
+            e.crank(centred(rpm))
+            e.run(0.6 + turn(rpm))                      # the cap on the load is the slow loop's as well
+        for _, c in walk:
+            for e in es:
+                if by_air:
+                    e.analog[INTAKE] = INTAKE_AT[c]
+                e.load = (140 if by_air else c) / 1.05      # the ECU puts a few per cent of its own on the meter's
+                e.run(0.3)
+            most = min(word(e, CAP) for e in es) / 100 - UNDER_CAP
+            load = es[0].load * 100 * min((140 if by_air else c) + 0.5, most) / max(word(es[0], METERED), 1)
+            still(es, load, rpm)
+            for again in range(4):
+                if again:
+                    for e in es:
+                        e.run(0.3)
+                pair = [reading(e, max(0.2, 720 / rpm)) for e in es]        # six strokes and more a cylinder
+                if not again and met(*pair) or all(map(even, es)):
+                    break
+            out.append((*pair, again))
+    for e in es:
+        if e.resets:
+            raise m59ecu.Fault(f"resets {e.resets[:2]}")
+    return out
+
+
+def cells(image, before, arg):
+    """**Every cell the image moves in a map, stood on** (`arg`: "spark",
+    "air" or "fuel", and which of its `CELL_PARTS`; against the image before
+    and against the original): both images there, the spark at the coils and
+    each injection apart by what the two images' maps say. A cell the ECU does
+    not go to -- over the cap on the load, or past the limiter -- is read as
+    near as it goes, by the maps' own interpolation, and named; one moved
+    against the image before that `--changes` keeps quiet about fails."""
+    import cylfuel
+    import sparkmap as s
+    if before is None:
+        return False, "no image to stand beside: --before"
+    (old, changes), (which, part) = before, arg
+    unit = " degC" if which == "air" else ""
+    now = moved_cells(image.img, old)[which]
+    unsaid = [] if changes == ("maps",) else sorted(c for c in now if not any(lo <= c[0] <= hi for lo, hi in changes))
+    if unsaid:
+        return False, (f"{len(unsaid)} cells moved against the image before and --changes does not say so: "
+                       + ", ".join(f"{r} rpm at {c}{unit}" for r, c in unsaid[:6]))
+    places = sorted(c for c in now | moved_cells(image.img, image.orig)[which] if c[0] >= 800)    # under it: the start
+    walks = walks_of(places, which == "air")[part::CELL_PARTS[which]]
+    if not walks:
+        return True, "none moved" if not places else f"none of the {len(places)} moved cells falls to this part"
+    rows, columns = {"spark": (s.RPM, s.LOAD), "air": (s.AIR_RPM, s.AIR_C), "fuel": (cylfuel.RPM, cylfuel.LOAD)}[which]
+    bad, most, said, near, twice = [], [0.0, 0.0], [0.0, 0.0], [], []
+    places = [c for w in walks for c in w]
+
+    def beside_maps(x, y):
+        ds, df = apart(as_maps(old, image.img, x, y), y)
+        return ds, df, df is not None and abs(ds) <= SPARK_LIMIT and abs(df) <= FUEL_LIMIT
+
+    for (rpm, c), (x, y, again) in zip(places, stand_on((old, image.img), walks, which,
+                                                        lambda x, y: beside_maps(x, y)[2])):
+        deg, fuel = maps_step(old, image.img, x, y)
+        said = [max(said[0], abs(deg)), max(said[1], *(abs(f - 1) for f in fuel))]
+        if again:
+            twice.append(f"{rpm} rpm at {c}{unit}")
+        ds, df, fits = beside_maps(x, y)
+        if not fits:
+            bad.append(f"{rpm} rpm at {c}{unit} (loads {x[2]} / {y[2]}): the spark {-ds:+.2f} deg, "
+                       + ("the injection cut in one alone" if df is None else f"the injection {100 * df:+.1f} %")
+                       + " beside what the maps say")
+        else:
+            most = [max(most[0], abs(ds)), max(most[1], abs(df))]
+        own = sum(share(rows, rpm, m59img.RPM_PER_UNIT * n)
+                  * share(columns, c, 0.75 * air - 48 if which == "air" else load)
+                  for n, load, air, _ in y[4]) / len(y[4])
+        if own < 0.5:
+            near.append(f"{rpm} rpm at {c}{unit} ({own:.2f})")
+    return not bad, "; ".join(bad[:6]) or (
+        f"{len(places) - len(near)} of {len(places)} moved cells stood on, each cylinder's spark within "
+        f"{most[0]:.2f} deg and injection within {100 * most[1]:.1f} % of what the maps of the two say (up to "
+        f"{said[0]:.2f} deg, {100 * said[1]:.1f} %); as near as the ECU goes, with the cell's share in what the maps "
+        "gave: " + (", ".join(near) or "none")
+        + (f"; read again, a pulse out of its cylinder's line: {', '.join(twice)}" if twice else ""))
 
 
 def tuning(image, before, arg):
@@ -833,11 +1270,11 @@ def tuning(image, before, arg):
     it should and nowhere else."""
     if not image.sends or not tunes(image):
         return True, "the image has no tuning over CAN"
-    points = [(3000, 850, OPEN), (2500, 450, HALF), (1500, 250, HALF + 150)]
+    points = [(3000, 138, OPEN), (2500, 50, HALF), (1500, 35, HALF + 150)]
     names = tune.cell_names()
 
     def run(cells):
-        e = engine(image.img, 1000)
+        e = on_maps(image.img)
         n = 0
         for name, steps in cells:
             for _ in range(abs(steps)):
@@ -871,60 +1308,54 @@ def tuning(image, before, arg):
         f"{100 * max(map(abs, df[1][1:])):.1f} %")
 
 
-PASS_LIMIT = 0.8                    # ms a pass may take over the original's
-
-
 def in_time(image, before, rpm):
-    """At the car's own pace, where a pass no longer fits its 10 ms: how
-    long it takes beside the original's (0x280 opens each)."""
+    """Where a pass no longer fits its 10 ms: how long it takes beside the
+    original's (0x280 opens each)."""
     def period(img):
         e = engine(img, 1000)
         e.drive(rpm / 40)
-        e.analog[AIR], e.analog[PLATE] = 880, OPEN
+        e.analog[PLATE] = OPEN
         for r in list(range(1500, rpm, 750)) + [rpm]:
+            e.load = full(r)
             e.crank(r)
             e.run(0.1)
-        e.pace()
         e.run(0.4)
         since = e.time
         e.run(2.0)
-        at = [a for a, i, _ in e.sent if i == 0x280 and a >= since]
-        return 1000 * (at[-1] - at[0]) / (len(at) - 1), len(own_reset(e))
+        return passes(e, since), len(own_reset(e))
     (was, _), (now, resets) = period(image.orig), period(image.img)
     return not resets and now <= was + PASS_LIMIT, (
         f"a pass {now:.2f} ms at {rpm:,} rpm, the original's {was:.2f}; {resets} resets")
 
 
 def upshift(image, before, phases):
-    """An upshift at the car's own pace: full throttle at 6,000 rpm, the
-    plate shut for 0.4 s, full throttle again at 4,600 -- by the moment it
-    comes at in the slow loop, how long the load stood cut to an old cap."""
+    """An upshift: full throttle at 6,000 rpm, the plate shut for 0.4 s,
+    full throttle again at 4,600 -- by the moment it comes at in the slow
+    loop, how long the load stood cut to an old cap."""
     def held(img):
         e = engine(img, 1000)
-        e.held[0xC00F] = e.m[0xC00F] = 124          # the altitude factor learnt, 0.97
-        e.wslow[0xC0] = 1
+        e.hold(0xC00F, 124)                         # the altitude factor learnt, 0.97
 
-        def at(plate, air, rpm):
-            e.analog[PLATE], e.analog[AIR], e.rpm = plate, air, rpm
+        def at(plate, load, rpm):
+            e.analog[PLATE], e.load, e.rpm = plate, load, rpm
         e.drive(150)
         for r in range(1500, 6001, 500):
-            at(OPEN, 880, r)
+            at(OPEN, full(r), r)
             e.run(0.1)
-        e.pace()
         e.run(1.2)
         was, out = e.save(), []
         for phase in phases:
             e.back(was)
-            at(OPEN, 880, 6000)
+            at(OPEN, full(6000), 6000)
             e.run(phase)
             for k in range(40):
-                at(SHUT, 200, 6000 - 10 * k)
+                at(SHUT, 15, 6000 - 10 * k)
                 e.run(0.01)
             n = 0
             for _ in range(90):
-                at(OPEN, 930, 4600)
+                at(OPEN, full(4600), 4600)
                 e.run(0.01)
-                n += e.m[0xA6] >= (e.m[0xCA92] | e.m[0xCA93] << 8) / 100 - 1.5
+                n += e.m[0xA6] >= word(e, CAP) / 100 - 1.5
             out.append((n / 100, e.m[0xA6]))
         return out, len(own_reset(e))
     now, resets = held(image.img)
@@ -939,7 +1370,7 @@ def upshift(image, before, phases):
 
 CHECKS = ([("start, the RAM all 00", start, 0x00), ("start, the RAM all FF", start, 0xFF)]
           + [(f"start, the RAM noise {i}", start, 1000 + i) for i in (1, 2, 3)]
-          + [("speeds, a light load", sweep, (200, HALF)), ("speeds, full throttle", sweep, (900, OPEN)),
+          + [("speeds, a light load", sweep, (40, HALF)), ("speeds, full throttle", sweep, (130, OPEN)),
              ("interrupts, before the start", traced, "stopped"),
              ("interrupts, at the idle", traced, "idle"),
              ("interrupts, driving", traced, "driving"),
@@ -949,15 +1380,20 @@ CHECKS = ([("start, the RAM all 00", start, 0x00), ("start, the RAM all FF", sta
           + [(f"off the bus {i + 1}/4", bus, [None] + list(range(i, 64, 4))) for i in range(4)]
           + [("the trim's step", trimmed, None)]
           + [(f"spark and fuel beside {i + 1}/{PARTS}", beside, i) for i in range(PARTS)]
+          + [(f"{name} moved cells {i + 1}/{CELL_PARTS[which]}", cells, (which, i))
+             for name, which in (("the spark map's", "spark"), ("the intake air's", "air"), ("the fuel maps'", "fuel"))
+             for i in range(CELL_PARTS[which])]
           + [("the tuning at the outputs", tuning, None)]
-          + [(f"a pass in time at {r:,} rpm, the car's pace", in_time, r) for r in (5250, 6150)]
-          + [("an upshift 1/2, the car's pace", upshift, (0, 0.25)), ("an upshift 2/2, the car's pace", upshift, (0.5, 0.75))])
+          + [(f"a pass in time at {r:,} rpm", in_time, r) for r in (5250, 6150)]
+          + [("an upshift 1/2", upshift, (0, 0.25)), ("an upshift 2/2", upshift, (0.5, 0.75))])
 #: the slowest first, so that four processors end together
-SLOW = (trimmed, traced, beside, upshift, damaged, tuning, in_time, bus)
+SLOW = (cells, trimmed, traced, beside, upshift, damaged, tuning, in_time, bus)
 
 
 def one(args):
+    global _original
     name, img, orig, before, kept = args
+    _original = orig
     f, arg = next((f, a) for n, f, a in CHECKS if n == name)
     began = time.time()
     try:
@@ -966,6 +1402,8 @@ def one(args):
         ok, words = f(image, before, arg)
     except (m59ecu.Fault, m59ecu.Reset) as x:
         ok, words = False, f"stopped: {x}"
+    except OffThePoint as x:
+        ok, words = False, f"the gate did not stand on the point: {x}"
     return name, bool(ok), words, time.time() - began
 
 
@@ -1025,6 +1463,7 @@ def main(argv=None):
     ap.add_argument("--only", action="append", help="checks with this in their name; never stored")
     ap.add_argument("--write", action="store_true", help="store the verdict")
     ap.add_argument("--verdict", metavar="SHA256")
+    ap.add_argument("--jobs", type=int, help="checks run at once (four, or as many as there are processors)")
     a = ap.parse_args(argv)
     if a.verdict:
         v = verdicts().get(a.verdict)
@@ -1040,6 +1479,10 @@ def main(argv=None):
     img, orig = read(a.image), read(a.orig)
     if hashlib.sha256(orig).hexdigest() != ORIGINAL_SHA256:
         sys.exit("ORIG is not the original image (SHA-256 differs)")
+    if not m59ecu.extras(beside=a.orig):
+        sys.exit(f"no {m59ecu.EXTRAS} beside ORIG, nor where {m59ecu.WHERE} says: without the owner's side file the "
+                 "desk leaves injections and sparks out, so no check is run and no verdict given (README, *The gate "
+                 "before a write*)")
     before = read(a.before) if a.before else None
     if "maps" in a.changes and a.changes != ["maps"]:
         ap.error("--changes maps stands alone")
@@ -1047,7 +1490,7 @@ def main(argv=None):
     sha = hashlib.sha256(img).hexdigest()
     print(f"{a.image}  {sha}")
     began = time.time()
-    got = judge(img, orig, before, changes, a.only, say=lambda s: print(s, flush=True))
+    got = judge(img, orig, before, changes, a.only, a.jobs, say=lambda s: print(s, flush=True))
     ok = all(p for _, p, _ in got)
     print(f"{'PASSED' if ok else 'NOT PASSED'}: {sum(p for _, p, _ in got)} of {len(got)} checks, "
           f"{time.time() - began:.0f} s")
@@ -1055,7 +1498,7 @@ def main(argv=None):
         all_ = verdicts()
         all_[sha] = {"format": FORMAT, "passed": ok, "date": datetime.date.today().strftime("%d/%m/%Y"),
                      "recipe": a.recipe, "before": before and hashlib.sha256(before).hexdigest(),
-                     "changes": a.changes,
+                     "changes": a.changes, "pace": m59ecu.CAR_WAIT,
                      "checks": [{"check": n, "passed": p, "words": w} for n, p, w in got]}
         with open(VERDICTS, "w", encoding="utf-8") as f:
             json.dump(all_, f, indent=1)
