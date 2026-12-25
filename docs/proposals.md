@@ -626,8 +626,9 @@ it is: `ecu/README.md`, *The idle's spark stabiliser and its air regulator*.
 
 **Taken into the plan by the owner, 25/12** (`engine-health/plan.md`, *Next* and *Release
 12*, how it is read and what it should bring; the evidence stays here until it has been
-driven). Built into release 12, with C43, **in force by itself** (his wish, 24/12) **and at setting 0 release 11's idle, switched over CAN** (`ecu/README.md`,
-*The idle's settings, tried against each other*). Two readers who had no part in it
+driven). Built into release 12, with C43, **in force by itself** (his wish, 24/12) **and
+at setting 0 release 11's idle, switched over CAN** (`ecu/README.md`, *The idle's
+settings, tried against each other*). Two readers who had no part in it
 read the image from its bytes and ran it on their own: one found that the law lost
 sparks at a supply under 7.5 V, which is mended; of the image as it stands both say
 that it may be written, and it has passed the gate, 53 checks of 53. Not in the car

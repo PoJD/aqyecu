@@ -128,14 +128,15 @@ capture stopped for it and started again at once):
     - *tooth48 rougher*: `--stand 0`, as in 7.
     - *Not enough yet*: 9 once more, at another warm stop.
 
-**The way back**, two of them:
+**The way back**:
 - **Release 11's idle at once, without a write**: `--stand 0`, as in 7; kept for every
   later start until `--stand tooth48`, a write or the battery off. **If it is lost by
   itself, the law is back by itself**, and only the bus says so (`ecutry.py --expect
   0 --release 12`).
-- **Release 11 by a write**, the converter as it is, once `python ecu/preflash.py
-  --verdict 829d277f1c4bcb57d52c4a0cb252c73bee8c87ce94419eddbd61d61e0c1071b1` says
-  *may be written*; until then `flash_m59.py` refuses it.
+- **Release 11 by a write**, the converter as it is: `r11.bin` made as in 1 by its own
+  recipe, without `-tooth-vent` (*Between the sessions*), SHA-256
+  `829d277f1c4bcb57d52c4a0cb252c73bee8c87ce94419eddbd61d61e0c1071b1`, `--verdict` *may be
+  written* (since 25/12, 02:01 UTC), then 3 and 4, every line with `--release 11`.
 - **The law off and no request taken** (`firstlook.py`, `ecutry.py`: the idle at 0, the
   request refused, though nobody asked for 0): the battery off for a minute.
 

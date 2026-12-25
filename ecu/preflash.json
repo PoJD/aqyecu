@@ -439,9 +439,9 @@
   ]
  },
  "829d277f1c4bcb57d52c4a0cb252c73bee8c87ce94419eddbd61d61e0c1071b1": {
-  "format": 5,
+  "format": 6,
   "passed": true,
-  "date": "24/12/2026",
+  "date": "25/12/2026",
   "recipe": "cylg-adv8-swing6-throttle-gate-wot5-air2-target-closed-cut-cap-tel9",
   "before": "3a341476d08fddb87d2a56b04749221f8cf66d2b18f8457c4eab07de6402a590",
   "changes": [
@@ -500,6 +500,11 @@
     "words": "621 of our instructions run, an interrupt behind 615 of them; nothing written outside our cells, no register of ours changed under it, the stack down to 04E4 of 0400-04FF"
    },
    {
+    "check": "interrupts, the idle's settings",
+    "passed": true,
+    "words": "the idle has one setting"
+   },
+   {
     "check": "requests",
     "passed": true,
     "words": "the good ones taken, one out of range, one with a wrong CRC and one a byte short not; a SAVE and a KEEP there at the next start"
@@ -533,6 +538,11 @@
     "check": "a KEEP cut off",
     "passed": true,
     "words": "the ignition lost behind 28 of 28 states of the kept RAM: {'without': 8, 'with it': 20} at the next start, nothing between"
+   },
+   {
+    "check": "a STAND cut off",
+    "passed": true,
+    "words": "nothing of the kind in the image"
    },
    {
     "check": "off the bus 1/4",
@@ -658,6 +668,31 @@
     "check": "the tuning at the outputs",
     "passed": true,
     "words": "two steps later at full throttle: -1.50 deg at the coils at 3,000 rpm (load 145), +0.00 at 2,500 and half throttle and -0.00 at a light load; cylinder 1 two steps richer: +1.5 % at its injector at 2,500 rpm (load 51), the others within 0.0 %"
+   },
+   {
+    "check": "the idle's settings, their law",
+    "passed": true,
+    "words": "the idle has one setting"
+   },
+   {
+    "check": "the idle's settings, an order",
+    "passed": true,
+    "words": "the idle has one setting"
+   },
+   {
+    "check": "the idle's settings, a start to a stall with tooth48",
+    "passed": true,
+    "words": "the idle has one setting"
+   },
+   {
+    "check": "the idle's settings, the same with tooth48 and early10",
+    "passed": true,
+    "words": "the idle has one setting"
+   },
+   {
+    "check": "the idle's settings, the same with tooth48 at 7 V",
+    "passed": true,
+    "words": "the idle has one setting"
    },
    {
     "check": "a pass in time at 5,250 rpm",

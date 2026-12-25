@@ -7316,9 +7316,9 @@ doctored for it are caught, two of which the first form let through.
 loads of full throttle from 3,000 rpm, `A6` over 110, and with them every cell from
 120 on that releases 10 and 11 move; the maps' rows between the gate's eight engine
 speeds; the spark of an engine that does not knock.
-**Release 12 has passed format 6**, 53 checks of 53. Releases 10 and 11 have passed
-format 5 and are run again on 6: until each has its verdict `flash_m59.py` refuses it.
-Release 9's is still of format 3.
+**Releases 11 and 12 have passed format 6**, 53 checks of 53 each. Release 10 has passed
+format 5 and is run again on 6, release 9's verdict is still of format 3:
+`flash_m59.py` refuses an image until it has one of the present format.
 **What format 6 still leaves**: the cells the ECU does not come near enough to, read with
 less than half their share, where a step too much in the map would stay under the limit
 (of the 39 moved in release 11's main spark map nine: five at a load of 180, over the
