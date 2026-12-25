@@ -252,6 +252,11 @@ docs/engine-health/  the car's own engine
 docs/audit/       the independent auditor's, read-only to Claude (below)
 ecu/changelog.md  the ECU's release notes, every image (below)
 docs/proposals.md what could be done next, in one list (below)
+lab/              neural networks on the recordings (*the maintainer*,
+                  25/12/2026: for the learning of it; `docs/proposals.md`
+                  F15): `numpy` its own dependency and no other directory's,
+                  the tables and the training outside the repository, only
+                  code, small weights and scores committed; `lab/README.md`
 ```
 
 **The ECU's release notes are `ecu/changelog.md`** (*the maintainer*,
@@ -338,6 +343,7 @@ agree beats a tidy log.
 ```
 cd tools && for t in test_*.py; do echo "$t: $(python3 -m unittest ${t%.py} 2>&1 | tail -1)"; done
 cd ecu   && python -m unittest discover -p "test_*.py"
+cd lab   && for t in test_*.py; do python3 -m unittest ${t%.py}; done   # with numpy; every test skips without it
 python tools/fixturesummary.py --check      # every fixture against summary.json
 ```
 

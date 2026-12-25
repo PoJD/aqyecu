@@ -982,6 +982,12 @@ mechanics fitted by regression, good to 5–10 % of the grade (`ecu/README.md`, 
 engine on its crank*). This is a second engine for the same ECU, learnt and not
 reasoned, **set against the twin and against the car**.
 
+**Its first two steps are done** (25/12, the owner's word the same day; `lab/README.md`):
+the recordings as tables, a row a pass of the ECU, and a network written by hand in
+`numpy` — the air by the plate, the engine speed and the intake air on 41 weights,
+2.3 % off on four captures it never saw where a map of 105 cells is 4.1 % off and a
+quadratic regression 12 %. What follows is what is left.
+
 **What there is to learn from** (*measured*, `test/fixtures/summary.json`): 25.9
 million frames of 0x280 in 135 captures, some 76 hours at `135`'s 94 caught a second;
 with the ECU's first frame 28 captures and 3.7 million (11 h); with 0x6B4 to 0x6B6 —
@@ -1005,16 +1011,12 @@ acceleration). With F11's recording as the driver and the road that is a whole d
 at the desk, scored on what the car itself sent on drives the network never saw:
 F11 and F14 by another way.
 
-**In steps, each of use by itself**:
+**The steps left, each of use by itself**:
 
-1. *The recordings as tables*: every capture on one clock of 10 ms, the gaps marked;
-   training and test split by whole captures and by whole images, never by samples.
-2. *A first network by hand*, plain `numpy`, some hundred lines, its gradients held to
-   differences: the air by the plate, the engine speed and the intake air — what
-   `altfactor.py --fit` fits as one angle curve — against that regression on drives
-   left out.
 3. *An engine with a memory* (a GRU, PyTorch): 10 ms ahead, judged running free over
    5 to 30 s; beside it a linear model of the same inputs, and "nothing changes".
+   **The adapter loses a pass in five on a drive** (`lab/README.md`, *Step 1*): the
+   model is fed runs with the lost passes marked, or the time since the last row.
 4. *In the simulator*: its weights in a file `numpy` reads, so that the desk and CI
    need no PyTorch; a recorded drive on the image's program and the learnt engine —
    the load, the spark, the lambda controller and 0x480's fuel beside the car's; at
@@ -1034,11 +1036,10 @@ off the idle without each mechanism reasoned (the arrivals, the starts, the cold
 tail of the falls, which the twin has a quarter off, and a second opinion wherever
 the two part on a drive left out.
 
-**Where it would live**: a directory of its own (`lab/`), `numpy` and PyTorch its
-alone and none of CI's; the tables and the training in the scratchpad; only code,
-small weights and scores committed. *Reasoned*: a session for 1 and 2, one or two for
-3, a day for 4 (F11 and F14 in it), one or two for 5. Nothing on the car, and nothing
-waits for it.
+**Where it lives**: `lab/`, `numpy` and PyTorch its alone; the tables and the
+training outside the repository; only code, small weights and scores committed.
+*Reasoned*: one or two sessions for 3, a day for 4 (F11 and F14 in it), one or two
+for 5. Nothing on the car, and nothing waits for it.
 
 ## G. A new board — closed 18/12/2026
 
