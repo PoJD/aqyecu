@@ -434,7 +434,7 @@ cells of both maps; `spark_recipes.json` keeps them apart (`spark`,
 ## When the fuel is injected — read at the desk 24/12/2026
 
 Asked by the owner (what in the ECU could still calm the idle; C20 of
-`docs/proposals.md`). Read in the listing, the original's bytes and release
+`docs/proposals.md` then, in `docs/engine-health/plan.md` since 25/12). Read in the listing, the original's bytes and release
 11's alike, and **release 11 run whole on `m59ecu.py`**, each injector's
 opening dated by the crank's own time; scratch scripts, not kept.
 
@@ -491,6 +491,11 @@ opening dated by the crank's own time; scratch scripts, not kept.
   10.3 ms. By the crank's own time not one injection stands a turn away, at any
   pulse from 8.7 to 37.5 ms, coolant, intake air or place of the start, on the
   original as on release 11.
+- **Why not in the map** (16 bytes from `0x98FC`) but by Bosch's way in, a cell of our
+  own written only standing at the idle (release 12's `early…`; 433 injections through
+  ten switches at the desk, none lost, none twice): the map's first row serves the car
+  rolling with the clutch in as well, and there a quick blip would leave one to three
+  strokes 11 to 55 % short (3 of 15 openings, *modelled* on the recorded ones).
 - **Nothing of it was ever changed**, by the 2018 remap (the same bytes) or
   here, and no recording holds another end by accident: a warm standing idle is
   over 880 rpm in 0.12 % of its strokes. What the end does to this engine only
@@ -7063,7 +7068,7 @@ one less for 1 and 2); the ECU counts no fewer misfires.
 
 **Two settings against each other in one stop — why** (C43 until then).
 
-*New 24/12.* The injection's end (`docs/proposals.md` C20) and the last tooth's like are a few per cent each, and two drives differ by
+*New 24/12.* The injection's end (*When the fuel is injected*) and the last tooth's like are a few per cent each, and two drives differ by
 about that: the burn's scatter by 6 % from drive to drive, the steps by 4. **In
 one 20-minute stop, one minute against the next with nothing changed, the two
 halves differ by 2.3 and 2.6 %** (22 pieces of ten captures; `IdleHealth` itself by

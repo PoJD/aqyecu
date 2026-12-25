@@ -1184,7 +1184,9 @@ pedal let go is refuted for S31 (S31, below; `../proposals.md`, *Declined*).
 **Next** (`plan.md` Part 1): **release 12's captured drive by the protocol** — the
 warm stop of 25 minutes with nothing touched, the trim's four over it — and with it
 what `132` left of release 11, whose maps it keeps: the pulls in warm intake air and a
-light pedal with the A/C off for cylinder 4. **Beside it, at any warm standing
+light pedal with the A/C off for cylinder 4. **After its warm stop, at the same stand,
+the injection ended ten teeth earlier set against `tooth48` by the ECU itself**, no
+write (*the owner*, 25/12; H13). **Beside it, at any warm standing
 idle, the ribbed belt's tensioner filmed while the lights and the rear window's
 heating are switched five times** (*the owner*, 24/12; the phone alone). **The converter is on 8.0 since 25/12, the display on its file the same night**
 (*the owner*: every page in order, Learn 222; 7.4 from 24/12 until then, 7.5 never
@@ -6989,7 +6991,8 @@ hard use burns them off (*general*).
   inlet valve begins to open (*reasoned*), later than anywhere else on the map — and
   the same on all four cylinders and on every image the car has had. No capture
   says, then, whether a deposit that soaks the fuel up answers to it: **neither for
-  nor against**. An earlier end would ask it (`../proposals.md` C20).
+  nor against**. An earlier end asks it, in the plan since 25/12 (`plan.md`, *The
+  injection's end*).
 - **Against:** a detergent premium fuel since 2017; compression even;
   **the strong first 44K tank changed nothing** (23–24/10, ~450 km,
   `IdleHealth` 70–80).

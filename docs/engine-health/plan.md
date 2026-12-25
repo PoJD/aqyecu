@@ -72,12 +72,13 @@ the two laws against each other in one stop, step by step: this file at
 
 # Part 1 — what to do
 
-## Next — release 12's captured drive, by the protocol
+## Next — release 12's captured drive, by the protocol, and the injection's end tried after it
 
 The change can move the idle: **the warm stop**. The pulls are not due
 for it; they are here for what `132` left of release 11, whose maps are in release 12
 as they were. **The A/C off throughout; a dry road; every line at the car carries
-`--release 12`.** No request over CAN: the idle stays at `tooth48`, the trim running.
+`--release 12`.** To the end of step 4 no request over CAN: the idle stays at
+`tooth48`, the trim running.
 1. Before the ignition: the converter out, the USBtin in, its GND lead on, the
    capture running.
 2. Oil 90 °C; **five minutes held in 5th at 65 to 85 km/h**, then **three
@@ -86,8 +87,25 @@ as they were. **The A/C off throughout; a dry road; every line at the car carrie
    in 4th and 5th to about 5,300 rpm, the first of them straight after it, in
    warm intake air**.
 4. **The warm stop of 25 minutes with nothing touched**; the four at its start and its
-   end.
-5. With the MFD back in after it: CylConfig said, and the pages photographed.
+   end. Then this capture is stopped.
+5. **The injection's end, at the same stop, the engine left running** (about 25
+   minutes more): standing, the pedal let go, the loads as they are and none switched
+   to the end. On his word for this one request:
+   `python tools/ecutry.py --try tooth48 tooth48+early10 --confirm --running
+   --release 12 --out <downloads>/ecutry-early10.txt`. ACCEPTED: a new capture at once,
+   its first minute through `framecheck.py`. Refused or no answer: nothing more sent,
+   and home.
+6. `python tools/abtest.py CAPTURE --lang cs` on that capture as it grows, its last
+   line said. The order ends by itself after 64 blocks and the idle is `tooth48`
+   again. **STOP, or the idle plainly worse to him**: on his word `python
+   tools/ecutry.py --stop --confirm --running --release 12`, the capture stopped for
+   it; driving off ends the order too.
+7. With the MFD back in after it: CylConfig said, and the pages photographed.
+
+**No time for steps 5 and 6**: they go to any later warm stop, the engine warm for ten
+minutes and more, as they stand here. **Nothing is kept that day** whatever they say.
+**At another warm stop after it, the same with `tooth48+early30` in `early10`'s
+place**, the cloud's reading of the first in hand.
 
 ## The ribbed belt's tensioner, filmed — at any warm standing idle, the phone alone
 
@@ -658,6 +676,56 @@ somebody else's: the idle then runs at 0, the image's own four are fed, and no r
 taken, at this start and every later one, until the battery has been off or an image is
 written. Release 11 does the same with its own requests. Neither is dangerous; both show
 on `firstlook.py` and `ecutry.py`, not on the display.
+
+## The injection's end — why, and how it is read
+
+**The owner's word** (25/12/2026): C20 of `../proposals.md` into the plan, with the
+drive by the protocol. No write: release 12 has it as a setting, `early…`, in force
+at the standing idle alone.
+
+**Why.** At the idle the injection ends 36–42° before the dead centre between the
+exhaust and the intake stroke, about as the inlet valve begins to open (*reasoned*; this
+cam's angle and the way from the injector are not at hand); from 1,600 rpm 80 to 98°,
+which is the same 6 to 8 ms (`../../ecu/README.md`, *When the fuel is injected*). A
+deposit on the valve's back that soaks the fuel up and gives it back unevenly (H13)
+would be answered by more time on the hot closed valve: ten teeth are 12.6 ms more,
+thirty 38. That is more than the factory gives at any speed. **It is the one lever on
+the burn itself that has not been tried; no recording holds another end, and the
+idle's twin cannot say**: its burn knows nothing of when the fuel came. Later is not to
+be tried: into the open valve every source finds large drops and a ragged burn.
+
+**Why after the 25 minutes and in a capture of its own**: the protocol's stop is
+release 12's own reading and is to have nothing else in it; the adapter's port is one
+program's, so the capture stops for the request anyway. The trim waits while an order
+runs, and both settings have the last tooth, so **the ECU's misfires and roughness are a
+yardstick here**, as they are not between `tooth48` and 0.
+
+**Predicted before it is made** (25/12/2026; *reasoned*): **nothing to a little — 0 to
+5 % of `IdleHealth`**; closed-valve timing is a plateau in every source read (Yamaha's
+TR 44; Han and Hwang 2013 at 800 rpm; SAE 972988, 2006-01-3400). 7 % and more one chance
+in seven, as much worse less likely than that. By the twin a burn scattering 5 % less
+is worth some 5 % of `IdleHealth`. If it is H13's, cylinders 3 and 4 gain and 1 and 2
+do not; all four alike says the end came late for every one of them, not a deposit.
+The idle's speed, spark and air alike on both.
+
+**How it is read** (`abtest.py`; the cloud adds the steps and weak strokes by cylinder,
+and the front probe's contrasts, by setting). 25 minutes know the steps to 1.5 % and
+`IdleHealth` to 2.9 (one standard error):
+- **B calmer by 7 % and more**: worth keeping. On his word `--stand tooth48+early10`,
+  for every later start until a write or the battery off; into the flash only with the
+  next image made for something else.
+- **3 to 7 %, or *not enough yet***: `early30` decides, or the same order once more.
+- **Under 3 %**: not worth it by itself.
+- **B rougher**: it stays at `tooth48`, and `early30` is not driven.
+
+**Why `early30` after it**: gain at ten and no more at thirty is the last of the fuel
+coming late; more at thirty is too little time to evaporate. **If neither moves
+anything, the injection's end is closed for good**, and H13 loses this one way of
+showing itself, not its other evidence.
+
+**What it may not be read as**: the stop is at its end by then, the intake air near
+60 °C (`135`), the port at its hottest, where fuel evaporates best: *no difference* there
+is said of a hot idle and not of a cold one.
 
 ## Release 11 — why, and how it is read
 

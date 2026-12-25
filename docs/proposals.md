@@ -150,8 +150,9 @@ S30; S31) and `ecu/README.md` (five sections from *When the fuel is injected* on
   release 12 as well. What every write does to those stops is the plan's since the
   same evening: one stand after every write (`engine-health/plan.md`, *After every
   write*; was C45; done on the car for the first time 25/12, `134`).
-- **C20**, the injection's end, a few per cent at best and unknown: release 12 can
-  try it with no write, one order of `ecutry.py` in a warm stop.
+- **C20**, the injection's end, a few per cent at best and unknown: **taken into the
+  plan by him 25/12**, tried with no write after release 12's drive
+  (`engine-health/plan.md`, *Next*, *The injection's end — why*).
 - C47 to C53 are small, uncertain, or only on top of something else; each says why.
 - **Gone through and in order, nothing to change**: full throttle, the cruise, the
   injectors, the probes, the air path, the start and the warm-up
@@ -179,7 +180,7 @@ the last tooth in the spark could help in driving, the misfires and the knock).
   in the swing; a higher target, 5 points of a hundred (tried, `refuted.md` D9). C47:
   `135` ended with the intake air at 60 °C and its last five minutes the calmest; no
   need seen. C48, C50 and C53 as they stand. **C20 is the one lever on the burn
-  itself not tried, and release 12 tries it with no write.**
+  itself not tried; release 12 tries it with no write, and it is in the plan.**
 - **To watch, no change asked**: the trim under the law. The ECU's roughness scatters
   a fifth more and the four went to 131 / 130 / 135 / 132 on `135`; by the front probe
   the mixture inside the pairs came from 9 and 8 steps apart to 4 and 5 as the trim
@@ -499,43 +500,6 @@ estimate**, read off its odds (*The review of 10/12*).
 ---
 
 ## C. The engine ECU — its code and its images
-
-### C20. When the fuel is injected, at the idle
-
-*New 21/12; read at the desk 24/12 (`ecu/README.md`, *When the fuel is
-injected*).* If 3's fault is how its fuel is prepared — deposits on the valve's
-back that soak it up and give it back unevenly (H13) — then where in the cycle
-the injector closes matters. **It ends 36–42° before the top dead centre between
-the exhaust and the intake stroke, the latest end on the whole map** (from 1,600
-rpm 80 to 98°): the last of the fuel arrives about as the inlet valve begins to
-open (*reasoned*; this cam's angle and the way from the injector are not at hand).
-**No recording holds another end**, not even by accident: the "1 and 4 a turn away
-in the cold" that stood here was the desk's, and a warm standing idle leaves the
-map's first row in 0.12 % of its strokes. Only the car can say.
-
-- **Tried would be** an end ten teeth earlier (the map's 52, what it holds from
-  2,000 rpm on: 96°, 12.6 ms more on the closed valve). Later is not to be tried:
-  into the open valve every source finds large drops and a ragged burn.
-- **What to expect** (*reasoned*): closed-valve timing is a plateau in every
-  source read (Yamaha's TR 44; Han and Hwang 2013 at 800 rpm; SAE 972988,
-  2006-01-3400), so 0–5 % of `IdleHealth`, 7 % and more one chance in seven, as
-  much worse less likely than that.
-- **Built so** (six bytes and a cell of our own; run at the desk): Bosch's own way
-  in, `0x106C6`–`0x106C8` `32 8B 1A` → `FD FD FD`, `0x106CB`–`0x106CC` `CB D3` →
-  the cell's address, `0x106D2` `80` → `00`. The cell is teeth earlier, nought the
-  image as it is; 433 injections through ten switches, none lost, none twice.
-  Written only standing at the idle. **Not in the map** (16 bytes from `0x98FC`):
-  its first row serves the car rolling with the clutch in as well, and there a
-  quick blip would leave one to three strokes 11 to 55 % short (3 of 15 openings,
-  *modelled* on the recorded ones).
-- **Read** by C43 in a 25-minute stop, a minute against the next, the trim held:
-  7 % of `IdleHealth` shows, under 3 % is not worth a map. A third setting, thirty
-  teeth, in a second stop parts "the last of it comes late" from "too little time
-  to evaporate". **If neither moves anything, C20 is closed for good.**
-
-**C43 stands since release 12** (in the car 25/12, its first order read): the end ten
-teeth earlier is its setting `early10`, thirty `early30`, each beside the law in force —
-`ecutry.py --try tooth48 tooth48+early10` at a warm stop, **no write, on his word**.
 
 ### C21. The clearing's frame held to its length
 
