@@ -4807,3 +4807,26 @@ supply at the idle does not tell the days before from the days after
   yellow from 105 °C and the oil's from 110.
 - **Tests:** the display, Learn and the gestures tried after it, and what 8.0's
   check had left done before it (*owner*: all ok; the figures not noted down).
+
+## 25–26 December 2026, night — release 12's drive by the protocol; the injection's end ten and thirty teeth earlier
+
+- **Repairs:** no part, nothing written.
+- **Tests:** `136`, 95 minutes from an ordinary cold start (16.5 °C): five minutes in 5th,
+  three at a light pedal, eighteen full-throttle pulls in air of 8 to 39 °C, 20.5
+  minutes at the idle between them, then the warm stop with nothing touched. `137`, the
+  same stop going on: **the ECU changing between `tooth48` and the injection ended ten
+  teeth earlier**, 64 blocks, then ten minutes' driving. `138`: the same with **thirty
+  teeth**. The A/C off, the MFD out, no VCDS log.
+- **Changes after:**
+  - *measured:* the warm stop's grade 31 for 38 before release 12, its last fifteen
+    minutes 27, the lowest of 39; `137`'s 25 the lowest of 92 captures. **Ten teeth no
+    difference** (the steps +0.7 ± 2.2 %), **thirty not enough yet** (−3.1 ± 3.4 %,
+    IdleHealth 38.8 → 36.2), the gain on cylinder 2 alone, which stood lean in that
+    order. The trim at 128 / 131 / 137 / 132 at the end of `136`, its reach met on 2.
+    **19 knocks, twelve on 2 and seven on 3**, 17 of them at full throttle in air under
+    12 °C, none over 20 °C. The mixture in 5th level; cylinder 4's roughness at a light
+    load 1.03 with the A/C off. One slow reopening, in 3rd from 3,090 rpm. 032 −1.56 /
+    +4.69 → −5.47 / +8.59. The fault page empty, no lamp with the engine running.
+    158,546 → 158,615 km.
+  - *not known:* whether thirty teeth help four level cylinders; whether the knock
+    comes again, and whether the tank filled since `132` has a part in it.

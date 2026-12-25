@@ -52,3 +52,7 @@ cap,image,t0,min,oil,f1,f3,f4,f2,d1,d3,d4,d2,w1,w3,w4,w2,n
 115,cylb-adv8-swing6-throttle-gate-wot4-air-target-closed-tel8,2666,11.4,97,129,136,133,130,2.23,-0.11,0.28,-2.40,10,10,6,3,4533
 135,cylg-adv8-swing6-throttle-gate-wot5-air2-target-closed-cut-cap-tooth-vent-tel9,0,25.1,97,130,136,135,127,1.93,4.00,1.13,-7.06,15,4,0,20,10005
 135,cylg-adv8-swing6-throttle-gate-wot5-air2-target-closed-cut-cap-tooth-vent-tel9,1966,6.4,97,132,135,131,130,3.84,-0.61,-1.06,-2.17,2,0,2,0,2562
+136,cylg-adv8-swing6-throttle-gate-wot5-air2-target-closed-cut-cap-tooth-vent-tel9,3024,9.8,102,127,137,136,128,6.07,0.10,-4.48,-1.68,5,1,0,4,3912
+136,cylg-adv8-swing6-throttle-gate-wot5-air2-target-closed-cut-cap-tooth-vent-tel9,4824,14.7,108,128,137,132,131,2.22,1.41,-0.63,-3.00,2,4,6,0,5855
+137,cylg-adv8-swing6-throttle-gate-wot5-air2-target-closed-cut-cap-tooth-vent-tel9,0,25.6,100,128,137,132,131,3.19,-0.07,0.34,-3.47,6,4,2,1,10193
+138,cylg-adv8-swing6-throttle-gate-wot5-air2-target-closed-cut-cap-tooth-vent-tel9,0,24.9,98,131,140,131,126,9.99,2.43,-2.91,-9.51,5,0,5,41,9944

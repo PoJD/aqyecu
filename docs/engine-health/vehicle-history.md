@@ -109,6 +109,7 @@ symptom in `docs/` is dated after it, with a working lamp.
 | At 23–24 Dec 2026, night | **158,379 → 158,494 km**, release 10's first drive and the search over CAN (the bus, 0x520, captures `120`–`130`) |
 | At 24 Dec 2026, about 04:30 | **158,497 → 158,520 km**, release 11's first drive (the bus, 0x520, captures `131` and `132`) |
 | At 25 Dec 2026, about 04:40 | **158,530 → 158,544 km**, release 12's first drive (the bus, 0x520, captures `133`–`135`) |
+| At 25–26 Dec 2026, night | **158,546 → 158,615 km**, release 12's drive by the protocol (the bus, 0x520, captures `136`–`138`) |
 | **Covered in ownership** | **29,800 km over 9.1 years** (to 12 Nov 2026), about 3,300 km a year *(derived)* |
 
 Odometer at the start of each year, from the owner's expense sheet

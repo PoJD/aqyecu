@@ -7352,7 +7352,7 @@ quicker pace the program idles the same.
 
 | | `IdleHealth` | steps | slow swing | 2–4 Hz | falls | |
 |---|---|---|---|---|---|---|
-| the last tooth heard (C42) | −27 | −14 | −13 | −33 | −42 | never run |
+| the last tooth heard (C42) | −27 | −14 | −13 | −33 | −42 | never run then; in release 12 |
 | … and the curves halved | −30 | −16 | **+18** | −38 | −38 | never run |
 | … and the lambda swing 6 / 4 | −27 | −14 | −20 | −33 | −42 | never run |
 | … and the spark 3° earlier | −22 | −10 | **+67** | −31 | −23 | never run |
@@ -7405,8 +7405,9 @@ the write, the car's answer inside one stop, `135`):
   rpm where what no forecast from the strokes before has is 2.4; the car's at 2.47
   with the trim running.
 - **`135` is not measured into the twin's table**: half its stop ran on the old
-  law and the trim moved after it. Release 12's line stands in the table since
-  25/12; the first whole warm stop on it is the one to `measure`.
+  law and the trim moved after it. **The first whole warm stop on release 12 is
+  `136`'s, in the table since 26/12**: the burn's own scatter 1.03 of the others', the
+  grade 1.5 % under the car's with it and 8 % under without.
 
 **What the slow one showed of the arrival** (off the warm idle its engine is
 *reasoned*, the program is the real one): **the swing of an engine that hangs over

@@ -91,4 +91,7 @@ cap,kind,n_warm,n_floor,n_swell,a1,a3,a3_floor,a3_swell,a4,a2,b1,b3,b4,b2,event_
 132,capture,19,19,0,2.41,1.04,1.04,,0.12,-2.54,2.55,2.67,2.64,2.45,"release 11 written: the fuel and the spark found by driving in the maps, the trim's centre moved","zapsána verze 11: palivo a předstih nalezené jízdou v mapách, střed trimu posunut"
 134,capture,13,13,0,1.69,1.79,1.79,,-1.77,-0.60,2.10,2.01,1.88,2.01,"release 12 written: the crank's last tooth in the idle's timed spark (tooth48), the coils' interrupt mended, the venting valve's test opened more gently","zapsána verze 12: poslední zub klikového kola v časovaném předstihu volnoběhu (tooth48), opravené přerušení cívek, mírnější test odvětrání nádrže"
 135,capture,87,87,0,3.25,3.73,3.73,,1.46,-3.80,1.93,1.67,1.76,2.02,,
+136,capture,95,95,0,2.99,1.89,1.89,,-1.27,-1.73,2.00,1.97,1.84,1.97,,
+137,capture,57,57,0,3.00,-0.22,-0.22,,0.36,-3.38,1.79,1.88,1.69,1.76,,
+138,capture,54,54,0,11.26,3.21,3.21,,-1.99,-9.23,1.71,1.40,1.89,2.57,,
 45,gas,5,0,0,1.31,-17.30,,,-2.80,1.62,1.21,1.98,1.45,0.55,,

@@ -40,7 +40,7 @@ bytes on 0x604 are one of the instruments ([`docs/firmware/frames.md`](https://g
 
 ---
 
-## Where it stands — 25 December 2026
+## Where it stands — 26 December 2026
 
 *Only the current state. What was done and measured, day by day, is
 `idle-log.md`; each result is in the evidence of its symptom and
@@ -51,8 +51,8 @@ of 2–8/12, canfuel's [`d8cbf35:docs/engine-health/open.md`](https://github.com
 
 **The image in the ECU:
 `cylg-adv8-swing6-throttle-gate-wot5-air2-target-closed-cut-cap-tooth-vent-tel9`,
-release 12** (written 25/12, about 03:14, `1adba47d…be3f`, over release 11; *Last
-done*, below): release 11's maps to the byte with **the idle's timed spark told the
+release 12** (written 25/12, about 03:14, `1adba47d…be3f`, over release 11; *Before
+it*, below): release 11's maps to the byte with **the idle's timed spark told the
 crank's last tooth** (`tooth48`, in force by itself, release 11's idle one request
 over CAN away), the coils' interrupt mended and the venting valve's test opened more
 gently. **The image before it,
@@ -189,7 +189,7 @@ lower, at times still 60 to 70, and anything else worth mending; the captures
   in release 12 and passed its first run (`../../ecu/README.md`).
 - **What the ECU could still give the idle** was its spark stabiliser given the last
   tooth's speed: **release 12, in the car since 25/12 and read the same night — the
-  steps from stroke to stroke 15 % smaller within one stop** (*Last done*, below; S1,
+  steps from stroke to stroke 15 % smaller within one stop** (*Before it*, below; S1,
   *The last tooth read on the car*).
 - **Gone through and found in order**: full throttle, the cruise, the
   injectors, the probes, the transient fuel, the start and the warm-up (S4,
@@ -199,12 +199,33 @@ lower, at times still 60 to 70, and anything else worth mending; the captures
 - **The owner's answers on it, late the same evening**: the stand after every
   write into the plan; of `../proposals.md`, C39 (each stop of the trim begun on
   the centre) and C46 (the idle's spark three degrees earlier) closed, C30's
-  last step (the released pedal's spark at a load of 22) dropped, a captured
-  cold start postponed; **S30 and S31 stay two symptoms, and the stroke lost at a
+  last step (the released pedal's spark at a load of 22) dropped; the captured cold
+  start postponed then is `136`'s; **S30 and S31 stay two symptoms, and the stroke lost at a
   quick closing stays a note under S3**.
 - **No symptom and no hypothesis added, the ranking unchanged.**
 
-**Last done — release 12 written, and its idle set against release 11's within one
+**Last done — release 12's captured drive, and the injection's end tried ten and
+thirty teeth earlier** (25/12 21:34 to 26/12 00:17, `136`–`138`, 69 km; `idle-log.md`).
+- **The idle as calm as it has been read behind a drive** (S1, *The protocol's stop on
+  release 12*): the stop's grade 31 for 38 before release 12, the third lowest of 91, its
+  last fifteen minutes 27, the lowest of 39 such; no swell; `137`'s stop 25, the lowest
+  of all. "Not shown" by one drive, as was written before it.
+- **The injection ended ten teeth earlier does nothing** (+0.7 ± 2.2 % of the steps);
+  **thirty is not decided** (−3.1 ± 3.4 %, `IdleHealth` 38.8 → 36.2), and what it gained
+  stood on cylinder 2, lean in that stop (S1, *The injection's end tried*).
+- **What the four need has moved**: 1 asks for some four steps less than over the days
+  before and 2 for three more, 3 for two more and 4 for two less; the trim's reach is
+  on its stop most of the time now (S1, *What the four ask for since release 12*).
+- **The knock in cold air came up**: 17 in 175 s at 4,800–5,900 rpm under 12 °C, all on
+  2 and 3, on the spark that had given two in 188 s; none in warm air (S4, *Release
+  12's drive*). The first drive on which the row at 5,000 rpm is over his limit.
+- **Cylinder 4 pays for its fuel at a light load, with the A/C off as well** (S4, the
+  same place). The mixture in 5th level. An ordinary cold start is no rough one (S1,
+  *The first half minute of a cold start*).
+- The fault page empty, no lamp with the engine running; 032 −1.56 / +4.69 → −5.47 /
+  +8.59. **No symptom and no hypothesis added, the ranking unchanged.**
+
+**Before it — release 12 written, and its idle set against release 11's within one
 stop** (25/12, about 03:14 the write, 03:23–04:39 `133`–`135`, 14 km; `idle-log.md`).
 - **The new law is worth what the desk said** (S1, *The last tooth read on the car*):
   the ECU itself went between the two idles 64 times in 24.6 minutes of one warm stop
@@ -231,10 +252,8 @@ stop** (25/12, about 03:14 the write, 03:23–04:39 `133`–`135`, 14 km; `idle-
   left of the steps is the burns' own. **Off the idle the law has nothing to take**
   (S3, *The misfires counted while driving*): three of four counts in driving follow
   the pedal's release within a second, and a knock wants spark taken, not given.
-- **Still due**: the drive by the protocol — a warm stop of 25 minutes behind a
-  drive, the trim's four over it, and what `132` left of release 11.
 
-**Before it — release 11 written and driven once** (24/12, 03:38 the write,
+**Before that — release 11 written and driven once** (24/12, 03:38 the write,
 03:44–04:27 `132`, 23 km in the rain; `idle-log.md`). One pull and half a second
 of another, the A/C on for 21 minutes, a warm stop of ten.
 - **What it was built for holds as far as it was driven**: the four's mixture
@@ -250,7 +269,7 @@ of another, the A/C on for 21 minutes, a warm stop of ten.
   was not driven.**
 - The fault page empty; 032 0 / 0 → −6.25 / +7.03. **The ranking unchanged.**
 
-**Before that — release 10's first drive, then the fuel and the spark sought
+**And before — release 10's first drive, then the fuel and the spark sought
 over CAN in one night** (23/12 22:51 to 24/12 01:59, `120`–`130`, 115 km, the
 captures alone; `idle-log.md`). *The owner*: one hesitation in the whole night,
 1st to 2nd on a wet road with the ESP lamp blinking, all else fine — **S32
@@ -1181,12 +1200,10 @@ switch itself — was `../proposals.md` C30 and, since its drive, release 9 (abo
 **and C30 with its last step, the column at load 22, dropped by the owner late the same evening**: a softer spark with the
 pedal let go is refuted for S31 (S31, below; `../proposals.md`, *Declined*).
 
-**Next** (`plan.md` Part 1): **release 12's captured drive by the protocol** — the
-warm stop of 25 minutes with nothing touched, the trim's four over it — and with it
-what `132` left of release 11, whose maps it keeps: the pulls in warm intake air and a
-light pedal with the A/C off for cylinder 4. **After its warm stop, at the same stand,
-the injection ended ten teeth earlier set against `tooth48` by the ECU itself**, no
-write (*the owner*, 25/12; H13). **Beside it, at any warm standing
+**Next** (`plan.md` Part 1): **the injection ended thirty teeth earlier once more**, at a
+warm stop where the trim has levelled the four first, no write (H13); nothing is kept
+until then. Whether an image is made, and of what, waits for *the owner* (26/12;
+`../proposals.md`, *Read on release 12's drive*). **Beside it, at any warm standing
 idle, the ribbed belt's tensioner filmed while the lights and the rear window's
 heating are switched five times** (*the owner*, 24/12; the phone alone). **The converter is on 9.0 since the evening of 25/12, the display on its file with it**
 (*the owner*: all in order; 8.0 from the night before until then, 7.4 before that, 7.5 never
@@ -1362,8 +1379,84 @@ ECU itself: 64 blocks of 23 s in one warm stop, A B B A …, the trim held at 13
   electrical load*, below); the law answers it sooner.
 - **What it does to the ECU's own figures**: S3, *The roughness under the last tooth's
   law*.
-- **Still to be read**: a warm stop behind a drive and the trim's four over it
-  (`plan.md`, *Next*).
+- **A warm stop behind a drive and the trim's four over it**: next.
+
+**The protocol's stop on release 12** (`136`, 25/12 late night; *measured*;
+`changecheck.py check 136 --before 108,109,115,120,130,132`, `abtest.py`,
+`idletwin.py`). An hour's drive, 20.5 minutes at the idle, ten pulls, then 26.7 minutes
+with nothing touched, `tooth48`, the trim running, the intake air to 52 °C.
+- **The grade 31 for 38, "not shown"**, as foretold of one drive; the third lowest of
+  91 captures. Minutes 10 to 25 grade 27, the lowest of 39 such stops; the calmest
+  minute 22; weak strokes 1.1 a thousand; no swell. All four's scatter 2.68 rpm for
+  3.07, not shown either; the speed, the fuel, the air, the advance and the slow swing
+  as predicted. The stop `137` begins on, the same one going on: 25, the lowest of 92.
+- **The idle's twin holds**: release 12 is 1 % off the stop's grade with this stop's own burn, 8 %
+  low with the burn of the other images (`idletwin.py score`; its usual miss 9 %).
+- **The trim's four, 1 / 2 / 3 / 4**: 131 / 127 / 136 / 134 → 127 / 128 / 137 / 136 over
+  the first stop → **128 / 131 / 137 / 132 at the end of the second**, the
+  means at −0.11 / +0.33 / −0.26 / +0.07 units. Each byte within a step of where they
+  stood on releases 10 and 11, but **2 at its reach for the stop's last 24 minutes: the
+  miss as it was written** (ten minutes together).
+- **The mixture inside the pairs by the front probe** (`probecyl.py --windows 5`, in
+  steps of the fuel factor, 1 less 4 / 2 less 3): −12.2 / −10.0 in the first stop, −7.4 /
+  −4.6 in the second, −6.6 / −5.3 on `137`, −3.5 / −9.1 on `138`. The four level by the
+  crank are not level by the probe, as before.
+- 2.35 of the ECU's misfires a minute, no yardstick across the law (S3).
+
+**The injection's end tried** (C20; `137`, `138`; `tools/abtest.py`; predicted: nothing
+to 5 % of `IdleHealth`). `tooth48` against itself with the injection ended ten, then
+thirty teeth earlier, 64 blocks each, both on the last tooth, so the ECU's own roughness
+is a yardstick here. The differences ± 95 %:
+
+| | ten teeth (`137`) | thirty (`138`) |
+|---|---|---|
+| the steps from stroke to stroke | +0.7 ± 2.2 % | −3.1 ± 3.4 % |
+| `IdleHealth` | 25.9 → 26.6 | 38.8 → 36.2, −6.7 % |
+| the order's four quarters | 26.9/28.2, 24.5/25.1, 25.8/27.1, 26.5/26.4 | 36.2/33.3, 38.1/34.0, 39.1/38.0, 41.5/39.1 |
+| the ECU's mean roughness on 1 / 2 / 3 / 4 | −0.01 / −0.07 / +0.06 / +0.02 | +0.10 / **−0.19 ± 0.05 (one error)** / +0.07 / +0.01 |
+| the tool's verdict | no difference | not enough yet |
+
+- **Ten teeth: nothing**, on a stop as calm as any. What *the owner* saw on the page, one
+  ahead and then the other, is chance: the quarters show no trend.
+- **Thirty: a hint, by the plan's rule once more** (3 to 7 %). All four quarters lean the
+  same way. **But the gain is cylinder 2's alone**, and the trim, waiting while an order
+  runs, held 2 at 126 with 131 about its need: 2 was lean and the roughest throughout
+  (+1.2 units, 5.9 misfires a minute; after the order the trim took it back to 131). *Reasoned*: more time to evaporate helps a lean
+  cylinder; it need not help four level ones.
+- **What differed between the two**: the intake air 21 → 57 °C for 51 → 64, and the four
+  the trim stood at when the order began — level on `137`, 2 short on `138`. Not only the
+  air, as *the owner* has it.
+- **For H13 nothing**: 3 and 4, the cylinders it would name, gain nothing at ten or at
+  thirty.
+
+**What the four ask for since release 12** (26/12, *the owner's* question whether the
+trim's reach of four steps is too narrow; the 29 warm stops of `115`–`138`, 4.3 hours,
+the ECU's evaluations, the rule replayed on each cylinder's need, 0.15 of a unit a step;
+*measured* and *modelled*). The byte each cylinder asks for, medians, and the share of
+the trim's windows in which at least one asks for more than four steps from the centre
+131 / 127 / 136 / 134:
+
+| | 1 / 2 / 3 / 4 | over 4 steps | over 5 | over 6 |
+|---|---|---|---|---|
+| `115`–`135` | 131 / 129 / 136 / 133 | 4 % | | |
+| `136`–`138` | **127 / 132 / 138 / 131** | **86 %** | 38 % | 16 % |
+
+- **He is right: the reach holds now**, and it did not until this night. How far off
+  their targets the four stand, on `136`–`138`, units: 0.158 as it is, 0.112 with a reach of
+  six, 0.110 with eight. A centre moved to where they ask, 128 / 131 / 137 / 132, with the
+  reach of four as it is, does as much (0.109 to 0.113 on `135`–`138`).
+- **In the first three minutes of a stop the reach does nothing** (0.231 → 0.233); a window
+  a quarter as long does (0.144; C48). Both together 0.139, and 0.093 over `136`–`138`.
+- **What it costs is small**: `137` stood at the reach with 2 left at +0.3 units and was
+  the calmest stop on file.
+- *Reasoned*, how much of it is the law's: under the last tooth the ECU reads a weak
+  cylinder weaker and the one after it, 2 and then 1, smoother (S3), which moves the need
+  just this way. The crank's own levels agree in the direction, 1 strong and 2 weak. *Not
+  known*: whether it is the engine, the tank or the night; three captures of one evening.
+- **2 is the weak cylinder after a pull and 1 was at `137`'s last arrival**: +0.8 units and
+  27 misfires in two minutes, until the trim's two steps. What is asked for changes
+  inside minutes, which a reach does not answer and a quicker trim does.
+- What could be done: `../proposals.md` C54, C48.
 
 **The jumps to 60 and 70** (24/12, *the owner*: at times 30 and lower, at
 times still 60 to 70; *measured* on releases 6 to 11, 231 minutes of warm
@@ -1738,10 +1831,11 @@ working drive clears, H13, H18).
 - **From 41 °C the idle is as calm as warm**: 40 to 60 at 41–70 °C since `76`,
   where the factory's maps had 117 to 124. The warm-up's mixture stands within
   −4 and +3 %; driving off cold shows no hesitation and no deeper dip.
-- *Not known*: an ordinary cold start on release 11, the learnt air and the
-  crank wheel's kept from the drive before: none is on record. **A captured one
-  is postponed** (*the owner*, 24/12 late evening); what it would bring is in
-  `../proposals.md` C50.
+- **An ordinary cold start, the learnt air and the crank wheel's kept from the drive
+  before** (`136`, coolant 17 °C, release 12): the grade 53 / 75 / 70 at 5–15 / 15–25 /
+  25–35 s, inside the milder five's 22 to 65 and a little over; the air about 6.0 g/s, the
+  spark from 5° to 2.6° after the dead centre, driven off after some 35 s. **So the
+  rough ones are the starts after a write**, the learnt air at nought. One start.
 
 **What comes before a dip, and what a dip is** (`dipcontext.py`,
 `dipshape.py`). The ECU has trimmed the charge about 1 % just before a dip
@@ -3769,6 +3863,8 @@ rougher**:
   (0x6B4), 014, the display's DrvMisfIdle, Rough1–4, DrvWeakCyl and DrvWeakBy. *Reasoned*:
   for the same burns the count is the same or somewhat higher; a burn that fails
   altogether counts as before.
+- **With the four not level it counts more** (25/12, `136`): 2.35 a minute over the
+  protocol's stop, 5.9 on 2 alone while `138`'s order held it lean.
 - ⚠ **S3's closing rule reads 014**, which counts on this roughness: under the law the
   same engine stands a little further from a zero. The rule is the owner's.
 
@@ -3804,7 +3900,9 @@ with the ECU's frame, `90`–`134`, 46 of them, 355 minutes with the car moving;
 - **The crawl with the pedal up, under 1,024 rpm, has the law already** (the
   stabiliser comes on there as at a standstill): on `134` the speed shook by 11.6 rpm
   about its second's mean there (25 s), inside the 9.1–18.6 of the twenty drives
-  before. Nothing seen of it in S30; the protocol's drive has more of it.
+  before. Nothing seen of it in S30. `136` and `137` by a scratch script of another
+  measure, 24.6 and 15.3 rpm beside 23.1 on `120`, 30.3 on `132` and 14.1 on `134`:
+  nothing there either.
 - **The knock**: `../proposals.md`, *Declined* — the law gives spark to a slowing
   crank, a knock wants it taken; at full throttle the spark is set by angle off single
   teeth already, and a step of it is 0.1–0.6 % of torque.
@@ -5476,7 +5574,50 @@ under 12 °C 25.6 s with the one knock. With the search's 63 s at that row's one
 (*The spark over CAN*, below) one knock in some 71 s, 0.14 a 10 s, inside his limit
 of 0.3 — too few seconds to say more. b7 at full throttle 191 at 4,500 rpm: the air
 mass meter's state high. Five reopenings, none slow (the longest 0.15 s). **The knock
-in warm air, the plan's question, was again not driven.**
+in warm air, the plan's question, was again not driven**; it was on `136`, next.
+
+**Release 12's drive** (`136`, 25/12 late night; release 11's maps; `ecuframe.py
+--knocks`, `tunestep.py`, `tipinscan.py`, scratch scripts). Eighteen pulls. *Measured*:
+
+| full throttle at 4,800–5,900 rpm, the intake air | s | knocks | a 10 s |
+|---|---|---|---|
+| under 12 °C | 174.5 | 17 | **0.97** |
+| 12–20 °C | 57.9 | 1 | 0.17 |
+| 20–30 °C | 18.1 | 0 | 0 |
+| 30 °C and over | 7.1 | 0 | 0 |
+
+- **All of them on 2 and 3**, twelve and seven with the one at part throttle (2, 2,576 rpm,
+  `A6` 68); 1 and 4 none. 3 to 4.5 °CA at a time, one cylinder, put back within seconds.
+  At 4,300–4,800 rpm none in 96 s.
+- **Warm air is answered**: no knock over 20 °C, 25 s of it at the row and the pulls after
+  the quarter of an hour's idle — the prediction of release 11 borne out as far as so few
+  seconds say.
+- **The row at 5,000 rpm is over his limit of 0.3 on this drive** (0.62 a 10 s at
+  4,800–5,300, `tunestep.py`: go back a step), **on the spark that had not been**: 22.5°
+  there as on `94`, `97`, `98`, `107` and `134`, and at 5,300–5,900 rpm 24.0° for the 25.5 to 27
+  of those. Under 12 °C at 4,800–5,900 rpm: 2 knocks in 188 s on `94`–`101`, none in 82 s on
+  `102`–`116`, 3 in 88 s on `120`–`130`, 1 in 27 s on `134`.
+- **Not the mixture**: the front probe 0.88 V at full throttle, the injection for the air as
+  on every drive before (388.6 for 387 to 390), and the maps feed all four alike there from
+  4,000 rpm. Fuel is no answer.
+- **What was different**: the largest charge on file, 529 mg a stroke for some 500 (`A6` 144
+  for 140), and the hottest oil, 107.4 °C; one pull of 93 s in 5th — but the rate is 0.7 to
+  0.8 in a pull's first twenty seconds already, 1.3 after forty. `120` had such a charge
+  and 2 in 73 s. **The tank was filled between `132` and `134`** (3 to some 51 litres by
+  the bus). *Not known* which of these it is; one drive.
+- **The spark's step** (*by the ECU's own maps*): one back in the row at 5,000 rpm costs 0.3
+  to 0.5 % of torque there. The knock control holds it meanwhile. No image is called for;
+  a second drive in cold air says whether it repeats.
+- **The mixture level in 5th**: 1 less 4 +0.1 ± 0.3, 2 less 3 0.0 ± 0.3 of a step, 422 s.
+- **Cylinder 4 at a light load, the A/C off: the fuel's doing.** Its mean roughness 1.03
+  units (`137` 1.01) where 1.0 to 1.3 was predicted for the fuel and under 0.8 for the A/C. At
+  a steady open pedal, `A6` 22–48, 1,800 rpm and over: **five counts on 4 in 838 s on six
+  drives before its four steps went, 22 in 836 s on five drives since**; 15 of them `136`'s,
+  mostly at 2,050–2,450 rpm and `A6` 34–42; none on the others (`../proposals.md` C41).
+- **Twelve reopenings, none slow from 4,000 rpm; one slow lower down**: 2,031 s, 3rd, 0.93 s
+  from 3,090 rpm, 8 % missing, the cap clear — the kind known from 2nd (`refuted.md` D20).
+- b7 190 at full throttle: the air mass meter's state high. The air a stroke the highest of
+  60 captures.
 
 **The spark over CAN** (the same night, `120`, `128`–`130`; `tools/tunestep.py`;
 full throttle in 4th and 5th where the step acts; a step 0.75 °CA earlier).

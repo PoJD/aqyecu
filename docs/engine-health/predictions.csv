@@ -304,3 +304,10 @@ release11,132,2026-12-24,,misf_ecu,=,0.781,1.096,,not read,120,the capture's fig
 release11,132,2026-12-24,,rpm,=,795.9,795.4,0.10,hit,120,the capture's figure as changecheck.py measure takes it
 release11,132,2026-12-24,,wot_b7,=,,,,not read,,the capture's figure as changecheck.py measure takes it
 release11,132,2026-12-24,,wot_mg,=,515.4,517.9,-0.14,hit,120,the capture's figure as changecheck.py measure takes it
+release12,136,2026-12-25,,advance,=,9.25,9.47,-0.31,hit,108 109 115 120 130 132,the capture's figure as changecheck.py measure takes it
+release12,136,2026-12-25,,air,=,2.851,2.798,0.71,hit,108 109 115 120 130 132,the capture's figure as changecheck.py measure takes it
+release12,136,2026-12-25,,common_all,-,2.684,3.069,-1.66,not shown,108 109 115 120 130 132,"every warm standing stop's half-minute windows, pooled (swellscan.floors)"
+release12,136,2026-12-25,,fuel_lh,=,0.989,0.963,0.49,hit,108 109 115 120 130 132,the capture's figure as changecheck.py measure takes it
+release12,136,2026-12-25,,grade,-,31.4,37.5,-0.61,not shown,108 109 115 120 130 132,"every warm standing stop's half-minute windows, pooled (swellscan.floors)"
+release12,136,2026-12-25,,hunt_rpm,=,3.037,3.602,-1.10,hit,108 109 115 120 130 132,the capture's figure as changecheck.py measure takes it
+release12,136,2026-12-25,,rpm,=,798.2,796.9,0.37,hit,108 109 115 120 130 132,the capture's figure as changecheck.py measure takes it

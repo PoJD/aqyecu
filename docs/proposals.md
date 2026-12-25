@@ -29,7 +29,7 @@ at home. A symptom or hypothesis by its number (S1, H13) is `open.md`'s.
 
 ---
 
-## Where the work stands, and what holds it up — 25/12/2026
+## Where the work stands, and what holds it up — 26/12/2026
 
 **The image in the ECU holds the symptom, not the cause**:
 `…-air2-target-closed-cut-cap-tooth-vent-tel9`, release 12, a fuel factor for each cylinder,
@@ -56,7 +56,7 @@ and the scan's place sent. **Release 12 is in the car** (written 25/12, about 03
 taken into it, **which the car showed to be worth what the desk had said — the steps
 from stroke to stroke 15 % smaller, `IdleHealth` 38.8 → 28.7 in one stop** (C42 to C44,
 done: `ecu/README.md`, *The idle's settings, tried against each other*); its drive by
-the protocol, with what is left of release 11's second drive, is the plan's next. **No
+the protocol is read (25/12 late night, `136`–`138`: *Read on release 12's drive*, below). **No
 image is written before it has run whole at the desk and passed** (*the owner*,
 23/12: `ecu/preflash.py`); no audit, the auditor's credits have run out. After
 it comes the spring's session (`plan.md` Step 3).
@@ -126,7 +126,7 @@ what could still calm the idle. **Late the same evening** (*the owner*, on the
 day's reading): **C39's stop begun on the centre and C46 closed, C30's column at
 load 22 dropped** — C30 is gone with it — (*Declined*, below); **C45's stand after
 every write taken into `engine-health/plan.md`**, its byte not needed with it; C53
-stays "not now"; the captured cold start C50 waits for is postponed.
+stays "not now"; the captured cold start C50 waited for came the next day (`136`).
 
 **The idle read whole, the same day** (*the owner*: more time on it, the idle now
 and then at 30 and lower and still jumping to 60 and 70, and whatever else in the
@@ -152,8 +152,8 @@ S30; S31) and `ecu/README.md` (five sections from *When the fuel is injected* on
   same evening: one stand after every write (`engine-health/plan.md`, *After every
   write*; was C45; done on the car for the first time 25/12, `134`).
 - **C20**, the injection's end, a few per cent at best and unknown: **taken into the
-  plan by him 25/12**, tried with no write after release 12's drive
-  (`engine-health/plan.md`, *Next*, *The injection's end — why*).
+  plan by him 25/12**, tried with no write after release 12's drive: ten teeth earlier
+  nothing, thirty once more (`engine-health/plan.md`, *Next*, *The injection's end — why*).
 - C47 to C53 are small, uncertain, or only on top of something else; each says why.
 - **Gone through and in order, nothing to change**: full throttle, the cruise, the
   injectors, the probes, the air path, the start and the warm-up
@@ -181,15 +181,30 @@ the last tooth in the spark could help in driving, the misfires and the knock).
   in the swing; a higher target, 5 points of a hundred (tried, `refuted.md` D9). C47:
   `135` ended with the intake air at 60 °C and its last five minutes the calmest; no
   need seen. C48, C50 and C53 as they stand. **C20 is the one lever on the burn
-  itself not tried; release 12 tries it with no write, and it is in the plan.**
+  itself; release 12 tries it with no write, and it is in the plan.**
 - **To watch, no change asked**: the trim under the law. The ECU's roughness scatters
   a fifth more and the four went to 131 / 130 / 135 / 132 on `135`; by the front probe
   the mixture inside the pairs came from 9 and 8 steps apart to 4 and 5 as the trim
   ran again, and 2's work from −7 % to −2. Where the four rest, and whether the trim's
-  target (0.3 units for 1 and 3, set on the old law's roughness) still fits, is the
-  protocol's stop's to say.
+  target (0.3 units for 1 and 3, set on the old law's roughness) still fits, was the
+  protocol's stop's to say: at 128 / 131 / 137 / 132, 2 at its reach (C54).
 - **Off the idle the law has nothing to take** (*Declined*, below;
   `engine-health/open.md` S3, *The misfires counted while driving*).
+
+**Read on release 12's drive, 26/12** (`136`–`138`; *the owner*: no new image without his
+word — what would be changed, and why, and then it waits). **No image is worth making for
+any one of these; nothing measured asks for one now.** Were one made, by what the drive
+gave, strongest first:
+1. **C41**, a step or two of fuel back on 4 at a light load: its price is shown with the
+   A/C off as well, four times the counts.
+2. **C54 with C48**, the trim's centre or reach, and a quicker trim: the four ask for more
+   than the reach gives, and the quicker trim takes the first minutes of a stop.
+3. **C55**, the spark in the row at 5,000 rpm a step back — once a second drive in cold
+   air has shown the knock again.
+4. **C21** where its bank is opened anyway.
+- **Not carried by the drive**: C47 (the intake air at 64 °C on `137`, the calmest stop on
+  file), C49, C51, C52, C53 (no new need seen), C50 (an ordinary cold start is no rough
+  one).
 
 **Read against what is sold** (*the owner*, 22/12 night: the converter,
 the display and the ECU's images held against the vent gauges, trip
@@ -537,6 +552,10 @@ steady open pedal the ECU counted 18 misfires in 355 minutes, 15 of them 4's at
 1,860–2,400 rpm and a load of 33–49 — 11 in the 315 minutes before release 11, 3 in
 `132`'s 26, none in `134`'s 13 (`engine-health/open.md` S3, *The misfires counted
 while driving*). So 4 was the steady pedal's cylinder before its four steps went.
+**The second drive, the A/C off** (`136`, 25/12; `engine-health/open.md` S4, *Release 12's
+drive*): it was the fuel. 4's roughness 1.03 there, and counts at `A6` 22–48 from 1,800 rpm **1.6
+a minute on the five drives since its four steps went for 0.36 on six before**. **The first
+thing to go into an image, if one is made**; still nothing he feels is tied to it.
 
 ### C47. The idle's spark given back on warm intake air
 
@@ -562,7 +581,9 @@ wants cannot be foretold (was C39, *Declined*), only followed faster: the trim's
 point lower, the time at 60 and more 0.5 ± 0.35 of a point less, in a stop's first 90 s
 10.5 % for 13.2, for 73 steps an hour in place of 45. Four levelled perfectly would
 leave 2.0 % for 3.1, so **the trim has most of what a trim can give already.** It is code
-of ours turned, not a byte. **Not now**; a rider if the trim is opened for something else.
+of ours turned, not a byte. **Asked again 26/12** on the 29 warm stops of `115`–`138`: how
+far off their targets the four stand 0.145 → 0.113 of a unit, in a stop's first three
+minutes 0.231 → 0.144. **A rider**, with C54.
 
 ### C49. The spark at a light load, brought nearer the ECU's own best
 
@@ -599,13 +620,10 @@ of a cold start*). Two ways to less of it:
   *against*: it acts at every return to the idle 30 rpm over the target, and a deeper dip
   there has not been modelled.
 
-**Not now**: no ordinary cold start on release 11 is on record — with the learnt air kept
-the first half minute may be calm as it is. **A captured one would say**: an ordinary
-cold start, no write and no clearing since the drive before, captured from before the
-ignition for two minutes, shows the learnt air kept, the surplus of air that is really
-left, and whether the first 45 s are rough at all now; without it the two gains above
-are a regression's, not a measurement's. **Postponed by the owner, 24/12/2026**: it
-stays here, and neither way is taken up before it. Looked at and *not* proposed: the timed spark
+**An ordinary cold start is on record since 25/12** (`136`, 17 °C, the learnt air kept,
+captured on *the owner's* word, who had postponed it): the grade 53, 75 and 70 in its three
+tens of seconds, where the rough starts after a write had 80 to 150. **Not worth
+taking**, by that one start; to be closed by him. Looked at and *not* proposed: the timed spark
 kept off in the heating (`0x7216` 0 → 1; refuted as the cause) and the heating half as long.
 
 ### C51. The lambda loop's jump cut to a fifth
@@ -665,6 +683,48 @@ and can burn its seat in time (*general*), whatever the idle feels
 like — the spring's session (`plan.md` Step 3, B) is what reads that.
 
 ---
+
+### C54. The trim given more room
+
+*New 25/12 (**the owner**: the reach of four steps widened).* Since release 12 the four
+ask for some 127 / 132 / 138 / 131 on 1 / 2 / 3 / 4, and the trim may go no further than
+four from 131 / 127 / 136 / 134: in 86 % of its windows at least one cylinder wants more,
+for 4 % before (`engine-health/open.md` S1, *What the four ask for since release 12*).
+Replayed on the 29 warm stops of `115`–`138`, how far off their targets the four stand, in
+units of the ECU's roughness:
+
+| | all | a stop's first 3 min | `136`–`138` |
+|---|---|---|---|
+| as it is | 0.145 | 0.231 | 0.158 |
+| the reach 6 | 0.126 | 0.233 | 0.112 |
+| the reach 8 | 0.126 | 0.234 | 0.110 |
+| the reach 4, the window a quarter as long (C48) | 0.113 | 0.144 | 0.140 |
+| **both, 6 and a quarter** | **0.094** | **0.139** | **0.093** |
+
+- **Two ways to the room**: the reach to 6, which the converter's CylConfig cannot show
+  (a digit a cylinder, 5 ± 4), so canfuel changes with it; or **the image's own four moved
+  to 128 / 131 / 137 / 132, the reach as it is**: as good on `135`–`138` (0.109 to 0.113),
+  the display untouched, and wrong again if the need moves back.
+- **More than 6 gives nothing.** With C48 it is worth more than either alone.
+- *Against*: `137`, at the reach with 2 left at +0.3, was the calmest stop on file, so
+  little of `IdleHealth` is to be had; and part of the shift is the ECU's reading under the
+  last tooth's law, not the engine's need. *Not known* whether it stays: one evening.
+
+**A rider for the next image, with C48; no image of its own.**
+
+### C55. The spark in the row at 5,000 rpm a step back
+
+*New 26/12, from `136`* (`engine-health/open.md` S4, *Release 12's drive*). Seventeen knocks in
+175 s at 4,800–5,900 rpm in air under 12 °C, on 2 and 3, over his limit of 0.3 a 10 s; the
+same spark had given two in 188 s. **The change**: the main map's row at 5,000 rpm a step
+of 0.75° later at full throttle (`sparkmap.py recipe … --step`), its neighbour at 5,600 the
+same if the knocks go on above it. *It costs* 0.3 to 0.5 % of torque there. The fuel of 2
+and 3 is no answer: the probe and the maps have the four alike and rich there.
+
+**Only after a second drive in cold air has shown it again**; the knock control holds it
+until then, 3 to 4.5° on the one cylinder. It can be tried over CAN first (`tools/ecutune.py
+--cell "full 5000=-1"`), on his word. *Asked of him*: which petrol went in between 24 and
+25/12.
 
 ## D. A record of every drive
 
@@ -1060,6 +1120,18 @@ the two part on a drive left out.
 training outside the repository; only code, small weights and scores committed.
 *Reasoned*: a day or two for 4 (F11 and F14 in it), one or two sessions for 5. Nothing on the car, and nothing waits for it.
 
+### F16. The live page kept as it was on the night of the orders
+
+*New 25/12 (**the owner**: he liked it and wants it kept).* Two things a scratch script put
+on `tools/livepage.py`'s page that night, into the tool itself:
+- **a message that counts by itself**: minutes down to the end of a stretch, the pulls up
+  as they are made, off the capture, with nothing typed by the session;
+- **during an order, a table of its pairs in the spark tile's place**: `IdleHealth`, the
+  steps and the falls of A and B, and `abtest.py`'s last line.
+
+The script is on the laptop alone, so the next session there would bring it (`git add` of
+a copy) or it is written anew from this. No reading depends on it.
+
 ## G. A new board — closed 18/12/2026
 
 **No revision B** (*the owner*, 18/12/2026, with the review): the board
@@ -1171,8 +1243,8 @@ with its figures: [this file at 9dfa373](https://github.com/PoJD/aqyecu/blob/9df
 - **The ECU stepping the spark by its own knocks, and a numbered set for a tank
   of 95** (was C38) — much code for a spark already found by driving; he drives
   on 100.
-- **The trim's reach from 4 steps to 6** (was C39's second half) — little left
-  for it with release 11's centre, and CylConfig would have to be made anew.
+- **The trim's reach from 4 steps to 6** (was C39's second half) — closed 24/12 as
+  having little left with release 11's centre; **opened again by him 25/12, C54**.
 - **A time on the closed throttle's switch** (was C30's second half) — a patch in
   the factory's own routine that would delay the fuel's cut and the catch of
   the idle too; release 9 reached its aim, the held pedal, another way.

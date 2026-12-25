@@ -205,7 +205,9 @@ class Table(unittest.TestCase):
         self.assertEqual(word, "INSIDE", why)
 
     def test_what_was_never_run_is_said_so(self):
-        self.assertEqual(T.stands(T.rules(tooth=0.2), self.table)[0], "NEVER RUN")
+        self.assertEqual(T.stands(T.rules(older=True), self.table)[0], "NEVER RUN")
+        # the last tooth has been driven since release 12's stop, `136`
+        self.assertEqual(T.stands(T.rules(tooth=0.2), self.table)[0], "INSIDE")
         for k in (dict(target=900), dict(swing=(3, 10)), dict(under=(128,) * 6, over=(128,) * 6)):
             word, why = T.stands(T.rules(**k), self.table)
             self.assertEqual((word, len(why) > 0), ("OUTSIDE", True), k)

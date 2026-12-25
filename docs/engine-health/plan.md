@@ -66,7 +66,11 @@ the first start, the way back proved, the stand after the write, the wheel's che
 the two laws against each other in one stop, step by step: this file at
 [`c28ec5a`](https://github.com/PoJD/aqyecu/blob/c28ec5a/docs/engine-health/plan.md),
 *Next*; what they gave is `open.md` S1, *The last tooth read on the car*, and *Release
-12*, below.
+12*, below. **Its drive by the protocol and the injection's end ten and thirty teeth
+earlier** (25/12 late night; `136`–`138`): this file at
+[`ffaa0cd`](https://github.com/PoJD/aqyecu/blob/ffaa0cd/docs/engine-health/plan.md),
+*Next*; what they gave is `open.md` S1, *The protocol's stop on release 12*, S4,
+*Release 12's drive*.
 
 **The converter's 7.5, 8.0 and 9.0**, flashed and checked on the display by the owner
 (25/12/2026), their reasons and what was to be seen: this file at
@@ -76,44 +80,28 @@ the two laws against each other in one stop, step by step: this file at
 
 # Part 1 — what to do
 
-## Next — release 12's captured drive, by the protocol, and the injection's end tried after it
+## Next — the injection's end thirty teeth earlier once more
 
-The change can move the idle: **the warm stop**. The pulls are not due
-for it; they are here for what `132` left of release 11, whose maps are in release 12
-as they were. **The A/C off throughout; a dry road; every line at the car carries
-`--release 12`.** To the end of step 4 no request over CAN: the idle stays at
-`tooth48`, the trim running.
-1. Before the ignition: the converter out, the USBtin in, its GND lead on, the
-   capture running.
-2. Oil 90 °C; **five minutes held in 5th at 65 to 85 km/h**, then **three
-   minutes at a light pedal, 40 to 50 km/h at 2,000 to 2,500 rpm**.
-3. A quarter of an hour at the idle, then **three to five full-throttle pulls
-   in 4th and 5th to about 5,300 rpm, the first of them straight after it, in
-   warm intake air**.
-4. **The warm stop of 25 minutes with nothing touched**; the four at its start and its
-   end. Then this capture is stopped.
-5. **The injection's end, at the same stop, the engine left running** (about 25
-   minutes more): standing, the pedal let go, the loads as they are and none switched
-   to the end. On his word for this one request:
-   `python tools/ecutry.py --try tooth48 tooth48+early10 --confirm --running
-   --release 12 --out <downloads>/ecutry-early10.txt`. ACCEPTED: a new capture at once,
-   its first minute through `framecheck.py`. Refused or no answer: nothing more sent,
-   and home.
-6. `python tools/abtest.py CAPTURE --lang cs` on that capture as it grows, its last
-   line said. The order ends by itself after 64 blocks and the idle is `tooth48`
-   again. **STOP, or the idle plainly worse to him**: on his word `python
-   tools/ecutry.py --stop --confirm --running --release 12`, the capture stopped for
-   it; driving off ends the order too.
-7. With the MFD back in after it: CylConfig said, and the pages photographed.
-
-**No time for steps 5 and 6**: they go to any later warm stop, the engine warm for ten
-minutes and more, as they stand here. **Nothing is kept that day** whatever they say.
-**At another warm stop after it, the same with `tooth48+early30` in `early10`'s
-place**, the cloud's reading of the first in hand.
+At any warm stop, the engine warm for ten minutes and more; some 40 minutes standing.
+No write, nothing kept that day. The A/C off, every line at the car with `--release 12`.
+1. Before the ignition: the converter out, the USBtin in, its GND lead on, the capture
+   running.
+2. After the drive **ten minutes at the idle with nothing touched**, the loads as they are
+   and none switched to the end, until the trim has left its four alone for two minutes.
+   Then this capture is stopped, the engine left running.
+3. On his word for this one request:
+   `python tools/ecutry.py --try tooth48 tooth48+early30 --confirm --running
+   --release 12 --out <downloads>/ecutry-early30b.txt`. ACCEPTED: a new capture at once,
+   its first minute through `framecheck.py`. Refused or no answer: nothing more sent.
+4. `python tools/abtest.py CAPTURE --lang cs` on that capture as it grows, its last line
+   said. The order ends by itself after 64 blocks and the idle is `tooth48` again. **STOP,
+   or the idle plainly worse to him**: on his word `python tools/ecutry.py --stop
+   --confirm --running --release 12`; driving off ends the order too.
+5. With the MFD back in after it: CylConfig said, and the pages photographed.
 
 ## The ribbed belt's tensioner, filmed — at any warm standing idle, the phone alone
 
-Before the drive above or after it; the MFD stays in, no laptop.
+The MFD stays in, no laptop.
 1. The engine warm (coolant 90 °C and over), neutral, the parking brake on, the
    bonnet open. **Every load off**: the A/C, the lights, the blower, the rear
    window heater, the seat heaters, the radio.
@@ -534,8 +522,15 @@ tooth read on the car*; S3, *The roughness under the last tooth's law*):
   modelled* (3 a step up, 1 and 2 two thirds down): under the law the weak cylinder
   reads rougher and the one after it smoother, and 2 was the weak one.
 - **the stand after the write**: *After every write*, below.
-- **Still to come**, the drive's: the warm stop of 25 minutes with nothing touched, the
-  trim's four at its end, and what `132` left of release 11.
+
+**What the drive by the protocol answered** (`136`, the same day's late night; `open.md`
+S1, *The protocol's stop on release 12*):
+- **the warm stop**: the seven `--expect` as foretold, five as predicted and the grade (31
+  for 38) and the scatter (2.68 for 3.07) "not shown", as one drive should say.
+- **the trim's four: a miss as written.** 128 / 131 / 137 / 132, no byte two steps outside
+  the older stops', but 2 at its reach for 24 minutes together. What follows from it:
+  S1, *What the four ask for since release 12*, `../proposals.md` C54.
+- **what `132` left of release 11**: next section.
 
 **What the first drive may not be read as**:
 - **The first stops after the write hang over the idle speed and ring, whatever the
@@ -598,6 +593,15 @@ and the front probe's contrasts, by setting). 25 minutes know the steps to 1.5 %
 - **Under 3 %**: not worth it by itself.
 - **B rougher**: it stays at `tooth48`, and `early30` is not driven.
 
+**What the two orders gave** (`137`, `138`, 25/12 late night; `open.md` S1, *The
+injection's end tried*): ten teeth +0.7 ± 2.2 % of the steps, **no difference**; thirty
+−3.1 ± 3.4 %, `IdleHealth` −6.7 %, **not enough yet**, so by the rule above the same order
+once more. **What is changed in it**: the four level before it begins. The trim waits
+while an order runs, and on `138` it held cylinder 2 five steps lean of its need; the
+whole gain was 2's. *Predicted* (26/12, *reasoned*): with the four level under 3 %, and
+the injection's end is closed. *Miss*: 3 % and more again, on more cylinders than one —
+then it is kept or not by the first line of the rule, both orders pooled.
+
 **Why `early30` after it**: gain at ten and no more at thirty is the last of the fuel
 coming late; more at thirty is too little time to evaporate. **If neither moves
 anything, the injection's end is closed for good**, and H13 loses this one way of
@@ -628,12 +632,14 @@ not whole is nought (`ecu/m59tune.py`, *The record*) — so release 11 does not
 take release 10's. Every write so far has emptied that memory besides. Step 5
 looks all the same.
 
-**What its second drive was for is driven on release 12**, whose maps are these (*Then*,
-in Part 1; 25/12). **The light pedal there** (step 2) is for cylinder 4: rougher and with
+**What its second drive was for was driven on release 12**, whose maps are these
+(`136`, 25/12 late night). **The light pedal there** was for cylinder 4: rougher and with
 more misfires at `A6` 22–48 over 2,000 rpm since it has less fuel there, but on
 `132` most of that was driven with the A/C on. *Predicted*: its mean roughness
 there again 1.0 to 1.3 units with the A/C off. *Miss*: under 0.8, as before the
-fuel was moved — then it was the A/C.
+fuel was moved — then it was the A/C. **It read 1.03: the fuel's** (`open.md` S4, *Release
+12's drive*, with the rest of what `136` answered here: the mixture in 5th level; no knock in
+air over 20 °C; **the knock under 12 °C 0.62 a 10 s at 4,800–5,300 rpm, a miss of the 0.3**).
 
 **Predicted before it is made** (24/12/2026; what `132` answered is in *After a
 change*, below): `--before 120 --expect rpm=
@@ -1589,15 +1595,15 @@ ranking is.
   to warm it with five pulls, the stand after the write, then the two laws against
   each other in one stop of 44 minutes; what was predicted and what came: *Release
   12*, above). **The order as predicted, the wheel as predicted, the misfire counts
-  against what was written.** No `--record` yet: the drive by the protocol is the
-  one recorded (`--before 108,109,115,120,130,132 --expect grade- common_all- rpm=
+  against what was written.** The drive by the protocol is the
+  one recorded (`136`, below; `--before 108,109,115,120,130,132 --expect grade- common_all- rpm=
   fuel_lh= air= advance= hunt_rpm= --record release12`). `check 135` on the whole
   stop, the first 24 of its 44 minutes half on the old law: the grade 28 (the second
   lowest of 90 captures), the calmest minute 20 and cylinder 3's scatter 2.46 rpm
   (each the lowest read), all four's scatter 2.58 (the second lowest), 0.0 swells an
   hour; **one stop, on the night of a write, no verdict by itself**. `check 134`:
   b7 at full throttle 191 at 4,500 rpm, the meter's state high; one knock in five
-  pulls (`open.md` S4, *Release 12's first pulls*). **The protocol's stop is read for
+  pulls (`open.md` S4, *Release 12's first pulls*). **The protocol's stop was read for
   three things more** (25/12, the research gone through again): where the trim's four
   rest under the law and what the front probe says of the mixture there
   (`probecyl.py --windows 5`; `135` ended at 131 / 130 / 135 / 132, still stepping);
@@ -1607,6 +1613,11 @@ ranking is.
   S3, *The misfires counted while driving*). **The ECU's misfire counts and Rough1–4
   are not held against the captures before the write** (S3, *The roughness under the
   last tooth's law*).
+- **Release 12, the drive by the protocol** (`136`, 25/12 late night, recorded as
+  `release12`): the grade 31 for 38 and the common scatter 2.68 for 3.07 **not shown**, the
+  speed, the fuel, the air, the advance and the slow swing **as predicted**. The twin,
+  its burn from the other images, 8 % under the grade. **Not foreseen**: seventeen
+  knocks in cold air on the spark that had given two (`open.md` S4, *Release 12's drive*).
 - **Step 3, repair A — the soak of 3's and 4's chambers and inlet
   ports, and the EPR flush** (a repair: the pulls and the warm stop
   both): `--expect floor_d3+@H13 swells_h-@H1

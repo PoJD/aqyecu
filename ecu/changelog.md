@@ -147,6 +147,11 @@ in force from the first start; read the same night on `133`–`135`
   opening for the 40 to 55 before, no P0440, and the idle no rougher through it.
 - **The coils' interrupt cannot lose a spark any more** where a tooth falls into the
   start of a charge. At the car's pace it does not lose one today: margin, no cure.
+- **Its drive by the protocol** (`136`–`138`, 25/12 late night): the warm stop's grade 31
+  for 38, the lowest last fifteen minutes on file; the injection ended ten teeth earlier
+  no different, thirty not decided. The trim met its reach on cylinder 2, and in air under
+  12 °C 2 and 3 knocked seventeen times on release 11's spark (`docs/engine-health/open.md`
+  S1, S4).
 - **The converter stays as it is** (neither 7.4 nor 8.0 reads any of the four new
   bytes; its 9.0, in the car since the same evening, shows whether the law is in
   force and switches it by the parking brake). After a write the tuning over CAN stands at nought, its record of release 11

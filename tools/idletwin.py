@@ -118,7 +118,7 @@ def rules(**k):
     wait, mask    the lambda controller's: the hold on one side (a hundredth of a second; lean below nought) and the
               time after a crossing in which none is looked for
 
-    `fresh`, `tooth` and `older` are in no image yet.
+    `fresh` and `tooth` are release 12's (0.23 each, the cap 4.6); `older` is in no image yet.
     """
     r = dict(spark=12.75, under=UNDER, over=OVER, target=780, swing=(6, 20), fresh=0.0, tooth=0.0, cap=9.0,
              older=False, wait=-10, mask=53)

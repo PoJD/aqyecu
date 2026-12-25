@@ -3881,7 +3881,10 @@ meanwhile.
   wish let up by a filter, 0.1 to 0.2 s behind b4 on the six.
 - **2nd gear is another thing**: the slow ones there start at 2,000 to
   3,500 rpm, the cap clear and `A6` at the meter's own load, which
-  climbs as the engine does. Nothing holds it.
+  climbs as the engine does. Nothing holds it. **Seen once in 3rd** (`136`,
+  25/12, 2,031 s: 0.93 s from 3,090 rpm, 8 % missing, no request of the traction
+  control's): the pedal floored from 2,750 rpm after four seconds at a light load, no
+  upshift; the cap well over the load. Told to *the owner*; not what S32 was.
 
 **The fix: release 10** (*the owner*, 23/12: built at once, into the car
 with the next write; `../../ecu/README.md`, *The load's

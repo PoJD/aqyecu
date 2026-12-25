@@ -23,7 +23,7 @@ row here says where it went. Marks as in `open.md`: *owner*, *general*
 
 ---
 
-## Where it stands — 25 December 2026
+## Where it stands — 26 December 2026
 
 *Each reading is in *The readings*, its drive in `idle-log.md`. (The
 full text before 18/12: [lambda-adaptation.md at b511687](https://github.com/PoJD/aqyecu/blob/b511687/docs/engine-health/lambda-adaptation.md).)*
@@ -657,6 +657,7 @@ date; the files `test/fixtures/vcds/vcds-*-032*.csv`):
 | 24/12, 01:34–01:59 | **−7.03 / +7.81 → −6.25 / +8.59** (`130`; **+10.16 at the furthest**) | Sixteen minutes at the warm idle, the intake to 42 °C, pulls in warm air, a calm drive home; the learnt idle air −1.30 g/s |
 | 24/12, 03:44–04:27 | **0 / 0 → −6.25 / +7.03** (`132`, the frame; +7.81 at the furthest) | **Release 11 written** (the four's fuel shares off the idle in the maps, the steps' sum nought): 26 minutes of driving, 21 of the drive with the A/C on, a warm stop of ten minutes, the intake to 27 °C; the learnt idle air −0.28 g/s |
 | 25/12, 03:28–04:39 | **0 / 0 → −4.69 / +3.91** (`134`) **→ −2.34 / +3.91** (`135`, the frame) | **Release 12 written** (no fuel map touched; the idle's spark law): a cold start, 14 minutes of driving with five pulls, the stand after the write, then 44 minutes standing, the intake to 60 °C; the learnt idle air 0 → −1.06 → −1.30 g/s |
+| 25–26/12, 21:34–00:17 | **−1.56 / +4.69 → −3.12 / +3.91** (`136`) **→ −2.34 / +8.59** (`137`; +9.38 at the furthest) **→ −5.47 / +8.59** (`138`) | Nothing written or changed since `135`: 43 minutes of driving with eighteen pulls, two warm stops, then the injection's end tried at the idle and ten minutes of calm driving; the learnt idle air −1.12 → −1.05 → −1.09 g/s |
 
 ## What the data say
 
