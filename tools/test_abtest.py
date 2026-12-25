@@ -134,6 +134,18 @@ class OnTheCarsOwnIdle(unittest.TestCase):
         share = float(steps.split()[-1].replace(",", "."))
         self.assertAlmostEqual(share, -30, delta=6)
 
+    def test_the_czech_report_is_written_whole_where_the_output_is_cp1250(self):
+        """25/12/2026, at the car: the report's last line carries U+2212,
+        which the laptop's cp1250 has not, and the tool died on it with its
+        output in a file."""
+        raw = io.BytesIO()
+        out = io.TextIOWrapper(raw, encoding="cp1250")
+        with mock.patch.object(sys, "stdout", out):
+            code = abtest.main([self.path["calm"], "--lang", "cs"])
+            out.flush()
+        self.assertEqual(code, 0)
+        self.assertRegex(raw.getvalue().decode("utf-8"), r"JE KLIDNĚJŠÍ: kroky B proti A −\d")
+
     def test_the_misfires_are_said_to_be_no_yardstick(self):
         """0 against `tooth48`: under their row, in both languages."""
         for name, row, words in (("same", "the ECU's misfires", "(no yardstick here: "),

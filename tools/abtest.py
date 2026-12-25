@@ -559,9 +559,14 @@ def main(argv=None):
     ap.add_argument("--pairs", action="store_true", help="every pair of blocks as well")
     ap.add_argument("--lang", choices=("en", "cs"), default="en")
     a = ap.parse_args(argv)
+    # The last line's minus is U+2212, which a Windows console or file in
+    # cp1250 has not: the Czech report died on it at the car (25/12/2026).
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     if a.wheel:
-        return max(wheel(path, a.lang) for path in a.captures)
-    return 0 if report(a.captures, a.drop, a.least, a.pairs, a.lang) not in (None, "stop") else 1
+        return max(wheel(path, a.lang, sys.stdout) for path in a.captures)
+    return 0 if report(a.captures, a.drop, a.least, a.pairs, a.lang,
+                       sys.stdout) not in (None, "stop") else 1
 
 
 if __name__ == "__main__":
