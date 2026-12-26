@@ -180,7 +180,7 @@ the last tooth in the spark could help in driving, the misfires and the knock).
   for −13, a rider); the stabiliser's curves halved or doubled, worse in the steps or
   in the swing; a higher target, 5 points of a hundred (tried, `refuted.md` D9). C47:
   `135` ended with the intake air at 60 °C and its last five minutes the calmest; no
-  need seen. C48 and C53 as they stand. **C20 is the one lever on the burn
+  need seen. C48 (the plan's since 26/12) and C53 as they stand. **C20 is the one lever on the burn
   itself; release 12 tries it with no write, and it is in the plan.**
 - **To watch, no change asked**: the trim under the law. The ECU's roughness scatters
   a fifth more and the four went to 131 / 130 / 135 / 132 on `135`; by the front probe
@@ -192,13 +192,12 @@ the last tooth in the spark could help in driving, the misfires and the knock).
 - **Off the idle the law has nothing to take** (*Declined*, below;
   `engine-health/open.md` S3, *The misfires counted while driving*).
 
-**Read on release 12's drive, 26/12** (`136`–`138`). *The owner*, the same day: **four
+**Read on release 12's drive, 26/12** (`136`–`138`). *The owner*, the same day: **five
 things go into the next image, whenever one is planned** — the trim's centre and its
-reach (was C54), the spark at 5,000 rpm a step back (was C55), a little fuel back to
+reach (was C54), a quicker trim (was C48), the spark at 5,000 rpm a step back (was C55), a little fuel back to
 cylinder 4 (was C41): `engine-health/plan.md`, *The next image*. **No image is made for
-them alone**, and none without his word. C50 closed by him (*Declined*, below). C48 may go
-with them, where the trim's code is opened anyway: his word is asked when the image is
-planned; C21 likewise. C47, C49, C51, C52 and C53: no new need seen on the drive.
+them alone**, and none without his word. C50 closed by him (*Declined*, below). C21 may go
+with them: his word is asked when the image is planned. C47, C49, C51, C52 and C53: no new need seen on the drive.
 
 **Read against what is sold** (*the owner*, 22/12 night: the converter,
 the display and the ECU's images held against the vent gauges, trip
@@ -538,21 +537,6 @@ factory's. *Measured* on four captures alike: the idle at 12.75° to 40 °C, 11.
   but it sleeps at this load. It acts on the overrun as well.
 
 **Not now**: a rider for a summer, once its first warm stops show the need.
-
-### C48. A quicker trim
-
-*New 24/12.* The four's level is a third of the time at 60 and more, and what a stop
-wants cannot be foretold (was C39, *Declined*), only followed faster: the trim's window 64 evaluations
-(10 s) for 256 (39 s), and one, two or three steps at a gap of 0.5, 0.9 or 1.3 units.
-*Modelled* on the recorded strokes against release 11's rule: the mean 0.2 ± 0.1 of a
-point lower, the time at 60 and more 0.5 ± 0.35 of a point less, in a stop's first 90 s
-10.5 % for 13.2, for 73 steps an hour in place of 45. Four levelled perfectly would
-leave 2.0 % for 3.1, so **the trim has most of what a trim can give already.** It is code
-of ours turned, not a byte. **Asked again 26/12** on the 29 warm stops of `115`–`138`: how
-far off their targets the four stand 0.145 → 0.113 of a unit, in a stop's first three
-minutes 0.231 → 0.144. **A rider** for the next image's
-wider trim (`engine-health/plan.md`, *The next image*), if *the owner* names it: the two
-together 0.094, and 0.139 in the first three minutes.
 
 ### C49. The spark at a light load, brought nearer the ECU's own best
 

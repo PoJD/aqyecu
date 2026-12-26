@@ -102,15 +102,17 @@ No write, nothing kept that day. The A/C off, every line at the car with `--rele
 ## The next image — what goes into it, whenever one is planned
 
 *The owner*, 26/12/2026. **Not built for these alone, and not before his word.** Whichever
-change next asks for an image, these four go in with it:
+change next asks for an image, these five go in with it:
 1. **The trim's centre**: the image's own four 128 / 131 / 137 / 132 on 1 / 2 / 3 / 4 — read
    anew on the captures up to that day.
-2. **The trim's reach ±6** for ±4, and the converter with it, flashed the same day.
-3. **The spark at 5,000 rpm one step back** at full throttle.
-4. **A little fuel back to cylinder 4 at a light load**, one to two steps under `A6` 48.
+2. **The trim's reach ±6** for ±4. **The converter with it, flashed the same day**: CylConfig
+   stays the four digits it is, 1 and 9 standing for four steps or more.
+3. **A quicker trim**: it judges every 64 evaluations (some 10 s) for 256 (39 s), and its step
+   goes with the gap between the roughest and the smoothest, one, two or three.
+4. **The spark at 5,000 rpm one step back** at full throttle.
+5. **A little fuel back to cylinder 4 at a light load**, one to two steps under `A6` 48.
 
-Before it is built he is asked: C48, the quicker trim, with them or not; how the display is to
-show a step past four. Then the desk, the gate, the predictions, and the drive by the
+When it is planned: the desk, the gate, the predictions, and the drive by the
 protocol, the pulls and the warm stop both.
 
 ## The ribbed belt's tensioner, filmed — at any warm standing idle, the phone alone
@@ -629,10 +631,11 @@ is said of a hot idle and not of a cold one.
 
 **The owner's word** (26/12/2026, on `136`–`138` read): the trim's centre and its reach both,
 the step at 5,000 rpm and a little fuel for 4 are to be in the next image for certain, and
-are not to be forgotten; what the cylinders need is meanwhile only watched. They were C54,
-C55 and C41 of `../proposals.md`.
+are not to be forgotten; what the cylinders need is meanwhile only watched. **The quicker
+trim and the display's 1 and 9 as well** (the same day). They were C54, C55, C41 and C48 of
+`../proposals.md`.
 
-**1 and 2, the trim.** Since release 12 the four ask for some 127 / 132 / 138 / 131, and four
+**1 and 2, the trim's centre and reach.** Since release 12 the four ask for some 127 / 132 / 138 / 131, and four
 steps from 131 / 127 / 136 / 134 do not hold it (`open.md` S1, *What the four ask for since
 release 12*). Replayed on the 29 warm stops of `115`–`138` from today's centre, how far off
 their targets the four stand, in units of the ECU's roughness:
@@ -654,18 +657,44 @@ their targets the four stand, in units of the ECU's roughness:
   3 has three steps up, not six. It stood at 140 once, for a minute (`137`); a bound of 144
   brought nothing in the replay, so 140 stays.
 - **What it touches**: `TRIM_REACH` in `ecu/m59tel.py` and `ecu/cylfuel.py`, the live page,
-  and **canfuel's `CYL_REACH`**: CylConfig is a digit a cylinder, 5 ± 4, and a step of five
-  or six has none — today's converter then says "not known". What it shows instead is
-  *the owner's* to say; *Claude's proposal*: 1 and 9 stand for "four or more".
+  and **canfuel's `CYL_REACH`**: a digit is 5 ± 4, and at a step of five or six today's
+  converter says "not known". From then on 1 and 9 stand for four or more (*the owner*, 26/12).
+  **The sum tells the rest** (his): the four steps add to nought, so four digits add to 20; where
+  they do not, a cylinder is past its digit, and with one alone there, which is all he has
+  ever seen, its step is what the other three leave.
 - *What it may not be hoped to give*: `137` stood at its reach and was the calmest stop on file.
 
-**3, the spark.** Release 11 gave the main map's row at 5,000 rpm one step from a load of 130
+**3, the quicker trim.** What a stop wants cannot be foretold, only followed faster. *The
+owner's* question (26/12): with steps of two today, could it take up to four, in proportion
+to the gap between the weakest and the strongest? Replayed on the same 29 stops with the new
+centre and the reach of six; a step moves one cylinder up and the other down by it, so one
+closes about 0.3 of a unit of the gap:
+
+| the window, evaluations | the step by the gap, units | the distance from the targets | the first 3 min | gap over 1 unit | steps an hour |
+|---|---|---|---|---|---|
+| 256, today's rule | 1 from 0.3, 2 from 0.9 | 0.127 | 0.239 | 5.7 % | 38 |
+| 64 | 1 from 0.5 | 0.099 | 0.170 | 2.3 % | 80 |
+| 64 | … 2 from 0.9 | 0.094 | 0.151 | 1.8 % | 76 |
+| **64** | **… 3 from 1.3** | **0.093** | **0.147** | **1.8 %** | **75** |
+| 64 | … 4 from 1.7 | 0.093 | 0.147 | 1.8 % | 75 |
+| 64 | the whole gap at once, 3 at most | 0.090 | 0.137 | 1.6 % | 97 |
+| 64 | the whole gap at once, 4 at most | 0.091 | 0.139 | 1.6 % | 104 |
+
+- **In proportion, yes; the fourth step brings nothing** (stop by stop −0.0006 ± 0.0010 of a
+  unit for the third): ten seconds later the next step comes anyway. *Reasoned*, against it: in
+  so short a window a misfire or two can make the gap, and a step of four is then eight
+  steps of the fuel factor between two cylinders, for nothing.
+- **Most of the gain is the shorter window's**, not the longer step's.
+- The whole gap at once is a shade better and a third busier; not taken.
+- It is code of ours turned (`trim_steps()`, `TRIM_DOUBLE`), not a byte, and goes through the desk.
+
+**4, the spark.** Release 11 gave the main map's row at 5,000 rpm one step from a load of 130
 up, found over CAN on 63 s without a knock; `136` had 0.62 knocks a 10 s at 4,800–5,300 rpm
 under 12 °C, on 2 and 3 (`open.md` S4, *Release 12's drive*). **The step back is the row as it
 was in release 10**, 0.3 to 0.5 % of torque. The cylinders knock up to 5,900 rpm, where
 the row at 5,600 has a part: it stays unless a drive before then shows it needs one too.
 
-**4, the fuel.** Four steps less on 4 off the idle made the mixture level and the cylinder
+**5, the fuel.** Four steps less on 4 off the idle made the mixture level and the cylinder
 weak at a light load: its roughness 1.03 for 0.5–0.7, the ECU's misfires at a steady light
 pedal 1.6 a minute for 0.36. One to two steps back in the maps' cells from 1,800 rpm under
 `A6` 48 alone, taken from 1 so that the sum stands; 5th at 65–85 km/h (`A6` 40–75) keeps its
@@ -673,7 +702,7 @@ level mixture above it, and the cells at the seam are chosen for that.
 
 **Predicted** (26/12, *reasoned*; made whole with `--expect` when the image is planned):
 - the trim: no byte at its reach for ten minutes together; the four's distance from their
-  targets over the warm stop under 0.12 of a unit, 0.158 on `136`–`138`. `IdleHealth`: nothing one
+  targets over the warm stop under 0.11 of a unit, 0.158 on `136`–`138`. `IdleHealth`: nothing one
   drive shows.
 - the knock at 4,800–5,300 rpm under 12 °C no more than 0.3 a 10 s. *Miss*: over it in 60 s
   and more — then the row was not it, and 5,600 is looked at.
