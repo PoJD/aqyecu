@@ -29,7 +29,9 @@ on http://127.0.0.1:PORT/ that asks for the state ten times a second:
 - **while the ECU changes between two settings of the idle by itself**
   (`ecutry.py --try`; *the owner*, 26/12/2026, in the place of each
   cylinder's spark), IdleHealth block by block, A's line and B's, and each
-  one's mean; nothing there otherwise. The verdict is `abtest.py`'s;
+  one's mean; the verdict is `abtest.py`'s. **At any other stop the last
+  five minutes in a table there** (his word the same evening): IdleHealth,
+  the falls of more than 8 rpm, the misfires, each cylinder's roughness;
 - **driving on an image with the tuning over CAN (`...-tel9`), a view of
   its own** (*the owner*, 23/12/2026): the spark now and the step in it,
   each row's step on a line over the engine speed with the engine's own
@@ -362,6 +364,54 @@ class Trial:
                 "means": [round(a / k * 50.0, 1) if k >= self.LEAST else None for a, k in sums]}
 
 
+class Minutes:
+    """The standing idle minute by minute, for the table that stands where an
+    order's course does while none runs: IdleHealth, the falls of more than
+    FALL rpm from one speed to the next, the ECU's misfires and each
+    cylinder's mean roughness; the first row the minute that runs."""
+    MINUTE_S, KEPT, FALL = 60.0, 5, 8 * 4           # the speed in quarters of a rpm
+
+    def __init__(self):
+        self.rows, self.now, self.last = [], None, None
+
+    def _new(self, n, t):
+        return {"n": n, "from": t, "falls": 0, "misf": 0, "rough": [[0.0, 0] for _ in CYLS]}
+
+    def stop(self, t, standing, track):
+        if not standing:
+            self.now = self.last = None
+        elif self.now is None:
+            self.rows, self.now = [], self._new(1, t)
+        elif t - self.now["from"] >= self.MINUTE_S:
+            self.rows = [self._row(self.now, t, track)] + self.rows[:self.KEPT - 2]
+            self.now = self._new(self.now["n"] + 1, t)
+
+    def speed(self, quarters):
+        if self.now is not None:
+            if self.last is not None and quarters - self.last < -self.FALL:
+                self.now["falls"] += 1
+            self.last = quarters
+
+    def misfires(self, n):
+        if self.now is not None:
+            self.now["misf"] += n
+
+    def rough(self, c, value):
+        if self.now is not None:
+            q = self.now["rough"][c - 1]
+            q[0] += value
+            q[1] += 1
+
+    def _row(self, m, t, track):
+        rpm, steps = track.mean(m["from"] * 1000.0, t * 1000.0)
+        return {"n": m["n"], "ih": round(rpm * 50.0) if steps else None, "falls": m["falls"],
+                "misf": m["misf"], "rough": [round(a / k, 1) if k else None for a, k in m["rough"]]}
+
+    def read(self, t, track):
+        """The rows, the running minute's first; None driving."""
+        return None if self.now is None else [self._row(self.now, t, track)] + self.rows
+
+
 class State:
     """Everything the page shows, folded frame by frame."""
 
@@ -398,6 +448,7 @@ class State:
         self.grade = Grade()
         self.air = idleair.Track()      # whether the idle's air is learnt (idleair.py's rule)
         self.trial = Trial()
+        self.minutes = Minutes()
         self.trial_at = None            # the idle's setting last heard (0x6B6's page 9)
         self.speed_mmh = 0
         self.idle_target = idledips.IDLE_NO_TARGET      # 0x288 b5, 10 rpm a step
@@ -484,6 +535,7 @@ class State:
                     and now - self.rpm_at <= ecuframe.RUN_GAP_S):
                 self.status_ran += now - max(self.rpm_at, self.status_at)
             self.rpm_at = now
+            self.minutes.speed(d[2] | d[3] << 8)
             if self.rpm > RUNNING_RPM:
                 if self.engine_since is None:
                     self.engine_since = now
@@ -717,7 +769,11 @@ class State:
                     step = (v - p) & 0xFF
                     if step < 64:               # else a clearing, not misfires
                         self.misf_rises[c].extend([now] * step)
+                        self.minutes.misfires(step)
                 self.misf_prev[c] = v
+            v = fields.get(f"rough{c}")
+            if v is not None:
+                self.minutes.rough(c, m59tel.scaled(f"rough{c}", v))
 
     def _frame1(self, d, now):
         _, page, fields = m59tel.decode2(d)
@@ -767,6 +823,7 @@ class State:
         elif not standing:
             self.stop_since = None
             self.stop_intake = None
+        self.minutes.stop(now, standing, self.grade.track)
 
     def _intake(self):
         v = self.f1.get("intake")
@@ -865,6 +922,7 @@ class State:
             # that sends neither 0x6B6 nor 0x6B1
             "idleair": None if self.air.at is None else self.air.state(),
             "law": self.law(now), "trial": self.trial.read(self.grade.track),
+            "minutes": self.minutes.read(now, self.grade.track),
             "table": self.table,
             "damage": self.damage, "damage_start": self.damage_start,
             "damage_first": None if self.damage_first is None else

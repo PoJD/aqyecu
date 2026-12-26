@@ -332,6 +332,44 @@ class TheOrderOfTwoSettings(unittest.TestCase):
         self.assertIsNone(livepage.Trial().read(self.Track()))
 
 
+class TheStopsMinutes(unittest.TestCase):
+    """The standing idle minute by minute, where no order runs."""
+
+    class Track:
+        def mean(self, a, b):
+            return 0.6, 100
+
+    def test_a_minute_closes_and_the_running_one_is_first(self):
+        m, track = livepage.Minutes(), self.Track()
+        for s in range(131):
+            m.stop(float(s), True, track)
+            for q in (3200, 3167, 3200, 3168):      # one fall over 8 rpm, one of 8 alone
+                m.speed(q)
+            m.rough(2, 0.5)
+        m.misfires(3)
+        got = m.read(131.0, track)
+        self.assertEqual([r["n"] for r in got], [3, 2, 1])
+        self.assertEqual([r["falls"] for r in got], [11, 60, 60])
+        self.assertEqual([r["misf"] for r in got], [3, 0, 0])
+        self.assertEqual(got[1]["rough"], [None, 0.5, None, None])
+        self.assertEqual(got[1]["ih"], 30)
+
+    def test_driving_shows_none_and_a_new_stop_begins_anew(self):
+        m, track = livepage.Minutes(), self.Track()
+        for s in range(70):
+            m.stop(float(s), True, track)
+        m.stop(70.0, False, track)
+        self.assertIsNone(m.read(70.0, track))
+        m.stop(80.0, True, track)
+        self.assertEqual([r["n"] for r in m.read(81.0, track)], [1])
+
+    def test_no_more_rows_than_fit(self):
+        m, track = livepage.Minutes(), self.Track()
+        for s in range(0, 900, 5):
+            m.stop(float(s), True, track)
+        self.assertEqual(len(m.read(900.0, track)), m.KEPT)
+
+
 class TheIdlesAir(unittest.TestCase):
     """Whether the idle's air is learnt, in the standing view (the owner,
     24/12/2026): idleair.py's rule over the page's own frames."""
