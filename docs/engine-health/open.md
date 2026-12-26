@@ -40,7 +40,7 @@ bytes on 0x604 are one of the instruments ([`docs/firmware/frames.md`](https://g
 
 ---
 
-## Where it stands — 26 December 2026
+## Where it stands — 27 December 2026
 
 *Only the current state. What was done and measured, day by day, is
 `idle-log.md`; each result is in the evidence of its symptom and
@@ -245,8 +245,9 @@ and the probe's threshold tried** (26/12, 20:35 the write, 20:57–23:05 `139`�
 **Taken apart the night after** (27/12; S1, *What made release 13's stops calmer*):
 heat-soaked, release 13 idles as release 12 did, and the small gains counted add up to
 that; in cool intake air, the first minutes after a drive, it reads 25 for 33 to 40, and
-7 points of `140`'s stop are explained by nothing counted — the earlier injection never
-ran in an order under 26 °C (`../proposals.md`, C60).
+7 points of `140`'s stop are explained by nothing counted — the earlier injection hardly
+ever ran in an order under 30 °C. **The order that tells is in the plan** (*the owner*,
+27/12; `plan.md`, *Then*).
 
 **Before it — release 12's captured drive, and the injection's end tried ten and
 thirty teeth earlier** (25/12 21:34 to 26/12 00:17, `136`–`138`, 69 km; `idle-log.md`).
@@ -1252,7 +1253,10 @@ setting, whichever it is; then Learn said and the pages photographed after each 
 **Release 13 is in the car and read** (*Last done*, above); nothing of the idle's
 settings is kept, and no image is planned. What its drive leaves to be read on the next
 captured pulls in cold air: the row at 5,000 rpm under 12 °C, and whether 5,600 wants a
-step too (`../proposals.md` C59, his word). **Beside it, at any warm standing
+step too (`../proposals.md` C59, his word). **Then, at the next captured drive's stop,
+the earlier injection tried in cool air** (*the owner*, 27/12): `tooth48` against the
+image's own from the stop's first minute, read by the intake air — whether it is what
+calmed the first minutes after a drive. **Beside it, at any warm standing
 idle, the ribbed belt's tensioner filmed while the lights and the rear window's
 heating are switched five times** (*the owner*, 24/12; the phone alone). **The converter is on 9.1 since 26/12, on 9.0 from the evening of 25/12, the display on its file with it**
 (*the owner*: all in order; 8.0 from the night before until then, 7.4 before that, 7.5 never
@@ -1615,16 +1619,19 @@ can the cause be found, the simulations having promised less — did small gains
   `140` only with the burn's scatter at 0.76 (`plan.md`, *After a change*): it has no
   intake air in it.
 - **What it can be, none shown**: (a) *the earlier injection in cool air* — its two
-  orders ran at 26–55 °C with cylinder 2 lean (`138`: −2.7 ± 2.2 of 36, one error) and at
-  49–62 °C (`141`: nothing); **never under 26 °C**, where the difference is, and a port
-  just cooled by a drive is where more time on the valve should tell. (b) *The loop's
+  orders ran at 26–57 °C with cylinder 2 lean (`138`) and at 48–63 °C (`141`). By the
+  intake air (`abtest.py --intake 30 45`, B less A in `IdleHealth`, ± 95 %): `138` under
+  30 °C −3.1 ± 8.4 (five pairs), **at 30–45 °C −3.7 ± 2.8**, over 45 °C −1.3 ± 4.2;
+  `141`, all over 45 °C, −0.1 ± 2.5. **Hardly ever under 30 °C**, where the difference
+  is, and a port just cooled by a drive is where more time on the valve should tell. (b) *The loop's
   jump*: on `136` the other three cylinders' weak strokes came at 1.9 a thousand with
   the controller on its lean side for 0.6 to 0.7 elsewhere, on `140` at 0.3 throughout;
   no setting switches it. (c) *The quicker trim* beyond what the levelness counts. (d)
   *The evening*: one cool stop on release 13 against two of one evening on release 12.
 - **What would tell (a) from the rest, with no write**: one order `tooth48` against
   `tooth48+early30` begun as the car stops after a drive, the intake air still under
-  25 °C (`../proposals.md`, C60). A proposal; not in the plan.
+  25 °C. **Taken into the plan by him 27/12** (`plan.md`, *Then — the earlier injection
+  tried in cool air*; predicted there: one chance in three that it is the injection).
 
 **The injection's end closed** (C20; `141`, 26/12, with `138`; `tools/abtest.py`,
 scratch scripts by setting; predicted: with the four level under 3 %). On release 13

@@ -13,6 +13,7 @@ times a second. This reads them off a capture, one still being written too.
     python tools/abtest.py CAPTURE --lang cs          # its last line for the car
     python tools/abtest.py CAPTURE CAPTURE2           # the same two settings in two stops
     python tools/abtest.py CAPTURE --pairs            # and every pair of blocks
+    python tools/abtest.py CAPTURE --intake 30 45     # and the pairs by the intake air
 
 **First the wheel** (`--wheel`, a warm stop at any setting). The settings
 with the last tooth lean on the one before the ECU's mark, and
@@ -71,6 +72,13 @@ the steps part by some 9 % from one half of a pair to the other, so 25
 minutes know them to 1.5 % (one standard error), `IdleHealth` to 2.9; with
 blocks of a minute to 2.0 and 3.0, of two minutes to 2.9 and 3.7. The
 fan not looked at: 2.0 and 4.3.
+
+**By the intake air** (`--intake C ...`, 27/12/2026). An idle is roughest in
+the first minutes after a drive, the intake air still cool, and a setting
+may tell there alone (open.md S1, *What made release 13's stops calmer*):
+the pairs in bands of the intake air -- each pair's own mean, 0x6B6's page
+1 -- with `IdleHealth` and the steps for each, B less A and its 95 %
+interval. The verdict stays the whole order's.
 """
 import argparse
 import math
@@ -369,7 +377,9 @@ def pairs_of(path, drop=DROP_S, frames=None):
     """[dict(a, b -- the two settings --, order, blocks -- (a's, b's) number
     --, fan -- the share of it in the two --, got -- {figure: (A, B)})] of a
     capture; what was seen: [(the order's settings, blocks, seconds)]; and
-    `marks()` in the blocks with the last tooth in the spark."""
+    `marks()` in the blocks with the last tooth in the spark. A pair's
+    `intake` is the intake air's mean over its two blocks, degC; None where
+    the capture has none there."""
     if frames is None:
         frames = canlog.parse_file(path)
     data = cylscan.read(path, frames)
@@ -381,6 +391,7 @@ def pairs_of(path, drop=DROP_S, frames=None):
     sparks = [(t, m59tel.scaled2("spark", v)) for t, v in ecuframe.series(second, "spark")]
     misfires = [x for got in ecuframe.misfires(rows).values() for x in got]
     lambdas = [(t, m59tel.scaled("lambda", v)) for t, v in ecuframe.series(rows, "lambda")]
+    air = [(t, m59tel.scaled2("intake", v)) for t, v in ecuframe.series(second, "intake")]
     out, seen = [], []
     with_tooth = marks(rows, bursts, second, [(t0 + 0.5, t1) for order in orders
                                               for _, s, t0, t1 in order if m59try.fields(s)[0]])
@@ -402,10 +413,13 @@ def pairs_of(path, drop=DROP_S, frames=None):
                 cut_out([span], on),
                 [(x + FAN_EDGE_S, y - FAN_EDGE_S) for x, y in on if y - x > 2 * FAN_EDGE_S])]
         read = without_fan(read)
+        when = {n: (t0, t1) for n, _, t0, t1 in order}
         for n in range(0, max(read, default=-1) + 1, 2):
             if n in read and n + 1 in read:
                 one, two = (n, n + 1) if not m59try.turn(n) else (n + 1, n)
+                warm = [v for t, v in air if when[n][0] <= t < when[n + 1][1]]
                 out.append(dict(a=a, b=b, order=o, blocks=(one, two),
+                                intake=statistics.fmean(warm) if warm else None,
                                 fan=(read[one][1] + read[two][1]) / 2,
                                 got={k: (v, read[two][0][k]) for k, v in read[one][0].items()
                                      if k in read[two][0]}))
@@ -508,10 +522,50 @@ def richer(settings, d, lang="en"):
             f"the probe's threshold: the idle in B on {f} % of fuel against A (+ = richer)")
 
 
-def report(paths, drop=DROP_S, least=LEAST, each=False, lang="en", out=sys.stdout):
+def by_intake(pairs, edges):
+    """[(lower edge or None, upper edge or None, `differences()` of the
+    pairs whose intake air lies there)], the bands in order; a band with no
+    pair left out, and the pairs with no intake air."""
+    edges = sorted(edges)
+    out = []
+    for lo, hi in zip([None] + edges, edges + [None]):
+        got = [p for p in pairs if p.get("intake") is not None
+               and (lo is None or p["intake"] >= lo) and (hi is None or p["intake"] < hi)]
+        if got:
+            out.append((lo, hi, differences(got)))
+    return out
+
+
+def intake_lines(pairs, edges, lang="en"):
+    """`by_intake()` in lines: a band, its pairs, IdleHealth and the steps."""
+    cs = lang == "cs"
+    f = lambda v, n=1, signed=False: number(v, n, lang, signed)  # noqa: E731
+    lines = []
+    for lo, hi, diff in by_intake(pairs, edges):
+        band = ((f"pod {hi:g} °C" if cs else f"under {hi:g} °C") if lo is None else
+                (f"od {lo:g} °C" if cs else f"{lo:g} °C and over") if hi is None else
+                (f"{lo:g} až {hi:g} °C" if cs else f"{lo:g} to {hi:g} °C"))
+        parts = []
+        for key, name in (("health", "IdleHealth"), ("steps", "kroky" if cs else "the steps")):
+            a, b, d, se, n = diff[key]
+            reach = "" if se is None else f" ± {f(student(0.95, n - 1) * se, 1 if key == 'health' else 2)}"
+            digits = 1 if key == "health" else 2
+            parts.append(f"{name} {f(a, digits)} -> {f(b, digits)} (B - A {f(d, digits, True)}{reach})")
+        n = diff["steps"][4]
+        count = (f"{n} {'pár' if n == 1 else 'páry' if n < 5 else 'párů'}" if cs else
+                 f"{n} pair{'' if n == 1 else 's'}")
+        lines.append(f"    {band}: {count}, " + ", ".join(parts))
+    if not lines:
+        return []
+    return [("  podle teploty sání (průměr páru, ± 95 %):" if cs else
+             "  by the intake air (a pair's own mean, ± 95 %):")] + lines
+
+
+def report(paths, drop=DROP_S, least=LEAST, each=False, lang="en", out=sys.stdout, intake=()):
     """Prints the table and the verdict; the verdict's word, "stop" where
     the spark with the last tooth in it is not the formula's, or None with
-    no order in the captures."""
+    no order in the captures. `intake`: the edges of the intake air's bands,
+    degC, the pairs read by."""
     pairs, orders, teeth = [], [], []
     for path in paths:
         got, seen, fired = pairs_of(path, drop)
@@ -567,6 +621,8 @@ def report(paths, drop=DROP_S, least=LEAST, each=False, lang="en", out=sys.stdou
             print(f"    ({no_yardstick(next(iter(two)), lang)})", file=out)
         if key == "lambda" and richer(next(iter(two)), d, lang):
             print(f"    ({richer(next(iter(two)), d, lang)})", file=out)
+    for line in intake_lines(pairs, intake, lang) if intake else ():
+        print(line, file=out)
     whole = [(blocks, s) for _, blocks, s in orders if blocks > 1]
     pair_min = 2 * sum(s for _, s in whole) / sum(b for b, _ in whole) / 60 if whole else 2.0
     print(last_line(diff, least, pair_min, names, lang), file=out)
@@ -584,6 +640,8 @@ def main(argv=None):
                     help="the wheel's two constants as the capture's standing idles show them: "
                          "exit 0 right, 1 not right, 2 not enough heard")
     ap.add_argument("--pairs", action="store_true", help="every pair of blocks as well")
+    ap.add_argument("--intake", type=float, nargs="+", default=(), metavar="C",
+                    help="the pairs by the intake air as well, in bands with these edges, degC")
     ap.add_argument("--lang", choices=("en", "cs"), default="en")
     a = ap.parse_args(argv)
     # The last line's minus is U+2212, which a Windows console or file in
@@ -593,7 +651,7 @@ def main(argv=None):
     if a.wheel:
         return max(wheel(path, a.lang, sys.stdout) for path in a.captures)
     return 0 if report(a.captures, a.drop, a.least, a.pairs, a.lang,
-                       sys.stdout) not in (None, "stop") else 1
+                       sys.stdout, a.intake) not in (None, "stop") else 1
 
 
 if __name__ == "__main__":

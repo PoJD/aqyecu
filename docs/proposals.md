@@ -722,18 +722,15 @@ either, hot or cold (`engine-health/open.md` S1, *The injection's end closed*).
   six holds the difference (no byte at its reach for ten minutes on `140`).
 - ⚠ **Not to be dropped before it is tried in cool air** (27/12; `engine-health/open.md`
   S1, *What made release 13's stops calmer*): heat-soaked, release 13 idles as release 12
-  did, and both orders ran there (26–55 °C with cylinder 2 lean, 49–62 °C); in intake air
-  under 30 °C, the first minutes after a drive, release 13 reads 25 for release 12's 33 to
-  40, and 7 points of that are explained by nothing counted. **The test, no write**: at
-  the warm stop after a captured drive, the order begun as the car stops — `ecutry.py
-  --try tooth48 tooth48+early30 --confirm --running --release 13`, on his word —, twenty
-  minutes, read by `abtest.py` and by the intake air. A gain of 5 points and more under
-  30 °C: (a), and the cause of most of release 13's calm is found; none: the loop's jump,
-  the trim or the evening, and (b) is free.
+  did, and both orders ran warm; in intake air under 30 °C, the first minutes after a
+  drive, release 13 reads 25 for release 12's 33 to 40, and 7 points of that are
+  explained by nothing counted. **The order that tells was taken into the plan by him
+  27/12** (`engine-health/plan.md`, *Then — the earlier injection tried in cool air*):
+  its reading names (a) or frees (b).
 
 **Not now**: decided when an image is planned; until then the stops on release 13 say
-where the four rest, and the order above says whether the earlier injection is what
-calmed the first minutes.
+where the four rest, and the plan's order whether the earlier injection is what calmed
+the first minutes.
 
 **What no image can do**: for a seat, a guide or a ring the software
 only moves the margin — the fuel, the spark, the swing, the detection

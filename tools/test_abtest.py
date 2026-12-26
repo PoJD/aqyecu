@@ -254,6 +254,56 @@ class OnTheCarsOwnIdle(unittest.TestCase):
                                    r"válce 1 a 4 \+[34],\d°, 2 a 3 -[34],\d°\)")
 
 
+class ByTheIntakeAir(unittest.TestCase):
+    """`--intake`: the pairs in bands of the intake air (27/12/2026: a
+    setting may tell in the cool first minutes of a stop alone)."""
+
+    PAIRS = [dict(intake=t, got={"steps": (3.0, 3.0 - d), "health": (30.0, 30.0 - 10 * d)})
+             for t, d in ((18.0, 0.5), (24.0, 0.7), (29.9, 0.6), (30.0, 0.1), (44.0, -0.1),
+                          (61.0, 0.0), (None, 2.0))]
+
+    def test_each_pair_is_in_the_band_of_its_own_intake_air(self):
+        bands = abtest.by_intake(self.PAIRS, [45, 30])
+        self.assertEqual([(lo, hi, d["steps"][4]) for lo, hi, d in bands],
+                         [(None, 30, 3), (30, 45, 2), (45, None, 1)])
+        cool = bands[0][2]["health"]
+        self.assertAlmostEqual(cool[2], -6.0)                 # B less A, IdleHealth
+        self.assertAlmostEqual(bands[1][2]["health"][2], 0.0)
+        self.assertIsNone(bands[2][2]["health"][3])           # one pair has no error
+
+    def test_a_band_with_no_pair_is_left_out_and_the_lines_say_the_rest(self):
+        self.assertEqual([(lo, hi) for lo, hi, _ in abtest.by_intake(self.PAIRS, [10, 30])],
+                         [(10, 30), (30, None)])
+        lines = abtest.intake_lines(self.PAIRS, [30, 45])
+        self.assertIn("by the intake air", lines[0])
+        self.assertIn("under 30 °C: 3 pairs, IdleHealth 30.0 -> 24.0 (B - A -6.0 ± ", lines[1])
+        self.assertIn("45 °C and over: 1 pair, IdleHealth 30.0 -> 30.0 (B - A +0.0)", lines[3])
+        czech = abtest.intake_lines(self.PAIRS, [30, 45], "cs")
+        self.assertIn("podle teploty sání", czech[0])
+        self.assertIn("pod 30 °C: 3 páry, IdleHealth 30,0 -> 24,0 (B - A -6,0 ± ", czech[1])
+        self.assertEqual(abtest.intake_lines([dict(intake=None, got={})], [30]), [])
+
+    def test_a_captures_pairs_carry_the_intake_air_and_the_report_prints_the_bands(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "same_z1.txt")
+            ordered(DRIVE, path, STAND, BLOCK, BLOCKS)
+            pairs = abtest.pairs_of(path)[0]
+            air = sorted(p["intake"] for p in pairs)
+            self.assertEqual(len(air), 12)
+            self.assertTrue(all(0 < v < 90 for v in air), air)
+            edge = (air[5] + air[6]) / 2
+            text = io.StringIO()
+            abtest.report([path], out=text, intake=(edge,))
+            lines = text.getvalue().splitlines()
+            at = next(i for i, x in enumerate(lines) if "by the intake air" in x)
+            counts = [int(x.split(":")[1].split()[0]) for x in lines[at + 1:-1]]
+            self.assertEqual(sum(counts), 12)
+            self.assertRegex(lines[-1], "^(NO DIFFERENCE|NOT ENOUGH YET)")
+            plain = io.StringIO()
+            abtest.report([path], out=plain)
+            self.assertNotIn("intake", plain.getvalue())
+
+
 class TheRules(unittest.TestCase):
     def made(self, effect, noise=0.09, pairs=32, health=2.0, seed=1):
         rnd = random.Random(seed)

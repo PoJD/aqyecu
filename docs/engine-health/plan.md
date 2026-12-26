@@ -114,6 +114,32 @@ file stays), **not checked in the car yet**: what follows is that check, the MFD
    9.0's gesture) — and `python tools/ecufuel.py --release 13`, whose line says the
    four are the ECU's own, the trim running.
 
+## Then — the earlier injection tried in cool air, at the next captured drive
+
+No write, nothing kept. The A/C off, the loads as every day, every line at the car with
+`--release 13`.
+1. Before the ignition: the converter out, the USBtin in, its GND lead on; the two lines
+   of *Next*, 6. **The four are to be the trim's, not the image's own 128 / 131 / 137 /
+   132**: where `ecufuel.py` shows those (the brake pedal's gesture tried since the last
+   stop), a warm standing idle of five minutes comes first, somewhere on the way, nothing
+   sent.
+2. The capture running; a drive of twenty minutes and more, the engine warm, the last ten
+   minutes of it without a stop.
+3. **The car stops, and at once**: the capture stopped, the engine left running, and on
+   his word for this one request
+   `python tools/ecutry.py --try tooth48 tooth48+early30 --confirm --running
+   --release 13 --out <downloads>/ecutry-early30cool.txt`. ACCEPTED: a new capture at
+   once, its first minute through `framecheck.py`. **All of it inside the stop's first
+   minute.** Refused or no answer: nothing more sent, the stop read as it is.
+   **Only with the intake air under 25 °C as the car stops** (the minute table's row);
+   warmer: no request that day.
+4. Twenty-five minutes standing, nothing touched and no load switched.
+   `python tools/abtest.py CAPTURE --intake 30 45 --lang cs` on the capture as it grows:
+   its lines by the intake air and its last line said. The order ends by itself after 64
+   blocks and the idle is the image's own again. **STOP, or the idle plainly worse to
+   him**: on his word `python tools/ecutry.py --stop --confirm --running --release 13`;
+   driving off ends the order too.
+
 ## The ribbed belt's tensioner, filmed — at any warm standing idle, the phone alone
 
 The MFD stays in, no laptop.
@@ -470,6 +496,53 @@ cylinders**, and no control drive (*the owner*: the whole corpus is
 the check). *Not known*: why the ECU does it — an image that changed
 its code, not its maps, could move it; a run the mark does not name
 has no names.
+
+## The earlier injection in cool air — why, and how it is read
+
+**The owner's word** (27/12/2026, on release 13's stops taken apart): the order into the
+plan, for the next captured drive. It was the test of `../proposals.md`, C60. No write:
+`early30` is a setting, and the image's own idle has it.
+
+**Why.** Heat-soaked, release 13 idles as release 12 did; in intake air under 30 °C, the
+first minutes after a drive, it reads 25 for release 12's 33 to 40, and 7 points of
+`140`'s stop are explained by nothing that can be counted (`open.md` S1, *What made
+release 13's stops calmer*). Of what the image changed at the idle only the injection's
+end can be switched over CAN — the loop's jump and the trim's rule are the image's — and
+its two orders ran warm: `138` at 26–57 °C with cylinder 2 held lean, `141` at 48–63 °C.
+A port a drive has just cooled is where more time on the closed valve should tell
+(*general*). **Why at the stop's very start**: the intake air climbs some 1.3 °C a
+minute at a standstill; from 15 °C the cool minutes are ten. **Why no ten minutes of
+waiting first, as before `141`**: they are the test; and the four arrive level on
+release 13 (0.04 of a unit off their targets in `140`'s first two minutes). **Why the
+four must be the trim's**: it waits while an order runs, so what it stands on at the
+stop's start is held to its end. `tooth48` is A as on `141`: both settings have the
+last tooth, so the ECU's misfires and roughness are a yardstick.
+
+**What one stop can show.** A pair of blocks scatters some 7 points of `IdleHealth`
+(`138`, `141`); thirteen pairs under 30 °C know the difference to ± 4 (95 %). So two
+things are read, the difference **and A's own level there**: if the earlier injection
+is what calms the cool minutes, `tooth48` alone has to read as release 12 did.
+
+**Predicted before it is made** (27/12/2026; *reasoned*). Three ways, and what each
+gives under 30 °C:
+- *the earlier injection*: A 31 and over, B about 25, **B less A −6 and under**; at
+  30–45 °C −3 to −4, as `138` had there (−3.7 ± 2.8, thirteen pairs; `abtest.py
+  --intake`), over 45 °C nothing, as `141` (−0.1 ± 2.5);
+- *the loop's jump or the trim*: A and B both about 25, the difference inside ± 4;
+- *the evening of 26/12*: both 31 and over, no difference.
+**One chance in three for the first**: closed-valve timing is a plateau in every source
+read (*The injection's end*, this file at `3db2030`); against that stands `138`'s band
+at 30–45 °C.
+
+**How it is read** (`abtest.py --intake 30 45`; the cloud adds the stop's windows on
+release 12's line, the weak strokes and the front probe's contrasts by setting):
+- **B less A −5 and under below 30 °C, A at 30 and over**: the earlier injection is what
+  calms the first minutes. It stays the image's own; C60's (a) for a next image.
+- **A and B both under 28, the difference inside ± 4**: not the injection and not the
+  evening — the jump or the trim, which stay as they are; C60's (b) is free.
+- **Both 31 and over**: `140` was its evening's, and release 13's gain is what the
+  heat-soaked stops show, some 2 points.
+- **Anything between**: the same order at one more stop, the two captures read together.
 
 ## Release 12 — why, and how it is read
 
