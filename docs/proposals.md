@@ -155,7 +155,9 @@ S30; S31) and `ecu/README.md` (five sections from *When the fuel is injected* on
   plan by him 25/12**, tried with no write after release 12's drive: ten teeth earlier
   nothing, thirty once more (`engine-health/plan.md`, *Next*, *The injection's end — why*).
 - C47 to C53 are small, uncertain, or only on top of something else; each says why. C57 is not a change to the
-  engine: where the processor's time in a pass could be had back, for the day an image needs it.
+  engine: where the processor's time in a pass could be had back, for the day an image needs it. C58 neither: the
+  last tooth's two constants of the wheel learnt by the image or set over CAN, for the day the crank's sensor is
+  worked on.
 - **Gone through and in order, nothing to change**: full throttle, the cruise, the
   injectors, the probes, the air path, the start and the warm-up
   (`engine-health/open.md` S4, *The whole range gone through*).
@@ -627,6 +629,43 @@ first.
 
 **Not now**: release 13 passes. Taken up when an image with more code at speed does not,
 or before one is planned that would not.
+
+### C58. The wheel's two constants without a write
+
+*New 26/12* (*the owner*: could the last tooth's law take the wheel's error from what
+the ECU learns of the crank wheel itself, so that an error that moves would need no new
+image). The law takes off two numbers of this car's own, +23.75 rpm at cylinders 1 and
+4 and −4.0 at 2 and 3 (`ecu/m59try.py`, `WHEEL`: two words of the image's data, no
+arithmetic of ours behind them).
+
+- **The ECU's own learning does not hold them.** It learns, on the overrun's fuel cut
+  from 1,520 rpm, a factor for each cylinder slot's **segment time** — half a turn,
+  thirty teeth (`ecu/README.md`, *Misfire detection*, `CAA2`). The law needs **one
+  tooth's** time against that half turn, at the idle. *Reasoned*: one cannot be made of
+  the other — a half's error lies between two edges thirty teeth apart, a tooth's
+  between two neighbours, and the tooth behind the gap reads quick by what the gap does
+  to the sensor's signal, which the half turn does not show. The ECU itself has no use
+  for a single tooth: its spark is timed off the half turn's mean.
+- **What could stand in their place**: (a) *the image learns them* — at a warm standing
+  idle the mean of the tooth's speed less the half turn's, by half of the wheel, is the
+  constant itself, as `tools/abtest.py --wheel` reads it off a capture; a slow mean in
+  two words of the kept RAM, started at the image's own two (so the law works from the
+  first start, and a write costs it nothing), held to a few rpm round them, taken only
+  warm and standing with no misfire counted. It would follow the A/C's 2 rpm as well.
+  (b) *the two set over CAN and kept*, as the tuning's cells are: no learner, a new
+  reading goes in by a request.
+- **What it is worth today: nothing measured.** Every reading has stood within 2 rpm of
+  the two built in (36 warm stops, `134`, `135`), half a rpm from stop to stop; 8 rpm
+  off costs half the law's gain. What moves them is work on the crank's sensor or its
+  sender wheel, the law is one request from off, and `aftercapture.py` reads the two on
+  every capture.
+- **What (a) would cost**: code and four bytes of the kept RAM (57 free), time only at
+  the idle, where the loop has it — and a learner is one more thing that can go wrong
+  by itself: the gate would have to show that a cylinder gone weak is not learnt as
+  the wheel's beyond the hold.
+
+**Not now.** For the day the crank's sensor or the sender wheel is worked on: (b) would
+do then, and so would one new image with the two read anew.
 
 **What no image can do**: for a seat, a guide or a ring the software
 only moves the margin — the fuel, the spark, the swing, the detection
