@@ -120,7 +120,7 @@ REST_PAGES = {
         Field("own4", "own", 2, 3, "for cylinder 4"),
         Field("own2", "own", 3, 4, "for cylinder 2"),
         Field("scan", "byte", t.SCAN_AT, 5, "the A/D scan's place as 0x6B4 took the front probe: a pointer's low byte, A2 + 4 an entry"),
-        Field("trial_now", "byte", TRIAL_NOW, 6, "the idle's setting in force: bits 1-0 the last tooth's gain, 2 the curves halved, 5-3 the injection's teeth; bit 7 an order of two settings runs (0 to release 11)"),
+        Field("trial_now", "byte", TRIAL_NOW, 6, "the idle's setting in force: bits 1-0 the last tooth's gain, 2 the curves halved, 5-3 the injection's teeth, 6 (release 13 on) the front probe's threshold raised, 500 mV or with bit 2 550, the curves then not halved; bit 7 an order of two settings runs (0 to release 11)"),
         Field("trial_block", "byte", TRIAL_BLOCK, 7, "4 x the order's block, from 0 -- or 4 x why the last one ended (0 to release 11)")),
 }
 FAULT_PAGE, TUNE_PAGES, OWN_PAGE, LAST_PAGE = 6, (7, 8), 9, 9

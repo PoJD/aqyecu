@@ -70,10 +70,11 @@ the four sent; anything else is said as it is, never retried. Retention
 is shown only by a later key-on with nothing sent (`--expect`). The
 display's number (CylConfig: a digit a cylinder in the order 1, 2, 3, 4,
 its step from the image's own four, 5555 being those; `m59tel.cylconfig`)
-exists only within four steps of them -- of B's 1=128 2=128 3=138 4=134
-on every release to 10, of the four in the image's maps from release 11 --:
-a set with a byte further off, F's 3=128 among them, needs --unshown, and
-is said to read unknown there.
+names a four only within four steps of them -- of B's 1=128 2=128 3=138
+4=134 on every release to 10, of the four in the image's maps from
+release 11 --: a set with a byte further off, F's 3=128 among them, needs
+--unshown, and is said to read a 1 or a 9 there, which stand for four
+steps and more (the converter's 9.1; to its 9.0 no number at all).
 
 **An image ending in `-tel8`** (ecu/README.md, *The idle's bytes trimmed
 by the ECU*) is told by the release its status names
@@ -198,9 +199,13 @@ def shown(four, release=0):
     """The display's number for four bytes in the firing order on an image
     of this release, or why it has none."""
     n = m59tel.cylconfig(four, own_of(release))
-    return (f"the display shows {n}" if n is not None else
-            "the display shows no number (a byte more than 4 steps from "
-            + ("the image's own" if own_of(release) else "B's") + ")")
+    whose = "the image's own" if own_of(release) else "B's"
+    if n is None:
+        return f"the display shows no number (a byte more than 4 steps from {whose})"
+    if not m59tel.display_exact(four, own_of(release)):
+        return (f"the display shows {n}, a 1 or a 9 in it for a byte more than 4 "
+                f"steps from {whose} (no number to the converter's 9.0)")
+    return f"the display shows {n}"
 
 
 def words6(status, n=None, rpm=None):
@@ -554,9 +559,9 @@ def session6(ser, op, four, confirm, path, lines, before, n, out, clock,
                   f"{m59tel.SUM_LOW} to {m59tel.SUM_HIGH} (a mean of 124 to 136): "
                   "the ECU would refuse it", file=out)
             return 2
-        if m59tel.cylconfig(wire, own_of(before["release"])) is None:
+        if not m59tel.display_exact(wire, own_of(before["release"])):
             print(f"WARNING: {by_cylinder(wire)} -- {shown(wire, before['release'])}: the display "
-                  "will read unknown while it is in force", file=out)
+                  "will not name it while it is in force", file=out)
             if not unshown:
                 print("NOT SENT: a set the display cannot show needs --unshown", file=out)
                 return 2
@@ -630,8 +635,9 @@ def main(argv=None):
     ap.add_argument("--persistent", action="store_true",
                     help="a -tel6 image: SAVE or RESTORE may change later starts")
     ap.add_argument("--unshown", action="store_true",
-                    help="a -tel6 image: send a set the display cannot show "
-                         "(a byte more than 4 steps from B's)")
+                    help="a -tel6 image: send a set the display cannot name "
+                         "(a byte more than 4 steps from B's, from release 11 "
+                         "from the image's own: a 1 or a 9 there)")
     ap.add_argument("--port", help="serial port, e.g. COM5 (default: autodetect)")
     ap.add_argument("--listen", type=float, default=2.0, metavar="S",
                     help="seconds heard before the frame (default 2)")

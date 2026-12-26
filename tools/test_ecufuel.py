@@ -317,7 +317,7 @@ def run6(port, op=None, four=None, confirm=True, expect=None, persistent=False,
 
 
 A = {1: 128, 2: 130, 3: 136, 4: 134}     # the brief's A, by cylinder: 1254
-F = {1: 130, 2: 128, 3: 128, 4: 130}     # its F: no number (3 ten steps from B)
+F = {1: 130, 2: 128, 3: 128, 4: 130}     # its F: 3 ten steps from B, a 1 for it
 
 
 class Session6(unittest.TestCase):
@@ -344,7 +344,8 @@ class Session6(unittest.TestCase):
         self.assertEqual(code, 0, text)
         self.assertIn("the SAVED 1=128 2=130 3=136 4=134 comes back at the next key-on", text)
         self.assertIn("1=130 2=128 3=128 4=130 TEMP, request 1 processed last "
-                      "(the display shows no number", text)
+                      "(the display shows 7511, a 1 or a 9 in it for a byte more "
+                      "than 4 steps from B's (no number to the converter's 9.0))", text)
         port = Port6(saved=port.saved)             # the next key cycle: A again
         self.assertEqual(run6(port, expect=("saved", A))[0], 0)
         code, text = run6(port, "restore", persistent=True)
@@ -388,7 +389,9 @@ class Session6(unittest.TestCase):
         odd = {1: 129, 2: 128, 3: 132, 4: 134}
         code, text = run6(port, "set", odd)
         self.assertEqual((code, port.sent), (2, []))
-        self.assertIn("WARNING: 1=129 2=128 3=132 4=134 -- the display shows no number", text)
+        self.assertIn("WARNING: 1=129 2=128 3=132 4=134 -- the display shows 6515, a 1 or a 9 "
+                      "in it", text)
+        self.assertIn("the display will not name it while it is in force", text)
         self.assertIn("needs --unshown", text)
         code, text = run6(port, "set", odd, unshown=True)
         self.assertEqual(code, 0, text)
@@ -509,6 +512,9 @@ class Session8(unittest.TestCase):
         self.assertIn("shows 5555", ecufuel.shown((128, 138, 134, 128), 10))
         self.assertIn("no number (a byte more than 4 steps from the image's own",
                       ecufuel.shown((131, 141, 134, 127), 11))
+        self.assertEqual(ecufuel.shown((131, 140, 134, 127), 11), "the display shows 5595")
+        self.assertIn("shows 5955, a 1 or a 9 in it for a byte more than 4 steps from the "
+                      "image's own", ecufuel.shown((131, 136, 134, 132), 11))
 
     def test_the_release_says_it_trims(self):
         self.assertTrue(ecuframe.trims(ecuframe.status_of(Port8().status())))

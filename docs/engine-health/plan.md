@@ -99,31 +99,90 @@ No write, nothing kept that day. The A/C off, every line at the car with `--rele
    --confirm --running --release 12`; driving off ends the order too.
 5. With the MFD back in after it: CylConfig said, and the pages photographed.
 
-## The next image — release 13, what goes into it
+## Then — release 13 written
 
-*The owner*, 26/12/2026; **his word on the whole of it the same evening: built at the desk
-as release 13**, the nine below. No write before the gate has passed it and the steps of
-its write stand here.
-1. **The trim's centre**: the image's own four 128 / 131 / 137 / 132 on 1 / 2 / 3 / 4 — read
-   anew on the captures up to that day.
-2. **The trim's reach ±6** for ±4. **The converter with it, flashed the same day**: CylConfig
-   stays the four digits it is, 1 and 9 standing for four steps or more.
-3. **A quicker trim**: it judges every 64 evaluations (some 10 s) for 256 (39 s), and its step
-   goes with the gap between the roughest and the smoothest, one, two or three.
-4. **The spark at 5,000 rpm one step back** at full throttle.
-5. **A little fuel back to cylinder 4 at a light load**, one to two steps under `A6` 48.
-6. **The injection's end thirty teeth earlier, as the image's own setting**:
-   `tooth48+early30` where nothing is kept, standing at the idle alone as on release 12;
-   `tooth48` by itself and every other setting asked for over CAN as today, and set against
-   it in an order. **The converter with it**: its parking brake's gesture asks for the
-   image's own setting.
-7. **The clearing's frame taken only as eight received bytes.**
-8. **The lambda loop's jump at the idle 8** for 20.
-9. **The front probe's threshold as a setting of the idle's trial, off by itself**: 500 or
-   550 mV standing at the idle, set against the image's 435 mV in an order.
+`cylh-adv8-swing6-jump8-throttle-gate-wot6-air2-target-closed-cut-cap-tooth-early-vent-tel9`,
+SHA-256 `19f75bf9dfdf72603f5d745ed1429bb5dbb40d5d10ccacd63a50d120b1743ce9`.
+**Built 26/12/2026 and passed by the gate** (*the owner's* word that evening on the whole of
+it; Part 2, *Release 13*). *Next*, above, need not come first: on release 13 the same order
+is asked with `--release 13`, and the idle behind it is the image's own.
 
-Then: the write, `firstlook.py`, the stand after the write, and the drive by the protocol,
-the pulls and the warm stop both.
+**The converter's 9.1 first, any day** (canfuel's `changelog.md`; right on release 12 too,
+the MFD's file stays):
+1. Flashed by canfuel's rules (its `flashing.md`; the display unplugged first, as for
+   9.0). Then the ignition on, the engine stopped: every page a real figure, **CylConfig
+   and Learn as before the flash**; four seconds after the key the parking brake three
+   times — Learn's last digit 1 — and three times again — 2.
+
+**On the laptop, before the car** (both repositories pulled):
+2. `python ecu/m59img.py shaped --recipe
+   cylh-adv8-swing6-jump8-throttle-gate-wot6-air2-target-closed-cut-cap-tooth-early-vent-tel9
+   original.bin r13.bin` — the SHA-256 it prints is the one above; `python
+   ecu/preflash.py --verdict 19f75bf9dfdf72603f5d745ed1429bb5dbb40d5d10ccacd63a50d120b1743ce9`
+   — *may be written*. Anything else: no write.
+
+**The write** (the engine cold, parked, everything off):
+3. The ignition on, the MFD in: Adapt1, Adapt2 and CylConfig said. The fault memory
+   by VCDS, saved. VCDS closed, the ignition off, a minute.
+4. The black cable in, the ignition on, the engine not started: `python
+   ecu/flash_m59.py write r13.bin --orig original.bin --out DIR --recipe
+   cylh-adv8-swing6-jump8-throttle-gate-wot6-air2-target-closed-cut-cap-tooth-early-vent-tel9 --slow`,
+   its progress by `ecu/writewatch.py`.
+5. The cable out, the ignition off a minute, on again. Asked whether the other
+   units' "no communication" codes and 098 are done now or left.
+
+**Before the first start** (the converter out, the USBtin in, its GND lead on; the
+capture running, the ignition on, the engine stopped):
+6. After twenty seconds with the accelerator once to the floor: `python
+   tools/firstlook.py CAPTURE --release 13` — **GO**; its lines `trial_now` 49 =
+   tooth48+early30, `trial_kept` 0 (nothing kept) and `trial_block` 0 (no order). With the
+   capture stopped, both listening alone: `python tools/ecutry.py --expect tooth48+early30
+   --release 13` — *AS EXPECTED* — and `python tools/ecutune.py --release 13 --expect
+   nought`. **Anything else: the engine not started, nothing sent**; *The way back*,
+   below.
+7. The capture started again, the engine started, cold: **the first idle with the
+   injection's end thirty teeth earlier, watched and listened to for its first minute**.
+   Then `python tools/firstlook.py CAPTURE --release 13 --idle` — **GO**, before the car is
+   driven. **An idle that stumbles, hunts or stalls cold**: on his word `python
+   tools/ecutry.py --stand tooth48 --confirm --persistent --running --release 13`
+   (release 12's idle), and `firstlook.py` from then with `--setting tooth48`.
+
+**The first warm engine** (the same drive):
+8. The coolant at 85 °C and over: **the stand of *After every write***, the accelerator
+   touched five times. In it, after two quiet minutes: `python tools/abtest.py CAPTURE
+   --wheel` — **RIGHT**. *NOT RIGHT*: on his word `python tools/ecutry.py --stand 0
+   --confirm --persistent --running --release 13`; *not enough heard*: again a minute
+   later.
+
+**The drive by the protocol, the pulls and the warm stop both** (*The protocol after every
+change*; that session or the next, captured, every line with `--release 13`):
+9. The oil at 90 °C: **three to five pulls in 3rd or 4th to 5,500 rpm**, the first of them
+   as early as the oil allows, while the intake air is cold.
+10. **Three minutes and more in 5th at 65–85 km/h**, steady, and **three minutes and more
+    at a light steady pedal at 2,000–2,500 rpm** — 4th at 50–65 km/h on the flat.
+11. **The warm stop of 25 minutes**, the everyday state, the A/C off, nothing touched.
+12. With the MFD back in after it: CylConfig and Learn said, the pages photographed.
+
+**After that drive is read, at any warm stop, each on his word for that one request**
+(as *Next*, above: ten quiet minutes first, a capture of its own, `abtest.py` on it):
+13. `python tools/ecutry.py --try tooth48 tooth48+early30 --confirm --running --release
+    13` — the image's own against release 12's idle.
+14. `python tools/ecutry.py --try tooth48+early30 tooth48+early30+rich550 --confirm
+    --running --release 13` — the front probe's threshold; `abtest.py`'s line of the
+    lambda controller is the shift. **Nothing of it kept before that line is read.**
+
+**The way back**:
+- **Release 12's idle at once, without a write**: `--stand tooth48`, as in 7; **release
+  11's**: `--stand 0`, as in 8; **the image's own again**: `python tools/ecutry.py
+  --restore --confirm --persistent --release 13`, with the engine running `--running`
+  besides. **Without a laptop, the converter's 9.1**: the parking brake three times, the
+  ignition on, the engine stopped, four seconds after the key at the soonest — the law off,
+  Learn's last digit 1 — and three times again — the image's own, the digit 2.
+- **Release 12 by a write**, the converter's 9.1 as it is: its own recipe, SHA-256
+  `1adba47d3248e893cbc3d7d43b5484fa47598bbbca4eecc579705bdf45f7be3f`, `preflash.py
+  --verdict` *may be written*, every line then with `--release 12`.
+- **The law off and no request taken** (`firstlook.py`, `ecutry.py`: the idle at 0, the
+  request refused, though nobody asked for 0): the battery off for a minute.
 
 ## The ribbed belt's tensioner, filmed — at any warm standing idle, the phone alone
 
@@ -555,7 +614,7 @@ S1, *The protocol's stop on release 12*):
   for 38) and the scatter (2.68 for 3.07) "not shown", as one drive should say.
 - **the trim's four: a miss as written.** 128 / 131 / 137 / 132, no byte two steps outside
   the older stops', but 2 at its reach for 24 minutes together. What follows from it:
-  S1, *What the four ask for since release 12*, *The next image*, below.
+  S1, *What the four ask for since release 12*, *Release 13*, below.
 - **what `132` left of release 11**: next section.
 
 **What the first drive may not be read as**:
@@ -620,7 +679,7 @@ and the front probe's contrasts, by setting). 25 minutes know the steps to 1.5 %
 - **B rougher**: it stays at `tooth48`, and `early30` is not driven.
 
 *The owner*, 26/12 evening: **thirty teeth go into the next image as its own setting
-without waiting for that rule** (*The next image*, 6); the order once more is read by it
+without waiting for that rule** (*Release 13*, 6); the order once more is read by it
 all the same.
 
 **What the two orders gave** (`137`, `138`, 25/12 late night; `open.md` S1, *The
@@ -632,7 +691,7 @@ whole gain was 2's. *Predicted* (26/12, *reasoned*): with the four level under 3
 the injection's end is closed. *Miss*: 3 % and more again, on more cylinders than one —
 then it is kept or not by the first line of the rule, both orders pooled. **Closed then
 as a question of release 12's**: the next image runs thirty teeth by itself on his word and
-has its own order, the other way round (*The next image*, 6).
+has its own order, the other way round (*Release 13*, 6).
 
 **Why `early30` after it**: gain at ten and no more at thirty is the last of the fuel
 coming late; more at thirty is too little time to evaporate. **If neither moves
@@ -643,13 +702,17 @@ showing itself, not its other evidence.
 60 °C (`135`), the port at its hottest, where fuel evaporates best: *no difference* there
 is said of a hot idle and not of a cold one.
 
-## The next image — why, and how it is read
+## Release 13 — why, and how it is read
 
 **The owner's word** (26/12/2026, on `136`–`138` read): the trim's centre and its reach both,
 the step at 5,000 rpm and a little fuel for 4 are to be in the next image for certain, and
 are not to be forgotten; what the cylinders need is meanwhile only watched. **The quicker
 trim and the display's 1 and 9 as well** (the same day). They were C54, C55, C41 and C48 of
-`../proposals.md`.
+`../proposals.md`. **That evening: every proposal that makes sense in one image, the
+injection's end thirty teeth earlier as its own setting among them, and his word on the nine
+below; later the same evening a tenth, the RESTORE.** **Built the same night as release 13
+and passed by the gate** (`ecu/README.md`, *Release 13*; `ecu/changelog.md`); what each
+point says of "the next image" is that one, and where the build chose a figure it says so.
 
 **1 and 2, the trim's centre and reach.** Since release 12 the four ask for some 127 / 132 / 138 / 131, and four
 steps from 131 / 127 / 136 / 134 do not hold it (`open.md` S1, *What the four ask for since
@@ -669,12 +732,15 @@ their targets the four stand, in units of the ECU's roughness:
   back or on. More than 6 gives nothing.
 - **The centre is not to be taken from here blindly**: three captures of one evening made
   it. `cylfuel.py trim` and a replay on every capture there is by then; the sum stays 528.
+  **Built with 128 / 131 / 137 / 132**: the four the car's own trim stood on through the
+  whole of `137`'s stop and the second half of `136`'s second, and the best of the replay
+  on all 29 stops; no capture came between.
 - **The bytes' own bounds are 124 and 140** (`cylfuel.LOWEST`, `HIGHEST`): from 137 cylinder
   3 has three steps up, not six. It stood at 140 once, for a minute (`137`); a bound of 144
   brought nothing in the replay, so 140 stays.
 - **What it touches**: `TRIM_REACH` in `ecu/m59tel.py` and `ecu/cylfuel.py`, the live page,
-  and **canfuel's `CYL_REACH`**: a digit is 5 ± 4, and at a step of five or six today's
-  converter says "not known". From then on 1 and 9 stand for four or more (*the owner*, 26/12).
+  and **canfuel's CylConfig**: a digit is 5 ± 4, and at a step of five or six the converter
+  to 9.0 says "not known". From its 9.1 on 1 and 9 stand for four or more (*the owner*, 26/12).
   **The sum tells the rest** (his): the four steps add to nought, so four digits add to 20; where
   they do not, a cylinder is past its digit, and with one alone there, which is all he has
   ever seen, its step is what the other three leave.
@@ -703,6 +769,8 @@ closes about 0.3 of a unit of the gap:
 - **Most of the gain is the shorter window's**, not the longer step's.
 - The whole gap at once is a shade better and a third busier; not taken.
 - It is code of ours turned (`trim_steps()`, `TRIM_DOUBLE`), not a byte, and goes through the desk.
+- **Built so** (`m59tel.RULE_13`): the window 64, the dead band 0.5, a step of 1, 2 from 0.9
+  and 3 from 1.3 units, the reach 6.
 
 **4, the spark.** Release 11 gave the main map's row at 5,000 rpm one step from a load of 130
 up, found over CAN on 63 s without a knock; `136` had 0.62 knocks a 10 s at 4,800–5,300 rpm
@@ -715,6 +783,11 @@ weak at a light load: its roughness 1.03 for 0.5–0.7, the ECU's misfires at a 
 pedal 1.6 a minute for 0.36. One to two steps back in the maps' cells from 1,800 rpm under
 `A6` 48 alone, taken from 1 so that the sum stands; 5th at 65–85 km/h (`A6` 40–75) keeps its
 level mixture above it, and the cells at the seam are chosen for that.
+**Built so**: in the rows at 2,000, 3,000 and 4,000 rpm, cylinder 4 +2 at the load column 36
+and +1 at 43, cylinder 1 −2 and −1; the column at 50 and everything over it untouched, the
+ECU's own interpolation fading the step out between 43 and 50; the row at 1,480 rpm, the
+idle's side, untouched. **So 1 and 4 stand up to four steps apart at 36 and two at 43**, a
+step on each side of the pair.
 
 **6, the injection's end.** *The owner*, 26/12 evening: thirty teeth earlier is what the
 image runs by itself; the order once more (*Next*) tests it all the same, and the orders go
@@ -734,8 +807,11 @@ level cylinders**; what makes it cheap to carry:
   the end moving a cylinder's need, the centre is read again on a stop with
   `tooth48+early30` kept — release 12 keeps it on a STAND, no write.
 - **What it touches**: the recipe's `stands`, `firstlook.py --setting`, and **canfuel's
-  `LAW_SETTING`**, 1 today: the gesture's way back from 0 would keep `tooth48` without the
-  earlier end.
+  `LAW_SETTING`**, 1 to its 9.0: the gesture's way back from 0 would keep `tooth48` without
+  the earlier end. Answered by 10, below.
+- **What it does to the lambda loop** (*measured*, the two orders): the loop's turn 0.1 s
+  longer under the earlier end, 1.592 s for 1.492 at thirty teeth on `138` and 1.649 for
+  1.558 at ten on `137` (`open.md` S1, *The injection's end tried*).
 - Should the order once more say **B rougher**, the byte is his to say again.
 
 **7, the clearing's frame** (was C21; the audit's A016.4). Every request of the fuel's, the
@@ -745,6 +821,11 @@ received**. All eight bytes are compared, so a frame of seven could pass only on
 `T` left in the object by a clearing before it, the engine stopped: a clearing nobody asked
 for, 032 and the readiness reset with the faults. Small and unlikely; the length is looked
 at (`CFG_3` against `8x`) before the key is compared.
+**Run at the desk on both images**: frames of 7, 8, 7 and 3 bytes of the key, a wrong key
+and 8 again clear 0, 1, 1, 1, 1 and 2 times on release 13 — **and 0, 1, 2, 3, 3 and 4 on
+release 12**: behind one whole clearing every frame that brings the key's first bytes
+passes there, more than the audit's reading gave it. Nothing on this bus sends 0x6B8 but
+the tools and the converter's gestures, each eight bytes: no step for the car in it.
 
 **8, the lambda loop's jump** (was C51). `0xA5E7`–`0xA5E8` `14 14` → `08 08`, 6 / 8 for 6 / 20:
 the third step the same way after 10 / 34 → 8 / 28 → 6 / 20 (`swing`, `swing6`), the last of
@@ -795,9 +876,38 @@ which buys the mean with a longer turn of the loop.
   `abtest.py` reads the four figures, and **the controller's mean under each is the shift
   itself**. A tenth of the weak strokes at two errors takes some five hours of alternation
   (`138`'s 24 minutes told the falls over 8 rpm to ± 18 %).
+- **The built image on the desk's engine** (`m59loop.py`, the loop closed, burns without
+  scatter): **0.21 % richer from 500 mV and 0.42 % from 550 mV**, the loop's turn no longer
+  by more than 0.04 s. That engine's probe is a model's; the car's figure is the order's.
+- **The pair stays 500 and 550 mV** (*the owner*, 26/12 night, asked whether the corroded
+  wiring could have moved the probes' reading and a higher threshold be tried): on `136`
+  both probes reach both ends — the front one 0 mV in 31 fuel cuts and 880 mV in 18 pulls,
+  the rear one 10 and 820 — so no offset and no compression is seen
+  (`lambda-adaptation.md`, *Settled*); 550 mV is under this probe's plateau at the idle,
+  and a higher one would not be.
+
+**10, the kept setting dropped by a request, RESTORE** (*the owner*, 26/12 night: the
+converter's gesture is to respect the release's own setting, or the ECU is to have a
+restore as the trim has — "anything, so that the converter is not rebuilt at every change
+of a default"). Release 13 is the first image whose own setting is not release 12's, and
+the converter's 9.0 asks for "the law on" by the value 1. **The third way was taken**: one
+more request, operation `76`, that drops whatever setting is kept, so that the image's own
+is in force at once and at every later start (`ecu/README.md`, *The order*). The
+converter's 9.1 sends it for "on" and a STAND of 0 for "off" and knows no image's setting
+but release 12's, which has no RESTORE and is asked for `tooth48` by name. *Why not the
+other two*: a table of defaults by release in the converter is a new converter for every
+image; the ECU sending its default is a byte of a frame and a rule to read it for what one
+request does without either. **What it leaves assumed**: that an image's own setting has
+the last tooth's law in it — Learn's digit and the gesture's direction go by that gain.
 
 **Why the pulls and the warm stop both**: the row at 5,000 rpm is full throttle's, the fuel
 for 4 the drive's at a light pedal, everything else the idle's.
+
+**Why the converter first**: its 9.1 is right on release 12 too, and 9.0 on release 13
+would show "not known" for a cylinder five or six steps out and, at the gesture, keep
+`tooth48` without the earlier end. **Why the first cold idle is watched**: thirty teeth
+earlier was never run cold (6). **Why `abtest.py --wheel` again**: the ECU has no check of
+its own on the crank wheel's two constants, and the last tooth's law is in force by itself.
 
 **Predicted** (26/12, *reasoned*; on the drive by the protocol `--before 136 --expect grade=
 common_all= rpm= fuel_lh= air= advance= hunt_rpm= lambda= --record release13`: the image by
@@ -806,9 +916,14 @@ itself moves nothing of these past what one drive shows):
   targets over the warm stop under 0.11 of a unit, 0.158 on `136`–`138`. `IdleHealth`: nothing one
   drive shows.
 - the knock at 4,800–5,300 rpm under 12 °C no more than 0.3 a 10 s. *Miss*: over it in 60 s
-  and more — then the row was not it, and 5,600 is looked at.
+  and more — then the row was not it, and 5,600 is looked at. **In intake air of 20 °C and
+  over the spark at 5,000 rpm is now a step later than release 10's**: the intake-air map
+  keeps release 11's step there (`ecu/README.md`, *Release 13*), 0.3 to 0.5 % of torque,
+  the cautious side, nobody's wish; a pull in such air is read for it and not as a miss.
 - 4's mean roughness at `A6` 22–48 down by 0.1 of a unit for each step, to 0.8–0.9, its counts
-  under 1 a minute; the probe's 1 less 4 there up to two steps apart, and level still in 5th.
+  under 1 a minute; the probe's 1 less 4 there **up to four steps apart at a load of 36 and
+  two at 43** (5: the step is taken from 1 as well as given to 4; "two" was written before
+  the cells were chosen), and level still in 5th, `A6` from 50.
 - the injection's end (the figures of 25 and 26/12 stand): on the drive's warm stop nothing
   one drive shows — the idle's speed, spark, air and fuel as on `136`; in an order on the
   new image, `tooth48+early30` against `tooth48` with the four level, the steps 0 to 3 %
@@ -816,9 +931,12 @@ itself moves nothing of these past what one drive shows):
   its cold minutes' grade as on `136`. *Miss*: `tooth48` the calmer by more than its error,
   or a cold idle plainly rougher — then `--stand tooth48`.
 - the loop's jump: the slow swing 6 to 8 % smaller, which one drive does not show
-  (`hunt_rpm=`); **the jump itself a fifth to two fifths of release 12's and the half
-  cycles some 0.1 s longer** on `ecuframe.py --lambda`, which it does. *Miss*: the loop's
-  turn longer by 0.3 s and more, or the venting valve's test leaner than on `134`.
+  (`hunt_rpm=`); **the jump itself a fifth to two fifths of release 12's** on `ecuframe.py
+  --lambda`, which it does. **The loop's turn 0.2 to 0.3 s longer than on `136`'s stop**:
+  0.12 s the jump's (*modelled*) and 0.1 s the earlier injection's (*measured*, 6), both in
+  the one image — written 26/12 night, before any drive on it, in place of "the half cycles
+  some 0.1 s longer" and a miss from 0.3 s, which counted the jump alone. *Miss*: longer by
+  0.5 s and more, or the venting valve's test leaner than on `134`.
 - the ECU's misfires at the warm stop (*reasoned*: 0.73 a minute with the four level on
   `135`, 2.35 on `136` with 2 at its reach): under 1.5 a minute. *Miss*: 2.35 and over.
 - the threshold, off by itself: nothing. In an order, `rich550` against none: the
@@ -826,6 +944,9 @@ itself moves nothing of these past what one drive shows):
   in one stop. *Miss*: the controller at its limit, or the slow swing a fifth larger — the
   threshold is over this probe's plateau, and 500 mV is tried in its place.
 - the clearing's frame: nothing on the car; `ecuclear.py --confirm` clears as before.
+- the RESTORE: nothing by itself. `firstlook.py` before the first start has the setting
+  49 in force and none kept; the converter's gesture twice ends at Learn's last digit 2
+  and, on a capture or by `ecutry.py` listening, at 49 in force and none kept.
 
 ## Release 11 — why, and how it is read
 
@@ -1834,6 +1955,12 @@ ranking is.
   speed, the fuel, the air, the advance and the slow swing **as predicted**. The twin,
   its burn from the other images, 8 % under the grade. **Not foreseen**: seventeen
   knocks in cold air on the spark that had given two (`open.md` S4, *Release 12's drive*).
+- **Release 13** (built 26/12, not written; the pulls and the warm stop both): on its
+  drive by the protocol `--before 136 --expect grade= common_all= rpm= fuel_lh= air=
+  advance= hunt_rpm= lambda= --record release13`, and the figures no `--expect` holds —
+  the trim's distance from its targets, the knock at 4,800–5,300 rpm in cold air, 4's
+  roughness and 1 less 4 at a light load, the loop's jump and turn, the misfires at the
+  warm stop: *Release 13*, above, *Predicted*.
 - **Step 3, repair A — the soak of 3's and 4's chambers and inlet
   ports, and the EPR flush** (a repair: the pulls and the warm stop
   both): `--expect floor_d3+@H13 swells_h-@H1

@@ -188,26 +188,30 @@ the last tooth in the spark could help in driving, the misfires and the knock).
   ran again, and 2's work from −7 % to −2. Where the four rest, and whether the trim's
   target (0.3 units for 1 and 3, set on the old law's roughness) still fits, was the
   protocol's stop's to say: at 128 / 131 / 137 / 132, 2 at its reach
-  (`engine-health/plan.md`, *The next image*).
+  (`engine-health/plan.md`, *Release 13*).
 - **Off the idle the law has nothing to take** (*Declined*, below;
   `engine-health/open.md` S3, *The misfires counted while driving*).
 
 **Read on release 12's drive, 26/12** (`136`–`138`). *The owner*, the same day: **five
 things go into the next image, whenever one is planned** — the trim's centre and its
 reach (was C54), a quicker trim (was C48), the spark at 5,000 rpm a step back (was C55), a little fuel back to
-cylinder 4 (was C41): `engine-health/plan.md`, *The next image*. **No image is made for
+cylinder 4 (was C41): `engine-health/plan.md`, *Release 13*. **No image is made for
 them alone**, and none without his word. C50 closed by him (*Declined*, below). C21 may go
 with them: his word is asked when the image is planned. C47, C49, C51, C52 and C53: no new need seen on the drive.
 
 **The next image planned, 26/12 evening** (*the owner*: every proposal that makes sense
 into it with those, the injection's end thirty teeth earlier as the image's own setting;
-then his word on the set proposed). **Taken into `engine-health/plan.md`, *The next image*,
+then his word on the set proposed). **Taken into `engine-health/plan.md`, *Release 13*,
 release 13, and gone from this list**: the injection's end (6), **C21** (7), **C51 as a jump
 of 8 in the map** (8), **C56 as a setting of the idle's trial, off by itself** (9). **Not in
 it, each open as it stands**: **C47** (a summer's; no need seen at 60 °C on `135`), **C49**
 (it moves the cells in which cylinder 4's fuel is to be read, and the released pedal's
 spark earlier again, S31), **C52** (its model failed its one test), **C53** (no hang seen
 with the idle air learnt).
+**Built the same night and passed by the gate** (`../ecu/changelog.md`, *Release 13*),
+with a tenth point of his from that night: **a RESTORE of the idle's kept setting**, so
+that the converter asks for "the image's own" and is not rebuilt for an image's new
+default — **canfuel's 9.1**, cut with it, which also has the display's 1 and 9.
 
 **Read against what is sold** (*the owner*, 22/12 night: the converter,
 the display and the ECU's images held against the vent gauges, trip
@@ -950,7 +954,7 @@ foretold a capture it had not seen worse than no network; asked only what moves 
 five minutes of a stop it is right on 13 to 16 of 17 captures left out** — and what it
 knows is the mixture: 0.3 % richer for −9 ± 1 % of the weak strokes. The twin took it
 at every burn (`idletwin.run()`'s `luck`) and a rule for the front probe's threshold;
-what the search found is the loop's jump at 8 and the probe's threshold (C51 and C56 then; `engine-health/plan.md`, *The next image*, 8 and 9, since that evening). The tank's venting does nothing to the
+what the search found is the loop's jump at 8 and the probe's threshold (C51 and C56 then; `engine-health/plan.md`, *Release 13*, 8 and 9, since that evening). The tank's venting does nothing to the
 burn, a cylinder's own fuel cannot be read off the trim's own steps, and of the
 injection's end the network cannot say what `abtest.py` can.
 
@@ -1058,6 +1062,24 @@ on `tools/livepage.py`'s page that night, into the tool itself:
 
 The script is on the laptop alone, so the next session there would bring it (`git add` of
 a copy) or it is written anew from this. No reading depends on it.
+
+### F17. The gate holding an image's own bytes to their places
+
+*New 26/12, from release 13's build.* `ecu/preflash.py` runs an image and looks at what
+it does; **where its code lies in the flash it does not look at**. Release 13's second
+build that night had the tuning's part of bank 8 five bytes over `m59tune.END`, into the
+sixteen the project leaves erased before the bank's end (the processor fetches ahead of
+what it runs): **the gate passed it, 56 of 56**; `test_m59tune.py` caught it, and the image
+was built anew. Nothing was wrong on the engine at the desk — five bytes into a margin of
+sixteen — and CI would have been red.
+- **What it would be**: one static check, no emulation: every byte an image changes lies
+  in a place its recipe's code and maps name, and each part within its own bound.
+- **What stands in the way**: there is no one bound to hold. Bank 7's wrapper ends at
+  `0x1FFF0` in releases 10 to 12 and 13, a byte into the same sixteen, by its own check's
+  rule (the bank's end); each part's bound would have to be given to the gate by its
+  module.
+- **Until then**: the desk's tests are run on a build before the gate is, which is what
+  CI does anyway.
 
 ## G. A new board — closed 18/12/2026
 
@@ -1184,7 +1206,7 @@ with its figures: [this file at 9dfa373](https://github.com/PoJD/aqyecu/blob/9df
   on 100.
 - **The trim's reach from 4 steps to 6** (was C39's second half) — closed 24/12 as
   having little left with release 11's centre; **opened again by him 25/12
-  and taken into the next image 26/12** (`engine-health/plan.md`, *The next image*).
+  and taken into the next image 26/12** (`engine-health/plan.md`, *Release 13*).
 - **A time on the closed throttle's switch** (was C30's second half) — a patch in
   the factory's own routine that would delay the fuel's cut and the catch of
   the idle too; release 9 reached its aim, the held pedal, another way.
@@ -1209,7 +1231,7 @@ with its figures: [this file at 9dfa373](https://github.com/PoJD/aqyecu/blob/9df
   of torque (`sparkmap.py best`) — nothing for a law to work with, and the wrong way.
   **What the driving's own symptoms want is elsewhere**: the kick at a release is the
   driveline's play (S31, C52), the steady pedal's counts are 4's fuel at a light load
-  (was C41, now `plan.md`, *The next image*), the knock in warm air the intake-air map's (`plan.md`, *Next*).
+  (was C41, now `plan.md`, *Release 13*), the knock in warm air the intake-air map's (`plan.md`, *Next*).
 
 **Looked at and dropped at the desk, 24/12/2026** — none was ever in the car, and
 none is worth finding again:

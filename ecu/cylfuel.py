@@ -865,16 +865,32 @@ def trim_step(means, steps, base, dead=TRIM_DEAD, reach=TRIM_REACH, target=None)
 def trim_far(means, steps, base, move, double, reach=TRIM_REACH, target=None):
     """How many steps `move` (`trim_step`'s) is: two where the roughest
     stands `double` or more from the smoothest and both have two to go,
-    else one -- the rule of release 11 (`m59tel.TRIM_DOUBLE`)."""
+    else one -- the rule of release 11 (`m59tel.TRIM_DOUBLE`). `double`
+    as several figures: a step more for each the two have passed, the
+    most that both have to go -- release 13's three, two or one
+    (`m59tel.RULE_13`)."""
     if double is None:
         return 1
+    far = sorted([double] if isinstance(double, (int, float)) else double)
     hi, lo = move
     apart = means[hi] - means[lo]
     if target:
         apart -= target.get(hi, 0.0) - target.get(lo, 0.0)
-    room = (steps[hi] + 2 <= reach and steps[lo] - 2 >= -reach
-            and base[hi] + steps[hi] + 2 <= HIGHEST and base[lo] + steps[lo] - 2 >= LOWEST)
-    return 2 if apart >= double and room else 1
+    for n in range(1 + sum(apart >= f for f in far), 1, -1):
+        if (steps[hi] + n <= reach and steps[lo] - n >= -reach
+                and base[hi] + steps[hi] + n <= HIGHEST and base[lo] + steps[lo] - n >= LOWEST):
+            return n
+    return 1
+
+
+def trim_rule(release):
+    """(the evaluations a window, the dead band, the further steps'
+    figures or None, the reach) of the trim in the image of `release`, in
+    this replay's units (`m59tel.trim_rule`)."""
+    rule = m59tel.trim_rule(release)
+    unit = float(m59tel.TARGET_UNIT)
+    return (rule.window, round(rule.dead / unit, 2),
+            tuple(round(f / unit, 2) for f in rule.far) or None, rule.reach)
 
 
 def trim_replay(evals, base, slope, n=TRIM_EVALUATIONS, dead=TRIM_DEAD,
@@ -1133,8 +1149,11 @@ def report_trim(paths, given=None, n=TRIM_EVALUATIONS, dead=TRIM_DEAD,
               f"{per(1)} as driven, "
               + (f"{per(2)} held, " if centre else "") + f"{per(3)} trimmed",
               file=out)
+    more = "" if double is None else "".join(
+        f", {w} from {f:g}" for w, f in zip(("two", "three"), sorted(
+            [double] if isinstance(double, (int, float)) else double)))
     print(f"  the rule: every {n} evaluations of each cylinder one step from "
-          f"the smoothest to the roughest when they stand {dead:g} apart, "
+          f"the smoothest to the roughest when they stand {dead:g} apart{more}, "
           f"within {reach} steps of "
           + ("the centre's bytes" if centre else "the stop's own bytes")
           + f" and {LOWEST}-{HIGHEST}, an evaluation counting {TRIM_CLIP:g} "
@@ -1850,16 +1869,22 @@ def main(argv=None):
     s.add_argument("--bytes", nargs=4, metavar="C=V", dest="given",
                    help="the four bytes the captures' idle ran on, where "
                         "neither 0x6B2 nor the fit's table says")
-    s.add_argument("--evaluations", type=int, default=TRIM_EVALUATIONS,
-                   metavar="N", help="of each cylinder, a window "
-                                     f"(default {TRIM_EVALUATIONS})")
-    s.add_argument("--dead", type=float, default=TRIM_DEAD,
+    s.add_argument("--evaluations", type=int, metavar="N",
+                   help="of each cylinder, a window "
+                        f"(default {TRIM_EVALUATIONS})")
+    s.add_argument("--dead", type=float,
                    help="the roughest less the smoothest before a step, in "
                         f"the roughness's units (default {TRIM_DEAD})")
-    s.add_argument("--double", type=float, metavar="UNITS",
+    s.add_argument("--double", type=float, nargs="+", metavar="UNITS",
                    help="two steps at once where the two stand so far apart "
-                        "(release 11's rule: 0.9; without it always one)")
-    s.add_argument("--reach", type=int, default=TRIM_REACH,
+                        "(release 11's rule: 0.9; without it always one); a "
+                        "second figure: three from there")
+    s.add_argument("--release", type=int, metavar="N",
+                   help="the rule of the image of this release whole -- its "
+                        "window, dead band, further steps and reach (13: 64 "
+                        "evaluations, 0.5, two from 0.9 and three from 1.3, "
+                        "6); an option given beside it stands over it")
+    s.add_argument("--reach", type=int,
                    help="steps a byte may leave the stop's own (default "
                         f"{TRIM_REACH})")
     s.add_argument("--signal", action="store_true",
@@ -1952,6 +1977,13 @@ def run(a, out=None):
             print("  not written: --write keeps them", file=out)
         return 0
     if a.cmd == "trim":
+        rule = (trim_rule(a.release) if a.release is not None else
+                (TRIM_EVALUATIONS, TRIM_DEAD, None, TRIM_REACH))
+        a.evaluations, a.dead, a.double, a.reach = (
+            r if v is None else v
+            for v, r in zip((a.evaluations, a.dead, a.double, a.reach), rule))
+        if a.double is not None and (len(a.double) > 2 or min(a.double) <= a.dead):
+            raise ValueError("--double: one or two figures over the dead band")
         if a.evaluations < 1 or a.dead <= 0 or a.reach < 1:
             raise ValueError("--evaluations, --dead and --reach are positive")
         given = None
@@ -2065,7 +2097,8 @@ def run(a, out=None):
               + ("standing" if kmh == 0 else f"to {kmh:.1f} km/h")
               + f", to {rpm} rpm, "
               + ("at any coolant" if c is None else f"from {c:.0f} C")
-              + f"; within {m59tel.TRIM_REACH} steps of them", file=out)
+              + f"; within {m59tel.TRIM_REACH} steps of them (a `-tel9` image from "
+              + f"release {m59tel.RULE_13_FROM} on: {m59tel.RULE_13.reach})", file=out)
     if target is not None:
         units = m59tel.target_units(m59tel.target_data(target))
         print("  to a target of each cylinder's own, mean roughness in units "

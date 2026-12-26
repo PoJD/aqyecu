@@ -594,10 +594,11 @@ def build(sel=None):
     a.cmpb_mem(F7, t.TRIM_DATA + 1)
     a.jh("q_near")
     a.ldb_mem(F7, t.REQ + 1)
-    a.cmpb_imm(F7, m59try.OP_TRY)        # the idle's settings: `m59try.py`'s
-    a.je("q_try")
-    a.cmpb_imm(F7, m59try.OP_STAND)
-    a.je("q_try")
+    a.cmpb_imm(F7, m59try.OP_TRY)        # the idle's settings, `m59try.py`'s: TRY, STAND
+    a.jnc("q_ours")                      # and, release 13 on, RESTORE -- the three as one
+    a.cmpb_imm(F7, m59try.OP_RESTORE + 1)    # range, in the ten bytes the two took: this
+    a.jnc("q_try")                       # part fills bank 8 to `END`, to the byte
+    a.label("q_ours")
     a.ldb_mem(F7, t.REQ + 4)             # b4 and b5 are nobody's here
     a.orb_mem(F7, t.REQ + 5)
     a.jne("q_near")

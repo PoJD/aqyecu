@@ -1127,6 +1127,32 @@ class TheVentingValvesTest(unittest.TestCase):
                 m59img.vent_cells(bad)
 
 
+class TheLambdaLoopsJump(unittest.TestCase):
+    """A recipe's `jump`: the lambda controller's jump in the two cells the
+    warm idle runs between (README, *The lambda controller*)."""
+
+    def test_the_two_cells(self):
+        self.assertEqual(m59img.jump_cells([35, 8]), {0xA5E7: (35, 8), 0xA5E8: (35, 8)})
+        self.assertEqual(m59img.jump_cells([35, 35]), {0xA5E7: (35, 35), 0xA5E8: (35, 35)})
+        for bad in ([20, 8], [35, 7], [35, 2], [35, 36], [35, True], [35], 8, [35, 8, 8]):
+            with self.assertRaises(ValueError, msg=bad):
+                m59img.jump_cells(bad)
+
+    def test_it_stands_on_what_its_from_has(self):
+        """`swing6` left the two at 20 for the original's 35: a `jump` on it
+        names the original's byte, moves the jump alone and leaves the ramp."""
+        base = "fuel134-adv8-swing6"
+        was = m59img.RECIPES[base]["cells"]
+        self.assertEqual([was[0xA5E7 + i] for i in (0, 1)], [(35, 20)] * 2)
+        new = m59img.spark_recipe({"from": base, "jump": [35, 8]}, m59img.RECIPES)["cells"]
+        self.assertEqual([new[0xA5E7 + i] for i in (0, 1)], [(35, 8)] * 2)
+        self.assertEqual({a: v for a, v in new.items() if a not in (0xA5E7, 0xA5E8)},
+                         {a: v for a, v in was.items() if a not in (0xA5E7, 0xA5E8)})
+        self.assertEqual([new[m59img.LAMBDA_RAMP_DATA + i] for i in (0, 1)], [(11, 6)] * 2)
+        back = m59img.spark_recipe({"from": base, "jump": [35, 35]}, m59img.RECIPES)["cells"]
+        self.assertNotIn(0xA5E7, back)
+
+
 class Sums(unittest.TestCase):
     def test_hole_end_matters(self):
         img = bytearray(m59img.SIZE)

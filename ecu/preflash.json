@@ -752,9 +752,9 @@
   ]
  },
  "1adba47d3248e893cbc3d7d43b5484fa47598bbbca4eecc579705bdf45f7be3f": {
-  "format": 6,
+  "format": 7,
   "passed": true,
-  "date": "25/12/2026",
+  "date": "26/12/2026",
   "recipe": "cylg-adv8-swing6-throttle-gate-wot5-air2-target-closed-cut-cap-tooth-vent-tel9",
   "before": "829d277f1c4bcb57d52c4a0cb252c73bee8c87ce94419eddbd61d61e0c1071b1",
   "changes": [],
@@ -818,7 +818,7 @@
    {
     "check": "requests",
     "passed": true,
-    "words": "the good ones taken, one out of range, one with a wrong CRC and one a byte short not; a SAVE and a KEEP there at the next start"
+    "words": "the good ones taken, one out of range, one with a wrong CRC and one a byte short not; a SAVE and a KEEP there at the next start; the clearing's frame clears whole, and short it does not -- but behind a whole one it does, as every release to 12"
    },
    {
     "check": "kept RAM damaged 1/4",
@@ -991,6 +991,11 @@
     "words": "tooth48 with none kept, behind an order too and where the key went off in one; another kept over the key, and 0; an order of four blocks in its turns and the kept one behind it; stopped on request, by the accelerator, by the car rolling, by a damaged cell of it, each time back to the kept one; refused with an odd number of blocks, with the plate open and rolling; a kept one damaged: the image's own, and said so at the next start too"
    },
    {
+    "check": "the idle's settings, the probe's threshold",
+    "passed": true,
+    "words": "the idle's settings have no threshold of the probe's"
+   },
+   {
     "check": "the idle's settings, a start to a stall with tooth48",
     "passed": true,
     "words": "with tooth48 337 sparks and 343 injections, with 0 337 and 343; the sparks at most 5.5 deg apart; resets none"
@@ -1004,6 +1009,16 @@
     "check": "the idle's settings, the same with tooth48 at 7 V",
     "passed": true,
     "words": "with tooth48 337 sparks and 343 injections, with 0 337 and 343; the sparks at most 6.3 deg apart; resets none"
+   },
+   {
+    "check": "the idle's settings, the same with the image's own setting",
+    "passed": true,
+    "words": "the image's own is tooth48: run above, or the 0 it is set beside"
+   },
+   {
+    "check": "the idle's settings, the same with the image's own setting at 7 V",
+    "passed": true,
+    "words": "the image's own is tooth48: run above, or the 0 it is set beside"
    },
    {
     "check": "a pass in time at 5,250 rpm",

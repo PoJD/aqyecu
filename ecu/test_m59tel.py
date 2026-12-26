@@ -997,19 +997,35 @@ class Tel6(unittest.TestCase):
         for (c1, c2, c3, c4), n in (((128, 128, 138, 134), 5555), ((130, 128, 136, 134), 7535),
                                     ((129, 127, 137, 133), 6444), ((124, 128, 136, 134), 1535),
                                     ((124, 124, 134, 130), 1111), ((132, 132, 140, 138), 9979),
-                                    ((133, 128, 138, 134), None), ((130, 128, 128, 130), None),
+                                    # further than four steps: 1 or 9 (the converter's 9.1)
+                                    ((133, 128, 138, 134), 9555), ((130, 128, 128, 130), 7511),
+                                    ((140, 140, 140, 140), 9979), ((128, 123, 138, 134), None),
+                                    ((141, 128, 138, 134), None),
                                     ((129, 127, 136, 136), 6437), ((130, 127, 135, 136), 7427)):
             self.assertEqual(t.cylconfig((c1, c3, c4, c2)), n)
         self.assertIsNone(t.cylconfig((128, 138, 134)))
         # from release 11 the image's own four are 5555, whatever they are
         own = (131, 136, 134, 127)
         self.assertEqual((t.cylconfig(own, own), t.cylconfig((132, 136, 133, 127), own),
-                          t.cylconfig(own), t.cylconfig((131, 141, 134, 127), own)),
-                         (5555, 6554, 8435, None))
-        # of the fours the ECU takes, 124 to 140 each: one number each
-        codes = [t.cylconfig(f) for f in itertools.product(range(124, 141), repeat=4)]
-        known = [n for n in codes if n is not None]
-        self.assertEqual((len(known), len(set(known))), (5103, 5103))
+                          t.cylconfig(own), t.cylconfig((131, 141, 134, 127), own),
+                          t.cylconfig((131, 140, 134, 127), own)),
+                         (5555, 6554, 8435, None, 5595))
+        # release 13's own and its trim's six steps: the digits add to 20
+        # while the trim runs, and what is missing is how far past a digit
+        own = (128, 137, 132, 131)                              # 128 / 131 / 137 / 132
+        for (c1, c2, c3, c4), n in (((128, 131, 137, 132), 5555), ((132, 131, 133, 132), 9515),
+                                    ((133, 131, 132, 132), 9515), ((134, 131, 131, 132), 9515),
+                                    ((134, 128, 134, 132), 9225), ((126, 125, 140, 137), 3189)):
+            self.assertEqual(t.cylconfig((c1, c3, c4, c2), own), n)
+            self.assertEqual(t.display_exact((c1, c3, c4, c2), own),
+                             max(abs(c1 - 128), abs(c2 - 131), abs(c3 - 137), abs(c4 - 132)) <= 4)
+        # of the fours the ECU takes, 124 to 140 each: a number each, and
+        # one of its own for each of those within four steps of B
+        fours = list(itertools.product(range(124, 141), repeat=4))
+        codes = [t.cylconfig(f) for f in fours]
+        exact = [n for f, n in zip(fours, codes) if t.display_exact(f)]
+        self.assertEqual((sum(n is not None for n in codes), len(set(codes)),
+                          len(exact), len(set(exact))), (17 ** 4, 5103, 5103, 5103))
 
     def test_the_kept_window_is_named_by_nothing_in_the_desk_image(self):
         with t.tel6():
@@ -1258,6 +1274,47 @@ class Tel8(unittest.TestCase):
         self.assertIsNone(t.Trim8(own).double)
         with t.tel9():
             self.assertEqual(t.Trim8(own).double, t.TRIM_DOUBLE)
+
+    def test_the_rule_of_release_13(self):
+        """A window of 64 evaluations, the dead band 0.5 of a unit, two
+        steps from 0.9 and three from 1.3, the reach 6 -- the last code's
+        (`...-tel9`'s version 4); the releases before keep theirs."""
+        r = t.RULE_13
+        self.assertEqual(r, t.TrimRule(64, 2048, (3687, 5325), 6))
+        self.assertEqual([round(v / t.TARGET_UNIT, 2) for v in (r.dead, *r.far)], [0.5, 0.9, 1.3])
+        self.assertEqual([t.trim_rule(n) for n in (6, 10, 11, 12, 13, 14)],
+                         [t.RULE_8, t.RULE_8, t.RULE_11, t.RULE_11, r, r])
+        self.assertEqual(t.trim_rule(), t.RULE_8)
+        with t.tel9():
+            self.assertEqual(t.trim_rule(), r)
+            self.assertEqual(t.Trim8((131, 136, 134, 127)).rule, r)
+        # an evaluation counts four times as much in a quarter of the window:
+        # a window's sum is the same figure for the same mean roughness
+        # (and it is read four times as finely, in 64ths of a unit for 16ths)
+        for word in (0, 16, 0xFFF0, 0x7FFF, 0x8000, 8 * 256, -8 * 256 & 0xFFFF, 304, 0xFE00):
+            self.assertEqual(t.trim_count(word, r), 4 * t.trim_count(word, t.RULE_8), word)
+        self.assertEqual([t.trim_count(w, r) for w in (300, 303, 304, 0xFFFF)], [587, 587, 588, 511])
+        self.assertEqual(t.trim_count(0, r) * r.window, t.trim_count(0) * t.RULE_8.window)
+        self.assertLess(r.window * t.trim_count(0x7FFF, r), 0x10000)
+        own = (128, 131, 137, 132)
+        level = [256 * 128] * 4
+        for apart, n in ((r.dead - 1, None), (r.dead, 1), (r.far[0] - 1, 1), (r.far[0], 2),
+                         (r.far[1] - 1, 2), (r.far[1], 3), (12000, 3)):
+            sums = [level[0], level[0] + apart, level[0], level[0]]
+            self.assertEqual(t.trim_steps(sums, own, own, rule=r), n and (1, 0, n), apart)
+        # the most steps that stand: the reach is six, a request's range 124 to 140
+        far = [level[0], level[0] + 6000, level[0], level[0] - 6000]
+        for four, n in (((128, 131, 137, 132), 3), ((128, 134, 137, 129), 3),
+                        ((128, 135, 137, 128), 2), ((128, 136, 137, 127), 1),
+                        ((128, 137, 137, 126), None)):
+            self.assertEqual(t.trim_steps(far, four, own, rule=r), n and (1, 3, n), four)
+        self.assertTrue(t.trim_near((128, 137, 137, 126), own, r.reach))
+        self.assertFalse(t.trim_near((128, 137, 137, 126), own))            # four, to release 12
+        self.assertFalse(t.trim_near((128, 138, 137, 125), own, r.reach))
+        # 3 stands at 137 of 140: three steps up and no more, whatever the reach
+        up = [level[0] - 6000, level[0], level[0] + 6000, level[0]]
+        self.assertEqual(t.trim_steps(up, own, own, rule=r), (2, 0, 3))
+        self.assertIsNone(t.trim_steps(up, (125, 131, 140, 132), own, rule=r))
 
     def test_the_four_stand_near_the_images(self):
         # the audit's A016.2: what the trim may write and what the boot

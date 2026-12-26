@@ -15,13 +15,18 @@ request on 0x6B8, listens again and says what the ECU made of it.
     python tools/ecutry.py --stop --confirm --running --release 12
     python tools/ecutry.py --stand 0 --confirm --persistent --release 12         # release 11's idle
     python tools/ecutry.py --stand tooth48 --confirm --persistent --release 12   # and back
+    python tools/ecutry.py --restore --confirm --persistent --release 13         # the image's own
     python tools/ecutry.py --expect tooth48 --release 12      # exit 1 unless it stands so
 
 **A setting** is `0`, or of these, joined by `+`: `tooth32`, `tooth48`,
 `tooth64` -- the idle's timed spark given the speed of the last tooth, so
 many microseconds for each rpm; `early3` ... `early40` -- the injection
 ends so many teeth of 6 degCA earlier, at the standing idle alone; `half`
--- the stabiliser's own curves halved.
+-- the stabiliser's own curves halved; **from release 13** `rich500` or
+`rich550` -- the lambda controller takes the front probe for rich from
+500 or 550 mV for the image's 435, at the standing idle alone, so that the
+idle's mixture is a little richer (not with `half`; an image before
+release 13 is not asked for it). Release 13 runs `tooth48+early30` by itself.
 
 **An order** (`--try A B`): the ECU itself goes from A to B and back in
 `--blocks` blocks of `--block` seconds -- 64 of 23 s, 24.6 minutes, unless
@@ -37,7 +42,12 @@ and started again behind it; the seconds between are lost, the order runs on.
 **One setting for every later start** is `--stand S`, which needs
 `--persistent`: kept until another is, or a write or the battery off empties
 the ECU's kept RAM and the image's own is back. **`--stand 0` is the way back
-to release 11's idle**, and is kept like any other.
+to release 11's idle**, and is kept like any other. **`--restore`, from
+release 13, drops whatever is kept**: the image's own setting in force at
+once and at every later start, whichever that image's is -- the one request
+that needs no setting named (the owner, 26/12/2026: the converter's gesture
+sends it, so that an image's new default asks for no new converter). It
+needs `--persistent` like `--stand`; an image before release 13 is not asked.
 
 **The wheel.** `tooth...` leans on two constants of this car's crank
 wheel, which `abtest.py CAPTURE --wheel` reads off any warm idle. **Before
@@ -109,6 +119,9 @@ def ask_of(a):
     if a.stand is not None:
         s = setting(a.stand)
         return m59try.OP_STAND, (s, 0, 0, 0), f"setting {m59try.words(s)} now and at every later start"
+    if a.restore:
+        return m59try.OP_RESTORE, (0, 0, 0, 0), ("the kept setting dropped: the image's own now "
+                                                 "and at every later start")
     if a.pair is None:
         return None
     one, two = map(setting, a.pair)
@@ -127,6 +140,9 @@ def as_asked(op, args, trial, own=None):
     setting, None where no recipe says it."""
     if op == m59try.OP_STAND:
         return not trial["runs"] and trial["setting"] == trial["kept"] == args[0]
+    if op == m59try.OP_RESTORE:
+        return (not trial["runs"] and trial["kept"] is None
+                and own in (None, trial["setting"]))
     if not args[2]:
         back = own if trial["kept"] is None else trial["kept"]
         return not trial["runs"] and back in (None, trial["setting"])
@@ -164,7 +180,16 @@ def session(ser, ask, confirm, path, listen_s=ecuclear.LISTEN_S, wait_s=ecuclear
         print("AS EXPECTED" if same else "NOT AS EXPECTED", file=out)
         return 0 if same else 1
     op, args, what = ask
-    if op == m59try.OP_STAND and not persistent:
+    past = [s for s in args[:1 if op == m59try.OP_STAND else 2] if s >= m59try.most(before["release"])]
+    if past:
+        why = (f"release {before['release']} has no {m59try.words(past[0])}: the probe's "
+               f"threshold is a setting from release {m59try.RICH_FROM} on")
+    elif op == m59try.OP_RESTORE and before["release"] < m59try.RESTORE_FROM:
+        own = m59img.own_setting(before["release"])
+        why = (f"release {before['release']} has no RESTORE (release {m59try.RESTORE_FROM} on): "
+               f"its own setting is asked for by name, --stand "
+               f"{m59try.words(own) if own is not None else 'S'}")
+    elif op in (m59try.OP_STAND, m59try.OP_RESTORE) and not persistent:
         why = "it changes every later start: that needs --persistent besides --confirm"
     elif op == m59try.OP_TRY and args[2] and not before["rpm"]:
         why = "an order runs at the standing idle alone: the engine is not running"
@@ -224,13 +249,16 @@ def main(argv=None):
     what.add_argument("--stop", action="store_true", help="end the order that runs")
     what.add_argument("--stand", metavar="S",
                       help="one setting, 0 too, now and at every later start (needs --persistent)")
+    what.add_argument("--restore", action="store_true",
+                      help="from release 13: the kept setting dropped, the image's own now and "
+                           "at every later start (needs --persistent)")
     what.add_argument("--expect", metavar="S",
                       help="listening alone: exit 1 unless this setting stands and no order runs")
     ap.add_argument("--block", type=float, default=BLOCK_S, metavar="S",
                     help="--try: a block's length (default %(default).0f s)")
     ap.add_argument("--blocks", type=int, default=m59try.MOST_BLOCKS, metavar="N",
                     help="--try: how many, an even number (default %(default)s)")
-    ap.add_argument("--persistent", action="store_true", help="--stand: meant so")
+    ap.add_argument("--persistent", action="store_true", help="--stand, --restore: meant so")
     ecutune.options(ap)
     a = ap.parse_args(argv)
     try:
@@ -239,7 +267,7 @@ def main(argv=None):
     except ValueError as e:
         ap.error(str(e))
     if a.confirm and ask is None:
-        ap.error("--confirm sends a request: --try, --stop or --stand")
+        ap.error("--confirm sends a request: --try, --stop, --stand or --restore")
     if a.confirm and a.release is None:
         ap.error("--confirm sends: say which image it is for, --release N (0x6B2 names it when listening)")
     return ecutune.at_the_adapter(a, lambda ser, path: session(

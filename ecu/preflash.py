@@ -26,8 +26,10 @@ else than its maps the reason is said by name and nothing is compared. They
 are the cloud's; the laptop only looks the verdict up.
 
 What it does not show is in the README: the write itself, the electrics, the
-lambda loop at work, the engine's answer. `firstlook.py` and the first drive
-stay.
+engine's answer. The lambda loop at work is shown where a setting of the
+idle's moves it -- the front probe's threshold (`richer`), on the desk's own
+engine (`m59loop.py`), which is a model and no car. `firstlook.py` and the
+first drive stay.
 
 `python3 ecu/preflash.py --verdict SHA256` prints what is stored.
 Reads the owner's images, and the desk's side file that lies beside the
@@ -60,7 +62,7 @@ import m96dis            # noqa: E402
 import m59img            # noqa: E402
 from m59img import ORIGINAL_SHA256  # noqa: E402
 
-FORMAT = 6                          # raised when a check is added or made harder: an older
+FORMAT = 7                          # raised when a check is added or made harder: an older
 #                                     verdict is then no verdict
 VERDICTS = os.path.join(HERE, "preflash.json")
 FACTORY = (0x280, 0x288, 0x480, 0x488)
@@ -436,9 +438,25 @@ def traced(image, before, arg):
             return True, "the idle has one setting"
         e = at_idle(image)
         rough(e)
-        for n, (op, *a) in enumerate(((y.OP_TRY, 5, 25, 1, 2), (y.OP_STAND, 25), (y.OP_STAND, 0)), 1):
+        asks = [(y.OP_TRY, 5, 25, 1, 2), (y.OP_STAND, 25), (y.OP_STAND, 0)]
+        if richens(image):                  # the probe's compare by each of its two thresholds
+            own = by_itself(image.img) & ~(y.RICH | y.HALF)
+            asks += [(y.OP_STAND, own | y.RICH), (y.OP_STAND, own | y.RICH | y.HALF)]
+        if restores(image):                 # the kept one dropped, and with none kept
+            asks += [(y.OP_RESTORE,), (y.OP_RESTORE,)]
+        for n, (op, *a) in enumerate(asks, 1):
             ask(e, tune.request(op, n, *a))
             tr.run(e, 1.6)
+        if restores(image):
+            code = y.build_order()[0]
+            at = y.ORDER + code.labels["restore"] - m96dis.logical(y.ORDER)
+            if at not in tr.seen or in_force(e) != by_itself(image.img):
+                bad.append("the RESTORE was not run, or the idle is not the image's own behind it")
+        if richens(image):
+            stub = y.build_rich()[0]
+            far = y.RICH_STUB + stub.labels["far"] - m96dis.logical(y.RICH_STUB)
+            if not {y.RICH_STUB, far - 1, far} <= tr.seen:
+                bad.append("the probe's compare was not run both as the image's own and with a threshold raised")
     elif arg == "stopped":
         e = engine(image.img, wait=0.3, kept=image.kept)
         for k, data in enumerate(requests(image, 1)):
@@ -473,7 +491,9 @@ def traced(image, before, arg):
     if tr.deep < stack_floor():
         bad.append(f"the stack down to {tr.deep:04X}")
     return not bad, "; ".join(bad) or (
-        f"{len(tr.seen)} of our instructions run, an interrupt behind {len(tr.pushed)} of them; "
+        f"{len(tr.seen)} of our instructions run, an interrupt behind {len(tr.pushed)} of them"
+        + (", the probe's compare by both of its thresholds among them" if arg == "settings" and richens(image)
+           else "") + "; "
         f"nothing written outside our cells, no register of ours changed under it, the stack down "
         f"to {tr.deep:04X} of {STACK[0]:04X}-{STACK[1] - 1:04X}")
 
@@ -528,13 +548,15 @@ def requests(image, number):
         n = number + len(out)
         out += [tune.request(y.OP_TRY, n, 0, 9, 1, 2), tune.request(y.OP_STAND, n + 1, 1),
                 tune.request(y.OP_TRY, n + 2), tune.request(y.OP_STAND, n + 3)]
+        if restores(image):
+            out.append(tune.request(y.OP_RESTORE, n + 4))
     return out
 
 
 def trims(image):
     """Whether the image trims the idle's bytes itself: the trim's code at
-    `-tel8`'s place or at the later `-tel9`'s (`m59tel.TRIM9`)."""
-    return any(image.own[a] and image.own[a + 1] for a in (t.TRIM, t.TRIM9))
+    `-tel8`'s place or at the later `-tel9`'s (`m59tel.TRIM9`, `TRIM13`)."""
+    return any(image.own[a] and image.own[a + 1] for a in (t.TRIM, t.TRIM9, t.TRIM13))
 
 
 def tunes(image):
@@ -544,6 +566,18 @@ def tunes(image):
 def tries(image):
     """Whether the idle has settings to try against each other (`m59try.py`)."""
     return all(image.own[a] and image.own[a + 1] for a in (y.TOOTH, y.ORDER))
+
+
+def richens(image):
+    """Whether the idle's settings have the front probe's threshold
+    (`m59try.RICH`; release 13 on)."""
+    return tries(image) and bool(image.own[y.RICH_STUB] and image.own[y.RICH_STUB + 1])
+
+
+def restores(image):
+    """Whether a request drops the idle's kept setting for the image's own
+    (`m59try.OP_RESTORE`; release 13 on)."""
+    return tries(image) and image.release >= y.RESTORE_FROM
 
 
 def by_itself(img):
@@ -601,9 +635,30 @@ def asked(image, before, arg):
         tuned("a KEEP", tune.request(tune.OP_KEEP, 12), "KEPT", {1: -1})
         e = engine(image.img, kept=e.ram(), wait=0.05)
         tuned("the next start after a KEEP", bytes(8), "KEPT", {1: -1})
+    cleared = ""
+    if tunes(image):
+        # the clearing's frame on the same identifier (`m59tel._clear`): whole it runs the
+        # ECU's own clearing, counted in `CLEARED`; short it does not -- and from release 13
+        # not behind a whole one either, whose last bytes the object still holds (the
+        # audit's A016.4; to release 12 the length was not looked at)
+        e = engine(image.img, kept=e.ram(), wait=0.3)
+        key, counts = t.CLEAR_KEY, []
+        for data in (key[:7], key, key[:7], key[:3], key[:7] + b"X", key):
+            ask(e, data)
+            e.run(0.3)
+            counts.append(e.can.r[t.CLEARED - m59ecu.CAN])
+        whole = image.release >= t.CLEAR_WHOLE_FROM
+        if (counts[:2] != [0, 1] or counts[4] != counts[3] or counts[5] != counts[4] + 1
+                or whole and counts != [0, 1, 1, 1, 1, 2]):
+            bad.append(f"the clearing's frame of 7, 8, 7, 3 bytes, a wrong key and 8: {counts} clearings")
+        s = status(e, 0.45)
+        if not s or not s["whole"] or e.resets:
+            bad.append(f"behind the clearing: {s}, resets {e.resets[:2]}")
+        cleared = ("; the clearing's frame clears whole, and short it does not"
+                   + ("" if whole else " -- but behind a whole one it does, as every release to 12"))
     return not bad, "; ".join(bad) or ("the good ones taken, one out of range, one with a wrong CRC and one a "
                                        "byte short not; a SAVE" + (" and a KEEP" if tunes(image) else "")
-                                       + " there at the next start")
+                                       + " there at the next start" + cleared)
 
 
 def record(e, image):
@@ -669,16 +724,26 @@ def damaged(image, before, arg):
 
 def cut(image, before, arg):
     """The ignition lost behind every write of a SAVE (0), a KEEP (1) or a
-    STAND over another one (2)."""
+    STAND over another one (2) -- and, in an image that has it, of the
+    RESTORE that drops a kept one."""
     if not image.sends or (arg and not (tunes if arg == 1 else tries)(image)):
         return True, "nothing of the kind in the image"
+    ok, words = cut_at(image, arg, False)
+    if ok and arg == 2 and restores(image):
+        ok, more = cut_at(image, arg, True)
+        words = more if not ok else f"{words}; a RESTORE cut off: {more}"
+    return ok, words
+
+
+def cut_at(image, arg, restore):
     own, saved = four_of(image), (128, 136, 132, 130)
     e = engine(image.img, wait=0.3, kept=image.kept)
     if arg:
         ask(e, tune.request(tune.OP_CELL, 2, 1, -1) if arg == 1 else tune.request(y.OP_STAND, 2, ANOTHER))
         e.run(0.3)
-    ask(e, (t.request6(t.OP_SAVE, saved, 1), tune.request(tune.OP_KEEP, 3),
-            tune.request(y.OP_STAND, 3, 0))[arg])
+    ask(e, tune.request(y.OP_RESTORE, 3) if restore else
+        (t.request6(t.OP_SAVE, saved, 1), tune.request(tune.OP_KEEP, 3),
+         tune.request(y.OP_STAND, 3, 0))[arg])
     shots, last = [], None
     end = e.cpu.states + m59ecu.STATES // 5
     lo, hi = t.KAM
@@ -709,7 +774,8 @@ def cut(image, before, arg):
         if arg == 2:
             s = in_force(e)
             seen[y.words(s)] += 1
-            if s not in (ANOTHER, 0, by_itself(image.img)):
+            if s not in ((ANOTHER, by_itself(image.img)) if restore else
+                         (ANOTHER, 0, by_itself(image.img))):
                 bad.append(f"cut {i}: the idle at {s}")
         elif arg:
             r = record(e, image)
@@ -719,7 +785,7 @@ def cut(image, before, arg):
                 bad.append(f"cut {i}: the tuning {r}")
         elif s:
             seen[s["source"]] += 1
-    if len(shots) < 5:
+    if len(shots) < (3 if restore else 5):
         bad.append(f"only {len(shots)} writes seen: the request was not taken")
     return not bad, "; ".join(bad[:4]) or (f"the ignition lost behind {len(pick)} of {len(shots)} states of the "
                                            f"kept RAM: {dict(seen)} at the next start, nothing between")
@@ -791,17 +857,22 @@ def hold(e, seconds=60):
 
 
 def trimmed(image, before, arg):
-    """The trim left to run a window and its step, the crank uneven."""
+    """The trim left to run a window and its step, the crank uneven: one
+    step of the release's rule (`m59tel.trim_rule`) -- of one, of two from
+    release 11, of three from release 13, whose window is a quarter as long
+    and is looked at as often."""
     if not image.sends or not trims(image):
         return True, "the image does not trim"
     own = four_of(image)
+    rule = t.trim_rule(image.release)
+    most = 1 + len(rule.far) if image.release >= m59bus.OWN_RELEASE else 1
     e = engine(image.img, 1180)
     rough(e)
     hold(e)
     bad = []
     s = None
-    for _ in range(9):
-        e.run(4.0)
+    for _ in range(9 * 256 // rule.window):
+        e.run(4.0 * rule.window / 256)
         s = status(e)
         if not s or not s["whole"]:
             bad.append(f"0x6B2 {s}")
@@ -812,8 +883,7 @@ def trimmed(image, before, arg):
         bad.append("no step in 38 s")
     if s and not bad:
         d = [a - b for a, b in zip(s["four"], own)]
-        if sorted(d) not in ([-1, 0, 0, 1], [-2, 0, 0, 2]) or (
-                max(d) == 2 and image.release < m59bus.OWN_RELEASE):
+        if sorted(d) not in [[-n, 0, 0, n] for n in range(1, most + 1)]:
             bad.append(f"the step {d}")
         if image.release >= m59bus.OWN_RELEASE:
             bad += says_own(e, e.time - 0.8, own, setting=by_itself(image.img))
@@ -1631,12 +1701,47 @@ def order(image, before, arg):
     e.wb(y.KEPT, e.m[y.KEPT] ^ 1)
     for what in ("the kept one damaged", "the start after that"):       # said until the next STAND
         e = start(what, e.ram(), setting=by_itself(image.img), kept=None, ended=y.ENDS[y.LOST])
+    if restores(image):
+        step("a RESTORE behind the damaged one", y.OP_RESTORE, ended=y.ENDS[y.ASKED], **own)
+        e = start("the start after it, the mark gone", e.ram(), ended=y.ENDS[0], **own)
+        step("another kept", y.OP_STAND, (ANOTHER,), setting=ANOTHER, kept=ANOTHER, runs=False)
+        for k, a in enumerate(((1,), (0, 1), (0, 0, 1), (0, 0, 0, 1))):
+            step(f"a RESTORE with a byte behind it ({k})", y.OP_RESTORE, a, setting=ANOTHER,
+                 kept=ANOTHER, runs=False)
+        step("a RESTORE", y.OP_RESTORE, ended=y.ENDS[y.ASKED], **own)
+        e = start("the start after a RESTORE", e.ram(), ended=y.ENDS[0], **own)
+        step("nought kept again", y.OP_STAND, (0,), setting=0, kept=0, runs=False)
+        step("an order over it", y.OP_TRY, (0, 9, 1, 4), runs=True, kept=0)
+        step("a RESTORE in the order", y.OP_RESTORE, ended=y.ENDS[y.ASKED], **own)
+        e.drive(6)
+        e.run(0.4)
+        step("nought asked for rolling", y.OP_STAND, (0,), **own)
+        step("a RESTORE asked for rolling", y.OP_RESTORE, **own)
+        e.drive(0)
+        e.run(1.0)
+        step("nought kept, standing", y.OP_STAND, (0,), setting=0, kept=0, runs=False)
+        e.drive(6)
+        e.run(0.4)
+        step("a RESTORE rolling, nought kept", y.OP_RESTORE, setting=0, kept=0, runs=False)
+        e.drive(0)
+        e.run(1.0)
+        if own_reset(e):
+            bad.append(f"resets {own_reset(e)}")
+    else:                                   # to release 12 nobody's operation: refused
+        step("a RESTORE, which this release has not", y.OP_RESTORE, setting=by_itself(image.img),
+             kept=None, ended=y.ENDS[y.LOST])
+        step("nought kept", y.OP_STAND, (0,), setting=0, kept=0, runs=False)
+        step("a RESTORE over it, which this release has not", y.OP_RESTORE, setting=0, kept=0,
+             runs=False)
+    restored = ("; a RESTORE drops the kept one for the image's own, at once and at the next start, in an "
+                "order too, and a damaged one's mark with it; refused with a byte behind it, and rolling"
+                if restores(image) else "; a RESTORE, which this release has not, refused")
     return not bad, "; ".join(bad) or (
         f"{y.words(by_itself(image.img))} with none kept, behind an order too and where the key went off in one; "
         "another kept over the key, and 0; an order of four blocks in its turns and the kept one behind it; stopped "
         "on request, by the accelerator, by the car rolling, by a damaged cell of it, each time back to the kept "
         "one; refused with an odd number of blocks, with the plate open and rolling; a kept one damaged: the image's "
-        "own, and said so at the next start too")
+        "own, and said so at the next start too" + restored)
 
 
 def lived(image, before, arg):
@@ -1647,6 +1752,10 @@ def lived(image, before, arg):
         return True, "the idle has one setting"
     k = engine(image.img, wait=0.3, kept=image.kept)
     runs, (setting, volts) = [], arg
+    if setting is None:                         # the one the image runs by itself
+        setting = by_itself(image.img)
+        if setting in (0, 1):
+            return True, f"the image's own is {y.words(setting)}: run above, or the 0 it is set beside"
     for s in (0, setting):
         ask(k, tune.request(y.OP_STAND, 1 + s, s))
         k.run(0.2)
@@ -1675,6 +1784,77 @@ def lived(image, before, arg):
     ok = not ra and not rb and a == b and abs(fa - fb) <= 1
     return ok, (f"with {y.words(setting)} {b} sparks and {fb} injections, with 0 {a} and {fa}; the sparks at most "
                 f"{far:.1f} deg apart; resets {rb or 'none'}")
+
+
+#: the probe's threshold on the desk's engine: seconds of idle a setting, the
+#: strokes left out at its start; how much richer each threshold has to make
+#: the idle than the one under it, and the most the higher may (a share of
+#: lambda): the desk's probe passes from 435 to 550 mV in 0.4 % of lambda, a
+#: loop gone to its limit would stand at 25 %
+RICH_S, RICH_SKIP = 30.0, 200
+RICH_LEAST, RICH_MOST = 0.0005, 0.015
+
+
+def whole_turns(rs, head):
+    """The strokes of whole turns of the lambda loop: from the controller's
+    first rise through its middle to its last -- a mean over a part of a
+    turn is the swing's, not the mixture's."""
+    ctl = [r[head.index("controller %")] for r in rs]
+    mid = sorted(ctl)[len(ctl) // 2]
+    ups = [i for i in range(1, len(ctl)) if ctl[i - 1] < mid <= ctl[i]]
+    return rs[ups[0]:ups[-1]] if len(ups) > 2 else rs
+
+
+def richer(image, before, arg):
+    """The front probe's threshold raised (`m59try.RICH`), the image whole
+    with the desk's engine at its warm idle (`m59loop.py`, the lambda loop
+    closed, the burns without scatter): the image's own setting, then each of
+    the two thresholds kept beside it. The mixture's mean a little richer
+    with each, the loop still turning, the idle where it was."""
+    if not richens(image):
+        return True, "the idle's settings have no threshold of the probe's"
+    import m59loop
+    head, own = m59loop.HEAD, by_itself(image.img) & ~(y.RICH | y.HALF)
+    runs, bad = [], []
+    for s in (own, own | y.RICH, own | y.RICH | y.HALF):
+        kept = image.kept
+        if s != by_itself(image.img):
+            k = engine(image.img, wait=0.3, kept=image.kept)
+            ask(k, tune.request(y.OP_STAND, 1, s))
+            k.run(0.3)
+            kept = k.ram()
+        loop = m59loop.idle(image.img, kept=kept, still=True, quick=True)
+        loop.run(RICH_S)
+        rs = whole_turns(m59loop.rows(loop)[RICH_SKIP:], head)
+        f = m59loop.figures(m59loop.rows(loop), RICH_SKIP)
+        mv = [r[head.index("probe mV")] for r in rs]
+        runs.append(dict(
+            s=s, lam=sum(r[head.index("lambda")] for r in rs) / len(rs), rpm=f["rpm"], period=f["period"],
+            over=sum(m >= y.millivolts(y.RICH_OWN) for m in mv) / len(mv)))
+        if in_force(loop) != s:
+            bad.append(f"{y.words(s)}: in force {in_force(loop)}")
+        if loop.resets:
+            bad.append(f"{y.words(s)}: resets {loop.resets[:2]}")
+    a, b, c = runs
+    for lean, rich_ in ((a, b), (b, c)):
+        if not lean["lam"] - rich_["lam"] >= RICH_LEAST:
+            bad.append(f"{y.words(rich_['s'])} is not richer than {y.words(lean['s'])}: lambda "
+                       f"{rich_['lam']:.4f} for {lean['lam']:.4f}")
+    if a["lam"] - c["lam"] > RICH_MOST:
+        bad.append(f"{y.words(c['s'])}: lambda {c['lam']:.4f} for {a['lam']:.4f}, the loop is not at its work")
+    for r in (b, c):
+        if abs(r["rpm"] - a["rpm"]) > 10 or not r["period"] or not 0.7 <= r["period"] / a["period"] <= 1.3:
+            bad.append(f"{y.words(r['s'])}: the idle at {r['rpm']:.0f} rpm for {a['rpm']:.0f}, the loop's turn "
+                       f"{r['period']} s for {a['period']:.2f}")
+        if not 0.25 <= r["over"] <= 0.80:
+            bad.append(f"{y.words(r['s'])}: the probe over {y.millivolts(y.RICH_OWN)} mV in "
+                       f"{100 * r['over']:.0f} % of the strokes: the loop does not turn round it")
+    return not bad, "; ".join(bad[:4]) or (
+        f"the desk's engine at its warm idle, {RICH_S:.0f} s a setting: with {y.words(a['s'])} lambda {a['lam']:.4f}, "
+        f"the loop's turn {a['period']:.2f} s, {a['rpm']:.0f} rpm; with the probe rich from {y.RICH_MV[0]} mV "
+        f"{100 * (a['lam'] - b['lam']):.2f} % richer, from {y.RICH_MV[1]} mV {100 * (a['lam'] - c['lam']):.2f} %, "
+        f"the turn {b['period']:.2f} and {c['period']:.2f} s, the idle within "
+        f"{max(abs(r['rpm'] - a['rpm']) for r in (b, c)):.0f} rpm, no reset")
 
 
 def sparks_of(e, since):
@@ -1761,14 +1941,17 @@ CHECKS = ([("start, the RAM all 00", start, 0x00), ("start, the RAM all FF", sta
              for name, which in (("the spark map's", "spark"), ("the intake air's", "air"), ("the fuel maps'", "fuel"))
              for i in range(CELL_PARTS[which])]
           + [("the tuning at the outputs", tuning, None)]
-          + [("the idle's settings, their law", law, None), ("the idle's settings, an order", order, None)]
+          + [("the idle's settings, their law", law, None), ("the idle's settings, an order", order, None),
+             ("the idle's settings, the probe's threshold", richer, None)]
           + [(f"the idle's settings, {w}", lived, s) for w, s in
              (("a start to a stall with tooth48", (1, 13.6)), ("the same with tooth48 and early10", (25, 13.6)),
-              (f"the same with tooth48 at {WEAK:.0f} V", (1, WEAK)))]
+              (f"the same with tooth48 at {WEAK:.0f} V", (1, WEAK)),
+              ("the same with the image's own setting", (None, 13.6)),
+              (f"the same with the image's own setting at {WEAK:.0f} V", (None, WEAK)))]
           + [(f"a pass in time at {r:,} rpm", in_time, r) for r in (5250, 6150)]
           + [("an upshift 1/2", upshift, (0, 0.25)), ("an upshift 2/2", upshift, (0.5, 0.75))])
 #: the slowest first, so that four processors end together
-SLOW = (cells, order, trimmed, traced, law, lived, beside, upshift, damaged, tuning, in_time, bus)
+SLOW = (cells, order, richer, trimmed, traced, law, lived, beside, upshift, damaged, tuning, in_time, bus)
 
 
 def one(args):

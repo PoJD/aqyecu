@@ -80,6 +80,25 @@ class TheFour(unittest.TestCase):
         self.assertEqual((less["hi"], less["lo"], less["gap"]), (2, 4, 0.76))
         self.assertEqual(less["means"], plain["means"])
 
+    def test_the_window_and_the_reach_are_the_releases_own(self):
+        """Release 13 judges every 64 evaluations, from 0.5 of a unit, and
+        goes six steps from the image's own four; to release 12 256, 0.3
+        and four (`m59tel.trim_rule`)."""
+        for release, of, dead, reach in ((12, 256, 0.3, 4), (13, 64, 0.5, 6), (6, 256, 0.3, 4)):
+            st = livepage.State()
+            st.feed(canlog.Frame(0, 0x6B2, self.status(release=release)), 0.0)
+            four = st.snapshot(0.1)["four"]
+            self.assertEqual((four["window"]["of"], four["window"]["dead"], four["reach"]),
+                             (of, dead, reach), release)
+        # a window of the old length half summed is not carried into the new rule's
+        w = livepage.TrimWindow()
+        w.made, w.acc[1], w.cnt[1] = 100, 3.0, 100
+        w.of(13)
+        self.assertEqual((w.N, w.made, w.cnt[1], w.REACH), (64, 0, 0, 6))
+        w.made = 10
+        w.of(13)
+        self.assertEqual(w.made, 10)
+
     def test_a_status_that_stops_coming_is_shown_lost_with_its_age(self):
         """The audit's A017.2: the last whole status stays on the page,
         with its age, and is marked lost once the engine has run past

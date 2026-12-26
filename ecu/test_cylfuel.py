@@ -893,7 +893,7 @@ class ATrim(SaveImages):
             cylfuel.make(self.orig, "next-tel8", "goal-tel8", self.maps4, "a test",
                          save=FREE + 4, probe=True, trim=(0, 1200, None), target={3: -0.2})
             with self.assertRaisesRegex(ValueError, "`target` stays"):
-                m59img.cylfuel_recipe({**entry, "from": "goal-tel8", "save": 13},
+                m59img.cylfuel_recipe({**entry, "from": "goal-tel8", "save": FREE + 5},
                                       m59img.RECIPES)
         finally:
             del m59img.RECIPES["goal-tel8"]
@@ -1404,6 +1404,28 @@ class TheTrimReplayed(OnTheImage):
         track = cylfuel.trim_replay(self.evals({**far, 3: 0.6}, 1, 8), base, self.SLOPE, n=8,
                                     double=0.9)
         self.assertEqual(track[1][1], {1: 0, 3: 2, 4: 0, 2: -2})
+
+    def test_three_steps_at_once_by_release_13s_rule(self):
+        """A step more for each figure passed, the most both have to go;
+        the rule of an image by its release."""
+        self.assertEqual(cylfuel.trim_rule(13), (64, 0.5, (0.9, 1.3), 6))
+        self.assertEqual(cylfuel.trim_rule(12), (256, 0.3, (0.9,), 4))
+        self.assertEqual(cylfuel.trim_rule(10), (256, 0.3, None, 4))
+        none, base = {c: 0 for c in CYL}, {1: 128, 3: 133, 4: 132, 2: 131}
+        for apart, n in ((0.6, 1), (0.9, 2), (1.29, 2), (1.3, 3), (4.0, 3)):
+            far = {1: 0.0, 3: apart - 0.4, 4: 0.0, 2: -0.4}
+            self.assertEqual(cylfuel.trim_far(far, none, base, (3, 2), (0.9, 1.3), reach=6), n, apart)
+            self.assertEqual(cylfuel.trim_far(far, none, base, (3, 2), [1.3, 0.9], reach=6), n, apart)
+        far = {1: 0.0, 3: 1.0, 4: 0.0, 2: -0.4}
+        # the most that both have to go: by the reach, and by 124 to 140
+        for steps, cells, n in (({**none, 3: 3}, base, 3), ({**none, 3: 4}, base, 2),
+                                ({**none, 3: 5}, base, 1), ({**none, 2: -4}, base, 2),
+                                (none, {**base, 3: 138}, 2), (none, {**base, 2: 125}, 1)):
+            self.assertEqual(cylfuel.trim_far(far, steps, cells, (3, 2), (0.9, 1.3), reach=6), n,
+                             (steps, cells))
+        track = cylfuel.trim_replay(self.evals(far, 1, 8), base, self.SLOPE, n=8, dead=0.5,
+                                    reach=6, double=(0.9, 1.3))
+        self.assertEqual(track[1][1], {1: 0, 3: 3, 4: 0, 2: -3})
 
     def test_the_replay_walks_the_roughest_level_and_stops(self):
         rough = {1: -0.2, 3: 0.9, 4: -0.2, 2: -0.5}

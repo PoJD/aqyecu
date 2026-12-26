@@ -1392,7 +1392,7 @@ def tel9_code(version, path=None):
     return out
 
 
-MAP_FIELDS = ("spark", "air", "closed", "closed_load", "cut_load", "cap", "vent", "fuel")
+MAP_FIELDS = ("spark", "air", "closed", "closed_load", "cut_load", "cap", "vent", "jump", "fuel")
 
 
 def fuel_moved(maps, moved):
@@ -1485,6 +1485,8 @@ def own_stands(entry, base, code):
     s = m59try.parse(entry["stands"])
     if s and m59try.ORDER not in code:
         raise ValueError(f"code version {entry.get('code')} has no settings of the idle")
+    if m59try.rich(s) and m59try.RICH_HOOK not in code:
+        raise ValueError(f"code version {entry.get('code')} has no threshold of the probe's among its settings")
     return s
 
 
@@ -1920,6 +1922,28 @@ def vent_cells(pairs):
     return {VENT_AT + i: (o, n) for i, (o, n) in enumerate(zip(VENT_OLD, new)) if o != n}
 
 
+# ---- the lambda loop's jump at the idle --------------------------------------
+# (README, *The lambda controller*). `jump`: the jump's map in the two cells
+# the warm idle runs between -- its first row (840 rpm) at the loads `A6` 30
+# and 35, `LAMBDA_JUMP_DATA` -- as [the original's 35, the new one]. The
+# code keeps 2 x floor(raw / 2). The ramp's two cells stay what `from` has:
+# a smaller ramp makes the venting valve's test lean (plan.md, *The next
+# image*, 8). Not over the original's, and not under 4: a jump of nought is
+# a loop that only ramps, twice as slow as any driven.
+JUMP_OLD, JUMP_LEAST = 35, 4
+
+
+def jump_cells(pair):
+    """{address: (the original's byte, the new one)} of a recipe's `jump`,
+    [35, the new one]."""
+    if (not isinstance(pair, list) or len(pair) != 2 or pair[0] != JUMP_OLD
+            or isinstance(pair[1], bool) or not isinstance(pair[1], int)):
+        raise ValueError(f"`jump` is [{JUMP_OLD}, the new one]")
+    if not JUMP_LEAST <= pair[1] <= JUMP_OLD or pair[1] % 2 and pair[1] != JUMP_OLD:
+        raise ValueError(f"`jump` is an even {JUMP_LEAST} to {JUMP_OLD - 1}, or {JUMP_OLD} for the original's")
+    return {LAMBDA_JUMP_DATA + i: (JUMP_OLD, pair[1]) for i in range(2)}
+
+
 def spark_recipe(entry, recipes):
     """RECIPES' form of one entry of spark_recipes.json."""
     base = entry.get("from")
@@ -1958,6 +1982,14 @@ def spark_recipe(entry, recipes):
                         cells[a] = (old, new)
     if "vent" in entry:
         cells.update(vent_cells(entry["vent"]))
+    if "jump" in entry:
+        for a, (old, new) in jump_cells(entry["jump"]).items():
+            if a in cells and cells[a][0] != old:
+                raise ValueError(f"`jump`: the original's cell is {cells[a][0]} in {base!r}")
+            if new == old:
+                cells.pop(a, None)
+            else:
+                cells[a] = (old, new)
     more = {}
     if "cut_load" in entry:
         code = dict(recipes[base].get("code", {}))
