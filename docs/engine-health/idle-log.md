@@ -4829,4 +4829,4 @@ supply at the idle does not tell the days before from the days after
     +4.69 → −5.47 / +8.59. The fault page empty, no lamp with the engine running.
     158,546 → 158,615 km.
   - *not known:* whether thirty teeth help four level cylinders; whether the knock
-    comes again, and whether the tank filled since `132` has a part in it.
+    comes again. The petrol is as always (*owner*: OMV MaxxMotion 100plus).

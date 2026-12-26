@@ -1202,8 +1202,9 @@ pedal let go is refuted for S31 (S31, below; `../proposals.md`, *Declined*).
 
 **Next** (`plan.md` Part 1): **the injection ended thirty teeth earlier once more**, at a
 warm stop where the trim has levelled the four first, no write (H13); nothing is kept
-until then. Whether an image is made, and of what, waits for *the owner* (26/12;
-`../proposals.md`, *Read on release 12's drive*). **Beside it, at any warm standing
+until then. **The next image's contents are his since 26/12** (`plan.md`, *The next image*:
+the trim's centre and a reach of 6, the spark at 5,000 rpm a step back, a little fuel back
+to 4), built only when an image is planned. **Beside it, at any warm standing
 idle, the ribbed belt's tensioner filmed while the lights and the rear window's
 heating are switched five times** (*the owner*, 24/12; the phone alone). **The converter is on 9.0 since the evening of 25/12, the display on its file with it**
 (*the owner*: all in order; 8.0 from the night before until then, 7.4 before that, 7.5 never
@@ -1456,7 +1457,8 @@ the trim's windows in which at least one asks for more than four steps from the 
 - **2 is the weak cylinder after a pull and 1 was at `137`'s last arrival**: +0.8 units and
   27 misfires in two minutes, until the trim's two steps. What is asked for changes
   inside minutes, which a reach does not answer and a quicker trim does.
-- What could be done: `../proposals.md` C54, C48.
+- **Into the next image** (*the owner*, 26/12): the centre moved and the reach 6, `plan.md`,
+  *The next image*. **Whether the need stays is only watched** (his word): no symptom.
 
 **The jumps to 60 and 70** (24/12, *the owner*: at times 30 and lower, at
 times still 60 to 70; *measured* on releases 6 to 11, 231 minutes of warm
@@ -3886,7 +3888,7 @@ with the ECU's frame, `90`–`134`, 46 of them, 355 minutes with the car moving;
   the pair behind the wheel's gap. **Eight of the 148 came under 1,024 rpm**, where the
   last tooth's law works.
 - **The steady pedal's are 4's at a light load** — 11 in the 315 minutes before
-  release 11 and 3 in `132`'s 26, none in `134`'s 13 (`../proposals.md` C41).
+  release 11 and 3 in `132`'s 26, none in `134`'s 13 (`plan.md`, *The next image*).
 - **What a law on the crank's speed could do with them** (*reasoned*, and *measured*
   where it says): nothing. It does not make a burn — it gives the next strokes more
   after a weak one, which is what the standing idle wants, where the speed is the
@@ -5551,7 +5553,7 @@ nothing added over CAN). *Measured*:
   one would be put right by less fuel. **It supports that reading (H2), and
   no rank moves on one drive.** Under load (`A6` over 48) one misfire was
   counted in 12.4 minutes. Whether 4 should get a step or two back at a light
-  load is `../proposals.md` C41.
+  load was `../proposals.md` C41; a little goes back in the next image (`plan.md`).
 - **Most of `132`'s counts on 4 are the closed throttle's flag's, not the
   cruise's** (24/12; *measured*): of its sixteen off the idle twelve came within
   0.4 s of a closing, five of them in five seconds of the flag's chatter at about
@@ -5601,19 +5603,23 @@ in warm air, the plan's question, was again not driven**; it was on `136`, next.
   on every drive before (388.6 for 387 to 390), and the maps feed all four alike there from
   4,000 rpm. Fuel is no answer.
 - **What was different**: the largest charge on file, 529 mg a stroke for some 500 (`A6` 144
-  for 140), and the hottest oil, 107.4 °C; one pull of 93 s in 5th — but the rate is 0.7 to
+  for 140), and the hottest oil, 112 °C behind the last pulls (`81` had
+  111, three more 110; 107.4 was the warm stop's highest, itself the highest of its kind); one pull of 93 s in 5th — but the rate is 0.7 to
   0.8 in a pull's first twenty seconds already, 1.3 after forty. `120` had such a charge
-  and 2 in 73 s. **The tank was filled between `132` and `134`** (3 to some 51 litres by
-  the bus). *Not known* which of these it is; one drive.
+  and 2 in 73 s. The tank was
+  filled between `132` and `134`, the same OMV MaxxMotion 100plus as always (*owner*), so the
+  petrol is no suspect. *The owner*: the pulls were rather long that night. *Not known* which
+  of the first it is; one drive.
 - **The spark's step** (*by the ECU's own maps*): one back in the row at 5,000 rpm costs 0.3
-  to 0.5 % of torque there. The knock control holds it meanwhile. No image is called for;
-  a second drive in cold air says whether it repeats.
+  to 0.5 % of torque there. The knock control holds it meanwhile. **The step back goes into
+  the next image** (*the owner*, 26/12).
 - **The mixture level in 5th**: 1 less 4 +0.1 ± 0.3, 2 less 3 0.0 ± 0.3 of a step, 422 s.
 - **Cylinder 4 at a light load, the A/C off: the fuel's doing.** Its mean roughness 1.03
   units (`137` 1.01) where 1.0 to 1.3 was predicted for the fuel and under 0.8 for the A/C. At
   a steady open pedal, `A6` 22–48, 1,800 rpm and over: **five counts on 4 in 838 s on six
   drives before its four steps went, 22 in 836 s on five drives since**; 15 of them `136`'s,
-  mostly at 2,050–2,450 rpm and `A6` 34–42; none on the others (`../proposals.md` C41).
+  mostly at 2,050–2,450 rpm and `A6` 34–42; none on the others. A little goes back to 4 in the next image (*the owner*, 26/12;
+  `plan.md`, *The next image*).
 - **Twelve reopenings, none slow from 4,000 rpm; one slow lower down**: 2,031 s, 3rd, 0.93 s
   from 3,090 rpm, 8 % missing, the cap clear — the kind known from 2nd (`refuted.md` D20).
 - b7 190 at full throttle: the air mass meter's state high. The air a stroke the highest of
