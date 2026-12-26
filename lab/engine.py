@@ -510,6 +510,25 @@ def nudges(model, tables_dir=None, spark=3.0, plate=0.434, captures=TEST, out=sy
     return found
 
 
+def shown_run(capture, at, seconds, tables_dir=None, model=None, csv=None, out=sys.stdout):
+    """One free run beside the car, some thirty lines of it."""
+    t, car, model, closed = one_run(capture, at, seconds, tables_dir, model)
+    t, car, model, closed = t[WARM:], car[WARM:], model[WARM:], closed[WARM:]
+    if csv:
+        with open(csv, "w", encoding="utf-8") as fh:
+            fh.write("t,air,air_model,rpm,rpm_model,closed\n")
+            for k in range(len(t)):
+                fh.write(f"{t[k]:.2f},{car[k, 0]:.3f},{model[k, 0]:.3f},{car[k, 1]:.1f},{model[k, 1]:.1f},{int(closed[k])}\n")
+    print(f"{capture} from {at:g} s, free for {seconds:g} s after a second shown the measured speed", file=out)
+    print("      s   the car's air  the model's   the car's rpm  the model's   driveline", file=out)
+    for k in range(0, len(t), max(1, len(t) // 30)):
+        print(f"  {t[k] - at:5.1f}   {car[k, 0]:9.2f}     {model[k, 0]:9.2f}   {car[k, 1]:10.0f}    {model[k, 1]:9.0f}   "
+              f"{'closed' if closed[k] else 'open'}", file=out)
+    miss = np.abs(np.log(model / car)) * 100.0
+    print(f"the median miss: the air {np.median(miss[:, 0]):.1f} %, the speed where the driveline is open "
+          + (f"{np.median(miss[~closed, 1]):.1f} %" if (~closed).any() else "- (closed throughout)"), file=out)
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -531,21 +550,7 @@ def main(argv=None):
     elif args.cmd == "nudge":
         nudges(Engine.kept(), args.tables, args.spark, args.plate)
     else:
-        t, car, model, closed = one_run(args.capture, args.at, args.seconds, args.tables)
-        t, car, model, closed = t[WARM:], car[WARM:], model[WARM:], closed[WARM:]
-        if args.csv:
-            with open(args.csv, "w", encoding="utf-8") as fh:
-                fh.write("t,air,air_model,rpm,rpm_model,closed\n")
-                for k in range(len(t)):
-                    fh.write(f"{t[k]:.2f},{car[k, 0]:.3f},{model[k, 0]:.3f},{car[k, 1]:.1f},{model[k, 1]:.1f},{int(closed[k])}\n")
-        print(f"{args.capture} from {args.at:g} s, free for {args.seconds:g} s after a second shown the measured speed")
-        print("      s   the car's air  the model's   the car's rpm  the model's   driveline")
-        for k in range(0, len(t), max(1, len(t) // 30)):
-            print(f"  {t[k] - args.at:5.1f}   {car[k, 0]:9.2f}     {model[k, 0]:9.2f}   {car[k, 1]:10.0f}    {model[k, 1]:9.0f}   "
-                  f"{'closed' if closed[k] else 'open'}")
-        miss = np.abs(np.log(model / car)) * 100.0
-        print(f"the median miss: the air {np.median(miss[:, 0]):.1f} %, the speed where the driveline is open "
-              + (f"{np.median(miss[~closed, 1]):.1f} %" if (~closed).any() else "- (closed throughout)"))
+        shown_run(args.capture, args.at, args.seconds, args.tables, csv=args.csv)
     return 0
 
 

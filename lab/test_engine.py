@@ -282,8 +282,9 @@ class Kept(unittest.TestCase):
         """Known, and said in `lab/README.md`, *Step 3*: an earlier spark
         that nothing answers raises an engine's speed, and this model has
         it fall -- it learnt from an engine whose ECU sets the spark by
-        the speed. A model kept that has it rise is the one step 4 needs:
-        this test and the README change with it."""
+        the speed. Step 4's model has it rise (`test_crank.Kept`); this
+        one is kept as it was taught, and the test holds it to what the
+        README says of it."""
         found = engine.nudges(self.model, captures=[129], out=io.StringIO(),
                               cols=self.cols)
         self.assertLess(found["spark"]["rpm_1s"], -10.0)

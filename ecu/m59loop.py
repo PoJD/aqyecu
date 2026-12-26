@@ -185,6 +185,27 @@ class Engine:
     def drawn(self, p):
         return max(self.c["eta_v"] * SWEPT / RT * (p - self.c["p_res"]), 1.0)
 
+    def best(self, m):
+        """J: the work of a burn of `m` mg at the best spark, its mixture
+        right. With `drags()`, `turn()` and `rich()`, what another engine on
+        the same crank says otherwise (`lab/desk.py`)."""
+        return self.c["work"] * (m - self.c["m0"])
+
+    def drags(self, rpm):
+        """Nm: the friction, the accessories in it."""
+        return self.c["fric"] + self.c["fric_slope"] * (rpm - 780)
+
+    def turn(self, spark):
+        """The share of the best work a spark gives: `turned()`."""
+        return turned(spark, self.c)
+
+    def rich(self, x):
+        """The work by the richness `x` (1 / lambda), as a share of the
+        work at lambda 1: the idle's own law, and no burn outside 0.75 to
+        1.35."""
+        q = self.c
+        return max(1 + q["lam_slope"] * (x - 1) - q["lam_quad"] * (x - 1) ** 2, 0.0) if 0.75 < x < 1.35 else 0.0
+
     def level(self, flow, rpm=795):
         """The manifold's pressure at which the four draw `flow`."""
         return flow * 1e3 * 30 / rpm / (self.c["eta_v"] * SWEPT / RT) + self.c["p_res"]
@@ -238,7 +259,7 @@ class Engine:
         if self.free:
             if self.c["loose"] and not self.quiet:
                 e += self.shaken.gauss(0, self.c["loose"] * self.c["whole"] / math.sqrt(180 / STEP))
-            e -= (self.c["fric"] + self.c["fric_slope"] * (w * 30 / math.pi - 780)) * math.radians(STEP)
+            e -= self.drags(w * 30 / math.pi) * math.radians(STEP)
             w2 = w * w + 2 * e / self.c["J"]
             self.w = math.sqrt(w2) if w2 > 100 else 10.0
         return t * 1e6
@@ -296,18 +317,18 @@ class Engine:
         by, short = self.scatter(c)
         n = by + q["prior"] * math.exp(min((107 - m) / q["prior_m"], 0.0)) * self.before[c]
         self.before[c] = n + short
-        x = 1 / lam
-        rich = max(1 + q["lam_slope"] * (x - 1) - q["lam_quad"] * (x - 1) ** 2, 0.0) if 0.75 < x < 1.35 else 0.0
+        rich = self.rich(1 / lam)
         self.mean = sp if self.mean is None else self.mean + (sp - self.mean) / 64
-        a = q["work"] * (m - q["m0"]) * rich * (1 + q["offs"][c])
-        whole = q["work"] * (m - q["m0"]) * rich * turned(sp, q) * (1 + q["offs"][c] + n + short) * self.lit[c]
+        best = self.best(m)
+        a = best * rich * (1 + q["offs"][c])
+        whole = best * rich * self.turn(sp) * (1 + q["offs"][c] + n + short) * self.lit[c]
         self.kicks[c] = []
         if whole <= 0:
             whole = self.burn[c] = 0.0
         else:
-            self.burn[c] = a * turned(self.mean, q)
-            by_spark = a * (turned(sp, q) - turned(self.mean, q))
-            fell = a * turned(sp, q) * short
+            self.burn[c] = a * self.turn(self.mean)
+            by_spark = a * (self.turn(sp) - self.turn(self.mean))
+            fell = a * self.turn(sp) * short
             on = q["al_k"] * (9.6 - sp)
             self.kicks[c] = sorted(((0.0, self.burn[c] * self.begun), (q["al_s"] + on, by_spark),
                                     (q["al_n"] + on, whole - self.burn[c] - by_spark - fell), (q["al_f"] + on, fell)))
@@ -446,17 +467,18 @@ def owned(path=None):
             return f.read()
 
 
-def idle(image, seed=1, kept=None, burns=None, still=False, servo=True, supply=193, quick=False, **figures):
+def idle(image, seed=1, kept=None, burns=None, still=False, servo=True, supply=193, quick=False, engine=None, **figures):
     """The ECU of `image` warm, with its engine: held at 785 rpm for some
     seconds, the air found that carries the friction there, then let go.
     Returns the `Loop`; `loop.run(seconds)` idles on, `rows(loop)` has
     every stroke since. The program runs at the car's own pace
     (`Ecu.pace()`), `quick` at the desk's. `still`: burns without
-    scatter; `supply`: the battery as the ECU has it (193 the car's).
+    scatter; `supply`: the battery as the ECU has it (193 the car's);
+    `engine`: another engine's class in `Engine`'s place.
     Not without the owner's side file (`owned()`)."""
     import preflash
     owned()
-    e = Engine(seed, burns, **figures)
+    e = (engine or Engine)(seed, burns, **figures)
     loop = Loop(image, e, analog={
         (4, 5): preflash.WARM[preflash.COOLANT], (0, 2): 400, (0, 4): preflash.SHUT, 3: 512,
         (0, 5): 194, 6: 4 * supply + 2, 7: 60})
@@ -482,7 +504,7 @@ def idle(image, seed=1, kept=None, burns=None, still=False, servo=True, supply=1
         while len(e.rows) < k + 4 * n:
             loop.run(0.001)
         return e.energy / (4 * n)
-    lost = (e.c["fric"] + e.c["fric_slope"] * 5) * math.pi
+    lost = e.drags(785) * math.pi
     for _ in range(6):                                          # the air that carries the friction
         cycles(1)
         e.gain = statistics.mean(e.charge) / STOICH / statistics.mean(

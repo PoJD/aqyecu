@@ -943,7 +943,19 @@ after pass, judged let go for 30 s on those four captures: a calm idle held to 0
 the speed through a blip or an arrival 3.8 % off in the first second with its worst
 tenth at 12 %, where "nothing changes" has 5.4 and 31. **And it learnt the regulator,
 not the engine: asked for an earlier spark that nothing answers, it has the speed
-fall**, by the ECU's own stabiliser read backwards. What follows is what is left.
+fall**, by the ECU's own stabiliser read backwards.
+
+**The fourth is done as far as a standstill** (26/12, on the owner's word of 25/12: the
+first of its three ways; `lab/README.md`, *Step 4*): the crank's law written with the twin's
+figures and a network of 42 weights for what the twin has not — the engine's losses
+off the idle and cold, the work a mg gives there — **bounded to outside the twin's own
+range, because left free it learnt the regulator again**. An earlier spark that nothing
+answers now raises the speed, by the twin's own figures at the idle. On `134`'s five
+standing touches of the accelerator, which no capture learnt from holds, the peak is
+3 % off let go on the recording (step 3's cell 37 %). **Under release 12's own program
+with only the foot given to it** (`lab/desk.py`) the fall is caught where the car's
+is, and the peak is 3 % off with the mixture's part of the work taken as right and
+14 % with the twin's law of it. What follows is what is left.
 
 **What there is to learn from** (*measured*, `test/fixtures/summary.json`): 25.9
 million frames of 0x280 in 135 captures, some 76 hours at `135`'s 94 caught a second;
@@ -970,30 +982,36 @@ F11 and F14 by another way.
 
 **The steps left, each of use by itself**:
 
-4. *In the simulator* — **and first an engine that answers a cause the right way.**
-   Step 3's model cannot stand under the image's program: the stabiliser's earlier
-   spark, given to raise the speed, would be answered with a fall (`lab/engine.py
-   nudge`, the question any model is held to before it is let under the program).
-   Three ways to one, by what they cost (*reasoned*):
-   - *the mechanics written, the burn learnt*: the crank's own law with the twin's
-     inertia and friction, and a network only for the work of a burn by its air, its
-     spark and its mixture — a spark that can do nothing but make work cannot be read
-     as a gauge of the speed;
-   - *taught on the twin first*: `m59loop.py`'s engine run on sparks and plates that
-     nothing answers, hours of it in minutes, the network taught there and then on the
-     car;
-   - *the car's own experiments*: release 12's two idle settings set against each
-     other in one stop (`135`, `abtest.py`) are one engine under two rules, and the
-     turn from one to the other is a change the speed did not ask for.
-
-   Then, as it was: the model's weights in a file `numpy` reads (step 3's are), a
-   recorded drive on the image's program and the learnt engine — the load, the spark,
-   the lambda controller and 0x480's fuel beside the car's; at the warm idle against
-   the twin by the twin's own `score`. The program takes some four seconds of the
-   machine for one of the car's: `135`'s 44 minutes in four pieces, about three
-   quarters of an hour (*reasoned*). **The front probe comes in here and not before**:
-   on a recording the lambda controller gives its side away at 86 to 88 % of the
-   passes, and only a loop that is closed on the model asks it for the mixture.
+4. *In the simulator, the rest of it* — the learnt engine stands under the image's
+   program at a standstill, warm, with the mixture's part of the work taken as right.
+   What a drive still wants, each of use by itself (*reasoned*):
+   - *the mixture off the idle, and with it the front probe*: the first thing the
+     program found — as the plate opens it injects for the air the meter reads, and on
+     the twin's manifold of 11 litres ("twice what one can hold", `m59loop.py`) the
+     cylinders have a third less for a quarter of a second; the twin's law of the work
+     by the mixture, the idle's, gives no burn at lambda 0.6 to 0.7. The manifold's own
+     volume shows in how fast the speed follows the meter in a touch, and **the front
+     probe comes in here and not before**: on a recording the lambda controller gives
+     its side away at 86 to 88 % of the passes, and only a loop closed on the model
+     asks it for the mixture;
+   - *a gear and a road* (F11, F14 by another way): the clutch as a torque the bus
+     does not report — this car's has no switch on it — the road's load by the speed
+     and the gear, and a recorded drive played to the program by its foot alone, the
+     load, the spark, the lambda controller and 0x480's fuel beside the car's. The
+     program takes some four seconds of the machine for one of the car's: `135`'s 44
+     minutes in four pieces, about three quarters of an hour;
+   - *the other two ways, as rivals and as the exam*: the network taught first on
+     `m59loop.py`'s engine run on sparks and plates that nothing answers; and the car's
+     own experiments — two of the idle's settings set against each other in one stop
+     (`135`, and the drive of `136` to `138` since) are one engine under two rules, a change the
+     speed did not ask for: what the model says of each against what `abtest.py` read;
+   - *more to learn from*: the engine's own speed is over 1,200 rpm for 69 s of the
+     2.5 hours learnt from and no capture among them holds a standing touch of the
+     accelerator. Every write's stand has five (`plan.md`, *After every write*), and a
+     minute of touches and slow sweeps to 3,000 rpm on a captured stop would be worth
+     more to it than another hour of idling; `136` to `138` are not tables yet;
+   - *the desk's engine cold*, and *the scatter of one burn and the next off the idle*
+     (the twin's is the idle's).
 5. *A small language model*, a transformer that foretells the next token: first on
    this repository's own text (2.6 MB), then the same code on a drive cut into
    tokens. It gives a distribution and draws from it, which a network trained on the
@@ -1009,7 +1027,7 @@ the two part on a drive left out.
 
 **Where it lives**: `lab/`, `numpy` and PyTorch its alone; the tables and the
 training outside the repository; only code, small weights and scores committed.
-*Reasoned*: a day or two for 4 (F11 and F14 in it), one or two sessions for 5. Nothing on the car, and nothing waits for it.
+*Reasoned*: a day or two for what is left of 4 (F11 and F14 in it), one or two sessions for 5. Nothing waits for it; the one thing it would ask of the car is the minute of touches named above.
 
 ### F16. The live page kept as it was on the night of the orders
 

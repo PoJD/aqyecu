@@ -29,6 +29,7 @@ checked there: the same windows through `numpy`'s arithmetic have to give
 what PyTorch's gave."""
 import argparse
 import json
+import math
 import os
 import sys
 import time
@@ -39,8 +40,10 @@ import torch
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import airnet  # noqa: E402
+import crank  # noqa: E402
 import engine  # noqa: E402
 import gru  # noqa: E402
+import net as netlib  # noqa: E402
 
 #: (passes in a window, the stride, times through the windows, windows a
 #: step, the step's length): the short windows first.
@@ -152,7 +155,7 @@ def export(module, scales, air):
 def learn(tables_dir=None, seed=1, one_pass=False, out=sys.stdout):
     """(the model as `engine.Engine`, the columns learnt from, the scales)."""
     torch.manual_seed(seed)
-    torch.set_num_threads(os.cpu_count() or 1)
+    torch.set_num_threads(THREADS)
     air = airnet.Air.kept()
     cols = engine.of(engine.learnt_from(), tables_dir)
     scales = engine.scales_of(cols)
@@ -174,13 +177,222 @@ def learn(tables_dir=None, seed=1, one_pass=False, out=sys.stdout):
     return model, cols, scales
 
 
+# --- step 4: the crank's law written, the burn learnt -------------------------------------------------------------
+
+#: Step 4's teaching: (passes in a window, the stride, times through, windows a step, the step's length).
+#: The processor's threads PyTorch may take: all of them, or `LAB_THREADS`.
+THREADS = int(os.environ.get("LAB_THREADS") or os.cpu_count() or 1)
+CRANK_STAGES = ((300, 100, 10, 32, 1e-2), (600, 200, 8, 16, 3e-3))
+
+
+class CrankModule(torch.nn.Module):
+    """`crank.Crank`, as PyTorch runs and teaches it: the same law, the
+    network of `crank.SIZES` its only weights."""
+
+    def __init__(self, q, air, x_mean, x_spread, seed=1, most=None):
+        super().__init__()
+        torch.manual_seed(seed)
+        self.q, self.most = q, crank.WORK_MOST if most is None else most
+        self.hidden = torch.nn.Linear(crank.SIZES[0], crank.SIZES[1])
+        self.out = torch.nn.Linear(crank.SIZES[1], crank.SIZES[2])
+        torch.nn.init.zeros_(self.out.weight)           # it starts as the twin
+        torch.nn.init.zeros_(self.out.bias)
+        self.xm, self.xs = (torch.tensor(np.asarray(v, dtype=np.float32)) for v in (x_mean, x_spread))
+        self.low, self.high = (500.0, -20.0), (7000.0, 120.0)           # what it is shown: set before it is taught
+        self.still = Still(air)
+
+    @staticmethod
+    def away(rpm, coolant):
+        """`crank.away()`: the twin stands inside its own range."""
+        fast = torch.clamp((rpm - crank.IDLE_TOP) / crank.AWAY_RPM, 0.0, 1.0)
+        cold = torch.clamp((crank.WARM_FROM - coolant) / crank.AWAY_COOL, 0.0, 1.0)
+        return fast + cold - fast * cold
+
+    def burn(self, rpm0, coolant0):
+        """(the work a mg, the loss, how far outside the twin's range the pass itself is)."""
+        rpm, coolant = torch.clamp(rpm0, self.low[0], self.high[0]), torch.clamp(coolant0, self.low[1], self.high[1])
+        z = (torch.stack([torch.log(rpm), coolant], 1) - self.xm) / self.xs
+        o = self.out(torch.tanh(self.hidden(z)))
+        g = self.away(rpm, coolant)
+        return self.q["work"] * torch.exp(self.most * torch.tanh(o[:, 0]) * g), crank.LOSS_J * o[:, 1] * g, self.away(rpm0, coolant0)
+
+    def step(self, rpm, p, flow, spark, cut, coolant, load=0.0):
+        q = self.q
+        m = torch.clamp(q["mg_kpa"] * (p - q["p_res"]), min=1.0)
+        a, loss, out = self.burn(rpm, coolant)
+        late = torch.clamp(q["adv0"] - spark, min=0.0)
+        bend = torch.clamp(1.0 - q["bend"] * torch.clamp(spark - q["bend0"], min=0.0) ** 2, min=0.0)
+        turn = torch.exp(-0.5 * q["cs"] * late * late) * (1.0 - (1.0 - out) * (1.0 - bend))        # `crank.share()`
+        burn = a * torch.clamp(m - q["m0"], min=0.0) * turn * (cut < 0.5)
+        gained = (q["still"] + q["by_p"] * p + burn - loss - load
+                  - math.pi * (q["fric"] + q["fric_slope"] * (rpm - q["fric_rpm"])))
+        w = rpm * math.pi / 30.0
+        p = p + crank.PASS_S * (flow * 1e3 - w / math.pi * m) * q["kpa_mg"]
+        w = w + crank.PASS_S * gained / (math.pi * q["J"])
+        return torch.clamp(w * 30.0 / math.pi, crank.RPM_LOW, crank.RPM_HIGH), torch.clamp(p, crank.P_LOW, crank.P_HIGH)
+
+    def run(self, y, x, closed, steady, free_from, find_load=True):
+        """`crank.Crank.run()`: `x` raw."""
+        q = self.q
+        rpm = torch.exp(y[:, 0, 1])
+        p = torch.clamp(torch.exp(y[:, 0, 0]) * 1e3 * 30.0 / rpm / q["mg_kpa"] + q["p_res"], crank.P_LOW, crank.P_HIGH)
+        out, load, lacks, shown = [], torch.zeros(len(y)), torch.zeros(len(y)), torch.zeros(len(y))
+        for t in range(x.shape[1]):
+            still = self.still(steady[:, t, 0], rpm, steady[:, t, 1])
+            nxt, p = self.step(rpm, p, torch.exp(still), x[:, t, crank.SPARK], x[:, t, crank.CUT], x[:, t, crank.COOLANT], load)
+            out.append(torch.stack([still, torch.log(nxt)], 1))
+            given = torch.exp(y[:, t + 1, 1])
+            if t + 1 < free_from:                       # the load nobody told it of, found in what it is shown
+                own = ~closed[:, t] & ~closed[:, t + 1]
+                lacks, shown = lacks + torch.where(own, nxt - given, torch.zeros(())), shown + own
+                if find_load and t + 2 == free_from:
+                    found = lacks / torch.clamp(shown, min=1) * math.pi / 30.0 / crank.PASS_S * math.pi * q["J"]
+                    load = torch.where(shown >= crank.LOAD_SHOWN, torch.clamp(found, -crank.LOAD_MOST, crank.LOAD_MOST), torch.zeros(()))
+                rpm = given
+            else:
+                rpm = torch.where(closed[:, t + 1], given, nxt)
+        return torch.stack(out, 1)
+
+    def export(self, air):
+        g = lambda v: v.detach().numpy().astype(np.float64)             # noqa: E731
+        n = netlib.Net(crank.SIZES)
+        n.W, n.b = [g(self.hidden.weight), g(self.out.weight)], [g(self.hidden.bias), g(self.out.bias)]
+        n.x_mean, n.x_spread = g(self.xm), g(self.xs)
+        return crank.Crank(self.q, crank.Burn(n, self.q["work"], self.most), air, self.low, self.high)
+
+
+def crank_tensors(w):
+    f = lambda v: torch.tensor(np.asarray(v, dtype=np.float32))         # noqa: E731
+    return f(w["y"]), f(w["x"]), torch.tensor(w["closed"]), f(w["steady"]), torch.tensor(w["asked"])
+
+
+def teach_crank(module, w, times, batch, rate, shown=SHOWN, out=sys.stdout):
+    y, x, closed, steady, asked = crank_tensors(w)
+    often = drawn(w)
+    steps = times * ((len(y) + batch - 1) // batch)
+    adam = torch.optim.Adam(module.parameters(), lr=rate)
+    slower = torch.optim.lr_scheduler.CosineAnnealingLR(adam, steps, eta_min=rate / 20)
+    began = time.time()
+    for k in range(times):
+        order = torch.multinomial(often, len(y), replacement=True)
+        total, n = 0.0, 0
+        for i in range(0, len(y), batch):
+            j = order[i:i + batch]
+            # no load found for it while it is taught: what the law lacks is the network's to learn
+            got = module.run(y[j], x[j], closed[j], steady[j], shown, find_load=False)
+            miss = missed(got, y[j], asked[j])[1]
+            adam.zero_grad()
+            gently(got, y[j], asked[j]).backward()
+            torch.nn.utils.clip_grad_norm_(module.parameters(), 1.0)
+            adam.step()
+            slower.step()
+            total += float(miss.detach())
+            n += 1
+        print(f"    through {k + 1} of {times}: the speed's miss, rms %: {(total / n) ** 0.5:.2f}   {time.time() - began:.0f} s",
+              file=out, flush=True)
+    return module
+
+
+def gently(got, y, asked, at=10.0):
+    """The speed's miss as the crank's network is taught on it: its square
+    while small, in proportion past `at` per cent -- a clutch nobody told
+    of is a miss of a half, and squared it would be all there is to learn."""
+    m = asked[:, 1:, 1].float()
+    e = (got[:, :, 1] - y[:, 1:, 1]) * 100.0 / at
+    return ((torch.sqrt(1.0 + e * e) - 1.0) * m).sum() / m.sum().clamp(min=1)
+
+
+#: The network is asked up to the engine speed this many of its passes are over.
+SHOWN_OVER = 500
+#: A window with the engine under this, rpm, holds a start: the manifold is
+#: full then, which the law's first pass does not know. Not taught on.
+A_START = 600.0
+
+
+def teaches(w):
+    """The windows of `w` the network can learn from: some pass of the
+    engine's own speed outside the twin's range (`crank.away()`), and no
+    start."""
+    rpm, asked = np.exp(w["y"][:, 1:, 1]), w["asked"][:, 1:, 1]
+    out = crank.away(rpm, w["x"][:, :, crank.COOLANT]) > 0
+    keep = (asked & out).any(1) & ~(asked & (rpm < A_START)).any(1)
+    return {k: v[keep] for k, v in w.items()}
+
+
+def learn_crank(tables_dir=None, seed=1, stages=CRANK_STAGES, out=sys.stdout, most=None):
+    """(the model as `crank.Crank`, the columns learnt from)."""
+    torch.set_num_threads(THREADS)
+    air = airnet.Air.kept()
+    cols = crank.of(engine.learnt_from(), tables_dir)
+    # what the network is shown: the speed and the coolant of the passes whose speed is the engine's own
+    own = np.concatenate([np.column_stack([c["y"][1:, 1], c["x"][:, crank.COOLANT]])[c["asked"][1:, 1]] for c in cols])
+    low, high = np.percentile(own, 0.5, axis=0), np.percentile(own, 99.5, axis=0)
+    high[0] = np.sort(own[:, 0])[-SHOWN_OVER]           # off the idle the passes are few: up to where 5 s of them are over
+    module = CrankModule(crank.written(), air, own.mean(0), own.std(0), seed, most)
+    module.low, module.high = (math.exp(low[0]), float(low[1])), (math.exp(high[0]), float(high[1]))
+    print(f"{len(own):,} passes with the speed the engine's own, in {len(cols)} series of captures "
+          f"{', '.join(map(str, engine.learnt_from()))}; {sum(p.numel() for p in module.parameters() if p.requires_grad):,} weights",
+          file=out)
+    off = crank.away(np.exp(own[:, 0]), own[:, 1])
+    print(f"  outside the twin's own range, where the network is asked: {int((off > 0).sum()):,} of them, "
+          f"{int((np.exp(own[:, 0]) > crank.IDLE_TOP + crank.AWAY_RPM).sum()) * engine.PASS_S:.0f} s over "
+          f"{crank.IDLE_TOP + crank.AWAY_RPM:,.0f} rpm and {int((own[:, 1] < crank.WARM_FROM).sum()) * engine.PASS_S:.0f} s colder "
+          f"than {crank.WARM_FROM:g} degC", file=out)
+    for length, stride, times, batch, rate in stages:
+        every = engine.windows(cols, length, stride)
+        w = teaches(every)
+        print(f"  {len(w['y']):,} of {len(every['y']):,} windows of {length * engine.PASS_S:g} s hold a pass outside the twin's "
+              f"range and no start; free after {SHOWN * engine.PASS_S:g} s", file=out)
+        teach_crank(module, w, times, batch, rate, out=out)
+    model = module.export(air)
+    w = engine.windows(cols[:3], 400, 4000)                             # the handing over, checked
+    with torch.no_grad():
+        theirs = module.run(*crank_tensors(w)[:4], SHOWN).numpy()
+    off = float(np.abs(model.run(w, SHOWN) - theirs).max()) * 100.0
+    print(f"  handed to numpy: the same {len(w['y'])} windows differ by {off:.3f} % at most", file=out)
+    if off > 0.5:
+        raise SystemExit("the model as numpy runs it is not the one PyTorch taught")
+    return model, cols
+
+
+def crank_main(args):
+    began = time.time()
+    model, cols = learn_crank(args.tables, args.seed, most=args.work_most)
+    held = crank.of(engine.TEST, args.tables)
+    w = engine.windows(held, engine.WARM + engine.FREE, engine.FREE)
+    rivals = [engine.Nothing(), engine.Steady(model.air), engine.Engine.kept(), crank.Crank.twin(model.air, model.q), model]
+    scores = {m.name: engine.judge(m, w) for m in rivals}
+    engine.table(scores)
+    engine.table(scores, ac=True)
+    crank.learnt(model)
+    found = crank.nudges(model, args.tables, cols=held)
+    touched = crank.touch(rivals[2:], cols=held)
+    print(f"{time.time() - began:.0f} s")
+    if args.write:
+        kept = {"what": "docs/proposals.md F15, step 4: the crank's law written, the burn learnt",
+                "learnt_from": engine.learnt_from(), "tested_on": list(engine.TEST), "seed": args.seed,
+                "weights": model.weights(), "runs": int(len(w["y"])),
+                "score": {name: engine.as_rows(s) for name, s in scores.items()}, "nudge": found, "touch": touched,
+                "crank": model.to_json()}
+        with open(crank.KEPT, "w", encoding="utf-8") as fh:
+            json.dump(kept, fh, indent=1)
+            fh.write("\n")
+        print(f"kept: {crank.KEPT}, {os.path.getsize(crank.KEPT):,} bytes")
+    return 0
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--write", action="store_true", help="keep the model as lab/engine-net.json")
     ap.add_argument("--one-pass", action="store_true", help="the first way: its row is added to the kept score")
+    ap.add_argument("--crank", action="store_true", help="step 4: the written law's burn (lab/crank.py), kept as lab/crank-net.json")
+    ap.add_argument("--work-most", type=float, help="with --crank: how far the work a mg may be taken from the twin's, "
+                    f"as a power of e ({crank.WORK_MOST:g}; 0: the loss alone is learnt)")
     ap.add_argument("--seed", type=int, default=1)
     ap.add_argument("--tables", help="where the tables are kept (LAB_TABLES, else a temporary directory)")
     args = ap.parse_args(argv)
+    if args.crank:
+        return crank_main(args)
     began = time.time()
     model, cols, scales = learn(args.tables, args.seed, args.one_pass)
     model.name = "the cell, taught one pass ahead" if args.one_pass else engine.Engine.name

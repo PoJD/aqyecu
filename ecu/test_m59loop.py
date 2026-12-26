@@ -158,6 +158,35 @@ class Work(unittest.TestCase):
         d = [b - a for a, b in zip(v, v[4:])]                   # against the same cylinder a cycle before
         self.assertLess(min(d), -4)
 
+    def test_another_engine_says_its_own_work_friction_and_spark(self):
+        """`best()`, `drags()`, `turn()` and `rich()` are the figures' as
+        they stand, and an engine that says otherwise is run by them
+        (`lab/desk.py`)."""
+        e = m59loop.Engine()
+        self.assertEqual(e.best(110.0), CAR["work"] * (110.0 - CAR["m0"]))
+        self.assertEqual(e.drags(880.0), CAR["fric"] + CAR["fric_slope"] * 100.0)
+        self.assertEqual(e.turn(6.0), m59loop.turned(6.0))
+        self.assertEqual(e.rich(1.0), 1.0)
+        self.assertAlmostEqual(e.rich(1.02), 1 + CAR["lam_slope"] * 0.02 - CAR["lam_quad"] * 0.0004)
+        self.assertEqual((e.rich(1.36), e.rich(0.74)), (0.0, 0.0))      # the idle's law: no burn outside it
+
+        class Stiff(m59loop.Engine):
+            def drags(self, rpm):
+                return super().drags(rpm) + 3.0
+
+        class Strong(m59loop.Engine):
+            def best(self, m):
+                return 1.2 * super().best(m)
+
+        class Dull(m59loop.Engine):
+            def turn(self, spark):
+                return 0.8 * super().turn(spark)
+        at = lambda kind: statistics.mean(r for r, _ in turning(4.0, engine=kind(1, **QUIET), spark=6.0)[1][-40:])   # noqa: E731
+        plain = at(m59loop.Engine)
+        self.assertLess(at(Stiff), plain - 20)
+        self.assertGreater(at(Strong), plain + 20)
+        self.assertLess(at(Dull), plain - 20)
+
     def test_an_unknown_figure_is_refused(self):
         with self.assertRaises(TypeError):
             m59loop.Engine(friction=1)

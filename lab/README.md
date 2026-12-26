@@ -10,10 +10,10 @@ nothing here is needed by a tool, the desk or the gate.
 
 - `numpy` is its dependency and no other directory's. Every test here skips
   without `numpy`; CI installs it for this directory only.
-- **PyTorch is the teaching's alone** (`teach.py`, step 3). What *runs* a
-  taught model is `numpy` (`gru.py`, `engine.py`), so a simulator and CI need
-  no PyTorch; the two tests that hold `numpy`'s arithmetic to PyTorch's skip
-  without it. Its processor build installs with `pip install torch --index-url
+- **PyTorch is the teaching's alone** (`teach.py`, steps 3 and 4). What *runs*
+  a taught model is `numpy` (`gru.py`, `engine.py`, `crank.py`, `desk.py`), so
+  a simulator and CI need no PyTorch; the tests that hold `numpy`'s arithmetic
+  to PyTorch's skip without it. Its processor build installs with `pip install torch --index-url
   https://download.pytorch.org/whl/cpu` (223 MB), into an environment of its
   own outside the repository.
 - **Only code, small weights and scores are committed.** The tables made of
@@ -34,6 +34,14 @@ python lab/engine.py score                  # the engine with a memory and its r
 python lab/engine.py run 134 --at 333       # one free run beside the car
 python lab/engine.py nudge                  # what it says of a spark nobody answered
 python lab/teach.py --write                 # the teaching (PyTorch), a quarter of an hour
+python lab/crank.py lacks                   # what the written law lacks, read straight off the recordings
+python lab/crank.py score                   # the written law with its learnt part beside step 3's cell
+python lab/crank.py nudge                   # a spark nobody answered, asked of it
+python lab/crank.py touch                   # 134's touches of the accelerator, the car's and the models'
+python lab/crank.py burn                    # what its network learnt
+python lab/teach.py --crank --write         # its teaching, six minutes
+python lab/desk.py touch IMAGE 134 --quick  # the same touches played to an image's own program (the owner's file)
+python lab/desk.py idle IMAGE               # the idle that program holds on it
 cd lab && for t in test_*.py; do python3 -m unittest ${t%.py}; done
 ```
 
@@ -235,11 +243,207 @@ score`):
 at 125 times the car's pace by itself and half a million passes a second in a
 batch. **What it is not: an engine an ECU's program can be let loose on.**
 Under the image's own stabiliser, which gives an earlier spark to raise the
-speed, this model would answer with a fall. That is what F15's step 4 has to
-mend before anything else.
+speed, this model would answer with a fall. Step 4, below, is the engine
+that can.
 
 `lab/engine-net.json` keeps the model: its weights, step 2's network inside
 it, the captures it learnt from and was held to, the score above and what it
 said of the spark and the plate. `engine.py score` reads the captures again
 and has to give the same; the row of the cell taught one pass ahead is kept
 as scored (`teach.py --one-pass`), its weights are not.
+
+## Step 4 — the crank's law written, a part of the burn learnt (`crank.py`, `desk.py`)
+
+Step 3's cell learnt everything, and the ECU's regulator with it. **Here what
+is known of an engine is written, and a network learns only what is not**
+(*the owner*, 25/12: the first of F15's three ways). Forty-two weights where
+step 3 has 4,578.
+
+- **Written**, a pass at a time (`Crank.step()`): what comes through the plate
+  fills the manifold and what the cylinders draw empties it; the manifold's
+  pressure is a burn's charge; the burn's work, less the gas exchange and the
+  friction, is what the crank gains. The spark gives a share of the best work
+  by the twin's curve, and a burn without fuel gives none. Every figure is
+  the twin's (`ecu/m59loop.py`'s `CAR`, and its wheel's work summed over a
+  burn) — and the twin's came from this car with one thing changed at a time:
+  the idle's air on five images with five sparks, six captures with an
+  injector cut.
+- **Learnt** (`Burn`, a network 2-8-2 of the engine speed and the coolant): the
+  work a mg of charge gives, as a share of the twin's, and a loss a burn the
+  twin's friction does not have. The spark and the air reach the crank
+  through the written law alone: the network is given nothing the ECU orders.
+- **The air** is step 2's network at the model's own speed; **the speed** is
+  the model's own, pass after pass.
+
+**With not one number learnt, the written law already answers a cause the
+right way** (`python lab/crank.py nudge`, step 3's question): the spark 3°
+earlier with nothing answering, and the speed is 39 rpm up after a second and
+22 after six, on every one of 394 calm idles; by itself it settles 24 rpm
+higher. The twin's figures say 30. Step 3's cell says 23 *down*.
+
+**And the first network taught round it found its way back to the regulator
+all the same.** Left free at every speed, on every pass, its 42 weights took
+the work of a mg down to 45 % of the twin's at the idle and to a twentieth off
+it, and put a source of 50 to 78 J a burn in its place that goes by the speed
+alone: an engine that holds its speed whatever the air and the spark — 5 rpm
+for those 3° — and follows a recorded calm idle as well as the cell does (0.8
+% after five seconds; *measured while it was built*, that network is not
+kept). **A recording of a held idle rewards that every time**:
+the ECU moves the air and the spark against loads the model cannot see, so
+the model that follows the recording best is the one in which they do
+nothing. Writing the law round a network does not stop it; what it may say
+has to be bounded, and by something other than the recordings.
+
+**Where an engine shows itself** (`python lab/crank.py lacks`: no free run and
+no network — the manifold carried along the measured air and speed, and what
+the crank gained over 0.2 s set against what the untaught law gives it there;
+*measured* 26/12 on the eleven captures learnt from):
+
+| | passes | the crank gains, J a burn | the law has | it lacks |
+|---|---|---|---|---|
+| a calm idle, warm | 265,367 | 0.0 | −0.2 | 0.0 |
+| a calm idle, colder than 50 °C | 8,385 | 0.0 | +61.9 | **−62** |
+| the fuel cut, the driveline open, 1,400–1,800 rpm | 365 | −63.0 | −102.4 | **+42** |
+| … 1,800–2,400 rpm | 467 | −65.1 | −115.9 | **+54** |
+| … 2,400–4,000 rpm | 244 | −70.7 | −142.8 | **+73** |
+| burning, warm, 1,200–1,600 rpm | 1,338 | −5.9 | −58.4 | +45 |
+
+- **At the warm idle it lacks nothing, and that says nothing**: the regulator
+  sees to it, whatever the engine.
+- **A coast-down with the fuel cut is the engine's losses and nothing else**:
+  63 to 71 J a burn, hardly more at 2,700 rpm than at 1,600, where the twin's
+  friction — a line fitted at 750 to 900 rpm, its slope assumed — has 102 to
+  143. A cold idle wants 62 J more than the law gives.
+- **There is little of it**: of 2.5 hours, the engine's own speed is over 1,200
+  rpm for 69 seconds and colder than 80 °C for 152.
+
+**So the network is bounded** (`away()`): inside the twin's own range — warm,
+to 900 rpm — it is not asked and the twin's figures stand; it comes in from
+there to 1,200 rpm and from 80 °C down to 60; the work it may claim is 0.61 to
+1.65 of the twin's; it is taught on the windows that hold a pass outside that
+range and no start (650 of 9,050 of 3 s, 455 of 4,460 of 6 s), six minutes.
+Two more things had to be written before any of it could be learnt:
+
+- **A clutch is a hand on the crank the bus does not report** (0x280's bit is
+  never set on this car). Pulling away, and in the second before a gear
+  takes hold, the driveline is open by its ratio and the car holds the
+  engine: with the car gaining more than 1 km/h a second the untaught law was
+  35 % over the car at the median. Those passes are given to the road
+  (`own()`: the car gaining more than 0.3 km/h a second, the second before,
+  the second before a gear), and the judging below is on what is left.
+- **A load nobody told it of is found in the second it is shown.** The fan,
+  the alternator, the steering, the compressor: what the measured speed did
+  against the law in that second is taken for a load that stays through the
+  run, 40 J a burn at most. Without it the untaught law is 3.2 % off a calm
+  idle after five seconds, with it 2.2. It is the one thing the model reads
+  off the recording, and step 3's cell fills its whole memory in the same
+  second.
+
+**Let go on the same four captures** (*measured* 26/12: 231 runs of 30 s, the compressor off;
+`python lab/crank.py score`; the clutch's passes the road's, so the lively
+columns hold fewer passes than step 3's table):
+
+| median · 90th percentile, % | air, moving | air, standing | calm, 0–1 s | calm, 1–5 s | calm, 5–30 s | lively, 0–1 s | lively, 1–5 s | lively, 5–30 s |
+|---|---|---|---|---|---|---|---|---|
+| nothing changes | 32.1 · 181 | 2.5 · 5.5 | 0.6 · 1.6 | 0.7 · 2.1 | 0.8 · 2.2 | 3.9 · 31.1 | 17.4 · 47.3 | 34.1 · 85.0 |
+| step 3's cell | 2.5 · 6.4 | 2.0 · 6.0 | 0.7 · 2.2 | 1.0 · 3.5 | 0.9 · 2.8 | **3.7 · 11.0** | 11.3 · 22.2 | 15.2 · 40.5 |
+| the law, the twin's own burn (nothing learnt) | 2.5 · 6.2 | 2.3 · 5.2 | 1.4 · 4.3 | 1.9 · 5.8 | 2.2 · 6.8 | 7.3 · 29.1 | **8.1** · 29.1 | **9.3** · 40.3 |
+| **the law, the burn learnt** (kept) | 2.5 · 6.2 | 2.3 · 5.2 | 1.3 · 4.1 | 1.9 · 5.5 | 2.2 · 6.6 | 5.0 · 17.7 | 10.5 · 28.9 | 13.7 · 27.8 |
+| passes | 110,382 | 396,347 | 12,155 | 50,527 | 303,303 | 3,712 | 2,849 | 2,444 |
+
+- **What a model that does not peek pays**: 2.2 % off a calm idle where the
+  cell is 0.9 and "nothing changes" 0.8. The recorded spark and air are the
+  ECU's answer to things the model cannot see; the cell reads them as a gauge
+  of the speed, this model takes them for what they are, more work, and is
+  out by the load it did not know. On a recording that is a loss. Under a
+  regulator of its own it is the only one of the two that can be used.
+- **In the lively passes the learnt part is no clear gain on a recording**:
+  better than the untaught law in the first second (5.0 against 7.3), worse
+  after it (10.5 against 8.1, 13.7 against 9.3), better in the worst tenth
+  after five seconds (27.8 against 40.3).
+
+**The touches of the accelerator** are the exam that tells them apart
+(`python lab/crank.py touch`): `134` has five of them, the car standing and
+warm, the plate from 2.2° to between 12 and 30° for a quarter of a second to a
+second — **and no capture learnt from holds one**. Each model is let go a
+second before the foot comes:
+
+| | the peak, rpm, touch by touch | its miss (median) | back under 1,000 rpm, off by | the lowest after, under the car's by |
+|---|---|---|---|---|
+| the car | 2,259 · 2,601 · 1,778 · 2,381 · 1,908 | | | (786 to 804 rpm) |
+| step 3's cell | 1,197 · 1,629 · 1,209 · 1,506 · 1,207 | **36.8 %** | 0.46 s | 7 rpm |
+| the law, the twin's own burn | 2,464 · 3,075 · 1,673 · 2,679 · 1,914 | 9.1 % | 1.26 s | 173 rpm |
+| **the law, the burn learnt** | 2,335 · 2,683 · 1,649 · 2,387 · 1,855 | **3.2 %** | 0.52 s | 138 rpm |
+
+- **The cell is a third short**: it learnt that the speed stays.
+- **The untaught law is within a tenth at the peak and falls back too fast**
+  (1.3 s early): the twin's friction off the idle, as the coast-downs said.
+- **What the network learnt puts both right** (`python lab/crank.py burn`):
+  warm, the loss is 15 J a burn less than the twin's at 1,000 rpm and 57 to
+  60 less from 1,500; at 20 °C and the idle's speed it is 15 J more; and off
+  the idle a mg of charge is given 0.61 of the twin's work — **the bound**.
+  Taught with the
+  work left the twin's and the loss alone learnt (`teach.py --crank
+  --work-most 0`), the cold loss comes out at the 62 J read off the
+  recordings and the touches' peaks 23.5 % over. So the work a mg off the idle
+  is less than at it, by more than this model may say; whether that is the
+  burn or the manifold, which the twin has at twice what one can hold, these
+  recordings do not tell. **The choice between those two was made on these
+  five touches**, so the 3.2 % is not a blind figure; the cell's and the
+  untaught law's are.
+- **Both fall under the car's idle after the touch** (by 138 and 173 rpm): on
+  a recording the ECU's catch comes when the *car* fell, half a second after
+  the model did. That is the recording's doing, and it goes under a program
+  of the model's own:
+
+**Under the image's own program** (`desk.py`): `m59loop.py`'s engine three
+degrees at a time with the work, the friction and the spark's share said by
+`crank.py`'s model (four small methods of `m59loop.Engine`, which give the
+twin's idle to the last digit as they stand), on the board of `m59ecu.py`
+running release 12 from its reset. **Of the recording the program is given the
+foot alone** — the plate's angle to the throttle pot, the air through the
+wider plate by step 2's network over the idle's — and no spark, no air, no
+speed. *Measured* 26/12 (`python lab/desk.py touch IMAGE 134 --quick`, five
+minutes of three processors):
+
+| the same five touches | the peak, rpm | its miss (median) | back under 1,000 rpm, off by | the lowest after, against the car's |
+|---|---|---|---|---|
+| the car | 2,259 · 2,601 · 1,778 · 2,381 · 1,908 | | | 802 · 801 · 804 · 786 · 798 |
+| the program, the twin's own engine | 1,985 · 2,838 · 1,373 · 2,553 · 1,641 | 12.1 % | 1.49 s | 64 rpm over |
+| the program, the burn learnt | 2,378 · 2,242 · 1,376 · 2,082 · 1,499 | 13.8 % | 0.27 s | 17 rpm over (788 to 839) |
+| … and its mixture taken as right | 2,330 · 2,796 · 1,565 · 2,461 · 1,916 | **3.4 %** | 0.58 s | 11 rpm over (781 to 841) |
+
+- **The program catches the fall where the car's does**: 781 to 841 rpm after
+  the touch against the car's 786 to 804, and no fall under the idle. The
+  regulator, the dashpot and the spark are the image's own code, answered by
+  an engine that answers the right way. The way down is less sure than the
+  peak: back under 1,000 rpm 0.6 s off at the median, and 1.6 to 1.7 s late
+  on two of the five.
+- **The first thing the program found wrong with the engine is the mixture.**
+  As the plate opens the meter reads the air that fills the manifold, the
+  program injects for it, and on a manifold of the twin's 11 litres the
+  cylinders have a third less than that for a quarter of a second: lambda
+  0.60 to 0.72 on the third touch read burn by burn, where the twin's law of
+  the work by the mixture — the idle's, fitted on swings of a few per cent —
+  gives no burn at all. Five burns without work, and the peaks late and 14 %
+  off. With the work taking the mixture as right, as `crank.py`'s model does,
+  the peak is 3.4 % off. The car's own manifold and what a burn at lambda 0.7
+  gives are not learnt here.
+- **At the idle the learnt engine is the twin's**, by `away()`: the network
+  is not asked there, and 30 s under the program at the car's pace are the
+  same on both to the last digit (`desk.py idle`: 800.9 rpm, the spark 9.47 ±
+  2.51°, 2.829 g/s, 2.69 rpm stroke to stroke).
+
+**What it is**: an engine an ECU's program can be let loose on at a
+standstill, warm, from the idle to some 2,700 rpm and back, right in the
+direction of every cause and to some 3 % at the peak of a touch. **What it is
+not yet**: a drive — a gear and a road (F11, F14); a mixture off the idle, and
+with it the front probe; a cold engine under the program (the desk's stands
+at 90 °C); the scatter of one burn and the next off the idle. `docs/
+proposals.md`, F15, has what is left.
+
+`lab/crank-net.json` keeps the model (11 kB): the written figures as they
+were taken from the twin, the network, step 2's network, the score, the
+nudges and the touches. `crank.py score` reads the captures again and has to
+give the same; `test_crank.py` holds the direction of every cause for any
+weights at all, and the figures to the twin's of today.

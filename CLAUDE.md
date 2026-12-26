@@ -258,7 +258,10 @@ lab/              neural networks on the recordings (*the maintainer*,
                   PyTorch the teaching's alone (`lab/teach.py`; no test, no
                   tool and not CI needs it), the tables and the training
                   outside the repository, only code, small weights and
-                  scores committed; `lab/README.md`
+                  scores committed; `lab/desk.py` runs an image's own
+                  program on the learnt engine and, as the gate, needs the
+                  owner's image and side file in the scratchpad;
+                  `lab/README.md`
 ```
 
 **The ECU's release notes are `ecu/changelog.md`** (*the maintainer*,

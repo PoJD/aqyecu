@@ -7269,7 +7269,13 @@ run no idle (`m59loop.owned()`).
   the plate lets in, what each cylinder draws of it, the burn its spark and its
   fuel give, the friction, the moving masses; the air meter, the front probe and
   the wheel's teeth answer the program back. Some four seconds of the machine
-  for one of idling.
+  for one of idling. **Another engine can stand in its place** (26/12/2026):
+  the work of a burn at the best spark, the friction, the spark's share and
+  the work by the mixture are four methods of `m59loop.Engine` (`best()`,
+  `drags()`, `turn()`, `rich()`), the figures' as they stand, and `idle(…,
+  engine=CLASS)` runs the program on a class that says otherwise —
+  `lab/desk.py`'s, whose burn off the idle a network learnt (`lab/README.md`,
+  *Step 4*).
 - **The quick one, `tools/idletwin.py`**: the same engine, and the warm idle's
   rules written out — the stabiliser, the map's spark, the lambda controller, the
   air regulator, each at its own pace and as late as the ECU is. An hour of
