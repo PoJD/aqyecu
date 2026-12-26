@@ -1,13 +1,131 @@
 {
  "3a341476d08fddb87d2a56b04749221f8cf66d2b18f8457c4eab07de6402a590": {
-  "format": 7,
+  "format": 8,
   "passed": true,
   "date": "26/12/2026",
   "recipe": "cylb-adv8-swing6-throttle-gate-wot4-air-target-closed-cut-cap-tel9",
   "before": "eff80e17406d97a8ea91208090f0acf4fb9e2488e452cb76cf4869c3150643ca",
   "changes": [],
   "pace": 0.45,
+  "budget": {
+   "flash": {
+    "size": 262144,
+    "changed": 7353,
+    "erased": 85289,
+    "erased_original": 92391,
+    "left": {
+     "5": 1009,
+     "6": 1178,
+     "7": 7,
+     "8": 15
+    }
+   },
+   "bus": {
+    "frames": [
+     656.1,
+     400.4
+    ],
+    "own": 6.08,
+    "factory": 9.62,
+    "ours": {
+     "6B2": 6.2,
+     "6B4": 99.9,
+     "6B5": 99.9,
+     "6B6": 50.0
+    }
+   },
+   "cpu": [
+    2.47,
+    2.23
+   ],
+   "loop": [
+    82.7,
+    55.2
+   ],
+   "loop_original": [
+    82.7,
+    55.2
+   ],
+   "stack_original": 1250,
+   "passes": [
+    {
+     "rpm": 4500,
+     "load": "a light load",
+     "now": 10.98,
+     "was": 10.55,
+     "may": 11.35
+    },
+    {
+     "rpm": 4500,
+     "load": "full throttle",
+     "now": 10.4,
+     "was": 10.03,
+     "may": 10.64
+    },
+    {
+     "rpm": 5250,
+     "load": "full throttle at the car's own load",
+     "now": 10.67,
+     "was": 10.16,
+     "may": 10.96
+    },
+    {
+     "rpm": 5500,
+     "load": "a light load",
+     "now": 11.94,
+     "was": 11.3,
+     "may": 13.89
+    },
+    {
+     "rpm": 5500,
+     "load": "full throttle",
+     "now": 11.76,
+     "was": 11.18,
+     "may": 13.89
+    },
+    {
+     "rpm": 6150,
+     "load": "full throttle at the car's own load",
+     "now": 11.79,
+     "was": 11.23,
+     "may": 12.03
+    },
+    {
+     "rpm": 6200,
+     "load": "a light load",
+     "now": 12.83,
+     "was": 12.23,
+     "may": 13.89
+    },
+    {
+     "rpm": 6200,
+     "load": "full throttle",
+     "now": 12.77,
+     "was": 12.16,
+     "may": 13.89
+    }
+   ],
+   "ram": {
+    "cells": 71,
+    "given": 34,
+    "outside": 0,
+    "of": 128
+   },
+   "stack": 1248,
+   "limits": {
+    "bus": 8.0,
+    "cpu": 4.0,
+    "pass": 0.8,
+    "stack": 1181,
+    "stack_top": 1280
+   }
+  },
   "checks": [
+   {
+    "check": "the image's own bytes in their places",
+    "passed": true,
+    "words": "the recipe's 7,353 bytes and no other; none at or past a bank's bound, the bytes left under it by bank -- 5: 1009, 6: 1178, 7: 7, 8: 15"
+   },
    {
     "check": "start, the RAM all 00",
     "passed": true,
@@ -279,6 +397,11 @@
     "words": "a pass 11.79 ms at 6,150 rpm, the original's 11.23; 0 resets"
    },
    {
+    "check": "the bus and the processor under their ceilings",
+    "passed": true,
+    "words": "the bus at the idle: 656 frames a second for the original's 400, our own 6.1 % of its bits, 8 at the most, beside the factory's four at 9.6; the processor: 2.5 % of its time in our own code at the idle and 2.2 at 6,150 rpm and full throttle, 4 at the most, where the interrupts leave the main loop 83 % and 55 % of it (the original's 83 and 55); the stack down to 04E0, the original's to 04E2"
+   },
+   {
     "check": "an upshift 1/2",
     "passed": true,
     "words": "the load cut to an old cap for 0.00, 0.00 s, 148 at the end; the image before 0.55, 0.49 s"
@@ -489,7 +612,7 @@
   ]
  },
  "829d277f1c4bcb57d52c4a0cb252c73bee8c87ce94419eddbd61d61e0c1071b1": {
-  "format": 7,
+  "format": 8,
   "passed": true,
   "date": "26/12/2026",
   "recipe": "cylg-adv8-swing6-throttle-gate-wot5-air2-target-closed-cut-cap-tel9",
@@ -498,7 +621,125 @@
    "maps"
   ],
   "pace": 0.45,
+  "budget": {
+   "flash": {
+    "size": 262144,
+    "changed": 7445,
+    "erased": 85239,
+    "erased_original": 92391,
+    "left": {
+     "5": 1009,
+     "6": 1173,
+     "7": 7,
+     "8": 15
+    }
+   },
+   "bus": {
+    "frames": [
+     656.2,
+     400.4
+    ],
+    "own": 6.09,
+    "factory": 9.62,
+    "ours": {
+     "6B2": 6.2,
+     "6B4": 100.0,
+     "6B5": 100.0,
+     "6B6": 49.9
+    }
+   },
+   "cpu": [
+    2.5,
+    2.26
+   ],
+   "loop": [
+    82.7,
+    55.2
+   ],
+   "loop_original": [
+    82.7,
+    55.2
+   ],
+   "stack_original": 1250,
+   "passes": [
+    {
+     "rpm": 4500,
+     "load": "a light load",
+     "now": 11.18,
+     "was": 10.55,
+     "may": 11.35
+    },
+    {
+     "rpm": 4500,
+     "load": "full throttle",
+     "now": 10.46,
+     "was": 10.03,
+     "may": 10.64
+    },
+    {
+     "rpm": 5250,
+     "load": "full throttle at the car's own load",
+     "now": 10.68,
+     "was": 10.16,
+     "may": 10.96
+    },
+    {
+     "rpm": 5500,
+     "load": "a light load",
+     "now": 11.9,
+     "was": 11.3,
+     "may": 13.89
+    },
+    {
+     "rpm": 5500,
+     "load": "full throttle",
+     "now": 11.81,
+     "was": 11.18,
+     "may": 13.89
+    },
+    {
+     "rpm": 6150,
+     "load": "full throttle at the car's own load",
+     "now": 11.76,
+     "was": 11.23,
+     "may": 12.03
+    },
+    {
+     "rpm": 6200,
+     "load": "a light load",
+     "now": 12.74,
+     "was": 12.23,
+     "may": 13.89
+    },
+    {
+     "rpm": 6200,
+     "load": "full throttle",
+     "now": 12.59,
+     "was": 12.16,
+     "may": 13.89
+    }
+   ],
+   "ram": {
+    "cells": 71,
+    "given": 42,
+    "outside": 0,
+    "of": 128
+   },
+   "stack": 1242,
+   "limits": {
+    "bus": 8.0,
+    "cpu": 4.0,
+    "pass": 0.8,
+    "stack": 1181,
+    "stack_top": 1280
+   }
+  },
   "checks": [
+   {
+    "check": "the image's own bytes in their places",
+    "passed": true,
+    "words": "the recipe's 7,445 bytes and no other; none at or past a bank's bound, the bytes left under it by bank -- 5: 1009, 6: 1173, 7: 7, 8: 15"
+   },
    {
     "check": "start, the RAM all 00",
     "passed": true,
@@ -770,6 +1011,11 @@
     "words": "a pass 11.76 ms at 6,150 rpm, the original's 11.23; 0 resets"
    },
    {
+    "check": "the bus and the processor under their ceilings",
+    "passed": true,
+    "words": "the bus at the idle: 656 frames a second for the original's 400, our own 6.1 % of its bits, 8 at the most, beside the factory's four at 9.6; the processor: 2.5 % of its time in our own code at the idle and 2.3 at 6,150 rpm and full throttle, 4 at the most, where the interrupts leave the main loop 83 % and 55 % of it (the original's 83 and 55); the stack down to 04DA, the original's to 04E2"
+   },
+   {
     "check": "an upshift 1/2",
     "passed": true,
     "words": "the load cut to an old cap for 0.00, 0.00 s, 148 at the end; the image before 0.00, 0.00 s"
@@ -782,14 +1028,135 @@
   ]
  },
  "1adba47d3248e893cbc3d7d43b5484fa47598bbbca4eecc579705bdf45f7be3f": {
-  "format": 7,
+  "format": 8,
   "passed": true,
   "date": "26/12/2026",
   "recipe": "cylg-adv8-swing6-throttle-gate-wot5-air2-target-closed-cut-cap-tooth-vent-tel9",
   "before": "829d277f1c4bcb57d52c4a0cb252c73bee8c87ce94419eddbd61d61e0c1071b1",
   "changes": [],
   "pace": 0.45,
+  "budget": {
+   "flash": {
+    "size": 262144,
+    "changed": 8589,
+    "erased": 84106,
+    "erased_original": 92391,
+    "left": {
+     "3": 652,
+     "4": 631,
+     "5": 1009,
+     "6": 1173,
+     "7": 7,
+     "8": 0,
+     "9": 9109
+    }
+   },
+   "bus": {
+    "frames": [
+     656.4,
+     400.4
+    ],
+    "own": 6.08,
+    "factory": 9.62,
+    "ours": {
+     "6B2": 6.3,
+     "6B4": 100.0,
+     "6B5": 100.0,
+     "6B6": 50.0
+    }
+   },
+   "cpu": [
+    2.68,
+    2.35
+   ],
+   "loop": [
+    82.7,
+    55.2
+   ],
+   "loop_original": [
+    82.7,
+    55.2
+   ],
+   "stack_original": 1250,
+   "passes": [
+    {
+     "rpm": 4500,
+     "load": "a light load",
+     "now": 11.08,
+     "was": 10.55,
+     "may": 11.35
+    },
+    {
+     "rpm": 4500,
+     "load": "full throttle",
+     "now": 10.49,
+     "was": 10.03,
+     "may": 10.64
+    },
+    {
+     "rpm": 5250,
+     "load": "full throttle at the car's own load",
+     "now": 10.77,
+     "was": 10.16,
+     "may": 10.96
+    },
+    {
+     "rpm": 5500,
+     "load": "a light load",
+     "now": 11.93,
+     "was": 11.3,
+     "may": 13.89
+    },
+    {
+     "rpm": 5500,
+     "load": "full throttle",
+     "now": 11.78,
+     "was": 11.18,
+     "may": 13.89
+    },
+    {
+     "rpm": 6150,
+     "load": "full throttle at the car's own load",
+     "now": 11.84,
+     "was": 11.23,
+     "may": 12.03
+    },
+    {
+     "rpm": 6200,
+     "load": "a light load",
+     "now": 12.89,
+     "was": 12.23,
+     "may": 13.89
+    },
+    {
+     "rpm": 6200,
+     "load": "full throttle",
+     "now": 12.69,
+     "was": 12.16,
+     "may": 13.89
+    }
+   ],
+   "ram": {
+    "cells": 71,
+    "given": 51,
+    "outside": 0,
+    "of": 128
+   },
+   "stack": 1248,
+   "limits": {
+    "bus": 8.0,
+    "cpu": 4.0,
+    "pass": 0.8,
+    "stack": 1181,
+    "stack_top": 1280
+   }
+  },
   "checks": [
+   {
+    "check": "the image's own bytes in their places",
+    "passed": true,
+    "words": "the recipe's 8,589 bytes and no other; none at or past a bank's bound, the bytes left under it by bank -- 3: 652, 4: 631, 5: 1009, 6: 1173, 7: 7, 8: 0, 9: 9109"
+   },
    {
     "check": "start, the RAM all 00",
     "passed": true,
@@ -1061,6 +1428,11 @@
     "words": "a pass 11.84 ms at 6,150 rpm, the original's 11.23; 0 resets"
    },
    {
+    "check": "the bus and the processor under their ceilings",
+    "passed": true,
+    "words": "the bus at the idle: 656 frames a second for the original's 400, our own 6.1 % of its bits, 8 at the most, beside the factory's four at 9.6; the processor: 2.7 % of its time in our own code at the idle and 2.3 at 6,150 rpm and full throttle, 4 at the most, where the interrupts leave the main loop 83 % and 55 % of it (the original's 83 and 55); the stack down to 04E4, the original's to 04E2"
+   },
+   {
     "check": "an upshift 1/2",
     "passed": true,
     "words": "the load cut to an old cap for 0.00, 0.00 s, 148 at the end; the image before 0.00, 0.00 s"
@@ -1073,7 +1445,7 @@
   ]
  },
  "19f75bf9dfdf72603f5d745ed1429bb5dbb40d5d10ccacd63a50d120b1743ce9": {
-  "format": 7,
+  "format": 8,
   "passed": true,
   "date": "26/12/2026",
   "recipe": "cylh-adv8-swing6-jump8-throttle-gate-wot6-air2-target-closed-cut-cap-tooth-early-vent-tel9",
@@ -1082,7 +1454,128 @@
    "maps"
   ],
   "pace": 0.45,
+  "budget": {
+   "flash": {
+    "size": 262144,
+    "changed": 8677,
+    "erased": 84011,
+    "erased_original": 92391,
+    "left": {
+     "3": 652,
+     "4": 631,
+     "5": 996,
+     "6": 1173,
+     "7": 7,
+     "8": 0,
+     "9": 9005
+    }
+   },
+   "bus": {
+    "frames": [
+     656.4,
+     400.4
+    ],
+    "own": 6.09,
+    "factory": 9.62,
+    "ours": {
+     "6B2": 6.2,
+     "6B4": 100.0,
+     "6B5": 100.0,
+     "6B6": 50.0
+    }
+   },
+   "cpu": [
+    2.78,
+    2.32
+   ],
+   "loop": [
+    82.7,
+    55.2
+   ],
+   "loop_original": [
+    82.7,
+    55.2
+   ],
+   "stack_original": 1250,
+   "passes": [
+    {
+     "rpm": 4500,
+     "load": "a light load",
+     "now": 11.15,
+     "was": 10.55,
+     "may": 11.35
+    },
+    {
+     "rpm": 4500,
+     "load": "full throttle",
+     "now": 10.48,
+     "was": 10.03,
+     "may": 10.64
+    },
+    {
+     "rpm": 5250,
+     "load": "full throttle at the car's own load",
+     "now": 10.78,
+     "was": 10.16,
+     "may": 10.96
+    },
+    {
+     "rpm": 5500,
+     "load": "a light load",
+     "now": 11.95,
+     "was": 11.3,
+     "may": 13.89
+    },
+    {
+     "rpm": 5500,
+     "load": "full throttle",
+     "now": 11.77,
+     "was": 11.18,
+     "may": 13.89
+    },
+    {
+     "rpm": 6150,
+     "load": "full throttle at the car's own load",
+     "now": 11.84,
+     "was": 11.23,
+     "may": 12.03
+    },
+    {
+     "rpm": 6200,
+     "load": "a light load",
+     "now": 12.82,
+     "was": 12.23,
+     "may": 13.89
+    },
+    {
+     "rpm": 6200,
+     "load": "full throttle",
+     "now": 12.72,
+     "was": 12.16,
+     "may": 13.89
+    }
+   ],
+   "ram": {
+    "cells": 71,
+    "given": 51,
+    "outside": 0,
+    "of": 128
+   },
+   "stack": 1250,
+   "limits": {
+    "bus": 8.0,
+    "cpu": 4.0,
+    "pass": 0.8,
+    "stack": 1181,
+    "stack_top": 1280
+   }
+  },
   "checks": [
+   {
+    "check": "the image's own bytes in their places",
+    "passed": true,
+    "words": "the recipe's 8,677 bytes and no other; none at or past a bank's bound, the bytes left under it by bank -- 3: 652, 4: 631, 5: 996, 6: 1173, 7: 7, 8: 0, 9: 9005"
+   },
    {
     "check": "start, the RAM all 00",
     "passed": true,
@@ -1352,6 +1845,11 @@
     "check": "a pass in time at 6,150 rpm",
     "passed": true,
     "words": "a pass 11.84 ms at 6,150 rpm, the original's 11.23; 0 resets"
+   },
+   {
+    "check": "the bus and the processor under their ceilings",
+    "passed": true,
+    "words": "the bus at the idle: 656 frames a second for the original's 400, our own 6.1 % of its bits, 8 at the most, beside the factory's four at 9.6; the processor: 2.8 % of its time in our own code at the idle and 2.3 at 6,150 rpm and full throttle, 4 at the most, where the interrupts leave the main loop 83 % and 55 % of it (the original's 83 and 55); the stack down to 04E2, the original's to 04E2"
    },
    {
     "check": "an upshift 1/2",

@@ -7760,10 +7760,11 @@ with the verdict as its `budget` (*What an image costs*, below).
 loads of full throttle from 3,000 rpm, `A6` over 110, and with them every cell from
 120 on that releases 10 and 11 move; the maps' rows between the gate's eight engine
 speeds; the spark of an engine that does not knock.
-**Releases 10, 11, 12 and 13 have passed format 7**, 56 checks of 56 each (26/12/2026, one
-after the other on the gate as it stands; releases 10 to 12 had passed format 6, 53 of
-53). Release 9's verdict is still of format 3, and `flash_m59.py` refuses an image whose
-verdict is not of the present format.
+**Releases 10, 11, 12 and 13 have passed format 8**, 58 checks of 58 each (26/12/2026, one
+after the other on the gate as it stands, its sources the same from the first to the
+last; they had passed format 7 that day, 56 of 56, and releases 10 to 12 format 6
+before it, 53 of 53). Release 9's verdict is still of format 3, and `flash_m59.py`
+refuses an image whose verdict is not of the present format.
 **The desk's tests are run on a build before the gate is**, as CI runs them: the gate
 is some ten minutes of four processors, the tests a minute and a half.
 **What format 8 still leaves**: the cells the ECU does not come near enough to, read with
@@ -7844,9 +7845,10 @@ was measured (26/12/2026, at the desk; *the owner's* to change):
   13's own — 0x6B4 and 0x6B5 with every pass, 0x6B6 with every other, 0x6B2 every
   160 ms — are 256 a second, **6.1 %**: the bus stands at about 28 % for the factory's
   22. Eight keeps it under 30. **What that leaves**: 0x6B6 with every pass (1.2 %
-  more), not a fourth frame with every pass (2.4 %). Our identifiers are the highest on
-  the bus and so the last to get it; and every frame of ours is one more for the
-  converter to take, whose own budget is canfuel's (`tools/cycles.py`).
+  more), not a fourth frame with every pass (2.4 %). Our identifiers are above those of
+  every frame the car's units send, and so ours are the last to get the bus; and every
+  frame of ours is one more for the converter to take, whose own budget is canfuel's
+  (`tools/cycles.py`).
 
 **The flash is not short, but two banks are**: release 13 leaves 84,011 bytes erased of
 the original's 92,391, yet bank 8 is full to its bound and bank 7 has seven bytes. Bank

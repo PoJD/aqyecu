@@ -147,7 +147,8 @@ def block(releases=None, verdicts=None):
         "- **The bus**: every bit on the wire is counted, the stuffed ones too"
         + (f"; release {k}'s own frames a second: {ours}" if ours else "")
         + f". The car's other units take {OTHERS:.1f} % beside the ECU's, so with release {k} the bus stands at "
-        f"about {whole:.0f} %. Ours have the highest identifiers on it, and so the lowest priority.",
+        f"about {whole:.0f} %. Ours have higher identifiers than any frame the car's units send, and so the "
+        "lowest priority.",
         "- **The flash** is short only where a bank is full; the two fullest are named.",
         "",
         "How each figure is weighed and why the limits are what they are: [`ecu/README.md`](ecu/README.md), "

@@ -154,7 +154,8 @@ S30; S31) and `ecu/README.md` (five sections from *When the fuel is injected* on
 - **C20**, the injection's end, a few per cent at best and unknown: **taken into the
   plan by him 25/12**, tried with no write after release 12's drive: ten teeth earlier
   nothing, thirty once more (`engine-health/plan.md`, *Next*, *The injection's end — why*).
-- C47 to C53 are small, uncertain, or only on top of something else; each says why.
+- C47 to C53 are small, uncertain, or only on top of something else; each says why. C57 is not a change to the
+  engine: where the processor's time in a pass could be had back, for the day an image needs it.
 - **Gone through and in order, nothing to change**: full throttle, the cruise, the
   injectors, the probes, the air path, the start and the warm-up
   (`engine-health/open.md` S4, *The whole range gone through*).

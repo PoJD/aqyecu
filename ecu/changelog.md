@@ -158,10 +158,17 @@ night under the one number: the first, `b829ab3c…8f5c`, had no RESTORE; the se
   brake's gesture brings the law back with the RESTORE, where 9.0 asks for `tooth48`
   alone, without the earlier injection: **until 9.1 that gesture is not made on this
   image**.
-- **At the desk** (`README.md`, *The gate before a write*): the gate's 56 checks of
-  56 passed on it beside release 12, the trim's step of three, the probe's threshold
-  on the desk's engine, the clearing's frame of seven bytes and the RESTORE, cut off
-  by the ignition too, among them.
+- **At the desk** (`README.md`, *The gate before a write*): the gate's 58 checks of
+  58 passed on it beside release 12 (format 8), the trim's step of three, the probe's
+  threshold on the desk's engine, the clearing's frame of seven bytes and the RESTORE,
+  cut off by the ignition too, among them — and its bytes held to the recipe and under
+  each bank's bound, with nothing run.
+- **What it costs the ECU**, beside the original (the gate's weighing; the table in the
+  repository's README): 8,677 bytes of the flash, 84,011 left erased, bank 8 full to
+  its bound; 71 of the kept window's 128 bytes laid out for our cells; 2.8 % of the
+  processor's time in our own code at the idle and 2.3 at 6,150 rpm, a pass 0.16 ms
+  under what it may be at the nearest point, 4,500 rpm and full throttle; our frames
+  6.1 % of the bus, 8 at the most. Release 12's are the same within 0.1 % and 0.07 ms.
 - **Rollback: release 12**, by a write; the converter stays as it is, 9.0 or 9.1, both
   right on release 12.
 
