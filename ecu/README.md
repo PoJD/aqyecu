@@ -734,6 +734,134 @@ with is the learnt value alone**.
   14,000 s of warm idle, the regulator was more than 1,024 under for 5 s at the
   longest, and one or two steps short for 27 to 53 s.
 
+## The throttle body's adaptation, and what a write does to it — read 26/12/2026
+
+*The owner*, 26/12/2026: could VCDS's basic setting 098 be found in the image and asked
+for over CAN, so that a write needs no VCDS at all. Read in the original image, run on
+`m59ecu.py` with a throttle body and a serial EEPROM put to it for the purpose (the desk
+has neither: below), and held to the car's captures where they carry it.
+
+**In short.** A write does not lose the adaptation: its eight values are in the ECU's
+serial EEPROM, which a write of the flash leaves alone, and the ECU takes them back by
+itself at the next ignition-on. So nothing has to be asked for after a write. What 098
+does is one call, `0x05156`, and a request over CAN that makes it would be a few bytes —
+of use after work on the throttle body, not after a write, and **closed by the owner
+the same day**: he had meant it for the write alone (`docs/proposals.md`, *Declined,
+settled or tried*; was C61). **In the plan since**: no 098 after a write, and at the
+first ignition-on after one the accelerator left alone until the positioner is quiet
+(`docs/engine-health/plan.md`, *After every write*).
+
+- **The parts** (J338: a plate on a cable, an idle positioner behind it). The
+  positioner's pot is A/D channel 3 (`CE82`, filtered `CE77`: 098.2 and 060.2 as a
+  percentage), the plate's channel 4 (register `B9`: 003.3, 0.434° a count), the idle
+  switch F60 `E028` bit 7 (0: closed). **Both pots count up towards the closed plate.**
+  The positioner's set point is `CE63`. Its faults are five flags of `C0F4` (the table at
+  `0x115B` gives each entry its bit): bit 1 P1543/P1544 (entry 0x25), bit 2 P1580 (0x26),
+  bit 3 **P1579, adaptation not started** (0x24), bit 4 P1558 (0x27), bit 6 P1565, the
+  lower stop not reached (0x28).
+- **What is learnt**: eight points of each pot from the closed stop to the open end of
+  the positioner's travel — `C575`–`C57C` the positioner's, `C57F`–`C586` the plate's,
+  the two ends found by running against them, six between at even steps of the
+  positioner (`0x06098`) with the plate's pot read at each (`0x05FFF`) — the two pots
+  at rest (`C574`, `C57E`) and the count of adaptations (`C587`). The state: `C4C4`
+  (bit 0 a complete adaptation asked for, bits 1–4 the four stop values still to learn,
+  bit 5 learning, bit 6 the points computed, bit 7 on the way to the start), `C4C5`
+  (bit 0 finished, bit 7 an error), `C4C6` (bit 2: the 20 s ran out, below).
+- **098 and 060 are one thing** (block title 0x28, `0x2CDEF`; the two groups share their
+  four fields, `0x81B6`): `LCALL 05156` (`0x2CE34`), then the group is read like any
+  other. Field 4 (`0x2DE1D`): "running" while `C4C4` bit 0 stands with the engine
+  stopped, or bit 5 with `C4C5` bit 0 clear; "ADP OK" with bits 0 and 5 clear and no
+  error (`C4C5` bit 7, `C0F4` bits 3 and 6); else "ERROR".
+- **`0x05156`, the request.** Two callers: 098/060 and the set-up after a recoding
+  (`0x2D6E2`). With the engine stopped (`CA8C` = 0), once a key (`BF` bit 3, cleared when
+  another block title comes and at power-on), the supply over 10.0 V (register `9C` over
+  `0x8F`, `0x7152`) and no fault of the pots, the switch or the output stage, it loads
+  the defaults (the closed stop `B8` and `D4`, the open end `69` and `C7`; `0x7144`–`0x7158`)
+  and sets `C4C4` = `1F`: everything to learn. Otherwise `C4C5` bits 0 and 7: an error.
+- **The state machine** (`0x2E84E`–`0x2F21D`, bank B, by the trampoline `0x06992`) runs
+  in every pass of the loop before the start (`0x14258`): both pots three times alike
+  and the switch closed, a small move and back, then **up to the closed stop** at 0.75
+  count a pass until the controller's cell `CE7C` says the positioner follows no more,
+  50 ticks, the two readings taken; **down to the open end** the same way; the six
+  points; finished (`0x2F180`: `C4C4` bits 0 and 5 cleared, `C4C5` bit 0 set).
+- **The eight are kept in the EEPROM** (*read; run at the desk*). The table at `0x0500`
+  names `C574`, `C575`, `C57C`, `C57E`, `C57F`, `C586`, `C4C4` and `C57D`. The EEPROM's
+  code is bank A's (`0x2A802`–`0x2AE13`): a 24C02 on two pins (port `1FD5` bit 4 the
+  clock, bit 5 the data, read back on `1FD7` bit 5; device `A0`), sixteen blocks of 16
+  bytes with a checksum word each (`0x0650E`), blocks 0 to 5 each with a twin in 6 to B
+  (`0x0510`), block F saying which twin is the current one, the whole mirrored in RAM at
+  `C328`. The eight live in block 3 or 9; `0x2B141` holds them to the mirror once the
+  sixteen blocks have been read and writes the other twin when they differ. **At the desk
+  that is within the first half second of an ignition-on, once a key**: a value learnt
+  in one key reaches the EEPROM at the next ignition-on (whether the car's ECU has
+  time for it as the key is turned off, the desk does not say). Beside them: block 2/8
+  ten bytes (`C534`–`C53D`, defaults at `0x0544`), block 5/B the part number's text; blocks
+  0/6, 1/7 and 4/A the ECU's own run at the desk never wrote (what they hold was not
+  read; the immobiliser's data are in this EEPROM, *general*), and **only both twins of
+  one of those failing file entry 0x5A, P0605** (`0x2AB54`).
+- **After the RAM is lost — a write, the battery off** (*run at the desk*). The start-up
+  that finds the kept memory invalid (`0x0C273`, the one that sets the learnt idle air to
+  nought) leaves `C003` at 0, and power-on sets `BF` bit 7 on that (`0x0D604`–`0x0D679`;
+  on `C4C4` bit 5 as well, a learning left unfinished); the state machine's first pass
+  goes by it (`0x2E872`):
+  - **with the EEPROM whole** (register `90` bit 0, set by the EEPROM's code when the
+    blocks are read: `0x2A9E4`) the eight are back from block 3/9 0.2 s into the
+    ignition, the six points are computed and **the positioner is run over the six of
+    them, the plate's pot read at each; neither stop is touched** (`0x2E8F4`). "ADP OK"
+    0.5 to 1.2 s into the ignition by how quick the model's motor is. A plate pot with
+    a bend put into the model came out in the six points to a count.
+  - **with it not whole** (entry 0x5A's flag, `C0E8` bit 3: `0x2E877`) the defaults are
+    loaded and the complete adaptation runs by itself, as `0x05156` asks for it. This
+    is a new ECU — and the desk as `m59ecu.py` is, which has no EEPROM.
+
+  So **a write needs no 098**: the stops are the EEPROM's, and what 098 after a write
+  did, from `ecu8` to `cyl2860`, was to find the same two stops again. What the EEPROM
+  cannot know is a throttle body cleaned or changed since: stops that have moved. With
+  the closed stop moved by 5 counts in the model, a write left the old one in force
+  (217) and the request learnt the new (222). By the code the battery off is the same
+  case as a write; VW's manual asks for 098 there, and `vcds.md` keeps it.
+- **Every ignition-on: 20 s at the start's position** (*read, and measured*). `0x2E577`
+  (trampoline `0x0693B`, every pass before the start): for 2,000 ticks of 10 ms from the
+  ignition the positioner is driven to where the start wants the plate, then its drive
+  is switched off (`D301` bit 0) and the spring takes it back to rest. A request starts
+  the 20 s anew. **On the car** (0x6B4's plate): `136`, cold, from 5.6° to 11.3° within
+  0.2 s of the key, held, back at 5.6° from 20.02 to 20.11 s; `134`, coolant 35 °C, 9.1°
+  to 20.02 s; `120`, warm, 7.4° to 20.02 s. **This is what the owner hears after every
+  ignition-on — the positioner's buzz, and a click at its end** (*the owner*,
+  26/12/2026) — and why VCDS says "ADP OK" some 10 s into 098 while the positioner is
+  heard for 10 more: the adaptation is done, the 20 s are not (098.2 by his reading 55
+  to 60 % while it is held, 71.8 % at rest). Not an adaptation, and no fault of a flag.
+- **What else the desk showed**, each on the model's throttle body:
+  - **the request as one call** — `LCALL 05156` put into the loop before the start,
+    nothing else set, 25 s into the ignition with the positioner's drive already off:
+    the 20 s begin anew, both stops and the six points are learnt, "ADP OK" 3.1 s after
+    it, the positioner held to 20.02 s after it; the count one more; the EEPROM's eight
+    written 0.2 to 0.3 s into the next ignition-on;
+  - **the accelerator during the pass after a write**: nothing, the pass ends "ADP OK".
+    **During a complete adaptation**, a second into it: "ERROR", a wrong closed stop,
+    P1579, and the next ignition-on does not put it right — a request does;
+  - **the engine cranked within the first second after a write**: the pass is broken
+    off, the six points stay as computed, 098.4 would read "ERROR" (learning, and the
+    key's 20 s given up), no fault is filed, and the pass is made up at a later
+    ignition-on (the second after it, here);
+  - **a positioner slower than some 150 counts a second**: "ERROR", in the model. The
+    car's has the plate at the start's position within 0.2 s of the key (`136`).
+- **What the desk had to be given, and what that leaves open.** The throttle body is a
+  model: a positioner following `CE63` at a set rate between two stops, the plate's pot
+  linear in it. The output stage answers its test (`E02B` bit 7 high; the positioner's
+  diagnosis, bank 9, `0x25540`–`0x25A1F`, pulses the stage and reads it back three
+  times). The EEPROM is three of the ECU's routines answered from a memory of 256 bytes
+  that outlives the RAM (`0x06320` a word read, `0x062F6` a word written, `0x06349` a
+  block read), not its two wires, and its blocks 0/6, 1/7 and 4/A were given a valid
+  checksum over nothing. **Without the EEPROM the desk does the complete adaptation
+  after every loss of the RAM, and this reading first took that for what a write does;
+  it is not.** **No capture shows the first ignition-on after a write from its start**
+  (`117`, release 10's, begins 15 s into one, in the 20 s; VCDS came between at
+  releases 12 and 13), so the pass over the six points is the code's and the desk's,
+  not yet the car's: a capture begun before that ignition would show it on 0x6B4's
+  plate, ahead of the 20 s at the start's position. The scripts were the session's and
+  are not kept.
+
 ## The venting valve's own test — read 24/12/2026
 
 The diagnosis of the tank's venting valve (N80; VCDS 070), which puts a lean and a
@@ -7332,7 +7460,10 @@ sensors read what they are given (for the warm idle it has one since 24/12:
 *An engine on its crank*, below); the air's pulsing, the meter reading the mean
 the car has at that engine speed and load; the immobiliser, whose answer the
 desk gives (`Ecu.key()`); the throttle body, whose faults are held as none
-and whose idle switch goes by the plate; the speedometer's pulses, whose speed
+and whose idle switch goes by the plate; the EEPROM behind its two lines — a start
+on a new RAM finds no block of it valid, files entry 0x5A and asks for the throttle
+body's adaptation whole, which the car's ECU does not (*The throttle body's
+adaptation, and what a write does to it*); the speedometer's pulses, whose speed
 is given (`Ecu.drive()`); the flash's and the CAN controller's exact wait
 states, for which one figure stands (*The car's pace*, below); the output stages
 and everything electric; the write itself. What closes a loop in the car
@@ -7999,13 +8130,16 @@ MFD, and the fault memory by VCDS — or, with the USBtin in, by
 `tools/ecuclear.py` listening — before the black cable goes in),
 **no read-back after** (the write verifies its own checksum; the
 first three read-backs were all equal); the cable out; **the owner,
-by hand**, turns the ignition off and on; clearing the sporadic "no
-communication" codes the write leaves in the cluster's memory
-(sometimes the gateway's) and the basic setting 098 are **optional,
-and he is asked each time** (*the owner*, 20/12 night: they bear on no
-reading, and no effect of 098 after a write was ever seen; after a
+by hand**, turns the ignition off and on, **and at that first ignition-on
+leaves the accelerator alone, the engine not started, until the positioner
+has stopped buzzing, some 20 s; no 098** (*the owner*, 26/12/2026: the
+adaptation's values are in the EEPROM, which a write leaves alone — *The
+throttle body's adaptation, and what a write does to it*; after a
 battery disconnect or a throttle body 098 stays a step,
-`docs/engine-health/vcds.md`) — the engine's own codes
+`docs/engine-health/vcds.md`); clearing the sporadic "no
+communication" codes the write leaves in the cluster's memory
+(sometimes the gateway's) is **optional, and he is asked each time**
+(*the owner*, 20/12 night: they bear on no reading) — the engine's own codes
 by VCDS, or over CAN on his word with the USBtin in; then the captured drive by `plan.md`'s protocol (no VCDS
 log on an image from `…-tel3` on; on a `…-tel9` image `tools/firstlook.py`
 says GO before the first start;

@@ -1262,6 +1262,30 @@ is ever made for another reason**, by what it would give:
   [`3864a8b`](https://github.com/PoJD/aqyecu/blob/3864a8b/docs/proposals.md). Also not to be
   proposed: the timed spark kept off in the heating (`0x7216`; refuted as the cause) and
   the heating half as long.
+- **098 asked for over CAN** (was C61; entered 26/12 as a second C59, the number
+  being taken) — the throttle body's basic setting as a request on 0x6B8: one call of
+  the routine 098 itself calls (`LCALL 05156`, from the loop before the start; at the
+  desk the complete adaptation, "ADP OK" 3.1 s after it), its state in three bytes of a
+  page, a tool beside `ecuclear.py`. **He had meant it for the write alone, and a write
+  does not need it**: the adaptation's eight values are in the ECU's EEPROM, which a
+  write leaves alone, and the ECU takes them back by itself (`ecu/README.md`, *The
+  throttle body's adaptation, and what a write does to it*). What the plan holds in
+  its place: no 098 after a write, and the first ignition-on after one left alone until
+  the positioner is quiet (`engine-health/plan.md`, *After every write*). After work on
+  the throttle body 098 stays VCDS's.
+- **The instruments' "no communication" after a write, cleared without VCDS or kept
+  from arising** (was F18; entered 26/12 as a second F17) — 01314, sporadic, in the
+  instruments (17) and at times the gateway (19), left by the ECU's silence through the
+  write's seventeen minutes. **Not over CAN**: those two are asked on the K-line alone
+  (KWP1281; *general*), and the engine ECU clears its own memory only. A tool of our own
+  speaking KWP1281 through the black cable would do it without VCDS — the first thing
+  here to write to a unit other than the engine's; the laptop sending the ECU's frames
+  through the USBtin while it is silent would keep the entry from arising — a made-up
+  engine on the bus. **Neither: they are left alone** (his own first choice: a sporadic
+  entry that does not come back the unit drops by itself in time — *general*, some 40
+  to 50 key cycles or drives on VW's units of these years, not checked on this car), or
+  cleared by VCDS when he chooses (`engine-health/vcds.md`). They light nothing and bear
+  on no reading; an 01314 read later is held to the writes' dates in `ecu/changelog.md`.
 
 **Closed by the owner, 24/12/2026, late evening** (his answers on the day's reading):
 
