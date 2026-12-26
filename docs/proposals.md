@@ -1275,8 +1275,8 @@ is ever made for another reason**, by what it would give:
   the throttle body 098 stays VCDS's.
 - **The instruments' "no communication" after a write, cleared without VCDS or kept
   from arising** (was F18; entered 26/12 as a second F17) — 01314, sporadic, in the
-  instruments (17) and at times the gateway (19), left by the ECU's silence through the
-  write's seventeen minutes. **Not over CAN**: those two are asked on the K-line alone
+  instruments (17) and at times the gateway (19), left by the ECU's silence on the bus for as
+  long as the write lasts. **Not over CAN**: those two are asked on the K-line alone
   (KWP1281; *general*), and the engine ECU clears its own memory only. A tool of our own
   speaking KWP1281 through the black cable would do it without VCDS — the first thing
   here to write to a unit other than the engine's; the laptop sending the ECU's frames
@@ -1284,7 +1284,9 @@ is ever made for another reason**, by what it would give:
   engine on the bus. **Neither: they are left alone** (his own first choice: a sporadic
   entry that does not come back the unit drops by itself in time — *general*, some 40
   to 50 key cycles or drives on VW's units of these years, not checked on this car), or
-  cleared by VCDS when he chooses (`engine-health/vcds.md`). They light nothing and bear
+  cleared by VCDS when he chooses — **and no session asks about them after a write any
+  more** (*the owner*, the same day; `engine-health/plan.md`, *After every write*). They
+  light nothing and bear
   on no reading; an 01314 read later is held to the writes' dates in `ecu/changelog.md`.
 
 **Closed by the owner, 24/12/2026, late evening** (his answers on the day's reading):

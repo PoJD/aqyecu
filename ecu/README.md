@@ -8136,10 +8136,11 @@ has stopped buzzing, some 20 s; no 098** (*the owner*, 26/12/2026: the
 adaptation's values are in the EEPROM, which a write leaves alone — *The
 throttle body's adaptation, and what a write does to it*; after a
 battery disconnect or a throttle body 098 stays a step,
-`docs/engine-health/vcds.md`); clearing the sporadic "no
+`docs/engine-health/vcds.md`); the sporadic "no
 communication" codes the write leaves in the cluster's memory
-(sometimes the gateway's) is **optional, and he is asked each time**
-(*the owner*, 20/12 night: they bear on no reading) — the engine's own codes
+(sometimes the gateway's) **are left, and he is not asked about them**
+(*the owner*, 26/12/2026: they bear on no reading; an option he was asked
+about from 20/12 until then) — the engine's own codes
 by VCDS, or over CAN on his word with the USBtin in; then the captured drive by `plan.md`'s protocol (no VCDS
 log on an image from `…-tel3` on; on a `…-tel9` image `tools/firstlook.py`
 says GO before the first start;

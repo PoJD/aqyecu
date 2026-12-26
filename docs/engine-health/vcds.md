@@ -72,7 +72,7 @@ logs*). **Between the sessions** the converter (from its version
 | **001.3 / 033.1** the lambda controller, **033.2** the front probe, **036.1** the rear | all three; `ecuframe.py --lambda` (the loop update by update), `changecheck.py` | Lambda, Front, Rear | no |
 | **202** — each cylinder's roughness, **204.1** the crank wheel's band learnt | both | each cylinder's roughness | no |
 | **006.4** — the altitude factor | yes | Altitude | no (006.3, the intake air's temperature, is VCDS's) |
-| **the fault memory** | 0x6B1's fault page (`…-tel3` on): every record through the capture, the first and the last reading of the session (`ecuframe.py --faults`, `aftercapture.py`); the engine lamp is on the bus (`canlog.py --states`) | Fault: the stored codes one after another (the converter's 4.0 on) | **without the USBtin in** (a write alone, the MFD in — *the owner*, 20/12: the VCDS cable is the quicker to plug in), on an image without 0x6B1, and at the end of every session with VCDS connected; **with the USBtin in** read off the fault page (`ecuclear.py` listening before a write) and cleared over CAN on his word (`ecuclear.py --confirm`, below) — his choice; the other units' memories are VCDS's alone; after a write their "no communication" codes and 098 are optional, he is asked each time (*the owner*, 20/12 night; below); **on a capture with 0x6B1 every reading VCDS saves is held to the frame's fault page** (`ecuframe.py --faults --vcds`, *the owner*, 19/12: the faults both ways, as the new fields are) |
+| **the fault memory** | 0x6B1's fault page (`…-tel3` on): every record through the capture, the first and the last reading of the session (`ecuframe.py --faults`, `aftercapture.py`); the engine lamp is on the bus (`canlog.py --states`) | Fault: the stored codes one after another (the converter's 4.0 on) | **without the USBtin in** (a write alone, the MFD in — *the owner*, 20/12: the VCDS cable is the quicker to plug in), on an image without 0x6B1, and at the end of every session with VCDS connected; **with the USBtin in** read off the fault page (`ecuclear.py` listening before a write) and cleared over CAN on his word (`ecuclear.py --confirm`, below) — his choice; the other units' memories are VCDS's alone; after a write their "no communication" codes are left and 098 is not run (*the owner*, 26/12; below); **on a capture with 0x6B1 every reading VCDS saves is held to the frame's fault page** (`ecuframe.py --faults --vcds`, *the owner*, 19/12: the faults both ways, as the new fields are) |
 | **003** — the air mass, the throttle plate, the spark | 0x6B1 (`…-tel3` on) every 40 ms: the air and the plate; the spark at a standing idle as VCDS shows it from `…-tel4` on; `changecheck.py`'s `second_part` (the idle's air, advance and the spark's gain, the pulls' air a stroke), the minute table | Air, Plate, Spark (4.0 on) | **on an image without 0x6B1**: every captured drive. Alone in the log it comes about three times as often as in a log of three |
 | **055 / 056** — the idle regulator, the learnt idle air | 0x6B1: 055.2–055.4, 056.2–056.4 | — | on an image without 0x6B1: **20 s at the end of a warm stop**, on a drive read on the idle; after the intake was off (`plan.md`, Step 3) |
 | **004** (the supply, the intake air), **006.3**, **026** (the knock sensors' levels), **037.3**, **030**, **070**, **041**, **100** | 0x6B1 (`ecu/README.md`, *A second frame, 0x6B1*) | EcuVolt and IAT, 004's two (4.0 on); the rest no | on an image without 0x6B1, when a test names them |
@@ -83,11 +83,12 @@ change*): **on an image with both frames, or the new ones, no VCDS log** — the
 alone, its first and last fault page the fault memory. Before a write
 the fault memory by VCDS or, with the USBtin in, by `ecuclear.py`
 listening; clearing by VCDS or over CAN, whichever is plugged in
-(*the owner*, 20/12); the other units' memories by VCDS; after a write their
-sporadic "no communication" codes optional, he is asked each
-time (*the owner*, 20/12 night); **no 098 after a write, and at the first
+(*the owner*, 20/12); the other units' memories by VCDS; **after a write
+their sporadic "no communication" codes are left and he is not asked
+about them (an option from 20/12 until then), no 098, and at the first
 ignition-on after one the accelerator left alone until the positioner
-is quiet** (*the owner*, 26/12; `plan.md`, *After every write*). On an image
+is quiet** (*the owner*, 26/12; `plan.md`, *After every write*) — **so a
+write with the USBtin in needs no VCDS at all**. On an image
 with 0x6B0 alone (`-tel2`) a drive read on the pulls logged 003 alone,
 a drive read on the idle 014 003 with 055 for 20 s at the end, the
 fault memory before and after. **On an image without the frame** (the
