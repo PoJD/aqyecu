@@ -1531,7 +1531,7 @@ was to 7.4; scratch scripts, the display's figure rebuilt from the strokes).
   has beyond the common scatter is that carry, the ring, the test and the stops
   begun off level.
 - **What could be done**: for the common scatter and for the test release 12 — **done,
-  25/12** (*The last tooth read on the car*, above) —, `../proposals.md` C48 for the
+  25/12** (*The last tooth read on the car*, above) —, `plan.md`, *The next image* (was C48), for the
   trim; a load switched on. **For the arrival after a
   write, one stand is in the plan** (*the owner*, 24/12 late evening; `plan.md`,
   *After every write*; it was C45).
