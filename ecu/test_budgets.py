@@ -25,7 +25,7 @@ def budget(**more):
            "bus": {"frames": [656.3, 400.0], "own": 6.09, "factory": 9.62,
                    "ours": {"6B2": 6.2, "6B4": 100.0, "6B5": 100.0, "6B6": 50.0}}, "cpu": [2.78, 2.32],
            "loop": [83.1, 55.2], "loop_original": [83.2, 55.4],
-           "stack_original": 0x4E2, "kept": 62, "kept_of": 128, "stack": 0x4DA,
+           "stack_original": 0x4E2, "ram": {"cells": 71, "given": 51, "outside": 0, "of": 128}, "stack": 0x4DA,
            "limits": {"bus": 8.0, "cpu": 4.0, "pass": 0.8, "stack": 0x49D, "stack_top": 0x500}}
     out.update(more)
     return out
@@ -36,7 +36,7 @@ def made(*numbers, without=()):
     those in `without`."""
     releases = {str(n): {"sha256": f"{n:064x}"} for n in numbers}
     verdicts = {f"{n:064x}": {"passed": True, "checks": [{}] * 58,
-                              **({} if n in without else {"budget": budget(kept=50 + n)})} for n in numbers}
+                              **({} if n in without else {"budget": budget(stack=0x4E0 - n)})} for n in numbers}
     return releases, verdicts
 
 
@@ -53,8 +53,9 @@ class TheTable(unittest.TestCase):
         self.assertEqual(rows["… erased flash left"], ["92,391", "84,011", "84,011", "84,011", ""])
         self.assertEqual(rows["… the least room left under a bank's bound, bytes"][1:],
                          ["0 in bank 8, 7 in bank 7"] * 3 + ["none at or past the bound"])
-        self.assertEqual(rows["**RAM** — the kept window's bytes written, of 128"], ["0", "61", "62", "63", "128"])
-        self.assertEqual(rows["… the stack at its deepest, bytes"], ["30", "38", "38", "38", "99"])
+        self.assertEqual(rows["**RAM** — the kept window's bytes laid out for our cells, of 128"],
+                         ["0", "71", "71", "71", "no other byte of it given a value"])
+        self.assertEqual(rows["… the stack at its deepest, bytes"], ["30", "43", "44", "45", "99"])
         self.assertEqual(rows["**Processor** — what the interrupts leave the main loop, at the idle / at 6,150 rpm "
                               "and full throttle"], ["83 % / 55 %"] * 4 + [""])
         self.assertEqual(rows["… of its time in our own code, there"],
@@ -109,7 +110,8 @@ class TheReadme(unittest.TestCase):
             self.assertLessEqual(x["bus"]["own"], p.BUS_CEILING, n)
             self.assertLessEqual(max(x["cpu"]), p.CPU_CEILING, n)
             self.assertGreaterEqual(x["stack"], p.stack_floor(), n)
-            self.assertLessEqual(x["kept"], x["kept_of"], n)
+            self.assertLessEqual(x["ram"]["cells"], x["ram"]["of"], n)
+            self.assertEqual(x["ram"]["outside"], 0, n)
             self.assertTrue(all(y["now"] <= y["may"] for y in x["passes"]), n)
             self.assertTrue(all(v >= 0 for v in x["flash"]["left"].values()), n)
 

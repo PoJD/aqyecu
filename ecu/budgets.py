@@ -100,8 +100,8 @@ def table(shown):
         + [n(b["flash"]["changed"]) for _, b, _ in shown] + ["the recipe's and no other"],
         ["… the least room left under a bank's bound, bytes", "—"]
         + [tight(b["flash"]["left"]) for _, b, _ in shown] + ["none at or past the bound"],
-        [f"**RAM** — the kept window's bytes written, of {last['kept_of']}", "0"]
-        + [str(b["kept"]) for _, b, _ in shown] + [str(last["kept_of"])],
+        [f"**RAM** — the kept window's bytes laid out for our cells, of {last['ram']['of']}", "0"]
+        + [str(b["ram"]["cells"]) for _, b, _ in shown] + ["no other byte of it given a value"],
         ["… the stack at its deepest, bytes", str(top - last["stack_original"])]
         + [str(top - b["stack"]) for _, b, _ in shown] + [str(top - lim["stack"])],
         ["**Processor** — what the interrupts leave the main loop, at the idle / at "

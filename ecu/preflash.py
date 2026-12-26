@@ -113,9 +113,9 @@ BUS_BITS = 500_000                  # a second: the drive train's bus, by the im
 BUS_CEILING = 8.0                   # % of them for our own frames: with the factory's four from this ECU, 9.6 %,
 #                                     and the car's other units, 12.2 % (`134`'s unfiltered capture, 25/12/2026),
 #                                     the bus stays under 30 %
-CPU_CEILING = 4.0                   # % of the processor's time in our own bytes: 2.4 % of it makes a pass half a
-#                                     millisecond longer where the loop has no time left, and a pass may take
-#                                     `PASS_LIMIT` more
+CPU_CEILING = 4.0                   # % of the processor's time in our own bytes: where the loop has no time left a
+#                                     pass's limit comes first (2.3 % make it 0.6 ms longer at 6,150 rpm, and it
+#                                     may take `PASS_LIMIT` more); this is for where no pass shows what ours takes
 
 
 class Image:
@@ -204,9 +204,12 @@ def watch_kept(e):
 
 
 def kept_written(e):
-    """The bytes of the kept window written since `watch_kept`: no
-    instruction of the factory's names one, so they are ours."""
-    return sorted({a for a, _, _ in e.writes or () if t.KAM[0] <= a < t.KAM[1]})
+    """The bytes of the kept window that were given something since
+    `watch_kept`: no instruction of the factory's names one, so they are
+    ours. A nought does not count: our code clears the whole window where
+    it finds it not its own, and a cell in use holds something sooner or
+    later."""
+    return sorted({a for a, v, _ in e.writes or () if t.KAM[0] <= a < t.KAM[1] and v})
 
 
 def frame_bits(ident, data):
@@ -340,7 +343,8 @@ def places(image, before, arg):
                   + (", ".join(f"{k}: {n}" for k, n in left.items())
                      or "nothing of the image's in a bank's erased end")), {
         "flash": {"size": len(img), "changed": changed, "erased": erased(img), "erased_original": erased(orig),
-                  "left": {str(k): n for k, n in left.items()}}}
+                  "left": {str(k): n for k, n in left.items()}},
+        "cells": sorted(kept_cells(image))}
 
 
 def start(image, before, arg):
@@ -481,7 +485,7 @@ class Trace:
         self.strays, self.clash = {}, {}
         self.deep = 0x500
         self.live = 0
-        self.kept = set()                   # the kept window's bytes our instructions wrote
+        self.kept = set()                   # the kept window's bytes our instructions gave something but nought
 
     def run(self, e, seconds):
         im, cpu, m = self.image, e.cpu, e.m
@@ -515,7 +519,7 @@ class Trace:
             if cpu.taken:                           # a tooth's time stored by the PTS among them
                 wrote = []
             for a, v, _ in wrote:
-                if t.KAM[0] <= a < t.KAM[1]:
+                if t.KAM[0] <= a < t.KAM[1] and v:
                     self.kept.add(a)
                 if STACK[0] <= a < STACK[1] and a >= cpu.sp - 2:
                     continue
@@ -613,6 +617,10 @@ def traced(image, before, arg):
     if tr.strays:
         bad.append("written outside our cells: "
                    + ", ".join(f"{a:04X} (from {o:05X})" for a, o in sorted(tr.strays.items())[:8]))
+    astray = sorted(tr.kept - kept_cells(image))
+    if astray:                                      # the next start would take the records for another's
+        bad.append("a byte of the kept window given a value where the layout has no cell of ours: "
+                   + ", ".join(f"{a:04X}" for a in astray[:8]))
     if tr.clash:
         bad.append("a handler changed a register our code was using: "
                    + ", ".join(f"{r:02X} (at {o:05X})" for r, o in sorted(tr.clash.items())[:8]))
@@ -689,6 +697,25 @@ def trims(image):
 
 def tunes(image):
     return image.own[tune.CODE] and image.own[tune.CODE + 1]
+
+
+def kept_cells(image):
+    """The bytes of the kept window the image's code has cells at, by the
+    modules' own layout (`m59tel.py`): the two records and the mark of
+    every image with a release, the trim's working cells where it trims,
+    the tuning's room -- the idle's setting and its order in it -- where it
+    tunes. The rest of the window the image's own code holds at nought, or
+    takes its records for another's."""
+    cells = set()
+    if image.release:
+        for at in t.SLOTS:
+            cells |= set(range(at, at + t.RECORD))
+        cells.add(t.MARK)
+    if trims(image):
+        cells |= set(range(*t.WORK))
+    if image.recipe.endswith("-tel9") if image.recipe else tunes(image):    # an earlier version's code lies elsewhere
+        cells |= set(range(*t.TUNE_ROOM))
+    return cells
 
 
 def tries(image):
@@ -994,7 +1021,8 @@ def trimmed(image, before, arg):
     own = four_of(image)
     rule = t.trim_rule(image.release)
     most = 1 + len(rule.far) if image.release >= m59bus.OWN_RELEASE else 1
-    e = engine(image.img, 1180, watch=True)
+    e = engine(image.img, 1180)
+    watch_kept(e)                                   # from the running engine on: a first start tests the RAM
     rough(e)
     hold(e)
     bad = []
@@ -2131,21 +2159,24 @@ def budget(image, before, arg):
 
 def summary(figures):
     """The verdict's `budget` from what the checks that measure have said
-    (`{a check's name: its figures}`): the flash (`places`), the kept
-    window's bytes written in any of them, the stack's lowest in any, every
+    (`{a check's name: its figures}`): the flash and the kept window's
+    bytes laid out for our cells (`places`), those given something in any
+    of the checks and how many of them outside the cells, the stack's lowest in any, every
     pass over 10 ms with what it may be (`sweep`, `in_time`), the bus and
     the processor (`budget`), and the limits they were held to. `budgets.py`
     writes it into the repository's README."""
-    out, kept, low, slow = {}, set(), STACK[1], []
+    out, kept, cells, low, slow = {}, set(), set(), STACK[1], []
     for fig in figures.values():
         kept |= set(fig.get("kept", ()))
+        cells |= set(fig.get("cells", ()))
         low = min(low, fig.get("stack", STACK[1]))
         slow += fig.get("passes", ())
         for k in ("flash", "bus", "cpu", "loop", "loop_original", "stack_original"):
             if k in fig:
                 out[k] = fig[k]
     out.update(passes=sorted(slow, key=lambda x: (x["rpm"], x["load"])),
-               kept=len(kept), kept_of=t.KAM[1] - t.KAM[0], stack=low,
+               ram={"cells": len(cells), "given": len(kept), "outside": len(kept - cells),
+                    "of": t.KAM[1] - t.KAM[0]}, stack=low,
                limits={"bus": BUS_CEILING, "cpu": CPU_CEILING, "pass": PASS_LIMIT, "stack": stack_floor(),
                        "stack_top": STACK[1]})
     return out

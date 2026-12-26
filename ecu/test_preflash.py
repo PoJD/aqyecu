@@ -792,7 +792,8 @@ class TheImage(unittest.TestCase):
         ok, words, figures = self.placed((0x23BC4, 0x23FF0), (0x06C90, 0x06CA0))
         whole = p.erased(standing())
         self.assertEqual(figures, {"flash": {"size": 0x40000, "changed": 0x42C + 16, "erased": whole - 0x42C - 16,
-                                             "erased_original": whole, "left": {"8": 0}}})
+                                             "erased_original": whole, "left": {"8": 0}},
+                                   "cells": list(range(*p.t.TUNE_ROOM))})      # bytes at the tuning's place
 
 
 class TheBudget(unittest.TestCase):
@@ -883,7 +884,8 @@ class TheBudget(unittest.TestCase):
 
     def test_the_verdicts_budget_is_put_together_from_the_checks(self):
         got = p.summary({
-            "places": {"flash": {"size": 4, "changed": 1, "erased": 2, "erased_original": 3, "left": {"8": 0}}},
+            "places": {"flash": {"size": 4, "changed": 1, "erased": 2, "erased_original": 3, "left": {"8": 0}},
+                       "cells": [0xC700, 0xC710, 0xC720, 0xC721, 0xC722, 0xC730]},
             "a trace": {"stack": 0x4E4, "kept": [0xC700, 0xC710]},
             "another": {"stack": 0x4D8, "kept": [0xC710, 0xC720]},
             "the trim": {"kept": [0xC730]},
@@ -902,9 +904,54 @@ class TheBudget(unittest.TestCase):
                         "may": 12.03}],
             "bus": {"frames": [656.0, 400.0], "own": 6.1, "factory": 9.6}, "cpu": [2.8, 2.3],
             "loop": [82.0, 51.2], "loop_original": [82.0, 51.4],
-            "stack_original": 0x4E2, "kept": 4, "kept_of": 128, "stack": 0x4D8,
+            "stack_original": 0x4E2, "ram": {"cells": 6, "given": 4, "outside": 0, "of": 128}, "stack": 0x4D8,
             "limits": {"bus": p.BUS_CEILING, "cpu": p.CPU_CEILING, "pass": p.PASS_LIMIT,
                        "stack": p.stack_floor(), "stack_top": 0x500}})
+
+    @staticmethod
+    def an_image(release=13, recipe=None, at=()):
+        """What `kept_cells` asks an image: its release, its recipe, and
+        which bytes are its own."""
+        own = bytearray(0x40000)
+        for a in at:
+            own[a] = own[a + 1] = 1
+        return mock.Mock(release=release, recipe=recipe, own=own)
+
+    def test_the_kept_windows_cells_by_the_modules_layout(self):
+        t = p.t
+        records = {a + k for a in t.SLOTS for k in range(t.RECORD)} | {t.MARK}
+        self.assertEqual(len(records), 21)
+        self.assertEqual(p.kept_cells(self.an_image(release=0)), set())
+        self.assertEqual(p.kept_cells(self.an_image(release=3)), records)                          # a `-tel6`
+        trim = set(range(*t.WORK))
+        self.assertEqual(p.kept_cells(self.an_image(9, "a-tel8", at=[t.TRIM])), records | trim)    # 32 bytes
+        room = set(range(*t.TUNE_ROOM))
+        for image in (self.an_image(10, "a-tel9", at=[t.TRIM9]),            # an earlier version's code elsewhere
+                      self.an_image(13, "a-tel9", at=[t.TRIM13, p.tune.CODE]),
+                      self.an_image(13, None, at=[t.TRIM13, p.tune.CODE])):
+            self.assertEqual(p.kept_cells(image), records | trim | room)
+            self.assertEqual(len(p.kept_cells(image)), 71)
+        self.assertTrue(all(t.KAM[0] <= a < t.KAM[1] for a in records | trim | room))
+
+    def traced_with(self, kept):
+        """`traced` at the idle with its trace standing in: `kept` the
+        bytes of the window our instructions gave a value."""
+        trace = mock.Mock(strays={}, clash={}, deep=0x4E2, seen={1, 2}, pushed={1}, kept=set(kept))
+        image = self.an_image(13, "a-tel9", at=[p.t.TRIM13, p.tune.CODE])
+        with mock.patch.object(p, "Trace", return_value=trace), \
+                mock.patch.object(p, "engine", return_value=mock.Mock(resets=[])), \
+                mock.patch.object(p, "rough"), mock.patch.object(p, "hold"), mock.patch.object(p, "ask"), \
+                mock.patch.object(p, "requests", return_value=[]):
+            return p.traced(image, None, "idle")
+
+    def test_a_value_outside_the_cells_fails_the_trace(self):
+        ok, words, figures = self.traced_with({0xC700, 0xC720, 0xC756, 0xC77A})
+        self.assertTrue(ok, words)
+        self.assertEqual(figures, {"stack": 0x4E2, "kept": [0xC700, 0xC720, 0xC756, 0xC77A]})
+        ok, words, _ = self.traced_with({0xC700, 0xC757, 0xC76F, 0xC77B})
+        self.assertFalse(ok)
+        self.assertEqual(words, "a byte of the kept window given a value where the layout has no cell of ours: "
+                                "C757, C76F, C77B")
 
     def test_the_longest_a_pass_may_be_in_the_sweep(self):
         self.assertEqual(p.may(5500, 11.3), p.FAST)                 # from 5,000 rpm: 36 bursts in half a second
