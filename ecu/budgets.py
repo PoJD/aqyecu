@@ -131,18 +131,28 @@ def block(releases=None, verdicts=None):
     shown = every[-SHOWN:]
     k, last, checks = shown[-1]
     whole = last["bus"]["factory"] + last["bus"]["own"] + OTHERS
+    ours = ", ".join(f"0x{i} {f:.0f}" for i, f in sorted(last["bus"].get("ours", {}).items()))
+    near = nearest(last["passes"])
     return "\n".join(table(shown) + [
         "",
         f"Weighed by the gate at the desk, each image beside the original, among its {checks} checks "
         "([`ecu/preflash.py`](ecu/preflash.py)): the whole ECU on an emulator at the car's own pace. "
-        "**An image over a limit gets no verdict and is not written.** Every bit on the wire is counted, the "
-        f"stuffed ones too; the car's other units take {OTHERS:.1f} % of the bus beside the ECU, so with "
-        f"release {k} it stands at about {whole:.0f} %. Our frames have the highest identifiers on it, and so "
-        "the lowest priority. A pass over "
-        "10 ms is the factory's own at that speed; spark and injection are the interrupts' and not in it.",
+        "**An image over a limit gets no verdict and is not written.**",
         "",
-        "Written by `python3 ecu/budgets.py --write` from the verdicts in `ecu/preflash.json`, and checked in "
-        "CI: a new release has to put its figures here. Do not edit by hand."])
+        "- **The processor is the budget nearest its limit.** All of our code runs in the main loop, which "
+        "starts a pass every 10 ms while the interrupts leave it the time; from some 4,500 rpm they do not, "
+        "in the original either, and a pass grows by what ours takes."
+        + (f" Release {k}'s nearest stands {near['may'] - near['now']:.2f} ms under what it may be." if near else "")
+        + " Spark and injection are the interrupts' and wait for no pass.",
+        "- **The bus**: every bit on the wire is counted, the stuffed ones too"
+        + (f"; release {k}'s own frames a second: {ours}" if ours else "")
+        + f". The car's other units take {OTHERS:.1f} % beside the ECU's, so with release {k} the bus stands at "
+        f"about {whole:.0f} %. Ours have the highest identifiers on it, and so the lowest priority.",
+        "- **The flash** is short only where a bank is full; the two fullest are named.",
+        "",
+        "How each figure is weighed and why the limits are what they are: [`ecu/README.md`](ecu/README.md), "
+        "*What an image costs*. Written by `python3 ecu/budgets.py --write` from the verdicts in "
+        "`ecu/preflash.json`, and checked in CI: a new release has to put its figures here. Do not edit by hand."])
 
 
 def in_readme(text):

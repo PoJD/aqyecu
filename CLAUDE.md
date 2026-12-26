@@ -89,7 +89,8 @@ ecu/              the engine ECU (M5.9.2): Stage Z's image tools; no image
                   car's own pace, `Ecu.pace()`, and the car's loads,
                   every moved cell of the maps stood on, and first, with
                   nothing run, the image's bytes held to its recipe and
-                  under each bank's bound; **the desk's tests are run on a
+                  under each bank's bound, and what it takes of the bus and
+                  of the processor held under their ceilings; **the desk's tests are run on a
                   build before the gate**; **beside ORIG it
                   needs the owner's side file `desk_extras.json`, in no
                   repository either, and refuses without it**), its verdict in

@@ -22,7 +22,8 @@ def budget(**more):
                       {"rpm": 5500, "load": "full throttle", "now": 11.8, "was": 11.2, "may": 13.89},
                       {"rpm": 6150, "load": "full throttle at the car's own load", "now": 11.84, "was": 11.23,
                        "may": 12.03}],
-           "bus": {"frames": [656.3, 400.0], "own": 6.09, "factory": 9.62}, "cpu": [2.78, 2.32],
+           "bus": {"frames": [656.3, 400.0], "own": 6.09, "factory": 9.62,
+                   "ours": {"6B2": 6.2, "6B4": 100.0, "6B5": 100.0, "6B6": 50.0}}, "cpu": [2.78, 2.32],
            "loop": [83.1, 55.2], "loop_original": [83.2, 55.4],
            "stack_original": 0x4E2, "kept": 62, "kept_of": 128, "stack": 0x4DA,
            "limits": {"bus": 8.0, "cpu": 4.0, "pass": 0.8, "stack": 0x49D, "stack_top": 0x500}}
@@ -63,8 +64,11 @@ class TheTable(unittest.TestCase):
         self.assertEqual(rows["**Bus** — the ECU's frames a second, at the idle"], ["400", "656", "656", "656", ""])
         self.assertEqual(rows["… their share of the bus's 500 kbit/s"],
                          ["9.6 %", "15.7 %", "15.7 %", "15.7 %", "the original's and 8 %"])
-        self.assertIn("among its 58 checks", lines[end + 1])
-        self.assertIn("with release 13 it stands at about 28 %", lines[end + 1])
+        words = "\n".join(lines[end:])
+        self.assertIn("among its 58 checks", words)
+        self.assertIn("Release 13's nearest stands 0.09 ms under what it may be.", words)
+        self.assertIn("release 13's own frames a second: 0x6B2 6, 0x6B4 100, 0x6B5 100, 0x6B6 50.", words)
+        self.assertIn("with release 13 the bus stands at about 28 %", words)
 
     def test_the_pass_nearest_its_limit_is_the_one_shown(self):
         passes = budget()["passes"]

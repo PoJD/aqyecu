@@ -7778,51 +7778,79 @@ pulsing; and what the engine makes of it.
 
 *The owner*, 26/12/2026: as canfuel states what its firmware costs its part, a summary
 of what an image costs this ECU beside the original, which every release has to change,
-and ceilings held by the gate. **The table is in the repository's
-[README](../README.md), *What it costs the ECU***, the newest three releases beside the
-original; `python3 ecu/budgets.py --write` puts it there from the verdicts'
-`budget`, and `test_budgets.py` is red in CI until the newest release of
+and ceilings held by the gate, on the processor and the bus above all. **The table is in
+the repository's [README](../README.md), *What it costs the ECU***, the newest three
+releases beside the original; `python3 ecu/budgets.py --write` puts it there from the
+verdicts' `budget`, and `test_budgets.py` is red in CI until the newest release of
 `tel_releases.json` stands in it — so a release cannot be committed without having been
 weighed. How each figure is come by:
 
 | | how it is weighed | what holds it |
 |---|---|---|
 | **flash** | the image itself: its bytes that are `FF` in runs of sixteen and more are erased flash, the rest in use; the bytes that differ from the original; and by bank what is left between the last of ours and the bank's bound | `places`: the recipe's bytes and no other, none at or past a bound |
-| **the kept RAM** | the bytes of the 128-byte window (`m59tel.KAM`, which no instruction of the factory's names) written in the gate's runs: under the four traces — every request before the start among them — through the trim's window, and from the power on at the idle and at full throttle | the traces: nothing written outside our cells |
+| **the kept RAM** | the bytes of the 128-byte window `C700`–`C77F` (`m59tel.KAM`: no instruction of the original names any address of it) written in the gate's runs — by our instructions under the four traces (before the start with every request, at the idle, driving, the idle's settings), through the trim's window, and from the power on at the idle and at full throttle | the traces: nothing written outside our cells |
 | **the stack** | its lowest in a plain run of the image and of the original, and under the traces with two interrupts brought forward behind each instruction of ours | the traces: sixteen bytes left over the factory's own variables, which end at `0x048D` — 99 bytes of stack at the most |
-| **the processor** | the share of its time with the program counter in the image's own bytes, half a second instruction by instruction, at the warm idle with the trim at work and at 6,150 rpm and full throttle; and a pass of the main loop there beside the original's | **4 %** (`CPU_CEILING`); a pass no more than 0.8 ms over the original's, and its 10 ms kept wherever the original keeps them (`sweep`, `in_time`) |
+| **the processor** | half a second instruction by instruction at the warm idle with the trim at work and at 6,150 rpm and full throttle: the share of its time with the program counter in the image's own bytes, and the share the interrupts leave the main loop — every PTS cycle, every call of an interrupt's routine and all that runs until it has come back counted as theirs; and every pass of the main loop that is over 10 ms, in the two sweeps and at 5,250 and 6,150 rpm, beside the original's | **4 %** in our own bytes (`CPU_CEILING`); a pass no longer than it may be (below) |
 | **the bus** | every frame the ECU sends in two seconds at the idle, each at its own period, with every bit it takes on the wire — the stuffed ones counted from the frame's own bytes — against the bus's 500 kbit/s; the factory's four apart from ours | **8 % for ours** (`BUS_CEILING`) |
 
-**Why those two ceilings** (set at the desk, *the owner's* to change):
+**The processor is the budget nearest its limit**, and the two ceilings are set by what
+was measured (26/12/2026, at the desk; *the owner's* to change):
 
+- **What the main loop has.** The interrupts take 17 % of the processor at the idle and
+  45 % at 6,150 rpm and full throttle — the crank's teeth, the faster the more — and
+  leave the loop 83 % and 55 %, the same for the original and for release 13: **all of
+  ours runs in the loop** (none of release 13's own bytes ran inside an interrupt's
+  routine at 800, 4,500, 5,250 or 6,150 rpm). The loop starts a pass every 10 ms while
+  it has the time: the original to about 5,000 rpm at full throttle (10.03 ms at 4,500,
+  10.16 at 5,250, 11.23 at 6,150) and not quite to 4,500 at a light load (10.55).
+  **Spark and injection are the interrupts'** and wait for no pass; what a longer pass
+  slows is what the loop works out for them, and the frames.
+- **Where the loop is out of time, a pass grows by our work over the loop's share.** At
+  6,150 rpm release 13 spends 2.3 % of the time in its own bytes, 0.27 ms of a pass;
+  over the loop's 55 % that is 0.50 ms of the clock, and the pass is 0.61 ms longer
+  than the original's (11.84 for 11.23). The rest, some 0.06 ms of work, is spent in
+  the factory's bytes — a routine of its own that ours call, or one that takes longer
+  on what ours leave it; not told apart.
+- **What a pass may be** (the limits were there before the table): at 5,250 and
+  6,150 rpm and the car's own full throttle the original's and 0.8 ms (`in_time`); in
+  the two sweeps under 5,000 rpm 10.64 ms where the original keeps its 10, else the
+  original's and 0.8, and 13.89 ms from 5,000 rpm (`may()`). **Release 13 stands 0.16
+  to 0.20 ms under them at its four nearest points** — 10.48 of 10.64 ms at 4,500 rpm
+  and full throttle, 11.15 of 11.35 at 4,500 and a light load, 10.78 of 10.96 at 5,250,
+  11.84 of 12.03 at 6,150 — which is about 0.1 ms of work in a pass, some hundred
+  instructions. More code that runs with every pass at speed meets the gate there
+  first (`docs/proposals.md`, C57: where our time in a pass goes, and what could give
+  some back). On the car a pass is read off the bursts by `tools/bursttime.py` (*What a
+  pass costs*, above: release 10's 11.7 to 11.9 ms over 5,200 rpm for the factory's
+  11.26).
+- **The ceiling, 4 % of the processor's time in our own bytes** (release 13: 2.8 % at
+  the idle, 2.3 at 6,150 rpm). At speed the passes' limits are reached before it, at
+  about 3 %; it is the budget for what runs where no pass shows it — at the idle and
+  to 3,500 rpm at the least, where the loop keeps its 10 ms whatever ours takes: the
+  trim, the settings tried against each other, the frames. *Reasoned, not measured*: a
+  pass's work is 6.2 ms in the original at 6,150 rpm (55 % of 11.23) and 6.5 in
+  release 13; were it no more at the idle, where the loop has 8.3 ms of every 10, 2 ms
+  of a pass would be free there in the original and 1.7 in release 13. The factory's
+  loop does not wait in one place —
+  in the time it has it sums the flash and the like — so the free time cannot be read
+  off, and what is held at the idle is the share and that a pass keeps its 10 ms.
 - **The bus, 8 % for our frames.** The factory's program sends its four frames back to
   back every 10 ms: 400 a second, **9.6 %** of the bus. The car's other units — the
   brakes', the steering angle's, the airbag's, the cluster's: ten identifiers — send 524
   a second, **12.2 %** (`134`'s unfiltered capture, 25/12/2026, each identifier at its
-  median period: the adapter loses frames of a burst, so they are not counted). Release
+  median period: the adapter loses frames of a burst, so a count of what it caught is
+  a floor — canfuel's `busload.py` reads 16 % for the car where this reads 22). Release
   13's own — 0x6B4 and 0x6B5 with every pass, 0x6B6 with every other, 0x6B2 every
   160 ms — are 256 a second, **6.1 %**: the bus stands at about 28 % for the factory's
-  22. Eight keeps it under 30. **What that leaves**: 0x6B6 with every pass (1.2 %), not a
-  frame more with every pass (2.4 %). Our identifiers are the highest on the bus and so
-  the last to get it; and every frame of ours is one more for the converter to take,
-  whose own budget is canfuel's (`tools/cycles.py`).
-- **The processor, 4 % in our own code.** Release 13 takes 2.8 % at the idle and 2.3 at
-  6,150 rpm; the factory's routines that ours call — the send routine above all — are
-  not in that figure, and where the loop has no time left a pass is 0.6 ms longer for
-  it (11.84 ms for the original's 11.23), which `in_time` holds to 0.8. Under some
-  4,500 rpm the loop keeps its 10 ms and a pass shows nothing of what our code takes:
-  there the share is the one measure, and 4 % is half as much again as today's — a
-  budget, not a limit the hardware sets. **Spark and injection are the interrupts'** and
-  wait for no pass.
-
-*Not weighed*: how much of a pass is free at the idle. The factory's loop does not
-wait in one place — in the time it has it sums the flash and the like — so there is no
-idle figure to read off; what is held is that a pass keeps its 10 ms.
+  22. Eight keeps it under 30. **What that leaves**: 0x6B6 with every pass (1.2 %
+  more), not a fourth frame with every pass (2.4 %). Our identifiers are the highest on
+  the bus and so the last to get it; and every frame of ours is one more for the
+  converter to take, whose own budget is canfuel's (`tools/cycles.py`).
 
 **The flash is not short, but two banks are**: release 13 leaves 84,011 bytes erased of
-the original's 92,391, yet bank 8 is full to its bound and bank 7 has seven bytes. New
-code goes to bank 9, as release 12's did (9,005 left), behind a trampoline in the
-common area; banks 12 to 15 are untouched.
+the original's 92,391, yet bank 8 is full to its bound and bank 7 has seven bytes. Bank
+9 has 9,005 left behind release 12's and 13's code there, and banks 12 to 15, 65,536
+bytes, are erased whole and untouched.
 
 ## The procedure
 
