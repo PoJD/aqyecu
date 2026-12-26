@@ -1203,8 +1203,9 @@ pedal let go is refuted for S31 (S31, below; `../proposals.md`, *Declined*).
 **Next** (`plan.md` Part 1): **the injection ended thirty teeth earlier once more**, at a
 warm stop where the trim has levelled the four first, no write (H13); nothing is kept
 until then. **The next image's contents are his since 26/12** (`plan.md`, *The next image*:
-the trim's centre and a reach of 6, the spark at 5,000 rpm a step back, a little fuel back
-to 4), built only when an image is planned. **Beside it, at any warm standing
+the trim's centre and a reach of 6, a quicker trim, the spark at 5,000 rpm a step back, a
+little fuel back to 4 and, since that evening, the injection's end thirty teeth earlier as
+the image's own setting), not built before his word. **Beside it, at any warm standing
 idle, the ribbed belt's tensioner filmed while the lights and the rear window's
 heating are switched five times** (*the owner*, 24/12; the phone alone). **The converter is on 9.0 since the evening of 25/12, the display on its file with it**
 (*the owner*: all in order; 8.0 from the night before until then, 7.4 before that, 7.5 never

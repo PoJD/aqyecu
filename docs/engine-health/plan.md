@@ -101,8 +101,9 @@ No write, nothing kept that day. The A/C off, every line at the car with `--rele
 
 ## The next image — what goes into it, whenever one is planned
 
-*The owner*, 26/12/2026. **Not built for these alone, and not before his word.** Whichever
-change next asks for an image, these five go in with it:
+*The owner*, 26/12/2026. **Not built before his word**: the same evening he asked for a
+proposal of everything else that makes sense beside these (`../proposals.md`, *Proposed for
+the next image*). These six go in:
 1. **The trim's centre**: the image's own four 128 / 131 / 137 / 132 on 1 / 2 / 3 / 4 — read
    anew on the captures up to that day.
 2. **The trim's reach ±6** for ±4. **The converter with it, flashed the same day**: CylConfig
@@ -111,6 +112,11 @@ change next asks for an image, these five go in with it:
    goes with the gap between the roughest and the smoothest, one, two or three.
 4. **The spark at 5,000 rpm one step back** at full throttle.
 5. **A little fuel back to cylinder 4 at a light load**, one to two steps under `A6` 48.
+6. **The injection's end thirty teeth earlier, as the image's own setting**:
+   `tooth48+early30` where nothing is kept, standing at the idle alone as on release 12;
+   `tooth48` by itself and every other setting asked for over CAN as today, and set against
+   it in an order. **The converter with it**: its parking brake's gesture asks for the
+   image's own setting.
 
 When it is planned: the desk, the gate, the predictions, and the drive by the
 protocol, the pulls and the warm stop both.
@@ -609,6 +615,10 @@ and the front probe's contrasts, by setting). 25 minutes know the steps to 1.5 %
 - **Under 3 %**: not worth it by itself.
 - **B rougher**: it stays at `tooth48`, and `early30` is not driven.
 
+*The owner*, 26/12 evening: **thirty teeth go into the next image as its own setting
+without waiting for that rule** (*The next image*, 6); the order once more is read by it
+all the same.
+
 **What the two orders gave** (`137`, `138`, 25/12 late night; `open.md` S1, *The
 injection's end tried*): ten teeth +0.7 ± 2.2 % of the steps, **no difference**; thirty
 −3.1 ± 3.4 %, `IdleHealth` −6.7 %, **not enough yet**, so by the rule above the same order
@@ -616,7 +626,9 @@ once more. **What is changed in it**: the four level before it begins. The trim 
 while an order runs, and on `138` it held cylinder 2 five steps lean of its need; the
 whole gain was 2's. *Predicted* (26/12, *reasoned*): with the four level under 3 %, and
 the injection's end is closed. *Miss*: 3 % and more again, on more cylinders than one —
-then it is kept or not by the first line of the rule, both orders pooled.
+then it is kept or not by the first line of the rule, both orders pooled. **Closed then
+as a question of release 12's**: the next image runs thirty teeth by itself on his word and
+has its own order, the other way round (*The next image*, 6).
 
 **Why `early30` after it**: gain at ten and no more at thirty is the last of the fuel
 coming late; more at thirty is too little time to evaporate. **If neither moves
@@ -700,6 +712,28 @@ pedal 1.6 a minute for 0.36. One to two steps back in the maps' cells from 1,800
 `A6` 48 alone, taken from 1 so that the sum stands; 5th at 65–85 km/h (`A6` 40–75) keeps its
 level mixture above it, and the cells at the seam are chosen for that.
 
+**6, the injection's end.** *The owner*, 26/12 evening: thirty teeth earlier is what the
+image runs by itself; the order once more (*Next*) tests it all the same, and the orders go
+on on the new image, from the other side. *Measured* so far, one order (`138`): the steps
+−3.1 ± 3.4 %, `IdleHealth` −6.7 %, "not enough yet", the gain cylinder 2's alone while the
+waiting trim held it lean (*The injection's end*, above). **It is not shown to calm four
+level cylinders**; what makes it cheap to carry:
+- **One byte, and the way back without a write**: `0x06CBD` 1 → 49, the recipe's `--stands
+  tooth48+early30`. `ecutry.py --stand tooth48` keeps release 12's idle for every later
+  start, and `--try tooth48+early30 tooth48` sets the two against each other as today.
+- **Where it acts**: the car standing, the pedal let go, the engine under the trim's speed
+  (1,200 rpm) and not in a start (`m59try.build_inject()`) — **at any coolant**. *Not known*:
+  a cold standing idle with it; both orders ran hot. The factory's own start ends its
+  injections 140–250° before that dead centre, thirty teeth make some 216 to 230°. The
+  first cold start on the image is read for it.
+- **The trim's centre** (1) is read on captures without it. Should the order once more show
+  the end moving a cylinder's need, the centre is read again on a stop with
+  `tooth48+early30` kept — release 12 keeps it on a STAND, no write.
+- **What it touches**: the recipe's `stands`, `firstlook.py --setting`, and **canfuel's
+  `LAW_SETTING`**, 1 today: the gesture's way back from 0 would keep `tooth48` without the
+  earlier end.
+- Should the order once more say **B rougher**, the byte is his to say again.
+
 **Predicted** (26/12, *reasoned*; made whole with `--expect` when the image is planned):
 - the trim: no byte at its reach for ten minutes together; the four's distance from their
   targets over the warm stop under 0.11 of a unit, 0.158 on `136`–`138`. `IdleHealth`: nothing one
@@ -708,6 +742,12 @@ level mixture above it, and the cells at the seam are chosen for that.
   and more — then the row was not it, and 5,600 is looked at.
 - 4's mean roughness at `A6` 22–48 down by 0.1 of a unit for each step, to 0.8–0.9, its counts
   under 1 a minute; the probe's 1 less 4 there up to two steps apart, and level still in 5th.
+- the injection's end (the figures of 25 and 26/12 stand): on the drive's warm stop nothing
+  one drive shows — the idle's speed, spark, air and fuel as on `136`; in an order on the
+  new image, `tooth48+early30` against `tooth48` with the four level, the steps 0 to 3 %
+  smaller and "no difference" the likeliest verdict; the first cold start's misfires and
+  its cold minutes' grade as on `136`. *Miss*: `tooth48` the calmer by more than its error,
+  or a cold idle plainly rougher — then `--stand tooth48`.
 
 ## Release 11 — why, and how it is read
 

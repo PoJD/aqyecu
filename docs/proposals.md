@@ -199,6 +199,22 @@ cylinder 4 (was C41): `engine-health/plan.md`, *The next image*. **No image is m
 them alone**, and none without his word. C50 closed by him (*Declined*, below). C21 may go
 with them: his word is asked when the image is planned. C47, C49, C51, C52 and C53: no new need seen on the drive.
 
+**Proposed for the next image, 26/12 evening** (*the owner*: every proposal that makes
+sense into it with those, **the injection's end thirty teeth earlier as the image's own
+setting** — that one is his word and `engine-health/plan.md`'s sixth since; the orders go on
+on the new image). Section C read for it, **his word on each asked**:
+- **In, proposed**: **C21** (three instructions in bank 5); **C51 as a jump of 8 in the
+  map** (`0xA5E7`–`0xA5E8` `14 14` → `08 08`: the third step the same way after `swing` and
+  `swing6`, no code; too small for a drive or a stop to show, held to the loop's own
+  figures); **C56 as a setting of the trial, off by itself** (the threshold at 500 or
+  550 mV standing at the idle: two bits of the setting, bit 6 and `half`'s, which is no
+  candidate and would go; code in the lambda controller, the largest new piece, left out
+  without holding the image up if the desk finds anything).
+- **Not in, each open as it stands**: **C47** (a summer's; no need seen at 60 °C on `135`),
+  **C49** (it moves the cells in which cylinder 4's fuel is to be read, and the released
+  pedal's spark earlier again, S31), **C52** (its model failed its one test), **C53** (no
+  hang seen with the idle air learnt).
+
 **Read against what is sold** (*the owner*, 22/12 night: the converter,
 the display and the ECU's images held against the vent gauges, trip
 computers, tuners' handhelds and dashes that are bought, for anything
