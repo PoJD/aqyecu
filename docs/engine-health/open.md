@@ -1202,12 +1202,17 @@ pedal let go is refuted for S31 (S31, below; `../proposals.md`, *Declined*).
 
 **Next** (`plan.md` Part 1): **the injection ended thirty teeth earlier once more**, at a
 warm stop where the trim has levelled the four first, no write (H13); nothing is kept
-until then. **The next image's contents are his since 26/12** (`plan.md`, *The next image*:
-the trim's centre and a reach of 6, a quicker trim, the spark at 5,000 rpm a step back, a
-little fuel back to 4 and, since that evening, the injection's end thirty teeth earlier as
-the image's own setting, the clearing's frame held to its length, the lambda loop's jump at
-8 and the front probe's threshold as a setting to try): **release 13, being built at the
-desk on his word**, not written before the gate has passed it. **Beside it, at any warm standing
+until then. **Then release 13 written** — **built 26/12 on his word and passed by the gate,
+`19f75bf9…3ce9`, not in the car** (`plan.md`, *Release 13*; `../../ecu/README.md`,
+*Release 13*): the trim's centre at 128 / 131 / 137 / 132 and a reach of 6, a quicker
+trim, the spark at 5,000 rpm a step back, a little fuel back to 4 at a light load, the
+injection's end thirty teeth earlier as the image's own setting, the clearing's frame
+held to its length, the lambda loop's jump at 8, the front probe's threshold as a setting
+to try, off by itself, and a request that drops the idle's kept setting for the image's
+own. **The converter's 9.1 after that write and its drive** (*the owner's* order, 26/12
+night; canfuel, cut 26/12, not flashed): 1 and 9 in CylConfig for a cylinder at four steps
+and more, and the parking brake's gesture bringing back the image's own setting, whichever
+it is; the gestures are tried there. **Beside it, at any warm standing
 idle, the ribbed belt's tensioner filmed while the lights and the rear window's
 heating are switched five times** (*the owner*, 24/12; the phone alone). **The converter is on 9.0 since the evening of 25/12, the display on its file with it**
 (*the owner*: all in order; 8.0 from the night before until then, 7.4 before that, 7.5 never
@@ -1432,6 +1437,15 @@ is a yardstick here. The differences ± 95 %:
   air, as *the owner* has it.
 - **For H13 nothing**: 3 and 4, the cylinders it would name, gain nothing at ten or at
   thirty.
+- **The lambda loop turns 0.1 s slower with the earlier end** (read 26/12 for release 13,
+  which runs thirty teeth by itself; the controller's turn block by block, 0x6B4, a
+  scratch script): **1.592 ± 0.026 s for 1.492 ± 0.036 at thirty teeth** (`138`, 32 and 31
+  blocks), 1.649 ± 0.024 for 1.558 ± 0.025 at ten (`137`); the controller's scatter and
+  mean no different (0.79 % for 0.84, 0.80 for 0.77). Each difference is two of its own
+  errors, and the two do not tell ten teeth from thirty. *Reasoned*: the fuel is settled
+  earlier by the teeth, 38 ms at thirty and 13 at ten at this idle, and a loop of this
+  kind turns in some four times its dead time — 0.15 and 0.05 s. It adds to what the
+  smaller jump does to the turn in release 13 (`plan.md`, *Release 13*, *Predicted*).
 
 **What the four ask for since release 12** (26/12, *the owner's* question whether the
 trim's reach of four steps is too narrow; the 29 warm stops of `115`–`138`, 4.3 hours,
@@ -1460,8 +1474,9 @@ the trim's windows in which at least one asks for more than four steps from the 
 - **2 is the weak cylinder after a pull and 1 was at `137`'s last arrival**: +0.8 units and
   27 misfires in two minutes, until the trim's two steps. What is asked for changes
   inside minutes, which a reach does not answer and a quicker trim does.
-- **Into the next image** (*the owner*, 26/12): the centre moved and the reach 6, `plan.md`,
-  *The next image*. **Whether the need stays is only watched** (his word): no symptom.
+- **Into release 13** (*the owner*, 26/12; built that night, not written): the centre at
+  128 / 131 / 137 / 132 and the reach 6, `plan.md`, *Release 13*. **Whether the need stays
+  is only watched** (his word): no symptom.
 
 **The jumps to 60 and 70** (24/12, *the owner*: at times 30 and lower, at
 times still 60 to 70; *measured* on releases 6 to 11, 231 minutes of warm
@@ -1534,7 +1549,7 @@ was to 7.4; scratch scripts, the display's figure rebuilt from the strokes).
   has beyond the common scatter is that carry, the ring, the test and the stops
   begun off level.
 - **What could be done**: for the common scatter and for the test release 12 — **done,
-  25/12** (*The last tooth read on the car*, above) —, `plan.md`, *The next image* (was C48), for the
+  25/12** (*The last tooth read on the car*, above) —, `plan.md`, *Release 13* (was C48), for the
   trim; a load switched on. **For the arrival after a
   write, one stand is in the plan** (*the owner*, 24/12 late evening; `plan.md`,
   *After every write*; it was C45).
@@ -2031,7 +2046,7 @@ marked; `weakcontext.py`'s `offsets`, `detrended`, `phase_bins`;
   loop the wrong way, its oxygen read as lean, and nothing follows: another
   comes within three seconds after 20.8 % of them and after 19.7 % of any other
   stroke. The ordinary venting, the rear loop and the probes' heaters have no
-  part. What is left of it: `plan.md`, *The next image*, 8 (was C51).
+  part. What is left of it: `plan.md`, *Release 13*, 8 (was C51).
 
 **Every stroke named: one weak cylinder, and it is 3** (12/11, the third
 research; `tools/cylscan.py`; *Naming the cylinder*). Per cent of one
@@ -3891,7 +3906,7 @@ with the ECU's frame, `90`–`134`, 46 of them, 355 minutes with the car moving;
   the pair behind the wheel's gap. **Eight of the 148 came under 1,024 rpm**, where the
   last tooth's law works.
 - **The steady pedal's are 4's at a light load** — 11 in the 315 minutes before
-  release 11 and 3 in `132`'s 26, none in `134`'s 13 (`plan.md`, *The next image*).
+  release 11 and 3 in `132`'s 26, none in `134`'s 13 (`plan.md`, *Release 13*).
 - **What a law on the crank's speed could do with them** (*reasoned*, and *measured*
   where it says): nothing. It does not make a burn — it gives the next strokes more
   after a weak one, which is what the standing idle wants, where the speed is the
@@ -5556,7 +5571,8 @@ nothing added over CAN). *Measured*:
   one would be put right by less fuel. **It supports that reading (H2), and
   no rank moves on one drive.** Under load (`A6` over 48) one misfire was
   counted in 12.4 minutes. Whether 4 should get a step or two back at a light
-  load was `../proposals.md` C41; a little goes back in the next image (`plan.md`).
+  load was `../proposals.md` C41; a little goes back in release 13, built 26/12 (`plan.md`,
+  *Release 13*, 5).
 - **Most of `132`'s counts on 4 are the closed throttle's flag's, not the
   cruise's** (24/12; *measured*): of its sixteen off the idle twelve came within
   0.4 s of a closing, five of them in five seconds of the flag's chatter at about
@@ -5614,15 +5630,15 @@ in warm air, the plan's question, was again not driven**; it was on `136`, next.
   petrol is no suspect. *The owner*: the pulls were rather long that night. *Not known* which
   of the first it is; one drive.
 - **The spark's step** (*by the ECU's own maps*): one back in the row at 5,000 rpm costs 0.3
-  to 0.5 % of torque there. The knock control holds it meanwhile. **The step back goes into
-  the next image** (*the owner*, 26/12).
+  to 0.5 % of torque there. The knock control holds it meanwhile. **The step back is in
+  release 13** (*the owner*, 26/12; built that night, not written).
 - **The mixture level in 5th**: 1 less 4 +0.1 ± 0.3, 2 less 3 0.0 ± 0.3 of a step, 422 s.
 - **Cylinder 4 at a light load, the A/C off: the fuel's doing.** Its mean roughness 1.03
   units (`137` 1.01) where 1.0 to 1.3 was predicted for the fuel and under 0.8 for the A/C. At
   a steady open pedal, `A6` 22–48, 1,800 rpm and over: **five counts on 4 in 838 s on six
   drives before its four steps went, 22 in 836 s on five drives since**; 15 of them `136`'s,
-  mostly at 2,050–2,450 rpm and `A6` 34–42; none on the others. A little goes back to 4 in the next image (*the owner*, 26/12;
-  `plan.md`, *The next image*).
+  mostly at 2,050–2,450 rpm and `A6` 34–42; none on the others. A little goes back to 4 in release 13 (*the owner*, 26/12;
+  built that night: +2 at a load of 36 and +1 at 43 from 2,000 rpm, taken from 1; `plan.md`, *Release 13*, 5).
 - **Twelve reopenings, none slow from 4,000 rpm; one slow lower down**: 2,031 s, 3rd, 0.93 s
   from 3,090 rpm, 8 % missing, the cap clear — the kind known from 2nd (`refuted.md` D20).
 - b7 190 at full throttle: the air mass meter's state high. The air a stroke the highest of

@@ -33,7 +33,7 @@ SHA-256; every image is checked against it before use.
 | `m59tel.py` | the ECU's own frame, 0x6B0: its layout (the one description every reader works from), the source of the 404 bytes that make the ECU send it, and their desk checks; holds no ECU code |
 | `m59bus.py`, [`frames.md`](frames.md) | **the frames designed anew**, 0x6B4, 0x6B5 and 0x6B6 in the place of 0x6B0, 0x6B1 and 0x6B3 (`…-tel9`; *the owner*, 23/12/2026): the layout, the code, the reading, the desk checks; `--freeze` keeps the code by version in `tel9_code.json`, which the images are built from |
 | `m59tune.py` | **the spark and the fuel off the idle moved over CAN** (`…-tel9`; *The correction, its cells and its limits*, below): the correction's record, the requests, the code beside the maps, the same rules in Python, the desk checks; **`recipe`** builds an image with it (`tune_recipes.json`), **`image`** runs the checks on that very image |
-| `m59try.py` | **the idle's settings, tried against each other** (`…-tel9` from release 12 on, written 25/12; its section below): the crank's last tooth in the idle's timed spark, the injection's end, the curves halved, the order of blocks, the coils' interrupt mended; the same rules in Python and the desk's checks; holds no ECU code |
+| `m59try.py` | **the idle's settings, tried against each other** (`…-tel9` from release 12 on, written 25/12; its section below): the crank's last tooth in the idle's timed spark, the injection's end, the curves halved, the order of blocks, the coils' interrupt mended, **and from release 13 the front probe's threshold raised at the idle**; the same rules in Python and the desk's checks; holds no ECU code |
 | `m96cpu.py`, `m59ecu.py` | **the whole ECU at the desk** (*The whole ECU at the desk*, below; *the owner*, 23/12/2026): the processor, every instruction with its interrupts and their transfers by the PTS; and the board round it — the banks, the RAM, the timers and compare channels, the crank wheel, the sensors, the CAN controller, the watchdog. An image runs on it from its reset as it is |
 | `preflash.py` | **the gate before a write**: 46 checks of an image on that ECU at the car's pace, 53 of one with the idle's settings, its verdict kept by SHA-256 in `preflash.json`; `flash_m59.py write` refuses an image without a passed one |
 | `writewatch.py` | follows a write's output at the car: its progress every 5 %, every error, the verdict |
@@ -4166,7 +4166,9 @@ image; what was built of it is the next section.
 fewer if it works; if it does not, the car will not say why). **A
 frame on the bus, with the ignition on and the engine not turning,
 runs the ECU's own clearing — VCDS's 05, the adaptations and the
-readiness with it — and the fault page says that it ran.**
+readiness with it — and the fault page says that it ran.** **From release 13
+the frame is the key only as eight received bytes** (*Release 13*, below);
+to release 12 its length was not looked at.
 
 - **The frame**: identifier **0x6B8**, eight bytes, **`43 4C 52 46 41
   55 4C 54`** ("CLRFAULT"). Nothing on this bus sends 0x6B8 (canfuel's
@@ -5595,6 +5597,13 @@ its own tooth times.
 | one evaluation | counts for 8 units at most, either way (a count of 1 to 255, 128 for none) | a freak value (+128 at a start) is not a window's mean; the misfires counted at the idle read 4 to 7 and pass whole; 256 counts never wrap a sum's word |
 | settling | the first 32 batches (5 s) of a standing idle are not summed | the governor's catch after a stop; *not in the replay* |
 
+**From release 13 the window, the dead band, the step and the reach are others** —
+64 evaluations, 0.5 of a unit, one to three steps by how far apart the two stand,
+6 steps either side (`m59tel.RULE_13`; *Release 13*, below). The table is the rule
+of releases 6 to 12, release 11's step of two beside it (*Release 11*);
+`m59tel.trim_rule(RELEASE)` gives each image's own, and the tools take it by the
+release 0x6B2 says.
+
 - **When an evaluation is summed** (*When it learns*, below, has the
   cells and why these): a new batch (`CBAD` stepped), the lambda loop
   closed, the crank wheel's band learnt, the ECU's own misfire
@@ -6712,13 +6721,15 @@ python3 ecu/m59tune.py recipe NEW ORIG --from RELEASE_11 --release 12 --code 3
     --why ".." --write
 ```
 
-**The setting is one byte**, 0 to 63 (`trial_now` on 0x6B6's page 9):
+**The setting is one byte**, 0 to 63 on release 12 and 0 to 127 from release 13
+(`trial_now` on 0x6B6's page 9):
 
 | bits | | 0 | |
 |---|---|---|---|
 | 1–0 | **the last tooth in the timed spark**, µs a rpm | none | 1: **48** (`tooth48`, the image's own); 2: 32; 3: 64 |
 | 2 | the stabiliser's curves halved round 128 (`half`) | as they are | an option to try, **not a candidate**: beside the tooth it brings nothing in the steps and a larger slow swing, and rolling with the pedal released it moves the spark 1 to 3° earlier |
 | 5–3 | the end of the injection earlier, standing at the idle alone (`early`) | as it is | 3, 5, 10, 15, 20, 30, 40 teeth of 6° |
+| 6 | **release 13 on**: the voltage from which the lambda controller takes the front probe for rich, standing at the idle alone (`rich500`, `rich550`) | the image's, 435 mV | 500 mV; with bit 2 beside it 550 mV — **bit 2 is then no longer `half`**, which goes only without bit 6 (*Release 13*, below) |
 
 **The law of the last tooth.** The stabiliser fires `CEE0` µs after the mark, a
 time made of the speed of the half turn before (above). The mark's interrupt now
@@ -6782,7 +6793,18 @@ it, so that a 0 asked for stands against the image's own, and behind it a check 
 begins with the release. A pair that does not fit is gone, the image's own in force,
 and 0x6B6 says so at every key until the next STAND: a 0 that was kept and is damaged
 brings the law back, as a battery taken off does. It is left so because the law is
-bounded and the loss is shown, and both readers of the image read it as it is. **One
+bounded and the loss is shown, and both readers of the image read it as it is.
+**RESTORE, from release 13, drops the kept setting** (`m59try.OP_RESTORE`, `76`, four
+noughts behind it; *the owner*, 26/12/2026: "anything, so that the converter is not
+rebuilt at every change of a default"): the two kept bytes are noughts again, which
+is "nothing kept", and the image's own setting is in force at once and at every later
+start — whichever that image's is, so who asks need not know it. It is to the idle's
+setting what the fuel's RESTORE is to the idle's four. It ends an order like a STAND,
+takes the mark of a damaged kept one with it, and is refused with a byte behind it,
+with the car moving, and by release 12, which has none (`tools/ecutry.py --restore`
+sends nothing there and names that release's own for a `--stand`). Cut off between
+its two writes it leaves a check that fits no setting: the image's own at the next
+start as well. **One
 turned bit in a byte of the kept window where nothing of ours stands** makes the whole
 window foreign, as on every release since 2: the idle then runs at 0, the image's own
 four are fed, and no request is taken, STAND among them, at that start and every later
@@ -6791,7 +6813,9 @@ one, until the battery has been off or an image is written; `tools/firstlook.py`
 is 1 while no gain on the last tooth is in force. **The same 9.0 asks for STAND without
 a laptop**: the parking brake pulled three times, the ignition on and the engine
 stopped (canfuel's `frames.md`, *0x6B8 … the parking brake*; in the car since
-25/12/2026). Requests are the tuning's
+25/12/2026) — a STAND of 0 with the law in force and of 1, `tooth48`, without it;
+**from its 9.1 the way back on is a RESTORE on release 13 and later**, so that no
+image's own setting stands in the converter but release 12's. Requests are the tuning's
 (`frames.md`): numbered, held to a CRC, taken standing at the idle or with the engine
 stopped (an order at the idle alone), refused otherwise. 0x6B6 says at every moment
 which setting is in force, the block, what is left of it, why the last order ended,
@@ -7055,7 +7079,7 @@ it is: *The idle's spark stabiliser and its air regulator*.
   released at 1,000–2,400 rpm, they move the spark 1 to 3° earlier (the desk), which
   the term does not: **the last tooth alone**.
 - **The lambda swing is out of it**: with none at all the slow swing would lose 14 %
-  and `IdleHealth` 0.8 (C51 then; `docs/engine-health/plan.md`, *The next image*, 8).
+  and `IdleHealth` 0.8 (C51 then; `docs/engine-health/plan.md`, *Release 13*, 8).
 - **How it would show**: by C43, two minutes against two in one stop, where the same
   setting against itself differs by 1.9 %. The spark fired is on the bus, so a wheel's
   error put on the wrong half shows within a second.
@@ -7113,6 +7137,136 @@ fifteen seconds about it (*measured*, 14 runs), at 60 and more in 8 of the 14.
   Read on 070 and the fifteen seconds in every drive's first long stop; **its first
   run on the car**, `134`: the valve to 30 %, the answer 12 s after it began to open,
   no P0440, the idle no rougher through it.
+
+### Release 13 — what release 12's drives asked for; built 26/12/2026, not written
+
+*The owner*, 26/12/2026, on `136`–`138` read: the trim's centre and room, a quicker
+trim, the step at 5,000 rpm back, a little fuel for cylinder 4, the idle's injection
+ended thirty teeth earlier by itself, and with them the clearing's length, the lambda
+loop's jump and the probe's threshold as a setting to try
+(`docs/engine-health/plan.md`, *Release 13*: the nine, why each, and what is
+predicted). **`cylh-adv8-swing6-jump8-throttle-gate-wot6-air2-target-closed-cut-cap-tooth-early-vent-tel9`**,
+**release 13**, SHA-256
+`19f75bf9dfdf72603f5d745ed1429bb5dbb40d5d10ccacd63a50d120b1743ce9`, stands on
+release 12's recipe; 2,385 bytes from release 12's image. **Built at the desk and
+through the gate; release 12 is the image in the ECU.** (Built three times that night
+under the one number, as an image not yet in the car is: the first, `b829ab3c…`, had
+no RESTORE of the idle's setting; the second, `4582e5b0…`, had it with the tuning's
+part of bank 8 five bytes over its bound, `m59tune.END`, which `test_m59tune.py` caught
+and the gate had passed — `docs/proposals.md`, F17.) Made in one line:
+
+```
+python3 ecu/m59tune.py recipe NEW ORIG --from RELEASE_12 --release 13 --code 4
+    --stands tooth48+early30
+    --maps '{"fuel": {"1": {"idle": [131, 128], "2000": {"36": [131, 129], "43": [131, 130]}, ...}, ...},
+             "spark": {"5000": {"130": [60, 60], "140": [58, 58], "150": [57, 57], "160": [55, 55], "180": [52, 52]}},
+             "jump": [35, 8]}'
+    --why ".." --write
+```
+
+**The maps.**
+
+- **The idle's own four**: 128 / 131 / 137 / 132 on 1 / 2 / 3 / 4 for 131 / 127 / 136 /
+  134, the sum 528 as it was. From 0x6B2 the car's own trim stood on exactly that four
+  for the whole of `137`'s 26-minute stop and the second half of `136`'s second, cylinder
+  2 at its reach of four from 127 (`open.md` S1, *What the four ask for since release
+  12*). The trim's reach is counted from them, and 5555 on the display is them.
+- **The spark**: the main map's row at 5,000 rpm at the loads 130, 140, 150, 160 and
+  180 is 60 58 57 55 52 again, the original's and release 10's, for release 11's 61 59
+  58 56 53 (a recipe's `spark` cell is [the original's, the new one]). The rows at
+  4,000 and 4,600 rpm keep release 11's steps. **The spark by the intake air is
+  release 11's**, whose row at 5,000 rpm stands a step lower from 20 °C on than
+  release 10's: in such air the spark at 5,000 rpm is now a step later than release
+  10's was, which nobody asked for and which costs 0.3 to 0.5 % of torque there. Left
+  so: release 11 took that step for the knock in warm air at 4,572 rpm, which is
+  weighed between the rows at 4,000 and 5,000 (*Release 11*, above), and a step
+  later in warm air is the cautious side.
+- **The fuel off the idle**: in the rows at 2,000, 3,000 and 4,000 rpm, at the load
+  columns 36 and 43, cylinder 4 has +2 and +1 and cylinder 1 −2 and −1 (a `fuel` cell
+  is [the byte in `from`'s map, the new one]). Between 43 and the column at 50 the
+  ECU's own interpolation fades it out; from 50 up, where 5th at 65 to 85 km/h runs
+  and `probedrive.py` read the mixture level, nothing moves. The row at 1,480 rpm is
+  the idle's side and untouched. The four's sum is the same in every cell.
+- **`jump`**, new in a recipe's `maps` (`m59img.jump_cells`): the lambda loop's jump in
+  the two cells the warm idle runs between, `0xA5E7`–`0xA5E8`, [the original's 35, the
+  new one] — here 8 for `swing6`'s 20, the ramp's two left at 6 (*The lambda
+  controller*). An even 4 to 34: the code keeps 2 × ⌊raw / 2⌋, and a jump of nought is
+  a loop that only ramps.
+
+**The image's own setting** is `tooth48+early30`, 49 in `0x06CBD` for 1: the last
+tooth's law as on release 12 and the injection ended thirty teeth earlier, standing at
+the idle with the pedal let go (*The injection's end*, above). Nothing of the code
+moves for it. `--stand tooth48` is release 12's idle, `--stand 0` release 11's.
+
+**The code**, version 4 of `tel9_code.json` (7,940 bytes in 26 runs; versions 1 to 3,
+releases 10 to 12, are what they were, byte for byte):
+
+- **The trim's rule** (`m59tel.RULE_13`; the routine now at `0x230A0`: with its
+  three steps and its count by fours it is fifteen bytes more than stand free
+  before bank 8's frames, where it was):
+
+  | | release 12 | release 13 | |
+  |---|---|---|---|
+  | a window | 256 evaluations, 39 s | **64, some 10 s** | the count of evaluations goes up by four, and an evaluation is summed in 64ths of a unit for 16ths: a window's sum for the same mean roughness is the same number, so the targets' four words and every threshold keep their unit (4,096 a unit) |
+  | the dead band | 0.3 of a unit | **0.5** (2,048) | a quarter of the evaluations is twice the noise in a mean |
+  | a step | 1, or 2 from 0.9 apart | **1, 2 from 0.9, 3 from 1.3** (3,687, 5,325) | one more for each passed, and the most that leaves both inside the reach and the range |
+  | the reach | 4 steps | **6** | the range stays 124–140: from 137 cylinder 3 has three up |
+
+  Everything else is as it was: the roughest less its target fed and the smoothest
+  leaned, the four's sum unmoved, every step kept as a SAVE is, the targets (1 and 3
+  at −0.3), the limits of speed, the settling, the requests that switch it off.
+  **Replayed** (`cylfuel.py trim CAPTURE... --release 13 --centre 1=128 2=131 3=137
+  4=132 --target 1=-0.3 3=-0.3`) on the 29 warm stops of `115`–`138`: the four 0.093
+  of a unit from their targets for 0.145 with release 12's centre and rule, 0.147 for
+  0.231 over a stop's first three minutes, twice the steps an hour (75 for 38).
+  *The table above said of a window of 64 that it chases the noise*: that was at a
+  dead band of 0.3, five times the steps for nothing; at 0.5 it is twice the steps
+  and a third of the distance gone.
+- **The clearing's frame** (`CLRFAULT` on 0x6B8, bank 5): before the key's first byte
+  is compared, the object's configuration has to say eight received bytes (`8x`), as
+  every request of the fuel's, the tuning's and the trial's is held (the audit's
+  A016.4, `docs/proposals.md`'s C21). A frame of seven could else pass on a last `T`
+  left in the object by a clearing before it. **Run on the whole image at the desk**
+  (the gate's requests): frames of 7, 8, 7 and 3 bytes of the key, a wrong key and 8
+  again clear 0, 1, 1, 1, 1 and 2 times on release 13 — **and 0, 1, 2, 3, 3 and 4 on
+  release 12**: behind one whole clearing every frame that brings the key's first
+  bytes passes there, the object holding the rest. Nothing on this bus sends 0x6B8
+  but the tools and the converter's gesture, which send eight.
+- **The front probe's threshold as a setting** (`m59try.py`, bit 6). The lambda
+  controller compares the probe's byte with `0x71A9` (125, 435 mV) at `0x4C71`; that
+  compare is now a call into the common area's last nineteen bytes (`0x06CED`), which
+  runs the very instruction where the setting in force has no bit 6, and else goes
+  on into bank 9: **138 (500 mV), or 148 (550 mV) with bit 2, while the car stands at
+  the idle with the pedal let go and the trial's cells are whole; 125 everywhere
+  else.** The flags come back as the compare leaves them, and of the registers only
+  those the controller loads anew before it reads them are used. Higher, rich is seen
+  later and lean sooner: the mean mixture goes richer, the loop's turn no longer.
+  **Off by itself**: no recipe's own setting has the bit. An image before release 13
+  refuses a request with it, and `tools/ecutry.py` does not send one there.
+  **The image on the desk's engine** (`m59loop.py`, the lambda loop closed, burns
+  without scatter, 30 s a setting): lambda 0.9993 with the image's own setting,
+  **0.21 % richer from 500 mV and 0.42 % from 550 mV**, the loop's turn 2.06, 2.10
+  and 2.10 s, the idle within a rpm. *What this probe makes of it only the car
+  says* (`plan.md`, *Release 13*, 9); `tools/abtest.py` prints the controller's
+  mean under each setting of an order and the shift between them.
+- **The kept setting dropped by a request** (`m59try.OP_RESTORE`; *The order*, above):
+  nine instructions in bank 9's part, 28 bytes; the tuning's dispatch in bank 8, which
+  fills its room to the byte, takes TRY, STAND and RESTORE as one range of operations
+  in the ten bytes the first two took. **Why**: release 13 is the first image whose own setting is not
+  release 12's, and the converter's parking-brake gesture asked for "the law on" by
+  the value 1; with a RESTORE it asks for "the image's own" and every later default
+  — another injection end, another threshold — needs no new converter.
+
+**What reads it**: `m59tel.trim_rule(13)` in `tools/livepage.py` (the window's 64, the
+dead band, the track's six steps) and in `cylfuel.py trim --release 13`;
+`tools/firstlook.py --release 13` expects 49 in force and none kept;
+`tools/ecufuel.py`, `ecutune.py` and `ecutry.py` take `--release 13`, and
+`ecutry.py --restore` sends the new request. **The converter needs its 9.1 with
+it** (canfuel's `changelog.md`; flashed after this image's write and its drive,
+*the owner's* order — `docs/engine-health/plan.md`): 7.x to 9.0 show "not known"
+for a byte five or six steps out, where 9.1 shows a 1 or a 9, and 9.0's parking
+brake asks for `tooth48` alone, where 9.1 sends the RESTORE — a gesture not made
+on this image before 9.1.
 
 ## The whole ECU at the desk — `m96cpu.py`, `m59ecu.py`, built 23/12/2026
 
@@ -7467,15 +7621,16 @@ nothing**: the desk then leaves injections and sparks out. With `M59_DESK_EXTRAS
 | the start | the RAM all `00`, all `FF` and three times noise: no reset, the factory's frames at their rate, 0x6B2 whole with the image's four, and those four fed; from release 11 page 9 of 0x6B6 says the same four |
 | the speeds | to 6,200 rpm and back to a stop, a light load and full throttle, the original run beside: no reset; a pass keeps its 10 ms wherever the original's does, and under 5,000 rpm takes 0.8 ms more than its own at the most where that does not; the factory's four frames with every pass, each of ours its share of them; the engine speed right on 0x280 |
 | the interrupts | before the start with every request, at the idle, driving: each instruction of ours stepped by itself, two interrupts brought forward behind it; nothing written outside our cells, no register of ours changed under it, the stack's depth |
-| the requests | good ones taken; out of range, a wrong CRC, a byte short not; a SAVE and a KEEP there at the next start |
+| the requests | good ones taken; out of range, a wrong CRC, a byte short not; a SAVE and a KEEP there at the next start; **the clearing's frame**: whole it clears, short it does not, and from release 13 not behind a whole one either |
 | the kept RAM | every bit of the records turned, one at a time, between two starts: the saved four or the image's, never others |
-| a SAVE, a KEEP and a STAND cut off | the ignition lost behind every write: the old or the new, nothing between |
+| a SAVE, a KEEP and a STAND cut off | the ignition lost behind every write: the old or the new, nothing between; from release 13 a RESTORE of the idle's setting cut off the same: the kept one or the image's own |
 | off the bus | the controller off and back, each bit of the status turned meanwhile: 0x6B2 back, whole, the image's four fed |
-| the trim | a window run through on an uneven crank: one step, fed and kept (from release 11 of one or two bytes) |
+| the trim | a window run through on an uneven crank: one step, fed and kept (from release 11 of one or two bytes, from release 13 of one to three, the window the release's own) |
+| the probe's threshold (an image that has it; from release 13) | the image whole with the desk's engine at its warm idle (`m59loop.py`), the lambda loop closed, 30 s each: its own setting, then 500 and 550 mV kept beside it — each richer than the one under it by 0.05 % of lambda at least, the higher by 1.5 % at most, the idle within 10 rpm, the loop's turn within 30 %, the probe over 435 mV in 25 to 80 % of the strokes, the setting in force, no reset |
 | spark and fuel | at the coils and the injectors, 40 points of engine speed, load and plate — the pedal released on both sides of the overrun's cut, a light and a middling pedal, full throttle at the car's own loads, `A6` 130 to 148 from 2,500 rpm — beside the image in the car: 0.4° and 0.6 %, under one step of a spark map and one of a fuel map; where the two may differ is said by `--changes`: engine speeds, or `maps` — everywhere, by as much as the two images' own maps say at that point and no more |
 | the moved cells | every cell the image moves in the main spark map, in the spark's by the intake air and in the four of the fuel, against the image in the car and against the original, stood on by both images side by side: the spark and each injection apart by what the maps say, the same 0.4° and 0.6 %. A cell the ECU does not go to is read as near as it goes and named with its share; one moved against the image in the car that `--changes` is quiet about fails |
 | the tuning | a step asked for over CAN measured at the coils and the injectors, where it should be and nowhere else |
-| the idle's settings (an image that has them; from release 12) | every instruction of theirs with an interrupt behind it; each spark at the idle held to the formula by five settings, at two loads and at 7 V, one spark to a mark, and over 1,024 rpm to nothing; the image's own in force with none kept, another kept over the key and 0 as well, a kept one damaged; an order in its turns, its ends and its refusals; a start to a stall with `tooth48`, with the earlier injection beside it and at 7 V: as many sparks and injections as at 0. **An image is read beside another and by its maps at the setting it runs in the car**; 0 is asked for first only where that has a part in the spark, the pedal released under 1,024 rpm |
+| the idle's settings (an image that has them; from release 12) | every instruction of theirs with an interrupt behind it; each spark at the idle held to the formula by five settings, at two loads and at 7 V, one spark to a mark, and over 1,024 rpm to nothing; the image's own in force with none kept, another kept over the key and 0 as well, a kept one damaged; an order in its turns, its ends and its refusals; **from release 13 the probe's compare stepped by both of its thresholds among the instructions with an interrupt behind them, and the RESTORE: the kept setting dropped for the image's own at once and at the next start, in an order too, a damaged one's mark with it, refused with a byte behind it and rolling — and refused by release 12, which has none**; a start to a stall with `tooth48`, with the earlier injection beside it and at 7 V, **and with the setting the image runs by itself at both supplies**: as many sparks and injections as at 0. **An image is read beside another and by its maps at the setting it runs in the car**; 0 is asked for first only where that has a part in the spark, the pedal released under 1,024 rpm |
 | a pass in time | 5,250 and 6,150 rpm at full throttle: a pass no more than 0.8 ms over the original's, no reset |
 | an upshift | at four moments of the slow loop: 6,000 rpm, the plate shut 0.4 s, 4,600 rpm; how long the load is cut to an old cap is said, and fails where the image before was not cut |
 
@@ -7567,21 +7722,34 @@ not see it. Its first whole run failed release 12 in the four checks of the kept
 damaged: again the gate's own fault, which had forgotten that a foreign window ends at
 0. Each turned bit is now held to the one setting the rule gives it, and three images
 doctored for it are caught, two of which the first form let through.
+**Format 7** (26/12/2026): the front probe's threshold as a setting — the first check
+that runs the image with the desk's engine and its lambda loop closed — the trim's
+window and step by the release's own rule, the raised threshold's code among the
+instructions stepped with an interrupt behind each, the clearing's frame whole and
+short among the requests, a start to a stall with the image's own setting, and the
+RESTORE of the idle's setting in the order's check, under the interrupts and cut off
+by the ignition.
 
 **What a verdict of format 3 did not cover** (releases 9, 10 and 11 had one): the
 loads of full throttle from 3,000 rpm, `A6` over 110, and with them every cell from
 120 on that releases 10 and 11 move; the maps' rows between the gate's eight engine
 speeds; the spark of an engine that does not knock.
-**Releases 10, 11 and 12 have passed format 6**, 53 checks of 53 each. Release 9's verdict
-is still of format 3, and `flash_m59.py` refuses an image whose verdict is not of the
-present format.
-**What format 6 still leaves**: the cells the ECU does not come near enough to, read with
+**Releases 10, 11, 12 and 13 have passed format 7**, 56 checks of 56 each (26/12/2026, one
+after the other on the gate as it stands; releases 10 to 12 had passed format 6, 53 of
+53). Release 9's verdict is still of format 3, and `flash_m59.py` refuses an image whose
+verdict is not of the present format.
+**What the gate does not look at**: where an image's code lies in the flash. Release 13's
+second build had its part of bank 8 five bytes over its bound and passed all 56;
+`test_m59tune.py` caught it (`docs/proposals.md`, F17). The desk's tests are run on a
+build before the gate is.
+**What format 7 still leaves**: the cells the ECU does not come near enough to, read with
 less than half their share, where a step too much in the map would stay under the limit
 (of the 39 moved in release 11's main spark map nine: five at a load of 180, over the
 cap, four of the row at 6,520 rpm, over the limiter); the other tables a recipe moves
 (the released pedal's spark, the idle's, the cap, the lambda gains, the throttle
 model), which the 40 points and the upshift stand on, not cell by cell; the lambda loop
-at work; a cold engine; the air's pulsing; and what the engine makes of it.
+at work, but for the probe's threshold on the desk's engine; a cold engine; the air's
+pulsing; and what the engine makes of it.
 
 ## The procedure
 

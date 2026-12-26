@@ -577,7 +577,7 @@ Against release 12's rules, two hours of the twin a rule:
   ninth tenth (1,500 to 3,500 rpm), so the idle is where a threshold is nearest
   the plateau.
 - **Nothing here is an image.** C51 and C56 of `docs/proposals.md` that day; in the next
-  image since its evening (`docs/engine-health/plan.md`, *The next image*, 8 and 9).
+  image since its evening (`docs/engine-health/plan.md`, *Release 13*, 8 and 9).
 
 `lab/burn-net.json` (26 kB) keeps the network, the seventeen taught without one
 capture, the score, the first network's score and the first table above;

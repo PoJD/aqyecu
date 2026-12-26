@@ -17,6 +17,7 @@ SHA-256. The images before that go by the recipe's name.
 
 | Release | Recipe | SHA-256 | In the car | First capture |
 |---|---|---|---|---|
+| **13** | `cylh-adv8-swing6-jump8-throttle-gate-wot6-air2-target-closed-cut-cap-tooth-early-vent-tel9` | `19f75bf9…3ce9` | **built 26/12/2026, not written** | |
 | **12** | `cylg-adv8-swing6-throttle-gate-wot5-air2-target-closed-cut-cap-tooth-vent-tel9` | `1adba47d…be3f` | **25/12/2026, about 03:14 — in the ECU now**, with the converter's 8.0 | `133` (the engine stopped) |
 | **11** | `cylg-adv8-swing6-throttle-gate-wot5-air2-target-closed-cut-cap-tel9` | `829d277f…71b1` | 24/12/2026, 03:38, with the converter's 7.3 | `131` (the engine stopped) |
 | **10** | `cylb-adv8-swing6-throttle-gate-wot4-air-target-closed-cut-cap-tel9` | `3a341476…a590` | 23/12/2026, 22:12, with the converter's 7.1 | `117` (the engine stopped) |
@@ -80,6 +81,85 @@ about 0.8 % of fuel.
 ## Next — not cut yet
 
 Nothing.
+
+---
+
+## Release 13 — built 26/12/2026, not written
+
+SHA-256 `19f75bf9dfdf72603f5d745ed1429bb5dbb40d5d10ccacd63a50d120b1743ce9`; 2,385
+bytes from release 12. **Everything the readings of release 12's drives asked
+for, in one image** (*the owner*, 26/12/2026; `docs/engine-health/plan.md`, *Release
+13*): the trim given room and speed, a step of spark taken back where it knocked,
+a little fuel back to cylinder 4, the idle's injection ended earlier, the lambda loop's
+jump smaller, and a richer idle there to be tried. Built at the desk and through the
+gate; **release 12 is in the ECU until this one is written**. (Built three times that
+night under the one number: the first, `b829ab3c…8f5c`, had no RESTORE; the second,
+`4582e5b0…6d25`, had its code five bytes over its room in bank 8.)
+
+- **The trim starts from where the four have been asking to be**: the idle's own
+  bytes 128 / 131 / 137 / 132 for 131 / 127 / 136 / 134. Since release 12 the trim
+  stood four steps out on cylinder 2 for most of two warm stops (`136`, `137`) and
+  could go no further.
+- **It may go six steps from them for four**, and no byte past 124 to 140 as before:
+  from 137 cylinder 3 has three steps up.
+- **It judges four times as often and steps by how far apart the cylinders stand**:
+  every 64 evaluations of each cylinder (some ten seconds) for 256, one step where
+  the roughest and the smoothest stand 0.5 of a unit apart, two from 0.9, three from
+  1.3. Replayed on the 29 warm stops of `115`–`138` the four stand a third nearer
+  their targets, and over a stop's first three minutes two fifths nearer. The dead
+  band is 0.5 for 0.3: a shorter window is a noisier one.
+- **The spark at 5,000 rpm is one step later again at full throttle**, from a load of
+  130 up: release 10's row. On release 12's drive cylinders 2 and 3 knocked there
+  seventeen times in air under 12 °C. The rows at 4,000 and 4,600 rpm keep what the
+  search over CAN found, and the intake-air map is release 11's — so **in air of 20 °C
+  and over the row at 5,000 rpm now stands a step later than release 10's did**
+  (some 0.3 to 0.5 % of torque there, in warm air alone).
+- **Cylinder 4 gets a little fuel back at a light load**: two steps at the load 36 and
+  one at 43, from 2,000 rpm up, taken from cylinder 1. With four steps less off the
+  idle its mixture was level and the cylinder ran rougher under a light pedal. From a
+  load of 50 up — 5th at 65 to 85 km/h — the maps are release 11's.
+- **The idle's injection ends thirty teeth of the crank earlier**, by itself: the
+  image's own setting is `tooth48+early30` for `tooth48`. Standing at the idle with
+  the pedal let go alone, as on release 12, where it was one of the settings to try;
+  one order there (`138`) had the steps 3 % smaller, not decided. **`tooth48` alone is
+  one request away, without a write** (`tools/ecutry.py --stand tooth48 --confirm
+  --persistent --release 13`), release 11's idle another (`--stand 0`), and an order
+  sets any two against each other as before.
+- **The lambda loop's jump at the idle is 8 for 20** (the ramp stays 6): the third
+  step the same way. The mixture swings less far at each turn of the loop, the turn
+  takes a little longer. *Modelled*: the idle's slow swing some 8 % smaller, nothing
+  else.
+- **A richer idle can be tried, off by itself**: two new settings, `rich500` and
+  `rich550`, make the lambda controller take the front probe for rich from 500 or
+  550 mV for the image's 435, **only while the car stands at the idle with the pedal
+  let go**; everywhere else, and with nothing asked, the threshold is the image's.
+  The idle then runs a little richer — at the desk, the image with its engine,
+  0.21 and 0.42 % — which is what the weak strokes go with. How much it is on this
+  car's probe only an order says (`tools/abtest.py` prints the lambda controller's
+  mean under each setting: the difference is the shift). **Nothing of it is kept
+  before an order has shown the shift**; never for an emissions test.
+- **The clearing of the fault memory over CAN is taken only as eight received
+  bytes**, as every other request already was (the audit's A016.4). At the desk
+  release 12 clears again on a frame of seven bytes, or of three, that comes behind a
+  whole clearing; release 13 does not. Nothing on the car's bus sends such a frame.
+- **The idle's kept setting can be dropped by a request, RESTORE** (*the owner*,
+  26/12/2026: the converter is not to be rebuilt whenever an image's default
+  changes): whatever was kept is gone and the image's own setting is in force, at
+  once and at every later start — the same request on this image and on every later
+  one, whatever its own setting is. `tools/ecutry.py --restore --confirm --persistent
+  --release 13` sends it. Release 12 has no such request and refuses it.
+- **What the tools and the display need**: `--release 13` on every line at the car.
+  **The converter's 9.1 goes with it** (canfuel's `changelog.md`), **flashed after this
+  image's write and its drive** (*the owner's* order): CylConfig's digits 1 and 9 stand
+  for four steps and more — 9.0 says "not known" at a fifth step — and its parking
+  brake's gesture brings the law back with the RESTORE, where 9.0 asks for `tooth48`
+  alone, without the earlier injection: **until 9.1 that gesture is not made on this
+  image**.
+- **At the desk** (`README.md`, *The gate before a write*): the gate's 56 checks of
+  56 passed on it beside release 12, the trim's step of three, the probe's threshold
+  on the desk's engine, the clearing's frame of seven bytes and the RESTORE, cut off
+  by the ignition too, among them.
+- **Rollback: release 12**, by a write; the converter's 9.1 stays.
 
 ---
 

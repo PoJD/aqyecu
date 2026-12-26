@@ -413,6 +413,14 @@ and 8u's gauge for M5 by opportunity; Step 3's soak of 3's and 4's
 chambers and ports (repair A) and EPR flush in the spring. Step 4, the
 meter's plug measured from behind, was dropped 16/12 (*the owner*: the
 two states are the ECU's cap), and M2's one planned test with it.
+**Release 13, built 26/12 and not written** (`plan.md`, *Then — release 13
+written*), **touches the idle's mixture in two places**: the lambda loop's
+jump at the idle 8 for 20, which moves the swing and not the mean; and a
+setting, off by itself, that takes the front probe for rich from 500 or
+550 mV at a standing idle — **a setting like that, once kept, would move
+the idle cell by its shift** (0.2 to 0.4 % richer on the desk's engine),
+so a 032 read with one kept says so beside the figure. The write resets
+032 like every write.
 
 **29/11**: an oil leak at the oil cooler's line by the sump (`open.md`
 S28, *owner*) — not the breather's path; nothing here.
@@ -1085,7 +1093,10 @@ need by the air's flow*); the idle's flow, where this claim has its error, stand
 - **The remap's MAF scaling**, and the map at idle (C22, C23).
 - **The meter's plug and the ECU's earth as a steady offset** (C27; its
   varying form is M2).
-- **The probes' wiring and sockets** (C31), **the old probes** (renewed
+- **The probes' wiring and sockets** (C31; **asked again 26/12 and read on
+  `136`**: the front probe 0 mV in the overrun's fuel cuts and 880 mV at
+  full throttle, the rear 10 and 820 — no offset and no squeezed range,
+  `refuted.md` C31), **the old probes** (renewed
   10/11; **both probes alike off true**, H11, settled 1/12 after the new
   rear probe of 30/11, C32), **the old injectors and the old MAF** (both
   renewed in September and the cell as before), **the fuel itself**

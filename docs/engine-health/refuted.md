@@ -1791,6 +1791,19 @@ else had moved.
 pins and their insulation (left to 6n, `open.md`, *Kept for later*, with the ECU's plug
 off); a glitch shorter than VCDS's sample; both probes reading alike
 off true (H11, settled 1/12 after 8e's new rear probe, C32).
+**The probes' two ends, a month on** (26/12, *the owner's* question while release 13's
+probe threshold was chosen: he still suspects the corroded wiring, and could it move the
+whole reading one way; `136`, the ECU's own frames, a scratch script). *Measured*: in
+31 fuel cuts of 3 s and more the front probe stands at **0 mV** at the median (5 to 95 %:
+0 to 35) and the rear at 10; in 18 full-throttle pulls the front at **880 mV** (820 to
+895) and the rear at 820 (780 to 835); at the warm idle both swing between some 100 and
+700 mV. **So no offset upwards and no squeezed range is seen**: a series resistance or a
+shifted earth would lift the lean end or lower the rich one. *Reasoned*, what this does
+not see: a leak to earth that acts only on a cooler probe, at the idle — and that would
+read lean and drive 032's idle cell up, where it is negative. **The measurement that
+decides is an ohmmeter on the unplugged sockets** (the probe's signal and its earth to
+the ECU's pins, and each to the body), not a drive. No mark changed, nothing reopened.
+
 **What would revive it:** 032's idle cell moving to near zero and
 staying there with nothing else changed, or a probe code; the scatter
 off idle changing at a light load after work on the probes' wiring.

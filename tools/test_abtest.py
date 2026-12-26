@@ -154,6 +154,36 @@ class OnTheCarsOwnIdle(unittest.TestCase):
             at = next(i for i, x in enumerate(lines) if row in x)
             self.assertTrue(lines[at + 1].strip().startswith(words), lines[at:at + 2])
 
+    def test_the_lambda_controller_is_read_and_a_threshold_of_the_probes_named(self):
+        """Release 13's `rich...` settings: the controller's mean under
+        each setting is a row of every report, and where the two settings
+        differ in the probe's threshold the line under it says that B less
+        A is the mixture's shift -- here on an idle nothing was changed in,
+        so next to none."""
+        for name, row in (("same", "the lambda controller, %"), ("calm", "lambda regulátor, %")):
+            lines = self.said[name][1]
+            at = next(i for i, x in enumerate(lines) if row in x)
+            self.assertNotIn("práh sondy", lines[at + 1])
+            self.assertNotIn("the probe's threshold", lines[at + 1])
+        own, rich = m59try.parse("tooth48+early30"), m59try.parse("tooth48+early30+rich550")
+        path = os.path.join(self.dir.name, "rich_z1.txt")
+        ordered(DRIVE, path, STAND, BLOCK, BLOCKS, 1.0, a=own, b=rich)
+        for lang, row, words in (("en", "the lambda controller, %", "(the probe's threshold: the idle in B on "),
+                                 ("cs", "lambda regulátor, %", "(práh sondy: volnoběh v B o ")):
+            text = io.StringIO()
+            abtest.report([path], lang=lang, out=text)
+            lines = text.getvalue().splitlines()
+            self.assertIn("A tooth48+early30 against B tooth48+early30+rich550", lines[0])
+            at = next(i for i, x in enumerate(lines) if row in x)
+            a, b, d = (float(v.replace(",", ".")) for v in lines[at].split("%")[1].split()[:3])
+            self.assertAlmostEqual(b - a, d, delta=0.011)
+            self.assertLess(abs(d), 0.3)
+            self.assertTrue(lines[at + 1].strip().startswith(words), lines[at:at + 2])
+        self.assertEqual((abtest.richer((own, rich), 0.25), abtest.richer((own, own | 2), 0.25),
+                          abtest.richer((own | m59try.RICH, rich), -0.1, "cs")),
+                         ("the probe's threshold: the idle in B on +0.25 % of fuel against A (+ = richer)", None,
+                          "práh sondy: volnoběh v B o -0,10 % paliva proti A (+ = bohatší)"))
+
     def test_the_frames_report_says_the_order_in_a_line(self):
         text = io.StringIO()
         ecuframe.report_trials(ecuframe.read_both(self.path["same"])[2], out=text)

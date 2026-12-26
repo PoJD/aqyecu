@@ -36,7 +36,7 @@ class Port(TunePort):
 
     def write(self, data):
         req = bytes.fromhex(data[5:21].decode()) if data.startswith(b"t6B88") else bytes(8)
-        if req[1] not in (m59try.OP_TRY, m59try.OP_STAND) or not self.takes:
+        if req[1] not in (m59try.OP_TRY, m59try.OP_STAND, m59try.OP_RESTORE) or not self.takes:
             return super().write(data)
         self.sent.append(bytes(data))
         self.pending += b"z\r"
@@ -101,6 +101,7 @@ def args(*argv):
     """`ask_of()` of a command line."""
     pair = list(argv[1:3]) if argv[0] == "--try" else None
     ns = type("A", (), dict(stop=argv[0] == "--stop", stand=argv[1] if argv[0] == "--stand" else None,
+                            restore=argv[0] == "--restore",
                             pair=pair, block=float(argv[3]) if len(argv) > 3 else ecutry.BLOCK_S,
                             blocks=int(argv[4]) if len(argv) > 4 else 64))
     return ecutry.ask_of(ns)
@@ -226,6 +227,61 @@ class TheRequests(unittest.TestCase):
             self.assertEqual((code, port.sent), (2, []), text)
             self.assertIn(why, text)
 
+    def test_the_probes_threshold_only_to_an_image_that_has_it(self):
+        """`rich500` and `rich550` are settings from release 13 on: to
+        release 12, whose code would refuse them, nothing is sent."""
+        self.assertEqual((m59try.parse("tooth48+early30+rich500"), m59try.parse("tooth48+early30+rich550")),
+                         (113, 117))
+        for ask in (args("--stand", "tooth48+rich500"), args("--try", "tooth48", "tooth48+rich550")):
+            port = Port(rpm=800.0)
+            code, text = run(port, ask, running=True, persistent=True)
+            self.assertEqual((code, port.sent), (2, []), text)
+            self.assertIn("release 12 has no tooth48+rich5", text)
+            self.assertIn("a setting from release 13 on", text)
+        # release 13 is asked, and takes it: an order of the image's own against 550 mV
+        own = m59try.parse("tooth48+early30")
+        port = Port(rpm=800.0, release=13, own=own)
+        code, text = run(port, args("--try", "tooth48+early30", "tooth48+early30+rich550"),
+                         running=True, release=13)
+        self.assertEqual((code, len(port.sent)), (0, 1), text)
+        self.assertIn("tooth48+early30+rich550", text)
+        port = Port(rpm=800.0, release=13, own=own)
+        code, text = run(port, args("--stand", "tooth48+early30+rich500"), running=True, persistent=True,
+                         release=13)
+        self.assertEqual((code, port.order.kept), (0, m59try.pair(113, 13)), text)
+
+    def test_a_restore_is_the_images_own_whatever_it_is(self):
+        """From release 13: the kept setting dropped, no setting named. An
+        image before it is not asked -- its own is asked for by name."""
+        own = m59try.parse("tooth48+early30")
+        self.assertEqual(args("--restore")[:2], (m59try.OP_RESTORE, (0, 0, 0, 0)))
+        for kept, rpm in ((0, 0.0), (1, 0.0), (0, 800.0), (117, 800.0), (None, 0.0)):
+            port = Port(release=13, own=own, kept=kept, rpm=rpm)
+            code, text = run(port, args("--restore"), running=bool(rpm), release=13)
+            self.assertEqual((code, port.sent), (2, []), text)
+            self.assertIn("needs --persistent", text)
+            code, text = run(port, args("--restore"), running=bool(rpm), persistent=True, release=13)
+            self.assertEqual((code, len(port.sent), port.order.kept), (0, 1, (0, 0)), text)
+            self.assertEqual(bytes.fromhex(port.sent[0][5:21].decode())[:6],
+                             bytes((m59tune.KEY, m59try.OP_RESTORE, 0, 0, 0, 0)))
+            self.assertIn("ACCEPTED: setting tooth48+early30; kept nothing, the image's own", text)
+        # in an order: it ends, and the image's own stands
+        port = Port(release=13, own=own, kept=0, rpm=800.0)
+        self.assertEqual(run(port, args("--try", "0", "tooth48"), running=True, release=13)[0], 0)
+        code, text = run(port, args("--restore"), running=True, persistent=True, release=13)
+        self.assertEqual((code, port.order.runs, port.order.now), (0, False, own), text)
+        # release 12 has none: nothing sent, and its own named
+        port = Port()
+        code, text = run(port, args("--restore"), persistent=True, release=12)
+        self.assertEqual((code, port.sent), (2, []), text)
+        self.assertIn("release 12 has no RESTORE (release 13 on)", text)
+        self.assertIn("--stand tooth48", text)
+        # the car moving: refused by the ECU, and said so
+        port = Port(release=13, own=own, kept=0, rpm=800.0, kmh=3.0)
+        code, text = run(port, args("--restore"), running=True, persistent=True, release=13)
+        self.assertNotEqual(code, 0, text)
+        self.assertEqual(port.order.kept, m59try.pair(0, 13))
+
     def test_what_the_ecu_made_of_it_is_said_as_it_is(self):
         ask = args("--stand", "early10")
         for port, why in ((Port(takes=False), "NOT TAKEN IN"), (Port(dies=True), "NO ANSWER"),
@@ -251,7 +307,8 @@ class TheRequests(unittest.TestCase):
         self.assertEqual(run(Port(release=11), confirm=False, expect=0)[0], 1)
 
     def test_what_is_no_setting_is_refused_at_the_line(self):
-        for argv in (["--try", "0", "tooth50"], ["--try", "0", "64"], ["--stand", "early7"],
+        for argv in (["--try", "0", "tooth50"], ["--try", "0", "128"], ["--stand", "early7"],
+                     ["--stand", "rich600"], ["--try", "0", "half+rich500"],
                      ["--try", "0", "1", "--blocks", "7"], ["--try", "0", "1", "--blocks", "66"],
                      ["--try", "0", "1", "--block", "700"], ["--try", "0", "1", "--block", "0"],
                      ["--try", "0", "1", "--block", "-23"], ["--try", "0", "1", "--block", "nan"],

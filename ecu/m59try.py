@@ -18,10 +18,15 @@ recipe's `stands`):
   mark is quicker or slower than the half turn the stabiliser's time was
   made of, the wheel's own error of that tooth (`WHEEL`) taken off, held
   to `REACH`, and nothing from `TOP` up;
-* bit 2 the stabiliser's three curves halved round 128;
+* bit 2 the stabiliser's three curves halved round 128 -- without bit 6;
 * bits 5-3 the end of the injection `TEETH` teeth of the wheel earlier,
   standing at the idle alone;
-* bits 7-6 nought: a request with one of them is refused.
+* bit 6, from release 13 (`RICH_FROM`; to release 12 nought, a request
+  with it refused): the lambda controller takes the front probe for rich
+  from a higher voltage, standing at the idle alone -- `RICH_AT`, 500 mV
+  without bit 2 and 550 with it, for the image's own 435; the curves are
+  then not halved;
+* bit 7 nought: a request with it is refused.
 
 **The order**: a request TRY names two settings A and B, a block's length
 and how many blocks; the ECU goes through them by itself, block n with A
@@ -71,9 +76,16 @@ from m96asm import Asm  # noqa: E402
 # ---- the setting
 GAINS = (0, 12, 8, 16)            # us a quarter rpm, by the setting's bits 1-0: 48 us
 #                                   (0.23 degCA) a rpm, 32 and 64
-HALF = 0x04                       # the curves halved
+HALF = 0x04                       # the curves halved -- where `RICH` is not set
 TEETH = (0, 3, 5, 10, 15, 20, 30, 40)     # of 6 degCA, by bits 5-3
-MOST = 64                         # settings: 0 to 63
+RICH = 0x40                       # the front probe's threshold raised (release 13 on), and
+RICH_AT = (138, 148)              # the byte it is compared with then: without bit 2, with it
+#                                   (5 mV a count over 38: 500 and 550 mV)
+RICH_OWN = 125                    # the image's own, 435 mV (0x71A9), in the original and every
+#                                   image built from it: compared everywhere else, and by itself
+RICH_FROM = 13                    # the first release whose code knows `RICH`
+MOST = 128                        # settings: 0 to 127 (to release 12 `MOST_12`)
+MOST_12 = 64
 WHEEL = (95, -16)                 # quarters of a rpm by which the wheel itself makes the last
 #                                   tooth quicker than the half turn: at places 0 and 2 of
 #                                   the firing order -- cylinders 1 and 4, the first whole
@@ -112,6 +124,12 @@ MEND = 0xFF                       # bank 9's part called for a pair that does no
 
 # ---- the requests: `m59tune.request(op, number, ...)`
 OP_TRY, OP_STAND = 0x74, 0x75     # A, B, the length, the blocks (all nought: stop); a setting
+OP_RESTORE = 0x76                 # four noughts behind it: the kept setting dropped, the image's
+#                                   own in force at once and at every later start -- whatever
+#                                   that is, so that who asks need not know it (the owner,
+#                                   26/12/2026: the converter not rebuilt for an image's new
+#                                   default), as the fuel's RESTORE gives the image's own four
+RESTORE_FROM = 13                 # the first release whose code takes it; to 12 refused
 UNIT = 256                        # passes a unit of the length: 2.56 s
 MOST_BLOCKS = 64                  # an even number, 2 to this
 IDLE_LEAST = 10                   # the engine speed's units (400 rpm): under it no idle
@@ -130,6 +148,9 @@ TOOTH = 0x0FCB0                   # bank 3, behind the ECU's own code
 INJECT = 0x13D30                  # bank 4, the same
 LAW = 0x22870                     # bank 8, before `m59tel.SEL`
 ORDER = 0x25A40                   # bank 9, behind the ECU's own code
+RICH_STUB = 0x06CED               # the common area's last 19 bytes, behind `m59tel.TRAMP`
+RICH_CALL = 0x01                  # what bank 9's part is called for from there: no request's
+#                                   operation, not `MEND`, no setting with an order running
 #: the original's bytes where this part comes in
 TOOTH_HOOK, TOOTH_OLD = 0x0F3E2, bytes.fromhex("4D0800F8F4")    # MULU F4,F8,#0008
 TOOTH_ON = 0xF3FF                 # the logical address the law goes on at, past the limits
@@ -137,6 +158,10 @@ INJECT_HOOK, INJECT_OLD = 0x106C6, bytes.fromhex("328B1A")      # JBC 8B,2,106E3
 INJECT_ON = (0xC6C9, 0xC6E3)      # bit set, bit clear
 LAW_HOOK, LAW_OLD = 0x213D0, bytes.fromhex("B30146D3F9")        # LDB F9,D346
 HALF_HOOK, HALF_OLD = 0x2146C, bytes.fromhex("B3011D00FB")      # LDB FB,001D
+#: the lambda controller's compare of the front probe's byte with its threshold, in
+#: the common area (README, *The update*): CMPB F0,04A9[24], and the JC behind it
+RICH_HOOK, RICH_OLD = 0x04C71, bytes.fromhex("9B25A904F0")
+RICH_BASE, RICH_CELL = 0x24, 0x71A9      # the register that holds 0x6D00; the threshold's cell
 FLAGS = 0xD346                    # the stabiliser's flags: bits 0-4 the ECU's, 5-7 nobody's
 CEE0, CA8E = 0xCEE0, 0xCA8E       # its time after the mark; the half turn's mean speed before
 CEDE = 0xCEDE                     # the coil's charge, us
@@ -157,36 +182,72 @@ RACE_NEW = bytes.fromhex(
 
 # ------------------------------------------------------------ the rules
 
-def setting(gain=0, half=False, teeth=0):
+def millivolts(byte):
+    """The front probe's byte (`C816`) in mV, as 033.2 shows it."""
+    return 5 * (byte - 38)
+
+
+RICH_MV = tuple(millivolts(b) for b in RICH_AT)
+
+
+def most(release=None):
+    """One past the highest setting an image of `release` takes: bit 6
+    from `RICH_FROM` on (None: the code as it stands here)."""
+    return MOST if release is None or release >= RICH_FROM else MOST_12
+
+
+def setting(gain=0, half=False, teeth=0, rich=0):
     """The byte for a gain in us a rpm (0, 32, 48, 64), the curves halved
-    or not, and the injection's teeth."""
+    or not, the injection's teeth, and the voltage the front probe is
+    rich from at the idle (0: the image's own; one of `RICH_MV`, and then
+    not `half`)."""
     if gain not in [4 * g for g in GAINS] or teeth not in TEETH:
         raise ValueError(f"a gain is one of {sorted(4 * g for g in GAINS)} us a rpm, "
                          f"the teeth one of {', '.join(map(str, TEETH))}")
-    return GAINS.index(gain // 4) | (HALF if half else 0) | TEETH.index(teeth) << 3
+    if rich and rich not in RICH_MV:
+        raise ValueError(f"the probe's threshold is one of {', '.join(map(str, RICH_MV))} mV")
+    if rich and half:
+        raise ValueError("`half` and a threshold of the probe's share a bit: one or the other")
+    return (GAINS.index(gain // 4) | (HALF if half else 0) | TEETH.index(teeth) << 3
+            | (RICH | (HALF if rich == RICH_MV[1] else 0) if rich else 0))
 
 
 def fields(s):
-    """(gain in us a rpm, the curves halved, the injection's teeth)."""
+    """(gain in us a rpm, the curves halved, the injection's teeth);
+    `rich()` has the fourth."""
     if not 0 <= s < MOST:
         raise ValueError(f"a setting is 0 to {MOST - 1}")
-    return 4 * GAINS[s & 3], bool(s & HALF), TEETH[s >> 3]
+    return 4 * GAINS[s & 3], bool(s & HALF) and not s & RICH, TEETH[s >> 3 & 7]
+
+
+def rich(s):
+    """The voltage the front probe is taken for rich from with setting
+    `s`, standing at the idle, mV: 0 the image's own."""
+    return RICH_MV[bool(s & HALF)] if s & RICH else 0
+
+
+def threshold(s, idle=True, whole=True, own=RICH_OWN):
+    """The byte the lambda controller compares the front probe's with
+    (`RICH_HOOK`): `RICH_AT`'s with `RICH` in the setting, the car
+    standing at the idle with the pedal let go and the engine started
+    (`idle`) and the setting's pair whole; the image's own else."""
+    return RICH_AT[bool(s & HALF)] if s & RICH and idle and whole else own
 
 
 def words(s):
     """A setting as the tools write it: "0", "tooth48", "tooth48+half",
-    "early10" ..."""
+    "early10", "tooth48+early30+rich550" ..."""
     if s >= MOST:
         return f"{s} (no setting)"
     g, half, teeth = fields(s)
     out = ([f"tooth{g}"] if g else []) + (["half"] if half else []) \
-        + ([f"early{teeth}"] if teeth else [])
+        + ([f"early{teeth}"] if teeth else []) + ([f"rich{rich(s)}"] if rich(s) else [])
     return "+".join(out) or "0"
 
 
 def parse(text):
     """`words()` read back; "tooth" alone is the middle gain."""
-    gain, half, teeth = 0, False, 0
+    gain, half, teeth, mv = 0, False, 0, 0
     for part in text.strip().lower().split("+"):
         if part == "0":
             continue
@@ -198,10 +259,13 @@ def parse(text):
             half = True
         elif name == "early" and n and not teeth:
             teeth = int(n)
+        elif name == "rich" and n and not mv:
+            mv = int(n)
         else:
             raise ValueError(f"{text!r} is no setting: 0, or of tooth32, tooth48, tooth64, "
-                             f"half, early{'|'.join(map(str, TEETH[1:]))}, joined by +")
-    return setting(gain, half, teeth)
+                             f"half, early{'|'.join(map(str, TEETH[1:]))}, "
+                             f"rich{'|'.join(map(str, RICH_MV))}, joined by +")
+    return setting(gain, half, teeth, mv)
 
 
 def kept_words(s):
@@ -300,8 +364,10 @@ class Order:
     """The order in Python, a pass at a time: what `NOW`, the block and
     the passes left are. `request()` as a frame taken, `step()` a pass."""
 
-    def __init__(self, release, kept=(0, 0), own=0):
-        self.release, self.kept, self.own = release, kept, own if own < MOST else 0
+    def __init__(self, release, kept=(0, 0), own=0, most_of=None, restores=None):
+        self.most = most_of or most(release)
+        self.restores = release >= RESTORE_FROM if restores is None else restores
+        self.release, self.kept, self.own = release, kept, own if own < self.most else 0
         self.now, self.runs, self.block, self.left = 0, False, 0, 0
         s, whole = self._kept()
         if not whole:
@@ -312,7 +378,7 @@ class Order:
         b, c = self.kept
         if not b and not c:
             return self.own, True
-        whole = c == check(b, self.release) and IS_KEPT <= b < IS_KEPT + MOST
+        whole = c == check(b, self.release) and IS_KEPT <= b < IS_KEPT + self.most
         return (b - IS_KEPT if whole else self.own), whole
 
     def end(self, why):
@@ -326,8 +392,14 @@ class Order:
     def request(self, op, b2=0, b3=0, b4=0, b5=0, idle=True):
         """True taken, False refused. `idle`: the engine turning at its
         idle, the pedal let go."""
-        if max(b2, b3) >= MOST or op not in (OP_TRY, OP_STAND):
+        if max(b2, b3) >= self.most or op not in (OP_TRY, OP_STAND, OP_RESTORE):
             return False
+        if op == OP_RESTORE:
+            if b2 or b3 or b4 or b5 or not self.restores:
+                return False
+            self.kept = (0, 0)               # a `LOST` behind a damaged one gone with it
+            self.end(ASKED)
+            return True
         if op == OP_STAND:
             if b3 or b4 or b5:
                 return False
@@ -387,6 +459,7 @@ def data_bytes():
 # ------------------------------------------------------------- the code
 F0, F1, F2, F4, F5, F6, F7 = 0xF0, 0xF1, 0xF2, 0xF4, 0xF5, 0xF6, 0xF7
 F8, F9, FB = 0xF8, 0xF9, 0xFB
+RICH_TEXT = f"CMPB {F0:02X},{RICH_CELL - 0x6D00:04X}[{RICH_BASE:02X}]"
 PLACE = 0x3E                      # register: the cylinder's place in the firing order
 
 
@@ -511,8 +584,9 @@ def build_inject():
 def build_law():
     """Bank 8's part. `bits`, in the place of the stabiliser's load of its
     flags (`LAW_HOOK`, every 20 ms): the flags with the setting's bits 2-0
-    in their bits 7-5, which the routine stores with its own at its end
-    -- so the spark's interrupt and the curves have the same setting.
+    in their bits 7-5 -- bit 2 only without `RICH` --, which the routine
+    stores with its own at its end -- so the spark's interrupt and the
+    curves have the same setting.
     `half`, in the place of the curve's factor being fetched. `every`,
     once a pass from the tuning's: on into bank 9 while an order runs, or
     where the setting's pair does not fit."""
@@ -525,6 +599,9 @@ def build_law():
     a.cmpb_mem(F8, NOW2)
     a.jne("b_out")                       # not whole: nought
     a.xorb_imm(F8, 0xFF)
+    a.jbc(F8, 6, "b_plain")              # with `RICH`, bit 2 is the threshold's: the curves
+    a.andb_imm(F8, 0xFF ^ HALF)          # as they are
+    a.label("b_plain")
     a.shlb(F8, 5)
     a.orb(F9, F8)
     a.label("b_out")
@@ -550,6 +627,27 @@ def build_law():
     return a, a.finish()
 
 
+def build_rich():
+    """The common area's part, called in the place of the lambda
+    controller's compare of the front probe's byte with its threshold
+    (`RICH_HOOK`; F0 the byte, the carry what the jump behind it goes
+    by): **that compare as it stood, unless the setting in force has
+    `RICH`** -- then on to bank 9's part through `TRAMP9`, whose way
+    back changes no flag, with `RICH_CALL`. Uses F7 -- and bank 9's part
+    F1 and F6 --, which the controller loads anew before it reads them
+    (0x04D38, 0x04BFA: README, *The update*)."""
+    a = Asm(m96dis.logical(RICH_STUB))
+    a.extern("tramp9", m96dis.logical(TRAMP9))
+    a.ldb_mem(F7, NOW)
+    a.jbs(F7, 6, "far")
+    a._emit(RICH_TEXT, *RICH_OLD)        # the ECU's own instruction
+    a.ret()
+    a.label("far")
+    a.ldb_imm(F7, RICH_CALL)
+    a.sjmp("tramp9")
+    return a, a.finish()
+
+
 def build_tramp9():
     """The common area's way from bank 8 into bank 9 (`m59tel.build_tramp`'s
     shape): the latch read back and kept, bank 9 named, the call, the
@@ -571,11 +669,18 @@ def build_tramp9():
 def build_order():
     """Bank 9's part, called through `TRAMP9` with F7 saying what for:
     bit 7 set (`NOW` itself) a pass of a running order, `MEND` a pair
-    that does not fit, 0 the boot, else a request's operation -- its
+    that does not fit, 0 the boot, `RICH_CALL` the lambda controller's
+    compare of the front probe (`build_rich`; F0 the byte, the flags the
+    answer, nothing else touched but F1, F6 and F7), else a request's
+    operation -- its
     bytes in `REQ`, its frame, number, the standing car and the idle's
     speed judged by the tuning's code, the window ours; back with F5 0
     taken, 1 refused. Uses F0-F7."""
     a = Asm(m96dis.logical(ORDER))
+    a.cmpb_imm(F7, RICH_CALL)
+    a.jne("o_ours")
+    a.jump("rich")                       # the probe's threshold: no order's business
+    a.label("o_ours")
     a.cmpb_imm(F7, 0)
     a.je("boot")
     a.jbc(F7, 7, "a_ask")
@@ -715,6 +820,8 @@ def build_order():
     a.ldb_mem(F1, t.REQ + 5)
     a.cmpb_imm(F7, OP_STAND)
     a.je("stand")
+    a.cmpb_imm(F7, OP_RESTORE)
+    a.je("restore")
     a.cmpb_imm(F7, OP_TRY)
     a.jne("no")
     a.ldb(F4, F0)
@@ -745,6 +852,14 @@ def build_order():
     a.label("no")
     a.ldb_imm(F5, 1)
     a.ret()
+    a.label("restore")                   # the kept setting dropped: both cells nought, which
+    a.orb(F6, F5)                        # is "nothing kept" -- the image's own, `kept` finds
+    a.orb(F6, F0)
+    a.orb(F6, F1)
+    a.jne("no")                          # four noughts behind the operation
+    a.stb_mem(0x00, KEPT2)               # cut off between the two: a check that fits no
+    a.stb_mem(0x00, KEPT)                # setting, so the image's own at the next start too
+    a.sjmp("asked")
     a.label("stand")
     a.ldb(F4, F5)
     a.orb(F4, F0)
@@ -762,6 +877,33 @@ def build_order():
     a.call("end")
     a.label("yes")
     a.clrb(F5)
+    a.ret()
+    # ---- the front probe's byte, F0, against the threshold of the setting in force
+    #      (`threshold()`): the flags are the answer, and `TRAMP9` brings them back.
+    #      Uses F1, F6 and F7 alone
+    a.label("rich")
+    a.ldb_mem(F7, NOW)
+    a.ldb(F1, F7)
+    a.xorb_imm(F1, 0xFF)
+    a.cmpb_mem(F1, NOW2)
+    a.jne("r_own")                       # not whole: the image's own
+    a.jbc(F7, 6, "r_own")
+    a.ldb_mem(F6, t.SPEED)               # standing at the idle, the pedal let go, started --
+    a.cmpb_mem(F6, t.TRIM_DATA)          # as the injection's end
+    a.jh("r_own")
+    a.ldb(F6, t.X_REG)
+    a.cmpb_mem(F6, t.TRIM_DATA + 1)
+    a.jh("r_own")
+    a.jbc(*PEDAL, "r_own")
+    a.jbs(*STARTING, "r_own")
+    a.ldb_imm(F1, RICH_AT[0])
+    a.jbc(F7, 2, "r_set")
+    a.ldb_imm(F1, RICH_AT[1])
+    a.label("r_set")
+    a.cmpb(F0, F1)
+    a.ret()
+    a.label("r_own")
+    a._emit(RICH_TEXT, *RICH_OLD)        # the ECU's own instruction
     a.ret()
     return a, a.finish()
 
@@ -793,6 +935,8 @@ def placed():
         (LAW, lc, {LAW_HOOK: _call(LAW_HOOK, law.labels["bits"], LAW_OLD),
                    HALF_HOOK: _call(HALF_HOOK, law.labels["half"], HALF_OLD)}),
         (ORDER, build_order()[1], {}),
+        (RICH_STUB, build_rich()[1], {
+            RICH_HOOK: _call(RICH_HOOK, m96dis.logical(RICH_STUB), RICH_OLD)}),
     ]
 
 
@@ -805,14 +949,22 @@ def entry(name):
 
 def _parts(img=None):
     """A flash with this part alone on it -- on the original `img`, its
-    hooks in."""
+    hooks in; without one, the probe's own threshold in its cell."""
     f = bytearray(img if img is not None else b"\xff" * 0x40000)
     for at, code, hooks in placed():
         f[at:at + len(code)] = code
         for h, (_, new) in hooks.items():
             f[h:h + len(new)] = new
     f[t.TRIM_DATA:t.TRIM_DATA + 3] = bytes(t.DESK_TRIM)
+    if img is None:
+        f[RICH_CELL] = RICH_OWN
     return bytes(f)
+
+
+def law_bits(s):
+    """The setting's three bits as the stabiliser's flags carry them
+    (`build_law`): the gain's two, and `HALF` without `RICH`."""
+    return s & 3 | (s & HALF if not s & RICH else 0)
 
 
 def _run(flash, bank, pc, stop, cells, words=()):
@@ -840,14 +992,16 @@ def checks(img=None):
     rnd, out = random.Random(12), []
     flash = _parts()
     parts = {TOOTH: build_tooth(), INJECT: build_inject(), LAW: build_law(),
-             TRAMP9: build_tramp9(), ORDER: build_order()}
+             TRAMP9: build_tramp9(), ORDER: build_order(), RICH_STUB: build_rich()}
     out.append(("the parts read back through m96dis.py as written: "
                 + ", ".join(f"{len(c)} bytes at {at:05X}" for at, (_, c) in parts.items())
                 + f"; {len(data_bytes())} of data at {DATA:05X}",
                 all(t._readback(flash, a, at, len(c)) for at, (a, c) in parts.items())
                 and len(data_bytes()) <= DATA_END - DATA
                 and LAW + len(parts[LAW][1]) <= t.SEL and m59tune.DATA_END == DATA
-                and TRAMP9 + len(parts[TRAMP9][1]) <= t.TEL6_DATA))
+                and TRAMP9 + len(parts[TRAMP9][1]) <= t.TEL6_DATA
+                and t.TRAMP + len(t.build_tramp()[1]) <= RICH_STUB
+                and RICH_STUB + len(parts[RICH_STUB][1]) <= 0x6D00))
     # ---- the last tooth
     at, back = m96dis.logical(TOOTH_HOOK), m96dis.logical(TOOTH_HOOK) + 5
     good, most, left, short, within = True, 0, 0, 0, [0, 0, 0]
@@ -872,7 +1026,7 @@ def checks(img=None):
             charge = law + (n >> 3 & 1)
             law = moved(s, cee0, period, before, place, newest, charge)
         cpu, k = _run(flash, 3, at, {back, TOOTH_ON},
-                      {FLAGS: (s & 7) << 5 | rnd.randrange(32), PLACE: place,
+                      {FLAGS: law_bits(s) << 5 | rnd.randrange(32), PLACE: place,
                        **_word(EDGE, edge), **_word(EDGE_BEFORE, edge - period & 0xFFFF),
                        **_word(CA8E, before), **_word(CEE0, cee0), **_word(CEDE, charge)},
                       ((F8, newest),))
@@ -899,7 +1053,7 @@ def checks(img=None):
     good = True
     for s in range(MOST):
         for flags in range(0, 256, 5):
-            want = (s & 7) << 5 | flags & 0x1F
+            want = law_bits(s) << 5 | flags & 0x1F
             for pair, w in ((_pair(s), want), (_pair(s | RUNS), want),
                             ({NOW: s, NOW2: rnd.randrange(1, 256) ^ s ^ 0xFF}, flags & 0x1F)):
                 cpu, _ = _run(flash, 8, m96dis.logical(LAW_HOOK), {m96dis.logical(LAW_HOOK) + 5},
@@ -910,9 +1064,10 @@ def checks(img=None):
             cpu, _ = _run(flash, 8, m96dis.logical(HALF_HOOK), {m96dis.logical(HALF_HOOK) + 5},
                           {0x1D: f, F9: flags})
             good &= cpu.m[FB] == (halved(f) if flags & 0x80 else f) and cpu.m[F9] == flags
-    out.append(("the stabiliser's flags carry the setting's bits 2-0 in their bits 7-5, the "
-                "ECU's own five as they came, nought where the pair does not fit; a curve's "
-                "factor as the ECU looked it up, halved round 128 with bit 2 alone", good))
+    out.append(("the stabiliser's flags carry the setting's bits 2-0 in their bits 7-5 -- bit 2 "
+                "only without bit 6, where it is the threshold's --, the ECU's own five as they "
+                "came, nought where the pair does not fit; a curve's factor as the ECU looked it "
+                "up, halved round 128 with bit 2 alone", good))
     # ---- the injection's end
     good = True
     on, off = INJECT_ON
@@ -933,6 +1088,43 @@ def checks(img=None):
     out.append(("the injection's end: the setting's teeth earlier standing at the idle with the "
                 "pedal let go, at most 255; as it was with the car moving, the engine over its "
                 "limit, the pedal, the start, a pair that does not fit", good))
+    # ---- the front probe's threshold
+    good, most_n, far, kept = True, 0, 0, True
+    plain = 7                            # the call, the stub's four, the two NOPs behind the call
+    at, back = m96dis.logical(RICH_HOOK), m96dis.logical(RICH_HOOK) + 5
+    base = ((RICH_BASE, 0x6D00),)
+    probes = sorted({0, 1, 0xFF, *(v + d for v in (RICH_OWN, *RICH_AT) for d in (-1, 0, 1))})
+    for s in range(MOST):
+        for extra, at_idle, whole in (({}, True, True), ({t.SPEED: 1}, False, True),
+                                      ({t.X_REG: t.DESK_TRIM[1] + 1}, False, True),
+                                      ({t.X_REG: t.DESK_TRIM[1]}, True, True),
+                                      ({PEDAL[0]: 0}, False, True),
+                                      ({PEDAL[0]: 1 << PEDAL[1] | 1 << STARTING[1]}, False, True),
+                                      ({NOW2: s}, False, False),
+                                      ({NOW: s | RUNS, NOW2: (s | RUNS) ^ 0xFF}, True, True)):
+            for bank in (3, 8, 9, 10):
+                for probe in probes if bank == 10 else (RICH_OWN, RICH_AT[0], RICH_AT[1] - 1):
+                    cpu, k = _run(flash, bank, at, {back}, {**idle, **_pair(s), **extra, F0: probe},
+                                  (*base, (F2, 0x1234), (F4, 0x5678)))
+                    most_n = max(most_n, k)
+                    far += k > plain
+                    want = threshold(s, at_idle, whole)
+                    good &= (cpu.pc == back and cpu.c == (probe >= want)
+                             and cpu.z == (probe == want) and cpu.sp == cpu.STACK
+                             and cpu.m[F0] == probe and cpu.rw(F2) == 0x1234
+                             and cpu.rw(F4) == 0x5678 and cpu.m[t.LATCH + 1] == 0x30 | bank)
+                    kept &= ([w for w, _ in cpu.writes] == ([t.LATCH] * 2 if s & RICH else [])
+                             and (k == plain) == (not s & RICH))
+    out.append((f"the front probe's threshold: in the place of the lambda controller's compare, "
+                f"every setting standing at the idle, with the car moving, the engine over its "
+                f"limit, the pedal, the start, a pair that does not fit and an order running, "
+                f"from four banks, the probe's byte at and beside {RICH_OWN}, {RICH_AT[0]} and "
+                f"{RICH_AT[1]} -- the carry and the zero flag as a compare with `threshold()` "
+                f"leaves them ({millivolts(RICH_OWN)} mV, and {RICH_MV[0]} or {RICH_MV[1]} with "
+                f"bit 6 standing at the idle alone), F0, F2-F5 and the stack as they came, the "
+                f"bank back; without bit 6 {plain} instructions, nothing written and no bank "
+                f"changed, with it at most {most_n} and the latch alone written",
+                good and kept and far > 1000))
     out += _order_checks(rnd)
     if img is not None:
         out += _image_checks(img)
@@ -964,7 +1156,7 @@ class Desk:
         kept = tuple(self._kam(KEPT, 2))
         self.ecu.boot()
         self.ecu.burst()
-        self.rule = Order(self.release, kept, self.own)
+        self.rule = Order(self.release, kept, self.own, most_of=MOST, restores=True)
         return self.same()
 
     def shown(self):
@@ -1031,7 +1223,7 @@ def _order_checks(rnd):
         d.ask(OP_TRY, 0x15, 0x02, 3, MOST_BLOCKS)
         seen = []
         while d.rule.runs:
-            seen.append((d.ecu.can[NOW] & 0x3F, d.ecu.can[BLOCK] >> 2))
+            seen.append((d.ecu.can[NOW] & MOST - 1, d.ecu.can[BLOCK] >> 2))
             d.step(2)
             d.near()
             d.step(2)
@@ -1070,12 +1262,12 @@ def _order_checks(rnd):
         out.append(("another order in the middle of one begins at its own first block",
                     d.good and begun[:2] == (3 | RUNS, 0)))
         before, good = d.shown(), True
-        for args in ((OP_TRY, 64, 0, 4, 8), (OP_TRY, 0, 0x81, 4, 8), (OP_TRY, 1, 0, 0, 8),
+        for args in ((OP_TRY, MOST, 0, 4, 8), (OP_TRY, 0, 0x81, 4, 8), (OP_TRY, 1, 0, 0, 8),
                      (OP_TRY, 1, 0, 4, 0), (OP_TRY, 1, 0, 4, 3), (OP_TRY, 1, 0, 4, 66),
-                     (OP_TRY, 1, 0, 0, 0), (OP_TRY, 0, 1, 0, 0), (OP_STAND, 64, 0, 0, 0),
+                     (OP_TRY, 1, 0, 0, 0), (OP_TRY, 0, 1, 0, 0), (OP_STAND, MOST, 0, 0, 0),
                      (OP_STAND, 1, 1, 0, 0), (OP_STAND, 1, 0, 1, 0), (OP_STAND, 1, 0, 0, 1)):
             good &= not d.ask(*args) and d.rule.runs
-        out.append(("refused, the order running on: a setting past 63, no length, no blocks, an "
+        out.append((f"refused, the order running on: a setting past {MOST - 1}, no length, no blocks, an "
                     "odd number or over 64 of them, a byte too many", d.good and good
                     and d.shown()[0] == before[0]))
         # ---- what the tuning's own requests take is taken by these
@@ -1124,7 +1316,7 @@ def _order_checks(rnd):
         d.ask(OP_STAND, 0)
         d.ask(OP_TRY, 9, 2, 4, 8)
         d.step(3)
-        for op in (0x00, 0x70, 0x76, 0x77, 0x7F, 0xF4, 0xFF):
+        for op in (0x00, 0x70, 0x77, 0x78, 0x7F, 0xF4, 0xFF):
             r = d.tune.ask(op, 1, 0, 0, 0, running=True, cells=IDLE)
             d.rule.step()
             good &= r["refused"] and d.same() and d.rule.runs
@@ -1174,11 +1366,49 @@ def _order_checks(rnd):
         out.append((f"an image that runs {words(1)} by itself: in force on an empty window and "
                     f"behind an order; a 0 kept against it stands over the key and behind an "
                     f"order too, the engine still or not; an erased byte is nought", good))
+        # ---- the kept setting dropped: the image's own, whatever it is
+        good = True
+        for own in (0, 1, 49, RICH | 49):
+            for s in (0, 1, 9, MOST - 1):
+                for running in (False, True):
+                    x = Desk(kam=empty, own=own)
+                    x.ask(OP_STAND, s)
+                    x.boot()
+                    good &= x.shown() == (s, 0, 0, IS_KEPT | s)
+                    for args in ((1,), (0, 1), (0, 0, 1), (0, 0, 0, 1), (MOST,)):
+                        good &= not x.ask(OP_RESTORE, *args, running=running)
+                    good &= x.shown() == (s, 0, 0, IS_KEPT | s)
+                    good &= x.ask(OP_RESTORE, running=running)
+                    good &= x.shown() == (own, ASKED << 2, 0, 0) \
+                        and x._kam(KEPT, 2) == bytes(2)
+                    x.boot()
+                    good &= x.shown() == (own, 0, 0, 0) and x.good
+            x = Desk(kam=empty, own=own)         # in an order: over, and the image's own
+            x.ask(OP_STAND, 9)
+            x.ask(OP_TRY, 0, 2, 4, 8)
+            x.step(3)
+            good &= x.ask(OP_RESTORE) and x.shown() == (own, ASKED << 2, 0, 0)
+            good &= x.ask(OP_RESTORE) and x.shown() == (own, ASKED << 2, 0, 0)   # with none kept
+            x.ask(OP_STAND, 9)                   # behind a damaged one: its mark gone as well
+            x.ecu.kam[KEPT2 - t.KAM[0]] ^= 0x10
+            x.boot()
+            good &= x.shown() == (own, LOST << 2, 0, 0) and x._kam(KEPT2)[0] == LOST
+            good &= x.ask(OP_RESTORE, running=False) and x._kam(KEPT, 2) == bytes(2)
+            x.boot()
+            good &= x.shown() == (own, 0, 0, 0) and x.good
+            for c in ({t.SPEED: 3}, {t.X_REG: t.DESK_TRIM[1] + 1}):     # the car moving: refused
+                x.ask(OP_STAND, 9)
+                r = x.tune.ask(OP_RESTORE, running=True, cells={**IDLE, **c})
+                good &= r["refused"] and x.shown()[0] == 9
+        out.append(("a RESTORE drops the kept setting: the image's own in force at once and at "
+                    "the next start, whichever it is, the engine still or at the idle, in an "
+                    "order too, and a damaged one's mark with it; refused with a byte behind "
+                    "it or the car moving, nothing changed", good))
         # ---- damage
         good = True
         for own in (0, 1):
             d = Desk(kam=empty, own=own)
-            for s in (0, 1, 9, 63):
+            for s in (0, 1, 9, 63, RICH | 49, MOST - 1):
                 for bit in range(16):
                     d.ask(OP_STAND, s)
                     d.ecu.kam[KEPT - t.KAM[0] + (bit >> 3)] ^= 1 << (bit & 7)
@@ -1195,9 +1425,9 @@ def _order_checks(rnd):
                     good &= x.ecu.can[BLOCK] == (0 if fits or not b and not check(b, r)
                                                  else LOST << 2)
             good &= d.good
-        out.append(("a kept setting with any bit of its two bytes turned, of another release, or "
-                    "past 63: gone, the image's own in force, and said so at every key until the "
-                    "next STAND", good))
+        out.append((f"a kept setting with any bit of its two bytes turned, of another release, or "
+                    f"past {MOST - 1}: gone, the image's own in force, and said so at every key "
+                    f"until the next STAND", good))
         d = Desk()
         good = True
         for turned in (NOW, NOW2):
@@ -1243,8 +1473,8 @@ def _order_checks(rnd):
         x = Desk(kam=k, own=1).tune      # an image that runs another by itself, too
         good = x.ecu.can[t.OURS] != t.OURS_KEY and x.ecu.can[NOW] == 0 \
             and x.ecu.can[NOW2] == 0xFF and x.ecu.can[BLOCK] == 0
-        for op in (OP_TRY, OP_STAND):
-            x.ask(op, 1, 0, *((4, 8) if op == OP_TRY else (0, 0)), running=True, cells=IDLE)
+        for op, args in ((OP_TRY, (1, 0, 4, 8)), (OP_STAND, (1,)), (OP_RESTORE, ())):
+            x.ask(op, *args, running=True, cells=IDLE)
         for _ in range(20):
             x.ecu.run(burst=1, cells=IDLE)
         out.append(("something foreign in the kept window: 0 in force, no request taken, not a "
@@ -1262,7 +1492,7 @@ def _image_checks(img):
                                                 for at, c, _ in parts) + " are erased flash",
                 all(set(img[at:at + len(c)]) == {0xFF} for at, c, _ in parts)))
     hooks = {h: old for _, _, hk in parts for h, (old, _) in hk.items()}
-    out.append(("the five places changed hold the instructions named: "
+    out.append((f"the {len(hooks)} places changed hold the instructions named: "
                 + ", ".join(f"{h:05X}" for h in sorted(hooks)),
                 all(img[h:h + len(old)] == old for h, old in hooks.items())))
     inside = set()

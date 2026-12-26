@@ -133,7 +133,7 @@ counter mod 4 + 1.
   b3    map      own4           for cylinder 4
   b4    map      own2           for cylinder 2
   b5    E8A2     scan           the A/D scan's place as 0x6B4 took the front probe: a pointer's low byte, A2 + 4 an entry
-  b6    E8A3     trial_now      the idle's setting in force: bits 1-0 the last tooth's gain, 2 the curves halved, 5-3 the injection's teeth; bit 7 an order of two settings runs (0 to release 11)
+  b6    E8A3     trial_now      the idle's setting in force: bits 1-0 the last tooth's gain, 2 the curves halved, 5-3 the injection's teeth, 6 (release 13 on) the front probe's threshold raised, 500 mV or with bit 2 550, the curves then not halved; bit 7 an order of two settings runs (0 to release 11)
   b7    E8A6     trial_block    4 x the order's block, from 0 -- or 4 x why the last one ended (0 to release 11)
 ```
 
@@ -169,7 +169,12 @@ bit 7 holds its STAND back) and page 7's `b2`, the number of the record's last
 request, which its own has to follow.
 
 - **`trial_now`**, page 9: bits 5–0 the setting in force, 0 to 63 (0 is
-  release 11's idle); bit 7 set while an order of two settings runs.
+  release 11's idle); **from release 13 bits 6–0, 0 to 127** — bit 6 is the
+  front probe's threshold raised while the car stands at the idle, to 500 mV
+  or, with bit 2, to 550 (`m59try.rich()`; bit 2 then no longer halves the
+  curves); bit 7 set while an order of two settings runs. **Release 13 runs
+  49 by itself**, `tooth48+early30`: the last tooth and the injection's end
+  thirty teeth earlier.
 - **`trial_block`**, page 9, a multiple of 4: with an order running four times
   the block that runs, from 0; with none, four times why the last one ended —
   0 none since the key, 1 it went through, 2 a request ended it, 3 the car
@@ -211,10 +216,13 @@ bytes, b6 a number other than the last one's, b7 the CRC-8 over the seven.
 | `73` KEEP | the correction as it stands, for every later start | 0 | 0 |
 | `74` TRY | from release 12: two of the idle's settings against each other. b4 the block's length in 2.56 s, 1–255; b5 the blocks, even, 2–64. Four noughts end the order that runs | setting A, 0–63 | setting B, 0–63 |
 | `75` STAND | from release 12: one setting for this and every later start, 0 release 11's idle, kept like any other; ends an order. b4, b5 0 | the setting | 0 |
+| `76` RESTORE | from release 13: the kept setting dropped — the image's own for this and every later start, whichever that image's is; ends an order. b4, b5 0; release 12 refuses it | 0 | 0 |
 
 Taken before the start, or with the engine running while the car stands at
 the idle (an order, TRY, with the engine running alone); refused otherwise,
 and the record's b0 bit 2 says so. **`tools/ecutune.py`
 sends one**, on the owner's word alone, each time, as every write to the bus;
 the converter from its 9.0 a STAND of 0 or 1, on his three pulls of the parking
-brake (canfuel's `frames.md`, *0x6B8*).
+brake, **and from its 9.1 a STAND of 0 or a RESTORE** — release 12 alone still
+asked for its own by a STAND of 1 — so that it names no image's setting
+(canfuel's `frames.md`, *0x6B8*).

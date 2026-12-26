@@ -600,8 +600,9 @@ class ASettingOfItsOwn(unittest.TestCase):
     """An image that runs the idle at a setting by itself, `m59try.OWN`."""
 
     def test_erased_flash_is_none(self):
-        self.assertEqual([p.by_itself(b"\xFF" * p.y.OWN + bytes((b,))) for b in (0, 1, 25, 63, 64, 0xFF)],
-                         [0, 1, 25, 63, 0, 0])
+        self.assertEqual([p.by_itself(b"\xFF" * p.y.OWN + bytes((b,)))
+                          for b in (0, 1, 25, 49, 63, 64, 117, 127, 128, 0xFF)],
+                         [0, 1, 25, 49, 63, 64, 117, 127, 0, 0])
 
     def read(self, points, own=1, takes=True):
         """(the setting each of `points` was read at, the one in force at the end)"""

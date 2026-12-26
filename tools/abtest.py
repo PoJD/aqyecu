@@ -45,7 +45,11 @@ pattern of the four strokes taken off (the figure with the least error,
 the one the verdict goes by); `IdleHealth` over the block, unfiltered; the
 falls of more than 8 and 10 rpm from one stroke to the next; the slow
 swing, 0.5 to 1.2 Hz; the misfires the ECU counted; its spark and the
-engine speed, which say what the change cost. **The misfires are no
+engine speed, which say what the change cost; **the lambda controller's
+mean**, whose difference between two settings is how much richer the idle
+runs in one than in the other -- what a `rich...` setting (release 13 on)
+is for: with it B less A is the mixture's shift itself, the adaptation's
+cells standing still inside one stop. **The misfires are no
 yardstick between a setting with the last tooth and one without**: with
 it the engine speed turns back a stroke sooner behind a weak burn, and
 that turn is what the ECU's roughness is made of -- on the car (`135`,
@@ -110,7 +114,10 @@ FIGURES = (
     ("misf", "the ECU's misfires a minute", "vynechání podle jednotky, za min", 2),
     ("spark", "the spark, deg before TDC", "předstih, ° před HÚ", 2),
     ("rpm", "engine speed, /min", "otáčky, 1/min", 1),
+    ("lambda", "the lambda controller, %", "lambda regulátor, %", 2),
 )
+#: The figures that are no share of their own level.
+PLAIN = ("spark", "rpm", "lambda")
 
 
 def blocks_of(second):
@@ -300,9 +307,9 @@ def cut_out(spans, holes, edge=FAN_EDGE_S):
     return spans
 
 
-def figures(run, spans, sparks, misfires):
+def figures(run, spans, sparks, misfires, lambdas=()):
     """What a stretch says: ({figure: value}, the strokes in it); None
-    under `PART` strokes."""
+    under `PART` strokes. `lambdas`: the lambda controller, (t, %)."""
     step, held = [[], [], [], []], []
     for a, b in spans:
         i, j = run.span(a, b)
@@ -327,6 +334,9 @@ def figures(run, spans, sparks, misfires):
         out["swing"] = math.sqrt(power)
     if lit:
         out["spark"] = statistics.fmean(lit)
+    loop = [v for t, v in lambdas if inside(t)]
+    if loop:
+        out["lambda"] = statistics.fmean(loop)
     return out, n
 
 
@@ -370,6 +380,7 @@ def pairs_of(path, drop=DROP_S, frames=None):
     runs = cylscan.idle_runs(data)
     sparks = [(t, m59tel.scaled2("spark", v)) for t, v in ecuframe.series(second, "spark")]
     misfires = [x for got in ecuframe.misfires(rows).values() for x in got]
+    lambdas = [(t, m59tel.scaled("lambda", v)) for t, v in ecuframe.series(rows, "lambda")]
     out, seen = [], []
     with_tooth = marks(rows, bursts, second, [(t0 + 0.5, t1) for order in orders
                                               for _, s, t0, t1 in order if m59try.fields(s)[0]])
@@ -387,7 +398,7 @@ def pairs_of(path, drop=DROP_S, frames=None):
                 continue
             span = (t0 + drop, min(t1, run.T[-1]))
             on = [(max(x, span[0]), min(y, span[1])) for x, y in fans if y > span[0] and x < span[1]]
-            read[n] = [figures(run, s, sparks, misfires) for s in (
+            read[n] = [figures(run, s, sparks, misfires, lambdas) for s in (
                 cut_out([span], on),
                 [(x + FAN_EDGE_S, y - FAN_EDGE_S) for x, y in on if y - x > 2 * FAN_EDGE_S])]
         read = without_fan(read)
@@ -486,6 +497,17 @@ def no_yardstick(settings, lang="en"):
             "for a calmer crank, and as many or more are counted")
 
 
+def richer(settings, d, lang="en"):
+    """The words under the lambda controller's row where the two settings
+    differ in the probe's threshold (`m59try.rich()`), else None: B less A
+    of the controller's mean is the idle's mixture richer in B."""
+    if len({m59try.rich(s) for s in settings if s is not None}) < 2:
+        return None
+    f = number(d, 2, lang, True)
+    return (f"práh sondy: volnoběh v B o {f} % paliva proti A (+ = bohatší)" if lang == "cs" else
+            f"the probe's threshold: the idle in B on {f} % of fuel against A (+ = richer)")
+
+
 def report(paths, drop=DROP_S, least=LEAST, each=False, lang="en", out=sys.stdout):
     """Prints the table and the verdict; the verdict's word, "stop" where
     the spark with the last tooth in it is not the formula's, or None with
@@ -538,11 +560,13 @@ def report(paths, drop=DROP_S, least=LEAST, each=False, lang="en", out=sys.stdou
             continue
         a, b, d, se, n = diff[key]
         reach = "" if se is None else number(student(0.95, n - 1) * se, digits, lang)
-        share = "" if key in ("spark", "rpm") or a <= 0 else number(100 * d / a, 1, lang)
+        share = "" if key in PLAIN or a <= 0 else number(100 * d / a, 1, lang)
         print(f"  {czech if cs else en:34s}{number(a, digits, lang):>9s}{number(b, digits, lang):>9s}"
               f"{number(d, digits, lang):>9s}{reach:>9s}{share:>8s}", file=out)
         if key == "misf" and no_yardstick(next(iter(two)), lang):
             print(f"    ({no_yardstick(next(iter(two)), lang)})", file=out)
+        if key == "lambda" and richer(next(iter(two)), d, lang):
+            print(f"    ({richer(next(iter(two)), d, lang)})", file=out)
     whole = [(blocks, s) for _, blocks, s in orders if blocks > 1]
     pair_min = 2 * sum(s for _, s in whole) / sum(b for b, _ in whole) / 60 if whole else 2.0
     print(last_line(diff, least, pair_min, names, lang), file=out)

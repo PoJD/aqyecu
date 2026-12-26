@@ -22,15 +22,36 @@ class TheCode(unittest.TestCase):
 class TheRules(unittest.TestCase):
     def test_a_setting_there_and_back(self):
         for s in range(y.MOST):
-            self.assertEqual(y.setting(*y.fields(s)), s)
+            self.assertEqual(y.setting(*y.fields(s), rich=y.rich(s)), s)
             self.assertEqual(y.parse(y.words(s)), s)
-        self.assertEqual([y.words(s) for s in (0, 1, 2, 3, 5, 24, 25)],
+        self.assertEqual([y.words(s) for s in (0, 1, 2, 3, 5, 24, 25, 49, 64, 68, 113, 117)],
                          ["0", "tooth48", "tooth32", "tooth64", "tooth48+half", "early10",
-                          "tooth48+early10"])
+                          "tooth48+early10", "tooth48+early30", "rich500", "rich550",
+                          "tooth48+early30+rich500", "tooth48+early30+rich550"])
         self.assertEqual(y.parse("tooth"), 1)
-        for bad in ("", "tooth50", "early7", "early", "half+half", "tooth+tooth", "slow"):
+        for bad in ("", "tooth50", "early7", "early", "half+half", "tooth+tooth", "slow",
+                    "rich", "rich600", "half+rich500", "rich500+rich550"):
             with self.assertRaises(ValueError):
                 y.parse(bad)
+
+    def test_the_probes_threshold(self):
+        """Bit 6, release 13 on: 500 mV, with bit 2 550 -- which then halves
+        no curve --, standing at the idle with the pair whole alone."""
+        self.assertEqual((y.MOST, y.most(12), y.most(13), y.most()), (128, 64, 128, 128))
+        self.assertEqual([y.millivolts(b) for b in (y.RICH_OWN, *y.RICH_AT)], [435, 500, 550])
+        for s in range(y.MOST):
+            self.assertEqual(y.rich(s), (0, 0, 500, 550)[(s >> 6 & 1) * 2 + (s >> 6 & s >> 2 & 1)])
+            self.assertEqual(y.fields(s)[1], bool(s & 4) and not s & 64)
+            self.assertEqual(y.fields(s)[0::2], y.fields(s & 0x3B)[0::2])
+            want = {0: 125, 500: 138, 550: 148}[y.rich(s)]
+            self.assertEqual(y.threshold(s), want)
+            self.assertEqual((y.threshold(s, idle=False), y.threshold(s, whole=False)), (125, 125))
+        with self.assertRaises(ValueError):
+            y.setting(48, True, 30, rich=500)
+        with self.assertRaises(ValueError):
+            y.setting(48, False, 30, rich=600)
+        self.assertEqual(y.setting(48, False, 30), 49)
+        self.assertEqual(y.setting(48, False, 30, rich=550), 117)
 
     def test_the_last_tooth_in_the_time(self):
         """796 rpm: a tooth of 6 degCA is 1,256 us, the wheel's own error at

@@ -124,10 +124,22 @@ class TrimWindow:
     `cylfuel.TRIM_CLIP` units either way, summed while the trim's
     conditions hold, the first `m59tel.TRIM_SETTLE` after they hold again
     left out; a window ends when the ECU's own count of its evaluations
-    (page 0's batch, a frame lost or not) reaches `TRIM_EVALUATIONS`, and a
+    (page 0's batch, a frame lost or not) reaches the rule's window, and a
     step seen on 0x6B2 begins one. The means are of the evaluations
-    caught; the window's start is the ECU's own, known only at a step."""
+    caught; the window's start is the ECU's own, known only at a step.
+    **The window and the dead band are the release's** (`of()`,
+    `m59tel.trim_rule`): 256 evaluations and 0.3 of a unit to release 12,
+    64 and 0.5 from release 13."""
     N, CLIP, DEAD, SETTLE = 256, 8.0, 0.3, m59tel.TRIM_SETTLE
+    REACH = m59tel.TRIM_REACH
+
+    def of(self, release):
+        """The rule of the image whose release 0x6B2 says."""
+        rule = m59tel.trim_rule(release)
+        if rule.window != self.N:
+            self._clear()
+        self.N, self.REACH = rule.window, rule.reach
+        self.DEAD = round(rule.dead / m59tel.TARGET_UNIT, 2)
 
     def __init__(self):
         self.batch = self.t0 = self.seen1 = None
@@ -550,6 +562,8 @@ class State:
                 if (self.status and st.get("version") == 6 and self.status.get("version") == 6
                         and tuple(st["four"]) != tuple(self.status["four"])):
                     self.tw.reset("step")     # a step: the ECU began a new window
+                if st.get("version") == 6:
+                    self.tw.of(st["release"])
                 self.status = st
                 self.status_at, self.status_ran = now, 0.0
         self._stop(now)
@@ -813,7 +827,7 @@ class State:
                         and (own[0], own[2], own[3], own[1])), "release": st["release"],
                     "recipe": RELEASES.get(str(st["release"]), {}).get("recipe"),
                     "own": own,
-                    "reach": m59tel.TRIM_REACH,
+                    "reach": self.tw.REACH,
                     "window": self.tw.state(own_target(
                         RELEASES.get(str(st["release"]), {}).get("recipe"))),
                     "crc_bad": self.status_bad,
