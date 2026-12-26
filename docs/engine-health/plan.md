@@ -269,7 +269,14 @@ cleaner's label wins on the product's own limits.
 14. The top-ups, the plugs' photographs and the jars' photographs into
     the chat.
 
-## After every write — one stand, the accelerator touched five times
+## After every write — the first ignition left alone, then one stand, the accelerator touched five times
+
+*The owner*, 26/12/2026. **At the first ignition-on after a write** — the cable
+out, the ignition off a minute, the ignition on:
+- **the accelerator is not touched and the engine is not started until the
+  throttle's positioner has stopped buzzing**: some 20 s, a click at its end.
+  `firstlook.py`'s press of the accelerator comes after it;
+- **no 098**: VCDS is not needed for the throttle after a write.
 
 *The owner*, 24/12/2026. After every write of the ECU, on the first warm engine.
 1. **The coolant at 85 °C and over**, the car standing, neutral, the parking
@@ -1551,19 +1558,42 @@ quicker to plug in than the USBtin, which takes the MFD out): with the
 USBtin in, read off 0x6B1 and cleared over CAN (`ecuclear.py
 --confirm`, on his word); without it — a write alone, the MFD in — by
 VCDS as before. **After a write the cluster's and the gateway's
-sporadic "no communication" codes and the basic setting 098 are
-optional, and he is asked each time** (*the owner*, 20/12 night: kept
-as an option for good; they bear on no reading, and no effect of 098
-after a write was ever seen — by the code, read 26/12, because the
-adaptation's values are in the ECU's EEPROM, which a write leaves alone
-(`ecu/README.md`, *The throttle body's adaptation, and what a write does
-to it*); after a battery disconnect or a throttle body 098 stays a step,
+sporadic "no communication" codes are optional, and he is asked each
+time** (*the owner*, 20/12 night: kept as an option for good; they bear
+on no reading). **The basic setting 098, an option beside them from
+20/12, left the plan 26/12** (*the owner*; *After every write — why*,
+below; after a battery disconnect or a throttle body it stays a step,
 `vcds.md`). **VCDS's alone**: the other units'
 memories and any block neither frame carries.
 
 ## After every write — why, and how it is read
 
-In the plan on the owner's word (24/12/2026); it was `../proposals.md` C45.
+**The first ignition left alone, and no 098** (*the owner*, 26/12/2026, on the
+reading of 098 in the image: `../../ecu/README.md`, *The throttle body's adaptation,
+and what a write does to it*).
+- **Why no 098**: the adaptation's eight values — both pots at the two ends of the
+  positioner's travel and at rest — are in the ECU's serial EEPROM, which a write
+  of the flash leaves alone. At the first ignition-on after a write the ECU takes
+  them back by itself and runs the positioner over the six points between the ends
+  (*run at the desk*, with a model throttle body and EEPROM). 098 finds the two ends
+  anew: the same two. It was run after every write from `ecu8` to `cyl2860` and no
+  effect of it was ever seen; optional from 20/12, out of the plan now.
+- **Why the accelerator waits**: in that first second or so the positioner is moving
+  through the points, and for 20.0 s from the key the ECU holds the plate where the
+  start wants it and then lets go — the buzz and the click (*measured*: `120`, `134`,
+  `136`, the plate at 7.4 to 11.3° and back at 5.6° at 20.02 s; every ignition-on has
+  it, not a write's alone). At the desk a pedal pressed during the pass over the six
+  points did no harm, and one pressed while the two ends were being found left
+  "ERROR", a wrong closed stop and P1579 until the next 098. **The car's first
+  ignition after a write was never captured from its start**, so the pedal is left
+  alone until the positioner is quiet. An engine cranked in that first second left
+  the six points as computed, not read, with no fault, at the desk.
+- **How it is read**: a capture begun before that ignition shows the pass on 0x6B4's
+  plate and the hold's end at 20.0 s; a fault of the throttle body on the fault page
+  after a write (P0120–P0122, P0510, P1543–P1580) is the sign that 098 is wanted
+  after all (`vcds.md`, *What the manual specifies*).
+
+**The stand**: in the plan on the owner's word (24/12/2026); it was `../proposals.md` C45.
 **Every write sets the learnt idle air to nought** (055.3, the word `C4CE`; the
 battery off does the same; `../../ecu/README.md`, *The learnt idle air, and what
 every write does to it*), a warm idle wants some −2,500 counts of it, **and the ECU

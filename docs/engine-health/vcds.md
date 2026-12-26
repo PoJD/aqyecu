@@ -84,8 +84,10 @@ alone, its first and last fault page the fault memory. Before a write
 the fault memory by VCDS or, with the USBtin in, by `ecuclear.py`
 listening; clearing by VCDS or over CAN, whichever is plugged in
 (*the owner*, 20/12); the other units' memories by VCDS; after a write their
-sporadic "no communication" codes and 098 optional, he is asked each
-time (*the owner*, 20/12 night). On an image
+sporadic "no communication" codes optional, he is asked each
+time (*the owner*, 20/12 night); **no 098 after a write, and at the first
+ignition-on after one the accelerator left alone until the positioner
+is quiet** (*the owner*, 26/12; `plan.md`, *After every write*). On an image
 with 0x6B0 alone (`-tel2`) a drive read on the pulls logged 003 alone,
 a drive read on the idle 014 003 with 055 for 20 s at the end, the
 fault memory before and after. **On an image without the frame** (the
@@ -308,7 +310,8 @@ finding:**
   condition *Idling*, positioner sender G127 **60.0–90.0 %**, angle 0–6°.
   060 shows the same but G127 as a voltage, 0.0–5.0 V. **VW asks for the
   adaptation after a battery disconnect** as well as after a new J338.
-  **After an ECU write it is left out since 20/12** (*the owner*: run
+  **After an ECU write it is not run** (*the owner*: an option from
+  20/12, out of the plan 26/12; run
   after every write from `ecu8` to `cyl2860`, no effect of it was ever
   seen, and it kept the VCDS cable going in). **The code says why**
   (read 26/12/2026; `ecu/README.md`, *The throttle body's adaptation,

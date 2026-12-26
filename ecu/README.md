@@ -744,8 +744,12 @@ has neither: below), and held to the car's captures where they carry it.
 **In short.** A write does not lose the adaptation: its eight values are in the ECU's
 serial EEPROM, which a write of the flash leaves alone, and the ECU takes them back by
 itself at the next ignition-on. So nothing has to be asked for after a write. What 098
-does is one call, `0x05156`, and a request over CAN that makes it is a few bytes
-(`docs/proposals.md`, C59) — of use after work on the throttle body, not after a write.
+does is one call, `0x05156`, and a request over CAN that makes it would be a few bytes —
+of use after work on the throttle body, not after a write, and **closed by the owner
+the same day**: he had meant it for the write alone (`docs/proposals.md`, *Declined,
+settled or tried*; was C61). **In the plan since**: no 098 after a write, and at the
+first ignition-on after one the accelerator left alone until the positioner is quiet
+(`docs/engine-health/plan.md`, *After every write*).
 
 - **The parts** (J338: a plate on a cable, an idle positioner behind it). The
   positioner's pot is A/D channel 3 (`CE82`, filtered `CE77`: 098.2 and 060.2 as a
@@ -8126,15 +8130,16 @@ MFD, and the fault memory by VCDS — or, with the USBtin in, by
 `tools/ecuclear.py` listening — before the black cable goes in),
 **no read-back after** (the write verifies its own checksum; the
 first three read-backs were all equal); the cable out; **the owner,
-by hand**, turns the ignition off and on; clearing the sporadic "no
-communication" codes the write leaves in the cluster's memory
-(sometimes the gateway's) and the basic setting 098 are **optional,
-and he is asked each time** (*the owner*, 20/12 night: they bear on no
-reading, and no effect of 098 after a write was ever seen — the
-adaptation's values are in the EEPROM, which a write leaves alone: *The
+by hand**, turns the ignition off and on, **and at that first ignition-on
+leaves the accelerator alone, the engine not started, until the positioner
+has stopped buzzing, some 20 s; no 098** (*the owner*, 26/12/2026: the
+adaptation's values are in the EEPROM, which a write leaves alone — *The
 throttle body's adaptation, and what a write does to it*; after a
 battery disconnect or a throttle body 098 stays a step,
-`docs/engine-health/vcds.md`) — the engine's own codes
+`docs/engine-health/vcds.md`); clearing the sporadic "no
+communication" codes the write leaves in the cluster's memory
+(sometimes the gateway's) is **optional, and he is asked each time**
+(*the owner*, 20/12 night: they bear on no reading) — the engine's own codes
 by VCDS, or over CAN on his word with the USBtin in; then the captured drive by `plan.md`'s protocol (no VCDS
 log on an image from `…-tel3` on; on a `…-tel9` image `tools/firstlook.py`
 says GO before the first start;

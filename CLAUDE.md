@@ -595,16 +595,21 @@ his phone. Check the platform and for a VCDS install; if unclear, ask once.
   it** — a write alone, the MFD in — by VCDS as before, read and
   cleared. **VCDS's alone**: the other units' memories, and any image
   without 0x6B1. **After every write, clearing the cluster's and the
-  gateway's sporadic "no communication" and the basic setting 098 are
-  optional, and he is asked each time** (*the maintainer*, 20/12/2026
-  night: kept for good as an option, never dropped and never assumed):
-  the session asks once, after the ignition is back on, whether he does
-  them now by VCDS or leaves them; they bear on no reading, and no
-  effect of 098 after a write was ever seen (the adaptation's values
-  are in the ECU's EEPROM, which a write leaves alone: `ecu/README.md`,
-  *The throttle body's adaptation, and what a write does to it*). After a battery
-  disconnect or a throttle body 098 stays a step (`vcds.md`, *What the
-  manual specifies*).
+  gateway's sporadic "no communication" is optional, and he is asked
+  each time** (*the maintainer*, 20/12/2026 night: kept for good as an
+  option, never dropped and never assumed): the session asks once,
+  after the ignition is back on, whether he does it now by VCDS or
+  leaves them; they bear on no reading. **The basic setting 098 is no
+  part of a write** (*the maintainer*, 26/12/2026: out of the plan; an
+  option beside the codes from 20/12 until then): the adaptation's
+  values are in the ECU's EEPROM, which a write leaves alone
+  (`ecu/README.md`, *The throttle body's adaptation, and what a write
+  does to it*). **At the first ignition-on after a write the
+  accelerator is not touched, and the engine not started, until the
+  positioner has stopped buzzing** — some 20 s, a click at its end
+  (*the maintainer*, 26/12/2026; `plan.md`, *After every write*). After
+  a battery disconnect or a throttle body 098 stays a step (`vcds.md`,
+  *What the manual specifies*).
   `docs/engine-health/vcds.md`, *What VCDS is still needed for*.
 - **On the laptop**, propose every time: **you run `usbtin_capture.py`**,
   started before the ignition, to engine off; **once its first minute
@@ -660,11 +665,14 @@ his phone. Check the platform and for a VCDS install; if unclear, ask once.
   never a watch written for the session (*the maintainer*, 20/12/2026:
   each such watch took the slow init's own 10–100 % bar for the
   write's); then
-  the cable out, ignition OFF a minute, ignition on — **he is asked
-  whether he clears the other units' "no communication" codes and runs
-  098 now, both optional** (above) — the engine's own codes by VCDS, or over CAN on his word with
+  the cable out, ignition OFF a minute, ignition on — **the accelerator
+  not touched and the engine not started until the positioner has
+  stopped buzzing, some 20 s; no 098** (*the maintainer*, 26/12/2026) —
+  **he is asked whether he clears the other units' "no communication"
+  codes, optional** (above) — the engine's own codes by VCDS, or over CAN on his word with
   the USBtin in, the new image sending 0x6B1; no read-back. **On an image ending in
-  `-tel9` the engine is not started until `tools/firstlook.py` says GO**,
+  `-tel9` the engine is not started until `tools/firstlook.py` says GO**
+  (its press of the accelerator once the positioner is quiet),
   and every request of the plan's check has answered as written there (*the
   maintainer*, 23/12/2026); then the first standing idle by its `--idle`,
   before the car is driven. **After every write, on the first warm engine,

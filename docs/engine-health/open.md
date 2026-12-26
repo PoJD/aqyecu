@@ -1259,7 +1259,10 @@ Learn in four digits, the last whether release 12's spark law is in force, and t
 law switched off and on by the parking brake pulled three times, no laptop. **After every write
 from now on, on the first warm engine, one stand of about five minutes with the
 accelerator touched five times, for the learnt idle air** (*the owner*, 24/12 late
-evening; `plan.md`, *After every write*; release 12's write was the first to have it). Then the spring's soak (Step 3). **The
+evening; `plan.md`, *After every write*; release 12's write was the first to have it); **and at the first
+ignition-on after a write the accelerator left alone until the throttle's positioner is quiet, some 20 s, with
+no 098 after a write any more** (*the owner*, 26/12: the adaptation is in the ECU's EEPROM, which a write
+leaves alone; `plan.md`, the same section). Then the spring's soak (Step 3). **The
 trim stays running** (*the owner*, 22/12); on `115` nothing asks for
 FIX any more, and the brake's gesture is the way to it
 at any time. C18 and C14 are done.
@@ -9359,8 +9362,9 @@ slightly; put back the same day (`refuted.md` D9).
   read off its fault page and cleared over CAN on his word; without it — a
   write alone, the MFD in — by VCDS. **VCDS alone is for the other
   units' memories; after a write their "no communication" codes
-  and 098 are optional, he is asked each time** (*the owner*, 20/12
-  night; `vcds.md`).
+  are optional, he is asked each time** (*the owner*, 20/12
+  night; `vcds.md`); **098 is no part of a write** (*the owner*, 26/12;
+  `plan.md`, *After every write*).
 - **With VCDS connected**: the fault memory read and saved after every
   session, cleared by the owner by hand, never after a plain drive; **a
   code in the memory before a logged drive pauses it** until cleared or
