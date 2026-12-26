@@ -302,7 +302,8 @@ out, the ignition off a minute, the ignition on:
 - **the accelerator is not touched and the engine is not started until the
   throttle's positioner has stopped buzzing**: some 20 s, a click at its end.
   `firstlook.py`'s press of the accelerator comes after it;
-- **no 098**: VCDS is not needed for the throttle after a write.
+- **no 098**: VCDS is not needed for the throttle after a write;
+- **the instruments' and the gateway's "no communication" entries are left**.
 
 *The owner*, 24/12/2026. After every write of the ECU, on the first warm engine.
 1. **The coolant at 85 °C and over**, the car standing, neutral, the parking
@@ -1631,12 +1632,11 @@ quicker to plug in than the USBtin, which takes the MFD out): with the
 USBtin in, read off 0x6B1 and cleared over CAN (`ecuclear.py
 --confirm`, on his word); without it — a write alone, the MFD in — by
 VCDS as before. **After a write the cluster's and the gateway's
-sporadic "no communication" codes are optional, and he is asked each
-time** (*the owner*, 20/12 night: kept as an option for good; they bear
-on no reading). **The basic setting 098, an option beside them from
-20/12, left the plan 26/12** (*the owner*; *After every write — why*,
-below; after a battery disconnect or a throttle body it stays a step,
-`vcds.md`). **VCDS's alone**: the other units'
+sporadic "no communication" codes are left, and the basic setting 098
+is not run** (*the owner*, 26/12: both out of the plan; options he was
+asked about after every write from 20/12 until then; *After every
+write — why*, below; after a battery disconnect or a throttle body 098
+stays a step, `vcds.md`). **VCDS's alone**: the other units'
 memories and any block neither frame carries.
 
 ## After every write — why, and how it is read
@@ -1665,6 +1665,17 @@ and what a write does to it*).
   plate and the hold's end at 20.0 s; a fault of the throttle body on the fault page
   after a write (P0120–P0122, P0510, P1543–P1580) is the sign that 098 is wanted
   after all (`vcds.md`, *What the manual specifies*).
+- **Why the other units' entries are left** (*the owner*, 26/12/2026): a write keeps
+  the ECU silent on the bus for as long as it lasts, and the instruments (17), at
+  times the gateway (19), store 01314, the engine's control unit without
+  communication, sporadic
+  (`../../test/fixtures/vcds/vcds-stagez8idle-after-write-faults-unit17.txt`,
+  `-unit19.txt`). It lights nothing and bears on no reading; a sporadic entry that does not
+  come back a unit of these years drops by itself after some 40 to 50 key cycles or
+  drives (*general*; not checked on this car). They cannot be reached over CAN, so
+  clearing them was the one thing that still brought the VCDS cable in after a write
+  with the USBtin in. An 01314 read in those units later is held to the writes' dates
+  (`../../ecu/changelog.md`); VCDS clears them whenever he chooses.
 
 **The stand**: in the plan on the owner's word (24/12/2026); it was `../proposals.md` C45.
 **Every write sets the learnt idle air to nought** (055.3, the word `C4CE`; the

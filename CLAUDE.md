@@ -594,12 +594,12 @@ his phone. Check the platform and for a VCDS install; if unclear, ask once.
   (`ecuclear.py --confirm`, on his word each time, below); **without
   it** — a write alone, the MFD in — by VCDS as before, read and
   cleared. **VCDS's alone**: the other units' memories, and any image
-  without 0x6B1. **After every write, clearing the cluster's and the
-  gateway's sporadic "no communication" is optional, and he is asked
-  each time** (*the maintainer*, 20/12/2026 night: kept for good as an
-  option, never dropped and never assumed): the session asks once,
-  after the ignition is back on, whether he does it now by VCDS or
-  leaves them; they bear on no reading. **The basic setting 098 is no
+  without 0x6B1. **After a write the cluster's and the gateway's
+  sporadic "no communication" are left alone, and he is not asked
+  about them** (*the maintainer*, 26/12/2026: the question dropped; an
+  option he was asked about after every write from 20/12 until then):
+  they bear on no reading, and VCDS clears them whenever he chooses to
+  himself. **The basic setting 098 is no
   part of a write** (*the maintainer*, 26/12/2026: out of the plan; an
   option beside the codes from 20/12 until then): the adaptation's
   values are in the ECU's EEPROM, which a write leaves alone
@@ -667,9 +667,9 @@ his phone. Check the platform and for a VCDS install; if unclear, ask once.
   write's); then
   the cable out, ignition OFF a minute, ignition on — **the accelerator
   not touched and the engine not started until the positioner has
-  stopped buzzing, some 20 s; no 098** (*the maintainer*, 26/12/2026) —
-  **he is asked whether he clears the other units' "no communication"
-  codes, optional** (above) — the engine's own codes by VCDS, or over CAN on his word with
+  stopped buzzing, some 20 s; no 098, and no question about the other
+  units' "no communication" codes, which are left** (*the maintainer*,
+  26/12/2026; above) — the engine's own codes by VCDS, or over CAN on his word with
   the USBtin in, the new image sending 0x6B1; no read-back. **On an image ending in
   `-tel9` the engine is not started until `tools/firstlook.py` says GO**
   (its press of the accelerator once the positioner is quiet),

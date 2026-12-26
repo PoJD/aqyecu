@@ -277,9 +277,8 @@ def main(argv=None):
             after_power("the cable out, ignition ON: the accelerator not touched "
                         "and the engine not started until the throttle's positioner "
                         "has stopped buzzing, some 20 s (no 098); the owner clears the "
-                        "engine's codes (VCDS, or over CAN with the USBtin in); ask him "
-                        "whether he clears the other units' no-communication codes, "
-                        "optional (no "
+                        "engine's codes (VCDS, or over CAN with the USBtin in); the other "
+                        "units' no-communication codes are left (no "
                         "read-back: ecu/README.md; `read --expect "
                         f"{a.image}` only if a doubt asks for it)")
             return 0
