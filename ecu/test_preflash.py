@@ -82,7 +82,7 @@ class WithoutTheSideFile(unittest.TestCase):
     """No verdict without the owner's side file: the desk then leaves
     injections and sparks out."""
 
-    def run_main(self, side):
+    def run_main(self, side, recipe=("--recipe", "a recipe")):
         """(what `main` says, the checks run, the verdicts stored) with the
         file beside the original, where the environment says, or nowhere."""
         ran = []
@@ -100,9 +100,9 @@ class WithoutTheSideFile(unittest.TestCase):
                 os.environ[m59ecu.WHERE] = path
             with mock.patch.multiple(p, ORIGINAL_SHA256=hashlib.sha256(standing()).hexdigest(), VERDICTS=stored,
                                      verdicts=lambda: {}, judge=lambda *a, **k: ran.append(a) or [("a", True, "w")]), \
-                    contextlib.redirect_stdout(io.StringIO()):
+                    contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
                 try:
-                    said = p.main([orig, orig, "--write"])
+                    said = p.main([orig, orig, "--write", *recipe])
                 except SystemExit as x:
                     said = str(x)
             return said, len(ran), os.path.exists(stored)
@@ -115,6 +115,9 @@ class WithoutTheSideFile(unittest.TestCase):
     def test_with_it_the_checks_run(self):
         for side in ("beside", "said"):
             self.assertEqual(self.run_main(side), (0, 1, True))
+
+    def test_no_verdict_without_the_recipe_the_image_is_held_to(self):
+        self.assertEqual(self.run_main("beside", recipe=()), ("2", 0, False))
 
 
 class TheEngineGiven(unittest.TestCase):
@@ -184,10 +187,17 @@ class TheSpeeds(unittest.TestCase):
     def test_the_factorys_own_pass_is_the_measure_where_it_is_over_its_10_ms(self):
         """At 4,500 rpm and a light load the original takes 10.3 to 10.5 ms
         itself; 47 bursts in half a second, 10.6 ms, was asked of every image."""
-        ok, words = self.swept({4500: 10.27, 5500: 11.23, 6200: 12.12}, {4500: 10.97, 5500: 11.81, 6200: 12.79})
+        ok, words, figures = self.swept({4500: 10.27, 5500: 11.23, 6200: 12.12},
+                                        {4500: 10.97, 5500: 11.81, 6200: 12.79})
         self.assertTrue(ok, words)
         self.assertIn("11.0 at 4,500 (the original's 10.3)", words)
-        ok, words = self.swept({4500: 10.27}, {4500: 11.2})
+        load = figures["passes"][0]["load"]
+        self.assertIn(load, ("a light load", "full throttle"))
+        self.assertEqual(figures, {"passes": [                         # every pass over 10 ms, with what it may be
+            {"rpm": 4500, "load": load, "now": 10.97, "was": 10.27, "may": 11.07},
+            {"rpm": 5500, "load": load, "now": 11.81, "was": 11.23, "may": 13.89},
+            {"rpm": 6200, "load": load, "now": 12.79, "was": 12.12, "may": 13.89}]})
+        ok, words, *_ = self.swept({4500: 10.27}, {4500: 11.2})
         self.assertFalse(ok)
         self.assertIn("at 4500 rpm a pass 11.20 ms, the original's 10.27", words)
 
@@ -456,9 +466,16 @@ class OnTheMaps(unittest.TestCase):
         def f(image, before, arg):
             raise p.OffThePoint(why)
         with mock.patch.object(p, "CHECKS", [("cells", f, None)]):
-            _, ok, words, _ = p.one(("cells", standing(), standing(), None, None))
+            _, ok, words, _, figures = p.one(("cells", standing(), standing(), None, None, None))
         self.assertFalse(ok)
         self.assertEqual(words, "the gate did not stand on the point: " + why)
+        self.assertIsNone(figures)
+
+    def test_a_check_that_measures_hands_its_figures_on(self):
+        with mock.patch.object(p, "CHECKS", [("a", lambda *a: (True, "w", {"stack": 0x4E0}), None),
+                                             ("b", lambda *a: (True, "w"), None)]):
+            self.assertEqual(p.one(("a", standing(), standing(), None, None, None))[1::3], (True, {"stack": 0x4E0}))
+            self.assertEqual(p.one(("b", standing(), standing(), None, None, None))[1::3], (True, None))
 
     def walked(self, places, which="spark", caps=(16789, 16789)):
         """(the ECU's clock, its load, the crank's speed) at every reading."""
@@ -711,6 +728,241 @@ class TheImage(unittest.TestCase):
         self.assertEqual([k for k in range(0x40000) if i.own[k]], [0x23000, 0x23001, 0x23002, 0x23003])
         self.assertFalse(i.sends)
         self.assertEqual(p.requests(i, 1), [])
+
+    def placed(self, *runs, recipe=None, orig=None):
+        """`places` on an image with `runs` ((from, to), ..) of its own on
+        the original, here erased flash from bank 3 on."""
+        orig = orig or standing()
+        img = bytearray(orig)
+        for lo, hi in runs:
+            img[lo:hi] = b"\x27" * (hi - lo)
+        image = p.Image(img, orig)
+        image.recipe = recipe
+        return p.places(image, None, None)
+
+    def test_its_bytes_stay_under_each_banks_bound(self):
+        import m59bus
+        import m59tune
+        self.assertEqual((m59bus.bound(8), m59bus.bound(7), m59bus.bound(15)),
+                         (m59tune.END, 0x20000 - m59bus.AHEAD, 0x40000 - m59bus.AHEAD))
+        ok, words, *_ = self.placed((0x23BC4, m59tune.END), (0x1FE5C, 0x1FFF1))
+        self.assertTrue(ok, words)
+        self.assertRegex(words, "no recipe named.*7: 7, 8: 0$")
+        ok, words, *_ = self.placed((0x06C90, 0x06D00))            # the common area: no bank's end
+        self.assertTrue(ok, words)
+        self.assertIn("nothing of the image's in a bank's erased end", words)
+
+    def test_release_13s_second_build_is_refused(self):
+        """Five bytes over bank 8's bound, inside the bank, and run without
+        a fault: what the gate passed on 26/12/2026."""
+        import m59tune
+        ok, words, *_ = self.placed((0x23BC4, m59tune.END + 5))
+        self.assertFalse(ok)
+        self.assertEqual(words, "bank 8: 5 of the image's bytes at or past its bound 0x23FF0, the last at 0x23FF4")
+        ok, words, *_ = self.placed((0x1FE5C, 0x1FFF9))            # into the bytes the processor fetches ahead
+        self.assertFalse(ok)
+        self.assertIn("bank 7: 1 of the image's bytes at or past its bound 0x1FFF8", words)
+
+    def test_an_original_that_leaves_no_room_there_is_said(self):
+        orig = bytearray(standing())
+        orig[0x23FF4] = 0
+        ok, words, *_ = self.placed(orig=bytes(orig))
+        self.assertFalse(ok)
+        self.assertIn("bank 8: the original's own bytes reach its bound", words)
+
+    def test_the_image_is_held_to_its_recipe(self):
+        ok, words, *_ = self.placed(recipe="no such recipe")
+        self.assertEqual((ok, words), (False, "no recipe 'no such recipe'"))
+        name = next(iter(m59img.RECIPES))
+        with mock.patch.object(m59img, "verify", lambda orig, img, steps, recipe=None: []) as _:
+            ok, words, *_ = self.placed((0x23000, 0x23010), recipe=name)
+        self.assertTrue(ok, words)
+        self.assertRegex(words, "^the recipe's 16 bytes and no other; ")
+        with mock.patch.object(m59img, "verify", lambda orig, img, steps, recipe=None: [f"3 bytes differ from {recipe}"]):
+            ok, words, *_ = self.placed((0x23000, 0x23010), recipe=name)
+        self.assertEqual((ok, words), (False, f"3 bytes differ from {name}"))
+
+    def test_the_check_is_one_of_the_verdicts(self):
+        self.assertEqual(p.CHECKS[0][:2], ("the image's own bytes in their places", p.places))
+        self.assertIn(("the bus and the processor under their ceilings", p.budget, None), p.CHECKS)
+        self.assertEqual(len(p.CHECKS), 58)
+
+    def test_the_flash_it_leaves_erased_is_counted(self):
+        self.assertEqual(p.erased(b"\x00" + b"\xff" * 16 + b"\x00" + b"\xff" * 15 + b"\x00" + b"\xff" * 40), 56)
+        ok, words, figures = self.placed((0x23BC4, 0x23FF0), (0x06C90, 0x06CA0))
+        whole = p.erased(standing())
+        self.assertEqual(figures, {"flash": {"size": 0x40000, "changed": 0x42C + 16, "erased": whole - 0x42C - 16,
+                                             "erased_original": whole, "left": {"8": 0}},
+                                   "cells": list(range(*p.t.TUNE_ROOM))})      # bytes at the tuning's place
+
+
+class TheBudget(unittest.TestCase):
+    """What an image takes of the bus and of the processor, and the
+    figures kept with its verdict (*the owner*, 26/12/2026)."""
+
+    @staticmethod
+    def on_the_wire(ident, data):
+        """A frame's bits another way: the CRC by long division, the
+        stuffing on a string."""
+        s = "0" + format(ident, "011b") + "000" + format(len(data), "04b") + "".join(format(x, "08b") for x in data)
+        rest = [int(c) for c in s] + [0] * 15
+        poly = [int(c) for c in "1100010110011001"]
+        for i in range(len(s)):
+            if rest[i]:
+                for k, c in enumerate(poly):
+                    rest[i + k] ^= c
+        s += "".join(map(str, rest[-15:]))
+        out = ""
+        for c in s:
+            out += c
+            if out.endswith(c * 5) and len(out) >= 5 and len(set(out[-5:])) == 1:
+                out += "1" if c == "0" else "0"
+        return len(out) + 1 + 2 + 7 + 3
+
+    def test_a_frames_bits_with_the_stuffed_ones(self):
+        self.assertEqual(p.frame_bits(0x555, b""), 47 + p.frame_bits(0x555, b"") - 47)
+        rnd = __import__("random").Random(7)
+        for _ in range(300):
+            ident, data = rnd.randrange(0x800), bytes(rnd.randrange(256) for _ in range(rnd.randrange(9)))
+            got = p.frame_bits(ident, data)
+            self.assertEqual(got, self.on_the_wire(ident, data), (hex(ident), data.hex()))
+            self.assertTrue(47 + 8 * len(data) <= got <= 47 + 8 * len(data) + (34 + 8 * len(data) - 1) // 4)
+        self.assertEqual(p.frame_bits(0x280, bytes(8)), 126)         # nought all through: a bit in every four stuffed
+
+    def test_a_frames_rate_is_its_own_period(self):
+        sent = [(k * 0.010, 0x6B4, bytes(8)) for k in range(21)] + [(0.05 + k * 0.160, 0x6B2, bytes(8)) for k in range(3)]
+        got = p.rates(sent + [(0.3, 0x123, b"")])                    # one frame alone has no rate
+        self.assertEqual(sorted(got), [0x6B2, 0x6B4])
+        self.assertAlmostEqual(got[0x6B4][0], 100.0)
+        self.assertAlmostEqual(got[0x6B2][0], 6.25)
+        self.assertAlmostEqual(got[0x6B4][1], 100.0 * p.frame_bits(0x6B4, bytes(8)))
+
+    def weighed(self, own, cpu, resets=()):
+        """`budget` with `taken` giving our frames `own` bits a second at
+        the idle and the processor's share `cpu` (idle, full throttle)."""
+        factory = {i: (100.0, 12000.0) for i in p.FACTORY}
+
+        def taken(image, img, rpm):
+            mine = img is image.img
+            return (cpu[rpm > 1000] if mine else 0.0, (51.2 if mine else 51.4) if rpm > 1000 else 82.0,
+                    0x4E2 if mine else 0x4E4,
+                    {**factory, **({0x6B4: (100.0, own)} if mine else {})}, [0xC700, 0xC701] if mine else [],
+                    list(resets) if mine and rpm > 1000 else [])
+        image = p.Image(standing(), standing())
+        with mock.patch.object(p, "taken", taken):
+            return p.budget(image, None, None)
+
+    def test_under_both_ceilings_it_passes_and_says_its_figures(self):
+        ok, words, figures = self.weighed(30000.0, (2.8, 2.3))
+        self.assertTrue(ok, words)
+        self.assertRegex(words, r"^the bus at the idle: 500 frames a second for the original's 400, our own 6\.0 % "
+                                r"of its bits, 8 at the most, beside the factory's four at 9\.6; the processor: "
+                                r"2\.8 % of its time in our own code at the idle and 2\.3 at 6,150 rpm")
+        self.assertIn("where the interrupts leave the main loop 82 % and 51 % of it (the original's 82 and 51)",
+                      words)
+        self.assertEqual(figures, {"bus": {"frames": [500.0, 400.0], "own": 6.0, "factory": 9.6,
+                                           "ours": {"6B4": 100.0}},
+                                   "cpu": [2.8, 2.3], "loop": [82.0, 51.2], "loop_original": [82.0, 51.4],
+                                   "stack": 0x4E2, "stack_original": 0x4E4, "kept": [0xC700, 0xC701]})
+
+    def test_over_the_bus_ceiling_it_fails(self):
+        ok, words, *_ = self.weighed(p.BUS_BITS * (p.BUS_CEILING + 0.1) / 100, (1.0, 1.0))
+        self.assertFalse(ok)
+        self.assertEqual(words, "our own frames take 8.10 % of the bus's bits, over the 8 they may")
+        self.assertTrue(self.weighed(p.BUS_BITS * p.BUS_CEILING / 100, (1.0, 1.0))[0])
+
+    def test_over_the_processors_ceiling_it_fails_at_either_point(self):
+        for cpu in ((4.1, 1.0), (1.0, 4.1)):
+            ok, words, *_ = self.weighed(1000.0, cpu)
+            self.assertFalse(ok)
+            self.assertEqual(words, "the processor 4.10 % of its time in our own code, over the 4 it may")
+
+    def test_a_reset_fails_it(self):
+        ok, words, *_ = self.weighed(1000.0, (1.0, 1.0), resets=[(1.0, "watchdog", 0)])
+        self.assertFalse(ok)
+        self.assertIn("resets", words)
+
+    def test_the_verdicts_budget_is_put_together_from_the_checks(self):
+        got = p.summary({
+            "places": {"flash": {"size": 4, "changed": 1, "erased": 2, "erased_original": 3, "left": {"8": 0}},
+                       "cells": [0xC700, 0xC710, 0xC720, 0xC721, 0xC722, 0xC730]},
+            "a trace": {"stack": 0x4E4, "kept": [0xC700, 0xC710]},
+            "another": {"stack": 0x4D8, "kept": [0xC710, 0xC720]},
+            "the trim": {"kept": [0xC730]},
+            "a pass": {"passes": [p.weighed(6150, "full throttle at the car's own load", 11.84, 11.23, 12.03)]},
+            "a sweep": {"passes": [p.weighed(4500, "a light load", 11.191, 10.479, 11.279),
+                                   p.weighed(5500, "a light load", 12.0, 11.3, p.FAST)]},
+            "another sweep": {"passes": []},
+            "the budget": {"bus": {"frames": [656.0, 400.0], "own": 6.1, "factory": 9.6}, "cpu": [2.8, 2.3],
+                           "loop": [82.0, 51.2], "loop_original": [82.0, 51.4],
+                           "stack": 0x4E2, "stack_original": 0x4E2, "kept": [0xC700]}})
+        self.assertEqual(got, {
+            "flash": {"size": 4, "changed": 1, "erased": 2, "erased_original": 3, "left": {"8": 0}},
+            "passes": [{"rpm": 4500, "load": "a light load", "now": 11.19, "was": 10.48, "may": 11.28},
+                       {"rpm": 5500, "load": "a light load", "now": 12.0, "was": 11.3, "may": 13.89},
+                       {"rpm": 6150, "load": "full throttle at the car's own load", "now": 11.84, "was": 11.23,
+                        "may": 12.03}],
+            "bus": {"frames": [656.0, 400.0], "own": 6.1, "factory": 9.6}, "cpu": [2.8, 2.3],
+            "loop": [82.0, 51.2], "loop_original": [82.0, 51.4],
+            "stack_original": 0x4E2, "ram": {"cells": 6, "given": 4, "outside": 0, "of": 128}, "stack": 0x4D8,
+            "limits": {"bus": p.BUS_CEILING, "cpu": p.CPU_CEILING, "pass": p.PASS_LIMIT,
+                       "stack": p.stack_floor(), "stack_top": 0x500}})
+
+    @staticmethod
+    def an_image(release=13, recipe=None, at=()):
+        """What `kept_cells` asks an image: its release, its recipe, and
+        which bytes are its own."""
+        own = bytearray(0x40000)
+        for a in at:
+            own[a] = own[a + 1] = 1
+        return mock.Mock(release=release, recipe=recipe, own=own)
+
+    def test_the_kept_windows_cells_by_the_modules_layout(self):
+        t = p.t
+        records = {a + k for a in t.SLOTS for k in range(t.RECORD)} | {t.MARK}
+        self.assertEqual(len(records), 21)
+        self.assertEqual(p.kept_cells(self.an_image(release=0)), set())
+        self.assertEqual(p.kept_cells(self.an_image(release=3)), records)                          # a `-tel6`
+        trim = set(range(*t.WORK))
+        self.assertEqual(p.kept_cells(self.an_image(9, "a-tel8", at=[t.TRIM])), records | trim)    # 32 bytes
+        room = set(range(*t.TUNE_ROOM))
+        for image in (self.an_image(10, "a-tel9", at=[t.TRIM9]),            # an earlier version's code elsewhere
+                      self.an_image(13, "a-tel9", at=[t.TRIM13, p.tune.CODE]),
+                      self.an_image(13, None, at=[t.TRIM13, p.tune.CODE])):
+            self.assertEqual(p.kept_cells(image), records | trim | room)
+            self.assertEqual(len(p.kept_cells(image)), 71)
+        self.assertTrue(all(t.KAM[0] <= a < t.KAM[1] for a in records | trim | room))
+
+    def traced_with(self, kept):
+        """`traced` at the idle with its trace standing in: `kept` the
+        bytes of the window our instructions gave a value."""
+        trace = mock.Mock(strays={}, clash={}, deep=0x4E2, seen={1, 2}, pushed={1}, kept=set(kept))
+        image = self.an_image(13, "a-tel9", at=[p.t.TRIM13, p.tune.CODE])
+        with mock.patch.object(p, "Trace", return_value=trace), \
+                mock.patch.object(p, "engine", return_value=mock.Mock(resets=[])), \
+                mock.patch.object(p, "rough"), mock.patch.object(p, "hold"), mock.patch.object(p, "ask"), \
+                mock.patch.object(p, "requests", return_value=[]):
+            return p.traced(image, None, "idle")
+
+    def test_a_value_outside_the_cells_fails_the_trace(self):
+        ok, words, figures = self.traced_with({0xC700, 0xC720, 0xC756, 0xC77A})
+        self.assertTrue(ok, words)
+        self.assertEqual(figures, {"stack": 0x4E2, "kept": [0xC700, 0xC720, 0xC756, 0xC77A]})
+        ok, words, _ = self.traced_with({0xC700, 0xC757, 0xC76F, 0xC77B})
+        self.assertFalse(ok)
+        self.assertEqual(words, "a byte of the kept window given a value where the layout has no cell of ours: "
+                                "C757, C76F, C77B")
+
+    def test_the_longest_a_pass_may_be_in_the_sweep(self):
+        self.assertEqual(p.may(5500, 11.3), p.FAST)                 # from 5,000 rpm: 36 bursts in half a second
+        self.assertEqual(p.may(4500, 10.0), p.KEEPS)                # where the original keeps its 10 ms: 47
+        self.assertAlmostEqual(p.may(4500, 10.5), 11.3)             # where it does not: its own and 0.8 ms
+        for rpm, now, was in ((5500, 13.8, 11.3), (5500, 14.0, 11.3), (4500, 10.6, 10.0), (4500, 10.7, 10.0),
+                              (4500, 11.2, 10.5), (4500, 11.4, 10.5)):
+            self.assertEqual(p.late(rpm, now, was), now > p.may(rpm, was))
+
+    def test_the_ceilings_as_they_were_set(self):
+        self.assertEqual((p.BUS_BITS, p.BUS_CEILING, p.CPU_CEILING, p.PASS_LIMIT), (500_000, 8.0, 4.0, 0.8))
 
     def test_the_original_is_never_held_up_by_it(self):
         import flash_m59

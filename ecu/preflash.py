@@ -7,7 +7,7 @@ be written runs first on `m59ecu.py`, the whole ECU at the desk, from its
 reset, with the interrupts coming where they come:
 
     python3 ecu/preflash.py IMAGE ORIG --before THE_IMAGE_IN_THE_CAR \\
-        [--changes "RPM-RPM" | --changes maps] [--recipe NAME] [--write]
+        [--changes "RPM-RPM" | --changes maps] --recipe NAME [--write]
 
 `--before` is held to spark and injection beside it, cylinder by cylinder;
 where they may differ is said by `--changes`, engine speeds, or `maps`: at
@@ -23,7 +23,15 @@ engine speed (`IDLE`, `FULL`), and every cell the image moves in the spark's
 and the fuel's maps is stood on (`cells`). **A reading of the maps is one or
 the check fails** (`OffThePoint`): where the ECU has gone over to something
 else than its maps the reason is said by name and nothing is compared. They
-are the cloud's; the laptop only looks the verdict up.
+are the cloud's; the laptop only looks the verdict up. **One check runs
+nothing** (`places`): the image is its recipe's byte for byte, which is why
+a verdict needs `--recipe`, and none of its own bytes lies at or past its
+bank's bound. **And one weighs it** (`budget`): what its own frames take
+of the bus and its own code of the processor, each under a ceiling
+(`BUS_CEILING`, `CPU_CEILING`); with the figures of the other checks that
+measure -- the flash, the kept RAM, the stack, a pass -- they are stored
+with the verdict as its `budget`, which `budgets.py` writes into the
+repository's README.
 
 What it does not show is in the README: the write itself, the electrics, the
 engine's answer. The lambda loop at work is shown where a setting of the
@@ -47,6 +55,7 @@ import math
 import multiprocessing
 import os
 import random
+import re
 import sys
 import time
 
@@ -62,7 +71,7 @@ import m96dis            # noqa: E402
 import m59img            # noqa: E402
 from m59img import ORIGINAL_SHA256  # noqa: E402
 
-FORMAT = 7                          # raised when a check is added or made harder: an older
+FORMAT = 8                          # raised when a check is added or made harder: an older
 #                                     verdict is then no verdict
 VERDICTS = os.path.join(HERE, "preflash.json")
 FACTORY = (0x280, 0x288, 0x480, 0x488)
@@ -98,6 +107,15 @@ OURS = ((t.KAM[0], t.KAM[1]), (0xE890, 0xE900), (t.LATCH, t.LATCH + 1),
         (0x048A, 0x048E))
 STACK = (0x0400, 0x0500)            # the processor's own RAM: the stack from its top down
 SPARE = 16                          # bytes to be left between the deepest stack and the RAM's use
+#: what an image may take of the bus and of the processor beside the original
+#: (`budget`; the owner, 26/12/2026: ceilings, on the processor and the bus above all)
+BUS_BITS = 500_000                  # a second: the drive train's bus, by the image's own bit timing
+BUS_CEILING = 8.0                   # % of them for our own frames: with the factory's four from this ECU, 9.6 %,
+#                                     and the car's other units, 12.2 % (`134`'s unfiltered capture, 25/12/2026),
+#                                     the bus stays under 30 %
+CPU_CEILING = 4.0                   # % of the processor's time in our own bytes: where the loop has no time left a
+#                                     pass's limit comes first (2.3 % make it 0.6 ms longer at 6,150 rpm, and it
+#                                     may take `PASS_LIMIT` more); this is for where no pass shows what ours takes
 
 
 class Image:
@@ -119,6 +137,7 @@ class Image:
         self.release = self.img[t.TEL6_DATA + 2] if self.own[t.TEL6_DATA + 2] else 0
         self.sends = self.release > 0
         self.kept = None                            # the kept RAM after two quiet starts
+        self.recipe = None                          # its recipe's name, where one was given
         self.entry = {m96dis.logical(o) for o in range(0x2080, len(self.own)) if self.own[o]}
 
     def offset(self, e):
@@ -156,15 +175,18 @@ def word(e, a):
     return e.m[a] | e.m[a + 1] << 8
 
 
-def engine(img, rpm=0, kept=None, ram=0, key=True, wait=0.5, **sensors):
+def engine(img, rpm=0, kept=None, ram=0, key=True, wait=0.5, watch=False, **sensors):
     """An ECU with the ignition on for `wait` seconds, then the crank. **The
     air is given as the load**, `e.load` in `A6`'s units, the warm idle's
     until a check says another: the meter reads what that is at the crank's
-    speed."""
+    speed. `watch`: every write into the kept window's page noted from the
+    power on (`kept_written`)."""
     e = m59ecu.Ecu(img, ram=ram, analog={**WARM, **sensors.pop("analog", {})})
     e.load, reads = IDLE, meter(img)
     e.analog.setdefault(AIR, lambda e: reads(e.load, e.rpm))
     e.power(kept)
+    if watch:
+        watch_kept(e)
     e.run(wait)
     if rpm:
         if key:
@@ -172,6 +194,42 @@ def engine(img, rpm=0, kept=None, ram=0, key=True, wait=0.5, **sensors):
         e.crank(rpm)
         e.run(1.2)
     return e
+
+
+def watch_kept(e):
+    """Every write into the kept window's page noted from now on."""
+    e.wslow = bytearray(e.wslow)
+    e.wslow[t.KAM[0] >> 8] = 1
+    e.writes = []
+
+
+def kept_written(e):
+    """The bytes of the kept window that were given something since
+    `watch_kept`: no instruction of the factory's names one, so they are
+    ours. A nought does not count: our code clears the whole window where
+    it finds it not its own, and a cell in use holds something sooner or
+    later."""
+    return sorted({a for a, v, _ in e.writes or () if t.KAM[0] <= a < t.KAM[1] and v})
+
+
+def frame_bits(ident, data):
+    """The bits a standard data frame takes on the bus, the stuffed ones
+    among them: from its start bit to the seven of its end, and the three
+    of the intermission behind it."""
+    b = [0] + [ident >> i & 1 for i in range(10, -1, -1)] + [0, 0, 0] + [len(data) >> i & 1 for i in range(3, -1, -1)]
+    for x in data:
+        b += [x >> i & 1 for i in range(7, -1, -1)]
+    crc = 0
+    for bit in b:
+        crc = (crc << 1 ^ (0x4599 if (crc >> 14 ^ bit) & 1 else 0)) & 0x7FFF
+    b += [crc >> i & 1 for i in range(14, -1, -1)]
+    stuffed, run, last = 0, 0, None
+    for bit in b:
+        run = run + 1 if bit == last else 1
+        last = bit
+        if run == 5:                                # a bit of the other kind behind five alike, and it counts on
+            stuffed, last, run = stuffed + 1, 1 - bit, 1
+    return len(b) + stuffed + 13                    # the CRC's delimiter, the ACK's two, the end's seven, the three
 
 
 def settle(img):
@@ -232,6 +290,63 @@ def ask(e, data):
 # ------------------------------------------------------------ the checks
 # each: f(image, before, arg) -> (passed, words)
 
+def erased(img):
+    """The bytes of an image that are erased flash: `FF` in runs of sixteen
+    and more."""
+    return sum(len(m.group()) for m in re.finditer(rb"\xff{16,}", img))
+
+
+def erased_tail(orig, bank):
+    """Where the erased flash at the end of a bank begins in the original."""
+    at = bank + 1 << 14
+    while at > bank << 14 and orig[at - 1] == 0xFF:
+        at -= 1
+    return at
+
+
+def places(image, before, arg):
+    """Where the image's own bytes lie; no instruction is run. Release 13's
+    second build (26/12/2026) had the tuning's part of bank 8 five bytes
+    over its bound, and every check that runs the image passed it.
+
+    With the recipe named, the image is its recipe's byte for byte: nothing
+    changed beside the cells and the code the recipe names, the sums and
+    the identification as they have to be (`m59img.verify()`, what
+    `flash_m59.py` holds before a write). And in every bank of the flash
+    none of the image's bytes differs from the original at or past the
+    bank's bound, which the module that fills the bank gives
+    (`m59bus.bound()`): the bytes the processor may fetch ahead into, left
+    erased as the original leaves them, and bank 8's `END`."""
+    img, orig = image.img, image.orig
+    bad, left = [], {}
+    if image.recipe and image.recipe not in m59img.RECIPES:
+        bad.append(f"no recipe {image.recipe!r}")
+    elif image.recipe:
+        bad += m59img.verify(orig, img, 0, recipe=image.recipe)
+    for bank in range(3, len(img) >> 14):
+        end, lim, tail = bank + 1 << 14, m59bus.bound(bank), erased_tail(orig, bank)
+        if tail > lim:
+            bad.append(f"bank {bank}: the original's own bytes reach its bound 0x{lim:05X}")
+        over = [a for a in range(lim, end) if img[a] != orig[a]]
+        if over:
+            bad.append(f"bank {bank}: {len(over)} of the image's bytes at or past its bound 0x{lim:05X}, "
+                       f"the last at 0x{over[-1]:05X}")
+        ours = [a for a in range(tail, lim) if img[a] != orig[a]]
+        if ours:
+            left[bank] = lim - 1 - ours[-1]
+    if bad:
+        return False, "; ".join(bad)
+    changed = sum(a != b for a, b in zip(img, orig))
+    return True, ((f"the recipe's {changed:,} bytes and no other" if image.recipe
+                   else f"no recipe named, its {changed:,} bytes held to none")
+                  + "; none at or past a bank's bound, the bytes left under it by bank -- "
+                  + (", ".join(f"{k}: {n}" for k, n in left.items())
+                     or "nothing of the image's in a bank's erased end")), {
+        "flash": {"size": len(img), "changed": changed, "erased": erased(img), "erased_original": erased(orig),
+                  "left": {str(k): n for k, n in left.items()}},
+        "cells": sorted(kept_cells(image))}
+
+
 def start(image, before, arg):
     """The ignition on with the RAM as `arg` says; the crank after it."""
     ram = random.Random(arg) if isinstance(arg, int) and arg > 255 else arg
@@ -277,7 +392,18 @@ def late(rpm, now, was):
     is the measure**: where it keeps its 10 ms an image has to as well; at
     4,500 and a light load it takes 10.4 to 10.9 itself, 46 to 48 bursts in
     half a second, so that 47 there was a limit the original did not keep."""
-    return now > (FAST if rpm >= 5000 else KEEPS if was < 10.1 else was + PASS_LIMIT)
+    return now > may(rpm, was)
+
+
+def may(rpm, was):
+    """The longest a pass may take in the sweep, ms, beside the original's."""
+    return FAST if rpm >= 5000 else KEEPS if was < 10.1 else was + PASS_LIMIT
+
+
+def weighed(rpm, load, now, was, limit):
+    """A pass as the verdict's budget keeps it: where, how long, the
+    original's and the longest it may be."""
+    return {"rpm": rpm, "load": load, "now": round(now, 2), "was": round(was, 2), "may": round(limit, 2)}
 
 
 def sweep(image, before, arg):
@@ -297,8 +423,11 @@ def sweep(image, before, arg):
             out.append((frames(e, since), passes(e, since)))
         return e, out
     (_, factory), (e, ours) = through(image.orig), through(image.img)
-    lines, bad, longer = [], [], []
+    lines, bad, longer, slow = [], [], [], []
     for rpm, (_, was), (n, now) in zip(speeds, factory, ours):
+        if max(now, was) >= 10.1:                   # the loop out of time: a pass shows what the image takes
+            slow.append(weighed(rpm, "full throttle" if arg[1] == OPEN else "a light load", now, was,
+                                may(rpm, was)))
         said = n[0x280][-1] if n[0x280] else bytes(8)
         got = (said[2] | said[3] << 8) / 4
         if abs(got - rpm) > 0.015 * rpm + 5:
@@ -326,7 +455,7 @@ def sweep(image, before, arg):
         "no reset to 6,200 rpm and back to a stop, a burst every 10 ms"
         + (f", but {', '.join(longer)} rpm" if longer else "")
         + "; each of our frames its share of them at every speed: "
-        + (", ".join(f"0x{i:03X}" for i in own) or "none of ours"))
+        + (", ".join(f"0x{i:03X}" for i in own) or "none of ours")), {"passes": slow}
 
 
 def uneven(lines, own):
@@ -356,6 +485,7 @@ class Trace:
         self.strays, self.clash = {}, {}
         self.deep = 0x500
         self.live = 0
+        self.kept = set()                   # the kept window's bytes our instructions gave something but nought
 
     def run(self, e, seconds):
         im, cpu, m = self.image, e.cpu, e.m
@@ -389,6 +519,8 @@ class Trace:
             if cpu.taken:                           # a tooth's time stored by the PTS among them
                 wrote = []
             for a, v, _ in wrote:
+                if t.KAM[0] <= a < t.KAM[1] and v:
+                    self.kept.add(a)
                 if STACK[0] <= a < STACK[1] and a >= cpu.sp - 2:
                     continue
                 if a >= 0x200 and not any(lo <= a < hi for lo, hi in OURS):
@@ -485,6 +617,10 @@ def traced(image, before, arg):
     if tr.strays:
         bad.append("written outside our cells: "
                    + ", ".join(f"{a:04X} (from {o:05X})" for a, o in sorted(tr.strays.items())[:8]))
+    astray = sorted(tr.kept - kept_cells(image))
+    if astray:                                      # the next start would take the records for another's
+        bad.append("a byte of the kept window given a value where the layout has no cell of ours: "
+                   + ", ".join(f"{a:04X}" for a in astray[:8]))
     if tr.clash:
         bad.append("a handler changed a register our code was using: "
                    + ", ".join(f"{r:02X} (at {o:05X})" for r, o in sorted(tr.clash.items())[:8]))
@@ -495,7 +631,7 @@ def traced(image, before, arg):
         + (", the probe's compare by both of its thresholds among them" if arg == "settings" and richens(image)
            else "") + "; "
         f"nothing written outside our cells, no register of ours changed under it, the stack down "
-        f"to {tr.deep:04X} of {STACK[0]:04X}-{STACK[1] - 1:04X}")
+        f"to {tr.deep:04X} of {STACK[0]:04X}-{STACK[1] - 1:04X}"), {"stack": tr.deep, "kept": sorted(tr.kept)}
 
 
 def stack_floor():
@@ -561,6 +697,25 @@ def trims(image):
 
 def tunes(image):
     return image.own[tune.CODE] and image.own[tune.CODE + 1]
+
+
+def kept_cells(image):
+    """The bytes of the kept window the image's code has cells at, by the
+    modules' own layout (`m59tel.py`): the two records and the mark of
+    every image with a release, the trim's working cells where it trims,
+    the tuning's room -- the idle's setting and its order in it -- where it
+    tunes. The rest of the window the image's own code holds at nought, or
+    takes its records for another's."""
+    cells = set()
+    if image.release:
+        for at in t.SLOTS:
+            cells |= set(range(at, at + t.RECORD))
+        cells.add(t.MARK)
+    if trims(image):
+        cells |= set(range(*t.WORK))
+    if image.recipe.endswith("-tel9") if image.recipe else tunes(image):    # an earlier version's code lies elsewhere
+        cells |= set(range(*t.TUNE_ROOM))
+    return cells
 
 
 def tries(image):
@@ -867,6 +1022,7 @@ def trimmed(image, before, arg):
     rule = t.trim_rule(image.release)
     most = 1 + len(rule.far) if image.release >= m59bus.OWN_RELEASE else 1
     e = engine(image.img, 1180)
+    watch_kept(e)                                   # from the running engine on: a first start tests the RAM
     rough(e)
     hold(e)
     bad = []
@@ -898,7 +1054,7 @@ def trimmed(image, before, arg):
     if e.resets:
         bad.append(f"resets {e.resets[:2]}")
     return not bad, "; ".join(bad) or (f"a step after {e.time:.0f} s, {own} to {s['four']} in the firing "
-                                       f"order, fed at once, there at the next start")
+                                       f"order, fed at once, there at the next start"), {"kept": kept_written(e)}
 
 
 # ---- spark and injection beside the image before
@@ -1881,7 +2037,149 @@ def in_time(image, before, rpm):
         return passes(e, since), len(own_reset(e))
     (was, _), (now, resets) = period(image.orig), period(image.img)
     return not resets and now <= was + PASS_LIMIT, (
-        f"a pass {now:.2f} ms at {rpm:,} rpm, the original's {was:.2f}; {resets} resets")
+        f"a pass {now:.2f} ms at {rpm:,} rpm, the original's {was:.2f}; {resets} resets"), {
+        "passes": [weighed(rpm, "full throttle at the car's own load", now, was, was + PASS_LIMIT)]}
+
+
+def rates(sent):
+    """{an identifier: (frames, bits) a second} of frames sent, [(when,
+    the identifier, the data)]: each by its own period, from its first to
+    its last, so that a window's two ends do not count."""
+    by = collections.defaultdict(list)
+    for at, i, d in sent:
+        by[i].append((at, d))
+    out = {}
+    for i, v in by.items():
+        if len(v) > 1 and v[-1][0] > v[0][0]:
+            rate = (len(v) - 1) / (v[-1][0] - v[0][0])
+            out[i] = (rate, rate * sum(frame_bits(i, d) for _, d in v) / len(v))
+    return out
+
+
+def taken(image, img, rpm):
+    """One of the two images at one point for two seconds, the first half
+    second of them instruction by instruction: the share of the processor's
+    time with the program counter in the image's own bytes, %; the share the
+    interrupts leave the main loop, %; the stack's lowest; {an identifier:
+    (frames, bits) a second}; the kept window's bytes written from the power
+    on; the resets. The idle is the warm one with the trim's conditions met
+    (`hold`), any other speed full throttle at the car's load, driven up to
+    as `in_time` does. **The interrupts' time** is every PTS cycle, every
+    call of a routine and all that runs until that routine has come back,
+    another's inside it too: the routines are followed by the place and the
+    stack each was called at."""
+    im = Image(img, image.orig)
+    if rpm < 1000:
+        e = engine(img, rpm, kept=image.kept, watch=True)
+        hold(e)
+        e.run(1.0)
+    else:
+        e = engine(img, 1000, kept=image.kept, watch=True)
+        e.drive(rpm / 40)
+        e.analog[PLATE] = OPEN
+        for r in list(range(1500, rpm, 750)) + [rpm]:
+            e.load = full(r)
+            e.crank(r)
+            e.run(0.1)
+        e.run(0.4)
+    cpu, since = e.cpu, e.time
+    service, served = cpu.service, [0]
+
+    def serve():                                    # the states a PTS cycle or a routine's call takes
+        was = cpu.states
+        got = service()
+        served[0] += cpu.states - was
+        return got
+    cpu.service, cpu.log, cpu.taken = serve, True, []
+    began = cpu.states
+    ours, away, low, nest = 0, 0, STACK[1], []
+    while cpu.states < began + m59ecu.STATES // 2:
+        mine, was, n, due, deep = im.own[im.offset(e)], cpu.states, len(cpu.taken), served[0], bool(nest)
+        cpu.step()
+        if mine:
+            ours += cpu.states - was
+        away += cpu.states - was if deep else served[0] - due
+        low = min(low, cpu.sp)
+        for _, k, back in cpu.taken[n:]:
+            if k < 16:                              # a routine called: its return pushed; a PTS cycle pushes nothing
+                nest.append((back, cpu.sp + 2))
+        while nest and (cpu.sp > nest[-1][1] or (cpu.pc, cpu.sp) == nest[-1]):
+            nest.pop()
+    del cpu.service
+    cpu.log, cpu.taken = False, []
+    spent = cpu.states - began
+    e.run(1.5)
+    return (100 * ours / spent, 100 - 100 * away / spent, low, rates([x for x in e.sent if x[0] >= since]),
+            kept_written(e), own_reset(e))
+
+
+def budget(image, before, arg):
+    """What the image takes of the car beside the original, weighed and
+    held under its ceilings (*the owner*, 26/12/2026): **of the bus**, the
+    bits a second of the frames that are not the factory's four, at the
+    idle, where a pass is shortest and the frames come quickest
+    (`BUS_CEILING`); **of the processor**, the share of its time in the
+    image's own bytes, at the idle with the trim at work and at 6,150 rpm
+    and full throttle (`CPU_CEILING`). **What the interrupts leave the
+    main loop** is said with it, the original's too: all of ours runs in
+    the loop, and where the loop has no time left a pass grows by what ours
+    takes over that share. The stack's lowest and the kept window's bytes
+    are said beside them; what holds those is `traced` and `places`, and a
+    pass's length `sweep` and `in_time`."""
+    rpms = (800, 6150)
+    ours = [taken(image, image.img, r) for r in rpms]
+    theirs = [taken(image, image.orig, r) for r in rpms]
+    ours, loop = [(x[0],) + x[2:] for x in ours], [[round(x[1], 1) for x in xs] for xs in (ours, theirs)]
+    theirs = [(x[0],) + x[2:] for x in theirs]
+    bad = []
+    bits = [sum(b for i, (_, b) in x[2].items() if i not in FACTORY) for x in ours]
+    factory = sum(b for i, (_, b) in ours[0][2].items() if i in FACTORY)
+    own, fac = 100 * max(bits) / BUS_BITS, 100 * factory / BUS_BITS
+    if own > BUS_CEILING:
+        bad.append(f"our own frames take {own:.2f} % of the bus's bits, over the {BUS_CEILING:.0f} they may")
+    cpu = [x[0] for x in ours]
+    if max(cpu) > CPU_CEILING:
+        bad.append(f"the processor {max(cpu):.2f} % of its time in our own code, over the {CPU_CEILING:.0f} it may")
+    if any(x[4] for x in ours):
+        bad.append(f"resets {[x[4][:2] for x in ours if x[4]]}")
+    n, m = (sum(f for f, _ in x[0][2].values()) for x in (ours, theirs))
+    each = {f"{i:03X}": round(f, 1) for i, (f, _) in sorted(ours[0][2].items()) if i not in FACTORY}
+    low, low0 = (min(x[1] for x in xs) for xs in (ours, theirs))
+    return not bad, "; ".join(bad) or (
+        f"the bus at the idle: {n:.0f} frames a second for the original's {m:.0f}, our own {own:.1f} % of its "
+        f"bits, {BUS_CEILING:.0f} at the most, beside the factory's four at {fac:.1f}; the processor: {cpu[0]:.1f} % "
+        f"of its time in our own code at the idle and {cpu[1]:.1f} at {rpms[1]:,} rpm and full throttle, "
+        f"{CPU_CEILING:.0f} at the most, where the interrupts leave the main loop {loop[0][0]:.0f} % and "
+        f"{loop[0][1]:.0f} % of it (the original's {loop[1][0]:.0f} and {loop[1][1]:.0f}); the stack down to "
+        f"{low:04X}, the original's to {low0:04X}"), {
+        "bus": {"frames": [round(n, 1), round(m, 1)], "own": round(own, 2), "factory": round(fac, 2), "ours": each},
+        "cpu": [round(c, 2) for c in cpu], "loop": loop[0], "loop_original": loop[1],
+        "stack": low, "stack_original": low0, "kept": sorted(set(ours[0][3]) | set(ours[1][3]))}
+
+
+def summary(figures):
+    """The verdict's `budget` from what the checks that measure have said
+    (`{a check's name: its figures}`): the flash and the kept window's
+    bytes laid out for our cells (`places`), those given something in any
+    of the checks and how many of them outside the cells, the stack's lowest in any, every
+    pass over 10 ms with what it may be (`sweep`, `in_time`), the bus and
+    the processor (`budget`), and the limits they were held to. `budgets.py`
+    writes it into the repository's README."""
+    out, kept, cells, low, slow = {}, set(), set(), STACK[1], []
+    for fig in figures.values():
+        kept |= set(fig.get("kept", ()))
+        cells |= set(fig.get("cells", ()))
+        low = min(low, fig.get("stack", STACK[1]))
+        slow += fig.get("passes", ())
+        for k in ("flash", "bus", "cpu", "loop", "loop_original", "stack_original"):
+            if k in fig:
+                out[k] = fig[k]
+    out.update(passes=sorted(slow, key=lambda x: (x["rpm"], x["load"])),
+               ram={"cells": len(cells), "given": len(kept), "outside": len(kept - cells),
+                    "of": t.KAM[1] - t.KAM[0]}, stack=low,
+               limits={"bus": BUS_CEILING, "cpu": CPU_CEILING, "pass": PASS_LIMIT, "stack": stack_floor(),
+                       "stack_top": STACK[1]})
+    return out
 
 
 def upshift(image, before, phases):
@@ -1924,7 +2222,8 @@ def upshift(image, before, phases):
     return ok, words
 
 
-CHECKS = ([("start, the RAM all 00", start, 0x00), ("start, the RAM all FF", start, 0xFF)]
+CHECKS = ([("the image's own bytes in their places", places, None)]
+          + [("start, the RAM all 00", start, 0x00), ("start, the RAM all FF", start, 0xFF)]
           + [(f"start, the RAM noise {i}", start, 1000 + i) for i in (1, 2, 3)]
           + [("speeds, a light load", sweep, (40, HALF)), ("speeds, full throttle", sweep, (130, OPEN)),
              ("interrupts, before the start", traced, "stopped"),
@@ -1949,6 +2248,7 @@ CHECKS = ([("start, the RAM all 00", start, 0x00), ("start, the RAM all FF", sta
               ("the same with the image's own setting", (None, 13.6)),
               (f"the same with the image's own setting at {WEAK:.0f} V", (None, WEAK)))]
           + [(f"a pass in time at {r:,} rpm", in_time, r) for r in (5250, 6150)]
+          + [("the bus and the processor under their ceilings", budget, None)]
           + [("an upshift 1/2", upshift, (0, 0.25)), ("an upshift 2/2", upshift, (0.5, 0.75))])
 #: the slowest first, so that four processors end together
 SLOW = (cells, order, richer, trimmed, traced, law, lived, beside, upshift, damaged, tuning, in_time, bus)
@@ -1956,36 +2256,42 @@ SLOW = (cells, order, richer, trimmed, traced, law, lived, beside, upshift, dama
 
 def one(args):
     global _original
-    name, img, orig, before, kept = args
+    name, img, orig, before, kept, recipe = args
     _original = orig
     f, arg = next((f, a) for n, f, a in CHECKS if n == name)
     began = time.time()
     try:
         image = Image(img, orig)
-        image.kept = kept
-        ok, words = f(image, before, arg)
+        image.kept, image.recipe = kept, recipe
+        ok, words, *figures = f(image, before, arg)         # a check that measures gives its figures too
     except (m59ecu.Fault, m59ecu.Reset) as x:
-        ok, words = False, f"stopped: {x}"
+        ok, words, figures = False, f"stopped: {x}", []
     except OffThePoint as x:
-        ok, words = False, f"the gate did not stand on the point: {x}"
-    return name, bool(ok), words, time.time() - began
+        ok, words, figures = False, f"the gate did not stand on the point: {x}", []
+    return name, bool(ok), words, time.time() - began, figures[0] if figures else None
 
 
-def judge(img, orig, before=None, changes=(), only=None, jobs=None, say=None):
-    """Every check on `img`: [(name, passed, words)] in the list's order."""
+def judge(img, orig, before=None, changes=(), only=None, jobs=None, say=None, recipe=None, figures=None):
+    """Every check on `img`: [(name, passed, words)] in the list's order.
+    `recipe`: the image's, which `places` holds its bytes to. `figures`: a
+    dict the checks that measure fill, by their names (`summary`)."""
     names = [n for n, _, _ in CHECKS if not only or any(o in n for o in only)]
     order = {n: i for i, (n, _, _) in enumerate(CHECKS)}
     fun = {n: f for n, f, _ in CHECKS}
-    todo = sorted(names, key=lambda n: SLOW.index(fun[n]) if fun[n] in SLOW else 99)
+    # `places` runs nothing and says in the first seconds what the rest would take ten minutes to pass
+    todo = sorted(names, key=lambda n: -1 if fun[n] is places else SLOW.index(fun[n]) if fun[n] in SLOW else 99)
     try:
         kept = settle(img)
     except m96cpu.Fault as e:                    # it does not get through a start
         return [(n, False, f"the processor stopped before the checks: {e}") for n in sorted(names, key=order.get)]
-    work = [(n, img, orig, (before, tuple(changes)) if before is not None else None, kept) for n in todo]
+    work = [(n, img, orig, (before, tuple(changes)) if before is not None else None, kept, recipe)
+            for n in todo]
     out = []
     with multiprocessing.Pool(jobs or min(4, os.cpu_count() or 1)) as pool:
-        for name, ok, words, took in pool.imap_unordered(one, work):
+        for name, ok, words, took, fig in pool.imap_unordered(one, work):
             out.append((name, ok, words))
+            if figures is not None and fig:
+                figures[name] = fig
             if say:
                 say(f"{'pass' if ok else 'FAIL'}  {name} ({took:.0f} s): {words}")
     return sorted(out, key=lambda x: order[x[0]])
@@ -2023,7 +2329,8 @@ def main(argv=None):
     ap.add_argument("--changes", action="append", default=[], metavar="RPM-RPM",
                     help="engine speeds at which the two may differ; `maps`: everywhere, by "
                     "what the two images' own maps say")
-    ap.add_argument("--recipe", help="the image's recipe, for the verdict's record")
+    ap.add_argument("--recipe", help="the image's recipe: its bytes are held to it (`places`), and "
+                    "the verdict records it; needed with --write")
     ap.add_argument("--only", action="append", help="checks with this in their name; never stored")
     ap.add_argument("--write", action="store_true", help="store the verdict")
     ap.add_argument("--verdict", metavar="SHA256")
@@ -2039,6 +2346,8 @@ def main(argv=None):
         ap.error("IMAGE and ORIG")
     if a.write and a.only:
         ap.error("a verdict is of every check: no --only with --write")
+    if a.write and not a.recipe:
+        ap.error("a verdict holds the image to its recipe: --recipe NAME with --write")
     read = lambda p: open(p, "rb").read()  # noqa: E731
     img, orig = read(a.image), read(a.orig)
     if hashlib.sha256(orig).hexdigest() != ORIGINAL_SHA256:
@@ -2054,7 +2363,9 @@ def main(argv=None):
     sha = hashlib.sha256(img).hexdigest()
     print(f"{a.image}  {sha}")
     began = time.time()
-    got = judge(img, orig, before, changes, a.only, a.jobs, say=lambda s: print(s, flush=True))
+    figures = {}
+    got = judge(img, orig, before, changes, a.only, a.jobs, say=lambda s: print(s, flush=True),
+                recipe=a.recipe, figures=figures)
     ok = all(p for _, p, _ in got)
     print(f"{'PASSED' if ok else 'NOT PASSED'}: {sum(p for _, p, _ in got)} of {len(got)} checks, "
           f"{time.time() - began:.0f} s")
@@ -2062,7 +2373,7 @@ def main(argv=None):
         all_ = verdicts()
         all_[sha] = {"format": FORMAT, "passed": ok, "date": datetime.date.today().strftime("%d/%m/%Y"),
                      "recipe": a.recipe, "before": before and hashlib.sha256(before).hexdigest(),
-                     "changes": a.changes, "pace": m59ecu.CAR_WAIT,
+                     "changes": a.changes, "pace": m59ecu.CAR_WAIT, "budget": summary(figures),
                      "checks": [{"check": n, "passed": p, "words": w} for n, p, w in got]}
         with open(VERDICTS, "w", encoding="utf-8") as f:
             json.dump(all_, f, indent=1)

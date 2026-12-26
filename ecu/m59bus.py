@@ -44,6 +44,16 @@ OWN_CODE = 0x23010                # behind `m59tel.SEL`'s: page 9 (`build_own`)
 END = 0x23FF0                     # `m59tune.END`
 AHEAD = 8                         # bytes the processor may fetch ahead: none of ours stands so near a
 #                                   bank's end, where they would come from the registers
+
+
+def bound(bank):
+    """The address none of an image's own bytes reaches in a bank of the
+    flash (3 on, 0x4000 each): the bank's last `AHEAD` bytes stay erased,
+    as the original leaves them, and bank 8 -- the frames' code's and the
+    tuning's -- ends at `END`. `freeze()` refuses code past it, and the
+    gate holds any image to it (`preflash.places()`)."""
+    end = bank + 1 << 14
+    return min(END, end - AHEAD) if END >> 14 == bank else end - AHEAD
 # ---- the tuning's record, as `m59tune.py` keeps it; sent as it stands
 TUNE = 0xC730                     # fourteen bytes of the kept window
 TUNE_SIZE = 14
@@ -491,12 +501,18 @@ def image_code():
     """Every byte of the code `...-tel9` adds to the original, the desk's
     data left out: {address: (the original's byte, ours)}."""
     out = {}
+
+    def put(at, pairs):
+        for i, pair in enumerate(pairs):
+            if at + i in out:            # a part grown into the next one's place
+                raise ValueError(f"two parts on 0x{at + i:05X}")
+            out[at + i] = pair
     with t.tel9(), t.target():
         for at, code, hk in t.placed(second=True, data=b""):
-            out.update({at + i: (0xFF, b) for i, b in enumerate(code)})
+            put(at, [(0xFF, b) for b in code])
             for off, (old, new) in hk.items():
-                out.update({off + i: (o, b) for i, (o, b) in enumerate(zip(old, new))})
-        out.update({t.WRAP + i: (0xFF, b) for i, b in enumerate(t.build_wrap()[1])})
+                put(off, list(zip(old, new)))
+        put(t.WRAP, [(0xFF, b) for b in t.build_wrap()[1]])
     return out
 
 
@@ -510,8 +526,10 @@ def freeze(version, path=FROZEN):
         with open(path, encoding="utf-8") as fh:
             data = json.load(fh)
     code, runs = image_code(), []
-    if [a for a in code if a >= 0xC000 and a & 0x3FFF >= 0x4000 - AHEAD]:
-        raise ValueError(f"code in the last {AHEAD} bytes of a bank")
+    over = sorted(a for a in code if a >= 0xC000 and a >= bound(a >> 14))
+    if over:
+        raise ValueError(f"code at 0x{over[0]:05X}, at or past its bank's bound "
+                         f"0x{bound(over[0] >> 14):05X}")
     for a in sorted(code):
         if not runs or a != runs[-1][0] + len(runs[-1][1]):
             runs.append((a, [], []))

@@ -16,7 +16,8 @@ write it back over the diagnostic socket.
   recipes, and new code of our own beside the factory's.
 - **Run the whole ECU at the desk**: an emulator of the processor and the
   board around it. No image but the original is written to the car before it
-  has passed 37 checks on it.
+  has passed every check of the gate on it (*What it costs the ECU*, below,
+  has their number).
 - **Ask before the car is**: a copy of its warm idle in the computer, the ECU's
   own program or its rules on an engine fitted to the recordings, says what a
   change would do to it — and how far off it was on the changes already driven.
@@ -26,8 +27,9 @@ write it back over the diagnostic socket.
 
 ## What was changed in the ECU
 
-As of 24/12/2026 the car runs on **release 11**. Every image since the original,
-with its reasons, is in [`ecu/changelog.md`](ecu/changelog.md).
+Every image since the original, with its reasons and which one is in the car
+now, is in [`ecu/changelog.md`](ecu/changelog.md); the list below is as of
+release 11 (24/12/2026).
 
 **Fixed**
 
@@ -64,6 +66,39 @@ factory's image, `97`–`132` on ours; `docs/engine-health/captures.csv`.*
 repair it. Its cause is not found; a jerk as the pedal is released is left too.
 [`open.md`](docs/engine-health/open.md) has every symptom,
 [`plan.md`](docs/engine-health/plan.md) what comes next.
+
+## What it costs the ECU
+
+Our code and our frames live on what the factory's program leaves free: erased
+flash, RAM it never names, time in the processor's main loop and room on the
+bus. **Every release puts its figures here beside the original's**, and the gate
+holds each to a limit:
+
+<!-- budgets:begin -->
+
+|  | the original | release 11 | release 12 | release 13 | the limit the gate holds |
+|---|---|---|---|---|---|
+| **Program memory** — flash in use, of 262,144 bytes | 169,753 | 176,905 | 178,038 | 178,133 |  |
+| … erased flash left | 92,391 | 85,239 | 84,106 | 84,011 |  |
+| … bytes that differ from the original, maps and code | — | 7,445 | 8,589 | 8,677 | the recipe's and no other |
+| … the least room left under a bank's bound, bytes | — | 7 in bank 7, 15 in bank 8 | 0 in bank 8, 7 in bank 7 | 0 in bank 8, 7 in bank 7 | none at or past the bound |
+| **RAM** — the kept window's bytes laid out for our cells, of 128 | 0 | 71 | 71 | 71 | no other byte of it given a value |
+| … the stack at its deepest, bytes | 30 | 38 | 32 | 30 | 99 |
+| **Processor** — what the interrupts leave the main loop, at the idle / at 6,150 rpm and full throttle | 83 % / 55 % | 83 % / 55 % | 83 % / 55 % | 83 % / 55 % |  |
+| … of its time in our own code, there | 0 | 2.5 % / 2.3 % | 2.7 % / 2.4 % | 2.8 % / 2.3 % | 4 % |
+| … a pass of the main loop at 4,500 rpm and full throttle, the point nearest its limit | 10.03 ms | 10.46 ms | 10.49 ms | 10.48 ms | 10.64 ms |
+| **Bus** — the ECU's frames a second, at the idle | 400 | 656 | 656 | 656 |  |
+| … their share of the bus's 500 kbit/s | 9.6 % | 15.7 % | 15.7 % | 15.7 % | the original's and 8 % |
+
+Weighed by the gate at the desk, each image beside the original, among its 58 checks ([`ecu/preflash.py`](ecu/preflash.py)): the whole ECU on an emulator at the car's own pace. **An image over a limit gets no verdict and is not written.**
+
+- **The processor is the budget nearest its limit.** All of our code runs in the main loop, which starts a pass every 10 ms while the interrupts leave it the time; from some 4,500 rpm they do not, in the original either, and a pass grows by what ours takes. Release 13's nearest stands 0.16 ms under what it may be. Spark and injection are the interrupts' and wait for no pass.
+- **The bus**: every bit on the wire is counted, the stuffed ones too; release 13's own frames a second: 0x6B2 6, 0x6B4 100, 0x6B5 100, 0x6B6 50. The car's other units take 12.2 % beside the ECU's, so with release 13 the bus stands at about 28 %. Ours have higher identifiers than any frame the car's units send, and so the lowest priority.
+- **The flash** is short only where a bank is full; the two fullest are named.
+
+How each figure is weighed and why the limits are what they are: [`ecu/README.md`](ecu/README.md), *What an image costs*. Written by `python3 ecu/budgets.py --write` from the verdicts in `ecu/preflash.json`, and checked in CI: a new release has to put its figures here. Do not edit by hand.
+
+<!-- budgets:end -->
 
 ## Where things are
 

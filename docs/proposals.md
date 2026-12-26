@@ -154,7 +154,8 @@ S30; S31) and `ecu/README.md` (five sections from *When the fuel is injected* on
 - **C20**, the injection's end, a few per cent at best and unknown: **taken into the
   plan by him 25/12**, tried with no write after release 12's drive: ten teeth earlier
   nothing, thirty once more (`engine-health/plan.md`, *Next*, *The injection's end — why*).
-- C47 to C53 are small, uncertain, or only on top of something else; each says why.
+- C47 to C53 are small, uncertain, or only on top of something else; each says why. C57 is not a change to the
+  engine: where the processor's time in a pass could be had back, for the day an image needs it.
 - **Gone through and in order, nothing to change**: full throttle, the cruise, the
   injectors, the probes, the air path, the start and the warm-up
   (`engine-health/open.md` S4, *The whole range gone through*).
@@ -595,6 +596,37 @@ until the speed has once been under the target. Where it has, the same hang swin
 
 **Not now**: only beside another change, and only if a car with its idle air learnt
 still hangs.
+
+### C57. Time back in a pass at speed
+
+*New 26/12*, from the gate's first weighing of an image (`ecu/README.md`, *What an image
+costs*; the table in the repository's README). Flash, RAM and the bus have room; **the
+main loop's time above some 4,500 rpm has little**: there the interrupts leave the loop
+no spare, a pass grows by what our code takes, and release 13 stands 0.16 to 0.20 ms
+under what a pass may be at its four nearest points — about 0.1 ms of work, some
+hundred instructions. More code that runs with every pass at speed fails the gate there
+first.
+
+- **Where our 0.29 ms of a pass go at 6,150 rpm** (release 13 at the desk, 26/12, by the
+  part of the code the program counter was in): the frames 0.14 — the hook at the pass's
+  start and bank 8's code for 0x6B4 to 0x6B6 — the idle's four, their requests and the
+  status on 0x6B2 0.06, the trim 0.04, the tuning 0.03, the idle's settings 0.02. At
+  the idle the same within 0.01 each, the tuning 0.02.
+- **What could give time back**, each to be measured before it is built: the trim's and
+  the idle's settings' parts left with one test off the idle, where neither acts (0.05);
+  the requests heard only with the car standing, as they are taken (some of 0.06); 0x6B5
+  or 0x6B6 with fewer passes above 4,500 rpm, which costs the knock's readings there
+  their rate.
+- **Or the limit itself**: 0.8 ms over the original's is the gate's own figure
+  (`PASS_LIMIT`), not one the engine has shown — spark and injection are the
+  interrupts' and wait for no pass, and on the car a pass over 5,200 rpm has been 11.7
+  to 11.9 ms since release 10 for the factory's 11.26 (`tools/bursttime.py`;
+  `ecu/README.md`, *What a pass costs*). What a longer pass costs the engine is what
+  the loop works out for the interrupts arriving later; how much later is too late was
+  not looked for.
+
+**Not now**: release 13 passes. Taken up when an image with more code at speed does not,
+or before one is planned that would not.
 
 **What no image can do**: for a seat, a guide or a ring the software
 only moves the margin — the fuel, the spark, the swing, the detection
@@ -1062,24 +1094,6 @@ on `tools/livepage.py`'s page that night, into the tool itself:
 
 The script is on the laptop alone, so the next session there would bring it (`git add` of
 a copy) or it is written anew from this. No reading depends on it.
-
-### F17. The gate holding an image's own bytes to their places
-
-*New 26/12, from release 13's build.* `ecu/preflash.py` runs an image and looks at what
-it does; **where its code lies in the flash it does not look at**. Release 13's second
-build that night had the tuning's part of bank 8 five bytes over `m59tune.END`, into the
-sixteen the project leaves erased before the bank's end (the processor fetches ahead of
-what it runs): **the gate passed it, 56 of 56**; `test_m59tune.py` caught it, and the image
-was built anew. Nothing was wrong on the engine at the desk — five bytes into a margin of
-sixteen — and CI would have been red.
-- **What it would be**: one static check, no emulation: every byte an image changes lies
-  in a place its recipe's code and maps name, and each part within its own bound.
-- **What stands in the way**: there is no one bound to hold. Bank 7's wrapper ends at
-  `0x1FFF0` in releases 10 to 12 and 13, a byte into the same sixteen, by its own check's
-  rule (the bank's end); each part's bound would have to be given to the gate by its
-  module.
-- **Until then**: the desk's tests are run on a build before the gate is, which is what
-  CI does anyway.
 
 ## G. A new board — closed 18/12/2026
 
