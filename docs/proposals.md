@@ -575,7 +575,7 @@ anyway.
 (`lab/calm.py`; `lab/README.md`, *Step 5*), the jump at 12 / 8 / 4: the slow swing −6 /
 −8 / −10 %, `IdleHealth` −1.0 / −1.5 / −1.2 %, the loop's turn +0.04 / +0.12 / +0.23 s —
 and **nothing for the weak strokes or the misfires** (+0.1 ± 0.9 %), which go with the
-mixture's mean and not with its swing (C54). **A jump of 8, `14 14` → `08 08`, does four
+mixture's mean and not with its swing (C56). **A jump of 8, `14 14` → `08 08`, does four
 fifths of it for half the slowing.**
 
 ### C52. The air let go more slowly as the pedal is released
@@ -614,7 +614,7 @@ until the speed has once been under the target. Where it has, the same hang swin
 **Not now**: only beside another change, and only if a car with its idle air learnt
 still hangs.
 
-### C54. The idle a quarter of a per cent richer, by the front probe's threshold
+### C56. The idle a quarter of a per cent richer, by the front probe's threshold
 
 *New 26/12* (*the owner's* task of the day: what more in the code or the maps would calm
 the idle, by simulation, nothing dismissed at the edge of the noise, several together;
@@ -662,7 +662,7 @@ an image that alternates anyway.
 **What no image can do**: for a seat, a guide or a ring the software
 only moves the margin — the fuel, the spark, the swing, the detection
 gate already have. **A higher idle and a richer mean were tried or
-settled** (`refuted.md` D9, C39; the mean by another lever is C54). And a mask has a price if the cause
+settled** (`refuted.md` D9, C39; the mean by another lever is C56). And a mask has a price if the cause
 is an exhaust valve that does not seat: it stays hot where it leaks
 and can burn its seat in time (*general*), whatever the idle feels
 like — the spring's session (`plan.md` Step 3, B) is what reads that.
@@ -1017,7 +1017,7 @@ foretold a capture it had not seen worse than no network; asked only what moves 
 five minutes of a stop it is right on 13 to 16 of 17 captures left out** — and what it
 knows is the mixture: 0.3 % richer for −9 ± 1 % of the weak strokes. The twin took it
 at every burn (`idletwin.run()`'s `luck`) and a rule for the front probe's threshold;
-what the search found is C51's jump at 8 and C54. The tank's venting does nothing to the
+what the search found is C51's jump at 8 and C56. The tank's venting does nothing to the
 burn, a cylinder's own fuel cannot be read off the trim's own steps, and of the
 injection's end the network cannot say what `abtest.py` can.
 

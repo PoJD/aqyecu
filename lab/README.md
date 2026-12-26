@@ -576,7 +576,7 @@ Against release 12's rules, two hours of the twin a rule:
   thresholds *is* the shift. Off the idle the probe reaches 725 to 745 mV at its
   ninth tenth (1,500 to 3,500 rpm), so the idle is where a threshold is nearest
   the plateau.
-- **Nothing here is an image**: `docs/proposals.md` has it, C51 and C54.
+- **Nothing here is an image**: `docs/proposals.md` has it, C51 and C56.
 
 `lab/burn-net.json` (26 kB) keeps the network, the seventeen taught without one
 capture, the score, the first network's score and the first table above;
