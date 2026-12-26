@@ -1063,24 +1063,6 @@ on `tools/livepage.py`'s page that night, into the tool itself:
 The script is on the laptop alone, so the next session there would bring it (`git add` of
 a copy) or it is written anew from this. No reading depends on it.
 
-### F17. The gate holding an image's own bytes to their places
-
-*New 26/12, from release 13's build.* `ecu/preflash.py` runs an image and looks at what
-it does; **where its code lies in the flash it does not look at**. Release 13's second
-build that night had the tuning's part of bank 8 five bytes over `m59tune.END`, into the
-sixteen the project leaves erased before the bank's end (the processor fetches ahead of
-what it runs): **the gate passed it, 56 of 56**; `test_m59tune.py` caught it, and the image
-was built anew. Nothing was wrong on the engine at the desk — five bytes into a margin of
-sixteen — and CI would have been red.
-- **What it would be**: one static check, no emulation: every byte an image changes lies
-  in a place its recipe's code and maps name, and each part within its own bound.
-- **What stands in the way**: there is no one bound to hold. Bank 7's wrapper ends at
-  `0x1FFF0` in releases 10 to 12 and 13, a byte into the same sixteen, by its own check's
-  rule (the bank's end); each part's bound would have to be given to the gate by its
-  module.
-- **Until then**: the desk's tests are run on a build before the gate is, which is what
-  CI does anyway.
-
 ## G. A new board — closed 18/12/2026
 
 **No revision B** (*the owner*, 18/12/2026, with the review): the board

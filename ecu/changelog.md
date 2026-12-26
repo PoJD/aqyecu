@@ -159,7 +159,8 @@ night under the one number: the first, `b829ab3c…8f5c`, had no RESTORE; the se
   56 passed on it beside release 12, the trim's step of three, the probe's threshold
   on the desk's engine, the clearing's frame of seven bytes and the RESTORE, cut off
   by the ignition too, among them.
-- **Rollback: release 12**, by a write; the converter's 9.1 stays.
+- **Rollback: release 12**, by a write; the converter stays as it is, 9.0 or 9.1, both
+  right on release 12.
 
 ---
 

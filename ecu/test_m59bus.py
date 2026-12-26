@@ -3,9 +3,12 @@
 checks as tests, the older design's own checks run on this one's code, and
 frames.md against the layout. No ECU image."""
 
+import json
 import os
 import sys
+import tempfile
 import unittest
+from unittest import mock
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -62,6 +65,48 @@ class TheFrames(unittest.TestCase):
         with t.tel8():
             self.assertEqual(was, t.place(second=True))
         self.assertFalse(t._TEL9)
+
+
+class TheCodeKept(unittest.TestCase):
+    """What `freeze()` refuses to keep: release 13's second build was kept
+    with bank 8's code five bytes over its bound (26/12/2026)."""
+
+    def frozen(self, code):
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(b, "image_code", lambda: code):
+            path = os.path.join(d, "kept.json")
+            n = b.freeze(1, path)
+            with open(path, encoding="utf-8") as f:
+                return n, json.load(f)
+
+    def test_a_banks_bound(self):
+        import m59tune
+        self.assertEqual(b.END, m59tune.END)
+        self.assertEqual([b.bound(k) for k in (3, 7, 8, 9)], [0x0FFF8, 0x1FFF8, b.END, 0x27FF8])
+
+    def test_code_under_its_bound_is_kept(self):
+        code = {a: (0xFF, 1) for a in range(b.END - 4, b.END)}
+        code.update({a: (0xFF, 2) for a in range(0x1FFF0, 0x1FFF8)})
+        n, kept = self.frozen(code)
+        self.assertEqual((n, sorted(kept["1"])), (12, ["1FFF0", "23FEC"]))
+
+    def test_code_past_it_is_not(self):
+        for at, lim in ((b.END, b.END), (0x1FFF8, 0x1FFF8), (0x27FFF, 0x27FF8)):
+            with self.assertRaisesRegex(ValueError, f"code at 0x{at:05X}, at or past its bank's bound 0x{lim:05X}"):
+                self.frozen({at: (0xFF, 1)})
+
+    def test_two_parts_on_one_byte_are_not(self):
+        parts = [(0x23000, b"\x01\x02\x03\x04", {}), (0x23003, b"\x05", {})]
+        with mock.patch.object(t, "placed", lambda *a, **k: parts), \
+                mock.patch.object(t, "build_wrap", lambda: (None, b"")):
+            with self.assertRaisesRegex(ValueError, "two parts on 0x23003"):
+                b.image_code()
+        with mock.patch.object(t, "placed", lambda *a, **k: parts[:1]), \
+                mock.patch.object(t, "build_wrap", lambda: (None, b"")):
+            self.assertEqual(sorted(b.image_code()), [0x23000, 0x23001, 0x23002, 0x23003])
+
+    def test_the_source_as_it_stands_is_kept_whole(self):
+        code = b.image_code()
+        self.assertFalse([a for a in code if a >= 0xC000 and a >= b.bound(a >> 14)])
 
 
 class TheOlderChecks(unittest.TestCase):

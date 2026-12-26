@@ -6547,7 +6547,11 @@ loop over the cylinders beside them), and a recipe in `tune_recipes.json`
 names the version: an image that is in the car is built again from the
 bytes kept, whatever the source has become. `test_m59tune.py` holds the
 last version to the source, and the same way of taking the code to
-`…-tel8`'s bytes in `m59img.py`.
+`…-tel8`'s bytes in `m59img.py`. **`--freeze` keeps no code that is not in
+its place** (26/12/2026, after release 13's second build): it refuses code
+at or past its bank's bound (`m59bus.bound()`: bank 8's `END`, the last
+eight bytes of any other) and two parts on one byte — a part grown into
+the next one's place, which was written over without a word until then.
 
 ```
 python3 ecu/m59tune.py recipe NEW ORIG --from cylb-adv8-swing6-throttle-gate-wot4-air-target-closed-cut-tel8
@@ -7153,7 +7157,9 @@ through the gate; release 12 is the image in the ECU.** (Built three times that 
 under the one number, as an image not yet in the car is: the first, `b829ab3c…`, had
 no RESTORE of the idle's setting; the second, `4582e5b0…`, had it with the tuning's
 part of bank 8 five bytes over its bound, `m59tune.END`, which `test_m59tune.py` caught
-and the gate had passed — `docs/proposals.md`, F17.) Made in one line:
+and the gate had passed — from its format 8 the gate holds an image's bytes to their
+places, and `m59bus.py --freeze` refuses such code; *The gate before a write*.) Made in
+one line:
 
 ```
 python3 ecu/m59tune.py recipe NEW ORIG --from RELEASE_12 --release 13 --code 4
@@ -7618,6 +7624,7 @@ nothing**: the desk then leaves injections and sparks out. With `M59_DESK_EXTRAS
 
 | the checks | what is run |
 |---|---|
+| the image's own bytes in their places (format 8) | **nothing is run**: the image is its recipe's byte for byte — no byte changed beside the cells and the code the recipe names, the sums and the identification as they have to be (`m59img.verify()`, what `flash_m59.py` holds before a write) — and in every bank of the flash none of its bytes differs from the original at or past the bank's bound, which the module that fills the bank gives (`m59bus.bound()`): the last eight bytes, which the processor may fetch ahead into and the original leaves erased, and in bank 8 `END`, sixteen; the verdict says how many bytes each bank has left under it |
 | the start | the RAM all `00`, all `FF` and three times noise: no reset, the factory's frames at their rate, 0x6B2 whole with the image's four, and those four fed; from release 11 page 9 of 0x6B6 says the same four |
 | the speeds | to 6,200 rpm and back to a stop, a light load and full throttle, the original run beside: no reset; a pass keeps its 10 ms wherever the original's does, and under 5,000 rpm takes 0.8 ms more than its own at the most where that does not; the factory's four frames with every pass, each of ours its share of them; the engine speed right on 0x280 |
 | the interrupts | before the start with every request, at the idle, driving: each instruction of ours stepped by itself, two interrupts brought forward behind it; nothing written outside our cells, no register of ours changed under it, the stack's depth |
@@ -7729,6 +7736,16 @@ instructions stepped with an interrupt behind each, the clearing's frame whole a
 short among the requests, a start to a stall with the image's own setting, and the
 RESTORE of the idle's setting in the order's check, under the interrupts and cut off
 by the ignition.
+**Format 8** (26/12/2026, *the owner*: `docs/proposals.md`'s F17 taken up the night it
+was written): the first check that runs nothing — the image's own bytes in their places
+(the table's first row). Every check before it runs the image and looks at what it does;
+release 13's second build had the tuning's part of bank 8 five bytes over its bound,
+inside the bank and before the eight bytes the processor fetches ahead into, ran without
+a fault and passed 56 checks of 56, and `test_m59tune.py` caught it. The check fails that
+build on the bound alone, whatever recipe is named. **A verdict is stored only with
+`--recipe`**, which the image is held to. What it leaves to the builder: one part from
+the next inside a bank (`m59bus.py --freeze`, *How the image is made*), and a part's
+place being erased flash in the original (`m59img.shaped()` refuses it).
 
 **What a verdict of format 3 did not cover** (releases 9, 10 and 11 had one): the
 loads of full throttle from 3,000 rpm, `A6` over 110, and with them every cell from
@@ -7738,11 +7755,9 @@ speeds; the spark of an engine that does not knock.
 after the other on the gate as it stands; releases 10 to 12 had passed format 6, 53 of
 53). Release 9's verdict is still of format 3, and `flash_m59.py` refuses an image whose
 verdict is not of the present format.
-**What the gate does not look at**: where an image's code lies in the flash. Release 13's
-second build had its part of bank 8 five bytes over its bound and passed all 56;
-`test_m59tune.py` caught it (`docs/proposals.md`, F17). The desk's tests are run on a
-build before the gate is.
-**What format 7 still leaves**: the cells the ECU does not come near enough to, read with
+**The desk's tests are run on a build before the gate is**, as CI runs them: the gate
+is some ten minutes of four processors, the tests a minute and a half.
+**What format 8 still leaves**: the cells the ECU does not come near enough to, read with
 less than half their share, where a step too much in the map would stay under the limit
 (of the 39 moved in release 11's main spark map nine: five at a load of 180, over the
 cap, four of the row at 6,520 rpm, over the limiter); the other tables a recipe moves

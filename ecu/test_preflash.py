@@ -82,7 +82,7 @@ class WithoutTheSideFile(unittest.TestCase):
     """No verdict without the owner's side file: the desk then leaves
     injections and sparks out."""
 
-    def run_main(self, side):
+    def run_main(self, side, recipe=("--recipe", "a recipe")):
         """(what `main` says, the checks run, the verdicts stored) with the
         file beside the original, where the environment says, or nowhere."""
         ran = []
@@ -100,9 +100,9 @@ class WithoutTheSideFile(unittest.TestCase):
                 os.environ[m59ecu.WHERE] = path
             with mock.patch.multiple(p, ORIGINAL_SHA256=hashlib.sha256(standing()).hexdigest(), VERDICTS=stored,
                                      verdicts=lambda: {}, judge=lambda *a, **k: ran.append(a) or [("a", True, "w")]), \
-                    contextlib.redirect_stdout(io.StringIO()):
+                    contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
                 try:
-                    said = p.main([orig, orig, "--write"])
+                    said = p.main([orig, orig, "--write", *recipe])
                 except SystemExit as x:
                     said = str(x)
             return said, len(ran), os.path.exists(stored)
@@ -115,6 +115,9 @@ class WithoutTheSideFile(unittest.TestCase):
     def test_with_it_the_checks_run(self):
         for side in ("beside", "said"):
             self.assertEqual(self.run_main(side), (0, 1, True))
+
+    def test_no_verdict_without_the_recipe_the_image_is_held_to(self):
+        self.assertEqual(self.run_main("beside", recipe=()), ("2", 0, False))
 
 
 class TheEngineGiven(unittest.TestCase):
@@ -456,7 +459,7 @@ class OnTheMaps(unittest.TestCase):
         def f(image, before, arg):
             raise p.OffThePoint(why)
         with mock.patch.object(p, "CHECKS", [("cells", f, None)]):
-            _, ok, words, _ = p.one(("cells", standing(), standing(), None, None))
+            _, ok, words, _ = p.one(("cells", standing(), standing(), None, None, None))
         self.assertFalse(ok)
         self.assertEqual(words, "the gate did not stand on the point: " + why)
 
@@ -711,6 +714,63 @@ class TheImage(unittest.TestCase):
         self.assertEqual([k for k in range(0x40000) if i.own[k]], [0x23000, 0x23001, 0x23002, 0x23003])
         self.assertFalse(i.sends)
         self.assertEqual(p.requests(i, 1), [])
+
+    def placed(self, *runs, recipe=None, orig=None):
+        """`places` on an image with `runs` ((from, to), ..) of its own on
+        the original, here erased flash from bank 3 on."""
+        orig = orig or standing()
+        img = bytearray(orig)
+        for lo, hi in runs:
+            img[lo:hi] = b"\x27" * (hi - lo)
+        image = p.Image(img, orig)
+        image.recipe = recipe
+        return p.places(image, None, None)
+
+    def test_its_bytes_stay_under_each_banks_bound(self):
+        import m59bus
+        import m59tune
+        self.assertEqual((m59bus.bound(8), m59bus.bound(7), m59bus.bound(15)),
+                         (m59tune.END, 0x20000 - m59bus.AHEAD, 0x40000 - m59bus.AHEAD))
+        ok, words = self.placed((0x23BC4, m59tune.END), (0x1FE5C, 0x1FFF1))
+        self.assertTrue(ok, words)
+        self.assertRegex(words, "no recipe named.*7: 7, 8: 0$")
+        ok, words = self.placed((0x06C90, 0x06D00))            # the common area: no bank's end
+        self.assertTrue(ok, words)
+        self.assertIn("nothing of the image's in a bank's erased end", words)
+
+    def test_release_13s_second_build_is_refused(self):
+        """Five bytes over bank 8's bound, inside the bank, and run without
+        a fault: what the gate passed on 26/12/2026."""
+        import m59tune
+        ok, words = self.placed((0x23BC4, m59tune.END + 5))
+        self.assertFalse(ok)
+        self.assertEqual(words, "bank 8: 5 of the image's bytes at or past its bound 0x23FF0, the last at 0x23FF4")
+        ok, words = self.placed((0x1FE5C, 0x1FFF9))            # into the bytes the processor fetches ahead
+        self.assertFalse(ok)
+        self.assertIn("bank 7: 1 of the image's bytes at or past its bound 0x1FFF8", words)
+
+    def test_an_original_that_leaves_no_room_there_is_said(self):
+        orig = bytearray(standing())
+        orig[0x23FF4] = 0
+        ok, words = self.placed(orig=bytes(orig))
+        self.assertFalse(ok)
+        self.assertIn("bank 8: the original's own bytes reach its bound", words)
+
+    def test_the_image_is_held_to_its_recipe(self):
+        ok, words = self.placed(recipe="no such recipe")
+        self.assertEqual((ok, words), (False, "no recipe 'no such recipe'"))
+        name = next(iter(m59img.RECIPES))
+        with mock.patch.object(m59img, "verify", lambda orig, img, steps, recipe=None: []) as _:
+            ok, words = self.placed((0x23000, 0x23010), recipe=name)
+        self.assertTrue(ok, words)
+        self.assertRegex(words, "^the recipe's 16 bytes and no other; ")
+        with mock.patch.object(m59img, "verify", lambda orig, img, steps, recipe=None: [f"3 bytes differ from {recipe}"]):
+            ok, words = self.placed((0x23000, 0x23010), recipe=name)
+        self.assertEqual((ok, words), (False, f"3 bytes differ from {name}"))
+
+    def test_the_check_is_one_of_the_verdicts(self):
+        self.assertEqual(p.CHECKS[0][:2], ("the image's own bytes in their places", p.places))
+        self.assertEqual(len(p.CHECKS), 57)
 
     def test_the_original_is_never_held_up_by_it(self):
         import flash_m59

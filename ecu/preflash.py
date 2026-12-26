@@ -7,7 +7,7 @@ be written runs first on `m59ecu.py`, the whole ECU at the desk, from its
 reset, with the interrupts coming where they come:
 
     python3 ecu/preflash.py IMAGE ORIG --before THE_IMAGE_IN_THE_CAR \\
-        [--changes "RPM-RPM" | --changes maps] [--recipe NAME] [--write]
+        [--changes "RPM-RPM" | --changes maps] --recipe NAME [--write]
 
 `--before` is held to spark and injection beside it, cylinder by cylinder;
 where they may differ is said by `--changes`, engine speeds, or `maps`: at
@@ -23,7 +23,10 @@ engine speed (`IDLE`, `FULL`), and every cell the image moves in the spark's
 and the fuel's maps is stood on (`cells`). **A reading of the maps is one or
 the check fails** (`OffThePoint`): where the ECU has gone over to something
 else than its maps the reason is said by name and nothing is compared. They
-are the cloud's; the laptop only looks the verdict up.
+are the cloud's; the laptop only looks the verdict up. **One check runs
+nothing** (`places`): the image is its recipe's byte for byte, which is why
+a verdict needs `--recipe`, and none of its own bytes lies at or past its
+bank's bound.
 
 What it does not show is in the README: the write itself, the electrics, the
 engine's answer. The lambda loop at work is shown where a setting of the
@@ -62,7 +65,7 @@ import m96dis            # noqa: E402
 import m59img            # noqa: E402
 from m59img import ORIGINAL_SHA256  # noqa: E402
 
-FORMAT = 7                          # raised when a check is added or made harder: an older
+FORMAT = 8                          # raised when a check is added or made harder: an older
 #                                     verdict is then no verdict
 VERDICTS = os.path.join(HERE, "preflash.json")
 FACTORY = (0x280, 0x288, 0x480, 0x488)
@@ -119,6 +122,7 @@ class Image:
         self.release = self.img[t.TEL6_DATA + 2] if self.own[t.TEL6_DATA + 2] else 0
         self.sends = self.release > 0
         self.kept = None                            # the kept RAM after two quiet starts
+        self.recipe = None                          # its recipe's name, where one was given
         self.entry = {m96dis.logical(o) for o in range(0x2080, len(self.own)) if self.own[o]}
 
     def offset(self, e):
@@ -231,6 +235,53 @@ def ask(e, data):
 
 # ------------------------------------------------------------ the checks
 # each: f(image, before, arg) -> (passed, words)
+
+def erased_tail(orig, bank):
+    """Where the erased flash at the end of a bank begins in the original."""
+    at = bank + 1 << 14
+    while at > bank << 14 and orig[at - 1] == 0xFF:
+        at -= 1
+    return at
+
+
+def places(image, before, arg):
+    """Where the image's own bytes lie; no instruction is run. Release 13's
+    second build (26/12/2026) had the tuning's part of bank 8 five bytes
+    over its bound, and every check that runs the image passed it.
+
+    With the recipe named, the image is its recipe's byte for byte: nothing
+    changed beside the cells and the code the recipe names, the sums and
+    the identification as they have to be (`m59img.verify()`, what
+    `flash_m59.py` holds before a write). And in every bank of the flash
+    none of the image's bytes differs from the original at or past the
+    bank's bound, which the module that fills the bank gives
+    (`m59bus.bound()`): the bytes the processor may fetch ahead into, left
+    erased as the original leaves them, and bank 8's `END`."""
+    img, orig = image.img, image.orig
+    bad, left = [], []
+    if image.recipe and image.recipe not in m59img.RECIPES:
+        bad.append(f"no recipe {image.recipe!r}")
+    elif image.recipe:
+        bad += m59img.verify(orig, img, 0, recipe=image.recipe)
+    for bank in range(3, len(img) >> 14):
+        end, lim, tail = bank + 1 << 14, m59bus.bound(bank), erased_tail(orig, bank)
+        if tail > lim:
+            bad.append(f"bank {bank}: the original's own bytes reach its bound 0x{lim:05X}")
+        over = [a for a in range(lim, end) if img[a] != orig[a]]
+        if over:
+            bad.append(f"bank {bank}: {len(over)} of the image's bytes at or past its bound 0x{lim:05X}, "
+                       f"the last at 0x{over[-1]:05X}")
+        ours = [a for a in range(tail, lim) if img[a] != orig[a]]
+        if ours:
+            left.append(f"{bank}: {lim - 1 - ours[-1]}")
+    if bad:
+        return False, "; ".join(bad)
+    changed = sum(a != b for a, b in zip(img, orig))
+    return True, ((f"the recipe's {changed:,} bytes and no other" if image.recipe
+                   else f"no recipe named, its {changed:,} bytes held to none")
+                  + "; none at or past a bank's bound, the bytes left under it by bank -- "
+                  + (", ".join(left) or "nothing of the image's in a bank's erased end"))
+
 
 def start(image, before, arg):
     """The ignition on with the RAM as `arg` says; the crank after it."""
@@ -1924,7 +1975,8 @@ def upshift(image, before, phases):
     return ok, words
 
 
-CHECKS = ([("start, the RAM all 00", start, 0x00), ("start, the RAM all FF", start, 0xFF)]
+CHECKS = ([("the image's own bytes in their places", places, None)]
+          + [("start, the RAM all 00", start, 0x00), ("start, the RAM all FF", start, 0xFF)]
           + [(f"start, the RAM noise {i}", start, 1000 + i) for i in (1, 2, 3)]
           + [("speeds, a light load", sweep, (40, HALF)), ("speeds, full throttle", sweep, (130, OPEN)),
              ("interrupts, before the start", traced, "stopped"),
@@ -1956,13 +2008,13 @@ SLOW = (cells, order, richer, trimmed, traced, law, lived, beside, upshift, dama
 
 def one(args):
     global _original
-    name, img, orig, before, kept = args
+    name, img, orig, before, kept, recipe = args
     _original = orig
     f, arg = next((f, a) for n, f, a in CHECKS if n == name)
     began = time.time()
     try:
         image = Image(img, orig)
-        image.kept = kept
+        image.kept, image.recipe = kept, recipe
         ok, words = f(image, before, arg)
     except (m59ecu.Fault, m59ecu.Reset) as x:
         ok, words = False, f"stopped: {x}"
@@ -1971,8 +2023,9 @@ def one(args):
     return name, bool(ok), words, time.time() - began
 
 
-def judge(img, orig, before=None, changes=(), only=None, jobs=None, say=None):
-    """Every check on `img`: [(name, passed, words)] in the list's order."""
+def judge(img, orig, before=None, changes=(), only=None, jobs=None, say=None, recipe=None):
+    """Every check on `img`: [(name, passed, words)] in the list's order.
+    `recipe`: the image's, which `places` holds its bytes to."""
     names = [n for n, _, _ in CHECKS if not only or any(o in n for o in only)]
     order = {n: i for i, (n, _, _) in enumerate(CHECKS)}
     fun = {n: f for n, f, _ in CHECKS}
@@ -1981,7 +2034,8 @@ def judge(img, orig, before=None, changes=(), only=None, jobs=None, say=None):
         kept = settle(img)
     except m96cpu.Fault as e:                    # it does not get through a start
         return [(n, False, f"the processor stopped before the checks: {e}") for n in sorted(names, key=order.get)]
-    work = [(n, img, orig, (before, tuple(changes)) if before is not None else None, kept) for n in todo]
+    work = [(n, img, orig, (before, tuple(changes)) if before is not None else None, kept, recipe)
+            for n in todo]
     out = []
     with multiprocessing.Pool(jobs or min(4, os.cpu_count() or 1)) as pool:
         for name, ok, words, took in pool.imap_unordered(one, work):
@@ -2023,7 +2077,8 @@ def main(argv=None):
     ap.add_argument("--changes", action="append", default=[], metavar="RPM-RPM",
                     help="engine speeds at which the two may differ; `maps`: everywhere, by "
                     "what the two images' own maps say")
-    ap.add_argument("--recipe", help="the image's recipe, for the verdict's record")
+    ap.add_argument("--recipe", help="the image's recipe: its bytes are held to it (`places`), and "
+                    "the verdict records it; needed with --write")
     ap.add_argument("--only", action="append", help="checks with this in their name; never stored")
     ap.add_argument("--write", action="store_true", help="store the verdict")
     ap.add_argument("--verdict", metavar="SHA256")
@@ -2039,6 +2094,8 @@ def main(argv=None):
         ap.error("IMAGE and ORIG")
     if a.write and a.only:
         ap.error("a verdict is of every check: no --only with --write")
+    if a.write and not a.recipe:
+        ap.error("a verdict holds the image to its recipe: --recipe NAME with --write")
     read = lambda p: open(p, "rb").read()  # noqa: E731
     img, orig = read(a.image), read(a.orig)
     if hashlib.sha256(orig).hexdigest() != ORIGINAL_SHA256:
@@ -2054,7 +2111,8 @@ def main(argv=None):
     sha = hashlib.sha256(img).hexdigest()
     print(f"{a.image}  {sha}")
     began = time.time()
-    got = judge(img, orig, before, changes, a.only, a.jobs, say=lambda s: print(s, flush=True))
+    got = judge(img, orig, before, changes, a.only, a.jobs, say=lambda s: print(s, flush=True),
+                recipe=a.recipe)
     ok = all(p for _, p, _ in got)
     print(f"{'PASSED' if ok else 'NOT PASSED'}: {sum(p for _, p, _ in got)} of {len(got)} checks, "
           f"{time.time() - began:.0f} s")
