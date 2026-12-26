@@ -7734,16 +7734,22 @@ by the ignition.
 loads of full throttle from 3,000 rpm, `A6` over 110, and with them every cell from
 120 on that releases 10 and 11 move; the maps' rows between the gate's eight engine
 speeds; the spark of an engine that does not knock.
-**Releases 10, 11 and 12 have passed format 6**, 53 checks of 53 each. Release 9's verdict
-is still of format 3, and `flash_m59.py` refuses an image whose verdict is not of the
-present format.
-**What format 6 still leaves**: the cells the ECU does not come near enough to, read with
+**Releases 10, 11, 12 and 13 have passed format 7**, 56 checks of 56 each (26/12/2026, one
+after the other on the gate as it stands; releases 10 to 12 had passed format 6, 53 of
+53). Release 9's verdict is still of format 3, and `flash_m59.py` refuses an image whose
+verdict is not of the present format.
+**What the gate does not look at**: where an image's code lies in the flash. Release 13's
+second build had its part of bank 8 five bytes over its bound and passed all 56;
+`test_m59tune.py` caught it (`docs/proposals.md`, F17). The desk's tests are run on a
+build before the gate is.
+**What format 7 still leaves**: the cells the ECU does not come near enough to, read with
 less than half their share, where a step too much in the map would stay under the limit
 (of the 39 moved in release 11's main spark map nine: five at a load of 180, over the
 cap, four of the row at 6,520 rpm, over the limiter); the other tables a recipe moves
 (the released pedal's spark, the idle's, the cap, the lambda gains, the throttle
 model), which the 40 points and the upshift stand on, not cell by cell; the lambda loop
-at work; a cold engine; the air's pulsing; and what the engine makes of it.
+at work, but for the probe's threshold on the desk's engine; a cold engine; the air's
+pulsing; and what the engine makes of it.
 
 ## The procedure
 
