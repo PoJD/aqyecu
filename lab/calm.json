@@ -1,0 +1,560 @@
+{
+ "what": "docs/proposals.md F15, step 5: rules of the warm idle asked of the twin with the burn's network (lab/calm.py); the mixture's and the turn's change as they are, the rest in per cent, [the change, its doubt over the networks taught without one capture]",
+ "against": {
+  "fresh": 0.23,
+  "tooth": 0.23,
+  "cap": 4.6
+ },
+ "hours_of_the_twin_a_rule": 2.0,
+ "today": {
+  "misf": 2.455,
+  "weak": 5.272,
+  "falls": 2.837,
+  "scatter": 2.481,
+  "health": 27.038,
+  "step": 2.689,
+  "swing": 3.179
+ },
+ "rules": {
+  "the lambda loop's jump 20 -> 12": {
+   "lam": [
+    0.01,
+    null
+   ],
+   "weak": [
+    0.1,
+    0.82
+   ],
+   "spread": [
+    -0.03,
+    0.05
+   ],
+   "misf": [
+    -0.64,
+    null
+   ],
+   "scatter": [
+    -0.5,
+    null
+   ],
+   "health": [
+    -1.03,
+    null
+   ],
+   "step": [
+    -0.49,
+    null
+   ],
+   "swing": [
+    -6.06,
+    null
+   ],
+   "turn": [
+    0.04,
+    null
+   ],
+   "held": "the rule inside what the car drove (10/34, 6/20)"
+  },
+  "the lambda loop's jump 20 -> 8": {
+   "lam": [
+    0.01,
+    null
+   ],
+   "weak": [
+    0.06,
+    0.92
+   ],
+   "spread": [
+    -0.03,
+    0.05
+   ],
+   "misf": [
+    0.7,
+    null
+   ],
+   "scatter": [
+    -0.63,
+    null
+   ],
+   "health": [
+    -1.47,
+    null
+   ],
+   "step": [
+    -0.65,
+    null
+   ],
+   "swing": [
+    -8.02,
+    null
+   ],
+   "turn": [
+    0.12,
+    null
+   ],
+   "held": "the rule a little outside what the car drove"
+  },
+  "the lambda loop's jump 20 -> 4 (C51)": {
+   "lam": [
+    0.0,
+    null
+   ],
+   "weak": [
+    0.31,
+    0.91
+   ],
+   "spread": [
+    -0.01,
+    0.05
+   ],
+   "misf": [
+    0.62,
+    null
+   ],
+   "scatter": [
+    -0.63,
+    null
+   ],
+   "health": [
+    -1.18,
+    null
+   ],
+   "step": [
+    -0.59,
+    null
+   ],
+   "swing": [
+    -10.07,
+    null
+   ],
+   "turn": [
+    0.23,
+    null
+   ],
+   "held": "the rule outside what the car drove"
+  },
+  "the probe's threshold 435 -> 480 mV": {
+   "lam": [
+    0.19,
+    null
+   ],
+   "weak": [
+    -5.07,
+    1.12
+   ],
+   "spread": [
+    -0.38,
+    0.08
+   ],
+   "misf": [
+    -2.89,
+    null
+   ],
+   "scatter": [
+    -0.03,
+    null
+   ],
+   "health": [
+    -0.05,
+    null
+   ],
+   "step": [
+    -0.04,
+    null
+   ],
+   "swing": [
+    0.95,
+    null
+   ],
+   "turn": [
+    -0.0,
+    null
+   ],
+   "held": "never driven"
+  },
+  "the probe's threshold 435 -> 500 mV": {
+   "lam": [
+    0.27,
+    null
+   ],
+   "weak": [
+    -7.38,
+    1.53
+   ],
+   "spread": [
+    -0.55,
+    0.12
+   ],
+   "misf": [
+    -5.65,
+    null
+   ],
+   "scatter": [
+    -0.06,
+    null
+   ],
+   "health": [
+    -0.11,
+    null
+   ],
+   "step": [
+    -0.13,
+    null
+   ],
+   "swing": [
+    0.98,
+    null
+   ],
+   "turn": [
+    -0.0,
+    null
+   ],
+   "held": "never driven"
+  },
+  "the probe's threshold 435 -> 550 mV": {
+   "lam": [
+    0.53,
+    null
+   ],
+   "weak": [
+    -14.41,
+    2.52
+   ],
+   "spread": [
+    -0.99,
+    0.29
+   ],
+   "misf": [
+    -9.2,
+    null
+   ],
+   "scatter": [
+    0.25,
+    null
+   ],
+   "health": [
+    0.58,
+    null
+   ],
+   "step": [
+    0.12,
+    null
+   ],
+   "swing": [
+    2.41,
+    null
+   ],
+   "turn": [
+    -0.0,
+    null
+   ],
+   "held": "never driven"
+  },
+  "the probe's threshold 435 -> 600 mV": {
+   "lam": [
+    0.88,
+    null
+   ],
+   "weak": [
+    -22.91,
+    4.09
+   ],
+   "spread": [
+    -1.32,
+    0.72
+   ],
+   "misf": [
+    -11.77,
+    null
+   ],
+   "scatter": [
+    1.12,
+    null
+   ],
+   "health": [
+    2.58,
+    null
+   ],
+   "step": [
+    1.02,
+    null
+   ],
+   "swing": [
+    2.97,
+    null
+   ],
+   "turn": [
+    0.0,
+    null
+   ],
+   "held": "never driven; 70 mV under the idle's plateau"
+  },
+  "the hold on the rich side, 20 updates": {
+   "lam": [
+    0.22,
+    null
+   ],
+   "weak": [
+    -6.01,
+    1.05
+   ],
+   "spread": [
+    -0.44,
+    0.1
+   ],
+   "misf": [
+    -6.35,
+    null
+   ],
+   "scatter": [
+    -0.08,
+    null
+   ],
+   "health": [
+    -0.19,
+    null
+   ],
+   "step": [
+    -0.19,
+    null
+   ],
+   "swing": [
+    1.16,
+    null
+   ],
+   "turn": [
+    0.11,
+    null
+   ],
+   "held": "the loop's own rule; settled against 18/12 and 24/12"
+  },
+  "the hold on the rich side, 40 updates": {
+   "lam": [
+    0.36,
+    null
+   ],
+   "weak": [
+    -9.87,
+    1.43
+   ],
+   "spread": [
+    -0.65,
+    0.22
+   ],
+   "misf": [
+    -3.36,
+    null
+   ],
+   "scatter": [
+    0.52,
+    null
+   ],
+   "health": [
+    0.79,
+    null
+   ],
+   "step": [
+    0.29,
+    null
+   ],
+   "swing": [
+    1.33,
+    null
+   ],
+   "turn": [
+    0.34,
+    null
+   ],
+   "held": "the loop's own rule; settled against 18/12 and 24/12"
+  },
+  "the lambda loop's jump 20 -> 8 + the probe's threshold 435 -> 500 mV": {
+   "lam": [
+    0.28,
+    null
+   ],
+   "weak": [
+    -7.82,
+    2.21
+   ],
+   "spread": [
+    -0.64,
+    0.1
+   ],
+   "misf": [
+    -4.45,
+    null
+   ],
+   "scatter": [
+    -0.81,
+    null
+   ],
+   "health": [
+    -1.9,
+    null
+   ],
+   "step": [
+    -0.91,
+    null
+   ],
+   "swing": [
+    -8.04,
+    null
+   ],
+   "turn": [
+    0.13,
+    null
+   ],
+   "held": "the rule a little outside what the car drove; never driven"
+  },
+  "the lambda loop's jump 20 -> 8 + the probe's threshold 435 -> 550 mV": {
+   "lam": [
+    0.53,
+    null
+   ],
+   "weak": [
+    -15.18,
+    2.99
+   ],
+   "spread": [
+    -1.13,
+    0.24
+   ],
+   "misf": [
+    -11.52,
+    null
+   ],
+   "scatter": [
+    -0.71,
+    null
+   ],
+   "health": [
+    -1.54,
+    null
+   ],
+   "step": [
+    -0.86,
+    null
+   ],
+   "swing": [
+    -6.7,
+    null
+   ],
+   "turn": [
+    0.11,
+    null
+   ],
+   "held": "the rule a little outside what the car drove; never driven"
+  },
+  "the lambda loop's jump 20 -> 4 (C51) + the probe's threshold 435 -> 550 mV": {
+   "lam": [
+    0.54,
+    null
+   ],
+   "weak": [
+    -15.12,
+    2.95
+   ],
+   "spread": [
+    -1.11,
+    0.24
+   ],
+   "misf": [
+    -9.45,
+    null
+   ],
+   "scatter": [
+    -0.63,
+    null
+   ],
+   "health": [
+    -1.49,
+    null
+   ],
+   "step": [
+    -0.79,
+    null
+   ],
+   "swing": [
+    -7.89,
+    null
+   ],
+   "turn": [
+    0.23,
+    null
+   ],
+   "held": "the rule outside what the car drove; never driven"
+  },
+  "the lambda loop's jump 20 -> 4 (C51) + the hold on the rich side, 20 updates": {
+   "lam": [
+    0.21,
+    null
+   ],
+   "weak": [
+    -6.08,
+    1.65
+   ],
+   "spread": [
+    -0.5,
+    0.08
+   ],
+   "misf": [
+    -4.45,
+    null
+   ],
+   "scatter": [
+    -0.77,
+    null
+   ],
+   "health": [
+    -1.99,
+    null
+   ],
+   "step": [
+    -0.94,
+    null
+   ],
+   "swing": [
+    -9.27,
+    null
+   ],
+   "turn": [
+    0.46,
+    null
+   ],
+   "held": "the rule outside what the car drove; the loop's own rule; settled against 18/12 and 24/12"
+  }
+ },
+ "probe": {
+  "peaks": [
+   480.0,
+   590.0,
+   655.0,
+   680.0,
+   705.0
+  ],
+  "500": [
+   0.07,
+   0.0,
+   0.01,
+   0.03
+  ],
+  "550": [
+   0.16,
+   0.01,
+   0.01,
+   0.07
+  ],
+  "600": [
+   0.29,
+   0.02,
+   0.03,
+   0.15
+  ],
+  "650": [
+   0.5,
+   0.11,
+   0.18,
+   0.38
+  ]
+ }
+}

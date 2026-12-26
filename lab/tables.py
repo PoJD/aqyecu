@@ -44,6 +44,7 @@ its own limit; what is older, or never heard, is NaN:
     kmh       road speed                              (0x1A0)
     gear      0 standing or out of gear's range, else 2 to 5 by km/h a rpm
               (`knockbus.gear_of()`)
+    brake     1 with the brake pedal pressed            (0x1A0)
 
 **Nothing is filled in and nothing smoothed**: a table is the capture, on
 one clock. What a model may use as an input and what it must not (the load
@@ -85,12 +86,15 @@ OLD_S = {"page0": 0.1, "page1": 1.0, "0x288": 1.0, "0x1A0": 0.3}
 #: `lost` of a capture's first row: more than any run allows.
 LONG = 1e6
 #: The kept tables' layout: a table kept under another one is made again.
-LAYOUT = 2
+LAYOUT = 3
 COLUMNS = ("t", "lost", "rpm", "throttle", "torque", "cut", "air", "plate", "spark", "front", "lam",
            "loop", "cyl", "load", "cap", "rear", "intake", "supply", "altitude", "coolant",
-           "ac", "kmh", "gear")
+           "ac", "kmh", "gear", "brake")
 #: The captures of release 10 on, by image: `split()` goes by these.
 RELEASES = {10: range(117, 131), 11: range(131, 133), 12: range(133, 136)}
+#: Captures since steps 2 to 4 were taught: theirs to learn from when they
+#: are taught again, the half turns' already (`strokes.py`).
+SINCE = {12: range(136, 139)}
 
 _first, _second = m59bus.t.SCALE, m59bus.t.SCALE2
 
@@ -155,7 +159,7 @@ def build(path, frames=None):
         elif f.can_id == 0x288 and len(d) >= 3:
             body.append((t, np.nan if d[1] == 0xFF else d[1] * 0.75 - 48.0, bool(d[2] & 0x08)))
         elif f.can_id == 0x1A0 and len(d) >= 4:
-            road.append((t, (d[2] | d[3] << 8) * 0.005))
+            road.append((t, (d[2] | d[3] << 8) * 0.005, bool(d[1] & 0x08)))
     if not fast:
         return {name: np.zeros(0) for name in COLUMNS}
     fast = np.array(fast, dtype=np.float64)
@@ -175,7 +179,7 @@ def build(path, frames=None):
     beside(page0, ("load", "cap", "rear"), _held, OLD_S["page0"])
     beside(page1, ("intake", "supply", "altitude"), _held, OLD_S["page1"])
     beside(body, ("coolant", "ac"), _held, OLD_S["0x288"])
-    beside(road, ("kmh",), _held, OLD_S["0x1A0"])
+    beside(road, ("kmh", "brake"), _held, OLD_S["0x1A0"])
     rpm, kmh = np.nan_to_num(out["rpm"]), np.nan_to_num(out["kmh"])
     out["gear"] = np.array([knockbus.gear_of(r, v) for r, v in zip(rpm, kmh)], dtype=np.float64)
     table = {}

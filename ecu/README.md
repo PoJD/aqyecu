@@ -7279,7 +7279,12 @@ run no idle (`m59loop.owned()`).
 - **The quick one, `tools/idletwin.py`**: the same engine, and the warm idle's
   rules written out — the stabiliser, the map's spark, the lambda controller, the
   air regulator, each at its own pace and as late as the ECU is. An hour of
-  idling in some five seconds.
+  idling in some five seconds. **Its burn scatters by one figure, whatever the
+  mixture; `run()`'s `luck` lets a caller say otherwise burn by burn**
+  (26/12/2026), which `lab/calm.py` does with a network taught on the warm
+  stops' half turns, and `rules(threshold=…)` is the voltage the lambda
+  controller takes the front probe for rich from, in no image other than 435 mV
+  (`lab/README.md`, *Step 5*). Neither changes an answer of `ask`.
 - **What comes by itself on the slow one, put in by nobody**: let go at 785 rpm,
   the stabiliser switches itself on within a second and fires every spark by time
   — the desk alone had never shown it —, the air regulator stands in its dead

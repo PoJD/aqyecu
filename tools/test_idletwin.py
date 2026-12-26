@@ -92,6 +92,31 @@ class Run(unittest.TestCase):
         self.assertAlmostEqual(statistics.median(turns), 1.4, delta=0.35)
         self.assertAlmostEqual(statistics.mean(r[5] for r in self.today), 1.0, delta=0.01)
 
+    def test_the_burns_luck_by_its_conditions(self):
+        """`luck` at one and one is no luck given; fewer falls are fewer
+        weak strokes on the same draws; and it is asked of each cylinder
+        with the controller's value."""
+        rule = T.rules()
+        plain = T.run(rule, 60, seed=4)
+        self.assertEqual(T.run(rule, 60, seed=4, luck=lambda c, x: (1.0, 1.0)), plain)
+        asked = []
+        calm = T.run(rule, 60, seed=4, luck=lambda c, x: asked.append((c, x)) or (1.0, 0.3))
+        self.assertEqual({c for c, _ in asked}, {1, 2, 3, 4})
+        self.assertLess(min(x for _, x in asked), -0.5)
+        self.assertGreater(max(x for _, x in asked), 0.5)
+        weak = lambda rows: T.figures([[(r[2], r[1]) for r in rows]])["weak"]          # noqa: E731
+        self.assertLess(weak(calm), 0.6 * weak(plain))
+
+    def test_a_higher_threshold_of_the_probe_is_a_richer_idle(self):
+        """The controller takes the probe for rich later and for lean
+        sooner: the mixture's mean moves rich, by tenths of a per cent."""
+        rich = lambda rule: statistics.fmean(1 / r[5] for r in T.run(rule, 120, seed=2))   # noqa: E731
+        base = rich(T.rules())
+        self.assertEqual(T.rules()["threshold"], 435)
+        more = rich(T.rules(threshold=600))
+        self.assertGreater(more - base, 0.0005)
+        self.assertLess(more - base, 0.01)
+
     def test_no_burn_scatter_no_unrest(self):
         still = dict(scatter=0.0, slow=0.0, mid=0.0, mixs=0.0, mixn=0.0, loose=0.0)
         f = T.figures([[(r[2], r[1]) for r in T.run(T.rules(), 60, engine=still)]])

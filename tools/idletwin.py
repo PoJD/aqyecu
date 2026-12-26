@@ -117,11 +117,12 @@ def rules(**k):
     older     the fuel's quantity decided a half turn earlier than it is
     wait, mask    the lambda controller's: the hold on one side (a hundredth of a second; lean below nought) and the
               time after a crossing in which none is looked for
+    threshold the front probe's voltage the controller takes for rich from, mV (`0x71A9`; in no image other)
 
     `fresh` and `tooth` are release 12's (0.23 each, the cap 4.6); `older` is in no image yet.
     """
     r = dict(spark=12.75, under=UNDER, over=OVER, target=780, swing=(6, 20), fresh=0.0, tooth=0.0, cap=9.0,
-             older=False, wait=-10, mask=53)
+             older=False, wait=-10, mask=53, threshold=435)
     unknown = set(k) - set(r)
     if unknown:
         raise TypeError(f"no such rule: {', '.join(sorted(unknown))}")
@@ -190,7 +191,7 @@ def _works(moving={}):
 
 
 def run(rule, seconds, seed=1, engine=None, air=None, settle=30.0, burns=None, mixtures=None, lambda_on=True,
-        begin=None):
+        begin=None, luck=None):
     """Idle for `seconds` by `rule`: a list of strokes (time, cylinder, the
     rpm of its half turn, spark, work, lambda, controller %, air g/s,
     charge mg). `engine`: figures of `CAR` to be other; `air`:
@@ -199,7 +200,15 @@ def run(rule, seconds, seed=1, engine=None, air=None, settle=30.0, burns=None, m
     The same seed gives every burn the same luck whatever the rule, so two
     rules are told apart on the same burns. `burns`: each burn's scatter
     given instead of a random one; `mixtures`: each burn's lambda; `begin`:
-    the state to begin from (`referee`)."""
+    the state to begin from (`referee`).
+
+    `luck`: the burn's scatter by its conditions, which the twin itself
+    has as one figure -- `luck(cylinder, the controller % as the burn's
+    fuel was reckoned, three half turns before it)` gives (what the burn's
+    scatter is multiplied by, what the falls' share is): the draws stay
+    the same, so the same seed is still the same luck (`lab/calm.py`).
+    The probe's rich voltage is `engine`'s `probe_span` over its 90 mV,
+    640 unless given."""
     q = {**CAR, **(engine or {})}
     Agas, Aman, Astill, Bnow, Bbefore, Aspeed = _works()
     exp, sqrt, pi = math.exp, math.sqrt, math.pi
@@ -229,6 +238,8 @@ def run(rule, seconds, seed=1, engine=None, air=None, settle=30.0, burns=None, m
     fresh, by_tooth, cap = rule["fresh"], rule["tooth"], rule["cap"]
     ramp, jump = rule["swing"]
     older, wait, mask = rule["older"], rule["wait"], rule["mask"]
+    threshold, span = rule.get("threshold", 435), q.get("probe_span", 640.0)
+    ctls = [0.0] * 3                    # the controller at the last three marks, the newest last
     air = air or regulator()
     less, more, less_now, more_now = air["less"], air["more"], air["less_now"], air["more_now"]
     K = q["K"]
@@ -280,13 +291,13 @@ def run(rule, seconds, seed=1, engine=None, air=None, settle=30.0, burns=None, m
                 seen += 1
             gas += (here - gas) * a_gas
             z = (1 - gas) / width
-            mv += ((90 + 640 / (1 + exp(-z)) if -40 < z < 40 else 730.0 if z > 0 else 90.0) - mv) * a_mv
+            mv += ((90 + span / (1 + exp(-z)) if -40 < z < 40 else 90.0 + span if z > 0 else 90.0) - mv) * a_mv
             if lambda_on:
                 crossing = False
                 if masked:
                     masked -= 1
                 else:
-                    now = mv >= 435
+                    now = mv >= threshold
                     if now != rich:
                         crossing, masked, rich = True, mask, now
                         if not waiting and wait > 0 and rich:
@@ -366,7 +377,13 @@ def run(rule, seconds, seed=1, engine=None, air=None, settle=30.0, burns=None, m
             slow = slow * ka + g_slow.gauss(0, sa)
             mid = mid * kb + g_slow.gauss(0, sb)
             n = g_burn.gauss(0, sigma[ORDER[c]]) + slow + mid
-            falls, short = g_fall.random() < share, math.log(1 - g_fall.random()) * depth[ORDER[c]]
+            falls, short = g_fall.random(), math.log(1 - g_fall.random()) * depth[ORDER[c]]
+            if luck is None:
+                falls = falls < share
+            else:
+                wider, oftener = luck(ORDER[c] + 1, 100 * ctls[0])
+                n *= wider
+                falls = falls < share * oftener
             short = short if falls else 0.0
         n += prior * exp(min((107 - m) / prior_m, 0.0)) * last[c]
         last[c] = n + short
@@ -432,6 +449,8 @@ def run(rule, seconds, seed=1, engine=None, air=None, settle=30.0, burns=None, m
             out.append((t, ORDER[c] + 1, 30 / tt, sp, W, lam, 100 * ctl, flow, m))
         v2, v1 = v1, 30 / tt
         Wb, w = Wn, ww
+        ctls.append(ctl)
+        del ctls[0]
         k += 1
     return out
 

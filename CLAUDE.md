@@ -261,7 +261,9 @@ lab/              neural networks on the recordings (*the maintainer*,
                   scores committed; `lab/desk.py` runs an image's own
                   program on the learnt engine and, as the gate, needs the
                   owner's image and side file in the scratchpad;
-                  `lab/README.md`
+                  `lab/calm.py` asks the idle's twin with the burn's
+                  scatter as the warm stops taught it (26/12: a calmer
+                  idle looked for by simulation); `lab/README.md`
 ```
 
 **The ECU's release notes are `ecu/changelog.md`** (*the maintainer*,

@@ -10,8 +10,8 @@ nothing here is needed by a tool, the desk or the gate.
 
 - `numpy` is its dependency and no other directory's. Every test here skips
   without `numpy`; CI installs it for this directory only.
-- **PyTorch is the teaching's alone** (`teach.py`, steps 3 and 4). What *runs*
-  a taught model is `numpy` (`gru.py`, `engine.py`, `crank.py`, `desk.py`), so
+- **PyTorch is the teaching's alone** (`teach.py`, steps 3 to 5). What *runs*
+  a taught model is `numpy` (`gru.py`, `engine.py`, `crank.py`, `desk.py`, `burn.py`, `calm.py`), so
   a simulator and CI need no PyTorch; the tests that hold `numpy`'s arithmetic
   to PyTorch's skip without it. Its processor build installs with `pip install torch --index-url
   https://download.pytorch.org/whl/cpu` (223 MB), into an environment of its
@@ -42,6 +42,14 @@ python lab/crank.py burn                    # what its network learnt
 python lab/teach.py --crank --write         # its teaching, six minutes
 python lab/desk.py touch IMAGE 134 --quick  # the same touches played to an image's own program (the owner's file)
 python lab/desk.py idle IMAGE               # the idle that program holds on it
+python lab/strokes.py all                   # every warm standing half turn of the captures with what the ECU said round it
+python lab/burn.py inside                   # what moves inside a stop, read with no network
+python lab/burn.py score                    # the burn's network on captures it never saw
+python lab/burn.py learnt                   # what it says of the mixture, a cylinder's fuel, the idle's settings
+python lab/burn.py ask --mixture 0.3        # the same half turns, a condition other
+python lab/teach.py --burn --write          # its teaching, 35 networks, eighteen minutes
+python lab/calm.py --write                  # a calmer idle looked for: the twin with the burn the stops taught
+python lab/calm.py --probe                  # the front probe as the stops hold it
 cd lab && for t in test_*.py; do python3 -m unittest ${t%.py}; done
 ```
 
@@ -447,3 +455,129 @@ were taken from the twin, the network, step 2's network, the score, the
 nudges and the touches. `crank.py score` reads the captures again and has to
 give the same; `test_crank.py` holds the direction of every cause for any
 weights at all, and the figures to the twin's of today.
+
+## Step 5 — the burn's scatter by its conditions (`strokes.py`, `burn.py`, `calm.py`)
+
+*The owner's task*, 26/12/2026: find by simulation what more in the ECU's code or
+maps would calm the warm idle — judged on the ECU's misfire counts, the scatter,
+`IdleHealth` and the weak strokes a thousand; nothing dismissed for being at the
+edge of the noise, several taken together.
+
+At the warm idle step 4's engine *is* the twin (`away()`), so asked the same it
+would answer the same. What a recording can add is the one thing the twin has as a
+plain figure: **the burn's own scatter**, the same in the twin whatever the mixture
+(`m59loop.py`'s `sigma` and `fall`).
+
+**The table** (`strokes.py`): a row a half turn of the crank at a warm standing
+idle — `idletwin.stretches()`' own stretches — with the ECU's frames beside it:
+whose it is, how far it came off its forecast, the spark, the air, the lambda
+controller, the front probe, each cylinder's fuel factor, roughness and misfire
+count, the venting, the supply, the temperatures, the idle's setting. **352,894
+half turns, 221 minutes, 23 stops in 17 captures** (`120` to `138`; `117`–`119`,
+`131` and `133` hold no warm stop).
+
+**The first network was the lesson.** Given everything in the table — the intake
+air, the oil, the supply, the time stood among it — it explained the stops it was
+taught on and, taught seventeen times with one capture left out, foretold the one
+it had not seen **worse than no network at all** (−1.0, −0.8 and −2.0 thousandths
+of a nat a half turn for the spread, the weak strokes and the falls, against each
+cylinder's own level). Twenty-three stops are twenty-three days' worth of a
+day's conditions; 350,000 rows of them are not 350,000 measurements. `teach.py
+--burn` still teaches it and prints that line, for it is why the kept one is as it
+is.
+
+**The kept network is asked only what moves inside a stop** (`burn.py`; 8 inputs,
+8 neurons, 107 weights): the cylinder, its fuel factor against the four's mean,
+the lambda controller where the burn's fuel was reckoned against its own level,
+the last tooth heard or not, the injection's end. Every five minutes of every
+stop and every cylinder of a stop have a level of their own, which the teaching
+fits beside the network and throws away. What is left to learn from are
+experiments: the controller swings once in 1.4 s, the ECU sets one setting against
+another block by block. On each capture by the network taught without it, on that
+capture's own levels: **+0.35, +0.25 and +0.26 thousandths of a nat a half turn,
+better on 13, 13 and 16 of the 17**. Small, and real.
+
+**What the stops say with no network** (`burn.py inside`), and what the network
+makes of it (`learnt`, ± over the seventeen taught without one capture):
+
+| inside a stop | the spread | weak strokes | the network |
+|---|---|---|---|
+| the controller over its level, against under (11 stops) | −4.0 ± 0.7 % | −2.6 ± 0.5 a thousand, of 6.1 | **1 % richer: −23 ± 7 % of the weak strokes; 0.3 %: −9 ± 1; 1 % leaner: +39 ± 8** — the spread −1 and +2.5 |
+| the tank's venting on, against off (9 stops) | −0.7 ± 0.7 % | +0.1 ± 0.4, of 4.6 | not asked: nothing there |
+| the last tooth heard, against not (`135`, the ECU's order) | −8.2 % | −3.9, of 5.9 | −8.5 ± 3.4 %, −59 ± 16 % |
+| the injection's end 10 teeth earlier (`137`) | +1.4 % | +0.9, of 2.1 | it cannot say: +8 ± 24 % |
+| … 30 teeth earlier (`138`) | −3.0 % | −1.6, of 6.4 | it cannot say: +20 ± 60 % |
+| a cylinder's own fuel a step richer (160 steps of the trim) | −2.5 ± 0.9 % | −1.8 ± 0.5 | 0 ± 2 % — **neither is an experiment** |
+
+- **The mixture is the burn's condition, and the lean side costs more than the
+  rich side gives.** It is `refuted.md` C39's reading of 24/12 found again another
+  way (a quarter of a per cent for 7 to 9 % of the weak strokes).
+- **The venting does nothing to the burn** at the idle: a valve held shut there
+  would calm nothing.
+- **A cylinder's own fuel cannot be read from the trim's own steps**: the trim
+  feeds the cylinder that has just been the roughest, and a rough half minute is
+  followed by a calmer one whatever is done. The step's before and after flatters
+  it; the network, levelled over five minutes, sees none. What the centre and the
+  reach of the next image bring is the trim's replay's to say (`cylfuel.py trim`),
+  and an experiment would be the four set against another four block by block.
+- **The injection's end**: one order each, pointing opposite ways, and a network
+  with two orders has learnt nothing. `abtest.py` on `138` is the reading: the
+  steps −3.1 ± 3.4 %, `IdleHealth` −6.7 %, the falls over 8 rpm −27 ± 18 %.
+- **The ECU's misfire counts are weak strokes**: 474 in the 221 minutes, 2.1 a
+  minute, 55 % of them cylinder 2's; three quarters have the cylinder's own half
+  turn 8 rpm and more under its forecast in the two seconds before. Of 1,588 such
+  half turns the ECU counted about a third (`calm.py`'s `Counted`).
+
+**The search** (`calm.py`). The twin got two things for it: a rule for the front
+probe's threshold and `run()`'s `luck` — at every burn the network is asked what
+this cylinder's scatter and chance of a weak stroke are worth with the controller
+where it stands, and the burn is drawn that much wider and falls that much
+oftener. The weak strokes themselves are reckoned and not counted: five in a
+thousand, an hour of the twin tells two rules apart by no less than a tenth.
+Against release 12's rules, two hours of the twin a rule:
+
+| | the mixture | weak strokes | misfires | `IdleHealth` | the slow swing | the loop's turn |
+|---|---|---|---|---|---|---|
+| the lambda loop's jump 20 → 12 | — | +0.1 ± 0.8 % | −1 % | −1.0 % | −6 % | +0.04 s |
+| … → 8 | — | +0.1 ± 0.9 | +1 | −1.5 | −8 | +0.12 |
+| … → 4 (C51) | — | +0.3 ± 0.9 | +1 | −1.2 | −10 | +0.23 |
+| the probe's threshold 435 → 480 mV | +0.19 % | −5.1 ± 1.1 | −3 | 0 | +1 | — |
+| … → 500 mV | +0.27 | −7.4 ± 1.5 | −6 | 0 | +1 | — |
+| … → 550 mV | +0.53 | −14.4 ± 2.5 | −9 | +0.6 | +2 | — |
+| … → 600 mV | +0.88 | −22.9 ± 4.1 | −12 | +2.6 | +3 | — |
+| the hold on the rich side, 20 updates | +0.22 | −6.0 ± 1.1 | −6 | 0 | +1 | +0.11 |
+| … 40 updates | +0.36 | −9.9 ± 1.4 | −3 | +0.8 | +1 | +0.34 |
+| the jump 8 and the threshold 500 mV | +0.28 | −7.8 ± 2.2 | −4 | −1.9 | −8 | +0.13 |
+| the jump 8 and the threshold 550 mV | +0.53 | −15.2 ± 3.0 | −12 | −1.5 | −7 | +0.11 |
+| the jump 4 and the threshold 550 mV | +0.54 | −15.1 ± 3.0 | −9 | −1.5 | −8 | +0.23 |
+| the jump 4 and the hold, 20 updates | +0.21 | −6.1 ± 1.7 | −4 | −2.0 | −9 | +0.46 |
+
+(the misfires are counted on the twin's own half turns and carry its noise, some
+± 4; the scatter and the steps move by under 1 % in every row.)
+
+- **Two levers, and they add.** The loop's jump takes from the slow swing and
+  nothing from the weak strokes; the mixture's mean takes from the weak strokes
+  and the misfires and nothing from the swing. `IdleHealth` answers neither by
+  more than two in a hundred: it is the steps of every half turn, which the
+  stabiliser and the last tooth make.
+- **A jump of 8 does four fifths of what C51's 4 does to the swing, for half the
+  slowing** of the loop.
+- **The mixture's row is only as good as its first column, and that is the
+  twin's probe, not the car's** (`calm.py --probe`). The car's front probe is a
+  switch: it passes from 435 to 550 mV in 10 ms. By the crossings alone a
+  threshold of 550 mV is +0.07 % and one of 600 mV +0.15 %. But its rich half
+  turns reach only 655 mV at the median at this idle, 590 at the lower quarter:
+  **16 % of them never reach 550 mV and 29 % never 600**, and each of those is a
+  turn of the loop in which the controller goes on adding fuel. The car's shift
+  for a threshold lies between the crossings' and the twin's, and only the car
+  says where — in one stop, for the controller's mean under each of two
+  thresholds *is* the shift. Off the idle the probe reaches 725 to 745 mV at its
+  ninth tenth (1,500 to 3,500 rpm), so the idle is where a threshold is nearest
+  the plateau.
+- **Nothing here is an image**: `docs/proposals.md` has it, C51 and C54.
+
+`lab/burn-net.json` (26 kB) keeps the network, the seventeen taught without one
+capture, the score, the first network's score and the first table above;
+`lab/calm.json` the search's table and the probe's reading (`calm.py --write`,
+two minutes). `test_burn.py` holds the features, the levels, the teaching on a planted effect
+and the kept network to the stops' own reading.

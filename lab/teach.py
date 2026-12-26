@@ -40,6 +40,7 @@ import torch
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import airnet  # noqa: E402
+import burn  # noqa: E402
 import crank  # noqa: E402
 import engine  # noqa: E402
 import gru  # noqa: E402
@@ -381,6 +382,140 @@ def crank_main(args):
     return 0
 
 
+# ---- step 5: the burn's scatter by its conditions (lab/burn.py) -------------
+#: Steps of Adam over all the rows at once, the first rate (a twentieth at
+#: the end), and what a weight's size costs (the answers stay smooth).
+BURN_STEPS, BURN_RATE, BURN_DECAY = 800, 0.02, 3e-4
+
+
+class BurnModule(torch.nn.Module):
+    """`burn.Burn`'s network: three answers (the logs of the spread, of the
+    weak strokes' chance and of the falls'), **each on a level of its own
+    for every five minutes of a stop and for every cylinder of a stop**
+    (`block`, `own`), which are learnt beside the network and not kept: a
+    day's own level is nothing the network is to explain. `slow`: the
+    first network, with no such levels and the day's conditions among its
+    inputs."""
+
+    def __init__(self, xm, xs, level, blocks=0, stretches=0):
+        super().__init__()
+        n_in, hidden, n_out = len(xm), burn.SIZES[1], burn.SIZES[2]
+        self.hidden, self.out = torch.nn.Linear(n_in, hidden), torch.nn.Linear(hidden, n_out)
+        self.register_buffer("xm", xm)
+        self.register_buffer("xs", xs)
+        self.block = torch.nn.Parameter(torch.zeros(blocks, n_out)) if blocks else None
+        self.own = torch.nn.Parameter(torch.zeros(stretches * 4, n_out)) if blocks else None
+        with torch.no_grad():                       # it begins as the level: no condition known
+            self.out.weight.mul_(0.1)
+            self.out.bias.copy_(torch.tensor(level))
+
+    def forward(self, x, block=None, own=None):
+        o = self.out(torch.tanh(self.hidden((x - self.xm) / self.xs)))
+        return o if self.block is None else o + self.block[block] + self.own[own]
+
+    def export(self):
+        g = lambda v: v.detach().numpy().astype(np.float64)             # noqa: E731
+        n = netlib.Net((len(self.xm),) + tuple(burn.SIZES[1:]))
+        n.W, n.b = [g(self.hidden.weight), g(self.out.weight)], [g(self.hidden.bias), g(self.out.bias)]
+        n.x_mean, n.x_spread = g(self.xm), g(self.xs)
+        return burn.Burn(n)
+
+
+def teach_burn(f, rows, seed=1, steps=BURN_STEPS, slow=False):
+    """`burn.Burn` taught on `rows` of `burn.features()`: every half turn's
+    own likelihood -- how far off its forecast it came for the spread said,
+    whether it was weak and whether it fell for the chances said."""
+    torch.manual_seed(seed)
+    t = lambda v: torch.tensor(np.asarray(v, dtype=np.float32))         # noqa: E731
+    x = t(np.hstack([f["x"][rows], f["slow"][rows]]) if slow else f["x"][rows])
+    off, weak, fall = t(f["off"][rows]), t(f["weak"][rows]), t(f["fall"][rows])
+    level = [math.log(float(off.std())), math.log(float(weak.mean())), math.log(float(fall.mean()))]
+    if slow:
+        module, where = BurnModule(x.mean(0), x.std(0) + 1e-6, level), ()
+    else:
+        block = np.unique(f["block"][rows], return_inverse=True)[1]
+        own = np.unique(f["stretch"][rows] * 4 + f["cyl"][rows] - 1, return_inverse=True)[1]
+        module = BurnModule(x.mean(0), x.std(0) + 1e-6, level, int(block.max()) + 1, int(own.max()) // 4 + 1)
+        where = (torch.tensor(block), torch.tensor(own))
+    weights = [p for n, p in module.named_parameters() if n.endswith("weight")]
+    rest = [p for n, p in module.named_parameters() if not n.endswith("weight")]
+    adam = torch.optim.AdamW([{"params": weights, "weight_decay": BURN_DECAY}, {"params": rest, "weight_decay": 0.0}],
+                             lr=BURN_RATE)
+    slower = torch.optim.lr_scheduler.CosineAnnealingLR(adam, steps, eta_min=BURN_RATE / 20)
+    two = torch.nn.functional.binary_cross_entropy
+    for _ in range(steps):
+        o = module(x, *where)
+        p, q = torch.exp(o[:, 1]).clamp(max=0.5), torch.exp(o[:, 2]).clamp(max=0.5)
+        loss = (o[:, 0] + 0.5 * (off * torch.exp(-o[:, 0])) ** 2).mean() + two(p, weak) + two(q, fall)
+        adam.zero_grad()
+        loss.backward()
+        adam.step()
+        slower.step()
+    return module.export()
+
+
+def burn_first(f, captures, seed, out=sys.stdout):
+    """The first network's score: the day's conditions among its inputs and
+    no level of a stop's own; each capture by the network taught without
+    it, against each cylinder's own level over the other captures."""
+    gain, rows_all = np.zeros(3), 0
+    better = np.zeros(3, dtype=int)
+    for c in captures:
+        there, others = f["ok"] & (f["capture"] == c), f["ok"] & (f["capture"] != c)
+        model = teach_burn(f, others, seed, slow=True)
+        mine = [np.ones(len(there)) for _ in range(3)]
+        for k, a in enumerate(model(np.hstack([f["x"][there], f["slow"][there]]))):
+            mine[k][there] = np.minimum(a, 0.5) if k else a
+        rival = [np.ones(len(there)) for _ in range(3)]
+        for cyl in (1, 2, 3, 4):
+            m, here = others & (f["cyl"] == cyl), there & (f["cyl"] == cyl)
+            rival[0][here], rival[1][here], rival[2][here] = f["off"][m].std(), f["weak"][m].mean(), f["fall"][m].mean()
+        d = 1000 * (np.array(burn.likelihood(rival, f, there)) - np.array(burn.likelihood(mine, f, there)))
+        gain += d * there.sum()
+        rows_all += there.sum()
+        better += d > 0
+    gain = [round(float(v), 2) for v in gain / rows_all]
+    print(f"the first network ({', '.join(burn.FEATURES[4:] + burn.SLOW)}; no level of a stop's own), each capture by "
+          f"the one taught without it, against each cylinder's level over the others: {gain[0]:+.2f} | {gain[1]:+.2f} | "
+          f"{gain[2]:+.2f} a thousandth of a nat a half turn; better on {better[0]}, {better[1]} and {better[2]} of "
+          f"{len(captures)} captures", file=out)
+    return {"inputs": list(burn.FEATURES[4:] + burn.SLOW), "gain": gain, "better_on": [int(v) for v in better],
+            "captures": len(captures)}
+
+
+def burn_main(args):
+    began = time.time()
+    torch.set_num_threads(THREADS)
+    table, f = burn.load(args.tables)
+    captures = sorted(set(f["capture"][f["ok"]].tolist()))
+    print(f"{int(f['ok'].sum()):,} warm standing half turns with every input, of {len(f['ok']):,}, in captures "
+          f"{', '.join(map(str, captures))}")
+    first = burn_first(f, captures, args.seed)
+    print(f"  {time.time() - began:.0f} s", flush=True)
+    left = {c: teach_burn(f, f["ok"] & (f["capture"] != c), args.seed) for c in captures}
+    whole = teach_burn(f, f["ok"], args.seed)
+    score = burn.judge(f, left)
+    found = burn.inside(f, table)
+    said = burn.learnt([whole] + [left[c] for c in captures], f)
+    print(f"{time.time() - began:.0f} s")
+    if args.write:
+        nets = [whole.net.to_json()] + [left[c].net.to_json() for c in captures]
+        r = lambda v: None if v is None else [round(float(x), 3) for x in v]          # noqa: E731
+        kept = {"what": "docs/proposals.md F15, step 5: the burn's scatter by its conditions, a warm standing half turn a row",
+                "learnt_from": captures, "half_turns": int(f["ok"].sum()), "weights": whole.weights(), "seed": args.seed,
+                "inputs": list(burn.FEATURES),
+                "answers": ["the spread", "the weak strokes' chance", "the falls'", "each the log of a ratio"],
+                "score": score, "first": first, "inside": {k: [r(v[0]), r(v[1])] for k, v in found.items() if v is not None},
+                "learnt": said, "net": "@net0@", "left": {str(c): f"@net{k + 1}@" for k, c in enumerate(captures)}}
+        text = json.dumps(kept, indent=1)
+        for k, n in enumerate(nets):                # a network a line: they are not read by eye
+            text = text.replace(f'"@net{k}@"', json.dumps(n, separators=(",", ":")))
+        with open(burn.KEPT, "w", encoding="utf-8") as fh:
+            fh.write(text + "\n")
+        print(f"kept: {burn.KEPT}, {os.path.getsize(burn.KEPT):,} bytes")
+    return 0
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--write", action="store_true", help="keep the model as lab/engine-net.json")
@@ -390,9 +525,13 @@ def main(argv=None):
                     f"as a power of e ({crank.WORK_MOST:g}; 0: the loss alone is learnt)")
     ap.add_argument("--seed", type=int, default=1)
     ap.add_argument("--tables", help="where the tables are kept (LAB_TABLES, else a temporary directory)")
+    ap.add_argument("--burn", action="store_true", help="step 5: the burn's scatter by its conditions (lab/burn.py), "
+                    "kept as lab/burn-net.json")
     args = ap.parse_args(argv)
     if args.crank:
         return crank_main(args)
+    if args.burn:
+        return burn_main(args)
     began = time.time()
     model, cols, scales = learn(args.tables, args.seed, args.one_pass)
     model.name = "the cell, taught one pass ahead" if args.one_pass else engine.Engine.name

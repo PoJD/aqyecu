@@ -571,6 +571,13 @@ same; the law alone took 23 ± 16 % off the slow swing on `135`). Not a smaller 
 alternation to see it. **Only as a rider**, and only while a stop is being alternated
 anyway.
 
+**Asked again 26/12 of the twin with the burn's scatter as the stops taught it**
+(`lab/calm.py`; `lab/README.md`, *Step 5*), the jump at 12 / 8 / 4: the slow swing −6 /
+−8 / −10 %, `IdleHealth` −1.0 / −1.5 / −1.2 %, the loop's turn +0.04 / +0.12 / +0.23 s —
+and **nothing for the weak strokes or the misfires** (+0.1 ± 0.9 %), which go with the
+mixture's mean and not with its swing (C54). **A jump of 8, `14 14` → `08 08`, does four
+fifths of it for half the slowing.**
+
 ### C52. The air let go more slowly as the pedal is released
 
 *New 24/12.* The kick at a release comes as the net torque goes through nought and the
@@ -607,10 +614,55 @@ until the speed has once been under the target. Where it has, the same hang swin
 **Not now**: only beside another change, and only if a car with its idle air learnt
 still hangs.
 
+### C54. The idle a quarter of a per cent richer, by the front probe's threshold
+
+*New 26/12* (*the owner's* task of the day: what more in the code or the maps would calm
+the idle, by simulation, nothing dismissed at the edge of the noise, several together;
+`lab/README.md`, *Step 5*). **The burn at the idle goes with the mixture of its moment**:
+inside eleven stops the half turns with the lambda controller over its own level have
+2.6 ± 0.5 weak strokes a thousand fewer than those under it, of 6.1; a network taught on
+what differs inside five minutes of a stop, and held to captures it never saw, has **−9 ±
+1 % of the weak strokes for 0.3 % richer, −23 ± 7 for 1 %, +39 ± 8 for 1 % leaner**; and
+the ECU's misfire counts are weak strokes, a third of them counted. `refuted.md` C39 read
+the same on 24/12 and stays settled for its lever, the hold, which buys the mean with a
+longer turn of the loop.
+
+**Another lever**: the voltage from which the controller takes the probe for rich,
+`0x71A9` (125, 435 mV; read at `0x4C71`). Higher, rich is seen later and lean sooner, and
+the turn is no longer.
+
+- **The change**: a byte — 138 / 148 for 500 / 550 mV — but that byte is the loop's at
+  every load. **Right is a setting of the idle's trial** (`m59try.py`): a bit that gives
+  the compare the other threshold while the car stands at the idle, so that the ECU sets
+  it against 435 mV block by block. `abtest.py` reads the four figures, and **the
+  controller's mean under each is the shift itself**, in one stop.
+- **What it gives** (*modelled*: the idle's twin with the burn drawn as that network
+  says, two hours a rule): at +0.27 % the weak strokes −7 ± 1.5 %, the misfires −6,
+  `IdleHealth` and the steps nothing, the slow swing +1; at +0.53 % −14 ± 2.5, −9, +0.6
+  and +2. **With the loop's jump at 8 beside it (C51)**: −15 % of the weak strokes, −12 of
+  the misfires, `IdleHealth` −1.5, the slow swing −7. The two add; neither is much.
+- ***Not known*, and only the car says: what shift a threshold makes on this probe.** It
+  is a switch — 435 to 550 mV in 10 ms — so by the crossings alone 550 mV is +0.07 % and
+  600 mV +0.15. But at this idle its rich half turns reach 655 mV at the median and 590 at
+  the lower quarter: 16 % never reach 550 mV and 29 % never 600, and each of those is a
+  turn in which the controller goes on adding fuel — more shift, and a swing less even.
+  The twin's probe is slower and has +0.5 % for 550 mV (`lab/calm.py --probe`).
+- *Against*: **a threshold the probe does not reach is a loop that runs rich to its
+  limit**, and the plateau falls with a cool exhaust and an old probe — so never over
+  550 mV, and only standing at the idle, where the rear loop's integrator rests and its
+  proportional part takes a tenth of a per cent back. More carbon monoxide at the idle
+  (*general*; the emissions test reads it there; *not measured*), and the idle's fuel up
+  by the shift.
+- **To see it**: the shift in one stop; a tenth of the weak strokes at two errors takes
+  some five hours of alternation (`138`'s 24 minutes told the falls over 8 rpm to ± 18 %).
+
+**A rider of the trial's code at the most**, with C51's jump and the injection's end, on
+an image that alternates anyway.
+
 **What no image can do**: for a seat, a guide or a ring the software
 only moves the margin — the fuel, the spark, the swing, the detection
 gate already have. **A higher idle and a richer mean were tried or
-settled** (`refuted.md` D9, C39). And a mask has a price if the cause
+settled** (`refuted.md` D9, C39; the mean by another lever is C54). And a mask has a price if the cause
 is an exhaust valve that does not seat: it stays hot where it leaks
 and can burn its seat in time (*general*), whatever the idle feels
 like — the spring's session (`plan.md` Step 3, B) is what reads that.
@@ -955,7 +1007,19 @@ standing touches of the accelerator, which no capture learnt from holds, the pea
 3 % off let go on the recording (step 3's cell 37 %). **Under release 12's own program
 with only the foot given to it** (`lab/desk.py`) the fall is caught where the car's
 is, and the peak is 3 % off with the mixture's part of the work taken as right and
-14 % with the twin's law of it. What follows is what is left.
+14 % with the twin's law of it.
+
+**The idle's burn by its conditions is done** (26/12, the owner's task of the day: a
+calmer idle looked for by simulation; `lab/README.md`, *Step 5*): every warm standing half
+turn of `120` to `138` as a row, 353,000 of them in 23 stops, and a network for how much
+a half turn like this one scatters. **Given a day's conditions it learnt the days and
+foretold a capture it had not seen worse than no network; asked only what moves inside
+five minutes of a stop it is right on 13 to 16 of 17 captures left out** — and what it
+knows is the mixture: 0.3 % richer for −9 ± 1 % of the weak strokes. The twin took it
+at every burn (`idletwin.run()`'s `luck`) and a rule for the front probe's threshold;
+what the search found is C51's jump at 8 and C54. The tank's venting does nothing to the
+burn, a cylinder's own fuel cannot be read off the trim's own steps, and of the
+injection's end the network cannot say what `abtest.py` can. What follows is what is left.
 
 **What there is to learn from** (*measured*, `test/fixtures/summary.json`): 25.9
 million frames of 0x280 in 135 captures, some 76 hours at `135`'s 94 caught a second;
@@ -1009,7 +1073,8 @@ F11 and F14 by another way.
      2.5 hours learnt from and no capture among them holds a standing touch of the
      accelerator. Every write's stand has five (`plan.md`, *After every write*), and a
      minute of touches and slow sweeps to 3,000 rpm on a captured stop would be worth
-     more to it than another hour of idling; `136` to `138` are not tables yet;
+     more to it than another hour of idling; `136` to `138` are half turns' tables
+     (the idle's burn) and the two engines are not yet taught on them;
    - *the desk's engine cold*, and *the scatter of one burn and the next off the idle*
      (the twin's is the idle's).
 5. *A small language model*, a transformer that foretells the next token: first on
