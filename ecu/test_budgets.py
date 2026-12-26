@@ -18,8 +18,12 @@ import preflash as p   # noqa: E402
 def budget(**more):
     out = {"flash": {"size": 262144, "changed": 8677, "erased": 84011, "erased_original": 92391,
                      "left": {"3": 652, "7": 7, "8": 0, "9": 9005}},
-           "pass": {"5250": [10.78, 10.16], "6150": [11.84, 11.23]},
+           "passes": [{"rpm": 4500, "load": "a light load", "now": 11.19, "was": 10.48, "may": 11.28},
+                      {"rpm": 5500, "load": "full throttle", "now": 11.8, "was": 11.2, "may": 13.89},
+                      {"rpm": 6150, "load": "full throttle at the car's own load", "now": 11.84, "was": 11.23,
+                       "may": 12.03}],
            "bus": {"frames": [656.3, 400.0], "own": 6.09, "factory": 9.62}, "cpu": [2.78, 2.32],
+           "loop": [83.1, 55.2], "loop_original": [83.2, 55.4],
            "stack_original": 0x4E2, "kept": 62, "kept_of": 128, "stack": 0x4DA,
            "limits": {"bus": 8.0, "cpu": 4.0, "pass": 0.8, "stack": 0x49D, "stack_top": 0x500}}
     out.update(more)
@@ -40,7 +44,9 @@ class TheTable(unittest.TestCase):
         lines = b.block(*made(10, 11, 12, 13)).split("\n")
         self.assertEqual(lines[0], "|  | the original | release 11 | release 12 | release 13 | the limit the gate holds |")
         self.assertEqual(lines[1], "|---|---|---|---|---|---|")
-        rows = {r.split(" | ")[0].lstrip("| "): [c.strip(" |") for c in r.split(" | ")[1:]] for r in lines[2:12]}
+        end = lines.index("")
+        self.assertEqual(end, 13)                                       # eleven rows under the two of the head
+        rows = {r.split(" | ")[0].lstrip("| "): [c.strip(" |") for c in r.split(" | ")[1:]] for r in lines[2:end]}
         self.assertEqual(rows["**Program memory** — flash in use, of 262,144 bytes"],
                          ["169,753", "178,133", "178,133", "178,133", ""])
         self.assertEqual(rows["… erased flash left"], ["92,391", "84,011", "84,011", "84,011", ""])
@@ -48,15 +54,26 @@ class TheTable(unittest.TestCase):
                          ["0 in bank 8, 7 in bank 7"] * 3 + ["none at or past the bound"])
         self.assertEqual(rows["**RAM** — the kept window's bytes written, of 128"], ["0", "61", "62", "63", "128"])
         self.assertEqual(rows["… the stack at its deepest, bytes"], ["30", "38", "38", "38", "99"])
-        self.assertEqual(rows["**Processor** — its time in our own code, at the idle / at 6,150 rpm and full throttle"],
+        self.assertEqual(rows["**Processor** — what the interrupts leave the main loop, at the idle / at 6,150 rpm "
+                              "and full throttle"], ["83 % / 55 %"] * 4 + [""])
+        self.assertEqual(rows["… of its time in our own code, there"],
                          ["0", "2.8 % / 2.3 %", "2.8 % / 2.3 %", "2.8 % / 2.3 %", "4 %"])
-        self.assertEqual(rows["… a pass of the main loop at 6,150 rpm and full throttle"],
-                         ["11.23 ms", "11.84 ms", "11.84 ms", "11.84 ms", "the original's and 0.8 ms"])
+        self.assertEqual(rows["… a pass of the main loop at 4,500 rpm and a light load, the point nearest its limit"],
+                         ["10.48 ms"] + ["11.19 ms"] * 3 + ["11.28 ms"])
         self.assertEqual(rows["**Bus** — the ECU's frames a second, at the idle"], ["400", "656", "656", "656", ""])
         self.assertEqual(rows["… their share of the bus's 500 kbit/s"],
                          ["9.6 %", "15.7 %", "15.7 %", "15.7 %", "the original's and 8 %"])
-        self.assertIn("among its 58 checks", lines[13])
-        self.assertIn("with release 13 it stands at about 28 %", lines[13])
+        self.assertIn("among its 58 checks", lines[end + 1])
+        self.assertIn("with release 13 it stands at about 28 %", lines[end + 1])
+
+    def test_the_pass_nearest_its_limit_is_the_one_shown(self):
+        passes = budget()["passes"]
+        self.assertEqual(b.nearest(passes)["rpm"], 4500)
+        self.assertIsNone(b.nearest([]))
+        self.assertEqual(b.at(passes[1:], passes[0]), "10 ms")          # a release that kept the loop's 10 ms there
+        releases, verdicts = made(13)
+        verdicts[releases["13"]["sha256"]]["budget"]["passes"] = []
+        self.assertEqual(len(b.table(b.budgets(releases, verdicts))), 12)   # no pass over 10 ms: no row for one
 
     def test_a_release_the_gate_has_not_weighed_is_missing(self):
         self.assertIsNone(b.missing(*made(12, 13)))
@@ -89,7 +106,7 @@ class TheReadme(unittest.TestCase):
             self.assertLessEqual(max(x["cpu"]), p.CPU_CEILING, n)
             self.assertGreaterEqual(x["stack"], p.stack_floor(), n)
             self.assertLessEqual(x["kept"], x["kept_of"], n)
-            self.assertTrue(all(now <= was + p.PASS_LIMIT for now, was in x["pass"].values()), n)
+            self.assertTrue(all(y["now"] <= y["may"] for y in x["passes"]), n)
             self.assertTrue(all(v >= 0 for v in x["flash"]["left"].values()), n)
 
     def test_check_and_write(self):

@@ -388,7 +388,18 @@ def late(rpm, now, was):
     is the measure**: where it keeps its 10 ms an image has to as well; at
     4,500 and a light load it takes 10.4 to 10.9 itself, 46 to 48 bursts in
     half a second, so that 47 there was a limit the original did not keep."""
-    return now > (FAST if rpm >= 5000 else KEEPS if was < 10.1 else was + PASS_LIMIT)
+    return now > may(rpm, was)
+
+
+def may(rpm, was):
+    """The longest a pass may take in the sweep, ms, beside the original's."""
+    return FAST if rpm >= 5000 else KEEPS if was < 10.1 else was + PASS_LIMIT
+
+
+def weighed(rpm, load, now, was, limit):
+    """A pass as the verdict's budget keeps it: where, how long, the
+    original's and the longest it may be."""
+    return {"rpm": rpm, "load": load, "now": round(now, 2), "was": round(was, 2), "may": round(limit, 2)}
 
 
 def sweep(image, before, arg):
@@ -408,8 +419,11 @@ def sweep(image, before, arg):
             out.append((frames(e, since), passes(e, since)))
         return e, out
     (_, factory), (e, ours) = through(image.orig), through(image.img)
-    lines, bad, longer = [], [], []
+    lines, bad, longer, slow = [], [], [], []
     for rpm, (_, was), (n, now) in zip(speeds, factory, ours):
+        if max(now, was) >= 10.1:                   # the loop out of time: a pass shows what the image takes
+            slow.append(weighed(rpm, "full throttle" if arg[1] == OPEN else "a light load", now, was,
+                                may(rpm, was)))
         said = n[0x280][-1] if n[0x280] else bytes(8)
         got = (said[2] | said[3] << 8) / 4
         if abs(got - rpm) > 0.015 * rpm + 5:
@@ -437,7 +451,7 @@ def sweep(image, before, arg):
         "no reset to 6,200 rpm and back to a stop, a burst every 10 ms"
         + (f", but {', '.join(longer)} rpm" if longer else "")
         + "; each of our frames its share of them at every speed: "
-        + (", ".join(f"0x{i:03X}" for i in own) or "none of ours"))
+        + (", ".join(f"0x{i:03X}" for i in own) or "none of ours")), {"passes": slow}
 
 
 def uneven(lines, own):
@@ -1996,7 +2010,7 @@ def in_time(image, before, rpm):
     (was, _), (now, resets) = period(image.orig), period(image.img)
     return not resets and now <= was + PASS_LIMIT, (
         f"a pass {now:.2f} ms at {rpm:,} rpm, the original's {was:.2f}; {resets} resets"), {
-        "pass": {str(rpm): [round(now, 2), round(was, 2)]}}
+        "passes": [weighed(rpm, "full throttle at the car's own load", now, was, was + PASS_LIMIT)]}
 
 
 def rates(sent):
@@ -2017,11 +2031,15 @@ def rates(sent):
 def taken(image, img, rpm):
     """One of the two images at one point for two seconds, the first half
     second of them instruction by instruction: the share of the processor's
-    time with the program counter in the image's own bytes, %; the stack's
-    lowest; {an identifier: (frames, bits) a second}; the kept window's bytes
-    written from the power on; the resets. The idle is the warm one with the
-    trim's conditions met (`hold`), any other speed full throttle at the
-    car's load, driven up to as `in_time` does."""
+    time with the program counter in the image's own bytes, %; the share the
+    interrupts leave the main loop, %; the stack's lowest; {an identifier:
+    (frames, bits) a second}; the kept window's bytes written from the power
+    on; the resets. The idle is the warm one with the trim's conditions met
+    (`hold`), any other speed full throttle at the car's load, driven up to
+    as `in_time` does. **The interrupts' time** is every PTS cycle, every
+    call of a routine and all that runs until that routine has come back,
+    another's inside it too: the routines are followed by the place and the
+    stack each was called at."""
     im = Image(img, image.orig)
     if rpm < 1000:
         e = engine(img, rpm, kept=image.kept, watch=True)
@@ -2037,17 +2055,34 @@ def taken(image, img, rpm):
             e.run(0.1)
         e.run(0.4)
     cpu, since = e.cpu, e.time
+    service, served = cpu.service, [0]
+
+    def serve():                                    # the states a PTS cycle or a routine's call takes
+        was = cpu.states
+        got = service()
+        served[0] += cpu.states - was
+        return got
+    cpu.service, cpu.log, cpu.taken = serve, True, []
     began = cpu.states
-    ours, low = 0, STACK[1]
+    ours, away, low, nest = 0, 0, STACK[1], []
     while cpu.states < began + m59ecu.STATES // 2:
-        mine, was = im.own[im.offset(e)], cpu.states
+        mine, was, n, due, deep = im.own[im.offset(e)], cpu.states, len(cpu.taken), served[0], bool(nest)
         cpu.step()
         if mine:
             ours += cpu.states - was
+        away += cpu.states - was if deep else served[0] - due
         low = min(low, cpu.sp)
-    share = 100 * ours / (cpu.states - began)
+        for _, k, back in cpu.taken[n:]:
+            if k < 16:                              # a routine called: its return pushed; a PTS cycle pushes nothing
+                nest.append((back, cpu.sp + 2))
+        while nest and (cpu.sp > nest[-1][1] or (cpu.pc, cpu.sp) == nest[-1]):
+            nest.pop()
+    del cpu.service
+    cpu.log, cpu.taken = False, []
+    spent = cpu.states - began
     e.run(1.5)
-    return share, low, rates([x for x in e.sent if x[0] >= since]), kept_written(e), own_reset(e)
+    return (100 * ours / spent, 100 - 100 * away / spent, low, rates([x for x in e.sent if x[0] >= since]),
+            kept_written(e), own_reset(e))
 
 
 def budget(image, before, arg):
@@ -2057,12 +2092,17 @@ def budget(image, before, arg):
     idle, where a pass is shortest and the frames come quickest
     (`BUS_CEILING`); **of the processor**, the share of its time in the
     image's own bytes, at the idle with the trim at work and at 6,150 rpm
-    and full throttle (`CPU_CEILING`). The stack's lowest and the kept
-    window's bytes are said beside them; what holds those is `traced` and
-    `places`, and a pass's length `sweep` and `in_time`."""
+    and full throttle (`CPU_CEILING`). **What the interrupts leave the
+    main loop** is said with it, the original's too: all of ours runs in
+    the loop, and where the loop has no time left a pass grows by what ours
+    takes over that share. The stack's lowest and the kept window's bytes
+    are said beside them; what holds those is `traced` and `places`, and a
+    pass's length `sweep` and `in_time`."""
     rpms = (800, 6150)
     ours = [taken(image, image.img, r) for r in rpms]
     theirs = [taken(image, image.orig, r) for r in rpms]
+    ours, loop = [(x[0],) + x[2:] for x in ours], [[round(x[1], 1) for x in xs] for xs in (ours, theirs)]
+    theirs = [(x[0],) + x[2:] for x in theirs]
     bad = []
     bits = [sum(b for i, (_, b) in x[2].items() if i not in FACTORY) for x in ours]
     factory = sum(b for i, (_, b) in ours[0][2].items() if i in FACTORY)
@@ -2075,32 +2115,37 @@ def budget(image, before, arg):
     if any(x[4] for x in ours):
         bad.append(f"resets {[x[4][:2] for x in ours if x[4]]}")
     n, m = (sum(f for f, _ in x[0][2].values()) for x in (ours, theirs))
+    each = {f"{i:03X}": round(f, 1) for i, (f, _) in sorted(ours[0][2].items()) if i not in FACTORY}
     low, low0 = (min(x[1] for x in xs) for xs in (ours, theirs))
     return not bad, "; ".join(bad) or (
         f"the bus at the idle: {n:.0f} frames a second for the original's {m:.0f}, our own {own:.1f} % of its "
         f"bits, {BUS_CEILING:.0f} at the most, beside the factory's four at {fac:.1f}; the processor: {cpu[0]:.1f} % "
         f"of its time in our own code at the idle and {cpu[1]:.1f} at {rpms[1]:,} rpm and full throttle, "
-        f"{CPU_CEILING:.0f} at the most; the stack down to {low:04X}, the original's to {low0:04X}"), {
-        "bus": {"frames": [round(n, 1), round(m, 1)], "own": round(own, 2), "factory": round(fac, 2)},
-        "cpu": [round(c, 2) for c in cpu], "stack": low, "stack_original": low0,
-        "kept": sorted(set(ours[0][3]) | set(ours[1][3]))}
+        f"{CPU_CEILING:.0f} at the most, where the interrupts leave the main loop {loop[0][0]:.0f} % and "
+        f"{loop[0][1]:.0f} % of it (the original's {loop[1][0]:.0f} and {loop[1][1]:.0f}); the stack down to "
+        f"{low:04X}, the original's to {low0:04X}"), {
+        "bus": {"frames": [round(n, 1), round(m, 1)], "own": round(own, 2), "factory": round(fac, 2), "ours": each},
+        "cpu": [round(c, 2) for c in cpu], "loop": loop[0], "loop_original": loop[1],
+        "stack": low, "stack_original": low0, "kept": sorted(set(ours[0][3]) | set(ours[1][3]))}
 
 
 def summary(figures):
     """The verdict's `budget` from what the checks that measure have said
     (`{a check's name: its figures}`): the flash (`places`), the kept
-    window's bytes written in any of them, the stack's lowest in any, a
-    pass (`in_time`), the bus and the processor (`budget`), and the limits
-    they were held to. `budgets.py` writes it into the repository's README."""
-    out, kept, low = {}, set(), STACK[1]
+    window's bytes written in any of them, the stack's lowest in any, every
+    pass over 10 ms with what it may be (`sweep`, `in_time`), the bus and
+    the processor (`budget`), and the limits they were held to. `budgets.py`
+    writes it into the repository's README."""
+    out, kept, low, slow = {}, set(), STACK[1], []
     for fig in figures.values():
         kept |= set(fig.get("kept", ()))
         low = min(low, fig.get("stack", STACK[1]))
-        for k in ("flash", "bus", "cpu", "stack_original"):
+        slow += fig.get("passes", ())
+        for k in ("flash", "bus", "cpu", "loop", "loop_original", "stack_original"):
             if k in fig:
                 out[k] = fig[k]
-        out.setdefault("pass", {}).update(fig.get("pass", {}))
-    out.update(kept=len(kept), kept_of=t.KAM[1] - t.KAM[0], stack=low,
+    out.update(passes=sorted(slow, key=lambda x: (x["rpm"], x["load"])),
+               kept=len(kept), kept_of=t.KAM[1] - t.KAM[0], stack=low,
                limits={"bus": BUS_CEILING, "cpu": CPU_CEILING, "pass": PASS_LIMIT, "stack": stack_floor(),
                        "stack_top": STACK[1]})
     return out

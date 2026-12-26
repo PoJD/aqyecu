@@ -290,7 +290,12 @@ its section, its row in *Versions* and its entry in
 `ecu/tel_releases.json` in the commit that builds or releases it** — what
 is new in it against the one before, in plain words, its SHA-256; **the
 day it is written, the row and the section say so**, in the cloud
-session's commit that reads its drive. `ecu/test_tel_releases.py` holds
+session's commit that reads its drive. **And the README's table of what it
+costs the ECU** (*the maintainer*, 26/12/2026: a summary every release has
+to change — flash, RAM, processor and bus beside the original's, the gate
+holding the ceilings): `python3 ecu/budgets.py --write` after the gate's
+verdict is stored, in the same commit; `ecu/test_budgets.py` is red until
+the newest release's figures stand there. `ecu/test_tel_releases.py` holds
 the two files together. **The ECU's number goes up only when the last one
 is in the car** (*the maintainer*, 23/12/2026, after three numbers in a day
 of which none had been written): until then everything new — a map, code, a

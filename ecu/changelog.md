@@ -13,7 +13,10 @@ and the recipes themselves. The converter's own notes are canfuel's
 20/12/2026 each has a number, its release**, which the ECU itself sends on
 0x6B2 and the tools at the car ask for (`--release N`);
 `tel_releases.json` maps it to the recipe, the commit and the whole
-SHA-256. The images before that go by the recipe's name.
+SHA-256. The images before that go by the recipe's name. **What each
+release costs the ECU beside the original** — flash, RAM, processor, bus
+— is the table in the repository's [README](../README.md), written from
+the gate's verdicts with every release (`budgets.py`).
 
 | Release | Recipe | SHA-256 | In the car | First capture |
 |---|---|---|---|---|

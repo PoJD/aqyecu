@@ -35,11 +35,12 @@ SHA-256; every image is checked against it before use.
 | `m59tune.py` | **the spark and the fuel off the idle moved over CAN** (`…-tel9`; *The correction, its cells and its limits*, below): the correction's record, the requests, the code beside the maps, the same rules in Python, the desk checks; **`recipe`** builds an image with it (`tune_recipes.json`), **`image`** runs the checks on that very image |
 | `m59try.py` | **the idle's settings, tried against each other** (`…-tel9` from release 12 on, written 25/12; its section below): the crank's last tooth in the idle's timed spark, the injection's end, the curves halved, the order of blocks, the coils' interrupt mended, **and from release 13 the front probe's threshold raised at the idle**; the same rules in Python and the desk's checks; holds no ECU code |
 | `m96cpu.py`, `m59ecu.py` | **the whole ECU at the desk** (*The whole ECU at the desk*, below; *the owner*, 23/12/2026): the processor, every instruction with its interrupts and their transfers by the PTS; and the board round it — the banks, the RAM, the timers and compare channels, the crank wheel, the sensors, the CAN controller, the watchdog. An image runs on it from its reset as it is |
-| `preflash.py` | **the gate before a write**: 46 checks of an image on that ECU at the car's pace, 53 of one with the idle's settings, its verdict kept by SHA-256 in `preflash.json`; `flash_m59.py write` refuses an image without a passed one |
+| `preflash.py` | **the gate before a write**: 58 checks of an image on that ECU at the car's pace (format 8), its verdict kept by SHA-256 in `preflash.json` with what the image costs the ECU; `flash_m59.py write` refuses an image without a passed one |
+| `budgets.py` | **what an image costs the ECU**, beside the original: the table in the repository's README — flash, RAM, processor, bus — from the gate's verdicts; `--write` puts it there, and `test_budgets.py` is red until a new release's figures stand in it (*What an image costs*, below) |
 | `writewatch.py` | follows a write's output at the car: its progress every 5 %, every error, the verdict |
 | `tel_releases.json` | each release's recipe, commit and SHA-256, held to `changelog.md` by its test |
 | `m96asm.py` | what `m59tel.py` and `cylfuel.py`'s loop are written with: an assembler for the MCS-96 instruction forms they use, and an interpreter of them — and of what the ECU's own map lookup is written in — for the desk checks |
-| `test_m59img.py`, `test_sparkmap.py`, `test_cylfuel.py`, `test_flash_m59.py`, `test_m96dis.py`, `test_lambdasim.py`, `test_m59tel.py`, `test_m59bus.py`, `test_m59tune.py`, `test_m59try.py`, `test_m96cpu.py`, `test_m59ecu.py`, `test_preflash.py`, `test_tel_releases.py`, `test_writewatch.py` | the tests, on a synthetic image, a fake `ecuflash`, hand-built instruction bytes, the controller's model and the frame's code run at the desk (CI runs them) |
+| `test_m59img.py`, `test_sparkmap.py`, `test_cylfuel.py`, `test_flash_m59.py`, `test_m96dis.py`, `test_lambdasim.py`, `test_m59tel.py`, `test_m59bus.py`, `test_m59tune.py`, `test_m59try.py`, `test_m96cpu.py`, `test_m59ecu.py`, `test_preflash.py`, `test_budgets.py`, `test_tel_releases.py`, `test_writewatch.py` | the tests, on a synthetic image, a fake `ecuflash`, hand-built instruction bytes, the controller's model and the frame's code run at the desk (CI runs them) |
 
 ## The tables — read off the image, no definition behind them
 
@@ -7639,6 +7640,7 @@ nothing**: the desk then leaves injections and sparks out. With `M59_DESK_EXTRAS
 | the tuning | a step asked for over CAN measured at the coils and the injectors, where it should be and nowhere else |
 | the idle's settings (an image that has them; from release 12) | every instruction of theirs with an interrupt behind it; each spark at the idle held to the formula by five settings, at two loads and at 7 V, one spark to a mark, and over 1,024 rpm to nothing; the image's own in force with none kept, another kept over the key and 0 as well, a kept one damaged; an order in its turns, its ends and its refusals; **from release 13 the probe's compare stepped by both of its thresholds among the instructions with an interrupt behind them, and the RESTORE: the kept setting dropped for the image's own at once and at the next start, in an order too, a damaged one's mark with it, refused with a byte behind it and rolling — and refused by release 12, which has none**; a start to a stall with `tooth48`, with the earlier injection beside it and at 7 V, **and with the setting the image runs by itself at both supplies**: as many sparks and injections as at 0. **An image is read beside another and by its maps at the setting it runs in the car**; 0 is asked for first only where that has a part in the spark, the pedal released under 1,024 rpm |
 | a pass in time | 5,250 and 6,150 rpm at full throttle: a pass no more than 0.8 ms over the original's, no reset |
+| the bus and the processor under their ceilings (format 8) | the image and the original each for two seconds at the warm idle, the trim's conditions met, and at 6,150 rpm and full throttle, half a second of each instruction by instruction: **the frames that are not the factory's four take no more than 8 % of the bus's bits** — every bit on the wire, the stuffed ones too, each frame at its own period — and **the processor spends no more than 4 % of its time in the image's own bytes**; no reset (*What an image costs*, below) |
 | an upshift | at four moments of the slow loop: 6,000 rpm, the plate shut 0.4 s, 4,600 rpm; how long the load is cut to an old cap is said, and fails where the image before was not cut |
 
 **Every check runs at the car's own pace.** The 46 took 31 minutes of a
@@ -7747,6 +7749,12 @@ build on the bound alone, whatever recipe is named. **A verdict is stored only w
 the next inside a bank (`m59bus.py --freeze`, *How the image is made*), and a part's
 place being erased flash in the original (`m59img.shaped()` refuses it).
 
+The same format has a second new check, **the bus and the processor under their
+ceilings** (*the owner*, 26/12/2026: a summary of what an image costs that every release
+has to change, with ceilings on the processor and the bus above all, held by the gate),
+and **the checks that measure now hand their figures on**: they are stored with the
+verdict as its `budget` (*What an image costs*, below).
+
 **What a verdict of format 3 did not cover** (releases 9, 10 and 11 had one): the
 loads of full throttle from 3,000 rpm, `A6` over 110, and with them every cell from
 120 on that releases 10 and 11 move; the maps' rows between the gate's eight engine
@@ -7765,6 +7773,56 @@ cap, four of the row at 6,520 rpm, over the limiter); the other tables a recipe 
 model), which the 40 points and the upshift stand on, not cell by cell; the lambda loop
 at work, but for the probe's threshold on the desk's engine; a cold engine; the air's
 pulsing; and what the engine makes of it.
+
+### What an image costs — the flash, the RAM, the processor, the bus
+
+*The owner*, 26/12/2026: as canfuel states what its firmware costs its part, a summary
+of what an image costs this ECU beside the original, which every release has to change,
+and ceilings held by the gate. **The table is in the repository's
+[README](../README.md), *What it costs the ECU***, the newest three releases beside the
+original; `python3 ecu/budgets.py --write` puts it there from the verdicts'
+`budget`, and `test_budgets.py` is red in CI until the newest release of
+`tel_releases.json` stands in it — so a release cannot be committed without having been
+weighed. How each figure is come by:
+
+| | how it is weighed | what holds it |
+|---|---|---|
+| **flash** | the image itself: its bytes that are `FF` in runs of sixteen and more are erased flash, the rest in use; the bytes that differ from the original; and by bank what is left between the last of ours and the bank's bound | `places`: the recipe's bytes and no other, none at or past a bound |
+| **the kept RAM** | the bytes of the 128-byte window (`m59tel.KAM`, which no instruction of the factory's names) written in the gate's runs: under the four traces — every request before the start among them — through the trim's window, and from the power on at the idle and at full throttle | the traces: nothing written outside our cells |
+| **the stack** | its lowest in a plain run of the image and of the original, and under the traces with two interrupts brought forward behind each instruction of ours | the traces: sixteen bytes left over the factory's own variables, which end at `0x048D` — 99 bytes of stack at the most |
+| **the processor** | the share of its time with the program counter in the image's own bytes, half a second instruction by instruction, at the warm idle with the trim at work and at 6,150 rpm and full throttle; and a pass of the main loop there beside the original's | **4 %** (`CPU_CEILING`); a pass no more than 0.8 ms over the original's, and its 10 ms kept wherever the original keeps them (`sweep`, `in_time`) |
+| **the bus** | every frame the ECU sends in two seconds at the idle, each at its own period, with every bit it takes on the wire — the stuffed ones counted from the frame's own bytes — against the bus's 500 kbit/s; the factory's four apart from ours | **8 % for ours** (`BUS_CEILING`) |
+
+**Why those two ceilings** (set at the desk, *the owner's* to change):
+
+- **The bus, 8 % for our frames.** The factory's program sends its four frames back to
+  back every 10 ms: 400 a second, **9.6 %** of the bus. The car's other units — the
+  brakes', the steering angle's, the airbag's, the cluster's: ten identifiers — send 524
+  a second, **12.2 %** (`134`'s unfiltered capture, 25/12/2026, each identifier at its
+  median period: the adapter loses frames of a burst, so they are not counted). Release
+  13's own — 0x6B4 and 0x6B5 with every pass, 0x6B6 with every other, 0x6B2 every
+  160 ms — are 256 a second, **6.1 %**: the bus stands at about 28 % for the factory's
+  22. Eight keeps it under 30. **What that leaves**: 0x6B6 with every pass (1.2 %), not a
+  frame more with every pass (2.4 %). Our identifiers are the highest on the bus and so
+  the last to get it; and every frame of ours is one more for the converter to take,
+  whose own budget is canfuel's (`tools/cycles.py`).
+- **The processor, 4 % in our own code.** Release 13 takes 2.8 % at the idle and 2.3 at
+  6,150 rpm; the factory's routines that ours call — the send routine above all — are
+  not in that figure, and where the loop has no time left a pass is 0.6 ms longer for
+  it (11.84 ms for the original's 11.23), which `in_time` holds to 0.8. Under some
+  4,500 rpm the loop keeps its 10 ms and a pass shows nothing of what our code takes:
+  there the share is the one measure, and 4 % is half as much again as today's — a
+  budget, not a limit the hardware sets. **Spark and injection are the interrupts'** and
+  wait for no pass.
+
+*Not weighed*: how much of a pass is free at the idle. The factory's loop does not
+wait in one place — in the time it has it sums the flash and the like — so there is no
+idle figure to read off; what is held is that a pass keeps its 10 ms.
+
+**The flash is not short, but two banks are**: release 13 leaves 84,011 bytes erased of
+the original's 92,391, yet bank 8 is full to its bound and bank 7 has seven bytes. New
+code goes to bank 9, as release 12's did (9,005 left), behind a trampoline in the
+common area; banks 12 to 15 are untouched.
 
 ## The procedure
 

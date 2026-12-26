@@ -70,13 +70,27 @@ def tight(left):
     return ", ".join(f"{n(v)} in bank {k}" for k, v in two) or "—"
 
 
+def nearest(passes):
+    """Of the passes over 10 ms, the one nearest the longest it may be."""
+    return min(passes, key=lambda x: (round(x["may"] - x["now"], 2), x["rpm"]), default=None)
+
+
+def at(passes, point):
+    """A release's pass at `point`, in words: none listed is one that kept
+    the loop's 10 ms there."""
+    for x in passes:
+        if (x["rpm"], x["load"]) == (point["rpm"], point["load"]):
+            return f"{x['now']:.2f} ms"
+    return "10 ms"
+
+
 def table(shown):
     """The lines of the table for `shown`, [(number, budget, checks)]."""
     last = shown[-1][1]
     lim, flash = last["limits"], last["flash"]
     top = lim["stack_top"]
-    was_pass = {r: p[1] for r, p in last["pass"].items()}
-    rpm = max(was_pass, key=int)
+    near = nearest(last["passes"])
+    rpm = 6150                          # the gate's second point (`preflash.budget`)
     head = ["", "the original"] + [f"release {k}" for k, _, _ in shown] + ["the limit the gate holds"]
     rows = [
         [f"**Program memory** — flash in use, of {n(flash['size'])} bytes", n(flash["size"] - flash["erased_original"])]
@@ -90,11 +104,16 @@ def table(shown):
         + [str(b["kept"]) for _, b, _ in shown] + [str(last["kept_of"])],
         ["… the stack at its deepest, bytes", str(top - last["stack_original"])]
         + [str(top - b["stack"]) for _, b, _ in shown] + [str(top - lim["stack"])],
-        ["**Processor** — its time in our own code, at the idle / at "
-         f"{n(int(rpm))} rpm and full throttle", "0"]
+        ["**Processor** — what the interrupts leave the main loop, at the idle / at "
+         f"{n(rpm)} rpm and full throttle", "{:.0f} % / {:.0f} %".format(*last["loop_original"])]
+        + ["{:.0f} % / {:.0f} %".format(*b["loop"]) for _, b, _ in shown] + [""],
+        ["… of its time in our own code, there", "0"]
         + [f"{b['cpu'][0]:.1f} % / {b['cpu'][1]:.1f} %" for _, b, _ in shown] + [f"{lim['cpu']:.0f} %"],
-        [f"… a pass of the main loop at {n(int(rpm))} rpm and full throttle", f"{was_pass[rpm]:.2f} ms"]
-        + [f"{b['pass'][rpm][0]:.2f} ms" for _, b, _ in shown] + [f"the original's and {lim['pass']} ms"],
+    ] + ([
+        [f"… a pass of the main loop at {n(near['rpm'])} rpm and {near['load']}, the point nearest its limit",
+         f"{near['was']:.2f} ms"]
+        + [at(b["passes"], near) for _, b, _ in shown] + [f"{near['may']:.2f} ms"],
+    ] if near else []) + [
         ["**Bus** — the ECU's frames a second, at the idle", f"{last['bus']['frames'][1]:.0f}"]
         + [f"{b['bus']['frames'][0]:.0f}" for _, b, _ in shown] + [""],
         ["… their share of the bus's 500 kbit/s", f"{last['bus']['factory']:.1f} %"]

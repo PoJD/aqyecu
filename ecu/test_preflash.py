@@ -187,10 +187,17 @@ class TheSpeeds(unittest.TestCase):
     def test_the_factorys_own_pass_is_the_measure_where_it_is_over_its_10_ms(self):
         """At 4,500 rpm and a light load the original takes 10.3 to 10.5 ms
         itself; 47 bursts in half a second, 10.6 ms, was asked of every image."""
-        ok, words = self.swept({4500: 10.27, 5500: 11.23, 6200: 12.12}, {4500: 10.97, 5500: 11.81, 6200: 12.79})
+        ok, words, figures = self.swept({4500: 10.27, 5500: 11.23, 6200: 12.12},
+                                        {4500: 10.97, 5500: 11.81, 6200: 12.79})
         self.assertTrue(ok, words)
         self.assertIn("11.0 at 4,500 (the original's 10.3)", words)
-        ok, words = self.swept({4500: 10.27}, {4500: 11.2})
+        load = figures["passes"][0]["load"]
+        self.assertIn(load, ("a light load", "full throttle"))
+        self.assertEqual(figures, {"passes": [                         # every pass over 10 ms, with what it may be
+            {"rpm": 4500, "load": load, "now": 10.97, "was": 10.27, "may": 11.07},
+            {"rpm": 5500, "load": load, "now": 11.81, "was": 11.23, "may": 13.89},
+            {"rpm": 6200, "load": load, "now": 12.79, "was": 12.12, "may": 13.89}]})
+        ok, words, *_ = self.swept({4500: 10.27}, {4500: 11.2})
         self.assertFalse(ok)
         self.assertIn("at 4500 rpm a pass 11.20 ms, the original's 10.27", words)
 
@@ -836,7 +843,8 @@ class TheBudget(unittest.TestCase):
 
         def taken(image, img, rpm):
             mine = img is image.img
-            return (cpu[rpm > 1000] if mine else 0.0, 0x4E2 if mine else 0x4E4,
+            return (cpu[rpm > 1000] if mine else 0.0, (51.2 if mine else 51.4) if rpm > 1000 else 82.0,
+                    0x4E2 if mine else 0x4E4,
                     {**factory, **({0x6B4: (100.0, own)} if mine else {})}, [0xC700, 0xC701] if mine else [],
                     list(resets) if mine and rpm > 1000 else [])
         image = p.Image(standing(), standing())
@@ -849,9 +857,12 @@ class TheBudget(unittest.TestCase):
         self.assertRegex(words, r"^the bus at the idle: 500 frames a second for the original's 400, our own 6\.0 % "
                                 r"of its bits, 8 at the most, beside the factory's four at 9\.6; the processor: "
                                 r"2\.8 % of its time in our own code at the idle and 2\.3 at 6,150 rpm")
-        self.assertEqual(figures, {"bus": {"frames": [500.0, 400.0], "own": 6.0, "factory": 9.6},
-                                   "cpu": [2.8, 2.3], "stack": 0x4E2, "stack_original": 0x4E4,
-                                   "kept": [0xC700, 0xC701]})
+        self.assertIn("where the interrupts leave the main loop 82 % and 51 % of it (the original's 82 and 51)",
+                      words)
+        self.assertEqual(figures, {"bus": {"frames": [500.0, 400.0], "own": 6.0, "factory": 9.6,
+                                           "ours": {"6B4": 100.0}},
+                                   "cpu": [2.8, 2.3], "loop": [82.0, 51.2], "loop_original": [82.0, 51.4],
+                                   "stack": 0x4E2, "stack_original": 0x4E4, "kept": [0xC700, 0xC701]})
 
     def test_over_the_bus_ceiling_it_fails(self):
         ok, words, *_ = self.weighed(p.BUS_BITS * (p.BUS_CEILING + 0.1) / 100, (1.0, 1.0))
@@ -876,16 +887,32 @@ class TheBudget(unittest.TestCase):
             "a trace": {"stack": 0x4E4, "kept": [0xC700, 0xC710]},
             "another": {"stack": 0x4D8, "kept": [0xC710, 0xC720]},
             "the trim": {"kept": [0xC730]},
-            "a pass": {"pass": {"5250": [10.8, 10.2]}}, "another pass": {"pass": {"6150": [11.8, 11.2]}},
+            "a pass": {"passes": [p.weighed(6150, "full throttle at the car's own load", 11.84, 11.23, 12.03)]},
+            "a sweep": {"passes": [p.weighed(4500, "a light load", 11.191, 10.479, 11.279),
+                                   p.weighed(5500, "a light load", 12.0, 11.3, p.FAST)]},
+            "another sweep": {"passes": []},
             "the budget": {"bus": {"frames": [656.0, 400.0], "own": 6.1, "factory": 9.6}, "cpu": [2.8, 2.3],
+                           "loop": [82.0, 51.2], "loop_original": [82.0, 51.4],
                            "stack": 0x4E2, "stack_original": 0x4E2, "kept": [0xC700]}})
         self.assertEqual(got, {
             "flash": {"size": 4, "changed": 1, "erased": 2, "erased_original": 3, "left": {"8": 0}},
-            "pass": {"5250": [10.8, 10.2], "6150": [11.8, 11.2]},
+            "passes": [{"rpm": 4500, "load": "a light load", "now": 11.19, "was": 10.48, "may": 11.28},
+                       {"rpm": 5500, "load": "a light load", "now": 12.0, "was": 11.3, "may": 13.89},
+                       {"rpm": 6150, "load": "full throttle at the car's own load", "now": 11.84, "was": 11.23,
+                        "may": 12.03}],
             "bus": {"frames": [656.0, 400.0], "own": 6.1, "factory": 9.6}, "cpu": [2.8, 2.3],
+            "loop": [82.0, 51.2], "loop_original": [82.0, 51.4],
             "stack_original": 0x4E2, "kept": 4, "kept_of": 128, "stack": 0x4D8,
             "limits": {"bus": p.BUS_CEILING, "cpu": p.CPU_CEILING, "pass": p.PASS_LIMIT,
                        "stack": p.stack_floor(), "stack_top": 0x500}})
+
+    def test_the_longest_a_pass_may_be_in_the_sweep(self):
+        self.assertEqual(p.may(5500, 11.3), p.FAST)                 # from 5,000 rpm: 36 bursts in half a second
+        self.assertEqual(p.may(4500, 10.0), p.KEEPS)                # where the original keeps its 10 ms: 47
+        self.assertAlmostEqual(p.may(4500, 10.5), 11.3)             # where it does not: its own and 0.8 ms
+        for rpm, now, was in ((5500, 13.8, 11.3), (5500, 14.0, 11.3), (4500, 10.6, 10.0), (4500, 10.7, 10.0),
+                              (4500, 11.2, 10.5), (4500, 11.4, 10.5)):
+            self.assertEqual(p.late(rpm, now, was), now > p.may(rpm, was))
 
     def test_the_ceilings_as_they_were_set(self):
         self.assertEqual((p.BUS_BITS, p.BUS_CEILING, p.CPU_CEILING, p.PASS_LIMIT), (500_000, 8.0, 4.0, 0.8))
