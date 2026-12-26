@@ -16,7 +16,8 @@ write it back over the diagnostic socket.
   recipes, and new code of our own beside the factory's.
 - **Run the whole ECU at the desk**: an emulator of the processor and the
   board around it. No image but the original is written to the car before it
-  has passed 37 checks on it.
+  has passed every check of the gate on it (*What it costs the ECU*, below,
+  has their number).
 - **Ask before the car is**: a copy of its warm idle in the computer, the ECU's
   own program or its rules on an engine fitted to the recordings, says what a
   change would do to it — and how far off it was on the changes already driven.
@@ -26,8 +27,9 @@ write it back over the diagnostic socket.
 
 ## What was changed in the ECU
 
-As of 24/12/2026 the car runs on **release 11**. Every image since the original,
-with its reasons, is in [`ecu/changelog.md`](ecu/changelog.md).
+Every image since the original, with its reasons and which one is in the car
+now, is in [`ecu/changelog.md`](ecu/changelog.md); the list below is as of
+release 11 (24/12/2026).
 
 **Fixed**
 
@@ -64,6 +66,17 @@ factory's image, `97`–`132` on ours; `docs/engine-health/captures.csv`.*
 repair it. Its cause is not found; a jerk as the pedal is released is left too.
 [`open.md`](docs/engine-health/open.md) has every symptom,
 [`plan.md`](docs/engine-health/plan.md) what comes next.
+
+## What it costs the ECU
+
+Our code and our frames live on what the factory's program leaves free: erased
+flash, RAM it never names, time in the processor's main loop and room on the
+bus. **Every release puts its figures here beside the original's**, and the gate
+holds each to a limit:
+
+<!-- budgets:begin -->
+
+<!-- budgets:end -->
 
 ## Where things are
 
