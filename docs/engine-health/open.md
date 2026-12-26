@@ -242,6 +242,12 @@ and the probe's threshold tried** (26/12, 20:35 the write, 20:57–23:05 `139`�
   fault page empty, no lamp with the engine running; 032 0 / 0 → −6.25 / +7.03 →
   −4.69 / +7.03. **No symptom and no hypothesis added, the ranking unchanged.**
 
+**Taken apart the night after** (27/12; S1, *What made release 13's stops calmer*):
+heat-soaked, release 13 idles as release 12 did, and the small gains counted add up to
+that; in cool intake air, the first minutes after a drive, it reads 25 for 33 to 40, and
+7 points of `140`'s stop are explained by nothing counted — the earlier injection never
+ran in an order under 26 °C (`../proposals.md`, C60).
+
 **Before it — release 12's captured drive, and the injection's end tried ten and
 thirty teeth earlier** (25/12 21:34 to 26/12 00:17, `136`–`138`, 69 km; `idle-log.md`).
 - **The idle as calm as it has been read behind a drive** (S1, *The protocol's stop on
@@ -1572,6 +1578,50 @@ same stop going on, 50 minutes more, an order in each.
   as on every cold start; nothing said against it (*owner*).
 - **The arrivals after the stand after the write** no longer hang: 828 and 813 rpm at
   the highest (`plan.md`, *After every write*).
+
+**What made release 13's stops calmer — taken apart** (27/12, *the owner's* question:
+can the cause be found, the simulations having promised less — did small gains add up?;
+`135`–`138` and `140`–`142` in two-minute windows, canfuel's `roughness()` for the grade,
+`cylscan.py`'s strokes, the ECU's roughness for the four's levelness; scratch scripts;
+*measured*, the reading *reasoned*).
+
+- **Release 12's five stops lie on one line**: `IdleHealth` = 37.0 − 0.26 × the intake
+  air (°C) + 20 × how far the four stand from their targets (units of the ECU's
+  roughness). Each stop within 0.6 of it — `135` 28.7, `136` 34.5 and 30.6, `137` 24.0,
+  `138` 34.9 — so what told release 12's stops apart was the heat under the bonnet and
+  cylinder 2 held lean, nothing else. The first minutes after a drive are the rough
+  ones on every image (minutes 2–10 over 20–25: 1.1 to 1.3 on most stops since November).
+- **Release 13 against that line**: `140` **−7.0 ± 0.5**, `141` −2.4 ± 0.5, `142`
+  −0.8 ± 0.3. By the intake air, release 12 with the four near level against release 13:
+
+  | intake air, °C | 10–20 | 20–30 | 30–40 | 40–50 | 50–60 | 60–70 |
+  |---|---|---|---|---|---|---|
+  | release 12 | 40.1 | 32.6 | 30.1 | 27.0 | 24.1 | 23.4 |
+  | release 13 | 25.5 | 24.9 | 21.6 | 21.5 | 21.3 | 21.6 |
+
+  **Heat-soaked, the two images are nearly the same idle; in cool air release 13 stands
+  at once where release 12 came only after half an hour.**
+- **The small gains do add up, where they can be counted** (`137` → `141` and `142`,
+  24.0 → 21.5): the four's levelness −0.9, the intake air −0.2, 1.4 left — about what
+  the twin had for the loop's jump and the trim together. `141` and `142` read 21 and
+  not 23 because the car had stood an hour, as `137` read 24.7 for `136`'s 31.
+- **The large part is not explained by them** (`136`'s protocol stop → `140`, 30.6 →
+  23.4): the intake air +1.3 (cooler on `140`), the levelness −0.9, **7.6 left**. It is
+  in the burns themselves — the strokes' scatter about each cylinder's own mean 7 %
+  lower, the steps of 8 rpm and more a third fewer — which is why the twin could fit
+  `140` only with the burn's scatter at 0.76 (`plan.md`, *After a change*): it has no
+  intake air in it.
+- **What it can be, none shown**: (a) *the earlier injection in cool air* — its two
+  orders ran at 26–55 °C with cylinder 2 lean (`138`: −2.7 ± 2.2 of 36, one error) and at
+  49–62 °C (`141`: nothing); **never under 26 °C**, where the difference is, and a port
+  just cooled by a drive is where more time on the valve should tell. (b) *The loop's
+  jump*: on `136` the other three cylinders' weak strokes came at 1.9 a thousand with
+  the controller on its lean side for 0.6 to 0.7 elsewhere, on `140` at 0.3 throughout;
+  no setting switches it. (c) *The quicker trim* beyond what the levelness counts. (d)
+  *The evening*: one cool stop on release 13 against two of one evening on release 12.
+- **What would tell (a) from the rest, with no write**: one order `tooth48` against
+  `tooth48+early30` begun as the car stops after a drive, the intake air still under
+  25 °C (`../proposals.md`, C60). A proposal; not in the plan.
 
 **The injection's end closed** (C20; `141`, 26/12, with `138`; `tools/abtest.py`,
 scratch scripts by setting; predicted: with the four level under 3 %). On release 13
