@@ -105,41 +105,50 @@ No write, nothing kept that day. The A/C off, every line at the car with `--rele
 SHA-256 `19f75bf9dfdf72603f5d745ed1429bb5dbb40d5d10ccacd63a50d120b1743ce9`.
 **Built 26/12/2026 and passed by the gate** (*the owner's* word that evening on the whole of
 it; Part 2, *Release 13*). *Next*, above, need not come first: on release 13 the same order
-is asked with `--release 13`, and the idle behind it is the image's own.
-
-**The converter's 9.1 first, any day** (canfuel's `changelog.md`; right on release 12 too,
-the MFD's file stays):
-1. Flashed by canfuel's rules (its `flashing.md`; the display unplugged first, as for
-   9.0). Then the ignition on, the engine stopped: every page a real figure, **CylConfig
-   and Learn as before the flash**; four seconds after the key the parking brake three
-   times — Learn's last digit 1 — and three times again — 2.
+is asked with `--release 13`, and the idle behind it is the image's own. **The converter
+stays on 9.0 through the write and its drive** (*the owner*, 26/12 night); its 9.1 is the
+step after this one.
 
 **On the laptop, before the car** (both repositories pulled):
-2. `python ecu/m59img.py shaped --recipe
+1. `python ecu/m59img.py shaped --recipe
    cylh-adv8-swing6-jump8-throttle-gate-wot6-air2-target-closed-cut-cap-tooth-early-vent-tel9
    original.bin r13.bin` — the SHA-256 it prints is the one above; `python
    ecu/preflash.py --verdict 19f75bf9dfdf72603f5d745ed1429bb5dbb40d5d10ccacd63a50d120b1743ce9`
    — *may be written*. Anything else: no write.
 
 **The write** (the engine cold, parked, everything off):
-3. The ignition on, the MFD in: Adapt1, Adapt2 and CylConfig said. The fault memory
+2. The ignition on, the MFD in: Adapt1, Adapt2 and CylConfig said. The fault memory
    by VCDS, saved. VCDS closed, the ignition off, a minute.
-4. The black cable in, the ignition on, the engine not started: `python
+3. The black cable in, the ignition on, the engine not started: `python
    ecu/flash_m59.py write r13.bin --orig original.bin --out DIR --recipe
    cylh-adv8-swing6-jump8-throttle-gate-wot6-air2-target-closed-cut-cap-tooth-early-vent-tel9 --slow`,
    its progress by `ecu/writewatch.py`.
-5. The cable out, the ignition off a minute, on again. Asked whether the other
+4. The cable out, the ignition off a minute, on again. Asked whether the other
    units' "no communication" codes and 098 are done now or left.
 
 **Before the first start** (the converter out, the USBtin in, its GND lead on; the
 capture running, the ignition on, the engine stopped):
-6. After twenty seconds with the accelerator once to the floor: `python
+5. After twenty seconds with the accelerator once to the floor: `python
    tools/firstlook.py CAPTURE --release 13` — **GO**; its lines `trial_now` 49 =
    tooth48+early30, `trial_kept` 0 (nothing kept) and `trial_block` 0 (no order). With the
    capture stopped, both listening alone: `python tools/ecutry.py --expect tooth48+early30
    --release 13` — *AS EXPECTED* — and `python tools/ecutune.py --release 13 --expect
    nought`. **Anything else: the engine not started, nothing sent**; *The way back*,
    below.
+6. **The requests this image has made anew, tried over the USBtin** (*the owner*, 26/12
+   night), the capture still stopped, the engine still stopped, **each on his word for
+   that one request**, each tool's last line said:
+   - `python tools/ecutry.py --stand tooth48 --confirm --persistent --release 13 --out
+     <downloads>/ecutry-r13-stand.txt` — *ACCEPTED*: `tooth48` in force and kept.
+   - `python tools/ecutry.py --restore --confirm --persistent --release 13 --out
+     <downloads>/ecutry-r13-restore.txt` — *ACCEPTED*: nothing kept, the image's own in
+     force. Then, listening alone, `python tools/ecutry.py --expect tooth48+early30
+     --release 13` — *AS EXPECTED*.
+   - `python tools/ecuclear.py --confirm --out <downloads>/ecuclear-r13.txt` —
+     *cleared*: the memory empty, the empty page's count one more.
+
+   **Refused, not taken in or no answer at any of the three: nothing more sent, the
+   engine not started**, the tool's lines to the session.
 7. The capture started again, the engine started, cold: **the first idle with the
    injection's end thirty teeth earlier, watched and listened to for its first minute**.
    Then `python tools/firstlook.py CAPTURE --release 13 --idle` — **GO**, before the car is
@@ -161,7 +170,12 @@ change*; that session or the next, captured, every line with `--release 13`):
 10. **Three minutes and more in 5th at 65–85 km/h**, steady, and **three minutes and more
     at a light steady pedal at 2,000–2,500 rpm** — 4th at 50–65 km/h on the flat.
 11. **The warm stop of 25 minutes**, the everyday state, the A/C off, nothing touched.
-12. With the MFD back in after it: CylConfig and Learn said, the pages photographed.
+12. With the MFD back in after it, the converter still on 9.0: Learn said, the pages
+    photographed. **CylConfig reads "not known" there while a cylinder stands five or six
+    steps from the image's own: 9.0's, no fault.** **The parking brake's gesture is not
+    made on release 13 before the converter is on 9.1**: 9.0's "on" would keep `tooth48`
+    without the earlier injection (made all the same: `ecutry.py --restore`, *The way
+    back*).
 
 **After that drive is read, at any warm stop, each on his word for that one request**
 (as *Next*, above: ten quiet minutes first, a capture of its own, `abtest.py` on it):
@@ -175,14 +189,37 @@ change*; that session or the next, captured, every line with `--release 13`):
 - **Release 12's idle at once, without a write**: `--stand tooth48`, as in 7; **release
   11's**: `--stand 0`, as in 8; **the image's own again**: `python tools/ecutry.py
   --restore --confirm --persistent --release 13`, with the engine running `--running`
-  besides. **Without a laptop, the converter's 9.1**: the parking brake three times, the
-  ignition on, the engine stopped, four seconds after the key at the soonest — the law off,
-  Learn's last digit 1 — and three times again — the image's own, the digit 2.
-- **Release 12 by a write**, the converter's 9.1 as it is: its own recipe, SHA-256
+  besides.
+- **Release 12 by a write**, the converter as it is, 9.0 or 9.1: its own recipe, SHA-256
   `1adba47d3248e893cbc3d7d43b5484fa47598bbbca4eecc579705bdf45f7be3f`, `preflash.py
   --verdict` *may be written*, every line then with `--release 12`.
 - **The law off and no request taken** (`firstlook.py`, `ecutry.py`: the idle at 0, the
   request refused, though nobody asked for 0): the battery off for a minute.
+
+## Then — the converter's 9.1, after release 13's drive
+
+*The owner*, 26/12 night: the converter after the ECU's write and its drive, and the
+gestures tried here alone. canfuel's `changelog.md`, *9.1*; the MFD's file stays.
+1. Flashed by canfuel's rules (its `flashing.md`; the display unplugged first, as for
+   9.0).
+2. The ignition on, the engine stopped: every page a real figure; **CylConfig a number
+   again** — a 1 or a 9 in it for a cylinder four steps and more from the image's own,
+   the four digits adding to 20 while the trim runs — and Learn as it was before the
+   flash; both said.
+3. **The parking brake's gesture**, four seconds after the key at the soonest: pulled
+   three times within seven seconds, released between — **Learn's last digit 1** (the
+   law and the earlier injection off); the same again — **2** (the image's own).
+4. **The brake pedal's gesture**, two seconds after the key at the soonest: pressed three
+   times within seven seconds — **Learn's third digit 1 and CylConfig 5555** (the trim
+   off); the same again — **the digit 2** (the trim on, from the image's own four; what
+   it had learnt it learns again at the next warm stops).
+5. A digit that does not turn: the gesture once more; a second time not: said to the
+   session, nothing else done.
+6. **At the next captured session's start**, the USBtin in, the engine stopped, both
+   listening alone: `python tools/ecutry.py --expect tooth48+early30 --release 13` — *AS
+   EXPECTED*, **nothing kept** (9.1's "on" was a RESTORE; a kept `tooth48` there is
+   9.0's gesture) — and `python tools/ecufuel.py --release 13`, whose line says the
+   four are the ECU's own, the trim running.
 
 ## The ribbed belt's tensioner, filmed — at any warm standing idle, the phone alone
 
@@ -903,11 +940,27 @@ the last tooth's law in it — Learn's digit and the gesture's direction go by t
 **Why the pulls and the warm stop both**: the row at 5,000 rpm is full throttle's, the fuel
 for 4 the drive's at a light pedal, everything else the idle's.
 
-**Why the converter first**: its 9.1 is right on release 12 too, and 9.0 on release 13
-would show "not known" for a cylinder five or six steps out and, at the gesture, keep
-`tooth48` without the earlier end. **Why the first cold idle is watched**: thirty teeth
-earlier was never run cold (6). **Why `abtest.py --wheel` again**: the ECU has no check of
-its own on the crank wheel's two constants, and the last tooth's law is in force by itself.
+**Why the converter after the drive** (*the owner's* order, 26/12 night: the ECU's write
+and its drive first, the converter's 9.1 after them, the gestures tried there alone). A
+captured drive has the converter out anyway. **What 9.0 does on release 13 meanwhile**:
+CylConfig "not known" for a cylinder five or six steps out; and its parking-brake gesture
+would keep `tooth48` without the earlier end, so that gesture waits for 9.1 — the brake
+pedal's does not fire while CylConfig is "not known", and is otherwise as before. 9.1 is
+right on release 12 too, should the order ever turn.
+**Why the new requests are tried before the first start** (his, the same night: the frames
+made anew verified over the USBtin, as every new frame is before a first start, 23/12):
+the RESTORE and the clearing's length are code this image has for the first time, and the
+desk is the only place they have run. With the engine stopped a request that goes wrong
+strands nothing: `tooth48`, the STAND tried first, is release 12's idle, proved on the car,
+and the write has reset 032 already, so the clearing costs nothing more. **Why the STAND
+before the RESTORE**: a RESTORE with nothing kept changes nothing that can be seen; with
+`tooth48` kept, "nothing kept, 49 in force" behind it is the request's own doing.
+**What the gestures' test shows, and what it cannot**: Learn's digit turning says a request
+was taken, not which — 9.0's STAND of 1 and 9.1's RESTORE both end at 2 — so the next
+capture's first lines are held to "nothing kept". **Why the first cold idle is watched**:
+thirty teeth earlier was never run cold (6). **Why `abtest.py --wheel` again**: the ECU has
+no check of its own on the crank wheel's two constants, and the last tooth's law is in force
+by itself.
 
 **Predicted** (26/12, *reasoned*; on the drive by the protocol `--before 136 --expect grade=
 common_all= rpm= fuel_lh= air= advance= hunt_rpm= lambda= --record release13`: the image by
@@ -945,8 +998,11 @@ itself moves nothing of these past what one drive shows):
   threshold is over this probe's plateau, and 500 mV is tried in its place.
 - the clearing's frame: nothing on the car; `ecuclear.py --confirm` clears as before.
 - the RESTORE: nothing by itself. `firstlook.py` before the first start has the setting
-  49 in force and none kept; the converter's gesture twice ends at Learn's last digit 2
-  and, on a capture or by `ecutry.py` listening, at 49 in force and none kept.
+  49 in force and none kept; tried before the start, `tooth48` kept and then dropped,
+  49 in force and none kept again; with the converter's 9.1 the gesture twice ends at
+  Learn's last digit 2 and, by `ecutry.py` listening at the next capture, at 49 in force
+  and none kept. *Miss*: any of the three requests refused or without an answer — no
+  start, and the image back to the desk.
 
 ## Release 11 — why, and how it is read
 

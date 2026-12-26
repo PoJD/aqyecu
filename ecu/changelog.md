@@ -149,11 +149,12 @@ night under the one number: the first, `b829ab3c…8f5c`, had no RESTORE; the se
   one, whatever its own setting is. `tools/ecutry.py --restore --confirm --persistent
   --release 13` sends it. Release 12 has no such request and refuses it.
 - **What the tools and the display need**: `--release 13` on every line at the car.
-  **The converter's 9.1 goes with it** (canfuel's `changelog.md`), and is right on
-  release 12 as well, so it can be flashed first: CylConfig's digits 1 and 9 stand
+  **The converter's 9.1 goes with it** (canfuel's `changelog.md`), **flashed after this
+  image's write and its drive** (*the owner's* order): CylConfig's digits 1 and 9 stand
   for four steps and more — 9.0 says "not known" at a fifth step — and its parking
   brake's gesture brings the law back with the RESTORE, where 9.0 asks for `tooth48`
-  alone, without the earlier injection.
+  alone, without the earlier injection: **until 9.1 that gesture is not made on this
+  image**.
 - **At the desk** (`README.md`, *The gate before a write*): the gate's 56 checks of
   56 passed on it beside release 12, the trim's step of three, the probe's threshold
   on the desk's engine, the clearing's frame of seven bytes and the RESTORE, cut off

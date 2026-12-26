@@ -7262,10 +7262,11 @@ dead band, the track's six steps) and in `cylfuel.py trim --release 13`;
 `tools/firstlook.py --release 13` expects 49 in force and none kept;
 `tools/ecufuel.py`, `ecutune.py` and `ecutry.py` take `--release 13`, and
 `ecutry.py --restore` sends the new request. **The converter needs its 9.1 with
-it** (canfuel's `changelog.md`; right on release 12 as well, so it is flashed
-first): 7.x to 9.0 show "not known" for a byte five or six steps out, where 9.1
-shows a 1 or a 9, and 9.0's parking brake asks for `tooth48` alone, where 9.1 sends
-the RESTORE.
+it** (canfuel's `changelog.md`; flashed after this image's write and its drive,
+*the owner's* order — `docs/engine-health/plan.md`): 7.x to 9.0 show "not known"
+for a byte five or six steps out, where 9.1 shows a 1 or a 9, and 9.0's parking
+brake asks for `tooth48` alone, where 9.1 sends the RESTORE — a gesture not made
+on this image before 9.1.
 
 ## The whole ECU at the desk — `m96cpu.py`, `m59ecu.py`, built 23/12/2026
 
