@@ -939,7 +939,7 @@ his phone. Check the platform and for a VCDS install; if unclear, ask once.
   version 4.0, on his pedal gesture alone** (and since 6.0, in the car
   since 22/12, a FIX or a RESTORE by the brake three times, the same way; since 9.0, in the car
 since 25/12, a STAND by the parking brake pulled three times, the last tooth's law off or
-on; from its 9.1, cut 26/12 and not flashed, "on" is a RESTORE on release 13 and later) (19/12/2026: three times to
+on; from its 9.1, in the car since 26/12 and not checked there yet, "on" is a RESTORE on release 13 and later) (19/12/2026: three times to
   the floor, the ignition on, the engine stopped; to 7.0 a fault in the memory too, from 7.1 without
   one, *the maintainer*, 23/12;
   canfuel's `frames.md`, *0x6B8*): the gesture is his word for that one

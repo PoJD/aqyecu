@@ -200,22 +200,22 @@ change*; that session or the next, captured, every line with `--release 13`):
 
 *The owner*, 26/12 night: the converter after the ECU's write and its drive, and the
 gestures tried here alone. canfuel's `changelog.md`, *9.1*; the MFD's file stays.
-1. Flashed by canfuel's rules (its `flashing.md`; the display unplugged first, as for
-   9.0).
-2. The ignition on, the engine stopped: every page a real figure; **CylConfig a number
+**Flashed 26/12/2026** (canfuel's `flashing.md`), **not checked in the car yet**: what
+follows is that check.
+1. The ignition on, the engine stopped: every page a real figure; **CylConfig a number
    again** — a 1 or a 9 in it for a cylinder four steps and more from the image's own,
    the four digits adding to 20 while the trim runs — and Learn as it was before the
    flash; both said.
-3. **The parking brake's gesture**, four seconds after the key at the soonest: pulled
+2. **The parking brake's gesture**, four seconds after the key at the soonest: pulled
    three times within seven seconds, released between — **Learn's last digit 1** (the
    law and the earlier injection off); the same again — **2** (the image's own).
-4. **The brake pedal's gesture**, two seconds after the key at the soonest: pressed three
+3. **The brake pedal's gesture**, two seconds after the key at the soonest: pressed three
    times within seven seconds — **Learn's third digit 1 and CylConfig 5555** (the trim
    off); the same again — **the digit 2** (the trim on, from the image's own four; what
    it had learnt it learns again at the next warm stops).
-5. A digit that does not turn: the gesture once more; a second time not: said to the
+4. A digit that does not turn: the gesture once more; a second time not: said to the
    session, nothing else done.
-6. **At the next captured session's start**, the USBtin in, the engine stopped, both
+5. **At the next captured session's start**, the USBtin in, the engine stopped, both
    listening alone: `python tools/ecutry.py --expect tooth48+early30 --release 13` — *AS
    EXPECTED*, **nothing kept** (9.1's "on" was a RESTORE; a kept `tooth48` there is
    9.0's gesture) — and `python tools/ecufuel.py --release 13`, whose line says the

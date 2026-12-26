@@ -1210,11 +1210,11 @@ injection's end thirty teeth earlier as the image's own setting, the clearing's 
 held to its length, the lambda loop's jump at 8, the front probe's threshold as a setting
 to try, off by itself, and a request that drops the idle's kept setting for the image's
 own. **The converter's 9.1 after that write and its drive** (*the owner's* order, 26/12
-night; canfuel, cut 26/12, not flashed): 1 and 9 in CylConfig for a cylinder at four steps
+night; canfuel, flashed 26/12, not checked in the car yet): 1 and 9 in CylConfig for a cylinder at four steps
 and more, and the parking brake's gesture bringing back the image's own setting, whichever
 it is; the gestures are tried there. **Beside it, at any warm standing
 idle, the ribbed belt's tensioner filmed while the lights and the rear window's
-heating are switched five times** (*the owner*, 24/12; the phone alone). **The converter is on 9.0 since the evening of 25/12, the display on its file with it**
+heating are switched five times** (*the owner*, 24/12; the phone alone). **The converter is on 9.1 since 26/12, on 9.0 from the evening of 25/12, the display on its file with it**
 (*the owner*: all in order; 8.0 from the night before until then, 7.4 before that, 7.5 never
 flashed by itself). From 8.0 it has `IdleHealth` without the car's pulling away and coming to a
 stop, and in Learn whether the idle's air is learnt (Air
