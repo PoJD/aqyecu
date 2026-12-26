@@ -143,17 +143,23 @@ def tuning_records(second, release):
     return out
 
 
-def trials(second):
+def trials(second, heard=False):
     """[(t, `m59try.read()`'s)]: the idle's setting at every page 9 (release
     12 on; nought and none kept before it), what is left of an order's block
-    and the kept setting off the pages 5 and 2 before it."""
-    out, left, kept = [], 0, 0
+    and the kept setting off the pages 5 and 2 before it.
+
+    `heard`: only the readings behind the first page 2, where the kept
+    setting is known. A page 9 caught before it reads "none kept" whatever
+    the ECU keeps (26/12/2026, before release 13's first start: `ecutry.py`
+    said "kept nothing" of a kept `tooth48`, its listening over before a page
+    2 was in) -- whoever says what is kept asks for these alone."""
+    out, left, kept, known = [], 0, 0, False
     for r in second:
         if r.page == PAGE + 2:
-            kept = r.fields["trial_kept"]
+            kept, known = r.fields["trial_kept"], True
         elif r.page == PAGE + 5:
             left = r.fields["trial_left"]
-        elif r.page == PAGE + m59bus.OWN_PAGE:
+        elif r.page == PAGE + m59bus.OWN_PAGE and (known or not heard):
             out.append((r.t, m59try.read(r.fields["trial_now"], r.fields["trial_block"], left, kept)))
     return out
 

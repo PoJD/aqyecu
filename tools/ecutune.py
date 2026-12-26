@@ -106,7 +106,7 @@ def state(path, after=None):
     """What a capture says from `after` seconds on: dict(new -- whether
     0x6B6 is there --, release by the last whole 0x6B2 or None, records --
     [(t, `m59tune.read()`'s)] of every one shown --, alike -- how many at
-    the end are the same --, trials -- `busframes.trials()`' --, rpm the
+    the end are the same --, trials -- `busframes.trials()`', the kept setting heard --, rpm the
     largest or None, kmh the largest)."""
     empty = dict(new=False, release=None, records=[], alike=0, trials=[], rpm=None, kmh=0.0, end=0.0)
     if not os.path.getsize(path):
@@ -130,7 +130,7 @@ def state(path, after=None):
             break
         alike += 1
     return dict(new=busframes.is_new(second), release=release, records=records, alike=alike,
-                trials=[(t, r) for t, r in busframes.trials(second) if late(t)],
+                trials=[(t, r) for t, r in busframes.trials(second, heard=True) if late(t)],
                 rpm=max((v for t, v in bursts if late(t)), default=None),
                 kmh=max(kmh, default=0.0), end=(frames[-1].ts_ms - t0) / 1000.0)
 

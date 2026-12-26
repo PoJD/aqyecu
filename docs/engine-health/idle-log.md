@@ -4830,3 +4830,62 @@ supply at the idle does not tell the days before from the days after
     158,546 → 158,615 km.
   - *not known:* whether thirty teeth help four level cylinders; whether the knock
     comes again. The petrol is as always (*owner*: OMV MaxxMotion 100plus).
+
+## 26 December 2026, evening — release 13 written; its first drive by the protocol; the image's own idle against release 12's, and the probe's threshold
+
+- **Repairs:** no part. **Release 13 written over release 12** (20:35–20:52): the
+  trim's centre at 128 / 131 / 137 / 132 (cylinders 1 / 2 / 3 / 4), its reach six
+  steps and a quicker rule; the spark at 5,000 rpm a step back; cylinder 4 given two
+  steps and one at a light load, taken from 1; **the idle's injection ended thirty
+  teeth earlier, in force by itself**; the lambda loop's jump at 8; the front probe's
+  threshold as a setting, off by itself; the clearing's frame held to its length; a
+  RESTORE of the idle's kept setting. VCDS after it (*owner*; which of the codes and
+  098 not said). The fault memory cleared over CAN, empty before it. The stand after
+  a write, five touches.
+- **Tests:** before the write neither VCDS nor the MFD (*owner*; the state before is
+  `138`'s end). `139`, 90 s with the engine stopped, `firstlook.py` GO. **The requests
+  the image has anew, before the first start**: `tooth48` kept and dropped again by
+  a RESTORE, both once more over a key cycle, then the clearing — every one
+  accepted. `140`, 67 minutes from a cold start at 16 °C: the stand, six
+  full-throttle pulls in air of 24 falling to 10 °C, three minutes in 5th and three
+  at a light pedal, the warm stop of 25 minutes with nothing touched. `141`, the same
+  stop going on: **the ECU changing between release 12's idle (`tooth48`) and the
+  image's own (`tooth48+early30`)**, 64 blocks. `142`: **the image's own against
+  itself with the front probe's threshold at 550 mV**, 64 blocks; nothing kept. The
+  A/C off, the MFD out, no VCDS log.
+- **Changes after:**
+  - *measured:* the warm stop's grade **23** for release 12's 31, the lowest of 94
+    captures until the two stops after it read 21 and 21; its minutes 10 to 25 grade
+    21. The trim's four 131 / 127 / 139 / 131 at its end, no byte at its reach for
+    ten minutes together; the ECU's misfires 1.14 a minute of warm idle for 2.35.
+    **The image's own idle against release 12's: no difference** (the steps −0.6 ±
+    4.6 %, IdleHealth 21.3 → 21.2), with `138`'s order −2.2 ± 2.7 %; the earlier end
+    reads cylinder 1 rougher by 0.12 of a unit and 2 smoother by 0.14, in both
+    orders. **The threshold at 550 mV: no difference**, the lambda controller +0.08 ±
+    0.13 % richer. The loop's jump 0.39 % for 0.98, its turn 1.81 s for 1.63. **Five
+    knocks, two on 2 and three on 3**, four of them at full throttle in 5th at
+    5,260–5,862 rpm; at 4,800–5,300 rpm one in 55 s. The mixture in 5th level; one
+    count on cylinder 4 in four minutes at a light load for sixteen in eight, its
+    roughness there 1.00 as before. One slow reopening, in 2nd from 3,080 rpm. The
+    first cold start with the earlier end: no misfire counted in nine minutes. The
+    learnt idle air 0 → −1.13 g/s, learnt by the stand's end. The venting valve's
+    test passed in the stand. The crank wheel's two constants as built in. 032 0 /
+    0 → −6.25 / +7.03 → −4.69 / +7.03. The fault page empty throughout, the lamp
+    only before the start. 158,618 → 158,649 km.
+  - *felt:* nothing said against the first cold idle (*owner*).
+  - *not known:* the knock at 4,800–5,300 rpm in air under 12 °C, of which the
+    drive had no second; whether the three calm stops are the image's doing or the
+    evening's.
+- `ecutry.py` said "kept nothing" of a kept `tooth48` where its listening had ended
+  before the page that carries the kept setting was heard: mended (`busframes.trials()`
+  says what is kept only once it has been heard).
+
+## 26 December 2026, night — the converter on 9.1
+
+- **Repairs:** no part. **The converter flashed with its 9.1** (about 23:50, in the car;
+  canfuel's `96ba594`, the trip record kept; the first run lost the programmer, the
+  second passed): 1 and 9 in CylConfig for a cylinder four steps and more from the
+  image's own, and the parking brake's gesture asking release 13 for its own setting
+  by a RESTORE. The display's file as it was.
+- **Tests:** none yet: the pages and the two gestures are not looked at in the car
+  (`plan.md`, *Next*).

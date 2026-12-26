@@ -3443,7 +3443,7 @@ def report_trials(second, out=sys.stdout):
     if not busframes.is_new(second):
         return
     name, was, order = busframes.m59try.words, None, None
-    for t, r in busframes.trials(second):
+    for t, r in busframes.trials(second, heard=True):
         if r["runs"]:
             order = order or {"from": t, "blocks": {}}
             order["blocks"][r["block"]], order["to"] = r["setting"], t

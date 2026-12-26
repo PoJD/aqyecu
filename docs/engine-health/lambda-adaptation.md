@@ -101,6 +101,15 @@ throughout and the intake air rising from 24 to 60 °C (*not explained*; `100` s
 it follow the idle's fuel so, there with a set 2.3 % leaner); the part-load cell
 had only 14 minutes of driving to learn in. As after every write; no cause's rank
 moved.
+**And on 26/12, 20:35** (the write of release 13: the four's shares moved at a light
+load and at the idle with their sums kept, the lambda loop's jump at 8, the idle's
+injection ended thirty teeth earlier): 0 / 0 → **−6.25 / +7.03** after 26 minutes of
+driving, the stand and a warm stop of 25 minutes (`140`; −7.81 and +7.81 the
+furthest), then **−4.69 / +7.03** through 50 minutes more of standing (`141`, `142`),
+the intake air to 66 °C — the idle cell two steps up in a long hot stop, as on `135`.
+**The front probe taken for rich from 550 mV in half of `142`'s blocks left the cell
+where it was**: the controller's mean 0.08 ± 0.13 % richer under it, a twentieth of a
+step of the cell. As after every write; no cause's rank moved.
 
 **Read at the desk, 24/12 — the need by the air's flow, and the loop itself**
 (the captures `91`–`132`; *measured*, scratch scripts). **What the part-load cell
@@ -413,14 +422,14 @@ and 8u's gauge for M5 by opportunity; Step 3's soak of 3's and 4's
 chambers and ports (repair A) and EPR flush in the spring. Step 4, the
 meter's plug measured from behind, was dropped 16/12 (*the owner*: the
 two states are the ECU's cap), and M2's one planned test with it.
-**Release 13, built 26/12 and not written** (`plan.md`, *Then — release 13
-written*), **touches the idle's mixture in two places**: the lambda loop's
-jump at the idle 8 for 20, which moves the swing and not the mean; and a
-setting, off by itself, that takes the front probe for rich from 500 or
-550 mV at a standing idle — **a setting like that, once kept, would move
-the idle cell by its shift** (0.2 to 0.4 % richer on the desk's engine),
-so a 032 read with one kept says so beside the figure. The write resets
-032 like every write.
+**Release 13, in the ECU since 26/12** (`plan.md`, *Release 13*), **touches the
+idle's mixture in two places**: the lambda loop's jump at the idle 8 for 20,
+which moves the swing and not the mean; and a setting, off by itself, that
+takes the front probe for rich from 500 or 550 mV at a standing idle. **On the
+car 550 mV made the idle 0.08 ± 0.13 % richer** (`142`; 0.4 % on the desk's
+engine): a setting like that, once kept, would hardly show in the idle cell,
+and a 032 read with one kept says so beside the figure all the same. Nothing
+is kept.
 
 **29/11**: an oil leak at the oil cooler's line by the sump (`open.md`
 S28, *owner*) — not the breather's path; nothing here.
@@ -666,6 +675,7 @@ date; the files `test/fixtures/vcds/vcds-*-032*.csv`):
 | 24/12, 03:44–04:27 | **0 / 0 → −6.25 / +7.03** (`132`, the frame; +7.81 at the furthest) | **Release 11 written** (the four's fuel shares off the idle in the maps, the steps' sum nought): 26 minutes of driving, 21 of the drive with the A/C on, a warm stop of ten minutes, the intake to 27 °C; the learnt idle air −0.28 g/s |
 | 25/12, 03:28–04:39 | **0 / 0 → −4.69 / +3.91** (`134`) **→ −2.34 / +3.91** (`135`, the frame) | **Release 12 written** (no fuel map touched; the idle's spark law): a cold start, 14 minutes of driving with five pulls, the stand after the write, then 44 minutes standing, the intake to 60 °C; the learnt idle air 0 → −1.06 → −1.30 g/s |
 | 25–26/12, 21:34–00:17 | **−1.56 / +4.69 → −3.12 / +3.91** (`136`) **→ −2.34 / +8.59** (`137`; +9.38 at the furthest) **→ −5.47 / +8.59** (`138`) | Nothing written or changed since `135`: 43 minutes of driving with eighteen pulls, two warm stops, then the injection's end tried at the idle and ten minutes of calm driving; the learnt idle air −1.12 → −1.05 → −1.09 g/s |
+| 26/12, 20:57–23:07 | **0 / 0 → −6.25 / +7.03** (`140`, the frame; −7.81 and +7.81 at the furthest) **→ −4.69 / +7.03** (`141`, `142`; −4.7 / +7.0 at "konec") | **Release 13 written** (the four's shares at a light load and the idle's own four moved, their sums kept; the lambda loop's jump at 8; the idle's injection ended thirty teeth earlier): 26 minutes of driving with six pulls, the stand after the write, a warm stop of 25 minutes, then 50 minutes more standing in two orders of the idle, the intake to 66 °C; the learnt idle air 0 → −1.13 g/s. **The front probe's threshold at 550 mV in half of `142`'s blocks did not move the idle cell** (−4.69 throughout, −5.47 at the lowest): the controller's mean 0.08 ± 0.13 % richer under it. As after every write since `90` |
 
 ## What the data say
 
@@ -1095,7 +1105,10 @@ need by the air's flow*); the idle's flow, where this claim has its error, stand
   varying form is M2).
 - **The probes' wiring and sockets** (C31; **asked again 26/12 and read on
   `136`**: the front probe 0 mV in the overrun's fuel cuts and 880 mV at
-  full throttle, the rear 10 and 820 — no offset and no squeezed range,
+  full throttle, the rear 10 and 820 — no offset and no squeezed range;
+  **and that night on the front probe at 100 a second**, `140`–`142`: it
+  turns in 40 and 60 ms, no stretch at the ECU's 0.435 V with the loop
+  closed, no spike — no contact that drops out and no slow turn,
   `refuted.md` C31), **the old probes** (renewed
   10/11; **both probes alike off true**, H11, settled 1/12 after the new
   rear probe of 30/11, C32), **the old injectors and the old MAF** (both

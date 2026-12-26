@@ -212,12 +212,15 @@ class AgainstTheFixtures(unittest.TestCase):
         other in one stop, have none; and 54 in tel9r12drive, 136, and 13
         in tel9r12early10, 137 (25/12, late night), release 12's drive by
         the protocol and the way home after the injection's end tried --
-        138, standing, has none.
+        138, standing, has none; and 26 in tel9r13drive, 140 (26/12,
+        evening), the first drive on release 13 -- 139, the engine
+        stopped, and 141 and 142, its two orders of the idle standing,
+        have none.
 
         Counted per log, so a change to the detector shows where it moved
         rather than only that the total did.
         """
-        self.assertEqual(self.total, 3213)
+        self.assertEqual(self.total, 3239)
         self.assertEqual(self.per_log, {"17_drive_property_z1.txt": 4,
                                         "19_postfix_drive_z1.txt": 72,
                                         "24_mafswap_drive_z1.txt": 33,
@@ -304,7 +307,8 @@ class AgainstTheFixtures(unittest.TestCase):
                                         "132_tel9r11drive_z1.txt": 34,
                                         "134_tel9r12first_z1.txt": 19,
                                         "136_tel9r12drive_z1.txt": 54,
-                                        "137_tel9r12early10_z1.txt": 13})
+                                        "137_tel9r12early10_z1.txt": 13,
+                                        "140_tel9r13drive_z1.txt": 26})
 
     def test_the_cut_does_not_engage_the_moment_the_pedal_comes_up(self):
         """0.41-39.48 s after a real lift across the corpus, never at once.

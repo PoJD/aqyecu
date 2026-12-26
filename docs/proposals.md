@@ -32,13 +32,13 @@ at home. A symptom or hypothesis by its number (S1, H13) is `open.md`'s.
 ## Where the work stands, and what holds it up — 26/12/2026
 
 **The image in the ECU holds the symptom, not the cause**:
-`…-air2-target-closed-cut-cap-tooth-vent-tel9`, release 12, a fuel factor for each cylinder,
+`…-air2-target-closed-cut-cap-tooth-early-vent-tel9`, release 13 (written 26/12), a fuel factor for each cylinder,
 the ECU trimming the four
 itself at a standing idle (*the owner*, 22/12: left running) with a
 target of their own for 1 and 3, the released pedal's spark at the
 main map's, the overrun's fuel cut held to a pedal let go and the load's
 cap raised at the top row. Its frames
-carry what a drive used to need VCDS for, and the converter's 9.0 (in the car since 25/12) shows
+carry what a drive used to need VCDS for, and the converter's 9.1 (flashed 26/12, 9.0 since 25/12) shows
 it and switches the trim and the
 idle's new spark law. What makes cylinder 3 short is not named (the
 ranking: `engine-health/open.md`, *The idle's candidates, ranked*);
@@ -51,12 +51,14 @@ found with it over CAN and kept, the spark at full throttle found and not
 kept** (C23 and C32, done). **Release 11** (written 24/12, 03:38, `132` its first drive) has both
 in the maps, the warm air's knock answered by the intake-air map, the trim's
 centre at 131 / 127 / 136 / 134 with a step of two (was C39), the image's own four
-and the scan's place sent. **Release 12 is in the car** (written 25/12, about 03:14;
+and the scan's place sent. **Release 12** (written 25/12, about 03:14;
 `133`–`135`): the same maps and a new law for the idle's spark, the crank's last tooth
 taken into it, **which the car showed to be worth what the desk had said — the steps
 from stroke to stroke 15 % smaller, `IdleHealth` 38.8 → 28.7 in one stop** (C42 to C44,
 done: `ecu/README.md`, *The idle's settings, tried against each other*); its drive by
-the protocol is read (25/12 late night, `136`–`138`: *Read on release 12's drive*, below). **No
+the protocol is read (25/12 late night, `136`–`138`: *Read on release 12's drive*, below).
+**Release 13 is in the car** (written 26/12, 20:35; `139`–`142`: *Read on release 13's
+drive*, below): what that drive asked for in one image. **No
 image is written before it has run whole at the desk and passed** (*the owner*,
 23/12: `ecu/preflash.py`); no audit, the auditor's credits have run out. After
 it comes the spring's session (`plan.md` Step 3).
@@ -152,8 +154,9 @@ S30; S31) and `ecu/README.md` (five sections from *When the fuel is injected* on
   same evening: one stand after every write (`engine-health/plan.md`, *After every
   write*; was C45; done on the car for the first time 25/12, `134`).
 - **C20**, the injection's end, a few per cent at best and unknown: **taken into the
-  plan by him 25/12**, tried with no write after release 12's drive: ten teeth earlier
-  nothing, thirty once more (`engine-health/plan.md`, *Next*, *The injection's end — why*).
+  plan by him 25/12**, tried with no write after release 12's drive and once more on
+  release 13: ten teeth earlier nothing, thirty nothing with the four level — **closed**
+  (*Declined, settled or tried*, below).
 - C47 to C53 are small, uncertain, or only on top of something else; each says why. C57 is not a change to the
   engine: where the processor's time in a pass could be had back, for the day an image needs it. C58 neither: the
   last tooth's two constants of the wheel learnt by the image or set over CAN, for the day the crank's sensor is
@@ -215,6 +218,17 @@ with the idle air learnt).
 with a tenth point of his from that night: **a RESTORE of the idle's kept setting**, so
 that the converter asks for "the image's own" and is not rebuilt for an image's new
 default — **canfuel's 9.1**, cut with it, which also has the display's 1 and 9.
+
+**Read on release 13's drive, 26/12 night** (`139`–`142`; `engine-health/open.md` S1,
+*Release 13's stop*, S4, *Release 13's drive*). The three calmest stops on file, all
+eight predictions as written; the trim inside its room. **Tried and closed**: the
+injection's end (nothing with the four level) and the probe's threshold (0.08 % of
+mixture at 550 mV) — *Declined, settled or tried*, below. **Two things the drive leaves,
+each a proposal and no more** (no image is planned; his word): **C59**, the spark's row
+at 5,600 rpm in cold air, and **C60**, what a next image does with the earlier
+injection and the trim's centre. C47, C49, C52 and C53: no new need seen. The
+converter's 9.1 was flashed the same night, its check in the car open
+(`engine-health/plan.md`, *Next*).
 
 **Read against what is sold** (*the owner*, 22/12 night: the converter,
 the display and the ECU's images held against the vent gauges, trip
@@ -666,6 +680,49 @@ arithmetic of ours behind them).
 
 **Not now.** For the day the crank's sensor or the sender wheel is worked on: (b) would
 do then, and so would one new image with the two read anew.
+
+### C59. The spark at 5,600 rpm a step back in cold air
+
+*New 26/12 night*, from release 13's drive. Release 13 took one step back in the main
+map's row at 5,000 rpm at full throttle and left the row at 5,600 "unless a drive
+before then shows it needs one too" (`engine-health/plan.md`, *Release 13*, 4).
+
+- *Measured*: at full throttle at 5,300–5,900 rpm in intake air under 12 °C, **6 knocks
+  in 55 s on `136` and 2 in 26 s on `140`** — about one a 10 s for his limit of 0.3 —
+  all on cylinders 2 and 3; in air over 12 °C 1 in 68 s on `140`. The row at 5,000 rpm
+  itself had no second under 12 °C on `140`, so its own step is not judged yet.
+- **The change**: the row at 5,600 rpm from a load of 130 up one step later (0.75 °CA),
+  as the row at 5,000 was; `sparkmap.py recipe … --step 5600:LOAD=-1`. Some 0.3 to
+  0.5 % of torque there (`sparkmap.py best`). **Or no write**: the correction over CAN
+  has a cell for it (`ecutune.py --cell "full 5600=-1"`), tried and kept on his word.
+- *Against*: a minute and a half over two drives, one of them the night of the largest
+  charge on file; the knock control holds it meanwhile, 3 to 4.5 °CA at a time and back
+  within seconds.
+
+**Not now**: first the next pulls in cold air, read by row and by the intake air
+(`ecuframe.py --knocks`) — they judge the row at 5,000 as well.
+
+### C60. The earlier injection in a next image — kept with its centre read again, or dropped
+
+*New 26/12 night* (*the owner's* question after `141`: is `early30` worth keeping in
+the image). Two orders in one stop each, `138` and `141`: **the steps −2.2 ± 2.7 %
+together, −0.6 ± 4.6 % with the four level** — nothing shown for it; nothing against it
+either, hot or cold (`engine-health/open.md` S1, *The injection's end closed*).
+
+- **What it does do**: cylinder 1 reads 0.12 of a unit rougher under it and 2 0.14
+  smoother, in both orders, so the trim stands 1 two to three steps over the image's
+  centre and 2 three to four under it (130–131 / 127–128 on release 13 for the built
+  128 / 131); and the lambda loop turns 0.1 to 0.15 s slower.
+- **Two ways, either only with an image made for something else**: (a) *keep it* and
+  move the centre to where the four rest with it — 130 / 128 / 139 / 131 on `141` and
+  `142`, the sum 528; a replay on every stop of release 13's first (`cylfuel.py trim`).
+  (b) *drop it*: the recipe's `--stands tooth48`, the centre as it is, which was read
+  without it.
+- **No write is worth it by itself**, and neither is a kept STAND: the trim's reach of
+  six holds the difference (no byte at its reach for ten minutes on `140`).
+
+**Not now**: decided when an image is planned; until then the stops on release 13 say
+where the four rest.
 
 **What no image can do**: for a seat, a guide or a ring the software
 only moves the margin — the fuel, the spark, the swing, the detection
@@ -1168,6 +1225,21 @@ is ever made for another reason**, by what it would give:
 
 ## Declined, settled or tried — not to be proposed again
 
+**Tried on the car and closed, 26/12/2026 night** (`141`, `142`, release 13):
+
+- **The idle's injection ended earlier** (was C20; `early10`, `early30`) — ten teeth
+  nothing (`137`, +0.7 ± 2.2 % of the steps), thirty a hint while cylinder 2 ran lean
+  (`138`, −3.1 ± 3.4 %) and nothing with the four level (`141`, −0.6 ± 4.6 %); together
+  under the 3 % the plan's rule asked. It names no deposit either: 3 and 4 gain nothing.
+  Release 13 runs thirty teeth by itself all the same; what a next image does with it
+  is C60. `engine-health/open.md` S1, *The injection's end closed*.
+- **The front probe taken for rich from a higher voltage at the idle** (was C56;
+  `rich500`, `rich550`) — 550 mV for 435 made the idle 0.08 ± 0.13 % richer and nothing
+  else (`142`); the desk's 0.42 % was its model probe's. A tenth of a per cent buys no
+  weak stroke that a stop can show, and a threshold over 550 mV is over this probe's
+  plateau. The settings stay in the image, off. `engine-health/open.md` S1, *The probe's
+  threshold tried*.
+
 **Closed by the owner, 26/12/2026**:
 
 - **The cold start's first half minute** (was C50; the heating's extra idle air halved,
@@ -1284,7 +1356,7 @@ with its figures: [this file at 9dfa373](https://github.com/PoJD/aqyecu/blob/9df
   of torque (`sparkmap.py best`) — nothing for a law to work with, and the wrong way.
   **What the driving's own symptoms want is elsewhere**: the kick at a release is the
   driveline's play (S31, C52), the steady pedal's counts are 4's fuel at a light load
-  (was C41, now `plan.md`, *Release 13*), the knock in warm air the intake-air map's (`plan.md`, *Next*).
+  (was C41, in release 13 since 26/12: `plan.md`, *Release 13*), the knock in warm air the intake-air map's (answered on `136`).
 
 **Looked at and dropped at the desk, 24/12/2026** — none was ever in the car, and
 none is worth finding again:

@@ -20,8 +20,8 @@ the gate's verdicts with every release (`budgets.py`).
 
 | Release | Recipe | SHA-256 | In the car | First capture |
 |---|---|---|---|---|
-| **13** | `cylh-adv8-swing6-jump8-throttle-gate-wot6-air2-target-closed-cut-cap-tooth-early-vent-tel9` | `19f75bf9…3ce9` | **built 26/12/2026, not written** | |
-| **12** | `cylg-adv8-swing6-throttle-gate-wot5-air2-target-closed-cut-cap-tooth-vent-tel9` | `1adba47d…be3f` | **25/12/2026, about 03:14 — in the ECU now**, with the converter's 8.0 | `133` (the engine stopped) |
+| **13** | `cylh-adv8-swing6-jump8-throttle-gate-wot6-air2-target-closed-cut-cap-tooth-early-vent-tel9` | `19f75bf9…3ce9` | **26/12/2026, 20:35 — in the ECU now**, with the converter's 9.0 | `139` (the engine stopped) |
+| **12** | `cylg-adv8-swing6-throttle-gate-wot5-air2-target-closed-cut-cap-tooth-vent-tel9` | `1adba47d…be3f` | 25/12/2026, about 03:14, with the converter's 8.0 | `133` (the engine stopped) |
 | **11** | `cylg-adv8-swing6-throttle-gate-wot5-air2-target-closed-cut-cap-tel9` | `829d277f…71b1` | 24/12/2026, 03:38, with the converter's 7.3 | `131` (the engine stopped) |
 | **10** | `cylb-adv8-swing6-throttle-gate-wot4-air-target-closed-cut-cap-tel9` | `3a341476…a590` | 23/12/2026, 22:12, with the converter's 7.1 | `117` (the engine stopped) |
 | 9 | `cylb-adv8-swing6-throttle-gate-wot4-air-target-closed-cut-tel8` | `eff80e17…43ca` | 23/12/2026, 01:49 | `116` |
@@ -87,7 +87,7 @@ Nothing.
 
 ---
 
-## Release 13 — built 26/12/2026, not written
+## Release 13 — written 26/12/2026, 20:35
 
 SHA-256 `19f75bf9dfdf72603f5d745ed1429bb5dbb40d5d10ccacd63a50d120b1743ce9`; 2,385
 bytes from release 12. **Everything the readings of release 12's drives asked
@@ -95,9 +95,31 @@ for, in one image** (*the owner*, 26/12/2026; `docs/engine-health/plan.md`, *Rel
 13*): the trim given room and speed, a step of spark taken back where it knocked,
 a little fuel back to cylinder 4, the idle's injection ended earlier, the lambda loop's
 jump smaller, and a richer idle there to be tried. Built at the desk and through the
-gate; **release 12 is in the ECU until this one is written**. (Built three times that
-night under the one number: the first, `b829ab3c…8f5c`, had no RESTORE; the second,
-`4582e5b0…6d25`, had its code five bytes over its room in bank 8.)
+gate (three times that night under the one number: the first, `b829ab3c…8f5c`, had no
+RESTORE; the second, `4582e5b0…6d25`, had its code five bytes over its room in bank 8).
+**Written over release 12 the same evening, 20:35 to 20:52**, on the owner's word; its new
+requests tried over CAN before the first start, every one accepted, and read on
+`139`–`142` (`docs/engine-health/open.md` S1, *Release 13's stop*; S4, *Release 13's
+drive*).
+
+**What the car said the night it was written** (26/12, one drive and three stops):
+- **The idle as calm as it has been read**: the warm stop behind the drive graded 23
+  (release 12's 31), the two stops after it 21 and 21 — the three lowest of 96
+  captures. One evening; no order sets release 13 against release 12 whole.
+- **The trim holds the four inside its room**: no byte at its reach for ten minutes
+  together, the ECU's misfires 1.1 a minute of warm idle for 2.4.
+- **The earlier injection calms nothing by itself**: the image's own idle against
+  `tooth48` in one stop, the steps −0.6 ± 4.6 %; with release 12's order −2.2 ± 2.7 %.
+  It harms nothing either, cold or hot, and stays as built.
+- **The probe's threshold at 550 mV is 0.08 ± 0.13 % of mixture on this probe**, a
+  fifth of the desk's figure, and nothing in the idle. Nothing is kept.
+- **The loop's jump is two fifths of what it was** (0.39 % for 0.98), the loop's turn
+  0.18 s longer.
+- **The spark's step at 5,000 rpm**: one knock in 55 s at 4,800–5,300 rpm, none of
+  those seconds in air under 12 °C; the three others came at 5,300–5,900 rpm, which
+  this image left alone.
+- **Cylinder 4 at a light load**: one count in four minutes for sixteen in eight; its
+  roughness there as before.
 
 - **The trim starts from where the four have been asking to be**: the idle's own
   bytes 128 / 131 / 137 / 132 for 131 / 127 / 136 / 134. Since release 12 the trim
@@ -153,10 +175,10 @@ night under the one number: the first, `b829ab3c…8f5c`, had no RESTORE; the se
   --release 13` sends it. Release 12 has no such request and refuses it.
 - **What the tools and the display need**: `--release 13` on every line at the car.
   **The converter's 9.1 goes with it** (canfuel's `changelog.md`), **flashed after this
-  image's write and its drive** (*the owner's* order): CylConfig's digits 1 and 9 stand
+  image's write and its drive** (*the owner's* order; flashed 26/12, after the drive): CylConfig's digits 1 and 9 stand
   for four steps and more — 9.0 says "not known" at a fifth step — and its parking
   brake's gesture brings the law back with the RESTORE, where 9.0 asks for `tooth48`
-  alone, without the earlier injection: **until 9.1 that gesture is not made on this
+  alone, without the earlier injection: **on 9.0 that gesture is not made on this
   image**.
 - **At the desk** (`README.md`, *The gate before a write*): the gate's 58 checks of
   58 passed on it beside release 12 (format 8), the trim's step of three, the probe's

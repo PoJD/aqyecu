@@ -1803,6 +1803,27 @@ not see: a leak to earth that acts only on a cooler probe, at the idle — and t
 read lean and drive 032's idle cell up, where it is negative. **The measurement that
 decides is an ohmmeter on the unplugged sockets** (the probe's signal and its earth to
 the ECU's pins, and each to the body), not a drive. No mark changed, nothing reopened.
+**The front probe's shape and speed, at every conversion** (26/12 night, *the owner* after
+release 13's orders: not the threshold — 115 mV of it moved the mixture 0.08 % — but a
+contact that drops out, or a slow turn; 0x6B4's ring, the probe 100 times a second,
+`140`–`142` and five captures before them, scratch scripts). *Measured*, the loop closed:
+- **The turn**: at the warm standing idle of `140` (24.7 minutes) the probe goes from 0.25
+  to 0.60 V in **40 ms** at the median, 90 % within 140 ms, and back in **60 ms** (170);
+  driving at 1,300–3,500 rpm 30 and 40 ms. The same on `136` and `132` (40 / 60) and on
+  `115` (50 / 60), releases 7 to 13. A sound probe of this kind turns in under 100 ms
+  (*general*); no slow turn.
+- **A contact that drops out**: with the probe off, the input rests on the ECU's own
+  0.435 V (`139`, the ignition on and the engine stopped: 0.435 V in every one of 8,779
+  samples). **No stretch of 50 ms and more within 10 mV of it with the loop closed** on
+  `140`, `141`, `142`, `120`, `115` or `108`; `136` has three passages of 50 to 60 ms on
+  the way across. Every longer one is a cold start's first seconds, the probe not yet
+  hot and the controller at nought.
+- **A spike**: no sample more than 0.10 V off both its neighbours in some 77 minutes of
+  standing idle on `140`–`142`; the largest step in 10 ms 0.305 V, on a turn. The range
+  −0.010 to 0.920 V.
+- *What this does not see*: a break far shorter than 10 ms, though none was caught as a
+  spike; the rear probe, which has no ring; the heater's wires. **Nothing of a bad contact or a tired probe is seen on the front probe's
+  signal.** No mark changed, nothing reopened.
 
 **What would revive it:** 032's idle cell moving to near zero and
 staying there with nothing else changed, or a probe code; the scatter

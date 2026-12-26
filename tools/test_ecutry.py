@@ -97,6 +97,20 @@ class Sparse(Port):
         return "\r".join(got).encode()
 
 
+class NoPageTwoYet(Port):
+    """The first seconds of a listening in which the adapter catches no page
+    2 of 0x6B6, the page that says what is kept (26/12/2026, 21:03:30)."""
+
+    def __init__(self, deaf_s=10.0, **kw):
+        super().__init__(**kw)
+        self.deaf_ms = self.ms + 1000 * deaf_s
+
+    def read(self, n):
+        return "\r".join(ln for ln in super().read(n).decode().split("\r")
+                         if not (self.ms < self.deaf_ms and ln.startswith("t6B68")
+                                 and int(ln[5], 16) == 2)).encode()
+
+
 def args(*argv):
     """`ask_of()` of a command line."""
     pair = list(argv[1:3]) if argv[0] == "--try" else None
@@ -281,6 +295,34 @@ class TheRequests(unittest.TestCase):
         code, text = run(port, args("--restore"), running=True, persistent=True, release=13)
         self.assertNotEqual(code, 0, text)
         self.assertEqual(port.order.kept, m59try.pair(0, 13))
+
+    def test_what_is_kept_is_not_said_before_it_is_heard(self):
+        """26/12/2026, before release 13's first start: the line before a
+        RESTORE said "kept nothing" of a kept `tooth48`. The listening had
+        ended on two page 9 alike, before any page 2 -- the one that carries
+        the kept setting -- was in, and none heard read as none kept. The
+        tool listens on until one is."""
+        own = m59try.parse("tooth48+early30")
+        for deaf_s in (0.0, ecutry.ecuclear.LISTEN_S + 2):
+            port = NoPageTwoYet(deaf_s=deaf_s, release=13, own=own, kept=1)
+            code, text = run(port, args("--restore"), persistent=True, release=13)
+            self.assertEqual((code, len(port.sent)), (0, 1), text)
+            self.assertIn("setting tooth48; kept tooth48", text.split("sent ")[0], text)
+            self.assertNotIn("kept nothing", text.split("sent ")[0], text)
+            self.assertIn("ACCEPTED: setting tooth48+early30; kept nothing, the image's own", text)
+        # the readings themselves: none before the first page 2 where the kept one is asked for
+        import busframes
+        import ecuframe
+        port = NoPageTwoYet(deaf_s=1.5, release=13, own=own, kept=1)
+        self.assertIsNone(ecutry.standing(dict(trials=[])))
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "try_z1.txt")
+            ecutune.heard(port, path, 3.0, port.clock, lambda s: False)
+            second = ecuframe.read_both(path)[2]
+        every, known = busframes.trials(second), busframes.trials(second, heard=True)
+        self.assertLess(len(known), len(every))
+        self.assertIsNone(every[0][1]["kept"])
+        self.assertEqual({r["kept"] for _, r in known}, {1})
 
     def test_what_the_ecu_made_of_it_is_said_as_it_is(self):
         ask = args("--stand", "early10")

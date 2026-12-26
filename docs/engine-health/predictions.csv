@@ -311,3 +311,11 @@ release12,136,2026-12-25,,fuel_lh,=,0.989,0.963,0.49,hit,108 109 115 120 130 132
 release12,136,2026-12-25,,grade,-,31.4,37.5,-0.61,not shown,108 109 115 120 130 132,"every warm standing stop's half-minute windows, pooled (swellscan.floors)"
 release12,136,2026-12-25,,hunt_rpm,=,3.037,3.602,-1.10,hit,108 109 115 120 130 132,the capture's figure as changecheck.py measure takes it
 release12,136,2026-12-25,,rpm,=,798.2,796.9,0.37,hit,108 109 115 120 130 132,the capture's figure as changecheck.py measure takes it
+release13,140,2026-12-26,,advance,=,9.13,9.25,-0.13,hit,136,the capture's figure as changecheck.py measure takes it
+release13,140,2026-12-26,,air,=,2.923,2.851,0.74,hit,136,the capture's figure as changecheck.py measure takes it
+release13,140,2026-12-26,,common_all,=,2.390,2.684,-0.97,hit,136,"every warm standing stop's half-minute windows, pooled (swellscan.floors)"
+release13,140,2026-12-26,,fuel_lh,=,1.001,0.989,0.17,hit,136,the capture's figure as changecheck.py measure takes it
+release13,140,2026-12-26,,grade,=,22.7,31.4,-0.67,hit,136,"every warm standing stop's half-minute windows, pooled (swellscan.floors)"
+release13,140,2026-12-26,,hunt_rpm,=,3.598,3.037,0.84,hit,136,the capture's figure as changecheck.py measure takes it
+release13,140,2026-12-26,,lambda,=,0.021,0.116,-0.29,hit,136,the capture's figure as changecheck.py measure takes it
+release13,140,2026-12-26,,rpm,=,799.3,798.2,0.23,hit,136,the capture's figure as changecheck.py measure takes it

@@ -7143,7 +7143,7 @@ fifteen seconds about it (*measured*, 14 runs), at 60 and more in 8 of the 14.
   run on the car**, `134`: the valve to 30 %, the answer 12 s after it began to open,
   no P0440, the idle no rougher through it.
 
-### Release 13 — what release 12's drives asked for; built 26/12/2026, not written
+### Release 13 — what release 12's drives asked for; written 26/12/2026
 
 *The owner*, 26/12/2026, on `136`–`138` read: the trim's centre and room, a quicker
 trim, the step at 5,000 rpm back, a little fuel for cylinder 4, the idle's injection
@@ -7154,7 +7154,9 @@ predicted). **`cylh-adv8-swing6-jump8-throttle-gate-wot6-air2-target-closed-cut-
 **release 13**, SHA-256
 `19f75bf9dfdf72603f5d745ed1429bb5dbb40d5d10ccacd63a50d120b1743ce9`, stands on
 release 12's recipe; 2,385 bytes from release 12's image. **Built at the desk and
-through the gate; release 12 is the image in the ECU.** (Built three times that night
+through the gate, written over release 12 the same evening (20:35–20:52) and the image
+in the ECU; what its first drive and two orders said is `changelog.md`, *Release 13*, and
+`docs/engine-health/open.md` S1, *Release 13's stop*.** (Built three times that night
 under the one number, as an image not yet in the car is: the first, `b829ab3c…`, had
 no RESTORE of the idle's setting; the second, `4582e5b0…`, had it with the tuning's
 part of bank 8 five bytes over its bound, `m59tune.END`, which `test_m59tune.py` caught

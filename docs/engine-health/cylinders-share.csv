@@ -94,4 +94,7 @@ cap,kind,n_warm,n_floor,n_swell,a1,a3,a3_floor,a3_swell,a4,a2,b1,b3,b4,b2,event_
 136,capture,95,95,0,2.99,1.89,1.89,,-1.27,-1.73,2.00,1.97,1.84,1.97,,
 137,capture,57,57,0,3.00,-0.22,-0.22,,0.36,-3.38,1.79,1.88,1.69,1.76,,
 138,capture,54,54,0,11.26,3.21,3.21,,-1.99,-9.23,1.71,1.40,1.89,2.57,,
+140,capture,59,59,0,2.50,1.48,1.48,,-0.47,-1.74,1.63,1.50,1.55,1.70,"release 13 written: the trim's centre 128/131/137/132, its reach six and a quicker rule, the row at 5,000 rpm a step back, a little fuel for 4 at a light load, the injection's end thirty teeth earlier at the idle (tooth48+early30), the lambda loop's jump at 8","zapsána verze 13: střed trimu 128/131/137/132, dosah šest a rychlejší pravidlo, řádek 5 000 ot/min o krok zpět, trochu paliva pro 4 při malé zátěži, konec vstřiku na volnoběhu o třicet zubů dřív (tooth48+early30), skok lambda regulace na 8"
+141,capture,52,52,0,2.76,1.14,1.14,,0.36,-3.03,1.70,1.24,1.46,1.56,,
+142,capture,53,53,0,3.27,-1.50,-1.50,,-1.55,-1.76,1.54,1.26,1.59,1.54,,
 45,gas,5,0,0,1.31,-17.30,,,-2.80,1.62,1.21,1.98,1.45,0.55,,
