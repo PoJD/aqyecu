@@ -310,12 +310,33 @@ finding:**
   adaptation after a battery disconnect** as well as after a new J338.
   **After an ECU write it is left out since 20/12** (*the owner*: run
   after every write from `ecu8` to `cyl2860`, no effect of it was ever
-  seen, nothing in the manual or the code read here says a write needs
-  it, and it kept the VCDS cable going in). **It comes back** at the
+  seen, and it kept the VCDS cable going in). **The code says why**
+  (read 26/12/2026; `ecu/README.md`, *The throttle body's adaptation,
+  and what a write does to it*): the adaptation's eight values — both
+  pots at the two ends of the positioner's travel and at rest — are
+  kept in the ECU's serial EEPROM, which a write of the flash leaves
+  alone; at the first ignition-on after a write the ECU takes them back
+  and runs the positioner over the six points between by itself (at
+  the desk; no capture has that ignition from its start). 098 finds
+  the two ends anew, which a throttle body cleaned or changed needs and
+  a write does not. **It comes back** at the
   first sign at the throttle after a write — an idle that will not
   settle at its set speed, a stall, a throttle fault (`faultwords.py`:
   G69, F60, J338, G186/G187: P0120–P0122, P0510, P1543–P1580) on the fault page or the lamp — and
-  after a battery disconnect or a throttle body it stays.
+  after a battery disconnect or a throttle body it stays (by the code
+  the battery off is the same case as a write; VW's manual asks for it
+  there, and the rule is kept).
+- **The positioner is heard for 20 s after every ignition-on, and that
+  is no adaptation** (*the owner*, 26/12/2026: a buzz as at 098, then
+  a click; *read and measured*, the same section): the ECU holds the
+  plate where the start wants it — 7.4° warm to 11.3° cold on 0x6B4,
+  098.2 at 55–60 % by his reading — for 20.0 s from the key and then
+  lets go, to 5.6° and 71.8 % at rest (`120`, `134`, `136`). A 098
+  starts the 20 s anew: "ADP OK" comes some 10 s in, the positioner is
+  let go at 20. **After a 098 the ECU is left alone for half a minute
+  — the accelerator untouched, the ignition on** (*the owner*, 26/12;
+  at the desk a pedal pressed while the two ends are being found left
+  "ERROR" and P1579 until the next 098).
 - **Intake air** is specified −45.0 to +108.5 °C.
 - **Idle speed**, every block that carries it: 740–820 rpm, target 780
   (050/056).

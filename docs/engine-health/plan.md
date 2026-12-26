@@ -1554,8 +1554,11 @@ VCDS as before. **After a write the cluster's and the gateway's
 sporadic "no communication" codes and the basic setting 098 are
 optional, and he is asked each time** (*the owner*, 20/12 night: kept
 as an option for good; they bear on no reading, and no effect of 098
-after a write was ever seen; after a battery disconnect or a throttle
-body 098 stays a step, `vcds.md`). **VCDS's alone**: the other units'
+after a write was ever seen — by the code, read 26/12, because the
+adaptation's values are in the ECU's EEPROM, which a write leaves alone
+(`ecu/README.md`, *The throttle body's adaptation, and what a write does
+to it*); after a battery disconnect or a throttle body 098 stays a step,
+`vcds.md`). **VCDS's alone**: the other units'
 memories and any block neither frame carries.
 
 ## After every write — why, and how it is read

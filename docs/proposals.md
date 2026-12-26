@@ -160,7 +160,9 @@ S30; S31) and `ecu/README.md` (five sections from *When the fuel is injected* on
 - C47 to C53 are small, uncertain, or only on top of something else; each says why. C57 is not a change to the
   engine: where the processor's time in a pass could be had back, for the day an image needs it. C58 neither: the
   last tooth's two constants of the wheel learnt by the image or set over CAN, for the day the crank's sensor is
-  worked on.
+  worked on. **C59**, 098 asked for over CAN (new 26/12): found and run at the desk, and **a write does not need it** —
+  the throttle body's adaptation is in the ECU's EEPROM — so it is for the day the throttle body is worked on.
+  **F17**: the instruments' "no communication" after a write is left alone.
 - **Gone through and in order, nothing to change**: full throttle, the cruise, the
   injectors, the probes, the air path, the start and the warm-up
   (`engine-health/open.md` S4, *The whole range gone through*).
@@ -724,6 +726,57 @@ either, hot or cold (`engine-health/open.md` S1, *The injection's end closed*).
 **Not now**: decided when an image is planned; until then the stops on release 13 say
 where the four rest.
 
+### C59. The throttle body's adaptation asked for over CAN — 098 without VCDS
+
+*New 26/12* (*the owner*: could 098 be found in the image and run over CAN, so that the
+laptop's session does it after a write and VCDS is needed no more). Found, and run at
+the desk: `ecu/README.md`, *The throttle body's adaptation, and what a write does to it*.
+
+- **After a write it is not needed.** The adaptation's eight values are in the ECU's
+  serial EEPROM, which a write leaves alone; at the first ignition-on after one the ECU
+  takes them back and runs the positioner over the six points between the two ends by
+  itself. 098 finds the two ends anew. So this is no step of a write, with VCDS or
+  without.
+- **What it would be for**: a throttle body cleaned or changed; the battery off, where
+  VW's manual asks for 098 (by the code the same case as a write); a fault of the
+  throttle body's after which VCDS's 098 is the only cure today. **And the adaptation's
+  state on the bus**, which no frame carries: with it a session would see at the first
+  ignition after any write that the ECU says "ADP OK" — the reading that would put
+  the desk's answer on the car.
+- **The recipe**, in an image ending in `-tel9`:
+  1. *the request* — one more kind of 0x6B8's, taken where the others are taken with
+     the engine stopped (bank 5's hook in the loop before the start, as
+     `m59tel._clear()`); its whole action **`LCALL 05156`**, the routine 098 itself
+     calls. It checks the engine's speed, the supply (10 V) and the throttle body's
+     faults by itself, takes one request a key, loads the defaults and sets both ends
+     and the points to be learnt; the factory's state machine runs in that same loop
+     and does the rest. At the desk, with nothing else set and the positioner's drive
+     already off: both ends and the six points learnt, "ADP OK" 3.1 s after the call,
+     the positioner held to 20.0 s after it. Some fifteen bytes beside the request's
+     own check;
+  2. *the state* — `C4C4`, `C4C5` and `C0F4` in three free bytes of a page of 0x6B6 (or
+     two bits made as 098's fourth field makes them: running, OK, error), the engine
+     stopped and running alike;
+  3. *the tool* — `tools/ecuadapt.py` beside `ecuclear.py`: it listens, with `--confirm`
+     sends the one request, follows the state to "OK" or "ERROR" and **holds the
+     session for 30 s before it says the ignition may be turned** (*the owner*: VCDS
+     says OK after some 10 s and the positioner is heard for 10 more — the code's 20 s
+     from the request); on his word each time, as every request;
+  4. *the gate* — the desk has no throttle body and no EEPROM. Both would have to be
+     given to `m59ecu.py` as this reading gave them to a scratch script (a positioner
+     following `CE63`, the output stage's answer on `E02B`, the EEPROM's three routines
+     or its two wires) before `preflash.py` can run the request. The larger part of
+     the work, and of use beyond this: the desk as it is does the complete adaptation
+     at every start on a new RAM, which the car does not.
+- **Its limits**: the accelerator untouched while it runs (at the desk a pedal pressed
+  a second into it left "ERROR", a wrong closed stop and P1579 until the next request);
+  what is learnt reaches the EEPROM at the next ignition-on (at the desk), so **a key
+  cycle between an adaptation and a write**; refused with the engine turning, by the
+  routine itself.
+
+**Not now**: a write gains nothing by it. If an image is built for another reason, the
+state's three bytes alone (2.) are the part worth having.
+
 **What no image can do**: for a seat, a guide or a ring the software
 only moves the margin — the fuel, the spark, the swing, the detection
 gate already have. **A higher idle and a richer mean were tried or
@@ -1190,6 +1243,45 @@ on `tools/livepage.py`'s page that night, into the tool itself:
 
 The script is on the laptop alone, so the next session there would bring it (`git add` of
 a copy) or it is written anew from this. No reading depends on it.
+
+### F17. The instruments' "no communication" after a write — left, cleared through the black cable, or kept from arising
+
+*New 26/12* (*the owner*: can the sporadic entries a write leaves in the instruments be
+cleared without VCDS — "I would simply not clear them; the instruments should drop a
+sporadic fault by themselves in time").
+
+- **What a write leaves**: 01314, engine control unit, no communication, sporadic, in
+  the instruments (17) and at times the gateway (19)
+  (`test/fixtures/vcds/vcds-stagez8idle-after-write-faults-unit17.txt`, `-unit19.txt`):
+  the ECU sits in its boot loader, silent on the bus, for the write's seventeen minutes
+  with the ignition on. It lights nothing and bears on no reading.
+- **Not over CAN.** The engine ECU's clearing is of its own memory
+  (`ecu/README.md`, *How the fault memory is cleared*), and it takes nothing on CAN but
+  this project's 0x6B8. The instruments and the gateway of this generation are asked on
+  the K-line alone, KWP1281 at addresses 17 and 19 (*general*; not looked for on this
+  car's bus beyond that). No frame through the USBtin reaches their memories.
+- **(a) Left alone** — his own first choice, and this list's. A sporadic entry that does
+  not come back is dropped by the unit itself after a number of key cycles or drives
+  (*general*: some 40 to 50 on VW's units of these years; **not checked on this car**,
+  where every write's entry was cleared by hand or renewed by the next write). The
+  price: an 01314 read later cannot be told from a write's, whose dates are in
+  `ecu/changelog.md`. **The check costs nothing**: the next time VCDS is on the car for
+  anything, 17 and 19 are read before anything is cleared, with the drives since the
+  last write counted.
+- **(b) Cleared through the black cable**, which is in the socket for the write anyway:
+  a tool of this repository's own speaking KWP1281 to 17 and 19 as VCDS does — the
+  5-baud wake, the unit's identification, block title 05 to clear, 06 to end. No VCDS;
+  still the K-line. Its cost: the protocol's answer byte by byte within milliseconds,
+  on Windows through a USB cable (NefMoto's source, built on the laptop for the write,
+  has a KWP1281 to start from). **It would be the first thing here that writes to a
+  unit other than the engine's**: on his word each time, as the clearing over CAN.
+- **(c) Kept from arising** — the laptop sending the ECU's frames (0x280, 0x288, 0x480,
+  0x488) through the USBtin while the ECU is silent. *Not proposed*: a made-up engine on
+  the powertrain's bus for the brake unit and the instruments to believe, to spare an
+  entry that harms nothing.
+
+**Not now**: (a) is what is done and costs nothing; (b) only if the entries are ever in
+the way.
 
 ## G. A new board — closed 18/12/2026
 

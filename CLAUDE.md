@@ -600,7 +600,9 @@ his phone. Check the platform and for a VCDS install; if unclear, ask once.
   night: kept for good as an option, never dropped and never assumed):
   the session asks once, after the ignition is back on, whether he does
   them now by VCDS or leaves them; they bear on no reading, and no
-  effect of 098 after a write was ever seen. After a battery
+  effect of 098 after a write was ever seen (the adaptation's values
+  are in the ECU's EEPROM, which a write leaves alone: `ecu/README.md`,
+  *The throttle body's adaptation, and what a write does to it*). After a battery
   disconnect or a throttle body 098 stays a step (`vcds.md`, *What the
   manual specifies*).
   `docs/engine-health/vcds.md`, *What VCDS is still needed for*.
