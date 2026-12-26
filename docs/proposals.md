@@ -1019,7 +1019,17 @@ knows is the mixture: 0.3 % richer for −9 ± 1 % of the weak strokes. The twin
 at every burn (`idletwin.run()`'s `luck`) and a rule for the front probe's threshold;
 what the search found is C51's jump at 8 and C54. The tank's venting does nothing to the
 burn, a cylinder's own fuel cannot be read off the trim's own steps, and of the
-injection's end the network cannot say what `abtest.py` can. What follows is what is left.
+injection's end the network cannot say what `abtest.py` can.
+
+**The engine in gear, weighed by the car itself, is done as far as the road allows**
+(26/12, the owner: why 69 s, go on with more, and the drive next; `lab/README.md`, *Step
+6*): 6,365 s in gear with the clutch closed, the engine's torque off the car's own
+acceleration. **At full throttle, 313 s no step was taught on, step 4's law is 143 Nm
+where the road has 146** (the ECU's own figure 161, the twin's law 232). **Under full
+throttle the road cannot check an engine**: at a held speed the driver gives more
+uphill, and no frame carries the slope. Nor can a degree of spark be weighed: not off
+the spark as it happens to stand, and not by alternation either (half a newton metre
+against 0.1 m/s² of road). What follows is what is left.
 
 **What there is to learn from** (*measured*, `test/fixtures/summary.json`): 25.9
 million frames of 0x280 in 135 captures, some 76 hours at `135`'s 94 caught a second;
@@ -1076,7 +1086,17 @@ F11 and F14 by another way.
      more to it than another hour of idling; `136` to `138` are half turns' tables
      (the idle's burn) and the two engines are not yet taught on them;
    - *the desk's engine cold*, and *the scatter of one burn and the next off the idle*
-     (the twin's is the idle's).
+     (the twin's is the idle's);
+   - *the road's slope* (26/12): what would make the car a scale under full throttle
+     as well — a phone on the seat logging its barometer and GPS beside a capture, or
+     one coast-down out of gear from 120 to 40 km/h each way on one road, which would
+     give the road's own drag too (today known to some ten Nm at the crank);
+   - *the knock's frontier as a model* (26/12; the owner: the spark's maps and its
+     retard by the intake air found, not tried): the ECU's own knocks by the engine
+     speed, the spark and the intake air, every capture from `90` on, as a rate a
+     cell and a degree — beside `sparkmap.py best` what says how near each cell of
+     the map and of the air's retard may stand. The torque's side of it cannot be
+     measured on the road.
 5. *A small language model*, a transformer that foretells the next token: first on
    this repository's own text (2.6 MB), then the same code on a drive cut into
    tokens. It gives a distribution and draws from it, which a network trained on the

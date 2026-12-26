@@ -263,7 +263,9 @@ lab/              neural networks on the recordings (*the maintainer*,
                   owner's image and side file in the scratchpad;
                   `lab/calm.py` asks the idle's twin with the burn's
                   scatter as the warm stops taught it (26/12: a calmer
-                  idle looked for by simulation); `lab/README.md`
+                  idle looked for by simulation), `lab/road.py` weighs
+                  the engine's torque in gear by the car's own
+                  acceleration; `lab/README.md`
 ```
 
 **The ECU's release notes are `ecu/changelog.md`** (*the maintainer*,

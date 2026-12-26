@@ -50,6 +50,8 @@ python lab/burn.py ask --mixture 0.3        # the same half turns, a condition o
 python lab/teach.py --burn --write          # its teaching, 35 networks, eighteen minutes
 python lab/calm.py --write                  # a calmer idle looked for: the twin with the burn the stops taught
 python lab/calm.py --probe                  # the front probe as the stops hold it
+python lab/road.py                          # the engine's torque in gear off the car's own acceleration
+python lab/road.py --spark                  # what a degree of spark would seem to be worth there, and why it is not
 cd lab && for t in test_*.py; do python3 -m unittest ${t%.py}; done
 ```
 
@@ -581,3 +583,90 @@ capture, the score, the first network's score and the first table above;
 `lab/calm.json` the search's table and the probe's reading (`calm.py --write`,
 two minutes). `test_burn.py` holds the features, the levels, the teaching on a planted effect
 and the kept network to the stops' own reading.
+
+## Step 6 — the car as the engine's scale (`road.py`)
+
+*The owner's*, 26/12/2026: why was the engine off the idle taught on 69 s, with
+so many drives on file — go on with more; and the drive itself next: the spark's
+maps and its retard by the intake air, the fuel at a light pedal, the injection's
+end.
+
+**Why 69 s**: steps 3 and 4 learn the engine from its own speed, and that is the
+engine's only while nothing else holds the crank — standing, out of gear. In
+gear the speed is the road's. And of the 138 fixtures only `117` on carry the
+air, the plate, the spark and the probe a hundred times a second (0x6B4 to
+0x6B6): the 4.8 hours those steps read *are* every such capture.
+
+**In gear the car is the scale** (`road.py`): the gear by the engine speed a
+km/h, and what the engine gives at the crank is what speeds 1,350 kg up, less
+what the road takes. A row is half a second in one gear, the clutch closed and
+the brake let go, by the adapter's clock: **6,365 s of them** in `120` to `137`
+— 1,236 s in 3rd, 1,160 in 4th, 3,917 in 5th.
+
+**Full throttle is where the scale is fair** — the foot gives all, whatever the
+road — and there, on 313 s that no step was taught on:
+
+| Nm at the crank | the road | the ECU's own | step 4's law | the twin's law |
+|---|---|---|---|---|
+| 4th, 2,600–3,400 rpm | 142 ± 1 | 155 | 135 | 214 |
+| 4th, 3,400–4,200 rpm | 146 ± 1 | 161 | 145 | 235 |
+| 5th, 3,400–4,200 rpm | 149 ± 1 | 165 | 148 | 240 |
+| 5th, 4,200–5,000 rpm | 148 ± 2 | 171 | 153 | 253 |
+| all of it | **146** | 161 | **143** | 232 |
+
+- **Step 4's law, taught on 69 s out of gear and never over 2,700 rpm, is
+  within 3 Nm of the road at full throttle to 5,000 rpm.** The twin's own law,
+  the idle's, has half as much again: it was never meant for it.
+- The ECU's own figure (0x280's torque byte at canfuel's 1.06 Nm a bit, less the
+  drag it reckons) stands 15 Nm over the road: the gearbox and the tyres take
+  some 5 %, and **the road itself is only known to some ten Nm** (below).
+
+**What the scale cannot weigh.**
+
+- **The road's slope is in every row** — a per cent of gradient is 0.1 m/s² —
+  and it comes to nought over many drives only where the foot does not answer
+  it. At a held speed the driver gives more uphill: of 4,566 s at a held speed
+  the rows at A6 55 to 80 have the road at 32 to 46 Nm where the ECU and step 4
+  both have 53 to 64, and at 80 to 110, 35 to 58 against 82 to 95. **Under full
+  throttle the road cannot check an engine.** There step 4's law and the ECU's
+  own figure, which share nothing, are 9 Nm apart at the mean.
+- **The road's drag and the motored engine are not told apart**: 262 s on the
+  fuel's cut in gear, and fitted free the road comes out with a drag area of
+  1.7 m² and a rolling drag under nought. With the car's published shape
+  (0.012, 0.80 m²) the motored engine reads 8 to 29 Nm where the ECU reckons
+  22 to 35 — and from −15 to +33 capture by capture in one gear at one speed:
+  the hills again.
+- **What a degree of spark is worth cannot be read off the spark as it stands**
+  (`--spark`): inside cells of the gear, 250 rpm and 8 of A6 a degree earlier
+  "is worth" −1.7 ± 0.3 % of the torque at a light load and +10.5 ± 1.8 at a
+  high one. The spark stands where the map, the knock control and the intake
+  air put it, and each has a cause of its own: step 5's first network again.
+  And an experiment would not do it either (*reasoned*): 1.5° at a light load are half a
+  newton metre, 0.004 m/s² in 5th, against 0.1 m/s² of road in every half
+  second — an hour and a half of alternation for two errors.
+
+**So, of the drive's four questions** (*reasoned* from the above):
+
+- *The spark's maps and the retard by the intake air*: the torque side cannot
+  be measured on the road with what the car carries; what can is **the knock's
+  frontier** — the ECU's own knocks by the engine speed, the spark and the
+  intake air (`ecuframe.py --knocks`, `knockscan.py --cells`), which every pull
+  adds to — beside the ECU's own best spark (`sparkmap.py best`). A model of
+  the knocks by those three is the step that would say where each cell may
+  stand; it is not built.
+- *The fuel at a light pedal*: `probedrive.py` reads it from the probe's ripple,
+  cylinder by cylinder; a network has nothing to add to three minutes a step.
+- *The injection's end*: off the idle it was never moved on the car, and
+  nothing learns what was never varied. At the idle `abtest.py` has it.
+- *The twin replaced by a network*: the ECU's side is its code and stays code;
+  the engine's side is learnt wherever a recording holds an experiment — step
+  4's work of a burn, step 5's scatter — and the twin now asks the network at
+  every burn. Where there is no experiment the network learns the regulator
+  (step 3) or the day (step 5), and the twin's reasoned figure is the better.
+
+**What would make the road a scale under full throttle too**: the slope. A
+phone on the seat logging its barometer and GPS beside a capture, or one
+coast-down out of gear from 120 to 40 km/h each way on one road
+(`docs/proposals.md`, F15).
+
+`test_road.py` holds the rows and the torque to a drive made up.
