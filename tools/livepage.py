@@ -26,6 +26,10 @@ on http://127.0.0.1:PORT/ that asks for the state ten times a second:
   learnt value (055.3) and the ECU's steps of 0.28 g/s still to come, or
   why the idle is not being read (the A/C on, the first 20 s, the coolant
   under 85.5 degC); "not judged yet" until an idle of the capture has said;
+- **while the ECU changes between two settings of the idle by itself**
+  (`ecutry.py --try`; *the owner*, 26/12/2026, in the place of each
+  cylinder's spark), IdleHealth block by block, A's line and B's, and each
+  one's mean; nothing there otherwise. The verdict is `abtest.py`'s;
 - **driving on an image with the tuning over CAN (`...-tel9`), a view of
   its own** (*the owner*, 23/12/2026): the spark now and the step in it,
   each row's step on a line over the engine speed with the engine's own
@@ -63,7 +67,6 @@ from __future__ import annotations
 import argparse
 import collections
 import json
-import math
 import os
 import subprocess
 import sys
@@ -319,76 +322,44 @@ class Grade:
         return round(rpm * 50.0)
 
 
-def without_tooth(byte, place, before, spark, target, setting):
-    """The spark's byte (8 x the time after the mark / the last tooth, 96
-    the TDC) a stroke would have had without the last tooth in it --
-    release 11's idle -- beside the `byte` fired, off what the bus carries
-    (`abtest.by_half()`'s arithmetic): the half turn's speed one mark before
-    in quarters of a rpm, `7E`, the speed asked for in tens. None where the
-    stroke was held to the ECU's limits or was no spark by time."""
-    if not 64 < byte < 112 or not target or before >= m59try.TOP:
-        return None
-    gain, half, _ = m59try.fields(setting)
-    time_us = m59try.timed(before, spark, target, half)
-    wheel, eighth = m59try.WHEEL[place & 1] / 4, 125000 * (byte + 0.5)
-    if not gain:
-        return byte
-    p = time_us - gain * (before / 4 + wheel)
-    tooth = (math.sqrt(p * p + 4 * gain * eighth) - p) / (2 * gain)
-    if abs(tooth - before / 4 - wheel) > 60:
-        return None
-    if half:
-        time_us = m59try.timed(before, spark, target)
-    return min(max(time_us * tooth / 125000 - 0.5, 64), 112)
-
-
-class Sparks:
-    """Each cylinder's spark at the idle over the last SPARK_S, as fired and
-    as release 11 would have had it, stroke by stroke off 0x6B4 and 0x280."""
-    KEEP_S = 10.0
+class Trial:
+    """An order of two settings of the idle (`m59try.py`) as it runs: the
+    IdleHealth of every block, A's and B's, the first seconds of each left
+    out as `abtest.py` leaves them. None unless one runs."""
+    DROP_S = 5.0
+    LEAST = 50                          # fewer steps in a block are no figure yet
 
     def __init__(self):
-        self.group, self.before, self.speeds = [], None, collections.deque(maxlen=6)
-        self.seen = collections.deque()         # (t, cylinder, fired, without)
-        self.setting = None                     # a mean never spans two settings
+        self.blocks = []                # [its number, setting, from, to], the page's seconds
 
-    def speed(self, t, quarters):
-        self.speeds.append((t, quarters))
+    def page(self, t, s):
+        """`s`: `m59try.read()`'s of a page 9."""
+        if not s["runs"]:
+            self.blocks = []
+            return
+        n = s["block"]
+        if self.blocks and n < self.blocks[-1][0]:
+            self.blocks = []
+        if self.blocks and self.blocks[-1][0] == n:
+            self.blocks[-1][3] = t
+        else:
+            self.blocks.append([n, s["setting"], t, t])
 
-    def frame(self, t, place, byte, f1, setting):
-        if setting != self.setting:
-            self.setting = setting
-            self.seen.clear()
-        g = self.group
-        if g and (place != g[-1][1] or t - g[-1][0] > 0.05):
-            at, was, fired = g[-1]
-            near = min(self.speeds, key=lambda x: abs(x[0] - at), default=(-9, 0))
-            speed = near[1] if len(g) > 1 and abs(near[0] - at) < 0.006 else None
-            spark, target = f1.get("spark_all"), f1.get("idle_set")
-            if self.before and spark is not None and target:
-                old = without_tooth(fired, was, self.before, spark, target, setting)
-                if old is not None:
-                    self.seen.append((at, (1, 3, 4, 2)[was], fired, old))
-            follows = (place - was) % 4 == 1 and t - g[0][0] < 0.06
-            self.before = speed if follows else None
-            self.group = g = []
-        g.append((t, place, byte))
-        while self.seen and t - self.seen[0][0] > self.KEEP_S:
-            self.seen.popleft()
-
-    def read(self, now):
-        """{fired, without, moved} by cylinder: the means in degCA before
-        TDC, and how far the last tooth moved a spark on the average."""
-        out = {"fired": [], "without": [], "moved": []}
-        for c in CYLS:
-            rows = [x for x in self.seen if x[1] == c and now - x[0] <= self.KEEP_S]
-            n = len(rows)
-            deg = lambda b: m59tel.scaled2("spark", b)          # linear in the byte
-            out["fired"].append(round(sum(deg(x[2]) for x in rows) / n, 1) if n > 5 else None)
-            out["without"].append(round(sum(deg(x[3]) for x in rows) / n, 1) if n > 5 else None)
-            out["moved"].append(round(sum(abs(deg(x[2]) - deg(x[3])) for x in rows) / n, 1)
-                                if n > 5 else None)
-        return out if any(v is not None for v in out["fired"]) else None
+    def read(self, track):
+        """{names: the two settings in words or None, blocks: [(number,
+        1 for B, IdleHealth or None)], means: [A's, B's]}."""
+        if not self.blocks:
+            return None
+        names, rows, sums = [None, None], [], [[0.0, 0], [0.0, 0]]
+        for n, setting, t0, t1 in self.blocks:
+            b = m59try.turn(n)
+            names[b] = m59try.words(setting)
+            rpm, steps = track.mean((t0 + self.DROP_S) * 1000.0, t1 * 1000.0)
+            sums[b][0] += rpm * steps
+            sums[b][1] += steps
+            rows.append((n, b, round(rpm * 50.0, 1) if steps >= self.LEAST else None))
+        return {"names": names, "blocks": rows,
+                "means": [round(a / k * 50.0, 1) if k >= self.LEAST else None for a, k in sums]}
 
 
 class State:
@@ -426,7 +397,7 @@ class State:
         self.engine_since = None
         self.grade = Grade()
         self.air = idleair.Track()      # whether the idle's air is learnt (idleair.py's rule)
-        self.sparks = Sparks()
+        self.trial = Trial()
         self.trial_at = None            # the idle's setting last heard (0x6B6's page 9)
         self.speed_mmh = 0
         self.idle_target = idledips.IDLE_NO_TARGET      # 0x288 b5, 10 rpm a step
@@ -513,7 +484,6 @@ class State:
                     and now - self.rpm_at <= ecuframe.RUN_GAP_S):
                 self.status_ran += now - max(self.rpm_at, self.status_at)
             self.rpm_at = now
-            self.sparks.speed(now, d[2] | d[3] << 8)
             if self.rpm > RUNNING_RPM:
                 if self.engine_since is None:
                     self.engine_since = now
@@ -632,11 +602,9 @@ class State:
             self.f1.update(two)
             if "trial_now" in two:
                 self.trial_at = now
+                self.trial.page(now, m59try.read(two["trial_now"], two.get("trial_block", 0)))
             if "spark" in two:
                 self._spark(two["spark"], now)
-                if page == busframes.FAST:
-                    self.sparks.frame(now, one["cyl"], two["spark"], self.f1,
-                                      self.f1.get("trial_now", 0) & m59try.MOST - 1)
             if "tune0" in two or "tune7" in two:
                 self._tune(two, now)
 
@@ -896,7 +864,7 @@ class State:
             # and the steps left (idleair.Track.state()); None on an image
             # that sends neither 0x6B6 nor 0x6B1
             "idleair": None if self.air.at is None else self.air.state(),
-            "law": self.law(now), "sparks": self.sparks.read(now),
+            "law": self.law(now), "trial": self.trial.read(self.grade.track),
             "table": self.table,
             "damage": self.damage, "damage_start": self.damage_start,
             "damage_first": None if self.damage_first is None else

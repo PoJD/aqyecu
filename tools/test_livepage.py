@@ -296,24 +296,40 @@ class TheTuning(unittest.TestCase):
                 self.assertRegex(text, rf"\b{name}:")
 
 
-class TheSparkWithoutTheLastTooth(unittest.TestCase):
-    """Release 11's spark beside the one fired, off the ECU's own formula."""
+class TheOrderOfTwoSettings(unittest.TestCase):
+    """The page's A and B while the ECU changes between them (the owner,
+    26/12/2026), and nothing there with no order running."""
 
-    def test_it_is_the_formula_read_back(self):
-        t = livepage.m59try
-        for before, off, place in ((3200, 40, 0), (3260, -30, 1), (3120, 25, 3), (3200, 0, 2)):
-            time = t.timed(before, 88, 78)
-            tooth = before / 4 + t.WHEEL[place & 1] / 4 + off / 4
-            fired = int((time + 48 * off / 4) * tooth / 125000)
-            old = livepage.without_tooth(fired, place, before, 88, 78, t.parse("tooth48"))
-            self.assertAlmostEqual(old, time * tooth / 125000 - 0.5, delta=0.6)
+    class Track:
+        """A track whose steps are 1 rpm in A's blocks and 2 in B's."""
+        def mean(self, a, b):
+            n = max(0, round((b - a) / 40))
+            block = int(a // 25600)
+            return (2.0 if livepage.m59try.turn(block) else 1.0), n
 
-    def test_at_setting_0_it_is_the_one_fired(self):
-        self.assertEqual(livepage.without_tooth(90, 0, 3200, 88, 78, 0), 90)
+    def feed(self, blocks, seconds=25.6):
+        t, trial = livepage.m59try, livepage.Trial()
+        one, two = t.parse("tooth48"), t.parse("tooth48+early30")
+        for k in range(round(blocks * seconds / 0.4)):
+            n = int(k * 0.4 // seconds)
+            trial.page(k * 0.4, t.read(t.RUNS | (two if t.turn(n) else one), n << 2))
+        return trial
 
-    def test_a_spark_at_the_limit_or_a_fast_engine_is_not_read(self):
-        self.assertIsNone(livepage.without_tooth(112, 0, 3200, 88, 78, 1))
-        self.assertIsNone(livepage.without_tooth(90, 0, 4400, 88, 78, 1))
+    def test_each_block_goes_to_its_own_setting(self):
+        got = self.feed(4).read(self.Track())
+        self.assertEqual(got["names"], ["tooth48", "tooth48+early30"])
+        self.assertEqual(got["blocks"], [(0, 0, 50.0), (1, 1, 100.0), (2, 1, 100.0), (3, 0, 50.0)])
+        self.assertEqual(got["means"], [50.0, 100.0])
+
+    def test_a_block_just_begun_has_no_figure(self):
+        got = self.feed(1.1).read(self.Track())
+        self.assertEqual(got["blocks"][-1], (1, 1, None))
+
+    def test_the_order_over_and_no_order_show_nothing(self):
+        trial = self.feed(2)
+        trial.page(60.0, livepage.m59try.read(49, 8))
+        self.assertIsNone(trial.read(self.Track()))
+        self.assertIsNone(livepage.Trial().read(self.Track()))
 
 
 class TheIdlesAir(unittest.TestCase):
