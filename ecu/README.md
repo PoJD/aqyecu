@@ -7055,7 +7055,7 @@ it is: *The idle's spark stabiliser and its air regulator*.
   released at 1,000–2,400 rpm, they move the spark 1 to 3° earlier (the desk), which
   the term does not: **the last tooth alone**.
 - **The lambda swing is out of it**: with none at all the slow swing would lose 14 %
-  and `IdleHealth` 0.8 (`docs/proposals.md` C51).
+  and `IdleHealth` 0.8 (C51 then; `docs/engine-health/plan.md`, *The next image*, 8).
 - **How it would show**: by C43, two minutes against two in one stop, where the same
   setting against itself differs by 1.9 %. The spark fired is on the bus, so a wheel's
   error put on the wrong half shows within a second.

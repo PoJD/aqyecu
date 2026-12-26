@@ -99,11 +99,11 @@ No write, nothing kept that day. The A/C off, every line at the car with `--rele
    --confirm --running --release 12`; driving off ends the order too.
 5. With the MFD back in after it: CylConfig said, and the pages photographed.
 
-## The next image — what goes into it, whenever one is planned
+## The next image — release 13, what goes into it
 
-*The owner*, 26/12/2026. **Not built before his word**: the same evening he asked for a
-proposal of everything else that makes sense beside these (`../proposals.md`, *Proposed for
-the next image*). These six go in:
+*The owner*, 26/12/2026; **his word on the whole of it the same evening: built at the desk
+as release 13**, the nine below. No write before the gate has passed it and the steps of
+its write stand here.
 1. **The trim's centre**: the image's own four 128 / 131 / 137 / 132 on 1 / 2 / 3 / 4 — read
    anew on the captures up to that day.
 2. **The trim's reach ±6** for ±4. **The converter with it, flashed the same day**: CylConfig
@@ -117,9 +117,13 @@ the next image*). These six go in:
    `tooth48` by itself and every other setting asked for over CAN as today, and set against
    it in an order. **The converter with it**: its parking brake's gesture asks for the
    image's own setting.
+7. **The clearing's frame taken only as eight received bytes.**
+8. **The lambda loop's jump at the idle 8** for 20.
+9. **The front probe's threshold as a setting of the idle's trial, off by itself**: 500 or
+   550 mV standing at the idle, set against the image's 435 mV in an order.
 
-When it is planned: the desk, the gate, the predictions, and the drive by the
-protocol, the pulls and the warm stop both.
+Then: the write, `firstlook.py`, the stand after the write, and the drive by the protocol,
+the pulls and the warm stop both.
 
 ## The ribbed belt's tensioner, filmed — at any warm standing idle, the phone alone
 
@@ -734,7 +738,70 @@ level cylinders**; what makes it cheap to carry:
   earlier end.
 - Should the order once more say **B rougher**, the byte is his to say again.
 
-**Predicted** (26/12, *reasoned*; made whole with `--expect` when the image is planned):
+**7, the clearing's frame** (was C21; the audit's A016.4). Every request of the fuel's, the
+tuning's and the trial's is taken only as eight received bytes; **the clearing's frame
+(`CLRFAULT`, bank 5, release 3's byte for byte) is taken whatever length the controller
+received**. All eight bytes are compared, so a frame of seven could pass only on a final
+`T` left in the object by a clearing before it, the engine stopped: a clearing nobody asked
+for, 032 and the readiness reset with the faults. Small and unlikely; the length is looked
+at (`CFG_3` against `8x`) before the key is compared.
+
+**8, the lambda loop's jump** (was C51). `0xA5E7`–`0xA5E8` `14 14` → `08 08`, 6 / 8 for 6 / 20:
+the third step the same way after 10 / 34 → 8 / 28 → 6 / 20 (`swing`, `swing6`), the last of
+which the loop's own rule foretold within a sixth.
+- *Modelled* (the idle's twin with the burn's scatter as the warm stops taught it,
+  `lab/calm.py`, two hours a rule, against release 12's rules): **the slow swing −8 %,
+  `IdleHealth` −1.5 %, the loop's turn 0.12 s longer; the weak strokes and the misfires
+  nothing** (+0.1 ± 0.9 %), which go with the mixture's mean and not with its swing (9).
+- A jump of 4 gives −10 % for twice the slowing. Not a smaller ramp: 4 / 4 or 4 / 14 make
+  the venting valve's test 8 % lean and more.
+- The two cells are the map's first row at the loads 30 and 35: rolling with the clutch in
+  under some 1,400 rpm they act as well, as at both steps before.
+- **Too small for one drive or one stop to show**: held to the loop's own figures
+  (`ecuframe.py --lambda`: the jump, the half cycles).
+
+**9, the probe's threshold** (was C56; `lab/README.md`, *Step 5*). **The burn at the idle
+goes with the mixture of its moment**: inside eleven stops the half turns with the lambda
+controller over its own level have 2.6 ± 0.5 weak strokes a thousand fewer than those under
+it, of 6.1; a network taught on what differs inside five minutes of a stop, and held to
+captures it never saw, has −9 ± 1 % of the weak strokes for 0.3 % richer, −23 ± 7 for 1 %,
++39 ± 8 for 1 % leaner; and the ECU's misfire counts are weak strokes, a third of them
+counted. `refuted.md` C39 read the same on 24/12 and stays settled for its lever, the hold,
+which buys the mean with a longer turn of the loop.
+- **The lever**: the voltage from which the controller takes the probe for rich, `0x71A9`
+  (125, 435 mV; 5 mV a count over 38; compared at `0x4C71`). Higher, rich is seen later and
+  lean sooner, and the turn is no longer. That byte is the loop's at every load, so **it is
+  a setting of the idle's trial** (`m59try.py`): `rich500` and `rich550`, the compare given
+  138 or 148 while the car stands at the idle with the pedal let go, 125 everywhere else and
+  by itself. The setting's bit 6; with it bit 2 chooses between the two, and without it
+  is `half` as on release 12.
+- **What it gives** (*modelled*, the same twin): at +0.27 % the weak strokes −7 ± 1.5 %, the
+  misfires −6, `IdleHealth` and the steps nothing, the slow swing +1; at +0.53 % −14 ± 2.5,
+  −9, +0.6 and +2. With the jump at 8 beside it (8): −15 % of the weak strokes, −12 of the
+  misfires, `IdleHealth` −1.5, the slow swing −7. The two add; neither is much.
+- ***Not known*, and only the car says: what shift a threshold makes on this probe.** It is
+  a switch — 435 to 550 mV in 10 ms — so by the crossings alone 550 mV is +0.07 %. But at
+  this idle its rich half turns reach 655 mV at the median and 590 at the lower quarter:
+  16 % never reach 550 mV, and each of those is a turn in which the controller goes on
+  adding fuel — more shift, and a swing less even. The twin's probe is slower and has +0.5 %
+  for 550 mV (`lab/calm.py --probe`).
+- *Against*: **a threshold the probe does not reach is a loop that runs rich to its limit**,
+  and the plateau falls with a cool exhaust and an old probe — so never over 550 mV, and
+  only standing at the idle, where the rear loop's integrator rests. More carbon monoxide
+  at the idle (*general*; the emissions test reads it there; *not measured*), the idle's
+  fuel up by the shift, and 032's idle cell would follow a setting that was kept: **nothing
+  of it is kept before an order has shown the shift**.
+- **How it is read**: `--try tooth48+early30 tooth48+early30+rich550` in one stop.
+  `abtest.py` reads the four figures, and **the controller's mean under each is the shift
+  itself**. A tenth of the weak strokes at two errors takes some five hours of alternation
+  (`138`'s 24 minutes told the falls over 8 rpm to ± 18 %).
+
+**Why the pulls and the warm stop both**: the row at 5,000 rpm is full throttle's, the fuel
+for 4 the drive's at a light pedal, everything else the idle's.
+
+**Predicted** (26/12, *reasoned*; on the drive by the protocol `--before 136 --expect grade=
+common_all= rpm= fuel_lh= air= advance= hunt_rpm= lambda= --record release13`: the image by
+itself moves nothing of these past what one drive shows):
 - the trim: no byte at its reach for ten minutes together; the four's distance from their
   targets over the warm stop under 0.11 of a unit, 0.158 on `136`–`138`. `IdleHealth`: nothing one
   drive shows.
@@ -748,6 +815,17 @@ level cylinders**; what makes it cheap to carry:
   smaller and "no difference" the likeliest verdict; the first cold start's misfires and
   its cold minutes' grade as on `136`. *Miss*: `tooth48` the calmer by more than its error,
   or a cold idle plainly rougher — then `--stand tooth48`.
+- the loop's jump: the slow swing 6 to 8 % smaller, which one drive does not show
+  (`hunt_rpm=`); **the jump itself a fifth to two fifths of release 12's and the half
+  cycles some 0.1 s longer** on `ecuframe.py --lambda`, which it does. *Miss*: the loop's
+  turn longer by 0.3 s and more, or the venting valve's test leaner than on `134`.
+- the ECU's misfires at the warm stop (*reasoned*: 0.73 a minute with the four level on
+  `135`, 2.35 on `136` with 2 at its reach): under 1.5 a minute. *Miss*: 2.35 and over.
+- the threshold, off by itself: nothing. In an order, `rich550` against none: the
+  controller's mean 0.07 to 0.5 % higher under it, the steps and `IdleHealth` no different
+  in one stop. *Miss*: the controller at its limit, or the slow swing a fifth larger — the
+  threshold is over this probe's plateau, and 500 mV is tried in its place.
+- the clearing's frame: nothing on the car; `ecuclear.py --confirm` clears as before.
 
 ## Release 11 — why, and how it is read
 

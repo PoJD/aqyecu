@@ -1205,7 +1205,9 @@ warm stop where the trim has levelled the four first, no write (H13); nothing is
 until then. **The next image's contents are his since 26/12** (`plan.md`, *The next image*:
 the trim's centre and a reach of 6, a quicker trim, the spark at 5,000 rpm a step back, a
 little fuel back to 4 and, since that evening, the injection's end thirty teeth earlier as
-the image's own setting), not built before his word. **Beside it, at any warm standing
+the image's own setting, the clearing's frame held to its length, the lambda loop's jump at
+8 and the front probe's threshold as a setting to try): **release 13, being built at the
+desk on his word**, not written before the gate has passed it. **Beside it, at any warm standing
 idle, the ribbed belt's tensioner filmed while the lights and the rear window's
 heating are switched five times** (*the owner*, 24/12; the phone alone). **The converter is on 9.0 since the evening of 25/12, the display on its file with it**
 (*the owner*: all in order; 8.0 from the night before until then, 7.4 before that, 7.5 never
@@ -2029,7 +2031,7 @@ marked; `weakcontext.py`'s `offsets`, `detrended`, `phase_bins`;
   loop the wrong way, its oxygen read as lean, and nothing follows: another
   comes within three seconds after 20.8 % of them and after 19.7 % of any other
   stroke. The ordinary venting, the rear loop and the probes' heaters have no
-  part. What is left of it: `../proposals.md` C51.
+  part. What is left of it: `plan.md`, *The next image*, 8 (was C51).
 
 **Every stroke named: one weak cylinder, and it is 3** (12/11, the third
 research; `tools/cylscan.py`; *Naming the cylinder*). Per cent of one

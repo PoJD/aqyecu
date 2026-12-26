@@ -199,21 +199,15 @@ cylinder 4 (was C41): `engine-health/plan.md`, *The next image*. **No image is m
 them alone**, and none without his word. C50 closed by him (*Declined*, below). C21 may go
 with them: his word is asked when the image is planned. C47, C49, C51, C52 and C53: no new need seen on the drive.
 
-**Proposed for the next image, 26/12 evening** (*the owner*: every proposal that makes
-sense into it with those, **the injection's end thirty teeth earlier as the image's own
-setting** — that one is his word and `engine-health/plan.md`'s sixth since; the orders go on
-on the new image). Section C read for it, **his word on each asked**:
-- **In, proposed**: **C21** (three instructions in bank 5); **C51 as a jump of 8 in the
-  map** (`0xA5E7`–`0xA5E8` `14 14` → `08 08`: the third step the same way after `swing` and
-  `swing6`, no code; too small for a drive or a stop to show, held to the loop's own
-  figures); **C56 as a setting of the trial, off by itself** (the threshold at 500 or
-  550 mV standing at the idle: two bits of the setting, bit 6 and `half`'s, which is no
-  candidate and would go; code in the lambda controller, the largest new piece, left out
-  without holding the image up if the desk finds anything).
-- **Not in, each open as it stands**: **C47** (a summer's; no need seen at 60 °C on `135`),
-  **C49** (it moves the cells in which cylinder 4's fuel is to be read, and the released
-  pedal's spark earlier again, S31), **C52** (its model failed its one test), **C53** (no
-  hang seen with the idle air learnt).
+**The next image planned, 26/12 evening** (*the owner*: every proposal that makes sense
+into it with those, the injection's end thirty teeth earlier as the image's own setting;
+then his word on the set proposed). **Taken into `engine-health/plan.md`, *The next image*,
+release 13, and gone from this list**: the injection's end (6), **C21** (7), **C51 as a jump
+of 8 in the map** (8), **C56 as a setting of the idle's trial, off by itself** (9). **Not in
+it, each open as it stands**: **C47** (a summer's; no need seen at 60 °C on `135`), **C49**
+(it moves the cells in which cylinder 4's fuel is to be read, and the released pedal's
+spark earlier again, S31), **C52** (its model failed its one test), **C53** (no hang seen
+with the idle air learnt).
 
 **Read against what is sold** (*the owner*, 22/12 night: the converter,
 the display and the ECU's images held against the vent gauges, trip
@@ -526,19 +520,6 @@ estimate**, read off its odds (*The review of 10/12*).
 
 ## C. The engine ECU — its code and its images
 
-### C21. The clearing's frame held to its length
-
-*New 21/12 night, from the audit's A016.4.* `…-tel8` from release 5 takes
-a request (`F…`) only as eight received bytes; **the clearing's frame
-(`CLRFAULT`) is still taken whatever length the controller received**
-— its code is bank 5's, release 3's byte for byte, kept so on purpose.
-All eight bytes are compared, so a frame of seven could pass only on a
-final `T` left in the object by a clearing before it, the engine
-stopped: a clearing nobody asked for would reset 032 and the
-readiness. **Small and unlikely**; three instructions in bank 5
-(`CFG_3` against `8x` before the key is compared) the next time that
-bank is opened for something else — not an image of its own.
-
 ### C47. The idle's spark given back on warm intake air
 
 *New 24/12.* A curve on the intake air takes spark off with the pedal released:
@@ -574,25 +555,6 @@ held, −0.9 ± 0.7, so **−1 to −3 %**).
   (S31).
 
 **A rider at the most, never an image of its own.**
-
-### C51. The lambda loop's jump cut to a fifth
-
-*New 24/12; what is left of C42's swing.* The idle's jump `0xA5E7`–`0xA5E8` `14 14` → `04
-04` (6 / 4 for 6 / 20): the cycle a third slower, **the slow swing −9 ± 3 %, `IdleHealth`
-−0.6**, the return from a real error 2.6 s for 2.2 (*modelled* on the loop's own rule,
-which gave the step from 10 / 34 to 6 / 20 within a sixth; the idle's twin has −6, and
-beside C42 −20 for −13 — asked again 25/12 beside the law as the car bore it out, the
-same; the law alone took 23 ± 16 % off the slow swing on `135`). Not a smaller ramp — 4 / 4 or
-4 / 14 make the venting valve's test 8 % lean and more (C44). Two hours of C43's
-alternation to see it. **Only as a rider**, and only while a stop is being alternated
-anyway.
-
-**Asked again 26/12 of the twin with the burn's scatter as the stops taught it**
-(`lab/calm.py`; `lab/README.md`, *Step 5*), the jump at 12 / 8 / 4: the slow swing −6 /
-−8 / −10 %, `IdleHealth` −1.0 / −1.5 / −1.2 %, the loop's turn +0.04 / +0.12 / +0.23 s —
-and **nothing for the weak strokes or the misfires** (+0.1 ± 0.9 %), which go with the
-mixture's mean and not with its swing (C56). **A jump of 8, `14 14` → `08 08`, does four
-fifths of it for half the slowing.**
 
 ### C52. The air let go more slowly as the pedal is released
 
@@ -630,55 +592,10 @@ until the speed has once been under the target. Where it has, the same hang swin
 **Not now**: only beside another change, and only if a car with its idle air learnt
 still hangs.
 
-### C56. The idle a quarter of a per cent richer, by the front probe's threshold
-
-*New 26/12* (*the owner's* task of the day: what more in the code or the maps would calm
-the idle, by simulation, nothing dismissed at the edge of the noise, several together;
-`lab/README.md`, *Step 5*). **The burn at the idle goes with the mixture of its moment**:
-inside eleven stops the half turns with the lambda controller over its own level have
-2.6 ± 0.5 weak strokes a thousand fewer than those under it, of 6.1; a network taught on
-what differs inside five minutes of a stop, and held to captures it never saw, has **−9 ±
-1 % of the weak strokes for 0.3 % richer, −23 ± 7 for 1 %, +39 ± 8 for 1 % leaner**; and
-the ECU's misfire counts are weak strokes, a third of them counted. `refuted.md` C39 read
-the same on 24/12 and stays settled for its lever, the hold, which buys the mean with a
-longer turn of the loop.
-
-**Another lever**: the voltage from which the controller takes the probe for rich,
-`0x71A9` (125, 435 mV; read at `0x4C71`). Higher, rich is seen later and lean sooner, and
-the turn is no longer.
-
-- **The change**: a byte — 138 / 148 for 500 / 550 mV — but that byte is the loop's at
-  every load. **Right is a setting of the idle's trial** (`m59try.py`): a bit that gives
-  the compare the other threshold while the car stands at the idle, so that the ECU sets
-  it against 435 mV block by block. `abtest.py` reads the four figures, and **the
-  controller's mean under each is the shift itself**, in one stop.
-- **What it gives** (*modelled*: the idle's twin with the burn drawn as that network
-  says, two hours a rule): at +0.27 % the weak strokes −7 ± 1.5 %, the misfires −6,
-  `IdleHealth` and the steps nothing, the slow swing +1; at +0.53 % −14 ± 2.5, −9, +0.6
-  and +2. **With the loop's jump at 8 beside it (C51)**: −15 % of the weak strokes, −12 of
-  the misfires, `IdleHealth` −1.5, the slow swing −7. The two add; neither is much.
-- ***Not known*, and only the car says: what shift a threshold makes on this probe.** It
-  is a switch — 435 to 550 mV in 10 ms — so by the crossings alone 550 mV is +0.07 % and
-  600 mV +0.15. But at this idle its rich half turns reach 655 mV at the median and 590 at
-  the lower quarter: 16 % never reach 550 mV and 29 % never 600, and each of those is a
-  turn in which the controller goes on adding fuel — more shift, and a swing less even.
-  The twin's probe is slower and has +0.5 % for 550 mV (`lab/calm.py --probe`).
-- *Against*: **a threshold the probe does not reach is a loop that runs rich to its
-  limit**, and the plateau falls with a cool exhaust and an old probe — so never over
-  550 mV, and only standing at the idle, where the rear loop's integrator rests and its
-  proportional part takes a tenth of a per cent back. More carbon monoxide at the idle
-  (*general*; the emissions test reads it there; *not measured*), and the idle's fuel up
-  by the shift.
-- **To see it**: the shift in one stop; a tenth of the weak strokes at two errors takes
-  some five hours of alternation (`138`'s 24 minutes told the falls over 8 rpm to ± 18 %).
-
-**A rider of the trial's code at the most**, with C51's jump and the injection's end, on
-an image that alternates anyway.
-
 **What no image can do**: for a seat, a guide or a ring the software
 only moves the margin — the fuel, the spark, the swing, the detection
 gate already have. **A higher idle and a richer mean were tried or
-settled** (`refuted.md` D9, C39; the mean by another lever is C56). And a mask has a price if the cause
+settled** (`refuted.md` D9, C39; the mean by another lever is the next image's, `engine-health/plan.md`). And a mask has a price if the cause
 is an exhaust valve that does not seat: it stays hot where it leaks
 and can burn its seat in time (*general*), whatever the idle feels
 like — the spring's session (`plan.md` Step 3, B) is what reads that.
@@ -1033,7 +950,7 @@ foretold a capture it had not seen worse than no network; asked only what moves 
 five minutes of a stop it is right on 13 to 16 of 17 captures left out** — and what it
 knows is the mixture: 0.3 % richer for −9 ± 1 % of the weak strokes. The twin took it
 at every burn (`idletwin.run()`'s `luck`) and a rule for the front probe's threshold;
-what the search found is C51's jump at 8 and C56. The tank's venting does nothing to the
+what the search found is the loop's jump at 8 and the probe's threshold (C51 and C56 then; `engine-health/plan.md`, *The next image*, 8 and 9, since that evening). The tank's venting does nothing to the
 burn, a cylinder's own fuel cannot be read off the trim's own steps, and of the
 injection's end the network cannot say what `abtest.py` can.
 
