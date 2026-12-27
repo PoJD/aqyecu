@@ -388,6 +388,10 @@ if it is the drive, neither of the old ones was it, and **the belt's tensioner,
 which was not renewed** (`vehicle-history.md`), is what is left to look at. A film
 costs nothing and can speak for that or against it; nothing on the car is changed by
 it, so no drive follows.
+**On release 13 the load's part is most of what is left** (27/12 night, `140`–`142`):
+`IdleHealth` 23.6 with the fan off and 15.4 with it on, the ECU's misfires 1.04 and
+0.22 a minute (`open.md` S3, *What is left at the idle on release 13*) — the film
+bears on S3's count now, and not on the idle's grade alone.
 
 - **Slow motion**, because the engine fires 26 times a second at this idle: at 30
   frames a second a shiver of that rate shows as a slow sway or as nothing.

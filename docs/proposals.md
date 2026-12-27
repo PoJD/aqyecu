@@ -29,7 +29,7 @@ at home. A symptom or hypothesis by its number (S1, H13) is `open.md`'s.
 
 ---
 
-## Where the work stands, and what holds it up — 26/12/2026
+## Where the work stands, and what holds it up — 27/12/2026
 
 **The image in the ECU holds the symptom, not the cause**:
 `…-air2-target-closed-cut-cap-tooth-early-vent-tel9`, release 13 (written 26/12), a fuel factor for each cylinder,
@@ -80,6 +80,19 @@ it comes the spring's session (`plan.md` Step 3).
 
 **A1 and A2 — not now** (*the owner*, 18/12): they do not draw him for
 the moment. The rest stands as proposed.
+
+**Every symptom read anew, 27/12 night** (*the owner*: S1 and S3 first, the ECU's
+part looked for again, with the simulators; `engine-health/open.md`, *Where it
+stands*). **No new proposal for the ECU came of it**, and the reason is the finding:
+what release 13 still counts at the warm idle comes at random, goes with nothing the
+ECU does, and four fifths of it leaves with the electrical load on — **A8**, and the
+tensioner's film in the plan, are the only steps here that bear on that count. *Looked
+at and dropped, each for a reason in the same place*: the last tooth's law weaker (a
+twentieth of the counts for a fifth of the calm), another four for the idle (a tenth),
+a load the ECU could switch itself (it has none of any size: the fan is not its own,
+the coils' charge and the probes' heaters are an ampere or two), and the roughness's
+other trend, the median the code keeps beside the one it uses (a change of the
+detection, which is no cure — *the owner*).
 
 **The whole engine, not the idle alone** (*the owner*, 22/12: the aim is
 this ECU brought to this engine over all of its running, and not
@@ -438,8 +451,14 @@ two was it.**
   freewheel turns one way only.
 - **What it would give**: with the loads on at all times the display would stand
   over 50 for 2.6 % of the warm time and not 26, over 60 for 0.8 and not 4
-  (*modelled*, the recordings run again). **Worth it if the film names the drive or
-  leaves it open.**
+  (*modelled*, the recordings run again). **On release 13 the load takes more of
+  what is left than on any image before it** (27/12 night, `140`–`142`, 45 runs of the
+  fan): `IdleHealth` 23.6 → 15.4 and **the ECU's misfires 1.04 → 0.22 a minute of warm
+  idle**, four fifths of them, at every supply, intake air and time stood
+  (`engine-health/open.md` S3, *What is left at the idle on release 13*). So this is
+  the one test left that bears on S3's count itself, and a cure of it would still
+  leave some five counts in a stop of the protocol, not none. **Worth it if the film
+  names the drive or leaves it open.**
 - **A cure is read with `tools/loadstep.py`** on a captured warm stop of ten minutes
   and more, **the same loads on as before it**: the fan's step gone (the ratio 1, now
   0.83) *and* the scatter with the fan off come down to what it is with it on, 2.0 to
@@ -1376,6 +1395,12 @@ with its figures: [this file at 9dfa373](https://github.com/PoJD/aqyecu/blob/9df
   of the speed, which the ECU's roughness and its misfire counts are made of, grows by
   +1 / +3 / +5 / +8 %. A point or two is under what an order of 25 minutes tells apart
   (± 2.5 %). Both settings stay in release 12 for the day a reason comes.
+  **Asked again 27/12 with the ECU's own formula** (`engine-health/open.md` S3, *What
+  is left at the idle on release 13*; that "turn of the speed" stood in for the
+  roughness and read it a quarter of its size): at 32 / 48 / 64 µs a rpm the
+  roughness's scatter + 8 / + 13 / + 19 % and the evaluations four units over a
+  cylinder's mean × 1.19 / 1.25 / 1.27 of release 11's. A weaker law gives back a
+  twentieth of the counts for a fifth of the calm: **still no reason to try either.**
 - **The last tooth's law off the idle — for the misfires and the knock in driving**
   (*the owner's* question, 25/12). *The misfires*: of 148 counted with the car moving
   on 46 captures, 110 came within a second of the closed throttle's flag turning, 87 %

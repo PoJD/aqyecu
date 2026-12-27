@@ -249,6 +249,31 @@ that; in cool intake air, the first minutes after a drive, it reads 25 for 33 to
 ever ran in an order under 30 °C. **The order that tells is in the plan** (*the owner*,
 27/12; `plan.md`, *Then*).
 
+**Every symptom read anew, S1 and S3 first** (27/12 night, *the owner's* request,
+some two weeks and several images after the last such reading; the recordings, the
+listing, the desk and the twin; no drive, nothing on the car):
+- **What the ECU still counts at the warm idle is random, and four fifths of it goes
+  with the electrical load** (S3, *What is left at the idle on release 13*): 1.04 a
+  minute with the radiator fan off, 0.22 with it on, `IdleHealth` 23.6 and 15.4; tied
+  to nothing else the ECU does — not the venting, the regulator, the load, the loop's
+  half, the time stood. The fan's part is the same at every supply, intake air and
+  time stood (S1, *The electrical load*). **The belt's drive, or whatever of the
+  alternator it is, is now the largest thing between this idle and a closed S3**; with
+  it cured the count would be some 0.2 a minute, not nought.
+- **The rest is 1's and 2's**: 54 of the 71 counts; 3, at seven per cent more fuel, is
+  the calmest of the four. No other four would take more than a tenth of them.
+- **The ECU's roughness read to the formula** (`../../ecu/README.md`, *Misfire
+  detection*, *The roughness itself*): a fall the next two strokes make good reads a
+  third more than one that stays, which is the whole of why the last tooth's law
+  calms the crank and counts no fewer. The idle's twin reads its own crank that way
+  since (`tools/idletwin.py`); a weaker or a stronger law is worth a twentieth of the
+  counts at most, either way.
+- **Nothing found in the ECU that would take what is left** without touching the
+  detection, which is no cure (*the owner*). `../proposals.md`: A8 re-read on release
+  13, nothing new in section C.
+- **No symptom and no hypothesis added, the ranking unchanged**: that 3 is quiet says
+  what its fuel masks, not that its cause is gone.
+
 **Before it — release 12's captured drive, and the injection's end tried ten and
 thirty teeth earlier** (25/12 21:34 to 26/12 00:17, `136`–`138`, 69 km; `idle-log.md`).
 - **The idle as calm as it has been read behind a drive** (S1, *The protocol's stop on
@@ -1879,6 +1904,30 @@ by itself, 18 to 20 s in every 75 to 110, inside one stop. Over 170 such turns i
   inside 51 s: the switching the jump (*reasoned*), the load the calm. The 10 to
   21 seen on the display is the loaded engine's alone: in 225 minutes with the A/C
   off it never reached 20 on a capture.
+- **On release 13 it is as large, and it goes neither by the supply, nor by the heat,
+  nor by the time stood** (27/12 night; `140`–`142`, `tools/loadstep.py`, 45 runs of
+  the fan): a stroke's scatter **× 0.857 ± 0.008**, `IdleHealth` **23.6 → 15.4**, the
+  falls over 8 rpm 2.22 → 0.69 a thousand, **the ECU's misfires 1.04 → 0.22 a minute**
+  (3 for 66; the windows moved by 30 and 45 s: 1.07 and 1.07 — S3, *What is left at
+  the idle on release 13*). Over 145 runs of the fan on `120`–`142` (scratch script;
+  the scatter with the fan on over that of the 20 s before it):
+
+  | the supply before the fan, V | 12.9 | 13.1 | 13.2 | 13.4 | 13.5 | 13.6 |
+  |---|---|---|---|---|---|---|
+  | runs | 30 | 12 | 45 | 32 | 20 | 6 |
+  | the scatter before, rpm | 2.28 | 2.21 | 2.43 | 2.45 | 2.57 | 2.50 |
+  | on over before, ± one error | 0.84 ± 0.01 | 0.88 ± 0.02 | 0.83 ± 0.01 | 0.85 ± 0.01 | 0.82 ± 0.02 | 0.92 ± 0.04 |
+  | the supply's step with the fan, V | −0.07 | −0.11 | −0.14 | −0.15 | −0.14 | −0.14 |
+
+  and by the intake air, 20 / 30 / 39 / 50 / 58 / 64 °C, 0.85 / 0.86 / 0.85 / 0.83 /
+  0.83 / 0.84; by the minutes stood, 2 / 7 / 15 / 23 / 36, 0.86 / 0.84 / 0.84 / 0.84 /
+  0.79. **The calm of a heat-soaked stop and the load's calm are two things, and they
+  add**: hot, at 12.9 V, the fan still takes its sixth. **Tried as a reading and
+  dropped: the alternator's regulator at the end of its range** — it would have the
+  fan add nothing where the supply is lowest, and with the fan on the supply stands
+  0.5 V and more over a resting battery's, so the alternator still carries the car
+  (*reasoned*). The low supply of a hot stop is the regulator's own way with heat
+  (*general*).
 - **It did not come nor go with the renewal of 8/12** (the alternator, the
   ribbed belt, the pump): −12.4 ± 0.7 on `19`–`62`, −13.6 ± 0.7 since. **If it is
   the belt's drive, then neither the old belt nor the old alternator was it.**
@@ -4109,6 +4158,83 @@ rougher**:
   of them within 0.6 s of a turn of the closed throttle's flag, as before.
 - ⚠ **S3's closing rule reads 014**, which counts on this roughness: under the law the
   same engine stands a little further from a zero. The rule is the owner's.
+
+**What is left at the idle on release 13 — taken apart** (27/12 night, *the owner's*
+request: all the symptoms read anew, S1 and S3 first, with the simulators; `140`–`142`,
+81 minutes of warm standing idle, 71 counts of the ECU; `lab/strokes.py`'s tables,
+`tools/loadstep.py`, `tools/misfthreshold.py`, the original's listing and the desk,
+scratch scripts; *measured* unless marked).
+
+- **The counts come at random, and go with nothing the ECU does.** In windows of 30 s
+  their variance over their mean is 0.90, 0.82 and 0.99 on the three stops, a plain
+  chance's 1 (release 12's three: 1.22, 1.34, 1.42). A minute of warm idle with the
+  fan off: with the tank's venting shut 1.08, opened to a fifth 1.17, wider 0.91; by
+  fifths of the idle regulator 0.86, 1.40, 1.07, 1.11, 0.60; by quarters of the load
+  0.71, 1.30, 1.42, 0.80; in a stop's first minute 1.00, its second and third 0.88,
+  to the seventh 0.87, to the fifteenth 1.08, to the twenty-fifth 1.04. Fan on or
+  off: with the lambda controller on its lean side 0.74, on its rich 0.98 — **the
+  lean half's surplus is gone** with the jump of 8 (release 12: 3.78 and 2.58). Only
+  the air under the bonnet still tells: 1.23 with the intake air under 30 °C, 0.90 at
+  30 to 50, 0.79 over 50.
+- **The electrical load takes four fifths of them.** With the radiator fan off **1.04
+  a minute** (66 in 63.7 minutes), with it on **0.22** (3 in 13.9); the same windows
+  moved by 30 and 45 s read 1.07 and 1.07 for 0.85 and 0.79. Evaluations of 4 units
+  and over 0.71 → 0.13 a thousand, the roughness's scatter 1.00 → 0.85 of a unit.
+  By `loadstep.py`, 45 runs of the fan: a stroke's scatter **× 0.857 ± 0.008**,
+  `IdleHealth` **23.6 → 15.4**, the falls over 8 rpm 2.22 → 0.69 a thousand (S1, *The
+  electrical load*). It was 1.32 → 0.80 a minute on `94`–`132` and 3.58 → 1.51 on
+  release 12: **as the images took the other parts away, what the load takes became
+  most of what is left.** With a load on at all times this image would count some 0.2
+  a minute — five in a stop of the protocol, **and not nought**.
+- **By cylinder, 1 / 2 / 3 / 4: 30 / 24 / 5 / 12 counts**, the crank's own strokes 8
+  rpm and more under their forecast 2.95 / 2.03 / 0.95 / 1.11 a thousand, the bytes
+  131 / 128 / 139 / 131. **3, the cylinder this file is about, is the calmest of the
+  four at seven per cent more fuel than the others' mean; what is counted is 1's and
+  2's.** Another four would not mend it: by the fuel's own fit (`cylfuel.py model`: a
+  per cent of fuel takes 18 / 38 / 40 / 22 % of a cylinder's weak strokes) the best
+  four, 1 and 2 some 1.2 and 1.9 % richer for 3 and 4 some 1.2 and 1.8 % leaner, would
+  count 13 % fewer, less than a stop's own scatter (*reasoned*).
+- **The threshold is 4 units flat** (`misfthreshold.py`, `140`, `A6` 24–31): 20 of 20
+  evaluations of 4 units counted, 4 of 4 of 5, none of 153 of 3 — the second level
+  (× 0.45 while the engine shakes) is never in force at the warm idle.
+- **What the roughness is, exactly, and what the last tooth's law does to it**
+  (`../../ecu/README.md`, *Misfire detection*, *The roughness itself*: the listing, and
+  held at the desk to 0.6 of a word). A stroke's reading is its segment's time less
+  the one before, less a quarter of what the segment two after has over the one two
+  before; a segment the 180° from 42° after a dead centre. **A fall that stays reads
+  three quarters of itself, one made good by the next two strokes all of it** — and
+  to make it good at once is what the law is for. On the car, each evaluation set on
+  its own stroke (in the tables it shows eight half turns later), fan off:
+
+  | | release 11's idle (`120`–`132`) | the law, release 12 (`136`, `137`) | release 13 |
+  |---|---|---|---|
+  | strokes 8 rpm under their forecast, a 1,000, cylinders 1 / 2 / 3 / 4 | 6.2 / 7.5 / 5.6 / 3.9 | 5.6 / 3.8 / 4.9 / 3.2 | 3.0 / 2.2 / 0.6 / 1.1 |
+  | of those, read 3 units and more over the cylinder's mean | 30 / 33 / 38 / 38 % | 66 / 32 / 63 / 65 % | 68 / 46 / 62 / 48 % |
+  | evaluations 3 units over the mean, a 1,000 | 4.4 / 5.1 / 3.7 / 3.5 | 12.6 / 6.0 / 9.3 / 6.1 | 8.8 / 6.3 / 2.9 / 2.7 |
+  | all four, the fan on too: the scatter about the mean, units | 0.87 | 1.03 | 0.96 |
+  | … 4 units over the mean, a 1,000 | 0.66 | 1.27 | 0.59 |
+
+  **Under the law a deep stroke is read over the line about twice as readily** — a
+  third of them before, a half to two thirds since — **so fewer deep strokes are no
+  fewer counts** (*The roughness under the last tooth's law*, above, had it as
+  *reasoned*: "the turn behind a fall is sharper"; it is the formula's trend). On
+  release 13 the deep strokes are a third of release 11's, and what is read over the
+  line is back where it was on 3 and 4, and still twice it on 1.
+- **A weaker law would not buy the counts back** (*modelled*; `tools/idletwin.py`, which
+  reads its own crank by the ECU's formula since this day): at 32 / 48 / 64 µs a rpm the
+  roughness's scatter + 8 / + 13 / + 19 % and the evaluations four units over the mean
+  × 1.19 / 1.25 / 1.27 of release 11's, for steps 11 / 14 / 16 % smaller. From 48 to 32
+  a twentieth fewer counted for a fifth of the calm; the twin has two thirds of the
+  car's price (+ 19 %, and nearly twice the evaluations four over on release 12), so
+  the car's own saving would be under a tenth. `tooth32` stays what it was, a setting
+  with no reason to try it.
+- **So, at the warm idle, S3 stands on two things no map holds** (*reasoned*): the
+  torque that goes with the alternator's load (S1; `../proposals.md` A8, the film of
+  the tensioner in `plan.md`), four fifths of the counts; and under it burns that fall
+  short at random on 1 and 2, a fifth, which the fuel, the spark's place, the swing,
+  the venting and the injection's end have each been tried on. **Nothing found in the
+  ECU that would take either without touching the detection**, which is no cure (*the
+  owner*, 27/12).
 
 **The misfires counted while driving** (25/12, *the owner's* question: could the
 last tooth in the spark help in driving too — the misfires, the knock; every capture
