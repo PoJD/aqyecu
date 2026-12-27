@@ -1,6 +1,6 @@
 # R6 and C14 · resume here
 
-Snapshot `tel8-r6-20261222` · 23/32 completed · 0 in progress · 0 blocked.
+Snapshot `tel8-r6-20261222` · 23/32 completed · 3 in progress · 0 blocked.
 
 Read [SPEC.md](SPEC.md) before resuming. Run from the repository root.
 
@@ -8,9 +8,13 @@ Read [SPEC.md](SPEC.md) before resuming. Run from the repository root.
 
 `python3 -I docs/audit/engine-health/work/scripts/queue.py next`
 
-**Next: E08 · Review front probe and calibration evidence**
+**In progress · E08 · Review front probe and calibration evidence** · started 2026-12-27 02:47:19 CET
 
-Check sampling, calibration intervals, stale values and comparability with tel7. Describe limits on cylinder attribution and record evidence gaps.
+**In progress · X01 · Verify converter compatibility** · started 2026-12-27 02:47:19 CET
+
+**In progress · X05 · Review host confirmation and diagnostic evidence** · started 2026-12-27 02:47:19 CET
+
+Waiting for active tasks to finish.
 
 [Task definitions](tasks/queue.json) · [Inputs](MANIFEST.json) · [Findings](findings/INDEX.md) · [Prior work](INVENTORY.md)
 
@@ -37,13 +41,13 @@ Check sampling, calibration intervals, stale values and comparability with tel7.
 | [E05](results/E05.json) | done | Review CAN recovery and timing | E04 |
 | [E06](results/E06.json) | done | Review fuel and lambda interactions | E03 |
 | [E07](results/E07.json) | done | Review spark, temperature and protection paths | E01 |
-| E08 | ready | Review front probe and calibration evidence | E05 |
+| E08 | **in progress** | Review front probe and calibration evidence | E05 |
 | [E09](results/E09.json) | done | Review offline write and rollback checks | S02, E04 |
-| X01 | ready | Verify converter compatibility | D01, E05 |
+| X01 | **in progress** | Verify converter compatibility | D01, E05 |
 | X02 | waiting | Review the brake gesture and trim state | X01, E03 |
 | X03 | waiting | Verify display semantics end to end | X01 |
 | X04 | waiting | Check live reporting and regression coverage | X02, X03 |
-| X05 | ready | Review host confirmation and diagnostic evidence | S01, E05 |
+| X05 | **in progress** | Review host confirmation and diagnostic evidence | S01, E05 |
 | [V01](results/V01.json) | done | Reconcile recorded evidence | P01, D01, D02, D03, C01, C02, C03, R01, R02, R03 |
 | V02 | waiting | Reconcile implementation and interfaces | S01, S02, S03, E01, E02, E03, E04, E05, E06, E07, E08, E09, X01, X02, X03, X04, X05, I01, V01 |
 | V03 | waiting | Independent challenge | V01, V02 |
