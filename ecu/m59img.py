@@ -1368,7 +1368,10 @@ CYL_RECIPES = os.path.join(os.path.dirname(os.path.abspath(__file__)),
 # both rows under 1,480 rpm whole --
 # everything of `from` but its frames' code; `sets` the numbered
 # corrections 1, 2 ... in the flash (set 0 is always nought), a cell left
-# out 0; `default` the set a start without a kept one takes.
+# out 0; `default` the set a start without a kept one takes. `"target":
+# {"1": UNITS, ...}` gives the trim its targets anew, whole, in the place
+# of `from`'s (release 15, the owner, 27/12/2026: the same four words at
+# `TEL8_TARGET_AT`, the code as it is).
 TUNE_RECIPES = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                             "tune_recipes.json")
 TEL9_CODE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "tel9_code.json")
@@ -1454,6 +1457,8 @@ def tune_recipe(entry, recipes):
                              "from": entry["from"], "release": release}, recipes)
         if fuel is not None:
             base["cylfuel"] = fuel_moved(base["cylfuel"], fuel)
+    if entry.get("target") is not None:       # the trim's target, anew: four words
+        base = dict(base, target=target_of(entry["target"]))
     sets = m59tune.sets_of(entry.get("sets", []))
     default = entry.get("default", 0)
     m59tune.data_bytes(sets, default)         # refuses a step out of its limits
@@ -1468,6 +1473,21 @@ def tune_recipe(entry, recipes):
     return dict(base, code={**code, **CYL_FUEL_CODE, **new}, fuelsave=release,
                 tune={"sets": sets, "default": default, "code": entry.get("code"),
                       "stands": own_stands(entry, base, new)})
+
+
+def target_of(target):
+    """A recipe's `target`, {"1": units, ...}, as {cylinder: units};
+    refuses one that is not that, or whose cylinders stand too far apart
+    (`m59tel.target_data`)."""
+    import m59tel
+    if (not isinstance(target, dict) or not target
+            or any(k not in ("1", "2", "3", "4") or isinstance(v, bool)
+                   or not isinstance(v, (int, float)) for k, v in target.items())):
+        raise ValueError("`target` is {\"1\": units, ...}: a cylinder's mean "
+                         "roughness less the others'")
+    target = {int(k): float(v) for k, v in sorted(target.items())}
+    m59tel.target_data(target)              # refuses targets too far apart
+    return target
 
 
 def own_stands(entry, base, code):
@@ -1570,13 +1590,7 @@ def cylfuel_recipe(entry, recipes):
     if target is not None:
         if trim is None:
             raise ValueError("`target` stands beside `trim`: the trim's own")
-        if (not isinstance(target, dict) or not target
-                or any(k not in ("1", "2", "3", "4") or isinstance(v, bool)
-                       or not isinstance(v, (int, float)) for k, v in target.items())):
-            raise ValueError("`target` is {\"1\": units, ...}: a cylinder's mean "
-                             "roughness less the others'")
-        target = {int(k): float(v) for k, v in sorted(target.items())}
-        m59tel.target_data(target)          # refuses targets too far apart
+        target = target_of(target)
         code.update(TELEMETRY8T_CODE)
     elif recipes[base].get("target") is not None:
         raise ValueError("its `from` trims to a target: `target` stays")

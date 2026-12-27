@@ -26,8 +26,8 @@ def line(ms, can_id, data):
 
 class Port:
     def __init__(self, records=0, count=0, rpm=0.0, second=True, takes=True,
-                 dies=False, refuses=False):
-        self.records, self.count, self.rpm = records, count, rpm
+                 dies=False, refuses=False, seldom=1):
+        self.records, self.count, self.rpm, self.seldom = records, count, rpm, seldom
         self.second, self.takes, self.dies, self.refuses = second, takes, dies, refuses
         self.add, self.mul, self.ready = -6, 131, 0x00
         self.ms, self.k = 1000, 0
@@ -65,7 +65,10 @@ class Port:
             fields = {5: KNOCK if self.records else
                       dict(faults=0, fault_i=255, cleared=self.count),
                       6: dict(ready=self.ready)}.get(k & 7, {})
-            out.append(line(self.ms + 3, m59tel.CAN_ID2, m59tel.encode2(k & 15, fields)))
+            if k & 7 == 5 and (k >> 3) % self.seldom:       # the adapter lost this fault page
+                fields = None
+            if fields is not None:
+                out.append(line(self.ms + 3, m59tel.CAN_ID2, m59tel.encode2(k & 15, fields)))
         data, self.pending = self.pending + "".join(x + "\r" for x in out).encode(), b""
         return data
 
@@ -121,6 +124,19 @@ class Session(unittest.TestCase):
             port = Port(records=1)
             code, text, _ = run(port, unread_too=True)
             self.assertEqual((code, len(port.sent)), (0, 1))
+
+    def test_a_fault_page_that_comes_seldom_is_listened_on_for(self):
+        """27/12/2026, at the car on release 14: the default 8 s heard the
+        fault page once, and the clearing was refused; --listen 25 --wait 20
+        made it. The page once in 6 s here: listened on for, before the
+        frame and after it, and cleared."""
+        port = Port(records=1, seldom=75)
+        code, text, _ = run(port)
+        self.assertEqual((code, len(port.sent)), (0, 1), text)
+        self.assertIn("CLEARED: 1 record before, the memory empty now", text)
+        self.assertGreater(port.clock(), 2 * ecuclear.LISTEN_S)
+        port = Port(seldom=75)
+        self.assertEqual(run(port)[0], 0)
 
     def test_an_empty_memory_is_told_cleared_by_the_count_alone(self):
         port = Port(count=3)

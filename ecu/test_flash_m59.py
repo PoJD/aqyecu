@@ -70,6 +70,11 @@ class Flash(unittest.TestCase):
         with open(self.exe, "w") as f:
             f.write(FAKE.format(python=sys.executable))
         os.chmod(self.exe, os.stat(self.exe).st_mode | stat.S_IEXEC)
+        if os.name == "nt":                 # no `#!` there (WinError 193, 27/12/2026): a
+            script = self.exe               # command file that hands the script to Python
+            self.exe = script + ".cmd"
+            with open(self.exe, "w") as f:
+                f.write(f'@"{sys.executable}" "{script}" %*\n')
         self.calls = os.path.join(self.d, "calls.txt")
         os.environ["FAKE_LOG"] = self.calls
         os.environ["FAKE_ECU_IMAGE"] = self.origf

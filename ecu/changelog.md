@@ -20,7 +20,8 @@ the gate's verdicts with every release (`budgets.py`).
 
 | Release | Recipe | SHA-256 | In the car | First capture |
 |---|---|---|---|---|
-| **14** | `cylh-adv8-swing6-jump8-throttle-gate-wot6-air2-target-closed-cut-cap-tooth-early-vent-warm-light-tel9` | `3c219aa2…7c3e` | not written: built 27/12/2026, anew the same evening | |
+| **15** | `cylh-adv8-swing6-jump8-throttle-gate-wot6-air2-target2-closed-cut-cap-tooth-early-vent-warm-light-tel9` | `14a6bda0…1395` | not written: built 27/12/2026, late night | |
+| **14** | `cylh-adv8-swing6-jump8-throttle-gate-wot6-air2-target-closed-cut-cap-tooth-early-vent-warm-light-tel9` | `3c219aa2…7c3e` | 27/12/2026, 21:28 (the build anew, its write 21:11–21:28; the first build's write had stopped at 20 %), with the converter's 9.1 | `143` (the engine stopped, then its first idle) |
 | **13** | `cylh-adv8-swing6-jump8-throttle-gate-wot6-air2-target-closed-cut-cap-tooth-early-vent-tel9` | `19f75bf9…3ce9` | 26/12/2026, 20:35, with the converter's 9.0; until 27/12, 20:29, when release 14's first write erased it and stopped at 20 % | `139` (the engine stopped) |
 | **12** | `cylg-adv8-swing6-throttle-gate-wot5-air2-target-closed-cut-cap-tooth-vent-tel9` | `1adba47d…be3f` | 25/12/2026, about 03:14, with the converter's 8.0 | `133` (the engine stopped) |
 | **11** | `cylg-adv8-swing6-throttle-gate-wot5-air2-target-closed-cut-cap-tel9` | `829d277f…71b1` | 24/12/2026, 03:38, with the converter's 7.3 | `131` (the engine stopped) |
@@ -84,12 +85,45 @@ about 0.8 % of fuel.
 
 ## Next — not cut yet
 
-Nothing: release 14 is built and not written, and whatever comes before its write joins
+Nothing: release 15 is built and not written, and whatever comes before its write joins
 it under the same number.
 
 ---
 
-## Release 14 — built 27/12/2026, not written
+## Release 15 — built 27/12/2026, not written
+
+SHA-256 `14a6bda0a99a547525ed977d671ee402686b6459540b994f2cb5c46c10881395`; 7 bytes from
+release 14. **The trim's target by the ECU's own counts** (*the owner*, 27/12/2026 night,
+on release 14's first stops, built on his word the same night; was C67 of `docs/proposals.md`;
+`docs/engine-health/plan.md`, *Release 15*). Nothing else is moved: the maps, the code,
+the trim's centre and rule, the idle's setting and every frame are release 14's. The
+converter stays 9.1 and the MFD's file as it is.
+
+- **The trim levels the four to new targets**: cylinder 1 at −0.4 of a unit of the ECU's
+  roughness, 2 at −0.2, 3 at −0.1 and 4 at nought, for 1 and 3 at −0.3 and 2 and 4 at
+  nought. In fuel, at the trim's rest: **cylinder 2 about a step richer** — it had no
+  target, was leaned until it read level, stood on the range's floor of 124 for most of
+  release 14's first warm stop and carried the most misfire counts of the four;
+  **cylinder 3 about a step leaner** — it carried a fifth of any other's counts; cylinder
+  1 half a step richer, 4 as it was.
+- **What is expected, and it is small**: the trim's rule replayed with these targets on
+  the ECU's own evaluations of releases 13 and 14's warm stops (`140`–`145`, 148
+  minutes) gives the four's counts 15 % fewer (90 % of the resamplings 9 to 20), the
+  weak strokes 5 % fewer, `IdleHealth` 2 % lower, and cylinder 2 at the range's floor
+  for 8 minutes where it stood there 24. One stop scatters by more than that, and the
+  intake air moves the counts by more: the image is read on several stops, not on one.
+- **On the display's page 3** the four rest at about −0.2 / 0 / +0.1 / +0.2 on cylinders
+  1 / 2 / 3 / 4 (each less the four's mean): that is the target met, not a fault.
+- **Six bytes of the four words at `0x06CC0` and the release's number.** The records'
+  compatibility is release 14's; a write empties the ECU's kept memory all the same, so
+  the trim starts from the image's own four, 129 / 127 / 138 / 130.
+- **The gate**: 59 of 59 checks at the desk, release 14 as the image in the car — the
+  spark and the injection beside it to 0.04° and 0.1 % at every point, the trim's step
+  made and kept, every start and every request as release 14's.
+
+---
+
+## Release 14 — written 27/12/2026, 21:28
 
 SHA-256 `3c219aa27503281a3564a8085e6b4c0798d42be705212c21774a5a7f6db47c3e`; 2,681
 bytes from release 13. **Six of the open proposals for the ECU in one image** (*the
@@ -100,6 +134,12 @@ air, the spark at a light load nearer the ECU's own best, two holes in the trim 
 and the ECU's own freeze frames on the bus. Built at the desk and through the gate, which
 has a check more for it (the released pedal's spark by the intake air). The converter
 stays 9.1 and the MFD's file as it is.
+
+**Written 27/12/2026, 21:11–21:28** (`--slow`, the checksum as built, no read-back), over
+the flash the first build's write had left erased, and read on `143`–`145` the same
+evening: `firstlook.py` GO before the start and on the first idle, the freeze frame
+filed and read, the drive's eight figures inside what one drive shows
+(`docs/engine-health/idle-log.md`, 27/12 night; `plan.md`, *Release 14*).
 
 **Built anew the evening of 27/12/2026** (*the owner*, on the audit's A023.3). Its first
 build, `afbe1dae…0d85`, never ran in the car: its one write, 27/12, 20:25–20:29, stopped
@@ -145,7 +185,10 @@ new build is other by seven bytes: the light load's raise now fades out between
   the fault records (`frames.md`, page 6) and `tools/ecuframe.py --faults` reads them;
   the live page shows a fault's own in a tile while the memory holds one.
   Run at the desk on the ECU's whole program: the slots it filed by itself came over
-  the bus byte for byte. **Not yet filed on the car.**
+  the bus byte for byte. **Filed on the car at once** (`143`, the injector of cylinder 4
+  unplugged at the first idle): P1240 on the page 0.9 s after the first misfire counted,
+  its slot read whole 12 s after it — 868 /min, a load of 54, coolant 28 °C, the road
+  speed 0 — every cell the capture's own.
 - **The gate: 59 of 59** (its format 9). Its first run failed two checks, and both were
   the desk's and not the image's, the original and release 13 failing them the same
   way: the probe's threshold was judged before the desk's lambda loop had closed, and

@@ -204,6 +204,33 @@ class TheImage(unittest.TestCase):
             self.assertEqual(m59img.tune_recipe(dict(entry, stands=s), on)["tune"]["stands"], want)
         self.assertEqual([m59img.own_setting(n) for n in (6, 10, 11, 12, 250)], [0, 0, 0, 1, None])
 
+    def test_the_trims_target_anew(self):
+        """`target` (release 15, the owner, 27/12/2026): a recipe without it
+        has its `from`'s, one with it that one whole -- a cylinder left out
+        at nought, not at what `from` gave it -- and one that is no target,
+        or stands too far apart, is refused."""
+        was = m59img.RECIPES[self.BASE]["target"]
+        self.assertEqual(was, {1: -0.3, 3: -0.3})
+        self.assertEqual(self.recipe()["target"], was)
+        new = self.recipe(target={"1": -0.4, "2": -0.2, "3": -0.1})
+        self.assertEqual(new["target"], {1: -0.4, 2: -0.2, 3: -0.1})
+        self.assertEqual(self.recipe(target={"2": -0.2})["target"], {2: -0.2})
+        for bad in ({}, {"5": -0.1}, {"1": "x"}, {"1": True}, [1], {"1": -0.9, "2": 0.4}):
+            with self.assertRaises(ValueError, msg=bad):
+                self.recipe(target=bad)
+        # the image's own bytes: the four words in the firing order, the
+        # lowest target the largest word, and nothing else of the image
+        r15 = m59img.RECIPES["cylh-adv8-swing6-jump8-throttle-gate-wot6-air2-target2-"
+                             "closed-cut-cap-tooth-early-vent-warm-light-tel9"]
+        r14 = m59img.RECIPES["cylh-adv8-swing6-jump8-throttle-gate-wot6-air2-target-"
+                             "closed-cut-cap-tooth-early-vent-warm-light-tel9"]
+        self.assertEqual((r14["target"], r15["target"]),
+                         ({1: -0.3, 3: -0.3}, {1: -0.4, 2: -0.2, 3: -0.1}))
+        self.assertEqual(t.target_data(r15["target"]).hex(), "66069a0100003303")
+        self.assertEqual({k: v for k, v in r15.items() if k not in ("target", "fuelsave", "tune")},
+                         {k: v for k, v in r14.items() if k not in ("target", "fuelsave", "tune")})
+        self.assertEqual(r15["tune"], dict(r14["tune"]))
+
     def test_the_sets_by_name(self):
         n = u.cell_names()
         self.assertEqual((len(n), n[0], n[9], n[10], n[21]),

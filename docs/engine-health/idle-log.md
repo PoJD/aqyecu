@@ -4925,3 +4925,45 @@ accepted, nothing of the ECU or the converter changed by it (`audit-responses.md
 **Closed at his word later that day**: the symptoms S5, S11, S19, S26, S29, S30 and S31
 (`refuted.md` D22 to D28) and the hypotheses H5, H8, H20, H22 and H23 (C42 to C46);
 S2 and S22 stay open, at his word too.
+
+## 27 December 2026, night — release 14 written; a freeze frame filed on purpose; its first drive; the earlier injection in cool air
+
+- **Repairs:** **the ECU written with release 14**
+  (`…-tooth-early-vent-warm-light-tel9`, `3c219aa2…7c3e`, the build anew; 21:11–21:28,
+  the second try — the first had stopped at 20 % at 20:29, the black cable not pushed
+  home): the trim's centre at 129 / 127 / 138 / 130, the released pedal's spark given
+  back in warm intake air, the spark 6° earlier at a light load, the trim's window
+  held to a check, the ECU's freeze frames on the fault page. The fault memory cleared
+  over CAN once, on the owner's word (21:40:40–21:41:27).
+- **Tests:** `143` (21:32, 455 s): the look before the first start and on the first
+  idle, GO; **the injector of cylinder 4 unplugged for 47 s** at a cold idle. `144`
+  (21:41, 71 minutes, 158,697 → 158,733 km): the stand after the write, a warm stop of
+  25.7 minutes, five pulls. `145` (22:53, 27 minutes standing): the image's own idle
+  against `tooth48`, 32 pairs, begun at 13.5 °C of intake. Before the write, off the
+  display: Adapt1 −6.25, Adapt2 +7.81, CylConfig 8158, Fault 0.
+- **Changes after:**
+  - *measured*: the warm stop's grade 27 (release 13's `140`: 23), all eight predicted
+    figures inside; the ECU's misfires 1.58 a minute, 9 / 21 / 3 / 8 on cylinders 1 /
+    2 / 3 / 4. **The trim's rest missed**: 128 / 125 / 137 / 134 at the stop's end,
+    cylinder 2 on the range's floor for 64 % of it. P1240 on the fault page 0.9 s
+    after the first count, its freeze frame read whole after 12 s (868 /min, 28 °C,
+    standing). No knock at full throttle; one event on cylinder 2 at part throttle.
+    The earlier injection in cool air: alike (+2.1 ± 2.9 of `IdleHealth` under 30 °C).
+    032 0 / 0 → −3.91 / +6.25 → −4.69 / +6.25.
+  - *not known*: the idle over 45 °C of intake, for which the spark was given back —
+    no stop was that hot.
+
+The first capture begun before the first ignition after a write: the positioner's pass
+over its stops is on it (`ecu/README.md`, *The throttle body's adaptation*), and
+`firstlook.py` took it for the pedal — one of its two false NO GOs of the evening,
+both mended since. Cylinder 4 less 2 goes with the intake air, close to a unit of
+roughness between a cool stop and a hot one, which is why the trim rests three steps
+off its centre in the cold (`evidence.md` S1, *Release 14's stops*). The order ran on
+four the trim had just stepped to on an arrival's transient and read ten points
+rougher than the stop before it; inside its pairs nothing between the two settings.
+**The trim's target read on the ECU's counts the same night, at the car and by a
+replay** (`evidence.md` S3, *The trim's target by the counts*): cylinder 3 carries a
+fifth of any other's counts and 2 the most. **Release 15 ordered by the owner and
+built the same night**: the target at −0.4 / −0.2 / −0.1 / 0, nothing else
+(`plan.md`, *Release 15*). The audit's A026 on the live page answered the same
+evening (`audit-responses.md`).

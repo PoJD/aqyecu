@@ -196,7 +196,7 @@ class BeforeTheStart(unittest.TestCase):
                 "0x6B2 the": dict(four=(130, 138, 134, 128)),
                 "0x6B2 release": dict(release=9),
                 "older frames": dict(older=True),
-                "0x6B6 pages": dict(pages=(0, 1, 2, 3, 4, 6, 7, 8)),
+                "0x6B6 pages": dict(seconds=64.0, pages=(0, 1, 2, 3, 4, 6, 7, 8)),
                 "plate moves": {}}.items():
             with self.subTest(what):
                 lines = capture(**kw)
@@ -206,6 +206,52 @@ class BeforeTheStart(unittest.TestCase):
                 self.assertEqual(code, 1, text)
                 self.assertIn(what.split(), [w[:len(what.split())] for w in wrong], text)
                 self.assertIn("NO GO for the first start", text)
+
+    def test_a_page_too_seldom_in_the_first_half_minute_is_listened_on_for(self):
+        """`143`, 27/12/2026, at 25 s: page 9 four times, and a NO GO that
+        was the tool's. Under a minute it is not enough heard."""
+        code, text, wrong = look(capture(pages=(0, 1, 2, 3, 4, 6, 7, 8)))
+        self.assertEqual((code, wrong), (2, []), text)
+        self.assertIn("NOT ENOUGH HEARD for the first start: 0x6B6 pages", text)
+        self.assertIn("listen on", text)
+
+    def test_the_positioners_pass_after_a_write_is_not_the_pedal(self):
+        """The plate open by itself in the first seconds of the first
+        ignition after a write, the pedal at rest (`143`: to 24 deg at 2.2 to
+        3.0 s): no NO GO; the same ten seconds later is one."""
+        def swept(lines, a, b):
+            out = []
+            for x in lines:
+                if x.startswith("t6B4") and a <= (int(x[-4:], 16) - 1000) / 1000.0 < b:
+                    d = bytearray.fromhex(x[5:21])
+                    d[3] = 55
+                    x = x[:5] + d.hex().upper() + x[21:]
+                out.append(x)
+            return out
+        code, text, wrong = look(swept(capture(), 1.7, 3.0))
+        self.assertEqual((code, wrong), (0, []), text)
+        code, text, wrong = look(swept(capture(), 6.0, 7.3))
+        self.assertEqual(code, 1, text)
+        self.assertIn(["plate", "moves"], wrong, text)
+
+    def test_the_first_key_after_a_write_on_the_car(self):
+        """`143`, the first capture begun before the first ignition after a
+        write, to its start: the look said NO GO twice at the car and both
+        were the tool's. At 25 s not enough heard, by a minute and at the
+        end GO."""
+        path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "test", "fixtures",
+                            "143_tel9r14first_z1.txt")
+        with open(path, encoding="ascii") as fh:
+            lines = fh.read().splitlines()
+
+        def to(seconds):                    # the filtered capture holds some 540 lines a second
+            return lines[:1 + 540 * seconds]
+        code, text, wrong = look(to(25), release=14)
+        self.assertEqual((code, wrong), (2, []), text)
+        for seconds in (70, 115):
+            code, text, wrong = look(to(seconds), release=14)
+            self.assertEqual((code, wrong), (0, []), text)
+            self.assertIn("as a write or a battery off leaves it", text)
 
     def test_half_the_passes(self):
         code, text, wrong = look(capture(every=2))

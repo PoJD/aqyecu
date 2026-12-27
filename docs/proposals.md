@@ -33,7 +33,8 @@ at home. A symptom or hypothesis by its number (S1, H13) is `open.md`'s.
 ## Where the work stands, and what holds it up — 27/12/2026
 
 **The image in the ECU holds the symptom, not the cause**:
-`…-air2-target-closed-cut-cap-tooth-early-vent-tel9`, release 13 (written 26/12), a fuel factor for each cylinder,
+`…-air2-target-closed-cut-cap-tooth-early-vent-warm-light-tel9`, release 14 (written 27/12;
+release 15, its trim's target changed, built and not written), a fuel factor for each cylinder,
 the ECU trimming the four
 itself at a standing idle (*the owner*, 22/12: left running) with a
 target of their own for 1 and 3, the released pedal's spark at the
@@ -60,9 +61,11 @@ from stroke to stroke 15 % smaller, `IdleHealth` 38.8 → 28.7 in one stop** (C4
 done: `ecu/README.md`, *The idle's settings, tried against each other*); its drive by
 the protocol is read (25/12 late night, `136`–`138`: *Read on release 12's drive*, below).
 **Release 13 was in the car until 27/12, 20:29** (written 26/12, 20:35; `139`–`142`: *Read on release 13's
-drive*, below): what that drive asked for in one image. **Release 14 is built and
-through the gate, not written** (27/12, *Release 14 ordered*, below; its first write
-stopped at 20 %, and it was built anew the same evening on the audit's A023.3). **No
+drive*, below): what that drive asked for in one image. **Release 14 is in the car since
+27/12, 21:28, and read** (*Release 14 ordered*, *Read on release 14's first evening*,
+below; its first write stopped at 20 %, and it was built anew the same evening on the
+audit's A023.3). **Release 15 is built and through the gate, not written** (27/12 late
+night: the trim's target; `engine-health/plan.md`, *Next*). **No
 image is written before it has run whole at the desk and passed** (*the owner*,
 23/12: `ecu/preflash.py`); the auditor, away from 23/12, is back since 27/12 (A019, on F15, and its
 review of release 6 and C14, then its review of releases 7 to 13, A020, its follow-up A021, A022 on release 13's idle and the trim's boundaries and A023 on release 14, all answered: `engine-health/audit-responses.md`; C62 and E13 came of the second, nothing new of the third, **C63 to C66, F19 and F20 of A022** — a next image's, a reader's and the tools', none of them a reason to write; C62, C63 and C64 went into release 14 the same day, C66 not, C65 not yet). After
@@ -243,7 +246,7 @@ eight predictions as written; the trim inside its room. **Tried and closed**: th
 injection's end (nothing with the four level) and the probe's threshold (0.08 % of
 mixture at 550 mV) — *Declined, settled or tried*, below; **the injection's end closed
 for a heat-soaked stop alone** (27/12, the audit's A020 K02.1: both orders ran warm;
-cool air is the plan's order). **One thing the drive leaves, a proposal and no more**
+cool air was read the night after, `145`: alike). **One thing the drive leaves, a proposal and no more**
 (no image is planned; his word): **C60**, what a next image does with the earlier
 injection and the trim's centre. The spark's row at 5,600 rpm in cold air, C59 until
 27/12, is declined on his word after the night's pulls on the display (below). C47,
@@ -260,11 +263,24 @@ the image's first drive), **C62** and **C63**
 (the trim's sums held to a check, its half-made window dropped where the idle's setting
 changes), **C64** (the ECU's freeze frames on the fault page; an injector unplugged on
 the first idle after the write files one). **Not taken** (*Declined*, below): C52, C53, C57, C58, C66.
-**C65 not yet**: it gives a captured drive nothing a capture has not. **C67 new the
-same night**, from release 14's first warm stop: the trim's target read on the ECU's
-counts, cylinder 2 without one and carrying the most. **Built the same
+**C65 not yet**: it gives a captured drive nothing a capture has not. **Built the same
 day and passed by the gate** (`../ecu/changelog.md`, *Release 14*), which gained a
 check and had two put right on the way; **F21** came of that.
+
+**Read on release 14's first evening, 27/12 night** (`143`–`145`;
+`engine-health/evidence.md` S1, *Release 14's stops*, `refuted.md` D21, *Release 14's
+drive*; `engine-health/plan.md`, *Release 14*, *Read*). Written at the second try; the
+freeze frame filed and read; all eight figures of the warm stop as predicted. **Missed:
+the trim's rest**, cylinder 2 on the range's floor in cool air — the rest goes with the
+intake air. **The earlier injection in cool air: alike** (C60's question (b), closed;
+*Declined, settled or tried*, below). **Release 15 ordered and built the same night**
+(*the owner*): the trim's target by the ECU's counts, which was **C67** — taken into
+`engine-health/plan.md`, *Release 15*, and gone from this list; the targets moved over
+CAN and an alternating idle, asked for beside it, withdrawn by him the same night
+(*Declined*). **New of that evening**: **C68** (the trim waiting out an arrival),
+**C69** (fuel for 2 and 3 at full throttle: his idea, with the reading against it),
+**F22** (the target's replay as a tool); **E12** corrected by what a pull's roughness
+turned out to be.
 
 **Read against what is sold** (*the owner*, 22/12 night: the converter,
 the display and the ECU's images held against the vent gauges, trip
@@ -627,52 +643,47 @@ is an exhaust valve that does not seat: it stays hot where it leaks
 and can burn its seat in time (*general*), whatever the idle feels
 like — the spring's session (`plan.md` Step 3, B) is what reads that.
 
-### C67. The trim's target by the counts: cylinder 3's lowered, one for cylinder 2
+### C68. The trim waiting out an arrival
 
-*New 27/12 night*, *the owner's* question at release 14's first warm stop: cylinder 2
-reads calm and misfires now and then, at the least fuel of the four — is −0.3 on 1 and
-3 the right target, and should 2 have one. **Read at the car** (scratch scripts, kept
-beside the session's captures and not in the repository: every warm standing idle of
-`107`–`142` and of that stop, cut where 0x6B2's four change; `misfthreshold.py`'s
-evaluations and its match of a count to one; cylinders 1 / 2 / 3 / 4):
+*New 27/12 night*, from `144` (`engine-health/evidence.md` S1, *Release 14's stops*).
+Twice the trim's first window of a standing idle took three steps at once on a reading
+that was gone twenty seconds later: in the stand after the write, the idle still at
+905 to 914 rpm (cylinder 4 at +2.2 units, 2 at −1.5 to −2.2), and as the car stopped
+at the drive's end (2 at +0.9 to +1.0, 4 at −0.5 to −0.8) — the second the wrong way,
+and an order then held the four there for 24 minutes, which read ten points rougher
+than the stop before.
 
-- **Releases 13 and 14, 117 minutes, the trim at its rest**: the ECU's counts 48 / 51 /
-  **10** / 37, a minute 0.41 / 0.44 / **0.09** / 0.32; the mean roughness less the
-  four's −0.11 / +0.09 / −0.16 / +0.18, the bytes 130.0 / 126.7 / 138.2 / 132.1.
-  **Cylinder 3 carries a fifth of any other's counts; 2 the most, with no target.**
-- **2's mean does not show its counts**: with its byte 4 to 5 steps under the four's
-  mean 0.28 a minute, 6 and more under 0.65 — its mean roughness +0.09 both times (the
-  second group in cooler intake air). On release 14's stop 22 of the 54 counts are 2's,
-  its byte at 124, the range's floor, its mean +0.05; 22 counts move a mean by 0.008.
-- **Why** (*reasoned*, `ecu/README.md`, *The roughness itself*): the mean roughness is
-  a cylinder's mean work against the four's; 2 is the strongest of the four at equal
-  fuel (`cylfuel.py model`: +5.0 %) and the rule leans it to level — and its weak
-  strokes answer fuel as steeply as 3's (−38 % a per cent of fuel for 3's −40 %).
-- **A step of its own fuel**, the fours held by hand on release 6 (`107`–`114`): 2's
-  counts −53 ± 13 %, 3's −39 ± 6 %, 4's −40 ± 9 %; on releases 12 to 14, the trim
-running and feeding whoever turns rough, 2's −36 ± 4 %. With the slopes alike the fewest
-  counts are the counts level: some 2 steps from 3, 1 to 1.5 to 2, the rest to 1.
+- **What it would be**: the trim's first window after the car comes to a stand thrown
+  away, or its step held to one — a count of evaluations before the sums begin, in the
+  trim's own code; a recipe's byte.
+- **What it would bring**: no three-step lurch at each arrival; the four as the last
+  long stop left them when an order or a short stop begins. On a long stop nothing: the
+  trim has it right within a minute either way.
+- **Against**: 64 evaluations are 13 s at the idle; a stop of half a minute would get
+  one window less of a trim that is right more often than not (the first of the two
+  steps above was the right way). Two cases on one drive.
+- **Before it**: `cylfuel.py trim` replayed over `134`–`145` with the first window
+  skipped, the stops' first two minutes set against today's.
+- **Cost**: an image; with one made for something else.
 
-**The proposal**: a recipe's `--trim-target` of **1 = −0.3, 2 = −0.2, 3 = −0.1** (4
-nought) in the next image — cylinder 2 about a step richer at the trim's rest and 3 a
-step leaner. **Expected, and small**: 2's counts 0.44 → about 0.25 to 0.3 a minute, 3's
-0.09 → 0.12 to 0.15, the four's sum 7 to 10 % down; the intake air moves the sum more
-(1.7 to 1.9 a minute under 30 °C on `140` and on release 14's stop alike, 0.8 over it
-on `140`). **Against it**:
-3's swells come in spells, and the −0.3 was given it for them on release 6, where it
-counted 0.32 a minute at level means. **And the stop after, the same evening**, the four
-frozen by an order at 128 / 128 / 137 / 131 for 24 minutes (intake 14 to 44 °C): 2, four
-steps richer than on the stop before, 0.41 a minute for its 0.74, no better than the
-releases' mean at 126.7; **4, three steps leaner, 1.24 for 0.47**, 30 of the 52 counts;
-the four's sum 2.1 for 1.8. Fed at 4's cost it gained nothing; the proposal takes the
-fuel from 3, which had one count. **Asked of the cloud** (*the owner*, 27/12): `144`'s
-and `145`'s stops reckoned in, and whether another target, or another rule beside the
-mean (the evaluations of 3 units and over, the counts), does better than these three
-figures; the scripts are in `lab/c67/`, to become a tool or go. **Before an image**: one four held over CAN
-against the trim's own in a stop (`ecufuel.py --set`, on his word), 2 at 127; and
-`cylfuel.py trim … --target` replayed over `134`–`142`.
+### C69. Fuel for cylinders 2 and 3 at full throttle, the spark given back for it
 
----
+*The owner's idea, 27/12 night*, off the live page in a pull: 2, and maybe 3, read
+some +3 units of roughness there — the pulls have been answered by the spark alone;
+would their own fuel let the spark come back, above 5,500 rpm to the original's at
+least. **Read the same night, and the reading is against it**
+(`engine-health/refuted.md` D21, *The roughness by cylinder in a pull is the crank
+wheel's*): the +3 is the wheel's correction, not the burn; no misfire is counted at
+full throttle on any capture; the four stand on 132 from 4,000 rpm since release 9 and
+who knocks did not change with it; the spark is at or over the original's to about
+5,900 rpm, and the fuel cell's whole reach over CAN is worth about a step of it.
+
+- **What would test it all the same, with no image**: `ecutune.py --cell "fuel 2
+  high=N"` and `"fuel 3 high=N"` on his word, the knocks a 10 s at 5,300 to 5,900 rpm
+  with and without — 370 to 740 s of full throttle an arm for a difference of a half
+  to show, in like air.
+- **Cost**: an evening of long pulls in 5th; fuel. Not proposed for its return; kept
+  because it is his and he has not declined it.
 
 ## D. A record of every drive
 
@@ -809,9 +820,16 @@ are missing once the car moves; each needs program memory (E7).
 - **Rough 1–4 while driving carry the crank wheel's pair**: 1 and 4 read
   over nought and 2 and 3 under with the fuel cut, a half to a unit and
   a half, so "4 the roughest, 2 never over nought" is partly the
-  wheel's. What the wheel cannot make is **1 less 4 and 3 less 2** —
-  two figures of the converter's from the frame's four words; or the
-  four rows held at a standing idle alone.
+  wheel's. **With the fuel on it is the other way round and grows as the
+  square of the engine speed** (27/12, `engine-health/refuted.md` D21,
+  *The roughness by cylinder in a pull is the crank wheel's*): 2 and 3
+  some 4 units over nought and 1 and 4 as far under at 5,000 rpm with
+  next to no load, 6 at 5,800 — so in a pull the page's four rows say
+  nothing of a cylinder. What the wheel cannot make is **1 less 4 and
+  3 less 2** — two figures of the converter's from the frame's four
+  words; or the four rows held at a standing idle alone. **And whether
+  the wheel's correction is learnt above its first band at all is not
+  read in the code yet** — a reading, no image.
 - **DrvMisf by where it fell**: standing against moving — **half done in the
   converter's 7.0** (23/12): DrvMisf every misfire of the drive, DrvMisfIdle
   those a minute of warm idle. Four counts in
@@ -1202,9 +1220,10 @@ difference to ± 1.4 for ± 1.9 on `142`, ± 1.9 for ± 2.5 on `141`.
 - **What it would be**: the second rule made the one the figures are read on, the
   supply's printed beside it — the two changing places. `abtest.py` prints both since
   27/12, the second deciding nothing.
-- **Why it is not simply done**: the rule the cool-air order is read by was written on
-  the supply's (`engine-health/plan.md`, *The earlier injection in cool air*), and a
-  rule is not changed between two readings; and the second one looks at the engine
+- **Why it was not simply done**: the rule the cool-air order was read by was written on
+  the supply's (`engine-health/plan.md` at `6ff702b`, *The earlier injection in cool
+  air*; read 27/12 night, `145`, both rules alike), and a rule is not changed between
+  two readings; and the second one looks at the engine
   speed's dip, which is part of what an order measures (the audit: neither is a switch
   on the fan). **Before that order is run is the time to choose**, on the precision
   alone: ten cool pairs know the difference to about ± 3.7 points by the supply's rule
@@ -1246,6 +1265,25 @@ meter standing a fifth apart at full throttle. The original did not at those fif
   load on 0x6B5 follows through every lift read so far), and S32, closed, was the cap.
 - **Cost**: the desk's alone; some hours. No image.
 
+### F22. The trim's target replayed, as a tool
+
+*New 27/12 night*, from release 15 (`engine-health/plan.md`, *Release 15*;
+`engine-health/evidence.md` S3, *The trim's target by the counts*). The target was
+chosen by a replay made of scratch scripts: the ECU's evaluations of the warm stops
+moved by each cylinder's units a step of fuel, the trim's own rule run on them, the
+counts of 4 units and over summed, blocks of five minutes resampled. The car's first
+reading of it is three scripts in `lab/c67/`, kept as the laptop wrote them.
+
+- **What it would be**: `lab/target.py CAPTURE... --target 1=U 2=U 3=U [--against …]`
+  (`numpy`, as the rest of `lab/`): the evaluations from the captures themselves, the
+  law's four slopes fitted or given, the rule of the release in each capture's 0x6B2,
+  the table by cylinder with its resampled range, the stops by the intake air; a test
+  on two fixtures; `lab/c67/` gone for it.
+- **What it would bring**: *the owner's* word of 27/12 — the target verified again the
+  same way once more stops on release 15 are in — as one command, and the same
+  question asked of any later target.
+- **Cost**: a session at the desk. No image.
+
 ## G. A new board — closed 18/12/2026
 
 **No revision B** (*the owner*, 18/12/2026, with the review): the board
@@ -1279,6 +1317,28 @@ is ever made for another reason**, by what it would give:
 ---
 
 ## Declined, settled or tried — not to be proposed again
+
+**Withdrawn by the owner, 27/12/2026 night**, asked for beside release 15 and dropped
+the same night:
+
+- **The trim's four targets moved over CAN** — a request beside the idle's settings.
+  The target stays the recipe's four words: "left hardcoded; with more recordings in
+  time it can be verified again the same way". A change of it is an image.
+- **An idle that alternates between two targets by itself**, as the settings' orders
+  alternate. Two fours held against each other would switch the trim off, and the
+  trim's following of the stop is part of what would be compared; targets alternated
+  inside the trim would have to show a few per cent of counts that come twice a
+  minute, with the four lagging each change by a window or two — at the noise's limit
+  (*his* word). `engine-health/plan.md`, *Release 15*.
+
+**Tried and closed, 27/12/2026 night**:
+
+- **The earlier injection for a stop's cool minutes** (C60's question (b); `145`): the
+  image's own `tooth48+early30` against `tooth48`, the stop begun at 13.5 °C of intake
+  — alike under 30 °C (+2.1 ± 2.9 of `IdleHealth` over 16 pairs), alike at 30 to 45 °C
+  and over the whole order. With the heat-soaked orders (`138`, `141`) it earns
+  nothing anywhere read. It stays the image's own setting: an image made to take it
+  out would be worth as little. `engine-health/evidence.md` S1, *Release 14's stops*.
 
 **Not taken into release 14 by the owner, 27/12/2026** — each was waiting for "an image
 made for something else", that image was ordered, and his word on these five was no;
@@ -1343,8 +1403,8 @@ back only on his word:
   nothing (`137`, +0.7 ± 2.2 % of the steps), thirty a hint while cylinder 2 ran lean
   (`138`, −3.1 ± 3.4 %) and nothing with the four level (`141`, −0.6 ± 4.6 %, at 48 to
   63 °C of intake air); together under the 3 % the plan's rule asked. **Closed for a
-  heat-soaked stop; in cool air it has one order still to come** (27/12, the audit's
-  A020 K02.1; `engine-health/plan.md`, *Then*). It names no deposit either: 3 and 4 gain nothing.
+  heat-soaked stop, and in cool air too** (the audit's A020 K02.1; `145`, 27/12 night:
+  alike under 30 °C, above). It names no deposit either: 3 and 4 gain nothing.
   Release 13 runs thirty teeth by itself all the same; what a next image does with it
   is C60. `engine-health/evidence.md` S1, *The injection's end closed*.
 - **The front probe taken for rich from a higher voltage at the idle** (was C56;

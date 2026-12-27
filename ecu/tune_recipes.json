@@ -869,5 +869,19 @@
     }
    }
   }
+ },
+ "cylh-adv8-swing6-jump8-throttle-gate-wot6-air2-target2-closed-cut-cap-tooth-early-vent-warm-light-tel9": {
+  "from": "cylh-adv8-swing6-jump8-throttle-gate-wot6-air2-target-closed-cut-cap-tooth-early-vent-warm-light-tel9",
+  "release": 15,
+  "code": 5,
+  "sets": [],
+  "default": 0,
+  "why": "Release 14 with the trim's target by the ECU's own counts (the owner, 27/12/2026 night; docs/engine-health/plan.md, Release 15): cylinder 1 at -0.4 of a unit, 2 at -0.2, 3 at -0.1 and 4 at nought, for 1 and 3 at -0.3 and 2 and 4 at nought. The trim's rule replayed on the ECU's own evaluations of releases 13 and 14's warm stops (140-145, 148 minutes): the counts of the four 15 % fewer (90 % of the resamplings 9 to 20), the weak strokes 5 % fewer, IdleHealth 2 % lower, cylinder 2 off the range's floor. Four words of the image and the release's number; the maps, the code, the centre 129 / 127 / 138 / 130 and the idle's setting are release 14's.",
+  "stands": "tooth48+early30",
+  "target": {
+   "1": -0.4,
+   "2": -0.2,
+   "3": -0.1
+  }
  }
 }

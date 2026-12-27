@@ -6329,6 +6329,64 @@ falling to 10 °C. *Measured*, full throttle by the spark map's row:
 - b7 189 at full throttle at 4,500 rpm: the air mass meter's state high, both pulls
   that read it.
 
+**Release 14's drive** (`144`, 27/12 night; the spark 6° earlier at a light load and
+given back in warm intake air, the trim's centre moved; no pulls asked, five driven;
+`ecuframe.py --knocks`, `knockbus.py --gears`, `tipinscan.py`, `closedflag.py`;
+*measured*). The intake air 12 °C and under through the pulls.
+- **No knock at full throttle**: five pulls to 6,362 rpm, 27.8 s at 4,800–5,900 rpm
+  in air under 12 °C and 9.5 s at 12 to 20 °C, none counted and no stored value put
+  back.
+- **One event on cylinder 2 at part throttle**, half a minute after the warm stop,
+  the intake air 33 °C, 2nd gear, the pedal let go from a load of 63 to 80: +3.00° at
+  2,480 rpm and `A6` 75 (the tool: a stored value put back), **+0.75° 1.8 s later at
+  3,001 rpm and `A6` 52, the tool's one knock**, +1.50° 0.8 s after it (put back).
+  After a write no cell holds a stored value, so the first rise may itself be a
+  knock: not settled. It began at a load where the spark is release 13's; **in the
+  cells release 14 moved, the load's column of 30, none.** The known kind (`103`,
+  `140`: 2 at part throttle in 2nd).
+- **The spark at a light pedal**: 31.5° for `140`'s 27.0 and 28.5 for 24.0 at 1,550
+  to 2,700 rpm, 4.5° earlier, as built.
+- **The closed throttle's flag** (D28, D19): 28.8 flips a minute of driving (`140`:
+  14.8), 0.94 episodes of chatter; **the spark's step at a flip 0.0° over the cells
+  moved** (692 flips, none of 6° and over), −0.75° at `A6` 26 to 30, +4.5° at 22 to
+  26, the column left alone, +15° under 22; over 4,000 rpm no flip at `A6` 26 to 40;
+  57 fuel cuts, none at a held pedal. At a steady light pedal, 578 s: the ECU's
+  counts 0 / 0 / 0 / 2 on cylinders 1 / 2 / 3 / 4, cylinder 4's 0.21 a minute (`140`:
+  0.25).
+- **Five reopenings, none slow.**
+- b7 188 at full throttle at 4,500 rpm: the air mass meter's state high.
+
+**The roughness by cylinder in a pull is the crank wheel's, not the burn's** (27/12
+night, *the owner's* question off the live page: cylinder 2, and maybe 3, at some +3
+units of the ECU's roughness in a pull — was that ever read, and would fuel for them
+there let the spark come back, to the original's above 5,500 rpm at least; the ECU's
+evaluations by engine speed with the pedal floored, released with the fuel on, and on
+the fuel cut, `140` and `144` derived twice, the sums over 22 captures' pulls once;
+scratch scripts; cylinders 1 / 2 / 3 / 4; *measured*, the reading *reasoned*).
+- **With the pedal released, the fuel on and next to no load, the four's mean
+  roughness is a pure pattern of the pairs, growing as the square of the engine
+  speed** — `144`: −3.6 / +3.7 / +3.3 / −3.1 at 4,400–4,800 rpm, −4.9 / +3.9 / +4.2 /
+  −3.8 at 5,200–5,600, −6.1 / +5.1 / +6.1 / −5.7 at 5,600–6,000; `140` alike — **and
+  on the fuel cut it is turned round and small** (+1.7 / −1.8 / −1.5 / +1.5 at
+  4,400–4,800 rpm). No burn does that: it is the wheel's learnt correction for its two
+  halves, too large above the band it is learnt in.
+- **At full throttle** on `144`: −2.5 / −1.6 / +1.6 / +2.6 at 5,200–5,600 rpm, −4.8 /
+  +0.8 / +4.0 / +0.2 at 5,600–6,000, −7.7 / +4.1 / +6.7 / −3.2 at 6,000–6,400 — the
+  pairs' pattern with the burn's on top. **Of the four only 1 less 4 and 3 less 2 can
+  be read there**; "2 at +3" on the page is mostly the wheel's.
+- **Nothing is counted**: the ECU's misfire counts at full throttle 0 / 0 / 0 / 0 in
+  2,575 s over 22 captures.
+- **Fuel for 2 and 3 at full throttle** (*the owner's* idea): the four stand on 132
+  from 4,000 rpm already (release 9 on), and who knocks did not change with it — 2
+  had 62 % of the knocks before and 57 % after, the sum 5 / 44 / 27 / 0; the main
+  spark map is at or over the original's to about 5,900 rpm and under it only in its
+  rows of 6,200 and 6,520 rpm (capped 17/12 for 3's knock); the fuel cell's whole
+  reach over CAN, 7 steps or 5.5 %, is worth about one step of spark, 0.1 to 0.3 % of
+  torque (*reasoned*); a test over CAN (`ecutune.py --cell "fuel 2 high=N"`) wants 370
+  to 740 s of full throttle an arm. **Not worth an image by this reading**, and the
+  idle's twin cannot answer a pull. He has not declined it: `../proposals.md` C69
+  keeps it, E12 says what the page's four rows can and cannot say in a pull.
+
 **The night's pulls on the display** (27/12, about an hour to 01:45, 46 km, the MFD in,
 no capture; release 13; *the owner*, and page 5 as photographed). *Owner*: many pulls,
 long ones in 5th nearly to the limiter; the first two wholly without a knock, then

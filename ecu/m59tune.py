@@ -1354,6 +1354,10 @@ def recipe(argv):
     ap.add_argument("--stands", metavar="SETTING", help="the idle's setting in force where none "
                     "is kept, in m59try.py's words: tooth48, 0 (release 11's idle, and with "
                     "none said)")
+    ap.add_argument("--target", nargs="+", default=[], metavar="C=UNITS",
+                    help="the trim's target anew, every cylinder that has one (cylfuel.py's "
+                    "--trim-target: the mean roughness the rule leaves a cylinder at, less the "
+                    "others'; one left out stands at 0); without it BASE's")
     ap.add_argument("--why", default="")
     ap.add_argument("--write", action="store_true", help="store it in tune_recipes.json")
     a = ap.parse_args(argv)
@@ -1371,6 +1375,9 @@ def recipe(argv):
              "default": a.default, "why": a.why}
     if a.stands is not None:
         entry["stands"] = a.stands
+    if a.target:
+        import cylfuel
+        entry["target"] = {str(c): u for c, u in sorted(cylfuel.parse_target(a.target).items())}
     if a.maps:
         try:
             entry["maps"] = json.loads(a.maps)

@@ -60,6 +60,9 @@ BEL = b"\x07"
 #: 24 stretches of 2 s, 20 of 4, all of 6)
 LISTEN_S = 8.0
 #: and how long, `MORE_S` at a time, for a record the page has not shown yet
+#: -- and for the fault page itself, before the frame and after it, where it
+#: has not come twice alike (27/12/2026, at the car on release 14: 8 s heard
+#: it once, and a clearing was refused that 25 s made)
 LONGEST_S, MORE_S = 30.0, 2.0
 
 #: The one command this tool ever sends on the bus: slcan's `t`, the
@@ -202,7 +205,8 @@ def session(ser, confirm, path, listen_s=LISTEN_S, wait_s=LISTEN_S, out=sys.stdo
     cleared, 2 not sent."""
     lines, _ = listen(ser, listen_s, clock)
     before = state(*read_lines(lines, path))
-    while unread(before) and listen_s < LONGEST_S:
+    while ((unread(before) or before["records"] is None and before["frames1"])
+           and listen_s < LONGEST_S):
         lines += listen(ser, MORE_S, clock)[0]
         listen_s += MORE_S
         before = state(*read_lines(lines, path))
@@ -224,9 +228,15 @@ def session(ser, confirm, path, listen_s=LISTEN_S, wait_s=LISTEN_S, out=sys.stdo
           + ("took it" if "z" in answers else
              "REFUSED it (BEL)" if "BEL" in answers else "no answer to the command"),
           file=out)
-    rows, bursts, second = read_lines(lines + more, path)
-    after = state([r for r in rows if r.t > cut], [b for b in bursts if b[0] > cut],
-                  [r for r in second if r.t > cut])
+    def since():
+        rows, bursts, second = read_lines(lines + more, path)
+        return state([r for r in rows if r.t > cut], [b for b in bursts if b[0] > cut],
+                     [r for r in second if r.t > cut])
+    after = since()
+    while after["records"] is None and after["frames1"] and wait_s < LONGEST_S:
+        more += listen(ser, MORE_S, clock)[0]
+        wait_s += MORE_S
+        after = since()
     print(f"after:  {words(after)}", file=out)
     word, what = verdict(before, after)
     print(f"{word.upper()}: {what}", file=out)

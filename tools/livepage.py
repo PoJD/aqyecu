@@ -285,8 +285,16 @@ def with_maps(recipe):
 
 def own_target(recipe):
     """{cylinder: the trim's target, units of roughness} of a recipe, a
-    spark recipe's from the one it stands on; {} for one without."""
-    recipe = with_maps(recipe)
+    spark recipe's from the one it stands on, a `...-tel9` one's its own
+    where it names one (release 15 on) and else that of the recipe it
+    stands on; {} for one without."""
+    for _ in range(len(SPARK_RECIPES) + len(TUNE_RECIPES) + 1):
+        own = (TUNE_RECIPES.get(recipe or "") or {}).get("target")
+        if own is not None:
+            return {int(c): u for c, u in own.items()}
+        if recipe not in SPARK_RECIPES and recipe not in TUNE_RECIPES:
+            break
+        recipe = (SPARK_RECIPES.get(recipe) or TUNE_RECIPES[recipe]).get("from")
     return {int(c): u for c, u in
             (CYL_RECIPES.get(recipe or "", {}).get("target") or {}).items()}
 

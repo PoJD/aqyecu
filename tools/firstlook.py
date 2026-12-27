@@ -71,6 +71,19 @@ AFTER_START_S, LEAST_S = 10.0, 10.0
 IDLE_ROW = 1000                     # above it the factor's map runs down to 1,480's row (`119`, a cold idle)
 GAPS_LEAST = 10                     # passes behind a gap that say something of the ECU
 FLOOR, REST_AT, PLATE_OPEN, PLATE_SHUT = 200, 45, 150, 40
+#: The positioner's own pass over its stops at the first ignition-on after a
+#: write, the pedal at rest: the plate is held against the pedal only behind
+#: it. `143`, 27/12/2026, the first capture begun before that ignition: the
+#: plate on its closed stop 0.5 s after the ECU's first frame, at 24 deg from
+#: 2.2 to 3.0 s, at the start's position from 3.9 s on -- and 89 passes
+#: "against the pedal" in a look that was a NO GO for it.
+PASS_S = 5.0
+#: 0x6B6's pages: how often each has to come, and the stretch by which the
+#: rarest has -- the adapter catches a page behind two other frames 0.3 to 1.1
+#: times a second (`117`-`144`), so the least of them in any 20 s was 0 to 23
+#: times, in any 60 s 6 to 47. Under that stretch a page too seldom is not
+#: enough heard, not the ECU's fault (`143` at 25 s: page 9 four times, NO GO).
+PAGES_LEAST, PAGES_BY_S = 5, 60.0
 
 
 def one(*values):
@@ -287,8 +300,11 @@ def rates(look, got, span_s, last):
               if m59bus.due(f["counter"]) != (True, f["page"] == 0))
     look.line(not bad, "0x6B6 turns", f"{bad} of {len(got[REST])} pages on a pass that is not theirs")
     by_page = [sum(1 for _, f in got[REST] if f["page"] == p) for p in range(last + 1)]
-    look.line(min(by_page) >= 5 or (None if span_s < 20 else False), "0x6B6 pages",
-              f"0 to {last} came " + " / ".join(map(str, by_page)) + " times")
+    enough = min(by_page) >= PAGES_LEAST
+    look.line(enough or (None if span_s < PAGES_BY_S else False), "0x6B6 pages",
+              f"0 to {last} came " + " / ".join(map(str, by_page)) + " times"
+              + ("" if enough or span_s >= PAGES_BY_S else
+                 f": each {PAGES_LEAST} times within {PAGES_BY_S:.0f} s -- listen on"))
 
 
 def cell(look, name, values, rule, ctx, field, idle, tag=""):
@@ -306,7 +322,10 @@ def cell(look, name, values, rule, ctx, field, idle, tag=""):
 
 
 def pedal(look, frames, got, t0, t1):
-    """The plate against 0x280's own throttle, over one press to the floor."""
+    """The plate against 0x280's own throttle, over one press to the floor,
+    from `PASS_S` after the ECU's first frame: before it the positioner may
+    be on its own pass over the stops."""
+    t0 += PASS_S - SETTLE_S
     base = frames[0].ts_ms
     seen = [((f.ts_ms - base) / 1000.0, f.data[5]) for f in frames
             if f.can_id == 0x280 and len(f.data) == 8]

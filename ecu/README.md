@@ -855,11 +855,14 @@ first ignition-on after one the accelerator left alone until the positioner is q
   block read), not its two wires, and its blocks 0/6, 1/7 and 4/A were given a valid
   checksum over nothing. **Without the EEPROM the desk does the complete adaptation
   after every loss of the RAM, and this reading first took that for what a write does;
-  it is not.** **No capture shows the first ignition-on after a write from its start**
-  (`117`, release 10's, begins 15 s into one, in the 20 s; VCDS came between at
-  releases 12 and 13), so the pass over the six points is the code's and the desk's,
-  not yet the car's: a capture begun before that ignition would show it on 0x6B4's
-  plate, ahead of the 20 s at the start's position. The scripts were the session's and
+  it is not.** **The first ignition-on after a write from its start is on `143`**
+  (release 14's, 27/12/2026; `117`, release 10's, begins 15 s into one, and VCDS came
+  between at releases 12 and 13): 0x6B4's plate at 5.6° as the ECU's first frame comes,
+  **on its closed stop (0.0°) from 0.5 s, up to 23.9° from 1.8 to 2.2 s and held there
+  to 3.0 s, down to 3.9° at 3.6 s, at the start's position (11.3°) from 3.9 s, and back
+  at rest (5.6°) at 20.1 s** — the pass over the stops as the code and the desk have
+  it, some four seconds ahead of the 20 s at the start's position. `tools/firstlook.py`
+  holds the plate to the pedal only from five seconds after the key for it. The scripts were the session's and
   are not kept.
 
 ## The venting valve's own test — read 24/12/2026
@@ -7584,7 +7587,8 @@ what is predicted). **`cylh-adv8-swing6-jump8-throttle-gate-wot6-air2-target-clo
 **release 14**, SHA-256
 `3c219aa27503281a3564a8085e6b4c0798d42be705212c21774a5a7f6db47c3e`, stands on
 release 13's recipe; 2,681 bytes from release 13's image. **Built at the desk and
-through the gate; not written.** **Built anew the evening of 27/12/2026** (*the owner*,
+through the gate; written 27/12/2026, 21:28, the image in the ECU, read on `143`–`145`**
+(`changelog.md`). **Built anew the evening of 27/12/2026** (*the owner*,
 on the audit's A023.3 — *The flag's step above 4,000 rpm*, below): the first build,
 `afbe1dae…0d85`, never ran — its one write stopped at 20 %, 27/12, 20:29 — and its
 verdict is taken out of `preflash.json`. Made in one line:
@@ -7723,6 +7727,43 @@ the slots read whole where any are held), `sparkmap.py warm`; `tools/ecufuel.py`
 fault page only where b2 names the record it waits for, so a slot's frames pass it by
 (a code on the display may take a round of the slots longer to change), and it counts
 CylConfig from page 9's four.
+
+
+### Release 15 — the trim's target by the counts; built 27/12/2026
+
+*The owner*, 27/12/2026 night, on release 14's first stops read (was C67 of
+`docs/proposals.md`; `docs/engine-health/plan.md`, *Release 15*: why these figures, and
+what is predicted): **the trim's target alone**, built on his word the same night.
+**`cylh-adv8-swing6-jump8-throttle-gate-wot6-air2-target2-closed-cut-cap-tooth-early-vent-warm-light-tel9`**,
+**release 15**, SHA-256
+`14a6bda0a99a547525ed977d671ee402686b6459540b994f2cb5c46c10881395`, stands on
+release 14's recipe; 7 bytes from release 14's image — six of the four words at
+`0x06CC0` (*The trim's target*, above: `66 06 9A 01 00 00 33 03` for `CD 04 CD 04 00 00
+00 00`, cylinders 1, 3, 4, 2) and the release's number at `0x06CCA`. **Built at the desk
+and through the gate; not written.** Made in one line:
+
+```
+python3 ecu/m59tune.py recipe NEW ORIG --from RELEASE_14 --release 15 --code 5
+    --stands tooth48+early30 --target 1=-0.4 2=-0.2 3=-0.1 --why ".." --write
+```
+
+**A `...-tel9` recipe's `target`** (`tune_recipes.json`; `m59tune.py recipe --target
+C=UNITS ...`, new with this release) gives the trim its targets anew, whole, in the
+place of those its `from` has — a cylinder left out stands at nought, not at what the
+image before gave it; a recipe without the field keeps its `from`'s, byte for byte
+(release 14 builds to its own SHA-256 as before). `m59tel.target_data` holds the words
+and refuses targets more than a unit apart; `tools/livepage.py` reads a release's
+target from its own recipe first. **The code is version 5, as release 14's**: the rule
+adds the four words to the cylinders' sums at a window's end, whatever they hold.
+
+**What stays as release 14's**: the centre 129 / 127 / 138 / 130, the reach of six
+steps and the range 124 to 140, the rule (64 evaluations, the dead band 0.5 of a unit,
+steps of one, two from 0.9 and three from 1.3), the idle's own setting
+`tooth48+early30`, every map and every frame, and the compatibility the kept records
+are bound to. `tools/firstlook.py --release 15` expects the image's own four and 49 in
+force, none kept; `tools/ecufuel.py`, `ecutune.py` and `ecutry.py` take `--release 15`.
+`cylfuel.py trim CAPTURE... --release 15 --centre 1=129 2=127 3=138 4=130 --target
+1=-0.4 2=-0.2 3=-0.1 --carry` replays it.
 
 ## The whole ECU at the desk — `m96cpu.py`, `m59ecu.py`, built 23/12/2026
 
