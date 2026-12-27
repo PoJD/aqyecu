@@ -1,13 +1,23 @@
 {
   "task": "E08",
   "basis": "07b23cd76f4743904549dd55f8661a8b3653b655df78575577d382643487ab98",
-  "state": "in_progress",
-  "summary": "",
-  "method": "",
-  "evidence": "",
-  "limitations": "",
-  "follow_up": "",
-  "scripts": {},
-  "findings": [],
-  "started_at": "2026-12-27T01:47:19+00:00"
+  "state": "done",
+  "summary": "The pinned R6 and tel7 models share the nominal front-probe cadence. All 15 published stop labels agree with the rounded fuel table. Short factor changes can disappear inside the interval tolerance. The probe supports pair contrasts only.",
+  "method": "From aqyecu 012cae494f1f0b22707f13d6df393759e899edf5 run python3 -IB /absolute/path/to/work/scripts/E08.py. GitHub fetch_file blobs checked locally, ECU support files as in E04. Run both ring models, extract reader functions without log adapters, reconcile H/probe-cylinders.csv with H/cylinder-fuel.csv, refit rounded rows and exercise synthetic transitions. Review A015/A017 and replay sources statically. Separately at 0e41cbf4 the reports, replays and probe CSV match. build_ring, probe_age, held_spans, held_bytes, ripple and fit match by AST. The fuel table, probe_ring and front-field selection changed. No newer code executed.",
+  "evidence": "m59tel.py:407–419,1888–1955,2420–24,5116–5220. Both modes pass 6/6 ring checks. The 199-byte routines differ at offset 197 in the exit jump. Nominal 10 ms passes read C816 (5 mV/count), page 2 every fourth pass. 0x6B3 carries six bytes every 40 ms with two shared. In 20 synthetic R6 passes five frames yield 22 reconstructed samples, three preceding the first supplied pass. Dropping the middle frame loses two. Object setup retains history and a stationary burst can shift data without a fresh frame. ecuframe.py:607–659 assigns the latest scan age (0–9 ms) across the frame. Overlap and counter checks cannot certify a fresh conversion.\nprobecyl.py:217–300,318–361,644–707,751–791. Calibration uses phase from smoothed stroke timing and page-2 differences strictly 30–50 ms apart (at least 200 pairs). Ring analysis subtracts a cycle mean, rejects missing pass numbers and fits four harmonics with at least 300 samples. Times use a median matching frame lag within 5 ms, zero if unmatched, without conversion-age correction. A shared clock convention does not establish equal delay or independent measurements.\n15 unique whole stops, 329,849 reported pairs, all labels and rounded spans matched. Eight distinct four-byte tuples project to six (C1−C4, C2−C3) values because within-pair common shifts cancel. Captures 91 and 99 share (−6,−6), 101 and 112 share (−6,−10). One tel7 stop (103), seven tel8 (107,109–114), seven earlier. A015's first seven reproduce 4.522 mV/step and intrinsic C2−C3 −1.337 steps, +1.475 without 100. All rows give 4.026 mV/step at 63.853°, C1−C4 −4.738 and C2−C3 −1.291 steps. Excluding 100 and 113 gives +0.046 for C2−C3. Tel8 rows alone give 3.615 mV/step at 60.214°. A015.1 still applies. Adding the same offset to C1 and C4 and subtracting it from C2 and C3 preserves both contrasts and the overall mean.\necuframe.py:1195–1228,1277–94 filters invalid CRC and rejects lost running status. probecyl.py:627–641,733–759,822–835 rejects unsettled or stepped fallback, prefers explicit or table bytes, distinguishes whole windows and rejects duplicate or unknown whole entries. A017.3's 300+300 s split now yields no whole label and C3 138 then 139.",
+  "limitations": "High confidence in pinned code and rounded-row arithmetic. Pair counts overlap. A single tel7 stop cannot isolate release effects. No raw-capture replay, exact interval provenance, hardware sampling or independent exhaust delay measurement. The fit cannot identify four offsets, absolute injector delivery or a specific cylinder fault.",
+  "follow_up": "Carry interval uncertainty and startup history into synthesis. Check exact valid status coverage and paired page/ring timing before treating any cross-release shift as physical. No operating approval.",
+  "scripts": {
+    "E08.py": "185791660f3032da6c6be707971ef88258a50cbddc3abcdd45d518ec367da3fa"
+  },
+  "findings": [
+    {
+      "id": "E08.1",
+      "severity": "medium",
+      "claim": "A short change of factors can pass the whole-stop calibration check.",
+      "evidence": "High confidence in synthetic result. ecuframe.py:1086–1119 splits valid one-second statuses into 300 s at C3 138, 6 s at 139 and 300 s at 138. probecyl.py:590–617 accepts 138 throughout, both with all spans and after the under-240 s omission in ecu/cylfuel.py:565–582. A 7 s change rejects both ways.",
+      "impact": "The six-second allowance at each joint can hide a real transition or unknown interval. No affected published stop established.",
+      "action": "Check exact status spans before rounding, preserve excluded intervals and distinguish uncertain coverage from a verified constant setting."
+    }
+  ]
 }

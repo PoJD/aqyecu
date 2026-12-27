@@ -28,6 +28,7 @@ Provisional IDs only. An empty register does not establish safety.
 - [E06.1](../results/E06.json) · medium · A constant learned sum does not establish unchanged fuel at the lambda loop as implied by cylfuel.py:828–836.
 - [E07.1](../results/E07.json) · medium · The full-throttle line's label implies the air omission applies only below 5000 rpm. It omits air everywhere.
 - [E07.2](../results/E07.json) · medium · The hot-air observation does not establish the knock-rate target across loads or sustained heat.
+- [E08.1](../results/E08.json) · medium · A short change of factors can pass the whole-stop calibration check.
 - [E09.1](../results/E09.json) · medium · Conflicting cancellation and success text can yield success.
 - [E09.2](../results/E09.json) · low · The internal tool log alone may leave the watcher waiting after completion.
 - [X05.1](../results/X05.json) · medium · An invalid or stale reply can produce a definite negative verdict or interrupt reporting.

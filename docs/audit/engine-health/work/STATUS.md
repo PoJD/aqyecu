@@ -1,14 +1,12 @@
 # R6 and C14 · resume here
 
-Snapshot `tel8-r6-20261222` · 24/32 completed · 2 in progress · 0 blocked.
+Snapshot `tel8-r6-20261222` · 25/32 completed · 1 in progress · 0 blocked.
 
 Read [SPEC.md](SPEC.md) before resuming. Run from the repository root.
 
 `python3 -I docs/audit/engine-health/work/scripts/queue.py check`
 
 `python3 -I docs/audit/engine-health/work/scripts/queue.py next`
-
-**In progress · E08 · Review front probe and calibration evidence** · started 2026-12-27 02:47:19 CET
 
 **In progress · X01 · Verify converter compatibility** · started 2026-12-27 02:47:19 CET
 
@@ -39,7 +37,7 @@ Waiting for active tasks to finish.
 | [E05](results/E05.json) | done | Review CAN recovery and timing | E04 |
 | [E06](results/E06.json) | done | Review fuel and lambda interactions | E03 |
 | [E07](results/E07.json) | done | Review spark, temperature and protection paths | E01 |
-| E08 | **in progress** | Review front probe and calibration evidence | E05 |
+| [E08](results/E08.json) | done | Review front probe and calibration evidence | E05 |
 | [E09](results/E09.json) | done | Review offline write and rollback checks | S02, E04 |
 | X01 | **in progress** | Verify converter compatibility | D01, E05 |
 | X02 | waiting | Review the brake gesture and trim state | X01, E03 |
