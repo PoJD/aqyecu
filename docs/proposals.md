@@ -63,7 +63,7 @@ the protocol is read (25/12 late night, `136`–`138`: *Read on release 12's dri
 drive*, below): what that drive asked for in one image. **No
 image is written before it has run whole at the desk and passed** (*the owner*,
 23/12: `ecu/preflash.py`); the auditor, away from 23/12, is back since 27/12 (A019, on F15, and its
-review of release 6 and C14, then its review of releases 7 to 13, A020, its follow-up A021 and A022 on release 13's idle and the trim's boundaries, all answered: `engine-health/audit-responses.md`; C62 and E13 came of the second, nothing new of the third, **C63, C64, F19 and F20 of A022** — a next image's, a reader's and the tools', none of them a reason to write). After
+review of release 6 and C14, then its review of releases 7 to 13, A020, its follow-up A021 and A022 on release 13's idle and the trim's boundaries, all answered: `engine-health/audit-responses.md`; C62 and E13 came of the second, nothing new of the third, **C63 to C66, F19 and F20 of A022** — a next image's, a reader's and the tools', none of them a reason to write). After
 it comes the spring's session (`plan.md` Step 3).
 
 **What holds the work up:**
@@ -816,13 +816,56 @@ as well. VCDS does not show it, and neither does the fault page.
   filed at the idle or on the road, warm or cold — what the lamp's second on a capture
   says today, and nothing does without one.
 - **(b) In a next image: slot 0 on a page of 0x6B6**, sixteen bytes read from `C046`,
-  beside the fault page; the reader's side in `ecuframe.py --faults`. Bank 8 is full
-  and bank 7 has seven bytes (`ecu/README.md`, *What an image costs*), so it wants
-  room made first. Before either is believed: the filing run at the desk whole, from
+  beside the fault page; the reader's side in `ecuframe.py --faults`. The code beside
+  release 13's in bank 9, which has 9,005 bytes left (`ecu/README.md`, *What an image
+  costs*; *this said that it wants room made first, bank 8 being full: it does not*);
+  a page more in 0x6B6's turn adds no frame to the bus. Before either is believed: the filing run at the desk whole, from
   a test that fails to the slot — an entry without the bit, a second filing, a full
   table, a key cycle (the audit's list; its own run called the writer alone).
 - **Not now**: nothing is stored today; (a) is a reader he would have to buy, for the
   day a code comes.
+
+### C65. The conditions at each counted misfire, kept by the ECU
+
+*New 27/12*, from the audit's A022 (its rank 4, "retain event windows") and *the
+owner's* question the same day, where the saving at a misfire had gone. The audit has a
+recorder outside the ECU; **on a drive without the laptop there is none**, and such a
+drive leaves the display's counts alone (*What holds the work up*, 2). The ECU's own
+freeze frame (C64) is one record, for a fault confirmed.
+
+- **What**: where the ECU counts a misfire, a short record into the kept RAM — the
+  cylinder, the engine speed, the load, the coolant, the intake air, the lambda
+  controller, the supply, the cylinder's fuel byte, the ECU's running time — the last
+  few of them (four of eight bytes are 32 of the window's 57 free), and a page of 0x6B6
+  that shows them. They outlive the ignition, so **the next capture reads the drives
+  between**, whenever it is; `ecuframe.py` the reader.
+- **What it would say**: where the counts of an everyday drive fall — at the idle or
+  at a light held pedal (cylinder 4's price for its fuel there, `refuted.md` D21), cold
+  or warm, at what supply. At the warm idle little is expected of it: what release 13
+  counts there comes at random and goes with nothing the ECU does but the electrical
+  load (`evidence.md` S3, *What is left at the idle on release 13*).
+- **What it is not**: the strokes before the event. Three seconds of them are some
+  eighty values and there is no RAM of ours for a ring of that size; that stays a
+  capture's (`weakcontext.py`) or D2's.
+- **Cost**: room in bank 9; at speed a test where the count is made and nothing else,
+  which the gate would weigh (C57: a pass above 4,500 rpm is the budget near its
+  limit). Not designed: where the count is made was not looked for again.
+- **Not now**: no image is due. With one made for something else, as C62 and C63.
+
+### C66. What held the idle's timed spark, counted
+
+*New 27/12*, from the audit's A022 (rank 6, "sparse ECU telemetry"). The last tooth's
+law runs inside the ECU's own limits, 8 and 14 teeth after the mark, and falls back
+where the coil's charge would not fit (`ecu/README.md`, *The idle's settings, tried
+against each other*); how often either happens the frames do not say. **Two counts on
+a page of 0x6B6**, kept at the idle alone, where a pass has time to spare.
+- **What there is without it**: `abtest.py` holds an order's first block to the law's
+  formula and says STOP where the spark is not the formula's; `abtest.py --wheel` the
+  crank wheel's two constants. A clipping that mattered would show in the first.
+- The audit's other three rows are on the bus or rebuilt from it: the trim's decisions
+  (its own replay, 152 of 152 on `140`), the setting in force (0x6B6), the overrun's
+  cut and the closed-throttle flag (`closedflag.py`).
+- **Not now**, and small: with an image made for something else.
 
 **What no image can do**: for a seat, a guide or a ring the software
 only moves the margin — the fuel, the spark, the swing, the detection

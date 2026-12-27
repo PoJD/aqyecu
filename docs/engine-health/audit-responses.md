@@ -113,7 +113,7 @@ older response says of its symptoms and hypotheses is in `evidence.md` now.
 | A022.4 | accepted as read and run; **nothing changed in the ECU** — a next image's (C63) | 27/12/2026 | `docs/proposals.md` C63 |
 | A022.5 | accepted; **the table is the generic reader's freeze frame, read by its mode 02 and kept in the EEPROM — added here**; "no freeze frame on this ECU" put right | 27/12/2026 | `ecu/README.md` *The conditions at a fault*; `vcds.md`, `evidence.md`, `open.md`, `refuted.md` (the four places that said it); `docs/proposals.md` C64 |
 | A022.6 | accepted; C62 stays "with an image made for something else" | 27/12/2026 | `docs/proposals.md` C62 |
-| A022, the eleven work items and the diagnostic proposals | taken where they are new (C63, C64, F19, F20); the rest answered below | 27/12/2026 | `docs/proposals.md` |
+| A022, the eleven work items and the diagnostic proposals | taken where they are new (C63 to C66, F19, F20); the rest answered below | 27/12/2026 | `docs/proposals.md` |
 
 ---
 
@@ -3891,15 +3891,24 @@ Ranks 1, 2, 5, 7 and 10 are the six findings. The others:
   bus already, so a window round an event is a reading (`weakcontext.py`,
   `dipcontext.py`, `ecuframe.py --knocks`), and the display's page 7 is the drive's
   summary by the owner's own design (canfuel's). What would make it every drive is the
-  logger, `docs/proposals.md` D2, where it stands. **Sound beside the bus** was done once by
+  logger, `docs/proposals.md` D2, where it stands — **or, for the conditions at each
+  counted misfire and not the strokes before it, the ECU itself** (C65; added the same
+  day at the owner's question, who asked where the saving at a misfire had gone: this
+  answer had the recorder outside the ECU alone). **Sound beside the bus** was done once by
   hand, a phone at the tailpipe through a capture (12/11, `50`: every weak stroke a
   louder pulse, `evidence.md` S2); a recorder of sound that stays in the car is not
   taken up, he has not asked for one.
 - **6, what the ECU decided, on the bus**: the trim's decisions are rebuilt from the
   frames it sends — the review's own replay has 152 of 152 on `140` — and the page now
-  says what holds a step. The spark's limits and the injection's end would cost code
-  in banks that are full (bank 8) or have seven bytes (bank 7) and time in a pass at
-  10.48 of 10.64 ms. Not proposed.
+  says what holds a step. **The spark's limits at the idle, counted: C66** (*corrected
+  the same day at the owner's question*: this said "would cost code in banks that are
+  full (bank 8) or have seven bytes (bank 7) and time in a pass at 10.48 of 10.64 ms.
+  Not proposed." — a reason that does not hold. Two banks are full and the flash is
+  not: bank 9 has 9,005 bytes behind release 13's code and banks 12 to 15 are erased
+  whole; the kept RAM has 57 of its 128 bytes free, the bus 6.1 of its 8 %. The one
+  budget near its limit is the main loop's time above some 4,500 rpm, and what runs at
+  the idle alone, or at an event alone, takes next to none of it; `ecu/README.md`,
+  *What an image costs*).
 - **8, the correction as a trend**: **F20**, new.
 - **9, comfort**: (1) is the plan as it stands, at 16 °C. (2) a correction at a load's
   onset: the load calms this idle, it does not upset it (× 0.857), and the ECU has no
