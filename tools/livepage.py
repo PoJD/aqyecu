@@ -789,6 +789,24 @@ class State:
                 "runs": t["runs"], "block": t["block"], "left": t["left"],
                 "lost": now - self.trial_at > TUNE_LOST_S}
 
+    def learn(self, now):
+        """The banner's four digits, the converter's Learn (canfuel's
+        `frames.md`, *Learn*), in its order: the crank wheel's band 1
+        learnt, the idle's air learnt, the ECU's trim on, the last tooth's
+        law in force -- 2 yes, 1 no, and None where the display would say 1
+        for want of the frame. The air's is 2 before anything is judged,
+        as the converter's; `air_judged` says which."""
+        st, air = self.status, None if self.air.at is None else self.air.state()
+        trim = None
+        if st and st.get("version") == 6 and self.status_ran <= ecuframe.STATUS_LOST_S:
+            trim = bool(ecuframe.trims(st) and st["source"] == "IMAGE" and st["whole"])
+        law = self.law(now)
+        tooth = None if law is None or law["lost"] else bool(law["setting"] & 3)
+        digits = [self.band1 if "band1" in self.f0 else None,
+                  None if air is None else air["learnt"], trim, tooth]
+        return {"digits": [None if v is None else 2 if v else 1 for v in digits],
+                "air_judged": bool(air and air["basis"] in ("idle", "fresh"))}
+
     def tuning(self, now):
         """What the page shows of the tuning over CAN; None on an image
         without it. The step in each cylinder's fuel is not sent: it is
@@ -1120,7 +1138,7 @@ class State:
             # and the steps left (idleair.Track.state()); None on an image
             # that sends neither 0x6B6 nor 0x6B1
             "idleair": None if self.air.at is None else self.air.state(),
-            "law": self.law(now), "trial": self.trial.read(self.grade.track),
+            "law": self.law(now), "learn": self.learn(now), "trial": self.trial.read(self.grade.track),
             "minutes": self.minutes.read(now, self.grade.track),
             "table": self.table,
             "damage": self.damage, "damage_start": self.damage_start,

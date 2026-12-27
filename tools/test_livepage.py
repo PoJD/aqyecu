@@ -614,6 +614,32 @@ class TheTrimsWindow(unittest.TestCase):
             self.assertEqual(set(re.findall(r'(\w+):"', text)), reasons)
 
 
+class TheBannersLearn(unittest.TestCase):
+    """One number in the converter's order: band 1, air, trim, tooth."""
+
+    def state(self, band1=True, learnt=True, source="IMAGE", setting=1, lost=False):
+        st = livepage.State()
+        st.f0["band1"] = int(band1)
+        st.band1 = band1
+        st.air.at, st.air.learnt, st.air.basis = 0.0, learnt, "idle"
+        st.status = {"version": 6, "release": 14, "source": source, "whole": True}
+        st.law = lambda now: {"setting": setting, "lost": lost}
+        return st
+
+    def test_each_digit_is_its_own_state(self):
+        for change, digits in (({}, [2, 2, 2, 2]), ({"band1": False}, [1, 2, 2, 2]),
+                               ({"learnt": False}, [2, 1, 2, 2]), ({"source": "TEMP"}, [2, 2, 1, 2]),
+                               ({"setting": 0}, [2, 2, 2, 1]), ({"setting": 4}, [2, 2, 2, 1]),
+                               ({"lost": True}, [2, 2, 2, None])):
+            self.assertEqual(self.state(**change).learn(0.0)["digits"], digits, change)
+
+    def test_what_is_not_heard_is_no_digit(self):
+        self.assertEqual(livepage.State().learn(0.0)["digits"], [None] * 4)
+        st = self.state()
+        st.status_ran = livepage.ecuframe.STATUS_LOST_S + 1
+        self.assertIsNone(st.learn(0.0)["digits"][2])
+
+
 class WhatIsNoLongerHeard(unittest.TestCase):
     """The audit's X04.2 and X04.3."""
 

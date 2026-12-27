@@ -135,8 +135,7 @@
 <header>
   <span class="mode" id="mode">–</span>
   <span id="guard" class="not-tune"></span>
-  <span id="band1"></span>
-  <span id="trim"></span>
+  <span id="learn"></span>
   <span id="faults"></span>
   <span id="damage"></span>
   <span id="catch" class="dim"></span>
@@ -260,7 +259,7 @@ const T = {
         stop:"stání", loadspark:"zátěž / předstih", rough:"neklid po válcích (202), průměr za minutu", nowv:"teď", shares:"podíl válců na volnoběhu (jako na MFD)", weakest:"nejslabší válec",
         misf:"misfiry za minutu", retard:"retard (klepnutí za minutu)", lambda:"lambda",
         air:"vzduch", plate:"klapka", spark:"předstih", fuel:"spotřeba", table:"minutová tabulka", newfault:"Nová chyba motoru",
-        idle:"STÁNÍ", drive:"JÍZDA", off:"motor stojí", silent:"SBĚRNICE MLČÍ", unread:"nepřečtené řádky", dead:"ČTENÍ ZÁZNAMU SPADLO – údaje stojí, stránku je třeba spustit znovu", b1yes:"band1 naučen", b1no:"band1 nenaučen",
+        idle:"STÁNÍ", drive:"JÍZDA", off:"motor stojí", silent:"SBĚRNICE MLČÍ", unread:"nepřečtené řádky", dead:"ČTENÍ ZÁZNAMU SPADLO – údaje stojí, stránku je třeba spustit znovu", learnl:["band1","vzduch volnoběhu","trim válců","zákon posledního zubu"], learnno:["band1 nenaučen","vzduch nenaučen","trim vypnut","zub vypnut"], learnnone:"nečte se", learnair:"zatím neposouzen",
         b1alert:"Band 1 naučen – misfiry se od teď počítají", start:"na začátku stání",
         faults:"chyby", nofault:"chybová paměť prázdná", ago:"s od posledního rámce",
         fzhead:"CHYBA MOTORU", fzat:"podmínky při zápisu chyby", fzrpm:"otáčky", fzload:"zátěž", fzcool:"voda", fzspeed:"rychlost (surově)",
@@ -276,7 +275,7 @@ const T = {
         stop:"stop", loadspark:"load / spark", rough:"roughness by cylinder (202), the minute's average", nowv:"now", shares:"each cylinder's share at idle (as on the MFD)", weakest:"weakest cylinder",
         misf:"misfires a minute", retard:"retard (knocks a minute)", lambda:"lambda",
         air:"air", plate:"plate", spark:"spark", fuel:"consumption", table:"minute table", newfault:"New engine fault",
-        idle:"STOP", drive:"DRIVE", off:"engine stopped", silent:"THE BUS IS SILENT", unread:"lines not read", dead:"THE READER BROKE OFF – the figures stand still, start the page again", b1yes:"band 1 learnt", b1no:"band 1 not learnt",
+        idle:"STOP", drive:"DRIVE", off:"engine stopped", silent:"THE BUS IS SILENT", unread:"lines not read", dead:"THE READER BROKE OFF – the figures stand still, start the page again", learnl:["band 1","the idle's air","the cylinders' trim","the last tooth's law"], learnno:["band 1 not learnt","air not learnt","trim off","tooth off"], learnnone:"not heard", learnair:"not judged yet",
         b1alert:"Band 1 learnt – misfires counted from now", start:"at the stop's start",
         faults:"faults", nofault:"fault memory empty", ago:"s since the last frame",
         fzhead:"ENGINE FAULT", fzat:"the conditions as it was filed", fzrpm:"engine speed", fzload:"load", fzcool:"coolant", fzspeed:"road speed (raw)",
@@ -290,18 +289,32 @@ const T = {
         dalert:"Damaged frames in the capture – check the USBtin's GND lead to the MFD's connector B, else the laptop off its charger" } }[LANG];
 document.querySelectorAll("[data-t]").forEach(e => e.textContent = T[e.dataset.t]);
 
+// everything learnt and running in one number, the display's Learn (the
+// owner, 27/12/2026: the banner had a state for each in its own words):
+// band 1, the idle's air, the trim, the last tooth -- 2 yes, 1 no, a dash
+// not heard; words only for a digit that is 1, the rest in the tiles. The
+// colour is the owner's too: green learnt or learning, amber not learnt or
+// unable to learn now -- so a trim that is on and waits (driving) is an
+// amber 2, its reason in the tip and its tile; settling after a step is a
+// part of its learning. Grey: the air not judged yet
+const learnText = (l, why) => {
+  if (!l || l.digits.every(d => d == null)) return "";
+  const tip = l.digits.map((d, i) => `${T.learnl[i]}: ${d ?? T.learnnone}${i == 1 && d && !l.air_judged ? ` (${T.learnair})` : i == 2 && d == 2 && why.length ? ` (${T.trimwait}: ${why.map(w => T.trimwhy[w]).join(", ")})` : ""}`).join(" · ");
+  const col = (d, i) => d == null || i == 1 && !l.air_judged ? "dim" : d == 1 || i == 2 && why.some(w => w != "settling") ? "warn" : "ok";
+  const no = l.digits.map((d, i) => d == 1 ? T.learnno[i] : null).filter(Boolean);
+  return `<span title="${tip}">Learn <b>${l.digits.map((d, i) => `<span class="${col(d, i)}">${d ?? "–"}</span>`).join("")}</b></span>`
+    + (no.length ? ` <span class="warn">${no.join(", ")}</span>` : "");
+};
 // a recipe's name kept to its start and its end, the middle elided, so
 // the status's line stays on one line in the banner
 // whether the ECU's trim is on (a -tel8 image using its own four), and
 // whether its own limits let it learn now: what keeps it from it is the
 // server's to say (State._trim_why()), the window summed by the same rule
-// (`short`, the banner's: the first of them and how many more, never cut off)
-const trimText = (s, short) => {
+const trimText = s => {
   const t = s.four && s.four.trim;
   if (t == null) return "";
   if (!t) return `<span class="warn">${T.trimoff}</span>`;
-  let why = s.four.why.map(w => T.trimwhy[w]);
-  if (short && why.length > 1) why = [`${why[0]} +${why.length - 1}`];
+  const why = s.four.why.map(w => T.trimwhy[w]);
   return `<span class="${s.four.lost ? "warn" : "ok"}">${T.trimon}</span> – ${why.length ? `${T.trimwait}: ${why.join(", ")}` : T.trimnow}`;
 };
 // each cylinder's byte in use against the image's own (the map's idle
@@ -631,12 +644,11 @@ function render(s) {
   document.querySelectorAll(".sw button").forEach(b => b.classList.toggle("on", b.dataset.v == view));
   text("mode", s.silent ? T.silent : !running ? T.off : idle ? T.idle : T.drive);
   text("age", s.age == null ? "" : `${num(s.age, 1)} s`); $("age").title = T.ago;
-  html("band1", s.band1 == null ? "" : `<span class="${s.band1 ? "ok" : "warn"}">${s.band1 ? T.b1yes : T.b1no}</span>`);
+  html("learn", learnText(s.learn, s.four && s.four.why || []));
   // the status's age beside its four, and its loss ahead of them, in red:
   // the engine running with no whole status heard (the audit's A017.2)
   if (s.four) html("four", (s.four.lost ? `<span class="bad">${T.stlost} ${num(s.four.ran, 0)} s</span> · ` : "")
     + `<span title="${T.rel} ${s.four.release} · ${s.four.recipe || ""} · ${T.stage} ${num(s.four.age, 1)} s">${s.four.source} ${s.four.display ?? "?"} = ${s.four.bytes.join(" / ")}</span>${s.four.crc_bad ? ` · <span class="bad">${T.crcbad} ${s.four.crc_bad}</span>` : ""}`);
-  html("trim", trimText(s, true));
   tuning(s);
   html("trimstate", trimText(s) || `<span class="dim">${s.four ? s.four.source : "–"}</span>`);
   html("trimrows", trimRows(s.four));
