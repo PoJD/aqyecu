@@ -485,6 +485,50 @@ class TheTrimsWindow(unittest.TestCase):
         self.assertEqual((w.made, w.cnt[2], w.last, w.settle, w.since),
                          (0, 0, None, w.SETTLE, "start"))
 
+    def test_the_trims_two_limits_and_the_step_one_of_them_holds(self):
+        """The audit's A022.3: release 13's limits are the reach of six
+        from the image's own four and 124 to 140, whichever comes first, and
+        the page coloured by the reach alone."""
+        own = livepage.own_four(livepage.RELEASES["13"]["recipe"])
+        self.assertEqual(own, [128, 131, 137, 132])
+        room = livepage.trim_room(own, own, 6)
+        self.assertEqual([r[:2] for r in room], [(124, 134), (125, 137), (131, 140), (126, 138)])
+        self.assertEqual([r[2:] for r in room], [(4, 6), (6, 6), (6, 3), (6, 6)])
+        # the display's 8158: 131 / 125 / 137 / 135, cylinder 2 on its floor
+        room = livepage.trim_room([131, 125, 137, 135], own, 6)
+        self.assertEqual([r[2:] for r in room], [(7, 3), (0, 12), (6, 3), (9, 3)])
+        due = dict(gap=0.9, dead=0.5, hi=1, lo=2)
+        self.assertEqual(livepage.trim_held(due, room), {"cyl": 2, "at": "min", "limit": 125})
+        self.assertIsNone(livepage.trim_held(dict(due, hi=3, lo=1), room))      # 3 from 1: it can
+        self.assertIsNone(livepage.trim_held(dict(due, gap=0.4), room))         # no step due
+        self.assertIsNone(livepage.trim_held(dict(due, gap=None, hi=None, lo=None), room))
+        self.assertIsNone(livepage.trim_held(None, room))
+        # cylinder 3 at 140 is three steps from its own and has none left; 1 at 124 none down
+        room = livepage.trim_room([124, 131, 140, 133], own, 6)
+        self.assertEqual((room[2][3], room[0][2]), (0, 0))
+        self.assertEqual(livepage.trim_held(dict(due, hi=3, lo=4), room),
+                         {"cyl": 3, "at": "max", "limit": 140})
+        self.assertEqual(livepage.trim_held(dict(due, hi=2, lo=1), room),
+                         {"cyl": 1, "at": "min", "limit": 124})
+        # on the page: the four of 8158 on release 13, and a status lost holds nothing
+        st = livepage.State()
+        four = (131, 137, 135, 125)                                  # the firing order
+        st.feed(canlog.Frame(0, 0x6B2, bytes(m59tel.state6(four, m59tel.SRC_IMAGE, 13, 0, True))), 0.0)
+        for c, v in ((1, 0.6), (2, -0.6), (3, 0.0), (4, 0.0)):
+            st.tw.acc[c], st.tw.cnt[c] = v, 1
+        shown = st.snapshot(0.1)["four"]
+        self.assertEqual(shown["room"][1], [125, 137, 0, 12])
+        self.assertEqual(shown["held"], {"cyl": 2, "at": "min", "limit": 125})
+        st.status_ran = livepage.ecuframe.STATUS_LOST_S + 1
+        self.assertIsNone(st.snapshot(0.1)["four"]["held"])
+        with open(os.path.join(livepage.HERE, "livepage.html"), encoding="utf-8") as fh:
+            page = fh.read()
+        for word in ("atmax:", "atmin:", "held:"):
+            self.assertEqual(page.count(word), 2, word)
+        self.assertIn("f.room", page)
+        self.assertIn("f.held", page)
+        self.assertIn("w.seen < w.n", page)            # the arrow with a question mark
+
     def stand(self, st, t, **over):
         """Everything the trim wants, a release 6 image standing at the idle."""
         q = 800 * 4

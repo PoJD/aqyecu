@@ -4339,6 +4339,73 @@ image; what was built of it is the next section.
   only receive.
 - **What a frame can do**: the next section.
 
+### The conditions at a fault — the freeze frames, kept for the generic reader (read 27/12/2026)
+
+The audit's A022.5 (the writer and a slot's sixteen bytes, run by it on the emulator
+with made-up cells: ten slots, 160 bytes as written here); who reads the table, which
+faults get a slot and where the first one is kept were read after it, in the original
+image. **All of it read, none of it run on the car or held to a generic reader.** Three
+things, kept apart:
+
+- **The storage.** Beside the list of fault records (`C12E`–`C30D`, above) the ECU keeps
+  **ten slots of 16 bytes at `C046`–`C0E5`**, their count in `C0E6`. A slot (`0x031B2`):
+
+  | byte | from | what it is |
+  |---|---|---|
+  | 0 | `E0` | the fault's entry, the record's byte 0 |
+  | 1 | `E5` | its kind |
+  | 2, 3 | `C884`, `C994` | the fuel system's state, as mode 01's PID 03 shows it |
+  | 4, 5 | the word `CD6E` | the load (PID 04) |
+  | 6 | `D26E` | the coolant (PID 05) |
+  | 7, 8 | `C803`, `C825` | the lambda controller's high byte and 032.2's — the short and the long fuel trim (PIDs 06, 07) |
+  | 9, 10 | `C913`, `C935` | a second bank's, which this engine has not (PIDs 08, 09) |
+  | 11 | `775B[entry]` | the entry's attributes |
+  | 12, 13 | the word `CA8C` | the engine speed (PID 0C) |
+  | 14 | `D279` | the road speed (PID 0D) |
+  | 15 | | the slot's place when it was made, bit 7 once its fault is confirmed |
+
+  Each source is the cell mode 01 reads for the same PID (the table at `0x0E1A`), so a
+  slot is the generic reader's live data, frozen.
+- **The filing.** `0x03137`, called at the end of the routine that makes a new record
+  (`0x035B8`), makes a slot **only for an entry with bit 1 of `775B[entry]` set: 53 of
+  the 109** — every misfire code (P0300 to P0304 and P1300, both sets), P0171 and
+  P1128, the probes' and their heaters', the catalyst's, the tank's venting, the
+  secondary air, the throttle's — and with the table full only where bit 0 is set as
+  well, **which the misfires alone have**: then the first slot whose own entry lacks
+  that bit is written over (*read in outline*). `0x03221` marks the slot when the fault
+  is confirmed and brings it to the front, a misfire's ahead of another's; `0x0300E`
+  takes a slot out with its fault and closes the gap; the clearing fills them all with
+  `FF` (*How the fault memory is cleared*).
+- **The retrieval.** **VCDS's reading does not touch the table** (bank B's
+  `0x2C1AD`–`0x2C2E6` reads the list alone), which is all that "no freeze frame"
+  meant: the owner's observation of 3/11/2026, by VCDS. **The generic OBD reader's mode
+  02 reads it** (bank 5, `0x14ED6`, the table of its PIDs at `0x0EFC`–`0x0F0E`): frame 0
+  alone, **slot 0 alone**, and only while slot 0's fault has bit 4 of its record's byte 2
+  set (the generic reader's "confirmed"; `0x032B5`) — until then PID 00 answers that
+  only PID 02 is there, and PID 02 reads `0000`. With it: PID 02 the fault's P-code,
+  03, 04, 05, 06, 07, 0C and 0D from the slot (08 and 09 are in the table and not in
+  the list PID 00 gives). **Slots 1 to 9 no reader of this image takes** (every reference to
+  `C046` was looked at: the writer's, the clearing's, mode 02's with index nought, and
+  the two below).
+- **The first slot outlives the battery.** The ECU's copy of its EEPROM is at `C328`,
+  sixteen blocks of 16 bytes (*The throttle body's adaptation*); **blocks C, D and E,
+  `C3E8`–`C417`**, hold a count, up to fifteen confirmed faults as words (entry, byte
+  2), **slot 0's first fifteen bytes at `C408`** and the readiness bits (`C417`).
+  `0x2AFA6` makes that block anew from the list and slot 0 (`C438`–`C467`) and
+  `0x2B125` holds it to the EEPROM's copy; at a start with the list empty `0x2B030`
+  puts the faults back as records and, with slot 0 empty, the fifteen bytes back
+  (`0x2B0F7`). *Not followed*: the write itself, and when it is made. **A write of
+  the flash leaves the EEPROM alone**, so these outlive it as well.
+
+**What it is worth.** A confirmed fault's first conditions — engine speed, load,
+coolant, road speed, both trims — are in the ECU today, and nothing this project has
+reads them: not VCDS, not the fault page (0x6B6's page 6 sends the list's records, with
+the two cells each keeps of its own). Two ways to them, neither taken
+(`../docs/proposals.md`, C64): a generic OBD-II reader's mode 02 before the next stored
+code is cleared, and slot 0 on a page of 0x6B6 in a next image. **What it cannot
+give**: anything about a puff, a dip or a single count that files no fault; and of
+several faults only the first, or a misfire's.
+
 ### The fault memory cleared over CAN — built into `…-tel3` 19/12/2026 at the desk; run on the car once, 19/12 evening (`93`): cleared
 
 *The owner's* word (19/12: into this image, before its write — a write

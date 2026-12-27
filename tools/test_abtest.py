@@ -370,6 +370,114 @@ class ByTheIntakeAir(unittest.TestCase):
         self.assertNotIn("intake", abtest.last_line(calm, 5.0, 0.76, ["0", "tooth48"], air=(20, 40)))
 
 
+class TheFanByASecondRule(unittest.TestCase):
+    """The audit's A022.1 and A022.2: which strokes ran with the fan on is
+    an estimate, and the order's first block is mostly not in the capture."""
+
+    def test_the_two_rules_seconds_and_what_only_one_has(self):
+        one, two = [(10.0, 30.0), (100.0, 110.0)], [(20.0, 45.0), (60.0, 80.0), (190.0, 230.0)]
+        self.assertEqual(abtest.together(one, two, 0.0, 200.0), (30.0, 55.0, 10.0, 1, 2))
+        self.assertEqual(abtest.together([], two, 0.0, 200.0), (0.0, 55.0, 0.0, 0, 3))
+        self.assertEqual(abtest.together(one, one, 15.0, 105.0), (20.0, 20.0, 20.0, 0, 0))
+
+    def test_what_the_capture_has_of_the_orders_beginning(self):
+        order = [(n, n % 2, 13.0 + 23.0 * n if n else 22.0, 35.0 + 23.0 * n) for n in range(8)]
+        first = abtest.first_block(order, [0, 2, 4, 6])
+        self.assertEqual((first["first"], first["pairs"], first["unread"]), (0, 4, []))
+        self.assertAlmostEqual(first["seen"], 14.0)
+        self.assertAlmostEqual(first["length"], 23.0)
+        self.assertEqual(abtest.first_block(order, [2, 4, 6])["unread"], [0])
+        self.assertEqual(abtest.first_block(order[3:], [4, 6])["first"], 3)
+        self.assertEqual(abtest.first_block(order[3:], [4, 6])["pairs"], 2)
+        self.assertIsNone(abtest.first_block(order[:2], [])["length"])
+        lines = abtest.first_lines([dict(first=[abtest.first_block(order, [2, 4, 6])])])
+        self.assertEqual(lines, ["  the first block seen for 14.0 s of 23.0 (9.0 s of it before the "
+                                 "capture: the port changing hands); 3 of 4 pairs read, not read: "
+                                 "blocks 0-1"])
+        czech = abtest.first_lines([dict(first=[abtest.first_block(order, [0, 2, 4, 6])])], "cs")
+        self.assertEqual(czech, ["  první blok zachycen 14,0 s z 23,0 (9,0 s před začátkem záznamu: "
+                                 "předání portu); přečteno 4 z 4 párů"])
+        self.assertIn("first 3 blocks are not in the capture",
+                      abtest.first_lines([dict(first=[abtest.first_block(order[3:], [4, 6])])])[0])
+
+    def test_a_pair_with_a_block_beyond_the_edge_is_counted(self):
+        pairs = [dict(intake=t, airs=airs, got={"steps": (3.0, 2.9), "health": (30.0, 29.0)})
+                 for t, airs in ((25.0, (24.0, 26.0)), (29.5, (28.9, 30.1)), (30.2, (29.8, 30.6)),
+                                 (40.0, (39.0, 41.0)), (27.0, (None, 27.0)))]
+        self.assertEqual(abtest.astride(pairs, [30], None, 30), 2)       # one over, one not heard
+        self.assertEqual(abtest.astride(pairs, [30], 30, None), 1)
+        lines = abtest.intake_lines(pairs, [30])
+        self.assertIn("under 30 °C: 3 pairs (2 of them with a block beyond the band's edge)", lines[1])
+        self.assertIn("pod 30 °C: 3 páry (2 z nich s blokem za hranicí pásma)",
+                      abtest.intake_lines(pairs, [30], "cs")[1])
+        # pairs with no `airs` (made by hand) are in their band whole
+        self.assertEqual(abtest.astride([dict(intake=25.0)], [30], None, 30), 0)
+
+    @staticmethod
+    def pairs(gain, n=16, cool=8, seed=5):
+        rnd = random.Random(seed)
+        return [dict(intake=20.0 + 2 * k, got={
+            "steps": (2.4, 2.4 * (1 + rnd.gauss(0, 0.03))),
+            "health": (30.0, 30.0 + (gain if k < cool else 0.0) + rnd.gauss(0, 2.0))})
+            for k in range(n)]
+
+    def test_the_second_rule_is_set_beside_and_a_verdict_of_its_own_is_said(self):
+        first, other = self.pairs(0.0, 26, 13), self.pairs(-9.0, 26, 13)
+        fans = [((0.0, 600.0), [(100.0, 120.0)], [(98.0, 121.0), (300.0, 322.0)])]
+        read = [dict(second=other, fans=fans)]
+        lines = abtest.second_lines(read, first, (46,), 5.0)
+        self.assertIn("it decides nothing", lines[0])
+        self.assertIn("on for 20 s by the supply, 45 s by the second, 20 s by both; spans only one "
+                      "has: the supply 0, the second 1", lines[1])
+        self.assertRegex(lines[2], r"under 46 °C: 13 pairs, IdleHealth B - A -\d+\.\d ± \d\.\d, the "
+                                   r"steps [+-]\d\.\d ± \d\.\d % -- B CALMER")
+        self.assertIn("46 °C and over: 13 pairs", lines[3])
+        self.assertIn("the whole order: 26 pairs", lines[4])
+        self.assertIn("NOTE: by the second rule the verdict is another for: under 46 °C", lines[-1])
+        self.assertIn("The answer stays the supply's", lines[-1])
+        # the same pairs by both rules: nothing to note; no bands asked for, none said
+        same = abtest.second_lines([dict(second=first, fans=fans)], first, (), 5.0)
+        self.assertEqual(len(same), 3)
+        self.assertNotIn("NOTE", same[-1])
+        czech = abtest.second_lines(read, first, (46,), 5.0, "cs")
+        self.assertIn("nerozhoduje", czech[0])
+        self.assertIn("POZOR: podle druhého pravidla vychází jinak: pod 46 °C", czech[-1])
+        # neither rule found the fan: no lines
+        self.assertEqual(abtest.second_lines([dict(second=first, fans=[((0.0, 600.0), [], [])])],
+                                             first, (46,), 5.0), [])
+
+    def test_on_the_orders_the_review_read(self):
+        """`142`, release 13's `rich550`: the supply's rule has the fan on
+        for 181 s and the second for 364, and B less A of IdleHealth goes
+        from +0.2 to -1.3 with nothing else changed; both are "alike"."""
+        read = abtest.orders_read(os.path.join(FIXTURES, "142_tel9r13rich550_z1.txt"))
+        self.assertEqual(len(read["pairs"]), 32)
+        (span, one, two), = read["fans"]
+        on = abtest.together(one, two, *span)
+        self.assertEqual([round(x) for x in on[:3]] + list(on[3:]), [181, 364, 160, 1, 7])
+        d1, d2 = (abtest.differences(read[k])["health"] for k in ("pairs", "second"))
+        self.assertAlmostEqual(d1[2], 0.25, delta=0.02)
+        self.assertAlmostEqual(d2[2], -1.31, delta=0.02)
+        self.assertLess(d2[3], 0.8 * d1[3])                           # and scatters less
+        for k in ("pairs", "second"):
+            self.assertEqual(abtest.band_judged(abtest.differences(read[k]))[0], "alike")
+        first, = read["first"]
+        self.assertEqual((first["first"], first["pairs"], first["unread"]), (0, 32, []))
+        self.assertAlmostEqual(first["seen"], 14.0, delta=0.2)
+        self.assertAlmostEqual(first["length"], 23.04, delta=0.05)
+        text = io.StringIO()
+        with mock.patch.object(abtest, "orders_read", return_value=read):
+            abtest.report(["142"], out=text, intake=(30, 45))
+        lines = text.getvalue().splitlines()
+        self.assertIn("the first block seen for 14.0 s of 23.0", lines[2])
+        whole = dict(first=0, seen=22.6, length=23.0, pairs=4, unread=[])
+        self.assertEqual(abtest.first_lines([dict(first=[whole])]), ["  4 of 4 pairs read"])
+        at = next(i for i, x in enumerate(lines) if "the fan by the second rule" in x)
+        self.assertIn("45 °C and over: 32 pairs, IdleHealth B - A -1.3 ± 1.4", lines[at + 2])
+        self.assertIn("every intake air together", lines[-2])
+        self.assertRegex(lines[-1], "^NO DIFFERENCE")
+
+
 class TheRules(unittest.TestCase):
     def made(self, effect, noise=0.09, pairs=32, health=2.0, seed=1):
         rnd = random.Random(seed)

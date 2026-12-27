@@ -1746,6 +1746,15 @@ own, `tooth48+early30`, 64 blocks, 32 pairs, **the trim holding the four level a
   −0.04 on the mean of the five orders `135` to `142`), so their errors are not too
   small; but put in twos by chance the interval passes 5 one time in six. `abtest.py`'s
   verdict names the intake air it was read in since.
+- **Which strokes ran with the fan on is an estimate, and the verdict does not hang on
+  it** (27/12, the audit's A022.1). `abtest.py` finds the fan by the supply's fall; hot,
+  at 12.9 V, the fan takes 0.07 V for the 0.14 it takes at 13.2 V and over (*The
+  electrical load*, below), under that rule's threshold, and of `141`'s order it finds
+  91 s of fan where `loadstep.py`'s rule finds 247. Made again on the second rule with
+  nothing else changed: `IdleHealth` +0.1 ± 1.9 for −0.1 ± 2.5, the steps −0.1 ± 3.7 %
+  for −0.6 ± 4.6 % — "alike" both ways. On `138` the two rules agree on the fan (414
+  and 348 s) and on the figures (the band at 30 to 45 °C −3.7 ± 3.0 for −3.7 ± 2.8).
+  The tool prints both since; the second decides nothing (`../proposals.md`, F19).
 - **What follows**: nothing is shown for it and nothing against it; it is the image's
   own setting and stays (*the owner* asked whether it is worth keeping: on the data it
   earns nothing, and costs the loop a tenth of a second and the trim's centre two
@@ -1769,6 +1778,11 @@ turn −0.04 ± 0.04 s; no cylinder's roughness moved by more than 0.03.
   the network's own figure some 3 % of the weak strokes, which no stop can show. The
   controller nowhere near its limit; 032's idle cell where it was.
 - **The misfires halved is not a finding**: 0.69 a minute less with an error of 0.86.
+- **By the fan's other rule the sign turns, and the answer does not** (27/12, the audit's
+  A022.1; *The injection's end closed*, above, its last point but one): the supply's
+  rule finds 181 s of fan in the order, `loadstep.py`'s 364. On the second, nothing else
+  changed, `IdleHealth` **−1.3 ± 1.4** for +0.2 ± 1.9 and the steps −1.4 ± 2.3 % for
+  +1.1 ± 3.2 %: nothing either way, "alike" by both.
 - **Link by link** (27/12, the audit's A019.3: the probe apart from the burn; `python
   lab/held.py order`; standard errors over the 32 pairs, of which two are the intervals
   above): the controller's mean +0.08 ± 0.06 % — the crossings' +0.07 a tenth of an error
@@ -6322,7 +6336,8 @@ habit**: the same cut on 4 on 10/10 (twice, warm) and 24/10 (cold)
 stored no P0303 (`idle-log.md`). *Reasoned*: with 4 dead the window ran
 far over 2 %, and the ECU named the cylinders it had counted, 3 among
 them — real misfires on 3 that alone would not have set it. The lamp at
-the cut is 4's. **This ECU stores no freeze frame** (*owner*, 3/11).
+the cut is 4's. **VCDS shows no freeze frame** (*owner*, 3/11; the ECU keeps
+one for a generic reader's mode 02, read in its code 27/12 — `vcds.md`).
 *On 12/11 and on 16/11 P0303 was stored without any cut* (S3).
 
 **After every captured session** each cylinder's deficit, weak strokes
@@ -6393,8 +6408,12 @@ here has done, so neither the coil nor its output stage; **P1300 / 17708
 is a misfire put down to an empty tank**, so captures run above reserve;
 P1237–P1240 are injectors N30–N33. **Not found**: an AQY TSB on the idle,
 a crank-wheel adaptation procedure. **A generic OBD-II read** after a
-stored P030x may show mode 02's freeze frame or mode 06's misfire results;
-whether M5.9.2 supports either is not known. **The photos read again**
+stored P030x may show mode 02's freeze frame or mode 06's misfire results:
+**mode 02 this ECU answers** (read in its code 27/12/2026: the first confirmed
+fault's engine speed, load, coolant, road speed and trims;
+`../../ecu/README.md`, *The conditions at a fault*), and it has a handler for
+mode 06 (`0x14F73`, test IDs 01, 03 and 05 in its table at `0x6C14`; what they hold was
+not read). **The photos read again**
 (the same 37): 3 the only crown whose layer has broken into sharp-edged
 islands (flaking), a raised rim on its exhaust valve face; no burnt
 margin, no steam-clean crown, no oil-wet deposit; 4's crown-line mark

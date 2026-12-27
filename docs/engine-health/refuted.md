@@ -4411,8 +4411,9 @@ gasket's edge (`idle-log.md`).
 **What sets it is not known.** These files hold no description of how
 this ECU checks the system; block 070 opens N80 and reads the lambda
 (`refuted.md` A6), but whether the ECU runs a check of its own while
-driving, and what fails it, is not in `vcds.md`. The fault memory keeps
-no freeze frame (S19), so when in the drive it was stored is known only
+driving, and what fails it, is not in `vcds.md`. The fault memory as VCDS reads it
+shows no freeze frame (S19; the ECU keeps one for a generic reader's mode
+02, read in its code 27/12/2026 — `vcds.md`), so when in the drive it was stored is known only
 by the lamp. **A steady lamp** is the ECU flagging an emissions fault,
 not the flashing misfire lamp of the standing items (*general*);
 **sporadic** says the fault was not present when it was read (*general*,
@@ -6584,8 +6585,9 @@ stood in canfuel's [`fc201d5:docs/engine-health/open.md`](https://github.com/PoJ
 of that afternoon (caught and died at once after 4 hours parked nose
 uphill); **suspected to be one event** (*owner's decision*, 24/10): one
 cause that puts in too much fuel, once at the start and once later in
-closed loop (*reasoned*). It cannot be dated more closely: this ECU's
-memory carries no freeze frame. **What sets it, read in the code on
+closed loop (*reasoned*). It cannot be dated more closely: VCDS's
+reading carries no freeze frame (the ECU's own, for a generic reader, was not
+read then — `vcds.md`). **What sets it, read in the code on
 22/12** (`ecu/README.md`, *The adaptations — learnt, applied, limited,
 reset*): **the idle cell at −17.2 %** (P0171 at +17.2; the part-load
 cell files P1128 / P1127 at ±22.7) — not the −10 % of VW's table, as

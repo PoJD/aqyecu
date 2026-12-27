@@ -348,6 +348,36 @@ class TheRequests(unittest.TestCase):
         self.assertEqual(run(Port(kept=2), confirm=False, expect=OWN)[0], 1)
         self.assertEqual(run(Port(release=11), confirm=False, expect=0)[0], 1)
 
+    def test_what_is_kept_is_held_too_where_it_is_asked(self):
+        """The audit's A022.2: the image's own setting in force, with nothing
+        kept and with a copy of it kept, both read AS EXPECTED."""
+        own = m59try.parse("tooth48+early30")
+        new = dict(release=13, own=own)
+        for kept, asked, code, said in (
+                (None, ecutry.ANY, 0, "AS EXPECTED\n"),
+                (own, ecutry.ANY, 0, "AS EXPECTED -- and tooth48+early30 is kept"),
+                (None, None, 0, "AS EXPECTED\n"),
+                (own, None, 1, "NOT AS EXPECTED: kept tooth48+early30, not nothing"),
+                (own, own, 0, "AS EXPECTED\n"),
+                (None, own, 1, "NOT AS EXPECTED: kept nothing, the image's own, not tooth48+early30")):
+            got, text = run(Port(kept=kept, **new), confirm=False, expect=own, kept=asked, release=13)
+            self.assertEqual(got, code, text)
+            self.assertIn(said, text)
+        # another setting in force is not as expected whatever is kept, another image's neither
+        self.assertEqual(run(Port(kept=1, **new), confirm=False, expect=own, kept=None)[0], 1)
+        self.assertEqual(run(Port(**new), confirm=False, expect=own, kept=None, release=12)[0], 1)
+        # an order running is not, and what is kept is not said before a page 2 is heard
+        port = Port(rpm=800.0, **new)
+        run(port, args("--try", "tooth48", "tooth48+early30"), running=True, release=13)
+        self.assertEqual(run(port, confirm=False, expect=own, kept=None, release=13)[0], 1)
+        deaf = NoPageTwoYet(deaf_s=ecutry.ecuclear.LISTEN_S + 2, kept=own, **new)
+        code, text = run(deaf, confirm=False, expect=own, kept=None, release=13)
+        self.assertEqual(code, 1, text)
+        self.assertIn("NOT AS EXPECTED: kept tooth48+early30", text)
+        self.assertNotIn("kept nothing", text)
+        with self.assertRaises(SystemExit), contextlib.redirect_stderr(io.StringIO()):
+            ecutry.main(["--kept", "none"])
+
     def test_what_is_no_setting_is_refused_at_the_line(self):
         for argv in (["--try", "0", "tooth50"], ["--try", "0", "128"], ["--stand", "early7"],
                      ["--stand", "rich600"], ["--try", "0", "half+rich500"],

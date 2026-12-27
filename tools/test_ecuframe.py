@@ -1391,6 +1391,15 @@ class FaultMemory(unittest.TestCase):
         out = io.StringIO()
         ecuframe.report_faults("x_z1.txt", self.rounds(2), out)
         self.assertIn("present 3.5 s; not filed again", out.getvalue())
+        # a part of the page not caught twice is said so, and is neither
+        # "not filed again" nor cells at nought (the audit's A022.5)
+        whole = ecuframe.fault_history(self.rounds(2))[0]
+        for history, said in ((whole._replace(first=None, present=None),
+                               "  record 1, entry 6A: the first filing not heard; not filed again"),
+                              (whole._replace(entry=None, last=None),
+                               "present 3.5 s; whether filed again not heard")):
+            with unittest.mock.patch.object(ecuframe, "fault_history", return_value={0: history}):
+                self.assertIn(said, "\n".join(ecuframe.history_lines(self.rounds(2))))
         # no other part read: the report as it was
         out = io.StringIO()
         ecuframe.report_faults("x_z1.txt", fault_rows([(1, 0) + self.KNOCK] * 3), out)

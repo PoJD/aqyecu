@@ -77,7 +77,8 @@ display (*the owner*, 27/12; `refuted.md` D21).
 
 **Next** (`plan.md` Part 1):
 1. **At the next captured drive's stop, the earlier injection tried in cool air**
-   (*the owner*, 27/12), `tooth48` against the image's own, read by the intake air.
+   (*the owner*, 27/12), `tooth48` against the image's own, read by the intake air;
+   begun only with the intake air at 16 °C or under.
 2. **At any warm standing idle, the ribbed belt's tensioner filmed** while the lights
    and the rear window's heating are switched (*the owner*, 24/12; the phone alone).
 3. **In the spring, Step 3**: the cleaner soaked in 3's and 4's chambers and inlet
@@ -373,7 +374,8 @@ under its number.
   capture's fault page (0x6B6). At any lamp the
   odometer, the tank's needle and the outside temperature into the chat,
   and 032 read before the code is cleared — off the display's page 6,
-  the ignition on (8a: no freeze frame).
+  the ignition on (8a: VCDS shows no freeze frame; the ECU keeps the first
+  confirmed fault's for a generic reader, `../proposals.md` C64).
 - **Idle as the day brings it**: minutes are fine, hours are not — tens
   of kelvin on the converter at most (S3, *What it costs the
   converter*); hours cost wear and fuel.

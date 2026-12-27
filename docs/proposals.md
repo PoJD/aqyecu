@@ -63,7 +63,7 @@ the protocol is read (25/12 late night, `136`–`138`: *Read on release 12's dri
 drive*, below): what that drive asked for in one image. **No
 image is written before it has run whole at the desk and passed** (*the owner*,
 23/12: `ecu/preflash.py`); the auditor, away from 23/12, is back since 27/12 (A019, on F15, and its
-review of release 6 and C14, then its review of releases 7 to 13, A020, all answered: `engine-health/audit-responses.md`; C62 and E13 came of the second, nothing new of the third). After
+review of release 6 and C14, then its review of releases 7 to 13, A020, its follow-up A021 and A022 on release 13's idle and the trim's boundaries, all answered: `engine-health/audit-responses.md`; C62 and E13 came of the second, nothing new of the third, **C63, C64, F19 and F20 of A022** — a next image's, a reader's and the tools', none of them a reason to write). After
 it comes the spring's session (`plan.md` Step 3).
 
 **What holds the work up:**
@@ -726,6 +726,13 @@ it in hot air, 48 to 63 °C of intake; in cool air not read (the audit's A020 K0
   without it.
 - **No write is worth it by itself**, and neither is a kept STAND: the trim's reach of
   six holds the difference (no byte at its reach for ten minutes on `140`).
+- **(a) wants cylinder 3's ceiling looked at first** (the audit's A022.3, 27/12): the
+  trim ends at 140 whatever the reach, so on today's centre of 137 cylinder 3 has three
+  steps up and not six, **and it stood on 140 through the whole of `142`'s order**
+  (131 / 128 / 140 / 129) and on 139 through `141`'s. A centre of 139 leaves it one
+  step. Either the centre stays under it, or the limit goes up with it (`m59tel.FUEL_HIGH`,
+  the SET's own limit too, and `cylfuel.py`'s) — read on every stop of release 13's
+  before either. `livepage.py` shows both limits since.
 - ⚠ **Not to be dropped before it is tried in cool air** (27/12; `engine-health/evidence.md`
   S1, *What made release 13's stops calmer*): heat-soaked, release 13 idles as release 12
   did, and both orders ran warm; in intake air under 30 °C, the first minutes after a
@@ -755,9 +762,67 @@ while: 20 of the 64 bits did on release 6 at the desk, on a window's last evalua
   sees the upper bits alone. The rest wants a byte of sum kept beside them, made anew
   at every evaluation (one of the 57 bytes free) — a few dozen bytes of code and some
   hundredths of a millisecond (*reasoned*; not written).
-- **Not a reason for an image.** With one made for something else, and then with the
-  same bit-by-bit run at the desk on that image's own rule (64 evaluations, a step of
-  one or two), which has not been made on release 13.
+- **Made on release 13 by the audit** (A022.6, 27/12; its replay run here, on the
+  owner's original): after 63 level evaluations, each of the 64 bits of the four sums
+  turned in turn and one more evaluation given — **22 of the 64 moved the four** (six
+  by one step, two by two, fourteen by three, release 13's largest), 42 held; every
+  status after it whole, its CRC right, the four inside their limits. By the rule alone,
+  on three made-up engines: 22, 21 and 19 of 64. So the cost above is three steps on two
+  cylinders at the worst, 2.3 % of fuel each way, and still taken back by the windows
+  after it.
+- **Not a reason for an image**, as before the run and as the audit says: with one made
+  for something else, the count's byte checked with the sums, a window that does not
+  add up thrown away, the four kept and the event counted, and the same bit-by-bit run
+  on that image.
+
+### C63. The trim's half-made window dropped where the idle's setting changes
+
+*New 27/12*, the audit's (A022.4; `engine-health/audit-responses.md`). The trim sums 64
+evaluations and then steps. **A request that changes the idle's setting — a STAND, a
+RESTORE, the start of an order — leaves the half-made window as it is** (`m59try.py`'s
+`asked` and `begin` touch neither `T_N` nor `T_SETTLE`; only the pass of an order
+already running does), so the window's end is judged on evaluations made under two
+settings; and where the request arrives with the window at 63 of 64, **the step is made
+on the pass that takes the request**, by evaluations of the setting just left. Run on
+release 13 at the desk by the audit, here on the owner's original: all 63 fillings
+outlive each of the three requests, and only the one at 63 steps at once.
+
+- **What it costs today**: one step of one pair, 0.78 %, once, taken back by later
+  windows — except at an order's start, where the trim then waits and the step stands to
+  the order's end. **Both settings of the order run on the same four**, so the
+  comparison is not bent by it; `141` and `142` show the four constant from their first
+  status on. Nothing on the car has shown it.
+- **What it would be**: on a request that really changes the setting, and at an order's
+  start, the window emptied and the settling begun again (two cells written), the four
+  kept; a request refused or one that changes nothing leaves the trim alone. Some ten
+  bytes of code in a bank with room (`m59try.py`'s); the desk's test over all 64
+  fillings, with and without a new evaluation on the pass, a refusal, a STOP and the
+  order's own end.
+- **Not a reason for an image**; with C60's or any other.
+
+### C64. The first fault's conditions read — a generic reader, or a page of 0x6B6
+
+*New 27/12*, from the audit's A022.5 and the code read after it (`ecu/README.md`, *The
+conditions at a fault*). **The ECU keeps a freeze frame**: for the first confirmed fault
+of 53 of its 109 kinds — every misfire code and P0171 among them — the engine speed,
+the load, the coolant, the road speed and both fuel trims as they stood, in its EEPROM
+as well. VCDS does not show it, and neither does the fault page.
+
+- **(a) With no image: a generic OBD-II reader's mode 02**, on the diagnostic socket,
+  the next time a code is stored and before it is cleared. A Bluetooth ELM327 and a
+  phone do it (*general*); read only. **Not tried on this car**: whether the ECU's
+  generic protocol wakes on this socket as VCDS's does is VW's wiring and was not
+  checked. **Worth it for a P0303 or a P0171**: it would say whether the code was
+  filed at the idle or on the road, warm or cold — what the lamp's second on a capture
+  says today, and nothing does without one.
+- **(b) In a next image: slot 0 on a page of 0x6B6**, sixteen bytes read from `C046`,
+  beside the fault page; the reader's side in `ecuframe.py --faults`. Bank 8 is full
+  and bank 7 has seven bytes (`ecu/README.md`, *What an image costs*), so it wants
+  room made first. Before either is believed: the filing run at the desk whole, from
+  a test that fails to the slot — an entry without the bit, a second filing, a full
+  table, a key cycle (the audit's list; its own run called the writer alone).
+- **Not now**: nothing is stored today; (a) is a reader he would have to buy, for the
+  day a code comes.
 
 **What no image can do**: for a seat, a guide or a ring the software
 only moves the margin — the fuel, the spark, the swing, the detection
@@ -1278,6 +1343,51 @@ on `tools/livepage.py`'s page that night, into the tool itself:
 
 The script is on the laptop alone, so the next session there would bring it (`git add` of
 a copy) or it is written anew from this. No reading depends on it.
+
+### F19. The fan in `abtest.py` found by `loadstep.py`'s rule
+
+*New 27/12*, from the audit's A022.1 (`engine-health/audit-responses.md`). `abtest.py`
+takes the radiator fan's seconds out of an order by the supply's fall alone. **On
+release 13's stops that rule finds half the fan**: 181 s of `142`'s order where
+`loadstep.py`'s rule — the torque asked for, the injection, the fuel, the supply and
+the speed's dip together, the coolant bearing each cycle out — finds 364, 91 for 247
+on `141` (seven and six whole cycles not at all); on `138`, release 12, the two agree
+(414 and 348 s). The supply falls 0.6 to 1.9 units with the fan there for 2 to 3 on
+`138`, against a threshold of 1.3. **And an idle with the fan on is the calmer one**
+(`IdleHealth` 15 for 24 over the 45 cycles of `140`–`142`, the audit's count by
+`loadstep.py`; `evidence.md` S1, *The electrical load*), so the strokes left
+in by mistake make the pairs noisier: with the second rule the same 32 pairs know the
+difference to ± 1.4 for ± 1.9 on `142`, ± 1.9 for ± 2.5 on `141`.
+
+- **What it would be**: the second rule made the one the figures are read on, the
+  supply's printed beside it — the two changing places. `abtest.py` prints both since
+  27/12, the second deciding nothing.
+- **Why it is not simply done**: the rule the cool-air order is read by was written on
+  the supply's (`engine-health/plan.md`, *The earlier injection in cool air*), and a
+  rule is not changed between two readings; and the second one looks at the engine
+  speed's dip, which is part of what an order measures (the audit: neither is a switch
+  on the fan). **Before that order is run is the time to choose**, on the precision
+  alone: ten cool pairs know the difference to about ± 3.7 points by the supply's rule
+  and ± 2.8 by the second at `142`'s scatter, ± 4.9 and ± 3.8 at `141`'s — where the
+  supply's is at the rule's own limit of ± 5.
+- **Cost**: a constant and two lines in `abtest.py`, its tests, the plan's rule saying
+  which.
+
+### F20. The trim's four from drive to drive, as a trend
+
+*New 27/12*, the audit's (A022, its rank 8). The trim levels the four cylinders'
+roughness, so **a cylinder that gets worse shows first in what the trim has to give
+it**, and the idle's own figures stay level for a while. The four at the end of every
+warm stop are in the captures (0x6B2) and on the display's page (`CylConfig`, with its
+limits — `m59tel.display_four`).
+
+- **What it would be**: a table and a figure beside `cylinders-share.svg`, one row a
+  drive — the four at the stop's end, how long each stood on a limit (`livepage.py`'s
+  `trim_room`), the weak strokes left — apart by image and by the idle's setting, since
+  each moves the centre (`early30` alone moves 1 and 2 by two to four steps, C60).
+- **What it cannot do yet**: release 13 has one captured drive and two orders.
+- **Cost**: a small tool on `ecuframe.fuel_status()` and `displaylog.py`'s rows; no
+  image.
 
 ## G. A new board — closed 18/12/2026
 

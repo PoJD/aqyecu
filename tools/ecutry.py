@@ -55,6 +55,13 @@ work on the crank's sensor or its sender wheel `--stand 0`**, and the check at t
 first warm stop behind it before the last tooth is let back in; after a flywheel or a
 clutch of another mass the check alone (ecu/README.md).
 
+**What should stand** (`--expect S`, listening alone): exit 1 unless S is in
+force and no order runs -- **and with `--kept none` unless nothing is kept**,
+with `--kept S2` unless S2 is (the audit's A022.2, 27/12/2026: release 13's
+own setting in force reads the same whether nothing is kept or a copy of it
+is, and a kept copy would outlive the next image's new default). What is kept
+is said only once a page 2 was heard.
+
 **When.** The ECU takes a request before the start (an order never) or
 with the engine running, the car standing and the engine at the idle; else
 it refuses, and says so. With the engine running this tool wants
@@ -82,6 +89,7 @@ import m59img
 import m59try
 
 UNIT_S = m59try.UNIT / 100.0            # a unit of an order's block
+ANY = object()                          # `--kept` not asked: whatever is kept
 #: A block's length where none is given: 64 of them are 24.6 min, and short
 #: ones know the difference better (`abtest.py`, *What it can see*).
 BLOCK_S = 23.0
@@ -152,11 +160,15 @@ def as_asked(op, args, trial, own=None):
 
 def session(ser, ask, confirm, path, listen_s=ecuclear.LISTEN_S, wait_s=ecuclear.LISTEN_S,
             out=sys.stdout, clock=ecutune.time.monotonic, expect=None, persistent=False,
-            running=False, release=None):
+            running=False, release=None, kept=ANY):
     """Listens, sends `ask` (`ask_of()`'s) when `confirm` and nothing stands
     against it, listens again. The exit code: 0 accepted, or nothing asked
-    for, or as `expect` (a setting, no order running); 1 sent and not
-    accepted, or not as expected; 2 not sent."""
+    for, or as `expect` (a setting, no order running) **and as `kept`**
+    (None: nothing kept; a setting: that one; `ANY`: not asked -- the
+    audit's A022.2: the image's own setting in force reads the same with
+    nothing kept and with a copy of it kept); 1 sent and not accepted, or
+    not as expected; 2 not sent. What is kept is never taken from a page 9
+    alone: `ecutune.state()` gives the readings behind the first page 2."""
     lines, _, before, _ = ecutune.heard(
         ser, path, listen_s, clock,
         lambda s: ecutune.refusal(s, release) is None and standing(s) is not None)
@@ -177,7 +189,13 @@ def session(ser, ask, confirm, path, listen_s=ecuclear.LISTEN_S, wait_s=ecuclear
         if expect is None:
             return 0
         same = not now["runs"] and now["setting"] == expect
-        print("AS EXPECTED" if same else "NOT AS EXPECTED", file=out)
+        if same and kept is not ANY and now["kept"] != kept:
+            print(f"NOT AS EXPECTED: kept {m59try.kept_words(now['kept'])}, not "
+                  f"{m59try.kept_words(kept)}", file=out)
+            return 1
+        print("AS EXPECTED" + ("" if kept is not ANY or now["kept"] is None or not same else
+                               f" -- and {m59try.words(now['kept'])} is kept: --kept none asks "
+                               f"that nothing is") if same else "NOT AS EXPECTED", file=out)
         return 0 if same else 1
     op, args, what = ask
     past = [s for s in args[:1 if op == m59try.OP_STAND else 2] if s >= m59try.most(before["release"])]
@@ -254,6 +272,9 @@ def main(argv=None):
                            "at every later start (needs --persistent)")
     what.add_argument("--expect", metavar="S",
                       help="listening alone: exit 1 unless this setting stands and no order runs")
+    ap.add_argument("--kept", metavar="S",
+                    help="with --expect: exit 1 as well unless this setting is the kept one; "
+                         "`none`: unless nothing is kept (the image's own in force by itself)")
     ap.add_argument("--block", type=float, default=BLOCK_S, metavar="S",
                     help="--try: a block's length (default %(default).0f s)")
     ap.add_argument("--blocks", type=int, default=m59try.MOST_BLOCKS, metavar="N",
@@ -264,15 +285,18 @@ def main(argv=None):
     try:
         ask = ask_of(a)
         expect = None if a.expect is None else setting(a.expect)
+        kept = ANY if a.kept is None else None if a.kept == "none" else setting(a.kept)
     except ValueError as e:
         ap.error(str(e))
+    if a.kept is not None and a.expect is None:
+        ap.error("--kept goes with --expect")
     if a.confirm and ask is None:
         ap.error("--confirm sends a request: --try, --stop, --stand or --restore")
     if a.confirm and a.release is None:
         ap.error("--confirm sends: say which image it is for, --release N (0x6B2 names it when listening)")
     return ecutune.at_the_adapter(a, lambda ser, path: session(
         ser, ask, a.confirm, path, a.listen, a.wait, expect=expect, persistent=a.persistent,
-        running=a.running, release=a.release))
+        running=a.running, release=a.release, kept=kept))
 
 
 if __name__ == "__main__":

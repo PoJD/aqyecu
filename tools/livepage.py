@@ -13,7 +13,11 @@ on http://127.0.0.1:PORT/ that asks for the state ten times a second:
   in the last minute;
 - the lambda controller and the two probes, 032, the air, plate and spark
   (0x6B1), the idle's four bytes and whose they are (0x6B2) -- **with
-  the age of the status they came in, and in red once it is lost**: the
+  the age of the status they came in, and in red once it is lost**, each
+  byte's track ending where the trim's does -- at its reach from the
+  image's own or at 124 or 140, whichever comes first, amber with no step
+  left that way --, and the window's step struck out with the limit that
+  holds it where the ECU cannot make it (the audit's A022.3): the
   engine running for more than `ecuframe.STATUS_LOST_S` with no whole
   status heard (the audit's A017.2: the four shown are then the last
   ones said, not the ones in use);
@@ -292,6 +296,37 @@ def own_four(recipe):
         moved = {**TUNE_RECIPES[recipe].get("maps", {}).get("fuel", {}), **moved}
         recipe = TUNE_RECIPES[recipe].get("from")
     return [moved.get(str(c), {}).get("idle", [0, own[c]])[1] for c in CYLS]
+
+
+def trim_room(four, own, reach):
+    """[(the lowest, the highest byte the trim may put a cylinder on, the
+    steps still free down, up)] of the four in use, by both of the ECU's
+    limits (`m59tel.trim_near`; the audit's A022.3): `reach` steps of the
+    image's own byte and `FUEL_LOW` to `FUEL_HIGH`, whichever comes first
+    -- release 13's cylinder 3, built on 137, ends at 140, three steps up
+    and not six."""
+    out = []
+    for b, o in zip(four, own):
+        lo, hi = max(o - reach, m59tel.FUEL_LOW), min(o + reach, m59tel.FUEL_HIGH)
+        out.append((lo, hi, max(0, b - lo), max(0, hi - b)))
+    return out
+
+
+def trim_held(window, room):
+    """The limit that keeps the ECU from the step the window is heading
+    for, or None -- no step due, or one that can be made: dict(cyl, at --
+    "max" for the roughest, which would gain, on its highest byte, "min"
+    for the smoothest, which would give, on its lowest --, limit). The rule
+    makes no smaller move between another two (`m59tel.trim_steps`): with
+    one of its pair at a limit nothing moves."""
+    if not window or window.get("gap") is None or window["gap"] < window["dead"]:
+        return None
+    hi, lo = window["hi"], window["lo"]
+    if not room[hi - 1][3]:
+        return {"cyl": hi, "at": "max", "limit": room[hi - 1][1]}
+    if not room[lo - 1][2]:
+        return {"cyl": lo, "at": "min", "limit": room[lo - 1][0]}
+    return None
 
 
 WINDOW_S = 60.0           # the minute the misfires and knocks are counted over
@@ -932,6 +967,9 @@ class State:
         if st and st.get("version") == 6:
             c1, c3, c4, c2 = st["four"]
             own = own_four(RELEASES.get(str(st["release"]), {}).get("recipe"))
+            window = self.tw.state(own_target(
+                RELEASES.get(str(st["release"]), {}).get("recipe")))
+            room = own and trim_room([c1, c2, c3, c4], own, self.tw.REACH)
             four = {"source": st["source"], "bytes": [c1, c2, c3, c4],
                     "display": m59tel.cylconfig(
                         st["four"], own and st["release"] >= m59bus.OWN_RELEASE
@@ -939,8 +977,14 @@ class State:
                     "recipe": RELEASES.get(str(st["release"]), {}).get("recipe"),
                     "own": own,
                     "reach": self.tw.REACH,
-                    "window": self.tw.state(own_target(
-                        RELEASES.get(str(st["release"]), {}).get("recipe"))),
+                    # each byte's two ends by the reach and by 124 to 140,
+                    # the steps free either way, and the limit that holds
+                    # the window's step (the audit's A022.3); of the last
+                    # four said, so nothing is held by a status that is lost
+                    "room": room and [list(r) for r in room],
+                    "held": None if not room or self.status_ran > ecuframe.STATUS_LOST_S
+                    else trim_held(window, room),
+                    "window": window,
                     "crc_bad": self.status_bad,
                     # the status's age, how long the engine has run since it,
                     # and whether that is a loss (the audit's A017.2): the

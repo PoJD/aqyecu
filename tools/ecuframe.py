@@ -3022,7 +3022,10 @@ def _filing(filing, cells, now):
 
 
 def history_lines(second, image=None):
-    """The report's lines for what the ECU stored with each record."""
+    """The report's lines for what the ECU stored with each record. A part
+    of the page not shown twice alike is said to be not heard, so that it is
+    not read as a fault never filed again or as cells at nought (the audit's
+    A022.5)."""
     now = run_time(second)
     out = []
     for i, h in fault_history(second).items():
@@ -3033,9 +3036,13 @@ def history_lines(second, image=None):
             line += ": filed first " + _filing(h.first, cells, now)
             line += (f"; present {h.present / 2:.1f} s"
                      + (" or more" if h.present == 0xFF else ""))
+        else:
+            line += ": the first filing not heard"
         if h.entry is not None:
             line += ("; filed last " + _filing(h.last, cells, now) if h.last
                      else "; not filed again")
+        else:
+            line += "; whether filed again not heard"
         out.append(line)
     return out
 

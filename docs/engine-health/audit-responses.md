@@ -107,6 +107,13 @@ older response says of its symptoms and hypotheses is in `evidence.md` now.
 | A021.2 | accepted | 27/12/2026 | `ecu/m59tel.py` (`display_unclipped`, `display_four`, `display_fours`' words), `tools/ecufuel.py`, `ecu/test_m59tel.py`, `ecu/README.md` |
 | A021.3 | accepted, as the maintainer's decision the review records | 27/12/2026 | `open.md` (written anew, today's state alone), `evidence.md` (new: everything it held); every reference to it in the documents, the tools and `CLAUDE.md` |
 | A021.4 | accepted | 27/12/2026 | the K03.2 response, below |
+| A022.1 | accepted; **on release 13's hot stops the supply's rule finds half the fan, and why — added here**; which rule the order is read on is the owner's (F19) | 27/12/2026 | `tools/abtest.py` (`fan_by_steps`, `together`, `orders_read`, `second_lines`, `astride`), `tools/test_abtest.py`; `plan.md` Part 2 *The earlier injection in cool air*, Part 1 and 2 *The ribbed belt's tensioner*; `evidence.md` S1 *The injection's end closed*, *The probe's threshold tried*; `docs/proposals.md` F19 |
+| A022.2 | accepted; the request and the capture stay two programs | 27/12/2026 | `tools/ecutry.py` (`--kept`), `tools/test_ecutry.py`; `tools/abtest.py` (`first_block`, `first_lines`); `plan.md` Part 1 *Next*, Part 2 |
+| A022.3 | accepted | 27/12/2026 | `tools/livepage.py` (`trim_room`, `trim_held`), `livepage.html`, `tools/test_livepage.py`; `docs/proposals.md` C60 |
+| A022.4 | accepted as read and run; **nothing changed in the ECU** — a next image's (C63) | 27/12/2026 | `docs/proposals.md` C63 |
+| A022.5 | accepted; **the table is the generic reader's freeze frame, read by its mode 02 and kept in the EEPROM — added here**; "no freeze frame on this ECU" put right | 27/12/2026 | `ecu/README.md` *The conditions at a fault*; `vcds.md`, `evidence.md`, `open.md`, `refuted.md` (the four places that said it); `docs/proposals.md` C64 |
+| A022.6 | accepted; C62 stays "with an image made for something else" | 27/12/2026 | `docs/proposals.md` C62 |
+| A022, the eleven work items and the diagnostic proposals | taken where they are new (C63, C64, F19, F20); the rest answered below | 27/12/2026 | `docs/proposals.md` |
 
 ---
 
@@ -3682,3 +3689,223 @@ and the line of `open.md` it changes is rewritten, not added to.
 waited two seconds. So it is: that script is gone, and other changes could give 15 as
 well. *Applied*: the K03.2 response, above, calls it a plausible reconstruction; the
 one-second selection stays the baseline, `closedflag.py`'s. The count stands.
+
+## A022 — Release 13's idle diagnosis and the trim's boundaries
+
+Review of 27/12/2026 at [`f5da190c`](https://github.com/PoJD/aqyecu/commit/f5da190c100edb504c47fb341ddd7391e20c8655).
+Its replay run three ways from the repository's root (`python3 -I`, canfuel at
+`bc510a3`): bare, `--logs`, and `--original` on the owner's image in the session's
+scratchpad (R11 to R13 built in memory, their SHA-256 the register's). **Every check
+passes and every figure it prints is the review's.** Each finding was then gone
+through with the project's own tools and in the code; where that gave more than the
+review has, it says so. Six findings. **Nothing in the ECU, the converter or the car
+is changed by any of them**, and the review asks for none.
+
+**One thing in the review is out of date since**: its *Comfort interventions* have the
+order "starting with intake below 25 °C". The owner made that 16 °C the same day
+(`plan.md` Part 1; the A021.1 response).
+
+### A022.1 — Which seconds ran with the fan on changes the estimate: **accepted**
+
+*The finding*: `abtest.fan()` finds the radiator fan by the supply's fall,
+`loadstep.py` by several signals; on `142` (`rich550`) `IdleHealth`, B less A, is
++0.25 ± 1.85 by the first and −1.31 ± 1.39 by the second, "alike" by both; `141` and
+`138` hardly move. It asks that the analysis keep its rule, say where the two
+disagree, by band, and name the pairs that are cut short or lie across a band.
+
+*Checked*. **The figures are the tools' own**: `abtest.py`, now holding both rules
+itself, prints +0.2 ± 1.9 and −1.3 ± 1.4 on `142`, −0.1 ± 2.5 and +0.1 ± 1.9 on `141`,
+and on `138` −3.1 ± 8.4 / −3.7 ± 2.8 / −1.3 ± 4.2 by band for −3.1 ± 9.0 / −3.7 ± 3.0 /
+−1.0 ± 3.9. `loadstep.py` on `140`–`142`: 45 cycles, the scatter × 0.857 ± 0.008,
+`IdleHealth` 23.6 → 15.4, the control 1.008 — the review's table, and what
+`evidence.md` S1, *The electrical load*, had of release 13 already.
+
+*What the review does not have*: **why they part, and that it is the supply's rule
+that is short.** Cycle by cycle (a scratch script on `loadstep.fan_cycles()` and
+`abtest.fan()`): of the 17 cycles in `142`'s order the supply's rule has no second of
+8, of `141`'s 12 none of 6; on `138` it has every one of 18. The supply falls 2 to 3
+units (0.07 V each) with the fan on `138` and 0.6 to 1.9 on `141` and `142`, against
+that rule's threshold of 1.3 — the same thing *The electrical load* counts by the
+supply's own level: at 12.9 V, hot, the fan takes 0.07 V for the 0.14 it takes at
+13.2 V and over. Every cycle the second rule adds is one the coolant bears out. **And
+since an idle with the fan on is the calmer one, the cycles missed make the pairs
+noisier**: the same 32 pairs know the difference to ± 1.4 for ± 1.9, ± 1.9 for ± 2.5.
+So this is more than a sensitivity: on release 13's heat-soaked stops one of the two
+rules is the better instrument. The review's caution stands all the same — the second
+rule looks at the speed's dip, which an order is there to measure, and neither is a
+switch on the fan.
+
+*Applied*: **`abtest.py` reads on the supply's rule as before, and sets the second
+beside it** — the seconds each finds and both, the spans only one has, and
+`IdleHealth` and the steps made again with nothing changed but the fan's spans, for
+the whole order and under `--intake` for each band with the verdict it would have;
+where that verdict is another, a line says so. `--pairs` lists every span with the
+rule that found it. **A pair with one of its two blocks beyond a band's edge is
+counted** in the band's line (one of `138`'s five under 30 °C). The cut-short pairs:
+A022.2. **`plan.md`'s rule is not touched**, nor the two stops; it says now what the
+tool prints beside the answer and that a verdict the second rule does not share is
+said with it. **Which rule the cool-air order is read on is put to the owner**
+(`docs/proposals.md`, F19): before that order is run is the one moment it can be
+chosen without looking at a sign, and at `141`'s scatter ten cool pairs reach ± 4.9
+points by the supply's rule, the rule's own limit being ± 5, and ± 3.8 by the second.
+
+*The tensioner's film* (the review's note): each switching is said aloud from now on
+(`plan.md`, Part 1 and Part 2), a mark that is not the engine's own answer. "Look for
+the off-load baseline as well as a smaller contrast" is `loadstep.py`'s rule since
+A8 (a cure is the ratio at 1 **and** the scatter with the fan off down to what it
+was with it on). The alternator's regulator "at the end of its range" was tried as a
+reading on 145 runs and dropped (*The electrical load*): the fan takes its sixth at
+12.9 V as at 13.6 V.
+
+### A022.2 — The first block, and what is kept: **accepted**
+
+*The finding*: of the order's first block, 23.04 s, the captures hold 0.72, 13.32 and
+13.68 s (`138`, `141`, `142`), and five of those are left out; `ecutry.py --expect`
+exits 0 for the image's own setting whether nothing is kept or a copy of it is.
+
+*Checked*. **The exit code**: `session()` compared the setting in force and whether an
+order runs, and printed what is kept on the line above — so the plan's step, read by a
+person, held both, and a script would not have. **What is kept was already never said
+unheard**: `ecutune.state()` takes only the readings behind the first page 2
+(`busframes.trials(heard=True)`, since 26/12), and without two alike the tool says NOT
+AS EXPECTED. **The first block**: 1.1, 14.0 and 14.0 s by the tool's count, to the
+second block's first page; `138` lost its first pair by it, `141` and `142` read all
+32, their first block on nine seconds of strokes for eighteen.
+
+*Applied*: **`ecutry.py --expect S --kept none`** (or `--kept S2`) exits 1 unless
+nothing (or S2) is kept, and without `--kept` says on its line when a copy is kept;
+the plan's step uses it. The tests: equal and kept, equal and not, another image's
+release, an order running, a page 2 not yet heard. **`abtest.py` says of each order**
+how much of the first block the capture has, how many of its pairs were read and
+which were not. That the four are the trim's own and the image's is `ecufuel.py`'s
+line in the same step, as before.
+
+*Not taken*: **one program holding the port through the request.** The request's own
+listening is kept (`ecutry.py --out`), some eight seconds of the block, of which the
+five left out of every block leave three: joining the two files would add three
+seconds to one pair. A recorder that sends is canfuel's tool given a new duty, for
+those nine seconds; the plan's step says instead that the capture starts the moment
+the request is accepted, which is what `138` lacked (22 s lost for 9).
+
+### A022.3 — The live page shows the reach and not the limits: **accepted**
+
+*The finding*: the page coloured a byte by its steps from the image's own against the
+reach; the trim also ends at 124 and 140, so release 13's cylinder 3 (137) has three
+steps up and cylinder 1 (128) four down; a step whose giver or taker is at a limit is
+not made, and the page's arrow showed it as coming.
+
+*Checked* against `m59tel.trim_near` and `trim_steps`: the limits are 124–134 /
+125–137 / 131–140 / 126–138, as the table has them; the rule moves the roughest and
+the smoothest or nothing, so 8158 (131 / 125 / 137 / 135) with 1 to gain from 2
+stands. **On the car**: cylinder 3 stood on 140 through the whole of `142`'s order and
+on 139 through `141`'s — blue, three steps from its own, on the page as it was.
+
+*Applied*: the server gives each byte's two ends, the steps free either way and the
+limit that holds the window's step (`trim_room`, `trim_held`); the page hatches the
+track beyond a limit, colours a byte amber with no step left one way and says which,
+strikes the arrow out with the cylinder and the limit that hold it, and puts a
+question mark to an arrow made on a window with an evaluation not heard or a gap
+within its rounding of the dead band. A status lost holds nothing. Tested: 1 at 124,
+3 at 140, 8158 with its giver blocked, a step between another two that can be made,
+no step due, the status lost. Under an order the page says the trim waits and begins
+its window anew, as before. **C60** says that a centre of 139 for cylinder 3 leaves
+one step, and what has to be looked at first.
+
+### A022.4 — A half-made window outlives a change of the setting: **accepted, for a next image**
+
+*The finding*: STAND, RESTORE and the start of an order leave the trim's window as it
+is; with the window at 63 of 64 the step is made on the pass that takes the request.
+
+*Checked*. **In the code**: `m59try.py`'s `asked` (STAND, RESTORE) and `begin` (an
+order's start) write neither `T_N` nor `T_SETTLE`; the pass of an order already
+running zeroes both. **On the image**: the replay's sweeps on release 13 built from
+the owner's original — 63 of 63 fillings outlive each request, the one at 63 steps on
+the same pass, and a window at 63 still closes after 100 evaluations not summed and 32
+of settling. Its replay of `140`'s last stand, 152 of 152 decisions by the published
+rule, was run too and is as it says.
+
+*What it means on the car*: one step of one pair, once. At an order's start the trim
+then waits, so the step stands to the order's end — on both settings alike, which
+bends no comparison; `141` and `142` show one four from their first status to their
+last. **For the order in the plan**: the four may stand a step from where the stop
+began; `ecufuel.py`'s line before and 0x6B2 in the capture say which they were.
+
+*Applied*: `docs/proposals.md`, **C63** — the window emptied and the settling begun
+again where a request really changes the setting, the four kept; with the desk's test
+over all 64 fillings. **No image is built for it**, and none is due: release 13 is in
+the car, and the next number waits for a reason of its own.
+
+### A022.5 — The ECU stores a fault's conditions outside the fault page: **accepted, and read further**
+
+*The finding*: beside the list of records the original keeps ten slots of 16 bytes at
+`C046`–`C0E5`, written by `0x03137` / `0x031B2` for entries with bit 1 of `775B[]`;
+whether anything reads them, what replaces a full table and what a key cycle keeps is
+open; the documentation should hold storage, filing and retrieval apart.
+
+*Checked*: the writer and the sixteen bytes in the disassembly, as it has them.
+**Then what it left open, in the original image** (`m96dis.py`; read, not run):
+- **who reads it**: the generic OBD reader's **mode 02** (bank 5, `0x14ED6`; its PIDs
+  at `0x0EFC`) — frame 0, slot 0, once the fault is confirmed: the P-code, the fuel
+  system's state, load, coolant, both trims, engine speed, road speed. Each byte of a
+  slot is the cell mode 01 reads for the same PID. VCDS's reading does not touch the
+  table, which is what the owner saw on 3/11;
+- **which faults**: 53 of the 109 entries, every misfire code and P0171 among them;
+  with the table full only the misfires', which alone carry bit 0, write over another's;
+- **what a key cycle keeps**: slot 0's fifteen bytes are in the EEPROM's blocks C to E
+  (`C3E8`–`C417` of its copy in RAM) with the confirmed faults, and are put back at a
+  start with the list empty;
+- slots 1 to 9 nothing in the image reads.
+
+*Applied*: `ecu/README.md`, **The conditions at a fault** — the storage, the filing
+and the retrieval as three points, and what was not followed (the EEPROM's write
+itself; nothing run). **"No freeze frame on this ECU"** is put right where it stood:
+`vcds.md`, `evidence.md` (S19's entry, and the line that said mode 02's support was
+not known), `open.md`'s routine, two places of `refuted.md` — VCDS shows none; the ECU
+keeps one. `docs/proposals.md`, **C64**: a generic reader's mode 02 at the next stored
+code, or slot 0 on a page in a next image, each with the desk's run of a whole filing
+first, as the review asks. **The fault page's own
+report** (`ecuframe.py --faults`) left a part of a record it had not caught twice out
+of the line without a word; it says "not heard" of it now, apart from "not filed
+again".
+
+### A022.6 — One bit of a half-made sum gives a valid status: **accepted; C62 as it was**
+
+*The finding*: on release 13, a bit of the trim's sums turned before the 64th
+evaluation moved the four in 22 of 64 cases at the desk (six by one step, two by two,
+fourteen by three), every status after it whole; by the rule alone 22, 21 and 19 of
+64 on three inputs.
+
+*Checked*: the replay's counts, on the owner's original. *Applied*: **C62** holds the
+figures in the place of "has not been made on release 13", the cost corrected to
+three steps at the worst, and the review's shape of a fix (the count checked with the
+sums, the window thrown away, the four kept, the event counted). **The decision is
+C62's as before, and the review's own**: with an image made for something else.
+
+### The eleven work items and the diagnostic proposals
+
+Ranks 1, 2, 5, 7 and 10 are the six findings. The others:
+- **3, the tensioner's film against independent marks**: the switchings said aloud
+  (above). Current and the fan's own switch are not on this car's bus, and the film is
+  the phone alone by the owner's word.
+- **4 and 11, event windows, audio, a drive's summary**: every capture is the whole
+  bus already, so a window round an event is a reading (`weakcontext.py`,
+  `dipcontext.py`, `ecuframe.py --knocks`), and the display's page 7 is the drive's
+  summary by the owner's own design (canfuel's). What would make it every drive is the
+  logger, `docs/proposals.md` D2, where it stands. **Sound beside the bus** was done once by
+  hand, a phone at the tailpipe through a capture (12/11, `50`: every weak stroke a
+  louder pulse, `evidence.md` S2); a recorder of sound that stays in the car is not
+  taken up, he has not asked for one.
+- **6, what the ECU decided, on the bus**: the trim's decisions are rebuilt from the
+  frames it sends — the review's own replay has 152 of 152 on `140` — and the page now
+  says what holds a step. The spark's limits and the injection's end would cost code
+  in banks that are full (bank 8) or have seven bytes (bank 7) and time in a pass at
+  10.48 of 10.64 ms. Not proposed.
+- **8, the correction as a trend**: **F20**, new.
+- **9, comfort**: (1) is the plan as it stands, at 16 °C. (2) a correction at a load's
+  onset: the load calms this idle, it does not upset it (× 0.857), and the ECU has no
+  signal ahead of the fan. (3) the jump against the trim's speed from one state is a
+  question for `idletwin.py ask --swing`, with what its score says of the twin; not
+  asked here, since no image is planned. (4) is this project's own list of what was
+  tried or settled (`refuted.md` D9, C39).
+- **The predictor** (history 4 to 32, 1.5 to 2 % of the error): as it says, no gain
+  for a controller; `lab/held.py` found the same of the burn's network (A019.3).

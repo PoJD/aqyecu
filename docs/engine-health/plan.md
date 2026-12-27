@@ -101,8 +101,8 @@ No write, nothing kept. The A/C off, the loads as every day, every line at the c
 `--release 13`.
 1. Before the ignition: the converter out, the USBtin in, its GND lead on. The engine
    stopped, both listening alone: `python tools/ecutry.py --expect tooth48+early30
-   --release 13` — *AS EXPECTED*, **nothing kept** (the converter's gestures were tried
-   27/12; 9.1's "on" is a RESTORE) — and `python tools/ecufuel.py --release 13`, whose
+   --kept none --release 13` — *AS EXPECTED*, which with `--kept none` says that nothing
+   is kept as well (the converter's gestures were tried 27/12; 9.1's "on" is a RESTORE) — and `python tools/ecufuel.py --release 13`, whose
    line says the four are the ECU's own, the trim running. **The four are to be the
    trim's, not the image's own 128 / 131 / 137 / 132**: where `ecufuel.py` shows those
    (the brake pedal's gesture tried since the last stop), a warm standing idle of five
@@ -140,7 +140,9 @@ The MFD stays in, no laptop.
    seconds with every load off**; if the fan comes in meanwhile, again after it.
 4. **The film running on and the phone not moved: the lights and the rear
    window's heating switched on together by hand and off again, five times**,
-   at a steady count, about five seconds on and five off.
+   at a steady count, about five seconds on and five off, **each switching
+   said aloud as it is made** ("on", "off"): the film has no other mark of
+   when.
 5. Fifteen seconds more with every load off, then the film stopped.
 6. The engine off: **one photograph of the alternator's pulley, its front**, as far
    as the phone reaches.
@@ -388,7 +390,9 @@ bears on S3's count now, and not on the idle's grade alone.
   comes 1.5 to 2 s after a load comes on and is gone half a second after it goes
   off, so five seconds each way are enough; the lights alone take 10 to 14 points
   (`evidence.md` S1, *The electrical load*). **At a steady count**, since nothing in the picture shows the
-  switch: the switchings are found in the film by their rhythm. **The radiator
+  switch: the switchings are found in the film by their rhythm — **and each is said
+  aloud** (27/12, after the audit's A022.1: a mark of the switching that is not the
+  engine's own answer), so that the film's sound dates it and the rhythm only checks it. **The radiator
   fan's run waited out**, being a load itself, 18 to 20 s in every 75 to 110.
 - **The alternator's pulley**: whether it has a freewheel is not on record, and a
   plastic cap on its front shows one (*general*). With a freewheel that works the
@@ -555,6 +559,20 @@ fits, and only it:
    `140`'s figure did not come again, which is one evening against another and proves
    neither; between them nothing is said of the level.
 5. **OPEN** — anything else: as 1.
+**What the tool says beside it, and what it changes** (27/12, the audit's A022.1 and
+A022.2; nothing of the rule). *The fan*: which strokes ran with the radiator fan on is
+found by the supply's fall, and on release 13's hot stops that finds half of it (181 s
+for the 364 `loadstep.py`'s rule finds on `142`; `evidence.md` S1, *The probe's
+threshold tried*). **The answer is the supply's rule's, as written**; `abtest.py` prints
+the band again by the second rule, and where that verdict is another it says so and it
+is said with the answer — which then stands as one stop's, not yet as settled, whatever
+its word (`../proposals.md`, F19: which of the two the rule is read on is his to choose
+before the order is run). *The first block*: the order begins while the adapter's port
+changes hands, so the first pair has its first block's end alone (14 s of 23 on `141`
+and `142`, 1 s on `138`, where the pair was lost); the tool says how much, and how many
+pairs were read. It is the coolest pair of the stop: the capture is started the moment
+`ecutry.py` says ACCEPTED, before anything else.
+
 **Two stops at most**: read at the first's end and again with the second's pairs, the
 95 % is fooled one time in twelve with nothing changed, more with every further look. A
 second stop that leaves it open leaves C60 open, and the setting as it is.
