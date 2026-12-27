@@ -70,5 +70,18 @@ class Capture(unittest.TestCase):
         self.assertLess(abs(np.nanmean(off)), 0.2)
 
 
+class Release13(unittest.TestCase):
+    """`142`: the ECU's order of release 13's own idle against `rich550`,
+    whose setting has the seventh bit."""
+
+    def test_the_setting_keeps_its_seventh_bit(self):
+        with tempfile.TemporaryDirectory() as d:
+            table = strokes.table_of(tables.find(142), d)
+        known = table["setting"][~np.isnan(table["setting"])].astype(int)
+        self.assertEqual(sorted(set(known.tolist())), [49, 117])
+        self.assertEqual(117 & 63, 53)                     # what a mask of six bits made of it
+        self.assertTrue(np.all(table["order"][~np.isnan(table["order"])] <= 1))
+
+
 if __name__ == "__main__":
     unittest.main()

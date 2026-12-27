@@ -44,7 +44,8 @@ camshaft's mark (`cylscan.py`). Beside it, as the ECU's frames of a
     adapt_add, adapt_mul    the lambda adaptations, raw
     setting         the idle's setting in force (release 12: bits 1-0 the
                     last tooth's gain, 2 the curves halved, 5-3 the
-                    injection's teeth), 0 to release 11
+                    injection's teeth; release 13: 6 the front probe's
+                    threshold as a setting), 0 to release 11
     order           1 while an order of two settings runs
 
 Nothing is smoothed and nothing filled in: what was not heard within its
@@ -74,7 +75,12 @@ import m59bus  # noqa: E402
 import weakcontext  # noqa: E402
 
 #: The kept tables' layout: a table kept under another one is made again.
-LAYOUT = 1
+LAYOUT = 2
+#: The idle's setting in 0x6B6's `trial_now`: seven bits (the seventh release
+#: 13's, the front probe's threshold as a setting); the eighth says an order
+#: of two settings runs. To layout 1 the mask had six, and `142`'s second
+#: setting, 117 (`rich550`), read as 53 -- release 12's curves halved.
+SETTING = 0x7F
 #: 0x6B6's pages read, and how old a value of each may be, s.
 PAGES = {0: (("load",), 0.1),
          1: (("intake", "supply", "adapt_add", "adapt_mul"), 1.0),
@@ -191,7 +197,7 @@ def build(path, frames=None):
             known = ~np.isnan(out[name])
             out[name][known] = [_unit(name, int(v)) for v in out[name][known]]
         now = out.pop("trial_now")
-        out["setting"] = np.where(np.isnan(now), np.nan, np.nan_to_num(now).astype(int) & 63)
+        out["setting"] = np.where(np.isnan(now), np.nan, np.nan_to_num(now).astype(int) & SETTING)
         out["order"] = np.where(np.isnan(now), np.nan, np.nan_to_num(now).astype(int) >> 7)
         for c in (1, 2, 3, 4):
             rows = h[("cyl", c)]
