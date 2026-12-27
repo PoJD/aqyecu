@@ -124,9 +124,10 @@ first step of *Then — the earlier injection tried in cool air* now.
    standing idle: GO. The engine stopped.
 6. **A freeze frame filed on purpose, at once, before the drive**: **one injector's
    connector off** — he says which cylinder; the same capture running, the start, the
-   idle until `python tools/ecuframe.py CAPTURE --faults` shows that injector's open
-   circuit (P1237 to P1240 for cylinders 1 to 4) with a freeze frame read whole —
-   **half a minute at the most**; the engine stopped, the connector back on.
+   idle until the live page's fault tile — and `python tools/ecuframe.py CAPTURE
+   --faults` — shows that injector's open circuit (P1237 to P1240 for cylinders 1 to
+   4) with its freeze frame read whole — **half a minute at the most**; the engine
+   stopped, the connector back on.
 7. The capture stopped. On his word for that one clearing: `python tools/ecuclear.py
    --confirm --out <downloads>/ecuclear-r14.txt` — *cleared*. A new capture; the start;
    `python tools/ecufuel.py`'s line of the four said to him (the trim's, wherever the

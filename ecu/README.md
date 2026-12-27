@@ -7663,6 +7663,8 @@ Two calls into bank 9 an evaluation of the roughness and one a fault page; the g
 processor and bus figures are in the repository's README (*What it costs the ECU*).
 
 **What reads it**: `tools/ecuframe.py --faults` (the slots in words, the thrown windows),
+`tools/livepage.py` (a fault's tile with its freeze frame, in the temperatures' place
+while the memory holds one),
 `tools/firstlook.py --release 14` (the image's own four, the thrown windows at nought,
 the slots read whole where any are held), `sparkmap.py warm`; `tools/ecufuel.py`,
 `ecutune.py` and `ecutry.py` take `--release 14`. **The converter stays 9.1**: it takes a

@@ -128,7 +128,8 @@ stays 9.1 and the MFD's file as it is.
   53 kinds — every misfire code and P0171 among them — the ECU keeps the engine speed,
   the air, the coolant, the road speed, the lambda controller and the adaptation as
   they stood; VCDS never showed them. Each of the ten slots it holds is now sent behind
-  the fault records (`frames.md`, page 6) and `tools/ecuframe.py --faults` reads them.
+  the fault records (`frames.md`, page 6) and `tools/ecuframe.py --faults` reads them;
+  the live page shows a fault's own in a tile while the memory holds one.
   Run at the desk on the ECU's whole program: the slots it filed by itself came over
   the bus byte for byte. **Not yet filed on the car.**
 - **The gate: 59 of 59** (its format 9). Its first run failed two checks, and both were

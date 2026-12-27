@@ -645,5 +645,88 @@ class WhatIsNoLongerHeard(unittest.TestCase):
 
 
 
+class TheFaultsTile(unittest.TestCase):
+    """A fault in the engine's memory takes the temperatures' tile: each
+    record with the ECU's own freeze frame of it (release 14 on; *the
+    owner*, 27/12/2026), one after the other every five seconds."""
+    SLOT = bytes.fromhex("07 58 01 01 28 00 b0 80 7c 80 80 12 98 0f 00 80")
+    OTHER = bytes.fromhex("15 58 01 01 30 00 b4 84 80 80 80 12 20 0d 00 00")
+
+    def state(self, release=14):
+        self.st, self.t = livepage.State(), 0.0
+        self.st.feed(canlog.Frame(0, 0x6B2, bytes(m59tel.state6(
+            (129, 138, 130, 127), m59tel.SRC_IMAGE, release, 0, True))), 0.0)
+
+    def page(self, **fields):
+        self.t += 0.36
+        self.st.feed(canlog.Frame(round(self.t * 1000), m59bus.REST, bytes(
+            (m59bus.FAULT_PAGE << 4 | 3,)) + m59tel.encode2(5, fields)[1:]), self.t)
+
+    def record(self, i, n, code, entry):
+        head = dict(faults=n, fault_i=i)
+        self.page(**head, fault_part=0, fault_code=code, fault_state=0x41, fault_obd=1, fault_count=1)
+        self.page(**head, fault_part=1, first_time=3, first_a=10, first_b=20)
+        self.page(**head, fault_part=2, fault_entry=entry, last_time=3, last_a=10, last_b=20)
+
+    def slot(self, s, slot, n, held):
+        for c in range(4):
+            self.page(faults=n, fault_i=0, fault_part=3, slot=s, chunk=c, slots=held, thrown=0,
+                      slot_bytes=slot[5 * c:5 * c + 5] if c < 3 else slot[15:])
+
+    def shown(self):
+        return self.st.snapshot(self.t)["records"]
+
+    def test_a_record_gets_its_frame_once_read_twice_alike(self):
+        self.state()
+        self.record(0, 1, 0x1240, 0x07)
+        self.slot(0, self.SLOT, 1, 1)
+        (r,) = self.shown()
+        self.assertEqual((r["code"], r["freeze"], r["freeze_state"]), ("P1240", None, "wait"))
+        self.slot(0, self.SLOT, 1, 1)
+        (r,) = self.shown()
+        self.assertEqual(r["freeze_state"], "read")
+        self.assertEqual(r["freeze"], {"rpm": 998, "load": r["freeze"]["load"], "coolant": 84,
+                                       "lambda": 0.0, "adapt": -3.1, "speed_raw": 0, "confirmed": True})
+        self.assertEqual(r["freeze"]["load"], round(
+            40 * livepage.busframes.LOAD_OF_AIR / 998 / 100))
+
+    def test_each_record_its_own_and_one_the_ecu_keeps_none_for(self):
+        self.state()
+        for _ in range(2):
+            self.record(0, 3, 0x1240, 0x07)
+            self.record(1, 3, 0x0304, 0x15)
+            self.record(2, 3, 0x0327, 0x6A)          # the knock sensor's: no slot is made for it
+            self.slot(0, self.OTHER, 3, 2)           # a misfire's is brought to the front
+            self.slot(1, self.SLOT, 3, 2)
+        a, b, c = self.shown()
+        self.assertEqual((a["freeze"]["rpm"], a["freeze"]["confirmed"]), (998, True))
+        self.assertEqual((b["freeze"]["rpm"], b["freeze"]["confirmed"]), (840, False))
+        self.assertEqual((c["freeze"], c["freeze_state"]), (None, "none"))
+
+    def test_an_image_before_release_14_sends_none_and_an_empty_memory_drops_them(self):
+        self.state(release=13)
+        self.record(0, 1, 0x1240, 0x07)
+        self.assertEqual(self.shown()[0]["freeze_state"], "none")
+        self.state()
+        for _ in range(2):
+            self.record(0, 1, 0x1240, 0x07)
+            self.slot(0, self.SLOT, 1, 1)
+        self.assertEqual(self.shown()[0]["freeze_state"], "read")
+        self.page(faults=0, fault_i=0xFF, cleared=1)
+        self.assertEqual((self.shown(), self.st.freeze()), ([], ({}, False)))
+
+    def test_the_page_gives_the_temperatures_tile_to_it_and_turns_every_five_seconds(self):
+        with open(os.path.join(livepage.HERE, "livepage.html"), encoding="utf-8") as fh:
+            page = fh.read()
+        self.assertIn('<div class="panel r1 w2" id="p_fault"></div>\n  <div class="panel r1 w2" id="p_temps">', page)
+        self.assertIn('$("p_temps").style.display = n ? "none" : "";', page)
+        self.assertIn("const FAULT_TURN_MS = 5000;", page)
+        self.assertIn("records[Math.floor(at / FAULT_TURN_MS) % n]", page)
+        self.assertIn("faultTile(s.records);", page)
+        for lang in ("cs", "en"):
+            for key in ("fzhead", "fzwait", "fznone", "fzrpm", "fzadapt"):
+                self.assertEqual(page.count(f"{key}:"), 2, key)
+
+
 if __name__ == "__main__":
     unittest.main()

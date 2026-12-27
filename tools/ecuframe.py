@@ -3079,22 +3079,35 @@ def freeze_frames(second):
              if all((s, c) in chunks for c in range(n))}, held, thrown)
 
 
-def freeze_words(slot):
-    """A freeze frame's sixteen bytes in words: the cells the generic
+def freeze_figures(slot):
+    """A freeze frame's sixteen bytes as figures: the cells the generic
     reader's mode 01 reads, as they stood when the fault was filed. The
     engine speed is a quarter of a turn a minute a count, the coolant 0.75
     degC from -48, both trims a 128th either side of 128; the air is the
     air mass meter's word (`CD6E`), and the load `A6` reckoned from it and
-    the engine speed as `busframes` reckons it; the road speed's unit is
-    not known here (the generic reader's cell, `D279`), given raw."""
+    the engine speed as `busframes` reckons it (None under 200 rpm); the
+    road speed's unit is not known here (the generic reader's cell,
+    `D279`), given raw."""
     air, rpm = slot[4] | slot[5] << 8, (slot[12] | slot[13] << 8) / 4
-    load = f", a load of about {air * busframes.LOAD_OF_AIR / rpm / 100:.0f}" if rpm >= 200 else ""
-    return (f"entry {slot[0]:02X}, kind {slot[1]:02X}"
-            + (", confirmed" if slot[15] & 0x80 else ", not confirmed")
-            + f": {rpm:,.0f} /min, the air {air}{load}, the coolant "
-            f"{slot[6] * m59tel.COOLANT_UNIT + m59tel.COOLANT_ZERO:.0f} C, the lambda controller "
-            f"{(slot[7] - 128) * 100 / 128:+.1f} %, the adaptation {(slot[8] - 128) * 100 / 128:+.1f} %, "
-            f"the road speed {slot[14]} raw, the fuel system's state {slot[2]:02X} {slot[3]:02X}")
+    return {"entry": slot[0], "kind": slot[1], "confirmed": bool(slot[15] & 0x80),
+            "rpm": rpm, "air": air,
+            "load": air * busframes.LOAD_OF_AIR / rpm / 100 if rpm >= 200 else None,
+            "coolant": slot[6] * m59tel.COOLANT_UNIT + m59tel.COOLANT_ZERO,
+            "lambda": (slot[7] - 128) * 100 / 128, "adapt": (slot[8] - 128) * 100 / 128,
+            "speed_raw": slot[14], "fuel_state": (slot[2], slot[3])}
+
+
+def freeze_words(slot):
+    """`freeze_figures()` in a line."""
+    f = freeze_figures(slot)
+    load = "" if f["load"] is None else f", a load of about {f['load']:.0f}"
+    return (f"entry {f['entry']:02X}, kind {f['kind']:02X}"
+            + (", confirmed" if f["confirmed"] else ", not confirmed")
+            + f": {f['rpm']:,.0f} /min, the air {f['air']}{load}, the coolant "
+            f"{f['coolant']:.0f} C, the lambda controller "
+            f"{f['lambda']:+.1f} %, the adaptation {f['adapt']:+.1f} %, "
+            f"the road speed {f['speed_raw']} raw, the fuel system's state "
+            f"{f['fuel_state'][0]:02X} {f['fuel_state'][1]:02X}")
 
 
 def freeze_lines(second):
