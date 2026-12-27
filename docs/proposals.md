@@ -254,7 +254,8 @@ ECU: a new image into the plan and begun at once). **Taken into
 `engine-health/plan.md`, *Release 14*, and gone from this list**: **C47** (the idle's
 spark given back on warm intake air), **C49** (the spark at a light load), **C60** (its
 way (a): the earlier injection kept, the trim's centre moved to where the four rest
-with it, at once; the order in cool air comes later all the same), **C62** and **C63**
+with it, at once; the order in cool air is made all the same, on
+the image's first drive), **C62** and **C63**
 (the trim's sums held to a check, its half-made window dropped where the idle's setting
 changes), **C64** (the ECU's freeze frames on the fault page; an injector unplugged on
 the first idle after the write files one). **Not taken** (*Declined*, below): C52, C53, C57, C58, C66.

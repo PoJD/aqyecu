@@ -87,9 +87,9 @@ display (*the owner*, 27/12; `refuted.md` D21).
    fault and read the ECU's freeze frame off the fault page — cleared before the drive,
    032 still at the write's nought — then ten minutes at a light held pedal and the
    warm stop of 25 minutes.
-2. **At a captured drive after it, the earlier injection tried in cool air**
-   (*the owner*, 27/12), `tooth48` against the image's own, read by the intake air;
-   begun only with the intake air at 16 °C or under.
+2. **On the same drive, behind that stop, the earlier injection tried in cool air**
+   (*the owner*, 27/12): he drives until the intake air is at 16 °C or under and stops
+   again, `tooth48` against the image's own, read by the intake air.
 3. **At any warm standing idle, the ribbed belt's tensioner filmed** while the lights
    and the rear window's heating are switched (*the owner*, 24/12; the phone alone).
 4. **In the spring, Step 3**: the cleaner soaked in 3's and 4's chambers and inlet

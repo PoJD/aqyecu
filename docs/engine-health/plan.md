@@ -88,8 +88,8 @@ was tried and how it was to be read, in this file at
 order; Learn 2222 and CylConfig 8158 photographed after the night's drive: its six
 steps in this file at
 [`c58c436`](https://github.com/PoJD/aqyecu/blob/c58c436/docs/engine-health/plan.md),
-*Next*. Its last, the two listening lines that hold the ECU to "nothing kept", is the
-first step of *Then — the earlier injection tried in cool air* now.
+*Next*. Its last, the two listening lines that hold the ECU to "nothing kept", is in
+*Next*'s step 7 now.
 
 ---
 
@@ -128,39 +128,38 @@ first step of *Then — the earlier injection tried in cool air* now.
    injector's open circuit (P1237 to P1240 for cylinders 1 to 4) with its freeze frame
    read whole — **half a minute at the most** — and the connector back on.
 7. The engine stopped, the capture stopped. On his word for that one clearing: `python
-   tools/ecuclear.py --confirm --out <downloads>/ecuclear-r14.txt` — *cleared*. A new
-   capture; the start;
-   `python tools/ecufuel.py`'s line of the four said to him (the trim's, wherever the
-   half minute left them).
+   tools/ecuclear.py --confirm --out <downloads>/ecuclear-r14.txt` — *cleared*. **The
+   engine still stopped, both listening alone**: `python tools/ecufuel.py --release 14`,
+   its line of the four said to him (the trim's, wherever the half minute left them),
+   and `python tools/ecutry.py --expect tooth48+early30 --kept none --release 14` — *AS
+   EXPECTED*, nothing kept. A new capture; the start.
 8. The drive by the protocol. **The change can move the idle and a light held pedal,
    not full throttle: no pulls asked.** The stand of *After every write* on the first
    warm engine; **ten minutes at a steady light pedal, 2,000 to 3,500 rpm** (3rd and
    4th at 50 to 90 km/h, a level road); then **the warm stop of 25 minutes**, nothing
    touched, the A/C off.
-9. "konec", and the session's commit as every captured session's.
+9. **He drives on, the capture running, and the same drive goes over into *Then*,
+   below**: the second stop, the earlier injection tried in cool air.
+10. "konec", and the session's commit as every captured session's.
 
-## Then — the earlier injection tried in cool air, at a captured drive after the write
+## Then — the earlier injection tried in cool air, on the same drive
 
-No write, nothing kept. The A/C off, the loads as every day, every line at the car with
-`--release 14`.
-1. Before the ignition: the converter out, the USBtin in, its GND lead on. The engine
-   stopped, both listening alone: `python tools/ecutry.py --expect tooth48+early30
-   --kept none --release 14` — *AS EXPECTED*, which with `--kept none` says that nothing
-   is kept as well (the converter's gestures were tried 27/12; 9.1's "on" is a RESTORE) — and `python tools/ecufuel.py --release 14`, whose
-   line says the four are the ECU's own, the trim running. **The four are to be the
-   trim's, not the image's own 129 / 127 / 138 / 130**: where `ecufuel.py` shows those
-   (the brake pedal's gesture tried since the last stop), a warm standing idle of five
-   minutes comes first, somewhere on the way, nothing sent.
-2. The capture running; a drive of twenty minutes and more, the engine warm, the last ten
-   minutes of it without a stop.
+Behind the warm stop of *Next*'s step 8. No write, nothing kept. The A/C off, the loads
+as every day, every line at the car with `--release 14`.
+1. As the warm stop ends: the four off the live page, said to him — the trim's, learnt
+   in those 25 minutes.
+2. **He drives until the intake air is back at 16 °C or under**, ten minutes and more,
+   the last ten without a stop; the session says from the minute table's row when it is
+   there. **Not there however long he drives: no request that day**, "konec", and this
+   section waits for the next captured drive, its warm stop left out.
 3. **The car stops, and at once**: the capture stopped, the engine left running, and on
    his word for this one request
    `python tools/ecutry.py --try tooth48 tooth48+early30 --confirm --running
    --release 14 --out <downloads>/ecutry-early30cool.txt`. ACCEPTED: a new capture at
    once, its first minute through `framecheck.py`. **All of it inside the stop's first
    minute.** Refused or no answer: nothing more sent, the stop read as it is.
-   **Only with the intake air at 16 °C or under as the car stops** (the minute table's
-   row); warmer: no request that day.
+   **Only with the intake air at 16 °C or under as the car stops**; warmer: he drives
+   on, as in 2.
 4. Twenty-five minutes standing, nothing touched and no load switched.
    `python tools/abtest.py CAPTURE --intake 30 45 --lang cs` on the capture as it grows:
    its lines by the intake air and its last line said, **the line "pod 30 °C" read as the
@@ -546,6 +545,18 @@ plan, for the next captured drive. It was the test of `../proposals.md`, C60. No
 all the same afterwards): release 14's centre is made for the earlier injection, and the
 order then says whether that was worth keeping. Both settings run on the same four, the
 trim's as the stop begins, as on release 13; nothing of the rule changes.
+
+**On release 14's first drive, behind its warm stop** (*the owner*, 27/12, the same
+evening: after the 25 minutes he drives until the intake air has fallen again and makes
+the order at a second stop; it was to wait for a drive of its own). Nothing is lost by
+it: the first stop is over before anything is sent, so it reads the image alone; and
+the trim has had those 25 minutes to learn its four, which the order needs. It gives
+one thing more: the first stop's cool minutes are the image's own idle, B, on the same
+evening, to set B's level beside. Two things to keep in mind: the engine has stood hot
+for 25 minutes before, so the port may be warmer than behind a plain drive at the same
+intake air (*reasoned*) — hence ten minutes without a stop, and the gate at 16 °C; and
+C47's spark differs from release 13's over 40 °C of intake alone, so under 30 °C the
+figures below stand, and over 45 °C `141` is no longer the same idle.
 
 **Why.** Heat-soaked, release 13 idles as release 12 did; in intake air under 30 °C, the
 first minutes after a drive, it reads 25 for release 12's 33 to 40, and 7 points of

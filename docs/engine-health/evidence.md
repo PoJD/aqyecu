@@ -1290,11 +1290,11 @@ switch itself — was `../proposals.md` C30 and, since its drive, release 9 (abo
 pedal let go is refuted for S31 (`refuted.md` D28; `../proposals.md`, *Declined*).
 
 **Next** (`plan.md` Part 1): **release 14 written and driven** (*the owner*, 27/12:
-built the same day; `plan.md`, *Release 14*), then, **at a captured drive's stop, the earlier
-injection tried in cool air** (*the owner*, 27/12): `tooth48` against the image's own
-from the stop's first minute, read by the intake air — whether it is what calmed the
-first minutes after a drive; before its ignition two listening lines say that the
-converter's gestures left nothing kept in the ECU.
+built the same day; `plan.md`, *Release 14*), and **on the same drive, at a second stop
+once the intake air has fallen again, the earlier injection tried in cool air** (*the
+owner*, 27/12): `tooth48` against the image's own from the stop's first minute, read by
+the intake air — whether it is what calmed the first minutes after a drive; before the
+drive two listening lines say that the converter's gestures left nothing kept in the ECU.
 **Release 13 is in the car and read** (*Last done*, above); nothing of the idle's
 settings is kept. **The knock is left as it is** (*the owner*,
 27/12: acceptable, watched on the display): the row at 5,000 rpm in air under 12 °C,
