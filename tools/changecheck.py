@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Every capture against every capture before it -- the reading after a change.
 
-docs/engine-health/open.md S1, *Before and after each repair*, and
+docs/engine-health/evidence.md S1, *Before and after each repair*, and
 docs/engine-health/plan.md, *After a change*. Written 29/11/2026 at the
 owner's request: until then a change on the car (the plugs, the gasket,
 the probes' sockets) was read against the captures before it by hand and

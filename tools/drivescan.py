@@ -2,7 +2,7 @@
 """Which cylinder, off idle -- every stroke of a whole drive put to its
 cylinder.
 
-docs/engine-health/open.md, *Naming the cylinder*, *Off idle*. Written
+docs/engine-health/evidence.md, *Naming the cylinder*, *Off idle*. Written
 12/11/2026 for the owner's questions after cylscan.py: does the idle's
 pattern between the cylinders show while driving, what do weak strokes cost
 at full throttle, where do group 014's rises fall off idle, and is the
@@ -142,7 +142,7 @@ RPM_BANDS = ((600, 1150), (1150, 1600), (1600, 2100), (2100, 2600),
 B7_BANDS = ((0, 45), (45, 90), (90, 140), (140, 256))
 MIN_WINDOWS = 25
 #: `--cylinders`: the finer load bands (the step from the idle's pattern to
-#: the loaded one lies between b7 35 and 55, open.md *Off idle*, E), and
+#: the loaded one lies between b7 35 and 55, evidence.md *Off idle*, E), and
 #: the speed below which the four levels are read, not only 3 less 2 and
 #: 1 less 4 (the overrun's alternation is the idle's up to about 2,400 rpm).
 CYL_B7_BANDS = ((10, 27), (27, 35), (35, 45), (45, 55), (55, 70), (70, 90),

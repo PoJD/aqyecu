@@ -3,13 +3,16 @@
 **A diary of one investigation, kept for the owner looking back and for
 anyone with the same engine and the same complaint.** The forums hold many
 threads about an AQY that idles unevenly and counts misfires, and most of
-them end unresolved (`open.md`, *What the forums say about this idle*). This
+them end unresolved (`evidence.md`, *What the forums say about this idle*). This
 one records what was done to the car, what was tested, what changed after —
 and, just as much, **what nobody can say for sure a repair achieved**.
 
 It covers the two symptoms that matter here, **S1** (the idle is unsettled)
 and **S3** (the ECU counts misfires at idle). Other faults appear only where
-they crossed this path. Where things stand **now** is `open.md`; what comes
+they crossed this path. Where things stand **now** is `open.md`, what that rests
+on is `evidence.md` (one file with it until 27/12/2026: **an entry of an earlier day
+that names a symptom or a hypothesis of `open.md`'s means the text that is there**);
+what comes
 next is `plan.md`; what was settled against is `refuted.md`; the car's
 service record is `vehicle-history.md`. This file is the story between
 them, kept current until the idle is fixed — then it stays, as reference.
@@ -63,7 +66,7 @@ nothing moves in the seconds before it.*
 ![Around a weak stroke](weak-stroke-context.svg)
 
 *Added 29/11/2026, at the owner's request; drawn by
-`tools/weakcontext.py --svg`.* The source is `open.md` S1, *Around a weak
+`tools/weakcontext.py --svg`.* The source is `evidence.md` S1, *Around a weak
 stroke, by cylinder*.
 The owner's question: with every stroke named, what do the bus and VCDS
 show in the seconds before and after a weak stroke — and how far ahead does
@@ -122,7 +125,7 @@ other, and a third that is not the engine at all**. Of a typical warm
    stroke, which the provider's gas took almost entirely (17/11).
 
 **Cylinder by cylinder** (17/11, *the owner's request*;
-`cylinders-share.svg`; the source is `open.md` S1, *Every stroke named*
+`cylinders-share.svg`; the source is `evidence.md` S1, *Every stroke named*
 and *The common part by cylinder*). Two different things are read per
 cylinder:
 
@@ -140,7 +143,7 @@ cylinder:
   so only its swell shows there. **4 was −15 % on the old MAF, −5 to
   −10 % through October and level since the VW leads (21/10)**; 1 and 2
   wander a few per cent about each other — each cylinder a floor of its
-  own (`open.md`, list A). On the provider's gas 3 −17, 4 −3, 1 and 2
+  own (`evidence.md`, list A). On the provider's gas 3 −17, 4 −3, 1 and 2
   +1 to +2 %: the gas calmed the common part, not 3's deficit. What a
   healthy cylinder gives is not known.
 - **How much each wobbles** stroke to stroke about its own mean (the
@@ -544,7 +547,7 @@ hose `1C0 129 684` leaks nowhere.
 | steady 2000–2150 rpm | about 20–21½ |
 | sharp release from ~2600 rpm | **about 24–25**, back to 19 in ~3 s |
 
-**Steady and normal** (`open.md`, *How the vacuum gauge is read*): no large
+**Steady and normal** (`evidence.md`, *How the vacuum gauge is read*): no large
 leak behind the throttle, no valve that does not seal, as far as a gauge on
 the plenum can say; it cannot see a small leak at one runner. **No flick**
 at the dips that could be read. The hiss heard again, cold: S11 reopened.
@@ -845,7 +848,7 @@ camshaft rate, which the part-warm recording could not say.
 
 No tick during either flush. The first drain dark, even, no foam, no
 emulsion; the second black. The underside oily, the sump's rear the
-wettest, before the change too (`open.md`, *Other*). **055 learns only at a
+wettest, before the change too (`evidence.md`, *Other*). **055 learns only at a
 warm standing idle** and holds through driving; **with the A/C on it reads
 exactly 0.00** (bits `0101`). 014 counted at every learnt value from −2.8
 to −0.97 (19–49 % of the warm idle), with no trend. `IdleHealth` off the
@@ -1138,7 +1141,7 @@ The map's own channels did not move, 014 did (`refuted.md` C33, S3).
     the first pulls (not pursued, *the owner*).
 
 Read in a cloud session the same evening (`plan.md` 5c, done): the
-cut on injector 4 names cylinder 3 (`open.md`, *Naming the cylinder*;
+cut on injector 4 names cylinder 3 (`evidence.md`, *Naming the cylinder*;
 S3; H14). *It read "the first capture that names one cylinder since the
 VW leads" until 12/11: by `cylscan.py` every capture since 24/9 names 3.*
 
@@ -1206,7 +1209,7 @@ compressor ran is not known.
   - *measured:* after re-zeroing, injector 1's and 4's contact 1 to the
     same T3 pin **0.001–0.002 Ω** each — the 2 Ω was the probes (*owner*).
 
-The rest of `plan.md` 6m waits for item 8's result. *9/11: the clean left 4's deficit; 6m proposed next for 4. 12/11: that deficit was the crank wheel's alternation; 6m is read for 3 (`open.md` S1, *Every stroke named*).*
+The rest of `plan.md` 6m waits for item 8's result. *9/11: the clean left 4's deficit; 6m proposed next for 4. 12/11: that deficit was the crank wheel's alternation; 6m is read for 3 (`evidence.md` S1, *Every stroke named*).*
 
 ## 5/11 night — the lower manifold's gasket from below, the oil level
 
@@ -1342,7 +1345,7 @@ Read in a cloud session the same day (`open.md` S1, *The clean of
 9/11*; S3); S22, the tick, closed the
 same evening as the clean's own sound (`refuted.md` D11). The capture's
 cylinders were re-read 12/11 with `tools/cylscan.py`, whose count does
-not slip (`open.md`, *Naming the cylinder*).
+not slip (`evidence.md`, *Naming the cylinder*).
 
 
 ## 9/11 night — the lambda probes read, before the front probe's swap
@@ -1617,7 +1620,7 @@ was the fault, one drive; S3, *P0300 and P0303*.
     −8 % at 11:19:30 with no cut, no load and no throttle**, and the
     stop held **30–44** for the last fourteen minutes, 014 silent but for
     one count on 4 at the end; the small dips there on all four
-    (`cylscan.py`; `open.md` S1, *The first captured stop on the
+    (`cylscan.py`; `evidence.md` S1, *The first captured stop on the
     canister*); 032 −14.8 / +2.3 → **−7.0 / +8.6 %**, 055 −0.84 →
     −0.98 g/s; 020: cylinder 4 in 47 % of the full-load samples above
     3,000 rpm, to 12.7° there and 14.2° on a tip-in, 2 in 14 % to 6.0°
@@ -1650,7 +1653,7 @@ was the fault, one drive; S3, *P0300 and P0303*.
     swing 1.5 s and about 5 % throughout); 014 19 rises in the stop's
     last 84 s, 16 on 3; 032 −7.0 / +8.6 → **−4.7 / +6.3 %**, 055 −0.93 →
     −0.97 g/s; no fault code; the engine lamp lit only with the engine
-    off (`open.md` S1, *The queue drive, and what the ECU sees through a
+    off (`evidence.md` S1, *The queue drive, and what the ECU sees through a
     swell*); **at the tailpipe every weak stroke is a louder pulse**
     (+15 to +22 % for one 12 rpm down), and **3's pulse grows with its
     deficit and drops with the fall** — +11 % at −23 %, −7 % at −5 %,
@@ -1686,7 +1689,7 @@ was the fault, one drive; S3, *P0300 and P0303*.
 
 The owner decided to have the belt and the water pump renewed at a
 garage (`plan.md` 8q), the mechanic to read the old marks first
-(`open.md` A1).
+(`evidence.md` A1).
 
 ## 14/11 — the new N80 fitted (8a, steps 1–2)
 
@@ -1726,8 +1729,8 @@ valve, its hoses and N112's vacuum hose in the album.
 ran); after the fill it ran at the first try — the valve to 23.4 %, the
 lambda controller to −7.8 %, 0.24 g/s, `TEV OK` — and did not run again
 at two more tries. 003's throttle angle read under 2° at the pump's
-idle (*owner*); it has before (`open.md`, *Where it stands*). Read in
-`open.md` S1 and S3, *The first drive on the new N80*, and H16.
+idle (*owner*); it has before (`evidence.md`, *Where it stands*). Read in
+`evidence.md` S1 and S3, *The first drive on the new N80*, and H16.
 
 ## 15/11 — the second drive on the new N80, gentle, with 014 070 004 (8a); the phone on the cam cover (6p)
 
@@ -1756,7 +1759,7 @@ The ECU ran the purge valve's test by itself at an idle on the way
 (11:06:51–11:07:08: the valve to 39.1 %, the lambda controller to
 +7.8 %, 0.08 g/s, `TEV OK`). The radiator fan came on at about
 11:20:15, coolant 99 °C (*owner*). 8o, the drives with N80 unplugged,
-dropped on this drive's 070. Read in `open.md` S1, *The second drive
+dropped on this drive's 070. Read in `evidence.md` S1, *The second drive
 on the new N80* and *The phone on the cam cover through a swell and a
 fall*, S3 and H16.
 
@@ -1799,7 +1802,7 @@ at a warm stop*), and S1, *8h's plain idle and its loads*.
     the battery with main beam and the engine stopped.
 
 The MFD reads 0.2–0.4 V high; the battery barely moves for main beam,
-where 004 fell 0.54–0.63 V at `53`'s stop. Read in `open.md` H4, *The
+where 004 fell 0.54–0.63 V at `53`'s stop. Read in `evidence.md` H4, *The
 supply as the ECU sees it, against the battery*.
 
 ## 15 November 2026 night — the air mass meter's plug (8y, first part)
@@ -1953,7 +1956,7 @@ started it — as after every time the rail has been out (*owner*). The
 limiter held in 2nd and 3rd, by his account the first time so, with no
 misfire counted under load. **The gasket and the injector are cleared**
 (`refuted.md` C28, C29); the ranking re-read with the owner.
-`open.md` S1, *The first stop on the new gasket*; S3, S4, S19.
+`evidence.md` S1, *The first stop on the new gasket*; S3, S4, S19.
 
 ## 18 November 2026 — the first can of BG 44K Platinum (6t)
 
@@ -2533,7 +2536,7 @@ decision*, 30/11).
 shown (−4.7 against −5.5, inside the noise); 3's floor deeper than on
 `55`, against the prediction by two of its noise. **6t's end on the
 same capture**: 1 less 4 back to the VW leads' level, 3 not helped
-(`open.md` S1, *The long view of 1 and 4*); 6t done. **8ah**: the
+(`evidence.md` S1, *The long view of 1 and 4*); 6t done. **8ah**: the
 substitute reads about a third too little air, the idle runs lean and
 every cylinder misfires, 3 first — little margin to lean, 3 the least;
 b7 and b6 follow the meter (`open.md` H23). The amber lamp is the ASR
@@ -2572,7 +2575,7 @@ meter's plug.
     about 22:55 to the end (*owner*, as the laptop's note has it).
   - *not known:* the blower and seat heater's state at either stop.
 
-**Reading** (`open.md` S1, *Thirty-two minutes level*; S3; nothing was
+**Reading** (`evidence.md` S1, *Thirty-two minutes level*; S3; nothing was
 changed, so no prediction is read): one drive in which 3's floor let go
 six minutes into a stop and stayed level for half an hour — watched
 until a second drive repeats it; the same day's temperature gave a
@@ -2989,7 +2992,7 @@ change*) and `open.md` H8.
     2's reset (10/12) ended that reading; after it the cell went back,
     −6.3 and −5.5 (10/12, *the drives after Step 2*).
 
-Read in `open.md` S1, S3, H8, H23 and *Naming the cylinder* (the
+Read in `evidence.md` S1, S3, H8, H23 and *Naming the cylinder* (the
 names held through the stop), and `lambda-adaptation.md`.
 
 ## 9–10 December 2026 night — Step 2 begun: water in the ECU's bay; the light switch renewed
@@ -3086,7 +3089,7 @@ in the ECU's bay*).
 
 The owner's two questions — why the idle after the calm drive was calmer
 than after the pulls, and why 014 did not count — are read in
-`open.md` S1 (*After high revs*: 3 in a swell at the first stop and on
+`evidence.md` S1 (*After high revs*: 3 in a swell at the first stop and on
 its floor at the second, nothing measured apart; the pulls or the
 stop's length not told apart by one drive) and S3 (the detector after
 a reset, `refuted.md` C19). Also H22, H23 (*The intake's
@@ -3122,7 +3125,7 @@ temperature*), `lambda-adaptation.md`.
     (photographed; not in the album when this was read, 10/12 evening).
   - *not known:* which cylinder 014 counted (no capture).
 
-Read in `open.md` S2 (*After a puff the idle calms*, tested on the
+Read in `evidence.md` S2 (*After a puff the idle calms*, tested on the
 captures since 24/9), S3 (*Against the air mass meter's state*), S4,
 H23 (*Not one night*) and `lambda-adaptation.md`.
 
@@ -3235,7 +3238,7 @@ cannot read is `ecu/README.md`; the session as planned, canfuel's [`a87e557:docs
     have seen before".
   - *not known:* whether the calm stop was Stage Z's, the gentle drive's
     or chance's.
-  - *read again 13/12* (analysis, not an entry; `open.md` S1, *What
+  - *read again 13/12* (analysis, not an entry; `evidence.md` S1, *What
     Stage Z 4 changed, measured*): against December's long stops,
     whose fuel and b7 hold within 1 %, the shifts above are real — the
     air and the fuel +3.8 %, **b7 2 % down, not "as before"**; the slow
@@ -3250,7 +3253,7 @@ opened the throttle by that much, 055 learnt it, and the fuel followed.
 charge that thins 3's weak strokes (b7 above 25, the A/C's) is a fifth
 and more above the idle's, so Stage Z at 4 steps has not reached it,
 and 8 steps (the spark after top dead centre) would roughly double a
-few per cent. Read in `open.md` *Where it stands*, S1 (*On Stage Z,
+few per cent. Read in `evidence.md` *Where it stands*, S1 (*On Stage Z,
 four pulls and a calm stop*), S3 and `plan.md`, *After a change*.
 
 ## 13 December 2026 afternoon — `ecu2b`, Stage Z's second captured drive
@@ -3291,7 +3294,7 @@ four pulls and a calm stop*), S3 and `plan.md`, *After a change*.
 The two drives on Stage Z 4 now read one point of the spark series:
 the swell is there as on the original map, the slow swing is lower on
 both (the felt "smaller rocking"), 3's floor −7.6 and −5.7 %. Read in
-`open.md` *Where it stands*, S1 (*On Stage Z*), S3 and `plan.md` at 27bb6c3,
+`evidence.md` *Where it stands*, S1 (*On Stage Z*), S3 and `plan.md` at 27bb6c3,
 *The spark series* (as of [`8a72062`](https://github.com/PoJD/canfuel/commit/8a72062)).
 
 ## 13 December 2026 evening — `ecu3`, the idle's spark 8 steps later in the idle rows only
@@ -3355,7 +3358,7 @@ both (the felt "smaller rocking"), 3's floor −7.6 and −5.7 %. Read in
     −0.98); 780 held. **3 did not follow the spark**: its floor −7.1,
     −8.5 and −7.0 %, over the series' thirteen captures **−0.13 ± 0.09
     points a degree of advance, against a slow burn's +0.4** (six
-    standard errors) and beside a dilution's −0.08 (`open.md` S1, *The
+    standard errors) and beside a dilution's −0.08 (`evidence.md` S1, *The
     spark series read*); 3's weak strokes, its swells and 014 flat
     within their noise. **The others and the governor did**: per degree
     of advance the common part −0.046 rpm rms, the grade −3.6, the slow
@@ -3383,12 +3386,12 @@ both (the felt "smaller rocking"), 3's floor −7.6 and −5.7 %. Read in
     state, and which image the idle is better on over days — the MFD's
     drives on `stagez-10.bin`.
 
-**What the night settled** (`open.md` S1, *The spark series read*):
+**What the night settled** (`evidence.md` S1, *The spark series read*):
 cylinder 3's deficit is not a slow burn — five spark settings from −4.4°
 to +9.8° left its floor where it was; the spark is a lever on the
 others and on the governor, a trade between the fine steps (earlier
 calmer) and the slow swing and the fuel (later calmer, about 2 % more
-fuel a degree). Read in `open.md` *Where it stands*, S1, S3, H1, H13,
+fuel a degree). Read in `evidence.md` *Where it stands*, S1, S3, H1, H13,
 and `plan.md` at 27bb6c3, *Which image stays*.
 
 ## 14 December 2026 midday — `ecu7`, the steep spark (`steep.bin`)
@@ -3437,7 +3440,7 @@ and `plan.md` at 27bb6c3, *Which image stays*.
 
 The steep spark did what it was built to do to the slow swing and paid
 for it at 2–3.5 Hz, where the seat feels it: not kept. Read in
-`open.md` *Where it stands*, S1 (*`74`, the steep spark, read*), S3 and
+`evidence.md` *Where it stands*, S1 (*`74`, the steep spark, read*), S3 and
 `plan.md` at 27bb6c3, *`ecu7` read*; then `ecu8` on `stagez-10.bin`'s spark (below).
 
 ## 14 December 2026 evening — `ecu8`, the idle at 860 rpm (`idle860-z10.bin`)
@@ -3487,7 +3490,7 @@ for it at 2–3.5 Hz, where the seat feels it: not kept. Read in
 
 The faster idle did what was reckoned to the air and the fuel and
 nothing to the calm, by the bus or the seat: the flywheel was not the
-lever. Read in `open.md` *Where it stands*, S1 (*`75`, the idle at 860
+lever. Read in `evidence.md` *Where it stands*, S1 (*`75`, the idle at 860
 rpm, read*), S3 and `plan.md` at 27bb6c3, *`ecu8` read*; next `ecu9`, the spark 4
 earlier (`advance-4.bin`, *the owner's choice*), not `stagez-10.bin`
 back.
@@ -3516,7 +3519,7 @@ back.
     The meter low.
   - *felt* (*owner*): nothing reported for the stop.
   - *not known:* which of 1 and 4 is the weak one (the wheel names the
-    pair only; `open.md` S1, *The fuel factor series, read by pair*).
+    pair only; `evidence.md` S1, *The fuel factor series, read by pair*).
 
 3 answers fuel at this idle; the factor taken from 1 and 4 shows in
 pair 1/4. Read in `open.md` S1, S3 and `plan.md` at 27bb6c3, *`fuel13`*.
@@ -3562,7 +3565,7 @@ pair 1/4. Read in `open.md` S1, S3 and `plan.md` at 27bb6c3, *`fuel13`*.
     answered (15/12 midday): both need their share.
 
 Over the three: 3 swells on none with extra fuel; the cylinder of 1/4 left
-without the factory's share goes weak. Read in `open.md` S1, *The fuel
+without the factory's share goes weak. Read in `evidence.md` S1, *The fuel
 factor series, read by pair*, S3, and `plan.md` at 27bb6c3, *`fuel34`*.
 
 ## 15 December 2026 — the fluids checked before `fuel134`
@@ -3620,7 +3623,7 @@ coolant's is new.
     A002.2); whether the ECU drops the cut's codes by
     itself (the owner cleared them before `fuel134b`).
 
-Read in `open.md` S1, *The fuel factor series, read by pair*, *`fuel134`
+Read in `evidence.md` S1, *The fuel factor series, read by pair*, *`fuel134`
 read*, S3, and `plan.md` at 27bb6c3, *`fuel134`*, *Read*.
 
 ## 15 December 2026 evening — `fuel134b`, the same three cylinders at 134 (`fuel134b.bin`)
@@ -3670,7 +3673,7 @@ read*, S3, and `plan.md` at 27bb6c3, *`fuel134`*, *Read*.
     with nothing else changing; what holds 014 silent for the first
     hour of a drive (S3).
 
-Read in `open.md` S1, *`fuel134b` read*, S3, and `plan.md` Part 2 at 27bb6c3,
+Read in `evidence.md` S1, *`fuel134b` read*, S3, and `plan.md` Part 2 at 27bb6c3,
 *The choice after `fuel134`*.
 
 ## 15 December 2026 night — `fuel134-adv8`, 138 with the spark 8 steps earlier (`fuel134-adv8.bin`)
@@ -3721,7 +3724,7 @@ Read in `open.md` S1, *`fuel134b` read*, S3, and `plan.md` Part 2 at 27bb6c3,
   - *not known:* whether 014's
     higher rate is the meter's low state or the lower load.
 
-Read in `open.md` S1, *`fuel134-adv8` read*, S3, and `plan.md` Part 2 at 27bb6c3,
+Read in `evidence.md` S1, *`fuel134-adv8` read*, S3, and `plan.md` Part 2 at 27bb6c3,
 *`fuel134-adv8`*, *Read*.
 
 ## 16 December 2026 — `loop1`, VCDS 006 with 003 through a 25-minute warm stop
@@ -3819,7 +3822,7 @@ Read in `plan.md` Part 2 at 27bb6c3, *Where the idle sits on the gain maps*,
     this drive on the same image — the adaptations learnt, the full
     tank, the gentler quarter-hour before the stop or its length.
 
-Read in `open.md` S1, *`alt1` read*, S3, H23, *`alt1` read*, and
+Read in `evidence.md` S1, *`alt1` read*, S3, H23, *`alt1` read*, and
 `lambda-adaptation.md`.
 
 ## 16 December 2026, night — `alt2` and `alt3`, there and back with VCDS 014 033 003
@@ -3858,7 +3861,7 @@ Read in `open.md` S1, *`alt1` read*, S3, H23, *`alt1` read*, and
   - *not known:* the pair's state on this image — without a stop and
     a cut these two drives cannot say whether 2 or 3 is the weak one.
 
-Read in `open.md` S1, *`alt2` and `alt3` read*, S3, H23, *`alt2` and
+Read in `evidence.md` S1, *`alt2` and `alt3` read*, S3, H23, *`alt2` and
 `alt3` read*, and `lambda-adaptation.md`.
 
 ## 17 December 2026, night — `image`, the first drive on `fuel134-adv8-swing6-throttle.bin`
@@ -3922,7 +3925,7 @@ Read in `open.md` S1, *`alt2` and `alt3` read*, S3, H23, *`alt2` and
     wheel again (204.1 cold); what the knock control does in the
     pulls at the true load (020 not logged).
 
-Read in `open.md` S1, *`image` read*, S3, H23, *`image` read*;
+Read in `evidence.md` S1, *`image` read*, S3, H23, *`image` read*;
 `ecu/README.md`, *Misfire detection* and *Full throttle on the fitted
 model*; `lambda-adaptation.md`.
 
@@ -3979,7 +3982,7 @@ model*; `lambda-adaptation.md`.
     so at his word the same night (no check: it changes nothing on
     the map, and the label has misled before; `open.md` S4).
 
-Read in `open.md` S1, *`gate` read*, S3, S4, S8, H23; `plan.md` Part
+Read in `evidence.md` S1, *`gate` read*, S3, S4, S8, H23; `plan.md` Part
 2 at 27bb6c3, *`fuel34b`*, *The spark at the top*.
 
 ## 17 December 2026, evening — `wot3`, the first drive on `fuel34b-adv8-swing6-throttle-gate-wot3.bin`
@@ -4538,7 +4541,7 @@ C11). Every set read on its own bytes, never pooled.
     reach for the last 15½ minutes, its weak strokes 4.2 a thousand
     against 1.6 on the evening's B stops. **C14**: each contrast answered
     its bytes, 59° apart for the 90 assumed (61 to 72° by which B is
-    taken: `open.md` S1, *What the audit narrowed in it*); pair against pair not
+    taken: `evidence.md` S1, *What the audit narrowed in it*); pair against pair not
     readable; F: 3 at −8.0 %, no swell, 63 of the ECU's misfires on it,
     the probe has it level with 2. The stops by the mark, 1 / 3 / 4 / 2:
     `107` −1.4 / +2.0 / −2.2 / +1.6, `109` −4.0 / +1.7 / +2.0 / +0.2,
@@ -4915,7 +4918,7 @@ The trim began the drive at the image's own four, the brake pedal's gesture havi
 switched it off and on before it (*the owner*: the start distorts the idle's reading).
 By the converter's rule the captures of the evenings before read 29 (`140`), 31 (`137`)
 and 37 (`136`): the night stands with release 12's drives, not with `140`
-(`open.md` S1, *Release 13's stop*; `refuted.md` D21, *The night's pulls on the display*). **The
+(`evidence.md` S1, *Release 13's stop*; `refuted.md` D21, *The night's pulls on the display*). **The
 audit's review of releases 7 to 13, A020, answered the same day**, six findings, all
 accepted, nothing of the ECU or the converter changed by it (`audit-responses.md`).
 **S4 closed at his word the same day** (`refuted.md` D21), and H6, which explained it alone, moved after it (C41).

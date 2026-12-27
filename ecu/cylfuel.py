@@ -771,7 +771,7 @@ def odd(model, base, new):
     if abs(p14 - p23) > 1.0:
         out.append(f"the pairs are not fed alike: 1/4 {p14:+.1f} %, 2/3 "
                    f"{p23:+.1f} % after the loop (alike, they levelled to "
-                   "under a point; open.md S1, *The four against their fuel*)")
+                   "under a point; evidence.md S1, *The four against their fuel*)")
     for c in CYL:
         lo, hi = model["span"][c]
         if not lo - 0.05 <= fn[c] <= hi + 0.05:

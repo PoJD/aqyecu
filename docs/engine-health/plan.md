@@ -4,7 +4,7 @@
 to the car. **Part 2 is why, and how the results are read.** Keep it that
 way (*owner's decision, 8/10/2026*). An instruction goes in Part 1 and its
 reason in Part 2, never mixed. Why each step exists at all lives in
-`open.md`; what was done lives in `vehicle-history.md` and `idle-log.md`.
+`open.md`, what it rests on in `evidence.md`; what was done lives in `vehicle-history.md` and `idle-log.md`.
 **A step that is done is removed from both parts in the commit that
 records it**, and the file is deleted when it is empty.
 
@@ -23,7 +23,7 @@ and the captured drives with nothing changed (`first1`–`first3`). Their
 reasons, predictions and readings stand in this file as it was at
 [`27bb6c3`](https://github.com/PoJD/aqyecu/blob/27bb6c3/docs/engine-health/plan.md);
 what they did is in `idle-log.md` and `ecu/README.md`, what they said
-of the cylinders in `open.md`. `…-wot4-tel3` (`wot4`'s row at 5,000 rpm,
+of the cylinders in `evidence.md`. `…-wot4-tel3` (`wot4`'s row at 5,000 rpm,
 the second frame, the clearing over CAN; `92`–`94`), its fault made on
 purpose and its reading: this file at [`plan.md` at 2518fc7](https://github.com/PoJD/aqyecu/blob/2518fc7/docs/engine-health/plan.md).
 `…-wot4-tel4` (one byte of the second frame, the spark VCDS shows at a
@@ -31,21 +31,21 @@ standing idle; `96`, 003.4 agreeing as predicted), its reasons and
 predictions: this file at [`ae227e4`](https://github.com/PoJD/aqyecu/blob/ae227e4/docs/engine-health/plan.md),
 *`tel4` — why*. **`cyl2860`** (the fuel factor a map for each cylinder,
 written and driven 20/12; `97`, every level the way predicted, none
-past a drive's noise — `idle-log.md`, `open.md` S1, *`cyl2860` read*),
+past a drive's noise — `idle-log.md`, `evidence.md` S1, *`cyl2860` read*),
 its reasons and prediction: this file at
 [`b5fae0d`](https://github.com/PoJD/aqyecu/blob/b5fae0d/docs/engine-health/plan.md),
 *`cyl2860` — why*. **C18, the idle's four bytes trimmed by the ECU
 (`…-air-tel8`, release 6), and C14's evening, the bytes in four sets**
 (both done in one evening, 21–22/12; `104`–`114`), their steps, reasons
 and predictions: this file at [`20ea56a`](https://github.com/PoJD/aqyecu/blob/20ea56a/docs/engine-health/plan.md); what
-they gave is `open.md` S1, *The trim on the car*, *One contrast at a
+they gave is `evidence.md` S1, *The trim on the car*, *One contrast at a
 time*, and `idle-log.md`. "020 with the pulls at about 20 °C" and `calm1`
 left the plan the same evening, on the owner's word. **Release 7**
 (`…-air-target-closed-tel8`: the released pedal's spark at the main
 map's, the trim's target for 1 and 3; written and driven 22/12 night,
 `115`), its steps, reasons and predictions: this file at
 [`0b529d9`](https://github.com/PoJD/aqyecu/blob/0b529d9/docs/engine-health/plan.md);
-what it gave is `refuted.md` D19, *Release 7 read*, `open.md` S1, *The trim with its
+what it gave is `refuted.md` D19, *Release 7 read*, `evidence.md` S1, *The trim with its
 target*, and *After a change*, below. **Release 9**
 (`…-air-target-closed-cut-tel8`: the overrun's fuel cut held to a pedal
 let go; written and driven 23/12 night, `116`), its steps, reasons and
@@ -65,18 +65,18 @@ file at [`89066d9`](https://github.com/PoJD/aqyecu/blob/89066d9/docs/engine-heal
 the first start, the way back proved, the stand after the write, the wheel's check and
 the two laws against each other in one stop, step by step: this file at
 [`c28ec5a`](https://github.com/PoJD/aqyecu/blob/c28ec5a/docs/engine-health/plan.md),
-*Next*; what they gave is `open.md` S1, *The last tooth read on the car*, and *Release
+*Next*; what they gave is `evidence.md` S1, *The last tooth read on the car*, and *Release
 12*, below. **Its drive by the protocol and the injection's end ten and thirty teeth
 earlier** (25/12 late night; `136`–`138`): this file at
 [`ffaa0cd`](https://github.com/PoJD/aqyecu/blob/ffaa0cd/docs/engine-health/plan.md),
-*Next*; what they gave is `open.md` S1, *The protocol's stop on release 12*, `refuted.md` D21,
+*Next*; what they gave is `evidence.md` S1, *The protocol's stop on release 12*, `refuted.md` D21,
 *Release 12's drive*. **Release 13's write, its requests tried before the first start, its
 drive by the protocol and the two orders of its idle** — the image's own against `tooth48`,
 which was *the injection's end thirty teeth earlier once more*, and the front probe's
 threshold at 550 mV (26/12 evening; `139`–`142`): the steps, and why the injection's end
 was tried and how it was to be read, in this file at
 [`3db2030`](https://github.com/PoJD/aqyecu/blob/3db2030/docs/engine-health/plan.md),
-*Next*, *Then — release 13 written*, *The injection's end*; what they gave is `open.md` S1,
+*Next*, *Then — release 13 written*, *The injection's end*; what they gave is `evidence.md` S1,
 *Release 13's stop*, *The injection's end closed*, *The probe's threshold tried*, `refuted.md` D21,
 *Release 13's drive*, and *Release 13*, below.
 
@@ -351,17 +351,17 @@ counts at idle (S3). **Fix, then look**: each step is a repair, and the
 only readings taken are the ones that decide the next step. **Idle
 solved → stop and record** (`open.md`, *When S3 closes*; S1 closes with
 it since 26/11 night; each drive with the air mass meter's state beside
-it, from a few pulls, *the owner*, 9/12). `open.md`'s tests are reference, **not a to-do
+it, from a few pulls, *the owner*, 9/12). `evidence.md`'s tests are reference, **not a to-do
 list**; what goes into this plan is the owner's choice. Run the engine
 as the day needs it: the idle's misfires heat the converter by tens of
-kelvin at most (`open.md` S3, *What it costs the converter*).
+kelvin at most (`evidence.md` S3, *What it costs the converter*).
 
 ## The ribbed belt's tensioner, filmed — why, and how it is read
 
 In the plan on the owner's word (24/12). **Any electrical load takes a third of the
 variance of a stroke away within two seconds, and it is back half a second after
 the load goes off**, on all four cylinders alike, and nothing of the ECU's was
-found to do it (`open.md` S1, *The electrical load*; *this said within a second*).
+found to do it (`evidence.md` S1, *The electrical load*; *this said within a second*).
 **Read again 25/12**: it is real motion, not the charge and not the spark, and
 what goes leaves no trace at the front probe — by elimination, not by proof, a
 torque that is no burn's and goes with the alternator's load. The
@@ -376,7 +376,7 @@ costs nothing and can speak for that or against it; nothing on the car is change
 it, so no drive follows.
 **On release 13 the load's part is most of what is left** (27/12 night, `140`–`142`):
 `IdleHealth` 23.6 with the fan off and 15.4 with it on, the ECU's misfires 1.04 and
-0.22 a minute (`open.md` S3, *What is left at the idle on release 13*) — the film
+0.22 a minute (`evidence.md` S3, *What is left at the idle on release 13*) — the film
 bears on S3's count now, and not on the idle's grade alone.
 
 - **Slow motion**, because the engine fires 26 times a second at this idle: at 30
@@ -388,7 +388,7 @@ bears on S3's count now, and not on the idle's grade alone.
   may move is not on record —, and the moment of each switching is in it. The calm
   comes 1.5 to 2 s after a load comes on and is gone half a second after it goes
   off, so five seconds each way are enough; the lights alone take 10 to 14 points
-  (`open.md`). **At a steady count**, since nothing in the picture shows the
+  (`evidence.md` S1, *The electrical load*). **At a steady count**, since nothing in the picture shows the
   switch: the switchings are found in the film by their rhythm. **The radiator
   fan's run waited out**, being a load itself, 18 to 20 s in every 75 to 110.
 - **The alternator's pulley**: whether it has a freewheel is not on record, and a
@@ -411,13 +411,13 @@ bears on S3's count now, and not on the idle's grade alone.
 
 *Written on release 6's one stop; with the target of release 7 the
 stop of `115` has 3 at 136 or 137, never at its reach, and 1's and 3's
-weak strokes under `108`'s (`open.md` S1, *The trim with its target*):
+weak strokes under `108`'s (`evidence.md` S1, *The trim with its target*):
 nothing asks for FIX now. The night of 23–24/12 had 1 at its reach for
 thirteen minutes of `130`'s sixteen: replayed, the reach is narrow on that
 side because the centre stands beside what the engine asks for (S1, *The trim
 on release 10*): release 11 moves the centre.*
 
-**What the evening gave** (`108` against `107`, `109`, `114`; `open.md`
+**What the evening gave** (`108` against `107`, `109`, `114`; `evidence.md`
 S1, *The trim on the car*, *Weak strokes by the cylinder's own byte*):
 the ECU's roughness of the four levelled as predicted; the spread by the
 camshaft's mark no smaller than on B; 3 at its reach, 134, for a quarter
@@ -475,7 +475,7 @@ every gap.
 
 *The owner*, 18/12: the mark is from now on the only way a cylinder is
 named; the strongest-slot rule, the cut and block 202 are retired as
-ways to name (`open.md`, *Naming the cylinder*). The ECU sends the two
+ways to name (`evidence.md`, *Naming the cylinder*). The ECU sends the two
 0x280 frames after cylinder 4's change of engine speed late; on every
 standing idle of every timestamped capture, `09` to `87`, that slot was
 cylinder 4 wherever a run had a name of its own (5 cuts, 3 logs of
@@ -496,7 +496,7 @@ plan, for the next captured drive. It was the test of `../proposals.md`, C60. No
 
 **Why.** Heat-soaked, release 13 idles as release 12 did; in intake air under 30 °C, the
 first minutes after a drive, it reads 25 for release 12's 33 to 40, and 7 points of
-`140`'s stop are explained by nothing that can be counted (`open.md` S1, *What made
+`140`'s stop are explained by nothing that can be counted (`evidence.md` S1, *What made
 release 13's stops calmer*). Of what the image changed at the idle only the injection's
 end can be switched over CAN — the loop's jump and the trim's rule are the image's — and
 its two orders ran warm: `138` at 26–57 °C with cylinder 2 held lean, `141` at 48–63 °C.
@@ -614,7 +614,7 @@ and three to five times fewer are counted without a better burn. **The car said 
 other way** (below): the roughness scatters a fifth more and no fewer are counted.
 `IdleHealth`, the steps and the falls are the crank's own and are compared.
 
-**What the night of the write answered** (25/12, `133`–`135`; `open.md` S1, *The last
+**What the night of the write answered** (25/12, `133`–`135`; `evidence.md` S1, *The last
 tooth read on the car*; S3, *The roughness under the last tooth's law*):
 - **the order: as predicted, at the better end.** The steps −15.2 ± 2.5 % (10 to 14),
   `IdleHealth` 38.8 → 28.7, −26 % (20 to 25), the falls over 10 rpm 4.6 → 1.4 a thousand
@@ -636,7 +636,7 @@ tooth read on the car*; S3, *The roughness under the last tooth's law*):
   reads rougher and the one after it smoother, and 2 was the weak one.
 - **the stand after the write**: *After every write*, below.
 
-**What the drive by the protocol answered** (`136`, the same day's late night; `open.md`
+**What the drive by the protocol answered** (`136`, the same day's late night; `evidence.md`
 S1, *The protocol's stop on release 12*):
 - **the warm stop**: the seven `--expect` as foretold, five as predicted and the grade (31
   for 38) and the scatter (2.68 for 3.07) "not shown", as one drive should say.
@@ -680,7 +680,7 @@ point says of "the next image" is that one, and where the build chose a figure i
 of the write answered*, at the end of this section.
 
 **1 and 2, the trim's centre and reach.** Since release 12 the four ask for some 127 / 132 / 138 / 131, and four
-steps from 131 / 127 / 136 / 134 do not hold it (`open.md` S1, *What the four ask for since
+steps from 131 / 127 / 136 / 134 do not hold it (`evidence.md` S1, *What the four ask for since
 release 12*). Replayed on the 29 warm stops of `115`–`138` from today's centre, how far off
 their targets the four stand, in units of the ECU's roughness:
 
@@ -758,7 +758,7 @@ step on each side of the pair.
 image runs by itself; the order once more tests it all the same, on the new image and from
 the other side. *Measured* before the build, one order (`138`): the steps
 −3.1 ± 3.4 %, `IdleHealth` −6.7 %, "not enough yet", the gain cylinder 2's alone while the
-waiting trim held it lean (`open.md` S1, *The injection's end tried*). **It is not shown to
+waiting trim held it lean (`evidence.md` S1, *The injection's end tried*). **It is not shown to
 calm four level cylinders** — nor did the order on this image show it (`141`, below) —;
 what makes it cheap to carry:
 - **One byte, and the way back without a write**: `0x06CBD` 1 → 49, the recipe's `--stands
@@ -779,7 +779,7 @@ what makes it cheap to carry:
   the earlier end. Answered by 10, below.
 - **What it does to the lambda loop** (*measured*, the two orders): the loop's turn 0.1 s
   longer under the earlier end, 1.592 s for 1.492 at thirty teeth on `138` and 1.649 for
-  1.558 at ten on `137` (`open.md` S1, *The injection's end tried*).
+  1.558 at ten on `137` (`evidence.md` S1, *The injection's end tried*).
 - Should the order once more say **B rougher**, the byte is his to say again.
 
 **7, the clearing's frame** (was C21; the audit's A016.4). Every request of the fuel's, the
@@ -940,7 +940,7 @@ itself moves nothing of these past what one drive shows):
   and none kept. *Miss*: any of the three requests refused or without an answer — no
   start, and the image back to the desk.
 
-**What the night of the write answered** (26/12, `139`–`142`; `open.md` S1, *Release 13's
+**What the night of the write answered** (26/12, `139`–`142`; `evidence.md` S1, *Release 13's
 stop*, *The injection's end closed*, *The probe's threshold tried*; `refuted.md` D21, *Release 13's
 drive*):
 - **the write and the requests: as predicted.** `firstlook.py` GO before the start, 49 in
@@ -1183,7 +1183,7 @@ probe by cylinder is read on standing stops) and set B's second, with
 **What it does not decide**: whether the ripple at 100 a second names
 the cylinders better than page 2's — **read 21/12 on `102` and `103`:
 the same ripple at half the error, the second harmonic the first one's
-distortion, the pairs' means still unread** (`open.md` S1, *The probe
+distortion, the pairs' means still unread** (`evidence.md` S1, *The probe
 at every conversion*) — and the summer — these are heat-soaked
 pulls on a winter night, small samples; `109`'s pulls (22/12) held
 18 s from 30 °C with no knock (`refuted.md` D21, *Warm intake air on release
@@ -1284,7 +1284,7 @@ should read as `cyl2860`'s. **The warm stop at the end is the second
 stop on `cyl2860`'s four bytes** (`97` is the only one) **and the base
 the two sets are read against**, the same evening, the same engine.
 
-**The two sets — why these, from `97`** (`open.md` S1, *`cyl2860`
+**The two sets — why these, from `97`** (`evidence.md` S1, *`cyl2860`
 read*): **1 the strongest** (+3.0 % over the stop, +2.6 in its first 25
 minutes) **with no misfire the ECU counted**; **2 the lowest** (−3.7,
 about level in its first five minutes, −8.5 in its last — the drift
@@ -1295,7 +1295,7 @@ from 1, the one with fuel to spare: **A gives them to 2, B to 3**.
 - **The four's sum stays 528**, so the lambda loop's mean and 4's fuel
   after it do not move: **4 is the control in both**, and pair 1/4
   gives pair 2/3 0.75 % in both — on `97` the pairs were fed alike and
-  1/4 stood 1.5 points over 2/3, about 3 points a per cent (`open.md`
+  1/4 stood 1.5 points over 2/3, about 3 points a per cent (`evidence.md`
   S1, *The four against their fuel*), so the pairs should come level.
 - **A against B puts the same pair's fuel on 2 or on 3** — the question
   S1 left open, on which of the two what the pair lacks sits; and **A
@@ -1326,7 +1326,7 @@ factory's mask and map; 5,678 of 65,536 over the whole map, so the
 idle's alone), with today's spark, lambda gains, throttle model and
 gate kept. **The question**: does 3's swell come back when 3 loses its
 fuel on the current calibration? No stop since the fuel images has
-shown one (`open.md` S1, *No swell of 3 since the fuel images*: the
+shown one (`evidence.md` S1, *No swell of 3 since the fuel images*: the
 deepest half minute −3 to −6 % on `85`–`97`, −22 % on `65` and `66`).
 A swell back under F and gone on the base says the swell answers to
 the fuel's split on this calibration — not which part (an injector,
@@ -1479,16 +1479,16 @@ at 3's valves). What it was: canfuel's [`58982d9:docs/engine-health/plan.md`](ht
 reaches all four as a mist; poured in, about 50 ml stand on **3's
 chamber roof, both valves' heads and the edges of their seats** and on
 the inlet valve's back, where the crust of the port photos sits
-(`open.md` H1, 7/11) — **the place a valve of 3 that does not close
+(`evidence.md` H1, 7/11) — **the place a valve of 3 that does not close
 cleanly would be cured** (the review's odds about 65 % for that cause,
 `../proposals.md`; chamber deposit about 10 %). **Filled to the plug's
 thread** with the piston at the top on compression, because a soak at
-mid-stroke lies on the crown only (`open.md` H1, *How the seat is
+mid-stroke lies on the crown only (`evidence.md` H1, *How the seat is
 reached*). **3 and 4 first** (the ports and chambers rank 3 > 4 > 2 >
 1); **one cylinder at a time** because only the cylinder at the top on
 compression has both valves shut (*general*). **No maker's procedure
 for this engine**; Kia/Hyundai's TSB 23-EM-007H and GM's bulletins are
-the pattern; **no recovery rate** is known (`open.md` H13), and no
+the pattern; **no recovery rate** is known (`evidence.md` H13), and no
 owner's report of one cylinder's idle misfire cured by a soak was
 found. **Which product**: the owner's choice; the label wins.
 
@@ -1503,7 +1503,7 @@ a seat or the rings. **Cleaner in 3's inlet port before any was poured
 there** names its inlet seat; **3 needing more than 4 to stay full**,
 with nothing in the port, points at its exhaust seat or its rings;
 read only as 3 against 4. The plugs' photographs are `open.md`'s 8v
-(H18, H20).
+(H18; H20, settled 27/12, `refuted.md` C44).
 
 **The rounds, the jars and the end** (*the owner*, 10/12 night).
 **The colour is no proof by itself** (*reasoned*): the first round
@@ -1540,11 +1540,11 @@ cleanly ends or thins the swells (H1), and the grade falls with them.
 reaches — a burnt seat, a stem, a tappet are left, and the review's
 Stage 2 (the camshaft out) is next by return. **H1's first form is
 now a valve late onto its seat, a stem dragging in its guide**
-(*agreed with the owner*, 14/12 night; `open.md` B1): the port soak
+(*agreed with the owner*, 14/12 night; `evidence.md` B1): the port soak
 wets the inlet valve's stem where it enters the guide and does not
 reach an exhaust valve's, so nothing moving would not read against
 H1 — Stage 2 is what cleans a stem and feels its guide. **With 1 and 2 soaked as
-well** the list-A form of H13 adds `common-@H13` (`open.md` A2). 032,
+well** the list-A form of H13 adds `common-@H13` (`evidence.md` A2). 032,
 055 and the full-throttle air are watched, predicted by nothing.
 
 ## The charger and the USBtin — why, and settled
@@ -1788,13 +1788,13 @@ cannot reach only spends the evening on showing that.
   adaptations), misfire detection's thresholds, the idle air; and
   every part of the ignition, the injection, the intake and the valve
   gear. The 25 minutes because 3's first swell comes 12–24 minutes
-  into a warm stop (`open.md` S1, *The swell's shape*); **the longest
+  into a warm stop (`evidence.md` S1, *The swell's shape*); **the longest
   stop is read in two fixed phases**, minutes 2–10 and 10–25.
 - **The pulls belong to a change that can move full throttle** — the
   maps off idle (the spark under load, the enrichment, the throttle
   model, the cap on the load), the knock control, the air mass meter,
   the fuel's supply: the air a stroke at full throttle and the torque
-  the acceleration needs show the meter's two states (H23), with 003
+  the acceleration needs show the meter's two states (H23, settled 27/12, `refuted.md` C46), with 003
   logged through them, and the knock control's retard rides them. A
   drive without pulls has no `wot_b7`; the meter's state is then read
   from the idle's air alone.
@@ -1846,7 +1846,7 @@ too** — the stop's length, the high revs before it, the oil, the
 tank, whether 032 began at zero.
 
 **What is left out of a comparison, or waited for** (24/12, *measured* on
-`94`–`132`; `open.md` S1, *The jumps to 60 and 70*, *The electrical load*):
+`94`–`132`; `evidence.md` S1, *The jumps to 60 and 70*, *The electrical load*):
 - **The first four to six warm stops after a write, or after the battery was
   off, arrive worse than the ones before it, whatever the image**: the learnt
   idle air starts at nought, and the engine hangs over its target and rings as
@@ -1918,7 +1918,7 @@ ranking is.
   a thousand for 15.8, −13.0 % for −14.1); 1 and 2 not shown; **4
   against** (−2.8 → +3.9 %, predicted unmoved — it rose as far on A with
   its byte unchanged); **the swell, read apart, did not come** (no half
-  minute at −15 %, the largest rise within 30–90 s 4.2 points; `open.md`
+  minute at −15 %, the largest rise within 30–90 s 4.2 points; `evidence.md`
   S1, *No swell of 3 since the fuel images*). **Set B** (`101`, SAVED across two starts, labelled on the owner's
   word; `--before 98`): **4, 2, the speed, the fuel and the air as
   predicted**, 1 down (2.1 → −1.5 %) and 3 up (0.3 → 1.3 %) the way
@@ -1934,7 +1934,7 @@ ranking is.
   `103`** (21/12, `check 103 --before 101`; `refuted.md` D21, *Release 3
   read*): **eleven as predicted, the advance at the idle against**
   (10.2° for 9.0°, +2.3) — `101`'s warm intake air, to 54 °C where `103`'s
-  stop had 24 at the most, not the row (*measured* 24/12, `open.md` *Where it
+  stop had 24 at the most, not the row (*measured* 24/12, `evidence.md` *Where it
   stands*; *this said the write's reset of the learnt idle air*); **the knock
   at 4,800–5,900 rpm none in every band read** (46.5 s under 12 °C, 41.5 s at 12–20,
   25.5 s at 20–30; 30 °C and over not reached); **the spark the map's
@@ -1966,7 +1966,7 @@ ranking is.
   shown, the misfires up (3.16 a minute for 1.13), not read for want of a
   spread; **B again** (`114`) **1 against** (−4.0 → +2.5 %), the rest as
   predicted — the two B's 9 °C of intake air apart, so what `110` says of
-  1 turns with the one it is set against (the audit, 27/12). The probe's own verdicts: `open.md` S1, *One contrast at a
+  1 turns with the one it is set against (the audit, 27/12). The probe's own verdicts: `evidence.md` S1, *One contrast at a
   time* — **the two axes 59° apart, a miss as written**.
 - **Release 7, read on `115`** (22/12 night, a drive at a light pedal
   and a warm stop of 26½ minutes, no pulls asked; `closedflag.py`;
@@ -1977,7 +1977,7 @@ ranking is.
   both as predicted); **the episodes as before**, 2.06 a minute, as
   predicted; **the ECU's counts after a flip against it: 19 for two or
   fewer** — by the minute spent there no more and no fewer than with the
-  step (`open.md` S3, *The same 64*), so the step was not what they
+  step (`evidence.md` S3, *The same 64*), so the step was not what they
   count; the engine speed and the fuel as predicted, **the advance
   against** (9.2° for 7.7°: `108`'s stop ran in intake air of 32 to 62 °C,
   `115`'s in 16 to 50, as on `103`; *measured* 24/12), the ECU's misfires under
@@ -2041,7 +2041,7 @@ ranking is.
   (`probecyl.py --windows 5`; `135` ended at 131 / 130 / 135 / 132, still stepping);
   the stop into the twin's table, the first whole one on the law (`idletwin.py
   measure NN --image "release 12" --write`, then `fit --write`, `score --write`);
-  and the crawl with the pedal up under 1,024 rpm, where the law works too (`open.md`
+  and the crawl with the pedal up under 1,024 rpm, where the law works too (`evidence.md`
   S3, *The misfires counted while driving*). **The ECU's misfire counts and Rough1–4
   are not held against the captures before the write** (S3, *The roughness under the
   last tooth's law*).

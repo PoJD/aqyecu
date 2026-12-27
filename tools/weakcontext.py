@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Around a weak stroke, by cylinder -- what the bus and VCDS show before and after.
 
-docs/engine-health/open.md S1, *Around a weak stroke, by cylinder*. Written
+docs/engine-health/evidence.md S1, *Around a weak stroke, by cylinder*. Written
 29/11/2026 for the owner's question: now that every stroke has its
 cylinder (`cylscan.py`), what do the bus and VCDS show in the seconds
 before and after each weak one -- the air, the lambda controller, the

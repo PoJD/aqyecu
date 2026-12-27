@@ -6,7 +6,7 @@ On the original calibration none of it is on the CAN bus; **since
 0x6B4, 0x6B5 and 0x6B6 since release 10, `../../ecu/frames.md`), and a block
 they carry is no longer asked of VCDS — *What VCDS is still needed for*, below. This file is
 **our own summary of the blocks this project uses** and the one
-recording technique everything in `open.md` rests on.
+recording technique everything in `evidence.md` rests on.
 
 ⚠ **The label file itself is not kept in this repository and should not be.**
 It is Ross-Tech's, part of a commercial product rather than something its owner
@@ -131,7 +131,7 @@ for good.
 
 | block | what it carries | what it has been used for |
 |---|---|---|
-| **001** | engine speed · coolant · **lambda control** (−10…+10 %) · basic-setting bits | logged at most captured sessions since 12/10, alone at `32`'s warm idle and through `50`'s queue; **the one group that carries both engine speed (to align on) and the lambda correction**, so it can be logged alone at VCDS's fastest (`open.md` S1, *Around a weak stroke, by cylinder*) |
+| **001** | engine speed · coolant · **lambda control** (−10…+10 %) · basic-setting bits | logged at most captured sessions since 12/10, alone at `32`'s warm idle and through `50`'s queue; **the one group that carries both engine speed (to align on) and the lambda correction**, so it can be logged alone at VCDS's fastest (`evidence.md` S1, *Around a weak stroke, by cylinder*) |
 | **002** | engine speed · load · injection time · **mass air flow** | full-load air and load; b6 of 0x288 is injection time |
 | **003** | engine speed · **mass air flow** · throttle angle · ignition advance | mass air flow is not on the CAN bus; the idle advance shows the idle control working. **003.2 is reckoned from the load after the ECU's cap** (register `4E` from `CA90` × engine speed; `ecu/README.md`, *The altitude factor, the throttle model and the cap*; the audit's A008.4): with a load field at 99.5 % in the same log it is the cap's air, not the meter's |
 | **004** | engine speed · **ECM supply voltage** (spec 12.0–14.5 V) · coolant · intake air temperature | the ECM's own view of its supply: the voltage-drop tests in `open.md` H4 |
@@ -142,7 +142,7 @@ for good.
 | **022 / 023** | ignition retard per cylinder, 1–2 and 3–4 by the label | the first cylinder-4 log. By the code 022 shows the knock slots 0 and 1 and 023 slots 2 and 3 — cylinders 1 and 3, then 4 and 2 (as 020, above) |
 | **026** | **knock sensor voltage per cylinder**, *amplifier factor included* | S5. Not the raw signal: the ECU scales each cylinder — each field is its slot's reference level, the gain in it. The fields are the slots of 020, and **fields 1 and 4 are on knock sensor 1, fields 2 and 3 on sensor 2** (the code's table at `0x6C02`, 17/12/2026) |
 | **032** | lambda adaptations, idle and part load | the rich trim that was the MAF (S9); slightly negative at idle since (`open.md` H16; `refuted.md` C21) |
-| **055 / 056** | idle regulator, its adaptation, target idle speed | 055 logged once, on the cold start of 11/9 (`vcds-coldstart-014-055.csv`): regulator −0.46 → −0.08 g/s as the engine warmed, adaptation **−0.73 g/s** throughout, load-state bits `0000`. The cold-start baseline for the sessions of 3–4/10 (`open.md` S3). **In the code** (16/12, `ecu/README.md`, *Who else reads it*): 055.2 is `CEA8` and 055.3 `C4CE`, both centred, and the idle air they correct is multiplied by 128 / the altitude factor after them — the same g/s shown moves 1.45 times the air at a factor of 0.70 or below (`refuted.md` C46 (H23), *What the factor reaches*) |
+| **055 / 056** | idle regulator, its adaptation, target idle speed | 055 logged once, on the cold start of 11/9 (`vcds-coldstart-014-055.csv`): regulator −0.46 → −0.08 g/s as the engine warmed, adaptation **−0.73 g/s** throughout, load-state bits `0000`. The cold-start baseline for the sessions of 3–4/10 (`evidence.md` S3). **In the code** (16/12, `ecu/README.md`, *Who else reads it*): 055.2 is `CEA8` and 055.3 `C4CE`, both centred, and the idle air they correct is multiplied by 128 / the altitude factor after them — the same g/s shown moves 1.45 times the air at a factor of 0.70 or below (`refuted.md` C46 (H23), *What the factor reaches*) |
 | **070** | evaporative valve test | TEV OK (27/9, the old valve, lambda deviation 0.0 %; **14/11, the new one: the valve to 23.4 %, the lambda controller to −7.8 %, 0.24 g/s**; **15/11, run by the ECU itself on a drive: 39.1 %, +7.8 %, 0.08 g/s**; **read as a measuring block, field 1 is the ECU's own purge**, *070 on this ECU* below) — the valve opens; whether it seals it cannot show (`refuted.md` A6, `open.md` H16). P0440 stored 6/11 (S21). *This said "purge ruled out" until 6/11.* |
 | **100** | readiness bits, OBD status, time since start | all monitors complete (24/9); **on every capture since `94` (19/12) all but the secondary air's**, whose test no start since the writes has asked for — no fault (`open.md` S4, *The whole range gone through*) |
 
@@ -182,7 +182,7 @@ finding:**
   **The bus does name them, since 12/11**: `tools/cylscan.py --vcds LOG
   CAPTURE` puts each rise of 014 at a standing idle to the cylinder of
   the weakest stroke before it — 1,135 rises so far, 80 % on cylinder 3
-  since 21/10 (`open.md` S3, *What 014 counts, by cylinder*; *Naming
+  since 21/10 (`evidence.md` S3, *What 014 counts, by cylinder*; *Naming
   the cylinder*). *This said "engine speed on the bus cannot name a
   cylinder either" until then.* It needs a capture beside the log, so
   not a drive with the MFD in. **Set the split against chance** (12/11
@@ -190,7 +190,7 @@ finding:**
   of 83 to 50, not of 80 to 25. **Off idle**, `tools/drivescan.py
   --vcds LOG CAPTURE` does the same through the whole drive with those
   control windows beside it: 014 counts while crawling as it does
-  standing and next to never under load (`open.md`, *Naming the
+  standing and next to never under load (`evidence.md`, *Naming the
   cylinder*, *Off idle*).
 
   **What the number is** — Bosch's patents on misfire detection
@@ -203,7 +203,7 @@ finding:**
   over a window of crank revolutions (1000 in the patents) and reset. So
   014 is **the output of that calculation, not a number of misfired
   combustions**. **Its window, measured 5/11** (all 50 014 logs, 31
-  aligned to the bus; `open.md` S3, *What the number is*): **200 crank
+  aligned to the bus; `evidence.md` S3, *What the number is*): **200 crank
   revolutions**, about 15 s at idle, the field reset to zero at each
   window's end — between resets the bus's integrated revolutions are
   k × 200 in 388 of 388 pairs; VW names the 200-revolution window for this
@@ -222,7 +222,7 @@ finding:**
   (43 %), the two images with the idle's spark 8 steps earlier, where
   it went off in stretches of 1–3 minutes, the advance the same either
   way and the load only loosely lower; the cause is *not known*
-  (`open.md` S3, *`81` in the low state*; A005.1). 014's rate is a
+  (`evidence.md` S3, *`81` in the low state*; A005.1). 014's rate is a
   rate over the time it was on: `changecheck.py` prints that share as
   `cover014` beside it. *This said "holds about 3 s here" until 5/11.* **Measured with one cylinder
   dead** (injector cuts at a warm idle of about 800 rpm,
@@ -234,7 +234,7 @@ finding:**
   is 12 (*reasoned* from the two cuts), and the peak of 1,164–1,188 is the
   window's 100 missed combustions (97–99 × 12); a partial burn counts when
   its stroke loses about 19 rpm or more against the one before at 28 %
-  load, more at higher load (`open.md` S3, *What it counts*, a fit, 5/11). *Reasoned from it:* a threshold
+  load, more at higher load (`evidence.md` S3, *What it counts*, a fit, 5/11). *Reasoned from it:* a threshold
   that moves with load, and load computed from the MAF, is the likely
   reason the counter's sensitivity changed with the MAF (`refuted.md` A11).
 
@@ -491,7 +491,7 @@ looks — the controller following (−3.9, then −7.8 %) and the flow 0.10,
   *The venting valve's own test*).
 - **As a measuring block field 1 lives; fields 2–4 are the test's**
   (15/11, `52`, 014 070 004 logged through a whole drive, nothing
-  clicked; `open.md` S1, *The second drive on the new N80*). **Field 1
+  clicked; `evidence.md` S1, *The second drive on the new N80*). **Field 1
   is the ECU's own purge**: zero cold, first off zero at 63 °C of
   coolant (to 3.9 % at a cold idle), on the warm road in bursts up to
   99.6 %, and at a warm standing idle in phases — a ramp from zero to

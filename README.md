@@ -64,7 +64,9 @@ factory's image, `97`–`132` on ours; `docs/engine-health/captures.csv`.*
 
 **What is still open**: the ECU makes up for a weak cylinder 3, it does not
 repair it. Its cause is not found; a jerk as the pedal is released is left too.
-[`open.md`](docs/engine-health/open.md) has every symptom,
+[`open.md`](docs/engine-health/open.md) has every symptom and
+hypothesis still standing, [`evidence.md`](docs/engine-health/evidence.md) what each
+rests on,
 [`plan.md`](docs/engine-health/plan.md) what comes next.
 
 ## What it costs the ECU

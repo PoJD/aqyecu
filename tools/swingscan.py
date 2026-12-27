@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """The lambda controller's swing at a warm standing idle, and the weak
-strokes it holds (docs/engine-health/open.md S1, *The swing measured*;
+strokes it holds (docs/engine-health/evidence.md S1, *The swing measured*;
 the audit's A003.1 and A004.1).
 
     python tools/swingscan.py shape LOG...       the swing's shape and spread
@@ -97,7 +97,7 @@ DOSE_LABELS = ("<=-2", "-2..-1", "-1..-0.3", "middle", "0.3..1", "1..2",
 #: `scenario`: the bins at or under -1 % and the middle bin.
 LEAN_BINS = (0, 1)
 MIDDLE_BIN = 3
-#: `phase`: the load split, 0x280 b7 (open.md S1: the lean half's effect
+#: `phase`: the load split, 0x280 b7 (evidence.md S1: the lean half's effect
 #: is all at b7 21 and under).
 LOAD_SPLIT_B7 = 21
 IDLE_RPM = (700.0, 900.0)

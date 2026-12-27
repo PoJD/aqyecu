@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The mixture by cylinder -- the front probe read against the engine's cycle.
 
-docs/engine-health/open.md S1, *The mixture by cylinder, from the front
+docs/engine-health/evidence.md S1, *The mixture by cylinder, from the front
 probe*. Written 21/12/2026 for the owner's request to read the four stops
 of the `...-tel6` night (`98`-`101`) again on what the ECU's own frame
 gives at its rate. Kept as a tool for the reason cylscan.py gives for
@@ -47,7 +47,7 @@ the engine's own part as -4.5 / +0.2 steps for `fit()`'s -4.7 / -1.3:
 4 richer than 1 either way, 2 and 3 not told apart. **The quarter of a
 cycle is an assumption the car does not keep to the letter**: one
 contrast moved at a time on one evening (C14, `109` to `114`) stood 59
-degrees apart, all the stops 72 (open.md S1, *One contrast at a time*).
+degrees apart, all the stops 72 (evidence.md S1, *One contrast at a time*).
 
 Three checks, each printed:
 
@@ -69,7 +69,7 @@ A capture from an image that sends 0x6B3 (a recipe ending in `-tel7` or `-tel8`,
 `102` on) carries the front probe at every one of the ECU's conversions,
 10 ms apart -- 15 samples a cycle at the idle, each dated by the A/D
 scan's place (`ecuframe.probe_ring()`). Read 21/12/2026, the day of its
-first captures (docs/proposals.md's F7; open.md S1, *The probe at every
+first captures (docs/proposals.md's F7; evidence.md S1, *The probe at every
 conversion*), and printed beside page 2's reading wherever a stop has it:
 
 * `cycle_rows()` takes the mean over the one cycle about each sample off

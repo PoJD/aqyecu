@@ -1,4 +1,4 @@
-"""tools/swingscan.py: the pure parts (open.md S1, *The swing measured*;
+"""tools/swingscan.py: the pure parts (evidence.md S1, *The swing measured*;
 the audit's A004.1)."""
 import math
 import unittest
@@ -38,7 +38,7 @@ class Pure(unittest.TestCase):
         self.assertEqual(sw.dose_bin(2.1), 6)
 
     def test_scenario_reproduces_the_published_figures(self):
-        # open.md S1: 3 on 14 captures 29-56; A004.1's arithmetic
+        # evidence.md S1: 3 on 14 captures 29-56; A004.1's arithmetic
         weak = [9, 85, 55, 36, 37, 47, 3]
         n = [707, 4329, 3838, 3237, 3515, 4622, 592]
         total, share, removed = sw.scenario(weak, n)

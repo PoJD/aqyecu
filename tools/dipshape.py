@@ -14,7 +14,7 @@ What one stroke looks like
 0x280's engine speed is recomputed once per 180 deg of crank, one power
 stroke (canfuel's docs/firmware/can-decoding.md trap 6). **A stroke that gives nothing
 is one step, not two**: on `43`'s cut on injector 4 the dead slot reads one
-step of about -24 rpm, and the next window +17 (docs/engine-health/open.md,
+step of about -24 rpm, and the next window +17 (docs/engine-health/evidence.md,
 S1, *How many strokes make a dip*). So two losing steps in a row are two
 weak strokes, not one weak stroke smeared over two windows.
 
@@ -45,11 +45,11 @@ Each cylinder against itself
 **The steps are taken against each cylinder's own median step** before
 anything is counted (`slot_level()`). The idle carries a steady pattern
 over the cylinders -- one slot's step sits a few rpm low every cycle
-(docs/engine-health/open.md S1, *A steady pattern over the cylinders*) --
+(docs/engine-health/evidence.md S1, *A steady pattern over the cylinders*) --
 and on raw steps that slot crosses LOSE_RPM far more often without failing
 at all: on `43` cylinder 3 lost more than 8 rpm in 8.9 % of its raw steps
 against 1.1 % for cylinder 2, which named most weak strokes 3 (found
-5/11/2026; until then the figures in open.md were raw). The median is
+5/11/2026; until then the figures in evidence.md were raw). The median is
 over the run (or the named stretch) the stroke belongs to, so a pattern
 that drifts over minutes is followed only as far as a run lasts.
 

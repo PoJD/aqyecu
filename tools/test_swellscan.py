@@ -3,7 +3,7 @@
 
 Synthetic rows hold the rules: what counts as a fall, how its length is
 read, a correlation within a stop with each stop's mean taken out. One real
-capture, `49` (12/11/2026), holds what docs/engine-health/open.md reads off
+capture, `49` (12/11/2026), holds what docs/engine-health/evidence.md reads off
 it: the swell after the hot drive, its one fall with no cut, the floor after
 it, and a common part that is the same in both.
 """
@@ -224,7 +224,7 @@ class TheStopOfTwelveEleven(unittest.TestCase):
         self.assertTrue(2.5 < mean(floor) < 3.4)
 
     def test_most_of_it_is_floor_and_the_floor_is_the_longest_on_record(self):
-        # open.md S1, *Before and after the canister and the new valve*
+        # evidence.md S1, *Before and after the canister and the new valve*
         f = swellscan.floors(swellscan.floor_rows(swellscan.stops(self.cap)))
         self.assertTrue(75.0 < f["floor_share"] < 87.0)
         self.assertAlmostEqual(f["longest_floor_min"], 14.5)

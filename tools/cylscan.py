@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Which cylinder -- every stroke of a standing idle put to its cylinder.
 
-docs/engine-health/open.md, *Naming the cylinder*. Written 12/11/2026 for
+docs/engine-health/evidence.md, *Naming the cylinder*. Written 12/11/2026 for
 the owner's request for a third fresh look at the idle and at what group
 014 counts. Kept as a tool for the reason idledips.py gives for itself: the
 readings it replaces were *ad-hoc scripts, not kept*, and three things they

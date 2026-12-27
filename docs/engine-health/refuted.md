@@ -1,6 +1,8 @@
 # Engine health — refuted hypotheses and answered questions
 
-The companion of `open.md`. **Every idea about this engine that was
+The companion of `open.md` and `evidence.md` (one file until 27/12/2026: **an
+entry here that names a symptom or a hypothesis of `open.md`'s means the text
+that is in `evidence.md` now**). **Every idea about this engine that was
 put forward and then settled against**, with what settled it, and the
 questions that were simply answered. It exists because each entry here was a
 plausible idea once, and plausible ideas come back: read this before
@@ -9,7 +11,7 @@ proposing a cause.
 The same two rules as [`docs/firmware/refuted.md`](https://github.com/PoJD/canfuel/blob/main/docs/firmware/refuted.md), which covers the firmware, the board and
 the toolchain: **only settled things go in**, and **nothing is deleted**. If
 new evidence un-refutes an entry, say so inside the entry and move the
-hypothesis back to `open.md`.
+hypothesis back to `open.md` and `evidence.md`.
 
 The entries are short on purpose. The full reasoning behind them was the
 long version of `open.md`, which is in git:
@@ -60,7 +62,7 @@ one wrong box is possible, three are not. And the `T` is NGK's code for
 three ground electrodes, a plug made to be fitted as it comes, not bent
 (*general*). Measuring one with a wire gauge would cost the plenum off
 again for a doubt this small; not done. **3/11 evening, asked again by
-the owner**, after `43` named cylinder 3 (`open.md` S1, *Every stroke
+the owner**, after `43` named cylinder 3 (`evidence.md` S1, *Every stroke
 named*: 3 the weak one at every warm idle on record): the three-boxes argument covers a set, not **one plug on 3**
 closed up in the fitting or knocked on the way in, which would act on
 that cylinder alone; *reasoned*. Still not measured; it would be read
@@ -74,7 +76,7 @@ misfire it was changed for is gone — C4.)
 
 **One form of it came back and was set aside, 17/12/2026, at the owner's
 decision**: a leak on one end of the new coil's secondary, proposed for
-what moves between cylinders 2 and 3 alone (`open.md` S1, *2 against 3,
+what moves between cylinders 2 and 3 alone (`evidence.md` S1, *2 against 3,
 minute by minute*). **The owner**: every part of the spark's path is
 new, and the trouble was there before this coil — so the leak would
 have to be on two coils. The test (leads 2 and 3 exchanged on the
@@ -132,7 +134,7 @@ in the rough ones (13.4× against 13.1×), and the four phase slots differ by
 the idle grade gives, and confounded with temperature.
 **Limit:** four cylinders equally bad leave nothing periodic, so "all four
 together" is neither confirmed nor refuted.
-**Partly un-refuted, 9/10/2026** (`open.md`, *Naming the cylinder*,
+**Partly un-refuted, 9/10/2026** (`evidence.md`, *Naming the cylinder*,
 *What the dip shares said, and what stands*). The slot **means** still show no outlier, and that
 stands. But the **dips** — the events this hypothesis was about — keep to
 one slot: 256 of 720 pairs of dips in one phase-intact run fall on the same
@@ -147,12 +149,12 @@ the firing order, and on `31`, where the cuts name the slots, those are
 cylinders 4 and 3 (then `open.md`, *One cylinder or two*; withdrawn
 12/11, below). Still not four
 alike, and still no outlier in the means. **5/11: an outlier in the
-means after all, once the cuts name the slots** (`open.md` S1, *A steady
+means after all, once the cuts name the slots** (`evidence.md` S1, *A steady
 pattern over the cylinders*): warm, on `31` and `43`, 3 and 4 give 3–4 %
 of a stroke less and 2 about 6 % more, and the pattern is about a third
 of `IdleHealth`; the unnamed slot means could not show it because their
 phase is lost between runs. **12/11: one cylinder after all, and it is
-3** (`open.md` S1, *Every stroke named*; `tools/cylscan.py`): with a
+3** (`evidence.md` S1, *Every stroke named*; `tools/cylscan.py`): with a
 stroke count that does not slip and the crank wheel's own alternation
 taken out, **3 gives 10–20 % of a stroke less than the mean at every
 warm idle since 24/9, has 35–77 % of the weak strokes and 80 % of
@@ -526,7 +528,7 @@ its own two-second median; *an ad-hoc script, not kept*):
   medians at a 28-minute warm stop (24–25/11) stay 2.92–3.33, with the
   loads, and the live regulation at every warm stop since stays within
   half a point (`lambda-adaptation.md`, *How it learns*).
-- **What the old meter's going changed** (`open.md` S1, *Before and
+- **What the old meter's going changed** (`evidence.md` S1, *Before and
   after each repair*): the grade 113 → 91, the dips halved, **cylinder 4
   up from −9 to −4 % and the others' weak strokes halved — and the
   common part not at all (3.3 → 3.2 rpm rms), nor 3**. And b6's coupling
@@ -621,10 +623,10 @@ sampling's own limit, so it switches at least that fast. **The 83 rises
 of 014 fall on both sides**: the voltage just before them was lean
 (< 0.45 V) for 42 and rich for 41, and the live correction ran −7 to
 +7 % — so the misfires do not wait for a lean swing. *Sharpened 11/10/2026*
-(`open.md` S1, *What comes before a dip, and what a dip is*): timed against the
+(`evidence.md` S1, *What comes before a dip, and what a dip is*): timed against the
 dips on the bus instead of 014's rises, the correction just before a dip
 is about 0.8 % lower than in quiet idle — a slight lean-going side,
-on two sessions. *Read again 29/11* (`open.md` S1, *Around a weak
+on two sessions. *Read again 29/11* (`evidence.md` S1, *Around a weak
 stroke, by cylinder*): over 553 of cylinder 3's weak strokes in 22
 captures, 0.37 points (±0.09) lower in the 0.3 s round the stroke and
 nothing in the seconds before. Still nothing against the probes themselves. *What this does not
@@ -885,7 +887,7 @@ sharply" until the tooth tolerances are adapted, per speed range; US
 5,955,663: a "comparatively large" threshold until the first stage,
 learnt on the overrun, is done), and on `42` — the map written, every
 adaptation reset — the bus predicts 55–80 counting windows where 014
-showed none (`open.md` S3, *What it counts*). Whether a battery
+showed none (`evidence.md` S3, *What it counts*). Whether a battery
 disconnect resets the tooth adaptation on this ECU is still not known.
 **The rule above holds either way** — a quiet 014 after a disconnect
 is no evidence — but *which* adaptation turns the counting on is open,
@@ -943,7 +945,7 @@ it.*
 VCDS read *aktivováno* on 1,069 of 1,084 idle samples of the quiet part,
 as on every counting session. **The engine was not cleaner**: at the
 quiet A3 stop (oil 96–98 °C) dips of 35 rpm and more — about a whole
-stroke lost (`open.md` S1, *What one dip is worth*) — came 0.4 a minute,
+stroke lost (`evidence.md` S1, *What one dip is worth*) — came 0.4 a minute,
 25 and more 2.4; after the hard drive, counting, 1.7 and 4.7; but **on
 12/10 (`32`) and 21/10 (`40`) 014 counted with fewer deep dips than
 4/10 A had while quiet** — 0.06 and 0.00 a minute of 35 and more, 0.9 and
@@ -1084,7 +1086,7 @@ kept elsewhere: plug 3 itself (its gap, `refuted.md` A2, reopened for
 plug 3 alone, 3/11) and the high-voltage side in the dark (`plan.md`
 item 7, H4). The VW plugs are the same NGK `BKUR6ET-10`; only the leads
 and their ends changed.
-**Re-read 12/11 with `tools/cylscan.py`** (`open.md` S1, *Every stroke
+**Re-read 12/11 with `tools/cylscan.py`** (`evidence.md` S1, *Every stroke
 named*): the dip shares above ("spread at first", "45 % on one slot")
 came from a count that slipped and are withdrawn, **but the refutation
 holds, on firmer ground**: cylinder 3 gave the same deficit on the NGK
@@ -1217,7 +1219,7 @@ fitted), not against what sits at 3's plug end anyway.
 
 ### C25. "The ECU's own purge phases time cylinder 3's swell" (`open.md` H16, its reading of the swell; the fourth of S1's four) — measured
 
-**Settled 15/11/2026 on `52`** (`open.md` S1, *The second drive on the
+**Settled 15/11/2026 on `52`** (`evidence.md` S1, *The second drive on the
 new N80*; Claude's reading, as `plan.md` 8o left it to that drive's
 070; accepted by the owner the same day). The purge was the one thing
 the ECU is known to run as a slow ramp with a quick shut-off, the
@@ -1360,7 +1362,7 @@ done**: neither earth point nor the meter's plug moves the idle cell.
 edge, then runner 3's when 12/11 named the cylinder); the one cause
 that predicted *load helps* directly. Brought forward by the owner on
 16/11 after the second P0303 without a cut.
-**Replaced, 17/11** (`idle-log.md`; `open.md` S1, *The first stop on
+**Replaced, 17/11** (`idle-log.md`; `evidence.md` S1, *The first stop on
 the new gasket*): the lower manifold's gasket renewed (Elring
 `165.210`), the manifold washed, the old lower rings back, sound. On
 the first warm stop after it (`54`, captured the same morning) **3's
@@ -2165,7 +2167,7 @@ with 003 at full throttle and not at part throttle** would.
 
 ### C37. "Cylinder 3 burns slowly — its burn some degrees behind the others', so the late idle spark costs it most and earlier spark would mend it" (`open.md` H13, its slow-burn form for 3) — measured
 
-**Believed:** 12–13/12 (`open.md` S1, *Charge or burn* and *What Stage
+**Believed:** 12–13/12 (`evidence.md` S1, *Charge or burn* and *What Stage
 Z 4 changed, measured*; `plan.md` at 27bb6c3, *The spark series*, as of [`8a72062`](https://github.com/PoJD/canfuel/commit/8a72062)): deposit in 3's
 chamber slowing its early burn, the form of H13 that reads as a burn
 about 4.5° behind the others' — the size that gives 3's floor of −6.9 %
@@ -2174,7 +2176,7 @@ lever, **about 0.4 points a degree of advance**: −9 to −10 % at 8 steps
 later, −4.4 to −5.1 % at 8 earlier. The series was built to tell it
 from no slow burn.
 **Measured against:** **the spark series, 12–14/12** (`67`, `69`–`73`
-and the original's long stops of December; `open.md` S1, *The spark
+and the original's long stops of December; `evidence.md` S1, *The spark
 series read*): five spark settings at the warm stop from −4.4° to
 +9.8°, the advance read off 003 at each. **3's floor −7.0 % at −4.4°,
 −7.1 at −2.8°, −7.6 and −5.7 at 0.4°, −7.8 at 2.8°, −6.9 (seven
@@ -2185,7 +2187,7 @@ the whole stop, its weak strokes and its swells' share flat as well.
 With `58`'s level stop in, −0.08 ± 0.18, still 2.7 errors away. The
 same spark moved the charge 1.7 % a degree, the governor's slow swing
 and the others' scatter as reckoned, so the lever was there to read.
-**Re-read cylinder by cylinder, 14/12 night** (`open.md` S1, *The
+**Re-read cylinder by cylinder, 14/12 night** (`evidence.md` S1, *The
 spark series, cylinder by cylinder*): on the images after top dead
 centre 2 stood 15–18 % over the mean and 4 7–12 % under it, opposite
 ways, so the mean the slope leaned on held; **3's floor is as flat
@@ -2289,14 +2291,14 @@ loop's PI, how an edit would be read — is in git:
 [`plan.md` at f58a011](https://github.com/PoJD/aqyecu/blob/f58a011/docs/engine-health/plan.md),
 *A richer mean through the bias map*.
 
-### C40. "It is the larger charge that calms the idle when a load is switched on — so an image that makes the idle's charge larger would too" (`open.md` S1, *Load smooths it*, as it read to 24/12) — measured
+### C40. "It is the larger charge that calms the idle when a load is switched on — so an image that makes the idle's charge larger would too" (`evidence.md` S1, *Load smooths it*, as it read to 24/12) — measured
 
 **Believed:** 19/10 to 24/12: the idle at about half its grade with every
 consumer on, and calmest with the A/C, which was taken to double the charge (by
 0x280 b7, which is the torque the ECU wishes and not the charge). The late-spark
 series of 12–14/12 and `ecu8` were read for it.
 **Refuted by:** the radiator fan, which switches a load of 0.15 V on and off by
-itself inside one stop (`open.md` S1, *The electrical load*; 170 turns of 24
+itself inside one stop (`evidence.md` S1, *The electrical load*; 170 turns of 24
 captures, 24/12). **The scatter falls by 18 % within a second for 3 % more fuel,
 and is back within two seconds of the fan's going off with the charge still 1.5
 to 2.3 % up**; without a load, inside a stop, a per cent of charge is worth 0.1 ±
@@ -3835,7 +3837,7 @@ after; the once-per-cycle part of the sound is in every engine-bay
 recording since 12/10 at about the size it had in the clean, and stood
 out only on 18/10 (D10). *Reasoned*: oxyhydrogen in the charge burns
 faster and peaks harder, so the cylinders' usual small difference
-(`open.md` S1, *A steady pattern over the cylinders*) is heard louder.
+(`evidence.md` S1, *A steady pattern over the cylinders*) is heard louder.
 **Heard again in normal driving, clearly → it reopens in `open.md`.**
 **Reopened 11/11/2026 night** (*the owner's decision*): heard again at a
 warm stop after a hard motorway run, no clean, "the same pattern, or
@@ -4385,7 +4387,7 @@ P0440, 1/2018 and 6/11. **Repaired**: the canister plumbed back 11/11
 reading from 6/11 to 15/11; basic setting 070 `TEV OK` on 14/11 (the
 valve to 23.4 %, the lambda controller −7.8 %, 0.24 g/s); **the ECU ran
 the check itself on 15/11 and passed it** (`TEV OK`, +7.8 %, 0.08 g/s;
-`open.md` S1, *The second drive on the new N80*); no hiss at the cap
+`evidence.md` S1, *The second drive on the new N80*); no hiss at the cap
 at a warm stop on 15/11 (one cool day). ⚠ The summer overpressure has
 not met a summer since the repair. What the trims made of the purge
 path (the idle cell, the part-load cell) stays with S19 and H16 in

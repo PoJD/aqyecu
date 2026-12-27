@@ -83,7 +83,7 @@ fan not looked at: 2.0 and 4.3.
 
 **By the intake air** (`--intake C ...`, 27/12/2026). An idle is roughest in
 the first minutes after a drive, the intake air still cool, and a setting
-may tell there alone (open.md S1, *What made release 13's stops calmer*):
+may tell there alone (evidence.md S1, *What made release 13's stops calmer*):
 the pairs in bands of the intake air -- each pair's own mean, 0x6B6's page
 1 -- with `IdleHealth` and the steps for each, B less A and its 95 %
 interval, **and a verdict of the band's own** (the audit's A021.1,

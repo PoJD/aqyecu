@@ -1,5 +1,5 @@
 """tools/probecyl.py: the pure parts, and the table held to `GAIN`
-(open.md S1, *The mixture by cylinder, from the front probe*)."""
+(evidence.md S1, *The mixture by cylinder, from the front probe*)."""
 import cmath
 import io
 import math
@@ -175,14 +175,14 @@ class Table(unittest.TestCase):
         gain, own, res = pc.fit([(x, r) for _, _, x, r in rows])
         self.assertAlmostEqual(abs(gain) / abs(pc.GAIN), 1.0, delta=0.02)
         self.assertAlmostEqual(math.degrees(cmath.phase(gain / pc.GAIN)), 0.0, delta=1.0)
-        # open.md S1: 4 richer than 1 by nearly five steps, 3 than 2 by one
+        # evidence.md S1: 4 richer than 1 by nearly five steps, 3 than 2 by one
         self.assertAlmostEqual(own.real, -4.7, delta=0.15)
         self.assertAlmostEqual(own.imag, -1.3, delta=0.15)
         self.assertLess(max(abs(size) for size, _ in res), 0.35)    # `111`
         self.assertLess(max(abs(deg) for _, deg in res), 14.0)      # `109`
 
     def test_3_is_not_lean_of_2_at_equal_bytes_beyond_the_readings_error(self):
-        # open.md S1: what the reading rests its first answer on. With the
+        # evidence.md S1: what the reading rests its first answer on. With the
         # seven stops to `101` both fits had 3 the richer; since C14's
         # evening the free one has the two level, so the sign is not held:
         # what is held is that 3 is not leaner by the step and a half a
@@ -707,7 +707,7 @@ class Ring(unittest.TestCase):
 
 class TheRingOnTheCar(unittest.TestCase):
     """`103`, 21/12/2026: release 3's warm stop of eight minutes on set B
-    (open.md S1, *The probe at every conversion*)."""
+    (evidence.md S1, *The probe at every conversion*)."""
 
     @classmethod
     def setUpClass(cls):

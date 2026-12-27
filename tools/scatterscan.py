@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Each cylinder's small scatter at a warm standing idle, its large dips left
-out -- the part of the unrest `open.md` sorts under A (all cylinders), read
+out -- the part of the unrest `evidence.md` sorts under A (all cylinders), read
 cylinder by cylinder.
 
     python tools/scatterscan.py --stock

@@ -2,7 +2,7 @@
 """The warm idle in the minutes after high revs -- does it start calm or rough?
 
 Written on 23/10/2026 for the owner's observation on the first BG 44K tank
-(docs/engine-health/open.md S1, *After high revs*): straight after
+(docs/engine-health/evidence.md S1, *After high revs*): straight after
 driving the engine hard, `IdleHealth` at a stop reads far lower than usual and
 climbs back over the next minutes. The question was whether the captures show
 that shape before the cleaner, and kept as a tool for the reason idledips.py
@@ -34,7 +34,7 @@ dead cylinder would read as the roughest idle on record.
 ``--all`` prints every warm idle, high revs before it or not, which is the
 like-with-like control.
 
-The constants are the ones the reading in open.md was made with. Change them
+The constants are the ones the reading in evidence.md was made with. Change them
 and the numbers there no longer reproduce. **The converter's rule of a settled
 idle has changed since, on 24/12/2026 (its 7.5)**: an idle's first bins were
 then read from three seconds without a fall, falling or hanging speed and all,

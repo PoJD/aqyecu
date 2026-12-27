@@ -9,7 +9,7 @@ What is held:
   inside its run; most weak strokes are 3's; the controls do not dip; the
   weak stroke shows where it is put, and the strokes after it are the
   ECU's catch
-- the coupling the reading in open.md rests on: a stroke shares its loss
+- the coupling the reading in evidence.md rests on: a stroke shares its loss
   with the slot before (k = 1 positive) and is weaker three to five
   strokes after a strong one on every cylinder (k = 4 negative)
 - the logs of `49` are set where test/fixtures/README.md has them: the

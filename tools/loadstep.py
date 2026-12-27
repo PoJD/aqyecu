@@ -3,7 +3,7 @@
 found on the bus, and the scatter, the deep falls and IdleHealth with it off
 and on.
 
-Written 24/12/2026 for `docs/engine-health/open.md` S1, *The electrical
+Written 24/12/2026 for `docs/engine-health/evidence.md` S1, *The electrical
 load*, and `docs/proposals.md` A8. At a warm standing idle the electric
 radiator fan comes on by itself for about 20 s every 75 to 140 s, and the
 engine runs calmer while it does: the stroke-to-stroke scatter falls at once

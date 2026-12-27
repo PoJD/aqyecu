@@ -99,7 +99,7 @@ gate (three times that night under the one number: the first, `b829ab3c…8f5c`,
 RESTORE; the second, `4582e5b0…6d25`, had its code five bytes over its room in bank 8).
 **Written over release 12 the same evening, 20:35 to 20:52**, on the owner's word; its new
 requests tried over CAN before the first start, every one accepted, and read on
-`139`–`142` (`docs/engine-health/open.md` S1, *Release 13's stop*; `refuted.md` D21, *Release 13's
+`139`–`142` (`docs/engine-health/evidence.md` S1, *Release 13's stop*; `refuted.md` D21, *Release 13's
 drive*).
 
 **What the car said the night it was written** (26/12, one drive and three stops):
@@ -204,7 +204,7 @@ force by itself and switched over CAN, and a way to set it against the old one
 within one stop**; two small repairs beside it (`README.md`, *The idle's settings,
 tried against each other*). Written over release 11 on the owner's word, the new law
 in force from the first start; read the same night on `133`–`135`
-(`docs/engine-health/open.md` S1, *The last tooth read on the car*).
+(`docs/engine-health/evidence.md` S1, *The last tooth read on the car*).
 
 - **The idle runs at the setting `tooth48`**, from the first start after the write
   (the owner's wish, 24/12): its spark, which the ECU times by the speed of the

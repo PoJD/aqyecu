@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Do 014's misfire counts sit on the idle dips -- S1 against S3, in time.
 
-docs/engine-health/open.md S3 (*The events are the S1 dips*) first answered
+docs/engine-health/evidence.md S3 (*The events are the S1 dips*) first answered
 this on three logs of September. Written on 16/10/2026 for the owner's
 question whether it still holds on every capture since, after he watched
 014 sit at zero for minutes with the A/C on while `IdleHealth` read 70, and

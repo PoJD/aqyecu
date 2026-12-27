@@ -4,7 +4,7 @@
 Synthetic samples hold the rules: what counts as idle, a rise as misfires,
 an episode and its climb, a silence and what breaks it. One real log, the
 warm stop of 12/11/2026 on the canister, holds what docs/engine-health/
-open.md reads off it: one misfire and the longest silence on record.
+evidence.md reads off it: one misfire and the longest silence on record.
 """
 
 from __future__ import annotations

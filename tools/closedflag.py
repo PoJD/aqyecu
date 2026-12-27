@@ -37,7 +37,7 @@ For each capture, **moving** (`MOVING_KMH` and over, the engine over
   (`CELLS_RPM`, `CELLS_LOAD`);
 * **the ECU's misfire counts with the car moving** (0x6B0's counters,
   `misfthreshold.rises()`), and how many of them came within
-  `AFTER_FLIP_S` after a flip (open.md S3, *The same 64 against the
+  `AFTER_FLIP_S` after a flip (evidence.md S3, *The same 64 against the
   closed throttle's flag*);
 * **the fuel cuts, and those at a held pedal** (a capture with 0x6B0):
   with the flag set 1.2 s (1.0 in 4th, 0.8 in 5th) over about 1,830 rpm

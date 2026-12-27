@@ -99,7 +99,7 @@ out of the image by their own structure (`m59img.py tables`). What a table
   90. 39 up to 1,280 rpm, less above — at the lowest load down to 24 and
   21 (−7 and −9.25°) at 1,520 and 1,600 rpm. **When it runs is not
   known**: not at the warm standing idle, not with the A/C on at it
-  (`docs/engine-health/open.md` S1, *`75`, the idle at 860 rpm, read*:
+  (`docs/engine-health/evidence.md` S1, *`75`, the idle at 860 rpm, read*:
   the A/C took 2–3° off on `steep.bin` and on `idle860-z10.bin` alike,
   where `0x0B87B` stood 7.5° apart) and not at a closed throttle over
   1,300–1,700 rpm (above). Its axes are an engine near the idle's
@@ -206,7 +206,7 @@ air 3.07 → 3.18 g/s and the fuel 1.10 → 1.14 l/h, each 3.8 %; 055's
 learnt air −1.04 → −0.98 g/s), b7 2 % lower — at 4° before top dead
 centre three degrees cost few per cent of a charge's work, so the
 charge grows by little (*reasoned*); 8 steps later, fitted to it, 7–11
-% (`docs/engine-health/open.md` S1, *What Stage Z 4 changed,
+% (`docs/engine-health/evidence.md` S1, *What Stage Z 4 changed,
 measured*).
 
 **What else it touches**: rows are interpolated, so above the last row
@@ -709,7 +709,7 @@ with is the learnt value alone**.
   ± 20 to 27 rpm every 1.24 s**, where it is 5 to 8 within 30 rpm: the regulator's P
   with nothing beside it, for the stabiliser waits until the speed has once been under
   the target (*An engine on its crank*, below, has it on the car). What that is to the display:
-  `docs/engine-health/open.md` S1, *The jumps to 60 and 70*; to a comparison of
+  `docs/engine-health/evidence.md` S1, *The jumps to 60 and 70*; to a comparison of
   two images: `docs/engine-health/plan.md`, *After a change*.
 - **What is done about it**: one stand after every write, the accelerator touched
   five times 45 s apart, each touch a new idle with its own 512 — in the plan since
@@ -897,7 +897,7 @@ on the ECU's own code, and held to the car (`94`–`132`).
   faster than the loop can follow (3 to 4 % of mixture a second against 1.8), so the
   cylinders run 5–6 % lean for two to three seconds (*modelled*: fitted to the
   loop's own course, no probe reads it) and then 3–5 % rich.
-- What it does to the idle is in `docs/engine-health/open.md` S1, *The jumps to 60
+- What it does to the idle is in `docs/engine-health/evidence.md` S1, *The jumps to 60
   and 70*; a gentler curve is in release 12 (*The idle's settings, tried against each
   other*, below; it was `docs/proposals.md` C44).
 
@@ -960,7 +960,7 @@ read 2.8–3.0° and its air 3.06–3.07 g/s — the original's (3.0–3.8°,
 3.06–3.12 g/s), not the −2.7° (6° below it) the image was built for. The same 8
 steps in every row (`71`) and 8 earlier and 10 later in every row
 (`72`, `73`) moved the warm idle's advance as reckoned: −2.8°, +9.8°,
-−4.4° (`docs/engine-health/open.md` S1, *The spark series read*). **So
+−4.4° (`docs/engine-health/evidence.md` S1, *The spark series read*). **So
 the warm idle runs on the rows `--idle-only` keeps**, and an image
 meant for the idle changes every row (decision, 13/12; `m59img.py`
 says so when `--idle-only` is given).
@@ -980,7 +980,7 @@ and under 760 rpm and 6° less from 960 up — **the idle's spark made
 steeper against engine speed above its target, its level left alone**
 (0.03° a rpm added there; `captures.csv` reads the spark's gain 30 %
 up, −0.28° a rpm against −0.21 to −0.22). What that did to the idle is
-in `docs/engine-health/open.md` S1, *`70` read as what it was*.
+in `docs/engine-health/evidence.md` S1, *`70` read as what it was*.
 
 **The start** (14/12, *measured*): 003's advance while the starter
 turns (120–240 rpm) read 5.3, 6.8 and 5.3° on Stage Z 4, Stage Z 4 and
@@ -1080,7 +1080,7 @@ pedal*):
   both values are the same (2): it is alike on both sides.
 - **The spark's step shook the car, and the shake is what the ECU
   counted most of** (23/12, on the frames of `97`–`103`, `107`, `109`
-  against `115`): `open.md` S3, *Read again at the desk*.
+  against `115`): `evidence.md` S3, *Read again at the desk*.
 
 ### The table brought to the main map — `…-air-target-closed-tel8`, release 7, written 22/12/2026
 
@@ -1373,7 +1373,7 @@ routine below resolves consistently under it.
   after one (reloaded at `0x4C97`; about 53 at the idle, 25 at 2,200
   rpm). The step routine then ramps through the hold.
 - **The cycle at the idle** (*reasoned* from the above and the three
-  logs of 001 alone, `docs/engine-health/open.md` S1, *What sets the
+  logs of 001 alone, `docs/engine-health/evidence.md` S1, *What sets the
   cycle*; the update's period inferred here, measured since, below): the ramp at the
   idle is 10 counts of `C802` an update (0.0305 %) and measures about
   2.6 %/s, so **an update is about every 10–12 ms and the hold about
@@ -1422,7 +1422,7 @@ routine below resolves consistently under it.
   (*The rear loop and the bias*). **No crossing went unseen** (138 and
   91 jumps): what 40 ms missed was the probe gone back — in 24 of
   `103`'s 72 jumps up and 14 of `102`'s 52 the probe stood rich again
-  at the jump, the next cylinder's gas (`docs/engine-health/open.md`
+  at the jump, the next cylinder's gas (`docs/engine-health/evidence.md`
   S1, *The probe at every conversion*), and **the hold ran on through
   it**, as the code has it: the crossing is taken once and the wait
   counted down.
@@ -2645,7 +2645,7 @@ name's digits: the steps over 128 in the firing order); the rows from
   every cylinder it feeds, this takes three (1, 3 and 4 each its own
   over 2), and its step was two of these.
   **The pairs 1/4 and 2/3 stay fed alike**, as on `fuel34b`
-  (`docs/engine-health/open.md` S1, *The four against their fuel*), and
+  (`docs/engine-health/evidence.md` S1, *The four against their fuel*), and
   no cylinder leaves the fuel it has been run at.
 - **What to expect, plainly**: weak strokes over the four about 12 %
   fewer (2.95 → 2.6 a thousand) and no level over 1 % — **both inside
@@ -3075,7 +3075,7 @@ Read beside *Misfire detection*, for the frame's bytes:
   twelve itself is from the logs; the map's cell was not read*). **The
   windows** (`0x054FB`, once a batch, `0x21C03`): `CC0E` counts the
   batches to 100 — **200 crank revolutions**, the window measured on
-  5/11 (`docs/engine-health/open.md` S3) — and at its end `0x05901`
+  5/11 (`docs/engine-health/evidence.md` S3) — and at its end `0x05901`
   clears `CC18` and the weighted cells; `CC02` counts to 500 — **1,000
   revolutions, 77 s at 780 rpm** — and at its end `0x058E9` clears
   `CC04` and the four plain counts `CC06` …. A cylinder whose bit is set
@@ -5665,7 +5665,7 @@ today: one sample in 40 ms, 3.75 an engine cycle at the idle).
   free on the car*: the frame comes, nothing else changed.
 - **What the ring is worth — read 21/12 at the desk** (was
   `docs/proposals.md`'s F7; `tools/probecyl.py`, `tools/ecuframe.py
-  --lambda`; `docs/engine-health/open.md` S1, *The probe at every
+  --lambda`; `docs/engine-health/evidence.md` S1, *The probe at every
   conversion*):
   - **the ripple once a cycle is page 2's own, at half its error**:
     `103`'s warm stop 71.9 mV at −62.7° on the ring for 70.4 at −62.9
@@ -5725,7 +5725,7 @@ found by driving, in the maps*): the image's own four 131 / 127 / 136 / 134,
 two steps at once from 0.9 of a unit; what stands below is release 6's to 10's.
 
 **Read on the car** (*measured*, `104`–`114`, 21–22/12;
-`docs/engine-health/open.md` S1, *The trim on the car*):
+`docs/engine-health/evidence.md` S1, *The trim on the car*):
 - **It boots IMAGE, release 6, B, and it trims**: eleven steps of one
   byte up and one down in 41 minutes of a warm standing stop (`108`), to
   129 / 134 / 138 / 127, none past four from B, the sum 528 at each; the
@@ -5746,7 +5746,7 @@ two steps at once from 0.9 of a unit; what stands below is release 6's to 10's.
 **What it is.** The four idle bytes of *A factor for each cylinder* are
 fixed for a start, and what they answer moves: two stops on one set
 stand ±3 points of level apart, and cylinder 2 sinks 4 to 8 points
-through a warm stop (`docs/engine-health/open.md` S1). The ECU has each
+through a warm stop (`docs/engine-health/evidence.md` S1). The ECU has each
 cylinder's roughness at every evaluation. **At a warm standing idle the
 running engine's pass sums it, and every 256 evaluations moves one step
 of fuel from the smoothest cylinder to the roughest** — inside limits,
@@ -5914,7 +5914,7 @@ stops of `cylinder-fuel.csv` say, at once):
   now** — 0x6B2 carries each step with its time.
 - **A cylinder that does not answer fuel is fed to its reach and no
   further**: 2's fall through `99`'s stop did not answer two steps
-  (`open.md` S1); the replay's line says it does. The car will say
+  (`evidence.md` S1); the replay's line says it does. The car will say
   which; a SAVE of B takes the trim out.
 - **A fault that is not the mixture's** — a coil, an injector — reads
   rough and is fed four steps, 3 % of that cylinder's fuel at the
@@ -6235,7 +6235,7 @@ path** — run again here on the built image before anything was changed
 cylinder 3 and its weak strokes rise — shift the learning without
 losing what the trim catches on 2 and 4; `docs/proposals.md`'s C31,
 taken up the same night and built straight into release 7). **Why the
-rule that runs takes from 3** (`docs/engine-health/open.md` S1, *Why
+rule that runs takes from 3** (`docs/engine-health/evidence.md` S1, *Why
 the trim takes from 3*): on set B cylinder 3 is the calmest of the
 four by the mean roughness, the rule levels the means, and with the
 means level 1 and 3 still carry two to four times 4's weak strokes —
@@ -6316,7 +6316,7 @@ purpose, the weak strokes nearer. (The tool reads `108`, a stop the
 ECU trimmed, as if it had been held on the four its 0x6B2 began with;
 the replay the proposal stood on put each evaluation back to B first
 and gave 5.8 / 1.4 / 2.0 / 2.5, 4.2 / 1.7 / 3.4 / 1.7 and 3.5 / 2.1 /
-2.7 / 2.2 — `docs/engine-health/open.md` S1, *Why the trim takes from
+2.7 / 2.2 — `docs/engine-health/evidence.md` S1, *Why the trim takes from
 3*.)
 
 ```
@@ -6361,7 +6361,7 @@ after it because release 7 was named first — and the way back from
 release 7's spark table that keeps the target.
 
 **Read on the car, in release 7** (`115`, 22/12 night, a warm stop of
-26½ minutes; `docs/engine-health/open.md` S1, *The trim with its
+26½ minutes; `docs/engine-health/evidence.md` S1, *The trim with its
 target*): from the fifth minute the ECU's mean roughness stood at −0.13
 / +0.16 / −0.15 / +0.14 of a unit on 1 / 2 / 3 / 4 — **1 and 3 0.28 to
 0.30 under 2 and 4, the target met** — in eighteen steps, the four's sum
@@ -6853,7 +6853,7 @@ python3 ecu/m59tune.py recipe NEW ORIG --from RELEASE_10 --release 11 --code 2
 - **The trim's step of two**: where the roughest stands **0.9 of a unit or
   more** from the smoothest (each less its target) and both have two steps to
   go, the two move by two; else by one from 0.3, as before (`TRIM_DOUBLE`,
-  `trim_steps()`). Replayed on 34 warm stops (`docs/engine-health/open.md` S1,
+  `trim_steps()`). Replayed on 34 warm stops (`docs/engine-health/evidence.md` S1,
   *The trim on release 10*) with the new centre: the four's distance from their
   targets 0.58 of a unit for 0.65 on the night of 23–24/12, 0.77 for 0.86 at its
   stops' beginnings, 0.36 for 0.39 over all 34. `cylfuel.py trim … --double 0.9` replays it.
@@ -7013,7 +7013,7 @@ the way this said until the car was read**: the desk had a weak stroke read less
 rough and fewer counted; on the car the roughness scatters a fifth more and no fewer
 are counted (*Read on the car*, next).
 
-**Read on the car** (25/12/2026, `133`–`135`; `docs/engine-health/open.md` S1, *The
+**Read on the car** (25/12/2026, `133`–`135`; `docs/engine-health/evidence.md` S1, *The
 last tooth read on the car*, and S3, *The roughness under the last tooth's law*).
 *Measured*:
 - **The order, 64 blocks of 23 s in one warm stop, `tooth48` less 0** (`abtest.py`, 32
@@ -7336,7 +7336,7 @@ predicted). **`cylh-adv8-swing6-jump8-throttle-gate-wot6-air2-target-closed-cut-
 release 12's recipe; 2,385 bytes from release 12's image. **Built at the desk and
 through the gate, written over release 12 the same evening (20:35–20:52) and the image
 in the ECU; what its first drive and two orders said is `changelog.md`, *Release 13*, and
-`docs/engine-health/open.md` S1, *Release 13's stop*.** (Built three times that night
+`docs/engine-health/evidence.md` S1, *Release 13's stop*.** (Built three times that night
 under the one number, as an image not yet in the car is: the first, `b829ab3c…`, had
 no RESTORE of the idle's setting; the second, `4582e5b0…`, had it with the tuning's
 part of bank 8 five bytes over its bound, `m59tune.END`, which `test_m59tune.py` caught
@@ -7358,7 +7358,7 @@ python3 ecu/m59tune.py recipe NEW ORIG --from RELEASE_12 --release 13 --code 4
 - **The idle's own four**: 128 / 131 / 137 / 132 on 1 / 2 / 3 / 4 for 131 / 127 / 136 /
   134, the sum 528 as it was. From 0x6B2 the car's own trim stood on exactly that four
   for the whole of `137`'s 26-minute stop and the second half of `136`'s second, cylinder
-  2 at its reach of four from 127 (`open.md` S1, *What the four ask for since release
+  2 at its reach of four from 127 (`evidence.md` S1, *What the four ask for since release
   12*). The trim's reach is counted from them, and 5555 on the display is them.
 - **The spark**: the main map's row at 5,000 rpm at the loads 130, 140, 150, 160 and
   180 is 60 58 57 55 52 again, the original's and release 10's, for release 11's 61 59
@@ -7652,7 +7652,7 @@ run no idle (`m59loop.owned()`).
   1.2 a thousand on release 11's rules for the car's 0.87 and 0.7 (`120`–`132`);
   **of the last tooth's law it says + 13 % of scatter and a quarter more four
   units over, where the car read + 19 % and nearly twice as many** (`135`–`137`:
-  1.03 of a unit, 1.3 a thousand; `docs/engine-health/open.md` S3, *What is left
+  1.03 of a unit, 1.3 a thousand; `docs/engine-health/evidence.md` S3, *What is left
   at the idle on release 13*) — the right way, and short of the car. Until then
   the twin had only "the turn of the speed" from half turn to half turn for it,
   which said + 3 %: the half turns are cut at the mark, the ECU's segments 114°
@@ -7681,7 +7681,7 @@ the speed's rounding makes at every stroke, not from how they idled.
 
 **A torque that is no burn's came out of the fit by itself**, two fifths of a
 stroke's variance; on the car the radiator fan, coming on, takes a third of it away
-(`docs/engine-health/open.md` S1, *The electrical load*). With as much taken out of
+(`docs/engine-health/evidence.md` S1, *The electrical load*). With as much taken out of
 the engine its grade falls by 31 %, the car's by 35.
 
 **How good it is** (`score`): the twenty images driven to a warm stop, 47

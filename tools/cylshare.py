@@ -42,7 +42,7 @@ ROOT = os.path.dirname(HERE)
 DATA = os.path.join(ROOT, "docs", "engine-health", "cylinders-share.csv")
 SVG = os.path.join(ROOT, "docs", "engine-health", "cylinders-share.svg")
 
-BUS_NOISE_RPM = 1.8      # the coast-down with no fuel: 1.7-1.8 rpm rms (open.md S1)
+BUS_NOISE_RPM = 1.8      # the coast-down with no fuel: 1.7-1.8 rpm rms (evidence.md S1)
 MIN_WINDOWS = 3          # fewer warm windows than this and a value is left out
 MIN_STROKES = 5          # a cylinder's strokes in a window before it counts
 WEAK_NEIGHBOURS = 2      # strokes either side of a weak one left out of panel B

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Cylinder 3's swell and the common part -- a standing idle window by window.
 
-docs/engine-health/open.md, S1, *The swell's shape, and what the common part
+docs/engine-health/evidence.md, S1, *The swell's shape, and what the common part
 follows*. Written 12/11/2026 for the owner's two questions -- what makes
 cylinder 3's waves, and whether the common part moves with anything -- and
 kept at his request, for the reason cylscan.py gives for itself: the reading
@@ -43,7 +43,7 @@ default     one line a capture: the warm loads-off windows, the common part
             much swell (`SWELL_FROM` and deeper), the longest unbroken
             floor, and the grade, the dips and the weak strokes in each;
             then 3's weak strokes at an equal deficit (`DEFICIT_BANDS`).
-            What open.md's S1 reads before and after a repair.
+            What evidence.md's S1 reads before and after a repair.
 ``--csv OUT`` the windows, one row each.
 
     python swellscan.py test/fixtures/4?_*_z1.txt
@@ -96,7 +96,7 @@ FALL_SHARES = (0.2, 0.8)
 FLOOR_FROM = -10.0
 SWELL_FROM = -15.0
 #: `--floors` reads windows with the oil at this and over: the tables of
-#: open.md S1 are on it, a little warmer than `WARM_OIL_C`.
+#: evidence.md S1 are on it, a little warmer than `WARM_OIL_C`.
 FLOORS_OIL_C = 90.0
 #: `--floors`: 3's weak strokes are compared at an equal deficit, in these.
 DEFICIT_BANDS = ((-13.0, -10.0), (-16.0, -13.0), (-19.0, -16.0),

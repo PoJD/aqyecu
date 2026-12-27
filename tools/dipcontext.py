@@ -5,7 +5,7 @@
 which cylinder they sit on. This asks a third question, which neither can:
 **is a dip more likely in some state the ECU has put the engine in?** It
 was written on 10/10/2026 for the owner's request to go through every idle
-again (docs/engine-health/open.md S1, *What comes before a dip*), and kept
+again (docs/engine-health/evidence.md S1, *What comes before a dip*), and kept
 as a tool for the reason idledips.py gives for itself: an ad-hoc script that
 is not kept produces numbers nobody can check.
 
@@ -58,7 +58,7 @@ Three readings, all over a warm standing idle:
 here about the cut. The first version of this analysis did not, and read
 the cuts of `31` as runs of misfires on one cylinder.
 
-The constants are the ones the reading in open.md was made with. Change
+The constants are the ones the reading in evidence.md was made with. Change
 them and the numbers there no longer reproduce.
 """
 

@@ -265,7 +265,7 @@ class Corpus(unittest.TestCase):
             self.assertGreater(v[1], -6.0)
 
     def test_the_four_scatter_alike_and_more_at_a_light_load(self):
-        # open.md *Off idle*, E: the common part is on all four, 1 and 2 too
+        # evidence.md *Off idle*, E: the common part is on all four, 1 and 2 too
         got = drivescan.report_cylinders([(self.drive, self.ws)],
                                          out=io.StringIO())
         self.assertEqual(min(got["standing idle"][2],

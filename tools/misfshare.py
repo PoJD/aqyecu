@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """014 at a standing idle, log by log -- how much it counted, and how.
 
-docs/engine-health/open.md, S3, *By era*, and S1, *Before and after each
+docs/engine-health/evidence.md, S3, *By era*, and S1, *Before and after each
 repair*. Written 14/11/2026 after the same reading had twice been made by
 a script that was not kept; kept for the reason cylscan.py gives for
 itself. cylscan.py --vcds and s3align.py need the capture taken beside a
@@ -23,7 +23,7 @@ engine speed within `IDLE_RPM` in both, load under `LOAD_PCT`, detection
 ⚠ What it does not know: whether the engine was warm (group 001's coolant
 is printed where the log has it), whether an injector was cut, and whether
 the adaptations were fresh -- a log with a cut reads several per cent, one
-on fresh adaptations reads zero (open.md S3). Read the idle-log beside it.
+on fresh adaptations reads zero (evidence.md S3). Read the idle-log beside it.
 ⚠ Not to be compared across the MAF's change of 24/9 (`refuted.md` A11).
 
     python misfshare.py test/fixtures/vcds/*014*.csv
@@ -40,7 +40,7 @@ import cutscan  # noqa: E402
 
 #: A standing idle by 014's own fields, as s3align.py has it.
 IDLE_RPM = (600.0, 1000.0)
-#: Below this load the loads are off (docs/engine-health/open.md S3).
+#: Below this load the loads are off (docs/engine-health/evidence.md S3).
 LOAD_PCT = 34.0
 #: Two samples further apart than this are not one stretch.
 MAX_GAP_S = 3.0

@@ -414,7 +414,8 @@ The firmware's own gates (the C suite, `replay.py --host-build`,
 
 | file | what | lifetime |
 |---|---|---|
-| `open.md` | symptoms → hypotheses → tests, only what is unresolved; opens with *Where it stands* | ends |
+| `open.md` | **the working summary, today's state alone** (*the maintainer*, 27/12/2026, as the audit's A021.3 records it): *Where it stands*, the open symptoms, the one ranking, each live hypothesis's for, against and next, the routine; short, every line linked to its evidence | ends |
+| `evidence.md` | what `open.md` rests on: every reading and argument by symptom and hypothesis, dated, and the state drive by drive to 27/12/2026 | ends |
 | `refuted.md` | every hypothesis settled against, every symptom closed; nothing deleted | ends |
 | `plan.md` | the planned fixes in order: **Part 1** bare instructions for the car, **Part 2** why and how it is read — never mixed; a new instruction and its reason land in the same commit (*the maintainer, 8/10*) | ends |
 | `idle-log.md` | the diary of the idle investigation | permanent |
@@ -477,8 +478,10 @@ follow-up `A021.md` (four; under *A021*). The rules are standing:
 maintainer about the car — ends with a currency pass over the whole folder,
 in the same commit.** He must never have to ask for it. The pass:
 
-1. **`open.md` *Where it stands***: its date, the closed and open lists, the
-   ranking line and **Next** match the rest of the folder.
+1. **`open.md`**: *Where it stands* — its date, the closed and open lists, the
+   ranking line and **Next** — and every line under a symptom or a hypothesis
+   that the change touches say what holds today and match the rest of the
+   folder; **rewritten, never added to**, and the file no longer for it.
 2. **`plan.md`**: a step that is done — by anyone, the maintainer on his own
    included — leaves **both parts**; Part 1 says what is really next; no
    "postponed", "booked", "current item" that is no longer true.
@@ -487,7 +490,8 @@ in the same commit.** He must never have to ask for it. The pass:
    (fuel cleaners, oil, adjustments) has its row; the odometer table has any
    new reading. **Fuel fills are not recorded** (*the maintainer*, 14/11:
    he keeps them himself; OMV MaxxMotion 100plus unless he says otherwise).
-5. **Every symptom and hypothesis the change touches**: no "the next
+5. **Every symptom and hypothesis the change touches**, in `open.md` and in
+   `evidence.md`: no "the next
    reading will…", "not yet", "tonight", "until X" that has since happened —
    replace it with what happened; superseded figures corrected where they
    stand; a settled item moved to `refuted.md`.
@@ -520,13 +524,19 @@ itself is not finished.
   added), **Tests** (only tested, read, recorded), **Changes after** (split
   *measured*, *felt*, *not known*) — an empty line left out; then a short
   detail, no procedure. Analysis and questions that only re-read earlier data
-  are not entries; their findings go to the symptom in `open.md` (*28/10*).
-- **`open.md`**: a new measurement goes into the evidence of the symptom and
-  of every hypothesis it touches, not into a dated section. Mark *owner*,
-  *general* (engine knowledge), *reasoned* (inference). **When the symptom
-  list changes, every hypothesis's fit table gains or loses that column in
-  the same commit and the ranking is re-read**; a symptom left out of the
-  tables says why, once. A ranking change is agreed with the maintainer.
+  are not entries; their findings go to the symptom in `evidence.md` (*28/10*).
+- **`evidence.md`**: a new measurement goes into the evidence of the symptom and
+  of every hypothesis it touches, not into a dated section, and nothing into
+  its two history parts (*Where it stands, drive by drive*, *How the ranking
+  came about*) but a ranking replaced. Mark *owner*,
+  *general* (engine knowledge), *reasoned* (inference).
+- **`open.md`**: the line that measurement changes is rewritten, with no
+  dated re-reading, superseded figure or older rank left in it. **When the
+  symptom list changes, its one fit table, *What explains what*, gains or
+  loses that column in the same commit and the ranking is re-read**; a symptom
+  left out of the table says why, once. A ranking change is agreed with the
+  maintainer. A symptom closed or a hypothesis settled leaves both files
+  for `refuted.md`.
 - **A change is judged on the data first** (*the maintainer*, 16/12):
   the seat — what he feels — enters a rule or a reading only when he
   says outright that he dislikes it or that it got much worse; it is
@@ -547,7 +557,7 @@ itself is not finished.
   dropped; never ask for a stop made only to read the display (a
   five-minute stop on a captured drive may be asked for, *12/11 night*,
   *Sessions at the car*). Idling itself is
-  not limited for the converter (*6/11*: tens of kelvin at most, `open.md`
+  not limited for the converter (*6/11*: tens of kelvin at most, `evidence.md`
   S3). A figure without a state is in it.
 - **The repository is public: nothing that identifies the car or owner** —
   not the full VIN, not a plate, not an address; photos cropped first
@@ -567,7 +577,7 @@ itself is not finished.
   a cloud session saves it beside the original, under that name, before it
   runs the gate, which refuses without it (`ecu/README.md`, *The gate before
   a write*) — never into the repository either.
-- The dated log before `open.md` lives only in git
+- The dated log before `open.md` and `evidence.md` lives only in git
   (canfuel's [`7c69883:docs/engine-health.md`](https://github.com/PoJD/canfuel/blob/7c69883/docs/engine-health.md)); nothing cites it.
 
 ### Sessions at the car — who runs what
@@ -805,7 +815,7 @@ his phone. Check the platform and for a VCDS install; if unclear, ask once.
   capture — cylinder 3's
   deficit and weak strokes minute by minute against the others' — and
   `--vcds` with the session's 014 log, 014's rises by cylinder;
-  reported to him and added to `open.md` S1, *Every stroke named*, and
+  reported to him and added to `evidence.md` S1, *Every stroke named*, and
   S3, *What 014 counts, by cylinder*. **The camshaft's mark names
   the cylinders, and nothing else does** (*the maintainer*, 18/12:
   `cylscan.mark()`; the ECU sends the frames after cylinder 4's
@@ -859,7 +869,7 @@ his phone. Check the platform and for a VCDS install; if unclear, ask once.
   (`SHARE_LAST_CAP`, *the maintainer*, 18/12: from `76` the per-cylinder
   fuel factor feeds 3 and masks the fault the share shows) — a capture
   on a fuel image has its rises read on their own, never pooled into
-  it; every current statement of it — `open.md` *Where it stands*,
+  it; every current statement of it — `open.md`,
   `idle-log.md`'s picture — says so; a figure in a
   dated reading stays as it was. **A change is read on its prediction**; a figure
   nobody predicted that leaves its range is only watched until a second
@@ -1041,10 +1051,10 @@ python tools/changecheck.py add FILE [--event-en .. --event-cs .. --until S --da
 python tools/displaylog.py fetch LINK --out DIR; add --time T --drv-health H --drv-min N [--drv-misf-idle M --drv-misf-all N --weak-by B --weak-cyl C --drv-retard R --drv-knocks K --adapt1 A --adapt2 A]; compare [--at DATE]   # the display's drive summaries from his photographs (to 2.1 --drv-misf, --drv-weak)
 python tools/weakcontext.py --bus FILE...   # 6 s before to 4 s after every weak stroke, 3's and the others', less random moments; --strokes, --coupling, --split CH, --vcds (the logs SESSIONS lists, set and trimmed on the idle; on a capture without, the fields the ECU's frames carry), --spark (003's advance against engine speed), --phase (the strokes against the lambda loop's swing; on a capture without a VCDS log the frame's controller, every frame), --svg OUT [--lang cs]
 python tools/swingscan.py shape LOG... | dose NN... [--pairs] | phase NN...   # the lambda loop's swing: its shape, weak strokes by its value (scenarios only), 2 and 3 apart by phase, state and load; dose and phase on a capture without a VCDS log from the ECU's frame 0x6B0
-python tools/loadstep.py FILE... [--cycles] [--until S | --on FROM-TO ... | --ac]   # what an electrical load does to the warm idle, inside one stop: the radiator fan's cycles found on the bus (the torque asked, the injection, the fuel, the supply, the speed's dip; the coolant only confirms), and with it off and on the strokes' scatter about their forecast, the falls over 8 and 10 rpm, IdleHealth and the scatter by cylinder, their ratio with its error, the off after against the off before as the control; --cycles: every cycle, and the steps found that are not the fan's; --on: a load switched by hand, by the capture's seconds, ten seconds of it enough; --until: the end left off, other loads on there; --ac: the A/C's switchings, once the speed has settled. **Read after a repair of the ribbed belt's drive, the same loads on as before it**: a cure is the ratio at 1 (0.83 on `94`-`132`) and the scatter with the fan off down to what it was with it on; another load left on reads the same (open.md S1, *The electrical load*; docs/proposals.md A8)
-python tools/probecyl.py FILE... [--windows MIN] [--bytes 1=V 2=V 3=V 4=V] [--dips] [--cold] [--write] | --fit   # the mixture by cylinder from the front probe (a capture with 0x6B0): the probe's ripple once an engine cycle, read against the mark's stroke count, as two contrasts inside the pairs -- 1 less 4, 2 less 3 -- in steps of the fuel factor, by the probe and less the idle's bytes (--bytes, else cylinder-fuel.csv by each stretch's own time, else 0x6B2; a stop or a piece with more than one set in it on none, and no row of the table), the rear probe as the control and the strokes' work beside it, and the same with the probe in its turn alone; **on a capture with 0x6B3 the ring beside it** -- the probe at every conversion: the same ripple at half the error, the cycle's harmonics 2-4, and by the probe's level the second harmonic against the first (the probe's bent curve, or a pair against the other); --windows: each stop in pieces; --dips: the probe after weak strokes (a lean dip 0.4 s on; at 10 ms on the ring, a hundred weak strokes or none); --cold: the cold standing stops too, never written; --write: the whole stops into docs/engine-health/probe-cylinders.csv; --fit: the gain and the engine's own part from that table, each stop left out in turn (open.md S1, *The mixture by cylinder, from the front probe*, *The probe at every conversion*)
+python tools/loadstep.py FILE... [--cycles] [--until S | --on FROM-TO ... | --ac]   # what an electrical load does to the warm idle, inside one stop: the radiator fan's cycles found on the bus (the torque asked, the injection, the fuel, the supply, the speed's dip; the coolant only confirms), and with it off and on the strokes' scatter about their forecast, the falls over 8 and 10 rpm, IdleHealth and the scatter by cylinder, their ratio with its error, the off after against the off before as the control; --cycles: every cycle, and the steps found that are not the fan's; --on: a load switched by hand, by the capture's seconds, ten seconds of it enough; --until: the end left off, other loads on there; --ac: the A/C's switchings, once the speed has settled. **Read after a repair of the ribbed belt's drive, the same loads on as before it**: a cure is the ratio at 1 (0.83 on `94`-`132`) and the scatter with the fan off down to what it was with it on; another load left on reads the same (evidence.md S1, *The electrical load*; docs/proposals.md A8)
+python tools/probecyl.py FILE... [--windows MIN] [--bytes 1=V 2=V 3=V 4=V] [--dips] [--cold] [--write] | --fit   # the mixture by cylinder from the front probe (a capture with 0x6B0): the probe's ripple once an engine cycle, read against the mark's stroke count, as two contrasts inside the pairs -- 1 less 4, 2 less 3 -- in steps of the fuel factor, by the probe and less the idle's bytes (--bytes, else cylinder-fuel.csv by each stretch's own time, else 0x6B2; a stop or a piece with more than one set in it on none, and no row of the table), the rear probe as the control and the strokes' work beside it, and the same with the probe in its turn alone; **on a capture with 0x6B3 the ring beside it** -- the probe at every conversion: the same ripple at half the error, the cycle's harmonics 2-4, and by the probe's level the second harmonic against the first (the probe's bent curve, or a pair against the other); --windows: each stop in pieces; --dips: the probe after weak strokes (a lean dip 0.4 s on; at 10 ms on the ring, a hundred weak strokes or none); --cold: the cold standing stops too, never written; --write: the whole stops into docs/engine-health/probe-cylinders.csv; --fit: the gain and the engine's own part from that table, each stop left out in turn (evidence.md S1, *The mixture by cylinder, from the front probe*, *The probe at every conversion*)
 python tools/probedrive.py FILE... [--recipe NAME] [--no-model]   # the same off the idle (a capture with 0x6B3): the front probe's ripple through a drive at 1,500-3,600 rpm on the lambda loop, the phase kept by the ECU's own cylinder counter; by engine speed and load beside what the maps feed there, and the engine's own part of 1 less 4 and 2 less 3 in steps of the fuel factor (refuted.md D21, *The mixture by cylinder off the idle*; docs/proposals.md C23); by hand, aftercapture.py does not run it
-python tools/misfthreshold.py FILE... [--each]   # the roughness at which the ECU counts a misfire, from its own frame 0x6B0 (a capture with it): every evaluation caught, each cylinder's roughness in whole units (the high byte the code compares), whether a count followed it, warm and cold by engine speed and load (A6), the lowest unit counted; and what was not counted with detection off (open.md S3, *The threshold read on the car*)
+python tools/misfthreshold.py FILE... [--each]   # the roughness at which the ECU counts a misfire, from its own frame 0x6B0 (a capture with it): every evaluation caught, each cylinder's roughness in whole units (the high byte the code compares), whether a count followed it, warm and cold by engine speed and load (A6), the lowest unit counted; and what was not counted with detection off (evidence.md S3, *The threshold read on the car*)
 python tools/loadaxis.py LOG [--air]   # a VCDS 006 log: the lambda gain maps' load A6 by window, D rebuilt from 006.4 and 006.3; --air: A6 against 003's air a revolution; a capture with both frames: the ECU's own A6 and D, and D's rebuild held to the CA92 it sends
 python tools/altfactor.py LOG... [--image original.bin]   # (a capture with both frames in a log's place, the ECU's own A6) the ECU's cap on the load (014.2 at 99.5 % at full throttle), its altitude factor rebuilt, the air against the throttle model by angle; --direct: on a log with 006, the rebuild against 006.4 and 006.3, by stable minutes; --fit [--hold NAME]: the throttle model fitted to the logs' air as one angle curve (`m59img.py`'s `THROTTLE_REMAP`), drives held out read against it
 python tools/idletwin.py ask [--curves K --under A,B,C,D,E,F --over .. --spark DEG --target RPM --swing RAMP/JUMP --fresh D --tooth D --cap D --older-fuel --burn X] | score [--write] | fit [--write] | measure CAPTURE... [--image NAME --write] | referee IMAGE [--quick]   # the twin of this car's warm idle: what a change of the ECU's rules would do to it, on an engine fitted to the captures, an hour of idling in some five seconds, no image needed; every answer says inside what this car has driven, outside it or never run, and how far the twin was off on the images already driven (docs/engine-health/idle-twin.json); its last two rows the ECU's own roughness of the twin's crank, by the listing's formula on the ECU's segments, and the evaluations 4 units over a cylinder's mean (27/12: `roughness()`, `read()`; ecu/README.md, *Misfire detection*, *The roughness itself*); score: each of them asked and set against the car, and one change at a time; referee: its rules against an image's own program on the same burns; a warm standing idle with the A/C off, nothing else (ecu/README.md, *An engine on its crank*)

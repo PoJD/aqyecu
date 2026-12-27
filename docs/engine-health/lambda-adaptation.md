@@ -152,7 +152,7 @@ is to be explained is an engine that off the idle needs 5 to 8.6 % more
 fuel than the base. **No rank is moved by it here**: the ranking of the
 causes is the owner's to re-read.
 
-**Read at the desk, 21/12 — the front probe by cylinder** (`open.md` S1, *The mixture by cylinder, from the front probe*;
+**Read at the desk, 21/12 — the front probe by cylinder** (`evidence.md` S1, *The mixture by cylinder, from the front probe*;
 `tools/probecyl.py`): the probe's ripple once an engine cycle gives the
 mixture inside each pair of cylinders, calibrated on the idle's own
 bytes. **It bears on M4 alone, and against it** (*M4*, below): a weak
@@ -165,7 +165,7 @@ within a point on F** (the burn most unequal, the mixture most level)
 each pair) — it follows neither imbalance. No cause's rank moved.
 
 **Read at the desk, 21/12 — the probe at every conversion** (`102`,
-`103` on 0x6B3; `open.md` S1, *The probe at every conversion*; *21/12,
+`103` on 0x6B3; `evidence.md` S1, *The probe at every conversion*; *21/12,
 the hold read at every conversion*, below): the lambda controller's
 hold on the lean side is the rear loop's — none with the rear probe at
 0.535 V, nine to twelve updates at 0.59–0.65 V, under 0.1 % of mixture
@@ -274,7 +274,7 @@ moved the ranking**. What stands from them:
   `alt3` −4.7, then −7.8.
 - **For M4**: on `76`–`78` 3's imbalance mended but the weak stroke
   moved to pair 1/4 (S1) — nothing for or against. **The `…-tel6`
-  night's four sets read by the probe's ripple** (21/12; `open.md` S1, *The mixture by cylinder, from the front probe*):
+  night's four sets read by the probe's ripple** (21/12; `evidence.md` S1, *The mixture by cylinder, from the front probe*):
   F's stop ended at −2.34 % on a sum 2.3 % short, −4.6 as the others
   count, with 3 at −8.5 % of a stroke and 81 misfires; the image's own,
   A and B, 3 level, ended at −4.69, −4.69 and −5.47. **The cell is no
@@ -340,7 +340,7 @@ cell learnt −4.69 to −5.47 on that stop as on every stop since `90`.
 *Measured* beside it: **the controller turns on single cylinders'
 gas** — the front probe switches once an engine cycle while the mean
 passes the threshold, rich for 3's and 4's gas and lean for 1's and
-2's (`open.md` S1, *The probe at every conversion*), and in a third of
+2's (`evidence.md` S1, *The probe at every conversion*), and in a third of
 the jumps up the probe stood rich again when the jump came. What that
 does to the mean the cell learns from is *not read*: the loop's two
 turns sit on the richest and the leanest gas, alike in size, and the
@@ -391,7 +391,7 @@ unchanged since):
    a false rich reading of 3 and 4 is about a point at most — weaker
    (*M4*, below).
 5. **M5 the fuel side: base pressure high, an injector leaking, the
-   return restricted** (`open.md` H7) — steady, and a high pressure
+   return restricted** (`evidence.md` H7) — steady, and a high pressure
    would pull the part-load cell negative too.
 6. **M6 the air mass meter's own curve reading high at the idle's
    small flow** — steady; both meters negative.
@@ -813,7 +813,7 @@ on the 16 of 1/12); the images' extra fuel taken out changes none by
 more than 0.15. **Within the fuel series the cell does not order the
 idle**: `76` −4.7 graded 88, `77` −5.5 graded 83, `78` −3.9 graded 61,
 `79` −7.0 graded 43 — `79`'s calm comes with 1 and 4 fed together and 3
-fed (`open.md` S1). **So O10 is a weak correlation, not a lever: how the
+fed (`evidence.md` S1). **So O10 is a weak correlation, not a lever: how the
 fuel is shared between the cylinders moved the idle where the cell's
 own figure did not** (*reasoned*: an idle near its lean limit on one or
 two cylinders, H13 and H1, reads both only through what each drive does
@@ -824,7 +824,7 @@ the repairs brought it nearer the right mixture, which it lights less
 well. **Not excluded** (*the owner*, 6/12: without an independent
 measurement of the real lambda it is all reasoning). Against it,
 *reasoned*: the loop aims the mean at the probe's switching point — but
-the probe sees the four mixed, the loop swings about ±1.5 % (`open.md`
+the probe sees the four mixed, the loop swings about ±1.5 % (`evidence.md`
 S1, *The swing measured*), and where the switching point lies against
 true λ 1 is not measured here. For it: the idle near its lean limit, 3
 nearest (8ah). **What would measure it** — a four-gas analyser or a
@@ -832,10 +832,10 @@ wideband probe — **declined** (*the owner*, 6/12).
 **And a wrong reckoning cannot reach the idle's mean mixture** while the
 loop is closed (*general*): the front probe swings fully, 0.06–0.73 V,
 its step within about a per cent of λ; the controller's swing at idle is
-1.3–2.6 % sd (033) with nothing in it ahead of a weak stroke (`open.md`
+1.3–2.6 % sd (033) with nothing in it ahead of a weak stroke (`evidence.md`
 S1, *Around a weak stroke*). **The direct test — the front probe
 unplugged at a captured warm stop — was declined** (*the owner*, 1/12).
-**The swing about the mean does matter** (`open.md` S1, *The lambda
+**The swing about the mean does matter** (`evidence.md` S1, *The lambda
 controller's swing and the weak strokes*): the weak strokes fall twice
 as often in the loop's lean half as in its rich half.
 
@@ -925,7 +925,7 @@ to thin it**, which an oil analysis reads (T4). What mends it in use: a
 drive that holds the oil hot for twenty minutes or more now and then,
 and on winter short trips a shorter oil interval (*general*).
 
-**29/11, an oil leak at the sump** (`open.md` S28): the oil cooler's
+**29/11, an oil leak at the sump** (`evidence.md` S28): the oil cooler's
 line (*owner*), not the crankcase ventilation — not M1's path or 8ag.
 
 **Tests:** T1 the breather test (8ag); T2 032 read beside each day's driving
@@ -1038,16 +1038,16 @@ cylinder's unequal burn sends hydrogen, which diffuses through the
 probe's protective layer faster than the other gases and makes it read
 richer than the true mean, and the ECU then leans the mixture,
 *Sources*): 3 is a fifth of a stroke short at idle and 1–3 % at full
-load (`open.md` S1, *Off idle*), so the bias would be at idle.
+load (`evidence.md` S1, *Off idle*), so the bias would be at idle.
 **For:** O1, a steady idle-only bias.
 **Against:** **the swell moves neither the regulation nor the
-injection time** (`open.md` S1), though it trebles 3's deficit — a
+injection time** (`evidence.md` S1), though it trebles 3's deficit — a
 hydrogen bias would follow it; the probes renewed 10/11 and the cell
 unchanged (weak: a new probe reads hydrogen too); **the new rear probe
 of 30/11 and the cell as before** (−4.7 warm, `56`); on `76`–`78` 3's
 imbalance mended but moved to pair 1/4 (*Where it stands*). Its size
 *a point or two* (`refuted.md` D24, S19). **21/12, the front probe read
-against the engine's cycle** (`open.md` S1, *The mixture by cylinder, from the front probe*), three things, *measured*:
+against the engine's cycle** (`evidence.md` S1, *The mixture by cylinder, from the front probe*), three things, *measured*:
 **a weak stroke reads lean** — the front probe dips 93 to 170 mV
 0.36–0.40 s after a weak stroke's frame on four stops (3's own on F
 −80 mV), the sign against a burn that sends hydrogen and reads rich;
@@ -1064,10 +1064,10 @@ stroke and the mixture level inside the pairs, and at −4.7 to −5.5 on
 the three fed sets of the same night, 3 level and the mixture 7–9 %
 apart in each pair. **Weaker**: a point at the outside, and not what
 moves the cell.
-**Tests:** none of its own; what removes 3's deficit (`open.md`'s list
+**Tests:** none of its own; what removes 3's deficit (`evidence.md`'s list
 B) reads it.
 
-### M5. The fuel side: pressure high, an injector leaking, the return restricted (`open.md` H7)
+### M5. The fuel side: pressure high, an injector leaking, the return restricted (`evidence.md` H7)
 
 **The claim**: VW's second and third causes. More pressure than the
 ECU assumes over-fuels in proportion (multiplicative); a leaking
@@ -1079,7 +1079,7 @@ flooded start); VW's list.
 **O4** — a high base pressure pulls the part-load cell negative too, and
 it is positive; the pump delivers an order more than the engine burns,
 so a return restriction raises the rail alike at idle and part load
-(`open.md`, *S19's return, re-reckoned*); the regulator answers its
+(`evidence.md`, *S19's return, re-reckoned*); the regulator answers its
 reference (C20); four new injectors (9/2026) and 2 and 3 swapped with
 the cell as before.
 **Tests:** **8u**, the gauge on the rail — 2.5 bar at idle with the
@@ -1124,7 +1124,7 @@ need by the air's flow*); the idle's flow, where this claim has its error, stand
   renewed in September and the cell as before), **the fuel itself**
   (three fuels, `refuted.md` D2), **a large intake leak** (it would push
   the cell positive, A7).
-- **Oil burnt past the valve stems** (`open.md` H18) as fuel: about a
+- **Oil burnt past the valve stems** (`evidence.md` H18) as fuel: about a
   millimetre a week on the stick, a thousandth of the fuel (*reasoned*)
   — too small to show.
 

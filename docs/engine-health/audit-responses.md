@@ -8,30 +8,32 @@ ID: the verdict — **accepted**, **disputed** or **open** — what was run to
 check it and what it gave, and where an accepted finding was applied. The
 maintainer decides; a disputed finding keeps both views until he does.
 **Permanent**: entries are corrected where they stand, never deleted.
+`open.md` was one file with `evidence.md` until 27/12/2026 (A021.3): what an
+older response says of its symptoms and hypotheses is in `evidence.md` now.
 
 | finding | verdict | date | applied in |
 |---|---|---|---|
 | A001.1 | accepted | 15/12/2026 | `plan.md` Part 2 at 27bb6c3, *The choice after `fuel134`*, *How the terms and the command are read* |
 | A001.2 | accepted | 15/12/2026 | the same paragraph |
 | A001, the closing note (five-minute rule) | accepted | 15/12/2026 | the same paragraph; `tools/cylscan.py --minutes`, `tools/test_cylscan.py` |
-| A002.1 | accepted | 15/12/2026 | `open.md` *Where it stands*, S1 *`fuel134b` read*; `idle-log.md` 15/12 evening |
-| A002.2 | accepted | 15/12/2026 | `open.md` *Where it stands*, S1; `plan.md` Part 2 *`fuel134b` read*; `idle-log.md` 15/12 evening |
-| A003.1 | accepted in part; the order the owner's | 15/12/2026 | `plan.md` Part 1 *Next*, *Meanwhile*, *Then … 8 steps*; Part 2 *`fuel134-adv4`*; `open.md` *Where it stands*, *Next*; `ecu/m59img.py` recipe `fuel134-adv4` |
-| A004.1 | accepted | 15/12/2026 | `open.md` *Where it stands*, *Next*, S1 *The swing measured*; `plan.md` *Meanwhile* item 4, *The spark on top, read again*, *`fuel134-adv4`*; `tools/swingscan.py` |
-| A005.1 | accepted | 16/12/2026 | `open.md` *Where it stands*, S3 *`81` in the low state*, *The depth of a weak stroke and whether 014 counts it*, *What 014 counts, by cylinder*; `plan.md` Part 2 *Read*; `idle-log.md` 15/12 night; `vcds.md` (014's recognition); `tools/changecheck.py` `cover014`, `tools/test_changecheck.py`, `captures.csv` |
-| A005.2 | accepted | 16/12/2026 | `open.md` *Where it stands*, S1 *`fuel134-adv8` read*; `plan.md` Part 2 *Read*; `idle-log.md` 15/12 night |
-| A006.1 | accepted | 16/12/2026 | `open.md` *Where it stands*, S1 *The swing measured*; `plan.md` *Meanwhile*; `tools/swingscan.py command`, `tools/test_swingscan.py` |
+| A002.1 | accepted | 15/12/2026 | `evidence.md` *Where it stands*, S1 *`fuel134b` read*; `idle-log.md` 15/12 evening |
+| A002.2 | accepted | 15/12/2026 | `evidence.md` *Where it stands*, S1; `plan.md` Part 2 *`fuel134b` read*; `idle-log.md` 15/12 evening |
+| A003.1 | accepted in part; the order the owner's | 15/12/2026 | `plan.md` Part 1 *Next*, *Meanwhile*, *Then … 8 steps*; Part 2 *`fuel134-adv4`*; `evidence.md` *Where it stands*, *Next*; `ecu/m59img.py` recipe `fuel134-adv4` |
+| A004.1 | accepted | 15/12/2026 | `evidence.md` *Where it stands*, *Next*, S1 *The swing measured*; `plan.md` *Meanwhile* item 4, *The spark on top, read again*, *`fuel134-adv4`*; `tools/swingscan.py` |
+| A005.1 | accepted | 16/12/2026 | `evidence.md` *Where it stands*, S3 *`81` in the low state*, *The depth of a weak stroke and whether 014 counts it*, *What 014 counts, by cylinder*; `plan.md` Part 2 *Read*; `idle-log.md` 15/12 night; `vcds.md` (014's recognition); `tools/changecheck.py` `cover014`, `tools/test_changecheck.py`, `captures.csv` |
+| A005.2 | accepted | 16/12/2026 | `evidence.md` *Where it stands*, S1 *`fuel134-adv8` read*; `plan.md` Part 2 *Read*; `idle-log.md` 15/12 night |
+| A006.1 | accepted | 16/12/2026 | `evidence.md` *Where it stands*, S1 *The swing measured*; `plan.md` *Meanwhile*; `tools/swingscan.py command`, `tools/test_swingscan.py` |
 | A006.2 | accepted, with four additions | 16/12/2026 | `ecu/README.md` *The lambda controller*; `ecu/m96dis.py`, `ecu/test_m96dis.py`; `vcds.md` (033, the load field); `lambda-adaptation.md` *Where it stands*; `plan.md` *Meanwhile* |
-| A006.3 | accepted; the order and any change the owner's | 16/12/2026 | `plan.md` *Meanwhile* and Part 2 *The lambda loop in the code*; `open.md` *Where it stands*, *Next* |
-| A007.1 | accepted | 16/12/2026 | `open.md` *Where it stands*, S1 *The ECU's own command, off the bus*; `plan.md` Part 2 *What a smaller swing is for* |
+| A006.3 | accepted; the order and any change the owner's | 16/12/2026 | `plan.md` *Meanwhile* and Part 2 *The lambda loop in the code*; `evidence.md` *Where it stands*, *Next* |
+| A007.1 | accepted | 16/12/2026 | `evidence.md` *Where it stands*, S1 *The ECU's own command, off the bus*; `plan.md` Part 2 *What a smaller swing is for* |
 | A007.2 | accepted | 16/12/2026 | `plan.md` Part 1 *`loop1`*, Part 2 *Why the operating point first* |
 | A007.3 | accepted | 16/12/2026 | `plan.md` Part 2 *Why the operating point first*, *The three* |
 | A007.4 | accepted | 16/12/2026 | `open.md` S1; `tools/swingscan.py command --min-seconds`, `pool_cells()`, `tools/test_swingscan.py`; the A006.1 response marked |
 | A007.5 | accepted | 16/12/2026 | `ecu/README.md` *The lambda controller*; `plan.md` Part 2 *The gain's other input* |
 | A008.1 | accepted; the rule's wording and its two uncovered cases decided by the owner the same evening | 16/12/2026 | `plan.md` Part 2 *After a change* (the swing), *What a smaller swing is for*, *`alt1`* |
 | A008.2 | accepted | 16/12/2026 | `plan.md` Part 2 *After a change* (the swing); `tools/changecheck.py` `needs()`, `NEVER_NEGATIVE`, `tools/test_changecheck.py` |
-| A008.3 | accepted | 16/12/2026 | `plan.md` Part 1 *Until then*, Part 2 *Cylinder 2*; `open.md` *Where it stands*, S1 *`loop1` on the same image* |
-| A008.4 | accepted | 16/12/2026 | `ecu/README.md` *The altitude factor, the throttle model and the cap*; `plan.md` Part 1 *At the desk*, Part 2 *The throttle model's fit*; `open.md` *Where it stands*, H23 *The low state is the load's cap*; `refuted.md` C38; `roi-plan.md`; `vcds.md` (003); `tools/altfactor.py`, `tools/test_altfactor.py` |
+| A008.3 | accepted | 16/12/2026 | `plan.md` Part 1 *Until then*, Part 2 *Cylinder 2*; `evidence.md` *Where it stands*, S1 *`loop1` on the same image* |
+| A008.4 | accepted | 16/12/2026 | `ecu/README.md` *The altitude factor, the throttle model and the cap*; `plan.md` Part 1 *At the desk*, Part 2 *The throttle model's fit*; `evidence.md` *Where it stands*, H23 *The low state is the load's cap*; `refuted.md` C38; `roi-plan.md`; `vcds.md` (003); `tools/altfactor.py`, `tools/test_altfactor.py` |
 | A008.5 | accepted | 16/12/2026 | `plan.md` Part 2 *`alt1`*; `tools/altfactor.py --direct`, `tools/test_altfactor.py` |
 | A008, *Verified scope* ("half the samples") | accepted | 16/12/2026 | `plan.md` Part 2 *Where the idle sits on the gain maps* |
 | A009.1 | accepted | 16/12/2026 | `plan.md` Part 1 *Before the write*, Part 2 *How the check is read*; `tools/altfactor.py --check`, `tools/test_altfactor.py` |
@@ -39,22 +41,22 @@ maintainer decides; a disputed finding keeps both views until he does.
 | A009.3 | accepted | 16/12/2026 | `plan.md` Part 1 *Next* item 8, Part 2 *After a change* (the image of both); `open.md` H23 *The rebuild holds*; `tools/altfactor.py` |
 | A009.4 | accepted | 16/12/2026 | `plan.md` Part 2 *The transient fuel, before and after*; `ecu/README.md` |
 | A009.5 | accepted | 16/12/2026 | `tools/swingscan.py shape --standing`, `--from`, `--to`, `tools/test_swingscan.py`; `plan.md` Part 2 *After a change* |
-| A009.6 | accepted | 16/12/2026 | `plan.md` Part 2 *What the swing can take*, *After a change* (the swing's rule); `open.md` S1 *`alt1` read* |
+| A009.6 | accepted | 16/12/2026 | `plan.md` Part 2 *What the swing can take*, *After a change* (the swing's rule); `evidence.md` S1 *`alt1` read* |
 | A009.7 | accepted | 16/12/2026 | `plan.md` Part 2 *The order of the rules*, *After a change* |
-| A009.8 | accepted | 16/12/2026 | `open.md` S3 *The four fuel drives whole*; `tools/drivescan.py` |
-| A010.1 | accepted; the per-pull table in `altfactor.py` not built yet | 17/12/2026 | `open.md` H23 *`alt2` and `alt3` read*, *The pulls after the fit*; `ecu/README.md` *Full throttle on the fitted model* |
+| A009.8 | accepted | 16/12/2026 | `evidence.md` S3 *The four fuel drives whole*; `tools/drivescan.py` |
+| A010.1 | accepted; the per-pull table in `altfactor.py` not built yet | 17/12/2026 | `evidence.md` H23 *`alt2` and `alt3` read*, *The pulls after the fit*; `ecu/README.md` *Full throttle on the fitted model* |
 | A010.2 | accepted | 17/12/2026 | `plan.md` Part 2 *After a change* (the image of both) |
-| A010.3 | accepted | 17/12/2026 | `open.md` S3 *What 014 counts, by cylinder* (`alt2` and `alt3`) |
-| A010.4 | accepted | 17/12/2026 | `open.md` S1 *`alt2` and `alt3` read*; `plan.md` Part 2 *The throttle model's fit* (the idle air's line) |
-| A010.5 | accepted | 17/12/2026 | `open.md` S1 *`alt2` and `alt3` read*; `lambda-adaptation.md` *The readings* |
-| A011.1 | accepted | 17/12/2026 | `tools/cylscan.py` (`RULE_UNTIL`, `NAMED_202`, `Run.name_by_stroke`), `tools/name202.py` (`--bind`, the halves, the wheel's pair), `tools/drivescan.py` (`_name_by_202`), `tools/weakcontext.py` (`align_runs`), `tools/test_cylscan.py`, `tools/test_name202.py`, `tools/test_pairscan.py`; `captures.csv` and `cylinders-share.csv` rows `76`–`85` and both figures; `plan.md` Part 1 *Next*, *202 in place of the cut* (both parts); `open.md` *Naming the cylinder*; `vcds.md` *202, 203, 204* |
-| A011.2 | accepted; the second map's weight measured, nil; **"do not raise the cells" declined by the owner the same night — the corner moved onto the pulls' columns** | 17/12/2026 | `plan.md` Part 2 *The spark at the top*; `ecu/README.md` *Full throttle on the fitted model*; `ecu/m59img.py` (`WOT_STEPS`, by row), `ecu/test_m59img.py`; `open.md` *Where it stands*, *Next*, S8, H23 *The pulls after the fit* |
+| A010.3 | accepted | 17/12/2026 | `evidence.md` S3 *What 014 counts, by cylinder* (`alt2` and `alt3`) |
+| A010.4 | accepted | 17/12/2026 | `evidence.md` S1 *`alt2` and `alt3` read*; `plan.md` Part 2 *The throttle model's fit* (the idle air's line) |
+| A010.5 | accepted | 17/12/2026 | `evidence.md` S1 *`alt2` and `alt3` read*; `lambda-adaptation.md` *The readings* |
+| A011.1 | accepted | 17/12/2026 | `tools/cylscan.py` (`RULE_UNTIL`, `NAMED_202`, `Run.name_by_stroke`), `tools/name202.py` (`--bind`, the halves, the wheel's pair), `tools/drivescan.py` (`_name_by_202`), `tools/weakcontext.py` (`align_runs`), `tools/test_cylscan.py`, `tools/test_name202.py`, `tools/test_pairscan.py`; `captures.csv` and `cylinders-share.csv` rows `76`–`85` and both figures; `plan.md` Part 1 *Next*, *202 in place of the cut* (both parts); `evidence.md` *Naming the cylinder*; `vcds.md` *202, 203, 204* |
+| A011.2 | accepted; the second map's weight measured, nil; **"do not raise the cells" declined by the owner the same night — the corner moved onto the pulls' columns** | 17/12/2026 | `plan.md` Part 2 *The spark at the top*; `ecu/README.md` *Full throttle on the fitted model*; `ecu/m59img.py` (`WOT_STEPS`, by row), `ecu/test_m59img.py`; `evidence.md` *Where it stands*, *Next*, S8, H23 *The pulls after the fit* |
 | A011.3 | the facts accepted; **the recommendation to try the spark apart declined by the owner** | 17/12/2026 | `plan.md` Part 1 *Next*, Part 2 *The spark at the top* (*Cylinder 1 at full load*, the rule, *Fuel and spark, decided apart*); `ecu/README.md` (the fuel factor) |
 | A011.4 | accepted | 17/12/2026 | `plan.md` Part 1 *Next* (two pulls to 6,300), Part 2 *The spark at the top* (the samples, the bands); `test/fixtures/README.md` (`85`'s offset) |
 | A011.5 | accepted | 17/12/2026 | `plan.md` Part 1 *Next* (204 before the stop), Part 2 *Misfire detection's load gate*; `ecu/README.md` *Misfire detection*; `vcds.md` *202, 203, 204*; `test/fixtures/README.md` |
 | A011.6 | accepted | 17/12/2026 | `plan.md` Part 2 *`fuel34b`*, "How it is scored" |
-| A012.1 | accepted; **"the driver's own rating" disputed** (the seat rule) | 20/12/2026 | `plan.md` Part 2 *`calm1`* (the fixed windows); `open.md` S1 *`cyl2860` read* |
-| A012.2 | accepted | 20/12/2026 | `open.md` *Where it stands*, S1 *`cyl2860` read*; `tools/changecheck.py` (`PRED_FIELDS` `base`, `window`; `compare()`'s `base`), `tools/test_changecheck.py`; `predictions.csv` (`cyl2860`'s rows recorded again, the two columns) |
+| A012.1 | accepted; **"the driver's own rating" disputed** (the seat rule) | 20/12/2026 | `plan.md` Part 2 *`calm1`* (the fixed windows); `evidence.md` S1 *`cyl2860` read* |
+| A012.2 | accepted | 20/12/2026 | `evidence.md` *Where it stands*, S1 *`cyl2860` read*; `tools/changecheck.py` (`PRED_FIELDS` `base`, `window`; `compare()`'s `base`), `tools/test_changecheck.py`; `predictions.csv` (`cyl2860`'s rows recorded again, the two columns) |
 | A012.3 | accepted | 20/12/2026 | `tools/ecuframe.py` (`capture_id`, `telemetry`, `spark_as_vcds`, `TELEMETRY`, `CLOCKED`), `knockscan.py`, `loadaxis.py`, `weakcontext.py`, `altfactor.py`, `changecheck.py`, `cammark.py`, `swellscan.py`, `ecu/cylfuel.py`; `tools/test_ecuframe.py` (`WhichImage`), `tools/test_knockscan.py` |
 | A012.4 | accepted | 20/12/2026 | `open.md` S4 (`cyl2860`'s drive); `plan.md` Part 2 *020 with the pulls at about 20 °C* |
 | A012.5 | accepted: the one-count fact corrected; the design built with four deviations, argued — **the bench-only writes disputed, the owner decides** | 20/12/2026 | `ecu/README.md` *A factor for each cylinder*, *The idle's four bytes chosen over CAN*; `ecu/m59tel.py` (`tel5()`, `_fuel`, `build_wrap`, `checks_fuel`), `ecu/m96asm.py`, `ecu/m59img.py`, `ecu/cylfuel.py` (`--select`, `check_select`, `measure`), `ecu/cyl_recipes.json`; `tools/ecufuel.py`, `tools/ecuframe.py` (`fuel_status`, `selection`, `report_selection`); the tests of each; `plan.md` Part 1 and Part 2 *`…-tel5`*; `CLAUDE.md` (the bus rule, the filter); `open.md` S4 |
@@ -63,11 +65,11 @@ maintainer decides; a disputed finding keeps both views until he does.
 | A013.2 | accepted | 20/12/2026 | `tools/changecheck.py` (`weak14n`, `weak23n`), `tools/swellscan.py` (`floors`), `captures.csv` (filled back); `tools/cylscan.py --windows`, `tools/test_cylscan.py`; `plan.md` Part 2 *The same counts on every stop*, *After a change* (sets A and B) |
 | A013.3 | accepted; **the replicate open, the owner's** | 20/12/2026 | `plan.md` Part 2 *What one evening can show*, *After a change*; `docs/proposals.md` C11 |
 | A013.4 | accepted | 20/12/2026 | `tools/ecufuel.py` (`--expect`, `as_expected`), `tools/test_ecufuel.py`; `plan.md` Part 1 *Next* step 2; `ecu/README.md`; `CLAUDE.md` (the tool's line) |
-| A014.1 | accepted | 20/12/2026 | `open.md` S1 *No swell of 3 since the fuel images* |
+| A014.1 | accepted | 20/12/2026 | `evidence.md` S1 *No swell of 3 since the fuel images* |
 | A014.2 | accepted | 20/12/2026 | `open.md` S1; `plan.md` Part 2 *What one evening can show* |
-| A014.3 | accepted | 20/12/2026 | `open.md` S1 *`cyl2860` read*; `plan.md` Part 2 *What one evening can show* |
+| A014.3 | accepted | 20/12/2026 | `evidence.md` S1 *`cyl2860` read*; `plan.md` Part 2 *What one evening can show* |
 | A014.4 | accepted | 20/12/2026 | `open.md` S29 *From the frame* |
-| A014.5 | **taken in by the owner, with B kept: base → A → F → B** | 20/12/2026 | `plan.md` Part 1 *Next* (step 5), Part 2 *Set F — why*, *After a change* (`tel5-F`); `open.md` *Where it stands* |
+| A014.5 | **taken in by the owner, with B kept: base → A → F → B** | 20/12/2026 | `plan.md` Part 1 *Next* (step 5), Part 2 *Set F — why*, *After a change* (`tel5-F`); `evidence.md` *Where it stands* |
 | tel6.1 | accepted on the ECU's side; the converter's half built (tel6.10) | 20/12/2026 | `ecu/m59tel.py` (`cylconfig`), `tools/ecufuel.py` (`--unshown`); `ecu/test_m59tel.py`, `tools/test_ecufuel.py` |
 | tel6.2 | accepted | 20/12/2026 | `ecu/m59tel.py` (`build_wrap` under `tel6()`), `ecu/m59img.py` (`FUELSEL6_WRAP`), `ecu/cylfuel.py` (`check_select`, `_save_states`); `ecu/README.md` *The idle's four bytes saved* |
 | tel6.3 | accepted | 20/12/2026 | `ecu/m59tel.py` (`build_sel`, `checks_tel6`), `tools/ecufuel.py` (`--save`, `--restore`, `--persistent`); `ecu/README.md` |
@@ -76,10 +78,10 @@ maintainer decides; a disputed finding keeps both views until he does.
 | tel6.6 | accepted; **release 2 since 20/12 late night**, release 1 kept in the manifest as superseded | 20/12/2026 | `ecu/m59tel.py` (`status6`, `request6`, `TEL6_FRAMES`), `ecu/tel_releases.json`, `ecu/test_tel_releases.py`, `ecu/cylfuel.py` (`--save`) |
 | tel6.7 | accepted; the real gaps the car's — **release 1 sent no status before the start after its first two (the car, 20/12 evening); put right in release 2, with a three-frame burst where a burst leaves no window** | 20/12/2026 | `ecu/m59tel.py` (`_late`, `HOOK_RUN`, `Ecu6.cycle`, `checks_tel6`); `ecu/README.md` *Release 1: two statuses after the key* |
 | tel6.8 | accepted | 20/12/2026 | `tools/ecufuel.py`, `tools/ecuframe.py` (`status_of`, `selection`), `ecu/cylfuel.py` (`measure`); their tests; `CLAUDE.md` (the filter, the tool's line) |
-| tel6.9 | accepted in what the desk can give; **`…-tel6` taken into the plan by the owner** | 20/12/2026 | `ecu/README.md` *The idle's four bytes saved* (*What the desk checked*, *Not checked*); `plan.md` Part 1 *Next*, Part 2 *`…-tel6` — why*, *After a change*; `open.md` *Where it stands* |
+| tel6.9 | accepted in what the desk can give; **`…-tel6` taken into the plan by the owner** | 20/12/2026 | `ecu/README.md` *The idle's four bytes saved* (*What the desk checked*, *Not checked*); `plan.md` Part 1 *Next*, Part 2 *`…-tel6` — why*, *After a change*; `evidence.md` *Where it stands* |
 | tel6.10 | accepted; **built and on `main`, not flashed** — the part's filter, the display and the host replay not checked | 20/12/2026 night | canfuel [`a8803c8`](https://github.com/PoJD/canfuel/commit/a8803c8), [`456b0db`](https://github.com/PoJD/canfuel/commit/456b0db); mfd15 [`177b511`](https://github.com/PoJD/mfd15/commit/177b511), [`2d7f712`](https://github.com/PoJD/mfd15/commit/2d7f712) (the page, the owner's choice over the brief's); `docs/proposals.md` E10 |
-| A015.1 | accepted | 21/12/2026 | `open.md` S1 *The mixture by cylinder, from the front probe*, *Where it stands* |
-| A015.2 | accepted; **H4 kept fifth, its reading of a mixture not a quantity argued** | 21/12/2026 | `open.md` S1, *Where it stands*, H4, the ranking; `docs/proposals.md` C14 (`plan.md` *Next* since 21/12) |
+| A015.1 | accepted | 21/12/2026 | `evidence.md` S1 *The mixture by cylinder, from the front probe*, *Where it stands* |
+| A015.2 | accepted; **H4 kept fifth, its reading of a mixture not a quantity argued** | 21/12/2026 | `evidence.md` S1, *Where it stands*, H4, the ranking; `docs/proposals.md` C14 (`plan.md` *Next* since 21/12) |
 | A015.3 | accepted | 21/12/2026 | `tools/ecuframe.py` (`selection`, `report_selection`), `tools/livepage.py`, `tools/livepage.html`; `tools/test_ecuframe.py`, `tools/test_livepage.py`; `ecu/README.md`; `plan.md` Part 2 |
 | A015.4 | accepted | 21/12/2026 | `tools/probecyl.py` (`stop_rows`, `write_table`, `--windows`); `tools/test_probecyl.py` |
 | A016.1 | accepted; **release 4 withdrawn, release 5 built, not written** | 21/12/2026 night | `ecu/m59tel.py` (`WORK`, `build_trim`, `odd_words`, `checks_tel8`), `ecu/m96asm.py` (`Asm._even`, `OddWord`), `ecu/m59img.py`, `ecu/tel_releases.json`; `ecu/test_m59tel.py`; `ecu/README.md` *What the audit changed* |
@@ -92,17 +94,18 @@ maintainer decides; a disputed finding keeps both views until he does.
 | A018 (conditional GO for release 6; no finding) | accepted; written and driven the same night — the drives beyond its clearance, the owner's decision | 22/12/2026 | `ecu/README.md` *Read on the car*; `open.md` S1; `plan.md` |
 | A019.1 | accepted; **on the new captures A1 stands against a map of cells, and against a map read between its points the network is a draw** (read after the score) | 27/12/2026 | `lab/airnet.py` (`candidates`, `counts`, `MapIntake`, `held`, `MapLines`), `lab/air-net.json`, `lab/held.py` (A1, A2, `air_after`), `lab/held.json`, `lab/test_airnet.py`, `lab/test_held.py`; `lab/README.md` *Step 2*, *Held to captures they never saw* |
 | A019.2 | accepted; **the four held-out captures are what the models were developed on** (added here); **on the new ones the hybrid's touch holds, the cell's 11 % after five seconds is not shown and the cell drifts at release 13's hot idle** | 27/12/2026 | `lab/held.py` (`FROZEN`, `speed`, `touch`; S1, S2), `lab/held.json`, `lab/engine.py` (`missed`), `lab/test_held.py`; `lab/README.md` *Step 3*, *Held to captures they never saw*; `docs/proposals.md` F15 |
-| A019.3 | accepted; **on release 13's stops the burn's network is worth no more than a line of three numbers** | 27/12/2026 | `lab/held.py` (`burn`, `Controller`, `order`; B1, B2), `lab/held.json`, `lab/test_held.py`; `lab/README.md` *Step 5*, *Held to captures they never saw*; `open.md` S1 *The probe's threshold tried* |
-| R6 (release 6 and C14's evening, forty findings) | **all accepted** — X04.4 in part, X01.2 as a limit; the tools put right (R02.1, E03.1, E03.2, X04.1–X04.4, X05.1, X05.2, E08.1, D01.1, D02.1, D02.2, E09.1, E09.2, E07.1, X03.1); **nothing changed in the ECU or the converter** (E02.1 → C62, X01.1 and X02.1 → E13); C14's readings narrowed | 27/12/2026 | `tools/livepage.py`, `livepage.html`, `ecufuel.py`, `ecuclear.py`, `probecyl.py`, `framecheck.py`, `aftercapture.py`, `displaylog.py`, `swellscan.py`, `changecheck.py` (`high_look`), `captures.csv`; `ecu/flash_m59.py`, `writewatch.py`, `sparkmap.py`, `cylfuel.py`, `test_tel_releases.py`, `README.md`; the tests of each; `open.md` S1 *What the audit narrowed in it*, S4; `docs/proposals.md` C62, E13 |
+| A019.3 | accepted; **on release 13's stops the burn's network is worth no more than a line of three numbers** | 27/12/2026 | `lab/held.py` (`burn`, `Controller`, `order`; B1, B2), `lab/held.json`, `lab/test_held.py`; `lab/README.md` *Step 5*, *Held to captures they never saw*; `evidence.md` S1 *The probe's threshold tried* |
+| R6 (release 6 and C14's evening, forty findings) | **all accepted** — X04.4 in part, X01.2 as a limit; the tools put right (R02.1, E03.1, E03.2, X04.1–X04.4, X05.1, X05.2, E08.1, D01.1, D02.1, D02.2, E09.1, E09.2, E07.1, X03.1); **nothing changed in the ECU or the converter** (E02.1 → C62, X01.1 and X02.1 → E13); C14's readings narrowed | 27/12/2026 | `tools/livepage.py`, `livepage.html`, `ecufuel.py`, `ecuclear.py`, `probecyl.py`, `framecheck.py`, `aftercapture.py`, `displaylog.py`, `swellscan.py`, `changecheck.py` (`high_look`), `captures.csv`; `ecu/flash_m59.py`, `writewatch.py`, `sparkmap.py`, `cylfuel.py`, `test_tel_releases.py`, `README.md`; the tests of each; `evidence.md` S1 *What the audit narrowed in it*, S4; `docs/proposals.md` C62, E13 |
 | A020 K01.1 | accepted | 27/12/2026 | `ecu/m59tel.py` (`display_fours`), `ecu/test_m59tel.py`; `display.csv` (27/12's row) |
 | A020 K01.2 | accepted; **one window in a thousand on the car's own evaluations** | 27/12/2026 | `ecu/cylfuel.py` (`trim_replay`'s words) |
-| A020 K02.1 | accepted; **the pairs are not dependent, the verdict is near its margin and a hot stop's** | 27/12/2026 | `tools/abtest.py` (`air_of`, the verdict's line), `tools/test_abtest.py`; `open.md` *Where it stands*, S1 *The injection's end closed*; `docs/proposals.md` C60 |
+| A020 K02.1 | accepted; **the pairs are not dependent, the verdict is near its margin and a hot stop's** | 27/12/2026 | `tools/abtest.py` (`air_of`, the verdict's line), `tools/test_abtest.py`; `evidence.md` *Where it stands*, S1 *The injection's end closed*; `docs/proposals.md` C60 |
 | A020 K03.1 | accepted; the text had it, the interval added | 27/12/2026 | `refuted.md` D21 (S4 then) *Release 13's drive* |
 | A020 K03.2 | accepted; **16, by one selection now kept in the tool** | 27/12/2026 | `tools/closedflag.py` (`steady`), `tools/test_closedflag.py`; `refuted.md` D21 (S4 then) *Release 12's drive*, *Release 13's drive* |
-| A020 K04.1 | accepted | 27/12/2026 | `open.md` *Where it stands*; `refuted.md` D21 (S4 then) *Release 13's drive* |
-| A020, beside the findings (the predictions' commits, the line's three coefficients, the label and the bytes) | accepted | 27/12/2026 | `open.md` S1 *What made release 13's stops calmer* |
+| A020 K04.1 | accepted | 27/12/2026 | `evidence.md` *Where it stands*; `refuted.md` D21 (S4 then) *Release 13's drive* |
+| A020, beside the findings (the predictions' commits, the line's three coefficients, the label and the bytes) | accepted | 27/12/2026 | `evidence.md` S1 *What made release 13's stops calmer* |
 | A021.1 | accepted; **one stop begun at 24 °C has five cool pairs, not thirteen — added here**; the 25 °C the order may begin at is the owner's | 27/12/2026 | `plan.md` Part 1 *Next*, Part 2 *The earlier injection in cool air* (*How it is read*); `tools/abtest.py` (`band_judged`, `band_words`), `tools/test_abtest.py`; `docs/proposals.md` C60 |
 | A021.2 | accepted | 27/12/2026 | `ecu/m59tel.py` (`display_unclipped`, `display_four`, `display_fours`' words), `tools/ecufuel.py`, `ecu/test_m59tel.py`, `ecu/README.md` |
+| A021.3 | accepted, as the maintainer's decision the review records | 27/12/2026 | `open.md` (written anew, today's state alone), `evidence.md` (new: everything it held); every reference to it in the documents, the tools and `CLAUDE.md` |
 | A021.4 | accepted | 27/12/2026 | the K03.2 response, below |
 
 ---
@@ -218,7 +221,7 @@ minute.
 −8.33 %, pairs 37/20,325 and 100/20,326 — the review's numbers. On the
 pairs' interval 2 and 3 are nearly level; the documents had quoted the
 whole run's four beside the interval's pairs as one scope.
-**Applied**: `open.md` *Where it stands* and S1, *`fuel134b` read*, and
+**Applied**: `evidence.md` *Where it stands* and S1, *`fuel134b` read*, and
 `idle-log.md`'s 15/12 evening entry now give both scopes, named.
 
 ### A002.2 — Limit the fuel claim; report the states on the repeat: **accepted**
@@ -233,7 +236,7 @@ drive each with unequal time in the states can carry. **Found beside
 it**: `79` has the same late state — from about its 20th minute 3 at
 −1.5…+2.8 % and 2 at −10.0…−14.7 % for nine minutes — so both drives
 end their stop with 3 level and 2 low, and the averages of either
-depend on how long that state lasts. **Applied**: `open.md` (*Where it
+depend on how long that state lasts. **Applied**: `evidence.md` (*Where it
 stands*, *Next*, S1), `plan.md` Part 2 (*`fuel134b` read*) and
 `idle-log.md` say that the extra relative fuel did not prevent 2's
 sustained weakness, a fuel share not excluded; the repeat's reading in
@@ -296,7 +299,7 @@ pairs.
 state, 2 and 3 apart with counts and denominators, the log mapping,
 the alignment and the cut's names checked first, sparse cells left
 inconclusive (`plan.md` Part 1, *Meanwhile*, item 4). **Run 15/12
-night** (`open.md` S1, *The swing measured*): the log mapping checked
+night** (`evidence.md` S1, *The swing measured*): the log mapping checked
 (each fuel image's one 014 033 003 log aligned on engine speed, `79` r
 0.88, `80` r 0.69, the offsets 50.6 and 57.0 s), only the run the cut
 names used (`cylscan.KNOWN_CUTS`; `79` 33.0 min, `80` 30.8), the state
@@ -346,7 +349,7 @@ association does not show the engine's answer to a change of the loop.
 1 % richer) are written as scenarios for 3 on the original's maps,
 conditional on the rate following the controller's value, and as saying
 nothing for 2 on the fuel images or for the seat, wherever they stood
-(`open.md` *Where it stands*, *Next*, S1 *The swing measured*;
+(`evidence.md` *Where it stands*, *Next*, S1 *The swing measured*;
 `plan.md` *Meanwhile* item 4 and *The spark on top, read again*; the
 A003.1 entry corrected where it stands). The next comparable stop
 (`fuel134-adv4`) reports 2 and 3 apart — weak strokes and strokes in
@@ -451,7 +454,7 @@ against 5/868**. Through the same `capture_series()` and
 10/1,822, 5/829 (2.51 ×)** — the review's figures. The direction holds
 on three and five rich strokes.
 
-**Applied**: the scope is named where the figures stand (`open.md`
+**Applied**: the scope is named where the figures stand (`evidence.md`
 *Where it stands* and S1, `plan.md` Part 2, `idle-log.md`), the
 pre-cut figures beside the whole run's, both descriptive. Nothing
 follows for the lambda loop or the plan.
@@ -523,7 +526,7 @@ transport delay later — feedback from earlier misfires would favour
 the high band, the opposite of what is seen.
 
 **Applied**: the association is written as a description of one stop
-on one image, never as the effect of a change, in `open.md` S1 *The
+on one image, never as the effect of a change, in `evidence.md` S1 *The
 swing measured* (a new bullet, *The ECU's own command, off the bus*,
 with the corpus pooled beside `81`) and *Where it stands*; the
 analysis kept as `swingscan.py command` (the window, the gap, the
@@ -650,7 +653,7 @@ the owner's word. Each, if ever made, goes to the car alone against
 **Applied**: `plan.md` *Meanwhile* rewritten — the disassembler and
 the controller's addresses done, the 006 window as what a recipe waits
 for, the three in that order as a proposal for the owner; Part 2 gains
-*The lambda loop in the code* with the reasons; `open.md` *Where it
+*The lambda loop in the code* with the reasons; `evidence.md` *Where it
 stands* and *Next* point there. No recipe is written yet.
 
 ## A007 — Reply to Claude on A006 (review of 16/12/2026 at [`22c8cb2`](https://github.com/PoJD/canfuel/commit/22c8cb2))
@@ -683,7 +686,7 @@ factory's. Between those two the spark moved 8 steps, the air mass
 meter's state changed and the air fell about 10 %; one stop each does
 not separate them, and nothing here says the spark did it.
 
-**Applied**: `open.md` S1, *The ECU's own command, off the bus*, and
+**Applied**: `evidence.md` S1, *The ECU's own command, off the bus*, and
 *Where it stands* carry both references, the numerators and
 denominators, the deep counts and 2 apart; the within-`81` ratio
 (×4.0, low against high) and the between-drives ratio (×3.0, the low
@@ -903,7 +906,7 @@ the plan for `alt1`, could not be delivered**, and a tool run as
 usual would have printed names that are wrong on this image.
 
 **Applied**: `plan.md` Part 1, *Until then*, and Part 2, *Cylinder
-2*; `open.md` *Where it stands* and S1: P0302's return is read on
+2*; `evidence.md` *Where it stands* and S1: P0302's return is read on
 its own — stored or not, its status, the lamp from the bus — and
 **said to the owner at once, the lamp lit or not**; 014's rises are
 counted at a standing idle and off it, each over the time
@@ -913,7 +916,7 @@ untouched**: 134 only if P0302 returns with the lamp lit. That the
 map is the code's cause stays marked as his decision, which the code
 does not show.
 
-**After `alt1`** (16/12 evening, `82`; `open.md` S1, *`alt1` read*,
+**After `alt1`** (16/12 evening, `82`; `evidence.md` S1, *`alt1` read*,
 S3): the stop was made and cut after all, so its run is named — **2
 69, 3 18, 4 4 of 014's 91 rises at the stop, 2 at −13.7 %**; off the
 standing idle 23 rises in 20.6 minutes of recognition on (1.1 a
@@ -1007,7 +1010,7 @@ read — in moving minutes or single samples the pairing, in steady
 minutes at one place of the map the reading of the code; the first
 wording kept. `altfactor.py --direct` and five tests carry it.
 
-**The reading** (16/12 evening, `82`; `open.md` H23, *`alt1` read*):
+**The reading** (16/12 evening, `82`; `evidence.md` H23, *`alt1` read*):
 6,879 of the log's 6,960 rows off the top code, 5,549 steady; **100
 stable minutes, their medians −0.019 to +0.020, none outside 0.02**;
 2,790 single samples outside it, median +0.002 (reported, not
@@ -1281,7 +1284,7 @@ local object that nothing else saw. **Applied**:
   −6.53 → −7.05, the floor's level of 3 −3.92 → +1.43; `79` within
   0.1 point. The pairs' figures did not move on any. So the review's
   point held for the published history as well, not only for the
-  next drive (`open.md`, *Naming the cylinder*).
+  next drive (`evidence.md`, *Naming the cylinder*).
 
 **Superseded 18/12/2026** (*the owner*: the camshaft's mark the only
 way to name): `RULE_UNTIL`, `NAMED_202`, `name202.py` and the cut as a
@@ -1292,7 +1295,7 @@ which agrees with the cut on `85` (`test_cammark`,
 every 202 log of the corpus, and looks at no cylinder's strength: the
 finding's point (no name from the expected pattern, none lost on the
 way to the scoring code) holds, by another route. `drivescan.py` and
-`weakcontext.py` follow it (`open.md`, *Naming the cylinder*;
+`weakcontext.py` follow it (`evidence.md`, *Naming the cylinder*;
 `plan.md` Part 2, *The camshaft's mark names the cylinders*).
 
 ### A011.2 — The forecast uses the wrong part of the spark table: **accepted; the second map's weight measured**
@@ -1578,7 +1581,7 @@ as the review counts.
 last five minutes of a shorter stop in 25–30's place, no pause
 stitched; the oil, 032 and its learnt state, the frame's catch and the
 bus's states with it; weak strokes, the ECU's counts and a fault code
-read side by side, never added. `open.md` S1, *`cyl2860` read*: the
+read side by side, never added. `evidence.md` S1, *`cyl2860` read*: the
 fixed windows and `94`'s drift.
 **Disputed — the driver's own rating**: the project's rule since
 16/12 (`CLAUDE.md`, *The rules for its content*) is that the seat
@@ -1598,7 +1601,7 @@ the six stops on `fuel34b`, weighed `min(minutes / 20, 1)`, 1 −1.13,
 — so 2's move against the model's own base is **−4.79 for −1.71
 predicted, 2.8 times**, and the −5.7 quoted was the other base's. The
 `open.md` citation was wrong.
-**Applied**: `open.md` *Where it stands* and S1 *`cyl2860` read*: the
+**Applied**: `evidence.md` *Where it stands* and S1 *`cyl2860` read*: the
 command with its `--before`, and both bases stated apart, the moves on
 each. `predictions.csv` gains **`base`** (the captures `before` was
 taken from, those with a value) and **`window`** (how the figure is
@@ -1734,7 +1737,7 @@ asks, and how it stands:
 test from none to one record and then three; `93` P0300, P0304 and
 P1240, then empty with the clearing count at 1; `94`–`97` empty
 throughout. The project keeps the test's faults as the test's
-(`open.md` *Where it stands*, `idle-log.md`), pools them with no
+(`evidence.md` *Where it stands*, `idle-log.md`), pools them with no
 spontaneous fault, and keeps the adaptations and the fault memory
 before and after every write in `plan.md`'s protocol; the charger's
 damage and the USBtin's ground are `plan.md` Part 1 *Now* and Part 2
@@ -1902,7 +1905,7 @@ pooled table's, the review's −2.14 / −5.39 its two stops); `65`
 −22.31, `66` −22.70; `swell_share` 0 on every capture since `76`. The
 30–90 s rise search is the review's own; not re-run, its endpoints the
 same windows.
-**Applied**: `open.md` S1, *No swell of 3 since the fuel images*.
+**Applied**: `evidence.md` S1, *No swell of 3 since the fuel images*.
 
 ### A014.2 — 4 has a short, reversible deficit: **accepted**
 
@@ -1926,7 +1929,7 @@ before, 0 at 320–520 ms**; `94` 23 of 26, 3's 10 of 11. Intake air
 13.8 / 35.3 / 41.8 °C (`94` 12.8 / 34.9 / 38.8). The context table
 around 3's weak strokes (lambda, `A6`, supply, air, spark) is the
 review's, descriptive, not re-run.
-**Applied**: `open.md` S1, *`cyl2860` read* (the intake, the windows,
+**Applied**: `evidence.md` S1, *`cyl2860` read* (the intake, the windows,
 the counts' alignment as a candidate, not a rule); `plan.md` Part 2:
 the windows matched by the intake, `A6` and the rear probe's state,
 none where they do not overlap; a flat 2 after a restart credits no set
@@ -1967,7 +1970,7 @@ B kept, last** — not in B's place — over as many sessions as it takes,
 each set with its whole 25-minute stop. Applied: `plan.md` Part 1
 *Next* step 5, Part 2 *Set F — why* and *After a change* (`tel5-F`'s
 `--expect`, the swell read apart), the order and the sessions in *What
-one evening can show*; `open.md` *Where it stands*; C8 left
+one evening can show*; `evidence.md` *Where it stands*; C8 left
 `proposals.md` for the plan.
 
 ## tel6 — the implementation brief *Saved cylinder factors and CylConfig* (based on [`017fb35`](https://github.com/PoJD/aqyecu/commit/017fb35); answered 20/12/2026, the ECU's part)
@@ -2215,7 +2218,7 @@ first key-on after a night is the retention's proof), F a SET over the
 saved A for its key cycle alone, B saved, a RESTORE once B's stop is
 held whole: the brief's order inside the sets' own. Applied: `plan.md`
 Part 1 *Next*, Part 2 *`…-tel6` — why*, *After a change* (`tel6`,
-`tel6-A`, `tel6-F`, `tel6-B`); `open.md` *Where it stands*; the
+`tel6-A`, `tel6-F`, `tel6-B`); `evidence.md` *Where it stands*; the
 proposal left `proposals.md` for the plan.
 
 ### tel6.10 — The converter and the MFD15 (§3): **accepted; built and on `main`, not flashed**
@@ -2338,7 +2341,7 @@ the reason the periodic status stays on burst 0.
 **Applied**: `ecu/m59tel.py`, `ecu/m59img.py`, `ecu/cyl_recipes.json`,
 `ecu/tel_releases.json`, `ecu/test_tel_releases.py`, `ecu/README.md`;
 `plan.md` Part 1 *Next* (the write of release 2, the listen begun
-before the key), Part 2 *Release 2 — why*; `open.md` *Where it stands*;
+before the key), Part 2 *Release 2 — why*; `evidence.md` *Where it stands*;
 `idle-log.md`, 20/12 night.
 
 ## A015 — What the front probe can tell us about C3 (reviewed [`0551190`](https://github.com/PoJD/aqyecu/commit/0551190); answered 21/12/2026)
@@ -2370,7 +2373,7 @@ harmonic is two contrasts, and the mean of the four leaves one more
 freedom — the two pairs' means against each other — which nothing
 measures. "3 and 4 some 4 % rich of the four's mean, 1 and 2 as lean"
 was the even split inside each pair, an assumption written as a
-reading. **Applied**: `open.md` S1, *The mixture by cylinder, from the
+reading. **Applied**: `evidence.md` S1, *The mixture by cylinder, from the
 front probe*, now reads the two contrasts alone and gives the split as
 conditional, with the review's two sets of steps; *Where it stands*
 says the 9 % and 7 % are inside each pair. Nothing else rested on the
@@ -2379,7 +2382,7 @@ contrast.
 
 **21/12, later — the freedom looked for on the ring, and not found**
 (`102`, `103` on 0x6B3, the front probe at every conversion;
-`tools/probecyl.py`; `open.md` S1, *The probe at every conversion*):
+`tools/probecyl.py`; `evidence.md` S1, *The probe at every conversion*):
 pair against pair is the cycle's second harmonic, and at 15 samples a
 cycle it reads to half a millivolt. **It is the first harmonic's
 distortion, not the pairs' means**: 20 to 32 mV with the probe on
@@ -2411,7 +2414,7 @@ those hypotheses (H1, the valvetrain; H13, the deposits). H4 stays fifth (*agree
 owner*, 21/12), as the review keeps it. The gain without F (6.03) and
 F projected through it (−0.80) agree in sign with the fit's −1.34, and
 the review is right that the fed sets alone do not pin it: F is the
-leverage. **Applied**: `open.md` S1, *Where it stands*, H4's 21/12
+leverage. **Applied**: `evidence.md` S1, *Where it stands*, H4's 21/12
 evidence and the ranking's H4 row; `docs/proposals.md` C14 names F
 again on a stop of its own as a third road beside the two contrast
 sets — a proposal, for the owner.
@@ -3019,7 +3022,7 @@ networks taught without one capture as the doubt; rules B1 (over nought
 on two of the three and over all) and B2 (over the line the same way:
 worth its 107 weights or not). `lab/README.md`, *Step 5*: the table of
 the links, the search's first column to be read at the crossings' shift,
-a seventh of the twin's; `open.md`, *The probe's threshold tried*.
+a seventh of the twin's; `evidence.md`, *The probe's threshold tried*.
 
 ### The score on the new captures
 
@@ -3266,7 +3269,7 @@ to 13.
 - **R6 C01.1 — accepted.** The plan asked for two matching statuses before
   each stop's start; `110`–`114` are captures joined with the engine
   running and had none. The rule that lets them in was made after the
-  evening. Said in `open.md` S1, *What the audit narrowed in it*.
+  evening. Said in `evidence.md` S1, *What the audit narrowed in it*.
 - **R6 C01.2, C02.1, C03.1, V03.1 — accepted**, in the same place: the two
   B's 9 °C of intake air apart with no degree in common; cylinder 1 on
   `110` up or down by which B it is set against; the first B 1.67 steps
@@ -3343,7 +3346,7 @@ it.**
 - *All eight predictions for `140` allowed "unchanged", and the grade's
   31.4 → 22.7 scores z −0.67.* So it is, and the reading says so: "none
   moved past what one drive shows", "what it may not be read as: the
-  image shown calmer than release 12" (`open.md` S1, *Release 13's stop*).
+  image shown calmer than release 12" (`evidence.md` S1, *Release 13's stop*).
   **And the next drive bears the caution out** (*the owner*, 27/12, the
   MFD in: the idle of about 21 not seen again — DrvHealth 35 over 19
   minutes of warm idle, the trim begun from the image's own four after
@@ -3352,7 +3355,7 @@ it.**
   degrees of freedom are left.* Accepted; "each stop within 0.6 of it"
   is the fit's own residual and no test of the line, and the ± on
   release 13's distances from it are its windows' scatter, not the
-  line's. Said in `open.md` S1, *What made release 13's stops calmer*.
+  line's. Said in `evidence.md` S1, *What made release 13's stops calmer*.
   The section already ends in "none shown" for each of its four
   candidates.
 - *A release label alone cannot verify installed bytes; release 13 had
@@ -3364,16 +3367,16 @@ it.**
 - *The four's sum of 528 and the bytes' bounds "do not establish equal
   delivered fuel"; a partial window can survive a loop interruption.*
   Both so. Nothing here takes the bytes for the fuel delivered: level by
-  the crank is not level by the probe (`open.md` S1, *Release 13's stop*,
+  the crank is not level by the probe (`evidence.md` S1, *Release 13's stop*,
   *The mixture inside the pairs*). The trim's sums are in the kept RAM
   and outlive a stop by design, without a check of their own — R6 E02.1's
   ground, `docs/proposals.md` C62.
 - *`135`: the predicted fewer misses lack support.* As the reading has
-  it (`open.md` S3, *The roughness under the last tooth's law*): the
+  it (`evidence.md` S3, *The roughness under the last tooth's law*): the
   desk had said fewer and the car counted no fewer; the counts are no
   yardstick across the law.
 - *`142`: +0.075 points, under the two models' +0.42 and +0.53.* As the
-  reading has it since A019.3 (`open.md` S1, *The probe's threshold
+  reading has it since A019.3 (`evidence.md` S1, *The probe's threshold
   tried*, "link by link").
 
 ### A020 K01.1 — The display's number can stand for up to 19 fours: **accepted**
@@ -3569,7 +3572,7 @@ speed, load, gear, seconds into the pull and intake air; `closedflag.py
 **The first drive since** (27/12, the MFD in, no capture, the owner's):
 DrvHealth 35 where `140` reads 29 by the same rule, Knocks 4 over an hour
 of long pulls, and his word that the knock as it is is acceptable and
-watched — `open.md` S1, *Release 13's stop*, `refuted.md` D21, *The night's pulls on the
+watched — `evidence.md` S1, *Release 13's stop*, `refuted.md` D21, *The night's pulls on the
 display*. A display's drive, so no evidence of the kind this review asks
 for; it is named here because it is the first thing after the evening
 the review warns against reading alone, and it did not repeat it.
@@ -3634,6 +3637,44 @@ in `display_fours`' words and in `ecu/README.md`. 8158, 9515 and 1918 are in the
 The reading of 27/12's photograph stands. canfuel's `frames.md` says since its
 `bc510a3` that a number with a 1 and a 9 in it names no four; its "the sum is 20 all
 the same" is of its own example and holds.
+
+### A021.3 — `open.md` kept as the current summary, its history apart: **accepted**
+
+*The finding*: a decision of the maintainer's, by the review's own record of it —
+the essentials alone in `open.md`, the history in a linked document of its own.
+
+*Checked*. **The file had outgrown its purpose**: 6,967 lines, of which *Where it
+stands* alone told every image since the autumn, and more than one ranking stood in it
+(H4 "fifth" in its own entry, fourth in the list). Nothing in the repository but the
+review holds his words, so the split is done in the form that can be undone: moved, not
+condensed.
+
+*Applied*: **`open.md` is written anew, under 500 lines** — the image in the ECU, the
+idle, the seven symptoms, one ranking, one table of what explains what, and for each
+live hypothesis what speaks for it, against it and what would tell, each linked to its
+evidence. *When S3 closes*, *Routine* and *Kept for later* stayed in it as they were.
+**`evidence.md` is the rest, word for word**, under the same numbers and headings, with
+a link back from each to today's line; two parts of it are named as history, the state
+drive by drive and how the ranking came about.
+
+*Held to the review's own conditions*:
+- **the seven symptoms** S1, S2, S3, S14, S17, S22, S28 and **the order** H13, H1, H0,
+  H4, H7, H2, H18 stand in `open.md`; no rank was changed by the split;
+- **the moved text against the source**: every line of the old file at
+  [`079ae5c`](https://github.com/PoJD/aqyecu/blob/079ae5c/docs/engine-health/open.md) is
+  in one of the two but its opening, its headings' new names, and three lines that said
+  "below" of a place now in the other file;
+- **the incoming links**: the references that name a heading now in `evidence.md` say
+  so — some 280, in the documents and the tools' own words —, links to a commit are left,
+  and every link between the two files opens a heading that is there. **An entry of the
+  diary or of `refuted.md` that says only "`open.md` S1" is left as written**; the head
+  of each says where that is now;
+- **H20 and H23** carry C44 and C46 in the plan and the proposals where they are still
+  named; H4's fifth place stands in `evidence.md` as history, today's fourth in
+  `open.md`.
+
+`CLAUDE.md` holds the two apart from here on: a new reading goes into `evidence.md`,
+and the line of `open.md` it changes is rewritten, not added to.
 
 ### A021.4 — A count reproduced is not the reason of the old one: **accepted**
 
