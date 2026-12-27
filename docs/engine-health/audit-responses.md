@@ -3878,8 +3878,8 @@ owner*, 27/12: looked for in the ECU and put into a frame at once; C64's second 
 all ten slots and not slot 0 alone): behind the last record, four frames a slot
 (`ecu/frames.md`, page 6), read by `ecuframe.py --faults`. At the desk the ECU's own
 program filed its faults and the slots came over the bus byte for byte, as the review
-asked before anything is relied on; on the car none has been filed, and the plan's
-first drive on the image unplugs an injector for one (`plan.md`, *Next*, 7).
+asked before anything is relied on; on the car none has been filed, and the plan
+unplugs an injector for one at the first idle after the write (`plan.md`, *Next*, 6).
 
 ### A022.6 — One bit of a half-made sum gives a valid status: **accepted; C62 as it was**
 

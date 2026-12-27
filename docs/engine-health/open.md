@@ -83,9 +83,10 @@ display (*the owner*, 27/12; `refuted.md` D21).
 
 **Next** (`plan.md` Part 1):
 1. **Release 14 written and its first drive** (*the owner*, 27/12): the write, the look
-   before the first start, ten minutes at a light held pedal and the warm stop of 25
-   minutes; behind it **one injector unplugged at the idle** to file a misfire's fault
-   and read the ECU's freeze frame off the fault page.
+   before the first start, **one injector unplugged at the first idle** to file its
+   fault and read the ECU's freeze frame off the fault page — cleared before the drive,
+   032 still at the write's nought — then ten minutes at a light held pedal and the
+   warm stop of 25 minutes.
 2. **At a captured drive after it, the earlier injection tried in cool air**
    (*the owner*, 27/12), `tooth48` against the image's own, read by the intake air;
    begun only with the intake air at 16 °C or under.

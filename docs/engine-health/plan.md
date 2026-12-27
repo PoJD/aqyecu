@@ -121,20 +121,22 @@ first step of *Then — the earlier injection tried in cool air* now.
    tools/firstlook.py CAPTURE --release 14`, its press of the accelerator — **GO, else
    no start**. Its lines for 0x6B2: the four 1=129 2=127 3=138 4=130, the image's own.
 5. The start. `python tools/firstlook.py CAPTURE --release 14 --idle` on the first
-   standing idle: GO.
-6. The drive by the protocol. **The change can move the idle and a light held pedal,
+   standing idle: GO. The engine stopped.
+6. **A freeze frame filed on purpose, at once, before the drive**: **one injector's
+   connector off** — he says which cylinder; the same capture running, the start, the
+   idle until `python tools/ecuframe.py CAPTURE --faults` shows that injector's open
+   circuit (P1237 to P1240 for cylinders 1 to 4) with a freeze frame read whole —
+   **half a minute at the most**; the engine stopped, the connector back on.
+7. The capture stopped. On his word for that one clearing: `python tools/ecuclear.py
+   --confirm --out <downloads>/ecuclear-r14.txt` — *cleared*. A new capture; the start;
+   `python tools/ecufuel.py`'s line of the four said to him (the trim's, wherever the
+   half minute left them).
+8. The drive by the protocol. **The change can move the idle and a light held pedal,
    not full throttle: no pulls asked.** The stand of *After every write* on the first
    warm engine; **ten minutes at a steady light pedal, 2,000 to 3,500 rpm** (3rd and
    4th at 50 to 90 km/h, a level road); then **the warm stop of 25 minutes**, nothing
    touched, the A/C off.
-7. **A freeze frame filed on purpose**, behind the warm stop, a capture of its own:
-   the engine stopped, **one injector's connector off** — he says which cylinder; the
-   capture running, the start, the idle until `python tools/ecuframe.py CAPTURE
-   --faults` shows a freeze frame read whole, two minutes at the most (the engine lamp
-   may flash); the engine stopped, the connector back on. Then, on his word for that
-   one clearing, `python tools/ecuclear.py --confirm`; a start, the idle as before, the
-   fault page empty.
-8. "konec", and the session's commit as every captured session's.
+9. "konec", and the session's commit as every captured session's.
 
 ## Then — the earlier injection tried in cool air, at a captured drive after the write
 
@@ -686,14 +688,23 @@ confirmed fault of 53 kinds, the engine speed, the air, the coolant, the road sp
 lambda controller and the adaptation as they stood; nothing read them. The page now
 sends every slot behind the records. **At the desk** the ECU's own program filed its
 faults by itself and the slots came over the bus byte for byte; **on the car nothing has
-filed one**, which is what the unplugged injector is for. **Why behind the warm stop**:
-the crank wheel's bands, without which the ECU counts no misfire, are learnt on the
-drive's first overruns after a write; and the stop is read first. **Why a clearing after
-it**: the misfire's code would stay and the lamp with it; the clearing resets 032, which
-the capture has to its last frame. **What the dead cylinder does meanwhile**: the trim
-takes the four to their reach within a minute and brings them back within a minute of
-idling after it; the lambda loop goes rich on the other three; no fuel reaches the
-catalyst from the cylinder that gets none (*general*).
+filed one**, which is what the unplugged injector is for. **Why at once after the
+write, before the drive** (*the owner*, 27/12, the same evening: behind the drive the
+clearing would reset the adaptation the drive had just learnt; this step stood behind
+the warm stop as first written): the write has set 032 to nought already, so a
+clearing there costs nothing — as `92` and `93` did it for the fault page itself,
+19/12. **Why no misfire has to be counted for it**: an unplugged injector files its own
+open circuit — P1240 stood on the page 0.8 s after the connector came off on `92` and
+was confirmed 4.3 s later — and that entry is one of the 53 that get a slot (the table
+at `775B`, entries 4 to 7); what was first written here, that the crank wheel's bands
+have to be learnt first, holds for a misfire's code alone, which may follow as a second
+record with a slot of its own (P0304 and P0300 pending on `92`). **Why the first idle's
+look before it**: `firstlook.py --idle` holds the cells of a sound idle. **Why a
+clearing**: the code would stay, and the lamp with it. **What the dead cylinder does in
+that half minute**: the trim may step the four once or twice — it stands on its limits
+with the car at rest and the idle under 1,200 rpm, cold as warm — and levels them again
+on the drive; `ecufuel.py`'s line before the drive says where they begin. No fuel
+reaches the catalyst from the cylinder that gets none (*general*).
 
 **Predicted** (27/12, *reasoned*; on the drive by the protocol `--before 140 --expect
 grade= common_all= rpm= fuel_lh= air= advance= hunt_rpm= lambda= --record release14`: over
@@ -729,11 +740,15 @@ moves none of these past what one drive shows):
   load under 60; the flag's step over 4°; 4's counts back at 2 a minute.
 - **the overrun with the pedal released, hot** (intake over 45 °C): the spark 1.5 to 3°
   earlier than release 13's there; nothing else expected.
-- **the freeze frame**: with one injector off, a misfire's record on the fault page
-  within two minutes of idling and a slot behind it, read whole twice alike: the engine
-  speed 700 to 900 rpm, the road speed 0, the coolant the capture's own to a step, the
-  air the idle's. *Miss*: a record and no slot (the filing is not what was read — the
-  desk's run then set against the capture); a slot whose cells are not the capture's.
+- **the freeze frame**: with one injector off, that cylinder's open circuit on the
+  fault page within two seconds, confirmed within ten, and a slot behind it within ten
+  more, read whole twice alike: its code the record's, the engine speed the cold
+  idle's as 0x280 has it at that second (within 40 rpm), the road speed 0, the coolant
+  the capture's own to a step. A misfire's record may follow within the half minute,
+  with a second slot. After the clearing: no record, no slot, the count one more.
+  *Miss*: a record and no slot (the filing is not what was read — the desk's run then
+  set against the capture); a slot whose cells are not the capture's; a slot left
+  behind the clearing.
 - **the converter's 9.1**: CylConfig 5555 on the new four, a fault's code on the display
   as before, a round of the slots later at the most.
 

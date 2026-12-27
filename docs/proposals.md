@@ -257,7 +257,7 @@ way (a): the earlier injection kept, the trim's centre moved to where the four r
 with it, at once; the order in cool air comes later all the same), **C62** and **C63**
 (the trim's sums held to a check, its half-made window dropped where the idle's setting
 changes), **C64** (the ECU's freeze frames on the fault page; an injector unplugged on
-a next drive files one). **Not taken** (*Declined*, below): C52, C53, C57, C58, C66.
+the first idle after the write files one). **Not taken** (*Declined*, below): C52, C53, C57, C58, C66.
 **C65 not yet**: it gives a captured drive nothing a capture has not. **Built the same
 day and passed by the gate** (`../ecu/changelog.md`, *Release 14*), which gained a
 check and had two put right on the way; **F21** came of that.
