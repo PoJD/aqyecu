@@ -95,7 +95,7 @@
   },
   "14": {
     "recipe": "cylh-adv8-swing6-jump8-throttle-gate-wot6-air2-target-closed-cut-cap-tooth-early-vent-warm-light-tel9",
-    "commit": "ae0a079",
+    "commit": "b8a5c25",
     "sha256": "afbe1daeef39fb92a4085e9efed5431d83ddd78bc600055b0c5789c60b4a0d85",
     "built": "27/12/2026",
     "why": "Release 13 with six of the open proposals for the ECU in one image (the owner, 27/12/2026; docs/engine-health/plan.md, Release 14); built at the desk and through the gate, not written. (1) The idle's own four, the trim's centre, 129 / 127 / 138 / 130 on 1 / 2 / 3 / 4 for 128 / 131 / 137 / 132: where the trim rested under the earlier injection on 140-142, each byte one step lower so that cylinder 3 has two steps to its ceiling of 140; the sum 524 for 528. (2) The released pedal's spark by the intake air, the curve at 0x0BB36, 30 / 30 / 26 for 30 / 26 / 22: nothing taken off to 60 degC, 3 deg from 80 degC. (3) The main spark map's column of the load 30 eight steps earlier at 1,800 to 4,000 rpm, the released pedal's table brought along so that the flag's step stays. (4) Code version 5: the ECU's freeze frames sent behind the fault page's records, each slot in four frames; the trim's sums and count held to a check from one evaluation to the next, a window that does not fit thrown away and counted; the trim's half-made window dropped where a request or an order changes the idle's setting. The converter stays 9.1."
