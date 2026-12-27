@@ -1,13 +1,47 @@
 {
   "task": "X04",
   "basis": "d6480c7efaf0c640615ca800c0001999f9d70fe4ad82e2a34c65f93adbafb2c4",
-  "state": "in_progress",
-  "summary": "",
-  "method": "",
-  "evidence": "",
-  "limitations": "",
-  "follow_up": "",
-  "scripts": {},
-  "findings": [],
-  "started_at": "2026-12-27T01:54:44+00:00"
+  "state": "done",
+  "summary": "Stored frame and status totals agree. The live page can say learning now with counting off or status lost. Several minute values survive loss of their inputs. A malformed line can stop the reader.",
+  "method": "From pinned aqyecu with sibling canfuel, run python3 -IB \"$W/scripts/X04.py\" with W the absolute audit work path. Focused GitHub reads, including test/fixtures/summary.json blob b82a0407 lines 1–3,16–27. Checked stored counts against D01 and P01, read the UI and project tests, exercised extracted Python state and follow code with seeded fields, identity scaling, stub framecheck and unrelated decoders, real canlog and synthetic scratch files.",
+  "evidence": "104–114 stored 5,499,652 frames / 59,264 statuses. 109–114 2,936,615 / 31,670. 114 has 4,087 = X02's 3,638 TEMP plus 449 IMAGE. livepage.py:371–385,492–513 would change from trim off to IMAGE enabled and reorder the latter to 129/127/134/138 for cylinders 1–4. All 6,801 subsequent rpm samples zero. No observed FIX or RESTORE. Same values across a source change alone do not reset TrimWindow. X03's 5555 cannot distinguish sources. displaylog.py:89–100,208–213 blanks −100.8 but keeps −100.78, confirming X03.1. Learn and configuration are outside compare.\nsibling.py:44–68 redirects fixtures to aqyecu. C/tools/fixturecache.py:45–100 caches direct fixtures only by path, strict, fix_doubled and mtime. Synthetic same-stamp replacement returned old byte 1 even after caller list clear, changed option and +2 s mtime each returned 2. No parser key. Test process only. C/tools/fixturesummary.py:53–76,132,243–290 bypasses that wrapper. Stored fingerprint 2e95b952 matches summary, canlog and coastscan sources. A changed fingerprint invalidates all on first load, else size and SHA256 per file. Process memo persists. test_fixturesummary.py checks membership, freshness and optional full recomputation.\nSeparate observed main blobs. C parser, cache and summary code unchanged. livepage.py c692d6f4:741–744,808–815,913–954 and HTML 8d69f7b7:276–288 retain relevant checks with extra law logic. displaylog.py c59c1e1b:107 retains sentinel. aftercapture.py 9f35d9a3:170–184,422–434 lists failed steps and returns failure for detected tracebacks.",
+  "limitations": "High confidence in pinned control flow and synthetic examples. No evidence these failures occurred in 104–114. No full corpus SHA256 recheck, project suite, end-to-end rendering, actual tailing, child process, album or hardware tests. test_livepage.py:22–80 covers CRC, running loss, recovery and key gaps. Inspected aftercapture and displaylog tests cover ordinary routing and sentinel cases. No coverage inferred for other paths.",
+  "follow_up": "Use fresh test processes after source or fixture changes. Compare all stored entries with CANFUEL_FULL_CORPUS=1 offline. Add same-mtime replacement, parser change, missing final newline, child failure and the cases below. Retain E03's 108 estimate discrepancy (48,548 vs first changed status 54,549 ms).",
+  "scripts": {
+    "X04.py": "822b6e0a5e2c26e515fa87015e660f16f557275c4f9aa66f19c7d8d8d3731729"
+  },
+  "findings": [
+    {
+      "id": "X04.1",
+      "severity": "medium",
+      "claim": "The trim label can contradict status loss or the backend gate.",
+      "evidence": "livepage.html:217–226,369–374 ignores lost, counting and settlement. At 800 rpm, zero speed, band and lambda true, whole R6 IMAGE, six running seconds without status, snapshot gives lost and trim true. Counting off closes _trim_holds, counting on reopens it despite loss. E03 records counting off at 501762–506642 ms in 108.",
+      "impact": "Learning now is not proof of an eligible batch or ECU progress.",
+      "action": "Separate source, freshness, eligibility and estimated progress. Regress stopped, counting off, settling and lost status."
+    },
+    {
+      "id": "X04.2",
+      "severity": "medium",
+      "claim": "A minute can contain only expired inputs.",
+      "evidence": "livepage.py:225–243,333–337,387–403,480–483,528–558. After 61 s of unrelated frames, seeded catch 100%, idle 50 and fuel 2 remain. Cached roughness is resampled unchanged. Misfire and knock rises correctly expire to zero.",
+      "impact": "Old values or absence of observations can look like current results.",
+      "action": "Expire at snapshot, age each source and mark missing coverage separately from observed zero."
+    },
+    {
+      "id": "X04.3",
+      "severity": "medium",
+      "claim": "A malformed line can terminate the live reader while the server remains available.",
+      "evidence": "C/tools/canlog.py:148–169,233–259 and livepage.py:583–609,656–663,709–719. Synthetic t6B08 raises LogFormatError before the next valid line. Batch default skips it. Separate daemon reader has no catch.",
+      "impact": "Host age can rise while old values stay visible and the damage count misses the cause.",
+      "action": "Test malformed input across chunks, count rejected lines and signal reader failure explicitly."
+    },
+    {
+      "id": "X04.4",
+      "severity": "low",
+      "claim": "Aftercapture routing and exit status alone cannot validate a report.",
+      "evidence": "aftercapture.py:128–132,159–169,219–236,398–403 accepts the same damaged prefix despite zero parsed 6B0 frames. Even 6B1 presence does not prove fault page coverage. Child nonzero exits are printed but main normally returns zero.",
+      "impact": "Incomplete checks may be counted as completed.",
+      "action": "Require valid pages and check individual outcomes, including non-traceback failures."
+    }
+  ]
 }

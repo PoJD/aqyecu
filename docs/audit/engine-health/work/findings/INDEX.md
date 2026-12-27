@@ -35,5 +35,9 @@ Provisional IDs only. An empty register does not establish safety.
 - [X01.2](../results/X01.json) · medium · The converter can reissue cached air, fault and probe values without fresh source pages.
 - [X02.1](../results/X02.json) · medium · The gesture gate can use expired status and lacks independent engine and brake freshness checks.
 - [X03.1](../results/X03.json) · low · Two-decimal unknown adaptations can survive manual logger entry.
+- [X04.1](../results/X04.json) · medium · The trim label can contradict status loss or the backend gate.
+- [X04.2](../results/X04.json) · medium · A minute can contain only expired inputs.
+- [X04.3](../results/X04.json) · medium · A malformed line can terminate the live reader while the server remains available.
+- [X04.4](../results/X04.json) · low · Aftercapture routing and exit status alone cannot validate a report.
 - [X05.1](../results/X05.json) · medium · An invalid or stale reply can produce a definite negative verdict or interrupt reporting.
 - [X05.2](../results/X05.json) · medium · An agreed fault count does not establish a complete record of the evidence subject to loss.
