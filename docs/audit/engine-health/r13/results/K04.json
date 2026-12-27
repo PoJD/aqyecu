@@ -1,13 +1,24 @@
 {
   "task": "K04",
   "basis": "c0cd34fb90db60323247283771fbe31f48bd370bd3123d5b7c5ba45f9d3df634",
-  "state": "in_progress",
-  "summary": "",
-  "method": "",
-  "evidence": "",
-  "limitations": "",
-  "follow_up": "",
-  "scripts": {},
-  "findings": [],
+  "state": "done",
+  "summary": "The trim display ambiguity affects recorded states under 9.1 encoding. The tooth48 effect survives an order split. The R13 cold upper-band exposure is a single pull. No direct cold test of the changed band or causal explanation of the R13 stop gain follows.",
+  "method": "From aqyecu 17795e0 with canfuel 96ba594, CANFUEL and PYTHONPATH as K02, run python3 /path/to/r13/scripts/K04.py test/fixtures/{136,140,135,138,141,142}_*.txt in Bash. Reuse the pinned decoders. Independently count raw status tuples and clipped encodings, split pair order, and partition cold frames and event onsets by contiguous throttle run. Use the first frame at or after each onset if eligible and its next intake sample. Check docs/engine-health/predictions.csv and open.md lines 1426–1441, 1662–1719 and 6022–6038.",
+  "evidence": "K01. Whole IMAGE statuses and page 9 agree on the two release families. In cylinder order the centres are 131/127/136/134 then 128/131/137/132. 136 has 15 observed tuples and 15 codes. In 140 all 42 observed tuples are legal. Twelve have non-unique encodings across the legal set and the 42 project to 40 distinct codes. Applying 9.1 retrospectively demonstrates collisions, without claiming the driver saw those digits under 9.0. No recording here establishes the frequency of K01.2. The drives carry setting 1 then 49 outside trials.\n\nK02. A-first versus B-first relative changes in step spread (each order uses its own A mean) are −15.70 and −14.61% in 135, −5.12 and −1.31% in 138, −0.41 and −0.73% in 141, +0.58 and +1.66% in 142. Each group has 16 pairs except A-first in 138 with 15. Observed trial settings are 0 versus 1, 1 versus 49 twice, then 49 versus 117. No display ambiguity appears among the observed tuples in either 141 or 142. The 135 point estimate exceeds the predicted 10–14% step reduction, with overlap of the interval and forecast. The prediction of fewer counted misses is unsupported. Treat 141 as a subsequent check of the negative 138 step contrast. The direction persists in aggregate but the 141 interval includes zero, and this is a hot check only. The broad 142 controller forecast +0.07 to +0.5 points includes +0.075, whereas the fixed +0.42 estimate lies outside the paired 95% interval. A small or zero effect is compatible. Neither early30 nor rich550 explains the first R13 stop on these results.\n\nHeld-out ledger. For 136 the two directional R12 calls on common_all and grade are scored not shown. For 140 against 136 all eight R13 predictions are unchanged, all marked hit with absolute z at most 0.97. Grade 31.4 to 22.7 scores z = −0.67. The ledger admits that improvement inside ordinary drive variation. Eight metrics on one capture cannot identify which ECU change helped. These are historical ledger checks, with no independent timestamp proof of preregistration.\n\nK03. Cold 5300–5900 rpm exposure in 136 splits into 2.223, 5.220, 12.095 and 35.708 s with 0, 0, 2 and 4 rises. All 26.405 s and both rises in 140 belong to one pull. An exploratory overlap check with identical gear, five-second elapsed bins and five-count b7 bins leaves a single common cell, 0.233 s versus 0.040 s with zero rises in both. This depends on binning and provides no useful matched estimate. Restricting to 140 and leaving out that pull leaves zero exposure. A reduction in raw counts cannot establish a changed-band fix. The hot and cold cells and the 15/16 light-load discrepancy stay separate. Zero held cuts supports the narrow cut observation without excluding a transition or low-speed symptom.",
+  "limitations": "Shared decoders and existing captures constrain independence. Trial order is a sensitivity check inside one stop. A clipped projection does not establish a dashboard observation or a physical trim effect. A throttle run is a cluster definition, not an independent experiment. The b7 byte is only a load proxy. No physical cause, installed binary, safety judgement or clearance is inferred.",
+  "follow_up": "Score fresh independent stops against fixed predictions before pooling. Keep cold changed-band coverage, upper-band pull replication, raw trim state, transition masks and the exact cylinder 4 event list open. Separate the quicker learning rule, loop jump, air temperature, balance and evening effects.",
+  "scripts": {
+    "K04.py": "aa318f28f919d92d18550bedb505ee740bf204e671858ebd651b532099f6e4f0"
+  },
+  "findings": [
+    {
+      "id": "K04.1",
+      "severity": "medium",
+      "claim": "Both R13 cold upper-band rises and the entire denominator come from one continuous pull.",
+      "evidence": "K04.py groups 140 into one eligible cold 5300–5900 rpm run with 2 rises in 26.405 s. The six corresponding 136 rises occupy two of four runs.",
+      "impact": "The observed rate exceeds the criterion but has no between-pull replication on R13. Independent-event intervals omit this uncertainty.",
+      "action": "Keep event counts, duration and pull identifiers together. Report replicate-level coverage before interpreting any release difference."
+    }
+  ],
   "started_at": "2026-12-27T07:35:22+00:00"
 }
