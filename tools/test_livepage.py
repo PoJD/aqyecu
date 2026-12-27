@@ -731,6 +731,31 @@ class TheFaultsTile(unittest.TestCase):
         (r,) = self.shown()
         self.assertEqual((r["code"], r["freeze"]["rpm"], r["freeze"]["confirmed"]), ("P0304", 840, False))
 
+    def test_a_new_code_never_stands_with_the_old_ones_frame(self):
+        """The audit's A024.1: the tile after every part, one lost or none."""
+        for lost in (None, 0, 1, 2):
+            self.state()
+            for _ in range(2):
+                self.record(0, 1, 0x1240, 0x07)
+                self.slot(0, self.SLOT, 1, 1)
+            head = dict(faults=1, fault_i=0)
+            parts = (dict(fault_part=0, fault_code=0x0304, fault_state=0x41, fault_obd=1, fault_count=1),
+                     dict(fault_part=1, first_time=3, first_a=10, first_b=20),
+                     dict(fault_part=2, fault_entry=0x15, last_time=3, last_a=10, last_b=20))
+            seen = []
+            for turn in range(3):
+                for k, part in enumerate(parts):
+                    if turn or k != lost:
+                        self.page(**head, **part)
+                        seen += [(r["code"], r["freeze"] and r["freeze"]["rpm"]) for r in self.shown()]
+                for c in range(4):
+                    self.page(**head, fault_part=3, slot=0, chunk=c, slots=1, thrown=0,
+                              slot_bytes=self.OTHER[5 * c:5 * c + 5] if c < 3 else self.OTHER[15:])
+                    seen += [(r["code"], r["freeze"] and r["freeze"]["rpm"]) for r in self.shown()]
+            self.assertLessEqual(set(seen), {("P1240", 998), ("P1240", None), ("P0304", None), ("P0304", 840)},
+                                 lost)
+            self.assertEqual(seen[-1], ("P0304", 840))
+
     def test_a_record_with_no_slot_is_told_from_one_awaited(self):
         self.state()
         self.record(0, 1, 0x0327, 0x6A)

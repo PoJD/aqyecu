@@ -4011,3 +4011,18 @@ that changes the page for another reason.
 run, which stood on 63 evaluations, where no single bit makes nought. *Applied*: the
 count is described as mismatches found, and the six cases stand beside the 63/64 run:
 the four as they were, a new window begun, the count as it was.
+
+## A024 — Release 14's rebuild after A023 (the audit's [`A024-R14.md`](../audit/engine-health/A024-R14.md), one finding; reviewed at `92d3e6f`; answered 27/12/2026)
+
+### A024.1 — A new code can briefly inherit the previous entry on the live tile: **accepted**
+
+*Checked*: by `livepage.py`'s own `_faults()` — the code is taken at a record's part 0,
+the entry that names its freeze frame at part 2 — and by a test fed part by part.
+*Applied*: a code that changes at a record's index drops the entry at once, the freeze
+frame awaited until part 2; and the other way about, which the finding does not name: an
+entry that changes with part 0 missed drops the record until its code is read. The tile
+is held after every part, none lost and each of the three lost in turn
+(`test_a_new_code_never_stands_with_the_old_ones_frame`). *Beside it*, met the same
+evening on release 14's first capture: a slot is dropped by a silence of the ECU's
+frames, no longer of the fault page alone, which the adapter missed for 16.6 s on end
+with the engine stopped.

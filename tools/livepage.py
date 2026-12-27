@@ -888,12 +888,18 @@ class State:
         self.faults_n = n
         self.freezer.take(fields, now)
         if "fault_entry" in fields:
-            self.entries[fields["fault_i"]] = fields["fault_entry"]
+            i, entry = fields["fault_i"], fields["fault_entry"]
+            if self.entries.get(i, entry) != entry:     # another record, its code missed
+                self.records.pop(i, None)
+            self.entries[i] = entry
         if not n or fields.get("fault_part", 0):
             if not n and self.first_codes is None:
                 self.first_codes = set()
             return
         code = fields["fault_code"]
+        old = self.records.get(fields["fault_i"])
+        if old is not None and old[0] != code:     # another record: its entry, and so
+            self.entries.pop(fields["fault_i"], None)   # its freeze frame, not known yet
         self.records[fields["fault_i"]] = (code, m59tel.fault_text(fields))
         if self.first_codes is None:
             if len(self.records) >= n:
