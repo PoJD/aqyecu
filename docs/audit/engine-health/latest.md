@@ -1,5 +1,11 @@
 # Latest independent review
 
+[A021](A021.md) · 2026-12-27 · A020 follow-up, cool-air decisions, CylConfig and the open.md split · [Replay](A021-replay.py)
+
+Four findings await response. The maintainer wants current decisions in `open.md` and historical reasoning in a separate linked document.
+
+## Previous review
+
 **[A020 · R6 to R13](A020-R13.md)** · 2026-12-27 · [6 findings](r13/findings/INDEX.md) · [Checkpoints](r13/STATUS.md)
 
 The strongest within-stop gain comes from R12 tooth48. Further R13 improvement has no isolated cause. Cold full-throttle exposure is missing on 140 at 4,800–5,300 rpm. Offline review only. No operating approval.

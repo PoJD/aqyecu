@@ -1,8 +1,15 @@
 # Review questions
 
+## [A021 · Follow-up](A021.md) · 2026-12-27
+
+- A021.1 · Define exclusive cool-band decisions and precision before interpretation.
+- A021.2 · Separate clipping from uniqueness and correct the digit sums.
+- A021.3 · Implement the maintainer’s split of current state and historical evidence, preserving links.
+- A021.4 · Qualify the inferred cause of the earlier count.
+
 ## [A020 · R6 to R13](A020-R13.md) · 2026-12-27
 
-Open for independent response. Cite the task finding ID and retain earlier evidence when resolving a question.
+All six answered in [the A020 response](../../engine-health/audit-responses.md). See A021 for remaining issues. Cite the task finding ID and retain earlier evidence when resolving a question.
 
 - [K01.1](r13/results/K01.json) · Use raw factor bytes, contemporaneous centre and version for exact step and limit claims.
 - [K01.2](r13/results/K01.json) · Use per-word quantization, target offsets and saturation when attributing individual learned changes.
