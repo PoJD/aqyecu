@@ -1,13 +1,23 @@
 {
   "task": "X02",
   "basis": "0438d458088721b17e2d53e6d4a606a9ce671f9e03b136fa30d839378b3b1a50",
-  "state": "in_progress",
-  "summary": "",
-  "method": "",
-  "evidence": "",
-  "limitations": "",
-  "follow_up": "",
-  "scripts": {},
-  "findings": [],
-  "started_at": "2026-12-27T01:51:28+00:00"
+  "state": "done",
+  "summary": "114 shows three brake-bit runs while stopped, with unchanged learned IMAGE and no recorded switch. The separate display account is consistent with FIX and RESTORE. The converter can evaluate the gesture with old status.",
+  "method": "Static review of X01 verified canfuel 8bb74b2 and 1fb8c8f, aqyecu 012cae4 ecu/m59tel.py and H/vehicle-history.md:269. From that aqyecu root run python3 -IB \"$W/scripts/X02.py\" with W the absolute work directory. Public GitHub fetch_file for manifest 114 blob 958b76a, lines 330000–382292 inclusive with final LF restored. Also accepts that exact slice as a path. Script checks slice SHA-256, streams strict frames and uses P01 gap endpoint and 60001 ms clock. Compare P01, D01, R02, E03 and E04. No requests generated.",
+  "evidence": "Converter decode.c:42–68,102–186,310–318, compute.c:284–304,382–383,506–509,1437–1501. Gate requires cached raw rpm zero, fuel age ≤500 ms and settled release ≥4 IMAGE or SAVED. Positive rpm, TEMP and FALLBACK close it. No independent lock, rejection, road speed or 6B0 test. Two matching statuses can include repeats, ignoring lock, refusal and number. Invalid status breaks agreement. Gap >500 ms restarts agreement on reception. Only sampled gate closure clears partial progress and assumes down until release. Cold zero initialization instead starts up, so an already held input can count if the very first evaluation is open. The counter tracks distinct sampled edges, ignores repeated down levels, expires only above the inclusive window and resets on completion. Fault completion skips that trim tick. No source binding across ticks.\nmain.c:139–143,328–343 and txframes.c:369–385. One send attempt replaces an air slot, using the successor of the latest processed number, skipping zero on wrap. No gesture-level retry or pending confirmation. Lost feedback can leave the number unchanged. ECU m59tel.py:1249–1467,1767–1784,2115–2199. Malformed transport drops. Last-number duplicate reannounces status before start or leaves periodic reporting running, without a second commit. No full history. A new valid number is consumed even on refusal. Pre-start requires ownership, no crank and cleared run mark (200 quiet bursts ordinarily, logged reset can hold lock). FIX commits image baseline B as SAVED, RESTORE commits B as IMAGE on success. Both replace learned factors. Running rejects both, only SET can be taken as TEMP under separate checks. Selection reinitializes number and owned progress on restart and evaluates retained records, so IMAGE may also recover learned values (E03/E04).\nP01 elapsed ms. 3638 locked TEMP B #6 through 629754. Gap 629816–632110. Lines 342007–382292 then give 40286 frames, all 6801 rpm readings zero. All 449 statuses IMAGE #0 129/134/138/127, 13 locked then 436 unlocked from 634429, no rejection. Same tuple as R02 end of 108, continuity unknown. Of 9497 brake samples, high at 657903–659033 (145), 659532–660802 (164), 661139–662586 (184). Max spacing 28 ms for brake, 60 ms for rpm, 260 ms for fuel and 320 ms for status. Under nominal continuous sampling these runs and intervening lows would be resolved and fit the converter window. No 6B8, 604 or 607 in that segment. D01 confirms status integrity and empty fault pages. The later canfuel config.h:636–638 comment matches the brake observation.\nH:269 (same entry at 6fb46be5 line 276) reports Learn 11 → 10 → 11 and CylConfig 5555. Compatible with B across both source changes. X01 shows 5555 lacks source and Learn 10 can also mean unknown selection. The history does not date this sequence to the file interval.",
+  "limitations": "High confidence in pinned code and retained levels. Inferred sampling assumes the converter received the same stream without interruptions. No proof of converter presence, actual sampling phase, complete bus coverage, installed software, acceptance, retained memory or precise restart cause. A stable status cannot exclude unrecorded events.",
+  "follow_up": "Keep 114 separate from the owner observation. Include selective loss, first evaluation and status transitions in passive regression coverage. No operating approval.",
+  "scripts": {
+    "X02.py": "14e2735fa5fc475024e072f83bc035f89fd19c7603daaaa64a07c56dcfd8e11e"
+  },
+  "findings": [
+    {
+      "id": "X02.1",
+      "severity": "medium",
+      "claim": "The gesture gate can use expired status and lacks independent engine and brake freshness checks.",
+      "evidence": "X01.1 timing with cached zero rpm and fresh fuel. After agreement at 0 and 160 ms, main.c:421 retains it at 440 ms. At the nominal 1180 ms air slot status age is 1020 ms. compute.c:1474–1498 still admits IMAGE until the next age check at 1440 ms absent new status. decode.c initializes rpm to zero and holds both inputs on selective loss.",
+      "impact": "The converter may count input against an outdated selection or infer stopped from missing rpm. ECU lock and running checks remain separate. No such expiry established in 114.",
+      "action": "Test per-input age and seen flags at each evaluation in an offline model. Treat missing inputs and changes of selection as breaks in attribution."
+    }
+  ]
 }

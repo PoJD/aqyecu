@@ -1,6 +1,6 @@
 # R6 and C14 · resume here
 
-Snapshot `tel8-r6-20261222` · 27/32 completed · 1 in progress · 0 blocked.
+Snapshot `tel8-r6-20261222` · 28/32 completed · 0 in progress · 0 blocked.
 
 Read [SPEC.md](SPEC.md) before resuming. Run from the repository root.
 
@@ -8,9 +8,9 @@ Read [SPEC.md](SPEC.md) before resuming. Run from the repository root.
 
 `python3 -I docs/audit/engine-health/work/scripts/queue.py next`
 
-**In progress · X02 · Review the brake gesture and trim state** · started 2026-12-27 02:51:28 CET
+**Next: X04 · Check live reporting and regression coverage**
 
-Waiting for active tasks to finish.
+Compare reported states with independent aggregates. Check cache invalidation, stale counts and parser changes. Record untested paths and regression cases.
 
 [Task definitions](tasks/queue.json) · [Inputs](MANIFEST.json) · [Findings](findings/INDEX.md) · [Prior work](INVENTORY.md)
 
@@ -40,9 +40,9 @@ Waiting for active tasks to finish.
 | [E08](results/E08.json) | done | Review front probe and calibration evidence | E05 |
 | [E09](results/E09.json) | done | Review offline write and rollback checks | S02, E04 |
 | [X01](results/X01.json) | done | Verify converter compatibility | D01, E05 |
-| X02 | **in progress** | Review the brake gesture and trim state | X01, E03 |
+| [X02](results/X02.json) | done | Review the brake gesture and trim state | X01, E03 |
 | [X03](results/X03.json) | done | Verify display semantics end to end | X01 |
-| X04 | waiting | Check live reporting and regression coverage | X02, X03 |
+| X04 | ready | Check live reporting and regression coverage | X02, X03 |
 | [X05](results/X05.json) | done | Review host confirmation and diagnostic evidence | S01, E05 |
 | [V01](results/V01.json) | done | Reconcile recorded evidence | P01, D01, D02, D03, C01, C02, C03, R01, R02, R03 |
 | V02 | waiting | Reconcile implementation and interfaces | S01, S02, S03, E01, E02, E03, E04, E05, E06, E07, E08, E09, X01, X02, X03, X04, X05, I01, V01 |
