@@ -1,13 +1,31 @@
 {
   "task": "K01",
   "basis": "6181bed32fb4f2d788318c43bd9899015d69eb3699e979b86c1251c42eb2d3a2",
-  "state": "in_progress",
-  "summary": "Reclaimed by the K01 reviewer on 27 December after interruption. Checking pinned release history and offline behavior.",
-  "method": "",
-  "evidence": "",
-  "limitations": "",
-  "follow_up": "",
-  "scripts": {},
-  "findings": [],
-  "started_at": "2026-12-27T04:06:10+00:00"
+  "state": "done",
+  "summary": "The seven recipe links reconcile. R8 is an unwritten parent of R7. The pinned integer helpers agree with independent bounds and step calculations for 181,512 decisions. R13 changes both the learning window and the information recoverable from a display. No installed image or operating clearance is inferred.",
+  "method": "At aqyecu 17795e0138b546ee87c41bffc24a70565a655072 run python3 -IB /absolute/path/to/r13/scripts/K01.py. Tested on Python 3.12 using the pinned source slices retrieved via GitHub. Compare tel_releases.json with changelog.md, cyl/spark/tune_recipes.json and tel9_code.json in ecu/. Extract pure model definitions by AST at this revision only. Check each distinct trim rule against closed-form arithmetic over all signed words, all 17^4 factor tuples and 12 ordered extrema per legal start at every threshold ±1 and equality plus 65,024. Synthetic gaps test decisions separately from feasibility of a particular history.",
+  "evidence": "Registry source / digest prefix in recipe order: R6 → R8 cbc615d/7afbdac2 (only prefix in changelog, never written) → R7 cbc615d/10fdeee6 → R9 f13f7f5/eff80e17 → R10 d21182a/3a341476 → R11 487df68/829d277f → R12 860eeb9/1adba47d → R13 36cd00f/19f75bf9. R7 inherits targets on 1,3 from R8 and changes closed spark from 1,800 rpm. R9 adds load ≤22 to closed-switch overrun cut. R10–13 use tel9 code versions 1–4 respectively. R10 changes frame layout, adds live spark/fuel tuning and raises the 6,240 rpm load cap (e.g. 149→184 at 80), reducing protection against over-reading air. R11 revises cylinder maps, spark and intake correction, reports the image centre on page 9 and adds two-step learning. R12 adds tooth48 with low-voltage fallback, trial/persistence, vent and coil timing changes. R13 defaults to tooth48+early30, adds optional probe thresholds and RESTORE, jump 20→8, and checks eight received bytes on clearing (m59tel.py:968–972, see A016.4). R13's five 5,000 rpm main spark cells at loads 130–180 return one count to R10 while retaining R11 air correction. At 2/3/4 krpm loads 36/43 transfer two/one counts from 1 to 4. Recipe pairs for spark are relative to the original, so [60,60] reverses R11's [60,61]. R13 has three documented builds under the same release. Only the final registry digest is in scope. Use seven setting bits (lab/strokes.py:79–83) and separate canfuel 9.0 from 9.1, installed after the drive per changelog. 9.0's gesture selects tooth48 alone and 9.1 restores the image default.\nm59tel.py:2140–2248,2266–2321,2705–2720. Firing order 1/3/4/2. Target offsets (1229,1229,0,0) added with saturation at 65535. For each of three rules all 65,536 signed words matched floor((2048+clamp(word,±2032))/(window/16)). Max unadjusted sum 65,280. R7–10 centre (128,138,134,128), 256 evaluations, thresholds [1229], ±4: 392 legal, 18,816 decisions. R11–12 (131,136,134,127), 256, [1229,3687], ±4: 444 legal, 37,296 decisions. R13 (128,137,132,131), 64, [2048,3687,5325], ±6: 1,045 legal, 125,400 decisions with 27,192 refusals and 42,324/32,586/23,298 moves of 1/2/3. All enforce 124–140 and total 528. R13 C1 can fall only four and C3 rise only three. A loop interruption halfway resets settling, preserves partial sums, and resumes after 32 excluded evaluations on all three models. Equal zero inputs with targets yield one step on the earlier rules and none on R13.",
+  "limitations": "High confidence in pinned helper arithmetic and recipe comparisons. Release dates, write history and gate outcomes are documentary. No private images, rebuild, silicon, converter execution or test of physical safety. Legal tuples need not be visited. E02.1 working-sum integrity and E03.1 page alignment are not discharged by factor limits. E06.1 total 528 does not guarantee unchanged delivered mixture. E07.2 hot-air coverage remains a separate empirical question. The R13 length guard addresses one specific prior path only.",
+  "follow_up": "For K04 test claims against actual factor pages, trial flags, release and converter timing. Distinguish split windows from a new window, and integer decisions from plant predictions. Keep earlier data gaps open where no direct recheck exists.",
+  "scripts": {
+    "K01.py": "2c167379cbe57eabe42182e68797d0b8da2f7be993325ff98cf1b1a8ce05eab1"
+  },
+  "findings": [
+    {
+      "id": "K01.1",
+      "severity": "medium",
+      "claim": "Even with total and reach known, R13 CylConfig alone can conflate up to 19 legal factor tuples.",
+      "evidence": "K01.py groups 1,045 legal R13 states into 798 numbers using m59tel.py:2811–2834. Maximum multiplicity 19 versus one in both earlier families. Converter 9.1 saturates digits at ±4. Version 9.0 could report unknown beyond that range.",
+      "impact": "A constant display can hide movement or give a false impression that a cylinder has met its limit. This is a documented encoding limitation, not evidence that any specific movement occurred.",
+      "action": "Use raw factor bytes, contemporaneous centre and version for exact step and limit claims."
+    },
+    {
+      "id": "K01.2",
+      "severity": "low",
+      "claim": "R6 E02.2 still applies at the R13 half-unit threshold.",
+      "evidence": "After settling, 64 repeats of signed words (125,−2,100,100) give 127/256 between the targeted pair in cylfuel.trim_step and no move. Trim8 sees 35,981−33,933=2,048 and moves one from 3 to 1.",
+      "impact": "Even complete floating windows can miss a bounded integer move. Frequency on recordings is unknown.",
+      "action": "Use per-word quantization, target offsets and saturation when attributing individual learned changes."
+    }
+  ]
 }
