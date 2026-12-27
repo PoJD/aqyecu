@@ -2,9 +2,9 @@
 
 [A022](A022-R13.md) · 2026-12-27 · Release 13 idle diagnosis and trim boundaries · [Replay](A022-replay.py) · [Six open questions](disagreements.md)
 
-The estimated rich550 effect changes sign with the load detector. Both hot results remain within the project’s five-point margin. Keep the planned cool-air comparison. R13 reproduced all 152 evaluable trim decisions in the final stand of 140. The public trim model shows why carrying a partial window across a strategy change could reverse the correction. The entry path needs a boundary test.
+The estimated rich550 effect changes sign with the load detector. Both hot results remain within the project’s five-point margin. Keep the planned cool-air comparison. R13 reproduced all 152 evaluable trim decisions in the final stand of 140. The numerical model shows how carrying a partial window can reverse a correction. With the 64th sample arriving on the acceptance pass, R13 completed a step on entry to STAND, RESTORE and TRY in the emulator.
 
-The review also covers the first block, retained settings, live trim limits, fault page coverage and C62. It ranks eleven possible improvements. Public source and fixtures only. No write or operating approval.
+The review also covers the first block, retained settings, live trim limits, fault page coverage and C62. It ranks eleven possible improvements. The [optional emulator checks](A022-R13.md#reproduction-and-limits) verified ten synthetic fault records and a change to the trim in 22 of 64 neutral partial-sum cases. Diagnostic retrieval and occurrence on the car remain open. The public model and log replay still work without an image. No write or operating approval.
 
 ## Previous review
 

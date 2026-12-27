@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
-"""A022. Source and fixture checks for PoJD/aqyecu f5da190c.
-Run from the root of that checkout. No binary, hardware, writes or network.
+"""A022. Offline checks for PoJD/aqyecu f5da190c. Run from the repository root.
+The default checks and --logs use the public code and fixtures. Only the
+optional --original PATH checks require a local original image. They build
+R11 to R13 in memory and exercise R13 in the emulator. No hardware or network.
 For --logs, check out canfuel alongside it or set CANFUEL as for abtest.py.
 The centre and targets come from ecu/README.md, lines 7405 to 7408.
 Printed fuel tuples use cylinder order 1, 2, 3, 4.
@@ -8,7 +10,10 @@ Printed fuel tuples use cylinder order 1, 2, 3, 4.
 import argparse
 import bisect
 from collections import Counter
+import copy
+import hashlib
 import io
+import json
 from pathlib import Path
 import sys
 from unittest.mock import patch
@@ -16,6 +21,7 @@ from unittest.mock import patch
 sys.dont_write_bytecode = True
 CENTRE = (128, 137, 132, 131)  # R13 centre, in ECU firing order
 TARGETS = (1229, 1229, 0, 0)
+SHA = "19f75bf9dfdf72603f5d745ed1429bb5dbb40d5d10ccacd63a50d120b1743ce9"
 
 
 def normal(four):
@@ -313,10 +319,178 @@ def source_model():
               "different decisions", len(different), "of 64")
 
 
+def context_table(im, original, t):
+    """Isolate Bosch's writer. Synthetic RAM values, no claim of OBD availability."""
+    import m59ecu
+    for a, b in [(0x2ff4, 0x32b5), (0x3548, 0x35cd), (0x775b, 0x775b+t.CODES_N),
+                 (t.CODES, t.CODES+5*t.CODES_N)]:
+        assert original[a:b] == im[a:b]
+    ecu = m59ecu.Ecu(im, company=False)
+    ecu.power()
+    cpu, ram = ecu.cpu, ecu.m
+    ram[0x18:0x1a] = (0x01e0).to_bytes(2, "little")
+
+    def call(pc):
+        cpu.pc = pc
+        cpu.push(0x7000)
+        assert cpu.run(stop=[0x7000], limit=2000) == 0x7000
+
+    call(0x2ff4)
+    assert ram[0xc0e6] == 0 and ram[0xc046:0xc0e6] == bytes([255])*160
+    locs = (0xc884, 0xc994, 0xcd6e, 0xcd6f, 0xd26e, 0xc803,
+            0xc825, 0xc913, 0xc935, 0xca8c, 0xca8d, 0xd279)
+    found = []
+    for i in range(t.CODES_N):
+        code = im[t.CODES+5*i:t.CODES+5*i+5]
+        if code[0] != 3 or code[-1] > 4:
+            continue
+        j = len(found)
+        for k, a in enumerate(locs):
+            ram[a] = 50+13*j+k
+        ram[0xe0], ram[0xe1], ram[0xe5] = i, 0, 1
+        expected = [i, 1] + [ram[a] for a in locs[:9]] + [im[0x775b+i]]
+        expected += [ram[a] for a in locs[9:]] + [j]
+        call(0x3137)
+        assert ram[0xc046+16*j:0xc056+16*j] == bytes(expected)
+        assert ram[0xc0e6] == j+1
+        found.append((i, "P"+code.hex()[:4]))
+    codes = ["P0300", "P0301", "P0303", "P0304", "P0302"]
+    assert found == list(enumerate(codes * 2, start=18))
+    print("Bosch writer, ten synthetic records verified:", found)
+
+
+def boundary_tests(im, t):
+    import m59try as trial
+    import m59tune as tune
+
+    def boot(kam=None):
+        e = t.Ecu6(im, {**t.DESK_CELLS, 0xCDFB:0}, kam)
+        e.burst()
+        e.crank = True
+        e.burst()
+        e.run(burst=1)
+        return e
+
+    def cell(e, key):
+        return e.kam[key-t.KAM[0]]
+
+    def four(e):
+        return tuple(e.status()[2:6])
+
+    def step(e, words=(0,)*4, *, new=True, request=None, **kw):
+        n = (cell(e, t.T_LAST) >> 3) + int(new)
+        cells = {**trial.IDLE, **t.trim_cells(n, words, **kw)}
+        e.run(burst=3, cells=cells, frame=request)
+
+    def advance(e, n, words=(0,)*4, **kw):
+        for _ in range(n):
+            step(e, words, **kw)
+
+    # trial.IDLE, tune.request and Ecu6 are emulator inputs only.
+    a = trial.parse("tooth48")
+    b = trial.parse("tooth48+early30")
+    positive, negative = (256, 0, 0, -256), (-256, 0, 0, 256)
+    shifted = (131, 137, 132, 128)
+    new_order = tune.request(trial.OP_TRY, 2, a, b, 9, 64)
+    for mode in ("STAND", "RESTORE", "TRY"):
+        e = boot()
+        if mode == "RESTORE":
+            step(e, new=False, request=tune.request(trial.OP_STAND, 1, a))
+        req = {"STAND": tune.request(trial.OP_STAND, 2, a),
+               "RESTORE": tune.request(trial.OP_RESTORE, 2),
+               "TRY": new_order}[mode]
+        advance(e, 32)
+        assert four(e) == CENTRE and cell(e, t.T_SETTLE) == 32
+        carried, entry_moves = 0, []
+        expected_mode = {"TRY": 128+a, "STAND": a, "RESTORE": b}[mode]
+        for n in range(64):
+            assert cell(e, t.T_N) == 4*n
+            r = copy.deepcopy(e)
+            step(r, new=False, request=req)
+            assert r.can[trial.NOW] == expected_mode
+            carried += cell(r, t.T_N) == 4*n and n > 0
+            u = copy.deepcopy(e)
+            step(u, negative, request=req)
+            assert u.can[trial.NOW] == expected_mode
+            if four(u) != CENTRE:
+                entry_moves.append(n)
+            if n < 63:
+                step(e, positive)
+        assert carried == 63
+        step(r, negative)
+        assert four(r) == (CENTRE if mode == "TRY" else shifted)
+        print(mode, "partial windows still present at acceptance, no new batch",
+              carried, "of 63. After next opposite sample at 63/64:", normal(four(r)))
+        assert entry_moves == [63] and four(u) == shifted
+        print(mode, "with new batch at acceptance: changed for n =", entry_moves, normal(four(u)))
+        if mode == "TRY":
+            step(u, negative)
+            assert four(u) == shifted and not cell(u, t.T_N)
+    advance(e, 100, speed=40)
+    advance(e, 32, negative)
+    assert cell(e, t.T_N) == 252
+    step(e, negative)
+    assert four(e) == shifted
+    print("After 100 ineligible and 32 settling batches:", normal(four(e)))
+
+    e = boot()
+    advance(e, 32+63)
+    control = copy.deepcopy(e)
+    step(control)
+    assert four(control) == CENTRE
+    dist = Counter()
+    for bit in range(64):
+        r = copy.deepcopy(e)
+        r.kam[t.T_SUMS-t.KAM[0]+bit//8] ^= 1 << (bit%8)
+        step(r)
+        assert t.trim_near(four(r), CENTRE, 6)
+        assert r.status()[7] == t.crc8(r.status()[:7])
+        dist[max(abs(x-y) for x, y in zip(four(r), CENTRE))] += 1
+    print("Synthetic single-bit perturbations, max movement -> count:", dict(dist))
+    assert dist == {0:42, 1:6, 2:2, 3:14}
+
+    # Synthetic sums. The observed four alone come from the car.
+    observed = (131, 137, 135, 125)
+    k = bytearray(t.KAM[1]-t.KAM[0])
+    k[:t.RECORD] = t.record6(t.KIND_RESTORE, observed, 1, im[t.TEL6_DATA:t.TEL6_DATA+2])
+    e = boot(k)
+    assert four(e) == observed
+    advance(e, 32)
+    advance(e, 64, (80, -150, 0, -200))
+    off = t.T_SUMS-t.KAM[0]
+    sums = [int.from_bytes(e.kam[off+i:off+i+2], "little") for i in range(0, 8, 2)]
+    assert normal(sums) == (35277, 29568, 31565, 32768)
+    assert four(e) == observed and t.trim_steps(sums, observed, CENTRE, rule=t.RULE_13) is None
+    assert sums[0]-sums[1] >= t.RULE_13.dead
+    assert t.trim_near((132, 136, 135, 125), CENTRE, 6)
+    print("Limit test: sums and unchanged four", normal(sums), normal(four(e)))
+
+
+def desk(repo, path):
+    import m59img
+    import m59tel as t
+    original = path.read_bytes()
+    ledger = json.loads((repo/"ecu"/"tel_releases.json").read_text(encoding="utf-8"))
+    for number in ("11", "12", "13"):
+        spec = ledger[number]
+        im = bytes(m59img.shaped(original, spec["recipe"])[0])
+        digest = hashlib.sha256(im).hexdigest()
+        if digest != spec["sha256"]:
+            raise SystemExit(f"Unexpected image for R{number}")
+        print("R"+number, digest)
+    if digest != SHA:
+        raise SystemExit("Different R13. Use the reviewed revision.")
+    assert t.target_starts(im[t.TRIM_TARGET:t.TRIM_TARGET+8]) == TARGETS
+    with t.tel9(), t.target():
+        boundary_tests(im, t)
+    context_table(im, original, t)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--repo", type=Path, default=Path.cwd(), help="aqyecu checkout")
     parser.add_argument("--logs", action="store_true", help="read 138, 140, 141 and 142")
+    parser.add_argument("--original", type=Path, help="local original.bin for in-memory checks")
     args = parser.parse_args()
     if not __debug__:
         parser.error("Use normal Python with assertions enabled.")
@@ -324,6 +498,8 @@ def main():
     sys.path[:0] = [str(repo/"tools"), str(repo/"ecu")]
     quick_checks()
     source_model()
+    if args.original:
+        desk(repo, args.original.resolve())
     if args.logs:
         logs(repo)
 

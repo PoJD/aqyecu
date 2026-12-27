@@ -7,9 +7,9 @@ Six findings await independent response. [Replay](A022-replay.py) · [Reviewed f
 - [A022.1](https://github.com/PoJD/aqyecu/blob/main/docs/audit/engine-health/A022-R13.md#L29) · Report how the load mask changes the paired estimates and the usable sample. Preserve the planned primary rule.
 - [A022.2](https://github.com/PoJD/aqyecu/blob/main/docs/audit/engine-health/A022-R13.md#L68) · Identify lost first-block coverage and check retained state independently of the current setting.
 - [A022.3](https://github.com/PoJD/aqyecu/blob/main/docs/audit/engine-health/A022-R13.md#L78) · Show the absolute and relative limits, directional headroom and evidence for a blocked trim request.
-- [A022.4](https://github.com/PoJD/aqyecu/blob/main/docs/audit/engine-health/A022-R13.md#L97) · Define and test the trim boundary at STAND, RESTORE and TRY, including a coincident 64th sample.
-- [A022.5](https://github.com/PoJD/aqyecu/blob/main/docs/audit/engine-health/A022-R13.md#L113) · Determine what is observable beyond the fault page and separate filing, retention and retrieval.
-- [A022.6](https://github.com/PoJD/aqyecu/blob/main/docs/audit/engine-health/A022-R13.md#L123) · Record the R13 partial-sum model against C62 and assess the cost of guarding the window.
+- [A022.4](https://github.com/PoJD/aqyecu/blob/main/docs/audit/engine-health/A022-R13.md#L97) · Decide whether an old window may finish on the acceptance pass for STAND, RESTORE and TRY. Test the agreed behaviour at 63/64.
+- [A022.5](https://github.com/PoJD/aqyecu/blob/main/docs/audit/engine-health/A022-R13.md#L122) · Separate the verified Bosch writer from monitor qualification, retention and diagnostic retrieval.
+- [A022.6](https://github.com/PoJD/aqyecu/blob/main/docs/audit/engine-health/A022-R13.md#L148) · Record the R13 model and emulator results against C62 and assess the cost of guarding the window.
 
 ## [A021 · Follow-up](A021.md) · 2026-12-27
 
