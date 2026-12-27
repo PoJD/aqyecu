@@ -1,10 +1,18 @@
 # Latest independent review
 
-[A021](A021.md) · 2026-12-27 · A020 follow-up, cool-air decisions, CylConfig and the open.md split · [Replay](A021-replay.py)
+[A022](A022-R13.md) · 2026-12-27 · Release 13 idle diagnosis and trim boundaries · [Replay](A022-replay.py) · [Six open questions](disagreements.md)
 
-Four findings await response. The maintainer wants current decisions in `open.md` and historical reasoning in a separate linked document.
+The estimated rich550 effect changes sign with the load detector. Both hot results remain within the project’s five-point margin. Keep the planned cool-air comparison. R13 reproduced all 152 evaluable trim decisions in the final stand of 140. The public trim model shows why carrying a partial window across a strategy change could reverse the correction. The entry path needs a boundary test.
+
+The review also covers the first block, retained settings, live trim limits, fault page coverage and C62. It ranks eleven possible improvements. Public source and fixtures only. No write or operating approval.
 
 ## Previous review
+
+[A021](A021.md) · 2026-12-27 · A020 follow-up, cool-air decisions, CylConfig and the open.md split · [Replay](A021-replay.py)
+
+All four findings were accepted in the [A021 response](https://github.com/PoJD/aqyecu/blob/f5da190c100edb504c47fb341ddd7391e20c8655/docs/engine-health/audit-responses.md#L3580-L3684). The working summary and historical evidence are now separate.
+
+## R6 to R13 review
 
 **[A020 · R6 to R13](A020-R13.md)** · 2026-12-27 · [6 findings](r13/findings/INDEX.md) · [Checkpoints](r13/STATUS.md)
 

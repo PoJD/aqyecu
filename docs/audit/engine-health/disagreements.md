@@ -1,6 +1,19 @@
 # Review questions
 
+## [A022 · Release 13 idle diagnosis and trim boundaries](A022-R13.md) · 2026-12-27
+
+Six findings await independent response. [Replay](A022-replay.py) · [Reviewed f5da190c](https://github.com/PoJD/aqyecu/commit/f5da190c100edb504c47fb341ddd7391e20c8655)
+
+- [A022.1](https://github.com/PoJD/aqyecu/blob/main/docs/audit/engine-health/A022-R13.md#L29) · Report how the load mask changes the paired estimates and the usable sample. Preserve the planned primary rule.
+- [A022.2](https://github.com/PoJD/aqyecu/blob/main/docs/audit/engine-health/A022-R13.md#L68) · Identify lost first-block coverage and check retained state independently of the current setting.
+- [A022.3](https://github.com/PoJD/aqyecu/blob/main/docs/audit/engine-health/A022-R13.md#L78) · Show the absolute and relative limits, directional headroom and evidence for a blocked trim request.
+- [A022.4](https://github.com/PoJD/aqyecu/blob/main/docs/audit/engine-health/A022-R13.md#L97) · Define and test the trim boundary at STAND, RESTORE and TRY, including a coincident 64th sample.
+- [A022.5](https://github.com/PoJD/aqyecu/blob/main/docs/audit/engine-health/A022-R13.md#L113) · Determine what is observable beyond the fault page and separate filing, retention and retrieval.
+- [A022.6](https://github.com/PoJD/aqyecu/blob/main/docs/audit/engine-health/A022-R13.md#L123) · Record the R13 partial-sum model against C62 and assess the cost of guarding the window.
+
 ## [A021 · Follow-up](A021.md) · 2026-12-27
+
+All four accepted in the [A021 response](https://github.com/PoJD/aqyecu/blob/f5da190c100edb504c47fb341ddd7391e20c8655/docs/engine-health/audit-responses.md#L3580-L3684).
 
 - A021.1 · Define exclusive cool-band decisions and precision before interpretation.
 - A021.2 · Separate clipping from uniqueness and correct the digit sums.
