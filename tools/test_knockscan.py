@@ -119,7 +119,7 @@ class Synthetic(unittest.TestCase):
 
 
 class Gate(unittest.TestCase):
-    """`86`, 17/12/2026: the corner's first 020 (open.md S4, *By events*)."""
+    """`86`, 17/12/2026: the corner's first 020 (refuted.md D21, *By events*)."""
 
     LOGS = ("vcds-gate-014-003-020.csv", "vcds-gate-way-014-003-020.csv",
             "vcds-gate-work-014-003-020.csv")
@@ -237,7 +237,7 @@ class Cells(unittest.TestCase):
 
 
 class GateCells(unittest.TestCase):
-    """`gate`'s three logs by cell: what open.md S4 and plan.md quote."""
+    """`gate`'s three logs by cell: what refuted.md D21 and plan.md quote."""
 
     @classmethod
     def setUpClass(cls):

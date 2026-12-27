@@ -99,7 +99,7 @@ detection, which is no cure — *the owner*).
 this ECU brought to this engine over all of its running, and not
 everything has to learn by itself — some things are simply changed in the
 flash). The eleven drives on the ECU's frame were read by engine speed and
-load for it (`engine-health/open.md` S4, *The whole range on the frame*;
+load for it (`engine-health/refuted.md` D21, *The whole range on the frame*;
 S3, *Off the idle on the frame*; S5; `engine-health/lambda-adaptation.md`,
 *The loop by engine speed and load*). **What the data carry, strongest
 first**: the fuel maps from 1,480 rpm,
@@ -177,7 +177,7 @@ S30; S31) and `ecu/README.md` (five sections from *When the fuel is injected* on
   worked on.
 - **Gone through and in order, nothing to change**: full throttle, the cruise, the
   injectors, the probes, the air path, the start and the warm-up
-  (`engine-health/open.md` S4, *The whole range gone through*).
+  (`engine-health/refuted.md` D21, *The whole range gone through*).
 
 **Gone through again with release 12 driven, 25/12** (*the owner*: the result
 being good, the research of 24 and 25/12 read again with the emulator and every
@@ -234,7 +234,7 @@ that the converter asks for "the image's own" and is not rebuilt for an image's 
 default — **canfuel's 9.1**, cut with it, which also has the display's 1 and 9.
 
 **Read on release 13's drive, 26/12 night** (`139`–`142`; `engine-health/open.md` S1,
-*Release 13's stop*, S4, *Release 13's drive*). The three calmest stops on file, all
+*Release 13's stop*, `refuted.md` D21, *Release 13's drive*). The three calmest stops on file, all
 eight predictions as written; the trim inside its room. **Tried and closed**: the
 injection's end (nothing with the four level) and the probe's threshold (0.08 % of
 mixture at 550 mV) — *Declined, settled or tried*, below; **the injection's end closed
@@ -892,7 +892,7 @@ ranking.
 ### E12. The display off the idle — what the pages cannot say today
 
 *New 22/12, from the whole range read on the frame and the day's two
-drives on the display (`engine-health/open.md` S4, *The whole range on
+drives on the display (`engine-health/refuted.md` D21, *The whole range on
 the frame*; S3, *Off the idle on the frame*).* Three figures mislead or
 are missing once the car moves; each needs program memory (E7).
 
@@ -1004,7 +1004,7 @@ that goes to `raw-captures` until the owner says so.
 
 ### F9. The whole range in one tool — `enginemap.py`
 
-*New 22/12.* The reading of 22/12 (`engine-health/open.md` S4, *The whole
+*New 22/12.* The reading of 22/12 (`engine-health/refuted.md` D21, *The whole
 range on the frame*; S3; S5; `lambda-adaptation.md`) was made with scratch
 scripts on `ecuframe.read_both()`, `misfthreshold.rises()` and
 `tipinscan.read()`. Kept as one tool and run by `aftercapture.py`, every
@@ -1036,7 +1036,7 @@ in `ecuframe.py --faults`, in `ecuclear.py`'s listening and on the live
 page**: the tests complete and the tests left. **Read since** (24/12,
 `94`–`132`): a write opens them all (`6D`) and its first drive completes every one
 but bit 3, **the secondary air's**, which has stood open since `94` for want of a
-cool start on a kept memory — no fault (`engine-health/open.md` S4, *The whole
+cool start on a kept memory — no fault (`engine-health/refuted.md` D21, *The whole
 range gone through*). *Not read*: the other bits against the label's digits.
 
 ### F11. The ECU at the desk driven by a recording
@@ -1320,7 +1320,7 @@ is ever made for another reason**, by what it would give:
   none in the first two pulls, then cylinder 3 once in each — and the knock as it
   stands is acceptable to him**; he goes on watching it there, the knock control
   holding it 3 °CA at a time and back within seconds. Back only on his word, or on a
-  captured drive that reads like `136` (17 in 175 s). `engine-health/open.md` S4,
+  captured drive that reads like `136` (17 in 175 s). `engine-health/refuted.md` D21,
   *Release 13's drive*, *The night's pulls on the display*.
 
 **Tried on the car and closed, 26/12/2026 night** (`141`, `142`, release 13):
@@ -1438,7 +1438,7 @@ with its figures: [this file at 9dfa373](https://github.com/PoJD/aqyecu/blob/9df
   term) — read: the ECU handles the wheel as designed, the gate would silence
   counts he does not feel, and the trim's target at the wheel's term gave
   nothing in the replay (`ecu/README.md`, *Misfire detection*;
-  `engine-health/open.md` S4, *The pair's term*). The display's side is E12.
+  `engine-health/refuted.md` D21, *The pair's term*). The display's side is E12.
 - **The knock at part throttle** (was C26) — read: no cell of the map knocks;
   `103`'s 28 were three knocks and one stored value. The threshold for cylinder
   2's slot (`0xA0B5`, to 174 at 2,760–4,280 rpm) was an option for a second such

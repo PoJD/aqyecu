@@ -202,7 +202,7 @@ class Probe(unittest.TestCase):
 
 
 class ByTheIntakeAir(unittest.TestCase):
-    """`--knocks`' table by the intake air (open.md S4, *The knock by the
+    """`--knocks`' table by the intake air (refuted.md D21, *The knock by the
     intake air*)."""
 
     class Drive:
@@ -1737,7 +1737,7 @@ class Knocks(unittest.TestCase):
 class OneStoredValue(unittest.TestCase):
     """`103`, 21/12/2026: three knocks on cylinder 2 at 3,925 rpm in 5th,
     a fourth cut at the limit, and their 10.5 degCA put back at every
-    return over the control's load for three minutes (open.md S4,
+    return over the control's load for three minutes (refuted.md D21,
     *`103`'s spell read step by step*). The other three: two steps over
     lost frames at 2,527 rpm in 2nd, one at 5,971 rpm in a pull, one as
     the load left."""
@@ -1785,7 +1785,7 @@ class TheRunningEngine(unittest.TestCase):
     def test_the_knocks_stand_on_the_row_at_5000_rpm_in_fifth(self):
         """Twelve knocks and one stored value put back (020 has the
         same, `knockscan.py --cells`): cylinder 2 seven, 3 five; nine
-        of them at 4,800-5,300 rpm in 5th (open.md S4)."""
+        of them at 4,800-5,300 rpm in 5th (refuted.md D21)."""
         import knockbus
         import tipinscan
         found = ecuframe.knocks(self.rows)

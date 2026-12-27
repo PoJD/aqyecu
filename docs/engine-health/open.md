@@ -151,7 +151,7 @@ has them (`plan.md`, *`cyl2860`*).
 
 **020's fields are cylinders 1, 3, 4, 2** — the code keeps them in
 firing order, **taken as it stands** (*the owner*, 17/12 night: trusted
-over VCDS's label, no check on the car; S4, *Which cylinder a field
+over VCDS's label, no check on the car; `refuted.md` D21, *Which cylinder a field
 is*); it changes nothing on the map. **The hypotheses brought to the
 code's order the same night**: the top's knock is cylinder 3's, the
 idle's weak cylinder; September's retard cylinder 2's, the strongest;
@@ -199,7 +199,7 @@ lower, at times still 60 to 70, and anything else worth mending; the captures
   steps from stroke to stroke 15 % smaller within one stop** (*Before it*, below; S1,
   *The last tooth read on the car*).
 - **Gone through and found in order**: full throttle, the cruise, the
-  injectors, the probes, the transient fuel, the start and the warm-up (S4,
+  injectors, the probes, the transient fuel, the start and the warm-up (`refuted.md` D21,
   *The whole range gone through*; S1, *The first half minute of a cold
   start*). The jerk at a release is the drive's play taken up, not the fuel's
   cut nor the spark's table (S31, *reasoned*).
@@ -233,7 +233,7 @@ and the probe's threshold tried** (26/12, 20:35 the write, 20:57–23:05 `139`�
 - **The front probe at 100 a second shows no bad contact and no slow turn** (*the
   owner's* doubt of the corroded wiring; `refuted.md` C31): 40 and 60 ms across, no
   rest at the ECU's own 0.435 V with the loop closed, no spike.
-- **Five knocks in six pulls, on 2 and 3** (S4, *Release 13's drive*): one at
+- **Five knocks in six pulls, on 2 and 3** (`refuted.md` D21, *Release 13's drive*): one at
   4,800–5,300 rpm, where the spark went a step back, but none of that row's 55 s in
   air under 12 °C; three at 5,300–5,900 rpm, two of them in 26 s under 12 °C — one
   pull's last seconds, both (A020 K04.1).
@@ -300,7 +300,7 @@ A020).
   Knocks 4, the largest retard 3.0 °CA, on 3 — `140` counts 6 by that rule and `136`
   29). **The knock as it stands is acceptable to him, and is watched on the display**
   (*the owner*, 27/12); no step back at 5,600 rpm (`../proposals.md` C59, closed on
-  his word). S4, *The night's pulls on the display*.
+  his word). `refuted.md` D21, *The night's pulls on the display*.
 - **032** −6.25 / +7.81 % (page 6), as the evening before left it.
 - **The audit's A020, six findings, all accepted** (`audit-responses.md`): its scripts
   give its figures, and its figures are this file's own. What it changed here:
@@ -310,7 +310,11 @@ A020).
   a light load are `closedflag.py`'s now, 16 on `136` where one place had 15 (K03.2);
   a CylConfig with two digits at 1 or 9 does not name its four (`m59tel.display_fours`,
   K01.1). Nothing of the ECU or the converter is changed by it.
-- **No symptom and no hypothesis added, the ranking unchanged.**
+- **S4, the knock and cylinder 4 under load, closed at his word the same day**
+  (`refuted.md` D21): accepted and watched, not cured. Its column left every
+  hypothesis's table; H6, which explained it alone, explains nothing open now. **No
+  symptom and no hypothesis added; the ranking, re-read, unchanged** (S4 stood outside
+  it).
 
 **Before it — release 12's captured drive, and the injection's end tried ten and
 thirty teeth earlier** (25/12 21:34 to 26/12 00:17, `136`–`138`, 69 km; `idle-log.md`).
@@ -325,9 +329,9 @@ thirty teeth earlier** (25/12 21:34 to 26/12 00:17, `136`–`138`, 69 km; `idle-
   before and 2 for three more, 3 for two more and 4 for two less; the trim's reach is
   on its stop most of the time now (S1, *What the four ask for since release 12*).
 - **The knock in cold air came up**: 17 in 175 s at 4,800–5,900 rpm under 12 °C, all on
-  2 and 3, on the spark that had given two in 188 s; none in warm air (S4, *Release
+  2 and 3, on the spark that had given two in 188 s; none in warm air (`refuted.md` D21, *Release
   12's drive*). The first drive on which the row at 5,000 rpm is over his limit.
-- **Cylinder 4 pays for its fuel at a light load, with the A/C off as well** (S4, the
+- **Cylinder 4 pays for its fuel at a light load, with the A/C off as well** (`refuted.md` D21, the
   same place). The mixture in 5th level. An ordinary cold start is no rough one (S1,
   *The first half minute of a cold start*).
 - The fault page empty, no lamp with the engine running; 032 −1.56 / +4.69 → −5.47 /
@@ -350,7 +354,7 @@ stop** (25/12, about 03:14 the write, 03:23–04:39 `133`–`135`, 14 km; `idle-
 - **The stand after a write, done for the first time**: the idle's air learnt in eight
   minutes and five touches (`plan.md`, *After every write*). The venting valve's test
   passed on its gentler curve, the idle no rougher through it.
-- **Five pulls in cold air, one knock** (S4, *Release 12's first pulls*): on 2, 3 °CA
+- **Five pulls in cold air, one knock** (`refuted.md` D21, *Release 12's first pulls*): on 2, 3 °CA
   at 5,040 rpm in 5th. The air mass meter's state high (b7 191).
 - The fault page empty; 032 0 / 0 → −4.69 / +3.91 → −2.34 / +3.91. **No symptom and no
   hypothesis added, the ranking unchanged**: the law calms the idle, it names no cause.
@@ -369,7 +373,7 @@ of another, the A/C on for 21 minutes, a warm stop of ten.
   the idle's speed, fuel and air unmoved; the trim within two steps of its new
   centre and the four within 0.6 of a unit of their targets from the first
   minute (`120` 1.2).
-- **It has a price, on 4** (S4, *Release 11 read*): fed four steps less at a
+- **It has a price, on 4** (`refuted.md` D21, *Release 11 read*): fed four steps less at a
   light load, 4 runs rougher there and has more misfires counted, 1 fewer. The
   probe says level, the crank says 4 is weaker for it.
 - **Two knocks on 1** at about 4,090 rpm in air of 14 °C, half a second into a
@@ -385,14 +389,14 @@ closed at his word** (`refuted.md` D20).
 - **The load's cap as predicted** (*measured*): never under 150 from 4,000 rpm
   (the lowest 152.6), nine reopenings in 3rd and up from 4,000 rpm and none
   slow; the pulls, the idle's speed, fuel and air unmoved.
-- **The four cylinders burn alike at part throttle for the first time** (S4,
+- **The four cylinders burn alike at part throttle for the first time** (`refuted.md` D21,
   *The mixture by cylinder off the idle*): the front probe's ripple once a
   cycle from 10.0 mV to 0.5 ± 0.4 on +3 / +2 / −1 / −4, **kept**. **What it
   took corrects what was read on 23/12**: off the idle the engine itself makes
   4 richer than 1 by three to four steps, not one — nearly the four to five of
   the idle; 2 and 3 are level by themselves. H7's one injector, 4's, is a
   *possible* again beside less air into 4 (H7, H2; no mark changed).
-- **The spark at full throttle found and not kept** (S4, *The spark over
+- **The spark at full throttle found and not kept** (`refuted.md` D21, *The spark over
   CAN*): two steps earlier at 4,000 and 4,600 rpm and one at 5,000 hold his 0.3
   knocks a 10 s in cold air, two more are over it; in air of 30 °C one knock at
   4,572 rpm. **His word: both into the next image, the warm air answered by the
@@ -517,7 +521,7 @@ thousand and the four 2.0 to 2.6.
 
 **The whole engine read on the frame, and two drives on the display**
 (22/12, *the owner's request*: all of the running, the misfires too, not
-the idle alone; S4, *The whole range on the frame*; S3, *Off the idle on
+the idle alone; `refuted.md` D21, *The whole range on the frame*; S3, *Off the idle on
 the frame*; S5; `lambda-adaptation.md`, *The loop by engine speed and
 load*). *Measured* on the eleven drives with 0x6B0: **under load nothing
 misfires** — every count with the car moving came at `A6` under 48, most
@@ -525,7 +529,7 @@ as the pedal is released, on 1 and 4; **the roughness the display shows
 off the idle carries the crank wheel's pair** (1 and 4 over nought, 2
 and 3 under, with the fuel cut too), and what stands under it is **4
 rougher than 1 and 3 rougher than 2 under load, two to four per cent of
-a stroke, the same on both fuel splits** — S4's third part, not a new
+a stroke, the same on both fuel splits** — S4's third part (`refuted.md` D21), not a new
 symptom; **the lambda controller stands within 2 % of nought in every
 cell of engine speed and load**, so the fuel's shape is right and what
 is off is its two constants (032 **−7.81 / +8.59** on the display at
@@ -570,7 +574,7 @@ the warm idle +1.0 % — and the ECU's own fault limits are ±22.7 and
 ±17.2 %, not VW's ±10 (`lambda-adaptation.md`, *Where it stands*).
 
 **The mixture by cylinder off the idle, read for the first time** (23/12,
-at the desk, on six drives; S4, *The mixture by cylinder off the idle*):
+at the desk, on six drives; `refuted.md` D21, *The mixture by cylinder off the idle*):
 it is the fuel maps' own rows that part the cylinders there, 3 and 4 up
 to 3 % richer; ~~the engine adds about a step, where at the idle 4 reads 4
 to 5 richer than 1~~ — *three to four, read by the search of the same night
@@ -578,7 +582,7 @@ to 5 richer than 1~~ — *three to four, read by the search of the same night
 driving, 23–24/12.
 
 **What the spark at full throttle still has in it** (23/12, at the desk, off
-the ECU's own maps; S4, *How far from the best the spark stands*): 7 to 9
+the ECU's own maps; `refuted.md` D21, *How far from the best the spark stands*): 7 to 9
 steps to the spark the ECU holds to be the best at 4,000–5,400 rpm in cold
 air, a step worth 0.3 to 0.5 % of torque and less towards the best. **Two
 of them can be had within his 0.3 knocks a 10 s, one at 5,000 rpm** (above).
@@ -606,7 +610,7 @@ association over whole sets, not one byte moved alone):
 — the owner's question about 4: it goes the same way too.
 
 **The knock in warm air** (`109`, the pulls on the intake at 66 → 10 °C;
-S4, *Warm intake air on release 6*): **from 30 °C 18 s at 4,800–5,900
+`refuted.md` D21, *Warm intake air on release 6*): **from 30 °C 18 s at 4,800–5,900
 rpm without a knock, 9.84 a 10 s before release 3's row** — the band
 that row had not been read in, and too few seconds of it to hold to his
 0.3 a 10 s (no knock in 18 s leaves up to 1.7); one knock at full throttle
@@ -624,7 +628,7 @@ under 12 °C (46.5 s), at 12–20 °C (41.5 s) nor at 20–30 °C (25.5 s)**,
 where the six captures before had 0.11, 0.97 and 2.92 a 10 s; 30 °C
 and over not reached (the warm stop cut to 8 minutes on his word).
 **The spark is the map's** at the pulls — the main map less the
-intake-air map's steps, within a step in 98 % (S4, *Release 3 read*).
+intake-air map's steps, within a step in 98 % (`refuted.md` D21, *Release 3 read*).
 **The twelve `--expect` of the idle and full throttle** (`check 103
 --before 101`): eleven as predicted; **the advance at the idle against
 it** (10.2° for 9.0°, +2.3) — **`101`'s warm intake air, not the row**
@@ -654,8 +658,8 @@ drive was mostly there. **New: 29 knocks on cylinder 2, 28 at part
 throttle** (`103`, mostly 5th at 3,000–4,000 rpm after the pulls,
 the retard held at 9–10.5 °CA; *the owner* saw it on the MFD too, also
 at small load; **read step by step 22/12: three or four knocks and one
-stored value put back at each return**, S4) — not the row, which only lowers the spark from 4,500
-rpm; new on this drive (S4, *Release 3 read*). The warm stop by the
+stored value put back at each return**, `refuted.md` D21) — not the row, which only lowers the spark from 4,500
+rpm; new on this drive (`refuted.md` D21, *Release 3 read*). The warm stop by the
 mark and the ECU (8 min): **1 +0.5, 3 +5.4, 4 +0.5, 2 −6.4 %**, 2 the
 roughest by the ECU too, 3's weak strokes 1.6 a thousand, the ECU's
 misfires 1 3, 2 3, 3 0, 4 5 over the stop (1.4 a minute). The lamp only at the bulb
@@ -710,7 +714,7 @@ in the factor's path moved nothing at the idle or at full throttle.
 **032's idle cell followed the sets' sums**: −4.69 → −2.34 % over F's
 stop (its bytes 2.3 % short of the others'), back to −5.47 over B's
 (`lambda-adaptation.md`). Knock: none on the base, 2 on A, 4 on F, **18
-on B's drive** (10 on cylinder 2, 6 on 3; S4). The lamp only at the bulb
+on B's drive** (10 on cylinder 2, 6 on 3; `refuted.md` D21). The lamp only at the bulb
 check, the fault page empty throughout; **two puffs from the
 exhaust on F's stop — S2, gone since the fuel maps, back on the
 factory's split** (*the owner*; S2). 158,168 → 158,221 km. **The
@@ -721,7 +725,7 @@ candidates, ranked*, *Re-read 21/12, set F*).
 
 **Read again at the desk, 21/12 — the knock by the intake air** (*the
 owner's question*: is the knock about 5,000 rpm still too much — he saw
-cylinder 2 retard to about 9 °CA on the night's drives, in 3rd too; S4,
+cylinder 2 retard to about 9 °CA on the night's drives, in 3rd too; `refuted.md` D21,
 *The knock by the intake air*). On the six frame captures on `wot4`'s
 maps full throttle at 4,800–5,900 rpm knocked **0.11 times a 10 s with
 the intake air under 12 °C, 0.97 at 12–20 °C, 2.92 at 20–30 °C and 9.84
@@ -858,7 +862,7 @@ largest of the four from its 28th minute, while 1 rose to +6.2 % — on
 `94` 2 led the deficit over the last ten minutes too (S1, *`cyl2860`
 read*); watched, nothing concluded on one stop. The lamp only at the
 bulb check, the fault page empty throughout; sixteen pulls, the meter
-high, **no knock** (none held in 5th; S4); 032 from 0 / 0 (the write's
+high, **no knock** (none held in 5th; `refuted.md` D21); 032 from 0 / 0 (the write's
 reset) to −4.69 / +6.25. **The ranking unchanged.**
 
 **And before — `…-wot4-tel4` written and read** (`96`, 19/12 late
@@ -887,7 +891,7 @@ pedal gesture cleared it** — the clearing at the code's new place, and
 evening; `idle-log.md`): **the knock held in 5th as predicted** —
 4,800–5,300 rpm 65.8 s, one knock, **0.15 a 10 s** (`91` 1.03, the
 prediction 0.3–0.6), three knocks over the drive by the frame, every
-one on cylinder 2 (S4, *The row at 5,000 rpm by gear*); 003.4 at full
+one on cylinder 2 (`refuted.md` D21, *The row at 5,000 rpm by gear*); 003.4 at full
 throttle 21.8–22.5° at 5,000 rpm as the map's line said. **The second
 frame came and is VCDS's** field by field but for 003.4 at a standing
 idle, where VCDS reads another cell (`ecu/README.md`, *The second
@@ -918,13 +922,13 @@ catches 94–100 % of the frames at the idle, under half above 4,000
 rpm. **The seven `--expect` as predicted** on the nine-minute warm
 stop of `91`: by the mark **1 −1.1, 3 −3.4, 4 −0.2, 2 +4.7 %**; the
 ECU's misfires there 1 4, 3 4, 4 1, 2 0, 014's seven rises 1 4, 3 3
-(S1, S3). **The knock** (S4, *`…-tel2` read*): **ten knocks and one
+(S1, S3). **The knock** (`refuted.md` D21, *`…-tel2` read*): **ten knocks and one
 stored value put back at 4,800–5,300 rpm in about 105 s (1.0 a 10 s;
 `88` 0.35)**, nine of them in **long holds at about 5,000 rpm in
 5th** — the first pull, into the wind (*the owner*), and four more
 (722, 982, 1,129, 1,193 s) — **two in the pulls in 3rd and 4th**;
 cylinder 2 seven, cylinder 3 five over the drive by the frame, 1 and 4
-none. **By gear** (19/12, *the owner's question*; S4, *The row at
+none. **By gear** (19/12, *the owner's question*; `refuted.md` D21, *The row at
 5,000 rpm by gear*): the knock is that row's own and comes with the
 time held on it — in 5th at 4,800–5,300 rpm **0.32 a 10 s on the
 original's row (`85`), 1.15 on `wot3`'s** (`87`, `88`, `91`), by the
@@ -940,7 +944,7 @@ night: the frame with the ignition on alone), `wot3b` (`88`: the
 fuel and the gate staying by their rules; a richer bias at the idle
 dropped, `refuted.md` C39), `wot3` (`87`: none from 5,900 rpm, the
 corner staying), `gate` (`86`) and `image` (`85`), and the bus readings
-of 18/12 (the knock through the pulls, S4; the hesitation after an
+of 18/12 (the knock through the pulls, S4 then, `refuted.md` D21; the hesitation after an
 upshift, S32 later, `refuted.md` D18, D20) — stand in the evidence of their
 symptoms below and in `idle-log.md`; this paragraph as it was written
 each day: [open.md at 27bb6c3](https://github.com/PoJD/aqyecu/blob/27bb6c3/docs/engine-health/open.md).
@@ -995,7 +999,9 @@ no longer happen since the throttle model's fit, "maybe placebo"; D18) —
 **S12 reopened 22/12 as the jerking at a light pedal and closed 23/12 at
 his word, releases 7 and 9 having taken it out (D19)**; the hesitation
 after an upshift, S12's from 18/12 and S32 from 23/12, **closed 24/12 at his
-word, the load's cap raised in release 10 (D20)**; **S8
+word, the load's cap raised in release 10 (D20)**; **S4, the knock
+control's retard and cylinder 4 under load, closed 27/12 at his word: the
+knock as it is acceptable, watched on the display (D21)**; **S8
 the top end** (closed 4/10, reopened and closed again 17/12 at his
 word, D3: on `wot3` no knock from 5,900 rpm, none at the limiter, the
 pull cleaner to him; the sound above 6,000 rpm, he says, probably the
@@ -1217,15 +1223,11 @@ the load, 16/12)**; H4's form, the coil 2 and 3 share, set aside 17/12
   idle calms*), S11 a hiss at the back (the throttle's own air, or H2),
   S14 bangs on an unblipped downshift and on engine braking (the garage
   found nothing, 8/12).
-- **The knock control's field 4 — cylinder 2 by the code**: S4 retard
-  on field 4 (field 2, cylinder 3, beside it at the limiter and in
-  every pull to the top on `gate`; on `wot3` none from 5,900 rpm and
-  none at the limiter); S5 field 4 high in 026 in neutral — and with
-  the fuel cut while driving (22/12); **by the display 7 knocks on each
-  of 22/12's two drives, none in the first's one pull, the second
-  without a pull** (*the owner*; S4's, his decision); 8w kept for
-  later.
-  **The fields run in firing order — 1, 3, 4, 2** (above; S4,
+- **The knock window of field 4 — cylinder 2 by the code**: S5, field 4
+  high in 026 in neutral — and with the fuel cut while driving (22/12);
+  8w kept for later. **The knock itself, S4, is closed 27/12**
+  (`refuted.md` D21).
+  **The fields run in firing order — 1, 3, 4, 2** (above; `refuted.md` D21,
   *Which cylinder a field is*). *Until 17/12 this read "the cylinder 4
   knock window" (`refuted.md` B).*
 - **The mixture**: S19 P0172 once, and 032's split — **ranked in
@@ -1279,7 +1281,7 @@ injectors', H23 the ECU's throttle model against the new throttle body.
 **The closed throttle's flag, the counts off the idle and the code**
 (22/12 evening, *the owner*: the proposals for the whole engine read
 together, the data and the ECU's code first, and could the counts off
-the idle be the jerk — S12 then, `refuted.md` D19; S3, *Off the idle on the frame*; S4;
+the idle be the jerk — S12 then, `refuted.md` D19; S3, *Off the idle on the frame*; D21 there;
 `../../ecu/README.md`, *The closed throttle's flag, and the spark it
 switches*). *Measured*: **the ECU's closed-throttle flag flips 3,629
 times in 127 minutes of driving on nine drives, 2,661 of them in 227
@@ -3269,7 +3271,7 @@ B, two steps
   heard*).
 
   **The target, were it the wheel's and not nought** (22/12, *the
-  owner's* question: 202 holds the crank wheel's own unevenness — S4,
+  owner's* question: 202 holds the crank wheel's own unevenness — `refuted.md` D21,
   *The pair's term with the fuel counter standing* — so is nought the
   wrong target, and what would the overrun's figures as the target have
   done to `IdleHealth`; a scratch script on `cylfuel.trim_replay`, not
@@ -4411,7 +4413,7 @@ with the ECU's frame, `90`–`134`, 46 of them, 355 minutes with the car moving;
   to 800–930 rpm in gear (eight of them on `100`, set F, seven cylinder
   3's: the idle's own), two others. **Outside `100`, 1 and 4 hold 47 of
   53** — the pair the roughness reads over nought with nothing burning
-  (S4, *The whole range on the frame*: +0.6 to +0.8 of a unit at
+  (`refuted.md` D21, *The whole range on the frame*: +0.6 to +0.8 of a unit at
   2,000–2,500 rpm), against a threshold of 4 to 5 at that load and a
   stroke's scatter of 1.1–1.2 (0.6–0.75 at `A6` 40–90). *Reasoned*: off
   the idle the count is the detection's margin at the load gate while
@@ -4436,7 +4438,7 @@ with the ECU's frame, `90`–`134`, 46 of them, 355 minutes with the car moving;
   9.75–12.75°, the roughness 4.0 to 5.2), a few at a steady pedal. **The reading above
   corrected**: the wheel's pair is not what brings 1 and 4 to the
   threshold — with the fuel on it is +0.25 to +0.36 of a unit at these
-  speeds, the correction applied (S4, *The pair's term*, *by the
+  speeds, the correction applied (`refuted.md` D21, *The pair's term*, *by the
   code*); what does was read as **the spark's step of 11 to 13° at the flip** (upheld in the main, below), a
   stroke's work gone and back between two firings at a load where the
   threshold is 4 to 5. *Not explained*: why 1 and 4. **A count here is
@@ -5043,1267 +5045,6 @@ with the ECU's frame, `90`–`134`, 46 of them, 355 minutes with the car moving;
   in neutral to about 3,500 rpm twice (`55`, `62`) — two stops, not a
   rule; watched.
 
-### S4. Knock retard on 020's field 4 (cylinder 2 by the code) — near the limiter on field 2 (cylinder 3) beside it — and cylinder 4 a little short under load
-
-*Condensed 2/12/2026 at the owner's request; every log's figures as they
-stood are in canfuel's [`fc201d5:docs/engine-health/open.md`](https://github.com/PoJD/canfuel/blob/fc201d5/docs/engine-health/open.md), this heading.
-Widened 12/11 (the owner's decision) by 2 at the limiter and by what 4
-gives under load.*
-
-⚠ **"Cylinder n" in this symptom's text is 020's field n — and the
-fields are cylinders 1, 3, 4, 2** (*Which cylinder a field is*,
-below): **field 4, the one that has retarded since September, is
-cylinder 2; field 2, the one that knocks at the top, cylinder 3;
-field 3 is cylinder 4.** Read in the code 17/12 night and **taken as
-it stands at the owner's word** — the code is trusted over VCDS's
-label; no check on the car is planned. The text below was written by
-field and is left so; what 4 gives under load, from the bus, is the
-real cylinder 4. **The sound above about 6,000 rpm at full throttle**
-is no longer read here (*the owner*, 17/12 evening, after `wot3`: he
-can hardly tell it apart, probably the engine's general noise at those
-revs; S8 closed, `refuted.md` D3).
-
-**What is seen.** Groups 020 and 022/023: cylinder 4 retards in steps up
-to 13.5–15 °CA, on tip-ins after a coast or a gearchange and on hard
-pulls, **never at idle**; within VW's 0–15 while driving (15.0, VW's
-limit, on 26/11 on tip-ins right after the pulls). Cylinders 1–3 read
-zero in almost every sample below 5,300 rpm. **The same on both maps**
-(3/11; the advance at 3,500 rpm 19.5° on both, `refuted.md` C33), on
-every set of leads and with the injectors swapped (17/11).
-
-**By speed** (full load, 014 at 80 % and over; the share of samples that
-retard — each knock's decay counted several times, *By events* below):
-
-| drive | 3,000–4,700 rpm | 4,700–5,300 rpm | above 5,300 rpm |
-|---|---|---|---|
-| 21/10 (`40`, the remap) | 4 31 %, to 11.2; 1 17 % | 4 40 % | 4 11 %, 1 22 % (few) |
-| 3/11 (the original map, two drives) | 4 in 1 of 72 | 4 46–47 %, to 6.0 | 4 45–93 %; 2, 3 under 10 % |
-| 12/11 (`49`) | **4 29 %, to 12.7** | 4 53 % | **4 84 %, 2 57 %** |
-| 17/11 (`54`) | 4 19 % | 4 30 % | **4 96 %, 2 44 %**, 1 28 %, 3 16 % |
-| 26/11 (`55`) | 4 24 %, to 12.0 | 4 40 % | **4 51 %, 2 51 %**, 3 22 %, 1 never |
-| 1/12 night (`58`) | 4 1 of 29 | none | 4 38 % |
-| 2/12 (`62`, eight pulls) | **4 28 %, to 9.0** | 4 26 % | **none in 24** |
-| 10/12 (the drive home, VCDS only, thirteen pulls, all high) | 4 5 %, to 2.2 | none in 27 | 4 16 %, to 4.5 |
-| **17/12 (`86`, `gate`: the corner +2.25–3° to 6,000 rpm, +1.5° above; the bus' throttle, not 014.2, sixteen pulls, all high)** | — | 4 21 %, 2 15 % (to 6.0), 1, 3 under 5 % | **5,300–6,000: 4 17 %, 2 8 %, 1 4 %; above 6,000: 2 90 % (to 6.0), 1 30 %, 4 25 %** |
-
-- **4's retard at 3,000–4,700 rpm stays on every drive**; **the top
-  band's retard on 2 and 3 comes and goes between drives** with nothing
-  changed at the sensors — *reasoned*: charge, fuel and air temperature
-  on the day rather than a fault, or the meter's state (below).
-- **Against the meter's two states** (9/12, *the owner's question*;
-  H23, *What the maxima follow*): above 5,300 rpm the four drives in the
-  low or middle state (`43`, `49`, `54`, `55`) retarded 1.7–8.7 °CA
-  summed (the four fields' mean retard), the four high ones (`40`, `42`,
-  `58`, `62`) 0.0–1.4 — apart, but four against four (p 0.03) with the
-  weather mixed in (`58` and `62` the two coldest drives; on 3/11 `42`
-  high and `43` low 1.4 against 1.7). *Reasoned*: a meter reading low
-  gives a lower load and the map more advance (003 at full throttle
-  1–2.5° more on the low drives, H23), so more for the knock control to
-  take back. The drive home of 10/12 (all pulls high): **0.60 °CA
-  summed** above 5,300 rpm, inside the high range. **The low state —
-  the ECU's cap on the load since 16/12** (H23, *The low state is the
-  load's cap*) — **has not been logged with 020 and will not be**:
-  `first3` left the plan 17/12 with the cap itself (`plan.md` Part 2 at 27bb6c3,
-  *The spark at the top*). **Read from the bus instead, 18/12** (*The
-  pulls 020 never rode*, below): a retard in 28 of 33 pulls on the
-  cap against 6 of 40 at the true load, on the images of 12–16/12.
-- **`gate` (`86`, 17/12), the first 020 on the fitted model and on the
-  spark's corner** (`plan.md` Part 2 at 27bb6c3, *The spark at the top*; every 020
-  sample set on the bus by its log's own offset, 768.4 and 3,810.9 s;
-  151 samples; 5–10 °C outside): by share, **4,700–5,300 rpm 1.1 °CA
-  summed**, **5,300–6,000 0.5**, **above 6,000 4.7** (2 in 18 of 20
-  samples, 2.2–5.2 °CA, 6.0 once); no cylinder near 12. The rule's
-  verdict on these shares ("2 above half the samples above 6,000 and 2
-  at 6 °CA twice — back by half") was **withdrawn 17/12 night**: shares
-  count each knock's decay, and both 6.0s were transients (*By events*).
-  003.4's medians by band 23.3 / 24.8 / 27.8 / 33.0° against 24.0 /
-  25.5 / 27.3 / 33.8 predicted (less the retard) — the corner reached
-  the engine. *Felt* (*the owner*, 17/12 night): the car pulled well to
-  the top, much like the earlier maps.
-- **By events — `gate` read again at the owner's objection** (17/12
-  night; *the owner*: up there it always retarded, on the original map
-  too. `tools/knockscan.py`; the code in `ecu/README.md`, *Knock
-  control*). **One detected knock is one step on its field — 3.0 °CA
-  from 5,000 rpm, 4.5 at 2,520–5,000 — given back 0.75 °CA about
-  every two seconds** (the logs agree: the commonest rise is 3.0 from
-  5,000 rpm, 85 of them, and 4.5 below, 50), so the shares above count
-  every knock four to six times. Counted instead as **rises** — a
-  field's retard higher than in the sample before, at full throttle
-  (003's throttle at 80° or over; the logs without 003 by the load field
-  at 75 % or over) — for fields 1 2 3 4, then the seconds of full
-  throttle in the band and all four fields a 10 s:
-
-  | day | 3,000–4,700 rpm | 4,700–5,300 | 5,300–5,900 | 5,900 and over |
-  |---|---|---|---|---|
-  | 21/10 (the remap) | 2 0 0 6, 47 s, 1.7 | 0 0 0 2, 12 s, 1.7 | none, 4 s | none, 1 s |
-  | 3/11 (the original map, two drives) | 0 0 0 1, 40 s, 0.3 | 0 0 0 8, 58 s, 1.4 | 0 0 0 2, 65 s, 0.3 | 0 1 1 1, 19 s, 1.6 |
-  | 12/11 | 1 0 0 12, 173 s, 0.8 | 1 2 1 14, 68 s, 2.6 | 1 8 1 11, 49 s, 4.2 | 1 3 2 3, 20 s, 4.5 |
-  | 17/11 | 2 0 1 5, 69 s, 1.2 | 3 5 1 8, 40 s, 4.3 | 1 2 2 3, 16 s, 4.9 | 1 4 0 1, 9 s, 6.7 |
-  | 26/11 | 0 0 0 14, 167 s, 0.8 | 0 5 2 8, 81 s, 1.9 | 0 3 1 4, 48 s, 1.7 | 0 7 4 4, 26 s, 5.7 |
-  | 1/12 | 0 0 0 1, 39 s, 0.3 | 1 1 0 1, 16 s, 1.9 | 0 0 0 1, 11 s, 0.9 | 0 0 0 4, 5 s, 7.4 |
-  | 2/12 | 0 0 0 4, 22 s, 1.9 | 0 0 0 1, 17 s, 0.6 | none, 18 s | none, 5 s |
-  | 10/12 | 0 0 0 2, 38 s, 0.5 | 0 0 0 1, 27 s, 0.4 | 0 0 0 1, 19 s, 0.5 | 0 1 0 0, 6 s, 1.6 |
-  | **17/12 (`gate`, three logs)** | **none, 41 s** | 1 3 1 4, 53 s, 1.7 | **0 0 0 2, 64 s, 0.3** | **1 9 1 1, 25 s, 4.8** |
-
-  **Read**: to 5,900 rpm `gate` — 2.25–3° over the original at the
-  pulls' load — knocks **no more than the original map did on any
-  day, and less than on most** (5,300–5,900 rpm 0.3 a 10 s against
-  0–4.9; none in 41 s at 3,000–4,700 is no finding on one drive).
-  **From 5,900 rpm its 4.8 a 10 s stands inside the original's 0–7.4**
-  (all with the load on its cap). What is `gate`'s own: **nine of its
-  twelve are field 2's and they come in five of the six pulls carried
-  there**, the first at 5,980–6,220 rpm with 003.4 at 30–34.5°; on the
-  original field 2 rose there 16 times in about 90 s over seven days.
-  **The two readings of 6.0 °CA were no knock at the top**: one the
-  first full-throttle sample after an upshift, at 5,040 rpm (a tip-in);
-  the other a full-throttle launch from a standing idle, 5,760 to 6,160
-  rpm inside one sample. *Reasoned*: the factory's map climbs about 7°
-  between its rows at 5,600 and 6,200 rpm, and this engine meets its
-  knock limit on field 2's cylinder on that climb, on the original map
-  and on `gate` alike — normal for this car, as the owner said; the
-  +1.5° of the rows at 6,200 and 6,520 rpm brings it about 130 rpm
-  sooner and into every pull, and the ECU then takes 3–5 °CA back from
-  that one cylinder, so those two rows buy nothing on it. Nothing in the
-  rows to 5,600 rpm asks for less spark (`plan.md` Part 2 at 27bb6c3, *The spark at
-  the top*).
-- **⚠ Which cylinder a field is — read in the code 17/12 night and
-  taken as it stands at the owner's word.** In the code the four
-  knock slots run **in firing order** and neither group re-orders
-  them, where block 202's handlers do re-order theirs: by the listing,
-  and by the sensor each slot is given (fields 1 and 4 on the sensor
-  whose fault is P0327, fields 2 and 3 on P0332's; G61 hears cylinders
-  1–2 and G66 3–4, *general*), **fields 1 to 4 are cylinders 1, 3, 4,
-  2** (`ecu/README.md`, *Knock control*). So **the cylinder that has
-  retarded since September is 2**, the strongest at a warm idle — not
-  odd for knock (*general*: the cylinder that fills and burns best
-  knocks first); **the one that knocks on the climb past 5,950 rpm is
-  3**, the idle's weak cylinder (S1, S3) — odd by that reasoning, and
-  what fits it is something of 3's own: the most deposit of the four
-  (the borescope's 3 > 4 > 2 > 1; H13) or a valve of 3 that runs hot
-  because it does not seat cleanly (H1; *general*, weak); not shown — 3
-  knocks only from about 5,900 rpm, where no other reading looks at it.
-  **Cylinder 4 (field 3) and cylinder 1 almost never retard**, so 4's
-  2–4 % short under load (below) stands apart from knock; **S5's high field is cylinder 2's**, on G61 with cylinder
-  1, and G66 — looked into and torqued for "4" (8w) — hears fields 2
-  and 3. *Against it*: VCDS's label calls 022's fields cylinders 1–2
-  and 023's 3–4. An injector off would not check it (*measured*, 17/12
-  night: 026's levels follow engine speed, not the charge); one knock
-  sensor's plug off would (`plan.md` Part 2 at 27bb6c3, *The spark at the top*).
-  **It is not checked, and the code is taken as it stands** (*the
-  owner*, later the same night): which cylinder knocks changes nothing
-  on the map — one spark map serves all four, and the control holds
-  each cylinder by itself — and the label has misled before; no knock
-  sensor test, no check of the order. **From 17/12 night the documents
-  name the fields' cylinders by the code**; the fit tables and the
-  ranking untouched (S4 stands outside the idle's ranking).
-- **The owner's aim, and what he hears — his second word, 17/12
-  night.** The ECU is to be made right for this car on this petrol;
-  the original map is no yardstick: where it knocked above 6,000 rpm
-  the spark comes out, under the original, until nothing knocks. **His
-  third word, the same night**: no knock anywhere, and the whole range
-  of engine speed made right, even where that is consumption more than
-  power; which cylinder knocks does not matter to him. The sound above
-  about 6,000 rpm he took that night for probably pinking; **on `87`
-  the rises at the top went with the spark** — none from 5,900 rpm over
-  eight pulls — so it was knock, but his ear could not tell the sound at
-  speed (*`wot3` read*, below), and **17/12 evening** he can hardly tell
-  a difference — probably the engine's general noise; no longer part of
-  this symptom. **21/12, on release 3's drive** (*owner*): above 5,000
-  rpm it pulled as before, **the sound probably cleaner** — so he now
-  thinks he knows what knock sounds like at high revs; on that drive
-  (`103`) full throttle at 4,800–5,900 rpm held no knock by the frame
-  (*Release 3 read*, below). **The sound stays out of this symptom**
-  (*the owner*, 21/12: no need; the knock is read on the frame and the
-  MFD).
-- **The whole map by cell — where it knocks at all** (17/12 night.
-  `tools/knockscan.py --cells`: every pair of 020 samples in a cell
-  of engine speed by the spark map's load `A6`, the load from 003's
-  air; **a rise is a knock only when the control was awake before it
-  and the next sample still holds it** — a value gone by the next
-  sample is the region's stored retard put back, and a rise as the
-  throttle opens is what the cylinder still held, shown again:
-  `ecu/README.md`, *Knock control*). **`gate`, 110 min of 020 beside
-  003 on its three logs**: 20 knocks, by field 2 / 10 / 1 / 7, one
-  value put back, seven re-entries.
-
-  | full throttle (`A6` 110 and over) | s | knocks 1 / 2 / 3 / 4 | a 10 s |
-  |---|---|---|---|
-  | 3,800–4,300 rpm (the map's row at 4,000) | 19 | none | 0 |
-  | 4,300–4,800 (4,600) | 18 | none | 0 |
-  | 4,800–5,300 (5,000) | 50 | 1 / 1 / 0 / 3 | **1.0** |
-  | 5,300–5,900 (5,600) | 66 | 0 / 0 / 0 / 2 | 0.3 |
-  | 5,900 and over (6,200, 6,520) | 27 | 1 / 9 / 1 / 1 | **4.4** |
-
-  **Under 4,800 rpm, with the control awake (`A6` 50 or over): 13.1
-  minutes and one knock** (field 4, 1,880 rpm, `A6` 57). So on `gate`
-  the engine knocks at full throttle from about 5,000 rpm and nowhere
-  else — in air of 5–10 °C, on one day. **Before the fit** (the seven
-  logs that hold 003 beside 020, from 25/9 on, 163 min): 36 knocks, 5 /
-  2 / 1 / 28; under 4,800 rpm above the gate 16 in 29.7 min, **5.4 a 10
-  min**, eleven of them field 4's and five field 1's — the two fields of
-  one sensor — and 71 re-entries on those two. *Reasoned*: under the cap
-  the fit does not move `A6`, so at part load the map is read where it
-  was; what differs is the season and the repairs since. The low and
-  middle speeds are not short of spark against this car's knock limit —
-  in the autumn they stood on it, on field 4 — and **nothing is added
-  there** (`plan.md` Part 2 at 27bb6c3, *The whole map by cell*). **Under `A6` 50
-  the control is deaf** (the code), so nothing on the car shows a better
-  spark there.
-  **`wot3`** (the same night, *the owner*: written before the drive
-  home) takes the two stretches that knock: the cap at the top and
-  the row at 5,000 rpm two steps back.
-  **`wot3` read** (`87`, 17/12 evening; 52 min of 020 beside 003 on
-  two logs, nineteen pulls by the bus' count, the intake air 9–32 °C,
-  9 °C in the pulls to the top): **three knocks in all** — field 1 at
-  1,500 rpm `A6` 52, field 3 at 2,940 rpm `A6` 108, field 2 at 5,860
-  rpm `A6` 126 — one re-entry, nothing put back.
-
-  | full throttle (003's throttle 80° and over) | s | pulls | knocks 1 / 2 / 3 / 4 | a 10 s | `gate` | forecast |
-  |---|---|---|---|---|---|---|
-  | 1,500–3,800 rpm | 58 | 14 | none | 0 | none in 38 s | none |
-  | 3,800–4,300 | 17 | 9 | none | 0 | 0 | — |
-  | 4,300–4,800 (the row at 4,600) | 21 | 14 | none | 0 | 0 | none |
-  | 4,800–5,300 (5,000) | 38 | 12 | none | **0** | 1.0 | 1, 2, 3 silent; 4 0.4–1.0 |
-  | 5,300–5,900 (5,600) | 47 | 12 | 0 / 1 / 0 / 0 | 0.2 | 0.3 | 0.5 or under |
-  | 5,900 and over (6,200, 6,520) | 31 | 8 | none | **0** | 4.4 | under 1; 2 in one pull at most |
-
-  Under 4,800 rpm with the control awake, two knocks in the drive
-  (forecast two or fewer). **Every figure met or better**; field 4 on
-  the row at 5,000 rpm, forecast to stay, was silent — 38 s, under
-  the 40 s the rule judges. **003.4 at full throttle**: 21.2 / 24.3 /
-  27.6 / 30.3° at 4,500–5,000 / –5,500 / –6,000 rpm and over (`gate`
-  22.8 / 24.9 / 28.2 / 33.0; forecast 22.6 / 23.9 / 26.8 / 29 or
-  under), **flat at 30.75° from 6,200 rpm** in every pull — the cap's
-  shape, 1.75° over its 29.0 by `ecu/README.md`'s rule (0.75 × the map
-  less 22.0°); at 5,600 rpm and `A6` 131 it reads 26.25°, 1.2° under
-  the rule. **Why, by the code** (`ecu/README.md`, *What 003.4 is, by
-  the code*): 003.4 is 0.75 × (the map + a curve on engine speed − 60),
-  the curve `0x0B6A6` 30 / 31 / 32 / 33 at 640 / 2,000 / 4,000 / 6,000
-  rpm, less the firing cylinder's knock retard, each lookup floored to
-  a step — **the map's 68 plus 33 is 30.75° exactly**, and every
-  full-throttle sample from 5,900 rpm on `87` reads it to the step; the
-  fit's −22.0° is the average below 6,000 rpm, where the samples stand
-  1–2 steps under the code's sum on `85`–`87` alike — **the load, as
-  `91` settled** (19/12: read at the ECU's own `A6` from the frame,
-  121 of 177 full-throttle samples with no retard stand on the sum
-  and 176 within a step; `A6` reckoned from 003's air reads 6 under
-  the ECU's own there and puts the same samples one or two steps
-  under; `ecu/README.md`, the same section). Nothing on the car is other than written: the cap
-  holds, its level is 30.75°, and the knock is gone at it. **His ear**:
-  the pull cleaner, a hair less power about 5,500 rpm, the sound above
-  6,000 rpm hard to tell at speed — no answer pull by pull (*owner*,
-  17/12 evening). So by the rule (`plan.md` Part 2 at 27bb6c3, *`wot3` read*)
-  **nothing steps; `wot3` stays**, and 020 rides once more at about
-  20 °C.
-  **`wot3b` read** (`88`, 18/12 night, about 1 °C outside; 62 min of
-  020 beside 003 on one log, twelve pulls, all high): **by `--cells`
-  ten rises in all — five knocks, one value put back, four
-  re-entries** — every knock on field 4 (cylinder 2) but one, field
-  3's 0.7 °CA cold.
-
-  | full throttle (003's throttle 80° and over) | s | pulls | knocks 1 / 2 / 3 / 4 | a 10 s | `87` | forecast |
-  |---|---|---|---|---|---|---|
-  | 1,500–3,800 rpm | 23 | 5 | none | 0 | 0 | none |
-  | 3,800–4,300 | 14 | 6 | none | 0 | 0 | — |
-  | 4,300–4,800 (the row at 4,600) | 23 | 7 | none | 0 | 0 | none |
-  | 4,800–5,300 (5,000) | 57 | 12 | 0 / 0 / 0 / 2 (and one put back) | **0.35** | 0 in 38 s | 1, 2, 3 silent; 4 0.4–1.0 |
-  | 5,300–5,900 (5,600) | 67 | 10 | 0 / 0 / 0 / 1 | 0.15 | 0.2 | 0.5 or under |
-  | 5,900 and over (6,200, 6,520) | 34 | 8 | none | **0** | 0 | under 1 |
-
-  The two on the row at 5,000 rpm are 4.5 °CA each at 4,960–5,000 rpm
-  (`A6` 136–137, 003.4 18.8–22.5°), the one at 5,600 3.0 °CA at 5,360
-  rpm; each decays in the four to eight samples the code gives it.
-  **Over `wot3`'s two drives the row at 5,000 rpm holds 2 knocks in 95
-  s, 0.21 a 10 s**; the top silent in 65 s over sixteen pulls. 003.4 at
-  full throttle 22.2 / 24.0 / 27.8 / 30.0° by band from 4,500 rpm
-  (`87` 21.2 / 24.3 / 27.6 / 30.3). **Under 4,800 rpm with the control
-  awake two knocks** (forecast two or fewer): field 3 0.7 °CA at 2,360
-  rpm cold, and **field 4 6.0 °CA at 2,320 rpm, `A6` 54** (940.8 s of
-  the log, about 1,069 s of the capture, 01:33:36) — **not at full
-  throttle**: the throttle at 19.5°, 15.6 g/s, 014.2 36 %, engine speed
-  climbing from 800 to 2,320 rpm in 4.5 s after a near-stall in gear
-  (014 rose 12 at 800–840 rpm just before), the throttle shut the next
-  second; what was left of it shows as 3.0 °CA twelve seconds on. That
-  is the 6.0 *the owner* saw live and took for a slow climb uphill at
-  full throttle: by 003 it was a part-throttle tip-in off a lugging
-  engine (*reasoned*: two 3.0 °CA steps under 2,520 rpm, or a stored
-  value put back; the next sample's lift hides which). **By the rule
-  as written** (`plan.md` Part 2 at 27bb6c3, *The spark at the top*: a row's
-  stretch of 40 s or more over 0.3 a 10 s gives a step) **the row at
-  5,000 rpm is over it by one knock on this drive alone (0.35 in 57
-  s) and under it pooled over the image's two (0.21)**; the rule did
-  not say which — **decided by the owner, 18/12 night: the row stays**;
-  if the 20 °C drive shows more knock, a new image then (`plan.md`
-  Part 2 at 27bb6c3, *`wot3b` read*) — **replaced 19/12, after `91`'s
-  holds in 5th, by `wot4`**, written that evening and read on `94`:
-  0.15 a 10 s held in 5th (*The row at 5,000 rpm by gear*, below).
-  **`…-tel2` read** (`91`, 19/12 night, the same maps; 30 min of 020
-  beside 003, twelve pulls by `knockbus.py`, all high; **the knocks by
-  the ECU's own frame**, 020's four retards every 40 ms, against 020 in
-  every one of 1,927 samples): **at 4,800–5,300 rpm and full throttle
-  ten knocks and one stored value put back in about 105 s, 1.0 a 10
-  s** (`knockscan.py --cells`: 113 s, 3 three, 2 seven) — **nine of
-  them in long holds at about 5,000 rpm in 5th**: the first pull, 82 s into the wind (*the owner*:
-  not comparable), and the holds at 722, 982, 1,129 and 1,193 s (gears
-  by `tipinscan.py`); **in the pulls in 3rd and 4th two** (cylinder 2
-  at 5,213 rpm, 3 at 6,038). 5,300–5,900 rpm one in about 75 s (3),
-  from 5,900 rpm one in about 19 s (3). Over the drive cylinder 2
-  seven, 3 five, 1 and 4 none — twelve knocks — and one stored value
-  of cylinder 2's put back (the frame's thirteen rises; 020 the same),
-  the largest 4.5 °CA. **Against `wot3b`'s 0.35 a 10 s on the same row** — the
-  holds in 5th are load the protocol's pulls in 3rd and 4th never gave
-  that row for so long (*reasoned*). **By the rule** (a row's stretch
-  of 40 s or more over 0.3 a 10 s) the row is over it; **the owner
-  decided on 18/12 that a new image waits for the 20 °C drive** — this
-  drive, at night in December, is his to weigh against that.
-- **The row at 5,000 rpm by gear — where the knock stands, and what a
-  step of spark does to it** (19/12, *the owner's question*: cylinder
-  2's retard at 5,000–6,000 rpm comes mostly in 4th and 5th, where the
-  engine stays longer, now and then in 3rd, never in 2nd — at which
-  engine speed? *Measured*: `tools/ecuframe.py --knocks`, every rise
-  of the frame's four retards with engine speed, `A6`, the gear and
-  the seconds the plate had been open; `tools/knockbus.py --gears`,
-  the same from b4 − b1 on the captures without the frame.)
-  **`91`, by the frame**: twelve knocks and one stored value put back
-  — cylinder 2's 4.5 °CA at 4,999 rpm (1,000.5 s), given back a step
-  every half second where a knock's step comes back after 1.7–2.4 s:
-  the knock map's region from 5,000 rpm entered again (`ecu/README.md`,
-  *Knock control*). **Eleven of the twelve stand at 4,851–5,380 rpm
-  and `A6` 138–143**, with 003.4 at 22.5–25.5° (24.0–24.8 in eight):
-  cylinder 2 seven — 4.5 °CA three times at 4,851–5,045 rpm, 3.0 four
-  times at 5,087–5,250 — and cylinder 3 four, 3.0 °CA at 5,074–5,380;
-  the twelfth is 3's at 6,019 rpm. At full throttle, the seconds
-  `knockbus.scan()` reads:
-
-  | `91` | 2nd | 3rd | 4th | 5th |
-  |---|---|---|---|---|
-  | 3,000–4,300 rpm | 2 s | 4 s | — | 19 s, none |
-  | 4,300–4,800 (the row at 4,600) | 1 s | 3 s | 1 s | 14 s, none |
-  | 4,800–5,300 (5,000) | 1 s | 4 s, none | 13 s, one (2) | **87 s, nine (2 six, 3 three): 1.03 a 10 s** |
-  | 5,300–5,900 (5,600) | 1 s | 6 s, none | 26 s, none | 41 s, one (3, at 5,380 rpm): 0.24 |
-  | 5,900 and over | 1 s | 5 s, none | 13 s, one (3) | — |
-
-  **When in a hold**: seven of the eleven with the plate open 14 s or
-  more, to 58 s; the first pull, in 5th from 3,222 rpm into the wind,
-  ran 38 s with none and knocked first at 5,045 rpm.
-  **The drives on the fitted model, by the bus** (a floor: no cylinder,
-  a retard grown in two steps counts twice, a value put back counts),
-  the row's stretch, 4,800–5,300 rpm at full throttle:
-
-  | the row at 5,000 rpm on load 130 / 140 | 5th | 4th | 3rd |
-  |---|---|---|---|
-  | the original's 60 / 58 (`85`) | 94 s, 3: **0.32 a 10 s** | 22 s, 1 | 10 s, 1 |
-  | `wot3`'s 62 / 60 (`87`, `88`, `91`) | 113 s, 13: **1.15** | 50 s, 2: 0.40 | 24 s, none |
-  | `gate`'s 64 / 62 (`86`) | 8.5 s, 3 | 22 s, 1 | 8 s, none |
-  | the original's again, `wot4` (`94`) | 66 s, 1: **0.15** | 26 s, 1 | 2 s, none |
-
-  In 2nd no knock on any of the six: `88`'s onset and step at
-  5,150–5,200 rpm (1,555.7 s) is the value 020 has as put back.
-  **Read** (*reasoned*): the knock is the row at 5,000 rpm's own —
-  none at 4,300–4,800 rpm in 56 s over `wot3`'s three drives, three
-  in 198 s on the row at 5,600's stretch (0.15 a 10 s by 020 and the
-  frame, two of them under 5,400 rpm) — and it comes with the time
-  held there: a pull in 3rd crosses the stretch in two seconds, a hold
-  in 5th stays twenty. **So the rule's stretch read on pulls in 3rd
-  and 4th alone (`87`, `88`: 0.21 a 10 s) under-read the row about
-  five times.** In 5th the rate about doubles with each step of spark
-  (0.32 to 1.15 over two steps, 1.9 a step; `gate`'s three in 8.5 s
-  the same way), as the rule assumed (*general*). `85` is one drive,
-  on its own night and on `fuel134`'s mask (cylinder 1 fed as well;
-  2 as now).
-  **The owner's own reading agrees** (19/12): mostly in 4th and 5th,
-  seldom in 3rd, never in 2nd; the display on the drive of 19/12
-  03:53 (the converter's 3.0, no capture) read DrvRetard 3.00 on
-  cylinder 2 and four knocks; the drive of 20/12 02:08 (the 4.0, on
-  `wot4`'s row) DrvRetard 3.00 on cylinder 2 again and one knock.
-  **No term of the spark goes by gear steadily** (the code, *read in
-  part* 19/12: the per-gear term `D09B` is set at `0x21209`–`0x213CB`
-  from the engine speed's swing and ramped back to its neutral at
-  `0x0F204`–`0x0F25F` — the driveline's shuffle damped, *reasoned*),
-  so the row cannot be made right for 5th alone: what comes out of it
-  comes out in every gear.
-  **Taken into the plan 19/12** (*the owner*): `wot4`, the row at
-  5,000 rpm back at the original's cells, written 19/12 evening with
-  the second frame (`…-wot4-tel3`); its prediction [`plan.md` at
-  2518fc7](https://github.com/PoJD/aqyecu/blob/2518fc7/docs/engine-health/plan.md),
-  *`wot4` — why*: 0.3–0.6 a 10 s in 5th at 4,800–5,300 rpm over 40 s
-  or more, a miss at 0.9.
-  **`wot4` read** (`94`, 19/12 evening, December's night air; fifteen
-  pulls by `knockbus.py`, all high; the frame's knocks, a stored value
-  put back not counted):
-
-  | `94` | 3rd | 4th | 5th |
-  |---|---|---|---|
-  | 3,000–4,300 rpm | 4 s, none | 23 s, none | 1 s |
-  | 4,300–4,800 (the row at 4,600) | 2 s | 18 s, none | 34 s, one (2, at 4,417 rpm, 1.4 s into the hold) |
-  | 4,800–5,300 (5,000) | 2 s | 26 s, none | **66 s, one (2, at 5,065 rpm): 0.15 a 10 s** |
-  | 5,300–5,900 (5,600) | 3 s | 20 s, one (2, at 5,372 rpm) | 25 s, none |
-  | 5,900 and over | — | — | — |
-
-  **As predicted, and under it**: 0.15 against the 0.3–0.6 the doubling
-  gave (`91` 1.03 on `wot3`'s row; the original's row on `85` 0.32 by
-  the bus, which reads `94`'s stretch in 5th as one knock too). Three
-  knocks over the drive, **every one on cylinder 2** (+3.0, +4.5, +3.0
-  °CA), and two of cylinder 2's stored values put back (4,950 rpm in
-  4th, 4,726 at part throttle); none on 1, 3 or 4. 003.4 at full
-  throttle 21.8–22.5° at 4,950–5,050 rpm, 23.3–24.0 at 5,200, 27.0 at
-  5,600 — the map's line. **By the rule** (a row's stretch of 40 s or
-  more over 0.3 a 10 s gives a step) no row is over it on this drive;
-  one drive on 66 s does not tell 0.15 from 0.3 (*reasoned*: a row at
-  0.32 would show one knock or none in 66 s about two times in five).
-  **The row stays** (Part 2's reading: 0.6 or under); the 20 °C drive
-  was to be next — **before it, 21/12, the spark by the intake air**
-  (*The knock by the intake air*, below).
-  **`cyl2860`'s drive** (`97`, 20/12 early morning, the same night air;
-  sixteen pulls, all high, b7 191): **no knock by the frame or the
-  bus, no stored value put back**; full throttle 2nd 26 s, 3rd 40 s,
-  4th 8 s (all below 4,800 rpm), **none in 5th**, so the row at 5,000
-  rpm was read only in 2nd (5 s) and 3rd (9 s), where it never knocked.
-  The fuel above 1,480 rpm is `fuel34b`'s cell for cell, a count
-  apart between the cells on 3 and 4 (the audit's A012.5: 130 → 131 at
-  5,000 rpm and `A6` 100, `ecu/README.md`, *A factor for each
-  cylinder*): nothing predicted there. **The rates by row are the
-  frame's classified knocks from `90` on, the bus's proxy before**
-  (`85`–`88`, `knockbus.py`): the two are never pooled (A012.4).
-  **The `…-tel6` night's four drives** (`98`–`101`, 20–21/12, 4.5 °C
-  and rain, the same image at full throttle — the sets touch the idle's
-  rows alone): by the frame **none on the base's ten pulls, 2 on A's
-  nine (both on 2), 4 on F's nine (two on 2, two on 3), 18 on B's ten**
-  (1 1, 2 10, 3 6, 4 1; three stored values put back; 17 and four by
-  the rule of 22/12, *`103`'s spell read step by step*) — B's in 2nd to
-  about 6,000 rpm and in long pulls in 4th (by the bus 4th 5,300–5,900
-  rpm 16.8 s, 7 knocks; 4,800–5,300 rpm 10.5 s, 3; 5th 5.0 s, 1), none
-  asked for by the plan. Each row under 40 s: counts, not rates. The
-  row at 5,000 rpm in 4th and 5th: 15.6 s and 2 knocks on F, 15.5 s
-  and 4 on B. *Reasoned*: the same maps knocking from none to 18 in
-  one night says the pulls' own length and gear decide much of a
-  drive's count; watched, nothing changed for it.
-- **The knock by the intake air — what decided the night's counts**
-  (21/12, *the owner's question*: is the knock about 5,000 rpm still
-  too much, and should the new image take spark off there?
-  *Measured*: `tools/ecuframe.py --knocks`, which from 21/12 prints
-  0x6B1's intake air at every knock and the full-throttle seconds and
-  knocks at 4,800–5,900 rpm by its band; the frame's classified
-  knocks alone, the six frame captures on `wot4`'s maps pooled — `94`,
-  `97`–`101`; the split by row a scratch script on the same rule.)
-
-  | full throttle, intake air | under 12 °C | 12–20 °C | 20–30 °C | 30 °C and over |
-  |---|---|---|---|---|
-  | 4,300–4,800 rpm | 83.5 s, 1 | 33.9 s, none | 14.9 s, none | 4.7 s, 1 |
-  | 4,800–5,100 | 82.7 s, 1 | 26.1 s, 1 | 9.9 s, 1 | 2.3 s, 1 |
-  | 5,100–5,300 | 38.2 s, none | 16.6 s, 3 | 4.2 s, 1 | 1.7 s, 1 |
-  | 5,300–5,900 | 66.6 s, 1 | 29.3 s, 3 | 6.5 s, 4 | 3.1 s, 5 |
-  | **4,800–5,900, a 10 s** | **187.5 s, 2: 0.11** | **72.0 s, 7: 0.97** | **20.6 s, 6: 2.92** | **7.1 s, 7: 9.84** |
-
-  **About threefold from one band to the next, on the same maps**: in
-  the winter's intake air (8 °C through `94`'s fifteen pulls, 9–16 on
-  `97` and `98`, no knock on either of those) both rows stand under
-  the rule's 0.3 a 10 s; from 12 °C the stretch is over it, and
-  heat-soaked far over. **`101`'s eighteen knocks are this**: its
-  first pulls, six minutes into a capture begun after the stop before
-  it, ran with the intake at 44–36 °C and hold **ten knocks in three
-  pulls, about 16 s of full throttle** — 2nd to 5,832 rpm (2, 3, 2),
-  3rd (2 at 4,405 rpm, 3 at 5,031, 1 at 5,193; 2 and 4 at 5,440 as
-  the plate closed), 2nd again (3 at 5,456, **2 by 6.0 °CA at
-  5,619**) — and the rest came at 22–14 °C in 4th and 5th;
-  `100`'s four at 21–16 °C, `99`'s two on cylinder 2 at 22–21 °C. By
-  the pulls, not by the gear: 2nd knocked on `101` alone, in that air.
-  By cylinder over the six at 4,800–5,900 rpm: 2 thirteen, 3 eight, 1
-  one, 4 none.
-  **The owner's own reading agrees** (21/12, of the night's drives:
-  it knocked in 3rd too, cylinder 2 again, the retard to about 9):
-  **cylinder 2's retard stood at 9.0 °CA on `99`** (466.7 s, 4th: a
-  knock's 4.5 at 4,919 rpm and a stored 4.5 put back at 5,014 rpm a
-  second later), and in 3rd `99`
-  put a stored 5.25 °CA back on 2 at 4,168 rpm, `101` knocked on 2 at
-  4,405 rpm (4.5) and on 3 and 1 at 5,031 and 5,193.
-  **Read** (*reasoned*; *general*: knock rises with the charge's
-  temperature): the knock about 5,000 rpm is not too much in cold
-  air and is too much in warm — the corner's added spark (+3° at
-  5,600 rpm, the original's at 5,000) was tuned on winter drives, and
-  **the original takes nothing off by the intake air from 5,000 rpm**
-  (the spark's intake-air map `0x0BAAA`: its last row neutral;
-  `ecu/README.md`, *The spark by the intake air* — the map is shown
-  to act where it holds anything, 417 of 461 full-throttle samples at
-  3,000–4,000 rpm in air of 20–40 °C on the sum with it, 30 without).
-  The warm samples are small (20.6 s and 7.1 s), of one night, and
-  heat-soaked — the engine bay after a 25-minute stop, not July's air
-  at speed; the doubling a step was measured in 5th in cold air.
-  **Taken into the plan 21/12** (*the owner*: the spark adjusted so
-  that the knock stands within the rule at an intake air over 30 °C
-  too — the summer, 50 °C in a queue): **`wot4-air`**, the
-  intake-air map's row at 5,000 rpm at 30 / 30 / 26 / 23 / 22 / 21 /
-  20 / 19 — 3 steps off at 16 °C, 5 at 25, 7 at 35, nothing under
-  9.75 °C, half of it at 4,500 rpm — in the image with the front
-  probe's frame (`…-wot4-air-tel7`); `plan.md`, *`…-wot4-air-tel7` —
-  why*, with what it predicts.
-- **Release 3 read — `…-wot4-air-tel7` on `102` and `103`** (21/12;
-  *measured*: `ecuframe.py --knocks`, `knockbus.py --gears`; the spark
-  by a scratch script on `sparkmap.angle()` and `air_steps()` over the
-  release's image built from the original, not kept). **As predicted,
-  and better**: full throttle at 4,800–5,900 rpm held **no knock in
-  any band read** — 46.5 s under 12 °C, 41.5 s at 12–20 °C (the six
-  before: 0.97 a 10 s), **25.5 s at 20–30 °C** (2.92) — the warm band
-  from the four pulls in 2nd and 3rd straight from the short stop,
-  the intake 26 → 21 °C; 30 °C and over not reached (the stop cut to
-  8 minutes; `101`'s 44 °C came after a 27-minute one). Over the
-  drive's 26 pulls one knock at full throttle, on cylinder 2 at 5,971
-  rpm in 4th, 19 s into a pull, 10 °C (`knockbus.py` one more, 2 bits
-  at 3,372 rpm in 3rd). **The spark is the map's**: 0x6B1's spark
-  before the retard, 1.5 s and more into a pull at 4,800–6,200 rpm,
-  stands on the main map's sum less the intake-air map's steps in 98 %
-  of 1,401 samples (median 0.00°) — at 21–28.5 °C 4–6 steps off,
-  3.75° under the main map alone; at 10.5–19.5 °C 1–4 steps, 0.75°.
-  **What came instead — cylinder 2 at part throttle** (*the owner*
-  saw it on the MFD, also at small load, and thinks
-  it unrelated to this map): **29 knocks by the frame, every one on
-  cylinder 2, 28 at part throttle** (*22/12: three or four of them
-  knocks, the rest one stored value put back — `103`'s spell read step
-  by step, below*) — in two stretches, 664–1,027 s
-  after the cold-air pulls (intake 10–14 °C; 23 knocks, most in 5th at
-  3,000–4,000 rpm and A6 20–55, the retard held at 9–10.5 °CA for
-  minutes) and 1,582–1,675 s after the stop (22–26 °C; small, 0.75–
-  5.25 °CA); 20 stored values put back besides. **Not release 3's row**
-  (*reasoned*): it lowers the spark from 4,500 rpm alone (half at
-  4,500, nothing under 4,000) and only lowers it; the main map is
-  `wot4`'s cell for cell. **New on this drive**: part throttle knocked
-  on none of `94`, `97`–`100` and `102` (release 3's first half, 15
-  minutes of town and road), twice on `101`; cylinder 2
-  is the knock's cylinder on every frame capture (S4, above).
-  *Reasoned*: a cylinder 2 heat-soaked by thirteen pulls back to back,
-  then lugged in 5th — or the knock sensor's window on 2 (H5) reading
-  more in that state; one drive, not read further until a second showed
-  it. **22/12: the display has knocks at part throttle again, 7 on each
-  of two drives, none in a pull — the cylinder and the cells not
-  shown** (*The display's two drives of 22/12*, below).
-- **`103`'s spell read step by step** (22/12 evening; a scratch
-  script, not kept: every rise of cylinder 2's retard on 0x6B0 with
-  the five `A6` round it; `ecu/README.md`, *Knock control*: a knock is
-  one step — 4 map steps under 2,520 rpm and from 5,000, 6 between —
-  and the region's stored value comes back whole on entering it).
-  **Three knocks, 795.9–799.4 s** — 3,925 rpm, `A6` 71–90, 5th at 128
-  km/h, 6 steps each, the retard to 14 steps (10.5 °CA) — **and then
-  that one stored value put back about twenty-five times in the three
-  minutes after**, 0 → 14 at each return over the control's load
-  (`A6` 50), falling to 11 by 981 s; one more single step at 862.6 s
-  (`A6` 90), and rises of 6 at `A6` 17–24 that are a cell holding 6.
-  `ecuframe.py --knocks` booked 29 knocks and 20 values put back: its
-  rule knew a value put back only when a step of it is given back
-  inside a second, and this one was held. **The rule changed the same
-  evening** (*the owner's word*; `ecuframe.knocks()`, which `--knocks`
-  and the minute table read): from nought a knock is one step, 3.0 or
-  4.5 °CA — two over frames the adapter lost — with `A6` at 50 or over
-  through the 0.4 s before; on a retard already held, a step or less;
-  anything else is a value put back, as is a step given back inside a
-  second. **By it `103` holds 7 knocks and 42 values put back** (the
-  four of the spell, one at 5,971 rpm in a pull, one as the load left
-  at 862.6 s, and 9.0° over 0.17 s of lost frames at 2,527 rpm in 2nd,
-  664.3 s — two steps or a cell, not told apart), **`101` 17 and 4**
-  (18 and 3: a single 0.75° at 5,082 rpm was a cell), **`109` 2 and 3**
-  (4 and 1: two rises of 1.5°, one at `A6` 29), and `91`, `94`, `99`,
-  `100` and `107` as before (12 and 1, 3 and 2, 2 and 3, 4 and 0, 0 and
-  1). The counts in the dated readings above stand as they were read.
-  **During the three knocks the window's reference level on cylinder 2
-  read 84–100 for 32–36 on cylinder 1** (116 for 36 two seconds on, 76
-  for 42 at 4,666 rpm with the pedal released), 30–50 on both for the
-  rest of the stretch — S5's noise, standing for seconds, not a spike
-  (*reasoned*: a knock that raised the slow mean threefold would have
-  climbed to the limit). **On all eleven drives with the frame**: 2,680
-  s at part throttle over the control's load, **cylinder 2 retarded
-  for 48 s of them, 23 s by 6 °CA and more — 44 s on `103`**; single
-  steps there 7 on cylinder 2 and 2 on cylinder 4 at most (5 on `103`,
-  the cells holding 6 among them). At full throttle, 1,184 s: 26 single
-  steps on 2, 14 on 3, 1 on 1, none on 4. **So part throttle is one
-  spell on one drive, and what it cost was a stored 10.5° on one
-  cylinder for three minutes** — no cell of the spark map stands out,
-  and none is proposed (`../proposals.md` C26).
-- **Warm intake air on release 6** (`107`, `109`, 21–22/12; *measured*,
-  `ecuframe.py --knocks`; the spark maps release 3's). `107`: eight
-  pulls in air under 12 °C, 28.7 s at 4,800–5,900 rpm, **no knock**.
-  `109`: pulls begun with the intake at 66 °C after `108`'s 41 minutes
-  standing, eleven of them, the meter high, 4,800–5,900 rpm by the
-  intake air:
-
-  | intake air | seconds, knocks | before release 3's row, a 10 s |
-  |---|---|---|
-  | under 12 °C | 3.9 s, 0 | 0.11 |
-  | 12–20 °C | 25.5 s, 0 | 0.97 |
-  | 20–30 °C | 25.8 s, 1 | 2.92 |
-  | **30 °C and over** | **18.0 s, 0** | **9.84** |
-
-  **The band the row was lowered most for is read for the first time and
-  held**; the one knock on cylinder 3 at 5,673 rpm in 4th, 21.5 s into a
-  pull. Three more at part throttle (2 twice at 1,400–1,900 rpm pulling
-  away in 60 °C air, 4 once at 3,232 rpm) — **`103`'s spell on 2 in 5th
-  at 3,000–4,000 rpm did not come back**. Fits *the owner's* own words at
-  the car: a few knocks, far fewer than the other day. Eighteen seconds,
-  one drive; he watches it on the MFD. **Not a rate held to his 0.3 a
-  10 s** (the audit, 27/12): under the 40 s a row is judged by, over
-  several engine speeds, and no knock in 18 s leaves up to 1.66 a 10 s
-  (one-sided, 95 %).
-- **The display's two drives of 22/12** (`display.csv`; the MFD in, no
-  capture): **Knocks 7 on each**. The first held a full-throttle pull
-  (*the owner*; Air 91.65 g/s, 164 Nm and 92 kW at most) with nothing
-  retarded in it (PullRetard and DrvRetard 0.00), the second none
-  (*the owner*; Air 35.31 g/s at most, DrvRetard not known) — so the
-  fourteen came outside a pull, at part throttle, their engine speed,
-  load and cylinder kept by nothing (`../proposals.md` C26, E12). **S4's, not a symptom of its
-  own** (*the owner's decision*, 22/12). Fault 0 on both. Against the captures:
-  `103` 28 at part throttle by the tool (three or four knocks and a
-  stored value, *`103`'s spell read step by step*, above), `109` three, `101` two, none on `94`,
-  `97`–`100`, `102` and `107`.
-- **The display's drive of 23/12, on release 9** (`display.csv`; no
-  capture): **DrvRetard 9.00 °CA on cylinder 2, Knocks 3** — a drive with
-  a full-throttle pull in it (Air 92.90 g/s, 168 Nm and 92 kW at most),
-  the last pull's retard nought. The largest the display has shown (3.00
-  twice, 0.00 once), and what `99` had on the same cylinder, where half of
-  the 9.0 was a stored value put back, which DrvRetard takes in and Knocks
-  does not. The spark at full throttle is release 3's, untouched since;
-  the engine speed, the gear and the air it came in are kept by nothing.
-  One drive; watched on the next ones.
-- **3rd against 4th** (23/12, *the owner's*: in 3rd it hardly knocks; *measured*
-  on `91`–`101`, before release 3's row, full throttle at 4,800–5,900 rpm in
-  intake air under 20 °C): **3rd 50 s and one knock, 4th 135 s and six, 5th
-  225 s and twelve — 0.2, 0.45 and 0.53 a 10 s**. In 4th one knock came in the
-  99 s of the pulls' first five seconds and twelve in the 196 s after; in 3rd
-  a pull is over by then. So the spark is found in 4th (`plan.md`).
-- **How far from the best the spark stands** (23/12, `ecu/sparkmap.py best`;
-  *read in the code and the maps*, the ECU's model and not a torque measured
-  here): at full throttle on release 9 and 10, in intake air of 5 °C, 4 steps
-  after the ECU's best at 3,300 rpm, 7 at 4,000, 9 at 4,300, 8 at 4,600 and
-  5,000, 7 at 5,400, 4 at 6,000; in air of 35 °C 12 at 4,600 and 15 at 5,000.
-  Four steps earlier in cold air bring 0.4 / 1.0 / 1.4 / 1.2 / 1.2 / 1.0 /
-  0.4 %. **The bus agrees**: a knock's four steps of retard cost 3 to 4 bits
-  of about 187 (`97`–`101`; release 3's row not in them), which is what the
-  curve gives from there; from the best itself it gives under one. So spark
-  taken off for the knock does cost torque here, about 1 % for four steps in
-  cold air and 2 to 3 % for as many more in warm. **At a load `A6` of 100 to
-  110 nothing is left to gain** (at the best or two steps before it at
-  4,000–5,400 rpm), at 120 one or two steps. **What a row can take back
-  within the rule is `plan.md`'s to find.**
-- **The row at 5,000 rpm before the fit** (17/12 night;
-  `knockscan.py --cells` log by log, 003.4's median by a scratch
-  script, not kept): at 4,800–5,300 rpm and full throttle the six
-  logs with 020 and 003 before the throttle model's fit hold **95 s
-  and ten knocks, every one on field 4 (cylinder 2) — 1.0 a 10 s**,
-  at a spark of 22.5° on four of them (`step2c` 7 s 1, `step2-home`
-  23 s 1, `step4` 3 s none, `step5a` 43 s 5) and 23.3–24.8° on two
-  (`step6b` 9 s 1, `step5b` 10 s 2). `gate`, at 24.8°, **49 s and
-  five: one on field 1, one on field 2, three on field 4**. So the
-  knock on this row is **older than the corner and is cylinder 2's**
-  — about one a 10 s of full throttle at the original map's spark;
-  what the corner's +2.3° added there is the knock on cylinders 1
-  and 3, one each (*reasoned*: two events). Cylinder 2's own rate is
-  not shown to have moved (3 in 49 s against 10 in 95 s).
-- **The pulls 020 never rode, read from the bus** (18/12, *the owner's*
-  request; `tools/knockbus.py`: 0x280's b4 − b1 frame by frame, one
-  cylinder's retard a frame that stands over both its neighbours, in
-  **bits** of the ECU's torque byte — about °CA at 4,700–5,900 rpm on
-  the images of 17/12, more bits a degree the further the spark stands
-  from the ECU's optimum; a retard that grows by two bits counts as
-  another knock; no cylinder named; `ecu/README.md`, *The torque bytes
-  of 0x280*. Beside 020 on `86`–`88` it has a knock in 12 of the 13
-  pulls 020 shows 1.4 °CA or more in and in none of the 33 clean ones;
-  on the original's spark it is blind from about 5,900 rpm. **The
-  converter shows the same from its version 3.0** — `PullRetard`,
-  `DrvRetard`, `DrvKnocks`, flashed 19/12; canfuel's
-  [`frames.md`](https://github.com/PoJD/canfuel/blob/main/docs/firmware/frames.md), *The knock control's retard through a pull*.)
-  Every pull of `42`–`88`, 442 of them, each read from a second of
-  full throttle on; a pull's state — the load on its cap or not — by
-  `changecheck.py`'s rule on b7 wherever it holds two seconds in 3rd
-  or 4th at 3,500–5,300 rpm (a scratch scan over `knockbus.scan()`,
-  not kept):
-  - **The low state knocked: the cap's extra spark was taken back.**
-    On the images of 12–16/12 (`67`–`84`: the original's spark at
-    full throttle, five days' weather) **a retard in 28 of the 33
-    pulls on the cap and in 6 of the 40 at the true load** — 1.55
-    against 0.34 knocks a 10 s; at 4,800–5,300 rpm 2.2 against none
-    in 79 s, at 5,300–5,900 1.9 against 0.8. On the original itself
-    (`42`–`66`) 45 of 66 against 19 of 38. **`81`, every classed pull
-    on the cap** and the spark 3.5–5° earlier than the map at the
-    true load (H23, *The pulls after the fit*): **a retard in 14 of
-    its 16 pulls, 40 knocks in 211 s**, 2 to 6 bits; `83` and `84`,
-    the same image at the true load: none in 7 pulls, one pull in 7.
-    So what was left open there — whether the knock control allowed
-    the low state's spark — is answered: **it did not**; and what the
-    two states' 020 showed on four drives against four (*Against the
-    meter's two states*, above) stands on 73 pulls of one week.
-  - **The fitted model, drive by drive** (every classed pull at the
-    true load). **`85`** — the fit alone, the original's spark, 020
-    not logged — **a retard in 10 of 26 pulls, 14 knocks in 335 s**:
-    5 at 4,800–5,300 rpm (0.4 a 10 s), 2 at 5,300–5,900, **7 from
-    5,900 rpm in 36 s**, the largest 8 bits at 5,350 rpm — the top
-    knocked before the corner was put there. `86` (`gate`) 8 of 16
-    pulls, 14 knocks in 164 s (at the top a floor: 4 from 5,900 rpm
-    where 020 has twelve). **`wot3`'s two drives (`87`, `88`) 4 of 31
-    pulls, 8 knocks in 401 s: none from 5,900 rpm in 72 s, none under
-    4,800 in 122 s**, five on the row at 5,000 rpm in 84 s, all on
-    `88` — three retards, two of them grown in two steps, where 020
-    has two knocks and a value put back.
-  - **The large retard as the plate opens has faded since 17/11.**
-    Ten bits and more, to 26 — a stored retard put back as the
-    full-load region is entered (*reasoned*: `ecu/README.md`, *Knock
-    control*, *It remembers by region*; 14 of the 18 stand in the
-    first half second read, one more as the engine crosses 5,000 rpm,
-    a region's edge; all at 4,200–5,500 rpm): **16 of 88 pulls on
-    eight of the nine drives of 3–17/11** (`42`–`54`; `54` alone
-    seven), **2 of 62 on 26/11–2/12** (`55`–`62`), **one of 219 on
-    8–16/12** (`80`, 10 bits at 4,760 rpm), **none of 73 on the fitted
-    model**; at the true load alone 8 of 31 pulls to 2/12 and none of
-    88 since, so not the load's state. 020 has the same (the table
-    above: field 4 to 9.0–12.7 °CA at 3,000–4,700 rpm on the drives to
-    2/12, to 2.2 on 10/12; under 4,800 rpm one knock in 13 minutes on
-    `gate` against 5.4 a 10 minutes on the logs before). **What it
-    went with is not known**: the frost (daily means of 2–7 °C on the
-    drives to 17/11, under zero from 24/11 to 2/12 — but `86`, at
-    5–10 °C again, holds none in 16 pulls); the repairs in between
-    (the probes' sockets, the earth point C on 4/12, Step 1 on 8/12);
-    the battery off, the ECU unplugged or written every day or two
-    from 4/12, each emptying what the control keeps by region — which
-    on 3/11 did not stop `42`, the first drive after the write,
-    holding two within the hour; and from `85` the fit. **Whether it
-    is back once an image has stayed for weeks, the display's
-    `DrvRetard` would show with no VCDS.**
-- **Not the rev limiter** (12/11): the retard starts at 5,300–5,500 rpm
-  while the engine still climbs freely, comes cylinder by cylinder in
-  0.75° steps, and the limiter sits at about 6,300 rpm.
-
-**What cylinder 4 gives under load, from the bus** (12/11 night;
-`tools/drivescan.py`): **4 gives 2–4 % of a stroke less than 1** — the
-two cylinders the crank wheel reads alike — from 1,600 rpm up, at every
-load from part to full, on every drive since 24/9; at part load too,
-where 020 reads no retard. At idle 1 less 4 about +3 to +5 % since the
-VW leads (+10 before; S1, *The long view of 1 and 4*).
-**The ECU's own roughness says the same** (*owner*, 19/12: on the
-converter's 3.0 "4 is the weakest in Rough at part throttle"; *measured*
-on the frame 0x6B0, `ecuframe.evaluations()` by engine speed and `A6`):
-202's mean by cylinder, higher rougher, on `91` — at a standing idle 1
-+0.11, 2 −0.60, 3 +0.21, 4 +0.20; at 1,000–2,000 rpm under load 60 1
-+0.38, 2 −0.72, 3 −0.29, **4 +0.52**; at 2,000–3,000 rpm 1 +0.37, 2
-−0.87, 3 −0.42, **4 +0.89**, and at load 60–100 **4 +1.17**; at load 100
-and over 1 −1.97, 2 −1.28, 3 +1.39, 4 +1.66. `90` the same at part load
-(4 +0.90 to +1.50, 2 −1.1 to −1.5). The ECU reads its segments through
-its own learnt wheel adaptation, so this is a second instrument, not
-the same arithmetic as `drivescan.py`'s; it names 4 the roughest off
-idle and 2 the calmest, as the bus has had it since 24/9. *Not a new
-symptom* (the cloud's view, put to the owner 19/12).
-
-**The whole range on the frame — eleven drives, and the overrun** (22/12;
-*the owner*: on the MFD 4 reads the roughest under load on today's
-drives — `display.csv`, 13:47, driving: 1 +0.17, 2 −1.38, 3 +0.42, 4
-+0.86, 2 not once over nought on the drive to then — and the whole
-engine is to be read, not the idle alone. *Measured*: one evaluation a
-batch from 0x6B0 on `91`, `94`, `97`–`103`, `107` and `109`, warm, by
-engine speed and `A6`, by a scratch script on `ecuframe.read_both()`,
-not kept). **With the fuel cut — nothing burning — the ECU's roughness
-reads the same four figures on every drive**, 1 and 4 over nought, 2
-and 3 under, growing with engine speed (the median of 9 to 11 drives,
-each within 0.3 of it to 4,000 rpm, 0.5 above):
-
-| overrun, `A6` under 20 | 1 | 2 | 3 | 4 |
-|---|---|---|---|---|
-| 1,600–2,000 rpm | +0.47 | −0.58 | −0.54 | +0.53 |
-| 2,000–2,500 | +0.63 | −0.75 | −0.67 | +0.74 |
-| 2,500–3,000 | +0.84 | −0.99 | −0.88 | +1.01 |
-| 3,000–3,500 | +1.14 | −1.27 | −1.10 | +1.25 |
-| 3,500–4,000 | +1.27 | −1.48 | −1.25 | +1.42 |
-| 4,000–4,500 | +1.24 | −1.56 | −1.31 | +1.58 |
-| 4,500–5,000 | +1.07 | −1.41 | −1.14 | +1.47 |
-
-**So part of what the display's Rough shows off the idle — 4 high, 2
-never over nought — is the pair 1 and 4 against the pair 2 and 3, and
-it is there with no combustion at all**: the two halves of the crank's
-wheel, which band 1 learnt (`Learn 11`) does not take out of the words
-0x6B0 carries (*reasoned*: where the learnt correction enters `CBF0`–
-`CBF6`, and whether the bands above 2,520 rpm are learnt, is not read —
-the frame carries band 1's bit alone; `../proposals.md` C25). **The
-pair's term is no constant to take off**: half of (1 + 4) − (2 + 3) is
-+1.4 on the overrun at 2,000–2,500 rpm and +0.6 to +0.8 at `A6` 40–90,
-+2.7 at 3,500–4,000 rpm on the overrun and −0.8 to −1.2 at part load
-there — so one cylinder against the other pair is not read off it at
-all, on the display or here.
-
-**The pair's term with the fuel counter standing, and at the idle**
-(22/12, *the owner's* question whether nought is the trim's right
-target when 202 reads 1 and 4 over nought with nothing burning; a
-scratch script, not kept: the evaluations with 0x480's fuel counter
-still for a second round them, warm, the car moving; the same eleven
-drives). (1 + 4 − 2 − 3) / 4, the drives' median:
-
-| engine speed, rpm | 1,400–1,600 | 1,600–1,800 | 1,800–2,000 | 2,000–2,250 | 2,250–2,500 | 2,500–2,750 | 2,750–3,000 | 3,000–3,500 | 3,500–4,000 | 4,000–4,500 |
-|---|---|---|---|---|---|---|---|---|---|---|
-| the pair's term | +0.49 | +0.63 | +0.61 | +0.71 | +0.88 | +1.06 | +1.15 | +1.32 | +1.47 | +1.52 |
-| drives | 4 | 8 | 11 | 11 | 11 | 11 | 10 | 10 | 10 | 10 |
-
-**One figure on every drive** — each within 0.03 to 0.05 of the median
-to 3,000 rpm, 0.1 to 0.25 above — **and nothing inside the pairs** (1
-less 4 −0.04 to −0.11, 3 less 2 0 to +0.07 to 3,000 rpm): the crank
-wheel's two halves, the alternation the bus's engine speed carries at
-0.217 % (`cylscan.py --wheel`; *What `IdleHealth` is made of*: about 8
-of a grade). It stands through band 1 (1,520–2,520 rpm) with the band
-learnt: the learning does not take it out of these words.
-**At the idle it is not read**: there is no fuel cut under about 1,400
-rpm. Three ways to it: the law through the bands to 3,500 rpm, the
-engine speed to the power 1.28, gives **+0.22 at 790 rpm** (a straight
-line through nought from the lowest band +0.26, the square +0.14); and
-the ECU's roughness against the mark's level, which has the wheel taken
-out — at equal roughness 1 and 4 stand 1.2 points of level over the
-four's mean and 2 and 3 as much under on the 26 pieces of `97`–`103`
-(S1, *The ECU's roughness is each cylinder's level*), 1.4 to 1.6 on
-`108`'s trimmed stop: **+0.12 to +0.16** of the ECU's unit. **So at the idle 202 reads 1 and 4 about
-0.15 too rough and 2 and 3 as much too smooth** (0.12–0.22) — a
-quarter to a third of what the bus's speed carries there (5.0 points of
-level). What that does to the trim: S1, *The target, were it the
-wheel's*.
-
-**By the code** (22/12 evening; `../../ecu/README.md`, *Misfire
-detection*, *Where the wheel's correction enters*): **on the fuel cut
-the ECU stores each segment's time as measured** (`0x0DDE3`), because
-the cut is where it learns the wheel; with the fuel on it stores the
-time corrected. So the table above is the wheel uncorrected, as the
-code means it — which is why it stands through a learnt band — and it
-is no measure of what the trim or a count works on. **With the fuel
-on** (eight drives, a steady light load, the pedal held within three
-counts for a second, `A6` 35–70; a scratch script, not kept) the same
-term reads **+0.36 at 1,520–2,000 rpm, +0.33 at 2,000–2,520, +0.25 at
-2,520–3,000, −0.13 at 3,000–3,520, −0.63 at 3,520–4,000** (the cut's
-beside them +0.62, +0.81, +1.09, +1.35, +1.48): a half to three
-quarters taken out at the speeds a count is made at, and past 3,000 rpm
-the sign turned — the correction's or the engine's, not told apart.
-Of the three ways to the idle above, the law through the bands rests
-on the cut's figures and falls; **the 0.12 to 0.16 from the mark's
-level, read with the fuel on, stands alone**. *Not on the bus*: which
-of the bands above 2,520 rpm are learnt (the frame carries band 1's
-bit; a band not learnt runs on band 1's correction).
-
-**What the wheel cannot make** — 1 less 4 and 3 less 2, each pair on the
-same teeth (within 0.2 of nought on the overrun to 4,000 rpm, 0.4
-above); units of roughness, the median of the drives, each drive within
-0.2–0.4 of it:
-
-| engine speed | 1 less 4, `A6` 40–90 | 90–130 | 130 and over | 3 less 2, `A6` 40–90 | 90–130 | 130 and over |
-|---|---|---|---|---|---|---|
-| 1,600–2,000 rpm | −0.4 to −0.9 | | | +0.3 to +0.8 | | |
-| 2,000–2,500 | −1.0 | −1.5 to −2.0 | | +0.6 to +0.8 | +1.3 to +1.9 | |
-| 2,500–3,000 | −0.8 to −1.1 | −1.4 to −2.1 | −2.6 | +0.5 to +0.7 | +1.3 to +2.1 | +2.4 |
-| 3,000–3,500 | −0.8 to −1.2 | −1.8 to −2.6 | −2.8 | +0.5 to +0.9 | +1.6 to +2.5 | +2.5 |
-| 3,500–4,000 | | | −2.9 | | | +3.3 |
-| 4,000–4,500 | | | −3.8 | | | +3.7 |
-| 4,500–5,000 | | | −4.3 | | | +2.9 |
-| 5,000–5,600 | | | −4.7 | | | +2.7 |
-
-**4 is rougher than 1 and 3 rougher than 2 under load on every one of
-the eleven drives, more with more load** — the two contrasts and the
-signs `drivescan.py` had in November from the bus's engine speed.
-**The fuel split has not moved them** (*measured*, `drivescan.py`
-again, per cent of a stroke at b7 45–90 and at 140 and over, the median
-of the cells — a stroke's work, so the signs are the other way round
-from the roughness): on the factory's rows from 1,480 rpm, which fed 1 and 4
-(`66`, `75`), 1 less 4 +2.9 and +1.8 %, 3 less 2 −3.4 and −3.3 %; on
-`fuel34b`'s, which feed 3 and 4 (`91`, `107`, `109`), **+1.9 and +1.4
-%, −2.6 and −3.9 %** — 2.3 % of fuel taken from 1 and given to 3 moved
-each contrast under one point at part load, inside what the cells
-differ by (0.5–1.5), and at full load not at all. *Reasoned*: under
-load a cylinder's work is its charge of air; near lambda 1 fuel moves
-it little, so **no fuel cell makes up 4's or 3's two to four per
-cent** — the maps from 1,480 rpm are for each cylinder's mixture, not
-its work (the fuel at part throttle, `plan.md`). **Read with care at the top**
-(*general*): 3 and 4 are neighbours on the crank and fire one after
-the other, and a figure that grows with load and engine speed on two
-neighbours is also what the crankshaft's twist gives a wheel read at
-one place, with the four cylinders' work the same; at part load and
-1,600–3,000 rpm, where the twist is small, the contrasts are a half to
-one unit. What the crank cannot say, the knock control says in part (2
-the cylinder that knocks, 4's field almost never moving: the best
-filled against the least), and the front probe by cylinder off the
-idle says for the mixture (*The mixture by cylinder off the idle*,
-below). **Not a new
-symptom** (*the owner's decision*, 22/12): the same observation as
-19/12's, S4's own third part.
-
-**The mixture by cylinder off the idle** (23/12, for *the owner's*
-question whether `../proposals.md`'s F8 could serve C23; `102`, `103`,
-`107`, `109`, `115` and `116`, 38 minutes steady on the lambda loop at
-1,500–3,600 rpm; `tools/probedrive.py`). The front probe at every
-conversion (0x6B3) read against the engine's cycle as at the idle (S1,
-*The mixture by cylinder, from the front probe*), the phase kept through
-the drive by the ECU's own cylinder counter. The first try, 22/12, took
-the size of two-second pieces and found the noise; added up with its
-sign over minutes **the ripple is there on every drive** (*measured*):
-
-| mV, error 0.4–2.4 | `A6` 30–40 | 40–50 | 50–60 | 60–75 | 75–95 | 95–130 |
-|---|---|---|---|---|---|---|
-| 1,500–1,900 rpm | 6.7 | 12.3 | 13.1 | 14.1 | 12.9 | |
-| 1,900–2,200 | 5.7 | 9.6 | 10.5 | 11.8 | 10.1 | 8.7 |
-| 2,200–2,600 | 3.4 | 5.8 | 8.5 | 9.7 | 7.8 | 5.6 |
-| 2,600–3,000 | 1.6 | 3.6 | 5.6 | 6.0 | 6.2 | 4.4 |
-| 3,000–3,600 | 0.3 | 2.4 | 4.9 | 4.5 | 5.4 | |
-
-(46 to 80 at the warm idle; 0.1 to 3.8 at 0.8 of the frequency beside
-it.) Its angle turns with the load and the speed as a volume of gas on
-its way to the probe makes it, one law on every drive.
-- **It is the maps' own** (*measured*, by that law): 3 and 4 are fed 0
-  to 4 steps of 1/128 over 1 and 2 there, and the ripple follows those
-  steps. ~~**What the engine adds is about a step**: 1 less 4 −0.4 to
-  −0.8 (±0.3), 2 less 3 +0.6 to +0.7 (±0.2), whichever lag the probe is
-  given; `116` alone −1.2 to −1.8 and +0.8 to +1.1 (±0.5 to 1.2).~~
-  *Corrected by the search of 23–24/12, next: these captures moved both
-  contrasts together, and one gain was taken for the two.*
-- **The check**: a step's angle carried back to the idle by the law
-  stands 7 to 23° from the one fitted on the idle's bytes, which this
-  reading does not use. The cylinders are named right.
-- **At the idle 4 reads 4 to 5 steps richer than 1 at equal bytes; off
-  it** ~~about one~~ **three to four** (next).
-- **3 is not lean of 2 by more than a step off the idle either.** What
-  it gives short under load (3 less 2, below nought on every drive) is
-  no want of fuel.
-- **Not read**: the pair 1 and 4 against 2 and 3; full throttle, open
-  loop; the two contrasts' gains apart, since the maps moved both
-  together.
-
-**Found by driving, and what it corrects** (the night of 23–24/12, `120`–`130`,
-release 10; the `part` cells of each cylinder's factor moved over CAN, held in
-5th at 65–85 km/h; 2,000–2,700 rpm at `A6` 40–75; `tools/tunestep.py`, the
-sizes by scratch scripts). *Measured*, the front probe's ripple once a cycle
-as it stands at 2,350 rpm and `A6` 57, on 1 / 2 / 3 / 4:
-
-| steps added over the maps | capture | s | ripple, mV | level by it, 1 less 4 / 2 less 3 |
-|---|---|---|---|---|
-| nought | `120` before its pulls | 243 | 9.98 ± 0.60 | −6.7 / −3.0 |
-| +1 / +2 / −1 / −2 | `121` | 253 | 5.83 ± 1.00 | −3.7 / +0.1 |
-| nought, after pulls | `122` | 184 | 9.81 ± 0.82 | −6.5 / −2.8 |
-| +1 / +2 / −1 / −2 | `123` | 300 | 5.67 ± 0.44 | −3.6 / +0.1 |
-| +3 / +4 / −3 / −4 | `124` | 262 | 8.04 ± 0.96 | +0.4 / +4.1 |
-| +3 / +1 / −1 / −4 | `125` | 290 | 2.12 ± 0.48 | +0.4 / −0.9 |
-| **+3 / +2 / −1 / −4, kept** | `130` | 202 | **0.50 ± 0.44** | **+0.3 / +0.1** |
-
-- **The four burn alike there now**: a twentieth of the ripple is left, and
-  that needs no law of the probe to be said.
-- **The two contrasts do not make the same ripple** (*measured*, by the sizes
-  alone, which no age of the probe's sample changes): a step of 1 less 4 1.55
-  mV (1.28–1.62), a step of 2 less 3 2.01 (1.78–2.18), 20° off the quarter turn
-  between them. With one gain for both the seven sizes do not fit (χ² 8.6 for
-  0.1). The tool's law had one, a quarter too large for 1 less 4: it said −3.8
-  where the cylinders stood 6.7 steps apart, asked for too little and stopped
-  as it was meant to. **Put right the same day**; by it the captures before
-  read −5.5 to −6.0 (`103`, `107`, `109`, `116`), the same story from drives
-  the new gains were not made of.
-- **What the engine itself adds**: **1 less 4 −3.65 steps (−4.15 to −3.50), 2
-  less 3 +0.06 (−0.26 to +0.22)** — 4 burns some 2.9 % richer than 1 at part
-  throttle for the same fuel, 2 and 3 alike. At the idle it is 4 to 5 steps.
-  So the difference is there **at every speed read**, and the argument of 23/12
-  against injector 4 (H7) falls with the figure it stood on.
-- *Reasoned*, **less air into 4 fits best**: the same fuel on less air burns
-  richer **and** gives less work, and 4 gives 1.4 to 2.9 % less work than 1
-  under load on every drive (above); an injector that flows 3 % more
-  would make 4 richer and, near lambda 1, no weaker. Not told apart by
-  anything read. For the engine's evenness it is all one: the fuel is level.
-- **Not explained**: the ripple's angle turned by 21 to 38° on `121`–`123`
-  against `120`, `124` and `125`. The probe's sample is some milliseconds old by
-  the A/D scan's place — 3 ms after every key-on on `102`–`116`, slipping once
-  the engine has passed about 5,000 rpm (`109`: 3 to 6 or 7) — and at the most
-  that makes 21° of it; the frames of `-tel9` do not send the place. The purge
-  valve is not it. Release 11 sends the place again (0x6B6's page 9; on `132` the sample 2 ms old in 52 %
-  of the passes, 8 ms in 27 %).
-
-**Release 11 read** (`132`, 24/12 night: the correction's fuel now in the maps,
-nothing added over CAN). *Measured*:
-- **The mixture is level**: 1 less 4 +0.1 ± 0.3, 2 less 3 −0.2 ± 0.3 of a step
-  over 354 s in 5th; the engine's own part −3.4 ± 0.3 and −0.3 ± 0.3
-  (`probedrive.py`), as the search gave it.
-- **Cylinder 4 pays for it at a light load** (moving, `A6` 22–48, 2,000 rpm and
-  over; the ECU's roughness and its counts, scratch scripts). 4's mean roughness
-  by the fuel it was given there:
-
-  | steps on 4 | captures | 4's mean roughness | evaluations of 4 at 4 units and over, a 1,000 | counts on 4 | on 1 | min |
-  |---|---|---|---|---|---|---|
-  | nought | `97`–`122`, seven read (not `103`) | 0.50 to 0.71 | 1 to 10 | 29 | 14 | 35 |
-  | −2 | `121`, `123` | 0.92, 0.83 | 3, 6 | 1 | 0 | 5 |
-  | −4 | `124`, `128`, `130` | 1.05, 0.75, 1.09 | 5, 12, 9 | 9 | 1 | 9 |
-  | **−4, in the maps** | **`132`** | **1.15** | **20** | **14** | 1 | 4.4 |
-
-  (`121` is not in the first line, `122` is; `103` read the four in another
-  pattern, 4 at −0.10. The minutes and counts are of every drive on that fuel,
-  `101`, `103`, `125` and `129` with them.) **The mean is
-  the firm part: it follows the fuel step by step.** The counts are not — six of
-  the 14 fell within 5.3 s at 45 km/h and 2,240 rpm — and `132` was driven
-  mostly with the A/C on, though 4 read 1.32 before it came on too.
-- *Reasoned*: 4 on the same mixture as the others gives less work, which is what
-  *less air into 4* says and an injector that flows too much says less well: that
-  one would be put right by less fuel. **It supports that reading (H2), and
-  no rank moves on one drive.** Under load (`A6` over 48) one misfire was
-  counted in 12.4 minutes. Whether 4 should get a step or two back at a light
-  load was `../proposals.md` C41; a little went back in release 13 (`plan.md`,
-  *Release 13*, 5; *Release 13's drive*, below).
-- **Most of `132`'s counts on 4 are the closed throttle's flag's, not the
-  cruise's** (24/12; *measured*): of its sixteen off the idle twelve came within
-  0.4 s of a closing, five of them in five seconds of the flag's chatter at about
-  2,235 rpm and `A6` 32–35; two at a steady pedal. And over ten drives 4's mean
-  roughness follows the fuel it is given (r −0.83, about 0.1 of a unit a step)
-  but its counts do not: 1.1 a minute before, 1.0 on four steps less.
-- **The spark** at the pull in 2nd within a step of the map less the intake
-  air's from 4,200 to 6,100 rpm, no knock (4.7 s, 14 °C). **Two knocks on 1**, 4.5
-  °CA each, 0.3 and 0.5 s into a pull in 3rd (4,077 and 4,105 rpm, `A6` 148 and
-  146, 14 °C), at 18.75 °BTDC: at most one step more than release 10 gave there.
-  1 knocked once in the four captures of the search, 2 ten times. Half a second
-  judges no row.
-
-**Release 12's first pulls** (`134`, 25/12 night; release 11's maps, the intake at
-10–12 °C; `ecuframe.py --knocks`, `knockbus.py`, `tipinscan.py`). *Measured*: five
-pulls at full throttle, 2nd to 5th, to 6,160–6,375 rpm, 35 s in all; **one knock, on
-2, +3.0 °CA at 5,040 rpm in 5th, 5.4 s into the pull** (`A6` 142), and two stored
-values put back. Full throttle at 4,800–5,300 rpm in 5th 8.0 s; at 4,800–5,900 rpm
-under 12 °C 25.6 s with the one knock. With the search's 63 s at that row's one step
-(*The spark over CAN*, below) one knock in some 71 s, 0.14 a 10 s, inside his limit
-of 0.3 — too few seconds to say more. b7 at full throttle 191 at 4,500 rpm: the air
-mass meter's state high. Five reopenings, none slow (the longest 0.15 s). **The knock
-in warm air, the plan's question, was again not driven**; it was on `136`, next.
-
-**Release 12's drive** (`136`, 25/12 late night; release 11's maps; `ecuframe.py
---knocks`, `tunestep.py`, `tipinscan.py`, scratch scripts). Eighteen pulls. *Measured*:
-
-| full throttle at 4,800–5,900 rpm, the intake air | s | knocks | a 10 s |
-|---|---|---|---|
-| under 12 °C | 174.5 | 17 | **0.97** |
-| 12–20 °C | 57.9 | 1 | 0.17 |
-| 20–30 °C | 18.1 | 0 | 0 |
-| 30 °C and over | 7.1 | 0 | 0 |
-
-- **All of them on 2 and 3**, twelve and seven with the one at part throttle (2, 2,576 rpm,
-  `A6` 68); 1 and 4 none. 3 to 4.5 °CA at a time, one cylinder, put back within seconds.
-  At 4,300–4,800 rpm none in 96 s.
-- **Warm air is answered**: no knock over 20 °C, 25 s of it at the row and the pulls after
-  the quarter of an hour's idle — the prediction of release 11 borne out as far as so few
-  seconds say.
-- **The row at 5,000 rpm is over his limit of 0.3 on this drive** (0.62 a 10 s at
-  4,800–5,300, `tunestep.py`: go back a step), **on the spark that had not been**: 22.5°
-  there as on `94`, `97`, `98`, `107` and `134`, and at 5,300–5,900 rpm 24.0° for the 25.5 to 27
-  of those. Under 12 °C at 4,800–5,900 rpm: 2 knocks in 188 s on `94`–`101`, none in 82 s on
-  `102`–`116`, 3 in 88 s on `120`–`130`, 1 in 27 s on `134`.
-- **Not the mixture**: the front probe 0.88 V at full throttle, the injection for the air as
-  on every drive before (388.6 for 387 to 390), and the maps feed all four alike there from
-  4,000 rpm. Fuel is no answer.
-- **What was different**: the largest charge on file, 529 mg a stroke for some 500 (`A6` 144
-  for 140), and the hottest oil, 112 °C behind the last pulls (`81` had
-  111, three more 110; 107.4 was the warm stop's highest, itself the highest of its kind); one pull of 93 s in 5th — but the rate is 0.7 to
-  0.8 in a pull's first twenty seconds already, 1.3 after forty. `120` had such a charge
-  and 2 in 73 s. The tank was
-  filled between `132` and `134`, the same OMV MaxxMotion 100plus as always (*owner*), so the
-  petrol is no suspect. *The owner*: the pulls were rather long that night. *Not known* which
-  of the first it is; one drive.
-- **The spark's step** (*by the ECU's own maps*): one back in the row at 5,000 rpm costs 0.3
-  to 0.5 % of torque there. The knock control holds it meanwhile. **The step back is in
-  release 13** (*the owner*, 26/12; *Release 13's drive*, below).
-- **The mixture level in 5th**: 1 less 4 +0.1 ± 0.3, 2 less 3 0.0 ± 0.3 of a step, 422 s.
-- **Cylinder 4 at a light load, the A/C off: the fuel's doing.** Its mean roughness 1.03
-  units (`137` 1.01) where 1.0 to 1.3 was predicted for the fuel and under 0.8 for the A/C. At
-  a steady open pedal, `A6` 22–48, 1,800 rpm and over, the closed throttle's flag clear a
-  second and more (`closedflag.py`, which keeps the selection since 27/12): **five counts on 4
-  in 1,282 s on the twelve drives before its four steps went (`97`–`120`), 24 in 898 s on the
-  seven since (`128`–`137`)**; 16 of them `136`'s, in 469 s, mostly at 2,050–2,450 rpm and `A6`
-  34–42; on the others one in all of it (cylinder 1, `101`). *(Until 27/12 this stood as 5 in
-  838 s on six drives and 22 in 836 s on five, 15 of them `136`'s: a scratch script's that
-  waited two seconds after the flag and whose drives cannot be named again — the audit's A020
-  K03.2; the picture is the same.)* A little went back to 4 in release 13 (*the owner*, 26/12:
-  +2 at a load of 36 and +1 at 43 from 2,000 rpm, taken from 1; `plan.md`, *Release 13*, 5; read next).
-- **Twelve reopenings, none slow from 4,000 rpm; one slow lower down**: 2,031 s, 3rd, 0.93 s
-  from 3,090 rpm, 8 % missing, the cap clear — the kind known from 2nd (`refuted.md` D20).
-- b7 190 at full throttle: the air mass meter's state high. The air a stroke the highest of
-  60 captures.
-
-**Release 13's drive** (`140`, 26/12 evening; the row at 5,000 rpm a step back, cylinder
-4 two steps and one richer at a light load; `ecuframe.py --knocks`, `knockbus.py`,
-`tunestep.py`, `probedrive.py`, `tipinscan.py`, `closedflag.py`, scratch scripts). Six
-pulls, four of them in 4th and 5th, two of 73 and 76 s in 5th, the intake air 24
-falling to 10 °C. *Measured*, full throttle by the spark map's row:
-
-| | s | knocks | a 10 s | of it under 12 °C |
-|---|---|---|---|---|
-| 4,300–4,800 rpm | 36.5 | 0 | 0 | |
-| 4,800–5,300 rpm | 55.5 | 1 | 0.18 | **0 s** |
-| 5,300–5,900 rpm | 94.0 | 3 | 0.32 | 26.4 s, 2 knocks |
-
-- **Five knocks, two on 2 and three on 3**, 1 and 4 none: 3 at 5,403 rpm (15 °C), 3 at
-  5,260 (12 °C), 3 at 5,818 and 2 at 5,862 (10 °C), all in 5th; and 2 once at part
-  throttle (2,314 rpm, `A6` 71, 2nd). Three stored values put back.
-- **The step back is in force and not judged**: the spark at 4,800–5,300 rpm 21.0° at
-  the median for `136`'s 21.75, one knock in 55 s — but what was predicted is that row
-  in air under 12 °C, and the drive has no second of it there: the first pulls came at
-  24 to 13 °C. `136` had 11 knocks in 119 s there.
-- **The row at 5,600 rpm, which release 13 left**: over `136` and `140` together 8
-  knocks in 81.6 s at 5,300–5,900 rpm in air under 12 °C, about one a 10 s (0.42 to
-  1.93 at 95 %), his limit 0.3. **They are three pulls' in all** (the audit's A020
-  K04.1): `140`'s 26.4 s under 12 °C are the last seconds of one pull of 76 s in 5th,
-  its two knocks 1.9 s apart at 73 and 75 s into it (3 at 5,818 rpm, 2 at 5,862);
-  `136`'s six are two pulls', two at 26 and 34 s and four at 64 to 91 s of the pull of
-  93 s, with two more pulls there clean. **`140` alone says nothing either way**: 2 in
-  26.4 s is 0.09 to 2.74 a 10 s. The plan had said that row stays "unless a drive
-  before then shows it needs one too"; two drives leaned that way, on a minute and a
-  half. **No step is taken** (*the owner*, 27/12, after the night's pulls, next but
-  one: the knock as it is is acceptable and watched); `../proposals.md` C59, closed.
-- **The mixture level in 5th**: 1 less 4 −0.4 ± 0.3, 2 less 3 −0.4 ± 0.3 of a step, 376 s
-  (`tunestep.py`: DONE).
-- **Cylinder 4 at a light load** (a steady open pedal, `A6` 22–48, 1,800 rpm and over,
-  239 s): **one count on 4, 0.25 a minute, for `136`'s sixteen in 469 s**, none on the
-  others; **its mean roughness 1.00 units for 1.02** (the four −0.40 / −0.80 / +0.20 /
-  +1.00), where 0.8 to 0.9 was predicted. At `A6` 48–110, 443 s: 1.25 for 1.14, no
-  count. The counts as predicted on four minutes, the roughness not: two steps of fuel
-  did not move it, where ten drives had it at 0.1 of a unit a step.
-- **The pair by the front probe there** (`probedrive.py`; the ripple once a cycle, 1 and
-  4): at 1,900–2,200 rpm 3.6 mV at `A6` 30–40 (0.7 on `136`), 2.2 at 40–50, 1.1 at 50–60
-  (1.2); at 2,200–2,600 rpm 0.6, 2.8 and 1.3 mV. The mixture stands apart where the
-  cells were moved and is level from `A6` 50, as built.
-- **Six reopenings, none slow in 3rd and up** (the longest 0.13 s); **one slow in 2nd**:
-  2,054 s, 1.05 s from 3,082 rpm, 9 % missing — the known kind (`refuted.md` D20).
-- **The closed throttle's flag**: 14.8 flips a minute of driving, 0.88 episodes of
-  chatter, the spark's step at a flip +0.75° over the cells moved; 32 fuel cuts, none
-  at a held pedal; eight of the ECU's misfires with the car moving, six within 0.6 s
-  of a flip.
-- b7 189 at full throttle at 4,500 rpm: the air mass meter's state high, both pulls
-  that read it.
-
-**The night's pulls on the display** (27/12, about an hour to 01:45, 46 km, the MFD in,
-no capture; release 13; *the owner*, and page 5 as photographed). *Owner*: many pulls,
-long ones in 5th nearly to the limiter; the first two wholly without a knock, then
-cylinder 3 knocked once in each. *Measured* (the display): **Knocks 4** over the drive
-— every step of the ECU's on any cylinder's retard, a stored value put back none; by
-the same rule `140` counts 6 and `136` 29 — **DrvRetard 3.00 °CA, on cylinder 3**, the
-pull's 1.50 at the photograph (3.00 at most; on 2 then, 3 at most); 169 Nm and 94 kW
-at most, the air 118 g/s, the oil 97 °C at the stop.
-- **It is `140`'s picture, not `136`'s**: one step of 3 °CA late in a long pull in 5th,
-  on 3 (and on 2), put back within seconds; nothing early in a pull, nothing on 1 or 4.
-  *Not known* from a display: the seconds at full throttle, the intake air at each
-  knock, the engine speed — so no rate against his 0.3 a 10 s can be made of it; one
-  knock in a pull of 75 s would be 0.13.
-- **The owner's word, 27/12: the knock as it is is acceptable to him, and he goes on
-  watching it** on the display, drive by drive. No step back at 5,600 rpm, no drive
-  made to read the row at 5,000 rpm in cold air; captured pulls are read as they come
-  (`knockbus.py`, `ecuframe.py --knocks`), and one that reads like `136` is said to
-  him at once. S4 stays open as it is, watched.
-
-**The spark over CAN** (the same night, `120`, `128`–`130`; `tools/tunestep.py`;
-full throttle in 4th and 5th where the step acts; a step 0.75 °CA earlier).
-*Measured*:
-
-| engine speed | steps added | s | knocks | a 10 s |
-|---|---|---|---|---|
-| 3,000–4,300 rpm | +2 | 90 | 1 | 0.11 |
-| | +3 | 47 | 0 | |
-| 4,300–4,800 | +2 | 71 | 1, in warm air | 0.14 |
-| | +4 | 41 | 3 | **over** |
-| 4,800–5,300 | +1 | 63 | 0 | 0 |
-| | +2 | 40 | 3 | **over** |
-
-- **+2 / +2 / +1 at 4,000 / 4,600 / 5,000 rpm is within his limit in cold
-  air**, by some 65 to 90 s a stretch — provisional, as so few seconds are.
-  *By the ECU's own maps* it brings 0.6 to 1 % of torque at the first two and
-  0.3 to 0.5 % at the third.
-- **In warm air it is not clean**: from 20 °C one knock in 18 s at 4,300–4,800
-  rpm — `130` at 1,027.7 s, cylinder 1 by 4.5 °CA at 4,572 rpm, `A6` 141, 5th, the
-  intake at 30 °C, the pull after sixteen minutes at the idle. **So nothing was
-  kept.** The intake-air map takes nothing off at 4,000 rpm under 40 °C and
-  about half of the row at 5,000's there (`../../ecu/README.md`, *The spark by
-  the intake air*).
-- **Who knocks**: over the four captures 14 knocks, **cylinder 2 ten, 3 three,
-  1 one, 4 none**; seven of them on `129`'s +3 / +4 / +2, six on 2. At nought
-  (`120`, nineteen pulls) two at full throttle, 2 at 5,216 rpm and 3 at 5,879,
-  and two on 2 at part throttle.
-- **What became of it**, on his word (24/12): into release 11's main map, the
-  warm air answered by the intake-air map (written 24/12, 03:38; *Release 11
-  read*).
-
-**The whole range gone through** (24/12, *the owner*: anything else in the
-engine's running that is worth going through or mending; the drives of
-`94`–`132`, some sixty figures; *measured* unless marked, scratch scripts).
-**Nothing is broken in it.**
-- **Full throttle**: λ 0.91 to 0.93 from 2,500 rpm to the top, after 032's
-  part-load cell (0.95 to 0.97 just after a write); the injectors open 67 to 76 %
-  of the time at the top; the load's cap never bites; the air a stroke at its
-  most 514 mg, at 4,375 rpm. The knock goes with the intake air (0.9 / 1.4 /
-  2.8 % of the half seconds by its thirds) and with the spark (0.4 / 1.5 / 3.7),
-  not with λ.
-- **Part throttle**: a step of the throttle has its fuel within half a per cent
-  (404 steps; two to three per cent rich for half a second after a large lift);
-  a pedal taken up from shut has no hole, the ECU's torque at its wish in 0.4 to
-  0.6 s; over 512 upshifts the engine falls more slowly than he shifts and does
-  not hang. At a load under `A6` 40 the spark stands 5 to 12° under the ECU's
-  own best (`../proposals.md` C49).
-- **The rest**: the supply 13.16 / 13.53 / 13.77 V at the idle (1, 50 and 99 %
-  of the time), the coolant 92 to 99 °C, the altitude factor 0.98 to 0.99, the
-  front probe 0.00 to 0.73–0.79 V with no ageing, the knock sensors' levels 20 /
-  28 / 10 / 8 and steady, no fault on any capture; the ECU's burst takes 10.6 ms
-  as on the factory's code, so the code added costs it nothing; the warm idle
-  burns 0.98 ± 0.03 l/h.
-- **The secondary air's readiness never completes, and it is no fault**
-  (`C51D`, VCDS 100: its bit alone still open on every capture since `94`). *Read
-  in the code, the asking run at the desk*: its test is asked for at a start
-  with the coolant some 10 °C and more under where it last stood, and a write
-  sets that memory to nought; every cool start since 19/12 was the first after a
-  write. *Reasoned*: it completes at the first warm idle after a cool start with
-  no write between, and **the pump may then run for a moment at a warm idle**.
-  `../proposals.md` F10.
-
-**The stroke's scatter by load** (the same script; the four cylinders'
-standard deviation of an evaluation, the median of the drives): 0.9 at
-a standing idle; **1.0–1.2 at `A6` 20–30 from 1,200 to 3,500 rpm and
-at 30–40 to 2,500**, 0.6–0.8 at `A6` 40–110 from 1,600 rpm, 0.8–1.1 from
-110, 1.2–1.8 at full throttle over 4,000 rpm (0.6–0.8 on the overrun to
-3,500). The light cruise is the least even running the engine has off
-the idle, against the lowest threshold; the lambda controller's mean
-there is its largest too, +1 to +2 % (`lambda-adaptation.md`, *The loop
-by engine speed and load*).
-**The spark there is two different ones** (0x6B1 on `101` and `109`, at
-1,200–2,500 rpm and `A6` 24–40): 20–26° with the pedal on, **8–13.5°
-with it released** — the cells the lift's counts fall in (S3, *Off the
-idle on the frame*; `refuted.md` D19, *The closed throttle's flag at a held pedal*;
-release 7 brought the released pedal's to the main map's from 1,800
-rpm, 22/12 night).
-**`tel8r7` read** (`115`, 22/12 night, release 7; `ecuframe.py
---knocks`): one full-throttle stretch, in 2nd to 6,458 rpm with the
-intake at 12 °C — **one knock on cylinder 1, 3 °CA, at 5,969 rpm**; five
-more at part throttle about 1,280–1,560 rpm at `A6` 57–68 in 1st and
-2nd, sixteen stored values put back; 1 / 2 / 3 / 4 3 / 2 / 0 / 1, the
-largest retard 6 / 3 / 0 / 3 °CA. The spark's table that release 7 moved
-lies under the control's load.
-
-**Why 4, and why the other way round from 3** (*reasoned*; the real
-cylinder 4, from the bus; **24/12: 4 burns richer than 1 on the same fuel at
-part throttle as at the idle, above — what "fills less" says**): **it is not the other way round** — 4 is a
-share short at every load, 3 an amount short only at a small charge;
-two things, not one cause with two signs. **Since 17/12 night the
-retard is no part of it**: the field that retards is cylinder 2's, and
-cylinder 4's own (field 3) almost never moves. What is left for 4: **it
-fills or burns a few per cent less** (the crust round its inlet seat,
-runner 4's gasket edge, less lift) — which also makes it the least
-likely to knock, as 020 has it. **What would tell**: the stethoscope
-above each cylinder hot and VW's tappet check, on 4 as well as 3 (*Kept
-for later*, 9).
-
-**In the hypotheses** (12/11; no fit-table symbol changed): H5 stays,
-weakened at the top; H13 stays; H14 closed
-2/12 (`refuted.md` C33; the middle band is not the remap's); H6 fits
-that S4 changes between logs; the shared sender earth is against
-(`refuted.md` C26). **The idle's ranking is untouched**: S4 is outside
-it (*owner's decision*, 9/10).
-
-**In the hypotheses, 17/12 night — the fields by the code** (*the
-owner*: yes, bring the hypotheses to it; no fit-table symbol
-changed): **H5 is now cylinder 2's window, on G61** — the sensor 1
-and 2 share — not 4's on G66; it keeps S4, S5 and S17, and loses
-what tied it to cylinder 4: the 2019 P0304, lead 4's loose end
-(`refuted.md` C24), the 2–4 % 4 is short, the tick (S22). **H13
-gains the top's knock on 3**, the cylinder with the most deposit,
-and loses "knock on 4": 4, the second dirtiest, does not retard, and
-2, which retards most, is third — so the deposit's order gives the
-top's knock and not September's retard. **H1**: a valve of 3 that
-does not seat runs hot and can set the charge off at full load
-(*general*, weak) — a possible for, where it had nothing. **H20**:
-water in a cylinder holds knock down (*general*) — weakly against
-on 3. **H6** as before. **The idle's ranking is untouched in its
-order** (S4 is outside it); **what is new is a link**: the idle's
-weak cylinder is the one that knocks at the top (*How the symptoms
-relate*).
-
 ### S5. 026's field 4 (cylinder 2 by the code) reads high (knock sensor voltage)
 
 With no load at all, standing in neutral, cylinder 4 reads 20–70 % above
@@ -6313,7 +5054,7 @@ At idle all four sit on the floor. 1 and 4 reading twice 2 and 3 is
 explained without a fault (`refuted.md` B2). ⚠ 026 includes the ECU's
 amplifier factor. **Fields 1 and 4 are on the same sensor** (the code's
 table, 17/12), and by the code — taken as it stands, *the owner*, 17/12
-night — they are cylinders 1 and 2, field 4 being 2's (S4, *Which
+night — they are cylinders 1 and 2, field 4 being 2's (`refuted.md` D21, *Which
 cylinder a field is*): the excess is 2 over 1 on G61.
 **26/11** (`55`, two warm sweeps): as before — 4 over 1 by 53 % at
 2,000–2,700 rpm, so neither the probes' sockets nor the brushed earth is
@@ -6334,7 +5075,7 @@ the fuel cut as at full throttle** — at 3,500–4,000 rpm on the overrun
 (`107`), at full throttle there 39 / 50 / 28 / 37 and 45 / 56 / 30 /
 36; level with 1 under 2,500 rpm. So what G61 hears in 2's window is
 there with nothing burning: the engine's own noise, not knock, as in
-neutral — and in `103`'s part-throttle spell on 2 (S4) the window read
+neutral — and in `103`'s part-throttle spell on 2 (`refuted.md` D21) the window read
 88 against 38 at `A6` 55–90, its highest. *Reasoned*: the knock control
 judges a window against its own running level, so a steady excess
 costs nothing; one that comes and goes at a cruise is what it would
@@ -6832,8 +5573,8 @@ it.
 | S14 ↔ S2 | **likely one mechanism** (*owner*), **in doubt since 27/11** | a misfire's charge burning in the exhaust, loud when the fuel cut adds air; but S14 goes on through the fuel cut at a steady slow rhythm, and the owner hears it somewhat differently from S2 (S14) |
 | S14 ↔ S17 | **possible** (*owner*, 27/11) | both from the exhaust; S14's rhythm, slower than the engine's cycle, could be S17's part at a lower frequency, loudest when the engine brakes downhill in 2nd (S14) |
 | S14 ↔ S3 | **possible** | 014 is blind on the overrun, so it cannot be aligned |
-| S4 ↔ S5 | **very likely one thing** | same window — field 4's, cylinder 2's by the code (17/12), on G61 — same speeds; S5 needs no combustion |
-| S4/S5 ↔ S1/S3 | **possible through cylinder 3** (17/12, *reasoned*) | by the code the knock from about 5,900 rpm is cylinder 3's (020's field 2), the cylinder of the idle's deficit and of 014's misfires; both fit the most deposit of the four (H13) or a valve of 3 (H1), neither shown. Still no retard and no 026 signal at idle, and the field that has retarded since September is cylinder 2's, the strongest at idle. |
+| S5 ↔ the knock, S4 (closed 27/12, `refuted.md` D21) | **very likely one thing** | same window — field 4's, cylinder 2's by the code (17/12), on G61 — same speeds; S5 needs no combustion |
+| S5 and the knock (S4, closed) ↔ S1/S3 | **possible through cylinder 3** (17/12, *reasoned*) | by the code the knock from about 5,900 rpm is cylinder 3's (020's field 2), the cylinder of the idle's deficit and of 014's misfires; both fit the most deposit of the four (H13) or a valve of 3 (H1), neither shown. Still no retard and no 026 signal at idle, and the field that has retarded since September is cylinder 2's, the strongest at idle. |
 | S19 ↔ the bad start of 24/10 | **suspected one event** (*owner*) | same window, both what a cylinder flooded while standing gives (S19) |
 | S31 ↔ S30 | **one looseness** (24/12, *reasoned*); **they stay two symptoms** (*the owner*, 24/12/2026) | the kick at a release comes as the net torque goes through nought; a model with 27 to 36° of crank of play gives the wheels (S31) |
 | S30 ↔ S3 | **possible, weak** (*reasoned*) | 014 counted seven single misfires on `47`, each in a window holding a moving-off; the owner reads the jerk as the driveline's play (S30) |
@@ -6844,9 +5585,9 @@ it.
 | S29 ↔ S17 | **possible** (*reasoned*) | a flex cracked through between the front probe and the converter would draw air at idle (H2's second zone) |
 
 **Two clusters**: **the idle** (S1, S2, S3, S14) and **the knock
-window of field 4 — cylinder 2 by the code** (S4, S5; S4's knock at the
-top is cylinder 3's and touches the idle's cluster through it), with S17
-perhaps beside it (S8, tied to it through the spark, closed 17/12
+window of field 4 — cylinder 2 by the code** (S5; the knock itself, S4,
+closed 27/12, `refuted.md` D21 — at the top it is cylinder 3's and touches
+the idle's cluster through it), with S17 perhaps beside it (S8, tied to it through the spark, closed 17/12
 evening, `refuted.md` D3). S11 sits beside the idle, unplaced; S19
 beside it, the trims. S29, the rear probe at idle, beside the exhaust
 (S17). **S26**, the squeal from the engine bay, stands apart (closed
@@ -6860,7 +5601,7 @@ Each lists what it explains, what speaks against it, and the test that
 settles it. ✔ fits, ~ fits weakly, ✘ does not fit, — says nothing.
 
 **The columns are the open symptoms that bear on the engine**: S1, S2,
-S3, S4, S5, S11, S14, S19, and:
+S3, S5, S11, S14, S19, and:
 **S22** (reopened 11/11 night at the owner's decision; `refuted.md`
 D11): ✔ for H1's lifter, ~ where a part or one cylinder's burn could
 tick once per cycle — H0, H2's port, H7's injector, H13.
@@ -6884,7 +5625,9 @@ evening (its old marks in `refuted.md` D18's history), came back 22/12 as
 the jerking at a light pedal, H8's ~ and no other's, and is closed 23/12
 (D19): its ~ went with it, **the ranking, re-read, unchanged** — it ranked
 nothing.
-**Dropped columns**: S32, the hesitation after an upshift, 24/12 (D20; H23's
+**Dropped columns**: S4, the knock and cylinder 4 under load, 27/12 (D21;
+it had H5's ✔, H2's ✘ and a ~ for H1, H4 and H13; **the ranking,
+re-read, unchanged**: S4 stood outside it from 9/10); S32, the hesitation after an upshift, 24/12 (D20; H23's
 ✔ and no other's, the ranking, re-read, unchanged: it ranked nothing); S21 15/11 (D14); S7 31/10 (D2); S25
 8/12 (D16); S27 the evening it was added, 28/11 (*the owner's decision*:
 the symptoms are what he sees or feels; its reading is H23's reason for
@@ -6912,15 +5655,15 @@ moves only with a load (a fifth less), the provider's gas (two fifths
 less) and temperature (a fifth more cold): an engine's own scatter. A
 fixed fault on all four would read the same; no healthy AQY says which.
 
-| S1 | S1s | S2 | S3 | S4 | S5 | S11 | S14 | S17 | S19 | S22 | S29 |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| ~ | ~ | ~ | ✘ | — | ~ | — | ✘ | — | ✘ | ~ | — |
+| S1 | S1s | S2 | S3 | S5 | S11 | S14 | S17 | S19 | S22 | S29 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| ~ | ~ | ~ | ✘ | ~ | — | ✘ | — | ✘ | ~ | — |
 
 - **Against:** 014 reads 12–120 against VW's 0–5; the old converter burned
   through; the misfires and the steady deficit are 3's (S1, *Every
   stroke named*; S3), and P0303 has been stored four times (18/10, after
   `43`'s cut, 12/11 and 16/11 without one); the 2019 P0304 is 4's and
-  the top's knock 3's (S4); the noisy knock window is cylinder 2's by
+  the top's knock 3's (`refuted.md` D21); the noisy knock window is cylinder 2's by
   the code (17/12); the inside of 3 and 4 is worse.
 - **For, 12/11: about an eighth of `IdleHealth` is the crank wheel's own
   alternation** (S1, *A steady pattern over the cylinders*) — no
@@ -7044,9 +5787,9 @@ sticks** holds its valve a hair open, costs compression at a small charge
 and is covered by load — the case here. The valve is closed by its
 spring; the lifter only removes the gap.
 
-| S1 | S1s | S2 | S3 | S4 | S5 | S11 | S14 | S17 | S19 | S22 | S29 |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| ✔ | ✔ | ✔ | ✔ | ~ | ~ | — | ~ | — | — | ✔ | — |
+| S1 | S1s | S2 | S3 | S5 | S11 | S14 | S17 | S19 | S22 | S29 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| ✔ | ✔ | ✔ | ✔ | ~ | — | ~ | — | — | ✔ | — |
 
 - **9/11, after the clean** (S1, *The clean of 9/11*; S22): 3's swell
   gone at stop 7, its floor kept (−8 to −9 %), the swell back a day later
@@ -7141,9 +5884,9 @@ At idle the exhaust pulses dip below atmospheric and a crack draws air in.
   Air there reaches neither a cylinder nor the front probe, so the fit
   below is the first zone's.
 
-| S1 | S1s | S2 | S3 | S4 | S5 | S11 | S14 | S17 | S19 | S22 | S29 |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| ~ | ~ | ✔ | ~ | ✘ | ✘ | ✔ | ✔ | ~ | ✘ | ~ | ~ |
+| S1 | S1s | S2 | S3 | S5 | S11 | S14 | S17 | S19 | S22 | S29 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| ~ | ~ | ✔ | ~ | ✘ | ✔ | ✔ | ~ | ✘ | ~ | ~ |
 
 - **For:** the puff (S2), the hiss (S11), air for S14's bangs; a
   26-year-old manifold; a boss closed by a probe never meant as a plug.
@@ -7179,7 +5922,7 @@ which air at 1's branch would give — and so would injector 4 against 1,
 or less air into 4: a weak possible for the first zone at 1, not told
 apart; it would add fuel at the idle, a per cent at most on the four's
 mean, where 032 takes fuel away. **24/12: off the idle three to four steps
-of it are left, not one as read on 23/12** (S4, *Found by driving, and what it
+of it are left, not one as read on 23/12** (`refuted.md` D21, *Found by driving, and what it
 corrects*) — against air at 1's branch, whose share would fall as the exhaust's
 flow grows (*reasoned*). No change to its mark.
 
@@ -7250,9 +5993,9 @@ at the battery** — 0.4 V lost to the dashboard's feed (*measured*).
 **It does not pick a cylinder**. The positive and earth sides measured
 since in H22 (27/11, 5/12).
 
-| S1 | S1s | S2 | S3 | S4 | S5 | S11 | S14 | S17 | S19 | S22 | S29 |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| ~ | ~ | ~ | ~ | ~ | ~ | — | ~ | — | ✘ | — | — |
+| S1 | S1s | S2 | S3 | S5 | S11 | S14 | S17 | S19 | S22 | S29 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| ~ | ~ | ~ | ~ | ~ | — | ~ | — | ✘ | — | — |
 
 - **9/11** (S1, *The clean of 9/11*): 3's floor kept after the clean,
   its swell gone for a day — for 3's own circuit in the floor (its supply
@@ -7338,23 +6081,24 @@ is left: VCDS 004 (the ECM's supply) beside 014. VW's
 TSB 01-08-27 (the coil's ground wire) is the joint to look at first if
 the spark side ever comes back.
 
-### H5. Something in cylinder 2's knock window — 020's and 026's field 4 — that is not combustion (S4, S5)
+### H5. Something in cylinder 2's knock window — 020's and 026's field 4 — that is not combustion (S5)
 
 By the ECU's code field 4 is cylinder 2's, heard by G61, the sensor it
-shares with cylinder 1 (S4, *Which cylinder a field is*; the code taken
+shares with cylinder 1 (`refuted.md` D21, *Which cylinder a field is*; the code taken
 as it stands, the owner, 17/12; "cylinder 4's" before). The ECU books
 anything in that window to cylinder 2: **G61**, its torque or connector;
 a loose part buzzing in a speed band. **For S5 only** — 026 high with no
-load. **Against it for S4** (17/12): the retard comes at tip-ins and on
+load. **Against it for the knock, S4** (closed 27/12,
+`refuted.md` D21; 17/12): the retard comes at tip-ins and on
 pulls, on the cylinder that burns best, and the knocks under 4,800 rpm
 fell from 5.4 to under one a 10 minutes with the throttle model's fit,
-which touched nothing mechanical (S4, *The whole map by cell*) — real
-knock. **18/12, from the bus** (S4, *The pulls 020 never rode*): the
+which touched nothing mechanical (`refuted.md` D21, *The whole map by cell*) — real
+knock. **18/12, from the bus** (`refuted.md` D21, *The pulls 020 never rode*): the
 large retard as the plate opens had faded weeks before the fit — 16 of
 88 pulls to 17/11, 2 of 62 on 26/11–2/12, one of 219 on 8–16/12 — so
 that fall is not shown to be the fit's, and this argument loses that
 leg; the tip-ins and the best-burning cylinder stand. **21/12, by the
-intake air** (S4, *The knock by the intake air*): on one image the
+intake air** (`refuted.md` D21, *The knock by the intake air*): on one image the
 knocks at 4,800–5,900 rpm rise about threefold with each 8–10 °C of
 intake air, on cylinder 2 and on 3 alike (13 and 8) — what combustion
 does and a loose part or a sensor's connector does not (*general*).
@@ -7368,9 +6112,9 @@ Lead 4's plug
 end (`refuted.md` C24) and injector 4's click (B7)
 were cylinder 4's and say nothing of this window.
 
-| S1 | S1s | S2 | S3 | S4 | S5 | S11 | S14 | S17 | S19 | S22 | S29 |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| — | — | — | — | ✔ | ✔ | — | — | ✔ | — | — | — |
+| S1 | S1s | S2 | S3 | S5 | S11 | S14 | S17 | S19 | S22 | S29 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| — | — | — | — | ✔ | — | — | ✔ | — | — | — |
 
 **Tests** — *Kept for later*, 8w since 15/11 (*the owner*): **G61's**
 torque and connector (G66 hears 3 and 4); S17's resonance placed by a
@@ -7380,8 +6124,10 @@ holds and a 020 drive against `vcds/vcds-step2c-020-026-003.csv`.
 
 ### H6. Knock control relearning after the battery disconnects
 
+*Its one symptom, S4, is closed since 27/12 (`refuted.md` D21): it explains
+nothing that is open, and is kept only for the day S4 comes back.*
 Explains how S4 changed between logs, not S5. **Test:** 020 + 026 after a few
-hundred km without a disconnect. **18/12, from the bus** (S4, *The pulls
+hundred km without a disconnect. **18/12, from the bus** (`refuted.md` D21, *The pulls
 020 never rode*): the large retard as the plate opens — a stored value
 put back — faded from 17/11 on and has stood once in 292 pulls since
 8/12, through which the battery was off or the ECU written every day or
@@ -7408,16 +6154,16 @@ richer than 1 at equal bytes**, which injector 4 flowing that much over
 1 would give (a pair of injectors a few per cent apart is ordinary,
 *general*), or less air into 4, or air at 1's exhaust branch (H2).
 **24/12: off the idle 4 reads three to four steps richer than 1 too, 2.9 %**
-(S4, *Found by driving, and what it corrects*; 23/12 had said one, and that
+(`refuted.md` D21, *Found by driving, and what it corrects*; 23/12 had said one, and that
 against the injector) — so **injector 4 flowing some 3 % over 1 is possible
 again**, less air into 4 the likelier (4's work is short as well, *reasoned*).
 What it would take to tell them: injectors 1 and 4 changed over and the same
 three minutes read again. The fuel is level now by the factor either way. The rail's pressure is common to the four and not in a
 contrast inside a pair.
 
-| S1 | S1s | S2 | S3 | S4 | S5 | S11 | S14 | S17 | S19 | S22 | S29 |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| ~ | ~ | ~ | ~ | — | — | — | ~ | — | ✔ | ~ | — |
+| S1 | S1s | S2 | S3 | S5 | S11 | S14 | S17 | S19 | S22 | S29 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| ~ | ~ | ~ | ~ | — | — | ~ | — | ✔ | ~ | — |
 
 - **Against:** four new injectors and a new filter changed nothing in
   S1; the trims near zero; full-load pulls reach ~85 kW, where a weak
@@ -7474,9 +6220,9 @@ form (`refuted.md` C29).
 
 ### H8. Idle air control and the throttle body
 
-| S1 | S1s | S2 | S3 | S4 | S5 | S11 | S14 | S17 | S19 | S22 | S29 |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| ~ | ~ | — | ~ | — | — | — | — | — | — | — | — |
+| S1 | S1s | S2 | S3 | S5 | S11 | S14 | S17 | S19 | S22 | S29 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| ~ | ~ | — | ~ | — | — | — | — | — | — | — |
 
 Kept because it is in the idle air path, not because anything points
 here.
@@ -7618,9 +6364,9 @@ chambers' clean and not told apart from it.
 3000 rpm for at least nine years (*owner*). Gentle use builds deposits where
 hard use burns them off (*general*).
 
-| S1 | S1s | S2 | S3 | S4 | S5 | S11 | S14 | S17 | S19 | S22 | S29 |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| ✔ | ✔ | ~ | ✔ | ~ | — | — | ~ | — | ~ | ~ | — |
+| S1 | S1s | S2 | S3 | S5 | S11 | S14 | S17 | S19 | S22 | S29 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| ✔ | ✔ | ~ | ✔ | — | — | ~ | — | ~ | ~ | — |
 
 - **The look inside, 19–20/10** (H13 test 3, `idle-log.md`): **no inlet
   valve back is coked** — thin lacquer on all four, no walnut clean;
@@ -7664,7 +6410,7 @@ hard use burns them off (*general*).
   and 4's extra deposit reads as **years of poorer combustion on 3 and
   4** (`refuted.md` C24); once there it adds a flake under a seat (18/10,
   `refuted.md` D10) and heat for knock — **on 3 from about 5,900 rpm**
-  (S4; the fields by the code, 17/12). **Against the deposit as S4's
+  (`refuted.md` D21; the fields by the code, 17/12). **Against the deposit as S4's
   whole**: 4, the second dirtiest, almost never retards, and 2 is the one
   that has retarded since September.
 - **With a cleaner in, the idle after high revs starts calm and worsens
@@ -7725,9 +6471,9 @@ minutes). **The mechanism** (*general*; owners' forums): a worn stem seal
 lets oil down the guide, idle's vacuum draws it in; under load the flow
 stops and what collected burns away.
 
-| S1 | S1s | S2 | S3 | S4 | S5 | S11 | S14 | S17 | S19 | S22 | S29 |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| ~ | ✘ | — | ~ | — | — | — | — | — | — | — | — |
+| S1 | S1s | S2 | S3 | S5 | S11 | S14 | S17 | S19 | S22 | S29 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| ~ | ✘ | — | ~ | — | — | — | — | — | — | — |
 
 - **For: the shape of 26/10** (*reasoned*).
 - **For: the small unevenness on all four** (S1, *The small steps are on
@@ -7785,9 +6531,9 @@ the next day.
 hairline next to 3 enters at idle vacuum and steams the charge — a
 misfire at idle on that cylinder, eased by load, a plug kept clean.
 
-| S1 | S1s | S2 | S3 | S4 | S5 | S11 | S14 | S17 | S19 | S22 | S29 |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| ~ | ~ | ~ | ~ | — | — | — | ~ | — | — | — | — |
+| S1 | S1s | S2 | S3 | S5 | S11 | S14 | S17 | S19 | S22 | S29 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| ~ | ~ | ~ | ~ | — | — | ~ | — | — | — | — |
 
 - **For:** one cylinder at idle; load helps — 3's deficit −21 to −26 % of
   a stroke at idle, −1 to −3 % at full load (12/11 night, *Off idle*; H3
@@ -7826,9 +6572,9 @@ than the injectors get, it over-fuels**, most at idle's shortest pulses —
 an additive error, what 032's idle cell learns (−6 to −9 %, S19); a load
 widens the gap (*reasoned*).
 
-| S1 | S1s | S2 | S3 | S4 | S5 | S11 | S14 | S17 | S19 | S22 | S29 |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| — | — | — | — | — | — | — | — | — | ✔ | — | — |
+| S1 | S1s | S2 | S3 | S5 | S11 | S14 | S17 | S19 | S22 | S29 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| — | — | — | — | — | — | — | — | ✔ | — | — |
 
 - **For — the premise measured, 27/11 evening** (8ab's 2c, `idle-log.md`;
   S25): ignition on, no current, 004 0.09–0.11 V under fuses 10 and 29
@@ -7988,9 +6734,9 @@ the engine is sensitive to the meter at idle through the governor, not
 the mixture**, and a few per cent now would reach 032 (S19;
 `lambda-adaptation.md` M2) and, in its measure, the hunt.
 
-| S1 | S1s | S2 | S3 | S4 | S5 | S11 | S14 | S17 | S19 | S22 | S29 |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| ~ | — | — | — | — | — | — | — | — | ✔ | — | — |
+| S1 | S1s | S2 | S3 | S5 | S11 | S14 | S17 | S19 | S22 | S29 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| ~ | — | — | — | — | — | — | — | ✔ | — | — |
 
 - **For:** 24/9's calmer idle and its reading above; the meter's
   reading **4–6 % lower on all three logs since 8y** cleaned the plug
@@ -8259,13 +7005,13 @@ on every VCDS log with a load field and 003, the code *read* in
   whether knock control allowed it was not known then (020 never
   logged) — **read from the bus 18/12: it did not** (a retard in 14 of
   `81`'s 16 pulls, 40 knocks in 211 s; on `67`–`84` 28 of 33 pulls on
-  the cap against 6 of 40 at the true load; S4, *The pulls 020 never
+  the cap against 6 of 40 at the true load; `refuted.md` D21, *The pulls 020 never
   rode*).
   *Reasoned*: the fit took nothing away. **17/12 evening** (*the
   owner*): **S8 reopened**; the spark there goes back 2.2–3° in the
   next image (the corner moved onto the pulls' load, 17/12 night),
   read on 020 (`plan.md` Part 2 at 27bb6c3, *The spark at the top*) — **done on
-  `gate` and read** (S4, *By events*; S8: it pulls to the top again,
+  `gate` and read** (`refuted.md` D21, *By events*; S8: it pulls to the top again,
   *the owner*). **Where the pulls stand on the map** (17/12 night,
   A011.2): `A6` 140 / 137 / 132 / 121 at 4,500 / 5,000 / 5,500 /
   6,000 rpm and over, by 003's air and by 014.2 × the cap × the factor
@@ -8515,7 +7261,7 @@ hour's weather at Ruzyně from Open-Meteo):
 - **The ECU's advance follows its reading** (003): at full throttle
   **20.3–21.8° at 3,000–3,800 rpm on the five low drives, 18.8–19.5 on
   the fourteen high** (20.3–24.0 against 18.8–20.3 at 3,800–4,500);
-  `53` and `54` 18.0, with the most retard in 020 (S4).
+  `53` and `54` 18.0, with the most retard in 020 (`refuted.md` D21).
 
 **So the lower figure is the wrong one** (*measured*; the rated 170 Nm
 and 85 kW set b7's scale at 185–191 on `19`, the road confirmed it at
@@ -8524,7 +7270,7 @@ states, read 13–17 % low at full throttle in the low one. **What it
 cost**: full throttle about 8 % leaner — λ about 0.95 instead of 0.87,
 as lean as the remap ran its top for eight years (*reasoned*); no loss
 of pull; above 5,300 rpm the low drives' 020 retarded more, the weather
-mixed in (S4, *Against the meter's two states*). **What switches it:
+mixed in (`refuted.md` D21, *Against the meter's two states*). **What switches it:
 the altitude factor, moving the cap** (16/12, *The low state is the
 load's cap*). Not the meter's earth (it would read *high*), and **not
 the meter's supply, reference or signal path**: a fault on the voltage
@@ -8889,7 +7635,7 @@ drives, `19`–`50`; warm (oil 80 °C and over).*
 
 ***Read again 22/12** on the ECU's own roughness over the eleven drives
 with 0x6B0, with the overrun beside it, and with `drivescan.py` on both
-fuel splits: S4, *The whole range on the frame* — the two contrasts and
+fuel splits: `refuted.md` D21, *The whole range on the frame* — the two contrasts and
 their signs as below.*
 
 - **The ceiling of about 2,800 rpm was the method's, not the bus's.**
@@ -8943,7 +7689,7 @@ their signs as below.*
   other way round**: 2–4 % under 1 from 1,600 rpm up at every load,
   growing a little to the top (+0.8 to +2.1 rpm of step at full load
   against the overrun's +0.03 to +0.25) — **a share, not an amount**
-  (S4).
+  (`refuted.md` D21).
 - **B. What weak strokes cost at full throttle: nothing that shows,
   and the standing difference about 1–2 %.** `--weak`, 100,000 strokes
   at b7 140 and over: **strokes a half under 0.1–6 per 1,000, a half
@@ -9024,7 +7770,7 @@ their signs as below.*
   within 1–3 % of 2) **and its injector branch gains the most**: an
   injector that opens late loses the same fuel at every injection, a
   large share at idle and next to none at full load; **H13** as it was.
-  Cylinder 4's 2–4 % is S4's. **List A is not read by any of this**
+  Cylinder 4's 2–4 % is S4's (`refuted.md` D21). **List A is not read by any of this**
   (*the owner's question*, 12/11 night): the common part acts on all
   four alike; D alone touches the belt, weakly against (H24,
   `refuted.md` C34).
@@ -9445,13 +8191,13 @@ the probe by cylinder*, below.)*
 **Re-read 17/12 night, 020's fields by the code — the order
 unchanged** (*the owner*: bring the hypotheses to it). The knock from
 about 5,900 rpm is cylinder 3's and September's retard cylinder 2's
-(S4, *In the hypotheses, 17/12 night*). **H13, already first, gains
+(`refuted.md` D21, *In the hypotheses, 17/12 night*). **H13, already first, gains
 it**: the cylinder with the most deposit is the idle's weak one and
 the one that knocks at the top — and it does not get September's
 retard, which is on 2, third in the deposit's order. **H1** gains a
 weak possible (a valve that does not seat runs hot); **H20** a weak
 against (water holds knock down); H4, H0 and the rest say nothing of
-knock. S4 stays outside the list (*the owner's decision*, 9/10) and
+knock. S4 stayed outside the list (*the owner's decision*, 9/10; closed 27/12) and
 no reading of the idle moved. `changecheck.py score` unchanged (H0
 5 / 0 / 2, H1 3 / 3 / 8, H13 0 / 1 / 8, H4 2 / 0 / 0).
 
@@ -9712,7 +8458,7 @@ slightly; put back the same day (`refuted.md` D9).
   a capture be read at that moment.
 - **Every captured drive read from the bus for the pulls and the
   reopenings**, unasked (*the owner*, 18/12): `tools/knockbus.py` (the
-  knock control's retard, S4) and `tools/tipinscan.py` (the torque after
+  knock control's retard; `refuted.md` D21, S4 closed 27/12) and `tools/tipinscan.py` (the torque after
   the pedal is floored again; `refuted.md` D20).
 - **The oil level about every 500 km** (6i; H18, S28): level ground, at
   least 5 minutes standing, the dipstick photographed with the odometer;
@@ -9768,7 +8514,7 @@ slightly; put back the same day (`refuted.md` D9).
 - **8v, the plugs at their next change** (H18): the four old ones
   photographed close on their firing ends in firing order, plug 3 beside
   the others — **rides with `plan.md` Step 3** (10/12 evening).
-- **8w, field 4's knock window — cylinder 2's by the code** (S4, S5, H5;
+- **8w, field 4's knock window — cylinder 2's by the code** (S5, H5;
   *the owner*, 15/11): **G61's** connector looked into and its bolt
   torqued to VW's figure (by the code field 4 is on G61 with cylinder 1).
   *Its second part, 020 with 014 through a warm stop, left 17/12: 020

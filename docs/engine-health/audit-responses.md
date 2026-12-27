@@ -97,9 +97,9 @@ maintainer decides; a disputed finding keeps both views until he does.
 | A020 K01.1 | accepted | 27/12/2026 | `ecu/m59tel.py` (`display_fours`), `ecu/test_m59tel.py`; `display.csv` (27/12's row) |
 | A020 K01.2 | accepted; **one window in a thousand on the car's own evaluations** | 27/12/2026 | `ecu/cylfuel.py` (`trim_replay`'s words) |
 | A020 K02.1 | accepted; **the pairs are not dependent, the verdict is near its margin and a hot stop's** | 27/12/2026 | `tools/abtest.py` (`air_of`, the verdict's line), `tools/test_abtest.py`; `open.md` *Where it stands*, S1 *The injection's end closed*; `docs/proposals.md` C60 |
-| A020 K03.1 | accepted; the text had it, the interval added | 27/12/2026 | `open.md` S4 *Release 13's drive* |
-| A020 K03.2 | accepted; **16, by one selection now kept in the tool** | 27/12/2026 | `tools/closedflag.py` (`steady`), `tools/test_closedflag.py`; `open.md` S4 *Release 12's drive*, *Release 13's drive* |
-| A020 K04.1 | accepted | 27/12/2026 | `open.md` *Where it stands*, S4 *Release 13's drive* |
+| A020 K03.1 | accepted; the text had it, the interval added | 27/12/2026 | `refuted.md` D21 (S4 then) *Release 13's drive* |
+| A020 K03.2 | accepted; **16, by one selection now kept in the tool** | 27/12/2026 | `tools/closedflag.py` (`steady`), `tools/test_closedflag.py`; `refuted.md` D21 (S4 then) *Release 12's drive*, *Release 13's drive* |
+| A020 K04.1 | accepted | 27/12/2026 | `open.md` *Where it stands*; `refuted.md` D21 (S4 then) *Release 13's drive* |
 | A020, beside the findings (the predictions' commits, the line's three coefficients, the label and the bytes) | accepted | 27/12/2026 | `open.md` S1 *What made release 13's stops calmer* |
 
 ---
@@ -3481,7 +3481,8 @@ knocks under 12 °C at 4,800–5,900 rpm, `140` 26.4 s and 2, the rows as
 the review's table; its Poisson intervals by hand (2 in 26.4 s: 0.09 to
 2.74 a 10 s; the two drives' 8 in 81.7 s: 0.42 to 1.93).
 
-*Where the text stood*: `open.md` S4, *Release 13's drive*, has the table
+*Where the text stood*: `open.md` S4 (closed the same day at the owner's
+word and moved whole to `refuted.md` D21), *Release 13's drive*, has the table
 with "**0 s**" under 12 °C, "the step back is in force and not judged",
 and the row at 5,600 rpm as C59. *Applied*: the interval beside the
 rate — **on `140` alone the cold seconds can say neither "over his
@@ -3489,7 +3490,7 @@ limit" nor "under it"**; it is the two drives together that stand over
 it. **What the owner has decided since** (27/12, a night's pulls on the
 display, cylinder 3 once in each long one after the first two): the
 knock as it is is acceptable to him and is watched; no step back is
-planned (`open.md` S4; C59 closed in `docs/proposals.md`). That is his
+planned (`refuted.md` D21; C59 closed in `docs/proposals.md`). That is his
 word on the car, not a reading the review asked for.
 
 ### A020 K03.2 — Cylinder 4's baseline at a light load reads 15 and 16: **accepted**
@@ -3512,7 +3513,7 @@ the 16 stands, and the 15 was the other script's longer wait.
 flag had been clear — the event list the review asks to be kept), so
 `aftercapture.py` prints it for every drive. `tools/test_closedflag.py`
 holds `136`'s 16 in 469 s. **The pooled figures are read again by it**
-and replace the old ones in `open.md` S4: before the four steps went
+and replace the old ones in S4 (`refuted.md` D21): before the four steps went
 (`97`–`120`, twelve drives) 5 counts on 4 in 1,282 s, 0.23 a minute;
 with them gone (`128`–`137`, seven drives) 24 in 898 s, 1.6 a minute, 16
 of them `136`'s; on release 13 (`140`) 1 in 239 s. The text had 5 in 838
@@ -3536,7 +3537,7 @@ four (0, 0, 2, 4).
 (0.23 s against 0.04 s in common) are too little to read, as it also
 says.
 
-*Applied*: `open.md` S4, *Release 13's drive*, says that the cold seconds
+*Applied*: S4 (`refuted.md` D21), *Release 13's drive*, says that the cold seconds
 at 5,300–5,900 rpm are one pull's last 26 s with two knocks 1.9 s apart,
 and `136`'s six two pulls'; *Where it stands* and C59's entry the same.
 A rate from one pull is that pull's.
@@ -3562,7 +3563,7 @@ speed, load, gear, seconds into the pull and intake air; `closedflag.py
 **The first drive since** (27/12, the MFD in, no capture, the owner's):
 DrvHealth 35 where `140` reads 29 by the same rule, Knocks 4 over an hour
 of long pulls, and his word that the knock as it is is acceptable and
-watched — `open.md` S1, *Release 13's stop*, S4, *The night's pulls on the
+watched — `open.md` S1, *Release 13's stop*, `refuted.md` D21, *The night's pulls on the
 display*. A display's drive, so no evidence of the kind this review asks
 for; it is named here because it is the first thing after the evening
 the review warns against reading alone, and it did not repeat it.

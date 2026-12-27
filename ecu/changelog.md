@@ -99,7 +99,7 @@ gate (three times that night under the one number: the first, `b829ab3c…8f5c`,
 RESTORE; the second, `4582e5b0…6d25`, had its code five bytes over its room in bank 8).
 **Written over release 12 the same evening, 20:35 to 20:52**, on the owner's word; its new
 requests tried over CAN before the first start, every one accepted, and read on
-`139`–`142` (`docs/engine-health/open.md` S1, *Release 13's stop*; S4, *Release 13's
+`139`–`142` (`docs/engine-health/open.md` S1, *Release 13's stop*; `refuted.md` D21, *Release 13's
 drive*).
 
 **What the car said the night it was written** (26/12, one drive and three stops):
@@ -264,7 +264,7 @@ in force from the first start; read the same night on `133`–`135`
   for 38, the lowest last fifteen minutes on file; the injection ended ten teeth earlier
   no different, thirty not decided. The trim met its reach on cylinder 2, and in air under
   12 °C 2 and 3 knocked seventeen times on release 11's spark (`docs/engine-health/open.md`
-  S1, S4).
+  S1, `refuted.md` D21).
 - **The converter stays as it is** (neither 7.4 nor 8.0 reads any of the four new
   bytes; its 9.0, in the car since the same evening, shows whether the law is in
   force and switches it by the parking brake). After a write the tuning over CAN stands at nought, its record of release 11
@@ -307,7 +307,7 @@ footing (`README.md`, *Release 11*).
 - **Read on its first drive** (`132`): the image's own four, the mixture by
   cylinder, the spark and the idle as predicted; **cylinder 4, on less fuel at
   a light load, runs rougher there and has more misfires counted**
-  (`docs/engine-health/open.md` S4, *Release 11 read*). The knock in warm air
+  (`docs/engine-health/refuted.md` D21, *Release 11 read*). The knock in warm air
   was not driven.
 
 ---

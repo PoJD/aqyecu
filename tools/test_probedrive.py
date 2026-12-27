@@ -1,5 +1,5 @@
 """tools/probedrive.py: a drive made up from a known ripple and read back
-(open.md S4, *The mixture by cylinder off the idle*)."""
+(refuted.md D21, *The mixture by cylinder off the idle*)."""
 import cmath
 import io
 import math

@@ -1,5 +1,5 @@
 """tools/tunestep.py: what it reads of one step of the tuning over CAN, and
-what it says next (docs/engine-health/open.md S4, *Found by driving*, *The spark over CAN*).
+what it says next (docs/engine-health/refuted.md D21, *Found by driving*, *The spark over CAN*).
 
 The fuel's windows are made up from a known imbalance and the way to the
 probe; the captures of a -tel9 image are pieces of older ones sent again in
@@ -65,7 +65,7 @@ class TheFuel(unittest.TestCase):
             self.assertEqual(ts.fuel_of(windows(10, 1.0, rpm=rpm, load=load)), [])
 
     def test_the_two_contrasts_make_ripples_of_their_own(self):
-        """The night of 23-24/12 (`120`-`130`, open.md S4): what stood, and the
+        """The night of 23-24/12 (`120`-`130`, refuted.md D21): what stood, and the
         ripple's size there, mV at 2,350 rpm and A6 57 -- which no age of the
         probe's sample changes. The maps feed -3 and -3 there, the engine's own
         part is -3.65 and +0.06."""
@@ -84,7 +84,7 @@ class TheFuel(unittest.TestCase):
         """1 less 4 near six steps and 2 less 3 near two on the maps as they
         were: the night of 23-24/12 has them at 6.7 and 2.9 by the ripple's
         size; on `109` the age of the probe's sample slipped by 3 ms
-        (open.md S4, *The mixture by cylinder off the idle*)."""
+        (refuted.md D21, *The mixture by cylinder off the idle*)."""
         got = ts.read(os.path.join(FIXTURES, DRIVE))
         self.assertEqual(got.spans, [(0.0, NOUGHT, False)])
         s, z, _ = ts.reading(got.fuel)

@@ -334,7 +334,7 @@ python sparkmap.py recipe NEW original.bin --from BASE --step ... --why "..." --
 
 **The next change of the map, start to end**: read where the knock
 stands (`tools/ecuframe.py --knocks`, `tools/knockbus.py --gears`;
-`docs/engine-health/open.md` S4) — a row and its columns; `recipe`
+`docs/engine-health/refuted.md` D21) — a row and its columns; `recipe`
 without `--write` as many times as it takes — it prints the cells, the
 full-throttle line before and after, and the image's SHA-256 once
 `m59img.verify()` has passed it; then once with `--write` and `--why`,
@@ -409,7 +409,7 @@ too, the summer in mind).
   from 40 to 50, 9 at 60. Why those: on the six frame captures on
   `wot4` full throttle at 4,800–5,900 rpm knocked 0.11 times a 10 s in
   intake air under 12 °C, 0.97 at 12–20, 2.92 at 20–30 and 9.84 from
-  30 (`docs/engine-health/open.md` S4, *The knock by the intake air*);
+  30 (`docs/engine-health/refuted.md` D21, *The knock by the intake air*);
   by a rate that about doubles with a step (1.9) the stretch at
   5,300–5,900 rpm needs 2, 5 and 7 steps in those bands to stand under
   the rule's 0.3, the stretch at 4,800–5,300 rpm 2, 3 and 5. **Its
@@ -2087,7 +2087,7 @@ What VCDS shows in group 014 and what stores P0300–P0304.
   correction, not on none. The frame carries bit 0 alone (0x6B0's
   status, bit 6), so which of bands 2 to 4 are learnt is not on the
   bus. **On the car** (`97`–`109`, eight drives, half of (1 + 4) − (2 +
-  3) in units, `docs/engine-health/open.md` S4): on the cut +0.62 /
+  3) in units, `docs/engine-health/refuted.md` D21): on the cut +0.62 /
   +0.81 / +1.09 / +1.35 / +1.48 at 1,520–2,000 / 2,000–2,520 /
   2,520–3,000 / 3,000–3,520 / 3,520–4,000 rpm; with the fuel on at a
   steady light load (the pedal held within three counts for a second,
@@ -2336,7 +2336,7 @@ spark map at that load is later.**
   `fuel134-adv8-swing6-throttle-gate-wot`, 218 cells,
   `768c2be3…c1e7` (*the first layout's images, never written:*
   219 cells, `f9f57f23…d5fc` and `feed2440…4f7b`). 020 is logged through the first drive's pulls —
-  the knock control's retard, cylinder 4's above all (S4).
+  the knock control's retard, cylinder 4's above all (`docs/engine-health/refuted.md` D21).
   **`fuel34b-adv8-swing6-throttle-gate-wot2`** (built 17/12 night,
   SHA-256 `5ddb00cf…87f1`; `WOT2_STEPS`): the same corner to 5,600
   rpm with **the rows at 6,200 and 6,520 rpm capped at 68 (29.0° by
@@ -2364,8 +2364,8 @@ spark map at that load is later.**
   image, at the owner's word the same day): `wot3` with **the row at 5,000 rpm
   at the original's 63 / 60 / 58 / 57 again** — its +2 on load 130
   and 140 out, where `91` holds nine knocks in 87 s of full throttle
-  in 5th (`tools/ecuframe.py --knocks`; `docs/engine-health/open.md`
-  S4, *The row at 5,000 rpm by gear*). By the code's sum
+  in 5th (`tools/ecuframe.py --knocks`; `docs/engine-health/refuted.md`
+  D21, *The row at 5,000 rpm by gear*). By the code's sum
   (`sparkmap.py line`, at the `A6` the pulls stand at) the
   full-throttle line then reads 21.75° at 4,600–5,000 rpm, 23.25° at
   5,100–5,200, 24.0° at 5,300, 24.75° at 5,400 and 27.0° at 5,600
@@ -2679,7 +2679,7 @@ stop on the new bytes.
 Read in the original image with `m96dis.py` at *the owner's* question
 (17/12 night: is the retard above 6,000 rpm normal, and what does one
 knock cost?); the remap's bytes here are the original's. What it means
-for the car is `docs/engine-health/open.md` S4 and S5 and
+for the car is `docs/engine-health/refuted.md` D21, `open.md` S5 and
 `docs/engine-health/plan.md` at 27bb6c3, *The spark at the top*;
 `tools/knockscan.py` counts 020 by it.
 
@@ -2765,7 +2765,7 @@ for the car is `docs/engine-health/open.md` S4 and S5 and
   comes down a step at a time with the slow give-back; **on entering
   a region the cell's value is put into the retard at once** and then
   decays on a faster count until the first knock there. That is the
-  single-sample jump of 8–15 °CA on a tip-in (S4): a stored value put
+  single-sample jump of 8–15 °CA on a tip-in (`docs/engine-health/refuted.md` D21): a stored value put
   back, not that many knocks. Above 6,000 rpm the pulls' load, `A6`
   about 121, stands on the edge between two regions. **In the logs**
   (`tools/knockscan.py --cells`, 17/12 night): under the load gate
@@ -5653,7 +5653,7 @@ today: one sample in 40 ms, 3.75 an engine cycle at the idle).
   a minute), some 7–10 points lower above 3,000 rpm than `101`'s.
   **The intake-air row** (*The spark by the intake air*): the spark at
   the pulls is the main map's sum less its steps, within a step in 98 %
-  (`engine-health/open.md` S4, *Release 3 read*).
+  (`engine-health/refuted.md` D21, *Release 3 read*).
 - **What was not known before the car, and what the car said**
   (21/12, `102`, `103`). *That the scan runs every millisecond and the
   pass every ten of them*: **held at the idle** — the place modulo ten
@@ -6710,7 +6710,7 @@ nought.
 time, each step
 read on the laptop at once by `tools/tunestep.py`. **Done in one night,
 23–24/12/2026** (`120`–`130`, 29 requests, every one taken;
-`docs/engine-health/open.md` S4, *Found by driving, and what it corrects*, *The
+`docs/engine-health/refuted.md` D21, *Found by driving, and what it corrects*, *The
 spark over CAN*): the fuel at part throttle **+3 / +2 / −1 / −4 on 1 / 2 / 3 /
 4, kept**, the probe's ripple once a cycle from 10.0 mV to 0.5; the spark +2 /
 +2 / +1 at 4,000 / 4,600 / 5,000 rpm clean in cold air and not in warm, back at

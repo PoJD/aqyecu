@@ -9,7 +9,7 @@ rests on which knock sensor hears which pair of cylinders; nothing on the
 car has checked it, and the documents written before 17/12/2026 call
 field n "cylinder n".
 
-docs/engine-health/open.md S4, *By events*; ecu/README.md, *Knock
+docs/engine-health/refuted.md D21, *By events*; ecu/README.md, *Knock
 control*. Written 17/12/2026, after `gate`'s 020 had been read by the
 share of samples that show a retard and the owner would not have it: the
 car had pulled to the top with nothing heard.

@@ -276,7 +276,7 @@ class OnTheCar(unittest.TestCase):
     def test_136_counts_sixteen_on_cylinder_4_at_a_light_load(self):
         """Release 12's drive, four steps of fuel off cylinder 4 at a
         light load: sixteen counts on it in 469 s and none on the others
-        (open.md S4, *Release 12's drive*; the audit's K03.2 -- a second
+        (refuted.md D21, *Release 12's drive*; the audit's K03.2 -- a second
         script had 15)."""
         cap = closedflag.read(os.path.join(FIXTURES, "136_tel9r12drive_z1.txt"))
         seconds, found = cap["steady"]

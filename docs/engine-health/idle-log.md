@@ -4915,6 +4915,7 @@ The trim began the drive at the image's own four, the brake pedal's gesture havi
 switched it off and on before it (*the owner*: the start distorts the idle's reading).
 By the converter's rule the captures of the evenings before read 29 (`140`), 31 (`137`)
 and 37 (`136`): the night stands with release 12's drives, not with `140`
-(`open.md` S1, *Release 13's stop*; S4, *The night's pulls on the display*). **The
+(`open.md` S1, *Release 13's stop*; `refuted.md` D21, *The night's pulls on the display*). **The
 audit's review of releases 7 to 13, A020, answered the same day**, six findings, all
 accepted, nothing of the ECU or the converter changed by it (`audit-responses.md`).
+**S4 closed at his word the same day** (`refuted.md` D21).

@@ -143,7 +143,7 @@ step under the row at 4,600 on purpose).
 
 **What it does not decide.** Which cells and how far: that is read on the
 car (`tools/ecuframe.py --knocks`, `tools/knockbus.py --gears`,
-`tools/knockscan.py --cells`; docs/engine-health/open.md S4) and is the
+`tools/knockscan.py --cells`; docs/engine-health/refuted.md D21) and is the
 owner's word. A recipe stored here is a proposal until he names it.
 
 ORIG is the original image and is never in the repository: the owner's

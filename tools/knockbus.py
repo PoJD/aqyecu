@@ -94,7 +94,7 @@ in 4th and 5th, where the engine stays longer, seldom in 3rd, never in
 (`tipinscan.GEAR_EDGES`); the seconds are the frames `scan()` reads -- full
 throttle from `HOLD_FRAMES` on -- by the stretch each row of the spark map
 is judged on (`GEAR_BANDS`: the rows at 4,600, 5,000 and 5,600 rpm on
-4,300-4,800, 4,800-5,300 and 5,300-5,900 rpm; open.md S4). A long hold in
+4,300-4,800, 4,800-5,300 and 5,300-5,900 rpm; refuted.md D21). A long hold in
 5th gives a row tens of seconds at one engine speed, a pull in 3rd two.
 `ecuframe.py --knocks` reads the same from the ECU's own frame, by
 cylinder, on a capture that has it.
@@ -142,7 +142,7 @@ AFTER_S = 1.0
 SHOWN_DEG = 1.4
 
 #: `--gears`: the stretches of engine speed the spark map's rows are read
-#: on at full throttle (open.md S4: the row at 4,600 rpm on 4,300-4,800,
+#: on at full throttle (refuted.md D21: the row at 4,600 rpm on 4,300-4,800,
 #: at 5,000 on 4,800-5,300, at 5,600 on 5,300-5,900), and the gears shown.
 GEAR_BANDS = (3000, 4300, 4800, 5300, 5900)
 GEARS = (2, 3, 4, 5)

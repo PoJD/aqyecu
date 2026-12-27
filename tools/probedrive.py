@@ -2,7 +2,7 @@
 """The mixture by cylinder off the idle -- the front probe through a drive.
 
 docs/proposals.md's F8, written 23/12/2026; what it read is
-docs/engine-health/open.md S4, *The mixture by cylinder off the idle*.
+docs/engine-health/refuted.md D21, *The mixture by cylinder off the idle*.
 
 `probecyl.py` reads a standing idle alone: its phase of the engine's cycle
 is the camshaft's mark's, which only a standing run has. **0x6B3 carries
@@ -47,7 +47,7 @@ both contrasts' bytes always moved together, and **the model takes one gain
 for the two. The search over CAN of 23-24/12/2026 moved them apart and read
 1.55 mV a step for 1 less 4 and 2.01 for 2 less 3 (`tunestep.PAIR`): the own
 part this tool gives for 1 less 4, about a step, is too small -- it is three
-to four** (open.md S4, *Found by driving, and what it corrects*). Closed loop only (the probe between `PROBE_V`): nothing of full
+to four** (refuted.md D21, *Found by driving, and what it corrects*). Closed loop only (the probe between `PROBE_V`): nothing of full
 throttle, where the probe stands on its plateau.
 
     python probedrive.py FILE... [--recipe NAME] [--no-model]

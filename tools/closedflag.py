@@ -51,7 +51,7 @@ For each capture, **moving** (`MOVING_KMH` and over, the engine over
   (a capture with 0x6B0): the flag clear for `STEADY_S` and more, `A6`
   in `LIGHT_LOAD`, `LIGHT_RPM` and over -- the seconds of it and the
   counts by cylinder, where cylinder 4 pays for the fuel taken from it
-  (open.md S4, *Release 12's drive*). **One selection, kept here** (the
+  (refuted.md D21, *Release 12's drive*). **One selection, kept here** (the
   audit's K03.2, 27/12/2026: two scratch scripts had given `136` 15 and
   16); `--flips` lists every count with its engine speed, load and the
   seconds the flag had been clear.

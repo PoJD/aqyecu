@@ -57,7 +57,7 @@ the search over CAN** (the fuel at part throttle found and kept, the spark at
 full throttle found and not kept; the night of 23–24/12, `121`–`130`), their
 steps, reasons and predictions: this file at
 [`15309f1`](https://github.com/PoJD/aqyecu/blob/15309f1/docs/engine-health/plan.md);
-what they gave is `refuted.md` D20, `open.md` S4, *The mixture by cylinder
+what they gave is `refuted.md` D20, D21, *The mixture by cylinder
 off the idle*, *The spark over CAN*, and *After a change*, below. **Release 11**
 (written 24/12, 03:38; `131`, `132`), the steps of its write and its check: this
 file at [`89066d9`](https://github.com/PoJD/aqyecu/blob/89066d9/docs/engine-health/plan.md).
@@ -69,7 +69,7 @@ the two laws against each other in one stop, step by step: this file at
 12*, below. **Its drive by the protocol and the injection's end ten and thirty teeth
 earlier** (25/12 late night; `136`–`138`): this file at
 [`ffaa0cd`](https://github.com/PoJD/aqyecu/blob/ffaa0cd/docs/engine-health/plan.md),
-*Next*; what they gave is `open.md` S1, *The protocol's stop on release 12*, S4,
+*Next*; what they gave is `open.md` S1, *The protocol's stop on release 12*, `refuted.md` D21,
 *Release 12's drive*. **Release 13's write, its requests tried before the first start, its
 drive by the protocol and the two orders of its idle** — the image's own against `tooth48`,
 which was *the injection's end thirty teeth earlier once more*, and the front probe's
@@ -77,7 +77,7 @@ threshold at 550 mV (26/12 evening; `139`–`142`): the steps, and why the injec
 was tried and how it was to be read, in this file at
 [`3db2030`](https://github.com/PoJD/aqyecu/blob/3db2030/docs/engine-health/plan.md),
 *Next*, *Then — release 13 written*, *The injection's end*; what they gave is `open.md` S1,
-*Release 13's stop*, *The injection's end closed*, *The probe's threshold tried*, S4,
+*Release 13's stop*, *The injection's end closed*, *The probe's threshold tried*, `refuted.md` D21,
 *Release 13's drive*, and *Release 13*, below.
 
 **The converter's 7.5, 8.0 and 9.0**, flashed and checked on the display by the owner
@@ -213,7 +213,7 @@ day.
    knock at part throttle, new on `103` and not back on `109`, watched
    there — **Knocks 7 on each of 22/12's two daylight drives, none in
    the first's one pull, the second without a pull (*the owner*), the
-   cylinder not shown** (`open.md` S4) — and the knock in warm
+   cylinder not shown** (`refuted.md` D21) — and the knock in warm
    air (*the owner*, 21/12: the knock watched on the MFD).
 2. The fault memory read at each session — on a capture its fault
    page (0x6B6), else by VCDS; **any P0301–P0304 said to him at once,
@@ -713,7 +713,7 @@ closes about 0.3 of a unit of the gap:
 
 **4, the spark.** Release 11 gave the main map's row at 5,000 rpm one step from a load of 130
 up, found over CAN on 63 s without a knock; `136` had 0.62 knocks a 10 s at 4,800–5,300 rpm
-under 12 °C, on 2 and 3 (`open.md` S4, *Release 12's drive*). **The step back is the row as it
+under 12 °C, on 2 and 3 (`refuted.md` D21, *Release 12's drive*). **The step back is the row as it
 was in release 10**, 0.3 to 0.5 % of torque. The cylinders knock up to 5,900 rpm, where
 the row at 5,600 has a part: it stays unless a drive before then shows it needs one too.
 
@@ -915,7 +915,7 @@ itself moves nothing of these past what one drive shows):
   start, and the image back to the desk.
 
 **What the night of the write answered** (26/12, `139`–`142`; `open.md` S1, *Release 13's
-stop*, *The injection's end closed*, *The probe's threshold tried*; S4, *Release 13's
+stop*, *The injection's end closed*, *The probe's threshold tried*; `refuted.md` D21, *Release 13's
 drive*):
 - **the write and the requests: as predicted.** `firstlook.py` GO before the start, 49 in
   force and none kept; the STAND, the RESTORE, both again over a key cycle and the clearing
@@ -940,7 +940,7 @@ drive*):
   hit nor a miss*. Both of those two are one pull's last seconds (the audit's A020
   K04.1). **No step at 5,600 rpm** (*the owner*, 27/12, after a night's pulls on the
   display, Knocks 4, cylinder 3 once in a long pull: the knock as it is is acceptable
-  and watched; `open.md` S4, *The night's pulls on the display*; `../proposals.md`
+  and watched; `refuted.md` D21, *The night's pulls on the display*; `../proposals.md`
   C59, closed).
 - **cylinder 4 at a light load: the counts as predicted, the roughness not.** At `A6`
   22–48, a steady open pedal from 1,800 rpm, 239 s: one count on 4, 0.25 a minute, for
@@ -983,7 +983,7 @@ intake air, not by less spark in cold air.
 
 **What is in it, cell by cell, and why each**: `../../ecu/README.md`,
 *Release 11*. In short: the fuel and the spark as the correction gave them
-(`open.md` S4, *The mixture by cylinder off the idle*, *The spark over CAN*);
+(`refuted.md` D21, *The mixture by cylinder off the idle*, *The spark over CAN*);
 the intake-air map's row at 4,000 rpm three steps down from 20 °C on and the
 row at 5,000 one, since 4,572 rpm, where the warm knock came, is weighed 43 to
 57 between the two and is floored; the idle's own four and the step of two on
@@ -1001,7 +1001,7 @@ looks all the same.
 more misfires at `A6` 22–48 over 2,000 rpm since it has less fuel there, but on
 `132` most of that was driven with the A/C on. *Predicted*: its mean roughness
 there again 1.0 to 1.3 units with the A/C off. *Miss*: under 0.8, as before the
-fuel was moved — then it was the A/C. **It read 1.03: the fuel's** (`open.md` S4, *Release
+fuel was moved — then it was the A/C. **It read 1.03: the fuel's** (`refuted.md` D21, *Release
 12's drive*, with the rest of what `136` answered here: the mixture in 5th level; no knock in
 air over 20 °C; **the knock under 12 °C 0.62 a 10 s at 4,800–5,300 rpm, a miss of the 0.3**).
 
@@ -1069,7 +1069,7 @@ answer (it rises with the intake air): **"adjust it so that it stands
 within our limits of knock at an intake air over 30 °C too"** — the
 summer in mind, when the intake reads 50 °C in a queue.
 
-**What the logs said** (`open.md` S4, *The knock by the intake air*):
+**What the logs said** (`refuted.md` D21, *The knock by the intake air*):
 on the six frame captures on `wot4`'s maps (`94`, `97`–`101`) full
 throttle at 4,800–5,900 rpm knocked **0.11 times a 10 s with the
 intake air under 12 °C** (187.5 s, 2), **0.97 at 12–20 °C** (72.0 s,
@@ -1089,7 +1089,7 @@ anything (417 of 461 samples at 3,000–4,000 rpm in air of 20–40 °C).
   21 / 20 / 19** (0 / 9.75 / 20.25 / 39.75 / 50.25 / 60 / 75 / 90 °C):
   floored, 1 step of 0.75 °CA off at 12 °C, 3 at 16, 5 at 25, 7 at 35,
   8 from 40 to 50; nothing under 9.75 °C; the main map `wot4`'s, cell
-  for cell. By a rate that about doubles with a step (1.9; S4) the
+  for cell. By a rate that about doubles with a step (1.9; `refuted.md` D21) the
   stretch at 5,300–5,900 rpm needs 2, 5 and 7 steps in the three warm
   bands to stand under 0.3 a 10 s, the stretch at 4,800–5,300 rpm 2, 3
   and 5. **Its cost**: half of it at 4,500 rpm (the rows at 4,000 and
@@ -1160,7 +1160,7 @@ the same ripple at half the error, the second harmonic the first one's
 distortion, the pairs' means still unread** (`open.md` S1, *The probe
 at every conversion*) — and the summer — these are heat-soaked
 pulls on a winter night, small samples; `109`'s pulls (22/12) held
-18 s from 30 °C with no knock (`open.md` S4, *Warm intake air on release
+18 s from 30 °C with no knock (`refuted.md` D21, *Warm intake air on release
 6*), and the summer is watched on the MFD (*the owner*).
 
 ## `…-tel6` — why, and how it is read
@@ -1905,7 +1905,7 @@ ranking is.
   fuel_lh= air= advance= d1= d3= d4= d2= weak3= misf_ecu= wot_mg=
   wot_b7= --record wot4-air-tel7`; the knock by the intake air and the
   spark against the map read beside it, as written there. **Read on
-  `103`** (21/12, `check 103 --before 101`; `open.md` S4, *Release 3
+  `103`** (21/12, `check 103 --before 101`; `refuted.md` D21, *Release 3
   read*): **eleven as predicted, the advance at the idle against**
   (10.2° for 9.0°, +2.3) — `101`'s warm intake air, to 54 °C where `103`'s
   stop had 24 at the most, not the row (*measured* 24/12, `open.md` *Where it
@@ -1978,7 +1978,7 @@ ranking is.
   was the miss; at the idle 10.6 as before.
 - **The search over CAN, read on `120`–`130`** (the same text): **set 1 moved
   1 less 4 by a third of the three steps asked and 2 less 3 by two thirds, as
-  the tool read them — a miss as written**, the tool's STOP — the tool's law, not the ECU (`open.md` S4, *The mixture by cylinder off the
+  the tool read them — a miss as written**, the tool's STOP — the tool's law, not the ECU (`refuted.md` D21, *The mixture by cylinder off the
   idle*); the fuel found all the same and kept. **The spark**: the row at 5,000
   ended at one step and those at 4,000 and 4,600 at two or three, as predicted
   (*one or two*, *two to four*); the warm air not clean, nothing kept.
@@ -1996,7 +1996,7 @@ ranking is.
   a unit for `120`'s 0.29 and `130`'s 0.12, the sum 528. **Not read**: the step
   of two (the four never stood over 0.58 apart), the knock under 12 °C and in
   warm air, the stop past ten minutes. **Not foreseen**: cylinder 4 rougher at
-  a light load (`open.md` S4, *Release 11 read*).
+  a light load (`refuted.md` D21, *Release 11 read*).
 - **Release 12, read on `133`–`135`** (25/12 night; the write, a drive of 14 minutes
   to warm it with five pulls, the stand after the write, then the two laws against
   each other in one stop of 44 minutes; what was predicted and what came: *Release
@@ -2009,7 +2009,7 @@ ranking is.
   (each the lowest read), all four's scatter 2.58 (the second lowest), 0.0 swells an
   hour; **one stop, on the night of a write, no verdict by itself**. `check 134`:
   b7 at full throttle 191 at 4,500 rpm, the meter's state high; one knock in five
-  pulls (`open.md` S4, *Release 12's first pulls*). **The protocol's stop was read for
+  pulls (`refuted.md` D21, *Release 12's first pulls*). **The protocol's stop was read for
   three things more** (25/12, the research gone through again): where the trim's four
   rest under the law and what the front probe says of the mixture there
   (`probecyl.py --windows 5`; `135` ended at 131 / 130 / 135 / 132, still stepping);
@@ -2023,7 +2023,7 @@ ranking is.
   `release12`): the grade 31 for 38 and the common scatter 2.68 for 3.07 **not shown**, the
   speed, the fuel, the air, the advance and the slow swing **as predicted**. The twin,
   its burn from the other images, 8 % under the grade. **Not foreseen**: seventeen
-  knocks in cold air on the spark that had given two (`open.md` S4, *Release 12's drive*).
+  knocks in cold air on the spark that had given two (`refuted.md` D21, *Release 12's drive*).
 - **Release 13** (written 26/12, 20:35; the pulls and the warm stop both; `140`,
   recorded as `release13`: `--before 136 --expect grade= common_all= rpm= fuel_lh= air=
   advance= hunt_rpm= lambda=`): **all eight as predicted**, the grade 23 for 31 and under

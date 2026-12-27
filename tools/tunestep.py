@@ -27,7 +27,7 @@ at work and the engine steady. The error is a jackknife over pieces of
 their mean). A step is worth asking for only where the contrast stands
 further from level than half of one and its error together; with an error
 over `FUEL_SURE` it says nothing yet, and over `FUEL_LEVEL` never *done*.
-**What the search of 23-24/12 taught it** (`120`-`130`, `open.md` S4): to
+**What the search of 23-24/12 taught it** (`120`-`130`, `refuted.md` D21): to
 then `LAW` had one gain for the two contrasts, a quarter too large for 1 less
 4, and said -3.8 where the cylinders stood 6.7 steps apart; both are now read
 from the sizes of the ripple over seven states of the four. **The phase still
@@ -67,7 +67,7 @@ at 3,000 is left: four steps bring 0.4 % there. **What a step brings is not
 read here**, no figure of a drive is that fine: `ecu/sparkmap.py best` has it
 by the ECU's own maps, 0.3 to 0.5 % at 4,000-5,000 rpm and less past the
 fourth. **A step read in cold air is not read in warm**: the knock rises
-steeply with the intake air (`open.md` S4, *The knock by the intake air*).
+steeply with the intake air (`refuted.md` D21, *The knock by the intake air*).
 The ECU's map of the spark by that air takes the rise off at 5,000 rpm and
 nothing at 4,000, and the correction lies on top of it. **The last line says
 whether the steps that stand may be kept**: each raised row read for `KNOCK_S`

@@ -149,7 +149,7 @@ knocks, one rise here.
 owner's question: is the knock about 5,000 rpm still too much?), and the
 full-throttle seconds and knocks at `INTAKE_RPM` by the intake air's band
 (`INTAKE_BANDS`): on the six frame captures on `wot4` the rate there
-rose about threefold from one band to the next (`open.md` S4, *The knock
+rose about threefold from one band to the next (`refuted.md` D21, *The knock
 by the intake air*).
 
 **The front probe at every conversion** (`--probe`, 21/12/2026; a recipe
@@ -2185,7 +2185,7 @@ RETARD_STEP = 0.75
 #: stored value put back whole (`103`, 22/12/2026: three knocks at 3,925
 #: rpm in 5th, then their 10.5 degCA put back some twenty-five times in
 #: three minutes, each held and so booked as a knock by `PUT_BACK_S`
-#: alone; docs/engine-health/open.md S4).
+#: alone; docs/engine-health/refuted.md D21).
 KNOCK_STEPS = (3.0, 4.5)
 #: The control works from this load `A6` (the same section); under it
 #: the retard reads 0 whatever a slot holds, and what a slot holds comes
@@ -2320,7 +2320,7 @@ def report_knocks(path, out=sys.stdout):
 
 #: `--knocks`' table by the intake air: the bands' lower edges, degC (the
 #: first holds everything under the second), and the engine speed it is
-#: read on -- the stretch the knock stands on (`open.md` S4, *The knock by
+#: read on -- the stretch the knock stands on (`refuted.md` D21, *The knock by
 #: the intake air*).
 INTAKE_BANDS = (-50.0, 12.0, 20.0, 30.0)
 INTAKE_RPM = (4800, 5900)

@@ -509,7 +509,7 @@ def _balance(img, delta):
 # and over (`81` against `85`). The corner gives back 2.2 / 3.0 / 3.0 /
 # 1.5 of that: the capped days' spark to 5,500 rpm and 2 deg under it
 # above, where 020's fields 4 and 2 (cylinders 2 and 3 by the code) were
-# retarding in half of their samples (open.md S4).
+# retarding in half of their samples (refuted.md D21).
 #
 # Each row's steps stand on the columns its own pulls read (the owner,
 # 17/12 night, before the write: "move the corner to 130-150"). `85`'s
@@ -702,7 +702,7 @@ RECIPES["fuel34b-adv8-swing6-throttle-gate-wot3-tel2"] = dict(
 # 19/12/2026 at the owner's question after `91` -- cylinder 2's retard
 # about 5,000 rpm, in 4th and 5th above all, "not to nought, a little"
 # -- and taken into the plan by him the same day; plan.md at 2518fc7, *`wot4` --
-# why*; read on `94`, 19/12 evening; open.md S4, *The row at 5,000 rpm by gear*).
+# why*; read on `94`, 19/12 evening; refuted.md D21, *The row at 5,000 rpm by gear*).
 # `91` by the ECU's own frame (tools/ecuframe.py --knocks): eleven of the
 # drive's twelve knocks at 4,851-5,380 rpm, A6 138-143 -- nine of them in
 # 87 s of full throttle held in 5th at 4,800-5,300 rpm, 1.0 a 10 s. By
