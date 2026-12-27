@@ -31,5 +31,7 @@ Provisional IDs only. An empty register does not establish safety.
 - [E08.1](../results/E08.json) · medium · A short change of factors can pass the whole-stop calibration check.
 - [E09.1](../results/E09.json) · medium · Conflicting cancellation and success text can yield success.
 - [E09.2](../results/E09.json) · low · The internal tool log alone may leave the watcher waiting after completion.
+- [X01.1](../results/X01.json) · medium · Learn can still indicate trim after the 500 ms status limit.
+- [X01.2](../results/X01.json) · medium · The converter can reissue cached air, fault and probe values without fresh source pages.
 - [X05.1](../results/X05.json) · medium · An invalid or stale reply can produce a definite negative verdict or interrupt reporting.
 - [X05.2](../results/X05.json) · medium · An agreed fault count does not establish a complete record of the evidence subject to loss.

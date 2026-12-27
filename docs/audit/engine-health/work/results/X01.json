@@ -1,13 +1,31 @@
 {
   "task": "X01",
   "basis": "8f72adae8336eebd5d0b0c832db61162a875e74c968c54e596810bbb3d5deaa7",
-  "state": "in_progress",
-  "summary": "",
-  "method": "",
-  "evidence": "",
-  "limitations": "",
-  "follow_up": "",
-  "scripts": {},
-  "findings": [],
-  "started_at": "2026-12-27T01:47:19+00:00"
+  "state": "done",
+  "summary": "R6 field order and encodings matched converter 6.0 on selected host vectors. Learn can lag status expiry. Live streams can carry stale individual fields.",
+  "method": "From aqyecu 012cae494f1f0b22707f13d6df393759e899edf5 with W the absolute audit work path, run python3 -IB \"$W/scripts/X01.py\" ../canfuel-6 ../canfuel (Python 3.10+, cc C99). Supply canfuel 8bb74b2f553a60cc6e5c00a9d3bbe424fee6a780 then 1fb8c8fd89b8edd818bfedea187c5c966dd7a6fb. Focused public GitHub reads, blob hashes verified. The script checks concatenated SHA-256 for 11 files per tree, compiles only decode, compute and txframes with a scratch harness, and checks exact bytes with independent inputs and bitwise CRC. Reviewed test/test_cylconfig.c:137–211,473–605,771–830 and A012 statically. A012-AQY.md:5,103–118 and A012-CAN.md:68–75 describe earlier work and a proposal for converter 4.0. Use ecu/m59tel.py:433–541,2453–2495,2901–2934 and D01/E05 for the R6 contract.",
+  "evidence": "79/79 synthetic checks per revision including input acceptance. All four requested files, main.c and five supporting headers identical. Only config.h:636–638 changed among the 11, a later comment about 114.\n0x280 b2–3 LE /4 gave 800 rpm. With 480 fuel heartbeat, 6B0 pages 0/1 supply signed roughness pairs 1,3 then 4,2. 605 five-second means in hundredths gave 100,50,−100,200 in physical order. Status b5 gates band and counting, load b6 with 6B1 p1 cap gave 50% on 604. Pages 2/3 reorder retard and misfire bytes similarly. One retard rise counted on 607. Idle and drive deltas 1,2,3,4 on 606. Lambda b5–6 LE mean less 32768 gave +128 on 608, followed by front, rear, signed additive shifted by 128, multiplicative and altitude, each biased +1. Unknown signed words 8000 hex, biased fields zero. See compute.c:1055–1179,1217–1410 and txframes.c:139–226,268–320.\n6B1 p0/4 air LE to 60B BE +1, plate +1 and inverted spark. P1 intake halved then +1, supply +1. P5 empty code gives wire 1, synthetic BCD P1240 gives 1241. Pages 2/3/6/7 ignored. 6B3 unhandled (decode.c:241–323).\n6B2 requires DLC 8, valid CRC, format 6, nonzero release and digits within B ±4. Two matches on source, release and tuple suffice despite lock, refusal or b6 change. 607 b5–6 BE less one gives 7535 for 130/136/134/128 firing order, 5555 for B for all four sources. Single, bad CRC or gap >500 ms loses agreement. Exactly 500 ms retained. See decode.c:102–150, decode.h:131–145. Learn after bias removal combines 10 for band and 1 for settled IMAGE release ≥4. Without live 6B0 it is unknown even with CylConfig.",
+  "limitations": "High confidence in host paths. Synthetic timestamps and slot calls, no hardware timing, installed bytes, full scheduler, historical A012 replay, target compiler, actual loss prevalence or display persistence verified. Revisions compared only for listed files. No claim of actual trim activity or request acceptance.",
+  "follow_up": "X02 should check status age at gesture evaluation (compute.c:1496). X03 should distinguish Learn from current status and separate display timeout from converter field age.",
+  "scripts": {
+    "X01.py": "9ebeb5eb5eb6019c6bcafbcd4c9a73b05b326beb9ddf42374ae68c50dfb35df9"
+  },
+  "findings": [
+    {
+      "id": "X01.1",
+      "severity": "medium",
+      "claim": "Learn can still indicate trim after the 500 ms status limit.",
+      "evidence": "main.c:397–422 ages 6B2 at slot 22, after slot 7 reads cyl_n (txframes.c:159–166). With agreeing IMAGE at 0 and 160 ms, 607 at 440 ms retains agreement. With fuel and 6B0 refreshed at 1130 ms, 604 at 1140 ms gives Learn 11 at status age 980 ms. At 1440 ms 607 clears CylConfig. An immediate Learn probe then gives 10.",
+      "impact": "Learn can suggest current IMAGE selection during status loss. A zero units digit also conflates unknown selection and non-IMAGE.",
+      "action": "Require fresh independent status for attribution. Add a slot-order regression covering loss between 607 and the following 604."
+    },
+    {
+      "id": "X01.2",
+      "severity": "medium",
+      "claim": "The converter can reissue cached air, fault and probe values without fresh source pages.",
+      "evidence": "decode.c:253–305, compute.c:1330–1348, txframes.c:209–226,344–365. Last 6B1 at 0 ms and 6B0 at 70 ms. With fuel refreshed at 501 ms, 60B retained P1240 through 570 ms and blanked at 571. Only 6B0 p0 resumed at 600 ms. The same 60B and old 608 mean and probe bytes returned.",
+      "impact": "Fresh output alone cannot establish contemporaneous measurements, especially after selective loss.",
+      "action": "Track receipt time by source page in offline joins and mark held samples separately."
+    }
+  ]
 }
