@@ -312,7 +312,7 @@ A020).
   K01.1). Nothing of the ECU or the converter is changed by it.
 - **S4, the knock and cylinder 4 under load, closed at his word the same day**
   (`refuted.md` D21): accepted and watched, not cured. Its column left every
-  hypothesis's table; H6, which explained it alone, explains nothing open now. **No
+  hypothesis's table; H6, which explained it alone, went after it the same day (`refuted.md` C41). **No
   symptom and no hypothesis added; the ranking, re-read, unchanged** (S4 stood outside
   it).
 
@@ -1019,7 +1019,8 @@ belt (C34, 8/12)**, and the forms C25 (the purge times the swell), C26
 its low state, 10/12)**, **C36 (the low state a fault on the signal's
 voltage, 10/12)**, **C37 (a slow burn on 3, H13's form; 14/12)** and
 **C38 (the low state the meter's own reading; it is the ECU's cap on
-the load, 16/12)**; H4's form, the coil 2 and 3 share, set aside 17/12
+the load, 16/12)**; **H6 (C41, 27/12: not refuted, its one symptom S4
+closed)**; H4's form, the coil 2 and 3 share, set aside 17/12
 (`refuted.md` A3). H12 became a symptom, S30 (*the owner*, 2/12).
 
 **What is known about the idle**:
@@ -6121,20 +6122,6 @@ torque and connector (G66 hears 3 and 4); S17's resonance placed by a
 slow sweep in neutral to about 3,500 rpm, the flex first (the garage at
 Step 1, 8/12, found nothing else; *the owner*, 27/11); the neutral 026
 holds and a 020 drive against `vcds/vcds-step2c-020-026-003.csv`.
-
-### H6. Knock control relearning after the battery disconnects
-
-*Its one symptom, S4, is closed since 27/12 (`refuted.md` D21): it explains
-nothing that is open, and is kept only for the day S4 comes back.*
-Explains how S4 changed between logs, not S5. **Test:** 020 + 026 after a few
-hundred km without a disconnect. **18/12, from the bus** (`refuted.md` D21, *The pulls
-020 never rode*): the large retard as the plate opens — a stored value
-put back — faded from 17/11 on and has stood once in 292 pulls since
-8/12, through which the battery was off or the ECU written every day or
-two; but a reset alone does not make it go: `42`, the first drive after
-the write of 3/11, held two within the hour. **What would show it**: the
-converter's `DrvRetard` over the weeks an image stays — its version
-3.0 is in the car since 19/12.
 
 ### H7. Fuel delivery at idle: rail pressure, one injector
 

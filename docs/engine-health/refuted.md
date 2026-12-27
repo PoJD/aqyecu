@@ -2311,6 +2311,24 @@ belt's tensioner, filmed*; `../proposals.md` A8).
 **What would revive it:** more charge at a held spark and load with the scatter
 down by more than the drives' noise.
 
+### C41. "The knock control relearns after the battery is disconnected, and that is why S4 changed between logs" (`open.md` H6) — not refuted, without an object
+
+**Moved here at the owner's word, 27/12/2026**: its one symptom, S4, was
+closed the same day (D21), and it explains nothing else that is open. **It
+was neither shown nor refuted**; against a reset alone stands `42`, below.
+**What would revive it**: S4 reopened, with a retard that differs before and
+after a battery disconnect or a write.
+
+**H6 as it stood**: explains how S4 changed between logs, not S5. **Test:** 020 + 026 after a few
+hundred km without a disconnect. **18/12, from the bus** (D21, *The pulls
+020 never rode*): the large retard as the plate opens — a stored value
+put back — faded from 17/11 on and has stood once in 292 pulls since
+8/12, through which the battery was off or the ECU written every day or
+two; but a reset alone does not make it go: `42`, the first drive after
+the write of 3/11, held two within the hour. **What would show it**: the
+converter's `DrvRetard` over the weeks an image stays — its version
+3.0 is in the car since 19/12.
+
 ## D. Symptoms closed
 
 Moved out of `open.md` when it was condensed, 20/10/2026. Each was closed at
