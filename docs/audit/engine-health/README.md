@@ -50,3 +50,4 @@ reproduction script. Update the history, [latest review](latest.md) and
 - [A020](A020-R13.md) · 2026-12-27 · R6 to R13, idle interventions and cold load coverage · [Evidence](r13/STATUS.md)
 - [A021](A021.md) · 2026-12-27 · A020 follow-up, cool-air decisions, CylConfig and the open.md split · [Replay](A021-replay.py)
 - [A022](A022-R13.md) · 2026-12-27 · Release 13 idle diagnosis and trim boundaries · [Replay](A022-replay.py) · [Emulator checks](A022-R13.md#reproduction-and-limits)
+- [A023](A023-R14.md) · 2026-12-27 · Release 14 before the first write, trim, fault snapshots and spark boundaries · [Replay](A023-replay.py)

@@ -1,8 +1,18 @@
 # Review questions
 
+## [A023 · Release 14 before the first write](A023-R14.md) · 2026-12-27
+
+Five findings await response. [Replay](A023-replay.py) · [Reviewed 23529c1](https://github.com/PoJD/aqyecu/commit/23529c19e88b28179edb75357a584aaae8dbe5fa)
+
+- A023.1 · Require IMAGE and the live initial tuple in the first-write check.
+- A023.2 · Prevent stale and mixed snapshots in the CLI and live page.
+- A023.3 · Bound the flag-step comparison and test C47 with C49 at the upper edge.
+- A023.4 · Identify missing discard counts and allow for multi-record reception time.
+- A023.5 · Cover the six silent window restarts when a changed count becomes zero.
+
 ## [A022 · Release 13 idle diagnosis and trim boundaries](A022-R13.md) · 2026-12-27
 
-Six findings await independent response. [Replay](A022-replay.py) · [Reviewed f5da190c](https://github.com/PoJD/aqyecu/commit/f5da190c100edb504c47fb341ddd7391e20c8655)
+All six received a [response](../../engine-health/audit-responses.md#L3693-L3903). A023 checks the R14 implementation. [Replay](A022-replay.py) · [Reviewed f5da190c](https://github.com/PoJD/aqyecu/commit/f5da190c100edb504c47fb341ddd7391e20c8655)
 
 - [A022.1](https://github.com/PoJD/aqyecu/blob/main/docs/audit/engine-health/A022-R13.md#L29) · Report how the load mask changes the paired estimates and the usable sample. Preserve the planned primary rule.
 - [A022.2](https://github.com/PoJD/aqyecu/blob/main/docs/audit/engine-health/A022-R13.md#L68) · Identify lost first-block coverage and check retained state independently of the current setting.

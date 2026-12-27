@@ -1,6 +1,12 @@
 # Latest independent review
 
-[A022](A022-R13.md) · 2026-12-27 · Release 13 idle diagnosis and trim boundaries · [Replay](A022-replay.py) · [Six open questions](disagreements.md)
+[A023](A023-R14.md) · 2026-12-27 · Release 14 before the first write · [Replay](A023-replay.py) · [Five findings](disagreements.md)
+
+**Hold pending review of A023.1–3.** R14 rebuilds exactly. All 384 mode changes preserved the four. The first-start tool accepts disabled learning. Both freeze-frame readers can mix two snapshots. At A6 30 above the main change, the released table retains another 6° at 4,600 and 5,000 rpm. The full private gate was not rerun. No vehicle approval.
+
+## Release 13 review
+
+[A022](A022-R13.md) · 2026-12-27 · Release 13 idle diagnosis and trim boundaries · [Replay](A022-replay.py) · [Response](../../engine-health/audit-responses.md#L3693-L3903)
 
 The estimated rich550 effect changes sign with the load detector. Both hot results remain within the project’s five-point margin. Keep the planned cool-air comparison. R13 reproduced all 152 evaluable trim decisions in the final stand of 140. The numerical model shows how carrying a partial window can reverse a correction. With the 64th sample arriving on the acceptance pass, R13 completed a step on entry to STAND, RESTORE and TRY in the emulator.
 
