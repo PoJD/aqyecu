@@ -260,7 +260,9 @@ the image's first drive), **C62** and **C63**
 (the trim's sums held to a check, its half-made window dropped where the idle's setting
 changes), **C64** (the ECU's freeze frames on the fault page; an injector unplugged on
 the first idle after the write files one). **Not taken** (*Declined*, below): C52, C53, C57, C58, C66.
-**C65 not yet**: it gives a captured drive nothing a capture has not. **Built the same
+**C65 not yet**: it gives a captured drive nothing a capture has not. **C67 new the
+same night**, from release 14's first warm stop: the trim's target read on the ECU's
+counts, cylinder 2 without one and carrying the most. **Built the same
 day and passed by the gate** (`../ecu/changelog.md`, *Release 14*), which gained a
 check and had two put right on the way; **F21** came of that.
 
@@ -624,6 +626,43 @@ settled** (`refuted.md` D9, C39; the mean by another lever is the next image's, 
 is an exhaust valve that does not seat: it stays hot where it leaks
 and can burn its seat in time (*general*), whatever the idle feels
 like — the spring's session (`plan.md` Step 3, B) is what reads that.
+
+### C67. The trim's target by the counts: cylinder 3's lowered, one for cylinder 2
+
+*New 27/12 night*, *the owner's* question at release 14's first warm stop: cylinder 2
+reads calm and misfires now and then, at the least fuel of the four — is −0.3 on 1 and
+3 the right target, and should 2 have one. **Read at the car** (scratch scripts, kept
+beside the session's captures and not in the repository: every warm standing idle of
+`107`–`142` and of that stop, cut where 0x6B2's four change; `misfthreshold.py`'s
+evaluations and its match of a count to one; cylinders 1 / 2 / 3 / 4):
+
+- **Releases 13 and 14, 117 minutes, the trim at its rest**: the ECU's counts 48 / 51 /
+  **10** / 37, a minute 0.41 / 0.44 / **0.09** / 0.32; the mean roughness less the
+  four's −0.11 / +0.09 / −0.16 / +0.18, the bytes 130.0 / 126.7 / 138.2 / 132.1.
+  **Cylinder 3 carries a fifth of any other's counts; 2 the most, with no target.**
+- **2's mean does not show its counts**: with its byte 4 to 5 steps under the four's
+  mean 0.28 a minute, 6 and more under 0.65 — its mean roughness +0.09 both times (the
+  second group in cooler intake air). On release 14's stop 22 of the 54 counts are 2's,
+  its byte at 124, the range's floor, its mean +0.05; 22 counts move a mean by 0.008.
+- **Why** (*reasoned*, `ecu/README.md`, *The roughness itself*): the mean roughness is
+  a cylinder's mean work against the four's; 2 is the strongest of the four at equal
+  fuel (`cylfuel.py model`: +5.0 %) and the rule leans it to level — and its weak
+  strokes answer fuel as steeply as 3's (−38 % a per cent of fuel for 3's −40 %).
+- **A step of its own fuel**, the fours held by hand on release 6 (`107`–`114`): 2's
+  counts −53 ± 13 %, 3's −39 ± 6 %, 4's −40 ± 9 %; on releases 12 to 14, the trim
+running and feeding whoever turns rough, 2's −36 ± 4 %. With the slopes alike the fewest
+  counts are the counts level: some 2 steps from 3, 1 to 1.5 to 2, the rest to 1.
+
+**The proposal**: a recipe's `--trim-target` of **1 = −0.3, 2 = −0.2, 3 = −0.1** (4
+nought) in the next image — cylinder 2 about a step richer at the trim's rest and 3 a
+step leaner. **Expected, and small**: 2's counts 0.44 → about 0.25 to 0.3 a minute, 3's
+0.09 → 0.12 to 0.15, the four's sum 7 to 10 % down; the intake air moves the sum more
+(1.7 to 1.9 a minute under 30 °C on `140` and on release 14's stop alike, 0.8 over it
+on `140`). **Against it**:
+3's swells come in spells, and the −0.3 was given it for them on release 6, where it
+counted 0.32 a minute at level means. **Before an image**: one four held over CAN
+against the trim's own in a stop (`ecufuel.py --set`, on his word), 2 at 127; and
+`cylfuel.py trim … --target` replayed over `134`–`142`.
 
 ---
 
