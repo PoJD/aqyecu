@@ -92,6 +92,90 @@ class Rivals(unittest.TestCase):
         self.assertLess(s["all"][2], 1e-6)
 
 
+class WithTheIntakeAir(unittest.TestCase):
+    """The rival with the network's three inputs (the audit's A019.1)."""
+
+    def setUp(self):
+        rng = np.random.default_rng(2)
+        self.X = np.column_stack([rng.uniform(1, 90, 6000), rng.uniform(800, 5000, 6000), rng.uniform(5, 40, 6000)])
+        self.cells = airnet.Map(self.X, np.ones((6000, 1)))._cell(self.X)
+
+    def test_it_finds_the_slope_a_map_cannot_have(self):
+        level = (self.cells[0] * 20 + self.cells[1]) / 100.0                    # a level a cell, no slope inside one
+        y = np.exp(level - 0.004 * self.X[:, 2]).reshape(-1, 1)
+        got = airnet.MapIntake(self.X, y)
+        self.assertAlmostEqual(got.slope, -0.004, places=5)
+        self.assertEqual(got.numbers, airnet.Map(self.X, y).numbers + 1)
+        self.assertLess(airnet.missed(got, self.X, y).max(), 1e-6)
+        self.assertGreater(np.median(airnet.missed(airnet.Map(self.X, y), self.X, y)), 1.0)
+
+    def test_with_no_slope_in_the_rows_it_is_the_map(self):
+        y = np.exp((self.cells[0] * 20 + self.cells[1]) / 100.0).reshape(-1, 1)
+        hot = self.X + np.array([0.0, 0.0, 30.0])
+        np.testing.assert_allclose(airnet.MapIntake(self.X, y).predict(hot), airnet.Map(self.X, y).predict(hot), rtol=1e-9)
+
+
+class Held(unittest.TestCase):
+    """Capture by capture: who has a voice, and what is counted."""
+
+    class Says:
+        def __init__(self, name, factor):
+            self.name, self.factor = name, factor
+
+        def predict(self, X):
+            return self.factor * X[:, :1]
+
+    def test_every_capture_one_voice_and_a_sparse_one_none(self):
+        air = airnet.Air(airnet.Air.kept().net, [0, 0, 0], [100, 9000, 30])
+        air.predict = lambda X: 1.02 * X[:, :1]                                # 2 % over everywhere
+        rival = self.Says("a rival", 1.05)
+        rows = {7: 5000, 8: 200, 9: 40}
+
+        def rows_of(captures, where=None):
+            n = rows[captures[0]]
+            X = np.column_stack([np.full(n, 2.0), np.full(n, 800.0), np.r_[np.full(n // 2, 20.0), np.full(n - n // 2, 50.0)]])
+            return X, X[:, :1].copy(), np.full(n, captures[0])
+
+        was, airnet.rows_of = airnet.rows_of, rows_of
+        try:
+            with open(os.devnull, "w") as quiet:
+                got = airnet.held([7, 8, 9], out=quiet, models=[rival, air])
+        finally:
+            airnet.rows_of = was
+        self.assertEqual(got["by_capture"][7]["idle"]["inside"][air.name][0], 2500)       # the hot half is outside
+        self.assertEqual(got["by_capture"][7]["idle"]["outside"][air.name][0], 2500)
+        self.assertEqual(got["lower_on"]["idle"]["a rival"], [2, 2])                     # 9 has 40 rows: no voice
+        self.assertAlmostEqual(got["equal"]["idle"][air.name], 2.0, places=6)
+        self.assertEqual(got["pooled"]["all"][air.name][0], 5240)
+        self.assertEqual(got["lower_on"]["open"]["a rival"], [0, 0])
+
+
+class Counted(unittest.TestCase):
+    def test_the_rows_kept_are_the_rows_balanced(self):
+        rng = np.random.default_rng(3)
+        X = np.column_stack([rng.uniform(1, 90, 3000), rng.uniform(800, 5000, 3000), np.full(3000, 20.0)])
+        keep = airnet.drawn(X, most=5)
+        Xb, _ = airnet.balanced(X, np.ones((3000, 1)), most=5)
+        np.testing.assert_array_equal(X[keep], Xb)
+
+    def test_the_kept_file_says_who_gave_a_row(self):
+        """Fifteen captures could have been learnt from and eleven were: on
+        four the engine never ran (the audit's A019.1)."""
+        import json
+        with open(airnet.KEPT, encoding="utf-8") as fh:
+            d = json.load(fh)
+        self.assertEqual(sorted(d["learnt_from"] + d["no_rows"]), airnet.candidates())
+        self.assertEqual(d["no_rows"], [117, 118, 131, 133])
+        by = d["rows"]["by_capture"]
+        self.assertTrue(all(by[str(n)]["balanced"] == 0 for n in d["no_rows"]))
+        self.assertTrue(all(by[str(n)]["balanced"] > 0 for n in d["learnt_from"]))
+        self.assertEqual(sum(g["balanced"] for g in by.values()), d["rows"]["learnt"])
+        self.assertEqual(sum(g["every"] for g in by.values()), d["rows"]["steady"])
+        self.assertEqual(sum(g["every"] for g in d["rows"]["tested_by_capture"].values()), d["rows"]["tested"])
+        self.assertFalse(set(d["learnt_from"]) & set(d["tested_on"]))
+        self.assertIn("a map with the intake air", d["score"])
+
+
 class Kept(unittest.TestCase):
     """lab/air-net.json, as `airnet.py fit --write` left it."""
 

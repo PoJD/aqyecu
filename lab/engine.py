@@ -303,16 +303,13 @@ class Steady:
 
 # --- the score ----------------------------------------------------------------------
 
-def judge(model, w, free_from=WARM):
-    """{what: (the median miss in per cent, its 90th percentile, passes)}
-    over the windows `w`, each run free from `free_from`:
-
-    ("air", "moving" | "standing")                      the air, every pass heard
-    ("speed", "calm" | "lively", passes since given)    the engine speed with the driveline open,
-                                                        by how long ago it was last given (`SINCE`)
-
-    and the same with " A/C" after the kind for the passes with the
-    compressor on. A miss is the difference of the logarithms, times 100."""
+def missed(model, w, free_from=WARM):
+    """What `judge()` counts, pass by pass, over the windows `w` each run
+    free from `free_from`: (the miss (windows, passes, 2), the air's and the
+    speed's, the difference of the logarithms times 100; asked, the same
+    shape -- heard, after the run was let go, and for the speed the
+    driveline open; kind (windows, passes, 3), `columns()`'; since
+    (windows, passes), the passes since the speed was last given)."""
     got = model.run(w, free_from)
     miss = np.abs(got - w["y"][:, 1:]) * 100.0
     asked = w["asked"][:, 1:].copy()
@@ -324,6 +321,20 @@ def judge(model, w, free_from=WARM):
     for t in range(given.shape[1]):
         run = np.where(given[:, t], 0, run + 1)
         since[:, t] = run
+    return miss, asked, kind, since
+
+
+def judge(model, w, free_from=WARM):
+    """{what: (the median miss in per cent, its 90th percentile, passes)}
+    over the windows `w`, each run free from `free_from`:
+
+    ("air", "moving" | "standing")                      the air, every pass heard
+    ("speed", "calm" | "lively", passes since given)    the engine speed with the driveline open,
+                                                        by how long ago it was last given (`SINCE`)
+
+    and the same with " A/C" after the kind for the passes with the
+    compressor on. A miss is the difference of the logarithms, times 100."""
+    miss, asked, kind, since = missed(model, w, free_from)
     out = {}
 
     def put(key, values):

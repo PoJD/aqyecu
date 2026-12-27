@@ -282,7 +282,11 @@ lab/              neural networks on the recordings (*the maintainer*,
                   scatter as the warm stops taught it (26/12: a calmer
                   idle looked for by simulation), `lab/road.py` weighs
                   the engine's torque in gear by the car's own
-                  acceleration; `lab/README.md`
+                  acceleration; **`lab/held.py` holds the kept models to
+                  captures recorded after their weights, by rules written
+                  before the score is read** (the audit's A019, 27/12/2026:
+                  a model taught again wants new captures of its own, and
+                  `held.FROZEN` refuses any other); `lab/README.md`
 ```
 
 **The ECU's release notes are `ecu/changelog.md`** (*the maintainer*,
@@ -422,8 +426,12 @@ The firmware's own gates (the C suite, `replay.py --host-build`,
 
 An independent auditor (OpenAI Codex, which the maintainer runs in
 parallel through ChatGPT) reviews the engine-health investigation.
-**Nothing waits for a review at present** (*the maintainer*, 23/12/2026: the
-auditor's credits have run out). The rules are standing:
+**The auditor is back** (*the maintainer*, 27/12/2026; away from 23/12, its
+credits run out — the images since release 6 were written without a
+review): A019,
+on `lab/`, is answered, and its review of release 6 under
+`docs/audit/engine-health/work/` is still being written. The rules are
+standing:
 
 1. **`docs/audit/engine-health/` belongs to the auditor alone.** Claude
    only reads it: never edits, deletes, moves, renames or rewrites

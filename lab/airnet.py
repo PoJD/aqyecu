@@ -29,6 +29,11 @@ grams would not see the idle at all.
   the regression one writes by hand;
 * a *map*: cells of plate and engine speed with the mean of the rows in
   each, an empty cell taking its nearest neighbour's -- the ECU's own way;
+* the *map with the intake air*: the same cells and one number more, the
+  slope of the logarithm by the intake air, fitted with them -- the ECU's
+  own way too (a map and a correction), and **the rival that has the
+  network's three inputs** (the audit's A019.1: a map of two inputs beside
+  a network of three does not say what the network's shape is worth);
 * the *network* of `net.py`: three inputs, eight neurons, one answer, 41
   weights.
 
@@ -43,6 +48,8 @@ and `Air.inside()` says which rows had to be.
 
     python lab/airnet.py fit [--starts 6] [--write]    # learn, score every model; --write: lab/air-net.json
     python lab/airnet.py score                         # the kept network on the test's captures again
+    python lab/airnet.py rows                          # every capture's rows through each filter, and who gave any
+    python lab/airnet.py held [CAPTURE...] [--starts 6]   # the kept network and its rivals capture by capture
     python lab/airnet.py ask --plate 12 --rpm 2500 [--intake 20]
     python lab/airnet.py curve --rpm 2500 [--intake 20]   # the air by the plate there: the network and the map
 
@@ -83,6 +90,10 @@ RATE = 0.003
 BATCH = 128
 #: The test's rows by the plate, degrees: (name, from, under).
 REGIONS = (("idle", 0.0, 4.0), ("part throttle", 4.0, 40.0), ("open", 40.0, 999.0), ("all", 0.0, 999.0))
+#: `held()`: under this many rows a cell is shown and decides nothing.
+SPARSE = 100
+#: `held()`'s larger network, the one a start is compared with.
+LARGER = (3, 16, 16, 1)
 #: `Map`'s edges.
 MAP_PLATE = np.array([0, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10, 12, 15, 20, 25, 30, 40, 50, 65, 80, 91.0])
 MAP_RPM = np.array([600, 900, 1200, 1500, 1800, 2100, 2400, 2700, 3000, 3500, 4000, 4500, 5000,
@@ -127,13 +138,15 @@ def rows_of(captures, where=None):
         X.append(np.column_stack([table[name][rows] for name in INPUTS]))
         y.append(table["air"][rows])
         c.append(np.full(len(rows), n))
+    if not X:
+        return np.zeros((0, len(INPUTS))), np.zeros((0, 1)), np.zeros(0, dtype=int)
     return (np.concatenate(X).astype(np.float64), np.concatenate(y).astype(np.float64).reshape(-1, 1),
             np.concatenate(c))
 
 
-def balanced(X, y, most=CELL_ROWS, seed=0):
-    """No more than `most` rows from a cell of plate and engine speed, drawn
-    by chance: the idle is nine rows of ten in a recording."""
+def drawn(X, most=CELL_ROWS, seed=0):
+    """The rows `balanced()` keeps, by their number: no more than `most`
+    from a cell of plate and engine speed, drawn by chance."""
     rng = np.random.default_rng(seed)
     plate = np.where(X[:, 0] < 20, np.floor(X[:, 0]), 20 + np.floor((X[:, 0] - 20) / 5))
     cell = (plate * 100 + np.floor(X[:, 1] / 250)).astype(int)
@@ -141,8 +154,59 @@ def balanced(X, y, most=CELL_ROWS, seed=0):
     for k in np.unique(cell):
         i = np.flatnonzero(cell == k)
         keep.append(i if len(i) <= most else rng.choice(i, most, replace=False))
-    keep = np.sort(np.concatenate(keep))
+    return np.sort(np.concatenate(keep)) if keep else np.zeros(0, dtype=int)
+
+
+def balanced(X, y, most=CELL_ROWS, seed=0):
+    """No more than `most` rows from a cell of plate and engine speed, drawn
+    by chance: the idle is nine rows of ten in a recording."""
+    keep = drawn(X, most, seed)
     return X[keep], y[keep]
+
+
+def candidates():
+    """The captures a fit may learn from: every one of the releases with
+    the frames that is not the test's. **Not all of them give a row**: on
+    four the engine never ran (`117`, `118`, `131`, `133`)."""
+    return [n for ns in tables.RELEASES.values() for n in ns if n not in TEST]
+
+
+def counts(captures, where=None, learnt=True):
+    """{capture: {rows, steady, every (the `EVERY`th of them), balanced (of
+    those, what the balancing kept; None for a capture not learnt from),
+    idle, part throttle, open (the kept rows by the plate)}}: what each
+    capture gives through each filter (the audit's A019.1)."""
+    out, X, c = {}, [], []
+    for n in captures:
+        table = tables.table_of(str(n), where)
+        rows = steady(table) if len(table["t"]) else np.zeros(0, dtype=int)
+        every = rows[::EVERY]
+        out[int(n)] = {"rows": int(len(table["t"])), "steady": int(len(rows)), "every": int(len(every))}
+        X.append(np.column_stack([table[name][every] for name in INPUTS]).astype(np.float64).reshape(-1, len(INPUTS)))
+        c.append(np.full(len(every), n))
+    X, c = np.concatenate(X), np.concatenate(c)
+    keep = drawn(X) if learnt else np.arange(len(X))
+    for n, got in out.items():
+        mine = X[keep][c[keep] == n]
+        got["balanced"] = int(len(mine)) if learnt else None
+        for name, low, high in REGIONS[:-1]:
+            got[name] = int(((mine[:, 0] >= low) & (mine[:, 0] < high)).sum())
+    return out
+
+
+def counted(by, out=sys.stdout, learnt=True):
+    """`counts()` as a table."""
+    kept = "balanced" if learnt else "every"
+    print(f"{'capture':>8s}{'rows':>10s}{'steady':>10s}{'every ' + str(EVERY) + 'th':>12s}"
+          + (f"{'balanced':>10s}" if learnt else "") + "".join(f"{name:>15s}" for name, _, _ in REGIONS[:-1]), file=out)
+    for n, g in by.items():
+        print(f"{n:>8d}{g['rows']:>10,d}{g['steady']:>10,d}{g['every']:>12,d}"
+              + (f"{g['balanced']:>10,d}" if learnt else "") + "".join(f"{g[name]:>15,d}" for name, _, _ in REGIONS[:-1])
+              + ("" if g[kept] else "   the engine never ran: no row"), file=out)
+    total = lambda k: sum(g[k] for g in by.values())                         # noqa: E731
+    print(f"{'all':>8s}{total('rows'):>10,d}{total('steady'):>10,d}{total('every'):>12,d}"
+          + (f"{total('balanced'):>10,d}" if learnt else "") + "".join(f"{total(name):>15,d}" for name, _, _ in REGIONS[:-1]),
+          file=out)
 
 
 # --- the models: each fitted to the logarithm of the air, each asked in g/s -----
@@ -193,6 +257,34 @@ class Map:
         return np.exp(self.cells[self._cell(X)]).reshape(-1, 1)
 
 
+class MapIntake(Map):
+    """The map and one number more: the logarithm's slope by the intake
+    air, fitted with the cells (each cell's rows less their own means, one
+    slope for all of them). The network's three inputs in the ECU's own
+    shape."""
+    name = "a map with the intake air"
+
+    def __init__(self, X, y):
+        Map.__init__(self, X, y)
+        i, j = self._cell(X)
+        shape = self.rows.shape
+        mean_t = np.zeros(shape)
+        np.add.at(mean_t, (i, j), X[:, 2])
+        mean_t = mean_t / np.maximum(self.rows, 1)
+        dt, dy = X[:, 2] - mean_t[i, j], np.log(y[:, 0]) - self.cells[i, j]
+        self.slope = float((dt * dy).sum() / max((dt * dt).sum(), 1e-12))
+        self.at = np.where(self.rows > 0, mean_t, np.nan)
+        fi, fj = np.nonzero(self.rows > 0)
+        for a, b in zip(*np.nonzero(self.rows == 0)):
+            k = np.argmin((fi - a) ** 2 + (fj - b) ** 2)
+            self.at[a, b] = self.at[fi[k], fj[k]]
+        self.numbers += 1
+
+    def predict(self, X):
+        i, j = self._cell(X)
+        return np.exp(self.cells[i, j] + self.slope * (X[:, 2] - self.at[i, j])).reshape(-1, 1)
+
+
 class Air:
     """The network, asked in g/s: the inputs held to what it was shown."""
     name = "the network"
@@ -202,8 +294,8 @@ class Air:
         self.numbers = net.weights()
 
     @classmethod
-    def learnt(cls, X, y, seed=0, passes=PASSES):
-        net = netlib.Net(SIZES, seed=seed)
+    def learnt(cls, X, y, seed=0, passes=PASSES, sizes=SIZES):
+        net = netlib.Net(sizes, seed=seed)
         net.fit_scales(X, np.log(y))
         netlib.train(net, X, np.log(y), passes=passes, batch=BATCH, rate=RATE, seed=seed)
         return cls(net, X.min(0), X.max(0))
@@ -252,25 +344,28 @@ def floor(X, y):
 
 
 def learn(where=None, starts=1, out=sys.stdout):
-    train = [n for ns in tables.RELEASES.values() for n in ns if n not in TEST]
+    train = candidates()
+    by = counts(train, where)
+    gave = [n for n in train if by[n]["balanced"]]
     Xa, ya, _ = rows_of(train, where)
     Xt, yt, _ = rows_of(TEST, where)
     Xb, yb = balanced(Xa, ya)
-    print(f"learnt from {len(Xb):,} rows ({len(Xa):,} steady ones of captures "
-          f"{train[0]} to {train[-1]} less the test's, balanced), held to {len(Xt):,} of "
-          f"{', '.join(map(str, TEST))}", file=out)
-    models = [Line(Xb, yb), Quadratic(Xb, yb), Map(Xb, yb)]
+    print(f"learnt from {len(Xb):,} rows of {len(gave)} captures ({len(Xa):,} steady ones, balanced; "
+          f"{', '.join(str(n) for n in train if n not in gave) or 'none'} of the {len(train)} gave no row), "
+          f"held to {len(Xt):,} of {', '.join(map(str, TEST))}\n", file=out)
+    counted(by, out)
+    models = [Line(Xb, yb), Quadratic(Xb, yb), Map(Xb, yb), MapIntake(Xb, yb)]
     began = time.time()
     air = Air.learnt(Xb, yb)
     took = time.time() - began
     models.append(air)
     scores = {m.name: score(m, Xt, yt) for m in models}
-    print(f"\n{'':14s}{'numbers':>8s}" + "".join(f"{name:>22s}" for name, _, _ in REGIONS), file=out)
-    print(f"{'':22s}" + "".join(f"{'g/s rms   median %':>22s}" for _ in REGIONS), file=out)
+    print(f"\n{'':26s}{'numbers':>8s}" + "".join(f"{name:>22s}" for name, _, _ in REGIONS), file=out)
+    print(f"{'':34s}" + "".join(f"{'g/s rms   median %':>22s}" for _ in REGIONS), file=out)
     for m in models:
         cells = "".join(f"{s[1]:>12.2f}{s[2]:>9.1f} " for s in scores[m.name].values())
-        print(f"{m.name:14s}{m.numbers:>8d}{cells}", file=out)
-    print("rows".ljust(22) + "".join(f"{s[0]:>21,d} " for s in scores[air.name].values()), file=out)
+        print(f"{m.name:26s}{m.numbers:>8d}{cells}", file=out)
+    print("rows".ljust(34) + "".join(f"{s[0]:>21,d} " for s in scores[air.name].values()), file=out)
     outside = ~air.inside(Xt)
     low, high = air.low, air.high
     print(f"\nthe network: {took:.1f} s to learn. It was shown the plate {low[0]:.1f} to {high[0]:.1f} deg, "
@@ -286,13 +381,123 @@ def learn(where=None, starts=1, out=sys.stdout):
         every = [scores[air.name]["all"][2]] + spread
         print(f"{starts} starts from other random weights, the median miss over all: "
               f"{min(every):.1f} to {max(every):.1f} %", file=out)
-    facts = {"learnt_from": train, "tested_on": list(TEST),
-             "rows": {"learnt": len(Xb), "steady": len(Xa), "tested": len(Xt)},
+    facts = {"learnt_from": gave, "no_rows": [n for n in train if n not in gave], "tested_on": list(TEST),
+             "rows": {"learnt": len(Xb), "steady": len(Xa), "tested": len(Xt), "by_capture": by,
+                      "tested_by_capture": counts(TEST, where, learnt=False)},
              "idle_floor_pct": under,
              "starts_pct": [scores[air.name]["all"][2]] + spread,
              "score": {name: {region: {"rows": s[0], "rms_gs": s[1], "median_pct": s[2]}
-                              for region, s in by.items()} for name, by in scores.items()}}
+                              for region, s in by_region.items()} for name, by_region in scores.items()}}
     return air, facts
+
+
+# --- capture by capture (the audit's A019.1) --------------------------------------
+
+def missed(model, X, y):
+    """Each row's miss in per cent of the air."""
+    return np.abs(model.predict(X) - y)[:, 0] / y[:, 0] * 100.0
+
+
+def cell(miss):
+    """(rows, the median miss in per cent, its 90th percentile)."""
+    if not len(miss):
+        return [0, None, None]
+    return [int(len(miss)), round(float(np.median(miss)), 2), round(float(np.percentile(miss, 90)), 2)]
+
+
+def rivals(where=None):
+    """The rivals fitted to the rows learnt from, the kept network last; and
+    those rows."""
+    Xa, ya, _ = rows_of(candidates(), where)
+    Xb, yb = balanced(Xa, ya)
+    return [Quadratic(Xb, yb), Map(Xb, yb), MapIntake(Xb, yb), Air.kept()], (Xb, yb)
+
+
+def held(captures, where=None, starts=0, out=sys.stdout, models=None, rows=None):
+    """The kept network and its rivals on each of `captures` by itself.
+
+    {"by_capture": {capture: {region: {"inside" | "outside" | "both": {model: `cell()`}}}},
+     "equal": {region: {model: the mean of the captures' medians, each capture one voice}},
+     "lower_on": {region: {rival: [captures on which the network's median is the lower, captures counted]}},
+     "pooled": {region: {model: `cell()` of every capture's rows together}},
+     "starts": {"small": [...], "larger": [...]}}    # with `starts`: the equal-voiced miss over all, start by start
+
+    *inside* and *outside* are by what the rows learnt from span, input by
+    input (`Air.inside()`): outside, the network is asked at its edge and a
+    map at its nearest cell. A cell of a capture under `SPARSE` rows is
+    shown and has no voice in "equal" and "lower_on"."""
+    if models is None:
+        models, rows = rivals(where)
+    air = models[-1]
+    by, pool = {}, {name: {m.name: [] for m in models} for name, _, _ in REGIONS}
+    got = {}
+    for n in captures:
+        X, y, _ = rows_of([n], where)
+        got[n] = (X, y)
+        inside = air.inside(X) if len(X) else np.zeros(0, dtype=bool)
+        miss = {m.name: missed(m, X, y) if len(X) else np.zeros(0) for m in models}
+        by[int(n)] = {}
+        for name, low, high in REGIONS:
+            m = (X[:, 0] >= low) & (X[:, 0] < high)
+            by[int(n)][name] = {support: {k: cell(v[m & which]) for k, v in miss.items()}
+                                for support, which in (("inside", inside), ("outside", ~inside), ("both", m))}
+            for k, v in miss.items():
+                pool[name][k].append(v[m])
+    equal, lower = {}, {}
+    for name, _, _ in REGIONS:
+        counted_in = [n for n in by if by[n][name]["both"][air.name][0] >= SPARSE]
+        equal[name] = {m.name: (round(float(np.mean([by[n][name]["both"][m.name][1] for n in counted_in])), 2)
+                                if counted_in else None) for m in models}
+        lower[name] = {m.name: [int(sum(by[n][name]["both"][air.name][1] < by[n][name]["both"][m.name][1]
+                                        for n in counted_in)), len(counted_in)] for m in models[:-1]}
+    pooled = {name: {k: cell(np.concatenate(v) if v else np.zeros(0)) for k, v in each.items()} for name, each in pool.items()}
+    found = {"captures": [int(n) for n in captures], "by_capture": by, "equal": equal, "lower_on": lower, "pooled": pooled}
+    show = lambda c: "        -      " if c[1] is None else f"{c[1]:6.1f} {c[2]:6.1f}  "                   # noqa: E731
+    print("the median miss and its 90th percentile, % of the air; inside and outside what the rows learnt from span "
+          f"(the plate {air.low[0]:.1f} to {air.high[0]:.1f} deg, {air.low[1]:.0f} to {air.high[1]:.0f} rpm, the intake air "
+          f"{air.low[2]:.0f} to {air.high[2]:.0f} degC)", file=out)
+    head = f"{'':34s}{'rows':>8s}  " + "".join(f"{m.name:>27s}" for m in models)
+    for n in by:
+        print(f"\n{n}: {len(got[n][0]):,} rows\n{head}", file=out)
+        for name, _, _ in REGIONS[:-1]:
+            for support in ("inside", "outside"):
+                c = by[n][name][support]
+                if not c[air.name][0]:
+                    continue
+                print(f"  {name + ', ' + support:32s}{c[air.name][0]:>8,d}  " + "".join(f"{show(c[m.name]):>27s}" for m in models)
+                      + ("   sparse" if c[air.name][0] < SPARSE else ""), file=out)
+        c = by[n]["all"]["both"]
+        print(f"  {'all':32s}{c[air.name][0]:>8,d}  " + "".join(f"{show(c[m.name]):>27s}" for m in models), file=out)
+    print(f"\nevery capture one voice (the mean of the captures' medians; a capture with under {SPARSE} rows of a "
+          f"region has none there), and the captures on which the network's median is the lower\n"
+          f"{'':34s}{'captures':>8s}  " + "".join(f"{m.name:>27s}" for m in models), file=out)
+    for name, _, _ in REGIONS:
+        n_in = lower[name][models[0].name][1]
+        cells = "".join(f"{(f'{equal[name][m.name]:6.1f}' if equal[name][m.name] is not None else '     -') + (f' ({lower[name][m.name][0]} of {n_in})' if m is not air else ''):>27s}"
+                        for m in models)
+        print(f"  {name:32s}{n_in:>8d}  {cells}", file=out)
+    print(f"\nall the captures' rows together\n{'':34s}{'rows':>8s}  " + "".join(f"{m.name:>27s}" for m in models), file=out)
+    for name, _, _ in REGIONS:
+        c = pooled[name]
+        print(f"  {name:32s}{c[air.name][0]:>8,d}  " + "".join(f"{show(c[m.name]):>27s}" for m in models), file=out)
+    if starts:
+        Xb, yb = rows
+
+        def voice(model):
+            meds = [float(np.median(missed(model, *got[n]))) for n in by if len(got[n][0]) >= SPARSE]
+            return round(float(np.mean(meds)), 2)
+
+        found["starts"] = {"kept": voice(air),
+                           "small": [voice(Air.learnt(Xb, yb, seed=k)) for k in range(starts)],
+                           "larger": [voice(Air.learnt(Xb, yb, seed=k, sizes=LARGER)) for k in range(starts)]}
+        st = found["starts"]
+        weights = lambda sizes: sum(a * b + b for a, b in zip(sizes[:-1], sizes[1:]))            # noqa: E731
+        print(f"\n{starts} starts from other random weights, every capture one voice over all its rows, %:\n"
+              f"  {'-'.join(map(str, SIZES))} ({weights(SIZES)} weights)   {min(st['small']):.2f} to {max(st['small']):.2f}, "
+              f"the mean {np.mean(st['small']):.2f} (the kept one {st['kept']:.2f})\n"
+              f"  {'-'.join(map(str, LARGER))} ({weights(LARGER)} weights)   {min(st['larger']):.2f} to {max(st['larger']):.2f}, "
+              f"the mean {np.mean(st['larger']):.2f}", file=out)
+    return found
 
 
 def write(air, facts, path=KEPT):
@@ -321,6 +526,12 @@ def main(argv=None):
     f.add_argument("--tables", help="where the tables are kept (tables.py)")
     s = sub.add_parser("score", help="the kept network on the test's captures")
     s.add_argument("--tables")
+    s = sub.add_parser("rows", help="every capture's rows through each filter")
+    s.add_argument("--tables")
+    s = sub.add_parser("held", help="the kept network and its rivals, capture by capture")
+    s.add_argument("captures", nargs="*", type=int, default=list(TEST))
+    s.add_argument("--starts", type=int, default=0, help="starts of the network and of a larger one, to set against each other")
+    s.add_argument("--tables")
     for name in ("ask", "curve"):
         a = sub.add_parser(name)
         if name == "ask":
@@ -333,6 +544,15 @@ def main(argv=None):
         if args.write:
             write(air, facts)
             print(f"kept in {os.path.relpath(KEPT)}")
+        return 0
+    if args.cmd == "rows":
+        print("the captures learnt from")
+        counted(counts(candidates(), args.tables))
+        print("\nthe captures held to")
+        counted(counts(TEST, args.tables, learnt=False), learnt=False)
+        return 0
+    if args.cmd == "held":
+        held(args.captures, args.tables, args.starts)
         return 0
     air = Air.kept()
     if args.cmd == "score":

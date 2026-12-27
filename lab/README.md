@@ -28,6 +28,8 @@ python lab/tables.py 126                    # a capture as a table: its rows, it
 python lab/net.py                           # the network's own check
 python lab/airnet.py fit --starts 6         # learn the air, score it beside three regressions
 python lab/airnet.py ask --plate 12 --rpm 2500 --intake 20
+python lab/airnet.py rows                   # every capture's rows through each filter, and who gave any
+python lab/airnet.py held                   # the kept network and its rivals capture by capture
 python lab/series.py 132                    # a capture as series: a row for every pass, the lost ones filled
 python lab/gru.py                           # a memory cell set by hand: it keeps a number until told to write
 python lab/engine.py score                  # the engine with a memory and its rivals, 30 s free runs
@@ -52,6 +54,9 @@ python lab/calm.py --write                  # a calmer idle looked for: the twin
 python lab/calm.py --probe                  # the front probe as the stops hold it
 python lab/road.py                          # the engine's torque in gear off the car's own acceleration
 python lab/road.py --spark                  # what a degree of spark would seem to be worth there, and why it is not
+python lab/held.py all                      # the kept models on captures recorded after their weights, by rules written first
+python lab/held.py speed --developed        # the same reading of the four captures the models were developed on
+python lab/held.py order                    # 142's order read link by link beside what was foretold for it
 cd lab && for t in test_*.py; do python3 -m unittest ${t%.py}; done
 ```
 
@@ -93,26 +98,48 @@ engine speed and the intake air.** Learnt from 9,990 steady rows of eleven
 captures (`119`–`128`, `130`; the idle held to its share), held to 44,135 rows
 of four captures no model saw: `129` with its full-throttle pulls, release
 11's drive `132`, release 12's `134` and `135`. The miss, g/s rms and the
-median in per cent (*measured* 25/12):
+median in per cent (*measured* 25/12; the map with the intake air 27/12):
 
 | | numbers | the idle | part throttle | open | all |
 |---|---|---|---|---|---|
 | a line | 4 | 1.90 · 68 % | 4.64 · 31 % | 45.8 · 83 % | 4.75 · **65 %** |
 | a quadratic, ten terms | 10 | 0.40 · 13.1 % | 2.29 · 7.0 % | 5.47 · 5.5 % | 1.19 · **11.9 %** |
 | a map, plate × engine speed | 105 cells | 0.21 · 3.9 % | 2.12 · 5.7 % | 2.87 · 3.6 % | 1.01 · **4.1 %** |
+| a map with the intake air | 105 cells and a slope | 0.11 · 2.5 % | 2.12 · 4.8 % | 2.83 · 3.2 % | 0.99 · **2.7 %** |
 | **the network, 3-8-1** | **41** | 0.09 · 2.3 % | 0.37 · 2.0 % | 1.92 · 2.5 % | 0.25 · **2.3 %** |
 | rows | | 34,813 | 9,001 | 321 | 44,135 |
 
-- **Forty-one numbers, learnt in four seconds, miss by 2.3 %** where the ECU's
-  own way of holding such a thing, a map, misses by 4.1 % with 105 cells and a
+- **Forty-one numbers, learnt in four seconds, miss by 2.3 %** where a map of
+  the plate and the engine speed misses by 4.1 % with 105 cells and a
   regression written by hand by 12 %. Six starts from other random weights:
   2.2 to 2.6 %.
+- **Against a map given the same three inputs it is 2.3 for 2.7 %** (27/12,
+  the audit's A019.1: a map of two inputs beside a network of three does not
+  say what the network's shape is worth). The ECU's own way is a map *and a
+  correction*; with one slope by the intake air fitted beside the cells the
+  map's idle goes from 3.9 to 2.5 %, the network's 2.3 and the floor 2.1.
+  **At the idle what the network had over the map was its third input, not
+  its shape**; the shape earns its keep at part throttle, 2.0 for 4.8 %, and
+  in the tail (the worst tenth 5.1 % for 12.9). `python lab/airnet.py held`
+  has it capture by capture, each capture one voice: the idle 2.1 for 2.3 %
+  (the lower on four of four), part throttle 2.2 for 4.8 (three of three),
+  and **open is one capture's word**: 256 of the 321 open rows are `129`'s,
+  and no other capture has a hundred.
+- **Fifteen captures could be learnt from and eleven were** (27/12, A019.1:
+  `lab/air-net.json` named the fifteen): on `117`, `118`, `131` and `133` the
+  engine never ran and none gave a row. **And the eleven are not alike**
+  (`python lab/airnet.py rows`; the file keeps every capture's rows through
+  each filter): of the 9,990, `120` gives 4,134, `126` and `127` ten and six
+  — a standing idle fills its one cell of 150 and no more —, and the 507 open
+  rows are four captures' (250 of them `128`'s).
 - **It is at the floor of its inputs at the idle**: rows that are the same to
   all three inputs — one count of the plate, 20 rpm, 3 °C — differ by 2.1 %
   among themselves. What moves the idle's air beyond that is not in these
   three (*reasoned*: what the engine has to turn — the alternator, the fan).
 - **More neurons buy nothing**: three (16 weights) 2.3 %, two layers of
-  sixteen (353) 2.2 %. The bend was needed; its size was not.
+  sixteen (353) 2.2 %. The bend was needed; its size was not. Six starts of
+  each, every capture one voice (27/12): the 41 weights 2.2 to 2.5 %, the 353
+  2.2 to 3.1 — no better, and less sure of itself from start to start.
 - **The intake air is worth having**: without it the idle is missed by 5.8 to
   8.9 % (three starts).
 - **What is asked is what is got**: with the miss counted in grams, not in
@@ -136,7 +163,8 @@ image and answers another question, how the ECU's map stands against the
 meter.
 
 `lab/air-net.json` keeps the network: its weights, the range it was shown, the
-captures it learnt from and was held to, and the score above. `airnet.py
+captures it learnt from (and the four that gave no row), every capture's rows
+through each filter, what it was held to, and the score above. `airnet.py
 score` reads the four captures again and has to give the same.
 
 ## Step 3 — an engine with a memory (`series.py`, `gru.py`, `engine.py`, `teach.py`)
@@ -191,6 +219,17 @@ score`):
 | **the cell, taught running free** (kept) | 2.5 · 6.4 | 2.0 · 6.0 | 0.7 · 2.2 | 0.9 · 3.1 | 0.9 · 2.9 | **3.8 · 11.7** | 12.0 · 23.0 | **11.0 · 30.3** |
 | passes | 110,382 | 396,347 | 12,059 | 49,798 | 307,180 | 9,182 | 5,881 | 4,594 |
 
+- **The four captures are what it was developed on, and one of them speaks
+  for the lively columns** (27/12, the audit's A019.2; `python lab/held.py
+  speed --developed`, step 4's passes). Every choice below was made with this
+  table in view, so it is no blind score; and a run is not a measurement by
+  itself — thirty seconds of one drive share its day. Capture by capture, of
+  the lively passes after five seconds 1,955 are `134`'s, 489 `132`'s, and
+  the other two captures have none: **on `134` the cell is 5.8 % off where
+  "nothing changes" has 35; on `132` it is 23 % off where "nothing changes"
+  has 15.** Between one and five seconds it has the lower median on all three
+  captures that hold such passes. What new captures say is *Held to captures
+  they never saw*, below.
 - **Taught to be right one pass ahead, it is useless let go.** Shown the
   measured speed at every pass it learns "as before, nearly", right to 0.4 %
   — and left with its own answers it has walked 10 % off a calm idle in half
@@ -497,7 +536,13 @@ fits beside the network and throws away. What is left to learn from are
 experiments: the controller swings once in 1.4 s, the ECU sets one setting against
 another block by block. On each capture by the network taught without it, on that
 capture's own levels: **+0.35, +0.25 and +0.26 thousandths of a nat a half turn,
-better on 13, 13 and 16 of the 17**. Small, and real.
+better on 13, 13 and 16 of the 17**. Small, and real. **The levels are the
+scored capture's own** (27/12, the audit's A019.3): the network foretells what
+differs between half turns of the same five minutes and no level of a stop it
+has not seen — a use that wants a new stop's level is none of its. And a gain in
+the likelihood says the conditions go with the scatter, not that they cause it:
+of what it is asked, the controller's swing and the ECU's orders are
+experiments, the trim's steps are not (below).
 
 **What the stops say with no network** (`burn.py inside`), and what the network
 makes of it (`learnt`, ± over the seventeen taught without one capture):
@@ -578,12 +623,90 @@ Against release 12's rules, two hours of the twin a rule:
   the plateau.
 - **Nothing here is an image.** C51 and C56 of `docs/proposals.md` that day; in the next
   image since its evening (`docs/engine-health/plan.md`, *Release 13*, 8 and 9).
+- **The threshold tried on the car, read link by link** (`142`, 26/12; 27/12, the
+  audit's A019.3: the probe apart from the burn; `python lab/held.py order`; B less
+  A over 32 pairs of blocks, each with its standard error, of which two are the
+  interval `abtest.py` prints):
+
+  | the link | read on `142` | foretold | |
+  |---|---|---|---|
+  | the probe's answer: the controller's mean | +0.08 ± 0.06 % | the crossings alone +0.07; the desk's probe +0.42; the twin's +0.53 | **the crossings stand; both models of the probe are out**, by 6 and 7 errors |
+  | the weak strokes for that shift (falls over 8 rpm) | +39 ± 20 % | the network −2.0; no network 0; the network on the twin's probe −14 | not told apart |
+  | the steadiness (the steps' scatter) | +1.1 ± 1.6 % | −0.1; 0; −1.0 | not told apart |
+  | `IdleHealth` | +1.1 ± 4.2 % | the twin with the network +0.6; nothing moves 0 | not told apart |
+  | the ECU's misfires | −54 ± 33 % | −9; 0 | not told apart |
+  | the slow swing | +2.8 ± 4.8 % | +2.4; 0 | not told apart |
+
+  **One link is settled and it is not the network's**: the twin's probe is wrong for
+  this car's, and the search's first column with it — every row of the mixture above
+  is to be read at the crossings' shift, a seventh of the twin's. **Of the burn's
+  network `142` says nothing either way**: a tenth of a per cent of mixture is 2 % of
+  the weak strokes by it and nought without it, and one stop reads them to ± 20 %:
+  two errors of 2 % are four hundred such stops, and of the 14 % the twin's probe
+  promised, eight.
 
 `lab/burn-net.json` (26 kB) keeps the network, the seventeen taught without one
 capture, the score, the first network's score and the first table above;
 `lab/calm.json` the search's table and the probe's reading (`calm.py --write`,
 two minutes). `test_burn.py` holds the features, the levels, the teaching on a planted effect
 and the kept network to the stops' own reading.
+
+## Held to captures they never saw — the rules, written first (`held.py`)
+
+*The independent audit's A019*, 27/12/2026 (`docs/engine-health/audit-responses.md`):
+a reproducible evaluation before a larger network — what is scored, on which
+passes, beside what, and what the score decides, **set down before the score is
+read**.
+
+**Why the four are not enough.** `129`, `132`, `134` and `135` were held out of
+every teaching, and every choice of steps 2 to 4 was made in view of their score:
+the compressor's flag left out, the teaching run free, the bound on the burn's
+work, the clutch's passes, the load found in the first second, the two ways of
+the burn chosen on `134`'s touches. They are what the models were developed on.
+Read capture by capture they already part (step 3, above): the lively passes
+after five seconds are two captures, and the cell wins on one and loses on the
+other.
+
+**Frozen**: the weights as committed — step 2's 25/12 at 19:56, step 3's at
+21:29, step 4's 26/12 at 00:10, step 5's at 01:44 — by the SHA-256 of what each
+model runs on (`held.FROZEN`; `test_held.py` holds the kept files to it). A model
+taught again is refused: its new captures are new no longer.
+
+**The captures**: `136`, `137` and `138` (release 12; in the repository 26/12 at
+00:18, after the weights) and `140`, `141` and `142` (release 13, an image none
+of the models saw a pass of). `139` has no engine running. Step 5 was taught on
+`136` to `138`: its are release 13's three. **Read of them before**, and so no
+part of the score: `road.py` weighed step 4's torque in gear at full throttle on
+`136` and `137`; `calm.py --probe` read the front probe on `136` to `138`;
+`abtest.py` read the four orders, and `142`'s is the table above.
+
+**Everything scored is a replay**: a model fed what the ECU ordered on the
+recording. It says how a model follows a drive; what another program would get
+from it is `desk.py`'s question, a closed loop, and none of these figures answers
+it (step 3: "it learnt the regulator").
+
+| | on the same rows or passes | reported | the rule |
+|---|---|---|---|
+| **the air** (step 2) | the kept 41 weights; a quadratic; a map; **a map with the intake air** — all fitted to the 9,990 rows | the median and the 90th percentile by capture, by the plate, inside and outside what those rows span; every capture one voice; a cell under 100 rows shown and without a voice | **A1** "better than a map of the same inputs" stands for a region where the network's median is the lower on all the captures with a voice but one at the most (three at least) and its 90th percentile over all their rows is not the higher. **A2** the 41 weights stay unless a network of 353, six starts each, is lower in the mean by more than the small one's own range from start to start |
+| **the engine's own speed, let go** (steps 3, 4) | nothing changes; a line; step 3's cell; the written law with the twin's own burn (the physics, nothing learnt); with the burn learnt (the hybrid) | the miss 0–1, 1–5 and 5–30 s after the speed was last given, and at 1, 5 and 30 s; calm and lively, the compressor's passes apart; by capture; the passes forced (the road's), free and scored, free and lost by the adapter | **S1** one model gains on another in a cell where its median is the lower on two thirds of the captures with 300 scored passes of it, three at least, and its 90th percentile over all is no more than a tenth over the other's; else nothing is shown, either way |
+| **the standing touches** (step 4) | the cell, the physics, the hybrid, each let go a second before the foot | every touch `crank.touches()` finds: the peak, the way back | **S2** the hybrid's reading holds if the median miss of its peak is under both the others', on three touches at least |
+| **the burn's scatter** (step 5) | the kept network; no condition known (the learnt part off: nought); **a line in the controller alone**, three numbers fitted to `120`–`138` | the likelihood's gain a half turn on each capture's own levels, by capture; its doubt over the seventeen networks taught without one capture | **B1** an answer holds on stops it never saw where its gain is over nought on two of the three captures and over all their half turns. **B2** the network is worth its 107 weights where its gain is over the line's on two of the three and over all |
+
+**What the four foretell** (the retrospective, `--developed`): the air 2.2 % with
+every capture one voice, the idle within half a point of the map with the intake
+air and part throttle at half of it; `141` and `142` stood at 48 to 66 °C of
+intake air, **wholly outside the 9 to 42 °C the rows learnt from span**, where
+`135`'s idle was 2.4 % for 1.6 inside. Nobody gains on "nothing changes" at a calm
+idle. The cell gains on it in the lively passes between one and five seconds; the
+hybrid gains on the physics in the first second and loses to it after. On `134`'s
+touches the hybrid was 3.2 % off, the physics 9.1, the cell 36.8 — the first of
+those chosen on them, so a blind one is expected to be worse. The burn's gain is
+expected at the size the seventeen left-out captures had (+0.35, +0.25, +0.26),
+and on `137` and `138`, which it learnt from, the line has between a sixth and a
+half of the network's.
+
+**The score**: not read as this is written; the commit that adds it follows the
+one that wrote these rules.
 
 ## Step 6 — the car as the engine's scale (`road.py`)
 

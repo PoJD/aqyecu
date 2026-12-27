@@ -1719,6 +1719,14 @@ turn −0.04 ± 0.04 s; no cylinder's roughness moved by more than 0.03.
   the network's own figure some 3 % of the weak strokes, which no stop can show. The
   controller nowhere near its limit; 032's idle cell where it was.
 - **The misfires halved is not a finding**: 0.69 a minute less with an error of 0.86.
+- **Link by link** (27/12, the audit's A019.3: the probe apart from the burn; `python
+  lab/held.py order`; standard errors over the 32 pairs, of which two are the intervals
+  above): the controller's mean +0.08 ± 0.06 % — the crossings' +0.07 a tenth of an error
+  off, **the desk's +0.42 and the twin's +0.53 six and seven errors off: both models of
+  the probe are out for this car's, and that is the one link the stop settles.** For that
+  shift the burn's network has the weak strokes at −2 % and nothing learnt has 0; read,
+  +39 ± 20 % (falls over 8 rpm): the two are not told apart, nor are they by the steps,
+  `IdleHealth`, the misfires or the slow swing. `../../lab/README.md`, *Step 5*.
 
 **The jumps to 60 and 70** (24/12, *the owner*: at times 30 and lower, at
 times still 60 to 70; *measured* on releases 6 to 11, 231 minutes of warm

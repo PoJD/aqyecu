@@ -1,0 +1,166 @@
+"""`held.py`: the kept models held to captures none of them saw -- the
+weights frozen, the rules as they were written before the score was read
+(the audit's A019)."""
+import os
+import sys
+import unittest
+
+try:
+    import numpy as np
+except ImportError:
+    raise unittest.SkipTest("numpy is not installed")
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import airnet  # noqa: E402
+import burn  # noqa: E402
+import engine  # noqa: E402
+import held  # noqa: E402
+import tables  # noqa: E402
+
+
+class Frozen(unittest.TestCase):
+    def test_the_kept_weights_are_the_frozen_ones(self):
+        """A model taught again changes its digest, and `held.py` then
+        scores nothing: its new captures are no longer new to it."""
+        self.assertEqual(held.weights(), held.FROZEN)
+
+    def test_another_weight_and_nothing_is_scored(self):
+        was = dict(held.FROZEN)
+        held.FROZEN["crank"] = "0" * 64
+        try:
+            with self.assertRaises(SystemExit):
+                held.frozen(["air", "crank"])
+            held.frozen(["air", "engine"])
+        finally:
+            held.FROZEN.update(was)
+
+    def test_the_new_captures_are_no_part_of_any_teaching(self):
+        taught = {n for ns in tables.RELEASES.values() for n in ns}
+        self.assertFalse(set(held.NEW) & taught)
+        self.assertFalse(set(held.NEW) & set(engine.TEST))
+        with open(burn.KEPT, encoding="utf-8") as fh:
+            import json
+            self.assertFalse(set(held.NEW_BURN) & set(json.load(fh)["learnt_from"]))
+        self.assertTrue(set(held.NEW_BURN) <= set(held.NEW))
+
+
+def _scores(a, b, tail_a=5.0, tail_b=5.0, passes=1000):
+    """Three captures: `a`'s and `b`'s medians in one cell."""
+    by = {n: {"a": {"c": [p, x, 0.0]}, "b": {"c": [p, y, 0.0]}} for n, (x, y, p) in enumerate(zip(a, b, passes if isinstance(
+        passes, (list, tuple)) else [passes] * len(a)))}
+    return by, {"a": {"c": [0, 0.0, tail_a]}, "b": {"c": [0, 0.0, tail_b]}}
+
+
+class OneModelAgainstAnother(unittest.TestCase):
+    """S1."""
+
+    def test_two_thirds_of_the_captures_and_no_worse_a_tail(self):
+        self.assertEqual(held.gains(*_scores((1, 1, 3), (2, 2, 2)), "a", "b", "c"), ("gains", 2, 3))
+        self.assertEqual(held.gains(*_scores((1, 3, 3), (2, 2, 2)), "a", "b", "c"), ("loses", 1, 3))
+
+    def test_a_tail_a_tenth_worse_and_nothing_is_shown(self):
+        self.assertEqual(held.gains(*_scores((1, 1, 1), (2, 2, 2), tail_a=5.4), "a", "b", "c")[0], "gains")
+        self.assertEqual(held.gains(*_scores((1, 1, 1), (2, 2, 2), tail_a=5.6), "a", "b", "c")[0], "nothing shown")
+
+    def test_a_capture_with_few_passes_has_no_voice(self):
+        got = held.gains(*_scores((1, 1, 1), (2, 2, 2), passes=[1000, 1000, held.LEAST - 1]), "a", "b", "c")
+        self.assertEqual(got, ("too few captures", 2, 2))
+
+    def test_four_captures_want_three(self):
+        self.assertEqual(held.gains(*_scores((1, 1, 3, 3), (2, 2, 2, 2)), "a", "b", "c")[0], "nothing shown")
+        self.assertEqual(held.gains(*_scores((1, 1, 1, 3), (2, 2, 2, 2)), "a", "b", "c")[0], "gains")
+
+
+class TheAir(unittest.TestCase):
+    """A1 and A2."""
+
+    def found(self, lower, voices, mine, other, small=(2.2, 2.3, 2.4), larger=(2.2, 2.2, 2.2)):
+        rival, net = airnet.MapIntake.name, airnet.Air.name
+        return {"lower_on": {r: {rival: [lower, voices]} for r, _, _ in airnet.REGIONS},
+                "pooled": {r: {net: [9, 2.0, mine], rival: [9, 3.0, other]} for r, _, _ in airnet.REGIONS},
+                "starts": {"small": list(small), "larger": list(larger)}}
+
+    def test_all_but_one_capture_and_the_tail(self):
+        self.assertEqual(held.air_rules(self.found(5, 6, 5.0, 6.0))["A1"]["idle"][0], "stands")
+        self.assertEqual(held.air_rules(self.found(4, 6, 5.0, 6.0))["A1"]["idle"][0], "does not stand")
+        self.assertEqual(held.air_rules(self.found(6, 6, 7.0, 6.0))["A1"]["idle"][0], "does not stand")
+        self.assertEqual(held.air_rules(self.found(2, 2, 5.0, 6.0))["A1"]["idle"][0], "too few captures")
+
+    def test_a_larger_network_has_to_beat_the_starts_own_range(self):
+        self.assertEqual(held.air_rules(self.found(5, 6, 5, 6))["A2"][0], "the 41 weights stay")          # 0.1 better, 0.2 between starts
+        self.assertEqual(held.air_rules(self.found(5, 6, 5, 6, larger=(2.0, 2.0, 2.0)))["A2"][0], "the larger one is taken")
+
+
+class TheSpeed(unittest.TestCase):
+    def setUp(self):
+        self.passes = engine.WARM + 2900
+        self.asked = np.ones((2, self.passes, 2), dtype=bool)
+        self.kind = np.zeros((2, self.passes, 3), dtype=bool)
+        self.kind[0, :, :2] = True                                   # the first run a calm standing idle, the second lively
+        self.since = np.zeros((2, self.passes), dtype=np.int32)
+        self.since[:, engine.WARM:] = np.arange(1, 2901)
+        self.miss = np.ones((2, self.passes, 2))
+
+    def test_a_pass_by_how_long_ago_the_speed_was_given(self):
+        self.asked[:, :engine.WARM] = False
+        got = held.speed_cells(self.miss, self.asked, self.kind, self.since)
+        self.assertEqual([len(got[f"calm {b}"]) for b, _, _ in held.BANDS], [100, 400, 2400, 20, 100, 200])
+        self.assertEqual(len(got["lively 5-30 s"]), 2400)
+        self.assertEqual(len(got["air standing"]), 2900)
+        self.assertEqual(len(got["calm 0-1 s A/C"]), 0)
+
+    def test_forced_scored_and_lost(self):
+        self.since[1, engine.WARM + 100:engine.WARM + 600] = 0       # five seconds in a gear
+        self.asked[1, engine.WARM + 100:engine.WARM + 600, 1] = False
+        self.asked[0, engine.WARM:engine.WARM + 50, 1] = False       # half a second lost by the adapter
+        got = held.passes(self.asked, self.since, self.kind)
+        self.assertEqual(got, {"all": 5800, "forced": 500, "scored": 5250, "lost": 50, "ac": 0})
+
+
+class TheBurn(unittest.TestCase):
+    """B1, B2, and the line a network has to beat."""
+
+    def test_two_of_three_and_over_all(self):
+        net = {1: [1, 1, -1], 2: [1, -1, -1], 3: [-1, 1, 1], "all": [1, -1, 1]}
+        line = {1: [0, 0, 0], 2: [2, 0, 0], 3: [0, 0, 0], "all": [2, 0, 0]}
+        got = held.burn_rules(net, line, [1, 2, 3])
+        self.assertEqual(got["spread"], ("holds", "no more than the line"))             # over the line on one capture alone
+        self.assertEqual(got["weak"], ("does not hold", "no more than the line"))       # two of three, not over all
+        self.assertEqual(got["fall"], ("does not hold", "no more than the line"))       # one of three
+        self.assertEqual(held.burn_rules(net, line, [1, 2])["spread"][0], "does not hold")     # three captures wanted
+
+    def test_the_line_finds_a_slope_planted(self):
+        rng = np.random.default_rng(4)
+        n = 60000
+        lam = rng.normal(0.0, 0.5, n)
+        x = np.zeros((n, len(burn.FEATURES)))
+        x[:, burn.FEATURES.index("lam")] = lam
+        f = {"x": x, "off": rng.normal(0.0, 2.0 * np.exp(-0.1 * lam)), "cyl": 1 + np.arange(n) % 4, "block": np.arange(n) // 6000,
+             "capture": np.full(n, 7), "weak": (rng.random(n) < 0.05 * np.exp(-0.4 * lam)).astype(float),
+             "fall": (rng.random(n) < 0.05).astype(float)}
+        got = held.Controller.fitted(f, np.ones(n, dtype=bool)).slopes
+        self.assertAlmostEqual(got[0], -0.1, delta=0.02)
+        self.assertAlmostEqual(got[1], -0.4, delta=0.15)
+        self.assertAlmostEqual(got[2], 0.0, delta=0.15)
+        gain = held.burn_gain(f, held.Controller(got), np.ones(n, dtype=bool), [7])
+        self.assertGreater(gain[7][0], 0.5)                                    # it is likelier than no condition known
+        self.assertEqual(gain[7], gain["all"])
+
+
+class ToldApart(unittest.TestCase):
+    def test_one_stands_and_the_other_does_not(self):
+        far, apart = held.told_apart(0.08, 0.06, {"crossings": 0.07, "twin": 0.53})
+        self.assertEqual(apart, [("crossings", "twin")])
+        self.assertLess(far["crossings"], 1.0)
+
+    def test_two_rivals_a_hair_apart_are_not_told_apart(self):
+        """Both two errors off, on either side of the line: nothing is said."""
+        _, apart = held.told_apart(39.0, 20.0, {"the network": -2.0, "no network": 0.0})
+        self.assertEqual(apart, [])
+
+    def test_both_inside(self):
+        self.assertEqual(held.told_apart(1.0, 2.0, {"a": 0.0, "b": 1.5})[1], [])
+
+
+if __name__ == "__main__":
+    unittest.main()

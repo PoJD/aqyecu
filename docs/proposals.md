@@ -60,7 +60,8 @@ the protocol is read (25/12 late night, `136`–`138`: *Read on release 12's dri
 **Release 13 is in the car** (written 26/12, 20:35; `139`–`142`: *Read on release 13's
 drive*, below): what that drive asked for in one image. **No
 image is written before it has run whole at the desk and passed** (*the owner*,
-23/12: `ecu/preflash.py`); no audit, the auditor's credits have run out. After
+23/12: `ecu/preflash.py`); the auditor, away from 23/12, is back since 27/12 (A019, on F15; its
+review of release 6 under `audit/engine-health/work/` still being written). After
 it comes the spring's session (`plan.md` Step 3).
 
 **What holds the work up:**
@@ -1122,6 +1123,17 @@ throttle the road cannot check an engine**: at a held speed the driver gives mor
 uphill, and no frame carries the slope. Nor can a degree of spark be weighed: not off
 the spark as it happens to stand, and not by alternation either (half a newton metre
 against 0.1 m/s² of road). What follows is what is left.
+
+**Held to captures none of them saw, by rules written first** (27/12, the independent
+audit's A019; `lab/README.md`, *Held to captures they never saw*; `lab/held.py`): the four
+captures of the scores above were held out of every teaching and are what every choice
+was made in view of, and capture by capture the lively figure is one drive's — the cell
+5.8 % off on `134` where "nothing changes" has 35, and 23 % off on `132` where it has 15.
+The weights are frozen by their digests, and `136`–`138` and `140`–`142`, recorded after
+them, are scored beside the same rivals on the same passes by rules set down before the
+score was read; a map given the intake air as well takes the air network's lead at the
+idle from 3.9 against 2.3 % to 2.5 against 2.3. **A model taught again wants new captures
+of its own**: the day steps 2 to 4 learn from `136` on, those are spent as a test.
 
 **What there is to learn from** (*measured*, `test/fixtures/summary.json`): 25.9
 million frames of 0x280 in 135 captures, some 76 hours at `135`'s 94 caught a second;

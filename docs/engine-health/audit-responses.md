@@ -90,6 +90,9 @@ maintainer decides; a disputed finding keeps both views until he does.
 | A017.2 | accepted; the loss applied to releases 2 and 3 too | 21/12/2026 late night | `tools/ecuframe.py`, `tools/livepage.py`, `tools/livepage.html`; their tests; `ecu/README.md` *Reading its captures* |
 | A017.3 | accepted | 21/12/2026 late night | `tools/probecyl.py` (`held_bytes`, `stop_rows`, `write_table`), `tools/test_probecyl.py` |
 | A018 (conditional GO for release 6; no finding) | accepted; written and driven the same night — the drives beyond its clearance, the owner's decision | 22/12/2026 | `ecu/README.md` *Read on the car*; `open.md` S1; `plan.md` |
+| A019.1 | accepted | 27/12/2026 | `lab/airnet.py` (`candidates`, `counts`, `MapIntake`, `held`), `lab/air-net.json`, `lab/held.py` (A1, A2), `lab/test_airnet.py`, `lab/test_held.py`; `lab/README.md` *Step 2*, *Held to captures they never saw* |
+| A019.2 | accepted; **the four held-out captures are what the models were developed on** (added here) | 27/12/2026 | `lab/held.py` (`FROZEN`, `speed`, `touch`; S1, S2), `lab/engine.py` (`missed`), `lab/test_held.py`; `lab/README.md` *Step 3*, *Held to captures they never saw*; `docs/proposals.md` F15 |
+| A019.3 | accepted | 27/12/2026 | `lab/held.py` (`burn`, `Controller`, `order`; B1, B2), `lab/test_held.py`; `lab/README.md` *Step 5*, *Held to captures they never saw*; `open.md` S1 *The probe's threshold tried* |
 
 ---
 
@@ -2802,3 +2805,207 @@ throughout, its longest gap 0.63 s (`114`), every request answered.
 **Still open, as it says**: an in-range byte changed is read until the
 next check; the interrupt's stack; a loss of power in a step; the
 recovery itself, which no fault on the car has called on.
+
+## A019 — Continue F15 with independent prediction checks (reviewed [`034422d`](https://github.com/PoJD/aqyecu/commit/034422d); answered 27/12/2026)
+
+**All three accepted.** The review asks nothing of the car and grants
+nothing for it; everything below is at the desk, on recordings already
+made. Its words for the models, in this project's: *persistence* is
+"nothing changes"; the *physical model* is step 4's written law with the
+twin's own burn, nothing learnt; the *hybrid* is the same law with the
+burn learnt; the *recurrent model* is step 3's cell.
+
+**Its script** (`python3 -I docs/audit/engine-health/A019-replay.py`,
+from the root, read-only), on the files as reviewed: 15 listed training
+IDs, four disjoint test IDs, 34,813 / 9,001 / 321 rows (78.88 / 20.39 /
+0.73 %), 4.12 against 2.3 %, 13 / 13 / 16 of 17 — as it says. It reads
+stored scores, so **the scores were made again from the captures with
+the project's own tools**, the nineteen tables built anew: `python
+lab/airnet.py score` and `fit --starts 6` (the stored table to the
+digit, 2.2 to 2.6 % over six starts, and the new fit's weights the kept
+ones byte for byte), `python lab/engine.py score` (231 runs; the lively
+passes after five seconds 11.0 % for the cell, 15.8 for a line, 27.6 for
+"nothing changes"; the calm idle 0.8 against 0.9), `python lab/crank.py
+score`'s table through `python lab/held.py speed --developed`, `python
+lab/burn.py score` (+0.35 / +0.25 / +0.26, better on 13, 13 and 16 of
+17), `python tools/abtest.py` on `142` through `python lab/held.py
+order` (+0.08 %, its interval ± 0.13). Every figure the review quotes
+stands. **From this commit its first line reads 11, not 15**:
+`lab/air-net.json`'s `learnt_from` now names the captures that gave a
+row (A019.1).
+
+**"Record the next experiment in the project plan … before inspecting
+new outcomes"**: done, in `lab/README.md`, *Held to captures they never
+saw — the rules, written first*, and at the head of `lab/held.py` — the
+baselines, the exclusions and the rule for each of the three, **in the
+commit before the one that reads the score**. Not in `plan.md`: that is
+the car's, bare instructions in its first part, and this asks nothing of
+the car; `docs/proposals.md`, F15, points at it. **What is new to score
+already exists**: `136`–`138` and `140`–`142` were recorded after the
+weights of steps 2 to 4 were committed (25/12 at 19:56 and 21:29, 26/12
+at 00:10; the captures reached the repository 26/12 at 00:18 and 23:09),
+and `140`–`142` after step 5's (26/12, 01:44). The weights are frozen by
+the SHA-256 of what each model runs on (`held.FROZEN`; `test_held.py`
+holds the kept files to it, and `held.py` scores nothing on any other).
+
+### A019.1 — Keep the small airflow network and make its test population explicit: **accepted**
+
+*The finding*: 2.30 against 4.12 % on 44,135 rows of which the idle is
+78.88 % and open 0.73 %; the map has two inputs and the network three,
+so the comparison does not isolate the architecture; the report names
+eleven captures learnt from and the saved list fifteen; which
+contributed after balancing is unverified.
+
+**Checked, and right on each count.**
+
+- **Eleven and fifteen** (`python lab/airnet.py rows`): `airnet.learn()`
+  wrote the candidates — every capture of the releases with the frames
+  less the test's — and on four of them, `117`, `118`, `131` and `133`,
+  the engine never ran: not one steady row. The README's eleven are who
+  gave any; the file's fifteen were who could have. **Both were true and
+  the file was the misleading one.** And the eleven are far from alike:
+  of the 9,990 rows after balancing `120` gives 4,134, `126` and `127`
+  ten and six (a standing idle fills its one cell of 150 and no more),
+  and the 507 open rows are four captures' — 250 of them `128`'s.
+- **The third input** (`python lab/airnet.py fit`; a new rival,
+  `MapIntake`: the map's cells and one slope of the logarithm by the
+  intake air, fitted with them — the ECU's own shape, a map and a
+  correction): on the same 44,135 rows the map goes from 4.1 to
+  **2.7 %**, at the idle from 3.9 to **2.5 %** where the network has 2.3
+  and no model of these inputs goes under 2.1. **At the idle what the
+  network had over the map was the intake air, not its shape** — the
+  finding, shown. The shape is worth something at part throttle (2.0
+  for 4.8 %) and in the tail (the 90th percentile over all rows 5.1 for
+  7.3 %). The quadratic and the line had all three inputs from the
+  first, which the review does not say; they are far behind for another
+  reason.
+- **The rare regimes** (`python lab/airnet.py held`: the median and the
+  90th percentile by capture, by the plate, inside and outside what the
+  rows learnt from span, every capture one voice, a cell under 100 rows
+  shown and without a voice): the idle 2.1 for the map-with-intake's 2.3
+  (the lower on four of four), part throttle 2.2 for 4.8 (three of
+  three), and **open is one capture's word** — 256 of the 321 rows are
+  `129`'s, no other capture has a hundred, so "2.5 % open" is `129`'s
+  pulls and nothing more. Outside the intake air the rows span (over
+  42 °C: 13,911 of `135`'s rows) the network's idle is 2.4 % for 1.6
+  inside.
+- **A larger network** (six starts each, every capture one voice): the
+  41 weights 2.16 to 2.49 %, the mean 2.30; 3-16-16-1, 353 weights, 2.20
+  to 3.12, the mean 2.47. The README's "two layers of sixteen 2.2 %" was
+  one start. **The small one stays**, by the rule the review gives.
+
+**Applied**: `lab/airnet.py` — `candidates()`, `counts()` and `rows`
+(each capture's rows, steady rows, every tenth, after balancing, by the
+plate), `MapIntake`, `held()` and `held` (by capture, region and
+support, the 90th percentile, the voices, the starts); `lab/air-net.json`
+written again with `learnt_from` the eleven, `no_rows` the four, every
+capture's counts and the new rival's score, **its weights unchanged**;
+`lab/test_airnet.py`; `lab/README.md`, *Step 2* — the table's new row,
+the sentence that set 2.3 % against "the ECU's own way, a map" cut to
+what stands. For the new captures, rules A1 and A2 of `lab/held.py`.
+
+### A019.2 — Use the hybrid simulator where memory improves a free run: **accepted**
+
+*The finding*: 231 runs on four captures; the lively passes after five
+seconds 11.0 % for the recurrent model, 15.8 for a line, 27.6 for
+persistence, the calm idle 0.8 for persistence against 0.9; runs within
+one drive share conditions; recorded commands and road speed can convey
+the controller's responses, which would differ under another policy.
+
+**Checked.** The figures are `engine.py score`'s, made again. The two
+cautions are right, and the first is worse than the review could see
+from the stored score:
+
+- **Capture by capture the lively figure falls apart** (`python
+  lab/held.py speed --developed`, step 4's passes): of the lively passes
+  after five seconds 1,955 are `134`'s and 489 `132`'s, the other two
+  captures have none. **On `134` the cell is 5.8 % off where "nothing
+  changes" has 35.3; on `132` it is 23.2 % off where "nothing changes"
+  has 14.7.** The pooled median is `134`'s. Between one and five seconds
+  the cell does have the lower median on all three captures that hold
+  such passes.
+- **Added here: the four are no blind test.** They were held out of
+  every teaching, and every choice of steps 2 to 4 was made in view of
+  their score — the compressor's flag left out, the teaching run free,
+  the bound on the burn's work, the clutch's passes, the load found in
+  the first second, the two ways of the burn chosen on `134`'s five
+  touches (the README said so of the last alone). `lab/README.md` now
+  calls them what the models were developed on.
+- **A replay is not a closed loop**: this is the project's own finding
+  of 25/12 — step 3's cell asked for an earlier spark that nothing
+  answers has the speed *fall*, the ECU's stabiliser read backwards —
+  and why step 4 exists. It was said of the models and not of the score;
+  `held.py` and the README now say of every figure that it is a replay,
+  and that what another program would get is `desk.py`'s question.
+
+**Applied** — the deliverable as asked, in `lab/held.py speed`:
+persistence, a line, the cell, the physics and the hybrid **on the very
+same passes**; the miss 0–1, 1–5 and 5–30 s after the speed was last
+given **and at 1, 5 and 30 s** (within a tenth; over all captures only —
+a capture has some twenty such passes a run); the median and the 90th
+percentile; **by capture**, every capture one voice; the passes
+**forced** (the road's or the clutch's), **free and scored**, **free and
+lost by the adapter** (fed a filled row, never scored) counted for each
+capture; the compressor's passes apart. `engine.missed()` gives the
+passes `engine.judge()` counted, so both read one arithmetic. **The rule
+before a model is said to gain** (S1): the lower median on two thirds of
+the captures with 300 scored passes of a cell, three at least, and a
+90th percentile over all of them no more than a tenth over the other's;
+else nothing is shown, either way. **The touches** (S2): the hybrid's
+3.2 % on `134` was chosen on those five; `140` has the stand of *After
+every write*, which no model saw.
+
+### A019.3 — Validate the probe separately from combustion scatter: **accepted**
+
+*The finding*: gains on 13, 13 and 16 of 17 captures, small and
+conditional on levels fitted within the evaluated stop; a trim's step
+follows rough running, so before-and-after can be regression to the
+mean; the scores establish no causal fuel effect; on `142` the
+controller moved +0.08 ± 0.13 % against the desk's +0.42 and the
+crossings' +0.07 — the probe's model could explain the gap by itself,
+and one stop neither validates nor rejects the burn's network.
+
+**Checked, and agreed throughout.**
+
+- **The levels** are the scored capture's own — every five minutes of a
+  stop and every cylinder, and a block's rate drawn towards its
+  capture's. The README said "on that capture's own levels" and not what
+  follows from it; it does now: **the network foretells no level of a
+  stop it has not seen.**
+- **The trim's steps**: the README had it ("neither is an experiment",
+  the network levelled over five minutes sees 0 ± 2 %). Of what the
+  network is asked, the controller's swing and the ECU's own orders are
+  experiments by construction; the likelihood's gain by itself is not a
+  cause, and the text says so now.
+- **`142`, link by link** (`python lab/held.py order`; B less A over 32
+  pairs of blocks, standard errors — two of them are the ± 0.13 the
+  review quotes): the controller's mean **+0.08 ± 0.06 %**; the
+  crossings' +0.07 is 0.1 errors off, the desk's +0.42 is 5.6 and the
+  twin's +0.53 is 7.3. **The probe's model is rejected, and that link
+  alone is told apart.** For that shift the network has the weak strokes
+  −2.0 % and no network 0; read: +39 ± 20 % (falls over 8 rpm) — both
+  two errors off on the same side, not told apart. The steps' scatter
+  +1.1 ± 1.6 % (−0.1 and 0), `IdleHealth` +1.1 ± 4.2, the ECU's misfires
+  −54 ± 33, the slow swing +2.8 ± 4.8: none told apart. One stop reads
+  the weak strokes to ± 20 %: two errors of the network's 2 % are four
+  hundred such stops.
+
+**Applied**: `lab/held.py order` (each link with its error, its rivals
+and whether they are told apart — two rivals more than two errors from
+each other, one inside two errors of what was read and the other not);
+`lab/held.py burn` for the stops the kept network never saw, `140` to
+`142`: against **no condition known** (the hybrid with its learnt part
+off, a gain of nought by construction) and against **a line in the
+controller alone** (three numbers, fitted to the seventeen captures the
+network learnt from: the spread −0.020, the weak strokes −0.345 and the
+falls −0.240 of the logarithm a per cent), by capture, the seventeen
+networks taught without one capture as the doubt; rules B1 (over nought
+on two of the three and over all) and B2 (over the line the same way:
+worth its 107 weights or not). `lab/README.md`, *Step 5*: the table of
+the links, the search's first column to be read at the crossings' shift,
+a seventh of the twin's; `open.md`, *The probe's threshold tried*.
+
+### The score on the new captures
+
+Not read as this is written: the rules above are this commit, the score
+the next.
