@@ -101,6 +101,24 @@ steps in this file at
 **release 14**, SHA-256 `afbe1daeef39fb92a4085e9efed5431d83ddd78bc600055b0c5789c60b4a0d85`
 (`ecu/changelog.md`). The laptop, the black cable, the USBtin; the converter stays 9.1.
 **From the write on every line at the car carries `--release 14`.**
+
+⚠ **The first try of the write failed, 27/12/2026, 20:29: the ECU holds no whole image
+and the engine must not be started.** The flash was erased and the transfer stopped at
+20 % (*No reply during Block*, three sends unanswered). The cause is not known; the
+owner found that the black cable may not have been pushed fully home, and has seated it
+again since. Release 14 has never run in the car. **The next write waits for the owner's
+word**: the audit's A023 on release 14 is being analysed in a parallel session, and a new image may come out
+of it.
+- **A new image**: its SHA-256, its recipe and its verdict in the place of those here,
+  then from step 1.
+- **Release 14 as it is**: step 1's image is built and checked on the laptop
+  (`C:/Cars/VW/ecu-images/cylh-tel9-r14.bin`).
+- Either way the reading before the black cable (step 2) is done: Adapt1 -6.25, Adapt2
+  +7.81, CylConfig 8158, Fault 0, off the MFD's photographs of 27/12, 01:45. **The black
+  cable pushed fully home at both ends**, the laptop off its charger, the ignition off a
+  minute, then on, the engine not started; the whole image is written again, with `--out`
+  a new directory. The failed try's log: `C:/Cars/VW/ecu-images/ecu27-write.out`.
+
 1. On the laptop, before the car, both repositories pulled: `python ecu/m59img.py
    shaped --recipe
    cylh-adv8-swing6-jump8-throttle-gate-wot6-air2-target-closed-cut-cap-tooth-early-vent-warm-light-tel9
@@ -205,8 +223,9 @@ tools/ecufuel.py --release 13 --fix --confirm --persistent --out
 
 ## Between the sessions — the image in the ECU
 
-**Until release 14 is written** (*Next*, above), and every line at the car with
-`--release 13` until then:
+⚠ **Since 27/12/2026, 20:29, the ECU holds no whole image** (*Next*, above): what
+follows is release 13 as it was in the car until then, and holds again only if it is
+written back:
 `cylh-adv8-swing6-jump8-throttle-gate-wot6-air2-target-closed-cut-cap-tooth-early-vent-tel9`,
 **release 13** (written 26/12, 20:35–20:52, SHA-256 `19f75bf9…3ce9`, over release 12):
 release 12 with the trim's centre — the image's own four — at 1=128 2=131 3=137 4=132,
