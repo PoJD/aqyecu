@@ -4055,3 +4055,29 @@ stopped one; the page says how old the record is beside "not read"
 (`test_with_the_engine_running_what_is_unread_is_lost_in_seconds`: a loss while running,
 across a stop and after a start). The steps stay on the page as the last known, under
 that line.
+
+## A026 — The live page after A025 (the audit's [`A026-R14.md`](../audit/engine-health/A026-R14.md), one finding; reviewed at `f3bc697`; answered 27/12/2026)
+
+The laptop page's again; nothing of the ECU, its image or a reading is touched. The
+replay ran as written and gave its table; after the fix its retests of A025 and its
+strict limits pass, and it stops at the restart's first assertion, which holds the old
+behaviour (6.12 s, the engine stopped: both still lost).
+
+### A026.1 — A stop or a start brings back what had run out: **accepted**
+
+*Checked*: `_unread` took its limit from the engine's state at each call, so a record
+six seconds unread at 2,300 rpm read as current the moment the engine stopped (the half
+minute), and one 31.6 s unread read as current again for five seconds from the start
+(the running limit is counted from the start) — the replay's table, to the row.
+A025.2's allowance at the start was meant for what was heard with the engine stopped
+and still within its half minute, not for what had already gone. *Applied*: at every
+start and stop of the engine, and at the bus's silence, what the tuning's record and the
+idle's setting had run out by under the limit that held until then is kept as lost
+(`_settle`, `ran_out`, by the time it was last heard), before the other limit takes
+over — at the turn itself, so whether the page was asked just before does not matter;
+only that record's own next reading, at another time, takes it out: a whole tuning pair
+for the one, page 9 for the other, half a pair for neither. The start's allowance stands
+for what had not run out
+(`test_what_ran_out_stays_lost_over_a_stop_and_a_start`). How often the car would show
+it is not known: it wants pages 7 to 9 missed for seconds with the engine running, which
+no capture holds.

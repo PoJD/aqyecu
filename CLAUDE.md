@@ -452,7 +452,7 @@ findings; the responses under *R6*), and its review of releases 7 to 13
 (`A020-R13.md`, `r13/`, six findings; the responses under *A020*), and its
 follow-up `A021.md` (four; under *A021*), and `A022-R13.md` on release 13's
 idle and the trim's boundaries (six; under *A022*), and `A023-R14.md` on
-release 14 before its first write (five; under *A023*: the image built anew on A023.3), and `A024-R14.md` on that rebuild (one, the live page's; under *A024*), and `A025-R14.md` on the page after it (two; under *A025*). The rules are standing:
+release 14 before its first write (five; under *A023*: the image built anew on A023.3), and `A024-R14.md` on that rebuild (one, the live page's; under *A024*), and `A025-R14.md` on the page after it (two; under *A025*), and `A026-R14.md` on the page again (one; under *A026*). The rules are standing:
 
 1. **`docs/audit/engine-health/` belongs to the auditor alone.** Claude
    only reads it: never edits, deletes, moves, renames or rewrites

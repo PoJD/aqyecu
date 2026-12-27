@@ -356,7 +356,10 @@ POLL_S = 0.05             # the capture read again
 TUNE_LOST_S = 30.0
 # with the engine running every page comes: unread this long there, counted
 # from the engine's start at the earliest, and the setting and the steps are
-# the last known, not now's (the audit's A025.2)
+# the last known, not now's (the audit's A025.2). What has run out either way
+# stays lost until it is heard anew: the engine's stop, with its longer limit,
+# and its start, which the running limit is counted from, bring nothing back
+# (the audit's A026.1)
 TUNE_RUN_S = 5.0
 # a record's code and its entry are three pages apart, 0.72 s; the entry of
 # the round after comes 3.2 s after a code (the audit's A025.1)
@@ -544,6 +547,7 @@ class State:
         self.trial = Trial()
         self.minutes = Minutes()
         self.trial_at = None            # the idle's setting last heard (0x6B6's page 9)
+        self.ran_out = set()            # the `heard` of what ran out unread (A026.1)
         self.speed_mmh = 0
         self.idle_target = idledips.IDLE_NO_TARGET      # 0x288 b5, 10 rpm a step
         self.f0_last = None                     # 0x6B0's last: (t, counter)
@@ -638,6 +642,8 @@ class State:
                     self.tw.begin("lost")     # a step would not have been seen
             self.rpm_at = now
             self.minutes.speed(d[2] | d[3] << 8)
+            if (self.rpm > RUNNING_RPM) != (self.engine_since is not None):
+                self._settle(now)             # by the limit that held until now
             if self.rpm > RUNNING_RPM:
                 if self.engine_since is None:
                     self.engine_since = now
@@ -787,10 +793,25 @@ class State:
         """Whether what was last heard at `heard` is lost: `TUNE_LOST_S`
         with the engine stopped, where the adapter misses the same pages
         for seconds on end; `TUNE_RUN_S` with it running, counted from its
-        start at the earliest (the audit's A025.2)."""
+        start at the earliest (the audit's A025.2). **Once lost it stays
+        lost until it is heard anew** (the audit's A026.1): `ran_out` holds
+        the `heard` of what had run out as the engine last started or
+        stopped, and a new reading has another."""
+        if heard in self.ran_out:
+            return True
         if self.engine_since is not None:
             return now - max(heard, self.engine_since) > TUNE_RUN_S
         return now - heard > TUNE_LOST_S
+
+    def _settle(self, now):
+        """The engine starts or stops at `now`: what the tuning's record and
+        the idle's setting had run out by, under the limit that held until
+        this moment, is kept as lost before the other limit takes over --
+        whether the page was asked just before or not (the audit's
+        A026.1). Between two such moments the limit only runs on."""
+        heard = {self.trial_at, self.tune_at if self.tune_at is not None else self.tune_seen}
+        heard.discard(None)
+        self.ran_out = {h for h in heard if self._unread(h, now)}
 
     def law(self, now):
         """The idle's setting in force (`m59try.py`): the setting in words,
@@ -1020,6 +1041,8 @@ class State:
     def silence(self):
         """The bus was still for `SILENCE_S`: the key went off, and the
         engine and the trim's window with it."""
+        if self.engine_since is not None:
+            self._settle(self.last_frame)
         self.engine_since = None
         self.tw.begin("start")
 

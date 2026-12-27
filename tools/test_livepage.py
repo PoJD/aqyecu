@@ -323,6 +323,54 @@ class TheTuning(unittest.TestCase):
         pages()
         self.assertEqual(run(0, livepage.TUNE_LOST_S + 1), (True, True))
 
+    def test_what_ran_out_stays_lost_over_a_stop_and_a_start(self):
+        """The audit's A026.1: the limit is the engine's state's, and a
+        record that had run out came back as the engine stopped (the half
+        minute) and again as it started (the five seconds counted from the
+        start) with nothing heard. Lost stays lost until that record itself
+        is read anew -- also where the page was not asked before the turn."""
+        def run(rpm, seconds, ask=True):
+            until = self.t + seconds
+            while self.t < until:
+                self.engine(rpm, 55 if rpm else 0)
+            if ask:
+                return self.st.snapshot(self.t)["tune"]["lost"], self.st.law(self.t)["lost"]
+
+        def tuning():
+            self.record(release=14)
+
+        def setting():
+            self.put(m59bus.REST, page=9, trial_now=49, trial_block=0)
+
+        self.st.feed(canlog.Frame(0, 0x6B2, bytes(m59tel.state6(
+            (129, 138, 130, 127), m59tel.SRC_IMAGE, 14, 0, True))), 0.0)
+        tuning(), setting()
+        self.assertEqual(run(2300, livepage.TUNE_RUN_S + 1), (True, True))
+        self.assertEqual(run(0, 1), (True, True))             # the stop brings nothing back
+        self.assertEqual(run(0, livepage.TUNE_LOST_S), (True, True))
+        self.assertEqual(run(800, 1), (True, True))           # nor the start
+        self.assertGreater(self.shown()["age"], livepage.TUNE_LOST_S)
+        setting()                                             # each by its own reading alone
+        self.assertEqual(run(800, 1), (True, False))
+        self.record(release=14, halves=(8,))                  # half a record is none
+        self.assertEqual(run(800, 1), (True, False))
+        tuning()
+        self.assertEqual(run(800, 1), (False, False))
+        # run out with the engine running and the page not asked until it has stopped
+        run(2300, livepage.TUNE_RUN_S + 1, ask=False)
+        self.assertEqual(run(0, 1), (True, True))
+        # the start's allowance holds for what had not run out: heard stopped, the
+        # five seconds from the start on
+        tuning(), setting()
+        self.assertEqual(run(0, 20), (False, False))
+        self.assertEqual(run(800, livepage.TUNE_RUN_S - 1), (False, False))
+        self.assertEqual(run(800, 2), (True, True))
+        # and a key off, the bus silent, is a stop like any other
+        tuning(), setting()
+        run(2300, livepage.TUNE_RUN_S + 1, ask=False)
+        self.st.silence()
+        self.assertEqual((self.shown()["lost"], self.st.law(self.t)["lost"]), (True, True))
+
     def test_a_record_that_does_not_add_up_is_never_shown_and_said_lost(self):
         self.record(release=9)                    # another release's sum
         self.assertIsNone(self.shown()["record"])
