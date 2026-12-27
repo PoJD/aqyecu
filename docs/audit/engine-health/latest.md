@@ -1,8 +1,14 @@
 # Latest independent review
 
+[A024](A024-R14.md) · 2026-12-27 · R14 rebuild 3c219aa2 · [Replay](A024-replay.py) · [One host finding](disagreements.md)
+
+The upper-speed spark change is corrected. The strict first-key examples and the complete-slot reader pass. The live tile can briefly attach old conditions to a new code. This review cannot verify the actual write.
+
+## Superseded R14 build afbe1dae
+
 [A023](A023-R14.md) · 2026-12-27 · Release 14 before the first write · [Replay](A023-replay.py) · [Five findings](disagreements.md)
 
-**Hold pending review of A023.1–3.** R14 rebuilds exactly. All 384 mode changes preserved the four. The first-start tool accepts disabled learning. Both freeze-frame readers can mix two snapshots. At A6 30 above the main change, the released table retains another 6° at 4,600 and 5,000 rpm. The full private gate was not rerun. No vehicle approval.
+**Original hold for afbe1dae only.** R14 rebuilds exactly. All 384 mode changes preserved the four. The first-start tool accepts disabled learning. Both freeze-frame readers can mix two snapshots. At A6 30 above the main change, the released table retains another 6° at 4,600 and 5,000 rpm. The full private gate was not rerun. No vehicle approval.
 
 ## Release 13 review
 

@@ -1,8 +1,12 @@
 # Review questions
 
+## [A024 · Release 14 rebuild](A024-R14.md) · 2026-12-27
+
+A024.1 · Invalidate the entry on a changed code and inspect the live tile after each record part. [Replay](A024-replay.py)
+
 ## [A023 · Release 14 before the first write](A023-R14.md) · 2026-12-27
 
-Five findings await response. [Replay](A023-replay.py) · [Reviewed 23529c1](https://github.com/PoJD/aqyecu/commit/23529c19e88b28179edb75357a584aaae8dbe5fa)
+All five [answered](../../engine-health/audit-responses.md#L3946-L4013). See A024 for verification. [Replay](A023-replay.py) · [Reviewed 23529c1](https://github.com/PoJD/aqyecu/commit/23529c19e88b28179edb75357a584aaae8dbe5fa)
 
 - A023.1 · Require IMAGE and the live initial tuple in the first-write check.
 - A023.2 · Prevent stale and mixed snapshots in the CLI and live page.
