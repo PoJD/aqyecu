@@ -4026,3 +4026,32 @@ is held after every part, none lost and each of the three lost in turn
 evening on release 14's first capture: a slot is dropped by a silence of the ECU's
 frames, no longer of the fault page alone, which the adapter missed for 16.6 s on end
 with the engine stopped.
+
+## A025 — The live page after A024 (the audit's [`A025-R14.md`](../audit/engine-health/A025-R14.md), two findings; reviewed at `f6a53a7`; answered 27/12/2026)
+
+Both are the laptop page's; nothing of the ECU, its image or a reading is touched. The
+replay ran as written and gave its figures; after the fix its two last assertions, which
+hold the old behaviour, fail, and the 128 loss masks of A024's case pass.
+
+### A025.1 — A code whose entry was never heard can take the next record's conditions: **accepted**
+
+*Checked*: the replay's three lost pages give P1240 with P0304's 840 rpm. A024.1's rule
+compared an entry with the one before it and had nothing to compare where none was heard.
+*Applied*: an entry is joined to the code heard in the same pass (`PAIR_S`, 1.5 s: the
+two are 0.72 s apart, the next pass's entry 3.2 s), and to no other. With the code's page
+missed, an entry that differs from the known one drops the record, as before, and one
+where none was known waits for the next pass. The line stays, its conditions awaited.
+Held after every page, with the recovery
+(`test_an_entry_is_joined_only_to_the_code_of_its_own_pass`). How often this ECU would
+make it happen is not known; no such replacement is on a capture.
+
+### A025.2 — The 30 s of grace covers a running engine too: **accepted**
+
+*Checked*: at 2,300 rpm the setting and the steps stood as current to 29.5 s without a
+page. The half minute was measured with the engine stopped, where the adapter misses the
+same pages, and was wrong to hold at every speed. *Applied*: `TUNE_RUN_S`, 5 s, with the
+engine running, counted from its start at the earliest, the half minute kept for the
+stopped one; the page says how old the record is beside "not read"
+(`test_with_the_engine_running_what_is_unread_is_lost_in_seconds`: a loss while running,
+across a stop and after a start). The steps stay on the page as the last known, under
+that line.

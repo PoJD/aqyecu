@@ -354,6 +354,13 @@ POLL_S = 0.05             # the capture read again
 # whole records on a live bus (first capture of release 14, 27/12/2026; 9.1 s
 # on `140`). Longer unread than that is lost
 TUNE_LOST_S = 30.0
+# with the engine running every page comes: unread this long there, counted
+# from the engine's start at the earliest, and the setting and the steps are
+# the last known, not now's (the audit's A025.2)
+TUNE_RUN_S = 5.0
+# a record's code and its entry are three pages apart, 0.72 s; the entry of
+# the round after comes 3.2 s after a code (the audit's A025.1)
+PAIR_S = 1.5
 START_S = 15.0   # a damaged line until this long after the engine runs is the start's
 KEYOFF_S = 3.0   # one with a silence this soon after it is the key's, going off
 SILENCE_S = 1.0  # a gap between two frames that is the bus stopped
@@ -525,6 +532,7 @@ class State:
         self.faults_n = None
         self.records = {}               # fault_i -> line, the record itself
         self.entries = {}               # fault_i -> the record's entry, which its freeze frame names
+        self.code_at = {}               # fault_i -> when its code was last heard (A025.1)
         self.freezer = ecuframe.Freeze()     # the freeze frames (release 14 on)
         self.first_codes = None         # the codes at the page's first full pass
         self.new_faults = []            # [(laptop time, code, words)]
@@ -775,6 +783,15 @@ class State:
         if r["whole"]:
             self.tune, self.tune_at = r, now
 
+    def _unread(self, heard, now):
+        """Whether what was last heard at `heard` is lost: `TUNE_LOST_S`
+        with the engine stopped, where the adapter misses the same pages
+        for seconds on end; `TUNE_RUN_S` with it running, counted from its
+        start at the earliest (the audit's A025.2)."""
+        if self.engine_since is not None:
+            return now - max(heard, self.engine_since) > TUNE_RUN_S
+        return now - heard > TUNE_LOST_S
+
     def law(self, now):
         """The idle's setting in force (`m59try.py`): the setting in words,
         the kept one, an order's block; None on an image without one."""
@@ -787,7 +804,8 @@ class State:
         return {"setting": t["setting"], "words": m59try.words(t["setting"]),
                 "kept": None if t["kept"] is None else m59try.words(t["kept"]),
                 "runs": t["runs"], "block": t["block"], "left": t["left"],
-                "lost": now - self.trial_at > TUNE_LOST_S}
+                "age": round(max(0.0, now - self.trial_at), 1),
+                "lost": self._unread(self.trial_at, now)}
 
     def learn(self, now):
         """The banner's four digits, the converter's Learn (canfuel's
@@ -814,8 +832,9 @@ class State:
         and the load."""
         if self.tune_seen is None:
             return None
-        lost = now - (self.tune_at if self.tune_at is not None else self.tune_seen)
-        out = {"record": None, "on": lost > TUNE_LOST_S, "lost": lost > TUNE_LOST_S,
+        heard = self.tune_at if self.tune_at is not None else self.tune_seen
+        lost = self._unread(heard, now)
+        out = {"record": None, "on": lost, "lost": lost, "age": round(max(0.0, now - heard), 1),
                "least": m59tune.SPARK_LEAST, "most": m59tune.SPARK_MOST,
                "full_rpm": [v * m59tune.RPM for v in m59tune.FULL_AXIS],
                "part_rpm": [v * m59tune.RPM for v in m59tune.PART_AXIS],
@@ -909,18 +928,28 @@ class State:
         if self.faults_n is not None and n < self.faults_n:
             self.records = {i: r for i, r in self.records.items() if i < n}
             self.entries = {i: e for i, e in self.entries.items() if i < n}
+            self.code_at = {i: t for i, t in self.code_at.items() if i < n}
         self.faults_n = n
         self.freezer.take(fields, now)
         if "fault_entry" in fields:
+            # an entry is joined to the code heard in the same pass, and to no
+            # other (the audit's A025.1): with the code's page missed, one
+            # that differs from the entry known says the record is another
+            # -- its code goes too --, and one where none was known waits
+            # for the next pass, so an old code never gets a new record's
+            # freeze frame
             i, entry = fields["fault_i"], fields["fault_entry"]
-            if self.entries.get(i, entry) != entry:     # another record, its code missed
+            if now - self.code_at.get(i, -1e9) <= PAIR_S:
+                self.entries[i] = entry
+            elif i in self.entries and self.entries[i] != entry:
                 self.records.pop(i, None)
-            self.entries[i] = entry
+                del self.entries[i]
         if not n or fields.get("fault_part", 0):
             if not n and self.first_codes is None:
                 self.first_codes = set()
             return
         code = fields["fault_code"]
+        self.code_at[fields["fault_i"]] = now
         old = self.records.get(fields["fault_i"])
         if old is not None and old[0] != code:     # another record: its entry, and so
             self.entries.pop(fields["fault_i"], None)   # its freeze frame, not known yet

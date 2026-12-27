@@ -293,6 +293,36 @@ class TheTuning(unittest.TestCase):
                      '$("claude").classList.toggle("in", ride === 1)'):
             self.assertIn(said, page)
 
+    def test_with_the_engine_running_what_is_unread_is_lost_in_seconds(self):
+        """The audit's A025.2: the half minute is the stopped engine's, where
+        the adapter misses pages; running, the setting and the steps are
+        the last known after `TUNE_RUN_S`, counted from the engine's start."""
+        def run(rpm, seconds):
+            until = self.t + seconds
+            while self.t < until:
+                self.engine(rpm, 55 if rpm else 0)
+            s = self.st.snapshot(self.t)
+            return s["tune"]["lost"], self.st.law(self.t)["lost"]
+
+        def pages():
+            self.record(release=14)
+            self.put(m59bus.REST, page=9, trial_now=49, trial_block=0)
+
+        self.st.feed(canlog.Frame(0, 0x6B2, bytes(m59tel.state6(
+            (129, 138, 130, 127), m59tel.SRC_IMAGE, 14, 0, True))), 0.0)
+        pages()
+        self.assertEqual(run(2300, livepage.TUNE_RUN_S - 1), (False, False))
+        self.assertEqual(run(2300, 2), (True, True))
+        self.assertEqual(self.shown()["fuel_step"], [1, 2, -1, -2])     # the last known, said lost
+        self.assertGreater(self.shown()["age"], livepage.TUNE_RUN_S)
+        pages()
+        self.assertEqual(run(2300, 1), (False, False))
+        self.assertEqual(run(0, 20), (False, False))                    # stopped: the half minute
+        self.assertEqual(run(800, livepage.TUNE_RUN_S - 1), (False, False))   # from the start on
+        self.assertEqual(run(800, 2), (True, True))
+        pages()
+        self.assertEqual(run(0, livepage.TUNE_LOST_S + 1), (True, True))
+
     def test_a_record_that_does_not_add_up_is_never_shown_and_said_lost(self):
         self.record(release=9)                    # another release's sum
         self.assertIsNone(self.shown()["record"])
@@ -802,6 +832,37 @@ class TheFaultsTile(unittest.TestCase):
             self.assertLessEqual(set(seen), {("P1240", 998), ("P1240", None), ("P0304", None), ("P0304", 840)},
                                  lost)
             self.assertEqual(seen[-1], ("P0304", 840))
+
+    def test_an_entry_is_joined_only_to_the_code_of_its_own_pass(self):
+        """The audit's A025.1: a code whose entry was never heard, then
+        another record whose code's page is lost twice -- the tile after
+        every page, and the new record's own pair in the end."""
+        def turn(other, lost=()):
+            slot = self.OTHER if other else self.SLOT
+            parts = [dict(fault_part=0, fault_code=0x0304 if other else 0x1240, fault_state=0x41,
+                          fault_obd=1, fault_count=1),
+                     dict(fault_part=1, first_time=3, first_a=10, first_b=20),
+                     dict(fault_part=2, fault_entry=0x15 if other else 0x07, last_time=3,
+                          last_a=10, last_b=20)]
+            parts += [dict(fault_part=3, slot=0, chunk=c, slots=1, thrown=0,
+                           slot_bytes=slot[5 * c:5 * c + 5] if c < 3 else slot[15:]) for c in range(4)]
+            for k, part in enumerate(parts):
+                if k in lost:
+                    self.t += 0.36                # the page's time passes all the same
+                    continue
+                self.page(faults=1, fault_i=0, **part)
+                seen.extend((r["code"], r["freeze"] and r["freeze"]["rpm"]) for r in self.shown())
+
+        self.state()
+        seen = []
+        turn(False, lost={2})
+        turn(True, lost={0})
+        turn(True, lost={0})
+        self.assertEqual(set(seen), {("P1240", None)})
+        turn(True)
+        turn(True)
+        self.assertLessEqual(set(seen), {("P1240", None), ("P0304", None), ("P0304", 840)})
+        self.assertEqual(seen[-1], ("P0304", 840))
 
     def test_a_record_with_no_slot_is_told_from_one_awaited(self):
         self.state()
