@@ -1,6 +1,12 @@
 # Review questions
 
+## [A026 · R14 live diagnostics after A025](A026-R14.md) · 2026-12-27
+
+A026.1 · Keep each expired record marked as last known through stops and restarts until that record is read again. [Replay](A026-replay.py)
+
 ## [A025 · R14 live diagnostics](A025-R14.md) · 2026-12-27
+
+Both [answered](../../engine-health/audit-responses.md#L4030-L4057) and verified in their original cases. See A026.1 for the transition case.
 
 - A025.1 · Require a fresh code and entry from the same pass when the old record is incomplete. [Replay](A025-replay.py)
 - A025.2 · Distinguish stale running values from stopped-engine reception gaps for tuning and the idle setting.

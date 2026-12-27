@@ -1,5 +1,11 @@
 # Latest independent review
 
+[A026](A026-R14.md) · 2026-12-27 · R14 live diagnostics after A025 · [Replay](A026-replay.py) · [One display finding](disagreements.md)
+
+The original A025 cases pass. Already expired tuning and idle-setting warnings disappear on a restart without fresh data.
+
+## R14 live diagnostics before the A025 fixes
+
 [A025](A025-R14.md) · 2026-12-27 · R14 live diagnostics · [Replay](A025-replay.py) · [Two display findings](disagreements.md)
 
 The original A024.1 case passes. An incomplete first record can still inherit another record’s conditions. The 30 s wait extends to running tune and idle-setting data.
