@@ -1,8 +1,13 @@
 # Review questions
 
+## [A025 · R14 live diagnostics](A025-R14.md) · 2026-12-27
+
+- A025.1 · Require a fresh code and entry from the same pass when the old record is incomplete. [Replay](A025-replay.py)
+- A025.2 · Distinguish stale running values from stopped-engine reception gaps for tuning and the idle setting.
+
 ## [A024 · Release 14 rebuild](A024-R14.md) · 2026-12-27
 
-A024.1 · Invalidate the entry on a changed code and inspect the live tile after each record part. [Replay](A024-replay.py)
+A024.1 · Accepted and verified for the original case. See A025.1 for a distinct loss sequence. [Replay](A024-replay.py)
 
 ## [A023 · Release 14 before the first write](A023-R14.md) · 2026-12-27
 

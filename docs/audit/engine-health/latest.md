@@ -1,8 +1,14 @@
 # Latest independent review
 
+[A025](A025-R14.md) · 2026-12-27 · R14 live diagnostics · [Replay](A025-replay.py) · [Two display findings](disagreements.md)
+
+The original A024.1 case passes. An incomplete first record can still inherit another record’s conditions. The 30 s wait extends to running tune and idle-setting data.
+
+## R14 rebuild review
+
 [A024](A024-R14.md) · 2026-12-27 · R14 rebuild 3c219aa2 · [Replay](A024-replay.py) · [One host finding](disagreements.md)
 
-The upper-speed spark change is corrected. The strict first-key examples and the complete-slot reader pass. The live tile can briefly attach old conditions to a new code. This review cannot verify the actual write.
+The upper-speed spark change is corrected. The strict first-key examples and the complete-slot reader pass. The live tile issue at that revision is revisited in A025. This review cannot verify the actual write.
 
 ## Superseded R14 build afbe1dae
 

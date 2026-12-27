@@ -52,3 +52,4 @@ reproduction script. Update the history, [latest review](latest.md) and
 - [A022](A022-R13.md) · 2026-12-27 · Release 13 idle diagnosis and trim boundaries · [Replay](A022-replay.py) · [Emulator checks](A022-R13.md#reproduction-and-limits)
 - [A023](A023-R14.md) · 2026-12-27 · Release 14 before the first write, trim, fault snapshots and spark boundaries · [Replay](A023-replay.py)
 - [A024](A024-R14.md) · 2026-12-27 · R14 rebuild and live fault association · [Replay](A024-replay.py)
+- [A025](A025-R14.md) · 2026-12-27 · R14 live diagnostics, missing fault parts and age of tuning data · [Replay](A025-replay.py)
