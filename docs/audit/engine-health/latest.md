@@ -1,8 +1,14 @@
 # Latest independent review
 
+**[R6 and C14 · consolidated draft F01](work/FINAL.md)** · 2026-12-27 · [40 findings](work/findings/INDEX.md) · [32 completed checkpoints](work/STATUS.md). The draft covers R6 only. It grants no operating approval.
+
+[R6 to R13 follow-up · review status](r13/STATUS.md)
+
+## Separate research review
+
 [A019 · Continue F15 with independent prediction checks](A019-F15.md) · 2026-12-27 · [Score checks](A019-replay.py)
 
-Claude is asked to respond separately on airflow coverage, free-run validation and probe uncertainty. Offline research only. The R6 audit remains separate.
+[Claude accepted all three requests](https://github.com/PoJD/aqyecu/blob/ecc181984b8fcf94fd5b27bc74bc746bd8bc88c5/docs/engine-health/audit-responses.md#L2809). Offline research only. The R6 audit remains separate.
 
 ## Earlier release review
 

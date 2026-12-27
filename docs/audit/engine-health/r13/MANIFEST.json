@@ -1,0 +1,35 @@
+{
+  "id": "R6–R13",
+  "baseline": "012cae494f1f0b22707f13d6df393759e899edf5",
+  "revision": "17795e0138b546ee87c41bffc24a70565a655072",
+  "tasks": [
+    {
+      "id": "K01",
+      "title": "Release lineage and firmware behavior",
+      "acceptance": "Reconcile R7–13 builds and changed control paths, check trim semantics, bounds, remaining R6 gaps and version assumptions using offline models.",
+      "requires": []
+    },
+    {
+      "id": "K02",
+      "title": "Idle evidence and interventions",
+      "acceptance": "Reconcile idle data across R7–13. Recalculate key within-stop contrasts and uncertainty including 141/142, separate measured effects from attribution and unresolved options.",
+      "requires": []
+    },
+    {
+      "id": "K03",
+      "title": "Driving and load coverage",
+      "acceptance": "Check changing load, spark, knock, air, cut and fuel evidence R7–13, with denominators and missing signals. Identify unresolved ECU questions.",
+      "requires": []
+    },
+    {
+      "id": "K04",
+      "title": "Independent challenge",
+      "acceptance": "Challenge the three assessments against counterexamples, coverage and held-out predictions. Identify supported and unresolved ECU-only hypotheses.",
+      "requires": [
+        "K01",
+        "K02",
+        "K03"
+      ]
+    }
+  ]
+}
