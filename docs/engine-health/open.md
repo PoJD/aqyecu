@@ -272,7 +272,8 @@ listing, the desk and the twin; no drive, nothing on the car):
   detection, which is no cure (*the owner*). `../proposals.md`: A8 re-read on release
   13, nothing new in section C.
 - **No symptom and no hypothesis added, the ranking unchanged**: that 3 is quiet says
-  what its fuel masks, not that its cause is gone.
+  what its fuel masks, not that its cause is gone, and that 1 and 2 carry the counts
+  stays a note under S3 (*the owner*, 27/12).
 
 **Before it — release 12's captured drive, and the injection's end tried ten and
 thirty teeth earlier** (25/12 21:34 to 26/12 00:17, `136`–`138`, 69 km; `idle-log.md`).
@@ -4193,7 +4194,8 @@ scratch scripts; *measured* unless marked).
   2's.** Another four would not mend it: by the fuel's own fit (`cylfuel.py model`: a
   per cent of fuel takes 18 / 38 / 40 / 22 % of a cylinder's weak strokes) the best
   four, 1 and 2 some 1.2 and 1.9 % richer for 3 and 4 some 1.2 and 1.8 % leaner, would
-  count 13 % fewer, less than a stop's own scatter (*reasoned*).
+  count 13 % fewer, less than a stop's own scatter (*reasoned*). **That the counts
+  are 1's and 2's now stays a note here, no symptom of its own** (*the owner*, 27/12).
 - **The threshold is 4 units flat** (`misfthreshold.py`, `140`, `A6` 24–31): 20 of 20
   evaluations of 4 units counted, 4 of 4 of 5, none of 153 of 3 — the second level
   (× 0.45 while the engine shakes) is never in force at the warm idle.
