@@ -2304,6 +2304,8 @@ ranking is.
   for 23. What no `--expect` holds — the trim's rest (missed: 2 on the range's floor in
   cool air), the flag's step, the knock, the freeze frame, the order in cool air:
   *Release 14*, above, *Read*. **Not foreseen**: the trim's rest by the intake air.
+  The twin, its burn from the other images, 4 % over the grade; the burn's own scatter
+  0.87, for release 13's 0.76 and 0.82 to 1.06 on the images before it.
 - **Release 15** (built 27/12 late night, not written; the idle alone, no pulls): `--before 144
   --expect grade= common_all= rpm= fuel_lh= air= advance= hunt_rpm= lambda= --record
   release15`; the figures of the trim and the counts in *Release 15*, above.
