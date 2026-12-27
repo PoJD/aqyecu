@@ -63,7 +63,10 @@ on http://127.0.0.1:PORT/ that asks for the state ten times a second:
   a tester's session (VCDS: 0x200, the unit's answer, their channel) is the bus's;
 - **a message panel at the top**: the text of a file (`--message`), so
   that whoever runs the session can ask the driver for something while
-  the page fills the screen, a sound at each new text;
+  the page fills the screen, a sound at each new text; **one that begins
+  "V PÁSMU" or "MIMO: why," (IN THE BAND, OUTSIDE:) is on the driving
+  view's middle as well, the panel and the badge green while the range asked
+  for is held** (*the owner*, 27/12/2026);
 - **the session's goals in sight**: with `--intake-goal`, the intake air
   against the drive's goal (the stop before's start plus the margin),
   green once it is reached; the stop against its 25 minutes;

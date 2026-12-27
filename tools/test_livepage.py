@@ -284,6 +284,15 @@ class TheTuning(unittest.TestCase):
         with open(os.path.join(livepage.HERE, "livepage.html"), encoding="utf-8") as fh:
             self.assertIn('s.tune && s.tune.on ? "tune" : "drive"', fh.read())
 
+    def test_the_range_asked_for_is_green_on_the_driving_view(self):
+        """The owner, 27/12/2026: seen without looking at the laptop."""
+        with open(os.path.join(livepage.HERE, "livepage.html"), encoding="utf-8") as fh:
+            page = fh.read()
+        for said in ('tout:"MIMO:", tband:"V PÁSMU"', 'tout:"OUTSIDE:", tband:"IN THE BAND"',
+                     'class="panel r1 w2 drive-only tune-too" id="p_ride"><div id="ride" class="band">',
+                     '$("claude").classList.toggle("in", ride === 1)'):
+            self.assertIn(said, page)
+
     def test_a_record_that_does_not_add_up_is_never_shown_and_said_lost(self):
         self.record(release=9)                    # another release's sum
         self.assertIsNone(self.shown()["record"])
