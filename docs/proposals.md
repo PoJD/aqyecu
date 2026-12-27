@@ -665,7 +665,10 @@ frozen by an order at 128 / 128 / 137 / 131 for 24 minutes (intake 14 to 44 °C)
 steps richer than on the stop before, 0.41 a minute for its 0.74, no better than the
 releases' mean at 126.7; **4, three steps leaner, 1.24 for 0.47**, 30 of the 52 counts;
 the four's sum 2.1 for 1.8. Fed at 4's cost it gained nothing; the proposal takes the
-fuel from 3, which had one count. **Before an image**: one four held over CAN
+fuel from 3, which had one count. **Asked of the cloud** (*the owner*, 27/12): `144`'s
+and `145`'s stops reckoned in, and whether another target, or another rule beside the
+mean (the evaluations of 3 units and over, the counts), does better than these three
+figures; the scripts are in `lab/c67/`, to become a tool or go. **Before an image**: one four held over CAN
 against the trim's own in a stop (`ecufuel.py --set`, on his word), 2 at 127; and
 `cylfuel.py trim … --target` replayed over `134`–`142`.
 
