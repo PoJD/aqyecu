@@ -115,9 +115,8 @@ No write, nothing kept. The A/C off, the loads as every day, every line at the c
    --release 13 --out <downloads>/ecutry-early30cool.txt`. ACCEPTED: a new capture at
    once, its first minute through `framecheck.py`. **All of it inside the stop's first
    minute.** Refused or no answer: nothing more sent, the stop read as it is.
-   **Only with the intake air under 25 °C as the car stops** (the minute table's row);
-   warmer: no request that day. (From 16 °C and under one stop can answer; from warmer
-   the cool pairs are too few and a second stop follows — Part 2.)
+   **Only with the intake air at 16 °C or under as the car stops** (the minute table's
+   row); warmer: no request that day.
 4. Twenty-five minutes standing, nothing touched and no load switched.
    `python tools/abtest.py CAPTURE --intake 30 45 --lang cs` on the capture as it grows:
    its lines by the intake air and its last line said, **the line "pod 30 °C" read as the
@@ -514,8 +513,9 @@ last tooth, so the ECU's misfires and roughness are a yardstick.
 difference to ± 4 (95 %), ten to ± 5, seven to ± 6.5, five to ± 8.7. **How many there
 are is the intake air's as the car stops**: from 12–14 °C (`136`, `140`, behind a drive)
 it took ten to twelve minutes to 30 °C, some twelve pairs; from 24 °C (`135`, `138`)
-three and a half, five pairs each. Ten want a stop begun at about 16 °C or under. So two
-things are read, the difference **and A's own level there**: if the earlier injection
+three and a half, five pairs each. Ten want a stop begun at about 16 °C or under, **and
+the order is begun from no warmer** (the owner, 27/12/2026; it was 25 °C until then, from
+which no single stop could have answered). So two things are read, the difference **and A's own level there**: if the earlier injection
 is what calms the cool minutes, `tooth48` alone has to read as release 12 did.
 
 **Predicted before it is made** (27/12/2026; *reasoned*). Three ways, and what each

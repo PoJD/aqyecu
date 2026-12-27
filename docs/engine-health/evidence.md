@@ -1696,8 +1696,8 @@ can the cause be found, the simulations having promised less — did small gains
   reads 29 by the same rule** (*Release 13's stop*, its last point), the trim begun
   from the image's own four: (d) is not the least of the four.
 - **What would tell (a) from the rest, with no write**: one order `tooth48` against
-  `tooth48+early30` begun as the car stops after a drive, the intake air still under
-  25 °C. **Taken into the plan by him 27/12** (`plan.md`, *Next — the earlier injection
+  `tooth48+early30` begun as the car stops after a drive, the intake air still at
+  16 °C or under (25 °C as first written; *the owner*, 27/12). **Taken into the plan by him 27/12** (`plan.md`, *Next — the earlier injection
   tried in cool air*; predicted there: one chance in three that it is the injection).
 
 **The injection's end closed** (C20; `141`, 26/12, with `138`; `tools/abtest.py`,

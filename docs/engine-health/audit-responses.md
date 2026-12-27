@@ -103,7 +103,7 @@ older response says of its symptoms and hypotheses is in `evidence.md` now.
 | A020 K03.2 | accepted; **16, by one selection now kept in the tool** | 27/12/2026 | `tools/closedflag.py` (`steady`), `tools/test_closedflag.py`; `refuted.md` D21 (S4 then) *Release 12's drive*, *Release 13's drive* |
 | A020 K04.1 | accepted | 27/12/2026 | `evidence.md` *Where it stands*; `refuted.md` D21 (S4 then) *Release 13's drive* |
 | A020, beside the findings (the predictions' commits, the line's three coefficients, the label and the bytes) | accepted | 27/12/2026 | `evidence.md` S1 *What made release 13's stops calmer* |
-| A021.1 | accepted; **one stop begun at 24 °C has five cool pairs, not thirteen — added here**; the 25 °C the order may begin at is the owner's | 27/12/2026 | `plan.md` Part 1 *Next*, Part 2 *The earlier injection in cool air* (*How it is read*); `tools/abtest.py` (`band_judged`, `band_words`), `tools/test_abtest.py`; `docs/proposals.md` C60 |
+| A021.1 | accepted; **one stop begun at 24 °C has five cool pairs, not thirteen — added here**; the 25 °C the order could begin at made 16 °C by the owner the same day | 27/12/2026 | `plan.md` Part 1 *Next*, Part 2 *The earlier injection in cool air* (*How it is read*); `tools/abtest.py` (`band_judged`, `band_words`), `tools/test_abtest.py`; `docs/proposals.md` C60 |
 | A021.2 | accepted | 27/12/2026 | `ecu/m59tel.py` (`display_unclipped`, `display_four`, `display_fours`' words), `tools/ecufuel.py`, `ecu/test_m59tel.py`, `ecu/README.md` |
 | A021.3 | accepted, as the maintainer's decision the review records | 27/12/2026 | `open.md` (written anew, today's state alone), `evidence.md` (new: everything it held); every reference to it in the documents, the tools and `CLAUDE.md` |
 | A021.4 | accepted | 27/12/2026 | the K03.2 response, below |
@@ -3614,9 +3614,9 @@ written anew on it**, before any capture of the order: 37 and 31 with thirteen p
 evening, since one stop cannot; two stops at most, and what the second look costs (one
 time in twelve fooled for one in twenty). The predictions stay as they were written.
 
-*Not changed, the owner's*: **the 25 °C in Part 1's step.** It is the experiment's
-condition and not its reading; the step says beside it that from over 16 °C a second
-stop follows.
+*The owner's, and changed by him the same day*: **the 25 °C in Part 1's step is 16 °C.**
+It is the experiment's condition and not its reading, so it was asked and not taken: the
+order is begun at 16 °C or under, or not that day.
 
 ### A021.2 — `display_exact` answers one question and is named for another: **accepted**
 
