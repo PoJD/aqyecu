@@ -121,15 +121,15 @@ first step of *Then — the earlier injection tried in cool air* now.
    tools/firstlook.py CAPTURE --release 14`, its press of the accelerator — **GO, else
    no start**. Its lines for 0x6B2: the four 1=129 2=127 3=138 4=130, the image's own.
 5. The start. `python tools/firstlook.py CAPTURE --release 14 --idle` on the first
-   standing idle: GO. The engine stopped.
-6. **A freeze frame filed on purpose, at once, before the drive**: **one injector's
-   connector off** — he says which cylinder; the same capture running, the start, the
-   idle until the live page's fault tile — and `python tools/ecuframe.py CAPTURE
-   --faults` — shows that injector's open circuit (P1237 to P1240 for cylinders 1 to
-   4) with its freeze frame read whole — **half a minute at the most**; the engine
-   stopped, the connector back on.
-7. The capture stopped. On his word for that one clearing: `python tools/ecuclear.py
-   --confirm --out <downloads>/ecuclear-r14.txt` — *cleared*. A new capture; the start;
+   standing idle: GO.
+6. **A freeze frame filed on purpose, at once, before the drive, the engine left
+   running**: **one injector's connector off** — he says which cylinder — until the
+   live page's fault tile, and `python tools/ecuframe.py CAPTURE --faults`, shows that
+   injector's open circuit (P1237 to P1240 for cylinders 1 to 4) with its freeze frame
+   read whole — **half a minute at the most** — and the connector back on.
+7. The engine stopped, the capture stopped. On his word for that one clearing: `python
+   tools/ecuclear.py --confirm --out <downloads>/ecuclear-r14.txt` — *cleared*. A new
+   capture; the start;
    `python tools/ecufuel.py`'s line of the four said to him (the trim's, wherever the
    half minute left them).
 8. The drive by the protocol. **The change can move the idle and a light held pedal,
@@ -699,7 +699,10 @@ open circuit — P1240 stood on the page 0.8 s after the connector came off on `
 was confirmed 4.3 s later — and that entry is one of the 53 that get a slot (the table
 at `775B`, entries 4 to 7); what was first written here, that the crank wheel's bands
 have to be learnt first, holds for a misfire's code alone, which may follow as a second
-record with a slot of its own (P0304 and P0300 pending on `92`). **Why the first idle's
+record with a slot of its own (P0304 and P0300 pending on `92`). **Why the engine is
+not stopped for the connector** (*the owner*, 27/12: off and on again at a running
+engine for six months, `79`–`92`'s cuts among them); it is stopped once, for the
+clearing, which the ECU takes with the engine still. **Why the first idle's
 look before it**: `firstlook.py --idle` holds the cells of a sound idle. **Why a
 clearing**: the code would stay, and the lamp with it. **What the dead cylinder does in
 that half minute**: the trim may step the four once or twice — it stands on its limits
