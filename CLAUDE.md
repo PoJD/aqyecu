@@ -330,7 +330,7 @@ else.**
 22/12/2026: he asks for it himself, after larger changes or when he wants
 something in them edited; until then, from 19/12, they were kept current
 unasked) — the ECU document (*Beetle AQY ECU — what we changed*) and
-the presentation (*One cylinder, 137 recordings, 8,589 bytes*; find both
+the presentation (*One cylinder, 141 recordings, 8,677 bytes*; find both
 with `list_artifacts`). **A session that changes a fact one of them
 states leaves the artifact as it is**: no update, no offer of one.
 **When he asks for an update**, everything already there is brought up to
@@ -342,7 +342,7 @@ in the artifact (the page's template and `figures.py`, as they left
 this repository at `0bb7953` and were kept up since): both into the
 scratchpad, the change made there, the page built from the factory
 image and the recipes (`figures.py --original O --image I --capture
-test/fixtures/91_wot3tel2b_z1.txt --out DIR --page TEMPLATE --commit
+test/fixtures/140_tel9r13drive_z1.txt --out DIR --page TEMPLATE --commit
 SHA`), its PDF printed by Chromium, and page, PDF and `src/` published
 together — **the factory image and the built page never in the
 repository**.
