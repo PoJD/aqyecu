@@ -253,7 +253,7 @@
 <script>
 const LANG = document.documentElement.lang;
 // ?hz=N in the address: how often the state is asked for (default 2)
-const HZ = Math.max(0.5, Math.min(10, +(new URLSearchParams(location.search).get("hz") || 2)));
+const HZ = Math.max(0.5, Math.min(10, +(new URLSearchParams(location.search).get("hz") || 5)));
 const T = {
   cs: { rpm:"otáčky", speed:"rychlost", coolant:"voda", oil:"olej", intake:"nasávaný vzduch",
         stop:"stání", loadspark:"zátěž / předstih", rough:"neklid po válcích (202), průměr za minutu", nowv:"teď", shares:"podíl válců na volnoběhu (jako na MFD)", weakest:"nejslabší válec",
