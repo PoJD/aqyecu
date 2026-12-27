@@ -115,10 +115,11 @@ laptop, the black cable, the USBtin; the converter stays 9.1.
    original.bin r15.bin` — the SHA-256 it prints is the one above; `python
    ecu/preflash.py --verdict 14a6bda0a99a547525ed977d671ee402686b6459540b994f2cb5c46c10881395`
    — *may be written*. Anything else: no write.
-2. **Before the black cable**, the ignition on, the MFD in: Adapt1, Adapt2 and
-   CylConfig off the display, said to the session; the fault memory — by VCDS, saved,
-   or with the USBtin in `python tools/ecuclear.py` listening. The ignition off a
-   minute. Then the black cable in, **pushed fully home at both ends**, the laptop off
+2. **Before the black cable nothing is read off the display**: the last capture on
+   release 14 ended just before the write and has it all (*the owner*, 27/12 night) —
+   `145`: Adapt1 −4.69, Adapt2 +6.25, the four 128 / 127 / 136 / 133, no fault. Only
+   after a drive with no capture since: Adapt1, Adapt2, CylConfig and Fault off the MFD.
+   Then the black cable in, **pushed fully home at both ends**, the laptop off
    its charger, the ignition on, the engine not started: `python ecu/flash_m59.py write
    r15.bin --orig original.bin --out DIR --recipe
    cylh-adv8-swing6-jump8-throttle-gate-wot6-air2-target2-closed-cut-cap-tooth-early-vent-warm-light-tel9 --slow`,
