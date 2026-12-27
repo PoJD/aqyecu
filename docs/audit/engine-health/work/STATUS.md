@@ -1,6 +1,6 @@
 # R6 and C14 · resume here
 
-Snapshot `tel8-r6-20261222` · 16/32 completed · 3 in progress · 1 blocked.
+Snapshot `tel8-r6-20261222` · 17/32 completed · 2 in progress · 1 blocked.
 
 Read [SPEC.md](SPEC.md) before resuming. Run from the repository root.
 
@@ -11,8 +11,6 @@ Read [SPEC.md](SPEC.md) before resuming. Run from the repository root.
 **In progress · E03 · Review eligibility and reset logic** · started 2026-12-22 16:03:24 CET
 
 **In progress · E07 · Review spark, temperature and protection paths** · started 2026-12-22 16:04:59 CET
-
-**In progress · V01 · Reconcile recorded evidence** · started 2026-12-22 16:05:56 CET
 
 Waiting for active tasks to finish.
 
@@ -50,7 +48,7 @@ Waiting for active tasks to finish.
 | X03 | waiting | Verify display semantics end to end | X01 |
 | X04 | waiting | Check live reporting and regression coverage | X02, X03 |
 | X05 | waiting | Review host confirmation and diagnostic evidence | S01, E05 |
-| V01 | **in progress** | Reconcile recorded evidence | P01, D01, D02, D03, C01, C02, C03, R01, R02, R03 |
+| [V01](results/V01.json) | done | Reconcile recorded evidence | P01, D01, D02, D03, C01, C02, C03, R01, R02, R03 |
 | V02 | waiting | Reconcile implementation and interfaces | S01, S02, S03, E01, E02, E03, E04, E05, E06, E07, E08, E09, X01, X02, X03, X04, X05, I01, V01 |
 | V03 | waiting | Independent challenge | V01, V02 |
 | F01 | waiting | Prepare consolidated review | V03 |
