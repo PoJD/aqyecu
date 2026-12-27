@@ -660,7 +660,12 @@ step leaner. **Expected, and small**: 2's counts 0.44 → about 0.25 to 0.3 a mi
 (1.7 to 1.9 a minute under 30 °C on `140` and on release 14's stop alike, 0.8 over it
 on `140`). **Against it**:
 3's swells come in spells, and the −0.3 was given it for them on release 6, where it
-counted 0.32 a minute at level means. **Before an image**: one four held over CAN
+counted 0.32 a minute at level means. **And the stop after, the same evening**, the four
+frozen by an order at 128 / 128 / 137 / 131 for 24 minutes (intake 14 to 44 °C): 2, four
+steps richer than on the stop before, 0.41 a minute for its 0.74, no better than the
+releases' mean at 126.7; **4, three steps leaner, 1.24 for 0.47**, 30 of the 52 counts;
+the four's sum 2.1 for 1.8. Fed at 4's cost it gained nothing; the proposal takes the
+fuel from 3, which had one count. **Before an image**: one four held over CAN
 against the trim's own in a stop (`ecufuel.py --set`, on his word), 2 at 127; and
 `cylfuel.py trim … --target` replayed over `134`–`142`.
 

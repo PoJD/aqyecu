@@ -252,7 +252,7 @@
   <div id="m_words"></div><button id="m_ok">OK</button></div></div>
 <script>
 const LANG = document.documentElement.lang;
-// ?hz=N in the address: how often the state is asked for (default 2)
+// ?hz=N in the address: how often the state is asked for (default 5; to 10)
 const HZ = Math.max(0.5, Math.min(10, +(new URLSearchParams(location.search).get("hz") || 5)));
 const T = {
   cs: { rpm:"otáčky", speed:"rychlost", coolant:"voda", oil:"olej", intake:"nasávaný vzduch",
