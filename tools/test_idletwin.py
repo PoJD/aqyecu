@@ -161,6 +161,70 @@ class Run(unittest.TestCase):
         self.assertGreater(d[1][1], now[1][1] + 1)
         self.assertGreater(min(x for x, _ in d), min(x for x, _ in now))
 
+    def test_the_last_tooth_reads_rougher_to_the_ecu_though_the_crank_is_calmer(self):
+        """The car, `135`: the steps 15 % smaller and the ECU's roughness
+        a fifth more scattered; the twin has two thirds of the second."""
+        now, law = (T.middle(T.twin(T.rules(**k), 400, (1, 2))) for k in ({}, dict(fresh=0.23, tooth=0.23, cap=4.6)))
+        self.assertLess(law["step"], 0.92 * now["step"])
+        self.assertGreater(law["rough"], 1.07 * now["rough"])
+        self.assertLess(law["rough"], 1.25 * now["rough"])
+        self.assertAlmostEqual(now["rough"], 0.69, delta=0.06)         # the car on those rules: 0.83 of a unit
+        self.assertGreater(law["counted"], 0.9 * now["counted"])       # and no fewer are counted
+
+
+class Roughness(unittest.TestCase):
+    """The ECU's own reading of the twin's crank, by the listing's formula."""
+    STEP = 30e6 / 795 / T.NODES                             # us a step of 12 deg at the idle
+
+    def crank(self, strokes=12, slow=()):
+        """The steps' times of a steady crank, s; `slow`: (stroke, us) --
+        that much more on a step in the middle of that stroke's segment."""
+        took = [self.STEP] * (T.NODES * strokes)
+        for s, us in slow:
+            took[T.NODES * s + 11] += us
+        out, t = [], 0.0
+        for x in took:
+            t += x * 1e-6
+            out.append(t)
+        return out
+
+    def test_a_steady_crank_is_no_roughness(self):
+        got = T.roughness(self.crank(), [None] * 8)
+        self.assertEqual(len(got), 8)
+        self.assertEqual(got[-3:], [None] * 3)                         # the two segments after it are not there yet
+        self.assertTrue(all(abs(x) < 1e-6 for x in got[:-3]))
+
+    def test_the_segment_ends_where_the_ecu_ends_it(self):
+        """114 deg after the mark: a step that ends at 108 is the stroke
+        before's, one that begins at 120 the stroke's own."""
+        self.assertEqual(T.SEGMENT, 114)
+        for step, whose in ((8, 4), (10, 5)):
+            took = [self.STEP] * (T.NODES * 12)
+            took[T.NODES * 5 + step] += 100
+            t, steps = 0.0, []
+            for x in took:
+                t += x * 1e-6
+                steps.append(t)
+            got = T.roughness(steps, [None] * 12)
+            self.assertEqual(max(range(2, 9), key=lambda i: got[i]), whose)
+
+    def test_a_fall_made_good_reads_whole_and_one_that_stays_three_quarters(self):
+        unit = T.ROUGH * 200 / (T.NODES * self.STEP) ** 3
+        self.assertAlmostEqual(unit, 1.0, delta=0.05)                  # 200 us on a segment of the idle is one unit
+        once = T.roughness(self.crank(slow=[(5, 200)]), [None] * 12)
+        self.assertAlmostEqual(once[5], unit, delta=0.01)
+        self.assertAlmostEqual(once[6], -unit, delta=0.02)             # the stroke after it reads that much smoother
+        stays = T.roughness(self.crank(slow=[(s, 200) for s in range(5, 12)]), [None] * 12)
+        self.assertAlmostEqual(stays[5], 0.75 * unit, delta=0.01)
+        self.assertAlmostEqual(stays[6], -0.25 * unit, delta=0.01)
+
+    def test_read_is_about_each_cylinders_own_mean(self):
+        r = random.Random(4)
+        rows = [(r.gauss({1: 0.5, 2: -0.5, 3: 0.2, 4: -0.2}[c], 1.0), c) for _ in range(5000) for c in (1, 3, 4, 2)]
+        got = T.read([rows + [(None, 1)]])
+        self.assertAlmostEqual(got["rough"], 1.0, delta=0.03)
+        self.assertAlmostEqual(got["counted"], 1000 * 3.2e-5, delta=0.15)   # four sd over: three in 100,000
+
 
 class Figures(unittest.TestCase):
     def test_the_transform_against_the_sum(self):

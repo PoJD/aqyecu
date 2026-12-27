@@ -55,6 +55,9 @@ WHEEL = 0.785                       # rpm the crank wheel's own error puts on 1 
 DEADBAND = 3.0                      # rpm, IdleHealth's
 TOOTH_OVER = 6.0                    # rpm the crank stands over the half turn's mean at the mark, here (the car: 10)
 TOOTH_ERROR = 0.9                   # rpm, the last tooth's own: with it the tooth knows of the next half turn what it does on the car
+SEGMENT = 114                       # deg after the mark at which the ECU's misfire detection ends a segment of 180 (ecu/README.md, *Misfire detection*)
+ROUGH = 2.0 ** 38                   # the ECU's roughness, units: this x (t4 - t3 - (t6 - t2) / 4) / t3 ** 3, the segments' times in us
+COUNTED = 4.0                       # units from which a warm idle's evaluation is counted a misfire (the map at 800 rpm, load 24)
 
 # ---- the ECU's rules -------------------------------------------------------
 #: The stabiliser's factor by how many tens of rpm the speed is from the
@@ -191,7 +194,7 @@ def _works(moving={}):
 
 
 def run(rule, seconds, seed=1, engine=None, air=None, settle=30.0, burns=None, mixtures=None, lambda_on=True,
-        begin=None, luck=None):
+        begin=None, luck=None, steps=None):
     """Idle for `seconds` by `rule`: a list of strokes (time, cylinder, the
     rpm of its half turn, spark, work, lambda, controller %, air g/s,
     charge mg). `engine`: figures of `CAR` to be other; `air`:
@@ -208,7 +211,11 @@ def run(rule, seconds, seed=1, engine=None, air=None, settle=30.0, burns=None, m
     scatter is multiplied by, what the falls' share is): the draws stay
     the same, so the same seed is still the same luck (`lab/calm.py`).
     The probe's rich voltage is `engine`'s `probe_span` over its 90 mV,
-    640 unless given."""
+    640 unless given.
+
+    `steps`: a list that is given the time at the end of every step of
+    12 deg, fifteen a stroke from the very first one, the settling's
+    included -- what `roughness()` makes the ECU's own reading of."""
     q = {**CAR, **(engine or {})}
     Agas, Aman, Astill, Bnow, Bbefore, Aspeed = _works()
     exp, sqrt, pi = math.exp, math.sqrt, math.pi
@@ -357,6 +364,8 @@ def run(rule, seconds, seed=1, engine=None, air=None, settle=30.0, burns=None, m
             if sp is None and tt + dt >= due:
                 sp = MARK - NODE * (j - 1) - NODE * (due - tt) / dt
             tt += dt
+            if steps is not None:
+                steps.append(t + tt)
             ww = w2
         if sp is None:
             sp = -(due - tt) * ww * 180 / pi
@@ -429,6 +438,8 @@ def run(rule, seconds, seed=1, engine=None, air=None, settle=30.0, burns=None, m
             w2 = w0 + J2 * e
             w2 = sqrt(w2) if w2 > 100 else 10.0
             tt += 2 * d / (ww + w2)
+            if steps is not None:
+                steps.append(t + tt)
             if j == 10:
                 shut_at = tt
             ww = w2
@@ -573,12 +584,58 @@ def figures(runs):
     return out
 
 
+def roughness(steps, strokes):
+    """The ECU's own roughness of each of `strokes` (`run()`'s list, the
+    last of those whose `steps` it filled), in the ECU's units; None for
+    a stroke whose evaluation is not whole yet.
+
+    As the listing has it (`0x2211C`; ecu/README.md, *Misfire
+    detection*): the crank's time over 180 deg from `SEGMENT` after one
+    mark to `SEGMENT` after the next is a segment; a stroke's roughness
+    is its own segment less the one before, less a quarter of what the
+    segment two after it has over the one two before it, over the
+    cube of the one before. A fall that stays so reads three quarters of
+    itself, one the next two strokes make good all of it."""
+    at, part = divmod(SEGMENT, NODE)
+    whole = len(steps) // NODES
+    edge = []                           # the segment's end after each stroke's mark, us
+    for s in range(whole):
+        i = NODES * s + at - 1
+        a = steps[i] if i >= 0 else 0.0
+        edge.append((a + (steps[i + 1] - a) * part / NODE) * 1e6 if i + 1 < len(steps) else None)
+    first = whole - len(strokes)
+    out = []
+    for s in range(first, whole):
+        e = edge[s - 2:s + 4] if s >= 2 else []
+        if len(e) < 6 or None in e:
+            out.append(None)
+            continue
+        t2, t3, t4, _, t6 = (b - a for a, b in zip(e, e[1:]))
+        out.append(ROUGH * (t4 - t3 - (t6 - t2) / 4) / t3 ** 3)
+    return out
+
+
+def read(roughs):
+    """What the ECU would make of some runs, each a list of (`roughness()`,
+    cylinder): the roughness's scatter about each cylinder's own mean, in
+    units, and the evaluations `COUNTED` and more over that mean, a
+    thousand -- the four taken as level, as the trim holds them."""
+    off = []
+    for r in roughs:
+        mean = {c: statistics.fmean(v for v, k in r if k == c and v is not None) for c in {k for _, k in r}}
+        off += [v - mean[c] for v, c in r if v is not None]
+    return dict(rough=statistics.pstdev(off), counted=1000 * sum(x >= COUNTED for x in off) / len(off))
+
+
 def twin(rule, seconds=1200, seeds=(1, 2, 3), engine=None, air=None):
-    """The figures of the twin idling by `rule`, one set a seed."""
+    """The figures of the twin idling by `rule`, one set a seed; `rough`
+    and `counted` among them, the ECU's own reading (`read()`)."""
     out = []
     for s in seeds:
-        got = run(rule, seconds, seed=s, engine=engine, air=air)
+        steps = []
+        got = run(rule, seconds, seed=s, engine=engine, air=air, steps=steps)
         f = figures([[(r[2], r[1]) for r in got]])
+        f.update(read([list(zip(roughness(steps, got), (r[1] for r in got)))]))
         f["spark"] = statistics.fmean(r[3] for r in got)
         f["air"] = statistics.fmean(r[7] for r in got)
         out.append(f)
@@ -818,6 +875,10 @@ def ask(rule, table, seconds=1200, seeds=(1, 2, 3), burn=1.0, air=None, out=prin
     out(f"{'the mean speed, rpm':38} {car['rpm']:9.1f}      {a['rpm']:9.1f}     {b['rpm']:9.1f}")
     out(f"{'the spark, deg before the dead centre':38} {'':9}      {a['spark']:9.1f}     {b['spark']:9.1f}")
     out(f"{'the air, g/s':38} {'':9}      {a['air']:9.2f}     {b['air']:9.2f}   {100 * (b['air'] / a['air'] - 1):+6.0f} %")
+    out(f"{'the ECU\'s roughness, sd, units':38} {'':9}      {a['rough']:9.2f}     {b['rough']:9.2f}   "
+        f"{100 * (b['rough'] / a['rough'] - 1):+6.0f} %")
+    out(f"{'... %g and more over the mean, a 1000' % COUNTED:38} {'':9}      {a['counted']:9.2f}     {b['counted']:9.2f}   "
+        f"{100 * (b['counted'] / a['counted'] - 1) if a['counted'] else 0:+6.0f} %")
     if burn != 1.0:
         out(f"the burn's own scatter taken as {burn:.2f} of today's"
             + (f": the images' line, {100 * per:+.1f} % a degree earlier" if abs(moved) >= 0.2 else ""))

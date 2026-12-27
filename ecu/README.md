@@ -2093,6 +2093,56 @@ What VCDS shows in group 014 and what stores P0300–P0304.
   steady light load (the pedal held within three counts for a second,
   `A6` 35–70) **+0.36 / +0.33 / +0.25 / −0.13 / −0.63** — against a
   threshold of 4 and more.
+- **The roughness itself, by the listing and at the desk** (read
+  27/12/2026, for *the owner's* reading of the idle's symptoms anew;
+  `m96dis.py` on the original, and the original idling on `m59loop.py`).
+  `0x220E5` copies the ring's seven newest times into `CBD6`…`CBE2`, the
+  oldest first, t0 to t6, and `0x2211C` makes of them
+
+  > (t4 − t3) − (t6 − t2) / 4, over t3³
+
+  — the step from one segment to the next, less the mean step of the
+  four round it. The word stored (`CBF0` + …, signed) is that × 2⁴⁶ with
+  the times in the ring's microseconds, the unit 256 of it: **a unit is
+  200 µs on a segment of the warm idle's 37.7 ms**, half a per cent,
+  about 4 rpm from one segment to the next. *Which trend is taken off* is
+  bits 2 and 3 of `CBF9`, set at `0x12649` from three bytes: `0x7C26` is
+  0 here, so by `0x7C27` (18, not nought) bit 2, the mean step, at every
+  speed; were `0x7C26` not nought, a byte against `0x7C28` (75) would
+  choose between it and bit 3, **the median of five steps** ((t2 − t0) / 2
+  and the four single ones, sorted at `0x22296`); with neither bit no
+  trend is taken off. `CBEE` keeps the value where it is over nought;
+  `CBEC`, the second level's, is t4 − 3 t3 + 3 t2 − t1 without its sign,
+  over t3³, filtered.
+  **A segment is the 180° that end 114° after the mark, 42° after a
+  cylinder's dead centre**, and is stored at the mark that follows (*at
+  the desk*: the ring's index and its cell watched at every edge of the
+  wheel — the cell holds the crank's time over the 180° that ended 66°
+  before the mark at which the index moves, to 0.4 µs; three degrees to
+  either side it is 3.7 µs off). So a cylinder's own segment begins 42°
+  into its working stroke, and its evaluation needs the two segments
+  after it: on the bus the word shows some eight half turns after the
+  stroke it is about. **The word is the formula's** (*at the desk*, the
+  same run: 147 evaluations, each slot's word against the formula on the
+  ring's cells — 0.6 of a word off, at a scatter of 160 to 200; the four
+  slots' t4 are the segments 6, 5, 4 and 3 before the newest as the batch
+  runs).
+  **What follows** (*reasoned from the formula*): in speeds the reading is
+  the fall from one segment to the next, less a quarter of what the speed
+  has lost from two segments before to two after. **A fall that stays
+  reads three quarters of itself, one the next two strokes make good
+  reads whole, one overshot more.** Whatever brings the speed back within
+  two strokes — the last tooth's law is made to — makes the same weak
+  stroke read up to a third rougher, and its answers to every other
+  stroke are steps besides: with burns that owe each other nothing and a
+  share *g* of a deviation taken back a stroke, the roughness scatters
+  × 1.11 at *g* 0.2, × 1.16 at 0.3 and × 1.22 at 0.4 of what it does
+  with none taken back. The car read + 19 % (*The idle's settings, tried
+  against each other*, *Read on the car*). **No law after the stroke
+  makes the stroke's own fall smaller**; what it can choose is how soon
+  the speed is back, and the sooner, the more the ECU reads.
+  `tools/idletwin.py` reads its own crank this way since (`roughness()`,
+  `read()`; *An engine on its crank*).
 - **VCDS blocks 202–204** (rows of the selector table's second part,
   at `0x840E` + 4 (g − 200) for groups 200 to 219; *The ECU's own
   figures on the bus*, *this said "row n of the table at `0x81B6`"
@@ -7578,7 +7628,21 @@ run no idle (`m59loop.owned()`).
   (26/12/2026), which `lab/calm.py` does with a network taught on the warm
   stops' half turns, and `rules(threshold=…)` is the voltage the lambda
   controller takes the front probe for rich from, in no image other than 435 mV
-  (`lab/README.md`, *Step 5*). Neither changes an answer of `ask`.
+  (`lab/README.md`, *Step 5*). Neither changes an answer of `ask`. **It reads its
+  own crank as the ECU does** (27/12/2026): `run(…, steps=[])` keeps the time
+  of every twelve degrees, `roughness()` makes the ECU's roughness of them by
+  the listing's formula on the ECU's own segments (*Misfire detection*, *The
+  roughness itself*), and `ask` ends with its scatter in the ECU's units and
+  with the evaluations four units and more over a cylinder's mean, the four
+  taken as level. Fitted to none of it, the twin stands at 0.69 of a unit and
+  1.2 a thousand on release 11's rules for the car's 0.87 and 0.7 (`120`–`132`);
+  **of the last tooth's law it says + 13 % of scatter and a quarter more four
+  units over, where the car read + 19 % and nearly twice as many** (`135`–`137`:
+  1.03 of a unit, 1.3 a thousand; `docs/engine-health/open.md` S3, *What is left
+  at the idle on release 13*) — the right way, and short of the car. Until then
+  the twin had only "the turn of the speed" from half turn to half turn for it,
+  which said + 3 %: the half turns are cut at the mark, the ECU's segments 114°
+  after it.
 - **What comes by itself on the slow one, put in by nobody**: let go at 785 rpm,
   the stabiliser switches itself on within a second and fires every spark by time
   — the desk alone had never shown it —, the air regulator stands in its dead
