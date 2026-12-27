@@ -1,6 +1,6 @@
 # R6 and C14 · resume here
 
-Snapshot `tel8-r6-20261222` · 21/32 completed · 2 in progress · 0 blocked.
+Snapshot `tel8-r6-20261222` · 22/32 completed · 1 in progress · 0 blocked.
 
 Read [SPEC.md](SPEC.md) before resuming. Run from the repository root.
 
@@ -9,8 +9,6 @@ Read [SPEC.md](SPEC.md) before resuming. Run from the repository root.
 `python3 -I docs/audit/engine-health/work/scripts/queue.py next`
 
 **In progress · E05 · Review CAN recovery and timing** · started 2026-12-27 02:44:21 CET
-
-**In progress · E09 · Review offline write and rollback checks** · started 2026-12-27 02:44:21 CET
 
 Waiting for active tasks to finish.
 
@@ -40,7 +38,7 @@ Waiting for active tasks to finish.
 | [E06](results/E06.json) | done | Review fuel and lambda interactions | E03 |
 | [E07](results/E07.json) | done | Review spark, temperature and protection paths | E01 |
 | E08 | waiting | Review front probe and calibration evidence | E05 |
-| E09 | **in progress** | Review offline write and rollback checks | S02, E04 |
+| [E09](results/E09.json) | done | Review offline write and rollback checks | S02, E04 |
 | X01 | waiting | Verify converter compatibility | D01, E05 |
 | X02 | waiting | Review the brake gesture and trim state | X01, E03 |
 | X03 | waiting | Verify display semantics end to end | X01 |

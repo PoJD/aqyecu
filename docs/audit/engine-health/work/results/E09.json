@@ -1,13 +1,29 @@
 {
   "task": "E09",
   "basis": "a12e6cd4d7dc33ef8c5e398b0ffd2503c8c61f5fcb63d41515c8e92479d0eafb",
-  "state": "in_progress",
-  "summary": "",
-  "method": "",
-  "evidence": "",
-  "limitations": "",
-  "follow_up": "",
+  "state": "done",
+  "summary": "The snapshot checks candidate construction and interprets tool messages. Neither installed R6 identity nor recovery to R3 after an interruption follows from those checks.",
+  "method": "Static review of four public ecu/ sources via GitHub at 012cae4, compared with d0e5784d (same four blobs as main at review). Read S02 and E04 separately. No device tools or tests executed.",
+  "evidence": "flash_m59.py:194–246 checks the original SHA-256, accepts an unchanged original after preparation checks or verifies a candidate against the specified recipe or adjustment. A mismatch stops processing. The wrapper prints the candidate digest but does not itself select a registry release or compare the current installation to a predecessor. S02 distinguishes R3 from stock and R6 from withdrawn R4/R5 sharing its name. E04 RESTORE concerns retained settings, not firmware.\nAt 198–214 a separate calibration comparison rejects a missing file and reports the comparison result against an expected file (default original). This is not full readback. At 249–281 recognized failure takes precedence over success. Cancellation alone and absent verdict are distinct non-success outcomes. Recovery assumes renewed communication and a suitable candidate. No automatic rollback or proof of recovery after interruption appears. test_flash_m59.py:85–156 covers simulated comparisons, candidate rejection, normal and conflicting outcomes.\nAt d0e5784d flash_m59.py:244–249 additionally consults a digest-based desk verdict for non-original candidates. test_flash_m59.py:59–60,160–167 mocks refusal and the original exception. Both watcher files are unchanged.",
+  "limitations": "High confidence in branch order and log formats. Unknown field frequency, external log capture, actual interruption behavior, desk verdict contents and installed bytes. S02 reports no readback.",
+  "follow_up": "Review synthetic contradictory and truncated transcripts offline. Keep candidate identity, reported completion, installed identity and recovery evidence separate.",
   "scripts": {},
-  "findings": [],
-  "started_at": "2026-12-27T01:44:21+00:00"
+  "findings": [
+    {
+      "id": "E09.1",
+      "severity": "medium",
+      "claim": "Conflicting cancellation and success text can yield success.",
+      "evidence": "flash_m59.py:60–63,121–124,254–281 ignores process status and checks success before cancellation when neither failure marker occurs. test_flash_m59.py:126–139 pairs success with failure but tests cancellation separately.",
+      "impact": "An ambiguous transcript could be counted as completion. No such event was established.",
+      "action": "Classify conflicting terminal messages as inconclusive and add a synthetic regression case."
+    },
+    {
+      "id": "E09.2",
+      "severity": "low",
+      "claim": "The internal tool log alone may leave the watcher waiting after completion.",
+      "evidence": "flash_m59.py:98–124 logs child output and a bracketed exit record. Wrapper verdicts at 256–281 go to stdout. writewatch.py:46–51,82–89,96–124 treats child success as a phase and expects a wrapper verdict or a differently formatted exit. test_writewatch.py:84–98 uses those expected forms.",
+      "impact": "A watcher reading only that file may keep polling. A separate transcript including wrapper output can differ.",
+      "action": "Document the expected log source and test end-of-stream handling against both formats offline."
+    }
+  ]
 }
