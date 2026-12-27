@@ -1726,7 +1726,11 @@ turn −0.04 ± 0.04 s; no cylinder's roughness moved by more than 0.03.
   the probe are out for this car's, and that is the one link the stop settles.** For that
   shift the burn's network has the weak strokes at −2 % and nothing learnt has 0; read,
   +39 ± 20 % (falls over 8 rpm): the two are not told apart, nor are they by the steps,
-  `IdleHealth`, the misfires or the slow swing. `../../lab/README.md`, *Step 5*.
+  `IdleHealth`, the misfires or the slow swing. `../../lab/README.md`, *Step 5*. **And on
+  release 13's three stops, `140` to `142`, which it never saw, the burn's network says
+  no more than a line of three numbers in the controller** (27/12, by rules written
+  before the score; *Held to captures they never saw* there): what `calm.py` has it say
+  of a setting's weak strokes chooses no setting.
 
 **The jumps to 60 and 70** (24/12, *the owner*: at times 30 and lower, at
 times still 60 to 70; *measured* on releases 6 to 11, 231 minutes of warm

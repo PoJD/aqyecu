@@ -115,6 +115,56 @@ class WithTheIntakeAir(unittest.TestCase):
         np.testing.assert_allclose(airnet.MapIntake(self.X, y).predict(hot), airnet.Map(self.X, y).predict(hot), rtol=1e-9)
 
 
+class BetweenThePoints(unittest.TestCase):
+    """The map read as the ECU reads one: the rival named after the new
+    captures' score was read (the audit's A019.1)."""
+
+    def setUp(self):
+        rng = np.random.default_rng(3)
+        self.X = np.column_stack([rng.uniform(1, 90, 8000), rng.uniform(800, 5000, 8000), rng.uniform(5, 40, 8000)])
+        # a surface that is straight between the breakpoints along both axes, and a slope by the intake air
+        plate, rpm = np.log(1.0 + airnet.MAP_PLATE), airnet.MAP_RPM / 4000.0
+        self.points = plate[:, None] + rpm[None, :] + 0.3 * plate[:, None] * rpm[None, :]
+        self.y = self.surface(self.X)
+
+    def surface(self, X):
+        i, j = airnet.Map._cell(None, X)
+        u = (X[:, 0] - airnet.MAP_PLATE[i]) / (airnet.MAP_PLATE[i + 1] - airnet.MAP_PLATE[i])
+        v = (X[:, 1] - airnet.MAP_RPM[j]) / (airnet.MAP_RPM[j + 1] - airnet.MAP_RPM[j])
+        p = self.points
+        level = ((1 - u) * (1 - v) * p[i, j] + u * (1 - v) * p[i + 1, j] + (1 - u) * v * p[i, j + 1] + u * v * p[i + 1, j + 1])
+        return np.exp(level - 0.0032 * X[:, 2]).reshape(-1, 1)
+
+    def test_it_finds_a_surface_of_lines_the_cells_cannot(self):
+        got = airnet.MapLines(self.X, self.y)
+        self.assertAlmostEqual(got.slope, -0.0032, places=4)
+        self.assertLess(np.median(airnet.missed(got, self.X, self.y)), 0.05)
+        self.assertGreater(np.median(airnet.missed(airnet.MapIntake(self.X, self.y), self.X, self.y)),
+                           20 * np.median(airnet.missed(got, self.X, self.y)))
+
+    def test_inside_a_cell_it_answers_the_line_and_the_cells_one_value(self):
+        got, cells = airnet.MapLines(self.X, self.y), airnet.MapIntake(self.X, self.y)
+        ask = np.array([[2.05, 1000.0, 20.0], [2.45, 1000.0, 20.0]])              # one cell of the idle, 0.4 deg apart
+        self.assertAlmostEqual(float(cells.predict(ask)[0, 0]), float(cells.predict(ask)[1, 0]))
+        truth = self.surface(ask)
+        np.testing.assert_allclose(got.predict(ask), truth, rtol=5e-3)
+        self.assertGreater(truth[1, 0] / truth[0, 0], 1.05)
+
+    def test_a_point_no_row_reaches_takes_its_neighbours_and_is_not_counted(self):
+        low = self.X[:, 0] < 40.0
+        got = airnet.MapLines(self.X[low], self.y[low])
+        self.assertLess(got.numbers, airnet.MapLines(self.X, self.y).numbers)
+        far = got.predict(np.array([[85.0, 2000.0, 20.0], [45.0, 2000.0, 20.0]]))
+        self.assertTrue(np.all(np.isfinite(far)))
+        self.assertAlmostEqual(float(far[0, 0] / far[1, 0]), 1.0, delta=0.25)
+
+    def test_it_is_no_part_of_the_rule_written_first(self):
+        """`rivals()` is what rule A1 was written on; this one came after."""
+        import inspect
+        self.assertNotIn("MapLines", inspect.getsource(airnet.rivals))
+        self.assertIn("MapLines", inspect.getsource(airnet.later_rivals))
+
+
 class Held(unittest.TestCase):
     """Capture by capture: who has a voice, and what is counted."""
 

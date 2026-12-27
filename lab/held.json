@@ -1,0 +1,7831 @@
+{
+ "what": "the kept models on captures recorded after their weights, by rules written first (lab/held.py; the audit's A019)",
+ "frozen": {
+  "air": "efb69d978ffeeeb3e0af7e3f4b594263745871778b1e63820efbca9d92e4ed50",
+  "engine": "d7605f3b0555fb65ba9f6555c0825bc2d068d5519f11e1e2f36e8c223a244ea7",
+  "crank": "ebff67ac2d4135dfc5260bed28f453b9d69fdb2e91c01b0096f3aef014871c3f",
+  "burn": "52cafaac16b98bce503981b645e54c612ba54fb9be14949af3164f97939ae55b"
+ },
+ "air": {
+  "captures": [
+   136,
+   137,
+   138,
+   140,
+   141,
+   142
+  ],
+  "by_capture": {
+   "136": {
+    "idle": {
+     "inside": {
+      "a quadratic": [
+       20912,
+       12.24,
+       18.19
+      ],
+      "a map": [
+       20912,
+       3.7,
+       7.58
+      ],
+      "a map with the intake air": [
+       20912,
+       2.52,
+       5.74
+      ],
+      "the network": [
+       20912,
+       2.09,
+       5.45
+      ]
+     },
+     "outside": {
+      "a quadratic": [
+       3892,
+       8.81,
+       11.16
+      ],
+      "a map": [
+       3892,
+       4.12,
+       9.16
+      ],
+      "a map with the intake air": [
+       3892,
+       2.61,
+       5.34
+      ],
+      "the network": [
+       3892,
+       2.74,
+       5.37
+      ]
+     },
+     "both": {
+      "a quadratic": [
+       24804,
+       10.99,
+       17.72
+      ],
+      "a map": [
+       24804,
+       3.7,
+       7.73
+      ],
+      "a map with the intake air": [
+       24804,
+       2.61,
+       5.74
+      ],
+      "the network": [
+       24804,
+       2.3,
+       5.41
+      ]
+     }
+    },
+    "part throttle": {
+     "inside": {
+      "a quadratic": [
+       5575,
+       9.92,
+       15.78
+      ],
+      "a map": [
+       5575,
+       5.26,
+       11.2
+      ],
+      "a map with the intake air": [
+       5575,
+       5.24,
+       11.62
+      ],
+      "the network": [
+       5575,
+       1.78,
+       4.52
+      ]
+     },
+     "outside": {
+      "a quadratic": [
+       32,
+       5.73,
+       9.38
+      ],
+      "a map": [
+       32,
+       2.66,
+       10.34
+      ],
+      "a map with the intake air": [
+       32,
+       2.38,
+       12.21
+      ],
+      "the network": [
+       32,
+       2.79,
+       11.91
+      ]
+     },
+     "both": {
+      "a quadratic": [
+       5607,
+       9.9,
+       15.77
+      ],
+      "a map": [
+       5607,
+       5.25,
+       11.2
+      ],
+      "a map with the intake air": [
+       5607,
+       5.24,
+       11.62
+      ],
+      "the network": [
+       5607,
+       1.78,
+       4.53
+      ]
+     }
+    },
+    "open": {
+     "inside": {
+      "a quadratic": [
+       135,
+       8.79,
+       15.87
+      ],
+      "a map": [
+       135,
+       4.73,
+       9.37
+      ],
+      "a map with the intake air": [
+       135,
+       4.76,
+       8.99
+      ],
+      "the network": [
+       135,
+       3.14,
+       7.32
+      ]
+     },
+     "outside": {
+      "a quadratic": [
+       43,
+       8.34,
+       13.23
+      ],
+      "a map": [
+       43,
+       3.38,
+       9.81
+      ],
+      "a map with the intake air": [
+       43,
+       3.26,
+       9.52
+      ],
+      "the network": [
+       43,
+       3.46,
+       6.61
+      ]
+     },
+     "both": {
+      "a quadratic": [
+       178,
+       8.59,
+       15.73
+      ],
+      "a map": [
+       178,
+       4.69,
+       9.56
+      ],
+      "a map with the intake air": [
+       178,
+       4.61,
+       9.05
+      ],
+      "the network": [
+       178,
+       3.4,
+       7.32
+      ]
+     }
+    },
+    "all": {
+     "inside": {
+      "a quadratic": [
+       26622,
+       11.4,
+       17.81
+      ],
+      "a map": [
+       26622,
+       3.7,
+       8.12
+      ],
+      "a map with the intake air": [
+       26622,
+       2.9,
+       7.18
+      ],
+      "the network": [
+       26622,
+       2.07,
+       5.34
+      ]
+     },
+     "outside": {
+      "a quadratic": [
+       3967,
+       8.79,
+       11.16
+      ],
+      "a map": [
+       3967,
+       4.12,
+       9.16
+      ],
+      "a map with the intake air": [
+       3967,
+       2.61,
+       5.79
+      ],
+      "the network": [
+       3967,
+       2.75,
+       5.37
+      ]
+     },
+     "both": {
+      "a quadratic": [
+       30589,
+       10.88,
+       17.52
+      ],
+      "a map": [
+       30589,
+       3.88,
+       8.89
+      ],
+      "a map with the intake air": [
+       30589,
+       2.9,
+       6.92
+      ],
+      "the network": [
+       30589,
+       2.12,
+       5.37
+      ]
+     }
+    }
+   },
+   "137": {
+    "idle": {
+     "inside": {
+      "a quadratic": [
+       1963,
+       16.16,
+       19.82
+      ],
+      "a map": [
+       1963,
+       2.55,
+       5.65
+      ],
+      "a map with the intake air": [
+       1963,
+       3.83,
+       6.56
+      ],
+      "the network": [
+       1963,
+       3.68,
+       6.05
+      ]
+     },
+     "outside": {
+      "a quadratic": [
+       12714,
+       23.79,
+       29.75
+      ],
+      "a map": [
+       12714,
+       9.16,
+       22.74
+      ],
+      "a map with the intake air": [
+       12714,
+       4.15,
+       7.93
+      ],
+      "the network": [
+       12714,
+       1.55,
+       4.53
+      ]
+     },
+     "both": {
+      "a quadratic": [
+       14677,
+       23.68,
+       29.71
+      ],
+      "a map": [
+       14677,
+       9.16,
+       22.74
+      ],
+      "a map with the intake air": [
+       14677,
+       4.14,
+       7.61
+      ],
+      "the network": [
+       14677,
+       1.58,
+       4.56
+      ]
+     }
+    },
+    "part throttle": {
+     "inside": {
+      "a quadratic": [
+       954,
+       8.78,
+       16.98
+      ],
+      "a map": [
+       954,
+       7.33,
+       19.73
+      ],
+      "a map with the intake air": [
+       954,
+       6.6,
+       20.93
+      ],
+      "the network": [
+       954,
+       2.37,
+       8.03
+      ]
+     },
+     "outside": {
+      "a quadratic": [
+       57,
+       38.51,
+       40.88
+      ],
+      "a map": [
+       57,
+       10.68,
+       14.17
+      ],
+      "a map with the intake air": [
+       57,
+       3.92,
+       7.77
+      ],
+      "the network": [
+       57,
+       4.08,
+       9.36
+      ]
+     },
+     "both": {
+      "a quadratic": [
+       1011,
+       9.2,
+       19.12
+      ],
+      "a map": [
+       1011,
+       7.74,
+       19.48
+      ],
+      "a map with the intake air": [
+       1011,
+       6.3,
+       20.44
+      ],
+      "the network": [
+       1011,
+       2.4,
+       8.15
+      ]
+     }
+    },
+    "open": {
+     "inside": {
+      "a quadratic": [
+       20,
+       4.17,
+       43.86
+      ],
+      "a map": [
+       20,
+       3.37,
+       9.82
+      ],
+      "a map with the intake air": [
+       20,
+       4.35,
+       6.14
+      ],
+      "the network": [
+       20,
+       2.25,
+       4.14
+      ]
+     },
+     "outside": {
+      "a quadratic": [
+       0,
+       null,
+       null
+      ],
+      "a map": [
+       0,
+       null,
+       null
+      ],
+      "a map with the intake air": [
+       0,
+       null,
+       null
+      ],
+      "the network": [
+       0,
+       null,
+       null
+      ]
+     },
+     "both": {
+      "a quadratic": [
+       20,
+       4.17,
+       43.86
+      ],
+      "a map": [
+       20,
+       3.37,
+       9.82
+      ],
+      "a map with the intake air": [
+       20,
+       4.35,
+       6.14
+      ],
+      "the network": [
+       20,
+       2.25,
+       4.14
+      ]
+     }
+    },
+    "all": {
+     "inside": {
+      "a quadratic": [
+       2937,
+       15.21,
+       19.71
+      ],
+      "a map": [
+       2937,
+       2.7,
+       11.9
+      ],
+      "a map with the intake air": [
+       2937,
+       4.3,
+       10.22
+      ],
+      "the network": [
+       2937,
+       3.18,
+       6.87
+      ]
+     },
+     "outside": {
+      "a quadratic": [
+       12771,
+       23.79,
+       29.76
+      ],
+      "a map": [
+       12771,
+       9.16,
+       22.74
+      ],
+      "a map with the intake air": [
+       12771,
+       4.14,
+       7.93
+      ],
+      "the network": [
+       12771,
+       1.56,
+       4.53
+      ]
+     },
+     "both": {
+      "a quadratic": [
+       15708,
+       23.49,
+       29.42
+      ],
+      "a map": [
+       15708,
+       9.16,
+       22.74
+      ],
+      "a map with the intake air": [
+       15708,
+       4.3,
+       7.93
+      ],
+      "the network": [
+       15708,
+       1.58,
+       4.57
+      ]
+     }
+    }
+   },
+   "138": {
+    "idle": {
+     "inside": {
+      "a quadratic": [
+       6246,
+       9.45,
+       16.48
+      ],
+      "a map": [
+       6246,
+       3.7,
+       6.45
+      ],
+      "a map with the intake air": [
+       6246,
+       2.22,
+       4.95
+      ],
+      "the network": [
+       6246,
+       2.11,
+       5.6
+      ]
+     },
+     "outside": {
+      "a quadratic": [
+       6960,
+       12.97,
+       17.24
+      ],
+      "a map": [
+       6960,
+       6.48,
+       12.33
+      ],
+      "a map with the intake air": [
+       6960,
+       2.73,
+       6.24
+      ],
+      "the network": [
+       6960,
+       2.36,
+       5.33
+      ]
+     },
+     "both": {
+      "a quadratic": [
+       13206,
+       11.33,
+       17.19
+      ],
+      "a map": [
+       13206,
+       4.12,
+       12.33
+      ],
+      "a map with the intake air": [
+       13206,
+       2.44,
+       5.79
+      ],
+      "the network": [
+       13206,
+       2.35,
+       5.34
+      ]
+     }
+    },
+    "part throttle": {
+     "inside": {
+      "a quadratic": [
+       0,
+       null,
+       null
+      ],
+      "a map": [
+       0,
+       null,
+       null
+      ],
+      "a map with the intake air": [
+       0,
+       null,
+       null
+      ],
+      "the network": [
+       0,
+       null,
+       null
+      ]
+     },
+     "outside": {
+      "a quadratic": [
+       0,
+       null,
+       null
+      ],
+      "a map": [
+       0,
+       null,
+       null
+      ],
+      "a map with the intake air": [
+       0,
+       null,
+       null
+      ],
+      "the network": [
+       0,
+       null,
+       null
+      ]
+     },
+     "both": {
+      "a quadratic": [
+       0,
+       null,
+       null
+      ],
+      "a map": [
+       0,
+       null,
+       null
+      ],
+      "a map with the intake air": [
+       0,
+       null,
+       null
+      ],
+      "the network": [
+       0,
+       null,
+       null
+      ]
+     }
+    },
+    "open": {
+     "inside": {
+      "a quadratic": [
+       0,
+       null,
+       null
+      ],
+      "a map": [
+       0,
+       null,
+       null
+      ],
+      "a map with the intake air": [
+       0,
+       null,
+       null
+      ],
+      "the network": [
+       0,
+       null,
+       null
+      ]
+     },
+     "outside": {
+      "a quadratic": [
+       0,
+       null,
+       null
+      ],
+      "a map": [
+       0,
+       null,
+       null
+      ],
+      "a map with the intake air": [
+       0,
+       null,
+       null
+      ],
+      "the network": [
+       0,
+       null,
+       null
+      ]
+     },
+     "both": {
+      "a quadratic": [
+       0,
+       null,
+       null
+      ],
+      "a map": [
+       0,
+       null,
+       null
+      ],
+      "a map with the intake air": [
+       0,
+       null,
+       null
+      ],
+      "the network": [
+       0,
+       null,
+       null
+      ]
+     }
+    },
+    "all": {
+     "inside": {
+      "a quadratic": [
+       6246,
+       9.45,
+       16.48
+      ],
+      "a map": [
+       6246,
+       3.7,
+       6.45
+      ],
+      "a map with the intake air": [
+       6246,
+       2.22,
+       4.95
+      ],
+      "the network": [
+       6246,
+       2.11,
+       5.6
+      ]
+     },
+     "outside": {
+      "a quadratic": [
+       6960,
+       12.97,
+       17.24
+      ],
+      "a map": [
+       6960,
+       6.48,
+       12.33
+      ],
+      "a map with the intake air": [
+       6960,
+       2.73,
+       6.24
+      ],
+      "the network": [
+       6960,
+       2.36,
+       5.33
+      ]
+     },
+     "both": {
+      "a quadratic": [
+       13206,
+       11.33,
+       17.19
+      ],
+      "a map": [
+       13206,
+       4.12,
+       12.33
+      ],
+      "a map with the intake air": [
+       13206,
+       2.44,
+       5.79
+      ],
+      "the network": [
+       13206,
+       2.35,
+       5.34
+      ]
+     }
+    }
+   },
+   "140": {
+    "idle": {
+     "inside": {
+      "a quadratic": [
+       16214,
+       12.28,
+       18.28
+      ],
+      "a map": [
+       16214,
+       3.7,
+       6.48
+      ],
+      "a map with the intake air": [
+       16214,
+       2.2,
+       5.38
+      ],
+      "the network": [
+       16214,
+       1.98,
+       4.98
+      ]
+     },
+     "outside": {
+      "a quadratic": [
+       1362,
+       5.82,
+       9.23
+      ],
+      "a map": [
+       1362,
+       4.12,
+       20.15
+      ],
+      "a map with the intake air": [
+       1362,
+       4.43,
+       10.83
+      ],
+      "the network": [
+       1362,
+       3.09,
+       5.37
+      ]
+     },
+     "both": {
+      "a quadratic": [
+       17576,
+       11.88,
+       18.04
+      ],
+      "a map": [
+       17576,
+       3.7,
+       8.12
+      ],
+      "a map with the intake air": [
+       17576,
+       2.25,
+       5.59
+      ],
+      "the network": [
+       17576,
+       2.05,
+       5.07
+      ]
+     }
+    },
+    "part throttle": {
+     "inside": {
+      "a quadratic": [
+       4959,
+       7.59,
+       13.76
+      ],
+      "a map": [
+       4959,
+       4.54,
+       10.15
+      ],
+      "a map with the intake air": [
+       4959,
+       4.44,
+       10.21
+      ],
+      "the network": [
+       4959,
+       1.8,
+       4.5
+      ]
+     },
+     "outside": {
+      "a quadratic": [
+       1,
+       0.61,
+       0.61
+      ],
+      "a map": [
+       1,
+       2.69,
+       2.69
+      ],
+      "a map with the intake air": [
+       1,
+       2.45,
+       2.45
+      ],
+      "the network": [
+       1,
+       4.76,
+       4.76
+      ]
+     },
+     "both": {
+      "a quadratic": [
+       4960,
+       7.59,
+       13.76
+      ],
+      "a map": [
+       4960,
+       4.54,
+       10.15
+      ],
+      "a map with the intake air": [
+       4960,
+       4.44,
+       10.21
+      ],
+      "the network": [
+       4960,
+       1.8,
+       4.5
+      ]
+     }
+    },
+    "open": {
+     "inside": {
+      "a quadratic": [
+       123,
+       5.31,
+       14.48
+      ],
+      "a map": [
+       123,
+       3.49,
+       9.49
+      ],
+      "a map with the intake air": [
+       123,
+       3.76,
+       9.13
+      ],
+      "the network": [
+       123,
+       3.01,
+       6.33
+      ]
+     },
+     "outside": {
+      "a quadratic": [
+       5,
+       5.6,
+       8.38
+      ],
+      "a map": [
+       5,
+       8.98,
+       12.22
+      ],
+      "a map with the intake air": [
+       5,
+       9.85,
+       13.06
+      ],
+      "the network": [
+       5,
+       4.03,
+       7.44
+      ]
+     },
+     "both": {
+      "a quadratic": [
+       128,
+       5.35,
+       14.29
+      ],
+      "a map": [
+       128,
+       3.64,
+       9.58
+      ],
+      "a map with the intake air": [
+       128,
+       3.88,
+       9.74
+      ],
+      "the network": [
+       128,
+       3.02,
+       6.45
+      ]
+     }
+    },
+    "all": {
+     "inside": {
+      "a quadratic": [
+       21296,
+       11.09,
+       17.72
+      ],
+      "a map": [
+       21296,
+       3.7,
+       8.12
+      ],
+      "a map with the intake air": [
+       21296,
+       2.62,
+       6.94
+      ],
+      "the network": [
+       21296,
+       1.95,
+       4.92
+      ]
+     },
+     "outside": {
+      "a quadratic": [
+       1368,
+       5.77,
+       9.23
+      ],
+      "a map": [
+       1368,
+       4.12,
+       20.15
+      ],
+      "a map with the intake air": [
+       1368,
+       4.43,
+       10.83
+      ],
+      "the network": [
+       1368,
+       3.09,
+       5.37
+      ]
+     },
+     "both": {
+      "a quadratic": [
+       22664,
+       10.84,
+       17.57
+      ],
+      "a map": [
+       22664,
+       3.7,
+       8.46
+      ],
+      "a map with the intake air": [
+       22664,
+       2.63,
+       7.31
+      ],
+      "the network": [
+       22664,
+       2.01,
+       5.03
+      ]
+     }
+    }
+   },
+   "141": {
+    "idle": {
+     "inside": {
+      "a quadratic": [
+       0,
+       null,
+       null
+      ],
+      "a map": [
+       0,
+       null,
+       null
+      ],
+      "a map with the intake air": [
+       0,
+       null,
+       null
+      ],
+      "the network": [
+       0,
+       null,
+       null
+      ]
+     },
+     "outside": {
+      "a quadratic": [
+       12916,
+       21.32,
+       28.06
+      ],
+      "a map": [
+       12916,
+       12.33,
+       25.69
+      ],
+      "a map with the intake air": [
+       12916,
+       4.14,
+       9.46
+      ],
+      "the network": [
+       12916,
+       1.57,
+       4.55
+      ]
+     },
+     "both": {
+      "a quadratic": [
+       12916,
+       21.32,
+       28.06
+      ],
+      "a map": [
+       12916,
+       12.33,
+       25.69
+      ],
+      "a map with the intake air": [
+       12916,
+       4.14,
+       9.46
+      ],
+      "the network": [
+       12916,
+       1.57,
+       4.55
+      ]
+     }
+    },
+    "part throttle": {
+     "inside": {
+      "a quadratic": [
+       0,
+       null,
+       null
+      ],
+      "a map": [
+       0,
+       null,
+       null
+      ],
+      "a map with the intake air": [
+       0,
+       null,
+       null
+      ],
+      "the network": [
+       0,
+       null,
+       null
+      ]
+     },
+     "outside": {
+      "a quadratic": [
+       0,
+       null,
+       null
+      ],
+      "a map": [
+       0,
+       null,
+       null
+      ],
+      "a map with the intake air": [
+       0,
+       null,
+       null
+      ],
+      "the network": [
+       0,
+       null,
+       null
+      ]
+     },
+     "both": {
+      "a quadratic": [
+       0,
+       null,
+       null
+      ],
+      "a map": [
+       0,
+       null,
+       null
+      ],
+      "a map with the intake air": [
+       0,
+       null,
+       null
+      ],
+      "the network": [
+       0,
+       null,
+       null
+      ]
+     }
+    },
+    "open": {
+     "inside": {
+      "a quadratic": [
+       0,
+       null,
+       null
+      ],
+      "a map": [
+       0,
+       null,
+       null
+      ],
+      "a map with the intake air": [
+       0,
+       null,
+       null
+      ],
+      "the network": [
+       0,
+       null,
+       null
+      ]
+     },
+     "outside": {
+      "a quadratic": [
+       0,
+       null,
+       null
+      ],
+      "a map": [
+       0,
+       null,
+       null
+      ],
+      "a map with the intake air": [
+       0,
+       null,
+       null
+      ],
+      "the network": [
+       0,
+       null,
+       null
+      ]
+     },
+     "both": {
+      "a quadratic": [
+       0,
+       null,
+       null
+      ],
+      "a map": [
+       0,
+       null,
+       null
+      ],
+      "a map with the intake air": [
+       0,
+       null,
+       null
+      ],
+      "the network": [
+       0,
+       null,
+       null
+      ]
+     }
+    },
+    "all": {
+     "inside": {
+      "a quadratic": [
+       0,
+       null,
+       null
+      ],
+      "a map": [
+       0,
+       null,
+       null
+      ],
+      "a map with the intake air": [
+       0,
+       null,
+       null
+      ],
+      "the network": [
+       0,
+       null,
+       null
+      ]
+     },
+     "outside": {
+      "a quadratic": [
+       12916,
+       21.32,
+       28.06
+      ],
+      "a map": [
+       12916,
+       12.33,
+       25.69
+      ],
+      "a map with the intake air": [
+       12916,
+       4.14,
+       9.46
+      ],
+      "the network": [
+       12916,
+       1.57,
+       4.55
+      ]
+     },
+     "both": {
+      "a quadratic": [
+       12916,
+       21.32,
+       28.06
+      ],
+      "a map": [
+       12916,
+       12.33,
+       25.69
+      ],
+      "a map with the intake air": [
+       12916,
+       4.14,
+       9.46
+      ],
+      "the network": [
+       12916,
+       1.57,
+       4.55
+      ]
+     }
+    }
+   },
+   "142": {
+    "idle": {
+     "inside": {
+      "a quadratic": [
+       0,
+       null,
+       null
+      ],
+      "a map": [
+       0,
+       null,
+       null
+      ],
+      "a map with the intake air": [
+       0,
+       null,
+       null
+      ],
+      "the network": [
+       0,
+       null,
+       null
+      ]
+     },
+     "outside": {
+      "a quadratic": [
+       13151,
+       28.8,
+       31.8
+      ],
+      "a map": [
+       13151,
+       25.69,
+       28.53
+      ],
+      "a map with the intake air": [
+       13151,
+       8.42,
+       10.87
+      ],
+      "the network": [
+       13151,
+       3.72,
+       6.09
+      ]
+     },
+     "both": {
+      "a quadratic": [
+       13151,
+       28.8,
+       31.8
+      ],
+      "a map": [
+       13151,
+       25.69,
+       28.53
+      ],
+      "a map with the intake air": [
+       13151,
+       8.42,
+       10.87
+      ],
+      "the network": [
+       13151,
+       3.72,
+       6.09
+      ]
+     }
+    },
+    "part throttle": {
+     "inside": {
+      "a quadratic": [
+       0,
+       null,
+       null
+      ],
+      "a map": [
+       0,
+       null,
+       null
+      ],
+      "a map with the intake air": [
+       0,
+       null,
+       null
+      ],
+      "the network": [
+       0,
+       null,
+       null
+      ]
+     },
+     "outside": {
+      "a quadratic": [
+       0,
+       null,
+       null
+      ],
+      "a map": [
+       0,
+       null,
+       null
+      ],
+      "a map with the intake air": [
+       0,
+       null,
+       null
+      ],
+      "the network": [
+       0,
+       null,
+       null
+      ]
+     },
+     "both": {
+      "a quadratic": [
+       0,
+       null,
+       null
+      ],
+      "a map": [
+       0,
+       null,
+       null
+      ],
+      "a map with the intake air": [
+       0,
+       null,
+       null
+      ],
+      "the network": [
+       0,
+       null,
+       null
+      ]
+     }
+    },
+    "open": {
+     "inside": {
+      "a quadratic": [
+       0,
+       null,
+       null
+      ],
+      "a map": [
+       0,
+       null,
+       null
+      ],
+      "a map with the intake air": [
+       0,
+       null,
+       null
+      ],
+      "the network": [
+       0,
+       null,
+       null
+      ]
+     },
+     "outside": {
+      "a quadratic": [
+       0,
+       null,
+       null
+      ],
+      "a map": [
+       0,
+       null,
+       null
+      ],
+      "a map with the intake air": [
+       0,
+       null,
+       null
+      ],
+      "the network": [
+       0,
+       null,
+       null
+      ]
+     },
+     "both": {
+      "a quadratic": [
+       0,
+       null,
+       null
+      ],
+      "a map": [
+       0,
+       null,
+       null
+      ],
+      "a map with the intake air": [
+       0,
+       null,
+       null
+      ],
+      "the network": [
+       0,
+       null,
+       null
+      ]
+     }
+    },
+    "all": {
+     "inside": {
+      "a quadratic": [
+       0,
+       null,
+       null
+      ],
+      "a map": [
+       0,
+       null,
+       null
+      ],
+      "a map with the intake air": [
+       0,
+       null,
+       null
+      ],
+      "the network": [
+       0,
+       null,
+       null
+      ]
+     },
+     "outside": {
+      "a quadratic": [
+       13151,
+       28.8,
+       31.8
+      ],
+      "a map": [
+       13151,
+       25.69,
+       28.53
+      ],
+      "a map with the intake air": [
+       13151,
+       8.42,
+       10.87
+      ],
+      "the network": [
+       13151,
+       3.72,
+       6.09
+      ]
+     },
+     "both": {
+      "a quadratic": [
+       13151,
+       28.8,
+       31.8
+      ],
+      "a map": [
+       13151,
+       25.69,
+       28.53
+      ],
+      "a map with the intake air": [
+       13151,
+       8.42,
+       10.87
+      ],
+      "the network": [
+       13151,
+       3.72,
+       6.09
+      ]
+     }
+    }
+   }
+  },
+  "equal": {
+   "idle": {
+    "a quadratic": 18.0,
+    "a map": 9.78,
+    "a map with the intake air": 4.0,
+    "the network": 2.26
+   },
+   "part throttle": {
+    "a quadratic": 8.9,
+    "a map": 5.84,
+    "a map with the intake air": 5.33,
+    "the network": 1.99
+   },
+   "open": {
+    "a quadratic": 6.97,
+    "a map": 4.17,
+    "a map with the intake air": 4.25,
+    "the network": 3.21
+   },
+   "all": {
+    "a quadratic": 17.78,
+    "a map": 9.81,
+    "a map with the intake air": 4.14,
+    "the network": 2.23
+   }
+  },
+  "lower_on": {
+   "idle": {
+    "a quadratic": [
+     6,
+     6
+    ],
+    "a map": [
+     6,
+     6
+    ],
+    "a map with the intake air": [
+     6,
+     6
+    ]
+   },
+   "part throttle": {
+    "a quadratic": [
+     3,
+     3
+    ],
+    "a map": [
+     3,
+     3
+    ],
+    "a map with the intake air": [
+     3,
+     3
+    ]
+   },
+   "open": {
+    "a quadratic": [
+     2,
+     2
+    ],
+    "a map": [
+     2,
+     2
+    ],
+    "a map with the intake air": [
+     2,
+     2
+    ]
+   },
+   "all": {
+    "a quadratic": [
+     6,
+     6
+    ],
+    "a map": [
+     6,
+     6
+    ],
+    "a map with the intake air": [
+     6,
+     6
+    ]
+   }
+  },
+  "pooled": {
+   "idle": {
+    "a quadratic": [
+     96330,
+     15.15,
+     28.73
+    ],
+    "a map": [
+     96330,
+     6.45,
+     25.69
+    ],
+    "a map with the intake air": [
+     96330,
+     3.26,
+     8.42
+    ],
+    "the network": [
+     96330,
+     2.05,
+     5.58
+    ]
+   },
+   "part throttle": {
+    "a quadratic": [
+     11578,
+     8.93,
+     15.22
+    ],
+    "a map": [
+     11578,
+     5.17,
+     11.39
+    ],
+    "a map with the intake air": [
+     11578,
+     4.95,
+     11.43
+    ],
+    "the network": [
+     11578,
+     1.84,
+     4.77
+    ]
+   },
+   "open": {
+    "a quadratic": [
+     326,
+     6.72,
+     15.74
+    ],
+    "a map": [
+     326,
+     4.27,
+     9.69
+    ],
+    "a map with the intake air": [
+     326,
+     4.22,
+     9.16
+    ],
+    "the network": [
+     326,
+     3.14,
+     6.61
+    ]
+   },
+   "all": {
+    "a quadratic": [
+     108234,
+     14.29,
+     28.66
+    ],
+    "a map": [
+     108234,
+     6.45,
+     25.69
+    ],
+    "a map with the intake air": [
+     108234,
+     3.45,
+     8.6
+    ],
+    "the network": [
+     108234,
+     2.03,
+     5.43
+    ]
+   }
+  },
+  "starts": {
+   "kept": 2.23,
+   "small": [
+    2.23,
+    2.42,
+    2.37,
+    2.34,
+    2.15,
+    3.01
+   ],
+   "larger": [
+    2.45,
+    2.64,
+    2.28,
+    3.04,
+    2.69,
+    4.64
+   ]
+  },
+  "rules": {
+   "A1": {
+    "idle": [
+     "stands",
+     6,
+     6,
+     5.58,
+     8.42
+    ],
+    "part throttle": [
+     "stands",
+     3,
+     3,
+     4.77,
+     11.43
+    ],
+    "open": [
+     "too few captures",
+     2,
+     2,
+     6.61,
+     9.16
+    ],
+    "all": [
+     "stands",
+     6,
+     6,
+     5.43,
+     8.6
+    ]
+   },
+   "A2": [
+    "the 41 weights stay",
+    2.42,
+    0.86,
+    2.96
+   ]
+  },
+  "after_the_score": {
+   "what": "read after the score, no part of rule A1",
+   "rival": "a map read between points",
+   "numbers": 151,
+   "slope_pct_per_degC": -0.322,
+   "equal": {
+    "idle": {
+     "a map read between points": 2.45,
+     "the network": 2.26
+    },
+    "part throttle": {
+     "a map read between points": 1.82,
+     "the network": 1.99
+    },
+    "open": {
+     "a map read between points": 3.44,
+     "the network": 3.21
+    },
+    "all": {
+     "a map read between points": 2.38,
+     "the network": 2.23
+    }
+   },
+   "lower_on": {
+    "idle": {
+     "a map read between points": [
+      4,
+      6
+     ]
+    },
+    "part throttle": {
+     "a map read between points": [
+      0,
+      3
+     ]
+    },
+    "open": {
+     "a map read between points": [
+      2,
+      2
+     ]
+    },
+    "all": {
+     "a map read between points": [
+      3,
+      6
+     ]
+    }
+   },
+   "pooled": {
+    "idle": {
+     "a map read between points": [
+      96330,
+      2.35,
+      5.58
+     ],
+     "the network": [
+      96330,
+      2.05,
+      5.58
+     ]
+    },
+    "part throttle": {
+     "a map read between points": [
+      11578,
+      1.71,
+      4.68
+     ],
+     "the network": [
+      11578,
+      1.84,
+      4.77
+     ]
+    },
+    "open": {
+     "a map read between points": [
+      326,
+      3.46,
+      7.4
+     ],
+     "the network": [
+      326,
+      3.14,
+      6.61
+     ]
+    },
+    "all": {
+     "a map read between points": [
+      108234,
+      2.32,
+      5.52
+     ],
+     "the network": [
+      108234,
+      2.03,
+      5.43
+     ]
+    }
+   },
+   "by_capture": {
+    "136": {
+     "idle": {
+      "a map read between points": [
+       24804,
+       2.34,
+       5.44
+      ],
+      "the network": [
+       24804,
+       2.3,
+       5.41
+      ]
+     },
+     "part throttle": {
+      "a map read between points": [
+       5607,
+       1.7,
+       4.5
+      ],
+      "the network": [
+       5607,
+       1.78,
+       4.53
+      ]
+     },
+     "open": {
+      "a map read between points": [
+       178,
+       3.53,
+       7.77
+      ],
+      "the network": [
+       178,
+       3.4,
+       7.32
+      ]
+     },
+     "all": {
+      "a map read between points": [
+       30589,
+       2.13,
+       5.26
+      ],
+      "the network": [
+       30589,
+       2.12,
+       5.37
+      ]
+     }
+    },
+    "137": {
+     "idle": {
+      "a map read between points": [
+       14677,
+       2.94,
+       6.26
+      ],
+      "the network": [
+       14677,
+       1.58,
+       4.56
+      ]
+     },
+     "part throttle": {
+      "a map read between points": [
+       1011,
+       2.12,
+       8.31
+      ],
+      "the network": [
+       1011,
+       2.4,
+       8.15
+      ]
+     },
+     "open": {
+      "a map read between points": [
+       20,
+       2.52,
+       4.75
+      ],
+      "the network": [
+       20,
+       2.25,
+       4.14
+      ]
+     },
+     "all": {
+      "a map read between points": [
+       15708,
+       2.89,
+       6.31
+      ],
+      "the network": [
+       15708,
+       1.58,
+       4.57
+      ]
+     }
+    },
+    "138": {
+     "idle": {
+      "a map read between points": [
+       13206,
+       2.3,
+       5.61
+      ],
+      "the network": [
+       13206,
+       2.35,
+       5.34
+      ]
+     },
+     "part throttle": {
+      "a map read between points": [
+       0,
+       null,
+       null
+      ],
+      "the network": [
+       0,
+       null,
+       null
+      ]
+     },
+     "open": {
+      "a map read between points": [
+       0,
+       null,
+       null
+      ],
+      "the network": [
+       0,
+       null,
+       null
+      ]
+     },
+     "all": {
+      "a map read between points": [
+       13206,
+       2.3,
+       5.61
+      ],
+      "the network": [
+       13206,
+       2.35,
+       5.34
+      ]
+     }
+    },
+    "140": {
+     "idle": {
+      "a map read between points": [
+       17576,
+       2.09,
+       5.14
+      ],
+      "the network": [
+       17576,
+       2.05,
+       5.07
+      ]
+     },
+     "part throttle": {
+      "a map read between points": [
+       4960,
+       1.65,
+       4.27
+      ],
+      "the network": [
+       4960,
+       1.8,
+       4.5
+      ]
+     },
+     "open": {
+      "a map read between points": [
+       128,
+       3.35,
+       7.1
+      ],
+      "the network": [
+       128,
+       3.02,
+       6.45
+      ]
+     },
+     "all": {
+      "a map read between points": [
+       22664,
+       1.98,
+       5.04
+      ],
+      "the network": [
+       22664,
+       2.01,
+       5.03
+      ]
+     }
+    },
+    "141": {
+     "idle": {
+      "a map read between points": [
+       12916,
+       2.33,
+       5.29
+      ],
+      "the network": [
+       12916,
+       1.57,
+       4.55
+      ]
+     },
+     "part throttle": {
+      "a map read between points": [
+       0,
+       null,
+       null
+      ],
+      "the network": [
+       0,
+       null,
+       null
+      ]
+     },
+     "open": {
+      "a map read between points": [
+       0,
+       null,
+       null
+      ],
+      "the network": [
+       0,
+       null,
+       null
+      ]
+     },
+     "all": {
+      "a map read between points": [
+       12916,
+       2.33,
+       5.29
+      ],
+      "the network": [
+       12916,
+       1.57,
+       4.55
+      ]
+     }
+    },
+    "142": {
+     "idle": {
+      "a map read between points": [
+       13151,
+       2.68,
+       5.6
+      ],
+      "the network": [
+       13151,
+       3.72,
+       6.09
+      ]
+     },
+     "part throttle": {
+      "a map read between points": [
+       0,
+       null,
+       null
+      ],
+      "the network": [
+       0,
+       null,
+       null
+      ]
+     },
+     "open": {
+      "a map read between points": [
+       0,
+       null,
+       null
+      ],
+      "the network": [
+       0,
+       null,
+       null
+      ]
+     },
+     "all": {
+      "a map read between points": [
+       13151,
+       2.68,
+       5.6
+      ],
+      "the network": [
+       13151,
+       3.72,
+       6.09
+      ]
+     }
+    }
+   }
+  }
+ },
+ "speed": {
+  "captures": [
+   136,
+   137,
+   138,
+   140,
+   141,
+   142
+  ],
+  "by_capture": {
+   "136": {
+    "nothing changes": {
+     "air moving": [
+      142912,
+      27.56,
+      149.47
+     ],
+     "air standing": [
+      272229,
+      2.48,
+      5.49
+     ],
+     "calm 0-1 s": [
+      8566,
+      0.56,
+      1.5
+     ],
+     "calm 1-5 s": [
+      35090,
+      0.62,
+      1.66
+     ],
+     "calm 5-30 s": [
+      208686,
+      0.78,
+      2.25
+     ],
+     "calm at 1 s": [
+      1743,
+      0.59,
+      1.53
+     ],
+     "calm at 5 s": [
+      8734,
+      0.66,
+      2.01
+     ],
+     "calm at 30 s": [
+      24009,
+      0.91,
+      2.46
+     ],
+     "lively 0-1 s": [
+      4498,
+      6.44,
+      34.76
+     ],
+     "lively 1-5 s": [
+      3545,
+      36.55,
+      90.67
+     ],
+     "lively 5-30 s": [
+      139,
+      105.93,
+      107.6
+     ],
+     "lively at 1 s": [
+      581,
+      22.51,
+      52.97
+     ],
+     "lively at 5 s": [
+      163,
+      106.08,
+      107.79
+     ],
+     "lively at 30 s": [
+      0,
+      null,
+      null
+     ],
+     "air moving A/C": [
+      0,
+      null,
+      null
+     ],
+     "air standing A/C": [
+      0,
+      null,
+      null
+     ],
+     "calm 0-1 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "calm 1-5 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "calm 5-30 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "calm at 1 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "calm at 5 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "calm at 30 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "lively 0-1 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "lively 1-5 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "lively 5-30 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "lively at 1 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "lively at 5 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "lively at 30 s A/C": [
+      0,
+      null,
+      null
+     ]
+    },
+    "a line": {
+     "air moving": [
+      142912,
+      5.21,
+      16.55
+     ],
+     "air standing": [
+      272229,
+      2.94,
+      8.28
+     ],
+     "calm 0-1 s": [
+      8566,
+      0.77,
+      2.01
+     ],
+     "calm 1-5 s": [
+      35090,
+      1.97,
+      4.95
+     ],
+     "calm 5-30 s": [
+      208686,
+      2.89,
+      7.13
+     ],
+     "calm at 1 s": [
+      1743,
+      1.05,
+      2.73
+     ],
+     "calm at 5 s": [
+      8734,
+      2.49,
+      6.28
+     ],
+     "calm at 30 s": [
+      24009,
+      2.76,
+      7.0
+     ],
+     "lively 0-1 s": [
+      4498,
+      5.37,
+      22.03
+     ],
+     "lively 1-5 s": [
+      3545,
+      23.54,
+      51.03
+     ],
+     "lively 5-30 s": [
+      139,
+      35.83,
+      41.11
+     ],
+     "lively at 1 s": [
+      581,
+      15.17,
+      35.12
+     ],
+     "lively at 5 s": [
+      163,
+      40.83,
+      53.1
+     ],
+     "lively at 30 s": [
+      0,
+      null,
+      null
+     ],
+     "air moving A/C": [
+      0,
+      null,
+      null
+     ],
+     "air standing A/C": [
+      0,
+      null,
+      null
+     ],
+     "calm 0-1 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "calm 1-5 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "calm 5-30 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "calm at 1 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "calm at 5 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "calm at 30 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "lively 0-1 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "lively 1-5 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "lively 5-30 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "lively at 1 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "lively at 5 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "lively at 30 s A/C": [
+      0,
+      null,
+      null
+     ]
+    },
+    "the cell, taught running free": {
+     "air moving": [
+      142912,
+      2.1,
+      5.53
+     ],
+     "air standing": [
+      272229,
+      2.13,
+      5.08
+     ],
+     "calm 0-1 s": [
+      8566,
+      0.57,
+      1.66
+     ],
+     "calm 1-5 s": [
+      35090,
+      0.65,
+      1.93
+     ],
+     "calm 5-30 s": [
+      208686,
+      0.64,
+      1.64
+     ],
+     "calm at 1 s": [
+      1743,
+      0.78,
+      1.79
+     ],
+     "calm at 5 s": [
+      8734,
+      0.66,
+      1.84
+     ],
+     "calm at 30 s": [
+      24009,
+      0.61,
+      1.55
+     ],
+     "lively 0-1 s": [
+      4498,
+      2.72,
+      13.67
+     ],
+     "lively 1-5 s": [
+      3545,
+      5.59,
+      24.62
+     ],
+     "lively 5-30 s": [
+      139,
+      1.49,
+      2.39
+     ],
+     "lively at 1 s": [
+      581,
+      5.46,
+      27.97
+     ],
+     "lively at 5 s": [
+      163,
+      1.52,
+      3.15
+     ],
+     "lively at 30 s": [
+      0,
+      null,
+      null
+     ],
+     "air moving A/C": [
+      0,
+      null,
+      null
+     ],
+     "air standing A/C": [
+      0,
+      null,
+      null
+     ],
+     "calm 0-1 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "calm 1-5 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "calm 5-30 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "calm at 1 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "calm at 5 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "calm at 30 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "lively 0-1 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "lively 1-5 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "lively 5-30 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "lively at 1 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "lively at 5 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "lively at 30 s A/C": [
+      0,
+      null,
+      null
+     ]
+    },
+    "the crank's law, the twin's own burn": {
+     "air moving": [
+      142912,
+      2.17,
+      5.67
+     ],
+     "air standing": [
+      272229,
+      2.29,
+      5.59
+     ],
+     "calm 0-1 s": [
+      8566,
+      1.62,
+      4.88
+     ],
+     "calm 1-5 s": [
+      35090,
+      1.93,
+      5.16
+     ],
+     "calm 5-30 s": [
+      208686,
+      2.32,
+      6.48
+     ],
+     "calm at 1 s": [
+      1743,
+      2.14,
+      5.64
+     ],
+     "calm at 5 s": [
+      8734,
+      2.06,
+      5.88
+     ],
+     "calm at 30 s": [
+      24009,
+      2.76,
+      6.93
+     ],
+     "lively 0-1 s": [
+      4498,
+      14.01,
+      50.78
+     ],
+     "lively 1-5 s": [
+      3545,
+      11.6,
+      93.77
+     ],
+     "lively 5-30 s": [
+      139,
+      7.34,
+      16.52
+     ],
+     "lively at 1 s": [
+      581,
+      36.83,
+      75.9
+     ],
+     "lively at 5 s": [
+      163,
+      7.99,
+      15.61
+     ],
+     "lively at 30 s": [
+      0,
+      null,
+      null
+     ],
+     "air moving A/C": [
+      0,
+      null,
+      null
+     ],
+     "air standing A/C": [
+      0,
+      null,
+      null
+     ],
+     "calm 0-1 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "calm 1-5 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "calm 5-30 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "calm at 1 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "calm at 5 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "calm at 30 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "lively 0-1 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "lively 1-5 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "lively 5-30 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "lively at 1 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "lively at 5 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "lively at 30 s A/C": [
+      0,
+      null,
+      null
+     ]
+    },
+    "the crank's law, the burn learnt": {
+     "air moving": [
+      142912,
+      2.17,
+      5.65
+     ],
+     "air standing": [
+      272229,
+      2.29,
+      5.59
+     ],
+     "calm 0-1 s": [
+      8566,
+      1.57,
+      4.63
+     ],
+     "calm 1-5 s": [
+      35090,
+      1.91,
+      5.03
+     ],
+     "calm 5-30 s": [
+      208686,
+      2.31,
+      6.43
+     ],
+     "calm at 1 s": [
+      1743,
+      2.06,
+      5.07
+     ],
+     "calm at 5 s": [
+      8734,
+      2.06,
+      5.95
+     ],
+     "calm at 30 s": [
+      24009,
+      2.76,
+      6.95
+     ],
+     "lively 0-1 s": [
+      4498,
+      5.77,
+      40.45
+     ],
+     "lively 1-5 s": [
+      3545,
+      11.38,
+      63.02
+     ],
+     "lively 5-30 s": [
+      139,
+      5.67,
+      16.86
+     ],
+     "lively at 1 s": [
+      581,
+      11.09,
+      53.39
+     ],
+     "lively at 5 s": [
+      163,
+      10.11,
+      17.9
+     ],
+     "lively at 30 s": [
+      0,
+      null,
+      null
+     ],
+     "air moving A/C": [
+      0,
+      null,
+      null
+     ],
+     "air standing A/C": [
+      0,
+      null,
+      null
+     ],
+     "calm 0-1 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "calm 1-5 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "calm 5-30 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "calm at 1 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "calm at 5 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "calm at 30 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "lively 0-1 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "lively 1-5 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "lively 5-30 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "lively at 1 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "lively at 5 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "lively at 30 s A/C": [
+      0,
+      null,
+      null
+     ]
+    }
+   },
+   "137": {
+    "nothing changes": {
+     "air moving": [
+      32462,
+      16.93,
+      129.45
+     ],
+     "air standing": [
+      160314,
+      2.37,
+      5.49
+     ],
+     "calm 0-1 s": [
+      4980,
+      0.56,
+      1.48
+     ],
+     "calm 1-5 s": [
+      20025,
+      0.6,
+      1.52
+     ],
+     "calm 5-30 s": [
+      124751,
+      0.75,
+      1.94
+     ],
+     "calm at 1 s": [
+      1000,
+      0.67,
+      1.58
+     ],
+     "calm at 5 s": [
+      5032,
+      0.62,
+      1.59
+     ],
+     "calm at 30 s": [
+      14530,
+      0.75,
+      1.88
+     ],
+     "lively 0-1 s": [
+      642,
+      2.15,
+      19.7
+     ],
+     "lively 1-5 s": [
+      631,
+      29.95,
+      104.3
+     ],
+     "lively 5-30 s": [
+      82,
+      115.78,
+      116.93
+     ],
+     "lively at 1 s": [
+      86,
+      14.66,
+      49.64
+     ],
+     "lively at 5 s": [
+      77,
+      111.42,
+      116.06
+     ],
+     "lively at 30 s": [
+      0,
+      null,
+      null
+     ],
+     "air moving A/C": [
+      0,
+      null,
+      null
+     ],
+     "air standing A/C": [
+      0,
+      null,
+      null
+     ],
+     "calm 0-1 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "calm 1-5 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "calm 5-30 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "calm at 1 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "calm at 5 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "calm at 30 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "lively 0-1 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "lively 1-5 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "lively 5-30 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "lively at 1 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "lively at 5 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "lively at 30 s A/C": [
+      0,
+      null,
+      null
+     ]
+    },
+    "a line": {
+     "air moving": [
+      32462,
+      5.31,
+      13.24
+     ],
+     "air standing": [
+      160314,
+      3.67,
+      8.81
+     ],
+     "calm 0-1 s": [
+      4980,
+      0.8,
+      2.16
+     ],
+     "calm 1-5 s": [
+      20025,
+      2.65,
+      6.13
+     ],
+     "calm 5-30 s": [
+      124751,
+      4.51,
+      10.61
+     ],
+     "calm at 1 s": [
+      1000,
+      1.25,
+      3.09
+     ],
+     "calm at 5 s": [
+      5032,
+      3.55,
+      9.08
+     ],
+     "calm at 30 s": [
+      14530,
+      4.9,
+      10.74
+     ],
+     "lively 0-1 s": [
+      642,
+      4.5,
+      16.93
+     ],
+     "lively 1-5 s": [
+      631,
+      8.83,
+      31.17
+     ],
+     "lively 5-30 s": [
+      82,
+      12.61,
+      14.04
+     ],
+     "lively at 1 s": [
+      86,
+      13.81,
+      27.75
+     ],
+     "lively at 5 s": [
+      77,
+      11.35,
+      14.1
+     ],
+     "lively at 30 s": [
+      0,
+      null,
+      null
+     ],
+     "air moving A/C": [
+      0,
+      null,
+      null
+     ],
+     "air standing A/C": [
+      0,
+      null,
+      null
+     ],
+     "calm 0-1 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "calm 1-5 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "calm 5-30 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "calm at 1 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "calm at 5 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "calm at 30 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "lively 0-1 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "lively 1-5 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "lively 5-30 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "lively at 1 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "lively at 5 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "lively at 30 s A/C": [
+      0,
+      null,
+      null
+     ]
+    },
+    "the cell, taught running free": {
+     "air moving": [
+      32462,
+      2.9,
+      10.41
+     ],
+     "air standing": [
+      160314,
+      3.17,
+      6.14
+     ],
+     "calm 0-1 s": [
+      4980,
+      1.66,
+      4.12
+     ],
+     "calm 1-5 s": [
+      20025,
+      2.59,
+      4.95
+     ],
+     "calm 5-30 s": [
+      124751,
+      1.99,
+      4.72
+     ],
+     "calm at 1 s": [
+      1000,
+      2.25,
+      4.76
+     ],
+     "calm at 5 s": [
+      5032,
+      2.43,
+      5.13
+     ],
+     "calm at 30 s": [
+      14530,
+      1.93,
+      4.54
+     ],
+     "lively 0-1 s": [
+      642,
+      2.6,
+      19.06
+     ],
+     "lively 1-5 s": [
+      631,
+      2.14,
+      10.54
+     ],
+     "lively 5-30 s": [
+      82,
+      1.78,
+      2.47
+     ],
+     "lively at 1 s": [
+      86,
+      1.79,
+      24.94
+     ],
+     "lively at 5 s": [
+      77,
+      3.21,
+      4.55
+     ],
+     "lively at 30 s": [
+      0,
+      null,
+      null
+     ],
+     "air moving A/C": [
+      0,
+      null,
+      null
+     ],
+     "air standing A/C": [
+      0,
+      null,
+      null
+     ],
+     "calm 0-1 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "calm 1-5 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "calm 5-30 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "calm at 1 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "calm at 5 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "calm at 30 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "lively 0-1 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "lively 1-5 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "lively 5-30 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "lively at 1 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "lively at 5 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "lively at 30 s A/C": [
+      0,
+      null,
+      null
+     ]
+    },
+    "the crank's law, the twin's own burn": {
+     "air moving": [
+      32462,
+      2.99,
+      9.02
+     ],
+     "air standing": [
+      160314,
+      1.55,
+      4.51
+     ],
+     "calm 0-1 s": [
+      4980,
+      1.54,
+      3.88
+     ],
+     "calm 1-5 s": [
+      20025,
+      1.9,
+      4.75
+     ],
+     "calm 5-30 s": [
+      124751,
+      2.44,
+      6.19
+     ],
+     "calm at 1 s": [
+      1000,
+      2.19,
+      5.1
+     ],
+     "calm at 5 s": [
+      5032,
+      1.88,
+      4.62
+     ],
+     "calm at 30 s": [
+      14530,
+      2.87,
+      6.81
+     ],
+     "lively 0-1 s": [
+      642,
+      9.03,
+      52.76
+     ],
+     "lively 1-5 s": [
+      631,
+      10.21,
+      203.19
+     ],
+     "lively 5-30 s": [
+      82,
+      6.38,
+      16.73
+     ],
+     "lively at 1 s": [
+      86,
+      9.85,
+      99.37
+     ],
+     "lively at 5 s": [
+      77,
+      22.77,
+      24.74
+     ],
+     "lively at 30 s": [
+      0,
+      null,
+      null
+     ],
+     "air moving A/C": [
+      0,
+      null,
+      null
+     ],
+     "air standing A/C": [
+      0,
+      null,
+      null
+     ],
+     "calm 0-1 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "calm 1-5 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "calm 5-30 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "calm at 1 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "calm at 5 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "calm at 30 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "lively 0-1 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "lively 1-5 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "lively 5-30 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "lively at 1 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "lively at 5 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "lively at 30 s A/C": [
+      0,
+      null,
+      null
+     ]
+    },
+    "the crank's law, the burn learnt": {
+     "air moving": [
+      32462,
+      2.99,
+      9.02
+     ],
+     "air standing": [
+      160314,
+      1.55,
+      4.51
+     ],
+     "calm 0-1 s": [
+      4980,
+      1.54,
+      3.88
+     ],
+     "calm 1-5 s": [
+      20025,
+      1.9,
+      4.75
+     ],
+     "calm 5-30 s": [
+      124751,
+      2.44,
+      6.21
+     ],
+     "calm at 1 s": [
+      1000,
+      2.19,
+      5.1
+     ],
+     "calm at 5 s": [
+      5032,
+      1.88,
+      4.62
+     ],
+     "calm at 30 s": [
+      14530,
+      2.87,
+      6.81
+     ],
+     "lively 0-1 s": [
+      642,
+      5.25,
+      19.52
+     ],
+     "lively 1-5 s": [
+      631,
+      10.32,
+      68.14
+     ],
+     "lively 5-30 s": [
+      82,
+      18.4,
+      25.17
+     ],
+     "lively at 1 s": [
+      86,
+      4.76,
+      31.37
+     ],
+     "lively at 5 s": [
+      77,
+      14.23,
+      25.86
+     ],
+     "lively at 30 s": [
+      0,
+      null,
+      null
+     ],
+     "air moving A/C": [
+      0,
+      null,
+      null
+     ],
+     "air standing A/C": [
+      0,
+      null,
+      null
+     ],
+     "calm 0-1 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "calm 1-5 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "calm 5-30 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "calm at 1 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "calm at 5 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "calm at 30 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "lively 0-1 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "lively 1-5 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "lively 5-30 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "lively at 1 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "lively at 5 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "lively at 30 s A/C": [
+      0,
+      null,
+      null
+     ]
+    }
+   },
+   "138": {
+    "nothing changes": {
+     "air moving": [
+      0,
+      null,
+      null
+     ],
+     "air standing": [
+      146722,
+      2.48,
+      5.49
+     ],
+     "calm 0-1 s": [
+      4580,
+      0.65,
+      1.76
+     ],
+     "calm 1-5 s": [
+      18309,
+      0.7,
+      1.99
+     ],
+     "calm 5-30 s": [
+      114753,
+      0.9,
+      2.36
+     ],
+     "calm at 1 s": [
+      924,
+      0.69,
+      1.96
+     ],
+     "calm at 5 s": [
+      4587,
+      0.81,
+      2.3
+     ],
+     "calm at 30 s": [
+      13859,
+      0.75,
+      2.31
+     ],
+     "lively 0-1 s": [
+      0,
+      null,
+      null
+     ],
+     "lively 1-5 s": [
+      0,
+      null,
+      null
+     ],
+     "lively 5-30 s": [
+      0,
+      null,
+      null
+     ],
+     "lively at 1 s": [
+      0,
+      null,
+      null
+     ],
+     "lively at 5 s": [
+      0,
+      null,
+      null
+     ],
+     "lively at 30 s": [
+      0,
+      null,
+      null
+     ],
+     "air moving A/C": [
+      0,
+      null,
+      null
+     ],
+     "air standing A/C": [
+      0,
+      null,
+      null
+     ],
+     "calm 0-1 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "calm 1-5 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "calm 5-30 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "calm at 1 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "calm at 5 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "calm at 30 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "lively 0-1 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "lively 1-5 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "lively 5-30 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "lively at 1 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "lively at 5 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "lively at 30 s A/C": [
+      0,
+      null,
+      null
+     ]
+    },
+    "a line": {
+     "air moving": [
+      0,
+      null,
+      null
+     ],
+     "air standing": [
+      146722,
+      3.01,
+      6.79
+     ],
+     "calm 0-1 s": [
+      4580,
+      0.68,
+      2.13
+     ],
+     "calm 1-5 s": [
+      18309,
+      2.09,
+      4.94
+     ],
+     "calm 5-30 s": [
+      114753,
+      3.09,
+      6.58
+     ],
+     "calm at 1 s": [
+      924,
+      1.11,
+      2.71
+     ],
+     "calm at 5 s": [
+      4587,
+      2.91,
+      5.82
+     ],
+     "calm at 30 s": [
+      13859,
+      3.35,
+      5.72
+     ],
+     "lively 0-1 s": [
+      0,
+      null,
+      null
+     ],
+     "lively 1-5 s": [
+      0,
+      null,
+      null
+     ],
+     "lively 5-30 s": [
+      0,
+      null,
+      null
+     ],
+     "lively at 1 s": [
+      0,
+      null,
+      null
+     ],
+     "lively at 5 s": [
+      0,
+      null,
+      null
+     ],
+     "lively at 30 s": [
+      0,
+      null,
+      null
+     ],
+     "air moving A/C": [
+      0,
+      null,
+      null
+     ],
+     "air standing A/C": [
+      0,
+      null,
+      null
+     ],
+     "calm 0-1 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "calm 1-5 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "calm 5-30 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "calm at 1 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "calm at 5 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "calm at 30 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "lively 0-1 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "lively 1-5 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "lively 5-30 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "lively at 1 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "lively at 5 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "lively at 30 s A/C": [
+      0,
+      null,
+      null
+     ]
+    },
+    "the cell, taught running free": {
+     "air moving": [
+      0,
+      null,
+      null
+     ],
+     "air standing": [
+      146722,
+      2.49,
+      5.88
+     ],
+     "calm 0-1 s": [
+      4580,
+      0.68,
+      2.18
+     ],
+     "calm 1-5 s": [
+      18309,
+      0.95,
+      3.03
+     ],
+     "calm 5-30 s": [
+      114753,
+      0.87,
+      3.27
+     ],
+     "calm at 1 s": [
+      924,
+      0.96,
+      2.76
+     ],
+     "calm at 5 s": [
+      4587,
+      0.98,
+      3.44
+     ],
+     "calm at 30 s": [
+      13859,
+      0.7,
+      2.59
+     ],
+     "lively 0-1 s": [
+      0,
+      null,
+      null
+     ],
+     "lively 1-5 s": [
+      0,
+      null,
+      null
+     ],
+     "lively 5-30 s": [
+      0,
+      null,
+      null
+     ],
+     "lively at 1 s": [
+      0,
+      null,
+      null
+     ],
+     "lively at 5 s": [
+      0,
+      null,
+      null
+     ],
+     "lively at 30 s": [
+      0,
+      null,
+      null
+     ],
+     "air moving A/C": [
+      0,
+      null,
+      null
+     ],
+     "air standing A/C": [
+      0,
+      null,
+      null
+     ],
+     "calm 0-1 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "calm 1-5 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "calm 5-30 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "calm at 1 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "calm at 5 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "calm at 30 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "lively 0-1 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "lively 1-5 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "lively 5-30 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "lively at 1 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "lively at 5 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "lively at 30 s A/C": [
+      0,
+      null,
+      null
+     ]
+    },
+    "the crank's law, the twin's own burn": {
+     "air moving": [
+      0,
+      null,
+      null
+     ],
+     "air standing": [
+      146722,
+      2.37,
+      5.48
+     ],
+     "calm 0-1 s": [
+      4580,
+      1.45,
+      3.92
+     ],
+     "calm 1-5 s": [
+      18309,
+      1.89,
+      5.27
+     ],
+     "calm 5-30 s": [
+      114753,
+      2.43,
+      6.91
+     ],
+     "calm at 1 s": [
+      924,
+      2.55,
+      4.99
+     ],
+     "calm at 5 s": [
+      4587,
+      2.05,
+      6.32
+     ],
+     "calm at 30 s": [
+      13859,
+      2.31,
+      6.28
+     ],
+     "lively 0-1 s": [
+      0,
+      null,
+      null
+     ],
+     "lively 1-5 s": [
+      0,
+      null,
+      null
+     ],
+     "lively 5-30 s": [
+      0,
+      null,
+      null
+     ],
+     "lively at 1 s": [
+      0,
+      null,
+      null
+     ],
+     "lively at 5 s": [
+      0,
+      null,
+      null
+     ],
+     "lively at 30 s": [
+      0,
+      null,
+      null
+     ],
+     "air moving A/C": [
+      0,
+      null,
+      null
+     ],
+     "air standing A/C": [
+      0,
+      null,
+      null
+     ],
+     "calm 0-1 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "calm 1-5 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "calm 5-30 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "calm at 1 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "calm at 5 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "calm at 30 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "lively 0-1 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "lively 1-5 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "lively 5-30 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "lively at 1 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "lively at 5 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "lively at 30 s A/C": [
+      0,
+      null,
+      null
+     ]
+    },
+    "the crank's law, the burn learnt": {
+     "air moving": [
+      0,
+      null,
+      null
+     ],
+     "air standing": [
+      146722,
+      2.37,
+      5.48
+     ],
+     "calm 0-1 s": [
+      4580,
+      1.45,
+      3.92
+     ],
+     "calm 1-5 s": [
+      18309,
+      1.89,
+      5.27
+     ],
+     "calm 5-30 s": [
+      114753,
+      2.43,
+      6.91
+     ],
+     "calm at 1 s": [
+      924,
+      2.55,
+      4.99
+     ],
+     "calm at 5 s": [
+      4587,
+      2.05,
+      6.32
+     ],
+     "calm at 30 s": [
+      13859,
+      2.31,
+      6.28
+     ],
+     "lively 0-1 s": [
+      0,
+      null,
+      null
+     ],
+     "lively 1-5 s": [
+      0,
+      null,
+      null
+     ],
+     "lively 5-30 s": [
+      0,
+      null,
+      null
+     ],
+     "lively at 1 s": [
+      0,
+      null,
+      null
+     ],
+     "lively at 5 s": [
+      0,
+      null,
+      null
+     ],
+     "lively at 30 s": [
+      0,
+      null,
+      null
+     ],
+     "air moving A/C": [
+      0,
+      null,
+      null
+     ],
+     "air standing A/C": [
+      0,
+      null,
+      null
+     ],
+     "calm 0-1 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "calm 1-5 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "calm 5-30 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "calm at 1 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "calm at 5 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "calm at 30 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "lively 0-1 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "lively 1-5 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "lively 5-30 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "lively at 1 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "lively at 5 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "lively at 30 s A/C": [
+      0,
+      null,
+      null
+     ]
+    }
+   },
+   "140": {
+    "nothing changes": {
+     "air moving": [
+      94922,
+      27.91,
+      143.48
+     ],
+     "air standing": [
+      207117,
+      2.48,
+      9.15
+     ],
+     "calm 0-1 s": [
+      6420,
+      0.6,
+      1.73
+     ],
+     "calm 1-5 s": [
+      26297,
+      0.74,
+      2.26
+     ],
+     "calm 5-30 s": [
+      154876,
+      0.95,
+      3.18
+     ],
+     "calm at 1 s": [
+      1337,
+      0.87,
+      2.29
+     ],
+     "calm at 5 s": [
+      6578,
+      0.75,
+      2.67
+     ],
+     "calm at 30 s": [
+      17763,
+      1.1,
+      3.35
+     ],
+     "lively 0-1 s": [
+      3349,
+      6.58,
+      35.21
+     ],
+     "lively 1-5 s": [
+      4590,
+      20.59,
+      54.84
+     ],
+     "lively 5-30 s": [
+      3354,
+      27.53,
+      60.4
+     ],
+     "lively at 1 s": [
+      480,
+      14.45,
+      44.59
+     ],
+     "lively at 5 s": [
+      493,
+      20.87,
+      49.15
+     ],
+     "lively at 30 s": [
+      141,
+      43.3,
+      78.23
+     ],
+     "air moving A/C": [
+      0,
+      null,
+      null
+     ],
+     "air standing A/C": [
+      0,
+      null,
+      null
+     ],
+     "calm 0-1 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "calm 1-5 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "calm 5-30 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "calm at 1 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "calm at 5 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "calm at 30 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "lively 0-1 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "lively 1-5 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "lively 5-30 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "lively at 1 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "lively at 5 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "lively at 30 s A/C": [
+      0,
+      null,
+      null
+     ]
+    },
+    "a line": {
+     "air moving": [
+      94922,
+      3.81,
+      15.36
+     ],
+     "air standing": [
+      207117,
+      4.35,
+      10.3
+     ],
+     "calm 0-1 s": [
+      6420,
+      1.07,
+      2.88
+     ],
+     "calm 1-5 s": [
+      26297,
+      4.39,
+      8.83
+     ],
+     "calm 5-30 s": [
+      154876,
+      8.42,
+      14.06
+     ],
+     "calm at 1 s": [
+      1337,
+      2.25,
+      4.0
+     ],
+     "calm at 5 s": [
+      6578,
+      6.31,
+      10.71
+     ],
+     "calm at 30 s": [
+      17763,
+      8.92,
+      14.15
+     ],
+     "lively 0-1 s": [
+      3349,
+      5.2,
+      22.58
+     ],
+     "lively 1-5 s": [
+      4590,
+      14.07,
+      39.08
+     ],
+     "lively 5-30 s": [
+      3354,
+      14.44,
+      57.24
+     ],
+     "lively at 1 s": [
+      480,
+      13.39,
+      30.46
+     ],
+     "lively at 5 s": [
+      493,
+      14.21,
+      28.05
+     ],
+     "lively at 30 s": [
+      141,
+      45.91,
+      78.55
+     ],
+     "air moving A/C": [
+      0,
+      null,
+      null
+     ],
+     "air standing A/C": [
+      0,
+      null,
+      null
+     ],
+     "calm 0-1 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "calm 1-5 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "calm 5-30 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "calm at 1 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "calm at 5 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "calm at 30 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "lively 0-1 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "lively 1-5 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "lively 5-30 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "lively at 1 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "lively at 5 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "lively at 30 s A/C": [
+      0,
+      null,
+      null
+     ]
+    },
+    "the cell, taught running free": {
+     "air moving": [
+      94922,
+      1.97,
+      5.42
+     ],
+     "air standing": [
+      207117,
+      1.95,
+      4.8
+     ],
+     "calm 0-1 s": [
+      6420,
+      0.77,
+      2.44
+     ],
+     "calm 1-5 s": [
+      26297,
+      1.36,
+      3.64
+     ],
+     "calm 5-30 s": [
+      154876,
+      1.4,
+      3.82
+     ],
+     "calm at 1 s": [
+      1337,
+      0.98,
+      2.91
+     ],
+     "calm at 5 s": [
+      6578,
+      1.34,
+      3.98
+     ],
+     "calm at 30 s": [
+      17763,
+      1.4,
+      3.76
+     ],
+     "lively 0-1 s": [
+      3349,
+      3.24,
+      10.4
+     ],
+     "lively 1-5 s": [
+      4590,
+      11.46,
+      25.41
+     ],
+     "lively 5-30 s": [
+      3354,
+      22.53,
+      31.75
+     ],
+     "lively at 1 s": [
+      480,
+      6.92,
+      16.5
+     ],
+     "lively at 5 s": [
+      493,
+      26.28,
+      29.85
+     ],
+     "lively at 30 s": [
+      141,
+      17.38,
+      23.25
+     ],
+     "air moving A/C": [
+      0,
+      null,
+      null
+     ],
+     "air standing A/C": [
+      0,
+      null,
+      null
+     ],
+     "calm 0-1 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "calm 1-5 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "calm 5-30 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "calm at 1 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "calm at 5 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "calm at 30 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "lively 0-1 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "lively 1-5 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "lively 5-30 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "lively at 1 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "lively at 5 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "lively at 30 s A/C": [
+      0,
+      null,
+      null
+     ]
+    },
+    "the crank's law, the twin's own burn": {
+     "air moving": [
+      94922,
+      2.05,
+      5.51
+     ],
+     "air standing": [
+      207117,
+      2.05,
+      5.14
+     ],
+     "calm 0-1 s": [
+      6420,
+      1.65,
+      5.79
+     ],
+     "calm 1-5 s": [
+      26297,
+      2.27,
+      7.48
+     ],
+     "calm 5-30 s": [
+      154876,
+      2.48,
+      7.24
+     ],
+     "calm at 1 s": [
+      1337,
+      2.5,
+      6.92
+     ],
+     "calm at 5 s": [
+      6578,
+      2.29,
+      7.76
+     ],
+     "calm at 30 s": [
+      17763,
+      2.7,
+      7.16
+     ],
+     "lively 0-1 s": [
+      3349,
+      12.8,
+      40.01
+     ],
+     "lively 1-5 s": [
+      4590,
+      14.31,
+      63.82
+     ],
+     "lively 5-30 s": [
+      3354,
+      15.11,
+      24.73
+     ],
+     "lively at 1 s": [
+      480,
+      27.04,
+      63.04
+     ],
+     "lively at 5 s": [
+      493,
+      14.66,
+      78.42
+     ],
+     "lively at 30 s": [
+      141,
+      42.66,
+      59.94
+     ],
+     "air moving A/C": [
+      0,
+      null,
+      null
+     ],
+     "air standing A/C": [
+      0,
+      null,
+      null
+     ],
+     "calm 0-1 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "calm 1-5 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "calm 5-30 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "calm at 1 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "calm at 5 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "calm at 30 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "lively 0-1 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "lively 1-5 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "lively 5-30 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "lively at 1 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "lively at 5 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "lively at 30 s A/C": [
+      0,
+      null,
+      null
+     ]
+    },
+    "the crank's law, the burn learnt": {
+     "air moving": [
+      94922,
+      2.04,
+      5.49
+     ],
+     "air standing": [
+      207117,
+      2.04,
+      5.06
+     ],
+     "calm 0-1 s": [
+      6420,
+      1.52,
+      4.88
+     ],
+     "calm 1-5 s": [
+      26297,
+      2.13,
+      6.08
+     ],
+     "calm 5-30 s": [
+      154876,
+      2.39,
+      6.6
+     ],
+     "calm at 1 s": [
+      1337,
+      2.27,
+      5.97
+     ],
+     "calm at 5 s": [
+      6578,
+      2.17,
+      6.45
+     ],
+     "calm at 30 s": [
+      17763,
+      2.68,
+      6.9
+     ],
+     "lively 0-1 s": [
+      3349,
+      4.97,
+      22.42
+     ],
+     "lively 1-5 s": [
+      4590,
+      12.49,
+      48.02
+     ],
+     "lively 5-30 s": [
+      3354,
+      6.98,
+      15.46
+     ],
+     "lively at 1 s": [
+      480,
+      9.83,
+      42.65
+     ],
+     "lively at 5 s": [
+      493,
+      8.71,
+      52.98
+     ],
+     "lively at 30 s": [
+      141,
+      11.36,
+      19.74
+     ],
+     "air moving A/C": [
+      0,
+      null,
+      null
+     ],
+     "air standing A/C": [
+      0,
+      null,
+      null
+     ],
+     "calm 0-1 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "calm 1-5 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "calm 5-30 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "calm at 1 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "calm at 5 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "calm at 30 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "lively 0-1 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "lively 1-5 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "lively 5-30 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "lively at 1 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "lively at 5 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "lively at 30 s A/C": [
+      0,
+      null,
+      null
+     ]
+    }
+   },
+   "141": {
+    "nothing changes": {
+     "air moving": [
+      0,
+      null,
+      null
+     ],
+     "air standing": [
+      142100,
+      2.24,
+      4.72
+     ],
+     "calm 0-1 s": [
+      4460,
+      0.47,
+      1.34
+     ],
+     "calm 1-5 s": [
+      17757,
+      0.54,
+      1.62
+     ],
+     "calm 5-30 s": [
+      110792,
+      0.75,
+      2.14
+     ],
+     "calm at 1 s": [
+      906,
+      0.63,
+      1.69
+     ],
+     "calm at 5 s": [
+      4408,
+      0.53,
+      1.52
+     ],
+     "calm at 30 s": [
+      13365,
+      0.78,
+      2.25
+     ],
+     "lively 0-1 s": [
+      0,
+      null,
+      null
+     ],
+     "lively 1-5 s": [
+      0,
+      null,
+      null
+     ],
+     "lively 5-30 s": [
+      0,
+      null,
+      null
+     ],
+     "lively at 1 s": [
+      0,
+      null,
+      null
+     ],
+     "lively at 5 s": [
+      0,
+      null,
+      null
+     ],
+     "lively at 30 s": [
+      0,
+      null,
+      null
+     ],
+     "air moving A/C": [
+      0,
+      null,
+      null
+     ],
+     "air standing A/C": [
+      0,
+      null,
+      null
+     ],
+     "calm 0-1 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "calm 1-5 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "calm 5-30 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "calm at 1 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "calm at 5 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "calm at 30 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "lively 0-1 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "lively 1-5 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "lively 5-30 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "lively at 1 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "lively at 5 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "lively at 30 s A/C": [
+      0,
+      null,
+      null
+     ]
+    },
+    "a line": {
+     "air moving": [
+      0,
+      null,
+      null
+     ],
+     "air standing": [
+      142100,
+      4.07,
+      8.25
+     ],
+     "calm 0-1 s": [
+      4460,
+      1.6,
+      3.72
+     ],
+     "calm 1-5 s": [
+      17757,
+      7.92,
+      12.94
+     ],
+     "calm 5-30 s": [
+      110792,
+      15.32,
+      19.61
+     ],
+     "calm at 1 s": [
+      906,
+      3.38,
+      5.13
+     ],
+     "calm at 5 s": [
+      4408,
+      11.93,
+      15.43
+     ],
+     "calm at 30 s": [
+      13365,
+      15.93,
+      20.28
+     ],
+     "lively 0-1 s": [
+      0,
+      null,
+      null
+     ],
+     "lively 1-5 s": [
+      0,
+      null,
+      null
+     ],
+     "lively 5-30 s": [
+      0,
+      null,
+      null
+     ],
+     "lively at 1 s": [
+      0,
+      null,
+      null
+     ],
+     "lively at 5 s": [
+      0,
+      null,
+      null
+     ],
+     "lively at 30 s": [
+      0,
+      null,
+      null
+     ],
+     "air moving A/C": [
+      0,
+      null,
+      null
+     ],
+     "air standing A/C": [
+      0,
+      null,
+      null
+     ],
+     "calm 0-1 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "calm 1-5 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "calm 5-30 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "calm at 1 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "calm at 5 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "calm at 30 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "lively 0-1 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "lively 1-5 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "lively 5-30 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "lively at 1 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "lively at 5 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "lively at 30 s A/C": [
+      0,
+      null,
+      null
+     ]
+    },
+    "the cell, taught running free": {
+     "air moving": [
+      0,
+      null,
+      null
+     ],
+     "air standing": [
+      142100,
+      3.07,
+      6.15
+     ],
+     "calm 0-1 s": [
+      4460,
+      4.0,
+      6.93
+     ],
+     "calm 1-5 s": [
+      17757,
+      6.53,
+      9.36
+     ],
+     "calm 5-30 s": [
+      110792,
+      6.15,
+      8.58
+     ],
+     "calm at 1 s": [
+      906,
+      6.08,
+      8.47
+     ],
+     "calm at 5 s": [
+      4408,
+      6.43,
+      9.17
+     ],
+     "calm at 30 s": [
+      13365,
+      6.04,
+      8.35
+     ],
+     "lively 0-1 s": [
+      0,
+      null,
+      null
+     ],
+     "lively 1-5 s": [
+      0,
+      null,
+      null
+     ],
+     "lively 5-30 s": [
+      0,
+      null,
+      null
+     ],
+     "lively at 1 s": [
+      0,
+      null,
+      null
+     ],
+     "lively at 5 s": [
+      0,
+      null,
+      null
+     ],
+     "lively at 30 s": [
+      0,
+      null,
+      null
+     ],
+     "air moving A/C": [
+      0,
+      null,
+      null
+     ],
+     "air standing A/C": [
+      0,
+      null,
+      null
+     ],
+     "calm 0-1 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "calm 1-5 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "calm 5-30 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "calm at 1 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "calm at 5 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "calm at 30 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "lively 0-1 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "lively 1-5 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "lively 5-30 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "lively at 1 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "lively at 5 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "lively at 30 s A/C": [
+      0,
+      null,
+      null
+     ]
+    },
+    "the crank's law, the twin's own burn": {
+     "air moving": [
+      0,
+      null,
+      null
+     ],
+     "air standing": [
+      142100,
+      1.52,
+      4.48
+     ],
+     "calm 0-1 s": [
+      4460,
+      1.33,
+      4.31
+     ],
+     "calm 1-5 s": [
+      17757,
+      1.8,
+      5.47
+     ],
+     "calm 5-30 s": [
+      110792,
+      2.45,
+      6.76
+     ],
+     "calm at 1 s": [
+      906,
+      2.01,
+      5.88
+     ],
+     "calm at 5 s": [
+      4408,
+      1.7,
+      4.49
+     ],
+     "calm at 30 s": [
+      13365,
+      2.63,
+      7.05
+     ],
+     "lively 0-1 s": [
+      0,
+      null,
+      null
+     ],
+     "lively 1-5 s": [
+      0,
+      null,
+      null
+     ],
+     "lively 5-30 s": [
+      0,
+      null,
+      null
+     ],
+     "lively at 1 s": [
+      0,
+      null,
+      null
+     ],
+     "lively at 5 s": [
+      0,
+      null,
+      null
+     ],
+     "lively at 30 s": [
+      0,
+      null,
+      null
+     ],
+     "air moving A/C": [
+      0,
+      null,
+      null
+     ],
+     "air standing A/C": [
+      0,
+      null,
+      null
+     ],
+     "calm 0-1 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "calm 1-5 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "calm 5-30 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "calm at 1 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "calm at 5 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "calm at 30 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "lively 0-1 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "lively 1-5 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "lively 5-30 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "lively at 1 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "lively at 5 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "lively at 30 s A/C": [
+      0,
+      null,
+      null
+     ]
+    },
+    "the crank's law, the burn learnt": {
+     "air moving": [
+      0,
+      null,
+      null
+     ],
+     "air standing": [
+      142100,
+      1.52,
+      4.48
+     ],
+     "calm 0-1 s": [
+      4460,
+      1.33,
+      4.31
+     ],
+     "calm 1-5 s": [
+      17757,
+      1.8,
+      5.47
+     ],
+     "calm 5-30 s": [
+      110792,
+      2.45,
+      6.76
+     ],
+     "calm at 1 s": [
+      906,
+      2.01,
+      5.88
+     ],
+     "calm at 5 s": [
+      4408,
+      1.7,
+      4.49
+     ],
+     "calm at 30 s": [
+      13365,
+      2.63,
+      7.05
+     ],
+     "lively 0-1 s": [
+      0,
+      null,
+      null
+     ],
+     "lively 1-5 s": [
+      0,
+      null,
+      null
+     ],
+     "lively 5-30 s": [
+      0,
+      null,
+      null
+     ],
+     "lively at 1 s": [
+      0,
+      null,
+      null
+     ],
+     "lively at 5 s": [
+      0,
+      null,
+      null
+     ],
+     "lively at 30 s": [
+      0,
+      null,
+      null
+     ],
+     "air moving A/C": [
+      0,
+      null,
+      null
+     ],
+     "air standing A/C": [
+      0,
+      null,
+      null
+     ],
+     "calm 0-1 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "calm 1-5 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "calm 5-30 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "calm at 1 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "calm at 5 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "calm at 30 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "lively 0-1 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "lively 1-5 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "lively 5-30 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "lively at 1 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "lively at 5 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "lively at 30 s A/C": [
+      0,
+      null,
+      null
+     ]
+    }
+   },
+   "142": {
+    "nothing changes": {
+     "air moving": [
+      0,
+      null,
+      null
+     ],
+     "air standing": [
+      143629,
+      2.24,
+      4.61
+     ],
+     "calm 0-1 s": [
+      4531,
+      0.44,
+      1.19
+     ],
+     "calm 1-5 s": [
+      18013,
+      0.5,
+      1.43
+     ],
+     "calm 5-30 s": [
+      112360,
+      0.75,
+      1.89
+     ],
+     "calm at 1 s": [
+      904,
+      0.41,
+      1.21
+     ],
+     "calm at 5 s": [
+      4523,
+      0.5,
+      1.48
+     ],
+     "calm at 30 s": [
+      13492,
+      0.91,
+      2.03
+     ],
+     "lively 0-1 s": [
+      0,
+      null,
+      null
+     ],
+     "lively 1-5 s": [
+      0,
+      null,
+      null
+     ],
+     "lively 5-30 s": [
+      0,
+      null,
+      null
+     ],
+     "lively at 1 s": [
+      0,
+      null,
+      null
+     ],
+     "lively at 5 s": [
+      0,
+      null,
+      null
+     ],
+     "lively at 30 s": [
+      0,
+      null,
+      null
+     ],
+     "air moving A/C": [
+      0,
+      null,
+      null
+     ],
+     "air standing A/C": [
+      0,
+      null,
+      null
+     ],
+     "calm 0-1 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "calm 1-5 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "calm 5-30 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "calm at 1 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "calm at 5 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "calm at 30 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "lively 0-1 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "lively 1-5 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "lively 5-30 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "lively at 1 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "lively at 5 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "lively at 30 s A/C": [
+      0,
+      null,
+      null
+     ]
+    },
+    "a line": {
+     "air moving": [
+      0,
+      null,
+      null
+     ],
+     "air standing": [
+      143629,
+      7.6,
+      10.43
+     ],
+     "calm 0-1 s": [
+      4531,
+      2.68,
+      4.95
+     ],
+     "calm 1-5 s": [
+      18013,
+      11.67,
+      16.05
+     ],
+     "calm 5-30 s": [
+      112360,
+      20.35,
+      24.05
+     ],
+     "calm at 1 s": [
+      904,
+      5.13,
+      6.63
+     ],
+     "calm at 5 s": [
+      4523,
+      15.66,
+      18.72
+     ],
+     "calm at 30 s": [
+      13492,
+      21.1,
+      24.48
+     ],
+     "lively 0-1 s": [
+      0,
+      null,
+      null
+     ],
+     "lively 1-5 s": [
+      0,
+      null,
+      null
+     ],
+     "lively 5-30 s": [
+      0,
+      null,
+      null
+     ],
+     "lively at 1 s": [
+      0,
+      null,
+      null
+     ],
+     "lively at 5 s": [
+      0,
+      null,
+      null
+     ],
+     "lively at 30 s": [
+      0,
+      null,
+      null
+     ],
+     "air moving A/C": [
+      0,
+      null,
+      null
+     ],
+     "air standing A/C": [
+      0,
+      null,
+      null
+     ],
+     "calm 0-1 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "calm 1-5 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "calm 5-30 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "calm at 1 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "calm at 5 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "calm at 30 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "lively 0-1 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "lively 1-5 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "lively 5-30 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "lively at 1 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "lively at 5 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "lively at 30 s A/C": [
+      0,
+      null,
+      null
+     ]
+    },
+    "the cell, taught running free": {
+     "air moving": [
+      0,
+      null,
+      null
+     ],
+     "air standing": [
+      143629,
+      5.58,
+      8.01
+     ],
+     "calm 0-1 s": [
+      4531,
+      5.92,
+      8.61
+     ],
+     "calm 1-5 s": [
+      18013,
+      9.13,
+      11.72
+     ],
+     "calm 5-30 s": [
+      112360,
+      8.33,
+      10.78
+     ],
+     "calm at 1 s": [
+      904,
+      8.51,
+      9.99
+     ],
+     "calm at 5 s": [
+      4523,
+      9.21,
+      11.54
+     ],
+     "calm at 30 s": [
+      13492,
+      8.08,
+      10.49
+     ],
+     "lively 0-1 s": [
+      0,
+      null,
+      null
+     ],
+     "lively 1-5 s": [
+      0,
+      null,
+      null
+     ],
+     "lively 5-30 s": [
+      0,
+      null,
+      null
+     ],
+     "lively at 1 s": [
+      0,
+      null,
+      null
+     ],
+     "lively at 5 s": [
+      0,
+      null,
+      null
+     ],
+     "lively at 30 s": [
+      0,
+      null,
+      null
+     ],
+     "air moving A/C": [
+      0,
+      null,
+      null
+     ],
+     "air standing A/C": [
+      0,
+      null,
+      null
+     ],
+     "calm 0-1 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "calm 1-5 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "calm 5-30 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "calm at 1 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "calm at 5 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "calm at 30 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "lively 0-1 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "lively 1-5 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "lively 5-30 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "lively at 1 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "lively at 5 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "lively at 30 s A/C": [
+      0,
+      null,
+      null
+     ]
+    },
+    "the crank's law, the twin's own burn": {
+     "air moving": [
+      0,
+      null,
+      null
+     ],
+     "air standing": [
+      143629,
+      3.72,
+      6.04
+     ],
+     "calm 0-1 s": [
+      4531,
+      1.63,
+      4.56
+     ],
+     "calm 1-5 s": [
+      18013,
+      2.43,
+      5.95
+     ],
+     "calm 5-30 s": [
+      112360,
+      3.08,
+      7.42
+     ],
+     "calm at 1 s": [
+      904,
+      2.36,
+      6.06
+     ],
+     "calm at 5 s": [
+      4523,
+      2.61,
+      5.91
+     ],
+     "calm at 30 s": [
+      13492,
+      3.58,
+      8.56
+     ],
+     "lively 0-1 s": [
+      0,
+      null,
+      null
+     ],
+     "lively 1-5 s": [
+      0,
+      null,
+      null
+     ],
+     "lively 5-30 s": [
+      0,
+      null,
+      null
+     ],
+     "lively at 1 s": [
+      0,
+      null,
+      null
+     ],
+     "lively at 5 s": [
+      0,
+      null,
+      null
+     ],
+     "lively at 30 s": [
+      0,
+      null,
+      null
+     ],
+     "air moving A/C": [
+      0,
+      null,
+      null
+     ],
+     "air standing A/C": [
+      0,
+      null,
+      null
+     ],
+     "calm 0-1 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "calm 1-5 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "calm 5-30 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "calm at 1 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "calm at 5 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "calm at 30 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "lively 0-1 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "lively 1-5 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "lively 5-30 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "lively at 1 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "lively at 5 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "lively at 30 s A/C": [
+      0,
+      null,
+      null
+     ]
+    },
+    "the crank's law, the burn learnt": {
+     "air moving": [
+      0,
+      null,
+      null
+     ],
+     "air standing": [
+      143629,
+      3.72,
+      6.04
+     ],
+     "calm 0-1 s": [
+      4531,
+      1.63,
+      4.56
+     ],
+     "calm 1-5 s": [
+      18013,
+      2.43,
+      5.94
+     ],
+     "calm 5-30 s": [
+      112360,
+      3.08,
+      7.42
+     ],
+     "calm at 1 s": [
+      904,
+      2.36,
+      6.06
+     ],
+     "calm at 5 s": [
+      4523,
+      2.61,
+      5.92
+     ],
+     "calm at 30 s": [
+      13492,
+      3.56,
+      8.58
+     ],
+     "lively 0-1 s": [
+      0,
+      null,
+      null
+     ],
+     "lively 1-5 s": [
+      0,
+      null,
+      null
+     ],
+     "lively 5-30 s": [
+      0,
+      null,
+      null
+     ],
+     "lively at 1 s": [
+      0,
+      null,
+      null
+     ],
+     "lively at 5 s": [
+      0,
+      null,
+      null
+     ],
+     "lively at 30 s": [
+      0,
+      null,
+      null
+     ],
+     "air moving A/C": [
+      0,
+      null,
+      null
+     ],
+     "air standing A/C": [
+      0,
+      null,
+      null
+     ],
+     "calm 0-1 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "calm 1-5 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "calm 5-30 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "calm at 1 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "calm at 5 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "calm at 30 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "lively 0-1 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "lively 1-5 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "lively 5-30 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "lively at 1 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "lively at 5 s A/C": [
+      0,
+      null,
+      null
+     ],
+     "lively at 30 s A/C": [
+      0,
+      null,
+      null
+     ]
+    }
+   }
+  },
+  "passes": {
+   "136": {
+    "all": 495000,
+    "forced": 189881,
+    "scored": 260524,
+    "lost": 44595,
+    "ac": 0,
+    "runs": 165
+   },
+   "137": {
+    "all": 225000,
+    "forced": 47562,
+    "scored": 151111,
+    "lost": 26327,
+    "ac": 0,
+    "runs": 75
+   },
+   "138": {
+    "all": 162000,
+    "forced": 0,
+    "scored": 137642,
+    "lost": 24358,
+    "ac": 0,
+    "runs": 54
+   },
+   "140": {
+    "all": 354000,
+    "forced": 120618,
+    "scored": 198886,
+    "lost": 34496,
+    "ac": 0,
+    "runs": 118
+   },
+   "141": {
+    "all": 156000,
+    "forced": 0,
+    "scored": 133009,
+    "lost": 22991,
+    "ac": 0,
+    "runs": 52
+   },
+   "142": {
+    "all": 159000,
+    "forced": 0,
+    "scored": 134904,
+    "lost": 24096,
+    "ac": 0,
+    "runs": 53
+   }
+  },
+  "pooled": {
+   "nothing changes": {
+    "air moving": [
+     270296,
+     26.45,
+     144.12
+    ],
+    "air standing": [
+     1072111,
+     2.37,
+     5.49
+    ],
+    "calm 0-1 s": [
+     33537,
+     0.54,
+     1.53
+    ],
+    "calm 1-5 s": [
+     135491,
+     0.62,
+     1.75
+    ],
+    "calm 5-30 s": [
+     826218,
+     0.81,
+     2.27
+    ],
+    "calm at 1 s": [
+     6814,
+     0.64,
+     1.68
+    ],
+    "calm at 5 s": [
+     33862,
+     0.64,
+     1.97
+    ],
+    "calm at 30 s": [
+     97018,
+     0.87,
+     2.36
+    ],
+    "lively 0-1 s": [
+     8489,
+     6.06,
+     34.67
+    ],
+    "lively 1-5 s": [
+     8766,
+     26.91,
+     73.94
+    ],
+    "lively 5-30 s": [
+     3575,
+     30.67,
+     75.84
+    ],
+    "lively at 1 s": [
+     1147,
+     18.5,
+     48.99
+    ],
+    "lively at 5 s": [
+     733,
+     28.36,
+     108.09
+    ],
+    "lively at 30 s": [
+     141,
+     43.3,
+     78.23
+    ],
+    "air moving A/C": [
+     0,
+     null,
+     null
+    ],
+    "air standing A/C": [
+     0,
+     null,
+     null
+    ],
+    "calm 0-1 s A/C": [
+     0,
+     null,
+     null
+    ],
+    "calm 1-5 s A/C": [
+     0,
+     null,
+     null
+    ],
+    "calm 5-30 s A/C": [
+     0,
+     null,
+     null
+    ],
+    "calm at 1 s A/C": [
+     0,
+     null,
+     null
+    ],
+    "calm at 5 s A/C": [
+     0,
+     null,
+     null
+    ],
+    "calm at 30 s A/C": [
+     0,
+     null,
+     null
+    ],
+    "lively 0-1 s A/C": [
+     0,
+     null,
+     null
+    ],
+    "lively 1-5 s A/C": [
+     0,
+     null,
+     null
+    ],
+    "lively 5-30 s A/C": [
+     0,
+     null,
+     null
+    ],
+    "lively at 1 s A/C": [
+     0,
+     null,
+     null
+    ],
+    "lively at 5 s A/C": [
+     0,
+     null,
+     null
+    ],
+    "lively at 30 s A/C": [
+     0,
+     null,
+     null
+    ]
+   },
+   "a line": {
+    "air moving": [
+     270296,
+     4.73,
+     15.82
+    ],
+    "air standing": [
+     1072111,
+     3.9,
+     9.34
+    ],
+    "calm 0-1 s": [
+     33537,
+     1.01,
+     3.29
+    ],
+    "calm 1-5 s": [
+     135491,
+     3.62,
+     11.71
+    ],
+    "calm 5-30 s": [
+     826218,
+     6.31,
+     19.65
+    ],
+    "calm at 1 s": [
+     6814,
+     1.94,
+     5.04
+    ],
+    "calm at 5 s": [
+     33862,
+     5.15,
+     15.37
+    ],
+    "calm at 30 s": [
+     97018,
+     6.5,
+     20.45
+    ],
+    "lively 0-1 s": [
+     8489,
+     5.2,
+     21.93
+    ],
+    "lively 1-5 s": [
+     8766,
+     18.17,
+     45.72
+    ],
+    "lively 5-30 s": [
+     3575,
+     14.66,
+     54.72
+    ],
+    "lively at 1 s": [
+     1147,
+     14.6,
+     31.99
+    ],
+    "lively at 5 s": [
+     733,
+     16.98,
+     42.81
+    ],
+    "lively at 30 s": [
+     141,
+     45.91,
+     78.55
+    ],
+    "air moving A/C": [
+     0,
+     null,
+     null
+    ],
+    "air standing A/C": [
+     0,
+     null,
+     null
+    ],
+    "calm 0-1 s A/C": [
+     0,
+     null,
+     null
+    ],
+    "calm 1-5 s A/C": [
+     0,
+     null,
+     null
+    ],
+    "calm 5-30 s A/C": [
+     0,
+     null,
+     null
+    ],
+    "calm at 1 s A/C": [
+     0,
+     null,
+     null
+    ],
+    "calm at 5 s A/C": [
+     0,
+     null,
+     null
+    ],
+    "calm at 30 s A/C": [
+     0,
+     null,
+     null
+    ],
+    "lively 0-1 s A/C": [
+     0,
+     null,
+     null
+    ],
+    "lively 1-5 s A/C": [
+     0,
+     null,
+     null
+    ],
+    "lively 5-30 s A/C": [
+     0,
+     null,
+     null
+    ],
+    "lively at 1 s A/C": [
+     0,
+     null,
+     null
+    ],
+    "lively at 5 s A/C": [
+     0,
+     null,
+     null
+    ],
+    "lively at 30 s A/C": [
+     0,
+     null,
+     null
+    ]
+   },
+   "the cell, taught running free": {
+    "air moving": [
+     270296,
+     2.12,
+     6.08
+    ],
+    "air standing": [
+     1072111,
+     2.78,
+     6.12
+    ],
+    "calm 0-1 s": [
+     33537,
+     1.14,
+     6.11
+    ],
+    "calm 1-5 s": [
+     135491,
+     1.84,
+     9.11
+    ],
+    "calm 5-30 s": [
+     826218,
+     1.67,
+     8.14
+    ],
+    "calm at 1 s": [
+     6814,
+     1.59,
+     8.43
+    ],
+    "calm at 5 s": [
+     33862,
+     1.86,
+     8.95
+    ],
+    "calm at 30 s": [
+     97018,
+     1.61,
+     7.91
+    ],
+    "lively 0-1 s": [
+     8489,
+     2.93,
+     12.13
+    ],
+    "lively 1-5 s": [
+     8766,
+     7.6,
+     24.95
+    ],
+    "lively 5-30 s": [
+     3575,
+     19.55,
+     31.26
+    ],
+    "lively at 1 s": [
+     1147,
+     5.95,
+     22.18
+    ],
+    "lively at 5 s": [
+     733,
+     6.61,
+     29.31
+    ],
+    "lively at 30 s": [
+     141,
+     17.38,
+     23.25
+    ],
+    "air moving A/C": [
+     0,
+     null,
+     null
+    ],
+    "air standing A/C": [
+     0,
+     null,
+     null
+    ],
+    "calm 0-1 s A/C": [
+     0,
+     null,
+     null
+    ],
+    "calm 1-5 s A/C": [
+     0,
+     null,
+     null
+    ],
+    "calm 5-30 s A/C": [
+     0,
+     null,
+     null
+    ],
+    "calm at 1 s A/C": [
+     0,
+     null,
+     null
+    ],
+    "calm at 5 s A/C": [
+     0,
+     null,
+     null
+    ],
+    "calm at 30 s A/C": [
+     0,
+     null,
+     null
+    ],
+    "lively 0-1 s A/C": [
+     0,
+     null,
+     null
+    ],
+    "lively 1-5 s A/C": [
+     0,
+     null,
+     null
+    ],
+    "lively 5-30 s A/C": [
+     0,
+     null,
+     null
+    ],
+    "lively at 1 s A/C": [
+     0,
+     null,
+     null
+    ],
+    "lively at 5 s A/C": [
+     0,
+     null,
+     null
+    ],
+    "lively at 30 s A/C": [
+     0,
+     null,
+     null
+    ]
+   },
+   "the crank's law, the twin's own burn": {
+    "air moving": [
+     270296,
+     2.2,
+     6.11
+    ],
+    "air standing": [
+     1072111,
+     2.04,
+     5.66
+    ],
+    "calm 0-1 s": [
+     33537,
+     1.55,
+     4.62
+    ],
+    "calm 1-5 s": [
+     135491,
+     2.03,
+     5.66
+    ],
+    "calm 5-30 s": [
+     826218,
+     2.49,
+     6.79
+    ],
+    "calm at 1 s": [
+     6814,
+     2.26,
+     5.89
+    ],
+    "calm at 5 s": [
+     33862,
+     2.08,
+     5.98
+    ],
+    "calm at 30 s": [
+     97018,
+     2.78,
+     7.11
+    ],
+    "lively 0-1 s": [
+     8489,
+     12.89,
+     46.82
+    ],
+    "lively 1-5 s": [
+     8766,
+     13.16,
+     84.11
+    ],
+    "lively 5-30 s": [
+     3575,
+     13.79,
+     23.92
+    ],
+    "lively at 1 s": [
+     1147,
+     28.42,
+     72.84
+    ],
+    "lively at 5 s": [
+     733,
+     13.57,
+     34.35
+    ],
+    "lively at 30 s": [
+     141,
+     42.66,
+     59.94
+    ],
+    "air moving A/C": [
+     0,
+     null,
+     null
+    ],
+    "air standing A/C": [
+     0,
+     null,
+     null
+    ],
+    "calm 0-1 s A/C": [
+     0,
+     null,
+     null
+    ],
+    "calm 1-5 s A/C": [
+     0,
+     null,
+     null
+    ],
+    "calm 5-30 s A/C": [
+     0,
+     null,
+     null
+    ],
+    "calm at 1 s A/C": [
+     0,
+     null,
+     null
+    ],
+    "calm at 5 s A/C": [
+     0,
+     null,
+     null
+    ],
+    "calm at 30 s A/C": [
+     0,
+     null,
+     null
+    ],
+    "lively 0-1 s A/C": [
+     0,
+     null,
+     null
+    ],
+    "lively 1-5 s A/C": [
+     0,
+     null,
+     null
+    ],
+    "lively 5-30 s A/C": [
+     0,
+     null,
+     null
+    ],
+    "lively at 1 s A/C": [
+     0,
+     null,
+     null
+    ],
+    "lively at 5 s A/C": [
+     0,
+     null,
+     null
+    ],
+    "lively at 30 s A/C": [
+     0,
+     null,
+     null
+    ]
+   },
+   "the crank's law, the burn learnt": {
+    "air moving": [
+     270296,
+     2.19,
+     6.09
+    ],
+    "air standing": [
+     1072111,
+     2.03,
+     5.65
+    ],
+    "calm 0-1 s": [
+     33537,
+     1.51,
+     4.4
+    ],
+    "calm 1-5 s": [
+     135491,
+     2.0,
+     5.4
+    ],
+    "calm 5-30 s": [
+     826218,
+     2.47,
+     6.69
+    ],
+    "calm at 1 s": [
+     6814,
+     2.2,
+     5.59
+    ],
+    "calm at 5 s": [
+     33862,
+     2.06,
+     5.78
+    ],
+    "calm at 30 s": [
+     97018,
+     2.77,
+     7.08
+    ],
+    "lively 0-1 s": [
+     8489,
+     5.33,
+     31.4
+    ],
+    "lively 1-5 s": [
+     8766,
+     11.94,
+     56.26
+    ],
+    "lively 5-30 s": [
+     3575,
+     7.0,
+     15.8
+    ],
+    "lively at 1 s": [
+     1147,
+     9.98,
+     45.15
+    ],
+    "lively at 5 s": [
+     733,
+     9.11,
+     27.24
+    ],
+    "lively at 30 s": [
+     141,
+     11.36,
+     19.74
+    ],
+    "air moving A/C": [
+     0,
+     null,
+     null
+    ],
+    "air standing A/C": [
+     0,
+     null,
+     null
+    ],
+    "calm 0-1 s A/C": [
+     0,
+     null,
+     null
+    ],
+    "calm 1-5 s A/C": [
+     0,
+     null,
+     null
+    ],
+    "calm 5-30 s A/C": [
+     0,
+     null,
+     null
+    ],
+    "calm at 1 s A/C": [
+     0,
+     null,
+     null
+    ],
+    "calm at 5 s A/C": [
+     0,
+     null,
+     null
+    ],
+    "calm at 30 s A/C": [
+     0,
+     null,
+     null
+    ],
+    "lively 0-1 s A/C": [
+     0,
+     null,
+     null
+    ],
+    "lively 1-5 s A/C": [
+     0,
+     null,
+     null
+    ],
+    "lively 5-30 s A/C": [
+     0,
+     null,
+     null
+    ],
+    "lively at 1 s A/C": [
+     0,
+     null,
+     null
+    ],
+    "lively at 5 s A/C": [
+     0,
+     null,
+     null
+    ],
+    "lively at 30 s A/C": [
+     0,
+     null,
+     null
+    ]
+   }
+  },
+  "equal": {
+   "nothing changes": {
+    "air moving": 24.13,
+    "air standing": 2.38,
+    "calm 0-1 s": 0.55,
+    "calm 1-5 s": 0.62,
+    "calm 5-30 s": 0.81,
+    "lively 0-1 s": 5.06,
+    "lively 1-5 s": 29.03,
+    "lively 5-30 s": 27.53
+   },
+   "a line": {
+    "air moving": 4.78,
+    "air standing": 4.27,
+    "calm 0-1 s": 1.27,
+    "calm 1-5 s": 5.11,
+    "calm 5-30 s": 9.1,
+    "lively 0-1 s": 5.02,
+    "lively 1-5 s": 15.48,
+    "lively 5-30 s": 14.44
+   },
+   "the cell, taught running free": {
+    "air moving": 2.32,
+    "air standing": 3.06,
+    "calm 0-1 s": 2.27,
+    "calm 1-5 s": 3.54,
+    "calm 5-30 s": 3.23,
+    "lively 0-1 s": 2.85,
+    "lively 1-5 s": 6.4,
+    "lively 5-30 s": 22.53
+   },
+   "the crank's law, the twin's own burn": {
+    "air moving": 2.4,
+    "air standing": 2.25,
+    "calm 0-1 s": 1.54,
+    "calm 1-5 s": 2.04,
+    "calm 5-30 s": 2.53,
+    "lively 0-1 s": 11.95,
+    "lively 1-5 s": 12.04,
+    "lively 5-30 s": 15.11
+   },
+   "the crank's law, the burn learnt": {
+    "air moving": 2.4,
+    "air standing": 2.25,
+    "calm 0-1 s": 1.51,
+    "calm 1-5 s": 2.01,
+    "calm 5-30 s": 2.52,
+    "lively 0-1 s": 5.33,
+    "lively 1-5 s": 11.4,
+    "lively 5-30 s": 6.98
+   }
+  },
+  "rules": {
+   "calm 0-1 s": {
+    "the cell, taught running free | nothing changes": [
+     "loses",
+     0,
+     6
+    ],
+    "the cell, taught running free | a line": [
+     "nothing shown",
+     2,
+     6
+    ],
+    "the crank's law, the burn learnt | the crank's law, the twin's own burn": [
+     "nothing shown",
+     2,
+     6
+    ],
+    "the crank's law, the burn learnt | the cell, taught running free": [
+     "nothing shown",
+     3,
+     6
+    ],
+    "the crank's law, the burn learnt | nothing changes": [
+     "loses",
+     0,
+     6
+    ],
+    "the crank's law, the twin's own burn | nothing changes": [
+     "loses",
+     0,
+     6
+    ]
+   },
+   "calm 1-5 s": {
+    "the cell, taught running free | nothing changes": [
+     "loses",
+     0,
+     6
+    ],
+    "the cell, taught running free | a line": [
+     "gains",
+     6,
+     6
+    ],
+    "the crank's law, the burn learnt | the crank's law, the twin's own burn": [
+     "nothing shown",
+     2,
+     6
+    ],
+    "the crank's law, the burn learnt | the cell, taught running free": [
+     "nothing shown",
+     3,
+     6
+    ],
+    "the crank's law, the burn learnt | nothing changes": [
+     "loses",
+     0,
+     6
+    ],
+    "the crank's law, the twin's own burn | nothing changes": [
+     "loses",
+     0,
+     6
+    ]
+   },
+   "calm 5-30 s": {
+    "the cell, taught running free | nothing changes": [
+     "loses",
+     2,
+     6
+    ],
+    "the cell, taught running free | a line": [
+     "gains",
+     6,
+     6
+    ],
+    "the crank's law, the burn learnt | the crank's law, the twin's own burn": [
+     "nothing shown",
+     2,
+     6
+    ],
+    "the crank's law, the burn learnt | the cell, taught running free": [
+     "nothing shown",
+     2,
+     6
+    ],
+    "the crank's law, the burn learnt | nothing changes": [
+     "loses",
+     0,
+     6
+    ],
+    "the crank's law, the twin's own burn | nothing changes": [
+     "loses",
+     0,
+     6
+    ]
+   },
+   "lively 0-1 s": {
+    "the cell, taught running free | nothing changes": [
+     "gains",
+     2,
+     3
+    ],
+    "the cell, taught running free | a line": [
+     "gains",
+     3,
+     3
+    ],
+    "the crank's law, the burn learnt | the crank's law, the twin's own burn": [
+     "gains",
+     3,
+     3
+    ],
+    "the crank's law, the burn learnt | the cell, taught running free": [
+     "loses",
+     0,
+     3
+    ],
+    "the crank's law, the burn learnt | nothing changes": [
+     "gains",
+     2,
+     3
+    ],
+    "the crank's law, the twin's own burn | nothing changes": [
+     "loses",
+     0,
+     3
+    ]
+   },
+   "lively 1-5 s": {
+    "the cell, taught running free | nothing changes": [
+     "gains",
+     3,
+     3
+    ],
+    "the cell, taught running free | a line": [
+     "gains",
+     3,
+     3
+    ],
+    "the crank's law, the burn learnt | the crank's law, the twin's own burn": [
+     "gains",
+     2,
+     3
+    ],
+    "the crank's law, the burn learnt | the cell, taught running free": [
+     "loses",
+     0,
+     3
+    ],
+    "the crank's law, the burn learnt | nothing changes": [
+     "gains",
+     3,
+     3
+    ],
+    "the crank's law, the twin's own burn | nothing changes": [
+     "nothing shown",
+     3,
+     3
+    ]
+   },
+   "lively 5-30 s": {
+    "the cell, taught running free | nothing changes": [
+     "too few captures",
+     1,
+     1
+    ],
+    "the cell, taught running free | a line": [
+     "too few captures",
+     0,
+     1
+    ],
+    "the crank's law, the burn learnt | the crank's law, the twin's own burn": [
+     "too few captures",
+     1,
+     1
+    ],
+    "the crank's law, the burn learnt | the cell, taught running free": [
+     "too few captures",
+     1,
+     1
+    ],
+    "the crank's law, the burn learnt | nothing changes": [
+     "too few captures",
+     1,
+     1
+    ],
+    "the crank's law, the twin's own burn | nothing changes": [
+     "too few captures",
+     1,
+     1
+    ]
+   }
+  }
+ },
+ "touch": {
+  "captures": [
+   136,
+   137,
+   138,
+   140,
+   141,
+   142
+  ],
+  "touches": 5,
+  "the car": [
+   1756,
+   1699,
+   1769,
+   2105,
+   1820
+  ],
+  "peak_miss_pct": {
+   "the cell, taught running free": 32.2,
+   "the crank's law, the twin's own burn": 3.6,
+   "the crank's law, the burn learnt": 2.9
+  },
+  "the cell, taught running free": [
+   1146,
+   1117,
+   1199,
+   1623,
+   1513
+  ],
+  "the crank's law, the twin's own burn": [
+   1693,
+   1679,
+   1757,
+   2363,
+   2054
+  ],
+  "the crank's law, the burn learnt": [
+   1692,
+   1701,
+   1739,
+   2165,
+   1960
+  ],
+  "S2": "holds"
+ },
+ "burn": {
+  "captures": [
+   140,
+   141,
+   142
+  ],
+  "half_turns": {
+   "140": 45655,
+   "141": 41791,
+   "142": 42558
+  },
+  "line_slopes": [
+   -0.01999999999999913,
+   -0.3449999999999995,
+   -0.23999999999999938
+  ],
+  "the network": {
+   "140": [
+    -0.186,
+    -0.134,
+    0.037
+   ],
+   "141": [
+    0.017,
+    0.055,
+    0.003
+   ],
+   "142": [
+    -0.085,
+    0.126,
+    0.001
+   ],
+   "all": [
+    -0.088,
+    0.012,
+    0.014
+   ]
+  },
+  "doubt": {
+   "140": [
+    0.217,
+    0.034,
+    0.019
+   ],
+   "141": [
+    0.369,
+    0.053,
+    0.043
+   ],
+   "142": [
+    0.327,
+    0.049,
+    0.02
+   ],
+   "all": [
+    0.293,
+    0.029,
+    0.021
+   ]
+  },
+  "a line in the controller alone": {
+   "140": [
+    0.022,
+    -0.017,
+    0.036
+   ],
+   "141": [
+    0.135,
+    0.067,
+    0.024
+   ],
+   "142": [
+    0.21,
+    0.125,
+    0.034
+   ],
+   "all": [
+    0.12,
+    0.056,
+    0.031
+   ]
+  },
+  "rules": {
+   "spread": [
+    "does not hold",
+    "no more than the line"
+   ],
+   "weak": [
+    "holds",
+    "no more than the line"
+   ],
+   "fall": [
+    "holds",
+    "no more than the line"
+   ]
+  }
+ },
+ "order": {
+  "capture": 142,
+  "pairs": 32,
+  "links": {
+   "the probe's answer: the controller's mean": {
+    "read": 0.075,
+    "error": 0.062,
+    "rivals": {
+     "the crossings alone": 0.07,
+     "the twin's probe": 0.53,
+     "the desk's probe, the image's own program": 0.42
+    },
+    "errors_off": {
+     "the crossings alone": 0.1,
+     "the twin's probe": 7.3,
+     "the desk's probe, the image's own program": 5.6
+    },
+    "told_apart": [
+     [
+      "the crossings alone",
+      "the twin's probe"
+     ],
+     [
+      "the crossings alone",
+      "the desk's probe, the image's own program"
+     ]
+    ]
+   },
+   "the weak strokes for that shift (falls over 8 rpm)": {
+    "read": 38.925,
+    "error": 19.957,
+    "rivals": {
+     "the network": -2.004,
+     "no network": 0.0,
+     "the network on the twin's probe": -14.41
+    },
+    "errors_off": {
+     "the network": 2.1,
+     "no network": 2.0,
+     "the network on the twin's probe": 2.7
+    },
+    "told_apart": []
+   },
+   "the steadiness for that shift (the steps' scatter)": {
+    "read": 1.115,
+    "error": 1.562,
+    "rivals": {
+     "the network": -0.125,
+     "no network": 0.0,
+     "the network on the twin's probe": -0.99
+    },
+    "errors_off": {
+     "the network": 0.8,
+     "no network": 0.7,
+     "the network on the twin's probe": 1.3
+    },
+    "told_apart": []
+   },
+   "IdleHealth": {
+    "read": 1.143,
+    "error": 4.228,
+    "rivals": {
+     "the twin with the network, its own probe": 0.58,
+     "nothing moves": 0.0
+    },
+    "errors_off": {
+     "the twin with the network, its own probe": 0.1,
+     "nothing moves": 0.3
+    },
+    "told_apart": []
+   },
+   "the ECU's misfires": {
+    "read": -54.403,
+    "error": 33.333,
+    "rivals": {
+     "the twin with the network, its own probe": -9.2,
+     "nothing moves": 0.0
+    },
+    "errors_off": {
+     "the twin with the network, its own probe": 1.4,
+     "nothing moves": 1.6
+    },
+    "told_apart": []
+   },
+   "the slow swing": {
+    "read": 2.756,
+    "error": 4.751,
+    "rivals": {
+     "the twin with the network, its own probe": 2.41,
+     "nothing moves": 0.0
+    },
+    "errors_off": {
+     "the twin with the network, its own probe": 0.1,
+     "nothing moves": 0.6
+    },
+    "told_apart": []
+   }
+  }
+ }
+}

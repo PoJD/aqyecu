@@ -90,9 +90,9 @@ maintainer decides; a disputed finding keeps both views until he does.
 | A017.2 | accepted; the loss applied to releases 2 and 3 too | 21/12/2026 late night | `tools/ecuframe.py`, `tools/livepage.py`, `tools/livepage.html`; their tests; `ecu/README.md` *Reading its captures* |
 | A017.3 | accepted | 21/12/2026 late night | `tools/probecyl.py` (`held_bytes`, `stop_rows`, `write_table`), `tools/test_probecyl.py` |
 | A018 (conditional GO for release 6; no finding) | accepted; written and driven the same night — the drives beyond its clearance, the owner's decision | 22/12/2026 | `ecu/README.md` *Read on the car*; `open.md` S1; `plan.md` |
-| A019.1 | accepted | 27/12/2026 | `lab/airnet.py` (`candidates`, `counts`, `MapIntake`, `held`), `lab/air-net.json`, `lab/held.py` (A1, A2), `lab/test_airnet.py`, `lab/test_held.py`; `lab/README.md` *Step 2*, *Held to captures they never saw* |
-| A019.2 | accepted; **the four held-out captures are what the models were developed on** (added here) | 27/12/2026 | `lab/held.py` (`FROZEN`, `speed`, `touch`; S1, S2), `lab/engine.py` (`missed`), `lab/test_held.py`; `lab/README.md` *Step 3*, *Held to captures they never saw*; `docs/proposals.md` F15 |
-| A019.3 | accepted | 27/12/2026 | `lab/held.py` (`burn`, `Controller`, `order`; B1, B2), `lab/test_held.py`; `lab/README.md` *Step 5*, *Held to captures they never saw*; `open.md` S1 *The probe's threshold tried* |
+| A019.1 | accepted; **on the new captures A1 stands against a map of cells, and against a map read between its points the network is a draw** (read after the score) | 27/12/2026 | `lab/airnet.py` (`candidates`, `counts`, `MapIntake`, `held`, `MapLines`), `lab/air-net.json`, `lab/held.py` (A1, A2, `air_after`), `lab/held.json`, `lab/test_airnet.py`, `lab/test_held.py`; `lab/README.md` *Step 2*, *Held to captures they never saw* |
+| A019.2 | accepted; **the four held-out captures are what the models were developed on** (added here); **on the new ones the hybrid's touch holds, the cell's 11 % after five seconds is not shown and the cell drifts at release 13's hot idle** | 27/12/2026 | `lab/held.py` (`FROZEN`, `speed`, `touch`; S1, S2), `lab/held.json`, `lab/engine.py` (`missed`), `lab/test_held.py`; `lab/README.md` *Step 3*, *Held to captures they never saw*; `docs/proposals.md` F15 |
+| A019.3 | accepted; **on release 13's stops the burn's network is worth no more than a line of three numbers** | 27/12/2026 | `lab/held.py` (`burn`, `Controller`, `order`; B1, B2), `lab/held.json`, `lab/test_held.py`; `lab/README.md` *Step 5*, *Held to captures they never saw*; `open.md` S1 *The probe's threshold tried* |
 
 ---
 
@@ -2876,7 +2876,8 @@ contributed after balancing is unverified.
   network had over the map was the intake air, not its shape** — the
   finding, shown. The shape is worth something at part throttle (2.0
   for 4.8 %) and in the tail (the 90th percentile over all rows 5.1 for
-  7.3 %). The quadratic and the line had all three inputs from the
+  7.3 %) — **against cells, and no further: *The score on the new
+  captures*, below, takes this back.** The quadratic and the line had all three inputs from the
   first, which the review does not say; they are far behind for another
   reason.
 - **The rare regimes** (`python lab/airnet.py held`: the median and the
@@ -3007,5 +3008,99 @@ a seventh of the twin's; `open.md`, *The probe's threshold tried*.
 
 ### The score on the new captures
 
-Not read as this is written: the rules above are this commit, the score
-the next.
+**Read 27/12/2026, after the rules**: they reached `main` as
+[`ecc1819`](https://github.com/PoJD/aqyecu/commit/ecc1819), `python
+lab/held.py all --write` was run after it (with the tables of `117` to
+`142` in `LAB_TABLES`), and a second run gave every figure again.
+`lab/held.json` keeps them; `lab/test_held.py` holds the file to the
+frozen weights, to the captures named and to the rules on its own
+figures. 108,234 steady rows of the air; 517 free runs, 1.02 million
+scored passes; five touches; 130,004 half turns.
+
+| rule | verdict | the figures |
+|---|---|---|
+| A1, the air against a map with the intake air | **stands** at the idle, at part throttle and over all; open: two captures with a voice, too few | every capture one voice: the idle 2.3 for 4.0 % (6 of 6), part throttle 2.0 for 5.3 (3 of 3), open 3.2 for 4.2 (2 of 2), all 2.2 for 4.1 (6 of 6); every row together 2.0 · 5.4 for 3.5 · 8.6 |
+| A2, 41 weights or 353 | **the 41 stay** | six starts: 2.15 to 3.01 %, the mean 2.42; the 353: 2.28 to 4.64, the mean 2.96 |
+| S1, a calm idle | **nobody gains on "nothing changes"**; the cell and the law both lose to it in all three bands | 5–30 s: nothing changes 0.8 %, the law 2.5, the cell 3.2, a line 9.1 |
+| S1, lively, the first five seconds (three captures with a voice) | the cell **gains** on "nothing changes" and on a line; the hybrid **gains** on the physics and on "nothing changes" (in the first second on the count alone: the means are a draw) and **loses** to the cell; the physics **loses** to "nothing changes" in the first second | 0–1 s: 5.1, the cell 2.9, the hybrid 5.3, the physics 11.9; 1–5 s: 29.0, 6.4, 11.4, 12.0 |
+| S1, lively, 5–30 s | **too few captures**: `140` alone has 300 scored passes of it | on `140`: nothing changes 27.5, the cell 22.5, the physics 15.1, the hybrid 7.0 |
+| S2, the standing touches | **holds**, five touches on `140` | the peak missed by 2.9 % (hybrid), 3.6 (physics), 32.2 (the cell) |
+| B1, the burn's network on stops it never saw | the spread **does not hold**; the weak strokes and the falls **hold by their sign alone** | over all: −0.09 ± 0.29, +0.01 ± 0.03, +0.01 ± 0.02 thousandths of a nat a half turn (the left-out captures: +0.35, +0.25, +0.26) |
+| B2, worth its 107 weights | **no, for none of the three** | the line of three numbers: +0.12, +0.06, +0.03 |
+
+**What did not come out as this response had it, and is corrected.**
+
+- **A019.1, "the shape is worth something at part throttle"**: it was
+  the cells' steps. *Read after the score, no part of A1, and so no
+  verdict*: A1's rival answers one value over a whole cell, and the ECU
+  reads a map between its breakpoints. Read that way, with the same one
+  slope by the intake air (`airnet.MapLines`; 150 points a row reaches
+  and a slope, fitted by least squares; `python lab/airnet.py held 136
+  137 138 140 141 142 --lines`), the map misses by 2.4 % for the
+  network's 2.2 — the idle 2.5 for 2.3 (the network the lower on 4 of
+  6), part throttle 1.8 for 2.0 (0 of 3), open 3.4 for 3.2 (2 of 2) —
+  and on the four developed on by 2.0 for 2.2 (the network the lower on
+  one). One fit, its tie between neighbouring points tried at no other
+  value. **The review's doubt of "better than a map" stands**: the
+  network is as good as a map of the same inputs read the ECU's way,
+  with 41 numbers for 151, and `lab/README.md`, *Step 2*, says that now.
+  On `141` and `142`, wholly outside the intake air learnt from (51 to
+  66 °C), the network held at its 42 °C has 1.6 and 3.7 %, the map read
+  between points 2.3 and 2.7; its slope, −0.32 % of the air a °C, is the
+  gas law's.
+- **A019.2, the cell at a calm idle**: 0.6 to 2.0 % off five to thirty
+  seconds on in four captures, **6.2 % on `141` and 8.3 on `142`**
+  (release 13's hot stops: every calm pass over the 42 °C of intake air
+  the cell was shown, the plate at 2.6 to 3.0° for 2.2, the supply at
+  12.9 V for 13.2), where "nothing changes" has 0.8 and the written law
+  2.5 and 3.1. `137`, as hot for most of its stop, has a third of it:
+  which of the three it is was not looked for. The review's caution —
+  recorded commands convey the controller's response — in its plainest
+  form: the learnt regulator does not carry to an idle its captures did
+  not hold.
+- **A019.2, the lively passes after five seconds**: step 3's 11.0 % is
+  not shown. 3,354 of the 3,575 such passes are `140`'s, where the cell
+  is 22.5 % off and the hybrid 7.0; on `136`'s 139 and `137`'s 82 it is
+  the other way about.
+- **A019.2, the touches**: the hybrid's peak holds on touches it was
+  not chosen on (2.9 %; 3.2 on `134`'s), and it is back under 1,000 rpm
+  a quarter of a second off the car's. It falls to 614 to 750 rpm after,
+  where the car held 789 to 820 — as on `134`, and for the reason the
+  review gives: on a recording nobody opens the plate for the model's
+  own fall. **The closed loop — `desk.py touch IMAGE 140`, an image's own
+  program on the same five touches — was not run**: it wants the owner's
+  image and side file, and is the next check of the kind the review asks
+  for.
+- **A019.3, the burn's network**: the review's "small and conditional"
+  was generous. By capture, the network ± its doubt and the line: the
+  spread −0.19 ± 0.22 · +0.02, +0.02 ± 0.37 · +0.14, −0.09 ± 0.33 · +0.21;
+  the weak strokes −0.13 ± 0.03 · −0.02, +0.06 ± 0.05 · +0.07, +0.13 ±
+  0.05 · +0.12; the falls +0.04 ± 0.02 · +0.04, +0.00 ± 0.04 · +0.02,
+  +0.00 ± 0.02 · +0.03. **B1 asked for a sign and should have asked for
+  the doubt**: +0.01 ± 0.03 "holds" and is no finding. What carried to an
+  image with another idle are the line's slopes, fitted to `120`–`138` —
+  a per cent richer inside a stop, 29 % fewer weak strokes, 21 % fewer
+  falls, the spread 2 % narrower. `lab/README.md`, *Step 5*,
+  has "Small, and real" beside this now, and `calm.py`'s rows that lean
+  on the network are to be read with nought and the line beside them; no
+  setting is to be chosen on them.
+
+**The next round** is written in `lab/README.md`, *The next round,
+written before any capture after `142` is read*: the models as frozen —
+one taught again is scored on captures after its own weights and on none
+of these six —; every capture after `142` with the engine running, none
+left out for its score; **A1′** against the map read between its points;
+**B1′** over its own doubt; **S3**, the cell's calm idle within twice
+"nothing changes" where its passes are inside what it was shown; S1, S2
+and B2 as they are. And before a larger network of the engine is taught,
+what it has to beat on these passes: the cell in the first five seconds,
+the hybrid at a touch's peak, the law at a calm idle.
+
+**Found on the way, and not this review's**: `lab/strokes.py` kept the
+idle's setting under a mask of six bits, and release 13's seventh — the
+probe's threshold as a setting — was dropped from the half turns' table,
+so that `142`'s second setting, 117 (`rich550`), read there as 53, which
+on release 12 is the curves halved. No score above reads it
+(the burn's network is asked the last tooth and the injection's end,
+bits 0 to 1 and 3 to 5; `142`'s order is read by `abtest.py` from the
+frames). Put right in the commit after this one.

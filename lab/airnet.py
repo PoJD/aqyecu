@@ -34,6 +34,10 @@ grams would not see the idle at all.
   own way too (a map and a correction), and **the rival that has the
   network's three inputs** (the audit's A019.1: a map of two inputs beside
   a network of three does not say what the network's shape is worth);
+* the *map read between its points*: the same breakpoints read as the ECU
+  reads a map of its own -- a value at each and the line between them --
+  with the same slope by the intake air (`MapLines`; **named after the new
+  captures' score was read**, and so no part of `held.py`'s rule A1);
 * the *network* of `net.py`: three inputs, eight neurons, one answer, 41
   weights.
 
@@ -50,6 +54,7 @@ and `Air.inside()` says which rows had to be.
     python lab/airnet.py score                         # the kept network on the test's captures again
     python lab/airnet.py rows                          # every capture's rows through each filter, and who gave any
     python lab/airnet.py held [CAPTURE...] [--starts 6]   # the kept network and its rivals capture by capture
+    python lab/airnet.py held [CAPTURE...] --lines        # beside the map read between its points alone
     python lab/airnet.py ask --plate 12 --rpm 2500 [--intake 20]
     python lab/airnet.py curve --rpm 2500 [--intake 20]   # the air by the plate there: the network and the map
 
@@ -57,6 +62,7 @@ and `Air.inside()` says which rows had to be.
 `ask` and `curve` need the kept network alone."""
 import argparse
 import json
+import math
 import os
 import sys
 import time
@@ -285,6 +291,58 @@ class MapIntake(Map):
         return np.exp(self.cells[i, j] + self.slope * (X[:, 2] - self.at[i, j])).reshape(-1, 1)
 
 
+class MapLines(Map):
+    """A map read as the ECU reads one of its own: a value at each breakpoint
+    and the line between them along both axes, and one slope of the logarithm
+    by the intake air -- fitted to the rows by least squares, neighbouring
+    points tied a little (`TIE`), so that a point no row reaches takes its
+    neighbours'.
+
+    **Read after the score** (the audit's A019.1, 27/12/2026): `held.py`'s
+    rule A1 named the map of cells, written before the new captures were
+    read; this rival was thought of when their score was in, and is the next
+    round's (`later_rivals()`)."""
+    name = "a map read between points"
+    #: The weight of a difference between two neighbouring points beside a row's miss.
+    TIE = 1e-3
+
+    def _basis(self, X):
+        p = np.clip(X[:, 0], MAP_PLATE[0], MAP_PLATE[-1])
+        r = np.clip(X[:, 1], MAP_RPM[0], MAP_RPM[-1])
+        i, j = self._cell(X)
+        u = (p - MAP_PLATE[i]) / (MAP_PLATE[i + 1] - MAP_PLATE[i])
+        v = (r - MAP_RPM[j]) / (MAP_RPM[j + 1] - MAP_RPM[j])
+        A = np.zeros((len(X), len(MAP_PLATE) * len(MAP_RPM) + 1))
+        rows = np.arange(len(X))
+        for di, wu in ((0, 1 - u), (1, u)):
+            for dj, wv in ((0, 1 - v), (1, v)):
+                np.add.at(A, (rows, (i + di) * len(MAP_RPM) + (j + dj)), wu * wv)
+        A[:, -1] = X[:, 2] - self.at
+        return A
+
+    def __init__(self, X, y):
+        self.at = float(X[:, 2].mean())
+        A = self._basis(X)
+        n, across = A.shape[1], len(MAP_RPM)
+        ties = []
+        for a in range(len(MAP_PLATE)):
+            for b in range(across):
+                for other in ((a + 1) * across + b if a + 1 < len(MAP_PLATE) else None,
+                              a * across + b + 1 if b + 1 < across else None):
+                    if other is not None:
+                        tie = np.zeros(n)
+                        tie[a * across + b], tie[other] = 1.0, -1.0
+                        ties.append(tie)
+        ties = np.array(ties) * math.sqrt(self.TIE)
+        self.points = np.linalg.lstsq(np.vstack([A, ties]), np.concatenate([np.log(y[:, 0]), np.zeros(len(ties))]),
+                                      rcond=None)[0]
+        self.slope = float(self.points[-1])
+        self.numbers = int((A[:, :-1].sum(0) > 0).sum()) + 1
+
+    def predict(self, X):
+        return np.exp(self._basis(np.atleast_2d(X)) @ self.points).reshape(-1, 1)
+
+
 class Air:
     """The network, asked in g/s: the inputs held to what it was shown."""
     name = "the network"
@@ -413,6 +471,15 @@ def rivals(where=None):
     return [Quadratic(Xb, yb), Map(Xb, yb), MapIntake(Xb, yb), Air.kept()], (Xb, yb)
 
 
+def later_rivals(where=None):
+    """A rival named after `held.py`'s score was read -- the map read between
+    its points -- fitted to the rows learnt from, the kept network last; and
+    those rows. No part of rule A1."""
+    Xa, ya, _ = rows_of(candidates(), where)
+    Xb, yb = balanced(Xa, ya)
+    return [MapLines(Xb, yb), Air.kept()], (Xb, yb)
+
+
 def held(captures, where=None, starts=0, out=sys.stdout, models=None, rows=None):
     """The kept network and its rivals on each of `captures` by itself.
 
@@ -531,6 +598,7 @@ def main(argv=None):
     s = sub.add_parser("held", help="the kept network and its rivals, capture by capture")
     s.add_argument("captures", nargs="*", type=int, default=list(TEST))
     s.add_argument("--starts", type=int, default=0, help="starts of the network and of a larger one, to set against each other")
+    s.add_argument("--lines", action="store_true", help="beside the map read between its points alone (named after held.py's score)")
     s.add_argument("--tables")
     for name in ("ask", "curve"):
         a = sub.add_parser(name)
@@ -552,7 +620,12 @@ def main(argv=None):
         counted(counts(TEST, args.tables, learnt=False), learnt=False)
         return 0
     if args.cmd == "held":
-        held(args.captures, args.tables, args.starts)
+        if args.lines:
+            models, rows = later_rivals(args.tables)
+            print(f"{models[0].name}: {models[0].numbers} numbers, {100 * models[0].slope:+.2f} % of the air a degC of intake air\n")
+            held(args.captures, args.tables, 0, models=models, rows=rows)
+        else:
+            held(args.captures, args.tables, args.starts)
         return 0
     air = Air.kept()
     if args.cmd == "score":

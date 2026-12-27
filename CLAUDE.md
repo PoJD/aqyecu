@@ -286,7 +286,8 @@ lab/              neural networks on the recordings (*the maintainer*,
                   captures recorded after their weights, by rules written
                   before the score is read** (the audit's A019, 27/12/2026:
                   a model taught again wants new captures of its own, and
-                  `held.FROZEN` refuses any other); `lab/README.md`
+                  `held.FROZEN` refuses any other; the score in
+                  `lab/held.json`); `lab/README.md`
 ```
 
 **The ECU's release notes are `ecu/changelog.md`** (*the maintainer*,
@@ -429,9 +430,9 @@ parallel through ChatGPT) reviews the engine-health investigation.
 **The auditor is back** (*the maintainer*, 27/12/2026; away from 23/12, its
 credits run out — the images since release 6 were written without a
 review): A019,
-on `lab/`, is answered, and its review of release 6 under
-`docs/audit/engine-health/work/` is still being written. The rules are
-standing:
+on `lab/`, is answered, and its review of release 6 and C14 is a draft
+under `docs/audit/engine-health/work/` (`FINAL.md`), not published as a
+review yet. The rules are standing:
 
 1. **`docs/audit/engine-health/` belongs to the auditor alone.** Claude
    only reads it: never edits, deletes, moves, renames or rewrites

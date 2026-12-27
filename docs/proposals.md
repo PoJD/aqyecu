@@ -60,8 +60,8 @@ the protocol is read (25/12 late night, `136`–`138`: *Read on release 12's dri
 **Release 13 is in the car** (written 26/12, 20:35; `139`–`142`: *Read on release 13's
 drive*, below): what that drive asked for in one image. **No
 image is written before it has run whole at the desk and passed** (*the owner*,
-23/12: `ecu/preflash.py`); the auditor, away from 23/12, is back since 27/12 (A019, on F15; its
-review of release 6 under `audit/engine-health/work/` still being written). After
+23/12: `ecu/preflash.py`); the auditor, away from 23/12, is back since 27/12 (A019, on F15, answered; its
+review of release 6 and C14 a draft under `audit/engine-health/work/`, not published yet). After
 it comes the spring's session (`plan.md` Step 3).
 
 **What holds the work up:**
@@ -1108,7 +1108,9 @@ turn of `120` to `138` as a row, 353,000 of them in 23 stops, and a network for 
 a half turn like this one scatters. **Given a day's conditions it learnt the days and
 foretold a capture it had not seen worse than no network; asked only what moves inside
 five minutes of a stop it is right on 13 to 16 of 17 captures left out** — and what it
-knows is the mixture: 0.3 % richer for −9 ± 1 % of the weak strokes. The twin took it
+knows is the mixture: 0.3 % richer for −9 ± 1 % of the weak strokes (on release 13's three
+stops, recorded after its weights, no more than a line in the controller alone: *The
+score*, below). The twin took it
 at every burn (`idletwin.run()`'s `luck`) and a rule for the front probe's threshold;
 what the search found is the loop's jump at 8 and the probe's threshold (C51 and C56 then; `engine-health/plan.md`, *Release 13*, 8 and 9, since that evening). The tank's venting does nothing to the
 burn, a cylinder's own fuel cannot be read off the trim's own steps, and of the
@@ -1134,6 +1136,25 @@ them, are scored beside the same rivals on the same passes by rules set down bef
 score was read; a map given the intake air as well takes the air network's lead at the
 idle from 3.9 against 2.3 % to 2.5 against 2.3. **A model taught again wants new captures
 of its own**: the day steps 2 to 4 learn from `136` on, those are spent as a test.
+
+**The score** (27/12, `lab/held.json`; `lab/README.md`, *The score*): **what held** — the
+air's 41 weights, 2.2 % with every capture one voice, as good as a map of the same inputs
+read between its points and no better (2.4 %; the rule was passed against a map of cells,
+the fairer rival thought of after), and no gain from 353 weights; the cell in the first
+five seconds of a lively pass (2.9 % for the 5.1 of "nothing changes", 6.4 for 29); the
+hybrid at the peak of a touch it was not chosen on (2.9 % on `140`'s five; the untaught
+law 3.6, the cell 32). **What did not** — the burn's network on release 13's three stops
+(−0.09, +0.01, +0.01 thousandths of a nat a half turn where the left-out captures had
++0.35, +0.25, +0.26; a line of three numbers in the controller has more on all three):
+`calm.py`'s rows that lean on it are read with nought and the line beside them and choose
+no setting; the cell at release 13's hot calm idle (6.2 and 8.3 % off for the 0.8 of
+"nothing changes"; the written law 2.5 and 3.1); and step 3's 11 % in the lively passes
+after five seconds, which one capture alone can speak for. **So, before a larger network
+of the engine**: what it has to beat is written first, on these passes — the cell in the
+first five seconds, the hybrid at a touch's peak, the law at a calm idle — and it is
+scored on captures after its own weights (`lab/README.md`, *The next round*). The closed
+loop on `140`'s touches, `desk.py touch IMAGE 140`, is the check not yet run: it wants the
+owner's image.
 
 **What there is to learn from** (*measured*, `test/fixtures/summary.json`): 25.9
 million frames of 0x280 in 135 captures, some 76 hours at `135`'s 94 caught a second;

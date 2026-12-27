@@ -1,6 +1,7 @@
 """`held.py`: the kept models held to captures none of them saw -- the
 weights frozen, the rules as they were written before the score was read
 (the audit's A019)."""
+import json
 import os
 import sys
 import unittest
@@ -160,6 +161,57 @@ class ToldApart(unittest.TestCase):
 
     def test_both_inside(self):
         self.assertEqual(held.told_apart(1.0, 2.0, {"a": 0.0, "b": 1.5})[1], [])
+
+
+class TheScore(unittest.TestCase):
+    """`lab/held.json`: the score of the weights as frozen, on the captures
+    named, and its verdicts those of the rules on its own figures."""
+
+    @classmethod
+    def setUpClass(cls):
+        with open(held.KEPT, encoding="utf-8") as fh:
+            cls.kept = json.load(fh)
+
+    def test_it_is_the_frozen_weights_score_on_the_captures_named(self):
+        k = self.kept
+        self.assertEqual(k["frozen"], held.FROZEN)
+        self.assertEqual(k["frozen"], held.weights())
+        self.assertEqual(tuple(k["air"]["captures"]), held.NEW)
+        self.assertEqual(tuple(k["speed"]["captures"]), held.NEW)
+        self.assertEqual(tuple(k["burn"]["captures"]), held.NEW_BURN)
+        self.assertEqual(k["order"]["capture"], held.ORDER)
+
+    def test_the_airs_verdicts_are_the_rules_on_its_figures(self):
+        air = self.kept["air"]
+        again = held.air_rules(air)
+        self.assertEqual({r: list(v) for r, v in again["A1"].items()}, air["rules"]["A1"])
+        self.assertEqual(list(again["A2"]), air["rules"]["A2"])
+
+    def test_the_speeds_verdicts_are_the_rules_on_its_figures(self):
+        speed = self.kept["speed"]
+        for cell, pairs in speed["rules"].items():
+            for pair, verdict in pairs.items():
+                a, b = pair.split(" | ")
+                self.assertEqual(list(held.gains(speed["by_capture"], speed["pooled"], a, b, cell)), verdict, (cell, pair))
+
+    def test_the_burns_verdicts_are_the_rules_on_its_figures(self):
+        b = self.kept["burn"]
+        again = held.burn_rules(b["the network"], b["a line in the controller alone"], [str(c) for c in b["captures"]])
+        self.assertEqual({k: list(v) for k, v in again.items()}, b["rules"])
+
+    def test_the_touches_verdict(self):
+        t = self.kept["touch"]
+        miss = t["peak_miss_pct"]
+        hybrid = miss["the crank's law, the burn learnt"]
+        holds = t["touches"] >= held.TOUCHES and all(hybrid < v for k, v in miss.items() if k != "the crank's law, the burn learnt")
+        self.assertEqual(t["S2"], "holds" if holds else "does not hold")
+
+    def test_what_was_read_after_the_score_says_so_and_decides_nothing(self):
+        late = self.kept["air"]["after_the_score"]
+        self.assertIn("no part of rule A1", late["what"])
+        self.assertEqual(late["rival"], airnet.MapLines.name)
+        self.assertNotIn(airnet.MapLines.name, self.kept["air"]["pooled"]["all"])
+        self.assertNotIn(airnet.MapLines.name, json.dumps(self.kept["air"]["rules"]))
 
 
 if __name__ == "__main__":

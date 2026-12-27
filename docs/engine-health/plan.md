@@ -804,8 +804,10 @@ goes with the mixture of its moment**: inside eleven stops the half turns with t
 controller over its own level have 2.6 ± 0.5 weak strokes a thousand fewer than those under
 it, of 6.1; a network taught on what differs inside five minutes of a stop, and held to
 captures it never saw, has −9 ± 1 % of the weak strokes for 0.3 % richer, −23 ± 7 for 1 %,
-+39 ± 8 for 1 % leaner; and the ECU's misfire counts are weak strokes, a third of them
-counted. `refuted.md` C39 read the same on 24/12 and stays settled for its lever, the hold,
++39 ± 8 for 1 % leaner (27/12, the audit's A019.3: **on release 13's own three stops,
+`140` to `142`, recorded after its weights, that network says no more than a line in the
+controller alone** — `lab/README.md`, *The score*; what the stops say with no network
+stands); and the ECU's misfire counts are weak strokes, a third of them counted. `refuted.md` C39 read the same on 24/12 and stays settled for its lever, the hold,
 which buys the mean with a longer turn of the loop.
 - **The lever**: the voltage from which the controller takes the probe for rich, `0x71A9`
   (125, 435 mV; 5 mV a count over 38; compared at `0x4C71`). Higher, rich is seen later and
@@ -814,7 +816,8 @@ which buys the mean with a longer turn of the loop.
   138 or 148 while the car stands at the idle with the pedal let go, 125 everywhere else and
   by itself. The setting's bit 6; with it bit 2 chooses between the two, and without it
   is `half` as on release 12.
-- **What it gives** (*modelled*, the same twin): at +0.27 % the weak strokes −7 ± 1.5 %, the
+- **What it gives** (*modelled*, the same twin; its weak strokes are that network's word,
+  and choose no setting since 27/12): at +0.27 % the weak strokes −7 ± 1.5 %, the
   misfires −6, `IdleHealth` and the steps nothing, the slow swing +1; at +0.53 % −14 ± 2.5,
   −9, +0.6 and +2. With the jump at 8 beside it (8): −15 % of the weak strokes, −12 of the
   misfires, `IdleHealth` −1.5, the slow swing −7. The two add; neither is much.

@@ -43,6 +43,11 @@ needs the owner's image.
                 starts each, has every capture's median -- each capture one
                 voice -- lower in the mean by more than the small one's own
                 range from start to start.
+            **Read after the score, and no part of A1** (`air_after()`): the
+            network beside a map read between its points, as the ECU reads
+            one of its own (`airnet.MapLines`). A1's rival answers one value
+            over a whole cell; this one was thought of when the score was
+            in, and is the rival of the next round's rule.
     speed   steps 3 and 4: free runs of 30 s after a second shown the
             measured speed, every 30 s of every series, the clutch's passes
             the road's (`crank.own()`); on the same passes *nothing changes*
@@ -95,9 +100,15 @@ needs the owner's image.
     python lab/held.py all [--write]            # every part on its new captures; --write: lab/held.json
     python lab/held.py speed --developed        # the same reading of the four the models were developed on
 
-`lab/held.json` keeps what `all --write` found."""
+`lab/held.json` keeps what `all --write` found: the score of 27/12/2026,
+read once the rules above were on `main` (`ecc1819`), and found again
+figure for figure by a second run. `lab/README.md`, *The score*, reads it;
+*The next round* there is the rule for the captures after `142`, written
+before one of them is read (A1 against the map read between its points, B1
+over its own doubt, the cell's calm idle held to twice "nothing changes")."""
 import argparse
 import hashlib
+import io
 import json
 import math
 import os
@@ -205,7 +216,34 @@ def air(captures=NEW, tables_dir=None, starts=6, out=sys.stdout):
         verdict, small, spread, larger = found["rules"]["A2"]
         print(f"A2: {verdict} -- the small network {small:.2f} % over its starts, {spread:.2f} between them; "
               f"the larger {larger:.2f} %", file=out)
+    found["after_the_score"] = air_after(captures, tables_dir, out)
     return found
+
+
+def air_after(captures=NEW, tables_dir=None, out=sys.stdout):
+    """Read after the score, and no part of A1: the network beside a map
+    read between its points, as the ECU reads one of its own
+    (`airnet.MapLines`). A1's rival was the map of cells, which answers one
+    value over a whole cell; at the idle the air is steep in the plate, and
+    half a degree inside a cell is a tenth of it. {"rival", "numbers",
+    "slope_pct_per_degC", "equal", "lower_on", "pooled", "by_capture"}."""
+    models, rows = airnet.later_rivals(tables_dir)
+    rival, net = models[0], models[-1]
+    late = airnet.held(captures, tables_dir, 0, io.StringIO(), models=models, rows=rows)
+    print(f"\nread after the score, no part of A1 -- {rival.name}, as the ECU reads a map of its own: "
+          f"{rival.numbers} numbers, {100 * rival.slope:+.2f} % of the air a degC of intake air; "
+          f"the median miss, every capture one voice", file=out)
+    for region, _, _ in airnet.REGIONS:
+        lower, voices = late["lower_on"][region][rival.name]
+        mine, other = late["equal"][region][net.name], late["equal"][region][rival.name]
+        if mine is None:
+            continue
+        print(f"  {region:14s} the network {mine:.2f} %, the map read between points {other:.2f} %: "
+              f"the network the lower on {lower} of {voices} captures" + ("" if voices >= VOICES else " (too few)"), file=out)
+    return {"what": "read after the score, no part of rule A1", "rival": rival.name, "numbers": rival.numbers,
+            "slope_pct_per_degC": round(100 * rival.slope, 3), "equal": late["equal"], "lower_on": late["lower_on"],
+            "pooled": late["pooled"],
+            "by_capture": {n: {region: cells["both"] for region, cells in by.items()} for n, by in late["by_capture"].items()}}
 
 
 # --- steps 3 and 4: the engine's own speed, let go ----------------------------------------
