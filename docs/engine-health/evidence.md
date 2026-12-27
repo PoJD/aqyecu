@@ -11,7 +11,7 @@ beside it. It ends when the investigation does.
 | part | what is in it |
 |---|---|
 | [*Where it stands*, drive by drive](#where-it-stands-drive-by-drive--to-27-december-2026) | history, closed 27/12: each image and drive as it left the picture |
-| [The symptoms](#the-symptoms) | S1, S2, S3, S14, S17, S22, S28 — **new readings go here** |
+| [The symptoms](#the-symptoms) | S1, S2, S3, S14, S17, S22, S26, S28 — **new readings go here** |
 | [How the symptoms relate](#how-the-symptoms-relate--what-is-measured) | the links between them |
 | [The open hypotheses](#the-open-hypotheses) | H0, H1, H2, H4, H7, H13, H18 — **new evidence goes here** |
 | [Naming the cylinder](#naming-the-cylinder) | how a stroke gets its cylinder, at the idle and off it |
@@ -1010,7 +1010,7 @@ P0440 and the summer overpressure, S23 the new rear probe's signal at
 zero, S24 the coolant reading, S25 the supply at idle under load (8/12).
 **Closed 27/12 at the owner's word** (`refuted.md` D22–D28): S5 the noise in
 cylinder 2's knock window (the engine's own), S11 the hiss at the back, S19
-P0172 once (032 stays watched in `lambda-adaptation.md`), S26 the squeal, S29
+P0172 once (032 stays watched in `lambda-adaptation.md`), S26 the squeal (reopened the same evening), S29
 the rear probe at a warm idle, S30 the driveline's jerk and S31 the jerk at a
 release. **S2 and S22 stay open at his word.**
 **Hypotheses settled** (`refuted.md` §C): H3 (C28), H9, H10, H11 (C32),
@@ -5152,6 +5152,22 @@ joint's oil was left on the sump (*owner*, 31/10); **since 29/11 S28**:
 a hose at the sump leaks too, so a falling dipstick level is no longer
 oil burnt alone.
 
+### S26. A loud squeal from the engine bay now and then — reopened 27/12
+
+*Today: [`open.md`, S26](open.md#s26-a-loud-squeal-from-the-engine-bay-now-and-then--reopened-2712).*
+
+*Everything to 27/12 is in `refuted.md` D17 and D25: the recording of 1/12, the falling
+pitch, why the fan's motor fits it and the ribbed belt does not.*
+
+**Heard again 27/12, about 22:20, and reopened at the owner's word**: at release 14's warm
+stop, five minutes in, the coolant at some 95 °C, the A/C off (*owner*: "that whistling
+from the engine again", about 20 s before he wrote). **On the bus** (`loadstep.py
+--cycles`): the radiator fan's only run of the stop so far lasted 20.8 s and ended at
+22:19:35 ± 5 s, as near as his words place the sound; its exact second is not known. The
+supply fell by 0.13 V under the fan, and engine speed, air and supply show nothing else in
+the two minutes before: no sign of a slipping belt, **which does not exclude one**, since
+the fan loads the alternator. *Not known*: whether the pitch fell, and how long it lasted.
+
 ### S28. Oil leaking from a hose at the sump, under an old makeshift repair
 
 *Today: [`open.md`, S28](open.md#s28-oil-leaking-from-a-hose-at-the-sump-under-an-old-makeshift-repair).*
@@ -5190,7 +5206,7 @@ dipstick as before.
 **One cluster**: **the idle** (S1, S2, S3, S14), with S17 beside it on the
 exhaust. The second, the knock window of field 4 (S5, and the knock itself,
 S4), closed 27/12 (`refuted.md` D21, D22), and with it went S11, S19, S26 and
-S29 (D23 to D26).
+S29 (D23 to D26); S26 was reopened the same evening.
 
 ---
 

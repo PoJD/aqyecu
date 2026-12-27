@@ -6623,7 +6623,11 @@ earth (`refuted.md` C27).
 
 - S19 ↔ the bad start of 24/10 — **suspected one event** (*owner*) — same window, both what a cylinder flooded while standing gives (S19)
 
-### D25. S26 — A loud squeal from the engine bay now and then — reopened 11/12; the radiator fan first — closed 27/12/2026
+### D25. S26 — A loud squeal from the engine bay now and then — reopened 11/12; the radiator fan first — closed 27/12/2026 (reopened the same evening)
+
+**Reopened 27/12, 22:22, at the owner's word**: heard again at a warm stop, at about the
+end of the radiator fan's run (`evidence.md` S26). The entry below is as it stood at its
+closing.
 
 **Closed at the owner's word, 27/12, the second time** (the first: D17), **its cause
 not found**: very rare, the last on record 11/12. The radiator fan's motor is the

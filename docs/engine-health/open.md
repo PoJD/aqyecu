@@ -40,17 +40,16 @@ a bold line of `evidence.md`'s** (S1, *The electrical load*).
 
 ## Where it stands — 27 December 2026
 
-**The car.** ⚠ **Since 27/12, 20:29, the ECU holds no whole image and the engine is not
-to be started**: release 14's first write stopped at 20 %, the flash erased (`plan.md`,
-*Next*). The image that ran until then is **release 13**,
+**The car.** **Release 14 is in the ECU since 27/12, 21:28** (`3c219aa2…7c3e`, the build
+anew; the second try, the first having stopped at 20 %), its first drive under way that
+evening and not read yet. What follows is the state on the image before it, **release 13**,
 `cylh-adv8-swing6-jump8-throttle-gate-wot6-air2-target-closed-cut-cap-tooth-early-vent-tel9`
 (written 26/12, 20:35, `19f75bf9…3ce9`; what is in it and in those before it:
 `../../ecu/changelog.md`). At the idle: its own four 128 / 131 / 137 / 132 on cylinders
 1 / 2 / 3 / 4, **the ECU's trim running** from them, six steps either way, and the
 idle's setting `tooth48+early30`; **nothing kept over CAN**. The converter is on 9.1,
 its gestures checked. 032 −6.25 / +7.81 %; no fault in the memory at the last capture's
-end. **Release 14 is built — anew the same evening, on the audit's A023.3 — and through the
-gate, not written** (*the owner*, 27/12:
+end. **What release 14 changes** (*the owner*, 27/12:
 the trim's centre moved to where the four rest, the idle's spark given back in warm
 intake air, the spark at a light load, the trim's window held to a check, the ECU's
 freeze frames on the fault page; `../../ecu/changelog.md`, `plan.md`, *Release 14*).
@@ -103,7 +102,7 @@ below); **any P0301–P0304 is said to the owner at once**, the lamp lit or not.
 
 **Symptoms closed** (`refuted.md` §D): S4 (D21), S5 (D22), S6 (D1), S7 (D2), S8 (D3), S9
 (D4), S10 (D5), S11 (D23), S12 (D6, D18, D19), S13 (D7), S15 (D8), S16 (D15), S18 (D10),
-S19 (D24), S21 (D14), S23 (D13), S24 (D12), S25 (D16), S26 (D17, D25), S29 (D26), S30
+S19 (D24), S21 (D14), S23 (D13), S24 (D12), S25 (D16), S29 (D26), S30
 (D27), S31 (D28), S32 (D20).
 
 **Hypotheses settled** (`refuted.md` §C, H9 §A): H3 (C28), H5 (C42), H6 (C41), H8 (C43),
@@ -115,8 +114,8 @@ settled at the owner's word and not by a measurement says so there.
 
 ## The symptoms
 
-Seven are open. S1, S2, S3 and S14 are one cluster, the idle, with S17 beside it on the
-exhaust (`evidence.md`, *How the symptoms relate*).
+Eight are open. S1, S2, S3 and S14 are one cluster, the idle, with S17 beside it on the
+exhaust (`evidence.md`, *How the symptoms relate*); S26 is a sound that bears on none.
 
 ### S1. Unsettled idle — engine speed fluctuates
 
@@ -211,6 +210,17 @@ the idle and at 2,400 rpm, and VW's tappet check (*Kept for later*, 9). Stays op
 his word (27/12).
 **Evidence**: [S22](evidence.md#s22-a-tick-once-per-engine-cycle--reopened-1111-night).
 
+### S26. A loud squeal from the engine bay now and then — reopened 27/12
+
+Rare, at a warm standing idle (*owner*). **The radiator fan's motor is the first
+suspect**: the pitch was heard to fall while the engine held its idle, as nothing on the
+ribbed belt can (*reasoned*), and the last one, 27/12, came at about the end of the fan's
+run. The belt's drive is not excluded, the fan loading the alternator too. It bears on
+the idle not at all (*reasoned*). **What would tell**: his "teď" at the next one, against
+the fan's cycle; **the fan's blade turned by hand, the engine off and cold** — it starts
+by itself while the engine is hot. He looks at it himself.
+**Evidence**: [S26](evidence.md#s26-a-loud-squeal-from-the-engine-bay-now-and-then--reopened-2712).
+
 ### S28. Oil leaking from a hose at the sump, under an old makeshift repair
 
 *Owner*: at the oil cooler's line; the garage takes it for a shaft seal. It admits no air
@@ -243,7 +253,7 @@ cylinder. How the order came about, re-reading by re-reading:
 
 ✔ fits, ~ fits weakly, ✘ does not fit, — says nothing. S1s is S1's rough start of a warm
 stop after a hot drive, no symptom of its own; S28 is left out, since nothing here makes
-an outside leak.
+an outside leak, and S26, a sound of an accessory and not of the burn.
 
 | | S1 | S1s | S2 | S3 | S14 | S17 | S22 |
 |---|---|---|---|---|---|---|---|
