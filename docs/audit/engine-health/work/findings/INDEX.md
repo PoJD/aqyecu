@@ -25,5 +25,6 @@ Provisional IDs only. An empty register does not establish safety.
 - [E02.2](../results/E02.json) · low · A floating replay can both add and miss a step near the firmware dead band.
 - [E03.1](../results/E03.json) · medium · Fresh paired pages can assign cylinders 4 and 2 to the wrong side of both window boundaries.
 - [E03.2](../results/E03.json) · low · An unchanged four can leave a previous session's partial progress in the live estimator.
+- [E06.1](../results/E06.json) · medium · A constant learned sum does not establish unchanged fuel at the lambda loop as implied by cylfuel.py:828–836.
 - [E07.1](../results/E07.json) · medium · The full-throttle line's label implies the air omission applies only below 5000 rpm. It omits air everywhere.
 - [E07.2](../results/E07.json) · medium · The hot-air observation does not establish the knock-rate target across loads or sustained heat.

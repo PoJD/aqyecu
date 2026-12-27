@@ -1,13 +1,23 @@
 {
   "task": "E06",
   "basis": "dccbee2fd4493f1b81d667293f8dd4f4f8ba364a0bb8706cb34f6bc12bd920dc",
-  "state": "in_progress",
-  "summary": "",
-  "method": "",
-  "evidence": "",
-  "limitations": "",
-  "follow_up": "",
-  "scripts": {},
-  "findings": [],
-  "started_at": "2026-12-27T01:33:52+00:00"
+  "state": "done",
+  "summary": "R6 limits the four learned idle settings, not the mixture. Their sum is invariant at steady low speed but can shift by −3 to +1 counts versus B through interpolation. The lambda loop is shared and the available probe is switching.",
+  "method": "From aqyecu 012cae494f1f0b22707f13d6df393759e899edf5 run python3 -IB \"$W/scripts/E06.py\" with W the absolute audit work path. Enumerate legal IMAGE states, group all 256 loads by identical 1480 rpm words and compare independent fixed-point interpolation to isolated ecu/cylfuel.py:246–284,327–329. GitHub fetch_file blobs checked with git hash-object. Firmware references below at release source 6554ea7c98b23b15c3a78abef1c9f10fc92683f2. Recipe and fuelratio identical to snapshot, cylfuel differs only at 561,979. Use E03 for running gates and snapshot H/lambda-adaptation.md for reported readings, no new log decoding.",
+  "evidence": "Start and application. ecu/README.md:1306–1329,1363–1366 reports 0x0CA63 initializes unity and 0x1F08A forces unity if 88 bit 2 set or 7B bit 6 clear (meanings unresolved). Four direct maps replace the mask and flat 128 coolant curve. Readers including 0xE97E multiply by 048A+i /128 with 0xFFFF saturation. ecu/m59tel.py:210,247,1060–1148,1682–1700,1990–1998 and ecu/cyl_recipes.json:158–198. IMAGE, TEMP and SAVED supply individual bytes through speed index 25 at every load, including moving or open loop if enabled. FALLBACK or invalid byte uses map. Requests 124–140 each (−3.125 to +9.375%), sum 496–544. Wrapper checks each, not aggregate. Mixed reads possible during changes. B in firing order 1/3/4/2 is 128/138/134/128, mean 132 (+3.125% vs unity). Legal learned ±4 intersect absolute limits and sum 528, yielding 392 tuples with marginal ranges 124–132/134–140/130–138/124–132. Indices 26–36 blend with load row, ≥37 (1480 rpm) ignores selection, 1/2 unity and 3/4 at 128–132 including high load. Axes ecu/m59img.py:59,966–967.\nLearning. E03 requires owned locked IMAGE, changed batch, closed front loop, band learnt, counting, zero speed byte, rpm byte ≤30. No warm threshold or positive rpm check. After 32 settling changes, 256 contributions can move one count each way. A pause can retain prior sums. The reported first idle adaptation step at 81 °C (H:345–392) is no firmware guard.\nFeedback. ecu/spark_recipes.json:2–3 and m59img.py:438–480,726–731,933–934,1342 onward retain swing6. ecu/README.md:479–508,572–605 reports C816 threshold 125 with crossing mask, rear C874 and coolant bias in asymmetry, rich subtracts and lean adds to C802 between CEC0 and C808 (ordinary upper high byte 160). First two low-load cells change raw ramp/jump 11/35 to 6/20 (ordinary unity scaling 10/34 to 6/20, jump ×16). Ramp coolant scale 32 to 64 by raw 157, CF70 scaling and fixed overrides uncertain. One bank C806 combines C802 × C824 × CF70 with successive doubling and saturation at 0x29636–53. 032.2 is C825, 032.1 signed additive C829, insertion point unknown. Reported ±10% specification is no demonstrated clamp.\nSnapshot H:485–491 reports 108 idle −5.47 to −3.12% at constant sum with intake 30→64 °C, 113 F −4.69 to −3.12%, 114 B back to −4.69%, part load +7.03% on the latter two. Heat, history and redistribution unresolved. Separate main 3f4c56423728b25bff330848c98365791b4baee5 retains R6 entry and fuelratio, adds a target recipe and optional target logic (cylfuel.py:841–896), excluded.",
+  "limitations": "High confidence in model arithmetic, conditional on stable valid inputs. Original code trace is secondary, no image or installed-byte verification. m59tel.py:344–351,434–456,474–521 provides staggered probe, controller, loop and adaptation fields, no direct applied quartet, CF70, C806, per-cylinder mass or calibrated wideband lambda. Cold enrichment, transitions, cut and WOT cannot be assigned actual AFR or margins from these fields. tools/fuelratio.py:11–32,51–108 reports both signals respond to correction in 31. Its 480 increment / integrated 288 b6 proxy (≥16 of 20 s, >760 and <840 rpm, coolant ≥85 °C, throttle/speed gates) holds inputs without age limits and cannot recover lambda.",
+  "follow_up": "Separate requested, interpolated and applied factors in offline comparisons. Retain loop state, thermal history and adaptation as separate covariates. Leave absolute mixture unresolved. No operating approval.",
+  "scripts": {
+    "E06.py": "aaca13b8bac07392e8927dcb456dda50e224b9783548160d655d2e1dfee9488f"
+  },
+  "findings": [
+    {
+      "id": "E06.1",
+      "severity": "medium",
+      "claim": "A constant learned sum does not establish unchanged fuel at the lambda loop as implied by cylfuel.py:828–836.",
+      "evidence": "E06.py checks 11,594 byte cases across 31 distinct row tuples and 11 speed indices. Across 392 legal sets, applied map sums differ from B by −3 to +1 counts. At 1200 rpm and A6 ≤36, B gives 128/135/133/128. Moving one from 3 to 1 gives 128/134/133/128. Even at steady idle, after_loop (438–443) only normalizes B to −3.03/+4.55/+1.52/−3.03% relative to its mean.",
+      "impact": "The interpolation effect is small but can occur inside the learning range. Equal weighting, linear delivery and complete common compensation are unverified. No measured lambda shift attributed to rounding.",
+      "action": "Qualify the sum claim and include low-speed blend cases in offline parity tests."
+    }
+  ]
 }
