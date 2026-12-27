@@ -373,6 +373,25 @@ class TheIntakeAir(OnTheImage):
         self.assertIn("     5000  B        0   -1   -3   -4", out)
 
 
+class TheWarmIdle(unittest.TestCase):
+    """`sparkmap.py warm`: the released pedal's spark by the intake air
+    (README, *The released pedal's spark by the intake air*)."""
+
+    def test_the_curve_is_shown_by_whole_temperatures(self):
+        orig, new = bytearray(m59img.SIZE), bytearray(m59img.SIZE)
+        orig[m59img.WARM_SPARK:m59img.WARM_SPARK + 8] = bytes.fromhex("9a 03 1b 1b 55 1e 1a 16")
+        new[m59img.WARM_SPARK:m59img.WARM_SPARK + 8] = bytes.fromhex("9a 03 1b 1b 55 1e 1e 1a")
+        out = io.StringIO()
+        sparkmap.report_warm([("the original", orig), ("warm", new)], out)
+        lines = out.getvalue().splitlines()
+        self.assertIn("points at 39.75 / 60 / 80.25 degC", lines[0])
+        self.assertEqual(lines[2].split()[-11:],
+                         ["0", "0", "0", "-1.5", "-2.2", "-2.2", "-3.0", "-4.5", "-4.5", "-6.0", "-6.0"])
+        self.assertEqual(lines[3].split()[-11:],
+                         ["0", "0", "0", "0", "0", "0", "0", "-1.5", "-1.5", "-3.0", "-3.0"])
+        self.assertIn("(30 30 26)", lines[3])
+
+
 class TheBest(unittest.TestCase):
     """The ECU's own best spark and what a step after it costs."""
     COST = ([0, 4, 8, 12, 16], [255, 254, 251, 246, 240])

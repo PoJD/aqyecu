@@ -266,7 +266,10 @@ finding:**
     reader's mode 02** (read in its code 27/12/2026, not tried on the car):
     the first confirmed fault's engine speed, load, coolant, road speed and
     both fuel trims — `../../ecu/README.md`, *The conditions at a fault*.
-    Until then this line said "no freeze frame on this ECU".
+    Until then this line said "no freeze frame on this ECU". **From release 14
+    the ECU sends every slot it holds on its fault page**, and
+    `tools/ecuframe.py --faults` puts each into words: no reader is needed
+    for it on a capture.
   - **Rough roads switch it off** for a set time, on a signal from the
     ABS — so a count is suppressed, never invented, by the road.
 - **Ignition retard per cylinder, 022/023/020: 0–15 °CA while driving** — from

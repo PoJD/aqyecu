@@ -496,6 +496,84 @@ class Second(unittest.TestCase):
         self.assertEqual(t.decode2(bytes((5, 4, 0xC1, 1, 2, 3, 4, 5)))[2],
                          dict(faults=4, fault_i=1, fault_part=3))
 
+    def test_part_3_is_a_freeze_frames_on_the_new_frames_page(self):
+        """Release 14: 0x6B6's fault page shows the freeze frames behind the
+        records, a slot in four frames; 0x6B1's reading is as it was."""
+        _, _, got = t.decode2(bytes((5, 4, 0xC6, 1, 2, 3, 4, 5)), freeze=True)
+        self.assertEqual(got, dict(faults=4, fault_i=6, fault_part=3, slot=1, chunk=2,
+                                   slot_bytes=(1, 2, 3, 4, 5)))
+        _, _, got = t.decode2(bytes((5, 4, 0xE7, 0x81, 10, 2, 0, 0)), freeze=True)
+        self.assertEqual(got, dict(faults=4, fault_i=39, fault_part=3, slot=9, chunk=3,
+                                   slot_bytes=(0x81,), slots=10, thrown=2))
+        self.assertEqual(t.decode2(bytes((5, 0, 0xFF, 3, 7, 0, 0, 0)), freeze=True)[2],
+                         dict(faults=0, fault_i=255, fault_part=0, cleared=3, thrown=7))
+        for fields in (dict(faults=2, fault_part=3, slot=1, chunk=0, slot_bytes=(9, 8, 7, 6, 5)),
+                       dict(faults=2, fault_part=3, slot=0, chunk=3, slot_bytes=(0x80,), slots=1,
+                            thrown=4)):
+            got = t.decode2(t.encode2(5, fields), freeze=True)[2]
+            self.assertEqual({k: got[k] for k in fields}, fields)
+        self.assertIn("freeze frame 2, bytes 0 to 4: 09 08 07 06 05",
+                      t.fault_text(t.decode2(t.encode2(5, dict(
+                          faults=2, fault_part=3, slot=1, chunk=0, slot_bytes=(9, 8, 7, 6, 5))),
+                          freeze=True)[2]))
+
+    def test_the_page_with_the_freeze_frames_in_python(self):
+        recs = ((0x6A, 0xC1, 0xC1, 3), (0x04, 0x84, 0x00, 1))
+        slots = [bytes(range(16 * i, 16 * i + 16)) for i in range(2)]
+        shown, seen = 0xFF, []
+        for _ in range(2 * (6 + 8)):
+            d, shown = t.fault_page9(recs, shown, slots, thrown=7)
+            seen.append(d)
+        self.assertEqual([d[1] for d in seen[:14]],
+                         [0x00, 0x40, 0x80, 0x01, 0x41, 0x81, *range(0xC0, 0xC8)])
+        self.assertEqual(seen[14:], seen[:14])
+        # the records' parts are `fault_page`'s own
+        self.assertEqual(seen[1], t.fault_page(recs, 0x00)[0])
+        self.assertEqual(bytes(seen[6][2:]) + bytes(seen[7][2:]) + bytes(seen[8][2:])
+                         + bytes(seen[9][2:3]), slots[0])
+        self.assertEqual(bytes(seen[13][2:]), bytes((31, 2, 7, 0, 0)))
+        # no slot, a count beyond the table's room, no record
+        for held in (0, t.FREEZE_ROOM + 1, 0xFF):
+            self.assertEqual(t.fault_page9(recs, 0x81, slots, held=held)[1], 0x00)
+        self.assertEqual(t.fault_page9((), 0xC3, slots, thrown=9),
+                         (bytes((0, t.NO_FAULT, t.DESK_CLEARED, 9, 0, 0, 0)), 0xC3))
+
+
+class TheWindowsCheck(unittest.TestCase):
+    """Release 14: the trim's sums and count held to a check from one
+    evaluation to the next (the audit's R6 E02.1)."""
+
+    def test_any_one_bit_does_not_fit(self):
+        sums, n = [0x1234, 0xFFFF, 0, 0x8001], 0x7C
+        c = t.sums_check(sums, n)
+        self.assertNotEqual(t.sums_check([0, 0, 0, 0], 0), 0)
+        for k in range(4):
+            for bit in range(16):
+                other = list(sums)
+                other[k] ^= 1 << bit
+                self.assertNotEqual(t.sums_check(other, n), c)
+        for bit in range(8):
+            self.assertNotEqual(t.sums_check(sums, n ^ 1 << bit), c)
+
+    def test_the_model_throws_a_window_that_does_not_fit_and_counts_it(self):
+        with t.tel9():
+            own = t.DESK_IDLE
+            words = (0, 0x100, -0x100 & 0xFFFF, 0)
+            whole, spoilt = t.Trim8(own), t.Trim8(own)
+            for tr in (whole, spoilt):
+                tr.settle = t.TRIM_SETTLE
+                for _ in range(t.TRIM_WINDOW9 - 1):
+                    self.assertIsNone(tr.evaluation(words))
+            spoilt.sums[1] ^= 0x0100
+            self.assertIsNotNone(whole.evaluation(words))
+            self.assertIsNone(spoilt.evaluation(words))
+            self.assertEqual((whole.thrown, spoilt.thrown), (0, 1))
+            self.assertEqual((spoilt.n, list(spoilt.four)), (256 // t.TRIM_WINDOW9, list(own)))
+            spoilt.thrown = 0xFF
+            spoilt.sums[0] ^= 1
+            spoilt.evaluation(words)
+            self.assertEqual(spoilt.thrown, 0xFF)
+
     def test_a_records_two_cells_by_the_images_pointer_tables(self):
         img = bytearray(0x8000)
         for entry, (a, b) in {0x6A: (0x00A4, 0x00A6), 0x2E: (0xD276, 0x009B),

@@ -222,7 +222,7 @@ and the probe's threshold tried** (26/12, 20:35 the write, 20:57–23:05 `139`�
 - **The injection's end is closed in hot air** (S1, *The injection's end closed*): the
   image's own idle against `tooth48` with the four level, the steps −0.6 ± 4.6 %; with
   `138`'s order −2.2 ± 2.7 %. Nothing gained, nothing lost at 48 to 63 °C of intake
-  air; **in cool air it is not read** (the audit's A020 K02.1; the plan's order, *Next*).
+  air; **in cool air it is not read** (the audit's A020 K02.1; the plan's order, *Then*).
   Under it cylinder 1 reads a little rougher and 2 a little smoother, which the trim
   follows.
 - **The probe's threshold at 550 mV does next to nothing here** (S1, *The probe's
@@ -247,7 +247,7 @@ heat-soaked, release 13 idles as release 12 did, and the small gains counted add
 that; in cool intake air, the first minutes after a drive, it reads 25 for 33 to 40, and
 7 points of `140`'s stop are explained by nothing counted — the earlier injection hardly
 ever ran in an order under 30 °C. **The order that tells is in the plan** (*the owner*,
-27/12; `plan.md`, *Next*).
+27/12; `plan.md`, *Then*).
 
 **Every symptom read anew, S1 and S3 first** (27/12 night, *the owner's* request,
 some two weeks and several images after the last such reading; the recordings, the
@@ -632,7 +632,7 @@ it** (10.2° for 9.0°, +2.3) — **`101`'s warm intake air, not the row**
 (*measured* 24/12; *this said the write's reset of the learnt idle air*).
 Over 21 warm stops of `97`–`132` the spark fired goes with the engine speed,
 −0.19° a rpm, and with the intake air over 40 °C, −0.17° a °C — the ECU's own
-curve (`../proposals.md` C47) — to 0.14° of a spread of 0.80, and with the
+curve (`0x0BB36`; release 14 gives it back to 60 °C, `plan.md`, *Release 14*) — to 0.14° of a spread of 0.80, and with the
 learnt air not at all (−0.15 ± 0.10° a g/s): `101`'s stop ran to 54 °C of
 intake, `103`'s to 24. The row lies above every engine speed of the idle. **0x6B3
 came**: 94–95 samples a second of the 100 converted (read that day as
@@ -1289,13 +1289,14 @@ switch itself — was `../proposals.md` C30 and, since its drive, release 9 (abo
 **and C30 with its last step, the column at load 22, dropped by the owner late the same evening**: a softer spark with the
 pedal let go is refuted for S31 (`refuted.md` D28; `../proposals.md`, *Declined*).
 
-**Next** (`plan.md` Part 1): **at the next captured drive's stop, the earlier
+**Next** (`plan.md` Part 1): **release 14 written and driven** (*the owner*, 27/12:
+built the same day; `plan.md`, *Release 14*), then, **at a captured drive's stop, the earlier
 injection tried in cool air** (*the owner*, 27/12): `tooth48` against the image's own
 from the stop's first minute, read by the intake air — whether it is what calmed the
 first minutes after a drive; before its ignition two listening lines say that the
 converter's gestures left nothing kept in the ECU.
 **Release 13 is in the car and read** (*Last done*, above); nothing of the idle's
-settings is kept, and no image is planned. **The knock is left as it is** (*the owner*,
+settings is kept. **The knock is left as it is** (*the owner*,
 27/12: acceptable, watched on the display): the row at 5,000 rpm in air under 12 °C,
 which no drive has ridden on its step back, is read on whatever captured pulls come —
 no drive is made for it — and no step at 5,600 rpm is planned. **Beside it, at any warm standing
@@ -1697,7 +1698,7 @@ can the cause be found, the simulations having promised less — did small gains
   from the image's own four: (d) is not the least of the four.
 - **What would tell (a) from the rest, with no write**: one order `tooth48` against
   `tooth48+early30` begun as the car stops after a drive, the intake air still at
-  16 °C or under (25 °C as first written; *the owner*, 27/12). **Taken into the plan by him 27/12** (`plan.md`, *Next — the earlier injection
+  16 °C or under (25 °C as first written; *the owner*, 27/12). **Taken into the plan by him 27/12** (`plan.md`, *Then — the earlier injection
   tried in cool air*; predicted there: one chance in three that it is the injection).
 
 **The injection's end closed** (C20; `141`, 26/12, with `138`; `tools/abtest.py`,
@@ -1740,7 +1741,7 @@ own, `tooth48+early30`, 64 blocks, 32 pairs, **the trim holding the four level a
   five under 30 °C. The cold start on `140` was no rougher and counted no misfire,
   which is one start and no order. **In cool air the question is open**, and is the one
   candidate of *What made release 13's stops calmer*, above, that an order can isolate
-  (`plan.md`, *Next*). **And `141`'s "no difference" stands near its margin**: the
+  (`plan.md`, *Then*). **And `141`'s "no difference" stands near its margin**: the
   steps' 90 % interval reaches 4.4 % for the tool's limit of 5. The pairs of an order
   do not go with their neighbours (the differences of neighbouring pairs +0.07 on `141`,
   −0.04 on the mean of the five orders `135` to `142`), so their errors are not too
@@ -1758,8 +1759,9 @@ own, `tooth48+early30`, 64 blocks, 32 pairs, **the trim holding the four level a
 - **What follows**: nothing is shown for it and nothing against it; it is the image's
   own setting and stays (*the owner* asked whether it is worth keeping: on the data it
   earns nothing, and costs the loop a tenth of a second and the trim's centre two
-  thirds of a step on two cylinders). Whether a later image keeps it, with its centre
-  read again, or drops it, is `../proposals.md` C60.
+  thirds of a step on two cylinders). **Kept by him, 27/12**: release 14 has it and a
+  centre made for it, 129 / 127 / 138 / 130 (`plan.md`, *Release 14*); the order in cool
+  air is run after its write all the same.
 
 **The probe's threshold tried** (`142`, 26/12; `tools/abtest.py`; predicted: the lambda
 controller 0.07 to 0.5 % higher, the idle no different in one stop). The image's own idle
@@ -2161,7 +2163,33 @@ richer −2.3 ± 0.3 %; the engine speed not resolved. **Nothing driven stands a
 tenth better than today's idle.** Beyond it, at 13°, the slow swing would rise by
 half and more, the stabiliser losing its grip (it was `../proposals.md` C46,
 **declined by the owner, 24/12 late evening**: the idle's twin has the slow swing
-+77 % for it alone); C47 is the spark the ECU takes back in warm intake air.
++77 % for it alone).
+
+**The warm idle by the intake air** (27/12, read as release 14 was built: it gives back
+the spark the ECU takes off the released pedal over 40 °C of intake, `plan.md`,
+*Release 14*; every warm standing minute with the A/C off, the four levelled as the
+twin reads them, `idletwin.figures`; *measured*). **The hot minutes are not the rougher
+ones**, though their spark stands 1.5 to 3.75° later:
+
+| capture | intake air | minutes | steps, rpm | slow swing 0.5–1.2 Hz, rpm | slower, rpm |
+|---|---|---|---|---|---|
+| `136`, release 12 | under 40 °C (26 on average) | 37 | 2.74 | 3.16 | 3.47 |
+| | 40–50 °C | 7 | 2.57 | 2.87 | 3.28 |
+| | 50 °C and over | 3 | 2.52 | 3.50 | 3.43 |
+| `137`, release 12 | 50 °C and over (61) | 26 | 2.53 | 2.82 | 3.28 |
+| `140`, release 13 | under 40 °C (26) | 23 | 2.39 | 3.56 | 4.03 |
+| | 40–50 °C | 4 | 2.34 | 4.00 | 4.81 |
+| `141`, release 13 | 50 °C and over (58) | 25 | 2.35 | 2.86 | 3.76 |
+| `142`, release 13 | 50 °C and over (65) | 27 | 2.34 | 2.57 | 3.87 |
+
+The steps are 2 to 8 % smaller hot on each image; the slow swing is 2.6 to 2.9 rpm
+through the three long hot stops and 3.2 to 3.6 through the cool minutes, with 3.5 and
+4.0 in the few minutes between. **Not a trial**: the hot minutes are also a stop's late
+ones, the chambers and the oil hotter, `137`, `141` and `142` half on another setting
+of an order. What it says is narrow: **nothing on the car shows the later spark of warm
+air costing the idle anything**, and the twin's own answer for 2.25° earlier is the
+steps −4 %, the slow swing +44 ± 8 % (outside what it has run). Release 14's hot stops
+are the first with the spark at 12.75° there, and are read against these rows.
 
 **Temperature.** Roughest cold, calmest hot, every session on the factory's
 maps (*general*); since the fuel images rough only in a cold start's first half

@@ -6394,7 +6394,7 @@ engine's running that is worth going through or mending; the drives of
   a pedal taken up from shut has no hole, the ECU's torque at its wish in 0.4 to
   0.6 s; over 512 upshifts the engine falls more slowly than he shifts and does
   not hang. At a load under `A6` 40 the spark stands 5 to 12° under the ECU's
-  own best (`../proposals.md` C49).
+  own best (release 14 raises the column at a load of 30 by 6°: `plan.md`, *Release 14*).
 - **The rest**: the supply 13.16 / 13.53 / 13.77 V at the idle (1, 50 and 99 %
   of the time), the coolant 92 to 99 °C, the altitude factor 0.98 to 0.99, the
   front probe 0.00 to 0.73–0.79 V with no ageing, the knock sensors' levels 20 /
@@ -6976,7 +6976,7 @@ What is known beside it:
   24/12/2026). The ECU's own damping
   of the driveline by the spark runs only at 960–2,200 rpm and does nothing that
   can be measured at a release. Untried: how fast the air is let go
-  (`../proposals.md` C52), on the word of that same model.
+  (it was `../proposals.md` C52, declined by the owner 27/12/2026), on the word of that same model.
 
 **In the hypotheses**: left out of the fit tables — a driving symptom
 whose two candidates are named in it (the ECU's own table, by the car

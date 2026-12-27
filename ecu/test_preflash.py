@@ -785,7 +785,9 @@ class TheImage(unittest.TestCase):
     def test_the_check_is_one_of_the_verdicts(self):
         self.assertEqual(p.CHECKS[0][:2], ("the image's own bytes in their places", p.places))
         self.assertIn(("the bus and the processor under their ceilings", p.budget, None), p.CHECKS)
-        self.assertEqual(len(p.CHECKS), 58)
+        self.assertEqual(len(p.CHECKS), 59)
+        self.assertIn(("the released pedal's spark by the intake air", p.warm, None), p.CHECKS)
+        self.assertIn(p.warm, p.SLOW)
 
     def test_the_flash_it_leaves_erased_is_counted(self):
         self.assertEqual(p.erased(b"\x00" + b"\xff" * 16 + b"\x00" + b"\xff" * 15 + b"\x00" + b"\xff" * 40), 56)
@@ -968,6 +970,32 @@ class TheBudget(unittest.TestCase):
         import flash_m59
         with open(flash_m59.__file__, encoding="utf-8") as f:
             self.assertIn("if sha != m59img.ORIGINAL_SHA256:", f.read())
+
+
+class TheRestoresPlace(unittest.TestCase):
+    """The interrupts' check finds the RESTORE in the image itself: each
+    version of the code lays bank 9's part out anew."""
+
+    def image(self, shift=0):
+        y, code = p.y, p.y.build_order()[0]
+        img = bytearray(b"\xff" * 0x40000)
+        img[y.ORDER + shift:y.ORDER + shift + len(code.code)] = code.code
+        return img, y.ORDER + shift + code.labels["restore"] - p.m96dis.logical(y.ORDER)
+
+    def test_it_is_where_the_present_code_has_it(self):
+        img, at = self.image()
+        self.assertEqual(p.restore_at(img), at)
+
+    def test_another_layout_is_found_too(self):
+        """Release 13's part of bank 9 has it 39 bytes earlier."""
+        img, at = self.image(shift=39)
+        self.assertEqual(p.restore_at(img), at)
+
+    def test_none_or_two_is_no_place(self):
+        self.assertIsNone(p.restore_at(bytearray(b"\xff" * 0x40000)))
+        img, at = self.image()
+        img[at + 300:at + 300 + len(p.RESTORE_BEGINS)] = p.RESTORE_BEGINS
+        self.assertIsNone(p.restore_at(img))
 
 
 if __name__ == "__main__":

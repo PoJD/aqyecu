@@ -151,6 +151,14 @@ ORDER = 0x25A40                   # bank 9, behind the ECU's own code
 RICH_STUB = 0x06CED               # the common area's last 19 bytes, behind `m59tel.TRAMP`
 RICH_CALL = 0x01                  # what bank 9's part is called for from there: no request's
 #                                   operation, not `MEND`, no setting with an order running
+# -- and, from version 5 of the code (release 14), for three things that are not the
+# idle's settings' but want bank 9's room (bank 8 has none):
+PAGE_CALL = 0x02                  # 0x6B6's fault page, the freeze frames behind the records
+SUMS_CALL = 0x03                  # the trim's window before an evaluation is added: begun,
+#                                   or held to its check and thrown away where it does not fit
+SEAL_CALL = 0x04                  # and after it: the count on, the check made anew
+CHECK_FROM = 14                   # the first release with them, and with the trim's window
+#                                   dropped where a request changes the idle's setting
 #: the original's bytes where this part comes in
 TOOTH_HOOK, TOOTH_OLD = 0x0F3E2, bytes.fromhex("4D0800F8F4")    # MULU F4,F8,#0008
 TOOTH_ON = 0xF3FF                 # the logical address the law goes on at, past the limits
@@ -683,12 +691,25 @@ def build_order():
     a.label("o_ours")
     a.cmpb_imm(F7, 0)
     a.je("boot")
+    a.cmpb_imm(F7, SEAL_CALL + 1)
+    a.jc("o_asks")                       # no borrow: a request's operation, or a pass
+    a.cmpb_imm(F7, PAGE_CALL)
+    a.jne("o_sums")
+    a.jump("page")
+    a.label("o_sums")
+    a.cmpb_imm(F7, SUMS_CALL)
+    a.jne("o_seal")
+    a.jump("sums")
+    a.label("o_seal")
+    a.jump("seal")
+    a.label("o_asks")
     a.jbc(F7, 7, "a_ask")
     a.jump("pass")
     a.label("a_ask")
     a.jump("ask")
     # ---- the boot: the kept setting in force, no order
     a.label("boot")
+    a.stb_mem(0x00, t.T_THROWN)          # no window thrown away since
     a.ldb_mem(F7, t.OURS)
     a.cmpb_imm(F7, t.OURS_KEY)
     a.je("b_ours")
@@ -744,14 +765,14 @@ def build_order():
     a.ret()
     # ---- a pass of a running order
     a.label("pass")
+    a.stb_mem(0x00, t.T_N)               # the trim waits: its window begins anew behind the
+    a.stb_mem(0x00, t.T_SETTLE)          # order, however that ends (a store changes no flag)
     a.cmpb_imm(F7, MEND)
-    a.ldb_imm(F7, LOST)                  # (a load changes no flag)
+    a.ldb_imm(F7, LOST)                  # (nor does a load)
     a.je("p_end")
     a.call("total")                      # the order's own figures whole?
     a.cmpb_mem(F5, SUM)
     a.jne("p_end")
-    a.stb_mem(0x00, t.T_N)               # the trim waits: its window begins anew behind the
-    a.stb_mem(0x00, t.T_SETTLE)          # order
     a.ldb_imm(F7, GONE)                  # the car standing at the idle, the pedal let go?
     a.ldb_mem(F0, t.SPEED)
     a.cmpb_mem(F0, t.TRIM_DATA)
@@ -846,6 +867,8 @@ def build_order():
     a.stb_mem(F5, SET_B)
     a.stb_mem(F0, LENGTH)
     a.stb_mem(F1, BLOCKS)
+    a.stb_mem(0x00, t.T_N)               # the trim's half-made window is the setting's just
+    a.stb_mem(0x00, t.T_SETTLE)          # left: dropped before this pass can end it
     a.clrb(F6)
     a.call("begin")
     a.sjmp("yes")
@@ -873,10 +896,144 @@ def build_order():
     a.xorb_imm(F4, 0xFF)
     a.stb_mem(F4, KEPT2)
     a.label("asked")
+    a.ldb_mem(F4, NOW)                   # what was in force
     a.ldb_imm(F7, ASKED)
     a.call("end")
+    a.cmpb_mem(F4, NOW)
+    a.je("yes")                          # nothing changed: the trim goes on as it was
+    a.stb_mem(0x00, t.T_N)               # another setting: the half-made window dropped,
+    a.stb_mem(0x00, t.T_SETTLE)          # the settling begun again, the four kept
     a.label("yes")
     a.clrb(F5)
+    a.ret()
+    # ---- the trim's window before an evaluation is added (`SUMS_CALL`): begun, its sums
+    #      cleared -- or, half made, held to the check the last evaluation left; one that
+    #      does not fit is thrown away and counted, the four as they are. Uses F0, F4, F5
+    a.label("sums")
+    a.ldb_mem(F4, t.T_N)
+    a.cmpb_imm(F4, 0)
+    a.je("s_begin")
+    a.call("fold")
+    a.cmpb_mem(F5, t.T_CHECK)
+    a.je("s_out")
+    a.ldb_mem(F4, t.T_THROWN)
+    a.incb(F4)
+    a.je("s_begin")                      # held at 255
+    a.stb_mem(F4, t.T_THROWN)
+    a.label("s_begin")
+    a.stb_mem(0x00, t.T_N)
+    for k in range(4):
+        a.st_mem(0x00, t.T_SUMS + 2 * k)
+    a.label("s_out")
+    a.ret()
+    # ---- and after it (`SEAL_CALL`): the count on by a window's step and held to those
+    #      steps, so that a count that was never ours still comes round to nought; the
+    #      check anew; F5 the count
+    a.label("seal")
+    a.ldb_mem(F4, t.T_N)
+    a.ldb_imm(F5, 256 // t.TRIM_WINDOW9)
+    a.addb(F4, F5)
+    a.andb_imm(F4, -(256 // t.TRIM_WINDOW9) & 0xFF)
+    a.stb_mem(F4, t.T_N)
+    a.call("fold")
+    a.stb_mem(F5, t.T_CHECK)
+    a.ldb_mem(F5, t.T_N)
+    a.ret()
+    # ---- F5: `sums_check()` of the four sums and the count as they stand. Uses F0, F4
+    a.label("fold")
+    a.ldb_imm(F5, 0xFF)
+    a.ldbze_imm(F0, 9)
+    a.label("f_next")
+    a.ldb_idx(F4, t.T_SUMS - 1, F0)
+    a.xorb(F5, F4)
+    a.djnz(F0, "f_next")
+    a.ret()
+    # ---- 0x6B6's fault page (`PAGE_CALL`) into its object, which the caller holds: the
+    #      records as `m59tel.fault_page_code` shows them, a record in three frames
+    #      running, and behind the last record the freeze frames, a slot in four. Uses
+    #      F0, F1, F6 and F7
+    d = t.OBJ6 + 7
+    a.label("page")
+    a.ld_mem(F6, t.FAULTS_END)           # behind the last record
+    a.sub_imm(F6, t.FAULTS)
+    a.jnc("g_none")                      # below the list: as the ECU's own readers, nothing
+    a.cmp_imm(F6, t.FAULTS_END - t.FAULTS)
+    a.jh("g_none")                       # beyond its room
+    a.shr(F6, 4)                         # how many records
+    a.jne("g_some")
+    a.label("g_none")
+    a.stb_mem(0x00, d + 1)
+    a.stb_mem(0x02, d + 2)               # register 02 reads all ones: no record
+    a.ldb_mem(F0, t.CLEARED)             # clearings over CAN since the ignition came on
+    a.stb_mem(F0, d + 3)
+    a.ldb_mem(F0, t.T_THROWN)            # the trim's windows thrown away since the boot
+    a.stb_mem(F0, d + 4)
+    for at in range(5, 8):
+        a.stb_mem(0x00, d + at)
+    a.ret()
+    a.label("g_some")
+    a.stb_mem(F6, d + 1)
+    a.ldb_mem(F0, t.SHOWN)               # b2 of the fault page sent last
+    a.cmpb_imm(F0, t.FREEZE_PART << 6)
+    a.jnc("g_rec")                       # a borrow: a record's part
+    a.incb(F0)                           # a slot's: its next chunk, or the next slot's first
+    a.je("g_first")                      # (255 is no slot's)
+    a.sjmp("g_slots")
+    a.label("g_rec")
+    a.add_imm(F0, 0x40)                  # the same record's next part (F1 is scratch)
+    a.cmpb_imm(F0, t.FREEZE_PART << 6)
+    a.jnc("g_part")                      # a borrow: one of its three
+    a.andb_imm(F0, 0x3F)
+    a.incb(F0)                           # the next record, from its first part
+    a.cmpb(F0, F6)
+    a.jnc("g_part")                      # a borrow: still inside the list
+    a.ldb_imm(F0, t.FREEZE_PART << 6)    # behind the last: the first slot's first chunk
+    a.label("g_slots")
+    a.ldb_mem(F1, t.FREEZE_N)
+    a.cmpb_imm(F1, t.FREEZE_ROOM + 1)
+    a.jc("g_first")                      # no borrow: beyond the table's room, none shown
+    a.shlb(F1, 2)                        # four chunks a slot
+    a.orb_imm(F1, t.FREEZE_PART << 6)
+    a.cmpb(F0, F1)
+    a.jc("g_first")                      # no borrow: past the last slot that holds a frame
+    a.jump("g_chunk")
+    a.label("g_first")
+    a.clrb(F0)                           # round again: the first record
+    a.label("g_part")
+    a.clrb(F1)
+    a.orb(F1, F0)
+    a.andb_imm(F1, 0x3F)                 # which record
+    a.cmpb(F1, F6)
+    a.jnc("g_inside")                    # a borrow: still inside the list
+    a.clrb(F0)
+    a.label("g_inside")
+    t.fault_record_code(a, d, t.SHOWN, "g_sent")
+    a.label("g_sent")
+    a.ret()
+    a.label("g_chunk")                   # F0: the part's bits, 4 x the slot, the chunk
+    a.stb_mem(F0, t.SHOWN)
+    a.stb_mem(F0, d + 2)
+    a.andb_imm(F0, 0x3F)
+    a.ldbze(F6, F0)
+    a.shl(F6, 2)                         # 16 x the slot + 4 x the chunk
+    a.andb_imm(F0, 0x03)
+    a.ldbze(F0, F0)
+    a.add(F6, F0)                        # and the chunk once more: five bytes each
+    a.cmpb_imm(F0, t.FREEZE_CHUNKS - 1)
+    a.je("g_tail")
+    for k in range(5):
+        a.ldb_idx(F0, t.FREEZE + k, F6)
+        a.stb_mem(F0, d + 3 + k)
+    a.ret()
+    a.label("g_tail")                    # the slot's byte 15; how many slots hold a frame;
+    a.ldb_idx(F0, t.FREEZE, F6)          # the trim's windows thrown away
+    a.stb_mem(F0, d + 3)
+    a.ldb_mem(F0, t.FREEZE_N)
+    a.stb_mem(F0, d + 4)
+    a.ldb_mem(F0, t.T_THROWN)
+    a.stb_mem(F0, d + 5)
+    a.stb_mem(0x00, d + 6)
+    a.stb_mem(0x00, d + 7)
     a.ret()
     # ---- the front probe's byte, F0, against the threshold of the setting in force
     #      (`threshold()`): the flags are the answer, and `TRAMP9` brings them back.
@@ -1325,6 +1482,57 @@ def _order_checks(rnd):
                     f"keep: taken as the rule has it, {took[0]}, {took[1]}, 255, {took[2]} and "
                     f"{took[3]} of 256; an operation nobody has: refused, the order running on",
                     good and d.good))
+        # ---- the trim's window where the setting changes (release 14; the audit's A022.6)
+        def window(n=None):
+            if n is not None:
+                d.ecu.kam[t.T_N - t.KAM[0]] = n
+                d.ecu.kam[t.T_SETTLE - t.KAM[0]] = t.TRIM_SETTLE
+            return d._kam(t.T_N)[0], d._kam(t.T_SETTLE)[0]
+
+        d.ask(OP_STAND, 0)
+        good, fills = True, 0
+        for n in range(0, 256, 256 // t.TRIM_WINDOW9):
+            full = n, t.TRIM_SETTLE
+            window(n)
+            good &= d.ask(OP_STAND, 5) and window() == (0, 0)            # another, kept
+            window(n)
+            good &= d.ask(OP_STAND, 5) and window() == full              # the same again
+            good &= not d.ask(OP_STAND, MOST) and window() == full       # refused
+            good &= not d.ask(OP_TRY, 1, 0, 4, 3) and window() == full
+            d.step(2)
+            good &= window() == full                                     # no order: no pass's
+            good &= d.ask(OP_TRY, 5, 5, 4, 8) and window() == (0, 0)     # an order, at once,
+            window(n)                                                    # A the one in force
+            d.step()
+            good &= window() == (0, 0)                                   # and every pass of it
+            window(n)
+            good &= d.ask(OP_TRY) and window() == (0, 0)                 # a STOP
+            window(n)
+            good &= d.ask(OP_TRY) and window() == full                   # a STOP with none
+            d.ask(OP_TRY, 5, 2, 4, 8)
+            window(n)
+            d.step(1, {t.SPEED: 1})                                      # its own end
+            good &= window() == (0, 0) and not d.rule.runs
+            window(n)
+            good &= d.ask(OP_RESTORE) and window() == (0, 0)             # the image's own, 0
+            window(n)
+            good &= d.ask(OP_RESTORE) and window() == full               # and again: no change
+            fills += 1
+        d.ask(OP_TRY, 5, 2, 4, 8)
+        d.step(2)
+        window(40)
+        d.ecu.kam[SUM - t.KAM[0]] ^= 1                                   # the order's figures lost
+        d.rule.end(LOST)
+        d.ecu.run(burst=d.ecu.step & 15, cells=IDLE)
+        good &= window() == (0, 0) and d.same()
+        out.append((f"the trim's half-made window is dropped where a request changes the "
+                    f"setting in force, the settling begun again -- a setting kept, an order "
+                    f"begun (whatever its A), a STOP, a RESTORE --, on every pass of an order "
+                    f"and at its end, lost figures included; a request that changes nothing "
+                    f"-- the same setting kept again, a STOP with no order, a RESTORE with "
+                    f"nothing kept, a refused one -- leaves it as it stood: all {fills} "
+                    f"fillings of the count", good and d.good and fills == t.TRIM_WINDOW9))
+        d.ask(OP_STAND, 0)
         # ---- the kept setting
         d.ask(OP_STAND, 1)
         kept = d.shown()

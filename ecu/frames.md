@@ -142,6 +142,31 @@ b2 which record and which part of it, the part's cells; the code looked up in
 the ECU's own table — the one value here that is not a cell. A record is
 three parts, 1.08 s (0.96 s to release 10).
 
+**From release 14 the page shows the ECU's freeze frames as well** (*the owner*,
+27/12/2026: the conditions at a fault into a frame; `README.md`, *The conditions at a
+fault*, *Release 14*) — behind the last record's third part, before the first record
+comes again, **a fourth kind of part**, bits 7–6 of b2 both set:
+
+```
+  b1        the records, as on every fault page
+  b2        C0 | slot x 4 + chunk        slot 0-9, chunk 0-3
+  chunk 0   b3-b7 = the slot's bytes 0-4      the entry, its kind, the fuel system's state, the air's low byte
+  chunk 1   b3-b7 = bytes 5-9                 the air's high byte, the coolant, the lambda controller, 032.2, a second bank's
+  chunk 2   b3-b7 = bytes 10-14               a second bank's, the entry's attributes, the engine speed (a word), the road speed
+  chunk 3   b3 = byte 15 (the slot's place, bit 7 once confirmed), b4 = the slots held (C0E6),
+            b5 = the trim's windows thrown away since the start (E8F4), b6-b7 = 0
+```
+
+A slot is four pages, 1.44 s; each of the slots the ECU holds (`C0E6`, ten at the
+most) is shown, in the table's order, a confirmed misfire's first. **No slot is shown
+with no record in the list** (the empty page is the only one then), nor while `C0E6`
+reads over ten, as the cleared table's `FF` does. **The empty page's b4** (b2 = `FF`,
+b3 the clearings) **carries the trim's thrown windows too**, so the count is on the bus
+whatever the fault memory holds. A reader of an older release sees parts it does not
+know and passes them by: `ecuframe.py` reads parts 0 to 2 for the list, and the
+converter takes a page only where b2 is the record it waits for (canfuel's
+`decode.c`). `ecuframe.py --faults` puts each slot read twice alike into words.
+
 **Page 7 and 8, the tuning's record**, fourteen bytes as they stand in the
 kept RAM: `m59tune.py` (its docstring has them, `read()` reads them).
 

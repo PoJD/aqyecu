@@ -3047,6 +3047,81 @@ def history_lines(second, image=None):
     return out
 
 
+def freeze_frames(second):
+    """The freeze frames the fault page showed at the end (a `...-tel9`
+    image from release 14 on; `m59tel.fault_page9`): ({slot: its sixteen
+    bytes}, how many slots the ECU says hold one, the trim's windows
+    thrown away since the boot) -- the two figures None where no page
+    said. A slot's chunk is taken when two showings running agree, a slot
+    when all four of its chunks were; everything is dropped when the
+    number of slots changes, for a slot the ECU takes out moves those
+    behind it (`ecu/README.md`, *The conditions at a fault*)."""
+    chunks, seen, held, thrown = {}, {}, None, None
+    for r in second:
+        if r.page != 5:
+            continue
+        f = r.fields
+        if "thrown" in f:
+            thrown = f["thrown"]
+        if "slot_bytes" not in f:
+            continue
+        if "slots" in f and f["slots"] != held:
+            if held is not None:
+                chunks, seen = {}, {}
+            held = f["slots"]
+        at = f["slot"], f["chunk"]
+        if seen.get(at) == f["slot_bytes"]:
+            chunks[at] = f["slot_bytes"]
+        seen[at] = f["slot_bytes"]
+    n = m59tel.FREEZE_CHUNKS
+    return ({s: bytes(b for c in range(n) for b in chunks[s, c])
+             for s in sorted({s for s, _ in chunks})
+             if all((s, c) in chunks for c in range(n))}, held, thrown)
+
+
+def freeze_words(slot):
+    """A freeze frame's sixteen bytes in words: the cells the generic
+    reader's mode 01 reads, as they stood when the fault was filed. The
+    engine speed is a quarter of a turn a minute a count, the coolant 0.75
+    degC from -48, both trims a 128th either side of 128; the air is the
+    air mass meter's word (`CD6E`), and the load `A6` reckoned from it and
+    the engine speed as `busframes` reckons it; the road speed's unit is
+    not known here (the generic reader's cell, `D279`), given raw."""
+    air, rpm = slot[4] | slot[5] << 8, (slot[12] | slot[13] << 8) / 4
+    load = f", a load of about {air * busframes.LOAD_OF_AIR / rpm / 100:.0f}" if rpm >= 200 else ""
+    return (f"entry {slot[0]:02X}, kind {slot[1]:02X}"
+            + (", confirmed" if slot[15] & 0x80 else ", not confirmed")
+            + f": {rpm:,.0f} /min, the air {air}{load}, the coolant "
+            f"{slot[6] * m59tel.COOLANT_UNIT + m59tel.COOLANT_ZERO:.0f} C, the lambda controller "
+            f"{(slot[7] - 128) * 100 / 128:+.1f} %, the adaptation {(slot[8] - 128) * 100 / 128:+.1f} %, "
+            f"the road speed {slot[14]} raw, the fuel system's state {slot[2]:02X} {slot[3]:02X}")
+
+
+def freeze_lines(second):
+    """`report_faults()`'s lines for the freeze frames: none on a capture
+    whose fault page carries none (an image before release 14, or no fault
+    with one)."""
+    slots, held, thrown = freeze_frames(second)
+    out = []
+    if held:
+        entries = {h.entry: i for i, h in fault_history(second).items() if h.entry is not None}
+        out.append(f"  the conditions at a fault -- the ECU's own freeze frames, {held} of them "
+                   "(kept for the generic reader, which shows the first alone; a slot is taken "
+                   "when its four frames were each read twice alike):")
+        for s in range(held):
+            if s not in slots:
+                out.append(f"    slot {s + 1}: not heard whole")
+                continue
+            rec = entries.get(slots[s][0])
+            out.append(f"    slot {s + 1}" + ("" if rec is None else f" (record {rec + 1})")
+                       + f": {freeze_words(slots[s])}")
+    if thrown:
+        out.append(f"  the trim threw {thrown} window{'s' if thrown != 1 else ''} away since the "
+                   f"start: its sums did not fit their check"
+                   + (" (255 or more)" if thrown == 0xFF else ""))
+    return out
+
+
 def _dated(c, bursts):
     """How a change is dated, for the report: the window the ECU made it
     in and the engine speed then."""
@@ -3119,6 +3194,8 @@ def report_faults(name, second, out=sys.stdout, bursts=(), image=None):
               + ":", file=out)
         for line in lines:
             print(line, file=out)
+    for line in freeze_lines(second):
+        print(line, file=out)
     return True
 
 

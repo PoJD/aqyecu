@@ -1405,6 +1405,65 @@ class FaultMemory(unittest.TestCase):
         ecuframe.report_faults("x_z1.txt", fault_rows([(1, 0) + self.KNOCK] * 3), out)
         self.assertNotIn("what the ECU stored", out.getvalue())
 
+    # ---- the freeze frames behind the records (release 14)
+
+    SLOT = bytes.fromhex("69 58 01 01 28 00 b0 80 7c 80 80 12 98 0f 00 80")
+
+    def frozen(self, slots, rounds=2, thrown=0, held=None):
+        """0x6B6's fault page through `rounds` rounds: one record in its
+        three parts, then `slots` in four frames each."""
+        import m59bus
+        pages = []
+        for _ in range(rounds):
+            head = dict(faults=1, fault_i=0)
+            pages += [dict(head, fault_part=0, fault_code=0x0303, fault_state=0x41,
+                           fault_obd=1, fault_count=2),
+                      dict(head, **self.FIRST), dict(head, **dict(self.NEVER, fault_entry=0x69))]
+            for s, slot in enumerate(slots):
+                for c in range(4):
+                    pages.append(dict(head, fault_part=3, slot=s, chunk=c,
+                                      slot_bytes=slot[5 * c:5 * c + 5] if c < 3 else slot[15:],
+                                      slots=len(slots) if held is None else held, thrown=thrown))
+        frames = [Frame(1000 + 80 * k, m59bus.REST,
+                        bytes((m59bus.FAULT_PAGE << 4 | k & 15,)) + m59tel.encode2(5, p)[1:])
+                  for k, p in enumerate(pages)]
+        return ecuframe.read_both("synthetic", [burst(1000)] + frames)[2]
+
+    def test_a_freeze_frame_is_read_off_the_page_and_put_in_words(self):
+        other = bytes(range(0x30, 0x40))
+        slots, held, thrown = ecuframe.freeze_frames(self.frozen([self.SLOT, other], thrown=3))
+        self.assertEqual((slots, held, thrown), ({0: self.SLOT, 1: other}, 2, 3))
+        # the records' log and their history are as without the slots
+        second = self.frozen([self.SLOT])
+        self.assertEqual([(c.records, c.index) for c in ecuframe.fault_log(second)],
+                         [(1, None), (1, 0)])
+        self.assertEqual(ecuframe.fault_history(second)[0].entry, 0x69)
+        out = io.StringIO()
+        ecuframe.report_faults("x_z1.txt", second, out)
+        self.assertIn("the ECU's own freeze frames, 1 of them", out.getvalue())
+        self.assertIn("    slot 1 (record 1): entry 69, kind 58, confirmed: 998 /min, the air 40, "
+                      "a load of about 24, the coolant 84 C, the lambda controller +0.0 %, the "
+                      "adaptation -3.1 %, the road speed 0 raw, the fuel system's state 01 01\n",
+                      out.getvalue())
+        self.assertNotIn("threw", out.getvalue())
+
+    def test_a_slot_read_once_is_not_taken_and_a_new_count_drops_them(self):
+        # one round: every chunk seen once alone
+        slots, held, _ = ecuframe.freeze_frames(self.frozen([self.SLOT], rounds=1))
+        self.assertEqual((slots, held), ({}, 1))
+        self.assertIn("    slot 1: not heard whole",
+                      ecuframe.freeze_lines(self.frozen([self.SLOT], rounds=1)))
+        # two rounds of two slots, then one round of one: the first two are gone
+        second = self.frozen([self.SLOT, self.SLOT]) + self.frozen([bytes(16)], rounds=1)
+        self.assertEqual(ecuframe.freeze_frames(second)[:2], ({}, 1))
+
+    def test_the_trims_thrown_windows_are_said_and_an_older_image_says_nothing(self):
+        self.assertIn("  the trim threw 2 windows away since the start: its sums did not fit "
+                      "their check", ecuframe.freeze_lines(self.frozen([], thrown=2, rounds=1)
+                                                           + self.frozen([self.SLOT], thrown=2)))
+        self.assertEqual(ecuframe.freeze_lines(self.rounds(3)), [])
+        self.assertEqual(ecuframe.freeze_frames(self.rounds(3)), ({}, None, None))
+
     def test_the_running_time_is_joined_from_its_two_bytes(self):
         def cells(lo, hi):
             return lambda k: dict(engine2(k), run_lo=lo(k), run_hi=hi(k))
@@ -2193,7 +2252,7 @@ class WhichImage(unittest.TestCase):
         with open(ecuframe.RELEASES, encoding="utf-8") as fh:
             names = {int(k): e["recipe"] for k, e in json.load(fh).items()}
         trimming = [k for k, n in names.items() if n.endswith(("-tel8", "-tel9"))]
-        self.assertEqual(trimming, [4, 5, 6, 7, 8, 9, 10, 11, 12, 13])
+        self.assertEqual(trimming, [4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14])
         REL = 6
         B, B1, B2 = (128, 138, 134, 128), (128, 139, 134, 127), (129, 139, 133, 127)
         s6 = lambda four, src=m59tel.SRC_IMAGE, locked=True, rel=REL: m59tel.state6(  # noqa: E731

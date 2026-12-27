@@ -195,6 +195,12 @@ FAULT_ROOM = (FAULTS_END - FAULTS) // 16
 CODES = 0x79EE                    # the table VCDS's fault reading takes its codes from
 CODES_N = 109                     # (0x2C22F): five bytes an entry, to 0x7C0F
 RUN_TIME = 0xC12C                 # the ECU's own running time: a count every six minutes
+FREEZE = 0xC046                   # the freeze frames, the generic reader's (README, *The
+FREEZE_SIZE, FREEZE_ROOM = 16, 10  # conditions at a fault*): ten slots of sixteen bytes,
+FREEZE_N = 0xC0E6                 # and how many of them hold one
+FREEZE_PART = 3                   # the fault page's part that shows them, a slot in
+FREEZE_CHUNKS = 4                 # four frames of five bytes (`...-tel9`'s code from version
+FREEZE_FROM = 14                  # 5 on, release 14; the owner, 27/12/2026)
                                   # (0x122F9), the word a record takes at a filing
 
 # ---- the idle's spark as VCDS shows it (`tel4`; README, *The idle's
@@ -395,6 +401,14 @@ T_SUMS = WORK[0]                  # four words, the firing order: a window's sum
 T_N = WORK[0] + 8                 # the evaluations in the window so far; 256 turn it to 0
 T_LAST, T_SETTLE = WORK[0] + 9, WORK[0] + 10   # the batch seen last (`BATCH`'s three
 #                                   bits), the settled evaluations
+T_CHECK, T_THROWN = OBJ5 + 3, OBJ5 + 4   # `...-tel9`'s code from version 5 on (release 14;
+#                                   the audit's R6 E02.1 and A022.6): E8F3, all the bits of
+#                                   the sums and the count put together (`sums_check`), made
+#                                   anew at every evaluation and held to them before the
+#                                   next -- and E8F4, the windows thrown away since the boot
+#                                   because they did not fit it. Object 15's second and
+#                                   third arbitration bytes: not kept, and need not be --
+#                                   the burst before the start begins a window anew
 TRIM_SETTLE = 32                  # evaluations left out once the conditions hold again
 TRIM_ZERO, TRIM_LOW, TRIM_HIGH = 0x7800, 0x7810, 0x87F0   # a roughness word and 0x8000:
 #                                   held to 8 units either way, less ZERO, a 16th a count
@@ -488,7 +502,7 @@ def _cells9():
     its complement and its order's block (`m59try.py`)."""
     return {*range(OBJ, OBJ + 15), *range(OBJ2, OBJ2 + 15), *range(OBJ6, OBJ6 + 15),
             SPARE6, SHOWN, SCAN_AT, *range(*TUNE_ROOM),
-            OBJ + 0x13, OBJ + 0x14, OBJ + 0x16}
+            OBJ + 0x13, OBJ + 0x14, OBJ + 0x16, T_CHECK, T_THROWN}
 
 
 def _tick():
@@ -527,7 +541,10 @@ def tel9():
     (`TRIM_DOUBLE`) in a part that begins at `TRIM9`; **version 4,
     release 13's, has the trim's window of 64 evaluations, its step of
     one to three and its reach of six** (`RULE_13`), the part at
-    `TRIM13`."""
+    `TRIM13`; **version 5, release 14's, holds the window's sums to a
+    check of their own** (`T_CHECK`: bank 9 makes it and reads it,
+    `m59try.build_order`'s `sums` and `seal`), and has the fault page in
+    bank 9 with the freeze frames behind the records (`FREEZE_PART`)."""
     global _TEL9, CLEAR_PATCH, TRIM
     with tel8(ring=False):
         was = _TEL9, CLEAR_PATCH, TRIM
@@ -772,6 +789,13 @@ def fault_page_code(a, data, shown, send):
     a.jnc("inside")                      # a borrow: still inside the list
     a.clrb(F0)
     a.label("inside")
+    fault_record_code(a, data, shown, send)
+
+
+def fault_record_code(a, data, shown, send):
+    """`fault_page_code()` from where it knows which record and which of
+    its three parts the page shows, F0 (b2): the part into the object's
+    data bytes. Uses F0, F1, F6 and F7."""
     a.stb_mem(F0, shown)
     a.stb_mem(F0, data + 2)
     a.ldbze(F6, F0)
@@ -2264,6 +2288,18 @@ def trim_move(sums, four, own):
     return move and move[:2]
 
 
+def sums_check(sums, n):
+    """`T_CHECK`: what the trim's four sums and its count `n` are held to
+    from one evaluation to the next (`...-tel9`'s code from version 5 on;
+    `m59try.build_order`'s `fold`) -- every bit of the nine bytes put
+    together, and turned over, so that nine noughts do not fit a nought.
+    One bit turned in any of them, or in the check, does not fit."""
+    c = 0xFF ^ n & 0xFF
+    for s in sums:
+        c ^= s & 0xFF ^ s >> 8 & 0xFF
+    return c
+
+
 class Trim8:
     """The trim in Python, evaluation by evaluation, as `build_trim()`
     has it: `limits` the three bytes at `TRIM_DATA`, `own` the image's
@@ -2276,7 +2312,11 @@ class Trim8:
     (`trim_rule()`: release 13's inside `with tel9():`, `...-tel8`'s
     outside it) -- `trim_rule(RELEASE)` for the trim of an image by the
     release it sends. `double`: that rule with a step of two from there
-    and no longer one (None: never), as releases 11 and 12 had it."""
+    and no longer one (None: never), as releases 11 and 12 had it.
+    `check` and `thrown` are release 14's (`sums_check`): a window half
+    made whose sums and count do not fit the check the last evaluation
+    left is thrown away, the evaluation the first of a new one -- which
+    nothing in this object can bring about by itself; a test turns a bit."""
 
     def __init__(self, own, four=None, limits=DESK_TRIM, start=(0, 0, 0, 0), double=...,
                  rule=None):
@@ -2287,8 +2327,9 @@ class Trim8:
         self.own, self.four = tuple(own), list(four or own)
         self.limits = bytes(limits)
         self.start = tuple(start)
-        self.n = self.settle = 0
+        self.n = self.settle = self.thrown = 0
         self.sums = [0, 0, 0, 0]
+        self.check = sums_check(self.sums, 0)
 
     def holds(self, loop=True, band=True, counting=True, rpm=20, speed=0, coolant=180):
         """Whether an evaluation under these cells is one the trim sums:
@@ -2305,12 +2346,15 @@ class Trim8:
         if self.settle < TRIM_SETTLE:
             self.settle += 1
             return None
+        if self.n and self.check != sums_check(self.sums, self.n):
+            self.thrown, self.n = min(self.thrown + 1, 0xFF), 0
         if self.n == 0:
             self.sums = [0, 0, 0, 0]
         for k in range(4):
             self.sums[k] += trim_count(words[k], self.rule)
         tick = 256 // self.rule.window
         self.n = (self.n + tick) & 0xFF & -tick
+        self.check = sums_check(self.sums, self.n)
         if self.n:
             return None
         self.sums = [min(s + g, 0xFFFF) for s, g in zip(self.sums, self.start)]
@@ -2521,12 +2565,16 @@ def build_trim(sel=None):
     a.sjmp("t_far")
     # ---- one evaluation into the sums
     a.label("t_sum")
-    a.ldb_mem(F7, T_N)
-    a.cmpb_imm(F7, 0)
-    a.jne("t_add")
-    for k in range(4):                   # a window begins
-        a.st_mem(0x00, T_SUMS + 2 * k)
-    a.label("t_add")
+    if _TEL9:                            # bank 9: a window begun (the sums cleared), or one
+        a.ldb_imm(F7, _try().SUMS_CALL)  # half made held to its check -- and thrown away
+        a.lcall(_try().TRAMP9)           # where it does not fit, the four as they are
+    else:
+        a.ldb_mem(F7, T_N)
+        a.cmpb_imm(F7, 0)
+        a.jne("t_add")
+        for k in range(4):               # a window begins
+            a.st_mem(0x00, T_SUMS + 2 * k)
+        a.label("t_add")
     for k in range(4):
         a.ld_mem(F6, ROUGH + 2 * k)
         a.add_imm(F6, 0x8000)
@@ -2543,15 +2591,15 @@ def build_trim(sel=None):
         a.ld_mem(F2, T_SUMS + 2 * k)
         a.add(F2, F6)
         a.st_mem(F2, T_SUMS + 2 * k)
-    a.ldb_mem(F7, T_N)
-    if _TEL9:                            # a window of `TRIM_WINDOW9`: the count by fours, and
-        a.ldb_imm(F6, 256 // TRIM_WINDOW9)       # held to them, so that a count that was
-        a.addb(F7, F6)                           # never ours still comes round to nought
-        a.andb_imm(F7, -(256 // TRIM_WINDOW9) & 0xFF)
+    if _TEL9:                            # bank 9: the count on by `256 // TRIM_WINDOW9` and
+        a.ldb_imm(F7, _try().SEAL_CALL)  # held to those steps, the check made anew over
+        a.lcall(_try().TRAMP9)           # the sums and the count, the count back in F5
+        a.cmpb_imm(F5, 0)
     else:
+        a.ldb_mem(F7, T_N)
         a.incb(F7)
-    a.stb_mem(F7, T_N)
-    a.cmpb_imm(F7, 0)
+        a.stb_mem(F7, T_N)
+        a.cmpb_imm(F7, 0)
     a.je("t_end")
     a.jump("t_out")                      # not the window's last yet
     # ---- the window's end: the status whole before anything is made of it
@@ -3342,7 +3390,7 @@ def request3(op, four, number):
     return bytes((FUEL_KEY, op)) + four + bytes((number, 0))
 
 
-def decode2(data):
+def decode2(data, freeze=False):
     """A 0x6B1 frame's eight bytes -> (the burst counter, the page, {name:
     raw}). Words are joined low byte first, the fault's code high byte
     first (0x0327 is P0327); the bytes of `SIGNED_BYTES2` stand either
@@ -3350,7 +3398,15 @@ def decode2(data):
     `faults`, `fault_i` (the record, from 0; 255 with none), `fault_part`
     (0 to 2; 3 is no part the code sends) and that part's fields
     (`FAULT_PARTS`) — or, with no record, `cleared` alone: the clearings
-    run over CAN since the ignition came on (`_clear`)."""
+    run over CAN since the ignition came on (`_clear`). **With `freeze`**
+    (0x6B6's fault page, as `m59bus.decode` reads it) the empty page has
+    `thrown` as well, the trim's windows thrown away since the boot
+    (`T_THROWN`; release 14 on, 0 before), **and part 3 is a freeze
+    frame's** (`FREEZE_PART`; release 14 on, no part an earlier image
+    sends): `slot` (from 0) and `chunk` (0 to 3) beside `fault_i`,
+    `slot_bytes` the slot's bytes 5 x chunk on, five of them -- of the
+    last chunk the slot's byte 15 alone, with `slots`, how many slots
+    hold a frame, and `thrown`."""
     if len(data) != 8:
         raise ValueError(f"the frame has 8 bytes, not {len(data)}")
     page = data[0] & 7
@@ -3362,7 +3418,16 @@ def decode2(data):
                "fault_part": 0 if none else data[2] >> 6}
         fields = FAULT_PARTS.get(out["fault_part"], ())
         if none:
-            return data[0], page, {**out, "cleared": data[3]}
+            return data[0], page, {**out, "cleared": data[3],
+                                   **({"thrown": data[4]} if freeze else {})}
+        if freeze and out["fault_part"] == FREEZE_PART:
+            i = out["fault_i"]
+            out.update(slot=i // FREEZE_CHUNKS, chunk=i % FREEZE_CHUNKS)
+            if out["chunk"] < FREEZE_CHUNKS - 1:
+                out["slot_bytes"] = tuple(data[3:8])
+            else:
+                out.update(slot_bytes=(data[3],), slots=data[4], thrown=data[5])
+            return data[0], page, out
     for f in fields:
         v = data[f.at]
         if f.kind in ("word", "regw", "recw"):
@@ -3389,10 +3454,18 @@ def encode2(counter, fields):
         part = fields.get("fault_part", 0)
         data[1] = fields.get("faults", 0) & 0xFF
         data[2] = NO_FAULT if i == NO_FAULT else part << 6 | i & 0x3F
-        layout = FAULT_PARTS[part]
         if i == NO_FAULT:
             data[3] = fields.get("cleared", 0) & 0xFF
+            data[4] = fields.get("thrown", 0) & 0xFF
             return bytes(data)
+        if part == FREEZE_PART:
+            data[2] = part << 6 | fields["slot"] * FREEZE_CHUNKS + fields["chunk"]
+            got = bytes(fields.get("slot_bytes", ()))
+            data[3:3 + len(got)] = got
+            if fields["chunk"] == FREEZE_CHUNKS - 1:
+                data[4], data[5] = fields.get("slots", 0) & 0xFF, fields.get("thrown", 0) & 0xFF
+            return bytes(data)
+        layout = FAULT_PARTS[part]
     for f in layout:
         v = fields.get(f.name, 0)
         if f.kind == "code":
@@ -3513,6 +3586,12 @@ def fault_text(fields):
                 + (f"filed last at {fields['last_time'] / 10:.1f} h of running, "
                    f"cells {fields['last_a']} and {fields['last_b']}"
                    if again else "not filed again"))
+    if part == FREEZE_PART and "slot" in fields:
+        at = 5 * fields["chunk"]
+        return (f"freeze frame {fields['slot'] + 1}, bytes {at}"
+                + (f" to {at + 4}" if len(fields["slot_bytes"]) > 1 else "") + ": "
+                + " ".join(f"{b:02X}" for b in fields["slot_bytes"])
+                + (f"; {fields['slots']} of them" if "slots" in fields else ""))
     if part:
         return f"{where}: no part the code sends"
     code = fields["fault_code"]
@@ -4185,6 +4264,51 @@ def fault_page(records, shown, table=desk_codes, end=None, cleared=DESK_CLEARED)
         hi = row[0]
         lo = row[4 - min(k for k in range(4) if b1 >> k & 1)]
     return bytes((n, b2, hi, lo, b1, rec[2], rec[7])), b2
+
+
+def freeze_cells(slots, held=None, thrown=0):
+    """The cells of the freeze frames' table holding `slots` (sixteen
+    bytes each), `held` what its count says (the slots', left out) and
+    `thrown` the trim's windows thrown away."""
+    cells = {FREEZE_N: len(slots) if held is None else held, T_THROWN: thrown}
+    for i, slot in enumerate(slots):
+        for k, b in enumerate(slot):
+            cells[FREEZE + FREEZE_SIZE * i + k] = b
+    return cells
+
+
+def fault_page9(records, shown, slots=(), held=None, thrown=0, table=desk_codes, end=None,
+                cleared=DESK_CLEARED):
+    """`fault_page()` as `...-tel9`'s code has it from version 5 on
+    (release 14; bank 9's `page`): **behind the last record's third part
+    the freeze frames, a slot in four frames running** -- b2 `FREEZE_PART`
+    in its top two bits and four times the slot plus the chunk below;
+    chunks 0 to 2 the slot's bytes 0-4, 5-9 and 10-14 in b3 to b7, chunk
+    3 its byte 15, how many slots hold a frame (`held`) and `thrown` --
+    then the first record again. No slot is shown with the table's count
+    beyond its room (the cleared table's FF). With no record the page is
+    the empty one, `thrown` in its b4."""
+    n = (len(records) if end is None else (end - FAULTS) >> 4
+         if FAULTS <= end <= FAULTS_END else 0)
+    if not n:
+        return bytes((0, NO_FAULT, cleared, thrown, 0, 0, 0)), shown
+    held = len(slots) if held is None else held
+    top = FREEZE_PART << 6
+    b2 = shown + 1 & 0xFF if shown >= top else shown + 0x40
+    if shown < top and b2 >= top:
+        b2 = (b2 & 0x3F) + 1
+        if b2 >= n:
+            b2 = top
+    if b2 >= top or shown >= top:
+        if not b2 or held > FREEZE_ROOM or b2 >= top | held * FREEZE_CHUNKS:
+            b2 = 0
+    if b2 < top:
+        return fault_page(records, b2 - 0x40 & 0xFF, table, end, cleared)
+    slot, chunk = divmod(b2 & 0x3F, FREEZE_CHUNKS)
+    got = bytes(slots[slot]) if slot < len(slots) else bytes(FREEZE_SIZE)
+    if chunk < FREEZE_CHUNKS - 1:
+        return bytes((n, b2)) + got[5 * chunk:5 * chunk + 5], b2
+    return bytes((n, b2, got[15], held, thrown, 0, 0)), b2
 
 
 def checks_second(img=None):
@@ -6084,6 +6208,75 @@ def checks_tel8(img=None, mode=None):
                     and bytes(ecu.kam[:RECORD]) == record6(KIND_RESTORE, want, 1, compat)
                     and st4[2:6] == bytes(want) and st4[0] & 3 == SRC_IMAGE
                     and cell(ecu, T_N) == 0))
+        # ---- the window held to its check (release 14)
+        if _TEL9:
+            def half(n, words):
+                e = started()
+                settled(e)
+                m = Trim8(own)
+                m.settle = TRIM_SETTLE
+                for _ in range(n):
+                    evaluation(e, words)
+                    m.evaluation(words)
+                return e, m
+
+            ecu, model = half(W - 1, words)
+            sealed = (e_check := ecu.can[T_CHECK]) == sums_check(sums_of(ecu), cell(ecu, T_N))
+            sealed &= e_check == model.check and ecu.can[T_THROWN] == 0
+            base_kam, base_can = bytes(ecu.kam), dict(ecu.can)
+            base_batch, base_held = ecu.batch, held(ecu)
+            good, turned = sealed, 0
+            for bit in range(8 * 10):
+                ecu.kam[:] = base_kam
+                ecu.can.clear()
+                ecu.can.update(base_can)
+                ecu.batch = base_batch
+                if bit < 72:
+                    ecu.kam[T_SUMS - KAM[0] + bit // 8] ^= 1 << bit % 8
+                else:
+                    ecu.can[T_CHECK] ^= 1 << bit % 8
+                evaluation(ecu, words)
+                one = [trim_count(w, rule) for w in words]
+                good &= (four_of(ecu) == own and ecu.can[T_THROWN] == 1
+                         and cell(ecu, T_N) == tick and sums_of(ecu) == one
+                         and ecu.can[T_CHECK] == sums_check(one, tick)
+                         and held(ecu) == base_held)
+                turned += 1
+            ecu.kam[:] = base_kam
+            ecu.can.clear()
+            ecu.can.update(base_can)
+            ecu.batch = base_batch
+            evaluation(ecu, words)
+            whole = four_of(ecu) == want and ecu.can[T_THROWN] == 0
+            top = True
+            for thrown, then in ((254, 255), (255, 255)):
+                ecu, model = half(3, words)
+                ecu.can[T_THROWN] = thrown
+                ecu.kam[T_SUMS - KAM[0]] ^= 0x10
+                evaluation(ecu, words)
+                top &= ecu.can[T_THROWN] == then and cell(ecu, T_N) == tick
+            ecu, model = half(W - 1, words)
+            model.sums[2] ^= 0x0400
+            ecu.kam[T_SUMS - KAM[0] + 5] ^= 0x04
+            moves = []
+            for _ in range(W):
+                evaluation(ecu, words)
+                moves.append(model.evaluation(words))
+                top &= (list(four_of(ecu)) == model.four and cell(ecu, T_N) == model.n
+                        and ecu.can[T_THROWN] == model.thrown == 1
+                        and ecu.can[T_CHECK] == model.check)
+            out.append((f"the window is held to a check of its own (`T_CHECK`, "
+                        f"{T_CHECK:04X}: `sums_check` of the four sums and the count, made "
+                        f"anew at every evaluation): {W - 1} evaluations that would step "
+                        f"at the next, then one bit turned -- each of the {turned - 8} of "
+                        f"the sums and the count, each of the check's 8: no step, the "
+                        f"four and the records as they were, the window thrown away and "
+                        f"counted (`T_THROWN`, {T_THROWN:04X}), that evaluation the first "
+                        f"of a new one; with no bit turned the step is made. The count "
+                        f"stands at 255; `Trim8` throws the same window and steps "
+                        f"{W} evaluations on, as the code",
+                        good and turned == 80 and whole and top
+                        and moves[-1] is not None and not any(moves[:-1])))
         # ---- the dead band's edge
         edge = []
         for total in (rule.dead - 1, rule.dead):    # (of 256: 204 * 5 + 52 * 4 = 1228; 1229)

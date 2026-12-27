@@ -113,6 +113,15 @@ step of the cell. As after every write; no cause's rank moved. **The night after
 the display: −6.25 / +7.81** (27/12, 01:45, an hour's drive with many pulls, the trim
 begun from the image's own four) — the idle cell back at `140`'s end, the part-load
 cell a step up at the top of its range; nothing written, nothing new.
+**Release 14, built 27/12 and not written, moves the idle's fuel by two things**
+(`plan.md`, *Release 14*): the trim's centre 129 / 127 / 138 / 130, the four together
+524 for the 528 every image since set B has kept — 0.8 % less fuel at the idle by the
+bytes — and the idle's spark given back in intake air over 40 °C, 3 to 6 % less fuel a
+stroke there for the same work. **Expected of the idle cell: 0.8 % less negative by the
+first** (as it followed set F's 2.3 %, `100`), under what a drive shows; the second is
+less air and less fuel together and asks nothing of the cell (*reasoned*). The write
+resets both cells as every write does; Adapt1 and Adapt2 are read off the display
+before it.
 
 **Read at the desk, 24/12 — the need by the air's flow, and the loop itself**
 (the captures `91`–`132`; *measured*, scratch scripts). **What the part-load cell

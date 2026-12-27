@@ -1153,6 +1153,40 @@ class TheLambdaLoopsJump(unittest.TestCase):
         self.assertNotIn(0xA5E7, back)
 
 
+class TheWarmIdlesSpark(unittest.TestCase):
+    """A recipe's `warm`: the released pedal's spark by the intake air,
+    its second and third point (README, *The released pedal's spark by the
+    intake air*)."""
+
+    def test_the_two_cells(self):
+        self.assertEqual(m59img.warm_cells([[26, 30], [22, 26]]), {0xBB3C: (26, 30), 0xBB3D: (22, 26)})
+        self.assertEqual(m59img.warm_cells([[26, 28], [22, 22]]), {0xBB3C: (26, 28)})
+        self.assertEqual(m59img.warm_cells([[26, 26], [22, 22]]), {})
+        for bad in ([[26, 31], [22, 26]],       # earlier than at the first point
+                    [[26, 25], [22, 22]],       # later than the original
+                    [[26, 28], [22, 29]],       # earlier in hotter air
+                    [[26, 28], [22, 21]], [[27, 28], [22, 22]], [[26, 28]], [[26, True], [22, 22]], 28):
+            with self.assertRaises(ValueError, msg=bad):
+                m59img.warm_cells(bad)
+
+    def test_a_recipe_takes_it_and_gives_it_back(self):
+        base = "fuel134-adv8-swing6"
+        was = m59img.RECIPES[base]["cells"]
+        new = m59img.spark_recipe({"from": base, "warm": [[26, 30], [22, 26]]}, m59img.RECIPES)["cells"]
+        self.assertEqual({a: v for a, v in new.items() if a not in was}, {0xBB3C: (26, 30), 0xBB3D: (22, 26)})
+        self.assertIn("warm", m59img.MAP_FIELDS)
+
+    def test_the_curve_by_the_ecus_lookup(self):
+        img = bytearray(m59img.SIZE)
+        img[m59img.WARM_SPARK:m59img.WARM_SPARK + 8] = bytes.fromhex("9a 03 1b 1b 55 1e 1a 16")
+        self.assertEqual(m59img.warm_curve(img), (30, 26, 22))
+        at = lambda c: m59img.warm_at(img, round((c + 48) / 0.75))  # noqa: E731
+        self.assertEqual([at(c) for c in (20, 39.75, 45, 60, 70, 80.25, 90)], [30, 30, 28, 26, 24, 22, 22])
+        img[m59img.WARM_SPARK + 2] = 0x1C
+        with self.assertRaises(ValueError):
+            m59img.warm_curve(img)
+
+
 class Sums(unittest.TestCase):
     def test_hole_end_matters(self):
         img = bytearray(m59img.SIZE)

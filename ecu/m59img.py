@@ -1392,7 +1392,8 @@ def tel9_code(version, path=None):
     return out
 
 
-MAP_FIELDS = ("spark", "air", "closed", "closed_load", "cut_load", "cap", "vent", "jump", "fuel")
+MAP_FIELDS = ("spark", "air", "closed", "closed_load", "cut_load", "cap", "vent", "jump", "warm",
+              "fuel")
 
 
 def fuel_moved(maps, moved):
@@ -1922,6 +1923,56 @@ def vent_cells(pairs):
     return {VENT_AT + i: (o, n) for i, (o, n) in enumerate(zip(VENT_OLD, new)) if o != n}
 
 
+# ---- the released pedal's spark by the intake air ----------------------------
+# (README, *The released pedal's spark by the intake air*). With the pedal
+# released -- the idle, and the overrun -- the spark's sum takes no step of
+# the intake-air map's (`AIR_SPARK_MAP`: that is the held pedal's) but this
+# curve's, read at `0x21069`: three points of the intake air, 39.75, 60 and
+# 80.25 degC, 30 / 26 / 22 in the original -- nothing, 3 and 6 degCA later,
+# 0.75 a step from `AIR_SPARK_NEUTRAL`. A recipe's `warm` gives spark back
+# at the second and the third point, [[26, a], [22, b]]: never later than
+# the original, never earlier than at the first point, and not earlier in
+# hotter air than in cooler.
+WARM_SPARK = 0x0BB36
+WARM_SPARK_DATA = 0x0BB3B
+WARM_SPARK_POINTS = (39.75, 60.0, 80.25)
+WARM_SPARK_OLD = (30, 26, 22)
+
+
+def warm_curve(img):
+    """The curve's three bytes; refuses an image whose curve at
+    `WARM_SPARK` has other points."""
+    ax = axis(img, WARM_SPARK)
+    if (not ax or ax[3] != WARM_SPARK_DATA
+            or tuple(0.75 * p - 48 for p in ax[2]) != WARM_SPARK_POINTS):
+        raise ValueError(f"no curve of the intake air's at 0x{WARM_SPARK:05X}")
+    return tuple(img[WARM_SPARK_DATA:WARM_SPARK_DATA + len(WARM_SPARK_OLD)])
+
+
+def warm_at(img, byte):
+    """The curve's step at the intake air's byte `9A` (0.75 degC a unit
+    from -48), by the ECU's own lookup, its division cut off."""
+    import cylfuel
+    j, off, gap = cylfuel._seek(cylfuel._steps(list(axis(img, WARM_SPARK)[2])), byte)
+    return cylfuel._along(list(warm_curve(img)), j, off, gap) >> 8
+
+
+def warm_cells(pairs):
+    """{address: (the original's byte, the new one)} of a recipe's `warm`,
+    [[26, a], [22, b]]."""
+    old = WARM_SPARK_OLD
+    if (not isinstance(pairs, list) or len(pairs) != 2
+            or [p[0] if isinstance(p, list) and len(p) == 2 else None
+                for p in pairs] != list(old[1:])):
+        raise ValueError(f"`warm` is [[{old[1]}, a], [{old[2]}, b]]")
+    new = [p[1] for p in pairs]
+    if (any(isinstance(v, bool) or not isinstance(v, int) for v in new)
+            or not old[1] <= new[0] <= old[0] or not old[2] <= new[1] <= new[0]):
+        raise ValueError(f"`warm` gives spark back: {old[1]} to {old[0]} at 60 degC, {old[2]} to "
+                         f"that at 80, never earlier in hotter air")
+    return {WARM_SPARK_DATA + 1 + i: (o, n) for i, (o, n) in enumerate(zip(old[1:], new)) if o != n}
+
+
 # ---- the lambda loop's jump at the idle --------------------------------------
 # (README, *The lambda controller*). `jump`: the jump's map in the two cells
 # the warm idle runs between -- its first row (840 rpm) at the loads `A6` 30
@@ -1982,6 +2033,10 @@ def spark_recipe(entry, recipes):
                         cells[a] = (old, new)
     if "vent" in entry:
         cells.update(vent_cells(entry["vent"]))
+    if "warm" in entry:
+        for i in range(1, len(WARM_SPARK_OLD)):
+            cells.pop(WARM_SPARK_DATA + i, None)
+        cells.update(warm_cells(entry["warm"]))
     if "jump" in entry:
         for a, (old, new) in jump_cells(entry["jump"]).items():
             if a in cells and cells[a][0] != old:

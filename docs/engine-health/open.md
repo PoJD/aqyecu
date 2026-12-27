@@ -47,7 +47,10 @@ a bold line of `evidence.md`'s** (S1, *The electrical load*).
 1 / 2 / 3 / 4, **the ECU's trim running** from them, six steps either way, and the
 idle's setting `tooth48+early30`; **nothing kept over CAN**. The converter is on 9.1,
 its gestures checked. 032 −6.25 / +7.81 %; no fault in the memory at the last capture's
-end. No image is planned.
+end. **Release 14 is built and through the gate, not written** (*the owner*, 27/12:
+the trim's centre moved to where the four rest, the idle's spark given back in warm
+intake air, the spark at a light load, the trim's window held to a check, the ECU's
+freeze frames on the fault page; `../../ecu/changelog.md`, `plan.md`, *Release 14*).
 
 **The idle.**
 - **Release 13 gave the three calmest stops on file in one evening**, grades 23, 21 and
@@ -61,6 +64,9 @@ end. No image is planned.
 - **What any one change is shown to give within a stop**: the crank's last tooth in the
   idle's spark, the steps from stroke to stroke −15.2 ± 2.5 % (release 12). The earlier
   injection gives nothing in air of 48 to 63 °C (−0.6 ± 4.6 %); in cool air not read.
+- **The hot minutes of a stop are not its rougher ones**, the ECU's 1.5 to 3.75° of
+  spark off in warm intake air notwithstanding (S1, *The warm idle by the intake air*);
+  release 14 gives that spark back, and its hot stops are read against them.
 - **The largest thing left is not the ECU's**: with any electrical load on, the strokes'
   scatter falls to 0.86 of itself, `IdleHealth` from 23.6 to 15.4 and the ECU's misfires
   from 1.04 to 0.22 a minute. The ribbed belt's drive is the first suspect, by
@@ -76,12 +82,16 @@ display (*the owner*, 27/12; `refuted.md` D21).
 6 H2 a leak ahead of the converter, 7 H18 the stem seals.
 
 **Next** (`plan.md` Part 1):
-1. **At the next captured drive's stop, the earlier injection tried in cool air**
+1. **Release 14 written and its first drive** (*the owner*, 27/12): the write, the look
+   before the first start, ten minutes at a light held pedal and the warm stop of 25
+   minutes; behind it **one injector unplugged at the idle** to file a misfire's fault
+   and read the ECU's freeze frame off the fault page.
+2. **At a captured drive after it, the earlier injection tried in cool air**
    (*the owner*, 27/12), `tooth48` against the image's own, read by the intake air;
    begun only with the intake air at 16 °C or under.
-2. **At any warm standing idle, the ribbed belt's tensioner filmed** while the lights
+3. **At any warm standing idle, the ribbed belt's tensioner filmed** while the lights
    and the rear window's heating are switched (*the owner*, 24/12; the phone alone).
-3. **In the spring, Step 3**: the cleaner soaked in 3's and 4's chambers and inlet
+4. **In the spring, Step 3**: the cleaner soaked in 3's and 4's chambers and inlet
    ports, with an oil flush.
 
 Between sessions the MFD is in and its pages photographed after each drive (*Routine*,
@@ -375,7 +385,8 @@ under its number.
   odometer, the tank's needle and the outside temperature into the chat,
   and 032 read before the code is cleared — off the display's page 6,
   the ignition on (8a: VCDS shows no freeze frame; the ECU keeps the first
-  confirmed fault's for a generic reader, `../proposals.md` C64).
+  confirmed fault's for a generic reader, and from release 14 sends it on the fault
+  page: `ecuframe.py --faults`, `../../ecu/README.md`, *The conditions at a fault*).
 - **Idle as the day brings it**: minutes are fine, hours are not — tens
   of kelvin on the converter at most (S3, *What it costs the
   converter*); hours cost wear and fuel.

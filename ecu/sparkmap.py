@@ -1210,6 +1210,10 @@ def main(argv=None):
                                    "the spark")
     s.add_argument("orig", metavar="FILE")
     s.add_argument("--recipe")
+    s = sub.add_parser("warm", help="the released pedal's spark by the intake "
+                       "air: what warm air takes off the idle's spark")
+    s.add_argument("orig", metavar="FILE")
+    s.add_argument("--recipe")
     s = sub.add_parser("best", help="how far the spark at full throttle "
                        "stands from the ECU's own best, and what a step brings")
     s.add_argument("orig", metavar="FILE")
@@ -1271,6 +1275,24 @@ def main(argv=None):
         return 1
 
 
+def report_warm(named, out=None):
+    """The released pedal's spark by the intake air (`m59img.WARM_SPARK`)
+    of each (name, image): its three bytes, and what it takes off the
+    spark at whole temperatures, by the ECU's own lookup."""
+    out = out or sys.stdout
+    at = (20, 30, 40, 45, 50, 55, 60, 65, 70, 80, 90)
+    print(f"the released pedal's spark by the intake air, 0x{m59img.WARM_SPARK:05X}: "
+          f"points at {' / '.join(f'{p:g}' for p in m59img.WARM_SPARK_POINTS)} degC, "
+          f"{STEP_DEG} deg a step from {m59img.AIR_SPARK_NEUTRAL}; the idle and the overrun, "
+          f"not the held pedal", file=out)
+    print(f"  {'degC of the intake air':<44}" + "".join(f"{c:>6}" for c in at), file=out)
+    for name, img in named:
+        took = [STEP_DEG * (m59img.warm_at(img, round((c + 48) / 0.75)) - m59img.AIR_SPARK_NEUTRAL)
+                for c in at]
+        label = f"{name[-30:]} ({' '.join(map(str, m59img.warm_curve(img)))})"
+        print(f"  {label:<44}" + "".join(f"{v:>+6.1f}" if v else f"{'0':>6}" for v in took), file=out)
+
+
 def whose(path, img):
     """What to call an image file: the original, or its name and hash."""
     digest = hashlib.sha256(img).hexdigest()
@@ -1292,7 +1314,7 @@ def run(a, out=None):
     orig = m59img.load(a.orig)
     cv = curve(orig)
     for name in ([a.recipe, a.against] if a.cmd == "show" else
-                 [a.recipe] if a.cmd in ("air", "best", "closed", "cut", "cap") else
+                 [a.recipe] if a.cmd in ("air", "best", "closed", "cut", "cap", "warm") else
                  a.recipe if a.cmd == "line" else
                  [] if a.cmd == "diff" else [a.base]):
         if name and name not in known:
@@ -1342,6 +1364,10 @@ def run(a, out=None):
             report_air_cells(cells, second=a.recipe, out=out)
             named.append((a.recipe, rows))
         report_air_line(named, out=out)
+        return 0
+    if a.cmd == "warm":
+        report_warm([(whose(a.orig, orig), orig)]
+                    + ([(a.recipe, image(orig, a.recipe))] if a.recipe else []), out)
         return 0
     if a.cmd == "best":
         print(a.recipe or whose(a.orig, orig), file=out)

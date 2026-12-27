@@ -71,7 +71,7 @@ import m96dis            # noqa: E402
 import m59img            # noqa: E402
 from m59img import ORIGINAL_SHA256  # noqa: E402
 
-FORMAT = 8                          # raised when a check is added or made harder: an older
+FORMAT = 9                          # raised when a check is added or made harder: an older
 #                                     verdict is then no verdict
 VERDICTS = os.path.join(HERE, "preflash.json")
 FACTORY = (0x280, 0x288, 0x480, 0x488)
@@ -580,9 +580,8 @@ def traced(image, before, arg):
             ask(e, tune.request(op, n, *a))
             tr.run(e, 1.6)
         if restores(image):
-            code = y.build_order()[0]
-            at = y.ORDER + code.labels["restore"] - m96dis.logical(y.ORDER)
-            if at not in tr.seen or in_force(e) != by_itself(image.img):
+            at = restore_at(image.img)
+            if at is None or at not in tr.seen or in_force(e) != by_itself(image.img):
                 bad.append("the RESTORE was not run, or the idle is not the image's own behind it")
         if richens(image):
             stub = y.build_rich()[0]
@@ -733,6 +732,24 @@ def restores(image):
     """Whether a request drops the idle's kept setting for the image's own
     (`m59try.OP_RESTORE`; release 13 on)."""
     return tries(image) and image.release >= y.RESTORE_FROM
+
+
+#: The RESTORE's first instructions in bank 9: the operation's three bytes
+#: held to nought, and the jump's opcode behind them.
+RESTORE_BEGINS = bytes.fromhex("90F5F690F0F690F1F6D7")
+
+
+def restore_at(img):
+    """Where an image's own RESTORE begins, or None: found in the image by
+    its first instructions, not by the present code's labels -- each
+    version of the code (`tel9_code.json`) lays bank 9's part out anew,
+    and release 13's is 39 bytes before release 14's."""
+    end = y.ORDER + len(y.build_order()[0].code) + 256
+    part = bytes(img[y.ORDER:end])
+    at = part.find(RESTORE_BEGINS)
+    if at < 0 or part.count(RESTORE_BEGINS) != 1:
+        return None
+    return y.ORDER + at
 
 
 def by_itself(img):
@@ -1376,6 +1393,50 @@ def beside(image, before, arg):
         + (f", {again} within the scatter of the image before" if again else ""))
 
 
+WARM_POINTS = ((1000, 15, SHUT), (2000, 15, SHUT))    # the idle, and a pedal let go: the load under every
+#                                                       column the released pedal's table has moved
+
+
+def warm(image, before, arg):
+    """The released pedal's spark by the intake air (`m59img.WARM_SPARK`),
+    beside the image before: the pedal released at the idle's speed and on
+    the overrun, the intake air at each of `INTAKE_AT`'s temperatures -- the
+    grid (`beside`) stands at some 29 degC, under the curve's first point,
+    and the intake-air map's cells (`cells`) are the held pedal's. At each
+    the spark of the two stands apart by what their two curves say at the
+    bytes the ECU read the air as, by its own lookup."""
+    if before is None:
+        return False, "no image to stand beside: --before"
+    bad, said, most = [], [], 0.0
+
+    def curve(img, r):
+        return sum(m59img.warm_at(img, air) for *_, air, _ in r[4]) / len(r[4])
+    for c, reading in sorted(INTAKE_AT.items()):
+        steps = []
+        for point in WARM_POINTS:
+            got = []
+            for img in (before[0], image.img):
+                e = on_maps(img, analog={INTAKE: reading})
+                bare(e, point)
+                got.append(outputs(e, *point))
+            x, y = got
+            if len(x[0]) != 4 or len(y[0]) != 4:
+                bad.append(f"{c} degC at {point[0]} rpm: not four cylinders' spark")
+                continue
+            deg = (curve(image.img, y) - curve(before[0], x)) * STEP_DEG
+            off = max((p - q - deg for p, q in zip(x[0], y[0])), key=abs)
+            most = max(most, abs(off))
+            steps.append(deg)
+            if abs(off) > SPARK_LIMIT:
+                bad.append(f"{c} degC at {point[0]} rpm: the spark {off:+.1f} deg beside what the curves say "
+                           f"({deg:+.2f})")
+        said.append(f"{c}: " + " / ".join(f"{d:+.2f}" for d in steps))
+    return not bad, "; ".join(bad) or (
+        f"the pedal released at {' and '.join(f'{p[0]:,}' for p in WARM_POINTS)} rpm, the intake air at "
+        f"{len(INTAKE_AT)} temperatures: the spark earlier than the image before's by what the two curves say "
+        f"(degC: deg -- {'; '.join(said)}), each cylinder within {most:.2f} deg of it")
+
+
 def moved_cells(image, other):
     """{map: its cells that differ from another image's}, (row, column) by
     their values: the main spark's, the spark's by the intake air, the fuel's
@@ -1948,6 +2009,7 @@ def lived(image, before, arg):
 #: lambda): the desk's probe passes from 435 to 550 mV in 0.4 % of lambda, a
 #: loop gone to its limit would stand at 25 %
 RICH_S, RICH_SKIP = 30.0, 200
+RICH_WAIT, RICH_SETTLED = 60.0, 100     # for the loop to close, s; strokes left out behind its first move
 RICH_LEAST, RICH_MOST = 0.0005, 0.015
 
 
@@ -1980,9 +2042,24 @@ def richer(image, before, arg):
             k.run(0.3)
             kept = k.ram()
         loop = m59loop.idle(image.img, kept=kept, still=True, quick=True)
-        loop.run(RICH_S)
-        rs = whole_turns(m59loop.rows(loop)[RICH_SKIP:], head)
-        f = m59loop.figures(m59loop.rows(loop), RICH_SKIP)
+        # the setting is measured over RICH_S of the closed loop, whenever the desk's engine lets it close:
+        # with the threshold raised and the idle's own bytes a step leaner (release 14) it closed 8 s later,
+        # and RICH_S from the start left three turns to judge it by
+        closed, waited = None, 0.0
+        while closed is None and waited < RICH_WAIT:
+            loop.run(5.0)
+            waited += 5.0
+            closed = next((i for i, r in enumerate(m59loop.rows(loop)) if r[head.index("controller %")]), None)
+        if closed is None:
+            bad.append(f"{y.words(s)}: the lambda loop not closed in {RICH_WAIT:.0f} s")
+            closed = 0
+        skip = max(RICH_SKIP, closed + RICH_SETTLED)
+        for _ in range(int(RICH_S + RICH_WAIT) // 5):   # strokes of RICH_S at the idle's 26 a second
+            if len(m59loop.rows(loop)) >= skip + int(26 * RICH_S):
+                break
+            loop.run(5.0)
+        rs = whole_turns(m59loop.rows(loop)[skip:], head)
+        f = m59loop.figures(m59loop.rows(loop), skip)
         mv = [r[head.index("probe mV")] for r in rs]
         runs.append(dict(
             s=s, lam=sum(r[head.index("lambda")] for r in rs) / len(rs), rpm=f["rpm"], period=f["period"],
@@ -2006,7 +2083,7 @@ def richer(image, before, arg):
             bad.append(f"{y.words(r['s'])}: the probe over {y.millivolts(y.RICH_OWN)} mV in "
                        f"{100 * r['over']:.0f} % of the strokes: the loop does not turn round it")
     return not bad, "; ".join(bad[:4]) or (
-        f"the desk's engine at its warm idle, {RICH_S:.0f} s a setting: with {y.words(a['s'])} lambda {a['lam']:.4f}, "
+        f"the desk's engine at its warm idle, {RICH_S:.0f} s of the closed loop a setting: with {y.words(a['s'])} lambda {a['lam']:.4f}, "
         f"the loop's turn {a['period']:.2f} s, {a['rpm']:.0f} rpm; with the probe rich from {y.RICH_MV[0]} mV "
         f"{100 * (a['lam'] - b['lam']):.2f} % richer, from {y.RICH_MV[1]} mV {100 * (a['lam'] - c['lam']):.2f} %, "
         f"the turn {b['period']:.2f} and {c['period']:.2f} s, the idle within "
@@ -2185,10 +2262,21 @@ def summary(figures):
 def upshift(image, before, phases):
     """An upshift: full throttle at 6,000 rpm, the plate shut for 0.4 s,
     full throttle again at 4,600 -- by the moment it comes at in the slow
-    loop, how long the load stood cut to an old cap."""
+    loop, how long the load stood cut to an old cap.
+
+    **The throttle body's two faults of the bare board are held off**
+    (`C0F4` bits 3 and 6, P1579 and P1565: the desk has no positioner to
+    adapt). With them the ECU takes the load itself for the load its
+    throttle model gives (`0x18663`), and where a lift turns it to the
+    model's (`D0CC` bit 1, `0x0DF99`) the load then stands where it stood,
+    for good -- the original's too: at 1 of 50 moments of a second with
+    them, at none without (27/12/2026, found as release 14's moment fell
+    on one of the check's four; README, *The gate before a write*). The
+    car has neither fault."""
     def held(img):
         e = engine(img, 1000)
         e.hold(0xC00F, 124)                         # the altitude factor learnt, 0.97
+        e.hold(0xC0F4, low=0x48)
 
         def at(plate, load, rpm):
             e.analog[PLATE], e.load, e.rpm = plate, load, rpm
@@ -2239,6 +2327,7 @@ CHECKS = ([("the image's own bytes in their places", places, None)]
           + [(f"{name} moved cells {i + 1}/{CELL_PARTS[which]}", cells, (which, i))
              for name, which in (("the spark map's", "spark"), ("the intake air's", "air"), ("the fuel maps'", "fuel"))
              for i in range(CELL_PARTS[which])]
+          + [("the released pedal's spark by the intake air", warm, None)]
           + [("the tuning at the outputs", tuning, None)]
           + [("the idle's settings, their law", law, None), ("the idle's settings, an order", order, None),
              ("the idle's settings, the probe's threshold", richer, None)]
@@ -2251,7 +2340,7 @@ CHECKS = ([("the image's own bytes in their places", places, None)]
           + [("the bus and the processor under their ceilings", budget, None)]
           + [("an upshift 1/2", upshift, (0, 0.25)), ("an upshift 2/2", upshift, (0.5, 0.75))])
 #: the slowest first, so that four processors end together
-SLOW = (cells, order, richer, trimmed, traced, law, lived, beside, upshift, damaged, tuning, in_time, bus)
+SLOW = (cells, order, richer, trimmed, traced, law, lived, beside, warm, upshift, damaged, tuning, in_time, bus)
 
 
 def one(args):

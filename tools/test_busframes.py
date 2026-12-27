@@ -240,7 +240,11 @@ class TheCells(unittest.TestCase):
         old = bytes((5, 0, 0xFF, 2, 0, 0, 0, 0))
         page, fields = m59tel.decode2(old)[1:]
         got = busframes.fields_of(m59bus.REST, bytes((m59bus.FAULT_PAGE << 4 | 3,)) + old[1:])
-        self.assertEqual((got[1], got[3]), (page, fields))
+        # the new page's fifth byte beside them: the trim's windows thrown away
+        # (release 14 on; nought on every image before it)
+        self.assertEqual((got[1], got[3]), (page, {**fields, "thrown": 0}))
+        got = busframes.fields_of(m59bus.REST, bytes((m59bus.FAULT_PAGE << 4 | 3,)) + old[1:4] + b"\x02\0\0\0")
+        self.assertEqual(got[3], {**fields, "thrown": 2})
 
 
 class AnOldDriveInTheNewFrames(unittest.TestCase):

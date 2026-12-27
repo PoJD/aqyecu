@@ -29,12 +29,12 @@ IDLE["load"] = round(45 * firstlook.busframes.LOAD_OF_AIR / 800)
 FIRED = {1: 128, 2: 128, 3: 138, 4: 134}
 
 
-def fault_page(k):
-    return bytes((m59bus.FAULT_PAGE << 4 | k & 15, 0, 0xFF, 0, 0, 0, 0, 0))
+def fault_page(k, thrown=0):
+    return bytes((m59bus.FAULT_PAGE << 4 | k & 15, 0, 0xFF, 0, thrown, 0, 0, 0))
 
 
 def capture(seconds=24.0, cells=None, rpm=0.0, pedal=True, release=RELEASE, tune=None,
-            four=None, pages=None, older=False, every=1, start=0.0, turns=True):
+            four=None, pages=None, older=False, every=1, start=0.0, turns=True, thrown=0):
     """The lines of `seconds` at 100 passes a second: `start` of them with
     the engine stopped, then at `rpm`."""
     last = m59bus.last_page(release)
@@ -77,7 +77,7 @@ def capture(seconds=24.0, cells=None, rpm=0.0, pedal=True, release=RELEASE, tune
         page = 0 if nought else turn
         if page not in pages:
             continue
-        out.append(line(ms, m59bus.REST, fault_page(k) if page == m59bus.FAULT_PAGE else
+        out.append(line(ms, m59bus.REST, fault_page(k, thrown) if page == m59bus.FAULT_PAGE else
                         m59bus.encode(m59bus.REST, k & 15, {
                             **c, "page": page, **{f"tune{i}": record[i] for i in range(14)}})))
     return out
@@ -143,6 +143,24 @@ class BeforeTheStart(unittest.TestCase):
                 ({"trial_kept": 0x81, "trial_block": 16}, ("--setting", "tooth48"), ["trial_block"])):
             code, text, wrong = look(capture(cells={**after, **cells}, release=12), *args, release=12)
             self.assertEqual((code, [w[0] for w in wrong]), (1 if no else 0, no), (cells, args, text))
+
+    def test_release_14_says_the_trims_thrown_windows(self):
+        """The empty fault page's fifth byte: the windows the trim threw away
+        since the start. None is a GO; one is not, before a first start."""
+        own = dict(zip(("own1", "own3", "own4", "own2"), firstlook.m59img.own_idle(14)))
+        self.assertEqual(own, {"own1": 129, "own2": 127, "own3": 138, "own4": 130})
+        good = {**own, "scan": m59tel.SCAN_TABLE[0] + 12 & 0xFF, "trial_now": 49}
+        code, text, wrong = look(capture(cells=good, release=14), release=14)
+        self.assertEqual((code, wrong), (0, []), text)
+        self.assertIn("0 thrown away since the start", text)
+        code, text, wrong = look(capture(cells=good, release=14, thrown=2), release=14)
+        self.assertEqual(code, 1, text)
+        self.assertIn("2 thrown away since the start: its sums did not fit their check", text)
+        # release 13 has no such byte, and says nothing of it
+        own = dict(zip(("own1", "own3", "own4", "own2"), firstlook.m59img.own_idle(13)))
+        code, text, wrong = look(capture(cells={**good, **own}, release=13), release=13)
+        self.assertEqual((code, wrong), (0, []), text)
+        self.assertNotIn("thrown", text)
 
     def test_the_pedal_not_pressed_is_not_a_go(self):
         code, text, wrong = look(capture(pedal=False))

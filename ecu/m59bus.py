@@ -207,7 +207,7 @@ def decode(can_id, data):
         out["cylinder"] = (data[0] & 3) + 1
         out.update(_values(CYL_FIELDS, data))
     elif out["page"] == FAULT_PAGE:
-        fields = t.decode2(bytes((5,)) + data[1:])
+        fields = t.decode2(bytes((5,)) + data[1:], freeze=True)
         out.update(fields if isinstance(fields, dict) else fields[-1])
     elif out["page"] in REST_PAGES:
         out.update(_values(REST_PAGES[out["page"]], data))
@@ -402,9 +402,10 @@ def emit_rest(a):
     a.label("r_send")
     _send(a, REST)
     a.ret()
-    a.label("r_fault")
-    t.fault_page_code(a, d, SHOWN_AT, "r_sent")
-    a.label("r_sent")
+    a.label("r_fault")                   # bank 9's, from version 5 of the code (release 14):
+    import m59try                        # the records, and the freeze frames behind them
+    a.ldb_imm(F7, m59try.PAGE_CALL)
+    a.lcall(m59try.TRAMP9)
     a.jump("r_send")
 
 
@@ -786,7 +787,8 @@ def checks(img=None):
         good, shown, parts = True, None, []
         recs = ((0x6A, 0xC1, 0xC1, 3), (0x04, 0x84, 0x00, 1), (0x70, 0x42, 0x00, 9))
         for k in range(400):
-            ecu.burst(cells=t.fault_cells(recs, shown=ecu.can.get(SHOWN_AT, 0)))
+            ecu.burst(cells={**t.fault_cells(recs, shown=ecu.can.get(SHOWN_AT, 0)),
+                             **t.freeze_cells(())})
             d = _bytes(ecu, REST)
             if _asked(ecu, REST) and d[0] >> 4 == FAULT_PAGE:
                 want, shown2 = t.fault_page(recs, shown if shown is not None else d[2])
@@ -799,6 +801,50 @@ def checks(img=None):
                     f"as `m59tel.fault_page` has them; a record every {0.12 * LAST_PAGE:.2f} s",
                     good and parts[:9] == [((parts[0][0] + (parts[0][1] + k) // 3) % 3,
                                             (parts[0][1] + k) % 3) for k in range(9)]))
+        # ---- and the freeze frames behind the records
+        rnd = random.Random(14)
+        table = [bytes(rnd.randrange(256) for _ in range(t.FREEZE_SIZE))
+                 for _ in range(t.FREEZE_ROOM)]
+        good, rounds = True, {}
+        for held, n_recs, thrown in ((0, 3, 0), (1, 3, 5), (2, 1, 0), (t.FREEZE_ROOM, 3, 255),
+                                     (t.FREEZE_ROOM + 1, 3, 1), (0xFF, 2, 0), (3, 0, 9)):
+            ecu = t.Ecu6(flash, maps)
+            ecu.burst()
+            slots, shown, seen, got = table[:min(held, t.FREEZE_ROOM)], None, [], {}
+            for k in range(100 * (3 * n_recs + 4 * len(slots) + 2)):
+                ecu.burst(cells={**t.fault_cells(recs[:n_recs],
+                                                 shown=ecu.can.get(SHOWN_AT, 0)),
+                                 **t.freeze_cells(slots, held, thrown)})
+                d = _bytes(ecu, REST)
+                if not (_asked(ecu, REST) and d[0] >> 4 == FAULT_PAGE):
+                    continue
+                if shown is not None:
+                    want, _ = t.fault_page9(recs[:n_recs], shown, slots, held, thrown)
+                    good &= d[1:] == want
+                f = decode(REST, d)
+                good &= f.get("thrown", thrown) == thrown
+                if f["fault_part"] == t.FREEZE_PART:
+                    got.setdefault(f["slot"], {})[f["chunk"]] = f["slot_bytes"]
+                    good &= f.get("slots", held) == held
+                seen.append(d[2])
+                shown = d[2]
+            whole = [bytes(b for c in range(t.FREEZE_CHUNKS) for b in got[s][c])
+                     for s in sorted(got)]
+            there = slots if n_recs and held <= t.FREEZE_ROOM else []
+            good &= whole == there and len(seen) > 3 * n_recs + 4 * len(there) + 2
+            good &= all(b == t.NO_FAULT for b in seen) if not n_recs else \
+                {b for b in seen if b < 0xC0} == {p << 6 | i for i in range(n_recs)
+                                                  for p in range(3)}
+            rounds[held] = len(set(seen))
+        out.append((f"and behind the last record's third part the freeze frames (`C046`, "
+                    f"their count at `C0E6`), a slot in {t.FREEZE_CHUNKS} frames -- its bytes "
+                    f"0-4, 5-9, 10-14, then byte 15 with the count and the trim's windows "
+                    f"thrown away -- as `m59tel.fault_page9` has them, the slots read back "
+                    f"whole off the page: none, one, two and all {t.FREEZE_ROOM}; a count "
+                    f"beyond the table's room (the cleared table's FF) shows none; with no "
+                    f"record the empty page alone, the windows thrown away in its b4",
+                    good and rounds == {0: 9, 1: 13, 2: 11, t.FREEZE_ROOM: 49,
+                                        t.FREEZE_ROOM + 1: 9, 0xFF: 6, 3: 1}))
     if img is not None:
         out += _checks_image(img)
     return out

@@ -390,6 +390,14 @@ def own_state(look, path, frames, second, release, t0, t1):
     look.line(None if n is None else True, "fault page",
               "not read twice alike" if n is None else "the memory empty" if not n else
               f"{n} record{'s' if n != 1 else ''}: ecuframe.py --faults")
+    if release >= m59tel.FREEZE_FROM:          # the page's own new bytes (release 14)
+        slots, said, thrown = ecuframe.freeze_frames([r for r in second if t0 <= r.t < t1])
+        if thrown is not None:
+            look.line(thrown == 0, "the trim's windows", f"{thrown} thrown away since the start"
+                      + ("" if not thrown else ": its sums did not fit their check"))
+        if said:
+            look.line(len(slots) == said, "freeze frames",
+                      f"{len(slots)} of {said} read whole: ecuframe.py --faults")
     return four
 
 

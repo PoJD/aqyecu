@@ -109,10 +109,10 @@ older response says of its symptoms and hypotheses is in `evidence.md` now.
 | A021.4 | accepted | 27/12/2026 | the K03.2 response, below |
 | A022.1 | accepted; **on release 13's hot stops the supply's rule finds half the fan, and why — added here**; which rule the order is read on is the owner's (F19) | 27/12/2026 | `tools/abtest.py` (`fan_by_steps`, `together`, `orders_read`, `second_lines`, `astride`), `tools/test_abtest.py`; `plan.md` Part 2 *The earlier injection in cool air*, Part 1 and 2 *The ribbed belt's tensioner*; `evidence.md` S1 *The injection's end closed*, *The probe's threshold tried*; `docs/proposals.md` F19 |
 | A022.2 | accepted; the request and the capture stay two programs | 27/12/2026 | `tools/ecutry.py` (`--kept`), `tools/test_ecutry.py`; `tools/abtest.py` (`first_block`, `first_lines`); `plan.md` Part 1 *Next*, Part 2 |
-| A022.3 | accepted | 27/12/2026 | `tools/livepage.py` (`trim_room`, `trim_held`), `livepage.html`, `tools/test_livepage.py`; `docs/proposals.md` C60 |
-| A022.4 | accepted as read and run; **nothing changed in the ECU** — a next image's (C63) | 27/12/2026 | `docs/proposals.md` C63 |
-| A022.5 | accepted; **the table is the generic reader's freeze frame, read by its mode 02 and kept in the EEPROM — added here**; "no freeze frame on this ECU" put right | 27/12/2026 | `ecu/README.md` *The conditions at a fault*; `vcds.md`, `evidence.md`, `open.md`, `refuted.md` (the four places that said it); `docs/proposals.md` C64 |
-| A022.6 | accepted; C62 stays "with an image made for something else" | 27/12/2026 | `docs/proposals.md` C62 |
+| A022.3 | accepted; **the centre moved in release 14** (129 / 127 / 138 / 130, cylinder 3 two steps from 140; the owner, 27/12) | 27/12/2026 | `tools/livepage.py` (`trim_room`, `trim_held`), `livepage.html`, `tools/test_livepage.py`; `ecu/tune_recipes.json`, `ecu/README.md` *Release 14*, `plan.md` *Release 14* |
+| A022.4 | accepted as read and run; **built into release 14** (the owner, 27/12): the window dropped where the setting really changes | 27/12/2026 | `ecu/m59try.py` (`build_order`, `_order_checks`), `ecu/tel9_code.json` version 5, `ecu/README.md` *Release 14* |
+| A022.5 | accepted; **the table is the generic reader's freeze frame, read by its mode 02 and kept in the EEPROM — added here**; "no freeze frame on this ECU" put right | 27/12/2026 | `ecu/README.md` *The conditions at a fault*; `vcds.md`, `evidence.md`, `open.md`, `refuted.md` (the four places that said it); **every slot on the fault page from release 14** (the owner, 27/12): `ecu/m59try.py` (`page`), `ecu/m59tel.py` (`freeze_cells`), `ecu/frames.md`, `tools/ecuframe.py --faults` |
+| A022.6 | accepted; **built into release 14** (the owner, 27/12): the sums and the count held to a check, a window that does not fit thrown and counted — with R6 E02.1 | 27/12/2026 | `ecu/m59tel.py` (`sums_check`, `checks_tel8`), `ecu/m59try.py` (`sums`, `seal`), `ecu/README.md` *Release 14* |
 | A022, the eleven work items and the diagnostic proposals | taken where they are new (C63 to C66, F19, F20); the rest answered below | 27/12/2026 | `docs/proposals.md` |
 
 ---
@@ -3247,7 +3247,7 @@ to 13.
   gives a step nobody asked for, the status whole: 20 of 64 at the desk.
   It is a fault of a memory that has shown none; what it can do is one or
   two steps inside the reach, taken back by the next windows. **C62**, for
-  an image made for something else.
+  an image made for something else — **release 14** (27/12; under A022.6).
 - **R6 E06.1 — accepted.** "The four's sum never moves" is so of the four
   idle bytes. Between the maps' cells each cylinder is read and floored by
   itself, and the sum fed stands from three counts under to one over, of
@@ -3377,7 +3377,7 @@ it.**
   the crank is not level by the probe (`evidence.md` S1, *Release 13's stop*,
   *The mixture inside the pairs*). The trim's sums are in the kept RAM
   and outlive a stop by design, without a check of their own — R6 E02.1's
-  ground, `docs/proposals.md` C62.
+  ground, C62 then and release 14's check since (under A022.6).
 - *`135`: the predicted fewer misses lack support.* As the reading has
   it (`evidence.md` S3, *The roughness under the last tooth's law*): the
   desk had said fewer and the car counted no fewer; the counts are no
@@ -3468,7 +3468,7 @@ twos *at random* the interval passes 5 in 16 % of 4,000 tries. On `142`
 
 *Where the text stood*: the cool air was already kept open — *What made
 release 13's stops calmer* ("hardly ever under 30 °C"), the order in the
-plan (`plan.md`, *Next — the earlier injection tried in cool air*), C60's
+plan (`plan.md`, *Then — the earlier injection tried in cool air*), C60's
 warning — **but two sentences said more than that**: *Where it stands*
 had "nothing gained, nothing lost, cold or hot", and *The injection's
 end closed* "hot and cold both now", where "cold" was one cold start
@@ -3808,8 +3808,11 @@ question mark to an arrow made on a window with an evaluation not heard or a gap
 within its rounding of the dead band. A status lost holds nothing. Tested: 1 at 124,
 3 at 140, 8158 with its giver blocked, a step between another two that can be made,
 no step due, the status lost. Under an order the page says the trim waits and begins
-its window anew, as before. **C60** says that a centre of 139 for cylinder 3 leaves
-one step, and what has to be looked at first.
+its window anew, as before. **C60** said that a centre of 139 for cylinder 3 leaves
+one step, and what has to be looked at first. **In release 14** (*the owner*, 27/12:
+the centre moved at once): 129 / 127 / 138 / 130, where the four rested on `141` and
+`142` with every byte one step lower — cylinder 3 two steps from 140, the range's end
+unmoved (`plan.md`, *Release 14*, 1). Built and through the gate; not written.
 
 ### A022.4 — A half-made window outlives a change of the setting: **accepted, for a next image**
 
@@ -3833,7 +3836,11 @@ began; `ecufuel.py`'s line before and 0x6B2 in the capture say which they were.
 *Applied*: `docs/proposals.md`, **C63** — the window emptied and the settling begun
 again where a request really changes the setting, the four kept; with the desk's test
 over all 64 fillings. **No image is built for it**, and none is due: release 13 is in
-the car, and the next number waits for a reason of its own.
+the car, and the next number waits for a reason of its own. **Built into release 14
+the same day** (*the owner*: the open proposals read one by one, an image ordered): a
+STAND, a RESTORE, an order's start, each of its passes and its end empty the window and
+begin the settling anew, the four kept; a request refused or one that changes nothing
+leaves the trim alone. Run at the desk over all 64 fillings (`m59try._order_checks`).
 
 ### A022.5 — The ECU stores a fault's conditions outside the fault page: **accepted, and read further**
 
@@ -3866,7 +3873,13 @@ code, or slot 0 on a page in a next image, each with the desk's run of a whole f
 first, as the review asks. **The fault page's own
 report** (`ecuframe.py --faults`) left a part of a record it had not caught twice out
 of the line without a word; it says "not heard" of it now, apart from "not filed
-again".
+again". **From release 14 the fault page sends every slot the table holds** (*the
+owner*, 27/12: looked for in the ECU and put into a frame at once; C64's second way,
+all ten slots and not slot 0 alone): behind the last record, four frames a slot
+(`ecu/frames.md`, page 6), read by `ecuframe.py --faults`. At the desk the ECU's own
+program filed its faults and the slots came over the bus byte for byte, as the review
+asked before anything is relied on; on the car none has been filed, and the plan's
+first drive on the image unplugs an injector for one (`plan.md`, *Next*, 7).
 
 ### A022.6 — One bit of a half-made sum gives a valid status: **accepted; C62 as it was**
 
@@ -3880,6 +3893,12 @@ figures in the place of "has not been made on release 13", the cost corrected to
 three steps at the worst, and the review's shape of a fix (the count checked with the
 sums, the window thrown away, the four kept, the event counted). **The decision is
 C62's as before, and the review's own**: with an image made for something else.
+**That image is release 14** (27/12): the nine bytes held at every evaluation to a
+check made at the one before, in a byte that outlives no key; a window that does not
+fit thrown whole, the four as they were, and counted on the fault page. At the desk
+each of the 72 bits of the sums and the count and the 8 of the check turned in turn
+after 63 evaluations: none steps, each is counted once (`m59tel.checks_tel8`); release
+13 on the same run moved the four at 22 of 64.
 
 ### The eleven work items and the diagnostic proposals
 
@@ -3892,7 +3911,7 @@ Ranks 1, 2, 5, 7 and 10 are the six findings. The others:
   `dipcontext.py`, `ecuframe.py --knocks`), and the display's page 7 is the drive's
   summary by the owner's own design (canfuel's). What would make it every drive is the
   logger, `docs/proposals.md` D2, where it stands — **or, for the conditions at each
-  counted misfire and not the strokes before it, the ECU itself** (C65; added the same
+  counted misfire and not the strokes before it, the ECU itself** (C65, "not yet" by the owner 27/12: on a captured drive it gives nothing a capture has not; added the same
   day at the owner's question, who asked where the saving at a misfire had gone: this
   answer had the recorder outside the ECU alone). **Sound beside the bus** was done once by
   hand, a phone at the tailpipe through a capture (12/11, `50`: every weak stroke a
@@ -3900,7 +3919,7 @@ Ranks 1, 2, 5, 7 and 10 are the six findings. The others:
   taken up, he has not asked for one.
 - **6, what the ECU decided, on the bus**: the trim's decisions are rebuilt from the
   frames it sends — the review's own replay has 152 of 152 on `140` — and the page now
-  says what holds a step. **The spark's limits at the idle, counted: C66** (*corrected
+  says what holds a step. **The spark's limits at the idle, counted: C66, not taken into release 14 by the owner (27/12; `docs/proposals.md`, *Declined, settled or tried*)** (*corrected
   the same day at the owner's question*: this said "would cost code in banks that are
   full (bank 8) or have seven bytes (bank 7) and time in a pass at 10.48 of 10.64 ms.
   Not proposed." — a reason that does not hold. Two banks are full and the flash is

@@ -20,6 +20,7 @@ the gate's verdicts with every release (`budgets.py`).
 
 | Release | Recipe | SHA-256 | In the car | First capture |
 |---|---|---|---|---|
+| **14** | `cylh-adv8-swing6-jump8-throttle-gate-wot6-air2-target-closed-cut-cap-tooth-early-vent-warm-light-tel9` | `afbe1dae…0d85` | not written: built 27/12/2026 | |
 | **13** | `cylh-adv8-swing6-jump8-throttle-gate-wot6-air2-target-closed-cut-cap-tooth-early-vent-tel9` | `19f75bf9…3ce9` | **26/12/2026, 20:35 — in the ECU now**, with the converter's 9.0 | `139` (the engine stopped) |
 | **12** | `cylg-adv8-swing6-throttle-gate-wot5-air2-target-closed-cut-cap-tooth-vent-tel9` | `1adba47d…be3f` | 25/12/2026, about 03:14, with the converter's 8.0 | `133` (the engine stopped) |
 | **11** | `cylg-adv8-swing6-throttle-gate-wot5-air2-target-closed-cut-cap-tel9` | `829d277f…71b1` | 24/12/2026, 03:38, with the converter's 7.3 | `131` (the engine stopped) |
@@ -83,7 +84,61 @@ about 0.8 % of fuel.
 
 ## Next — not cut yet
 
-Nothing.
+Nothing: release 14 is built and not written, and whatever comes before its write joins
+it under the same number.
+
+---
+
+## Release 14 — built 27/12/2026, not written
+
+SHA-256 `afbe1daeef39fb92a4085e9efed5431d83ddd78bc600055b0c5789c60b4a0d85`; 2,683
+bytes from release 13. **Six of the open proposals for the ECU in one image** (*the
+owner*, 27/12/2026: C47, C49, C60, C62, C63 and C64 of `docs/proposals.md`, at once;
+`docs/engine-health/plan.md`, *Release 14*): the trim's centre moved to where the four
+rest with the earlier injection, the idle's spark no longer taken back in warm intake
+air, the spark at a light load nearer the ECU's own best, two holes in the trim closed,
+and the ECU's own freeze frames on the bus. Built at the desk and through the gate, which
+has a check more for it (the released pedal's spark by the intake air). The converter
+stays 9.1 and the MFD's file as it is.
+
+- **The trim starts from 129 / 127 / 138 / 130** on cylinders 1 / 2 / 3 / 4, for 128 /
+  131 / 137 / 132. With the injection ended thirty teeth earlier cylinder 1 wants two
+  to three steps more fuel and cylinder 2 three to four less, and release 13's trim
+  stood there through its stops — cylinder 3 on 140, its ceiling, for the whole of one
+  (`142`). The new centre is where the four rested, each byte one step lower, so that 3
+  has two steps left upward and 2 three downward. **The four together are 524 for
+  528**: the idle is fed 0.8 % less by the bytes and the lambda loop puts it back, so
+  the idle's adaptation is expected some 0.8 % higher by this alone.
+- **The idle's spark is not taken back in warm intake air to 60 °C**: the factory's
+  curve took 3° off at 60 °C and 6° from 80 °C with the pedal released, and the fuel
+  went up 6 % with it; now nothing to 60 °C and 3° from 80 °C. Under 40 °C nothing
+  changes. It acts on the overrun as well.
+- **The spark at a light load is 6° earlier** at 1,800 to 4,000 rpm at a load of 30,
+  fading to nothing at 20 and 40: it stood 5 to 12° under the ECU's own best there.
+  The released pedal's table is moved with it, so the closed-throttle flag's turn steps
+  the spark no more than it did.
+- **The trim's sums are held to a check**: a window whose sums or count were changed
+  by anything but the trim itself is thrown away — no step, the four kept — and counted
+  on the fault page. At the desk every one of their 72 bits turned in turn: none makes
+  a step (on release 13, 22 of 64 did).
+- **The trim's half-made window is dropped where the idle's setting changes** — a
+  STAND, a RESTORE, an order's start, its passes and its end: no step is made from
+  evaluations of two settings.
+- **The ECU's freeze frames are on the fault page**: for the first confirmed fault of
+  53 kinds — every misfire code and P0171 among them — the ECU keeps the engine speed,
+  the air, the coolant, the road speed, the lambda controller and the adaptation as
+  they stood; VCDS never showed them. Each of the ten slots it holds is now sent behind
+  the fault records (`frames.md`, page 6) and `tools/ecuframe.py --faults` reads them.
+  Run at the desk on the ECU's whole program: the slots it filed by itself came over
+  the bus byte for byte. **Not yet filed on the car.**
+- **The gate: 59 of 59** (its format 9). Its first run failed two checks, and both were
+  the desk's and not the image's, the original and release 13 failing them the same
+  way: the probe's threshold was judged before the desk's lambda loop had closed, and
+  the upshift ran into a fault only the bare board has (no throttle positioner), which
+  freezes the load at a lift on the original too. Both put right; a third fault of the
+  gate's own showed when release 13 was run again on it (one check looked for release
+  14's layout of the code in release 13's). Releases 11 to 14 then run on the gate as
+  it stands, one after the other (`README.md`, *The gate before a write*, *Format 9*).
 
 ---
 

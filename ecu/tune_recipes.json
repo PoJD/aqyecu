@@ -740,5 +740,140 @@
     8
    ]
   }
+ },
+ "cylh-adv8-swing6-jump8-throttle-gate-wot6-air2-target-closed-cut-cap-tooth-early-vent-warm-light-tel9": {
+  "from": "cylh-adv8-swing6-jump8-throttle-gate-wot6-air2-target-closed-cut-cap-tooth-early-vent-tel9",
+  "release": 14,
+  "code": 5,
+  "sets": [],
+  "default": 0,
+  "why": "release 14 (the owner, 27/12/2026: C47, C49, C60, C62, C63 and C64 of docs/proposals.md in one image): the idle's own four, the trim's centre, 129 / 127 / 138 / 130 on 1 / 2 / 3 / 4 -- where release 13's trim rested under the earlier injection, each byte a step lower, the sum 524; the released pedal's spark by the intake air 30 / 30 / 26 for the factory's 30 / 26 / 22, nothing taken off to 60 degC; the main spark map's column of the load 30 eight steps earlier at 1,800 to 4,000 rpm and the released pedal's table brought along; code version 5 -- the freeze frames behind the fault page's records, the trim's window held to a check and dropped where the idle's setting changes",
+  "stands": "tooth48+early30",
+  "maps": {
+   "spark": {
+    "1800": {
+     "30": [
+      61,
+      69
+     ]
+    },
+    "2000": {
+     "30": [
+      63,
+      71
+     ]
+    },
+    "2600": {
+     "30": [
+      65,
+      73
+     ]
+    },
+    "3000": {
+     "30": [
+      65,
+      73
+     ]
+    },
+    "3200": {
+     "30": [
+      65,
+      73
+     ]
+    },
+    "3600": {
+     "30": [
+      67,
+      75
+     ]
+    },
+    "3800": {
+     "30": [
+      67,
+      75
+     ]
+    },
+    "4000": {
+     "30": [
+      67,
+      75
+     ]
+    }
+   },
+   "closed_load": [
+    22,
+    26,
+    30,
+    44
+   ],
+   "closed": {
+    "1800": {
+     "26": [
+      45,
+      66
+     ],
+     "30": [
+      46,
+      69
+     ]
+    },
+    "3000": {
+     "26": [
+      51,
+      72
+     ],
+     "30": [
+      53,
+      75
+     ]
+    },
+    "4000": {
+     "26": [
+      53,
+      73
+     ],
+     "30": [
+      57,
+      76
+     ]
+    }
+   },
+   "warm": [
+    [
+     26,
+     30
+    ],
+    [
+     22,
+     26
+    ]
+   ],
+   "fuel": {
+    "1": {
+     "idle": [
+      128,
+      129
+     ]
+    },
+    "2": {
+     "idle": [
+      131,
+      127
+     ]
+    },
+    "3": {
+     "idle": [
+      137,
+      138
+     ]
+    },
+    "4": {
+     "idle": [
+      132,
+      130
+     ]
+    }
+   }
+  }
  }
 }

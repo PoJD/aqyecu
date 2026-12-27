@@ -35,7 +35,7 @@ SHA-256; every image is checked against it before use.
 | `m59tune.py` | **the spark and the fuel off the idle moved over CAN** (`…-tel9`; *The correction, its cells and its limits*, below): the correction's record, the requests, the code beside the maps, the same rules in Python, the desk checks; **`recipe`** builds an image with it (`tune_recipes.json`), **`image`** runs the checks on that very image |
 | `m59try.py` | **the idle's settings, tried against each other** (`…-tel9` from release 12 on, written 25/12; its section below): the crank's last tooth in the idle's timed spark, the injection's end, the curves halved, the order of blocks, the coils' interrupt mended, **and from release 13 the front probe's threshold raised at the idle**; the same rules in Python and the desk's checks; holds no ECU code |
 | `m96cpu.py`, `m59ecu.py` | **the whole ECU at the desk** (*The whole ECU at the desk*, below; *the owner*, 23/12/2026): the processor, every instruction with its interrupts and their transfers by the PTS; and the board round it — the banks, the RAM, the timers and compare channels, the crank wheel, the sensors, the CAN controller, the watchdog. An image runs on it from its reset as it is |
-| `preflash.py` | **the gate before a write**: 58 checks of an image on that ECU at the car's pace (format 8), its verdict kept by SHA-256 in `preflash.json` with what the image costs the ECU; `flash_m59.py write` refuses an image without a passed one |
+| `preflash.py` | **the gate before a write**: 59 checks of an image on that ECU at the car's pace (format 9), its verdict kept by SHA-256 in `preflash.json` with what the image costs the ECU; `flash_m59.py write` refuses an image without a passed one |
 | `budgets.py` | **what an image costs the ECU**, beside the original: the table in the repository's README — flash, RAM, processor, bus — from the gate's verdicts; `--write` puts it there, and `test_budgets.py` is red until a new release's figures stand in it (*What an image costs*, below) |
 | `writewatch.py` | follows a write's output at the car: its progress every 5 %, every error, the verdict |
 | `tel_releases.json` | each release's recipe, commit and SHA-256, held to `changelog.md` by its test |
@@ -1207,6 +1207,35 @@ on 12 flips; at 22–26 4.5 at the median, 39 % at 6 and over (23 flips);
 at 1,300–1,550 rpm 4.5 (60 flips). The switch turned as before: 40
 episodes of chatter, 2.06 a minute. What it did to the drive, and what
 it left: `docs/engine-health/refuted.md` D19, *Release 7 read*.
+
+### The released pedal's spark by the intake air — `sparkmap.py warm`, read 24/12/2026, changed in release 14
+
+A curve of three points on the intake air, **`0x0BB36`** (its slot `0x0452`, read at
+`0x21069`; the header `9A 03 1B 1B 55`, the data at `0x0BB3B`): **30 / 26 / 22 at
+39.75 / 60 / 80.25 °C** in the original, 0.75° a step from 30 — nothing to 40 °C, 3°
+later at 60 °C, 6° at 80 °C and over, between the points along the line. **It acts with
+the pedal released alone**: the idle and the overrun, on the spark the released pedal's
+table gives (*The closed throttle's flag*, above); a held pedal's warm air is the other
+map's (*The spark by the intake air*). *Measured* on the car before it was read in the
+code: the warm idle's spark 12.75° to 40 °C of intake, 11.25° at 47–50, 9° at 62, the
+fuel 6 % up with it; over 21 warm stops −0.17° a °C over 40 °C
+(`docs/engine-health/evidence.md` S1). A fifth of a winter's warm idle stands over 40 °C,
+a summer's mostly. *Not known*: what Bosch had it for — the knock control sleeps at this
+load and stood at nought throughout.
+
+```
+python3 ecu/sparkmap.py warm ORIG [--recipe NAME]
+  degC of the intake air                          20    30    40    45    50    55    60    65    70    80    90
+  the original (30 26 22)                          0     0     0  -1.5  -2.2  -2.2  -3.0  -4.5  -4.5  -6.0  -6.0
+  ...-warm-light-tel9 (30 30 26)                   0     0     0     0     0     0     0  -1.5  -1.5  -3.0  -3.0
+```
+
+**A recipe's `warm`** is the second and third point, each [the original's byte, the new
+one]: `"warm": [[26, 30], [22, 26]]` (`m59img.warm_cells()`: neither earlier than at the
+first point nor later than the original, the third no earlier than the second;
+`m59img.warm_at()` is the ECU's own lookup, what the gate holds an image to). **Release
+14 has 30 / 30 / 26**: everything given back to 60 °C, where the car was read (stops to
+63 °C), and half the factory's kept at 80 °C, where it was not.
 
 ### The overrun's fuel cut, and why it comes at a held pedal — read 23/12/2026
 
@@ -4398,13 +4427,23 @@ things, kept apart:
   the flash leaves the EEPROM alone**, so these outlive it as well.
 
 **What it is worth.** A confirmed fault's first conditions — engine speed, load,
-coolant, road speed, both trims — are in the ECU today, and nothing this project has
-reads them: not VCDS, not the fault page (0x6B6's page 6 sends the list's records, with
-the two cells each keeps of its own). Two ways to them, neither taken
-(`../docs/proposals.md`, C64): a generic OBD-II reader's mode 02 before the next stored
-code is cleared, and slot 0 on a page of 0x6B6 in a next image. **What it cannot
-give**: anything about a puff, a dip or a single count that files no fault; and of
-several faults only the first, or a misfire's.
+coolant, road speed, both trims — are in the ECU, and to release 13 nothing this
+project has reads them: not VCDS, not the fault page (0x6B6's page 6 sent the list's
+records, with the two cells each keeps of its own). **From release 14 the fault page
+shows every slot the ECU holds** (*the owner*, 27/12/2026: it was
+`../docs/proposals.md` C64's second way; *Release 14*, below; `frames.md`, page 6), and
+`tools/ecuframe.py --faults` puts each into words. The other way, a generic OBD-II
+reader's mode 02, was not taken. **What it cannot give**: anything about a puff, a dip
+or a single count that files no fault; and a slot only for the 53 kinds that get one.
+
+**Run whole at the desk** (27/12/2026, on release 14's image, the ECU's own program
+from its reset on `m59ecu.py`, nothing of the filing called by hand): in 6.7 s of the
+desk's bare board the ECU filed seven records by itself and four slots (`C0E6` = 4);
+at the idle three were left — one taken out with its fault, the gap closed — and the
+page gave the three byte for byte as they stood in the memory (one of them: entry `69`,
+the air 40, the coolant 84 °C, 998 rpm, the road speed 0, its place 2). **Not yet
+filed on the car**: the plan has an injector unplugged for it (*the owner*, 27/12;
+`docs/engine-health/plan.md`, *Release 14*).
 
 ### The fault memory cleared over CAN — built into `…-tel3` 19/12/2026 at the desk; run on the car once, 19/12 evening (`93`): cleared
 
@@ -7536,6 +7575,101 @@ gives one (8158, 27/12: 131 / 125 / 137 / 135) **and the four are the trim's own
 nothing saved or set over CAN. Whether a four has a byte past its digit is the other
 question, `display_unclipped()`, which `tools/ecufuel.py` asks before it sends one. On a capture the four are 0x6B2's, exact.
 
+### Release 14 — the centre for the earlier injection, the spark back in warm air and at a light load, the freeze frames on the bus; built 27/12/2026
+
+*The owner*, 27/12/2026, on the open proposals for the ECU read one by one: C47, C49,
+C60, C62, C63 and C64 of `docs/proposals.md` into one image, at once; C52, C53, C57,
+C58 and C66 not, C65 not yet (`docs/engine-health/plan.md`, *Release 14*: why each, and
+what is predicted). **`cylh-adv8-swing6-jump8-throttle-gate-wot6-air2-target-closed-cut-cap-tooth-early-vent-warm-light-tel9`**,
+**release 14**, SHA-256
+`afbe1daeef39fb92a4085e9efed5431d83ddd78bc600055b0c5789c60b4a0d85`, stands on
+release 13's recipe; 2,683 bytes from release 13's image. **Built at the desk and
+through the gate; not written.** Made in one line:
+
+```
+python3 ecu/m59tune.py recipe NEW ORIG --from RELEASE_13 --release 14 --code 5
+    --stands tooth48+early30 --idle 1=129 2=127 3=138 4=130
+    --maps '{"spark": {"1800": {"30": [61, 69]}, "2000": {"30": [63, 71]}, "2600": {"30": [65, 73]},
+                       "3000": {"30": [65, 73]}, "3200": {"30": [65, 73]}, "3600": {"30": [67, 75]},
+                       "3800": {"30": [67, 75]}, "4000": {"30": [67, 75]}},
+             "closed_load": [22, 26, 30, 44],
+             "closed": {"1800": {"26": [45, 66], "30": [46, 69]}, "3000": {"26": [51, 72], "30": [53, 75]},
+                        "4000": {"26": [53, 73], "30": [57, 76]}},
+             "warm": [[26, 30], [22, 26]]}'
+    --why ".." --write
+```
+
+**The maps.**
+
+- **The idle's own four, the trim's centre: 129 / 127 / 138 / 130** on 1 / 2 / 3 / 4
+  for 128 / 131 / 137 / 132 (C60, its way (a): the earlier injection kept, the centre
+  moved to where the four rest with it). Under `early30` cylinder 1 reads rougher and 2
+  smoother, and release 13's trim stood 130–131 / 127–128 / 139–140 / 129–131 through
+  `141` and `142`, **cylinder 3 on the ceiling of 140** through the whole of `142`'s
+  order (the audit's A022.3). **The centre is that four with every byte one step
+  lower** — 130 / 128 / 139 / 131 less one: the differences between the cylinders are
+  the measured ones, cylinder 3 has two steps to 140 for one and cylinder 2 three to
+  124, and all that `140`–`142` showed lies inside. **The four's sum is 524 for 528**:
+  0.8 % of fuel at the idle the lambda loop puts back, some +0.8 % in the idle's
+  adaptation by that alone (`docs/engine-health/lambda-adaptation.md`). The limits stay
+  124 to 140 (`m59tel.FUEL_LOW`, `FUEL_HIGH`: the SET's, the kept records' and the
+  tuning's too) and the reach six steps. 5555 on the display is the new four.
+- **The released pedal's spark by the intake air** (C47): the curve at `0x0BB36` 30 /
+  30 / 26 for 30 / 26 / 22 — the idle's spark as in cool air up to 60 °C of intake,
+  3° later for 6° from 80 °C (*The released pedal's spark by the intake air*). Under
+  40 °C nothing changes.
+- **The spark at a light load** (C49): the main map's column of the load 30 eight steps
+  (6°) earlier at 1,800 to 4,000 rpm — 69 71 73 73 73 75 75 75 for 61 63 65 65 65 67
+  67 67 — fading to nothing at the loads 20 and 40. By C49's reading the spark stood 5
+  to 12° under the ECU's own best there; after it nowhere over it. **The released
+  pedal's table brought along**, so that the closed-throttle flag's turn steps the
+  spark no more than on release 13 (`sparkmap.py closed`: within 2.5° at 1,800 rpm and
+  over, as it was): its load axis 22 / 26 / 30 / 44 for 22 / 26 / 36 / 44, its cells at
+  the loads 26 and 30 — 66 69, 72 75 and 73 76 at 1,800, 3,000 and 4,000 rpm.
+
+**The code — version 5** (`tel9_code.json`; version 4 is release 13's, byte for byte).
+
+- **The freeze frames on the fault page** (C64): 0x6B6's page 6 is made in bank 9 now
+  (`m59try.build_order`'s `page`, called through the trampoline with `PAGE_CALL`; the
+  records' three parts are `m59tel.fault_record_code`, the code they always were), and
+  behind the last record it sends each slot the ECU holds in four frames (`frames.md`,
+  page 6). **All ten slots, not slot 0 alone**: a second fault's conditions cost
+  nothing more. It reads the table and writes nothing of the ECU's. Bank 8's frames
+  are 312 bytes shorter for it (`235F8`–`23A85`).
+- **The trim's window held to a check** (C62, the audit's R6 E02.1 and A022.6): the
+  four sums and the count the next step is made from are in the kept RAM
+  (`C770`–`C778`), which nothing held. At every evaluation the nine bytes are held to
+  a byte made at the one before — `FF` less every byte of them, bit by bit
+  (`m59tel.sums_check()`), in `E8F3`, a byte of message object 15's that outlives no
+  key — and **a window that does not fit is thrown away whole**: no step, the four as
+  they were, the evaluation the first of a new window, and a count of such windows
+  since the start (`E8F4`, to 255) on the fault page. At the desk each of the 72 bits
+  of the sums and the count and the 8 of the check turned in turn after 63 evaluations:
+  none steps, each is counted once; with no bit turned the step is made as on release
+  13 (`m59tel.checks_tel8`, *the window is held to a check of its own*). On release 13
+  the same run moved the four at 22 of 64 bits.
+- **The trim's half-made window dropped where the idle's setting changes** (C63, the
+  audit's A022.4): a request that really changes the setting in force — a STAND, a
+  RESTORE, an order's start, each pass of an order and its end, by a STOP, by itself or
+  by lost figures — empties the window and begins the settling anew (`T_N`,
+  `T_SETTLE`); a request refused or one that changes nothing leaves the trim alone; the
+  four are kept in every case. At the desk over all 64 fillings of the window
+  (`m59try._order_checks`).
+
+**What it costs**: bank 9's part `25A40`–`25F6D`, 1,325 bytes (656 on release 13), 8,336
+left in the bank; bank 8 as full as it was, the trim `230A0`–`235B1` and the frames
+shorter, the tuning unmoved. No new kept cell: 71 of the window's 128 in use as before.
+Two calls into bank 9 an evaluation of the roughness and one a fault page; the gate's
+processor and bus figures are in the repository's README (*What it costs the ECU*).
+
+**What reads it**: `tools/ecuframe.py --faults` (the slots in words, the thrown windows),
+`tools/firstlook.py --release 14` (the image's own four, the thrown windows at nought,
+the slots read whole where any are held), `sparkmap.py warm`; `tools/ecufuel.py`,
+`ecutune.py` and `ecutry.py` take `--release 14`. **The converter stays 9.1**: it takes a
+fault page only where b2 names the record it waits for, so a slot's frames pass it by
+(a code on the display may take a round of the slots longer to change), and it counts
+CylConfig from page 9's four.
+
 ## The whole ECU at the desk — `m96cpu.py`, `m59ecu.py`, built 23/12/2026
 
 **Asked by the owner** (23/12/2026: an emulator of the ECU, used beside the
@@ -7872,7 +8006,7 @@ answers the speed only then), the swing between 0.4 and 1.6 Hz, ± rpm:
 | waiting (112 pieces, 13 captures) | 17.2 | **26.2** | **22.1** | 17.2 |
 | on, after a dip under the target (127) | 8.1 | 8.0 | 7 | 5.9 |
 
-What could be turned: `docs/proposals.md` C53.
+What could be turned was `docs/proposals.md`'s C53, declined by the owner 27/12/2026 (its *Declined, settled or tried*).
 
 **After a drive on an image that changes one of these rules**: the image's line in
 `docs/engine-health/idle-twin.json` by hand (what of `rules()` is its own, how the
@@ -7912,14 +8046,15 @@ nothing**: the desk then leaves injections and sparks out. With `M59_DESK_EXTRAS
 | a SAVE, a KEEP and a STAND cut off | the ignition lost behind every write: the old or the new, nothing between; from release 13 a RESTORE of the idle's setting cut off the same: the kept one or the image's own |
 | off the bus | the controller off and back, each bit of the status turned meanwhile: 0x6B2 back, whole, the image's four fed |
 | the trim | a window run through on an uneven crank: one step, fed and kept (from release 11 of one or two bytes, from release 13 of one to three, the window the release's own) |
-| the probe's threshold (an image that has it; from release 13) | the image whole with the desk's engine at its warm idle (`m59loop.py`), the lambda loop closed, 30 s each: its own setting, then 500 and 550 mV kept beside it — each richer than the one under it by 0.05 % of lambda at least, the higher by 1.5 % at most, the idle within 10 rpm, the loop's turn within 30 %, the probe over 435 mV in 25 to 80 % of the strokes, the setting in force, no reset |
+| the probe's threshold (an image that has it; from release 13) | the image whole with the desk's engine at its warm idle (`m59loop.py`), 30 s each of the lambda loop closed, counted from 100 strokes behind the controller's first move (format 9; to format 8 from the 200th stroke, the loop closed or not): its own setting, then 500 and 550 mV kept beside it — each richer than the one under it by 0.05 % of lambda at least, the higher by 1.5 % at most, the idle within 10 rpm, the loop's turn within 30 %, the probe over 435 mV in 25 to 80 % of the strokes, the setting in force, no reset |
 | spark and fuel | at the coils and the injectors, 40 points of engine speed, load and plate — the pedal released on both sides of the overrun's cut, a light and a middling pedal, full throttle at the car's own loads, `A6` 130 to 148 from 2,500 rpm — beside the image in the car: 0.4° and 0.6 %, under one step of a spark map and one of a fuel map; where the two may differ is said by `--changes`: engine speeds, or `maps` — everywhere, by as much as the two images' own maps say at that point and no more |
 | the moved cells | every cell the image moves in the main spark map, in the spark's by the intake air and in the four of the fuel, against the image in the car and against the original, stood on by both images side by side: the spark and each injection apart by what the maps say, the same 0.4° and 0.6 %. A cell the ECU does not go to is read as near as it goes and named with its share; one moved against the image in the car that `--changes` is quiet about fails |
+| the released pedal's spark by the intake air (format 9) | beside the image in the car: the pedal released at 1,000 and 2,000 rpm, the intake air at eight temperatures from 0 to 90 °C, each cylinder's spark apart by what the two images' curves at `0x0BB36` say at the bytes the ECU read the air as, to 0.4° — the 40 points stand at 29 °C, under the curve's first point |
 | the tuning | a step asked for over CAN measured at the coils and the injectors, where it should be and nowhere else |
 | the idle's settings (an image that has them; from release 12) | every instruction of theirs with an interrupt behind it; each spark at the idle held to the formula by five settings, at two loads and at 7 V, one spark to a mark, and over 1,024 rpm to nothing; the image's own in force with none kept, another kept over the key and 0 as well, a kept one damaged; an order in its turns, its ends and its refusals; **from release 13 the probe's compare stepped by both of its thresholds among the instructions with an interrupt behind them, and the RESTORE: the kept setting dropped for the image's own at once and at the next start, in an order too, a damaged one's mark with it, refused with a byte behind it and rolling — and refused by release 12, which has none**; a start to a stall with `tooth48`, with the earlier injection beside it and at 7 V, **and with the setting the image runs by itself at both supplies**: as many sparks and injections as at 0. **An image is read beside another and by its maps at the setting it runs in the car**; 0 is asked for first only where that has a part in the spark, the pedal released under 1,024 rpm |
 | a pass in time | 5,250 and 6,150 rpm at full throttle: a pass no more than 0.8 ms over the original's, no reset |
 | the bus and the processor under their ceilings (format 8) | the image and the original each for two seconds at the warm idle, the trim's conditions met, and at 6,150 rpm and full throttle, half a second of each instruction by instruction: **the frames that are not the factory's four take no more than 8 % of the bus's bits** — every bit on the wire, the stuffed ones too, each frame at its own period — and **the processor spends no more than 4 % of its time in the image's own bytes**; no reset (*What an image costs*, below) |
-| an upshift | at four moments of the slow loop: 6,000 rpm, the plate shut 0.4 s, 4,600 rpm; how long the load is cut to an old cap is said, and fails where the image before was not cut |
+| an upshift | at four moments of the slow loop: 6,000 rpm, the plate shut 0.4 s, 4,600 rpm; how long the load is cut to an old cap is said, and fails where the image before was not cut; the throttle body's two faults of the bare board held off (format 9, below) |
 
 **Every check runs at the car's own pace.** The 46 took 31 minutes of a
 processor on release 10 and 28 on release 11: 19 and 26 by the clock, two at a
@@ -8034,23 +8169,59 @@ the traces hold our code's writes into the kept window to the cells the modules 
 out there; and **the checks that measure now hand their figures on**: they are stored
 with the verdict as its `budget` (*What an image costs*, below).
 
+**Format 9** (27/12/2026, with release 14): a check more and three put right — each of
+the three a fault of the desk's check, found because an image stood on it, and none of
+an image.
+- **The released pedal's spark by the intake air** is new (the table's row): release 14
+  is the first image to move the curve at `0x0BB36`, and nothing stood on it — the 40
+  points run at 29 °C of intake, under its first point, and the moved cells' check
+  knows the main map, the intake-air map and the fuel.
+- **The probe's threshold measures the closed loop.** It ran 30 s from the start and
+  left the first 200 strokes out; the desk's engine closes the lambda loop some 340
+  strokes in, and with the threshold at 550 mV on release 14 — the idle's own four a
+  step leaner — 565 strokes in, which left three turns of the loop to judge the share
+  of strokes over 435 mV by: 80.4 % for a limit of 80, release 13's 75.1 % on eleven
+  turns. Counted from 100 strokes behind the controller's first move, 30 s of it, the
+  two images read alike: 76.4 % each, 0.40 and 0.42 % richer at 550 mV.
+- **The upshift holds the throttle body's two faults of the bare board off** (`C0F4`
+  bits 3 and 6, P1579 and P1565: the desk has no positioner, so its adaptation never
+  runs). With P1565 the ECU takes the load itself for the load its throttle model
+  gives (`0x18663`–`0x1867E`), and where a lift turns the load to the model's (`D0CC`
+  bit 1; `0x0DF99`) it then stands where it stood, for good. **The original does it
+  too**: over fifty moments of a second, at one (0.26 s; release 13 at 0.08 s, release
+  14 at 0.92 s and at 0.25 s — one of the check's four, which is how it was found); with
+  the two bits held at nought the original at none. The car has neither fault.
+  *Left*: at one moment of fifty (0.38 s) releases 13 and 14 alike end the 0.9 s after
+  the lift on the model's load, 122 for the meter's 148 — the desk's meter and its
+  throttle model stand a fifth apart at full throttle, which the car's altitude factor
+  learns away; the check's four moments do not fall on it, and it is not followed
+  further (`docs/proposals.md`, F21).
+- **The interrupts' check finds the RESTORE in the image itself** (`restore_at()`: its
+  first instructions' bytes, once in bank 9's part). It took the address from the
+  present code's labels, which was right while the newest image was the only one with
+  a RESTORE; release 14's code (version 5) lays bank 9 out anew, and release 13, run
+  again, was told its RESTORE had not run — it had, 39 bytes earlier.
+
 **What a verdict of format 3 did not cover** (releases 9, 10 and 11 had one): the
 loads of full throttle from 3,000 rpm, `A6` over 110, and with them every cell from
 120 on that releases 10 and 11 move; the maps' rows between the gate's eight engine
 speeds; the spark of an engine that does not knock.
-**Releases 10, 11, 12 and 13 have passed format 8**, 58 checks of 58 each (26/12/2026, one
-after the other on the gate as it stands, its sources the same from the first to the
-last; they had passed format 7 that day, 56 of 56, and releases 10 to 12 format 6
-before it, 53 of 53). Release 9's verdict is still of format 3, and `flash_m59.py`
-refuses an image whose verdict is not of the present format.
+**Releases 11, 12, 13 and 14 have passed format 9**, 59 checks of 59 each (27/12/2026,
+one after the other on the gate as it stands, its sources the same from the first to
+the last: 13, the image in the car, then 12 and 11, the two a way back names, then
+14; releases 10 to 13 had passed format 8 the day before, 58 of 58, and format 7
+before it). Release 10's verdict is still of format 8 and release 9's of format 3, and
+`flash_m59.py` refuses an image whose verdict is not of the present format.
 **The desk's tests are run on a build before the gate is**, as CI runs them: the gate
 is some ten minutes of four processors, the tests a minute and a half.
-**What format 8 still leaves**: the cells the ECU does not come near enough to, read with
+**What format 9 still leaves**: the cells the ECU does not come near enough to, read with
 less than half their share, where a step too much in the map would stay under the limit
 (of the 39 moved in release 11's main spark map nine: five at a load of 180, over the
 cap, four of the row at 6,520 rpm, over the limiter); the other tables a recipe moves
-(the released pedal's spark, the idle's, the cap, the lambda gains, the throttle
-model), which the 40 points and the upshift stand on, not cell by cell; the lambda loop
+(the released pedal's spark by speed and load, the idle's, the cap, the lambda gains,
+the throttle model), which the 40 points and the upshift stand on, not cell by cell —
+the released pedal's curve on the intake air is stood on at eight temperatures since
+format 9; the upshift at any moment but its four (`docs/proposals.md`, F21); the lambda loop
 at work, but for the probe's threshold on the desk's engine; a cold engine; the air's
 pulsing; and what the engine makes of it.
 
@@ -8098,13 +8269,15 @@ was measured (26/12/2026, at the desk; *the owner's* to change):
   to 0.20 ms under them at its four nearest points** — 10.48 of 10.64 ms at 4,500 rpm
   and full throttle, 11.15 of 11.35 at 4,500 and a light load, 10.78 of 10.96 at 5,250,
   11.84 of 12.03 at 6,150 — which is about 0.1 ms of work in a pass, some hundred
-  instructions. More code that runs with every pass at speed meets the gate there
-  first (`docs/proposals.md`, C57: where our time in a pass goes, and what could give
-  some back). On the car a pass is read off the bursts by `tools/bursttime.py` (*What a
+  instructions. **Release 14 the same within 0.02 ms** (10.76 and 11.86 at the last
+  two): what it adds runs once an evaluation of the roughness and once a fault page. More code that runs with every pass at speed meets the gate there
+  first (where our time in a pass goes, and what could give some back:
+  `docs/proposals.md`, *Declined, settled or tried*, was C57 — not taken up for
+  release 14, which adds nothing to a pass at speed). On the car a pass is read off the bursts by `tools/bursttime.py` (*What a
   pass costs*, above: release 10's 11.7 to 11.9 ms over 5,200 rpm for the factory's
   11.26).
-- **The ceiling, 4 % of the processor's time in our own bytes** (release 13: 2.8 % at
-  the idle, 2.3 at 6,150 rpm). At speed the passes' limits are reached before it, at
+- **The ceiling, 4 % of the processor's time in our own bytes** (releases 13 and 14:
+  2.8 % at the idle, 2.3 at 6,150 rpm). At speed the passes' limits are reached before it, at
   about 3 %; it is the budget for what runs where no pass shows it — at the idle and
   to 3,500 rpm at the least, where the loop keeps its 10 ms whatever ours takes: the
   trim, the settings tried against each other, the frames. *Reasoned, not measured*: a
@@ -8128,10 +8301,11 @@ was measured (26/12/2026, at the desk; *the owner's* to change):
   frame of ours is one more for the converter to take, whose own budget is canfuel's
   (`tools/cycles.py`).
 
-**The flash is not short, but two banks are**: release 13 leaves 84,011 bytes erased of
-the original's 92,391, yet bank 8 is full to its bound and bank 7 has seven bytes. Bank
-9 has 9,005 left behind release 12's and 13's code there, and banks 12 to 15, 65,536
-bytes, are erased whole and untouched.
+**The flash is not short, but two banks are**: release 14 leaves 83,815 bytes erased of
+the original's 92,391 (release 13 84,011), yet bank 8 is full to its bound and bank 7
+has seven bytes. Bank 9 has 8,336 left behind the code of releases 12 to 14 there
+(9,005 on release 13), and banks 12 to 15, 65,536 bytes, are erased whole and
+untouched.
 
 ## The procedure
 

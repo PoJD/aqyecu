@@ -60,10 +60,11 @@ from stroke to stroke 15 % smaller, `IdleHealth` 38.8 → 28.7 in one stop** (C4
 done: `ecu/README.md`, *The idle's settings, tried against each other*); its drive by
 the protocol is read (25/12 late night, `136`–`138`: *Read on release 12's drive*, below).
 **Release 13 is in the car** (written 26/12, 20:35; `139`–`142`: *Read on release 13's
-drive*, below): what that drive asked for in one image. **No
+drive*, below): what that drive asked for in one image. **Release 14 is built and
+through the gate, not written** (27/12, *Release 14 ordered*, below). **No
 image is written before it has run whole at the desk and passed** (*the owner*,
 23/12: `ecu/preflash.py`); the auditor, away from 23/12, is back since 27/12 (A019, on F15, and its
-review of release 6 and C14, then its review of releases 7 to 13, A020, its follow-up A021 and A022 on release 13's idle and the trim's boundaries, all answered: `engine-health/audit-responses.md`; C62 and E13 came of the second, nothing new of the third, **C63 to C66, F19 and F20 of A022** — a next image's, a reader's and the tools', none of them a reason to write). After
+review of release 6 and C14, then its review of releases 7 to 13, A020, its follow-up A021 and A022 on release 13's idle and the trim's boundaries, all answered: `engine-health/audit-responses.md`; C62 and E13 came of the second, nothing new of the third, **C63 to C66, F19 and F20 of A022** — a next image's, a reader's and the tools', none of them a reason to write; C62, C63 and C64 went into release 14 the same day, C66 not, C65 not yet). After
 it comes the spring's session (`plan.md` Step 3).
 
 **What holds the work up:**
@@ -176,7 +177,7 @@ S30; S31) and `ecu/README.md` (five sections from *When the fuel is injected* on
 - C47 to C53 are small, uncertain, or only on top of something else; each says why. C57 is not a change to the
   engine: where the processor's time in a pass could be had back, for the day an image needs it. C58 neither: the
   last tooth's two constants of the wheel learnt by the image or set over CAN, for the day the crank's sensor is
-  worked on.
+  worked on. *(27/12: C47 and C49 are in release 14; C52, C53, C57 and C58 not taken — Declined, below.)*
 - **Gone through and in order, nothing to change**: full throttle, the cruise, the
   injectors, the probes, the air path, the start and the warm-up
   (`engine-health/refuted.md` D21, *The whole range gone through*).
@@ -247,6 +248,19 @@ injection and the trim's centre. The spark's row at 5,600 rpm in cold air, C59 u
 27/12, is declined on his word after the night's pulls on the display (below). C47,
 C49, C52 and C53: no new need seen. The converter's 9.1 was flashed the same night
 and checked in the car 27/12 (*the owner*: its gestures tried, all in order).
+
+**Release 14 ordered, 27/12** (*the owner*, on the list of every open proposal for the
+ECU: a new image into the plan and begun at once). **Taken into
+`engine-health/plan.md`, *Release 14*, and gone from this list**: **C47** (the idle's
+spark given back on warm intake air), **C49** (the spark at a light load), **C60** (its
+way (a): the earlier injection kept, the trim's centre moved to where the four rest
+with it, at once; the order in cool air comes later all the same), **C62** and **C63**
+(the trim's sums held to a check, its half-made window dropped where the idle's setting
+changes), **C64** (the ECU's freeze frames on the fault page; an injector unplugged on
+a next drive files one). **Not taken** (*Declined*, below): C52, C53, C57, C58, C66.
+**C65 not yet**: it gives a captured drive nothing a capture has not. **Built the same
+day and passed by the gate** (`../ecu/changelog.md`, *Release 14*), which gained a
+check and had two put right on the way; **F21** came of that.
 
 **Read against what is sold** (*the owner*, 22/12 night: the converter,
 the display and the ECU's images held against the vent gauges, trip
@@ -567,264 +581,6 @@ estimate**, read off its odds (*The review of 10/12*).
 
 ## C. The engine ECU — its code and its images
 
-### C47. The idle's spark given back on warm intake air
-
-*New 24/12.* A curve on the intake air takes spark off with the pedal released:
-`0x0BB36` (slot `0x0452`, read at `0x21069`), 0 / 3 / 6° at 39.75 / 60 / 80.25 °C, the
-factory's. *Measured* on four captures alike: the idle at 12.75° to 40 °C, 11.25 at
-47–50, 9 at 62, and the fuel 6 % up; a fifth of this winter's warm idle stood over
-40 °C, a summer's will mostly (*reasoned*).
-
-- **The change**: `0x0BB3C`–`0x0BB3D` `1A 16` → `1E 1E`, or half of it, `1C 1A`. At
-  60 °C 3° back, the fuel about −6 %, the scatter −3 to −5; under 40 °C nothing.
-- *Not known*: what Bosch had it for. The knock control stood at nought throughout,
-  but it sleeps at this load. It acts on the overrun as well.
-
-**Not now**: a rider for a summer, once its first warm stops show the need.
-
-### C49. The spark at a light load, brought nearer the ECU's own best
-
-*New 24/12.* Under a load of 40 off the idle the spark stands 5 to 12° under the best
-of the ECU's own (`sparkmap.py best`; 2,000 rpm: 12° at `A6` 30–34, 8° at 34–38).
-Release 7's raise in these cells steadied the burn there: −2.9 % of the scatter of the
-ECU's roughness a degree (nine drives against twelve; within one drive, speed and load
-held, −0.9 ± 0.7, so **−1 to −3 %**).
-
-- **The change** (on release 11): the main map's column 30 at 1,800 / 2,000 / 2,600 /
-  3,000 / 3,200 / 3,600 / 3,800 / 4,000 rpm (`0x0B781` and every sixteenth byte to
-  `0x0B7F1`) 61 63 65 65 65 67 67 67 → 69 71 73 73 73 75 75 75; the released pedal's
-  table brought along so that the flag's step stays as it is: `0x0B85C`–`5D` `0A 08` →
-  `04 0E`, `0x0B870`–`71` 61 63 → 66 69, `0x0B874`–`75` 66 69 → 72 75, `0x0B878`–`79` 68
-  70 → 73 76, the balance at `0x0BD5D` 95h → 33h. Run at the desk, not through the gate.
-- **What it gives**: 3 to 10 % less scatter in the 15 % of the driving it touches,
-  0.1 % of the fuel; to the seat probably nothing. *Against*: the released pedal's
-  spark 3 to 5° earlier again, and release 7's raise made the gentle lifts swing more
-  (S31).
-
-**A rider at the most, never an image of its own.**
-
-### C52. The air let go more slowly as the pedal is released
-
-*New 24/12; the symptom it was for, S31, closed as accepted 27/12.* The kick at a release comes as the net torque goes through nought and the
-drive's play is taken up from the other side (`engine-health/refuted.md` D28, D27), not at
-the fuel's cut nor from the spark's table. What is left to the ECU is how fast the torque
-falls: the dashpot, `0xB036`, 12 / 14 / 16 / 22 / 28 / 34, its decay a pass by engine
-speed, bigger faster (`0xB052` in its place while bit 0 of `C5` is set). **One and a half
-times as slow** would take 34 % off the swing at gentle lifts and 11 at hard ones
-(*modelled*).
-
-*But that model has failed the one test it was put to*, release 7's spark: 15 % less was
-foretold, 19 more measured. *Against*: the engine hangs in every change of gear, unless
-it is code that asks for a gear first. **Not now** — a guess with a certain price; most of
-the kick is the play, and no map takes that out.
-
-### C53. The stabiliser on from the moment it is armed
-
-*New 24/12*, found on the engine at the desk and then on the car (`ecu/README.md`, *An
-engine on its crank*). Come to a stop with too much air, the engine hangs over its
-target and swings ± 22 to 26 rpm every 1.2 s: the spark's stabiliser is armed but waits
-until the speed has once been under the target. Where it has, the same hang swings ± 8.
-
-- **The change**: two bytes. `0x2140A` `0B` → `00`, the jump that keeps it waiting goes
-  nowhere; `0x7215` `FF` → `5A`, the byte the factory left for it: not from 900 rpm up.
-- **What it gives**: that swing at 40 to 70 rpm over the target from ± 35 to 7–10 (the
-  image's whole program on the fitted engine, two arrivals; C42 beside it 4–5). The hang
-  lasts as long, the air has still to be taken away. Without the swing 60 and over would
-  be 3.5 % of the time for 4.0 (`engine-health/evidence.md` S1, *The jumps to 60 and 70*).
-- *Not known*: rolling in gear at 780 to 900 rpm with the pedal released it would be on
-  as well, where it is not today.
-- **The stand after every write takes the hang itself away** (`engine-health/plan.md`,
-  *After every write*; was C45), and then there is little left to swing.
-
-**Not now**: only beside another change, and only if a car with its idle air learnt
-still hangs.
-
-### C57. Time back in a pass at speed
-
-*New 26/12*, from the gate's first weighing of an image (`ecu/README.md`, *What an image
-costs*; the table in the repository's README). Flash, RAM and the bus have room; **the
-main loop's time above some 4,500 rpm has little**: there the interrupts leave the loop
-no spare, a pass grows by what our code takes, and release 13 stands 0.16 to 0.20 ms
-under what a pass may be at its four nearest points — about 0.1 ms of work, some
-hundred instructions. More code that runs with every pass at speed fails the gate there
-first.
-
-- **Where our 0.29 ms of a pass go at 6,150 rpm** (release 13 at the desk, 26/12, by the
-  part of the code the program counter was in): the frames 0.14 — the hook at the pass's
-  start and bank 8's code for 0x6B4 to 0x6B6 — the idle's four, their requests and the
-  status on 0x6B2 0.06, the trim 0.04, the tuning 0.03, the idle's settings 0.02. At
-  the idle the same within 0.01 each, the tuning 0.02.
-- **What could give time back**, each to be measured before it is built: the trim's and
-  the idle's settings' parts left with one test off the idle, where neither acts (0.05);
-  the requests heard only with the car standing, as they are taken (some of 0.06); 0x6B5
-  or 0x6B6 with fewer passes above 4,500 rpm, which costs the knock's readings there
-  their rate.
-- **Or the limit itself**: 0.8 ms over the original's is the gate's own figure
-  (`PASS_LIMIT`), not one the engine has shown — spark and injection are the
-  interrupts' and wait for no pass, and on the car a pass over 5,200 rpm has been 11.7
-  to 11.9 ms since release 10 for the factory's 11.26 (`tools/bursttime.py`;
-  `ecu/README.md`, *What a pass costs*). What a longer pass costs the engine is what
-  the loop works out for the interrupts arriving later; how much later is too late was
-  not looked for.
-
-**Not now**: release 13 passes. Taken up when an image with more code at speed does not,
-or before one is planned that would not.
-
-### C58. The wheel's two constants without a write
-
-*New 26/12* (*the owner*: could the last tooth's law take the wheel's error from what
-the ECU learns of the crank wheel itself, so that an error that moves would need no new
-image). The law takes off two numbers of this car's own, +23.75 rpm at cylinders 1 and
-4 and −4.0 at 2 and 3 (`ecu/m59try.py`, `WHEEL`: two words of the image's data, no
-arithmetic of ours behind them).
-
-- **The ECU's own learning does not hold them.** It learns, on the overrun's fuel cut
-  from 1,520 rpm, a factor for each cylinder slot's **segment time** — half a turn,
-  thirty teeth (`ecu/README.md`, *Misfire detection*, `CAA2`). The law needs **one
-  tooth's** time against that half turn, at the idle. *Reasoned*: one cannot be made of
-  the other — a half's error lies between two edges thirty teeth apart, a tooth's
-  between two neighbours, and the tooth behind the gap reads quick by what the gap does
-  to the sensor's signal, which the half turn does not show. The ECU itself has no use
-  for a single tooth: its spark is timed off the half turn's mean.
-- **What could stand in their place**: (a) *the image learns them* — at a warm standing
-  idle the mean of the tooth's speed less the half turn's, by half of the wheel, is the
-  constant itself, as `tools/abtest.py --wheel` reads it off a capture; a slow mean in
-  two words of the kept RAM, started at the image's own two (so the law works from the
-  first start, and a write costs it nothing), held to a few rpm round them, taken only
-  warm and standing with no misfire counted. It would follow the A/C's 2 rpm as well.
-  (b) *the two set over CAN and kept*, as the tuning's cells are: no learner, a new
-  reading goes in by a request.
-- **What it is worth today: nothing measured.** Every reading has stood within 2 rpm of
-  the two built in (36 warm stops, `134`, `135`), half a rpm from stop to stop; 8 rpm
-  off costs half the law's gain. What moves them is work on the crank's sensor or its
-  sender wheel, the law is one request from off, and `aftercapture.py` reads the two on
-  every capture.
-- **What (a) would cost**: code and four bytes of the kept RAM (57 free), time only at
-  the idle, where the loop has it — and a learner is one more thing that can go wrong
-  by itself: the gate would have to show that a cylinder gone weak is not learnt as
-  the wheel's beyond the hold.
-
-**Not now.** For the day the crank's sensor or the sender wheel is worked on: (b) would
-do then, and so would one new image with the two read anew.
-
-### C60. The earlier injection in a next image — kept with its centre read again, or dropped
-
-*New 26/12 night* (*the owner's* question after `141`: is `early30` worth keeping in
-the image). Two orders in one stop each, `138` and `141`: **the steps −2.2 ± 2.7 %
-together, −0.6 ± 4.6 % with the four level** — nothing shown for it and nothing against
-it in hot air, 48 to 63 °C of intake; in cool air not read (the audit's A020 K02.1;
-`engine-health/evidence.md` S1, *The injection's end closed*).
-
-- **What it does do**: cylinder 1 reads 0.12 of a unit rougher under it and 2 0.14
-  smoother, in both orders, so the trim stands 1 two to three steps over the image's
-  centre and 2 three to four under it (130–131 / 127–128 on release 13 for the built
-  128 / 131); and the lambda loop turns 0.1 to 0.15 s slower.
-- **Two ways, either only with an image made for something else**: (a) *keep it* and
-  move the centre to where the four rest with it — 130 / 128 / 139 / 131 on `141` and
-  `142`, the sum 528; a replay on every stop of release 13's first (`cylfuel.py trim`).
-  (b) *drop it*: the recipe's `--stands tooth48`, the centre as it is, which was read
-  without it.
-- **No write is worth it by itself**, and neither is a kept STAND: the trim's reach of
-  six holds the difference (no byte at its reach for ten minutes on `140`).
-- **(a) wants cylinder 3's ceiling looked at first** (the audit's A022.3, 27/12): the
-  trim ends at 140 whatever the reach, so on today's centre of 137 cylinder 3 has three
-  steps up and not six, **and it stood on 140 through the whole of `142`'s order**
-  (131 / 128 / 140 / 129) and on 139 through `141`'s. A centre of 139 leaves it one
-  step. Either the centre stays under it, or the limit goes up with it (`m59tel.FUEL_HIGH`,
-  the SET's own limit too, and `cylfuel.py`'s) — read on every stop of release 13's
-  before either. `livepage.py` shows both limits since.
-- ⚠ **Not to be dropped before it is tried in cool air** (27/12; `engine-health/evidence.md`
-  S1, *What made release 13's stops calmer*): heat-soaked, release 13 idles as release 12
-  did, and both orders ran warm; in intake air under 30 °C, the first minutes after a
-  drive, release 13 reads 25 for release 12's 33 to 40, and 7 points of that are
-  explained by nothing counted. **The order that tells was taken into the plan by him
-  27/12** (`engine-health/plan.md`, *Next — the earlier injection tried in cool air*):
-  its reading names (a) or frees (b), or leaves both where two stops leave it open
-  (its rule written anew after the audit's A021.1, 27/12).
-
-**Not now**: decided when an image is planned; until then the stops on release 13 say
-where the four rest, and the plan's order whether the earlier injection is what calmed
-the first minutes.
-
-### C62. A check over the trim's own sums in a next image
-
-*New 27/12*, the audit's (R6 E02.1; `engine-health/audit-responses.md`). The four the
-ECU uses are held to a CRC; **the sums the trim is making its next step from are
-not** (`C770`–`C777`, in the kept RAM). One bit of them turned at the wrong moment
-gives a step nothing in the engine asked for, the four and the status whole all the
-while: 20 of the 64 bits did on release 6 at the desk, on a window's last evaluation.
-
-- **What it would cost the engine**: a step or two of the idle's fuel on two
-  cylinders, inside the trim's reach, and taken back by the windows after it — a
-  minute or two on release 13. No fault of this memory has been seen on the car.
-- **What it takes**: *half of it is a comparison* — a sum further from its middle than
-  a window can carry it (8 units an evaluation) is thrown away with its window; it
-  sees the upper bits alone. The rest wants a byte of sum kept beside them, made anew
-  at every evaluation (one of the 57 bytes free) — a few dozen bytes of code and some
-  hundredths of a millisecond (*reasoned*; not written).
-- **Made on release 13 by the audit** (A022.6, 27/12; its replay run here, on the
-  owner's original): after 63 level evaluations, each of the 64 bits of the four sums
-  turned in turn and one more evaluation given — **22 of the 64 moved the four** (six
-  by one step, two by two, fourteen by three, release 13's largest), 42 held; every
-  status after it whole, its CRC right, the four inside their limits. By the rule alone,
-  on three made-up engines: 22, 21 and 19 of 64. So the cost above is three steps on two
-  cylinders at the worst, 2.3 % of fuel each way, and still taken back by the windows
-  after it.
-- **Not a reason for an image**, as before the run and as the audit says: with one made
-  for something else, the count's byte checked with the sums, a window that does not
-  add up thrown away, the four kept and the event counted, and the same bit-by-bit run
-  on that image.
-
-### C63. The trim's half-made window dropped where the idle's setting changes
-
-*New 27/12*, the audit's (A022.4; `engine-health/audit-responses.md`). The trim sums 64
-evaluations and then steps. **A request that changes the idle's setting — a STAND, a
-RESTORE, the start of an order — leaves the half-made window as it is** (`m59try.py`'s
-`asked` and `begin` touch neither `T_N` nor `T_SETTLE`; only the pass of an order
-already running does), so the window's end is judged on evaluations made under two
-settings; and where the request arrives with the window at 63 of 64, **the step is made
-on the pass that takes the request**, by evaluations of the setting just left. Run on
-release 13 at the desk by the audit, here on the owner's original: all 63 fillings
-outlive each of the three requests, and only the one at 63 steps at once.
-
-- **What it costs today**: one step of one pair, 0.78 %, once, taken back by later
-  windows — except at an order's start, where the trim then waits and the step stands to
-  the order's end. **Both settings of the order run on the same four**, so the
-  comparison is not bent by it; `141` and `142` show the four constant from their first
-  status on. Nothing on the car has shown it.
-- **What it would be**: on a request that really changes the setting, and at an order's
-  start, the window emptied and the settling begun again (two cells written), the four
-  kept; a request refused or one that changes nothing leaves the trim alone. Some ten
-  bytes of code in a bank with room (`m59try.py`'s); the desk's test over all 64
-  fillings, with and without a new evaluation on the pass, a refusal, a STOP and the
-  order's own end.
-- **Not a reason for an image**; with C60's or any other.
-
-### C64. The first fault's conditions read — a generic reader, or a page of 0x6B6
-
-*New 27/12*, from the audit's A022.5 and the code read after it (`ecu/README.md`, *The
-conditions at a fault*). **The ECU keeps a freeze frame**: for the first confirmed fault
-of 53 of its 109 kinds — every misfire code and P0171 among them — the engine speed,
-the load, the coolant, the road speed and both fuel trims as they stood, in its EEPROM
-as well. VCDS does not show it, and neither does the fault page.
-
-- **(a) With no image: a generic OBD-II reader's mode 02**, on the diagnostic socket,
-  the next time a code is stored and before it is cleared. A Bluetooth ELM327 and a
-  phone do it (*general*); read only. **Not tried on this car**: whether the ECU's
-  generic protocol wakes on this socket as VCDS's does is VW's wiring and was not
-  checked. **Worth it for a P0303 or a P0171**: it would say whether the code was
-  filed at the idle or on the road, warm or cold — what the lamp's second on a capture
-  says today, and nothing does without one.
-- **(b) In a next image: slot 0 on a page of 0x6B6**, sixteen bytes read from `C046`,
-  beside the fault page; the reader's side in `ecuframe.py --faults`. The code beside
-  release 13's in bank 9, which has 9,005 bytes left (`ecu/README.md`, *What an image
-  costs*; *this said that it wants room made first, bank 8 being full: it does not*);
-  a page more in 0x6B6's turn adds no frame to the bus. Before either is believed: the filing run at the desk whole, from
-  a test that fails to the slot — an entry without the bit, a second filing, a full
-  table, a key cycle (the audit's list; its own run called the writer alone).
-- **Not now**: nothing is stored today; (a) is a reader he would have to buy, for the
-  day a code comes.
-
 ### C65. The conditions at each counted misfire, kept by the ECU
 
 *New 27/12*, from the audit's A022 (its rank 4, "retain event windows") and *the
@@ -850,22 +606,14 @@ freeze frame (C64) is one record, for a fault confirmed.
 - **Cost**: room in bank 9; at speed a test where the count is made and nothing else,
   which the gate would weigh (C57: a pass above 4,500 rpm is the budget near its
   limit). Not designed: where the count is made was not looked for again.
-- **Not now**: no image is due. With one made for something else, as C62 and C63.
-
-### C66. What held the idle's timed spark, counted
-
-*New 27/12*, from the audit's A022 (rank 6, "sparse ECU telemetry"). The last tooth's
-law runs inside the ECU's own limits, 8 and 14 teeth after the mark, and falls back
-where the coil's charge would not fit (`ecu/README.md`, *The idle's settings, tried
-against each other*); how often either happens the frames do not say. **Two counts on
-a page of 0x6B6**, kept at the idle alone, where a pass has time to spare.
-- **What there is without it**: `abtest.py` holds an order's first block to the law's
-  formula and says STOP where the spark is not the formula's; `abtest.py --wheel` the
-  crank wheel's two constants. A clipping that mattered would show in the first.
-- The audit's other three rows are on the bus or rebuilt from it: the trim's decisions
-  (its own replay, 152 of 152 on `140`), the setting in force (0x6B6), the overrun's
-  cut and the closed-throttle flag (`closedflag.py`).
-- **Not now**, and small: with an image made for something else.
+- **Asked by the owner, 27/12, as release 14 was ordered, and answered**: *a record is
+  one count of the ECU's own misfire counter* — what 014, 015 and 016 count and 0x6B4
+  carries by cylinder, an evaluation of the roughness over the threshold; *four records
+  of eight bytes are 32 of the 57 free bytes, seven at the most*; and **on a captured
+  drive it gives nothing a capture has not** — the capture has every count with its
+  second and every cell beside it. Its one gain is the drives without the laptop.
+- **Not yet** (*the owner*, 27/12: "if it gives nothing over a capture, then not yet"):
+  not in release 14. Open for the day the counts of uncaptured drives are wanted.
 
 **What no image can do**: for a seat, a guide or a ring the software
 only moves the margin — the fuel, the spark, the swing, the detection
@@ -1432,6 +1180,23 @@ limits — `m59tel.display_four`).
 - **Cost**: a small tool on `ecuframe.fuel_status()` and `displaylog.py`'s rows; no
   image.
 
+### F21. The desk's upshift at every moment, and its throttle model against its meter
+
+*New 27/12*, from release 14's gate (`ecu/README.md`, *The gate before a write*, format
+9). The gate's upshift stands at four moments of a second. Run at fifty, with the bare
+board's throttle body faults held off, releases 13 and 14 alike end one of them (0.38 s)
+on the throttle model's load, 122 for the meter's 148: the ECU's guard for a collapsing
+meter (`D0CC` bit 1) took the model's load at the lift and kept it, the desk's model and
+meter standing a fifth apart at full throttle. The original did not at those fifty.
+
+- **What it would be**: the desk's meter and throttle model brought together at full
+  throttle as the car's altitude factor brings them (`altfactor.py --fit` has the
+  car's), then the check over every 10 ms of a second, the original beside.
+- **What it would say**: whether an image changes when the guard takes the model's load
+  at a lift and how long it keeps it — which no capture has shown the car to do (the
+  load on 0x6B5 follows through every lift read so far), and S32, closed, was the cap.
+- **Cost**: the desk's alone; some hours. No image.
+
 ## G. A new board — closed 18/12/2026
 
 **No revision B** (*the owner*, 18/12/2026, with the review): the board
@@ -1466,6 +1231,48 @@ is ever made for another reason**, by what it would give:
 
 ## Declined, settled or tried — not to be proposed again
 
+**Not taken into release 14 by the owner, 27/12/2026** — each was waiting for "an image
+made for something else", that image was ordered, and his word on these five was no;
+back only on his word:
+
+- **The air let go more slowly as the pedal is released** (was C52, new 24/12; the
+  dashpot `0xB036` one and a half times as slow) — for S31's kick at a release, closed
+  as accepted the same day; its model had failed the one test it was put to (release
+  7's spark: 15 % less foretold, 19 % more measured), and the engine would hang in
+  every change of gear. `engine-health/refuted.md` D28.
+- **The stabiliser on from the moment it is armed** (was C53, new 24/12; `0x2140A` `0B`
+  → `00`, `0x7215` `FF` → `5A`) — the swing of an idle that hangs over its target from
+  ± 35 rpm to 7–10 at the desk; the stand after every write takes the hang itself
+  away, and rolling in gear at 780 to 900 rpm it would be on where it is not today.
+  `ecu/README.md`, *An engine on its crank*.
+- **Time back in a pass at speed** (was C57, new 26/12) — flash, RAM and the bus have
+  room; the main loop's time above some 4,500 rpm has little (release 13 0.16 to 0.20 ms
+  under what the gate lets a pass be, about a hundred instructions). *Where our 0.29 ms
+  of a pass went at 6,150 rpm* (release 13 at the desk): the frames 0.14, the idle's
+  four with their requests and 0x6B2 0.06, the trim 0.04, the tuning 0.03, the idle's
+  settings 0.02. *What could give some back*: the trim's and the settings' parts left
+  with one test off the idle (0.05), the requests heard only with the car standing,
+  0x6B5 or 0x6B6 with fewer passes above 4,500 rpm; or the limit itself, 0.8 ms over the
+  original's being the gate's own figure and not one the engine has shown. **Not taken**:
+  release 14 passes with nothing new in a pass at speed (`ecu/README.md`, *What an image
+  costs*); for an image that does not pass, and then on his word.
+- **The wheel's two constants without a write** (was C58, new 26/12, at his question
+  whether the last tooth's law could take the wheel's error from what the ECU learns
+  itself) — the law takes off +23.75 rpm at cylinders 1 and 4 and −4.0 at 2 and 3
+  (`ecu/m59try.py`, `WHEEL`). The ECU's own learning does not hold them: it learns a
+  factor for each half turn's time, the law needs one tooth's against that half turn
+  (*reasoned*). In their place the image could learn them at a warm standing idle (a
+  slow mean in four bytes of the kept RAM, held to a few rpm) or take them over CAN and
+  keep them. **Worth nothing measured**: every reading has stood within 2 rpm of the two
+  built in (36 warm stops), `aftercapture.py` reads them on every capture, the law is
+  one request from off, and a learner is one more thing that can go wrong by itself.
+  For the day the crank's sensor or its sender wheel is worked on, one new image with
+  the two read anew does as well.
+- **What held the idle's timed spark, counted** (was C66, new 27/12, the audit's A022
+  rank 6: two counts on a page of 0x6B6) — `abtest.py` holds an order's first block to
+  the law's formula and says STOP where the spark is not the formula's; a clipping that
+  mattered would show there.
+
 **Declined by the owner, 27/12/2026** (after a night's pulls with the MFD in):
 
 - **The spark at 5,600 rpm a step back in cold air** (was C59, new 26/12 from release
@@ -1488,7 +1295,7 @@ is ever made for another reason**, by what it would give:
   (`138`, −3.1 ± 3.4 %) and nothing with the four level (`141`, −0.6 ± 4.6 %, at 48 to
   63 °C of intake air); together under the 3 % the plan's rule asked. **Closed for a
   heat-soaked stop; in cool air it has one order still to come** (27/12, the audit's
-  A020 K02.1; `engine-health/plan.md`, *Next*). It names no deposit either: 3 and 4 gain nothing.
+  A020 K02.1; `engine-health/plan.md`, *Then*). It names no deposit either: 3 and 4 gain nothing.
   Release 13 runs thirty teeth by itself all the same; what a next image does with it
   is C60. `engine-health/evidence.md` S1, *The injection's end closed*.
 - **The front probe taken for rich from a higher voltage at the idle** (was C56;
