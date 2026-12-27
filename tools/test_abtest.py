@@ -296,12 +296,61 @@ class ByTheIntakeAir(unittest.TestCase):
             abtest.report([path], out=text, intake=(edge,))
             lines = text.getvalue().splitlines()
             at = next(i for i, x in enumerate(lines) if "by the intake air" in x)
-            counts = [int(x.split(":")[1].split()[0]) for x in lines[at + 1:-1]]
+            self.assertIn("every intake air together", lines[-2])
+            counts = [int(x.split(":")[1].split()[0]) for x in lines[at + 1:-2]]
             self.assertEqual(sum(counts), 12)
             self.assertRegex(lines[-1], "^(NO DIFFERENCE|NOT ENOUGH YET)")
             plain = io.StringIO()
             abtest.report([path], out=plain)
             self.assertNotIn("by the intake air", plain.getvalue())
+
+    @staticmethod
+    def band(d, sd, n, a=37.0):
+        """A band's `differences()`: B less A `d`, the pairs' scatter `sd`."""
+        se = sd / n ** 0.5
+        return {"health": (a, a + d, d, se, n), "steps": (2.8, 2.7, -0.1, 0.05, n)}
+
+    def test_a_band_has_one_verdict_and_never_two(self):
+        """The audit's A021.1: 37 against 31 fitted two of the plan's
+        branches, and five pairs could fit one."""
+        judged, band = abtest.band_judged, self.band
+        self.assertEqual(judged(band(-6.0, 7.0, 13)), ("B", "unsized"))   # 37 -> 31
+        self.assertEqual(judged(band(-6.0, 7.0, 7)), ("few", None))       # the same, too few
+        self.assertEqual(judged(band(-3.1, 6.8, 5)), ("few", None))       # `138` under 30 degC
+        self.assertEqual(judged(band(-6.0, 9.0, 12)), ("few", None))      # enough of them, too wide
+        self.assertEqual(judged(band(-12.0, 7.0, 13)), ("B", "over"))
+        self.assertEqual(judged(band(-2.5, 2.0, 13)), ("B", "under"))
+        self.assertEqual(judged(band(+6.0, 7.0, 13)), ("A", "unsized"))
+        self.assertEqual(judged(band(-0.5, 7.0, 13)), ("alike", None))
+        self.assertEqual(judged(band(-3.0, 7.0, 13)), ("open", None))
+        self.assertEqual(judged({}), ("few", None))
+        self.assertEqual(judged({"health": (30.0, 24.0, -6.0, None, 1)}), ("few", None))
+        for lang in ("en", "cs"):
+            words = {abtest.band_words(band(d, sd, n), lang)
+                     for d, sd, n in ((-6, 7, 13), (-6, 7, 7), (-12, 7, 13), (-2.5, 2, 13),
+                                      (6, 7, 13), (-0.5, 7, 13), (-3, 7, 13))}
+            self.assertEqual(len(words), 7)
+
+    def test_a_cool_gain_is_said_where_the_whole_order_says_none(self):
+        """The audit's A021.1: the last line pools every temperature."""
+        rnd = random.Random(3)
+        pairs = []
+        for k in range(48):
+            cool = k < 12
+            gain = -6.0 if cool else 0.0
+            a = 36.0 if cool else 22.0
+            steps = 2.4 * (1 + rnd.gauss(0, 0.02))
+            pairs.append(dict(intake=18.0 + k, got={
+                "steps": (steps, steps * (1 + rnd.gauss(0, 0.05))),
+                "health": (a, a + gain + rnd.gauss(0, 4.0))}))
+        self.assertEqual(abtest.judged(abtest.differences(pairs))[0], "none")
+        cool, warm = [d for _, _, d in abtest.by_intake(pairs, [30])]
+        self.assertEqual(abtest.band_judged(cool)[0], "B")
+        self.assertEqual(abtest.band_judged(warm)[0], "alike")
+        lines = abtest.intake_lines(pairs, [30])
+        self.assertIn("B CALMER", lines[1])
+        self.assertIn("ALIKE", lines[2])
+        self.assertIn("every intake air together", lines[3])
 
     def test_no_difference_names_the_intake_air_it_was_read_in(self):
         """The audit's K02.1: an order run hot says nothing of a cool port."""

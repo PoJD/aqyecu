@@ -116,10 +116,12 @@ No write, nothing kept. The A/C off, the loads as every day, every line at the c
    once, its first minute through `framecheck.py`. **All of it inside the stop's first
    minute.** Refused or no answer: nothing more sent, the stop read as it is.
    **Only with the intake air under 25 °C as the car stops** (the minute table's row);
-   warmer: no request that day.
+   warmer: no request that day. (From 16 °C and under one stop can answer; from warmer
+   the cool pairs are too few and a second stop follows — Part 2.)
 4. Twenty-five minutes standing, nothing touched and no load switched.
    `python tools/abtest.py CAPTURE --intake 30 45 --lang cs` on the capture as it grows:
-   its lines by the intake air and its last line said. The order ends by itself after 64
+   its lines by the intake air and its last line said, **the line "pod 30 °C" read as the
+   answer once, when the order has ended**. The order ends by itself after 64
    blocks and the idle is the image's own again. **STOP, or the idle plainly worse to
    him**: on his word `python tools/ecutry.py --stop --confirm --running --release 13`;
    driving off ends the order too.
@@ -508,7 +510,11 @@ stop's start is held to its end. `tooth48` is A as on `141`: both settings have 
 last tooth, so the ECU's misfires and roughness are a yardstick.
 
 **What one stop can show.** A pair of blocks scatters some 7 points of `IdleHealth`
-(`138`, `141`); thirteen pairs under 30 °C know the difference to ± 4 (95 %). So two
+(3.2 to 6.9 over the five orders, `135`–`142`); thirteen pairs under 30 °C know the
+difference to ± 4 (95 %), ten to ± 5, seven to ± 6.5, five to ± 8.7. **How many there
+are is the intake air's as the car stops**: from 12–14 °C (`136`, `140`, behind a drive)
+it took ten to twelve minutes to 30 °C, some twelve pairs; from 24 °C (`135`, `138`)
+three and a half, five pairs each. Ten want a stop begun at about 16 °C or under. So two
 things are read, the difference **and A's own level there**: if the earlier injection
 is what calms the cool minutes, `tooth48` alone has to read as release 12 did.
 
@@ -524,14 +530,34 @@ read (*The injection's end*, this file at `3db2030`); against that stands `138`'
 at 30–45 °C.
 
 **How it is read** (`abtest.py --intake 30 45`; the cloud adds the stop's windows on
-release 12's line, the weak strokes and the front probe's contrasts by setting):
-- **B less A −5 and under below 30 °C, A at 30 and over**: the earlier injection is what
-  calms the first minutes. It stays the image's own; C60's (a) for a next image.
-- **A and B both under 28, the difference inside ± 4**: not the injection and not the
-  evening — the jump or the trim, which stay as they are; C60's (b) is free.
-- **Both 31 and over**: `140` was its evening's, and release 13's gain is what the
-  heat-soaked stops show, some 2 points.
-- **Anything between**: the same order at one more stop, the two captures read together.
+release 12's line, the weak strokes and the front probe's contrasts by setting).
+**Written anew 27/12, before any capture of it, after the audit's A021.1**: the rule
+before it sent A 37, B 31 down two branches at once and asked for no number of pairs;
+the predictions above are as they were. **By `IdleHealth` under 30 °C alone, by the
+band's own verdict** (`abtest.band_judged()`), once, when the order has ended; the
+tool's last line pools every temperature and is not the answer. The first line that
+fits, and only it:
+1. **NOT ENOUGH** — under ten pairs, or the 95 % interval wider than ± 5 points: nothing
+   is read off it; the same order at one more stop, the two captures read together.
+2. **B CALMER** — the 95 % interval clear of nought: **the earlier injection calms the
+   cool minutes.** It stays the image's own; C60's (a) for a next image. *That it does so
+   by five points* is said only where the tool says so too (the whole interval beyond
+   five, which at this scatter wants a difference of nine); else the size is open. **A's
+   level then says how much of `140` it explains, and decides nothing**: at 31 and over
+   it can be the whole of the gain, under 31 a part. 37 and 31 with thirteen pairs is
+   this line, and no other.
+3. **A CALMER** — against everything written here: the same order once more, nothing
+   changed before it.
+4. **ALIKE** — the 90 % interval inside ± 5: **the earlier injection does not bring the
+   cool minutes' gain**; C60's (b) is free. What does is not told by one stop: with the
+   mean of A and B under 28 the calm came again without it, which leaves the loop's jump
+   and the trim (no setting parts them) and the engine's own days; at 31 and over
+   `140`'s figure did not come again, which is one evening against another and proves
+   neither; between them nothing is said of the level.
+5. **OPEN** — anything else: as 1.
+**Two stops at most**: read at the first's end and again with the second's pairs, the
+95 % is fooled one time in twelve with nothing changed, more with every further look. A
+second stop that leaves it open leaves C60 open, and the setting as it is.
 
 ## Release 12 — why, and how it is read
 

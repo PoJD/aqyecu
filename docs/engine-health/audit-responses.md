@@ -101,6 +101,9 @@ maintainer decides; a disputed finding keeps both views until he does.
 | A020 K03.2 | accepted; **16, by one selection now kept in the tool** | 27/12/2026 | `tools/closedflag.py` (`steady`), `tools/test_closedflag.py`; `refuted.md` D21 (S4 then) *Release 12's drive*, *Release 13's drive* |
 | A020 K04.1 | accepted | 27/12/2026 | `open.md` *Where it stands*; `refuted.md` D21 (S4 then) *Release 13's drive* |
 | A020, beside the findings (the predictions' commits, the line's three coefficients, the label and the bytes) | accepted | 27/12/2026 | `open.md` S1 *What made release 13's stops calmer* |
+| A021.1 | accepted; **one stop begun at 24 °C has five cool pairs, not thirteen — added here**; the 25 °C the order may begin at is the owner's | 27/12/2026 | `plan.md` Part 1 *Next*, Part 2 *The earlier injection in cool air* (*How it is read*); `tools/abtest.py` (`band_judged`, `band_words`), `tools/test_abtest.py`; `docs/proposals.md` C60 |
+| A021.2 | accepted | 27/12/2026 | `ecu/m59tel.py` (`display_unclipped`, `display_four`, `display_fours`' words), `tools/ecufuel.py`, `ecu/test_m59tel.py`, `ecu/README.md` |
+| A021.4 | accepted | 27/12/2026 | the K03.2 response, below |
 
 ---
 
@@ -3505,7 +3508,10 @@ the closed throttle's flag has to have been clear: **at one second, `136`
 gives 16 counts on 4 in 469 s and `140` 1 in 239 s, the later reading's
 figures to the second**; at two seconds 15 in 445 s, at 0.6 s 17 in 484,
 at 0.4 s 18 in 495. No bound of the load's band changes the count. So
-the 16 stands, and the 15 was the other script's longer wait.
+**the 16 stands, by the wait of one second that can be run again**; that the
+15 came of a longer wait is a plausible reconstruction and no more — two
+seconds give the figure, and the script that gave it is gone (A021.4; this
+said "was the other script's longer wait" until then).
 
 *Applied*: **the selection is `closedflag.py`'s now** (`steady()`:
 `STEADY_S`, `LIGHT_LOAD`, `LIGHT_RPM`; a line of every report, and under
@@ -3567,3 +3573,71 @@ watched — `open.md` S1, *Release 13's stop*, `refuted.md` D21, *The night's pu
 display*. A display's drive, so no evidence of the kind this review asks
 for; it is named here because it is the first thing after the evening
 the review warns against reading alone, and it did not repeat it.
+
+## A021 — A020's follow-up, the cool-air decisions, CylConfig and `open.md`
+
+Review of 27/12/2026 at [`ddcf122`](https://github.com/PoJD/aqyecu/commit/ddcf1220a0cc88d545e60f9aabd3a2078ffe7d78),
+its replay run from the repository's root (`python3 -I`): every figure it prints is the
+review's. Four findings.
+
+### A021.1 — The cool-air rule sends one result down two branches, and asks for no number of pairs: **accepted**
+
+*The finding*: A 37 and B 31 under 30 °C fit both "the earlier injection" and "the
+evening"; a handful of pairs could fit either; the tool's last line pools every
+temperature even with `--intake`.
+
+*Checked*. **The overlap is there as it says**: the third branch left out the "no
+difference" its own prediction has. **The scatter it assumes, 7 points a pair, is the
+car's**: 6.9 on `141`, 6.0 on `138`, 4.9, 5.1 and 3.2 on `135`, `142` and `137`; so its
+half-widths — ± 8.7, 6.5 and 4.2 for five, seven and thirteen pairs — stand. **The
+pooled line hides a cool gain**: on pairs made with six points of it in the first
+twelve and none after, the last line says "no difference" (`test_abtest.py` keeps the
+case).
+
+*What the review does not have*: **how many cool pairs a stop gives.** Part 2 said ten
+cool minutes from 15 °C, and Part 1 let the order begin at anything under 25 °C. On the
+car: from 24 °C (`135`, `138`) the intake air is at 30 °C after three and a half
+minutes, **five pairs each**; from 12–14 °C, behind a drive (`136`, `140`), after ten
+to twelve. So an order begun at 20 to 25 °C cannot answer, whatever it reads. Ten pairs
+want about 16 °C.
+
+*Applied*: **`abtest.py --intake` gives each band a verdict of its own**
+(`band_judged()`), one of five and never two — not enough (under ten pairs, or the 95 %
+interval wider than ± 5 points of `IdleHealth`), B or A calmer (the interval clear of
+nought; whether by five points is said apart), alike (the 90 % interval inside ± 5),
+open. The last line stays the whole order's and is headed so. **`plan.md`'s rule is
+written anew on it**, before any capture of the order: 37 and 31 with thirteen pairs is
+"B calmer", with seven "not enough"; "alike" names neither the jump nor the trim nor an
+evening, since one stop cannot; two stops at most, and what the second look costs (one
+time in twelve fooled for one in twenty). The predictions stay as they were written.
+
+*Not changed, the owner's*: **the 25 °C in Part 1's step.** It is the experiment's
+condition and not its reading; the step says beside it that from over 16 °C a second
+stop follows.
+
+### A021.2 — `display_exact` answers one question and is named for another: **accepted**
+
+*The finding*: whether each byte is within its digit is not whether the number names
+the four; of release 13's 1,045 fours 52 pass and share their number, 256 fail and have
+one of their own; the ambiguous numbers' digits add to 19, 20 or 21, not 20 alone.
+
+*Checked*: counted anew by `test_m59tel.py` — 392 / 256 / 52 / 345, and 150 ambiguous
+numbers, 51 / 52 / 47 by their sums; 9515 three fours, one of them unclipped; 1918 two;
+8158 one, clipped. As it says.
+
+*Applied*: **two functions for two questions**: `display_unclipped(four)`, of the
+bytes, the old test under a name that is true; `display_four(number, own, reach)`, the
+one four of the trim's a number names, or None. Its words say that it holds for the
+trim's own four alone — a SAVE or a SET keeps no sum. `ecufuel.py`, the one caller,
+asks the first and was right to: it sends a SAVE or a SET. The digits' sum is put right
+in `display_fours`' words and in `ecu/README.md`. 8158, 9515 and 1918 are in the tests.
+The reading of 27/12's photograph stands. canfuel's `frames.md` says since its
+`bc510a3` that a number with a 1 and a 9 in it names no four; its "the sum is 20 all
+the same" is of its own example and holds.
+
+### A021.4 — A count reproduced is not the reason of the old one: **accepted**
+
+*The finding*: that two seconds' wait gives the old 15 does not show the old script
+waited two seconds. So it is: that script is gone, and other changes could give 15 as
+well. *Applied*: the K03.2 response, above, calls it a plausible reconstruction; the
+one-second selection stays the baseline, `closedflag.py`'s. The count stands.

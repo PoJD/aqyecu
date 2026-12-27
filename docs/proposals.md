@@ -731,7 +731,8 @@ it in hot air, 48 to 63 °C of intake; in cool air not read (the audit's A020 K0
   drive, release 13 reads 25 for release 12's 33 to 40, and 7 points of that are
   explained by nothing counted. **The order that tells was taken into the plan by him
   27/12** (`engine-health/plan.md`, *Next — the earlier injection tried in cool air*):
-  its reading names (a) or frees (b).
+  its reading names (a) or frees (b), or leaves both where two stops leave it open
+  (its rule written anew after the audit's A021.1, 27/12).
 
 **Not now**: decided when an image is planned; until then the stops on release 13 say
 where the four rest, and the plan's order whether the earlier injection is what calmed

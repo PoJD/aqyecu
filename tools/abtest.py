@@ -86,7 +86,18 @@ the first minutes after a drive, the intake air still cool, and a setting
 may tell there alone (open.md S1, *What made release 13's stops calmer*):
 the pairs in bands of the intake air -- each pair's own mean, 0x6B6's page
 1 -- with `IdleHealth` and the steps for each, B less A and its 95 %
-interval. The verdict stays the whole order's.
+interval, **and a verdict of the band's own** (the audit's A021.1,
+27/12/2026: the last line pools every temperature, so a "no difference"
+there can hide a gain in the cool minutes, and a few cool pairs were being
+read as an answer). By `IdleHealth`, one of five and never two:
+*not enough* -- under `BAND_PAIRS` pairs, or the 95 % interval wider than
++-`BAND_LEAST` points; *B calmer* or *A calmer* -- the 95 % interval clear
+of nought, and whether it also shows `BAND_LEAST` points, which is a
+stronger thing to say; *alike* -- the 90 % interval inside +-`BAND_LEAST`;
+*open* -- none of these. The pairs of an order differ by 3 to 7 points
+from one to the next (`135`-`142`), which is why ten: seven points know the
+difference to +-5.0 there. It is read once, at the order's end. The last
+line stays the whole order's and says so.
 """
 import argparse
 import math
@@ -106,6 +117,9 @@ DROP_S, LEAST = 5.0, 5.0
 #: or off; the blocks with both that its step is measured in; the pairs
 #: before anything is said.
 STROKES, PART, FAN_BLOCKS, PAIRS = 100, 40, 3, 8
+#: A band of the intake air (`band_judged()`): the pairs it wants, and the
+#: points of IdleHealth that are its precision and its margin.
+BAND_PAIRS, BAND_LEAST = 10, 5.0
 DEADBAND = 3.0                          # rpm, IdleHealth's own (canfuel's idledips.py)
 SWING = (0.5, 1.2)                      # Hz
 WINDOW_S, RATE = 12.0, 20.0             # the swing's windows, half over each other, and its samples
@@ -554,8 +568,48 @@ def by_intake(pairs, edges):
     return out
 
 
+def band_judged(diff, pairs=BAND_PAIRS, least=BAND_LEAST):
+    """(the verdict, the size) of one band by its IdleHealth: "few", "B",
+    "A", "alike" or "open", exactly one; for B and A the size against
+    `least` points -- "over" (the whole 95 % interval beyond it), "under"
+    (the whole of it short of it) or "unsized" -- else None."""
+    if "health" not in diff:
+        return "few", None
+    _, _, d, se, n = diff["health"]
+    if n < pairs or se is None:
+        return "few", None
+    half = student(0.95, n - 1) * se
+    if half > least:
+        return "few", None
+    if abs(d) > half:
+        size = ("over" if abs(d) - half >= least else
+                "under" if abs(d) + half < least else "unsized")
+        return ("B" if d < 0 else "A"), size
+    if abs(d) + student(0.90, n - 1) * se <= least:
+        return "alike", None
+    return "open", None
+
+
+def band_words(diff, lang="en"):
+    """`band_judged()` in words."""
+    verdict, size = band_judged(diff)
+    f = f"{BAND_LEAST:g}"
+    if lang == "cs":
+        sizes = {"over": f", a to o {f} bodů a víc", "under": f", ale o méně než {f} bodů",
+                 "unsized": f"; jestli o {f} bodů, z toho neplyne"}
+        return {"few": f"MÁLO (chce {BAND_PAIRS} párů a ± {f} bodů)",
+                "B": "B KLIDNĚJŠÍ" + sizes.get(size, ""), "A": "A KLIDNĚJŠÍ" + sizes.get(size, ""),
+                "alike": f"STEJNÉ (do {f} bodů)", "open": "NEROZHODNUTO"}[verdict]
+    sizes = {"over": f", and by {f} points and more", "under": f", but by less than {f} points",
+             "unsized": f"; whether by {f} points it does not say"}
+    return {"few": f"NOT ENOUGH (wants {BAND_PAIRS} pairs and ± {f} points)",
+            "B": "B CALMER" + sizes.get(size, ""), "A": "A CALMER" + sizes.get(size, ""),
+            "alike": f"ALIKE (within {f} points)", "open": "OPEN"}[verdict]
+
+
 def intake_lines(pairs, edges, lang="en"):
-    """`by_intake()` in lines: a band, its pairs, IdleHealth and the steps."""
+    """`by_intake()` in lines: a band, its pairs, IdleHealth and the steps,
+    and the band's own verdict."""
     cs = lang == "cs"
     f = lambda v, n=1, signed=False: number(v, n, lang, signed)  # noqa: E731
     lines = []
@@ -572,11 +626,13 @@ def intake_lines(pairs, edges, lang="en"):
         n = diff["steps"][4]
         count = (f"{n} {'pár' if n == 1 else 'páry' if n < 5 else 'párů'}" if cs else
                  f"{n} pair{'' if n == 1 else 's'}")
-        lines.append(f"    {band}: {count}, " + ", ".join(parts))
+        lines.append(f"    {band}: {count}, " + ", ".join(parts) + f" -- {band_words(diff, lang)}")
     if not lines:
         return []
     return [("  podle teploty sání (průměr páru, ± 95 %):" if cs else
-             "  by the intake air (a pair's own mean, ± 95 %):")] + lines
+             "  by the intake air (a pair's own mean, ± 95 %):")] + lines + [
+        "  celé střídání, všechny teploty dohromady:" if cs else
+        "  the whole order, every intake air together:"]
 
 
 def report(paths, drop=DROP_S, least=LEAST, each=False, lang="en", out=sys.stdout, intake=()):

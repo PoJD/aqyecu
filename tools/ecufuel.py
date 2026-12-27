@@ -202,7 +202,7 @@ def shown(four, release=0):
     whose = "the image's own" if own_of(release) else "B's"
     if n is None:
         return f"the display shows no number (a byte more than 4 steps from {whose})"
-    if not m59tel.display_exact(four, own_of(release)):
+    if not m59tel.display_unclipped(four, own_of(release)):
         return (f"the display shows {n}, a 1 or a 9 in it for a byte more than 4 "
                 f"steps from {whose} (no number to the converter's 9.0)")
     return f"the display shows {n}"
@@ -569,7 +569,7 @@ def session6(ser, op, four, confirm, path, lines, before, n, out, clock,
                   f"{m59tel.SUM_LOW} to {m59tel.SUM_HIGH} (a mean of 124 to 136): "
                   "the ECU would refuse it", file=out)
             return 2
-        if not m59tel.display_exact(wire, own_of(before["release"])):
+        if not m59tel.display_unclipped(wire, own_of(before["release"])):
             print(f"WARNING: {by_cylinder(wire)} -- {shown(wire, before['release'])}: the display "
                   "will not name it while it is in force", file=out)
             if not unshown:

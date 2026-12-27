@@ -1018,13 +1018,13 @@ class Tel6(unittest.TestCase):
                                     ((133, 131, 132, 132), 9515), ((134, 131, 131, 132), 9515),
                                     ((134, 128, 134, 132), 9225), ((126, 125, 140, 137), 3189)):
             self.assertEqual(t.cylconfig((c1, c3, c4, c2), own), n)
-            self.assertEqual(t.display_exact((c1, c3, c4, c2), own),
+            self.assertEqual(t.display_unclipped((c1, c3, c4, c2), own),
                              max(abs(c1 - 128), abs(c2 - 131), abs(c3 - 137), abs(c4 - 132)) <= 4)
         # of the fours the ECU takes, 124 to 140 each: a number each, and
         # one of its own for each of those within four steps of B
         fours = list(itertools.product(range(124, 141), repeat=4))
         codes = [t.cylconfig(f) for f in fours]
-        exact = [n for f, n in zip(fours, codes) if t.display_exact(f)]
+        exact = [n for f, n in zip(fours, codes) if t.display_unclipped(f)]
         self.assertEqual((sum(n is not None for n in codes), len(set(codes)),
                           len(exact), len(set(exact))), (17 ** 4, 5103, 5103, 5103))
 
@@ -1060,6 +1060,37 @@ class Tel6(unittest.TestCase):
         self.assertEqual(len({t.cylconfig(f, own12) for f in legal}), len(legal))
         self.assertTrue(all(t.display_fours(t.cylconfig(f, own12), own12, 4) == [f]
                             for f in legal[::5]))
+
+    def test_unclipped_is_not_the_same_as_named_by_the_number(self):
+        """The audit's A021.2: the two questions part on 308 of the 1,045."""
+        own = (128, 137, 132, 131)
+        self.assertEqual((m59img.own_idle(13), t.trim_rule(13).reach), (own, 6))
+        four = lambda n: t.display_four(n, own, 6)          # noqa: E731
+        # clipped, and one four's alone: 27/12's photograph
+        self.assertEqual(four(8158), (131, 137, 135, 125))
+        self.assertFalse(t.display_unclipped(four(8158), own))
+        # one of 9515's three is unclipped; the number names none of them
+        self.assertIsNone(four(9515))
+        self.assertEqual([t.display_unclipped(f, own) for f in t.display_fours(9515, own, 6)],
+                         [True, False, False])
+        # digits adding to 19, and two fours all the same
+        self.assertEqual(t.display_fours(1918, own, 6), [(124, 132, 135, 137), (124, 133, 135, 136)])
+        self.assertIsNone(four(1918))
+        self.assertIsNone(four(9555))                          # no four of the trim's
+        counts, sums = collections.Counter(), collections.Counter()
+        groups = collections.defaultdict(list)
+        for f in itertools.product(range(124, 141), repeat=4):
+            if t.trim_near(f, own, 6):
+                groups[t.cylconfig(f, own)].append(f)
+        for n, fours in groups.items():
+            named = four(n)
+            self.assertEqual(named, fours[0] if len(fours) == 1 else None)
+            counts.update((named is not None, t.display_unclipped(f, own)) for f in fours)
+            if named is None:
+                sums[sum(map(int, str(n)))] += 1
+        self.assertEqual(counts, {(True, True): 392, (True, False): 256,
+                                  (False, True): 52, (False, False): 345})
+        self.assertEqual(sums, {19: 51, 20: 52, 21: 47})
 
     def test_the_kept_window_is_named_by_nothing_in_the_desk_image(self):
         with t.tel6():

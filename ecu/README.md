@@ -7462,10 +7462,12 @@ each byte within six of the image's own and inside 124 to 140, the four's sum ke
 648 have a number of their own and 397 share one; 798 numbers in all, 9911 and 9119
 standing for nineteen fours each. A number with one digit at most at 1 or 9 names its
 four (the others give that byte, the sum being kept); of the 270 with two and more,
-150 stand for several.
-`m59tel.display_fours(number, own, reach)` lists the fours a number can stand for,
-and a photographed CylConfig is put into bytes only where that list has one
-(8158, 27/12: 131 / 125 / 137 / 135). On a capture the four are 0x6B2's, exact.
+150 stand for several — and the digits' sum does not say which: it is 19, 20 or 21 of
+those (A021.2). `m59tel.display_fours(number, own, reach)` lists the fours a number can
+stand for, and a photographed CylConfig is put into bytes only where `display_four()`
+gives one (8158, 27/12: 131 / 125 / 137 / 135) **and the four are the trim's own**,
+nothing saved or set over CAN. Whether a four has a byte past its digit is the other
+question, `display_unclipped()`, which `tools/ecufuel.py` asks before it sends one. On a capture the four are 0x6B2's, exact.
 
 ## The whole ECU at the desk — `m96cpu.py`, `m59ecu.py`, built 23/12/2026
 

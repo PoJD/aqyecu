@@ -2817,8 +2817,9 @@ def cylconfig(four, own=None):
     image's own --, 1111 to 9999. **A byte further than `DISPLAY_REACH`
     from it reads 1 or 9** (the converter's 9.1, for release 13's trim of
     six steps; to 9.0 the whole number was unknown): each of the two is
-    four steps and more, and `display_exact()` says whether a number names
-    its four. None still where such a byte is not one the ECU takes
+    four steps and more; `display_unclipped()` says whether a four has such
+    a byte, and `display_four()` whether a number names one four of the
+    trim's -- two questions, not one. None still where such a byte is not one the ECU takes
     (`FUEL_LOW` to `FUEL_HIGH`). `own`: the image's own four in the firing
     order, as release 11 and later send them (`m59bus.py`, page 9; the
     converter's 7.3); left out, set B (`DISPLAY_B`), the four of releases
@@ -2834,13 +2835,31 @@ def cylconfig(four, own=None):
     return 1000 * d[0] + 100 * d[1] + 10 * d[2] + d[3]
 
 
-def display_exact(four, own=None):
-    """Whether the display's number names these four bytes: each within
-    `DISPLAY_REACH` of the image's own, so that no digit is a 1 or a 9
-    standing for more."""
+def display_unclipped(four, own=None):
+    """Whether every digit of these four bytes' number is the byte's own
+    step: each within `DISPLAY_REACH` of the image's own, so that no digit
+    is a 1 or a 9 standing for more. **Said of the bytes, and not that the
+    number names them** (it was `display_exact` and claimed that until the
+    audit's A021.2, 27/12/2026): seen on the display, 9515 may be an
+    unclipped four or two clipped ones, and 8158, clipped, is one four's
+    alone -- of release 13's 1,045 fours 52 are unclipped with a number
+    they share, 256 clipped with one of their own. That is
+    `display_four()`'s to say. For a SAVE or a SET, whose four need add up
+    to nothing in particular, this is the only thing there is to ask."""
     four, own = tuple(four), tuple(own or DISPLAY_B)
     return len(four) == 4 and all(abs(v - b) <= DISPLAY_REACH
                                   for v, b in zip(four, own))
+
+
+def display_four(number, own=None, reach=None):
+    """The one four of the trim's that the display shows as `number`, in
+    the firing order, or None where there is none or more than one
+    (`display_fours()`): whether a photographed number can be put into
+    bytes, for the image's `own` four and its trim's `reach`, **and only
+    where the trim set them** -- the kept sum is what tells. A SAVE's or a
+    SET's need not keep it."""
+    fours = display_fours(number, own, reach)
+    return fours[0] if len(fours) == 1 else None
 
 
 def display_fours(number, own=None, reach=None):
@@ -2854,9 +2873,10 @@ def display_fours(number, own=None, reach=None):
     other three being exact and the kept sum giving the fourth (8158 is
     +3 -6 0 +3), but 397 fours share a number -- where a 1 and a 9 stand
     together the two can go further out by the same step and the digits
-    add to 20 all the same (9515 is +4 -4, +5 -5 and +6 -6; 9911 and 9119
+    stay as they are (9515 is +4 -4, +5 -5 and +6 -6; 9911 and 9119
     stand for 19 fours each): 150 of the 270 numbers with two and more
-    such digits. To a reach of four
+    such digits. **The digits' sum does not tell which**: of the 150 it is
+    20 in 52, 19 in 51 (1918) and 21 in 47 (the audit's A021.2). To a reach of four
     every number is one four's. Only the trim's own fours are counted: a
     SAVE's or a SET's need not add up to the image's, and of those a
     number with a 1 or a 9 in it says less still. The bytes themselves are
