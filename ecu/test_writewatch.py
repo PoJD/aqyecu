@@ -37,7 +37,7 @@ def run(text, watch=None):
     return w, out
 
 
-def follow_file(text, from_start):
+def follow_file(text, from_start, grace=10.0):
     import contextlib, io, os, tempfile
     from writewatch import follow
     with tempfile.NamedTemporaryFile("w", delete=False, newline="") as f:
@@ -45,7 +45,7 @@ def follow_file(text, from_start):
     buf = io.StringIO()
     try:
         with contextlib.redirect_stdout(buf):
-            follow(f.name, Watch(), from_start, poll=0.01)
+            follow(f.name, Watch(), from_start, poll=0.01, grace=grace)
     finally:
         os.unlink(f.name)
     return buf.getvalue().splitlines()
@@ -84,6 +84,16 @@ class TestWriteWatch(unittest.TestCase):
     def test_exit_line_ends(self):
         w, _ = run("EXIT 1\n")
         self.assertTrue(w.done)
+
+    def test_the_tools_own_log_ends_the_watch_and_says_so(self):
+        """`ecuflash.log` has no verdict of flash_m59's (the audit's E09.2)."""
+        log = LOG.split("the tool says the write")[0] + "[exit 0, not used]\n"
+        for from_start in (True, False):
+            out = follow_file(log, from_start=from_start, grace=0.05)
+            self.assertIn("holds no verdict", out[-1])
+        # the wrapper's verdict behind the line is still the end
+        out = follow_file(log + "the tool says the write SUCCEEDED.\n", from_start=True)
+        self.assertEqual(out[-1], "the tool says the write SUCCEEDED.")
 
     def test_re_armed_midway(self):
         w, out = run("requesting download\nFirst wake flash transfer 37%.\rFirst wake flash transfer 41%.\r"

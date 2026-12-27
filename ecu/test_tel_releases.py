@@ -19,6 +19,7 @@ Standard library only."""
 import json
 import os
 import re
+import subprocess
 import sys
 import unittest
 
@@ -69,6 +70,29 @@ class Releases(unittest.TestCase):
                     self.assertEqual(self.releases[str(later)]["recipe"], entry["recipe"])
                 else:
                     self.assertEqual(recipe.get("fuelsave"), release)
+
+    def test_every_entrys_commit_holds_its_recipe_at_that_release(self):
+        """The audit's S02.1: the registry of release 6's own commit still
+        named its parent, whose recipes ended at release 5. The commit that
+        builds an image cannot name itself; the next one puts it right, and
+        this holds it, where the clone has the history (CI's has not)."""
+        def shown(commit, name):
+            r = subprocess.run(["git", "-C", HERE, "show", f"{commit}:ecu/{name}"],
+                               capture_output=True, encoding="utf-8")
+            return json.loads(r.stdout) if r.returncode == 0 else {}
+        try:
+            seen = {k: [shown(e["commit"], f"{x}_recipes.json").get(e["recipe"])
+                        for x in ("cyl", "spark", "tune")]
+                    for k, e in self.releases.items()
+                    if subprocess.run(["git", "-C", HERE, "cat-file", "-e", e["commit"] + "^{commit}"],
+                                      capture_output=True).returncode == 0}
+        except OSError:
+            seen = {}
+        if len(seen) < len(self.releases) - 1:       # the newest may still name none
+            self.skipTest("no history in this clone")
+        for k, entries in seen.items():
+            with self.subTest(release=k):
+                self.assertIn(int(k), [r.get("save", r.get("release")) for r in entries if r])
 
     def test_every_recipe_with_a_release_has_its_entry_and_none_twice(self):
         saved = {name: r["fuelsave"] for name, r in m59img.RECIPES.items()

@@ -38,6 +38,9 @@ elif args[:3] == ["kwp", "write", "full"]:
     elif mode == "both":
         sys.stderr.write("Writing ECU flash memory succeeded.\n")
         sys.stderr.write("FAILURE at verify. no answer\n")
+    elif mode == "won":
+        sys.stderr.write("Writing ECU flash memory succeeded.\n")
+        sys.stderr.write("Cancelled. Nothing was erased.\n")
     elif mode == "silent":
         sys.stderr.write("connecting...\n")
     else:
@@ -134,8 +137,10 @@ class Flash(unittest.TestCase):
                                     self.origf, "--out", out, "--yes"), 1)
 
     def test_write_is_a_success_only_on_a_success_line_alone(self):
+        """A failure beside it wins; a cancel beside it (`won`) is no
+        verdict (the audit's E09.1)."""
         out = os.path.join(self.d, "o")
-        for mode, rc in (("both", 1), ("cancel", 3), ("silent", 4)):
+        for mode, rc in (("both", 1), ("cancel", 3), ("silent", 4), ("won", 4)):
             os.environ["FAKE_MODE"] = mode
             self.assertEqual(self.flash("write", self.origf, "--orig",
                                         self.origf, "--out", out, "--yes"),

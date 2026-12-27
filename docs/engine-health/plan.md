@@ -1949,7 +1949,8 @@ ranking is.
   `=` as predicted, 2, 3's weak strokes and its deepest half minute not
   shown, the misfires up (3.16 a minute for 1.13), not read for want of a
   spread; **B again** (`114`) **1 against** (−4.0 → +2.5 %), the rest as
-  predicted. The probe's own verdicts: `open.md` S1, *One contrast at a
+  predicted — the two B's 9 °C of intake air apart, so what `110` says of
+  1 turns with the one it is set against (the audit, 27/12). The probe's own verdicts: `open.md` S1, *One contrast at a
   time* — **the two axes 59° apart, a miss as written**.
 - **Release 7, read on `115`** (22/12 night, a drive at a light pedal
   and a warm stop of 26½ minutes, no pulls asked; `closedflag.py`;

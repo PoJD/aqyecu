@@ -14,7 +14,11 @@ follows that file and prints one line per event, for the Monitor tool:
     has shown and gone on past (`10 81` refused with 7F 10 12, the erase
     asking for security first);
   * the end: flash_m59's verdict (SUCCEEDED, FAILED, CANCELLED, no verdict)
-    or an `EXIT N` line, after which it exits.
+    or an `EXIT N` line, after which it exits. **The file is flash_m59's
+    output, redirected, not `ecuflash.log`**, which holds the tool's own
+    words alone and ends with "[exit N, not used]" and no verdict (the
+    audit's E09.2): on that one the watch says so and stops, `GRACE_S`
+    after the line, instead of waiting for ever.
 
     python ecu/writewatch.py LOG [--from-start] [--step 5]
 
@@ -47,6 +51,10 @@ PHASES = (
 )
 ERROR = re.compile(r"error|fail|refus|negative|timeout|timed out|traceback|"
                    r"exception|abort|denied|mismatch|no answer", re.I)
+#: flash_m59's last line in the tool's own log (`flash_m59.run()`)
+TOOL_EXIT = re.compile(r"^\[exit (-?\d+), not used\]")
+#: and how long a verdict is waited for behind it
+GRACE_S = 10.0
 END = re.compile(r"write SUCCEEDED|write FAILED|CANCELLED before erasing|"
                  r"no verdict line found|^EXIT -?\d+")
 
@@ -59,6 +67,7 @@ class Watch:
         self.shown = None
         self.done = False
         self.transferring = False
+        self.tool_exit = None            # ecuflash's exit code, once its log has said it
 
     def feed(self, line):
         line = line.strip()
@@ -69,6 +78,10 @@ class Watch:
             self.transferring = True
         elif EXIT_TRANSFER in line:
             self.transferring = False
+        m = TOOL_EXIT.search(line)
+        if m:
+            self.tool_exit = int(m.group(1))
+            return []
         m = TRANSFER.search(line)
         if m and not self.transferring:
             return []
@@ -93,12 +106,13 @@ def lines_of(text):
     return re.split(r"\r\n|\r|\n", text)
 
 
-def follow(path, watch, from_start, poll=0.5):
+def follow(path, watch, from_start, poll=0.5, grace=GRACE_S):
     while not os.path.exists(path):
         time.sleep(poll)
     with open(path, "r", encoding="utf-8", errors="replace", newline="") as f:
         tail = ""
         quiet = not from_start
+        waited = 0.0
         while not watch.done:
             chunk = f.read()
             if quiet:
@@ -109,8 +123,17 @@ def follow(path, watch, from_start, poll=0.5):
                 quiet = False
                 continue
             if not chunk:
+                if watch.tool_exit is not None:
+                    if waited >= grace:
+                        watch.done = True
+                        print(f"ecuflash ended (exit {watch.tool_exit}) and this file holds no "
+                              "verdict: it is the tool's own log; the verdict is in "
+                              "flash_m59.py's output", flush=True)
+                        return
+                    waited += poll
                 time.sleep(poll)
                 continue
+            waited = 0.0
             parts = lines_of(tail + chunk)
             tail = parts.pop()
             for line in parts:

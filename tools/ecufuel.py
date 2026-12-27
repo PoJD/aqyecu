@@ -209,9 +209,9 @@ def shown(four, release=0):
 
 
 def words6(status, n=None, rpm=None):
-    """One line for a format 6 status."""
-    if status is None:
-        return "no 0x6B2"
+    """One line for a format 6 status (any other: `words()`'s)."""
+    if status is None or status["version"] != 6:
+        return words(status, n, rpm)
     extra = []
     if status["locked"]:
         extra.append("LOCKED")
@@ -354,6 +354,9 @@ def verdict(before, after, number, four, same=2):
     (`same`), and on the four sent read back."""
     if after is None:
         return "no answer", "no 0x6B2 since the frame -- is the ECU still before the start?"
+    if after["version"] != before["version"]:
+        return "odd", (f"0x6B2 turned from format {before['version']} to "
+                       f"{after['version']}: read the capture")
     if after["accepted"] == number and after["taken"] == number and same < 2:
         return "odd", "its number accepted on one status alone: read the capture"
     if after["accepted"] == number and after["taken"] == number:
@@ -371,7 +374,11 @@ def verdict(before, after, number, four, same=2):
 
 
 def verdict6(before, after, n, op, number, wire):
-    """(word, what happened) for a format 6 request: "accepted" only on
+    """(word, what happened) for a format 6 request. **What the last
+    status says is read only once it can be** (the audit's X05.1): format
+    6, whole, of the release heard before, and the last two alike -- else
+    "unknown", never "not taken in" on a status nothing vouches for.
+    "accepted" only on
     two fresh statuses alike (`n`), whole, carrying its number, not
     refused, the source the operation gives, the release heard before
     and the four sent (RESTORE: the image's own, as the ECU reports
@@ -379,20 +386,23 @@ def verdict6(before, after, n, op, number, wire):
     "not taken in", "no answer"; "unknown" for anything else."""
     if after is None:
         return "no answer", "no 0x6B2 since the frame -- is the ignition still on?"
+    if after["version"] != 6:
+        return "unknown", (f"the last 0x6B2 is a format {after['version']} status: "
+                           "read the capture")
+    if not after["whole"]:
+        return "unknown", "the last status's CRC is wrong: what it says is not read"
+    if after["release"] != before["release"]:
+        return "unknown", (f"the release changed ({before['release']} -> "
+                           f"{after['release']}): another image answered?")
+    if n < 2:
+        return "unknown", "one fresh status alone, not two alike: read the capture"
     if after["number"] != number:
-        if (after["version"], after["number"], after["four"], after["source"]) == (
-                before["version"], before["number"], before["four"], before["source"]):
+        if (after["number"], after["four"], after["source"]) == (
+                before["number"], before["four"], before["source"]):
             return "not taken in", ("0x6B2 as before: the ECU did not take the "
                                     "frame in (dropped: its CRC, or another frame "
                                     "came first)")
         return "unknown", "0x6B2 changed without this request's number: read the capture"
-    if n < 2:
-        return "unknown", "its number on one fresh status alone: read the capture"
-    if not after["whole"]:
-        return "unknown", "its number on a status whose CRC is wrong"
-    if after["release"] != before["release"]:
-        return "unknown", (f"the release changed ({before['release']} -> "
-                           f"{after['release']}): another image answered?")
     if after["rejected"]:
         if (after["source"], after["four"]) == (before["source"], before["four"]):
             return "refused", ("the ECU took the request and refused it: the "

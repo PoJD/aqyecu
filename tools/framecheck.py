@@ -34,8 +34,12 @@ MFD's connector B, else the laptop off its charger. A capture's key-off at
 its end shows a burst the same way and is left out with it.
 """
 import argparse
+import os
 import re
 import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import canlog  # noqa: E402
 
 BUS_IDS = frozenset({
     "050", "0C2", "1A0", "280", "288", "320", "420", "480", "488", "4A0",
@@ -46,7 +50,7 @@ BUS_IDS = frozenset({
     "6B4", "6B5", "6B6",   # the frames made anew (`...-tel9`, with 0x6B2)
 })
 FRAME = re.compile(r"^t([0-9A-F]{3})([0-8])")
-STAMP_WRAP = 60000
+STAMP_WRAP = canlog.TIMESTAMP_WRAP_MS   # one clock with the decoder's (the audit's D01.1)
 SILENCE_S = 1.0   # a gap between two frames that is the bus stopped: the key
 KEYOFF_S = 3.0    # a frame this soon before a silence is the key's, going off
 TESTER_S = 10.0   # a tester's session: its channel this long after its last frame

@@ -624,6 +624,24 @@ def table_bytes(cap, a, b, table=FUEL_TABLE):
     return held_bytes(fuel_spans(cap, table), a, b)
 
 
+def other_bytes(path, a, b, four):
+    """Whether 0x6B2 says other four than `four` (1, 3, 4, 2) anywhere from
+    a to b seconds: the times of the whole format 6 statuses that do. The
+    table cannot say it of a few seconds -- its rows' ends are good to
+    `COVER_SLACK_S`, and `cylfuel.py stops` leaves a short stretch out --
+    and a stop with another set in it for six seconds read as held
+    throughout (the audit's E08.1)."""
+    key = os.path.abspath(path)
+    if key not in _STATUS:
+        _STATUS.clear()
+        _STATUS[key] = [(t, tuple(s["four"])) for t, s in ecuframe.fuel_status(path)
+                        if s["version"] == 6 and s["whole"]] if os.path.isfile(path) else []
+    return [t for t, f in _STATUS[key] if a <= t <= b and f != tuple(four)]
+
+
+_STATUS = {}
+
+
 def status_bytes(path):
     """The idle's bytes 1, 3, 4, 2 the ECU says it ran from the start on,
     by 0x6B2 (`ecuframe.selection()`): on `...-tel6` the four of a settled
@@ -720,7 +738,8 @@ def stop_rows(path, minutes=None, four=None, cold=False):
     factor's table from the row's first second to its last
     (`table_bytes()`), else -- where the table says nothing of it -- the
     one four 0x6B2 gives the capture (`status_bytes()`); a row the table
-    holds more than one set for, or holds for part alone, has no bytes
+    holds more than one set for, or holds for part alone, or in which
+    0x6B2 says other four (`other_bytes()`), has no bytes
     (`x` None, `f1`-`f2` empty) and says why in `why`, so the pieces of a
     stop the bytes changed in are each read on their own and the stop's
     whole row on none. **`whole` marks the stop's own row alone**, never
@@ -752,7 +771,12 @@ def stop_rows(path, minutes=None, four=None, cold=False):
             r, se, n = ripple(phase, front, a, b)
             if r is None:
                 continue
-            f, why = (four, None) if four else table_bytes(cap, a, b)
+            if four:
+                f, why = four, None
+            else:
+                f, why = table_bytes(cap, a, b)
+                if f is not None and other_bytes(path, a, b, f):
+                    f, why = None, "more than one set of bytes in it (0x6B2)"
             if f is None and why is None:         # the table silent: the capture's one four
                 if not status:
                     status.append(status_bytes(path))

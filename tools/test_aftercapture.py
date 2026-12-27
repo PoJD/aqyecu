@@ -6,6 +6,7 @@ tool's, tested there.
 import contextlib
 import io
 import os
+import tempfile
 import unittest
 from unittest import mock
 
@@ -50,6 +51,24 @@ class Parts(unittest.TestCase):
         self.assertTrue(ac.has_frame(ac.fixture("90")))
         self.assertFalse(ac.has_frame(ac.fixture("88")))
         self.assertFalse(ac.has_frame(ac.fixture("90"), ac.ECU_FRAME2))
+
+    def test_half_a_frame_is_not_the_frame(self):
+        """The audit's X04.4."""
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "x_z1.txt")
+            for line, is_one in (("t6B08", False), ("t6B08001122", False),
+                                 ("t6B0800112233445566771A2B99", False),
+                                 ("t6B0800112233445566771A2B", True), ("t6B080011223344556677", True)):
+                with open(path, "w", encoding="ascii") as f:
+                    f.write("# x\n" + line + "\n")
+                self.assertEqual(ac.has_frame(path), is_one, line)
+
+    def test_a_capture_with_no_cut_wants_no_count(self):
+        """The audit's D02.2: the table of the cuts leaves a nought out."""
+        out = io.StringIO()
+        ac.step_register(ac.fixture("96"), type("A", (), {"write": False}), out)
+        self.assertNotIn("MISSING", out.getvalue())
+        self.assertIn("no overrun cut in it", out.getvalue())
 
     def test_the_session_logs_come_from_changecheck(self):
         logs, prefixes = ac.session_logs("91")

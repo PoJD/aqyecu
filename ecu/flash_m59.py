@@ -261,8 +261,12 @@ def main(argv=None):
         # success line, and a cancel or no verdict at all is not a success
         # either: each has its own exit code, so nothing that branches on it
         # can read an unknown write as a written ECU.
+        # **And a success line beside a cancel is no verdict** (the audit's
+        # E09.1): the two cannot both be true, so what the ECU holds is not
+        # known -- the same way out as with no line at all.
         ok = WRITE_OK in out
         failed = any(w in out for w in WRITE_FAIL)
+        cancelled = CANCELLED in out
         if failed:
             print("\nThe tool says the write FAILED"
                   + (" (and also printed a success line: trust the failure)"
@@ -272,6 +276,11 @@ def main(argv=None):
                   "`write` again (NefMoto: a failed write is not cleared "
                   "while the ECU stays powered). Do not start the engine.")
             return 1
+        if ok and cancelled:
+            print("\nno verdict line found that stands: the tool says both that the "
+                  "write succeeded and that it was cancelled. Read the output above. "
+                  "Do not start the engine until a `read --expect` says what the ECU holds.")
+            return 4
         if ok:
             print("\nthe tool says the write SUCCEEDED.")
             after_power("the cable out, ignition ON: the accelerator not touched "
@@ -282,7 +291,7 @@ def main(argv=None):
                         "read-back: ecu/README.md; `read --expect "
                         f"{a.image}` only if a doubt asks for it)")
             return 0
-        if CANCELLED in out:
+        if cancelled:
             print("\nthe tool CANCELLED before erasing (a prompt -f did not "
                   "skip): run the same ecuflash command by hand in a "
                   "terminal and press Enter at its prompt. NOT WRITTEN.")

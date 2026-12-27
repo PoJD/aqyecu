@@ -549,7 +549,9 @@ of them can be had within his 0.3 knocks a 10 s, one at 5,000 rpm** (above).
 **C14's evening — one contrast at a time** (`109`–`114`, six standing
 stops; S1, *One contrast at a time*). *Measured*: each contrast answered
 its own bytes, 32 and 36 mV for eight steps (36 predicted) — **but 59°
-apart where a quarter of a cycle was assumed, a miss as written**: the
+apart where a quarter of a cycle was assumed, a miss as written** (66°
+against the two B's mean over the whole stops, 72° against the first B
+alone, 61° against the last: *what the audit narrowed*, S1): the
 probe's reading is not straight along the two axes, and its gain was
 fitted again on fifteen stops of eight sets — **4.03 mV a step for 4.5**.
 Pair against pair does not show. **On F again, 3 level with 2 by the
@@ -559,16 +561,19 @@ no swell. With each contrast's own gain the engine's part of 2 less 3
 is +0.2 of a step: **"3 the richer" is withdrawn, "3 not leaner by the
 reading's step and a half" stands**, and with it H4's place.
 
-**Every cylinder's weak strokes answer its own fuel** (the stops of
-`97`–`114` by the byte; S1, *Weak strokes by the cylinder's own byte*):
+**Every cylinder's weak strokes go with its own fuel** (the stops of
+`97`–`114` by the byte; S1, *Weak strokes by the cylinder's own byte*; an
+association over whole sets, not one byte moved alone):
 1 from 5.5 a thousand at 128 to 0.7 at 132, 3 from 13.3 at 128 to 1.8 at
 138, 4 from 2.5 at 130 to 0.3 at 138, 2 from 4.7 at 124 to none at 132
-— the owner's question about 4 answered: yes, it does too.
+— the owner's question about 4: it goes the same way too.
 
 **The knock in warm air** (`109`, the pulls on the intake at 66 → 10 °C;
 S4, *Warm intake air on release 6*): **from 30 °C 18 s at 4,800–5,900
 rpm without a knock, 9.84 a 10 s before release 3's row** — the band
-that row had not been read in; one knock at full throttle all evening
+that row had not been read in, and too few seconds of it to hold to his
+0.3 a 10 s (no knock in 18 s leaves up to 1.7); one knock at full throttle
+all evening
 (cylinder 3, 5,673 rpm, 26 °C, 21 s into a pull). 032 0 / 0 (the write)
 → −4.69 / +7.03; 158,279 → 158,307 km. **The ranking unchanged.**
 
@@ -3026,6 +3031,26 @@ B, two steps
     stop came straight after the pulls. So a level read on one stop
     carries that much of the stop's own history.
 
+  - **What the audit narrowed in it** (the review of release 6 and C14,
+    27/12; `audit-responses.md`, *R6*; every figure made again). **The two
+    B's are no one base**: the intake air 13.5–19.5 °C at the first and
+    22.5–27 °C at the last, no degree in common, 032 two to three steps
+    apart, and before the first some 18 s over 4,000 rpm — so a contrast is
+    good where both give it. **Not where cylinder 1 on `110` is asked
+    about**: by the mark −3.15 there, −3.92 on the first B and +2.41 on the
+    last, its weak strokes 19 of 3,193 for 26 and 10 — up or down by which B
+    is taken, *not known*. **The first B did not hold still as the protocol
+    asks**: 2 less 3 by the probe goes 1.67 steps off its own mean over ten
+    minutes, for 1.5 at most (1.30 over six). **The angle between the axes
+    is 72°, 66° or 61°** against the first B, the mean of the two and the
+    last, over the whole stops; 58 to 62° in the windows both have — a miss
+    of the 90° each time, of the 70° written not by the first B alone. **B
+    itself moves with a stop's age**: on `101` 2's work less 3's by 9.75
+    points between the minutes 5 to 10 and 20 to 25. **The bytes of five of
+    the six stops** are read by the rule for a capture joined with the
+    engine running, made after the evening: the status first came 0.07 to
+    0.10 s into the file, and matched within 0.3.
+
   **What it does not say.** Only inside the pairs: a part common to 2
   and 3, or to 1 and 4, is not in the first harmonic. The four
   cylinders' gas is taken to reach the probe alike but for its turn;
@@ -3240,12 +3265,17 @@ B, two steps
   | 4 | 130: 2.5 · 134: 2.3 · 136: 2.3 · 137: 0.2 · 138: 0.3 |
   | 2 | 124: 4.7 · 126: 5.4 · 127: 2.4 · 128: 1.1 · 130: 0.1 · 132: 0.0 |
 
-  **Every cylinder loses its weak strokes with more fuel of its own, 4
-  too** (6.6 on `111` at 130 with 18 of the ECU's misfires, nearly none
+  **Every cylinder has fewer weak strokes on the sets that give it more,
+  4 too** (6.6 on `111` at 130 with 18 of the ECU's misfires, nearly none
   at 137–138). **1 and 3 at 1 per thousand or two want about 132 and
   138, 2 is there at 128–130.** The loop holds the four's sum, so not
   all can have it (*reasoned*). A pool of few stops a byte, the stops'
-  own drift in it. **And the grade does not follow the levels**
+  own drift in it, **and whole sets, not one byte moved alone**: at 4's
+  130, `111` has 12 of the ECU's misfires on it and `113` one, in as many
+  strokes; on the same B, eight minutes each, they fell 7 / 0 / 1 / 0 on
+  `109` and 0 / 4 / 0 / 3 on `114` (1 / 2 / 3 / 4; the audit, 27/12). That
+  a cylinder's own fuel is what does it is *reasoned*, from every
+  cylinder going the same way. **And the grade does not follow the levels**
   (*the owner's* other question): the calmest of the evening, 34.0, is
   `112` with 2 at −10 %; the trimmed stop 37.6, B 43.7, 41.1 and 36.5, F
   38.7 — a standing difference between cylinders is a small part of
@@ -5540,7 +5570,10 @@ retard — each knock's decay counted several times, *By events* below):
   away in 60 °C air, 4 once at 3,232 rpm) — **`103`'s spell on 2 in 5th
   at 3,000–4,000 rpm did not come back**. Fits *the owner's* own words at
   the car: a few knocks, far fewer than the other day. Eighteen seconds,
-  one drive; he watches it on the MFD.
+  one drive; he watches it on the MFD. **Not a rate held to his 0.3 a
+  10 s** (the audit, 27/12): under the 40 s a row is judged by, over
+  several engine speeds, and no knock in 18 s leaves up to 1.66 a 10 s
+  (one-sided, 95 %).
 - **The display's two drives of 22/12** (`display.csv`; the MFD in, no
   capture): **Knocks 7 on each**. The first held a full-throttle pull
   (*the owner*; Air 91.65 g/s, 164 Nm and 92 kW at most) with nothing

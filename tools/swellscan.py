@@ -191,6 +191,12 @@ class Capture:
         j = max(bisect.bisect_left(self._et, t1) - 1, 0)
         return self._high[j] - self._high[i]
 
+    def look_s(self, t):
+        """Of the `HIGH_LOOK_S` before t, the seconds the capture holds: a
+        stop that opens its file has none behind it, and nought seconds of
+        high revs there is not known, not none (the audit's D02.1)."""
+        return min(HIGH_LOOK_S, max(0.0, t - self._et[0])) if self._et else 0.0
+
     def is_settled(self, t):
         """Whether the display's figure takes in what the engine did at t."""
         i = bisect.bisect_right(self.settled, (t, math.inf)) - 1
@@ -265,7 +271,7 @@ def window(cap, run, t0, t1):
                     - bisect.bisect_left(dip_times(run), t0)),
            "rpm": sum(run.R[i0:i1]) / (i1 - i0),
            "fuel": cap.fuel_rate(t0, t1),
-           "high": cap.high_s(t0 - HIGH_LOOK_S, t0)}
+           "high": cap.high_s(t0 - HIGH_LOOK_S, t0), "look": cap.look_s(t0)}
     for c in cylscan.FIRING_ORDER:
         row[f"d{c}"] = dev[c]
         row[f"w{c}"] = w[c]

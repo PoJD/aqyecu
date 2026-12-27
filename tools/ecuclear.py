@@ -16,8 +16,12 @@ adapter is opened listen-only and nothing is sent. With it the tool
 1. listens (--listen seconds): the ECU's two frames must be there, the
    engine must not be turning (0x280's engine speed at 0 throughout -- the
    ECU looks at the frame only in its loop before the start), and the
-   fault page must have been read; it prints the records, the count of
-   clearings the empty page carries, 032 and the readiness byte;
+   fault page must have been read, **every record it counts** (the
+   audit's X05.2: a clearing takes the details with it, and the page shows
+   a record at a time -- it listens on for them, to `LONGEST_S`; one still
+   unread and nothing is sent without --unread); it prints the records,
+   the count of clearings the empty page carries, 032 and the readiness
+   byte, each "not heard" where it was not;
 2. sends the frame;
 3. listens again (--wait seconds) and says which it was: **cleared** (the
    memory empty and the count one more, or empty where records stood),
@@ -55,6 +59,8 @@ BEL = b"\x07"
 #: about once in 1.3 s (`117`: the tuning's record whole and twice alike in 2 of
 #: 24 stretches of 2 s, 20 of 4, all of 6)
 LISTEN_S = 8.0
+#: and how long, `MORE_S` at a time, for a record the page has not shown yet
+LONGEST_S, MORE_S = 30.0, 2.0
 
 #: The one command this tool ever sends on the bus: slcan's `t`, the
 #: identifier, eight bytes, the key.
@@ -86,8 +92,14 @@ def state(rows, bursts, second):
         ready=ready)
 
 
-def refusal(before):
-    """Why the frame is not sent on what was heard, or None."""
+def unread(s):
+    """The records the page counts and has not shown twice alike, from 1."""
+    return [i + 1 for i in range(s["records"] or 0) if i not in s["held"]]
+
+
+def refusal(before, unread_too=False):
+    """Why the frame is not sent on what was heard, or None. `unread_too`:
+    a record not read is no reason."""
     if not before["frames1"]:
         return (f"no 0x{m59tel.CAN_ID2:03X}, nor 0x{busframes.REST:03X}, on the bus -- this image "
                 "takes no clearing over CAN (a recipe ending in -tel3 to -tel9), or the ignition is off")
@@ -98,6 +110,9 @@ def refusal(before):
                 "at the frame only before the start -- ignition on, engine stopped")
     if before["records"] is None:
         return "the fault page was not read twice the same: nothing to compare with"
+    if unread(before) and not unread_too:
+        return (f"record {', '.join(map(str, unread(before)))} of {before['records']} was not "
+                "read: a clearing would take it unread -- listen again (--listen), or --unread")
     return None
 
 
@@ -131,12 +146,14 @@ def words(s):
         memory = "; ".join(ecuframe._fault_line(s["held"][i], i, s["records"])
                            .split(", record")[0] for i in sorted(s["held"]))
         memory = f"{s['records']} record" + ("s" if s["records"] != 1 else "") + ": " + memory
+        if unread(s):
+            memory += f" -- NOT READ: record {', '.join(map(str, unread(s)))}"
     else:
         memory = "the memory empty" + ("" if s["count"] is None else
                                        f", {s['count']} cleared over CAN since the ignition came on")
-    adapt = ("032 not sent" if s["add"] is None or s["mul"] is None
+    adapt = ("032 not heard" if s["add"] is None or s["mul"] is None
              else f"032 {s['add']:+.1f} % / {s['mul']:+.1f} %")
-    ready = "" if s["ready"] is None else f", readiness {s['ready']:02X}"
+    ready = ", readiness not heard" if s["ready"] is None else f", readiness {s['ready']:02X}"
     rpm = "no 0x280" if s["rpm"] is None else f"{s['rpm']:.0f} /min"
     return (f"{memory}; {adapt}{ready}; {rpm} "
             f"({s['frames0']} of {s['names'][0]}, {s['frames1']} of {s['names'][1]})")
@@ -178,15 +195,19 @@ def read_lines(lines, path):
 
 
 def session(ser, confirm, path, listen_s=LISTEN_S, wait_s=LISTEN_S, out=sys.stdout,
-            clock=time.monotonic):
+            clock=time.monotonic, unread_too=False):
     """Listens, sends the frame when `confirm` and nothing refuses it,
     listens again; the lines heard go to `path`. Returns the exit code: 0
     cleared (or nothing asked for and nothing in the way), 1 sent and not
     cleared, 2 not sent."""
     lines, _ = listen(ser, listen_s, clock)
     before = state(*read_lines(lines, path))
+    while unread(before) and listen_s < LONGEST_S:
+        lines += listen(ser, MORE_S, clock)[0]
+        listen_s += MORE_S
+        before = state(*read_lines(lines, path))
     print(f"before: {words(before)}", file=out)
-    why = refusal(before)
+    why = refusal(before, unread_too)
     if why is not None:
         print(f"NOT SENT: {why}", file=out)
         return 2
@@ -216,6 +237,8 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--confirm", action="store_true",
                     help="send the frame: the ECU's own clearing, 032 reset with it")
+    ap.add_argument("--unread", action="store_true",
+                    help="clear with a record the fault page counts and never showed")
     ap.add_argument("--port", help="serial port, e.g. COM5 (default: autodetect)")
     ap.add_argument("--listen", type=float, default=LISTEN_S, metavar="S",
                     help="seconds heard before the frame (default %(default)s)")
@@ -242,7 +265,8 @@ def main(argv=None):
                   + ("NORMAL -- this node ACKs the bus and may send"
                      if args.confirm else "LISTEN ONLY -- nothing can be sent"))
             try:
-                code = session(ser, args.confirm, path, args.listen, args.wait)
+                code = session(ser, args.confirm, path, args.listen, args.wait,
+                               unread_too=args.unread)
             finally:
                 ser.write(b"C" + CR)
                 ser.flush()

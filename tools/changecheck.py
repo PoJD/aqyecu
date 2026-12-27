@@ -380,6 +380,7 @@ METRICS = (
     ("idle_min", "minutes of warm standing idle", "minut teplého stání", "min", 0, 1),
     ("stop_min", "the longest stop", "nejdelší stání", "min", 0, 1),
     ("high_s", "s above 4,000 rpm in 15 min before it", "s nad 4 000 ot. 15 min před ním", "s", 0, 0),
+    ("high_look", "min of those 15 in the capture", "minut z těch 15 v záznamu", "min", 0, 1),
     ("oil_idle", "oil at the warm idle", "olej na teplém stání", "C", 0, 0),
     ("tank", "fuel in the tank at the stop", "palivo v nádrži na stání", "l", 0, 0),
     ("adapt_fresh", "032 at zero at the start (adaptations fresh)", "032 na nule na začátku (čerstvé adaptace)", "", 0, 0),
@@ -480,7 +481,7 @@ METRICS = (
 )
 KEYS = tuple(m[0] for m in METRICS if m[0] != "--")
 #: The circumstances: read beside the rest, never flagged as a move.
-CIRCUMSTANCES = ("idle_min", "stop_min", "high_s", "oil_idle", "tank",
+CIRCUMSTANCES = ("idle_min", "stop_min", "high_s", "high_look", "oil_idle", "tank",
                  "adapt_fresh", "pulls", "wot_b7", "pairs_settled",
                  "cover014")
 #: The air mass meter's state (`open.md` H23, *Not one night*; the owner,
@@ -632,7 +633,10 @@ def idle_part(scap):
     if stops:
         n, read, warm, named = max(stops, key=lambda s: s[0])
         out["stop_min"] = n * swellscan.WINDOW_S / 60.0
+        # what the capture's own start cut off is not known: high_s is a
+        # floor where high_look is short of 15 (the audit's D02.1)
         out["high_s"] = read[0]["high"]
+        out["high_look"] = read[0]["look"] / 60.0
         out.update(phases(read))
         tank = [v & 0x7F for t, v in scap.sig["tank"]
                 if read[0]["t"] <= t <= read[-1]["t"] + swellscan.WINDOW_S]

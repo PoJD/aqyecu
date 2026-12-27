@@ -24,8 +24,9 @@ kept here once:
   and 176 within a step of it (a sample and a frame are never of the
   same instant). `A6` reckoned from 003's air reads 6 lower there, and
   with it the same samples read one or two steps under the sum, as the
-  drives before the frame did. Under 5,000 rpm the intake-air map can
-  take up to two steps off in warm air;
+  drives before the frame did. The intake-air map (below)
+  is not in this sum, at any engine speed: a full-throttle line of this
+  tool stands before it;
 * **the spark by the intake air** -- `m59img.AIR_SPARK_MAP`, 0x0BAAA:
   eight rows of engine speed (680 ... 5,000 rpm, the last for every speed
   above) by eight columns of the intake air (0 ... 90 degC), added to the
@@ -1137,8 +1138,9 @@ def closed_least_step(rows, crows, cv, loads=CLOSED_LOAD):
 
 def report_line(named_rows, cv, points=FULL_LOAD, out=sys.stdout):
     """The spark along the full-throttle line, one column a map."""
-    print("  full throttle by the code's sum, degBTDC (no knock retard; "
-          "under 5,000 rpm before the intake-air map):", file=out)
+    print("  full throttle by the code's sum, degBTDC: the main map and the curve on engine "
+          "speed\n  alone -- before the intake-air map's part, at every engine speed (`air` "
+          "shows it), and\n  before any knock retard:", file=out)
     letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"[:len(named_rows)]
     for letter, (name, _) in zip(letters, named_rows):
         print(f"    {letter} = {name}", file=out)

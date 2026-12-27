@@ -90,6 +90,9 @@ class NotKnownTest(unittest.TestCase):
         self.assertEqual(dl.reading("drv_knocks", 0.0), "0")
         self.assertEqual(dl.reading("drv_retard", 0.0), "0")
         self.assertEqual(dl.reading("drv_misf", None), "")
+        for v in (-100.8, -100.78):               # one decimal or two (the audit's X03.1)
+            self.assertEqual((dl.reading("adapt1", v), dl.reading("adapt2", v)), ("", ""))
+        self.assertEqual(dl.reading("adapt1", -7.8), "-7.8")
 
     def test_version_3_0_s_rows(self):
         """3.0 as flashed (19/12): WeakBy's "not known" is -0.02, the

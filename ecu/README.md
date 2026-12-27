@@ -4485,7 +4485,9 @@ to release 12 its length was not looked at.
   to 67), the set-up once; nothing with the engine running.
 - **What sends it**: `tools/ecuclear.py`, over the USBtin — it listens
   first (0x6B1 there, the engine not turning, the fault page's records
-  and count, 032 from 0x6B0), **sends only with `--confirm`**, then
+  and count, 032 from 0x6B0), **sends only with `--confirm`** — and not
+  while a record the page counts has not been read, unless told
+  (`--unread`; 27/12) —, then
   reads the page again and says which of the three it was: cleared,
   not taken in, or no answer. **Claude runs it only on the owner's
   word, each time** (`CLAUDE.md`); VCDS's clearing stays his, by hand —
@@ -5769,7 +5771,7 @@ its own tooth times.
 | | | why this |
 | --- | --- | --- |
 | a window | 256 evaluations of each cylinder — 256 batches, 39 s at 780 rpm | at 64 the replay makes five times the steps (473 for 89) for a spread of 3.8 points for 4.0: it chases the noise; at 512 (52 steps, 4.5) a short stop is over first — `103`'s eight minutes 7.4 for 4.0 |
-| a step | +1 on the roughest cylinder's byte, −1 on the smoothest's, one a window at most | **the four's sum never moves**: the lambda loop and 032 see the fuel they saw |
+| a step | +1 on the roughest cylinder's byte, −1 on the smoothest's, one a window at most | **the four idle bytes' sum never moves**: at the idle's own cells the lambda loop and 032 see the fuel they saw. Between the cells, low speeds and light loads, each cylinder's map is read and floored by itself, and the sum fed stands from three counts under to one over, of some 528 (0.6 % at most; the audit's E06.1, every legal four over the blend) |
 | the dead band | the two 0.3 units of roughness apart (1,229 in the sums' unit: a count is a 16th of a unit, 256 of them) | a step moves the two 0.34 to 0.43 towards each other (the fit's slopes): one made at the band's edge leaves them inside it, one made on noise is taken back |
 | the reach | 4 steps either side of the image's own four — **all four held to it at every step and at the boot** (`near`), the two that do not move as well, and the four together the image's four together | 3.1 % of a cylinder's fuel: what the trim may hide is bounded, and a byte that stands at its reach says so on 0x6B2 |
 | the range | 124–140 a byte | a request's own (*The idle's four bytes saved*), and the wrapper's. **It ends cylinder 3's way up before the reach does**: from set B's 138 it has two steps to 140 |

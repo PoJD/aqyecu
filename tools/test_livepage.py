@@ -7,6 +7,7 @@ import tempfile
 import threading
 import time
 import unittest
+from unittest import mock
 
 sys.path[:0] = [os.path.dirname(os.path.abspath(__file__)),
                 os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "ecu")]
@@ -422,6 +423,182 @@ class TheIdlesAir(unittest.TestCase):
             held = held[:held.index("}")]
             for hold in idleair.HOLDS:
                 self.assertRegex(held, rf"\b{hold}:")
+
+
+class TheTrimsWindow(unittest.TestCase):
+    """The window rebuilt from the frames, and what the page says of the
+    trim (the audit's R02.1, E03.1, E03.2, X04.1)."""
+
+    OLD = (100, 100, 100, 100)
+
+    def pages(self, w, k, t, rough, holds=(True, True)):
+        """An evaluation `k` on 0x6B0's two pages, ten milliseconds apart."""
+        w.frame(0, {"batch": k % 8, "rough1": rough[0], "rough3": rough[2]}, t, holds[0])
+        w.frame(1, {"rough4": rough[3], "rough2": rough[1]}, t + 0.01, holds[1])
+
+    def test_an_evaluation_is_in_the_window_with_all_four(self):
+        """The audit's own case: 32 left out, 256 summed, cylinder 4 far
+        off on the last left out and on the last summed."""
+        w = livepage.TrimWindow()
+        for k in range(1, 289):
+            four = {32: 7 * 256, 288: -7 * 256}.get(k, 80)       # units of 1/256
+            self.pages(w, k, 0.15 * k, (0, 0, 0, four))
+        self.assertEqual((w.made, w.cnt[4]), (0, 0))
+        self.assertAlmostEqual(w.last[4], (255 * 80 / 256 - 7) / 256, places=6)
+        self.assertAlmostEqual(w.last[4], 1163 / 4096, delta=0.001)
+
+    def test_a_gate_between_the_pages_leaves_the_evaluation_whole(self):
+        w = livepage.TrimWindow()
+        for k in range(1, 41):
+            self.pages(w, k, 0.15 * k, (0, 0, 0, 0))
+        self.pages(w, 41, 0.15 * 41, (0, 0, 0, 0), holds=(True, False))
+        self.assertEqual((w.made, set(w.cnt.values())), (9, {9}))
+        self.pages(w, 42, 0.15 * 42, (0, 0, 0, 0), holds=(False, True))
+        self.assertEqual((w.made, set(w.cnt.values()), w.settle), (9, {9}, w.SETTLE))
+
+    def test_a_lost_half_closes_the_window_at_the_next_evaluation(self):
+        w = livepage.TrimWindow()
+        for k in range(1, 289):
+            t = 0.15 * k
+            if k < 288:
+                self.pages(w, k, t, (0, 0, 0, 0))
+            else:
+                w.frame(0, {"batch": k % 8, "rough1": 0, "rough3": 0}, t, True)
+        self.assertIsNone(w.last)
+        self.pages(w, 289, 0.15 * 289, (0, 0, 0, 0))
+        self.assertEqual((w.made, set(w.cnt.values())), (1, {1}))
+        self.assertIsNotNone(w.last)
+
+    def test_a_pause_keeps_the_sum_and_a_new_session_does_not(self):
+        st = livepage.State()
+        w = st.tw
+        for k in range(1, 101):
+            self.pages(w, k, 0.15 * k, (0, 0, 0, 0))
+        self.pages(w, 101, 0.15 * 101, (0, 0, 0, 0), holds=(False, False))
+        self.assertEqual(w.made, 100 - w.SETTLE)
+        # the 32 after the pause left out, on 0x6B5's frames as well
+        for k in range(102, 102 + w.SETTLE):
+            for c in (1, 2, 3, 4):
+                w.one(c, k % 8, 0, 0.15 * k + 0.03 * c, True)
+        self.assertEqual((w.made, w.cnt[2], w.settle), (68, 68, 0))
+        st.silence()
+        self.assertEqual((w.made, w.cnt[2], w.last, w.settle, w.since),
+                         (0, 0, None, w.SETTLE, "start"))
+
+    def stand(self, st, t, **over):
+        """Everything the trim wants, a release 6 image standing at the idle."""
+        q = 800 * 4
+        first = dict(batch=1, band1=1, counting=1, **{"lambda": 0x8000})
+        first.update({k: v for k, v in over.items() if k in first})
+        st.feed(canlog.Frame(0, 0x280, bytes((0, 0, q & 0xFF, q >> 8, 0, 0, 0, 0))), t)
+        st.feed(canlog.Frame(0, 0x1A0, bytes((0, 0x40, 0, 0, 0, 0, 0, 0))), t)
+        for page in range(4):
+            st.feed(canlog.Frame(0, m59tel.CAN_ID, bytes(m59tel.encode(page, first))), t)
+        for page in range(8):
+            if page != 5:
+                st.feed(canlog.Frame(0, m59tel.CAN_ID2, bytes(m59tel.encode2(
+                    page, dict(loop_front=over.get("loop_front", 5))))), t)
+
+    def status(self, st, t, source=m59tel.SRC_IMAGE):
+        st.feed(canlog.Frame(0, 0x6B2, bytes(m59tel.state6((128, 138, 134, 128), source, 6, 0,
+                                                           True))), t)
+
+    def why(self, st, t):
+        return st.snapshot(t)["four"]["why"]
+
+    def test_what_holds_the_trim_is_said_by_its_name(self):
+        for over, want in (({}, ["settling"]), ({"loop_front": 1}, ["lambda"]),
+                           ({"counting": 0}, ["counting"]), ({"band1": 0}, ["band1"])):
+            st = livepage.State()
+            self.status(st, 0.0)
+            self.stand(st, 0.01, **over)
+            self.assertEqual(self.why(st, 0.02), want, over)
+        # a controller word alone is no evidence of the loop (`108`'s start)
+        st = livepage.State()
+        self.status(st, 0.0)
+        self.stand(st, 0.01)
+        del st.f1["loop_front"]
+        self.assertEqual(self.why(st, 0.02), ["unheard"])
+        # the conditions once heard and no longer
+        self.assertIn("unheard", self.why(st, 0.02 + livepage.FIELD_S + 1))
+        self.status(st, 9.0, m59tel.SRC_TEMP)
+        self.assertEqual(self.why(st, 9.0), ["source"])
+
+    def test_a_status_lost_is_no_learning_now(self):
+        st = livepage.State()
+        self.status(st, 0.0)
+        for k in range(1, 700):
+            self.stand(st, k / 100.0)
+        st.tw.made = 0
+        four = st.snapshot(6.99)["four"]
+        self.assertEqual((four["lost"], four["why"], four["window"]["since"]),
+                         (True, ["lost"], "lost"))
+
+    def test_the_page_has_a_word_for_every_reason_in_both_languages(self):
+        with open(os.path.join(livepage.HERE, "livepage.html"), encoding="utf-8") as fh:
+            page = fh.read()
+        with open(os.path.join(livepage.HERE, "livepage.py"), encoding="utf-8") as fh:
+            code = fh.read()
+        code = code[code.index("    def _trim_why(self):"):code.index("    def _stop(self, now):")]
+        reasons = {"settling", "band1", "counting", "lambda", "source"} \
+            | set(re.findall(r'why\.append\("(\w+)"\)', code))
+        self.assertLessEqual({"lost", "stopped", "rpm", "speed", "unheard", "order"}, reasons)
+        said = re.findall(r"trimwhy:\{(.*?)\}", page)
+        self.assertEqual(len(said), 2)
+        for text in said:
+            self.assertEqual(set(re.findall(r'(\w+):"', text)), reasons)
+
+
+class WhatIsNoLongerHeard(unittest.TestCase):
+    """The audit's X04.2 and X04.3."""
+
+    def test_after_a_minute_of_other_frames_nothing_old_stands_as_now(self):
+        st, t = livepage.State(), 0.0
+        window = TheTrimsWindow()
+        for k in range(300):
+            t = k / 50.0
+            window.stand(st, t)
+            st.feed(canlog.Frame(0, 0x480, bytes((0, 0, k & 0xFF, 0, 0, 0, 0, 0))), t)
+        s = st.snapshot(t)
+        self.assertEqual((s["catch"] is None, s["fuel"] is None, s["misf_min"], s["silent"]),
+                         (False, False, [0] * 4, False))
+        self.assertNotIn(None, s["rough_avg"])
+        sampled = st.rough_hist[-1][0]
+        for k in range(610):                      # another unit's frames alone
+            st.feed(canlog.Frame(0, 0x520, bytes(8)), t + k / 10.0)
+        self.assertEqual(st.rough_hist, type(st.rough_hist)())       # never the last ones again
+        self.assertLessEqual(sampled, t)
+        s = st.snapshot(t + 61)
+        for name in ("rpm", "speed", "fuel", "fuel_min", "catch", "ih", "band1", "lambda",
+                     "closed", "shares"):
+            self.assertIsNone(s[name], name)
+        for name in ("rough", "rough_avg", "misf_min", "knocks_min"):
+            self.assertEqual(s[name], [None] * 4, name)
+        self.assertFalse(s["silent"])
+        self.assertTrue(st.snapshot(t + 70)["silent"])
+
+    def test_a_line_no_frame_can_be_made_of_is_counted_and_read_past(self):
+        good = TheKey.running(0, 20000)
+        st = TheKey.follow(self, good + ["t6B08"] + TheKey.running(20010, 28000))
+        self.assertEqual((st.unread, st.dead), (1, None))
+        self.assertEqual(st.damage["malformed"], 1)
+        self.assertAlmostEqual(st.t_at, 27.99, delta=0.01)
+
+    def test_a_reader_broken_off_is_said(self):
+        st = livepage.State()
+        with mock.patch.object(livepage, "follow", side_effect=RuntimeError("no disk")), \
+                mock.patch("builtins.print"):
+            with self.assertRaises(RuntimeError):
+                livepage.reader("x", st, threading.Event())
+        self.assertEqual(st.snapshot(0.0)["dead"], "RuntimeError: no disk")
+
+    def test_the_adapters_clock_turns_at_its_own_period(self):
+        """60,001 ms, not 60,000 (the audit's D01.1): ten turns, ten ms."""
+        wrap = canlog.TIMESTAMP_WRAP_MS
+        lines = [f"t28080000800C00000000{t % wrap:04X}" for t in range(0, 10 * wrap, 500)]
+        st = TheKey.follow(self, lines)
+        self.assertAlmostEqual(st.t_at, (len(lines) - 1) * 0.5, places=6)
+
 
 
 if __name__ == "__main__":

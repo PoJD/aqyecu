@@ -1,6 +1,7 @@
 import unittest
 
-from framecheck import check, damaged
+import canlog
+from framecheck import STAMP_WRAP, check, damaged
 
 
 def frames(n, step_ms=10):
@@ -9,7 +10,7 @@ def frames(n, step_ms=10):
     t = 0
     for i in range(n):
         ident = "280" if i % 2 else "1A0"
-        out.append(f"t{ident}8{i % 256:02X}00000000000000{t % 60000:04X}")
+        out.append(f"t{ident}8{i % 256:02X}00000000000000{t % STAMP_WRAP:04X}")
         t += step_ms
     return out
 
@@ -19,6 +20,12 @@ class TestFrameCheck(unittest.TestCase):
         r = check(["# host clock at the first frame: x"] + frames(2000))
         self.assertFalse(damaged(r))
         self.assertGreater(r["frames"], 1000)
+
+    def test_the_stamp_turns_where_the_decoders_does(self):
+        """One clock (the audit's D01.1): the counter reaches 60,000."""
+        self.assertEqual(STAMP_WRAP, canlog.TIMESTAMP_WRAP_MS)
+        self.assertFalse(damaged(check([f"t28080000800C00000000{t % 60001:04X}"
+                                        for t in range(59000, 63000, 10)])))
 
     def test_the_chargers_damage(self):
         # the lines 20/12's trials held without the ground

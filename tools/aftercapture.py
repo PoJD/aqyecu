@@ -137,9 +137,13 @@ def number(path):
 
 def has_frame(path, frame=ECU_FRAME):
     """True when the capture carries 0x6B0 or 0x6B4 -- or `frame`, one
-    identifier or several -- (read until the first one)."""
+    identifier or several -- (read until the first one). **A whole line of
+    it, eight bytes and the adapter's stamp**: a damaged one that only
+    begins as the frame does is not the frame (the audit's X04.4)."""
+    whole = re.compile("(?:" + "|".join((frame,) if isinstance(frame, str) else frame)
+                       + r")8[0-9A-Fa-f]{16}(?:[0-9A-Fa-f]{4})?\s*\Z")
     with open(path, encoding="ascii", errors="replace") as f:
-        return any(line.startswith(frame) for line in f)
+        return any(whole.match(line) for line in f)
 
 
 def session_logs(nn):
@@ -197,6 +201,8 @@ def step_register(path, a, out):
     if a.write:
         run("fixturesummary --write", [tool("fixturesummary.py"), "--write"], out)
     print(f"\n=== register: {name}", file=out)
+    with open(os.path.join(FIXTURES, "summary.json"), encoding="utf-8") as fh:
+        facts = json.load(fh)["fixtures"].get(name)
     checks = [
         ("FILTERED in test_canlog.py", "test_canlog.py", f'"{name}"'),
         ("its count in test_coastscan.py", "test_coastscan.py", f'"{name}"'),
@@ -210,12 +216,14 @@ def step_register(path, a, out):
                   "logged VCDS; without, the capture's host clock dates it, "
                   "or --date", file=out)
             continue
+        if not ok and f == "test_coastscan.py" and facts and not facts["facts"]["coast"]["cuts"]:
+            # that table holds the captures with a cut alone (the audit's D02.2)
+            print(f"  none     {what} -- no overrun cut in it, so none is wanted", file=out)
+            continue
         print(f"  {'ok     ' if ok else 'MISSING'}  {what}", file=out)
     with open(os.path.join(FIXTURES, "README.md"), encoding="utf-8") as fh:
         ok = f"`{name}`" in fh.read()
     print(f"  {'ok     ' if ok else 'MISSING'}  its row in test/fixtures/README.md", file=out)
-    with open(os.path.join(FIXTURES, "summary.json"), encoding="utf-8") as fh:
-        facts = json.load(fh)["fixtures"].get(name)
     if facts is None:
         print("  MISSING  summary.json (fixturesummary.py --write)", file=out)
     else:

@@ -93,6 +93,7 @@ maintainer decides; a disputed finding keeps both views until he does.
 | A019.1 | accepted; **on the new captures A1 stands against a map of cells, and against a map read between its points the network is a draw** (read after the score) | 27/12/2026 | `lab/airnet.py` (`candidates`, `counts`, `MapIntake`, `held`, `MapLines`), `lab/air-net.json`, `lab/held.py` (A1, A2, `air_after`), `lab/held.json`, `lab/test_airnet.py`, `lab/test_held.py`; `lab/README.md` *Step 2*, *Held to captures they never saw* |
 | A019.2 | accepted; **the four held-out captures are what the models were developed on** (added here); **on the new ones the hybrid's touch holds, the cell's 11 % after five seconds is not shown and the cell drifts at release 13's hot idle** | 27/12/2026 | `lab/held.py` (`FROZEN`, `speed`, `touch`; S1, S2), `lab/held.json`, `lab/engine.py` (`missed`), `lab/test_held.py`; `lab/README.md` *Step 3*, *Held to captures they never saw*; `docs/proposals.md` F15 |
 | A019.3 | accepted; **on release 13's stops the burn's network is worth no more than a line of three numbers** | 27/12/2026 | `lab/held.py` (`burn`, `Controller`, `order`; B1, B2), `lab/held.json`, `lab/test_held.py`; `lab/README.md` *Step 5*, *Held to captures they never saw*; `open.md` S1 *The probe's threshold tried* |
+| R6 (release 6 and C14's evening, forty findings) | **all accepted** — X04.4 in part, X01.2 as a limit; the tools put right (R02.1, E03.1, E03.2, X04.1–X04.4, X05.1, X05.2, E08.1, D01.1, D02.1, D02.2, E09.1, E09.2, E07.1, X03.1); **nothing changed in the ECU or the converter** (E02.1 → C62, X01.1 and X02.1 → E13); C14's readings narrowed | 27/12/2026 | `tools/livepage.py`, `livepage.html`, `ecufuel.py`, `ecuclear.py`, `probecyl.py`, `framecheck.py`, `aftercapture.py`, `displaylog.py`, `swellscan.py`, `changecheck.py` (`high_look`), `captures.csv`; `ecu/flash_m59.py`, `writewatch.py`, `sparkmap.py`, `cylfuel.py`, `test_tel_releases.py`, `README.md`; the tests of each; `open.md` S1 *What the audit narrowed in it*, S4; `docs/proposals.md` C62, E13 |
 
 ---
 
@@ -2801,7 +2802,11 @@ only at the bulb checks, the pulls' knock as on release 3 or better.
 **Its remaining limits, what the logs add**: the pass's time — the
 burst's period at the idle as on release 3 (10.63 ms for 10.59), and no
 longer round the trim's steps; CAN on the car — the status heard
-throughout, its longest gap 0.63 s (`114`), every request answered.
+throughout, its longest gaps with the engine running 0.96 s (`107`), 1.27 (`108`), 1.28
+(`111`) and 0.63 (`114`), none near the 5 s that count as a loss; 0.96 s
+once before a start (`104`); 2.36 s over the seam in `114`, where the
+stream itself broke off for 2.29 (*this said 0.63 s, `114`, for the whole
+evening: the audit's R6 R01.1, S03.1*) —, every request answered.
 **Still open, as it says**: an in-range byte changed is read until the
 next check; the interrupt's stack; a loss of power in a step; the
 recovery itself, which no fault on the car has called on.
@@ -3104,3 +3109,182 @@ on release 12 is the curves halved. No score above reads it
 (the burn's network is asked the last tooth and the injection's end,
 bits 0 to 1 and 3 to 5; `142`'s order is read by `abtest.py` from the
 frames). Put right in the commit after this one.
+
+## R6 — Release 6 and C14's evening (the audit's `work/`, [`FINAL.md`](../audit/engine-health/work/FINAL.md), 40 findings; reviewed at `012cae4`, answered 27/12/2026)
+
+**All forty accepted** — thirty-eight as they stand, X04.4 in part (half of
+it was already so on `main`, and one half is disputed), X01.2 as a limit
+to state and not to mend. The auditor calls it a draft and gives it no
+number of the A series; its findings are cited here as `R6 E02.1`. It
+grants nothing for the car, and nothing in the ECU or in the converter is
+changed by it: **two findings ask for that, and they are proposals (C62,
+E13), the owner's word.**
+
+**How it was checked.** Its scripts, read-only, on its own snapshots
+(aqyecu `012cae4`, canfuel `1fb8c8f`, mfd15 `60c6274`): every one ran and
+gave the figures the review quotes (`E01.py` on release 6's own source,
+`X01.py` on canfuel at the converter's 6.0 and at `1fb8c8f`). Then each
+finding against the code at `main` and the project's own tools, the
+converter's at 9.1, the version in the car. **Written on release 6, the
+findings on the tools were true today**: the same tools read releases 7
+to 13.
+
+### The tools
+
+- **R6 D01.1 — accepted.** `framecheck.py` turned the adapter's clock at
+  60,000 ms, `canlog.py` at the measured 60,001; `livepage.py` too, which
+  the review did not see. Both take `canlog.TIMESTAMP_WRAP_MS`. Worth 1 ms
+  a minute; no verdict changes.
+- **R6 D02.1 — accepted.** `high_s` counted the seconds over 4,000 rpm "in
+  the 15 minutes before the stop" from the file's own first line: a stop
+  that opens its file has none of the 15 behind it, and nought there is *not
+  known*. A figure beside it, **`high_look`**, the minutes of the 15 the
+  capture holds, printed by `changecheck.py` and **filled back for every
+  capture in `captures.csv`**: 32 of the 96 captures with a warm stop have
+  less than 15, twenty-four of them with a nought that is not known.
+  `high_s` is a floor where it is short of 15. No reading of a change rests
+  on `high_s` (it is a circumstance, never flagged).
+- **R6 D02.2 — accepted.** `aftercapture.py` called a capture with no
+  overrun cut "MISSING" from a table that holds the cuts alone; it says
+  "none" now, from the capture's own facts.
+- **R6 E03.1 — accepted.** The live page's window took cylinders 4 and 2
+  (a page behind 1 and 3) on the wrong side of both its ends. The
+  evaluation is now in the window or out of it **with all four**, said by
+  its first frame, and its last closes the window (the next evaluation
+  where that was lost). The review's own case, 288 evaluations, gives
+  1163/4096 as the ECU's code does (it gave 1387). **The newer frame,
+  0x6B5, had the same fault after a pause**, which the review did not see:
+  one rule reads both now.
+- **R6 E03.2 — accepted.** A key-off (the bus still for a second) begins
+  the window with nothing carried over; a pause of the trim's conditions
+  keeps the sum, as in the ECU. An order of two settings begins it anew as
+  well, as the ECU does, and so does a loss of 0x6B2: a step would not
+  have been seen.
+- **R6 R02.1 — accepted**, the finding that mattered most here. The page
+  took the lambda controller's word for a closed loop; the word stands
+  there with the loop open too. It goes by the ECU's own bit now (0x6B4's,
+  or 030.1's byte on 0x6B1), and what is not heard is "not heard".
+  **Checked on `108`** (the page's own state run over it): learning from
+  11.7 s and not from 6.3, and **the first window ends on the very
+  evaluation, the 256th, at which 0x6B2 shows the first step (54.55 s)** —
+  it ended six seconds early before. The counting's gap at 502 to 507 s
+  holds it as it should.
+- **R6 X04.1 — accepted.** What keeps the trim from learning is said by
+  the server in one place, by the same rule the window is summed by: the
+  status lost, the engine stopped, driving, over 1,200 rpm, band 1, the
+  misfires not counted, the loop open, a condition not heard, an order,
+  settling — each word in both languages, held by a test.
+- **R6 X04.2 — accepted.** A cell not heard for five seconds leaves the
+  page; every minute's window ends at the page's now; the roughness is
+  sampled only as it comes; the misfires and knocks a minute are blank,
+  not nought, where their counters are not heard; the bus silent is said
+  in the page's head.
+- **R6 X04.3 — accepted.** A line no frame can be made of is passed over
+  and counted; anything else that breaks the reader off is said over the
+  whole page and on the console.
+- **R6 X04.4 — accepted in part.** The damaged prefix: `has_frame()` wants
+  a whole line. **The exit code: already so in one half** — a tool that
+  breaks off is named at the end and `aftercapture.py` ends in 1 since
+  24/12. **Disputed in the other**: a tool that ends in 1 because its
+  reading says no (`ecuframe.py --vcds` with a field that disagrees) has
+  done its work, and its verdict is in the report; counted with the broken
+  ones it would hide them. The report is read, not its exit code.
+- **R6 X05.1 — accepted.** `ecufuel.py` read "not taken in" before it
+  looked at the status that said so. Now: the format, the CRC, the
+  release, two alike — then what it says; else "unknown". A status of
+  another format no longer breaks the report off. `ecutune.py` and
+  `ecutry.py`, written later, already asked in that order.
+- **R6 X05.2 — accepted.** `ecuclear.py` listens on, to half a minute,
+  for a record the page counts and has not shown, names it, **and does not
+  send the clearing with one unread** unless told so (`--unread`); 032 and
+  the readiness are "not heard" where they were not.
+- **R6 X03.1 — accepted.** −100.78, the display's "not known" at two
+  decimals, is left out as −100.8 is. No row of `display.csv` holds one.
+- **R6 E08.1 — accepted.** `probecyl.py` also asks 0x6B2 itself: other
+  four anywhere in a stretch, six seconds of them too, and it has no bytes
+  and no row of the table. **Every row of `probe-cylinders.csv` holds**
+  (0 statuses with other four in each of the fifteen).
+- **R6 E09.1 — accepted.** `flash_m59.py`: "succeeded" beside "cancelled"
+  is no verdict — exit 4, the ECU to be read or written again, nothing
+  assumed.
+- **R6 E09.2 — accepted.** `writewatch.py` on ecuflash's own log ends ten
+  seconds after its last line and says that the file holds no verdict; its
+  help says which file is to be watched.
+- **R6 E07.1 — accepted.** `sparkmap.py`'s full-throttle line is the main
+  map and the curve on engine speed at **every** speed; it said that only
+  under 5,000 rpm the intake air's map was missing from it. The
+  steps since were weighed by `sparkmap.py best` and by the frame's own
+  spark, both with the intake air's map in.
+- **R6 E02.2 — accepted.** `cylfuel.py trim` is an estimate in fractions
+  the ECU does not keep; the docstring says how far the two can part.
+- **R6 S02.1 — accepted**, as the review has it: put right on `main` since
+  `b94f470`. All thirteen entries checked now, each commit's recipes at
+  that release, and a test holds it wherever the clone has the history.
+
+### The ECU
+
+- **R6 E02.1 — accepted; nothing built.** A bit turned in the trim's sums
+  gives a step nobody asked for, the status whole: 20 of 64 at the desk.
+  It is a fault of a memory that has shown none; what it can do is one or
+  two steps inside the reach, taken back by the next windows. **C62**, for
+  an image made for something else.
+- **R6 E06.1 — accepted.** "The four's sum never moves" is so of the four
+  idle bytes. Between the maps' cells each cylinder is read and floored by
+  itself, and the sum fed stands from three counts under to one over, of
+  some 528: 0.6 % at most. Said so in `ecu/README.md` and `cylfuel.py`.
+  Nothing read on the car changes: the warm stops stand at the idle's own
+  cells.
+
+### The converter
+
+- **R6 X01.1, X02.1 — accepted; nothing changed.** Read in 9.1: the age of
+  0x6B2 is looked at once a second, before 0x607, so Learn can stand on a
+  status up to 0.9 s old and the gesture's condition on one up to 1.5 s.
+  **E13**: the one call moved, no byte more, with the next converter. The
+  ECU judges every request by itself, whatever the converter believed.
+- **R6 X01.2 — accepted as a limit**: a page of the ECU's lost alone would
+  be shown as it last was. An age for each page costs memory the converter
+  has not (E7); none was seen lost alone. In E13.
+
+### C14's evening and the readings
+
+- **R6 S03.1, R01.1 — accepted.** The response to A018 gave `114`'s
+  longest gap of 0x6B2, 0.63 s, for the evening's. By capture, the engine
+  running: `107` 0.96 s, `108` 1.27, `111` 1.28, `114` 0.63; before a
+  start 0.96 (`104`); 2.36 over the seam in `114`. None is a loss by the
+  rule (five seconds of running). Corrected where it stood.
+- **R6 C01.1 — accepted.** The plan asked for two matching statuses before
+  each stop's start; `110`–`114` are captures joined with the engine
+  running and had none. The rule that lets them in was made after the
+  evening. Said in `open.md` S1, *What the audit narrowed in it*.
+- **R6 C01.2, C02.1, C03.1, V03.1 — accepted**, in the same place: the two
+  B's 9 °C of intake air apart with no degree in common; cylinder 1 on
+  `110` up or down by which B it is set against; the first B 1.67 steps
+  off its mean over ten minutes for 1.5; the axes 72, 66 or 61° apart.
+  **What stands**: each contrast answers its own bytes, and the axes are
+  no quarter of a cycle apart, against either B.
+- **R6 C03.2 — accepted.** "Every cylinder's weak strokes answer its own
+  fuel" said too much: whole sets were compared, not one byte moved alone.
+  It is an association, the same way on all four, the cause *reasoned*.
+- **R6 I01.1 — accepted; the text had it**: `108`'s level roughness with
+  3's weak strokes at 4.2 for 1.6 and its byte at the reach for 15½
+  minutes is what the reading of that stop says. The settings since are
+  judged on the steps, the falls and `IdleHealth`, not on the roughness
+  the trim levels (`tools/abtest.py`).
+- **R6 R03.1 — accepted.** B on `101`, `103` and `107` matches in age and
+  within 5 °C of intake air, not within 3; and inside `101` alone 2 less 3
+  moves by 9.75 points of work with the stop's age. No effect of a release
+  is read from them.
+- **R6 E07.2 — accepted.** No knock in 18 s from 30 °C of intake air is
+  under the 40 s a row is judged by, and leaves up to 1.66 a 10 s for his
+  0.3. *Where it stands* and S4 say so.
+- **R6 D03.1 — accepted; nothing to change.** 014.3's weighted count drops
+  two of 3's rises on `113` at its resets; the cylinders' cells are what
+  every tool attributes by since `90`.
+- **R6 D01.2, D02.3, P01.1, C01.3 — accepted, for the record**: counters
+  that skip in less time than the frames would take (nine pairs; the
+  adapter's batches); 15 to 45 ms of a stop before its first status; the
+  end of `114`, 632 to 707 s, on the image's own four after the RESTORE,
+  which `cylfuel.py stops` already leaves out; and the session's commit
+  naming F's bytes in the wrong order — they are 130 / 128 / 130 / 128 in
+  the firing order, as every status of `113` says.

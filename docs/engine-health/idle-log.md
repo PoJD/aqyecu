@@ -4537,7 +4537,8 @@ C11). Every set read on its own bytes, never pooled.
     0.06–0.4; the mark's spread 3.4–4.8 points for 4.1–4.4 held; 3 at its
     reach for the last 15½ minutes, its weak strokes 4.2 a thousand
     against 1.6 on the evening's B stops. **C14**: each contrast answered
-    its bytes, 59° apart for the 90 assumed; pair against pair not
+    its bytes, 59° apart for the 90 assumed (61 to 72° by which B is
+    taken: `open.md` S1, *What the audit narrowed in it*); pair against pair not
     readable; F: 3 at −8.0 %, no swell, 63 of the ECU's misfires on it,
     the probe has it level with 2. The stops by the mark, 1 / 3 / 4 / 2:
     `107` −1.4 / +2.0 / −2.2 / +1.6, `109` −4.0 / +1.7 / +2.0 / +0.2,

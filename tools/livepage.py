@@ -130,8 +130,13 @@ class TrimWindow:
     conditions hold, the first `m59tel.TRIM_SETTLE` after they hold again
     left out; a window ends when the ECU's own count of its evaluations
     (page 0's batch, a frame lost or not) reaches the rule's window, and a
-    step seen on 0x6B2 begins one. The means are of the evaluations
-    caught; the window's start is the ECU's own, known only at a step.
+    step seen on 0x6B2 begins one. **An evaluation is in the window or out
+    of it with all its four cylinders** (the audit's E03.1: 4 and 2 come a
+    page behind 1 and 3, and stood on the wrong side of both ends): its
+    first frame says which, its last closes the window, or the next
+    evaluation where the last was lost. The means are of the evaluations
+    caught; the window's start is the ECU's own, known only at a step, and
+    a new session begins one (`begin()`, E03.2).
     **The window and the dead band are the release's** (`of()`,
     `m59tel.trim_rule`): 256 evaluations and 0.3 of a unit to release 12,
     64 and 0.5 from release 13."""
@@ -147,8 +152,9 @@ class TrimWindow:
         self.DEAD = round(rule.dead / m59tel.TARGET_UNIT, 2)
 
     def __init__(self):
-        self.batch = self.t0 = self.seen1 = None
-        self.taken = set()               # the cylinders of this evaluation taken (0x6B5)
+        self.batch = self.t0 = None
+        self.open = False                # the evaluation under way is one of the window's
+        self.taken = set()               # its cylinders taken
         self.settle = self.SETTLE
         self.since = "start"
         self.last = None                 # the last full window's means
@@ -159,11 +165,19 @@ class TrimWindow:
         self.cnt = {c: 0 for c in CYLS}
         self.made = 0          # evaluations the ECU made in the window, by its count
 
+    def begin(self, why):
+        """The window anew with nothing carried over: another session, an
+        order of two settings, or the four not said for a while."""
+        self.last = None
+        self.batch = self.t0 = None
+        self.open, self.settle, self.since = False, self.SETTLE, why
+        self._clear()
+
     def reset(self, why):
         if self.made >= self.N // 4:
             self.last = self._means()
         self._clear()
-        self.since = why
+        self.open, self.since = False, why
 
     def _means(self):
         return {c: self.acc[c] / self.cnt[c] if self.cnt[c] else None for c in CYLS}
@@ -173,55 +187,47 @@ class TrimWindow:
         self.acc[c] += max(-self.CLIP, min(self.CLIP, v))
         self.cnt[c] += 1
 
-    def frame(self, page, f, now, holds):
+    def _turn(self, batch, now, holds):
+        """The evaluation a frame is of, by the ECU's own count of them, a
+        frame lost or not (ecuframe.evaluations()' `made`): whether it is
+        the window's is said once, by its first frame."""
+        fresh = self.t0 is not None and now - self.t0 < ecuframe.GAP_S
+        step = (batch - self.batch) % ecuframe.BATCHES if fresh else 1
+        self.batch, self.t0 = batch, now
+        if step:
+            if self.made >= self.N:      # the last one's other half was lost
+                self.reset("window")
+            self.taken, self.open = set(), False
         if not holds:
             self.settle = self.SETTLE
-            if page == 0:
-                self.batch, self.t0 = f.get("batch"), now
-            return
-        if page == 0:
-            b = f.get("batch")
-            if b is not None and b != self.batch:
-                # the ECU's own count of its evaluations, a frame lost or not
-                # (ecuframe.evaluations()' `made`): the window ends by it
-                step = ((b - self.batch) % ecuframe.BATCHES
-                        if self.batch is not None and self.t0 is not None
-                        and now - self.t0 < ecuframe.GAP_S else 1)
-                self.batch, self.t0 = b, now
-                if self.settle > 0:
-                    self.settle = max(0, self.settle - step)
-                    return
-                self.made += step
-                self._add(1, f["rough1"]); self._add(3, f["rough3"])
-                if self.made >= self.N:
-                    self.reset("window")
+        elif step:
+            left = self.settle - step
+            self.settle = max(0, left)
+            if left < 0:
+                self.made += min(step, -left)
+                self.open = True
+
+    def _take(self, c, raw):
+        if self.open and c not in self.taken:
+            self.taken.add(c)
+            self._add(c, raw)
+            if self.made >= self.N and len(self.taken) == len(CYLS):
+                self.reset("window")
+
+    def frame(self, page, f, now, holds):
+        """A page of 0x6B0: 1 and 3 on page 0 with the count, 4 and 2 on
+        page 1 fresh behind it."""
+        if page == 0 and f.get("batch") is not None:
+            self._turn(f["batch"], now, holds)
+            self._take(1, f["rough1"]); self._take(3, f["rough3"])
         elif page == 1 and self.t0 is not None and now - self.t0 < ecuframe.FRESH_S:
-            if self.seen1 == self.batch or self.settle > 0:
-                return
-            self.seen1 = self.batch
-            self._add(4, f["rough4"]); self._add(2, f["rough2"])
+            self._take(4, f["rough4"]); self._take(2, f["rough2"])
 
     def one(self, c, batch, rough, now, holds):
         """A frame of 0x6B5 (a `...-tel9` image): cylinder `c`'s roughness
         and the count of its evaluation, a cylinder a pass."""
-        fresh = self.t0 is not None and now - self.t0 < ecuframe.GAP_S
-        step = (batch - self.batch) % ecuframe.BATCHES if fresh else 1
-        self.batch, self.t0 = batch, now
-        if not holds:
-            self.settle = self.SETTLE
-            return
-        if step:
-            self.taken = set()
-            if self.settle > 0:
-                self.settle = max(0, self.settle - step)
-            else:
-                self.made += step
-        if self.settle > 0 or not self.made or c in self.taken:
-            return
-        self.taken.add(c)
-        self._add(c, rough)
-        if self.made >= self.N and len(self.taken) == len(CYLS):
-            self.reset("window")
+        self._turn(batch, now, holds)
+        self._take(c, rough)
 
     def state(self, target=None):
         """The window so far; `hi`, `lo` and `gap` as the ECU's rule reads
@@ -300,6 +306,29 @@ TUNE_LOST_S = 2.0         # the tuning's record goes round in 0.32 s: this long 
 START_S = 15.0   # a damaged line until this long after the engine runs is the start's
 KEYOFF_S = 3.0   # one with a silence this soon after it is the key's, going off
 SILENCE_S = 1.0  # a gap between two frames that is the bus stopped
+
+
+FIELD_S = 5.0    # a figure this long unheard is no longer now's: the page shows none
+
+
+class Cells(dict):
+    """The latest of each field of a frame, and when it was heard: one not
+    heard for `FIELD_S` leaves (the audit's X04.2), but for `KEEP`'s, which
+    say themselves how old they are (`State.law()`)."""
+    KEEP = ("trial_",)
+
+    def __init__(self):
+        super().__init__()
+        self.at = {}
+
+    def take(self, fields, now):
+        self.update(fields)
+        self.at.update(dict.fromkeys(fields, now))
+
+    def age(self, now):
+        for k in [k for k, t in self.at.items() if now - t > FIELD_S and not k.startswith(self.KEEP)]:
+            del self.at[k]
+            self.pop(k, None)
 
 
 class Grade:
@@ -421,9 +450,13 @@ class State:
         self.speed = None
         self.coolant = None
         self.oil = None
-        self.f0 = {}                    # the latest of each 0x6B0 field, raw
+        self.heard = {}                 # when the gauges' own frames were heard
+        self.aged_at = 0.0
+        self.unread = 0                 # lines no frame could be made of
+        self.dead = None                # what stopped the reader
+        self.f0 = Cells()               # the latest of each 0x6B0 field, raw
         self.tw = TrimWindow()          # the trim's window, as the ECU sums it
-        self.f1 = {}                    # of 0x6B1's
+        self.f1 = Cells()               # of 0x6B1's
         self.status = None              # 0x6B2's, ecuframe.status_of, its CRC whole
         self.status_bad = 0             # format 6 statuses with the CRC wrong (A015.3)
         self.status_at = None           # when the last whole one was heard (A017.2)
@@ -517,6 +550,11 @@ class State:
         d = f.data
         cid = f.can_id
         self.frames += 1
+        if now - self.aged_at >= 1.0:
+            self.aged_at = now
+            self.f0.age(now)
+            self.f1.age(now)
+        self.heard[cid] = now
         idleair.feed(self.air, now, f)
         replay.decode(f, self.decoded)          # the consumption, as compute.c
         if cid == 0x480:
@@ -533,7 +571,10 @@ class State:
             # stopped and the recording's own gaps are no part of it
             if (self.status_at is not None and was and self.rpm > 0
                     and now - self.rpm_at <= ecuframe.RUN_GAP_S):
+                lost = self.status_ran > ecuframe.STATUS_LOST_S
                 self.status_ran += now - max(self.rpm_at, self.status_at)
+                if self.status_ran > ecuframe.STATUS_LOST_S and not lost:
+                    self.tw.begin("lost")     # a step would not have been seen
             self.rpm_at = now
             self.minutes.speed(d[2] | d[3] << 8)
             if self.rpm > RUNNING_RPM:
@@ -589,8 +630,10 @@ class State:
                 self.status = st
                 self.status_at, self.status_ran = now, 0.0
         self._stop(now)
-        if ((not self.rough_hist or now - self.rough_hist[-1][0] >= 0.2)
-                and all(f"rough{c}" in self.f0 for c in CYLS)):
+        # the four as they come, never the last ones over and over
+        if cid in (m59tel.CAN_ID, m59bus.CYL) and (
+                (not self.rough_hist or now - self.rough_hist[-1][0] >= 0.2)
+                and all(now - self.f0.at.get(f"rough{c}", -1e9) < 1.0 for c in CYLS)):
             self.rough_hist.append((now, tuple(self.f0[f"rough{c}"] for c in CYLS)))
         while self.rough_hist and self.rough_hist[0][0] < now - WINDOW_S:
             self.rough_hist.popleft()
@@ -633,8 +676,8 @@ class State:
     def _frame0(self, d, now):
         counter, page, fields = m59tel.decode(d)
         self._caught(counter, now)
-        self.f0.update(fields)
-        self.tw.frame(page, fields, now, self._trim_holds())
+        self.f0.take(fields, now)
+        self.tw.frame(page, fields, now, not self._trim_why())
         self._events(fields, now)
 
     def _frame9(self, cid, d, now):
@@ -643,18 +686,21 @@ class State:
         counter, page, one, two = busframes.fields_of(cid, d, self.rpm) or (0, 0, {}, {})
         if page == busframes.FAST:
             self._caught(counter, now)
-        self.f0.update(one)
+        self.f0.take(one, now)
         if page == busframes.CYL:
             c = (counter & 3) + 1
-            self.tw.one(c, one["batch"], one[f"rough{c}"], now, self._trim_holds())
+            self.tw.one(c, one["batch"], one[f"rough{c}"], now, not self._trim_why())
         self._events(one, now)
         if page == busframes.FAULT_ROW:
             self._faults(two, now)
         else:
-            self.f1.update(two)
+            self.f1.take(two, now)
             if "trial_now" in two:
                 self.trial_at = now
-                self.trial.page(now, m59try.read(two["trial_now"], two.get("trial_block", 0)))
+                order = m59try.read(two["trial_now"], two.get("trial_block", 0))
+                if order["runs"]:             # the trim's window begins anew behind an order
+                    self.tw.begin("order")
+                self.trial.page(now, order)
             if "spark" in two:
                 self._spark(two["spark"], now)
             if "tune0" in two or "tune7" in two:
@@ -778,7 +824,7 @@ class State:
     def _frame1(self, d, now):
         _, page, fields = m59tel.decode2(d)
         if page != 5:
-            self.f1.update(fields)
+            self.f1.take(fields, now)
             if "spark" in fields:
                 self._spark(fields["spark"], now)
             return
@@ -802,17 +848,38 @@ class State:
         if code not in self.first_codes and all(code != c for _, c, _ in self.new_faults):
             self.new_faults.append((now, code, faultwords.words(code) or ""))
 
-    def _trim_holds(self):
-        """Whether the ECU's trim would sum an evaluation now: a trimming
-        image on its own four, standing, to 1,200 rpm, band 1 learnt,
-        misfire detection counting, the lambda loop running."""
-        st = self.status
-        return bool(st and st.get("version") == 6 and ecuframe.trims(st)
-                    and st["source"] == "IMAGE" and st["whole"]
-                    and self.speed is not None and self.speed < 1.0
-                    and self.rpm is not None and self.rpm <= 1200
-                    and self.f0.get("band1") and self.f0.get("counting", 1)
-                    and self.f0.get("lambda"))
+    def _trim_why(self):
+        """What keeps the ECU's trim from summing an evaluation now, in the
+        page's words (`trimwhy`), [] when nothing does: a trimming image on
+        its own four, the engine turning, standing, to 1,200 rpm, band 1
+        learnt, misfire detection counting, **the lambda loop closed by the
+        ECU's own bit** -- its controller's word stands beside a loop still
+        open (the audit's R02.1: 5.5 s of `108`) --, no order of two
+        settings. What is not heard is "unheard", never taken as said."""
+        st, f0 = self.status, self.f0
+        if not (st and st.get("version") == 6 and ecuframe.trims(st) and st["whole"]
+                and st["source"] == "IMAGE"):
+            return ["source"]
+        why = []
+        if self.status_ran > ecuframe.STATUS_LOST_S:
+            why.append("lost")
+        if self.rpm is None or self.rpm <= RUNNING_RPM:
+            why.append("stopped")
+        elif self.rpm > 1200:
+            why.append("rpm")
+        if self.speed is None or self.speed >= 1.0:
+            why.append("speed")
+        # the loop's bit: 0x6B4 its own field, 0x6B1 030.1's byte
+        loop = f0.get("loop")
+        if loop is None and "loop_front" in self.f1:
+            loop = self.f1["loop_front"] >> m59tel.LOOP[1] & 1
+        cells = {"band1": f0.get("band1"), "counting": f0.get("counting"), "lambda": loop}
+        why += [name for name, v in cells.items() if v is not None and not v]
+        if None in cells.values():
+            why.append("unheard")
+        if self.trial_at is not None and m59try.read(self.f1["trial_now"])["runs"]:
+            why.append("order")
+        return why
 
     def _stop(self, now):
         standing = (self.speed is not None and self.speed <= STANDSTILL_KMH
@@ -829,10 +896,29 @@ class State:
         v = self.f1.get("intake")
         return m59tel.scaled2("intake", v) if v is not None else None
 
+    def silence(self):
+        """The bus was still for `SILENCE_S`: the key went off, and the
+        engine and the trim's window with it."""
+        self.engine_since = None
+        self.tw.begin("start")
+
+    def _live(self, value, *ids):
+        """`value`, or None where none of the frames it comes from was heard
+        for `FIELD_S` (the audit's X04.2)."""
+        return value if any(self.now - self.heard.get(i, -1e9) <= FIELD_S for i in ids) else None
+
     def snapshot(self, now):
-        for q in list(self.misf_rises.values()) + list(self.knock_rises.values()):
+        # every window ends at the page's now, whatever was heard since
+        self.now = now
+        for q in list(self.misf_rises.values()) + list(self.knock_rises.values()) + [self.flips]:
             while q and q[0] < now - WINDOW_S:
                 q.popleft()
+        for q in (self.catch_hist, self.flow_hist, self.rough_hist, self.tank_hist):
+            while q and q[0][0] < now - WINDOW_S:
+                q.popleft()
+        self.f0.age(now)
+        self.f1.age(now)
+        live = self._live
 
         def s0(name):
             v = self.f0.get(name)
@@ -866,7 +952,10 @@ class State:
                     # ECU uses its own four (IMAGE); a SET, SAVE, FIX or a
                     # FALLBACK holds it off. None: an image that never trims
                     "trim": (st["source"] == "IMAGE" and st["whole"])
-                            if ecuframe.trims(st) else None}
+                            if ecuframe.trims(st) else None,
+                    # and what keeps it from summing an evaluation now, one
+                    # word of the page's each; none: it learns
+                    "why": self._trim_why() or (["settling"] if self.tw.settle else [])}
         records = [{"i": i + 1, "code": f"P{c:04X}", "words": faultwords.words(c) or "",
                     "line": line} for i, (c, line) in sorted(self.records.items())]
         return {
@@ -875,23 +964,31 @@ class State:
             "page": f"{SERVER_ID}-{_page_mtime()}",
             "now": now,
             "caught_up": self.caught_up,
+            # no frame for a while; the lines no frame could be made of; and
+            # the reader broken off, by what (the audit's X04.3)
+            "silent": self.last_frame is None or now - self.last_frame > FIELD_S,
+            "unread": self.unread, "dead": self.dead,
             "intake_goal": self.intake_goal,
             "claude": self.claude,
             "age": None if self.host_at is None else round(time.time() - self.host_at, 1),
             "frames": self.frames,
-            "rpm": self.rpm, "speed": self.speed,
-            "coolant": self.coolant, "oil": self.oil, "intake": self._intake(),
+            "rpm": live(self.rpm, 0x280), "speed": live(self.speed, 0x1A0),
+            "coolant": live(self.coolant, 0x288), "oil": live(self.oil, 0x420),
+            "intake": self._intake(),
             "tank": None if not self.tank_hist else
             sorted(v for _, v in self.tank_hist)[len(self.tank_hist) // 2],
-            "reserve": self.reserve,
+            "reserve": live(self.reserve, 0x320),
             "rough": [s0(f"rough{c}") for c in CYLS],
             "rough_avg": [None] * 4 if not self.rough_hist else
             [round(m59tel.scaled(f"rough{c}", sum(r[c - 1] for _, r in self.rough_hist)
                                  / len(self.rough_hist)), 3) for c in CYLS],
-            "shares": self.shares() if self.stop_since is not None else None,
-            "misf_min": [len(self.misf_rises[c]) for c in CYLS],
+            "shares": live(self.shares(), 0x280) if self.stop_since is not None else None,
+            # None, not nought, where the ECU's counters are not heard
+            "misf_min": [len(self.misf_rises[c]) if f"misf{c}" in self.f0 else None
+                         for c in CYLS],
             "retard": [s0(f"retard{c}") for c in CYLS],
-            "knocks_min": [len(self.knock_rises[c]) for c in CYLS],
+            "knocks_min": [len(self.knock_rises[c]) if f"retard{c}" in self.f0 else None
+                           for c in CYLS],
             "knocks_drive": [self.knock_total[c] for c in CYLS],
             "retard_max": [m59tel.scaled("retard", self.retard_max[c]) for c in CYLS],
             "lambda": s0("lambda"), "front": s0("front"), "rear": s0("rear"),
@@ -900,8 +997,8 @@ class State:
             "air": s1("air"), "plate": s1("plate"), "spark": s1("spark"),
             "supply": s1("supply"),
             "tune": self.tuning(now),
-            "closed": self.closed, "flips_min": len(self.flips), "flip_step": self.flip_step,
-            "band1": self.band1, "band1_start": self.band1_start,
+            "closed": live(self.closed, 0x280), "flips_min": len(self.flips), "flip_step": self.flip_step,
+            "band1": self.band1 if "band1" in self.f0 else None, "band1_start": self.band1_start,
             "band1_at": self.wall(self.band1_at),
             "faults_n": self.faults_n, "records": records,
             "new_faults": [{"at": self.wall(t), "code": f"P{c:04X}", "words": w}
@@ -913,10 +1010,10 @@ class State:
             "catch": (len(self.catch_hist)
                       / (len(self.catch_hist) + sum(v for _, v in self.catch_hist))
                       if self.catch_hist else None),
-            "fuel": self.compute.flow_lh if self.flow_hist else None,
+            "fuel": live(self.compute.flow_lh if self.flow_hist else None, 0x480),
             "fuel_min": (sum(v for _, v in self.flow_hist) / len(self.flow_hist)
                          if self.flow_hist else None),
-            "ih": self.grade.index(), "ih_min": self.grade.minute(),
+            "ih": live(self.grade.index(), 0x280), "ih_min": self.grade.minute(),
             # the idle's air: the verdict and what it rests on, the regulator
             # and the steps left (idleair.Track.state()); None on an image
             # that sends neither 0x6B6 nor 0x6B1
@@ -930,6 +1027,18 @@ class State:
         }
 
 
+def reader(path, state, stop):
+    """`follow()`, and what broke it off said to the page and the console:
+    the server goes on without it, its figures only aging."""
+    try:
+        follow(path, state, stop)
+    except Exception as e:                    # whatever it is, the driver is to know
+        with state.lock:
+            state.dead = f"{type(e).__name__}: {e}"
+        print(f"livepage: THE READER BROKE OFF, the page stands still: {state.dead}", flush=True)
+        raise
+
+
 def follow(path, state, stop):
     """Read the capture as it grows, frame by frame, into `state`, on the
     adapter's own clock (its 60 s wrap unwound frame by frame), so the part
@@ -938,6 +1047,7 @@ def follow(path, state, stop):
         time.sleep(0.5)
     acc, prev = 0.0, None
     tester = {}                            # a tester's session across the pieces
+    wrap = canlog.TIMESTAMP_WRAP_MS
     with open(path, encoding="ascii", errors="replace") as fh:
         rest = ""
         while not stop.is_set():
@@ -951,18 +1061,22 @@ def follow(path, state, stop):
             bad = {k: collections.Counter(r[k]) for k in state.damage}
             with state.lock:
                 for ln in lines:
-                    f = canlog.parse_line(ln.strip())
+                    try:
+                        f = canlog.parse_line(ln.strip())
+                    except canlog.LogFormatError:
+                        f = None           # framecheck counts it among the damaged
+                        state.unread += 1
                     if f is not None:
                         if f.ts_ms is not None:
                             if prev is not None:
-                                step = ((f.ts_ms - prev) % 60000) / 1000.0
+                                step = ((f.ts_ms - prev) % wrap) / 1000.0
                                 acc += step
                                 if step > SILENCE_S:        # the key went off
                                     state.damage_start += len(state.damage_wait)
                                     state.damage_wait.clear()
                                     # and the engine with it: what comes first
                                     # behind the silence is the key's, coming on
-                                    state.engine_since = None
+                                    state.silence()
                             prev = f.ts_ms
                         state.feed(f, acc)
                     raw = ln.rstrip("\r")
@@ -1077,7 +1191,7 @@ def main(argv=None):
     msg = a.message or a.capture + ".message.txt"
     threading.Thread(target=messages, args=(msg, state, stop), daemon=True).start()
     print(f"livepage: messages from {msg}", flush=True)
-    threading.Thread(target=follow, args=(a.capture, state, stop), daemon=True).start()
+    threading.Thread(target=reader, args=(a.capture, state, stop), daemon=True).start()
     if a.table:
         threading.Thread(target=tables, args=(a.capture, a.lang, state, stop, a.intake_goal),
                          daemon=True).start()

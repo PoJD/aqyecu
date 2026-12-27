@@ -60,8 +60,8 @@ the protocol is read (25/12 late night, `136`–`138`: *Read on release 12's dri
 **Release 13 is in the car** (written 26/12, 20:35; `139`–`142`: *Read on release 13's
 drive*, below): what that drive asked for in one image. **No
 image is written before it has run whole at the desk and passed** (*the owner*,
-23/12: `ecu/preflash.py`); the auditor, away from 23/12, is back since 27/12 (A019, on F15, answered; its
-review of release 6 and C14 a draft under `audit/engine-health/work/`, not published yet). After
+23/12: `ecu/preflash.py`); the auditor, away from 23/12, is back since 27/12 (A019, on F15, and its
+review of release 6 and C14, both answered: `engine-health/audit-responses.md`; C62 and E13 came of the second). After
 it comes the spring's session (`plan.md` Step 3).
 
 **What holds the work up:**
@@ -752,6 +752,26 @@ either, hot or cold (`engine-health/open.md` S1, *The injection's end closed*).
 where the four rest, and the plan's order whether the earlier injection is what calmed
 the first minutes.
 
+### C62. A check over the trim's own sums in a next image
+
+*New 27/12*, the audit's (R6 E02.1; `engine-health/audit-responses.md`). The four the
+ECU uses are held to a CRC; **the sums the trim is making its next step from are
+not** (`C770`–`C777`, in the kept RAM). One bit of them turned at the wrong moment
+gives a step nothing in the engine asked for, the four and the status whole all the
+while: 20 of the 64 bits did on release 6 at the desk, on a window's last evaluation.
+
+- **What it would cost the engine**: a step or two of the idle's fuel on two
+  cylinders, inside the trim's reach, and taken back by the windows after it — a
+  minute or two on release 13. No fault of this memory has been seen on the car.
+- **What it takes**: *half of it is a comparison* — a sum further from its middle than
+  a window can carry it (8 units an evaluation) is thrown away with its window; it
+  sees the upper bits alone. The rest wants a byte of sum kept beside them, made anew
+  at every evaluation (one of the 57 bytes free) — a few dozen bytes of code and some
+  hundredths of a millisecond (*reasoned*; not written).
+- **Not a reason for an image.** With one made for something else, and then with the
+  same bit-by-bit run at the desk on that image's own rule (64 evaluations, a step of
+  one or two), which has not been made on release 13.
+
 **What no image can do**: for a seat, a guide or a ring the software
 only moves the margin — the fuel, the spark, the swing, the detection
 gate already have. **A higher idle and a richer mean were tried or
@@ -909,6 +929,27 @@ are missing once the car moves; each needs program memory (E7).
   22/12) with no engine speed, load or cylinder kept — the largest
   retard outside a pull with its cylinder and the engine speed it came
   at, on page 5 beside the pull's. Without it only a capture says.
+
+### E13. The four's status judged stale at once, not within the second
+
+*New 27/12*, the audit's (R6 X01.1, X02.1, X01.2), read in 9.1's source. The converter
+drops 0x6B2's four half a second after the last status — but looks at its age **once a
+second**, before 0x607 (`decode_cyl_age()`, `main.c`). So with 0x6B2 gone and the other
+frames coming, **Learn can say "trims" on a status up to about 0.9 s old**, and the
+gestures' own condition (`compute_clear_step()`) can hold on one up to about 1.5 s old.
+
+- **What it does today**: a request sent on a status a second old is still only his
+  gesture's, the ECU judges it by itself and numbers it, and refuses what it must; the
+  display is a second late once, at a loss of 0x6B2 that no capture has held for more
+  than 1.3 s with the engine running. No harm found.
+- **What it takes**: the same one call moved to the slot that comes round every 100 ms,
+  before the gesture is looked at — no byte more of the full program memory (E7) — and
+  a test in canfuel that loses 0x6B2 between 0x607 and Learn.
+- **Beside it, a limit to know and not to mend** (X01.2): of 0x6B6's pages the
+  converter keeps the last value of each while 0x6B4 comes, with no age of its own by
+  page; a page lost alone would be shown old. The pages go round in 0.32 s and none was
+  seen lost alone; an age for each costs memory the converter has not.
+- **With the next converter made for something else.**
 
 **The gesture that switches the ECU's trim and the four bytes on the
 display** (were E10 and E11 here) **are in the car since 22/12/2026**:

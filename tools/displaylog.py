@@ -94,8 +94,8 @@ FIELDS = ("time", "drv_min", "drv_health", "drv_misf", "drv_weak", "weak_cyl",
 #: "Not known" on the display, from the converter's version 3.0: a figure
 #: under the row's range (canfuel's docs/firmware/frames.md, *Not known on
 #: 0x604 to 0x60A*) -- -1 on the counts and grades, -1.0 on the misfires a
-#: minute, -0.02 on WeakBy, -0.75 on the retard, -100.8 on the
-#: adaptations; DrvWeakCyl reads 0 when not known (0x609's flags); -64.5
+#: minute, -0.02 on WeakBy, -0.75 on the retard, -100.8 (at two decimals
+#: -100.78, the audit's X03.1) on the adaptations; DrvWeakCyl reads 0 when not known (0x609's flags); -64.5
 #: was the deviations' of 3.0's first cut, never flashed. Such a figure is
 #: not a reading: `add` leaves it out. (Before 3.0 it was 255, 25.5 and
 #: +63.5; no photograph before 3.0 holds one.)
@@ -104,7 +104,7 @@ NOT_KNOWN = {"drv_health": (-1.0,), "drv_misf": (-1.0,), "drv_weak": (-64.5,),
              "prv_weak": (-64.5,), "drv_retard": (-0.75, -1.0),
              "drv_knocks": (-1.0,), "prv_knocks": (-1.0,),
              "drv_misf_ecu": (-1.0,), "weak_by": (-0.02,),
-             "adapt1": (-100.8,), "adapt2": (-100.8,),
+             "adapt1": (-100.8, -100.78), "adapt2": (-100.8, -100.78),
              "drv_misf_all": (-1.0,)}
 #: The day the converter's 3.0 went into the car: from it on the display's
 #: DrvMisf is never the dips' (`drv_misf`).

@@ -446,6 +446,24 @@ class Session6(unittest.TestCase):
         self.assertEqual(v(None), "no answer")
         self.assertEqual(v(st6((130, 128, 130, 130), m59tel.SRC_TEMP, 1)), "unknown")
 
+    def test_no_verdict_on_a_status_nothing_vouches_for(self):
+        """The audit's X05.1: an old status with its CRC wrong, one alone,
+        or another release's read "not taken in", and one of another format
+        broke the report off."""
+        st6 = lambda release=6: dict(m59tel.status6(  # noqa: E731
+            m59tel.state6(OWN, m59tel.SRC_IMAGE, release, 0, False, False)), version=6)
+        before = st6()
+        v = lambda after, n=2: ecufuel.verdict6(  # noqa: E731
+            before, after, n, m59tel.OP_SET, 1, (130, 128, 130, 128))[0]
+        self.assertEqual(v(st6()), "not taken in")
+        self.assertEqual(v(dict(st6(), whole=False)), "unknown")
+        self.assertEqual(v(st6(), n=1), "unknown")
+        self.assertEqual(v(st6(release=7)), "unknown")
+        five = m59tel.status3(m59tel.state3(OWN, False, 0, 0))
+        self.assertEqual(v(five), "unknown")
+        self.assertIn("version 5", ecufuel.words6(five, 2, 0.0))
+        self.assertEqual(ecufuel.verdict(five, before, 1, None)[0], "odd")
+
     def test_the_frames(self):
         f = ecufuel.frame(m59tel.OP_SET, (130, 128, 130, 128), 10)
         self.assertEqual(f, b"t6B88" + m59tel.request6(m59tel.OP_SET, (130, 128, 130, 128),

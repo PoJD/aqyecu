@@ -10,6 +10,7 @@ import io
 import os
 import tempfile
 import unittest
+from unittest import mock
 
 import ecuclear
 import ecuframe
@@ -69,11 +70,11 @@ class Port:
         return data
 
 
-def run(port, confirm=True):
+def run(port, confirm=True, **over):
     out = io.StringIO()
     with tempfile.TemporaryDirectory() as tmp:
         path = os.path.join(tmp, "clear_z1.txt")
-        code = ecuclear.session(port, confirm, path, out=out, clock=port.clock)
+        code = ecuclear.session(port, confirm, path, out=out, clock=port.clock, **over)
         second = ecuframe.read_both(path)[2] if os.path.getsize(path) else []
     return code, out.getvalue(), second
 
@@ -106,6 +107,20 @@ class Session(unittest.TestCase):
         self.assertEqual([c.count for c in ecuframe.clear_log(second)], [1])
         self.assertEqual([c.records for c in ecuframe.fault_log(second)
                           if c.index is None], [1, 0])
+
+    def test_a_record_the_page_never_showed_is_not_cleared_unread(self):
+        """The audit's X05.2: the page counts two and shows the first alone."""
+        port = Port(records=1)
+        fields = dict(KNOCK, faults=2)
+        with mock.patch.dict(KNOCK, fields):
+            code, text, _ = run(port)
+            self.assertEqual((code, port.sent), (2, []))
+            self.assertIn("NOT READ: record 2", text)
+            self.assertIn("NOT SENT: record 2 of 2 was not read", text)
+            self.assertGreaterEqual(port.clock(), ecuclear.LONGEST_S)       # it listened on
+            port = Port(records=1)
+            code, text, _ = run(port, unread_too=True)
+            self.assertEqual((code, len(port.sent)), (0, 1))
 
     def test_an_empty_memory_is_told_cleared_by_the_count_alone(self):
         port = Port(count=3)

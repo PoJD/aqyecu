@@ -6,6 +6,7 @@ import math
 import os
 import tempfile
 import unittest
+from unittest import mock
 
 import cylscan
 import probecyl as pc
@@ -350,6 +351,23 @@ class HeldBytes(unittest.TestCase):
                     mock.patch.object(pc, "status_bytes", return_value=status) as asked:
                 rows = pc.stop_rows("104_fake_z1.txt", minutes=minutes)
             return rows, asked.call_count
+
+    def test_six_seconds_of_another_set_are_seen_on_the_status(self):
+        """The audit's E08.1: the table's rows either side of them join."""
+        other = lambda p, a, b, f: [t for t in (303.0, 306.0) if a <= t <= b]  # noqa: E731
+        rows = [(10, 5.0, A_SET), (316, 4.9, A_SET)]
+        self.assertEqual({f for _, _, f in self.fours(self.stop(rows)[0])}, {A_SET})
+        with mock.patch.object(pc, "other_bytes", side_effect=other):
+            fours = self.fours(self.stop(rows)[0])
+        self.assertEqual(fours, [(0.0, 10.0, None), (0.0, 5.0, None), (5.0, 10.0, A_SET)])
+
+    def test_the_status_of_a_real_stop(self):
+        import glob
+        fx = os.path.join(os.path.dirname(pc.TABLE), "..", "..", "test", "fixtures")
+        p101 = glob.glob(os.path.join(fx, "101_*_z1.txt"))[0]
+        own = (128, 138, 134, 128)
+        self.assertEqual(pc.other_bytes(p101, 1318, 2900, own), [])
+        self.assertTrue(pc.other_bytes(p101, 1318, 2900, (128, 137, 134, 129)))
 
     def fours(self, rows):
         return [(row["from_min"], row["to_min"],

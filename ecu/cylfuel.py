@@ -845,8 +845,11 @@ def trim_step(means, steps, base, dead=TRIM_DEAD, reach=TRIM_REACH, target=None)
     far each byte stands from `base` now. **The roughest gains a step
     from the smoothest** when the two stand `dead` apart and neither
     would leave `reach` steps of its base nor `LOWEST`-`HIGHEST` -- one
-    step a window at most, and **the four's sum never moves**, so the
-    lambda loop and 032 see the fuel they saw. `target`: {cylinder: the
+    step a window at most, and **the four idle bytes' sum never moves**:
+    at the idle's own cells the lambda loop and 032 see the fuel they
+    saw. Off them the maps are read between their cells and floored, each
+    cylinder's by itself, and the sum fed there stands from three counts
+    under to one over (the audit's E06.1). `target`: {cylinder: the
     mean roughness the rule leaves it at, less the others'} -- each
     cylinder is read less its target (`m59tel.target_data`, the image's)."""
     if target:
@@ -904,6 +907,11 @@ def trim_replay(evals, base, slope, n=TRIM_EVALUATIONS, dead=TRIM_DEAD,
     over `ROUGH_POINTS`, at once. A window ends when every cylinder has
     `n` evaluations in it (on a capture the adapter loses a few); an
     evaluation counts for `clip` at most, either way, as it was driven.
+    **An estimate, in fractions the ECU does not keep** (the audit's
+    E02.2): the ECU floors every evaluation to a sixteenth of a unit and
+    holds the sums' gap to 1,229 of those a window of 256, so a window
+    within a sixteenth or two of the dead band can step here and not in the
+    car, or the other way. A step is the car's where 0x6B2 says so.
     `centre`: the four the reach is counted from (an image's own; the
     default `base`); `start`: the four the stop begins on (what was
     learnt before it; the default `centre`); `target`: `trim_step`'s;
