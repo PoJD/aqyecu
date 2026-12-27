@@ -875,7 +875,8 @@ def ask(rule, table, seconds=1200, seeds=(1, 2, 3), burn=1.0, air=None, out=prin
     out(f"{'the mean speed, rpm':38} {car['rpm']:9.1f}      {a['rpm']:9.1f}     {b['rpm']:9.1f}")
     out(f"{'the spark, deg before the dead centre':38} {'':9}      {a['spark']:9.1f}     {b['spark']:9.1f}")
     out(f"{'the air, g/s':38} {'':9}      {a['air']:9.2f}     {b['air']:9.2f}   {100 * (b['air'] / a['air'] - 1):+6.0f} %")
-    out(f"{'the ECU\'s roughness, sd, units':38} {'':9}      {a['rough']:9.2f}     {b['rough']:9.2f}   "
+    words = "the ECU's roughness, sd, units"
+    out(f"{words:38} {'':9}      {a['rough']:9.2f}     {b['rough']:9.2f}   "
         f"{100 * (b['rough'] / a['rough'] - 1):+6.0f} %")
     out(f"{'... %g and more over the mean, a 1000' % COUNTED:38} {'':9}      {a['counted']:9.2f}     {b['counted']:9.2f}   "
         f"{100 * (b['counted'] / a['counted'] - 1) if a['counted'] else 0:+6.0f} %")
