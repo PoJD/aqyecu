@@ -1,13 +1,23 @@
 {
   "task": "X03",
   "basis": "78b96148b077582f413af699c9bdf6f7acd9dc75056a0b43bbb03115a60fdcc1",
-  "state": "in_progress",
-  "summary": "",
-  "method": "",
-  "evidence": "",
-  "limitations": "",
-  "follow_up": "",
-  "scripts": {},
-  "findings": [],
-  "started_at": "2026-12-27T01:51:28+00:00"
+  "state": "done",
+  "summary": "The R6 digit and sign mappings fit the bounded transcription. Learn indicates inferred selection, not actual corrections. The logger can retain an unknown adaptation at two decimals.",
+  "method": "From aqyecu 012cae49 with sibling mfd15 60c62746 run python3 -IB \"$W/scripts/X03.py\" (absolute audit W). Checked focused public blobs. M/tri/display.json and S-AQY.TRI identical to display_6_source 139c1747. Used X01 for canfuel 8bb74b2f vs 1fb8c8fd. Separately compared aqyecu 6fb46be5: 30 vs 25 CSV rows, original fields unchanged on all 25. Later logger distinguishes 7.0 whole-drive misfires and 7.5 settled idle. Excluded those additions.",
+  "evidence": "C/src/config.h:494–505, decode.c:102–150 and txframes.c:139–166,268–320. Two agreeing valid 6B2 statuses give physical digits 1–4 = 5 + signed byte difference from B (128,128,138,134), within ±4. Thus 5555 identifies B independent of source. 607 b5–6 big endian 5556 becomes 5555 (TRI:33). 604 b6 1/2/11/12 becomes Learn 0/1/10/11 (TRI:41). Tens = band 1 learnt, units = agreed OWN release ≥4, zero units also possible without agreement. Either wire zero gives −1. Learn requires live data and telemetry. See X01.1 for simulated age 980 ms at Learn 11 before 607 clears, X01.2 for cached fields. A lost display feed may never deliver invalidation.\nH/display.csv:26, 22 Dec 2026, reported R6 after 114, only 1/25 notes mentions 5555. Transcribed page 3 at 03:09:55 has 5555 and Rough3 −0.50 (signed −50 × .01, higher rougher). At 03:32:14 7535 and 03:43:34 7427 invert to 130/136/134/128 and 130/135/136/127 in firing order. Learn 11 on page 4 five seconds later is asynchronous. Page 1 oil maximum 195 vs current 97 °C explicitly attributed to prior day. Retained extrema are not current samples.\nTRI:6,44–47,55–64 and displaylog.py:17–30,74–100,208–213. Simulated 608 b4/b5 121/138 yield −6.25/+7.03% matching page 6. Retard −0.75 unknown becomes blank. 609 b4=3 yields +0.04 roughness excess, lower better unlike legacy negative stroke share. Lower health and warm idle misfire rate better. Logger separates ECU rate from older dips. Learn and CylConfig are notes only.",
+  "limitations": "Static TRI arithmetic and synthetic inputs, no independent video, bus alignment, physical sign calibration or installed build verification. display.json reports 4.112 with download hashes only. Display timeout, rounding and actual stale duration unknown. No inference of trim efficacy.",
+  "follow_up": "Separate held extrema, page timestamps, source freshness and unknown values in offline analysis.",
+  "scripts": {
+    "X03.py": "b5f381546febfa9c4cff47da133cbf2c751a205afed958c53f439aaae9e47b3d"
+  },
+  "findings": [
+    {
+      "id": "X03.1",
+      "severity": "low",
+      "claim": "Two-decimal unknown adaptations can survive manual logger entry.",
+      "evidence": "TRI:6,64 wire zero × 0.78125 − 100.78125 at two decimals gives −100.78. displaylog.py:94,208–213 reading() retained −100.78 for both fields but blanked −100.8. No values below −100 in either column across 25 rows.",
+      "impact": "A missing value may appear as extreme negative adaptation. Neither field enters FIGURES. Actual rendering unverified.",
+      "action": "Test both precision variants as unknown before using adaptations. Preserve valid negative values."
+    }
+  ]
 }

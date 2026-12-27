@@ -1,6 +1,6 @@
 # R6 and C14 · resume here
 
-Snapshot `tel8-r6-20261222` · 26/32 completed · 2 in progress · 0 blocked.
+Snapshot `tel8-r6-20261222` · 27/32 completed · 1 in progress · 0 blocked.
 
 Read [SPEC.md](SPEC.md) before resuming. Run from the repository root.
 
@@ -9,8 +9,6 @@ Read [SPEC.md](SPEC.md) before resuming. Run from the repository root.
 `python3 -I docs/audit/engine-health/work/scripts/queue.py next`
 
 **In progress · X02 · Review the brake gesture and trim state** · started 2026-12-27 02:51:28 CET
-
-**In progress · X03 · Verify display semantics end to end** · started 2026-12-27 02:51:28 CET
 
 Waiting for active tasks to finish.
 
@@ -43,7 +41,7 @@ Waiting for active tasks to finish.
 | [E09](results/E09.json) | done | Review offline write and rollback checks | S02, E04 |
 | [X01](results/X01.json) | done | Verify converter compatibility | D01, E05 |
 | X02 | **in progress** | Review the brake gesture and trim state | X01, E03 |
-| X03 | **in progress** | Verify display semantics end to end | X01 |
+| [X03](results/X03.json) | done | Verify display semantics end to end | X01 |
 | X04 | waiting | Check live reporting and regression coverage | X02, X03 |
 | [X05](results/X05.json) | done | Review host confirmation and diagnostic evidence | S01, E05 |
 | [V01](results/V01.json) | done | Reconcile recorded evidence | P01, D01, D02, D03, C01, C02, C03, R01, R02, R03 |

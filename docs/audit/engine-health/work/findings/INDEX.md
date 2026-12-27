@@ -33,5 +33,6 @@ Provisional IDs only. An empty register does not establish safety.
 - [E09.2](../results/E09.json) · low · The internal tool log alone may leave the watcher waiting after completion.
 - [X01.1](../results/X01.json) · medium · Learn can still indicate trim after the 500 ms status limit.
 - [X01.2](../results/X01.json) · medium · The converter can reissue cached air, fault and probe values without fresh source pages.
+- [X03.1](../results/X03.json) · low · Two-decimal unknown adaptations can survive manual logger entry.
 - [X05.1](../results/X05.json) · medium · An invalid or stale reply can produce a definite negative verdict or interrupt reporting.
 - [X05.2](../results/X05.json) · medium · An agreed fault count does not establish a complete record of the evidence subject to loss.
