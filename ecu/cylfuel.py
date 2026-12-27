@@ -908,10 +908,18 @@ def trim_replay(evals, base, slope, n=TRIM_EVALUATIONS, dead=TRIM_DEAD,
     `n` evaluations in it (on a capture the adapter loses a few); an
     evaluation counts for `clip` at most, either way, as it was driven.
     **An estimate, in fractions the ECU does not keep** (the audit's
-    E02.2): the ECU floors every evaluation to a sixteenth of a unit and
-    holds the sums' gap to 1,229 of those a window of 256, so a window
-    within a sixteenth or two of the dead band can step here and not in the
-    car, or the other way. A step is the car's where 0x6B2 says so.
+    E02.2, and K01.2 for release 13's rule): the ECU floors every
+    evaluation -- to a sixteenth of a unit in a window of 256, to a
+    sixty-fourth in release 13's of 64 (`m59tel.trim_count`) -- and holds
+    the sums' gap to whole counts (1,229 a window to release 12; 2,048,
+    3,687 and 5,325 from 13), so a window within a floor's width of a
+    threshold can step here and not in the car, or the other way: 64
+    evaluations of 125, -2, 100 and 100 256ths stand 127/256 of a unit
+    apart here and step in the ECU. **On the car's own evaluations it is
+    rare**: of 2,100 windows of 64 on `136`, `137` and `140` to `142`, 79
+    stood within a sixty-fourth of a threshold and 2 decided otherwise.
+    A step is the car's where 0x6B2 says so, and `m59tel.Trim8` is the
+    ECU's own arithmetic.
     `centre`: the four the reach is counted from (an image's own; the
     default `base`); `start`: the four the stop begins on (what was
     learnt before it; the default `centre`); `target`: `trim_step`'s;

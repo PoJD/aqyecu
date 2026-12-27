@@ -83,46 +83,30 @@ was tried and how it was to be read, in this file at
 **The converter's 7.5, 8.0 and 9.0**, flashed and checked on the display by the owner
 (25/12/2026), their reasons and what was to be seen: this file at
 [`plan.md` at 5e59867](https://github.com/PoJD/aqyecu/blob/5e59867/docs/engine-health/plan.md).
+**The converter's 9.1** (flashed 26/12/2026), **checked in the car by the owner
+27/12/2026** — its pages, the parking brake's gesture and the brake pedal's, all in
+order; Learn 2222 and CylConfig 8158 photographed after the night's drive: its six
+steps in this file at
+[`c58c436`](https://github.com/PoJD/aqyecu/blob/c58c436/docs/engine-health/plan.md),
+*Next*. Its last, the two listening lines that hold the ECU to "nothing kept", is the
+first step of *Next* now.
 
 ---
 
 # Part 1 — what to do
 
-## Next — the converter's 9.1 checked in the car
-
-*The owner*, 26/12 night: the converter after the ECU's write and its drive, and the
-gestures tried there alone. Release 13 is written and driven (26/12, `139`–`142`);
-**9.1 flashed 26/12/2026** (canfuel's `changelog.md`, *9.1*, `flashing.md`; the MFD's
-file stays), **not checked in the car yet**: what follows is that check, the MFD in.
-1. The ignition on, the engine stopped: every page a real figure; **CylConfig a number
-   again** — a 1 or a 9 in it for a cylinder four steps and more from the image's own,
-   the four digits adding to 20 while the trim runs — and Learn as it was before the
-   flash; both said.
-2. **The parking brake's gesture**, four seconds after the key at the soonest: pulled
-   three times within seven seconds, released between — **Learn's last digit 1** (the
-   law and the earlier injection off); the same again — **2** (the image's own).
-3. **The brake pedal's gesture**, two seconds after the key at the soonest: pressed three
-   times within seven seconds — **Learn's third digit 1 and CylConfig 5555** (the trim
-   off); the same again — **the digit 2** (the trim on, from the image's own four; what
-   it had learnt it learns again at the next warm stops).
-4. A digit that does not turn: the gesture once more; a second time not: said to the
-   session, nothing else done.
-5. After the next drive: Learn said, the pages photographed into the display's album.
-6. **At the next captured session's start**, the USBtin in, the engine stopped, both
-   listening alone: `python tools/ecutry.py --expect tooth48+early30 --release 13` — *AS
-   EXPECTED*, **nothing kept** (9.1's "on" was a RESTORE; a kept `tooth48` there is
-   9.0's gesture) — and `python tools/ecufuel.py --release 13`, whose line says the
-   four are the ECU's own, the trim running.
-
-## Then — the earlier injection tried in cool air, at the next captured drive
+## Next — the earlier injection tried in cool air, at the next captured drive
 
 No write, nothing kept. The A/C off, the loads as every day, every line at the car with
 `--release 13`.
-1. Before the ignition: the converter out, the USBtin in, its GND lead on; the two lines
-   of *Next*, 6. **The four are to be the trim's, not the image's own 128 / 131 / 137 /
-   132**: where `ecufuel.py` shows those (the brake pedal's gesture tried since the last
-   stop), a warm standing idle of five minutes comes first, somewhere on the way, nothing
-   sent.
+1. Before the ignition: the converter out, the USBtin in, its GND lead on. The engine
+   stopped, both listening alone: `python tools/ecutry.py --expect tooth48+early30
+   --release 13` — *AS EXPECTED*, **nothing kept** (the converter's gestures were tried
+   27/12; 9.1's "on" is a RESTORE) — and `python tools/ecufuel.py --release 13`, whose
+   line says the four are the ECU's own, the trim running. **The four are to be the
+   trim's, not the image's own 128 / 131 / 137 / 132**: where `ecufuel.py` shows those
+   (the brake pedal's gesture tried since the last stop), a warm standing idle of five
+   minutes comes first, somewhere on the way, nothing sent.
 2. The capture running; a drive of twenty minutes and more, the engine warm, the last ten
    minutes of it without a stop.
 3. **The car stops, and at once**: the capture stopped, the engine left running, and on
@@ -196,7 +180,7 @@ the image's own and no byte past 124 to 140; 0x6B2 says which.
   kept for every later start until another STAND, a RESTORE, a write or the battery off.
   **The image's own again**: `python tools/ecutry.py --restore --confirm --persistent
   --release 13`. **Without a laptop, on the converter's 9.1** (flashed 26/12; its
-  gestures not tried in the car yet, *Next*) **the parking brake's gesture is "off" and
+  gestures tried in the car 27/12, *the owner*: in order) **the parking brake's gesture is "off" and
   "the image's own"**.
   **If a kept setting is lost by itself, the image's own is back by itself**, and the bus
   says so (`ecutry.py --expect tooth48+early30 --release 13`). **Before any work on the
@@ -212,7 +196,7 @@ Refused, not taken in or no answer to a request: nothing more sent that
 day.
 1. **The MFD back in, the converter on 9.1** (flashed
    26/12, canfuel's `changelog.md`; the
-   MFD's file is 9.0's and stays; its check is *Next*): CylConfig and Learn kept through
+   MFD's file is 9.0's and stays; checked in the car 27/12): CylConfig and Learn kept through
    a step of the trim, Knocks counting the ECU's steps; **DrvMisf (page
    4) is now every misfire of the whole drive, and the misfires a minute
    of warm idle, DrvMisf until then, are DrvMisfIdle (page 7)** — the
@@ -870,7 +854,9 @@ captured drive has the converter out anyway. **Done in that order**: the drive 2
 evening, 9.1 flashed the same night, within the hour of the drive's end; what 9.0 does on
 release 13 — CylConfig "not known" for a cylinder five or six steps out, a parking-brake
 gesture keeping `tooth48` without the earlier end — is 9.0's and gone with it. 9.1 is
-right on release 12 too, should the order ever turn.
+right on release 12 too, should the order ever turn. **Checked in the car 27/12**
+(*the owner*: the gestures tried, all in order; after the night's drive Learn 2222 —
+the trim running, the image's own idle in force — and every page a real figure).
 **Why the new requests are tried before the first start** (his, the same night: the frames
 made anew verified over the USBtin, as every new frame is before a first start, 23/12):
 the RESTORE and the clearing's length are code this image has for the first time, and the
@@ -951,7 +937,11 @@ drive*):
   0.18 a 10 s — every one of those seconds in air of 12 to 20 °C, none under 12 °C. The
   spark there 21.0° for `136`'s 21.75: the step is in force. **At 5,300–5,900 rpm, which
   the image left alone, 3 knocks in 94 s**, 2 of them in the 26 s under 12 °C. *Neither a
-  hit nor a miss*; whether the row at 5,600 needs a step too is `../proposals.md` C59.
+  hit nor a miss*. Both of those two are one pull's last seconds (the audit's A020
+  K04.1). **No step at 5,600 rpm** (*the owner*, 27/12, after a night's pulls on the
+  display, Knocks 4, cylinder 3 once in a long pull: the knock as it is is acceptable
+  and watched; `open.md` S4, *The night's pulls on the display*; `../proposals.md`
+  C59, closed).
 - **cylinder 4 at a light load: the counts as predicted, the roughness not.** At `A6`
   22–48, a steady open pedal from 1,800 rpm, 239 s: one count on 4, 0.25 a minute, for
   `136`'s 2.05; its mean roughness 1.00 units for 1.02, where 0.8 to 0.9 was predicted.

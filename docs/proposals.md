@@ -61,7 +61,7 @@ the protocol is read (25/12 late night, `136`–`138`: *Read on release 12's dri
 drive*, below): what that drive asked for in one image. **No
 image is written before it has run whole at the desk and passed** (*the owner*,
 23/12: `ecu/preflash.py`); the auditor, away from 23/12, is back since 27/12 (A019, on F15, and its
-review of release 6 and C14, both answered: `engine-health/audit-responses.md`; C62 and E13 came of the second). After
+review of release 6 and C14, then its review of releases 7 to 13, A020, all answered: `engine-health/audit-responses.md`; C62 and E13 came of the second, nothing new of the third). After
 it comes the spring's session (`plan.md` Step 3).
 
 **What holds the work up:**
@@ -237,12 +237,14 @@ default — **canfuel's 9.1**, cut with it, which also has the display's 1 and 9
 *Release 13's stop*, S4, *Release 13's drive*). The three calmest stops on file, all
 eight predictions as written; the trim inside its room. **Tried and closed**: the
 injection's end (nothing with the four level) and the probe's threshold (0.08 % of
-mixture at 550 mV) — *Declined, settled or tried*, below. **Two things the drive leaves,
-each a proposal and no more** (no image is planned; his word): **C59**, the spark's row
-at 5,600 rpm in cold air, and **C60**, what a next image does with the earlier
-injection and the trim's centre. C47, C49, C52 and C53: no new need seen. The
-converter's 9.1 was flashed the same night, its check in the car open
-(`engine-health/plan.md`, *Next*).
+mixture at 550 mV) — *Declined, settled or tried*, below; **the injection's end closed
+for a heat-soaked stop alone** (27/12, the audit's A020 K02.1: both orders ran warm;
+cool air is the plan's order). **One thing the drive leaves, a proposal and no more**
+(no image is planned; his word): **C60**, what a next image does with the earlier
+injection and the trim's centre. The spark's row at 5,600 rpm in cold air, C59 until
+27/12, is declined on his word after the night's pulls on the display (below). C47,
+C49, C52 and C53: no new need seen. The converter's 9.1 was flashed the same night
+and checked in the car 27/12 (*the owner*: its gestures tried, all in order).
 
 **Read against what is sold** (*the owner*, 22/12 night: the converter,
 the display and the ECU's images held against the vent gauges, trip
@@ -701,33 +703,13 @@ arithmetic of ours behind them).
 **Not now.** For the day the crank's sensor or the sender wheel is worked on: (b) would
 do then, and so would one new image with the two read anew.
 
-### C59. The spark at 5,600 rpm a step back in cold air
-
-*New 26/12 night*, from release 13's drive. Release 13 took one step back in the main
-map's row at 5,000 rpm at full throttle and left the row at 5,600 "unless a drive
-before then shows it needs one too" (`engine-health/plan.md`, *Release 13*, 4).
-
-- *Measured*: at full throttle at 5,300–5,900 rpm in intake air under 12 °C, **6 knocks
-  in 55 s on `136` and 2 in 26 s on `140`** — about one a 10 s for his limit of 0.3 —
-  all on cylinders 2 and 3; in air over 12 °C 1 in 68 s on `140`. The row at 5,000 rpm
-  itself had no second under 12 °C on `140`, so its own step is not judged yet.
-- **The change**: the row at 5,600 rpm from a load of 130 up one step later (0.75 °CA),
-  as the row at 5,000 was; `sparkmap.py recipe … --step 5600:LOAD=-1`. Some 0.3 to
-  0.5 % of torque there (`sparkmap.py best`). **Or no write**: the correction over CAN
-  has a cell for it (`ecutune.py --cell "full 5600=-1"`), tried and kept on his word.
-- *Against*: a minute and a half over two drives, one of them the night of the largest
-  charge on file; the knock control holds it meanwhile, 3 to 4.5 °CA at a time and back
-  within seconds.
-
-**Not now**: first the next pulls in cold air, read by row and by the intake air
-(`ecuframe.py --knocks`) — they judge the row at 5,000 as well.
-
 ### C60. The earlier injection in a next image — kept with its centre read again, or dropped
 
 *New 26/12 night* (*the owner's* question after `141`: is `early30` worth keeping in
 the image). Two orders in one stop each, `138` and `141`: **the steps −2.2 ± 2.7 %
-together, −0.6 ± 4.6 % with the four level** — nothing shown for it; nothing against it
-either, hot or cold (`engine-health/open.md` S1, *The injection's end closed*).
+together, −0.6 ± 4.6 % with the four level** — nothing shown for it and nothing against
+it in hot air, 48 to 63 °C of intake; in cool air not read (the audit's A020 K02.1;
+`engine-health/open.md` S1, *The injection's end closed*).
 
 - **What it does do**: cylinder 1 reads 0.12 of a unit rougher under it and 2 0.14
   smoother, in both orders, so the trim stands 1 two to three steps over the image's
@@ -745,7 +727,7 @@ either, hot or cold (`engine-health/open.md` S1, *The injection's end closed*).
   did, and both orders ran warm; in intake air under 30 °C, the first minutes after a
   drive, release 13 reads 25 for release 12's 33 to 40, and 7 points of that are
   explained by nothing counted. **The order that tells was taken into the plan by him
-  27/12** (`engine-health/plan.md`, *Then — the earlier injection tried in cool air*):
+  27/12** (`engine-health/plan.md`, *Next — the earlier injection tried in cool air*):
   its reading names (a) or frees (b).
 
 **Not now**: decided when an image is planned; until then the stops on release 13 say
@@ -1326,12 +1308,29 @@ is ever made for another reason**, by what it would give:
 
 ## Declined, settled or tried — not to be proposed again
 
+**Declined by the owner, 27/12/2026** (after a night's pulls with the MFD in):
+
+- **The spark at 5,600 rpm a step back in cold air** (was C59, new 26/12 from release
+  13's drive: the main map's row at 5,600 rpm one step later from a load of 130, or
+  the correction's cell over CAN, `ecutune.py --cell "full 5600=-1"`) — at
+  5,300–5,900 rpm in air under 12 °C `136` and `140` have 8 knocks in 82 s, about one
+  a 10 s for his limit of 0.3, all on 2 and 3; but they are three pulls' in all, and
+  `140`'s two are one pull's last seconds (the audit's A020 K04.1). **The night after,
+  an hour of long pulls in 5th nearly to the limiter gave Knocks 4 on the display —
+  none in the first two pulls, then cylinder 3 once in each — and the knock as it
+  stands is acceptable to him**; he goes on watching it there, the knock control
+  holding it 3 °CA at a time and back within seconds. Back only on his word, or on a
+  captured drive that reads like `136` (17 in 175 s). `engine-health/open.md` S4,
+  *Release 13's drive*, *The night's pulls on the display*.
+
 **Tried on the car and closed, 26/12/2026 night** (`141`, `142`, release 13):
 
 - **The idle's injection ended earlier** (was C20; `early10`, `early30`) — ten teeth
   nothing (`137`, +0.7 ± 2.2 % of the steps), thirty a hint while cylinder 2 ran lean
-  (`138`, −3.1 ± 3.4 %) and nothing with the four level (`141`, −0.6 ± 4.6 %); together
-  under the 3 % the plan's rule asked. It names no deposit either: 3 and 4 gain nothing.
+  (`138`, −3.1 ± 3.4 %) and nothing with the four level (`141`, −0.6 ± 4.6 %, at 48 to
+  63 °C of intake air); together under the 3 % the plan's rule asked. **Closed for a
+  heat-soaked stop; in cool air it has one order still to come** (27/12, the audit's
+  A020 K02.1; `engine-health/plan.md`, *Next*). It names no deposit either: 3 and 4 gain nothing.
   Release 13 runs thirty teeth by itself all the same; what a next image does with it
   is C60. `engine-health/open.md` S1, *The injection's end closed*.
 - **The front probe taken for rich from a higher voltage at the idle** (was C56;

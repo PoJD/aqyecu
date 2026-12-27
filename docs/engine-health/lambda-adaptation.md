@@ -23,7 +23,7 @@ row here says where it went. Marks as in `open.md`: *owner*, *general*
 
 ---
 
-## Where it stands — 26 December 2026
+## Where it stands — 27 December 2026
 
 *Each reading is in *The readings*, its drive in `idle-log.md`. (The
 full text before 18/12: [lambda-adaptation.md at b511687](https://github.com/PoJD/aqyecu/blob/b511687/docs/engine-health/lambda-adaptation.md).)*
@@ -109,7 +109,10 @@ furthest), then **−4.69 / +7.03** through 50 minutes more of standing (`141`, 
 the intake air to 66 °C — the idle cell two steps up in a long hot stop, as on `135`.
 **The front probe taken for rich from 550 mV in half of `142`'s blocks left the cell
 where it was**: the controller's mean 0.08 ± 0.13 % richer under it, a twentieth of a
-step of the cell. As after every write; no cause's rank moved.
+step of the cell. As after every write; no cause's rank moved. **The night after, on
+the display: −6.25 / +7.81** (27/12, 01:45, an hour's drive with many pulls, the trim
+begun from the image's own four) — the idle cell back at `140`'s end, the part-load
+cell a step up at the top of its range; nothing written, nothing new.
 
 **Read at the desk, 24/12 — the need by the air's flow, and the loop itself**
 (the captures `91`–`132`; *measured*, scratch scripts). **What the part-load cell
@@ -676,6 +679,7 @@ date; the files `test/fixtures/vcds/vcds-*-032*.csv`):
 | 25/12, 03:28–04:39 | **0 / 0 → −4.69 / +3.91** (`134`) **→ −2.34 / +3.91** (`135`, the frame) | **Release 12 written** (no fuel map touched; the idle's spark law): a cold start, 14 minutes of driving with five pulls, the stand after the write, then 44 minutes standing, the intake to 60 °C; the learnt idle air 0 → −1.06 → −1.30 g/s |
 | 25–26/12, 21:34–00:17 | **−1.56 / +4.69 → −3.12 / +3.91** (`136`) **→ −2.34 / +8.59** (`137`; +9.38 at the furthest) **→ −5.47 / +8.59** (`138`) | Nothing written or changed since `135`: 43 minutes of driving with eighteen pulls, two warm stops, then the injection's end tried at the idle and ten minutes of calm driving; the learnt idle air −1.12 → −1.05 → −1.09 g/s |
 | 26/12, 20:57–23:07 | **0 / 0 → −6.25 / +7.03** (`140`, the frame; −7.81 and +7.81 at the furthest) **→ −4.69 / +7.03** (`141`, `142`; −4.7 / +7.0 at "konec") | **Release 13 written** (the four's shares at a light load and the idle's own four moved, their sums kept; the lambda loop's jump at 8; the idle's injection ended thirty teeth earlier): 26 minutes of driving with six pulls, the stand after the write, a warm stop of 25 minutes, then 50 minutes more standing in two orders of the idle, the intake to 66 °C; the learnt idle air 0 → −1.13 g/s. **The front probe's threshold at 550 mV in half of `142`'s blocks did not move the idle cell** (−4.69 throughout, −5.47 at the lowest): the controller's mean 0.08 ± 0.13 % richer under it. As after every write since `90` |
+| 27/12, 01:45 | **−6.25 / +7.81** (the display's page 6, the engine running) | The first drive with the MFD in on release 13, the converter's 9.1, no capture: about an hour, 46 km, many full-throttle pulls, 19 minutes of warm idle; the trim begun from the image's own four after the brake pedal's gesture, at 131 / 125 / 137 / 135 at the end (the four's sum 528, the image's); the intake at 33 °C (56 at most). The idle cell where `140`'s warm stop left it, the part-load cell a step over the evening's |
 
 ## What the data say
 

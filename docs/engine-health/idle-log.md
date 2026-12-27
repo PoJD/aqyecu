@@ -4888,5 +4888,33 @@ supply at the idle does not tell the days before from the days after
   second passed): 1 and 9 in CylConfig for a cylinder four steps and more from the
   image's own, and the parking brake's gesture asking release 13 for its own setting
   by a RESTORE. The display's file as it was.
-- **Tests:** none yet: the pages and the two gestures are not looked at in the car
-  (`plan.md`, *Next*).
+- **Tests:** none that night; the pages and the gestures were looked at in the car
+  the night after (next).
+
+## 27 December 2026, night — the converter's 9.1 checked; an hour of pulls on the display
+
+- **Tests:** **the converter's 9.1 checked in the car** (*the owner*: the gestures the
+  plan still held tried, the parking brake's and the brake pedal's, everything in
+  order). **A drive of about an hour with the MFD in, no capture** (to 01:45, 46.0 km),
+  many full-throttle pulls, long ones in 5th nearly to the limiter (*the owner*); all
+  eight pages photographed at its end, the engine running (`display.csv`).
+- **Changes after:**
+  - *measured* (the display): DrvHealth 35 over 19 minutes of warm idle, `IdleHealth`
+    32 at the photograph; DrvMisfIdle 1.7 a minute, DrvMisf 44 over the drive;
+    DrvWeakCyl 4 by 0.18. Knocks 4, DrvRetard 3.00 °CA on cylinder 3. CylConfig 8158
+    (131 / 125 / 137 / 135, cylinder 2 at its reach), Learn 2222. 032 −6.25 / +7.81 %.
+    Fault 0, Unhealthy 0, RxLost 0. 169 Nm and 94 kW at most; coolant 97 °C, oil 97 °C.
+  - *felt* (*the owner*): the first two pulls wholly without a knock, then cylinder 3
+    once in each; **the knock as it is is acceptable to him and he goes on watching
+    it**. The extremely calm idle of about 21, seen the evening before, did not come
+    again.
+  - *not known*: the full-throttle seconds, the intake air at the knocks and at the
+    stops (a display has none of them).
+
+The trim began the drive at the image's own four, the brake pedal's gesture having
+switched it off and on before it (*the owner*: the start distorts the idle's reading).
+By the converter's rule the captures of the evenings before read 29 (`140`), 31 (`137`)
+and 37 (`136`): the night stands with release 12's drives, not with `140`
+(`open.md` S1, *Release 13's stop*; S4, *The night's pulls on the display*). **The
+audit's review of releases 7 to 13, A020, answered the same day**, six findings, all
+accepted, nothing of the ECU or the converter changed by it (`audit-responses.md`).

@@ -64,7 +64,15 @@ speak against it: the capture is looked at again and again while it grows,
 so the usual 95 % would be fooled too often. *No difference* where the
 steps' 90 % interval lies inside +-`--least` per cent (the usual test that
 two things are alike). Else *not enough yet*, and about how long still.
-Under eight pairs it is always that.
+Under eight pairs it is always that. **"No difference" is said of the
+intake air the pairs ran in, and the line names it** (the audit's K02.1,
+27/12/2026): `141`'s order ran at 48 to 63 degC and says nothing of a port
+just cooled by a drive. **And it takes the pairs for independent**: on the
+five orders of `135`-`142` the differences of neighbouring pairs go
+together by -0.04 on average (-0.36 to +0.12, one of the five beyond
+chance and that one the other way), so they are; but a verdict near its
+margin is near it -- `141`'s interval reaches 4.4 of the 5, and with its
+pairs put in twos at random it passes 5 one time in six.
 
 **What it can see** (the warm stands of `94`-`132`, 353 minutes, read as if
 an order had run in them with nothing changed): with blocks of 23 to 26 s
@@ -475,8 +483,16 @@ def number(v, digits, lang, signed=False):
     return text.replace(",", " ").replace(".", ",") if lang == "cs" else text
 
 
-def last_line(diff, least, pair_min, names, lang="en"):
-    """The verdict in a line."""
+def air_of(pairs):
+    """(the lowest, the highest) intake air of the pairs, degC, or None
+    with none heard."""
+    air = [p["intake"] for p in pairs if p.get("intake") is not None]
+    return (min(air), max(air)) if air else None
+
+
+def last_line(diff, least, pair_min, names, lang="en", air=None):
+    """The verdict in a line. `air`: `air_of()` the pairs -- "no
+    difference" names the intake air it was read in."""
     verdict, more = judged(diff, least)
     if "steps" not in diff:
         return ("ZATÍM MÁLO: žádný celý pár bloků." if lang == "cs" else
@@ -489,14 +505,16 @@ def last_line(diff, least, pair_min, names, lang="en"):
     names = {"A": f"A ({names[0]})", "B": f"B ({names[1]})"}
     if lang == "cs":
         what = f"kroky B proti A {share}, IdleHealth {f(ha)} → {f(hb)}, {n} párů bloků"
+        where = "" if air is None else f", při sání {f(air[0], 0)} až {f(air[1], 0)} °C"
         return {"B": f"{names['B']} JE KLIDNĚJŠÍ: {what}.",
                 "A": f"{names['A']} JE KLIDNĚJŠÍ, B neklidnější: {what}.",
-                "none": f"ŽÁDNÝ ROZDÍL, který by stál za řeč (do {f(least, 0)} %): {what}.",
+                "none": f"ŽÁDNÝ ROZDÍL, který by stál za řeč (do {f(least, 0)} %{where}): {what}.",
                 "more": f"ZATÍM MÁLO: {what}; ještě asi {max(1, round(more * pair_min))} min."}[verdict]
     what = f"the steps of B against A {share}, IdleHealth {f(ha)} -> {f(hb)}, {n} pairs of blocks"
+    where = "" if air is None else f", at an intake air of {f(air[0], 0)} to {f(air[1], 0)} °C"
     return {"B": f"{names['B']} IS CALMER: {what}.",
             "A": f"{names['A']} IS CALMER, B rougher: {what}.",
-            "none": f"NO DIFFERENCE worth having (within {f(least, 0)} %): {what}.",
+            "none": f"NO DIFFERENCE worth having (within {f(least, 0)} %{where}): {what}.",
             "more": f"NOT ENOUGH YET: {what}; about {max(1, round(more * pair_min))} min more."}[verdict]
 
 
@@ -625,7 +643,7 @@ def report(paths, drop=DROP_S, least=LEAST, each=False, lang="en", out=sys.stdou
         print(line, file=out)
     whole = [(blocks, s) for _, blocks, s in orders if blocks > 1]
     pair_min = 2 * sum(s for _, s in whole) / sum(b for b, _ in whole) / 60 if whole else 2.0
-    print(last_line(diff, least, pair_min, names, lang), file=out)
+    print(last_line(diff, least, pair_min, names, lang, air_of(pairs)), file=out)
     return judged(diff, least)[0]
 
 

@@ -94,6 +94,13 @@ maintainer decides; a disputed finding keeps both views until he does.
 | A019.2 | accepted; **the four held-out captures are what the models were developed on** (added here); **on the new ones the hybrid's touch holds, the cell's 11 % after five seconds is not shown and the cell drifts at release 13's hot idle** | 27/12/2026 | `lab/held.py` (`FROZEN`, `speed`, `touch`; S1, S2), `lab/held.json`, `lab/engine.py` (`missed`), `lab/test_held.py`; `lab/README.md` *Step 3*, *Held to captures they never saw*; `docs/proposals.md` F15 |
 | A019.3 | accepted; **on release 13's stops the burn's network is worth no more than a line of three numbers** | 27/12/2026 | `lab/held.py` (`burn`, `Controller`, `order`; B1, B2), `lab/held.json`, `lab/test_held.py`; `lab/README.md` *Step 5*, *Held to captures they never saw*; `open.md` S1 *The probe's threshold tried* |
 | R6 (release 6 and C14's evening, forty findings) | **all accepted** — X04.4 in part, X01.2 as a limit; the tools put right (R02.1, E03.1, E03.2, X04.1–X04.4, X05.1, X05.2, E08.1, D01.1, D02.1, D02.2, E09.1, E09.2, E07.1, X03.1); **nothing changed in the ECU or the converter** (E02.1 → C62, X01.1 and X02.1 → E13); C14's readings narrowed | 27/12/2026 | `tools/livepage.py`, `livepage.html`, `ecufuel.py`, `ecuclear.py`, `probecyl.py`, `framecheck.py`, `aftercapture.py`, `displaylog.py`, `swellscan.py`, `changecheck.py` (`high_look`), `captures.csv`; `ecu/flash_m59.py`, `writewatch.py`, `sparkmap.py`, `cylfuel.py`, `test_tel_releases.py`, `README.md`; the tests of each; `open.md` S1 *What the audit narrowed in it*, S4; `docs/proposals.md` C62, E13 |
+| A020 K01.1 | accepted | 27/12/2026 | `ecu/m59tel.py` (`display_fours`), `ecu/test_m59tel.py`; `display.csv` (27/12's row) |
+| A020 K01.2 | accepted; **one window in a thousand on the car's own evaluations** | 27/12/2026 | `ecu/cylfuel.py` (`trim_replay`'s words) |
+| A020 K02.1 | accepted; **the pairs are not dependent, the verdict is near its margin and a hot stop's** | 27/12/2026 | `tools/abtest.py` (`air_of`, the verdict's line), `tools/test_abtest.py`; `open.md` *Where it stands*, S1 *The injection's end closed*; `docs/proposals.md` C60 |
+| A020 K03.1 | accepted; the text had it, the interval added | 27/12/2026 | `open.md` S4 *Release 13's drive* |
+| A020 K03.2 | accepted; **16, by one selection now kept in the tool** | 27/12/2026 | `tools/closedflag.py` (`steady`), `tools/test_closedflag.py`; `open.md` S4 *Release 12's drive*, *Release 13's drive* |
+| A020 K04.1 | accepted | 27/12/2026 | `open.md` *Where it stands*, S4 *Release 13's drive* |
+| A020, beside the findings (the predictions' commits, the line's three coefficients, the label and the bytes) | accepted | 27/12/2026 | `open.md` S1 *What made release 13's stops calmer* |
 
 ---
 
@@ -3288,3 +3295,274 @@ to 13.
   which `cylfuel.py stops` already leaves out; and the session's commit
   naming F's bytes in the wrong order — they are 130 / 128 / 130 / 128 in
   the firing order, as every status of `113` says.
+
+---
+
+## A020 — What changed from release 6 to release 13 (the audit's [`A020-R13.md`](../audit/engine-health/A020-R13.md) and `r13/`, six findings, K01.1 to K04.1; reviewed at `17795e0`, canfuel `96ba594`; answered 27/12/2026)
+
+**All six accepted** — two of them (K03.1, K04.1) as what the text already
+said, with the pull's count added; one (K03.2) a figure of this side's
+that two scratch scripts had given two ways, now a tool's. The review
+grants nothing for the car and asks nothing of it, and **nothing in the
+ECU or in the converter is changed by it**. It is the first review of the
+images written while the auditor was away (releases 7 to 13, 22/12 to
+26/12).
+
+**How it was checked.** Its four scripts, read-only (`python3 -I -B`, the
+paths given, the output to the scratchpad; SciPy for K02 there too), on
+the tree as reviewed — `main` differs from `17795e0` in the audit's own
+files and one line of `CLAUDE.md` — and canfuel at `96ba594`, its `main`:
+**every one ran and gave the figures the review quotes** (K01: the seven
+links, 392 / 444 / 1,045 legal fours, 18,816 / 37,296 / 125,400 decisions,
+798 numbers and 19 at most; K02: the five orders to the digit; K03: the
+table by row and intake air; K04: the pulls, the orders by which block
+came first, 42 fours and 40 numbers). Then each finding from this side:
+the project's own tools where they read the thing (`ecuframe.py --knocks`
+on `136` and `140`, `abtest.py`'s pairs, `closedflag.py`'s rows,
+`m59tel.cylconfig` and `Trim8`), and arithmetic of this side's own on
+top, not the audit's.
+
+**What the review says beside its findings, and what this side has for
+it.**
+- *"The review did not independently verify preregistration
+  timestamps."* The repository does: release 12's predictions for the
+  order of `135` (the steps 10 to 14 % smaller) are in `plan.md` at
+  [`860eeb9`](https://github.com/PoJD/aqyecu/commit/860eeb9), 25/12 01:43
+  UTC, and `133`–`135` reached it at
+  [`c28ec5a`](https://github.com/PoJD/aqyecu/commit/c28ec5a), 03:43 UTC;
+  release 13's eight "=" for the drive, "under 3 %" for the injection's
+  end and "0.07 to 0.5 %" for the probe's threshold at
+  [`99cb02f`](https://github.com/PoJD/aqyecu/commit/99cb02f) and
+  [`36cd00f`](https://github.com/PoJD/aqyecu/commit/36cd00f), 26/12 09:05
+  and 11:33 UTC, and `139`–`142` at
+  [`3db2030`](https://github.com/PoJD/aqyecu/commit/3db2030), 22:09 UTC.
+  A commit's time is its author's clock, which is all a repository has.
+- *All eight predictions for `140` allowed "unchanged", and the grade's
+  31.4 → 22.7 scores z −0.67.* So it is, and the reading says so: "none
+  moved past what one drive shows", "what it may not be read as: the
+  image shown calmer than release 12" (`open.md` S1, *Release 13's stop*).
+  **And the next drive bears the caution out** (*the owner*, 27/12, the
+  MFD in: the idle of about 21 not seen again — DrvHealth 35 over 19
+  minutes of warm idle, the trim begun from the image's own four after
+  the converter's gestures; `open.md` S1, the same place).
+- *The line through release 12's five stops has three coefficients: two
+  degrees of freedom are left.* Accepted; "each stop within 0.6 of it"
+  is the fit's own residual and no test of the line, and the ± on
+  release 13's distances from it are its windows' scatter, not the
+  line's. Said in `open.md` S1, *What made release 13's stops calmer*.
+  The section already ends in "none shown" for each of its four
+  candidates.
+- *A release label alone cannot verify installed bytes; release 13 had
+  three builds under one number.* So it is: the number on 0x6B2 is the
+  recipe's, by the rule that it goes up only when the last one is in the
+  car. What ties the car to the bytes is the write: `flash_m59.py`
+  writes only an image whose SHA-256 has the gate's verdict, and the
+  session's commit names it (`19f75bf9…3ce9`, 26/12 20:35, `3db2030`).
+- *The four's sum of 528 and the bytes' bounds "do not establish equal
+  delivered fuel"; a partial window can survive a loop interruption.*
+  Both so. Nothing here takes the bytes for the fuel delivered: level by
+  the crank is not level by the probe (`open.md` S1, *Release 13's stop*,
+  *The mixture inside the pairs*). The trim's sums are in the kept RAM
+  and outlive a stop by design, without a check of their own — R6 E02.1's
+  ground, `docs/proposals.md` C62.
+- *`135`: the predicted fewer misses lack support.* As the reading has
+  it (`open.md` S3, *The roughness under the last tooth's law*): the
+  desk had said fewer and the car counted no fewer; the counts are no
+  yardstick across the law.
+- *`142`: +0.075 points, under the two models' +0.42 and +0.53.* As the
+  reading has it since A019.3 (`open.md` S1, *The probe's threshold
+  tried*, "link by link").
+
+### A020 K01.1 — The display's number can stand for up to 19 fours: **accepted**
+
+*The finding*: with release 13's reach of six and the converter's 9.1 (a
+1 or a 9 for four steps and more), the 1,045 fours the trim may stand on
+have 798 numbers, up to 19 fours to one.
+
+*Checked*: counted anew with this side's own encoding, held to
+`m59tel.cylconfig` on every four — **1,045 fours, 798 numbers; 648 fours
+have a number of their own, 397 share one** (88 numbers stand for two
+fours, 59 for three, one for six, and 9911 and 9119 for nineteen each).
+**Which share**: every four with two and more bytes past four steps (247)
+and 150 that read like one of them. **By the number**: one with a single
+digit at 1 or 9, or none, names its four — the other three are exact and
+the kept sum gives the fourth, the rule canfuel's `frames.md` has ("the
+digits' sum does"); of the 270 numbers with two and more such digits 150
+stand for several, the digits adding to 20 all the same, which
+`frames.md`'s own example shows (9515 is +4 −4, +5 −5 and +6 −6). **On `140`** (0x6B2, 17,899 statuses):
+42 fours, 40 numbers — 129 / 125 / 136 / 138 and 129 / 127 / 136 / 136
+both 6149, 130 / 125 / 136 / 137 and 130 / 126 / 136 / 136 both 7149; a
+quarter of the statuses stood on a four whose number another legal four
+shares, and half on a four with a byte past four steps. `141` and `142`:
+six and two fours, each its own number. **Nobody saw those digits**: a
+capture has the MFD out, and the converter was 9.0 that evening.
+
+*Where it stands in the readings*: nothing read of release 13's trim
+came from the display — every four, every "at its reach" and every "no
+byte at its reach for ten minutes" in `open.md` is 0x6B2's, off the
+captures. The first number photographed on 9.1 is the night's of 27/12,
+**8158**: one digit at 1, and so the one four 131 / 125 / 137 / 135 —
+cylinder 2 at its reach.
+
+*Applied*: **`m59tel.display_fours(number, own, reach)`** gives every
+four of the trim's a number can stand for, and its words say when a
+number names its four and when it does not; `ecu/test_m59tel.py` holds
+the counts above. A display's row in `display.csv` names the four only
+where that list has one entry (27/12's does). canfuel's `frames.md` is
+not changed from here: its example is right and its sentence one clause
+too wide; for the next commit there.
+
+### A020 K01.2 — The replay in fractions can miss a step of release 13's rule: **accepted**
+
+*The finding*: R6 E02.2 holds for the rule of 64 evaluations and half a
+unit too — 64 evaluations of 125, −2, 100, 100 (256ths of a unit) stand
+127/256 apart for `cylfuel.trim_step` and 2,048 counts apart for the ECU,
+which steps.
+
+*Checked*: its case run on `m59tel.Trim8` and `cylfuel.trim_step` — as it
+says. **How often on the car**, which the review leaves unknown: every
+evaluation of `136`, `137` and `140` to `142` with all four cylinders
+heard, in windows of 64 (2,100 of them; not the ECU's own windows, whose
+beginnings a capture does not carry), the gap by `trim_count` with the
+targets' 1,229 against the gap in fractions: **79 windows within a
+sixty-fourth of a unit of one of the three thresholds, 2 decided
+otherwise — one in a thousand.**
+
+*Applied*: `cylfuel.trim_replay`'s words name the floor of both rules,
+the review's case and that count. What `open.md` says the trim did on
+releases 11 to 13 is 0x6B2's steps, not the replay's; the replay is used
+to ask what another centre or rule would have done, and a step in a
+thousand is under what it is trusted to.
+
+### A020 K02.1 — "No difference" on `141` is near its margin, and is a hot stop's: **accepted**
+
+*The finding*: `141`'s 90 % interval of the steps, [−4.40, +3.26] %,
+becomes [−5.14, +4.00] with neighbouring pairs put in twos and [−3.67,
++2.53] in fours; all 32 pairs ran over 45 °C of intake air; five pairs
+under 30 °C exist, all `138`'s. Neither an unconditional null nor the
+first stop's gain follows.
+
+*Checked* (`abtest.py`'s pairs, this side's arithmetic): the intervals
+as it has them. **Are the pairs of an order dependent?** The differences
+of neighbouring pairs go together by +0.07 on `141` (shuffled: p 0.70),
++0.12, −0.08 and +0.04 on `137`, `138` and `142`, and −0.36 on `135` (p
+0.04, the other way: neighbours part); the five's mean −0.04. **No
+dependence that would widen the error** — on `135` it is narrower in
+twos. What the twos show on `141` is a verdict near its margin: the tool
+says "no difference" at 4.40 for a limit of 5, and with its pairs put in
+twos *at random* the interval passes 5 in 16 % of 4,000 tries. On `142`
+(3.76) in none.
+
+*Where the text stood*: the cool air was already kept open — *What made
+release 13's stops calmer* ("hardly ever under 30 °C"), the order in the
+plan (`plan.md`, *Next — the earlier injection tried in cool air*), C60's
+warning — **but two sentences said more than that**: *Where it stands*
+had "nothing gained, nothing lost, cold or hot", and *The injection's
+end closed* "hot and cold both now", where "cold" was one cold start
+that counted no misfire, not an order.
+
+*Applied*: both sentences say hot air now, and the section says for what
+it is closed — a heat-soaked stop — with the cool air open until the
+plan's order.
+**`abtest.py`'s verdict names the intake air it was read in** ("NO
+DIFFERENCE … within 5 %, at an intake air of 48 to 63 °C"), its words
+say what the pairs' independence rests on and how near `141` stands
+(`tools/test_abtest.py`). `docs/proposals.md` C60 and the entry under
+*Declined, settled or tried* the same.
+
+### A020 K03.1 — Release 13's step back has no cold second, and the row above it is over the limit in cold air: **accepted; the text had it**
+
+*The finding*: on `140` no full throttle at 4,800–5,300 rpm in air under
+12 °C; at 5,300–5,900 rpm 2 knocks in 26.4 s there, 0.76 a 10 s for the
+owner's 0.3.
+
+*Checked*: `ecuframe.py --knocks` on both captures — `136` 174.5 s and 17
+knocks under 12 °C at 4,800–5,900 rpm, `140` 26.4 s and 2, the rows as
+the review's table; its Poisson intervals by hand (2 in 26.4 s: 0.09 to
+2.74 a 10 s; the two drives' 8 in 81.7 s: 0.42 to 1.93).
+
+*Where the text stood*: `open.md` S4, *Release 13's drive*, has the table
+with "**0 s**" under 12 °C, "the step back is in force and not judged",
+and the row at 5,600 rpm as C59. *Applied*: the interval beside the
+rate — **on `140` alone the cold seconds can say neither "over his
+limit" nor "under it"**; it is the two drives together that stand over
+it. **What the owner has decided since** (27/12, a night's pulls on the
+display, cylinder 3 once in each long one after the first two): the
+knock as it is is acceptable to him and is watched; no step back is
+planned (`open.md` S4; C59 closed in `docs/proposals.md`). That is his
+word on the car, not a reading the review asked for.
+
+### A020 K03.2 — Cylinder 4's baseline at a light load reads 15 and 16: **accepted**
+
+*The finding*: `open.md` gave `136`'s counts on 4 at a steady light load
+as 15 in one place and 16 in 469 s in another.
+
+*Checked*: both were scratch scripts' and neither is kept. Rebuilt from
+the words of the selection — a steady open pedal, `A6` 22–48, 1,800 rpm
+and over, the car moving — with the one thing they do not say, how long
+the closed throttle's flag has to have been clear: **at one second, `136`
+gives 16 counts on 4 in 469 s and `140` 1 in 239 s, the later reading's
+figures to the second**; at two seconds 15 in 445 s, at 0.6 s 17 in 484,
+at 0.4 s 18 in 495. No bound of the load's band changes the count. So
+the 16 stands, and the 15 was the other script's longer wait.
+
+*Applied*: **the selection is `closedflag.py`'s now** (`steady()`:
+`STEADY_S`, `LIGHT_LOAD`, `LIGHT_RPM`; a line of every report, and under
+`--flips` every count with its engine speed, load and the seconds the
+flag had been clear — the event list the review asks to be kept), so
+`aftercapture.py` prints it for every drive. `tools/test_closedflag.py`
+holds `136`'s 16 in 469 s. **The pooled figures are read again by it**
+and replace the old ones in `open.md` S4: before the four steps went
+(`97`–`120`, twelve drives) 5 counts on 4 in 1,282 s, 0.23 a minute;
+with them gone (`128`–`137`, seven drives) 24 in 898 s, 1.6 a minute, 16
+of them `136`'s; on release 13 (`140`) 1 in 239 s. The text had 5 in 838
+s on six drives and 22 in 836 s on five: the same picture, drives and
+seconds that cannot be named again.
+
+*What stays as the review has it*: the roughness did not follow (1.00
+for 1.02 where 0.8 to 0.9 was predicted), and four minutes with one
+count say little; `open.md` says both.
+
+### A020 K04.1 — Both of release 13's cold knocks at the top are one pull's: **accepted**
+
+*The finding*: the 26.4 s and the two rises of `140` at 5,300–5,900 rpm
+under 12 °C are one continuous pull; `136`'s six there are two pulls' of
+four (0, 0, 2, 4).
+
+*Checked*: `ecuframe.py --knocks`' own list — `140`: cylinder 3 at
+1,625.9 s and 2 at 1,627.8 s, 73.4 and 75.2 s into the same pull in 5th,
+5,818 and 5,862 rpm, 10 °C; `136`: 2,200.0 and 2,208.1 s in one pull,
+3,921.2 to 3,948.7 s (four) in another. As it says. Its matched cells
+(0.23 s against 0.04 s in common) are too little to read, as it also
+says.
+
+*Applied*: `open.md` S4, *Release 13's drive*, says that the cold seconds
+at 5,300–5,900 rpm are one pull's last 26 s with two knocks 1.9 s apart,
+and `136`'s six two pulls'; *Where it stands* and C59's entry the same.
+A rate from one pull is that pull's.
+
+### What stays open — the review's list, and it stands
+
+No cold second of the row at 5,000 rpm on its step back; no second pull
+in cold air at 5,300–5,900 rpm on release 13 on a capture; what made
+`140`'s stop calm (the earlier injection in cool air is the one
+candidate an order can isolate, and it is in the plan; the loop's jump
+and the quicker trim have no setting to switch); cylinder 4's roughness
+at a light load, which two steps of fuel did not move. **"Score fresh
+independent stops against fixed predictions before combining them with
+this evening"**: the plan's order has its prediction written (one chance
+in three that it is the injection; `plan.md`, *The earlier injection in
+cool air*), and `lab/held.py` refuses a model's score on captures older
+than its weights (A019). **"Preserve individual event lists, raw factors
+and pull boundaries"**: the fixtures keep 0x6B2's four at every status;
+`ecuframe.py --knocks` prints each knock with its second, cylinder, engine
+speed, load, gear, seconds into the pull and intake air; `closedflag.py
+--flips` now prints each count at a light load the same way (K03.2).
+
+**The first drive since** (27/12, the MFD in, no capture, the owner's):
+DrvHealth 35 where `140` reads 29 by the same rule, Knocks 4 over an hour
+of long pulls, and his word that the knock as it is is acceptable and
+watched — `open.md` S1, *Release 13's stop*, S4, *The night's pulls on the
+display*. A display's drive, so no evidence of the kind this review asks
+for; it is named here because it is the first thing after the evening
+the review warns against reading alone, and it did not repeat it.

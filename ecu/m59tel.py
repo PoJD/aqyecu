@@ -131,6 +131,7 @@ Standard library only.
 import argparse
 import collections
 import contextlib
+import itertools
 import os
 import sys
 
@@ -2840,6 +2841,42 @@ def display_exact(four, own=None):
     four, own = tuple(four), tuple(own or DISPLAY_B)
     return len(four) == 4 and all(abs(v - b) <= DISPLAY_REACH
                                   for v, b in zip(four, own))
+
+
+def display_fours(number, own=None, reach=None):
+    """Every four the trim may stand on that the display shows as
+    `number`, each in the firing order (1, 3, 4, 2): `trim_near` the
+    image's `own` within `reach` steps (the rule's, as `trim_near`'s) and
+    reading that number. **One: the number names its four. Several: it
+    does not, and nothing on the display tells them apart** (the audit's
+    K01.1, 27/12/2026): with release 13's six steps 1,045 fours have 798
+    numbers; a number with one digit at most at 1 or 9 names its four, the
+    other three being exact and the kept sum giving the fourth (8158 is
+    +3 -6 0 +3), but 397 fours share a number -- where a 1 and a 9 stand
+    together the two can go further out by the same step and the digits
+    add to 20 all the same (9515 is +4 -4, +5 -5 and +6 -6; 9911 and 9119
+    stand for 19 fours each): 150 of the 270 numbers with two and more
+    such digits. To a reach of four
+    every number is one four's. Only the trim's own fours are counted: a
+    SAVE's or a SET's need not add up to the image's, and of those a
+    number with a 1 or a 9 in it says less still. The bytes themselves are
+    0x6B2's, on a capture."""
+    own = tuple(own or DISPLAY_B)
+    reach = trim_rule().reach if reach is None else reach
+    digits = [int(ch) for ch in f"{number:04d}"]
+    if len(digits) != 4 or not all(1 <= d <= 9 for d in digits):
+        return []
+    d1, d2, d3, d4 = digits
+    spans = []
+    for d, b in zip((d1, d3, d4, d2), own):
+        if d == 1:
+            spans.append(range(b - max(reach, DISPLAY_REACH), b - DISPLAY_REACH + 1))
+        elif d == 9:
+            spans.append(range(b + DISPLAY_REACH, b + max(reach, DISPLAY_REACH) + 1))
+        else:
+            spans.append((b + d - 5,))
+    return [f for f in itertools.product(*spans)
+            if trim_near(f, own, reach) and cylconfig(f, own) == number]
 
 
 def request6(op, four, number):

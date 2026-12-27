@@ -301,7 +301,24 @@ class ByTheIntakeAir(unittest.TestCase):
             self.assertRegex(lines[-1], "^(NO DIFFERENCE|NOT ENOUGH YET)")
             plain = io.StringIO()
             abtest.report([path], out=plain)
-            self.assertNotIn("intake", plain.getvalue())
+            self.assertNotIn("by the intake air", plain.getvalue())
+
+    def test_no_difference_names_the_intake_air_it_was_read_in(self):
+        """The audit's K02.1: an order run hot says nothing of a cool port."""
+        diff = {"steps": (2.37, 2.36, -0.0135, 0.0535, 32), "health": (21.3, 21.2, -0.06, 1.21, 32)}
+        self.assertEqual(abtest.judged(diff)[0], "none")
+        line = abtest.last_line(diff, 5.0, 0.76, ["tooth48", "tooth48+early30"], air=(48.2, 63.4))
+        self.assertRegex(line, r"^NO DIFFERENCE worth having \(within 5 %, at an intake air of "
+                               r"48 to 63 °C\): the steps of B against A −0\.6 % ± 4\.6")
+        czech = abtest.last_line(diff, 5.0, 0.76, ["a", "b"], "cs", air=(48.2, 63.4))
+        self.assertIn("(do 5 %, při sání 48 až 63 °C)", czech)
+        self.assertIn("(within 5 %):", abtest.last_line(diff, 5.0, 0.76, ["a", "b"]))
+        self.assertEqual(abtest.air_of([{"intake": 48.2}, {"intake": None}, {"intake": 63.4}, {}]),
+                         (48.2, 63.4))
+        self.assertIsNone(abtest.air_of([{"intake": None}, {}]))
+        # a calmer setting's line is as it was: it is said of the stop it was read in
+        calm = {"steps": (3.02, 2.56, -0.458, 0.037, 32), "health": (38.8, 28.7, -10.1, 0.86, 32)}
+        self.assertNotIn("intake", abtest.last_line(calm, 5.0, 0.76, ["0", "tooth48"], air=(20, 40)))
 
 
 class TheRules(unittest.TestCase):

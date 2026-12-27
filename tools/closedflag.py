@@ -46,7 +46,15 @@ For each capture, **moving** (`MOVING_KMH` and over, the engine over
   does. A pedal let go leaves the load `A6` at 6 to 21; **a cut over
   `HELD_LOAD` is at a pedal still held**, the flag set by the lever just
   resting on the idle actuator -- the driver feels the engine go
-  (refuted.md D19).
+  (refuted.md D19);
+* **the ECU's misfire counts at a steady open pedal and a light load**
+  (a capture with 0x6B0): the flag clear for `STEADY_S` and more, `A6`
+  in `LIGHT_LOAD`, `LIGHT_RPM` and over -- the seconds of it and the
+  counts by cylinder, where cylinder 4 pays for the fuel taken from it
+  (open.md S4, *Release 12's drive*). **One selection, kept here** (the
+  audit's K03.2, 27/12/2026: two scratch scripts had given `136` 15 and
+  16); `--flips` lists every count with its engine speed, load and the
+  seconds the flag had been clear.
 
     python tools/closedflag.py FILE...           a block a capture, and the captures together
     python tools/closedflag.py FILE... --flips   every flip in an episode too: time, speed, load, the spark each side; and every fuel cut
@@ -88,6 +96,9 @@ CELLS_LOAD = (26, 48)
 AFTER_FLIP_S = 0.6        # a count this soon after a flip follows it
 CUT_RPM = 1100.0          # over the speed the fuel comes back at, less a margin
 HELD_LOAD = 22            # A6 at a cut over this: the pedal is held
+STEADY_S = 1.0            # the flag clear this long: a steady open pedal
+LIGHT_LOAD = (22, 48)     # A6 from the first to under the second: a light load
+LIGHT_RPM = 1800.0        # and the engine at this speed or over
 
 
 def floor_of(rows):
@@ -227,6 +238,44 @@ def counts(rows, turns, tel):
     return moving, after
 
 
+def steady(rows, floor, tel):
+    """(seconds, [(t, cylinder, rpm, A6, the seconds the flag had been
+    clear)]) at a steady open pedal and a light load with the car moving:
+    the flag clear for `STEADY_S` and more -- since its last turn, or the
+    capture's first frame --, 0x6B0's load `A6` (the last one, no older
+    than a second) in `LIGHT_LOAD`, the engine at `LIGHT_RPM` or over. A
+    frame's time counts for `GAP_S` at most; a count belongs to the frame
+    last before it."""
+    load = [(r.t, r.fields["load"]) for r in tel if "load" in r.fields]
+    load_t = [t for t, _ in load]
+    times = [r[0] for r in rows]
+    inside, seconds = [], 0.0
+    last, prev = None, None
+    for i, r in enumerate(rows):
+        closed = r[2] <= floor + FLOOR_OVER
+        if closed != prev:
+            last, prev = r[0], closed
+        k = bisect.bisect_right(load_t, r[0]) - 1
+        a6 = load[k][1] if k >= 0 and r[0] - load_t[k] < 1.0 else None
+        ok = (not closed and r[0] - last >= STEADY_S and r[7] >= MOVING_KMH
+              and r[1] >= LIGHT_RPM and a6 is not None
+              and LIGHT_LOAD[0] <= a6 < LIGHT_LOAD[1])
+        inside.append((a6, r[0] - last) if ok else None)
+        if ok and i:
+            seconds += min(r[0] - times[i - 1], GAP_S)
+    found = []
+    for t, c in misfthreshold.rises(tel):
+        j = bisect.bisect_right(times, t) - 1
+        if j >= 0 and inside[j]:
+            found.append((t, c, rows[j][1], inside[j][0], inside[j][1]))
+    return seconds, found
+
+
+def by_cylinder(found):
+    """`steady()`'s counts as (cylinder 1's, 2's, 3's, 4's)."""
+    return tuple(sum(c == n for _, c, *_ in found) for n in (1, 2, 3, 4))
+
+
 def band(v, edges):
     for a, b in zip(edges, edges[1:]):
         if a <= v < b:
@@ -250,12 +299,13 @@ def read(path):
            "moving_min": moving / 60.0, "flips": len(turns),
            "chatter": len(chat), "episodes": count, "turns": turns,
            "in_chatter": set(chat), "sides": None, "counts": None,
-           "cuts": None}
+           "cuts": None, "steady": None}
     if any(f.can_id in (m59tel.CAN_ID2, ecuframe.busframes.FAST) for f in frames):
         tel, _, second = ecuframe.read_both(path, frames)
         out["sides"] = sides(rows, floor, turns, tel, second)
         out["counts"] = counts(rows, turns, tel)
         out["cuts"] = cuts(rows, floor, tel)
+        out["steady"] = steady(rows, floor, tel)
     return out
 
 
@@ -290,6 +340,15 @@ def cut_line(found, minutes, out):
           file=out)
 
 
+def steady_line(seconds, found, out):
+    n = by_cylinder(found)
+    rate = f"; cylinder 4 {60.0 * n[3] / seconds:.2f} a minute" if seconds >= 60.0 else ""
+    print(f"    a steady open pedal at a light load (the flag clear {STEADY_S:g} s and more, "
+          f"A6 {LIGHT_LOAD[0]}-{LIGHT_LOAD[1]}, {LIGHT_RPM:,.0f} rpm and over): {seconds:.0f} s, "
+          f"the ECU's misfire counts on 1 / 2 / 3 / 4 {n[0]} / {n[1]} / {n[2]} / {n[3]}{rate}",
+          file=out)
+
+
 def report(caps, show_flips=False, out=sys.stdout):
     pooled = []
     for c in caps:
@@ -309,6 +368,8 @@ def report(caps, show_flips=False, out=sys.stdout):
         print(f"    the ECU's misfire counts with the car moving: {c['counts'][0]}, "
               f"{c['counts'][1]} of them within {AFTER_FLIP_S} s after a flip", file=out)
         cut_line(c["cuts"], per, out)
+        if c.get("steady"):
+            steady_line(*c["steady"], out)
         pooled += c["sides"]
         if show_flips:
             by_t = {s[0]: s for s in c["sides"]}
@@ -326,6 +387,11 @@ def report(caps, show_flips=False, out=sys.stdout):
                       f"{kmh:4.0f}  {a6 if a6 is not None else '-':>3}"
                       f"{'   the pedal held' if a6 is not None and a6 > HELD_LOAD else ''}",
                       file=out)
+            print("    every count at a steady open pedal and a light load:"
+                  "      t   cyl    rpm   A6   flag clear, s", file=out)
+            for t, cyl, rpm, a6, stood in (c.get("steady") or (0, []))[1]:
+                print(f"                {t:8.2f}     {cyl}  {rpm:5.0f}  {a6:>3}   {stood:7.2f}",
+                      file=out)
     if len(caps) > 1 and pooled:
         moving = sum(c["moving_min"] for c in caps)
         print(f"together: {len(caps)} captures, {moving:.0f} min moving, "
@@ -339,6 +405,9 @@ def report(caps, show_flips=False, out=sys.stdout):
         read_ = [c for c in caps if c["cuts"] is not None]
         cut_line([x for c in read_ for x in c["cuts"]],
                  sum(c["moving_min"] for c in read_), out)
+        light = [c["steady"] for c in read_ if c.get("steady")]
+        if light:
+            steady_line(sum(s for s, _ in light), [x for _, found in light for x in found], out)
 
 
 def main(argv=None):

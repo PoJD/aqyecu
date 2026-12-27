@@ -153,6 +153,48 @@ class Counts(unittest.TestCase):
         self.assertEqual(closedflag.counts(rows, turns, []), (0, 0))
 
 
+class Steady(unittest.TestCase):
+    """The counts at a steady open pedal and a light load (the audit's
+    K03.2: one selection, kept in the tool)."""
+
+    @staticmethod
+    def page3(t, n, cyl=4):
+        return ecuframe.Row(t, 0, 3, {f"misf{c}": n if c == cyl else 0 for c in (1, 2, 3, 4)})
+
+    def test_a_count_is_taken_a_second_after_the_flag_cleared_at_a_light_load(self):
+        # closed to 2 s, open from then on: steady from 3 s
+        rows = drive([(2, 35), (4, 60)], rpm=2200.0)
+        tel = ([ecuframe.Row(t / 2 + 0.004, 0, 0, {"load": 36}) for t in range(12)]
+               + [self.page3(1.0, 0), self.page3(2.5, 1), self.page3(4.0, 2), self.page3(5.0, 3)])
+        tel.sort(key=lambda r: r.t)
+        seconds, found = closedflag.steady(rows, 35, tel)
+        self.assertAlmostEqual(seconds, 3.0, places=1)
+        self.assertEqual([(t, c, a6) for t, c, _, a6, _ in found], [(4.0, 4, 36), (5.0, 4, 36)])
+        self.assertAlmostEqual(found[0][4], 2.0, places=1)       # the flag clear for two seconds
+        self.assertEqual(closedflag.by_cylinder(found), (0, 0, 0, 2))
+
+    def test_the_load_the_speed_and_a_moving_car_bound_it(self):
+        counts = [self.page3(1.0, 0), self.page3(4.0, 1)]
+        for rpm, kmh, load, n in ((2200.0, 50.0, 36, 1), (2200.0, 50.0, 22, 1),
+                                  (2200.0, 50.0, 48, 0), (2200.0, 50.0, 21, 0),
+                                  (1700.0, 50.0, 36, 0), (2200.0, 0.0, 36, 0)):
+            rows = drive([(6, 60)], rpm=rpm, kmh=kmh)
+            tel = sorted([ecuframe.Row(t / 2 + 0.004, 0, 0, {"load": load}) for t in range(12)]
+                         + counts, key=lambda r: r.t)
+            seconds, found = closedflag.steady(rows, 35, tel)
+            self.assertEqual(len(found), n, (rpm, kmh, load))
+            self.assertEqual(seconds > 0, bool(n), (rpm, kmh, load))
+        # no load heard within a second: nothing is read
+        rows = drive([(6, 60)], rpm=2200.0)
+        self.assertEqual(closedflag.steady(rows, 35, counts), (0.0, []))
+
+    def test_the_report_says_the_seconds_and_the_counts_by_cylinder(self):
+        out = io.StringIO()
+        closedflag.steady_line(240.0, [(1.0, 4, 2200.0, 36, 5.0)], out)
+        self.assertIn("240 s", out.getvalue())
+        self.assertIn("1 / 2 / 3 / 4 0 / 0 / 0 / 1; cylinder 4 0.25 a minute", out.getvalue())
+
+
 class Cuts(unittest.TestCase):
     @staticmethod
     def with_b1(rows, spans):
@@ -208,6 +250,8 @@ class OnTheCar(unittest.TestCase):
         self.assertEqual(sorted(cells)[len(cells) // 2], 0.0)
         self.assertEqual(sum(abs(s) >= 6.0 for s in cells), 1)
         self.assertEqual(cap["counts"], (21, 19))
+        self.assertEqual((round(cap["steady"][0]), closedflag.by_cylinder(cap["steady"][1])),
+                         (43, (0, 0, 0, 0)))
         held = closedflag.held(cap["cuts"])
         self.assertEqual((len(cap["cuts"]), len(held)), (31, 11))
         self.assertTrue(all(23 <= c[5] <= 28 for c in held))
@@ -222,15 +266,29 @@ class OnTheCar(unittest.TestCase):
         self.assertEqual((cap["floor"], cap["flips"], cap["chatter"], cap["episodes"]),
                          (35, 1286, 1120, 33))
         self.assertEqual(cap["counts"], (16, 12))
+        self.assertEqual((round(cap["steady"][0]), closedflag.by_cylinder(cap["steady"][1])),
+                         (181, (0, 0, 0, 1)))
         self.assertEqual((len(cap["cuts"]), closedflag.held(cap["cuts"])), (28, []))
         self.assertLessEqual(max(c[5] for c in cap["cuts"]), 22)
         stood = sorted(c[2] for c in cap["cuts"])
         self.assertGreater(stood[len(stood) // 2], 1.5)
 
+    def test_136_counts_sixteen_on_cylinder_4_at_a_light_load(self):
+        """Release 12's drive, four steps of fuel off cylinder 4 at a
+        light load: sixteen counts on it in 469 s and none on the others
+        (open.md S4, *Release 12's drive*; the audit's K03.2 -- a second
+        script had 15)."""
+        cap = closedflag.read(os.path.join(FIXTURES, "136_tel9r12drive_z1.txt"))
+        seconds, found = cap["steady"]
+        self.assertEqual((round(seconds), closedflag.by_cylinder(found)), (469, (0, 0, 0, 16)))
+        self.assertTrue(all(a6 is not None and 22 <= a6 < 48 and stood >= 1.0 and rpm >= 1800
+                            for _, _, rpm, a6, stood in found))
+
     def test_a_capture_without_the_second_frame_has_its_flips_alone(self):
         cap = closedflag.read(os.path.join(FIXTURES, "24_mafswap_drive_z1.txt"))
         self.assertEqual((cap["floor"], cap["flips"], cap["episodes"]), (38, 147, 6))
         self.assertIsNone(cap["sides"])
+        self.assertIsNone(cap["steady"])
 
 
 if __name__ == "__main__":

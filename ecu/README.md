@@ -7455,7 +7455,17 @@ it** (canfuel's `changelog.md`; flashed after this image's write and its drive,
 *the owner's* order — `docs/engine-health/plan.md`): 7.x to 9.0 show "not known"
 for a byte five or six steps out, where 9.1 shows a 1 or a 9, and 9.0's parking
 brake asks for `tooth48` alone, where 9.1 sends the RESTORE — a gesture not made
-on this image before 9.1.
+on this image before 9.1 (tried on it 27/12, *the owner*: in order).
+**A 1 or a 9 is "four steps and more", so a number need not name its four**
+(27/12/2026, the audit's A020 K01.1): of the 1,045 fours the trim may stand on —
+each byte within six of the image's own and inside 124 to 140, the four's sum kept —
+648 have a number of their own and 397 share one; 798 numbers in all, 9911 and 9119
+standing for nineteen fours each. A number with one digit at most at 1 or 9 names its
+four (the others give that byte, the sum being kept); of the 270 with two and more,
+150 stand for several.
+`m59tel.display_fours(number, own, reach)` lists the fours a number can stand for,
+and a photographed CylConfig is put into bytes only where that list has one
+(8158, 27/12: 131 / 125 / 137 / 135). On a capture the four are 0x6B2's, exact.
 
 ## The whole ECU at the desk — `m96cpu.py`, `m59ecu.py`, built 23/12/2026
 

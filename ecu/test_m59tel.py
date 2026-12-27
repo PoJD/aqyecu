@@ -14,6 +14,7 @@ inside `tel4()` (`TELEMETRY4_PATCH`, `TELEMETRY4_PASS_PATCH`,
 `TELEMETRY4_CLEAR_PATCH`).
 """
 
+import collections
 import itertools
 import math
 import os
@@ -1026,6 +1027,39 @@ class Tel6(unittest.TestCase):
         exact = [n for f, n in zip(fours, codes) if t.display_exact(f)]
         self.assertEqual((sum(n is not None for n in codes), len(set(codes)),
                           len(exact), len(set(exact))), (17 ** 4, 5103, 5103, 5103))
+
+    def test_the_fours_a_display_number_can_stand_for(self):
+        """The audit's K01.1: with release 13's six steps a number with a
+        1 and a 9 in it is several fours'."""
+        own = (128, 137, 132, 131)                              # 128 / 131 / 137 / 132
+        fours = lambda n, reach=6: t.display_fours(n, own, reach)   # noqa: E731
+        self.assertEqual(fours(5555), [own])
+        # one byte past its digit: the digits' sum tells it (the display of 27/12)
+        self.assertEqual(fours(8158), [(131, 137, 135, 125)])  # 131 / 125 / 137 / 135
+        # a 1 and a 9: further out by the same step reads the same
+        self.assertEqual(fours(9515), [(132, 133, 132, 131), (133, 132, 132, 131),
+                                       (134, 131, 132, 131)])
+        self.assertEqual(len(fours(9911)), 19)
+        self.assertEqual(len(fours(9119)), 19)
+        # no four of the trim's: the digits do not add up
+        self.assertEqual(fours(9555), [])
+        self.assertEqual(fours(505), [])
+        # all of them: 1,045 fours, 798 numbers, 397 fours sharing one
+        legal = [f for f in itertools.product(range(124, 141), repeat=4)
+                 if t.trim_near(f, own, 6)]
+        numbers = collections.Counter(t.cylconfig(f, own) for f in legal)
+        self.assertEqual((len(legal), len(numbers), max(numbers.values()),
+                          sum(n for n in numbers.values() if n > 1)), (1045, 798, 19, 397))
+        for f in legal[::7]:
+            self.assertIn(f, fours(t.cylconfig(f, own)))
+            self.assertEqual(len(fours(t.cylconfig(f, own))), numbers[t.cylconfig(f, own)])
+        # to a reach of four every number is one four's (releases 6 to 12)
+        own12 = (131, 136, 134, 127)
+        legal = [f for f in itertools.product(range(124, 141), repeat=4)
+                 if t.trim_near(f, own12, 4)]
+        self.assertEqual(len({t.cylconfig(f, own12) for f in legal}), len(legal))
+        self.assertTrue(all(t.display_fours(t.cylconfig(f, own12), own12, 4) == [f]
+                            for f in legal[::5]))
 
     def test_the_kept_window_is_named_by_nothing_in_the_desk_image(self):
         with t.tel6():
