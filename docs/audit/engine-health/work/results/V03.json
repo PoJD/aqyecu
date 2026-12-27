@@ -1,13 +1,23 @@
 {
   "task": "V03",
   "basis": "57ec3b83b409a12d9e1869a8c5f2ad4614bfe223363b13ff8637c3b686a425be",
-  "state": "in_progress",
-  "summary": "",
-  "method": "",
-  "evidence": "",
-  "limitations": "",
-  "follow_up": "",
-  "scripts": {},
-  "findings": [],
-  "started_at": "2026-12-27T02:08:46+00:00"
+  "state": "done",
+  "summary": "Independent checks support V01's directional associations and V02's distinction between status recovery and retained learning errors. The 70° result depends on window and reference. No new operating decision.",
+  "method": "From manifest aqyecu 012cae4 run python3 -IB \"$W/scripts/V03.py\" with W the absolute work directory. Used verified public source slices and the optional argument pointing to 114 from line 330000 inclusive (same SHA-256 check as X02). Compare whole-register work differences and complex probe contrasts independently of C02/C03. Execute the public C3 wrapper alone on Cpu, stopping at direct return or map dispatch. Use Ecu6 with synthetic B, R6 metadata as E02, regular burst cycling and a new instance for retained-state checks. Read A018-tel8.md, A018-replay.py:88–118 and disagreements.md:3–11 at snapshot. Count findings by severity in all prerequisite result JSON files.",
+  "evidence": "V01, H/cylinder-fuel.csv:45–50 and H/probe-cylinders.csv:11–16. Against 109/114 respectively in points, 110 C2 +5.13/+11.55 and C3 −6.76/−9.18, 111 C1 +8.75/+2.30 and C4 −7.10/−4.66. F C3 −9.71/−12.13. 110 C1 reverses +0.79/−5.66, consistent with the common-window reversal despite unequal spans. At fixed B, C2 shifts −6.42 points, larger than 110's C2 gain against 109. Cannot isolate a set effect. See V03.1 for a scope counterexample. In the 114 suffix all 583 statuses are intact. The last of 134 TEMP B and first of 449 IMAGE (129,134,138,127) are 2356 ms apart. Agreement with the reported prior tuple cannot identify an intervening action.\nV02, ecu/m59tel.py:1087–1125,1471–1552,2247–2375. Before recovery, C3 returns 130 instead of 138 at 800 rpm in both A018-style damaged-status cases, but dispatches to map at 1480. With lost objects, burst 3 already yields whole FALLBACK and map dispatch. With valid object, 3 still returns 130 with bad integrity, 8 gives whole FALLBACK and map dispatch. Distinct test with intact status and zero batches, changing one sum bit after 255 accepted batches and completing on burst 0. 20/64 changed and survived restart, all IMAGE. Bit 26 leaves B as in control, bit 27 gives 129/137/134/128. Recovery does not validate window history.\nPre-V03 register 39 findings, 27 medium, 9 low, 3 info, zero high or critical to trace. A017.1's reported recovery and A018's pre-check caveat are compatible. No new evidence resolves earlier disagreement over historical matching, authorization or physical timing.",
+  "limitations": "High confidence in arithmetic and conditional model behavior. Whole-register data are rounded summaries, not a fresh common-window stroke reconstruction. No exact diary 59° reproduction. Shared CPU model, no private replay, factory lookup return, full capture replay, hardware timing, incidence estimate or evidence of installed bytes.",
+  "follow_up": "Preserve both B references and explicit windows in F01. Carry E02.1 separately from A018 exposure. Keep A018's conditional first-write and stationary limits unchanged.",
+  "scripts": {
+    "V03.py": "1be74a89674e9412859f351698981f236073a7099651d2076f6f7f3f6c8e0464"
+  },
+  "findings": [
+    {
+      "id": "V03.1",
+      "severity": "low",
+      "claim": "Whole-run probe separation crosses the 70° miss boundary when only first B is used.",
+      "evidence": "V03.py registers(), H/open.md:1859–1871. Subtract first, mean or last B vector from 110 and 111 before differencing angles. Rounded full runs give 71.72°, 66.32° and 60.64° respectively. C03's common windows give 58.02–61.55°.",
+      "impact": "First B alone escapes the explicit miss threshold but still falls below the 75° target floor. It cannot overturn the two-B result.",
+      "action": "Keep the two-B and common-window conclusions scoped. Report first B alone as a sensitivity check."
+    }
+  ]
 }

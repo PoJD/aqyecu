@@ -1,6 +1,6 @@
 # R6 and C14 · resume here
 
-Snapshot `tel8-r6-20261222` · 30/32 completed · 1 in progress · 0 blocked.
+Snapshot `tel8-r6-20261222` · 31/32 completed · 0 in progress · 0 blocked.
 
 Read [SPEC.md](SPEC.md) before resuming. Run from the repository root.
 
@@ -8,9 +8,9 @@ Read [SPEC.md](SPEC.md) before resuming. Run from the repository root.
 
 `python3 -I docs/audit/engine-health/work/scripts/queue.py next`
 
-**In progress · V03 · Independent challenge** · started 2026-12-27 03:08:46 CET
+**Next: F01 · Prepare consolidated review**
 
-Waiting for active tasks to finish.
+Draft FINAL.md with scope, revisions, coverage, evidence, uncertainty, dissent, risk by operating regime and follow-ups. Account for all finding IDs. Keep publication and any vehicle decision separate.
 
 [Task definitions](tasks/queue.json) · [Inputs](MANIFEST.json) · [Findings](findings/INDEX.md) · [Prior work](INVENTORY.md)
 
@@ -46,5 +46,5 @@ Waiting for active tasks to finish.
 | [X05](results/X05.json) | done | Review host confirmation and diagnostic evidence | S01, E05 |
 | [V01](results/V01.json) | done | Reconcile recorded evidence | P01, D01, D02, D03, C01, C02, C03, R01, R02, R03 |
 | [V02](results/V02.json) | done | Reconcile implementation and interfaces | S01, S02, S03, E01, E02, E03, E04, E05, E06, E07, E08, E09, X01, X02, X03, X04, X05, I01, V01 |
-| V03 | **in progress** | Independent challenge | V01, V02 |
-| F01 | waiting | Prepare consolidated review | V03 |
+| [V03](results/V03.json) | done | Independent challenge | V01, V02 |
+| F01 | ready | Prepare consolidated review | V03 |

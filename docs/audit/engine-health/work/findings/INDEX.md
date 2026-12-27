@@ -41,3 +41,4 @@ Provisional IDs only. An empty register does not establish safety.
 - [X04.4](../results/X04.json) · low · Aftercapture routing and exit status alone cannot validate a report.
 - [X05.1](../results/X05.json) · medium · An invalid or stale reply can produce a definite negative verdict or interrupt reporting.
 - [X05.2](../results/X05.json) · medium · An agreed fault count does not establish a complete record of the evidence subject to loss.
+- [V03.1](../results/V03.json) · low · Whole-run probe separation crosses the 70° miss boundary when only first B is used.
