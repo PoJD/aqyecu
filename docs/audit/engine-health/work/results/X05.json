@@ -1,13 +1,29 @@
 {
   "task": "X05",
   "basis": "626674774fa651288baa89ad1181d11abb8df8a0c4094dc047fc5b1858814831",
-  "state": "in_progress",
-  "summary": "",
-  "method": "",
-  "evidence": "",
-  "limitations": "",
-  "follow_up": "",
+  "state": "done",
+  "summary": "Host verdicts describe status agreement within a capture. A negative verdict can precede integrity checks. Neither causal attribution nor retention nor preservation of all fault evidence follows.",
+  "method": "Static GitHub fetch_file review of all four inputs at aqyecu 012cae4, release source 6554ea7 and checkpoint 0e41cbf4. Also read snapshot tools/ecuframe.py and tools/test_ecuclear.py. Line references use snapshot tools and release ecu/m59tel.py. Compared host diffs and matched ecufuel.py:357\u2013412 and ecuclear.py:95\u2013114 verbatim across all three. Release to snapshot display mapping changed. Later display and tel9 support and longer diagnostic defaults are separate.",
+  "evidence": "ecuframe.py:883\u2013902 and ecufuel.py:222\u2013238,285\u2013332,452\u2013475,521\u2013597. Absent initial status or bad format-6 CRC blocks selection. RPM is the window maximum, not simultaneous. One status can suffice initially. Explicit release checks are separate. Expectations require two equal trailing statuses, integrity, source and any specified factors (414\u2013428). In the default 2 s response window, missing status yields no answer. A matching number needs two equal trailing reports, valid CRC and unchanged release. Rejection needs unchanged source and factors. Acceptance needs the expected source and, for SET/SAVE only, matching factors. FIX/RESTORE have no independent factor comparison. SAVE qualifies retention but FIX wording predicts later starts. IMAGE can reflect learning. No lookup or later boot was observed.\nR6 m59tel.py:1219\u20131235,1396\u20131467,2068\u20132080,2138\u20132191,2461\u20132469 and E05 distinguish silent drops including bad integrity and repeated number, numbered refusals, conditional running TEMP selection and periodic status. Both hosts cut at the last relevant pre-window timestamp, reparse combined lines and print adapter responses separately. Neither tests queue age, distinct timestamps or adapter agreement. ecuclear.py:137\u2013159 discards unfinished lines across windows. Timeout does not exclude delayed processing.\necuclear.py:58\u2013114,172\u2013204 and m59tel.py:790\u2013805. The pre-start diagnostic routine has a separate counter. After the default 4 s wait, no agreed record count means no answer. Nonempty to empty with an agreed clear count qualifies, empty to empty needs a unit increment modulo 256. Unchanged counts imply not taken in, other changes are odd. No check of individual records or reset channels enters this verdict.\ntest_ecufuel.py:396\u2013444,501\u2013640 covers positive paths, single report, release/source/factor mismatch, refusal, silence and release guard integrity. test_ecuclear.py:87\u2013180 covers both clear paths, silence, refusal and verdict branches. Neither establishes freshness or exhaustive evidence retention.",
+  "limitations": "High confidence in static branches. Counterexamples are inferred, frequency unknown. No tests executed, requests generated, interfaces used or installed behavior verified.",
+  "follow_up": "Carry uncertainty and diagnostic discontinuities into V02. Add offline parser and verdict regressions for mixed formats, invalid old numbers, duplicate timestamps, conflicting adapter evidence and incomplete fault records.",
   "scripts": {},
-  "findings": [],
-  "started_at": "2026-12-27T01:47:19+00:00"
+  "findings": [
+    {
+      "id": "X05.1",
+      "severity": "medium",
+      "claim": "An invalid or stale reply can produce a definite negative verdict or interrupt reporting.",
+      "evidence": "ecufuel.py:364\u2013379 compares the old number, version, factors and source before checking repetition, CRC or release. Even one bad-CRC old report with those fields unchanged yields not taken in. At 195\u2013215,594 a final non-6 status lacks locked (ecuframe.py:896\u2013902, m59tel.py status3), implying KeyError before verdict.",
+      "impact": "The host can misclassify an unresolved outcome. Duplicate matching reports can also satisfy agreement without proving attribution.",
+      "action": "Validate schema, integrity, release and independent freshness first. Report unresolved evidence as unknown and separate observed factors from persistence."
+    },
+    {
+      "id": "X05.2",
+      "severity": "medium",
+      "claim": "An agreed fault count does not establish a complete record of the evidence subject to loss.",
+      "evidence": "ecuframe.py:2540\u20132568,2577\u20132600,2629\u20132639 confirms count separately from each record. ecuclear.py:80\u2013114 requires no complete held set. A repeated count can coexist with missing record details.",
+      "impact": "Clearing can erase diagnostic history and reset readiness, misfire counters and lambda adaptations (ecuclear.py:5\u20137). A positive verdict cannot recover missing details or verify all resets.",
+      "action": "Flag incomplete prior records and missing reset channels explicitly. Treat affected observations as separate diagnostic intervals."
+    }
+  ]
 }

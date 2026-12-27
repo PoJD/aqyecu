@@ -1,6 +1,6 @@
 # R6 and C14 · resume here
 
-Snapshot `tel8-r6-20261222` · 23/32 completed · 3 in progress · 0 blocked.
+Snapshot `tel8-r6-20261222` · 24/32 completed · 2 in progress · 0 blocked.
 
 Read [SPEC.md](SPEC.md) before resuming. Run from the repository root.
 
@@ -11,8 +11,6 @@ Read [SPEC.md](SPEC.md) before resuming. Run from the repository root.
 **In progress · E08 · Review front probe and calibration evidence** · started 2026-12-27 02:47:19 CET
 
 **In progress · X01 · Verify converter compatibility** · started 2026-12-27 02:47:19 CET
-
-**In progress · X05 · Review host confirmation and diagnostic evidence** · started 2026-12-27 02:47:19 CET
 
 Waiting for active tasks to finish.
 
@@ -47,7 +45,7 @@ Waiting for active tasks to finish.
 | X02 | waiting | Review the brake gesture and trim state | X01, E03 |
 | X03 | waiting | Verify display semantics end to end | X01 |
 | X04 | waiting | Check live reporting and regression coverage | X02, X03 |
-| X05 | **in progress** | Review host confirmation and diagnostic evidence | S01, E05 |
+| [X05](results/X05.json) | done | Review host confirmation and diagnostic evidence | S01, E05 |
 | [V01](results/V01.json) | done | Reconcile recorded evidence | P01, D01, D02, D03, C01, C02, C03, R01, R02, R03 |
 | V02 | waiting | Reconcile implementation and interfaces | S01, S02, S03, E01, E02, E03, E04, E05, E06, E07, E08, E09, X01, X02, X03, X04, X05, I01, V01 |
 | V03 | waiting | Independent challenge | V01, V02 |
