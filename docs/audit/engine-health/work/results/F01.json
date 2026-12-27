@@ -1,13 +1,12 @@
 {
   "task": "F01",
   "basis": "51be78bda6977a43dcaa1575e369810e540f8167d7ff3e039e6b71129e7c17bf",
-  "state": "in_progress",
-  "summary": "",
-  "method": "",
-  "evidence": "",
-  "limitations": "",
-  "follow_up": "",
+  "state": "done",
+  "summary": "FINAL.md consolidates the pinned R6 and C14 evidence. Directional work contrasts survive both references. Learning benefit, installed identity and physical recovery remain open. No new vehicle decision.",
+  "method": "Reviewed all 31 completed results, matched every finding ID and severity to the draft, reran python3 -IB scripts/V02.py from work and compared latest.md and disagreements.md at 31200fa0 with S03. Later F15 context excluded from technical conclusions.",
+  "evidence": "40 existing findings (27 medium, 10 low, 3 info), no new IDs. 107 paths, 197 assignments, 23 assigned paths without a documented direct check. V01 reconciles 59,264 statuses. V03 qualifies the probe miss and confirms 20/64 changed synthetic sum trials surviving restart separately from pre-check exposure.",
+  "limitations": "Synthesis of bounded offline evidence. No new raw replay, independent hardware timing, physical fault rate, installed bytes, causal set effect, later-release coverage or operational approval.",
+  "follow_up": "Review draft separately before publication. Prioritize retained-window integrity, stale evidence, the 23 path gaps and I01's unscored matched comparison. Preserve earlier dissent and A018's conditional scope.",
   "scripts": {},
-  "findings": [],
-  "started_at": "2026-12-27T02:13:05+00:00"
+  "findings": []
 }
