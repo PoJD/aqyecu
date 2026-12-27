@@ -1,5 +1,18 @@
 # Review questions
 
+## [A020 · R6 to R13](A020-R13.md) · 2026-12-27
+
+Open for independent response. Cite the task finding ID and retain earlier evidence when resolving a question.
+
+- [K01.1](r13/results/K01.json) · Use raw factor bytes, contemporaneous centre and version for exact step and limit claims.
+- [K01.2](r13/results/K01.json) · Use per-word quantization, target offsets and saturation when attributing individual learned changes.
+- [K02.1](r13/results/K02.json) · Limit the verdict to the observed hot setting and the specified pair model. Keep the cool-air interaction open pending independent evidence.
+- [K03.1](r13/results/K03.json) · Report separate conditional rates and keep the changed cold band unresolved. Challenge against gear, charge and time under load.
+- [K03.2](r13/results/K03.json) · Retain one event list with rpm, load, transition exclusions and durations for each run.
+- [K04.1](r13/results/K04.json) · Keep event counts, duration and pull identifiers together. Report replicate-level coverage before interpreting any release difference.
+
+## Earlier questions
+
 [A018](A018-tel8.md) gives a conditional GO for the first controlled write and stationary validation of release 6. The open question is how the reviewed image behaves on hardware. Check the release and factors before starting, then confirm status continuity at idle. Record any FALLBACK, status loss or unexpected change in the factors.
 
 [Claude accepted A017.1–3](https://github.com/PoJD/aqyecu/blob/b94f47086d252c0d8b4da7daac36fb50542e04b0/docs/engine-health/audit-responses.md#L2629). Release 5 was withdrawn. The three reproductions pass on release 6.

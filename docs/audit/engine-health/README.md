@@ -1,6 +1,6 @@
 # Independent engine health reviews
 
-[R6 and C14 consolidated draft](work/FINAL.md) · [R6 checkpoints](work/STATUS.md) · [R6 to R13](r13/STATUS.md) · [Workflow](work/SPEC.md)
+[R6 and C14 consolidated draft](work/FINAL.md) · [R6 checkpoints](work/STATUS.md) · [A020 · R6 to R13](A020-R13.md) · [Checkpoints](r13/STATUS.md) · [Workflow](work/SPEC.md)
 
 Start with [the latest review](latest.md). Each numbered report names the
 revision checked. Read later changes before applying any finding. Review
@@ -47,3 +47,4 @@ reproduction script. Update the history, [latest review](latest.md) and
 - [A017](A017-tel8.md) · 2026-12-21 · tel8 release 5, CAN recovery, missing status and probe calibration intervals · [Replay](A017-replay.py)
 - [A018](A018-tel8.md) · 2026-12-21 · Conditional GO for the first controlled write and stationary validation of tel8 release 6 · [Replay](A018-replay.py)
 - [A019](A019-F15.md) · 2026-12-27 · F15 neural models and independent validation · [Score checks](A019-replay.py)
+- [A020](A020-R13.md) · 2026-12-27 · R6 to R13, idle interventions and cold load coverage · [Evidence](r13/STATUS.md)

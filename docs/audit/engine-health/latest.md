@@ -1,8 +1,12 @@
 # Latest independent review
 
-**[R6 and C14 · consolidated draft F01](work/FINAL.md)** · 2026-12-27 · [40 findings](work/findings/INDEX.md) · [32 completed checkpoints](work/STATUS.md). The draft covers R6 only. It grants no operating approval.
+**[A020 · R6 to R13](A020-R13.md)** · 2026-12-27 · [6 findings](r13/findings/INDEX.md) · [Checkpoints](r13/STATUS.md)
 
-[R6 to R13 follow-up · review status](r13/STATUS.md)
+The strongest within-stop gain comes from R12 tooth48. Further R13 improvement has no isolated cause. Cold full-throttle exposure is missing on 140 at 4,800–5,300 rpm. Offline review only. No operating approval.
+
+## Earlier baseline
+
+**[R6 and C14 · consolidated draft F01](work/FINAL.md)** · 2026-12-27 · [40 findings](work/findings/INDEX.md) · [32 completed checkpoints](work/STATUS.md). The draft covers R6 only. It grants no operating approval.
 
 ## Separate research review
 
