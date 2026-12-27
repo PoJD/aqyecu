@@ -132,7 +132,7 @@ again since. Release 14 has never run in the car.
    --recipe
    cylh-adv8-swing6-jump8-throttle-gate-wot6-air2-target-closed-cut-cap-tooth-early-vent-warm-light-tel9 --slow`,
    its output to a file, `python ecu/writewatch.py FILE` beside it.
-3. The cable out, the ignition off a minute, the ignition on, *After every write*
+3. The ignition off, the cable out at once, the ignition left off a minute, then on, *After every write*
    below.
 4. The converter out, the USBtin in, its GND lead on, a capture running: `python
    tools/firstlook.py CAPTURE --release 14`, its press of the accelerator — **GO, else
@@ -348,8 +348,9 @@ cleaner's label wins on the product's own limits.
 
 ## After every write — the first ignition left alone, then one stand, the accelerator touched five times
 
-*The owner*, 26/12/2026. **At the first ignition-on after a write** — the cable
-out, the ignition off a minute, the ignition on:
+*The owner*, 26/12/2026. **At the first ignition-on after a write** — the
+ignition off, the cable out at once, the ignition left off for at least a minute
+(*the owner*, 27/12/2026: the cable does not wait for the minute), the ignition on:
 - **the accelerator is not touched and the engine is not started until the
   throttle's positioner has stopped buzzing**: some 20 s, a click at its end.
   `firstlook.py`'s press of the accelerator comes after it;

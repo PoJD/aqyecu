@@ -8502,8 +8502,9 @@ names (since 19/12: Adapt1 and Adapt2 as the owner reads them off the
 MFD, and the fault memory by VCDS — or, with the USBtin in, by
 `tools/ecuclear.py` listening — before the black cable goes in),
 **no read-back after** (the write verifies its own checksum; the
-first three read-backs were all equal); the cable out; **the owner,
-by hand**, turns the ignition off and on, **and at that first ignition-on
+first three read-backs were all equal); **the owner, by hand**, turns the
+ignition off, takes the cable out at once and leaves the ignition off for at
+least a minute, then on, **and at that first ignition-on
 leaves the accelerator alone, the engine not started, until the positioner
 has stopped buzzing, some 20 s; no 098** (*the owner*, 26/12/2026: the
 adaptation's values are in the EEPROM, which a write leaves alone — *The

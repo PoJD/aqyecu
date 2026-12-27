@@ -283,13 +283,16 @@ def main(argv=None):
             return 4
         if ok:
             print("\nthe tool says the write SUCCEEDED.")
-            after_power("the cable out, ignition ON: the accelerator not touched "
-                        "and the engine not started until the throttle's positioner "
-                        "has stopped buzzing, some 20 s (no 098); the owner clears the "
-                        "engine's codes (VCDS, or over CAN with the USBtin in); the other "
-                        "units' no-communication codes are left (no "
-                        "read-back: ecu/README.md; `read --expect "
-                        f"{a.image}` only if a doubt asks for it)")
+            # the owner, 27/12/2026: the cable leaves at once, the minute is the
+            # ignition's alone
+            print("\nNext: ignition OFF, the cable out at once, and the ignition "
+                  f"left OFF for at least {OFF_WAIT_S} s; then "
+                  "ignition ON: the accelerator not touched and the engine not "
+                  "started until the throttle's positioner has stopped buzzing, "
+                  "some 20 s (no 098); the owner clears the engine's codes (VCDS, "
+                  "or over CAN with the USBtin in); the other units' "
+                  "no-communication codes are left (no read-back: "
+                  f"ecu/README.md; `read --expect {a.image}` only if a doubt asks for it).")
             return 0
         if cancelled:
             print("\nthe tool CANCELLED before erasing (a prompt -f did not "

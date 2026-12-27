@@ -703,7 +703,9 @@ his phone. Check the platform and for a VCDS install; if unclear, ask once.
   never a watch written for the session (*the maintainer*, 20/12/2026:
   each such watch took the slow init's own 10–100 % bar for the
   write's); then
-  the cable out, ignition OFF a minute, ignition on — **the accelerator
+  the ignition OFF and the cable out at once, within seconds; the minute is
+  the ignition's alone, not switched on again for at least 60 s (*the
+  maintainer*, 27/12/2026); ignition on — **the accelerator
   not touched and the engine not started until the positioner has
   stopped buzzing, some 20 s; no 098, and no question about the other
   units' "no communication" codes, which are left** (*the maintainer*,
