@@ -1,13 +1,23 @@
 {
   "task": "K02",
   "basis": "006ccf5a021fa88db3cb90c695eae73c7469e87fdf8644a98bde4baf4001978b",
-  "state": "in_progress",
-  "summary": "",
-  "method": "Resumed reservation by k02. Reconcile R7–13 evidence, then calculate paired within-stop contrasts and uncertainty offline.",
-  "evidence": "",
-  "limitations": "",
-  "follow_up": "",
-  "scripts": {},
-  "findings": [],
-  "started_at": "2026-12-27T04:06:10+00:00"
+  "state": "done",
+  "summary": "The strongest within-stop gain is the R12 tooth48 spark response. The extra improvement at the first R13 stop is real as a recording contrast, with no isolated cause. Early30 remains unresolved in cool intake air. The 550 mV test gives no demonstrated idle gain.",
+  "method": "Aqyecu 17795e0, canfuel 96ba594. From the pinned aqyecu root with NumPy and SciPy, run CANFUEL=/path/to/canfuel PYTHONPATH=tools:ecu python3 /path/to/r13/scripts/K02.py. Used tools/abtest.py pairs_of for decoding, 5 s washout and fan adjustment. Recomputed Student intervals on paired B minus A differences, step scatter expressed as percent of mean A held fixed. Intervals below are nominal 95% unless marked. Checked chronological halves, order, intake bands and consecutive groups of pairs. Separate historical evidence from docs/engine-health/idle-log.md:4582–4882, captures.csv and open.md:1555–1729.",
+  "evidence": "Historical reports, lower grade is calmer. R7 115 grade 32.7, one long stop with a changed target after a reset. R9 written over R7, no R8 idle exposure identified. R9 116 only 1.5 stop minutes and later display observations. R10 120 and 130 grades 40.2 and 32.9, with shorter stops up to 52.6. R11 132 grade 40.6 over 9.5 stop minutes, A/C on during part of drive. R12 135–138 grades 27.6/31.4/24.7/33.7. R13 140–142 grades 22.7/20.6/20.8, one evening with 141 continuing 140. These aggregate windows differ from the paired blocks and the protocol windows (136→140 grade 30.6→23.4). The reported decomposition leaves 7.6 points after intake and cylinder balance adjustment. Five R12 stops fit with three coefficients leave just two stop-level residual degrees of freedom under independence. The fit does not isolate a cause.\n\nReplayed five orders of 64 blocks each, 158 usable step pairs out of 160. 135 old response→tooth48, 32 pairs, steps 3.019→2.562 rpm, −15.16% [−17.68,−12.64], halves −15.18/−15.14%. IdleHealth −10.12 [−11.87,−8.37], falls over 10 rpm 4.59→1.41 per thousand, mean speed −0.71 rpm and spark +0.07° with intervals crossing zero. Slow swing −0.77 rpm [−1.32,−0.23] on 18 pairs. ECU counts +0.87/min [−0.37,2.11] in adjusted blocks. Raw rates in the diary have different windows and the response changes the roughness signal itself.\n\n137 tooth48→early10, 31 pairs (blocks 0/1 absent from pairs), +0.68% [−1.52,2.88]. 138 tooth48→early30, 31 pairs (blocks 0/1 absent from pairs), −3.15% [−6.52,0.22], IdleHealth −2.60 [−4.79,−0.41], short of the reader's 99% superiority rule. 141 same contrast, 32 pairs, −0.57% [−5.17,4.03], IdleHealth −0.06 [−2.54,2.41], lambda controller +0.166 percentage points [0.044,0.287]. Inverse-variance fixed estimate across 138/141 −2.25% [−4.86,0.36] by normal approximation. This still admits a gain exceeding 3%.\n\n142 early30→same with rich550, 32 pairs, steps +1.12% [−2.07,4.30], IdleHealth +0.25 [−1.61,2.10], controller +0.075 points [−0.051,0.202], counted misses −0.685/min [−1.54,0.17]. The reported model predictions +0.42 and +0.53 exceed that interval. A small or zero controller shift remains compatible. Step equivalence within ±5% holds at 90% even grouping four successive pairs [−2.09,4.32].",
+  "limitations": "Same reader as the source, independent statistics only. Paired intervals condition on fan correction and available windows, ignore repeated looks and shared time trends. Secondary outcomes and intake strata are exploratory. Blocks do not replicate evenings. The front probe and ECU counter are indirect. No direct burn quality, independent mixture or cabin vibration measurement here.",
+  "follow_up": "Keep the protocol grade and within-stop effects separate. For held-out data, score the predeclared cool-air early30 contrast before pooling, stratify by intake, trim state and electrical load, and compare independent stops. The smaller loop jump, quicker trim, heat history and evening remain competing explanations. No firmware recommendation follows.",
+  "scripts": {
+    "K02.py": "66d72e89900bec79f16dccab7452f8962a74d560e084ab3b3759d21576d37276"
+  },
+  "findings": [
+    {
+      "id": "K02.1",
+      "severity": "medium",
+      "claim": "The hot early30 equivalence verdict is sensitive to serial grouping and cannot settle the immediate post-drive effect.",
+      "evidence": "open.md:1615–1702 and scripts/K02.py. 141 step 90% interval [−4.40,3.26]% becomes [−5.14,4.00]% in 16 adjacent doublets and [−3.67,2.53]% in eight quadruplets. All 32 pairs above 45°C. Only 138 supplies pairs below 30°C, five with step effect −1.46 ±7.38% and IdleHealth −3.09 ±8.43 (95%). At 30–45°C, 13 pairs give IdleHealth −3.72 ±2.83. Capture 138 has a different cylinder balance.",
+      "impact": "Neither an unconditional null nor attribution of the first R13 stop gain to early30 follows.",
+      "action": "Limit the verdict to the observed hot setting and the specified pair model. Keep the cool-air interaction open pending independent evidence."
+    }
+  ]
 }
