@@ -1,6 +1,6 @@
 # R6 and C14 · resume here
 
-Snapshot `tel8-r6-20261222` · 21/32 completed · 0 in progress · 0 blocked.
+Snapshot `tel8-r6-20261222` · 21/32 completed · 2 in progress · 0 blocked.
 
 Read [SPEC.md](SPEC.md) before resuming. Run from the repository root.
 
@@ -8,9 +8,11 @@ Read [SPEC.md](SPEC.md) before resuming. Run from the repository root.
 
 `python3 -I docs/audit/engine-health/work/scripts/queue.py next`
 
-**Next: E05 · Review CAN recovery and timing**
+**In progress · E05 · Review CAN recovery and timing** · started 2026-12-27 02:44:21 CET
 
-Check combined loss and recovery assumptions, status cadence, missing requests and timing bounds. Separate simulated coverage from hardware timing.
+**In progress · E09 · Review offline write and rollback checks** · started 2026-12-27 02:44:21 CET
+
+Waiting for active tasks to finish.
 
 [Task definitions](tasks/queue.json) · [Inputs](MANIFEST.json) · [Findings](findings/INDEX.md) · [Prior work](INVENTORY.md)
 
@@ -34,11 +36,11 @@ Check combined loss and recovery assumptions, status cadence, missing requests a
 | [E02](results/E02.json) | done | Review trim arithmetic and limits | E01 |
 | [E03](results/E03.json) | done | Review eligibility and reset logic | E02, R02 |
 | [E04](results/E04.json) | done | Review retained factors and startup ordering | E01, S03 |
-| E05 | ready | Review CAN recovery and timing | E04 |
+| E05 | **in progress** | Review CAN recovery and timing | E04 |
 | [E06](results/E06.json) | done | Review fuel and lambda interactions | E03 |
 | [E07](results/E07.json) | done | Review spark, temperature and protection paths | E01 |
 | E08 | waiting | Review front probe and calibration evidence | E05 |
-| E09 | ready | Review offline write and rollback checks | S02, E04 |
+| E09 | **in progress** | Review offline write and rollback checks | S02, E04 |
 | X01 | waiting | Verify converter compatibility | D01, E05 |
 | X02 | waiting | Review the brake gesture and trim state | X01, E03 |
 | X03 | waiting | Verify display semantics end to end | X01 |
