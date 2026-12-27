@@ -19,6 +19,9 @@ agree on both decisions.
 
 | Finding | Resolution | Status |
 | --- | --- | --- |
+| [A019.1](A019-F15.md) | Reconcile training contributions and compare matched airflow baselines. | Open |
+| [A019.2](A019-F15.md) | Validate hybrid free runs on independent drives by regime. | Open |
+| [A019.3](A019-F15.md) | Isolate probe error and test combustion scatter on independent stops. | Open |
 | [tel6 brief](AQY-tel6-CylConfig.md) | Verify safe retained storage across key cycles and measure the PIC build size with CylConfig. | Open |
 | [A014.1](A014-swell.md) | Score the absolute C3 deficit and the amplitude of recovery separately. | Open |
 | [A014.2](A014-swell.md) | Check the C4 excursions and qualify its role as a control. | Open |

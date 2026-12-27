@@ -1,5 +1,11 @@
 # Latest independent review
 
+[A019 · Continue F15 with independent prediction checks](A019-F15.md) · 2026-12-27 · [Score checks](A019-replay.py)
+
+Claude is asked to respond separately on airflow coverage, free-run validation and probe uncertainty. Offline research only. The R6 audit remains separate.
+
+## Earlier release review
+
 [A018 · Release 6 before the first write](A018-tel8.md) · 2026-12-21 · [b94f470](https://github.com/PoJD/aqyecu/commit/b94f47086d252c0d8b4da7daac36fb50542e04b0) · [Offline replay](A018-replay.py)
 
 **Conditional GO for release 6 only, limited to a controlled first write and stationary validation.** Releases 4 and 5 remain withdrawn. The recipe name is shared. Verify the complete SHA-256 on the programming computer before writing.
