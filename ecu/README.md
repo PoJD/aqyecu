@@ -526,7 +526,7 @@ the target in the same steps (78 warm); `C0` how far they stand apart; bit 6 of
   speed under it** (moved at the desk: an engine held at 781 rpm never gets it, at
   779 it does); then it works on both sides. `0x7216` at 1 would keep it off while
   the catalyst is heated; it is 0. **Rolling with the pedal up it comes on the same
-  way, and no jerk of the car goes with it** (`docs/engine-health/open.md` S30):
+  way, and no jerk of the car goes with it** (`docs/engine-health/refuted.md` D27, S30):
   `0x7215` stays as it is.
 - **What it fires**: `CEE0` = 12,500 / `5D` (a whole number, 160 at 780 rpm) × (`7E`
   + `D2B9`) × the curve's factor / 128, held to 8–14 periods of the newest tooth.
@@ -1676,7 +1676,7 @@ the next section.**
 
 ### The altitude factor, the throttle model and the cap — read 16/12/2026
 
-*The session the owner asked for* (`docs/engine-health/open.md`, H23,
+*The session the owner asked for* (`docs/engine-health/refuted.md` C46 (H23),
 *The low state is the load's cap*). Every address below is read in
 `m96dis.py`'s listing of the original; the 2018 remap changes none of
 these tables or constants.
@@ -2679,7 +2679,7 @@ stop on the new bytes.
 Read in the original image with `m96dis.py` at *the owner's* question
 (17/12 night: is the retard above 6,000 rpm normal, and what does one
 knock cost?); the remap's bytes here are the original's. What it means
-for the car is `docs/engine-health/refuted.md` D21, `open.md` S5 and
+for the car is `docs/engine-health/refuted.md` D21, `refuted.md` D22 (S5) and
 `docs/engine-health/plan.md` at 27bb6c3, *The spark at the top*;
 `tools/knockscan.py` counts 020 by it.
 

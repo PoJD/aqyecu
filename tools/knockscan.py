@@ -42,7 +42,7 @@ Over every pair of successive 020 samples no more than `MAX_GAP_S` apart:
 sample of 003 nearest in time. A log without 003 falls back on the load
 field (014.2 or 006.2) at `LOAD_PCT` or more, and says so: that field
 reads 99.5 % through a pull with the load on its cap and 79-84 % on the
-fitted throttle model (open.md H23), so the fall-back suits the logs
+fitted throttle model (refuted.md C46), so the fall-back suits the logs
 before 16/12/2026 only.
 
 The bands' edges follow the spark map's rows, not round figures: the map

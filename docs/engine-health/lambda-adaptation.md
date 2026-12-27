@@ -7,9 +7,9 @@ The part-load cell is kept beside it where it helps.
 
 *Started 28/11/2026 at the owner's request*: the readings, **what the
 data show** and **a clean ranking of the possible causes**, kept current
-like `open.md` (`CLAUDE.md`, *Engine health*). `open.md` S19 (P0172 and
+like `open.md` (`CLAUDE.md`, *Engine health*). `refuted.md` D24 (S19) (P0172 and
 032's split) points here; the hypotheses that also bear on the idle's
-roughness (H7, H22) stay in `open.md` with a pointer back. Settled forms
+roughness (H7; H22 until 27/12) stay in `open.md` with a pointer back. Settled forms
 keep their `refuted.md` entries (C20, C21, C22, C27, C30, C31, C32);
 this file names them and says what of each is left.
 
@@ -327,7 +327,7 @@ step of 032's display. No reading, no cause moved.
 **21/12, the hold read at every conversion** (`103`'s warm stop of
 eight minutes on `…-tel7`, the front probe every 10 ms on 0x6B3;
 `tools/ecuframe.py --lambda`; `ecu/README.md`, *The rear loop and the
-bias*; `open.md` S29): the 18/12 arithmetic seen on the car. **The
+bias*; `refuted.md` D26 (S29)): the 18/12 arithmetic seen on the car. **The
 controller jumps down a pass after the probe reads rich (11 ms) and up
 101 ms after it reads lean** — nine or ten updates held at the bottom —
 and the hold follows the rear probe: **none with the rear at 0.535 V,
@@ -349,13 +349,13 @@ cell stood within a point with the mixture level in the pairs (F) and
 cause moved.
 
 **16/12, the meter's two states are the ECU's cap on the load**
-(`open.md` H23, *The low state is the load's cap*; `refuted.md` C38):
+(`refuted.md` C46 (H23), *The low state is the load's cap*; `refuted.md` C38):
 nothing for M2; **the meter reads the throttle model's air to 3 % at
 full throttle whenever the cap is clear** (A008.4). **The idle cell
 against the altitude factor** (0.60–0.86 at 38 captures' warm stops):
 **ρ −0.39 to −0.42 over 16–17 captures**, the lower the factor the
 less negative the cell — but **none of the factor's readers touches the
-fuel at a warm idle** (`open.md` H23, *What the factor reaches*): its
+fuel at a warm idle** (`refuted.md` C46 (H23), *What the factor reaches*): its
 one path into the idle is the idle air (128 / factor), which the cell
 does not see; two mixture checks at a standing idle do not run under
 0.72, so most warm stops since October ran without them (near 0.97
@@ -377,11 +377,12 @@ unchanged since):
    reading. The meter's two states bear on it neither way: **not the
    meter at all** but the ECU's cap on the load (16/12, `refuted.md`
    C38); the cells alike in both.
-3. **M3 the ECU's supply below the injectors'** (`open.md` H22) — 1–3 %
+3. **M3 the ECU's supply below the injectors' — settled against 27/12**, *the
+   owner* (`refuted.md` C45, H22); the others keep their names and order — 1–3 %
    by its mechanism; the lowest reading came at night with the lights
    on, against it; 004's gap to the battery the same after the earth
    point C (5/12, 7/12). The bus cannot show the ECU's dead-time
-   allowance (`open.md` H22, 9/12).
+   allowance (`refuted.md` C45 (H22), 9/12).
 4. **M4 the front probe read rich by cylinder 3's imbalance**
    (hydrogen; H11's form that `refuted.md` C32 does not refute) — a
    point or two, steady; the new rear probe (1/12) moved neither cell.
@@ -395,7 +396,7 @@ unchanged since):
 6. **M6 the air mass meter's own curve reading high at the idle's
    small flow** — steady; both meters negative.
 
-**Water in the ECU's bay** (9–10/12 night, *owner*; `open.md` H22):
+**Water in the ECU's bay** (9–10/12 night, *owner*; `refuted.md` C45 (H22)):
 standing water round the ECU and its looms after the car stood
 outdoors; the connectors clean and dry inside (10/12). **It touches M2
 and M3 alike** — a damp contact on the ECU's earth or connectors would
@@ -585,7 +586,7 @@ date; the files `test/fixtures/vcds/vcds-*-032*.csv`):
 | date | reading | what came before |
 |---|---|---|
 | 21/10 | −6.3 / +5.5 | warm idle, settled |
-| 24/10 | P0172 stored, cleared before 032 was read (`open.md` S19) | |
+| 24/10 | P0172 stored, cleared before 032 was read (`refuted.md` D24, S19) | |
 | 25/10 | −4.7 / +3.9 midday (from zero the night before); −7.8 / +6.3 evening | |
 | 25/10 night | −7.8 → −8.6 / +7.8; **−12.5 for 40 s with the regulator's hose off** (C20) | |
 | 27/10 | −6.3 / +8.6 cold; **−3.1 / +6.3 → −6.3 within 9 min** at the evening stop; −8.6 / +8.6 night | the day after the oil change |
@@ -726,7 +727,7 @@ warm idle +1.0 %.
 **O5 — the stop's first minute is richer** (−1 to −2.3 % live, then
 −0.3 to −0.7), fading in a minute or two (*measured*, 25 logs; small).
 
-**O6 — P0172 once** (24/10, `open.md` S19), never since; the idle cell
+**O6 — P0172 once** (24/10, `refuted.md` D24 (S19)), never since; the idle cell
 reached −14.8 on 12/11 with no code (VW's −10 is the specification, not
 the code's threshold, which is not known).
 
@@ -785,7 +786,7 @@ kept*):
 | 4/12 | the earth point C in the engine bay renewed, the battery out (the meter's earth if it runs here) | 3.19–3.26 (`61`, `62`) | **3.19–3.26** (5/12, "plan C", three logs; 3.19 over the 13.6-minute stop) |
 
 **The two levels are the drives' state, not the touches** (9/12,
-`open.md` H23, *The idle in the two states*): 3.05–3.10 g/s at a warm
+`refuted.md` C46 (H23), *The idle in the two states*): 3.05–3.10 g/s at a warm
 idle on all six drives with 003 that read low at full throttle,
 3.16–3.38 on the five that read high, switching within a day as the
 full-throttle state does — the state the ECU's cap on the load
@@ -799,7 +800,7 @@ reading alone, is not known here (*reasoned*). 055 did not move (−1.0 to
 −1.4) through 8y. The meter's spread at the stop did not change at 8ae
 either (sd 0.11 g/s, `55`'s 0.12, `54`'s 0.08), so the owner's "wavers
 less" is not in the log; its full-throttle dip of 24–25/11 and `60` was
-back at 508–525 mg a stroke on `61` (`open.md` H23, *8ae read*).
+back at 508–525 mg a stroke on `61` (`refuted.md` C46 (H23), *8ae read*).
 
 **O10 — the common part is calmer when the idle cell is more negative**
 (1/12, *the owner's question*: is the mixture reckoned wrong in general,
@@ -856,7 +857,7 @@ this is the owner's.
 |---|---|---|---|---|---|---|
 | **M1** fuel from the oil | ✔ | ✔ | ✔ | ~ | ~ | ✔ |
 | **M2** the meter's signal, varying | ✔ | ~ | — | ✔ | — | ~ |
-| **M3** the supply (H22) | ✔ | ✘ | ✘ | ~ | — | — |
+| **M3** the supply (H22; settled 27/12) | ✔ | ✘ | ✘ | ~ | — | — |
 | **M4** the probe and 3's imbalance (H11) | ✔ | ✘ | — | — | — | — |
 | **M5** pressure, a leaking injector, the return (H7) | ✔ | ✘ | ~ | ✘ | — | ✔ |
 | **M6** the meter's own curve | ✔ | ✘ | — | ✔ | — | — |
@@ -885,7 +886,7 @@ fuel**. Short cold trips fill the oil, a long hot drive empties it.
   coolant 2 °C at the start on 27/11.
 - O5: gas the drive's load carried, not yet thinned (*reasoned*, weak).
 - O6: one P0172 in a window that held a stand of hours and short drives
-  (`open.md` S19).
+  (`refuted.md` D24, S19).
 - **Not fed by the idle's misfires** (O8).
 
 **Against, and what is not known:**
@@ -933,7 +934,7 @@ of short trips; T4 an oil analysis with fuel dilution, optional.
 
 ### M2. An electrical offset on the air mass meter's signal that varies
 
-*`open.md` H23 was its idle side from 28/11; reworded 16/12 (*the
+*`refuted.md` C46 (H23) was its idle side from 28/11; reworded 16/12 (*the
 owner*) to the ECU's throttle model, once the two states proved the
 ECU's cap; the connector's form is what its record keeps.*
 
@@ -951,7 +952,7 @@ shape); the plug's lock found broken and the earth by the ECU corroded
 brittle, the lock in pieces, the terminals loose though not corroded —
 felt, not measured; 25/11's −1.6 came the night the earth's crimps were
 brushed and was gone by the next morning — *the owner's* "the earth
-helped for a day". **8ah, 1/12** (`open.md` H23, *8ah, the meter
+helped for a day". **8ah, 1/12** (`refuted.md` C46 (H23), *8ah, the meter
 unplugged*): **the injection byte b6 is reckoned from the meter's
 reading** (b6 ÷ g/s the same throughout), the fuel counter's slower 8 %
 the loop on top — so an offset on the meter goes straight into the fuel
@@ -971,7 +972,7 @@ reset (7/12), back in its band — not the meter's earth if it runs
 there. **8af** — the earths. The cell beside the drive (T2): one that
 stays near −2 % whatever the driving says M2, one that swings with the
 drive says M1.
-**Off idle — the meter's two states** (3/12 to 16/12; `open.md` H23,
+**Off idle — the meter's two states** (3/12 to 16/12; `refuted.md` C46 (H23),
 *Not one night*, *What the maxima follow*, *The low state is the load's
 cap*; `refuted.md` C35, C36, C38): eight of sixteen drives on the
 original map 13–17 % low at full throttle and about 4 % low at idle,
@@ -980,14 +981,14 @@ throttle alike, so no offset on the signal (C36). **The cells were the
 same in both states** (the part-load cell +3.9 to +8.6 low, +3.1 to
 +7.8 high; the idle cell before the garage alike); the earth form of M2
 would read high, not low. **Ross-Tech's signature of an under-reading
-meter** (part-load cell positive out of spec; `open.md` H23, *What the
+meter** (part-load cell positive out of spec; `refuted.md` C46 (H23), *What the
 literature says*) is not met: inside VW's ±10 %. **At full throttle the
-low state keeps the loop closed** (10/12, `open.md` H23, *the ECU's own
+low state keeps the loop closed** (10/12, `refuted.md` C46 (H23), *the ECU's own
 lambda loop*; *measured*): +6 to +22 % with the probe switching, where
 the high state enriches open-loop; the cells alike all the same
 (*reasoned*: too few seconds, or outside the cells' window). **Not the
-pedal** (`open.md` H23, *Not the pedal*) and **not a wet loom**
-(`open.md` H23, *A wet loom*). **16/12 — what the two states are**: the
+pedal** (`refuted.md` C46 (H23), *Not the pedal*) and **not a wet loom**
+(`refuted.md` C46 (H23), *A wet loom*). **16/12 — what the two states are**: the
 ECU's cap on the load, moved by an altitude factor it learns from the
 meter against a throttle model; the remap's drives high because the
 factor, reset to 0.90 by October's battery disconnections, had not yet
@@ -995,13 +996,17 @@ fallen under about 0.75 (*reasoned*). The cap cuts only at full
 throttle, so the cells alike are no surprise. Neither for nor against
 M2's idle form; no ranking change.
 
-### M3. The ECU's supply below the injectors' (`open.md` H22)
+### M3. The ECU's supply below the injectors' (`refuted.md` C45, H22)
+
+**Settled against 27/12 with H22, at the owner's word**: two renewed earths moved
+neither 004 nor the cell, the cell read least negative with the lights on, and the
+frames since 19/12 find the warm idle wanting fuel, not over-fed. Below, as it stood.
 
 **The claim**: the ECU allows each injector's opening delay from the
 voltage on its own pins; read lower than the injectors get, it allows
 too long and over-fuels every pulse by a fixed time — additive.
 **For:** O1; 004 sits under the battery and loses most of a load's
-step (S25, closed 8/12 in `refuted.md` D16; `open.md` H22).
+step (S25, closed 8/12 in `refuted.md` D16; `refuted.md` C45 (H22)).
 **Against:** the mechanism's size is 1–3 % of an idle pulse (H22);
 **O2 and O3**: the gap is largest with the lights on, and 25/11's −1.6
 was learnt at night with the lights on, the least negative reading of
@@ -1011,7 +1016,7 @@ point by the ECU and both its connectors stood in it; **the loom by the
 ECU for a long time, not this once only** (*owner*, 10/12), the small
 connector's earth wire black inside beyond where it could be cut back
 (Step 2) — so the ECU's earth may still carry a drop under current.
-**Tests:** `open.md`, *Kept for later*, 8af, and the cell after the
+**Tests:** 8af (kept with `refuted.md` C45), and the cell after the
 fuse holder and cables are renewed (H22's own tests). Done: **the earth
 point C** (4/12) — 004 as far under the battery on 5/12 as on 27/11,
 the cell −3.1, −2.3, −4.7 (7/12), back in its band; **7/12** — 004
@@ -1041,7 +1046,7 @@ hydrogen bias would follow it; the probes renewed 10/11 and the cell
 unchanged (weak: a new probe reads hydrogen too); **the new rear probe
 of 30/11 and the cell as before** (−4.7 warm, `56`); on `76`–`78` 3's
 imbalance mended but moved to pair 1/4 (*Where it stands*). Its size
-*a point or two* (`open.md` S19). **21/12, the front probe read
+*a point or two* (`refuted.md` D24, S19). **21/12, the front probe read
 against the engine's cycle** (`open.md` S1, *The mixture by cylinder, from the front probe*), three things, *measured*:
 **a weak stroke reads lean** — the front probe dips 93 to 170 mV
 0.36–0.40 s after a weak stroke's frame on four stops (3's own on F
@@ -1074,7 +1079,7 @@ flooded start); VW's list.
 **O4** — a high base pressure pulls the part-load cell negative too, and
 it is positive; the pump delivers an order more than the engine burns,
 so a return restriction raises the rail alike at idle and part load
-(`open.md` S19, *re-reckoned 17/11*); the regulator answers its
+(`open.md`, *S19's return, re-reckoned*); the regulator answers its
 reference (C20); four new injectors (9/2026) and 2 and 3 swapped with
 the cell as before.
 **Tests:** **8u**, the gauge on the rail — 2.5 bar at idle with the
@@ -1155,7 +1160,8 @@ need by the air's flow*); the idle's flow, where this claim has its error, stand
   points with the sum kept** — the loop may not see the four's sum as its
   fuel, or the stop's heat did it; a second long stop on B held would
   tell, no step.
-- **8af** (M2, M3) and **8u** (M5) — `open.md`, *Kept for later*.
+- **8u** (M5) — `open.md`, *Kept for later*; 8af (M2, M3) is kept with
+  `refuted.md` C45 since 27/12.
 - Done or dropped: **the earth point C** (M2, M3; 4/12, read 7/12: back
   in the band, not the cell's earth, C27); **the earth point by the ECU**
   (M2, M3; `plan.md` Step 2, 10/12: back in the band, C27); **the air

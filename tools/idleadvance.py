@@ -8,7 +8,7 @@ not kept produces numbers nobody can check.
 
 A steady warm idle is `STEADY` consecutive 003 samples at 740-900 rpm with
 the throttle plate at 4.5 deg or less -- the same window the plate-angle
-table in open.md (H8) uses -- split by air mass, because the A/C adds about
+table in refuted.md (C43) uses -- split by air mass, because the A/C adds about
 1 g/s and so does a cold engine. 003's fourth field is the advance in deg before TDC; a negative value
 is a spark after TDC. VW's figure for block 003 at idle is 0-12 deg BTDC
 (docs/engine-health/vcds.md).

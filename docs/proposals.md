@@ -44,7 +44,8 @@ idle's new spark law. What makes cylinder 3 short is not named (the
 ranking: `engine-health/open.md`, *The idle's candidates, ranked*);
 release 7 (22/12) took the spark's step out at a light pedal and release 9
 (23/12, `116`) the fuel cut at a held one, and with them the jerking there
-(S12, closed 23/12); the jerk as the pedal is released stays (S31).
+(S12, closed 23/12); the jerk as the pedal is released stayed, and is closed as
+accepted 27/12 (S31, `engine-health/refuted.md` D28).
 **Release 10 was driven the night of 23–24/12**: the load's cap holds the
 engine after an upshift no more (S32, closed); **the fuel at part throttle was
 found with it over CAN and kept, the spark at full throttle found and not
@@ -100,7 +101,7 @@ this ECU brought to this engine over all of its running, and not
 everything has to learn by itself — some things are simply changed in the
 flash). The eleven drives on the ECU's frame were read by engine speed and
 load for it (`engine-health/refuted.md` D21, *The whole range on the frame*;
-S3, *Off the idle on the frame*; S5; `engine-health/lambda-adaptation.md`,
+S3, *Off the idle on the frame*; `engine-health/refuted.md` D22; `engine-health/lambda-adaptation.md`,
 *The loop by engine speed and load*). **What the data carry, strongest
 first**: the fuel maps from 1,480 rpm,
 never fitted, and read by cylinder since 23/12 (C23 until then; found by
@@ -389,7 +390,9 @@ and the swell came back at once. Chance: low.
 
 ### A6. The coolant's CO₂ (was 0d)
 
-500–900 Kč the kit, 15 minutes. H20 has never had it (`refuted.md` C13); a
+500–900 Kč the kit, 15 minutes. H20, coolant into 3, was settled as very unlikely
+27/12 (`engine-health/refuted.md` C44) and has never had it (C13): worth it only if the level falls or the
+leak-down bubbles at the tank. A
 clear test does not clear a small weep. Put back while the level holds
 (the independent review, agreed).
 
@@ -511,7 +514,7 @@ everything that names the cause. In order:
 | hisses at the **throttle** | the inlet valve of 3 | the port soak and the reading after; if it stays, Stage 2 |
 | hisses at the **tailpipe** | the exhaust valve of 3 | the chamber soak and the reading after; if it stays, Stage 2, or S1 closed as *acceptable, cause known* (*the owner*, 4/11: no head off) |
 | hisses at the **oil filler**, more than 1, 2, 4 | 3's rings (H13's ring form) | the ring soak, and the EPR flush that rides with Step 3 |
-| **bubbles** at the tank | the gasket or the head (H20) | cause known; the owner's decision |
+| **bubbles** at the tank | the gasket or the head (H20, reopened by it; `engine-health/refuted.md` C44) | cause known; the owner's decision |
 | **3 like the others** | the fault shows only running and hot, or it is the deposit's burn (H13) | the soak's capture decides; then a running pressure trace in 3 (*Further off*) |
 
 ### Stage 2 — only if Stage 1 names a valve and the soak does not hold
@@ -601,8 +604,8 @@ held, −0.9 ± 0.7, so **−1 to −3 %**).
 
 ### C52. The air let go more slowly as the pedal is released
 
-*New 24/12.* The kick at a release comes as the net torque goes through nought and the
-drive's play is taken up from the other side (`engine-health/open.md` S31, S30), not at
+*New 24/12; the symptom it was for, S31, closed as accepted 27/12.* The kick at a release comes as the net torque goes through nought and the
+drive's play is taken up from the other side (`engine-health/refuted.md` D28, D27), not at
 the fuel's cut nor from the spark's table. What is left to the ECU is how fast the torque
 falls: the dashpot, `0xB036`, 12 / 14 / 16 / 22 / 28 / 34, its decay a pass by engine
 speed, bigger faster (`0xB052` in its place while bit 0 of `C5` is set). **One and a half
@@ -1406,7 +1409,7 @@ is ever made for another reason**, by what it would give:
   closed earlier the same day, below) — **dropped. A softer spark with the pedal let
   go was refuted for S31**: release 7's raise did not soften the release — a
   driveline model fitted to 338 releases said ×0.85 at the gentle lifts, the wheels
-  gave ×1.19 ± 0.03, and he felt the same (`engine-health/open.md` S31) — so the same
+  gave ×1.19 ± 0.03, and he felt the same (`engine-health/refuted.md` D28, S31) — so the same
   model's gain for this column is not to be believed; and with the clutch in the
   speed would fall by 317, 298 or 239 rpm in 0.4 s for a third, half or all of the
   raise, where it falls 366 now (*modelled*): the engine would hang in the changes.
@@ -1610,7 +1613,7 @@ none is worth finding again:
   bodies on the bench, the original body back for a drive** (were C4, C5,
   C6) — closed by the owner, 22/12: the model fitted to the new body is
   in the ECU and nothing has shown the factor in the idle's figures
-  (`open.md` H23).
+  (`refuted.md` C46, H23).
 - **The vacuum gauge filmed through a swell** (was A4) — closed by the
   owner, 22/12: no swell has come since the fuel maps, so there is
   nothing for it to catch.
@@ -1717,7 +1720,7 @@ the aim first of all that no cylinder misfires.
   under the others is read only with the intake off (*B*) — or by A1 and
   A2.
 
-**The altitude factor, traced** (`open.md` H23; `ecu/README.md`): the
+**The altitude factor, traced** (`refuted.md` C46 (H23); `ecu/README.md`): the
 meter's "low state" was the ECU's cap on the load; the factor that moves
 the cap is learnt from the meter against a throttle model and stood at
 0.60–0.78 since the throttle body of 2/10. **The meter is sound.** Its one

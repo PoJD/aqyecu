@@ -4919,3 +4919,6 @@ and 37 (`136`): the night stands with release 12's drives, not with `140`
 audit's review of releases 7 to 13, A020, answered the same day**, six findings, all
 accepted, nothing of the ECU or the converter changed by it (`audit-responses.md`).
 **S4 closed at his word the same day** (`refuted.md` D21), and H6, which explained it alone, moved after it (C41).
+**Closed at his word later that day**: the symptoms S5, S11, S19, S26, S29, S30 and S31
+(`refuted.md` D22 to D28) and the hypotheses H5, H8, H20, H22 and H23 (C42 to C46);
+S2 and S22 stay open, at his word too.

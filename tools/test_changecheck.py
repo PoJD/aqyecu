@@ -318,7 +318,7 @@ class RealCaptureTest(unittest.TestCase):
         self.assertTrue(0.0 < r["tank"] < 60.0)
         self.assertIsNotNone(r["grade_e"])
         self.assertIsNone(r.get("spark_gain"))      # no 003 in 49's logs
-        # open.md H23, *Not one night*: 49 among the low drives
+        # refuted.md C46, *Not one night*: 49 among the low drives
         self.assertEqual(cc.maf_state(r["wot_b7"]), "low")
         # A005.1: 014's rate is over the time recognition was on, and
         # cover014 says how much of the warm idle that was -- all of it on

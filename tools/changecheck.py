@@ -119,7 +119,7 @@ needs over what b7 claims (`drivescan.pulls`), the air a stroke at full
 throttle from 003 or 0x6B1 (`WOT_RPM`), and **the air mass meter's state** -- b7 at
 full throttle brought to one engine speed (`wot_b7`, `maf_state`), written
 beside every drive (the owner, 9/12/2026): the meter reads in two states
-(`open.md` H23, *Not one night*), and 014 counts a weak stroke of 3's
+(`refuted.md` C46 (H23), *Not one night*), and 014 counts a weak stroke of 3's
 about twice as readily in the low one (S3). The drive's median is
 weighted by seconds, so it is printed pull by pull as well (`wot_pulls`,
 10/12): `66`'s median read low while its last eleven pulls were high.
@@ -166,7 +166,7 @@ VCDS_DIR = os.path.join(FIXTURES, "vcds")
 #: The warm idle every idle figure is read at (swellscan's floors).
 IDLE_OIL_C = swellscan.FLOORS_OIL_C
 #: The slow swing, Hz, read over windows of this many seconds sampled this
-#: often -- the band of open.md H23's table (the old meter's 60 % more).
+#: often -- the band of refuted.md C46's table (the old meter's 60 % more).
 HUNT_BAND = (0.5, 1.2)
 HUNT_WINDOW_S = 60.0
 HUNT_STEP_S = 0.05
@@ -484,7 +484,7 @@ KEYS = tuple(m[0] for m in METRICS if m[0] != "--")
 CIRCUMSTANCES = ("idle_min", "stop_min", "high_s", "high_look", "oil_idle", "tank",
                  "adapt_fresh", "pulls", "wot_b7", "pairs_settled",
                  "cover014")
-#: The air mass meter's state (`open.md` H23, *Not one night*; the owner,
+#: The air mass meter's state (`refuted.md` C46 (H23), *Not one night*; the owner,
 #: 9/12/2026: written beside every drive). b7 at full throttle in 3rd and
 #: 4th at `WOT_B7_RPM`, each second of a pull brought to `WOT_B7_AT` at
 #: `WOT_B7_SLOPE` bits a 1,000 rpm (the median slope within the 22 drives
