@@ -114,6 +114,11 @@ older response says of its symptoms and hypotheses is in `evidence.md` now.
 | A022.5 | accepted; **the table is the generic reader's freeze frame, read by its mode 02 and kept in the EEPROM — added here**; "no freeze frame on this ECU" put right | 27/12/2026 | `ecu/README.md` *The conditions at a fault*; `vcds.md`, `evidence.md`, `open.md`, `refuted.md` (the four places that said it); **every slot on the fault page from release 14** (the owner, 27/12): `ecu/m59try.py` (`page`), `ecu/m59tel.py` (`freeze_cells`), `ecu/frames.md`, `tools/ecuframe.py --faults` |
 | A022.6 | accepted; **built into release 14** (the owner, 27/12): the sums and the count held to a check, a window that does not fit thrown and counted — with R6 E02.1 | 27/12/2026 | `ecu/m59tel.py` (`sums_check`, `checks_tel8`), `ecu/m59try.py` (`sums`, `seal`), `ecu/README.md` *Release 14* |
 | A022, the eleven work items and the diagnostic proposals | taken where they are new (C63 to C66, F19, F20); the rest answered below | 27/12/2026 | `docs/proposals.md` |
+| A023.1 | accepted; the strict reading is the tool's own, no option | 27/12/2026 | `tools/firstlook.py` (`own_state`, `--later`), `tools/test_firstlook.py`; `plan.md` Part 1 *Next* |
+| A023.2 | accepted; one reader for both | 27/12/2026 | `tools/ecuframe.py` (`Freeze`), `tools/livepage.py`, `tools/test_ecuframe.py`, `tools/test_livepage.py` |
+| A023.3 | accepted; **with the intake air's map the step is larger than reckoned — added here**; **release 14 built anew for it** (the owner, 27/12) | 27/12/2026 | `ecu/tune_recipes.json`, `ecu/tel_releases.json`, `ecu/preflash.json`, `ecu/README.md` *The flag's step above 4,000 rpm*, `ecu/changelog.md`; `plan.md` Part 2 *Release 14* |
+| A023.4 | accepted for the readers; the frame as it is | 27/12/2026 | `tools/ecuframe.py` (`Freeze.state`, `report_faults`), `tools/firstlook.py`, `tools/livepage.py`; `ecu/frames.md`; `plan.md` Part 2 |
+| A023.5 | accepted | 27/12/2026 | `ecu/README.md` *Release 14*, `ecu/m59tel.py` (`checks_tel8`) |
 
 ---
 
@@ -3937,3 +3942,72 @@ Ranks 1, 2, 5, 7 and 10 are the six findings. The others:
   tried or settled (`refuted.md` D9, C39).
 - **The predictor** (history 4 to 32, 1.5 to 2 % of the error): as it says, no gain
   for a controller; `lab/held.py` found the same of the burn's network (A019.3).
+
+## A023 — Release 14 before the first write
+
+The review of 27/12/2026 (`docs/audit/engine-health/A023-R14.md`), on `23529c1`. Its
+replay run read-only on this tree without the original: every line as it says. Releases
+13 and 14 built from the owner's original: both SHA-256 as it has them. **Its "hold"
+stood when the maintainer asked whether a new image was needed; he had one built the
+same evening.** (The first build's one write had stopped at 20 % that evening, by the
+cable as it seems and not by the image.)
+
+### A023.1 — The first look says GO to a state no write leaves: **accepted**
+
+*Checked*: `own_state()` took SAVED for IMAGE and printed the four without holding them;
+the replay's five captures as it says. *Applied*: before the start every status must say
+IMAGE and carry the recipe's four to the byte — **the tool's own rule and no option**, so
+that nobody can leave it out; `--idle`, and `--later` for a key after the first idle,
+take what the trim may stand on (`m59tel.trim_near`), IMAGE alone. *Held to the car*:
+the first keys after the writes of releases 10 to 13 (`117`, `118`, `131`, `133`, `139`)
+are GO under it, and the idles of `119` and `140`.
+
+### A023.2 — A freeze frame put together from two: **accepted**
+
+*Checked*: both cases by the replay — the slot that outlives an emptied memory in
+`ecuframe.py`, P0304 at P1240's 998 rpm on the live page. *Applied*: one reader,
+`ecuframe.Freeze`, for both tools: a slot is its sixteen bytes in their order, whole,
+twice running the same; an emptied page, a chunk that is not what the slot held, another
+count of slots or records, a silence of 3 s and a clock running back drop it at once.
+The tests feed another frame page by page into the first one's place: at each of the
+sixteen pages what is read is the first, nothing, or the second.
+
+### A023.3 — The flag's step beyond the stated range: **accepted, and it is more than reckoned**
+
+*Checked*: the five points of its table by `sparkmap.closed_step` — all as it has them;
+"within 2.5°" was read to 4,000 rpm and said of every speed. *Added here*: the
+intake-air map is summed with the pedal held alone (`0x20F45` jumps past `0x21030`), so
+in air over 10 °C the held side is later still. On the whole ECU at the desk, a load of
+30, the released spark against the held at 4,600 rpm: 6.0° earlier in air of 20 °C (0
+on release 13), 8.35° at 60 °C (0.7° later on 13), and its "+9° relative to R13" on the
+released side is so, read. The combined corner no check of the gate had stood on.
+
+*Weighed*: no danger to the engine, and seldom met — over seven drives eight turns with
+the spark on both sides at 4,000 rpm and over and `A6` 24 to 44, none over 4,451 rpm.
+Its counts on `140` are reproduced: 158 turns at 1,800–4,000 rpm and `A6` 26–40, none
+over 4°; at 22–25 seven of eight over, 11.25° in the middle. *Applied*: **the image
+built anew, at the owner's word**: the raise runs out between 3,000 and 4,000 rpm and
+the released pedal's last row is release 13's. Read on the same bench: −0.7° at 4,600
+rpm and 20 °C, −3.1° at 60 °C (3° of it C47's). `plan.md`'s prediction is given by its
+range of speed, load and air, `A6` 22 to 25 and the speeds over 4,000 read apart. **Not
+taken up**: a check of the gate for the flag's two sides over 4,000 rpm, as a standing
+one — it was run by hand for this image, by a scratch script; a gate made harder is a
+new format for every image, and is better made between images than on the evening of one.
+
+### A023.4 — A record without a slot hides the count: **accepted for the readers**
+
+*Checked*: `m59tel.fault_page9` has the count on the empty page and in a slot's last
+frame, nowhere else; `frames.md` said otherwise and is put right. *Applied*: unheard,
+empty, none, pending and read are five states of `Freeze`; `firstlook.py` and
+`ecuframe.py --faults` say that the count was not on the bus; the plan's freeze frame is
+waited for by rounds of the page and not by ten seconds, the connector never left off
+longer for it. *The frame*: as it is — the count is there before any fault and after
+every clearing, which is when it is read. A byte for it in this state is for an image
+that changes the page for another reason.
+
+### A023.5 — Six windows lost uncounted: **accepted**
+
+*Checked*: by the code — the zero branch comes before the check — and by the desk's own
+run, which stood on 63 evaluations, where no single bit makes nought. *Applied*: the
+count is described as mismatches found, and the six cases stand beside the 63/64 run:
+the four as they were, a new window begun, the count as it was.

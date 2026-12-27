@@ -517,7 +517,7 @@ class State:
         self.faults_n = None
         self.records = {}               # fault_i -> line, the record itself
         self.entries = {}               # fault_i -> the record's entry, which its freeze frame names
-        self.slot_seen, self.slot_chunks, self.slots_held = {}, {}, None    # the freeze frames (release 14 on)
+        self.freezer = ecuframe.Freeze()     # the freeze frames (release 14 on)
         self.first_codes = None         # the codes at the page's first full pass
         self.new_faults = []            # [(laptop time, code, words)]
         self.stop_since = None
@@ -881,11 +881,8 @@ class State:
             self.records = {i: r for i, r in self.records.items() if i < n}
             self.entries = {i: e for i, e in self.entries.items() if i < n}
         self.faults_n = n
-        if not n:
-            self.slot_seen, self.slot_chunks, self.slots_held = {}, {}, None
-        elif "slot_bytes" in fields:
-            self._slot(fields)
-        elif "fault_entry" in fields:
+        self.freezer.take(fields, now)
+        if "fault_entry" in fields:
             self.entries[fields["fault_i"]] = fields["fault_entry"]
         if not n or fields.get("fault_part", 0):
             if not n and self.first_codes is None:
@@ -900,32 +897,13 @@ class State:
         if code not in self.first_codes and all(code != c for _, c, _ in self.new_faults):
             self.new_faults.append((now, code, faultwords.words(code) or ""))
 
-    def _slot(self, f):
-        """One frame of a freeze frame (0x6B6's fault page, part 3; an image
-        from release 14 on), by `ecuframe.freeze_frames`' rule: a chunk is
-        taken when two showings running agree, and everything is dropped
-        when the number of slots changes."""
-        if "slots" in f and f["slots"] != self.slots_held:
-            if self.slots_held is not None:
-                self.slot_seen, self.slot_chunks = {}, {}
-            self.slots_held = f["slots"]
-        at = f["slot"], f["chunk"]
-        if self.slot_seen.get(at) == f["slot_bytes"]:
-            self.slot_chunks[at] = f["slot_bytes"]
-        self.slot_seen[at] = f["slot_bytes"]
-
     def freeze(self):
         """{a record's entry: its freeze frame's figures} for the slots read
-        whole (`ecuframe.freeze_figures`), and whether every slot the ECU
-        says it holds is among them."""
-        n = m59tel.FREEZE_CHUNKS
-        slots = {s: bytes(b for c in range(n) for b in self.slot_chunks[s, c])
-                 for s in {s for s, _ in self.slot_chunks}
-                 if all((s, c) in self.slot_chunks for c in range(n))}
+        whole (`ecuframe.Freeze`), and that reader's state."""
         by_entry = {}
-        for s in sorted(slots):
-            by_entry.setdefault(slots[s][0], ecuframe.freeze_figures(slots[s]))
-        return by_entry, self.slots_held is not None and len(slots) >= self.slots_held
+        for slot in self.freezer.slots().values():
+            by_entry.setdefault(slot[0], ecuframe.freeze_figures(slot))
+        return by_entry, self.freezer.state()
 
     def _trim_why(self):
         """What keeps the ECU's trim from summing an evaluation now, in the
@@ -1044,18 +1022,20 @@ class State:
                     # and what keeps it from summing an evaluation now, one
                     # word of the page's each; none: it learns
                     "why": self._trim_why() or (["settling"] if self.tw.settle else [])}
-        frozen, all_read = self.freeze()
+        frozen, slots = self.freeze()
         sends = (self.status or {}).get("release") is not None \
             and self.status["release"] >= m59tel.FREEZE_FROM
 
         def conditions(i):
             """A record's freeze frame for the page, and where there is none
             why: `none` -- the image sends none (before release 14), or the
-            ECU keeps none for this fault (every slot read, none its);
+            ECU keeps none for this fault (every slot read, none its, or
+            two rounds of the list with no slot behind it);
             `wait` -- not read whole yet."""
             f = frozen.get(self.entries.get(i))
             if f is None:
-                return None, "none" if not sends or (all_read and i in self.entries) else "wait"
+                return None, ("none" if not sends or slots in ("none", "empty")
+                              or (slots == "read" and i in self.entries) else "wait")
             return ({"rpm": round(f["rpm"]), "load": None if f["load"] is None else round(f["load"]),
                      "coolant": round(f["coolant"]), "lambda": round(f["lambda"], 1),
                      "adapt": round(f["adapt"], 1), "speed_raw": f["speed_raw"],

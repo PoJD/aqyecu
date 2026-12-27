@@ -747,7 +747,7 @@
   "code": 5,
   "sets": [],
   "default": 0,
-  "why": "release 14 (the owner, 27/12/2026: C47, C49, C60, C62, C63 and C64 of docs/proposals.md in one image): the idle's own four, the trim's centre, 129 / 127 / 138 / 130 on 1 / 2 / 3 / 4 -- where release 13's trim rested under the earlier injection, each byte a step lower, the sum 524; the released pedal's spark by the intake air 30 / 30 / 26 for the factory's 30 / 26 / 22, nothing taken off to 60 degC; the main spark map's column of the load 30 eight steps earlier at 1,800 to 4,000 rpm and the released pedal's table brought along; code version 5 -- the freeze frames behind the fault page's records, the trim's window held to a check and dropped where the idle's setting changes",
+  "why": "release 14 (the owner, 27/12/2026: C47, C49, C60, C62, C63 and C64 of docs/proposals.md in one image; built anew the same evening on the audit's A023.3): the idle's own four, the trim's centre, 129 / 127 / 138 / 130 on 1 / 2 / 3 / 4 -- where release 13's trim rested under the earlier injection, each byte a step lower, the sum 524; the released pedal's spark by the intake air 30 / 30 / 26 for the factory's 30 / 26 / 22, nothing taken off to 60 degC; the main spark map's column of the load 30 eight steps earlier at 1,800 to 3,000 rpm, fading to nothing at 4,000 (7, 3 and 1 steps at 3,200, 3,600 and 3,800), and the released pedal's table brought along to its row at 3,000 rpm, its row at 4,000 rpm -- which stands for every speed above -- release 13's on the new axis, so that the flag's step above 4,000 rpm is release 13's; code version 5 -- the freeze frames behind the fault page's records, the trim's window held to a check and dropped where the idle's setting changes",
   "stands": "tooth48+early30",
   "maps": {
    "spark": {
@@ -778,25 +778,19 @@
     "3200": {
      "30": [
       65,
-      73
+      72
      ]
     },
     "3600": {
      "30": [
       67,
-      75
+      70
      ]
     },
     "3800": {
      "30": [
       67,
-      75
-     ]
-    },
-    "4000": {
-     "30": [
-      67,
-      75
+      68
      ]
     }
    },
@@ -830,11 +824,11 @@
     "4000": {
      "26": [
       53,
-      73
+      68
      ],
      "30": [
       57,
-      76
+      69
      ]
     }
    },

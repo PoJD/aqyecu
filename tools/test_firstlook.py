@@ -34,7 +34,7 @@ def fault_page(k, thrown=0):
 
 
 def capture(seconds=24.0, cells=None, rpm=0.0, pedal=True, release=RELEASE, tune=None,
-            four=None, pages=None, older=False, every=1, start=0.0, turns=True, thrown=0):
+            four=None, source=None, pages=None, older=False, every=1, start=0.0, turns=True, thrown=0):
     """The lines of `seconds` at 100 passes a second: `start` of them with
     the engine stopped, then at `rpm`."""
     last = m59bus.last_page(release)
@@ -55,10 +55,9 @@ def capture(seconds=24.0, cells=None, rpm=0.0, pedal=True, release=RELEASE, tune
         out.append(line(ms, 0x1A0, (0, 0x40, 0, 0, 0, 0, 0, 0)))
         if not k % 16:
             s = bytearray(status(release))
-            if four:
-                s[0] |= m59tel.SRC_TEMP
-                s[2:6] = bytes(four)
-                s[7] = m59tel.crc8(bytes(s[:7]))
+            s[2:6] = bytes(four or firstlook.m59img.own_idle(release) or s[2:6])
+            s[0] |= source if source is not None else m59tel.SRC_TEMP if four else 0
+            s[7] = m59tel.crc8(bytes(s[:7]))
             out.append(line(ms, m59tel.CAN_ID3, s))
         if k % every:
             continue
@@ -161,6 +160,23 @@ class BeforeTheStart(unittest.TestCase):
         code, text, wrong = look(capture(cells={**good, **own}, release=13), release=13)
         self.assertEqual((code, wrong), (0, []), text)
         self.assertNotIn("thrown", text)
+
+    def test_the_first_key_takes_the_images_own_four_alone(self):
+        """The audit's A023.1: SAVED holds the trim off though the numbers be
+        the image's, and four a step off are not what a write leaves."""
+        own = firstlook.m59img.own_idle(14)           # the firing order: 129 / 138 / 130 / 127
+        cells = {**dict(zip(("own1", "own3", "own4", "own2"), own)),
+                 "scan": m59tel.SCAN_TABLE[0] + 12 & 0xFF, "trial_now": 49}
+        moved = (130, 138, 130, 126)
+        for four, source, args, code in (
+                (own, m59tel.SRC_IMAGE, (), 0), (own, m59tel.SRC_SAVED, (), 1),
+                (moved, m59tel.SRC_IMAGE, (), 1), (moved, m59tel.SRC_IMAGE, ("--later",), 0),
+                (own, m59tel.SRC_SAVED, ("--later",), 1),
+                ((137, 138, 130, 119), m59tel.SRC_IMAGE, ("--later",), 1)):
+            got, text, wrong = look(capture(cells=cells, release=14, four=four, source=source), *args, release=14)
+            self.assertEqual((got, [w[0] for w in wrong]), (code, ["0x6B2"] if code else []), (four, source, args, text))
+        self.assertIn("the recipe's are 1=129, 2=127, 3=138, 4=130",
+                      look(capture(cells=cells, release=14, four=moved, source=m59tel.SRC_IMAGE), release=14)[1])
 
     def test_the_pedal_not_pressed_is_not_a_go(self):
         code, text, wrong = look(capture(pedal=False))

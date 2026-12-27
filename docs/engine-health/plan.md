@@ -98,7 +98,7 @@ steps in this file at
 ## Next — release 14 written, its first drive, and a freeze frame filed on purpose
 
 `cylh-adv8-swing6-jump8-throttle-gate-wot6-air2-target-closed-cut-cap-tooth-early-vent-warm-light-tel9`,
-**release 14**, SHA-256 `afbe1daeef39fb92a4085e9efed5431d83ddd78bc600055b0c5789c60b4a0d85`
+**release 14**, SHA-256 `3c219aa27503281a3564a8085e6b4c0798d42be705212c21774a5a7f6db47c3e`
 (`ecu/changelog.md`). The laptop, the black cable, the USBtin; the converter stays 9.1.
 **From the write on every line at the car carries `--release 14`.**
 
@@ -106,24 +106,23 @@ steps in this file at
 and the engine must not be started.** The flash was erased and the transfer stopped at
 20 % (*No reply during Block*, three sends unanswered). The cause is not known; the
 owner found that the black cable may not have been pushed fully home, and has seated it
-again since. Release 14 has never run in the car. **The next write waits for the owner's
-word**: the audit's A023 on release 14 is being analysed in a parallel session, and a new image may come out
-of it.
-- **A new image**: its SHA-256, its recipe and its verdict in the place of those here,
-  then from step 1.
-- **Release 14 as it is**: step 1's image is built and checked on the laptop
-  (`C:/Cars/VW/ecu-images/cylh-tel9-r14.bin`).
-- Either way the reading before the black cable (step 2) is done: Adapt1 -6.25, Adapt2
+again since. Release 14 has never run in the car.
+- **The image to write is a new one, under the same number and the same recipe's name**:
+  release 14 built anew the same evening on the audit's A023.3 (`ecu/README.md`, *The
+  flag's step above 4,000 rpm*), the SHA-256 above. **The laptop's
+  `C:/Cars/VW/ecu-images/cylh-tel9-r14.bin` is the first build (`afbe1dae…0d85`): not to
+  be written.** Both repositories pulled, then step 1 builds the new one, to another file.
+- The reading before the black cable (step 2) is done: Adapt1 -6.25, Adapt2
   +7.81, CylConfig 8158, Fault 0, off the MFD's photographs of 27/12, 01:45. **The black
   cable pushed fully home at both ends**, the laptop off its charger, the ignition off a
-  minute, then on, the engine not started; the whole image is written again, with `--out`
+  minute, then on, the engine not started; the whole image is written, with `--out`
   a new directory. The failed try's log: `C:/Cars/VW/ecu-images/ecu27-write.out`.
 
 1. On the laptop, before the car, both repositories pulled: `python ecu/m59img.py
    shaped --recipe
    cylh-adv8-swing6-jump8-throttle-gate-wot6-air2-target-closed-cut-cap-tooth-early-vent-warm-light-tel9
    original.bin r14.bin` — the SHA-256 it prints is the one above; `python
-   ecu/preflash.py --verdict afbe1daeef39fb92a4085e9efed5431d83ddd78bc600055b0c5789c60b4a0d85`
+   ecu/preflash.py --verdict 3c219aa27503281a3564a8085e6b4c0798d42be705212c21774a5a7f6db47c3e`
    — *may be written*. Anything else: no write.
 2. **Before the black cable**, the engine cold, the ignition on, the MFD in: Adapt1,
    Adapt2 and CylConfig off the display, said to the session; the fault memory — by
@@ -137,7 +136,8 @@ of it.
    below.
 4. The converter out, the USBtin in, its GND lead on, a capture running: `python
    tools/firstlook.py CAPTURE --release 14`, its press of the accelerator — **GO, else
-   no start**. Its lines for 0x6B2: the four 1=129 2=127 3=138 4=130, the image's own.
+   no start**. It takes 0x6B2 as the image's own 1=129 2=127 3=138 4=130 alone, in
+   every status (the audit's A023.1); a later key, once the car has idled, is `--later`.
 5. The start. `python tools/firstlook.py CAPTURE --release 14 --idle` on the first
    standing idle: GO.
 6. **A freeze frame filed on purpose, at once, before the drive, the engine left
@@ -701,10 +701,17 @@ images' line and not shown inside a stop; what is certain is the fuel. **It has 
 switch**: the way back is a write.
 
 **3. The spark at a light load** (C49): the main map's column of the load 30, 6°
-earlier at 1,800 to 4,000 rpm, where the spark stood 5 to 12° under the ECU's own best
+earlier at 1,800 to 3,000 rpm and from there less to nothing at 4,000 (5.25, 2.25 and
+0.75° at 3,200, 3,600 and 3,800), where the spark stood 5 to 12° under the ECU's own best
 and release 7's raise had steadied the burn (−1 to −3 % of the roughness's scatter a
-degree). The released pedal's table goes with it so that the flag's turn steps the
-spark as little as on release 13. **Against, as the proposal had it**: the released
+degree). The released pedal's table goes with it to its row at 3,000 rpm so that the
+flag's turn steps the spark as little as on release 13; **its row at 4,000 rpm, which
+stands for every speed above, is release 13's**. *The image was built twice the same
+day* (the audit's A023.3, *the owner's* word; the first never ran): the first build
+carried the raise to 4,000 rpm in both, and above it — the main map back at release
+13's by 4,600 rpm, the table 6° over it — a pedal held on the switch would have stepped
+the spark 3 to 9° earlier at each turn (`ecu/README.md`, *The flag's step above 4,000
+rpm*). **Against, as the proposal had it**: the released
 pedal's spark at the loads 26 to 30 is 3 to 5° earlier again, and release 7's raise made
 the gentle lifts swing more (S31, closed as accepted 27/12); and these are the cells in
 which cylinder 4's fuel was read on release 13.
@@ -766,17 +773,28 @@ moves none of these past what one drive shows):
 - **the lambda adaptation**: the idle cell 0.8 % less negative than it would be, under
   what a drive shows (0 → −6.25 on `140`, −4.7 to −7.8 since).
 - **a light held pedal** (`A6` 22–40 at 1,800–4,000 rpm, `closedflag.py`, `ecuframe.py`):
-  the spark there 3 to 6° earlier than on `140` (6° at a load of 30); the scatter of the
+  the spark there 3 to 6° earlier than on `140` at 1,800 to 3,000 rpm (6° at a load of
+  30), less from there and as on `140` from 4,000; the scatter of the
   ECU's roughness 3 to 10 % smaller, which ten minutes may not show; **no knock counted
-  there** (the knock control's threshold lies over it). The flag's turn: the spark's
-  step within 2.5° at 1,800 rpm and over, as on release 13. Cylinder 4's counts at a
+  there** (the knock control's threshold lies over it). The flag's turn (the audit's
+  A023.3: said by its range): **at 1,800 to 4,000 rpm and `A6` 26 to 40** the spark's
+  step within 2.5° by the maps, as on release 13, in intake air to 40 °C — over 45 °C
+  up to 3° more towards the released side, C47's; **over 4,000 rpm and at `A6` 22 to
+  25 as on `140`, each read apart** (at 22 to 25, the column left alone, seven of
+  `140`'s eight turns stepped over 4°, 11.25° at the middle one). Cylinder 4's counts at a
   steady light pedal under 1 a minute, as on `140` (0.25). *Miss*: a knock counted at a
-  load under 60; the flag's step over 4°; 4's counts back at 2 a minute.
+  load under 60; the flag's step over 4° at 1,800 to 4,000 rpm and `A6` 26 to 40 in
+  air to 40 °C, or over 4,000 rpm at `A6` 26 to 40 the spark over 4° earlier with the
+  pedal released (eight turns in that corner on seven drives, none on `140`: most
+  likely none to read); 4's counts back at 2 a minute.
 - **the overrun with the pedal released, hot** (intake over 45 °C): the spark 1.5 to 3°
   earlier than release 13's there; nothing else expected.
 - **the freeze frame**: with one injector off, that cylinder's open circuit on the
-  fault page within two seconds, confirmed within ten, and a slot behind it within ten
-  more, read whole twice alike: its code the record's, the engine speed the cold
+  fault page within two seconds, confirmed within ten, and a slot behind it within two
+  whole rounds of the page more (5 s with one record and one slot, 10 with two of each;
+  the audit's A023.4), read whole twice alike — **a slot not read by then is not a
+  filing that failed until the reader says that none is shown, and the connector is
+  never left off longer for it**: its code the record's, the engine speed the cold
   idle's as 0x280 has it at that second (within 40 rpm), the road speed 0, the coolant
   the capture's own to a step. A misfire's record may follow within the half minute,
   with a second slot. After the clearing: no record, no slot, the count one more.

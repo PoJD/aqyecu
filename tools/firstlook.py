@@ -10,11 +10,15 @@ It reads a capture, one still being written too, and sends nothing:
     python tools/firstlook.py CAPTURE --release 10           # before the start
     python tools/firstlook.py CAPTURE --release 10 --idle    # the first idle, standing
     python tools/firstlook.py CAPTURE --release 12 --setting 0   # after `ecutry.py --stand 0`
+    python tools/firstlook.py CAPTURE --release 14 --later   # a later key: the four may have moved
 
 **Before the start** (the ignition on, the engine stopped, twenty seconds
 and one slow press of the accelerator to the floor): the frames come at
 their rates by the ECU's own counter, each page in its turn, no older frame
-beside them; 0x6B2 is whole, of this release, the image's own four; the
+beside them; 0x6B2 is whole, of this release, **says IMAGE in every status
+and carries the very four of the image's recipe** (the audit's A023.1: a
+write empties the kept RAM, so on the first key nothing else is right -- a
+SAVE's four hold the trim off though the numbers be the same); the
 tuning's record is whole and nought; the idle's setting (release 12 on) is
 the image's own by its recipe and none is kept, or, with `--setting`, the
 one kept since the write; the fault page reads; and **every cell
@@ -31,6 +35,12 @@ with the engine turning, from ten seconds after the start to the first
 metre driven: the roughness, the air and the load it makes, the spark and
 its step from the tuning (nought), the knock sensor, the fuel factor
 against 0x6B2's four, the cylinder counter against 0x280's engine speed.
+
+**Once the car has idled the trim moves the four**: `--idle`, and `--later`
+for a key after the first, take any four the trim may stand on
+(`m59tel.trim_near`: within its reach of the image's, their sum), still
+IMAGE alone; four saved on purpose are said, and are no GO, for the trim
+is off with them.
 
 GO (exit 0) with every line in place; **NO GO (exit 1)** with one out of
 it; exit 2 where too little was heard to say. Standard library only.
@@ -362,8 +372,9 @@ def meter(look, got, bursts):
               f"the air makes {mid:.3f} of the load the maps read, in the middle of {len(ratio)}")
 
 
-def own_state(look, path, frames, second, release, t0, t1):
-    """0x6B2, the tuning's record, the fault page. Returns the four."""
+def own_state(look, path, frames, second, release, t0, t1, moved=False):
+    """0x6B2, the tuning's record, the fault page. Returns the four.
+    `moved`: the car has idled on this image, so the trim may have."""
     status = [(t, s) for t, s in ecuframe.fuel_status(path, frames) if t0 <= t < t1]
     whole = [s for _, s in status if s.get("version") == 6 and s["whole"]]
     if not whole:
@@ -373,12 +384,20 @@ def own_state(look, path, frames, second, release, t0, t1):
     four = {c: last["bytes"][m59bus.place_of(c)] for c in (1, 2, 3, 4)}
     look.line(len(whole) == len(status), "0x6B2 whole", f"{len(whole)} of {len(status)} statuses")
     look.line(last["release"] == release, "0x6B2 release", f"{last['release']}, asked for {release}")
-    look.line(last["source"] in ("IMAGE", "SAVED") and not last["rejected"], "0x6B2 the four",
+    own = m59img.own_idle(release)              # the firing order, as the status has them
+    states = {(s["source"], tuple(s["bytes"])) for s in whole}
+    right = own is not None and all(
+        source == "IMAGE" and (m59tel.trim_near(b, own, m59tel.trim_rule(release).reach)
+                               if moved else b == own) for source, b in states)
+    look.line(right and not last["rejected"], "0x6B2 the four",
               ", ".join(f"{c}={four[c]}" for c in (1, 2, 3, 4)) + f", "
               + {"IMAGE": "the image's own, the trim on", "SAVED": "saved, the trim off",
                  "TEMP": "a SET of this key's: the ignition off for a minute"}.get(
                      last["source"], last["source"])
-              + ("; the last request refused" if last["rejected"] else ""))
+              + ("; the last request refused" if last["rejected"] else "")
+              + ("" if len(states) == 1 or moved else f"; {len(states)} states in {len(whole)} statuses")
+              + ("" if right or own is None or last["source"] != "IMAGE" else "; the recipe's are "
+                 + ", ".join(f"{c}={own[m59bus.place_of(c)]}" for c in (1, 2, 3, 4))))
     records = [r for t, r in busframes.tuning_records(second, release) if t0 <= t < t1]
     if len(records) < 2:
         look.line(None, "the tuning", "its record was not seen twice")
@@ -395,13 +414,17 @@ def own_state(look, path, frames, second, release, t0, t1):
         if thrown is not None:
             look.line(thrown == 0, "the trim's windows", f"{thrown} thrown away since the start"
                       + ("" if not thrown else ": its sums did not fit their check"))
+        else:                                   # on the empty page and behind a slot alone (A023.4)
+            print("       the trim's windows: their count was not on the bus -- "
+                  + ("not heard" if not n else "a record in the list and no freeze frame behind it")
+                  + "; not shown to be nought", file=look.out)
         if said:
             look.line(len(slots) == said, "freeze frames",
                       f"{len(slots)} of {said} read whole: ecuframe.py --faults")
     return four
 
 
-def look_at(path, release, idle, out, setting=None):
+def look_at(path, release, idle, out, setting=None, later=False):
     """The exit code of one capture's stretch. `setting`: the idle's setting
     kept over CAN since the write, None for none."""
     frames = [f for f in canlog.parse_file(path)] if os.path.getsize(path) else []
@@ -443,7 +466,7 @@ def look_at(path, release, idle, out, setting=None):
     for t, d in got[CYL]:                      # the idle's row of the factor's map alone
         near = [r for _, r in bursts[bisect.bisect_left(bt, t - 0.1):bisect.bisect_right(bt, t + 0.1)]]
         d["slow"] = bool(near) and max(near) <= IDLE_ROW
-    ctx = {"four": own_state(look, path, frames, second, release, t0, t1),
+    ctx = {"four": own_state(look, path, frames, second, release, t0, t1, idle or later),
            "own": dict(zip((1, 3, 4, 2), m59img.own_idle(release) or ())),
            "setting": m59img.own_setting(release) if setting is None else setting,
            "kept": 0 if setting is None else m59try.IS_KEPT | setting}
@@ -490,12 +513,14 @@ def main(argv=None):
     ap.add_argument("--idle", action="store_true", help="the first standing idle, not before the start")
     ap.add_argument("--setting", metavar="S", help="the idle's setting kept since the write "
                     "(ecutry.py --stand S), held to in the place of the image's own")
+    ap.add_argument("--later", action="store_true", help="a key after the first idle on this image: "
+                    "the trim may have moved the four (within its reach); without it they are the recipe's own")
     args = ap.parse_args(argv)
     try:
         setting = None if args.setting is None else m59try.parse(args.setting)
     except ValueError as e:
         ap.error(str(e))
-    return look_at(args.capture, args.release, args.idle, sys.stdout, setting)
+    return look_at(args.capture, args.release, args.idle, sys.stdout, setting, args.later)
 
 
 if __name__ == "__main__":

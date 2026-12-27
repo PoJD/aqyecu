@@ -264,7 +264,8 @@ ecu/              the engine ECU (M5.9.2): Stage Z's image tools; no image
                   at the car carries `--release 13`**; `ecu/README.md`,
                   *Release 13*, `docs/engine-health/plan.md`, *Release 13*;
                   **release 14, `…-tooth-early-vent-warm-light-tel9`,
-                  built 27/12/2026 and through the gate, not written**
+                  built 27/12/2026, anew the same evening on the audit's A023.3, and
+                  through the gate, not written**
                   (*the maintainer*, 27/12: the open proposals for the
                   ECU read one by one, an image ordered at once): the
                   trim's centre where the four rest with the earlier
@@ -450,7 +451,8 @@ on `lab/`, is answered, and so is its review of release 6 and C14
 findings; the responses under *R6*), and its review of releases 7 to 13
 (`A020-R13.md`, `r13/`, six findings; the responses under *A020*), and its
 follow-up `A021.md` (four; under *A021*), and `A022-R13.md` on release 13's
-idle and the trim's boundaries (six; under *A022*). The rules are standing:
+idle and the trim's boundaries (six; under *A022*), and `A023-R14.md` on
+release 14 before its first write (five; under *A023*: the image built anew on A023.3). The rules are standing:
 
 1. **`docs/audit/engine-health/` belongs to the auditor alone.** Claude
    only reads it: never edits, deletes, moves, renames or rewrites
@@ -1028,7 +1030,7 @@ Windows) are the only third-party dependencies (`injscope.py` calls
 
 ```
 python tools/usbtin_capture.py --seconds 60 --out idle_z1.txt   # --filter kept|split: only the identifiers a fixture keeps, not yet tried on the car (docs/proposals.md, F2); never in place of the unfiltered capture
-python tools/firstlook.py CAPTURE --release N [--idle] [--setting S]   # a -tel9 image's new frames held cell by cell before the first start (*the maintainer*, 23/12: every new frame before the first start, anything not right and there is no drive): with the ignition on and the engine stopped, twenty seconds and the accelerator once to the floor -- the rates by the ECU's own counter, every page, 0x6B2, the tuning's record at nought, the fault page, each cell where 18 captures had it at rest; --idle: the cells that live only with the engine turning, on the first standing idle; the idle's setting has to be the release's own, --setting S after one was kept; from release 14 the trim's thrown windows at nought and any freeze frame read whole; GO (exit 0), NO GO (1), not enough heard (2); reads a capture still being written, sends nothing
+python tools/firstlook.py CAPTURE --release N [--idle] [--later] [--setting S]   # a -tel9 image's new frames held cell by cell before the first start (*the maintainer*, 23/12: every new frame before the first start, anything not right and there is no drive): with the ignition on and the engine stopped, twenty seconds and the accelerator once to the floor -- the rates by the ECU's own counter, every page, 0x6B2, the tuning's record at nought, the fault page, each cell where 18 captures had it at rest; --idle: the cells that live only with the engine turning, on the first standing idle; 0x6B2's four have to be the image's own to the byte and say IMAGE, --later (a key after the first idle) and --idle within the trim's reach (the audit's A023.1); the idle's setting has to be the release's own, --setting S after one was kept; from release 14 the trim's thrown windows at nought and any freeze frame read whole; GO (exit 0), NO GO (1), not enough heard (2); reads a capture still being written, sends nothing
 python tools/framecheck.py idle_z1.txt [--seconds 60]   # the adapter's damage: malformed, r/R/T, a line twice, an identifier not on this bus; CLEAN or DAMAGED (exit 1) -- run after every capture's first minute
 python tools/minutetable.py idle_z1.txt ["C:/.../name 3 YY-MM-DD.CSV"] --lang cs   # the minute table sent to him at the car; the VCDS log of any groups, or none; on an image with 0x6B0 the ECU's own rows too (roughness, misfires, retard by cylinder, lambda, 032), with 0x6B1 003's air, plate and spark, and the intake air (at a stop with the stop's first minute); --intake-goal C: whether the drive between two sets of -tel5, -tel6, -tel7 or -tel8 has brought it back to the stop before's start
 python tools/livepage.py idle_z1.txt [--intake-goal C] [--lang cs] [--table]   # the live page at the car, http://127.0.0.1:8765/: a standing and a driving view -- and driving on a -tel9 image the tuning's own: the spark and the step in it over the engine speed, each cylinder's fuel factor with its three cells, whether the driving is where tunestep.py reads the fuel, the guard fallen in red --, the ECU's own frames, the fault page -- **while the engine's memory holds a fault, a tile of it in the temperatures' place, in every view: the code in words and the ECU's own freeze frame of it (release 14 on), each record for five seconds in turn** (*the maintainer*, 27/12/2026) --, the frames caught and damaged, whether the idle's air is learnt (the standing view, under IdleHealth: `idleair.py`'s rule), each of the trim's four with both its limits -- the reach from the image's own and 124 to 140 -- and the limit that holds a step the window is heading for (the audit's A022.3), messages from idle_z1.txt.message.txt

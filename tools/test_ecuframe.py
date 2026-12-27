@@ -1457,6 +1457,49 @@ class FaultMemory(unittest.TestCase):
         second = self.frozen([self.SLOT, self.SLOT]) + self.frozen([bytes(16)], rounds=1)
         self.assertEqual(ecuframe.freeze_frames(second)[:2], ({}, 1))
 
+    def pages(self, *pages):
+        """A `Freeze` fed so many pages, 0.36 s apart."""
+        reader = ecuframe.Freeze()
+        for k, f in enumerate(pages):
+            reader.take(f, 0.36 * k)
+        return reader
+
+    @staticmethod
+    def chunk(slot, c, s=0, n=1, held=1, thrown=0):
+        f = dict(faults=n, fault_i=4 * s + c, fault_part=3, slot=s, chunk=c,
+                 slot_bytes=tuple(slot[5 * c:5 * c + 5] if c < 3 else slot[15:]))
+        return dict(f, slots=held, thrown=thrown) if c == 3 else f
+
+    def test_a_slot_is_never_put_together_from_two(self):
+        """The audit's A023.2: at every page of another frame coming in the
+        first one's place, what is read is the first, nothing or the second."""
+        a, b = self.SLOT, bytes.fromhex("15 58 01 01 30 00 b4 84 80 80 80 12 20 0d 00 00")
+        whole = [self.chunk(x, c) for x in (a, a, b, b) for c in range(4)]
+        got = [self.pages(*whole[:n]).slots().get(0) for n in range(1, 17)]
+        self.assertEqual(got, [None] * 7 + [a] + [None] * 7 + [b])
+        # a memory emptied, a silence and a clock running back drop it at once
+        for last, t in ((dict(faults=0, fault_i=0xFF, thrown=0), 3.0), (self.chunk(a, 0), 9.0),
+                        (self.chunk(a, 0), 1.0)):
+            reader = self.pages(*whole[:8])
+            self.assertEqual((reader.slots(), reader.state()), ({0: a}, "read"))
+            reader.take(last, t)
+            self.assertEqual(reader.slots(), {})
+        # chunks out of their order, or one lost, make no showing
+        broken = [self.chunk(a, c) for c in (0, 1, 2, 3, 0, 2, 1, 3, 0, 1, 3)]
+        self.assertEqual(self.pages(*broken).slots(), {})
+        self.assertEqual(self.pages(*broken, *whole[:4]).slots(), {0: a})
+
+    def test_what_the_page_did_not_say_is_not_nought(self):
+        """The audit's A023.4: the thrown windows' count and the slots with a
+        record in the list and no slot behind it."""
+        empty = dict(faults=0, fault_i=0xFF, fault_part=0, thrown=0)
+        rec = [dict(faults=1, fault_i=0, fault_part=p) for p in range(3)]
+        for pages, thrown, state in (((), None, "unheard"), ((empty,), 0, "empty"),
+                                     ((empty, *rec), None, "unheard"), (rec * 3, None, "none"),
+                                     ((*rec, self.chunk(self.SLOT, 3, thrown=2)), 2, "pending")):
+            reader = self.pages(*pages)
+            self.assertEqual((reader.thrown, reader.state()), (thrown, state), pages)
+
     def test_the_trims_thrown_windows_are_said_and_an_older_image_says_nothing(self):
         self.assertIn("  the trim threw 2 windows away since the start: its sums did not fit "
                       "their check", ecuframe.freeze_lines(self.frozen([], thrown=2, rounds=1)

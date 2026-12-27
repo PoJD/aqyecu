@@ -82,7 +82,7 @@ holds each to a limit:
 |---|---|---|---|---|---|
 | **Program memory** — flash in use, of 262,144 bytes | 169,753 | 178,038 | 178,133 | 178,329 |  |
 | … erased flash left | 92,391 | 84,106 | 84,011 | 83,815 |  |
-| … bytes that differ from the original, maps and code | — | 8,589 | 8,677 | 8,890 | the recipe's and no other |
+| … bytes that differ from the original, maps and code | — | 8,589 | 8,677 | 8,889 | the recipe's and no other |
 | … the least room left under a bank's bound, bytes | — | 0 in bank 8, 7 in bank 7 | 0 in bank 8, 7 in bank 7 | 0 in bank 8, 7 in bank 7 | none at or past the bound |
 | **RAM** — the kept window's bytes laid out for our cells, of 128 | 0 | 71 | 71 | 71 | no other byte of it given a value |
 | … the stack at its deepest, bytes | 30 | 32 | 30 | 32 | 99 |

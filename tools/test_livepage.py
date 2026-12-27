@@ -713,7 +713,31 @@ class TheFaultsTile(unittest.TestCase):
             self.slot(0, self.SLOT, 1, 1)
         self.assertEqual(self.shown()[0]["freeze_state"], "read")
         self.page(faults=0, fault_i=0xFF, cleared=1)
-        self.assertEqual((self.shown(), self.st.freeze()), ([], ({}, False)))
+        self.assertEqual((self.shown(), self.st.freeze()), ([], ({}, "empty")))
+
+    def test_a_slot_replaced_is_never_shown_mixed(self):
+        """The audit's A023.2: two rounds of one fault's frame, then another's
+        in its place -- nothing of the first stands beside the second's."""
+        self.state()
+        for _ in range(2):
+            self.record(0, 1, 0x1240, 0x07)
+            self.slot(0, self.SLOT, 1, 1)
+        self.assertEqual(self.shown()[0]["freeze"]["rpm"], 998)
+        for _ in range(2):
+            for _ in range(2):                       # a record is taken as it comes
+                self.record(0, 1, 0x0304, 0x15)
+            self.assertIsNone(self.shown()[0]["freeze"])
+            self.slot(0, self.OTHER, 1, 1)
+        (r,) = self.shown()
+        self.assertEqual((r["code"], r["freeze"]["rpm"], r["freeze"]["confirmed"]), ("P0304", 840, False))
+
+    def test_a_record_with_no_slot_is_told_from_one_awaited(self):
+        self.state()
+        self.record(0, 1, 0x0327, 0x6A)
+        self.assertEqual(self.shown()[0]["freeze_state"], "wait")
+        for _ in range(2):
+            self.record(0, 1, 0x0327, 0x6A)
+        self.assertEqual(self.shown()[0]["freeze_state"], "none")
 
     def test_the_page_gives_the_temperatures_tile_to_it_and_turns_every_five_seconds(self):
         with open(os.path.join(livepage.HERE, "livepage.html"), encoding="utf-8") as fh:

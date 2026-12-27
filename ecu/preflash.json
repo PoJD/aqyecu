@@ -1878,7 +1878,7 @@
    }
   ]
  },
- "afbe1daeef39fb92a4085e9efed5431d83ddd78bc600055b0c5789c60b4a0d85": {
+ "3c219aa27503281a3564a8085e6b4c0798d42be705212c21774a5a7f6db47c3e": {
   "format": 9,
   "passed": true,
   "date": "27/12/2026",
@@ -1891,7 +1891,7 @@
   "budget": {
    "flash": {
     "size": 262144,
-    "changed": 8890,
+    "changed": 8889,
     "erased": 83815,
     "erased_original": 92391,
     "left": {
@@ -2008,7 +2008,7 @@
    {
     "check": "the image's own bytes in their places",
     "passed": true,
-    "words": "the recipe's 8,890 bytes and no other; none at or past a bank's bound, the bytes left under it by bank -- 3: 652, 4: 631, 5: 996, 6: 1173, 7: 7, 8: 0, 9: 8336"
+    "words": "the recipe's 8,889 bytes and no other; none at or past a bank's bound, the bytes left under it by bank -- 3: 652, 4: 631, 5: 996, 6: 1173, 7: 7, 8: 0, 9: 8336"
    },
    {
     "check": "start, the RAM all 00",
@@ -2138,7 +2138,7 @@
    {
     "check": "spark and fuel beside 2/10",
     "passed": true,
-    "words": "4 points, each cylinder's spark within 0.01 deg and injection within 0.0 % of what the maps of the two say (up to 6.00 deg, 3.1 %)"
+    "words": "4 points, each cylinder's spark within 0.02 deg and injection within 0.0 % of what the maps of the two say (up to 6.00 deg, 3.1 %)"
    },
    {
     "check": "spark and fuel beside 3/10",
@@ -2158,12 +2158,12 @@
    {
     "check": "spark and fuel beside 6/10",
     "passed": true,
-    "words": "4 points, each cylinder's spark within 0.02 deg and injection within 0.0 % of what the maps of the two say (up to 0.00 deg, 0.0 %)"
+    "words": "4 points, each cylinder's spark within 0.03 deg and injection within 0.0 % of what the maps of the two say (up to 0.00 deg, 0.0 %)"
    },
    {
     "check": "spark and fuel beside 7/10",
     "passed": true,
-    "words": "4 points, each cylinder's spark within 0.03 deg and injection within 0.1 % of what the maps of the two say (up to 6.00 deg, 0.0 %)"
+    "words": "4 points, each cylinder's spark within 0.02 deg and injection within 0.1 % of what the maps of the two say (up to 6.00 deg, 0.0 %)"
    },
    {
     "check": "spark and fuel beside 8/10",
@@ -2183,22 +2183,22 @@
    {
     "check": "the spark map's moved cells 1/4",
     "passed": true,
-    "words": "11 of 12 moved cells stood on, each cylinder's spark within 0.07 deg and injection within 0.1 % of what the maps of the two say (up to 6.00 deg, 0.0 %); as near as the ECU goes, with the cell's share in what the maps gave: 3800 rpm at 180 (0.05)"
+    "words": "10 of 11 moved cells stood on, each cylinder's spark within 0.14 deg and injection within 0.1 % of what the maps of the two say (up to 5.25 deg, 0.0 %); as near as the ECU goes, with the cell's share in what the maps gave: 3800 rpm at 180 (0.05)"
    },
    {
     "check": "the spark map's moved cells 2/4",
     "passed": true,
-    "words": "6 of 6 moved cells stood on, each cylinder's spark within 0.17 deg and injection within 0.1 % of what the maps of the two say (up to 6.00 deg, 0.0 %); as near as the ECU goes, with the cell's share in what the maps gave: none"
+    "words": "8 of 12 moved cells stood on, each cylinder's spark within 0.08 deg and injection within 0.1 % of what the maps of the two say (up to 6.00 deg, 0.0 %); as near as the ECU goes, with the cell's share in what the maps gave: 4000 rpm at 180 (0.40), 6520 rpm at 110 (0.41), 6520 rpm at 130 (0.45), 6520 rpm at 140 (0.45)"
    },
    {
     "check": "the spark map's moved cells 3/4",
     "passed": true,
-    "words": "11 of 16 moved cells stood on, each cylinder's spark within 0.08 deg and injection within 0.1 % of what the maps of the two say (up to 6.00 deg, 0.0 %); as near as the ECU goes, with the cell's share in what the maps gave: 3600 rpm at 180 (0.00), 4000 rpm at 180 (0.40), 6520 rpm at 110 (0.41), 6520 rpm at 130 (0.45), 6520 rpm at 140 (0.45)"
+    "words": "10 of 12 moved cells stood on, each cylinder's spark within 0.08 deg and injection within 0.1 % of what the maps of the two say (up to 6.00 deg, 0.0 %); as near as the ECU goes, with the cell's share in what the maps gave: 3600 rpm at 180 (0.00), 4600 rpm at 180 (0.30)"
    },
    {
     "check": "the spark map's moved cells 4/4",
     "passed": true,
-    "words": "7 of 8 moved cells stood on, each cylinder's spark within 0.04 deg and injection within 0.1 % of what the maps of the two say (up to 6.00 deg, 0.0 %); as near as the ECU goes, with the cell's share in what the maps gave: 4600 rpm at 180 (0.30)"
+    "words": "6 of 6 moved cells stood on, each cylinder's spark within 0.07 deg and injection within 0.1 % of what the maps of the two say (up to 6.00 deg, 0.0 %); as near as the ECU goes, with the cell's share in what the maps gave: none"
    },
    {
     "check": "the intake air's moved cells 1/2",
@@ -2223,7 +2223,7 @@
    {
     "check": "the fuel maps' moved cells 3/3",
     "passed": true,
-    "words": "18 of 18 moved cells stood on, each cylinder's spark within 0.11 deg and injection within 0.1 % of what the maps of the two say (up to 3.00 deg, 3.1 %); as near as the ECU goes, with the cell's share in what the maps gave: none; read again, a pulse out of its cylinder's line: 2000 rpm at 36"
+    "words": "18 of 18 moved cells stood on, each cylinder's spark within 0.07 deg and injection within 0.1 % of what the maps of the two say (up to 3.00 deg, 3.1 %); as near as the ECU goes, with the cell's share in what the maps gave: none; read again, a pulse out of its cylinder's line: 2000 rpm at 36"
    },
    {
     "check": "the released pedal's spark by the intake air",

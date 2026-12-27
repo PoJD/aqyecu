@@ -3047,36 +3047,127 @@ def history_lines(second, image=None):
     return out
 
 
+class Freeze:
+    """The ECU's freeze frames put together off the fault page, a frame at
+    a time (a `...-tel9` image from release 14 on; `m59tel.fault_page9`) --
+    **the one reader of them**, this tool's and the live page's (the
+    audit's A023.2: two readers each kept a chunk read twice alike while
+    the next was awaited, and so could show a slot the ECU never held).
+
+    **A slot is taken when its sixteen bytes came whole and in their order
+    twice running, the same.** It is dropped at once -- to be read twice
+    again -- by an empty page, by a chunk that is not what the slot holds
+    there (the ECU put another fault's frame in its place: its table is
+    put in order anew at a confirmation, `ecu/README.md`, *The conditions
+    at a fault*), by another number of slots or of records, and by a
+    silence of `GAP_S` on the page (a key, a reset, the bus lost) or its
+    clock running back. A chunk out of its turn begins the slot again at
+    its first.
+
+    **What the page did not say is not nought** (A023.4): `thrown`, the
+    trim's windows thrown away since the start, is on the empty page and
+    behind a slot alone, so with a record in the list and no slot shown it
+    is on the bus nowhere -- None then, and from the moment a record
+    comes. `state()` tells an empty memory, slots held, none shown and not
+    heard yet apart."""
+    GAP_S = 3.0           # the page comes every 0.36 s
+    ROUNDS = 2            # rounds of the record list with no slot behind it: none is shown
+
+    def __init__(self):
+        self.records = self.thrown = self.t = None
+        self._drop()
+
+    def _drop(self):
+        self.whole, self.shown, self.part = {}, {}, {}
+        self.held, self.rounds, self.seen = None, 0, False
+
+    def take(self, f, t=None):
+        """One fault page's fields (`m59tel.decode2(..., freeze=True)`), at
+        `t` seconds where the reader has a clock."""
+        if t is not None and self.t is not None and not 0 <= t - self.t <= self.GAP_S:
+            self.records = self.thrown = None
+            self._drop()
+        self.t = t if t is not None else self.t
+        n = f.get("faults", 0)
+        if not n:                                  # the empty page: no record, no slot
+            self._drop()
+            self.records, self.held = 0, 0
+            self.thrown = f.get("thrown", self.thrown)
+            return
+        if n != self.records:                      # a record came or went
+            self._drop()
+            self.records, self.thrown = n, None
+        if "slot_bytes" not in f:
+            if (f.get("fault_i"), f.get("fault_part")) == (0, 0):    # the list begins again
+                self.rounds = 0 if self.seen else self.rounds + 1
+                self.seen = False
+            return
+        self.seen, self.rounds = True, 0
+        s, at, got = f["slot"], 5 * f["chunk"], tuple(f["slot_bytes"])
+        if "slots" in f:
+            self.thrown = f["thrown"]
+            if f["slots"] != self.held:
+                if self.held is not None:          # a slot came or went: those behind it moved
+                    self.whole, self.shown = {}, {}
+                    self.part = {k: v for k, v in self.part.items() if k == s}
+                self.held = f["slots"]
+        for known in (self.whole, self.shown):     # not what the slot held there: another's
+            if s in known and tuple(known[s][at:at + len(got)]) != got:
+                del known[s]
+        part = self.part.pop(s, None)
+        if at == 0:
+            part = list(got)
+        elif part is not None and len(part) == at:
+            part += got
+        else:                                      # out of its turn: begun again at chunk 0
+            return
+        if len(part) < m59tel.FREEZE_SIZE:
+            self.part[s] = part
+            return
+        if self.shown.get(s) == bytes(part):
+            self.whole[s] = bytes(part)
+        self.shown[s] = bytes(part)
+
+    def slots(self):
+        """{slot: its sixteen bytes} of the slots read whole twice alike."""
+        return {s: self.whole[s] for s in sorted(self.whole)
+                if self.held is None or s < self.held}
+
+    def state(self):
+        """"unheard" -- no fault page yet, or not enough of it to say;
+        "empty" -- the memory holds no record, and so no slot; "none" -- a
+        record and no slot shown through `ROUNDS` rounds of the list (the
+        ECU keeps a frame for a confirmed fault of some kinds alone);
+        "pending" -- slots shown, not every one read whole twice alike;
+        "read" -- every slot the ECU says it holds."""
+        if self.records is None:
+            return "unheard"
+        if not self.records:
+            return "empty"
+        if self.held is None:
+            return "none" if self.rounds >= self.ROUNDS else "unheard"
+        return "read" if len(self.slots()) >= self.held else "pending"
+
+
+def freeze_reader(second):
+    """`Freeze` after a capture's fault pages (`read_both()`'s third)."""
+    reader = Freeze()
+    for r in second:
+        if r.page == 5:
+            reader.take(r.fields, r.t)
+    return reader
+
+
 def freeze_frames(second):
     """The freeze frames the fault page showed at the end (a `...-tel9`
-    image from release 14 on; `m59tel.fault_page9`): ({slot: its sixteen
-    bytes}, how many slots the ECU says hold one, the trim's windows
-    thrown away since the boot) -- the two figures None where no page
-    said. A slot's chunk is taken when two showings running agree, a slot
-    when all four of its chunks were; everything is dropped when the
-    number of slots changes, for a slot the ECU takes out moves those
-    behind it (`ecu/README.md`, *The conditions at a fault*)."""
-    chunks, seen, held, thrown = {}, {}, None, None
-    for r in second:
-        if r.page != 5:
-            continue
-        f = r.fields
-        if "thrown" in f:
-            thrown = f["thrown"]
-        if "slot_bytes" not in f:
-            continue
-        if "slots" in f and f["slots"] != held:
-            if held is not None:
-                chunks, seen = {}, {}
-            held = f["slots"]
-        at = f["slot"], f["chunk"]
-        if seen.get(at) == f["slot_bytes"]:
-            chunks[at] = f["slot_bytes"]
-        seen[at] = f["slot_bytes"]
-    n = m59tel.FREEZE_CHUNKS
-    return ({s: bytes(b for c in range(n) for b in chunks[s, c])
-             for s in sorted({s for s, _ in chunks})
-             if all((s, c) in chunks for c in range(n))}, held, thrown)
+    image from release 14 on): ({slot: its sixteen bytes}, how many slots
+    the ECU says hold one, the trim's windows thrown away since the boot)
+    -- by `Freeze`, the two figures None where the page did not say: the
+    slots with no fault page heard or a record and no slot behind it, the
+    windows with a record in the list and no slot's last frame (the count
+    is on the empty page and there alone besides)."""
+    reader = freeze_reader(second)
+    return reader.slots(), reader.held, reader.thrown
 
 
 def freeze_figures(slot):
@@ -3147,11 +3238,12 @@ def _dated(c, bursts):
     return text
 
 
-def report_faults(name, second, out=sys.stdout, bursts=(), image=None):
+def report_faults(name, second, out=sys.stdout, bursts=(), image=None, release=None):
     """Prints the fault memory by the fault page; False without one.
     `bursts`: `read_both()`'s, for the engine speed at each change.
     `image`: the ECU's original image, for the names of the two cells a
-    record keeps from its filings."""
+    record keeps from its filings. `release`: the image's, off 0x6B2: from
+    14 on a count the page could not carry is said (the audit's A023.4)."""
     pages = sum(1 for r in second if r.page == 5)
     if not pages:
         print(f"{name}: no fault page -- no 0x{CAN_ID2:03X} and no 0x{busframes.REST:03X} in this "
@@ -3209,6 +3301,10 @@ def report_faults(name, second, out=sys.stdout, bursts=(), image=None):
             print(line, file=out)
     for line in freeze_lines(second):
         print(line, file=out)
+    if (release or 0) >= m59tel.FREEZE_FROM and freeze_reader(second).thrown is None:
+        print("  the trim's thrown windows: not on the bus here -- the page carries their count "
+              "with no record in the list or behind a freeze frame alone; not shown to be nought",
+              file=out)
     return True
 
 
@@ -3672,9 +3768,11 @@ def main(argv=None):
             ap.error("--vcds reads one capture")
         good = True
         for path in a.files:
-            rows, bursts, second = read_both(path)
-            good &= report_faults(os.path.basename(path), second,
-                                  out=sys.stdout, bursts=bursts, image=image)
+            frames = canlog.parse_file(path)
+            rows, bursts, second = read_both(path, frames)
+            said = [s["release"] for _, s in fuel_status(path, frames) if s["whole"] and "release" in s]
+            good &= report_faults(os.path.basename(path), second, out=sys.stdout, bursts=bursts,
+                                  image=image, release=said[-1] if said else None)
             if a.vcds and good:
                 good &= report_faults_vcds(
                     second, set_logs(rows, bursts, a.vcds, a.offset, second),

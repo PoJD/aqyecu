@@ -40,14 +40,17 @@ a bold line of `evidence.md`'s** (S1, *The electrical load*).
 
 ## Where it stands — 27 December 2026
 
-**The car.** The image in the ECU is **release 13**,
+**The car.** ⚠ **Since 27/12, 20:29, the ECU holds no whole image and the engine is not
+to be started**: release 14's first write stopped at 20 %, the flash erased (`plan.md`,
+*Next*). The image that ran until then is **release 13**,
 `cylh-adv8-swing6-jump8-throttle-gate-wot6-air2-target-closed-cut-cap-tooth-early-vent-tel9`
 (written 26/12, 20:35, `19f75bf9…3ce9`; what is in it and in those before it:
 `../../ecu/changelog.md`). At the idle: its own four 128 / 131 / 137 / 132 on cylinders
 1 / 2 / 3 / 4, **the ECU's trim running** from them, six steps either way, and the
 idle's setting `tooth48+early30`; **nothing kept over CAN**. The converter is on 9.1,
 its gestures checked. 032 −6.25 / +7.81 %; no fault in the memory at the last capture's
-end. **Release 14 is built and through the gate, not written** (*the owner*, 27/12:
+end. **Release 14 is built — anew the same evening, on the audit's A023.3 — and through the
+gate, not written** (*the owner*, 27/12:
 the trim's centre moved to where the four rest, the idle's spark given back in warm
 intake air, the spark at a light load, the trim's window held to a check, the ECU's
 freeze frames on the fault page; `../../ecu/changelog.md`, `plan.md`, *Release 14*).

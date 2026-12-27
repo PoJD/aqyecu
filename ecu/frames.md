@@ -161,8 +161,12 @@ A slot is four pages, 1.44 s; each of the slots the ECU holds (`C0E6`, ten at th
 most) is shown, in the table's order, a confirmed misfire's first. **No slot is shown
 with no record in the list** (the empty page is the only one then), nor while `C0E6`
 reads over ten, as the cleared table's `FF` does. **The empty page's b4** (b2 = `FF`,
-b3 the clearings) **carries the trim's thrown windows too**, so the count is on the bus
-whatever the fault memory holds. A reader of an older release sees parts it does not
+b3 the clearings) **carries the trim's thrown windows too** — and between them the
+count is on the bus with an empty memory or with a slot shown; **with a record in the
+list and no slot it is nowhere** (*corrected 27/12*, the audit's A023.4: this said
+"whatever the fault memory holds"), and `ecuframe.Freeze` says so, never nought. **One
+round** is 0.36 s × (3 a record + 4 a slot): 2.5 s with one of each, 25 s with ten; a
+slot is taken when two showings of its whole sixteen bytes agree. A reader of an older release sees parts it does not
 know and passes them by: `ecuframe.py` reads parts 0 to 2 for the list, and the
 converter takes a page only where b2 is the record it waits for (canfuel's
 `decode.c`). `ecuframe.py --faults` puts each slot read twice alike into words.

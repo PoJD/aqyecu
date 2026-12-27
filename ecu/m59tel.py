@@ -6255,6 +6255,14 @@ def checks_tel8(img=None, mode=None):
                 ecu.kam[T_SUMS - KAM[0]] ^= 0x10
                 evaluation(ecu, words)
                 top &= ecu.can[T_THROWN] == then and cell(ecu, T_N) == tick
+            six = True                       # the count itself turned to nought: a new window
+            for n in (1, 2, 4, 8, 16, W // 2):  # begun before the check is asked (the audit's A023.5)
+                ecu, model = half(n, words)
+                ecu.kam[T_N - KAM[0]] ^= n * tick
+                six &= cell(ecu, T_N) == 0
+                evaluation(ecu, words)
+                six &= (four_of(ecu) == own and ecu.can[T_THROWN] == 0 and cell(ecu, T_N) == tick
+                        and sums_of(ecu) == [trim_count(w, rule) for w in words])
             ecu, model = half(W - 1, words)
             model.sums[2] ^= 0x0400
             ecu.kam[T_SUMS - KAM[0] + 5] ^= 0x04
@@ -6274,8 +6282,10 @@ def checks_tel8(img=None, mode=None):
                         f"counted (`T_THROWN`, {T_THROWN:04X}), that evaluation the first "
                         f"of a new one; with no bit turned the step is made. The count "
                         f"stands at 255; `Trim8` throws the same window and steps "
-                        f"{W} evaluations on, as the code",
-                        good and turned == 80 and whole and top
+                        f"{W} evaluations on, as the code; a bit that turns the count itself to "
+                        f"nought -- after 1, 2, 4, 8, 16 or {W // 2} evaluations -- begins a new "
+                        f"window uncounted, the four as they were",
+                        good and turned == 80 and whole and top and six
                         and moves[-1] is not None and not any(moves[:-1])))
         # ---- the dead band's edge
         edge = []

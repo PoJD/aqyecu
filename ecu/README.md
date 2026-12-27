@@ -7582,19 +7582,22 @@ C60, C62, C63 and C64 of `docs/proposals.md` into one image, at once; C52, C53, 
 C58 and C66 not, C65 not yet (`docs/engine-health/plan.md`, *Release 14*: why each, and
 what is predicted). **`cylh-adv8-swing6-jump8-throttle-gate-wot6-air2-target-closed-cut-cap-tooth-early-vent-warm-light-tel9`**,
 **release 14**, SHA-256
-`afbe1daeef39fb92a4085e9efed5431d83ddd78bc600055b0c5789c60b4a0d85`, stands on
-release 13's recipe; 2,683 bytes from release 13's image. **Built at the desk and
-through the gate; not written.** Made in one line:
+`3c219aa27503281a3564a8085e6b4c0798d42be705212c21774a5a7f6db47c3e`, stands on
+release 13's recipe; 2,681 bytes from release 13's image. **Built at the desk and
+through the gate; not written.** **Built anew the evening of 27/12/2026** (*the owner*,
+on the audit's A023.3 — *The flag's step above 4,000 rpm*, below): the first build,
+`afbe1dae…0d85`, never ran — its one write stopped at 20 %, 27/12, 20:29 — and its
+verdict is taken out of `preflash.json`. Made in one line:
 
 ```
 python3 ecu/m59tune.py recipe NEW ORIG --from RELEASE_13 --release 14 --code 5
     --stands tooth48+early30 --idle 1=129 2=127 3=138 4=130
     --maps '{"spark": {"1800": {"30": [61, 69]}, "2000": {"30": [63, 71]}, "2600": {"30": [65, 73]},
-                       "3000": {"30": [65, 73]}, "3200": {"30": [65, 73]}, "3600": {"30": [67, 75]},
-                       "3800": {"30": [67, 75]}, "4000": {"30": [67, 75]}},
+                       "3000": {"30": [65, 73]}, "3200": {"30": [65, 72]}, "3600": {"30": [67, 70]},
+                       "3800": {"30": [67, 68]}},
              "closed_load": [22, 26, 30, 44],
              "closed": {"1800": {"26": [45, 66], "30": [46, 69]}, "3000": {"26": [51, 72], "30": [53, 75]},
-                        "4000": {"26": [53, 73], "30": [57, 76]}},
+                        "4000": {"26": [53, 68], "30": [57, 69]}},
              "warm": [[26, 30], [22, 26]]}'
     --why ".." --write
 ```
@@ -7619,13 +7622,17 @@ python3 ecu/m59tune.py recipe NEW ORIG --from RELEASE_13 --release 14 --code 5
   3° later for 6° from 80 °C (*The released pedal's spark by the intake air*). Under
   40 °C nothing changes.
 - **The spark at a light load** (C49): the main map's column of the load 30 eight steps
-  (6°) earlier at 1,800 to 4,000 rpm — 69 71 73 73 73 75 75 75 for 61 63 65 65 65 67
-  67 67 — fading to nothing at the loads 20 and 40. By C49's reading the spark stood 5
-  to 12° under the ECU's own best there; after it nowhere over it. **The released
-  pedal's table brought along**, so that the closed-throttle flag's turn steps the
-  spark no more than on release 13 (`sparkmap.py closed`: within 2.5° at 1,800 rpm and
-  over, as it was): its load axis 22 / 26 / 30 / 44 for 22 / 26 / 36 / 44, its cells at
-  the loads 26 and 30 — 66 69, 72 75 and 73 76 at 1,800, 3,000 and 4,000 rpm.
+  (6°) earlier at 1,800 to 3,000 rpm, **fading to nothing at 4,000** — 69 71 73 73 72
+  70 68 67 for 61 63 65 65 65 67 67 67 at 1,800 / 2,000 / 2,600 / 3,000 / 3,200 / 3,600
+  / 3,800 / 4,000 rpm — and to nothing at the loads 20 and 40. By C49's reading the
+  spark stood 5 to 12° under the ECU's own best there; after it nowhere over it. **The
+  released pedal's table brought along to its row at 3,000 rpm**: its load axis 22 / 26
+  / 30 / 44 for 22 / 26 / 36 / 44, its cells at the loads 26 and 30 — 66 69 and 72 75 at
+  1,800 and 3,000 rpm, **and 68 69 at 4,000 rpm, release 13's row put on the new axis**
+  (68 at 26 and 70 at 36 there). The closed-throttle flag's turn then steps the spark,
+  by the maps (`sparkmap.py closed`), −1.25 to +2.5° at 1,800 to 4,000 rpm and the
+  loads 26 to 44 (release 13: −0.5 to +3.25), **and above 4,000 rpm what release 13
+  steps, to a step of the map** (*The flag's step above 4,000 rpm*, below).
 
 **The code — version 5** (`tel9_code.json`; version 4 is release 13's, byte for byte).
 
@@ -7647,7 +7654,11 @@ python3 ecu/m59tune.py recipe NEW ORIG --from RELEASE_13 --release 14 --code 5
   of the sums and the count and the 8 of the check turned in turn after 63 evaluations:
   none steps, each is counted once; with no bit turned the step is made as on release
   13 (`m59tel.checks_tel8`, *the window is held to a check of its own*). On release 13
-  the same run moved the four at 22 of 64 bits.
+  the same run moved the four at 22 of 64 bits. **The count is of mismatches found, not
+  of every window lost** (the audit's A023.5): a changed bit that turns the count itself
+  to nought — possible where 1, 2, 4, 8, 16 or 32 evaluations stood in it, never at 63 —
+  begins a new window before the check is asked. The four stay as safe; the event goes
+  uncounted, so a count of nought does not prove that no window was lost.
 - **The trim's half-made window dropped where the idle's setting changes** (C63, the
   audit's A022.4): a request that really changes the setting in force — a STAND, a
   RESTORE, an order's start, each pass of an order and its end, by a STOP, by itself or
@@ -7655,6 +7666,47 @@ python3 ecu/m59tune.py recipe NEW ORIG --from RELEASE_13 --release 14 --code 5
   `T_SETTLE`); a request refused or one that changes nothing leaves the trim alone; the
   four are kept in every case. At the desk over all 64 fillings of the window
   (`m59try._order_checks`).
+
+**The flag's step above 4,000 rpm — why the image was built twice** (the audit's
+A023.3, 27/12/2026). The released pedal's table ends at its row of 4,000 rpm, and
+that row stands for every speed above it; the main map goes on, to rows at 4,600,
+5,000 and on. The first build (`afbe1dae…0d85`) raised the main map's cell at 4,000
+rpm and a load of 30 with the others (75 for 67) and the table's row with it (73 76
+for 68 and 70): right at 4,000 rpm, and above it the table stood 6° over release 13's
+where the main map came back to release 13's by 4,600 rpm. **By the maps** the flag's
+turn stepped −3.5° at 4,600 rpm and a load of 30 (the table over the main map; +2.5
+on release 13), which the audit reckoned. **On the car it is more**: the intake-air
+map (*The spark by the intake air*) acts with the pedal held alone — the sum jumps
+over it with the pedal released (`0x20F45`) — and from 4,000 rpm it takes spark off
+from 10 °C of intake (`air2`). **Read on the whole ECU at the desk** (`preflash`'s
+engine, the pedal held and released at one load, the two images side by side; the
+released spark less the held one, a load of 30):
+
+| | 10 °C | 20 °C | 40 °C | 60 °C |
+|---|---|---|---|---|
+| 4,300 rpm, release 13 | +1.5 | −0.75 | −1.5 | 0 |
+| 4,300 rpm, the first build | −0.75 | −3.1 | −3.75 | −5.25 |
+| 4,600 rpm, release 13 | +2.9 | 0 | −0.75 | +0.7 |
+| 4,600 rpm, the first build | −3.1 | **−6.0** | −6.75 | −8.35 |
+| 5,000 rpm, release 13 | +3.75 | +0.75 | −1.5 | 0 |
+| 5,000 rpm, the first build | −2.3 | −5.25 | −7.5 | **−9.0** |
+| **the image as it is**: 4,300 rpm | | −1.5 | | |
+| 4,600 rpm | | **−0.7** | | −3.1 |
+| 5,000 rpm | | | −2.3 | |
+
+(negative: the spark earlier with the pedal released; at 2,000 to 4,000 rpm the two
+images step alike to 40 °C, and at 60 °C the first build 3° earlier, C47's — which is
+what is left of it in the image as it is, beside a step of the map.) **No risk
+to the engine** — the released pedal's spark there was no earlier than the factory's
+own main map gives at a load of 40 at the same speed — and **a corner seldom met**: on
+seven drives (`115`, `116`, `120`, `132`, `136`, `137`, `140`: 176 minutes moving,
+5,818 turns of the flag) eight turns with the spark on both sides at 4,000 rpm and over
+at a load of 24 to 44, all at 4,166 to 4,451 rpm, −1.5 to +4.5°. **But a step of 6 to 9°
+at a pedal held on the switch is what release 7 was made to take away**, and the plan
+held release 14 to "within 4°" — so *the owner* had it built anew before the next
+write: the raise ends at 4,000 rpm in the main map, running out from 3,000, and the
+table's last row is release 13's. **`sparkmap.py closed` reads its step to the table's
+last row alone**: what holds above it is read on the gate's engine, as here.
 
 **What it costs**: bank 9's part `25A40`–`25F6D`, 1,325 bytes (656 on release 13), 8,336
 left in the bank; bank 8 as full as it was, the trim `230A0`–`235B1` and the frames

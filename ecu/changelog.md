@@ -20,8 +20,8 @@ the gate's verdicts with every release (`budgets.py`).
 
 | Release | Recipe | SHA-256 | In the car | First capture |
 |---|---|---|---|---|
-| **14** | `cylh-adv8-swing6-jump8-throttle-gate-wot6-air2-target-closed-cut-cap-tooth-early-vent-warm-light-tel9` | `afbe1dae…0d85` | not written: built 27/12/2026 | |
-| **13** | `cylh-adv8-swing6-jump8-throttle-gate-wot6-air2-target-closed-cut-cap-tooth-early-vent-tel9` | `19f75bf9…3ce9` | **26/12/2026, 20:35 — in the ECU now**, with the converter's 9.0 | `139` (the engine stopped) |
+| **14** | `cylh-adv8-swing6-jump8-throttle-gate-wot6-air2-target-closed-cut-cap-tooth-early-vent-warm-light-tel9` | `3c219aa2…7c3e` | not written: built 27/12/2026, anew the same evening | |
+| **13** | `cylh-adv8-swing6-jump8-throttle-gate-wot6-air2-target-closed-cut-cap-tooth-early-vent-tel9` | `19f75bf9…3ce9` | 26/12/2026, 20:35, with the converter's 9.0; until 27/12, 20:29, when release 14's first write erased it and stopped at 20 % | `139` (the engine stopped) |
 | **12** | `cylg-adv8-swing6-throttle-gate-wot5-air2-target-closed-cut-cap-tooth-vent-tel9` | `1adba47d…be3f` | 25/12/2026, about 03:14, with the converter's 8.0 | `133` (the engine stopped) |
 | **11** | `cylg-adv8-swing6-throttle-gate-wot5-air2-target-closed-cut-cap-tel9` | `829d277f…71b1` | 24/12/2026, 03:38, with the converter's 7.3 | `131` (the engine stopped) |
 | **10** | `cylb-adv8-swing6-throttle-gate-wot4-air-target-closed-cut-cap-tel9` | `3a341476…a590` | 23/12/2026, 22:12, with the converter's 7.1 | `117` (the engine stopped) |
@@ -91,7 +91,7 @@ it under the same number.
 
 ## Release 14 — built 27/12/2026, not written
 
-SHA-256 `afbe1daeef39fb92a4085e9efed5431d83ddd78bc600055b0c5789c60b4a0d85`; 2,683
+SHA-256 `3c219aa27503281a3564a8085e6b4c0798d42be705212c21774a5a7f6db47c3e`; 2,681
 bytes from release 13. **Six of the open proposals for the ECU in one image** (*the
 owner*, 27/12/2026: C47, C49, C60, C62, C63 and C64 of `docs/proposals.md`, at once;
 `docs/engine-health/plan.md`, *Release 14*): the trim's centre moved to where the four
@@ -100,6 +100,13 @@ air, the spark at a light load nearer the ECU's own best, two holes in the trim 
 and the ECU's own freeze frames on the bus. Built at the desk and through the gate, which
 has a check more for it (the released pedal's spark by the intake air). The converter
 stays 9.1 and the MFD's file as it is.
+
+**Built anew the evening of 27/12/2026** (*the owner*, on the audit's A023.3). Its first
+build, `afbe1dae…0d85`, never ran in the car: its one write, 27/12, 20:25–20:29, stopped
+at 20 % with the flash erased; it has no verdict any more and is not to be written. The
+new build is other by seven bytes: the light load's raise now fades out between
+3,000 and 4,000 rpm, and the released pedal's row at 4,000 rpm is release 13's again
+(below).
 
 - **The trim starts from 129 / 127 / 138 / 130** on cylinders 1 / 2 / 3 / 4, for 128 /
   131 / 137 / 132. With the injection ended thirty teeth earlier cylinder 1 wants two
@@ -113,10 +120,17 @@ stays 9.1 and the MFD's file as it is.
   curve took 3° off at 60 °C and 6° from 80 °C with the pedal released, and the fuel
   went up 6 % with it; now nothing to 60 °C and 3° from 80 °C. Under 40 °C nothing
   changes. It acts on the overrun as well.
-- **The spark at a light load is 6° earlier** at 1,800 to 4,000 rpm at a load of 30,
-  fading to nothing at 20 and 40: it stood 5 to 12° under the ECU's own best there.
-  The released pedal's table is moved with it, so the closed-throttle flag's turn steps
-  the spark no more than it did.
+- **The spark at a light load is 6° earlier** at 1,800 to 3,000 rpm at a load of 30,
+  fading to nothing at 20 and 40 — and **from 3,000 rpm to nothing at 4,000** (5.25°, 2.25°
+  and 0.75° at 3,200, 3,600 and 3,800): it stood 5 to 12° under the ECU's own best there.
+  The released pedal's table is moved with it to its row at 3,000 rpm, so the
+  closed-throttle flag's turn steps the spark no more than it did. **Its row at
+  4,000 rpm stands for every speed above, where the main map is release 13's: that row
+  is release 13's too.** The first build raised it by 6° with the main map's cell at
+  4,000 rpm, and at 4,300 to 5,600 rpm a pedal held on the switch would then have
+  stepped the spark 3 to 9° earlier at every turn (read on the ECU at the desk: 6° at
+  4,600 rpm in intake air of 20 °C, where release 13 steps nothing) — the audit's
+  A023.3, and the intake-air map's part on top of what it reckoned.
 - **The trim's sums are held to a check**: a window whose sums or count were changed
   by anything but the trim itself is thrown away — no step, the four kept — and counted
   on the fault page. At the desk every one of their 72 bits turned in turn: none makes

@@ -59,12 +59,13 @@ taken into it, **which the car showed to be worth what the desk had said — the
 from stroke to stroke 15 % smaller, `IdleHealth` 38.8 → 28.7 in one stop** (C42 to C44,
 done: `ecu/README.md`, *The idle's settings, tried against each other*); its drive by
 the protocol is read (25/12 late night, `136`–`138`: *Read on release 12's drive*, below).
-**Release 13 is in the car** (written 26/12, 20:35; `139`–`142`: *Read on release 13's
+**Release 13 was in the car until 27/12, 20:29** (written 26/12, 20:35; `139`–`142`: *Read on release 13's
 drive*, below): what that drive asked for in one image. **Release 14 is built and
-through the gate, not written** (27/12, *Release 14 ordered*, below). **No
+through the gate, not written** (27/12, *Release 14 ordered*, below; its first write
+stopped at 20 %, and it was built anew the same evening on the audit's A023.3). **No
 image is written before it has run whole at the desk and passed** (*the owner*,
 23/12: `ecu/preflash.py`); the auditor, away from 23/12, is back since 27/12 (A019, on F15, and its
-review of release 6 and C14, then its review of releases 7 to 13, A020, its follow-up A021 and A022 on release 13's idle and the trim's boundaries, all answered: `engine-health/audit-responses.md`; C62 and E13 came of the second, nothing new of the third, **C63 to C66, F19 and F20 of A022** — a next image's, a reader's and the tools', none of them a reason to write; C62, C63 and C64 went into release 14 the same day, C66 not, C65 not yet). After
+review of release 6 and C14, then its review of releases 7 to 13, A020, its follow-up A021, A022 on release 13's idle and the trim's boundaries and A023 on release 14, all answered: `engine-health/audit-responses.md`; C62 and E13 came of the second, nothing new of the third, **C63 to C66, F19 and F20 of A022** — a next image's, a reader's and the tools', none of them a reason to write; C62, C63 and C64 went into release 14 the same day, C66 not, C65 not yet). After
 it comes the spring's session (`plan.md` Step 3).
 
 **What holds the work up:**
