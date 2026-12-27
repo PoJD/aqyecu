@@ -272,6 +272,18 @@ class TheTuning(unittest.TestCase):
         self.engine(2300, 55)
         self.assertEqual(self.shown()["fuel_step"], [1, 2, -1, -2])
 
+    def test_its_view_comes_by_itself_only_while_a_tuning_stands(self):
+        """The owner, 27/12/2026: on the image's own it is the driving view,
+        with the misfires."""
+        rec = m59tune.record({}, kind=0, release=10, number=0, base=0)
+        for page in (7, 8):
+            self.put(m59bus.REST, page=page, **{f"tune{k}": rec[k] for k in range(14)})
+        self.assertEqual((self.shown()["record"]["kind"], self.shown()["on"]), ("DEFAULT", False))
+        self.record()
+        self.assertTrue(self.shown()["on"])
+        with open(os.path.join(livepage.HERE, "livepage.html"), encoding="utf-8") as fh:
+            self.assertIn('s.tune && s.tune.on ? "tune" : "drive"', fh.read())
+
     def test_a_record_that_does_not_add_up_is_never_shown_and_said_lost(self):
         self.record(release=9)                    # another release's sum
         self.assertIsNone(self.shown()["record"])

@@ -36,8 +36,9 @@ on http://127.0.0.1:PORT/ that asks for the state ten times a second:
   one's mean; the verdict is `abtest.py`'s. **At any other stop the last
   five minutes in a table there** (his word the same evening): IdleHealth,
   the falls of more than 8 rpm, the misfires, each cylinder's roughness;
-- **driving on an image with the tuning over CAN (`...-tel9`), a view of
-  its own** (*the owner*, 23/12/2026): the spark now and the step in it,
+- **driving with a tuning over CAN standing in the ECU (`...-tel9`), a view
+  of its own** (*the owner*, 23/12/2026; on the image's own the driving view,
+  27/12/2026, and this one by its button): the spark now and the step in it,
   each row's step on a line over the engine speed with the engine's own
   place moving on it; and by cylinder the fuel factor the injection took,
   the step in it, the three cells it comes from -- the ones at work lit --
@@ -793,7 +794,7 @@ class State:
         if self.tune_seen is None:
             return None
         lost = now - (self.tune_at if self.tune_at is not None else self.tune_seen)
-        out = {"record": None, "lost": lost > TUNE_LOST_S,
+        out = {"record": None, "on": lost > TUNE_LOST_S, "lost": lost > TUNE_LOST_S,
                "least": m59tune.SPARK_LEAST, "most": m59tune.SPARK_MOST,
                "full_rpm": [v * m59tune.RPM for v in m59tune.FULL_AXIS],
                "part_rpm": [v * m59tune.RPM for v in m59tune.PART_AXIS],
@@ -821,6 +822,8 @@ class State:
                 "refused": r["refused"], "fell": r["fell"], "full": r["cells"][:6],
                 "part": r["cells"][6:10],
                 "fuel": [r["cells"][10 + 3 * k:13 + 3 * k] for k in range(4)]}
+            # a tuning stands: a step, a set, a kept one or the guard's fall
+            out["on"] = bool(out["lost"] or r["kind"] != "DEFAULT" or r["set"] or r["fell"] or any(r["cells"]))
             if out["at_work"]:
                 out["fuel_step"] = [
                     round(m59tune.fuel_word(128 << 8, r["cells"], c, speed, load) / 256 - 128, 2)

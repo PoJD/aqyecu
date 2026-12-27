@@ -611,7 +611,9 @@ function render(s) {
   const running = s.engine_s != null;
   const idle = s.stop_s != null;
   // driving, an image with the tuning over CAN shows it by itself
-  const shown = view == "auto" ? (idle ? "idle" : s.tune ? "tune" : "drive") : view;
+  // the tuning's view by itself only while a tuning stands in the ECU: on the
+  // image's own it is the driving one, with the misfires (the owner, 27/12/2026)
+  const shown = view == "auto" ? (idle ? "idle" : s.tune && s.tune.on ? "tune" : "drive") : view;
   if (document.body.className !== shown) document.body.className = shown;
   document.querySelectorAll(".sw button").forEach(b => b.classList.toggle("on", b.dataset.v == view));
   text("mode", s.silent ? T.silent : !running ? T.off : idle ? T.idle : T.drive);
