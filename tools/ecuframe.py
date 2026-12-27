@@ -3060,8 +3060,11 @@ class Freeze:
     there (the ECU put another fault's frame in its place: its table is
     put in order anew at a confirmation, `ecu/README.md`, *The conditions
     at a fault*), by another number of slots or of records, and by a
-    silence of `GAP_S` on the page (a key, a reset, the bus lost) or its
-    clock running back. A chunk out of its turn begins the slot again at
+    silence of `GAP_S` of the ECU (a key, a reset, the bus lost) or its
+    clock running back. **The page alone unheard is no silence**: with the
+    engine stopped the adapter missed it for 16.6 s on end on a live bus
+    (release 14's first capture, 27/12/2026), and the slot shown went and
+    came; so the ECU's other frames are told to `heard()`. A chunk out of its turn begins the slot again at
     its first.
 
     **What the page did not say is not nought** (A023.4): `thrown`, the
@@ -3070,7 +3073,7 @@ class Freeze:
     is on the bus nowhere -- None then, and from the moment a record
     comes. `state()` tells an empty memory, slots held, none shown and not
     heard yet apart."""
-    GAP_S = 3.0           # the page comes every 0.36 s
+    GAP_S = 3.0           # of the ECU's frames, any of them (`heard()`)
     ROUNDS = 2            # rounds of the record list with no slot behind it: none is shown
 
     def __init__(self):
@@ -3081,13 +3084,19 @@ class Freeze:
         self.whole, self.shown, self.part = {}, {}, {}
         self.held, self.rounds, self.seen = None, 0, False
 
+    def heard(self, t):
+        """Any frame of the ECU's at `t` seconds: a silence before it drops
+        what was read."""
+        if self.t is not None and not 0 <= t - self.t <= self.GAP_S:
+            self.records = self.thrown = None
+            self._drop()
+        self.t = t
+
     def take(self, f, t=None):
         """One fault page's fields (`m59tel.decode2(..., freeze=True)`), at
         `t` seconds where the reader has a clock."""
-        if t is not None and self.t is not None and not 0 <= t - self.t <= self.GAP_S:
-            self.records = self.thrown = None
-            self._drop()
-        self.t = t if t is not None else self.t
+        if t is not None:
+            self.heard(t)
         n = f.get("faults", 0)
         if not n:                                  # the empty page: no record, no slot
             self._drop()
@@ -3153,6 +3162,7 @@ def freeze_reader(second):
     """`Freeze` after a capture's fault pages (`read_both()`'s third)."""
     reader = Freeze()
     for r in second:
+        reader.heard(r.t)
         if r.page == 5:
             reader.take(r.fields, r.t)
     return reader

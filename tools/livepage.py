@@ -345,7 +345,11 @@ TABLE_S = 60.0            # minutetable.py --once, how often
 POLL_S = 0.05             # the capture read again
 
 
-TUNE_LOST_S = 2.0         # the tuning's record goes round in 0.32 s: this long unread is lost
+# the tuning's record goes round in 0.32 s, but with the engine stopped the
+# adapter can miss the same pages for seconds on end: up to 13.1 s between two
+# whole records on a live bus (first capture of release 14, 27/12/2026; 9.1 s
+# on `140`). Longer unread than that is lost
+TUNE_LOST_S = 30.0
 START_S = 15.0   # a damaged line until this long after the engine runs is the start's
 KEYOFF_S = 3.0   # one with a silence this soon after it is the key's, going off
 SILENCE_S = 1.0  # a gap between two frames that is the bus stopped
@@ -831,6 +835,7 @@ class State:
             if step:
                 self.catch_hist.append((now, step - 1))
         self.f0_last = (now, counter)
+        self.freezer.heard(now)
         while self.catch_hist and now - self.catch_hist[0][0] > WINDOW_S:
             self.catch_hist.popleft()
 

@@ -1484,6 +1484,12 @@ class FaultMemory(unittest.TestCase):
             self.assertEqual((reader.slots(), reader.state()), ({0: a}, "read"))
             reader.take(last, t)
             self.assertEqual(reader.slots(), {})
+        # the page alone missed, the ECU's other frames heard, is no silence
+        reader = self.pages(*whole[:8])
+        for k in range(3, 20):
+            reader.heard(float(k))
+        reader.take(self.chunk(a, 0), 19.5)
+        self.assertEqual((reader.slots(), reader.state()), ({0: a}, "read"))
         # chunks out of their order, or one lost, make no showing
         broken = [self.chunk(a, c) for c in (0, 1, 2, 3, 0, 2, 1, 3, 0, 1, 3)]
         self.assertEqual(self.pages(*broken).slots(), {})

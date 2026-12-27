@@ -95,7 +95,7 @@
   .tri { display:grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap:8px; }
   .duo { display:grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap:10px; }
   .trimduo { grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); }
-  .tstate { font-size:13px; margin:2px 0 4px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .tstate { font-size:13px; margin:2px 0 4px; }
   .trow { display:grid; grid-template-columns: 18px minmax(0, 1fr) 82px 58px; gap:6px; align-items:center; height:27px; }
   .trow .c { color:var(--dim); font-weight:600; }
   .trow .m { font-variant-numeric: tabular-nums; font-size:13px; text-align:right; color:var(--dim); }
@@ -290,11 +290,13 @@ document.querySelectorAll("[data-t]").forEach(e => e.textContent = T[e.dataset.t
 // whether the ECU's trim is on (a -tel8 image using its own four), and
 // whether its own limits let it learn now: what keeps it from it is the
 // server's to say (State._trim_why()), the window summed by the same rule
-const trimText = s => {
+// (`short`, the banner's: the first of them and how many more, never cut off)
+const trimText = (s, short) => {
   const t = s.four && s.four.trim;
   if (t == null) return "";
   if (!t) return `<span class="warn">${T.trimoff}</span>`;
-  const why = s.four.why.map(w => T.trimwhy[w]);
+  let why = s.four.why.map(w => T.trimwhy[w]);
+  if (short && why.length > 1) why = [`${why[0]} +${why.length - 1}`];
   return `<span class="${s.four.lost ? "warn" : "ok"}">${T.trimon}</span> – ${why.length ? `${T.trimwait}: ${why.join(", ")}` : T.trimnow}`;
 };
 // each cylinder's byte in use against the image's own (the map's idle
@@ -619,7 +621,7 @@ function render(s) {
   // the engine running with no whole status heard (the audit's A017.2)
   if (s.four) html("four", (s.four.lost ? `<span class="bad">${T.stlost} ${num(s.four.ran, 0)} s</span> · ` : "")
     + `<span title="${T.rel} ${s.four.release} · ${s.four.recipe || ""} · ${T.stage} ${num(s.four.age, 1)} s">${s.four.source} ${s.four.display ?? "?"} = ${s.four.bytes.join(" / ")}</span>${s.four.crc_bad ? ` · <span class="bad">${T.crcbad} ${s.four.crc_bad}</span>` : ""}`);
-  html("trim", trimText(s));
+  html("trim", trimText(s, true));
   tuning(s);
   html("trimstate", trimText(s) || `<span class="dim">${s.four ? s.four.source : "–"}</span>`);
   html("trimrows", trimRows(s.four));
