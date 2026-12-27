@@ -23,5 +23,7 @@ Provisional IDs only. An empty register does not establish safety.
 - [R03.1](../results/R03.json) · medium · The apparent fixed-B comparison across three releases depends on thermal tolerance and stop age.
 - [E02.1](../results/E02.json) · medium · A single working-sum error can produce a retained step with a valid status and legal factors.
 - [E02.2](../results/E02.json) · low · A floating replay can both add and miss a step near the firmware dead band.
+- [E03.1](../results/E03.json) · medium · Fresh paired pages can assign cylinders 4 and 2 to the wrong side of both window boundaries.
+- [E03.2](../results/E03.json) · low · An unchanged four can leave a previous session's partial progress in the live estimator.
 - [E07.1](../results/E07.json) · medium · The full-throttle line's label implies the air omission applies only below 5000 rpm. It omits air everywhere.
 - [E07.2](../results/E07.json) · medium · The hot-air observation does not establish the knock-rate target across loads or sustained heat.

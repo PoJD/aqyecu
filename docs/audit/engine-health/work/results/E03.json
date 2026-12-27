@@ -1,13 +1,31 @@
 {
   "task": "E03",
   "basis": "be0803cd409c8a23c147f385dbcfd6d786776451b61b18973fecc215f240127f",
-  "state": "in_progress",
-  "summary": "",
-  "method": "",
-  "evidence": "",
-  "limitations": "",
-  "follow_up": "",
-  "scripts": {},
-  "findings": [],
-  "started_at": "2026-12-22T15:03:24+00:00"
+  "state": "done",
+  "summary": "The R6 desk preserves a partial window across a failed evaluation and discards it on a pre-start selector burst. Equal factors can hide both source changes and a restart. The live page can mix windows even with complete fresh pairs.",
+  "method": "From aqyecu 012cae494f1f0b22707f13d6df393759e899edf5 with W the absolute path to the audit work directory, run python3 -IB \"$W/scripts/E03.py\". Public GitHub fetch_file blobs checked locally for ecu/{m59tel,m96asm,m96dis,test_m59tel}.py and tools/{livepage,ecuframe}.py. Use E02 synthetic B maps and R6 metadata on Ecu6 with tel8(), feed synthetic cells and inspect C770–C77A and status. Exercise the isolated TrimWindow class via AST with ecuframe.py:349–353 constants. Compare to the direct R02 result for recordings 107–108 (its method and timestamps, ms from file start). No new capture decoding. Static test review of ecu/test_m59tel.py:1295–1305,1335–1355, where the model checks speed interruption after wrap at n=0. Test a nonempty window here.",
+  "evidence": "Snapshot ecu/m59tel.py:1249–1315,1471–1551,2158–2247,2264–2268. Running passes recover object 13 when invalid and lock status before trim. Thus a persistent invalid object or unlocked IMAGE at t_trim is not the normal straight-through path. The trim requires valid object, locked format 6 IMAGE (REJECTED masked), OURS=5A. A running SET taken as TEMP prevents summing in the same pass, with no running RESTORE back to IMAGE. TEMP, SAVED, FALLBACK and missing OURS each froze the eleven bytes in four synthetic exclusions. Rejected IMAGE, initially unlocked IMAGE, invalid object with intact data and rpm byte zero each advanced in four separate running trials. There is no positive rpm test here. Actual entry into the running path at zero rpm is unestablished.\nCBAD & 38 hex must differ from C779. A delta of two counts once, eight looks unchanged. Only a change updates C779 and tests C804 bit 2 set, C012 bit 0 set, CBF8 bit 7 clear, rpm byte ≤30, speed byte 0, coolant ≥0 (cold refusal unreachable at R6 limits). Five single failures at n=255 each left all work unchanged on duplicate or eight-ahead batch. A changed failure zeroed only settlement besides updating last. All five preserved sums and n through 32 eligible changes. Change 33 with zero roughness completed the old window, giving 129/137/134/128 from 255 pre-break (+1,−1,0,0) samples in threshold units, order 1/3/4/2. Count wrapped, settlement stayed 32. Next change cleared sums before adding. No elapsed-time cutoff.\nAn owned selector burst on stop, ordinary reboot or simulated logged reset cleared C778 and C77A in 3/3 tests. Old sums and C779 survived. Equal initial batch 7 was skipped. After 32 changes the next replaced all four sums with 128 at n=1. Boot alone in Ecu6 resets controller state, the burst executes the cleanup. Foreign window bypasses cleanup (also m59tel.py:5456–5478).\nR02: 107 TEMP B throughout 11,699 statuses excludes all 4,246 otherwise qualifying changes. 108 IMAGE B initially, 14,340 IMAGE statuses, 11 paired steps. Counting off at 501762–506642 between eligible stretches is consistent with re-settling if seen on a changed batch. 16,284 eligible changes less 2×32 gives 63 windows +92, or +95 remainder crediting three double advances. No requirement for 63 steps. 15,124 of 16,284 pass R02's stricter age screen. First new status 54549 versus inferred 54667 and live estimate 48548 (R02.1). Unlocked statuses from 2472805 do not indicate running progress.\nSeparate main 7d431ac6885a158de6564be9eba3de982b609922: m59tel.py:2481–2528 matches snapshot 2200–2247. The newer optional target path at 2558 is separate (test_m59tel.py:1464 onward). livepage.py:176–204,805–815 retains these paired-page and gate rules alongside a new single-cylinder path.",
+  "limitations": "High confidence in these deterministic code paths, moderate in the recording comparison. Synthetic state injections isolate branches, not real occurrence rates. R02 cannot observe the internal loop cadence, exact speed and rpm bytes, ownership, last batch, sums, settlement or reset history. The gap between files does not establish a specific transition. Neither live-page example establishes a wrong ECU step or measures how often the display disagreed. No installed image, silicon or running interface tested.",
+  "follow_up": "Use both cases in the offline host review. Distinguish an in-run pause from an uncertain session boundary and show unknown progress when synchronization is lost. No operating approval.",
+  "scripts": {
+    "E03.py": "672c5316985e8e5f71aef616aade19ebbd1daac65fcdd442ac0a985eb2098f96"
+  },
+  "findings": [
+    {
+      "id": "E03.1",
+      "severity": "medium",
+      "claim": "Fresh paired pages can assign cylinders 4 and 2 to the wrong side of both window boundaries.",
+      "evidence": "E03.py paired(), tools/livepage.py:125–163. Feed 288 consecutive changes 150 ms apart with page 1 ten ms later, gates true. Page 0 change 32 ends settlement and returns, page 1 already contributes. Change 288 closes on page 0 before its page 1. C4 +7 at 32, +5/16 on 33–287 and −7 at 288, others zero. Live last uses 32–287, giving 1387/4096 (0.34 displayed), with −7 in the next window at n=0. The interpreter uses 33–288, 1163/4096 (0.284), below 1229/4096, B unchanged.",
+      "impact": "The reconstructed spread can cross the dead band with perfect pairing and exactly representable inputs, independently of R02.1 and E02.2.",
+      "action": "Keep page 1 eligibility tied to its page 0 decision. Finalize after the matching half or an explicit missing-pair cutoff. Test settlement and wrap together."
+    },
+    {
+      "id": "E03.2",
+      "severity": "low",
+      "claim": "An unchanged four can leave a previous session's partial progress in the live estimator.",
+      "evidence": "tools/livepage.py:99–146,339–362,375–385,404–405,454–464. A changed four triggers a step reset. A false gate resets settlement, while gaps affect delta estimation. Neither clears made. E03.py paired() retains 255 through a false gate and gap, wrapping on eligible change 33. With a selector burst and matching initial batch the desk has n=1 then. The proxy also accepts zero rpm, omits lock and field age limits and keeps the last whole status after a bad CRC.",
+      "impact": "A continuing page can report an early window after restart. A false gate alone is appropriate for some in-run pauses. Separate files 107 and 108 do not demonstrate a continuous host session.",
+      "action": "Invalidate progress on a confirmed new session and mark uncertain continuity explicitly. Preserve partial counts for confirmed in-run interruptions."
+    }
+  ]
 }
