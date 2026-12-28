@@ -82,7 +82,9 @@ on http://127.0.0.1:PORT/ that asks for the state ten times a second:
   night of the orders kept): `{stop 25}` in its text is the minutes and
   seconds left of the standing stop until it is 25 minutes long, `{left 5}`
   five minutes from the message's own time, `{pulls 8}` the full-throttle
-  pulls made since it, of eight -- off the capture, nothing typed again;
+  pulls made since it, of eight, `{touches 5}` the touches of the
+  accelerator in the running stop, of five -- off the capture, nothing
+  typed again;
 - **an order of two settings as it runs** (`m59try.py`): IdleHealth block
   by block, and under it `abtest.py`'s own reading of the capture every
   `ORDER_S` seconds -- the steps, IdleHealth and the falls of A and B, B
@@ -386,7 +388,9 @@ ORDER_KEEP_S = 300.0      # and how long its last reading stays behind the order
 PULL_THROTTLE = closedflag.tipinscan.PULL_THROTTLE    # a pull: 0x280's throttle byte here
 PULL_S = 2.3              # or over, this long on end (tipinscan.HOLD_S)
 #: What a message may ask the page to count by itself (`State.said()`).
-TOKEN = re.compile(r"\{(stop|left|pulls)(?: (\d+(?:\.\d+)?))?\}")
+TOUCH_RPM = (1400.0, 1100.0)     # a touch of the accelerator at a stand: over the first, counted
+#                                 again once the speed was back under the second
+TOKEN = re.compile(r"\{(stop|left|pulls|touches)(?: (\d+(?:\.\d+)?))?\}")
 POLL_S = 0.05             # the capture read again
 
 
@@ -627,6 +631,8 @@ class State:
         self.tune_half = None
         self.claude = None              # {"text", "at"}: the session's message to the driver
         self.full_since = None          # the pedal at full throttle since, the capture's seconds
+        self.touches = []               # when the accelerator was touched in the running stop
+        self.touching = False
         self.pulls = []                 # when each pull was made (it had lasted `PULL_S`)
         self.order = None               # abtest.py's reading of the order that runs (`orders()`)
 
@@ -706,6 +712,7 @@ class State:
             del self.cyl.out[:]                 # only the latest is shown
             self._flag(d[5], now)
             self._pull(d[5], now)
+            self._touch(now)
         elif cid == 0x1A0 and len(d) >= 4:
             if d[1] & 0x40 and not d[1] & 0x03:
                 self.speed = (d[2] | d[3] << 8) * 0.005
@@ -765,6 +772,17 @@ class State:
             self.pulls.append(now)
             self.full_since = -1.0          # counted; the next begins at a lift
 
+    def _touch(self, now):
+        """A touch of the accelerator in the running standing stop, counted
+        as the engine speed passes `TOUCH_RPM`."""
+        if self.stop_since is None:
+            self.touches, self.touching = [], False
+        elif self.rpm < TOUCH_RPM[1]:
+            self.touching = False
+        elif self.rpm >= TOUCH_RPM[0] and not self.touching:
+            self.touching = True
+            self.touches.append(now)
+
     def said(self, now, wall=None):
         """The session's message with what it asks the page to count filled
         in off the capture, nothing typed again (*the owner*, 25/12/2026:
@@ -773,7 +791,8 @@ class State:
         N minutes long (25 with none given; a dash while the car moves),
         `{left N}` -- of N minutes from the message's own time, `{pulls N}`
         -- the full-throttle pulls made since the message, of N (`{pulls}`:
-        their number alone); a tick at the end of each."""
+        their number alone), `{touches N}` -- the touches of the accelerator
+        in the running stop, of N; a tick at the end of each."""
         if self.claude is None:
             return None
         wall = time.time() if wall is None else wall
@@ -791,7 +810,8 @@ class State:
                 return clock(float(n or STOP_MIN) * 60.0 - (now - self.stop_since))
             if what == "left":
                 return clock(float(n or 0) * 60.0 - (wall - at))
-            made = sum(1 for t in self.pulls if (self.wall(t) or 0.0) >= at)
+            made = (len(self.touches) if what == "touches" else
+                    sum(1 for t in self.pulls if (self.wall(t) or 0.0) >= at))
             if n is None:
                 return str(made)
             return f"{made}/{float(n):.0f}" + (" ✓" if made >= float(n) else "")
@@ -1016,12 +1036,39 @@ class State:
                 "refused": r["refused"], "fell": r["fell"], "full": r["cells"][:6],
                 "part": r["cells"][6:10],
                 "fuel": [r["cells"][10 + 3 * k:13 + 3 * k] for k in range(4)]}
+            if out["cyl"]:
+                out["each"] = self._each(r, speed, load)
             # a tuning stands: a step, a set, a kept one or the guard's fall
             out["on"] = bool(out["lost"] or r["kind"] != "DEFAULT" or r["set"] or r["fell"] or any(r["cells"]))
             if out["at_work"]:
                 out["fuel_step"] = [
                     round(m59tune.fuel_word(128 << 8, r["cells"], c, speed, load) / 256 - 128, 2)
                     for c in CYLS]
+        return out
+
+    def _each(self, r, speed, load):
+        """Each cylinder's spark (the owner, 28/12/2026: it was not to be
+        seen in the tuning's view): its own step; the step it has at full
+        load at the correction's engine speeds, the common one and its own
+        together by the ECU's own rules; the step in it now and the degrees
+        it fires at, its knock retard taken off. The guard fallen leaves no
+        step earlier."""
+        cells, fell = r["cells"], r["fell"]
+        top = m59tune.SPARK_FROM + m59tune.SPARK_SPAN
+
+        def both(c, s, a6):
+            common = m59tune.spark_step(cells, s, a6)
+            return (min(common, 0) if fell else common) + m59tune.cyl_step(cells, c, s, a6, fell)
+        out = {"rpm": list(m59tune.SPARK_FULL_RPM),
+               "own": [cells[m59tune.cell_of("cyl", c)] for c in CYLS],
+               "full": [[both(c, v // m59tune.RPM, top) for v in m59tune.SPARK_FULL_RPM] for c in CYLS],
+               "now": [None] * 4, "deg": [None] * 4}
+        if speed is not None and load is not None:
+            out["now"] = [both(c, speed, load) for c in CYLS]
+            if self.f1.get("spark_all") is not None:
+                base = m59tel.scaled2("spark_all", self.f1["spark_all"])
+                out["deg"] = [round(base + 0.75 * m59tune.cyl_step(cells, c, speed, load, fell)
+                                    - 0.75 * (self.f0.get(f"retard{c}") or 0), 1) for c in CYLS]
         return out
 
     def _caught(self, counter, now):

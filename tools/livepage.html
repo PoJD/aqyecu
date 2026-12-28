@@ -85,6 +85,16 @@
   .frow { display:grid; grid-template-columns: 22px repeat(3, minmax(0, 1fr)) minmax(0, 1.7fr) 92px; gap:7px; align-items:center; height:54px; }
   .frow.head { height:30px; align-items:end; font-size:12px; color:var(--dim); text-align:center; line-height:1.1; }
   .frow .c { font-size:24px; font-weight:700; color:var(--dim); }
+  .pick button { background:var(--panel); color:var(--dim); border:1px solid var(--line); padding:3px 12px; font-size:14px; cursor:pointer; }
+  .pick button.on { color:var(--fg); border-color:var(--acc); }
+  .erow { display:grid; grid-template-columns:22px 74px repeat(6, minmax(0, 1fr)) 84px; gap:6px; align-items:center; height:50px; }
+  .erow.head { height:30px; align-items:end; font-size:12px; color:var(--dim); text-align:center; line-height:1.1; }
+  .erow .c { font-size:24px; font-weight:700; color:var(--dim); }
+  .erow .own, .erow .at { height:40px; line-height:38px; border-radius:6px; border:1px solid var(--line); background:#0b0f14;
+          text-align:center; font-weight:700; font-variant-numeric:tabular-nums; }
+  .erow .own { font-size:27px; border-width:2px; line-height:36px; } .erow .at { font-size:19px; }
+  .erow .up { color:#f0883e; } .erow .down { color:var(--acc); } .erow .nil { color:var(--dim); }
+  .erow .d { text-align:right; font-variant-numeric:tabular-nums; } .erow .d b { font-size:21px; } .erow .d div { font-size:12px; color:var(--dim); }
   .fcell { position:relative; height:42px; border-radius:6px; border:1px solid var(--line); background:#0b0f14; overflow:hidden;
            font-size:26px; font-weight:700; text-align:center; line-height:40px; font-variant-numeric: tabular-nums; }
   .fcell i { position:absolute; inset:0; background:var(--acc); opacity:0; } .fcell b { position:relative; }
@@ -200,7 +210,7 @@
     <svg class="tune" id="t_chart"></svg>
   </div>
   <div class="panel rt w2 tune-only">
-    <div class="thead"><span class="label" data-t="tfuel"></span><span class="band" id="t_band"></span></div>
+    <div class="thead"><span class="label" id="t_ftitle"></span><span class="pick" id="t_pick" style="display:none"><button data-p="each" data-t="tpspark"></button><button data-p="fuel" data-t="tpfuel"></button></span><span class="band" id="t_band"></span></div>
     <div id="t_fuel"></div>
   </div>
 
@@ -275,7 +285,7 @@ const T = {
         fzlam:"lambda regulátor", fzadapt:"adaptace", fzconf:"potvrzená", fzpend:"nepotvrzená",
         fzwait:"podmínky při zápisu se ještě čtou…", fznone:"ECU k této chybě podmínky při zápisu neposílá",
         tank:"nádrž", reserve:"rezerva", left:"zbývá", min:"min", auto:"auto", loading:"Načítám záznam…", goal:"Cíl: nasávaný vzduch", flag:"spínač klapky", fclosed:"VOLNOBĚH", fopen:"PLYN", fmin:"× za min", fstep:"skok předstihu", front:"přední sonda", rear:"zadní sonda", a_add:"032 volnoběh", a_mul:"032 zátěž", lam:"regulace", ihmin:"průměr za minutu", caught:"zachyceno", kdrive:"za celou jízdu: nejvíc retardu (klepnutí) po válcích", rel:"vydání", crcbad:"vadné CRC, nečteno", stage:"stav před", trimon:"UČENÍ ZAPNUTO",trimnow:"učí se teď",trimwait:"čeká",trimwhy:{source:"jiné čtyři než vlastní",lost:"stav 0x6B2 ztracen",stopped:"motor stojí",speed:"jízda",rpm:"otáčky nad 1 200",band1:"band1 nenaučen",counting:"misfiry se nepočítají",lambda:"regulace lambdy stojí",unheard:"podmínky se nečtou",order:"běží porovnání",settling:"ustálení"},trimoff:"UČENÍ VYPNUTO",trimcyl:"učení válců: proti mapě (kroky), neklid v okně",window:"okno",gap:"rozdíl",dead:"práh",settle:"ustálení",atmax:"strop",atmin:"dno",held:"krok nejde",stlost:"STAV 0x6B2 ZTRACEN – čtyři bajty nejsou potvrzené, motor běží bez něj", reached:"dosaženo – můžeš zastavit na stání", now:"teď", clean:"rámce čisté", atstart:"u klíče", damaged:"POŠKOZENÉ RÁMCE",
-        tune:"LADĚNÍ", tspark:"předstih a krok v něm", tfuel:"palivo a krok v něm, po válcích", tstep:"krok", tnow:"teď", tload:"zátěž", tfullw:"plný plyn", tpartw:"částečný plyn", tbetween:"mezi mapami", tpart:"částečný plyn", tcyl:"předstih válce", tlow:"plný do 3\u00a0000", thigh:"plný od 4\u00a0000", tmap:"z mapy", tout:"MIMO:", tband:"V PÁSMU", tnoband:"mimo pásmo měření", tfell:"POJISTKA ZABRALA", tfell2:"bez kroku do vypnutí klíče", tlost:"KROKY SE NEČTOU", tkind:{DEFAULT:"vlastní obrazu", TEMP:"do vypnutí zapalování", KEPT:"uloženo přes klíč", FAULT:"PO CHYBĚ NA NULE"}, treq:"žádost", tdrive:"za jízdu nejvíc",
+        tune:"LADĚNÍ", tspark:"předstih a krok v něm", tfuel:"palivo a krok v něm, po válcích", tstep:"krok", tnow:"teď", tload:"zátěž", tfullw:"plný plyn", tpartw:"částečný plyn", tbetween:"mezi mapami", tpart:"částečný plyn", tcyl:"předstih válce", teach:"předstih po válcích, kroky po 0,75°", town:"vlastní", ttotal:"s společným při plném plynu, ot/min", tfuelmoved:"palivo posunuto", tpspark:"předstih", tpfuel:"palivo", tlow:"plný do 3\u00a0000", thigh:"plný od 4\u00a0000", tmap:"z mapy", tout:"MIMO:", tband:"V PÁSMU", tnoband:"mimo pásmo měření", tfell:"POJISTKA ZABRALA", tfell2:"bez kroku do vypnutí klíče", tlost:"KROKY SE NEČTOU", tkind:{DEFAULT:"vlastní obrazu", TEMP:"do vypnutí zapalování", KEPT:"uloženo přes klíč", FAULT:"PO CHYBĚ NA NULE"}, treq:"žádost", tdrive:"za jízdu nejvíc",
         triall:"test A a B: IdleHealth po úsecích", opairs:"párů bloků", oend:"střídání skončilo",
         o_steps:"kroky, ot/min", o_falls8:"propady přes 8, z 1 000", o_falls10:"propady přes 10, z 1 000", mmin:"minuta", mfall:"slabé zdvihy", mmisf:"misfiry", mrough:"neklid",
         lawl:"zákon volnoběhu", lawnew:"NOVÝ", lawold:"STARÝ", lawkept:"uloženo natrvalo", lawown:"vlastní obrazu, nic neuloženo", lawruns:"střídání, úsek", lawof:"zbývá", lawlost:"nečte se",
@@ -296,7 +306,7 @@ const T = {
         fzlam:"lambda controller", fzadapt:"adaptation", fzconf:"confirmed", fzpend:"not confirmed",
         fzwait:"the conditions at the fault are still being read…", fznone:"the ECU sends no conditions for this fault",
         left:"left", min:"min", auto:"auto", loading:"Reading the capture…", goal:"Goal: intake air", flag:"throttle switch", fclosed:"CLOSED", fopen:"OPEN", fmin:"× a min", fstep:"spark step", front:"front probe", rear:"rear probe", a_add:"032 idle", a_mul:"032 part load", lam:"controller", ihmin:"the minute's mean", caught:"caught", kdrive:"whole drive: largest retard (knocks) by cylinder", rel:"release", crcbad:"CRC wrong, not read", stage:"status age", trimon:"TRIM ON",trimnow:"learning now",trimwait:"waiting",trimwhy:{source:"four not its own",lost:"status 0x6B2 lost",stopped:"engine stopped",speed:"driving",rpm:"above 1,200 rpm",band1:"band 1 not learnt",counting:"misfires not counted",lambda:"lambda loop open",unheard:"conditions not heard",order:"an order runs",settling:"settling"},trimoff:"TRIM OFF",trimcyl:"the cylinders' trim: against the map (steps), the window's roughness",window:"window",gap:"gap",dead:"dead band",settle:"settling",atmax:"max",atmin:"min",held:"no step",stlost:"STATUS 0x6B2 LOST – the four are not borne out, the engine running without it for", reached:"reached – the stop can start", now:"now", clean:"frames clean", atstart:"at the key", damaged:"DAMAGED FRAMES",
-        tank:"tank", reserve:"reserve", tune:"TUNING", tspark:"spark and the step in it", tfuel:"fuel and the step in it, by cylinder", tstep:"step", tnow:"now", tload:"load", tfullw:"full throttle", tpartw:"part throttle", tbetween:"between the maps", tpart:"part throttle", tcyl:"its own spark", tlow:"full to 3,000", thigh:"full from 4,000", tmap:"by the map", tout:"OUTSIDE:", tband:"IN THE BAND", tnoband:"outside the band read", tfell:"THE GUARD FELL", tfell2:"no step added until the key", tlost:"THE STEPS DO NOT READ", tkind:{DEFAULT:"the image's own", TEMP:"until the ignition goes off", KEPT:"kept over the key", FAULT:"AT NOUGHT AFTER A FAULT"}, treq:"request", tdrive:"the drive's most",
+        tank:"tank", reserve:"reserve", tune:"TUNING", tspark:"spark and the step in it", tfuel:"fuel and the step in it, by cylinder", tstep:"step", tnow:"now", tload:"load", tfullw:"full throttle", tpartw:"part throttle", tbetween:"between the maps", tpart:"part throttle", tcyl:"its own spark", teach:"the spark by cylinder, steps of 0.75°", town:"its own", ttotal:"with the common one at full throttle, rpm", tfuelmoved:"fuel moved", tpspark:"spark", tpfuel:"fuel", tlow:"full to 3,000", thigh:"full from 4,000", tmap:"by the map", tout:"OUTSIDE:", tband:"IN THE BAND", tnoband:"outside the band read", tfell:"THE GUARD FELL", tfell2:"no step added until the key", tlost:"THE STEPS DO NOT READ", tkind:{DEFAULT:"the image's own", TEMP:"until the ignition goes off", KEPT:"kept over the key", FAULT:"AT NOUGHT AFTER A FAULT"}, treq:"request", tdrive:"the drive's most",
         triall:"test of A and B: IdleHealth by block", opairs:"pairs of blocks", oend:"the order is over",
         o_steps:"steps, rpm", o_falls8:"falls over 8, of 1,000", o_falls10:"falls over 10, of 1,000", mmin:"minute", mfall:"weak strokes", mmisf:"misfires", mrough:"roughness",
         lawl:"the idle's law", lawnew:"NEW", lawold:"OLD", lawkept:"kept for good", lawown:"the image's own, nothing kept", lawruns:"in turns, block", lawof:"left", lawlost:"does not read",
@@ -339,13 +349,18 @@ const testsText = ts => !ts || !ts.left.length ? ""
 // band 1, the idle's air, the trim, the last tooth -- 2 yes, 1 no, a dash
 // not heard; words only for a digit that is 1, the rest in the tiles. The
 // colour is the owner's too: green learnt or learning, amber not learnt or
-// unable to learn now -- so a trim that is on and waits (driving) is an
-// amber 2, its reason in the tip and its tile; settling after a step is a
-// part of its learning. Grey: the air not judged yet
+// unable to learn now. **A trim that is on and waits only for the car to
+// stand at its idle is ready, and green** (the owner, 28/12/2026: amber is
+// what is not ready, and driving the trim has nothing to do); held at the
+// idle itself it is an amber 2, its reason in the tip and its tile;
+// settling after a step is a part of its learning. Grey: the air not
+// judged yet
+const trimHeld = why => why.some(w => w == "lost" || w == "unheard")
+  || !why.some(w => w == "stopped" || w == "rpm" || w == "speed") && why.some(w => w != "settling");
 const learnText = (l, why) => {
   if (!l || l.digits.every(d => d == null)) return "";
   const tip = l.digits.map((d, i) => `${T.learnl[i]}: ${d ?? T.learnnone}${i == 1 && d && !l.air_judged ? ` (${T.learnair})` : i == 2 && d == 2 && why.length ? ` (${T.trimwait}: ${why.map(w => T.trimwhy[w]).join(", ")})` : ""}`).join(" · ");
-  const col = (d, i) => d == null || i == 1 && !l.air_judged ? "dim" : d == 1 || i == 2 && why.some(w => w != "settling") ? "warn" : "ok";
+  const col = (d, i) => d == null || i == 1 && !l.air_judged ? "dim" : d == 1 || i == 2 && trimHeld(why) ? "warn" : "ok";
   const no = l.digits.map((d, i) => d == 1 ? T.learnno[i] : null).filter(Boolean);
   return `<span title="${tip}">Learn <b>${l.digits.map((d, i) => `<span class="${col(d, i)}">${d ?? "–"}</span>`).join("")}</b></span>`
     + (no.length ? ` <span class="warn">${no.join(", ")}</span>` : "");
@@ -581,10 +596,28 @@ function chart(t, rpm) {
     chartNow[1].setAttribute("cx", x); chartNow[1].setAttribute("cy", y(t.step).toFixed(1));
   }
 }
-let fuelBuilt = null, guardShown = false;
+let tunePick = "each";      // the tile shows the cylinders' spark or their fuel, by its two buttons
+document.querySelectorAll("#t_pick button").forEach(b => b.onclick = () => { tunePick = b.dataset.p; });
+let fuelBuilt = null, eachBuilt = null, guardShown = false;
+// each cylinder's spark, in the fuel's place on an image that has it (the
+// owner, 28/12/2026): its own step large, what it has at full throttle with
+// the common one at each of the correction's engine speeds, and the degrees
+// it fires at now. The fuel's cells are named under it only where one is moved
+const updown = v => v > 0 ? "up" : v < 0 ? "down" : "nil";
+function eachRows(t) {
+  const e = t.each, r = t.record;
+  if (eachBuilt !== "each") { eachBuilt = "each"; fuelBuilt = null; }
+  const moved = r.fuel.map((f, i) => [f[0], f[2]].some(v => v) ? `${i + 1}: ${signed(f[0])} / ${signed(f[2])}` : null).filter(Boolean);
+  html("t_fuel", `<div class="erow head"><span></span><span>${T.town}</span>${e.rpm.map(v => `<span>${num(v, 0)}</span>`).join("")}<span style="text-align:right">${T.tnow}</span></div>`
+    + e.own.map((v, i) => `<div class="erow"><span class="c">${i + 1}</span><span class="own ${updown(v)}">${signed(v)}</span>`
+      + e.full[i].map(x => `<span class="at ${updown(x)}">${signed(x)}</span>`).join("")
+      + `<span class="d"><b>${e.deg[i] == null ? "–" : num(e.deg[i], 1) + "°"}</b><div>${T.tstep} ${signed(e.now[i])}</div></span></div>`).join("")
+    + (moved.length ? `<div class="dim">${T.tfuelmoved}: ${moved.join(" · ")}</div>` : ""));
+}
 const FLO = 124, FHI = 140, fpos = v => 100 * (Math.max(FLO, Math.min(FHI, v)) - FLO) / (FHI - FLO);
 function fuelRows(t) {
   if (!fuelBuilt) {
+    eachBuilt = null; $("t_fuel")._h = null;
     $("t_fuel").innerHTML = `<div class="frow head"><span></span><span>${T.tpart}</span><span>${t.cyl ? T.tcyl : T.tlow}</span><span>${T.thigh}</span><span></span><span style="text-align:right">${T.tnow}</span></div>`
       + [1, 2, 3, 4].map(c => `<div class="frow"><span class="c">${c}</span>${'<div class="fcell"><i></i><b></b></div>'.repeat(3)}`
         + `<div class="track"><div class="home"></div><div class="span"></div><div class="dot"></div></div><div class="f"><b></b><div></div></div></div>`).join("");
@@ -626,18 +659,22 @@ function tuning(s) {
   html("t_state", !r ? "" : `${r.number ? `${T.treq} ${r.number} · ` : ""}<span class="${r.kind == "FAULT" ? "bad" : ""}">${T.tkind[r.kind]}</span>`);
   html("guard", r && r.fell ? `<span class="alarm">${T.tfell}</span>` : "");   // the other views' own
   chart(t, s.rpm);
-  fuelRows(t);
+  const each = t.each && tunePick == "each";
+  $("t_pick").style.display = t.each ? "" : "none";
+  document.querySelectorAll("#t_pick button").forEach(b => b.classList.toggle("on", (b.dataset.p == "each") == !!each));
+  text("t_ftitle", each ? T.teach : T.tfuel);
+  if (each) eachRows(t); else fuelRows(t);
   const asked = $("ride").classList.contains("shown");     // the message's own range goes before the fuel's
   $("t_band").className = "band" + (t.band && !asked ? " on" : "");
   text("t_band", asked ? "" : t.band ? T.tband : T.tnoband);
-  $("t_band").style.display = asked ? "none" : "";
+  $("t_band").style.display = asked || each ? "none" : "";
   text("knock_tune", `${T.tdrive}: ` + [0, 1, 2, 3].map(i => `${i + 1}: ${num(s.retard_max[i], 1)}° (${s.knocks_drive[i]})`).join(" · "));
   if (r && r.fell && !guardShown) { beep(300); setTimeout(() => beep(300), 450); setTimeout(() => beep(300), 900); }
   guardShown = !!(r && r.fell);
 }
 
 let view = new URLSearchParams(location.search).get("view") || "auto", lastTable = null, lastClaude = null;
-document.querySelectorAll(".sw button").forEach(b => b.onclick = () => { view = b.dataset.v; });
+document.querySelectorAll("header .sw button").forEach(b => b.onclick = () => { view = b.dataset.v; });
 function mdTable(md) {
   const esc = x => x.replace(/[&<>]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;"})[c]);
   return md.split("\n").filter(l => l.startsWith("|") && !/^\|[-| ]+\|$/.test(l))
@@ -699,7 +736,7 @@ function render(s) {
   // image's own it is the driving one, with the misfires (the owner, 27/12/2026)
   const shown = view == "auto" ? (idle ? "idle" : s.tune && s.tune.on ? "tune" : "drive") : view;
   if (document.body.className !== shown) document.body.className = shown;
-  document.querySelectorAll(".sw button").forEach(b => b.classList.toggle("on", b.dataset.v == view));
+  document.querySelectorAll("header .sw button").forEach(b => b.classList.toggle("on", b.dataset.v == view));
   text("mode", s.silent ? T.silent : !running ? T.off : idle ? T.idle : T.drive);
   text("age", s.age == null ? "" : `${num(s.age, 1)} s`); $("age").title = T.ago;
   html("learn", learnText(s.learn, s.four && s.four.why || []));

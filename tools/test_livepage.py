@@ -278,6 +278,13 @@ class TheTuning(unittest.TestCase):
         got = self.shown()
         self.assertTrue(got["cyl"])
         self.assertEqual(got["record"]["fuel"][3], [-2, 3, 0])    # cylinder 4: part, its spark, high
+        each = got["each"]                                        # each cylinder's spark, with the common one
+        self.assertEqual((each["own"], each["rpm"]), ([0, 0, 0, 3], list(m59tune.SPARK_FULL_RPM)))
+        cells = self.st.tune["cells"]
+        self.assertEqual([b - a for a, b in zip(each["full"][0], each["full"][3])], [0, 3, 3, 3, 3, 3])
+        self.assertEqual(each["full"][0], [cells[k] for k in range(6)])
+        self.assertEqual(each["now"][3] - each["now"][0], 3)
+        self.assertAlmostEqual(each["deg"][3] - each["deg"][0], 2.25, delta=0.11)
         self.assertEqual(got["at_work"][1], 1)                    # whole from 4,000 rpm and a load of 138
         self.engine(3480, 140)
         self.assertEqual(self.shown()["at_work"][1], round(3 / 7, 2))    # fading in from 3,000 rpm
@@ -525,6 +532,21 @@ class TheOrdersOwnReading(unittest.TestCase):
         s._pull(250, 10.0)                              # the pedal to the floor, the engine stopped
         s._pull(250, 20.0)
         self.assertEqual(len(s.pulls), 2)
+
+    def test_the_touches_of_a_stop_are_counted(self):
+        s = livepage.State()
+        s.claude = {"text": "plyn {touches 2}", "at": 0.0}
+        s.rpm = 1700.0
+        s._touch(1.0)                                   # the car moves: none
+        self.assertEqual(s.said(1.0, wall=1.0)["text"], "plyn 0/2")
+        s.stop_since = 2.0
+        for t, rpm in enumerate((800, 1500, 1700, 1200, 1500, 900, 1450, 800), 3):
+            s.rpm = float(rpm)                          # 1,200 is not back at the idle: one touch still
+            s._touch(float(t))
+        self.assertEqual(s.said(11.0, wall=11.0)["text"], "plyn 2/2 ✓")
+        s.stop_since = None                             # driven off: the next stop counts anew
+        s._touch(12.0)
+        self.assertEqual(s.said(12.0, wall=12.0)["text"], "plyn 0/2")
 
     def test_a_message_counts_by_itself(self):
         s = livepage.State()
@@ -838,6 +860,18 @@ class TheBannersLearn(unittest.TestCase):
         st = self.state()
         st.status_ran = livepage.ecuframe.STATUS_LOST_S + 1
         self.assertIsNone(st.learn(0.0)["digits"][2])
+
+
+    def test_the_trim_waiting_for_a_stand_is_not_amber(self):
+        # the owner, 28/12/2026: amber is what is not ready; driving, the trim is
+        path = os.path.join(os.path.dirname(os.path.abspath(livepage.__file__)), "livepage.html")
+        with open(path, encoding="utf-8") as f:
+            page = f.read()
+        self.assertIn('i == 2 && trimHeld(why) ? "warn"', page)
+        self.assertIn('!why.some(w => w == "stopped" || w == "rpm" || w == "speed")', page)
+        st = self.state()
+        st.rpm, st.speed = 2400.0, 80.0
+        self.assertIn("speed", st._trim_why())
 
 
 class TheFirstStand(unittest.TestCase):
