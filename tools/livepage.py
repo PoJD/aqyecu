@@ -78,6 +78,17 @@ on http://127.0.0.1:PORT/ that asks for the state ten times a second:
   "V PÁSMU" or "MIMO: why," (IN THE BAND, OUTSIDE:) is on the driving
   view's middle as well, the panel and the badge green while the range asked
   for is held** (*the owner*, 27/12/2026);
+  **a message counts by itself** (*the owner*, 25/12/2026: the page of the
+  night of the orders kept): `{stop 25}` in its text is the minutes and
+  seconds left of the standing stop until it is 25 minutes long, `{left 5}`
+  five minutes from the message's own time, `{pulls 8}` the full-throttle
+  pulls made since it, of eight -- off the capture, nothing typed again;
+- **an order of two settings as it runs** (`m59try.py`): IdleHealth block
+  by block, and under it `abtest.py`'s own reading of the capture every
+  `ORDER_S` seconds -- the steps, IdleHealth and the falls of A and B, B
+  less A with its 95 %, and its last line --, in the place of the spark's
+  and the consumption's tiles, which stays five minutes behind the order's
+  end;
 - **the session's goals in sight**: with `--intake-goal`, the intake air
   against the drive's goal (the stop before's start plus the margin),
   green once it is reached; the stop against its 25 minutes;
@@ -97,6 +108,7 @@ import argparse
 import collections
 import json
 import os
+import re
 import subprocess
 import sys
 import threading
@@ -369,6 +381,12 @@ STANDSTILL_KMH = 0.1      # 0x1A0's speed at rest (livewatch.py's STANDSTILL_MMH
 RUNNING_RPM = 300.0       # the engine turns (livewatch.py's rule)
 STOP_MIN = 25.0           # the warm stop
 TABLE_S = 60.0            # minutetable.py --once, how often
+ORDER_S = 45.0            # abtest.py --json, how often while an order of two settings runs
+ORDER_KEEP_S = 300.0      # and how long its last reading stays behind the order's end
+PULL_THROTTLE = closedflag.tipinscan.PULL_THROTTLE    # a pull: 0x280's throttle byte here
+PULL_S = 2.3              # or over, this long on end (tipinscan.HOLD_S)
+#: What a message may ask the page to count by itself (`State.said()`).
+TOKEN = re.compile(r"\{(stop|left|pulls)(?: (\d+(?:\.\d+)?))?\}")
 POLL_S = 0.05             # the capture read again
 
 
@@ -608,6 +626,9 @@ class State:
         self.tune_at = self.tune_seen = None    # when it was read; the first half ever
         self.tune_half = None
         self.claude = None              # {"text", "at"}: the session's message to the driver
+        self.full_since = None          # the pedal at full throttle since, the capture's seconds
+        self.pulls = []                 # when each pull was made (it had lasted `PULL_S`)
+        self.order = None               # abtest.py's reading of the order that runs (`orders()`)
 
 
     def wall(self, t):
@@ -684,6 +705,7 @@ class State:
             self.cyl.frame(round(now * 1000.0), d[2] | d[3] << 8, d[5])
             del self.cyl.out[:]                 # only the latest is shown
             self._flag(d[5], now)
+            self._pull(d[5], now)
         elif cid == 0x1A0 and len(d) >= 4:
             if d[1] & 0x40 and not d[1] & 0x03:
                 self.speed = (d[2] | d[3] << 8) * 0.005
@@ -732,6 +754,49 @@ class State:
             self.rough_hist.append((now, tuple(self.f0[f"rough{c}"] for c in CYLS)))
         while self.rough_hist and self.rough_hist[0][0] < now - WINDOW_S:
             self.rough_hist.popleft()
+
+    def _pull(self, thr, now):
+        """A full-throttle pull, counted once it has lasted `PULL_S`."""
+        if thr < PULL_THROTTLE or self.rpm <= RUNNING_RPM:
+            self.full_since = None
+        elif self.full_since is None:
+            self.full_since = now
+        elif self.full_since >= 0 and now - self.full_since >= PULL_S:
+            self.pulls.append(now)
+            self.full_since = -1.0          # counted; the next begins at a lift
+
+    def said(self, now, wall=None):
+        """The session's message with what it asks the page to count filled
+        in off the capture, nothing typed again (*the owner*, 25/12/2026:
+        the page as it was on the night of the orders): `{stop N}` -- the
+        minutes and seconds left of the standing stop that runs until it is
+        N minutes long (25 with none given; a dash while the car moves),
+        `{left N}` -- of N minutes from the message's own time, `{pulls N}`
+        -- the full-throttle pulls made since the message, of N (`{pulls}`:
+        their number alone); a tick at the end of each."""
+        if self.claude is None:
+            return None
+        wall = time.time() if wall is None else wall
+        at = self.claude["at"]
+
+        def clock(left):
+            left = max(0, round(left))
+            return f"{left // 60}:{left % 60:02d}" + (" ✓" if not left else "")
+
+        def fill(m):
+            what, n = m.group(1), m.group(2)
+            if what == "stop":
+                if self.stop_since is None:
+                    return "–"
+                return clock(float(n or STOP_MIN) * 60.0 - (now - self.stop_since))
+            if what == "left":
+                return clock(float(n or 0) * 60.0 - (wall - at))
+            made = sum(1 for t in self.pulls if (self.wall(t) or 0.0) >= at)
+            if n is None:
+                return str(made)
+            return f"{made}/{float(n):.0f}" + (" ✓" if made >= float(n) else "")
+
+        return dict(self.claude, text=TOKEN.sub(fill, self.claude["text"]))
 
     def _flag(self, thr, now):
         """The closed-throttle flag from 0x280's throttle byte, and its turns."""
@@ -1203,7 +1268,7 @@ class State:
             "silent": self.last_frame is None or now - self.last_frame > FIELD_S,
             "unread": self.unread, "dead": self.dead,
             "intake_goal": self.intake_goal,
-            "claude": self.claude,
+            "claude": self.said(now),
             "age": None if self.host_at is None else round(time.time() - self.host_at, 1),
             "frames": self.frames,
             "rpm": live(self.rpm, 0x280), "speed": live(self.speed, 0x1A0),
@@ -1257,6 +1322,8 @@ class State:
             # byte, readiness.py): how many have run and which are left
             "tests": readiness.state(self.f1.get("ready")),
             "trial": self.trial.read(self.grade.track),
+            # abtest.py's own reading of it, the pairs and the last line
+            "order": self.order,
             "minutes": self.minutes.read(now, self.grade.track),
             "table": self.table,
             "damage": self.damage, "damage_start": self.damage_start,
@@ -1353,6 +1420,33 @@ def tables(path, lang, state, stop, goal=None):
         stop.wait(TABLE_S)
 
 
+def orders(path, lang, state, stop, every=ORDER_S):
+    """While an order of two settings runs, `abtest.py --json` on the
+    capture every `every` seconds -- the pairs' figures and its last line,
+    for the order's box (*the owner*, 25/12/2026) -- and once more behind
+    its end, the whole order; that reading stays `ORDER_KEEP_S`."""
+    cmd = [sys.executable, os.path.join(HERE, "abtest.py"), path, "--lang", lang, "--json"]
+    flags = getattr(subprocess, "BELOW_NORMAL_PRIORITY_CLASS", 0)
+    was = False
+    while not stop.is_set():
+        with state.lock:
+            runs = bool(state.trial.blocks)
+            if (state.order and not runs and not was
+                    and time.time() - state.order["at"] > ORDER_KEEP_S):
+                state.order = None
+        if runs or was:
+            try:
+                got = json.loads(subprocess.run(cmd, capture_output=True, text=True, timeout=120,
+                                                creationflags=flags, encoding="utf-8",
+                                                errors="replace").stdout)
+            except (subprocess.TimeoutExpired, OSError, ValueError):
+                got = None
+            with state.lock:
+                state.order = got and dict(got, at=time.time(), runs=runs)
+        was = runs
+        stop.wait(every if runs else 2.0)
+
+
 def messages(path, state, stop):
     """The session's message to the driver: the file's text, read again
     whenever it changes; an empty file clears the panel."""
@@ -1426,6 +1520,7 @@ def main(argv=None):
     state, stop = State(), threading.Event()
     if a.intake_goal is not None:
         state.intake_goal = (a.intake_goal, a.intake_margin)
+    threading.Thread(target=orders, args=(a.capture, a.lang, state, stop), daemon=True).start()
     msg = a.message or a.capture + ".message.txt"
     threading.Thread(target=messages, args=(msg, state, stop), daemon=True).start()
     print(f"livepage: messages from {msg}", flush=True)

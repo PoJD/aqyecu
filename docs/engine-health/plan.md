@@ -118,7 +118,7 @@ nothing touched, the A/C off, the loads as every day; every line at the car with
 *Step 7*; its answer under *Release 16*, Part 2). All but F2 (step 2's); the converter
 waits. In this order, one commit each,
 the text of each in Part 2:
-**F16**, **F21**, **F11**, **F14**.
+**F21**, **F11**, **F14**.
 **This session leaves `lab/` alone** and pulls `main` before it pushes.
 
 ## 2. Release 16 — built in the cloud, then written, F2 and the pulls
@@ -927,20 +927,7 @@ that goes to `raw-captures` until the owner says so.
 
 ## The tools — why, and what each is
 
-Taken from `../proposals.md` 28/12/2026 at the owner's word, as they stood. **F16's
-script is on the laptop alone**: written anew from its text.
-
-### F16. The live page kept as it was on the night of the orders
-
-*New 25/12 (**the owner**: he liked it and wants it kept).* Two things a scratch script put
-on `tools/livepage.py`'s page that night, into the tool itself:
-- **a message that counts by itself**: minutes down to the end of a stretch, the pulls up
-  as they are made, off the capture, with nothing typed by the session;
-- **during an order, a table of its pairs in the spark tile's place**: `IdleHealth`, the
-  steps and the falls of A and B, and `abtest.py`'s last line.
-
-The script is on the laptop alone, so the next session there would bring it (`git add` of
-a copy) or it is written anew from this. No reading depends on it.
+Taken from `../proposals.md` 28/12/2026 at the owner's word, as they stood.
 
 ### F21. The desk's upshift at every moment, and its throttle model against its meter
 

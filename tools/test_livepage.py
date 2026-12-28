@@ -433,6 +433,106 @@ class TheOrderOfTwoSettings(unittest.TestCase):
         self.assertIsNone(livepage.Trial().read(self.Track()))
 
 
+class TheOrdersOwnReading(unittest.TestCase):
+    """`abtest.py`'s reading of the order under the blocks, and a message
+    that counts by itself (F16, *the owner*, 25/12/2026: the page as it was
+    on the night of the orders)."""
+
+    def test_the_order_is_read_while_it_runs_and_once_more_behind_its_end(self):
+        state, stop = livepage.State(), threading.Event()
+        got = {"names": ["tooth48", "tooth48+early30"], "pairs": 3, "rows": [],
+               "verdict": "more", "last": "NOT ENOUGH YET"}
+        calls = []
+
+        def run(cmd, **kw):
+            calls.append(cmd)
+            if len(calls) == 1:
+                state.trial.blocks = []                 # the order ends behind the first reading
+            elif len(calls) == 2:
+                stop.set()
+            return mock.Mock(stdout=livepage.json.dumps(got))
+
+        state.trial.blocks = [[0, 49, 0.0, 20.0]]
+        with mock.patch.object(livepage.subprocess, "run", run):
+            livepage.orders("cap_z1.txt", "cs", state, stop, every=0.01)
+        self.assertEqual(len(calls), 2)                 # running, and the whole order once
+        self.assertEqual([os.path.basename(x) for x in calls[0][1:3]], ["abtest.py", "cap_z1.txt"])
+        self.assertEqual(calls[0][3:], ["--lang", "cs", "--json"])
+        self.assertEqual((state.order["last"], state.order["runs"]), ("NOT ENOUGH YET", False))
+        self.assertIs(state.snapshot(0.0)["order"], state.order)
+
+    def test_nothing_is_run_with_no_order_and_an_old_reading_goes(self):
+        state, stop = livepage.State(), threading.Event()
+        state.order = {"last": "B IS CALMER", "at": time.time() - livepage.ORDER_KEEP_S - 1}
+        with mock.patch.object(livepage.subprocess, "run") as run, \
+                mock.patch.object(stop, "wait", lambda s: stop.set()):
+            livepage.orders("cap_z1.txt", "en", state, stop)
+        run.assert_not_called()
+        self.assertIsNone(state.order)
+
+    def test_a_reading_that_cannot_be_made_shows_nothing(self):
+        state, stop = livepage.State(), threading.Event()
+        state.trial.blocks = [[0, 49, 0.0, 20.0]]
+        with mock.patch.object(livepage.subprocess, "run",
+                               return_value=mock.Mock(stdout="Traceback")), \
+                mock.patch.object(stop, "wait", lambda s: stop.set()):
+            livepage.orders("cap_z1.txt", "en", state, stop)
+        self.assertIsNone(state.order)
+
+    def test_the_page_draws_it(self):
+        with open(os.path.join(os.path.dirname(livepage.__file__), "livepage.html"),
+                  encoding="utf-8") as fh:
+            page = fh.read()
+        self.assertIn("function orderText(o)", page)
+        self.assertIn("orderText(s.order)", page)
+        self.assertEqual(page.count("opairs:"), 2)
+        self.assertEqual(page.count('class="panel no-order"'), 2)       # the spark's tile and its neighbour
+        self.assertIn('classList.toggle("order", !!s.order)', page)
+
+    def test_a_pull_is_counted_once_it_has_lasted(self):
+        s = livepage.State()
+        s.rpm = 4000.0
+        for k in range(540):                            # a lift at 3 s for 0.2 s
+            thr = 100 if 300 <= k < 320 else 250
+            s._pull(thr, k / 100)
+        self.assertEqual(len(s.pulls), 1)               # 3 s held: one; then 2.2 s: not yet
+        self.assertAlmostEqual(s.pulls[0], livepage.PULL_S, delta=0.02)
+        for k in range(540, 900):
+            s._pull(250, k / 100)
+        self.assertEqual(len(s.pulls), 2)               # counted once, however long it lasts
+        s.rpm = 0.0
+        s._pull(250, 10.0)                              # the pedal to the floor, the engine stopped
+        s._pull(250, 20.0)
+        self.assertEqual(len(s.pulls), 2)
+
+    def test_a_message_counts_by_itself(self):
+        s = livepage.State()
+        self.assertIsNone(s.said(0.0))
+        s.claude = {"text": "Stůj ještě {stop 25}, pak {pulls 3} tahy; pauza {left 5}. {pulls}",
+                    "at": 1000.0}
+        # the car moves: no stop to count
+        self.assertEqual(s.said(50.0, wall=1060.0)["text"],
+                         "Stůj ještě –, pak 0/3 tahy; pauza 4:00. 0")
+        s.stop_since = 100.0
+        self.assertIn("Stůj ještě 20:00,", s.said(400.0, wall=1060.0)["text"])
+        self.assertIn("Stůj ještě 0:00 ✓,", s.said(100.0 + 26 * 60, wall=1060.0)["text"])
+        self.assertIn("pauza 0:00 ✓.", s.said(400.0, wall=1000.0 + 301)["text"])
+        # two pulls behind the message, one before it; the capture's 500 s is the clock's 1,200
+        s.host_at, s.t_at, s.caught_up = 1200.0, 500.0, True
+        s.pulls = [200.0, 350.0, 480.0]                 # 900, 1,050 and 1,180 on the clock
+        self.assertIn("pak 2/3 tahy", s.said(500.0, wall=1200.0)["text"])
+        s.pulls.append(499.0)
+        got = s.said(500.0, wall=1200.0)
+        self.assertIn("pak 3/3 ✓ tahy", got["text"])
+        self.assertTrue(got["text"].endswith(" 3"))
+        self.assertEqual(got["at"], 1000.0)             # the sound goes by this, not by the text
+        self.assertEqual(s.claude["text"].count("{"), 4)            # the file's text is kept
+        self.assertEqual(s.snapshot(500.0)["claude"]["at"], 1000.0)
+        # a text without a token is as it was
+        s.claude = {"text": "V PÁSMU {x}", "at": 1.0}
+        self.assertEqual(s.said(0.0)["text"], "V PÁSMU {x}")
+
+
 class TheStopsMinutes(unittest.TestCase):
     """The standing idle minute by minute, where no order runs."""
 

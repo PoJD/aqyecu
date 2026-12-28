@@ -931,6 +931,62 @@ def intake_lines(pairs, edges, lang="en"):
         "  the whole order, every intake air together:"]
 
 
+def tooth_held(teeth, lang="en"):
+    """The first block's spark held to the formula: (True, the STOP line)
+    where the spark with the last tooth in it is not the formula's, (False,
+    the line that it is), None with too little fired to say."""
+    cs = lang == "cs"
+    halves = by_half(teeth, True)
+    if min(n for *_, n in halves) < PART:
+        return None
+    line = halves_line(halves, lang, lambda k, g: f"{number(g[1], 1, lang, True)}°")
+    apart = abs(halves[0][1] - halves[1][1])
+    if apart >= SPARK_APART or max(abs(g[1]) for g in halves) >= SPARK_APART:
+        return True, (f"STOP: předstih se zubem není, jaký má být (proti vzorci válce {line}). "
+                      f"Sešlápnout plyn: střídání tím samo skončí; pak volnoběh na 0." if cs else
+                      f"STOP: the spark with the last tooth in it is not the formula's (cylinders "
+                      f"{line} later). Press the accelerator: the order ends by itself; then the "
+                      f"idle to 0.")
+    return False, (f"  předstih se zubem proti vzorci (+ = později): válce {line} — v pořádku"
+                   if cs else
+                   f"  the spark with the last tooth against its formula (+ = later): cylinders "
+                   f"{line} -- as it should be")
+
+
+#: The figures `brief()` gives the live page.
+BRIEF = ("steps", "health", "falls8", "falls10")
+
+
+def brief(path, drop=DROP_S, least=LEAST, lang="en"):
+    """An order as the live page shows it while it runs (`livepage.py`, the
+    order's box; `--json`): {names: A's and B's setting in words, pairs,
+    rows: [{key, name, digits, a, b, d, reach}] of `BRIEF` -- B less A and its 95 %
+    --, verdict: "B", "A", "none", "more" or "stop", last: the report's last
+    line, or the STOP line}; None with no order of two settings in the
+    capture, or with orders of more than one two."""
+    read = orders_read(path, drop)
+    two = {s for s, _, _ in read["seen"] if s[1] is not None}
+    if len(two) != 1:
+        return None
+    names = [m59try.words(s) for s in next(iter(two))]
+    diff = differences(read["pairs"])
+    rows = []
+    for key, en, czech, digits in FIGURES:
+        if key in BRIEF and key in diff:
+            a, b, d, se, n = diff[key]
+            rows.append({"key": key, "name": czech if lang == "cs" else en, "digits": digits,
+                         "a": round(a, digits), "b": round(b, digits), "d": round(d, digits),
+                         "reach": None if se is None else round(student(0.95, n - 1) * se, digits)})
+    whole = [(blocks, s) for _, blocks, s in read["seen"] if blocks > 1]
+    pair_min = 2 * sum(s for _, s in whole) / sum(b for b, _ in whole) / 60 if whole else 2.0
+    held = tooth_held(read["teeth"], lang)
+    stop = held is not None and held[0]
+    return {"names": names, "pairs": len(read["pairs"]), "rows": rows,
+            "verdict": "stop" if stop else judged(diff, least)[0],
+            "last": held[1] if stop else last_line(diff, least, pair_min, names, lang,
+                                                   air_of(read["pairs"]))}
+
+
 def report(paths, drop=DROP_S, least=LEAST, each=False, lang="en", out=sys.stdout, intake=()):
     """Prints the table and the verdict; the verdict's word, "stop" where
     the spark with the last tooth in it is not the formula's, or None with
@@ -958,20 +1014,11 @@ def report(paths, drop=DROP_S, least=LEAST, each=False, lang="en", out=sys.stdou
                          + ", ".join(f"{m59try.words(a)} / {m59try.words(b)}" for a, b in sorted(two)))
     names = [m59try.words(s) for s in next(iter(two))] if two else ["?", "?"]
     cs = lang == "cs"
-    halves = by_half(teeth, True)
-    if min(n for *_, n in halves) >= PART:
-        line = halves_line(halves, lang, lambda k, g: f"{number(g[1], 1, lang, True)}°")
-        apart = abs(halves[0][1] - halves[1][1])
-        if apart >= SPARK_APART or max(abs(g[1]) for g in halves) >= SPARK_APART:
-            print((f"STOP: předstih se zubem není, jaký má být (proti vzorci válce {line}). "
-                   f"Sešlápnout plyn: střídání tím samo skončí; pak volnoběh na 0." if cs else
-                   f"STOP: the spark with the last tooth in it is not the formula's (cylinders "
-                   f"{line} later). Press the accelerator: the order ends by itself; then the "
-                   f"idle to 0."), file=out)
+    held = tooth_held(teeth, lang)
+    if held is not None:
+        print(held[1], file=out)
+        if held[0]:
             return "stop"
-        print((f"  předstih se zubem proti vzorci (+ = později): válce {line} — v pořádku" if cs else
-               f"  the spark with the last tooth against its formula (+ = later): cylinders "
-               f"{line} -- as it should be"), file=out)
     for line in first_lines(read, lang) + unread_lines(read, lang):
         print(line, file=out)
     if each:
@@ -1030,6 +1077,9 @@ def main(argv=None):
     ap.add_argument("--intake", type=float, nargs="+", default=(), metavar="C",
                     help="the pairs by the intake air as well, in bands with these edges, degC")
     ap.add_argument("--lang", choices=("en", "cs"), default="en")
+    ap.add_argument("--json", action="store_true",
+                    help="the first capture's order as the live page shows it (`brief()`), "
+                         "as JSON; null with none")
     a = ap.parse_args(argv)
     # The last line's minus is U+2212, which a Windows console or file in
     # cp1250 has not: the Czech report died on it at the car (25/12/2026).
@@ -1037,6 +1087,10 @@ def main(argv=None):
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     if a.wheel:
         return max(wheel(path, a.lang, sys.stdout) for path in a.captures)
+    if a.json:
+        import json
+        print(json.dumps(brief(a.captures[0], a.drop, a.least, a.lang), ensure_ascii=False))
+        return 0
     return 0 if report(a.captures, a.drop, a.least, a.pairs, a.lang,
                        sys.stdout, a.intake) not in (None, "stop") else 1
 

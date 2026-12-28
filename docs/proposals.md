@@ -909,7 +909,11 @@ fan's seconds*), and left **F24** behind it. **F23 and F10 are done** (28/12:
 `cat_...`; the ECU's tests in words, `tools/readiness.py`, on the fault page, in
 `ecuclear.py`'s listening and in the live page's header). **F9 is done** (28/12:
 `tools/enginemap.py`, run by `aftercapture.py`; `changecheck.py`'s `map_...`). **F20 is done**
-(28/12: `tools/trimtrend.py`, `engine-health/trim-trend.csv` and `.svg`).
+(28/12: `tools/trimtrend.py`, `engine-health/trim-trend.csv` and `.svg`). **F16 is done**
+(28/12, written anew from its text, the laptop's scratch script not brought: a message on
+`tools/livepage.py`'s page counts by itself — `{stop 25}`, `{left 5}`, `{pulls 8}` in its
+text —, and during an order `abtest.py`'s own reading stands under the blocks in the
+spark's and the consumption's place; **not yet seen at the car**).
 
 ### F24. The fan in `abtest.py` by both rules together
 

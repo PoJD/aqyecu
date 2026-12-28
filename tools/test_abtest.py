@@ -637,5 +637,38 @@ class TheRules(unittest.TestCase):
             self.assertAlmostEqual(abtest.student(p, df) / want, 1, delta=0.01)
 
 
+class TheLivePagesReading(unittest.TestCase):
+    """`brief()`, `--json`: an order as the live page shows it (F16)."""
+
+    def test_142_in_brief(self):
+        got = abtest.brief(os.path.join(FIXTURES, "142_tel9r13rich550_z1.txt"), lang="cs")
+        self.assertEqual(got["names"], ["tooth48+early30", "tooth48+early30+rich550"])
+        self.assertEqual((got["pairs"], got["verdict"]), (32, "none"))
+        self.assertEqual([r["key"] for r in got["rows"]], list(abtest.BRIEF))
+        health = got["rows"][1]
+        self.assertEqual((health["name"], health["a"], health["b"], health["d"], health["reach"],
+                          health["digits"]), ("IdleHealth", 24.1, 22.8, -1.3, 1.4, 1))
+        self.assertTrue(got["last"].startswith("ŽÁDNÝ ROZDÍL"), got["last"])
+
+    def test_no_order_is_null_as_json(self):
+        out = io.StringIO()
+        with mock.patch("sys.stdout", out):
+            self.assertEqual(abtest.main([os.path.join(FIXTURES, "132_tel9r11drive_z1.txt"),
+                                          "--json"]), 0)
+        self.assertEqual(out.getvalue().strip(), "null")
+
+    def test_a_spark_off_its_formula_is_the_brief_s_stop(self):
+        read = {"seen": [((49, 51), 4, 100.0)], "pairs": [], "teeth": [], "rule": "steps"}
+        with mock.patch.object(abtest, "orders_read", return_value=read), \
+                mock.patch.object(abtest, "tooth_held", return_value=(True, "STOP: the spark")):
+            got = abtest.brief("x")
+        self.assertEqual((got["verdict"], got["last"], got["rows"]), ("stop", "STOP: the spark", []))
+        with mock.patch.object(abtest, "orders_read", return_value=read), \
+                mock.patch.object(abtest, "tooth_held", return_value=None):
+            got = abtest.brief("x")
+        self.assertEqual(got["verdict"], "more")
+        self.assertTrue(got["last"].startswith("NOT ENOUGH YET"))
+
+
 if __name__ == "__main__":
     unittest.main()
