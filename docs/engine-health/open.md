@@ -128,11 +128,12 @@ each in 4th and in 5th at 5,400 rpm at full throttle, one at part throttle in 2n
    judged on three stops, and two are in.
 2. **In the cloud**: the tools' list. **Then release 16** (*the owner*, 28/12; not
    built yet): the controller put back as a pull opens (S32), the trim waiting out an
-   arrival, **and of the pulls' fuel and spark what he decides on the network's answer
-   of 28/12** — cylinder 2 knocks first, 3 a degree or two behind, 1 and 4 far behind;
-   no fuel within reach levels them; the spark stands on his limit from 4,800 rpm
-   (`plan.md`, *Release 16*, C69; `refuted.md` D21, *The knock as a rate, by
-   cylinder*); its write, the adapter's filter tried, the pulls.
+   arrival, **and a spark of each cylinder's own at full throttle, found over CAN**
+   — cylinder 2 knocks first, 3 a degree or two behind, 1 and 4 far behind, and the
+   ECU's own code has a term for each (`plan.md`, *Release 16*, C72; `refuted.md`
+   D21, *The knock as a rate, by cylinder*). **The fuel at full throttle is not
+   changed** (C69 closed 28/12). Its write, the adapter's filter tried, the pulls,
+   then the search for cylinders 4 and 1.
 3. **At any warm standing idle, the ribbed belt's tensioner filmed** while the lights
    and the rear window's heating are switched (*the owner*, 24/12; the phone alone).
 4. **In the spring, Step 3**: the cleaner soaked in 3's and 4's chambers and inlet

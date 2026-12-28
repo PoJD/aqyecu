@@ -11,7 +11,8 @@ a rate"), taken up 28/12/2026 for C69 as the owner widened it that day:
 it has stood mostly on 2 and 3, the spark of all four was set by it -- so
 find the fuel, a cylinder's own if need be, that brings the four to their
 limit together, and the spark over the whole of a pull that then stands
-on it (docs/engine-health/plan.md, *Release 16*, C69).
+on it (C69 closed on the answer, C72 taken: docs/engine-health/plan.md,
+*Release 16*).
 
 **A row is half a second of a pull and one cylinder** (`pulls.py`'s rows at
 full throttle from `LOWEST` rpm, a second and more into the pull): how

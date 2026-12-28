@@ -4,7 +4,7 @@ rows in gear, with what the ECU said of each cylinder beside them.
 
 Step 7 of docs/proposals.md's F15 (*the owner*, 28/12/2026: the network
 taken off the idle, so that questions like C69's can be asked of it --
-docs/engine-health/plan.md, *Release 16*, C69). Steps 1 to 6 read
+docs/engine-health/plan.md, *Release 16*, C72). Steps 1 to 6 read
 the `...-tel9` captures alone (`tables.py`: a row a pass, `117` on). A pull
 at full throttle is a few seconds, and what C69 asks of it is by cylinder:
 so this table goes back to the first capture with the ECU's frame and the

@@ -2918,11 +2918,12 @@ for the car is `docs/engine-health/refuted.md` D21, `refuted.md` D22 (S5) and
 ### A spark of each cylinder's own — the term the code already has; read 28/12/2026
 
 Read at *the owner's* question (28/12: where in the listing a spark for each
-cylinder could go; `docs/proposals.md` C72 — by the pulls cylinder 2 knocks
+cylinder could go; `docs/engine-health/plan.md`, *Release 16*, C72 — by the pulls cylinder 2 knocks
 first, 3 one to two degrees of spark behind it, 1 three to six, 4 never:
 `docs/engine-health/refuted.md` D21, *The knock as a rate, by cylinder*).
 **Nothing is built**: the listing of the original, and a copy of it in the
-desk's memory.
+desk's memory. **Taken into release 16 by him the same day**, with a cell of
+the tuning for each cylinder (the plan has what is to be built).
 
 - **Where one ignition's spark is summed** (`0x0F0BB`–`0x0F504`, at every
   segment, for the slot `E0` = (`3E` + `81`) mod 4 — the cylinder whose coil

@@ -972,8 +972,9 @@ coast-down out of gear from 120 to 40 km/h each way on one road
 ## Step 7 — the engine in a pull, and the knock as a rate (`pulls.py`, `pull.py`, `knock.py`)
 
 *The owner*, 28/12/2026: the learnt engine taken off the idle, so that
-questions like C69's can be asked of it (`docs/engine-health/plan.md`,
-*Release 16*) — and, the same day, what C69 is to ask: **the knock
+questions like C69's can be asked of it (fuel for two cylinders at full
+throttle; closed on this step's answer, `docs/proposals.md`, *Declined,
+settled or tried*) — and, the same day, what C69 is to ask: **the knock
 control's retard by cylinder is what is watched in a pull**; it has stood
 mostly on 2 and 3 and the spark of all four was set by it; find the fuel, a
 cylinder's own if need be, that brings the four to their limit together,
@@ -1193,8 +1194,12 @@ constant here was chosen on them. `lab/held-drive.json`, 860 s of pulls:
 on them for the kept line as it is; and the line with the load, refitted to
 every capture to `146` and frozen before the drive, *knows the charge* if
 it passes K1 there where the kept line does not. P2 again with every pull
-over 6,000 rpm since `136`. The first drive that moves one cylinder's fuel
-at full throttle is scored on nothing: it is the measurement.
+over 6,000 rpm since `136`. **Release 16's search of each cylinder's spark** (C72: the owner closed
+the fuel on this step's answer, 28/12, and took the spark by cylinder;
+`docs/engine-health/plan.md`, *Release 16*) is scored on nothing either: it
+is the measurement of the gaps, and the line's are written there before it
+— 1 six steps behind 2 (four to fifteen), 4 not within the cell's seven. A
+stepped cylinder's own spark in the rows is the common one and its cell.
 
 ### What it answers of C69, and what it cannot
 
