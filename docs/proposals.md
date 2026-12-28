@@ -310,7 +310,12 @@ driving spoil the two lambda cells, and send the idle's below nought?). **No** �
 flag is in neither cell's rule, and the captures from `90` bear the code out
 (`engine-health/lambda-adaptation.md`, *Where each cell learns, and the closed
 throttle's flag*). **No change of the ECU comes of it**; **F25** is new of it (the two
-cells read as what the engine needs), and C28, declined, has its note.
+cells read as what the engine needs), and C28, declined, has its note. **The ranking of
+the idle cell's causes re-read on it the same day, at his word**: the standing negative
+needs no fault at the idle, fuel from the oil stays first for the rich days of October
+and November alone, and the need rises with hot running at the idle and the light
+cruise alike, cause not known (`engine-health/lambda-adaptation.md`, *Ranked*, O11) —
+which F25 would follow from drive to drive.
 
 **Read against what is sold** (*the owner*, 22/12 night: the converter,
 the display and the ECU's images held against the vent gauges, trip
@@ -931,15 +936,24 @@ kept (22/12, 24/12, 28/12).
   warm stop (the controller times the part-load cell, plus the idle cell), **the need
   off the idle by the air** (the same with the idle cell's term at its share there;
   four bands, the pedal steady), every step of either cell with where it was made,
-  and a step outside the code's ranges said aloud. Its two figures a series in
-  `changecheck.py`'s rows (`map_need_idle`, `map_need_part` at 10–19 g/s); and
+  and a step outside the code's ranges said aloud. **Each with the venting valve
+  shut and open apart, and by how long the oil has been hot** (the re-reading of
+  28/12: the cells learn only with the valve shut, the canister gives 1.6 to 2.8 % at
+  the light cruise in a drive's first hour, and the need rises 2.3 to 2.7 points
+  through an hour or two of hot running — `lambda-adaptation.md`, O11), **the tank's
+  level and the outside air beside each night's rise**, which is what would tell
+  O11's three candidates apart. Its two figures a series in
+  `changecheck.py`'s rows (`map_need_idle`, `map_need_part` at 10–19 g/s, both with
+  the valve shut in the oil's first hot half hour); and
   `displaylog.py compare` printing Adapt1 + Adapt2 beside the two, for the drives
   with no capture.
 - **What it would bring**: `lambda-adaptation.md`'s record (T2) kept on a figure that
-  is the engine's — a rich idle of a day (M1's kind) shows as the idle's need
-  falling, and is no longer mixed with a motorway that only brought the part-load
-  cell down; a trend of the need off the idle by the same flow, drive to drive,
-  where today's "+5 to +8.6" is mostly the drive's load.
+  is the engine's — a rich idle of a day (M1's kind, the one thing M1 is still ranked
+  for) shows as the idle's need two points and more under what its hour usually
+  reads, and is no longer mixed with a motorway that only brought the part-load
+  cell down or with a reading taken an hour later into the night; a trend of the
+  need off the idle by the same flow and the same hour, drive to drive, where
+  today's "+5 to +8.6" is mostly the drive's load and how long it had run.
 - **Against**: no quieter figure — at 45 warm stops the idle's need scatters by 1.6
   points where the idle cell alone does by 1.7; what it buys is meaning, not a
   smaller spread. The display's sum has no controller in it, so it holds only after

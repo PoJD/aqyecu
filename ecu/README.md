@@ -1583,7 +1583,15 @@ routine below resolves consistently under it.
   the frames' own cells, the rest at an edge a frame apart; none under a
   coolant of 70.5 °C, with the loop closed for less than 2.6 s, with the
   intake air over 64.5 °C or the plate over 62°; the idle's term never
-  stepped over 1,160 rpm.
+  stepped over 1,160 rpm. **And every step came with the tank's venting
+  valve at nought** (`D3A5`, 070.1; all 252 of the factor's and all 205
+  of the term's from `92` on, where the valve is shut for a quarter of
+  the standing idle and a third of the steady light cruise): **one of
+  the three bits not read is the venting's phase** — the likeliest
+  `D3A2` bit 5, in the venting's own block (*measured*; the bit itself
+  *not read*). So the two cells are learnt on the injectors' fuel alone,
+  and what the canister gives — 1.6 to 2.8 % of the fuel at the light
+  cruise through a drive's first hour — is left to the controller.
 - **The 2018 remap** changes none of `0xA57F`–`0xA83C`.
 
 ### The rear loop and the bias — read 18/12/2026

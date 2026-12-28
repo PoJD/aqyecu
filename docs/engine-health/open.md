@@ -554,8 +554,10 @@ under its number.
 - **8v, the plugs at their next change** (H18): the four old ones
   photographed close on their firing ends in firing order, plug 3 beside
   the others — **rides with `plan.md` Step 3** (10/12 evening).
-- **8ag, the breather test** (`lambda-adaptation.md` M1; *the owner*,
-  28/11): after a short cold drive, warm, VCDS 001 and 032 logging, the
+- **8ag, the breather test** (`lambda-adaptation.md` M1, T1; *the owner*,
+  28/11; **worth its minute only after days of short cold drives** — in
+  use like December's the frames leave M1 half a point, 28/12): after a
+  short cold drive, warm, VCDS 001 and 032 logging, the
   breather hose's cuff off the intake hose behind the meter (the port
   closed, the hose's end open in the bay), a minute each way, twice;
   whether the hose's end smells of fuel. Never on the day of another
