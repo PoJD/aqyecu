@@ -48,6 +48,13 @@ on http://127.0.0.1:PORT/ that asks for the state ten times a second:
   counted from then), and **a popup when the fault page (0x6B1 page 5)
   shows a record that was not there at the page's first reading**, its
   code in words (`faultwords.py`);
+- **in the header, whether the drive's first stand may begin** (*the
+  owner*, 28/12/2026; `standready.py`'s rule, frame by frame): the oil at
+  90 C, band 1 learnt, the converter's test reported -- the ECU's own bit
+  for it, and until then the seconds the engine has had in the test's
+  window --, each green or amber, the word WAIT or GO, and a green bar for
+  five minutes when it turns to GO. Beside Learn and no digit of it: the
+  converter does not carry it;
 - **while the engine's fault memory holds a record, a tile of it in the
   temperatures' place**, in every view (*the owner*, 27/12/2026): the
   code, its words, the record's line and **the ECU's own freeze frame of
@@ -109,6 +116,7 @@ import m59tel  # noqa: E402
 import m59try  # noqa: E402
 import m59tune  # noqa: E402
 import replay  # noqa: E402
+import standready  # noqa: E402
 import tunestep  # noqa: E402
 
 CYLS = (1, 2, 3, 4)
@@ -263,6 +271,8 @@ class TrimWindow:
 
 
 SERVER_ID = int(time.time())
+# standready.verdict()'s names of what a first stand waits for, as the page's
+STAND_KEYS = {"the oil": "oil", "band 1": "band1", "the converter's test": "test"}
 
 
 def _page_mtime():
@@ -552,6 +562,8 @@ class State:
         self.engine_since = None
         self.grade = Grade()
         self.air = idleair.Track()      # whether the idle's air is learnt (idleair.py's rule)
+        self.ready = standready.Track()     # whether the drive's first stand may begin
+        self.go_at = self.go_trip = None    # when it first might, in the running trip
         self.trial = Trial()
         self.minutes = Minutes()
         self.trial_at = None            # the idle's setting last heard (0x6B6's page 9)
@@ -627,7 +639,10 @@ class State:
             self.aged_at = now
             self.f0.age(now)
             self.f1.age(now)
+            self._ready(now)
         self.heard[cid] = now
+        if cid in (0x280, 0x1A0, 0x420):
+            self.ready.frame(f, now)
         idleair.feed(self.air, now, f)
         replay.decode(f, self.decoded)          # the consumption, as compute.c
         if cid == 0x480:
@@ -751,6 +766,7 @@ class State:
     def _frame0(self, d, now):
         counter, page, fields = m59tel.decode(d)
         self._caught(counter, now)
+        self.ready.cells(fields, now)
         self.f0.take(fields, now)
         self.tw.frame(page, fields, now, not self._trim_why())
         self._events(fields, now)
@@ -761,6 +777,8 @@ class State:
         counter, page, one, two = busframes.fields_of(cid, d, self.rpm) or (0, 0, {}, {})
         if page == busframes.FAST:
             self._caught(counter, now)
+        self.ready.cells(one, now)
+        self.ready.cells(two, now)
         self.f0.take(one, now)
         if page == busframes.CYL:
             c = (counter & 3) + 1
@@ -820,6 +838,36 @@ class State:
         heard = {self.trial_at, self.tune_at if self.tune_at is not None else self.tune_seen}
         heard.discard(None)
         self.ran_out = {h for h in heard if self._unread(h, now)}
+
+    def _ready(self, now):
+        """When the drive's first stand first might begin, in the running
+        trip (`standready.py`'s GO): the page's green bar goes by it."""
+        s = self.ready.read(now)
+        if s["trip"] is None or s["trip"][0] != self.go_trip:
+            self.go_at, self.go_trip = None, s["trip"] and s["trip"][0]
+        if self.go_at is None and standready.verdict(s)[0] == standready.GO:
+            self.go_at = now
+
+    def stand(self, now):
+        """Whether the drive's first stand may begin (`standready.py`; *the
+        owner*, 28/12/2026: on the page beside Learn, no digit of it -- the
+        converter does not carry it): the word, which of the three it waits
+        for, the oil, band 1, the converter's test with the seconds it has
+        had in its window; None with the engine stopped."""
+        s = self.ready.read(now)
+        if s["trip"] is None:
+            return None
+        word, waits = standready.verdict(s)
+        e = s["test"]
+        return {"word": word, "waits": [STAND_KEYS[w] for w in waits if w in STAND_KEYS],
+                "oil": s["oil"], "oil_from": standready.OIL_C, "band1": s["band1"],
+                "test": e and e["state"], "seconds": e and round(e["seconds"]),
+                "test_min": None if not e or e["at"] is None else
+                round((e["at"] - s["trip"][0]) / 60.0, 1),
+                "driven_s": round(s["driven"]), "trip_s": round(s["trip"][1] - s["trip"][0]),
+                # when it turned, on the capture's clock -- which names the
+                # turn -- and on the laptop's, for the bar's five minutes
+                "go_t": self.go_at, "go_at": self.wall(self.go_at)}
 
     def law(self, now):
         """The idle's setting in force (`m59try.py`): the setting in words,
@@ -945,6 +993,7 @@ class State:
 
     def _frame1(self, d, now):
         _, page, fields = m59tel.decode2(d)
+        self.ready.cells(fields, now)
         if page != 5:
             self.f1.take(fields, now)
             if "spark" in fields:
@@ -1198,7 +1247,8 @@ class State:
             # and the steps left (idleair.Track.state()); None on an image
             # that sends neither 0x6B6 nor 0x6B1
             "idleair": None if self.air.at is None else self.air.state(),
-            "law": self.law(now), "learn": self.learn(now), "trial": self.trial.read(self.grade.track),
+            "law": self.law(now), "learn": self.learn(now), "stand": self.stand(now),
+            "trial": self.trial.read(self.grade.track),
             "minutes": self.minutes.read(now, self.grade.track),
             "table": self.table,
             "damage": self.damage, "damage_start": self.damage_start,
@@ -1380,12 +1430,14 @@ def main(argv=None):
     url = f"http://127.0.0.1:{a.port}/"
     print(f"livepage: {url} on {a.capture}", flush=True)
     opened, told_band1, told_faults, told_damage = a.no_open, False, 0, False
+    told_go = None
     try:
         while True:
             time.sleep(0.5)
             with state.lock:
                 running = state.engine_since is not None
                 b1at = state.wall(state.band1_at)
+                go_t, go = state.go_at, state.wall(state.go_at)
                 new = list(state.new_faults)
                 dmg = state.damage_first
             if dmg and not told_damage:
@@ -1399,6 +1451,11 @@ def main(argv=None):
                 told_band1 = True
                 print("livepage: band 1 learnt at "
                       + time.strftime("%H:%M:%S", time.localtime(b1at)), flush=True)
+            if go and go_t != told_go:
+                told_go = go_t
+                print("livepage: the first stand may begin (the oil, band 1, the "
+                      "converter's test), at "
+                      + time.strftime("%H:%M:%S", time.localtime(go)), flush=True)
             for _, code, words in new[told_faults:]:
                 print(f"livepage: a new fault P{code:04X} {words}", flush=True)
             told_faults = len(new)

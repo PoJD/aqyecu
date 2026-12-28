@@ -4,6 +4,12 @@
   learnt and the converter's test reported; each of the three missing alone
   is a WAIT that names it; a reading the capture does not carry is NOT
   ENOUGH; the one line in both languages;
+- the rule frame by frame (`Track`, the live page's too) on made-up frames:
+  the seconds counted inside the test's window alone and no further than
+  the report, a trip begun with the bit set, a new start beginning anew,
+  the minutes driven;
+- `123` (release 10, 23/12/2026): the report at 262 s and the seconds in
+  the window by then, held to `catscan.py`'s own reading of the capture;
 - `146` (release 15, 28/12/2026) at 785 s, where its half hour of standing
   began: the oil at 87 C and the converter's test 52 s into its window --
   WAIT, twice over; band 1 learnt 25 s before;
@@ -16,6 +22,10 @@ import unittest
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [HERE, os.path.join(os.path.dirname(HERE), "ecu")]
 
+import canlog      # noqa: E402
+import catscan     # noqa: E402
+import ecuframe    # noqa: E402
+import m59bus      # noqa: E402
 import standready  # noqa: E402
 
 FIXTURES = os.path.join(os.path.dirname(HERE), "test", "fixtures")
@@ -94,7 +104,110 @@ class Line(unittest.TestCase):
         self.assertTrue(standready.line(reading(), "cs").startswith("MŮŽEŠ -- olej 95 °C"))
 
 
+class FrameByFrame(unittest.TestCase):
+
+    def setUp(self):
+        self.k, self.t, self.n = standready.Track(), 0.0, 0
+
+    def run_for(self, seconds, rpm=2400, load=50, kmh=60, oil=95, band=1, done=False,
+                loop=1):
+        """Frames ten times a second: the engine, the road, the oil, and the
+        ECU's own with the load, the loop, band 1 and the test's bit."""
+        for _ in range(round(seconds / 0.1)):
+            self.t += 0.1
+            self.n += 1
+            q, v = rpm * 4, round(kmh / 0.005)
+            for cid, data in ((0x280, bytes((0, 0, q & 0xFF, q >> 8, 0, 30, 0, 0))),
+                              (0x1A0, bytes((0, 0x40, v & 0xFF, v >> 8, 0, 0, 0, 0))),
+                              (0x420, bytes((0, 0, 0, oil + 60, 0, 0, 0, 0)))):
+                self.k.frame(canlog.Frame(round(self.t * 1000), cid, data), self.t)
+            for cid, values in ((m59bus.FAST, dict(loop=loop)), (m59bus.CYL, dict(band=band)),
+                                (m59bus.REST, dict(page=0, load=load * 100)),
+                                (m59bus.REST, dict(page=3, evap_state=0x80 if done else 0))):
+                f = canlog.Frame(round(self.t * 1000), cid, m59bus.encode(cid, self.n, values))
+                for fields in standready.cells_of(f, self.k.rpm):
+                    self.k.cells(fields, self.t)
+        return self.k.read()
+
+    def test_the_seconds_are_those_inside_the_tests_window(self):
+        s = self.run_for(20)
+        self.assertEqual(s["test"]["state"], "open")
+        self.assertAlmostEqual(s["test"]["seconds"], 20, delta=0.3)
+        for outside in (dict(rpm=4000), dict(rpm=1500), dict(load=20), dict(load=100),
+                        dict(loop=0)):
+            s = self.run_for(10, **outside)
+            self.assertAlmostEqual(s["test"]["seconds"], 20, delta=0.5, msg=outside)
+        self.assertEqual(standready.verdict(s), (standready.WAIT, ["the converter's test"]))
+
+    def test_the_report_is_the_ecus_bit_and_ends_the_count(self):
+        self.run_for(30)
+        s = self.run_for(20, done=True)
+        self.assertEqual(s["test"]["state"], "done")
+        self.assertAlmostEqual(s["test"]["at"], 30.1, delta=0.05)
+        self.assertAlmostEqual(s["test"]["seconds"], 30, delta=0.3)
+        self.assertEqual(standready.verdict(s), (standready.GO, []))
+
+    def test_a_long_time_in_the_window_is_no_report(self):
+        s = self.run_for(400)
+        self.assertEqual((s["test"]["state"], standready.verdict(s)[0]),
+                         ("open", standready.WAIT))
+
+    def test_a_trip_met_with_the_bit_set_reported_before_the_capture(self):
+        s = self.run_for(5, done=True)
+        self.assertEqual(s["test"]["state"], "before")
+        self.assertEqual(standready.verdict(s)[0], standready.GO)
+
+    def test_a_new_start_begins_anew(self):
+        self.run_for(30)
+        self.run_for(5, done=True)
+        self.t += 60.0                          # the key off and on
+        s = self.run_for(3)
+        self.assertEqual(s["test"]["state"], "open")
+        self.assertAlmostEqual(s["test"]["seconds"], 3, delta=0.3)
+        self.assertAlmostEqual(s["driven"], 3, delta=0.3)
+        self.assertAlmostEqual(s["trip"][1] - s["trip"][0], 2.9, delta=0.2)
+
+    def test_the_oil_band_1_and_the_minutes_driven(self):
+        s = self.run_for(10, oil=87, band=0, kmh=0)
+        self.assertEqual((s["oil"], s["oil_at"], s["band1"], s["driven"]), (87.0, None, False, 0.0))
+        s = self.run_for(10, oil=90)
+        self.assertAlmostEqual(s["oil_at"], 10.1, delta=0.05)
+        self.assertAlmostEqual(s["band1_at"], 10.1, delta=0.05)
+        self.assertAlmostEqual(s["driven"], 10, delta=0.3)
+
+    def test_the_oil_wavering_a_degree_at_90_stays_reached(self):
+        self.run_for(5, oil=87, done=True)
+        self.assertEqual(standready.verdict(self.run_for(2, oil=89, done=True))[1], ["the oil"])
+        self.assertEqual(standready.verdict(self.run_for(2, oil=90, done=True))[0], standready.GO)
+        for oil in (89, 90, 88):
+            s = self.run_for(2, oil=oil, done=True)
+            self.assertEqual(standready.verdict(s)[0], standready.GO, oil)
+        self.assertIn("the oil 88 °C,", standready.line(s))
+        s = self.run_for(2, oil=87, done=True)
+        self.assertEqual(standready.verdict(s), (standready.WAIT, ["the oil"]))
+        self.assertIn("the oil 87 °C (90 and over wanted)", standready.line(s))
+
+    def test_with_the_engine_stopped_there_is_no_trip(self):
+        self.run_for(10)
+        self.t += 30.0
+        self.k.frame(canlog.Frame(round(self.t * 1000), 0x280, bytes(8)), self.t)
+        s = self.k.read()
+        self.assertEqual((s["trip"], s["test"]), (None, None))
+        self.assertEqual(standready.verdict(s)[0], standready.NOT_ENOUGH)
+
+
 class Capture(unittest.TestCase):
+
+    def test_123_the_report_and_its_seconds_are_catscans(self):
+        path = os.path.join(FIXTURES, "123_tel9r10tune3_z1.txt")
+        mine = standready.state(path)["test"]
+        rows, bursts, second = ecuframe.read_both(path)
+        theirs = catscan.the_test(rows, second, bursts, ())[-1]
+        self.assertEqual((mine["state"], theirs["state"]), ("done", "done"))
+        self.assertAlmostEqual(mine["at"], theirs["at"], delta=0.01)
+        self.assertTrue(260 <= mine["at"] <= 264, mine["at"])
+        self.assertAlmostEqual(mine["seconds"], theirs["seconds"], delta=2.0)
+
 
     def test_146_stood_with_the_oil_at_87_and_the_test_open(self):
         s = standready.state(os.path.join(FIXTURES, "146_tel9r15drive_z1.txt"), until=785)

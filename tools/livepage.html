@@ -10,7 +10,7 @@
   html, body { height:100%; }
   body { margin:0; background:var(--bg); color:var(--fg); display:flex; flex-direction:column;
          font:15px/1.3 "Segoe UI", system-ui, sans-serif; overflow:hidden; }
-  header { display:flex; gap:16px; align-items:baseline; padding:6px 14px;
+  header { display:flex; flex-wrap:wrap; gap:2px 16px; align-items:baseline; padding:6px 14px;
            border-bottom:1px solid var(--line); }
   header > span { white-space:nowrap; }
   #trim { overflow:hidden; text-overflow:ellipsis; min-width:0; } header > span:not(#trim) { flex:none; }
@@ -21,7 +21,7 @@
                       padding:3px 10px; font-size:14px; cursor:pointer; }
   header .sw button.on { color:var(--fg); border-color:var(--acc); }
   .bannerbox { display:none; padding:8px 14px; font-size:19px; font-weight:600; color:#000; cursor:pointer; }
-  #banner { background:var(--ok); } #dbanner { background:var(--bad); }
+  #banner, #gbanner { background:var(--ok); } #dbanner { background:var(--bad); }
   .wrap { flex:1; display:grid; grid-template-columns: minmax(0, 7fr) minmax(0, 3fr); gap:10px;
           padding:8px 14px; min-height:0; }
   main { display:grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap:8px; align-content:start; }
@@ -136,6 +136,7 @@
   <span class="mode" id="mode">–</span>
   <span id="guard" class="not-tune"></span>
   <span id="learn"></span>
+  <span id="stand"></span>
   <span id="faults"></span>
   <span id="damage"></span>
   <span id="catch" class="dim"></span>
@@ -145,6 +146,7 @@
 </header>
 <div id="loading" style="display:none;position:fixed;inset:0;background:rgba(13,17,23,.92);z-index:5;align-items:center;justify-content:center;font-size:30px;font-weight:600"></div>
 <div id="banner" class="bannerbox"></div>
+<div id="gbanner" class="bannerbox"></div>
 <div id="dbanner" class="bannerbox"></div>
 <div id="tank" class="dim" style="display:none;position:fixed;right:14px;bottom:10px;z-index:4;padding:6px 14px;border:1px solid #30363d;border-radius:8px;background:#161b22;font-size:20px"></div>
 <div class="wrap">
@@ -261,6 +263,9 @@ const T = {
         air:"vzduch", plate:"klapka", spark:"předstih", fuel:"spotřeba", table:"minutová tabulka", newfault:"Nová chyba motoru",
         idle:"STÁNÍ", drive:"JÍZDA", off:"motor stojí", silent:"SBĚRNICE MLČÍ", unread:"nepřečtené řádky", dead:"ČTENÍ ZÁZNAMU SPADLO – údaje stojí, stránku je třeba spustit znovu", learnl:["band1","vzduch volnoběhu","trim válců","zákon posledního zubu"], learnno:["band1 nenaučen","vzduch nenaučen","trim vypnut","zub vypnut"], learnnone:"nečte se", learnair:"zatím neposouzen",
         b1alert:"Band 1 naučen – misfiry se od teď počítají", start:"na začátku stání",
+        stl:"1. stání", stword:{GO:"MŮŽEŠ", WAIT:"ČEKAT", "NOT ENOUGH":"–"}, sttest:"test kat.", stoil:"olej", stdone:"doběhl", stbefore:"doběhl před záznamem",
+        sttip:"První stání jízdy čeká na tři věci: olej od 90 °C, band 1 naučen, test katalyzátoru doběhl. Doběhnutí je stavový bit ECU; sekundy jsou čas motoru v okně testu (1 720–3 200 ot/min, střední zátěž, lambda regulace), chce jich asi 130–220", stdriven:"ujeto",
+        goalert:"První stání může začít – olej, band 1 i test katalyzátoru",
         faults:"chyby", nofault:"chybová paměť prázdná", ago:"s od posledního rámce",
         fzhead:"CHYBA MOTORU", fzat:"podmínky při zápisu chyby", fzrpm:"otáčky", fzload:"zátěž", fzcool:"voda", fzspeed:"rychlost (surově)",
         fzlam:"lambda regulátor", fzadapt:"adaptace", fzconf:"potvrzená", fzpend:"nepotvrzená",
@@ -277,6 +282,9 @@ const T = {
         air:"air", plate:"plate", spark:"spark", fuel:"consumption", table:"minute table", newfault:"New engine fault",
         idle:"STOP", drive:"DRIVE", off:"engine stopped", silent:"THE BUS IS SILENT", unread:"lines not read", dead:"THE READER BROKE OFF – the figures stand still, start the page again", learnl:["band 1","the idle's air","the cylinders' trim","the last tooth's law"], learnno:["band 1 not learnt","air not learnt","trim off","tooth off"], learnnone:"not heard", learnair:"not judged yet",
         b1alert:"Band 1 learnt – misfires counted from now", start:"at the stop's start",
+        stl:"first stand", stword:{GO:"GO", WAIT:"WAIT", "NOT ENOUGH":"–"}, sttest:"cat. test", stoil:"oil", stdone:"reported", stbefore:"reported before the capture",
+        sttip:"A drive's first stand waits for three: the oil at 90 °C, band 1 learnt, the converter's test reported. The report is the ECU's own status bit; the seconds are the engine's time in the test's window (1,720–3,200 rpm, a middle load, on the loop), some 130–220 of them wanted", stdriven:"driven",
+        goalert:"The first stand may begin – the oil, band 1 and the converter's test",
         faults:"faults", nofault:"fault memory empty", ago:"s since the last frame",
         fzhead:"ENGINE FAULT", fzat:"the conditions as it was filed", fzrpm:"engine speed", fzload:"load", fzcool:"coolant", fzspeed:"road speed (raw)",
         fzlam:"lambda controller", fzadapt:"adaptation", fzconf:"confirmed", fzpend:"not confirmed",
@@ -288,6 +296,30 @@ const T = {
         airl:"idle air", airyes:"LEARNT", airno:"LEARNING", airnone:"not judged yet", airfresh:"after a write, nothing learnt", airreg:"regulator", airword:"learnt value", airband:"band", airsteps:"steps left", airhold:{stopped:"engine stopped", moving:"driving", pedal:"pedal", ac:"A/C on – not read", settling:"settling 20 s", cold:"coolant under 85.5 °C"},
         dalert:"Damaged frames in the capture – check the USBtin's GND lead to the MFD's connector B, else the laptop off its charger" } }[LANG];
 document.querySelectorAll("[data-t]").forEach(e => e.textContent = T[e.dataset.t]);
+
+// whether the drive's first stand may begin (standready.py; the owner,
+// 28/12/2026): the oil at 90 °C, band 1 learnt, the converter's test
+// reported -- the ECU's own bit, and until it the seconds the engine has
+// had in the test's window. Beside Learn and no digit of it: the converter
+// does not carry it. Green what holds, amber what is waited for
+const standText = st => {
+  if (!st) return "";
+  const it = (ok, t) => `<span class="${ok == null ? "dim" : ok ? "ok" : "warn"}">${t}</span>`;
+  const wait = k => st.waits.includes(k);
+  const oil = it(st.oil == null ? null : !wait("oil"), `${T.stoil} ${st.oil == null ? "–" : num(st.oil, 0)} °C`);
+  const band = it(st.band1 == null ? null : !wait("band1"), `band 1 ${st.band1 == null ? "–" : st.band1 ? "✓" : "✗"}`);
+  const test = st.test == null ? it(null, `${T.sttest} –`)
+    : st.test == "open" ? it(false, `${T.sttest} ${num(st.seconds, 0)} s`)
+    : it(true, `${T.sttest} ✓`);
+  const tip = `${T.sttip} · ${T.stoil} ${num(st.oil, 0)} °C · band 1 ${st.band1 == null ? "–" : st.band1 ? "✓" : "✗"} · ${T.stdriven} ${num(st.driven_s / 60, 1)} / ${num(st.trip_s / 60, 1)} ${T.min}`
+    + (st.test == "done" ? ` · ${T.sttest} ${T.stdone} ${num(st.test_min, 1)} ${T.min}` : st.test == "before" ? ` · ${T.sttest} ${T.stbefore}` : "");
+  const cls = st.word == "GO" ? "ok" : st.word == "WAIT" ? "warn" : "dim";
+  // the header is short of room: at a GO the word alone, else only what is
+  // waited for or not heard; the rest in the tip
+  const shown = st.word == "GO" ? [] : [[oil, "oil", st.oil], [band, "band1", st.band1], [test, "test", st.test]]
+    .filter(([, k, v]) => v == null || wait(k)).map(([h]) => h);
+  return `<span title="${tip}">${T.stl} <b class="${cls}">${T.stword[st.word]}</b>${shown.map(h => " · " + h).join("")}</span>`;
+};
 
 // everything learnt and running in one number, the display's Learn (the
 // owner, 27/12/2026: the banner had a state for each in its own words):
@@ -587,7 +619,7 @@ function mdTable(md) {
     .map(l => "<tr>" + l.slice(1, -1).split("|").map(c => "<td>" + esc(c.trim()).replace(/\*\*(.*?)\*\*/g, "<b>$1</b>") + "</td>").join("") + "</tr>")
     .join("");
 }
-let seenFaults = 0, band1Shown = false, audio;
+let seenFaults = 0, band1Shown = false, goShown = null, audio;
 const BAND1_SHOW_S = 300;
 function beep(f) {
   try {
@@ -599,6 +631,7 @@ function beep(f) {
   } catch (e) {}
 }
 $("banner").onclick = () => $("banner").style.display = "none";
+$("gbanner").onclick = () => $("gbanner").style.display = "none";
 $("dbanner").onclick = () => $("dbanner").style.display = "none";
 let damageShown = false;
 $("m_ok").onclick = () => $("modal").style.display = "none";
@@ -645,6 +678,7 @@ function render(s) {
   text("mode", s.silent ? T.silent : !running ? T.off : idle ? T.idle : T.drive);
   text("age", s.age == null ? "" : `${num(s.age, 1)} s`); $("age").title = T.ago;
   html("learn", learnText(s.learn, s.four && s.four.why || []));
+  html("stand", standText(s.stand));
   // the status's age beside its four, and its loss ahead of them, in red:
   // the engine running with no whole status heard (the audit's A017.2)
   if (s.four) html("four", (s.four.lost ? `<span class="bad">${T.stlost} ${num(s.four.ran, 0)} s</span> · ` : "")
@@ -730,6 +764,17 @@ function render(s) {
                1000 * Math.max(0, BAND1_SHOW_S - (Date.now() / 1000 - s.band1_at)));
     $("banner").textContent = T.b1alert + " · " + new Date(s.band1_at * 1000).toLocaleTimeString();
     $("banner").style.display = "block";
+    beep(880); setTimeout(() => beep(1320), 450);
+  }
+  // the same bar when the drive's first stand may begin: once a trip, for
+  // five minutes at most, none for a GO that came before the page was open
+  if (s.stand && s.stand.go_at && goShown !== s.stand.go_t
+      && Date.now() / 1000 - s.stand.go_at < BAND1_SHOW_S) {
+    goShown = s.stand.go_t;
+    setTimeout(() => $("gbanner").style.display = "none",
+               1000 * Math.max(0, BAND1_SHOW_S - (Date.now() / 1000 - s.stand.go_at)));
+    $("gbanner").textContent = T.goalert + " · " + new Date(s.stand.go_at * 1000).toLocaleTimeString();
+    $("gbanner").style.display = "block";
     beep(880); setTimeout(() => beep(1320), 450);
   }
   if (s.new_faults.length > seenFaults) {

@@ -495,8 +495,9 @@ under its number.
   one; **"teď"** at once at a hard jerk at a crawl (S30, closed) or a hesitation
   after an upshift (S32): only the time lets a capture be read at that moment.
   **No first stand of a drive before the oil is at 90 °C, band 1 learnt and the
-  converter's test reported** — the session says when (`tools/standready.py`;
-  `plan.md`, *The first stand of a drive*).
+  converter's test reported** — the live page's header says when (`tools/standready.py`
+  with no page; `plan.md`, *The first stand of a drive*); without a capture twenty
+  minutes of driving first.
 - **Every captured drive read from the bus for the pulls and the
   reopenings**, unasked (*the owner*, 18/12): `tools/knockbus.py` (the
   knock control's retard; `refuted.md` D21, S4 closed 27/12) and `tools/tipinscan.py` (the torque after

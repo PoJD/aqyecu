@@ -1351,20 +1351,22 @@ meter standing a fifth apart at full throttle. The original did not at those fif
 *Other*). **Its protocol part is taken** (*the owner*, 28/12: after a write or a
 clearing a long idle waits for the converter's test — and a drive's first stand for
 the oil's 90 °C and band 1 with it; `engine-health/plan.md`, *The first stand of a
-drive*, *The converter's test before a long idle*), with `tools/standready.py` for
-the session at the car: one line of the three. What is left:
+drive*, *The converter's test before a long idle*), with `tools/standready.py` and
+the live page's header for the session at the car: one line of the three. What is
+left:
 
 - **At the desk**: `aftercapture.py` running `catscan.py` with every capture — when
   the test reported, the seconds in its window, the rear probe's swing at the idle and
   at a part load, how long the converter stayed out behind each long idle; its figures
   a series in `changecheck.py`, so that a converter going is seen as a trend before
   the ECU says so.
-- **At the car**: on the live page, after a write or a clearing, which tests are still
-  open (F10 in words), and **until `standready.py`'s three hold — the oil, band 1,
-  the converter's test — a line that the first stand should wait**, in place of the
-  session's line every few minutes.
-- **Against**: the session's line does the same at the car; one fault in ten first
-  drives.
+- **At the car**: on the live page, after a write or a clearing, which of the other
+  readiness tests are still open (F10 in words). **The line that the first stand
+  should wait is on the page** (*the owner*, 28/12: in its header beside Learn — the
+  oil, band 1, the converter's test —, and **not in the converter**: without a
+  capture he drives twenty minutes).
+- **Against**: one fault in ten first drives; the page's line already holds the
+  stand back.
 - **Cost**: an afternoon for the tools; the protocol a word.
 
 ## G. A new board — closed 18/12/2026

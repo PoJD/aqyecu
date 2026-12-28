@@ -20,6 +20,7 @@ import m59bus    # noqa: E402
 import m59img    # noqa: E402
 import m59tel    # noqa: E402
 import m59tune   # noqa: E402
+import standready  # noqa: E402
 
 
 class TheFour(unittest.TestCase):
@@ -716,6 +717,98 @@ class TheBannersLearn(unittest.TestCase):
         st = self.state()
         st.status_ran = livepage.ecuframe.STATUS_LOST_S + 1
         self.assertIsNone(st.learn(0.0)["digits"][2])
+
+
+class TheFirstStand(unittest.TestCase):
+    """Whether the drive's first stand may begin, in the header (the owner,
+    28/12/2026): `standready.py`'s rule over the page's own frames -- the oil
+    at 90 C, band 1, the converter's test by the ECU's own bit. Beside
+    Learn, no digit of it."""
+
+    def setUp(self):
+        self.st, self.t, self.n = livepage.State(), 0.0, 0
+        self.st.caught_up = True
+
+    def drive(self, seconds, rpm=2400, load=50, oil=95, band=1, done=False):
+        for _ in range(round(seconds / 0.1)):
+            self.t += 0.1
+            self.n += 1
+            ms, q, v = round(self.t * 1000), rpm * 4, round(60 / 0.005)
+            for cid, data in (
+                    (0x280, bytes((0, 0, q & 0xFF, q >> 8, 0, 30, 0, 0))),
+                    (0x1A0, bytes((0, 0x40, v & 0xFF, v >> 8, 0, 0, 0, 0))),
+                    (0x420, bytes((0, 0, 0, oil + 60, 0, 0, 0, 0))),
+                    (m59bus.FAST, m59bus.encode(m59bus.FAST, self.n, dict(loop=1))),
+                    (m59bus.CYL, m59bus.encode(m59bus.CYL, self.n, dict(band=band))),
+                    (m59bus.REST, m59bus.encode(m59bus.REST, self.n,
+                                                dict(page=0, load=load * 100))),
+                    (m59bus.REST, m59bus.encode(m59bus.REST, self.n, dict(
+                        page=3, evap_state=0x80 if done else 0)))):
+                self.st.feed(canlog.Frame(ms, cid, data), self.t)
+        self.st.host_at, self.st.t_at = 1000.0 + self.t, self.t
+        return self.st.snapshot(self.t)["stand"]
+
+    def test_nothing_with_the_engine_stopped(self):
+        self.assertIsNone(livepage.State().snapshot(0.0)["stand"])
+
+    def test_wait_names_what_it_waits_for(self):
+        a = self.drive(30, oil=87, band=0)
+        self.assertEqual((a["word"], a["waits"]), ("WAIT", ["oil", "band1", "test"]))
+        self.assertEqual((a["oil"], a["band1"], a["test"], a["go_at"]), (87.0, False, "open", None))
+        self.assertTrue(29 <= a["seconds"] <= 30, a["seconds"])
+        a = self.drive(10, oil=91)
+        self.assertEqual((a["word"], a["waits"]), ("WAIT", ["test"]))
+
+    def test_minutes_in_the_window_are_no_report_and_the_ecus_bit_is(self):
+        a = self.drive(300)
+        self.assertEqual((a["word"], a["test"]), ("WAIT", "open"))
+        self.assertTrue(298 <= a["seconds"] <= 300, a["seconds"])
+        a = self.drive(5, done=True)
+        self.assertEqual((a["word"], a["waits"], a["test"]), ("GO", [], "done"))
+        self.assertTrue(298 <= a["seconds"] <= 300, a["seconds"])
+        self.assertAlmostEqual(a["test_min"], 5.0, delta=0.1)
+        # the green bar goes by the moment it turned, on the laptop's clock
+        self.assertAlmostEqual(a["go_at"], 1000.0 + 300.1, delta=1.2)
+
+    def test_a_new_start_begins_anew(self):
+        self.drive(30)
+        self.assertEqual(self.drive(5, done=True)["word"], "GO")
+        self.t += 60.0
+        a = self.drive(3)
+        self.assertEqual((a["word"], a["test"], a["go_at"]), ("WAIT", "open", None))
+        self.assertTrue(a["seconds"] <= 3 and a["trip_s"] <= 3, a)
+
+    def test_it_is_no_digit_of_learn(self):
+        self.drive(30)
+        self.assertEqual(len(self.st.snapshot(self.t)["learn"]["digits"]), 4)
+
+    def test_the_page_says_what_the_tool_says_of_a_capture(self):
+        path = os.path.join(idledips.FIXTURES, "123_tel9r10tune3_z1.txt")
+        frames = canlog.parse_file(path)
+        st, t0 = livepage.State(), frames[0].ts_ms
+        for f in frames:
+            st.feed(f, (f.ts_ms - t0) / 1000.0)
+        now = (frames[-1].ts_ms - t0) / 1000.0
+        a, b = st.stand(now), standready.state(path)
+        self.assertEqual(a["word"], standready.verdict(b)[0])
+        self.assertEqual((a["test"], a["oil"], a["band1"]),
+                         (b["test"]["state"], b["oil"], b["band1"]))
+        self.assertEqual(a["seconds"], round(b["test"]["seconds"]))
+        self.assertAlmostEqual(a["test_min"], (b["test"]["at"] - b["trip"][0]) / 60, delta=0.05)
+        self.assertEqual(a["driven_s"], round(b["driven"]))
+
+    def test_the_page_has_the_line_the_bar_and_each_word_in_both_languages(self):
+        with open(os.path.join(livepage.HERE, "livepage.html"), encoding="utf-8") as fh:
+            page = fh.read()
+        for piece in ('<span id="stand"></span>', 'html("stand", standText(s.stand));',
+                      '<div id="gbanner" class="bannerbox"></div>', "T.goalert"):
+            self.assertIn(piece, page)
+        self.assertLess(page.index('id="learn"'), page.index('id="stand"'))
+        words = page[page.index("const T = {"):page.index("}[LANG];")]
+        for text in words.split("\n  en: "):
+            for word in ("stl:", "stword:{GO:", "WAIT:", '"NOT ENOUGH":', "sttest:", "stoil:",
+                         "stdone:", "stbefore:", "sttip:", "stdriven:", "goalert:"):
+                self.assertIn(word, text)
 
 
 class WhatIsNoLongerHeard(unittest.TestCase):

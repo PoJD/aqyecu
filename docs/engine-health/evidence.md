@@ -5468,8 +5468,8 @@ this repository. **Not a symptom: his word, 28/12 — the next drives are waited
   it**: the next drives' tests with the converter hot. **A drive's first stand waits
   for the oil's 90 °C, band 1 and the test from now on** (*his word*, 28/12;
   `plan.md`, *The first stand of a drive*, *The converter's test before a long
-  idle*): `standready.py` on the capture as it is written says when all three hold,
-  and the fault page whether P0422 came back. Back with the converter hot,
+  idle*): the live page's header — `standready.py` on the capture as it is written —
+  says when all three hold, and the fault page whether P0422 came back. Back with the converter hot,
   it is the converter (`../proposals.md`, C70).
 
 **The secondary air's test at a first idle** (28/12, read for `firstlook.py --idle`'s NO

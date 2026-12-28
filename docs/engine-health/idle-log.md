@@ -5013,7 +5013,9 @@ them driven, the oil at 87 °C and the coolant at 92 °C — the stand after a w
 been made on the warm coolant since 24/12, and here the stop that is read followed it
 in one standing, from the oil's 90 to 91 °C; nothing of it shows in the stop's grade
 or counts. **His word, 28/12: no first stand of a drive before the oil's 90 °C, band 1
-learnt and the converter's test reported, measured on the capture**
+learnt and the converter's test reported, measured on the capture** — on the live
+page beside Learn, nothing of it in the converter: without a capture twenty minutes
+of driving after a write, a clearing or a reset
 (`tools/standready.py`; `plan.md`, *The first stand of a drive*). The engine was not
 switched off between the capture's end and home. The target's verdict waits for a
 third warm stop (`evidence.md` S1, *Release 15's stops*).

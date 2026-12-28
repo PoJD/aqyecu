@@ -134,11 +134,15 @@ test of the ECU's runs anew.
 3. **The converter's test reported** (*The converter's test before a long idle*,
    below).
 
-**The session says when**: `python tools/standready.py CAPTURE --lang cs` on the
-capture as it is written, every few minutes from the start of the driving — WAIT and
-what is missing, then GO; one line to him at the GO, and the stand may begin.
-**Without a capture**: the oil at 90 °C on the display, and fifteen to twenty minutes
-of ordinary driving behind it.
+**The live page says when**: in its header "1. stání ČEKAT" with what is still
+missing — the oil, band 1, the converter's test with the seconds it has had —, then
+"MŮŽEŠ" and a green bar; beside Learn and no digit of it. The session puts the GO
+into its panel line. **With no page running**: `python tools/standready.py CAPTURE
+--lang cs` on the capture as it is written, every few minutes from the start of the
+driving, and one line to him at the GO.
+**Without a capture**: twenty minutes of ordinary driving first, after a write, a
+clearing of the fault memory or a reset alike (*the owner*, 28/12: nothing of it
+goes into the converter or its display).
 
 ## The converter's test before a long idle
 
@@ -148,11 +152,11 @@ of *After every write* nor the protocol's warm stop.
 1. **What brings it**: ordinary driving at a steady middle pedal in 3rd to 5th, 1,700
    to 3,200 rpm — two to four minutes of it in sum. On the drives on file it came 4 to
    22 minutes after the start.
-2. **On a captured drive the session says when**, in one line with the oil and band 1:
-   `standready.py` (*The first stand of a drive*, above). `python tools/catscan.py
-   CAPTURE --now` is the test's part of that line alone, with the seconds it has had
-   in its window.
-3. **Without a capture**: fifteen to twenty minutes of ordinary driving first.
+2. **On a captured drive the live page says when**, in one line with the oil and
+   band 1 (`standready.py`'s rule; *The first stand of a drive*, above). `python
+   tools/catscan.py CAPTURE --now` is the test's part of that line alone, with the
+   seconds it has had in its window.
+3. **Without a capture**: twenty minutes of ordinary driving first.
 
 ## The ribbed belt's tensioner, filmed — at any warm standing idle, the phone alone
 
@@ -365,8 +369,8 @@ change's own step says which.
    003.
 3. A drive of at least 20 minutes to oil 90 °C, **before the drive's first
    stand of any kind** (*The first stand of a drive*, above: the oil at
-   90 °C, band 1 learnt, the converter's test reported — the session says
-   when, `standready.py`'s GO). **After a write the stand of *After every
+   90 °C, band 1 learnt, the converter's test reported — the live page
+   says when, `standready.py`'s GO). **After a write the stand of *After every
    write*, above, comes then**, before any stop that is read.
 4. **A change that can move the pulls**: a motorway stretch and
    **three to five full-throttle pulls in 3rd or 4th** to about
@@ -587,7 +591,19 @@ at 95 to 108 °C.
   it was learnt, the converter's test with the second it reported or the seconds it
   has had, the minutes driven; WAIT names what is missing. `--until S` reads a
   capture as it stood: `146` at 785 s WAIT on the oil and the test, `144` at 1,984 s
-  GO. **What it costs**: after a write the stand that lets the idle's air settle
+  GO. **The live page's header carries the same** (`livepage.py`, one rule frame by
+  frame for both: `standready.Track`), with a green bar at the turn to GO and a line
+  on its console for the session. **What is certain and what is reckoned**: that the
+  test has reported is the ECU's own word — bit 7 of `C126`, on 0x6B6's page 3, set
+  where its code files the result and clear at every start. The seconds are the
+  tools' reckoning of how far it has come: the engine at 1,720 to 3,200 rpm, the load
+  between the test's two curves, on the loop. The ECU counts its 2,475 evaluations
+  itself, on no frame, and wants the converter's modelled temperature and a steady
+  load besides, so the seconds run ahead of its count — 132 to 224 s of them at the
+  fifteen reports on file; no number of them turns the line to GO, the bit alone.
+  **The oil once at 90 °C holds down to 88 °C**: the cluster's byte steps in whole
+  degrees and wavers at a boundary (`144`: 90, 89, 90 within seconds). **What it
+  costs**: after a write the stand that lets the idle's air settle
   comes fifteen to twenty minutes into the drive and not on the first warm coolant;
   the engine hangs over its target at the stops in traffic until then, as it did
   before 24/12.

@@ -1774,6 +1774,12 @@ at the desk. No image changes a byte of it.
   fault; `tools/catscan.py` reads from a capture when it reported, the
   seconds in its window and the two probes' swings there
   (`docs/proposals.md`, C70: 046.3, `D0AC` and the count on a page).
+  **That bit is all that is certain of the test's progress**: the
+  seconds are a tool's reckoning of the engine's time inside the two
+  curves on the loop, which runs ahead of the count — the count wants
+  `D0AC` and a steady load too. `tools/standready.py` and the live
+  page's header hold a drive's first stand to the bit, never to the
+  seconds.
 
 ### The load field — D rebuilt, read 16/12/2026
 
