@@ -871,7 +871,12 @@ fan's seconds*), and left **F24** behind it. **F23 and F10 are done** (28/12:
 (28/12, written anew from its text, the laptop's scratch script not brought: a message on
 `tools/livepage.py`'s page counts by itself — `{stop 25}`, `{left 5}`, `{pulls 8}` in its
 text —, and during an order `abtest.py`'s own reading stands under the blocks in the
-spark's and the consumption's place; **not yet seen at the car**).
+spark's and the consumption's place; **not yet seen at the car**). **F21 is done**
+(28/12: `ecu/m59shift.py`, the gate's upshift at a hundred moments of a second with the
+desk's meter and model brought together, `ecu/README.md`, *An upshift at every moment* —
+no image changes it, the original as often; what takes the model's load is the air mass
+meter's own diagnosis, for 2.3 s, and the car has not done it in 12.6 hours of frames),
+and left **F25** behind it.
 
 ### F24. The fan in `abtest.py` by both rules together
 
@@ -904,6 +909,25 @@ not stepping, and those two weigh most in that rule — and the same 31 pairs th
 - **Cost**: the constant, a line of its tests and of the tool's text; it is built and
   tested (`orders_read(rule="both")`). **Before the next order is run is the time**, as
   it was for F19.
+
+### F25. The gate's upshift with the altitude factor learnt and the meter's diagnosis watched
+
+*New 28/12*, from F21 (`ecu/README.md`, *An upshift at every moment*). The gate's
+upshift (format 9) stands at four moments with the throttle model's altitude factor at
+its reset value, and fails an image only on the load cut to an old cap. What F21 read:
+at one or two moments of a hundred the air mass meter's own diagnosis (`C524` bit 4)
+puts the model's load in the meter's place for 2.3 s, the original's as often.
+
+- **What it would be**: the check at the hundred moments (`m59shift.shifts()`), the
+  factor both at its reset value and learnt, and an image failed where it ends on the
+  model's load at more moments than the original, or keeps it longer. A new format:
+  every image a way back names is run again (some 30 minutes of a processor each).
+- **What it would say**: nothing of the images so far (13, 14 and 15 stand with the
+  original). It would hold an image that changes the plate's or the meter's reading,
+  the diagnosis or the passes' timing at a lift.
+- **Cost**: the desk's alone, the check some four minutes of four processors longer.
+  **Of use with the next image that touches one of those**, or with the gate's next
+  format for another reason; not for release 16's maps.
 
 ### F15. A learnt engine beside the fitted one — neural networks on the recordings
 

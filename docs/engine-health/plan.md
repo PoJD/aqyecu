@@ -118,7 +118,7 @@ nothing touched, the A/C off, the loads as every day; every line at the car with
 *Step 7*; its answer under *Release 16*, Part 2). All but F2 (step 2's); the converter
 waits. In this order, one commit each,
 the text of each in Part 2:
-**F21**, **F11**, **F14**.
+**F11**, **F14**.
 **This session leaves `lab/` alone** and pulls `main` before it pushes.
 
 ## 2. Release 16 — built in the cloud, then written, F2 and the pulls; then each cylinder's spark over CAN
@@ -935,24 +935,6 @@ that goes to `raw-captures` until the owner says so.
 ## The tools — why, and what each is
 
 Taken from `../proposals.md` 28/12/2026 at the owner's word, as they stood.
-
-### F21. The desk's upshift at every moment, and its throttle model against its meter
-
-*New 27/12*, from release 14's gate (`ecu/README.md`, *The gate before a write*, format
-9). The gate's upshift stands at four moments of a second. Run at fifty, with the bare
-board's throttle body faults held off, releases 13 and 14 alike end one of them (0.38 s)
-on the throttle model's load, 122 for the meter's 148: the ECU's guard for a collapsing
-meter (`D0CC` bit 1) took the model's load at the lift and kept it, the desk's model and
-meter standing a fifth apart at full throttle. The original did not at those fifty.
-
-- **What it would be**: the desk's meter and throttle model brought together at full
-  throttle as the car's altitude factor brings them (`altfactor.py --fit` has the
-  car's), then the check over every 10 ms of a second, the original beside.
-- **What it would say**: whether an image changes when the guard takes the model's load
-  at a lift and how long it keeps it — which no capture has shown the car to do (the
-  load on 0x6B5 follows through every lift read so far), and S32 was the cap to 24/12
-  and is the lambda controller since.
-- **Cost**: the desk's alone; some hours. No image.
 
 ### F11. The ECU at the desk driven by a recording
 

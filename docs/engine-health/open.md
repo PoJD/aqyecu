@@ -284,7 +284,9 @@ watched by the dipstick (*Routine*).
 
 *Owner*, 28/12: at 4th to 5th at full throttle, about a second of hesitation, weaker
 than it used to be, then the pull as ever. **Not the load's cap**, for which it was
-closed 24/12 (`refuted.md` D20) and which has not cut since release 10. **The lambda
+closed 24/12 (`refuted.md` D20) and which has not cut since release 10, **nor the
+throttle model's load in the meter's place**, which the desk can be made to show and
+the car has not (the load is the meter's own through it). **The lambda
 controller is carried lean from the lift into the pull** (*measured*, `146`): the loop
 closes in a lift of some 0.6 to 0.9 s with the probe still rich, the controller runs
 at 25 % a second to its limit of −25 %, and the pull begins a quarter short of fuel

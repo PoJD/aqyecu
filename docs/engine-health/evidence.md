@@ -5587,6 +5587,14 @@ hesitation again, for about a second, not as strong, then it went normally". `14
 - **The cap is out of it**: 15,011 against a load word of 14,700 to 15,025 through the
   reopening, the ECU's torque (b7) back in 0.07 s, the spark as in every pull, no
   traction request. `tipinscan.py`'s rule of 18/12 calls it quick.
+- **The load is the meter's own through it** (*measured*, 28/12, the same frames): 144.5
+  for the meter's 147.6 in the first half second of the reopening and within 2 of it
+  after, where the throttle model's load would stand at 130. The desk had shown the ECU
+  putting the model's load in the meter's place for 2.3 s behind a lift, at one or two
+  moments of a hundred, the original as often (the air mass meter's own diagnosis;
+  `../../ecu/README.md`, *An upshift at every moment*): **the car has not done it** —
+  none of 259 full-throttle runs of `92`–`146`, 81 of them behind a lift, and no row
+  of whole-numbered loads, the model's mark, in 12.6 hours of the `-tel9` frames.
 - **The controller carried into the pull.** In the lift from 5,700 rpm the lambda loop
   closed 0.67 s before the plate opened again, the front probe still rich at 0.86 V
   from the full-load enrichment, and the controller ran lean **from nought to −19.4 %

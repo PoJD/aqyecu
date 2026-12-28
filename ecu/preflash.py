@@ -2272,7 +2272,14 @@ def upshift(image, before, phases):
     for good -- the original's too: at 1 of 50 moments of a second with
     them, at none without (27/12/2026, found as release 14's moment fell
     on one of the check's four; README, *The gate before a write*). The
-    car has neither fault."""
+    car has neither fault.
+
+    **What turns the load to the model's is the air mass meter's own
+    diagnosis** (`C524` bit 4), which a pass of its own can catch at the
+    desk's step of a lift, for 2.3 s: at one or two moments of a hundred,
+    the original's as often -- `m59shift.py` runs them all (28/12/2026;
+    README, *An upshift at every moment*). The model reads the altitude
+    factor `C00D`, here at its reset value; `C00F` is the cap's copy."""
     def held(img):
         e = engine(img, 1000)
         e.hold(0xC00F, 124)                         # the altitude factor learnt, 0.97

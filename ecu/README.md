@@ -36,6 +36,7 @@ SHA-256; every image is checked against it before use.
 | `m59try.py` | **the idle's settings, tried against each other** (`…-tel9` from release 12 on, written 25/12; its section below): the crank's last tooth in the idle's timed spark, the injection's end, the curves halved, the order of blocks, the coils' interrupt mended, **and from release 13 the front probe's threshold raised at the idle**; the same rules in Python and the desk's checks; holds no ECU code |
 | `m96cpu.py`, `m59ecu.py` | **the whole ECU at the desk** (*The whole ECU at the desk*, below; *the owner*, 23/12/2026): the processor, every instruction with its interrupts and their transfers by the PTS; and the board round it — the banks, the RAM, the timers and compare channels, the crank wheel, the sensors, the CAN controller, the watchdog. An image runs on it from its reset as it is |
 | `preflash.py` | **the gate before a write**: 59 checks of an image on that ECU at the car's pace (format 9), its verdict kept by SHA-256 in `preflash.json` with what the image costs the ECU; `flash_m59.py write` refuses an image without a passed one |
+| `m59shift.py` | **an upshift at every moment** (*An upshift at every moment*, below; 28/12/2026): the gate's upshift begun at a hundred moments of a second, the original beside, the altitude factor the throttle model reads at its reset value and learnt — at which the ECU takes the model's load in the meter's place and for how long; the owner's images and side file, read only |
 | `budgets.py` | **what an image costs the ECU**, beside the original: the table in the repository's README — flash, RAM, processor, bus — from the gate's verdicts; `--write` puts it there, and `test_budgets.py` is red until a new release's figures stand in it (*What an image costs*, below) |
 | `writewatch.py` | follows a write's output at the car: its progress every 5 %, every error, the verdict |
 | `tel_releases.json` | each release's recipe, commit and SHA-256, held to `changelog.md` by its test |
@@ -1941,11 +1942,17 @@ these tables or constants.
     `0x2DDF2`), and none of the readers above, nor a reader of what
     they store (`D30C`, `D331`, `D23F`, `CD32`, `CD38`), writes either.
 - **When the model's load takes the meter's place** (`D0CC` bit 1,
-  `0x186CE`–`0x18777`): on the fault bit `C524` bit 4, or when the
-  meter's raw load `CD70` falls under its filtered value by more than
-  `0x6D88` with the model within `0x6D8A` of it, at a wide throttle
-  (`D25C` above `D0D0`) and a load above `D0CD` — a guard for a
-  collapsing reading at a wide throttle (*reasoned*); not at an idle.
+  `0x186CE`–`0x18777`; read again 28/12/2026, *An upshift at every
+  moment*): on `C524` bit 4, **the air mass meter's own diagnosis** —
+  its air outside a ceiling by engine speed and throttle angle or under
+  a floor, set at the first such pass and cleared by twenty good ones,
+  2.3 s. The routine's other way — the meter's raw load `CD70` more
+  than `0x6D88` under its filtered value while the throttle was closing
+  within the last passes (`D25C`, the plate's closing rate, above
+  `D0D0`; counted out to `D0CF`), the filtered load more than `0x6D8A`
+  over the model's — wants a load above `D0CD` besides, and `D0CD`
+  stands at 254: **never in this calibration** (to 28/12 read as a
+  guard for a collapsing reading at a wide throttle).
 - **What the logs confirm** (`tools/altfactor.py`): rebuilt from the
   load field, 003's air and the cap's map, the factor × `D0D5` / 128
   reads **0.85–0.90 at the start of every drive after a reset** (the
@@ -8469,15 +8476,16 @@ an image.
   bits 3 and 6, P1579 and P1565: the desk has no positioner, so its adaptation never
   runs). With P1565 the ECU takes the load itself for the load its throttle model
   gives (`0x18663`–`0x1867E`), and where a lift turns the load to the model's (`D0CC`
-  bit 1; `0x0DF99`) it then stands where it stood, for good. **The original does it
+  bit 1; `0x0DF99`: the meter's own diagnosis, *An upshift at every moment*) it then
+  stands where it stood, for good. **The original does it
   too**: over fifty moments of a second, at one (0.26 s; release 13 at 0.08 s, release
   14 at 0.92 s and at 0.25 s — one of the check's four, which is how it was found); with
   the two bits held at nought the original at none. The car has neither fault.
-  *Left*: at one moment of fifty (0.38 s) releases 13 and 14 alike end the 0.9 s after
-  the lift on the model's load, 122 for the meter's 148 — the desk's meter and its
-  throttle model stand a fifth apart at full throttle, which the car's altitude factor
-  learns away; the check's four moments do not fall on it, and it is not followed
-  further (`docs/engine-health/plan.md`, F21).
+  At one moment of fifty (0.38 s) releases 13 and 14 alike end the 0.9 s after
+  the lift on the model's load, 122 for the meter's 148; the check's four moments do
+  not fall on it. **Followed 28/12/2026 at a hundred moments, the original beside**
+  (*An upshift at every moment*, below): the original does it as often, 2.3 s each
+  time, and the car has not.
 - **The interrupts' check finds the RESTORE in the image itself** (`restore_at()`: its
   first instructions' bytes, once in bank 9's part). It took the address from the
   present code's labels, which was right while the newest image was the only one with
@@ -8503,9 +8511,79 @@ cap, four of the row at 6,520 rpm, over the limiter); the other tables a recipe 
 (the released pedal's spark by speed and load, the idle's, the cap, the lambda gains,
 the throttle model), which the 40 points and the upshift stand on, not cell by cell —
 the released pedal's curve on the intake air is stood on at eight temperatures since
-format 9; the upshift at any moment but its four (`docs/engine-health/plan.md`, F21); the lambda loop
+format 9; the upshift at any moment but its four (read at a hundred by `m59shift.py`, *An upshift at every moment*: no image apart from the original); the lambda loop
 at work, but for the probe's threshold on the desk's engine; a cold engine; the air's
 pulsing; and what the engine makes of it.
+
+### An upshift at every moment — `m59shift.py`, 28/12/2026
+
+`docs/proposals.md`'s F21, from release 14's gate: the gate's upshift stands at four
+moments of a second, and at one of fifty an image ended its 0.9 s of full throttle on
+the throttle model's load, 122 for the meter's 148. Run at a hundred, the original
+beside, with the desk's meter and model brought together as the car's are:
+
+```
+python3 ecu/m59shift.py ORIGINAL IMAGE... [--factor reset learnt] [--each]
+```
+
+| the altitude factor the model reads | the original | release 13 | release 14 | release 15 |
+|---|---|---|---|---|
+| as a write leaves it, `C00D` 115 (0.90): the model 26.5 under the meter at 4,600 rpm | 0 of 100 | 1 (0.38 s) | 2 (0.09, 0.38 s) | 2 (0.22, 0.38 s) |
+| learnt as the car's, 124 (0.97): 16.5 under | 2 (0.33, 0.40 s) | 2 (0.22, 0.38 s) | 2 (0.09, 0.97 s) | 2 (0.34, 0.38 s) |
+
+The moments, of a hundred, whose 0.9 s behind the lift ended on the model's load: 122
+for 148 at the factor's reset value, 132 for 148 with it learnt; the meter's load was
+back 0.9 to 1.4 s later, some 2.3 s behind the lift, at every one of the thirteen,
+each found by the diagnosis as air over the ceiling for the plate. **No image changes
+it: the original does it as often**, and which moments is the timing of an image's
+passes. None of the four images is cut to an old cap (the original, with its own cap,
+for 0.79 s at the most).
+
+- **What takes the model's load is the air mass meter's own diagnosis, not a collapsing
+  reading.** `D0CC` bit 1 puts the model's load (`CA9A`) in the load's place
+  (`0x0DF99`), and `0x18766`–`0x18777` set it on `C524` bit 4 or on bits 0 and 2
+  together; bit 2 wants a load over `D0CD`, which stands at 254 (`0x1E482`), so in this
+  calibration it is bit 4 alone. `C524` is the meter's diagnosis (`0x1AD9D`–`0x1AECF`,
+  the fault's entry `0x47`, a pass about every 115 ms once the engine has run over 560
+  rpm): the meter's air `CD6E`, or its slow filter `CC96` where that is lower, is held
+  **under a ceiling by engine speed and throttle angle** (the map at `0x096CE`, × 32:
+  15 to 19 at a plate under 20°, 480 to 610 of the meter's units, a load of 52 at 6,000
+  rpm; 57 to 59 wide open from 5,000 rpm) and over a floor (40 with the plate past 25°,
+  or the curve of `0x096BC` on the engine speed). **The first pass that finds it
+  outside sets bit 4**, twenty passes inside clear it (`0x6F46`) — the 2.3 s — and a
+  fault is filed only after twenty outside (`0x6F44`, `0x6F45`). Measured on the desk:
+  a shut plate is "too high" from 523–564 units at 6,000 rpm, 466–493 at 3,000,
+  440–448 at 2,000.
+- **Why the desk is caught**: its lift is a step, the plate shut and the air down in
+  the same 10 ms. A pass of the diagnosis that falls where the plate is already read
+  shut and the air not yet finds the full-throttle air, 1,300, over a shut plate's
+  ceiling — some 2 ms of the diagnosis's 115, one or two moments of a hundred.
+- **How far the load then reads low is the altitude factor's.** The gate held the
+  learnt factor in the cap's copy alone (`C00F` 124), and the model read `C00D` at its
+  reset value, 115: the fifth between the desk's meter and model. `m59shift.py` holds
+  both, `--factor` saying at which. **The car stands at 115 too, behind every write**:
+  on thirteen first drives the factor first moved 174 to 640 s in and ended at 123 to
+  127 (every drive of `94`–`146`: 122 to 128, the median 125), and none of the 259
+  full-throttle runs of those captures was made at the reset value.
+- **The car has not done it** (the captures with the ECU's frames, `92`–`146`). In the
+  259 full-throttle runs of a second and more, 81 of them behind a lift, the load the
+  maps read stands on the meter's own: their difference, a run's median from half a
+  second in, is −3.9 to +5.6, the largest on `120` right behind an upshift's lift, 148
+  at 4,900 rpm where the model's load would be 137. **The model's load is a whole
+  number of units** (`CA98`), so a load standing on it is a row of whole values on
+  0x6B6's page 0: in 12.6 hours of the `-tel9` frames (814,329 values, one every 41 ms)
+  1.0 % are whole, as chance has it, and the only rows of four and more are the 160 of
+  the first second behind a start. *Reasoned*, from the same frames' air and plate
+  every 10 ms against the ceiling map: the air stands over the ceiling in 49 short
+  stretches (1.2 s of 10.5 hours, the longest 69 ms), nearly all at a plate opening
+  through its middle, where the diagnosis takes the slow filter's lower value and
+  finds nothing; seven are within 0.6 s of full throttle.
+- **What it leaves**: whether the car's own lift — the plate falling over some tenths
+  of a second, the air behind it — can be caught at all is a recording's to say (the
+  ECU at the desk driven by a recording, `docs/engine-health/plan.md`, F11). The gate's
+  upshift is as it was, format 9: the model's factor at its reset value, four moments;
+  what a format with the factor learnt and the diagnosis watched would be is
+  `docs/proposals.md`, F25.
 
 ### What an image costs — the flash, the RAM, the processor, the bus
 

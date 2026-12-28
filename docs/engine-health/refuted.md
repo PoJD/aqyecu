@@ -2426,8 +2426,10 @@ readers traced** (C46, *What the factor reaches*; *read in the code*):
 with the factor at 0.70 or below, and the pre-control over-serves every
 step by 1.29; **whether that gain is in the swings is not shown** (the
 regulator holds through 3's swells; the slow swing does not follow the
-factor). The model's load replaces the meter's only on a fault or at a
-wide throttle, so S12's older form (the hopping, closed 17/12 evening)
+factor). The model's load replaces the meter's only on the air mass
+meter's own diagnosis (read again 28/12: `ecu/README.md`, *An upshift
+at every moment*; to then "on a fault or at a wide throttle"), so S12's
+older form (the hopping, closed 17/12 evening)
 had no path from it at a light pedal; **the
 torque slow to come back after a full-throttle reopening** (S32, closed
 24/12, `refuted.md` D20) was that
@@ -3183,8 +3185,11 @@ on every VCDS log with a load field and 003, the code *read* in
     image-change days of 12–15/12** (5.8 against 4.2, 8 and 15
     captures, z 0.6); grade, 3's weak strokes, dips the same — *not
     shown*.
-  - **The model's load in the meter's place** (`D0CC` bit 1): only on a
-    meter fault or a collapsing reading at a wide throttle.
+  - **The model's load in the meter's place** (`D0CC` bit 1): only on
+    the air mass meter's own diagnosis, 2.3 s at a time (read again
+    28/12: `ecu/README.md`, *An upshift at every moment*; the collapsing
+    reading at a wide throttle, as it read to then, cannot come in this
+    calibration); never seen on the car's frames.
   **So a factor of 0.65 where about 0.96 belongs reaches the idle
   through the governor's air alone**; 032's idle cell has no path from
   it but that air (the −0.4 above is not explained by the code).
