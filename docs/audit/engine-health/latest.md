@@ -1,5 +1,11 @@
 # Latest independent review
 
+[A027](A027-R16.md) · 2026-12-28 · R16 before the write · [Replay](A027-replay.py) · [Six findings](disagreements.md)
+
+**Hold the reviewed R16 build pending verification.** R15 and R16 rebuild exactly. With an individual advance enabled, the R16 guard leaves it in RAM for one pass. The four default controls stayed at zero. The upshift check missed a synthetic persistent fallback. The full private gate was not rerun. Converter v9.1 passed the host compatibility check.
+
+## R14 live diagnostics after A025
+
 [A026](A026-R14.md) · 2026-12-27 · R14 live diagnostics after A025 · [Replay](A026-replay.py) · [One display finding](disagreements.md)
 
 The original A025 cases pass. Already expired tuning and idle-setting warnings disappear on a restart without fresh data.

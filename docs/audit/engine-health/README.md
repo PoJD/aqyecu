@@ -54,3 +54,4 @@ reproduction script. Update the history, [latest review](latest.md) and
 - [A024](A024-R14.md) · 2026-12-27 · R14 rebuild and live fault association · [Replay](A024-replay.py)
 - [A025](A025-R14.md) · 2026-12-27 · R14 live diagnostics, missing fault parts and age of tuning data · [Replay](A025-replay.py)
 - [A026](A026-R14.md) · 2026-12-27 · R14 fault pairing, running timeouts and stale data across restarts · [Replay](A026-replay.py)
+- [A027](A027-R16.md) · 2026-12-28 · R16 before the write, spark guard, upshift checks and converter compatibility · [Replay](A027-replay.py)

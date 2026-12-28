@@ -1,8 +1,19 @@
 # Review questions
 
+## [A027 · Release 16 before the write](A027-R16.md) · 2026-12-28
+
+[Replay](A027-replay.py) · Reviewed at `b568dcb1`. All six findings await independent review.
+
+- A027.1 · P1 · Remove individual advance on the pass that trips the guard and check the ignition consumer.
+- A027.2 · P1 · Check every upshift for persistent fallback independently of the final load spread.
+- A027.3 · P1 · Require fresh retard evidence from the cylinder being evaluated.
+- A027.4 · P1 · Resolve conflicting advance and persistence advice across the whole record.
+- A027.5 · P2 · Correct the 20 ms clock offset and repeat the 40 phases on capture 146.
+- A027.6 · P2 · Warn about individual spark settings in the gear report.
+
 ## [A026 · R14 live diagnostics after A025](A026-R14.md) · 2026-12-27
 
-A026.1 · Keep each expired record marked as last known through stops and restarts until that record is read again. [Replay](A026-replay.py)
+A026.1 · [Accepted](../../engine-health/audit-responses.md#L4069-L4093). The restart regression passed during A027. Keep each expired record marked as last known through stops and restarts until that record is read again. [Replay](A026-replay.py)
 
 ## [A025 · R14 live diagnostics](A025-R14.md) · 2026-12-27
 
