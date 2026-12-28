@@ -283,7 +283,8 @@ CAN and an alternating idle, asked for beside it, withdrawn by him the same nigh
 in release 16, 28/12),
 **C69** (fuel for 2 and 3 at full throttle: his idea, with the reading against it;
 in release 16 at his word, 28/12),
-F22 (the target's replay as a tool: done 28/12, `lab/target.py`); **E12** corrected by what a pull's roughness
+F22 (the target's replay as a tool: done 28/12, `lab/target.py`); **F24** (the fan in `abtest.py` by both
+rules together: new 28/12, found with F19 done); **E12** corrected by what a pull's roughness
 turned out to be.
 
 **Read on release 15's first drive, 28/12 night** (`146`; `engine-health/evidence.md`
@@ -854,7 +855,40 @@ at the standing idle, where the parking brake is used every day.
 numbers: F2 beside release 16's write (*Release 16*), and F9, F10, F11, F14, F16, F19,
 F20, F21 and F23 as a step of their own (*The tools*). C68, C69 and C71 went there too,
 as release 16. **F15 is the plan's step 1** (*The network off the idle*); its text stays
-here, where `lab/`'s files point at it.
+here, where `lab/`'s files point at it. **F19 is done** (28/12: `tools/abtest.py`, *The
+fan's seconds*), and left **F24** behind it.
+
+### F24. The fan in `abtest.py` by both rules together
+
+*New 28/12*, found while F19 was done. F19 put an order's figures on `loadstep.py`'s
+rule for the fan's seconds, because the supply's rule misses half the fan on release
+13's hot stops (`141`, `142`). **Read on all six orders with the change, neither rule
+finds every cycle**: on `137` (release 12, `early10`) it is `loadstep.py`'s that misses
+7 of the fan's 18 runs — each in its place in the rhythm of 83 s, the supply down 0.8 to
+1.6 units and the speed dipping 12 to 17 rpm, but the torque asked for and the injection
+not stepping, and those two weigh most in that rule — and the same 31 pairs then know
+`IdleHealth`'s difference to ± 2.0 points for the supply's ± 1.2.
+
+| the order | `loadstep.py`'s rule (F19) | the supply's | a second either finds |
+|---|---|---|---|
+| `135` `tooth48` | −9.9 ± 2.1 | −10.1 ± 1.8 | −9.9 ± 2.0 |
+| `137` `early10` | +0.6 ± 2.0 | +0.7 ± 1.2 | +0.7 ± 1.2 |
+| `138` `early30` | −2.4 ± 2.2 | −2.6 ± 2.2 | −2.8 ± 2.2 |
+| `141` `early30` | +0.1 ± 1.9 | −0.1 ± 2.5 | −0.1 ± 1.9 |
+| `142` `rich550` | −1.3 ± 1.4 | +0.2 ± 1.9 | −1.1 ± 1.3 |
+| `145` `early30`, cool | −0.2 ± 2.1 | −0.1 ± 2.1 | −0.2 ± 2.0 |
+
+(B less A of `IdleHealth`, ± 95 %, the whole order.)
+
+- **What it would be**: `abtest.FAN_RULE` set to `"both"` — a second is the fan's where
+  either rule finds it (`joined()`), the supply's rule still printed beside. It is
+  within 0.2 points of the better of the two on every one of the six and changes no
+  verdict, the bands' included.
+- **Against**: it is a third rule, chosen after looking at six orders' errors (not at
+  their signs: the errors alone); and where both rules miss a cycle it misses it too.
+- **Cost**: the constant, a line of its tests and of the tool's text; it is built and
+  tested (`orders_read(rule="both")`). **Before the next order is run is the time**, as
+  it was for F19.
 
 ### F15. A learnt engine beside the fitted one — neural networks on the recordings
 

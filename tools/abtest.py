@@ -35,11 +35,12 @@ Blocks 0 and 1, 2 and 3, ... are a pair, one of A and one of B, in turned
 order: a pair's difference B less A is free of what drifts, and **the
 error is the pairs' own scatter**, no model of the engine. **The radiator
 fan is held apart**: it comes on by itself for some twenty seconds in
-every hundred, seen in the supply, and calms the idle by more than a
-setting may; what it does is measured inside the blocks that have it on
-and off, and that step is taken off the strokes with it on. (Strokes set
-only against their like would lose a pair in five: a short block can be
-the fan's whole.)
+every hundred and calms the idle by more than a setting may; what it does
+is measured inside the blocks that have it on and off, and that step is
+taken off the strokes with it on. (Strokes set only against their like
+would lose a pair in five: a short block can be the fan's whole.) Which
+seconds are the fan's is `loadstep.py`'s to say (*The fan's seconds*,
+below).
 
 **What is read**: the scatter of the stroke-to-stroke step, the steady
 pattern of the four strokes taken off (the figure with the least error,
@@ -101,21 +102,43 @@ line stays the whole order's and says so. **A pair whose two blocks lie
 either side of a band's edge** is in the band of its mean, and each band
 says how many of its pairs are such.
 
-**The fan by a second rule** (the audit's A022.1, 27/12/2026). Which
-strokes ran with the radiator fan on is found here by the supply's fall
-(`fan()`), and every figure above is made on that: it is the rule the
-verdicts were written on, and stays it. On release 13's stops the supply
-falls less with the fan than it did (0.6 to 1.9 units for 2 to 3), and
-`fan()` finds some half of the cycles `loadstep.py` finds by the torque
-asked for, the injection, the fuel, the supply and the speed's dip
-together (8 of `142`'s 17 not at all). So the report sets the second rule
-beside the first: the seconds each finds and both, and `IdleHealth` and
-the steps made again with nothing changed but the list of the fan's spans
--- for the whole order and, under `--intake`, for each band with the
-verdict it would have. **It decides nothing**; where its verdict is
-another the report says so, and that is said with the answer. Neither
-rule is a switch on the fan, and the second one looks at the speed it is
-to explain (`--pairs`: every span with the rule that found it).
+**The fan's seconds** (`FAN_RULE`; the audit's A022.1, 27/12/2026, and
+the owner's word of 28/12/2026). Two rules find the strokes that ran with
+the radiator fan on. **`loadstep.py`'s** (`fan_by_steps()`): the torque
+asked for, the injection, the fuel, the supply and the speed's dip weighed
+together, a cycle kept where the coolant bears it out. **The supply's fall
+alone** (`fan()`): the rule every order to `145` was read on. **The figures
+and the verdict are made on `loadstep.py`'s from 28/12/2026** -- the two
+changed places before the next order was run, and no reading made before
+it is read again: on release 13's stops the supply falls less with the fan
+than it did (0.6 to 1.9 units for 2 to 3) and `fan()` finds some half of
+the cycles (181 s of `142`'s order for 364, 8 of its 17 cycles not at all;
+on `138` and `145` the two agree), and the strokes it leaves in make the
+pairs noisier: the same 32 pairs know `IdleHealth`'s difference to +-1.4
+points by `loadstep.py`'s rule for +-1.9 on `142`, +-1.9 for +-2.5 on
+`141`. The report sets the supply's rule beside it: the seconds each finds
+and both, and `IdleHealth` and the steps made again with nothing changed
+but the list of the fan's spans -- for the whole order and, under
+`--intake`, for each band with the verdict it would have. **That one
+decides nothing**; where its verdict is another the report says so, and
+that is said with the answer. **Neither rule finds every cycle** (read
+28/12/2026, with the change): on `137`, release 12, it is `loadstep.py`'s
+that misses 7 of the fan's 18 runs, each in its place in the rhythm of 83 s
+-- the torque asked for and the injection did not step there, the supply
+and the speed's dip did -- and the same 31 pairs know the difference to
++-2.0 points by it for the supply's +-1.2. **A second either rule finds**
+(`FAN_RULE` "both", `joined()`) is within 0.2 points of the better of the
+two on each of the six orders of `135`-`145` (+-2.0, 1.2, 2.2, 1.9, 1.3,
+2.0 for `loadstep.py`'s 2.1, 2.0, 2.2, 1.9, 1.4, 2.1 and the supply's 1.8,
+1.2, 2.2, 2.5, 1.9, 2.1) and changes no verdict; whether it becomes the
+rule is the owner's (`docs/proposals.md`, F24). Neither rule is a switch on
+the fan, and `loadstep.py`'s looks at the speed an order is to explain
+(`--pairs`: every span with the rule that found it). It reads a warm
+standing idle alone -- the oil and the coolant at `loadstep.WARM_C` and
+over, the A/C off --, and a line says how much of an order lay outside
+one, the fan not looked for there. **`pairs_of()` stays on the supply's
+rule**: `lab/held.py` read `142`'s order through it by rules frozen before
+the score was read (the audit's A019), and that reading is not to move.
 
 **The first block** (A022.2). The order begins while the adapter's port
 changes hands, so the capture has the first block's end alone -- 0.7 s of
@@ -150,6 +173,26 @@ FIRST_GONE_S = 2.0
 DEADBAND = 3.0                          # rpm, IdleHealth's own (canfuel's idledips.py)
 SWING = (0.5, 1.2)                      # Hz
 WINDOW_S, RATE = 12.0, 20.0             # the swing's windows, half over each other, and its samples
+#: The rule the fan's seconds are found by for the figures and the verdict
+#: (the owner, 28/12/2026; was `docs/proposals.md`'s F19): "steps",
+#: `fan_by_steps()`, loadstep.py's -- "supply", `fan()`, the one every order
+#: to `145` was read on -- or "both", a second either of them finds
+#: (`joined()`; `docs/proposals.md`, F24). The rule in `BESIDE` is set beside
+#: it and decides nothing.
+FAN_RULE = "steps"
+#: A rule in the report's words: (English, Czech; its short name in each).
+RULES = {"steps": ("loadstep.py's rule: torque, injection, fuel, supply and the speed's dip",
+                   "pravidlo z loadstep.py: moment, vstřik, palivo, napětí a propad otáček",
+                   "loadstep.py's rule", "pravidlo z loadstep.py"),
+         "supply": ("the supply's fall alone, the rule every order to `145` was read on",
+                    "jen pokles napětí, pravidlo všech střídání do `145`",
+                    "the supply", "napětí"),
+         "both": ("a second either rule finds", "vteřina, kterou najde aspoň jedno pravidlo",
+                  "both rules together", "obě pravidla dohromady")}
+BESIDE = {"steps": "supply", "supply": "steps", "both": "supply"}
+#: Seconds of an order outside the idles `fan_by_steps()` reads, from which
+#: the report says so.
+UNREAD_S = 5.0
 #: The fan in the supply (raw, 0.07 V a unit): this far under the level of
 #: the minute and a half about it; looked for on the medians of 3.5 s.
 FAN_DROP, FAN_HALF_S, FAN_LEVEL = 1.3, 45.0, 0.65
@@ -422,17 +465,38 @@ def without_fan(blocks):
     return out
 
 
-def fan_by_steps(path, frames, t0, t1):
-    """[(from, to)] with the radiator fan on between `t0` and `t1` by the
-    second rule, `loadstep.fan_cycles()` -- the torque asked for, the
-    injection, the fuel, the supply and the speed's dip weighed together --
-    the cycles the coolant bears out, at the warm standing idles
-    `loadstep.stretches()` reads."""
+def fan_by_steps(path, frames, t0, t1, idles=None):
+    """[(from, to)] with the radiator fan on between `t0` and `t1` by
+    `loadstep.fan_cycles()` -- the torque asked for, the injection, the
+    fuel, the supply and the speed's dip weighed together -- the cycles the
+    coolant bears out, at the warm standing idles `loadstep.stretches()`
+    reads. `idles`: a list those idles are added to, [(from, to)]."""
     import loadstep
     data = loadstep.read(path, frames)
-    return sorted((on, off) for i0, i1 in loadstep.stretches(data)
+    found = loadstep.stretches(data)
+    if idles is not None:
+        idles += [(data["e"][i0][0], data["e"][i1 - 1][0]) for i0, i1 in found]
+    return sorted((on, off) for i0, i1 in found
                   for on, off, cooled in loadstep.fan_cycles(data, i0, i1)
                   if cooled and off > t0 and on < t1)
+
+
+def joined(one, two, apart=3.0):
+    """The spans of `one` and of `two` [(from, to)] as one list: what either
+    has, two spans no more than `apart` seconds from each other as one."""
+    out = []
+    for a, b in sorted(list(one) + list(two)):
+        if out and a <= out[-1][1] + apart:
+            out[-1][1] = max(out[-1][1], b)
+        else:
+            out.append([a, b])
+    return [tuple(x) for x in out]
+
+
+def outside(idles, t0, t1):
+    """The seconds between `t0` and `t1` in none of `idles` [(from, to)]:
+    where `fan_by_steps()` did not look."""
+    return (t1 - t0) - sum(max(0.0, min(b, t1) - max(a, t0)) for a, b in idles)
 
 
 def together(one, two, t0, t1):
@@ -463,41 +527,49 @@ def first_block(order, read):
                 pairs=len(whole), unread=sorted(set(whole) - set(read)))
 
 
-def pairs_of(path, drop=DROP_S, frames=None):
+def pairs_of(path, drop=DROP_S, frames=None, rule="supply"):
     """[dict(a, b -- the two settings --, order, blocks -- (a's, b's) number
     --, fan -- the share of it in the two --, got -- {figure: (A, B)})] of a
     capture; what was seen: [(the order's settings, blocks, seconds)]; and
     `marks()` in the blocks with the last tooth in the spark. A pair's
     `intake` is the intake air's mean over its two blocks, degC, and `airs`
     the two blocks' own (A's, B's); None where the capture has none
-    there."""
-    got = orders_read(path, drop, frames)
+    there. **The fan by the supply's rule unless `rule` says otherwise**,
+    as it was when `lab/held.py` read `142`'s order through this (rules
+    frozen before a score is read: the audit's A019); the report's own
+    pairs are `orders_read()`'s, on `FAN_RULE`."""
+    got = orders_read(path, drop, frames, rule)
     return got["pairs"], got["seen"], got["teeth"]
 
 
-def orders_read(path, drop=DROP_S, frames=None):
-    """`pairs_of()` and what the report says beside it: dict(pairs, seen,
-    teeth -- its three --, second -- the pairs made again with the fan found
-    by the second rule (`fan_by_steps()`) and nothing else changed --, fans
-    -- [(the order's first and last second, the supply's spans, the second
-    rule's)] --, first -- [`first_block()` of each order])."""
+def orders_read(path, drop=DROP_S, frames=None, rule=None):
+    """What the report is made of: dict(pairs -- as `pairs_of()`, the fan
+    found by `rule` (`FAN_RULE` if None) --, seen, teeth -- `pairs_of()`'s
+    other two --, rule, beside -- the pairs made again with the fan found by
+    the rule `BESIDE` it and nothing else changed --, fans -- [(the order's first
+    and last second, the supply's spans, `fan_by_steps()`'s)] --, unread --
+    [the seconds of each order outside the idles `fan_by_steps()` reads] --,
+    first -- [`first_block()` of each order])."""
+    rule = rule or FAN_RULE
+    if rule not in RULES:
+        raise ValueError(f"no rule for the fan called {rule!r}: {', '.join(RULES)}")
     if frames is None:
         frames = canlog.parse_file(path)
     data = cylscan.read(path, frames)
     rows, bursts, second = ecuframe.read_both(path, frames)
     orders = blocks_of(second)
     if not orders:
-        return dict(pairs=[], seen=[], teeth=[], second=[], fans=[], first=[])
+        return dict(pairs=[], seen=[], teeth=[], rule=rule, beside=[], fans=[], unread=[], first=[])
     runs = cylscan.idle_runs(data)
     sparks = [(t, m59tel.scaled2("spark", v)) for t, v in ecuframe.series(second, "spark")]
     misfires = [x for got in ecuframe.misfires(rows).values() for x in got]
     lambdas = [(t, m59tel.scaled("lambda", v)) for t, v in ecuframe.series(rows, "lambda")]
     air = [(t, m59tel.scaled2("intake", v)) for t, v in ecuframe.series(second, "intake")]
-    out, seen, again, fans_of, firsts = [], [], [], [], []
+    out, seen, again, fans_of, firsts, unread, idles = [], [], [], [], [], [], []
     with_tooth = marks(rows, bursts, second, [(t0 + 0.5, t1) for order in orders
                                               for _, s, t0, t1 in order if m59try.fields(s)[0]])
     by_steps = fan_by_steps(path, frames, orders[0][0][2] - FAN_HALF_S,
-                            orders[-1][-1][3] + FAN_HALF_S)
+                            orders[-1][-1][3] + FAN_HALF_S, idles)
 
     def paired(o, order, a, b, fans):
         """The order's pairs with the fan on in `fans`."""
@@ -533,12 +605,16 @@ def orders_read(path, drop=DROP_S, frames=None):
         a, b = (next(iter(s), None) for s in settings)
         seen.append(((a, b), len(order), order[-1][3] - order[0][2]))
         fans = fan(second, order[0][2] - FAN_HALF_S, order[-1][3] + FAN_HALF_S)
-        got = paired(o, order, a, b, fans)
+        found = {"supply": fans, "steps": by_steps}
+        found["both"] = joined(fans, by_steps)
+        got = paired(o, order, a, b, found[rule])
         out += got
-        again += paired(o, order, a, b, by_steps)
+        again += paired(o, order, a, b, found[BESIDE[rule]])
         fans_of.append(((order[0][2], order[-1][3]), fans, by_steps))
+        unread.append(outside(idles, order[0][2], order[-1][3]))
         firsts.append(first_block(order, [min(p["blocks"]) for p in got]))
-    return dict(pairs=out, seen=seen, teeth=with_tooth, second=again, fans=fans_of, first=firsts)
+    return dict(pairs=out, seen=seen, teeth=with_tooth, rule=rule, beside=again, fans=fans_of,
+                unread=unread, first=firsts)
 
 
 def student(p, df):
@@ -670,10 +746,11 @@ def astride(pairs, edges, lo, hi):
                and not all(inside(v) for v in p.get("airs", (p["intake"],) * 2)))
 
 
-def second_lines(read, pairs, intake, least, lang="en"):
-    """The fan by the second rule beside the supply's (the audit's A022.1),
-    in lines; [] where neither rule found the fan in any order. `read`:
-    `orders_read()`'s of every capture, `pairs`: the report's own."""
+def beside_lines(read, pairs, intake, least, lang="en"):
+    """The fan by the rule the figures are not read on, beside the one they
+    are (the audit's A022.1), in lines; [] where neither rule found the fan
+    in any order. `read`: `orders_read()`'s of every capture, `pairs`: the
+    report's own."""
     cs = lang == "cs"
     f = lambda v, n=1, signed=False: number(v, n, lang, signed)  # noqa: E731
     sums = [0.0, 0.0, 0.0, 0, 0]
@@ -682,15 +759,17 @@ def second_lines(read, pairs, intake, least, lang="en"):
             sums = [x + y for x, y in zip(sums, together(one, two, t0, t1))]
     if not sums[0] and not sums[1]:
         return []
-    again = [p for got in read for p in got["second"]]
-    lines = [("  větrák podle druhého pravidla (loadstep.py: moment, vstřik, palivo, napětí a propad "
-              "otáček; nerozhoduje):" if cs else
-              "  the fan by the second rule (loadstep.py's: torque, injection, fuel, supply and the "
-              "speed's dip; it decides nothing):"),
-             (f"    podle napětí zapnutý {f(sums[0], 0)} s, podle druhého {f(sums[1], 0)} s, podle obou "
-              f"{f(sums[2], 0)} s; úseků, které má jen jedno: napětí {sums[3]}, druhé {sums[4]}" if cs else
-              f"    on for {f(sums[0], 0)} s by the supply, {f(sums[1], 0)} s by the second, "
-              f"{f(sums[2], 0)} s by both; spans only one has: the supply {sums[3]}, the second {sums[4]}")]
+    rule = read[0].get("rule", FAN_RULE)
+    other = BESIDE[rule]
+    long, short, mine = RULES[other][cs], RULES[other][2 + cs], RULES[rule][2 + cs]
+    steps = RULES["steps"][2 + cs]
+    again = [p for got in read for p in got["beside"]]
+    lines = [(f"  větrák podle druhého pravidla ({long}; nerozhoduje):" if cs else
+              f"  the fan by the other rule ({long}; it decides nothing):"),
+             (f"    podle napětí zapnutý {f(sums[0], 0)} s, podle {steps} {f(sums[1], 0)} s, podle obou "
+              f"{f(sums[2], 0)} s; úseků, které má jen jedno: napětí {sums[3]}, {steps} {sums[4]}" if cs else
+              f"    on for {f(sums[0], 0)} s by the supply, {f(sums[1], 0)} s by {steps}, "
+              f"{f(sums[2], 0)} s by both; spans only one has: the supply {sums[3]}, {steps} {sums[4]}")]
 
     def line(name, diff, word):
         parts = []
@@ -707,7 +786,7 @@ def second_lines(read, pairs, intake, least, lang="en"):
                  f"{n} pair{'' if n == 1 else 's'}")
         return f"    {name}: {count}, " + ", ".join(parts) + f" -- {word}"
 
-    other = []
+    apart = []
     if intake:
         first = {(lo, hi): band_judged(d)[0] for lo, hi, d in by_intake(pairs, intake)}
         for lo, hi, diff in by_intake(again, intake):
@@ -716,7 +795,7 @@ def second_lines(read, pairs, intake, least, lang="en"):
                     (f"{lo:g} až {hi:g} °C" if cs else f"{lo:g} to {hi:g} °C"))
             lines.append(line(band, diff, band_words(diff, lang)))
             if first.get((lo, hi)) != band_judged(diff)[0]:
-                other.append(band)
+                apart.append(band)
     diff = differences(again)
     words = {"B": "B KLIDNĚJŠÍ", "A": "A KLIDNĚJŠÍ", "none": "ŽÁDNÝ ROZDÍL", "more": "ZATÍM MÁLO"} \
         if cs else {"B": "B CALMER", "A": "A CALMER", "none": "NO DIFFERENCE", "more": "NOT ENOUGH YET"}
@@ -724,12 +803,32 @@ def second_lines(read, pairs, intake, least, lang="en"):
         lines.append(line("celé střídání" if cs else "the whole order", diff,
                           words[judged(diff, least)[0]]))
         if judged(diff, least)[0] != judged(differences(pairs), least)[0]:
-            other.append("celé střídání" if cs else "the whole order")
-    if other:
-        lines.append((f"    POZOR: podle druhého pravidla vychází jinak: {', '.join(other)}. Odpověď je "
-                      f"ta podle napětí; tohle se k ní řekne." if cs else
-                      f"    NOTE: by the second rule the verdict is another for: {', '.join(other)}. "
-                      f"The answer stays the supply's; this is said with it."))
+            apart.append("celé střídání" if cs else "the whole order")
+    if apart:
+        lines.append((f"    POZOR: podle druhého pravidla ({short}) vychází jinak: {', '.join(apart)}. "
+                      f"Odpověď je ta podle prvního ({mine}); tohle se k ní řekne." if cs else
+                      f"    NOTE: by the other rule ({short}) the verdict is another for: "
+                      f"{', '.join(apart)}. The answer stays the first's ({mine}); this is said "
+                      f"with it."))
+    return lines
+
+
+def unread_lines(read, lang="en"):
+    """A line for each order with `UNREAD_S` seconds and more outside the
+    warm standing idles `fan_by_steps()` reads: the fan was not looked for
+    there by that rule."""
+    cs = lang == "cs"
+    lines = []
+    for got in read:
+        for ((t0, t1), _, _), gone in zip(got["fans"], got.get("unread", ())):
+            if gone >= UNREAD_S:
+                lines.append((
+                    f"  POZOR: {number(gone, 0, lang)} s ze {number(t1 - t0, 0, lang)} s střídání není "
+                    f"teplý volnoběh na místě (olej a voda od 85 °C, klimatizace vypnutá): větrák tam "
+                    f"{RULES['steps'][3]} nehledá" if cs else
+                    f"  NOTE: {number(gone, 0, lang)} s of the order's {number(t1 - t0, 0, lang)} are no "
+                    f"warm standing idle (the oil and the coolant at 85 °C and over, the A/C off): "
+                    f"{RULES['steps'][2]} does not look for the fan there"))
     return lines
 
 
@@ -836,7 +935,8 @@ def report(paths, drop=DROP_S, least=LEAST, each=False, lang="en", out=sys.stdou
     """Prints the table and the verdict; the verdict's word, "stop" where
     the spark with the last tooth in it is not the formula's, or None with
     no order in the captures. `intake`: the edges of the intake air's bands,
-    degC, the pairs read by."""
+    degC, the pairs read by. The fan's seconds by `FAN_RULE`, the other
+    rule's reading beside."""
     pairs, orders, teeth, read = [], [], [], []
     for path in paths:
         read.append(orders_read(path, drop))
@@ -872,7 +972,7 @@ def report(paths, drop=DROP_S, least=LEAST, each=False, lang="en", out=sys.stdou
         print((f"  předstih se zubem proti vzorci (+ = později): válce {line} — v pořádku" if cs else
                f"  the spark with the last tooth against its formula (+ = later): cylinders "
                f"{line} -- as it should be"), file=out)
-    for line in first_lines(read, lang):
+    for line in first_lines(read, lang) + unread_lines(read, lang):
         print(line, file=out)
     if each:
         for p in pairs:
@@ -881,10 +981,10 @@ def report(paths, drop=DROP_S, least=LEAST, each=False, lang="en", out=sys.stdou
                   f"({100 * (b / a - 1):+.1f} %), IdleHealth {p['got']['health'][0]:.1f} -> "
                   f"{p['got']['health'][1]:.1f}, the fan on in {100 * p['fan']:.0f} %", file=out)
         for got in read:
-            for _, one, two in got["fans"]:
-                for a, b, who in sorted([(a, b, "the supply") for a, b in one]
-                                        + [(a, b, "the second rule") for a, b in two]):
-                    print(f"  the fan {a:7.1f} to {b:7.1f} s by {who}", file=out)
+            for _, by_supply, by_steps in got["fans"]:
+                for t0, t1, who in sorted([(x, y, RULES["supply"][2]) for x, y in by_supply]
+                                          + [(x, y, RULES["steps"][2]) for x, y in by_steps]):
+                    print(f"  the fan {t0:7.1f} to {t1:7.1f} s by {who}", file=out)
     diff = differences(pairs)
     if diff:
         print(f"  {'':34s}{'A':>9s}{'B':>9s}{'B - A':>9s}{'± 95 %':>9s}{'%':>8s}", file=out)
@@ -901,11 +1001,14 @@ def report(paths, drop=DROP_S, least=LEAST, each=False, lang="en", out=sys.stdou
         if key == "lambda" and richer(next(iter(two)), d, lang):
             print(f"    ({richer(next(iter(two)), d, lang)})", file=out)
     bands = intake_lines(pairs, intake, lang) if intake else []
-    extra = second_lines(read, pairs, intake, least, lang)
-    # the bands, the second rule beside them, then the line that heads the verdict
-    for line in bands[:-1] + extra + (bands[-1:] or ([
-            "  celé střídání, větrák podle napětí:" if cs else
-            "  the whole order, the fan by the supply:"] if extra else [])):
+    extra = beside_lines(read, pairs, intake, least, lang)
+    mine = RULES[read[0]["rule"]][2 + cs]
+    # the bands, the other rule beside them, then the line that heads the verdict
+    for line in bands[:-1] + extra + ([
+            f"  celé střídání, všechny teploty dohromady, větrák podle {mine}:" if cs else
+            f"  the whole order, every intake air together, the fan by {mine}:"] if bands else [
+            f"  celé střídání, větrák podle {mine}:" if cs else
+            f"  the whole order, the fan by {mine}:"] if extra else []):
         print(line, file=out)
     whole = [(blocks, s) for _, blocks, s in orders if blocks > 1]
     pair_min = 2 * sum(s for _, s in whole) / sum(b for b, _ in whole) / 60 if whole else 2.0

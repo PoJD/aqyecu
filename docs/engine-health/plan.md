@@ -128,7 +128,7 @@ simulated. The text and what is done: `../proposals.md` F15, `lab/README.md`.
 *The owner*, 28/12/2026: may run at the same time as step 1, in another session. All
 but F2 (step 3's) and F15 (step 1); the converter waits. In this order, one commit each,
 the text of each in Part 2:
-**F19**, **F23** with **F10**, **F9**, **F20**, **F16**, **F21**, **F11**, **F14**.
+**F23** with **F10**, **F9**, **F20**, **F16**, **F21**, **F11**, **F14**.
 **This session leaves `lab/` alone, step 1's leaves `tools/` and `ecu/` alone**; each
 pulls `main` before it pushes.
 
@@ -883,41 +883,9 @@ that goes to `raw-captures` until the owner says so.
 
 ## The tools — why, and what each is
 
-Taken from `../proposals.md` 28/12/2026 at the owner's word, as they stood. **F19's
-question is answered by it**: `loadstep.py`'s rule becomes the one the figures are read
-on, before the next order. **F16's script is on the laptop alone**: written anew from
-its text. **F23's line for the first stand is done**; its desk part and F10's three
+Taken from `../proposals.md` 28/12/2026 at the owner's word, as they stood. **F16's
+script is on the laptop alone**: written anew from its text. **F23's line for the first stand is done**; its desk part and F10's three
 places are left.
-
-### F19. The fan in `abtest.py` found by `loadstep.py`'s rule
-
-*New 27/12*, from the audit's A022.1 (`audit-responses.md`). `abtest.py`
-takes the radiator fan's seconds out of an order by the supply's fall alone. **On
-release 13's stops that rule finds half the fan**: 181 s of `142`'s order where
-`loadstep.py`'s rule — the torque asked for, the injection, the fuel, the supply and
-the speed's dip together, the coolant bearing each cycle out — finds 364, 91 for 247
-on `141` (seven and six whole cycles not at all); on `138`, release 12, the two agree
-(414 and 348 s). The supply falls 0.6 to 1.9 units with the fan there for 2 to 3 on
-`138`, against a threshold of 1.3. **And an idle with the fan on is the calmer one**
-(`IdleHealth` 15 for 24 over the 45 cycles of `140`–`142`, the audit's count by
-`loadstep.py`; `evidence.md` S1, *The electrical load*), so the strokes left
-in by mistake make the pairs noisier: with the second rule the same 32 pairs know the
-difference to ± 1.4 for ± 1.9 on `142`, ± 1.9 for ± 2.5 on `141`.
-
-- **What it would be**: the second rule made the one the figures are read on, the
-  supply's printed beside it — the two changing places. `abtest.py` prints both since
-  27/12, the second deciding nothing.
-- **Why it was not simply done**: the rule the cool-air order was read by was written on
-  the supply's (`plan.md` at `6ff702b`, *The earlier injection in cool
-  air*; read 27/12 night, `145`, both rules alike), and a rule is not changed between
-  two readings; and the second one looks at the engine
-  speed's dip, which is part of what an order measures (the audit: neither is a switch
-  on the fan). **Before that order is run is the time to choose**, on the precision
-  alone: ten cool pairs know the difference to about ± 3.7 points by the supply's rule
-  and ± 2.8 by the second at `142`'s scatter, ± 4.9 and ± 3.8 at `141`'s — where the
-  supply's is at the rule's own limit of ± 5.
-- **Cost**: a constant and two lines in `abtest.py`, its tests, the plan's rule saying
-  which.
 
 ### F23. The converter's test on the live page and in every capture's reading
 

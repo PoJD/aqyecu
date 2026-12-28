@@ -370,15 +370,74 @@ class ByTheIntakeAir(unittest.TestCase):
         self.assertNotIn("intake", abtest.last_line(calm, 5.0, 0.76, ["0", "tooth48"], air=(20, 40)))
 
 
-class TheFanByASecondRule(unittest.TestCase):
-    """The audit's A022.1 and A022.2: which strokes ran with the fan on is
-    an estimate, and the order's first block is mostly not in the capture."""
+class TheFansTwoRules(unittest.TestCase):
+    """The audit's A022.1 and A022.2, and the owner's word of 28/12/2026
+    (F19): which strokes ran with the fan on is an estimate, read by
+    `loadstep.py`'s rule with the supply's beside it; and the order's first
+    block is mostly not in the capture."""
 
     def test_the_two_rules_seconds_and_what_only_one_has(self):
         one, two = [(10.0, 30.0), (100.0, 110.0)], [(20.0, 45.0), (60.0, 80.0), (190.0, 230.0)]
         self.assertEqual(abtest.together(one, two, 0.0, 200.0), (30.0, 55.0, 10.0, 1, 2))
         self.assertEqual(abtest.together([], two, 0.0, 200.0), (0.0, 55.0, 0.0, 0, 3))
         self.assertEqual(abtest.together(one, one, 15.0, 105.0), (20.0, 20.0, 20.0, 0, 0))
+
+    def test_the_figures_are_read_on_loadsteps_rule(self):
+        self.assertEqual(abtest.FAN_RULE, "steps")
+        self.assertEqual(sorted(abtest.RULES), ["both", "steps", "supply"])
+        self.assertEqual(sorted(abtest.BESIDE), sorted(abtest.RULES))
+        self.assertTrue(all(k != v and v in abtest.RULES for k, v in abtest.BESIDE.items()))
+        with self.assertRaises(ValueError):
+            abtest.orders_read(os.devnull, rule="coolant")
+
+    def test_a_second_either_rule_finds(self):
+        one, two = [(13.5, 35.3), (108.5, 131.0)], [(15.1, 35.3), (195.8, 218.9), (133.0, 140.0)]
+        self.assertEqual(abtest.joined(one, two),
+                         [(13.5, 35.3), (108.5, 140.0), (195.8, 218.9)])
+        self.assertEqual(abtest.joined([], two), sorted(two))
+        self.assertEqual(abtest.joined([], []), [])
+
+    def test_neither_rule_finds_every_cycle(self):
+        """`137`, release 12's `early10`: there it is `loadstep.py`'s rule
+        that misses 7 of the fan's 18 runs, the supply's that has them all;
+        a second either finds reads the order as well as the better one."""
+        read = abtest.orders_read(os.path.join(FIXTURES, "137_tel9r12early10_z1.txt"), rule="both")
+        self.assertEqual((read["rule"], len(read["pairs"])), ("both", 31))
+        (span, one, two), = read["fans"]
+        on = abtest.together(one, two, *span)
+        self.assertEqual([round(x) for x in on[:3]] + list(on[3:]), [403, 241, 238, 7, 0])
+        self.assertEqual(len(one), 18)
+        gaps = [b[0] - a[0] for a, b in zip(one, one[1:])]
+        self.assertTrue(all(78 < g < 93 for g in gaps), gaps)         # the fan's own rhythm
+        both, supply = (abtest.differences(read[k])["health"] for k in ("pairs", "beside"))
+        reach = [abtest.student(0.95, d[4] - 1) * d[3] for d in (both, supply)]
+        self.assertAlmostEqual(reach[0], 1.2, delta=0.1)
+        self.assertAlmostEqual(reach[1], 1.2, delta=0.1)
+
+    def test_pairs_of_stays_on_the_supplys_rule(self):
+        """`lab/held.py` read `142`'s order through it before the rules
+        changed places, by rules frozen before its score (A019)."""
+        asked = []
+
+        def read(path, drop, frames, rule):
+            asked.append(rule)
+            return dict(pairs=[1], seen=[2], teeth=[3])
+        with mock.patch.object(abtest, "orders_read", side_effect=read):
+            self.assertEqual(abtest.pairs_of("x"), ([1], [2], [3]))
+            abtest.pairs_of("x", rule="steps")
+        self.assertEqual(asked, ["supply", "steps"])
+
+    def test_an_order_outside_a_warm_standing_idle_is_said(self):
+        self.assertEqual(abtest.outside([(0.0, 100.0), (150.0, 400.0)], 50.0, 300.0), 50.0)
+        self.assertEqual(abtest.outside([], 50.0, 300.0), 250.0)
+        self.assertEqual(abtest.outside([(0.0, 900.0)], 50.0, 300.0), 0.0)
+        fans = [((50.0, 300.0), [], [])]
+        self.assertEqual(abtest.unread_lines([dict(fans=fans, unread=[4.0])]), [])
+        line, = abtest.unread_lines([dict(fans=fans, unread=[50.0])])
+        self.assertIn("NOTE: 50 s of the order's 250 are no warm standing idle", line)
+        self.assertIn("loadstep.py's rule does not look for the fan there", line)
+        czech, = abtest.unread_lines([dict(fans=fans, unread=[50.0])], "cs")
+        self.assertIn("POZOR: 50 s ze 250 s střídání není teplý volnoběh na místě", czech)
 
     def test_what_the_capture_has_of_the_orders_beginning(self):
         order = [(n, n % 2, 13.0 + 23.0 * n if n else 22.0, 35.0 + 23.0 * n) for n in range(8)]
@@ -421,46 +480,60 @@ class TheFanByASecondRule(unittest.TestCase):
             "health": (30.0, 30.0 + (gain if k < cool else 0.0) + rnd.gauss(0, 2.0))})
             for k in range(n)]
 
-    def test_the_second_rule_is_set_beside_and_a_verdict_of_its_own_is_said(self):
+    def test_the_other_rule_is_set_beside_and_a_verdict_of_its_own_is_said(self):
         first, other = self.pairs(0.0, 26, 13), self.pairs(-9.0, 26, 13)
         fans = [((0.0, 600.0), [(100.0, 120.0)], [(98.0, 121.0), (300.0, 322.0)])]
-        read = [dict(second=other, fans=fans)]
-        lines = abtest.second_lines(read, first, (46,), 5.0)
+        read = [dict(rule="steps", beside=other, fans=fans)]
+        lines = abtest.beside_lines(read, first, (46,), 5.0)
+        self.assertIn("the fan by the other rule (the supply's fall alone", lines[0])
         self.assertIn("it decides nothing", lines[0])
-        self.assertIn("on for 20 s by the supply, 45 s by the second, 20 s by both; spans only one "
-                      "has: the supply 0, the second 1", lines[1])
+        self.assertIn("on for 20 s by the supply, 45 s by loadstep.py's rule, 20 s by both; spans "
+                      "only one has: the supply 0, loadstep.py's rule 1", lines[1])
         self.assertRegex(lines[2], r"under 46 °C: 13 pairs, IdleHealth B - A -\d+\.\d ± \d\.\d, the "
                                    r"steps [+-]\d\.\d ± \d\.\d % -- B CALMER")
         self.assertIn("46 °C and over: 13 pairs", lines[3])
         self.assertIn("the whole order: 26 pairs", lines[4])
-        self.assertIn("NOTE: by the second rule the verdict is another for: under 46 °C", lines[-1])
-        self.assertIn("The answer stays the supply's", lines[-1])
+        self.assertIn("NOTE: by the other rule (the supply) the verdict is another for: under 46 °C",
+                      lines[-1])
+        self.assertIn("The answer stays the first's (loadstep.py's rule)", lines[-1])
         # the same pairs by both rules: nothing to note; no bands asked for, none said
-        same = abtest.second_lines([dict(second=first, fans=fans)], first, (), 5.0)
+        same = abtest.beside_lines([dict(rule="steps", beside=first, fans=fans)], first, (), 5.0)
         self.assertEqual(len(same), 3)
         self.assertNotIn("NOTE", same[-1])
-        czech = abtest.second_lines(read, first, (46,), 5.0, "cs")
+        czech = abtest.beside_lines(read, first, (46,), 5.0, "cs")
         self.assertIn("nerozhoduje", czech[0])
-        self.assertIn("POZOR: podle druhého pravidla vychází jinak: pod 46 °C", czech[-1])
+        self.assertIn("POZOR: podle druhého pravidla (napětí) vychází jinak: pod 46 °C", czech[-1])
+        self.assertIn("Odpověď je ta podle prvního (pravidlo z loadstep.py)", czech[-1])
+        # the rules the other way round: the words follow
+        turned = abtest.beside_lines([dict(rule="supply", beside=other, fans=fans)], first, (46,), 5.0)
+        self.assertIn("the fan by the other rule (loadstep.py's rule: torque", turned[0])
+        self.assertIn("The answer stays the first's (the supply)", turned[-1])
         # neither rule found the fan: no lines
-        self.assertEqual(abtest.second_lines([dict(second=first, fans=[((0.0, 600.0), [], [])])],
-                                             first, (46,), 5.0), [])
+        self.assertEqual(abtest.beside_lines(
+            [dict(rule="steps", beside=first, fans=[((0.0, 600.0), [], [])])], first, (46,), 5.0), [])
 
     def test_on_the_orders_the_review_read(self):
         """`142`, release 13's `rich550`: the supply's rule has the fan on
-        for 181 s and the second for 364, and B less A of IdleHealth goes
-        from +0.2 to -1.3 with nothing else changed; both are "alike"."""
-        read = abtest.orders_read(os.path.join(FIXTURES, "142_tel9r13rich550_z1.txt"))
-        self.assertEqual(len(read["pairs"]), 32)
+        for 181 s and `loadstep.py`'s for 364, and B less A of IdleHealth is
+        -1.3 by the rule the figures are read on and +0.2 by the supply's,
+        with nothing else changed; both are "alike"."""
+        path = os.path.join(FIXTURES, "142_tel9r13rich550_z1.txt")
+        frames = abtest.canlog.parse_file(path)
+        read = abtest.orders_read(path, frames=frames)
+        self.assertEqual((read["rule"], len(read["pairs"])), ("steps", 32))
         (span, one, two), = read["fans"]
         on = abtest.together(one, two, *span)
         self.assertEqual([round(x) for x in on[:3]] + list(on[3:]), [181, 364, 160, 1, 7])
-        d1, d2 = (abtest.differences(read[k])["health"] for k in ("pairs", "second"))
-        self.assertAlmostEqual(d1[2], 0.25, delta=0.02)
-        self.assertAlmostEqual(d2[2], -1.31, delta=0.02)
-        self.assertLess(d2[3], 0.8 * d1[3])                           # and scatters less
-        for k in ("pairs", "second"):
+        self.assertEqual(read["unread"], [0.0])                       # the whole order a warm standing idle
+        d1, d2 = (abtest.differences(read[k])["health"] for k in ("pairs", "beside"))
+        self.assertAlmostEqual(d1[2], -1.31, delta=0.02)
+        self.assertAlmostEqual(d2[2], 0.25, delta=0.02)
+        self.assertLess(d1[3], 0.8 * d2[3])                           # and scatters less
+        for k in ("pairs", "beside"):
             self.assertEqual(abtest.band_judged(abtest.differences(read[k]))[0], "alike")
+        # the two rules the other way round are the same two readings
+        turned = abtest.orders_read(path, frames=frames, rule="supply")
+        self.assertEqual((turned["pairs"], turned["beside"]), (read["beside"], read["pairs"]))
         first, = read["first"]
         self.assertEqual((first["first"], first["pairs"], first["unread"]), (0, 32, []))
         self.assertAlmostEqual(first["seen"], 14.0, delta=0.2)
@@ -472,10 +545,21 @@ class TheFanByASecondRule(unittest.TestCase):
         self.assertIn("the first block seen for 14.0 s of 23.0", lines[2])
         whole = dict(first=0, seen=22.6, length=23.0, pairs=4, unread=[])
         self.assertEqual(abtest.first_lines([dict(first=[whole])]), ["  4 of 4 pairs read"])
-        at = next(i for i, x in enumerate(lines) if "the fan by the second rule" in x)
-        self.assertIn("45 °C and over: 32 pairs, IdleHealth B - A -1.3 ± 1.4", lines[at + 2])
-        self.assertIn("every intake air together", lines[-2])
-        self.assertRegex(lines[-1], "^NO DIFFERENCE")
+        # --pairs: every pair and every span with the rule that found it (it died to 28/12)
+        each = io.StringIO()
+        with mock.patch.object(abtest, "orders_read", return_value=read):
+            self.assertEqual(abtest.report(["142"], each=True, out=each), "none")
+        spans = [x for x in each.getvalue().splitlines() if x.startswith("  the fan ")]
+        self.assertEqual(sum(x.endswith("by the supply") for x in spans), len(one))
+        self.assertEqual(sum(x.endswith("by loadstep.py's rule") for x in spans), len(two))
+        health = next(x for x in lines if x.startswith("  IdleHealth"))
+        self.assertRegex(health, r"IdleHealth +24\.1 +22\.8 +-1\.3 +1\.4")
+        at = next(i for i, x in enumerate(lines) if "the fan by the other rule" in x)
+        self.assertIn("45 °C and over: 32 pairs, IdleHealth B - A +0.2 ± 1.9", lines[at + 2])
+        self.assertEqual(lines[-2], "  the whole order, every intake air together, the fan by "
+                                    "loadstep.py's rule:")
+        self.assertRegex(lines[-1], r"^NO DIFFERENCE worth having \(within 5 %, at an intake air of "
+                                    r"63 to 66 °C\): the steps of B against A −1\.4 % ± 2\.3")
 
 
 class TheRules(unittest.TestCase):
