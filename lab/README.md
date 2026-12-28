@@ -51,7 +51,7 @@ python lab/burn.py score                    # the burn's network on captures it 
 python lab/burn.py learnt                   # what it says of the mixture, a cylinder's fuel, the idle's settings
 python lab/burn.py ask --mixture 0.3        # the same half turns, a condition other
 python lab/teach.py --burn --write          # its teaching, 35 networks, eighteen minutes
-python lab/calm.py --write                  # a calmer idle looked for: the twin with the burn the stops taught
+python lab/calm.py --write                  # a calmer idle looked for: the twin with the burn's scatter by a line in the controller (--network: by the network, as to 28/12)
 python lab/calm.py --probe                  # the front probe as the stops hold it
 python lab/road.py                          # the engine's torque in gear off the car's own acceleration
 python lab/road.py --spark                  # what a degree of spark would seem to be worth there, and why it is not
@@ -65,6 +65,7 @@ python lab/knock.py fuel                    # the fuel's one step at full thrott
 python lab/knock.py rough                   # the ECU's roughness by the knock control's retard
 python lab/held.py drive [--write]          # step 7's two models on the captures held from them, by rules written first (lab/held-drive.json)
 python lab/held.py all [--write]            # the kept models on captures recorded after their weights, by rules written first (lab/held.json)
+python lab/held.py next [--write]           # the next round: the same weights on `143`-`146`, by the rules the first score left (lab/held-next.json)
 python lab/held.py speed --developed        # the same reading of the four captures the models were developed on
 python lab/held.py order                    # 142's order read link by link beside what was foretold for it
 python lab/target.py 140 141 142 144 145 --target 1=-0.4 2=-0.2 3=-0.1    # the trim's target, asked of stops already driven (no network)
@@ -513,9 +514,29 @@ minutes of three processors):
   same on both to the last digit (`desk.py idle`: 800.9 rpm, the spark 9.47 ±
   2.51°, 2.829 g/s, 2.69 rpm stroke to stroke).
 
+**The same on `140`, touches none of this was chosen on** (28/12/2026: `python
+lab/desk.py touch IMAGE 140`, release 13's image from its reset, at the car's
+pace; the check `held.py`'s first score left to the closed loop):
+
+| `140`'s five touches, the plate to 21–41° | the peak, rpm | its miss (median) | back under 1,000 rpm, off by | the lowest after, against the car's |
+|---|---|---|---|---|
+| the car | 1,756 · 1,699 · 1,769 · 2,105 · 1,820 | | | 797 · 820 · 800 · 802 · 789 |
+| the program, the twin's own engine | 1,367 · 1,748 · 1,689 · 1,881 · 1,606 | 10.6 % | 1.31 s | 17 rpm over (742 to 840) |
+| the program, the burn learnt | 1,401 · 1,672 · 1,707 · 1,934 · 1,475 | 8.1 % | 0.35 s | 18 rpm under (710 to 809) |
+| … and its mixture taken as right | 1,550 · 1,862 · 1,818 · 2,207 · 2,118 | 9.6 % | 0.24 s | 18 rpm under (740 to 830) |
+
+- **The fall is the program's to catch, and it does**: let go on the recording the
+  same engine fell to 614–750 rpm behind these touches (`held.py`), under release
+  13's own regulator to 710–809 for the car's 789–820.
+- **The peak is a tenth off, not 3 %**: the 3.4 % of `134` was the choice made on
+  those five touches; blind, with the mixture taken as right, it is 9.6 %, and with
+  the program's own mixture 8.1 — the two no longer told apart. The way down holds:
+  a quarter to a third of a second off the car's, the twin's own engine 1.3 s early.
+
 **What it is**: an engine an ECU's program can be let loose on at a
 standstill, warm, from the idle to some 2,700 rpm and back, right in the
-direction of every cause and to some 3 % at the peak of a touch. **What it is
+direction of every cause and to some 3 % at the peak of a touch on a recording
+and a tenth under a program of its own. **What it is
 not yet**: a drive — a gear and a road (F11, F14); a mixture off the idle, and
 with it the front probe; a cold engine under the program (the desk's stands
 at 90 °C); the scatter of one burn and the next off the idle. `docs/
@@ -686,10 +707,45 @@ Against release 12's rules, two hours of the twin a rule:
   and a line of three numbers has more. The table stands as what the twin said on
   26/12; **no setting is to be chosen on it.**
 
+- **From 28/12/2026 the line asks in the network's place** (*The next round,
+  scored*, below: on releases 14 and 15 the network was again no better than the
+  line, and the rule for that was written before). `calm.py` draws the twin's
+  burns by `held.Controller` — three numbers fitted to the half turns of `120`
+  to `138`, a per cent richer inside a stop 29 % fewer weak strokes, 21 % fewer
+  falls, the spread 2 % narrower — and its doubt is the same line fitted without
+  each capture in turn; `--network` asks the network as before and keeps nothing.
+  The same thirteen rules, the network's two columns beside the line's
+  (`lab/calm.json` keeps the line's):
+
+  | | weak strokes: the network | the line | the spread: the network | the line |
+  |---|---|---|---|---|
+  | the lambda loop's jump 20 → 12 | +0.1 ± 0.8 % | −0.6 ± 0.1 % | 0.0 ± 0.1 % | 0.0 ± 0.0 % |
+  | … → 8 | +0.1 ± 0.9 | −0.9 ± 0.2 | 0.0 ± 0.1 | 0.0 ± 0.0 |
+  | … → 4 (C51) | +0.3 ± 0.9 | −0.9 ± 0.2 | 0.0 ± 0.1 | 0.0 ± 0.0 |
+  | the probe's threshold 435 → 480 mV | −5.1 ± 1.1 | −6.1 ± 0.6 | −0.4 ± 0.1 | −0.4 ± 0.1 |
+  | … → 500 mV | −7.4 ± 1.5 | −8.8 ± 0.9 | −0.6 ± 0.1 | −0.5 ± 0.1 |
+  | … → 550 mV | −14.4 ± 2.5 | −16.6 ± 1.6 | −1.0 ± 0.3 | −1.0 ± 0.2 |
+  | … → 600 mV | −22.9 ± 4.1 | −26.1 ± 2.4 | −1.3 ± 0.7 | −1.7 ± 0.4 |
+  | the hold on the rich side, 20 updates | −6.0 ± 1.1 | −6.8 ± 0.7 | −0.4 ± 0.1 | −0.4 ± 0.1 |
+  | … 40 updates | −9.9 ± 1.4 | −10.7 ± 1.0 | −0.7 ± 0.2 | −0.7 ± 0.2 |
+  | the jump 8 and the threshold 500 mV | −7.8 ± 2.2 | −9.6 ± 1.0 | −0.6 ± 0.1 | −0.6 ± 0.1 |
+  | the jump 8 and the threshold 550 mV | −15.2 ± 3.0 | −17.2 ± 1.7 | −1.1 ± 0.2 | −1.1 ± 0.2 |
+  | the jump 4 and the threshold 550 mV | −15.1 ± 3.0 | −17.2 ± 1.7 | −1.1 ± 0.2 | −1.1 ± 0.2 |
+  | the jump 4 and the hold, 20 updates | −6.1 ± 1.6 | −7.2 ± 0.8 | −0.5 ± 0.1 | −0.4 ± 0.1 |
+
+  **The line says a seventh more than the network did and with half its doubt; no
+  row changes its reading.** A line has no curve: where the network had the lean
+  side cost more than the rich side gives, the line has one slope, so the lambda
+  loop's smaller jump — the same mean, a narrower swing — reads −0.6 to −0.9 %
+  by it where the network had nought inside its doubt; under a per cent either
+  way. And **the caution above stands whoever asks**: the mixture's column is
+  the twin's probe, seven times the car's at the crossings, and `142` read the
+  weak strokes for a threshold at +39 ± 20 %.
+
 `lab/burn-net.json` (26 kB) keeps the network, the seventeen taught without one
 capture, the score, the first network's score and the first table above;
 `lab/calm.json` the search's table and the probe's reading (`calm.py --write`,
-two minutes). `test_burn.py` holds the features, the levels, the teaching on a planted effect
+five minutes; by the line since 28/12/2026). `test_burn.py` holds the features, the levels, the teaching on a planted effect
 and the kept network to the stops' own reading.
 
 ## Held to captures they never saw — the rules, written first (`held.py`)
@@ -806,8 +862,9 @@ of a second off the car's, where the physics is back a second early and the cell
 never gets there (1,117 to 1,623). **And it falls under the car's idle after**, to 614
 to 750 rpm for the car's 789 to 820, as on `134`: on a recording nobody opens
 the plate for the model's own fall. Under a regulator of its own that is
-`desk.py touch IMAGE 140`'s to say — the closed loop, with the owner's image,
-not run here.
+`desk.py touch IMAGE 140`'s to say — the closed loop, with the owner's image:
+run 28/12 on release 13's (step 4, *The same on `140`*), the fall is caught, 710
+to 809 rpm for the car's 789 to 820.
 
 **The burn's network does not carry to release 13.** By capture, the network ±
 its doubt, and the line:
@@ -858,6 +915,68 @@ errors where another is outside.
 - **Before a larger network of the engine is taught** (`docs/proposals.md` F15):
   what it is to beat is written first, on these passes — the cell in the first
   five seconds, the hybrid at a touch's peak, the law at a calm idle.
+
+### The next round, scored (28/12/2026)
+
+`python lab/held.py next --write` (`lab/held-next.json`), the weights as frozen, on
+every capture after `142` in which the engine runs: `143` (release 14's first idle
+behind its write, 7.6 minutes), `144` and `145` (release 14) and `146` (release 15).
+68,898 steady rows of the air, 338 free runs with 653,000 scored passes, ten
+touches, 168,118 half turns. **One thing was set down this day and not on 27/12,
+before the score was run**: what S3's "inside what it was shown" is — nine tenths of
+a capture's calm passes with the intake air inside the 9 to 42 °C of the series the
+cell learnt from (`held.S3_SHOWN`).
+
+| rule | verdict | the figures |
+|---|---|---|
+| **A1′** the air: better than a map read between its points, with the intake air | **does not stand**, at the idle, at part throttle or over all; open has no capture with a voice | the median, every capture one voice: the idle 2.4 for the map's 2.1 % (the lower on 0 of 3), part throttle 2.0 for 1.8 (0 of 3), all 2.3 for 1.9 (0 of 4); every row together 2.4 · 5.4 % for 2.0 · 4.9 |
+| **S1** a calm idle | in the first second **nothing is shown**; one to five seconds on the cell **loses** to "nothing changes" (0 of 4); **five to thirty seconds on it gains** (3 of 4) — by a tenth of a per cent; the law **loses** to "nothing changes" in all three bands, with the burn learnt and without | 5–30 s on `144`, `145`, `146`: the cell 0.65, 0.64, 0.67 % for 0.78, 0.78, 0.74; the law 2.3, 2.1, 2.4; on `143` the cell 21.4 for 3.0 |
+| **S1** lively | **too few captures** in every band — `144` and `146` alone have 300 scored passes: nothing is shown, either way; the cell's 11 % five to thirty seconds on stays unshown | 5–30 s: the cell 5.3 and 22.8 %, the hybrid 11.6 and 9.1, the physics 15.8 and 13.1, nothing changes 30.4 and 46.5 |
+| **S2** the standing touches | **holds**: ten, five on `144` and five on `146`, the plate to 20–36° | the peak missed by 2.6 % (the hybrid), 4.0 (the physics), 30.4 (the cell) |
+| **S3** the cell's calm idle within twice "nothing changes" | **does not hold**: within on `144` and `146`, **over on `143`**; `145` not asked (86 % of its calm passes inside) | `143`: 21.4 % for 3.0, every pass inside the intake air shown |
+| **B1′** the burn's network, a gain over its own doubt | the weak strokes **hold** (all three captures, and over all); the spread and the falls **do not** (one capture of three each) | over all, thousandths of a nat a half turn: the spread +0.21 ± 0.41, the weak strokes +0.13 ± 0.05, the falls +0.04 ± 0.04 |
+| **B2** worth its 107 weights | **no** for the spread and the weak strokes; for the falls yes by the rule's count, inside the doubt B1′ did not pass | the line: +0.39, +0.12, +0.03 |
+
+**The air: a map read the ECU's way is the better of the two, and that is step 2's
+last word.** 151 numbers for the network's 41, lower on every capture with a voice,
+by 0.2 to 0.4 % of the air. Outside the rows learnt from the two part either way:
+`146`'s hot idle (2,639 rows) 2.1 % for the map's 2.5, `145`'s (1,855) 2.4 for 2.1.
+
+**The touches hold a second time, on touches of two images later**: the written law
+with the burn learnt gives the peak to 2.6 % — 1,572 to 2,023 rpm for the car's 1,632
+to 1,985 — and is back under 1,000 rpm 0.35 s off the car's; the law with the twin's
+own burn 4.0 % and back a second early; the cell never gets there. **And it still
+falls under the car's idle after**, by 123 rpm in the median (632 to 732 rpm for the
+car's 785 to 820): on a recording nobody opens the plate for the model's own fall.
+
+**A calm idle**: on the three driven captures the cell is as near as "nothing
+changes" five to thirty seconds on, and loses to it before — a regulator learnt,
+which says nothing a held speed does not. **`143` is what S3 was written for and my
+"inside" did not catch**: the first idle behind a write, the learnt idle air at its
+reset value and the regulator working it out, the intake air cool — every pass
+inside what the rule counts, and the cell a fifth off. *Read after the score, and so
+no verdict*: "what it was shown" wants the regulator's state in it, not the intake
+air alone; the verdict stands as written.
+
+**The burn: the weak strokes by the mixture carry, at the line's size and no more.**
+By capture, the network ± its doubt, and the line:
+
+| thousandths of a nat a half turn | half turns | the spread | weak strokes | falls |
+|---|---|---|---|---|
+| `144` | 40,930 | +0.64 ± 0.50 · +0.63 | +0.20 ± 0.07 · +0.21 | +0.14 ± 0.04 · +0.12 |
+| `145` | 42,420 | +0.15 ± 0.39 · +0.35 | +0.14 ± 0.07 · +0.14 | +0.03 ± 0.11 · +0.01 |
+| `146` | 84,768 | +0.03 ± 0.40 · +0.29 | +0.10 ± 0.04 · +0.07 | +0.00 ± 0.02 · −0.01 |
+| all | 168,118 | +0.21 ± 0.41 · **+0.39** | +0.13 ± 0.05 · **+0.12** | +0.04 ± 0.04 · **+0.03** |
+
+On releases 14 and 15 a richer moment inside a stop has fewer weak strokes, as on
+`120`–`138` — the line's three numbers say it as well as the 107 weights, over
+nought in eight of its nine cells again. **What it decides, as written before**:
+B2 has failed twice for the two answers `calm.py` asks the network for, so **the
+network leaves `calm.py`'s rows for the line** (below).
+
+**What the next round is**: the same rules on the captures after `146`, until three
+have a voice in the lively cells — two have. S3's "inside" as fixed above, with the
+idle air's learnt word not at its reset value added to it now, before `147` is read.
 
 ## The trim's target, asked of the stops (`target.py`)
 

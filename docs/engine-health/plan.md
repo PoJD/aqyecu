@@ -1546,7 +1546,9 @@ which the loop's own rule foretold within a sixth.
 - *Modelled* (the idle's twin with the burn's scatter as the warm stops taught it,
   `lab/calm.py`, two hours a rule, against release 12's rules): **the slow swing −8 %,
   `IdleHealth` −1.5 %, the loop's turn 0.12 s longer; the weak strokes and the misfires
-  nothing** (+0.1 ± 0.9 %), which go with the mixture's mean and not with its swing (9).
+  nothing** (+0.1 ± 0.9 % by the burn's network; −0.9 ± 0.2 % by the line that asks in its place
+  since 28/12, `lab/README.md`, *Step 5*), which go with the mixture's mean and not with its
+  swing (9).
 - A jump of 4 gives −10 % for twice the slowing. Not a smaller ramp: 4 / 4 or 4 / 14 make
   the venting valve's test 8 % lean and more.
 - The two cells are the map's first row at the loads 30 and 35: rolling with the clutch in

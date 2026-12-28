@@ -252,11 +252,25 @@ def measured(rule, luck, counted, engine, seconds=SECONDS, seeds=SEEDS):
     return g, np.concatenate(whose), np.concatenate(at_burn)
 
 
-def _begin(tables_dir):
+def lines(f):
+    """The line in the controller alone, three numbers fitted to the half
+    turns the network learnt from, and the same without each capture in
+    turn: {"kept": the line, a capture: the line without it}. **It asks in
+    the network's place since 28/12/2026**: on releases 13 to 15 the
+    network's answers were no better than the line's, twice
+    (`lab/README.md`, *The next round, scored*)."""
+    import held
+    found = {"kept": held.Controller.fitted(f, f["ok"])}
+    for c in sorted(set(int(v) for v in f["capture"][f["ok"]])):
+        found[c] = held.Controller.fitted(f, f["ok"] & (f["capture"] != c))
+    return found
+
+
+def _begin(tables_dir, network=False):
     table, f = burn.load(tables_dir)
     engine = {"probe_span": PROBE_SPAN}
     today = idletwin.rules(**TODAY)
-    models = {"kept": burn.Burn.kept(), **burn.Burn.left()}
+    models = {"kept": burn.Burn.kept(), **burn.Burn.left()} if network else lines(f)
     _one.said = {k: Said(m, f) for k, m in models.items()}
     _one.knobs = Knobs(today, engine)
     _one.counted = Counted(table, f)
@@ -280,7 +294,7 @@ def _one(job):
     return name, was, got, reckoned, held
 
 
-def search(only=None, tables_dir=None, workers=4, out=sys.stdout):
+def search(only=None, tables_dir=None, workers=4, out=sys.stdout, network=False):
     """Every candidate and combination against today, on the same luck.
     Returns {name: {figure: (the change, its doubt or None)}} -- the
     mixture's and the turn's change as they are, the rest in per cent."""
@@ -289,7 +303,8 @@ def search(only=None, tables_dir=None, workers=4, out=sys.stdout):
     if only:
         names = {n: t for n, t in names.items() if any(o.lower() in n.lower() for o in only)}
     began = time.time()
-    with ProcessPoolExecutor(min(workers, len(names)), initializer=_begin, initargs=(tables_dir,)) as pool:
+    burn.load(tables_dir)                       # the tables made once, before four processes would each make them
+    with ProcessPoolExecutor(min(workers, len(names)), initializer=_begin, initargs=(tables_dir, network)) as pool:
         done = list(pool.map(_one, names.items()))
     found, today = {}, None
     for name, was, got, reckoned, held in done:
@@ -310,8 +325,9 @@ def search(only=None, tables_dir=None, workers=4, out=sys.stdout):
     print("today in the twin (release 12's rules, the burn as the stops have it): "
           + ", ".join(f"{words} {today[key]:.2f}" for key, words in SHOWN[3:8]) + f", weak strokes {today['weak']:.1f} a thousand",
           file=out)
+    who = ("network", "networks") if network else ("line in the controller", "lines fitted")
     print("the mixture and the loop's turn as they change, the rest in per cent; weak strokes and the spread reckoned by the "
-          "network over the twin's burns (± over the networks taught without one capture), the rest the twin's own", file=out)
+          f"{who[0]} over the twin's burns (± over the {who[1]} without one capture), the rest the twin's own", file=out)
     print(f"{'':76}" + "".join(f"{k:>12}" for k, _ in SHOWN), file=out)
     for name, row in found.items():
         cells = ""
@@ -376,18 +392,23 @@ def main(argv=None):
     ap.add_argument("--only", nargs="+", help="candidates whose name holds one of these")
     ap.add_argument("--probe", action="store_true", help="the front probe as the stops hold it")
     ap.add_argument("--write", action="store_true", help="keep the answers as lab/calm.json")
+    ap.add_argument("--network", action="store_true", help="the burn's network asked in the line's place, as to 28/12/2026; "
+                                                           "never kept")
     ap.add_argument("--workers", type=int, default=min(os.cpu_count() or 1, 4))
     ap.add_argument("--tables")
     a = ap.parse_args(argv)
     if a.probe:
         probe(a.tables)
         return 0
-    found = search(a.only, a.tables, a.workers)
+    if a.write and (a.network or a.only):
+        raise SystemExit("--write keeps every candidate as the line reckons it: `calm.py --write`")
+    found = search(a.only, a.tables, a.workers, network=a.network)
     if a.write:
         r = lambda v: None if v is None else round(float(v), 2)             # noqa: E731
-        kept = {"what": "docs/proposals.md F15, step 5: rules of the warm idle asked of the twin with the burn's network "
-                        "(lab/calm.py); the mixture's and the turn's change as they are, the rest in per cent, "
-                        "[the change, its doubt over the networks taught without one capture]",
+        kept = {"what": "docs/proposals.md F15, step 5: rules of the warm idle asked of the twin with the burn's scatter by "
+                        "a line in the lambda controller, three numbers fitted to the stops (lab/calm.py; the network "
+                        "asked to 28/12/2026); the mixture's and the turn's change as they are, the rest in per cent, "
+                        "[the change, its doubt over the lines fitted without one capture]",
                 "against": TODAY, "hours_of_the_twin_a_rule": len(SEEDS) * SECONDS / 3600, "today": found.pop("today"),
                 "rules": {name: {k: ([r(v[0]), r(v[1])] if k != "held" else v) for k, v in row.items()}
                           for name, row in found.items()},

@@ -175,6 +175,40 @@ class Teaching(unittest.TestCase):
         self.assertAlmostEqual(burn.ratios(again, g, g["ok"], burn.changed(g, mixture=3.0))[0], spread, delta=0.05)
 
 
+class TheLineInTheNetworksPlace(unittest.TestCase):
+    """`calm.py` asks a line in the controller since 28/12/2026 (`lab/README.md`,
+    *The next round, scored*): as the twin is told a burn by it."""
+
+    @classmethod
+    def setUpClass(cls):
+        import held
+        cls.said = calm.Said(held.Controller((-0.02, -0.34, -0.24)), burn.features(_table()))
+
+    def test_a_per_cent_richer_is_a_third_fewer_weak_strokes_whatever_the_cylinder(self):
+        i = {v: int(np.argmin(np.abs(calm.DEV - v))) for v in (-1.0, 0.0, 1.0)}
+        for c in range(4):
+            self.assertAlmostEqual(self.said.weak[c, i[1.0]] / self.said.weak[c, i[0.0]], np.exp(-0.34), delta=0.03)
+            self.assertAlmostEqual(self.said.weak[c, i[-1.0]] / self.said.weak[c, i[0.0]], np.exp(0.34), delta=0.03)
+
+    def test_a_line_fitted_and_one_without_each_capture(self):
+        t = _table(stops=2)
+        t["capture"][: len(t["t"]) // 2] = 201
+        f = burn.features(t)
+        found = calm.lines(f)
+        self.assertEqual(set(found), {"kept", 200, 201})
+        self.assertEqual(len(found["kept"].slopes), 3)
+
+    def test_the_kept_search_is_the_lines(self):
+        import json
+        with open(calm.KEPT, encoding="utf-8") as fh:
+            kept = json.load(fh)
+        self.assertIn("a line in the lambda controller", kept["what"])
+        self.assertEqual(len(kept["rules"]), 13)
+        for row in kept["rules"].values():                    # richer by a threshold or a hold: fewer weak strokes
+            if row["lam"][0] > 0.1:
+                self.assertLess(row["weak"][0] + row["weak"][1], 0.0)
+
+
 class Search(unittest.TestCase):
     """`calm.py`: what the kept network says of a burn, as the twin is told it."""
 

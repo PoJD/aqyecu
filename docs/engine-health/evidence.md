@@ -1801,7 +1801,10 @@ turn −0.04 ± 0.04 s; no cylinder's roughness moved by more than 0.03.
   release 13's three stops, `140` to `142`, which it never saw, the burn's network says
   no more than a line of three numbers in the controller** (27/12, by rules written
   before the score; *Held to captures they never saw* there): what `calm.py` has it say
-  of a setting's weak strokes chooses no setting.
+  of a setting's weak strokes chooses no setting. **The same on releases 14 and 15**
+  (28/12, `143`–`146`: the network +0.13 ± 0.05 thousandths of a nat a half turn on the
+  weak strokes, the line +0.12), so `calm.py` asks the line from then on: its rows for
+  a threshold are a seventh larger and read the same.
 
 **Release 14's stops** (`143`–`145`, 27/12 night, the image's first evening;
 `aftercapture.py`, `changecheck.py`, `abtest.py --intake 30 45`, the ECU's evaluations

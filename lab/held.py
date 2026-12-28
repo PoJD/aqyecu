@@ -145,6 +145,10 @@ needs the owner's image.
     python lab/held.py air | speed | touch | burn | order [CAPTURE...] [--tables DIR]
     python lab/held.py pull | knock | drive [--write]   # step 7's two parts; drive: both, --write: lab/held-drive.json
     python lab/held.py all [--write]            # every part on its new captures; --write: lab/held.json
+    python lab/held.py next [--write]           # the next round: `NEXT`, by the rules the first score left
+                                                # (A1' against the map read between its points, S3 at a calm
+                                                # idle inside the intake air learnt, B1' by the doubt, B2
+                                                # again); --write: lab/held-next.json
     python lab/held.py speed --developed        # the same reading of the four the models were developed on
 
 `lab/held-drive.json` keeps what `drive --write` found: step 7's score of
@@ -196,6 +200,15 @@ FROZEN = {"air": "efb69d978ffeeeb3e0af7e3f4b594263745871778b1e63820efbca9d92e4ed
           "burn": "52cafaac16b98bce503981b645e54c612ba54fb9be14949af3164f97939ae55b"}
 #: Step 7's: where its score is kept, the captures it is read on, and what
 #: its two models run on (`pull.digest()`, `knock.digest()`).
+#: The next round (`lab/README.md`, *The next round, written before any
+#: capture after `142` is read*): every capture after `142` in which the
+#: engine runs, in the order recorded, none left out for its score.
+NEXT = (143, 144, 145, 146)
+KEPT_NEXT = os.path.join(HERE, "held-next.json")
+#: S3: the cell and its yardstick, the band, how far over it may stand, and
+#: the share of a capture's calm passes there that has to lie inside the
+#: intake air the cell was shown for the capture to be asked.
+S3_CELL, S3_TIMES, S3_SHOWN = "calm 5-30 s", 2.0, 0.90
 KEPT_DRIVE = os.path.join(HERE, "held-drive.json")
 DRIVE = pulllib.HELD
 FROZEN_DRIVE = {"pull": "139260c8845067f79644c5c79899fe50307ac65ba3da5fb723c65804dad15f8b", "knock": "5aa9eb106fffc65502c719fe0a0e02cee869d1c40c62989a2c53afdb83a4120f"}
@@ -250,11 +263,13 @@ def frozen(which):
 
 # --- step 2: the air ------------------------------------------------------------------
 
-def air_rules(found):
+def air_rules(found, rival=None):
     """A1 and A2 on `airnet.held()`'s answer: {"A1": {region: (verdict,
     lower on, voices, the network's pooled 90th percentile, the rival's)},
-    "A2": (verdict, the small one's mean, its range, the larger's mean)}."""
-    rival, net = airnet.MapIntake.name, airnet.Air.name
+    "A2": (verdict, the small one's mean, its range, the larger's mean)}.
+    `rival`: another than the map of cells with the intake air (A1' has
+    the map read between its points)."""
+    rival, net = rival or airnet.MapIntake.name, airnet.Air.name
     a1 = {}
     for region, _, _ in airnet.REGIONS:
         lower, voices = found["lower_on"][region][rival]
@@ -564,6 +579,122 @@ def burn(captures=NEW_BURN, tables_dir=None, out=sys.stdout, learnt_from=None):
     return found
 
 
+# --- the next round ------------------------------------------------------------------------------
+
+def air_next(captures=NEXT, tables_dir=None, out=sys.stdout):
+    """A1': the kept network beside the map read between its points with the
+    intake air, as fitted for the first score (`airnet.later_rivals()`);
+    the rule's words are A1's."""
+    frozen(["air"])
+    models, rows = airnet.later_rivals(tables_dir)
+    rival = models[0]
+    found = airnet.held(captures, tables_dir, 0, out, models=models, rows=rows)
+    found["rival"] = rival.name
+    found["rules"] = {"A1'": air_rules(found, rival.name)["A1"]}
+    print(f"\nA1', the network against {rival.name}:", file=out)
+    for region, (verdict, lower, voices, mine, other) in found["rules"]["A1'"].items():
+        tail = "" if mine is None else f", the 90th percentile over all rows {mine:.1f} against {other:.1f} %"
+        print(f"  {region:14s} {verdict}: the lower median on {lower} of {voices} captures{tail}", file=out)
+    return found
+
+
+def shown_intake(tables_dir=None):
+    """(the lowest, the highest) intake air of the series the cell was taught on, degC."""
+    air = np.concatenate([c["steady"][:, 1] for c in engine.of(engine.learnt_from(), tables_dir)])
+    return float(air.min()), float(air.max())
+
+
+def calm_inside(captures, span, tables_dir=None):
+    """{capture: [the calm passes 5 to 30 s after the speed was given, the
+    compressor off, free and scored; the share of them with the intake air
+    inside `span`]}."""
+    a, b = next((a, b) for band, a, b in BANDS if S3_CELL.endswith(band))
+    out = {}
+    for n in captures:
+        w = engine.windows(crank.of([n], tables_dir), engine.WARM + engine.FREE, engine.FREE)
+        if not len(w["y"]):
+            continue
+        _, asked, kind, since = engine.missed(engine.Nothing(), w)
+        mine = asked[..., 1] & (kind[..., 1] == True) & (kind[..., 2] == False) & (since > a) & (since <= b)   # noqa: E712
+        air = w["steady"][..., 1][mine]
+        out[int(n)] = [int(mine.sum()), round(float(((air >= span[0]) & (air <= span[1])).mean()), 3) if mine.any() else None]
+    return out
+
+
+def calm_rule(by, inside, cell_name, nothing_name):
+    """S3: {capture: (verdict, the cell's median, "nothing changes"', the
+    share of its calm passes inside what the cell was shown)} and "S3":
+    "holds" where the cell is within `S3_TIMES` "nothing changes" on every
+    capture asked, "does not hold" on one that is not, "not asked" with no
+    capture inside. A capture is asked with `LEAST` such passes and
+    `S3_SHOWN` of them inside."""
+    out, asked = {}, []
+    for n in by:
+        passes, share = inside.get(n, [0, None])
+        mine, other = by[n][cell_name][S3_CELL][1], by[n][nothing_name][S3_CELL][1]
+        if passes < LEAST or mine is None:
+            verdict = "too few passes"
+        elif share < S3_SHOWN:
+            verdict = "not asked: outside what it was shown"
+        else:
+            verdict = "within" if mine <= S3_TIMES * other else "over"
+            asked.append(verdict)
+        out[n] = (verdict, mine, other, share)
+    out["S3"] = "not asked" if not asked else "holds" if all(v == "within" for v in asked) else "does not hold"
+    return out
+
+
+def burn_rules_next(net, doubt, line, captures):
+    """B1' and B2, answer by answer: {answer: (B1', B2)} -- B1' a gain over
+    its own doubt on all the captures but one (three at least) and over
+    all; B2 as `burn_rules()` has it."""
+    out, was = {}, burn_rules(net, line, captures)
+    for k, answer in enumerate(burnlib.ANSWERS):
+        over = sum(net[c][k] > doubt[c][k] for c in captures)
+        b1 = over >= len(captures) - 1 and len(captures) >= 3 and net["all"][k] > doubt["all"][k]
+        out[answer] = ("holds" if b1 else "too few captures" if len(captures) < 3 else "does not hold", was[answer][1])
+    return out
+
+
+def next_round(captures=NEXT, tables_dir=None, write=False, out=sys.stdout):
+    """The frozen models on the captures after `142`, by the rules written
+    on 27/12/2026 before any of them was read: A1', S1, S2, S3, B1', B2."""
+    found = {"what": "the kept models on the captures after 142, by the rules written before any was read (lab/held.py next; "
+                     "lab/README.md, The next round)", "frozen": FROZEN, "captures": list(captures)}
+    found["air"] = air_next(captures, tables_dir, out)
+    print(file=out)
+    found["speed"] = speed(captures, tables_dir, out)
+    span = shown_intake(tables_dir)
+    inside = calm_inside(found["speed"]["captures"], span, tables_dir)
+    names = list(next(iter(found["speed"]["by_capture"].values()))) if found["speed"]["by_capture"] else []
+    if names:
+        s3 = calm_rule(found["speed"]["by_capture"], inside, names[2], names[0])
+        found["speed"]["S3"] = {"shown_intake_degC": [round(span[0], 1), round(span[1], 1)], "inside": inside, "rule": s3}
+        print(f"\nS3, the cell's calm idle 5 to 30 s on within {S3_TIMES:.0f} times \"nothing changes\", asked where "
+              f"{100 * S3_SHOWN:.0f} % of a capture's calm passes stand inside the intake air it was shown "
+              f"({span[0]:.0f} to {span[1]:.0f} degC):", file=out)
+        for n in found["speed"]["by_capture"]:
+            verdict, mine, other, share = s3[n]
+            print(f"  {n}: {verdict}" + ("" if mine is None else f" -- the cell {mine:.1f} %, nothing changes {other:.1f} %")
+                  + ("" if share is None else f", {100 * share:.0f} % of {inside[n][0]:,} passes inside"), file=out)
+        print(f"  S3: {s3['S3']}", file=out)
+    print(file=out)
+    found["touch"] = touch(captures, tables_dir, out)
+    print(file=out)
+    found["burn"] = burn(captures, tables_dir, out)
+    b = found["burn"]
+    b["rules_as_first_written"] = b["rules"]
+    b["rules"] = burn_rules_next(b["the network"], b["doubt"], b[Controller.name], b["captures"])
+    for answer, (b1, b2) in b["rules"].items():
+        print(f"B1', B2 for {answer}: {b1}; {b2}", file=out)
+    if write:
+        with open(KEPT_NEXT, "w", encoding="utf-8") as fh:
+            json.dump(found, fh, indent=1)
+            fh.write("\n")
+        print(f"kept: {os.path.relpath(KEPT_NEXT)}, {os.path.getsize(KEPT_NEXT):,} bytes", file=out)
+    return found
+
+
 # --- 142's order, link by link ------------------------------------------------------------------
 
 def told_apart(read, error, rivals):
@@ -839,7 +970,7 @@ def drive(tables_dir=None, write=False, out=sys.stdout):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    ap.add_argument("part", choices=("air", "speed", "touch", "burn", "order", "all", "weights", "pull", "knock", "drive"))
+    ap.add_argument("part", choices=("air", "speed", "touch", "burn", "order", "all", "next", "weights", "pull", "knock", "drive"))
     ap.add_argument("captures", nargs="*", type=int, help="the captures (each part's new ones)")
     ap.add_argument("--developed", action="store_true", help="the four captures the models were developed on")
     ap.add_argument("--starts", type=int, default=6, help="air: the starts of each network")
@@ -860,6 +991,11 @@ def main(argv=None):
             drive(a.tables, a.write)
         else:
             (pull if a.part == "pull" else knock)(named or DRIVE, a.tables)
+        return 0
+    if a.part == "next":
+        if a.write and named:
+            raise SystemExit("--write keeps the whole score of the next round's captures: `held.py next --write`")
+        next_round(named or NEXT, a.tables, a.write)
         return 0
     found = {}
     if a.part in ("air", "all"):

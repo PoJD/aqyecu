@@ -1086,15 +1086,32 @@ hybrid at the peak of a touch it was not chosen on (2.9 % on `140`'s five; the u
 law 3.6, the cell 32). **What did not** — the burn's network on release 13's three stops
 (−0.09, +0.01, +0.01 thousandths of a nat a half turn where the left-out captures had
 +0.35, +0.25, +0.26; a line of three numbers in the controller has more on all three):
-`calm.py`'s rows that lean on it are read with nought and the line beside them and choose
-no setting; the cell at release 13's hot calm idle (6.2 and 8.3 % off for the 0.8 of
+`calm.py`'s rows that lean on it choose no setting, and are the line's from 28/12 (below); the cell at release 13's hot calm idle (6.2 and 8.3 % off for the 0.8 of
 "nothing changes"; the written law 2.5 and 3.1); and step 3's 11 % in the lively passes
 after five seconds, which one capture alone can speak for. **So, before a larger network
 of the engine**: what it has to beat is written first, on these passes — the cell in the
 first five seconds, the hybrid at a touch's peak, the law at a calm idle — and it is
-scored on captures after its own weights (`lab/README.md`, *The next round*). The closed
-loop on `140`'s touches, `desk.py touch IMAGE 140`, is the check not yet run: it wants the
-owner's image.
+scored on captures after its own weights (`lab/README.md`, *The next round*).
+
+**The next round, and the closed loop on `140`** (28/12, `lab/held-next.json`;
+`lab/README.md`, *The next round, scored*): the same weights on `143`–`146`, releases 14
+and 15, by the rules the first score left. **The air does not hold against the fairer
+rival** — a map of the same inputs read between its points has 2.1 % at the idle for the
+network's 2.4, and is the lower on every capture. **The cell holds where it held, and is
+found out where the stop is calm and long**: at a calm idle it gains from 5 to 30 s on
+three captures of four (0.65 % for 0.78), and on `143`, wholly inside the intake air it
+learnt, it is 21 % off for the 3.0 of "nothing changes" — S3, written for that, does not
+hold. **The hybrid at a touch's peak holds** (ten touches, 2.6 %; the law alone 4.0, the
+cell 30). **The burn's network is no better than the line again** (the weak strokes
++0.13 ± 0.05 thousandths of a nat a half turn, the line +0.12): by the rule written
+before, `calm.py` asks the line from now on — its thirteen rows change by a seventh and
+none changes its reading. **`140`'s five touches under release 13's own program**
+(`desk.py touch IMAGE 140`, the owner's image at the desk): the peak 8.1 % off with the
+burn learnt, 10.6 % with the twin's own engine, the lowest speed after 18 rpm under and
+17 over the car's — the program catches the fall as the car did; the peak is a tenth
+off on touches nothing was chosen on, where `134`'s had 3.4 %. **What the round after
+is**: the same rules on the captures after `146`, until three have a voice in the lively
+cells.
 
 **What there is to learn from** (*measured*, `test/fixtures/summary.json`): 25.9
 million frames of 0x280 in 135 captures, some 76 hours at `135`'s 94 caught a second;

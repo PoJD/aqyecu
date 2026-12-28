@@ -165,6 +165,56 @@ class ToldApart(unittest.TestCase):
         self.assertEqual(held.told_apart(1.0, 2.0, {"a": 0.0, "b": 1.5})[1], [])
 
 
+class TheNextRoundsRules(unittest.TestCase):
+    """A1', S3 and B1', as `lab/README.md` wrote them before a capture
+    after `142` was read."""
+
+    def test_a1_has_the_map_read_between_its_points_for_a_rival(self):
+        rival, net = airnet.MapLines.name, airnet.Air.name
+        found = {"lower_on": {r: {rival: [3, 4]} for r, _, _ in airnet.REGIONS},
+                 "pooled": {r: {net: [9, 2.0, 5.0], rival: [9, 3.0, 6.0]} for r, _, _ in airnet.REGIONS}}
+        self.assertEqual(held.air_rules(found, rival)["A1"]["idle"][0], "stands")
+        found["lower_on"]["idle"][rival] = [2, 4]
+        self.assertEqual(held.air_rules(found, rival)["A1"]["idle"][0], "does not stand")
+        self.assertNotIn("A2", held.air_rules(found, rival))             # settled: the 41 weights stay
+
+    def by(self, cell, nothing):
+        return {n: {"cell": {held.S3_CELL: [900, c, 9.0]}, "nothing": {held.S3_CELL: [900, o, 9.0]}}
+                for n, (c, o) in enumerate(zip(cell, nothing), 1)}
+
+    def test_s3_within_twice_nothing_changes_where_it_was_shown(self):
+        inside = {1: [900, 1.0], 2: [900, 0.95], 3: [900, 0.2]}
+        got = held.calm_rule(self.by((1.5, 1.6, 8.0), (0.8, 0.8, 0.8)), inside, "cell", "nothing")
+        self.assertEqual(got["S3"], "holds")                             # the third is hot and not asked
+        self.assertEqual(got[1][0], "within")
+        self.assertTrue(got[3][0].startswith("not asked"))
+        got = held.calm_rule(self.by((1.5, 1.7, 8.0), (0.8, 0.8, 0.8)), inside, "cell", "nothing")
+        self.assertEqual((got["S3"], got[2][0]), ("does not hold", "over"))
+
+    def test_s3_is_not_asked_with_no_capture_inside(self):
+        got = held.calm_rule(self.by((9.0,), (0.8,)), {1: [900, 0.5]}, "cell", "nothing")
+        self.assertEqual(got["S3"], "not asked")
+        got = held.calm_rule(self.by((9.0,), (0.8,)), {1: [200, 1.0]}, "cell", "nothing")
+        self.assertEqual((got["S3"], got[1][0]), ("not asked", "too few passes"))
+
+    def test_b1_wants_a_gain_over_its_own_doubt(self):
+        net = {1: [0.4, 0.01, 0.3], 2: [0.5, 0.02, -0.1], 3: [-0.1, 0.01, 0.3], "all": [0.3, 0.01, 0.2]}
+        doubt = {c: [0.2, 0.03, 0.1] for c in net}
+        line = {c: [0.0, 0.0, 0.5] for c in net}
+        got = held.burn_rules_next(net, doubt, line, [1, 2, 3])
+        self.assertEqual(got["spread"], ("holds", "worth its weights"))
+        self.assertEqual(got["weak"][0], "does not hold")                # over nought, inside its doubt: no finding
+        self.assertEqual(got["fall"], ("holds", "no more than the line"))
+        self.assertEqual(held.burn_rules_next(net, doubt, line, [1, 2])["spread"][0], "too few captures")
+
+    def test_the_captures_are_every_one_after_142_with_an_engine_running(self):
+        self.assertEqual(held.NEXT, (143, 144, 145, 146))
+        self.assertFalse(set(held.NEXT) & set(held.NEW))
+        with open(burn.KEPT, encoding="utf-8") as fh:
+            self.assertFalse(set(held.NEXT) & set(json.load(fh)["learnt_from"]))
+        self.assertFalse(set(held.NEXT) & set(engine.learnt_from()))
+
+
 class TheScore(unittest.TestCase):
     """`lab/held.json`: the score of the weights as frozen, on the captures
     named, and its verdicts those of the rules on its own figures."""
@@ -214,6 +264,53 @@ class TheScore(unittest.TestCase):
         self.assertEqual(late["rival"], airnet.MapLines.name)
         self.assertNotIn(airnet.MapLines.name, self.kept["air"]["pooled"]["all"])
         self.assertNotIn(airnet.MapLines.name, json.dumps(self.kept["air"]["rules"]))
+
+
+class TheNextScore(unittest.TestCase):
+    """`lab/held-next.json`: the frozen weights on the captures after `142`,
+    its verdicts those of the rules on its own figures."""
+
+    @classmethod
+    def setUpClass(cls):
+        with open(held.KEPT_NEXT, encoding="utf-8") as fh:
+            cls.kept = json.load(fh)
+
+    def test_it_is_the_frozen_weights_score_on_the_captures_named(self):
+        k = self.kept
+        self.assertEqual(k["frozen"], held.FROZEN)
+        self.assertEqual(k["frozen"], held.weights())
+        self.assertEqual(tuple(k["captures"]), held.NEXT)
+        self.assertEqual(tuple(k["air"]["captures"]) if "captures" in k["air"] else held.NEXT, held.NEXT)
+        self.assertEqual(tuple(k["speed"]["captures"]), held.NEXT)
+        self.assertTrue(set(k["burn"]["captures"]) <= set(held.NEXT))
+
+    def test_the_airs_rival_is_the_map_read_between_its_points(self):
+        air = self.kept["air"]
+        self.assertEqual(air["rival"], airnet.MapLines.name)
+        again = held.air_rules(air, air["rival"])["A1"]
+        self.assertEqual({r: list(v) for r, v in again.items()}, air["rules"]["A1'"])
+
+    def test_the_speeds_verdicts_are_the_rules_on_its_figures(self):
+        speed = self.kept["speed"]
+        for cell, pairs in speed["rules"].items():
+            for pair, verdict in pairs.items():
+                a, b = pair.split(" | ")
+                self.assertEqual(list(held.gains(speed["by_capture"], speed["pooled"], a, b, cell)), verdict, (cell, pair))
+        s3 = speed["S3"]
+        again = held.calm_rule(speed["by_capture"], s3["inside"], "the cell, taught running free", "nothing changes")
+        self.assertEqual({k: (list(v) if isinstance(v, tuple) else v) for k, v in again.items()}, s3["rule"])
+
+    def test_the_burns_verdicts_are_the_rules_on_its_figures(self):
+        b = self.kept["burn"]
+        again = held.burn_rules_next(b["the network"], b["doubt"], b[held.Controller.name], [str(c) for c in b["captures"]])
+        self.assertEqual({k: list(v) for k, v in again.items()}, b["rules"])
+
+    def test_the_touches_verdict(self):
+        t = self.kept["touch"]
+        miss = t["peak_miss_pct"]
+        hybrid = miss["the crank's law, the burn learnt"]
+        holds = t["touches"] >= held.TOUCHES and all(hybrid < v for k, v in miss.items() if k != "the crank's law, the burn learnt")
+        self.assertEqual(t["S2"], "holds" if holds else "does not hold")
 
 
 class Drive(unittest.TestCase):
