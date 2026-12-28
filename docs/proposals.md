@@ -304,6 +304,13 @@ controller carried lean into the pull (**S32 reopened for it** at his word; **C7
 what the ECU could do about it, written at his asking; `tipinscan.py` reads it now);
 and three NO GOs of `firstlook.py` that were the tool's, mended the same day.
 
+**Read at the desk, 28/12** (*the owner*: do the closed throttle's states in ordinary
+driving spoil the two lambda cells, and send the idle's below nought?). **No** — the
+flag is in neither cell's rule, and the captures from `90` bear the code out
+(`engine-health/lambda-adaptation.md`, *Where each cell learns, and the closed
+throttle's flag*). **No change of the ECU comes of it**; **F25** is new of it (the two
+cells read as what the engine needs), and C28, declined, has its note.
+
 **Read against what is sold** (*the owner*, 22/12 night: the converter,
 the display and the ECU's images held against the vent gauges, trip
 computers, tuners' handhelds and dashes that are bought, for anything
@@ -905,6 +912,42 @@ not stepping, and those two weigh most in that rule — and the same 31 pairs th
   tested (`orders_read(rule="both")`). **Before the next order is run is the time**, as
   it was for F19.
 
+### F25. The two lambda cells read as what the engine needs
+
+*New 28/12*, from the owner's question whether the closed throttle's flag spoils the
+idle's adaptation (`engine-health/lambda-adaptation.md`, *Where each cell learns*). It
+does not; but **Adapt1 and Adapt2 are not the engine's two needs**. The part-load cell
+ends a drive where the drive's air left it — +8.2 after a calm one at 11–14 g/s, +4.7
+after 18 and over —, starts at nought after every write, and the idle cell answers it
+at the next stop (r −0.80). Read alone, each moves by two to four points with nothing
+changed in the engine, and O2's and O3's readings had to be told apart by hand. The
+question has now been asked of the frames three times, each by scratch scripts not
+kept (22/12, 24/12, 28/12).
+
+- **What it would be**: the third scratch script kept, as a part of
+  `tools/enginemap.py` — which prints the controller by cell beside 032 since 28/12
+  (F9) and is run with every capture: **the idle's own need** at the end of every
+  warm stop (the controller times the part-load cell, plus the idle cell), **the need
+  off the idle by the air** (the same with the idle cell's term at its share there;
+  four bands, the pedal steady), every step of either cell with where it was made,
+  and a step outside the code's ranges said aloud. Its two figures a series in
+  `changecheck.py`'s rows (`map_need_idle`, `map_need_part` at 10–19 g/s); and
+  `displaylog.py compare` printing Adapt1 + Adapt2 beside the two, for the drives
+  with no capture.
+- **What it would bring**: `lambda-adaptation.md`'s record (T2) kept on a figure that
+  is the engine's — a rich idle of a day (M1's kind) shows as the idle's need
+  falling, and is no longer mixed with a motorway that only brought the part-load
+  cell down; a trend of the need off the idle by the same flow, drive to drive,
+  where today's "+5 to +8.6" is mostly the drive's load.
+- **Against**: no quieter figure — at 45 warm stops the idle's need scatters by 1.6
+  points where the idle cell alone does by 1.7; what it buys is meaning, not a
+  smaller spread. The display's sum has no controller in it, so it holds only after
+  a minute of warm idle. And nothing but the diagnosis reads the cells: no fault is
+  near, on either reading.
+- **Cost**: an evening — the ranges are in `ecu/README.md` (*Where each cell
+  learns*) and the reading is `enginemap.py`'s own; a test on two captures, the two
+  keys in `changecheck.py` and their rows read once over `90` on.
+
 ### F15. A learnt engine beside the fitted one — neural networks on the recordings
 
 *New 25/12 (the owner: machine learning, or a small language model of his own, tried
@@ -1442,6 +1485,19 @@ none is worth finding again:
   zero — P0171 at a real +11.7 % for +17.2, P0172 at −22.7 for −17.2 —
   with 032 reading a healthy 0 / 0 to anyone who does not know of the
   shift, and the injection's constant not traced to every consumer).
+  **Added 28/12, with its verdict left as it is** (the two cells read
+  against the closed throttle's flag, `engine-health/lambda-adaptation.md`,
+  *Where each cell learns*): "moves no fuel anywhere" holds with the loop
+  closed, and there is one place it does not reach — the idle cell's
+  term still takes 0.2 to 0.6 of its per cent at 4.7 to 14 g/s of air,
+  which the loop gives back there (+1.8 % at a released pedal) and is
+  short while the loop is open, the second after an overrun's cut and
+  the cold minute; and about a point of each cell is the other's echo.
+  The one change that would end that is this item's idle half — the
+  idle's four some 3 % down, 524 to about 508, which puts cylinder 2
+  under the trim's floor of 124 — and what it would buy is a point of
+  032 and some 2 % of fuel in those open seconds: **still small, not
+  proposed again.**
 - **mfd15's `odss.py` checking that the display's values make sense** (was
   F13, a few minutes of 24/12) — dropped by the owner: the script sees the
   configuration alone, not a value (oDSS shows those on its paid Live Log).

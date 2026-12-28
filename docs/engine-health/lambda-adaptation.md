@@ -138,6 +138,37 @@ converter is out there, and what the rear loop steers by in a long stop is the r
 exhaust's mean, not a converter's. No reading here is changed by it and no cause's
 weight; it is noted for the rear loop's term at the idle.
 
+**Read at the desk, 28/12 — the two cells against the closed throttle's flag**
+(*the owner's question*: is the idle cell negative, and are the two cells
+scattered, because the flag's many turns in ordinary driving spoil what the idle
+cell learns; the cells and the controller on the frames of `90`–`146`, 57
+captures, 23 hours of running; *What 032 is, and how it learns*, *Where each cell
+learns*; scratch scripts, not kept). **No — the flag teaches neither cell.** *In
+the code* the range a cell learns in is set by engine speed, air and load and by
+nothing of the throttle: the idle cell under 1,200 rpm and 5.5 g/s, the part-load
+cell from 6.9 g/s with the load `A6` at 32 and over, both only warm, with the loop
+closed 1.3 s, not at full load. *On the car* the flag stood set through 38 % of
+the driving (186 of 496 minutes, 26 turns a minute), and with it set over 1,200
+rpm the idle cell cannot learn and the part-load cell could in 13 minutes of 152;
+**of the idle cell's 215 steps 188 were made standing and 27 rolling to a stop
+under 1,160 rpm, none above**; and the part-load cell is taught the same need
+within 5 s of a turn (+4.3 %) as away from one (+4.9). **What scatters the two is
+their own arithmetic**: the part-load cell starts at nought after every write and
+clearing, and is then taught up under 19 g/s of air and down from there (once
+learnt 110 steps up and 40 down, against 8 and 26) — a drive at 11–14 g/s ends
+near +8.2, one at 18 and over near +4.7; **the idle cell answers it at the next
+stop** (r −0.80 over 45 warm stops' ends, 0.57 of a point for a point); and **a
+point of each is the other's echo** — the idle cell's term still takes a fifth to
+six tenths of its per cent at 4.7 to 14 g/s, the loop gives that back and the
+part-load cell learns it: by the needs measured −3.7 / +4.7 would do where −4.6 /
++5.6 stand. **The engine's own need is +3.4 to +5.7 % at every flow from 4.7 g/s
+up and +1.0 at the standing idle alone** — no mass a second that fades with the
+flow; 2.3 of those points are the image's own idle fuel (528 for the factory's
+516; 1.5 on releases 14 and 15). Of O2's and O3's examples two are the part-load
+cell's doing by the two cells' sum (25–26/11, 12/11's evening) and three the
+idle's own (12/11's morning, 15/11, 11/11). **No cause's rank moved**; whether O3
+is weighed again on it is the owner's.
+
 **Read at the desk, 24/12 — the need by the air's flow, and the loop itself**
 (the captures `91`–`132`; *measured*, scratch scripts). **What the part-load cell
 holds is one error of gain off the idle**, +4.5 to +6.5 % alike from 4 to 50 g/s
@@ -442,7 +473,8 @@ move the idle cell**, as neither earth point nor the meter's plug did
 **Next**: 032 at the end of every drive — the display's photographs
 since 19/12, no VCDS session for it — **each reading set beside the
 drive before it** (cold starts that day, minutes of oil above 90 °C,
-the last warm idle's length; T2) — the one record that reads M1
+the last warm idle's length; T2) **and read as the two cells together**
+(28/12: the idle's own need) — the one record that reads M1
 against M2 with nothing new to do; the image in the ECU and its next
 drive are `plan.md` Part 1, *Next*. `first3` left the plan 17/12. Then
 **the breather test** (`open.md`, *Kept for later*, 8ag; *Tests*, T1)
@@ -494,10 +526,15 @@ kept*):
   between readings is nothing.
 - **The part-load cell learns first**, to +3.9 to +4.7 within the first
   minutes of part load, **before the idle cell has moved at all** — its
-  positive is its own, not a reflex of the idle cell's negative.
+  positive is its own, not a reflex of the idle cell's negative (**28/12**:
+  all but about a point of it — what the idle cell's term takes at a light
+  load the part-load cell gives back, *Where each cell learns*).
 - **The idle cell learns only at a warm idle**: its first step on 17/11
   at a coolant of 81 °C; then a step every 8–16 s while the live
   regulation stands rich, three to four steps in under a minute (8k, 8n).
+  **By the code** (28/12): under 1,200 rpm and 5.5 g/s of air with the
+  coolant over 69 °C — standing or rolling to a stop alike, 27 of 215
+  steps rolling (*Where each cell learns*).
 - **Once learnt, the live regulation is flat**: 001's lambda at warm
   idle −0.3 to −0.7 % in 25 logs, 0 ± 0.5 off idle at every speed band
   to 3,000 rpm; the first minute of a stop often −1 to −2.3 %.
@@ -572,7 +609,10 @@ kept*):
 - **The need by the air's flow** (24/12, *measured* on `97`–`132`, warm, the loop
   closed, the pedal steady; scratch scripts). Off the idle the controller times
   the part-load cell is +5.6 / 5.6 / 5.9 / 6.4 / 6.5 / 5.1 / 4.5 / 4.6 % in eight
-  bands from 4 to 50 g/s: **one error of gain, no curve**. Without the cells,
+  bands from 4 to 50 g/s: **one error of gain, no curve** (**28/12**: that
+  product leaves out the idle cell's own term, which still takes a tenth to six
+  tenths of its per cent off the idle; with it the engine's need is +3.8 to +5.7
+  under 19 g/s and +3.4 to +3.8 above — the next bullet). Without the cells,
   **the ECU's own air over its own fuel count at λ 1** (petrol at 0.745 kg/l):
 
   | | drives | air to fuel | more fuel than 14.7 asks for |
@@ -588,6 +628,91 @@ kept*):
   than the rest stays this file's question**, and every cause below would read so.
   **Not shown to have grown** (*this said from +4 since November*): the part-load
   cell read +2.3 to +8.6 through November too.
+- **Where each cell learns, and the closed throttle's flag** (28/12, *the owner's
+  question*: is the idle cell negative, and are both cells scattered, because the
+  flag's turns in ordinary driving — the "idle states" at a light or released pedal
+  — spoil what the idle cell learns; *measured* on the frames of `90`–`146`, 57
+  captures, 1,365 minutes of running, 496 of them driving; scratch scripts, not
+  kept; the code in `ecu/README.md`, *The lambda controller*, *Where each cell
+  learns*).
+  - **The ranges are the code's, and the flag is in neither.** The idle cell
+    learns **under 1,200 rpm with the air under 5.54 g/s**; the part-load cell
+    **from 6.93 g/s with the load `A6` at 32 and over**; between them nothing
+    learns. Both only with the coolant over 69 °C, the loop closed for 1.3 s
+    running, the intake air at 65 °C or under, not at full load and not in the
+    venting valve's test. The idle switch (`88` bit 1) is asked nowhere in it.
+    **Held on the car**: 202 of the idle cell's 205 steps with the air on the
+    frames and 247 of the part-load cell's 252 lie inside those ranges, the rest
+    at an edge a frame apart.
+  - **The flag's states teach next to nothing.** The flag stood set through 186
+    of the 496 minutes of driving, 12,344 turns, 26 a minute. With it set at 1,200
+    rpm and over (152 minutes) the idle cell cannot learn; the part-load cell
+    could in 13 of them (a pedal held at the switch with the air over 6.9 g/s) and
+    was taught +4.5 % there, as everywhere; in 24 the loop was closed in neither
+    range, and in 116 the gate was shut — the overrun's cut and the second after
+    it.
+  - **The idle cell's steps**: 215 in all, net −68 points (the learning
+    back after fourteen resets among them). **188 standing** (130 down, 58 up, −56 points);
+    **27 with the car rolling** (21 down, 6 up, −12 points), every one at 740 to
+    1,160 rpm and 1 to 32 km/h, the pedal released — the last metres to a stop.
+    Rolling in its range the engine needs +0.6 % against the standing idle's
+    +1.0 (27 minutes against 793): nothing. **The first quarter of a minute after
+    the pedal's release reads 1.0 to 1.4 points richer**, rolling or standing
+    (O5): at stops of half a minute that is half a point of the cell, under one
+    step of the display.
+  - **The part-load cell's steps**: 275. **A turn of the flag does not inflate
+    it**: in its range the need within 5 s of a turn is +4.3 % (74 minutes), away
+    from one +4.9 (137); the controller does stand +0.5 to +1.0 % there after a
+    turn, but that is the light load, not the turn (below) — at the same air the
+    steps near a turn go up no more often than the others.
+  - **The need by the air, with the idle cell's own term counted** — the
+    controller times the factor, plus the term at its share of the fuel there (the
+    idle's air over the air: a mass a second), steady, the flag clear and 5 s from
+    a turn; the last two rows the released pedal over 1,200 rpm with the loop
+    closed:
+
+    | the air | minutes | the term's share | the controller | the need |
+    |---|---|---|---|---|
+    | 2.8 g/s, the standing idle | 783 | 1.00 | 0.0 % | **+1.0 %** |
+    | 8.7–10.4 | 6 | 0.30 | +0.1 | +3.8 |
+    | 10.4–13.9 | 52 | 0.23 | 0.0 | +5.3 |
+    | 13.9–19 | 39 | 0.18 | +0.3 | +5.7 |
+    | 19–26 | 21 | 0.13 | −0.1 | +3.8 |
+    | 26–36 | 14 | 0.09 | −0.4 | +3.4 |
+    | 36 and over | 5 | 0.07 | −0.5 | +3.6 |
+    | 4.7, the pedal released, driving | 6 | 0.61 | +1.9 | +4.6 |
+    | 6.2, the same | 11 | 0.46 | +1.8 | +4.9 |
+
+    **Everything off the idle needs +3.4 to +5.7 % of the image's fuel, down to
+    4.7 g/s; the standing idle alone +1.0.** A mass a second that makes the idle
+    3.7 points richer would leave +2.4 to +3.0 at 4.7 to 6.2 g/s; +4.6 and +4.9
+    stand there (*measured* at a released pedal, the closing's own fuel in it, so
+    to a point). The low need is the idle's own — and **2.3 of its 3.7 points are
+    the image's idle fuel**, the four's sum 528 for the factory's 516 (above).
+  - **So the two cells cannot both rest, and each carries about a point of the
+    other** (*reasoned* on those figures). The term that makes the idle right
+    takes 0.2 to 0.6 of its per cent at 4.7 to 14 g/s, where nothing asks for it;
+    the loop gives it back (the +1.9 and +1.8 above; +1.0 to +2.2 at the light
+    cruise, 22/12) and the part-load cell, learning from 6.9 g/s, takes a share of
+    it up — which the idle cell then takes back at the idle. With the need off the
+    idle at +4.7 in the part-load cell's range, the idle's at +1.0 and the term's
+    mean share there 0.20, the two settle at **−4.6 / +5.6; −3.7 / +4.7 would do
+    without the echo** — the first is what the stops read.
+  - **What scatters the part-load cell is where the drive was driven, and the
+    reset** — not the flag. Once learnt it stepped **up 110 times and down 40
+    under 19 g/s, up 8 and down 26 from there**: a light pedal lifts it, the
+    motorway and the pulls bring it down (`91`: +1.6 to +3.1 at 4,000 rpm, back at
+    +4.7 to +5.5 at part load). Over the 19 drives that began learnt it ended at
+    **+8.2 after 11–14 g/s, +7.0 after 14–18, +4.7 after 18 and over** (medians;
+    r −0.64 against the mean air in its range), and **lower, not higher, the more
+    the flag turned** (rank −0.64; the calm cruises of the 23/12 search, 3 to 10
+    turns a minute, hold the highest). And every write and clearing puts it at
+    nought: fourteen times in these 57 captures.
+  - **What scatters the idle cell is mostly the part-load cell**: at the ends of
+    45 warm stops of three minutes and more **r −0.80, 0.57 of a point for a
+    point**; the three together — the idle's own need — +1.3 % (the middle half
+    +0.2 to +2.4). In *The readings* the same sum tells two kinds of swing apart
+    (O2, O3).
 
 ---
 
@@ -721,7 +846,13 @@ the same day from zero (12/11); −1.6 one night and −6.3 the next
 morning (25–26/11). The live regulation sits within a point of zero
 once the cell has learnt (*How it learns*), so the swing is in what the
 engine needs, not in the learning (*measured*; 25/11: the cell −2.3 and
-the live −0.4 over 28 minutes, the need about −2.7).
+the live −0.4 over 28 minutes, the need about −2.7). **Read 28/12 with the
+part-load cell beside it** (*Where each cell learns*: the idle's own need is
+the two cells together): 12/11's morning is the idle's — −14.8 / +2.3, the
+two together −12.5, +1.6 after the brisk drive; **25–26/11's five points
+are not** — −1.6 / +3.9 the night after a reset and −6.3 / +7.8 the next
+morning, the two together +2.3 and +1.5: the part-load cell learnt back
+over the three drives between and the idle cell answered it.
 
 **O3 — hot running takes it towards zero, cold short gentle driving
 away from it.** For: 25/11 (−1.6 after the longest warm idle and a
@@ -737,7 +868,18 @@ stop); `58` −6.3 → −6.3 over 43 minutes of hot idle on the day of three
 frosty cold starts; `first1` −1.6 → −2.3 over 28.7 minutes after the
 garage's reset. *Reasoned*: a pattern in about a dozen drives, not
 measured against a logged history of each day's driving — which the MFD
-drives lack.
+drives lack. **28/12, the same direction by arithmetic** (*Where each cell
+learns*): the part-load cell is taught down from 19 g/s of air and up
+under it and the idle cell answers it at the next stop, so a motorway or
+brisk drive takes the idle cell towards zero and gentle driving away from
+it with nothing changed in the engine — by 2 to 3 points at most. By the
+two cells together, the idle's own need: **the idle's** on 12/11 (−12.5 →
++1.6), 15/11 (−3.9 after the gentle drive, +0.8 after the motorway and the
+stop) and 11/11 (two steps); **the part-load cell's** on 12/11's evening
+(−7.0 / +8.6 → −4.7 / +6.3, +1.6 before and after), 26/11 (+1.5, +0.8) and
+`60`–`62` (+2.3, +2.3, +3.1, +2.3). Since 19/12 every long hot stop's rise
+(`108`, `135`, `141`–`142`) came with the part-load cell unmoved: those are
+the idle's.
 
 **O4 — the split.** The part-load cell is positive on every reading
 (+2.3 to +8.6) and learns first. Across the readings the two go weakly
@@ -748,10 +890,16 @@ high side of normal. **In the code the part-load cell is applied at the
 idle too** (22/12, *What 032 is, and how it learns*): a positive
 part-load cell makes the idle cell negative by itself, and on the
 frames since 19/12 that is the whole of it — the two together at the
-warm idle +1.0 %.
+warm idle +1.0 %. **And the other way round** (28/12, *Where each cell
+learns*): the idle cell's term takes fuel at a light load too, the
+part-load cell learns that back, and about a point of each cell is the
+other's echo; at 45 warm stops' ends on the frames the two go together at
+r −0.80.
 
 **O5 — the stop's first minute is richer** (−1 to −2.3 % live, then
 −0.3 to −0.7), fading in a minute or two (*measured*, 25 logs; small).
+On the frames (28/12): 1.0 to 1.4 points for the first quarter of a minute
+after the pedal's release, the car still rolling or stopped.
 
 **O6 — P0172 once** (24/10, `refuted.md` D24 (S19)), never since; the idle cell
 reached −14.8 on 12/11 with no code (VW's −10 is the specification, not
@@ -875,7 +1023,9 @@ was ranked on readings in which the idle was — 1 to 3 % in November, ten
 on 12/11. On the frames since 19/12 the idle needs +1.0 % of the image's
 fuel and the idle cell only takes back the part-load cell; **what none
 of the six explains is the part-load cell's own +5 to +8.6** (24/12: one error
-of gain, some of it petrol's own oxygen, *reasoned*). The table
+of gain, some of it petrol's own oxygen, *reasoned*; 28/12: +3.4 to +5.7 of it
+is the engine's need off the idle, the rest the idle cell's term given back and
+where the drive was driven — *Where each cell learns*). The table
 and its order stand as they were agreed; whether they are re-read on
 this is the owner's.
 
@@ -932,6 +1082,17 @@ fuel**. Short cold trips fill the oil, a long hot drive empties it.
   also a path to the intake manifold is not in this repository.
 - Against O3 on 26/11 afternoon, `58` and `first1` (O3).
 - O4: M1 makes the idle cell, not the part-load cell's positive.
+- **28/12, the shape on the frames** (*Where each cell learns*): fuel
+  from the oil is a mass a second and would fade with the flow as the
+  idle cell's term does; since 19/12 the engine needs +4.6 to +4.9 % at
+  4.7 to 6.2 g/s with the pedal released against +1.0 standing, where
+  such a mass would leave +2.4 to +3.0 — the low need is the standing
+  idle's alone, and 2.3 of its 3.7 points are the image's idle fuel.
+  **On these captures there is no room for more than a point of it**
+  (*reasoned*; M2's and M6's offset of the air is the same shape, and
+  the same holds). It says nothing of November, when the idle was rich
+  (12/11's −12.5 for the two cells together), and **part of O3 is the
+  cells' arithmetic** (O3): the rank is the owner's to weigh.
 
 **Where the fuel comes from, and whether it is a fault** (28/11, *the
 owner's question*; *general*): a cold engine is run rich, and fuel
@@ -1153,6 +1314,13 @@ need by the air's flow*); the idle's flow, where this claim has its error, stand
 - **Oil burnt past the valve stems** (`evidence.md` H18) as fuel: about a
   millimetre a week on the stick, a thousandth of the fuel (*reasoned*)
   — too small to show.
+- **The closed throttle's flag in ordinary driving** (28/12, *the owner's
+  question*: the idle cell spoilt by the "idle states" at a light or
+  released pedal) — the flag is in neither cell's range in the code, the
+  idle cell never stepped over 1,160 rpm in 215 steps, and the part-load
+  cell is taught the same need near a turn as away from one (*What 032
+  is, and how it learns*, *Where each cell learns*). What the question
+  did find is the two cells' own arithmetic, in the same place.
 
 ---
 
@@ -1174,7 +1342,9 @@ need by the air's flow*); the idle's flow, where this claim has its error, stand
   *Next*; otherwise no new step: `open.md`, *Routine*, 8f's readings,
   with that day's cold starts, the minutes of oil above 90 °C, the
   last warm idle's length and **the tank's level** (O7) written beside
-  each).
+  each). **Read as the two cells together** (28/12, *Where each cell
+  learns*): Adapt1 plus Adapt2 at the end of a warm idle is the idle's
+  own need; either alone moves with where the drive was driven.
 - **T3 — the extremes on purpose**, when the drives allow: 032 after a
   long motorway drive with a warm idle at the end, and after a week of
   short trips.
