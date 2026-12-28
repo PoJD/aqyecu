@@ -61,6 +61,7 @@ python lab/road.py                          # the engine's torque in gear off th
 python lab/road.py --spark                  # what a degree of spark would seem to be worth there, and why it is not
 python lab/pulls.py [CAPTURE...] [--fuel]   # the drive in half seconds from `90` on: its pulls, what each cylinder was fed at full throttle
 python lab/pull.py teach | curve | weigh CAPTURE... | go CAPTURE   # the torque at full throttle learnt on the road, a pull let go on it
+python lab/slope.py PHONE_DIR... --captures NN... [--each]   # the road's slope under a pull from a phone's GPS and barometer, and the pulls weighed with it; the recording is the owner's, in no repository
 python lab/knock.py rows | teach             # the knock at full throttle as a rate: the seconds and knocks there are, the models
 python lab/knock.py limit [--intake C...]   # the spark at his limit through a pull, each cylinder's own limit beside it
 python lab/knock.py ask --rpm 5000 --spark 22 --intake 15   # the knocks a 10 s there and the retard they are, and whether the rows hold it
@@ -1196,6 +1197,69 @@ air, are in the plan (`docs/engine-health/plan.md`, *Release 16*, step 8; what t
 wind leaves of them is in its Part 2).
 
 `test_road.py` holds the rows and the torque to a drive made up.
+
+## The road's slope from a phone (`slope.py`)
+
+*The owner*, 28/12/2026: the coast-downs of `docs/engine-health/plan.md` were not
+driven for the wind, and a phone recorded GPS and its barometer through the night's
+search for the spark instead — three recordings of a sensor logger, a second a row,
+over `148` to `154`. **The recording is his and is in no repository**: it holds where
+he drives. `slope.py` reads its time, speed, height and heading and never the place,
+and prints none of them by place; a directory of it is given on the command line and
+left where it is.
+
+**What `road.py` could not know.** In gear the car is the engine's scale, and the
+scale's zero is the road: one per cent of slope is the car's weight on it, 11.5 Nm at
+the crank in 5th and 9.3 in 4th. `road.py` takes the road as level and says so; a
+drive parts from the next by 4 to 9 Nm for it.
+
+**How it is read.**
+- **The two clocks by the speed**: the phone's speed is slid along the bus's road
+  speed for the shift and the scale that fit best (`lag()`), a capture at a time —
+  **the phone's clock 3.1 to 3.2 s ahead of the laptop's on all seven**, to 0.4 to 2
+  km/h between them. **GPS reads 1.3 to 1.45 % more speed than the bus**: the road
+  speed of 0x1A0 is that much low (*measured*; the tyres' own figure, not a fault),
+  and with it every acceleration `road.py` weighs.
+- **The height by the barometer**, which is smooth where GPS height wanders — **but
+  the cabin's pressure falls with the speed squared**: beside GPS height, and beside
+  the same place passed at another speed, it reads **7.6, 7.8 and 8.3 m higher at 144
+  km/h** than standing on the three recordings (`cabin()`: a fit of the difference on
+  the speed squared and a slow drift of the weather). Left in, a pull — which is the
+  car gaining speed — reads as a hill: `test_slope.py` holds that. Taken out, the
+  barometer's slope and GPS height's own agree to r = 0.98 through the pulls.
+- **The slope at a moment**: the height two seconds on less two seconds back over
+  the metres driven between (`grade()`).
+- **The wind as one number a drive**: what is left of a pull's torque over its
+  engine speed's level, fitted on the car's heading (`wind()`). Only the part along
+  the roads driven is found — the least-squares answer with nothing across them.
+
+**What the seven captures gave** (`python lab/slope.py S1 S2 S3 --captures 148 149 150
+151 152 153 154`): **716 s of full throttle in 42 pulls**. The slope under them +0.13 %
+on the mean and **1.7 % about it, −4.2 to +4.3 %: 18 Nm at the crank**.
+
+| the pulls weighed with | the pulls apart at one engine speed | 4th and 5th at 3,500–5,500 rpm |
+|---|---|---|
+| the road level, the bus's own speed (`road.py` as it was) | 16.4 Nm | 127 and 144 Nm |
+| the slope | 9.6 Nm (9.2 by GPS height alone) | 140 and 143 |
+| the slope and a wind of 2.5 m/s along the roads | **6.6 Nm** | 140 and 145 |
+
+- **4th and 5th agree once the road is in it**: 17 Nm apart on a level road, 3 to 5
+  with the slope — the gap was the road's (the pulls in 4th were made where it
+  climbs), not the gears'.
+- **The torque at full throttle by engine speed**, with the slope and the wind: 144 /
+  152 / 151 / 145 / 134 / 120 Nm at 3,000 to 6,000 rpm in steps of 500 (the kept
+  curve of `pull.py`, learnt on a level road: 139 / 143 / 147 / 143 / 134 / 124; the
+  ECU's own figure 152 to 166). **Not taught on yet**: the kept weights are `held.py`'s,
+  and a model taught again wants captures of its own.
+- **No step of the search shows**: capture by capture the pulls lie −8.5 to +6.1 Nm
+  off their engine speed's level, in no order of the spark's steps (`151`, the most
+  spark on cylinder 4, the highest; `153`, a fill of the tank behind it, the lowest)
+  — as foretold: four steps on a cylinder are under half a per cent of the engine's.
+- **What is still the published shape's**: the drag. The slope and the wind are the
+  road's; the drag by speed is what the coast-downs give, and they stay in the plan.
+
+`test_slope.py` holds the cabin's fall, the slope, the clocks, the wind and the
+weighing to a drive made up.
 
 ## Step 7 — the engine in a pull, and the knock as a rate (`pulls.py`, `pull.py`, `knock.py`)
 
