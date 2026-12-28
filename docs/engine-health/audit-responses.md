@@ -4180,8 +4180,9 @@ own, and fails where the guard is clear and the load low. The synthetic hundred 
 ("for good"), and a batch held for good on one moment with the rest clear fails too
 (`test_preflash.py`, `test_m59shift.py`). **Both images run anew on it**, the whole
 gate: release 16 as rebuilt at 2 of a hundred moments with the factor reset and 3
-learnt, as above, back by 2.32 s, the clear moments all at 148; release 15's run, the
-way back, was begun the same evening and its verdict follows this entry's commit.
+learnt, as above, back by 2.32 s, the clear moments all at 148; **release 15, the way
+back, 62 of 62 on format 12 the same evening**: 2 and 2 of the hundred (0.22 and
+0.38 s; 0.34 and 0.38 s), back by 2.31 s, the clear moments at 148.
 
 ### A027.3 — A cylinder not heard counted as a cylinder without a knock: **accepted**
 
