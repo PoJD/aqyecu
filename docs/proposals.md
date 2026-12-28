@@ -915,7 +915,9 @@ spark's and the consumption's place; **not yet seen at the car**). **F21 is done
 desk's meter and model brought together, `ecu/README.md`, *An upshift at every moment* —
 no image changes it, the original as often; what takes the model's load is the air mass
 meter's own diagnosis, for 2.3 s, and the car has not done it in 12.6 hours of frames),
-and left **F26** behind it. **F11 is done** (28/12: `ecu/m59replay.py`, a stretch of a
+and left **F26** behind it, **done the same day**: the gate's upshift at the hundred
+moments, the altitude factor at reset and learnt (`preflash.py`'s format 10, `ecu/README.md`,
+*The gate before a write*). **F11 is done** (28/12: `ecu/m59replay.py`, a stretch of a
 `-tel9` capture put on the board every 10 ms and the desk's own frames beside the car's,
 `ecu/README.md`, *The ECU at the desk driven by a recording* — on `146` with release 15
 the load to 0.3 and the cap to the count at part load, the spark to 1.6°, the lambda
@@ -928,26 +930,6 @@ the recordings carry it warm and standing** (28/12: `tools/twinbeyond.py`,
 to 2,000 rpm, 104 → 56 rpm on a drive held out, three releases' programs back to their
 idle 12 rpm over the car's lowest, −49 to +72), and what it left, the start and the cold (F28), is
 closed by the owner the same day (*Declined, settled or tried*).
-
-### F26. The gate's upshift with the altitude factor learnt and the meter's diagnosis watched
-
-*New 28/12*, from F21 (`ecu/README.md`, *An upshift at every moment*). The gate's
-upshift (format 9) stands at four moments with the throttle model's altitude factor at
-its reset value, and fails an image only on the load cut to an old cap. What F21 read:
-at one or two moments of a hundred the air mass meter's own diagnosis (`C524` bit 4)
-puts the model's load in the meter's place for 2.3 s, the original's as often.
-
-- **What it would be**: the check at the hundred moments (`m59shift.shifts()`), the
-  factor both at its reset value and learnt, and an image failed where it ends on the
-  model's load at more moments than the original, or keeps it longer. A new format:
-  every image a way back names is run again (some 30 minutes of a processor each).
-- **What it would say**: nothing of the images so far (13, 14 and 15 stand with the
-  original). It would hold an image that changes the plate's or the meter's reading,
-  the diagnosis or the passes' timing at a lift.
-- **Cost**: the desk's alone, the check some four minutes of four processors longer.
-  **Of use with the next image that touches one of those**, or with the gate's next
-  format for another reason; not for release 16's maps.
-
 
 ### F15. A learnt engine beside the fitted one — neural networks on the recordings
 

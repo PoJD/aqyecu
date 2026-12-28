@@ -2303,9 +2303,9 @@
   ]
  },
  "14a6bda0a99a547525ed977d671ee402686b6459540b994f2cb5c46c10881395": {
-  "format": 9,
+  "format": 10,
   "passed": true,
-  "date": "27/12/2026",
+  "date": "28/12/2026",
   "recipe": "cylh-adv8-swing6-jump8-throttle-gate-wot6-air2-target2-closed-cut-cap-tooth-early-vent-warm-light-tel9",
   "before": "3c219aa27503281a3564a8085e6b4c0798d42be705212c21774a5a7f6db47c3e",
   "changes": [],
@@ -2713,14 +2713,14 @@
     "words": "the bus at the idle: 656 frames a second for the original's 400, our own 6.1 % of its bits, 8 at the most, beside the factory's four at 9.6; the processor: 2.8 % of its time in our own code at the idle and 2.3 at 6,150 rpm and full throttle, 4 at the most, where the interrupts leave the main loop 83 % and 55 % of it (the original's 83 and 55); the stack down to 04E2, the original's to 04E2"
    },
    {
-    "check": "an upshift 1/2",
+    "check": "an upshift, the altitude factor reset",
     "passed": true,
-    "words": "the load cut to an old cap for 0.00, 0.00 s, 148 at the end; the image before 0.00, 0.00 s"
+    "words": "100 moments: cut to an old cap 0.00 s at the most; the model's load in the meter's place at the end of 2, 5 at the most (0.22, 0.38), back by 2.31 s behind the lift, 122 to 148 at the end"
    },
    {
-    "check": "an upshift 2/2",
+    "check": "an upshift, the altitude factor learnt",
     "passed": true,
-    "words": "the load cut to an old cap for 0.00, 0.00 s, 148 at the end; the image before 0.00, 0.00 s"
+    "words": "100 moments: cut to an old cap 0.00 s at the most; the model's load in the meter's place at the end of 2, 5 at the most (0.34, 0.38), back by 2.30 s behind the lift, 132 to 148 at the end"
    }
   ]
  }

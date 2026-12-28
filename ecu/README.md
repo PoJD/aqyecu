@@ -8656,8 +8656,11 @@ the last: 13, the image in the car, then 12 and 11, the two a way back names, th
 14; releases 10 to 13 had passed format 8 the day before, 58 of 58, and format 7
 before it). Release 10's verdict is still of format 8 and release 9's of format 3, and
 `flash_m59.py` refuses an image whose verdict is not of the present format.
-No verdict of format 10 is stored yet, and format 10 is on no `main` until release 16
-has its own of format 9: raising it voids every one stored.
+**Release 15 has passed format 10**, 59 of 59 (28/12/2026, some half an hour on two
+processors, others at work beside it): the model's load at 2 moments of a hundred at reset
+and 2 learnt, back by 2.3 s behind the lift, no old cap. **No other image has a verdict of
+it until its row in `preflash.json` says format 10**: an earlier release gone back to is run
+again first.
 
 **The desk's tests are run on a build before the gate is**, as CI runs them: the gate
 is some ten minutes of four processors, the tests a minute and a half.
@@ -8737,10 +8740,9 @@ for 0.79 s at the most).
   finds nothing; seven are within 0.6 s of full throttle.
 - **The car's own lift is not caught**: `146`'s upshift, its plate and air as
   recorded, run at 23 moments of the diagnosis's period — none, release 15 and the
-  original (*The ECU at the desk driven by a recording*, below). The gate's
-  upshift is as it was, format 9: the model's factor at its reset value, four moments;
-  what a format with the factor learnt and the diagnosis watched would be is
-  `docs/proposals.md`, F26.
+  original (*The ECU at the desk driven by a recording*, below). **The gate
+  runs this since its format 10** (the same day): the hundred moments, the factor at reset
+  and learnt (*The gate before a write*, *Format 10*).
 
 ### The ECU at the desk driven by a recording — `m59replay.py`, 28/12/2026
 

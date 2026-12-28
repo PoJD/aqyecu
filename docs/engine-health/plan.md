@@ -300,7 +300,8 @@ the image's own and no byte past 124 to 140; 0x6B2 says which.
   crank's sensor or its sender wheel the idle goes to 0** by a STAND, and `python
   tools/abtest.py CAPTURE --wheel` says RIGHT on a warm idle after it before the RESTORE.
 - **An earlier release by a write**, the converter as it is (9.1 is right on each): its
-  own recipe, `preflash.py --verdict` *may be written*, every line then with its own
+  own recipe, `preflash.py --verdict` *may be written* (each run anew in the cloud on the
+  gate's format 10, 28/12; one that has not been says so), every line then with its own
   `--release` — **release 14** (the trim's target back at 1 and 3 at −0.3), SHA-256
   `3c219aa27503281a3564a8085e6b4c0798d42be705212c21774a5a7f6db47c3e`;
   **release 13** (`cylh-…-wot6-…-tooth-early-vent-tel9`),
