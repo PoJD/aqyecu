@@ -80,6 +80,17 @@ does not print itself. The steps, in CLAUDE.md's order:
                trip by trip -- when it reported, the seconds in its
                window, the rear probe there (28/12/2026, P0422 behind
                `146`); its figures are `changecheck.py`'s `cat_...`
+    range      `enginemap.py`, on a capture with the ECU's own frame: the
+               whole range and not the warm stop alone, by engine speed
+               and load -- the seconds in each cell, the ECU's roughness
+               with the fuel cut (the crank wheel's pair) and under load
+               (1 less 4, 3 less 2, a stroke's scatter), every misfire
+               counted with the car moving and what the pedal, the fuel
+               and the gear were doing, the lambda controller on the
+               loop, the front probe at full throttle beside 032, the
+               knock sensor's levels, the spark by the pedal (the reading
+               of 22/12/2026 kept as a tool, 28/12); three of its figures
+               are `changecheck.py`'s `map_...`
     share      `cylshare.py add` (--write only; `--event-en/-cs` given
                on the first capture after a change) and `render`
     change     `changecheck.py add` (--write only; `--until`, the
@@ -119,7 +130,7 @@ ROOT = os.path.dirname(HERE)
 FIXTURES = os.path.join(ROOT, "test", "fixtures")
 VCDS = os.path.join(FIXTURES, "vcds")
 STEPS = ("register", "faults", "lamp", "frame", "lambda", "probe", "wheel", "cylinders",
-         "knock", "converter", "share", "change")
+         "knock", "converter", "range", "share", "change")
 ECU_FRAME = ("t6B0", "t6B4")           # the second: a recipe ending in -tel9
 #: The second frame, of a recipe ending in -tel3, -tel4, -tel5, -tel6, -tel7 or -tel8 (`ecuframe.py`, *The
 #: second frame*): 003, 004, 055 ... and the fault memory.
@@ -369,6 +380,15 @@ def step_converter(path, a, out):
         return
     run("the converter: the rear probe against the front, and the ECU's own test",
         [tool("catscan.py"), path], out)
+
+
+def step_range(path, a, out):
+    if not has_frame(path):
+        print("\n=== range: no 0x6B0 -- the whole range is read off the ECU's "
+              "own frame", file=out)
+        return
+    run("the whole range, by engine speed and load", [tool("enginemap.py"), "--counts", path],
+        out)
 
 
 def step_share(path, a, out):
