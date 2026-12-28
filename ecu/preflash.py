@@ -71,7 +71,7 @@ import m96dis            # noqa: E402
 import m59img            # noqa: E402
 from m59img import ORIGINAL_SHA256  # noqa: E402
 
-FORMAT = 9                          # raised when a check is added or made harder: an older
+FORMAT = 10                         # raised when a check is added or made harder: an older
 #                                     verdict is then no verdict
 VERDICTS = os.path.join(HERE, "preflash.json")
 FACTORY = (0x280, 0x288, 0x480, 0x488)
@@ -2259,61 +2259,54 @@ def summary(figures):
     return out
 
 
-def upshift(image, before, phases):
-    """An upshift: full throttle at 6,000 rpm, the plate shut for 0.4 s,
-    full throttle again at 4,600 -- by the moment it comes at in the slow
-    loop, how long the load stood cut to an old cap.
+#: The upshift (`upshift()`): moments of a second, the most of them a
+#: hundred that may end on the throttle model's load -- the original at 0
+#: and 2, the images at 1 or 2 of a hundred, 13 in 800 of them all
+#: (`m59shift.py`, 28/12/2026): six and over is a chance in a hundred and
+#: fifty -- and how long behind the lift the model's load may stand: the
+#: diagnosis's own twenty passes, 2.3 s, and a pass.
+MOMENTS = 100
+MODEL_MOST, MODEL_S = 5, 2.6
+
+
+def upshift(image, before, factor):
+    """An upshift at `MOMENTS` moments of a second, the altitude factor the
+    throttle model reads at `factor`, "reset" or "learnt": full throttle at 6,000 rpm, the plate shut for 0.4 s,
+    full throttle again at 4,600. How long the load stood cut to an old
+    cap; and **how many of the moments ended on the throttle model's load
+    in the air mass meter's place, and for how long** (`m59shift.shifts()`;
+    README, *An upshift at every moment*): the meter's own diagnosis
+    (`C524` bit 4) puts it there for 2.3 s where a pass of it falls inside
+    the desk's step of a lift, at one or two moments of a hundred, the
+    original's as often. An image that changes the plate's or the meter's
+    reading, that diagnosis or the timing of the passes at a lift shows
+    here. (To format 9 at four moments, the factor at its reset value and
+    the model's load not looked at.)
 
     **The throttle body's two faults of the bare board are held off**
     (`C0F4` bits 3 and 6, P1579 and P1565: the desk has no positioner to
-    adapt). With them the ECU takes the load itself for the load its
-    throttle model gives (`0x18663`), and where a lift turns it to the
-    model's (`D0CC` bit 1, `0x0DF99`) the load then stands where it stood,
-    for good -- the original's too: at 1 of 50 moments of a second with
-    them, at none without (27/12/2026, found as release 14's moment fell
-    on one of the check's four; README, *The gate before a write*). The
-    car has neither fault.
-
-    **What turns the load to the model's is the air mass meter's own
-    diagnosis** (`C524` bit 4), which a pass of its own can catch at the
-    desk's step of a lift, for 2.3 s: at one or two moments of a hundred,
-    the original's as often -- `m59shift.py` runs them all (28/12/2026;
-    README, *An upshift at every moment*). The model reads the altitude
-    factor `C00D`, here at its reset value; `C00F` is the cap's copy."""
-    def held(img):
-        e = engine(img, 1000)
-        e.hold(0xC00F, 124)                         # the altitude factor learnt, 0.97
-        e.hold(0xC0F4, low=0x48)
-
-        def at(plate, load, rpm):
-            e.analog[PLATE], e.load, e.rpm = plate, load, rpm
-        e.drive(150)
-        for r in range(1500, 6001, 500):
-            at(OPEN, full(r), r)
-            e.run(0.1)
-        e.run(1.2)
-        was, out = e.save(), []
-        for phase in phases:
-            e.back(was)
-            at(OPEN, full(6000), 6000)
-            e.run(phase)
-            for k in range(40):
-                at(SHUT, 15, 6000 - 10 * k)
-                e.run(0.01)
-            n = 0
-            for _ in range(90):
-                at(OPEN, full(4600), 4600)
-                e.run(0.01)
-                n += e.m[0xA6] >= word(e, CAP) / 100 - 1.5
-            out.append((n / 100, e.m[0xA6]))
-        return out, len(own_reset(e))
-    now, resets = held(image.img)
-    words = f"the load cut to an old cap for {', '.join(f'{x:.2f}' for x, _ in now)} s, {now[-1][1]} at the end"
-    ok = not resets and all(a > 130 for _, a in now)
-    if before is not None:
-        was, _ = held(before[0])
-        words += f"; the image before {', '.join(f'{x:.2f}' for x, _ in was)} s"
-        ok = ok and not (max(x for x, _ in now) > 0.15 and max(x for x, _ in was) <= 0.15)
+    adapt): with them the ECU takes the load itself for the load its
+    throttle model gives (`0x18663`), and the load then stands where it
+    stood, for good -- the original's too. The car has neither fault."""
+    import m59shift                                  # it reads this module's engine
+    stands = m59shift.FACTORS[factor]
+    at = [round(i / MOMENTS, 4) for i in range(MOMENTS)]
+    now, _, resets = m59shift.shifts(image.img, at, stands)
+    model = m59shift.kept_model(now)
+    behind = max((m59shift.AFTER_S + m.kept for m in model), default=0.0)
+    stuck = any(m.stuck for m in model)
+    cut = max(m.cut for m in now)
+    words = (f"{len(now)} moments: cut to an old cap {cut:.2f} s at the most; the model's load in the "
+             f"meter's place at the end of {len(model)}, {MODEL_MOST} at the most"
+             + (f" ({', '.join(f'{m.at:.2f}' for m in model[:6])}), {'for good' if stuck else f'back by {behind:.2f} s behind the lift'}"
+                if model else "") + f", {min(m.end for m in now)} to {max(m.end for m in now)} at the end")
+    if resets:
+        return False, words + f"; RESETS {resets}"
+    ok = max(m.end for m in now) > 130 and not stuck and behind <= MODEL_S and len(model) <= MODEL_MOST
+    if cut > 0.15 and before is not None:
+        was, _, _ = m59shift.shifts(before[0], [m.at for m in now if m.cut > 0.15][:8], stands)
+        words += f"; the image before {max(m.cut for m in was):.2f} s"
+        ok = ok and max(m.cut for m in was) > 0.15
     return ok, words
 
 
@@ -2345,9 +2338,9 @@ CHECKS = ([("the image's own bytes in their places", places, None)]
               (f"the same with the image's own setting at {WEAK:.0f} V", (None, WEAK)))]
           + [(f"a pass in time at {r:,} rpm", in_time, r) for r in (5250, 6150)]
           + [("the bus and the processor under their ceilings", budget, None)]
-          + [("an upshift 1/2", upshift, (0, 0.25)), ("an upshift 2/2", upshift, (0.5, 0.75))])
+          + [(f"an upshift, the altitude factor {f}", upshift, f) for f in ("reset", "learnt")])
 #: the slowest first, so that four processors end together
-SLOW = (cells, order, richer, trimmed, traced, law, lived, beside, warm, upshift, damaged, tuning, in_time, bus)
+SLOW = (upshift, cells, order, richer, trimmed, traced, law, lived, beside, warm, damaged, tuning, in_time, bus)
 
 
 def one(args):

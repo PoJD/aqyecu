@@ -40,6 +40,51 @@ def verdict(**more):
             "checks": [{"check": n, "passed": True, "words": ""} for n, _, _ in p.CHECKS], **more}
 
 
+class TheUpshift(unittest.TestCase):
+    """`upshift()` on made-up moments: what it lets through of the throttle
+    model's load and of an old cap."""
+
+    def said(self, bad=0, kept=1.2, stuck=False, cut=0.0, before_cut=None, end=148):
+        import m59shift
+        asked = []
+
+        def shifts(img, moments, factor):
+            asked.append((img, len(moments), factor))
+            c = before_cut if img == b"before" else cut
+            return ([m59shift.Moment(m, c, 122 if i < bad and img != b"before" else end, 0,
+                                     0.9 if i < bad else 0.0, kept if i < bad else 0.0, stuck and i < bad, "")
+                     for i, m in enumerate(moments)], 16.5, 0)
+        image = mock.Mock(img=b"image")
+        with mock.patch.object(m59shift, "shifts", shifts):
+            ok, words = p.upshift(image, (b"before", ()) if before_cut is not None else None, "learnt")
+        return ok, words, asked
+
+    def test_a_hundred_moments_at_the_factor_asked_for(self):
+        ok, words, asked = self.said()
+        self.assertTrue(ok, words)
+        self.assertEqual(asked, [(b"image", 100, 124)])
+
+    def test_the_models_load_at_as_many_as_chance_has_it(self):
+        self.assertTrue(self.said(bad=2)[0])
+        self.assertTrue(self.said(bad=p.MODEL_MOST)[0])
+        self.assertFalse(self.said(bad=p.MODEL_MOST + 1)[0])
+
+    def test_the_models_load_for_longer_than_the_diagnosis_fails_at_one(self):
+        self.assertFalse(self.said(bad=1, kept=2.0)[0])
+        ok, words, _ = self.said(bad=1, kept=3.0, stuck=True)
+        self.assertFalse(ok)
+        self.assertIn("for good", words)
+
+    def test_an_old_cap_fails_where_the_image_before_was_not_cut(self):
+        self.assertFalse(self.said(cut=0.4, before_cut=0.0)[0])
+        self.assertTrue(self.said(cut=0.4, before_cut=0.4)[0])
+        self.assertTrue(self.said(cut=0.4)[0])                       # nothing beside it: said, not judged
+        self.assertFalse(self.said(end=120)[0])
+
+    def test_both_factors_are_checks_of_the_gate(self):
+        self.assertEqual([a for _, f, a in p.CHECKS if f is p.upshift], ["reset", "learnt"])
+
+
 class TheVerdict(unittest.TestCase):
     def why(self, v):
         with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False) as f:
