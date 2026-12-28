@@ -6504,11 +6504,45 @@ none knocks.
   the learnt models with it, **the ECU's figure and the law 11 to 15 Nm short of that
   fall**.
 - **So**: the four cannot be levelled by fuel within the cell's reach — 2 to 3 at the
-  most; the spark stands on his limit from 4,800 rpm and two to three steps under it
-  at 3,800 to 4,800; what the gaps would be worth is a spark of 1's and 4's own.
+  most; the spark stands on his limit from 4,800 rpm and under it at 3,800 to 4,800
+  — two to three steps by the line in mild air, **one step in cold air by 23/12's
+  search** (the next paragraph); what the gaps would be worth is a spark of 1's and
+  4's own.
   **He closed the fuel on it and took that spark into release 16** (28/12: `plan.md`,
   *Release 16*, C72 — the ECU has the term for it, `ecu/README.md`, *A spark of each
   cylinder's own*).
+
+**The room at 3,800 to 4,800 rpm, held to the search of 23–24/12** (28/12, before the
+common spark's step entered `plan.md`, *Release 16*: two steps had been put to *the
+owner* on the pulls of `140`, `144` and `146`, none knocking there in 90 s;
+`lab/pulls.py`'s rows at full throttle, the common spark in °BTDC; *measured*):
+
+| | 3,800–4,300 rpm | 4,300–4,800 rpm |
+|---|---|---|
+| the maps in the car (from `132`), intake under 12 °C | 19.5°: none in 22 s | 21.65°: none in 53 s |
+| the same, 12 to 20 °C | 18.4°: none in 42 s | 20.35°: none in 60 s |
+| the same, 20 °C and over | 17.8°: none in 18 s | 18.9°: 1 in 55 s (`137`, 40 °C) |
+| before release 10 (`91`–`116`) | 18.8°: 1 in 88 s | 21.05°: none in 187 s |
+| 23/12, two steps over the maps of then | 19.9°: 1 in 58 s | 21.3°: 1 in 72 s |
+| 23/12, three steps | 20.6°: none in 28 s | 22.7°: none in 7 s |
+| 23/12, four steps | — | **22.97°: 3 in 30 s, all on cylinder 2** |
+
+- **The seconds without a knock on the maps in the car are mostly in air of 12 °C and
+  over**, where the intake-air map (release 11) holds the spark one to four steps
+  back. **In cold air the map stands 1.3° earlier already** — release 11 took
+  23/12's steps into it —, and has 75 s there in all without a knock.
+- **Two steps more at the row of 4,600 rpm are 23.15° in cold air: what knocked three
+  times in 30 s on `129`** (13 °C; the line has 0.3 a 10 s there, the count 1.0).
+  One step is 22.4°. At the row of 4,000 rpm two steps are 21°, past the 20.6° that
+  ran 28 s clean.
+- **So the recordings hold one step at both rows, and a second is the search's to
+  find.** *Reasoned*: by the line one step has the four at 0.15 a 10 s at 4,500 rpm
+  for 0.11.
+- **The top, beside it**: 18 s over 6,100 rpm in all the captures from `90`, none
+  knocking, at 29.2 to 30.8°; 47 s at 5,900 to 6,100 rpm, none, at 28.4 to 28.9° in
+  air under 20 °C. Against the 16 knocks in 90 s of the logs before 17/12 on the
+  original's rows, four to five steps earlier at the pulls' load, no step back
+  towards them is held.
 
 **The night's pulls on the display** (27/12, about an hour to 01:45, 46 km, the MFD in,
 no capture; release 13; *the owner*, and page 5 as photographed). *Owner*: many pulls,

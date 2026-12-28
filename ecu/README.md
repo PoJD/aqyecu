@@ -1547,6 +1547,52 @@ routine below resolves consistently under it.
   (`0x0D7BD`–`0x0D7E5`). **Nothing else reads the cells**: the
   diagnosis above, VCDS's two handlers, a copy at `0x031EE` and the
   frames of this project.
+- **Where each cell learns — the ranges and the gate** (read 28/12/2026,
+  *the owner's* question: do the closed throttle's states in ordinary
+  driving teach the idle's term; `0x2A065`–`0x2A10F`, called on every
+  fifth pass of the routine above). **The range is chosen by engine
+  speed, air and load, and by nothing of the throttle**: `C2` bit 0, the
+  idle's term, **under 1,200 rpm (`0x71D8` 30) with the air `4E` under 80
+  (`0x71D6`; 5.54 g/s)**; bit 1, the factor, **from the air 100
+  (`0x71DA`; 6.93 g/s) with the load `A6` at 32 and over (`0x71DC`)**;
+  bit 2, the dead third cell, asks under 2.4 g/s (`0x71DE` 35) with `A6`
+  at 200 and over (`0x71E1`) and under 12 (`0x71E2`) at once, and is
+  never set. Between the two — 5.54 to 6.93 g/s, over 1,200 rpm under
+  6.93 g/s, `A6` under 32 — nothing learns. **The gate** (`F8` bit 3,
+  for both cells alike): the coolant over 69 °C (`0x71E3` 156); the
+  throttle model's load `D0D2` at or under the curve of slot `0x02FC`
+  (`0xA83D` on engine speed: 90 at 840 rpm, 94 at 1,800, 104 at 2,400,
+  120 at 2,600, 150 from 3,000 to 4,000, 130 from 5,600; kept in `D33B`
+  at `0x12B33`); `88` bit 0 clear — **the full-load flag** (set
+  `0x18557`, cleared `0x18552`: the plate over the curve of slot
+  `0x0182`, 149 to 161 counts, 65 to 70°, four counts of hysteresis;
+  with the plate's signal faulted `A6` over slot `0x0184`'s 130 to 145),
+  **not the idle switch, which is bit 1** (*The closed throttle's flag*);
+  `C2` bit 7 clear — the intake air at 65.25 °C or under (`0x71E4` 151,
+  register `9A`, `0x12B3E`) and none of eleven fault bits (`C0EA` to
+  `C107`, `0x12B4A`–`0x12B9F`); the venting valve's test not running
+  (`D22B` bit 2); `8E` bit 4 and `D1D5` bit 0 clear and `D3A2` bit 5 set
+  (*not read*); **and the front loop closed (`C804` bit 2) through 26 of
+  these evaluations, 1.3 s** (`0x71E5`; the count `C833` starts anew
+  whenever the loop opens). While the gate is shut the filtered
+  controller `C830` is started anew from its middle on every pass
+  (`0x29D39`). *Measured* on
+  the frames of `90`–`146` (57 captures, 215 steps of the idle's term
+  and 275 of the factor; `docs/engine-health/lambda-adaptation.md`,
+  *Where each cell learns*): with the air on the frames 202 of 205 steps
+  of the term and 247 of 252 of the factor lie inside these ranges by
+  the frames' own cells, the rest at an edge a frame apart; none under a
+  coolant of 70.5 °C, with the loop closed for less than 2.6 s, with the
+  intake air over 64.5 °C or the plate over 62°; the idle's term never
+  stepped over 1,160 rpm. **And every step came with the tank's venting
+  valve at nought** (`D3A5`, 070.1; all 252 of the factor's and all 205
+  of the term's from `92` on, where the valve is shut for a quarter of
+  the standing idle and a third of the steady light cruise): **one of
+  the three bits not read is the venting's phase** — the likeliest
+  `D3A2` bit 5, in the venting's own block (*measured*; the bit itself
+  *not read*). So the two cells are learnt on the injectors' fuel alone,
+  and what the canister gives — 1.6 to 2.8 % of the fuel at the light
+  cruise through a drive's first hour — is left to the controller.
 - **The 2018 remap** changes none of `0xA57F`–`0xA83C`.
 
 ### The rear loop and the bias — read 18/12/2026
@@ -1992,10 +2038,15 @@ these tables or constants.
   module (`D36x`–`D3Ax`), `D0D2` — or, with `88` bit 0 clear, 4 × the
   curve of slot `0x0374` × `D0D2` / 256 — stored as `D36F`, the input
   of slot `0x0376`'s lookup, whose result against `0x7266` steps a
-  counter (`D36C`); `0x2A080`, in the lambda controller's bank, a
-  condition — the coolant above `0x71E3`, **`D0D2` above `D33B`**, off
-  the idle switch, three more bits — held for `0x71E5` passes before
-  it sets `F8` bit 3; `0x29031` / `0x2904D`, `D0D3` as the axis of a
+  counter (`D36C`); `0x2A080`, in the lambda controller's bank, **the
+  gate of the two lambda adaptations** (read through 28/12, *The lambda
+  controller*, *Where each cell learns*) — the coolant above `0x71E3`,
+  **`D0D2` at or under `D33B`**, the full-load flag `88` bit 0 clear,
+  five more bits, held for `0x71E5` evaluations before it sets `F8` bit
+  3 (*"`D0D2` above `D33B`, off the idle switch, three more bits" here
+  from 16/12 to 28/12: the branch at `0x2A085` shuts the gate where
+  `D33B` is the smaller, and the idle switch is bit 1*); `0x29031` /
+  `0x2904D`, `D0D3` as the axis of a
   limit (slots `0x01CE`, `0x01D0`, with `D295`) that `D0D6`, the
   change a pass, must stay under — a steady-state gate of a check
   with timers at `D2A2`–`D2A7`. What the two modules are is *not
@@ -8583,7 +8634,7 @@ for 0.79 s at the most).
   ECU at the desk driven by a recording, `docs/engine-health/plan.md`, F11). The gate's
   upshift is as it was, format 9: the model's factor at its reset value, four moments;
   what a format with the factor learnt and the diagnosis watched would be is
-  `docs/proposals.md`, F25.
+  `docs/proposals.md`, F26.
 
 ### What an image costs — the flash, the RAM, the processor, the bus
 

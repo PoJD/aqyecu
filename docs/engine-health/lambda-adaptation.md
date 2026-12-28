@@ -138,6 +138,79 @@ converter is out there, and what the rear loop steers by in a long stop is the r
 exhaust's mean, not a converter's. No reading here is changed by it and no cause's
 weight; it is noted for the rear loop's term at the idle.
 
+**Read at the desk, 28/12 — the two cells against the closed throttle's flag**
+(*the owner's question*: is the idle cell negative, and are the two cells
+scattered, because the flag's many turns in ordinary driving spoil what the idle
+cell learns; the cells and the controller on the frames of `90`–`146`, 57
+captures, 23 hours of running; *What 032 is, and how it learns*, *Where each cell
+learns*; scratch scripts, not kept). **No — the flag teaches neither cell.** *In
+the code* the range a cell learns in is set by engine speed, air and load and by
+nothing of the throttle: the idle cell under 1,200 rpm and 5.5 g/s, the part-load
+cell from 6.9 g/s with the load `A6` at 32 and over, both only warm, with the loop
+closed 1.3 s, not at full load. *On the car* the flag stood set through 38 % of
+the driving (186 of 496 minutes, 26 turns a minute), and with it set over 1,200
+rpm the idle cell cannot learn and the part-load cell could in 13 minutes of 152;
+**of the idle cell's 215 steps 188 were made standing and 27 rolling to a stop
+under 1,160 rpm, none above**; and the part-load cell is taught the same need
+within 5 s of a turn (+4.3 %) as away from one (+4.9). **What scatters the two is
+their own arithmetic**: the part-load cell starts at nought after every write and
+clearing, and is then taught up under 19 g/s of air and down from there (once
+learnt 110 steps up and 40 down, against 8 and 26) — a drive at 11–14 g/s ends
+near +8.2, one at 18 and over near +4.7; **the idle cell answers it at the next
+stop** (r −0.80 over 45 warm stops' ends, 0.57 of a point for a point); and **a
+point of each is the other's echo** — the idle cell's term still takes a fifth to
+six tenths of its per cent at 4.7 to 14 g/s, the loop gives that back and the
+part-load cell learns it: by the needs measured −3.7 / +4.7 would do where −4.6 /
++5.6 stand. **The engine's own need is +3.4 to +5.7 % at every flow from 4.7 g/s
+up and +1.0 at the standing idle alone** — no mass a second that fades with the
+flow; 2.3 of those points are the image's own idle fuel (528 for the factory's
+516; 1.5 on releases 14 and 15). Of O2's and O3's examples two are the part-load
+cell's doing by the two cells' sum (25–26/11, 12/11's evening) and three the
+idle's own (12/11's morning, 15/11, 11/11). No cause's rank moved by it; **O3 and
+M1 were weighed again the same day at the owner's word** (the next paragraph).
+The figures here pool the venting valve's two states and every minute of a drive,
+which that reading took apart.
+
+**Re-read 28/12 at the owner's word — O3's weight and M1's rank** (*the owner*: yes
+to weighing both again; the frames of `92`–`146`, the need now beside the tank's
+venting valve and the minutes the oil has been hot; *Where each cell learns*, O2,
+O3, O11, *The causes, ranked*; scratch scripts, not kept). Three things *measured*:
+- **Both cells learn only with the venting valve shut** — all 252 steps of the
+  part-load cell and all 205 of the idle's, where the valve is shut for a quarter
+  of the standing idle and a third of the light cruise. What the canister gives
+  — **1.6 to 2.8 % of the fuel at the light cruise through the oil's first hot
+  hour, 0.5 to 1.4 after** — is the controller's to take, never the cells'.
+- **The base fuel is leanest where the part-load cell is taught.** With the valve
+  shut, early in a drive, the engine needs **+5.0 to +6.0 % at 2,000–2,500 rpm
+  and 10–19 g/s, +3.3 to +3.9 at 2,500–3,000 rpm from 19 g/s, +1.5 to +1.7 from
+  3,000 rpm and 19 g/s — and +1.5 at the idle on the factory's idle fuel** (−0.8
+  on the image's). The idle is no richer than the map from 3,000 rpm; the light cruise
+  is 3.5 to 4.5 points leaner than both, the part-load cell learns it there and
+  the idle cell takes it back.
+- **Everything needs more fuel the longer the engine has run hot, the idle and
+  the light cruise alike** (O11): the idle **−0.8 → +1.9 %** from the oil's
+  first hot quarter of an hour to past an hour and a half (169 minutes with the
+  valve shut), the light cruise **+2.3 points** in the same cells of engine
+  speed and air (+5.0 → +7.5 at 2,000–2,500 rpm and 10–14 g/s; the late side
+  four nights, seven tenths of it 23–24/12's search), **the difference between
+  the two flat**, 5.7 to 6.5 points on the image's fuel from the first quarter
+  of an hour to past two and a half.
+
+**So O3's "hot running takes the idle cell towards zero" is that rise**: in a long
+hot stop the part-load cell cannot learn and the idle cell takes all of it (`108`,
+`135`, `141`–`142`); on the next drive the part-load cell takes it over and the
+idle cell goes back. **It is not the idle's own, and so not M1's as M1 is claimed**
+— fuel from the oil as a mass a time would lift the idle four to five times as much
+as the light cruise and close the gap between them as the oil empties. What makes the
+rise is *not known* (O11: the petrol warming in the tank through the return, the
+oil's fuel coming in proportion to the engine's flow, the meter's own heat —
+*reasoned*, none measured). **The ranking as re-read** (*Ranked*, below): the
+standing negative needs none of the six; **M1 stays first of them, for the one
+thing only it explains — the rich days of October and November** (12/11's −12.5 %
+for the two cells together, 24/10's P0172), none of which the frames since 19/12
+hold and which December's nightly hours of hot running would not let it make; O3
+counts for it no longer but for those days; M2 loses 25/11.
+
 **Read at the desk, 24/12 — the need by the air's flow, and the loop itself**
 (the captures `91`–`132`; *measured*, scratch scripts). **What the part-load cell
 holds is one error of gain off the idle**, +4.5 to +6.5 % alike from 4 to 50 g/s
@@ -173,8 +246,9 @@ reset, and — in the form that moves the cells' zero — where the faults
 are filed (`../proposals.md`, *Declined*: neither form is built). **What it changes in this
 file's question**: since 19/12 no rich idle is left to explain — what
 is to be explained is an engine that off the idle needs 5 to 8.6 % more
-fuel than the base. **No rank is moved by it here**: the ranking of the
-causes is the owner's to re-read.
+fuel than the base. No rank was moved by it then; **the ranking was
+re-read on it, and on 28/12's readings, at the owner's word on 28/12**
+(above).
 
 **Read at the desk, 21/12 — the front probe by cylinder** (`evidence.md` S1, *The mixture by cylinder, from the front probe*;
 `tools/probecyl.py`): the probe's ripple once an engine cycle gives the
@@ -257,16 +331,19 @@ only with neither** (`vcds.md`, *What VCDS is still needed for*).
 reading** (39 since 21/10; −5.5 and −4.7 on the old parts in August
 and September), **positive once: +0.8 on `75`** (14/12 evening, a
 reset's first drive, at 860 rpm); the part-load cell +2.3 to +8.6 %,
-median +6.3 %. **The idle's need changes from day to day by up to
-thirteen points** (28/11): the cell learns it within a minute or two of
-warm idle and the live regulation then sits within a point of zero, so
-the cell is that day's need, not a slow memory — **towards zero after
-long hot running, away from it after cold, gentle driving** (O3). A
-fault in a part — the pressure, an injector, a meter's curve, the
-supply — is the same every day and cannot swing thirteen points;
-something the drive fills and hot running empties can. M2–M6 can only
-be a **floor** under the swing: on its best day the idle needed about
-−2.5 % (25/11).
+median +6.3 %. **The idle cell alone is not the idle's need** (22/12,
+28/12): the part-load cell is applied at the idle too, and the idle's
+need is the two together — **at a drive's end, on the factory's idle
+fuel, −0.8 % to 30/11 (the median of 17; −12.5 on 12/11, else −3.9 to
++3.1), +2.3 on 1–11/12, +4.0 and +3.8 since 12/12 and 19/12** (61
+readings, +0.8 to +8.6; O2). **What moves the idle cell from day to
+day** is, in the order of its size on the frames: the part-load cell
+under it, which ends a drive where the drive's air left it (O4); a rise
+of the whole engine's need with hot running, 2.7 points at the idle
+over two hours (O11, O3); **and in October and November days on which
+the idle itself was rich** (O2) — the one of the three a fault in a
+part, the same every day, does not make, and something the drive fills
+and hot running empties can (M1).
 
 **Since 12/12 every image written is a reset** (`ecu2` to `wot3`,
 `67`–`87`; each in *The readings*): the first drives after a reset end
@@ -386,21 +463,42 @@ does not see; two mixture checks at a standing idle do not run under
 since `85` they run again; nothing stored). The −0.4 has no path in the
 code. No cause moved.
 
-**Ranked** (*The causes, ranked*; **agreed with the owner, 28/11**,
-unchanged since):
+**Ranked** (*The causes, ranked*; agreed with the owner 28/11, **re-read
+28/12 at his word**: the order of the six kept, what each is ranked for
+narrowed).
+
+**The standing negative needs none of the six.** It is, by size: **the
+part-load cell applied at the idle** — taught at the light cruise, where
+the base fuel is leanest (+5.0 to +7.8 % wanted there with the venting
+valve shut, +1.5 to +4.2 at the idle on the factory's idle fuel, about
+what the map wants from 3,000 rpm); **the image's own idle fuel** (2.3
+points with the four at 528, 1.5 at 524); **and about a point of the two
+cells' echo**. Why the light cruise wants 5 to 8 % over the base is the
+open question of the two cells, and no rich idle (O4, O11).
+
+**The six are ranked for a rich idle** — which the record holds on days
+of October and November (O2) and the frames since 19/12 do not:
 1. **M1 fuel from the oil through the crankcase ventilation** — fuel
    that cold starts wash into the oil, boiled off once the oil is hot
    and drawn in with the breather's gas; VW's own first cause for this
-   engine's pattern. Fits the swing and its direction on most drives
-   since (O3), not on two (`58`'s 43 minutes of hot idle moved the cell
-   nowhere, `first1`'s 28.7 a step away).
+   engine's pattern. **First for the rich days alone**: the only cause
+   here that makes a day's swing (12/11's −12.5 % for the two cells
+   together, gone after one brisk drive; 24/10's P0172). **No longer for
+   the standing negative, and O3 no longer for it but for those days**:
+   since 19/12 the need rises with hot running as much at the light
+   cruise as at the idle (O11), where a mass a time would show at the
+   idle alone — no more than half a point of it on these captures; and
+   December's use, an hour or two of hot oil on every night of captures,
+   is the use that would empty the oil whatever November's did.
 2. **M2 an electrical offset on the air mass meter's signal** that
    varies (a contact, an earth, moisture) — C27 against its steady
    form; 8ae (the plug, 2/12), the earth point C (4/12) and Step 2's
    earth by the ECU (10/12) moved neither the cell nor the meter's idle
    reading. The meter's two states bear on it neither way: **not the
    meter at all** but the ECU's cap on the load (16/12, `refuted.md`
-   C38); the cells alike in both.
+   C38); the cells alike in both. **25/11's −1.6, "the earth helped for
+   a day", is the part-load cell's** (28/12, O2): M2 has no reading for
+   it left.
 3. **M3 the ECU's supply below the injectors' — settled against 27/12**, *the
    owner* (`refuted.md` C45, H22); the others keep their names and order — 1–3 %
    by its mechanism; the lowest reading came at night with the lights
@@ -442,8 +540,10 @@ move the idle cell**, as neither earth point nor the meter's plug did
 **Next**: 032 at the end of every drive — the display's photographs
 since 19/12, no VCDS session for it — **each reading set beside the
 drive before it** (cold starts that day, minutes of oil above 90 °C,
-the last warm idle's length; T2) — the one record that reads M1
-against M2 with nothing new to do; the image in the ECU and its next
+the last warm idle's length; T2) **and read as the two cells together,
+the oil's hot minutes beside them** (28/12: the idle's own need, which
+rises 2.7 points over two hot hours, O11) — the one record that would
+show a rich day of M1's kind with nothing new to do; the image in the ECU and its next
 drive are `plan.md` Part 1, *Next*. `first3` left the plan 17/12. Then
 **the breather test** (`open.md`, *Kept for later*, 8ag; *Tests*, T1)
 and 8u's gauge for M5 by opportunity; Step 3's soak of 3's and 4's
@@ -494,10 +594,15 @@ kept*):
   between readings is nothing.
 - **The part-load cell learns first**, to +3.9 to +4.7 within the first
   minutes of part load, **before the idle cell has moved at all** — its
-  positive is its own, not a reflex of the idle cell's negative.
+  positive is its own, not a reflex of the idle cell's negative (**28/12**:
+  all but about a point of it — what the idle cell's term takes at a light
+  load the part-load cell gives back, *Where each cell learns*).
 - **The idle cell learns only at a warm idle**: its first step on 17/11
   at a coolant of 81 °C; then a step every 8–16 s while the live
   regulation stands rich, three to four steps in under a minute (8k, 8n).
+  **By the code** (28/12): under 1,200 rpm and 5.5 g/s of air with the
+  coolant over 69 °C — standing or rolling to a stop alike, 27 of 215
+  steps rolling (*Where each cell learns*).
 - **Once learnt, the live regulation is flat**: 001's lambda at warm
   idle −0.3 to −0.7 % in 25 logs, 0 ± 0.5 off idle at every speed band
   to 3,000 rpm; the first minute of a stop often −1 to −2.3 %.
@@ -572,7 +677,10 @@ kept*):
 - **The need by the air's flow** (24/12, *measured* on `97`–`132`, warm, the loop
   closed, the pedal steady; scratch scripts). Off the idle the controller times
   the part-load cell is +5.6 / 5.6 / 5.9 / 6.4 / 6.5 / 5.1 / 4.5 / 4.6 % in eight
-  bands from 4 to 50 g/s: **one error of gain, no curve**. Without the cells,
+  bands from 4 to 50 g/s: **one error of gain, no curve** (**28/12**: that
+  product leaves out the idle cell's own term, which still takes a tenth to six
+  tenths of its per cent off the idle; with it the engine's need is +3.8 to +5.7
+  under 19 g/s and +3.4 to +3.8 above — the next bullet). Without the cells,
   **the ECU's own air over its own fuel count at λ 1** (petrol at 0.745 kg/l):
 
   | | drives | air to fuel | more fuel than 14.7 asks for |
@@ -588,6 +696,135 @@ kept*):
   than the rest stays this file's question**, and every cause below would read so.
   **Not shown to have grown** (*this said from +4 since November*): the part-load
   cell read +2.3 to +8.6 through November too.
+- **Where each cell learns, and the closed throttle's flag** (28/12, *the owner's
+  question*: is the idle cell negative, and are both cells scattered, because the
+  flag's turns in ordinary driving — the "idle states" at a light or released pedal
+  — spoil what the idle cell learns; *measured* on the frames of `90`–`146`, 57
+  captures, 1,365 minutes of running, 496 of them driving; scratch scripts, not
+  kept; the code in `ecu/README.md`, *The lambda controller*, *Where each cell
+  learns*).
+  - **The ranges are the code's, and the flag is in neither.** The idle cell
+    learns **under 1,200 rpm with the air under 5.54 g/s**; the part-load cell
+    **from 6.93 g/s with the load `A6` at 32 and over**; between them nothing
+    learns. Both only with the coolant over 69 °C, the loop closed for 1.3 s
+    running, the intake air at 65 °C or under, not at full load and not in the
+    venting valve's test — **and, *measured*, only while the venting valve is
+    shut** (the re-reading, below). The idle switch (`88` bit 1) is asked
+    nowhere in it.
+    **Held on the car**: 202 of the idle cell's 205 steps with the air on the
+    frames and 247 of the part-load cell's 252 lie inside those ranges, the rest
+    at an edge a frame apart.
+  - **The flag's states teach next to nothing.** The flag stood set through 186
+    of the 496 minutes of driving, 12,344 turns, 26 a minute. With it set at 1,200
+    rpm and over (152 minutes) the idle cell cannot learn; the part-load cell
+    could in 13 of them (a pedal held at the switch with the air over 6.9 g/s) and
+    was taught +4.5 % there, as everywhere; in 24 the loop was closed in neither
+    range, and in 116 the gate was shut — the overrun's cut and the second after
+    it.
+  - **The idle cell's steps**: 215 in all, net −68 points (the learning
+    back after fourteen resets among them). **188 standing** (130 down, 58 up, −56 points);
+    **27 with the car rolling** (21 down, 6 up, −12 points), every one at 740 to
+    1,160 rpm and 1 to 32 km/h, the pedal released — the last metres to a stop.
+    Rolling in its range the engine needs +0.6 % against the standing idle's
+    +1.0 (27 minutes against 793): nothing. **The first quarter of a minute after
+    the pedal's release reads 1.0 to 1.4 points richer**, rolling or standing
+    (O5): at stops of half a minute that is half a point of the cell, under one
+    step of the display.
+  - **The part-load cell's steps**: 275. **A turn of the flag does not inflate
+    it**: in its range the need within 5 s of a turn is +4.3 % (74 minutes), away
+    from one +4.9 (137); the controller does stand +0.5 to +1.0 % there after a
+    turn, but that is the light load, not the turn (below) — at the same air the
+    steps near a turn go up no more often than the others.
+  - **The need by the air, with the idle cell's own term counted** — the
+    controller times the factor, plus the term at its share of the fuel there (the
+    idle's air over the air: a mass a second), steady, the flag clear and 5 s from
+    a turn; the last two rows the released pedal over 1,200 rpm with the loop
+    closed; **the venting valve's two states and every minute of a drive pooled**
+    (taken apart in the re-reading, below):
+
+    | the air | minutes | the term's share | the controller | the need |
+    |---|---|---|---|---|
+    | 2.8 g/s, the standing idle | 783 | 1.00 | 0.0 % | **+1.0 %** |
+    | 8.7–10.4 | 6 | 0.30 | +0.1 | +3.8 |
+    | 10.4–13.9 | 52 | 0.23 | 0.0 | +5.3 |
+    | 13.9–19 | 39 | 0.18 | +0.3 | +5.7 |
+    | 19–26 | 21 | 0.13 | −0.1 | +3.8 |
+    | 26–36 | 14 | 0.09 | −0.4 | +3.4 |
+    | 36 and over | 5 | 0.07 | −0.5 | +3.6 |
+    | 4.7, the pedal released, driving | 6 | 0.61 | +1.9 | +4.6 |
+    | 6.2, the same | 11 | 0.46 | +1.8 | +4.9 |
+
+    **Everything off the idle needs +3.4 to +5.7 % of the image's fuel, down to
+    4.7 g/s; the standing idle alone +1.0.** A mass a second that makes the idle
+    3.7 points richer would leave +2.4 to +3.0 at 4.7 to 6.2 g/s; +4.6 and +4.9
+    stand there (*measured* at a released pedal, the closing's own fuel in it, so
+    to a point). The low need is the idle's own — and **2.3 of its 3.7 points are
+    the image's idle fuel**, the four's sum 528 for the factory's 516 (above).
+  - **So the two cells cannot both rest, and each carries about a point of the
+    other** (*reasoned* on those figures). The term that makes the idle right
+    takes 0.2 to 0.6 of its per cent at 4.7 to 14 g/s, where nothing asks for it;
+    the loop gives it back (the +1.9 and +1.8 above; +1.0 to +2.2 at the light
+    cruise, 22/12) and the part-load cell, learning from 6.9 g/s, takes a share of
+    it up — which the idle cell then takes back at the idle. With the need off the
+    idle at +4.7 in the part-load cell's range, the idle's at +1.0 and the term's
+    mean share there 0.20, the two settle at **−4.6 / +5.6; −3.7 / +4.7 would do
+    without the echo** — the first is what the stops read.
+  - **What scatters the part-load cell is where the drive was driven, and the
+    reset** — not the flag. Once learnt it stepped **up 110 times and down 40
+    under 19 g/s, up 8 and down 26 from there**: a light pedal lifts it, the
+    motorway and the pulls bring it down (`91`: +1.6 to +3.1 at 4,000 rpm, back at
+    +4.7 to +5.5 at part load). Over the 19 drives that began learnt it ended at
+    **+8.2 after 11–14 g/s, +7.0 after 14–18, +4.7 after 18 and over** (medians;
+    r −0.64 against the mean air in its range), and **lower, not higher, the more
+    the flag turned** (rank −0.64; the calm cruises of the 23/12 search, 3 to 10
+    turns a minute, hold the highest). And every write and clearing puts it at
+    nought: fourteen times in these 57 captures.
+  - **What scatters the idle cell is mostly the part-load cell**: at the ends of
+    45 warm stops of three minutes and more **r −0.80, 0.57 of a point for a
+    point**; the three together — the idle's own need — +1.3 % (the middle half
+    +0.2 to +2.4). In *The readings* the same sum tells two kinds of swing apart
+    (O2, O3).
+  - **The re-reading, 28/12: only with the venting valve shut** (*the owner's*
+    yes to weighing O3 and M1 again; `92`–`146`, the valve's duty on the frames,
+    070.1). **All 252 steps of the part-load cell and all 205 of the idle's
+    came with the valve at nought**, where it is shut for 26 % of the standing
+    idle and 36 % of the steady light cruise: one of the gate's three bits *not
+    read* is the venting's phase (`../../ecu/README.md`, *Where each cell
+    learns*). **What the canister gives is therefore the controller's and never
+    the cells'**: at 10–19 g/s the need with the valve wide open is **1.6 to
+    2.8 points under the need with it shut through the oil's first hot hour, 0.5
+    to 1.4 after** (35 minutes open against 27 shut); at the idle the need
+    with the valve open reads half a point *over* the need with it shut (+1.1
+    against +0.65, every minute pooled), its air (24/12: +0.2).
+  - **The need with the valve shut — by the map, and by how long the oil has
+    been hot** (the pedal steady; the hot minutes counted through a night's
+    captures, a start under 70 °C of coolant or three quarters of an hour's
+    stand beginning anew):
+
+    | the oil hot for | the idle, the image's fuel (min) | 10–19 g/s (min) | the light cruise less the idle |
+    |---|---|---|---|
+    | 0–15 min | **−0.8 %** (37) | **+5.2 %** (11) | 6.0 |
+    | 15–30 | 0.0 (25) | +5.7 (1.5) | 5.7 |
+    | 30–45 | +0.5 (23) | +6.9 (2.3) | 6.4 |
+    | 45–60 | +1.0 (18) | +7.5 (2.5) | 6.5 |
+    | 60–90 | +1.4 (31) | +7.6 (2.6) | 6.2 |
+    | 90–150 | **+1.9** (31) | **+7.8** (4.2) | 5.9 |
+    | 150 and over | +1.6 (2.4) | +7.9 (2.3) | 6.2 |
+
+    **In the same cells of engine speed and air** the light cruise wants +2.3
+    points more after an hour of hot oil than in its first half hour (four
+    cells, +1.8 to +3.1; +5.0 → +7.5 at 2,000–2,500 rpm and 10–14 g/s: `136`,
+    `140`, `144` at +4.8 to +5.6 on a first drive, `121`–`130` at +7.1 to +7.7
+    through the search's night; the late side four nights, seven tenths of it
+    that one). **By the map, early in a drive**: +5.0 to +6.0 at 2,000–2,500
+    rpm and 10–19 g/s, +3.3 to +3.9 at 2,500–3,000 rpm from 19 g/s, +1.5 to
+    +1.7 from 3,000 rpm and 19 g/s; the idle's −0.8 is **+1.5 on the factory's
+    idle fuel**. *Measured*: the idle is where the upper map is, the light cruise 3.5
+    to 4.5 points leaner than both — and the part-load cell is taught there
+    (up under 19 g/s, above). **And the idle and the light cruise rise
+    together, 2.7 and 2.3 to 2.6 points, the gap between them flat** (O11). Within
+    a stop the hotter intake air adds 0.2 to 0.3 of a point a 10 K at equal hot
+    minutes (593 minutes of warm stops, the nights taken apart).
 
 ---
 
@@ -721,7 +958,25 @@ the same day from zero (12/11); −1.6 one night and −6.3 the next
 morning (25–26/11). The live regulation sits within a point of zero
 once the cell has learnt (*How it learns*), so the swing is in what the
 engine needs, not in the learning (*measured*; 25/11: the cell −2.3 and
-the live −0.4 over 28 minutes, the need about −2.7).
+the live −0.4 over 28 minutes, the need about −2.7). **Read 28/12 with the
+part-load cell beside it** (*Where each cell learns*: the idle's own need is
+the two cells together): 12/11's morning is the idle's — −14.8 / +2.3, the
+two together −12.5, +1.6 after the brisk drive; **25–26/11's five points
+are not** — −1.6 / +3.9 the night after a reset and −6.3 / +7.8 the next
+morning, the two together +2.3 and +1.5: the part-load cell learnt back
+over the three drives between and the idle cell answered it. **The two
+together at every captured drive's end, on the factory's idle fuel**
+(28/12, the re-reading; `captures.csv`, the images' own idle fuel taken
+off): **to 30/11 a median of −0.8 %** (17 readings: −12.5 on 12/11's
+morning, −3.9 on 15/11, −3.2 and −2.4 on 3/11, the rest −1.5 to +3.1);
+**+2.3 on 1–11/12** (10: +0.7 to +4.7); **+4.0 on 12–18/12** (22) **and
++3.8 since 19/12** (39; the middle half +3.1 to +4.6). So the swing that
+is the idle's own is October's and November's — eight readings two to
+five points under the rest, and one fourteen under — and **the idle has
+wanted three to five points more since December than it did then**; how
+much of that is the reading's hour (December's come at the end of an
+hour or two of hot running, O11, November's often after a commute) the
+drives without frames cannot say.
 
 **O3 — hot running takes it towards zero, cold short gentle driving
 away from it.** For: 25/11 (−1.6 after the longest warm idle and a
@@ -737,7 +992,26 @@ stop); `58` −6.3 → −6.3 over 43 minutes of hot idle on the day of three
 frosty cold starts; `first1` −1.6 → −2.3 over 28.7 minutes after the
 garage's reset. *Reasoned*: a pattern in about a dozen drives, not
 measured against a logged history of each day's driving — which the MFD
-drives lack.
+drives lack. **28/12, the same direction by arithmetic** (*Where each cell
+learns*): the part-load cell is taught down from 19 g/s of air and up
+under it and the idle cell answers it at the next stop, so a motorway or
+brisk drive takes the idle cell towards zero and gentle driving away from
+it with nothing changed in the engine — by 2 to 3 points at most. By the
+two cells together, the idle's own need: **the idle's** on 12/11 (−12.5 →
++1.6), 15/11 (−3.9 after the gentle drive, +0.8 after the motorway and the
+stop) and 11/11 (two steps); **the part-load cell's** on 12/11's evening
+(−7.0 / +8.6 → −4.7 / +6.3, +1.6 before and after), 26/11 (+1.5, +0.8) and
+`60`–`62` (+2.3, +2.3, +3.1, +2.3). Since 19/12 every long hot stop's rise
+(`108`, `135`, `141`–`142`) came with the part-load cell unmoved — **and is
+O11's**: the need rises as much at the light cruise through those hours, so
+it is the whole engine's, shown by the idle cell alone because the
+part-load cell cannot learn standing. **O3 as re-read, 28/12, at the
+owner's word — three things under one name**: the two cells' arithmetic,
+where the part-load cell moved (no engine in it); O11's common rise, where
+the stop was long and hot (a gain, not the idle's own); **and the rich
+days of November, 12/11 and 15/11, which a brisk or a motorway drive
+ended** — the only part that is the idle's own, and the only part that
+counts for M1.
 
 **O4 — the split.** The part-load cell is positive on every reading
 (+2.3 to +8.6) and learns first. Across the readings the two go weakly
@@ -748,10 +1022,16 @@ high side of normal. **In the code the part-load cell is applied at the
 idle too** (22/12, *What 032 is, and how it learns*): a positive
 part-load cell makes the idle cell negative by itself, and on the
 frames since 19/12 that is the whole of it — the two together at the
-warm idle +1.0 %.
+warm idle +1.0 %. **And the other way round** (28/12, *Where each cell
+learns*): the idle cell's term takes fuel at a light load too, the
+part-load cell learns that back, and about a point of each cell is the
+other's echo; at 45 warm stops' ends on the frames the two go together at
+r −0.80.
 
 **O5 — the stop's first minute is richer** (−1 to −2.3 % live, then
 −0.3 to −0.7), fading in a minute or two (*measured*, 25 logs; small).
+On the frames (28/12): 1.0 to 1.4 points for the first quarter of a minute
+after the pedal's release, the car still rolling or stopped.
 
 **O6 — P0172 once** (24/10, `refuted.md` D24 (S19)), never since; the idle cell
 reached −14.8 on 12/11 with no code (VW's −10 is the specification, not
@@ -865,23 +1145,71 @@ unplugged at a captured warm stop — was declined** (*the owner*, 1/12).
 controller's swing and the weak strokes*): the weak strokes fall twice
 as often in the loop's lean half as in its rich half.
 
+**O11 — everything needs more fuel the longer the engine has run hot, the
+idle and the light cruise alike** (28/12, the re-reading at the owner's
+word; *What 032 is, and how it learns*, *Where each cell learns*, the table
+by the oil's hot minutes; *measured* with the venting valve shut, so not
+the canister). The idle −0.8 → +1.9 % from the oil's first hot quarter of
+an hour to past an hour and a half; the light cruise +5.2 → +7.8, +2.3
+points in the same cells of engine speed and air; **the gap between the
+two flat at 5.7 to 6.5 points** from the first quarter of an hour to past
+two and a half. It begins anew after a night: every first drive from a
+cold start reads low again (+4.8 to +5.6 at the light cruise on `136`,
+`140`, `144`); after an hour and three quarters of standing, the oil down
+to 55 °C, `132` read +6.2 to +6.5 for `130`'s +7.9 before it — part of
+the way back (one drive, 99 s).
+**What it does to the two cells**: on a drive the part-load cell learns
+it (the +7.8 to +8.6 late in a long night, the +4.7 of a first drive); in
+a long hot stop, where that cell cannot learn, the idle cell takes it —
+two to three steps towards zero, which is what O3 saw.
+**What makes it is not known**; *reasoned*, none measured:
+- **the petrol warming in the tank through the return** — a tenth of a per
+  cent less fuel a pulse for every kelvin, so 2.5 points is some 20 to 25
+  K, and it would act alike at every flow, as seen; no sensor reads it;
+- **fuel from the oil coming in proportion to the engine's flow** — M1 in
+  another shape than its claim: 2.5 % of the fuel is some 75 g an hour at
+  the light cruise against 18 at the idle, and a session would take 20 to
+  30 g out of the oil, more than a start from 16–20 °C is likely to leave
+  in it; against it too, `132`'s way back after a stand with no start
+  from cold between;
+- **the air mass meter reading lower as its housing warms** — a gain, as
+  seen; it would follow the intake air, which adds only 0.2 to 0.3 of a
+  point a 10 K within a stop.
+What would tell them apart is on file or free: the rise against the tank's
+level and the outside air night by night (a full, cold tank warms more
+slowly), and the need straight after a stand of an hour or two with the
+engine still warm (`../proposals.md`, F25).
+
 ## The causes, ranked
 
 ✔ fits, ~ fits weakly, ✘ does not fit, — says nothing.
 
-**Read with 22/12's finding** (*At the warm idle the two cells cancel*):
-every cause below makes the idle richer than the ECU reckons, and each
-was ranked on readings in which the idle was — 1 to 3 % in November, ten
-on 12/11. On the frames since 19/12 the idle needs +1.0 % of the image's
-fuel and the idle cell only takes back the part-load cell; **what none
-of the six explains is the part-load cell's own +5 to +8.6** (24/12: one error
-of gain, some of it petrol's own oxygen, *reasoned*). The table
-and its order stand as they were agreed; whether they are re-read on
-this is the owner's.
+**Re-read 28/12 at the owner's word** (agreed 28/11; 22/12's *At the warm
+idle the two cells cancel* and 28/12's *Where each cell learns* since).
+Every cause below makes the idle richer than the ECU reckons, and each was
+ranked on readings in which the idle was — by the two cells together some
+two to five points on days of October and November, fourteen on 12/11
+(O2). **What the re-reading changes:**
+- **O1 and O4 need no cause of the six** — the first row of the table. The
+  part-load cell is taught at the light cruise, where the base fuel is
+  leanest, and is applied at the idle; the idle cell takes it back, with
+  the image's own idle fuel and a point of echo. On the frames since 19/12
+  the idle wants +1.5 to +4.2 % on the factory's idle fuel, about what the
+  map wants from 3,000 rpm. **What none of the six explains is the light
+  cruise's own +5 to +8** (24/12: some of it petrol's own oxygen,
+  *reasoned*) **and its rise with hot running** (O11).
+- **O3 is three things** (O3): the cells' arithmetic, O11's common rise,
+  and the rich days a brisk drive ended. Only the last is a rich idle; M1's
+  mark under O3 goes from ✔ to ~.
+- **The order of the six is kept; what each is ranked for is narrowed**: a
+  rich idle on a day, as October and November had — not the standing
+  negative. Since 19/12 the frames hold no such day, so none of the six has
+  a reading for it since.
 
 | | O1 always | O2 the swing | O3 hot → 0 | O4 the split | O5 first minute | O6 P0172 once |
 |---|---|---|---|---|---|---|
-| **M1** fuel from the oil | ✔ | ✔ | ✔ | ~ | ~ | ✔ |
+| *no fault at the idle*: the cells' arithmetic, the light cruise's lean base, O11 | ✔ | ✘ | ~ two of its three | ✔ | — | ✘ |
+| **M1** fuel from the oil | ✔ | ✔ | ~ | ~ | ~ | ✔ |
 | **M2** the meter's signal, varying | ✔ | ~ | — | ✔ | — | ~ |
 | **M3** the supply (H22; settled 27/12) | ✔ | ✘ | ✘ | ~ | — | — |
 | **M4** the probe and 3's imbalance (H11) | ✔ | ✘ | — | — | — | — |
@@ -900,8 +1228,13 @@ unit of time: an additive error, largest against the idle's small
 fuel**. Short cold trips fill the oil, a long hot drive empties it.
 
 **For:**
-- O2 and O3, the swing and its direction — the only cause here that
-  predicts either (*reasoned*).
+- **O2's rich days, and that a hot drive ends them** — 12/11 (the two
+  cells together −12.5 % from a reset after one cold morning's drive, +1.6
+  after the brisk drive), 15/11 (−3.9 after a gentle drive, +0.8 after the
+  motorway and a 39-minute stop), 3/11 (−3.2, −2.4): the only cause here
+  that predicts a day's swing or its end (*reasoned*). **This is what is
+  left of O3 for it** (28/12): O3's other examples are the two cells'
+  arithmetic or O11's rise.
 - **The size is in reach** (*reasoned*): the warm idle burns about
   0.22 g/s of fuel (3.2 g/s of air, 002 on 24/9), about 0.8 kg an hour,
   so −7 % is some 55 g an hour; the sump holds about 3.5 kg of oil, and
@@ -932,6 +1265,26 @@ fuel**. Short cold trips fill the oil, a long hot drive empties it.
   also a path to the intake manifold is not in this repository.
 - Against O3 on 26/11 afternoon, `58` and `first1` (O3).
 - O4: M1 makes the idle cell, not the part-load cell's positive.
+- **28/12, the frames since 19/12 hold none of it** (*Where each cell
+  learns*, O11; *measured*). Fuel from the oil as claimed is a mass a time:
+  it would make the idle richer than the rest and fade as the oil empties,
+  so the idle's need would rise with hot running and the gap to the light
+  cruise close. **The idle's need does rise, −0.8 → +1.9 % over an hour and
+  a half of hot oil — and the light cruise's rises as much**, the gap flat
+  at 5.7 to 6.5 points from the first quarter of an hour to past two and a
+  half; and on the factory's idle fuel the idle wants what the map wants
+  from 3,000 rpm. **No more than half a point of M1 as claimed** (*reasoned*
+  on the gap's spread; M2's and M6's offset of the air is the same shape,
+  and the same holds). In the shape that would fit — the oil's fuel coming
+  in proportion to the engine's flow — it is one of O11's three candidates,
+  and the least likely by its size.
+- **And that is what December's use would leave of it** (*reasoned*): an
+  hour or two of hot oil on every night of captures since 19/12, the
+  coldest start of them at 16–20 °C of coolant. The frames say nothing of
+  November's short cold drives, when the idle was rich on days; **M1 is
+  ranked for those, and would show again only in such use** (T1, T3).
+- **The standing negative is not its evidence any more** (28/12, *Ranked*):
+  O1 and O4 are the two cells' arithmetic.
 
 **Where the fuel comes from, and whether it is a fault** (28/11, *the
 owner's question*; *general*): a cold engine is run rich, and fuel
@@ -978,7 +1331,9 @@ shape); the plug's lock found broken and the earth by the ECU corroded
 brittle, the lock in pieces, the terminals loose though not corroded —
 felt, not measured; 25/11's −1.6 came the night the earth's crimps were
 brushed and was gone by the next morning — *the owner's* "the earth
-helped for a day". **8ah, 1/12** (`refuted.md` C46 (H23), *8ah, the meter
+helped for a day" (**28/12: not a reading for M2** — that night the
+part-load cell stood at +3.9 after a reset and next morning at +7.8, the
+two together +2.3 and +1.5: the idle's need had not moved, O2). **8ah, 1/12** (`refuted.md` C46 (H23), *8ah, the meter
 unplugged*): **the injection byte b6 is reckoned from the meter's
 reading** (b6 ÷ g/s the same throughout), the fuel counter's slower 8 %
 the loop on top — so an offset on the meter goes straight into the fuel
@@ -1132,7 +1487,10 @@ need by the air's flow*); the idle's flow, where this claim has its error, stand
 
 - **The purge and N80** — learnt with the valve shut (070, 17/11), the
   same before and after the new N80 and the canister plumbed back
-  (`refuted.md` C30).
+  (`refuted.md` C30). **28/12, on the frames**: every one of the 457
+  steps of the two cells since `92` came with the valve shut; the
+  canister's 1.6 to 2.8 % at the light cruise in a drive's first hour is
+  the controller's alone (*Where each cell learns*).
 - **The regulator's vacuum reference** (C20).
 - **Accumulated fuel in old oil** (C21; its daily form is M1).
 - **The remap's MAF scaling**, and the map at idle (C22, C23).
@@ -1153,6 +1511,13 @@ need by the air's flow*); the idle's flow, where this claim has its error, stand
 - **Oil burnt past the valve stems** (`evidence.md` H18) as fuel: about a
   millimetre a week on the stick, a thousandth of the fuel (*reasoned*)
   — too small to show.
+- **The closed throttle's flag in ordinary driving** (28/12, *the owner's
+  question*: the idle cell spoilt by the "idle states" at a light or
+  released pedal) — the flag is in neither cell's range in the code, the
+  idle cell never stepped over 1,160 rpm in 215 steps, and the part-load
+  cell is taught the same need near a turn as away from one (*What 032
+  is, and how it learns*, *Where each cell learns*). What the question
+  did find is the two cells' own arithmetic, in the same place.
 
 ---
 
@@ -1167,14 +1532,25 @@ need by the air's flow*); the idle's flow, where this claim has its error, stand
   minute, then back; twice. **Read**: 001's lambda stepping towards
   plus by several per cent (the ECU having to add back fuel the vapour
   was giving) says M1 through this path; no step says not through this
-  path. Best after a short cold drive, when M1 would be largest. *What
-  it costs*: the crankcase vents into the engine bay for a minute; a
-  smell of fuel at the hose's end is a reading too.
+  path. Best after a short cold drive, when M1 would be largest — **and
+  only then** (28/12): in use like December's, an hour or two of hot oil
+  every night, the frames leave it half a point at most and the test
+  would show nothing either way; it wants a morning after days of short
+  cold drives, Adapt1 plus Adapt2 well under the 0 to +2.7 % that
+  release 15's idle reads by its hour (O11; +1.5 to +4.2 on the factory's
+  idle fuel).
+  *What it costs*: the crankcase vents into the engine bay for a minute;
+  a smell of fuel at the hose's end is a reading too.
 - **T2 — 032 beside the drive** (also `plan.md`'s captured drives,
   *Next*; otherwise no new step: `open.md`, *Routine*, 8f's readings,
   with that day's cold starts, the minutes of oil above 90 °C, the
   last warm idle's length and **the tank's level** (O7) written beside
-  each).
+  each). **Read as the two cells together** (28/12, *Where each cell
+  learns*): Adapt1 plus Adapt2 at the end of a warm idle is the idle's
+  own need; either alone moves with where the drive was driven. **With
+  how long the engine had run hot beside it** (O11: 2.7 points over two
+  hours); a rich day of M1's kind is the two together two points and
+  more under what that hour usually reads.
 - **T3 — the extremes on purpose**, when the drives allow: 032 after a
   long motorway drive with a warm idle at the end, and after a week of
   short trips.

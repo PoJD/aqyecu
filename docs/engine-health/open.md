@@ -131,9 +131,11 @@ each in 4th and in 5th at 5,400 rpm at full throttle, one at part throttle in 2n
    arrival, **and a spark of each cylinder's own at full throttle, found over CAN**
    — cylinder 2 knocks first, 3 a degree or two behind, 1 and 4 far behind, and the
    ECU's own code has a term for each (`plan.md`, *Release 16*, C72; `refuted.md`
-   D21, *The knock as a rate, by cylinder*). **The fuel at full throttle is not
+   D21, *The knock as a rate, by cylinder*) —, **and the common spark a step earlier
+   at full load at 4,000 and 4,600 rpm** (one step, not the two first put to him:
+   D21, *The room at 3,800 to 4,800 rpm*). **The fuel at full throttle is not
    changed** (C69 closed 28/12). Its write, the adapter's filter tried, the pulls,
-   then the search for cylinders 4 and 1.
+   then the search over CAN: the common spark's second step, cylinders 4 and 1.
 3. **At any warm standing idle, the ribbed belt's tensioner filmed** while the lights
    and the rear window's heating are switched (*the owner*, 24/12; the phone alone).
 4. **In the spring, Step 3**: the cleaner soaked in 3's and 4's chambers and inlet
@@ -554,8 +556,10 @@ under its number.
 - **8v, the plugs at their next change** (H18): the four old ones
   photographed close on their firing ends in firing order, plug 3 beside
   the others — **rides with `plan.md` Step 3** (10/12 evening).
-- **8ag, the breather test** (`lambda-adaptation.md` M1; *the owner*,
-  28/11): after a short cold drive, warm, VCDS 001 and 032 logging, the
+- **8ag, the breather test** (`lambda-adaptation.md` M1, T1; *the owner*,
+  28/11; **worth its minute only after days of short cold drives** — in
+  use like December's the frames leave M1 half a point, 28/12): after a
+  short cold drive, warm, VCDS 001 and 032 logging, the
   breather hose's cuff off the intake hose behind the meter (the port
   closed, the hose's end open in the bay), a minute each way, twice;
   whether the hose's end smells of fuel. Never on the day of another
