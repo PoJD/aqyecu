@@ -98,7 +98,7 @@ CELLS = (("air", "maf", 1.0, "the meter's air, CD6E", False),
          ("intake air", "intake", 1.0, "the intake air, 9A", False),
          ("load", "load_word", 0.01, "the load the maps read", True),
          ("cap", "cap", 0.01, "the cap on the load", True),
-         ("spark", "spark", 0.75, "the spark of 0x6B4, deg", True),
+         ("spark", "spark", -0.75, "the spark of 0x6B4, deg earlier", True),   # the byte counts down from 96
          ("lambda", "lambda", 100 / 32768, "the lambda controller, %", True))
 
 

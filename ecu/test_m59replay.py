@@ -62,7 +62,7 @@ class BesideEachOther(unittest.TestCase):
         self.assertAlmostEqual(rows["load"][4], 0.0)         # +1.00 and -1.00
         self.assertAlmostEqual(rows["load"][5], 1.0)
         self.assertEqual(rows["spark"][3], 1)                # the second has no neighbour within 30 ms
-        self.assertAlmostEqual(rows["spark"][6], 0.75)
+        self.assertAlmostEqual(rows["spark"][6], -0.75)      # a byte more is 0.75 deg later
         self.assertEqual(rows["lambda"][3], 0)
 
     def test_the_report_says_inputs_and_answers_apart(self):

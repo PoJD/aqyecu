@@ -8673,7 +8673,7 @@ python3 ecu/m59replay.py IMAGE CAPTURE --from S --to S [--lead 3] [--phases N] [
   | the plate `B9` (input) | −1.1, 1.2 | −2.9, 4.7 (the stop at 202) |
   | **the load the maps read** | **+0.07, 0.32** | **+0.8, 2.3** of 145 |
   | **the cap on it** | **0.00, 0.01** | 150.1 and 172.6, the car's two values to the count, turned some 0.1 s apart |
-  | **the spark** of 0x6B4 | **+0.1°, 1.6°** | **+0.2°, 1.0°** |
+  | **the spark** of 0x6B4, earlier | **−0.1°, 1.6°** | **−0.2°, 1.0°** |
   | **the lambda controller** | **−0.3 %, 1.4 %** | not the car's: below |
 
 - **What the desk does not do: the controller carried lean through a lift** (S32,
