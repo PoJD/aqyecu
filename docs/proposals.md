@@ -895,7 +895,8 @@ fan's seconds*), and left **F24** behind it. **F23 and F10 are done** (28/12:
 `aftercapture.py` runs `catscan.py`, its figures a series in `changecheck.py`'s rows,
 `cat_...`; the ECU's tests in words, `tools/readiness.py`, on the fault page, in
 `ecuclear.py`'s listening and in the live page's header). **F9 is done** (28/12:
-`tools/enginemap.py`, run by `aftercapture.py`; `changecheck.py`'s `map_...`).
+`tools/enginemap.py`, run by `aftercapture.py`; `changecheck.py`'s `map_...`). **F20 is done**
+(28/12: `tools/trimtrend.py`, `engine-health/trim-trend.csv` and `.svg`).
 
 ### F24. The fan in `abtest.py` by both rules together
 

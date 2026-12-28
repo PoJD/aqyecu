@@ -859,7 +859,7 @@ his phone. Check the platform and for a VCDS install; if unclear, ask once.
   `changecheck.py check`
   (`--expect`, `--before`, `--record` as `plan.md` Part 2 wrote them);
   `--write` runs the steps that write too (`fixturesummary.py --write`,
-  `probecyl.py --write`, `cylshare.py add`/`render`, `changecheck.py add`/`render`, with
+  `probecyl.py --write`, `cylshare.py add`/`render`, `trimtrend.py add`/`render`, `changecheck.py add`/`render`, with
   `--event-en`/`--event-cs`, `--until`), `--out` keeps the report.
   The capture's `LOGS` line in `changecheck.py` comes first: the tool
   finds the session's VCDS logs by it. The prose — the README row, the
@@ -903,6 +903,12 @@ his phone. Check the platform and for a VCDS install; if unclear, ask once.
   `cylshare.py render` for `cylinders-share.svg`. The old captures are
   not read again:
   `docs/engine-health/cylinders-share.csv` keeps their rows.
+- **Then the trim's four, drive to drive** (28/12/2026, the audit's A022:
+  a cylinder that gets worse shows first in what the trim has to give
+  it): `tools/trimtrend.py add` on the new capture and `render` for
+  `trim-trend.svg` (`aftercapture.py --write` runs both); a row a
+  capture in `docs/engine-health/trim-trend.csv`, read apart by image and
+  by the idle's setting (`trimtrend.py table`).
 - **Then the fuel factor's table** (with `ecu/cylfuel.py`, 20/12/2026;
   by hand — `aftercapture.py` does not run it): `python ecu/cylfuel.py
   stops CAPTURE --recipe NAME --write` on a capture with a warm standing
@@ -1089,6 +1095,7 @@ python tools/afterpull.py FILE       # the warm idle after high revs
 python tools/cylscan.py --minutes FILE   # every stroke on its cylinder; --windows: each warm named stop in its fixed windows (0-5, 15-20, 20-25, 25-30 if held whole, 0-25), weak strokes of strokes and the pairs by name; --vcds LOG: 014 by cylinder (--offset S: a standing log, by its header)
 python tools/cammark.py FILE...      # the camshaft's mark: cylinder 4's stroke from the timing of 0x280's frames, every standing run, and against a cut where the capture has one (`KNOWN_CUTS`); --windows N, --rounds [--shuffled]: the converter's shape
 python tools/cylshare.py add FILE --event-en ".." --event-cs ".."; render [--lang cs --out X]   # the cylinder figure, one capture at a time
+python tools/trimtrend.py add FILE...; table; render [--lang cs --out X]   # the trim's four from drive to drive (28/12/2026): from a capture's 0x6B2 over its warm standing idle with the trim running, cylinders 1, 2, 3, 4 -- the four as that idle ended, their mean, how much of it each stood on its lowest and highest allowed byte (the reach from the image's own, and 124 to 140), the release, the idle's setting, whether an order ran; table: the rows apart by image and setting, as steps from the image's own byte, the weak strokes left (cylinder-fuel.csv) and the display's CylConfig between the captures (display.csv's notes); render: docs/engine-health/trim-trend.svg
 python tools/drivescan.py FILE          # the same through a whole drive: 3 less 2, 1 less 4 by speed and load; --weak, --vcds LOG, --count, --pulls
 python tools/swellscan.py --series --falls FILE   # cylinder 3's swell and the common part; --corr over many
 python tools/swellscan.py --floors FILE...   # floor and swell: shares, the longest floor, grade, dips, weak strokes; a pooled line

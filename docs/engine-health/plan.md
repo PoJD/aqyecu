@@ -118,7 +118,7 @@ nothing touched, the A/C off, the loads as every day; every line at the car with
 *Step 7*; its answer under *Release 16*, Part 2). All but F2 (step 2's); the converter
 waits. In this order, one commit each,
 the text of each in Part 2:
-**F20**, **F16**, **F21**, **F11**, **F14**.
+**F16**, **F21**, **F11**, **F14**.
 **This session leaves `lab/` alone** and pulls `main` before it pushes.
 
 ## 2. Release 16 — built in the cloud, then written, F2 and the pulls
@@ -923,22 +923,6 @@ that goes to `raw-captures` until the owner says so.
 
 Taken from `../proposals.md` 28/12/2026 at the owner's word, as they stood. **F16's
 script is on the laptop alone**: written anew from its text.
-
-### F20. The trim's four from drive to drive, as a trend
-
-*New 27/12*, the audit's (A022, its rank 8). The trim levels the four cylinders'
-roughness, so **a cylinder that gets worse shows first in what the trim has to give
-it**, and the idle's own figures stay level for a while. The four at the end of every
-warm stop are in the captures (0x6B2) and on the display's page (`CylConfig`, with its
-limits — `m59tel.display_four`).
-
-- **What it would be**: a table and a figure beside `cylinders-share.svg`, one row a
-  drive — the four at the stop's end, how long each stood on a limit (`livepage.py`'s
-  `trim_room`), the weak strokes left — apart by image and by the idle's setting, since
-  each moves the centre (`early30` alone moves 1 and 2 by two to four steps, C60).
-- **What it cannot do yet**: release 13 has one captured drive and two orders.
-- **Cost**: a small tool on `ecuframe.fuel_status()` and `displaylog.py`'s rows; no
-  image.
 
 ### F16. The live page kept as it was on the night of the orders
 

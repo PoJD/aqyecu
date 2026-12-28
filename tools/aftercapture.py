@@ -93,6 +93,8 @@ does not print itself. The steps, in CLAUDE.md's order:
                are `changecheck.py`'s `map_...`
     share      `cylshare.py add` (--write only; `--event-en/-cs` given
                on the first capture after a change) and `render`
+               and `trimtrend.py add` and `render`: the trim's four at
+               the capture's warm standing idle, a row a drive (28/12/2026)
     change     `changecheck.py add` (--write only; `--until`, the
                events, `--date` for a session with no VCDS log to date
                it and a capture without the laptop's clock at its first
@@ -398,8 +400,10 @@ def step_share(path, a, out):
             ev = ["--event-en", a.event_en, "--event-cs", a.event_cs or a.event_en]
         run("the cylinder figure: add", [tool("cylshare.py"), "add", path] + ev, out)
         run("the cylinder figure: render", [tool("cylshare.py"), "render"], out)
+        run("the trim's four, drive to drive: add", [tool("trimtrend.py"), "add", path], out)
+        run("the trim's four, drive to drive: render", [tool("trimtrend.py"), "render"], out)
     else:
-        print("\n=== share: cylshare.py add/render want --write", file=out)
+        print("\n=== share: cylshare.py and trimtrend.py add/render want --write", file=out)
 
 
 def step_change(path, a, out):

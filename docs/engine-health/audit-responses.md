@@ -3940,7 +3940,9 @@ Ranks 1, 2, 5, 7 and 10 are the six findings. The others:
   budget near its limit is the main loop's time above some 4,500 rpm, and what runs at
   the idle alone, or at an event alone, takes next to none of it; `ecu/README.md`,
   *What an image costs*).
-- **8, the correction as a trend**: **F20**, new.
+- **8, the correction as a trend**: **F20**, new; **done 28/12/2026** — `tools/trimtrend.py`,
+  a row a captured drive in `trim-trend.csv` and the figure `trim-trend.svg`, apart by image
+  and by the idle's setting (`evidence.md` S1, *The trim's four from drive to drive*).
 - **9, comfort**: (1) is the plan as it stands, at 16 °C. (2) a correction at a load's
   onset: the load calms this idle, it does not upset it (× 0.857), and the ECU has no
   signal ahead of the fan. (3) the jump against the trim's speed from one state is a

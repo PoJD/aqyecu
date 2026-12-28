@@ -1951,6 +1951,31 @@ with 0x6B2's four at each, scratch scripts for the tables by the intake air; cyl
   cylinder 4: 32 of the 74, where a level four would have it at 18. **Two warm stops
   are in; the verdict on the target is the third's** (`plan.md`, *Release 15*).
 
+**The trim's four from drive to drive** (28/12; `tools/trimtrend.py`, `trim-trend.csv`,
+`trim-trend.svg`; the audit's A022, its item 8: a cylinder that gets worse shows first
+in what the trim has to give it). *Measured*: the four as each capture's warm standing
+idle ended, the trim running, from `108` (release 6) to `146` — twenty-one captures —
+and the display's `CylConfig` where he photographed it between them, each as steps from
+the image's own byte, cylinders 1 / 2 / 3 / 4:
+
+| image, the idle's setting | captures | the four at the idle's end, steps from the image's own |
+|---|---|---|
+| release 10 | `120`–`130`, six, the fuel being searched | 1 over its own on every one (+1 to +4), 2 under on four (−1 to −4) |
+| release 12, `tooth48` | `134`, `136` (`135`, `137`, `138` with an order) | `136`: −3 / +4 / +1 / −2, 1 on its lowest and 2 on its highest byte for half the 48 minutes |
+| release 13, `tooth48+early30` | `140` (`141`, `142` with an order) | +3 / −4 / +2 / −1, +3 / −3 / +3 / −3, +3 / −4 / +3 / −2 — the same four within a step on three captures of one evening; 3 at 140, the highest byte there is, through the whole of `142`; the display the night after, 27/12 01:45: +3 / −6 / 0 / +3 |
+| release 14, the same setting | `144` (`145` with an order) | −1 / +1 / −1 / +1 and −1 / 0 / −2 / +3; 2 on 124, the lowest byte there is, for two thirds of `144` |
+| release 15 | `146` | 0 / +2 / −2 / 0 over 59 minutes, no cylinder on a limit |
+
+**No trend can be read off it yet**: the image or the idle's setting changed every one
+to three captured drives, and each moves the trim's centre — the reason the table and
+the figure are apart by both. *What it gives today*: on one image and setting the four
+come back within a step from stop to stop (release 13), so a byte that walks two steps
+and more over several drives on release 15 or its successor would be a cylinder
+changing, not the trim wandering. `aftercapture.py --write` adds each new capture's
+row.
+
+![The trim's four from drive to drive](trim-trend.svg)
+
 **The jumps to 60 and 70** (24/12, *the owner*: at times 30 and lower, at
 times still 60 to 70; *measured* on releases 6 to 11, 231 minutes of warm
 standing idle of `104`–`132` with the A/C off, by the converter's rule as it
