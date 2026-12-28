@@ -1167,10 +1167,10 @@ road — and there, on 313 s that no step was taught on:
   every burn (a line of three numbers since 28/12). Where there is no experiment the network learns the regulator
   (step 3) or the day (step 5), and the twin's reasoned figure is the better.
 
-**What would make the road a scale under full throttle too**: the slope. A
-phone on the seat logging its barometer and GPS beside a capture, or one
-coast-down out of gear from 120 to 40 km/h each way on one road
-(`docs/proposals.md`, F15).
+**What would make the road a scale under full throttle too**: the slope.
+Coast-downs out of gear from 90 to 40 km/h, both ways over one stretch and in calm
+air, are in the plan (`docs/engine-health/plan.md`, *Release 16*, step 9; what the
+wind leaves of them is in its Part 2).
 
 `test_road.py` holds the rows and the torque to a drive made up.
 

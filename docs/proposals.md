@@ -1123,16 +1123,16 @@ F11 and F14 by another way.
      speed did not ask for: what the model says of each against what `abtest.py` read;
    - *more to learn from*: the engine's own speed is over 1,200 rpm for 69 s of the
      2.5 hours learnt from and no capture among them holds a standing touch of the
-     accelerator. Every write's stand has five (`plan.md`, *After every write*), and a
-     minute of touches and slow sweeps to 3,000 rpm on a captured stop would be worth
-     more to it than another hour of idling; `136` to `138` are half turns' tables
+     accelerator. Every write's stand has five (`plan.md`, *After every write*), and two
+     minutes of touches and slow sweeps to 3,000 rpm are in the plan since 28/12
+     (`engine-health/plan.md`, *Release 16*, step 8); `136` to `138` are half turns' tables
      (the idle's burn) and the two engines are not yet taught on them;
    - *the desk's engine cold*, and *the scatter of one burn and the next off the idle*
      (the twin's is the idle's);
    - *the road's slope* (26/12): what would make the car a scale under full throttle
-     as well — a phone on the seat logging its barometer and GPS beside a capture, or
-     one coast-down out of gear from 120 to 40 km/h each way on one road, which would
-     give the road's own drag too (today known to some ten Nm at the crank);
+     as well — **in the plan since 28/12** as coast-downs out of gear both ways over one
+     stretch, in calm air (`engine-health/plan.md`, *Release 16*, step 9), which give the
+     road's own drag too; the phone's barometer and GPS left for them;
    - *the knock's rate, the next round* (28/12; the model itself is done, above):
      release 16's pulls scored by the rules already written (`lab/README.md`, *Step
      7*) — the kept line as it is, and the line with the charge beside it, refitted
@@ -1162,7 +1162,7 @@ the two part on a drive left out.
 training outside the repository; only code, small weights and scores committed.
 *Reasoned*: a day or two for what is left of 4 — the mixture off the idle by the front
 probe, a gear and a road under it, a recorded drive played to the program — and a teaching
-that takes `136`–`138` in, which wants new captures for its blind score. Nothing waits for it; the one thing it would ask of the car is the minute of touches named above.
+that takes `136`–`138` in, which wants new captures for its blind score. Nothing waits for it; what it asks of the car is in the plan.
 
 ## G. A new board — closed 18/12/2026
 

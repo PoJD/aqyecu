@@ -167,6 +167,26 @@ own, tuned over CAN — and the common spark a step earlier at full load at 4,00
      **cylinder 4 first, then 1**; 2 and 3 stay the map's.
 
    What is found is kept in the ECU (KEEP) and goes into the next image's own.
+8. **The touches, two minutes, at the end of the drive's last warm stand** — never
+   inside a stand that is read, nor in the first five minutes of one. Neutral, the
+   parking brake on, the A/C off, the capture running:
+   - five touches of the accelerator to about 3,000 rpm, let go at once, ten
+     seconds between them;
+   - then three slow sweeps: from the idle to 3,000 rpm in about ten seconds and
+     back to the idle in about ten, ten seconds of idle between them.
+9. **The coast-downs, a quarter of an hour, only on a dry road and in calm air** —
+   with this drive or any captured one after it, the engine and the tyres warm. **A wind
+   that moves more than leaves, over some 2 m/s (7 km/h): another day.** One straight,
+   nearly level stretch of a kilometre and more where 90 km/h is allowed, nobody
+   behind; the A/C off, the windows shut:
+   - from about 40 km/h **full throttle in 3rd to 90 km/h**;
+   - at once **neutral, the clutch pedal let go, the engine left running**, neither
+     the brake nor the accelerator touched, down to 40 km/h (about a minute);
+     traffic ends a run, and it is made again;
+   - turned round and **the same the other way over the same stretch**, straight
+     back, by no other road; **twice each way**.
+   - Said to the session: that they were made and about when, how many people in the
+     car, how full the tank, and whether any wind was felt.
 
 ## After the clearing of 28/12 — the converter's test
 
@@ -944,6 +964,46 @@ from 5,300 rpm no more than `140`'s.
 - **Before it**: `cylfuel.py trim` replayed over `134`–`146` with the first window left
   out (an option it has not yet), the stops' first two minutes set against today's.
 - **In release 16** (*the owner*, 28/12). Thrown away or held to one step: by the replay.
+
+### The touches and the coast-downs — why, and how they are read
+
+In the plan on the owner's word (28/12/2026; both were what `../proposals.md`'s F15
+wanted of the car). **They are the learnt engine's and the road's, no part of release
+16's check**: a drive without them is whole, and no reading of the release waits for
+them.
+
+- **The touches.** The engine is over 1,200 rpm for 69 s of the 2.5 hours the engine
+  models learnt from, and no capture among them has a standing touch. The five of
+  *After every write* go to 1,700 rpm; these go on to 3,000, and the sweeps give the
+  same speeds with the plate moving slowly. Read by `lab/`'s hybrid (`crank.py`) and
+  `tools/twinbeyond.py dabs`; the peak and the fall are held to the kept weights first,
+  as a blind score, and only then taught on.
+- **The coast-downs.** The car weighs its own engine by its acceleration
+  (`lab/road.py`), and the road's drag in that is the published shape's, not this
+  car's. A coast out of gear is the drag and the slope alone; the two ways over one
+  stretch tell the slope from the drag, and the full-throttle run in 3rd before each,
+  40 to 90 km/h (about 2,000 to 4,450 rpm), then stands on a stretch whose slope is known.
+  A phone's barometer and GPS would give the slope of any road, and are more to
+  handle and to set in time beside the capture: the coast-downs were chosen (*the
+  owner*, 28/12).
+- **The wind is not left out.** The two ways take the slope away exactly and the wind
+  only in part: the car meets each place at another speed going back, and what the
+  wind adds with the speed then passes for drag. *Modelled* (a scratch script, not
+  kept: two runs each way from 90 to 40 km/h, a rolling stretch, gusts of a quarter
+  of the wind; the error of the drag at 90 and, drawn on by the square, at 130 km/h):
+  today's, from the published shape, some 50 and 75 N (*reasoned*: a quarter of the
+  rolling drag, a tenth of the area); in calm air 11 and 37; at 2 m/s 24 and 74 with the
+  wind left out, 17 and 51 with it fitted as one number; **at 4 m/s 38 and 113, or 21 and
+  59; at 6 m/s 65 and 176, or 43 and 105 — no better at 130 than what is known without
+  driving**. Ten newtons are 0.7 Nm at the crank in 4th. So calm air, and the wind
+  fitted besides. Runs from 108 km/h would halve the error at 90 in calm air; 90 is
+  the ordinary road's limit, and to 40 km/h on a motorway is not to be done.
+- **A pull on another road keeps its wind**: 3 m/s along the car at 120 km/h are 7 Nm
+  at the crank in 4th, 5 m/s 12 — as much as one per cent of slope. A pull is
+  weighed by the road only where it was driven both ways.
+- **Read from the capture**: the road speed and the brake (0x1A0), the engine speed at its idle
+  with the car rolling for neutral; the place along the stretch
+  from the road speed summed through the turn.
 
 ### F2 beside the write
 
