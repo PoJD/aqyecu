@@ -4440,7 +4440,7 @@ fuel of the four — is −0.3 on 1 and 3 the right target, and should 2 have on
 the car on every warm standing idle of `107`–`142` and that stop, cut where 0x6B2's
 four change, then in the cloud with `144` and `145` whole; `misfthreshold.py`'s
 evaluations and its match of a count to one; the car's scripts in `lab/c67/`, the
-cloud's the session's — a tool of them is `../proposals.md` F22; cylinders 1 / 2 / 3 /
+replay `lab/target.py`; cylinders 1 / 2 / 3 /
 4; *measured*, the replay *reasoned* on a fitted law).
 
 - **Releases 13 and 14, the trim at its rest** (117 minutes at the car's reading; 148
@@ -4467,7 +4467,9 @@ cloud's the session's — a tool of them is `../proposals.md` F22; cylinders 1 /
 - **The replay.** Every evaluation of the ECU's on those stops, with the four in
   force at it; one recorded at r under the bytes b read as r − κ·(b′ − b) under b′,
   κ each cylinder's units of mean roughness a step of fuel (0.152 / 0.191 / 0.161 /
-  0.136, fitted on the same stops); the trim's own rule (64 evaluations, the dead
+  0.136, `cylfuel.py model` on the 59 warm stops `55` to `142`), a count beside that
+  weighed by 11 % a step for the burn's own answer to its fuel (*reasoned*, the same
+  for the four; without it release 15's −13 %, −18 to −8); the trim's own rule (64 evaluations, the dead
   band 0.5, steps of one, two and three, the reach six from 129 / 127 / 138 / 130,
   124 to 140) run on the moved evaluations; a count an evaluation of 4 units and over
   at the idle's load; the error from resampling blocks of five minutes. Releases 13

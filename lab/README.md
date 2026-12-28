@@ -58,6 +58,7 @@ python lab/road.py --spark                  # what a degree of spark would seem 
 python lab/held.py all [--write]            # the kept models on captures recorded after their weights, by rules written first (lab/held.json)
 python lab/held.py speed --developed        # the same reading of the four captures the models were developed on
 python lab/held.py order                    # 142's order read link by link beside what was foretold for it
+python lab/target.py 140 141 142 144 145 --target 1=-0.4 2=-0.2 3=-0.1    # the trim's target, asked of stops already driven (no network)
 cd lab && for t in test_*.py; do python3 -m unittest ${t%.py}; done
 ```
 
@@ -848,6 +849,26 @@ errors where another is outside.
 - **Before a larger network of the engine is taught** (`docs/proposals.md` F15):
   what it is to beat is written first, on these passes — the cell in the first
   five seconds, the hybrid at a touch's peak, the law at a calm idle.
+
+## The trim's target, asked of the stops (`target.py`)
+
+No network: the ECU's own evaluations of the warm stops, moved by what each
+cylinder's fuel does to its roughness, the trim's rule run on them with another
+target, the counts of 4 units and over summed (*the owner*, 28/12/2026: the
+study release 15's target came from kept as one command, to be made again once
+more stops are in). What it assumes and cannot say is in its docstring, what it
+gave in `docs/engine-health/evidence.md` S3, *The trim's target by the counts*.
+
+- **Release 15's stops**: `python lab/target.py THEM --target 1=-0.3 3=-0.3`
+  asks what release 14's target would have counted on them; `--grid` where the
+  fewest counts lie. Under a hundred counts it says that chance alone moves
+  them as far.
+- `--release 14` replays every capture on that image's centre, as the table in
+  `evidence.md` was made: −15 % for release 15's target, 183 to 156. Each
+  capture on its own image's centre: −16 %. Release 12's stops: +3 % (−3 to
+  +11), no gain.
+- `lab/c67/` is the car's own first reading, as the laptop wrote it 27/12: the
+  counts by the byte a cylinder stood on, which `target.py` does not print.
 
 ## Step 6 — the car as the engine's scale (`road.py`)
 

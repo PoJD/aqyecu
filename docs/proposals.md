@@ -279,7 +279,7 @@ intake air. **The earlier injection in cool air: alike** (C60's question (b), cl
 CAN and an alternating idle, asked for beside it, withdrawn by him the same night
 (*Declined*). **New of that evening**: **C68** (the trim waiting out an arrival),
 **C69** (fuel for 2 and 3 at full throttle: his idea, with the reading against it),
-**F22** (the target's replay as a tool); **E12** corrected by what a pull's roughness
+F22 (the target's replay as a tool: done 28/12, `lab/target.py`); **E12** corrected by what a pull's roughness
 turned out to be.
 
 **Read against what is sold** (*the owner*, 22/12 night: the converter,
@@ -1264,25 +1264,6 @@ meter standing a fifth apart at full throttle. The original did not at those fif
   at a lift and how long it keeps it — which no capture has shown the car to do (the
   load on 0x6B5 follows through every lift read so far), and S32, closed, was the cap.
 - **Cost**: the desk's alone; some hours. No image.
-
-### F22. The trim's target replayed, as a tool
-
-*New 27/12 night*, from release 15 (`engine-health/plan.md`, *Release 15*;
-`engine-health/evidence.md` S3, *The trim's target by the counts*). The target was
-chosen by a replay made of scratch scripts: the ECU's evaluations of the warm stops
-moved by each cylinder's units a step of fuel, the trim's own rule run on them, the
-counts of 4 units and over summed, blocks of five minutes resampled. The car's first
-reading of it is three scripts in `lab/c67/`, kept as the laptop wrote them.
-
-- **What it would be**: `lab/target.py CAPTURE... --target 1=U 2=U 3=U [--against …]`
-  (`numpy`, as the rest of `lab/`): the evaluations from the captures themselves, the
-  law's four slopes fitted or given, the rule of the release in each capture's 0x6B2,
-  the table by cylinder with its resampled range, the stops by the intake air; a test
-  on two fixtures; `lab/c67/` gone for it.
-- **What it would bring**: *the owner's* word of 27/12 — the target verified again the
-  same way once more stops on release 15 are in — as one command, and the same
-  question asked of any later target.
-- **Cost**: a session at the desk. No image.
 
 ## G. A new board — closed 18/12/2026
 

@@ -531,11 +531,11 @@ strongest of the four at equal fuel, the rule leans it until its mean reads leve
 on release 14's first stop it stood on 124, the range's floor, for two thirds of it. A
 step of a cylinder's own fuel takes 36 to 53 % of its counts (2), 39 % (3), 40 % (4).
 
-**The replay** (the cloud, 27/12 night; the session's scripts, `numpy`; a tool of it is
-`../proposals.md` F22): every evaluation the ECU sent on the warm standing idles, with
+**The replay** (the cloud, 27/12 night; `lab/target.py`, which asks it again of
+any stops): every evaluation the ECU sent on the warm standing idles, with
 the four in force at it; one recorded at r under the bytes b is read as r − κ·(b′ − b)
 under b′, κ each cylinder's units of mean roughness a step of fuel (0.152 / 0.191 /
-0.161 / 0.136, fitted on the same stops); the trim's own rule run on the moved
+0.161 / 0.136, `cylfuel.py model` on `55` to `142`); the trim's own rule run on the moved
 evaluations from release 14's centre; a count is an evaluation of 4 units and over at
 the idle's load; the error by resampling blocks of five minutes. **Releases 13 and 14,
 148 minutes (`140`–`142`, `144`, `145`)**:

@@ -307,7 +307,10 @@ lab/              neural networks on the recordings (*the maintainer*,
                   scatter as the warm stops taught it (26/12: a calmer
                   idle looked for by simulation), `lab/road.py` weighs
                   the engine's torque in gear by the car's own
-                  acceleration; **`lab/held.py` holds the kept models to
+                  acceleration; `lab/target.py` asks another target of the
+                  trim of the warm stops already driven (28/12: how
+                  release 15's was chosen, and how it is held to its own
+                  stops once three are in); **`lab/held.py` holds the kept models to
                   captures recorded after their weights, by rules written
                   before the score is read** (the audit's A019, 27/12/2026:
                   a model taught again wants new captures of its own, and
