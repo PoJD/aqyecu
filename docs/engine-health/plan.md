@@ -119,8 +119,10 @@ nothing touched, the A/C off, the loads as every day; every line at the car with
 settled or tried*). **C72 is in the image in its place: a spark of each cylinder's
 own, tuned over CAN — and the common spark a step earlier at full load at 4,000 and
 4,600 rpm.**
-1. **In the cloud**: the image on release 15 with **C71 B** (the lambda controller put
-   back to nought as the plate opens wide after a lift), **C68** (the trim waiting out
+1. **In the cloud**: the image on release 15 with **C71 B** (the lambda controller
+   **held** at nought while the full-load flag stands, not put there once as the plate
+   opens: once was not enough at the desk, 3 of 7 moments ran lean again; Part 2, *At the
+   desk, before the build*, with the command the image is held to), **C68** (the trim waiting out
    an arrival) and **C72** (the ECU's own term for each cylinder's spark switched on,
    a cell of the tuning for each cylinder, all four at nought in the image; Part 2).
    **In the main spark map one step earlier at full load at the rows of 4,000 and
@@ -876,9 +878,10 @@ reopenings in 3rd and up on the `-tel9` captures carry some of it; one was felt.
   the arithmetic of `146`'s reopening**: −4 % at the plate's opening for −19 %, −11 %
   at the loop's opening for −25 %, the first second of the pull some 7 % short of
   fuel for 24 %. A recipe's cells, as `swing` is for the idle's two.
-- **B, in code**: the controller put back to nought as the plate opens wide after a
-  lift — the whole carry gone, a few instructions in the 10 ms update; or the loop's
-  closing held off for a second after the enrichment ends.
+- **B, in code**: the controller held at nought while the full-load flag stands after a
+  lift — the whole carry gone, a few instructions in the 10 ms update (put to nought once
+  as the flag comes up, it runs lean again: *At the desk*, below); or the loop's closing
+  held off for a second after the enrichment ends.
 - **At the desk, before the build** (28/12, `ecu/m59replay.py --slow`: `146`'s own
   lift put on the board at forty moments of the slow loop; `../../ecu/README.md`, *The
   ECU at the desk driven by a recording*): release 15 carries the controller into the
