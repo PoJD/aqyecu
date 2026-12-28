@@ -118,7 +118,7 @@ nothing touched, the A/C off, the loads as every day; every line at the car with
 *Step 7*; its answer under *Release 16*, Part 2). All but F2 (step 2's); the converter
 waits. In this order, one commit each,
 the text of each in Part 2:
-**F9**, **F20**, **F16**, **F21**, **F11**, **F14**.
+**F20**, **F16**, **F21**, **F11**, **F14**.
 **This session leaves `lab/` alone** and pulls `main` before it pushes.
 
 ## 2. Release 16 — built in the cloud, then written, F2 and the pulls
@@ -923,25 +923,6 @@ that goes to `raw-captures` until the owner says so.
 
 Taken from `../proposals.md` 28/12/2026 at the owner's word, as they stood. **F16's
 script is on the laptop alone**: written anew from its text.
-
-### F9. The whole range in one tool — `enginemap.py`
-
-*New 22/12.* The reading of 22/12 (`refuted.md` D21, *The whole
-range on the frame*; S3; S5; `lambda-adaptation.md`) was made with scratch
-scripts on `ecuframe.read_both()`, `misfthreshold.rises()` and
-`tipinscan.read()`. Kept as one tool and run by `aftercapture.py`, every
-captured drive would be read over the whole range and not at its warm
-stop alone: by engine speed and `A6`, warm — **the roughness of the four
-with the fuel cut (the wheel's pair) and under load, 1 less 4 and 3 less
-2, a stroke's scatter; every count with the car moving and what the
-pedal, the fuel and the gear were doing; the lambda controller's mean
-and the loop's state, the front probe at full throttle against where
-032 began; the knock sensor's four levels; the spark by the pedal; the
-seconds spent in each cell** — and `changecheck.py` a figure or two from
-it (the two contrasts at `A6` 40–90, the lift's counts a drive). About
-200 lines on what the tools already read, and its test on `109`. It is
-what C30 would have been read on (closed 24/12; the fuel by cylinder has
-`tools/probedrive.py`).
 
 ### F20. The trim's four from drive to drive, as a trend
 

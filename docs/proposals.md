@@ -894,7 +894,8 @@ here, where `lab/`'s files point at it. **F19 is done** (28/12: `tools/abtest.py
 fan's seconds*), and left **F24** behind it. **F23 and F10 are done** (28/12:
 `aftercapture.py` runs `catscan.py`, its figures a series in `changecheck.py`'s rows,
 `cat_...`; the ECU's tests in words, `tools/readiness.py`, on the fault page, in
-`ecuclear.py`'s listening and in the live page's header).
+`ecuclear.py`'s listening and in the live page's header). **F9 is done** (28/12:
+`tools/enginemap.py`, run by `aftercapture.py`; `changecheck.py`'s `map_...`).
 
 ### F24. The fan in `abtest.py` by both rules together
 

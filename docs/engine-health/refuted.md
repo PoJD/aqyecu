@@ -5967,7 +5967,15 @@ drives — `display.csv`, 13:47, driving: 1 +0.17, 2 −1.38, 3 +0.42, 4
 engine is to be read, not the idle alone. *Measured*: one evaluation a
 batch from 0x6B0 on `91`, `94`, `97`–`103`, `107` and `109`, warm, by
 engine speed and `A6`, by a scratch script on `ecuframe.read_both()`,
-not kept). **With the fuel cut — nothing burning — the ECU's roughness
+not kept; **`tools/enginemap.py` since 28/12**, run with every capture, which
+gives `109`'s part of the tables below to the figure). **As a series** (28/12;
+`changecheck.py`'s `map_d14` and `map_d32`, the two contrasts of *What the wheel
+cannot make* at `A6` 40–90 and 2,000–3,500 rpm, every capture with the frame): 1 less
+4 −0.81 to −1.03 and 3 less 2 +0.39 to +0.81 on the sixteen captures to `122`, **−1.30
+to −1.89 and +0.84 to +1.11 on the fourteen from `121` and `123` to `146`** — the step
+is the night of 23–24/12, the fuel by cylinder found by driving and in the maps since
+(*Release 11 read*, below: 4's roughness follows the fuel it is given), no drift
+before it or after. **With the fuel cut — nothing burning — the ECU's roughness
 reads the same four figures on every drive**, 1 and 4 over nought, 2
 and 3 under, growing with engine speed (the median of 9 to 11 drives,
 each within 0.3 of it to 4,000 rpm, 0.5 above):

@@ -151,6 +151,20 @@ class NoVcdsLog(unittest.TestCase):
                              [["catscan.py", os.path.basename(ac.fixture(nn))]] if want else [])
             self.assertEqual("converter: no 0x6B0" in out.getvalue(), not want)
 
+    def test_the_whole_range_is_read_where_the_frame_is(self):
+        """`enginemap.py` with every capture that has the ECU's own frame
+        (F9, 28/12/2026), its counts listed; `88` has none."""
+        self.assertLess(ac.STEPS.index("converter"), ac.STEPS.index("range"))
+        self.assertLess(ac.STEPS.index("range"), ac.STEPS.index("change"))
+        for nn, want in (("132", True), ("95", True), ("88", False)):
+            calls, out = [], io.StringIO()
+            with mock.patch.object(ac, "run", lambda title, args, o: calls.append(args)):
+                ac.step_range(ac.fixture(nn), self.A, out)
+            self.assertEqual([[os.path.basename(x) for x in c] for c in calls],
+                             [["enginemap.py", "--counts", os.path.basename(ac.fixture(nn))]]
+                             if want else [])
+            self.assertEqual("range: no 0x6B0" in out.getvalue(), not want)
+
     def test_the_wheels_constants_are_read_where_the_spark_is_sent(self):
         """0x6B4, a recipe ending in `-tel9`: what release 12's idle leans on."""
         for nn, want in (("132", True), ("95", False)):

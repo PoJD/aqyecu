@@ -401,6 +401,47 @@ class ConverterTest(unittest.TestCase):
         self.assertAlmostEqual(float(rows["140"]["cat_test_s"]), 191, delta=1)
 
 
+class RangeTest(unittest.TestCase):
+    """The whole range's three figures as a series (`map_part`,
+    `enginemap.series()`; F9, 28/12/2026)."""
+
+    def test_the_figures_are_enginemaps_under_their_keys(self):
+        self.assertEqual(cc.MAPS, ("map_d14", "map_d32", "map_lift_h"))
+        self.assertLessEqual(set(cc.MAPS), set(cc.KEYS))
+        with mock.patch.object(cc.enginemap, "drive", return_value="a drive") as drive, \
+                mock.patch.object(cc.enginemap, "series", return_value={"d14": -1.0}) as series:
+            self.assertEqual(cc.map_part("p", ["frames"], ["rows"], ["second"]),
+                             {"map_d14": -1.0})
+            drive.assert_called_once_with("p", ["frames"], ["rows"], ["second"])
+            series.assert_called_once_with("a drive")
+        with mock.patch.object(cc.enginemap, "drive", return_value=None):
+            self.assertEqual(cc.map_part("p", ["frames"]), {})    # no frame of the ECU's
+
+    def test_a_rows_range_figures_alone_are_replaced(self):
+        row = {"cap": "9", "grade": "30.0", "cat_load_v": "0.0400", "map_d14": "-1.000"}
+        new = dict.fromkeys(cc.MAPS)
+        new.update(map_d32=0.5)
+        self.assertEqual(cc.with_cats(row, new, cc.MAPS), "map_d14 -1.000 -> -, map_d32 - -> 0.500")
+        self.assertEqual((row["grade"], row["cat_load_v"], row["map_d14"]), ("30.0", "0.0400", ""))
+
+    def test_the_file_has_them_and_they_step_with_the_fuel_found_by_driving(self):
+        """4 rougher than 1 and 3 than 2 under a part load on every capture
+        with the frame (`refuted.md` D21, *The whole range on the frame*);
+        more so from the night of 23-24/12, the fuel by cylinder found by
+        driving (`121`, `123` on), than before it."""
+        rows = {r["cap"]: r for r in cc.load()}
+        have = {c: (float(r["map_d14"]), float(r["map_d32"])) for c, r in rows.items()
+                if r.get("map_d14")}
+        self.assertGreaterEqual(len(have), 30)
+        self.assertFalse(any(int(c) < 89 for c in have))
+        self.assertTrue(all(a < -0.7 and b > 0.3 for a, b in have.values()), have)
+        before = [v for c, v in have.items() if int(c) <= 120 or c == "122"]
+        after = [v for c, v in have.items() if c == "121" or int(c) >= 123]
+        self.assertGreater(min(a for a, _ in before), max(a for a, _ in after))
+        self.assertLess(max(b for _, b in before), min(b for _, b in after))
+        self.assertAlmostEqual(have["109"][0], -0.99, delta=0.01)
+
+
 class TheCutKeptTest(unittest.TestCase):
     """A capture read only to a second (`--until`) says so in its row, and
     is read to it again by whatever reads it again."""

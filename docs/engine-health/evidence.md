@@ -4635,7 +4635,8 @@ with the ECU's frame, `90`–`134`, 46 of them, 355 minutes with the car moving;
   idle alone; *measured*: `misfthreshold.py` pooled over `97`–`99`,
   `101`–`103`, `107` and `109`, and every count on those and `100` with
   the pedal, the fuel and the gear round it by a scratch script on
-  `misfthreshold.rises()`, not kept). Of 293 counts on the nine drives
+  `misfthreshold.rises()`, not kept; `tools/enginemap.py --counts` since 28/12, with
+  every capture). Of 293 counts on the nine drives
   229 came at a warm standing idle (1 64, 2 13, 3 106, 4 46) and **64
   with the car moving: 1 25, 2 4, 3 12, 4 23. Not one at `A6` 48 or
   over**: warm and under load the frame caught 7,845 evaluations of 2

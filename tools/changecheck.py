@@ -58,6 +58,9 @@ The commands
     The converter's figures (`CATS`, `catscan.series()`) read again the same
     way, and nothing else of the rows: they became a series on 28/12/2026,
     after P0422 behind `146`, and the captures before were given theirs so.
+``range [CAPTURE...]``
+    The whole range's figures (`MAPS`, `enginemap.series()`) read again the
+    same way: a series from 28/12/2026.
 ``render [--lang cs] [--out FILE]``
     The figure (docs/engine-health/captures.svg): the figures that read a
     change best, capture by capture, the events under the axis.
@@ -139,6 +142,13 @@ and the seconds it had had in its window; and the rear probe inside that
 window, the samples the test was taking. No verdict of the ECU's is among
 them: a converter going shows as a trend in these before P0422 says so.
 
+**The whole range** (`map_part`, `enginemap.series()`; a capture with the
+ECU's frames): 1 less 4 and 3 less 2 of the ECU's own roughness under a
+part load (`A6` 40-90 at 2,000-3,500 rpm, warm, the fuel on) -- what the
+crank wheel's two halves cannot make, each pair on the same teeth -- and
+the ECU's misfire counts within 1.2 s of the pedal's release, an hour with
+the car moving (from ten minutes of it).
+
 **Temperatures at the warm stop**: the coolant's highest and lowest (the
 radiator fan's cycle) and the oil's highest.
 
@@ -166,6 +176,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import canlog  # noqa: E402
 import catscan  # noqa: E402
+import enginemap  # noqa: E402
 import cutscan  # noqa: E402
 import cylscan  # noqa: E402
 import drivescan  # noqa: E402
@@ -500,6 +511,10 @@ METRICS = (
     ("cat_test_s", "s in the test's window by then", "s v okně testu do té doby", "s", 0, 0),
     ("cat_test_v", "the rear probe's swing inside the test's window", "kmit zadní sondy v okně testu", "V", -1, 2),
     ("cat_test_follow", "pieces of the window with 0.30 V and more", "úseky okna s 0,30 V a víc", "%", -1, 0),
+    ("--", "The whole range, from the ECU's own roughness and counts (enginemap.py)", "Celý rozsah, z drsnosti a počítadel ECU (enginemap.py)"),
+    ("map_d14", "1 less 4, the ECU's roughness at A6 40-90, 2,000-3,500 rpm", "jednička minus čtyřka, drsnost ECU při A6 40–90, 2 000–3 500 ot.", "", 0, 2),
+    ("map_d32", "3 less 2 there", "trojka minus dvojka tamtéž", "", 0, 2),
+    ("map_lift_h", "the ECU's misfire counts within 1.2 s of the pedal's release, an hour of driving", "výpadky počítané ECU do 1,2 s po puštění plynu, za hodinu jízdy", "/h", -1, 1),
     ("--", "Temperatures at the warm stop", "Teploty na teplém stání"),
     ("cool_max", "coolant, highest", "chladicí kapalina, nejvýš", "C", 0, 1),
     ("cool_min", "coolant, lowest", "chladicí kapalina, nejníž", "C", 0, 1),
@@ -543,6 +558,9 @@ GRADES = ("grade", "floor_grade", "swell_grade", "calmest", "grade_e",
 #: reads them alone, for the captures the file had before they were a
 #: series (28/12/2026) and for the day `catscan.py`'s rules change.
 CATS = tuple(m[0] for m in METRICS if m[0].startswith("cat_"))
+#: The whole range's figures (`map_part`, `enginemap.series()`): `range`
+#: reads them alone, the same way.
+MAPS = tuple(m[0] for m in METRICS if m[0].startswith("map_"))
 FIELDS = (("cap", "date") + KEYS + RISES
           + ("wot_pulls", "src", "until", "event_en", "event_cs"))
 #: What of a row is text, not a figure.
@@ -1234,10 +1252,26 @@ def cats(path, until=None):
     return {k: _num(got.get(k)) for k in CATS}
 
 
-def with_cats(row, new):
-    """What `converter` says of a row, whose `CATS` it replaces by `new`'s."""
+def map_part(path, frames, rows=None, second=None):
+    """The whole range's figures (`MAPS`) as `enginemap.series()` reads them;
+    {} on a capture without the ECU's frames."""
+    d = enginemap.drive(path, frames, rows, second)
+    if d is None:
+        return {}
+    return {f"map_{k}": v for k, v in enginemap.series(d).items()}
+
+
+def maps(path, until=None):
+    """A row's `MAPS` alone, None where the capture has none."""
+    got = map_part(path, frames_until(path, until))
+    return {k: _num(got.get(k)) for k in MAPS}
+
+
+def with_cats(row, new, keys=CATS):
+    """What `converter` or `range` says of a row, whose `keys` it replaces
+    by `new`'s."""
     said = []
-    for k in CATS:
+    for k in keys:
         v = _fmt(k, new[k])
         if (row.get(k) or "") != v:
             said.append(f"{k} {row.get(k) or '-'} -> {v or '-'}")
@@ -1444,6 +1478,7 @@ def measure(path, vcds_dir=VCDS_DIR, logs=None, until=None, date=None):
     with_frame(row, second_part(wcap, second, bursts, ecuframe.spark_as_vcds(path),
                                 at_idle), SECOND_FILLS)
     row.update(cat_part(rows, bursts, second))
+    row.update(map_part(path, frames, rows, second))
     if name in WHEEL_UNLEARNT:
         row.pop("misf014", None)
     if row.get("a032_idle_before") is not None:
@@ -2172,6 +2207,9 @@ def main(argv=None):
     k = sub.add_parser("converter", help="the converter's figures (catscan.py's), "
                        "read again; nothing else of a row")
     k.add_argument("captures", nargs="*", help="their numbers; every one by default")
+    k = sub.add_parser("range", help="the whole range's figures (enginemap.py's), "
+                       "read again; nothing else of a row")
+    k.add_argument("captures", nargs="*", help="their numbers; every one by default")
     r = sub.add_parser("render", help="the figure")
     r.add_argument("--lang", choices=("en", "cs"), default="en")
     r.add_argument("--out", default=os.path.join(HERE, "..", "docs",
@@ -2219,7 +2257,8 @@ def main(argv=None):
                   flush=True)
             save(rows)
         return 0
-    if args.cmd == "converter":
+    if args.cmd in ("converter", "range"):
+        again, keys = (cats, CATS) if args.cmd == "converter" else (maps, MAPS)
         rows = load()
         for row in rows:
             if args.captures and row["cap"] not in args.captures:
@@ -2229,7 +2268,8 @@ def main(argv=None):
                 print(f"{row['cap']}: no capture here, left as it is")
                 continue
             print(f"{row['cap']}: "
-                  + with_cats(row, cats(path, kept_until(rows, row["cap"]))), flush=True)
+                  + with_cats(row, again(path, kept_until(rows, row["cap"])), keys),
+                  flush=True)
             save(rows)
         return 0
     if args.cmd == "score":
