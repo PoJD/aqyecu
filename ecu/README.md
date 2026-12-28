@@ -8355,6 +8355,52 @@ four are fuelled), `measure CAPTURE --image NAME --write`, then `fit --write` an
 `score --write` (some four minutes); what it had foretold beside what came is the
 drive's own reading of it.
 
+### The engine past the warm idle — `tools/twinbeyond.py`, 28/12/2026
+
+`docs/proposals.md`'s F14, as far as the recordings carry it warm and standing. The
+engine of `m59loop.py` is fitted to the warm idle and to nothing else. **A dab at the
+pedal with the car standing** takes it to 2,000 rpm and four times the charge and back
+with nothing on the crank but itself; `134`, `140`, `144` and `146` hold eighteen (the
+stand after a write is five of them), with the meter's air and the spark every 10 ms.
+
+```
+python3 tools/twinbeyond.py dabs CAPTURE... [--each]
+python3 tools/twinbeyond.py fit CAPTURE... [--hold NN] [--write]
+python3 tools/twinbeyond.py program CAPTURE --image IMAGE
+```
+
+- **The engine alone**, given the car's air and spark and left to turn: as the idle's
+  figures have it 118 rpm off through a dab (rms), **falling too fast — 173 rpm low a
+  second behind the peak**; with three figures fitted on `134`, `140` and `144`, 81 rpm
+  over all eighteen, 32 low a second behind the peak, and **on `146`, held out, 104 →
+  56 rpm**. The three (`docs/engine-health/twin-beyond.json`): the friction's slope
+  0.004 Nm a rpm for the assumed 0.012, the work's slope by the charge 0.6 of the
+  idle's under it and 0.65 over it. *They go together*: another manifold gave 0.014,
+  0.3 and 1.03 at nearly the same error, so no one of them is a reading of the engine.
+- **Two things of the idle's engine that a dab breaks**, found with an image's whole
+  program on it. *Its law of the work by the mixture* gives no burn outside 0.75 to
+  1.35 of richness, and the program's enrichment at the opening plate put every burn
+  out: 469 rpm where the car turned 1,750. A full charge has a general law instead
+  (`GENERAL`; *general*, not this car's). *Its manifold of 11 litres*, twice what one
+  can hold, starves the cylinders for a quarter of a second: 5.5 here, chosen for what
+  a manifold holds and not fitted. Both are `lab/README.md`'s findings of 25/12 too.
+- **The throttle body lets the plate down by the engine speed**, whatever the idle
+  regulator asks (*measured*, the same dabs): with the pedal let go the car draws 3.5
+  to 3.7 g/s from 1,000 to 1,400 rpm for the idle's 2.8, the regulator at −0.76 g/s
+  a second in (`146`). Without it the program on the desk fell under the car's lowest
+  speed behind nine dabs of fourteen, to 658 rpm at the least; the car's was 785.
+- **The whole program through the car's own dabs** (releases 13, 14 and 15 on `140`,
+  `144` and `146`, fourteen dabs), the plate held as the car's: **the lowest speed
+  behind the dab 12 rpm over the car's on the average (−49 to +72)**, the peak 80 low
+  (−265 to +77), 124 rpm rms through the whole; with the regulator's air alone −40
+  (−145 to +30), −152 and 157.
+- **What it may be asked**: how a rule of the ECU's brings a warm, standing engine back
+  to its idle — the stand after a write, an arrival's last seconds — one image beside
+  another on the same dab, a difference under some 50 rpm not believed. **What not**:
+  the idle's own figures (`idletwin.py`'s; this engine's swing is not the car's), how
+  hard a dab pulls, **a start, a cold engine, the A/C, anything in gear** — no figure of
+  it was fitted there (`docs/proposals.md`, F28).
+
 ## The gate before a write — `preflash.py`, from 23/12/2026
 
 `flash_m59.py write` sends **no image but the original without a passed

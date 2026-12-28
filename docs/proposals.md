@@ -118,7 +118,7 @@ crank wheel's pair in the ECU's roughness (was C25);
 the spark with the pedal released (taken into `plan.md` 22/12 night as
 release 7; what it left was C30, closed 24/12). **What they do not carry**: a
 misfire under load — there is none — and a fuel cell that would give 4
-or 3 its two to four per cent back. F9 (in `engine-health/plan.md`, *The tools*) keeps
+or 3 its two to four per cent back. F9 (done 28/12, `tools/enginemap.py`) keeps
 the reading as a tool.
 
 **C23, C25, C26 and C29 read together, the data and the code first**
@@ -871,7 +871,7 @@ at the standing idle, where the parking brake is used every day.
 
 **Taken into `engine-health/plan.md` 28/12/2026** (*the owner*), under their old
 numbers: F2 beside release 16's write (*Release 16*), and F9, F10, F11, F14, F16, F19,
-F20, F21 and F23 as a step of their own (*The tools*). C68, C69 and C71 went there too,
+F20, F21 and F23 as a step of their own, **done the same day**. C68, C69 and C71 went there too,
 as release 16 — **C69 closed the same day, C72 there in its place**. **F15 was the plan's step 1 and that step is done** (28/12: the engine in
 a pull and the knock as a rate, below); its text stays
 here, where `lab/`'s files point at it. **F19 is done** (28/12: `tools/abtest.py`, *The
@@ -894,7 +894,11 @@ and left **F26** behind it. **F11 is done** (28/12: `ecu/m59replay.py`, a stretc
 `ecu/README.md`, *The ECU at the desk driven by a recording* — on `146` with release 15
 the load to 0.3 and the cap to the count at part load, the spark to 1.6°, the lambda
 controller to 1.4 %; the car's own lift not caught by the meter's diagnosis at any of 23
-moments), and left **F27**: the one thing the desk does not do with it.
+moments), and left **F27**: the one thing the desk does not do with it. **F14 is done as far as
+the recordings carry it warm and standing** (28/12: `tools/twinbeyond.py`,
+`ecu/README.md`, *The engine past the warm idle* — the engine through a dab at the pedal
+to 2,000 rpm, 104 → 56 rpm on a drive held out, three releases' programs back to their
+idle 12 rpm over the car's lowest, −49 to +72), and left **F28**: the start and the cold.
 
 ### F24. The fan in `abtest.py` by both rules together
 
@@ -1015,6 +1019,23 @@ desk's loop closes as fast and its controller stands at nought until the plate o
   before either variant.
 - **Cost**: an evening of the listing and the desk; no car. **Of use before release
   16's gate**; without it B is tried on the gate's drawn upshift and on the car.
+
+
+### F28. The twin's engine at a start and in the cold
+
+*New 28/12*, what F14 left (`ecu/README.md`, *The engine past the warm idle*).
+`tools/twinbeyond.py` has the engine warm and standing through a dab at the pedal; its
+friction, its burn and its fuel on the port's wall by the coolant are the warm ones.
+
+- **What it would be**: the same fit by the coolant — the friction from the falls and
+  the stands of the drives' first minutes, the burn from the cold standing idles, the
+  fuel's film from the starts (44 on file by 18/12, 86 warm arrivals) —, then a start
+  and a cold stand by the image's program on it.
+- **What it would bring**: an answer before the car's for a change of the idle in its
+  first ten minutes, which every image so far was asked for on the car alone.
+- **Cost**: a day; no car. *Reasoned*: the film and the friction move together in the
+  cold, so it may end as F14's three figures did, right as a whole and none of them a
+  reading. **Of use when a change of the cold idle is taken up**, not before.
 
 ### F15. A learnt engine beside the fitted one — neural networks on the recordings
 

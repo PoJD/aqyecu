@@ -126,7 +126,7 @@ each in 4th and in 5th at 5,400 rpm at full throttle, one at part throttle in 2n
 **Next** (`plan.md` Part 1):
 1. **Release 15's third warm stop**, with the next captured drive: its target is
    judged on three stops, and two are in.
-2. **In the cloud**: the tools' list. **Then release 16** (*the owner*, 28/12; not
+2. **In the cloud**: **release 16** (*the owner*, 28/12; not
    built yet): the controller put back as a pull opens (S32), the trim waiting out an
    arrival, **and a spark of each cylinder's own at full throttle, found over CAN**
    — cylinder 2 knocks first, 3 a degree or two behind, 1 and 4 far behind, and the

@@ -1,0 +1,37 @@
+{
+ "figures": {
+  "fric_slope": 0.004,
+  "under": 0.6,
+  "over": 0.65
+ },
+ "held": [
+  [
+   1000,
+   3.46
+  ],
+  [
+   1200,
+   3.6
+  ],
+  [
+   1400,
+   3.74
+  ],
+  [
+   1600,
+   3.12
+  ],
+  [
+   1800,
+   3.33
+  ]
+ ],
+ "rms": 87.9,
+ "dabs": 14,
+ "captures": [
+  "134",
+  "140",
+  "144"
+ ],
+ "what": "tools/twinbeyond.py fit: the engine of ecu/m59loop.py off the warm idle"
+}

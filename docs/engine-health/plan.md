@@ -112,16 +112,7 @@ With the next captured drive, no session of its own: **a warm stop of 25 minutes
 nothing touched, the A/C off, the loads as every day; every line at the car with
 `--release 15`. `firstlook.py` is not run again: no write came between.
 
-## 1. The tools — a cloud session, no car
-
-*The owner*, 28/12/2026: beside the network's step, which is done (`lab/README.md`,
-*Step 7*; its answer under *Release 16*, Part 2). All but F2 (step 2's); the converter
-waits. In this order, one commit each,
-the text of each in Part 2:
-**F14**.
-**This session leaves `lab/` alone** and pulls `main` before it pushes.
-
-## 2. Release 16 — built in the cloud, then written, F2 and the pulls; then each cylinder's spark over CAN
+## 1. Release 16 — built in the cloud, then written, F2 and the pulls; then each cylinder's spark over CAN
 
 *The owner*, 28/12/2026. Not built yet. **The fuel at full throttle is not changed**
 (C69, closed by him 28/12 on the network's answer: `../proposals.md`, *Declined,
@@ -674,7 +665,7 @@ at 95 to 108 °C.
 ## The converter's test before a long idle — why
 
 **The rule is the owner's of 28/12** (asked of him with `146`'s reading; it stood in
-*The tools*, F23). **Why**: the ECU's test of the converter takes
+`../proposals.md`, F23). **Why**: the ECU's test of the converter takes
 its evaluations at 1,720 to 3,200 rpm with the load between two curves, on the loop,
 2,475 of them, and reports once a trip (`../../ecu/README.md`, *The converter's
 diagnosis*); what it knows of the converter's heat is a model, which does not see a
@@ -992,30 +983,6 @@ log the second buffer is used only from 1.7 and the queue behind it is
 doubled in 1.8, so an older one is a cause of its own, and an update the
 first cure. **A filtered capture never stands in for the unfiltered one**
 that goes to `raw-captures` until the owner says so.
-
-## The tools — why, and what each is
-
-Taken from `../proposals.md` 28/12/2026 at the owner's word, as they stood.
-
-### F14. The idle's twin taken past the warm idle
-
-*The twin itself is built* (24/12, the owner: something to ask how his car would
-answer a change of the ECU): `tools/idletwin.py` and `ecu/m59loop.py` — what it is,
-how far it was off on every image already driven, what it may be asked and what it
-has answered: `ecu/README.md`, *An engine on its crank*. It speaks for a warm idle,
-standing, the A/C off, and for nothing else.
-
-- **What is left**: its engine off that idle. The program already goes through an
-  arrival, a start and a dab at the pedal on it, but there the engine is reasoned.
-  The recordings have what to fit it to (86 warm arrivals, 44 starts by 18/12): the
-  friction and the burn by the coolant, the air by the plate's angle.
-- **What it would give**: an answer to what the warm idle cannot be asked — the stand
-  after a write (`plan.md`; was C45), C53, the regulator's bytes
-  over the target — before the car is.
-- **What no fit gives**: what a valve does, knock, the drive's play.
-
-*Reasoned*: a day of a session. **Of use when one of those is taken up**, not before.
-F11 was its other half, the ECU driven by a recording: done 28/12 (`ecu/m59replay.py`).
 
 ## Release 15 — why, and how it is read
 
