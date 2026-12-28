@@ -112,37 +112,32 @@ With the next captured drive, no session of its own: **a warm stop of 25 minutes
 nothing touched, the A/C off, the loads as every day; every line at the car with
 `--release 15`. `firstlook.py` is not run again: no write came between.
 
-## 1. The network off the idle — a cloud session of its own, no car
+## 1. The tools — a cloud session, no car
 
-*The owner*, 28/12/2026: F15 taken past the idle, so that questions like C69's can be
-simulated. The text and what is done: `../proposals.md` F15, `lab/README.md`.
-1. **The learnt engine for the drive**: the load, a gear and the road, full throttle
-   first.
-2. **Held to captures it was not taught on** (`lab/held.py`'s rules, written before the
-   score is read).
-3. **Asked C69**: fuel to 2 and 3 against fuel to 3 and 4, and the spark at 6,200 and
-   6,520 rpm. The answer says for each whether the recordings hold it (Part 2).
-
-## 2. The tools — a cloud session beside step 1, no car
-
-*The owner*, 28/12/2026: may run at the same time as step 1, in another session. All
-but F2 (step 3's) and F15 (step 1); the converter waits. In this order, one commit each,
+*The owner*, 28/12/2026: beside the network's step, which is done (`lab/README.md`,
+*Step 7*; its answer under *Release 16*, Part 2). All but F2 (step 2's); the converter
+waits. In this order, one commit each,
 the text of each in Part 2:
 **F9**, **F20**, **F16**, **F21**, **F11**, **F14**.
-**This session leaves `lab/` alone, step 1's leaves `tools/` and `ecu/` alone**; each
-pulls `main` before it pushes.
+**This session leaves `lab/` alone** and pulls `main` before it pushes.
 
-## 3. Release 16 — built in the cloud, then written, F2 and the pulls
+## 2. Release 16 — built in the cloud, then written, F2 and the pulls
 
-*The owner*, 28/12/2026. Not built yet; **begun once step 1 has answered**.
-1. **In the cloud**: the image on release 15 with three things — **C69** (more fuel at
-   full throttle for two cylinders, the spark at the top given back), **C71 B** (the
-   lambda controller put back to nought as the plate opens wide after a lift) and
-   **C68** (the trim waiting out an arrival).
-   **Put to him first, with step 1's answer: the fuel to cylinders 2 and 3, as he
-   proposed, or to 3 and 4, the rough ones of their pairs by the measurement** (Part
-   2). He wants it weighed thoroughly; no recipe is stored before his word on the
-   cylinders and the values. Then the desk's tests, `preflash.py`,
+*The owner*, 28/12/2026. Not built yet; **the network has answered (28/12; Part 2,
+*Release 16*, C69) and the image waits for his word on that answer**.
+1. **In the cloud**: the image on release 15 with **C71 B** (the lambda controller put
+   back to nought as the plate opens wide after a lift), **C68** (the trim waiting out
+   an arrival) and **of C69 what he decides**. **Put to him, with the answer** (Part 2):
+   - **the fuel at full throttle**: none in the image — the recordings do not hold
+     that it levels the cylinders' knock — or measured first over CAN on cylinder 2
+     alone;
+   - **the spark through the pull**: left as it is, or the full-load cells at 4,000 to
+     4,600 rpm two steps earlier, the one stretch the counts show room in; the rows at
+     6,200 and 6,520 rpm left, or one step given back;
+   - **a spark of each cylinder's own** (`../proposals.md`, C72): not in this image
+     unless he names it.
+
+   No recipe is stored before his word on each. Then the desk's tests, `preflash.py`,
    the changelog and `--expect`.
 2. **The write**: as every write (*After every write*; release 15's SHA-256 above is
    the way back). `firstlook.py --release 16` on its own capture, to GO.
@@ -688,27 +683,11 @@ ECU's steps of the learnt air wait as long. **Outside a write or a clearing** th
 test runs once a trip all the same, and the protocol's drive of twenty minutes
 before a warm stop has always brought it first (`94` to `144`).
 
-## The network off the idle — why, and what it can answer
-
-*The owner*, 28/12/2026: before release 16, so that its pulls are weighed on it.
-**What it can and cannot say** (*reasoned*): a network knows what it was shown.
-- **The torque, the load and the engine speed through a pull**: the captures' pulls hold
-  them, with the road's slope unknown.
-- **More fuel for one cylinder at full throttle**: to be checked first whether the
-  captures hold it at all. The four have stood on one byte there since release 9; the
-  images before it are the only ones that may differ. If they do not, the network's
-  answer on C69 is a guess and is said to be one.
-- **Whether 4 and 3 are rough by the burn or by the crank's twist**: a model with the
-  crank's law written in (`lab/crank.py`) can be asked whether a twist that grows with
-  the load makes the difference by itself.
-- **The knock**: rare, and none on file with other fuel; the ECU's knocks by engine
-  speed, spark and intake air as a rate are F15's own idea, and the spark's part of C69
-  rests on that.
-
 ## Release 16 — why, and what is read first
 
 *The owner*, 28/12/2026: C68, C69 and C71 B into the next image, over the readings against
-C69 below; **which two cylinders get the fuel is open and his**. Their texts as they stood in `../proposals.md`:
+C69 below; **what of C69 goes in is open and his**, with the network's answer of the same
+day under it. Their texts as they stood in `../proposals.md`:
 
 ### C69. Fuel for cylinders 2 and 3 at full throttle, the spark given back for it
 
@@ -725,7 +704,7 @@ who knocks did not change with it; the spark is at or over the original's to abo
 - **What would test it all the same, with no image**: `ecutune.py --cell "fuel 2
   high=N"` and `"fuel 3 high=N"` on his word, the knocks a 10 s at 5,300 to 5,900 rpm
   with and without — 370 to 740 s of full throttle an arm for a difference of a half
-  to show, in like air.
+  to show, in like air. **By the knock sensor's level a minute an arm** (28/12, below).
 - **Cost**: an evening of long pulls in 5th; fuel. Not proposed for its return; kept
   because it is his and he has not declined it.
 
@@ -746,11 +725,70 @@ cylinders 1 / 2 / 3 / 4):
   pairs, not 2 and 3**. *Not known* whether that is the burn or the crank's twist under
   load, which would look the same.
 
-**To settle before the recipe**: how much fuel (the cells are the row of 4,000 rpm at
-load 110 and 130, 132 for all four; the row holds for everything above it) and how much
-spark (6,200 and 6,520 rpm at load 110 to 140, 68 for the original's 71 to 79; capped
-17/12 for cylinder 3's knock). `136` to `146` spent 1 to 4 s a drive over 6,100 rpm, so
-**a knock there would be seen late**: the spark is given back in steps, not at once.
+**Widened by the owner, 28/12**, while the network's step ran: the roughness was what
+he had named, **but what is watched in a pull is the knock control's retard by
+cylinder** — seen mostly on 2 and 3, and the spark of all four set by it. So the
+question is **the fuel, a cylinder's own if need be, that brings the four to their
+limit together, so that the spark can then come forward — and the spark over the whole
+of a pull**, which until now was set by the knock's limit as the pulls showed it and
+nothing finer. Part throttle is no part of it: that is tuned.
+
+**The network's answer** (28/12, the plan's step 1, done; `lab/README.md`, *Step 7*;
+`refuted.md` D21, *The knock as a rate, by cylinder*; `python lab/knock.py limit | fuel |
+rough | weigh NN`). Every capture from `90` as rows of half a second, 2,635 s of pulls;
+the knock by cylinder as a rate, taught on `91` to `134` and held to `136` to `146` by
+rules written first. Each line says whether the recordings hold it:
+- **Who knocks, and how far apart** — *held* (the fits; the held drives counted 0 / 15 /
+  10 / 0 for 1.3 / 7.9 / 4.1 / 0.3 foretold): cylinder 2 first, **3 one to two degrees
+  of spark behind it, 1 three to six, 4 never** in 2,335 s. The mean retard the control
+  holds is 0.05 to 0.38° on 2 by the stretch of engine speed and to 0.28° on 3:
+  **levelling the four gives 2 and 3 a third of a degree. What it would free is 1 and
+  4.**
+- **A degree of spark, the intake air, the charge** — *held as slopes, not as a limit
+  to a step*: a degree is half as many knocks again (× 1.5, 1.15 to 1.65); 10 °C of
+  intake air are what 2° of spark are; a charge 3.5 % larger (5 of `A6`) what 1.8° are
+  (read after the held score). **Two drives on one spark in the same air part by a
+  factor of three, some three degrees** (`136` against `140`): no map can stand nearer
+  the limit than that, and the knock control is what covers it.
+- **The fuel** — *not held*. It moved once at full throttle on file, +3.1 % on 1 and 2
+  with release 9: cylinder 2's knocks × 0.85 after it (0.44 to 1.67), and 3's, which got
+  none, × 0.53. The knock sensor's level, which can be read every half second, fell on
+  1 by 3.9 ± 1.9 % and on 2 by 1.8 ± 2.6 % against 3 and 4's — what 1.2 and 0.5° of
+  spark later would do. **At its kindest reading the cell's whole reach, 5.5 %, moves
+  its cylinder's limit by one to two steps of spark**: as much as 2 stands before 3, a
+  quarter of what 1 has in hand. *A guess beside one hint.*
+- **The spark through the pull** — *the counts held, the limit's place not*. On the maps
+  in the car (`140`, `144`, `146`, 394 s): no knock in 90 s at 3,800 to 4,800 rpm
+  (0.12 a 10 s on the 498 s taught on), 0.07 a 10 s at 4,800 to 5,300, 0.34 at 5,300
+  to 5,900, none in 12 s above. **Room shows at 3,800 to 4,800 rpm alone**, two to
+  three steps by the line and by the count; from 4,800 rpm the spark stands on his 0.3.
+- **The top** — *not held*: 62 s over 5,900 rpm in all the captures, none knocking, at
+  27 to 30°. The logs of before 17/12 are what there is: 16 knocks in 90 s at the
+  original's 31.5°, none in 31 s on the cap. Nothing on file says the cap can come
+  back; one step at a time, and `136` to `146` spent 1 to 4 s a drive there, so **a
+  knock there would be seen late**.
+- **The torque's side** — *not measurable on the road*: the pulls weigh the engine to 4
+  to 9 Nm a drive (the road's slope), and a step of spark is 0.3 % there by the ECU's
+  own curve. By the crank a degree of the knock control's retard has its cylinder read
+  0.1 of a unit weaker, some 0.1 % of its torque: **the torque is flat in the spark
+  where the pulls stand.** All of the above together is under one per cent.
+- **4 and 3 rough by the burn or the crank's twist** — *not answered*: the contrasts are
+  nought on the fuel cut and grow with the load and the engine speed; a burn and a twist
+  look the same to one wheel.
+
+**What that leaves to decide** (his; no recipe before his word):
+1. **The fuel**: nothing in the image; or the measurement first, with no image — one
+   evening, `ecutune.py --cell "fuel 2 high=7"` on his word, pulls in 4th and 5th
+   through 4,800 to 5,900 rpm in blocks with and without (the car stood for each
+   change), read on **cylinder 2's knock sensor level against 3 and 4's** (a minute of
+   full throttle a block tells 2 %), the knocks beside it.
+2. **The spark**: as it is; or the full-load cells at 4,000 to 4,600 rpm two steps
+   earlier (0.4 to 0.6 % there by the ECU's curve, the knocks there from 0.1 towards
+   0.25 a 10 s by the line; on a night like `136`'s over his limit). The rows at 6,200
+   and 6,520 rpm (68 for the original's 71 to 79, capped 17/12 for cylinder 3's knock)
+   as they are, or one step.
+3. **A spark of each cylinder's own** (`../proposals.md`, C72): what the gaps between
+   the cylinders are worth, if anything is.
 
 ### C71. The lambda controller not carried lean into a pull
 

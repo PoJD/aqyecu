@@ -96,9 +96,65 @@ needs the owner's image.
             the other not; else the link is *not told apart*, and is said
             so.
 
+    pull    step 7 (28/12/2026): the torque at full throttle learnt on the
+            road (`pull.py`'s kept network) on the pulls of `DRIVE`, beside
+            the ECU's own figure, step 4's law and the curve by the engine
+            speed, the last fitted to the rows the network learnt from. A
+            pull is one voice; a capture has one with 20 s of pulls.
+            P1  one model *gains on* another where the median size of its
+                pulls' misses is the lower on two thirds of the captures
+                with a voice, three at least, and the 90th of a hundred
+                over all their pulls is no more than a tenth over the
+                other's (S1's rule, a pull for a pass). Else nothing is
+                shown, either way.
+            P2  a model *holds the top* where, over the pulls that hold a
+                second at 5,000 to 5,600 rpm and a second over 6,000 (the
+                road's slope is in both and leaves their difference), its
+                fall less the road's is in the mean within two of its
+                standard errors of nought and within 8 Nm, on five pulls
+                at least; it *misses the top* where the mean is further
+                than two errors; else nothing is shown.
+            P3  the kept network *foretells a pull let go* where, of ten
+                pulls of 4 s and more at the least, half have the speed
+                gained after 4 s within a tenth of the car's own.
+    knock   step 7: the knock's rate at full throttle (`knock.py`'s kept
+            line) on the same captures' pulls from 3,800 rpm, beside one
+            rate a cylinder and a table by the engine speed, both fitted
+            to the rows the line learnt from. A capture has a voice with
+            40 s of such pulls.
+            K1  the line *knows the conditions* where its gain in the
+                counts' likelihood over one rate a cylinder is over nought
+                over all the rows and on two thirds of the captures with
+                a voice, three at least.
+            K2  it *is worth more than the table* by the same rule
+                against the table.
+            K3  it *counts right* -- the four together, and each cylinder
+                -- where the knocks counted lie inside nine tenths of what
+                it foretold: the count's chances by each of its 200 fits
+                on the captures drawn anew, put together.
+            **The fuel has no rule**: every one of these captures fed the
+            four alike at full throttle; nothing in them can score it.
+            **Known of these captures when the rules were written**: every
+            one was read by the project's tools the day it was driven, and
+            the documents say of `136` "17 knocks in 175 s in cold air";
+            the roughness's contrasts by pair were tabulated over them
+            (and are no part of the score). No weight, no input and no
+            constant of `pull.py` or `knock.py` was chosen on them. The
+            first pulls recorded after the weights are release 16's.
+
     python lab/held.py air | speed | touch | burn | order [CAPTURE...] [--tables DIR]
+    python lab/held.py pull | knock | drive [--write]   # step 7's two parts; drive: both, --write: lab/held-drive.json
     python lab/held.py all [--write]            # every part on its new captures; --write: lab/held.json
     python lab/held.py speed --developed        # the same reading of the four the models were developed on
+
+`lab/held-drive.json` keeps what `drive --write` found: step 7's score of
+28/12/2026, read once the rules above and the two frozen files were on
+`main` (`058115b`), and found again figure for figure by a second run.
+**Read after that score, and no part of K1 to K3** (`knock_after()`): the
+line with the load `A6` beside its three conditions -- `136` knocked three
+times what the kept line foretold, on the largest charge on file. It is
+the rival of the next round, written in `lab/README.md`, *Step 7*, before
+release 16's pulls are read.
 
 `lab/held.json` keeps what `all --write` found: the score of 27/12/2026,
 read once the rules above were on `main` (`ecc1819`), and found again
@@ -122,6 +178,9 @@ import airnet  # noqa: E402
 import burn as burnlib  # noqa: E402
 import crank  # noqa: E402
 import engine  # noqa: E402
+import knock as knocklib  # noqa: E402
+import pull as pulllib  # noqa: E402
+import pulls as pullslib  # noqa: E402
 import strokes  # noqa: E402
 import tables  # noqa: E402
 
@@ -135,6 +194,17 @@ FROZEN = {"air": "efb69d978ffeeeb3e0af7e3f4b594263745871778b1e63820efbca9d92e4ed
           "engine": "d7605f3b0555fb65ba9f6555c0825bc2d068d5519f11e1e2f36e8c223a244ea7",
           "crank": "ebff67ac2d4135dfc5260bed28f453b9d69fdb2e91c01b0096f3aef014871c3f",
           "burn": "52cafaac16b98bce503981b645e54c612ba54fb9be14949af3164f97939ae55b"}
+#: Step 7's: where its score is kept, the captures it is read on, and what
+#: its two models run on (`pull.digest()`, `knock.digest()`).
+KEPT_DRIVE = os.path.join(HERE, "held-drive.json")
+DRIVE = pulllib.HELD
+FROZEN_DRIVE = {"pull": "139260c8845067f79644c5c79899fe50307ac65ba3da5fb723c65804dad15f8b", "knock": "5aa9eb106fffc65502c719fe0a0e02cee869d1c40c62989a2c53afdb83a4120f"}
+#: P1: seconds of pulls for a capture's voice. P2: pulls at the least, and
+#: how far the mean may stand off, Nm. P3: pulls at the least, the seconds a
+#: pull is let go for, and the share of the speed gained.
+PULL_VOICE_S, TOP_PULLS, TOP_NM, GO_PULLS, GO_S, GO_SHARE = 20.0, 5, 8.0, 10, 4.0, 0.10
+#: K3: the share of what was foretold the count has to lie inside.
+INSIDE = 0.90
 #: Passes since the speed was last given: (name, over, to).
 BANDS = (("0-1 s", 0, 100), ("1-5 s", 100, 500), ("5-30 s", 500, 3000),
          ("at 1 s", 90, 110), ("at 5 s", 450, 550), ("at 30 s", 2700, 3000))
@@ -548,9 +618,228 @@ def order(capture=ORDER, tables_dir=None, out=sys.stdout):
 
 # --- all of it ---------------------------------------------------------------------------------------
 
+# --- step 7: the pulls and the knock -------------------------------------------------------
+
+def weights_drive():
+    """{model: the SHA-256 of what it runs on}, step 7's two."""
+    return {"pull": pulllib.digest(), "knock": knocklib.digest()}
+
+
+def frozen_drive(which):
+    """Stops unless step 7's kept weights of `which` are the frozen ones."""
+    got = weights_drive()
+    for name in which:
+        if got[name] != FROZEN_DRIVE[name]:
+            raise SystemExit(f"lab/held.py: the kept weights of '{name}' are not the ones frozen for this score "
+                             f"({got[name][:12]} for {FROZEN_DRIVE[name][:12]}): a model taught again wants captures of its own")
+
+
+def pull_gains(sizes, a, b):
+    """P1 for two models: `sizes` {model: {capture: [the size of each
+    pull's miss]}}, every capture in it one with a voice. ("gains" |
+    "loses" | "nothing shown" | "too few captures", the captures `a` is
+    lower on, the captures)."""
+    caps = sorted(set(sizes[a]) & set(sizes[b]))
+    if len(caps) < CAPTURES:
+        return "too few captures", 0, len(caps)
+    lower = sum(np.median(sizes[a][c]) < np.median(sizes[b][c]) for c in caps)
+    higher = sum(np.median(sizes[a][c]) > np.median(sizes[b][c]) for c in caps)
+    ta = float(np.percentile(np.concatenate([sizes[a][c] for c in caps]), 90))
+    tb = float(np.percentile(np.concatenate([sizes[b][c] for c in caps]), 90))
+    need = math.ceil(SHARE * len(caps) - 1e-9)
+    if lower >= need and ta <= TAIL * tb:
+        return "gains", int(lower), len(caps)
+    if higher >= need and tb <= TAIL * ta:
+        return "loses", int(lower), len(caps)
+    return "nothing shown", int(lower), len(caps)
+
+
+def top_rule(off):
+    """P2: `off` each pull's fall by the model less the road's, Nm.
+    ("holds the top" | "misses the top" | "nothing shown" | "too few
+    pulls", the mean, its standard error)."""
+    off = np.asarray(off, dtype=np.float64)
+    if len(off) < TOP_PULLS:
+        return "too few pulls", (float(off.mean()) if len(off) else None), None
+    mean, err = float(off.mean()), float(off.std(ddof=1) / math.sqrt(len(off)))
+    if abs(mean) > 2 * err:
+        return "misses the top", mean, err
+    if abs(mean) <= TOP_NM:
+        return "holds the top", mean, err
+    return "nothing shown", mean, err
+
+
+def go_rule(shares):
+    """P3: `shares` each pull's speed gained by the model less the car's,
+    over the car's. ("foretells a pull" | "does not" | "too few pulls",
+    the median size)."""
+    shares = np.abs(np.asarray(shares, dtype=np.float64))
+    if len(shares) < GO_PULLS:
+        return "too few pulls", (float(np.median(shares)) if len(shares) else None)
+    return ("foretells a pull" if np.median(shares) <= GO_SHARE else "does not"), float(np.median(shares))
+
+
+def pull(captures=DRIVE, tables_dir=None, out=sys.stdout):
+    """Step 7's torque on the pulls of `captures`: {"captures", "seconds",
+    "models": {name: `pull.figures()`}, "p1", "p2", "p3"}."""
+    frozen_drive(["pull"])
+    t = pulllib.rows(captures, tables_dir)
+    t = {k: v[pulllib.known(t)] for k, v in t.items()}
+    models = (("the ECU's own figure", pulllib.Said()), ("step 4's law", pulllib.Law()),
+              ("the curve", pulllib.kept_curve()), ("the network", pulllib.Torque.kept()))
+    found = {"captures": sorted(int(c) for c in np.unique(t["capture"])), "seconds": len(t["t"]) * pullslib.ROW_S, "models": {}}
+    voiced = [int(c) for c in np.unique(t["capture"]) if (t["capture"] == c).sum() * pullslib.ROW_S >= PULL_VOICE_S]
+    sizes, tops = {}, {}
+    print(f"step 7, the torque at full throttle: {found['seconds']:.0f} s of pulls in captures "
+          f"{', '.join(map(str, found['captures']))}; a voice ({PULL_VOICE_S:.0f} s) have {', '.join(map(str, voiced))}", file=out)
+    for name, model in models:
+        said = model.predict(t)
+        miss = said - t["road"]
+        ok = ~np.isnan(miss)
+        f = pulllib.figures({k: v[ok] for k, v in t.items()}, model)
+        found["models"][name] = f
+        per = pulllib.by_pull({k: v[ok] for k, v in t.items()}, miss[ok])
+        sizes[name] = {c: np.array([abs(p[5]) for p in per if p[0] == c]) for c in voiced}
+        sizes[name] = {c: v for c, v in sizes[name].items() if len(v)}
+        tops[name] = [m - r for _, _, r, m in pulllib.top({k: v[ok] for k, v in t.items()}, said[ok])]
+        print(f"  {name:22s} the captures' mean miss {f['mean'] if f['mean'] is not None else float('nan'):+6.1f} Nm, apart "
+              f"{f['apart'] if f['apart'] is not None else float('nan'):4.1f}; a pull {f['pull_rms']:4.1f} rms ({f['pulls']} pulls)", file=out)
+    pairs = (("the network", "the curve"), ("the network", "step 4's law"), ("the network", "the ECU's own figure"),
+             ("the curve", "step 4's law"), ("step 4's law", "the ECU's own figure"))
+    found["p1"] = {f"{a} | {b}": pull_gains(sizes, a, b) for a, b in pairs}
+    for pair, (verdict, lower, of) in found["p1"].items():
+        print(f"  P1  {pair}: {verdict} (the lower median on {lower} of {of} captures)", file=out)
+    found["p2"] = {name: top_rule(v) + (len(v),) for name, v in tops.items()}
+    for name, (verdict, mean, err, n) in found["p2"].items():
+        print(f"  P2  {name}: {verdict}" + (f" -- its fall less the road's {mean:+.1f} Nm" if mean is not None else "")
+              + (f" +-{err:.1f}" if err is not None else "") + f" on {n} pulls", file=out)
+    net = models[3][1]
+    go = pulllib.gained(t, net, after=(GO_S,))
+    shares = [(m - car) / car for _, _, _, car, m in go if car > 0.5]
+    found["p3"] = go_rule(shares) + (len(shares),)
+    print(f"  P3  the network {found['p3'][0]}" + (f": half the pulls within {100 * found['p3'][1]:.1f} % of the speed gained in "
+                                                    f"{GO_S:.0f} s" if found["p3"][1] is not None else "") + f" ({len(shares)} pulls)", file=out)
+    return found
+
+
+def knock_gains(gain, voices):
+    """K1 and K2: `gain` over all the rows, `voices` {capture: its gain}.
+    ("holds" | "does not hold" | "too few captures", the captures it is
+    over nought on, the captures)."""
+    if len(voices) < CAPTURES:
+        return "too few captures", int(sum(v > 0 for v in voices.values())), len(voices)
+    over = int(sum(v > 0 for v in voices.values()))
+    need = math.ceil(SHARE * len(voices) - 1e-9)
+    return ("holds" if gain > 0 and over >= need else "does not hold"), over, len(voices)
+
+
+def count_inside(counted, foretold, inside=INSIDE):
+    """K3: whether `counted` knocks lie inside `inside` of what was
+    foretold -- `foretold` the count's mean by each fit, the count's
+    chances Poisson's by each and put together. (True | False, the chance
+    of so few or fewer, of so many or more)."""
+    foretold = np.maximum(np.asarray(foretold, dtype=np.float64), 1e-12)
+
+    def upto(k):
+        if k < 0:
+            return 0.0
+        terms = np.array([np.exp(-foretold + j * np.log(foretold) - math.lgamma(j + 1)) for j in range(int(k) + 1)])
+        return float(terms.sum(axis=0).mean())
+    few, many = upto(counted), 1.0 - upto(counted - 1)
+    edge = (1.0 - inside) / 2.0
+    return bool(few >= edge and many >= edge), few, many
+
+
+def knock(captures=DRIVE, tables_dir=None, out=sys.stdout):
+    """Step 7's knock on the pulls of `captures`: {"captures", "seconds",
+    "knocks", "gain", "k1", "k2", "k3", "by_capture"}."""
+    frozen_drive(["knock"])
+    kept = knocklib.Kept.read()
+    taught = knocklib.rows(knocklib.TAUGHT, tables_dir)
+    r = knocklib.rows(captures, tables_dir)
+    base, table = knocklib.Rate().fit(taught), knocklib.Table().fit(taught)
+    like = {"line": knocklib.likelihood(r, kept.line.predict(r)), "rate": knocklib.likelihood(r, base.predict(r)),
+            "table": knocklib.likelihood(r, table.predict(r))}
+    caps = [int(c) for c in np.unique(r["capture"])]
+    voiced = [c for c in caps if (r["capture"] == c).sum() / 4 * r["s"] >= knocklib.VOICE_S]
+    one = r["cyl"] == 0
+    found = {"captures": caps, "seconds": float(one.sum() * r["s"]),
+             "knocks": [int(r["k"][r["cyl"] == i].sum()) for i in range(4)], "gain": {}, "by_capture": {}}
+    print(f"step 7, the knock at full throttle: {found['seconds']:.0f} s of pulls from {knocklib.LOWEST:,.0f} rpm in captures "
+          f"{', '.join(map(str, caps))}; knocks on cylinders 1 / 2 / 3 / 4: {' / '.join(map(str, found['knocks']))}", file=out)
+    for rule, rival in (("k1", "rate"), ("k2", "table")):
+        d = 1000.0 * (like["line"] - like[rival])
+        voices = {c: float(d[r["capture"] == c].mean()) for c in voiced}
+        found["gain"][rival] = {"all": round(float(d.mean()), 3), "captures": {str(c): round(v, 3) for c, v in voices.items()}}
+        found[rule] = knock_gains(float(d.mean()), voices)
+        print(f"  {rule.upper()}  the line over {'one rate a cylinder' if rival == 'rate' else 'the table by the engine speed'}: "
+              f"{d.mean():+.3f} thousandths of a nat a row, over nought on {found[rule][1]} of {found[rule][2]} captures -- {found[rule][0]}",
+              file=out)
+    every = np.array([m.predict(r) for m in kept.draws]) * r["s"]
+    told = kept.line.predict(r) * r["s"]
+    found["k3"] = {}
+    for name, m in [("the four", np.ones(len(r["k"]), dtype=bool))] + [(f"cylinder {c}", r["cyl"] == i) for i, c in enumerate(knocklib.CYLINDERS)]:
+        counted = int(r["k"][m].sum())
+        ok, few, many = count_inside(counted, every[:, m].sum(axis=1))
+        found["k3"][name] = {"counted": counted, "foretold": round(float(told[m].sum()), 2),
+                             "low": round(float(np.percentile(every[:, m].sum(axis=1), 5)), 2),
+                             "high": round(float(np.percentile(every[:, m].sum(axis=1), 95)), 2),
+                             "few": round(few, 4), "many": round(many, 4), "inside": ok}
+        print(f"  K3  {name}: {counted} counted, {told[m].sum():.1f} foretold ({found['k3'][name]['low']:.1f} to "
+              f"{found['k3'][name]['high']:.1f} by the fits) -- {'inside' if ok else 'OUTSIDE'}", file=out)
+    for c in caps:
+        m = r["capture"] == c
+        sec = float((m & one).sum() * r["s"])
+        found["by_capture"][str(c)] = {"seconds": sec, "knocks": [int(r["k"][m & (r["cyl"] == i)].sum()) for i in range(4)],
+                                       "foretold": [round(float(told[m & (r["cyl"] == i)].sum()), 2) for i in range(4)],
+                                       "spark": round(float(np.mean(r["x"][m & one, 1]) * knocklib.SCALE[1] + knocklib.CENTRE[1]), 2),
+                                       "intake": round(float(np.mean(r["x"][m & one, 2]) * knocklib.SCALE[2] + knocklib.CENTRE[2]), 1)}
+        f = found["by_capture"][str(c)]
+        print(f"    {c}: {sec:4.0f} s, the spark {f['spark']:.1f} deg in air of {f['intake']:.0f} C; counted "
+              f"{' / '.join(map(str, f['knocks']))}, foretold {' / '.join(f'{v:.1f}' for v in f['foretold'])}", file=out)
+    return found
+
+
+def knock_after(captures=DRIVE, tables_dir=None, out=sys.stdout):
+    """Read after the score, and no part of K1 to K3: the line with the
+    load `A6` beside its three conditions (`knock.LOAD_USE`), fitted to the
+    rows the kept line learnt from -- thought of when the score was in,
+    and the rival of the next round's rule."""
+    taught = knocklib.rows(knocklib.TAUGHT, tables_dir)
+    r = knocklib.rows(captures, tables_dir)
+    base, line = knocklib.Rate().fit(taught), knocklib.Line(use=knocklib.LOAD_USE).fit(taught)
+    d = 1000.0 * (knocklib.likelihood(r, line.predict(r)) - knocklib.likelihood(r, base.predict(r)))
+    voices = {int(c): float(d[r["capture"] == c].mean()) for c in np.unique(r["capture"])
+              if (r["capture"] == c).sum() / 4 * r["s"] >= knocklib.VOICE_S}
+    told = line.predict(r) * r["s"]
+    found = {"what": "read after the score, no part of rules K1 to K3: the line with the load A6 too, fitted to the taught rows",
+             "use": list(knocklib.LOAD_USE), "slopes": [round(float(math.exp(v)), 3) for v in line.w[4:]],
+             "gain": round(float(d.mean()), 3), "captures": {str(c): round(v, 3) for c, v in voices.items()},
+             "as_k1_would_read": list(knock_gains(float(d.mean()), voices)),
+             "foretold": {str(int(c)): round(float(told[r["capture"] == c].sum()), 2) for c in np.unique(r["capture"])},
+             "counted": {str(int(c)): int(r["k"][r["capture"] == c].sum()) for c in np.unique(r["capture"])}}
+    print(f"  read after the score (no part of K1 to K3): the line with the load too -- x {' / '.join(f'{v:.2f}' for v in found['slopes'])} "
+          f"a 1,000 rpm / a degree / 10 degC / 5 of A6 -- {d.mean():+.3f} thousandths of a nat a row over one rate a cylinder, over "
+          f"nought on {found['as_k1_would_read'][1]} of {found['as_k1_would_read'][2]} captures; counted (foretold): "
+          + ", ".join(f"`{c}` {found['counted'][c]} ({found['foretold'][c]:.1f})" for c in found["counted"]), file=out)
+    return found
+
+
+def drive(tables_dir=None, write=False, out=sys.stdout):
+    found = {"what": "step 7's kept models on the captures held from their teaching, by rules written first (lab/held.py)",
+             "frozen": dict(FROZEN_DRIVE), "pull": pull(DRIVE, tables_dir, out), "knock": knock(DRIVE, tables_dir, out)}
+    found["knock"]["after_the_score"] = knock_after(DRIVE, tables_dir, out)
+    if write:
+        with open(KEPT_DRIVE, "w", encoding="utf-8") as fh:
+            json.dump(found, fh, indent=1)
+            fh.write("\n")
+        print(f"kept: {os.path.relpath(KEPT_DRIVE)}, {os.path.getsize(KEPT_DRIVE):,} bytes", file=out)
+    return found
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    ap.add_argument("part", choices=("air", "speed", "touch", "burn", "order", "all", "weights"))
+    ap.add_argument("part", choices=("air", "speed", "touch", "burn", "order", "all", "weights", "pull", "knock", "drive"))
     ap.add_argument("captures", nargs="*", type=int, help="the captures (each part's new ones)")
     ap.add_argument("--developed", action="store_true", help="the four captures the models were developed on")
     ap.add_argument("--starts", type=int, default=6, help="air: the starts of each network")
@@ -561,6 +850,16 @@ def main(argv=None):
     if a.part == "weights":
         for name, digest in weights().items():
             print(f"{name:8s}{digest}" + ("" if digest == FROZEN[name] else "   not the frozen one"))
+        for name, digest in weights_drive().items():
+            print(f"{name:8s}{digest}" + ("" if digest == FROZEN_DRIVE[name] else "   not the frozen one"))
+        return 0
+    if a.part in ("pull", "knock", "drive"):
+        if a.write and (a.part != "drive" or named):
+            raise SystemExit("--write keeps the whole score of step 7's captures: `held.py drive --write`")
+        if a.part == "drive":
+            drive(a.tables, a.write)
+        else:
+            (pull if a.part == "pull" else knock)(named or DRIVE, a.tables)
         return 0
     found = {}
     if a.part in ("air", "all"):
