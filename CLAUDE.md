@@ -162,7 +162,8 @@ ecu/              the engine ECU (M5.9.2): Stage Z's image tools; no image
                   23/12 night and read on `116`**; `ecu/README.md`, *The
                   overrun's fuel cut*; **the load's cap is
                   `sparkmap.py`'s as well** (*the maintainer*, 23/12:
-                  the hesitation after an upshift, S32, closed 24/12): `cap` shows
+                  the hesitation after an upshift, S32, closed 24/12 and
+                  open again from 28/12 for another cause): `cap` shows
                   its map and the cap by the ECU's own routine,
                   `recipe … --cap RPM:PLATE=VALUE` moves its cells in
                   both twins, in
@@ -694,7 +695,13 @@ his phone. Check the platform and for a VCDS install; if unclear, ask once.
   reaches 90 °C that the pulls are due, and from the bus when the warm
   stop has run its 25 minutes — **each only where the change's step
   holds it** (the protocol goes by what the change can move, *the
-  maintainer*, 19/12/2026) — no reading of the figures there.
+  maintainer*, 19/12/2026) — no reading of the figures there. **After a
+  write or a clearing of the fault memory no long idle is begun — the
+  stand after a write and the warm stop alike — before the converter's
+  test has reported** (*the maintainer*, 28/12/2026, after P0422 behind
+  release 15's first drive): `tools/catscan.py CAPTURE --now` every few
+  minutes from the start of the driving, and one line to him when it
+  reads "reported" (`plan.md`, *The converter's test before a long idle*).
 - **On the laptop, no `sleep` and no blocking wait** (*the maintainer*,
   17/12/2026, during the write of `ecu11`): while a wait blocks, his
   messages from the car only queue. Anything long — the ECU write, the
@@ -934,9 +941,10 @@ his phone. Check the platform and for a VCDS install; if unclear, ask once.
   row at 5,000 rpm by gear*); and `tools/tipinscan.py` — every full-throttle reopening after a lift,
   the slow ones (half a second or more for the ECU's torque to come
   back) by gear and engine speed, set against any "teď" he sent, in
-  `refuted.md` D20 (S32, closed 24/12/2026: one that is slow in 3rd to 5th in the
-  dry, or LEAN there — the lambda controller carried into the pull, 28/12 — is told
-  him at once); **and `tools/closedflag.py`** (*the maintainer*, 22/12: S12
+  `evidence.md` S32 (**reopened 28/12/2026 at his word, and not for the load's
+  cap**, for which it was closed 24/12, `refuted.md` D20: the lambda controller
+  carried lean into the pull; a reopening that is LEAN in 3rd to 5th, or slow there
+  in the dry, is told him at once); **and `tools/closedflag.py`** (*the maintainer*, 22/12: S12
   reopened as the jerk at a light held pedal) — the closed-throttle
   flag's flips and chatter a minute of driving and the spark's step at
   a flip, in S3 and `refuted.md` D28 (S31, closed 27/12; S12 closed 23/12, D19).
@@ -1079,8 +1087,8 @@ python tools/vcdslabels.py [--labels FILE] [--group GGG]   # the copy of VCDS's 
 python tools/aftercapture.py NN... [--write] [--only STEP...] [--expect ... --before CAPS --record X] [--event-en .. --event-cs ..] [--until S] [--date D] [--out FILE]   # the whole reading after a captured session, every tool in order, one report (the routine above); on every capture with 0x6B4 the crank wheel's check too (`abtest.py --wheel`: the ECU has none of its own)
 python tools/bursttime.py FILE... [--steps]   # the period of the ECU's burst (0x280) by engine speed, what its pass costs, against the captures before (the factory's code: 66, 75); --steps: on a -tel8 capture the bursts round each change of 0x6B2's four (ecu/README.md, *What a pass costs*)
 python tools/closedflag.py FILE... [--flips]   # the ECU's closed-throttle flag while the car moves (0x280's throttle byte at its floor): its flips and the episodes of chatter a minute of driving, and on a capture with 0x6B0 and 0x6B1 the spark each side of a flip -- the step the turn makes -- by engine speed, by load and over the cells release 7 moves, the ECU's misfire counts that follow a flip, and the overrun's fuel cuts, those at a pedal still held (the load over 22) apart; and the ECU's misfire counts by cylinder at a steady open pedal at a light load (the flag clear a second and more, A6 22-48, 1,800 rpm and over: cylinder 4's price for its fuel there, refuted.md D21; under --flips every count with its engine speed and load) (refuted.md D19, D28; ecu/README.md, *The overrun's fuel cut*)
-python tools/tipinscan.py FILE... [--slow]   # every full-throttle reopening after a lift: how long the ECU's torque (0x280 b7) takes to come back, the share of the first second missing, gear, rpm, the traction control's request, b4 - b1; on a -tel9 capture the lambda loop too -- how long it stayed closed into the pull and the controller's lowest value in it, LEAN at 0.3 s and more with -10 % or under: the controller carried lean from the lift, the fuel short with the torque byte right (28/12/2026: the hesitation felt at 4th to 5th on `146`) (refuted.md D20)
-python tools/catscan.py FILE...   # the catalytic converter from the bus (28/12/2026, for P0422 after `146`; a capture with both probes on the ECU's frames): when each readiness test closed and which are open at the end; the rear probe's swing against the front's in windows of 4 s, at an idle and on the loop at a part load -- a working converter leaves the rear probe quiet --; each standing idle of three minutes and more with the minute the rear probe begins to follow the front (the converter out), and how long it stays so once the car is driven off (evidence.md, *Other*; ecu/README.md, *The converter's diagnosis*); by hand, aftercapture.py does not run it
+python tools/tipinscan.py FILE... [--slow]   # every full-throttle reopening after a lift: how long the ECU's torque (0x280 b7) takes to come back, the share of the first second missing, gear, rpm, the traction control's request, b4 - b1; on a -tel9 capture the lambda loop too -- how long it stayed closed into the pull and the controller's lowest value in it, LEAN at 0.3 s and more with -10 % or under: the controller carried lean from the lift, the fuel short with the torque byte right (28/12/2026: the hesitation felt at 4th to 5th on `146`) (evidence.md S32; refuted.md D20, the load's cap)
+python tools/catscan.py FILE...   # the catalytic converter from the bus (28/12/2026, for P0422 after `146`; a capture with both probes on the ECU's frames): when each readiness test closed and which are open at the end; the rear probe's swing against the front's in windows of 4 s, at an idle and on the loop at a part load -- a working converter leaves the rear probe quiet --; each standing idle of three minutes and more with the minute the rear probe begins to follow the front (the converter out), and how long it stays so once the car is driven off; **the ECU's own test trip by trip** -- when it reported (bit 7 of `C126`, on the frames), the seconds the engine had spent in its window by then (1,720-3,200 rpm at a middle load, on the loop: some two minutes are wanted) and the rear probe's swing there, before and behind each long idle; --now: one line at the car, on a capture still being written, whether the test has reported in the running trip (**after a write or a clearing a long idle waits for it**: plan.md, *The converter's test before a long idle*) (evidence.md, *Other*; ecu/README.md, *The converter's diagnosis*); by hand, aftercapture.py does not run it
 python tools/changecheck.py add FILE [--event-en .. --event-cs .. --until S --date D]; check NN [--expect KEY+@H KEY-@H KEY=@H --record CHANGE]; score; share014; regrade [NN...]; render [--lang cs --out X]   # every capture against every one since 24/9, ~90 figures; regrade: the figures on canfuel's rule of the idle's grade alone read again, for the day that rule changes (24/12/2026, its 7.5); on a capture with 0x6B0, 032, the lambda loop, the probes, 014.4 and the ECU's own misfires (misf_ecu) from the frame, with 0x6B1 003's air, plate and (from -tel4) spark, 055, 004 and the pulls' air a stroke where no VCDS log gave them -- each named in the row's src, and check says where a series changes its source; a session with no VCDS log is dated by the capture's host clock line (`canlog.host_clock()`), else --date (add refuses one with none)
 python tools/displaylog.py fetch LINK --out DIR; add --time T --drv-health H --drv-min N [--drv-misf-idle M --drv-misf-all N --weak-by B --weak-cyl C --drv-retard R --drv-knocks K --adapt1 A --adapt2 A]; compare [--at DATE]   # the display's drive summaries from his photographs (to 2.1 --drv-misf, --drv-weak)
 python tools/weakcontext.py --bus FILE...   # 6 s before to 4 s after every weak stroke, 3's and the others', less random moments; --strokes, --coupling, --split CH, --vcds (the logs SESSIONS lists, set and trimmed on the idle; on a capture without, the fields the ECU's frames carry), --spark (003's advance against engine speed), --phase (the strokes against the lambda loop's swing; on a capture without a VCDS log the frame's controller, every frame), --svg OUT [--lang cs]

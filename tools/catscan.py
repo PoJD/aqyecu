@@ -33,12 +33,35 @@ For each capture (one with the ECU's frames: 0x6B0 and 0x6B1, or a
   probe has stood quiet (`QUIET_V`) for 20 s on the loop, or the full
   throttle or the next idle that came first.
 
+* **The ECU's own test, trip by trip** (a trip: the engine running): when
+  it reported -- bit 7 of the test states' byte the frames carry (`C126`,
+  the frame's `evap_state`), set once a trip whether readiness was open or
+  not --, and the seconds the engine had spent by then **inside the test's
+  window**, as the code has it (`ecu/README.md`, *The converter's
+  diagnosis*): 1,720 to 3,200 rpm, the load between two curves on the
+  engine speed (some 36-40 to 76-84), on the lambda loop. The test wants
+  about two minutes there (2,475 samples): on the fifteen trips of `94` to
+  `144` in which it reported it had had 132 to 224 s, on those in which it
+  did not 126 s at most. And **what the rear probe did inside that
+  window**, in pieces of 4 s, before the first long idle of the trip and
+  behind each one: the samples the test was taking.
+
+    python tools/catscan.py CAPTURE --now
+
+One line for the car, on a capture still being written: whether the test
+has reported in the trip that is running, and the seconds in its window so
+far. **A long idle waits for it** (`docs/engine-health/plan.md`, *The
+converter's test before a long idle*).
+
 Nothing here is the ECU's verdict: the tool says when the converter in the
-car lets the mixture's swing through, which is what the test would then be
-measuring. Read only.
+car lets the mixture's swing through, and whether the test was taking its
+samples then. The converter's modelled temperature, which the test also
+wants over 352 degC, is on no frame; a capture without the loop's flag
+(before `117`) is read as on the loop. Read only.
 """
 
 import argparse
+import bisect
 import collections
 import os
 import sys
@@ -57,6 +80,18 @@ FOLLOWS_V, FOLLOWS_OF_FRONT = 0.30, 0.5
 QUIET_V = 0.15
 RUN = 5                                 # windows on end: 20 s
 STOP_S, GAP_S = 180.0, 12.0
+
+#: The ECU's own test (ecu/README.md, *The converter's diagnosis*): the
+#: engine speed it wants, and the two curves on the engine speed the load
+#: (A6) has to stand between (slots 0x00BC and 0x00BA of the original).
+TEST_RPM = (1720, 3200)
+TEST_AT = (640, 1200, 1600, 2000, 2520)
+TEST_OVER = (40, 40, 36, 36, 40)
+TEST_UNDER = (56, 76, 76, 84, 80)
+DONE = 0x80                             # `evap_state` (C126) bit 7: reported in this trip
+TRIP_GAP_S, TRIP_LEAST_S = 5.0, 120.0
+RUNNING_RPM = 400
+SAMPLE_GAP_S = 1.5                      # a hole in the load's samples ends a stretch
 
 BITS = ("the converter's", "the heated converter's", "the tank's venting's",
         "the secondary air's", "the A/C's", "the probes'",
@@ -202,6 +237,146 @@ def readiness(second):
     return out
 
 
+def _curve(values, rpm):
+    if rpm <= TEST_AT[0]:
+        return values[0]
+    for a, b, x, y in zip(TEST_AT, TEST_AT[1:], values, values[1:]):
+        if rpm <= b:
+            return x + (y - x) * (rpm - a) / (b - a)
+    return values[-1]
+
+
+def in_test(rpm, a6):
+    """Whether the ECU's test would take a sample at this engine speed and
+    load (the loop, the modelled temperature and the steadiness apart)."""
+    return (TEST_RPM[0] <= rpm < TEST_RPM[1]
+            and _curve(TEST_OVER, rpm) < a6 < _curve(TEST_UNDER, rpm))
+
+
+def trips(bursts):
+    """[(t0, t1)]: the engine running, `TRIP_LEAST_S` and more."""
+    out = []
+    for t, n in bursts:
+        if n <= RUNNING_RPM:
+            continue
+        if out and t - out[-1][1] <= TRIP_GAP_S:
+            out[-1][1] = t
+        else:
+            out.append([t, t])
+    return [(a, b) for a, b in out if b - a >= TRIP_LEAST_S]
+
+
+def reported(cells, t0, t1):
+    """What the test states' byte says of the trip t0..t1: ("done", t) --
+    bit 7 set at t --, ("before", None) -- set from the trip's first frame,
+    the capture begun after it --, ("open", None), or (None, None) on a
+    capture that does not carry the byte."""
+    got = [(r.t, r.fields["evap_state"]) for r in cells
+           if "evap_state" in r.fields and t0 - 1 <= r.t <= t1 + 1]
+    if not got:
+        return None, None
+    if got[0][1] & DONE:
+        return "before", None
+    at = next((t for t, v in got if v & DONE), None)
+    return ("done", at) if at is not None else ("open", None)
+
+
+def test_stretches(cells, bursts):
+    """[(t0, t1)]: every stretch inside the test's window on the loop."""
+    at = [t for t, _ in bursts]
+    out, loop = [], 1
+    load = None
+    for r in cells:
+        if "loop" in r.fields:
+            loop = r.fields["loop"]
+        if "load" not in r.fields:
+            continue
+        if load is not None and load[2] and r.t - load[0] < SAMPLE_GAP_S:
+            if out and load[0] - out[-1][1] < 1e-6:
+                out[-1][1] = r.t
+            else:
+                out.append([load[0], r.t])
+        if not at:
+            break
+        i = min(bisect.bisect_left(at, r.t), len(at) - 1)
+        load = (r.t, r.fields["load"], bool(loop) and in_test(bursts[i][1], r.fields["load"]))
+    return [(a, b) for a, b in out]
+
+
+def pieces(stretches, rear, front):
+    """[(t, the rear probe's swing, the front's)]: the stretches cut into
+    pieces of `WINDOW_S`, each with enough of both probes in it."""
+    rt, ft = [t for t, _ in rear], [t for t, _ in front]
+    out = []
+    for a, b in stretches:
+        k = 0
+        while a + (k + 1) * WINDOW_S <= b:
+            x, y = a + k * WINDOW_S, a + (k + 1) * WINDOW_S
+            r = [v for _, v in rear[bisect.bisect_left(rt, x):bisect.bisect_left(rt, y)]]
+            f = [v for _, v in front[bisect.bisect_left(ft, x):bisect.bisect_left(ft, y)]]
+            if len(r) >= REAR_LEAST and len(f) >= FRONT_LEAST:
+                out.append((x, _swing(r), _swing(f)))
+            k += 1
+    return out
+
+
+def the_test(rows, second, bursts, idles):
+    """One entry a trip: {"trip": (t0, t1), "state", "at", "seconds" -- in
+    the window to the report or the trip's end --, "parts": [(label,
+    seconds, [pieces])]}, the parts cut at the trip's idles of `STOP_S` and
+    more; [] on a capture without the byte."""
+    cells = sorted(list(rows) + list(second or ()), key=lambda r: r.t)
+    scale = m59tel.SCALE
+    rear = [(r.t, scale["rear"][1](r.fields["rear"])) for r in cells if "rear" in r.fields]
+    front = [(r.t, scale["front"][1](r.fields["front"])) for r in cells if "front" in r.fields]
+    stretches = test_stretches(cells, bursts)
+    out = []
+    for t0, t1 in trips(bursts):
+        state, at = reported(cells, t0, t1)
+        if state is None:
+            continue
+        end = at if at is not None else t1
+        mine = [(max(a, t0), min(b, end)) for a, b in stretches if a < end and b > t0]
+        cuts = [(a, b) for a, b, _, _ in idles if t0 <= b and a < end]
+        edges = [t0] + [x for a, b in cuts for x in (a, b)] + [end]
+        parts = []
+        for i in range(0, len(edges), 2):
+            a, b = edges[i], edges[i + 1]
+            here = [(max(x, a), min(y, b)) for x, y in mine if x < b and y > a]
+            label = ("before the trip's first long idle" if i == 0 and cuts else
+                     "the whole of it" if i == 0 else
+                     f"behind the idle of {(cuts[i // 2 - 1][1] - cuts[i // 2 - 1][0]) / 60:.0f} min "
+                     f"that ended at {cuts[i // 2 - 1][1]:.0f} s")
+            parts.append((label, sum(y - x for x, y in here), pieces(here, rear, front)))
+        out.append({"trip": (t0, t1), "state": state, "at": at,
+                    "seconds": sum(y - x for x, y in mine), "parts": parts})
+    return out
+
+
+def _test_line(e):
+    t0, t1 = e["trip"]
+    if e["state"] == "before":
+        return "reported before the capture's first frame of it"
+    if e["state"] == "done":
+        return (f"reported at {e['at']:.0f} s, {(e['at'] - t0) / 60:.1f} min in, "
+                f"{e['seconds']:.0f} s in its window by then")
+    return f"NOT reported; {e['seconds']:.0f} s in its window"
+
+
+def now(path, out=sys.stdout):
+    """One line of the trip that is running, for the car."""
+    rows, bursts, second = ecuframe.read_both(path)
+    found = the_test(rows, second, bursts, ())
+    name = os.path.basename(path)
+    if not found:
+        print(f"{name}: the converter's test not carried, or no trip of "
+              f"{TRIP_LEAST_S:.0f} s yet", file=out)
+        return
+    print(f"{name}: the converter's test {_test_line(found[-1])}"
+          + ("" if found[-1]["state"] != "open" else
+             " -- a long idle waits for it"), file=out)
+
+
 def report(path, out=sys.stdout):
     rows, bursts, second = ecuframe.read_both(path)
     name = os.path.basename(path)
@@ -251,14 +426,37 @@ def report(path, out=sys.stdout):
         else:
             print(f"           driven off: not quiet before {first[0]} at {first[1]:.0f} s "
                   f"({first[1] - t1:.0f} s on)", file=out)
+    tested = the_test(rows, second, bursts, found)
+    if tested:
+        print("  the ECU's own test, trip by trip (its window: "
+              f"{TEST_RPM[0]:,}-{TEST_RPM[1]:,} rpm at a middle load, on the loop):", file=out)
+    for e in tested:
+        t0, t1 = e["trip"]
+        print(f"    {t0:6.0f}-{t1:6.0f} s  {_test_line(e)}", file=out)
+        if e["state"] == "before":
+            continue
+        for label, seconds, got in e["parts"]:
+            if seconds < 1:
+                continue
+            line = f"           {label}: {seconds:.0f} s in the window"
+            if got:
+                swing = [r for _, r, _ in got]
+                line += (f"; in {len(got)} pieces of {WINDOW_S:.0f} s the rear probe's swing "
+                         f"{_q(swing, 0.5):.2f} V (the front's "
+                         f"{_q([f for _, _, f in got], 0.5):.2f} V), {FOLLOWS_V:.2f} V and "
+                         f"more in {100 * sum(r >= FOLLOWS_V for r in swing) / len(got):.0f} %")
+            print(line, file=out)
 
 
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     p.add_argument("capture", nargs="+")
+    p.add_argument("--now", action="store_true",
+                   help="one line: whether the converter's test has reported in the "
+                        "trip that is running (a capture still being written too)")
     args = p.parse_args(argv)
     for path in args.capture:
-        report(path)
+        (now if args.now else report)(path)
 
 
 if __name__ == "__main__":

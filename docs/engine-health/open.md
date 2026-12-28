@@ -88,23 +88,28 @@ the capture's end.
   others' mean (seven on release 14) it is among the calmest of the four; release 15
   took some three steps of its fuel, for cylinder 2. Its cause is not found.
 
-**Off the idle no symptom is open; two things of the night of 28/12 are asked of the
-owner, his to decide.**
+**Off the idle.**
+- **S32, the hesitation after an upshift at full throttle, is open again** (*the
+  owner*, 28/12: felt for about a second at 4th to 5th) — **and not for the load's cap,
+  which release 10 took out of the way.** The lambda controller, carried to its lean
+  limit in the lift, held a quarter of the fuel off for 1.1 s into the pull. Not
+  release 15's: the same carry, shorter, on three earlier drives, five of 68
+  reopenings in 3rd and up. What the ECU could do about it is a proposal
+  (`../proposals.md` C71).
 - **P0422, the converter's efficiency, on the display after the drive** — the first on
-  this car. The capture holds no fault and has the converter's test still open at its
-  end, so the test ran on the way home, straight behind the second 25-minute idle.
-  **In every long idle on file the rear probe begins to follow the front six to
-  thirteen minutes in — in November, on the factory calibration, within three — and
-  the converter stays out for minutes of driving after; hot, it works** (the rear
-  probe's swing a twentieth to a tenth of the front's at a part load, that night
-  too). So most likely a test met on a converter not yet lit again (*reasoned*; the
-  test is on no frame). **Settled by the next drives**: P0422 back after a test run
-  hot is the converter (*Other* in `evidence.md`; `../proposals.md` C70, F23).
-- **A hesitation of about a second at a shift from 4th to 5th, felt once** (S32's
-  feeling; closed, `refuted.md` D20). Not the load's cap: the lambda controller,
-  carried to its lean limit in the lift, held a quarter of the fuel off for 1.1 s
-  into the pull. Not release 15's — the same carry, shorter, on three earlier
-  drives, five of 68 reopenings in 3rd and up (`../proposals.md` C71).
+  this car, cleared by him; **not a symptom: the next drives are waited for** (*the
+  owner*, 28/12). The ECU's test takes some two minutes of evaluations at a steady
+  middle pedal, once a trip; on fifteen earlier trips it reported 4 to 22 minutes in
+  and passed. **On this drive it took most of them behind half an hour of idling**
+  — 74 of the 126 s it had by the capture's end, the rear probe swinging like the
+  front there, and the rest behind the second stop. **In every long idle on file the
+  rear probe begins to follow the front six to thirteen minutes in — in November, on
+  the factory calibration, within three — and the converter stays out for minutes of
+  driving after; hot, it works.** So most likely a test met on a converter not yet lit
+  again (*reasoned*; the test's figure is on no frame). P0422 back after a test run
+  hot is the converter. **After a write or a clearing a long idle waits for the
+  test from now on** (*the owner*, 28/12; `plan.md`, *The converter's test before a
+  long idle*; *Other* in `evidence.md`; `../proposals.md` C70).
 
 The knock is accepted as it is and watched on the display (*the owner*, 27/12;
 `refuted.md` D21); release 15's first drive had three events, all on cylinder 2 — one
@@ -122,11 +127,6 @@ each in 4th and in 5th at 5,400 rpm at full throttle, one at part throttle in 2n
 3. **In the spring, Step 3**: the cleaner soaked in 3's and 4's chambers and inlet
    ports, with an oil flush.
 
-**Asked of the owner** (28/12): whether P0422 and the converter going out in a long
-idle are a symptom; whether S32 is reopened for the hesitation at the shift or it is
-watched; whether, after a write or a clearing, the long idles wait for the converter's
-test (`../proposals.md` F23).
-
 Between sessions the MFD is in and its pages photographed after each drive (*Routine*,
 below); **any P0301–P0304 is said to the owner at once**, the lamp lit or not, **and
 Fault on page 7 after each of the next drives, for P0422**.
@@ -134,7 +134,7 @@ Fault on page 7 after each of the next drives, for P0422**.
 **Symptoms closed** (`refuted.md` §D): S4 (D21), S5 (D22), S6 (D1), S7 (D2), S8 (D3), S9
 (D4), S10 (D5), S11 (D23), S12 (D6, D18, D19), S13 (D7), S15 (D8), S16 (D15), S18 (D10),
 S19 (D24), S21 (D14), S23 (D13), S24 (D12), S25 (D16), S29 (D26), S30
-(D27), S31 (D28), S32 (D20).
+(D27), S31 (D28). S32 was closed 24/12 for the load's cap (D20) and is open again.
 
 **Hypotheses settled** (`refuted.md` §C, H9 §A): H3 (C28), H5 (C42), H6 (C41), H8 (C43),
 H9 (A15), H10 (C19), H11 (C32), H14 (C23, C33), H15 (C24), H16 (C25, C30), H17 (C21), H19
@@ -145,8 +145,9 @@ settled at the owner's word and not by a measurement says so there.
 
 ## The symptoms
 
-Eight are open. S1, S2, S3 and S14 are one cluster, the idle, with S17 beside it on the
-exhaust (`evidence.md`, *How the symptoms relate*); S26 is a sound that bears on none.
+Nine are open. S1, S2, S3 and S14 are one cluster, the idle, with S17 beside it on the
+exhaust (`evidence.md`, *How the symptoms relate*); S26 is a sound that bears on none,
+and S32, open again from 28/12, a rule of the ECU's at full throttle.
 
 ### S1. Unsettled idle — engine speed fluctuates
 
@@ -267,6 +268,23 @@ useless as a measure of oil burnt** (H18). Not to be done for now (*the owner*, 
 watched by the dipstick (*Routine*).
 **Evidence**: [S28](evidence.md#s28-oil-leaking-from-a-hose-at-the-sump-under-an-old-makeshift-repair).
 
+### S32. A hesitation after an upshift with the pedal floored again — reopened 28/12
+
+*Owner*, 28/12: at 4th to 5th at full throttle, about a second of hesitation, weaker
+than it used to be, then the pull as ever. **Not the load's cap**, for which it was
+closed 24/12 (`refuted.md` D20) and which has not cut since release 10. **The lambda
+controller is carried lean from the lift into the pull** (*measured*, `146`): the loop
+closes in a lift of some 0.6 to 0.9 s with the probe still rich, the controller runs
+at 25 % a second to its limit of −25 %, and the pull begins a quarter short of fuel
+until the full-load enrichment opens the loop — 1.1 s that time, the road speed
+standing still for 1.6 s. Seldom: five of the 68 reopenings in 3rd and up on file,
+one felt. The engine's own rule, on every image; nothing of the idle's.
+**Now**: read on every captured drive (`tipinscan.py`: LEAN); no step of the plan.
+**What would mend it**: the controller's two ramps turned down where only a lift from
+a pull and the first second of a reopening stand, or the controller put back as the
+plate opens — `../proposals.md` C71, his to take up.
+**Evidence**: [S32](evidence.md#s32-a-hesitation-after-an-upshift-with-the-pedal-floored-again--reopened-2812).
+
 ---
 
 ## The idle's candidates, ranked
@@ -291,7 +309,8 @@ cylinder. How the order came about, re-reading by re-reading:
 
 ✔ fits, ~ fits weakly, ✘ does not fit, — says nothing. S1s is S1's rough start of a warm
 stop after a hot drive, no symptom of its own; S28 is left out, since nothing here makes
-an outside leak, and S26, a sound of an accessory and not of the burn.
+an outside leak, and S26, a sound of an accessory and not of the burn, and S32, whose
+cause is read on the capture and is a rule of the ECU's, none of these.
 
 | | S1 | S1s | S2 | S3 | S14 | S17 | S22 |
 |---|---|---|---|---|---|---|---|
@@ -472,12 +491,14 @@ under its number.
   (`tools/cylscan.py` names the cylinders; *Naming the cylinder*); **"konec"** into
   the chat ends it; a stop of about five minutes when Claude asks for
   one; **"teď"** at once at a hard jerk at a crawl (S30, closed) or a hesitation
-  after an upshift, should it come back (`refuted.md` D20): only the time lets
-  a capture be read at that moment.
+  after an upshift (S32): only the time lets a capture be read at that moment.
+  **After a write or a clearing no long idle before the converter's test has
+  reported** — the session says when (`plan.md`, *The converter's test before a
+  long idle*).
 - **Every captured drive read from the bus for the pulls and the
   reopenings**, unasked (*the owner*, 18/12): `tools/knockbus.py` (the
   knock control's retard; `refuted.md` D21, S4 closed 27/12) and `tools/tipinscan.py` (the torque after
-  the pedal is floored again; `refuted.md` D20).
+  the pedal is floored again, and the lambda controller carried into the pull; S32).
 - **The oil level about every 500 km** (6i; H18, S28): level ground, at
   least 5 minutes standing, the dipstick photographed with the odometer;
   any top-up in litres. A falling level reads oil burnt (H18) only once

@@ -5361,18 +5361,37 @@ oil burnt alone.
 **P0422, the main converter's efficiency, on the display after release 15's first drive**
 (28/12 night; *the owner*: "422 Fault" on the MFD's page 7 as he plugged it back in at
 02:50, photographed, never seen on this car before; no P0422 in any fault reading of
-this repository. **Not a symptom so far: asked of him, his to decide.** `catscan.py`,
-written for it; cylinders do not enter).
+this repository. **Not a symptom: his word, 28/12 — the next drives are waited for.**
+`catscan.py`, written for it; cylinders do not enter).
 
 - **The capture holds no fault** (`146`: the fault page empty from its first second
   to its last, 02:33; the lamp lit at the bulb check alone). The readiness after the
   write, `6D`: the secondary air's test closed at 109 s, the probes' heaters' at 801 s,
   the tank's venting's at 804 s, the probes' at 831 s — **and the converter's still
-  open at the last frame**. So the converter's test ran and failed in the seventeen
-  minutes after the capture, **on the way home, straight behind the second standing
-  idle of 25 minutes**. On every earlier first drive after a write or a clearing it
-  closed before any long idle: at 815 to 1,339 s on `94`, `98`, `115`, `116`, `120`,
-  `132`, `140` and `144`. On `146` he had driven 400 s before the stand.
+  open at the last frame**. So the converter's test reported, and failed, in the
+  seventeen minutes after the capture, **on the way home, behind the second standing
+  idle of 25 minutes**.
+- **When the test runs, from the frames** (*his question*, 28/12; `catscan.py`, *the
+  ECU's own test, trip by trip*; the window and the count read in the code,
+  `../../ecu/README.md`, *The converter's diagnosis*). The test takes its evaluations
+  at **1,720 to 3,200 rpm with the load between two curves** (`A6` some 36–40 to
+  76–84: a steady middle pedal in 3rd to 5th), on the loop, and reports **once a trip**
+  after 2,475 of them; bit 7 of `C126`, which the frames carry, sets when it has.
+  **In fifteen trips of `94` to `144` it reported, 4.4 to 21.5 minutes into the trip,
+  the engine by then 132 to 224 s inside the window; in the twelve trips it did not
+  report in, 126 s at most.** Every one of the fifteen passed. In twelve of them it
+  reported before the trip's first long idle; in `107`, `140` and `144` behind an idle
+  of six to eight minutes, which the converter comes through lit (below; `144`: 109 s
+  in the window behind it, the rear probe's swing 0.11 V in pieces of 4 s). **`146`
+  is the first trip on file in which it took its evaluations behind a long idle**:
+  at the capture's end it stood at **126 s in the window, not reported — a few
+  seconds short**; 52 s of them from the 400 s driven before the stand (the rear
+  probe's swing 0.10 V), **74 s from the pulls' drive behind the stand and the first
+  stop, 32 minutes of idling, the rear probe swinging 0.56 V for the front's 0.67
+  there** — more than in the window of any trip that passed (0.04 to 0.43 V) — and
+  the last of them behind the second stop, off the capture. The swing in the window
+  does not by itself tell a pass from a fail (`120` passed at 0.43 V): the ECU's
+  figure sets the rear probe against a model of it, and is on no frame.
 - **The rear probe follows the front in a long idle, on every one recorded**
   (`catscan.py`, the two probes' swing in windows of 4 s; the twelve standing idles of
   three minutes and more with both probes on the bus, `94`–`146`, 19/12 to 28/12): it
@@ -5404,22 +5423,27 @@ written for it; cylinders do not enter).
   in outline in the original image): the rear probe's amplitude against one modelled
   from the front controller's swing and the air, summed over a count of evaluations at
   a part load, with the converter's *modelled* temperature over 352 °C. That model is
-  the maps' — it does not know a converter that went out in an idle.
-- **The reading** (*reasoned*; the test itself is on no frame, and the freeze frame
-  went with the clearing): **the test met a converter not yet lit again behind 25
-  minutes of idling, the first time it has run there.** For it: the readiness open at
-  02:33 and the fault at 02:50; the probe's following from six to eight minutes into
-  both stops; the minutes it lasts into a drive; nothing of it in hot driving, this
-  night included. Against a converter failing outright: the same. *Not known*: how
-  long the drive home was and what engine speed it held; whether the lamp lit — he did
-  not notice, and it often lights at the next start; how near the test's threshold a
-  hot converter of this kind stands (046.3 has never been read on this car).
+  the maps' — it does not know a converter that went out in an idle. **In driving the
+  mean is held to 0.45**; under VCDS 046, at 2,760 to 3,240 rpm, to the label's 0.55.
+- **The reading** (*reasoned*; the test's figure is on no frame, and the freeze frame
+  went with the clearing): **the test took most of its evaluations on a converter not
+  yet lit again behind half an hour of idling, the first time it has run there.** For
+  it: the readiness open at 02:33 and the fault at 02:50; 74 of the 126 s in the
+  test's window behind the first stop, the rest of the two minutes behind the second;
+  the probe's following from six to eight minutes into both stops and the minutes it
+  lasts into a drive; nothing of it in hot driving, this night included; fifteen
+  earlier trips' tests, none behind such an idle, all passed. Against a converter
+  failing outright: the same. *Not known*: how long the drive home was and what engine
+  speed it held; whether the lamp lit — he did not notice, and it often lights at the
+  next start; how near the test's threshold a hot converter of this kind stands
+  (046.3 has never been read on this car).
 - **Cleared by him** by the converter's pedal gesture, the same night, after the
-  photograph (the ECU's own clearing: 032 and the readiness with it). **What would
-  settle it**: the next drive's test with the converter hot — some fifteen to twenty
-  minutes of ordinary driving before any long idle; on a capture `catscan.py`'s first
-  line says when the converter's bit closed, and the fault page whether P0422 came
-  back. Back with the converter hot, it is the converter (`../proposals.md`, C70, F23).
+  photograph (the ECU's own clearing: 032 and the readiness with it). **What settles
+  it**: the next drives' tests with the converter hot. **A long idle waits for the
+  test from now on** (*his word*, 28/12; `plan.md`, *The converter's test before a
+  long idle*): `catscan.py --now` on the capture as it is written says when it has
+  reported, and the fault page whether P0422 came back. Back with the converter hot,
+  it is the converter (`../proposals.md`, C70).
 
 **The secondary air's test at a first idle** (28/12, read for `firstlook.py --idle`'s NO
 GO on `146`: the lambda controller to +30.3 % for 3.5 s, 15.5 to 19 s after a hot start,
@@ -5474,6 +5498,57 @@ photograph when the car is next up. **The garage's view** (*the owner*,
 an independent review put it first for its safety). Watched by the
 dipstick as before.
 
+### S32. A hesitation after an upshift with the pedal floored again — reopened 28/12
+
+*Today: [`open.md`, S32](open.md#s32-a-hesitation-after-an-upshift-with-the-pedal-floored-again--reopened-2812).*
+
+**Closed 24/12 as the ECU's cap on the load** (`refuted.md` D20: release 10 raised the
+cap, and no slow reopening in 3rd to 5th has come since). **Reopened 28/12 at the
+owner's word, with this written beside it: it is not the load's cap now.** *The owner*,
+release 15's first drive, about 02:00: shifting 4th to 5th at full throttle "that
+hesitation again, for about a second, not as strong, then it went normally". `146`,
+2,757.7 to 2,760 s (*measured*; `tipinscan.py`, the frames in a scratch script):
+
+- **The cap is out of it**: 15,011 against a load word of 14,700 to 15,025 through the
+  reopening, the ECU's torque (b7) back in 0.07 s, the spark as in every pull, no
+  traction request. `tipinscan.py`'s rule of 18/12 calls it quick.
+- **The controller carried into the pull.** In the lift from 5,700 rpm the lambda loop
+  closed 0.67 s before the plate opened again, the front probe still rich at 0.86 V
+  from the full-load enrichment, and the controller ran lean **from nought to −19.4 %
+  by the reopening** (2,758.7 s) and **to its limit, −25.0 %, 0.3 s into the pull; the
+  loop stayed closed for 1.12 s of the pull**, before the enrichment opened it and
+  the controller stood at nought again. Meanwhile the fuel a revolution for the load
+  stood **23 to 27 % under** the second after, **the rear probe fell from 0.78 to
+  0.03 V** for 0.9 s, and **the road speed stood at 148.8 to 148.9 km/h for 1.6 s**
+  (the first second −0.3 km/h for a pull's +1 to +2 in 5th).
+- **How fast it runs there** (*measured*, the same frames; the maps read in the
+  original, `../../ecu/README.md`, *The lambda controller*): **25.2 to 25.8 % a second
+  through the whole lift**, the engine speed falling from 5,640 to 4,670 rpm with the
+  load at 13 to 18 — the fixed ramp of 84 counts an update (`0x71B4`, 25.6 % a
+  second), which a state of the controller puts in the map's place; **22.4 % a
+  second in the pull** at 4,570 rpm — the ramp map's own cell there (72 counts, the
+  last column, 22.0 %). The idle's ramp is 6 counts on this image, 1.8 % a second.
+- **It is not release 15's**, nor new: the trim's target does not act off the idle, and
+  the same carry is on `130` (1,137.9 s, 5th, the loop closed 0.68 s into the pull, to
+  −23.1 %), `134` (858.4 s, 5th, 0.49 s, −25.0 %), `140` (2,061.4 s, 3rd, 1.02 s,
+  −16.3 %) and once more on `146` (2,912.3 s, 4th, 0.30 s, −18.2 %). **Five of the 68
+  reopenings in 3rd and up on the `-tel9` captures (`117`–`146`)**, the speed gaining
+  as in any pull on the other four; the one felt is the longest and the only one at
+  the limit for a whole second. The captures before 0x6B4 do not carry the loop's
+  flag, so what share of the hesitations before release 10 was this and not the cap
+  is *not known*.
+- **Why it is seldom** (*reasoned*): it wants the lift short enough for the plate to
+  open before the controller has come back, and long enough for the loop to close in
+  it — some 0.6 to 0.9 s from high revs — and the probe still rich at that moment.
+  A lift of half a second leaves the loop open; one of several seconds ends in the
+  overrun's cut, which resets the controller.
+- **`tipinscan.py` reads it since 28/12**: each reopening's seconds with the loop
+  closed into the pull and the controller's lowest value in them, **LEAN** at 0.3 s
+  and more with −10 % or under; one in 3rd to 5th is told him with the drive.
+- **What the ECU could do about it** is `../proposals.md`, C71: the two ramps the
+  carry runs on, turned down where only a lift from a pull and the first second of a
+  reopening stand — a proposal, no step.
+
 ## How the symptoms relate — what is measured
 
 | pair | link | evidence |
@@ -5491,7 +5566,9 @@ dipstick as before.
 **One cluster**: **the idle** (S1, S2, S3, S14), with S17 beside it on the
 exhaust. The second, the knock window of field 4 (S5, and the knock itself,
 S4), closed 27/12 (`refuted.md` D21, D22), and with it went S11, S19, S26 and
-S29 (D23 to D26); S26 was reopened the same evening.
+S29 (D23 to D26); S26 was reopened the same evening. **S32, reopened 28/12,
+stands outside every cluster**: the lambda controller's own rule at a plate
+opened again after a short lift, measured on the capture, nothing of the idle's.
 
 ---
 

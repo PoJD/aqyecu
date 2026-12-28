@@ -119,8 +119,22 @@ test of the ECU's runs anew.
 1. **Fault on the display's page 7 after each of the next drives**, said to the
    session with what the drive was: about how long, and whether a long idle came
    before the driving.
-2. On a captured drive: `python tools/catscan.py CAPTURE` — its first line says when
-   the converter's test closed.
+2. On a captured drive: `python tools/catscan.py CAPTURE` — when the converter's test
+   reported, the seconds in its window and the rear probe there.
+
+## The converter's test before a long idle
+
+*The owner*, 28/12/2026. **After a write of the ECU or a clearing of its fault memory,
+no long standing idle before the converter's test has reported** — neither the stand
+of *After every write* nor the protocol's warm stop.
+1. **What brings it**: ordinary driving at a steady middle pedal in 3rd to 5th, 1,700
+   to 3,200 rpm — two to four minutes of it in sum. On the drives on file it came 4 to
+   22 minutes after the start.
+2. **On a captured drive the session says when**: `python tools/catscan.py CAPTURE
+   --now` on the capture as it is written, every few minutes from the start of the
+   driving, until its line reads "reported"; then one line to him, and the stand or
+   the stop may begin.
+3. **Without a capture**: fifteen to twenty minutes of ordinary driving first.
 
 ## The ribbed belt's tensioner, filmed — at any warm standing idle, the phone alone
 
@@ -295,7 +309,9 @@ ignition off, the cable out at once, the ignition left off for at least a minute
 - **no 098**: VCDS is not needed for the throttle after a write;
 - **the instruments' and the gateway's "no communication" entries are left**.
 
-*The owner*, 24/12/2026. After every write of the ECU, on the first warm engine.
+*The owner*, 24/12/2026. After every write of the ECU, on the first warm engine —
+**and, from 28/12, once the converter's test has reported** (*The converter's test
+before a long idle*, above).
 1. **The coolant at 85 °C and over**, the car standing, neutral, the parking
    brake on; **the everyday state, the A/C off**.
 2. **About five minutes at the idle, and in them the accelerator touched to
@@ -330,7 +346,9 @@ change's own step says which.
    003.
 3. A drive of at least 20 minutes to oil 90 °C. **After a write, on the
    first warm engine: the stand of *After every write*, above**, before any
-   stop that is read.
+   stop that is read. **After a write or a clearing, the stand and the warm
+   stop only once the converter's test has reported** (*The converter's test
+   before a long idle*, above: the session says when).
 4. **A change that can move the pulls**: a motorway stretch and
    **three to five full-throttle pulls in 3rd or 4th** to about
    5,500 rpm, where it is safe.
@@ -511,9 +529,35 @@ load with the converter's modelled temperature over 352 °C (`../../ecu/README.m
 no long idle before it**: the test passed hot, and the reading stands. **P0422 again
 after such a drive: the converter**, and it is told him as that — then 046 read by him
 in neutral at 2,800 to 3,200 rpm gives the ECU's own figure (a basic setting: his, not
-a session's). **P0422 again only behind a long idle**: the same as 28/12, and the
-question is the protocol's order (`../proposals.md` F23), not the part. On a capture
-`catscan.py` gives the second the bit closed, and the fault page the fault.
+a session's). **P0422 again only behind a long idle**: the same as 28/12, the part
+not shown at fault, and the rule below is what keeps the test off it. On a capture
+`catscan.py` gives the second the test reported, and the fault page the fault.
+
+## The converter's test before a long idle — why
+
+**The rule is the owner's of 28/12** (asked of him with `146`'s reading; it stood in
+`../proposals.md` as F23's last part). **Why**: the ECU's test of the converter takes
+its evaluations at 1,720 to 3,200 rpm with the load between two curves, on the loop,
+2,475 of them, and reports once a trip (`../../ecu/README.md`, *The converter's
+diagnosis*); what it knows of the converter's heat is a model, which does not see a
+converter gone out in an idle. **On the captures** (`catscan.py`; `evidence.md`,
+*Other*, *When the test runs*): in fifteen trips it reported with 132 to 224 s spent
+in that window, 4.4 to 21.5 minutes into the trip, and passed; in the twelve trips it
+did not report in, the window had had 126 s at most. `146`, the first drive after
+release 15's write, drove 400 s, stood 32 minutes, drove the pulls, stood 26 minutes
+— **74 of the test's 126 s by the capture's end lay behind the first stand, the rear
+probe swinging with the front there, and the last of them behind the second** — and
+P0422 stood in the memory at home. A converter in a long idle goes out six to
+thirteen minutes in on every stop on file and stays out for minutes of driving.
+
+**How it is read**: `catscan.py --now` says "reported at … s" once bit 7 of the test
+states' byte (`C126`, on the frames) has set in the running trip, with the seconds in
+the window by then; until it has, "NOT reported" and the seconds so far — some 130 to
+220 s are wanted. **What it costs**: after a write the stand that lets the idle's air
+settle comes some ten to twenty minutes later than on the first warm engine; the
+ECU's steps of the learnt air wait as long. **Outside a write or a clearing** the
+test runs once a trip all the same, and the protocol's drive of twenty minutes
+before a warm stop has always brought it first (`94` to `144`).
 
 ## Release 15 — why, and how it is read
 
@@ -2338,7 +2382,8 @@ ranking is.
   no `--expect` holds — the mean roughness at rest (as predicted), the four's rest and
   the counts by cylinder: *Release 15*, above, *Read*. **Not foreseen**: cylinder 4's
   counts in the warm stop; and, off the image's subject, P0422 after the drive and the
-  controller carried lean into a pull (`evidence.md`, *Other*; `refuted.md` D20).
+  controller carried lean into a pull (`evidence.md`, *Other* and S32, reopened for
+  it at his word).
 - **Step 3, repair A — the soak of 3's and 4's chambers and inlet
   ports, and the EPR flush** (a repair: the pulls and the warm stop
   both): `--expect floor_d3+@H13 swells_h-@H1

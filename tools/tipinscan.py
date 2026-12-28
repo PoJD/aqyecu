@@ -35,7 +35,8 @@ rear probe at 0.03 V, and the hesitation *the owner* felt with b7 back in
 0.07 s. So each reopening gets **the controller's lowest value while the
 loop stayed closed into the pull, and for how long**; **LEAN** is the loop
 closed `LEAN_S` and more into it with the controller at `LEAN_PCT` or
-under (`refuted.md` D20, *The controller carried into the pull*).
+under (`evidence.md` S32, reopened for it 28/12/2026: *The controller
+carried into the pull*).
 
 **Slow** is half a second or more to 95 %. On file (D18): in 3rd to 5th
 from 4,000 rpm, 36 of 130 before the throttle model's fit (16/12), 2 of

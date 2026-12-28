@@ -5,8 +5,15 @@
   some minute on and one that never does (`stops`), and the driving after
   such an idle -- quiet again, or full throttle first (`back`);
 - the readiness byte as it closes (`readiness`);
-- one capture, `130` (release 10, 23/12/2026): a standing idle of sixteen
-  minutes in which the rear probe begins to follow the front."""
+- the ECU's own test: its window by the code's two curves (`in_test`), a
+  trip (`trips`), when the test reported in it (`reported`), the seconds
+  inside the window and the rear probe there, cut at a long idle
+  (`the_test`);
+- `130` (release 10, 23/12/2026): a standing idle of sixteen minutes in
+  which the rear probe begins to follow the front; `123`: the test reported
+  four minutes into a drive; `146` (release 15, 28/12/2026, P0422 after
+  it): not reported by the capture's end, and most of its seconds in the
+  window behind half an hour of idling, the rear probe swinging there."""
 import collections
 import io
 import os
@@ -97,7 +104,123 @@ class Rule(unittest.TestCase):
                          [(0.5, 0x6D), (109.0, 0x65), (831.0, 0x01)])
 
 
+Row = collections.namedtuple("Row", "t fields")
+
+
+def drive(t0, seconds, rpm=2200, a6=50, rear=lambda t: 0.6, state=0x6F, loop=1):
+    """Rows and bursts of `seconds` at one engine speed and load: the load
+    and the loop 20 times a second, both probes with them, the test states'
+    byte once a second."""
+    rows, bursts = [], []
+    for i in range(int(seconds * 20)):
+        t = t0 + i / 20
+        fields = {"load": a6, "loop": loop, "rear": rear(t),
+                  "front": 0.1 + 0.7 * (int(t * 2) % 2)}
+        if i % 20 == 0:
+            fields["evap_state"] = state(t) if callable(state) else state
+        rows.append(Row(t, fields))
+        bursts.append((t, rpm))
+    return rows, bursts
+
+
+class Volts:
+    """The probes as the made-up rows carry them: volts already."""
+
+    def __enter__(self):
+        self.kept = catscan.m59tel.SCALE
+        catscan.m59tel.SCALE = {**self.kept, "rear": ("V", lambda v: v),
+                                "front": ("V", lambda v: v)}
+
+    def __exit__(self, *a):
+        catscan.m59tel.SCALE = self.kept
+
+
+class TheTest(unittest.TestCase):
+
+    def test_the_window_is_the_codes(self):
+        self.assertTrue(catscan.in_test(2200, 50))
+        self.assertFalse(catscan.in_test(1700, 50))      # under 1,720 rpm
+        self.assertTrue(catscan.in_test(1720, 50))
+        self.assertFalse(catscan.in_test(3200, 50))
+        self.assertFalse(catscan.in_test(2000, 36))      # the load has to be over the curve
+        self.assertTrue(catscan.in_test(2000, 37))
+        self.assertTrue(catscan.in_test(2000, 83))
+        self.assertFalse(catscan.in_test(2000, 84))
+        # between two points the curves are straight: 82 at 2,260 rpm
+        self.assertTrue(catscan.in_test(2260, 81))
+        self.assertFalse(catscan.in_test(2260, 83))
+        # past the last point they stay
+        self.assertTrue(catscan.in_test(3100, 79))
+        self.assertFalse(catscan.in_test(3100, 80))
+
+    def test_a_trip_is_the_engine_running(self):
+        bursts = [(t, 0) for t in range(0, 30)] + [(t, 800) for t in range(30, 400)]
+        bursts += [(t, 0) for t in range(400, 500)] + [(t, 800) for t in range(500, 560)]
+        self.assertEqual(catscan.trips(bursts), [(30, 399)])     # a minute is no trip
+
+    def test_when_it_reported(self):
+        cells = [Row(float(t), {"evap_state": 0x6F if t < 300 else 0xEF}) for t in range(600)]
+        self.assertEqual(catscan.reported(cells, 0, 599), ("done", 300.0))
+        self.assertEqual(catscan.reported(cells, 0, 250), ("open", None))
+        self.assertEqual(catscan.reported(cells, 400, 599), ("before", None))
+        self.assertEqual(catscan.reported([Row(1.0, {"load": 40})], 0, 599), (None, None))
+
+    def test_the_seconds_in_the_window_and_the_rear_probe_there(self):
+        # 60 s in the window with the rear probe still, an idle of five
+        # minutes, 40 s in the window with the rear probe swinging, and the
+        # test reports
+        a, ba = drive(0, 60, rear=lambda t: 0.6)
+        b, bb = drive(60, 300, rpm=800, a6=30)
+        c, bc = drive(360, 60, rear=lambda t: 0.1 + 0.6 * (int(t) % 2),
+                      state=lambda t: 0xEF if t >= 400 else 0x6F)
+        with Volts():
+            got, = catscan.the_test(a + b + c, [], ba + bb + bc,
+                                    [(60.0, 360.0, None, 0.0)])
+        self.assertEqual((got["state"], got["at"]), ("done", 400.0))
+        self.assertAlmostEqual(got["seconds"], 100.0, delta=0.5)
+        (first, s1, p1), (second, s2, p2) = got["parts"]
+        self.assertIn("before the trip's first long idle", first)
+        self.assertIn("behind the idle of 5 min that ended at 360 s", second)
+        self.assertAlmostEqual(s1, 60.0, delta=0.5)
+        self.assertAlmostEqual(s2, 40.0, delta=0.5)
+        self.assertEqual((len(p1), len(p2)), (15, 10))   # whole pieces of 4 s
+        self.assertTrue(all(r < 0.01 for _, r, _ in p1))
+        self.assertTrue(all(r > 0.5 for _, r, _ in p2))
+
+    def test_off_the_loop_and_out_of_the_window_nothing_is_counted(self):
+        a, ba = drive(0, 130, loop=0)
+        b, bb = drive(130, 130, rpm=3600)
+        with Volts():
+            got, = catscan.the_test(a + b, [], ba + bb, [])
+        self.assertEqual((got["state"], got["seconds"]), ("open", 0))
+
+
 class Capture(unittest.TestCase):
+
+    def test_123_the_test_reported_four_minutes_in(self):
+        out = io.StringIO()
+        catscan.report(os.path.join(FIXTURES, "123_tel9r10tune3_z1.txt"), out)
+        line = next(x for x in out.getvalue().splitlines() if "reported at" in x)
+        self.assertIn("reported at 262 s", line)
+        seconds = float(line.split("in, ")[1].split(" s in its window")[0])
+        self.assertTrue(130 <= seconds <= 160, line)
+
+    def test_146_most_of_its_samples_behind_half_an_hour_of_idling(self):
+        path = os.path.join(FIXTURES, "146_tel9r15drive_z1.txt")
+        out = io.StringIO()
+        catscan.report(path, out)
+        text = out.getvalue().splitlines()
+        line = next(x for x in text if "NOT reported" in x)
+        self.assertTrue(120 <= float(line.split("; ")[1].split(" s in")[0]) <= 132, line)
+        behind = next(x for x in text if "behind the idle of 32 min" in x)
+        self.assertTrue(70 <= float(behind.split(": ")[1].split(" s in")[0]) <= 80, behind)
+        self.assertGreater(float(behind.split("swing ")[1].split(" V")[0]), 0.4, behind)
+        early = next(x for x in text if "ended at 396 s" in x)
+        self.assertLess(float(early.split("swing ")[1].split(" V")[0]), 0.2, early)
+        out = io.StringIO()
+        catscan.now(path, out)
+        self.assertIn("NOT reported", out.getvalue())
+        self.assertIn("a long idle waits for it", out.getvalue())
 
     def test_130_the_rear_probe_follows_in_a_long_idle(self):
         out = io.StringIO()

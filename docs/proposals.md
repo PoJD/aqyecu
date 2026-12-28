@@ -49,7 +49,8 @@ release 7 (22/12) took the spark's step out at a light pedal and release 9
 (S12, closed 23/12); the jerk as the pedal is released stayed, and is closed as
 accepted 27/12 (S31, `engine-health/refuted.md` D28).
 **Release 10 was driven the night of 23–24/12**: the load's cap holds the
-engine after an upshift no more (S32, closed); **the fuel at part throttle was
+engine after an upshift no more (S32, closed for it 24/12; open again from 28/12 for
+the lambda controller carried into a pull, C71); **the fuel at part throttle was
 found with it over CAN and kept, the spark at full throttle found and not
 kept** (C23 and C32, done). **Release 11** (written 24/12, 03:38, `132` its first drive) has both
 in the maps, the warm air's knock answered by the intake-air map, the trim's
@@ -283,14 +284,16 @@ F22 (the target's replay as a tool: done 28/12, `lab/target.py`); **E12** correc
 turned out to be.
 
 **Read on release 15's first drive, 28/12 night** (`146`; `engine-health/evidence.md`
-S1, *Release 15's stops*, *Other*; `refuted.md` D20). The target met and all eight
+S1, *Release 15's stops*, *Other*, S32). The target met and all eight
 figures of the warm stops as predicted; the counts not yet a verdict (two stops of
 three). **Three things the drive brought that nobody had asked of it**: **P0422 on the
-display after it**, the converter's test run behind 25 minutes of idling (**C70**,
-**F23**); **a hesitation at a shift from 4th to 5th**, the lambda controller carried
-lean into the pull (**C71**; `tipinscan.py` reads it now); and three NO GOs of
-`firstlook.py` that were the tool's, mended the same day. Whether the first two are
-symptoms is asked of the owner.
+display after it**, the converter's test run behind half an hour of idling (**C70**,
+**F23**; no symptom, the next drives waited for, and **a long idle waits for the test
+after a write or a clearing** — *the owner*, 28/12, F23's protocol part taken into
+`engine-health/plan.md`); **a hesitation at a shift from 4th to 5th**, the lambda
+controller carried lean into the pull (**S32 reopened for it** at his word; **C71**,
+what the ECU could do about it, written at his asking; `tipinscan.py` reads it now);
+and three NO GOs of `firstlook.py` that were the tool's, mended the same day.
 
 **Read against what is sold** (*the owner*, 22/12 night: the converter,
 the display and the ECU's images held against the vent gauges, trip
@@ -705,9 +708,9 @@ neither on a capture nor at the car.
 
 - **What it would be**: on a page of 0x6B6 the amplitude figure 046.3 (`C8C4`), the
   converter's modelled temperature (`D0AC`), the count of evaluations (`C8F6`) and the
-  running bit (`C8FC` bit 7) — cells read and sent, no rule of the ECU's touched; with
-  it the two thresholds' table (`FC`) resolved in the listing, so that the figure has
-  its limit beside it.
+  running bit (`C8FC` bit 7) — cells read and sent, no rule of the ECU's touched. Its
+  limit is read since (0.45 in driving, 0.55 under 046), and when the test reported is
+  on the frames already (`C126` bit 7; `catscan.py`).
 - **What it would bring**: a drive says how far a hot converter of this kind stands
   from the limit, and a P0422 says under what it was filed — a cold converter told
   from a failing one on the first capture.
@@ -720,25 +723,44 @@ neither on a capture nor at the car.
 
 ### C71. The lambda controller not carried lean into a pull
 
-*New 28/12*, from the hesitation the owner felt at 4th to 5th (`146`;
-`engine-health/refuted.md` D20, *The controller carried into the pull*): in a lift of
-some 0.8 s from a pull the loop closes on a probe still rich, the controller runs to
-−25 %, and the pull begins on it for up to 1.1 s. Five of 68 reopenings in 3rd and up
-on the `-tel9` captures carry some of it; one was felt.
+*New 28/12*, **written at the owner's asking** (S32 reopened that day: whether
+anything can be done about it in the ECU itself; `engine-health/evidence.md` S32):
+in a lift of some 0.8 s from a pull the loop closes on a probe still rich, the
+controller runs to −25 %, and the pull begins on it for up to 1.1 s. Five of 68
+reopenings in 3rd and up on the `-tel9` captures carry some of it; one was felt.
+**Yes, something can, and the smaller way is two figures of the calibration.**
 
-- **What it would be**, each to be read in the code first: the controller put back to
-  nought as the plate opens wide (the enrichment opens the loop a second later
-  anyway); or the loop's closing held off for a second after the full-load
-  enrichment ends; or the controller's lean reach held to a few per cent for that
-  second.
-- **Before it**: the listing of the loop's closing after the enrichment and of the
-  delay before the enrichment at a reopening (*not read*); the desk's upshift
-  (`m59ecu.py`, F21) run with a rich probe through a lift of 0.8 s, to see the
-  controller do it and a patch undo it.
-- **Against**: once felt in a week of pulls, and only at a shift made in under a
+- **What carries it, measured** (`146`, 2,758 s): **in the lift the controller runs at
+  25.2 to 25.8 % a second whatever the engine speed** — the fixed ramp of 84 counts an
+  update (`0x71B4`) that a state of the controller puts in the map's place —, nought
+  to −19 % by the time the plate opens; **in the pull at 22.4 % a second**, the ramp
+  map's cell at full load there (`0xA57F`, the last column, `A6` 115: 71 to 98 counts
+  from 4,000 to 6,000 rpm), to the limit of −25 % in another 0.3 s, held until the
+  full-load enrichment opens the loop 1.1 s after the plate.
+- **A, the calibration, no code**: both ramps turned down to some 20 counts (6 % a
+  second; the idle runs on 6 counts) — the fixed one, and the map's last column in
+  its rows from 4,000 rpm, where only the second before the enrichment stands. **By
+  the arithmetic of `146`'s reopening**: −4 % at the plate's opening for −19 %, −11 %
+  at the loop's opening for −25 %, the first second of the pull some 7 % short of
+  fuel for 24 %. A recipe's cells, as `swing` is for the idle's two.
+- **B, in code**: the controller put back to nought as the plate opens wide after a
+  lift — the whole carry gone, a few instructions in the 10 ms update; or the loop's
+  closing held off for a second after the enrichment ends.
+- **Before either**: **which state takes the fixed ramp, and where else it holds**
+  (`C911`'s states, *not read*: a fixed, fast ramp is what brings the controller back
+  after the overrun's cut, and slowing it there would leave the mixture off for longer
+  after every cut); the delay before the enrichment at a reopening (*not read*: if it
+  is a figure of its own, shortening it at high revs is a third way); then the desk's
+  upshift (`m59ecu.py`, F21) with a rich probe through a lift of 0.8 s, to see the
+  controller do it and the change undo it.
+- **What it does not touch**: the converter's test (its window ends at 3,200 rpm) and
+  the loop anywhere a pedal is held steady — the map's columns from `A6` 35 to 92 stay
+  as they are.
+- **Against**: felt once in a week of pulls, and only at a shift made in under a
   second at high revs; a change in the lambda loop wants the gate's whole round and a
-  drive with pulls.
-- **Cost**: reading, a desk test, an image with a pulls drive.
+  drive with pulls and with overrun cuts read for the mixture after them.
+- **Cost**: the reading (an evening), a recipe key and a desk test, an image —
+  release 16, with whatever else it carries — and its drive.
 
 ## D. A record of every drive
 
@@ -763,7 +785,7 @@ reads it as it reads a capture, and handing the files over from the garage.
 
 - **What it gives**: every drive a capture. 3's swells over hundreds of
   stops in place of nineteen (`evidence.md` S1: nothing measured follows
-  them); a slow full-throttle reopening with no "teď" (S32's, closed 24/12); a hot day's pulls with no
+  them); a slow or a lean full-throttle reopening with no "teď" (S32's); a hot day's pulls with no
   laptop; no photographs of the display (`tools/displaylog.py`).
 - **No K-line needed**: 032, the misfires by cylinder and the fault
   memory are on the ECU's own frames (since 19/12; 0x6B4 to 0x6B6 since
@@ -1319,30 +1341,28 @@ meter standing a fifth apart at full throttle. The original did not at those fif
   car's), then the check over every 10 ms of a second, the original beside.
 - **What it would say**: whether an image changes when the guard takes the model's load
   at a lift and how long it keeps it — which no capture has shown the car to do (the
-  load on 0x6B5 follows through every lift read so far), and S32, closed, was the cap.
+  load on 0x6B5 follows through every lift read so far), and S32 was the cap to 24/12
+  and is the lambda controller since.
 - **Cost**: the desk's alone; some hours. No image.
 
-### F23. The converter's readiness at the car, and no long idle before it
+### F23. The converter's test on the live page and in every capture's reading
 
 *New 28/12*, from P0422 after release 15's first drive (`engine-health/evidence.md`,
-*Other*): after a write or a clearing the converter's test is the last to run, and on
-`146` its first chance came behind 25 minutes of idling, with the converter out.
-`tools/catscan.py` (28/12) reads the two probes and the readiness from a capture.
+*Other*). **Its protocol part is taken** (*the owner*, 28/12: after a write or a
+clearing a long idle waits for the converter's test; `engine-health/plan.md`, *The
+converter's test before a long idle*), with `tools/catscan.py --now` for the session
+at the car. What is left:
 
 - **At the desk**: `aftercapture.py` running `catscan.py` with every capture — when
-  each test closed, the rear probe's swing at the idle and at a part load, how long
-  the converter stayed out behind each long idle; its figures a series in
-  `changecheck.py`, so that a converter going is seen as a trend before the ECU says
-  so.
+  the test reported, the seconds in its window, the rear probe's swing at the idle and
+  at a part load, how long the converter stayed out behind each long idle; its figures
+  a series in `changecheck.py`, so that a converter going is seen as a trend before
+  the ECU says so.
 - **At the car**: on the live page, after a write or a clearing, which tests are still
-  open (F10 in words), and **while the converter's is open, a line that a long idle
-  should wait**.
-- **In the protocol, his to decide**: after a write or a clearing the stand of *After
-  every write* and the 25-minute stop only once the converter's bit has closed — some
-  fifteen to twenty minutes of ordinary driving first, by the eight first drives on
-  file (815 to 1,339 s).
-- **Against**: the stand after a write is meant for the first warm engine, and the
-  converter's bit closes later than that; one fault in ten first drives.
+  open (F10 in words), and **while the converter's has not reported, a line that a
+  long idle should wait** — in place of the session's `--now` every few minutes.
+- **Against**: the session's line does the same at the car; one fault in ten first
+  drives.
 - **Cost**: an afternoon for the tools; the protocol a word.
 
 ## G. A new board — closed 18/12/2026

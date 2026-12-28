@@ -1475,6 +1475,21 @@ routine below resolves consistently under it.
   another term (A007.5). States in `C911` bypass
   the maps for fixed gains (`0x71B3` 28, `0x71B4` 84); `D160` bit 3
   scales by `D15F`. What sets either at the idle is *not known*.
+- **The ramp off the idle, and a lift from a pull** (28/12/2026, for the
+  hesitation of `docs/engine-health/evidence.md` S32). The ramp's map
+  rises with the engine speed: its rows at 3,000 / 4,000 / 5,000 / 6,000
+  rpm read 52–56 / 71–74 / 73–89 / 98–101 counts an update, **16 to 31 %
+  of the controller a second** for the idle's 3 (11 counts, which act
+  as 10; 6 on the images with `swing6`). *Measured* on `146` at 2,758 s, the controller
+  on every frame: **in a lift from 5,640 to 4,670 rpm, the load 13 to
+  18, it ran at 25.2 to 25.8 % a second throughout** — not the map's 27
+  falling to 23, but **the fixed 84 of `0x71B4`, 25.6 %**, so a state of
+  `C911` holds in a lift (which, *not read*) —, **and in the pull that
+  followed, the load 144 at 4,570 rpm, at 22.4 %** — the map's last
+  column there, 72 counts, 22.0 %. Its lean limit is −25 %. So a loop
+  that closes in a lift of 0.7 s on a probe still rich has the
+  controller at −19 % when the plate opens, and at the limit 0.3 s
+  later (`docs/proposals.md`, C71).
 - **The bias** (`0x12BFE`–`0x12C3E`): `D336` = the map of slot `0x02DC`
   (**`0xA627`**, or **`0xA70B`** at pointer offset `0x12`; the two are
   byte for byte the same; first row 123 123 123 129 …) **plus `C539`
@@ -1684,9 +1699,9 @@ pointer offset 0 (`C5EA`; at `0x12` those slots do not hold these tables).
 Asked by a fault: **P0422** on the display after release 15's first drive
 (`docs/engine-health/evidence.md`, *Other*), the first on this car. Read in
 `m96dis.py`'s listing of the original, **in outline**: what is compared and
-when is followed below; two of the thresholds stand in a table whose base
-register was not resolved, and nothing of it was run at the desk. No image
-changes a byte of it.
+when is followed below, the window and the thresholds as numbers since the
+same day (the table's base register resolved, below); nothing of it was run
+at the desk. No image changes a byte of it.
 
 - **Where it is filed.** Entry `0x32` of the fault table is P0422 (the
   generic table at `0x7460`, VCDS's numbers at `0x79EE`). The result is
@@ -1710,17 +1725,40 @@ changes a byte of it.
   scale `08D6[26]`). **Each evaluation is `C8C6` = the probe's amplitude −
   the model's + `08E3[26]` (133)**, summed (`C8F2` / `C8F4`) and counted
   (`C8F6`); the mean is `C8C4`.
-- **When it runs**: engine speed inside a window — `0161[FC]` /
-  `0162[FC]` in driving, `08EB[26]` / `08EC[26]` = 81 / 69, **2,760 to
-  3,240 rpm**, under 046 —, the load `A6` between two curves (slots `0xBA`,
-  `0xBC`; under 046 16 to 60), **`D0AC` over `08F2[26]` = 100, a modelled
-  352 °C**, the front loop closed and swinging (`C804` bits 1 and 2), no
-  fault or state that forbids it, the model itself steady, and a settling
-  timer `C8CB` (`08F4` 13, `08F5` 25) run out after each interruption.
-- **The verdict** (`0x049F1`–`0x04ADF`): once `C8F6` passes `0164[FC]`
-  (under 046 `08EE[26]`) the mean `C8C4` is held to `015E[FC]` (`015F`
-  under 046): over it, the fault bit. **`FC` was not resolved**, so the
-  count, the driving window and the threshold are not known as numbers.
+- **The table behind `FC`** (`0x049E7`, `0x2B2D8`: `FC` = the byte `C5A2`
+  + the word at `0x6D00`, which is `0x6D00`): a variant's table, and
+  **variant 0 is this car's by its own figure** — `015F[FC]` then reads
+  141, 141 / 256 = **0.55, the limit VCDS's label gives 046.3**; another
+  variant reads 29.
+- **When it runs** (`0x2B5E5`–`0x2B6CD`): engine speed inside a window —
+  **in driving over `0162[FC]` = 42 and under `0161[FC]` = 80 of `A4`,
+  1,720 to 3,200 rpm**; under 046 `08EB[26]` / `08EC[26]` = 81 / 69,
+  2,760 to 3,240 rpm —, **the load `A6` between two curves on the engine
+  speed** (slot `0x00BC`, `0x95BE`, the least: 40 / 40 / 36 / 36 / 40 at
+  640 / 1,200 / 1,600 / 2,000 / 2,520 rpm; slot `0x00BA`, `0x95A6`, the
+  most: 56 / 76 / 76 / 84 / 80; under 046 16 to 60), **`D0AC` over
+  `08F2[26]` = 100, a modelled 352 °C**, the front loop closed and swinging
+  (`C804` bits 1 and 2), no fault or state that forbids it, the model
+  itself steady (`C8E4` within the curve of slot `0x00B8`, `C8C8` within
+  `08E6[26]`), and a settling timer `C8CB` (`08F4` 13, `08F5` 25) run out
+  after each interruption.
+- **How long** (`0x049AF`, `0x2B83F`–`0x2B89C`): the count `C8F6` starts at
+  `08DA[26]` = 25, the sum primed with the last result that many times,
+  and goes up one an evaluation to **`0164[FC]` = 2,500** (under 046
+  `08EE[26]` = 1,500). *Measured on the captures* (`tools/catscan.py`): in
+  the fifteen trips of `94` to `144` in which the test reported, the
+  engine had spent **132 to 224 s inside the window** by then; in the
+  twelve in which it did not, 126 s at most — about two minutes of
+  evaluations, the rest the steadiness, the timer and the modelled
+  temperature.
+- **The verdict** (`0x049F1`–`0x04ADF`): once the count is there the mean
+  `C8C4` is held to **`015E[FC]` = 115, 0.45, in driving** (`015F[FC]` =
+  141, 0.55, under 046): over it, the fault bit. **Once a trip, whether
+  readiness is open or not**: `C126` bit 7 is tested before the result is
+  filed (`0x04B42`) and is clear at every start — on the frames it sets
+  in each trip that spends its two minutes in the window (`99`, `109`,
+  `123`, `136` with readiness complete), and with the converter's
+  readiness bit where that was open.
 - **The temperature is a model** (`0x11060`–`0x111C0`): filtered map
   values, `D0AA` the exhaust's and `D0AC` the converter's. It falls in an
   idle and rises with load by the maps' time constants — the engine's as
@@ -1730,9 +1768,11 @@ changes a byte of it.
   bit 0, `D345`, the constants `0x720A`–`0x7213`) is a state machine of
   its own beside this, which moves the mixture's mean for the
   measurement; not followed further.
-- **On the bus**: nothing of the measurement. 0x6B6 carries the readiness
-  byte, and the fault page the fault; `tools/catscan.py` reads the two
-  probes' swings the test compares, from a capture
+- **On the bus**: nothing of the measurement. The frames carry the
+  readiness byte and `C126` (0x6B1's and 0x6B6's `evap_state`), whose bit
+  7 says the test has reported in this trip, and the fault page the
+  fault; `tools/catscan.py` reads from a capture when it reported, the
+  seconds in its window and the two probes' swings there
   (`docs/proposals.md`, C70: 046.3, `D0AC` and the count on a page).
 
 ### The load field — D rebuilt, read 16/12/2026

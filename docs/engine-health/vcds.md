@@ -465,7 +465,7 @@ verdict means anything, not a reading to interpret.
 | block | tests | gates | answer |
 |---|---|---|---|
 | **034** | pre-cat oxygen sensor ageing | 2200–2800 rpm, cat ≥ 352 °C, period ≤ 2.2 s | `B1-S1 OK` / `not OK` |
-| **046** | catalytic converter conversion | 2800–3200 rpm, cat ≥ 352 °C, amplitude 0.00–0.55 — **the 352 °C is the ECU's model of the converter, not a reading** (`ecu/README.md`, *The converter's diagnosis*: field 2 is `D0AC`, field 3 the rear probe's amplitude less a modelled one); never run on this car; **P0422 on 28/12** came of the same test run by the ECU in driving (`evidence.md`, *Other*) | `CatConvB1 OK` / `not OK` |
+| **046** | catalytic converter conversion | 2800–3200 rpm, cat ≥ 352 °C, amplitude 0.00–0.55 — **the 352 °C is the ECU's model of the converter, not a reading** (`ecu/README.md`, *The converter's diagnosis*: field 2 is `D0AC`, field 3 the rear probe's amplitude less a modelled one); never run on this car; **P0422 on 28/12** came of the same test run by the ECU in driving — there at 1,720 to 3,200 rpm at a middle load, the limit 0.45, once a trip (`evidence.md`, *Other*; `tools/catscan.py` says from a capture when it reported) | `CatConvB1 OK` / `not OK` |
 | **036 / 037** | post-cat sensor availability and response | 037 wants 15–35 % load | `B1-S2 OK`, `Sys. OK` |
 
 On 24/9/2026, at a hot idle, every one of them reported OK at once, with no

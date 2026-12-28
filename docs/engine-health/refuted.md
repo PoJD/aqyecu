@@ -5040,7 +5040,7 @@ single jerk"**; no "teď" at any time. *Measured*:
   (eight on `115`), each ended by the switch opening. He felt none of
   them.
 
-### D20. S32 — a hesitation after an upshift with the pedal floored again — closed 24/12/2026
+### D20. S32 — a hesitation after an upshift with the pedal floored again — closed 24/12/2026 (reopened 28/12/2026 for another cause)
 
 **Closed at the owner's word, 24/12** (01:59, at the end of the night's
 driving on release 10): one hesitation in some two hours, and that from 1st to
@@ -5051,41 +5051,10 @@ top row, so that an old cap no longer cuts. **What would revive it**: the
 hesitation in 3rd to 5th, dry, on an image with that change — and then its
 cause is another, since the cap is out of the way.
 
-**Felt once more, 28/12, about 02:00, and not the cap** (*the owner*, release 15's
-first drive: shifting 4th to 5th at full throttle "that hesitation again, for about a
-second, not as strong, then it went normally"; **asked of him whether S32 is reopened
-or this is watched — his to decide, closed until he says**). `146`, 2,757.7 to 2,760 s
-(*measured*; `tipinscan.py`, the frames in a scratch script):
-
-- **The cap is out of it**: 15,011 against a load word of 14,700 to 15,025 through the
-  reopening, the ECU's torque (b7) back in 0.07 s, the spark as in every pull, no
-  traction request. `tipinscan.py`'s rule of 18/12 calls it quick.
-- **The controller carried into the pull.** In the lift of 0.83 s from 5,700 rpm the
-  lambda loop closed with the front probe still rich from the full-load enrichment,
-  and the controller ran lean at its 25 % a second **to its limit, −25.0 %**. The plate
-  was open again at 2,758.7 s; **the loop stayed closed for 1.14 s into the pull with
-  the controller at −25 %**, before the enrichment opened it. Meanwhile the fuel a
-  revolution for the load stood **23 to 27 % under** the second after, **the rear probe
-  fell from 0.78 to 0.03 V** for 0.9 s, and **the road speed stood at 148.8 to 148.9
-  km/h for 1.6 s** (the first second −0.3 km/h for a pull's +1 to +2 in 5th).
-- **It is not release 15's**, nor new: the trim's target does not act off the idle, and
-  the same carry is on `130` (1,137.9 s, 5th, the loop closed 0.68 s into the pull, to
-  −23.1 %), `134` (858.4 s, 5th, 0.49 s, −25.0 %), `140` (2,061.4 s, 3rd, 1.02 s,
-  −16.3 %) and once more on `146` (2,912.3 s, 4th, 0.30 s, −18.2 %). **Five of the 68
-  reopenings in 3rd and up on the `-tel9` captures (`117`–`146`)**, the speed gaining
-  as in any pull on the other four; the one felt is the longest and the only one at
-  the limit for a whole second. The captures before 0x6B4 do not carry the loop's
-  flag.
-- **Why it is seldom** (*reasoned*): it wants the lift short enough for the plate to
-  open before the controller has come back, and long enough for the loop to close in
-  it — some 0.6 to 0.9 s from high revs — and the probe still rich at that moment.
-  A lift of half a second leaves the loop open; one of several seconds ends in the
-  overrun's cut, which resets the controller.
-- **`tipinscan.py` reads it since 28/12**: each reopening's seconds with the loop
-  closed into the pull and the controller's lowest value in them, **LEAN** at 0.3 s
-  and more with −10 % or under; one in 3rd to 5th is told him with the drive. What
-  the ECU could do about it is `../proposals.md`, C71 — the code of the loop's
-  closing after the enrichment is not read.
+**Reopened 28/12/2026 at the owner's word, and not for the cap**: felt once more at
+4th to 5th on release 15's first drive, the cap out of the way — the lambda
+controller carried lean from the lift into the pull. S32 stands in `open.md` and in
+`evidence.md` again; what follows here is the cap's, as it was closed.
 
 **Release 10 read** (*measured*, `120`–`130`; `tools/tipinscan.py`, the cap from
 0x6B6's page 0; predicted in `plan.md` at

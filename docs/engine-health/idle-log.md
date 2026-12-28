@@ -4991,7 +4991,8 @@ evening (`audit-responses.md`).
     to nought again by the clearing. The fault page empty through the whole capture,
     the converter's readiness still open at its end.
   - *felt*: the idle calm, about 01:39; **a hesitation of about a second shifting 4th
-    to 5th at full throttle, about 02:00**, less than S32's used to be.
+    to 5th at full throttle, about 02:00**, less than S32's used to be — **S32
+    reopened for it at his word, and not for the load's cap**.
   - *not known*: whether the lamp lit on the way home; the blower and the seat heater
     (asked, not confirmed).
 
@@ -5000,9 +5001,11 @@ drove on his own decision; all three were the tool's (a pass of the ECU's sixtee
 to the others' catch; the secondary air's own test, which ramps the lambda controller
 off the loop at a first idle) and are mended. The hesitation was not the load's cap:
 the lambda controller, run to its lean limit in the lift, held a quarter of the fuel
-off for 1.1 s into the pull (`refuted.md` D20). **P0422 is the first on this car**: the
-converter's test had not run by the capture's end and ran on the way home, behind the
-second 25-minute idle; in every long idle on file the rear probe begins to follow the
-front some six to thirteen minutes in, and hot it does not (`evidence.md`, *Other*).
-Whether either is a symptom is asked of the owner. The target's verdict waits for a
-third warm stop (`evidence.md` S1, *Release 15's stops*).
+off for 1.1 s into the pull (`evidence.md` S32). **P0422 is the first on this car**: the
+converter's test had not reported by the capture's end and did on the way home, most
+of its two minutes of evaluations taken behind the two long idles; in every long idle
+on file the rear probe begins to follow the front some six to thirteen minutes in, and
+hot it does not (`evidence.md`, *Other*). **His word on both, 28/12**: P0422 is no
+symptom, the next drives are waited for, and after a write or a clearing a long idle
+waits for the converter's test (`plan.md`). The target's verdict waits for a third
+warm stop (`evidence.md` S1, *Release 15's stops*).
