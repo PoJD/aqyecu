@@ -219,12 +219,15 @@ class AgainstTheFixtures(unittest.TestCase):
         drive on release 14 -- 143, its first idle and a freeze frame
         filed on purpose, and 145, the order of the idle in cool air,
         both standing, have none; and 21 in tel9r15drive, 146 (28/12,
-        night), the first drive on release 15.
+        night), the first drive on release 15; and 28 in tel9r16drive,
+        147 (28/12, evening), the first drive on release 16, and 12, 10,
+        15, 11, 24, 13 and 8 in the night's search for the spark by
+        cylinder over CAN, 148 to 154.
 
         Counted per log, so a change to the detector shows where it moved
         rather than only that the total did.
         """
-        self.assertEqual(self.total, 3306)
+        self.assertEqual(self.total, 3427)
         self.assertEqual(self.per_log, {"17_drive_property_z1.txt": 4,
                                         "19_postfix_drive_z1.txt": 72,
                                         "24_mafswap_drive_z1.txt": 33,
@@ -314,7 +317,15 @@ class AgainstTheFixtures(unittest.TestCase):
                                         "137_tel9r12early10_z1.txt": 13,
                                         "140_tel9r13drive_z1.txt": 26,
                                         "144_tel9r14drive_z1.txt": 46,
-                                        "146_tel9r15drive_z1.txt": 21})
+                                        "146_tel9r15drive_z1.txt": 21,
+                                        "147_tel9r16drive_z1.txt": 28,
+                                        "148_tel9r16tune_z1.txt": 12,
+                                        "149_tel9r16tune2_z1.txt": 10,
+                                        "150_tel9r16tune3_z1.txt": 15,
+                                        "151_tel9r16tune4_z1.txt": 11,
+                                        "152_tel9r16tune5_z1.txt": 24,
+                                        "153_tel9r16tune6_z1.txt": 13,
+                                        "154_tel9r16kept_z1.txt": 8})
 
     def test_the_cut_does_not_engage_the_moment_the_pedal_comes_up(self):
         """0.41-39.48 s after a real lift across the corpus, never at once.

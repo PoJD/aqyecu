@@ -8077,7 +8077,7 @@ force, none kept; `tools/ecufuel.py`, `ecutune.py` and `ecutry.py` take `--relea
 `cylfuel.py trim CAPTURE... --release 15 --centre 1=129 2=127 3=138 4=130 --target
 1=-0.4 2=-0.2 3=-0.1 --carry` replays it.
 
-### Release 16 — the controller held at full load, a spark of each cylinder's own, the converter's test on a page; built 28/12/2026
+### Release 16 — the controller held at full load, a spark of each cylinder's own, the converter's test on a page; built and written 28/12/2026
 
 *The owner*, 28/12/2026 (`docs/engine-health/plan.md`, *Release 16*: why each, and what
 is predicted): release 15 and four things, **built at the desk and through the gate, not
@@ -8165,9 +8165,11 @@ python3 ecu/m59tune.py recipe NEW ORIG --from RELEASE_15 --release 16 --code 6
 - **At the desk**: `m59tune.py --image`, `m59try.py --image`, `m59bus.py --image` and
   `m59tune.py image ORIG --recipe NAME` whole; the gate's three checks for it (*The gate
   before a write*, formats 11 and 12); `tools/firstlook.py --release 16` wants page 10 and the
-  four cells at nought before the first start. `tools/ecufuel.py`, `ecutune.py` and
-  `ecutry.py` take `--release 16` once it is in the ECU — **until then every line at
-  the car carries `--release 15`**.
+  four cells at nought before the first start. **Written 28/12/2026, 20:36–20:53, and the image in the ECU: `tools/ecufuel.py`,
+  `ecutune.py` and `ecutry.py` take `--release 16`, and every line at the car
+  carries it.** Read on `147` to `154`; the spark found over CAN the same night is
+  kept in it (`docs/engine-health/plan.md`, *Between the sessions*) and goes into
+  release 17's own (*Release 17* there).
 
 ## The whole ECU at the desk — `m96cpu.py`, `m59ecu.py`, built 23/12/2026
 

@@ -106,108 +106,60 @@ steps in this file at
 
 # Part 1 — what to do
 
-## Next — release 15's third warm stop
+## 1. Release 17 — what the search found, in the image
 
-With the next captured drive, no session of its own: **a warm stop of 25 minutes**,
-nothing touched, the A/C off, the loads as every day; every line at the car with
-`--release 15`. `firstlook.py` is not run again: no write came between.
+*The owner*, 29/12/2026: the spark found over CAN the night of 28–29/12 hardwired.
+**Not built yet — release 16 is the image in the ECU, with the found spark kept in it
+over CAN (*Between the sessions*), and every line at the car carries `--release 16`
+until the write.** Release 16's recipe with (Part 2, *Release 17*):
+- **the common spark at full load**: `full 4000 +1` and `full 5000 +1` folded into the
+  main spark map, one step (0.75 °CA) earlier at the rows of 4,000 and 5,000 rpm; the
+  row of 4,600 rpm as release 16 has it;
+- **each cylinder's own spark at full load, the image's own**: cylinders 1 / 2 / 3 / 4
+  at **+3 / −2 / −1 / +2** steps (2.25° earlier, 1.5° later, 0.75° later, 1.5°
+  earlier) — a numbered set of the image's made its default, the cells over CAN on top
+  of it as they are;
+- **the guard read before the common step is added** (was C74).
 
-## 1. Release 16 — built; the write, F2 and the pulls; then the spark over CAN
+Nothing of the idle, the trim or the fuel is moved. **The converter stays 9.1.**
+1. **The build, in the cloud**: the recipe, the tools taught the image's own four
+   (`firstlook.py` holds `cyl 1` to `cyl 4` to +3 / −2 / −1 / +2 on release 17, where
+   release 16's have to be nought), the gate, the changelog. Its SHA-256 goes here.
+2. **The write**: as every write (*After every write*; release 16's SHA-256,
+   `133934aa…4428`, is the way back — **with it the kept spark is gone**: a write
+   empties the kept RAM, and release 16 starts at nought again). `firstlook.py
+   --release 17` on its own capture, to GO.
+3. **The drive's capture started, then the engine.** `firstlook.py --idle --release
+   17` on the first idle; the drive to *The first stand of a drive*'s GO, the stand of
+   *After every write*.
+4. **The pulls — the first of the four cylinders' steps together**: in 5th wherever
+   the road allows, 4th for the top; **100 s and more of full throttle at 4,300 to
+   5,900 rpm, and 40 s at 3,000 to 4,300**, counted in seconds, never in pulls. A
+   phone recording GPS and the barometer beside it, as on 28/12, where he has it at
+   hand (`lab/slope.py`): not asked for.
+5. **Read on the capture as it is written**: `python tools/tunestep.py CAPTURE --spark
+   --release 17`. **Where the four together pass 0.3 knocks a 10 s, or one cylinder
+   knocks again and again**: that cylinder one step back over CAN (`ecutune.py --cell
+   "cyl 1=-1" --confirm --release 17`, on his word, the car standing) and a KEEP — no
+   new image for a step.
 
-*The owner*, 28/12/2026. **Built in the cloud 28/12 and through the gate; not written
-— release 15 is the image in the ECU, and every line at the car carries `--release 15`
-until the write.**
-`cylh-adv8-swing6-jump8-throttle-gate-wot7-air2-target2-closed-cut-cap-tooth-early-vent-warm-light-hold-each-tel9`,
-SHA-256 `133934aa83c4f9aba529064257309a22c955e20a3e0ae9a473f8a713377e4428` (**built anew 28/12
-evening on the audit's A027.1**: a cylinder's step earlier no longer stands for the
-pass that finds the guard fallen; the first build, `75a8b327…7d2c`, is not to be
-written and has no verdict). **In it**
-(Part 2): the lambda controller held at nought while the full-load flag stands (C71
-B); a spark of each cylinder's own, four cells of the tuning at nought (C72); the
-common spark one step earlier at full load at 4,000 and 4,600 rpm; the converter's
-test on 0x6B6's page 10 (C70). **The converter stays 9.1.** The idle is release 15's.
-1. **The write**: as every write (*After every write*; release 15's SHA-256,
-   `14a6bda0…1395`, is the way back). `firstlook.py --release 16` on its own capture,
-   to GO: page 10 has to come and the four cells `cyl 1` to `cyl 4` stand at nought.
-2. **F2 straight after it**, the ignition on, **the engine not started**, nothing
-   touched, one after another:
-   ```
-   python tools/usbtin_capture.py --seconds 60 --out f2-none_z1.txt
-   python tools/usbtin_capture.py --seconds 60 --out f2-kept_z1.txt --filter kept
-   python tools/usbtin_capture.py --seconds 60 --out f2-split_z1.txt --filter split
-   ```
-   The three files go up with the drive's. "The filter did not take": go on without.
-3. **The drive's capture started, unfiltered, then the engine.** `firstlook.py --idle
-   --release 16` on the first idle. The drive to *The first stand of a drive*'s GO,
-   the stand of *After every write*.
-4. **The pulls, in 5th wherever the road allows** (*the owner*, 28/12: a pull is held
-   longest there; what is counted is the seconds at full throttle in a stretch of
-   engine speed, 4th's and 5th's alike, never the number of pulls) — **but at least
-   three quick shifts from 4th to 5th at high revs, the pedal off for under a second**
-   (C71 is read on those alone), and one or two pulls in 4th to about 6,000 rpm for
-   the top, which 5th reaches only from some 170 km/h (5th is about 32 km/h a 1,000
-   rpm: 3,800 to 4,800 rpm are 120 to 150 km/h in it, 5,300 rpm 168).
-5. **The warm stop of 25 minutes** only if release 15's third is still owed: the idle
-   is release 15's. The pulls are C71's and the common spark's step: with the four
-   cells at nought the spark is release 15's but at full load between 3,000 and 5,000
-   rpm, up to a step earlier there.
-6. **The spark found over CAN, the common one and each cylinder's on this one image**
-   (*the owner*, 28/12: both searched on release 16, the next image with both in it)
-   — once that drive is read, the capture running, the oil at 90 °C; `tunestep.py
-   CAPTURE... --release 16` on the capture as it is written after every step: GO ON,
-   GO BACK, DONE or STOP, the common spark's and each cylinder's apart; one step a
-   request (`ecutune.py --cell "full 4000=1" --confirm --release 16`, `--cell "cyl
-   4=1"`, each on his word, the car standing at the idle), then full throttle **in 5th
-   by preference** (his word, step 4), 4th for the engine speeds 5th does not reach
-   on the road — the cylinders' stretch, 4,300 to 5,900 rpm, is 135 to 185 km/h in
-   5th. **In one drive where its seconds allow**: the two together want some 700 s
-   of full throttle, and the most on file is `136`'s 396 — so one long evening or two,
-   a KEEP at the end of the first and the second goes on from it.
-   - **First the common spark's second step**, in cold air: `full 4000`, then `full
-     4600`, through 3,800 to 4,800 rpm. What stands is left standing.
-   - **Then, on top of it, each cylinder's own**, through 4,300 to 5,900 rpm:
-     **cylinder 4 first, then 1**; 2 and 3 stay the map's.
+No warm stop of 25 minutes is owed: the idle is release 15's, read on three.
 
-   What is found is kept in the ECU (KEEP) and goes into the next image's own.
-7. **The touches, two minutes, at the end of the drive's last warm stand** — never
-   inside a stand that is read, nor in the first five minutes of one. Neutral, the
-   parking brake on, the A/C off, the capture running:
-   - five touches of the accelerator to about 3,000 rpm, let go at once, ten
-     seconds between them;
-   - then three slow sweeps: from the idle to 3,000 rpm in about ten seconds and
-     back to the idle in about ten, ten seconds of idle between them.
-8. **The coast-downs, a quarter of an hour, only on a dry road and in calm air** —
-   with this drive or any captured one after it, the engine and the tyres warm. **A wind
-   that moves more than leaves, over some 2 m/s (7 km/h): another day.** One straight,
-   nearly level stretch of a kilometre and more where 90 km/h is allowed, nobody
-   behind; the A/C off, the windows shut:
-   - from about 40 km/h **full throttle in 3rd to 90 km/h**;
-   - at once **neutral, the clutch pedal let go, the engine left running**, neither
-     the brake nor the accelerator touched, down to 40 km/h (about a minute);
-     traffic ends a run, and it is made again;
-   - turned round and **the same the other way over the same stretch**, straight
-     back, by no other road; **twice each way**.
-   - Said to the session: that they were made and about when, how many people in the
-     car, how full the tank, and whether any wind was felt.
+## 2. The coast-downs — a quarter of an hour, only on a dry road and in calm air
 
-## 2. The next image — once the spark is found
-
-*The owner*, 28/12/2026 evening. **Not built, and not numbered, before release 16 is
-in the car and step 6's search is done and kept.** In it, so far:
-1. **what the search found**, in the maps and the image's own cells: the common spark
-   and each cylinder's own (step 6);
-2. **the guard read before the common step is added** (was `docs/proposals.md`'s C74,
-   found beside the audit's A027.1): release 16 stays as built for it.
-
-## After the clearing of 28/12 — the converter's test
-
-The fault memory was cleared the night of 28/12 (P0422; the pedal's gesture), so every
-test of the ECU's runs anew.
-1. **Fault on the display's page 7 after each of the next drives**, said to the
-   session with what the drive was: about how long, and whether a long idle came
-   before the driving.
-2. On a captured drive: `python tools/catscan.py CAPTURE` — when the converter's test
-   reported, the seconds in its window and the rear probe there.
+Not made on 28/12: wind. **With any captured drive, the engine and the tyres warm.**
+**A wind that moves more than leaves, over some 2 m/s (7 km/h): another day.** One
+straight, nearly level stretch of a kilometre and more where 90 km/h is allowed,
+nobody behind; the A/C off, the windows shut; **the phone recording GPS and the
+barometer beside the capture** (Part 2, *The road's slope from a phone*):
+- from about 40 km/h **full throttle in 3rd to 90 km/h**;
+- at once **neutral, the clutch pedal let go, the engine left running**, neither
+  the brake nor the accelerator touched, down to 40 km/h (about a minute);
+  traffic ends a run, and it is made again;
+- turned round and **the same the other way over the same stretch**, straight
+  back, by no other road; **twice each way**.
+- Said to the session: that they were made and about when, how many people in the
+  car, how full the tank, and whether any wind was felt.
 
 ## The first stand of a drive — the oil at 90 °C, band 1, the converter's test
 
@@ -278,43 +230,54 @@ within seven seconds**, released between; **Learn goes from 222 to 212** (from t
 converter's 9.0 on from 2222 to 2212) and
 CylConfig reads 5555. The same again is the way back to the trim (both
 tried in the car, 22/12). By the laptop, on his word: `python
-tools/ecufuel.py --release 15 --fix --confirm --persistent --out
+tools/ecufuel.py --release 16 --fix --confirm --persistent --out
 <downloads>/ecufuel-fix.txt`; the way back `--restore`.
 
 ## Between the sessions — the image in the ECU
 
-`cylh-adv8-swing6-jump8-throttle-gate-wot6-air2-target2-closed-cut-cap-tooth-early-vent-warm-light-tel9`,
-**release 15** (written 28/12, 00:55–01:11, SHA-256 `14a6bda0…1395`; read on `146`):
-release 14 with the trim's target by the ECU's counts — cylinder 1 at −0.4 of a unit,
-2 at −0.2, 3 at −0.1, 4 at nought. Release 14's the rest: the trim's centre — the
-image's own four — at 1=129 2=127 3=138 4=130; the released pedal's spark given back in
-warm intake air; the spark 6° earlier at a light load; the trim's window held to a
-check and dropped where the idle's setting changes; the ECU's freeze frames on the
-fault page. **The idle at `tooth48+early30`** by itself, as release 13's.
-**The correction over CAN at nought**; nothing is kept in it. **No setting of the idle
-kept**: the image's own is in force. The front probe's threshold (`rich500`,
-`rich550`) is off and not kept.
+`cylh-adv8-swing6-jump8-throttle-gate-wot7-air2-target2-closed-cut-cap-tooth-early-vent-warm-light-hold-each-tel9`,
+**release 16** (written 28/12, 20:36–20:53, SHA-256 `133934aa…4428`; read on `147` to
+`154`): release 15 with the lambda controller held at nought while the full-load flag
+stands, a spark of each cylinder's own at full load, the common spark a step earlier
+at 4,000 and 4,600 rpm, the converter's test on 0x6B6's page 10. The idle is release
+15's: the trim's target by the ECU's counts — cylinder 1 at −0.4 of a unit, 2 at −0.2,
+3 at −0.1, 4 at nought —, its centre at 1=129 2=127 3=138 4=130, **`tooth48+early30`**
+by itself.
+**Kept in the ECU over CAN since 29/12, 00:05** (the search of the night of 28–29/12;
+`refuted.md` D21, *The spark by cylinder, found over CAN*): **`full 4000 +1`, `full
+5000 +1`, and cylinders 1 / 2 / 3 / 4 at +3 / −2 / −1 / +2** steps of 0.75 °CA at full
+load. It holds over every key cycle; **a write, the battery off or a record not whole
+puts it back to nought**, and `ecutune.py --expect "full 4000=1, full 5000=1, cyl 1=3,
+cyl 2=-2, cyl 3=-1, cyl 4=2" --release 16`, listening alone, says whether it stands.
+**The four together have not been driven**: a knock on 1 or 4 at full throttle is told
+the session, and that cylinder goes one step back on his word (`ecutune.py --cell "cyl
+1=-1" --confirm --release 16`, then `--keep --confirm --persistent --release 16`).
+**No setting of the idle kept**: the image's own is in force. The front probe's
+threshold (`rich500`, `rich550`) is off and not kept.
 **The trim running**: every warm standing idle moves the four, at most six steps from
 the image's own and no byte past 124 to 140; 0x6B2 says which.
-**Every line at the car carries `--release 15`.**
+**Every line at the car carries `--release 16`.**
 **The way back**:
 - **Release 12's idle at once, without a write** (each request on the owner's word):
-  `python tools/ecutry.py --stand tooth48 --confirm --persistent --release 15`, with the
+  `python tools/ecutry.py --stand tooth48 --confirm --persistent --release 16`, with the
   engine running `--running` besides; **release 11's idle**: `--stand 0` the same way;
   kept for every later start until another STAND, a RESTORE, a write or the battery off.
   **The image's own again**: `python tools/ecutry.py --restore --confirm --persistent
-  --release 15`. **Without a laptop, on the converter's 9.1** (flashed 26/12; its
+  --release 16`. **Without a laptop, on the converter's 9.1** (flashed 26/12; its
   gestures tried in the car 27/12, *the owner*: in order) **the parking brake's gesture is "off" and
   "the image's own"**.
   **If a kept setting is lost by itself, the image's own is back by itself**, and the bus
-  says so (`ecutry.py --expect tooth48+early30 --release 15`). **Before any work on the
+  says so (`ecutry.py --expect tooth48+early30 --release 16`). **Before any work on the
   crank's sensor or its sender wheel the idle goes to 0** by a STAND, and `python
   tools/abtest.py CAPTURE --wheel` says RIGHT on a warm idle after it before the RESTORE.
 - **An earlier release by a write**, the converter as it is (9.1 is right on each): its
-  own recipe, `preflash.py --verdict` *may be written* (the gate's format is 11 since release
-  16's build, 28/12: release 15 has passed it; an earlier one is run anew in the cloud
+  own recipe, `preflash.py --verdict` *may be written* (the gate's format is 12 since release
+  16's rebuild, 28/12: releases 14 and 15 have passed it; an earlier one is run anew in the cloud
   first — one that has not been says so), every line then with its own
-  `--release` — **release 14** (the trim's target back at 1 and 3 at −0.3), SHA-256
+  `--release`, **and the spark kept over CAN gone with the write** — **release 15**
+  (release 16 without its four: the pulls as they were before 28/12 evening), SHA-256
+  `14a6bda0a99a547525ed977d671ee402686b6459540b994f2cb5c46c10881395`;
+  **release 14** (the trim's target back at 1 and 3 at −0.3), SHA-256
   `3c219aa27503281a3564a8085e6b4c0798d42be705212c21774a5a7f6db47c3e`;
   **release 13** (`cylh-…-wot6-…-tooth-early-vent-tel9`),
   `19f75bf9dfdf72603f5d745ed1429bb5dbb40d5d10ccacd63a50d120b1743ce9`; **release 12**
@@ -624,27 +587,6 @@ the check). *Not known*: why the ECU does it — an image that changed
 its code, not its maps, could move it; a run the mark does not name
 has no names.
 
-## After the clearing of 28/12 — why, and how it is read
-
-**P0422 stood in the memory after release 15's first drive** (the display, 02:50; the
-capture's fault page empty to its end, the converter's readiness still open there) and
-the owner cleared it the same night. **Read as the test run on a converter not yet lit
-again behind 25 minutes of idling** (`evidence.md`, *Other*: the rear probe follows the
-front from six to thirteen minutes into every long idle on file, for minutes of
-driving after, and never hot) — *reasoned*, since the test itself is on no frame.
-Nothing is asked of him beyond the routine: the display's Fault after a drive, and what
-the drive was.
-
-**How it is read**: the test runs by itself once the probes' have closed, at a part
-load with the converter's modelled temperature over 352 °C (`../../ecu/README.md`,
-*The converter's diagnosis*). **Fault 0 after a drive of fifteen minutes and more with
-no long idle before it**: the test passed hot, and the reading stands. **P0422 again
-after such a drive: the converter**, and it is told him as that — then 046 read by him
-in neutral at 2,800 to 3,200 rpm gives the ECU's own figure (a basic setting: his, not
-a session's). **P0422 again only behind a long idle**: the same as 28/12, the part
-not shown at fault, and the rule below is what keeps the test off it. On a capture
-`catscan.py` gives the second the test reported, and the fault page the fault.
-
 ## The first stand of a drive — why
 
 **The rule is the owner's of 28/12** ("the oil's 90 °C kept; before a first stand I
@@ -725,7 +667,127 @@ ECU's steps of the learnt air wait as long. **Outside a write or a clearing** th
 test runs once a trip all the same, and the protocol's drive of twenty minutes
 before a warm stop has always brought it first (`94` to `144`).
 
-## Release 16 — why, and what is read first
+## Release 17 — why, and how it is read
+
+*The owner*, 29/12/2026: "release 17, where we hardwire those values of the spark" —
+with the reading of release 16's drives (`147` to `154`) asked for in the same breath.
+**Not built yet.** What the search found is in `refuted.md` D21, *The spark by
+cylinder, found over CAN*; cylinders 1 / 2 / 3 / 4 throughout, a step 0.75 °CA.
+
+**Why an image and not the KEEP alone.** What is kept over CAN lives in the ECU's kept
+RAM under a CRC bound to the release: a write, the battery off or a spoilt record puts
+it back to nought, and nothing on the display says so. In the image it is the reset
+value, held by the gate with the rest, and the cells over CAN are free again for the
+next search on top of it — as release 11 took the fuel and release 16 the first step
+of the common spark.
+
+**What goes in, and what it stands on** (`python tools/tunestep.py` on `148` to `154`
+with `--spark --release 16`; the seconds are full throttle in 4th and 5th):
+
+| | in the image | the seconds at it, its knocks | the step over it |
+|---|---|---|---|
+| the common spark, the row of 4,000 rpm | **+1** (on release 16's own +1) | 154 s at 3,000–4,300 rpm, knocks 1 / 2 / 0 / 0, 0.20 a 10 s; 35 s of it in air of 20 °C and over, one knock | not driven |
+| the row of 4,600 rpm | **0** (release 16's +1 stays) | 170 s at 4,300–4,800 rpm | +1: 47 s, 0 / 1 / 2 / 0 with cylinder 2 at −1 — taken back |
+| the row of 5,000 rpm | **+1** | 195 s at 4,800–5,300 rpm, 2 / 2 / 0 / 1, 0.26 a 10 s; 85 s at 5,300–5,900 rpm, 0 / 1 / 1 / 0 | not driven |
+| cylinder 1 | **+3** | 65 s at 4,300–5,900 rpm, no knock of its own | +4: 114 s, 3; +5: 101 s, 5 |
+| cylinder 2 | **−2** | 281 s, 3 | −1: 170 s, 3; nought (`147`, the common spark at nought too): 86 s, 4 |
+| cylinder 3 | **−1** | 340 s, 1 | nought: 110 s, 2 |
+| cylinder 4 | **+2** | 100 s, none | +3: 175 s, 2; +4: 65 s, 3 |
+
+- **The order and the rule were his** (the laptop's commit `7e1402e`): 2 retarded
+  first, the common spark on top, then 4 and 1, two steps at once to begin with; at a
+  knock one step back and verified, one more down if it knocks again.
+  **`tunestep.py`'s rule — two steps back from a cylinder's first knock — gives the
+  same four**: 1's first knock at +5 (`152`) and again at +4, 4's at +4 (`151`) and
+  again at +3.
+- **The fold**: `m59tune.py recipe … --fold "full 4000=1, full 5000=1"`, as release
+  16's and release 11's: the main spark map's full-load columns one step earlier at
+  the rows of 4,000 and 5,000 rpm, the rows between getting their share by the
+  tuning's own line between its cells — so the row of 4,600 rpm gets none of its own
+  and a part of each neighbour's; the build says which cells move and by how much, and
+  the gate holds each (`--changes maps`).
+- **The cylinders' four have no map**: the ECU's own term (`D3CD` + slot) is written
+  by our code from the tuning's cells every pass. For good they are **a numbered set
+  of the image's made its default** (`--set '…: cyl 1=3, cyl 2=-2, cyl 3=-1, cyl 4=2'
+  --default 1`; `../../ecu/README.md`, *The correction, its cells and its limits*):
+  the record at reset reads those four, set 0 stays nought and is one request away
+  (`ecutune.py --load 0`), and a cell has four steps of room left on 1 and five on 4.
+  **The tools hold release 17 to them**: `firstlook.py` (a cylinder's own spark off
+  nought is NO GO on release 16), `tunestep.py`, the live page, `ecutune.py --expect`.
+- **The guard's order** (below, *The guard read before the common step is added*)
+  comes with it: from release 17 a step earlier is a part of every pull, no longer a
+  cell asked for in a search.
+
+**What is not known, said before it is driven**:
+- **the four together have never been driven** — each stands on rounds in which
+  another cylinder stood elsewhere: 1 at +3 on `151` alone (4 at +4 there), 4 at +2 on
+  `150` and `154` (1 at +2 and +4);
+- **cylinder 1 at +3 stands on 65 s**, and its next step knocked 3 times in 114 s;
+- **`full 4000 +1` in warm air**: one knock in the 35 s driven at 20 °C and over
+  (`tunestep.py`: not to be kept yet). The intake-air map takes spark back there as
+  before; a night at 12 to 19 °C says little of July;
+- **the stretch at 4,300 to 4,800 rpm is where the search knocked most** — 18 knocks
+  in 252 s over `147` to `154`, 0.72 a 10 s, most of them on steps since taken back;
+  on the kept four's own seconds there, pieced from the rounds: cylinder 2 at −2 none
+  in 112 s, 3 at −1 one in 128 s, 4 at +2 none in 34 s, 1 at +3 none in 23 s.
+
+**Predicted** (29/12, *reasoned*, before the build; `--before 147 --expect grade=
+common_all= rpm= fuel_lh= air= advance= hunt_rpm= lambda= --record release17` — the
+idle is not touched and one drive shows none of these moved):
+- **the first look**: GO, the record "the image's own, from set 1" with `cyl 1 +3, cyl
+  2 −2, cyl 3 −1, cyl 4 +2` and every other cell at nought, nothing kept. *Miss*: NO
+  GO — no start.
+- **the knocks at full throttle in 4th and 5th, the four together**: **0.1 to 0.3 a
+  10 s at 4,300 to 5,900 rpm** (in 100 s one to three knocks: 2's and 3's at the rate
+  of their kept steps, 0.11 and 0.03 a 10 s, and what 1 and 4 add), **under 0.3 at
+  3,000 to 4,300 rpm**; by cylinder **2 the most, then 1; 4 none or one**. *Miss*: the
+  four over 0.3 a 10 s on 100 s and more, or a cylinder with three knocks and more in
+  100 s — that cylinder one step back over CAN and kept (Part 1, step 5).
+- **the guard**: never fallen (no retard reaches 6 °CA; the largest of the search was
+  4.5). *Miss*: it falls — STOP by `tunestep.py`, nothing more asked for that day.
+- **the reopenings**: none LEAN in 3rd and up, as on release 16 (41 read on `147` to `154`, none).
+- **the torque**: nothing a drive shows — 0.1 to 0.3 % of the engine's by the ECU's
+  own curve for the common step, a quarter to a half of a per cent for the cylinders'
+  (*Release 16*, C72). The road weighed no step of the search: with the slope and the
+  wind taken out a round lies 8.5 Nm under to 6 Nm over the others at one engine
+  speed, in no order of the steps (`lab/README.md`, *The road's slope from a phone*).
+- **the fuel, the idle, the trim, 032**: as release 16's.
+
+**How it is read**: `aftercapture.py NN --write` with the `--expect` above where the
+drive has a warm standing idle of five minutes and more; the pulls by `tunestep.py
+--spark --release 17` and `lab/knock.py weigh NN`, each cylinder's knocks beside its
+kept step's on `148` to `154`.
+
+### The guard read before the common step is added (was C74)
+
+*The owner*, 28/12/2026 evening: not into release 16, which stayed as built anew; with
+the next image — **release 17**.
+
+- **What it is**: the audit's A027.1 was the cylinders' own step, which stood in the
+  ECU's four bytes for the pass that found the guard fallen, and is mended in release
+  16 (`audit-responses.md`, *A027*). **The common step — the `full` and `part` cells,
+  in every `-tel9` image since release 10 — has the same order, and keeps it in
+  release 16**: the spark's hook adds a step earlier by what the record says, and
+  `step` reads the four retards behind it, once a pass.
+- **Run at the desk** (`m59tune.Desk`, release 16): a cylinder's retard at 6 °CA from
+  part load, `full 5000` at +2 — the first computation of the spark at full load adds
+  the two steps, the guard falls on that pass, the next computation adds none. Some
+  10 ms: a firing or two at 5,000 rpm with the steps the guard was about to take. The
+  knock control's own retard stands over it throughout.
+- **What it weighed in the search of 28–29/12**: a `full` cell asked for, for that one
+  computation, where the retard stood at 6 °CA already as the step first acted — it
+  never did: the guard did not fall on `148` to `154`.
+- **What it will be**: the hook reading the four retards itself before it adds a step
+  earlier, and `step` sealing the guard in that pass — some 45 bytes in bank 8, which
+  has two left: the cylinders' test for nought moves to bank 9 for the room, or the
+  retards' read into one routine both use. The gate's check of the guard
+  (`preflash.guarded`) widened to the common step. **A step folded into the map is
+  the map's, and no guard takes it back**: the knock control's retard is what stands
+  over it, as over every cell of the map.
+- **Predicted**: nothing in any figure of a drive — no `--expect` of its own; it is
+  held at the desk, by that check, on the whole board.
+
+## Release 16 — why, and how it was read
 
 *The owner*, 28/12/2026: C71 B into the next image, **C72 with its tuning over CAN**,
 **the common spark's step at 4,000 and 4,600 rpm**, and — the same day, with the build
@@ -756,6 +818,33 @@ heading below: **no reopening LEAN in 3rd to 5th** (`tipinscan.py`); the knocks 
 5,300 rpm no more than `140`'s; `firstlook.py --release 16` GO, the four cells at
 nought; page 10 beside `catscan.py`'s own reading of the test. *A miss that stops*:
 NO GO; a reopening LEAN above 4,200 rpm; a knock on 1 or 4 with the cells at nought.
+
+**Read** (28/12 evening and night, `147` to `154`: the write 20:36–20:53, the drive by
+the protocol, then the search over CAN; `idle-log.md`, 28 December evening;
+`evidence.md` S1, *Release 16's stop*, S32, *Other*; `refuted.md` D21, *Release 16's
+pulls*, *The spark by cylinder, found over CAN*):
+- **the write and the first look**: GO, and GO on the first idle; page 10 comes, the
+  four cells at nought; the fault memory empty through all eight captures.
+- **the eight figures**: every one inside, as predicted — the grade 24 for 23, the
+  scatter 2.47, 800 rpm, 0.97 l/h, 2.80 g/s, 9.6°, the slow swing 2.73, lambda −0.05.
+- **C71**: **no reopening LEAN** — 41 in 3rd and up on the eight captures, the loop
+  open into the pull in all but a few, and those with the controller at nought. As
+  predicted.
+- **the knocks with the cells at nought** (`147`, 128 s of full throttle in 4th and
+  5th): **at 3,800 to 4,800 rpm one, on 3, in 62 s — 0.16 a 10 s for the 0.15
+  predicted**; two on 2 just over 4,800 rpm; from 5,300 rpm two on 2 in 20 s, over
+  `140`'s rate on a fifth of its seconds and not judged on them. **None on 1 or 4.**
+- **C70**: the page reads — the count 25 to 1,494 of 2,500 in one drive, the amplitude
+  figure 0.02 at the test's report and 0.14 at the trip's end against the limit's
+  0.45 (115): **well under, as predicted**.
+- **C72 and the common spark's second step**: found and kept (*Release 17*, above).
+  **The model's test**: cylinder 1's first knock at +5 and its figure +3, inside the
+  +2 to +5 foretold; **cylinder 4 knocked at +4 and at +3, where none was foretold
+  within the cell's seven** — its level was a bound, and the bound was wrong by half.
+- **Not foreseen**: a knock on 2 at a standing touch of the accelerator on `147` and
+  again on `154` (1,714 and 2,284 rpm, the car standing) — cylinder 2's knock at part
+  throttle, one a drive since release 10, where no map of release 16 differs
+  (`refuted.md` D21); watched.
 
 ### C72. A spark of each cylinder's own at full throttle, found over CAN
 
@@ -802,8 +891,8 @@ question; `ecu/README.md`, *A spark of each cylinder's own*):
   6 °CA; a step later stands; a record not whole is nought. **A cylinder's step is
   dropped in the pass that reads the retard, before it is written** (the audit's
   A027.1, the image built anew for it 28/12 evening); the common step for one
-  computation of the spark more, as in every image since release 10 (*The next
-  image*, below);
+  computation of the spark more, as in every image since release 10 (*Release 17*,
+  *The guard read before the common step is added*, above);
 - **the record**: its room in the kept RAM is full, fourteen bytes and its copy. **The
   four cells took the place of the fuel's four at full throttle to 3,000 rpm**, never
   moved since release 10 (the build's first decision: no byte more, the record's
@@ -874,35 +963,6 @@ driven; cylinder 1's gap is wide (2.8 to 11°) and 4's a bound. **A knock on 1 o
 stays what is told him at once on any drive with its cell at nought, and is the
 search's own answer on a stepped cylinder. Whether the tester's commands can reach the
 cells from outside is not known; our code writes them every pass.
-
-### The next image: the guard read before the common step is added (was C74)
-
-*The owner*, 28/12/2026 evening: not into release 16, which stays as built anew; with
-the next image, once the spark is found on this one.
-
-- **What it is**: the audit's A027.1 was the cylinders' own step, which stood in the
-  ECU's four bytes for the pass that found the guard fallen, and is mended in release
-  16 (`audit-responses.md`, *A027*). **The common step — the `full` and `part` cells,
-  in every `-tel9` image since release 10 — has the same order, and keeps it in
-  release 16**: the spark's hook adds a step earlier by what the record says, and
-  `step` reads the four retards behind it, once a pass.
-- **Run at the desk** (`m59tune.Desk`, release 16): a cylinder's retard at 6 °CA from
-  part load, `full 5000` at +2 — the first computation of the spark at full load adds
-  the two steps, the guard falls on that pass, the next computation adds none. Some
-  10 ms: a firing or two at 5,000 rpm with the steps the guard was about to take. The
-  knock control's own retard stands over it throughout.
-- **What it weighs until then**: nothing in the image as written (the cells at nought,
-  the hook adds nothing); in step 6's search a `full` cell asked for, for that one
-  computation, where the retard stood at 6 °CA already as the step first acted —
-  release 10's search of 23–24/12 ran with the same. `tunestep.py` reads the guard's
-  fall from the record and says STOP, as before.
-- **What it will be**: the hook reading the four retards itself before it adds a step
-  earlier, and `step` sealing the guard in that pass — some 45 bytes in bank 8, which
-  has two left: the cylinders' test for nought moves to bank 9 for the room, or the
-  retards' read into one routine both use. The gate's check of the guard
-  (`preflash.guarded`) widened to the common step.
-- **Predicted**: nothing in any figure of a drive — no `--expect` of its own; it is
-  held at the desk, by that check, on the whole board.
 
 ### The common spark at full load, 4,000 and 4,600 rpm — one step in the image, the second over CAN
 
@@ -1045,9 +1105,10 @@ converter — no capture has it.
 ### The touches and the coast-downs — why, and how they are read
 
 In the plan on the owner's word (28/12/2026; both were what `../proposals.md`'s F15
-wanted of the car). **They are the learnt engine's and the road's, no part of release
-16's check**: a drive without them is whole, and no reading of the release waits for
-them.
+wanted of the car). **They are the learnt engine's and the road's, no part of an
+image's check.** **The touches were made 28/12** (`154`, 158 to 365 s: nine touches
+and three slow sweeps) and wait for `lab/`'s blind score; **the coast-downs were not:
+wind** (Part 1, step 2).
 
 - **The touches.** The engine is over 1,200 rpm for 69 s of the 2.5 hours the engine
   models learnt from, and no capture among them has a standing touch. The five of
@@ -1060,9 +1121,8 @@ them.
   car's. A coast out of gear is the drag and the slope alone; the two ways over one
   stretch tell the slope from the drag, and the full-throttle run in 3rd before each,
   40 to 90 km/h (about 2,000 to 4,450 rpm), then stands on a stretch whose slope is known.
-  A phone's barometer and GPS would give the slope of any road, and are more to
-  handle and to set in time beside the capture: the coast-downs were chosen (*the
-  owner*, 28/12).
+  A phone's barometer and GPS give the slope of any road (*The road's slope from a
+  phone*, below) — and not the drag: the coast-downs stay for that.
 - **The wind is not left out.** The two ways take the slope away exactly and the wind
   only in part: the car meets each place at another speed going back, and what the
   wind adds with the speed then passes for drag. *Modelled* (a scratch script, not
@@ -1082,55 +1142,47 @@ them.
   with the car rolling for neutral; the place along the stretch
   from the road speed summed through the turn.
 
-### F2 beside the write
+### The road's slope from a phone
 
-**Why with the engine stopped**: the ECU sends its burst then as well (`146`: 94.9
-frames of 0x280 a second before the start, 95.2 at the idle; 0x480 23.7 and 19.2), so
-the three compare without a warm idle, and a minute holds some 6,000 passes. The text
-below asked for three minutes at a warm idle.
+*The owner*, 28/12/2026: the coast-downs not made for the wind, a phone recording GPS
+and its barometer through the search instead (three recordings, over `148` to `154`).
+**The recording is his and is in no repository** (it holds where he drives); `python
+lab/slope.py PHONE_DIR... --captures NN...` reads its time, speed, height and heading
+alone (`lab/README.md`, *The road's slope from a phone*).
+- **Set in time by the speed**: the phone's clock 3.1 to 3.2 s ahead of the laptop's;
+  **GPS reads the road speed 1.3 to 1.45 % over the bus's**.
+- **The barometer in the cabin reads 7.6 to 8.3 m higher at 144 km/h** than standing
+  (the pressure falls with the speed squared); taken out, its slope and GPS height's
+  agree to r = 0.98.
+- **716 s of full throttle in 42 pulls**: the road's slope there +0.13 % on the mean
+  and 1.7 % about it (−4.2 to +4.3 %) — **18 Nm at the crank for a pull on another
+  road**. The pulls at one engine speed stand 16.4 Nm apart on a road taken
+  as level, **9.6 Nm with the slope, 6.6 Nm with a wind fitted besides** (2.5 m/s from
+  the west-north-west, along the roads only); 4th and 5th at 3,500 to 5,500 rpm 127
+  and 144 Nm level, 140 and 145 with both.
+- **What it is for**: a pull on any road weighed by the road, the wind left as one
+  number a drive; the coast-downs give the drag the weighing still takes from the
+  published shape.
 
-### F2. The adapter with a filter set — does it lose less of the ECU's burst?
+### F2. The adapter with a filter set — read
 
-*New 18/12; the documents and the tools done 23/12, this one recording
-left. **Optional** (the owner, 23/12): beside the next recording, never a
-drive for itself.*
+Recorded 28/12 behind the write of release 16, the ignition on and the engine stopped,
+a minute each (`python ../canfuel/tools/busload.py --catch`; the three files are on
+the release `raw-captures`). The share of the ECU's frames caught:
 
-**What is known.** The ECU sends 0x280, 0x288, 0x480 and 0x488 back to
-back every 10 ms, and an unfiltered capture holds 94, 79, 22 and 69 % of
-them, and 92 % of 0x1A0 (canfuel's
-[`can-decoding.md`](https://github.com/PoJD/canfuel/blob/main/docs/firmware/can-decoding.md),
-question 1). The ECU leaves none out: by any one of the four its passes
-stand 10.00 ms apart at an idle with none missing (`ecu/README.md`, *What
-the bus shows of it*). *Reasoned, not measured*: the USBtin loses them, its
-MCP2515 having two receive buffers. By its datasheet (DS20001801J §4.1.1)
-a frame the filter refuses takes no buffer.
+| | 0x280 | 0x288 | 0x480 | 0x488 | 0x1A0 | 0x6B4 | 0x6B5 | 0x6B6 |
+|---|---|---|---|---|---|---|---|---|
+| no filter | 95.2 % | 83.2 % | 20.6 % | 74.1 % | 88.5 % | 89 % | 86 % | 25 % |
+| `--filter kept` | 99.9 % | 92.0 % | 99.4 % | refused | 94.5 % | 98 % | 99 % | 43 % |
+| `--filter split` | 100.0 % | 96.2 % | 99.9 % | refused | 90.2 % | 98 % | 99 % | 17 % |
 
-**The recording**, warm, standing, one idle, the A/C and the loads left
-alone; three minutes each, straight after one another:
-
-```
-python tools/usbtin_capture.py --seconds 180 --out f2-none_z1.txt
-python tools/usbtin_capture.py --seconds 180 --out f2-kept_z1.txt --filter kept
-python tools/usbtin_capture.py --seconds 180 --out f2-split_z1.txt --filter split
-python ../canfuel/tools/busload.py --catch f2-none_z1.txt f2-kept_z1.txt f2-split_z1.txt
-```
-
-`kept` gives both buffers to most of the traffic, `split` parts the burst
-between them; both refuse the car's other seven identifiers, about 450
-frames a second (`FILTERS` in canfuel's `usbtin_capture.py`).
-
-- **0x480 well over its 22 %, with 0x280 and 0x1A0 no lower**: the loss is
-  the adapter's, settled, and the better filter is worth using.
-- **No change**: the buffers are not what it runs out of; the filter goes.
-- **`The filter did not take`, or no frames**: nothing is lost but the
-  minute; run without it. The tool clears it at the next run, and
-  unplugging the adapter does too.
-
-The tool prints the adapter's firmware as it opens: by the maker's change
-log the second buffer is used only from 1.7 and the queue behind it is
-doubled in 1.8, so an older one is a cause of its own, and an update the
-first cure. **A filtered capture never stands in for the unfiltered one**
-that goes to `raw-captures` until the owner says so.
+**The loss is the adapter's, settled**: with the car's other identifiers refused,
+0x480 goes from a fifth to all but whole and the ECU's own frames from nine in ten to
+98 %; both filtered captures CLEAN by `framecheck.py`. **`kept` is the better**: it
+holds more of 0x6B6 and of 0x1A0. **Not yet tried with the engine running or on a
+drive, and a filtered capture never stands in for the unfiltered one that goes to
+`raw-captures` until the owner says so** — on a drive the unfiltered capture lost 20
+to 35 % of 0x6B4 this night (`147` to `154`).
 
 ## Release 15 — why, and how it is read
 

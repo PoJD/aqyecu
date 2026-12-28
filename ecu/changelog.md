@@ -20,7 +20,7 @@ the gate's verdicts with every release (`budgets.py`).
 
 | Release | Recipe | SHA-256 | In the car | First capture |
 |---|---|---|---|---|
-| **16** | `cylh-adv8-swing6-jump8-throttle-gate-wot7-air2-target2-closed-cut-cap-tooth-early-vent-warm-light-hold-each-tel9` | `133934aa…4428` | not yet: built 28/12/2026, anew the same evening on the audit's A027.1, through the gate; the converter stays 9.1 | |
+| **16** | `cylh-adv8-swing6-jump8-throttle-gate-wot7-air2-target2-closed-cut-cap-tooth-early-vent-warm-light-hold-each-tel9` | `133934aa…4428` | 28/12/2026, 20:53 (the write 20:36–20:53; built that day, anew the same evening on the audit's A027.1), with the converter's 9.1 | `147` (its first drive; the write's own look is on `raw-captures` alone) |
 | **15** | `cylh-adv8-swing6-jump8-throttle-gate-wot6-air2-target2-closed-cut-cap-tooth-early-vent-warm-light-tel9` | `14a6bda0…1395` | 28/12/2026, about 01:10 (the write 00:55–01:11), with the converter's 9.1 | `146` (the engine stopped, its first idle and its first drive) |
 | **14** | `cylh-adv8-swing6-jump8-throttle-gate-wot6-air2-target-closed-cut-cap-tooth-early-vent-warm-light-tel9` | `3c219aa2…7c3e` | 27/12/2026, 21:28 (the build anew, its write 21:11–21:28; the first build's write had stopped at 20 %), with the converter's 9.1 | `143` (the engine stopped, then its first idle) |
 | **13** | `cylh-adv8-swing6-jump8-throttle-gate-wot6-air2-target-closed-cut-cap-tooth-early-vent-tel9` | `19f75bf9…3ce9` | 26/12/2026, 20:35, with the converter's 9.0; until 27/12, 20:29, when release 14's first write erased it and stopped at 20 % | `139` (the engine stopped) |
@@ -92,7 +92,9 @@ number.
 
 ---
 
-## Release 16 — built 28/12/2026, not written yet
+## Release 16 — built and written 28/12/2026
+
+**Written 28/12/2026, 20:36–20:53** (`--slow`, the checksum matched; `firstlook.py --release 16` GO, and GO on the first idle), **read on `147` to `154`**: every predicted figure of the idle inside, no reopening carried lean in 41, the converter's page reading, and **the spark found over CAN and kept in the ECU the same night — `full 4000 +1`, `full 5000 +1`, cylinders 1 / 2 / 3 / 4 at +3 / −2 / −1 / +2** (`docs/engine-health/plan.md`, *Release 16*, *Release 17*).
 
 SHA-256 `133934aa83c4f9aba529064257309a22c955e20a3e0ae9a473f8a713377e4428`; 3,048 bytes
 from release 15, most of them our own code laid out anew (its version 6) and 75 the
